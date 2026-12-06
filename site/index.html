@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>物理講義</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='none' stroke='%231f4e8c' stroke-width='3'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%231f4e8c'>ψ</text></svg>">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="index.html">物理講義</a>
+  <nav><a href="index.html" aria-current="page">書架</a><a href="glossary.html">詞彙表</a></nav>
+  <span class="spacer"></span>
+  <div class="search" role="search">
+    <input type="search" placeholder="搜尋章節或名詞（按 / ）" aria-label="搜尋章節或名詞">
+    <div class="search-results" hidden></div>
+  </div>
+  <button class="icon-btn" data-action="theme" type="button"></button>
+</header>
+
+<main class="page">
+  <div class="hero">
+    <h1>物理講義</h1>
+    <p id="tagline">從中學代數出發，一直讀到相對論。</p>
+    <div class="resume" id="resume" hidden>
+      <p id="resume-text"></p>
+      <a class="btn primary" id="resume-link" href="#">繼續閱讀</a>
+    </div>
+  </div>
+
+  <section class="block" aria-labelledby="map-h">
+    <h2 id="map-h">學習路線</h2>
+    <p class="lead">箭頭表示建議先讀的冊。圓圈填滿的部分是已讀章節的比例。</p>
+    <div class="roadmap" id="roadmap"></div>
+  </section>
+
+  <section class="block" aria-labelledby="shelf-h">
+    <h2 id="shelf-h">各冊</h2>
+    <ul class="shelf" id="shelf"></ul>
+  </section>
+</main>
+
+<footer class="site">閱讀進度和書籤只儲存在這部裝置的瀏覽器內。原始檔在 <a href="https://github.com/trevorchoy1128/advanced-physics">GitHub</a>。</footer>
+
+<script>
+const STAGES = ['數學工具', '普通物理', '大學核心'];
+const stageColor = s => `var(--stage${s})`;
+
+function nameLines(t, small) {
+  const max = small ? 5 : 7;
+  if (t.length <= max) return AP.esc(t);
+  const k = t.indexOf('（') > 0 ? t.indexOf('（') : Math.ceil(t.length / 2);
+  return `<tspan x="0">${AP.esc(t.slice(0, k))}</tspan><tspan x="0" dy="1.25em">${AP.esc(t.slice(k))}</tspan>`;
+}
+
+function drawRoadmap(books) {
+  const host = document.getElementById('roadmap');
+  const W = Math.max(320, host.clientWidth);
+  const small = W < 560;
+  const R = small ? 20 : 26;
+  const colW = small ? 104 : 150;
+  const rowH = small ? 104 : 124;
+  const labelH = 30;
+  const rows = [];
+  STAGES.forEach((_, s) => {
+    const list = books.filter(b => b.stage === s);
+    const perRow = Math.max(1, Math.floor((W - 40) / colW));
+    for (let i = 0; i < list.length; i += perRow) rows.push({ s, first: i === 0, items: list.slice(i, i + perRow) });
+  });
+  const pos = {};
+  let y = 18, bands = [];
+  rows.forEach(r => {
+    if (r.first) { bands.push({ s: r.s, y }); y += labelH; }
+    const n = r.items.length;
+    const span = n * colW;
+    const x0 = (W - span) / 2 + colW / 2;
+    r.items.forEach((b, i) => pos[b.code] = { x: x0 + i * colW, y: y + R });
+    y += rowH;
+  });
+  const H = y;
+  const svgNS = 'http://www.w3.org/2000/svg';
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="各冊學習路線圖">`;
+  svg += `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs>`;
+  bands.forEach(b => {
+    svg += `<line class="band-line" x1="16" x2="${W - 16}" y1="${b.y + 8}" y2="${b.y + 8}"/>`;
+    svg += `<text class="band-label" x="18" y="${b.y + 2}">階段 ${b.s}　${STAGES[b.s]}</text>`;
+  });
+  // 邊
+  books.forEach(b => (b.needs || []).forEach(n => {
+    const a = pos[n], c = pos[b.code]; if (!a || !c) return;
+    const dy = c.y - a.y;
+    let d;
+    if (Math.abs(dy) < 4) { // 同一行：弧線在上方
+      const sx = a.x + Math.sign(c.x - a.x) * R, ex = c.x - Math.sign(c.x - a.x) * (R + 3);
+      const lift = R * 0.8 + Math.abs(ex - sx) * 0.16;
+      d = `M${sx},${a.y - 8} Q${(sx + ex) / 2},${a.y - R - lift} ${ex},${c.y - 8}`;
+    } else {
+      const sy = a.y + R + (small ? 22 : 26), ey = c.y - R - 4;
+      d = `M${a.x},${sy} C${a.x},${(sy + ey) / 2} ${c.x},${(sy + ey) / 2} ${c.x},${ey}`;
+    }
+    svg += `<path class="edge" d="${d}" marker-end="url(#arr)" style="color:var(--muted)"/>`;
+  }));
+  // 點
+  books.forEach(b => {
+    const p = pos[b.code]; if (!p) return;
+    const frac = AP.progress(b);
+    const col = stageColor(b.stage);
+    let fill = '';
+    if (frac >= 0.999) fill = `<circle class="fill" r="${R}" fill="${col}"/>`;
+    else if (frac > 0) {
+      const a = frac * 2 * Math.PI, x = R * Math.sin(a), yy = -R * Math.cos(a);
+      fill = `<path class="fill" fill="${col}" d="M0,0 L0,${-R} A${R},${R} 0 ${frac > .5 ? 1 : 0} 1 ${x},${yy} Z"/>`;
+    }
+    const planned = b.status === 'planned';
+    const label = `${b.code} ${b.title}${planned ? '（未開始）' : '，已讀 ' + Math.round(frac * 100) + '%'}`;
+    svg += `<g class="node${planned ? ' planned' : ''}" transform="translate(${p.x},${p.y})" tabindex="${planned ? -1 : 0}" role="link" aria-label="${AP.esc(label)}" data-slug="${b.slug}">
+      <circle class="disc" r="${R}"/>${fill}<circle class="ring" r="${R}" stroke="${col}"/>
+      <text class="code" fill="${col}" style="font-size:${small ? 17 : 22}px">${b.code}</text>
+      <text class="name" y="${R + (small ? 16 : 20)}" style="font-size:${small ? 12.5 : 15}px">${nameLines(b.title, small)}</text>
+      ${frac > 0 && !small && b.title.length <= 7 ? `<text class="pct" y="${R + 36}">${Math.round(frac * 100)}%</text>` : ''}
+    </g>`;
+  });
+  svg += '</svg>';
+  host.innerHTML = svg;
+  host.querySelectorAll('.node:not(.planned)').forEach(g => {
+    const go = () => location.href = 'book.html?b=' + g.dataset.slug;
+    g.addEventListener('click', go);
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+}
+
+function drawShelf(books) {
+  const mb = n => (n / 1048576).toFixed(1) + ' MB';
+  document.getElementById('shelf').innerHTML = books.map(b => {
+    if (!b.pdf) return `<li class="planned"><span class="code" style="color:${stageColor(b.stage)}">${b.code}</span>
+      <h3>${AP.esc(b.title)}</h3><p class="summary">${AP.esc(b.summary || '')}</p><div class="meta">未開始</div><div class="actions"></div></li>`;
+    const frac = AP.progress(b), pos = AP.store.get('pos:' + b.slug, null);
+    return `<li><span class="code" style="color:${stageColor(b.stage)}">${b.code}</span>
+      <h3><a href="book.html?b=${b.slug}">${AP.esc(b.title)}</a></h3>
+      <p class="summary">${AP.esc(b.summary || '')}</p>
+      <div class="meta"><span>${b.chapters.length} 章，${b.pages.toLocaleString()} 頁</span>
+        <span><span class="progress" aria-hidden="true"><span style="width:${frac * 100}%"></span></span> 已讀 ${AP.readSet(b.slug).size} / ${b.chapters.length} 章</span></div>
+      <div class="actions">
+        <a class="btn primary small" href="${AP.readerUrl(b.slug, pos)}">${pos ? '繼續第 ' + pos + ' 頁' : '開始閱讀'}</a>
+        <a class="btn small" href="book.html?b=${b.slug}">目錄</a>
+      </div></li>`;
+  }).join('');
+}
+
+AP.books().then(books => {
+  const ready = books.filter(b => b.pdf);
+  const pages = ready.reduce((s, b) => s + b.pages, 0);
+  document.getElementById('tagline').textContent =
+    `從中學代數出發，一直讀到相對論。現有 ${ready.length} 冊，共 ${pages.toLocaleString()} 頁。`;
+  const last = AP.store.get('last', null);
+  const lb = last && AP.bookBy(books, last.b);
+  if (lb && lb.pdf) {
+    const { ch } = AP.locate(lb, last.p);
+    document.getElementById('resume-text').textContent = `上次讀到《${lb.title}》第 ${last.p} 頁${ch ? '，' + AP.chapterLabel(ch) : ''}。`;
+    document.getElementById('resume-link').href = AP.readerUrl(lb.slug, last.p);
+    document.getElementById('resume').hidden = false;
+  }
+  drawRoadmap(books);
+  drawShelf(books);
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => drawRoadmap(books), 150); });
+});
+</script>
+</body>
+</html>

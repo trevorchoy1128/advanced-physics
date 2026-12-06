@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中英詞彙表｜物理講義</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="index.html">物理講義</a>
+  <nav><a href="index.html">書架</a><a href="glossary.html" aria-current="page">詞彙表</a></nav>
+  <span class="spacer"></span>
+  <button class="icon-btn" data-action="theme" type="button"></button>
+</header>
+
+<main class="page">
+  <div class="hero">
+    <h1>中英詞彙表</h1>
+    <p>各冊用粗體標出的名詞，連同首次出現的頁。按頁碼直接打開那一頁。</p>
+  </div>
+  <div class="gloss-tools">
+    <input type="search" id="q" placeholder="輸入中文或英文" aria-label="搜尋名詞" autofocus>
+    <div class="chips" id="chips" role="group" aria-label="只看某一冊"></div>
+  </div>
+  <p class="count" id="count"></p>
+  <table class="gloss">
+    <thead><tr><th>中文</th><th>English</th><th>出處</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p><button class="btn" id="more" type="button" hidden>顯示更多</button></p>
+</main>
+
+<script>
+const PAGE = 200;
+let all = [], books = [], shown = PAGE, only = null;
+const q = document.getElementById('q');
+
+function filtered() {
+  const k = AP.norm(q.value);
+  return all.filter(r => (!only || r.at.some(a => a[0] === only)) && (!k || r.k.includes(k)));
+}
+function render() {
+  const list = filtered();
+  const book = c => AP.bookBy(books, c);
+  document.getElementById('count').textContent = `${list.length.toLocaleString()} 個名詞` + (q.value ? `符合「${q.value}」` : '') + (only ? `（只看冊 ${only}）` : '');
+  document.getElementById('rows').innerHTML = list.slice(0, shown).map(r => `<tr><td class="zh">${AP.esc(r.zh)}</td><td class="en">${AP.esc(r.en)}</td>
+      <td class="where">${r.at.map(([code, ch, p]) => `${code} ${ch === 'A' ? '附錄' : '第 ' + ch + ' 章'}　<a href="${AP.readerUrl(book(code).slug, p)}">第 ${p} 頁</a>`).join('<br>')}</td></tr>`).join('') || `<tr><td colspan="3">找不到「${AP.esc(q.value)}」。試試只輸入名詞的一部分。</td></tr>`;
+  document.getElementById('more').hidden = list.length <= shown;
+}
+
+Promise.all([AP.books(), AP.glossary()]).then(([bs, gl]) => {
+  books = bs;
+  const merged = new Map();
+  for (const [zh, en, code, ch, p] of gl) {
+    const key = AP.norm(zh) + '|' + en.toLowerCase();
+    if (!merged.has(key)) merged.set(key, { zh, en, k: key, at: [] });
+    merged.get(key).at.push([code, ch, p]);
+  }
+  all = [...merged.values()].sort((a, b) => a.en.localeCompare(b.en, 'en', { sensitivity: 'base' }));
+  const codes = [...new Set(gl.map(r => r[2]))];
+  const chips = document.getElementById('chips');
+  chips.innerHTML = `<button class="chip" aria-pressed="true" data-c="">全部</button>` + codes.map(c => `<button class="chip" aria-pressed="false" data-c="${c}" title="${AP.esc(AP.bookBy(bs, c).title)}">${c}</button>`).join('');
+  chips.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    only = b.dataset.c || null; shown = PAGE;
+    chips.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
+    render();
+  });
+  q.value = new URLSearchParams(location.search).get('q') || '';
+  render();
+});
+q.addEventListener('input', () => { shown = PAGE; render(); });
+document.getElementById('more').onclick = () => { shown += PAGE * 2; render(); };
+</script>
+</body>
+</html>

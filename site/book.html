@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>物理講義</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="index.html">物理講義</a>
+  <nav><a href="index.html">書架</a><a href="glossary.html">詞彙表</a></nav>
+  <span class="spacer"></span>
+  <div class="search" role="search">
+    <input type="search" placeholder="搜尋章節或名詞（按 / ）" aria-label="搜尋章節或名詞">
+    <div class="search-results" hidden></div>
+  </div>
+  <button class="icon-btn" data-action="theme" type="button"></button>
+</header>
+
+<main class="page" id="main"></main>
+
+<script>
+const slug = new URLSearchParams(location.search).get('b');
+const sec = (list) => `<ol>${list.map(s => `<li><a href="${AP.readerUrl(slug, s.p)}">${AP.esc(s.t)}</a><span>${s.p}</span></li>`).join('')}</ol>`;
+
+function render(books) {
+  const b = AP.bookBy(books, slug);
+  const main = document.getElementById('main');
+  if (!b || !b.pdf) { main.innerHTML = '<p>找不到這一冊。<a href="index.html">回到書架</a></p>'; return; }
+  document.title = `${b.code} ${b.title}｜物理講義`;
+  const read = AP.readSet(b.slug);
+  const pos = AP.store.get('pos:' + b.slug, null);
+  const marks = AP.store.get('marks:' + b.slug, []);
+  const needs = (b.needs || []).map(c => AP.bookBy(books, c)).filter(Boolean);
+  const mb = (b.size / 1048576).toFixed(1);
+
+  main.innerHTML = `
+  <div class="book-head">
+    <span class="code" style="color:var(--stage${b.stage})">${b.code}</span>
+    <div>
+      <h1>${AP.esc(b.title)}</h1>
+      <p>${AP.esc(b.summary || '')}</p>
+      <p class="needs">${b.chapters.length} 章，${b.pages.toLocaleString()} 頁。${needs.length ? '建議先讀：' + needs.map(n => `<a href="book.html?b=${n.slug}">${n.code} ${AP.esc(n.title)}</a>`).join('、') + '。' : ''}</p>
+      <div class="actions">
+        <a class="btn primary" href="${AP.readerUrl(b.slug, pos || 1)}">${pos ? '繼續第 ' + pos + ' 頁' : '由第 1 頁開始'}</a>
+        <a class="btn" href="${b.pdf}" download="${AP.esc(b.filename)}">下載 PDF（${mb} MB）</a>
+      </div>
+    </div>
+  </div>
+  ${marks.length ? `<section class="block"><h2>書籤</h2><ul class="marks">${marks.map(m => `<li><a href="${AP.readerUrl(b.slug, m.p)}">第 ${m.p} 頁</a>　${AP.esc(m.label || '')}</li>`).join('')}</ul></section>` : ''}
+  <section class="block">
+    <h2>目錄</h2>
+    <p class="lead">剔選方格把章節標為已讀；書架和路線圖的進度會跟着更新。</p>
+    <ul class="toc">
+      ${b.preface ? `<li><details class="plain"><summary><span></span><a class="ttl" href="${AP.readerUrl(b.slug, b.preface.p)}">${AP.esc(b.preface.t)}</a><span class="pg">${b.preface.p}</span></summary>${b.preface.s.length ? sec(b.preface.s) : ''}</details></li>` : ''}
+      ${b.chapters.map(c => `<li><details${read.has(c.n) ? ' class="done"' : ''}>
+        <summary><input type="checkbox" class="chk" data-n="${c.n}" ${read.has(c.n) ? 'checked' : ''} aria-label="第 ${c.n} 章已讀">
+          <span class="num">第 ${c.n} 章</span><span class="ttl">${AP.esc(c.t)}</span><span class="pg">第 ${c.p} 頁</span></summary>
+        ${sec([{ t: '本章開頭', p: c.p }, ...c.s])}</details></li>`).join('')}
+      ${b.appendix.length ? `<li><details class="plain"><summary><span></span><span class="ttl">附錄</span><span class="pg">第 ${b.appendix[0].p} 頁</span></summary>${sec(b.appendix)}</details></li>` : ''}
+    </ul>
+  </section>`;
+
+  main.querySelectorAll('.chk').forEach(cb => {
+    cb.addEventListener('click', e => e.stopPropagation());
+    cb.addEventListener('change', () => {
+      AP.setRead(b.slug, +cb.dataset.n, cb.checked);
+      cb.closest('details').classList.toggle('done', cb.checked);
+    });
+  });
+}
+AP.books().then(render);
+</script>
+</body>
+</html>
