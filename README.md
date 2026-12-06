@@ -38,3 +38,12 @@ latexmk -xelatex main.tex
 ```
 
 需要 XeLaTeX（TeX Live 2024 以上）。編譯產物（`.aux`、`.log`、`.synctex.gz` 等）已列入 `.gitignore`。
+
+## 網站
+
+網站由 Vercel 從這個 repo 自動部署（設定在 `vercel.json`）：
+
+- `site/` — 網頁（書架、學習路線圖、PDF 閱讀器、詞彙表）
+- `books.yml` — 各冊清單；新增一冊時在這裡加一段
+- `scripts/extract_text.py` — 從 PDF 抽出目錄和每頁文字到 `cache/text/`（需要 pypdf，較慢）。PDF 改動後由 GitHub Actions 自動執行並提交
+- `scripts/build_site.py` — 產生 `_site/`（Vercel 的建置指令，只用 Python 標準庫）

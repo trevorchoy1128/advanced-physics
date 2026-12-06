@@ -1,0 +1,39 @@
+name: 更新目錄與搜尋資料
+
+# books/ 內的 PDF 有改動時，重新抽出目錄和每頁文字（cache/text/），並提交回 repo。
+# 提交後 Vercel 會再自動部署一次，網站就用上新的資料。
+on:
+  push:
+    branches: [main]
+    paths: ['books/**/*.pdf']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-cache
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pypdf
+      - run: python scripts/extract_text.py
+      - name: 提交更新
+        run: |
+          git add cache/text
+          if git diff --cached --quiet; then
+            echo "資料沒有改動"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git commit -m "更新目錄與搜尋資料"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

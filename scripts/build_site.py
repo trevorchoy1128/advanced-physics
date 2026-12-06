@@ -1,6 +1,7 @@
-"""產生網站到 _site/。
+"""產生網站到 _site/（Vercel 的建置指令）。
 
-讀取：books.yml、books/<slug>/ 內的完整版 PDF 和 LaTeX 原始檔、.cache/text/（extract_text.py 的輸出）
+只用 Python 標準庫，不用安裝任何套件。
+讀取：books.yml、books/<slug>/ 內的完整版 PDF 和 LaTeX 原始檔、cache/text/（extract_text.py 的輸出）
 輸出：
   _site/                 site/ 內的網頁檔
   _site/pdf/<slug>.pdf   各冊 PDF（英文檔名，網址較乾淨）
@@ -8,12 +9,11 @@
   _site/data/glossary.json  跨冊中英詞彙表（含首次出現頁碼）
   _site/data/text/<slug>.json  每頁文字（書內全文搜尋）
 """
-import glob, json, os, re, shutil
-import pypdf, yaml
+import glob, hashlib, json, os, re, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, '_site')
-CACHE = os.path.join(ROOT, '.cache', 'text')
+CACHE = os.path.join(ROOT, 'cache', 'text')
 
 
 def tex_arg(s, i):
@@ -53,20 +53,43 @@ def plain(t):
     return ' '.join(t.split())
 
 
-def outline(pdf_path):
-    r = pypdf.PdfReader(pdf_path)
-    tops = []
-    items = list(r.outline)
-    for k, x in enumerate(items):
-        if isinstance(x, list):
+def load_books_yml(path):
+    """讀 books.yml。有 PyYAML 就用；沒有就用下面這個只支援本檔格式的小讀取器。"""
+    text = open(path, encoding='utf-8').read()
+    try:
+        import yaml
+        return yaml.safe_load(text)
+    except ImportError:
+        pass
+
+    def value(v):
+        v = v.strip()
+        if v.startswith('[') and v.endswith(']'):
+            return [x.strip() for x in v[1:-1].split(',') if x.strip()]
+        if re.fullmatch(r'-?\d+', v):
+            return int(v)
+        return v
+
+    books, cur = [], None
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith('#'):
             continue
-        entry = {'t': x.title.strip(), 'p': r.get_destination_page_number(x) + 1, 's': []}
-        if k + 1 < len(items) and isinstance(items[k + 1], list):
-            for y in items[k + 1]:
-                if not isinstance(y, list):
-                    entry['s'].append({'t': y.title.strip(), 'p': r.get_destination_page_number(y) + 1})
-        tops.append(entry)
-    return tops, len(r.pages)
+        m = re.match(r'^(\s*)(- )?(\w+):\s*(.*)$', line)
+        if not m:
+            continue
+        if m.group(2):
+            cur = {}
+            books.append(cur)
+        cur[m.group(3)] = value(m.group(4))
+    return books
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''):
+            h.update(b)
+    return h.hexdigest()
 
 
 def chapter_files(src):
@@ -107,7 +130,7 @@ def glossary_terms(src):
 
 
 def main():
-    books = yaml.safe_load(open(os.path.join(ROOT, 'books.yml'), encoding='utf-8'))
+    books = load_books_yml(os.path.join(ROOT, 'books.yml'))
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
     shutil.copytree(os.path.join(ROOT, 'site'), OUT)
@@ -123,12 +146,19 @@ def main():
             b['pdf'] = None
             continue
         pdf = pdfs[0]
+        cache = os.path.join(CACHE, b['slug'] + '.json')
+        if not os.path.exists(cache):
+            print('警告：', b['slug'], '沒有 cache/text 資料，請先執行 scripts/extract_text.py；暫時不列出這一冊')
+            b['pdf'] = None
+            continue
         b['filename'] = os.path.basename(pdf)
         b['pdf'] = 'pdf/' + b['slug'] + '.pdf'
         b['size'] = os.path.getsize(pdf)
         shutil.copy(pdf, os.path.join(OUT, b['pdf']))
-
-        tops, npages = outline(pdf)
+        data = json.load(open(cache, encoding='utf-8'))
+        if data.get('sha') != sha(pdf):
+            print('注意：', b['slug'], '的 PDF 已改動，目錄和搜尋資料要等 extract_text.py 更新')
+        tops, npages = data['outline'], data['pages']
         src = os.path.join(folder, 'source')
         chs = chapter_files(src)
         nch = sum(1 for t, _ in chs if t != 'A')
@@ -140,10 +170,8 @@ def main():
             c.setdefault('s', [])
 
         # 每頁文字
-        text_pages = None
-        cache = os.path.join(CACHE, b['slug'] + '.json')
-        if os.path.exists(cache):
-            text_pages = json.load(open(cache, encoding='utf-8'))['pages']
+        text_pages = data.get('text')
+        if text_pages:
             json.dump(text_pages, open(os.path.join(OUT, 'data', 'text', b['slug'] + '.json'), 'w', encoding='utf-8'),
                       ensure_ascii=False, separators=(',', ':'))
             b['text'] = True
