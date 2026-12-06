@@ -1,0 +1,3202 @@
+% ============================================================
+%  第十一章  線性代數 I：向量空間與矩陣
+% ============================================================
+\chapter{線性代數 I：向量空間與矩陣}
+\label{ch:linalg1}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 把第 3 章的箭頭向量推廣到 \textbf{$n$ 維}，明白「一組按次序排好的數字」也是向量，並做加法、純量乘法和內積；
+  \item 用\textbf{高斯消去法}系統地解線性方程組，並用它處理電路和力平衡問題；
+  \item 說明\textbf{矩陣乘法}為什麼要這樣定義（它是線性變換的「合成」），並知道 $AB$ 一般不等於 $BA$；
+  \item 畫出\textbf{旋轉、伸縮、剪切、鏡射}等線性變換對平面的作用，並由矩陣的「直行」讀出變換；
+  \item 求 $2 \times 2$ 矩陣的\textbf{反矩陣}，用它解方程組，並知道什麼時候反矩陣不存在；
+  \item 理解\textbf{行列式}是面積／體積的縮放因子，並用它判斷矩陣是否可逆；
+  \item 判斷一組向量是否\textbf{線性獨立}，說明\textbf{基底}、\textbf{維度}和\textbf{座標變換}的意思；
+  \item 用\textbf{內積}計算長度、角度和投影，建立\textbf{正交基}；並初步理解「\textbf{函數也是向量}」這個量子力學的核心想法。
+\end{enumerate}
+本章假設你讀過第 3 章的箭頭向量和第 13 章「矩陣入門」：第 13 章已經認識了矩陣的基本運算（加法、矩陣乘向量、矩陣乘法、單位矩陣、$2 \times 2$ 的行列式與反矩陣、平面上的變換和轉置），本章把這些手算技巧推廣到一般的 $n$ 維向量空間，並解釋它們背後的道理。\S14.3--14.6 中矩陣乘法、轉置、$2 \times 2$ 反矩陣和行列式的內容，都是先\textbf{重溫}第 13 章，再往前推進；已經熟練的讀者可以快速讀過重溫的部分。線性代數是物理數學裡用途最廣的一門：
+力學的多粒子系統、電路分析、量子力學的整個語言、電腦圖像和機器學習，都建立在它上面。
+
+\medskip
+\textbf{本章的故事線：}本章想回答一個問題——
+\textbf{「很多個量同時互相牽連時，怎樣有系統地描述和計算它們？」}
+第 13 章用兩個、三個未知數的例子學會了矩陣怎樣「算」；這一章要問的是矩陣「是什麼」，以及怎樣處理任意多個未知數。
+我們先把「向量」由箭頭推廣成一組數字（\S\ref{sec:ch11-vectors}）；
+很多個未知數互相牽連，就是線性方程組，高斯消去法能有系統地解它（\S\ref{sec:ch11-gauss}）；
+把方程組的係數排成表，就是矩陣，而矩陣其實是一台「變換向量的機器」（\S\ref{sec:ch11-matrix}）；
+這台機器在平面上的效果可以畫出來（\S\ref{sec:ch11-transform}）；
+能不能把變換「倒回去」，引出反矩陣（\S\ref{sec:ch11-inverse}）和判斷它的行列式（\S\ref{sec:ch11-det}）；
+描述向量需要一組「座標軸」，這就是基底和維度（\S\ref{sec:ch11-basis}）；
+最後，最方便的座標軸是互相垂直的——而函數也可以「垂直」（\S\ref{sec:ch11-inner}）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=1.0cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=5.4cm, align=center,
+              font=\small, minimum height=1.0cm},
+  q/.style={font=\scriptsize, text=qmred, align=left, right, xshift=2mm, text width=6.8cm},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S14.1 $n$ 維向量\\\textbf{箭頭 \ensuremath{\rightarrow} 一組數字}};
+  \node[sec, below=of s1] (s2) {\S14.2 線性方程組\\\textbf{高斯消去法}};
+  \node[sec, below=of s2] (s3) {\S14.3 矩陣與矩陣乘法\\\textbf{矩陣＝變換向量的機器}};
+  \node[sec, below=of s3] (s4) {\S14.4 線性變換的幾何\\\textbf{旋轉、伸縮、剪切、鏡射}};
+  \node[sec, below=of s4] (s5) {\S14.5 單位矩陣與反矩陣\\\textbf{把變換倒回去}};
+  \node[sec, below=of s5] (s6) {\S14.6 行列式\\\textbf{面積的縮放因子}};
+  \node[sec, below=of s6] (s7) {\S14.7 基底、維度與座標變換\\\textbf{線性獨立}};
+  \node[sec, below=of s7, draw=qmred, fill=qmred!6] (s8) {\S14.8 內積與正交\\\textbf{函數也是向量}};
+  \draw (s1) -- node[q] {很多個未知量互相牽連（電路、受力），怎樣一次過解出？} (s2);
+  \draw (s2) -- node[q] {方程組的係數排成一張表——這張表本身是什麼東西？} (s3);
+  \draw (s3) -- node[q] {矩陣把平面上的圖形變成什麼樣子？} (s4);
+  \draw (s4) -- node[q] {變換之後，能不能再變回原樣？} (s5);
+  \draw (s5) -- node[q] {怎樣一眼判斷一個變換能不能倒回去？} (s6);
+  \draw (s6) -- node[q] {變換把平面「壓扁」是什麼意思？需要幾個方向才能描述一個空間？} (s7);
+  \draw (s7) -- node[q] {哪一種座標軸最好用？「垂直」可以推廣到函數嗎？} (s8);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭旁的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:ch11-map}
+\end{figure}
+% ------------------------------------------------------------
+\clearpage
+\section{從箭頭到 $n$ 維向量}
+\label{sec:ch11-vectors}
+% ------------------------------------------------------------
+
+\begin{bridge}[動機]
+  第 3 章的向量是一支箭頭：有長度、有方向，可以畫在紙上。位移、速度、力都是這樣的向量。
+  但物理學很快就需要\textbf{多於三個數字}才能描述一個系統——第 12 章的振子需要位置\textbf{和}速度兩個數，
+  兩個粒子就需要更多。這一節回答：\textbf{畫不出來的「高維」向量是什麼？它還能像箭頭一樣相加嗎？}
+\end{bridge}
+
+\subsection{問題：描述一個系統需要幾個數字？}
+
+\begin{itemize}
+  \item 一粒在直線上運動的珠子：位置 $x$ 和速度 $v$，共 \textbf{2} 個數（第 12 章把振子方程拆成 $x$、$v$ 兩條方程）。
+  \item 兩粒在直線上、用彈簧連着的珠子：$x_1, v_1, x_2, v_2$，共 \textbf{4} 個數。
+  \item 一個水分子（3 顆原子）在空間中的位置：每顆原子 3 個座標，共 \textbf{9} 個數。
+  \item 一幅手機相片的一個像素：紅、綠、藍三種顏色的亮度 $(R, G, B)$，共 \textbf{3} 個數；整幅 1200 萬像素的相片就是 3600 萬個數。
+  \item 天文台一週的每日最高氣溫：\textbf{7} 個數。
+\end{itemize}
+這些「一組數字」有一個共同點：我們常常要把兩組\textbf{相加}（例如兩個位移相加），或者把一組\textbf{乘上一個倍數}（例如把相片調亮一倍）。
+這正是第 3 章箭頭向量的兩種基本運算。所以一個自然的想法是：\textbf{把「一組按次序排好的數字」本身當作向量。}
+
+\subsection{舊方法的不足：箭頭畫不出四維}
+
+第 3 章用分量表示箭頭：平面上的向量 $\vec{v} = 3\hat{x} + 2\hat{y}$ 可以寫成一對數 $(3, 2)$；空間中的向量是三個數 $(v_x, v_y, v_z)$。
+箭頭的圖像很直觀，但四維以上根本畫不出來。然而，計算時我們其實\textbf{從來沒有用到圖像}——
+加法是「分量對分量相加」，純量乘法是「每個分量乘上同一個數」。這些規則對 4 個、7 個、一百萬個分量同樣有意義。
+
+\begin{definition}[$n$ 維向量]
+  由 $n$ 個實數按次序排成的一組，稱為一個 \kw{$n$ 維向量}{$n$-dimensional vector}。我們把它直排寫成
+  \begin{equation}
+    \vec{v} = \begin{pmatrix} v_1 \\ v_2 \\ \vdots \\ v_n \end{pmatrix}
+    \label{eq:ch11-column}
+  \end{equation}
+  所有 $n$ 維實數向量組成的集合記作 $\mathbb{R}^n$（讀作「R n」）。
+\end{definition}
+
+\begin{symlist}
+  \vec{v} & 向量的名字，沿用全書的箭頭記號。 \\
+  v_1, v_2, \ldots, v_n & 向量的\kw{分量}{components}，都是實數。下標 $i$ 表示「第 $i$ 個」。\textbf{次序很重要}：$(1, 2)$ 和 $(2, 1)$ 是不同的向量。 \\
+  n & 分量的數目，稱為維數。$n = 2$ 就是平面，$n = 3$ 就是空間。 \\
+  \mathbb{R}^n & 所有 $n$ 維向量的集合。$\mathbb{R}$ 代表實數（\textit{real numbers}），上標 $n$ 表示「$n$ 個實數排成一組」。
+\end{symlist}
+
+直排的寫法就是第 13 章的\textbf{直行向量}（column vector，只有一個直行的矩陣）。為了節省篇幅，文字中也常寫成 $(v_1, v_2, \ldots, v_n)$，意思相同。
+
+\begin{mathnote}[「橫列」與「直行」]
+  第 13 章說過，台灣和香港對「行」「列」的叫法剛好相反。本章沿用第 13 章的寫法：
+  \textbf{橫列}（row）＝橫著的一排；\textbf{直行}（column）＝直著的一排，把方向直接寫進名字裡。
+\end{mathnote}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 二維箭頭
+  \begin{scope}
+    \draw[->, qmgray] (-0.3,0) -- (3.6,0) node[right, font=\small] {$x$};
+    \draw[->, qmgray] (0,-0.3) -- (0,2.7) node[above, font=\small] {$y$};
+    \foreach \i in {1,2,3} \draw[qmgray!50] (\i,-0.08) -- (\i,0.08);
+    \foreach \i in {1,2} \draw[qmgray!50] (-0.08,\i) -- (0.08,\i);
+    \draw[->, very thick, qmblue] (0,0) -- (3,2);
+    \draw[dashed, qmgray] (3,0) -- (3,2) -- (0,2);
+    \node[font=\small, anchor=south east, text=qmblue] at (1.5,1.05) {$\vec{v}$};
+    \node[font=\small, align=center] at (1.6,-1.0) {① 平面上的箭頭\\$\vec{v} = \begin{pmatrix} 3 \\ 2 \end{pmatrix}$};
+  \end{scope}
+  % 三維
+  \begin{scope}[xshift=5.2cm, x={(1cm,0cm)}, y={(0.45cm,0.35cm)}, z={(0cm,1cm)}]
+    \draw[->, qmgray] (0,0,0) -- (2.8,0,0) node[right, font=\small] {$x$};
+    \draw[->, qmgray] (0,0,0) -- (0,2.8,0) node[above right, font=\small] {$y$};
+    \draw[->, qmgray] (0,0,0) -- (0,0,2.4) node[above, font=\small] {$z$};
+    \draw[->, very thick, qmblue] (0,0,0) -- (2,1.5,1.8);
+    \draw[dashed, qmgray] (2,0,0) -- (2,1.5,0) -- (0,1.5,0);
+    \draw[dashed, qmgray] (2,1.5,0) -- (2,1.5,1.8);
+    \node[font=\small, align=center] at (1.3,0,-1.0) {② 空間中的箭頭\\$(2,\ 1.5,\ 1.8)$};
+  \end{scope}
+  % 七維：長條圖
+  \begin{scope}[xshift=9.4cm]
+    \foreach \i/\t in {1/28,2/29,3/31,4/30,5/27,6/26,7/28} {
+      \fill[qmorange!60] ({0.45*\i-0.17},0) rectangle ({0.45*\i+0.17},{(\t-20)*0.25});
+      \node[font=\tiny] at ({0.45*\i},{(\t-20)*0.25+0.18}) {\t};
+      \node[font=\tiny] at ({0.45*\i},-0.2) {$v_{\i}$};
+    }
+    \draw[qmgray] (0.1,0) -- (3.4,0);
+    \node[font=\small, align=center] at (1.8,-1.0) {③ 7 維向量：一週的\\每日最高氣溫（°C）};
+  \end{scope}
+\end{tikzpicture}
+\caption{向量的三種樣子。① 二維：箭頭，也是兩個數；② 三維：空間中的箭頭，三個數；
+③ 七維：畫不出箭頭，但可以把 7 個分量畫成長條圖（只是一種\textbf{顯示}方法，數字才是向量本身）。
+三者在數學上是同一種東西：一組按次序排好的數字。}
+\label{fig:ch11-vectors}
+\end{figure}
+
+\subsection{向量的運算}
+
+\begin{definition}[加法與純量乘法]
+  對 $\mathbb{R}^n$ 中的向量 $\vec{u}$、$\vec{v}$ 和實數 $c$，定義
+  \begin{equation}
+    \vec{u} + \vec{v} = \begin{pmatrix} u_1 + v_1 \\ u_2 + v_2 \\ \vdots \\ u_n + v_n \end{pmatrix},
+    \qquad
+    c\,\vec{v} = \begin{pmatrix} c\,v_1 \\ c\,v_2 \\ \vdots \\ c\,v_n \end{pmatrix}
+    \label{eq:ch11-ops}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  \vec{u} + \vec{v} & 向量加法：對應的分量相加。兩個向量必須有\textbf{相同的維數}，才能相加。 \\
+  c & 一個普通的數，稱為\kw{純量}{scalar}（第 3 章），以區別於向量。 \\
+  c\,\vec{v} & \kw{純量乘法}{scalar multiplication}：每個分量都乘上 $c$。$c = 2$ 使向量「加倍」，$c = -1$ 使它「反向」。
+\end{symlist}
+
+在二維和三維，這個定義和第 3 章的箭頭運算完全一致：分量相加就是箭頭「頭接尾」（圖 \ref{fig:ch11-addition}）。
+在更高維，我們不能再畫圖，但\textbf{代數規則照舊}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+  \draw[step=1, qmgray!25] (-0.5,-0.5) grid (6.5,4.5);
+  \draw[->, qmgray] (-0.5,0) -- (6.7,0) node[right, font=\small] {$x$};
+  \draw[->, qmgray] (0,-0.5) -- (0,4.7) node[above, font=\small] {$y$};
+  \draw[->, very thick, qmblue] (0,0) -- (4,1) node[midway, below, font=\small] {① $\vec{u} = (4, 1)$};
+  \draw[->, very thick, qmorange] (4,1) -- (5,4) node[midway, right, font=\small] {② $\vec{v} = (1, 3)$};
+  \draw[->, very thick, qmred] (0,0) -- (5,4);
+  \node[font=\small, text=qmred, anchor=south east] at (2.4,2.0) {③ $\vec{u} + \vec{v} = (5, 4)$};
+  \draw[->, very thick, qmteal!70!black] (0.5,3.2) -- (2.5,3.7);
+  \node[font=\small, text=qmteal!70!black, anchor=south] at (1.5,3.75) {④ $\frac{1}{2}\vec{u}$};
+\end{tikzpicture}
+\caption{二維中的向量運算。① 向量 $\vec{u}$；② 把 $\vec{v}$ 的尾接在 $\vec{u}$ 的頭；
+③ 由起點指向終點的箭頭就是 $\vec{u} + \vec{v}$，它的分量 $(4 + 1,\ 1 + 3) = (5, 4)$ 正是分量相加；
+④ 純量乘法 $\frac{1}{2}\vec{u} = (2,\ 0.5)$：方向不變，長度減半（向量可以平移，這裡畫在左上方以免和 $\vec{u}$ 重疊）。}
+\label{fig:ch11-addition}
+\end{figure}
+
+\begin{example}[兩粒珠子的狀態]
+  兩粒珠子在直線上。在某一刻，珠子 1 在 $x_1 = 0.10$ m、速度 $v_1 = 0.5\ \si{\metre\per\second}$；
+  珠子 2 在 $x_2 = 0.30$ m、速度 $v_2 = -0.2\ \si{\metre\per\second}$。把系統的狀態寫成一個向量。
+  若在很短的時間 $\Delta t = 0.01$ s 內，位置按 $x \to x + v\,\Delta t$ 改變（速度暫時不變），新的狀態向量是什麼？
+\end{example}
+\begin{solution}
+  狀態向量 $\vec{s} = (x_1, v_1, x_2, v_2) = (0.10,\ 0.5,\ 0.30,\ -0.2)$。它是 $\mathbb{R}^4$ 中的一點（單位混合了 m 和 $\si{\metre\per\second}$，
+  這在狀態向量中很常見）。改變量是 $\Delta\vec{s} = (v_1\Delta t,\ 0,\ v_2\Delta t,\ 0) = (0.005,\ 0,\ -0.002,\ 0)$，所以
+  \[
+    \vec{s}_{\text{新}} = \vec{s} + \Delta\vec{s} = (0.105,\ 0.5,\ 0.298,\ -0.2).
+  \]
+  這正是第 12 章歐拉法的一步——只是現在我們把整個系統當成\textbf{一個}四維向量，一次過更新。
+\end{solution}
+
+\subsection{長度}
+
+第 3 章用畢氏定理求箭頭長度：$|\vec{v}| = \sqrt{v_x^2 + v_y^2 + v_z^2}$。推廣到 $n$ 維：
+\begin{equation}
+  |\vec{v}| = \sqrt{v_1^2 + v_2^2 + \cdots + v_n^2}
+  \label{eq:ch11-length}
+\end{equation}
+
+\begin{symlist}
+  |\vec{v}| & 向量的\kw{長度}{length}（也稱\kw{範數}{norm}或大小），總是 $\ge 0$；只有零向量的長度是 0。 \\
+  v_i^2 & 每個分量的平方。平方保證負的分量也貢獻正的長度。 \\
+  \sqrt{\ \ } & 開平方，使長度和分量有相同的單位。
+\end{symlist}
+
+例如 $\vec{v} = (1, 2, 2, 4)$ 的長度是 $\sqrt{1 + 4 + 4 + 16} = \sqrt{25} = 5$。
+在四維空間，這就是「由原點到點 $(1, 2, 2, 4)$ 的直線距離」——雖然畫不出來，但計算毫無困難。
+
+\subsection{向量空間：什麼東西可以稱為「向量」？}
+
+回頭看式 \eqref{eq:ch11-ops}，向量真正重要的不是「有箭頭」，而是\textbf{可以相加、可以乘上數，而且運算滿足熟悉的規則}：
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}l l@{}}
+\toprule
+規則 & 意思 \\
+\midrule
+$\vec{u} + \vec{v} = \vec{v} + \vec{u}$ & 相加次序無關（交換律） \\
+$(\vec{u} + \vec{v}) + \vec{w} = \vec{u} + (\vec{v} + \vec{w})$ & 先加哪兩個都一樣（結合律） \\
+$\vec{v} + \vec{0} = \vec{v}$ & 有一個「零向量」，加上它不變 \\
+$\vec{v} + (-\vec{v}) = \vec{0}$ & 每個向量都有「反向量」 \\
+$c(\vec{u} + \vec{v}) = c\vec{u} + c\vec{v}$，$(c + d)\vec{v} = c\vec{v} + d\vec{v}$ & 分配律 \\
+$c(d\vec{v}) = (cd)\vec{v}$，$1\vec{v} = \vec{v}$ & 純量乘法的一致性 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{definition}[向量空間]
+  一個集合，只要它的元素可以相加、可以乘上實數（或複數），結果仍在集合內，而且滿足上表的規則，
+  就稱為一個\kw{向量空間}{vector space}（也稱\kw{線性空間}{linear space}），它的元素就稱為向量。
+\end{definition}
+
+這個定義很抽象，但威力巨大：只要一樣東西滿足這些規則，我們為箭頭發展的所有工具（長度、角度、基底、投影……）都能用在它身上。
+一些意想不到的向量空間：
+\begin{itemize}
+  \item \textbf{多項式}：$(1 + 2t) + (3 - t + t^2) = 4 + t + t^2$，仍是多項式；乘上 5 也是。
+  \item \textbf{線性齊次微分方程的解}：第 12 章的疊加原理說，$\ddot{x} = -\omega_0^2 x$ 的兩個解相加、乘上常數，仍然是解。
+        所以\textbf{所有解組成一個向量空間}，$\cos\omega_0 t$ 和 $\sin\omega_0 t$ 是其中兩個向量。
+  \item \textbf{函數}：兩個函數可以逐點相加 $(f + g)(x) = f(x) + g(x)$，也可以乘上常數。（\S\ref{sec:ch11-inner} 會詳細討論。）
+  \item \textbf{量子態}（冊E）：量子力學說，一個粒子的所有可能狀態組成一個（複數的）向量空間——這就是「疊加態」的數學意義。
+\end{itemize}
+
+\conceptcard{$n$ 維向量}{$n$-dimensional vector}
+{按次序排好的一組 $n$ 個數，可以分量對分量相加、每個分量乘上同一個數。}
+{兩粒珠子的狀態 $(x_1, v_1, x_2, v_2)$ 是四維向量；一個像素的顏色 $(R, G, B)$ 是三維向量；一週的氣溫是七維向量；
+ 相對論的「四維時空」把時間和三個空間座標合成一個四維向量（冊I）。}
+{電腦圖像（每個像素是向量）、機器學習（一張相片或一段文字被轉成幾百維的向量）、
+ 力學中描述多粒子系統、經濟學的投入產出分析、搜尋引擎比較網頁的相似程度。}
+{像一張\textbf{購物清單}：「蘋果 3 個、橙 2 個、香蕉 5 條」就是一個三維向量 $(3, 2, 5)$。
+ 兩張清單可以相加（合併購物），一張清單可以乘 2（買雙份）。清單上有幾種貨品，向量就有幾維——不需要能「畫」出來。}
+
+\conceptcard{向量空間}{vector space}
+{任何可以相加、可以乘上數，並且滿足交換律、結合律、分配律等規則的東西組成的集合。}
+{$\mathbb{R}^n$；所有次數不超過 2 的多項式；$\ddot{x} = -\omega_0^2 x$ 的所有解；所有連續函數。}
+{它讓我們把一套工具（長度、角度、投影、基底）用在看似毫不相關的東西上：由箭頭到聲音訊號、到量子態。第 17 章的傅立葉分析就是把函數當成向量來分解。}
+{像\textbf{樂高積木的規則}：只要一種東西「可以拼接、可以複製」，並且拼法符合規則，它就能用同一套方法搭建——不論積木是塑膠的、木頭的還是紙的。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}把「一組數字」當作一個向量，是物理學最有用的抽象之一：
+它讓我們把複雜系統的狀態看成高維空間中的\textbf{一個點}，系統隨時間演變就是這個點在空間中的\textbf{一條軌跡}
+（第 12 章圖中的相空間就是一個例子）。而「向量空間」的抽象定義，更讓函數和量子態也可以用幾何的語言討論。
+
+\medskip
+\textbf{接近這個想法的例子：}相空間中的軌跡；三原色混合（紅光加綠光是向量加法）；相對論的四維時空。
+
+\textbf{不是向量的「一組數字」：}日期（2026 年 9 月 26 日）——兩個日期「相加」沒有意義；
+溫度（以攝氏表示）的「兩倍」也沒有物理意義（20 °C 不是 10 °C 的兩倍熱）；電話號碼也不是向量。
+判斷的標準永遠是：\textbf{相加和乘數在物理上有沒有意義？}
+
+\textbf{科技應用：}手機相片的濾鏡是對每個像素的顏色向量做運算；推薦系統把用戶和商品都表示成向量，比較它們的方向是否接近。
+\end{physmeaning}
+
+\begin{simplebox}
+  向量不一定是箭頭。只要是一組按次序排好的數字，而且「兩組相加」「一組乘一個數」有意義，它就是向量。
+  二維、三維可以畫成箭頭；更高維畫不出來，但計算方法完全一樣：逐個分量做。
+\end{simplebox}
+
+\begin{think}[常見誤解：「四維向量一定和時間有關。」]
+  不是。「維」只是分量的數目。兩粒珠子的狀態 $(x_1, v_1, x_2, v_2)$ 是四維，但完全沒有用到「第四維是時間」。
+  相對論的四維時空只是四維向量的\textbf{一個}例子。
+\end{think}
+
+\begin{think}[常見誤解：「$(1, 2, 3)$ 和 $(3, 2, 1)$ 是同一個向量，因為數字一樣。」]
+  次序是向量的一部分。$(1, 2, 3)$ 表示「第一個分量 1、第二個 2、第三個 3」。
+  把購物清單上「蘋果 1 個、香蕉 3 條」寫成「蘋果 3 個、香蕉 1 條」，就是另一張清單。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{線性方程組與高斯消去法}
+\label{sec:ch11-gauss}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節把一組數字看成一個向量。在物理中，這組數字往往是\textbf{未知}的，而且彼此牽連：
+  一根繩的張力影響另一根，一條支路的電流影響另一條。第 13 章已經用消去法解過兩個、三個未知數的方程組；這一節把它整理成對\textbf{任何}數目未知數都適用的系統方法，回答：
+  \textbf{很多個未知量同時互相牽連時，怎樣有系統、不靠運氣地把它們全部解出來？}
+\end{bridge}
+
+\subsection{問題一：兩根繩吊起一個重物}
+
+一個重 100 N 的招牌用兩根繩吊着（圖 \ref{fig:ch11-force}）：左繩和水平成 $30^\circ$，右繩和水平成 $60^\circ$。兩根繩的張力 $T_1$、$T_2$ 各是多少？
+
+招牌靜止，所以合力為零（牛頓第一定律）。把力分解成水平和垂直分量（第 3 章）：
+\begin{itemize}
+  \item 水平：左繩向左拉 $T_1\cos 30^\circ$，右繩向右拉 $T_2\cos 60^\circ$，兩者相等。
+  \item 垂直：兩繩向上的分量 $T_1\sin 30^\circ + T_2\sin 60^\circ$ 等於重量 100 N。
+\end{itemize}
+代入 $\cos 30^\circ = \sin 60^\circ \approx 0.866$、$\sin 30^\circ = \cos 60^\circ = 0.5$：
+\begin{equation}
+  \begin{cases}
+    0.866\,T_1 - 0.5\,T_2 = 0 \\
+    0.5\,T_1 + 0.866\,T_2 = 100
+  \end{cases}
+  \label{eq:ch11-force}
+\end{equation}
+
+\begin{symlist}
+  T_1,\ T_2 & 左繩、右繩的\kw{張力}{tension}：繩子拉物體的力，單位 N。未知數。 \\
+  0.866,\ 0.5 & 由角度決定的係數（$\cos$ 和 $\sin$ 的值），無量綱。 \\
+  100 & 招牌的重量，單位 N（已知）。 \\
+  \text{兩條方程} & 分別來自水平和垂直方向的力平衡。每一條都是 $T_1$、$T_2$ 的\textbf{一次式}，所以稱為\kw{線性方程組}{system of linear equations}。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 受力圖
+  \fill[pattern=north east lines, pattern color=qmgray] (-3.5,1.8) rectangle (1.7,2.05);
+  \draw[thick] (-3.5,1.8) -- (1.7,1.8);
+  \coordinate (P) at (0,0);
+  \coordinate (A) at (-3.118,1.8);
+  \coordinate (B) at (1.039,1.8);
+  \draw[thick] (A) -- (P) -- (B);
+  \draw[fill=qmorange!30] (-0.7,-0.2) rectangle (0.7,-1.0);
+  \node[font=\small] at (0,-0.6) {招牌};
+  \draw[->, very thick, qmred] (0,-1.0) -- (0,-2.2) node[below, font=\small] {③ 重量 100 N};
+  \draw[->, very thick, qmblue] (P) -- ({-1.5*cos(30)},{1.5*sin(30)}) node[left, font=\small] {① $T_1$};
+  \draw[->, very thick, qmteal] (P) -- ({1.5*cos(60)},{1.5*sin(60)}) node[right, font=\small] {② $T_2$};
+  \draw[qmgray, dashed] (-1.8,0) -- (1.8,0);
+  \draw[qmblue] (-0.8,0) arc (180:150:0.8);
+  \node[font=\scriptsize, text=qmblue] at (-1.05,0.22) {$30^\circ$};
+  \draw[qmteal] (0.6,0) arc (0:60:0.6);
+  \node[font=\scriptsize, text=qmteal] at (0.85,0.35) {$60^\circ$};
+  % 分量
+  \begin{scope}[xshift=6.6cm, yshift=-0.5cm]
+    \draw[->, qmgray] (-2.2,0) -- (2.2,0) node[right, font=\small] {水平};
+    \draw[->, qmgray] (0,-1.6) -- (0,2.4) node[above, font=\small] {垂直};
+    \draw[->, thick, qmblue] (0,0) -- (-1.30,0.75);
+    \draw[->, thick, qmteal] (0,0) -- (0.75,1.30);
+    \draw[->, thick, qmred] (0,0) -- (0,-1.5);
+    \draw[dashed, qmblue] (-1.30,0.75) -- (-1.30,0) node[below, font=\scriptsize] {$T_1\cos 30^\circ$};
+    \draw[dashed, qmteal] (0.75,1.30) -- (0.75,0) node[below right, font=\scriptsize] {$T_2\cos 60^\circ$};
+    \node[font=\small, align=left, anchor=west] at (1.2,-1.1) {④ 水平分量抵消\\⑤ 垂直分量抵消};
+  \end{scope}
+\end{tikzpicture}
+\caption{兩根繩吊着的招牌。① 左繩張力 $T_1$（與水平成 $30^\circ$）；② 右繩張力 $T_2$（與水平成 $60^\circ$）；③ 重量向下。
+右圖把力分解成分量：④ 水平方向 $T_1\cos 30^\circ = T_2\cos 60^\circ$；⑤ 垂直方向 $T_1\sin 30^\circ + T_2\sin 60^\circ = 100$ N。
+兩個方向給出兩條方程，正好解兩個未知數。}
+\label{fig:ch11-force}
+\end{figure}
+
+\subsection{問題二：有兩個電池的電路}
+
+圖 \ref{fig:ch11-circuit} 的電路有兩個電池和三個電阻。要知道三條支路的電流，需要兩條由實驗總結出來的規則
+（冊D 會詳細介紹，第 12 章已介紹過電壓、電流和電阻）：
+\begin{itemize}
+  \item \kw{克希荷夫電流定律}{Kirchhoff\textquotesingle s current law}：流入一個接點的電流總和，等於流出的總和（電荷不會在接點堆積）。
+  \item \kw{克希荷夫電壓定律}{Kirchhoff\textquotesingle s voltage law}：沿一個閉合迴路走一圈，電池提供的電壓等於電阻上電壓降（$IR$）的總和（能量守恆）。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, thick]
+  % 左支路：電池 E1 + R1
+  \draw (0,0) -- (0,0.9);
+  \draw (-0.2,0.9) -- (0.2,0.9); \draw (-0.35,1.1) -- (0.35,1.1);
+  \draw (0,1.1) -- (0,1.6);
+  \draw (0,1.6) -- (0,1.7) -- (0.25,1.8) -- (-0.25,2.0) -- (0.25,2.2) -- (-0.25,2.4) -- (0,2.5) -- (0,3.2);
+  \draw (0,3.2) -- (6,3.2);
+  % 中支路：R3
+  \draw (3,3.2) -- (3,2.3) -- (3.25,2.2) -- (2.75,2.0) -- (3.25,1.8) -- (2.75,1.6) -- (3,1.5) -- (3,0);
+  % 右支路：電池 E2 + R2
+  \draw (6,3.2) -- (6,2.5) -- (6.25,2.4) -- (5.75,2.2) -- (6.25,2.0) -- (5.75,1.8) -- (6,1.7) -- (6,1.1);
+  \draw (5.8,0.9) -- (6.2,0.9); \draw (5.65,1.1) -- (6.35,1.1);
+  \draw (6,0.9) -- (6,0) -- (0,0);
+  \fill (3,3.2) circle (0.07); \fill (3,0) circle (0.07);
+  \node[font=\small, left] at (-0.4,1.0) {$\mathcal{E}_1 = 15$ V};
+  \node[font=\small, left] at (-0.35,2.1) {$R_1 = 1\ \Omega$};
+  \node[font=\small, right] at (3.35,1.9) {$R_3 = 3\ \Omega$};
+  \node[font=\small, right] at (6.35,2.1) {$R_2 = 2\ \Omega$};
+  \node[font=\small, right] at (6.4,1.0) {$\mathcal{E}_2 = 14$ V};
+  \draw[->, qmblue] (0.5,2.8) -- (1.6,2.8) node[midway, below, font=\small] {① $I_1$};
+  \draw[->, qmteal] (5.7,2.8) -- (4.9,2.8) node[midway, below, font=\small] {② $I_2$};
+  \draw[->, qmred] (2.6,3.0) -- (2.6,2.5) node[left, font=\small] {③ $I_3$};
+  \node[font=\small, above] at (3,3.25) {④ 接點};
+\end{tikzpicture}
+\caption{有兩個電池的電路（電池長板為正極）。① 左支路電流 $I_1$ 和 ② 右支路電流 $I_2$ 都流向上方的 ④ 接點，
+③ 合起來的電流 $I_3$ 經中間的電阻流下。三個未知電流由三條線性方程決定。}
+\label{fig:ch11-circuit}
+\end{figure}
+
+\begin{itemize}
+  \item 接點：$I_1 + I_2 = I_3$。
+  \item 左迴路（$\mathcal{E}_1 \to R_1 \to R_3$）：$15 = 1 \cdot I_1 + 3 \cdot I_3$。
+  \item 右迴路（$\mathcal{E}_2 \to R_2 \to R_3$）：$14 = 2 \cdot I_2 + 3 \cdot I_3$。
+\end{itemize}
+整理成「未知數在左、已知數在右」：
+\begin{equation}
+  \begin{cases}
+    I_1 + I_2 - I_3 = 0 \\
+    I_1 \phantom{{}+ 2I_2} + 3I_3 = 15 \\
+    \phantom{I_1 +{}} 2I_2 + 3I_3 = 14
+  \end{cases}
+  \label{eq:ch11-circuit}
+\end{equation}
+
+\begin{symlist}
+  I_1,\ I_2,\ I_3 & 三條支路的電流，單位 A。未知數。 \\
+  1,\ 2,\ 3 & 電阻值（單位 $\Omega$），是方程的係數。 \\
+  0,\ 15,\ 14 & 右邊的已知數：接點方程右邊為 0；迴路方程右邊是電池電壓（單位 V）。
+\end{symlist}
+
+兩個、三個未知數時，我們可以用中學的代入法或第 13 章的消去法。但十個、一千個未知數呢？（一座大橋的結構分析可能有幾十萬個未知數。）
+我們需要一個\textbf{機械式、保證有效}的方法。
+
+\subsection{幾何圖像：兩條直線的交點}
+
+先重溫第 13 章 \S13.6 的圖像：兩個未知數時，每一條方程 $ax + by = c$ 在平面上是一條直線；方程組的解就是\textbf{同時}在兩條直線上的點——交點。
+兩條直線只有三種可能（圖 \ref{fig:ch11-cases}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \foreach \k/\title in {0/{① 唯一解}, 1/{② 無解}, 2/{③ 無限多解}} {
+    \begin{scope}[xshift=\k*5cm]
+      \draw[->, qmgray] (-0.3,0) -- (3.8,0) node[right, font=\scriptsize] {$x$};
+      \draw[->, qmgray] (0,-0.3) -- (0,3.4) node[above, font=\scriptsize] {$y$};
+      \node[font=\small] at (1.8,-0.7) {\title};
+    \end{scope}
+  }
+  % 唯一解: x + y = 3, x - y = 1 -> (2,1)
+  \draw[qmblue, thick] (0,3) -- (3.3,-0.3);
+  \draw[qmorange, thick] (0.7,-0.3) -- (3.7,2.7);
+  \fill[qmred] (2,1) circle (0.08);
+  \node[font=\scriptsize, anchor=west] at (2.15,0.95) {$(2, 1)$};
+  \node[font=\scriptsize, text=qmblue, anchor=west] at (0.15,2.9) {$x + y = 3$};
+  \node[font=\scriptsize, text=qmorange!80!black, anchor=west] at (2.6,2.9) {$x - y = 1$};
+  % 無解: 平行
+  \begin{scope}[xshift=5cm]
+    \draw[qmblue, thick] (0,2.2) -- (2.5,-0.3);
+    \draw[qmorange, thick] (0.3,3.2) -- (3.5,0);
+    \node[font=\scriptsize, text=qmblue, anchor=west] at (0.1,0.5) {$x + y = 2$};
+    \node[font=\scriptsize, text=qmorange!80!black, anchor=west] at (2.0,2.0) {$x + y = 3.5$};
+  \end{scope}
+  % 無限多解: 重合
+  \begin{scope}[xshift=10cm]
+    \draw[qmblue, line width=2.4pt] (0,3) -- (3.3,-0.3);
+    \draw[qmorange, thick, dashed] (0,3) -- (3.3,-0.3);
+    \node[font=\scriptsize, align=left, anchor=west] at (1.7,2.4) {$x + y = 3$\\$2x + 2y = 6$};
+  \end{scope}
+\end{tikzpicture}
+\caption{兩條線性方程在平面上是兩條直線。① 相交於一點：唯一解；② 平行不相交：無解（兩條方程互相矛盾）；
+③ 重合：無限多解（第二條方程只是第一條乘 2，沒有提供新資訊）。三個未知數時，每條方程是一個\textbf{平面}，情況類似。}
+\label{fig:ch11-cases}
+\end{figure}
+
+\subsection{新方法：高斯消去法}
+
+\textbf{關鍵觀察}（第 13 章已經用過這三種動作，這裡把它們正式列出）：對方程組做下面三種操作，\textbf{不會改變它的解}：
+\begin{enumerate}
+  \item 交換兩條方程的次序；
+  \item 把一條方程乘上一個\textbf{非零}的數；
+  \item 把一條方程的某個倍數加到另一條方程上。
+\end{enumerate}
+為什麼？前兩種顯然。第三種：如果 $(x, y, z)$ 同時滿足方程 A 和 B，它一定滿足「B $+$ $k$ × A」；
+反過來，由新的方程組也能減回原來的 B。所以新舊方程組的解完全一樣。因為每一條方程對應增廣矩陣（見下文）的一個橫列，這三種操作稱為\kw{基本橫列運算}{elementary row operations}（台灣的書常稱「基本列運算」）。
+
+\begin{keyidea}[高斯消去法]
+  \begin{enumerate}
+    \item \textbf{向前消去：}用第 1 條方程消去其下各方程中的第 1 個未知數；再用第 2 條消去其下各方程中的第 2 個未知數……
+          直到方程組變成「上三角」形狀（最後一條只剩一個未知數）。
+    \item \textbf{向後代入：}由最後一條解出最後一個未知數，代入上一條，依次向上解出所有未知數。
+  \end{enumerate}
+  這個方法稱為\kw{高斯消去法}{Gaussian elimination}，以德國數學家高斯命名；中國的《九章算術》（約二千年前）已記載了本質相同的「方程術」。
+\end{keyidea}
+
+為了省去反覆書寫 $x$、$y$、$z$，我們只寫係數，排成一張表，稱為\kw{增廣矩陣}{augmented matrix}：豎線左邊是係數，右邊是常數。
+
+\begin{example}[高斯消去法]
+  解 $\begin{cases} x + y + z = 6 \\ 2x - y + z = 3 \\ x + 2y - z = 2 \end{cases}$（第 13 章例題 13.9 用文字方程解過同一題，這裡改用增廣矩陣的寫法重做）。
+\end{example}
+\begin{solution}
+  寫成增廣矩陣，每一步都註明做了什麼（$R_i$ 表示第 $i$ 橫列）：
+  \[
+    \left(\begin{array}{rrr|r} 1 & 1 & 1 & 6 \\ 2 & -1 & 1 & 3 \\ 1 & 2 & -1 & 2 \end{array}\right)
+    \xrightarrow[R_3 - R_1]{R_2 - 2R_1}
+    \left(\begin{array}{rrr|r} 1 & 1 & 1 & 6 \\ 0 & -3 & -1 & -9 \\ 0 & 1 & -2 & -4 \end{array}\right)
+  \]
+  第一步用 $R_1$ 消去下面兩個橫列的 $x$：$R_2 - 2R_1$ 使第二橫列第一個係數 $2 - 2 = 0$。
+  \[
+    \xrightarrow{R_2 \leftrightarrow R_3}
+    \left(\begin{array}{rrr|r} 1 & 1 & 1 & 6 \\ 0 & 1 & -2 & -4 \\ 0 & -3 & -1 & -9 \end{array}\right)
+    \xrightarrow{R_3 + 3R_2}
+    \left(\begin{array}{rrr|r} 1 & 1 & 1 & 6 \\ 0 & 1 & -2 & -4 \\ 0 & 0 & -7 & -21 \end{array}\right)
+  \]
+  交換兩個橫列只是為了讓「1」在對角線上，方便計算。現在是上三角形狀。\textbf{向後代入：}
+  \begin{itemize}
+    \item 第三橫列：$-7z = -21$，所以 $z = 3$。
+    \item 第二橫列：$y - 2z = -4$，$y = -4 + 6 = 2$。
+    \item 第一橫列：$x + y + z = 6$，$x = 6 - 2 - 3 = 1$。
+  \end{itemize}
+  \textbf{檢查：}$2(1) - 2 + 3 = 3$ \ensuremath{\checkmark}，$1 + 2(2) - 3 = 2$ \ensuremath{\checkmark}。答案 $(x, y, z) = (1, 2, 3)$。
+\end{solution}
+
+\begin{example}[解電路]
+  用高斯消去法解式 \eqref{eq:ch11-circuit}。
+\end{example}
+\begin{solution}
+  \[
+    \left(\begin{array}{rrr|r} 1 & 1 & -1 & 0 \\ 1 & 0 & 3 & 15 \\ 0 & 2 & 3 & 14 \end{array}\right)
+    \xrightarrow{R_2 - R_1}
+    \left(\begin{array}{rrr|r} 1 & 1 & -1 & 0 \\ 0 & -1 & 4 & 15 \\ 0 & 2 & 3 & 14 \end{array}\right)
+    \xrightarrow{R_3 + 2R_2}
+    \left(\begin{array}{rrr|r} 1 & 1 & -1 & 0 \\ 0 & -1 & 4 & 15 \\ 0 & 0 & 11 & 44 \end{array}\right)
+  \]
+  向後代入：$11I_3 = 44$，$I_3 = 4$ A；$-I_2 + 16 = 15$，$I_2 = 1$ A；$I_1 = I_3 - I_2 = 3$ A。
+
+  \textbf{檢查：}左迴路 $1 \times 3 + 3 \times 4 = 15$ V \ensuremath{\checkmark}；右迴路 $2 \times 1 + 3 \times 4 = 14$ V \ensuremath{\checkmark}。
+  兩個電池一起向中間的電阻供電，中間電流最大。
+\end{solution}
+
+\begin{example}[招牌的張力]
+  解式 \eqref{eq:ch11-force}。
+\end{example}
+\begin{solution}
+  用 $R_2 - \frac{0.5}{0.866}R_1$ 消去第二條方程的 $T_1$：第二橫列 $T_2$ 的係數變成 $0.866 + \frac{0.5 \times 0.5}{0.866} = \frac{0.75 + 0.25}{0.866} = \frac{1}{0.866}$。
+  所以 $\frac{T_2}{0.866} = 100$，$T_2 = 86.6$ N。代回第一條：$T_1 = \frac{0.5 \times 86.6}{0.866} = 50$ N。
+
+  \textbf{意義：}較陡的右繩（$60^\circ$）承受較大的張力。兩張力之和 $136.6$ N 大於重量 100 N——因為兩繩的水平分量互相抵消，「浪費」了一部分力。
+  繩子越接近水平，張力越大：這是為什麼晾衫繩拉得太緊容易斷。
+\end{solution}
+
+\subsection{無解和無限多解在消去法中的樣子}
+
+消去法不只能求解，還能\textbf{自動發現}無解或無限多解的情況：
+\begin{itemize}
+  \item 若消去後出現一個橫列 $\left(\begin{array}{ccc|c} 0 & 0 & 0 & 5 \end{array}\right)$，意思是 $0 = 5$：矛盾，\textbf{無解}（圖 \ref{fig:ch11-cases} ②）。
+  \item 若消去後出現一個橫列 $\left(\begin{array}{ccc|c} 0 & 0 & 0 & 0 \end{array}\right)$，意思是 $0 = 0$：這條方程沒有提供新資訊，
+        未知數比有效方程多，有一個未知數可以自由選取，\textbf{無限多解}（圖 \ref{fig:ch11-cases} ③）。
+\end{itemize}
+物理上，「無限多解」常常表示模型\textbf{缺少條件}（例如一張有四條腳的桌子，只用力平衡算不出每條腳各承受多少重量——
+這在工程上稱為「靜不定」）；「無解」則表示模型\textbf{自相矛盾}，要檢查是否寫錯了方程。
+
+\conceptcard{線性方程組}{system of linear equations}
+{幾條方程，每一條都是未知數的一次式（未知數不相乘、沒有平方），要找同時滿足所有方程的未知數。}
+{兩繩吊招牌：$T_1 = 50$ N，$T_2 = 86.6$ N；兩電池電路：$I_1 = 3$ A，$I_2 = 1$ A，$I_3 = 4$ A。}
+{電路分析軟體、建築和橋樑的結構計算、化學方程式配平、GPS 由幾顆衛星的訊號計算位置（線性化後）、
+ 天氣模型、經濟學的投入產出表、醫學影像（CT 掃描由大量投影重建影像，本質是解巨大的線性方程組）。}
+{像\textbf{幾個人同時描述同一件事的線索}：「甲和乙共 5 歲」「甲比乙大 1 歲」——每條線索縮小可能的範圍，
+ 線索足夠而且不矛盾時，就能唯一確定答案。}
+
+\conceptcard{高斯消去法}{Gaussian elimination}
+{用三種不改變解的操作（交換、乘非零數、把一個橫列的倍數加到另一個橫列），把方程組化成上三角形狀，再由下而上代入求解。}
+{上面的 $3 \times 3$ 例子：兩步消去，三步代入，得 $(1, 2, 3)$。}
+{幾乎所有解線性方程組的電腦程式，核心都是高斯消去法（或它的變體「LU 分解」）；試算表軟體的「求解」功能、工程模擬軟體都在用它。}
+{像\textbf{剝洋蔥}：一層一層地把未知數剝掉，剝到只剩一個，就能解出它；再一層一層包回去，把其他未知數也求出來。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理世界中，很多量\textbf{同時}受多個條件約束：每個接點的電流守恆、每個部件的力平衡、每個方向的動量守恆。
+只要這些約束是線性的（在很多情況下，至少在小擾動時是線性的），整個問題就是一個線性方程組。
+高斯消去法保證：只要方程足夠而且不矛盾，一定能找到答案，而且步驟是機械式的，電腦可以替我們做。
+
+\medskip
+\textbf{接近理想的例子：}直流電路（歐姆定律準確成立）；靜止結構的力平衡。
+
+\textbf{不是線性的例子：}大角度單擺（有 $\sin\theta$）、會發熱的燈泡（電阻隨溫度改變，歐姆定律不再是簡單的直線）。
+這些問題要先線性化，或用迭代方法反覆解線性方程組逼近答案。
+
+\textbf{科技應用：}有限元素法把一座橋或一架飛機分成數百萬個小塊，每塊的平衡條件組成巨大的線性方程組；
+電路模擬軟體（例如設計手機晶片用的軟體）每一步都在解線性方程組。
+\end{physmeaning}
+
+\begin{simplebox}
+  很多個未知數、很多條一次方程？一條一條地「消去」未知數，直到最後一條只剩一個，解出它，再逐條往回代。
+  這個方法永遠有效，而且會自動告訴你方程是否矛盾（無解）或不夠（無限多解）。
+\end{simplebox}
+
+\begin{think}[常見誤解：「有 $n$ 條方程、$n$ 個未知數，就一定有唯一解。」]
+  不一定。圖 \ref{fig:ch11-cases} 的 ② 和 ③ 都是兩條方程、兩個未知數，卻分別無解和有無限多解。
+  關鍵不在方程的\textbf{數目}，而在方程是否\textbf{彼此獨立}（\S\ref{sec:ch11-basis}）——這會由行列式判斷（\S\ref{sec:ch11-det}）。
+\end{think}
+
+\begin{think}[常見誤解：「把一條方程乘上 0 也可以，反正等號仍然成立。」]
+  乘上 0 會把整條方程變成 $0 = 0$，資訊就消失了：解的範圍會變大，得到錯誤的「無限多解」。
+  所以基本橫列運算只容許乘上\textbf{非零}的數。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{矩陣與矩陣乘法}
+\label{sec:ch11-matrix}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節為了省事，把方程組的係數排成一張表（增廣矩陣）。第 13 章已經學過怎樣\textbf{計算}這種表：大小、元素、矩陣乘向量、矩陣乘法的手算和「次序不能交換」。
+  這一節不再從頭教計算，而是重溫這些規則，並回答第 13 章留下的問題：\textbf{係數表本身是什麼數學對象？矩陣乘法那條奇怪的「橫列乘直行」規則，究竟從哪裡來？}
+  答案是：矩陣是一台\textbf{把向量變成另一個向量的機器}，而矩陣乘法就是把兩台機器\textbf{串連}起來。
+\end{bridge}
+
+\subsection{重溫：矩陣}
+
+第 13 章已經學過矩陣的定義，這裡重溫一次，並固定本章的記號。
+
+\begin{definition}[矩陣（重溫第 13 章）]
+  把 $m \times n$ 個數排成 $m$ 個橫列、$n$ 個直行的長方形表，稱為一個 $m \times n$ 的\kw{矩陣}{matrix}：
+  \begin{equation}
+    A = \begin{pmatrix}
+      a_{11} & a_{12} & \cdots & a_{1n} \\
+      a_{21} & a_{22} & \cdots & a_{2n} \\
+      \vdots & \vdots & \ddots & \vdots \\
+      a_{m1} & a_{m2} & \cdots & a_{mn}
+    \end{pmatrix}
+    \label{eq:ch11-matrix}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  A & 矩陣的名字，慣例用大寫字母。 \\
+  a_{ij} & 第 $i$ 橫列、第 $j$ 直行的\kw{元素}{entry}。\textbf{先橫列、後直行}（第 13 章的口訣）：$a_{23}$ 在第 2 橫列、第 3 直行。 \\
+  m \times n & 矩陣的\kw{大小}{size}，讀作「$m$ 乘 $n$」：$m$ 個橫列、$n$ 個直行。$m = n$ 時稱為\kw{方陣}{square matrix}。 \\
+  \text{直行向量} & \S\ref{sec:ch11-vectors} 的 $n$ 維向量就是一個 $n \times 1$ 的矩陣（只有一直行）。
+\end{symlist}
+
+\subsection{矩陣乘向量：兩種看法（重溫）}
+
+第 13 章 \S13.3 已經介紹過矩陣乘向量的兩種讀法：逐個橫列做加權求和，以及各直行的加權和。這裡用電路的例子重溫，並寫成 $n$ 維的一般形式。
+
+上一節的電路方程組 \eqref{eq:ch11-circuit} 可以寫成非常緊湊的形式：
+\begin{equation}
+  \underbrace{\begin{pmatrix} 1 & 1 & -1 \\ 1 & 0 & 3 \\ 0 & 2 & 3 \end{pmatrix}}_{A}
+  \underbrace{\begin{pmatrix} I_1 \\ I_2 \\ I_3 \end{pmatrix}}_{\vec{x}}
+  =
+  \underbrace{\begin{pmatrix} 0 \\ 15 \\ 14 \end{pmatrix}}_{\vec{b}}
+  \qquad\text{即}\qquad A\vec{x} = \vec{b}
+  \label{eq:ch11-Axb}
+\end{equation}
+
+\begin{symlist}
+  A & \kw{係數矩陣}{coefficient matrix}：方程組所有係數，每一橫列對應一條方程。 \\
+  \vec{x} & 未知數組成的向量。 \\
+  \vec{b} & 右邊的常數組成的向量。 \\
+  A\vec{x} & 矩陣乘向量（第 13 章 \S13.3），它的定義正好使 $A\vec{x} = \vec{b}$ 等於原來的方程組。
+\end{symlist}
+
+\textbf{看法一（逐個橫列計算）：}$A\vec{x}$ 的第 $i$ 個分量，是 $A$ 的第 $i$ 橫列和 $\vec{x}$「對應相乘再相加」：
+\begin{equation}
+  (A\vec{x})_i = a_{i1}x_1 + a_{i2}x_2 + \cdots + a_{in}x_n
+  \label{eq:ch11-Ax-row}
+\end{equation}
+
+\begin{symlist}
+  (A\vec{x})_i & 結果向量的第 $i$ 個分量。 \\
+  a_{ij}x_j & 第 $i$ 橫列的第 $j$ 個係數乘第 $j$ 個未知數。求和由 $j = 1$ 到 $n$。 \\
+  \text{條件} & $A$ 的直行數必須等於 $\vec{x}$ 的分量數，否則無法配對。
+\end{symlist}
+
+這正是第一條方程的左邊 $1 \cdot I_1 + 1 \cdot I_2 + (-1) \cdot I_3$。它也是第 3 章的\textbf{點積}：$A$ 的第 $i$ 橫列和 $\vec{x}$ 的點積。
+
+\textbf{看法二（直行的線性組合）：}把同一個計算按直行重新排列：
+\begin{equation}
+  A\vec{x} = x_1\begin{pmatrix} a_{11} \\ a_{21} \\ \vdots \end{pmatrix}
+           + x_2\begin{pmatrix} a_{12} \\ a_{22} \\ \vdots \end{pmatrix}
+           + \cdots
+           + x_n\begin{pmatrix} a_{1n} \\ a_{2n} \\ \vdots \end{pmatrix}
+  \label{eq:ch11-Ax-col}
+\end{equation}
+
+\begin{symlist}
+  \begin{pmatrix} a_{1j} \\ a_{2j} \\ \vdots \end{pmatrix} & $A$ 的第 $j$ 直行，本身是一個向量。 \\
+  x_j & $\vec{x}$ 的第 $j$ 個分量，現在是這個直行的「份量」。
+\end{symlist}
+
+\begin{keyidea}[矩陣乘向量＝直行的線性組合]
+  $A\vec{x}$ 就是把 $A$ 的各直行，按 $\vec{x}$ 的分量作為份量，加起來。
+  這個看法比「逐個橫列計算」更深刻：它說明了 $A\vec{x} = \vec{b}$ 問的其實是——\textbf{要用多少份各個直行，才能「調配」出 $\vec{b}$？}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+  \draw[step=1, qmgray!25] (-2.5,-0.5) grid (3.5,3.5);
+  \draw[->, qmgray] (-2.5,0) -- (3.7,0) node[right, font=\small] {$x$};
+  \draw[->, qmgray] (0,-0.5) -- (0,3.7) node[above, font=\small] {$y$};
+  \draw[->, very thick, qmblue] (0,0) -- (2,1) node[right, font=\small] {① 第 1 直行 $(2, 1)$};
+  \draw[->, very thick, qmteal] (0,0) -- (-1,1) node[above left, font=\small] {② 第 2 直行 $(-1, 1)$};
+  \draw[->, thick, qmteal, dashed] (2,1) -- (1,2);
+  \draw[->, thick, qmteal, dashed] (1,2) -- (0,3);
+  \draw[->, very thick, qmred] (0,0) -- (0,3);
+  \node[font=\small, text=qmred, anchor=east] at (-0.1,2.6) {③ $A\vec{x} = (0, 3)$};
+  \node[font=\small, anchor=west, text=qmteal] at (1.35,2.35) {④ 再加兩份第 2 直行};
+\end{tikzpicture}
+\caption{$A = \begin{pmatrix} 2 & -1 \\ 1 & 1 \end{pmatrix}$ 乘 $\vec{x} = \begin{pmatrix} 1 \\ 2 \end{pmatrix}$。
+① 取一份第 1 直行 $(2, 1)$；② 第 2 直行是 $(-1, 1)$；④ 接上兩份第 2 直行（虛線）；
+③ 結果 $A\vec{x} = 1 \times (2, 1) + 2 \times (-1, 1) = (0, 3)$。逐個橫列計算：$2 \times 1 + (-1) \times 2 = 0$，$1 \times 1 + 1 \times 2 = 3$，答案相同。}
+\label{fig:ch11-columns}
+\end{figure}
+
+\subsection{矩陣是一台線性機器}
+
+把 $A$ 看成一台機器：輸入一個向量 $\vec{x}$，輸出另一個向量 $A\vec{x}$。這台機器有兩個特別的性質：
+\begin{equation}
+  A(\vec{u} + \vec{v}) = A\vec{u} + A\vec{v}, \qquad A(c\,\vec{v}) = c\,(A\vec{v})
+  \label{eq:ch11-linear}
+\end{equation}
+
+\begin{symlist}
+  A(\vec{u} + \vec{v}) & 先把兩個向量相加，再送進機器。 \\
+  A\vec{u} + A\vec{v} & 先把兩個向量分別送進機器，再把輸出相加。兩者相等：機器「尊重」加法。 \\
+  A(c\,\vec{v}) = c\,(A\vec{v}) & 輸入放大 $c$ 倍，輸出也放大 $c$ 倍：機器「尊重」純量乘法。
+\end{symlist}
+
+（兩式都可以由式 \eqref{eq:ch11-Ax-row} 直接驗證。）滿足這兩個性質的函數稱為\kw{線性變換}{linear transformation}（或線性映射）。
+第 12 章的疊加原理正是同一回事：微分算符 $L[x] = m\ddot{x} + b\dot{x} + kx$ 也滿足 $L[x_1 + x_2] = L[x_1] + L[x_2]$。
+
+\begin{keyidea}[矩陣的直行＝基本向量的「去向」]
+  令 $\hat{e}_1 = (1, 0, \ldots, 0)$、$\hat{e}_2 = (0, 1, 0, \ldots, 0)$……（在二維就是 $\hat{x}$、$\hat{y}$）。由式 \eqref{eq:ch11-Ax-col}，
+  \[
+    A\hat{e}_j = \text{$A$ 的第 $j$ 直行}.
+  \]
+  而任何向量 $\vec{x} = x_1\hat{e}_1 + \cdots + x_n\hat{e}_n$，由線性，$A\vec{x} = x_1 A\hat{e}_1 + \cdots + x_n A\hat{e}_n$。
+  所以\textbf{只要知道基本向量被送到哪裡，就知道所有向量被送到哪裡}；反過來，任何線性變換都可以寫成一個矩陣：
+  把 $\hat{e}_j$ 的去向寫成第 $j$ 直行即可。這個想法在下一節畫圖時非常好用。
+\end{keyidea}
+
+\subsection{矩陣乘法：把兩台機器串連}
+
+第 13 章 \S13.4 已經學會手算矩陣乘法（「橫列配直行」），也驗證過 $(AB)\vec{x} = A(B\vec{x})$，當時說「矩陣乘法的定義正是為了讓這條式子成立而設計的」。現在說明這句話的道理。
+
+
+假設先用機器 $B$ 處理 $\vec{x}$，再把結果送進機器 $A$：$\vec{x} \to B\vec{x} \to A(B\vec{x})$。
+整個過程仍然是線性的，所以一定能用\textbf{一個}矩陣表示——我們把這個矩陣定義為 $AB$：
+\begin{equation}
+  (AB)\,\vec{x} = A\,(B\vec{x}) \quad \text{對所有 } \vec{x}
+  \label{eq:ch11-compose}
+\end{equation}
+
+\begin{symlist}
+  B\vec{x} & 第一台機器的輸出。 \\
+  A(B\vec{x}) & 再經過第二台機器。注意：\textbf{右邊的矩陣先作用}，就像第 5 章的合成函數 $f(g(x))$ 先做 $g$。 \\
+  AB & 代表「先 $B$ 後 $A$」的單一矩陣，稱為\kw{矩陣乘積}{matrix product}。
+\end{symlist}
+
+$AB$ 的元素是什麼？用上面的關鍵想法：$AB$ 的第 $j$ 直行 $= (AB)\hat{e}_j = A(B\hat{e}_j) = A \times (B$ 的第 $j$ 直行$)$。
+再用式 \eqref{eq:ch11-Ax-row} 計算，得到：
+\begin{equation}
+  (AB)_{ij} = a_{i1}b_{1j} + a_{i2}b_{2j} + \cdots + a_{in}b_{nj} = \sum_{k=1}^{n} a_{ik}b_{kj}
+  \label{eq:ch11-product}
+\end{equation}
+
+\begin{symlist}
+  (AB)_{ij} & 乘積第 $i$ 橫列、第 $j$ 直行的元素。 \\
+  a_{ik}b_{kj} & $A$ 第 $i$ \textbf{橫列}的第 $k$ 個元素，乘 $B$ 第 $j$ \textbf{直行}的第 $k$ 個元素。 \\
+  \sum_{k=1}^{n} & 第 7 章介紹過的求和符號：把 $k = 1, 2, \ldots, n$ 的各項加起來。 \\
+  \text{大小} & $A$ 是 $m \times n$、$B$ 是 $n \times p$ 時，$AB$ 是 $m \times p$。$A$ 的直行數必須等於 $B$ 的橫列數（中間的 $n$ 要「對上」）。
+\end{symlist}
+
+\begin{keyidea}[為什麼是「橫列乘直行」？]
+  這條規則（第 13 章已經會用）不是任意規定的：它是\textbf{唯一}能使「$(AB)\vec{x} = A(B\vec{x})$」成立的定義。
+  矩陣乘法＝線性變換的\kw{合成}{composition}。記住「橫列乘直行」的手勢：左手沿 $A$ 的橫列向右移，右手沿 $B$ 的直行向下移，對應相乘再相加。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, thick,
+  box/.style={draw=qmblue, fill=qmblue!8, rounded corners, minimum width=1.5cm, minimum height=1cm, font=\large},
+  vec/.style={font=\small}]
+  \node[vec] (x) at (0,0) {$\vec{x}$};
+  \node[box] (B) at (2.3,0) {$B$};
+  \node[vec] (Bx) at (4.6,0) {$B\vec{x}$};
+  \node[box] (A) at (6.9,0) {$A$};
+  \node[vec] (ABx) at (9.4,0) {$A(B\vec{x})$};
+  \draw[->] (x) -- node[below, font=\scriptsize] {①} (B);
+  \draw[->] (B) -- (Bx);
+  \draw[->] (Bx) -- node[below, font=\scriptsize] {②} (A);
+  \draw[->] (A) -- (ABx);
+  \node[box, draw=qmred, fill=qmred!8, minimum width=4.2cm] (AB) at (4.6,-2.0) {$AB$};
+  \draw[->, qmred] (x) |- (AB);
+  \draw[->, qmred] (AB) -| (ABx);
+  \node[font=\small, text=qmred] at (4.6,-3.0) {③ 一台機器 $AB$ 做完兩步：$(AB)\vec{x} = A(B\vec{x})$};
+\end{tikzpicture}
+\caption{矩陣乘法＝兩台機器串連。① 向量先進入 $B$；② $B$ 的輸出（中間結果）再進入 $A$；③ 整個過程等於一台機器 $AB$。
+注意書寫次序和作用次序相反：$AB$ 是\textbf{先 $B$ 後 $A$}。}
+\label{fig:ch11-compose}
+\end{figure}
+
+\begin{example}[計算矩陣乘積]
+  $A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$，$B = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$。計算 $AB$ 和 $BA$。
+\end{example}
+\begin{solution}
+  $AB$ 的地址 $(1, 1)$：$A$ 的第 1 橫列 $(1, 2)$ 乘 $B$ 的第 1 直行 $(0, 1)$，$1 \times 0 + 2 \times 1 = 2$。其餘同理：
+  \[
+    AB = \begin{pmatrix} 1 \cdot 0 + 2 \cdot 1 & 1 \cdot 1 + 2 \cdot 0 \\ 3 \cdot 0 + 4 \cdot 1 & 3 \cdot 1 + 4 \cdot 0 \end{pmatrix}
+       = \begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix},
+    \qquad
+    BA = \begin{pmatrix} 3 & 4 \\ 1 & 2 \end{pmatrix}.
+  \]
+  $AB \neq BA$！看得出規律嗎？$B$ 的作用是「交換兩個分量」。$AB$（先交換、再用 $A$）等於把 $A$ 的\textbf{兩個直行}交換；
+  $BA$（先用 $A$、再交換）等於把 $A$ 的\textbf{兩個橫列}交換。
+\end{solution}
+
+\begin{keyidea}[矩陣乘法的規則]
+  \begin{itemize}
+    \item \textbf{結合律成立}：$(AB)C = A(BC)$。（三台機器串連，怎樣分組都一樣。）
+    \item \textbf{分配律成立}：$A(B + C) = AB + AC$。
+    \item \textbf{交換律一般不成立}：$AB \neq BA$。（先穿襪再穿鞋，和先穿鞋再穿襪，結果不同。）
+  \end{itemize}
+\end{keyidea}
+
+\subsection{物理例子：光線的傳遞矩陣}
+
+在幾何光學中（冊D），靠近光軸的一條光線可以用兩個數描述：它離光軸的高度 $y$ 和它與光軸的夾角 $\theta$（弧度，角度很小）。
+把它寫成向量 $\begin{pmatrix} y \\ \theta \end{pmatrix}$。光學元件把這個向量線性地變成另一個向量：
+\begin{equation}
+  \text{自由傳播距離 } d:\ P = \begin{pmatrix} 1 & d \\ 0 & 1 \end{pmatrix}, \qquad
+  \text{焦距 } f \text{ 的薄透鏡}:\ L = \begin{pmatrix} 1 & 0 \\ -\frac{1}{f} & 1 \end{pmatrix}
+  \label{eq:ch11-optics}
+\end{equation}
+
+\begin{symlist}
+  y & 光線離光軸的高度，單位 m 或 cm。 \\
+  \theta & 光線的斜率（小角度時等於角度，單位弧度）。 \\
+  P & \kw{傳播矩陣}{propagation matrix}：光線直線前進 $d$，高度增加 $d\,\theta$（小角度近似），角度不變。 \\
+  L & 薄透鏡矩陣：高度不變，角度減少 $\frac{y}{f}$——離光軸越遠的光線被折得越多，這就是透鏡聚焦的原理。 \\
+  f & 透鏡的\kw{焦距}{focal length}，單位與 $d$ 相同。
+\end{symlist}
+
+一個光學系統（透鏡、距離、再透鏡……）就是這些矩陣的\textbf{乘積}，次序和光線經過的次序\textbf{相反}（因為右邊的先作用）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \draw[qmgray, dashed] (-0.5,0) -- (9.5,0) node[right, font=\small] {光軸};
+  \draw[thick, qmblue, <->] (3,-1.8) -- (3,1.8);
+  \node[font=\small, text=qmblue, anchor=south west] at (3.15,1.6) {② 透鏡 $f = 10$ cm};
+  \fill[qmred] (8,0) circle (0.07);
+  \node[font=\small, below] at (8,-0.1) {④ 焦點};
+  \foreach \h/\c in {1.2/qmorange, 0.6/qmorange!70, -0.6/qmorange!70, -1.2/qmorange} {
+    \draw[thick, \c] (-0.3,\h) -- (3,\h) -- (8,0) -- (9.2,{-\h*1.2/5});
+  }
+  \node[font=\small, anchor=south] at (1.2,1.3) {① 平行光線 $\begin{pmatrix} y \\ 0 \end{pmatrix}$};
+  \draw[<->, qmgray] (3,-2.1) -- node[below, font=\small] {③ 傳播 $d = 10$ cm} (8,-2.1);
+\end{tikzpicture}
+\caption{光線經過薄透鏡後聚焦。① 平行於光軸的光線（$\theta = 0$），高度不同；② 經過焦距 10 cm 的透鏡；
+③ 再傳播 10 cm；④ 所有光線都到達焦點 $y = 0$。整個系統的矩陣是 $PL$（先 $L$ 後 $P$）。}
+\label{fig:ch11-optics}
+\end{figure}
+
+\begin{example}[透鏡聚焦]
+  一條平行光線在高度 $y = 1$ cm 射向焦距 $f = 10$ cm 的薄透鏡，然後傳播 $d = 10$ cm。求最後的 $(y, \theta)$。
+  計算系統矩陣 $M = PL$，並說明為什麼\textbf{所有}平行光線都經過同一點。
+\end{example}
+\begin{solution}
+  先 $L$ 後 $P$，所以 $M = PL$：
+  \[
+    M = \begin{pmatrix} 1 & 10 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 1 & 0 \\ -\frac{1}{10} & 1 \end{pmatrix}
+      = \begin{pmatrix} 1 + 10 \times \left(-\frac{1}{10}\right) & 0 + 10 \times 1 \\ 0 + 1 \times \left(-\frac{1}{10}\right) & 1 \end{pmatrix}
+      = \begin{pmatrix} 0 & 10 \\ -0.1 & 1 \end{pmatrix}.
+  \]
+  （$\theta$ 以弧度計，$-\frac{1}{10}$ 的單位是 $\si{\per\centi\metre}$。）作用在 $(1, 0)$ 上：$M\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 0 \\ -0.1 \end{pmatrix}$。
+  光線到達光軸（$y = 0$），以 $-0.1$ rad 向下傾斜。
+
+  關鍵是 $M$ 左上角的 0：對任何平行光線 $(y, 0)$，最後的高度都是 $0 \times y + 10 \times 0 = 0$——\textbf{所有}平行光線都聚到同一點，這就是焦點。
+  相機、望遠鏡、顯微鏡的設計軟體，就是用這樣的矩陣乘積計算多片透鏡組合的效果。
+\end{solution}
+
+\subsection{重溫：轉置}
+
+第 13 章 \S13.10 已經學過：把矩陣的橫列和直行對調，稱為\kw{轉置}{transpose}，記作 $A^{\mathsf{T}}$：$(A^{\mathsf{T}})_{ij} = a_{ji}$。例如
+\[
+  \begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{pmatrix}^{\mathsf{T}} = \begin{pmatrix} 1 & 4 \\ 2 & 5 \\ 3 & 6 \end{pmatrix}.
+\]
+若 $A^{\mathsf{T}} = A$，稱為\kw{對稱矩陣}{symmetric matrix}。對稱矩陣在物理中極常見（例如第 15 章耦合振動的「彈簧矩陣」），第 15 章會看到它有特別好的性質。
+一個有用的規則：$(AB)^{\mathsf{T}} = B^{\mathsf{T}}A^{\mathsf{T}}$（次序反轉，就像脫衣服的次序和穿衣服相反）。
+
+\conceptcard{矩陣}{matrix}
+{排成長方形的一組數；更重要的是，它代表一個把向量變成向量的\textbf{線性變換}，它的各直行就是基本向量變換後的去向。}
+{電路方程的係數矩陣；光學的傳遞矩陣 $\begin{pmatrix} 1 & d \\ 0 & 1 \end{pmatrix}$；把圖形旋轉 $90^\circ$ 的矩陣 $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$（下一節）。}
+{電腦遊戲和動畫每秒對數百萬個頂點做矩陣乘法（旋轉、縮放、投影到螢幕）；手機的圖形處理器（GPU）本質上是專做矩陣乘法的晶片；
+ 人工智能的神經網絡由大量矩陣乘法組成；量子力學中，每一個可觀測量都是一個矩陣（冊E）。}
+{矩陣像一台\textbf{果汁機的配方}：輸入「幾個蘋果、幾個橙」（向量），按配方（矩陣）輸出「幾杯甲種果汁、幾杯乙種果汁」。
+ 配方是線性的：材料加倍，果汁也加倍。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理中大量的關係是線性的（至少在近似下）：彈簧的力和位移、電路的電流和電壓、光線的高度和角度、
+小振動的位移和回復力。矩陣是描述「多個量之間的線性關係」的統一語言；而矩陣乘法描述「一步接一步」的過程——
+光線通過一連串透鏡、座標系一個接一個地旋轉、量子態經過一連串操作。
+
+\medskip
+\textbf{接近理想的例子：}傍軸光學（小角度時完全是線性的）；直流電路。
+
+\textbf{不能用單一矩陣描述的例子：}非線性的系統，例如大角度的光線（$\sin\theta \neq \theta$）、有二極管的電路。
+另外，「把向量平移」$\vec{x} \to \vec{x} + \vec{c}$ 也不是線性變換（它把零向量送到 $\vec{c}$，而線性變換必須把 $\vec{0}$ 送到 $\vec{0}$）。
+
+\textbf{科技應用：}3D 電腦圖形、機械人手臂的運動學、相機鏡頭設計、訊號處理、搜尋引擎的網頁排名。
+\end{physmeaning}
+
+\begin{simplebox}
+  矩陣是一台「向量進、向量出」的機器，而且是線性的。要知道機器做什麼，只要看它把 $\hat{x}$、$\hat{y}$ 送到哪裡——那就是矩陣的兩個直行。
+  兩台機器串連，就是矩陣相乘；次序不同，結果通常不同。
+\end{simplebox}
+
+\begin{think}[常見誤解：「矩陣相乘，就是對應位置的元素相乘。」]
+  不是。$\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ 不是 $\begin{pmatrix} 0 & 2 \\ 3 & 0 \end{pmatrix}$，
+  而是 $\begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix}$。「對應元素相乘」在數學上也有定義（稱為阿達馬積），但它不代表變換的合成，物理中很少用。
+\end{think}
+
+\begin{think}[常見誤解：「$AB$ 表示先做 $A$，再做 $B$。」]
+  剛好相反。$(AB)\vec{x} = A(B\vec{x})$：$B$ 緊貼着 $\vec{x}$，所以先作用。這和函數 $f(g(x))$ 先算 $g$ 是同一個道理。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{線性變換的幾何}
+\label{sec:ch11-transform}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節說：矩陣是一台線性機器，它的直行就是基本向量 $\hat{x}$、$\hat{y}$ 的去向。
+  第 13 章 \S13.9 已經用網格圖看過伸縮、旋轉、鏡射，也推導過旋轉矩陣 $R(\theta)$。這一節快速重溫，並加入兩位新成員（剪切和投影），回答：\textbf{每一個 $2 \times 2$ 矩陣都對應一種平面的「變形」——
+  旋轉、伸縮、剪切、鏡射……怎樣由矩陣看出它是哪一種？}
+\end{bridge}
+
+\subsection{看一個矩陣：追蹤單位正方形}
+
+線性變換有三個幾何特徵：\textbf{原點不動}；\textbf{直線仍是直線}；\textbf{平行線仍然平行，等距的格線仍然等距}。
+所以只要看\textbf{單位正方形}（以 $\hat{x}$、$\hat{y}$ 為兩邊）變成什麼，就知道整個平面怎樣變：
+正方形會變成一個以 $A\hat{x}$、$A\hat{y}$（即 $A$ 的兩個直行）為兩邊的\textbf{平行四邊形}，而整張方格紙會變成一張由這種平行四邊形鋪成的「斜格紙」。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.9]
+  % 變換前
+  \begin{scope}
+    \draw[step=1, qmgray!30] (-2.5,-1.5) grid (3.5,3.5);
+    \draw[->, qmgray] (-2.5,0) -- (3.6,0); \draw[->, qmgray] (0,-1.5) -- (0,3.6);
+    \fill[qmorange!30] (0,0) rectangle (1,1);
+    \draw[->, very thick, qmblue] (0,0) -- (1,0) node[below right, font=\small] {$\hat{x}$};
+    \draw[->, very thick, qmred] (0,0) -- (0,1) node[above left, font=\small] {$\hat{y}$};
+    \node[font=\small] at (0.5,-2.1) {① 變換前：方格紙};
+  \end{scope}
+  \draw[->, very thick, qmgray] (4.0,1) -- node[above, font=\small] {$A = \begin{pmatrix} 2 & 1 \\ 0.5 & 1.5 \end{pmatrix}$} (6.2,1);
+  % 變換後
+  \begin{scope}[xshift=9.3cm]
+    \begin{scope}[cm={2,0.5,1,1.5,(0,0)}]
+      \clip (-1.2,-0.9) rectangle (1.8,1.9);
+      \draw[step=1, qmteal!45] (-3,-3) grid (3,3);
+    \end{scope}
+    \draw[->, qmgray] (-2.5,0) -- (3.6,0); \draw[->, qmgray] (0,-1.5) -- (0,3.6);
+    \fill[qmorange!30] (0,0) -- (2,0.5) -- (3,2) -- (1,1.5) -- cycle;
+    \draw[->, very thick, qmblue] (0,0) -- (2,0.5) node[below right, font=\small, fill=white, inner sep=1pt] {② $A\hat{x} = (2, 0.5)$};
+    \draw[->, very thick, qmred] (0,0) -- (1,1.5) node[left, font=\small, fill=white, inner sep=1pt] {③ $A\hat{y} = (1, 1.5)$};
+    \node[font=\small] at (0.5,-2.1) {④ 變換後：斜格紙};
+  \end{scope}
+\end{tikzpicture}
+\caption{矩陣 $A$ 對平面的作用。① 方格紙和單位正方形（橙）；② $\hat{x}$ 被送到 $A$ 的第 1 直行；
+③ $\hat{y}$ 被送到第 2 直行；④ 單位正方形變成以這兩個向量為邊的平行四邊形，整張方格紙變成等距的斜格紙（綠色格線）。
+原點不動，直線仍是直線，平行仍是平行——這就是「線性」的幾何意義。}
+\label{fig:ch11-grid}
+\end{figure}
+
+\subsection{四種基本變換}
+
+\textbf{（1）伸縮。}$S = \begin{pmatrix} s_x & 0 \\ 0 & s_y \end{pmatrix}$：$\hat{x} \to s_x\hat{x}$，$\hat{y} \to s_y\hat{y}$。
+水平方向放大 $s_x$ 倍，垂直方向放大 $s_y$ 倍。$s_x = s_y$ 時是等比例放大（像第 1 章的標度）。這就是第 13 章的\textbf{對角矩陣}（只有主對角線上有非零數字）。
+
+\textbf{（2）旋轉。}把平面逆時針旋轉角度 $\theta$（第 13 章 \S13.9 已推導過，這裡重溫）。$\hat{x} = (1, 0)$ 轉到 $(\cos\theta, \sin\theta)$；
+$\hat{y} = (0, 1)$ 轉到 $(-\sin\theta, \cos\theta)$（單位圓，第 2 章）。把兩個去向寫成直行：
+\begin{equation}
+  R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}
+  \label{eq:ch11-rotation}
+\end{equation}
+
+\begin{symlist}
+  R(\theta) & \kw{旋轉矩陣}{rotation matrix}。 \\
+  \theta & 旋轉角，逆時針為正，單位弧度或度。 \\
+  \text{第 1 直行} & $\hat{x}$ 旋轉後的位置 $(\cos\theta, \sin\theta)$。 \\
+  \text{第 2 直行} & $\hat{y}$ 旋轉後的位置：$\hat{y}$ 本身在 $90^\circ$，轉 $\theta$ 後在 $90^\circ + \theta$，座標 $(\cos(90^\circ + \theta), \sin(90^\circ + \theta)) = (-\sin\theta, \cos\theta)$。
+\end{symlist}
+
+\textbf{（3）剪切。}$H = \begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}$：$\hat{x}$ 不動，$\hat{y}$ 被推到 $(k, 1)$。
+每一條水平線都向右滑動，滑動量和高度成正比——像推一疊撲克牌的頂部。這種變換稱為\kw{剪切}{shear}。
+
+\textbf{（4）鏡射。}$M_x = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$ 把平面以 $x$ 軸為鏡子翻轉：$\hat{y} \to -\hat{y}$。
+\kw{鏡射}{reflection}會把「左手」變成「右手」——圖形的\textbf{方向}（順時針／逆時針）反轉了。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.62]
+  \def\Fshape{(0,0) -- (0,2) -- (1.3,2) -- (1.3,1.6) -- (0.45,1.6) -- (0.45,1.2) -- (1.05,1.2) -- (1.05,0.8) -- (0.45,0.8) -- (0.45,0) -- cycle}
+  \foreach \k/\j/\a/\b/\c/\d/\title in {
+      0/0/1/0/0/1/{① 原圖},
+      1/0/1.6/0/0/0.6/{② 伸縮 $\begin{pmatrix} 1.6 & 0 \\ 0 & 0.6 \end{pmatrix}$},
+      2/0/0.866/0.5/-0.5/0.866/{③ 旋轉 $30^\circ$},
+      0.5/1/1/0/0.8/1/{④ 剪切 $\begin{pmatrix} 1 & 0.8 \\ 0 & 1 \end{pmatrix}$},
+      1.5/1/-1/0/0/1/{⑤ 鏡射（以 $y$ 軸）}} {
+    \begin{scope}[xshift=\k*6.2cm, yshift=-\j*6.2cm]
+      \draw[step=1, qmgray!25] (-2.2,-1.2) grid (2.7,2.7);
+      \draw[->, qmgray] (-2.2,0) -- (2.8,0);
+      \draw[->, qmgray] (0,-1.2) -- (0,2.8);
+      \draw[qmgray!60, dashed] \Fshape;
+      \begin{scope}[cm={\a,\b,\c,\d,(0,0)}]
+        \fill[qmblue!35] \Fshape;
+        \draw[qmblue, thick] \Fshape;
+        \draw[->, very thick, qmred] (0,0) -- (1,0);
+        \draw[->, very thick, qmteal] (0,0) -- (0,1);
+      \end{scope}
+      \node[font=\small, align=center, anchor=north] at (0.25,-1.4) {\title};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{把字母「F」（藍色）經過不同的線性變換；灰色虛線是原來的 F。紅箭頭是 $A\hat{x}$，綠箭頭是 $A\hat{y}$。
+① 原圖；② 伸縮：水平拉長、垂直壓扁；③ 旋轉 $30^\circ$：形狀和大小都不變；
+④ 剪切：水平線向右滑，越高滑得越多；⑤ 鏡射：F 變成左右反寫的樣子，左右手互換。}
+\label{fig:ch11-transforms}
+\end{figure}
+
+（圖 \ref{fig:ch11-transforms} ⑤ 用的是以 $y$ 軸為鏡子的 $\begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}$，效果是左右翻轉。）
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l c >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+變換 & 矩陣 & 幾何效果 & 物理例子 \\
+\midrule
+伸縮 & ${\renewcommand{\arraystretch}{1}\begin{pmatrix} s_x & 0 \\ 0 & s_y \end{pmatrix}}$ & 沿座標軸放大或縮小 & 熱膨脹、改變單位、地圖比例尺 \\
+旋轉 & ${\renewcommand{\arraystretch}{1}\begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}}$ & 繞原點轉，長度和角度不變 & 轉換座標系、剛體轉動 \\
+剪切 & ${\renewcommand{\arraystretch}{1}\begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}}$ & 平行滑動，面積不變 & 流體層流、固體受切向力變形 \\
+鏡射 & ${\renewcommand{\arraystretch}{1}\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}}$ & 翻轉，左右手互換 & 平面鏡成像、物理定律的「宇稱」對稱 \\
+投影 & ${\renewcommand{\arraystretch}{1}\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}}$ & 壓扁到 $x$ 軸上 & 影子、力的分量 \\
+\bottomrule
+\end{tabular}
+\caption{二維的基本線性變換。最後一種「投影」會把整個平面壓成一條線——它無法「倒回去」，這是 \S\ref{sec:ch11-inverse} 和 \S\ref{sec:ch11-det} 的主題。}
+\label{tab:ch11-transforms}
+\end{table}
+
+\begin{example}[旋轉一個向量]
+  把向量 $\vec{v} = (3, 1)$ 逆時針旋轉 $90^\circ$ 和 $30^\circ$。
+\end{example}
+\begin{solution}
+  $90^\circ$：$\cos 90^\circ = 0$，$\sin 90^\circ = 1$，$R = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$。
+  $R\vec{v} = (0 \times 3 - 1 \times 1,\ 1 \times 3 + 0 \times 1) = (-1, 3)$。檢查：$(3, 1) \cdot (-1, 3) = -3 + 3 = 0$，互相垂直 \ensuremath{\checkmark}；長度都是 $\sqrt{10}$ \ensuremath{\checkmark}。
+
+  $30^\circ$：$R = \begin{pmatrix} 0.866 & -0.5 \\ 0.5 & 0.866 \end{pmatrix}$，
+  $R\vec{v} = (0.866 \times 3 - 0.5 \times 1,\ 0.5 \times 3 + 0.866 \times 1) \approx (2.10, 2.37)$。
+  長度 $\sqrt{2.10^2 + 2.37^2} \approx 3.16 \approx \sqrt{10}$ \ensuremath{\checkmark}：旋轉不改變長度。
+\end{solution}
+
+\subsection{合成：用矩陣推導和角公式}
+
+先轉 $\beta$ 再轉 $\alpha$，等於一次過轉 $\alpha + \beta$。用矩陣乘法表示：$R(\alpha)R(\beta) = R(\alpha + \beta)$。把左邊乘出來：
+\[
+  \begin{pmatrix} \cos\alpha & -\sin\alpha \\ \sin\alpha & \cos\alpha \end{pmatrix}
+  \begin{pmatrix} \cos\beta & -\sin\beta \\ \sin\beta & \cos\beta \end{pmatrix}
+  =
+  \begin{pmatrix} \cos\alpha\cos\beta - \sin\alpha\sin\beta & \cdots \\ \sin\alpha\cos\beta + \cos\alpha\sin\beta & \cdots \end{pmatrix}.
+\]
+第 13 章只驗證了左上角一格；現在把整個第 1 直行寫出來，和 $R(\alpha + \beta)$ 的第 1 直行 $(\cos(\alpha + \beta), \sin(\alpha + \beta))$ 比較，立刻得到第 2 章的和角公式：
+\begin{equation}
+  \cos(\alpha + \beta) = \cos\alpha\cos\beta - \sin\alpha\sin\beta, \qquad
+  \sin(\alpha + \beta) = \sin\alpha\cos\beta + \cos\alpha\sin\beta
+  \label{eq:ch11-angle-sum}
+\end{equation}
+
+\begin{symlist}
+  \alpha,\ \beta & 兩次旋轉的角度。 \\
+  \text{這兩條公式} & 第 2 章的和角公式。這裡它們是「兩次旋轉＝一次旋轉」這個幾何事實的直接後果，不用死記。
+\end{symlist}
+
+（第 11 章用 $\ee^{i\alpha}\ee^{i\beta} = \ee^{i(\alpha + \beta)}$ 得到同樣的公式——複數乘法和旋轉矩陣本質上是同一回事。）
+
+\subsection{次序很重要}
+
+平面上的旋轉互相交換（$R(\alpha)R(\beta) = R(\beta)R(\alpha)$，因為都等於轉 $\alpha + \beta$）。但一般的變換不交換。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.7]
+  \def\Fshape{(0,0) -- (0,2) -- (1.3,2) -- (1.3,1.6) -- (0.45,1.6) -- (0.45,1.2) -- (1.05,1.2) -- (1.05,0.8) -- (0.45,0.8) -- (0.45,0) -- cycle}
+  % 先剪切後旋轉 90: R H = [[0,-1],[1,0]][[1,1],[0,1]] = [[0,-1],[1,1]]
+  \begin{scope}
+    \draw[step=1, qmgray!25] (-3.2,-1.2) grid (3.2,3.2);
+    \draw[->, qmgray] (-3.2,0) -- (3.3,0); \draw[->, qmgray] (0,-1.2) -- (0,3.3);
+    \draw[qmgray!60, dashed] \Fshape;
+    \begin{scope}[cm={0,1,-1,1,(0,0)}]
+      \fill[qmblue!35] \Fshape; \draw[qmblue, thick] \Fshape;
+    \end{scope}
+    \node[font=\small, align=center, anchor=north] at (0,-1.4) {① 先剪切、後旋轉 $90^\circ$\\$RH = \begin{pmatrix} 0 & -1 \\ 1 & 1 \end{pmatrix}$};
+  \end{scope}
+  % 先旋轉後剪切: H R = [[1,1],[0,1]][[0,-1],[1,0]] = [[1,-1],[1,0]]
+  \begin{scope}[xshift=8.5cm]
+    \draw[step=1, qmgray!25] (-3.2,-1.2) grid (3.2,3.2);
+    \draw[->, qmgray] (-3.2,0) -- (3.3,0); \draw[->, qmgray] (0,-1.2) -- (0,3.3);
+    \draw[qmgray!60, dashed] \Fshape;
+    \begin{scope}[cm={1,1,-1,0,(0,0)}]
+      \fill[qmorange!45] \Fshape; \draw[qmorange!80!black, thick] \Fshape;
+    \end{scope}
+    \node[font=\small, align=center, anchor=north] at (0,-1.4) {② 先旋轉 $90^\circ$、後剪切\\$HR = \begin{pmatrix} 1 & -1 \\ 1 & 0 \end{pmatrix}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{同樣兩個變換（剪切 $H = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$、旋轉 $R$ 逆時針 $90^\circ$），次序不同，結果不同。
+① 先剪切再旋轉，F 的直筆斜向左上；② 先旋轉再剪切，F 的直筆躺平指向左方，橫筆則斜向右上。這就是 $RH \neq HR$ 的幾何意義。}
+\label{fig:ch11-noncommute}
+\end{figure}
+
+\begin{history}[三維旋轉不交換——拿一本書試試]
+  把一本書平放在桌上。（1）先繞垂直軸轉 $90^\circ$，再繞東西方向的水平軸轉 $90^\circ$；
+  （2）把次序倒過來。兩次的最後姿勢不同！三維的旋轉矩陣一般不交換。這個看似平凡的事實，
+  在量子力學中變成了角動量的「不對易關係」（冊E），是自旋和原子光譜理論的基礎。
+\end{history}
+
+\conceptcard{線性變換}{linear transformation}
+{保持加法和純量乘法的變換：$T(\vec{u} + \vec{v}) = T\vec{u} + T\vec{v}$、$T(c\vec{v}) = cT\vec{v}$。在平面上，它把方格紙變成等距的斜格紙，原點不動。}
+{旋轉 $30^\circ$、水平拉長 1.6 倍、剪切（推撲克牌）、平面鏡鏡射、投影到地面（影子）。}
+{電腦圖形中把 3D 物件旋轉、縮放後投影到 2D 螢幕；相片編輯軟體的「旋轉」「傾斜」「翻轉」功能；
+ 物理中轉換座標系（例如把力分解到斜面方向，\S\ref{sec:ch11-basis}）；材料力學中描述物體的微小變形。}
+{像在一張\textbf{有彈性的方格膠片}上畫圖，然後均勻地拉、推、轉或翻轉膠片：
+ 格線可以變斜、變疏密，但仍然筆直、平行、等距，而且中心那一點釘住不動。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理定律不應依賴我們怎樣擺放座標軸——這是一個深刻的對稱性原則。
+旋轉座標軸就是一個線性變換；研究物理量在旋轉下怎樣變化（向量怎樣變、純量不變），導致了「張量」的概念（第 20 章）。
+鏡射則揭示了一個驚人的事實：1956--1957 年，吳健雄的實驗顯示弱核力\textbf{不}遵守鏡射對稱（宇稱不守恆）。
+
+\medskip
+\textbf{接近理想的例子：}剛體轉動（純旋轉，形狀不變）；平面鏡成像（純鏡射）。
+
+\textbf{不是線性變換的例子：}平移（原點移動了）；透視投影中遠小近大的效果（電腦圖形要用一個技巧——多加一個座標——才能把它寫成矩陣）；
+大變形（例如把橡皮筋拉到原來的三倍，材料的反應不再是線性）。
+
+\textbf{科技應用：}遊戲引擎、動畫電影、機械人、衛星姿態控制、醫學影像的對位（把兩張掃描圖旋轉縮放到互相重疊）。
+\end{physmeaning}
+
+\begin{simplebox}
+  $2 \times 2$ 矩陣就是一種「擺弄平面」的方法。看兩個直行：它們是 $\hat{x}$ 和 $\hat{y}$ 的新位置，整張方格紙跟着它們變形。
+  對角矩陣＝伸縮；$\cos$、$\sin$ 排成的矩陣＝旋轉；右上角一個數＝剪切；負號＝鏡射。
+\end{simplebox}
+
+\begin{think}[常見誤解：「線性變換一定保持長度和角度。」]
+  只有旋轉和鏡射（稱為\textbf{正交變換}，\S\ref{sec:ch11-inner}）保持長度和角度。伸縮改變長度，剪切改變角度（正方形變成平行四邊形）。
+  線性變換只保證「直線仍是直線、平行仍是平行、原點不動」。
+\end{think}
+
+\begin{think}
+  矩陣 $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ 對平面做什麼？（提示：看 $\hat{x}$ 和 $\hat{y}$ 的去向。答案：交換兩軸，即以直線 $y = x$ 為鏡子的鏡射。）
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{單位矩陣與反矩陣}
+\label{sec:ch11-inverse}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節看到矩陣可以把平面旋轉、拉伸、剪切。很自然的問題是：\textbf{能不能把變換「倒回去」？}
+  如果能，解方程組 $A\vec{x} = \vec{b}$ 就像解 $3x = 6$ 一樣簡單：兩邊「除以」$A$。
+  第 13 章 \S13.5 和 \S13.8 已經學過單位矩陣和 $2 \times 2$ 反矩陣的公式。這一節先重溫它們，再推廣到 $n \times n$，並從「變換」的角度回答：\textbf{矩陣的「除法」是什麼？什麼時候做不到？}
+\end{bridge}
+
+\subsection{重溫：單位矩陣——什麼都不做的機器}
+
+第 13 章已經見過 $2 \times 2$ 和 $3 \times 3$ 的單位矩陣；這裡寫出一般的 $n \times n$ 版本。數字 1 的特點是 $1 \times a = a$。矩陣中扮演「1」的角色的，是把每個向量都送回自己的變換——把 $\hat{e}_j$ 送到 $\hat{e}_j$。
+按「直行＝基本向量的去向」，它的直行就是 $\hat{e}_1, \hat{e}_2, \ldots$：
+\begin{equation}
+  I = \begin{pmatrix} 1 & 0 & \cdots & 0 \\ 0 & 1 & \cdots & 0 \\ \vdots & & \ddots & \vdots \\ 0 & 0 & \cdots & 1 \end{pmatrix},
+  \qquad I\vec{x} = \vec{x}, \quad AI = IA = A
+  \label{eq:ch11-identity}
+\end{equation}
+
+\begin{symlist}
+  I & \kw{單位矩陣}{identity matrix}：對角線上全是 1，其餘全是 0 的方陣。有時寫成 $I_n$ 以標明大小。 \\
+  I\vec{x} = \vec{x} & 它不改變任何向量——「什麼都不做」的變換。 \\
+  AI = IA = A & 和任何矩陣相乘，都不改變那個矩陣，就像乘上 1。
+\end{symlist}
+
+\subsection{重溫：反矩陣}
+
+反矩陣的定義和第 13 章完全相同，只是現在 $A$ 可以是任何大小的方陣。
+
+\begin{definition}[反矩陣]
+  對方陣 $A$，若存在方陣 $A^{-1}$ 使得
+  \begin{equation}
+    A^{-1}A = AA^{-1} = I
+    \label{eq:ch11-inverse-def}
+  \end{equation}
+  則稱 $A^{-1}$ 為 $A$ 的\kw{反矩陣}{inverse matrix}（讀作「$A$ 的逆」），$A$ 稱為\kw{可逆}{invertible}的。沒有反矩陣的方陣稱為\kw{奇異矩陣}{singular matrix}。
+\end{definition}
+
+\begin{symlist}
+  A^{-1} & $A$ 的反矩陣。上標 $-1$ 借自 $a^{-1} = \frac{1}{a}$，但\textbf{不可以}寫成 $\frac{1}{A}$——矩陣沒有「除法」，只有乘上反矩陣。 \\
+  A^{-1}A = I & 先做 $A$、再做 $A^{-1}$，等於什麼都沒做：$A^{-1}$ 把 $A$ 的效果完全抵消。 \\
+  AA^{-1} = I & 反過來也一樣。
+\end{symlist}
+
+\textbf{用反矩陣解方程組。}若 $A$ 可逆，把 $A\vec{x} = \vec{b}$ 兩邊\textbf{左乘} $A^{-1}$：
+\begin{equation}
+  A^{-1}A\vec{x} = A^{-1}\vec{b}
+  \;\Longrightarrow\;
+  \vec{x} = A^{-1}\vec{b}
+  \label{eq:ch11-solve-inverse}
+\end{equation}
+
+\begin{symlist}
+  \vec{x} & 未知向量，現在直接由 $A^{-1}$ 乘 $\vec{b}$ 得到。 \\
+  A^{-1}\vec{b} & 注意是\textbf{左乘}：$A^{-1}$ 要寫在 $\vec{b}$ 左邊，因為矩陣乘法不交換。 \\
+  \text{唯一性} & 若 $A$ 可逆，解存在而且唯一，對\textbf{任何} $\vec{b}$ 都是如此。
+\end{symlist}
+
+\subsection{幾何直覺：哪些變換可以倒回去？}
+
+\begin{itemize}
+  \item \textbf{旋轉 $\theta$}：倒回去就是旋轉 $-\theta$。$R(\theta)^{-1} = R(-\theta)$。
+  \item \textbf{伸縮 $s_x$、$s_y$}：倒回去就是伸縮 $\frac{1}{s_x}$、$\frac{1}{s_y}$——前提是 $s_x$、$s_y$ 都不是 0。
+  \item \textbf{剪切 $k$}：倒回去就是剪切 $-k$。
+  \item \textbf{鏡射}：再鏡射一次就回到原樣，所以鏡射的反矩陣是它自己。
+  \item \textbf{投影到 $x$ 軸}：\textbf{不能}倒回去！很多不同的點（例如 $(2, 0)$、$(2, 1)$、$(2, -5)$）都被壓到同一點 $(2, 0)$。
+        看到 $(2, 0)$，你無法知道原來是哪一點——資訊已經丟失了（圖 \ref{fig:ch11-inverse}）。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.85]
+  % 剪切與反剪切
+  \begin{scope}
+    \fill[qmorange!35] (0,0) rectangle (1.5,1.5); \draw[thick] (0,0) rectangle (1.5,1.5);
+    \node[font=\small] at (0.75,-0.5) {① 原圖};
+    \draw[->, thick, qmblue] (1.9,1.0) to[bend left=25] node[above, font=\small] {$H$} (3.4,1.0);
+    \begin{scope}[xshift=3.8cm]
+      \fill[qmorange!35] (0,0) -- (1.5,0) -- (2.4,1.5) -- (0.9,1.5) -- cycle;
+      \draw[thick] (0,0) -- (1.5,0) -- (2.4,1.5) -- (0.9,1.5) -- cycle;
+      \node[font=\small] at (1.2,-0.5) {② 剪切後};
+    \end{scope}
+    \draw[->, thick, qmteal] (3.4,0.4) to[bend left=25] node[below, font=\small] {$H^{-1}$} (1.9,0.4);
+    \node[font=\small, align=center] at (2.9,-1.4) {③ $H^{-1}$ 把它推回原樣：可逆};
+  \end{scope}
+  % 投影
+  \begin{scope}[xshift=9.2cm]
+    \draw[->, qmgray] (-0.5,0) -- (4,0) node[right, font=\small] {$x$};
+    \draw[->, qmgray] (0,-1.6) -- (0,2.2) node[above, font=\small] {$y$};
+    \foreach \y in {1.8, 1, -1.4} {
+      \fill[qmblue] (2,\y) circle (0.08);
+      \draw[->, qmblue!60, dashed] (2,\y) -- (2,{0.15*\y/abs(\y)});
+    }
+    \node[font=\small, anchor=west] at (2.15,1.8) {$(2, 1.8)$};
+    \node[font=\small, anchor=west] at (2.15,1) {$(2, 1)$};
+    \node[font=\small, anchor=west] at (2.15,-1.4) {$(2, -1.4)$};
+    \fill[qmred] (2,0) circle (0.1);
+    \node[font=\small, text=qmred, anchor=north west] at (2.1,-0.05) {$(2, 0)$};
+    \node[font=\small, align=center] at (1.8,-2.3) {④ 投影：很多點壓到同一點\\資訊丟失，不可逆};
+  \end{scope}
+\end{tikzpicture}
+\caption{可逆與不可逆的變換。① 單位正方形；② 剪切 $H$ 把它變成平行四邊形；③ 反剪切 $H^{-1}$ 把它完全推回原樣。
+④ 投影到 $x$ 軸把整條直線 $x = 2$ 上的點都壓到 $(2, 0)$——由結果無法知道原來是哪一點，所以投影沒有反矩陣。}
+\label{fig:ch11-inverse}
+\end{figure}
+
+\begin{keyidea}[可逆的條件（幾何版）]
+  一個變換可逆，當且僅當它\textbf{不把兩個不同的向量送到同一點}——等價地，\textbf{不把平面（或空間）壓扁成較低的維度}。
+  \S\ref{sec:ch11-det} 的行列式會把「有沒有被壓扁」變成一個數：行列式為 0 $\Leftrightarrow$ 被壓扁 $\Leftrightarrow$ 不可逆。
+\end{keyidea}
+
+\subsection{重溫：$2 \times 2$ 反矩陣的公式}
+
+第 13 章 \S13.8 已經推導過這條公式（「主對角對調、副對角變號、除以行列式」），這裡重溫：對 $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$，
+\begin{equation}
+  A^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}, \qquad \text{條件：} ad - bc \neq 0
+  \label{eq:ch11-inverse-2x2}
+\end{equation}
+
+\begin{symlist}
+  a,\ b,\ c,\ d & $A$ 的四個元素。 \\
+  ad - bc & 一個數，稱為 $A$ 的\textbf{行列式}（\S\ref{sec:ch11-det}）。它若為 0，公式中要除以 0，反矩陣不存在。 \\
+  \begin{pmatrix} d & -b \\ -c & a \end{pmatrix} & 記法：\textbf{主對角線上兩數對調，另外兩數變號}。
+\end{symlist}
+
+\textbf{驗證：}直接相乘，
+\[
+  \begin{pmatrix} a & b \\ c & d \end{pmatrix}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}
+  = \begin{pmatrix} ad - bc & -ab + ba \\ cd - dc & -cb + da \end{pmatrix}
+  = (ad - bc)\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}.
+\]
+除以 $ad - bc$ 就得到 $I$ \ensuremath{\checkmark}。
+
+\begin{example}[用反矩陣解方程組]
+  解 $\begin{cases} 2x + y = 4 \\ 5x + 3y = 11 \end{cases}$。
+\end{example}
+\begin{solution}
+  $A = \begin{pmatrix} 2 & 1 \\ 5 & 3 \end{pmatrix}$，$ad - bc = 2 \times 3 - 1 \times 5 = 1$。由式 \eqref{eq:ch11-inverse-2x2}：
+  \[
+    A^{-1} = \frac{1}{1}\begin{pmatrix} 3 & -1 \\ -5 & 2 \end{pmatrix},
+    \qquad
+    \vec{x} = A^{-1}\vec{b} = \begin{pmatrix} 3 & -1 \\ -5 & 2 \end{pmatrix}\begin{pmatrix} 4 \\ 11 \end{pmatrix}
+    = \begin{pmatrix} 12 - 11 \\ -20 + 22 \end{pmatrix} = \begin{pmatrix} 1 \\ 2 \end{pmatrix}.
+  \]
+  \textbf{檢查：}$2 + 2 = 4$ \ensuremath{\checkmark}，$5 + 6 = 11$ \ensuremath{\checkmark}。再驗證反矩陣：$A^{-1}A = \begin{pmatrix} 6 - 5 & 3 - 3 \\ -10 + 10 & -5 + 6 \end{pmatrix} = I$ \ensuremath{\checkmark}。
+\end{solution}
+
+\begin{example}[旋轉矩陣的反矩陣]
+  用公式求 $R(\theta)^{-1}$，並說明它等於 $R(-\theta)$，也等於 $R(\theta)^{\mathsf{T}}$。
+\end{example}
+\begin{solution}
+  $R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$，$ad - bc = \cos^2\theta + \sin^2\theta = 1$。所以
+  \[
+    R(\theta)^{-1} = \begin{pmatrix} \cos\theta & \sin\theta \\ -\sin\theta & \cos\theta \end{pmatrix}.
+  \]
+  因為 $\cos(-\theta) = \cos\theta$、$\sin(-\theta) = -\sin\theta$，這正是 $R(-\theta)$——轉回去。它也恰好是 $R(\theta)$ 的轉置。
+  「反矩陣等於轉置」的矩陣稱為\kw{正交矩陣}{orthogonal matrix}，\S\ref{sec:ch11-inner} 會解釋原因：它們的直行互相垂直、長度為 1。
+\end{solution}
+
+\subsection{反矩陣的物理意義：「響應矩陣」}
+
+回到 \S\ref{sec:ch11-gauss} 的電路。把電池電壓當作「輸入」，電流當作「輸出」：$A\vec{I} = \vec{b}$，其中 $\vec{b} = (0, \mathcal{E}_1, \mathcal{E}_2)$。
+用高斯消去法（下面的選讀方法）可以求出
+\[
+  A^{-1} = \frac{1}{11}\begin{pmatrix} 6 & 5 & -3 \\ 3 & -3 & 4 \\ -2 & 2 & 1 \end{pmatrix}.
+\]
+於是 $\vec{I} = A^{-1}\vec{b}$ 給出\textbf{任何}電池電壓下的電流：
+\[
+  I_1 = \frac{5\mathcal{E}_1 - 3\mathcal{E}_2}{11}, \qquad
+  I_2 = \frac{-3\mathcal{E}_1 + 4\mathcal{E}_2}{11}, \qquad
+  I_3 = \frac{2\mathcal{E}_1 + \mathcal{E}_2}{11}
+\]
+（單位：電壓用 V、電阻用 $\Omega$ 時，電流是 A）。代入 $\mathcal{E}_1 = 15$、$\mathcal{E}_2 = 14$，得 $I_1 = 3$、$I_2 = 1$、$I_3 = 4$，和前面一致 \ensuremath{\checkmark}。
+反矩陣的每個元素都有物理意義：例如 $I_1$ 中 $\mathcal{E}_2$ 的係數 $-\frac{3}{11}$ 表示「右邊電池每增加 1 V，左支路電流減少 $\frac{3}{11}$ A」。
+這種「輸入如何影響輸出」的矩陣，在物理和工程中稱為\textbf{響應矩陣}或\textbf{格林函數}（冊D、冊H）。
+
+\begin{mathnote}[用高斯—約當消去法求反矩陣（選讀）]
+  把 $A$ 和 $I$ 並排寫成 $(A \mid I)$，用基本橫列運算把左半變成 $I$，右半就自動變成 $A^{-1}$。原因：每一個橫列運算都相當於左乘一個矩陣；
+  把 $A$ 變成 $I$ 的所有運算合起來就是 $A^{-1}$，同樣的運算作用在 $I$ 上就得到 $A^{-1}I = A^{-1}$。例如
+  \begin{align*}
+    &\left(\begin{array}{ccc|ccc} 1 & 1 & 0 & 1 & 0 & 0 \\ 0 & 1 & 1 & 0 & 1 & 0 \\ 0 & 0 & 1 & 0 & 0 & 1 \end{array}\right)
+    \xrightarrow{R_2 - R_3}
+    \left(\begin{array}{ccc|ccc} 1 & 1 & 0 & 1 & 0 & 0 \\ 0 & 1 & 0 & 0 & 1 & -1 \\ 0 & 0 & 1 & 0 & 0 & 1 \end{array}\right) \\
+    &\xrightarrow{R_1 - R_2}
+    \left(\begin{array}{ccc|ccc} 1 & 0 & 0 & 1 & -1 & 1 \\ 0 & 1 & 0 & 0 & 1 & -1 \\ 0 & 0 & 1 & 0 & 0 & 1 \end{array}\right).
+  \end{align*}
+  右半就是反矩陣。實際計算時，電腦解 $A\vec{x} = \vec{b}$ 通常\textbf{不}先求 $A^{-1}$，而是直接做消去，因為這樣更快也更準確。跳過不影響後文。
+\end{mathnote}
+
+\begin{keyidea}[乘積的反矩陣]
+  \begin{equation}
+    (AB)^{-1} = B^{-1}A^{-1}
+    \label{eq:ch11-inverse-product}
+  \end{equation}
+  \textbf{次序反轉}。理由：$AB$ 是「先 $B$ 後 $A$」，要倒回去就要「先撤銷 $A$，再撤銷 $B$」。
+  驗證：$(B^{-1}A^{-1})(AB) = B^{-1}(A^{-1}A)B = B^{-1}IB = B^{-1}B = I$ \ensuremath{\checkmark}。
+\end{keyidea}
+
+\begin{symlist}
+  (AB)^{-1} & 合成變換的反矩陣。 \\
+  B^{-1}A^{-1} & 各自的反矩陣，以相反次序相乘。這和轉置的規則 $(AB)^{\mathsf{T}} = B^{\mathsf{T}}A^{\mathsf{T}}$ 形式相同。
+\end{symlist}
+
+\conceptcard{反矩陣}{inverse matrix}
+{把變換 $A$ 完全撤銷的變換 $A^{-1}$：$A^{-1}A = I$。只有「不把空間壓扁」的方陣才有反矩陣。}
+{$\begin{pmatrix} 2 & 1 \\ 5 & 3 \end{pmatrix}^{-1} = \begin{pmatrix} 3 & -1 \\ -5 & 2 \end{pmatrix}$；旋轉 $30^\circ$ 的反矩陣是旋轉 $-30^\circ$；投影沒有反矩陣。}
+{由測量結果反推原因：例如 CT 掃描由 X 光的衰減量反推身體各處的密度；電路的響應矩陣；
+ 電腦圖形中把螢幕上的滑鼠位置反推回 3D 世界的座標；密碼學中的「希爾密碼」用矩陣加密、用反矩陣解密。}
+{反矩陣像\textbf{錄影的倒帶}：正向播放是 $A$，倒帶是 $A^{-1}$，兩者合起來回到原點。
+ 但如果影片曾經被「壓縮到只剩黑白」（投影），就不可能倒帶還原顏色——資訊已經丟了。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理中，我們常常知道「原因 \ensuremath{\rightarrow} 結果」的關係（$A$），卻需要由\textbf{觀察到的結果反推原因}（$A^{-1}$）：
+由天線收到的訊號反推發射源、由地震波反推地球內部結構、由散射數據反推原子排列。
+能不能反推、反推得準不準，就是反矩陣存不存在、是否「接近奇異」的問題。
+
+\medskip
+\textbf{接近理想的例子：}旋轉（反矩陣就是轉置，計算簡單而且完全準確）；可逆的座標變換。
+
+\textbf{失敗或困難的例子：}投影（照片把 3D 世界投影到 2D，單憑一張照片無法還原深度——所以需要兩隻眼睛或兩部相機）；
+「接近奇異」的矩陣：行列式很小，反矩陣的元素很大，測量數據的微小誤差會被放大成巨大的錯誤（醫學影像重建必須處理這個問題）。
+
+\textbf{科技應用：}立體視覺（兩部相機可以還原深度）、GPS 定位、醫學影像重建、控制工程中由目標輸出反推所需輸入。
+\end{physmeaning}
+
+\begin{simplebox}
+  單位矩陣是「什麼都不做」；反矩陣是「把剛才做的事撤銷」。$2 \times 2$ 的反矩陣：對角對調、另外兩個變號、再除以 $ad - bc$。
+  如果 $ad - bc = 0$，矩陣把平面壓扁了，資訊丟失，無法撤銷。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$A^{-1} = \frac{1}{A}$，把每個元素取倒數就行。」]
+  完全錯誤。$\begin{pmatrix} 2 & 1 \\ 5 & 3 \end{pmatrix}$ 的反矩陣是 $\begin{pmatrix} 3 & -1 \\ -5 & 2 \end{pmatrix}$，
+  不是 $\begin{pmatrix} 0.5 & 1 \\ 0.2 & 0.33 \end{pmatrix}$。反矩陣要撤銷的是整個變換，不是逐個數字「倒過來」。
+  （只有對角矩陣的反矩陣恰好是對角元素取倒數。）
+\end{think}
+
+\begin{think}[常見誤解：「每個方陣都有反矩陣，只要元素都不是 0。」]
+  $\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}$ 所有元素都不是 0，但 $ad - bc = 4 - 4 = 0$，沒有反矩陣。
+  它的第二直行是第一直行的 2 倍，兩個直行在同一條直線上——整個平面被壓到這條直線上。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{行列式：面積與體積的縮放因子}
+\label{sec:ch11-det}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節發現：只有「不把平面壓扁」的矩陣才有反矩陣，而 $2 \times 2$ 反矩陣的公式裡出現了分母 $ad - bc$。
+  第 13 章 \S13.7 已經見過這個數：它叫行列式，而且等於兩個直行圍成的平行四邊形面積。這一節先重溫這個結果，再用「變換」的語言重新理解它，並回答：\textbf{為什麼它是\emph{任何}圖形的面積縮放因子？能不能用一個數，一眼判斷矩陣可不可逆？三維、四維又怎樣？}
+\end{bridge}
+
+\subsection{問題：變換後面積變了多少？}
+
+圖 \ref{fig:ch11-grid} 中，矩陣 $\begin{pmatrix} 2 & 1 \\ 0.5 & 1.5 \end{pmatrix}$ 把面積 1 的單位正方形變成一個平行四邊形。
+因為線性變換把整張方格紙均勻地變成斜格紙，\textbf{每一個}小正方形都變成同樣的平行四邊形——所以任何圖形的面積都被放大同一個倍數。
+這個倍數只由矩陣決定。它是多少？
+
+\subsection{重溫：平行四邊形的面積}
+
+第 13 章用「大長方形減去角落」證明過下面的結果，這裡重溫一次。設 $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$，兩個直行 $(a, c)$ 和 $(b, d)$ 張成一個平行四邊形。
+把它放進一個 $(a + b) \times (c + d)$ 的長方形，再減去四周的三角形和長方形（圖 \ref{fig:ch11-det-area}）：
+\[
+  \text{面積} = (a + b)(c + d) - 2 \times \frac{1}{2}ac - 2 \times \frac{1}{2}bd - 2bc
+  = ac + ad + bc + bd - ac - bd - 2bc = ad - bc.
+\]
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.45]
+  % a=3, c=1, b=1, d=2
+  \draw[thick, qmgray] (0,0) rectangle (4,3);
+  \fill[qmorange!30] (0,0) -- (3,1) -- (4,3) -- (1,2) -- cycle;
+  \draw[very thick, qmorange!80!black] (0,0) -- (3,1) -- (4,3) -- (1,2) -- cycle;
+  % 三角形
+  \fill[qmblue!12] (0,0) -- (3,0) -- (3,1) -- cycle;
+  \fill[qmblue!12] (1,3) -- (4,3) -- (1,2) -- cycle;
+  \fill[qmteal!15] (0,0) -- (1,2) -- (0,2) -- cycle;
+  \fill[qmteal!15] (3,1) -- (4,1) -- (4,3) -- cycle;
+  \fill[qmred!12] (0,2) rectangle (1,3);
+  \fill[qmred!12] (3,0) rectangle (4,1);
+  \draw[very thick, qmorange!80!black] (0,0) -- (3,1) -- (4,3) -- (1,2) -- cycle;
+  \draw[->, very thick, qmblue] (0,0) -- (3,1);
+  \draw[->, very thick, qmteal] (0,0) -- (1,2);
+  \node[font=\small, text=qmblue, anchor=north] at (1.5,-0.05) {$a$};
+  \node[font=\small, text=qmblue, anchor=east] at (2.97,0.55) {$c$};
+  \node[font=\small, text=qmteal, anchor=east] at (-0.02,1.0) {$d$};
+  \node[font=\small, text=qmteal, anchor=south] at (0.5,3.02) {$b$};
+  \node[font=\small] at (2.1,1.55) {① 面積 $ad - bc$};
+  \node[font=\scriptsize] at (1.9,0.3) {② $\frac{1}{2}ac$};
+  \node[font=\scriptsize] at (0.3,1.35) {③ $\frac{1}{2}bd$};
+  \node[font=\scriptsize] at (0.5,2.5) {④ $bc$};
+  \node[font=\scriptsize] at (3.5,0.4) {④ $bc$};
+  \node[font=\small, anchor=west] at (4.3,2.6) {$(a + b) \times (c + d)$ 的長方形};
+  \node[font=\small, anchor=west, text=qmblue] at (4.3,1.9) {藍：$(a, c) = (3, 1)$};
+  \node[font=\small, anchor=west, text=qmteal] at (4.3,1.4) {綠：$(b, d) = (1, 2)$};
+  \node[font=\small, anchor=west] at (4.3,0.7) {面積 $= 3 \times 2 - 1 \times 1 = 5$};
+\end{tikzpicture}
+\caption{由兩個直行 $(a, c)$、$(b, d)$ 張成的平行四邊形（橙）。① 它的面積，等於外面的大長方形減去
+② 兩個藍色三角形（各 $\frac{1}{2}ac$）、③ 兩個綠色三角形（各 $\frac{1}{2}bd$）和 ④ 兩個紅色小長方形（各 $bc$），結果是 $ad - bc$。
+圖中 $a = 3$、$c = 1$、$b = 1$、$d = 2$，面積 $= 5$（大長方形 12，減去 $3 + 2 + 2 = 7$）。}
+\label{fig:ch11-det-area}
+\end{figure}
+
+\begin{definition}[$2 \times 2$ 行列式（重溫第 13 章）]
+  \begin{equation}
+    \det A = \begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc
+    \label{eq:ch11-det2}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  \det A & $A$ 的\kw{行列式}{determinant}（\textit{det} 是 determinant 的縮寫）。它是一個\textbf{數}，不是矩陣。 \\
+  \lvert\ \rvert & 用直線（而不是圓括號）把元素圍起來，表示「取行列式」。 \\
+  ad - bc & 「主對角線乘積減副對角線乘積」。 \\
+  |\det A| & 變換後面積放大的倍數：任何圖形的面積都乘上 $|\det A|$。
+\end{symlist}
+
+\subsection{正負號：方向有沒有翻轉}
+
+上面的推導假設了 $(a, c)$ 在 $(b, d)$ 的「順時針方向」（由第一個直行逆時針轉到第二個直行）。如果次序相反，$ad - bc$ 會是\textbf{負數}。
+所以行列式是一個\textbf{有正負號的面積}：
+\begin{itemize}
+  \item $\det A > 0$：變換保持方向（逆時針仍是逆時針），例如旋轉、伸縮、剪切。
+  \item $\det A < 0$：變換翻轉了方向（像照鏡子，左手變右手），例如鏡射。
+  \item $\det A = 0$：平行四邊形面積為 0——兩個直行在同一條直線上，平面被壓成一條線（或一點）。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.85]
+  \foreach \k/\a/\b/\c/\d/\title/\col in {
+      0/1.5/0.5/0.3/1.2/{① $\det = 1.65 > 0$\\保持方向}/qmblue,
+      1/0.5/1.5/1.2/0.3/{② $\det = -1.65 < 0$\\方向翻轉}/qmred,
+      2/1.5/0.75/0.6/0.3/{③ $\det = 0$\\壓成一條線}/qmgray} {
+    \begin{scope}[xshift=\k*5cm]
+      \draw[->, qmgray!60] (-0.3,0) -- (2.6,0); \draw[->, qmgray!60] (0,-0.3) -- (0,2.0);
+      \fill[\col!20] (0,0) -- (\a,\c) -- ({\a+\b},{\c+\d}) -- (\b,\d) -- cycle;
+      \draw[->, very thick, qmorange!80!black] (0,0) -- (\a,\c);
+      \draw[->, very thick, qmteal] (0,0) -- (\b,\d);
+      \node[font=\small, align=center, anchor=north] at (1.2,-0.4) {\title};
+    \end{scope}
+  }
+  \draw[->, qmblue] (0.9,0.18) arc (11:67:0.9);
+  \draw[->, qmred] (5.352,0.828) arc (67:12:0.9);
+\end{tikzpicture}
+\caption{行列式的正負號。橙箭頭是第 1 直行，綠箭頭是第 2 直行。
+① 由第 1 直行\textbf{逆時針}轉到第 2 直行：行列式為正；② 兩者位置對調（等於做了一次鏡射）：行列式為負；
+③ 兩個直行在同一條直線上（第 2 直行是第 1 直行的一半），平行四邊形退化成線段，面積為 0。}
+\label{fig:ch11-det-sign}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l c c l@{}}
+\toprule
+變換 & 矩陣 & 行列式 & 意義 \\
+\midrule
+旋轉 & ${\renewcommand{\arraystretch}{1}\begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}}$ & $\cos^2\theta + \sin^2\theta = 1$ & 面積不變，方向不變 \\
+伸縮 & ${\renewcommand{\arraystretch}{1}\begin{pmatrix} s_x & 0 \\ 0 & s_y \end{pmatrix}}$ & $s_x s_y$ & 面積乘上兩個倍數 \\
+剪切 & ${\renewcommand{\arraystretch}{1}\begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}}$ & $1$ & 面積不變（撲克牌推斜了，總面積不變） \\
+鏡射 & ${\renewcommand{\arraystretch}{1}\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}}$ & $-1$ & 面積不變，方向翻轉 \\
+投影 & ${\renewcommand{\arraystretch}{1}\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}}$ & $0$ & 壓扁，不可逆 \\
+\bottomrule
+\end{tabular}
+\caption{基本變換的行列式。}
+\label{tab:ch11-det}
+\end{table}
+
+\begin{keyidea}[行列式與可逆性]
+  對方陣 $A$，以下說法\textbf{完全等價}：
+  \begin{enumerate}
+    \item $\det A \neq 0$；
+    \item $A$ 可逆（有反矩陣）；
+    \item 方程組 $A\vec{x} = \vec{b}$ 對任何 $\vec{b}$ 都有\textbf{唯一}解；
+    \item $A\vec{x} = \vec{0}$ 只有 $\vec{x} = \vec{0}$ 一個解；
+    \item $A$ 的各直行「線性獨立」（\S\ref{sec:ch11-basis}）：沒有一個直行可以由其他直行組合出來。
+  \end{enumerate}
+  這解答了 \S\ref{sec:ch11-gauss} 的問題：$n$ 條方程、$n$ 個未知數，\textbf{行列式不為 0} 才有唯一解。
+\end{keyidea}
+
+\subsection{行列式的性質}
+
+\begin{equation}
+  \det(AB) = \det A \cdot \det B, \qquad \det(A^{-1}) = \frac{1}{\det A}, \qquad \det I = 1
+  \label{eq:ch11-det-props}
+\end{equation}
+
+\begin{symlist}
+  \det(AB) & 先做 $B$（面積乘 $\det B$），再做 $A$（再乘 $\det A$），總共乘 $\det A \cdot \det B$。縮放因子相乘，非常自然。 \\
+  \det(A^{-1}) & 撤銷 $A$，面積要縮回去，所以是倒數。這也說明了 $\det A = 0$ 時為什麼沒有反矩陣：沒有數乘 0 會等於 1。 \\
+  \det I & 什麼都不做，面積不變。
+\end{symlist}
+
+注意：一般來說 $\det(A + B) \neq \det A + \det B$。行列式對\textbf{乘法}友好，對加法不友好。
+
+\subsection{三維：體積的縮放因子}
+
+在三維，三個直行張成的立體稱為\kw{平行六面體}{parallelepiped}，是一個「斜的盒子」（圖 \ref{fig:ch11-parallelepiped}）。$3 \times 3$ 行列式就是它的有號體積。
+計算方法之一是沿第一橫列\textbf{展開}：
+\begin{equation}
+  \begin{vmatrix} a_{11} & a_{12} & a_{13} \\ a_{21} & a_{22} & a_{23} \\ a_{31} & a_{32} & a_{33} \end{vmatrix}
+  = a_{11}\begin{vmatrix} a_{22} & a_{23} \\ a_{32} & a_{33} \end{vmatrix}
+  - a_{12}\begin{vmatrix} a_{21} & a_{23} \\ a_{31} & a_{33} \end{vmatrix}
+  + a_{13}\begin{vmatrix} a_{21} & a_{22} \\ a_{31} & a_{32} \end{vmatrix}
+  \label{eq:ch11-det3}
+\end{equation}
+
+\begin{symlist}
+  a_{1j} & 第一橫列的元素。 \\
+  \begin{vmatrix} \cdots \end{vmatrix}_{2 \times 2} & 刪去 $a_{1j}$ 所在的橫列和直行後剩下的 $2 \times 2$ 行列式，稱為\kw{子行列式}{minor}。 \\
+  +,\ -,\ + & 正負號交替。第 $i$ 橫列、第 $j$ 直行的符號是 $(-1)^{i+j}$，像棋盤一樣排列。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x={(1cm,0cm)}, y={(0.5cm,0.4cm)}, z={(0cm,1cm)}, scale=1.1]
+  \coordinate (O) at (0,0,0);
+  \coordinate (A) at (2.5,0,0.3);
+  \coordinate (B) at (0.5,2.2,0.2);
+  \coordinate (C) at (0.4,0.3,2);
+  \coordinate (AB) at ($(A)+(B)$);
+  \coordinate (AC) at ($(A)+(C)$);
+  \coordinate (BC) at ($(B)+(C)$);
+  \coordinate (ABC) at ($(A)+(B)+(C)$);
+  \fill[qmorange!15] (O) -- (A) -- (AC) -- (C) -- cycle;
+  \fill[qmorange!25] (A) -- (AB) -- (ABC) -- (AC) -- cycle;
+  \fill[qmorange!8] (C) -- (AC) -- (ABC) -- (BC) -- cycle;
+  \draw[qmgray, dashed] (O) -- (B) -- (AB); \draw[qmgray, dashed] (B) -- (BC);
+  \draw[thick] (A) -- (AB) -- (ABC) -- (AC) -- cycle;
+  \draw[thick] (C) -- (AC); \draw[thick] (C) -- (BC) -- (ABC);
+  \draw[->, very thick, qmblue] (O) -- (A) node[below right, font=\small] {① $\vec{a}_1$};
+  \draw[->, very thick, qmteal] (O) -- (B) node[above left, font=\small] {② $\vec{a}_2$};
+  \draw[->, very thick, qmred] (O) -- (C) node[left, font=\small] {③ $\vec{a}_3$};
+  \node[font=\small, anchor=west] at (4.2,1.2,1.2) {④ 體積 $= |\det A|$};
+\end{tikzpicture}
+\caption{$3 \times 3$ 矩陣的三個直行 ①②③ 張成一個平行六面體（「斜盒子」），④ 它的體積等於行列式的絕對值。
+行列式為 0 表示三個向量落在同一個平面上，盒子被壓扁，體積為 0。}
+\label{fig:ch11-parallelepiped}
+\end{figure}
+
+\begin{example}[計算 $3 \times 3$ 行列式]
+  求 $\det\begin{pmatrix} 2 & 0 & 1 \\ 1 & 3 & 2 \\ 1 & 1 & 2 \end{pmatrix}$。這個矩陣可逆嗎？
+\end{example}
+\begin{solution}
+  沿第一橫列展開：
+  \[
+    2\begin{vmatrix} 3 & 2 \\ 1 & 2 \end{vmatrix} - 0\begin{vmatrix} 1 & 2 \\ 1 & 2 \end{vmatrix} + 1\begin{vmatrix} 1 & 3 \\ 1 & 1 \end{vmatrix}
+    = 2(6 - 2) - 0 + (1 - 3) = 8 - 2 = 6.
+  \]
+  $\det = 6 \neq 0$，所以可逆。幾何上：三個直行張成的斜盒子體積是 6（單位立方體的 6 倍）。
+  小技巧：選一個有 0 的橫列展開，可以少算一項（這裡第一橫列的 0 就省了一個子行列式）。
+\end{solution}
+
+\begin{mathnote}[和第 3 章的叉積、第 10 章的面積元的關係（選讀）]
+  \textbf{叉積：}第 3 章的叉積 $\vec{a} \times \vec{b}$ 的大小等於兩者張成的平行四邊形面積。它的分量可以寫成一個「形式上」的行列式：
+  \[
+    \vec{a} \times \vec{b} = \begin{vmatrix} \hat{x} & \hat{y} & \hat{z} \\ a_x & a_y & a_z \\ b_x & b_y & b_z \end{vmatrix}
+    = \hat{x}(a_yb_z - a_zb_y) - \hat{y}(a_xb_z - a_zb_x) + \hat{z}(a_xb_y - a_yb_x).
+  \]
+  而三個向量的\textbf{三重積} $\vec{a} \cdot (\vec{b} \times \vec{c})$ 正是以它們為橫列的 $3 \times 3$ 行列式——盒子的體積。
+
+  \textbf{極座標的面積元：}第 10 章說極座標的面積元是 $r\,\dd r\,\dd\theta$。這個 $r$ 其實是一個行列式！
+  $x = r\cos\theta$，$y = r\sin\theta$ 在一個小範圍內近似為線性變換，矩陣是偏導數組成的
+  $J = \begin{pmatrix} \frac{\partial x}{\partial r} & \frac{\partial x}{\partial\theta} \\ \frac{\partial y}{\partial r} & \frac{\partial y}{\partial\theta} \end{pmatrix}
+  = \begin{pmatrix} \cos\theta & -r\sin\theta \\ \sin\theta & r\cos\theta \end{pmatrix}$，
+  $\det J = r\cos^2\theta + r\sin^2\theta = r$。一個 $\dd r \times \dd\theta$ 的小方塊，面積被放大 $r$ 倍。這個矩陣稱為\kw{雅可比矩陣}{Jacobian matrix}。跳過不影響後文。
+\end{mathnote}
+
+\subsection{物理例子：為什麼歐拉法會令能量增加？}
+
+第 12 章發現：用歐拉法計算簡諧振子（$\omega_0 = 1$），相空間中的軌跡向外螺旋。現在可以用行列式解釋。
+歐拉法的一步 $x_{n+1} = x_n + hv_n$，$v_{n+1} = v_n - hx_n$ 是一個線性變換：
+\[
+  \begin{pmatrix} x_{n+1} \\ v_{n+1} \end{pmatrix} = \underbrace{\begin{pmatrix} 1 & h \\ -h & 1 \end{pmatrix}}_{E}\begin{pmatrix} x_n \\ v_n \end{pmatrix},
+  \qquad \det E = 1 + h^2 > 1.
+\]
+每一步，相空間中任何一小塊區域的面積都被放大 $1 + h^2$ 倍——軌跡當然向外擴張。
+而第 12 章的「改良」歐拉法（先更新 $v$，再用新的 $v$ 更新 $x$）對應的矩陣是 $\begin{pmatrix} 1 - h^2 & h \\ -h & 1 \end{pmatrix}$，
+行列式 $(1 - h^2) + h^2 = 1$：面積完全不變，所以軌跡不會向外螺旋。
+
+真實的力學系統有一條定理（\kw{劉維爾定理}{Liouville\textquotesingle s theorem}，冊F）：\textbf{沒有摩擦時，相空間的面積（體積）隨時間守恆}。
+好的數值方法應該尊重這個性質——用行列式就能一眼檢查。
+
+\conceptcard{行列式}{determinant}
+{方陣所對應的一個數：線性變換把面積（二維）或體積（三維）放大的倍數，正負號表示方向是否翻轉。行列式為 0 $\Leftrightarrow$ 空間被壓扁 $\Leftrightarrow$ 不可逆。}
+{$\det\begin{pmatrix} 2 & 1 \\ 0.5 & 1.5 \end{pmatrix} = 2.5$（圖 \ref{fig:ch11-grid} 的正方形變成面積 2.5 的平行四邊形）；
+ 旋轉的行列式是 1；鏡射是 $-1$；投影是 0。}
+{判斷方程組是否有唯一解；計算多重積分換座標時的面積／體積元（第 10 章）；計算叉積和三重積；
+ 第 15 章求特徵值的方程 $\det(A - \lambda I) = 0$；檢查數值方法是否保持相空間體積。}
+{行列式像\textbf{地圖的縮放比例}：把一張方格紙按矩陣「印」到另一張紙上，每一小格的面積都變成原來的 $|\det A|$ 倍。
+ 如果印出來是反的（像印章），行列式就是負數；如果被壓成一條線，行列式是 0——再也看不出原來的圖案。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}行列式把一個矩陣最重要的「全局」資訊壓縮成一個數：它會不會把空間壓扁？會放大還是縮小？會不會翻轉方向？
+在物理中，「行列式為 1」常常對應一條守恆律（相空間體積守恆、旋轉不改變體積），「行列式為 0」常常對應一個特別的條件
+（第 15 章的共振頻率、正則模式都由 $\det = 0$ 決定）。
+
+\medskip
+\textbf{接近理想的例子：}旋轉（$\det = 1$，完全保持體積）；無摩擦力學系統的時間演化（劉維爾定理）；不可壓縮流體的流動（體積不變）。
+
+\textbf{違反的例子：}有阻尼的振子（相空間面積隨時間縮小，軌跡螺旋向內收縮到平衡點）；歐拉法（面積錯誤地放大）。
+
+\textbf{科技應用：}電腦圖形用行列式的正負號判斷一個三角形面向鏡頭還是背向鏡頭（背向的就不用畫）；
+結構工程用行列式檢查結構是否「不穩定」（剛度矩陣的行列式為 0 表示結構可以自由變形而不受阻）。
+\end{physmeaning}
+
+\begin{simplebox}
+  $2 \times 2$ 行列式 $ad - bc$＝兩個直行張成的平行四邊形的面積（有正負號）。它告訴你矩陣把面積放大了幾倍。
+  是 0 就是「壓扁了」，矩陣沒有反矩陣，方程組沒有唯一解。
+\end{simplebox}
+
+\begin{think}[常見誤解：「行列式是一個矩陣。」]
+  行列式是一個\textbf{數}。$\begin{pmatrix} a & b \\ c & d \end{pmatrix}$ 是矩陣（一張表），$\begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc$ 是數。
+  圓括號和直線的分別很重要。
+\end{think}
+
+\begin{think}[常見誤解：「$\det(2A) = 2\det A$。」]
+  對 $n \times n$ 矩陣，$\det(2A) = 2^n\det A$。在二維，$2A$ 把長和寬都放大 2 倍，面積放大 $2^2 = 4$ 倍；三維是 $2^3 = 8$ 倍。
+  這正是第 1 章平方—立方定律的另一個樣子。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{線性獨立、基底、維度與座標變換}
+\label{sec:ch11-basis}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節說：行列式為 0，表示矩陣的直行「在同一條線上」或「在同一個平面上」——有些直行是多餘的。
+  這一節把這個想法說清楚，並回答：\textbf{描述一個空間，最少需要幾個方向？這些方向可以任意選嗎？
+  換一組方向（例如沿斜面的座標軸），向量的分量怎樣改變？}
+\end{bridge}
+
+\subsection{線性組合與張成}
+
+給定幾個向量 $\vec{v}_1, \vec{v}_2, \ldots, \vec{v}_k$，把它們乘上數再相加：
+\begin{equation}
+  c_1\vec{v}_1 + c_2\vec{v}_2 + \cdots + c_k\vec{v}_k
+  \label{eq:ch11-lincomb}
+\end{equation}
+
+\begin{symlist}
+  \vec{v}_1, \ldots, \vec{v}_k & 給定的 $k$ 個向量（同一個向量空間裡）。 \\
+  c_1, \ldots, c_k & 任意實數，稱為\textbf{係數}或「份量」。 \\
+  \text{整個式子} & 一個\kw{線性組合}{linear combination}。第 12 章的通解 $C_1\cos\omega_0 t + C_2\sin\omega_0 t$ 就是 $\cos$ 和 $\sin$ 的線性組合。
+\end{symlist}
+
+所有可能的線性組合（讓 $c_i$ 取遍所有實數）組成的集合，稱為這些向量的\kw{張成}{span}。
+\begin{itemize}
+  \item 一個非零向量張成一條通過原點的\textbf{直線}。
+  \item 兩個\textbf{不共線}的向量張成一個\textbf{平面}。
+  \item 兩個\textbf{共線}的向量（一個是另一個的倍數）仍然只張成一條直線——第二個向量是多餘的。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x={(1cm,0cm)}, y={(0.5cm,0.35cm)}, z={(0cm,1cm)}, scale=0.8]
+  \foreach \k/\title in {0/{① 一個向量：張成直線}, 1/{② 兩個不共線：張成平面}, 2/{③ 兩個共線：仍是直線}} {
+    \begin{scope}[xshift=\k*6.2cm]
+      \draw[->, qmgray!60] (0,0,0) -- (3.2,0,0);
+      \draw[->, qmgray!60] (0,0,0) -- (0,3.2,0);
+      \draw[->, qmgray!60] (0,0,0) -- (0,0,2.6);
+      \node[font=\small] at (1.5,0,-1.3) {\title};
+    \end{scope}
+  }
+  % 1
+  \draw[qmblue!50, thick] (-1.2,-0.6,-0.6) -- (3,1.5,1.5);
+  \draw[->, very thick, qmblue] (0,0,0) -- (1.6,0.8,0.8) node[above, font=\small] {$\vec{v}_1$};
+  % 2
+  \begin{scope}[xshift=6.2cm]
+    \fill[qmteal!20] (-1,-1,0.3) -- (3,-0.5,1.1) -- (3.4,3,2.1) -- (-0.6,2.5,1.3) -- cycle;
+    \draw[->, very thick, qmblue] (0,0,0) -- (1.8,0.2,0.5) node[below right, font=\small] {$\vec{v}_1$};
+    \draw[->, very thick, qmred] (0,0,0) -- (0.3,1.8,0.6) node[above, font=\small] {$\vec{v}_2$};
+  \end{scope}
+  % 3
+  \begin{scope}[xshift=12.4cm]
+    \draw[qmblue!50, thick] (-1.2,-0.6,-0.6) -- (3,1.5,1.5);
+    \draw[->, very thick, qmred] (0,0,0) -- (2.4,1.2,1.2) node[above, font=\small] {$\vec{v}_2 = 2\vec{v}_1$};
+    \draw[->, very thick, qmblue] (0,0,0) -- (1.2,0.6,0.6) node[below right, font=\small] {$\vec{v}_1$};
+  \end{scope}
+\end{tikzpicture}
+\caption{三維空間中的張成。① 一個向量的所有倍數組成一條通過原點的直線；
+② 兩個方向不同的向量，所有線性組合鋪滿一個通過原點的平面（綠色）；
+③ 若 $\vec{v}_2 = 2\vec{v}_1$，加入 $\vec{v}_2$ 沒有帶來新的方向，張成的仍然只是直線——$\vec{v}_2$ 是多餘的。}
+\label{fig:ch11-span}
+\end{figure}
+
+\subsection{線性獨立}
+
+\begin{definition}[線性獨立]
+  向量 $\vec{v}_1, \ldots, \vec{v}_k$ 稱為\kw{線性獨立}{linearly independent}，如果
+  \begin{equation}
+    c_1\vec{v}_1 + c_2\vec{v}_2 + \cdots + c_k\vec{v}_k = \vec{0}
+    \quad\text{只有在}\quad c_1 = c_2 = \cdots = c_k = 0 \text{ 時才成立}
+    \label{eq:ch11-independent}
+  \end{equation}
+  否則稱為\kw{線性相依}{linearly dependent}。
+\end{definition}
+
+\begin{symlist}
+  \vec{0} & 零向量。 \\
+  c_1 = \cdots = c_k = 0 & 「平凡」的組合：全部取 0 份，當然得到零向量。 \\
+  \text{線性相依} & 存在一組\textbf{不全為 0} 的係數使組合為零。這時至少有一個向量可以用其他向量表示——它是多餘的。
+\end{symlist}
+
+\textbf{直覺：}線性獨立＝\textbf{沒有一個向量是多餘的}，每一個都帶來一個新的方向。
+
+\textbf{怎樣檢查？}把向量排成矩陣的直行。對 $n$ 個 $n$ 維向量，
+行列式不為 0 就表示線性獨立，行列式為 0 就表示線性相依（\S\ref{sec:ch11-det}）。
+一般情況可以用高斯消去法：若消去後出現全為 0 的橫列，就是線性相依。
+
+\begin{example}[判斷線性獨立]
+  (a) $(1, 2)$ 和 $(2, 4)$；(b) $(1, 2)$ 和 $(3, 1)$；(c) $(1, 0, 1)$、$(0, 1, 1)$、$(1, 1, 2)$。各組是否線性獨立？
+\end{example}
+\begin{solution}
+  (a) $\begin{vmatrix} 1 & 2 \\ 2 & 4 \end{vmatrix} = 4 - 4 = 0$：線性相依。事實上 $(2, 4) = 2 \times (1, 2)$。
+
+  (b) $\begin{vmatrix} 1 & 3 \\ 2 & 1 \end{vmatrix} = 1 - 6 = -5 \neq 0$：線性獨立。
+
+  (c) $\begin{vmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 2 \end{vmatrix} = 1(2 - 1) - 0 + 1(0 - 1) = 0$：線性相依。
+  仔細看：$(1, 1, 2) = (1, 0, 1) + (0, 1, 1)$。三個向量都在同一個平面上，張成的只是平面，不是整個空間。
+\end{solution}
+
+\conceptcard{線性獨立}{linear independence}
+{一組向量中，沒有一個可以由其他向量的線性組合得到；等價地，唯一能組合出零向量的方法是全部係數為 0。}
+{$\hat{x}$、$\hat{y}$、$\hat{z}$ 線性獨立；$(1, 2)$ 和 $(2, 4)$ 線性相依；第 12 章的 $\cos\omega_0 t$ 和 $\sin\omega_0 t$ 線性獨立（一個不是另一個的常數倍）。}
+{判斷一組方程是否有「多餘」或「矛盾」的方程；判斷實驗中量度的幾個量是否真的提供獨立的資訊；
+ 判斷微分方程的兩個解是否構成通解（第 12 章要求 $x_1$、$x_2$「不是彼此的常數倍」，正是線性獨立）。}
+{像\textbf{調色的原色}：紅、綠、藍三種光線性獨立，任何一種都不能由另外兩種調出；
+ 如果你手上有「紅、藍、紫」，紫色可以由紅加藍調出，它就是多餘的。}
+
+\subsection{基底與維度}
+
+\begin{definition}[基底與維度]
+  一個向量空間中，一組向量如果（1）\textbf{線性獨立}，而且（2）\textbf{張成整個空間}，就稱為這個空間的一組\kw{基底}{basis}。
+  基底中向量的數目稱為空間的\kw{維度}{dimension}。
+\end{definition}
+
+基底是描述一個空間的「最精簡的座標軸」：少一個不夠（張不滿），多一個就多餘（不獨立）。
+一個重要的定理（這裡不證）：\textbf{同一個空間的任何兩組基底，所含向量的數目都相同}——所以「維度」是空間本身的性質，不依賴基底的選擇。
+
+\begin{keyidea}[座標的唯一性]
+  若 $\vec{b}_1, \ldots, \vec{b}_n$ 是一組基底，那麼空間中\textbf{每一個}向量 $\vec{v}$ 都可以\textbf{唯一地}寫成
+  \[
+    \vec{v} = c_1\vec{b}_1 + c_2\vec{b}_2 + \cdots + c_n\vec{b}_n.
+  \]
+  數字 $(c_1, \ldots, c_n)$ 稱為 $\vec{v}$ 在這組基底下的\kw{座標}{coordinates}。「張成」保證能寫，「獨立」保證寫法唯一。
+\end{keyidea}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}l l c@{}}
+\toprule
+向量空間 & 一組基底 & 維度 \\
+\midrule
+平面 $\mathbb{R}^2$ & $\hat{x} = (1, 0)$，$\hat{y} = (0, 1)$ & 2 \\
+空間 $\mathbb{R}^3$ & $\hat{x}$，$\hat{y}$，$\hat{z}$ & 3 \\
+$\mathbb{R}^n$ & $\hat{e}_1, \ldots, \hat{e}_n$（\kw{標準基底}{standard basis}） & $n$ \\
+次數不超過 2 的多項式 & $1$，$t$，$t^2$ & 3 \\
+$\ddot{x} + \omega_0^2 x = 0$ 的所有解 & $\cos\omega_0 t$，$\sin\omega_0 t$ & 2 \\
+$\ddot{x} + 2\gamma\dot{x} + \omega_0^2 x = 0$ 的所有解（過阻尼） & $\ee^{r_1 t}$，$\ee^{r_2 t}$ & 2 \\
+\bottomrule
+\end{tabular}
+\caption{一些向量空間的基底和維度。最後兩行解釋了第 12 章的一個事實：二階線性齊次方程的通解有\textbf{兩個}任意常數——因為解空間是\textbf{二維}的。}
+\label{tab:ch11-bases}
+\end{table}
+
+\subsection{換一組基底：座標變換}
+
+同一個向量，在不同的基底下有不同的座標——就像同一個地點，可以用「經緯度」描述，也可以用「離港鐵站向東幾米、向北幾米」描述。
+怎樣換算？
+
+設新基底是 $\vec{b}_1$、$\vec{b}_2$（用舊的標準座標表示）。把它們排成矩陣的直行 $P = \begin{pmatrix} \vec{b}_1 & \vec{b}_2 \end{pmatrix}$。
+若 $\vec{v}$ 的新座標是 $(c_1, c_2)$，那麼 $\vec{v} = c_1\vec{b}_1 + c_2\vec{b}_2 = P\vec{c}$（式 \eqref{eq:ch11-Ax-col}：矩陣乘向量＝直行的線性組合）。所以
+\begin{equation}
+  \vec{v}_{\text{舊}} = P\,\vec{c}_{\text{新}}, \qquad \vec{c}_{\text{新}} = P^{-1}\,\vec{v}_{\text{舊}}
+  \label{eq:ch11-change-basis}
+\end{equation}
+
+\begin{symlist}
+  \vec{v}_{\text{舊}} & 向量在標準基底（$\hat{x}$、$\hat{y}$）下的座標。 \\
+  \vec{c}_{\text{新}} & 同一個向量在新基底下的座標。 \\
+  P & \kw{基底變換矩陣}{change-of-basis matrix}：直行是新基底向量（用舊座標寫）。因為新基底線性獨立，$\det P \neq 0$，$P^{-1}$ 一定存在。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.9]
+  \begin{scope}
+    \clip (-1.6,-2.3) rectangle (4.6,3.3);
+    \foreach \t in {-6,...,6} {
+      \draw[qmteal!30] ($(\t,\t)+(-6,6)$) -- ($(\t,\t)+(6,-6)$);
+      \draw[qmteal!30] ($(\t,-\t)+(-6,-6)$) -- ($(\t,-\t)+(6,6)$);
+    }
+  \end{scope}
+  \draw[->, qmgray] (-1.6,0) -- (4.7,0) node[right, font=\small] {$x$};
+  \draw[->, qmgray] (0,-2.3) -- (0,3.4) node[above, font=\small] {$y$};
+  \draw[->, very thick, qmblue] (0,0) -- (1,1) node[above left, font=\small, fill=white, inner sep=1pt] {① $\vec{b}_1 = (1, 1)$};
+  \draw[->, very thick, qmorange!80!black] (0,0) -- (1,-1) node[below, font=\small, fill=white, inner sep=1pt] {② $\vec{b}_2 = (1, -1)$};
+  \draw[->, thick, qmblue, dashed] (0,0) -- (2,2);
+  \draw[->, thick, qmorange!80!black, dashed] (2,2) -- (3,1);
+  \draw[->, very thick, qmred] (0,0) -- (3,1);
+  \fill[qmred] (3,1) circle (0.07);
+  \node[font=\small, text=qmred, anchor=west, fill=white, inner sep=1pt] at (3.1,0.75) {③ $\vec{v} = (3, 1)$};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (2.2,2.35) {④ $2\vec{b}_1$};
+  \node[font=\small, align=left, anchor=west] at (5.4,1.4) {舊座標：$(3, 1)$ \\ $= 3\hat{x} + 1\hat{y}$};
+  \node[font=\small, align=left, anchor=west] at (5.4,0.0) {新座標：$(2, 1)$ \\ $= 2\vec{b}_1 + 1\vec{b}_2$};
+\end{tikzpicture}
+\caption{同一個向量，兩組基底。綠色斜格線是新基底 ① $\vec{b}_1 = (1, 1)$、② $\vec{b}_2 = (1, -1)$ 的座標網。
+③ 向量 $\vec{v} = (3, 1)$；④ 它可以走兩步 $\vec{b}_1$，再走一步 $\vec{b}_2$ 到達（虛線），所以新座標是 $(2, 1)$。
+向量本身（紅箭頭）沒有改變，改變的只是描述它的「語言」。}
+\label{fig:ch11-basis}
+\end{figure}
+
+\begin{example}[換基底]
+  新基底 $\vec{b}_1 = (1, 1)$、$\vec{b}_2 = (1, -1)$。求 $\vec{v} = (3, 1)$ 的新座標。
+\end{example}
+\begin{solution}
+  $P = \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$，$\det P = -1 - 1 = -2$，
+  $P^{-1} = \frac{1}{-2}\begin{pmatrix} -1 & -1 \\ -1 & 1 \end{pmatrix} = \begin{pmatrix} 0.5 & 0.5 \\ 0.5 & -0.5 \end{pmatrix}$。
+  \[
+    \vec{c} = P^{-1}\vec{v} = \begin{pmatrix} 0.5 \times 3 + 0.5 \times 1 \\ 0.5 \times 3 - 0.5 \times 1 \end{pmatrix} = \begin{pmatrix} 2 \\ 1 \end{pmatrix}.
+  \]
+  \textbf{檢查：}$2(1, 1) + 1(1, -1) = (3, 1)$ \ensuremath{\checkmark}（圖 \ref{fig:ch11-basis}）。
+\end{solution}
+
+\subsection{物理例子：斜面上的座標軸}
+
+第 3 章處理斜面上的物體時，我們把重力分解成「沿斜面」和「垂直斜面」兩個分量。這其實就是換基底！
+斜面傾角 $\theta$，選新基底：沿斜面向上的單位向量 $\hat{s} = (\cos\theta, \sin\theta)$，垂直斜面向外的單位向量 $\hat{n} = (-\sin\theta, \cos\theta)$。
+$P = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix} = R(\theta)$——正是旋轉矩陣！所以 $P^{-1} = R(-\theta) = P^{\mathsf{T}}$（\S\ref{sec:ch11-inverse}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.1]
+  \fill[qmgray!15] (0,0) -- (6,0) -- (6,{6*tan(30)}) -- cycle;
+  \draw[thick] (0,0) -- (6,0) -- (6,{6*tan(30)}) -- cycle;
+  \draw (1.0,0) arc (0:30:1.0);
+  \node[font=\small] at (1.3,0.28) {$30^\circ$};
+  \coordinate (M) at ({3.6*cos(30)},{3.6*sin(30)});
+  \begin{scope}[shift={(M)}, rotate=30]
+    \draw[fill=qmorange!40] (-0.4,0) rectangle (0.4,0.6);
+  \end{scope}
+  \coordinate (C) at ($(M)+({-0.3*sin(30)},{0.3*cos(30)})$);
+  \draw[->, very thick, qmred] (C) -- ++(0,-1.9) node[below, font=\small] {① $m\vec{g}$};
+  \draw[->, very thick, qmblue] (C) -- ++({1.2*cos(30)},{1.2*sin(30)}) node[above, font=\small] {② $\hat{s}$};
+  \draw[->, very thick, qmteal] (C) -- ++({-1.2*sin(30)},{1.2*cos(30)}) node[above left, font=\small] {③ $\hat{n}$};
+  \draw[->, thick, qmblue, dashed] (C) -- ++({-1.9*sin(30)*cos(30)},{-1.9*sin(30)*sin(30)});
+  \draw[->, thick, qmteal, dashed] (C) -- ++({1.9*cos(30)*sin(30)},{-1.9*cos(30)*cos(30)});
+  \node[font=\small, text=qmblue, anchor=east] at ($(C)+({-1.9*sin(30)*cos(30)-0.05},{-1.9*sin(30)*sin(30)})$) {④ 沿斜面分量};
+  \node[font=\small, text=qmteal, anchor=north west] at ($(C)+({1.9*cos(30)*sin(30)},{-1.9*cos(30)*cos(30)})$) {⑤ 垂直分量};
+\end{tikzpicture}
+\caption{斜面上的座標變換。① 重力 $m\vec{g}$ 在標準基底下是 $(0, -mg)$；② $\hat{s}$ 沿斜面向上；③ $\hat{n}$ 垂直斜面向外。
+在新基底下，重力的座標是 ④ 沿斜面 $-mg\sin 30^\circ$（向下滑的推力）和 ⑤ 垂直斜面 $-mg\cos 30^\circ$（壓向斜面）。}
+\label{fig:ch11-incline}
+\end{figure}
+
+\begin{example}[斜面上的重力分量]
+  質量 1 kg 的木塊放在 $30^\circ$ 的斜面上（$g = 9.8\ \si{\metre\per\second\squared}$）。用座標變換求重力沿斜面和垂直斜面的分量。
+\end{example}
+\begin{solution}
+  標準座標下，重力 $\vec{F} = (0, -9.8)$ N。新座標：
+  \[
+    \vec{c} = P^{\mathsf{T}}\vec{F} = \begin{pmatrix} \cos 30^\circ & \sin 30^\circ \\ -\sin 30^\circ & \cos 30^\circ \end{pmatrix}\begin{pmatrix} 0 \\ -9.8 \end{pmatrix}
+    = \begin{pmatrix} -9.8\sin 30^\circ \\ -9.8\cos 30^\circ \end{pmatrix} \approx \begin{pmatrix} -4.9 \\ -8.49 \end{pmatrix}\ \mathrm{N}.
+  \]
+  沿斜面分量 $-4.9$ N（負號：沿斜面向下），垂直斜面分量 $-8.49$ N（壓向斜面）。這和第 3 章用三角函數得到的結果相同，
+  但現在我們明白了它背後的結構：\textbf{分解向量＝換一組基底}。選好基底，問題往往會變簡單——沿斜面的運動只需要一個座標。
+\end{solution}
+
+\conceptcard{基底與維度}{basis and dimension}
+{基底是一組線性獨立、又能張成整個空間的向量；每個向量在基底下有唯一的座標。基底的向量數目就是空間的維度，和基底的選擇無關。}
+{平面的標準基底 $\hat{x}$、$\hat{y}$；斜面基底 $\hat{s}$、$\hat{n}$；$\ddot{x} + \omega_0^2 x = 0$ 的解空間以 $\cos\omega_0 t$、$\sin\omega_0 t$ 為基底，維度 2。}
+{物理學家總是挑選最方便的基底：斜面問題用沿斜面的座標；圓周運動用極座標方向（第 10 章）；
+ 第 15 章會學到，耦合振動最好用「正則模式」作基底；第 17 章的傅立葉分析用正弦波作函數空間的基底；
+ JPEG 圖片壓縮把影像換到一組「餘弦波」基底，捨棄不重要的座標。}
+{基底像\textbf{描述位置的語言}：同一間餐廳，可以說「經緯度多少」，也可以說「出港鐵站向前 200 米、左轉 50 米」。
+ 語言不同，數字不同，但餐廳沒有動。兩種語言之間的「字典」就是基底變換矩陣。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}大自然沒有預設的座標軸；座標是我們為了計算而加上去的。選一組好的基底，常常把一個複雜的問題變成幾個簡單的問題：
+斜面上的二維運動變成一維，耦合振動變成幾個獨立的振子（第 15 章），量子力學中選對了基底，哈密頓矩陣變成對角矩陣（冊E）。
+而「維度」告訴我們一個系統有多少個\textbf{獨立的自由度}：二階方程的解空間是二維的，所以需要兩個初始條件。
+
+\medskip
+\textbf{接近理想的例子：}互相垂直、長度為 1 的基底（下一節），換算時反矩陣就是轉置，計算最簡單。
+
+\textbf{不方便的例子：}幾乎平行的基底向量——$\det P$ 很小，$P^{-1}$ 的元素很大，座標會對微小的誤差非常敏感。
+
+\textbf{科技應用：}GPS 在「地心座標」和「經緯度＋高度」之間轉換；機械人手臂在「關節角度」和「手的位置」之間轉換；
+影像和音訊壓縮（JPEG、MP3）把訊號換到另一組基底，只保留重要的座標。
+\end{physmeaning}
+
+\begin{simplebox}
+  線性獨立：每個向量都帶來新方向，沒有多餘的。基底：剛好夠用、不多不少的一組方向。維度：基底有幾個向量。
+  換基底就是換一種描述向量的語言：新座標 $= P^{-1} \times$ 舊座標，$P$ 的直行是新的基底向量。
+\end{simplebox}
+
+\begin{think}[常見誤解：「基底一定要互相垂直。」]
+  不用。任何一組線性獨立而且張成整個空間的向量都是基底，例如 $(1, 0)$ 和 $(1, 1)$ 就是平面的一組基底，雖然它們成 $45^\circ$。
+  互相垂直的基底只是\textbf{最方便}（下一節）。
+\end{think}
+
+\begin{think}[常見誤解：「三個向量一定張成三維空間。」]
+  只有在它們線性獨立時才成立。上面例子 (c) 中的三個三維向量，因為 $(1, 1, 2) = (1, 0, 1) + (0, 1, 1)$，只張成一個平面。
+  向量的\textbf{數目}和它們張成的空間的\textbf{維度}是兩回事。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{內積、正交與函數空間}
+\label{sec:ch11-inner}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節換基底時要計算反矩陣 $P^{-1}$，但斜面的例子特別簡單：$P^{-1}$ 就是 $P^{\mathsf{T}}$。原因是斜面基底的兩個向量\textbf{互相垂直、長度為 1}。
+  這一節回答：\textbf{「垂直」和「長度」在 $n$ 維中是什麼意思？為什麼垂直的基底這麼好用？}
+  最後我們會走出一大步：\textbf{函數也有「長度」和「垂直」}——這是第 17 章傅立葉分析和冊E 量子力學的出發點。
+\end{bridge}
+
+\subsection{$n$ 維內積}
+
+第 3 章的點積 $\vec{u} \cdot \vec{v} = u_xv_x + u_yv_y + u_zv_z = |\vec{u}||\vec{v}|\cos\theta$，連接了\textbf{代數}（分量相乘相加）和\textbf{幾何}（長度和夾角）。
+推廣到 $n$ 維，我們用代數的一邊作定義：
+
+\begin{definition}[內積]
+  \begin{equation}
+    \vec{u} \cdot \vec{v} = u_1v_1 + u_2v_2 + \cdots + u_nv_n = \sum_{i=1}^{n} u_iv_i = \vec{u}^{\mathsf{T}}\vec{v}
+    \label{eq:ch11-inner}
+  \end{equation}
+  稱為 $\vec{u}$ 和 $\vec{v}$ 的\kw{內積}{inner product}（在 $\mathbb{R}^n$ 中也叫點積）。
+\end{definition}
+
+\begin{symlist}
+  \vec{u} \cdot \vec{v} & 內積，結果是一個\textbf{數}（純量）。 \\
+  u_iv_i & 對應分量相乘。 \\
+  \vec{u}^{\mathsf{T}}\vec{v} & 矩陣寫法：$1 \times n$ 的橫列乘 $n \times 1$ 的直行，得到 $1 \times 1$ 的矩陣，即一個數。 \\
+  \vec{v} \cdot \vec{v} & $= v_1^2 + \cdots + v_n^2 = |\vec{v}|^2$：向量和自己的內積是長度的平方（式 \eqref{eq:ch11-length}）。
+\end{symlist}
+
+然後用幾何的一邊\textbf{定義}高維中的夾角：
+\begin{equation}
+  \cos\theta = \frac{\vec{u} \cdot \vec{v}}{|\vec{u}|\,|\vec{v}|}
+  \label{eq:ch11-angle}
+\end{equation}
+
+\begin{symlist}
+  \theta & $\vec{u}$ 和 $\vec{v}$ 之間的夾角（$0$ 到 $\pi$）。 \\
+  |\vec{u}|\,|\vec{v}| & 兩者長度的乘積。下面的柯西—施瓦茨不等式保證 $|\vec{u} \cdot \vec{v}| \le |\vec{u}||\vec{v}|$，所以右邊一定在 $-1$ 和 $1$ 之間，$\theta$ 總是有意義的。
+\end{symlist}
+
+\begin{example}[四維中的夾角]
+  求 $\vec{u} = (1, 2, 2, 4)$ 和 $\vec{v} = (2, 0, 1, 2)$ 的夾角。
+\end{example}
+\begin{solution}
+  $\vec{u} \cdot \vec{v} = 2 + 0 + 2 + 8 = 12$；$|\vec{u}| = \sqrt{1 + 4 + 4 + 16} = 5$；$|\vec{v}| = \sqrt{4 + 0 + 1 + 4} = 3$。
+  \[
+    \cos\theta = \frac{12}{5 \times 3} = 0.8, \qquad \theta \approx 36.9^\circ.
+  \]
+  畫不出四維，但夾角照樣算得出來。搜尋引擎和推薦系統正是用這種「高維夾角」衡量兩篇文章或兩個用戶有多相似（\kw{餘弦相似度}{cosine similarity}）。
+\end{solution}
+
+\subsection{柯西—施瓦茨不等式}
+
+式 \eqref{eq:ch11-angle} 要有意義，右邊必須在 $-1$ 和 $1$ 之間。這由下面的不等式保證，它在後面（例如第 17 章不確定性關係的證明）會再用到：
+\begin{equation}
+  (\vec{u} \cdot \vec{v})^2 \le |\vec{u}|^2\,|\vec{v}|^2
+  \label{eq:ch11-cauchy}
+\end{equation}
+
+\begin{symlist}
+  (\vec{u} \cdot \vec{v})^2 & 內積的平方（一個非負的數）。 \\
+  |\vec{u}|^2,\ |\vec{v}|^2 & 兩個向量長度的平方，即 $\vec{u} \cdot \vec{u}$ 和 $\vec{v} \cdot \vec{v}$（式 \eqref{eq:ch11-length}）。 \\
+  \text{等號} & 當且僅當 $\vec{u}$ 和 $\vec{v}$ \textbf{平行}（其中一個是另一個的倍數，包括零向量）時成立。 \\
+  \text{名稱} & \kw{柯西—施瓦茨不等式}{Cauchy--Schwarz inequality}。兩邊開方就是 $|\vec{u} \cdot \vec{v}| \le |\vec{u}|\,|\vec{v}|$，即 $|\cos\theta| \le 1$。
+\end{symlist}
+
+\textbf{證明（只用到二次函數）：}對任何實數 $t$，向量 $\vec{u} + t\vec{v}$ 的長度平方不會是負數：
+\[
+  0 \le (\vec{u} + t\vec{v}) \cdot (\vec{u} + t\vec{v}) = |\vec{v}|^2\,t^2 + 2(\vec{u} \cdot \vec{v})\,t + |\vec{u}|^2.
+\]
+右邊是 $t$ 的二次函數（設 $\vec{v} \neq \vec{0}$），它對所有 $t$ 都不小於 0，所以和 $t$ 軸最多只接觸一點：判別式 $\le 0$，即
+$4(\vec{u} \cdot \vec{v})^2 - 4|\vec{u}|^2|\vec{v}|^2 \le 0$，這就是式 \eqref{eq:ch11-cauchy}。
+等號成立表示某個 $t$ 使 $\vec{u} + t\vec{v} = \vec{0}$，即兩向量平行。
+
+\begin{example}[驗證柯西—施瓦茨不等式]
+  用上例的 $\vec{u} = (1, 2, 2, 4)$、$\vec{v} = (2, 0, 1, 2)$ 驗證式 \eqref{eq:ch11-cauchy}；再把 $\vec{v}$ 換成 $\vec{w} = 2\vec{u}$，看等號是否成立。
+\end{example}
+\begin{solution}
+  $(\vec{u} \cdot \vec{v})^2 = 12^2 = 144$，$|\vec{u}|^2|\vec{v}|^2 = 25 \times 9 = 225$，$144 \le 225$ \ensuremath{\checkmark}（比值 $\frac{144}{225} = 0.64 = \cos^2\theta$，和上例的 $\cos\theta = 0.8$ 一致）。
+  換成 $\vec{w} = (2, 4, 4, 8)$：$\vec{u} \cdot \vec{w} = 2 + 8 + 8 + 32 = 50$，$50^2 = 2500$；$|\vec{u}|^2|\vec{w}|^2 = 25 \times 100 = 2500$。等號成立，因為兩者平行（$\theta = 0$）。
+\end{solution}
+
+\subsection{正交}
+
+\begin{definition}[正交]
+  若 $\vec{u} \cdot \vec{v} = 0$，稱 $\vec{u}$ 和 $\vec{v}$ \kw{正交}{orthogonal}（互相垂直）。
+\end{definition}
+
+例如 $(1, 1, 0, 0)$ 和 $(1, -1, 3, 0)$：內積 $1 - 1 + 0 + 0 = 0$，正交。
+
+\textbf{投影。}第 3 章說點積和投影有關（功 $W = \vec{F} \cdot \vec{d}$ 只計算力沿位移方向的部分）。$\vec{u}$ 在 $\vec{v}$ 方向上的\kw{投影}{projection}是
+\begin{equation}
+  \mathrm{proj}_{\vec{v}}\,\vec{u} = \frac{\vec{u} \cdot \vec{v}}{\vec{v} \cdot \vec{v}}\,\vec{v}
+  \label{eq:ch11-projection}
+\end{equation}
+
+\begin{symlist}
+  \mathrm{proj}_{\vec{v}}\,\vec{u} & $\vec{u}$ 沿 $\vec{v}$ 方向的「影子」，是一個向量。 \\
+  \frac{\vec{u} \cdot \vec{v}}{\vec{v} \cdot \vec{v}} & 一個數：影子是 $\vec{v}$ 的多少倍。分母使結果不受 $\vec{v}$ 長短影響。 \\
+  \vec{u} - \mathrm{proj}_{\vec{v}}\,\vec{u} & 剩下的部分，一定和 $\vec{v}$ 正交（見下圖和習題）。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.3]
+  \draw[->, qmgray] (-0.3,0) -- (4.2,0);
+  \draw[->, very thick, qmblue] (0,0) -- (3,0) node[below, font=\small] {① $\vec{v} = (3, 0)$};
+  \draw[->, very thick, qmred] (0,0) -- (2,1) node[above, font=\small] {② $\vec{u} = (2, 1)$};
+  \draw[->, very thick, qmteal] (0,-0.08) -- (2,-0.08);
+  \node[font=\small, text=qmteal, anchor=north] at (1.0,-0.15) {③ 投影 $(2, 0)$};
+  \draw[->, thick, qmorange!80!black, dashed] (2,0) -- (2,1);
+  \node[font=\small, text=qmorange!80!black, anchor=west] at (2.05,0.5) {④ $\vec{u} - \mathrm{proj} = (0, 1)$};
+  \draw (1.85,0) -- (1.85,0.15) -- (2,0.15);
+\end{tikzpicture}
+\caption{投影。① 方向向量 $\vec{v}$；② 要分解的向量 $\vec{u}$；③ $\vec{u}$ 在 $\vec{v}$ 方向的投影
+$\frac{\vec{u} \cdot \vec{v}}{\vec{v} \cdot \vec{v}}\vec{v} = \frac{6}{9}(3, 0) = (2, 0)$；④ 剩下的部分 $(0, 1)$ 和 $\vec{v}$ 垂直（直角記號）。
+任何向量都可以拆成「沿某方向」和「垂直該方向」兩部分。}
+\label{fig:ch11-projection}
+\end{figure}
+
+\subsection{正交歸一基底：最好用的座標軸}
+
+\begin{definition}[正交歸一基底]
+  一組基底 $\hat{e}_1, \ldots, \hat{e}_n$ 若兩兩正交而且長度都是 1，稱為\kw{正交歸一基底}{orthonormal basis}：
+  \begin{equation}
+    \hat{e}_i \cdot \hat{e}_j = \delta_{ij} = \begin{cases} 1, & i = j \\ 0, & i \neq j \end{cases}
+    \label{eq:ch11-orthonormal}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  \hat{e}_i & 第 $i$ 個基底向量，帽子符號提醒我們它是單位向量（長度 1）。 \\
+  \delta_{ij} & \kw{克羅內克 \ensuremath{\delta}}{Kronecker delta}：$i$ 和 $j$ 相同時為 1，不同時為 0。一個方便的簡寫。 \\
+  i = j & 「和自己的內積為 1」：長度為 1（\textbf{歸一}）。 \\
+  i \neq j & 「和別人的內積為 0」：互相垂直（\textbf{正交}）。
+\end{symlist}
+
+\begin{keyidea}[正交歸一基底下，座標＝內積]
+  若 $\hat{e}_1, \ldots, \hat{e}_n$ 是正交歸一基底，那麼任何向量的座標可以\textbf{直接用內積求出}，不用解方程組、不用反矩陣：
+  \begin{equation}
+    \vec{v} = c_1\hat{e}_1 + \cdots + c_n\hat{e}_n, \qquad c_i = \hat{e}_i \cdot \vec{v}
+    \label{eq:ch11-coef}
+  \end{equation}
+  \textbf{證明：}把 $\vec{v} = \sum_j c_j\hat{e}_j$ 兩邊和 $\hat{e}_i$ 取內積：$\hat{e}_i \cdot \vec{v} = \sum_j c_j(\hat{e}_i \cdot \hat{e}_j) = \sum_j c_j\delta_{ij} = c_i$。
+  求和中只有 $j = i$ 那一項不是 0——正交性把其他項全部「濾掉」了。
+\end{keyidea}
+
+\begin{symlist}
+  c_i & $\vec{v}$ 在第 $i$ 個基底方向上的座標。 \\
+  \hat{e}_i \cdot \vec{v} & 就是 $\vec{v}$ 在 $\hat{e}_i$ 方向的投影長度——「$\vec{v}$ 有多少成分沿着 $\hat{e}_i$」。
+\end{symlist}
+
+斜面例子就是這樣：沿斜面分量 $= \hat{s} \cdot \vec{F}$，垂直分量 $= \hat{n} \cdot \vec{F}$。這個公式是第 17 章傅立葉係數公式的原型。
+
+\subsection{正交矩陣}
+
+若一個方陣 $Q$ 的直行組成正交歸一基底，稱 $Q$ 為\kw{正交矩陣}{orthogonal matrix}。因為 $Q^{\mathsf{T}}Q$ 的 $(i, j)$ 元素正是第 $i$ 直行和第 $j$ 直行的內積 $\delta_{ij}$，
+\begin{equation}
+  Q^{\mathsf{T}}Q = I \qquad\Longrightarrow\qquad Q^{-1} = Q^{\mathsf{T}}
+  \label{eq:ch11-orthogonal}
+\end{equation}
+
+\begin{symlist}
+  Q & 正交矩陣。例子：旋轉矩陣 $R(\theta)$、鏡射矩陣。 \\
+  Q^{\mathsf{T}}Q = I & 反矩陣就是轉置——求反矩陣完全不用計算。 \\
+  \text{性質} & 保持長度和夾角：$(Q\vec{u}) \cdot (Q\vec{v}) = \vec{u}^{\mathsf{T}}Q^{\mathsf{T}}Q\vec{v} = \vec{u} \cdot \vec{v}$。行列式為 $+1$（旋轉）或 $-1$（含鏡射）。
+\end{symlist}
+
+\begin{mathnote}[格拉姆—施密特正交化（選讀）]
+  給定任何一組線性獨立的向量，可以把它們「扶正」成正交歸一基底：逐個向量減去它在前面各方向上的投影，再除以長度。
+  例如 $\vec{a}_1 = (1, 1, 0)$、$\vec{a}_2 = (1, 0, 1)$：
+  \begin{itemize}
+    \item $\hat{e}_1 = \frac{\vec{a}_1}{|\vec{a}_1|} = \frac{1}{\sqrt{2}}(1, 1, 0)$。
+    \item 減去投影：$\vec{w} = \vec{a}_2 - (\hat{e}_1 \cdot \vec{a}_2)\hat{e}_1 = (1, 0, 1) - \frac{1}{\sqrt{2}} \cdot \frac{1}{\sqrt{2}}(1, 1, 0) = (0.5, -0.5, 1)$。
+    \item 歸一：$|\vec{w}| = \sqrt{0.25 + 0.25 + 1} = \sqrt{1.5}$，$\hat{e}_2 = \frac{\vec{w}}{\sqrt{1.5}}$。
+  \end{itemize}
+  檢查：$\hat{e}_1 \cdot \vec{w} \propto 0.5 - 0.5 + 0 = 0$ \ensuremath{\checkmark}。這個方法稱為\kw{格拉姆—施密特正交化}{Gram--Schmidt process}，
+  在量子化學中用來由原子軌道建構正交的分子軌道。跳過不影響後文。
+\end{mathnote}
+
+\subsection{複數向量的內積：要取共軛}
+
+量子力學（冊E）和第 17 章的複數傅立葉級數要用\textbf{分量是複數}的向量。直接照搬 $\sum u_iv_i$ 會出問題：
+向量 $\vec{u} = (1, i)$ 不是零向量，但 $1 \times 1 + i \times i = 1 - 1 = 0$——它的「長度」竟然是 0！
+原因是複數的平方不一定是正數。第 11 章說過，複數 $z$ 大小的平方是 $|z|^2 = \bar{z}z$，永遠是非負實數。所以複數向量的內積要在\textbf{第一個}向量上取共軛：
+\begin{equation}
+  \langle \vec{u}, \vec{v} \rangle = \bar{u}_1v_1 + \bar{u}_2v_2 + \cdots + \bar{u}_nv_n = \sum_{i=1}^{n} \bar{u}_iv_i
+  \label{eq:ch11-cinner}
+\end{equation}
+
+\begin{symlist}
+  \langle \vec{u}, \vec{v} \rangle & 複數向量的內積，結果一般是一個\textbf{複數}。 \\
+  \bar{u}_i & $u_i$ 的\kw{共軛複數}{complex conjugate}（虛部變號）：若 $u_i = a + bi$，則 $\bar{u}_i = a - bi$（第 11 章）。 \\
+  \langle \vec{u}, \vec{u} \rangle & $= \sum|u_i|^2$，永遠是非負\textbf{實數}，只有零向量才等於 0。所以長度 $|\vec{u}| = \sqrt{\langle \vec{u}, \vec{u} \rangle}$ 仍然有意義。 \\
+  \text{次序} & 對調次序會得到共軛：$\langle \vec{v}, \vec{u} \rangle = \overline{\langle \vec{u}, \vec{v} \rangle}$。分量全是實數時，共軛不起作用，式 \eqref{eq:ch11-cinner} 就是普通的點積。
+\end{symlist}
+
+\begin{example}[複數向量的長度和正交]
+  $\vec{u} = (1, i)$，$\vec{w} = (i, 1)$。求 $|\vec{u}|$ 和 $\langle \vec{u}, \vec{w} \rangle$；它們正交嗎？
+\end{example}
+\begin{solution}
+  $\langle \vec{u}, \vec{u} \rangle = \bar{1} \cdot 1 + \bar{i} \cdot i = 1 + (-i)(i) = 1 + 1 = 2$，所以 $|\vec{u}| = \sqrt{2}$（不是 0）。
+  $\langle \vec{u}, \vec{w} \rangle = \bar{1} \cdot i + \bar{i} \cdot 1 = i + (-i) = 0$：正交。
+  （如果忘了取共軛，會得到 $1 \cdot i + i \cdot 1 = 2i \neq 0$，錯誤地以為它們不正交。）
+\end{solution}
+
+柯西—施瓦茨不等式對複數向量同樣成立，寫成 $|\langle \vec{u}, \vec{v} \rangle|^2 \le \langle \vec{u}, \vec{u} \rangle\,\langle \vec{v}, \vec{v} \rangle$（左邊是複數的絕對值平方）。
+第 15 章會用這個內積定義厄米矩陣；第 17 章的複數函數內積 $\int \bar{f}g\,\dd x$ 也是同一個想法。
+
+\subsection{函數也是向量}
+
+最後，我們走出本章最大膽的一步。\S\ref{sec:ch11-vectors} 說函數可以相加、可以乘上數，所以函數組成一個向量空間。
+函數有沒有「內積」、「長度」和「垂直」？
+
+\textbf{想法：把函數「取樣」。}在區間 $[0, 2\pi]$ 上等距取 $N$ 個點 $x_1, \ldots, x_N$，記下函數值，
+函數 $f$ 就變成一個 $N$ 維向量 $(f(x_1), \ldots, f(x_N))$（圖 \ref{fig:ch11-function-vector}）。兩個函數的內積自然是
+$\sum_k f(x_k)g(x_k)$。取樣越密，向量越長；為了讓結果不隨 $N$ 變大而爆炸，乘上間距 $\Delta x$：
+\[
+  \sum_{k=1}^{N} f(x_k)\,g(x_k)\,\Delta x \;\xrightarrow{N \to \infty}\; \int_0^{2\pi} f(x)\,g(x)\,\dd x.
+\]
+這正是第 7、8 章的黎曼和變成積分！
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=5.8cm,
+    xlabel={$x$}, ylabel={函數值},
+    xmin=-0.2, xmax=6.6, ymin=-1.35, ymax=1.5,
+    xtick={0,1.5708,3.1416,4.7124,6.2832}, xticklabels={0,$\frac{\pi}{2}$,$\pi$,$\frac{3\pi}{2}$,$2\pi$},
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmblue, thick, domain=0:6.2832, samples=100] {sin(deg(x))};
+  \addplot[ycomb, qmblue, line width=3pt, opacity=0.45] coordinates {(0,0) (0.7854,0.7071) (1.5708,1) (2.3562,0.7071) (3.1416,0) (3.9270,-0.7071) (4.7124,-1) (5.4978,-0.7071)};
+  \addplot[only marks, mark=*, mark size=1.8pt, qmblue] coordinates {(0,0) (0.7854,0.7071) (1.5708,1) (2.3562,0.7071) (3.1416,0) (3.9270,-0.7071) (4.7124,-1) (5.4978,-0.7071)};
+  \node[font=\small, anchor=west, text=qmblue, fill=white, inner sep=1pt] at (axis cs:3.5,0.6) {① 函數 $\sin x$};
+  \node[font=\small, anchor=south] at (axis cs:3.2,1.52) {② 取 8 個點：$(0,\ 0.71,\ 1,\ 0.71,\ 0,\ -0.71,\ -1,\ -0.71)$};
+\end{axis}
+\end{tikzpicture}
+\caption{把函數看成向量。① 函數 $\sin x$；② 在 $[0, 2\pi)$ 等距取 8 個點，函數就近似成一個 8 維向量（長條）。
+取樣點越多，向量越能代表整個函數；取無限多個點，函數就是一個「無限維」的向量。}
+\label{fig:ch11-function-vector}
+\end{figure}
+
+\begin{definition}[函數的內積]
+  在區間 $[a, b]$ 上，兩個（實數）函數的內積定義為
+  \begin{equation}
+    \langle f, g \rangle = \int_a^b f(x)\,g(x)\,\dd x
+    \label{eq:ch11-function-inner}
+  \end{equation}
+  若 $\langle f, g \rangle = 0$，稱 $f$ 和 $g$ 在這區間上\textbf{正交}。$\|f\| = \sqrt{\langle f, f \rangle}$ 稱為 $f$ 的\kw{範數}{norm}（「長度」）。
+\end{definition}
+
+\begin{symlist}
+  \langle f, g \rangle & 函數的內積，用角括號表示，以免和普通乘積混淆。它是一個數。 \\
+  f(x)g(x) & 「對應分量相乘」：在每一點 $x$，兩個函數值相乘。 \\
+  \int_a^b \cdots\,\dd x & 「再全部加起來」：連續的求和（第 7 章）。 \\
+  \|f\| & 函數的「長度」，衡量函數整體有多大。雙直線是為了和絕對值區分。
+\end{symlist}
+
+\begin{example}[正弦和餘弦互相垂直]
+  在 $[0, 2\pi]$ 上，驗證 (a) $\langle \sin x, \cos x \rangle = 0$；(b) $\langle \sin x, \sin 2x \rangle = 0$；(c) $\|\sin x\|^2 = \pi$。
+  再用圖 \ref{fig:ch11-function-vector} 的 8 點取樣驗算 (a) 和 (c)。
+\end{example}
+\begin{solution}
+  (a) $\sin x\cos x = \frac{1}{2}\sin 2x$，$\int_0^{2\pi}\frac{1}{2}\sin 2x\,\dd x = \left[-\frac{1}{4}\cos 2x\right]_0^{2\pi} = -\frac{1}{4} + \frac{1}{4} = 0$ \ensuremath{\checkmark}。
+
+  (b) 用積化和差 $\sin x\sin 2x = \frac{1}{2}(\cos x - \cos 3x)$，每一項在一個完整週期上的積分都是 0 \ensuremath{\checkmark}。
+
+  (c) $\sin^2 x = \frac{1}{2}(1 - \cos 2x)$，$\int_0^{2\pi}\frac{1}{2}(1 - \cos 2x)\,\dd x = \pi - 0 = \pi$ \ensuremath{\checkmark}。
+
+  \textbf{取樣驗算：}8 點取樣下，$\sin$ 的向量是 $(0, 0.71, 1, 0.71, 0, -0.71, -1, -0.71)$，$\cos$ 的向量是 $(1, 0.71, 0, -0.71, -1, -0.71, 0, 0.71)$。
+  逐項相乘相加：$0 + 0.5 + 0 - 0.5 + 0 + 0.5 + 0 - 0.5 = 0$ \ensuremath{\checkmark}。$\sin$ 和自己：$0 + 0.5 + 1 + 0.5 + 0 + 0.5 + 1 + 0.5 = 4$，
+  乘上 $\Delta x = \frac{2\pi}{8} = \frac{\pi}{4}$ 得 $\pi$ \ensuremath{\checkmark}——連 8 個點都已經給出準確答案。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=5.8cm,
+    xlabel={$x$}, ylabel={$\sin x\cos x$},
+    xmin=0, xmax=6.2832, ymin=-0.7, ymax=0.75,
+    xtick={0,1.5708,3.1416,4.7124,6.2832}, xticklabels={0,$\frac{\pi}{2}$,$\pi$,$\frac{3\pi}{2}$,$2\pi$},
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[name path=f, qmpurple, thick, domain=0:6.2832, samples=150] {sin(deg(x))*cos(deg(x))};
+  \addplot[name path=z, draw=none, domain=0:6.2832, samples=2] {0};
+  \addplot[qmteal!40] fill between[of=f and z, soft clip={domain=0:1.5708}];
+  \addplot[qmred!35] fill between[of=f and z, soft clip={domain=1.5708:3.1416}];
+  \addplot[qmteal!40] fill between[of=f and z, soft clip={domain=3.1416:4.7124}];
+  \addplot[qmred!35] fill between[of=f and z, soft clip={domain=4.7124:6.2832}];
+  \node[font=\small] at (axis cs:0.785,0.2) {①$+$};
+  \node[font=\small] at (axis cs:2.356,-0.2) {②$-$};
+  \node[font=\small] at (axis cs:3.927,0.2) {①$+$};
+  \node[font=\small] at (axis cs:5.498,-0.2) {②$-$};
+  \node[font=\small, anchor=south, fill=white, inner sep=1pt] at (axis cs:3.1416,0.55) {③ 正負面積剛好抵消：$\langle \sin, \cos \rangle = 0$};
+\end{axis}
+\end{tikzpicture}
+\caption{$\sin x$ 和 $\cos x$ 的「內積」是乘積曲線下的面積。① 綠色區域（乘積為正）和 ② 紅色區域（乘積為負）面積相等；
+③ 整個週期加起來為 0：兩個函數「互相垂直」。}
+\label{fig:ch11-orthogonal-functions}
+\end{figure}
+
+\begin{keyidea}[預告：傅立葉分析與量子力學]
+  事實上，$1, \cos x, \sin x, \cos 2x, \sin 2x, \ldots$ 在 $[0, 2\pi]$ 上\textbf{兩兩正交}。把它們（適當歸一後）當作「函數空間」的正交基底，
+  任何週期函數都可以展開成
+  \[
+    f(x) = a_0 + a_1\cos x + b_1\sin x + a_2\cos 2x + b_2\sin 2x + \cdots,
+  \]
+  而係數就像式 \eqref{eq:ch11-coef} 一樣由內積求出：例如 $b_1 = \frac{\langle \sin x, f \rangle}{\langle \sin x, \sin x \rangle}$。這就是\textbf{第 17 章的傅立葉級數}。
+
+  在量子力學（冊E）中，粒子的狀態是一個（複數的）函數 $\psi(x)$，也是一個向量。它的「長度」為 1 表示「粒子在某處的總機率為 1」；
+  兩個狀態的內積（寫成 $\langle \phi | \psi \rangle$）決定由一個狀態「跳到」另一個狀態的機率。這些都是複數，內積要取共軛（式 \eqref{eq:ch11-cinner}）；
+  厄米矩陣和特徵值的故事會在\textbf{第 15 章}展開。
+\end{keyidea}
+
+\conceptcard{內積與正交}{inner product and orthogonality}
+{內積把兩個向量變成一個數：$\vec{u} \cdot \vec{v} = \sum u_iv_i$（函數則是 $\int fg\,\dd x$）。它給出長度、夾角和投影；內積為 0 稱為正交（垂直）。}
+{$(1, 2, 2, 4)$ 和 $(2, 0, 1, 2)$ 夾角約 $36.9^\circ$；$\hat{x}$、$\hat{y}$、$\hat{z}$ 兩兩正交；$\sin x$ 和 $\cos x$ 在 $[0, 2\pi]$ 上正交。}
+{功 $W = \vec{F} \cdot \vec{d}$（第 3 章）；在正交歸一基底下直接讀出座標；傅立葉分析、MP3 和 JPEG 壓縮；
+ 量子力學的機率幅；搜尋引擎的餘弦相似度；GPS 和手機通訊用互相「正交」的編碼，讓很多訊號共用同一頻段而不互相干擾。}
+{內積像問「\textbf{兩個人的口味有多相似}」：把每人對 100 種食物的評分當作 100 維向量，內積大表示口味接近；
+ 內積為 0 表示兩人口味「毫不相關」——一個人喜不喜歡某種食物，完全不能用來預測另一個人。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}正交是物理學中「\textbf{互不干擾}」的數學表達。正交的方向可以獨立處理：水平運動和垂直運動互不影響（拋體）；
+正交的振動模式各自振動（第 15 章）；正交的頻率成分各自傳播（第 17 章）；正交的量子態可以完全區分（冊E）。
+把「函數也是向量」這個想法接受下來，整個波動物理和量子力學都可以用本章的幾何語言來理解。
+
+\medskip
+\textbf{接近理想的例子：}直角座標系；弦樂器上不同的泛音（互相正交的駐波模式，第 18 章）；量子力學中能量不同的定態。
+
+\textbf{不正交的例子：}斜的基底（例如 $(1, 0)$ 和 $(1, 1)$），座標要解方程組才能求出；不同原子的原子軌道一般不正交，量子化學要先正交化。
+
+\textbf{科技應用：}Wi-Fi 和 4G／5G 的「正交分頻多工」（OFDM）把資料放在互相正交的頻率上同時傳送；
+醫學 MRI 影像重建；降噪耳機和音訊處理。
+\end{physmeaning}
+
+\begin{simplebox}
+  內積＝對應分量相乘再相加，它告訴你兩個向量「有多同方向」。內積為 0 就是垂直。
+  互相垂直、長度為 1 的基底最好用：座標直接用內積求，反矩陣就是轉置。
+  函數也可以做內積（相乘再積分），所以函數也有「垂直」——$\sin$ 和 $\cos$ 就是一對互相垂直的函數。
+\end{simplebox}
+
+\begin{think}[常見誤解：「兩個函數『垂直』，是指它們的圖像在某點成直角相交。」]
+  不是。函數的正交是指內積（乘積的積分）為 0，和圖像的交角完全無關。$\sin x$ 和 $\cos x$ 的圖像在 $x = \frac{\pi}{4}$ 相交，交角也不是直角，
+  但它們在 $[0, 2\pi]$ 上正交。而且正交與否還取決於\textbf{區間}：在 $[0, \frac{\pi}{2}]$ 上，$\int_0^{\frac{\pi}{2}}\sin x\cos x\,\dd x = \frac{1}{2} \neq 0$。
+\end{think}
+
+\begin{think}[常見誤解：「內積為 0，其中一個向量一定是零向量。」]
+  不對。$(1, 1)$ 和 $(1, -1)$ 都不是零向量，內積卻是 0——它們互相垂直。普通數的乘法「$ab = 0$ 則 $a = 0$ 或 $b = 0$」不能搬到內積上。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section*{本章小結}
+\addcontentsline{toc}{section}{本章小結}\markright{本章小結}
+% ------------------------------------------------------------
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+節 & 核心概念 & 關鍵式子／規則 \\
+\midrule
+\S14.1 $n$ 維向量 & 向量＝一組按次序排好的數字；可相加、可乘數的東西組成向量空間 & $|\vec{v}| = \sqrt{v_1^2 + \cdots + v_n^2}$ \\
+\S14.2 高斯消去法 & 基本橫列運算不改變解；消成上三角再向後代入 & 出現 $0 = $ 非零：無解；$0 = 0$：無限多解 \\
+\S14.3 矩陣乘法 & 矩陣＝線性變換；直行＝基本向量的去向；乘積＝合成 & $(AB)_{ij} = \sum_k a_{ik}b_{kj}$；$AB \neq BA$ \\
+\S14.4 變換的幾何 & 旋轉、伸縮、剪切、鏡射、投影 & $R(\theta) = {\renewcommand{\arraystretch}{1}\begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}}$ \\
+\S14.5 反矩陣 & 撤銷變換；壓扁的變換不可逆 & $A^{-1}A = I$；$(AB)^{-1} = B^{-1}A^{-1}$；$2 \times 2$ 公式見下表 \\
+\S14.6 行列式 & 有號的面積／體積縮放因子 & $\det A = ad - bc$；$\det(AB) = \det A\det B$；$\det A \neq 0 \Leftrightarrow$ 可逆 \\
+\S14.7 基底與維度 & 線性獨立、張成、座標唯一；換基底 & $\vec{c}_{\text{新}} = P^{-1}\vec{v}_{\text{舊}}$ \\
+\S14.8 內積與正交 & 長度、夾角、投影；柯西—施瓦茨不等式；正交歸一基底；複數內積取共軛；函數的內積 & $c_i = \hat{e}_i \cdot \vec{v}$；$Q^{-1} = Q^{\mathsf{T}}$；$\langle \vec{u}, \vec{v} \rangle = \sum\bar{u}_iv_i$；$\langle f, g \rangle = \int fg\,\dd x$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{重要公式}
+\addcontentsline{toc}{section}{重要公式}\markright{重要公式}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.1}
+\begin{tabular}{@{}l l@{}}
+\toprule
+名稱 & 公式 \\
+\midrule
+矩陣乘向量（直行看法） & $A\vec{x} = x_1(\text{第 1 直行}) + \cdots + x_n(\text{第 $n$ 直行})$ \\
+矩陣乘積 & $(AB)_{ij} = \sum_{k} a_{ik}b_{kj}$，$(AB)\vec{x} = A(B\vec{x})$ \\
+旋轉矩陣 & $R(\theta) = {\renewcommand{\arraystretch}{1}\begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}}$，$R(\theta)^{-1} = R(-\theta) = R(\theta)^{\mathsf{T}}$ \\
+$2 \times 2$ 反矩陣 & ${\renewcommand{\arraystretch}{1}\begin{pmatrix} a & b \\ c & d \end{pmatrix}}^{-1} = \frac{1}{ad - bc}{\renewcommand{\arraystretch}{1}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}}$ \\
+$3 \times 3$ 行列式 & $a_{11}(a_{22}a_{33} - a_{23}a_{32}) - a_{12}(a_{21}a_{33} - a_{23}a_{31}) + a_{13}(a_{21}a_{32} - a_{22}a_{31})$ \\
+行列式性質 & $\det(AB) = \det A\det B$，$\det(A^{-1}) = \frac{1}{\det A}$，$\det(cA) = c^n\det A$ \\
+夾角與投影 & $\cos\theta = \frac{\vec{u} \cdot \vec{v}}{|\vec{u}||\vec{v}|}$，$\mathrm{proj}_{\vec{v}}\vec{u} = \frac{\vec{u} \cdot \vec{v}}{\vec{v} \cdot \vec{v}}\vec{v}$ \\
+柯西—施瓦茨不等式 & $(\vec{u} \cdot \vec{v})^2 \le |\vec{u}|^2|\vec{v}|^2$（兩者平行時取等號） \\
+複數向量內積 & $\langle \vec{u}, \vec{v} \rangle = \sum_i \bar{u}_iv_i$（第一個向量取共軛），$\langle \vec{u}, \vec{u} \rangle = \sum_i|u_i|^2 \ge 0$ \\
+正交歸一基底 & $\hat{e}_i \cdot \hat{e}_j = \delta_{ij}$，$c_i = \hat{e}_i \cdot \vec{v}$ \\
+函數內積 & $\langle f, g \rangle = \int_a^b f(x)g(x)\,\dd x$；$\langle \sin x, \cos x \rangle = 0$，$\|\sin x\|^2 = \pi$（在 $[0, 2\pi]$ 上） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section*{中英關鍵字}
+\addcontentsline{toc}{section}{中英關鍵字}\markright{中英關鍵字}
+
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l l @{\quad} l l@{}}
+\toprule
+中文 & English & 中文 & English \\
+\midrule
+$n$ 維向量 & $n$-dimensional vector & 反矩陣 & inverse matrix \\
+分量 & component & 可逆／奇異 & invertible／singular \\
+純量 & scalar & 行列式 & determinant \\
+直行向量 & column vector & 子行列式 & minor \\
+橫列／直行 & row／column & 平行六面體 & parallelepiped \\
+長度（範數） & length (norm) & 雅可比矩陣 & Jacobian matrix \\
+向量空間 & vector space & 線性組合 & linear combination \\
+線性方程組 & system of linear equations & 張成 & span \\
+高斯消去法 & Gaussian elimination & 線性獨立／相依 & linearly (in)dependent \\
+增廣矩陣 & augmented matrix & 基底 & basis \\
+基本橫列運算 & elementary row operations & 維度 & dimension \\
+矩陣 & matrix & 座標 & coordinates \\
+方陣 & square matrix & 基底變換矩陣 & change-of-basis matrix \\
+係數矩陣 & coefficient matrix & 內積 & inner product \\
+線性變換 & linear transformation & 正交 & orthogonal \\
+矩陣乘積 & matrix product & 投影 & projection \\
+轉置 & transpose & 正交歸一基底 & orthonormal basis \\
+對稱矩陣 & symmetric matrix & 克羅內克 \ensuremath{\delta} & Kronecker delta \\
+旋轉矩陣 & rotation matrix & 正交矩陣 & orthogonal matrix \\
+剪切 & shear & 格拉姆—施密特正交化 & Gram--Schmidt process \\
+鏡射 & reflection & 柯西—施瓦茨不等式 & Cauchy--Schwarz inequality \\
+單位矩陣 & identity matrix & 餘弦相似度 & cosine similarity \\
+共軛複數 & complex conjugate & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題}
+\addcontentsline{toc}{section}{習題}\markright{習題}
+% ------------------------------------------------------------
+
+\textbf{基礎題}
+\begin{enumerate}[label=\textbf{14.\arabic*}]
+  \item $\vec{u} = (1, -2, 2, 0)$，$\vec{v} = (3, 1, 0, 4)$。求 $\vec{u} + \vec{v}$、$3\vec{u}$、$|\vec{u}|$、$|\vec{v}|$ 和 $\vec{u} \cdot \vec{v}$。
+  \item 用高斯消去法解 $\begin{cases} x + y + 2z = 9 \\ 2x + 4y - 3z = 1 \\ 3x + 6y - 5z = 0 \end{cases}$。
+  \item $A = \begin{pmatrix} 2 & 0 \\ 1 & 3 \end{pmatrix}$，$B = \begin{pmatrix} 1 & -1 \\ 0 & 2 \end{pmatrix}$。計算 $AB$ 和 $BA$。
+  \item 求 $\begin{pmatrix} 4 & 7 \\ 2 & 6 \end{pmatrix}$ 的反矩陣，並驗證。
+  \item 求 $\det\begin{pmatrix} 1 & 2 & 3 \\ 0 & 1 & 4 \\ 5 & 6 & 0 \end{pmatrix}$。
+  \item $(1, 2, 3)$、$(4, 5, 6)$、$(7, 8, 9)$ 是否線性獨立？若否，寫出它們之間的關係。
+\end{enumerate}
+
+\textbf{進階題}
+\begin{enumerate}[label=\textbf{14.\arabic*}, resume]
+  \item 證明 $\det R(\theta) = 1$，並證明旋轉不改變向量的長度：$|R(\theta)\vec{v}| = |\vec{v}|$。
+  \item 證明投影後剩下的部分和投影方向垂直：$\left(\vec{u} - \frac{\vec{u} \cdot \vec{v}}{\vec{v} \cdot \vec{v}}\vec{v}\right) \cdot \vec{v} = 0$。
+  \item 寫出把平面上每一點投影到直線 $y = x$ 上的矩陣 $P$。求 $\det P$，並驗證 $P^2 = P$（投影兩次和投影一次相同）。
+  \item 求 $\vec{v} = (5, 5)$ 在基底 $\vec{b}_1 = (1, 2)$、$\vec{b}_2 = (3, 1)$ 下的座標。
+  \item 驗證 $\hat{e}_1 = \left(\frac{3}{5}, \frac{4}{5}\right)$、$\hat{e}_2 = \left(-\frac{4}{5}, \frac{3}{5}\right)$ 是正交歸一基底，並用內積求 $(2, 1)$ 在這組基底下的座標。
+\end{enumerate}
+
+\textbf{物理應用題}
+\begin{enumerate}[label=\textbf{14.\arabic*}, resume]
+  \item 一個 200 N 的吊燈用兩根繩吊着，左繩和水平成 $30^\circ$，右繩和水平成 $45^\circ$。求兩根繩的張力。
+  \item （成像）物體在焦距 $f = 10$ cm 的薄透鏡前 $d_1 = 30$ cm。系統矩陣是 $M = P(d_2)\,L\,P(d_1)$。
+        成像的條件是 $M$ 右上角的元素為 0（所有由物體同一點發出的光線，不論角度，都到達同一高度）。求像距 $d_2$ 和放大率（$M$ 左上角的元素）。
+  \item 用本章求得的響應公式，求 \S14.2 電路在 $\mathcal{E}_1 = \mathcal{E}_2 = 12$ V 時的三個電流。
+  \item 用行列式求頂點為 $(0, 0)$、$(4, 1)$、$(1, 3)$ 的三角形面積。
+\end{enumerate}
+
+\textbf{思考題}
+\begin{enumerate}[label=\textbf{14.\arabic*}, resume]
+  \item 為什麼單憑一張照片無法知道景物的深度？用「投影」、「行列式」和「反矩陣」的語言解釋。
+  \item 方程 $\ddot{x} + x = 1$ 的所有解是否組成一個向量空間？和 $\ddot{x} + x = 0$ 比較。
+  \item 舉一個日常生活或物理的例子，說明「先做 A 再做 B」和「先做 B 再做 A」結果不同，並說明這和矩陣乘法不交換的關係。
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題詳解}
+\addcontentsline{toc}{section}{習題詳解}\markright{習題詳解}
+% ------------------------------------------------------------
+
+\begin{solbox}{14.1}{四維向量的基本運算}
+\textbf{題目：}$\vec{u} = (1, -2, 2, 0)$，$\vec{v} = (3, 1, 0, 4)$。求 $\vec{u} + \vec{v}$、$3\vec{u}$、$|\vec{u}|$、$|\vec{v}|$ 和 $\vec{u} \cdot \vec{v}$。
+
+\sollabel{思路}這題考 \S\ref{sec:ch11-vectors} 和 \S\ref{sec:ch11-inner} 的定義能不能由三維推廣到四維。
+四維向量畫不出來，但運算規則和第 3 章完全一樣，只是多了一個分量：
+加法和純量乘法「逐個分量做」（式 \eqref{eq:ch11-ops}）；長度是「各分量平方和再開方」（式 \eqref{eq:ch11-length}，畢氏定理的推廣）；
+點積是「對應分量相乘再相加」（式 \eqref{eq:ch11-inner}）。
+
+\sollabel{步驟}
+\textbf{(1) 加法：}對應位置的分量相加：
+\[
+  \vec{u} + \vec{v} = (1 + 3,\ -2 + 1,\ 2 + 0,\ 0 + 4) = (4, -1, 2, 4).
+\]
+\textbf{(2) 純量乘法：}每個分量都乘 3：
+\[
+  3\vec{u} = (3 \times 1,\ 3 \times (-2),\ 3 \times 2,\ 3 \times 0) = (3, -6, 6, 0).
+\]
+\textbf{(3) 長度：}先把每個分量平方（負數平方後變正），相加，再開方：
+\[
+  |\vec{u}| = \sqrt{1^2 + (-2)^2 + 2^2 + 0^2} = \sqrt{1 + 4 + 4 + 0} = \sqrt{9} = 3,
+\]
+\[
+  |\vec{v}| = \sqrt{3^2 + 1^2 + 0^2 + 4^2} = \sqrt{9 + 1 + 0 + 16} = \sqrt{26} \approx 5.10.
+\]
+\textbf{(4) 點積：}對應分量相乘，四個乘積相加，得到的是一個\textbf{數}：
+\[
+  \vec{u} \cdot \vec{v} = (1)(3) + (-2)(1) + (2)(0) + (0)(4) = 3 - 2 + 0 + 0 = 1.
+\]
+
+\sollabel{答案}$\vec{u} + \vec{v} = (4, -1, 2, 4)$；$3\vec{u} = (3, -6, 6, 0)$；$|\vec{u}| = 3$；$|\vec{v}| = \sqrt{26} \approx 5.10$；$\vec{u} \cdot \vec{v} = 1$。
+
+\end{solbox}
+
+\begin{solbox}{14.1}{四維向量的基本運算（續）}
+\sollabel{檢查與意義}
+\begin{itemize}
+  \item $|3\vec{u}| = \sqrt{9 + 36 + 36 + 0} = \sqrt{81} = 9 = 3|\vec{u}|$ \ensuremath{\checkmark}：乘 3 把長度放大 3 倍，和三維一樣。
+  \item 點積不能超過兩長度的乘積：$|\vec{u} \cdot \vec{v}| = 1 \le |\vec{u}||\vec{v}| = 3\sqrt{26} \approx 15.3$ \ensuremath{\checkmark}。
+  \item 用式 \eqref{eq:ch11-angle} 求夾角：$\cos\theta = \frac{1}{3\sqrt{26}} \approx 0.065$，$\theta \approx 86.3^\circ$。
+        四維空間雖然畫不出來，「角度」仍然有明確的意義：這兩個向量\textbf{幾乎垂直}。
+  \item $|\vec{u} + \vec{v}| = \sqrt{16 + 1 + 4 + 16} = \sqrt{37} \approx 6.08$，比 $|\vec{u}| + |\vec{v}| \approx 8.10$ 小——三角不等式在四維也成立。
+\end{itemize}
+物理意義：物理中的「狀態」常常需要不止三個數（例如兩個粒子的位置就是六個數），這題說明箭頭向量的所有運算都可以照搬到任何維數。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 求長度時把負號留下：$\sqrt{1 - 4 + 4} = 1$。要記住是「平方」，$(-2)^2 = +4$。
+  \item 以為 $|\vec{u} + \vec{v}| = |\vec{u}| + |\vec{v}|$。只有兩個向量同方向時才相等。
+  \item 把點積寫成一個向量 $(3, -2, 0, 0)$——忘了最後要把乘積\textbf{加起來}。點積的結果是純量。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{14.2}{高斯消去法解三元方程組}
+\textbf{題目：}用高斯消去法解 $\begin{cases} x + y + 2z = 9 \\ 2x + 4y - 3z = 1 \\ 3x + 6y - 5z = 0 \end{cases}$。
+
+\sollabel{思路}\S\ref{sec:ch11-gauss} 的方法分兩個階段：
+(1) \textbf{消去}——用「某橫列減去另一橫列的倍數」把對角線下方變成 0，得到上三角形（階梯形）；
+(2) \textbf{向後代入}——由最後一條方程（只剩一個未知數）開始，逐條往上解。
+這些橫列運算不改變方程組的解，因為「把兩條成立的等式相減」得到的仍是成立的等式。
+
+\sollabel{步驟}
+\textbf{(1) 寫成增廣矩陣}（直線左邊是係數，右邊是常數）：
+\[
+  \left(\begin{array}{rrr|r} 1 & 1 & 2 & 9 \\ 2 & 4 & -3 & 1 \\ 3 & 6 & -5 & 0 \end{array}\right)
+\]
+\textbf{(2) 消去第 1 直行（$x$ 的係數）：}$R_2 \to R_2 - 2R_1$，$R_3 \to R_3 - 3R_1$。逐個元素計算：
+$R_2$：$(2 - 2,\ 4 - 2,\ -3 - 4 \mid 1 - 18) = (0, 2, -7 \mid -17)$；
+$R_3$：$(3 - 3,\ 6 - 3,\ -5 - 6 \mid 0 - 27) = (0, 3, -11 \mid -27)$。
+\[
+  \left(\begin{array}{rrr|r} 1 & 1 & 2 & 9 \\ 0 & 2 & -7 & -17 \\ 0 & 3 & -11 & -27 \end{array}\right)
+\]
+\textbf{(3) 消去第 2 直行（$y$ 的係數）：}要把 $R_3$ 的 3 消去。為了避開分數，用 $R_3 \to 2R_3 - 3R_2$（把 $R_3$ 乘 2 不改變它代表的方程）：
+$(0,\ 6 - 6,\ -22 + 21 \mid -54 + 51) = (0, 0, -1 \mid -3)$。
+\[
+  \left(\begin{array}{rrr|r} 1 & 1 & 2 & 9 \\ 0 & 2 & -7 & -17 \\ 0 & 0 & -1 & -3 \end{array}\right)
+\]
+（若用 $R_3 - \frac{3}{2}R_2$，得到 $(0, 0, -\frac{1}{2} \mid -\frac{3}{2})$，是同一條方程乘 $\frac{1}{2}$。）
+
+\medskip
+\textbf{(4) 向後代入：}
+第三橫列：$-z = -3$，所以 $z = 3$。
+第二橫列：$2y - 7z = -17$，即 $2y - 21 = -17$，$2y = 4$，$y = 2$。
+第一橫列：$x + y + 2z = 9$，即 $x + 2 + 6 = 9$，$x = 1$。
+
+\sollabel{答案}$(x, y, z) = (1, 2, 3)$。
+
+\end{solbox}
+
+\begin{solbox}{14.2}{高斯消去法解三元方程組（續）}
+\sollabel{檢查與意義}代回\textbf{三條原方程}：
+$1 + 2 + 6 = 9$ \ensuremath{\checkmark}；$2 + 8 - 9 = 1$ \ensuremath{\checkmark}；$3 + 12 - 15 = 0$ \ensuremath{\checkmark}。
+上三角形對角線上的三個「主元」是 $1$、$2$、$-\frac{1}{2}$（用 $R_3 - \frac{3}{2}R_2$ 的版本），乘積 $-1$ 正是係數矩陣的行列式（\S\ref{sec:ch11-det}）。
+行列式不為 0，所以解是\textbf{唯一}的：三個平面剛好交於一點。
+物理上，電路、力平衡、化學方程配平都會得到這種方程組；未知數多到幾百萬個時（天氣預報、結構分析），電腦用的仍是同樣的消去法。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 只對係數做橫列運算，忘了對直線右邊的常數也做同樣運算。
+  \item 減負數時出錯：$-3 - 2 \times 2 = -7$，不是 $-1$；$-5 - 3 \times 2 = -11$，不是 $1$。
+  \item 只代回一條方程檢查。三條都要檢查——算錯的答案常常能滿足其中一兩條。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{14.3}{矩陣乘法不交換}
+\textbf{題目：}$A = \begin{pmatrix} 2 & 0 \\ 1 & 3 \end{pmatrix}$，$B = \begin{pmatrix} 1 & -1 \\ 0 & 2 \end{pmatrix}$。計算 $AB$ 和 $BA$。
+
+\sollabel{思路}矩陣乘法的規則（式 \eqref{eq:ch11-product}）：$AB$ 第 $i$ 橫列第 $j$ 直行的元素＝「$A$ 的第 $i$ 橫列」與「$B$ 的第 $j$ 直行」的點積。
+這個規則來自「先做 $B$ 再做 $A$」的線性變換合成（式 \eqref{eq:ch11-compose}），所以次序很重要。
+
+\sollabel{步驟}
+\textbf{$AB$：}$A$ 的橫列是 $(2, 0)$、$(1, 3)$；$B$ 的直行是 $(1, 0)$、$(-1, 2)$。
+\begin{itemize}
+  \item 地址 $(1, 1)$：$(2, 0) \cdot (1, 0) = 2 + 0 = 2$；
+  \item 地址 $(1, 2)$：$(2, 0) \cdot (-1, 2) = -2 + 0 = -2$；
+  \item 地址 $(2, 1)$：$(1, 3) \cdot (1, 0) = 1 + 0 = 1$；
+  \item 地址 $(2, 2)$：$(1, 3) \cdot (-1, 2) = -1 + 6 = 5$。
+\end{itemize}
+\textbf{$BA$：}$B$ 的橫列是 $(1, -1)$、$(0, 2)$；$A$ 的直行是 $(2, 1)$、$(0, 3)$。
+\begin{itemize}
+  \item 地址 $(1, 1)$：$(1, -1) \cdot (2, 1) = 2 - 1 = 1$；
+  \item 地址 $(1, 2)$：$(1, -1) \cdot (0, 3) = 0 - 3 = -3$；
+  \item 地址 $(2, 1)$：$(0, 2) \cdot (2, 1) = 0 + 2 = 2$；
+  \item 地址 $(2, 2)$：$(0, 2) \cdot (0, 3) = 0 + 6 = 6$。
+\end{itemize}
+
+\sollabel{答案}
+$AB = \begin{pmatrix} 2 & -2 \\ 1 & 5 \end{pmatrix}$，$BA = \begin{pmatrix} 1 & -3 \\ 2 & 6 \end{pmatrix}$，$AB \neq BA$。
+
+\sollabel{檢查與意義}
+\begin{itemize}
+  \item 行列式：$\det A = 6$，$\det B = 2$。$\det(AB) = 10 - (-2) = 12$，$\det(BA) = 6 - (-6) = 12$，都等於 $6 \times 2$ \ensuremath{\checkmark}（式 \eqref{eq:ch11-det-props}：面積縮放因子相乘）。
+  \item 兩者對角線之和都是 7——這不是巧合，$AB$ 和 $BA$ 的跡總是相等（第 15 章會用到跡）。
+\end{itemize}
+兩個乘積不同，說明「先做 $B$ 再做 $A$」和「先做 $A$ 再做 $B$」是不同的變換，雖然它們縮放面積的倍數一樣。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 把對應元素相乘：$\begin{pmatrix} 2 \cdot 1 & 0 \cdot (-1) \\ 1 \cdot 0 & 3 \cdot 2 \end{pmatrix}$。這不是矩陣乘法，沒有「變換合成」的意義。
+  \item 用「第一個矩陣的直行」乘「第二個矩陣的橫列」，方向弄反。口訣：\textbf{左橫右直}。
+  \item 以為矩陣乘法和數的乘法一樣可以交換。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{14.4}{$2 \times 2$ 反矩陣}
+\textbf{題目：}求 $\begin{pmatrix} 4 & 7 \\ 2 & 6 \end{pmatrix}$ 的反矩陣，並驗證。
+
+\sollabel{思路}用式 \eqref{eq:ch11-inverse-2x2}：先算行列式 $ad - bc$（不為 0 才有反矩陣）；
+然後\textbf{對角線 $a$、$d$ 對調}，\textbf{另外兩個元素 $b$、$c$ 變號}，最後整個除以 $ad - bc$。
+驗證就是檢查 $AA^{-1} = I$（式 \eqref{eq:ch11-inverse-def}）。
+
+\sollabel{步驟}
+\textbf{(1) 行列式：}$a = 4$，$b = 7$，$c = 2$，$d = 6$。$ad - bc = 4 \times 6 - 7 \times 2 = 24 - 14 = 10 \neq 0$，反矩陣存在。
+
+\textbf{(2) 對調與變號：}$\begin{pmatrix} d & -b \\ -c & a \end{pmatrix} = \begin{pmatrix} 6 & -7 \\ -2 & 4 \end{pmatrix}$。
+
+\textbf{(3) 除以行列式：}
+\[
+  A^{-1} = \frac{1}{10}\begin{pmatrix} 6 & -7 \\ -2 & 4 \end{pmatrix} = \begin{pmatrix} 0.6 & -0.7 \\ -0.2 & 0.4 \end{pmatrix}.
+\]
+\textbf{(4) 驗證 $AA^{-1}$：}逐個元素用「左橫右直」：
+\[
+  \begin{pmatrix} 4 & 7 \\ 2 & 6 \end{pmatrix}\begin{pmatrix} 0.6 & -0.7 \\ -0.2 & 0.4 \end{pmatrix}
+  = \begin{pmatrix} 2.4 - 1.4 & -2.8 + 2.8 \\ 1.2 - 1.2 & -1.4 + 2.4 \end{pmatrix}
+  = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}.
+\]
+\textbf{(5) 也驗證 $A^{-1}A$：}
+\[
+  \begin{pmatrix} 0.6 & -0.7 \\ -0.2 & 0.4 \end{pmatrix}\begin{pmatrix} 4 & 7 \\ 2 & 6 \end{pmatrix}
+  = \begin{pmatrix} 2.4 - 1.4 & 4.2 - 4.2 \\ -0.8 + 0.8 & -1.4 + 2.4 \end{pmatrix}
+  = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}.
+\]
+
+\sollabel{答案}$A^{-1} = \frac{1}{10}\begin{pmatrix} 6 & -7 \\ -2 & 4 \end{pmatrix} = \begin{pmatrix} 0.6 & -0.7 \\ -0.2 & 0.4 \end{pmatrix}$。
+
+\sollabel{檢查與意義}$\det(A^{-1}) = 0.24 - 0.14 = 0.1 = \frac{1}{10}$ \ensuremath{\checkmark}：$A$ 把面積放大 10 倍，$A^{-1}$ 把面積縮小為 $\frac{1}{10}$，兩者抵消。
+有了 $A^{-1}$，任何方程組 $A\vec{x} = \vec{b}$ 都可以直接寫出解 $\vec{x} = A^{-1}\vec{b}$（式 \eqref{eq:ch11-solve-inverse}），不必每次重新消去。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 對調錯位置：把 $b$、$c$ 對調而不是 $a$、$d$ 對調。
+  \item 忘了變號，或把 $a$、$d$ 也變號。
+  \item 忘了除以行列式，得到 $\begin{pmatrix} 6 & -7 \\ -2 & 4 \end{pmatrix}$——驗算會得到 $10I$ 而不是 $I$，正好提示漏了什麼。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{14.5}{$3 \times 3$ 行列式}
+\textbf{題目：}求 $\det\begin{pmatrix} 1 & 2 & 3 \\ 0 & 1 & 4 \\ 5 & 6 & 0 \end{pmatrix}$。
+
+\sollabel{思路}用式 \eqref{eq:ch11-det3} 沿第一橫列展開：每個元素乘以「刪去它所在的橫列和直行後剩下的 $2\times 2$ 行列式」，
+符號依次是 $+$、$-$、$+$。再用另一橫列展開作獨立檢查。
+
+\sollabel{步驟}
+\textbf{(1) 三個 $2 \times 2$ 子行列式：}
+\begin{itemize}
+  \item 刪去第 1 橫列、第 1 直行：$\begin{vmatrix} 1 & 4 \\ 6 & 0 \end{vmatrix} = 1 \times 0 - 4 \times 6 = -24$；
+  \item 刪去第 1 橫列、第 2 直行：$\begin{vmatrix} 0 & 4 \\ 5 & 0 \end{vmatrix} = 0 \times 0 - 4 \times 5 = -20$；
+  \item 刪去第 1 橫列、第 3 直行：$\begin{vmatrix} 0 & 1 \\ 5 & 6 \end{vmatrix} = 0 \times 6 - 1 \times 5 = -5$。
+\end{itemize}
+\textbf{(2) 組合（符號 $+ - +$）：}
+\[
+  \det = (+1)(-24) - (2)(-20) + (3)(-5) = -24 + 40 - 15 = 1.
+\]
+\textbf{(3) 檢查：沿第二橫列展開。}第二橫列的符號是 $- + -$，而且第一個元素是 0，可以省去一項：
+\[
+  \det = -0 \cdot (\cdots) + 1\begin{vmatrix} 1 & 3 \\ 5 & 0 \end{vmatrix} - 4\begin{vmatrix} 1 & 2 \\ 5 & 6 \end{vmatrix}
+  = (0 - 15) - 4(6 - 10) = -15 + 16 = 1.
+\]
+
+\sollabel{答案}$\det = 1$。
+
+\sollabel{檢查與意義}兩種展開得到同一結果。
+行列式為 1 表示這個變換把單位立方體變成一個\textbf{體積仍為 1} 的斜盒子，而且沒有「翻面」。
+另一個有趣的推論：一個元素全是整數、行列式為 $\pm 1$ 的矩陣，反矩陣的元素也全是整數。
+這裡 $A^{-1} = \begin{pmatrix} -24 & 18 & 5 \\ 20 & -15 & -4 \\ -5 & 4 & 1 \end{pmatrix}$（可以驗證 $AA^{-1} = I$）。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 中間一項忘了負號，得 $-24 - 40 - 15 = -79$。
+  \item 子行列式刪錯了橫列或直行。
+  \item 沿其他橫列展開時仍用 $+ - +$。符號是棋盤式的：第 $i$ 橫列、第 $j$ 直行的符號是 $(-1)^{i+j}$，第二橫列由 $-$ 開始。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{14.6}{線性獨立的判斷}
+\textbf{題目：}$(1, 2, 3)$、$(4, 5, 6)$、$(7, 8, 9)$ 是否線性獨立？若否，寫出它們之間的關係。
+
+\sollabel{思路}\S\ref{sec:ch11-basis}：三個三維向量線性獨立 $\Leftrightarrow$ 把它們排成直行的矩陣行列式不為 0（\S\ref{sec:ch11-det}）。
+若行列式為 0，就去找不全為 0 的 $c_1, c_2, c_3$ 使 $c_1\vec{a} + c_2\vec{b} + c_3\vec{c} = \vec{0}$（式 \eqref{eq:ch11-independent}）。
+
+\sollabel{步驟}
+\textbf{(1) 行列式}（三個向量當直行，沿第一橫列展開）：
+\[
+  \begin{vmatrix} 1 & 4 & 7 \\ 2 & 5 & 8 \\ 3 & 6 & 9 \end{vmatrix}
+  = 1(5 \cdot 9 - 8 \cdot 6) - 4(2 \cdot 9 - 8 \cdot 3) + 7(2 \cdot 6 - 5 \cdot 3)
+\]
+\[
+  = 1(-3) - 4(-6) + 7(-3) = -3 + 24 - 21 = 0.
+\]
+所以三個向量\textbf{線性相依}。
+
+\textbf{(2) 找關係：}觀察相鄰向量之差：$(4, 5, 6) - (1, 2, 3) = (3, 3, 3)$，$(7, 8, 9) - (4, 5, 6) = (3, 3, 3)$。兩個差相等，所以
+\[
+  (7, 8, 9) - (4, 5, 6) = (4, 5, 6) - (1, 2, 3)
+  \quad\Longrightarrow\quad
+  (7, 8, 9) = 2(4, 5, 6) - (1, 2, 3).
+\]
+\textbf{(3) 逐個分量驗證：}$2 \times 4 - 1 = 7$，$2 \times 5 - 2 = 8$，$2 \times 6 - 3 = 9$ \ensuremath{\checkmark}。
+
+\sollabel{答案}線性相依；$(1, 2, 3) - 2(4, 5, 6) + (7, 8, 9) = \vec{0}$，即 $c_1 = 1$，$c_2 = -2$，$c_3 = 1$。
+
+\sollabel{檢查與意義}三個向量都在同一個過原點的平面上。這個平面的法向量可以由叉積（第 3 章）求出：
+$(1, 2, 3) \times (4, 5, 6) = (12 - 15,\ 12 - 6,\ 5 - 8) = (-3, 6, -3) \propto (1, -2, 1)$。
+檢查第三個向量：$(7, 8, 9) \cdot (1, -2, 1) = 7 - 16 + 9 = 0$ \ensuremath{\checkmark}，確實在平面上。
+它們只張成一個二維平面，不能當三維空間的基底。
+類比：三條路都鋪在同一片平地上，無論怎樣組合行走，都到不了天上。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 以為「沒有兩個向量互相平行」就是線性獨立。三個向量可以兩兩不平行，卻全部躺在同一平面上。
+  \item 計算機給出 $6.7 \times 10^{-16}$ 之類的結果，就說「不為 0，所以獨立」。這是捨入誤差，應判斷為 0。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{14.7}{旋轉矩陣的行列式與長度不變}
+\textbf{題目：}證明 $\det R(\theta) = 1$，並證明旋轉不改變向量的長度：$|R(\theta)\vec{v}| = |\vec{v}|$。
+
+\sollabel{思路}用旋轉矩陣的公式（式 \eqref{eq:ch11-rotation}）直接計算。關鍵只有一個恆等式：$\cos^2\theta + \sin^2\theta = 1$（第 2 章）。
+
+\sollabel{步驟}
+\textbf{(1) 行列式。}$R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$，用 $ad - bc$：
+\[
+  \det R = \cos\theta \cdot \cos\theta - (-\sin\theta)(\sin\theta) = \cos^2\theta + \sin^2\theta = 1.
+\]
+\textbf{(2) 旋轉後的向量。}設 $\vec{v} = (v_x, v_y)$。矩陣乘向量：
+\[
+  R\vec{v} = \begin{pmatrix} v_x\cos\theta - v_y\sin\theta \\ v_x\sin\theta + v_y\cos\theta \end{pmatrix}.
+\]
+\textbf{(3) 長度的平方。}把兩個分量平方後相加：
+\begin{align*}
+  |R\vec{v}|^2 &= (v_x\cos\theta - v_y\sin\theta)^2 + (v_x\sin\theta + v_y\cos\theta)^2 \\
+  &= \left(v_x^2\cos^2\theta - 2v_xv_y\sin\theta\cos\theta + v_y^2\sin^2\theta\right) \\
+  &\quad + \left(v_x^2\sin^2\theta + 2v_xv_y\sin\theta\cos\theta + v_y^2\cos^2\theta\right).
+\end{align*}
+\textbf{(4) 整理。}兩個交叉項 $\mp 2v_xv_y\sin\theta\cos\theta$ 互相抵消；其餘按 $v_x^2$、$v_y^2$ 分組：
+\[
+  |R\vec{v}|^2 = v_x^2(\cos^2\theta + \sin^2\theta) + v_y^2(\sin^2\theta + \cos^2\theta) = v_x^2 + v_y^2 = |\vec{v}|^2.
+\]
+長度都是非負數，開方得 $|R\vec{v}| = |\vec{v}|$。$\blacksquare$
+
+\sollabel{答案}$\det R(\theta) = 1$ 對所有 $\theta$ 成立；旋轉保持長度。
+
+\sollabel{檢查與意義}數值檢查：$\theta = 0.7$，$\vec{v} = (3, 4)$，計算機給出 $|R\vec{v}| = 5.000$ \ensuremath{\checkmark}。
+$\det R = 1$ 表示面積不變\textbf{而且}方向不翻轉（鏡射的行列式是 $-1$）。
+長度不變是「旋轉」最基本的性質：把量尺轉個方向，它的長度不會改變。
+物理定律不因我們選擇的座標軸方向而改變，數學上正是依靠這個性質（冊B 的座標轉換、冊F 的角動量守恆）。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 行列式算成 $\cos^2\theta - \sin^2\theta$：忘了 $-b \cdot c = -(-\sin\theta)(\sin\theta) = +\sin^2\theta$。
+  \item 以為「行列式為 1」就足以證明長度不變。剪切矩陣 $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ 的行列式也是 1，卻會改變長度（面積不變但形狀改變）。所以第二部分必須另外證明。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{14.8}{投影後剩下的部分與投影方向垂直}
+\textbf{題目：}證明 $\left(\vec{u} - \frac{\vec{u} \cdot \vec{v}}{\vec{v} \cdot \vec{v}}\vec{v}\right) \cdot \vec{v} = 0$。
+
+\sollabel{思路}「垂直」就是「點積為 0」。只需用點積的分配律和「純量可以提出來」這兩條性質展開。
+關鍵是認清 $\frac{\vec{u} \cdot \vec{v}}{\vec{v} \cdot \vec{v}}$ 是一個\textbf{數}，不是向量。
+
+\sollabel{步驟}
+\textbf{(1) 命名。}令 $c = \frac{\vec{u} \cdot \vec{v}}{\vec{v} \cdot \vec{v}}$。分子、分母都是點積，所以 $c$ 是一個實數（需要 $\vec{v} \neq \vec{0}$，分母才不為 0）。
+要證明的式子變成 $(\vec{u} - c\vec{v}) \cdot \vec{v} = 0$。
+
+\textbf{(2) 分配律：}$(\vec{u} - c\vec{v}) \cdot \vec{v} = \vec{u} \cdot \vec{v} - (c\vec{v}) \cdot \vec{v}$。
+
+\textbf{(3) 把純量提出：}$(c\vec{v}) \cdot \vec{v} = c\,(\vec{v} \cdot \vec{v})$。
+
+\textbf{(4) 代回 $c$：}$c\,(\vec{v} \cdot \vec{v}) = \frac{\vec{u} \cdot \vec{v}}{\vec{v} \cdot \vec{v}}\,(\vec{v} \cdot \vec{v}) = \vec{u} \cdot \vec{v}$（分子分母的 $\vec{v} \cdot \vec{v}$ 是同一個非零的數，可以約去）。
+
+\textbf{(5) 相減：}$\vec{u} \cdot \vec{v} - \vec{u} \cdot \vec{v} = 0$。$\blacksquare$
+
+\sollabel{答案}得證：$\vec{u}$ 減去它在 $\vec{v}$ 上的投影（式 \eqref{eq:ch11-projection}），剩下的部分與 $\vec{v}$ 垂直。
+
+\sollabel{檢查與意義}數值例子：$\vec{u} = (2, 3)$，$\vec{v} = (1, 0)$。$c = \frac{2}{1} = 2$，投影 $= (2, 0)$，剩下 $(0, 3)$，而 $(0, 3) \cdot (1, 0) = 0$ \ensuremath{\checkmark}。
+這個結果說明任何向量都可以唯一地拆成「平行於 $\vec{v}$」加「垂直於 $\vec{v}$」兩部分：
+斜面上的重力拆成沿斜面和垂直斜面的分量（第 3 章），用的正是這個分解。
+它也說明投影是「最近的點」：由 $\vec{u}$ 的尖端到直線的最短距離，就是那條垂直的剩餘部分的長度。
+類比：正午的太陽在頭頂，竹竿的影子是它在地面上的投影；竹竿尖端到影子尖端的連線是垂直的。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 把 $\frac{\vec{u} \cdot \vec{v}}{\vec{v} \cdot \vec{v}}$ 誤寫成「$\frac{\vec{u}}{\vec{v}}$」再約分——向量不能相除。
+  \item 忘了說明 $\vec{v} \neq \vec{0}$。零向量沒有方向，談不上投影。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{14.9}{投影到直線 $y = x$ 的矩陣}
+\textbf{題目：}寫出把平面上每一點投影到直線 $y = x$ 上的矩陣 $P$。求 $\det P$，並驗證 $P^2 = P$。
+
+\sollabel{思路}\S\ref{sec:ch11-transform} 的方法：矩陣的第一直行是 $\hat{x}$ 的去向，第二直行是 $\hat{y}$ 的去向。
+每個去向用投影公式（式 \eqref{eq:ch11-projection}）求，方向向量取 $\vec{d} = (1, 1)$。
+
+\sollabel{步驟}
+\textbf{(1) $\hat{x} = (1, 0)$ 的投影：}$\hat{x} \cdot \vec{d} = 1$，$\vec{d} \cdot \vec{d} = 2$，所以投影 $= \frac{1}{2}(1, 1)$。
+
+\textbf{(2) $\hat{y} = (0, 1)$ 的投影：}$\hat{y} \cdot \vec{d} = 1$，同樣得 $\frac{1}{2}(1, 1)$。
+
+\textbf{(3) 排成直行：}
+\[
+  P = \frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}.
+\]
+\textbf{(4) 行列式：}$\det P = \frac{1}{2} \cdot \frac{1}{2} - \frac{1}{2} \cdot \frac{1}{2} = \frac{1}{4} - \frac{1}{4} = 0$。
+
+\textbf{(5) $P^2$：}$\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}^2 = \begin{pmatrix} 1 + 1 & 1 + 1 \\ 1 + 1 & 1 + 1 \end{pmatrix} = 2\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$，所以
+\[
+  P^2 = \frac{1}{4} \cdot 2\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix} = \frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix} = P.
+\]
+
+\sollabel{答案}$P = \frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$，$\det P = 0$，$P^2 = P$。
+
+\sollabel{檢查與意義}
+\begin{itemize}
+  \item 點 $(3, 1)$：$P(3, 1) = \frac{1}{2}(4, 4) = (2, 2)$，在直線 $y = x$ 上 \ensuremath{\checkmark}；再投影一次，$(2, 2) \to (2, 2)$，不變 \ensuremath{\checkmark}。
+  \item 點 $(1, -1)$ 垂直於直線：$P(1, -1) = (0, 0)$，被壓到原點。
+\end{itemize}
+$\det P = 0$：整個平面被壓成一條線，面積變成 0；垂直方向的資訊完全丟失，所以 $P$ 沒有反矩陣。
+$P^2 = P$ 是一切投影的共同特徵：已經在直線上的點，再投影也不會動。第 15 章會看到，這使投影的特徵值只能是 0 或 1。
+
+\sollabel{常見錯誤}忘了除以 $\vec{d} \cdot \vec{d} = 2$，得到 $\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$。
+這時 $P^2 = 2P \neq P$，而且 $(1, 1)$ 會被送到 $(2, 2)$——投影不應該把已在直線上的點拉長。驗證 $P^2 = P$ 正好能抓出這個錯誤。
+\end{solbox}
+
+\begin{solbox}{14.10}{非正交基底下的座標}
+\textbf{題目：}求 $\vec{v} = (5, 5)$ 在基底 $\vec{b}_1 = (1, 2)$、$\vec{b}_2 = (3, 1)$ 下的座標。
+
+\sollabel{思路}「座標 $(c_1, c_2)$」的意思是 $\vec{v} = c_1\vec{b}_1 + c_2\vec{b}_2$（式 \eqref{eq:ch11-lincomb}）。
+這是兩條線性方程；也可以用式 \eqref{eq:ch11-change-basis}：$\vec{c} = P^{-1}\vec{v}$，其中 $P$ 的\textbf{直行}是基底向量。
+
+\sollabel{步驟}
+\textbf{(1) 寫出方程：}$c_1(1, 2) + c_2(3, 1) = (5, 5)$，逐個分量：
+\[
+  c_1 + 3c_2 = 5, \qquad 2c_1 + c_2 = 5.
+\]
+\textbf{(2) 消去：}第二式得 $c_2 = 5 - 2c_1$，代入第一式：$c_1 + 15 - 6c_1 = 5$，$-5c_1 = -10$，$c_1 = 2$；於是 $c_2 = 5 - 4 = 1$。
+
+\textbf{(3) 用反矩陣再算一次：}$P = \begin{pmatrix} 1 & 3 \\ 2 & 1 \end{pmatrix}$，$\det P = 1 - 6 = -5$，
+\[
+  \vec{c} = P^{-1}\vec{v} = -\frac{1}{5}\begin{pmatrix} 1 & -3 \\ -2 & 1 \end{pmatrix}\begin{pmatrix} 5 \\ 5 \end{pmatrix}
+  = -\frac{1}{5}\begin{pmatrix} -10 \\ -5 \end{pmatrix} = \begin{pmatrix} 2 \\ 1 \end{pmatrix}.
+\]
+
+\sollabel{答案}$(c_1, c_2) = (2, 1)$。
+
+\sollabel{檢查與意義}$2(1, 2) + 1(3, 1) = (2 + 3,\ 4 + 1) = (5, 5)$ \ensuremath{\checkmark}。
+同一個箭頭，在標準基底下是 $(5, 5)$，在新基底下是 $(2, 1)$：座標取決於選用的「尺」，箭頭本身不變。
+物理中常常換成最方便的基底，例如斜面問題用「沿斜面、垂直斜面」作座標軸。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 把基底向量排成\textbf{橫列}：$\begin{pmatrix} 1 & 2 \\ 3 & 1 \end{pmatrix}\vec{c} = (5, 5)$，會得到 $(1, 2)$——看起來很合理，卻是錯的（檢查：$1(1, 2) + 2(3, 1) = (7, 4) \neq (5, 5)$）。
+  \item 用內積 $c_i = \vec{b}_i \cdot \vec{v}$ 求座標，得到 $(15, 20)$。這個捷徑只適用於\textbf{正交歸一}基底（見習題 14.11），這裡的基底既不正交也不歸一。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{14.11}{正交歸一基底與內積求座標}
+\textbf{題目：}驗證 $\hat{e}_1 = \left(\frac{3}{5}, \frac{4}{5}\right)$、$\hat{e}_2 = \left(-\frac{4}{5}, \frac{3}{5}\right)$ 是正交歸一基底，並用內積求 $(2, 1)$ 在這組基底下的座標。
+
+\sollabel{思路}正交歸一（式 \eqref{eq:ch11-orthonormal}）要檢查三件事：兩個長度都是 1，互相的內積是 0。
+之後用式 \eqref{eq:ch11-coef}：$c_i = \hat{e}_i \cdot \vec{v}$，不用解方程組。
+
+\sollabel{步驟}
+\textbf{(1) 長度：}$|\hat{e}_1|^2 = \frac{9}{25} + \frac{16}{25} = 1$；$|\hat{e}_2|^2 = \frac{16}{25} + \frac{9}{25} = 1$。
+
+\textbf{(2) 正交：}$\hat{e}_1 \cdot \hat{e}_2 = \frac{3}{5}\left(-\frac{4}{5}\right) + \frac{4}{5} \cdot \frac{3}{5} = \frac{-12 + 12}{25} = 0$。
+
+\textbf{(3) 座標：}
+\[
+  c_1 = \hat{e}_1 \cdot (2, 1) = \frac{3}{5} \cdot 2 + \frac{4}{5} \cdot 1 = \frac{10}{5} = 2, \qquad
+  c_2 = \hat{e}_2 \cdot (2, 1) = -\frac{4}{5} \cdot 2 + \frac{3}{5} \cdot 1 = -\frac{5}{5} = -1.
+\]
+
+\sollabel{答案}是正交歸一基底；$(2, 1) = 2\hat{e}_1 - \hat{e}_2$，座標 $(2, -1)$。
+
+\sollabel{檢查與意義}
+\begin{itemize}
+  \item 重組：$2\left(\frac{3}{5}, \frac{4}{5}\right) - \left(-\frac{4}{5}, \frac{3}{5}\right) = \left(\frac{6 + 4}{5}, \frac{8 - 3}{5}\right) = (2, 1)$ \ensuremath{\checkmark}。
+  \item 長度：$|(2, 1)|^2 = 5$，而 $c_1^2 + c_2^2 = 4 + 1 = 5$ \ensuremath{\checkmark}。正交歸一基底下，畢氏定理照樣成立。
+\end{itemize}
+這組基底就是把 $\hat{x}$、$\hat{y}$ 逆時針轉了 $\theta \approx 53.13^\circ$（$\cos\theta = \frac{3}{5}$，$\sin\theta = \frac{4}{5}$）。
+「座標＝內積」這個捷徑在第 17 章的傅立葉級數中再次出現：每個傅立葉係數就是函數和一個正弦波的內積。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item $c_2$ 的符號弄錯，寫成 $+1$。重組一次就能發現。
+  \item 不先檢查就對任何基底用 $c_i = \hat{e}_i \cdot \vec{v}$（見習題 14.10 的常見錯誤）。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{14.12}{兩繩吊燈的張力}
+\textbf{題目：}一個 \SI{200}{\newton} 的吊燈用兩根繩吊着，左繩和水平成 $30^\circ$，右繩和水平成 $45^\circ$。求兩根繩的張力。
+
+\sollabel{思路}吊燈靜止，所以合力為零：水平方向和垂直方向各自平衡（和 \S\ref{sec:ch11-gauss} 的招牌例子一樣，式 \eqref{eq:ch11-force}）。
+這給出兩條關於 $T_1$、$T_2$ 的線性方程，可以寫成 $2\times 2$ 矩陣方程，用反矩陣公式解。
+
+\sollabel{步驟}
+\textbf{(1) 分解各力。}左繩沿左上方拉：分量 $(-T_1\cos 30^\circ,\ T_1\sin 30^\circ)$；
+右繩沿右上方拉：$(T_2\cos 45^\circ,\ T_2\sin 45^\circ)$；重力 $(0, \SI{-200}{\newton})$。
+
+\textbf{(2) 平衡方程。}
+\[
+  \text{水平：}\ T_1\cos 30^\circ - T_2\cos 45^\circ = 0, \qquad
+  \text{垂直：}\ T_1\sin 30^\circ + T_2\sin 45^\circ = \SI{200}{\newton}.
+\]
+\textbf{(3) 矩陣形式。}代入 $\cos 30^\circ \approx 0.866$、$\sin 30^\circ = 0.5$、$\cos 45^\circ = \sin 45^\circ \approx 0.707$：
+\[
+  \begin{pmatrix} 0.866 & -0.707 \\ 0.5 & 0.707 \end{pmatrix}\begin{pmatrix} T_1 \\ T_2 \end{pmatrix} = \begin{pmatrix} 0 \\ 200 \end{pmatrix}.
+\]
+\textbf{(4) 行列式：}$0.866 \times 0.707 - (-0.707)(0.5) = 0.612 + 0.354 = 0.966$。
+（準確值是 $\cos 30^\circ\sin 45^\circ + \cos 45^\circ\sin 30^\circ = \sin 75^\circ \approx 0.9659$，第 2 章的和角公式。）
+
+\textbf{(5) 反矩陣公式：}
+\[
+  \begin{pmatrix} T_1 \\ T_2 \end{pmatrix} = \frac{1}{0.966}\begin{pmatrix} 0.707 & 0.707 \\ -0.5 & 0.866 \end{pmatrix}\begin{pmatrix} 0 \\ 200 \end{pmatrix}
+  = \frac{1}{0.966}\begin{pmatrix} 141.4 \\ 173.2 \end{pmatrix}\ \mathrm{N}
+  \approx \begin{pmatrix} 146.4 \\ 179.3 \end{pmatrix}\ \mathrm{N}.
+\]
+（準確值：$T_1 = \frac{400}{1 + \sqrt{3}}\ \mathrm{N} = 200(\sqrt{3} - 1)\ \mathrm{N}$，$T_2 = \sqrt{\frac{3}{2}}\,T_1$。）
+\par\smallskip
+
+\sollabel{答案}$T_1 \approx \SI{146}{\newton}$（左繩，$30^\circ$），$T_2 \approx \SI{179}{\newton}$（右繩，$45^\circ$）。
+
+\end{solbox}
+
+\begin{solbox}{14.12}{兩繩吊燈的張力（續）}
+\sollabel{檢查與意義}
+\begin{itemize}
+  \item 水平：$146.4 \times 0.866 = 126.8$，$179.3 \times 0.707 = 126.8$，抵消 \ensuremath{\checkmark}。
+  \item 垂直：$146.4 \times 0.5 + 179.3 \times 0.707 = 73.2 + 126.8 = \SI{200.0}{\newton}$ \ensuremath{\checkmark}。
+  \item 較陡的右繩承受較大張力：它更「直接地」向上拉，分擔了較多重量。
+  \item 兩張力之和約 \SI{326}{\newton}，比重量大：水平分量互相抵消，是「浪費」掉的力。
+\end{itemize}
+行列式 $\sin(30^\circ + 45^\circ)$ 說明：若兩繩都接近水平（角度之和趨向 0），行列式趨向 0，張力趨向無限大——這就是為什麼晾衫繩不可能拉得完全水平。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 以為 $T_1 + T_2 = \SI{200}{\newton}$。張力是向量，只有垂直分量之和等於重量。
+  \item 把 $\sin$ 和 $\cos$ 對調：角度是和\textbf{水平}量的，所以水平分量用 $\cos$。
+  \item 計算機在弧度模式下計算 $\cos 30$。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{14.13}{用光線矩陣求成像位置}
+\textbf{題目：}物體在焦距 $f = \SI{10}{\centi\metre}$ 的薄透鏡前 $d_1 = \SI{30}{\centi\metre}$。系統矩陣是 $M = P(d_2)\,L\,P(d_1)$。
+成像的條件是 $M$ 右上角的元素為 0。求像距 $d_2$ 和放大率（$M$ 左上角的元素）。
+
+\sollabel{思路}光線向量 $(y, \theta)$ 依次經過：傳播 $d_1$ \ensuremath{\rightarrow} 透鏡 \ensuremath{\rightarrow} 傳播 $d_2$。矩陣由右到左作用（式 \eqref{eq:ch11-optics}）。
+出射高度 $y_{\text{出}} = M_{11}y_{\text{入}} + M_{12}\theta_{\text{入}}$。若 $M_{12} = 0$，出射高度與入射角無關：
+同一點發出的所有光線到達同一高度，這就是「成像」。
+
+\sollabel{步驟}
+\textbf{(1) 先算 $L\,P(d_1)$：}
+\[
+  \begin{pmatrix} 1 & 0 \\ -\frac{1}{f} & 1 \end{pmatrix}\begin{pmatrix} 1 & d_1 \\ 0 & 1 \end{pmatrix}
+  = \begin{pmatrix} 1 & d_1 \\ -\frac{1}{f} & 1 - \frac{d_1}{f} \end{pmatrix}.
+\]
+\textbf{(2) 再左乘 $P(d_2)$：}
+\[
+  M = \begin{pmatrix} 1 & d_2 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 1 & d_1 \\ -\frac{1}{f} & 1 - \frac{d_1}{f} \end{pmatrix}
+  = \begin{pmatrix} 1 - \frac{d_2}{f} & d_1 + d_2 - \frac{d_1d_2}{f} \\ -\frac{1}{f} & 1 - \frac{d_1}{f} \end{pmatrix}.
+\]
+\textbf{(3) 成像條件：}代入 $d_1 = \SI{30}{\centi\metre}$、$f = \SI{10}{\centi\metre}$（全部用 cm，單位一致）：
+\[
+  M_{12} = 30 + d_2 - \frac{30\,d_2}{10} = 30 - 2d_2 = 0 \quad\Longrightarrow\quad d_2 = \SI{15}{\centi\metre}.
+\]
+\textbf{(4) 放大率：}$M_{11} = 1 - \frac{15}{10} = -0.5$。完整的系統矩陣是（左下角元素 $-\frac{1}{f} = -\frac{1}{10}\ \si{\per\centi\metre}$）
+{\renewcommand{\arraystretch}{1.6}
+\[
+  M = \begin{pmatrix} -0.5 & 0 \\ -\frac{1}{10}\ \si{\per\centi\metre} & -2 \end{pmatrix}.
+\]}
+
+\sollabel{答案}像距 $d_2 = \SI{15}{\centi\metre}$，放大率 $-0.5$：倒立、縮小一半的實像。
+
+\end{solbox}
+
+\begin{solbox}{14.13}{用光線矩陣求成像位置（續）}
+\sollabel{檢查與意義}
+\begin{itemize}
+  \item 薄透鏡公式 $\frac{1}{d_1} + \frac{1}{d_2} = \frac{1}{f}$：$\frac{1}{30} + \frac{1}{15} = \frac{1 + 2}{30} = \frac{1}{10}$ \ensuremath{\checkmark}；放大率公式 $-\frac{d_2}{d_1} = -\frac{15}{30} = -0.5$ \ensuremath{\checkmark}。
+  \item $\det M = (-0.5)(-2) - 0 = 1$ \ensuremath{\checkmark}：每個因子的行列式都是 1，乘積也必須是 1。
+  \item 單位：$M_{12}$ 的單位是 cm，$M_{21} = -\frac{1}{f}$ 的單位是 $\si{\per\centi\metre}$，$M_{11}$、$M_{22}$ 無單位。
+\end{itemize}
+物體在 $3f$ 處，像落在 $f$ 與 $2f$ 之間、比物體小——相機正是這樣把遠處的大景物縮成底片上的小像。
+矩陣方法的好處是可以直接推廣到多片透鏡：只要多乘幾個矩陣。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 乘錯次序，寫成 $P(d_1)\,L\,P(d_2)$。巧合地，右上角元素的式子相同，所以 $d_2 = \SI{15}{\centi\metre}$ 仍然對，但左上角變成 $1 - \frac{d_1}{f} = -2$，放大率就錯了。
+  \item 混用單位：$d_1$ 用 cm、$f$ 用 m。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{14.14}{用響應公式求電流}
+\textbf{題目：}用本章求得的響應公式，求 \S\ref{sec:ch11-gauss} 電路在 $\mathcal{E}_1 = \mathcal{E}_2 = \SI{12}{\volt}$ 時的三個電流。
+
+\sollabel{思路}\S\ref{sec:ch11-inverse} 用反矩陣得到了對\textbf{任何}電池電壓都成立的公式：
+\[
+  I_1 = \frac{5\mathcal{E}_1 - 3\mathcal{E}_2}{11}, \qquad I_2 = \frac{-3\mathcal{E}_1 + 4\mathcal{E}_2}{11}, \qquad I_3 = \frac{2\mathcal{E}_1 + \mathcal{E}_2}{11}.
+\]
+反矩陣只需算一次，之後換電壓只要代入。係數的單位是 $\si{\per\ohm}$（例如 $\frac{5}{11}\,\si{\per\ohm}$），所以 V 乘 $\si{\per\ohm}$ 得 A。
+
+\sollabel{步驟}
+\[
+  I_1 = \frac{5 \times 12 - 3 \times 12}{11}\ \mathrm{A} = \frac{24}{11}\ \mathrm{A} \approx \SI{2.18}{\ampere},
+\]
+\[
+  I_2 = \frac{-3 \times 12 + 4 \times 12}{11}\ \mathrm{A} = \frac{12}{11}\ \mathrm{A} \approx \SI{1.09}{\ampere},
+\]
+\[
+  I_3 = \frac{2 \times 12 + 12}{11}\ \mathrm{A} = \frac{36}{11}\ \mathrm{A} \approx \SI{3.27}{\ampere}.
+\]
+
+\sollabel{答案}$I_1 = \frac{24}{11}\ \mathrm{A} \approx \SI{2.18}{\ampere}$，$I_2 = \frac{12}{11}\ \mathrm{A} \approx \SI{1.09}{\ampere}$，$I_3 = \frac{36}{11}\ \mathrm{A} \approx \SI{3.27}{\ampere}$。
+
+\sollabel{檢查與意義}把答案代回式 \eqref{eq:ch11-circuit} 的三條原方程（電阻 $R_1 = \SI{1}{\ohm}$、$R_2 = \SI{2}{\ohm}$、$R_3 = \SI{3}{\ohm}$）：
+\begin{itemize}
+  \item 接點：$I_1 + I_2 = \frac{24 + 12}{11} = \frac{36}{11} = I_3$ \ensuremath{\checkmark}；
+  \item 左迴路：$1 \times \frac{24}{11} + 3 \times \frac{36}{11} = \frac{24 + 108}{11} = \frac{132}{11} = \SI{12}{\volt}$ \ensuremath{\checkmark}；
+  \item 右迴路：$2 \times \frac{12}{11} + 3 \times \frac{36}{11} = \frac{24 + 108}{11} = \SI{12}{\volt}$ \ensuremath{\checkmark}。
+\end{itemize}
+和原來 $(\SI{15}{\volt}, \SI{14}{\volt})$ 的答案 $(3, 1, 4)\ \mathrm{A}$ 比較，電壓降低後電流也都降低，合理。
+這題體現了\textbf{線性}的威力：響應矩陣就像電路的「說明書」，查一次就能預測任何輸入的結果；
+而且 $(12, 12)$ 的響應等於 $(12, 0)$ 的響應加上 $(0, 12)$ 的響應——這就是電路學中的疊加原理。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 以為兩個電池電壓相同，中間支路就沒有電流，或 $I_1 = I_2$。兩邊電阻不同（\SI{1}{\ohm} 與 \SI{2}{\ohm}），電流也不同。
+  \item 漏了分母 11，得到 $I_1 = \SI{24}{\ampere}$——這麼大的電流一看就不合理。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{14.15}{用行列式求三角形面積}
+\textbf{題目：}用行列式求頂點為 $(0, 0)$、$(4, 1)$、$(1, 3)$ 的三角形面積。
+
+\sollabel{思路}$2 \times 2$ 行列式的絕對值＝兩個直行向量張成的平行四邊形面積（\S\ref{sec:ch11-det}，式 \eqref{eq:ch11-det2}）。
+三角形是平行四邊形沿對角線切開的一半。因為一個頂點在原點，另外兩個頂點本身就是由原點出發的兩條邊向量。
+
+\sollabel{步驟}
+\textbf{(1) 邊向量：}$\vec{a} = (4, 1)$，$\vec{b} = (1, 3)$。
+
+\textbf{(2) 行列式：}$\begin{vmatrix} 4 & 1 \\ 1 & 3 \end{vmatrix} = 4 \times 3 - 1 \times 1 = 12 - 1 = 11$。平行四邊形面積 $= 11$。
+
+\textbf{(3) 取一半：}三角形面積 $= \frac{11}{2} = 5.5$。
+
+\sollabel{答案}面積 $= 5.5$（平方單位）。
+
+\sollabel{檢查與意義}用「外框減三角形」獨立檢查：外框矩形 $4 \times 3 = 12$；減去三個直角三角形 $\frac{1}{2}(4)(1) = 2$、$\frac{1}{2}(3)(2) = 3$、$\frac{1}{2}(1)(3) = 1.5$：
+$12 - 6.5 = 5.5$ \ensuremath{\checkmark}。行列式為正，表示由 $\vec{a}$ 轉到 $\vec{b}$ 是逆時針方向。
+電腦圖學、地理資訊系統（計算土地面積）、有限元素法都用這個公式；它也和第 3 章的叉積 $|\vec{a} \times \vec{b}|$ 是同一件事。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 忘了除以 2，把平行四邊形面積當作三角形面積。
+  \item 三個頂點都不在原點時，直接用頂點座標作行列式。必須先把兩個頂點減去第三個頂點，得到邊向量。
+  \item 次序調換得到 $-11$，就說面積是負數。面積要取絕對值。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{14.16}{為什麼一張照片看不出深度}
+\textbf{題目：}為什麼單憑一張照片無法知道景物的深度？用「投影」、「行列式」和「反矩陣」的語言解釋。
+
+\sollabel{思路}概念題。把「拍照」看成由三維到二維的映射，問它能不能「倒回去」。
+不可逆 $\Leftrightarrow$ 行列式為 0 $\Leftrightarrow$ 有非零向量被壓成零（\S\ref{sec:ch11-inverse}、\S\ref{sec:ch11-det}）。
+
+\sollabel{步驟}
+\textbf{(1) 簡化模型。}設相機沿 $z$ 軸拍攝，並忽略透視（遠處景物變小的效果）。拍照就是投影：
+\[
+  \begin{pmatrix} X \\ Y \\ Z \end{pmatrix} \longmapsto \begin{pmatrix} X \\ Y \\ 0 \end{pmatrix}
+  = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 0 \end{pmatrix}\begin{pmatrix} X \\ Y \\ Z \end{pmatrix}.
+\]
+\textbf{(2) 行列式。}這個矩陣的行列式是 $1 \times 1 \times 0 = 0$：任何立體都被壓成厚度為零的平面，體積變成 0。
+
+\textbf{(3) 丟失了什麼。}所有形如 $(0, 0, Z)$ 的向量都被送到 $\vec{0}$。
+所以 $(X, Y, \SI{1}{\metre})$ 和 $(X, Y, \SI{100}{\metre})$ 在照片上落在同一點：深度 $Z$ 的資訊完全丟失。
+
+\textbf{(4) 為什麼不能倒回去。}反矩陣要把照片上的點唯一地送回三維位置。但照片上的一點對應一整條直線上的無數個點，
+不存在唯一的答案，所以沒有反矩陣。
+
+\textbf{(5) 真實相機。}真實相機有透視（像的大小與距離成反比），不是線性變換，但本質相同：同一條經過鏡頭的光線上的所有點，都成像在同一個像素。
+
+\sollabel{答案}拍照是把三維壓成二維的投影，行列式為 0，沿視線方向的資訊被壓掉了；壓掉的資訊無法恢復，所以投影沒有反矩陣，一張照片不能唯一地決定深度。
+要恢復深度必須加入額外資訊：第二個視角（兩隻眼睛、立體相機，用兩條視線的交點三角定位）、
+主動測距（手機人臉辨識的結構光、光學雷達），或對物體大小、光影的先驗知識。
+
+\sollabel{檢查與意義}日常證據：旅客「用手托住比薩斜塔」的照片，就是利用深度丟失的錯覺；電影的「強迫透視」也是。
+醫學上的 CT 掃描正是反過來做：從很多個角度拍攝 X 光投影，合起來就足以反推三維結構（\S\ref{sec:ch11-inverse} 提過的反問題）。
+類比：手影戲——牆上的影子像一隻兔子，但你無法由影子知道手指前後怎樣交疊；許多不同的三維手勢都投出同一個影子。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 認為「照片有遠近的模糊和大小變化，所以有深度資訊」。那些是靠經驗推測的線索（先驗知識），不是投影本身保留的資訊；換一個不熟悉的場景，線索就會失效。
+  \item 以為提高解像度就能恢復深度。解像度只增加 $X$、$Y$ 方向的細節，被壓掉的是整個 $Z$ 維度。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{14.17}{非齊次方程的解是否組成向量空間}
+\textbf{題目：}方程 $\ddot{x} + x = 1$ 的所有解是否組成一個向量空間？和 $\ddot{x} + x = 0$ 比較。
+
+\sollabel{思路}\S\ref{sec:ch11-vectors} 說向量空間必須滿足：包含零向量，並且對加法和純量乘法封閉（加起來、乘常數後仍在集合裡）。
+逐條檢查即可。只要有一條不成立，就不是向量空間。
+
+\sollabel{步驟}
+\textbf{(1) 零向量。}「零函數」$x(t) = 0$：$\ddot{x} + x = 0 + 0 = 0 \neq 1$。零函數不是解，所以解集不含零向量。
+
+\textbf{(2) 加法封閉。}設 $x_1$、$x_2$ 都是解：$\ddot{x}_1 + x_1 = 1$，$\ddot{x}_2 + x_2 = 1$。兩式相加：
+$(x_1 + x_2)'' + (x_1 + x_2) = 2 \neq 1$。兩個解之和不是解。
+
+\textbf{(3) 純量乘法封閉。}$3x_1$ 滿足 $\ddot{x} + x = 3 \neq 1$，也不是解。
+
+\textbf{(4) 解集的真正結構。}$x_p(t) = 1$ 是一個特解（常數的二階導數是 0，$0 + 1 = 1$ \ensuremath{\checkmark}）。
+若 $x$ 是任何一個解，差 $y = x - 1$ 滿足 $\ddot{y} + y = 1 - 1 = 0$，是齊次方程的解。所以
+\[
+  x(t) = 1 + A\cos t + B\sin t.
+\]
+\textbf{(5) 齊次方程。}對 $\ddot{x} + x = 0$，零函數是解；$x_1$、$x_2$ 是解則 $(x_1 + x_2)'' + (x_1 + x_2) = 0 + 0 = 0$，
+$c\,x_1$ 也給出 $c \cdot 0 = 0$。三條都成立：解集是向量空間，基底是 $\cos t$、$\sin t$，維數 2（第 12 章）。
+
+\sollabel{答案}$\ddot{x} + x = 1$ 的解\textbf{不}組成向量空間（沒有零向量，加法和純量乘法都不封閉）；
+它是「特解 $1$ 加上齊次方程的二維解空間」。$\ddot{x} + x = 0$ 的解組成二維向量空間。
+
+\sollabel{檢查與意義}幾何圖像：在三維空間中，平面 $z = 0$ 是向量空間（過原點），平面 $z = 1$ 不是——它只是把前者平移了。
+非齊次方程的解集正是這樣一個「不過原點的平面」。
+物理例子：彈簧上掛一個重物，方程變成 $\ddot{x} + \omega^2x = g$。常數項只把平衡位置下移，量度「離新平衡位置的位移」後，又回到齊次方程——這就是為什麼掛重物的彈簧振動頻率不變。
+類比：一棟大廈的所有「二樓」位置不能相加——「二樓」加「二樓」會變成「四樓」。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 以為「線性微分方程的解一定組成向量空間」。只有\textbf{齊次}（右邊為 0）的線性方程才對。
+  \item 忘了檢查零向量——這往往是最快發現「不是向量空間」的方法。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{14.18}{次序不同，結果不同}
+\textbf{題目：}舉一個日常生活或物理的例子，說明「先做 A 再做 B」和「先做 B 再做 A」結果不同，並說明這和矩陣乘法不交換的關係。
+
+\sollabel{思路}概念題。關鍵是：矩陣乘積 $AB$ 代表「先做 $B$，再做 $A$」（式 \eqref{eq:ch11-compose}，右邊的先作用）。
+所以問「$AB$ 是否等於 $BA$」就是問「兩個操作的次序是否重要」。最好再用一個具體矩陣驗證。
+
+\sollabel{步驟}
+\textbf{(1) 日常例子：}先穿襪再穿鞋，和先穿鞋再穿襪，結果完全不同。
+
+\textbf{(2) 物理例子：}把一本書先繞垂直軸轉 $90^\circ$、再繞水平軸轉 $90^\circ$，和次序倒轉，書最後的朝向不同（\S\ref{sec:ch11-transform} 的歷史框）。
+三維轉動一般不交換。光學中，光線「先過透鏡再傳播」（$PL$）和「先傳播再過透鏡」（$LP$）的結果也不同。
+
+\textbf{(3) 用矩陣驗證（平面例子）：}$S = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$（沿 $x$ 拉長 2 倍），$R = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$（逆時針轉 $90^\circ$）。
+\[
+  RS = \begin{pmatrix} 0 & -1 \\ 2 & 0 \end{pmatrix}, \qquad SR = \begin{pmatrix} 0 & -2 \\ 1 & 0 \end{pmatrix}.
+\]
+作用在 $\hat{x} = (1, 0)$ 上：$RS\hat{x}$——先拉長成 $(2, 0)$ 再轉成 $(0, 2)$；$SR\hat{x}$——先轉成 $(0, 1)$，拉長 $x$ 方向對它沒有作用，仍是 $(0, 1)$。
+結果長度不同。
+
+\sollabel{答案}例如穿襪與穿鞋、三維轉動、「拉長」與「旋轉」。矩陣乘法代表「一步接一步」的操作，操作次序一般會影響結果，所以一般來說 $AB \neq BA$；矩陣乘法不交換，正是真實世界裡「次序重要」的數學記錄。
+
+\sollabel{檢查與意義}並非所有操作都不交換：平面上的兩次旋轉 $R(\alpha)R(\beta) = R(\alpha + \beta) = R(\beta)R(\alpha)$；兩次沿座標軸的伸縮也可以交換。
+不交換在量子力學中極為重要：「測量位置」和「測量動量」這兩個操作不交換，這正是海森堡不確定性原理的數學根源（冊E）。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 以為 $AB$ 是「先做 $A$ 再做 $B$」。其實是先做右邊的 $B$。
+  \item 以為矩陣\textbf{永遠}不交換。很多矩陣可以交換（例如單位矩陣、同軸的旋轉、對角矩陣之間），只是\textbf{不能假設}它們交換。
+\end{itemize}
+\end{solbox}
+
+% ------------------------------------------------------------
+\section*{下一章預告}
+\addcontentsline{toc}{section}{下一章預告}\markright{下一章預告}
+% ------------------------------------------------------------
+
+\begin{bridge}[下一章]
+  本章的矩陣會旋轉、拉伸、剪切向量——大部分向量的\textbf{方向}都被改變了。但有沒有一些特別的向量，經過變換後\textbf{方向不變}，只是被拉長或縮短？
+  例如伸縮矩陣 $\begin{pmatrix} 2 & 0 \\ 0 & 3 \end{pmatrix}$ 只是把 $\hat{x}$ 拉長 2 倍、把 $\hat{y}$ 拉長 3 倍。
+  \textbf{第 15 章「線性代數 II：特徵值與特徵向量」}會回答：怎樣找出這些特別的方向（解 $\det(A - \lambda I) = 0$，本章的行列式立刻派上用場）；
+  為什麼選它們作基底，矩陣會變成對角矩陣；對稱矩陣為什麼總有一組互相垂直的特徵向量；
+  以及兩個用彈簧連着的物體怎樣分解成兩種獨立的\textbf{正則模式}振動——第 12 章的振子和本章的基底，在那裡會合而為一。
+\end{bridge}

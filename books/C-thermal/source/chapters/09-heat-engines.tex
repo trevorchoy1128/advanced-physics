@@ -1,0 +1,4003 @@
+% ============================================================
+%  冊 C  第九章  熱機、冰箱與熱力學第二定律
+%  使用第 8 章：ΔU = Q − W、等溫功 nRT ln(V2/V1)、絕熱 pV^γ、TV^{γ−1}、Cp − Cv = R
+% ============================================================
+\chapter{熱機、冰箱與熱力學第二定律}
+\label{ch:c9}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 畫出\kw{熱機}{heat engine}的\kw{能量流程圖}{energy-flow diagram}（\kw{高溫熱庫}{hot reservoir}、\kw{工作物質}{working substance}、\kw{低溫熱庫}{cold reservoir}），
+        用\kw{效率}{efficiency} $\eta = \frac{W}{\Qh} = 1 - \frac{\Qc}{\Qh}$ 計算發電廠、汽車、人體的能量帳；
+  \item 在 $pV$ 圖上讀出\kw{循環}{cycle}的淨功（圍住的面積），分辨順時針（熱機）與逆時針（冰箱），並逐段算出 $Q$、$W$、$\Delta U$；
+  \item 由 $TV^{\gamma - 1}$ = 常數推導\kw{奧托循環}{Otto cycle}的效率 $1 - r^{1 - \gamma}$，明白\kw{壓縮比}{compression ratio}和\kw{爆震}{engine knock}；
+  \item 陳述\kw{熱力學第二定律}{second law of thermodynamics}的\kw{開爾文—普朗克表述}{Kelvin--Planck statement}與\kw{克勞修斯表述}{Clausius statement}，並用組合圖證明兩者等價；
+  \item 推導\kw{卡諾循環}{Carnot cycle}的 $\frac{\Qc}{\Qh} = \frac{\Tc}{\Th}$ 與\kw{卡諾效率}{Carnot efficiency} $\eta_{\mathrm C} = 1 - \frac{\Tc}{\Th}$，理解\kw{卡諾定理}{Carnot's theorem}；
+  \item 用\kw{性能係數}{coefficient of performance}（COP）$K = \frac{\Qc}{W}$、$K_{\mathrm{HP}} = \frac{\Qh}{W}$ 分析雪櫃（冰箱）、冷氣機和\kw{熱泵}{heat pump}；
+  \item 把真實電廠、汽車和人體的效率與卡諾極限比較，明白冷卻塔、\kw{熱電聯產}{combined heat and power}和\kw{海洋溫差發電}{ocean thermal energy conversion}的物理。
+\end{enumerate}
+本章\textbf{沒有新的數學}：只用第 8 章的結果（包括那裡解釋過的 $\ln$）和中學代數。標「（選讀）」的內容可以跳過。
+\end{keyidea}
+
+\begin{keyidea}[本章的故事線]
+第 8 章建立了熱力學第一定律 $\Delta U = Q - W$：能量不會無中生有，也不會憑空消失。
+但第一定律沒有回答一個工業革命時代最迫切的問題：\textbf{燒一噸煤，最多能換到多少功？}
+本章先把蒸汽機、汽車引擎、發電廠都抽象成同一個「熱機」模型，定義效率（\S\ref{sec:c9-engine}）；
+然後學會在 $pV$ 圖上把一個循環的功和熱算清楚（\S\ref{sec:c9-cycle}），並用這套方法分析汽車引擎的奧托循環和柴油機的狄塞爾循環（\S\ref{sec:c9-otto}）。
+算下來我們發現：每一部熱機都要把一部分熱「倒掉」到冷的地方。這是設計不夠好，還是自然界的規律？
+答案是一條新的定律——熱力學第二定律（\S\ref{sec:c9-second}）。
+由第二定律出發，卡諾找到了一個溫度差所能給出的\textbf{最高}效率 $1 - \frac{\Tc}{\Th}$（\S\ref{sec:c9-carnot}）。
+把熱機倒過來開，就是雪櫃、冷氣機和熱泵（\S\ref{sec:c9-fridge}）。
+最後用卡諾極限檢視真實世界的熱機，看看工程師怎樣一點一點逼近它（\S\ref{sec:c9-real}）。
+卡諾循環中藏着一個「每一步的 $\frac{Q}{T}$ 加起來等於零」的秘密，第 10 章會把它變成本冊最重要的概念：熵。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.3cm, align=center, font=\small, minimum height=1.35cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) at (0,0) {\S9.1 熱機\\\textbf{$\eta = \frac{W}{\Qh}$}};
+  \node[sec] (s2) at (5.8,0) {\S9.2 循環與 $pV$ 圖\\\textbf{淨功 $=$ 面積}};
+  \node[sec] (s3) at (11.6,0) {\S9.3 奧托與狄塞爾\\\textbf{$\eta = 1 - r^{1-\gamma}$}};
+  \node[sec, draw=qmred, fill=qmred!6] (s4) at (11.6,-3.5) {\S9.4 第二定律\\\textbf{熱不能全變成功}};
+  \node[sec, draw=qmred, fill=qmred!6] (s5) at (5.8,-3.5) {\S9.5 卡諾循環\\\textbf{$\eta_{\mathrm C} = 1 - \frac{\Tc}{\Th}$}};
+  \node[sec] (s6) at (0,-3.5) {\S9.6 冰箱與熱泵\\\textbf{$K = \frac{\Qc}{W}$}};
+  \node[sec] (s7) at (0,-7.0) {\S9.7 真實的熱機\\\textbf{與卡諾極限比較}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s8) at (5.8,-7.0) {第 10 章\\\textbf{熵與時間之箭}};
+  \draw (s1) -- node[above, q] {每一段的 $Q$、$W$\\怎樣算？} (s2);
+  \draw (s2) -- node[above, q] {真實引擎\\的效率？} (s3);
+  \draw (s3) -- node[left, q] {為什麼總要\\排熱到冷處？} (s4);
+  \draw (s4) -- node[above, q] {最高效率\\是多少？} (s5);
+  \draw (s5) -- node[above, q] {倒過來開\\會怎樣？} (s6);
+  \draw (s6) -- node[right, q] {真實機器\\離極限多遠？} (s7);
+  \draw (s7) -- node[above, q] {$\frac{Q}{T}$ 藏着\\什麼秘密？} (s8);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。紅框的 \S9.4（第二定律）和 \S9.5（卡諾循環）是本章的核心；
+右下角的綠框是下一章的延伸：由卡諾循環出發定義熵。}
+\label{fig:c9-map}
+\end{figure}
+
+\begin{think}[本章用到的數學：一張清單]
+本章沒有新的數學工具，只重用下面這些（全部在第 8 章或更早出現過）：
+\begin{itemize}
+  \item \textbf{第一定律與符號慣例}（第 8 章）：$\Delta U = Q - W$，$Q$ 是系統\textbf{吸收}的熱，$W$ 是系統\textbf{對外}做的功。
+  \item \textbf{功 $=$ $pV$ 圖曲線下的面積}（第 8 章，冊A 第 7 章）：壓強不變時 $W = p\,\Delta V$；一般情況看面積。
+  \item \textbf{等溫過程的功}（第 8 章，冊A 第 7、8 章）：$W = nRT\ln\frac{V_2}{V_1}$，其中 $\ln$ 是自然對數。
+        本章會用到 $\ln$ 的兩條性質：$\ln\frac{a}{b} = -\ln\frac{b}{a}$，以及 $\ln a = \ln b \Leftrightarrow a = b$。
+  \item \textbf{絕熱關係}（第 8 章）：$pV^\gamma$ = 常數、$TV^{\gamma - 1}$ = 常數；以及非整數次方 $r^{0.4}$ 的意思和算法。
+  \item \textbf{比例與百分數}：效率、性能係數都是「比」；卡諾公式中的溫度\textbf{一定}要用開爾文。
+\end{itemize}
+如果你對 $\ln$ 或非整數指數有點生疏，不用擔心：\S\ref{sec:c9-cycle} 和 \S\ref{sec:c9-otto} 的 \texttt{數學小提醒} 會一步一步重溫。
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{熱機：把熱變成功}
+\label{sec:c9-engine}
+% ------------------------------------------------------------
+
+\begin{bridge}
+第 8 章的第一定律告訴我們：氣體吸熱 $Q$，一部分令內能增加，一部分用來對外做功 $W$。
+等溫膨脹時 $\Delta U = 0$，吸收的熱\textbf{全部}變成功——看起來熱變成功毫無困難。
+可是一次膨脹之後，活塞已經推到盡頭，機器就停了。要讓機器\textbf{不停地}運轉，氣體必須回到原來的狀態，再來一次。
+本節要問：怎樣做到「不停」？代價是什麼？
+\end{bridge}
+
+\subsection{動機：燒煤換功，換得到幾多？}
+
+十八世紀初的英國，煤礦越挖越深，礦坑不斷滲水。用馬拉水泵，一個大礦要養幾百匹馬。
+1712 年，鐵匠\kw{紐科門}{Thomas Newcomen}造出了第一部實用的\kw{蒸汽機}{steam engine}，用燒煤產生的蒸汽抽水。
+它很成功，也很「食煤」：一部紐科門機燒掉的煤中，只有約 1\% 的能量變成了有用的功（這是後人的估計，只取數量級）。
+
+在第 2 章的焦耳實驗中，我們知道功可以\textbf{全部}變成熱：槳葉攪水，做了多少功，水就增加多少內能，一點不少。
+那麼反過來呢？熱能不能\textbf{全部}變成功？如果不能，最多能變多少？
+這是本章要回答的核心問題。它的答案不但決定了蒸汽機的命運，也決定了今天每一間發電廠、每一部汽車、每一部冷氣機的設計。
+
+\begin{history}[從紐科門到瓦特]
+紐科門機的工作方式很簡單（圖~\ref{fig:c9-newcomen}）：蒸汽充滿汽缸，然後向汽缸內噴冷水，蒸汽凝結成水，汽缸內變成接近真空，
+外面的大氣壓把活塞壓下去，經槓桿拉動水泵。每一個循環，整個汽缸都要先被蒸汽加熱、再被冷水冷卻——大部分熱就這樣白白浪費在「反覆加熱汽缸壁」上。
+
+1765 年，格拉斯哥大學的儀器技師\kw{瓦特}{James Watt}想到一個關鍵的改良：\textbf{把冷凝放到另一個獨立的容器（冷凝器）中}，
+汽缸一直保持熱，冷凝器一直保持冷。燃料用量因此大減，效率升到約 3\%（同樣是數量級估計）。
+瓦特的改良令蒸汽機走出礦坑，推動紡織廠、火車、輪船，開啟了工業革命。功率單位「瓦特」就是紀念他。
+
+值得留意：瓦特的冷凝器是一個\textbf{刻意保持冷}的地方。為什麼一部靠熱運轉的機器，偏偏需要一個冷的地方？
+這個問題，正是本章故事的起點。
+\end{history}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % boiler
+  \draw[thick, fill=qmgray!15] (0,0) rectangle (2.4,1.8);
+  \node[align=center] at (1.2,1.25) {鍋爐};
+  \fill[qmorange!70] (0.3,-0.55) -- (0.6,-0.05) -- (0.9,-0.55) -- cycle;
+  \fill[qmorange!70] (1.0,-0.55) -- (1.3,-0.05) -- (1.6,-0.55) -- cycle;
+  \fill[qmorange!70] (1.7,-0.55) -- (2.0,-0.05) -- (2.3,-0.55) -- cycle;
+  \node[qmorange!80!black, font=\scriptsize] at (1.2,-0.85) {燒煤};
+  \fill[qmblue!20] (0.05,0.05) rectangle (2.35,0.75);
+  \node[font=\scriptsize] at (1.2,0.4) {水};
+  % pipe to cylinder
+  \draw[very thick, qmgray] (1.2,1.8) -- (1.2,2.5) -- (3.6,2.5);
+  \node[font=\scriptsize, anchor=south] at (2.4,2.55) {蒸汽};
+  % cylinder
+  \draw[thick] (3.6,1.4) -- (3.6,5.0);
+  \draw[thick] (5.4,1.4) -- (5.4,5.0);
+  \draw[thick] (3.6,1.4) -- (5.4,1.4);
+  \fill[qmgray!10] (3.62,1.42) rectangle (5.38,3.6);
+  \node[align=center, font=\scriptsize] at (4.5,2.3) {蒸汽／\\接近真空};
+  \draw[thick, fill=qmblue!30] (3.62,3.6) rectangle (5.38,3.95);
+  \draw[qmgray] (5.4,3.78) -- (6.0,3.78) node[right, font=\scriptsize, text=black] {活塞};
+  \draw[very thick] (4.5,3.95) -- (4.5,6.0);
+  % cold water spray
+  \draw[->, thick, qmblue] (6.4,2.0) -- (5.45,2.0);
+  \node[qmblue, align=left, font=\scriptsize, anchor=west] at (6.45,2.0) {噴冷水令\\蒸汽凝結};
+  % beam
+  \draw[line width=3pt, qmorange!70!black] (4.5,6.0) -- (9.5,6.0);
+  \fill[qmgray] (7.0,6.0) -- (6.7,5.2) -- (7.3,5.2) -- cycle;
+  \node[font=\scriptsize, anchor=north] at (7.0,5.15) {支點};
+  \draw[very thick] (9.5,6.0) -- (9.5,2.2);
+  \draw[thick] (9.1,0.2) rectangle (9.9,2.2);
+  \node[font=\scriptsize, align=center, anchor=west] at (10.0,1.2) {礦井\\水泵};
+  % atmospheric pressure arrow
+  \draw[->, very thick, qmred] (4.0,5.0) -- (4.0,4.05);
+  \node[qmred, font=\scriptsize, anchor=east] at (3.45,4.5) {大氣壓};
+\end{tikzpicture}
+\caption{紐科門蒸汽機示意圖（不按比例）。蒸汽由鍋爐進入汽缸；噴入冷水後蒸汽凝結，汽缸內壓強驟降，大氣壓把活塞壓下，
+經橫樑拉起礦井中的水泵。每個循環汽缸都要反覆被加熱和冷卻，浪費了大部分熱。瓦特把「冷卻」搬到獨立的冷凝器中。}
+\label{fig:c9-newcomen}
+\end{figure}
+
+\subsection{古典直覺：只要夠聰明，熱可以全部變成功？}
+
+很多人第一次想這個問題時，會這樣推理：
+\begin{quote}
+能量守恆。燃料燒出 \SI{100}{J} 的熱，機器輸出的功最多 \SI{100}{J}。今天的機器只輸出 \SI{30}{J}，
+那是因為摩擦、漏氣、散熱等「不完美」。只要工程做得夠好，效率就可以不斷接近 100\%。
+\end{quote}
+這個推理的前半部分（最多 \SI{100}{J}）完全正確，那是第一定律。後半部分（可以接近 100\%）卻是\textbf{錯的}。
+我們會在 \S\ref{sec:c9-second} 看到：即使沒有任何摩擦、漏氣，一部在 \SI{600}{K} 和 \SI{300}{K} 之間工作的熱機，
+效率\textbf{最多}只有 50\%。另外一半熱\textbf{必須}排到冷的地方去。這不是工程問題，而是一條自然定律。
+
+要看清楚這一點，先要把各式各樣的機器抽象成一個共同的模型。
+
+\subsection{熱機的三個組成部分}
+
+蒸汽機、汽車引擎、燃氣渦輪、核電廠，外表完全不同，但做的事情都一樣：
+\begin{enumerate}
+  \item 從一個\textbf{熱的地方}吸收熱（燃燒的煤、汽油爆炸、核反應堆）；
+  \item 讓某種物質（蒸汽、空氣與燃氣的混合物）膨脹，推動活塞或渦輪，對外做功；
+  \item 把剩下的熱排到一個\textbf{冷的地方}（冷凝器、大氣、河水或海水），讓物質回到原來的狀態，準備下一個循環。
+\end{enumerate}
+
+\begin{definition}[熱機]
+\kw{熱機}{heat engine}是一種\textbf{循環}運轉的裝置：它的工作物質每一個循環從\kw{高溫熱庫}{hot reservoir}（溫度 $\Th$）吸收熱 $\Qh$，
+對外做功 $W$，並把熱 $\Qc$ 排到\kw{低溫熱庫}{cold reservoir}（溫度 $\Tc$），然後回到原來的狀態。
+\begin{itemize}
+  \item \kw{熱庫}{heat reservoir}：一個大到吸收或放出有限的熱後\textbf{溫度幾乎不變}的物體，例如大海、大氣、一個持續燃燒的爐。
+  \item \kw{工作物質}{working substance}：在機器內部反覆被加熱、膨脹、冷卻、壓縮的物質，例如蒸汽機中的水和蒸汽、汽車引擎中的空氣與燃氣。
+\end{itemize}
+\end{definition}
+
+\conceptcard{熱庫}{heat reservoir}
+{一個熱容極大的物體，從它取走或放進有限的熱，它的溫度幾乎不變。它是理想化的「無限大的熱源或熱匯」。}
+{維多利亞港的海水：一間發電廠每秒向海水排出約 \SI{1e9}{J} 的熱，但整個港口的水溫只升高極少；
+地球大氣對一部汽車的排氣來說也是一個熱庫。燃燒穩定的爐火可以近似看成「溫度固定的高溫熱庫」。}
+{分析熱機時，把環境簡化成兩個溫度固定的熱庫，問題就只剩下 $\Th$、$\Tc$ 兩個數字，所有結論（例如卡諾效率）都用它們表達。}
+{\textbf{大海與一杯水}：從一杯水取出 \SI{4186}{J}，水溫降 \SI{1}{K}；從大海取出同樣的熱，水溫的改變小到量不出來。
+熱庫就像一個「永遠不會見底的銀行戶口」——存入或提取多少都不改變餘額的\textbf{數量級}。}
+
+\subsection{能量流程圖}
+
+把熱機畫成一個圖：上面是高溫熱庫，下面是低溫熱庫，中間一個圓圈代表熱機；箭頭的\textbf{粗細}代表能量的多少（圖~\ref{fig:c9-engine-flow}）。
+這樣的圖叫\kw{能量流程圖}{energy-flow diagram}，也叫\kw{桑基圖}{Sankey diagram}（箭頭寬度與能量成正比的一種圖）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % hot reservoir
+  \fill[qmred!20] (-2.6,3.0) rectangle (2.6,4.0);
+  \draw[qmred, thick] (-2.6,3.0) rectangle (2.6,4.0);
+  \node at (0,3.5) {\textbf{高溫熱庫}\quad 溫度 $\Th$};
+  % cold reservoir
+  \fill[qmblue!20] (-2.6,-4.0) rectangle (2.6,-3.0);
+  \draw[qmblue, thick] (-2.6,-4.0) rectangle (2.6,-3.0);
+  \node at (0,-3.5) {\textbf{低溫熱庫}\quad 溫度 $\Tc$};
+  % engine
+  \draw[thick, fill=qmgray!10] (0,0) circle (1.0);
+  \node[align=center] at (0,0) {熱機\\（工作物質）};
+  % arrows (width ~ energy)
+  \fill[qmred!70] (-0.5,3.0) -- (0.5,3.0) -- (0.5,1.35) -- (0.9,1.35) -- (0,0.95) -- (-0.9,1.35) -- (-0.5,1.35) -- cycle;
+  \node[anchor=west] at (0.95,2.2) {$\Qh$（吸收）};
+  \fill[qmblue!60] (-0.35,-0.95) -- (0.35,-0.95) -- (0.35,-2.45) -- (0.65,-2.45) -- (0,-3.0) -- (-0.65,-2.45) -- (-0.35,-2.45) -- cycle;
+  \node[anchor=west] at (0.8,-2.0) {$\Qc$（排出）};
+  \fill[qmgreen!70] (0.97,0.15) -- (2.8,0.15) -- (2.8,0.35) -- (3.3,0) -- (2.8,-0.35) -- (2.8,-0.15) -- (0.97,-0.15) -- cycle;
+  \node[anchor=south] at (2.2,0.4) {$W$（對外做功）};
+  % bookkeeping
+  \node[draw=qmteal, fill=qmteal!5, rounded corners, align=left, anchor=west, text width=5.4cm] at (4.4,1.7)
+    {\textbf{每個循環的帳目}\\[2pt]
+     入：$\Qh$\\ 出：$W + \Qc$\\ 工作物質回到原狀：$\Delta U = 0$\\[2pt]
+     $\Rightarrow\ \Qh = W + \Qc$};
+  \node[draw=qmorange, fill=qmorange!5, rounded corners, align=left, anchor=west, text width=5.4cm] at (4.4,-1.8)
+    {\textbf{效率}\\[2pt]
+     $\eta = \dfrac{\text{想要的}}{\text{付出的}} = \dfrac{W}{\Qh}$\\[4pt]
+     $\phantom{\eta} = 1 - \dfrac{\Qc}{\Qh}$};
+\end{tikzpicture}
+\caption{熱機的能量流程圖。箭頭的寬度大致與能量成正比：紅色 $\Qh$ 由高溫熱庫流入，綠色 $W$ 是輸出的功，藍色 $\Qc$ 排到低溫熱庫。
+圖中比例約為 $\Qh : W : \Qc = 10 : 3 : 7$，是一部典型汽車引擎的數量級。}
+\label{fig:c9-engine-flow}
+\end{figure}
+
+\paragraph{符號約定：本章 $\Qh$、$\Qc$ 取正值。}
+第 8 章的約定是「系統吸收的熱為正、放出的熱為負」。分析熱機時，我們知道熱\textbf{從哪裡流到哪裡}，
+所以更方便的做法是：$\Qh$ 和 $\Qc$ 都只寫\textbf{大小}（正數），方向由圖上的箭頭表示。
+對工作物質來說，一個循環中淨吸收的熱是 $Q_{\text{淨}} = \Qh - \Qc$。$W$ 仍然是一個循環中工作物質\textbf{對外}做的淨功。
+
+\subsection{效率的定義}
+
+把第一定律用在一個完整的循環上。工作物質回到原來的狀態，內能 $U$ 是狀態函數（第 8 章），所以 $\Delta U = 0$：
+\[
+  \Delta U = Q_{\text{淨}} - W = (\Qh - \Qc) - W = 0 .
+\]
+移項就得到熱機的能量帳：
+\begin{equation}
+  \Qh = W + \Qc .
+  \label{eq:c9-engine-balance}
+\end{equation}
+\begin{symlist}
+  \Qh & 每個循環由高溫熱庫吸收的熱（\si{J}，取正值） \\[3pt]
+  W & 每個循環工作物質對外做的淨功（\si{J}） \\[3pt]
+  \Qc & 每個循環排到低溫熱庫的熱（\si{J}，取正值） \\[3pt]
+  \text{來源} & 第 8 章第一定律 $\Delta U = Q - W$，加上「循環 $\Rightarrow \Delta U = 0$」
+\end{symlist}
+
+我們花錢買的是燃料（$\Qh$），想要的是功（$W$）。兩者之比就是熱機的效率：
+\begin{equation}
+  \eta = \frac{W}{\Qh} = \frac{\Qh - \Qc}{\Qh} = 1 - \frac{\Qc}{\Qh} .
+  \label{eq:c9-eta}
+\end{equation}
+\begin{symlist}
+  \eta & 熱機的效率（希臘字母 eta，讀「伊塔」），沒有單位，常寫成百分數 \\[3pt]
+  W & 每個循環輸出的淨功（\si{J}） \\[3pt]
+  \Qh & 每個循環吸收的熱（\si{J}）——「付出的代價」 \\[3pt]
+  \Qc & 每個循環排出的熱（\si{J}）——「倒掉的部分」 \\[3pt]
+  \text{第二個等號} & 用了式~\eqref{eq:c9-engine-balance}：$W = \Qh - \Qc$
+\end{symlist}
+
+式~\eqref{eq:c9-eta} 的兩種寫法各有用處：
+\begin{itemize}
+  \item $\eta = \frac{W}{\Qh}$ 直接說出定義：每付出 \SI{1}{J} 的熱，換到多少焦耳的功。
+  \item $\eta = 1 - \frac{\Qc}{\Qh}$ 說出限制：要令效率等於 1，必須 $\Qc = 0$，即\textbf{一點熱都不排出}。本章的核心問題就變成：$\Qc$ 能不能是零？
+\end{itemize}
+
+\paragraph{功率形式。}
+真實機器每秒轉很多個循環。把每個循環的量乘以「每秒循環數」，就得到每秒的量：
+每秒吸收的熱 $P_{\mathrm H}$、每秒排出的熱 $P_{\mathrm C}$（第 3 章的熱流率，單位 \si{W}），每秒輸出的功就是輸出功率 $P_{\text{out}}$。
+由於每一項都乘以同一個數，
+\begin{equation}
+  P_{\mathrm H} = P_{\text{out}} + P_{\mathrm C}, \qquad \eta = \frac{P_{\text{out}}}{P_{\mathrm H}} .
+  \label{eq:c9-eta-power}
+\end{equation}
+\begin{symlist}
+  P_{\mathrm H} & 由高溫熱庫吸收熱的速率（\si{W}），例如燃料每秒放出的熱 \\[3pt]
+  P_{\text{out}} & 輸出的機械功率或電功率（\si{W}）；發電廠常以 MW 計 \\[3pt]
+  P_{\mathrm C} & 排熱到低溫熱庫的速率（\si{W}），例如冷卻水每秒帶走的熱 \\[3pt]
+  \eta & 效率，與式~\eqref{eq:c9-eta} 相同
+\end{symlist}
+
+\subsection{判斷方法：能量流程圖帳本法}
+
+\begin{keyidea}[能量流程圖帳本法]
+遇到任何「熱變成功」的問題，依次做四件事：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{畫圖}：畫出高溫熱庫、低溫熱庫和中間的機器，標出三個箭頭 $\Qh$、$W$、$\Qc$ 的方向。
+  \item[\ding{173}] \textbf{找已知}：題目給了哪兩個量？（三個量中知道任意兩個，就能求第三個。）
+  \item[\ding{174}] \textbf{記帳}：用「入 $=$ 出」：$\Qh = W + \Qc$（或功率形式 $P_{\mathrm H} = P_{\text{out}} + P_{\mathrm C}$）。
+  \item[\ding{175}] \textbf{算效率並檢查}：$\eta = \frac{W}{\Qh}$，必須介於 0 與 1 之間；再檢查 $\Qc > 0$。
+\end{enumerate}
+口訣：\textbf{一入兩出，入等於出；想要的除以付出的。}
+\end{keyidea}
+
+下面用三個由淺入深的例子套用這個方法（圖~\ref{fig:c9-three-engines}）：汽車引擎、發電廠、人體。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % generic panel macro via scopes
+  \foreach \x/\title/\qh/\w/\qc/\ww/\wc/\col in {
+      0/{例一：汽車引擎}/{\SI{2.40}{kJ}}/{\SI{0.72}{kJ}}/{\SI{1.68}{kJ}}/0.18/0.42/qmorange,
+      5.3/{例二：燃煤發電廠}/{\SI{1842}{MW}}/{\SI{700}{MW}}/{\SI{1142}{MW}}/0.23/0.37/qmgray,
+      10.6/{例三：踩單車的人}/{\SI{909}{W}}/{\SI{200}{W}}/{\SI{709}{W}}/0.13/0.47/qmteal} {
+    \begin{scope}[xshift=\x cm]
+      \node[font=\small\bfseries] at (2.1,4.5) {\title};
+      \fill[qmred!18] (0.4,3.3) rectangle (3.8,3.95);
+      \node[font=\scriptsize] at (2.1,3.62) {高溫熱庫};
+      \fill[qmblue!18] (0.4,-0.95) rectangle (3.8,-0.3);
+      \node[font=\scriptsize] at (2.1,-0.62) {低溫熱庫（環境）};
+      \draw[thick, fill=\col!12, draw=\col] (2.1,1.5) circle (0.62);
+      \fill[qmred!70] (1.8,3.3) -- (2.4,3.3) -- (2.4,2.12) -- (1.8,2.12) -- cycle;
+      \node[anchor=east, font=\scriptsize] at (1.75,2.7) {\qh};
+      \fill[qmblue!60] (2.1-\wc,0.88) -- (2.1+\wc,0.88) -- (2.1+\wc,-0.3) -- (2.1-\wc,-0.3) -- cycle;
+      \node[anchor=east, font=\scriptsize] at (2.0-\wc,0.3) {\qc};
+      \fill[qmgreen!70] (2.72,1.5-\ww) -- (3.75,1.5-\ww) -- (3.75,1.5+\ww) -- (2.72,1.5+\ww) -- cycle;
+      \node[anchor=south, font=\scriptsize] at (3.3,1.72) {\w};
+    \end{scope}
+  }
+  \node[align=center, text width=4.4cm, font=\small] at (2.1,-1.75) {$\eta = \frac{0.72}{2.40} = 30\%$\\ 排熱經散熱器和排氣管};
+  \node[align=center, text width=4.4cm, font=\small] at (7.4,-1.75) {$\eta = 38\%$（已知）\\ 排熱由海水帶走};
+  \node[align=center, text width=4.4cm, font=\small] at (12.7,-1.75) {$\eta \approx 22\%$（已知）\\ 排熱靠出汗、呼吸、輻射};
+\end{tikzpicture}
+\caption{能量流程圖帳本法的三個例子（箭頭寬度大致與能量成正比）。三者形狀相同：一個大的輸入，分成「有用的功」和「排到環境的熱」兩份。
+例一以每個循環計（kJ），例二、例三以每秒計（W、MW）。}
+\label{fig:c9-three-engines}
+\end{figure}
+
+\begin{example}[汽車引擎的能量帳]
+一部汽油引擎每個循環（計算所有汽缸）由燃燒的燃料吸收 \SI{2.40}{kJ} 的熱，輸出 \SI{0.72}{kJ} 的功。
+(a) 求效率和每個循環排出的熱。(b) 引擎每秒完成 25 個循環，求輸出功率。
+(c) 汽油的燃燒熱約 \SI{4.4e7}{\joule\per\kilogram}，密度約 \SI{0.74}{\kilogram\per\litre}。每小時用多少升汽油？
+\begin{solution}
+\ding{172} 畫圖：圖~\ref{fig:c9-three-engines} 例一。\ding{173} 已知 $\Qh = \SI{2.40}{kJ}$、$W = \SI{0.72}{kJ}$。
+
+(a) \ding{174} 記帳：$\Qc = \Qh - W = 2.40 - 0.72 = \SI{1.68}{kJ}$。\ding{175} 效率：$\eta = \frac{0.72}{2.40} = 0.30 = 30\%$。
+
+(b) $P_{\text{out}} = \SI{720}{J} \times \SI{25}{\per\second} = \SI{1.8e4}{W} = \SI{18}{kW}$（約 24 匹馬力，是市區行車時的典型功率）。
+
+(c) 每秒燃料放出的熱 $P_{\mathrm H} = 2400 \times 25 = \SI{6.0e4}{W}$。每秒燒掉的汽油質量：
+\[
+  \frac{\SI{6.0e4}{\joule\per\second}}{\SI{4.4e7}{\joule\per\kilogram}} \approx \SI{1.36e-3}{\kilogram\per\second} ,
+\]
+每小時 $1.36 \times 10^{-3} \times 3600 \approx \SI{4.9}{kg}$，即 $\frac{4.9}{0.74} \approx \SI{6.6}{L}$。
+\begin{symlist}
+  \Qc & \SI{1.68}{kJ}：一部分經散熱器（水箱）排走，一部分由熱的廢氣帶走 \\[3pt]
+  P_{\text{out}} & 輸出功率，每個循環的功乘以每秒循環數 \\[3pt]
+  P_{\mathrm H} & 每秒由燃料得到的熱，是輸出功率的 $\frac{1}{0.30} \approx 3.3$ 倍
+\end{symlist}
+\textbf{意義：}每加 \SI{10}{L} 汽油，只有約 \SI{3}{L} 的能量真正推動汽車，其餘 \SI{7}{L} 變成熱排到大氣。
+（真實汽車在市區走走停停，平均效率比這裡的 30\% 更低，約 20\% 上下。）
+\end{solution}
+\end{example}
+
+\begin{example}[燃煤發電廠]
+一台燃煤發電機組輸出 \SI{700}{MW} 的電功率，效率約 38\%。
+(a) 求燃煤每秒放出的熱和每秒排到海水的熱。(b) 煤的燃燒熱取約 \SI{2.5e7}{\joule\per\kilogram}，每天燒多少噸煤？
+(c) 冷卻用的海水流過冷凝器後升溫 \SI{8}{K}，每秒需要多少海水？（以水的比熱容 \SI{4186}{\joule\per\kilogram\per\kelvin} 近似。）
+\begin{solution}
+(a) 用功率形式 \eqref{eq:c9-eta-power}：$P_{\mathrm H} = \frac{P_{\text{out}}}{\eta} = \frac{700}{0.38} \approx \SI{1842}{MW}$；
+$P_{\mathrm C} = P_{\mathrm H} - P_{\text{out}} \approx 1842 - 700 = \SI{1142}{MW}$。
+
+(b) 每秒燒煤 $\frac{\num{1.842e9}}{\num{2.5e7}} \approx \SI{73.7}{kg}$；一天 $73.7 \times 86400 \approx \SI{6.4e6}{kg}$，約 \num{6400} 噸——
+大約每天要兩三艘中型運煤船（或幾十卡火車）的煤。
+
+(c) 用第 2 章的 $Q = mc\Delta T$，每秒：$m = \frac{P_{\mathrm C} \times \SI{1}{s}}{c\,\Delta T} = \frac{\num{1.142e9}}{4186 \times 8}\ \si{kg} \approx \SI{3.4e4}{kg}$，
+即每秒約 \SI{34}{\cubic\metre} 海水——相當於每秒灌滿一個家用浴缸兩百多次。
+\begin{symlist}
+  P_{\mathrm C} & 排熱速率，比輸出的電功率\textbf{還大}（\SI{1142}{MW} 對 \SI{700}{MW}） \\[3pt]
+  c & 水的比熱容（第 2 章）；海水略小（約 \SI{3990}{\joule\per\kilogram\per\kelvin}），這裡只求數量級 \\[3pt]
+  \Delta T & 冷卻水通過冷凝器時的升溫
+\end{symlist}
+\textbf{意義：}發電廠排出的熱比它發的電還多！這就是為什麼香港的大型發電廠（例如青山、龍鼓灘、南丫島）都建在海邊：
+它們需要大量海水做「低溫熱庫」。
+\end{solution}
+\end{example}
+
+\begin{example}[人體也是一部「熱機」嗎？]
+一個人踩單車，對單車輸出 \SI{200}{W} 的機械功率。肌肉把食物化學能變成功的效率約 22\%。
+(a) 身體每秒消耗多少食物能量？每秒產生多少熱？(b) 踩一小時消耗多少大卡？
+(c) 若產生的熱全部靠出汗蒸發帶走，一小時要蒸發多少汗？（汽化潛熱取 \SI{2.26e6}{\joule\per\kilogram}；皮膚溫度下的真實值略大，這裡只估計。）
+\begin{solution}
+(a) $P_{\text{入}} = \frac{200}{0.22} \approx \SI{909}{W}$；熱 $= 909 - 200 = \SI{709}{W}$，約等於七個 \SI{100}{W} 燈泡。
+
+(b) 一小時 $909 \times 3600 \approx \SI{3.27e6}{J}$；除以 \SI{4186}{\joule\per\kilo\calorie}（第 2 章：1 大卡 $=$ 1 kcal $=$ \SI{4186}{J}）得約 780 大卡。
+
+\vspace{4pt}(c) $\frac{709 \times 3600}{\num{2.26e6}} \approx \SI{1.13}{kg}$，約一公升多的汗。
+\begin{symlist}
+  P_{\text{入}} & 消耗食物化學能的速率（\si{W}），是輸出功率的 $\frac{1}{0.22} \approx 4.5$ 倍 \\[3pt]
+  0.22 & 肌肉的效率，典型值約 20\%--25\%
+\end{symlist}
+\textbf{意義：}能量帳的形式與熱機一樣：大的輸入，分成功和熱。但要小心：肌肉\textbf{不是}熱機——它不是先把食物燒成熱、再把熱變成功，
+而是用化學反應\textbf{直接}推動肌肉纖維。\S\ref{sec:c9-real} 和習題 9.18 會解釋，如果人體真的是熱機，在 \SI{37}{\degreeCelsius} 與 \SI{20}{\degreeCelsius} 之間它的效率最多只有約 5\%。
+\end{solution}
+\end{example}
+
+\textbf{連回前面的結果：}例二的 $Q = mc\Delta T$ 來自第 2 章，例三的出汗散熱是第 2 章的蒸發冷卻；
+而三個例子的「入 $=$ 出」都只是第 8 章第一定律加上「循環 $\Delta U = 0$」。
+
+\textbf{生活類比：}能量流程圖帳本法就像\textbf{看公司的收支表}。
+收入（$\Qh$）只有一條，支出分成兩項：「派給股東的利潤」（$W$）和「必要的營運開支」（$\Qc$）。
+帳目必須平衡：收入 $=$ 利潤 $+$ 開支。效率就是「利潤率」。本章接下來要問的，就是：
+\textbf{營運開支 $\Qc$ 能不能減到零？}
+
+\subsection{效率的歷史數字}
+
+下表列出幾部著名熱機的效率。它們都是\textbf{約數}（不同資料的估計略有出入），但趨勢非常清楚。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm} >{\centering\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{6.4cm}@{}}
+\toprule
+熱機 & 效率（約） & 說明 \\
+\midrule
+紐科門蒸汽機（1712） & 1\% & 汽缸反覆加熱冷卻 \\
+瓦特蒸汽機（1776） & 3\% & 獨立冷凝器 \\
+十九世紀末的高壓蒸汽機 & 10\%--15\% & 更高的蒸汽溫度和壓強 \\
+今天的汽油汽車引擎 & 25\%--38\% & 最佳工況；市區平均約 20\% \\
+今天的大型柴油引擎 & 40\%--50\% & 貨櫃船的慢速柴油機可超過 50\% \\
+現代燃煤電廠 & 35\%--45\% & 超臨界蒸汽，約 \SI{600}{\degreeCelsius} \\
+燃氣聯合循環電廠 & 55\%--62\% & 燃氣渦輪加蒸汽渦輪（\S\ref{sec:c9-real}） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+三百年間效率提高了幾十倍，但似乎在 60\% 左右碰到一道「牆」。這道牆從哪裡來？\S\ref{sec:c9-carnot} 會給出答案：
+牆的高度由 $\Th$ 和 $\Tc$ 決定。
+
+\begin{physmeaning}[物理意義：效率是「熱變成功」的比例]
+\textbf{1. 為什麼重要。}全世界大部分電力，以及幾乎所有汽車、輪船、飛機的動力，都來自熱機。
+效率每提高一個百分點，就意味着全球每年少燒以億噸計的燃料、少排大量二氧化碳。
+
+\textbf{2. 接近理想的例子。}大型聯合循環電廠（約 60\%）、大型船用柴油機（約 50\%）：它們的 $\Th$ 很高、$\Tc$ 接近環境溫度，而且盡量減少摩擦與漏熱。
+
+\textbf{3. 偏離理想的例子。}紐科門蒸汽機（約 1\%）：大部分熱用來反覆加熱汽缸壁，然後被冷水帶走，完全沒有變成功。
+
+\textbf{4. 科技應用。}工程師比較引擎時看「燃料消耗率」（每千瓦時的電或功要燒多少克燃料），它就是 $\frac{1}{\eta}$ 的另一種寫法。
+\end{physmeaning}
+
+\begin{simplebox}
+熱機就是「吃熱、吐功、拉熱」的機器：從熱的地方吸熱，一部分變成推動東西的功，剩下的倒到冷的地方。
+效率是「變成功的那份」佔「吃進去的熱」的比例。汽車大約三成，發電廠大約四成，其餘都變成了排到空氣或海水中的熱。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「排出的熱 $\Qc$ 全是摩擦造成的浪費」]
+\textbf{不是。}摩擦確實會把一部分功變成熱，但即使完全沒有摩擦，熱機也\textbf{必須}排熱。
+原因是：工作物質膨脹做功後，要回到原來的狀態才能開始下一個循環；把它壓縮回去需要功，
+而只有先把它\textbf{冷卻}（把熱排走），壓縮它所需的功才會比膨脹時得到的功少，淨功才是正的。\S\ref{sec:c9-cycle} 會用 $pV$ 圖把這一點看得清清楚楚，
+\S\ref{sec:c9-second} 則把它提升為一條自然定律。
+\textbf{正確說法：}$\Qc$ 有一部分來自不完美（摩擦、漏熱），但有一個\textbf{最低限度}的 $\Qc$ 是任何熱機都避不開的。
+\end{think}
+
+\begin{think}[常見誤解二：「等溫膨脹時 $Q = W$，所以熱機效率可以是 100\%」]
+\textbf{混淆了「一個過程」和「一個循環」。}等溫膨脹確實把吸收的熱全部變成功（第 8 章），但那只是\textbf{一次}膨脹，
+氣體的體積變大、壓強變小了，不能無限地膨脹下去。熱機的定義要求\textbf{循環}：工作物質要回到起點。
+一旦加上「回去」的那一段，就一定要排熱（\S\ref{sec:c9-second}）。
+\textbf{正確說法：}單一過程可以把熱全部變成功；循環運轉的機器不可以。
+\end{think}
+
+\begin{think}[常見誤解三：「效率 30\% 表示有 70\% 的能量消失了」]
+\textbf{能量沒有消失。}第一定律保證 $\Qh = W + \Qc$：那 70\% 變成了排到環境的熱 $\Qc$，一焦耳都沒有少。
+「浪費」的意思是：那部分能量變成了溫度接近環境的熱，\textbf{很難再拿來做功}。
+\textbf{正確說法：}效率量度的是能量的「去向」，不是能量的「存亡」。第 10 章會用熵來量度這種「能量的貶值」。
+\end{think}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 熱機：循環運轉，從高溫熱庫吸熱 $\Qh$，做功 $W$，排熱 $\Qc$ 到低溫熱庫；$\Qh$、$\Qc$ 取正值。
+  \item 循環 $\Rightarrow \Delta U = 0 \Rightarrow \Qh = W + \Qc$（式~\eqref{eq:c9-engine-balance}）。
+  \item 效率 $\eta = \frac{W}{\Qh} = 1 - \frac{\Qc}{\Qh}$（式~\eqref{eq:c9-eta}）；每秒的形式 $\eta = \frac{P_{\text{out}}}{P_{\mathrm H}}$。
+  \item 判斷方法：能量流程圖帳本法——一入兩出，入等於出。
+  \item 真實效率：汽車約 20\%--35\%，發電廠約 35\%--60\%，排出的熱往往比輸出的功還多。
+\end{itemize}
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{循環與 \texorpdfstring{$pV$}{pV} 圖}
+\label{sec:c9-cycle}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節把熱機抽象成「一入兩出」的能量帳，但帳目中的 $\Qh$、$W$、$\Qc$ 是怎樣算出來的，我們還沒有說。
+第 4 章學過把氣體狀態畫在 $pV$ 圖上，第 8 章學過「功 $=$ 曲線下的面積」。本節把兩者合起來：
+一個循環在 $pV$ 圖上是一條\textbf{封閉曲線}，它圍住的面積就是淨功。然後我們學會一段一段地把熱和功算清楚，
+並從圖上\textbf{看出}熱機為什麼一定要排熱。
+\end{bridge}
+
+\subsection{重溫第 8 章：四種基本過程}
+
+本節和之後各節會反覆用到第 8 章的結果。下表把它們濃縮成一頁（$n$ 莫耳理想氣體；$\Cv$、$\Cp$ 是莫耳熱容）。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.75}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.7cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+過程 & 不變的量 & 功 $W$ & $\Delta U$ & 熱 $Q$ \\
+\midrule
+等容 & $V$ & $0$ & $n\Cv\Delta T$ & $n\Cv\Delta T$ \\
+等壓 & $p$ & $p\,\Delta V = nR\,\Delta T$ & $n\Cv\Delta T$ & $n\Cp\Delta T$ \\
+等溫 & $T$ & $nRT\ln\frac{V_2}{V_1}$ & $0$ & $Q = W$ \\
+絕熱 & 沒有熱交換 & $-\Delta U = n\Cv(T_1 - T_2)$ & $n\Cv\Delta T$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+表中每一行都滿足第一定律 $\Delta U = Q - W$。另外三條常用結果（第 8 章）：
+\begin{equation}
+  \Delta U = n\Cv\,\Delta T \ \ (\text{理想氣體，任何過程}), \qquad \Cp - \Cv = R, \qquad \gamma = \frac{\Cp}{\Cv} .
+  \label{eq:c9-recap-ideal}
+\end{equation}
+\begin{symlist}
+  \Delta U & 內能的改變（\si{J}）；理想氣體的 $U$ 只與 $T$ 有關（第 8 章焦耳自由膨脹），所以任何過程都可用這條式 \\[3pt]
+  \Cv & 定容莫耳熱容（\si{\joule\per\mole\per\kelvin}）；單原子氣體 $\frac{3}{2}R$，雙原子氣體（室溫）$\frac{5}{2}R$（第 6 章） \\[3pt]
+  \Cp & 定壓莫耳熱容；比 $\Cv$ 多 $R$，因為等壓加熱時氣體還要對外做功 \\[3pt]
+  \gamma & 絕熱指數；單原子 $\frac{5}{3} \approx 1.67$，空氣 1.40 \\[3pt]
+  R & 氣體常數 \SI{8.314}{\joule\per\mole\per\kelvin}
+\end{symlist}
+
+對理想氣體還有一個方便的寫法：由 $pV = nRT$，$n\,\Delta T = \frac{\Delta(pV)}{R}$，所以
+\begin{equation}
+  \Delta U = \frac{\Cv}{R}\,\Delta(pV) .
+  \label{eq:c9-dU-pV}
+\end{equation}
+\begin{symlist}
+  \Delta(pV) & 終點的 $pV$ 減去起點的 $pV$（\si{J}）；直接從 $pV$ 圖上讀出兩點的座標相乘即可 \\[3pt]
+  \frac{\Cv}{R} & 單原子氣體 $\frac{3}{2}$，雙原子氣體 $\frac{5}{2}$ \\[3pt]
+  \text{好處} & 不必先算出 $n$ 和 $T$，只要知道各點的 $p$、$V$
+\end{symlist}
+一個實用的單位小技巧：kPa $\times$ L $=$ \SI{1e3}{Pa} $\times$ \SI{1e-3}{\cubic\metre} $=$ \SI{1}{J}。所以 $pV$ 圖用 kPa 和 L 作刻度時，面積的數值直接就是焦耳。
+
+等溫過程的功用到 $\ln$。它在本章會反覆出現，先在這裡重溫。
+
+\begin{mathnote}[數學小提醒：等溫功與 $\ln$（重溫第 8 章）]
+等溫時 $p = \frac{nRT}{V}$，$pV$ 圖上是一條雙曲線。第 8 章（和冊A 第 7、8 章）說明了：$\frac{1}{V}$ 曲線下由 $V_1$ 到 $V_2$ 的面積是 $\ln\frac{V_2}{V_1}$，所以
+\[
+  W_{\text{等溫}} = nRT\ln\frac{V_2}{V_1} .
+\]
+本章要用的 $\ln$ 性質只有三條：
+\begin{enumerate}
+  \item $\ln 1 = 0$；$\ln x > 0$ 當 $x > 1$（膨脹，$W > 0$）；$\ln x < 0$ 當 $x < 1$（壓縮，$W < 0$）。
+  \item $\ln\frac{a}{b} = -\ln\frac{b}{a}$。例如 $\ln\frac{10}{20} = -\ln 2 \approx -0.693$：壓回一半體積所做的功，與膨脹一倍的功大小相同、符號相反。
+  \item 如果 $\ln a = \ln b$，則 $a = b$（$\ln$ 是一直上升的函數，不同的輸入給出不同的輸出）。\S\ref{sec:c9-carnot} 的卡諾推導要用到這一點的「反面」：兩個比值相等，它們的 $\ln$ 就相等。
+\end{enumerate}
+常用數值：$\ln 2 \approx 0.693$，$\ln 3 \approx 1.099$，$\ln 10 \approx 2.303$。計算機上的「ln」鍵就是它（不要按成以 10 為底的「log」鍵）。
+\end{mathnote}
+
+
+\subsection{動機：機器要回到起點}
+
+熱機要不停地運轉，工作物質就必須反覆經歷同一串狀態：膨脹、再被壓回去、再膨脹……
+在 $pV$ 圖上，工作物質的狀態是一個點；過程是一條曲線；一個\textbf{循環}就是一條\textbf{回到起點的封閉曲線}。第 8 章已經初步看到：沿這樣的封閉曲線走一圈，淨功就是它圍住的面積。下面把這一點說清楚，並算出每一段的熱。
+
+\begin{definition}[循環]
+工作物質經過一連串過程後回到原來的狀態（$p$、$V$、$T$ 全部回到起始值），這一串過程叫一個\kw{循環}{cycle}。
+因為內能是狀態函數（第 8 章），一個循環之後
+\[
+  \Delta U_{\text{循環}} = 0, \qquad Q_{\text{淨}} = W_{\text{淨}} .
+\]
+淨吸收的熱等於淨做的功。
+\end{definition}
+
+\subsection{淨功等於圍住的面積}
+
+一個循環通常可以分成「膨脹的一半」和「壓縮的一半」。以圖~\ref{fig:c9-area} 為例：由 A 沿上面的曲線膨脹到 C，再沿下面的曲線壓縮回 A。
+\begin{itemize}
+  \item 膨脹時（上面的路）：$\Delta V > 0$，氣體對外做正功，大小是\textbf{上面曲線下}的面積（圖中 \ding{172}）。
+  \item 壓縮時（下面的路）：$\Delta V < 0$，氣體做負功，大小是\textbf{下面曲線下}的面積（圖中 \ding{173}）。
+  \item 淨功 $=$ \ding{172} $-$ \ding{173} $=$ 兩條曲線\textbf{之間}的面積，也就是循環\textbf{圍住}的面積（圖中 \ding{174}）。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \foreach \x/\ttl/\mode in {0/{\ding{172} 膨脹：$W > 0$}/1, 5.2/{\ding{173} 壓縮：$W < 0$}/2, 10.4/{\ding{174} 淨功 $=$ 圍住的面積}/3} {
+    \begin{scope}[xshift=\x cm]
+      \node[font=\small\bfseries] at (2.0,4.25) {\ttl};
+      \ifnum\mode=1
+        \fill[qmred!25] (0.8,0) -- (0.8,2.6) .. controls (1.6,3.4) and (2.6,2.6) .. (3.6,1.6) -- (3.6,0) -- cycle;
+      \fi
+      \ifnum\mode=2
+        \fill[qmblue!25] (0.8,0) -- (0.8,2.6) .. controls (1.5,1.4) and (2.4,1.0) .. (3.6,1.6) -- (3.6,0) -- cycle;
+      \fi
+      \ifnum\mode=3
+        \fill[qmgreen!30] (0.8,2.6) .. controls (1.6,3.4) and (2.6,2.6) .. (3.6,1.6) .. controls (2.4,1.0) and (1.5,1.4) .. (0.8,2.6) -- cycle;
+      \fi
+      \draw[->, thick] (0,0) -- (4.1,0) node[below] {$V$};
+      \draw[->, thick] (0,0) -- (0,3.7) node[left] {$p$};
+      \draw[very thick, qmred, postaction={decorate}, decoration={markings, mark=at position 0.5 with {\arrow{Stealth}}}]
+        (0.8,2.6) .. controls (1.6,3.4) and (2.6,2.6) .. (3.6,1.6);
+      \draw[very thick, qmblue, postaction={decorate}, decoration={markings, mark=at position 0.5 with {\arrow{Stealth}}}]
+        (3.6,1.6) .. controls (2.4,1.0) and (1.5,1.4) .. (0.8,2.6);
+      \fill (0.8,2.6) circle (1.8pt) node[left] {A};
+      \fill (3.6,1.6) circle (1.8pt) node[right] {C};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{淨功是循環圍住的面積。\ding{172} 沿上面的紅色曲線膨脹，氣體做的正功是紅色面積；
+\ding{173} 沿下面的藍色曲線壓縮，氣體做的負功是藍色面積；\ding{174} 兩者相減，剩下綠色的「圍住的面積」。}
+\label{fig:c9-area}
+\end{figure}
+
+\begin{equation}
+  W_{\text{淨}} = \text{循環在 } pV \text{ 圖上圍住的面積} \quad (\text{順時針時為正}) .
+  \label{eq:c9-net-work-area}
+\end{equation}
+\begin{symlist}
+  W_{\text{淨}} & 一個循環中工作物質對外做的淨功（\si{J}） \\[3pt]
+  \text{面積} & 以 $p$（\si{Pa}）為縱軸、$V$（\si{\cubic\metre}）為橫軸量度，單位 \si{\pascal\cubic\metre} $=$ \si{J} \\[3pt]
+  \text{順時針} & 膨脹走在壓強高的路上、壓縮走在壓強低的路上 $\Rightarrow$ 淨功為正 \\[3pt]
+  \text{來源} & 第 8 章「功 $=$ 曲線下的面積」，把兩段相減
+\end{symlist}
+
+\subsection{順時針是熱機，逆時針是冰箱}
+
+同一條封閉曲線可以朝兩個方向走（圖~\ref{fig:c9-direction}）：
+\begin{itemize}
+  \item \textbf{順時針}：高壓時膨脹、低壓時壓縮。膨脹得到的功多於壓縮付出的功，$W_{\text{淨}} > 0$。這是\textbf{熱機}。
+  \item \textbf{逆時針}：低壓時膨脹、高壓時壓縮。壓縮付出的功多於膨脹得到的功，$W_{\text{淨}} < 0$：外界要對氣體做淨功。
+        這樣的循環把熱由低溫處搬到高溫處，是\textbf{冰箱}或\textbf{熱泵}（\S\ref{sec:c9-fridge}）。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \begin{axis}[name=a1, width=6.6cm, height=5.4cm, axis lines=left, xmin=0, xmax=4.3, ymin=0, ymax=4.0,
+    xtick=\empty, ytick=\empty, xlabel={$V$}, ylabel={$p$}, ylabel style={rotate=-90},
+    title={\textbf{順時針：熱機}}, title style={font=\small}]
+    \fill[qmgreen!25] (axis cs:1,3) rectangle (axis cs:3.4,1.2);
+    \draw[very thick, qmred, -{Stealth[length=3mm]}] (axis cs:1,3) -- (axis cs:2.4,3);
+    \draw[very thick, qmred] (axis cs:2.3,3) -- (axis cs:3.4,3);
+    \draw[very thick, qmred, -{Stealth[length=3mm]}] (axis cs:3.4,3) -- (axis cs:3.4,1.95);
+    \draw[very thick, qmred] (axis cs:3.4,2.0) -- (axis cs:3.4,1.2);
+    \draw[very thick, qmred, -{Stealth[length=3mm]}] (axis cs:3.4,1.2) -- (axis cs:2.0,1.2);
+    \draw[very thick, qmred] (axis cs:2.1,1.2) -- (axis cs:1,1.2);
+    \draw[very thick, qmred, -{Stealth[length=3mm]}] (axis cs:1,1.2) -- (axis cs:1,2.25);
+    \draw[very thick, qmred] (axis cs:1,2.2) -- (axis cs:1,3);
+    \node[font=\small] at (axis cs:2.2,2.1) {$W_{\text{淨}} > 0$};
+  \end{axis}
+  \node[align=center, text width=5.6cm, anchor=north, font=\small] at ($(a1.outer south)+(0,-0.05)$)
+    {高壓時膨脹（上邊向右）\\ 低壓時壓縮（下邊向左）\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{淨輸出功：吸熱多、排熱少}}};
+  \begin{axis}[name=a2, at={($(a1.east)+(1.6cm,0)$)}, anchor=west, width=6.6cm, height=5.4cm, axis lines=left, xmin=0, xmax=4.3, ymin=0, ymax=4.0,
+    xtick=\empty, ytick=\empty, xlabel={$V$}, ylabel={$p$}, ylabel style={rotate=-90},
+    title={\textbf{逆時針：冰箱／熱泵}}, title style={font=\small}]
+    \fill[qmblue!15] (axis cs:1,3) rectangle (axis cs:3.4,1.2);
+    \draw[very thick, qmblue, -{Stealth[length=3mm]}] (axis cs:3.4,3) -- (axis cs:2.0,3);
+    \draw[very thick, qmblue] (axis cs:2.1,3) -- (axis cs:1,3);
+    \draw[very thick, qmblue, -{Stealth[length=3mm]}] (axis cs:1,3) -- (axis cs:1,1.95);
+    \draw[very thick, qmblue] (axis cs:1,2.0) -- (axis cs:1,1.2);
+    \draw[very thick, qmblue, -{Stealth[length=3mm]}] (axis cs:1,1.2) -- (axis cs:2.4,1.2);
+    \draw[very thick, qmblue] (axis cs:2.3,1.2) -- (axis cs:3.4,1.2);
+    \draw[very thick, qmblue, -{Stealth[length=3mm]}] (axis cs:3.4,1.2) -- (axis cs:3.4,2.25);
+    \draw[very thick, qmblue] (axis cs:3.4,2.2) -- (axis cs:3.4,3);
+    \node[font=\small] at (axis cs:2.2,2.1) {$W_{\text{淨}} < 0$};
+  \end{axis}
+  \node[align=center, text width=5.6cm, anchor=north, font=\small] at ($(a2.outer south)+(0,-0.05)$)
+    {低壓時膨脹（下邊向右）\\ 高壓時壓縮（上邊向左）\\[2pt] $\Rightarrow$ \textcolor{qmblue}{\textbf{外界要做功：把熱由冷搬到熱}}};
+\end{tikzpicture}
+\caption{同一個矩形循環的兩個方向。左：順時針，氣體淨對外做功，是熱機。右：逆時針，外界淨對氣體做功，是冰箱或熱泵。
+兩者圍住的面積相同，淨功大小相同，符號相反。}
+\label{fig:c9-direction}
+\end{figure}
+
+\paragraph{小心：方向的說法依賴座標軸。}
+「順時針 $=$ 熱機」只在\textbf{橫軸是 $V$、縱軸是 $p$} 時成立（本冊一律這樣畫）。如果有人把軸對調（橫軸 $p$、縱軸 $V$），
+同一個熱機循環看起來就變成逆時針。判斷的根本是：\textbf{膨脹時的壓強是否高於壓縮時的壓強。}
+
+\subsection{從 \texorpdfstring{$pV$}{pV} 圖看：為什麼熱機一定要排熱？}
+
+現在我們可以回答 \S\ref{sec:c9-engine} 留下的問題的「一半」。假設氣體由 A 膨脹到 C，對外做了功。怎樣回到 A？
+\begin{enumerate}
+  \item \textbf{沿原路壓回去}（圖~\ref{fig:c9-why-reject} 左）：壓縮所需的功剛好等於膨脹得到的功，淨功為零——白做。
+  \item \textbf{沿壓強較低的路壓回去}（圖~\ref{fig:c9-why-reject} 右）：壓縮所需的功較少，淨功為正。
+        但在同一個體積下壓強較低，由 $pV = nRT$，溫度也較低——氣體在回程中必須\textbf{比去程冷}。
+        要令它變冷，就要把熱\textbf{排走}。
+\end{enumerate}
+結論：\textbf{要有淨功，回程必須比去程冷；要變冷，必須排熱。}這就是 $\Qc > 0$ 的直觀理由。
+\S\ref{sec:c9-second} 會把這個觀察提升為一條普遍定律，不管用什麼工作物質、什麼路徑都成立。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \begin{axis}[name=b1, width=6.6cm, height=5.4cm, axis lines=left, xmin=0, xmax=4.4, ymin=0, ymax=4.0,
+    xtick=\empty, ytick=\empty, xlabel={$V$}, ylabel={$p$}, ylabel style={rotate=-90},
+    title={\textbf{沿原路回去}}, title style={font=\small}]
+    \addplot[very thick, qmred, domain=1:3.6, samples=40] {3.2/x};
+    \addplot[thick, qmblue, dashed, domain=1:3.6, samples=40] {3.2/x+0.06};
+    \node[qmred, anchor=south west, font=\scriptsize] at (axis cs:1.9,1.75) {去程};
+    \node[qmblue, anchor=north east, font=\scriptsize] at (axis cs:1.75,1.72) {回程};
+    \fill (axis cs:1,3.2) circle (1.8pt); \node[anchor=south west] at (axis cs:1,3.2) {A};
+    \fill (axis cs:3.6,0.889) circle (1.8pt); \node[anchor=south west] at (axis cs:3.6,0.9) {C};
+  \end{axis}
+  \node[align=center, text width=5.6cm, anchor=north, font=\small] at ($(b1.outer south)+(0,-0.05)$)
+    {壓縮功 $=$ 膨脹功\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{淨功 $= 0$，白做}}};
+  \begin{axis}[name=b2, at={($(b1.east)+(1.6cm,0)$)}, anchor=west, width=6.6cm, height=5.4cm, axis lines=left, xmin=0, xmax=4.4, ymin=0, ymax=4.0,
+    xtick=\empty, ytick=\empty, xlabel={$V$}, ylabel={$p$}, ylabel style={rotate=-90},
+    title={\textbf{沿較低壓的路回去}}, title style={font=\small}]
+    \fill[qmgreen!25] plot[domain=1:3.6, samples=30] (\x,{3.2/\x}) -- plot[domain=3.6:1, samples=30] (\x,{0.889*(3.6/\x)^0.55}) -- cycle;
+    \addplot[very thick, qmred, domain=1:3.6, samples=40] {3.2/x};
+    \addplot[very thick, qmblue, domain=1:3.6, samples=40] {0.889*(3.6/x)^0.55};
+    \fill (axis cs:1,3.2) circle (1.8pt); \node[anchor=south west] at (axis cs:1,3.2) {A};
+    \fill (axis cs:3.6,0.889) circle (1.8pt); \node[anchor=south west] at (axis cs:3.6,0.9) {C};
+    \node[qmblue, font=\scriptsize, align=center] at (axis cs:2.45,0.5) {回程：同體積下壓強低\\ $\Rightarrow$ 溫度低 $\Rightarrow$ 要排熱};
+  \end{axis}
+  \node[align=center, text width=5.6cm, anchor=north, font=\small] at ($(b2.outer south)+(0,-0.05)$)
+    {壓縮功 $<$ 膨脹功\\[2pt] $\Rightarrow$ \textcolor{qmgreen!60!black}{\textbf{淨功 $> 0$，但回程要較冷}}};
+\end{tikzpicture}
+\caption{為什麼熱機要排熱。左：沿原路壓回去（藍色虛線，為了看得清楚稍為畫高了一點），壓縮功等於膨脹功，淨功為零。
+右：沿壓強較低的藍色路徑回去，淨功是綠色面積；但在同一體積下壓強較低，就是溫度較低——回程時氣體必須被冷卻，也就是必須排熱。}
+\label{fig:c9-why-reject}
+\end{figure}
+
+\subsection{判斷方法：逐段列表法}
+
+\begin{keyidea}[逐段列表法]
+給你一個由幾段基本過程組成的循環，依次做五件事：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{標點}：在 $pV$ 圖上標出每個轉角 A、B、C……的 $p$、$V$（需要時用 $pV = nRT$ 求 $T$）。
+  \item[\ding{173}] \textbf{認過程}：每一段是等容、等壓、等溫還是絕熱？
+  \item[\ding{174}] \textbf{填表}：每一段算 $W$（面積或公式）、$\Delta U$（用 $n\Cv\Delta T$ 或 $\frac{\Cv}{R}\Delta(pV)$），再由 $Q = \Delta U + W$ 得 $Q$。
+  \item[\ding{175}] \textbf{對數}：$\Delta U$ 一欄加起來必須是 0；$Q$ 一欄的和必須等於 $W$ 一欄的和，也等於圍住的面積。
+  \item[\ding{176}] \textbf{算效率}：$\Qh$ $=$ 所有 $Q > 0$ 的部分之和，$\Qc$ $=$ 所有 $Q < 0$ 的部分之和的大小，$\eta = \frac{W_{\text{淨}}}{\Qh}$。
+\end{enumerate}
+口訣：\textbf{一段一行，三欄對數；正熱相加，才是 $\Qh$。}
+\end{keyidea}
+
+下面用三個由淺入深的例子套用這個方法（圖~\ref{fig:c9-three-cycles}）：矩形循環、三角形循環、含等溫段的斯特林循環。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  % rectangle
+  \begin{axis}[name=c1, width=5.6cm, height=5.0cm, axis lines=left, xmin=0, xmax=3.8, ymin=0, ymax=3.8,
+    xtick={1,3}, ytick={1,3}, xlabel={$V$（L）}, ylabel={$p$（\num{e5} Pa）}, ylabel style={font=\scriptsize}, xlabel style={font=\scriptsize},
+    title={\textbf{例一：矩形循環}}, title style={font=\small}, tick label style={font=\scriptsize}]
+    \fill[qmgreen!20] (axis cs:1,1) rectangle (axis cs:3,3);
+    \draw[very thick, qmred] (axis cs:1,1) -- (axis cs:1,3) -- (axis cs:3,3) -- (axis cs:3,1) -- cycle;
+    \node[anchor=east, font=\scriptsize] at (axis cs:1,1) {A};
+    \node[anchor=east, font=\scriptsize] at (axis cs:1,3) {B};
+    \node[anchor=west, font=\scriptsize] at (axis cs:3,3) {C};
+    \node[anchor=west, font=\scriptsize] at (axis cs:3,1) {D};
+  \end{axis}
+  \node[align=center, text width=4.8cm, anchor=north, font=\small] at ($(c1.outer south)+(0,-0.05)$)
+    {兩段等容、兩段等壓\\ $W_{\text{淨}} = \SI{400}{J}$\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{$\eta \approx 22\%$}}};
+  % triangle
+  \begin{axis}[name=c2, at={($(c1.east)+(0.7cm,0)$)}, anchor=west, width=5.6cm, height=5.0cm, axis lines=left, xmin=0, xmax=3.8, ymin=0, ymax=380,
+    xtick={1,3}, ytick={100,300}, xlabel={$V$（L）}, ylabel={$p$（kPa）}, ylabel style={font=\scriptsize}, xlabel style={font=\scriptsize},
+    title={\textbf{例二：三角形循環}}, title style={font=\small}, tick label style={font=\scriptsize}]
+    \fill[qmgreen!20] (axis cs:1,100) -- (axis cs:1,300) -- (axis cs:3,100) -- cycle;
+    \draw[very thick, qmorange] (axis cs:1,100) -- (axis cs:1,300) -- (axis cs:3,100) -- cycle;
+    \node[anchor=east, font=\scriptsize] at (axis cs:1,100) {A};
+    \node[anchor=east, font=\scriptsize] at (axis cs:1,300) {B};
+    \node[anchor=west, font=\scriptsize] at (axis cs:3,100) {C};
+  \end{axis}
+  \node[align=center, text width=4.8cm, anchor=north, font=\small] at ($(c2.outer south)+(0,-0.05)$)
+    {等容、斜線、等壓\\ $W_{\text{淨}} = \SI{200}{J}$\\[2pt] $\Rightarrow$ \textcolor{qmorange}{\textbf{斜線段要小心}}};
+  % stirling
+  \begin{axis}[name=c3, at={($(c2.east)+(0.7cm,0)$)}, anchor=west, width=5.6cm, height=5.0cm, axis lines=left, xmin=0, xmax=25, ymin=0, ymax=3.8,
+    xtick={10,20}, ytick={1,2,3}, xlabel={$V$（L）}, ylabel={$p$（\num{e5} Pa）}, ylabel style={font=\scriptsize}, xlabel style={font=\scriptsize},
+    title={\textbf{例三：斯特林循環}}, title style={font=\small}, tick label style={font=\scriptsize}]
+    \fill[qmgreen!20] plot[domain=10:20, samples=30] (\x,{33.256/\x}) -- plot[domain=20:10, samples=30] (\x,{24.942/\x}) -- cycle;
+    \addplot[very thick, qmteal, domain=10:20, samples=40] {33.256/x};
+    \addplot[very thick, qmteal, domain=10:20, samples=40] {24.942/x};
+    \draw[very thick, qmteal] (axis cs:10,3.3256) -- (axis cs:10,2.4942);
+    \draw[very thick, qmteal] (axis cs:20,1.6628) -- (axis cs:20,1.2471);
+    \node[anchor=east, font=\scriptsize] at (axis cs:10,3.33) {A};
+    \node[anchor=west, font=\scriptsize] at (axis cs:20,1.66) {B};
+    \node[anchor=west, font=\scriptsize] at (axis cs:20,1.20) {C};
+    \node[anchor=east, font=\scriptsize] at (axis cs:10,2.49) {D};
+  \end{axis}
+  \node[align=center, text width=4.8cm, anchor=north, font=\small] at ($(c3.outer south)+(0,-0.05)$)
+    {兩段等溫、兩段等容\\ $W_{\text{淨}} \approx \SI{576}{J}$\\[2pt] $\Rightarrow$ \textcolor{qmteal}{\textbf{$\eta$ 取決於有沒有回熱器}}};
+\end{tikzpicture}
+\caption{逐段列表法的三個例子。例一只有等容和等壓，每段都可以直接算；例二有一段斜線，淨功容易算，但「吸收了多少熱」要小心；
+例三含兩段等溫線，要用第 8 章的 $nRT\ln\frac{V_2}{V_1}$。三者都順時針，都是熱機。}
+\label{fig:c9-three-cycles}
+\end{figure}
+
+\begin{example}[例一：矩形循環]
+$0.0401$ mol 單原子理想氣體經歷圖~\ref{fig:c9-three-cycles} 例一的循環：
+A（\SI{1.00e5}{Pa}，\SI{1.00}{L}）$\to$ B（\SI{3.00e5}{Pa}，\SI{1.00}{L}）$\to$ C（\SI{3.00e5}{Pa}，\SI{3.00}{L}）$\to$ D（\SI{1.00e5}{Pa}，\SI{3.00}{L}）$\to$ A。
+(a) 用逐段列表法求每段的 $W$、$\Delta U$、$Q$。(b) 求效率。(c) 求四個轉角的溫度。
+\par\noindent\textbf{解：}
+\ding{172} 標點：各點的 $pV$（kPa $\times$ L $=$ J）：A 100，B 300，C 900，D 300。
+\ding{173} 認過程：AB 等容、BC 等壓、CD 等容、DA 等壓。
+\ding{174} 填表（單原子 $\frac{\Cv}{R} = \frac{3}{2}$，$\Delta U = \frac{3}{2}\Delta(pV)$）：
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}lllrrr@{}}
+\toprule
+段 & 過程 & $W$ 的算法 & $W$（J） & $\Delta U$（J） & $Q$（J） \\
+\midrule
+AB & 等容升壓 & $\Delta V = 0$ & 0 & $\frac{3}{2}(300 - 100) = 300$ & $+300$ \\
+BC & 等壓膨脹 & $300 \times 2$ & $+600$ & $\frac{3}{2}(900 - 300) = 900$ & $+1500$ \\
+CD & 等容降壓 & $\Delta V = 0$ & 0 & $\frac{3}{2}(300 - 900) = -900$ & $-900$ \\
+DA & 等壓壓縮 & $100 \times (-2)$ & $-200$ & $\frac{3}{2}(100 - 300) = -300$ & $-500$ \\
+\midrule
+總和 & & & $+400$ & $0$ & $+400$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\ding{175} 對數：$\Delta U$ 總和為 0 $\checkmark$；$Q$ 總和 $=$ $W$ 總和 $=$ \SI{400}{J} $=$ 矩形面積 $(\SI{2.00e5}{Pa}) \times (\SI{2.00e-3}{\cubic\metre})$ $\checkmark$。
+\end{example}
+\addtocounter{tcb@cnt@example}{-1}
+\begin{example}[例一：矩形循環（續）]
+
+\par\noindent(b) \ding{176} 吸熱的段：AB 和 BC，$\Qh = 300 + 1500 = \SI{1800}{J}$；放熱的段：CD 和 DA，$\Qc = 900 + 500 = \SI{1400}{J}$。
+$\eta = \frac{400}{1800} \approx 22.2\%$。驗算 $\Qh - \Qc = 400 = W$ $\checkmark$。
+
+\vspace{4pt}(c) $T = \frac{pV}{nR}$，$nR = 0.0401 \times 8.314 \approx \SI{0.3334}{\joule\per\kelvin}$：
+$T_{\mathrm A} = \frac{100}{0.3334} \approx \SI{300}{K}$，$T_{\mathrm B} = T_{\mathrm D} \approx \SI{900}{K}$，$T_{\mathrm C} \approx \SI{2700}{K}$。
+\begin{symlist}
+  \Qh & 只把 $Q > 0$ 的段加起來，不是把 $Q$ 一欄全部加起來（那是 $W_{\text{淨}}$） \\[3pt]
+  T_{\mathrm C} & 循環中的最高溫度 \SI{2700}{K}；最低溫度 $T_{\mathrm A} = \SI{300}{K}$
+\end{symlist}
+\textbf{意義：}這個循環的溫度在 \SI{300}{K} 至 \SI{2700}{K} 之間，差距很大，效率卻只有 22\%。
+\S\ref{sec:c9-carnot} 會證明，在同樣兩個溫度之間，最好的熱機效率可達 $1 - \frac{300}{2700} \approx 89\%$。
+矩形循環效率低，是因為它在很多\textbf{不是最高溫}的時候吸熱（例如 AB 段由 300 K 開始加熱），又在很多\textbf{不是最低溫}的時候排熱。
+\hfill$\square$
+\end{example}
+
+\begin{example}[例二：三角形循環]
+單原子理想氣體經歷圖~\ref{fig:c9-three-cycles} 例二的循環：A（\SI{100}{kPa}，\SI{1.0}{L}）$\to$ B（\SI{300}{kPa}，\SI{1.0}{L}）等容；
+B $\to$ C（\SI{100}{kPa}，\SI{3.0}{L}）沿 $pV$ 圖上的直線；C $\to$ A 等壓。求每段的 $W$、$\Delta U$、$Q$，以及效率。
+\par\noindent\textbf{解：}
+各點的 $pV$：A 100 J，B 300 J，C 300 J。
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}lllrrr@{}}
+\toprule
+段 & 過程 & $W$ 的算法 & $W$（J） & $\Delta U$（J） & $Q$（J） \\
+\midrule
+AB & 等容 & $\Delta V = 0$ & 0 & $\frac{3}{2}(300 - 100) = 300$ & $+300$ \\
+BC & 直線 & 梯形 $\frac{300 + 100}{2} \times 2$ & $+400$ & $\frac{3}{2}(300 - 300) = 0$ & $+400$ \\
+CA & 等壓壓縮 & $100 \times (-2)$ & $-200$ & $\frac{3}{2}(100 - 300) = -300$ & $-500$ \\
+\midrule
+總和 & & & $+200$ & $0$ & $+200$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+淨功 \SI{200}{J} $=$ 三角形面積 $\frac{1}{2} \times \SI{2.0}{L} \times \SI{200}{kPa}$ $\checkmark$。
+
+\textbf{陷阱：}如果照表把「$Q > 0$ 的段」加起來，得 $\Qh = 300 + 400 = \SI{700}{J}$，$\eta \approx 28.6\%$。但這是\textbf{錯的}！
+BC 段的 $Q = +400$ 只是這一段的\textbf{淨}熱。沿着斜線，氣體的溫度先升後降（B 和 C 的 $pV$ 相同，中間的 $pV$ 較大），
+後半段其實在\textbf{放熱}。$\Qh$ 應該是真正「流入」的熱，不能讓同一段中的吸熱和放熱先互相抵消。
+下面的選讀部分會找出轉折點（$V = \SI{2.5}{L}$），結果是：BC 段前半吸熱 \SI{450}{J}、後半放熱 \SI{50}{J}，所以正確的 $\Qh = 300 + 450 = \SI{750}{J}$，$\eta = \frac{200}{750} \approx 26.7\%$。\hfill$\square$
+\end{example}
+
+\paragraph{（選讀）三角形循環的轉折點。}直線的方程是 $p = 400 - 100V$（$p$ 以 kPa、$V$ 以 L 計）。沿線走一小步 $\Delta V$：
+\begin{itemize}
+  \item 功：$\Delta W \approx p\,\Delta V = (400 - 100V)\Delta V$；
+  \item $pV = 400V - 100V^2$，所以 $\Delta(pV) = 400\Delta V - 100\left[(V + \Delta V)^2 - V^2\right] = (400 - 200V)\Delta V - 100(\Delta V)^2$。
+        $\Delta V$ 很小時，$(\Delta V)^2$ 小得多，可以略去：$\Delta(pV) \approx (400 - 200V)\Delta V$；
+  \item 熱：$\Delta Q = \frac{3}{2}\Delta(pV) + \Delta W \approx (1000 - 400V)\Delta V$。
+\end{itemize}
+$1000 - 400V > 0$ 即 $V < \SI{2.5}{L}$：由 \SI{1.0}{L} 到 \SI{2.5}{L} 吸熱，由 \SI{2.5}{L} 到 \SI{3.0}{L} 放熱。
+把「每單位體積的熱」$1000 - 400V$ 畫成對 $V$ 的直線，熱就是線下的面積（兩個三角形）：
+吸熱 $\frac{1}{2} \times 1.5 \times 600 = \SI{450}{J}$，放熱 $\frac{1}{2} \times 0.5 \times 200 = \SI{50}{J}$（淨 $450 - 50 = 400$ $\checkmark$）。
+
+所以正確的 $\Qh = 300 + 450 = \SI{750}{J}$，$\Qc = 50 + 500 = \SI{550}{J}$，$\eta = \frac{200}{750} \approx 26.7\%$。
+\begin{symlist}
+  \Delta Q & 沿斜線走一小步時吸收的熱（\si{J}）；正負會在 $V = \SI{2.5}{L}$ 處轉變 \\[3pt]
+  1000 - 400V & 每增加 \SI{1}{L} 體積所吸收的熱（\si{\joule\per\litre}） \\[3pt]
+  \Qh & 真正流入的熱：AB 的 300 J 加上 BC 前半的 450 J
+\end{symlist}
+
+
+\conceptcard{循環與淨功}{cycle and net work}
+{工作物質回到起點的一串過程。$\Delta U = 0$，淨吸熱 $=$ 淨功 $=$ $pV$ 圖上圍住的面積；順時針為正（熱機），逆時針為負（冰箱）。}
+{矩形循環（例一）淨功 \SI{400}{J}；斯特林循環（例三）淨功 \SI{576}{J}；汽車引擎每秒完成數十個循環。}
+{工程師用「指示圖」（indicator diagram）量度引擎：在汽缸上裝壓強計和位移計，畫出真實的 $pV$ 循環，量圍住的面積就知道每個循環的功。
+這個方法由瓦特的助手在十八世紀末發明，今天仍用在船用柴油機的保養中。}
+{\textbf{單車的踏板}：腳踏下去（膨脹）時用力大，提起來（壓縮）時用力小，一圈下來淨做正功。如果上下用力一樣，單車就不會前進。}
+
+\begin{physmeaning}[物理意義：面積與方向]
+\textbf{1. 為什麼重要。}$pV$ 圖把一個看不見的過程變成一幅看得見的圖：圍住的面積就是每個循環的功，一眼就可以比較不同設計。
+
+\textbf{2. 接近理想的例子。}有回熱器的斯特林引擎：熱交換只在兩個溫度進行，效率接近極限。
+
+\textbf{3. 偏離理想的例子。}矩形循環：在很大的溫度範圍內逐漸吸熱和排熱，效率遠低於同溫度範圍的極限。
+
+\textbf{4. 科技應用。}真實引擎的「指示圖」、壓縮機的設計、判斷一個循環是熱機還是熱泵（看方向）。
+\end{physmeaning}
+
+\begin{example}[例三：斯特林循環]
+\SI{1.00}{mol} 空氣（當作雙原子理想氣體，$\Cv = \frac{5}{2}R$）經歷圖~\ref{fig:c9-three-cycles} 例三的循環：
+A $\to$ B：在 \SI{400}{K} 等溫由 \SI{10.0}{L} 膨脹到 \SI{20.0}{L}；B $\to$ C：等容冷卻到 \SI{300}{K}；
+C $\to$ D：在 \SI{300}{K} 等溫壓縮回 \SI{10.0}{L}；D $\to$ A：等容加熱回 \SI{400}{K}。
+(a) 逐段列表；(b) 求效率；(c) 若 BC 段放出的熱被一個「回熱器」暫存起來，再在 DA 段交還給氣體，效率變成多少？
+\begin{solution}
+(a) 等溫段用 $W = nRT\ln\frac{V_2}{V_1}$，等容段用 $Q = n\Cv\Delta T$，$n\Cv = 2.5 \times 8.314 = \SI{20.79}{\joule\per\kelvin}$：
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}lllrrr@{}}
+\toprule
+段 & 過程 & 算法 & $W$（J） & $\Delta U$（J） & $Q$（J） \\
+\midrule
+AB & 等溫 \SI{400}{K} & $8.314 \times 400 \times \ln 2$ & $+2305$ & 0 & $+2305$ \\
+BC & 等容 & $20.79 \times (300 - 400)$ & 0 & $-2079$ & $-2079$ \\
+CD & 等溫 \SI{300}{K} & $8.314 \times 300 \times \ln\frac{1}{2}$ & $-1729$ & 0 & $-1729$ \\
+DA & 等容 & $20.79 \times (400 - 300)$ & 0 & $+2079$ & $+2079$ \\
+\midrule
+總和 & & & $+576$ & 0 & $+576$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+淨功 $= nR(\Th - \Tc)\ln 2 = 8.314 \times 100 \times 0.693 \approx \SI{576}{J}$。
+
+\vspace{4pt}(b) $\Qh = 2305 + 2079 = \SI{4384}{J}$，$\eta = \frac{576}{4384} \approx 13.1\%$。
+
+(c) 有回熱器時，DA 段所需的 \SI{2079}{J} 由回熱器「歸還」，不必由高溫熱庫提供；BC 段放出的熱也不排到低溫熱庫。
+於是 $\Qh = \SI{2305}{J}$（只有 AB 段），$\Qc = \SI{1729}{J}$（只有 CD 段），$\eta = \frac{576}{2305} = 25.0\%$。
+\begin{symlist}
+  \ln 2 & 由 \SI{10}{L} 到 \SI{20}{L}，體積比 2 \\[3pt]
+  \text{回熱器} & 一塊多孔的金屬網：熱氣流過時把熱留在網中，冷氣反向流過時把熱取回 \\[3pt]
+  25.0\% & 剛好等於 $1 - \frac{300}{400}$——\S\ref{sec:c9-carnot} 的卡諾效率！
+\end{symlist}
+\textbf{意義：}有理想回熱器的斯特林循環，效率等於同樣兩個溫度之間的卡諾效率。原因是：它所有與外界熱庫交換的熱，都在最高溫或最低溫時進行。
+這正是 \S\ref{sec:c9-carnot} 的關鍵思想。\kw{斯特林引擎}{Stirling engine}由蘇格蘭牧師斯特林在 1816 年發明，今天用在潛艇的靜音動力、太陽能碟式發電等場合。
+\end{solution}
+\end{example}
+
+\textbf{連回前面的結果：}三個例子都只用了第 8 章的表（本節開頭）和「循環 $\Delta U = 0$」。例一的最高最低溫度、例三的回熱器，
+都指向同一個問題：\textbf{熱在什麼溫度下進出，決定了效率。}
+
+\textbf{生活類比：}逐段列表法就像\textbf{整理一次旅行的每日開支}：每天一行，記下「收入」（吸熱）、「支出」（做功）和「錢包的改變」（$\Delta U$）。
+回到家時錢包的餘額與出發時一樣（$\Delta U$ 總和為 0），所以總收入必然等於總支出。
+但要算「總收入」時要小心：如果某天早上收了 \SI{450}{元}、晚上付了 \SI{50}{元}，那天的收入是 450，不是 400——這就是三角形循環的陷阱。
+
+
+
+
+
+\begin{simplebox}
+氣體在 $pV$ 圖上繞一圈回到原點：膨脹時如果壓強高、壓縮時壓強低，一圈下來就淨賺了功，賺多少就看那個圈有多大。
+要壓縮時壓強低，氣體就要先冷下來，所以熱機一定要把一些熱倒掉。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「淨功就是膨脹那一段的功」]
+\textbf{不是。}膨脹段的功（圖~\ref{fig:c9-area} \ding{172}）只是毛收入；壓縮段要付出功（\ding{173}）。淨功是兩者之差，即圍住的面積。
+例一中膨脹段 BC 做了 \SI{600}{J}，但淨功只有 \SI{400}{J}。
+\textbf{正確說法：}淨功 $=$ 圍住的面積 $=$ 所有段的 $W$ 之和（連正負號）。
+\end{think}
+
+\begin{think}[常見誤解二：「$\Qh$ 就是所有正的 $Q$ 相加，每段只看一次」]
+\textbf{對等容、等壓、等溫、絕熱段是對的，對斜線或曲線段不一定。}在同一段中，氣體可能先吸熱後放熱（例二的 BC 段）。
+$\Qh$ 是\textbf{真正流入}的熱，必須把吸熱和放熱分開計。
+\textbf{正確說法：}先確認每一段中 $Q$ 的正負是否不變；如有轉折點，要把段分開。
+\end{think}
+
+\begin{think}[常見誤解三：「氣體回到起點，所以 $Q = 0$、$W = 0$」]
+\textbf{混淆了狀態函數與路徑量。}回到起點只保證\textbf{狀態函數}（$p$、$V$、$T$、$U$）不變，$\Delta U = 0$。
+$Q$ 和 $W$ 是路徑量（第 8 章），繞一圈之後一般不是零——否則熱機根本做不了功！
+\textbf{正確說法：}循環中 $\Delta U = 0$，但 $Q_{\text{淨}} = W_{\text{淨}} \neq 0$。
+\end{think}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 循環：回到起點，$\Delta U = 0$，$Q_{\text{淨}} = W_{\text{淨}}$。
+  \item $W_{\text{淨}}$ $=$ $pV$ 圖圍住的面積；順時針（$V$ 橫軸、$p$ 縱軸）$=$ 熱機，逆時針 $=$ 冰箱／熱泵。
+  \item 要有淨功，回程壓強要低 $\Rightarrow$ 溫度要低 $\Rightarrow$ 要排熱。
+  \item 判斷方法：逐段列表法——一段一行，三欄對數；$\Qh$ 只加真正流入的熱。
+  \item 理想氣體好用的式子：$\Delta U = \frac{\Cv}{R}\Delta(pV)$；kPa $\times$ L $=$ J。
+\end{itemize}
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{奧托循環與狄塞爾循環}
+\label{sec:c9-otto}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節學會了在 $pV$ 圖上一段一段地計算循環。本節把這套方法用在身邊最常見的熱機上：汽車的汽油引擎和貨車、巴士、輪船的柴油引擎。
+我們會用第 8 章的絕熱關係 $TV^{\gamma - 1}$ = 常數，一步一步推導出汽油引擎的理論效率只由一個數字決定——\textbf{壓縮比}。
+這個結果解釋了汽車工程一百多年來的一個主題：怎樣把壓縮比提高，又不令引擎「爆震」。
+\end{bridge}
+
+\subsection{動機：汽車引擎裏面發生什麼事？}
+
+一部普通私家車的汽油引擎有四個汽缸，每個汽缸中有一個活塞上下運動，經連桿推動曲軸旋轉。
+在每分鐘兩三千轉的轉速下，每個汽缸每秒要完成十幾到二十幾個循環。在這樣短的時間內，汽缸內的氣體被壓縮、點燃、膨脹、排出。
+如果用上一節的方法分析這個循環，效率由什麼決定？怎樣才能提高？
+
+\begin{history}[奧托與四衝程引擎]
+1876 年，德國工程師\kw{奧托}{Nikolaus Otto}造出了第一部實用的\kw{四衝程引擎}{four-stroke engine}。它的關鍵是：
+燃料與空氣的混合物先被\textbf{壓縮}，然後才點火。之前的內燃機不壓縮就點火，效率只有幾個百分點；奧托的引擎一下子提高到十幾個百分點。
+（其實法國工程師德羅夏在 1862 年已經在理論上提出四衝程原理，但沒有造出引擎。）
+今天幾乎所有汽油汽車、電單車、割草機的引擎，仍然按照奧托的四衝程原理運轉。
+1890 年代，另一位德國工程師\kw{狄塞爾}{Rudolf Diesel}設計了一種只壓縮空氣、靠高溫自燃的引擎，就是今天的柴油機。
+\end{history}
+
+\subsection{四衝程引擎}
+
+一個\kw{衝程}{stroke}是活塞由一端移到另一端的一次運動。四衝程引擎每個循環有四個衝程（圖~\ref{fig:c9-four-stroke}），曲軸轉兩圈：
+\begin{enumerate}
+  \item \textbf{進氣衝程}：進氣閥打開，活塞向下，吸入汽油與空氣的混合物。
+  \item \textbf{壓縮衝程}：兩個閥都關閉，活塞向上，把混合物壓縮到原來體積的約 $\frac{1}{10}$。壓縮很快，幾乎沒有時間與汽缸壁交換熱——近似\textbf{絕熱}。
+  \item \textbf{動力衝程}：活塞到達頂端時，火花塞點火，混合物在極短時間內燃燒，壓強和溫度急升（活塞幾乎來不及移動——近似\textbf{等容}加熱）；
+        然後高溫高壓的燃氣推動活塞向下，對外做功（近似\textbf{絕熱}膨脹）。
+  \item \textbf{排氣衝程}：排氣閥打開，燃氣的壓強驟降到接近大氣壓（近似\textbf{等容}放熱）；活塞向上把廢氣推出。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \x/\ttl/\py/\inopen/\exopen/\gc/\nt in {
+      0/{\ding{172} 進氣}/0.9/1/0/qmblue!12/{進氣閥開},
+      3.9/{\ding{173} 壓縮}/2.7/0/0/qmblue!30/{兩閥關閉},
+      7.8/{\ding{174} 動力}/0.9/0/0/qmorange!35/{點火後膨脹},
+      11.7/{\ding{175} 排氣}/2.7/0/1/qmgray!25/{排氣閥開}} {
+    \begin{scope}[xshift=\x cm]
+      \node[font=\small\bfseries] at (1.5,5.1) {\ttl};
+      % cylinder walls
+      \draw[thick] (0.6,0.2) -- (0.6,4.0) -- (1.1,4.0);
+      \draw[thick] (2.4,0.2) -- (2.4,4.0) -- (1.9,4.0);
+      % gas
+      \fill[\gc] (0.62,\py+0.35) rectangle (2.38,3.98);
+      % piston
+      \draw[thick, fill=qmgray!60] (0.62,\py) rectangle (2.38,\py+0.35);
+      \draw[very thick] (1.5,\py) -- (1.5,0.0);
+      % valves
+      \ifnum\inopen=1
+        \draw[very thick, qmteal] (0.95,3.75) -- (1.25,3.75); \draw[thick, qmteal] (1.1,3.75) -- (1.1,4.5);
+        \draw[->, thick, qmteal] (0.9,4.7) -- (1.05,4.05);
+      \else
+        \draw[very thick, qmteal] (0.95,4.0) -- (1.25,4.0); \draw[thick, qmteal] (1.1,4.0) -- (1.1,4.5);
+      \fi
+      \ifnum\exopen=1
+        \draw[very thick, qmred] (1.75,3.75) -- (2.05,3.75); \draw[thick, qmred] (1.9,3.75) -- (1.9,4.5);
+        \draw[->, thick, qmred] (1.95,4.05) -- (2.15,4.7);
+      \else
+        \draw[very thick, qmred] (1.75,4.0) -- (2.05,4.0); \draw[thick, qmred] (1.9,4.0) -- (1.9,4.5);
+      \fi
+      % spark plug
+      \draw[thick] (1.5,4.0) -- (1.5,4.4);
+      \node[font=\scriptsize, align=center] at (1.5,-0.45) {\nt};
+    \end{scope}
+  }
+  % motion arrows
+  \draw[->, very thick, qmpurple] (2.75,3.2) -- (2.75,1.6);
+  \draw[->, very thick, qmpurple] (6.65,1.6) -- (6.65,3.2);
+  \draw[->, very thick, qmpurple] (10.55,3.2) -- (10.55,1.6);
+  \draw[->, very thick, qmpurple] (14.45,1.6) -- (14.45,3.2);
+  % spark
+  \node[qmorange, font=\large] at (9.3,3.65) {\ding{80}};
+  % labels
+  \node[font=\scriptsize, qmteal, anchor=east] at (0.55,4.35) {進氣閥};
+  \node[font=\scriptsize, qmred, anchor=west] at (14.15,4.35) {排氣閥};
+  \node[font=\scriptsize, anchor=south] at (5.4,4.4) {火花塞};
+  % stage descriptions
+  \node[font=\scriptsize, align=center, text width=3.4cm] at (1.5,-1.2) {吸入混合物\\（不屬於理想循環）};
+  \node[font=\scriptsize, align=center, text width=3.4cm] at (5.4,-1.2) {1 $\to$ 2：絕熱壓縮};
+  \node[font=\scriptsize, align=center, text width=3.4cm] at (9.3,-1.2) {2 $\to$ 3：等容加熱\\ 3 $\to$ 4：絕熱膨脹};
+  \node[font=\scriptsize, align=center, text width=3.4cm] at (13.2,-1.2) {4 $\to$ 1：等容放熱\\ 再推出廢氣};
+\end{tikzpicture}
+\caption{四衝程汽油引擎。紫色箭頭是活塞的運動方向。\ding{172} 進氣：活塞下行，吸入混合物；\ding{173} 壓縮：兩閥關閉，活塞上行；
+\ding{174} 動力：火花塞點火，燃氣推動活塞下行（唯一對外做功的衝程）；\ding{175} 排氣：活塞上行推出廢氣。
+下方的文字是每個衝程在理想奧托循環中對應的段。}
+\label{fig:c9-four-stroke}
+\end{figure}
+
+\subsection{理想化：空氣標準奧托循環}
+
+真實引擎中的氣體成分會改變（燃燒前是汽油與空氣，燃燒後是二氧化碳和水蒸氣），而且每個循環都換一次氣。
+為了能用第 8 章的公式計算，工程師把它理想化成\kw{空氣標準奧托循環}{air-standard Otto cycle}：
+\begin{itemize}
+  \item 工作物質始終是固定份量的空氣，當作理想氣體（$\gamma = 1.40$）；
+  \item 燃燒改成「由外面加熱」，排氣改成「向外面放熱」，氣體不離開汽缸；
+  \item 所有過程都是準靜態的，沒有摩擦。
+\end{itemize}
+於是循環由四段組成（圖~\ref{fig:c9-otto-pv}）：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+段 & 過程 & 對應的真實事件 & 熱與功 \\
+\midrule
+1 $\to$ 2 & 絕熱壓縮 & 壓縮衝程 & $Q = 0$，外界做功，溫度升高 \\
+2 $\to$ 3 & 等容加熱 & 火花塞點火，瞬間燃燒 & 吸熱 $\Qh = n\Cv(T_3 - T_2)$ \\
+3 $\to$ 4 & 絕熱膨脹 & 動力衝程 & $Q = 0$，氣體做功，溫度下降 \\
+4 $\to$ 1 & 等容放熱 & 排氣閥打開 & 放熱 $\Qc = n\Cv(T_4 - T_1)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[width=11.5cm, height=8cm, axis lines=left, xmin=0, xmax=1.18, ymin=0, ymax=75,
+  xlabel={體積 $V$}, ylabel={壓強 $p$}, xtick={0.1111,1}, xticklabels={$V_2 = \frac{V_1}{r}$, {}},
+  ytick=\empty, clip=false]
+  \fill[qmgreen!18] plot[domain=0.1111:1, samples=50] (\x,{3.0*(1/\x)^1.4}) -- plot[domain=1:0.1111, samples=50] (\x,{1.0*(1/\x)^1.4}) -- cycle;
+  \addplot[very thick, qmblue, domain=0.1111:1, samples=60] {1.0*(1/x)^1.4};
+  \addplot[very thick, qmred, domain=0.1111:1, samples=60] {3.0*(1/x)^1.4};
+  \draw[very thick, qmorange] (axis cs:0.1111,21.67) -- (axis cs:0.1111,65.02);
+  \draw[very thick, qmteal] (axis cs:1,3.0) -- (axis cs:1,1.0);
+  \draw[thick, dashed, qmgray] (axis cs:1,0) -- (axis cs:1,1.0);
+  \draw[thick, dashed, qmgray] (axis cs:0.1111,0) -- (axis cs:0.1111,21.67);
+  \fill (axis cs:1,1.0) circle (2pt) node[anchor=north west] {1};
+  \node[anchor=north east] at (axis cs:0.99,-0.5) {$V_1$};
+  \fill (axis cs:0.1111,21.67) circle (2pt) node[anchor=east] {2};
+  \fill (axis cs:0.1111,65.02) circle (2pt) node[anchor=east] {3};
+  \fill (axis cs:1,3.0) circle (2pt) node[anchor=south west] {4};
+  \node[qmblue, font=\small] at (axis cs:0.47,1.6) {\ding{172}};
+  \node[qmorange, font=\small, anchor=east] at (axis cs:0.105,43) {\ding{173}};
+  \node[qmred, font=\small] at (axis cs:0.40,13.2) {\ding{174}};
+  \node[qmteal, font=\small, anchor=west] at (axis cs:1.02,2.0) {\ding{175}};
+  \node[draw=qmgray!60, fill=white, rounded corners, anchor=north east, font=\small, align=left] at (axis cs:1.15,68)
+    {\textcolor{qmblue}{\ding{172} 1$\to$2 絕熱壓縮，$Q = 0$}\\
+     \textcolor{qmorange}{\ding{173} 2$\to$3 等容加熱（點火），吸收 $\Qh$}\\
+     \textcolor{qmred}{\ding{174} 3$\to$4 絕熱膨脹（動力），$Q = 0$}\\
+     \textcolor{qmteal}{\ding{175} 4$\to$1 等容放熱（排氣），排出 $\Qc$}};
+  \node[font=\small] at (axis cs:0.215,14) {$W_{\text{淨}}$};
+\end{axis}
+\end{tikzpicture}
+\caption{空氣標準奧托循環（壓縮比 $r = 9$，按比例畫出）。藍線 1$\to$2 是絕熱壓縮，橙線 2$\to$3 是點火後的等容加熱，
+紅線 3$\to$4 是絕熱膨脹，綠線 4$\to$1 是排氣時的等容放熱。綠色面積是每個循環的淨功。熱只在兩段等容線上進出。}
+\label{fig:c9-otto-pv}
+\end{figure}
+
+\begin{definition}[壓縮比]
+活塞在最低點時汽缸的體積 $V_1$ 與活塞在最高點時的體積 $V_2$ 之比，叫做\kw{壓縮比}{compression ratio}：
+\begin{equation}
+  r = \frac{V_1}{V_2} = \frac{V_{\max}}{V_{\min}} .
+  \label{eq:c9-r}
+\end{equation}
+\begin{symlist}
+  r & 壓縮比，沒有單位，一定大於 1；汽油車約 9 至 13，柴油車約 15 至 22 \\[3pt]
+  V_1 & 活塞在最低點（下死點）時汽缸內的體積（\si{\cubic\metre}） \\[3pt]
+  V_2 & 活塞在最高點（上死點）時的體積，即「燃燒室」的體積（\si{\cubic\metre}）
+\end{symlist}
+\end{definition}
+
+\conceptcard{壓縮比}{compression ratio}
+{汽缸最大體積與最小體積之比 $r = \frac{V_1}{V_2}$。它決定了氣體在點火前被壓得多「緊」，也決定了奧托循環的理論效率。}
+{一部排氣量 \SI{2.0}{L} 的四汽缸汽油引擎，每個汽缸活塞掃過 \SI{0.5}{L}；若燃燒室是 \SI{0.056}{L}，則
+$V_1 = 0.556$、$V_2 = 0.056$，$r \approx 9.9$。柴油機的燃燒室更小，$r$ 可達 20。}
+{汽車規格表上的「壓縮比 10.5:1」就是這個數；高性能汽油引擎用更高的壓縮比，但需要辛烷值更高的汽油。}
+{\textbf{壓彈簧}：把彈簧壓得越緊，放手時彈得越遠。壓縮比越大，燃燒前氣體被「壓得越緊」、溫度越高，膨脹時能做的功佔燃料放熱的比例越大。}
+
+\subsection{推導奧托效率}
+
+先重溫一個數學工具：本推導會出現 $r^{0.4}$ 這種「非整數次方」。
+
+\begin{mathnote}[數學小提醒：非整數次方]
+中學代數中 $r^2 = r \times r$、$r^3 = r \times r \times r$。指數也可以是分數或小數：
+\begin{itemize}
+  \item $r^{\frac{1}{2}} = \sqrt{r}$（開平方），$r^{\frac{1}{3}} = \sqrt[3]{r}$（開立方）；$r^{0.4} = r^{\frac{2}{5}} = \sqrt[5]{r^2}$。
+  \item 負指數表示倒數：$r^{-a} = \frac{1}{r^a}$。所以 $r^{1 - \gamma} = r^{-(\gamma - 1)} = \frac{1}{r^{\gamma - 1}}$。
+  \item 指數定律照樣成立：$r^a \times r^b = r^{a + b}$，$(r^a)^b = r^{ab}$，$\frac{r^a}{r^b} = r^{a - b}$。
+\end{itemize}
+計算機上用 $x^y$（或 \texttt{\^{}}）鍵：例如 $10^{0.4}$，按 10、$x^y$、0.4，得 $2.512$。檢查：$2.512^5 \approx 100 = 10^2$ $\checkmark$。
+直觀上，$r^{0.4}$ 介於 $r^0 = 1$ 和 $r^{0.5} = \sqrt{r}$ 之間：$\sqrt{10} \approx 3.16$，所以 $10^{0.4} \approx 2.5$ 是合理的。
+\end{mathnote}
+
+\paragraph{第一步：寫出效率。}
+熱只在兩段等容線上進出（兩段絕熱線 $Q = 0$）。等容時 $Q = n\Cv\Delta T$（第 8 章），所以
+\[
+  \Qh = n\Cv(T_3 - T_2), \qquad \Qc = n\Cv(T_4 - T_1) .
+\]
+\begin{symlist}
+  T_1, T_2 & 壓縮開始、壓縮結束（點火前）的溫度（\si{K}） \\[3pt]
+  T_3, T_4 & 燃燒結束（最高溫）、排氣閥打開時的溫度（\si{K}） \\[3pt]
+  n\Cv & 等容熱容（\si{\joule\per\kelvin}）：等容時 $Q = \Delta U = n\Cv\Delta T$（第 8 章）
+\end{symlist}
+（$\Qc$ 取正值：4$\to$1 時溫度由 $T_4$ 降到 $T_1$，放出 $n\Cv(T_4 - T_1)$。）代入 $\eta = 1 - \frac{\Qc}{\Qh}$，$n\Cv$ 約掉：
+\[
+  \eta = 1 - \frac{T_4 - T_1}{T_3 - T_2} .
+\]
+
+\paragraph{第二步：用絕熱關係連起四個溫度。}
+第 8 章：絕熱過程中 $TV^{\gamma - 1}$ = 常數。
+\begin{itemize}
+  \item 1$\to$2（體積由 $V_1$ 變成 $V_2$）：$T_1V_1^{\gamma - 1} = T_2V_2^{\gamma - 1}$，所以
+        $T_2 = T_1\left(\frac{V_1}{V_2}\right)^{\gamma - 1} = T_1\,r^{\gamma - 1}$。
+  \item 3$\to$4（體積由 $V_2$ 變回 $V_1$）：$T_3V_2^{\gamma - 1} = T_4V_1^{\gamma - 1}$，所以
+        $T_3 = T_4\left(\frac{V_1}{V_2}\right)^{\gamma - 1} = T_4\,r^{\gamma - 1}$。
+\end{itemize}
+兩條絕熱線的體積範圍相同（都在 $V_1$ 與 $V_2$ 之間），所以溫度都被放大同一個倍數 $r^{\gamma - 1}$。
+
+\paragraph{第三步：代入、約掉。}
+\[
+  T_3 - T_2 = T_4\,r^{\gamma - 1} - T_1\,r^{\gamma - 1} = r^{\gamma - 1}(T_4 - T_1) .
+\]
+分子分母的 $(T_4 - T_1)$ 約掉：
+\begin{equation}
+  \eta_{\text{奧托}} = 1 - \frac{1}{r^{\gamma - 1}} = 1 - r^{1 - \gamma} = 1 - \frac{T_1}{T_2} .
+  \label{eq:c9-otto}
+\end{equation}
+\begin{symlist}
+  \eta_{\text{奧托}} & 空氣標準奧托循環的效率（沒有單位） \\[3pt]
+  r & 壓縮比 $\frac{V_1}{V_2}$（式~\eqref{eq:c9-r}） \\[3pt]
+  \gamma & 工作物質的絕熱指數；空氣 1.40，所以 $\gamma - 1 = 0.40$ \\[3pt]
+  T_1, T_2 & 壓縮開始和壓縮結束時的溫度（\si{K}）；$\frac{T_1}{T_2} = r^{1 - \gamma}$ \\[3pt]
+  \text{來源} & 等容吸熱和放熱（第 8 章 $Q = n\Cv\Delta T$）加上兩段絕熱（第 8 章 $TV^{\gamma - 1}$ = 常數）
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[width=12cm, height=7.4cm, axis lines=left, xmin=1, xmax=22, ymin=0, ymax=0.8,
+  xlabel={壓縮比 $r$}, ylabel={效率 $\eta$}, xtick={1,4,8,12,16,20}, ytick={0,0.2,0.4,0.6,0.8},
+  yticklabels={0,20\%,40\%,60\%,80\%}, grid=major, grid style={qmgray!20}, clip=false,
+  legend style={at={(axis cs:21.5,0.02)}, anchor=south east, font=\small, draw=qmgray!50}]
+  \addplot[very thick, qmblue, domain=1:22, samples=100] {1-x^(-0.4)};
+  \addlegendentry{理想奧托，$\gamma = 1.40$}
+  \addplot[very thick, qmorange, dashed, domain=1:22, samples=100] {1-x^(-0.3)};
+  \addlegendentry{理想奧托，$\gamma = 1.30$}
+  % real engine band
+  \fill[qmred!18] (axis cs:8,0.25) rectangle (axis cs:13,0.38);
+  \node[qmred!70!black, font=\scriptsize] at (axis cs:10.5,0.315) {真實汽油引擎（約）};
+  \fill[qmgreen!25] (axis cs:15,0.38) rectangle (axis cs:21,0.48);
+  \node[qmgreen!40!black, font=\scriptsize] at (axis cs:18,0.43) {真實柴油引擎（約）};
+  % markers
+  \fill[qmblue] (axis cs:9,0.5848) circle (2pt);
+  \node[qmblue, anchor=south east, font=\small] at (axis cs:8.8,0.60) {\ding{172}};
+  \fill[qmorange] (axis cs:9,0.4827) circle (2pt);
+  \node[qmorange, anchor=north west, font=\small] at (axis cs:9.2,0.475) {\ding{173}};
+  \node[qmred, font=\small] at (axis cs:7.3,0.315) {\ding{174}};
+  \node[qmgray, anchor=west, font=\scriptsize, align=left] at (axis cs:9.6,0.765) {\ding{175} $r$ 由 4 升到 8：多約 14 個百分點\\ \phantom{\ding{175}} $r$ 由 12 升到 16：只多 4 個百分點};
+\end{axis}
+\end{tikzpicture}
+\caption{奧托循環效率與壓縮比的關係。\ding{172} $\gamma = 1.40$、$r = 9$：理論效率 58\%；\ding{173} 用較接近高溫燃氣的 $\gamma = 1.30$：只有 48\%；
+\ding{174} 真實汽油引擎（紅色區域，約數）只有 25\%--38\%；\ding{175} 曲線越來越平：壓縮比越高，再提高它的「回報」越小。}
+\label{fig:c9-otto-eta}
+\end{figure}
+
+這個結果有三點值得細味：
+\begin{enumerate}
+  \item \textbf{效率只由 $r$ 和 $\gamma$ 決定}，與燒多少燃料（$T_3$ 多高）、進氣溫度 $T_1$ 都無關。
+  \item \textbf{$r$ 越大，效率越高}：$r^{\gamma - 1}$ 越大，$\frac{1}{r^{\gamma - 1}}$ 越小。
+  \item 最後一個等號說：$\eta_{\text{奧托}} = 1 - \frac{T_1}{T_2}$。效率只取決於\textbf{壓縮前後的溫度比}。\S\ref{sec:c9-carnot} 會看到，這個形式和卡諾效率 $1 - \frac{\Tc}{\Th}$ 一模一樣——
+        只是這裡的「$\Th$」是 $T_2$（壓縮結束時的溫度），而不是循環的最高溫度 $T_3$。所以奧托循環一定比在 $T_1$ 與 $T_3$ 之間的卡諾循環差。
+\end{enumerate}
+
+
+
+怎樣讀圖~\ref{fig:c9-otto-eta}：
+\begin{itemize}
+  \item \ding{172} 藍色曲線是式~\eqref{eq:c9-otto}。$r = 9$ 時效率 58\%，看起來很不錯。
+  \item \ding{173} 真實燃氣在高溫時分子振動開始「解凍」（第 6 章），$\Cv$ 變大，$\gamma$ 降到約 1.3。用 $\gamma = 1.30$ 計算，理論效率降到 48\%。
+  \item \ding{174} 真實汽油引擎的效率比理論值再低一截，原因見下一小節。
+  \item \ding{175} 曲線先陡後平：由 $r = 4$ 到 8 效率增加約 14 個百分點，由 12 到 16 只增加約 4 個百分點。
+        再加上下面的爆震問題，汽油引擎的壓縮比很少超過 14。
+\end{itemize}
+
+\begin{example}[壓縮比與效率]
+求 $\gamma = 1.40$ 時，壓縮比 $r = 8$、10、12 的奧托效率。若一部車把壓縮比由 8 提高到 12，做同樣的功，燃料可以節省多少？
+\begin{solution}
+用式~\eqref{eq:c9-otto}，先算 $r^{0.4}$：
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$r$ & $r^{0.4}$ & $\frac{1}{r^{0.4}}$ & $\eta = 1 - \frac{1}{r^{0.4}}$ \\
+\midrule
+8 & 2.297 & 0.435 & 56.5\% \\
+10 & 2.512 & 0.398 & 60.2\% \\
+12 & 2.702 & 0.370 & 63.0\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+做同樣的功 $W$，所需燃料的熱 $\Qh = \frac{W}{\eta}$ 與 $\eta$ 成反比：
+\[
+  \frac{\Qh(r = 12)}{\Qh(r = 8)} = \frac{0.565}{0.630} \approx 0.897 ,
+\]
+即節省約 10\% 的燃料。
+\begin{symlist}
+  r^{0.4} & 壓縮前後的溫度比 $\frac{T_2}{T_1}$；$r = 10$ 時氣體由 \SI{300}{K} 被壓到約 \SI{750}{K} \\[3pt]
+  \frac{\Qh(12)}{\Qh(8)} & 效率之比的倒數：效率越高，同樣的功所需的燃料越少
+\end{symlist}
+\textbf{意義：}效率由 56.5\% 升到 63.0\% 只是「多 6.5 個百分點」，但燃料省了一成。對一個每年用兩千公升汽油的司機，這就是兩百公升。
+（真實引擎的效率較低，但節省的\textbf{比例}大致相近。）
+\end{solution}
+\end{example}
+
+\begin{example}[奧托循環的完整計算]
+\SI{1.00}{mol} 空氣（$\Cv = \frac{5}{2}R$，$\gamma = 1.40$）進行壓縮比 $r = 9.0$ 的奧托循環。壓縮開始時 $T_1 = \SI{300}{K}$、$p_1 = \SI{1.00e5}{Pa}$；
+燃燒後的最高溫度 $T_3 = \SI{2200}{K}$。求 $T_2$、$T_4$、$p_2$、$p_3$，以及 $\Qh$、$\Qc$、$W$ 和效率。
+\begin{solution}
+\textbf{溫度：}$r^{0.4} = 9^{0.4} \approx 2.408$。
+\[
+  T_2 = T_1\,r^{0.4} = 300 \times 2.408 \approx \SI{722}{K}, \qquad T_4 = \frac{T_3}{r^{0.4}} = \frac{2200}{2.408} \approx \SI{914}{K} .
+\]
+\textbf{壓強：}絕熱時 $pV^\gamma$ = 常數，所以 $p_2 = p_1\,r^{1.4} = \num{1.00e5} \times 21.67 \approx \SI{2.17e6}{Pa}$（約 21 個大氣壓）。
+2$\to$3 等容，$p \propto T$：$p_3 = p_2\,\frac{T_3}{T_2} = \num{2.17e6} \times \frac{2200}{722} \approx \SI{6.6e6}{Pa}$（約 65 個大氣壓）。
+
+\textbf{熱與功：}$n\Cv = 2.5 \times 8.314 \approx \SI{20.8}{\joule\per\kelvin}$。
+\begin{gather*}
+  \Qh = 20.8 \times (2200 - 722) \approx \SI{3.07e4}{J}, \\
+  \Qc = 20.8 \times (914 - 300) \approx \SI{1.28e4}{J}, \\
+  W = \Qh - \Qc \approx \SI{1.80e4}{J}, \qquad \eta = \frac{W}{\Qh} \approx 58.5\% .
+\end{gather*}
+\begin{symlist}
+  T_2 & 壓縮終點溫度 \SI{722}{K}（約 \SI{450}{\degreeCelsius}）：只靠壓縮，還未點火 \\[3pt]
+  T_4 & 排氣閥打開時的溫度 \SI{914}{K}：排出的廢氣仍然很熱 \\[3pt]
+  p_3 & 最高壓強約 65 atm，汽缸和活塞要承受得住 \\[3pt]
+  \eta & 與公式 $1 - 9^{-0.4} = 1 - 0.415 = 58.5\%$ 一致 $\checkmark$
+\end{symlist}
+\textbf{意義：}循環的溫度範圍是 \SI{300}{K} 至 \SI{2200}{K}，但效率只由 $\frac{T_1}{T_2} = \frac{300}{722}$ 決定。
+\S\ref{sec:c9-carnot} 的卡諾效率在 \SI{300}{K} 與 \SI{2200}{K} 之間是 $1 - \frac{300}{2200} \approx 86\%$，遠高於 58.5\%。
+\end{solution}
+\end{example}
+
+\subsection{判斷方法：壓縮溫度比法}
+
+推導中最有用的副產品是 $\eta_{\text{奧托}} = 1 - \frac{T_1}{T_2}$。它把「效率」變成一件\textbf{可以量度}的事：
+\begin{keyidea}[壓縮溫度比法]
+對一個「兩段絕熱、兩段等容」的循環（奧托型）：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{找壓縮前溫度} $T_1$（開爾文）。
+  \item[\ding{173}] \textbf{算壓縮後溫度} $T_2 = T_1\,r^{\gamma - 1}$（或直接量度）。
+  \item[\ding{174}] \textbf{讀效率}：$\eta = 1 - \frac{T_1}{T_2}$。壓縮令溫度升高多少倍，就決定了效率。
+\end{enumerate}
+口訣：\textbf{壓得越熱，效率越高。}
+\end{keyidea}
+
+下面用三個由淺入深的例子套用（圖~\ref{fig:c9-compress-temp}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \foreach \x/\ttl/\Ta/\Tb/\hb/\col/\res in {
+      0/{例一：空氣，$r = 9$}/{\SI{300}{K}}/{\SI{722}{K}}/2.41/qmblue/{$\eta = 1 - \frac{300}{722} = 58\%$},
+      5.3/{例二：高溫燃氣，$\gamma = 1.3$}/{\SI{300}{K}}/{\SI{580}{K}}/1.93/qmorange/{$\eta = 1 - \frac{300}{580} = 48\%$},
+      10.6/{例三：氬氣，$\gamma = \frac{5}{3}$}/{\SI{300}{K}}/{\SI{1298}{K}}/4.33/qmpurple/{$\eta = 1 - \frac{300}{1298} = 77\%$}} {
+    \begin{scope}[xshift=\x cm]
+      \node[font=\small\bfseries] at (2.1,5.3) {\ttl};
+      % thermometer bars
+      \draw[thick] (1.0,0) rectangle (1.6,4.6);
+      \fill[qmblue!40] (1.0,0) rectangle (1.6,1.0);
+      \node[anchor=north, font=\scriptsize] at (1.3,-0.05) {壓縮前};
+      \node[anchor=east, font=\scriptsize] at (0.95,1.0) {\Ta};
+      \draw[thick] (2.6,0) rectangle (3.2,4.6);
+      \fill[\col!55] (2.6,0) rectangle (3.2,\hb);
+      \node[anchor=north, font=\scriptsize] at (2.9,-0.05) {壓縮後};
+      \node[anchor=west, font=\scriptsize] at (3.25,\hb) {\Tb};
+      \draw[->, thick, \col] (1.65,1.0) -- (2.55,\hb);
+      \node[align=center, text width=4.6cm, font=\small] at (2.1,-1.0) {\res};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{壓縮溫度比法的三個例子（柱高與溫度成正比；三例的壓縮比都是 $r = 9$）。
+同樣的壓縮比，$\gamma$ 越大，壓縮後溫度升得越多，效率越高。}
+\label{fig:c9-compress-temp}
+\end{figure}
+
+\paragraph{例一：空氣，$r = 9$。}\ding{172} $T_1 = \SI{300}{K}$。\ding{173} $T_2 = 300 \times 9^{0.40} \approx \SI{722}{K}$。\ding{174} $\eta = 1 - \frac{300}{722} \approx 58\%$。
+與例題 9.8 的逐段計算完全一致，但快得多。
+
+\paragraph{例二：真實燃氣，$\gamma \approx 1.30$，$r = 9$。}\ding{173} $T_2 = 300 \times 9^{0.30} \approx \SI{580}{K}$。\ding{174} $\eta \approx 1 - \frac{300}{580} \approx 48\%$。
+$\gamma$ 較小的氣體「吸收」壓縮功的方式較多（分子轉動、振動也分了能量，第 6 章的能量均分），溫度升得少，效率就低。
+
+\paragraph{例三：單原子的氬氣，$\gamma = \frac{5}{3}$，$r = 9$。}\ding{173} $T_2 = 300 \times 9^{\frac{2}{3}} \approx \SI{1298}{K}$。\ding{174} $\eta \approx 77\%$。
+單原子分子只有 3 個平動自由度（第 6 章），壓縮功全部變成平動動能，溫度升得最多。
+（真的有研究團隊試驗用氬氣做工作物質的引擎，把廢氣中的氬回收再用；但技術和成本問題令它仍未普及。）
+
+\textbf{連回前面的結果：}例二、例三把第 6 章的能量均分（$\gamma$ 由自由度決定）與本章的效率連了起來：
+\textbf{分子越「簡單」，同樣的壓縮越能令它變熱，效率越高。}
+
+\textbf{生活類比：}壓縮溫度比法就像\textbf{用打氣筒打氣}：打得越用力（壓縮比越大），筒底越熱（第 8 章）。
+引擎的效率，就看在點火之前，你用壓縮把空氣「預熱」到多熱。
+
+\subsection{理論與實際：為什麼真實引擎只有三成？}
+
+理想奧托循環在 $r = 10$ 時效率約 60\%，真實汽油引擎的最佳效率只有約 30\%--38\%，在市區行車時更低。差距來自：
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{9.6cm}@{}}
+\toprule
+原因 & 說明 \\
+\midrule
+$\gamma$ 不是 1.40 & 高溫燃氣含 CO$_2$、H$_2$O，分子振動被激發，$\gamma$ 約 1.3 \\
+熱流失到汽缸壁 & 燃燒時氣體約 \SI{2000}{K}，汽缸壁要用冷卻水保持在約 \SI{400}{K}，大量熱直接傳走 \\
+燃燒需要時間 & 燃燒不是瞬間完成，活塞已開始下行，「等容加熱」變成「邊膨脹邊加熱」 \\
+摩擦 & 活塞環、軸承、凸輪等機件的摩擦 \\
+泵氣損失 & 進氣和排氣衝程要推動氣體流動；低負荷時節氣門限制進氣，損失更大 \\
+燃燒不完全 & 少部分燃料未燒完就被排出 \\
+\bottomrule
+\end{tabular}
+\end{center}
+所以理想循環的效率只是一個「理論上限」的參考，但它準確地預測了\textbf{趨勢}：提高壓縮比，真實引擎的效率也提高。
+
+\subsection{爆震：壓縮比的天花板}
+
+既然壓縮比越高越好，為什麼汽油引擎不用 $r = 20$？因為壓縮時溫度升高：$r = 9$ 時已約 \SI{720}{K}，$r = 20$ 時 $300 \times 20^{0.4} \approx \SI{990}{K}$。
+汽油與空氣的混合物被壓得太熱，就可能在火花塞點火\textbf{之前}、或火焰還未傳到的角落\textbf{自己着火}。
+這種不受控制的自燃叫\kw{爆震}{engine knock}：幾處同時爆炸，壓強急升，產生像敲金屬的「嗒嗒」聲，嚴重時會燒穿活塞。
+
+汽油抵抗自燃的能力用\kw{辛烷值}{octane rating}量度：辛烷值越高，越不容易爆震，引擎可以用越高的壓縮比。
+香港油站常見的無鉛汽油辛烷值約 95 至 98。
+現代引擎用爆震感測器、電腦控制點火時間、直接噴射等技術，把壓縮比推到 12--14 左右。
+
+\subsection{狄塞爾循環：柴油引擎}
+
+狄塞爾的想法是：既然汽油與空氣的混合物被壓得太熱會自燃，那就\textbf{只壓縮空氣}！空氣本身不會燒，可以壓到 $r = 15$ 至 22，溫度升到約 \SI{900}{K} 至 \SI{1000}{K}。
+然後在活塞到頂時把柴油\textbf{噴}進去，柴油遇到這麼熱的空氣就自己着火（柴油的自燃溫度約 \SI{210}{\degreeCelsius}，遠低於壓縮後的空氣溫度），不需要火花塞。
+噴油需要一段時間，燃燒時活塞已在下行，所以理想化時把加熱段當作\textbf{等壓}（圖~\ref{fig:c9-diesel-pv}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[width=11.5cm, height=7.6cm, axis lines=left, xmin=0, xmax=1.2, ymin=0, ymax=70,
+  xlabel={體積 $V$}, ylabel={壓強 $p$}, xtick={0.0556,0.1111,1}, xticklabels={$V_2$, $V_3$, {}},
+  ytick=\empty, clip=false]
+  \fill[qmgreen!18] (axis cs:0.0556,57.2) -- (axis cs:0.1111,57.2) -- plot[domain=0.1111:1, samples=50] (\x,{57.2*(0.1111/\x)^1.4}) -- plot[domain=1:0.0556, samples=60] (\x,{1.0*(1/\x)^1.4}) -- cycle;
+  \addplot[very thick, qmblue, domain=0.0556:1, samples=80] {1.0*(1/x)^1.4};
+  \addplot[very thick, qmred, domain=0.1111:1, samples=60] {57.2*(0.1111/x)^1.4};
+  \draw[very thick, qmorange] (axis cs:0.0556,57.2) -- (axis cs:0.1111,57.2);
+  \draw[very thick, qmteal] (axis cs:1,2.64) -- (axis cs:1,1.0);
+  \draw[thick, dashed, qmgray] (axis cs:0.1111,0) -- (axis cs:0.1111,57.2);
+  \draw[thick, dashed, qmgray] (axis cs:0.0556,0) -- (axis cs:0.0556,57.2);
+  \draw[thick, dashed, qmgray] (axis cs:1,0) -- (axis cs:1,1.0);
+  \fill (axis cs:1,1.0) circle (2pt) node[anchor=north west] {1};
+  \node[anchor=north east] at (axis cs:0.99,-0.5) {$V_1$};
+  \fill (axis cs:0.0556,57.2) circle (2pt) node[anchor=south east] {2};
+  \fill (axis cs:0.1111,57.2) circle (2pt) node[anchor=south west] {3};
+  \fill (axis cs:1,2.64) circle (2pt) node[anchor=south west] {4};
+  \node[qmblue, font=\small] at (axis cs:0.45,1.6) {\ding{172}};
+  \node[qmorange, font=\small, anchor=south] at (axis cs:0.0833,58.5) {\ding{173}};
+  \node[qmred, font=\small] at (axis cs:0.36,18.0) {\ding{174}};
+  \node[qmteal, font=\small, anchor=west] at (axis cs:1.02,1.8) {\ding{175}};
+  \node[draw=qmgray!60, fill=white, rounded corners, anchor=north east, font=\small, align=left] at (axis cs:1.17,64)
+    {\textcolor{qmblue}{\ding{172} 1$\to$2 絕熱壓縮空氣，$Q = 0$}\\
+     \textcolor{qmorange}{\ding{173} 2$\to$3 等壓加熱（噴油燃燒），吸收 $\Qh$}\\
+     \textcolor{qmred}{\ding{174} 3$\to$4 絕熱膨脹（動力），$Q = 0$}\\
+     \textcolor{qmteal}{\ding{175} 4$\to$1 等容放熱（排氣），排出 $\Qc$}};
+\end{axis}
+\end{tikzpicture}
+\caption{空氣標準狄塞爾循環（$r = \frac{V_1}{V_2} = 18$，截止比 $r_{\mathrm c} = \frac{V_3}{V_2} = 2$，按比例畫出）。與奧托循環的分別只在加熱段：
+狄塞爾循環在\textbf{等壓}下加熱（橙色水平線），因為柴油是在活塞開始下行時逐漸噴入燃燒的。}
+\label{fig:c9-diesel-pv}
+\end{figure}
+
+狄塞爾循環多了一個參數：噴油結束時的體積 $V_3$ 與燃燒室體積 $V_2$ 之比，叫\kw{截止比}{cutoff ratio}：
+\begin{equation}
+  r_{\mathrm c} = \frac{V_3}{V_2}, \qquad
+  \eta_{\text{狄塞爾}} = 1 - \frac{1}{r^{\gamma - 1}} \cdot \frac{r_{\mathrm c}^{\gamma} - 1}{\gamma(r_{\mathrm c} - 1)} .
+  \label{eq:c9-diesel}
+\end{equation}
+\begin{symlist}
+  r_{\mathrm c} & 截止比（沒有單位），噴油期間體積增大的倍數；典型值 2 至 3 \\[3pt]
+  r & 壓縮比 $\frac{V_1}{V_2}$，柴油機約 15 至 22 \\[3pt]
+  \gamma & 絕熱指數，空氣 1.40 \\[3pt]
+  \frac{r_{\mathrm c}^{\gamma} - 1}{\gamma(r_{\mathrm c} - 1)} & 「修正因子」，永遠大於 1（例如 $r_{\mathrm c} = 2$ 時約 1.17）；所以\textbf{同一壓縮比}下狄塞爾循環比奧托循環稍差 \\[3pt]
+  \text{來源} & 等壓吸熱 $\Qh = n\Cp(T_3 - T_2)$、等容放熱 $\Qc = n\Cv(T_4 - T_1)$，加上絕熱關係（推導見下面選讀）
+\end{symlist}
+
+\paragraph{推導（選讀）。}
+與奧托循環同樣的三步：
+\begin{itemize}
+  \item 效率：$\eta = 1 - \frac{\Qc}{\Qh} = 1 - \frac{n\Cv(T_4 - T_1)}{n\Cp(T_3 - T_2)} = 1 - \frac{T_4 - T_1}{\gamma(T_3 - T_2)}$（用了 $\frac{\Cp}{\Cv} = \gamma$）。
+  \item 溫度：1$\to$2 絕熱，$T_2 = T_1r^{\gamma - 1}$；2$\to$3 等壓，$T \propto V$，$T_3 = r_{\mathrm c}T_2 = r_{\mathrm c}T_1r^{\gamma - 1}$；
+        3$\to$4 絕熱，體積由 $V_3$ 到 $V_1$，比例 $\frac{V_1}{V_3} = \frac{r}{r_{\mathrm c}}$，所以
+        $T_4 = T_3\left(\frac{r_{\mathrm c}}{r}\right)^{\gamma - 1} = r_{\mathrm c}T_1r^{\gamma - 1} \cdot \frac{r_{\mathrm c}^{\gamma - 1}}{r^{\gamma - 1}} = T_1r_{\mathrm c}^{\gamma}$。
+  \item 代入：$T_4 - T_1 = T_1(r_{\mathrm c}^\gamma - 1)$，$T_3 - T_2 = T_1r^{\gamma - 1}(r_{\mathrm c} - 1)$，約掉 $T_1$ 即得式~\eqref{eq:c9-diesel}。
+\end{itemize}
+當 $r_{\mathrm c} \to 1$（幾乎不噴油），修正因子趨向 1，公式變回奧托效率——合理。
+
+\begin{physmeaning}[物理意義：壓縮比決定效率]
+\textbf{1. 為什麼重要。}奧托公式 $1 - r^{1 - \gamma}$ 是第一個「只用一兩個設計參數就算出效率」的結果，
+它告訴工程師：要省油，就要提高壓縮比（以及令燃燒盡量接近等容、減少熱流失）。
+
+\textbf{2. 接近理想的例子。}大型低速船用柴油機：轉速慢（每分鐘約一百轉），燃燒有充足時間，汽缸大、單位體積的熱流失小，效率約 50\%。
+
+\textbf{3. 偏離理想的例子。}在市區塞車的汽油車：節氣門半關，泵氣損失大，引擎經常在低效率的低負荷區運轉，平均效率約 20\% 甚至更低。
+
+\textbf{4. 科技應用。}混合動力汽車讓汽油引擎盡量在高效率的區域運轉，低速時改用電動機；
+「阿特金森循環」引擎令膨脹比大於壓縮比，進一步提高效率（見習題 9.5 的延伸）。
+\end{physmeaning}
+
+\begin{example}[柴油機與汽油機的比較]
+(a) 求 $r = 18$、$r_{\mathrm c} = 2.0$、$\gamma = 1.40$ 的狄塞爾效率。(b) 與同樣 $r = 18$ 的奧托循環比較。(c) 汽油機實際上只能用 $r \approx 10$，與它比較。
+(d) 壓縮開始時空氣 \SI{300}{K}，求壓縮終點的溫度，並說明柴油為什麼會自燃。
+\begin{solution}
+(a) $18^{0.4} \approx 3.178$；$2^{1.4} \approx 2.639$；修正因子 $\frac{2.639 - 1}{1.4 \times 1} \approx 1.171$。
+\[
+  \eta_{\text{狄塞爾}} = 1 - \frac{1.171}{3.178} \approx 1 - 0.368 = 63.2\% .
+\]
+(b) 奧托 $r = 18$：$1 - \frac{1}{3.178} \approx 68.5\%$，比狄塞爾高——同一壓縮比下，等壓加熱不如等容加熱。
+
+(c) 奧托 $r = 10$：60.2\%。柴油機雖然「吃虧」在等壓加熱，但它可以用高得多的壓縮比，所以整體勝出。
+
+(d) $T_2 = 300 \times 18^{0.4} \approx \SI{953}{K}$（約 \SI{680}{\degreeCelsius}），遠高於柴油的自燃溫度（約 \SI{210}{\degreeCelsius}），所以柴油一噴入就着火。
+\begin{symlist}
+  3.178 & $18^{0.4}$，即壓縮令溫度升高的倍數 \\[3pt]
+  1.171 & 修正因子，反映「在較大體積時才加熱」的損失 \\[3pt]
+  T_2 & 壓縮終點溫度；汽油機若用 $r = 18$，混合氣早就爆震了
+\end{symlist}
+\textbf{意義：}柴油機效率較高的主要原因是\textbf{壓縮比}，不是柴油「比較有能量」。真實的大型柴油機（貨櫃船、發電用）效率可達約 50\%，
+是所有單一循環熱機中最高的之一。代價是：高壓縮比令引擎要造得更厚重，而高溫燃燒會產生較多氮氧化物，需要額外的廢氣處理。
+\end{solution}
+\end{example}
+
+
+
+\begin{simplebox}
+汽油引擎先把油氣壓縮，再點火爆開推活塞。壓得越緊（壓縮比越大），效率越高；但壓得太緊，油氣會自己提早爆炸（爆震）。
+柴油引擎想出一個辦法：只壓縮空氣，壓得非常緊、非常熱，再把柴油噴進去，柴油一碰到熱空氣就自己燒起來。所以柴油機可以壓得更緊，比汽油機省油。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「燒越多油，奧托循環的效率越高」]
+\textbf{不是。}式~\eqref{eq:c9-otto} 中沒有 $T_3$：燒多一點油，$\Qh$ 和 $W$ 按同一比例增加，效率不變。
+燒多油令\textbf{功率}大（每個循環的功多），但不令\textbf{效率}高。
+\textbf{正確說法：}理想奧托效率只由壓縮比 $r$ 和 $\gamma$ 決定。（真實引擎在高負荷時效率較高，是因為摩擦和泵氣損失所佔的比例較小，不是因為公式本身。）
+\end{think}
+
+\begin{think}[常見誤解二：「柴油機省油，是因為柴油的能量比汽油多」]
+\textbf{只對了一小部分。}按\textbf{質量}計，柴油和汽油的燃燒熱差不多（都約 \SI{4.3e7}{\joule\per\kilogram} 至 \SI{4.6e7}{\joule\per\kilogram}）；
+柴油密度較大，每公升多一成多能量。但柴油機效率高的主因是\textbf{壓縮比高}（例題 9.9）。
+\textbf{正確說法：}柴油機的優勢在於只壓縮空氣，可以用很高的壓縮比而不爆震。
+\end{think}
+
+\begin{think}[常見誤解三：「絕熱壓縮時沒有熱進出，所以溫度不變」]
+\textbf{混淆了「熱」和「溫度」。}絕熱只是 $Q = 0$。外界做功 $W < 0$，由 $\Delta U = Q - W$，$\Delta U > 0$，溫度\textbf{升高}（第 8 章的打氣筒、柴油機點火）。
+柴油機正是利用這一點：不用火花，單靠壓縮就把空氣加熱到約 \SI{900}{K} 至 \SI{1000}{K}。
+\textbf{正確說法：}絕熱 $=$ 沒有熱交換；溫度可以因為做功而大幅改變。
+\end{think}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 四衝程：進氣、壓縮（絕熱）、動力（等容加熱 $+$ 絕熱膨脹）、排氣（等容放熱）。
+  \item 壓縮比 $r = \frac{V_1}{V_2}$；奧托效率 $\eta = 1 - r^{1 - \gamma} = 1 - \frac{T_1}{T_2}$（式~\eqref{eq:c9-otto}），與燒多少油無關。
+  \item 判斷方法：壓縮溫度比法——壓得越熱，效率越高。
+  \item 汽油機的壓縮比受爆震限制（約 9--14）；柴油機只壓縮空氣，$r$ 約 15--22，效率較高（式~\eqref{eq:c9-diesel}）。
+  \item 真實效率遠低於理想值：$\gamma$ 變小、熱流失、摩擦、泵氣損失。
+\end{itemize}
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{熱力學第二定律}
+\label{sec:c9-second}
+% ------------------------------------------------------------
+
+\begin{bridge}
+前三節算過的每一部熱機——紐科門機、矩形循環、斯特林循環、奧托和狄塞爾引擎——都要把一部分熱 $\Qc$ 排到低溫熱庫。
+\S\ref{sec:c9-cycle} 從 $pV$ 圖看到了一個直觀理由：要有淨功，回程必須較冷。但那只是對\textbf{某些}循環的觀察。
+本節要問：有沒有可能設計出一個聰明的循環，令 $\Qc = 0$？答案是一條與第一定律同樣基本、卻完全獨立的新定律。
+\end{bridge}
+
+\subsection{問題：用海水推動輪船？}
+
+海洋蘊藏着巨大的內能。假設一艘船從海水吸熱，把熱全部變成功推動自己前進，再把冷卻了的海水排回大海。
+這不違反能量守恆：船得到的功，正好等於海水失去的內能。
+而且海洋的內能多得驚人：只要令 \SI{1}{\cubic\kilo\metre} 的海水降溫 \SI{1}{K}，就放出約
+$10^{12}\ \si{kg} \times \SI{4186}{\joule\per\kilogram\per\kelvin} \times \SI{1}{K} \approx \SI{4e15}{J}$，
+足夠一艘大型貨櫃船（主機功率約 \SI{50}{MW}）航行兩年多。
+
+可是從來沒有人造出這樣的船。更一般地說，從來沒有人造出一部\textbf{只從一個熱庫吸熱、把熱全部變成功}的循環機器。
+這是工程技術不夠，還是自然界不容許？
+
+\subsection{古典直覺與日常經驗}
+
+第一定律（能量守恆）完全允許這艘船。第一定律也允許很多我們\textbf{從未見過}的事：
+\begin{itemize}
+  \item 一杯室溫的水，自己從周圍的空氣吸熱，變成沸水（能量守恆：空氣稍冷一點）；
+  \item 一塊冰放進熱茶中，茶變得更熱，冰變得更冷；
+  \item 地上停下來的球，從地面吸熱，自己彈起來。
+\end{itemize}
+這些事都不違反能量守恆，但從來不會發生。日常經驗告訴我們：\textbf{熱會自己由熱的物體流向冷的物體，但不會自己反方向流。}
+第一定律只管「能量有多少」，不管「能量往哪個方向流」。我們需要一條新定律來管方向。
+
+\begin{history}[卡諾、克勞修斯與開爾文]
+1824 年，法國年輕工程師\kw{卡諾}{Sadi Carnot}出版了一本小書《論火的動力》，第一次問：熱機的效率有沒有上限？
+他當時仍相信熱質說（第 2 章），但他的核心推論——\textbf{熱機必須在兩個溫度之間工作，效率只由兩個溫度決定}——卻經得起時間考驗。
+卡諾 36 歲死於霍亂，他的書幾乎無人問津。
+
+1850 年，德國物理學家\kw{克勞修斯}{Rudolf Clausius}把卡諾的想法與焦耳的能量守恆（第 2 章）結合起來，
+提出「熱不能自己由冷的物體流向熱的物體」。1851 年，英國的湯姆森（後來受封為\kw{開爾文}{Lord Kelvin}勳爵）獨立地提出另一種說法：
+不可能從單一熱庫吸熱並全部變成功。德國的普朗克後來把它整理成今天的形式。這兩句話，就是\kw{熱力學第二定律}{second law of thermodynamics}。
+\end{history}
+
+\subsection{第二定律的兩種表述}
+
+\begin{definition}[熱力學第二定律：開爾文—普朗克表述]
+不可能造出一部\textbf{循環運轉}的機器，它\textbf{唯一的效果}是從\textbf{單一熱庫}吸熱，並把這些熱\textbf{全部}變成功。
+\end{definition}
+
+\begin{definition}[熱力學第二定律：克勞修斯表述]
+不可能造出一部\textbf{循環運轉}的機器，它\textbf{唯一的效果}是把熱由低溫物體傳到高溫物體。
+\end{definition}
+
+兩句話中每個粗體字都不可少：
+\begin{itemize}
+  \item \textbf{循環運轉}：單一過程可以把熱全部變成功（第 8 章的等溫膨脹：$Q = W$），但氣體膨脹了、壓強變了，\textbf{不是}「唯一效果」，也不能一直做下去。
+  \item \textbf{唯一的效果}：冰箱確實把熱由冷處搬到熱處，但它同時消耗了電功——那不是「唯一效果」，所以冰箱不違反克勞修斯表述。
+  \item \textbf{單一熱庫}：如果有兩個溫度不同的熱庫，熱機就可以做功（排一部分熱到冷的那個）。開爾文—普朗克表述禁止的是\textbf{只有一個}熱庫的情況。
+  \item \textbf{全部}：從高溫熱庫吸熱、部分變成功是容許的（每一部真實熱機都在這樣做）。
+\end{itemize}
+
+用能量流程圖表示（圖~\ref{fig:c9-statements}）：開爾文—普朗克表述禁止「完美熱機」（$\Qc = 0$），克勞修斯表述禁止「完美冰箱」（$W = 0$）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  hot/.style={fill=qmred!18, draw=qmred, thick, minimum width=2.6cm, minimum height=0.6cm, font=\scriptsize},
+  cold/.style={fill=qmblue!18, draw=qmblue, thick, minimum width=2.6cm, minimum height=0.6cm, font=\scriptsize},
+  eng/.style={circle, draw, thick, fill=qmgray!10, minimum size=1.0cm, font=\scriptsize},
+  arr/.style={->, line width=2.2pt}]
+  % panel 1: perfect engine (forbidden)
+  \begin{scope}[xshift=0cm]
+    \node[font=\small\bfseries, align=center] at (1.3,4.3) {完美熱機\\ \textcolor{qmred}{（禁止）}};
+    \node[hot] (h) at (1.3,3.2) {熱庫 $T$};
+    \node[eng] (e) at (1.3,1.6) {熱機};
+    \draw[arr, qmred] (h) -- node[left, font=\scriptsize] {$Q$} (e);
+    \draw[arr, qmgreen] (e.east) -- ++(1.0,0) node[right, font=\scriptsize] {$W = Q$};
+    \node[font=\scriptsize, qmgray, align=center] at (1.3,0.3) {沒有低溫熱庫\\ $\Qc = 0$};
+    \draw[qmred, line width=2pt] (0.1,0.9) -- (2.5,3.9);
+  \end{scope}
+  % panel 2: real engine (allowed)
+  \begin{scope}[xshift=4.0cm]
+    \node[font=\small\bfseries, align=center] at (1.3,4.3) {真實熱機\\ \textcolor{qmgreen!60!black}{（容許）}};
+    \node[hot] (h) at (1.3,3.2) {高溫 $\Th$};
+    \node[eng] (e) at (1.3,1.6) {熱機};
+    \node[cold] (c) at (1.3,0.0) {低溫 $\Tc$};
+    \draw[arr, qmred] (h) -- node[left, font=\scriptsize] {$\Qh$} (e);
+    \draw[arr, qmblue] (e) -- node[left, font=\scriptsize] {$\Qc$} (c);
+    \draw[arr, qmgreen] (e.east) -- ++(0.9,0) node[right, font=\scriptsize] {$W$};
+  \end{scope}
+  % panel 3: perfect fridge (forbidden)
+  \begin{scope}[xshift=8.0cm]
+    \node[font=\small\bfseries, align=center] at (1.3,4.3) {完美冰箱\\ \textcolor{qmred}{（禁止）}};
+    \node[hot] (h) at (1.3,3.2) {高溫 $\Th$};
+    \node[eng] (e) at (1.3,1.6) {冰箱};
+    \node[cold] (c) at (1.3,0.0) {低溫 $\Tc$};
+    \draw[arr, qmred] (e) -- node[left, font=\scriptsize] {$Q$} (h);
+    \draw[arr, qmblue] (c) -- node[left, font=\scriptsize] {$Q$} (e);
+    \node[font=\scriptsize, qmgray, anchor=west] at (1.95,1.6) {$W = 0$};
+    \draw[qmred, line width=2pt] (0.1,-0.3) -- (2.5,3.9);
+  \end{scope}
+  % panel 4: real fridge (allowed)
+  \begin{scope}[xshift=12.0cm]
+    \node[font=\small\bfseries, align=center] at (1.3,4.3) {真實冰箱\\ \textcolor{qmgreen!60!black}{（容許）}};
+    \node[hot] (h) at (1.3,3.2) {高溫 $\Th$};
+    \node[eng] (e) at (1.3,1.6) {冰箱};
+    \node[cold] (c) at (1.3,0.0) {低溫 $\Tc$};
+    \draw[arr, qmred] (e) -- node[left, font=\scriptsize] {$\Qh$} (h);
+    \draw[arr, qmblue] (c) -- node[left, font=\scriptsize] {$\Qc$} (e);
+    \draw[arr, qmgreen] ($(e.east)+(0.9,0)$) node[right, font=\scriptsize] {$W$} -- (e.east);
+  \end{scope}
+\end{tikzpicture}
+\caption{第二定律的兩種表述。左邊兩圖：開爾文—普朗克表述禁止「只有一個熱庫、熱全部變成功」的完美熱機，真實熱機一定有 $\Qc$ 流到低溫熱庫。
+右邊兩圖：克勞修斯表述禁止「不用功就把熱由冷搬到熱」的完美冰箱，真實冰箱一定要輸入功 $W$。}
+\label{fig:c9-statements}
+\end{figure}
+
+\conceptcard{熱力學第二定律}{second law of thermodynamics}
+{一條關於\textbf{方向}的定律：熱不會自己由冷流向熱（克勞修斯）；循環運轉的機器不能把單一熱庫的熱全部變成功（開爾文—普朗克）。
+兩種說法等價。第 10 章會把它寫成第三種形式：孤立系統的熵不會減少。}
+{熱茶在室溫下只會變涼，不會自己變熱；汽車引擎一定有排氣和散熱器；雪櫃一定要插電；
+發電廠一定要有冷卻水。}
+{決定了所有熱機的效率上限（\S\ref{sec:c9-carnot}）、所有冰箱和冷氣機的性能上限（\S\ref{sec:c9-fridge}），
+也令專利局可以直接拒絕「第二類永動機」的申請。}
+{\textbf{水往低處流}：水會自己由高處流向低處，途中可以推動水車；要把水抽回高處，就要用水泵（做功）。
+熱就像水，「溫度」就像「高度」：熱自己只會由高溫流向低溫，熱機就是放在這條「熱的河流」上的水車。
+沒有高度差（只有一個熱庫），水車就轉不動。}
+
+\subsection{兩種表述等價：組合圖證明}
+
+兩句話表面上說的是不同的事：一句關於熱機，一句關於冰箱。但它們其實\textbf{等價}：違反其中一句，就一定能違反另一句。
+證明的方法是把兩部機器「接在一起」，看合起來的淨效果。先重溫一點邏輯。
+
+\begin{mathnote}[數學小提醒：怎樣證明「等價」]
+「A 與 B 等價」的意思是：A 成立時 B 一定成立，B 成立時 A 也一定成立。
+直接證明「A $\Rightarrow$ B」有時很難，可以改為證明它的\kw{逆否命題}{contrapositive}：「若 B 不成立，則 A 不成立」。
+兩者在邏輯上完全相同。例子：「下雨 $\Rightarrow$ 地濕」等同「地不濕 $\Rightarrow$ 沒有下雨」。
+
+所以要證明「克勞修斯表述 $\Leftrightarrow$ 開爾文—普朗克表述」，只要證明兩件事：
+\begin{enumerate}
+  \item 如果能造出完美冰箱（違反克勞修斯），就能造出完美熱機（違反開爾文—普朗克）；
+  \item 如果能造出完美熱機（違反開爾文—普朗克），就能造出完美冰箱（違反克勞修斯）。
+\end{enumerate}
+\end{mathnote}
+
+\paragraph{證明一：完美冰箱 $\Rightarrow$ 完美熱機。}
+假設有一部完美冰箱 R$^*$，不用功就能每個循環把熱 $\Qc$ 由低溫熱庫搬到高溫熱庫。
+把它和一部\textbf{普通}熱機 E 配對：E 從高溫熱庫吸熱 $\Qh$，做功 $W = \Qh - \Qc$，排熱 $\Qc$ 到低溫熱庫（圖~\ref{fig:c9-equiv} 上）。
+\begin{itemize}
+  \item 低溫熱庫：E 送入 $\Qc$，R$^*$ 取走 $\Qc$，淨改變 \textbf{零}。
+  \item 高溫熱庫：E 取走 $\Qh$，R$^*$ 送回 $\Qc$，淨失去 $\Qh - \Qc$。
+  \item 輸出功：$W = \Qh - \Qc$。
+\end{itemize}
+把兩部機器當作一部「組合機」，它的唯一效果是從\textbf{一個}熱庫（高溫）吸熱 $\Qh - \Qc$，全部變成功——這正是完美熱機。
+
+\paragraph{證明二：完美熱機 $\Rightarrow$ 完美冰箱。}
+假設有一部完美熱機 E$^*$，從高溫熱庫吸熱 $Q$，全部變成功 $W = Q$。用這個功去推動一部\textbf{普通}冰箱 R：
+R 從低溫熱庫吸熱 $\Qc$，連同功 $W$ 一起排到高溫熱庫，排出 $\Qc + W$（圖~\ref{fig:c9-equiv} 下）。
+\begin{itemize}
+  \item 功：E$^*$ 產生的 $W$ 全部給了 R，外界淨功 \textbf{零}。
+  \item 高溫熱庫：E$^*$ 取走 $Q = W$，R 送入 $\Qc + W$，淨\textbf{得到} $\Qc$。
+  \item 低溫熱庫：淨失去 $\Qc$。
+\end{itemize}
+組合機的唯一效果是把熱 $\Qc$ 由低溫搬到高溫，不需要任何功——這正是完美冰箱。證明完畢。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  hot/.style={fill=qmred!18, draw=qmred, thick, minimum width=4.2cm, minimum height=0.6cm, font=\scriptsize},
+  cold/.style={fill=qmblue!18, draw=qmblue, thick, minimum width=4.2cm, minimum height=0.6cm, font=\scriptsize},
+  hots/.style={fill=qmred!18, draw=qmred, thick, minimum width=2.4cm, minimum height=0.6cm, font=\scriptsize},
+  colds/.style={fill=qmblue!18, draw=qmblue, thick, minimum width=2.4cm, minimum height=0.6cm, font=\scriptsize},
+  eng/.style={circle, draw, thick, fill=qmgray!10, minimum size=0.95cm, font=\scriptsize},
+  arr/.style={->, line width=2pt}]
+  % ---------- top row: proof 1 ----------
+  \node[font=\small\bfseries, anchor=west] at (-0.5,4.6) {證明一：完美冰箱 R$^*$ ＋ 普通熱機 E};
+  \node[hot] (H1) at (2.0,3.6) {高溫熱庫 $\Th$};
+  \node[cold] (C1) at (2.0,0.0) {低溫熱庫 $\Tc$};
+  \node[eng] (E1) at (1.0,1.8) {E};
+  \node[eng, draw=qmred] (R1) at (3.0,1.8) {R$^*$};
+  \draw[arr, qmred] (E1 |- H1.south) -- node[left, font=\scriptsize] {$\Qh$} (E1);
+  \draw[arr, qmblue] (E1) -- node[left, font=\scriptsize] {$\Qc$} (E1 |- C1.north);
+  \draw[arr, qmgreen] (E1.west) -- ++(-0.8,0) node[left, font=\scriptsize, align=center] {$W =$\\$\Qh - \Qc$};
+  \draw[arr, qmblue] (R1 |- C1.north) -- node[right, font=\scriptsize] {$\Qc$} (R1);
+  \draw[arr, qmred] (R1) -- node[right, font=\scriptsize] {$\Qc$} (R1 |- H1.south);
+  \node[font=\Large] at (5.6,1.8) {$\Longrightarrow$};
+  \node[hots] (H1b) at (8.4,3.6) {高溫熱庫 $\Th$};
+  \node[eng, draw=qmred] (X1) at (8.4,1.8) {組合};
+  \node[colds, draw=qmgray, fill=qmgray!8, text=qmgray] at (8.4,0.0) {低溫：淨改變 0};
+  \draw[arr, qmred] (H1b) -- node[left, font=\scriptsize] {$\Qh - \Qc$} (X1);
+  \draw[arr, qmgreen] (X1.east) -- ++(0.9,0) node[right, font=\scriptsize, align=left] {$W =$\\$\Qh - \Qc$};
+  \node[font=\small, qmred, align=left, anchor=west] at (11.3,1.8) {= 完美熱機\\ 違反開爾文—\\普朗克表述};
+  % ---------- bottom row: proof 2 ----------
+  \begin{scope}[yshift=-6.0cm]
+  \node[font=\small\bfseries, anchor=west] at (-0.5,4.6) {證明二：完美熱機 E$^*$ ＋ 普通冰箱 R};
+  \node[hot] (H2) at (2.0,3.6) {高溫熱庫 $\Th$};
+  \node[cold] (C2) at (2.0,0.0) {低溫熱庫 $\Tc$};
+  \node[eng, draw=qmred] (E2) at (1.0,1.8) {E$^*$};
+  \node[eng] (R2) at (3.0,1.8) {R};
+  \draw[arr, qmred] (E2 |- H2.south) -- node[left, font=\scriptsize] {$Q = W$} (E2);
+  \draw[arr, qmgreen] (E2) -- node[above, font=\scriptsize] {$W$} (R2);
+  \draw[arr, qmblue] (R2 |- C2.north) -- node[right, font=\scriptsize] {$\Qc$} (R2);
+  \draw[arr, qmred] (R2) -- node[right, font=\scriptsize] {$\Qc + W$} (R2 |- H2.south);
+  \node[font=\Large] at (5.6,1.8) {$\Longrightarrow$};
+  \node[hots] (H2b) at (8.4,3.6) {高溫熱庫 $\Th$};
+  \node[eng, draw=qmred] (X2) at (8.4,1.8) {組合};
+  \node[colds] (C2b) at (8.4,0.0) {低溫熱庫 $\Tc$};
+  \draw[arr, qmblue] (C2b) -- node[left, font=\scriptsize] {$\Qc$} (X2);
+  \draw[arr, qmred] (X2) -- node[left, font=\scriptsize] {$\Qc$} (H2b);
+  \node[font=\scriptsize, qmgray, anchor=west] at (9.0,1.8) {$W = 0$};
+  \node[font=\small, qmred, align=left, anchor=west] at (11.3,1.8) {= 完美冰箱\\ 違反克勞修斯\\表述};
+  \end{scope}
+\end{tikzpicture}
+\caption{兩種表述等價的組合圖證明。上：完美冰箱 R$^*$ 把普通熱機 E 排出的 $\Qc$ 全部搬回高溫熱庫，低溫熱庫淨改變為零，組合起來就是一部完美熱機。
+下：完美熱機 E$^*$ 的功推動普通冰箱 R，外界淨功為零，組合起來就是一部完美冰箱。紅框表示「假設存在」的違規機器。}
+\label{fig:c9-equiv}
+\end{figure}
+
+這個證明的技巧——\textbf{把一部可疑的機器與一部普通機器接在一起，令其中一個熱庫或功的淨改變為零，再看剩下的淨效果}——
+在 \S\ref{sec:c9-carnot} 證明卡諾定理時會再用一次。我們把它整理成一個判斷方法。
+
+\subsection{判斷方法：組合反證法}
+
+\begin{keyidea}[組合反證法]
+有人聲稱發明了一部神奇的機器。怎樣判斷它是否可能？依次做四件事：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{畫圖}：畫出它的能量流程圖，標出與每個熱庫交換的熱和功。
+  \item[\ding{173}] \textbf{查第一定律}：每個循環「入 $=$ 出」嗎？不符合 $\Rightarrow$ \kw{第一類永動機}{perpetual motion machine of the first kind}，不可能。
+  \item[\ding{174}] \textbf{找淨效果}：如果它有兩個熱庫，把它與一部普通熱機或冰箱接起來，令某個熱庫（或功）的淨改變為零。
+  \item[\ding{175}] \textbf{對照兩種表述}：若淨效果是「單一熱庫的熱全部變成功」或「不用功把熱由冷搬到熱」$\Rightarrow$ 違反第二定律，不可能。
+\end{enumerate}
+口訣：\textbf{先數能量，再看方向；接上普通機，剩下的一眼看穿。}
+\end{keyidea}
+
+\begin{definition}[第二類永動機]
+符合能量守恆、但違反熱力學第二定律的機器，叫\kw{第二類永動機}{perpetual motion machine of the second kind}。
+例子：單靠海水、空氣或地面的熱推動的輪船、汽車、發電機（只有一個熱庫）。
+\end{definition}
+
+下面用三個由淺入深的例子套用組合反證法（圖~\ref{fig:c9-combo-examples}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  hot/.style={fill=qmred!18, draw=qmred, thick, minimum width=2.8cm, minimum height=0.55cm, font=\scriptsize},
+  cold/.style={fill=qmblue!18, draw=qmblue, thick, minimum width=2.8cm, minimum height=0.55cm, font=\scriptsize},
+  eng/.style={circle, draw, thick, fill=qmgray!10, minimum size=0.95cm, font=\scriptsize},
+  arr/.style={->, line width=2pt}]
+  % ex1
+  \node[font=\small\bfseries] at (1.4,4.3) {例一：海水推動的船};
+  \node[hot] (h) at (1.4,3.3) {海水 \SI{290}{K}};
+  \node[eng] (e) at (1.4,1.7) {船};
+  \draw[arr, qmred] (h) -- node[left, font=\scriptsize] {\SI{1}{MJ}} (e);
+  \draw[arr, qmgreen] (e.east) -- ++(0.9,0) node[right, font=\scriptsize] {\SI{1}{MJ}};
+  \node[align=center, text width=4.4cm, font=\small] at (1.4,-1.55) {第一定律 $\checkmark$\\ 只有一個熱庫\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{違反開—普}}};
+  % ex2
+  \begin{scope}[xshift=5.3cm]
+  \node[font=\small\bfseries] at (1.4,4.3) {例二：不插電的雪櫃};
+  \node[hot] (h) at (1.4,3.3) {廚房 \SI{303}{K}};
+  \node[eng] (e) at (1.4,1.7) {雪櫃};
+  \node[cold] (c) at (1.4,0.9-0.8) {櫃內 \SI{278}{K}};
+  \draw[arr, qmblue] (c) -- node[left, font=\scriptsize] {\SI{50}{J}} (e);
+  \draw[arr, qmred] (e) -- node[left, font=\scriptsize] {\SI{50}{J}} (h);
+  \node[align=center, text width=4.4cm, font=\small] at (1.4,-1.55) {第一定律 $\checkmark$\\ 沒有輸入功\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{違反克勞修斯}}};
+  \end{scope}
+  % ex3
+  \begin{scope}[xshift=10.6cm]
+  \node[font=\small\bfseries] at (1.4,4.3) {例三：「逆流」發電機};
+  \node[hot] (h) at (1.4,3.3) {鍋爐 \SI{400}{K}};
+  \node[eng] (e) at (1.4,1.7) {D};
+  \node[cold] (c) at (1.4,0.1) {海水 \SI{300}{K}};
+  \draw[arr, qmblue] (c) -- node[left, font=\scriptsize] {\SI{1000}{J}} (e);
+  \draw[arr, qmred] (e) -- node[left, font=\scriptsize] {\SI{800}{J}} (h);
+  \draw[arr, qmgreen] (e.east) -- ++(0.9,0) node[right, font=\scriptsize] {\SI{200}{J}};
+  \node[align=center, text width=4.4cm, font=\small] at (1.4,-1.55) {第一定律 $\checkmark$\\ 接上普通熱機後\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{變成完美熱機}}};
+  \end{scope}
+\end{tikzpicture}
+\caption{組合反證法的三個例子。三部機器都符合能量守恆（入 $=$ 出），但都違反第二定律。例一、例二直接對照兩種表述即可；
+例三要先與一部普通熱機接起來，才看得出它是一部偽裝的完美熱機。}
+\label{fig:c9-combo-examples}
+\end{figure}
+
+\begin{example}[例一：海水推動的船]
+一艘船從 \SI{17}{\degreeCelsius}（\SI{290}{K}）的海水每秒吸熱 \SI{1}{MJ}，全部變成推進功，把冷卻了的海水排回海中。
+(a) 它違反第一定律嗎？(b) 它違反第二定律嗎？(c) 如果船上另外帶一個「冷源」（例如一大箱 \SI{0}{\degreeCelsius} 的冰），它就可以運轉嗎？代價是什麼？
+\begin{solution}
+(a) \ding{172}\ding{173} 每秒入 \SI{1}{MJ}（熱）、出 \SI{1}{MJ}（功），能量守恆，\textbf{不}違反第一定律。
+
+(b) \ding{174}\ding{175} 它只有一個熱庫（海水），唯一效果是把這個熱庫的熱全部變成功——正是開爾文—普朗克表述禁止的完美熱機。
+「把冷卻了的海水排回海中」不改變結論：海水作為一個整體只是溫度略降，是同一個熱庫。所以它是第二類永動機，不可能。
+
+(c) 有了冰，就有兩個熱庫（\SI{290}{K} 的海水和 \SI{273}{K} 的冰），熱機可以運轉：從海水吸熱，一部分變成功，其餘排給冰（令冰融化）。
+代價是冰會用完：要不斷補充冰，而\textbf{造冰}本身要用雪櫃、消耗功（\S\ref{sec:c9-fridge}）——而且造冰所需的功一定\textbf{多於}熱機能取回的功。
+\begin{symlist}
+  \SI{290}{K} & 海水溫度，唯一的熱庫 \\[3pt]
+  \text{冰箱} & 若要一個「冷源」，就要先花功製造它
+\end{symlist}
+\end{solution}
+\end{example}
+
+\textbf{意義：}真正可行的「海洋熱機」是利用海洋中\textbf{天然存在}的溫差：表層約 \SI{25}{\degreeCelsius}、深層約 \SI{5}{\degreeCelsius}。這就是 \S\ref{sec:c9-real} 的海洋溫差發電。
+
+
+\begin{example}[例二、例三：兩部「發明」]
+(a) 有人聲稱發明了一種不用插電的雪櫃：一塊特殊材料每秒把 \SI{50}{J} 的熱由 \SI{5}{\degreeCelsius} 的櫃內搬到 \SI{30}{\degreeCelsius} 的廚房。判斷是否可能。
+(b) 另一部機器 D 每個循環從 \SI{300}{K} 的海水吸熱 \SI{1000}{J}，輸出功 \SI{200}{J}，並把 \SI{800}{J} 的熱送到 \SI{400}{K} 的鍋爐。它符合能量守恆嗎？可能嗎？
+\begin{solution}
+(a) 入 \SI{50}{J}、出 \SI{50}{J}，符合第一定律。但它的唯一效果是把熱由低溫搬到高溫，沒有輸入功——正是克勞修斯表述禁止的完美冰箱。不可能。
+
+(b) \ding{173} 入 \SI{1000}{J}，出 $200 + 800 = \SI{1000}{J}$，符合第一定律。它有兩個熱庫，不能直接對照。
+\ding{174} 找一部普通熱機 E，在 \SI{400}{K} 與 \SI{300}{K} 之間工作，每個循環從鍋爐吸熱 \SI{800}{J}（剛好是 D 送來的），
+假設效率 10\%：做功 \SI{80}{J}，排 \SI{720}{J} 到海水。把 D 與 E 接起來：
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & 鍋爐（\SI{400}{K}） & 海水（\SI{300}{K}） & 輸出功 \\
+\midrule
+機器 D & $+800$ & $-1000$ & $+200$ \\
+普通熱機 E & $-800$ & $+720$ & $+80$ \\
+\midrule
+合計 & $0$ & $-280$ & $+280$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+（表中正號表示該熱庫得到熱，負號表示失去熱；單位 \si{J}。）
+\ding{175} 組合機的唯一效果：從海水（單一熱庫）吸熱 \SI{280}{J}，全部變成功——完美熱機。所以 D 不可能。
+\end{solution}
+\end{example}
+
+\textbf{意義：}D 的「秘密」是它一邊把熱由冷搬到熱，一邊還輸出功——它比一部完美冰箱還要「好」。組合反證法把這個偽裝揭穿了。
+
+
+\textbf{連回前面的結果：}例一的船是 \S\ref{sec:c9-engine} 熱機模型「去掉低溫熱庫」的版本；例三用的組合技巧就是圖~\ref{fig:c9-equiv} 的證明。
+第一定律（第 8 章）只能排除「無中生有」，第二定律排除的是「方向錯誤」。
+
+\textbf{生活類比：}組合反證法就像\textbf{查一個聲稱「保證賺錢」的投資方案}：先看帳目加起來對不對（第一定律）；
+再把它和一個普通、可靠的操作（例如普通銀行存款）配對，把其中一項抵消，看剩下的是不是「不用本錢、憑空生利」。如果是，就一定是騙局。
+
+\subsection{第二定律從哪裡來？}
+
+第一定律可以追溯到能量守恆，而能量守恆又來自「物理定律不隨時間改變」（冊B 第 6 章提過的諾特定理）。第二定律從哪裡來？
+十九世紀的熱力學把它當作一條由經驗歸納出來的\textbf{基本假設}：沒有人見過違反它的事，由它推出的所有結論都與實驗相符。
+
+波茲曼後來給出了更深的解釋（第 10 章）：熱由熱流向冷，不是因為「不能」反方向流，而是因為反方向的機率\textbf{小得不可思議}。
+一杯水中有約 $10^{25}$ 個分子；要它們「湊巧」一起把能量交給較熱的物體，就像擲 $10^{25}$ 次硬幣全部擲出公字。
+所以第二定律是一條\textbf{統計}定律——但對宏觀物體來說，它比任何工程規格都可靠。
+
+\begin{physmeaning}[物理意義：能量有「質」的分別]
+\textbf{1. 為什麼重要。}第一定律說能量的「量」守恆；第二定律說能量的「質」不同：功可以全部變成熱，熱卻不能全部變成功。
+高溫的熱比低溫的熱「有用」，與環境同溫的熱幾乎完全沒用。
+
+\textbf{2. 接近「可逆」的例子。}非常緩慢、沒有摩擦、溫差極小的過程：幾乎不浪費「做功的能力」（\S\ref{sec:c9-carnot}）。
+
+\textbf{3. 明顯不可逆的例子。}摩擦生熱、熱由熱茶直接流向空氣、氣體向真空自由膨脹：「做功的能力」一去不返。
+
+\textbf{4. 科技應用。}所有熱機、冰箱、冷氣機、熱泵的設計極限；化學反應的方向；電腦運算的能耗下限（第 10 章的蘭道爾原理）。
+\end{physmeaning}
+
+\begin{simplebox}
+能量守恆只說能量不會多也不會少，卻沒說它往哪裡去。第二定律補上了這一點：熱只會自己由熱的地方流到冷的地方；
+要把熱全部變成功是不可能的，一部分熱一定要排到冷的地方。所以沒有冷的地方，就不能用熱來推動機器；
+要把熱由冷的地方搬去熱的地方（例如雪櫃），就一定要用電（做功）。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「第二定律說熱不能變成功」]
+\textbf{說得太過了。}熱可以變成功——每一部汽車引擎都在這樣做；單一的等溫膨脹甚至可以把熱\textbf{全部}變成功。
+第二定律禁止的是：在\textbf{循環}中、只用\textbf{一個}熱庫、把熱\textbf{全部}變成功。
+\textbf{正確說法：}循環運轉的熱機必須在兩個溫度之間工作，並把一部分熱排到低溫處。
+\end{think}
+
+\begin{think}[常見誤解二：「雪櫃把熱由冷處搬到熱處，所以違反第二定律」]
+\textbf{不違反。}克勞修斯表述說的是「\textbf{唯一的效果}」。雪櫃同時消耗了電功，所以它的效果不只是搬熱。
+\textbf{正確說法：}熱可以由冷流向熱，但一定要付出功（或其他「代價」）。
+\end{think}
+
+\begin{think}[常見誤解三：「第二定律只是今天的技術限制，將來的科技可以突破」]
+\textbf{不是技術問題。}第二定律與能量守恆一樣基本；兩百年來無數的巧妙設計（包括很多聰明的騙局）都沒有例外。
+它的微觀基礎是統計（第 10 章）：違反它的機率對宏觀物體來說小到可以完全忽略。
+\textbf{正確說法：}更好的技術可以令熱機\textbf{接近}第二定律給出的極限（\S\ref{sec:c9-carnot}），但不能超越它。
+\end{think}
+
+\begin{think}[常見誤解四：「生命把雜亂的養分組織成有序的身體，所以違反第二定律」]
+\textbf{不違反。}生物不是孤立系統：植物吸收陽光（高溫的太陽發出的能量），動物吃進食物，同時向環境排出大量的熱。
+局部變得有序，代價是環境變得更「亂」。第 10 章會用熵把這一點說清楚。
+\textbf{正確說法：}第二定律限制的是整體（系統加環境），不是某一小部分。
+\end{think}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 開爾文—普朗克表述：循環機器不能從單一熱庫吸熱並全部變成功（沒有完美熱機）。
+  \item 克勞修斯表述：循環機器不能以「唯一效果」把熱由冷搬到熱（沒有完美冰箱）。
+  \item 兩者等價：用組合圖證明（圖~\ref{fig:c9-equiv}）。
+  \item 第一類永動機違反第一定律；第二類永動機符合能量守恆但違反第二定律。
+  \item 判斷方法：組合反證法——先數能量，再看方向；接上普通機器，看淨效果。
+\end{itemize}
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{卡諾循環與卡諾效率}
+\label{sec:c9-carnot}
+% ------------------------------------------------------------
+
+\begin{bridge}
+第二定律告訴我們：熱機必須在兩個溫度之間工作，一部分熱必須排走，效率一定小於 1。那麼在給定的 $\Th$ 和 $\Tc$ 之間，效率\textbf{最高}可以是多少？
+\S\ref{sec:c9-cycle} 已經留下兩條線索：矩形循環在很多「不是最熱」的時候吸熱，效率很低；有回熱器的斯特林循環只在最高和最低溫度與外界交換熱，效率剛好是 $1 - \frac{\Tc}{\Th}$。
+本節由此出發，找出這個最高效率，並證明沒有任何熱機可以超越它。
+\end{bridge}
+
+\subsection{動機：最好的熱機長什麼樣子？}
+
+卡諾在 1824 年的推理非常樸素。熱機做功靠的是熱由高溫「落」到低溫，就像水車靠水由高處落到低處。
+要令水車最有效，就不要讓水\textbf{白白地}落下（例如由高處直接濺到地上而不經過水車）。
+同樣道理，要令熱機最有效，就不要讓熱\textbf{白白地}由熱流到冷：每一次熱的轉移，都應該在\textbf{幾乎沒有溫差}的情況下進行。
+一旦熱在有限溫差下直接流過（例如由 \SI{600}{K} 的火焰直接流到 \SI{300}{K} 的汽缸壁），那部分熱「做功的機會」就永遠失去了。
+
+這個想法引出本節的兩個核心概念：\textbf{可逆過程}和\textbf{卡諾循環}。
+
+\subsection{可逆過程與不可逆過程}
+
+\begin{definition}[可逆過程]
+一個過程如果可以\textbf{完全倒轉}——系統和環境都回到原來的狀態，不留下任何痕跡——就叫\kw{可逆過程}{reversible process}；
+否則叫\kw{不可逆過程}{irreversible process}。
+\end{definition}
+
+要做到可逆，過程必須同時滿足三個條件：
+\begin{enumerate}
+  \item \textbf{準靜態}（第 8 章）：進行得極慢，系統每一刻都接近平衡；
+  \item \textbf{沒有摩擦}或其他耗散（例如電阻發熱、黏滯）；
+  \item \textbf{傳熱只在溫差趨於零時進行}：系統與熱庫的溫度只差一點點（$T$ 與 $T + \dd T$）。
+\end{enumerate}
+可逆過程是一種\textbf{理想化}，真實過程只能接近它，就像無摩擦的斜面、質點一樣。但它是計算\textbf{極限}的標準。
+
+\subsection{判斷方法：倒帶測試法}
+
+「可逆」這個抽象概念，可以變成一個可以操作的測試：
+
+\begin{keyidea}[倒帶測試法]
+把過程拍成影片，然後倒轉播放。問三個問題：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{倒播看起來可能嗎？}（違反日常經驗的，例如熱自己由冷流到熱，就是不可逆。）
+  \item[\ding{173}] \textbf{只要把條件改變一點點（例如壓強或溫度改變 $\dd p$、$\dd T$），過程就會倒過來走嗎？}需要大幅改變條件的，是不可逆。
+  \item[\ding{174}] \textbf{倒轉之後，環境也完全復原嗎？}有摩擦生熱、有熱在有限溫差下流過的，環境留下痕跡，是不可逆。
+\end{enumerate}
+三個答案都是「是」，才是可逆。口訣：\textbf{輕輕一推就倒轉，不留痕跡才可逆。}
+\end{keyidea}
+
+下面用三個例子套用（圖~\ref{fig:c9-rewind}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % ex1: heat through finite dT
+  \node[font=\small\bfseries] at (2.1,4.2) {例一：熱茶放在桌上};
+  \fill[qmred!25] (0.9,1.5) rectangle (1.9,2.8);
+  \draw[thick] (0.9,1.5) rectangle (1.9,2.8);
+  \node[font=\scriptsize] at (1.4,2.15) {\SI{80}{\degreeCelsius}};
+  \draw[->, very thick, qmred] (2.0,2.15) -- (3.0,2.15);
+  \node[font=\scriptsize, anchor=south] at (2.5,2.2) {熱};
+  \node[font=\scriptsize, align=center] at (3.5,2.15) {空氣\\\SI{25}{\degreeCelsius}};
+  \node[align=center, text width=4.3cm, font=\small] at (2.1,0.25) {溫差 \SI{55}{K}：倒播＝茶自己變熱\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{不可逆}}};
+  % ex2: slow isothermal expansion
+  \begin{scope}[xshift=5.3cm]
+  \node[font=\small\bfseries] at (2.1,4.2) {例二：極慢的等溫膨脹};
+  \fill[qmred!18] (0.8,1.0) rectangle (3.4,1.4);
+  \node[font=\scriptsize] at (2.1,1.2) {熱庫 $T$};
+  \draw[thick] (1.3,1.4) -- (1.3,3.4); \draw[thick] (2.9,1.4) -- (2.9,3.4);
+  \fill[qmblue!12] (1.32,1.42) rectangle (2.88,2.6);
+  \draw[thick, fill=qmgray!50] (1.32,2.6) rectangle (2.88,2.8);
+  \node[font=\scriptsize, align=center] at (2.1,2.0) {氣體\\ $T - \dd T$};
+  \draw[->, thick, qmgreen] (2.1,2.85) -- (2.1,3.35);
+  \node[font=\scriptsize, anchor=west] at (2.95,3.2) {慢慢上升};
+  \node[align=center, text width=4.3cm, font=\small] at (2.1,0.25) {外壓稍增 $\dd p$ 就倒轉\\[2pt] $\Rightarrow$ \textcolor{qmgreen!60!black}{\textbf{可逆（理想）}}};
+  \end{scope}
+  % ex3: free expansion
+  \begin{scope}[xshift=10.6cm]
+  \node[font=\small\bfseries] at (2.1,4.2) {例三：氣體向真空膨脹};
+  \draw[thick] (0.6,1.5) rectangle (3.6,3.0);
+  \draw[thick, dashed] (2.1,1.5) -- (2.1,3.0);
+  \foreach \p in {(0.9,1.8),(1.3,2.5),(1.7,1.9),(1.1,2.2),(1.6,2.7),(0.8,2.7),(1.9,2.3)} \fill[qmblue] \p circle (1.5pt);
+  \node[font=\scriptsize] at (2.85,2.25) {真空};
+  \node[align=center, text width=4.3cm, font=\small] at (2.1,0.25) {倒播＝分子自己擠回左邊\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{不可逆}}};
+  \end{scope}
+\end{tikzpicture}
+\caption{倒帶測試法的三個例子。例一：熱在有限溫差下流動；倒播時茶會從較冷的空氣吸熱，從不發生。
+例二：氣體與熱庫只差 $\dd T$，外壓只差 $\dd p$；把外壓稍為增加，過程就沿原路倒轉，是理想的可逆過程。
+例三：第 8 章的焦耳自由膨脹，倒播時分子自己擠回一邊，從不發生。}
+\label{fig:c9-rewind}
+\end{figure}
+
+\paragraph{例一：熱茶放在桌上。}\ding{172} 倒播時，茶從 \SI{25}{\degreeCelsius} 的空氣吸熱，由溫變熱——從未見過。不可逆。
+（違反克勞修斯表述：熱自己由冷流到熱。）
+
+\paragraph{例二：與熱庫接觸的極慢等溫膨脹。}\ding{172} 倒播是極慢的等溫壓縮，完全可能。\ding{173} 外壓只比氣壓小 $\dd p$，
+把外壓增加 $2\,\dd p$，活塞就改為向下；氣體溫度只比熱庫低 $\dd T$，壓縮時氣溫稍高於熱庫，熱就改為流回熱庫。\ding{174} 功和熱都原數歸還。可逆。
+
+\paragraph{例三：氣體向真空自由膨脹。}\ding{172} 倒播時所有分子自己擠回左半邊——從未見過。\ding{173} 無論怎樣輕輕改變條件，分子都不會自己回去。
+要把氣體壓回左邊，必須做功，同時把熱排到環境——環境留下痕跡。不可逆。
+
+\textbf{連回前面的結果：}例三正是第 8 章的焦耳自由膨脹（$Q = 0$、$W = 0$、$\Delta U = 0$）。第一定律看不出它有什麼「問題」，
+倒帶測試卻看得出它是單向的。第 10 章會用熵把「不可逆的程度」量化：自由膨脹的熵增加 $nR\ln 2$。
+
+\textbf{生活類比：}倒帶測試就像\textbf{看一段球賽的慢鏡頭}：如果倒播時你分辨不出哪個方向是真的（例如一個無摩擦的鐘擺），那就是可逆；
+如果一眼看出「這是倒播」（碎杯子自己黏回去、煙自己縮回香煙中），那就是不可逆。
+
+\conceptcard{可逆過程}{reversible process}
+{一個可以完全倒轉、令系統和環境都復原的過程。條件：極慢（準靜態）、無摩擦、傳熱時溫差趨於零。它是理想化的極限，真實過程只能接近。}
+{極慢地壓縮或放鬆一個與熱庫接觸的氣缸；無摩擦的單擺擺動。不可逆的例子：摩擦生熱、熱茶變涼、墨水在水中擴散、氣體自由膨脹。}
+{可逆過程給出所有熱機、冰箱、化學反應的\textbf{理論極限}；工程師以「離可逆有多遠」衡量一部機器的好壞（\S\ref{sec:c9-real} 的第二定律效率）。}
+{\textbf{在冰面上推車}：推得極慢、沒有摩擦時，你可以在任何一刻輕輕一拉令車倒回來，一切復原；
+在沙地上用力推，車停下時能量已變成沙的熱，你再怎樣拉也拿不回來。}
+
+\subsection{卡諾循環}
+
+卡諾的答案是：用一個\textbf{每一步都可逆}的循環。熱只在兩個熱庫的溫度下進出，所以吸熱時工作物質要保持在 $\Th$，排熱時保持在 $\Tc$——也就是\textbf{等溫}；
+由 $\Th$ 變到 $\Tc$、再變回 $\Th$ 時不可以與任何熱庫交換熱（否則就有有限溫差的傳熱）——也就是\textbf{絕熱}。
+於是\kw{卡諾循環}{Carnot cycle}由兩段等溫和兩段絕熱組成（圖~\ref{fig:c9-carnot-steps}、圖~\ref{fig:c9-carnot-pv}）：
+\begin{enumerate}
+  \item[a$\to$b] \textbf{等溫膨脹}（溫度 $\Th$）：汽缸放在高溫熱庫上，氣體慢慢膨脹，吸熱 $\Qh$，對外做功。
+  \item[b$\to$c] \textbf{絕熱膨脹}：把汽缸移到絕熱的墊上，氣體繼續膨脹，做功，溫度由 $\Th$ 降到 $\Tc$。
+  \item[c$\to$d] \textbf{等溫壓縮}（溫度 $\Tc$）：汽缸放在低溫熱庫上，慢慢壓縮，排熱 $\Qc$。
+  \item[d$\to$a] \textbf{絕熱壓縮}：放回絕熱墊上，繼續壓縮，溫度由 $\Tc$ 升回 $\Th$，回到起點。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \x/\ttl/\pb/\base/\bcol/\blab/\gasc/\harr in {
+      0/{a$\to$b 等溫膨脹}/2.3/qmred!25/qmred/{高溫熱庫 $\Th$}/qmred!10/1,
+      3.9/{b$\to$c 絕熱膨脹}/3.1/qmgray!25/qmgray/{絕熱墊}/qmpurple!8/0,
+      7.8/{c$\to$d 等溫壓縮}/2.3/qmblue!25/qmblue/{低溫熱庫 $\Tc$}/qmblue!10/2,
+      11.7/{d$\to$a 絕熱壓縮}/1.5/qmgray!25/qmgray/{絕熱墊}/qmpurple!8/0} {
+    \begin{scope}[xshift=\x cm]
+      \node[font=\small\bfseries] at (1.5,4.5) {\ttl};
+      \fill[\base] (0.2,0) rectangle (2.8,0.5);
+      \draw[\bcol, thick] (0.2,0) rectangle (2.8,0.5);
+      \node[font=\scriptsize] at (1.5,0.25) {\blab};
+      \draw[thick] (0.7,0.5) -- (0.7,3.9); \draw[thick] (2.3,0.5) -- (2.3,3.9);
+      \draw[thick] (0.7,0.5) -- (2.3,0.5);
+      \fill[\gasc] (0.72,0.52) rectangle (2.28,\pb);
+      \draw[thick, fill=qmgray!55] (0.72,\pb) rectangle (2.28,\pb+0.25);
+      \draw[very thick] (1.5,\pb+0.25) -- (1.5,\pb+0.8);
+      \ifnum\harr=1
+        \draw[->, very thick, qmred] (1.5,0.52) -- (1.5,1.3);
+        \node[font=\scriptsize, qmred, anchor=west] at (1.55,0.95) {$\Qh$};
+      \fi
+      \ifnum\harr=2
+        \draw[->, very thick, qmblue] (1.5,1.3) -- (1.5,0.55);
+        \node[font=\scriptsize, qmblue, anchor=west] at (1.55,0.95) {$\Qc$};
+      \fi
+    \end{scope}
+  }
+  \draw[->, very thick, qmgreen] (2.55,2.0) -- (2.55,2.9);
+  \draw[->, very thick, qmgreen] (6.45,2.8) -- (6.45,3.7);
+  \draw[->, very thick, qmpurple] (10.35,2.9) -- (10.35,2.0);
+  \draw[->, very thick, qmpurple] (14.25,2.2) -- (14.25,1.3);
+  \node[font=\scriptsize, align=center, text width=3.4cm] at (1.5,-0.6) {溫度保持 $\Th$\\ 吸熱，做功};
+  \node[font=\scriptsize, align=center, text width=3.4cm] at (5.4,-0.6) {沒有熱交換\\ 做功，$\Th \to \Tc$};
+  \node[font=\scriptsize, align=center, text width=3.4cm] at (9.3,-0.6) {溫度保持 $\Tc$\\ 被壓縮，排熱};
+  \node[font=\scriptsize, align=center, text width=3.4cm] at (13.2,-0.6) {沒有熱交換\\ 被壓縮，$\Tc \to \Th$};
+\end{tikzpicture}
+\caption{卡諾循環的四個步驟。汽缸輪流放在高溫熱庫、絕熱墊、低溫熱庫、絕熱墊上；綠色箭頭表示膨脹（氣體做功），紫色箭頭表示壓縮（外界做功）。
+熱只在兩段等溫步驟中進出，而且都是在\textbf{溫差趨於零}時進行。}
+\label{fig:c9-carnot-steps}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[width=11.5cm, height=7.8cm, axis lines=left, xmin=0, xmax=85, ymin=0, ymax=480,
+  xlabel={體積 $V$（L）}, ylabel={壓強 $p$（kPa）}, xtick={10,20,35.9,71.7}, xticklabels={10,20,35.9,71.7},
+  ytick={0,100,200,300,400}, clip=false, tick label style={font=\scriptsize}]
+  \fill[qmgreen!18] plot[domain=10:20, samples=30] (\x,{4157/\x}) -- plot[domain=20:71.72, samples=40] (\x,{207.85*(20/\x)^1.4})
+     -- plot[domain=71.72:35.86, samples=30] (\x,{2494.2/\x}) -- plot[domain=35.86:10, samples=40] (\x,{69.55*(35.86/\x)^1.4}) -- cycle;
+  \addplot[qmred!40, thin, dashed, domain=8:80, samples=60] {4157/x};
+  \addplot[qmblue!40, thin, dashed, domain=8:80, samples=60] {2494.2/x};
+  \addplot[very thick, qmred, domain=10:20, samples=40] {4157/x};
+  \addplot[very thick, qmpurple, domain=20:71.72, samples=60] {207.85*(20/x)^1.4};
+  \addplot[very thick, qmblue, domain=35.86:71.72, samples=40] {2494.2/x};
+  \addplot[very thick, qmpurple, domain=10:35.86, samples=60] {69.55*(35.86/x)^1.4};
+  \fill (axis cs:10,415.7) circle (2pt) node[anchor=south west] {a};
+  \fill (axis cs:20,207.85) circle (2pt) node[anchor=south west] {b};
+  \fill (axis cs:71.72,34.78) circle (2pt) node[anchor=south west] {c};
+  \fill (axis cs:35.86,69.55) circle (2pt) node[anchor=north east] {d};
+  \node[qmred, anchor=south west, font=\small] at (axis cs:15.5,300) {\ding{172}};
+  \node[qmpurple, anchor=south west, font=\small] at (axis cs:42,92) {\ding{173}};
+  \node[qmblue, font=\small] at (axis cs:55,20) {\ding{174}};
+  \node[qmpurple, anchor=east, font=\small] at (axis cs:16.5,150) {\ding{175}};
+  \draw[qmgray] (axis cs:27,120) -- (axis cs:31,178) node[anchor=south west, text=black, font=\small] {$W_{\text{淨}}$};
+  \node[draw=qmgray!60, fill=white, rounded corners, anchor=north east, font=\small, align=left] at (axis cs:84,470)
+    {\textcolor{qmred}{\ding{172} a$\to$b 等溫（$\Th = \SI{500}{K}$），吸收 $\Qh$}\\
+     \textcolor{qmpurple}{\ding{173} b$\to$c 絕熱膨脹，$Q = 0$}\\
+     \textcolor{qmblue}{\ding{174} c$\to$d 等溫（$\Tc = \SI{300}{K}$），排出 $\Qc$}\\
+     \textcolor{qmpurple}{\ding{175} d$\to$a 絕熱壓縮，$Q = 0$}};
+\end{axis}
+\end{tikzpicture}
+\caption{\SI{1.00}{mol} 空氣在 \SI{500}{K} 與 \SI{300}{K} 之間的卡諾循環（例題 9.13 的數據，按比例畫出）。
+紅線和藍線是兩條等溫線（虛線是它們的延伸），紫線是兩條絕熱線（比等溫線陡，第 8 章）。綠色面積是淨功。}
+\label{fig:c9-carnot-pv}
+\end{figure}
+
+\subsection{推導 \texorpdfstring{$\frac{\Qc}{\Qh} = \frac{\Tc}{\Th}$}{Qc/Qh = Tc/Th}}
+
+用 $n$ 莫耳理想氣體作工作物質，一步一步計算。
+
+\paragraph{第一步：兩段等溫的熱。}
+等溫時 $\Delta U = 0$，$Q = W = nRT\ln\frac{V_{\text{終}}}{V_{\text{始}}}$（第 8 章）。
+\begin{itemize}
+  \item a$\to$b（$\Th$，由 $V_{\mathrm a}$ 膨脹到 $V_{\mathrm b}$）：$\Qh = nR\Th\ln\frac{V_{\mathrm b}}{V_{\mathrm a}}$。
+  \item c$\to$d（$\Tc$，由 $V_{\mathrm c}$ 壓縮到 $V_{\mathrm d}$）：$Q = nR\Tc\ln\frac{V_{\mathrm d}}{V_{\mathrm c}} < 0$。取正值：
+        $\Qc = nR\Tc\ln\frac{V_{\mathrm c}}{V_{\mathrm d}}$（用了 $\ln\frac{a}{b} = -\ln\frac{b}{a}$）。
+\end{itemize}
+兩者相除：
+\[
+  \frac{\Qc}{\Qh} = \frac{\Tc}{\Th} \cdot \frac{\ln\frac{V_{\mathrm c}}{V_{\mathrm d}}}{\ln\frac{V_{\mathrm b}}{V_{\mathrm a}}} .
+\]
+如果能證明兩個 $\ln$ 相等，就大功告成。
+
+\paragraph{第二步：兩段絕熱把四個體積連起來。}
+絕熱時 $TV^{\gamma - 1}$ = 常數（第 8 章）：
+\[
+  \text{b}\to\text{c：}\ \Th V_{\mathrm b}^{\gamma - 1} = \Tc V_{\mathrm c}^{\gamma - 1}, \qquad
+  \text{d}\to\text{a：}\ \Tc V_{\mathrm d}^{\gamma - 1} = \Th V_{\mathrm a}^{\gamma - 1} .
+\]
+第一式除以第二式（左邊除左邊、右邊除右邊）：
+\[
+  \frac{\Th V_{\mathrm b}^{\gamma - 1}}{\Th V_{\mathrm a}^{\gamma - 1}} = \frac{\Tc V_{\mathrm c}^{\gamma - 1}}{\Tc V_{\mathrm d}^{\gamma - 1}}
+  \quad\Longrightarrow\quad
+  \left(\frac{V_{\mathrm b}}{V_{\mathrm a}}\right)^{\gamma - 1} = \left(\frac{V_{\mathrm c}}{V_{\mathrm d}}\right)^{\gamma - 1} .
+\]
+（注意第二式的左右兩邊寫的次序：我們把含 $\Th$ 的放在一起、含 $\Tc$ 的放在一起，溫度就約掉了。）
+兩個正數的同一次方相等，它們本身就相等：
+\[
+  \frac{V_{\mathrm b}}{V_{\mathrm a}} = \frac{V_{\mathrm c}}{V_{\mathrm d}} .
+\]
+\begin{symlist}
+  \frac{V_{\mathrm b}}{V_{\mathrm a}} & 高溫等溫段的膨脹倍數 \\[3pt]
+  \frac{V_{\mathrm c}}{V_{\mathrm d}} & 低溫等溫段的壓縮倍數 \\[3pt]
+  \text{原因} & 兩段絕熱線跨越同樣的溫度範圍（$\Th \leftrightarrow \Tc$），把體積放大同一個倍數 $\left(\frac{\Th}{\Tc}\right)^{\frac{1}{\gamma - 1}}$
+\end{symlist}
+意思是：高溫等溫段膨脹的倍數，等於低溫等溫段壓縮的倍數。
+
+\paragraph{第三步：代入。}
+兩個比值相等，它們的 $\ln$ 也相等，第一步的分式中兩個 $\ln$ 約掉：
+\begin{equation}
+  \frac{\Qc}{\Qh} = \frac{\Tc}{\Th} .
+  \label{eq:c9-carnot-ratio}
+\end{equation}
+\begin{symlist}
+  \Qh & 卡諾循環每圈由高溫熱庫吸收的熱（\si{J}） \\[3pt]
+  \Qc & 每圈排到低溫熱庫的熱（\si{J}） \\[3pt]
+  \Th, \Tc & 兩個熱庫的溫度，\textbf{必須用開爾文}（\si{K}） \\[3pt]
+  \text{來源} & 等溫功 $nRT\ln\frac{V_2}{V_1}$、絕熱 $TV^{\gamma - 1}$ = 常數（第 8 章）；只對\textbf{可逆}循環成立
+\end{symlist}
+
+代入效率的定義 $\eta = 1 - \frac{\Qc}{\Qh}$，得到本章最重要的公式——\kw{卡諾效率}{Carnot efficiency}：
+\begin{equation}
+  \eta_{\mathrm C} = 1 - \frac{\Tc}{\Th} = \frac{\Th - \Tc}{\Th} .
+  \label{eq:c9-carnot-eta}
+\end{equation}
+\begin{symlist}
+  \eta_{\mathrm C} & 卡諾效率：在 $\Th$ 與 $\Tc$ 之間工作的熱機的\textbf{最高}效率（沒有單位） \\[3pt]
+  \Th & 高溫熱庫溫度（\si{K}） \\[3pt]
+  \Tc & 低溫熱庫溫度（\si{K}） \\[3pt]
+  \Th - \Tc & 溫差；效率等於「溫差佔高溫的比例」 \\[3pt]
+  \text{來源} & 式~\eqref{eq:c9-carnot-ratio} 代入式~\eqref{eq:c9-eta}
+\end{symlist}
+
+\begin{example}[卡諾熱機的基本計算]
+一部卡諾熱機在 \SI{500}{K} 與 \SI{300}{K} 之間工作，每個循環吸熱 \SI{1000}{J}。求效率、每個循環的功和排出的熱，並驗證 $\frac{\Qh}{\Th} = \frac{\Qc}{\Tc}$。
+\begin{solution}
+$\eta_{\mathrm C} = 1 - \frac{300}{500} = 0.40$；$W = 0.40 \times 1000 = \SI{400}{J}$；$\Qc = 1000 - 400 = \SI{600}{J}$
+（或 $\Qc = \Qh\frac{\Tc}{\Th} = 1000 \times 0.6 = \SI{600}{J}$）。
+驗證：$\frac{1000}{500} = \SI{2.0}{\joule\per\kelvin}$，$\frac{600}{300} = \SI{2.0}{\joule\per\kelvin}$，相等 $\checkmark$。
+\begin{symlist}
+  \frac{\Qh}{\Th} & 每個循環「帶入」的 $\frac{Q}{T}$（\si{\joule\per\kelvin}） \\[3pt]
+  \frac{\Qc}{\Tc} & 每個循環「帶出」的 $\frac{Q}{T}$，與帶入的相等
+\end{symlist}
+\textbf{意義：}在 \SI{500}{K} 與 \SI{300}{K} 之間，無論用什麼設計，每吸 \SI{1000}{J} 的熱，最多只能換到 \SI{400}{J} 的功，至少要排出 \SI{600}{J}。
+\end{solution}
+\end{example}
+
+\paragraph{一個藏着的秘密。}
+把式~\eqref{eq:c9-carnot-ratio} 改寫成
+\[
+  \frac{\Qh}{\Th} = \frac{\Qc}{\Tc} .
+\]
+在可逆的卡諾循環中，「吸收的熱除以溫度」等於「排出的熱除以溫度」。換句話說，如果把吸熱記為正、放熱記為負，一整圈的 $\frac{Q}{T}$ 加起來\textbf{等於零}——
+就像內能 $U$ 繞一圈回到原值一樣。這暗示 $\frac{Q}{T}$ 背後藏着一個\textbf{新的狀態函數}。第 10 章會把它找出來：它就是\textbf{熵}。
+
+
+
+\begin{example}[卡諾循環的完整計算]
+\SI{1.00}{mol} 空氣（雙原子理想氣體，$\gamma = 1.40$，$\Cv = \frac{5}{2}R$）進行卡諾循環：$\Th = \SI{500}{K}$、$\Tc = \SI{300}{K}$，
+$V_{\mathrm a} = \SI{10.0}{L}$、$V_{\mathrm b} = \SI{20.0}{L}$。求 $V_{\mathrm c}$、$V_{\mathrm d}$，每段的 $Q$ 和 $W$，並驗證效率。
+\begin{solution}
+\textbf{體積：}b$\to$c 絕熱，$V_{\mathrm c} = V_{\mathrm b}\left(\frac{\Th}{\Tc}\right)^{\frac{1}{\gamma - 1}} = 20.0 \times \left(\frac{5}{3}\right)^{2.5}$。
+$\left(\frac{5}{3}\right)^{2.5} \approx 3.586$，所以 $V_{\mathrm c} \approx \SI{71.7}{L}$；同理 $V_{\mathrm d} = 10.0 \times 3.586 \approx \SI{35.9}{L}$。
+（檢查：$\frac{V_{\mathrm c}}{V_{\mathrm d}} = 2 = \frac{V_{\mathrm b}}{V_{\mathrm a}}$ $\checkmark$。）
+
+\textbf{逐段列表}（$n\Cv = \SI{20.79}{\joule\per\kelvin}$）：
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+段 & 算法 & $W$（J） & $\Delta U$（J） & $Q$（J） \\
+\midrule
+a$\to$b 等溫 & $8.314 \times 500 \times \ln 2$ & $+2881$ & 0 & $+2881$ \\
+b$\to$c 絕熱 & $-\Delta U = 20.79 \times 200$ & $+4157$ & $-4157$ & 0 \\
+c$\to$d 等溫 & $8.314 \times 300 \times \ln\frac{1}{2}$ & $-1729$ & 0 & $-1729$ \\
+d$\to$a 絕熱 & $-\Delta U = -20.79 \times 200$ & $-4157$ & $+4157$ & 0 \\
+\midrule
+總和 & & $+1153$ & 0 & $+1153$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+$\eta = \frac{1153}{2881} \approx 0.400 = 1 - \frac{300}{500}$ $\checkmark$。
+\begin{symlist}
+  \frac{1}{\gamma - 1} & 由 $TV^{\gamma - 1}$ = 常數得 $V \propto T^{-\frac{1}{\gamma - 1}}$；空氣 $\frac{1}{0.4} = 2.5$ \\[3pt]
+  \pm 4157 & 兩段絕熱的功大小相同、符號相反，互相抵消：它們只負責「換溫度」
+\end{symlist}
+\textbf{意義：}注意 $pV$ 圖（圖~\ref{fig:c9-carnot-pv}）的形狀：四條線圍住的面積（\SI{1153}{J}）與兩段絕熱線各自下面的面積（\SI{4157}{J}）比起來相當「瘦」。
+這是卡諾循環在實用上的一個弱點，下面會再談。
+\end{solution}
+\end{example}
+
+\subsection{卡諾定理：沒有熱機能勝過卡諾}
+
+我們已經算出卡諾循環的效率，但為什麼說它是\textbf{最高}？這就是\kw{卡諾定理}{Carnot's theorem}：
+
+\begin{keyidea}[卡諾定理]
+\begin{enumerate}
+  \item 在兩個給定溫度的熱庫之間工作的所有熱機中，沒有一部的效率高於可逆熱機。
+  \item 在同樣兩個熱庫之間工作的所有\textbf{可逆}熱機，效率都相同：$\eta_{\mathrm C} = 1 - \frac{\Tc}{\Th}$，與工作物質（空氣、蒸汽、氦……）和設計細節無關。
+\end{enumerate}
+\end{keyidea}
+
+\paragraph{證明概要（用組合反證法）。}
+假設有一部「超級熱機」S，效率 $\eta_{\mathrm S} > \eta_{\mathrm C}$。因為卡諾熱機是\textbf{可逆}的，可以把它倒過來當冰箱 R 用：
+輸入功 $W$，從低溫熱庫吸熱，向高溫熱庫排出 $\frac{W}{\eta_{\mathrm C}}$（每一段都倒轉，熱和功的大小不變、方向相反）。
+用 S 產生的功 $W$ 推動 R（圖~\ref{fig:c9-carnot-theorem}）：
+\begin{itemize}
+  \item S 從高溫熱庫取走 $\frac{W}{\eta_{\mathrm S}}$；R 向高溫熱庫送回 $\frac{W}{\eta_{\mathrm C}}$。因為 $\eta_{\mathrm S} > \eta_{\mathrm C}$，送回的\textbf{多於}取走的：高溫熱庫淨得到熱。
+  \item 外界淨功為零（S 的功全部給了 R）。能量守恆，所以低溫熱庫淨失去同樣多的熱。
+\end{itemize}
+組合機的唯一效果：不用功就把熱由低溫搬到高溫——違反克勞修斯表述。所以 S 不存在，定理第一部分得證。
+
+第二部分：若兩部可逆熱機 A、B 效率不同，設 $\eta_{\mathrm A} > \eta_{\mathrm B}$；把 B 倒過來當冰箱，用 A 推動它，同樣得到矛盾。所以所有可逆熱機效率相同。
+既然與工作物質無關，我們用理想氣體算出的 $1 - \frac{\Tc}{\Th}$ 就是\textbf{所有}可逆熱機的效率。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  hot/.style={fill=qmred!18, draw=qmred, thick, minimum width=4.4cm, minimum height=0.6cm, font=\scriptsize},
+  cold/.style={fill=qmblue!18, draw=qmblue, thick, minimum width=4.4cm, minimum height=0.6cm, font=\scriptsize},
+  eng/.style={circle, draw, thick, fill=qmgray!10, minimum size=1.0cm, font=\scriptsize},
+  arr/.style={->, line width=2pt}]
+  \node[hot] (H) at (2.0,3.6) {高溫熱庫 $\Th$};
+  \node[cold] (C) at (2.0,0.0) {低溫熱庫 $\Tc$};
+  \node[eng, draw=qmred] (S) at (0.9,1.8) {S};
+  \node[eng] (R) at (3.1,1.8) {R};
+  \draw[arr, qmred] (S |- H.south) -- node[left, font=\scriptsize] {\SI{200}{J}} (S);
+  \draw[arr, qmblue] (S) -- node[left, font=\scriptsize] {\SI{100}{J}} (S |- C.north);
+  \draw[arr, qmgreen] (S) -- node[above, font=\scriptsize] {\SI{100}{J}} (R);
+  \draw[arr, qmblue] (R |- C.north) -- node[right, font=\scriptsize] {\SI{150}{J}} (R);
+  \draw[arr, qmred] (R) -- node[right, font=\scriptsize] {\SI{250}{J}} (R |- H.south);
+  \node[font=\scriptsize, align=center, qmred] at (0.9,4.5) {超級熱機 S\\ 聲稱 $\eta = 50\%$};
+  \node[font=\scriptsize, align=center] at (3.1,4.5) {卡諾冰箱 R\\ （$\eta_{\mathrm C} = 40\%$ 倒轉）};
+  \node[font=\Large] at (5.8,1.8) {$\Longrightarrow$};
+  \node[hot, minimum width=2.6cm] (H2) at (8.6,3.6) {高溫：淨 $+50$ J};
+  \node[eng, draw=qmred] (X) at (8.6,1.8) {組合};
+  \node[cold, minimum width=2.6cm] (C2) at (8.6,0.0) {低溫：淨 $-50$ J};
+  \draw[arr, qmblue] (C2) -- node[left, font=\scriptsize] {\SI{50}{J}} (X);
+  \draw[arr, qmred] (X) -- node[left, font=\scriptsize] {\SI{50}{J}} (H2);
+  \node[font=\scriptsize, qmgray, anchor=west] at (9.2,1.8) {$W = 0$};
+  \node[font=\small, qmred, align=left, anchor=west] at (10.6,1.8) {= 完美冰箱\\ 違反克勞修斯表述\\ $\Rightarrow$ S 不存在};
+\end{tikzpicture}
+\caption{卡諾定理的證明（數字例子）。在 $\eta_{\mathrm C} = 40\%$ 的兩個熱庫之間，假設超級熱機 S 的效率是 50\%：吸熱 \SI{200}{J}，做功 \SI{100}{J}。
+這 \SI{100}{J} 推動倒轉的卡諾熱機 R，從低溫熱庫取 \SI{150}{J}，向高溫熱庫送 \SI{250}{J}。
+合起來：不用功，\SI{50}{J} 的熱由冷流到熱——不可能。}
+\label{fig:c9-carnot-theorem}
+\end{figure}
+
+\subsection{判斷方法：卡諾上限檢查法}
+
+卡諾效率把「一部熱機可能有多好」變成一個只需兩個溫度就能算的數：
+
+\begin{keyidea}[卡諾上限檢查法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{換單位}：把 $\Th$、$\Tc$ 換成開爾文（$T = \theta + 273.15$）。
+  \item[\ding{173}] \textbf{算上限}：$\eta_{\mathrm C} = 1 - \frac{\Tc}{\Th}$。
+  \item[\ding{174}] \textbf{比較}：聲稱的效率 $\eta > \eta_{\mathrm C}$ $\Rightarrow$ 不可能；$\eta \leq \eta_{\mathrm C}$ $\Rightarrow$ 第二定律容許。
+  \item[\ding{175}] \textbf{評分}：算 $\frac{\eta}{\eta_{\mathrm C}}$（\S\ref{sec:c9-real} 的「第二定律效率」），看它離極限多遠。真實機器很少超過 0.7。
+\end{enumerate}
+口訣：\textbf{先換開爾文，再減溫度比；超過上限，必是吹牛。}
+\end{keyidea}
+
+下面用三個由淺入深的例子套用（圖~\ref{fig:c9-carnot-three}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \foreach \x/\ttl/\TH/\TC/\hh/\hc/\res in {
+      0/{例一：沸水蒸汽機}/{\SI{373}{K}}/{\SI{293}{K}}/1.49/1.17/{$\eta_{\mathrm C} = 1 - \frac{293}{373} \approx 21\%$},
+      5.3/{例二：燃煤電廠}/{\SI{873}{K}}/{\SI{303}{K}}/3.49/1.21/{$\eta_{\mathrm C} = 1 - \frac{303}{873} \approx 65\%$},
+      10.6/{例三：海洋溫差}/{\SI{298}{K}}/{\SI{278}{K}}/1.19/1.11/{$\eta_{\mathrm C} = 1 - \frac{278}{298} \approx 6.7\%$}} {
+    \begin{scope}[xshift=\x cm]
+      \node[font=\small\bfseries] at (2.1,4.4) {\ttl};
+      \draw[thick] (1.0,0) rectangle (1.6,3.7);
+      \fill[qmred!45] (1.0,0) rectangle (1.6,\hh);
+      \node[anchor=north, font=\scriptsize] at (1.3,-0.05) {$\Th$};
+      \node[anchor=east, font=\scriptsize] at (0.95,\hh) {\TH};
+      \draw[thick] (2.6,0) rectangle (3.2,3.7);
+      \fill[qmblue!45] (2.6,0) rectangle (3.2,\hc);
+      \node[anchor=north, font=\scriptsize] at (2.9,-0.05) {$\Tc$};
+      \node[anchor=west, font=\scriptsize] at (3.25,\hc) {\TC};
+      \node[align=center, text width=4.6cm, font=\small] at (2.1,-0.9) {\res};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{卡諾上限檢查法的三個例子（柱高與開爾文溫度成正比，從絕對零度量起）。效率由兩柱的高度比決定：
+例二兩柱高度相差很遠，上限高；例三兩柱幾乎一樣高，上限很低。}
+\label{fig:c9-carnot-three}
+\end{figure}
+
+\paragraph{例一：用 \SI{100}{\degreeCelsius} 蒸汽、\SI{20}{\degreeCelsius} 冷水的蒸汽機（十八世紀的條件）。}
+\ding{172} $\Th = \SI{373.15}{K}$，$\Tc = \SI{293.15}{K}$。\ding{173} $\eta_{\mathrm C} = 1 - 0.786 \approx 21\%$。
+\ding{174}\ding{175} 瓦特機的效率約 3\%，只有極限的約七分之一。提高蒸汽的溫度和壓強，是十九世紀蒸汽機進步的主線。
+
+\paragraph{例二：現代燃煤電廠，蒸汽約 \SI{600}{\degreeCelsius}，冷卻海水約 \SI{30}{\degreeCelsius}。}
+\ding{172} $\Th = \SI{873}{K}$，$\Tc = \SI{303}{K}$。\ding{173} $\eta_{\mathrm C} \approx 65\%$。
+\ding{174}\ding{175} 實際約 40\%，$\frac{\eta}{\eta_{\mathrm C}} \approx 0.6$。
+
+\paragraph{例三：海洋溫差發電，表層海水 \SI{25}{\degreeCelsius}，深層海水 \SI{5}{\degreeCelsius}。}
+\ding{172} $\Th = \SI{298}{K}$，$\Tc = \SI{278}{K}$。\ding{173} $\eta_{\mathrm C} \approx 6.7\%$。
+即使是完美的熱機，也只能把 6.7\% 的熱變成功（\S\ref{sec:c9-real}）。
+
+\textbf{連回前面的結果：}例一的溫度差距小、例二大，正對應 \S\ref{sec:c9-engine} 效率歷史表中效率一路提高的原因；
+例三回答了例題 9.10 留下的問題：天然的海洋溫差可以推動熱機，但效率極低。
+
+\textbf{生活類比：}卡諾上限就像\textbf{水力發電的落差}：水壩能發的電，最多是「水量 $\times$ 落差」；
+熱機能做的功，最多是「熱量 $\times$ 溫度落差所佔的比例」。落差（$\Th - \Tc$）相對於「海拔」（$\Th$，由絕對零度量起）越大，能取出的比例越高。
+
+\begin{example}[審核一份發明申請]
+一位發明家聲稱他的熱機在 \SI{180}{\degreeCelsius} 的工業廢熱與 \SI{20}{\degreeCelsius} 的環境之間工作，效率 40\%。
+(a) 判斷是否可能。(b) 如果他改稱 30\%，又如何？(c) 他的助手用 $1 - \frac{20}{180}$ 算出上限 89\%，錯在哪裡？
+\begin{solution}
+(a) \ding{172} $\Th = 453.15$ K，$\Tc = 293.15$ K。\ding{173} $\eta_{\mathrm C} = 1 - \frac{293.15}{453.15} \approx 1 - 0.647 = 35.3\%$。
+\ding{174} 40\% $>$ 35.3\%：違反卡諾定理，不可能。
+
+(b) 30\% $<$ 35.3\%：第二定律容許。\ding{175} 但 $\frac{0.30}{0.353} \approx 0.85$：已達理論極限的 85\%，遠高於任何真實的低溫熱機（通常只有極限的一半左右）。
+不違反定律，但非常可疑，應要求提供量度數據。
+
+(c) 卡諾公式中的溫度必須是\textbf{絕對溫度}。用攝氏度相當於把「零點」放在水的冰點，這個零點沒有物理意義；
+例如 \SI{-10}{\degreeCelsius} 的冷庫會令公式出現負數，荒謬。
+\begin{symlist}
+  453.15 & \SI{180}{\degreeCelsius} 換成開爾文 \\[3pt]
+  0.85 & 第二定律效率 $\frac{\eta}{\eta_{\mathrm C}}$，衡量離極限多近
+\end{symlist}
+\textbf{意義：}專利局審核「高效熱機」時，第一步就是做這個計算。卡諾極限是一條\textbf{無需看設計圖}就能用的篩選規則。
+\end{solution}
+\end{example}
+
+\begin{example}[升高 $\Th$ 還是降低 $\Tc$？]
+一部卡諾熱機在 \SI{600}{K} 與 \SI{300}{K} 之間工作。(a) 把 $\Th$ 升高 \SI{50}{K}，或 (b) 把 $\Tc$ 降低 \SI{50}{K}，哪一個令效率提高得較多？
+(c) 為什麼真實的電廠工程師幾乎總是選擇升高 $\Th$？
+\begin{solution}
+原來 $\eta_{\mathrm C} = 1 - \frac{300}{600} = 50.0\%$。
+
+(a) $1 - \frac{300}{650} \approx 53.8\%$，提高 3.8 個百分點。(b) $1 - \frac{250}{600} \approx 58.3\%$，提高 8.3 個百分點。降低 $\Tc$ 較有效。
+
+(c) $\Tc$ 是\textbf{環境}的溫度（大氣、河水、海水），不能隨意降低；要把它人工降低，就得用冰箱，而冰箱耗用的功比省下的還多（第二定律）。
+所以實際上 $\Tc$ 是「給定」的，工程師只能在材料容許的範圍內把 $\Th$ 提高：更耐高溫的合金、陶瓷塗層、冷卻渦輪葉片。
+\begin{symlist}
+  \Delta\eta & 同樣 \SI{50}{K} 的改變，放在分子（$\Tc$）上比放在分母（$\Th$）上影響大 \\[3pt]
+  \Tc & 現實中由環境決定，冬天的電廠效率略高於夏天，正是這個原因
+\end{symlist}
+\textbf{意義：}習題 9.9 會證明，對任何 $\Tc < \Th$，「$\Tc$ 降低 $\Delta$」總比「$\Th$ 升高 $\Delta$」有效。這也說明為什麼電廠喜歡建在冷的河邊或海邊。
+\end{solution}
+\end{example}
+
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[width=12cm, height=7.2cm, axis lines=left, xmin=300, xmax=2000, ymin=0, ymax=1,
+  xlabel={高溫熱庫溫度 $\Th$（K）}, ylabel={$\eta_{\mathrm C}$}, xtick={300,500,1000,1500,2000},
+  ytick={0,0.2,0.4,0.6,0.8,1}, yticklabels={0,20\%,40\%,60\%,80\%,100\%}, grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[very thick, qmblue, domain=300:2000, samples=100] {1-300/x};
+  \addplot[thick, qmgray, dashed, domain=300:2000] {1};
+  \fill[qmblue] (axis cs:373,0.196) circle (2pt);
+  \node[qmblue, anchor=north west, font=\small] at (axis cs:385,0.18) {\ding{172}};
+  \fill[qmblue] (axis cs:873,0.656) circle (2pt);
+  \node[qmblue, anchor=north west, font=\small] at (axis cs:885,0.64) {\ding{173}};
+  \fill[qmblue] (axis cs:1700,0.824) circle (2pt);
+  \node[qmblue, anchor=north west, font=\small] at (axis cs:1712,0.81) {\ding{174}};
+  \node[qmgray, anchor=south east, font=\scriptsize] at (axis cs:1990,1.0) {\ding{175} 永遠達不到 100\%};
+  \node[font=\scriptsize, anchor=west] at (axis cs:1000,0.3) {$\Tc = \SI{300}{K}$};
+\end{axis}
+\end{tikzpicture}
+\caption{卡諾效率與高溫熱庫溫度的關係（$\Tc = \SI{300}{K}$）。\ding{172} \SI{373}{K}（沸水）：約 20\%；\ding{173} \SI{873}{K}（燃煤電廠蒸汽）：約 66\%；
+\ding{174} \SI{1700}{K}（燃氣渦輪入口）：約 82\%；\ding{175} 要達到 100\% 需要 $\Th \to \infty$ 或 $\Tc = 0$，都不可能。}
+\label{fig:c9-carnot-curve}
+\end{figure}
+
+\subsection{為什麼沒有人真的造卡諾熱機？}
+
+既然卡諾循環最有效率，為什麼汽車和電廠不用它？
+\begin{itemize}
+  \item \textbf{太慢}：可逆的等溫傳熱要求溫差趨於零，傳熱速率也趨於零（第 3 章：熱流率與溫差成正比）。一部真正的卡諾熱機，功率趨於零。
+  \item \textbf{太「瘦」}：例題 9.13 的 $pV$ 圖中，淨功只是總功的一小部分；汽缸要做得很大、承受很大的壓強範圍，才能換到一點點淨功。摩擦的損失相對很大。
+\end{itemize}
+真實的熱機要在\textbf{效率}與\textbf{功率}之間取捨。一個有名的結果（選讀）：如果讓熱機在最大功率下運轉，並只考慮傳熱需要溫差這一種損失，
+效率約為 $1 - \sqrt{\frac{\Tc}{\Th}}$（稱為\kw{庫爾宗—阿爾伯恩效率}{Curzon--Ahlborn efficiency}）。
+例如 \SI{873}{K} 與 \SI{303}{K} 之間，它給出約 41\%，與真實燃煤電廠相當接近。
+
+\subsection{熱力學溫標（選讀）}
+
+卡諾定理說：可逆熱機的 $\frac{\Qc}{\Qh}$ 只取決於兩個熱庫的溫度，與工作物質無關。開爾文在 1848 年首先提出用卡諾的理論定義一個不依賴物質的「絕對」溫標，後來（1850 年代）修訂成今天的形式——把這個比反過來當作溫度的\textbf{定義}：
+\begin{equation}
+  \frac{T_2}{T_1} \equiv \frac{Q_2}{Q_1}\ \ (\text{可逆熱機在兩者之間工作}) .
+  \label{eq:c9-thermo-scale}
+\end{equation}
+\begin{symlist}
+  T_1, T_2 & 兩個物體的\kw{熱力學溫度}{thermodynamic temperature} \\[3pt]
+  Q_1, Q_2 & 一部可逆熱機在它們之間工作時，與兩者交換的熱（\si{J}） \\[3pt]
+  \equiv & 「定義為」
+\end{symlist}
+這樣定義的\kw{熱力學溫標}{thermodynamic temperature scale}\textbf{完全不依賴}任何物質的性質（不像水銀溫度計依賴水銀的膨脹，第 1 章）。
+只要再規定一個定點的數值（歷史上規定水的三相點為 \SI{273.16}{K}；2019 年起改為固定 $\kB$ 的數值，第 1 章），溫標就完全確定了。
+我們用理想氣體推出了 $\frac{\Qc}{\Qh} = \frac{\Tc}{\Th}$，說明\textbf{理想氣體溫標與熱力學溫標完全一致}——第 1 章的定容氣體溫度計，量的就是這個「真正的」溫度。
+
+這個定義還有一個推論：若 $\Tc = 0$，則 $\Qc = 0$，熱機效率為 1——違反開爾文—普朗克表述。這暗示\textbf{絕對零度不能作為一個真正的低溫熱庫}；
+第 10 章的第三定律會說：絕對零度不能到達。
+
+\begin{physmeaning}[物理意義：溫度差就是「做功的本錢」]
+\textbf{1. 為什麼重要。}$\eta_{\mathrm C} = 1 - \frac{\Tc}{\Th}$ 是整個熱機工程的「天花板」，只由兩個溫度決定，與設計、材料、工作物質全部無關。
+它也令「溫度」第一次有了不依賴任何物質的定義。
+
+\textbf{2. 接近理想的例子。}有理想回熱器的斯特林引擎（例題 9.6）；大型聯合循環電廠達到卡諾極限的約 70\%。
+
+\textbf{3. 偏離理想的例子。}矩形循環（例題 9.4）只有同溫度範圍卡諾效率的四分之一；熱在大溫差下直接流過的任何設計。
+
+\textbf{4. 科技應用。}渦輪葉片材料的研究（提高 $\Th$）、發電廠選址（低 $\Tc$）、判斷發明是否可信、定義開爾文溫標。
+\end{physmeaning}
+
+\begin{simplebox}
+最好的熱機只在最熱和最冷兩個溫度與外界交換熱，而且每一步都做得極慢、極溫和，這就是卡諾循環。
+它的效率是「1 減冷熱溫度之比」，溫度要用開爾文。例如熱的一方 \SI{600}{K}、冷的一方 \SI{300}{K}，最多只能把一半的熱變成功。
+任何熱機都不能比它好；真實的熱機因為要做得快，總是比它差。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「卡諾公式可以用攝氏度」]
+\textbf{不可以。}$1 - \frac{20}{180}$ 與 $1 - \frac{293}{453}$ 相差極遠（例題 9.14）。卡諾效率來自 $\frac{\Qc}{\Qh} = \frac{\Tc}{\Th}$，
+這個比例只對絕對溫度成立（理想氣體的 $pV = nRT$ 用的就是開爾文）。
+\textbf{正確說法：}先把溫度換成開爾文，再代入。（溫差 $\Th - \Tc$ 用攝氏或開爾文都一樣，但分母 $\Th$ 一定要用開爾文。）
+\end{think}
+
+\begin{think}[常見誤解二：「卡諾熱機是可逆的，沒有任何損失，所以效率是 100\%」]
+\textbf{混淆了「沒有浪費」和「沒有排熱」。}可逆的意思是沒有\textbf{額外}的浪費（沒有摩擦、沒有大溫差傳熱），但 $\Qc = \Qh\frac{\Tc}{\Th}$ 仍然必須排出，
+這是第二定律要求的最低排熱量。
+\textbf{正確說法：}卡諾效率是 $1 - \frac{\Tc}{\Th}$，小於 1；它是「沒有額外浪費」時的效率。
+\end{think}
+
+\begin{think}[常見誤解三：「卡諾極限適用於所有把能量變成功的裝置」]
+\textbf{只適用於熱機}——把\textbf{熱}變成功的循環裝置。電動機把電能變成功（效率可達 95\%）、燃料電池把化學能直接變成電能、肌肉把化學能直接變成功，
+它們都不是先把能量變成熱，所以不受卡諾極限限制（習題 9.18）。
+\textbf{正確說法：}卡諾極限限制的是「以熱為中間媒介」的能量轉換。
+\end{think}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 可逆過程：極慢、無摩擦、傳熱時溫差趨於零；判斷方法：倒帶測試法。
+  \item 卡諾循環：兩段等溫（在 $\Th$ 吸熱、在 $\Tc$ 排熱）加兩段絕熱。
+  \item 推導：$\frac{V_{\mathrm b}}{V_{\mathrm a}} = \frac{V_{\mathrm c}}{V_{\mathrm d}} \Rightarrow \frac{\Qc}{\Qh} = \frac{\Tc}{\Th}$（式~\eqref{eq:c9-carnot-ratio}）；$\eta_{\mathrm C} = 1 - \frac{\Tc}{\Th}$（式~\eqref{eq:c9-carnot-eta}）。
+  \item 卡諾定理：沒有熱機勝過可逆熱機；所有可逆熱機效率相同，與工作物質無關。
+  \item 判斷方法：卡諾上限檢查法——先換開爾文；超過上限必是吹牛。
+  \item $\frac{\Qh}{\Th} = \frac{\Qc}{\Tc}$：第 10 章熵的起點。
+\end{itemize}
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{冰箱、冷氣機與熱泵}
+\label{sec:c9-fridge}
+% ------------------------------------------------------------
+
+\begin{bridge}
+\S\ref{sec:c9-cycle} 看到，把熱機循環在 $pV$ 圖上\textbf{逆時針}走，外界要對工作物質做功，熱就由低溫處被搬到高溫處。
+克勞修斯表述（\S\ref{sec:c9-second}）說這種搬運一定要付出功；卡諾循環（\S\ref{sec:c9-carnot}）是可逆的，可以原封不動地倒過來開。
+本節把這三點合起來，分析香港人每天都離不開的機器：雪櫃（冰箱）和冷氣機，以及在寒冷地方越來越普及的熱泵。
+\end{bridge}
+
+\subsection{動機：夏天的電費單}
+
+香港夏天又熱又濕，冷氣機幾乎是每家每戶的必需品；據政府的統計，空調約佔全港用電量的三成（約數）。
+一部冷氣機究竟怎樣把熱由 \SI{24}{\degreeCelsius} 的房間「搬」到 \SI{33}{\degreeCelsius} 的街上？
+每用 \SI{1}{kWh} 的電，能搬走多少熱？有沒有上限？為什麼能源標籤上的數字常常大於 1——那不是違反能量守恆嗎？
+
+\subsection{熱機倒過來開}
+
+把熱機的所有箭頭反轉（圖~\ref{fig:c9-three-machines} 中、右）：外界對工作物質做功 $W$，工作物質從低溫熱庫吸熱 $\Qc$，把 $\Qc + W$ 排到高溫熱庫。
+第一定律（循環 $\Delta U = 0$）仍然給出
+\begin{equation}
+  \Qh = \Qc + W .
+  \label{eq:c9-fridge-balance}
+\end{equation}
+\begin{symlist}
+  \Qc & 每個循環從低溫處（雪櫃內部、冷氣房間）吸走的熱（\si{J}，取正值） \\[3pt]
+  W & 每個循環外界（電動壓縮機）對工作物質做的功（\si{J}） \\[3pt]
+  \Qh & 每個循環排到高溫處（廚房、室外）的熱（\si{J}）；一定\textbf{大於} $\Qc$ \\[3pt]
+  \text{來源} & 第一定律加上「循環 $\Rightarrow \Delta U = 0$」，與式~\eqref{eq:c9-engine-balance} 相同，只是箭頭方向相反
+\end{symlist}
+
+同一種機器，按「想要什麼」分成兩種用途：
+\begin{itemize}
+  \item \kw{冰箱}{refrigerator}、冷氣機：想要的是\textbf{從冷處吸走的熱} $\Qc$；
+  \item \kw{熱泵}{heat pump}：想要的是\textbf{送到熱處的熱} $\Qh$（例如冬天用來暖房間、燒熱水）。
+\end{itemize}
+
+\subsection{性能係數}
+
+對熱機，我們用效率 $\eta = \frac{\text{想要的}}{\text{付出的}} = \frac{W}{\Qh}$。對冰箱和熱泵，「想要的」和「付出的」換了，這個比叫\kw{性能係數}{coefficient of performance}，
+英文簡稱 COP：
+\begin{equation}
+  K = \frac{\Qc}{W} \quad (\text{冰箱、冷氣機}), \qquad K_{\mathrm{HP}} = \frac{\Qh}{W} \quad (\text{熱泵}) .
+  \label{eq:c9-cop}
+\end{equation}
+\begin{symlist}
+  K & 冰箱或冷氣機的性能係數（COP，沒有單位）：每付出 \SI{1}{J} 的功，從冷處搬走多少焦耳的熱 \\[3pt]
+  K_{\mathrm{HP}} & 熱泵的性能係數（沒有單位）：每付出 \SI{1}{J} 的功，向熱處送出多少焦耳的熱 \\[3pt]
+  \Qc, \Qh, W & 與式~\eqref{eq:c9-fridge-balance} 相同；也可以全部換成每秒的量（\si{W}） \\[3pt]
+  \text{來源} & 定義：想要的 $\div$ 付出的
+\end{symlist}
+
+由式~\eqref{eq:c9-fridge-balance}，$\Qh = \Qc + W$，除以 $W$：
+\begin{equation}
+  K_{\mathrm{HP}} = \frac{\Qc + W}{W} = K + 1 .
+  \label{eq:c9-KHP}
+\end{equation}
+\begin{symlist}
+  K_{\mathrm{HP}} & 同一部機器當熱泵用時的 COP，永遠比當冰箱用時大 1 \\[3pt]
+  +1 & 多出的「1」就是功 $W$ 本身：它最後也變成熱，送到了熱處
+\end{symlist}
+
+\paragraph{COP 大於 1 不違反能量守恆。}
+效率 $\eta$ 一定小於 1，因為功是從熱「變」出來的，變出來的不能多於原料。
+COP 卻常常是 3、4、5：冷氣機不是把電「變成」冷，而是用電去\textbf{搬運}熱。搬運的熱量可以比所用的功多得多，
+就像用一部小水泵，可以把大量的水由低處抽到稍高處。能量帳 $\Qh = \Qc + W$ 完全平衡。
+
+\conceptcard{性能係數（COP）}{coefficient of performance}
+{冰箱、冷氣機、熱泵的「效率」：想要的熱 $\div$ 付出的功。冰箱 $K = \frac{\Qc}{W}$，熱泵 $K_{\mathrm{HP}} = \frac{\Qh}{W} = K + 1$。它可以（而且通常）大於 1。}
+{一部製冷量 \SI{2.6}{kW}、耗電 \SI{0.74}{kW} 的冷氣機，$K \approx 3.5$；一部家用雪櫃 $K$ 約 1.5 至 3；
+一部熱泵熱水爐 $K_{\mathrm{HP}}$ 約 3 至 4。}
+{能源標籤、冷氣機的規格表（有時用「製冷季節性能因數」CSPF，即一整個夏季的平均 COP）；選購電器時比較 COP 就知道哪一部較省電。}
+{\textbf{搬運工人}：搬屋公司收你 \SI{1}{元}，替你搬走值 \SI{3.5}{元} 的東西——搬運費與貨物的價值是兩回事。COP 就是「貨物 $\div$ 搬運費」。}
+
+\paragraph{香港的能源標籤。}
+香港的冷氣機、雪櫃等電器須貼上機電工程署推行的\kw{能源效益標籤}{energy label}（強制性能源效益標籤計劃）。
+標籤把產品分為 1 至 5 級，\textbf{1 級最省電}，並列出估計的每年耗電量。冷氣機的分級依據就是製冷量與耗電之比——即本節的 COP，
+近年改用反映整個夏季平均表現的季節性指標（CSPF）。（各級的具體門檻會隨標準修訂而改變，選購時以最新標籤為準。）
+所以標籤上的效率數字大於 1 並不奇怪：它量度的是「搬走的熱 $\div$ 用去的電」。
+
+\subsection{判斷方法：想要／付出法}
+
+熱機、冰箱、熱泵的能量流程圖形狀相同，只是箭頭方向和「想要的」不同。遇到任何一種，都可以用同一個方法：
+
+\begin{keyidea}[想要／付出法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{畫圖}：畫出三個箭頭 $\Qh$、$\Qc$、$W$，注意方向（熱機：熱由上流下、功向外；冰箱／熱泵：功向內、熱由下送上）。
+  \item[\ding{173}] \textbf{記帳}：大的那一份熱 $=$ 小的那一份熱 $+$ 功，即 $\Qh = \Qc + W$。
+  \item[\ding{174}] \textbf{問「想要什麼、付出什麼」}：熱機要 $W$、付 $\Qh$；冰箱要 $\Qc$、付 $W$；熱泵要 $\Qh$、付 $W$。
+  \item[\ding{175}] \textbf{相除並與卡諾極限比較}：$\eta_{\mathrm C} = 1 - \frac{\Tc}{\Th}$；$K_{\mathrm C} = \frac{\Tc}{\Th - \Tc}$；$K_{\mathrm{HP,C}} = \frac{\Th}{\Th - \Tc}$。
+\end{enumerate}
+口訣：\textbf{同一張圖，三種問法；想要的做分子，付出的做分母。}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  hot/.style={fill=qmred!18, draw=qmred, thick, minimum width=2.9cm, minimum height=0.6cm, font=\scriptsize},
+  cold/.style={fill=qmblue!18, draw=qmblue, thick, minimum width=2.9cm, minimum height=0.6cm, font=\scriptsize},
+  eng/.style={circle, draw, thick, fill=qmgray!10, minimum size=1.05cm, font=\scriptsize},
+  arr/.style={->, line width=2.2pt}]
+  % engine
+  \node[font=\small\bfseries] at (1.5,4.4) {例一：熱機};
+  \node[hot] (h) at (1.5,3.4) {高溫 \SI{600}{K}};
+  \node[eng] (e) at (1.5,1.8) {熱機};
+  \node[cold] (c) at (1.5,0.2) {低溫 \SI{300}{K}};
+  \draw[arr, qmred] (h) -- node[left, font=\scriptsize] {\SI{100}{J}} (e);
+  \draw[arr, qmblue] (e) -- node[left, font=\scriptsize] {\SI{60}{J}} (c);
+  \draw[arr, qmgreen] (e.east) -- ++(0.8,0) node[right, font=\scriptsize] {\SI{40}{J}};
+  \node[align=center, text width=4.6cm, font=\small] at (1.5,-1.0) {$\eta = \frac{W}{\Qh} = \frac{40}{100} = 40\%$\\ 極限 $1 - \frac{300}{600} = 50\%$};
+  % fridge
+  \begin{scope}[xshift=5.3cm]
+  \node[font=\small\bfseries] at (1.5,4.4) {例二：雪櫃};
+  \node[hot] (h) at (1.5,3.4) {廚房 \SI{303}{K}};
+  \node[eng] (e) at (1.5,1.8) {雪櫃};
+  \node[cold] (c) at (1.5,0.2) {冷凍格 \SI{255}{K}};
+  \draw[arr, qmred] (e) -- node[left, font=\scriptsize] {\SI{300}{J}} (h);
+  \draw[arr, qmblue] (c) -- node[left, font=\scriptsize] {\SI{200}{J}} (e);
+  \draw[arr, qmgreen] ($(e.east)+(0.8,0)$) node[right, font=\scriptsize] {\SI{100}{J}} -- (e.east);
+  \node[align=center, text width=4.6cm, font=\small] at (1.5,-1.0) {$K = \frac{\Qc}{W} = \frac{200}{100} = 2.0$\\ 極限 $\frac{255}{303 - 255} \approx 5.3$};
+  \end{scope}
+  % heat pump
+  \begin{scope}[xshift=10.6cm]
+  \node[font=\small\bfseries] at (1.5,4.4) {例三：熱泵暖房};
+  \node[hot] (h) at (1.5,3.4) {室內 \SI{293}{K}};
+  \node[eng] (e) at (1.5,1.8) {熱泵};
+  \node[cold] (c) at (1.5,0.2) {室外 \SI{278}{K}};
+  \draw[arr, qmred] (e) -- node[left, font=\scriptsize] {\SI{350}{J}} (h);
+  \draw[arr, qmblue] (c) -- node[left, font=\scriptsize] {\SI{250}{J}} (e);
+  \draw[arr, qmgreen] ($(e.east)+(0.8,0)$) node[right, font=\scriptsize] {\SI{100}{J}} -- (e.east);
+  \node[align=center, text width=4.6cm, font=\small] at (1.5,-1.0) {$K_{\mathrm{HP}} = \frac{\Qh}{W} = \frac{350}{100} = 3.5$\\ 極限 $\frac{293}{293 - 278} \approx 19.5$};
+  \end{scope}
+\end{tikzpicture}
+\caption{想要／付出法的三個例子。三張圖的形狀相同：一大份熱 $=$ 一小份熱 $+$ 功。熱機（例一）的箭頭由上而下、功向外；
+雪櫃（例二）和熱泵（例三）的箭頭由下而上、功向內。三者分別「想要」$W$、$\Qc$、$\Qh$。}
+\label{fig:c9-three-machines}
+\end{figure}
+
+\paragraph{例一：熱機。}\ding{173} $100 = 60 + 40$ $\checkmark$。\ding{174} 想要功 \SI{40}{J}，付出熱 \SI{100}{J}。\ding{175} $\eta = 40\%$，卡諾極限 50\%，達到極限的 80\%。
+
+\paragraph{例二：雪櫃的冷凍格（\SI{-18}{\degreeCelsius}）放在 \SI{30}{\degreeCelsius} 的廚房中。}\ding{173} $300 = 200 + 100$ $\checkmark$。\ding{174} 想要從冷凍格吸走的 \SI{200}{J}，付出電功 \SI{100}{J}。
+\ding{175} $K = 2.0$；卡諾極限 $\frac{255}{48} \approx 5.3$。真實雪櫃只達到極限的約四成，原因之一是冷媒的溫度要比冷凍格更冷、比廚房更熱，才能在有限時間內傳熱。
+
+\paragraph{例三：冬天用熱泵把 \SI{5}{\degreeCelsius} 室外的熱搬進 \SI{20}{\degreeCelsius} 的房間。}\ding{173} $350 = 250 + 100$ $\checkmark$。\ding{174} 想要送進房間的 \SI{350}{J}，付出 \SI{100}{J}。
+\ding{175} $K_{\mathrm{HP}} = 3.5$：每用 \SI{1}{kWh} 電，房間得到 \SI{3.5}{kWh} 的熱。電暖爐（把電直接變熱）只能得到 \SI{1}{kWh}。
+
+\textbf{連回前面的結果：}例一就是 \S\ref{sec:c9-engine} 的帳本法；例二、例三只是把箭頭反轉。三者的極限都來自同一條卡諾關係 $\frac{\Qc}{\Qh} = \frac{\Tc}{\Th}$（下一小節）。
+
+\textbf{生活類比：}想要／付出法就像\textbf{計算不同生意的「回報率」}：同一筆交易，買家看「花了多少、得到多少貨」，賣家看「付出多少貨、收到多少錢」。
+帳目一樣，只是每個人把不同的東西放在分子。
+
+\subsection{卡諾極限：冰箱和熱泵最好能有多好？}
+
+一部\textbf{倒轉的卡諾熱機}是可逆冰箱。每一段倒轉後，熱和功的大小不變，所以 $\frac{\Qc}{\Qh} = \frac{\Tc}{\Th}$ 仍然成立。代入 COP 的定義：
+\[
+  K = \frac{\Qc}{W} = \frac{\Qc}{\Qh - \Qc} = \frac{\frac{\Qc}{\Qh}}{1 - \frac{\Qc}{\Qh}} = \frac{\frac{\Tc}{\Th}}{1 - \frac{\Tc}{\Th}} .
+\]
+分子分母同乘 $\Th$：
+\begin{equation}
+  K_{\mathrm C} = \frac{\Tc}{\Th - \Tc}, \qquad K_{\mathrm{HP,C}} = K_{\mathrm C} + 1 = \frac{\Th}{\Th - \Tc} .
+  \label{eq:c9-cop-carnot}
+\end{equation}
+\begin{symlist}
+  K_{\mathrm C} & 冰箱或冷氣機的最高 COP（可逆的卡諾冰箱） \\[3pt]
+  K_{\mathrm{HP,C}} & 熱泵的最高 COP \\[3pt]
+  \Th - \Tc & 要「提升」熱的溫差：溫差越小，COP 越大 \\[3pt]
+  \Th, \Tc & 必須用開爾文 \\[3pt]
+  \text{來源} & 式~\eqref{eq:c9-carnot-ratio} 代入式~\eqref{eq:c9-cop}；卡諾定理保證沒有冰箱能勝過它（證明與 \S\ref{sec:c9-carnot} 相同）
+\end{symlist}
+
+和熱機的極限比較，有一個有趣的對比：
+\begin{itemize}
+  \item 熱機的 $\eta_{\mathrm C}$ 在溫差\textbf{大}時高：溫度落差是做功的本錢。
+  \item 冰箱的 $K_{\mathrm C}$ 在溫差\textbf{小}時高：要搬的「落差」越小，越省力。溫差趨於零時 $K_{\mathrm C} \to \infty$。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[width=12cm, height=7.2cm, axis lines=left, xmin=230, xmax=305, ymin=0, ymax=32,
+  xlabel={冷處溫度 $\Tc$（K）\quad（熱處 $\Th = \SI{308}{K}$，即 \SI{35}{\degreeCelsius}）}, ylabel={$K_{\mathrm C}$},
+  ylabel style={rotate=-90}, xtick={240,255,270,278,290,297}, ytick={0,5,10,15,20,25,30}, grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[very thick, qmblue, domain=230:299, samples=120] {x/(308.15-x)};
+  \fill[qmorange!25] (axis cs:230,1.5) rectangle (axis cs:300,4.5);
+  \node[qmorange!80!black, font=\scriptsize] at (axis cs:246,3.0) {真實雪櫃、冷氣機（約 1.5--4.5）};
+  \fill[qmblue] (axis cs:255.15,4.81) circle (2pt);
+  \node[qmblue, anchor=south east, font=\small] at (axis cs:254,5.2) {\ding{172}};
+  \fill[qmblue] (axis cs:278.15,9.27) circle (2pt);
+  \node[qmblue, anchor=south east, font=\small] at (axis cs:277,9.7) {\ding{173}};
+  \fill[qmblue] (axis cs:297.15,27.0) circle (2pt);
+  \node[qmblue, anchor=east, font=\small] at (axis cs:296,27.5) {\ding{174}};
+\end{axis}
+\end{tikzpicture}
+\caption{卡諾冰箱的最高 COP 與冷處溫度的關係（熱處固定為 \SI{35}{\degreeCelsius}）。
+\ding{172} 冷凍格 \SI{-18}{\degreeCelsius}：約 4.8；\ding{173} 冷藏格 \SI{5}{\degreeCelsius}：約 9.3；\ding{174} 冷氣房間 \SI{24}{\degreeCelsius}：約 27。
+橙色帶是真實機器的典型 COP（約數），遠低於極限，因為冷媒必須比冷處更冷、比熱處更熱（見例題 9.17）。}
+\label{fig:c9-cop-curve}
+\end{figure}
+
+\subsection{雪櫃和冷氣機怎樣運作：蒸氣壓縮循環}
+
+真實的雪櫃和冷氣機不用氣體做卡諾循環，而是利用第 2 章的\textbf{相變與潛熱}：液體蒸發時吸收大量的熱，蒸氣凝結時放出大量的熱；
+而沸點隨壓強升高（第 2 章的高壓鍋）。工作物質叫\kw{冷媒}{refrigerant}（例如香港新式分體冷氣機常用的 R32，家用雪櫃常用的異丁烷 R600a）。
+它在四個部件中循環流動（圖~\ref{fig:c9-vapor-comp}）：
+\begin{enumerate}
+  \item \textbf{壓縮機}（電動，付出功 $W$）：把低壓、低溫的冷媒蒸氣壓縮成高壓、高溫的蒸氣（近似絕熱壓縮，溫度升高，第 8 章）。
+  \item \textbf{冷凝器}（雪櫃背後或冷氣機室外機的散熱片）：高壓蒸氣溫度高於室外空氣，放熱 $\Qh$，凝結成高壓液體。
+  \item \textbf{膨脹閥}（一條細管或一個小閥）：高壓液體經過窄口，壓強驟降，一部分液體即時汽化，冷媒變得很冷。
+  \item \textbf{蒸發器}（雪櫃內壁的管道、冷氣機室內機的冷凍盤管）：低壓冷媒的沸點低於雪櫃內部或房間的溫度，吸熱 $\Qc$ 而蒸發，再回到壓縮機。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \fill[qmblue!10] (-2.9,-0.9) rectangle (8.6,1.2);
+  \node[qmblue, font=\small\bfseries, anchor=south east] at (8.5,-0.85) {室內（冷處，$\Tc$）};
+  \fill[qmred!10] (-2.9,3.6) rectangle (8.6,5.7);
+  \node[qmred, font=\small\bfseries, anchor=north east] at (8.5,5.65) {室外（熱處，$\Th$）};
+  \draw[thick, qmred, fill=white] (0.6,4.2) rectangle (4.4,5.0);
+  \node[font=\footnotesize] at (2.5,4.6) {\ding{173} 冷凝器（放熱，凝結）};
+  \draw[thick, qmblue, fill=white] (0.6,-0.2) rectangle (4.4,0.6);
+  \node[font=\footnotesize] at (2.5,0.2) {\ding{175} 蒸發器（吸熱，蒸發）};
+  \draw[thick, fill=qmgray!15] (5.2,2.4) circle (0.55);
+  \node[font=\scriptsize, align=center] at (5.2,2.4) {\ding{172}\\壓縮機};
+  \draw[thick, fill=qmgray!15] (-0.6,2.05) -- (0.2,2.75) -- (0.2,2.05) -- (-0.6,2.75) -- cycle;
+  \node[font=\scriptsize, anchor=west] at (0.3,2.4) {\ding{174} 膨脹閥};
+  \draw[very thick, ->] (4.4,0.2) -- (5.2,0.2) -- (5.2,1.83);
+  \draw[very thick, ->] (5.2,2.97) -- (5.2,4.6) -- (4.45,4.6);
+  \draw[very thick, ->] (0.6,4.6) -- (-0.2,4.6) -- (-0.2,2.77);
+  \draw[very thick, ->] (-0.2,2.03) -- (-0.2,0.2) -- (0.55,0.2);
+  \node[font=\scriptsize, anchor=west] at (5.35,1.4) {低壓蒸氣};
+  \node[font=\scriptsize, anchor=west] at (5.35,3.4) {高壓、高溫蒸氣};
+  \node[font=\scriptsize, anchor=east] at (-0.35,3.4) {高壓液體};
+  \node[font=\scriptsize, anchor=east, align=right] at (-0.35,1.4) {低壓、很冷的\\液體和蒸氣};
+  \draw[->, line width=2pt, qmred] (2.5,5.05) -- (2.5,6.2) node[above, font=\small] {$\Qh$ 排到室外};
+  \draw[->, line width=2pt, qmblue] (2.5,-1.6) node[below, font=\small] {$\Qc$ 從房間吸走} -- (2.5,-0.25);
+  \draw[->, line width=2pt, qmgreen] (7.4,2.4) node[right, font=\small] {電功 $W$} -- (5.8,2.4);
+\end{tikzpicture}
+\caption{蒸氣壓縮循環（雪櫃、冷氣機、熱泵的工作原理）。冷媒按逆時針方向在管道中流動：\ding{172} 壓縮機把蒸氣壓縮到高壓高溫；
+\ding{173} 在冷凝器中放熱給室外並凝結；\ding{174} 經膨脹閥降壓、變冷；\ding{175} 在蒸發器中從房間吸熱並蒸發。
+（冷氣機的室外機裝着 \ding{172}\ding{173}，室內機裝着 \ding{175}。）}
+\label{fig:c9-vapor-comp}
+\end{figure}
+
+這個設計的妙處是：吸熱和放熱都在\textbf{相變}中進行，冷媒的溫度幾乎不變——非常接近卡諾循環要求的「等溫吸熱、等溫放熱」。
+而且潛熱很大（第 2 章），少量冷媒就能搬大量的熱。
+
+同一部機器，只要用一個「四通閥」令冷媒反方向流動，室內機就變成冷凝器、室外機變成蒸發器——冷氣機就變成了暖氣機（熱泵）。
+香港很多「冷暖」分體機就是這樣設計的。
+
+\begin{example}[用雪櫃造冰]
+把 \SI{1.0}{kg} \SI{20}{\degreeCelsius} 的水放進 \SI{-18}{\degreeCelsius} 的冷凍格，直到變成 \SI{-18}{\degreeCelsius} 的冰。雪櫃的 $K = 2.0$，壓縮機功率 \SI{100}{W}，廚房 \SI{30}{\degreeCelsius}。
+(a) 雪櫃要從水中吸走多少熱？(b) 耗電多少？排多少熱到廚房？(c) 單計這塊冰，壓縮機要運轉多久？(d) 卡諾極限的 $K$ 是多少？
+\begin{solution}
+(a) 三段（第 2 章的比熱容和潛熱）：
+\begin{align*}
+  \Qc &= \underbrace{1.0 \times 4186 \times 20}_{\text{水降到 \SI{0}{\degreeCelsius}}} + \underbrace{1.0 \times \num{3.34e5}}_{\text{凝固}} + \underbrace{1.0 \times 2100 \times 18}_{\text{冰降到 \SI{-18}{\degreeCelsius}}} \\
+      &= \num{83720} + \num{334000} + \num{37800} \approx \SI{4.56e5}{J} .
+\end{align*}
+(b) $W = \frac{\Qc}{K} = \frac{\num{4.56e5}}{2.0} \approx \SI{2.28e5}{J}$（約 \SI{0.063}{kWh}）；$\Qh = \Qc + W \approx \SI{6.83e5}{J}$。
+
+\vspace{4pt}(c) $t = \frac{W}{P} = \frac{\num{2.28e5}}{100} \approx \SI{2280}{s}$，約 38 分鐘。
+
+\vspace{4pt}(d) $K_{\mathrm C} = \frac{255.15}{303.15 - 255.15} \approx 5.3$。
+\begin{symlist}
+  \num{3.34e5} & 冰的熔化潛熱 $L_{\mathrm f}$（\si{\joule\per\kilogram}）：三段中最大的一段 \\[3pt]
+  \Qh & 排到廚房的熱比從水中吸走的多一半：雪櫃是一部「廚房暖爐」 \\[3pt]
+  K & 真實值 2.0 約為極限 5.3 的 38\%
+\end{symlist}
+\textbf{意義：}凝固的潛熱佔了總熱量的四分之三：造冰最費電的一步是「令 \SI{0}{\degreeCelsius} 的水變成 \SI{0}{\degreeCelsius} 的冰」，而不是降溫。
+\end{solution}
+\end{example}
+
+\begin{example}[香港的冷氣機]
+一部分體冷氣機的製冷量為 \SI{2.6}{kW}（約「一匹」），COP 為 3.5。房間保持 \SI{24}{\degreeCelsius}，室外 \SI{33}{\degreeCelsius}。
+(a) 耗電功率和排到室外的熱是多少？(b) 以房間和室外溫度計算卡諾極限。(c) 實際上蒸發器盤管約 \SI{10}{\degreeCelsius}、冷凝器約 \SI{45}{\degreeCelsius}，用這兩個溫度再算卡諾極限。
+(d) 每天開 8 小時、一個月 30 天，用多少度電？假設每度電約 1.5 港元，電費約多少？
+\begin{solution}
+(a) $P_W = \frac{2.6}{3.5} \approx \SI{0.74}{kW}$；排到室外 $2.6 + 0.74 \approx \SI{3.3}{kW}$。
+
+\vspace{4pt}(b) $K_{\mathrm C} = \frac{297.15}{306.15 - 297.15} = \frac{297.15}{9} \approx 33$。
+
+\vspace{4pt}(c) $K_{\mathrm C} = \frac{283.15}{318.15 - 283.15} = \frac{283.15}{35} \approx 8.1$。實際 3.5 約為這個極限的 43\%。
+
+\vspace{4pt}(d) $0.743 \times 8 \times 30 \approx \SI{178}{kWh}$（178 度電），電費約 $178 \times 1.5 \approx 270$ 港元。
+\begin{symlist}
+  P_W & 壓縮機的電功率（\si{kW}） \\[3pt]
+  33 & 只用房間與街上的溫差（\SI{9}{K}）算出的極限，看起來很大 \\[3pt]
+  8.1 & 用冷媒真正的溫度（溫差 \SI{35}{K}）算出的極限，更接近現實 \\[3pt]
+  \text{1 度電} & $=$ \SI{1}{kWh} $=$ \SI{3.6e6}{J}
+\end{symlist}
+\textbf{意義：}冷媒要在\textbf{有限時間}內吸熱和放熱，所以蒸發器必須比房間冷（約 \SI{14}{K}），冷凝器必須比街上熱（約 \SI{12}{K}）。
+這令「實際要提升的溫差」由 \SI{9}{K} 變成 \SI{35}{K}，卡諾極限由 33 跌到 8。
+這正是 \S\ref{sec:c9-carnot}「可逆過程太慢」的實例：傳熱要快，就要有溫差；有溫差，就有損失。
+更大的換熱片（室內機、室外機）可以縮小這些溫差，這是高效冷氣機體積較大、價錢較貴的原因之一。
+\end{solution}
+\end{example}
+
+\subsection{打開雪櫃門能令房間變涼嗎？}
+
+炎熱的晚上，有人想：雪櫃裏面那麼冷，打開門讓冷氣跑出來，房間不就涼了嗎？
+
+\begin{example}[打開雪櫃門]
+一間門窗緊閉、與外界隔熱的房間中，有一部雪櫃，壓縮機耗電 \SI{150}{W}，$K = 2.0$。把雪櫃門打開，讓它不停運轉。
+(a) 房間每秒淨得到多少熱？(b) 房間 \SI{4}{m} $\times$ \SI{5}{m} $\times$ \SI{2.7}{m}，只計空氣（密度 \SI{1.20}{\kilogram\per\cubic\metre}，$c_p = \SI{1005}{\joule\per\kilogram\per\kelvin}$），一小時後溫度改變多少？
+\begin{solution}
+(a) 門打開後，蒸發器從房間吸熱 $P_{\mathrm C} = K \times P_W = 2.0 \times 150 = \SI{300}{W}$；
+冷凝器（雪櫃背後）把 $P_{\mathrm H} = 300 + 150 = \SI{450}{W}$ 排回\textbf{同一個}房間。淨效果：房間每秒得到 $450 - 300 = \SI{150}{W}$，正好等於雪櫃的耗電功率。
+
+(b) 空氣質量 $1.20 \times 54 = \SI{64.8}{kg}$，熱容 $64.8 \times 1005 \approx \SI{6.51e4}{\joule\per\kelvin}$。
+\par\vspace{4pt}\noindent 每秒升溫 $\frac{150}{\num{6.51e4}} \approx \SI{2.3e-3}{K}$，一小時約 \SI{8.3}{K}。（真實房間的牆壁、傢俬也吸熱，升溫會慢得多，但方向一樣：\textbf{變熱}。）
+\begin{symlist}
+  P_{\mathrm C} & 從房間吸走的熱，\SI{300}{W} \\[3pt]
+  P_{\mathrm H} & 排回房間的熱，\SI{450}{W} \\[3pt]
+  150 & 淨加熱功率，等於輸入的電功率：電最終全部變成熱
+\end{symlist}
+\textbf{意義：}雪櫃把熱由房間的一處搬到另一處，這「搬運」本身耗電，而電最終變成熱留在房間。打開門只會令房間\textbf{更熱}。
+冷氣機之所以能令房間變涼，是因為它的冷凝器（室外機）在\textbf{房間外面}。同理，把整部窗口式冷氣機放在房間中間運轉，房間也只會變熱。
+\end{solution}
+\end{example}
+
+\subsection{熱泵：為什麼比電暖爐省電？}
+
+冬天取暖，電暖爐（電熱絲、油汀）把電\textbf{直接}變成熱：每 \SI{1}{kWh} 電得到 \SI{1}{kWh} 熱（效率 100\%，已經不能再高）。
+熱泵卻把室外的熱「抽」進室內：每 \SI{1}{kWh} 電，室內得到 $K_{\mathrm{HP}}$ kWh 的熱，通常 3 至 4。
+在北歐、日本等地，熱泵已經是主流的取暖和熱水設備；香港也有熱泵熱水爐和冷暖分體機。
+
+\begin{example}[熱泵與電暖爐]
+冬天要令房間維持 \SI{20}{\degreeCelsius}，需要持續供熱 \SI{2.0}{kW}，室外 \SI{5}{\degreeCelsius}。
+(a) 用電暖爐和用 $K_{\mathrm{HP}} = 3.5$ 的熱泵，各耗電多少？(b) 求熱泵的卡諾極限。
+(c) 電由效率 40\% 的電廠供應，與直接在家燒天然氣（鍋爐效率 90\%）比較，哪一種燒的燃料最少？
+\begin{solution}
+(a) 電暖爐：\SI{2.0}{kW}。熱泵：$\frac{2.0}{3.5} \approx \SI{0.57}{kW}$，只有電暖爐的 29\%。
+
+\vspace{4pt}(b) $K_{\mathrm{HP,C}} = \frac{293.15}{293.15 - 278.15} = \frac{293.15}{15} \approx 19.5$。
+
+\vspace{4pt}(c) 每秒燃料的熱：電暖爐 $\frac{2.0}{0.40} = \SI{5.0}{kW}$；熱泵 $\frac{0.57}{0.40} \approx \SI{1.4}{kW}$；燃氣鍋爐 $\frac{2.0}{0.90} \approx \SI{2.2}{kW}$。熱泵最省。
+\begin{symlist}
+  K_{\mathrm{HP}} & 熱泵的 COP，每 \SI{1}{kWh} 電送入 \SI{3.5}{kWh} 熱 \\[3pt]
+  0.40 & 電廠效率：\S\ref{sec:c9-engine} 的發電廠能量帳 \\[3pt]
+  \SI{5.0}{kW} & 「燒燃料 $\to$ 發電 $\to$ 電暖爐」：先浪費六成在電廠，最不划算
+\end{symlist}
+\textbf{意義：}電暖爐看似 100\% 有效率，但它浪費了電這種「高質」能量：電可以用來搬 3.5 倍的熱，卻只換到 1 倍。
+第二定律的觀點是：\textbf{不要把高質的能量（功、電）直接降格成低溫的熱。}
+\end{solution}
+\end{example}
+
+\conceptcard{熱泵}{heat pump}
+{一部用功把熱由低溫處搬到高溫處、以「送到高溫處的熱」為目的的機器。與冰箱構造相同，只是用途不同。$K_{\mathrm{HP}} = \frac{\Qh}{W} = K + 1 > 1$。}
+{冬天把 \SI{5}{\degreeCelsius} 戶外的熱搬進 \SI{20}{\degreeCelsius} 室內，$K_{\mathrm{HP}}$ 約 3.5；熱泵熱水爐從空氣吸熱來燒熱水；冷暖分體機切換到「暖氣」模式。}
+{取暖、熱水、乾衣機（熱泵乾衣機比傳統電熱乾衣機省電約一半）、泳池加熱、工業上回收廢熱。}
+{\textbf{抽水上樓}：電暖爐是「把自來水倒進水缸」（用多少得多少）；熱泵是「用小水泵把地下井的水抽上來」：
+井水本來就在那裏（室外空氣中的熱），電只負責「抽」。}
+
+\begin{physmeaning}[物理意義：用功搬熱]
+\textbf{1. 為什麼重要。}冷氣機、雪櫃、熱泵消耗全球大量電力。COP 的卡諾極限 $K_{\mathrm C}$（式~\eqref{eq:c9-cop-carnot}）說明：要省電，就要令機器「提升」的溫差盡量小。
+
+\textbf{2. 接近理想的例子。}換熱面積很大、壓縮機效率高的高級變頻冷氣機：COP 可達 5 以上（季節平均）。
+
+\textbf{3. 偏離理想的例子。}放在密不透風的冷氣機櫃中、室外機被曬熱的冷氣機：冷凝器溫度大升，$\Th - \Tc$ 增大，COP 明顯下降。
+
+\textbf{4. 科技應用。}能源效益標籤；把冷氣設定溫度調高一點（政府建議夏天室溫約 24 至 26 度）；熱泵取暖與熱水；數據中心的冷卻設計。
+\end{physmeaning}
+
+\begin{simplebox}
+雪櫃和冷氣機不是「製造冷」，而是用電把熱由冷的地方搬到熱的地方。每用一份電，大約能搬走三至四份熱，所以性能係數大於 1 並不奇怪。
+熱要搬去哪裏？一定是搬到另一個地方：冷氣機的室外機、雪櫃背後的散熱片都會發熱。打開雪櫃門，熱只是在同一間房裏兜圈，房間反而更熱。
+倒過來用，同一部機器可以把室外的熱搬進屋內取暖，比電暖爐省電幾倍。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「COP 大於 1，表示冷氣機產生的能量比用掉的多」]
+\textbf{混淆了「轉換」和「搬運」。}冷氣機沒有把電變成冷；它用電把房間中已經存在的熱搬到室外。搬運量可以大於所用的功，能量帳 $\Qh = \Qc + W$ 完全平衡。
+\textbf{正確說法：}COP 是「搬走的熱 $\div$ 所用的功」，不是「輸出能量 $\div$ 輸入能量」。
+\end{think}
+
+\begin{think}[常見誤解二：「打開雪櫃門可以令房間變涼」]
+\textbf{相反。}雪櫃背後的冷凝器排出的熱（$\Qc + W$）比前面吸走的（$\Qc$）多，房間淨得到 $W$（例題 9.18）。
+\textbf{正確說法：}要令房間變涼，熱必須被排到房間\textbf{以外}。
+\end{think}
+
+\begin{think}[常見誤解三：「冷氣設定得越低，房間冷得越快」]
+\textbf{多數情況下不對。}定速冷氣機的製冷能力大致固定，恆溫器只決定「何時停機」：設定 \SI{18}{\degreeCelsius} 或 \SI{24}{\degreeCelsius}，
+初時降溫的速度差不多，只是設定低的會一直開下去。而且設定越低，蒸發器越冷，$\Th - \Tc$ 越大，COP 越低，同樣的冷量更費電。
+\textbf{正確說法：}設定溫度影響的是最終溫度和耗電，不是初期降溫的速度（變頻機在設定溫度遠低於室溫時可以短暫加大功率，但原理不變）。
+\end{think}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 冰箱／熱泵：外界做功 $W$，從冷處吸熱 $\Qc$，向熱處排熱 $\Qh = \Qc + W$。
+  \item 性能係數：$K = \frac{\Qc}{W}$（冰箱、冷氣機），$K_{\mathrm{HP}} = \frac{\Qh}{W} = K + 1$（熱泵）；可以大於 1。
+  \item 卡諾極限：$K_{\mathrm C} = \frac{\Tc}{\Th - \Tc}$，$K_{\mathrm{HP,C}} = \frac{\Th}{\Th - \Tc}$（式~\eqref{eq:c9-cop-carnot}）：溫差越小越省電。
+  \item 判斷方法：想要／付出法——同一張圖，三種問法。
+  \item 蒸氣壓縮循環：壓縮機、冷凝器、膨脹閥、蒸發器；利用潛熱。打開雪櫃門令房間變熱；熱泵的耗電只有電暖爐的約三分之一至四分之一。
+\end{itemize}
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{真實世界的熱機}
+\label{sec:c9-real}
+% ------------------------------------------------------------
+
+\begin{bridge}
+卡諾效率 $1 - \frac{\Tc}{\Th}$ 是天花板，冰箱的 $\frac{\Tc}{\Th - \Tc}$ 也是。本節用這把尺去量度真實世界：
+發電廠、汽車、核電站、地熱、海洋溫差發電，還有我們自己的身體。它們離天花板有多遠？工程師用了什麼方法去逼近它？
+被排走的那一大份 $\Qc$，又可以怎樣利用？
+\end{bridge}
+
+\subsection{動機：燒掉的燃料去了哪裏？}
+
+\S\ref{sec:c9-engine} 的例題 9.2 算過：一台輸出 \SI{700}{MW} 電力的燃煤機組，每秒要排走約 \SI{1100}{MW} 的熱。
+全世界的發電廠加起來，每年排到河流、大海和空氣中的熱，比它們發出的電還多。這是第二定律的「稅」，還是工程師不夠努力？
+要回答這個問題，就要把每一種熱機的\textbf{實際效率}與它的\textbf{卡諾極限}比較。
+
+\subsection{第二定律效率：離極限有多遠？}
+
+效率 $\eta$ 低，可能有兩個原因：一是兩個熱庫的溫度太接近（卡諾極限本身就低），二是機器本身不夠好（離極限很遠）。
+為了把兩者分開，工程師定義：
+
+\begin{definition}[第二定律效率]
+\begin{equation}
+  \varepsilon_{\mathrm{II}} = \frac{\eta}{\eta_{\mathrm C}} = \frac{\eta}{1 - \frac{\Tc}{\Th}} .
+  \label{eq:c9-second-law-eff}
+\end{equation}
+\begin{symlist}
+  \varepsilon_{\mathrm{II}} & \kw{第二定律效率}{second-law efficiency}（沒有單位），介於 0 與 1 之間；1 表示已達可逆極限 \\[3pt]
+  \eta & 實際效率 $\frac{W}{\Qh}$ \\[3pt]
+  \eta_{\mathrm C} & 在同樣兩個溫度之間的卡諾效率 \\[3pt]
+  \text{來源} & 卡諾定理保證 $\eta \leq \eta_{\mathrm C}$，所以 $\varepsilon_{\mathrm{II}} \leq 1$
+\end{symlist}
+\end{definition}
+對冰箱、冷氣機，同樣可以定義 $\varepsilon_{\mathrm{II}} = \frac{K}{K_{\mathrm C}}$（例題 9.17 中冷氣機約 0.43）。
+
+\conceptcard{第二定律效率}{second-law efficiency}
+{實際效率與卡諾極限之比 $\frac{\eta}{\eta_{\mathrm C}}$，量度一部機器「離完美有多遠」，把「溫度條件不好」與「機器設計不好」分開。}
+{燃煤電廠 $\eta \approx 40\%$、$\eta_{\mathrm C} \approx 65\%$，$\varepsilon_{\mathrm{II}} \approx 0.6$；
+海洋溫差發電 $\eta \approx 3\%$ 看似極差，但 $\eta_{\mathrm C}$ 只有 6.7\%，$\varepsilon_{\mathrm{II}} \approx 0.45$，並不算太差。}
+{比較不同類型、不同溫度條件下的機器；決定改良的方向：$\varepsilon_{\mathrm{II}}$ 低就改良機器，$\eta_{\mathrm C}$ 低就要改變溫度條件。}
+{\textbf{考試成績的「百分位」}：同樣考 60 分，在一份很難的試卷上（滿分只有 70 分的人能拿到）可能是很好的成績，
+在一份容易的試卷上卻很差。$\varepsilon_{\mathrm{II}}$ 就是「你的分數 $\div$ 可能的最高分」。}
+
+\subsection{真實熱機一覽}
+
+下表列出各種熱機的典型數據。所有數字都是\textbf{約數}（不同機組、不同年份差別頗大），溫度是熱真正進出的\textbf{代表溫度}。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\centering\arraybackslash}p{1.6cm} >{\centering\arraybackslash}p{1.4cm} >{\centering\arraybackslash}p{1.4cm} >{\centering\arraybackslash}p{1.5cm} >{\centering\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{2.7cm}@{}}
+\toprule
+熱機 & $\Th$ & $\Tc$ & $\eta_{\mathrm C}$ & 實際 $\eta$ & $\varepsilon_{\mathrm{II}}$ & 說明 \\
+\midrule
+燃煤電廠（超臨界） & \SI{873}{K} & \SI{303}{K} & 65\% & 40\% & 0.61 & 蒸汽約 \SI{600}{\degreeCelsius} \\
+燃氣聯合循環 & \SI{1773}{K} & \SI{303}{K} & 83\% & 58\% & 0.70 & 渦輪入口約 \SI{1500}{\degreeCelsius} \\
+核電（壓水式） & \SI{558}{K} & \SI{303}{K} & 46\% & 33\% & 0.72 & 蒸汽約 \SI{285}{\degreeCelsius} \\
+汽油汽車引擎 & \SI{2300}{K} & \SI{300}{K} & 87\% & 30\% & 0.34 & 最佳工況 \\
+大型船用柴油機 & \SI{2300}{K} & \SI{300}{K} & 87\% & 50\% & 0.58 & 慢速、大汽缸 \\
+地熱發電 & \SI{453}{K} & \SI{303}{K} & 33\% & 12\% & 0.36 & 地下熱水約 \SI{180}{\degreeCelsius} \\
+海洋溫差發電 & \SI{298}{K} & \SI{278}{K} & 6.7\% & 3\% & 0.45 & 表層與深層海水 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[ybar, bar width=9pt, width=14cm, height=7.4cm, ymin=0, ymax=100, enlarge x limits=0.08,
+  ylabel={效率（\%）}, symbolic x coords={coal,ccgt,pwr,petrol,diesel,geo,otec},
+  xticklabels={燃煤,聯合循環,核電,汽油車,船用柴油,地熱,海洋溫差}, xtick=data, x tick label style={font=\small},
+  legend style={at={(0.99,0.98)}, anchor=north east, font=\small, draw=qmgray!50},
+  nodes near coords, nodes near coords style={font=\scriptsize}, axis lines*=left, ymajorgrids, grid style={qmgray!20}]
+  \addplot[fill=qmblue!35, draw=qmblue] coordinates {(coal,65) (ccgt,83) (pwr,46) (petrol,87) (diesel,87) (geo,33) (otec,6.7)};
+  \addlegendentry{卡諾極限 $\eta_{\mathrm C}$}
+  \addplot[fill=qmorange!60, draw=qmorange] coordinates {(coal,40) (ccgt,58) (pwr,33) (petrol,30) (diesel,50) (geo,12) (otec,3)};
+  \addlegendentry{實際效率 $\eta$（約）}
+\end{axis}
+\end{tikzpicture}
+\caption{真實熱機的效率（橙）與卡諾極限（藍）。大型發電廠的實際效率約為極限的六至七成；汽車引擎雖然燃燒溫度很高，
+但熱不是全部在最高溫時進入，加上熱流失和摩擦，只達極限的約三分之一。所有數字都是約數。}
+\label{fig:c9-real-bars}
+\end{figure}
+
+從表和圖~\ref{fig:c9-real-bars} 可以讀出幾點：
+\begin{itemize}
+  \item \textbf{大型電廠的 $\varepsilon_{\mathrm{II}}$ 最高}（約 0.6--0.7）：機組巨大、穩定運轉、可以用最好的材料和最複雜的設計。
+  \item \textbf{核電廠的效率比燃煤低}，不是因為設計差（$\varepsilon_{\mathrm{II}}$ 反而較高），而是因為反應堆的安全要求限制了蒸汽溫度，$\eta_{\mathrm C}$ 本身就低。
+  \item \textbf{汽車引擎的 $\eta_{\mathrm C}$ 看似很高}，但 \S\ref{sec:c9-otto} 說過，奧托循環的效率只由\textbf{壓縮終點溫度}決定，而且熱在很寬的溫度範圍內進出，所以 $\varepsilon_{\mathrm{II}}$ 低。
+  \item \textbf{海洋溫差和地熱}的溫度條件差，即使機器不錯，效率也很低；它們的優點是熱源免費、不會用完。
+\end{itemize}
+
+\subsection{蒸汽發電廠：朗肯循環}
+
+燃煤、核能、地熱、太陽能熱發電的電廠，用的都是同一種循環：以水和蒸汽為工作物質的\kw{朗肯循環}{Rankine cycle}（圖~\ref{fig:c9-rankine}）。
+\begin{enumerate}
+  \item \textbf{鍋爐}（或核反應堆的蒸汽發生器）：高壓的水被加熱、沸騰、再過熱成高溫高壓蒸汽（吸熱 $\Qh$）。
+  \item \textbf{汽輪機}（蒸汽渦輪）：蒸汽膨脹，推動渦輪旋轉，帶動發電機（做功 $W_{\text{渦輪}}$）。
+  \item \textbf{冷凝器}：低壓蒸汽被冷卻水（海水、河水）冷卻，凝結成水（排熱 $\Qc$）——這就是瓦特的獨立冷凝器（\S\ref{sec:c9-engine}）。
+  \item \textbf{水泵}：把水加壓送回鍋爐（耗功 $W_{\text{泵}}$）。
+\end{enumerate}
+冷凝的妙處是：把\textbf{液體}加壓所需的功非常小（液體幾乎不可壓縮，$W = p\Delta V$ 中的 $\Delta V$ 很小），遠少於蒸汽在渦輪中做的功。
+如果不冷凝、直接壓縮蒸汽，所需的功就會吃掉大部分輸出。這正是 \S\ref{sec:c9-cycle}「回程要在低壓、低溫」的具體實現。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % boiler
+  \draw[thick, fill=qmred!12] (0,3.0) rectangle (2.4,4.6);
+  \node[align=center] at (1.2,3.8) {\ding{172} 鍋爐\\ 水 $\to$ 蒸汽};
+  \draw[->, line width=2pt, qmred] (1.2,5.6) node[above] {$\Qh$（燃料／核反應）} -- (1.2,4.65);
+  % turbine
+  \draw[thick, fill=qmgray!15] (5.0,4.4) -- (6.8,4.9) -- (6.8,2.7) -- (5.0,3.2) -- cycle;
+  \node[align=center] at (5.9,3.8) {\ding{173}\\ 汽輪機};
+  \draw[->, line width=2pt, qmgreen] (6.85,3.8) -- (8.2,3.8) node[right, align=left] {$W_{\text{渦輪}}$\\（發電）};
+  % condenser
+  \draw[thick, fill=qmblue!12] (4.6,0) rectangle (7.2,1.4);
+  \node[align=center] at (5.9,0.7) {\ding{174} 冷凝器\\ 蒸汽 $\to$ 水};
+  \draw[->, line width=2pt, qmblue] (7.25,0.7) -- (8.6,0.7) node[right, align=left] {$\Qc$\\（冷卻海水）};
+  % pump
+  \draw[thick, fill=qmgray!15] (1.2,0.7) circle (0.5);
+  \node[font=\scriptsize] at (1.2,0.7) {\ding{175} 泵};
+  \draw[->, line width=1pt, qmgreen] (-1.0,0.7) node[left, align=right] {$W_{\text{泵}}$\\（很小）} -- (0.7,0.7);
+  % pipes
+  \draw[very thick, ->] (2.4,4.2) -- (5.0,4.2) node[pos=0.5, above, font=\scriptsize] {高溫高壓蒸汽};
+  \draw[very thick, ->] (5.9,2.95) -- (5.9,1.45) node[pos=0.5, right, font=\scriptsize] {低壓蒸汽};
+  \draw[very thick, ->] (4.6,0.7) -- (1.7,0.7) node[pos=0.5, below, font=\scriptsize] {低壓的水};
+  \draw[very thick, ->] (1.2,1.2) -- (1.2,2.95) node[pos=0.5, left, font=\scriptsize] {高壓的水};
+\end{tikzpicture}
+\caption{朗肯循環（蒸汽發電廠）。\ding{172} 鍋爐吸熱，把高壓的水變成高溫蒸汽；\ding{173} 蒸汽在汽輪機中膨脹做功；
+\ding{174} 冷凝器把低壓蒸汽變回水，排熱給冷卻水；\ding{175} 水泵只需很小的功就把水加壓送回鍋爐。淨功 $W = W_{\text{渦輪}} - W_{\text{泵}}$。}
+\label{fig:c9-rankine}
+\end{figure}
+
+\subsection{冷卻塔：把 \texorpdfstring{$\Qc$}{Qc} 交給天空}
+
+建在海邊的電廠用海水冷卻；建在內陸、河水不夠的電廠，則用巨大的\kw{冷卻塔}{cooling tower}。
+從塔頂冒出的白色「煙」其實是\textbf{水蒸氣凝結成的小水滴}，不是污染物：熱的冷卻水在塔中噴灑，一部分蒸發（第 2 章的蒸發冷卻），帶走大量的潛熱；
+塔的雙曲線形狀令熱濕空氣自然上升，從底部吸入冷空氣（第 3 章的自然對流），不用風扇。
+
+\begin{example}[核電廠的冷卻塔]
+一間核電廠輸出 \SI{1000}{MW} 電力，效率約 33\%。若排出的熱全部靠冷卻塔中水的蒸發帶走，每秒要蒸發多少水？每天呢？
+（約 \SI{30}{\degreeCelsius} 時水的汽化潛熱約 \SI{2.4e6}{\joule\per\kilogram}，比 \SI{100}{\degreeCelsius} 時的 \SI{2.26e6}{\joule\per\kilogram} 稍大。）
+\begin{solution}
+排熱功率 $P_{\mathrm C} = \frac{P_{\text{out}}}{\eta} - P_{\text{out}} = \frac{1000}{0.33} - 1000 \approx \SI{2030}{MW}$。
+\par\vspace{4pt}\noindent 每秒蒸發 $\frac{\num{2.03e9}}{\num{2.4e6}} \approx \SI{850}{kg}$；每天 $850 \times 86400 \approx \SI{7.3e7}{kg}$，約七萬噸。
+\begin{symlist}
+  P_{\mathrm C} & 排熱功率，約是電功率的兩倍 \\[3pt]
+  \num{2.4e6} & 水在約 \SI{30}{\degreeCelsius} 的汽化潛熱（\si{\joule\per\kilogram}）；溫度越低，汽化潛熱越大（第 2 章）
+\end{symlist}
+\textbf{意義：}每天七萬噸水化成白霧飄走，大約是二十多個標準游泳池的水量。這就是為什麼內陸電廠的選址受水源限制，
+而乾旱時電廠可能要減產。核電廠效率較低（33\%），每度電排出的熱比燃煤或聯合循環電廠更多。
+\end{solution}
+\end{example}
+
+\subsection{聯合循環：用一部熱機的「廢熱」推動另一部}
+
+燃氣渦輪（像噴射引擎一樣：壓縮空氣、燃燒天然氣、高溫燃氣推動渦輪）的入口溫度可達 \SI{1500}{\degreeCelsius}，但它排出的廢氣仍有約 \SI{600}{\degreeCelsius}——
+對一部蒸汽機來說，這已經是很好的「高溫熱庫」！\kw{聯合循環}{combined cycle}就是把燃氣渦輪的廢氣送進\kw{餘熱鍋爐}{heat recovery steam generator}，產生蒸汽，再推動一部蒸汽渦輪（圖~\ref{fig:c9-combined}）。
+香港的龍鼓灘發電廠等燃氣機組就是這種設計。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  res/.style={thick, minimum width=3.4cm, minimum height=0.6cm, font=\scriptsize},
+  eng/.style={circle, draw, thick, fill=qmgray!10, minimum size=1.1cm, font=\scriptsize, align=center},
+  arr/.style={->, line width=2.2pt}]
+  \node[res, fill=qmred!25, draw=qmred] (H) at (0,6.0) {燃燒天然氣（約 \SI{1800}{K}）};
+  \node[eng] (G) at (0,4.5) {燃氣\\渦輪};
+  \node[res, fill=qmorange!18, draw=qmorange] (M) at (0,3.0) {廢氣（約 \SI{870}{K}）};
+  \node[eng] (S) at (0,1.5) {蒸汽\\渦輪};
+  \node[res, fill=qmblue!18, draw=qmblue] (C) at (0,0.0) {海水（約 \SI{300}{K}）};
+  \draw[arr, qmred] (H) -- node[left, font=\scriptsize] {$\Qh$} (G);
+  \draw[arr, qmorange] (G) -- node[left, font=\scriptsize] {$(1 - \eta_1)\Qh$} (M);
+  \draw[arr, qmorange] (M) -- (S);
+  \draw[arr, qmblue] (S) -- node[left, font=\scriptsize] {$\Qc$} (C);
+  \draw[arr, qmgreen] (G.east) -- ++(1.2,0) node[right, font=\scriptsize] {$W_1 = \eta_1\Qh$};
+  \draw[arr, qmgreen] (S.east) -- ++(1.2,0) node[right, font=\scriptsize] {$W_2 = \eta_2(1 - \eta_1)\Qh$};
+  \node[draw=qmteal, fill=qmteal!5, rounded corners, align=left, anchor=west, text width=4.6cm] at (5.9,3.0)
+    {\textbf{總效率}\\[3pt]
+     $\eta = \dfrac{W_1 + W_2}{\Qh}$\\[4pt]
+     $\phantom{\eta} = \eta_1 + \eta_2(1 - \eta_1)$\\[4pt]
+     例：$\eta_1 = 0.38$，$\eta_2 = 0.33$\\
+     $\Rightarrow \eta \approx 0.58$};
+\end{tikzpicture}
+\caption{聯合循環：燃氣渦輪排出的廢熱，成為蒸汽渦輪的「高溫熱庫」。兩部熱機串聯，總效率比任何一部單獨運轉都高。}
+\label{fig:c9-combined}
+\end{figure}
+
+由圖~\ref{fig:c9-combined}：第一部熱機做功 $W_1 = \eta_1\Qh$，排出 $(1 - \eta_1)\Qh$；第二部熱機吸收這些熱，做功 $W_2 = \eta_2(1 - \eta_1)\Qh$。總效率：
+\begin{equation}
+  \eta_{\text{總}} = \frac{W_1 + W_2}{\Qh} = \eta_1 + \eta_2(1 - \eta_1) = 1 - (1 - \eta_1)(1 - \eta_2) .
+  \label{eq:c9-combined}
+\end{equation}
+\begin{symlist}
+  \eta_1 & 第一部（上層、較高溫）熱機的效率 \\[3pt]
+  \eta_2 & 第二部（下層）熱機的效率，以它自己吸收的熱計算 \\[3pt]
+  (1 - \eta_1)(1 - \eta_2) & 最後排到低溫熱庫的熱佔 $\Qh$ 的比例 \\[3pt]
+  \text{來源} & 能量流程圖帳本法（\S\ref{sec:c9-engine}）用兩次
+\end{symlist}
+
+\begin{example}[聯合循環電廠]
+一台燃氣渦輪效率 38\%，它的廢氣推動一台效率 33\% 的蒸汽渦輪。(a) 求總效率。(b) 若兩部都是可逆的卡諾熱機，
+燃氣渦輪在 \SI{1800}{K} 與 \SI{870}{K} 之間、蒸汽渦輪在 \SI{870}{K} 與 \SI{300}{K} 之間，總效率是多少？與一部直接在 \SI{1800}{K} 和 \SI{300}{K} 之間的卡諾熱機比較。
+\begin{solution}
+(a) $\eta = 0.38 + 0.33 \times 0.62 \approx 0.38 + 0.205 = 58.5\%$。
+
+\vspace{4pt}(b) $\eta_1 = 1 - \frac{870}{1800} \approx 0.517$，$\eta_2 = 1 - \frac{300}{870} \approx 0.655$。
+\par\vspace{4pt}\noindent $1 - (1 - 0.517)(1 - 0.655) = 1 - 0.483 \times 0.345 \approx 1 - 0.1667 = 83.3\%$。
+直接的卡諾熱機：$1 - \frac{300}{1800} = 83.3\%$——完全相同！
+\begin{symlist}
+  0.205 & 蒸汽渦輪貢獻的效率：它把燃氣渦輪「倒掉」的 62\% 中的三分之一撿回來 \\[3pt]
+  83.3\% & 串聯的兩部卡諾熱機，等於一部跨越全部溫度範圍的卡諾熱機
+\end{symlist}
+\textbf{意義：}(b) 的結果可以直接證明：$(1 - \eta_1)(1 - \eta_2) = \frac{870}{1800} \times \frac{300}{870} = \frac{300}{1800}$，中間溫度約掉了（習題 9.11）。
+可逆熱機串聯不損失任何東西；真實的聯合循環正是用兩部各自擅長不同溫度範圍的熱機，去覆蓋盡可能大的溫度範圍。
+\end{solution}
+\end{example}
+
+\subsection{熱電聯產：把 \texorpdfstring{$\Qc$}{Qc} 當作產品}
+
+第二定律說 $\Qc$ 不能變成功，但沒有說 $\Qc$ 沒有用。\SI{80}{\degreeCelsius} 的「廢熱」不能再有效地發電，卻正好可以用來供應暖氣、熱水或工業用蒸汽。
+\kw{熱電聯產}{combined heat and power}（CHP）就是同時出售電和熱：北歐城市的\kw{區域供熱}{district heating}系統，把電廠的冷凝器改為供應全城暖氣的熱水管網。
+這樣做，發電效率會略為下降（因為 $\Tc$ 提高到約 \SI{360}{K}），但燃料的\textbf{總利用率}（電 $+$ 有用的熱）可達約 80\%--90\%。
+
+熱電聯產\textbf{不違反}卡諾極限：它並沒有把更多的熱變成功，只是把本來要倒掉的熱拿去做「本來就要用熱來做的事」（取暖）。
+在香港這樣沒有暖氣需求的城市，這種做法用處較小；但同樣的想法可以用在酒店、醫院的熱水供應，或者用廢熱推動吸收式製冷機。
+
+\subsection{海洋溫差發電}
+
+熱帶海洋的表層海水約 \SI{25}{\degreeCelsius}，約一公里深處的海水約 \SI{5}{\degreeCelsius}。這個溫差終年不變，太陽每天都在補充表層的熱，
+是一個巨大而穩定的能源。\kw{海洋溫差發電}{ocean thermal energy conversion}（OTEC）用溫水令沸點很低的工作物質（例如氨）蒸發，推動渦輪，再用抽上來的冷水令它凝結。
+
+\begin{example}[海洋溫差發電]
+一座海洋溫差發電站的實際效率約 3\%，要輸出 \SI{10}{MW} 的電。
+(a) 求卡諾極限和第二定律效率。(b) 溫水每秒要提供多少熱？若溫水通過蒸發器時降溫 \SI{3}{K}，每秒要抽多少溫水？
+\begin{solution}
+(a) $\eta_{\mathrm C} = 1 - \frac{278}{298} \approx 6.7\%$；$\varepsilon_{\mathrm{II}} = \frac{3}{6.7} \approx 0.45$。
+
+\vspace{4pt}(b) $P_{\mathrm H} = \frac{\num{1.0e7}}{0.03} \approx \SI{3.3e8}{W}$；每秒溫水 $m = \frac{\num{3.33e8}}{4186 \times 3} \approx \SI{2.7e4}{kg}$，約每秒 \SI{27}{\cubic\metre}。
+（冷水的流量也差不多，而且要從一公里深處抽上來。）
+\begin{symlist}
+  \eta_{\mathrm C} & 只有 6.7\%：溫差只有 \SI{20}{K} \\[3pt]
+  m & 每秒抽水量：相當於一條小河的流量
+\end{symlist}
+\textbf{意義：}輸出 \SI{10}{MW}，每秒要處理幾十噸溫水和冷水。抽水本身也要耗電（通常吃掉輸出的兩三成），所以淨輸出更少。
+這就是低溫差熱機的困難：卡諾極限低，每焦耳功要處理大量的熱和水，設備巨大、昂貴。目前全球只有少數小型的示範電站。
+\end{solution}
+\end{example}
+
+\subsection{人體：一部不是熱機的「引擎」}
+
+例題 9.3 算過肌肉的效率約 22\%。如果人體是一部熱機，高溫熱庫是體溫（約 \SI{310}{K}），低溫熱庫是環境（約 \SI{293}{K}），
+卡諾極限只有 $1 - \frac{293}{310} \approx 5.5\%$——肌肉的 22\% 遠遠超過它！這不是違反第二定律，而是說明\textbf{肌肉不是熱機}：
+它不是先把食物燒成熱、再把熱變成功，而是用化學反應（ATP 分解）\textbf{直接}推動肌肉蛋白質改變形狀。卡諾極限只限制「以熱為中間媒介」的轉換（\S\ref{sec:c9-carnot} 常見誤解三）。
+燃料電池、電池、光合作用也是這樣。
+
+\begin{example}[行山的能量帳]
+一個 \SI{70}{kg} 的人由荃灣行上大帽山，上升約 \SI{900}{m}。肌肉效率取 20\%。
+(a) 他對抗重力做了多少功？(b) 要消耗多少食物能量（以大卡計）？(c) 如果人體是一部在 \SI{310}{K} 與 \SI{293}{K} 之間工作的卡諾熱機，要消耗多少？
+\begin{solution}
+(a) $W = mgh = 70 \times 9.8 \times 900 \approx \SI{6.2e5}{J}$。
+
+\vspace{4pt}(b) $\frac{\num{6.17e5}}{0.20} \approx \SI{3.1e6}{J}$，除以 \SI{4186}{\joule\per\kilo\calorie} 得約 740 大卡——大約三碗白飯（每碗約 250 大卡，約數）。這還未計算平地行走和維持體溫的消耗。
+
+\vspace{4pt}(c) 效率最多 5.5\%：$\frac{\num{6.17e5}}{0.055} \approx \SI{1.1e7}{J}$，約 2700 大卡，接近一個成年人一整天的食量。
+\begin{symlist}
+  mgh & 冊B 第 6 章的重力位能改變 \\[3pt]
+  0.20 & 肌肉效率（化學能 $\to$ 功），不受卡諾極限限制 \\[3pt]
+  5.5\% & 假如人體是熱機時的上限
+\end{symlist}
+\textbf{意義：}如果我們的肌肉是熱機，行一次大帽山就要吃掉一整天的食物。生物演化出一種繞過熱機的方法，這是生命能量效率的關鍵。
+（行山時身體發熱，是因為那 80\% 沒有變成功的化學能變成了熱——所以要多喝水、出汗散熱。）
+\end{solution}
+\end{example}
+
+\begin{history}[從卡諾到今天]
+卡諾在 1824 年寫道：熱機的動力「只取決於熱在其間傳遞的兩個物體的溫度」。當時的蒸汽機效率只有幾個百分點，
+而他的理論指出極限遠高於此——這個差距推動了整個十九世紀的蒸汽工程：更高的鍋爐壓強、更高的蒸汽溫度、多級膨脹。
+二十世紀的燃氣渦輪和聯合循環，再把 $\Th$ 推到一千多度。兩百年來，熱機工程的主線始終是卡諾指出的方向：\textbf{擴大溫度差，減少不可逆。}
+\end{history}
+
+\begin{physmeaning}[物理意義：卡諾極限是真實世界的尺]
+\textbf{1. 為什麼重要。}全球大部分電力仍然來自熱機；即使電動車本身沒有熱機，它用的電很多仍來自熱機電廠。
+卡諾極限和第二定律效率告訴我們，改良空間在哪裏：溫度條件，還是機器本身。
+
+\textbf{2. 接近理想的例子。}大型聯合循環電廠：$\varepsilon_{\mathrm{II}} \approx 0.7$。
+
+\textbf{3. 偏離理想的例子。}在市區行駛的汽油車：$\varepsilon_{\mathrm{II}}$ 往往不到 0.3；以電暖爐取暖（把高質的電直接降為低溫熱，例題 9.19）。
+
+\textbf{4. 科技應用。}渦輪葉片的耐熱材料、聯合循環、熱電聯產、冷卻塔、海洋溫差和地熱發電、以及不受卡諾極限限制的燃料電池。
+\end{physmeaning}
+
+\begin{simplebox}
+把真實的熱機和卡諾極限比較：大型發電廠已做到極限的六七成，汽車引擎只有三成左右。
+有兩種方法可以做得更好：把高溫一方的溫度再推高（需要更耐熱的材料），或者把排出的熱再利用——給第二部熱機用（聯合循環），或者直接拿去取暖（熱電聯產）。
+我們的肌肉則根本不是熱機，所以效率可以比「身體熱機」的極限高得多。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「冷卻塔冒出的白煙是污染」]
+\textbf{不是。}那是冷卻水蒸發後在冷空氣中重新凝結成的小水滴，和呼氣在冬天變成白霧一樣。
+冷卻塔的作用是把第二定律要求排走的 $\Qc$ 交給大氣（例題 9.20）。
+\textbf{正確說法：}冷卻塔排的是水蒸氣和熱；燃煤電廠的污染物是從另一條細長的煙囪排出的。
+\end{think}
+
+\begin{think}[常見誤解二：「熱電聯產的總利用率 85\%，打破了卡諾極限」]
+\textbf{混淆了「熱變成功」和「熱被使用」。}卡諾極限限制的是\textbf{功}佔吸熱的比例。熱電聯產中的電仍然遠低於卡諾極限；
+多出的利用率來自把 $\Qc$ 直接\textbf{當作熱}來用，並沒有把它變成功。
+\textbf{正確說法：}熱電聯產提高的是燃料的總利用率，不是熱機的效率。
+\end{think}
+
+\begin{think}[常見誤解三：「只要把 $\Th$ 不斷提高，效率就可以接近 100\%」]
+\textbf{理論上 $\eta_{\mathrm C} \to 1$，實際上受材料限制。}渦輪葉片在超過一千多度時會軟化、氧化；
+即使用了冷卻和陶瓷塗層，燃氣渦輪入口溫度也只能到約 \SI{1500}{\degreeCelsius}。而且 $\Tc$ 不能低於環境溫度。
+\textbf{正確說法：}$\eta_{\mathrm C}$ 由材料能承受的最高溫度和環境溫度共同決定；聯合循環是在這個限制下盡量覆蓋溫度範圍的方法。
+\end{think}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 第二定律效率 $\varepsilon_{\mathrm{II}} = \frac{\eta}{\eta_{\mathrm C}}$（式~\eqref{eq:c9-second-law-eff}）：大型電廠約 0.6--0.7，汽車約 0.3。
+  \item 朗肯循環：鍋爐、汽輪機、冷凝器、水泵；冷凝令回程的泵功很小。
+  \item 冷卻塔以蒸發帶走 $\Qc$；\SI{1000}{MW} 核電廠每天蒸發約七萬噸水。
+  \item 聯合循環：$\eta = 1 - (1 - \eta_1)(1 - \eta_2)$（式~\eqref{eq:c9-combined}），約 58\%。
+  \item 熱電聯產把 $\Qc$ 當產品；海洋溫差發電 $\eta_{\mathrm C}$ 只有約 6.7\%；肌肉不是熱機，不受卡諾極限限制。
+\end{itemize}
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c9-summary}
+% ------------------------------------------------------------
+
+本章由「燒一噸煤最多能換到多少功」這個問題出發，建立了熱機、冰箱與熱力學第二定律的完整圖像。下表按各節的問題整理：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+問題 & 概念 & 關鍵公式／方法 & 要記住的重點 \\
+\midrule
+熱怎樣變成功？（\S\ref{sec:c9-engine}） & 熱機、熱庫、效率 & $\Qh = W + \Qc$；$\eta = \frac{W}{\Qh} = 1 - \frac{\Qc}{\Qh}$；帳本法 & 一入兩出；排熱往往比功多 \\
+每段的 $Q$、$W$ 怎樣算？（\S\ref{sec:c9-cycle}） & 循環、淨功 & $\Delta U_{\text{循環}} = 0$；$W_{\text{淨}} =$ 圍住的面積；逐段列表法 & 順時針 $=$ 熱機；$\Qh$ 只加真正流入的熱 \\
+汽車引擎的效率？（\S\ref{sec:c9-otto}） & 奧托、狄塞爾、壓縮比 & $\eta = 1 - r^{1 - \gamma} = 1 - \frac{T_1}{T_2}$；壓縮溫度比法 & 效率只由 $r$、$\gamma$ 決定；爆震限制 $r$ \\
+為什麼一定要排熱？（\S\ref{sec:c9-second}） & 第二定律兩種表述 & 開—普：沒有完美熱機；克勞修斯：沒有完美冰箱；組合反證法 & 兩者等價；第二類永動機不可能 \\
+最高效率是多少？（\S\ref{sec:c9-carnot}） & 可逆過程、卡諾循環、卡諾定理 & $\frac{\Qc}{\Qh} = \frac{\Tc}{\Th}$；$\eta_{\mathrm C} = 1 - \frac{\Tc}{\Th}$；倒帶測試法、卡諾上限檢查法 & 溫度用開爾文；沒有熱機勝過卡諾 \\
+倒過來開呢？（\S\ref{sec:c9-fridge}） & 冰箱、熱泵、COP & $K = \frac{\Qc}{W}$，$K_{\mathrm{HP}} = K + 1$；$K_{\mathrm C} = \frac{\Tc}{\Th - \Tc}$；想要／付出法 & COP 可以大於 1；打開雪櫃門令房間更熱 \\
+真實機器離極限多遠？（\S\ref{sec:c9-real}） & 第二定律效率、聯合循環 & $\varepsilon_{\mathrm{II}} = \frac{\eta}{\eta_{\mathrm C}}$；$\eta = 1 - (1 - \eta_1)(1 - \eta_2)$ & 大型電廠約極限的六七成；肌肉不是熱機 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.65}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{6.8cm} >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+熱機的能量帳 & $\Qh = W + \Qc$ & 式~\eqref{eq:c9-engine-balance} \\
+熱機效率 & $\eta = \frac{W}{\Qh} = 1 - \frac{\Qc}{\Qh}$ & 式~\eqref{eq:c9-eta} \\
+功率形式 & $P_{\mathrm H} = P_{\text{out}} + P_{\mathrm C}$，$\eta = \frac{P_{\text{out}}}{P_{\mathrm H}}$ & 式~\eqref{eq:c9-eta-power} \\
+理想氣體內能改變 & $\Delta U = n\Cv\Delta T = \frac{\Cv}{R}\Delta(pV)$ & 式~\eqref{eq:c9-recap-ideal}、\eqref{eq:c9-dU-pV} \\
+淨功 & $W_{\text{淨}} =$ $pV$ 圖圍住的面積（順時針為正） & 式~\eqref{eq:c9-net-work-area} \\
+壓縮比 & $r = \frac{V_1}{V_2}$ & 式~\eqref{eq:c9-r} \\
+奧托效率 & $\eta = 1 - r^{1 - \gamma} = 1 - \frac{T_1}{T_2}$ & 式~\eqref{eq:c9-otto} \\
+狄塞爾效率 & $\eta = 1 - \frac{1}{r^{\gamma - 1}} \cdot \frac{r_{\mathrm c}^\gamma - 1}{\gamma(r_{\mathrm c} - 1)}$ & 式~\eqref{eq:c9-diesel} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.65}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{6.8cm} >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+卡諾循環的熱比 & $\frac{\Qc}{\Qh} = \frac{\Tc}{\Th}$，即 $\frac{\Qh}{\Th} = \frac{\Qc}{\Tc}$ & 式~\eqref{eq:c9-carnot-ratio} \\
+卡諾效率 & $\eta_{\mathrm C} = 1 - \frac{\Tc}{\Th}$ & 式~\eqref{eq:c9-carnot-eta} \\
+熱力學溫標（選讀） & $\frac{T_2}{T_1} = \frac{Q_2}{Q_1}$（可逆熱機） & 式~\eqref{eq:c9-thermo-scale} \\
+冰箱的能量帳 & $\Qh = \Qc + W$ & 式~\eqref{eq:c9-fridge-balance} \\
+性能係數 & $K = \frac{\Qc}{W}$，$K_{\mathrm{HP}} = \frac{\Qh}{W} = K + 1$ & 式~\eqref{eq:c9-cop}、\eqref{eq:c9-KHP} \\
+卡諾 COP & $K_{\mathrm C} = \frac{\Tc}{\Th - \Tc}$，$K_{\mathrm{HP,C}} = \frac{\Th}{\Th - \Tc}$ & 式~\eqref{eq:c9-cop-carnot} \\
+第二定律效率 & $\varepsilon_{\mathrm{II}} = \frac{\eta}{\eta_{\mathrm C}}$ & 式~\eqref{eq:c9-second-law-eff} \\
+串聯熱機 & $\eta = 1 - (1 - \eta_1)(1 - \eta_2)$ & 式~\eqref{eq:c9-combined} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要常數與數據}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.0cm} >{\raggedright\arraybackslash}p{8.0cm}@{}}
+\toprule
+名稱 & 數值（真實機器的數據都是約數） \\
+\midrule
+氣體常數 $R$ & \SI{8.314}{\joule\per\mole\per\kelvin} \\
+空氣的 $\gamma$；單原子氣體的 $\gamma$ & 1.40；$\frac{5}{3} \approx 1.67$（高溫燃氣約 1.3） \\
+汽油、柴油燃燒熱 & 約 \SI{4.4e7}{\joule\per\kilogram}（兩者相近）；煤約 \SI{2.5e7}{\joule\per\kilogram} \\
+紐科門機、瓦特機 & 約 1\%、約 3\% \\
+汽油引擎 & 壓縮比約 9--14；最佳效率約 25\%--38\%，市區平均約 20\% \\
+柴油引擎 & 壓縮比約 15--22；效率約 40\%--50\% \\
+燃煤電廠 & 蒸汽約 \SI{600}{\degreeCelsius}；效率約 35\%--45\%；$\eta_{\mathrm C} \approx 65\%$ \\
+燃氣聯合循環電廠 & 渦輪入口約 \SI{1500}{\degreeCelsius}；效率約 55\%--62\% \\
+核電廠（壓水式） & 蒸汽約 \SI{285}{\degreeCelsius}；效率約 33\% \\
+海洋溫差發電 & \SI{25}{\degreeCelsius} 與 \SI{5}{\degreeCelsius}：$\eta_{\mathrm C} \approx 6.7\%$，實際約 3\% \\
+肌肉效率 & 約 20\%--25\%（不是熱機；「人體熱機」極限只有約 5.5\%） \\
+冷氣機 COP & 約 3--4（新式變頻機季節平均可達約 5 以上）；雪櫃約 1.5--3 \\
+熱泵 $K_{\mathrm{HP}}$ & 約 3--4 \\
+水的汽化潛熱（約 \SI{30}{\degreeCelsius}） & 約 \SI{2.4e6}{\joule\per\kilogram}（\SI{100}{\degreeCelsius} 時 \SI{2.26e6}{\joule\per\kilogram}） \\
+換算 & 1 kWh（1 度電）$=$ \SI{3.6e6}{J}；kPa $\times$ L $=$ J；$T = \theta + 273.15$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+熱機（heat engine）・高溫熱庫（hot reservoir）・低溫熱庫（cold reservoir）・熱庫（heat reservoir）・工作物質（working substance）・
+能量流程圖（energy-flow diagram）・桑基圖（Sankey diagram）・效率（efficiency）・蒸汽機（steam engine）・紐科門（Thomas Newcomen）・瓦特（James Watt）・
+循環（cycle）・斯特林引擎（Stirling engine）・奧托循環（Otto cycle）・空氣標準奧托循環（air-standard Otto cycle）・四衝程引擎（four-stroke engine）・
+衝程（stroke）・壓縮比（compression ratio）・爆震（engine knock）・辛烷值（octane rating）・狄塞爾（Rudolf Diesel）・截止比（cutoff ratio）・
+熱力學第二定律（second law of thermodynamics）・開爾文—普朗克表述（Kelvin--Planck statement）・克勞修斯表述（Clausius statement）・
+逆否命題（contrapositive）・第一類永動機（perpetual motion machine of the first kind）・第二類永動機（perpetual motion machine of the second kind）・
+可逆過程（reversible process）・不可逆過程（irreversible process）・卡諾循環（Carnot cycle）・卡諾效率（Carnot efficiency）・卡諾定理（Carnot's theorem）・
+庫爾宗—阿爾伯恩效率（Curzon--Ahlborn efficiency）・熱力學溫度（thermodynamic temperature）・熱力學溫標（thermodynamic temperature scale）・
+冰箱（refrigerator）・熱泵（heat pump）・性能係數（coefficient of performance）・冷媒（refrigerant）・
+第二定律效率（second-law efficiency）・朗肯循環（Rankine cycle）・冷卻塔（cooling tower）・聯合循環（combined cycle）・
+餘熱鍋爐（heat recovery steam generator）・熱電聯產（combined heat and power）・區域供熱（district heating）・海洋溫差發電（ocean thermal energy conversion）
+\par}
+
+\begin{keyidea}[通往後續各章與各冊]
+\begin{itemize}
+  \item \textbf{第 10 章：熵與時間之箭。}卡諾循環的 $\frac{\Qh}{\Th} = \frac{\Qc}{\Tc}$ 說明 $\frac{Q}{T}$ 繞一圈加起來為零，這正是一個狀態函數的特徵。
+        克勞修斯由此定義\textbf{熵} $S$，把第二定律寫成「孤立系統的熵不會減少」；倒帶測試法中的「不可逆」將由熵的增加來量度。
+  \item \textbf{第 10 章 \S10.7：}「$\Tc = 0$ 時 $\Qc = 0$」與開爾文—普朗克表述的矛盾，預告了第三定律：絕對零度不能到達。
+  \item \textbf{冊D（電磁學）：}電動機、發電機、燃料電池——不經過熱的能量轉換，不受卡諾極限限制；熱電效應與熱電偶。
+  \item \textbf{冊G（統計力學）：}第二定律的統計基礎；為什麼熱「幾乎一定」由熱流向冷。
+\end{itemize}
+\end{keyidea}
+
+\begin{keyidea}[下一章預告]
+本章的第二定律是用「機器做不到什麼」來表述的：沒有完美熱機，沒有完美冰箱。這種說法很實用，卻有點間接。
+它背後應該有一個量，能直接告訴我們「事情會朝哪個方向發生」——為什麼熱茶會變涼、墨水會擴散、雞蛋打碎了不會復原。
+第 10 章《熵與時間之箭》從卡諾循環的 $\frac{\Qh}{\Th} = \frac{\Qc}{\Tc}$ 出發，定義熵，學會計算各種過程的熵變；
+再用波茲曼的 $S = \kB\ln\Omega$ 看熵的微觀意義——數一數有多少種微觀狀態——最後看到時間為什麼有方向。
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c9-problems}
+% ------------------------------------------------------------
+
+本章的習題由淺入深。計算題請寫出單位；除非另有說明，理想氣體取 $R = \SI{8.314}{\joule\per\mole\per\kelvin}$，空氣 $\gamma = 1.40$，
+水的比熱容 \SI{4186}{\joule\per\kilogram\per\kelvin}，溫度換算 $T = \theta + 273.15$。標「（概念）」的題目重在解釋，標「（證明）」的題目重在推理。
+
+\begin{enumerate}[label=\textbf{9.\arabic*}]
+  \item \textbf{（效率基本計算）}一部熱機每個循環吸熱 \SI{5.0}{kJ}、排熱 \SI{3.6}{kJ}，每秒完成 30 個循環。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求每個循環的功和效率。
+      \item 求輸出功率和每秒吸收的熱。
+      \item 若效率提高到 32\%，而輸出功率不變，每秒吸收的熱可以減少多少？減少百分之幾？
+    \end{enumerate}
+  \item \textbf{（矩形循環，雙原子氣體）}\SI{1.00}{mol} 雙原子理想氣體（$\Cv = \frac{5}{2}R$）經歷循環：
+    A（\SI{1.00e5}{Pa}，\SI{20.0}{L}）$\to$ B（\SI{2.00e5}{Pa}，\SI{20.0}{L}）$\to$ C（\SI{2.00e5}{Pa}，\SI{40.0}{L}）$\to$ D（\SI{1.00e5}{Pa}，\SI{40.0}{L}）$\to$ A。
+    (a) 求四個轉角的溫度。(b) 用逐段列表法求每段的 $W$、$\Delta U$、$Q$。(c) 求效率。
+    (d) 求在循環最高溫度與最低溫度之間工作的卡諾效率，並解釋兩者為什麼相差那麼遠。
+  \item \textbf{（斜線段的熱）}單原子理想氣體經歷循環：A（\SI{1.0}{L}，\SI{100}{kPa}）沿 $pV$ 圖上通過原點的直線 $p \propto V$ 到 B（\SI{3.0}{L}，\SI{300}{kPa}）；
+    B $\to$ C（\SI{3.0}{L}，\SI{100}{kPa}）等容；C $\to$ A 等壓。
+    \begin{enumerate}[label=(\alph*)]
+      \item 判斷循環的方向，求淨功。
+      \item 逐段列表，求效率。
+      \item （選讀）用例題 9.5 的「小步」方法，證明沿 AB 每一小步氣體都在吸熱，所以 AB 段的 $Q$ 可以全部計入 $\Qh$。
+      \item 求在循環最高、最低溫度之間的卡諾效率。
+    \end{enumerate}
+  \item \textbf{（壓縮比與油耗）}某汽車引擎的壓縮比由 9.5 提高到 11（$\gamma = 1.40$）。
+    (a) 求兩者的奧托效率。(b) 假設真實效率按同一比例改變，原來每 \SI{100}{km} 用 \SI{8.0}{L} 汽油，改良後用多少？
+    (c) 進氣溫度 \SI{320}{K}，求兩種壓縮比的壓縮終點溫度，並說明提高壓縮比的風險。
+  \item \textbf{（奧托循環完整計算）}一個汽缸中有 \SI{0.0200}{mol} 空氣，進行 $r = 10$ 的奧托循環，壓縮開始時 \SI{300}{K}、\SI{1.00e5}{Pa}，每個循環燃燒放熱 \SI{320}{J}。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求汽缸最大體積 $V_1$。
+      \item 求 $T_2$、$T_3$、$T_4$ 和最高壓強 $p_3$。
+      \item 求 $\Qc$、$W$ 和效率，並與式~\eqref{eq:c9-otto} 比較。
+      \item （概念）「阿特金森循環」令膨脹衝程比壓縮衝程長（膨脹到比 $V_1$ 更大的體積）。用 $pV$ 圖說明為什麼這樣可以提高效率。
+    \end{enumerate}
+  \item \textbf{（狄塞爾循環）}
+    \begin{enumerate}[label=(\alph*)]
+      \item （證明）證明狄塞爾循環中 $T_4 = T_1r_{\mathrm c}^{\gamma}$，與壓縮比 $r$ 無關。
+      \item $r = 20$、$r_{\mathrm c} = 2.5$、$T_1 = \SI{300}{K}$、$\gamma = 1.40$：求 $T_2$、$T_3$、$T_4$ 和效率。
+      \item 與 $r = 20$ 和 $r = 10$ 的奧托效率比較，並說明比較的意義。
+    \end{enumerate}
+  \item \textbf{（第二定律；證明與概念）}
+    \begin{enumerate}[label=(\alph*)]
+      \item （概念）第 8 章說，理想氣體等溫膨脹時吸收的熱全部變成功。為什麼這不違反開爾文—普朗克表述？
+      \item （證明）在 \SI{300}{K} 與 \SI{250}{K} 之間，卡諾冰箱的 $K_{\mathrm C} = 5$。有人聲稱他的冰箱 $K = 6$。
+            把它與一部卡諾熱機組合，證明這會造出一部完美冰箱。（取冰箱每循環用功 \SI{100}{J}。）
+    \end{enumerate}
+  \item \textbf{（卡諾循環完整計算）}\SI{0.500}{mol} 單原子理想氣體（$\gamma = \frac{5}{3}$）進行卡諾循環：$\Th = \SI{600}{K}$、$\Tc = \SI{300}{K}$、
+    $V_{\mathrm a} = \SI{5.00}{L}$、$V_{\mathrm b} = \SI{10.0}{L}$。
+    (a) 求 $V_{\mathrm c}$、$V_{\mathrm d}$ 和四個轉角的壓強。(b) 求 $\Qh$、$\Qc$、每段絕熱的功、淨功和效率。
+    (c) 驗證 $\frac{\Qh}{\Th} = \frac{\Qc}{\Tc}$。
+  \item \textbf{（升高 $\Th$ 還是降低 $\Tc$；證明）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 證明：對卡諾熱機，把 $\Tc$ 降低 $\Delta$，效率的增加總比把 $\Th$ 升高 $\Delta$ 為多。
+      \item 以 $\Th = \SI{800}{K}$、$\Tc = \SI{300}{K}$、$\Delta = \SI{100}{K}$ 驗證。
+    \end{enumerate}
+  \item \textbf{（審核三份聲明）}判斷以下聲明是否可能，並對可能的一份求第二定律效率：
+    (a) 一部熱機在 \SI{400}{\degreeCelsius} 與 \SI{30}{\degreeCelsius} 之間工作，效率 60\%；
+    (b) 一部冰箱在 \SI{-20}{\degreeCelsius} 與 \SI{30}{\degreeCelsius} 之間工作，$K = 6$；
+    (c) 一部熱泵把 \SI{0}{\degreeCelsius} 戶外的熱送進 \SI{22}{\degreeCelsius} 的室內，$K_{\mathrm{HP}} = 8$。
+  \item \textbf{（串聯的卡諾熱機；證明）}卡諾熱機 1 在 $T_1$ 與 $T_2$ 之間工作，它排出的熱全部被卡諾熱機 2 吸收，熱機 2 在 $T_2$ 與 $T_3$ 之間工作（$T_1 > T_2 > T_3$）。
+    \begin{enumerate}[label=(\alph*)]
+      \item 證明兩部合起來的效率是 $1 - \frac{T_3}{T_1}$。
+      \item 取 $T_1 = \SI{900}{K}$、$T_2 = \SI{500}{K}$、$T_3 = \SI{300}{K}$，求各自的效率和總效率。
+      \item 中間溫度 $T_2$ 取多少時，兩部熱機做的功相等？
+    \end{enumerate}
+  \item \textbf{（造冰）}一部雪櫃的冷凍格保持 \SI{-15}{\degreeCelsius}，廚房 \SI{28}{\degreeCelsius}；雪櫃的 $K$ 是卡諾極限的 40\%，壓縮機功率 \SI{80}{W}。
+    把一盤 \SI{0.50}{kg}、\SI{25}{\degreeCelsius} 的水放入冷凍格，直到變成 \SI{-15}{\degreeCelsius} 的冰。
+    (a) 求要吸走的熱。(b) 求 $K$、所需的功和壓縮機運轉的時間。(c) 求排到廚房的熱。
+  \item \textbf{（冷氣機的設定溫度）}香港夏天室外 \SI{33}{\degreeCelsius}。某冷氣機的蒸發器比房間冷 \SI{14}{K}，冷凝器比室外熱 \SI{12}{K}，實際 COP 是以這兩個盤管溫度計算的卡諾 COP 的 43\%。
+    \begin{enumerate}[label=(\alph*)]
+      \item 房間設定為 \SI{22}{\degreeCelsius} 和 \SI{25.5}{\degreeCelsius} 時，實際 COP 各是多少？
+      \item 假設由室外滲入房間的熱與室內外溫差成正比，兩種設定下冷氣機的耗電之比是多少？
+      \item （概念）用 (a)(b) 的結果解釋政府為什麼建議夏天把室溫維持在約 24 至 26 度。
+    \end{enumerate}
+  \item \textbf{（熱泵熱水爐）}每天要把 \SI{150}{L} 自來水由 \SI{15}{\degreeCelsius} 加熱到 \SI{55}{\degreeCelsius}。
+    (a) 求所需的熱（以 J 和 kWh 計）。(b) 用電熱水爐和 $K_{\mathrm{HP}} = 3.8$ 的熱泵熱水爐，一個月（30 天）各用多少度電？每度電約 1.5 港元，電費相差多少？
+    (c) （證明）由第一定律證明 $K_{\mathrm{HP}} = K + 1$，並解釋為什麼熱泵的 COP 一定大於 1。
+  \item \textbf{（概念：搬熱的機器）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 有人把一部窗口式冷氣機放在密閉房間的地上開動，房間會怎樣？用能量流程圖說明。
+      \item 為什麼雪櫃的背面或側面摸起來是暖的？
+      \item 室內 \SI{20}{\degreeCelsius}，室外分別是 \SI{10}{\degreeCelsius} 和 \SI{-10}{\degreeCelsius}，求熱泵的卡諾 COP，並解釋為什麼寒冷地區的熱泵在最冷的日子效果最差。
+    \end{enumerate}
+  \item \textbf{（聯合循環與熱電聯產）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 燃氣渦輪效率 36\%，它的廢熱推動效率 34\% 的蒸汽循環，求總效率。
+      \item 與效率 40\% 的燃煤電廠比較，發同樣多的電，燃料可節省百分之幾（以燃料放出的熱計）？
+      \item 若把蒸汽循環的冷凝溫度提高到約 \SI{90}{\degreeCelsius} 以供應區域供熱，蒸汽循環效率降到 25\%，而它排出的熱有 75\% 被用來取暖。
+            求發電效率和燃料的總利用率，並說明這是否違反卡諾極限。
+    \end{enumerate}
+  \item \textbf{（概念：廢熱的去向）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 為什麼香港的大型電廠都建在海邊？
+      \item 汽車排氣溫度約 \SI{900}{K}。有人提議用排氣再推動一部小熱機，第二定律容許嗎？卡諾極限是多少（環境 \SI{300}{K}）？
+      \item 另一人提議：「既然熱機一定要排熱，就把排出的熱送回高溫熱庫再用，效率就可以是 100\%。」錯在哪裏？用類比說明。
+    \end{enumerate}
+  \item \textbf{（概念：人體不是熱機）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 假設人體是一部在 \SI{37}{\degreeCelsius} 與 \SI{20}{\degreeCelsius} 之間工作的熱機，求它的效率上限。
+      \item 實驗量到踩單車時肌肉的效率約 25\%。這違反第二定律嗎？為什麼？
+      \item 燃料電池把氫和氧的化學能直接變成電，效率可達約 60\%。為什麼它不受卡諾極限限制？用類比說明。
+    \end{enumerate}
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c9-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成以下部分：
+\textbf{題目}（重述）、\textbf{思路}（這題在考什麼、該用哪個方法、為什麼）、
+\textbf{步驟}（完整計算，並說明每一步在做什麼）、\textbf{答案}、
+\textbf{檢查與意義}（答案合不合理、它告訴我們什麼）、\textbf{常見錯誤}。概念題另附\textbf{類比}。
+建議先自己做，卡住時只看「思路」，再試一次，最後才看完整步驟。
+
+% ---------- 9.1 ----------
+\begin{solbox}{9.1}{效率基本計算}
+\sollabel{題目}每循環吸熱 \SI{5.0}{kJ}、排熱 \SI{3.6}{kJ}，每秒 30 個循環。(a) 功和效率；(b) 輸出功率和每秒吸熱；(c) 效率升到 32\%、功率不變時，每秒吸熱減少多少。
+
+\sollabel{思路}能量流程圖帳本法（\S\ref{sec:c9-engine}）：一入兩出，$\Qh = W + \Qc$；每秒的量 $=$ 每循環的量 $\times$ 每秒循環數。
+
+\sollabel{步驟}
+\textbf{(a)} $W = \Qh - \Qc = 5.0 - 3.6 = \SI{1.4}{kJ}$；$\eta = \frac{1.4}{5.0} = 0.28 = 28\%$。
+
+\vspace{3pt}\textbf{(b)} $P_{\text{out}} = \SI{1.4}{kJ} \times \SI{30}{\per\second} = \SI{42}{kW}$；$P_{\mathrm H} = 5.0 \times 30 = \SI{150}{kW}$。
+
+\vspace{3pt}\textbf{(c)} $P_{\mathrm H}' = \frac{P_{\text{out}}}{\eta'} = \frac{42}{0.32} \approx \SI{131}{kW}$，減少 $150 - 131.25 \approx \SI{19}{kW}$，即 $\frac{18.75}{150} = 12.5\%$。
+
+\sollabel{答案}(a) \SI{1.4}{kJ}，28\%；(b) \SI{42}{kW}，\SI{150}{kW}；(c) 減少約 \SI{19}{kW}（12.5\%）。
+
+\sollabel{檢查與意義}效率由 28\% 升到 32\% 只是「多 4 個百分點」，燃料卻省了八分之一：$\frac{0.28}{0.32} = 0.875$。燃料用量與效率成反比，所以低效率區的每一點改良都很值錢。
+
+\sollabel{常見錯誤}(c) 以為效率多 4 個百分點，燃料就省 4\%；或把 $\eta$ 寫成 $\frac{\Qc}{\Qh}$（那是 72\%，排熱的比例）。
+\end{solbox}
+
+% ---------- 9.2 ----------
+\begin{solbox}{9.2}{矩形循環，雙原子氣體}
+\sollabel{題目}\SI{1.00}{mol} 雙原子氣體，A（\SI{1.00e5}{Pa}，\SI{20.0}{L}）$\to$ B（\SI{2.00e5}{Pa}，\SI{20.0}{L}）$\to$ C（\SI{2.00e5}{Pa}，\SI{40.0}{L}）$\to$ D（\SI{1.00e5}{Pa}，\SI{40.0}{L}）$\to$ A。求溫度、逐段表、效率、卡諾比較。
+
+\sollabel{思路}逐段列表法（\S\ref{sec:c9-cycle}）；$\Delta U = \frac{5}{2}\Delta(pV)$（式~\eqref{eq:c9-dU-pV}）；$T = \frac{pV}{nR}$。
+
+\sollabel{步驟}
+\textbf{(a)} $pV$（J）：A 2000，B 4000，C 8000，D 4000。$T = \frac{pV}{8.314}$：$T_{\mathrm A} \approx \SI{241}{K}$，$T_{\mathrm B} = T_{\mathrm D} \approx \SI{481}{K}$，$T_{\mathrm C} \approx \SI{962}{K}$。
+
+\vspace{3pt}\textbf{(b)}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+段 & 過程 & $W$（J） & $\Delta U$（J） & $Q$（J） \\
+\midrule
+AB & 等容 & 0 & $2.5 \times 2000 = 5000$ & $+5000$ \\
+BC & 等壓 & $\num{2.00e5} \times 0.0200 = 4000$ & $2.5 \times 4000 = \num{10000}$ & $+\num{14000}$ \\
+CD & 等容 & 0 & $-\num{10000}$ & $-\num{10000}$ \\
+DA & 等壓 & $\num{1.00e5} \times (-0.0200) = -2000$ & $-5000$ & $-7000$ \\
+\midrule
+總和 & & $+2000$ & 0 & $+2000$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{3pt}\textbf{(c)} $\Qh = 5000 + \num{14000} = \SI{19000}{J}$，$\eta = \frac{2000}{19000} \approx 10.5\%$。
+
+\vspace{3pt}\textbf{(d)} $\eta_{\mathrm C} = 1 - \frac{241}{962} = 75\%$。
+
+\sollabel{答案}(a) 約 241、481、962、\SI{481}{K}；(b) 見表；(c) 約 10.5\%；(d) 75\%。
+
+\sollabel{檢查與意義}淨功 \SI{2000}{J} $=$ 矩形面積 $\SI{1.00e5}{Pa} \times \SI{0.0200}{\cubic\metre}$ $\checkmark$。
+效率只有卡諾的七分之一：熱在 \SI{241}{K} 至 \SI{962}{K} 的整個範圍內逐步進出，大部分吸熱不是在最高溫時進行。
+與例題 9.4（單原子）比較：雙原子氣體的 $\Cv$ 較大，同樣的溫度變化要吸更多熱，效率更低。
+
+\sollabel{常見錯誤}用 $\frac{3}{2}$（單原子）代替 $\frac{5}{2}$；把 L 當 \si{\cubic\metre}（功差 1000 倍）；$\Qh$ 把放熱段也加進去。
+\end{solbox}
+
+% ---------- 9.3 ----------
+\begin{solbox}{9.3}{斜線段的熱}
+\sollabel{題目}單原子氣體：A（\SI{1.0}{L}，\SI{100}{kPa}）沿 $p \propto V$ 到 B（\SI{3.0}{L}，\SI{300}{kPa}），B $\to$ C（\SI{3.0}{L}，\SI{100}{kPa}）等容，C $\to$ A 等壓。方向、淨功、效率、AB 段是否全程吸熱、卡諾比較。
+
+\sollabel{思路}膨脹段（AB）在壓縮段（CA）之上 $\Rightarrow$ 順時針。斜線段要檢查有沒有「先吸後放」（例題 9.5 的陷阱）。
+
+\sollabel{步驟}
+\textbf{(a)} 膨脹 AB 的壓強（100--\SI{300}{kPa}）高於壓縮 CA（\SI{100}{kPa}），順時針，熱機。淨功 $=$ 三角形面積 $\frac{1}{2} \times \SI{2.0}{L} \times \SI{200}{kPa} = \SI{200}{J}$。
+
+\vspace{3pt}\textbf{(b)} $pV$：A 100，B 900，C 300（J）。AB：$W = \frac{100 + 300}{2} \times 2 = 400$，$\Delta U = 1.5 \times 800 = 1200$，$Q = 1600$；
+BC：$W = 0$，$\Delta U = Q = 1.5 \times (300 - 900) = -900$；CA：$W = -200$，$\Delta U = -300$，$Q = -500$。
+總和 $Q = 200 = W$ $\checkmark$。$\Qh = \SI{1600}{J}$，$\eta = \frac{200}{1600} = 12.5\%$。
+
+\vspace{3pt}\textbf{(c)} 沿 $p = 100V$ 走一小步 $\Delta V$：$pV = 100V^2$，$\Delta(pV) = 100[(V + \Delta V)^2 - V^2] \approx 200V\Delta V$（略去 $(\Delta V)^2$）。
+\[ \Delta Q = \tfrac{3}{2}\Delta(pV) + p\,\Delta V \approx 300V\Delta V + 100V\Delta V = 400V\,\Delta V > 0 . \]
+\begin{symlist}
+  \Delta Q & 沿 AB 走一小步 $\Delta V$ 時吸收的熱（\si{J}，$V$ 以 L 計） \\[3pt]
+  \tfrac{3}{2}\Delta(pV) & 該步內能的改變（單原子氣體，式~\eqref{eq:c9-dU-pV}） \\[3pt]
+  p\,\Delta V & 該步氣體做的功
+\end{symlist}
+每一步都吸熱，所以 AB 的 \SI{1600}{J} 全部是流入的熱。（檢查：線下面積 $\frac{1}{2}(400 + 1200) \times 2 = 1600$ $\checkmark$。）
+
+\vspace{3pt}\textbf{(d)} $T \propto pV$：最低 $T_{\mathrm A}$（100），最高 $T_{\mathrm B}$（900），$\eta_{\mathrm C} = 1 - \frac{1}{9} \approx 88.9\%$。
+
+\sollabel{答案}(a) 順時針，\SI{200}{J}；(b) 12.5\%；(c) $\Delta Q \approx 400V\Delta V > 0$；(d) 約 89\%。
+
+\sollabel{檢查與意義}與例題 9.5 對比：那裏的斜線向右\textbf{下}傾（壓強隨體積下降），中途溫度由升轉降，才出現先吸後放；這裏的斜線向右\textbf{上}傾，溫度一路上升，一路吸熱。
+判斷的關鍵是看每一小步的 $\Delta Q$ 符號。
+
+\sollabel{常見錯誤}以為斜線段一定有轉折點；或把 $\Delta(pV)$ 寫成 $p\,\Delta V$（漏了 $V\Delta p$ 那一部分）。
+\end{solbox}
+
+% ---------- 9.4 ----------
+\begin{solbox}{9.4}{壓縮比與油耗}
+\sollabel{題目}壓縮比 9.5 $\to$ 11。(a) 奧托效率；(b) 原來 \SI{8.0}{L}／\SI{100}{km} 改良後用多少；(c) 進氣 \SI{320}{K} 時的壓縮終點溫度與風險。
+
+\sollabel{思路}式~\eqref{eq:c9-otto}；燃料 $\propto \frac{1}{\eta}$；壓縮溫度比法 $T_2 = T_1r^{0.4}$。
+
+\sollabel{步驟}
+\textbf{(a)} $9.5^{0.4} \approx 2.461$，$\eta = 1 - \frac{1}{2.461} \approx 59.4\%$；$11^{0.4} \approx 2.609$，$\eta \approx 61.7\%$。
+
+\vspace{3pt}\textbf{(b)} $8.0 \times \frac{0.594}{0.617} \approx \SI{7.7}{L}$。
+
+\vspace{3pt}\textbf{(c)} $T_2 = 320 \times 2.461 \approx \SI{787}{K}$；$320 \times 2.609 \approx \SI{835}{K}$。壓縮終點溫度高了約 \SI{50}{K}，混合氣較易在點火前自燃（爆震），需要辛烷值較高的汽油或更精細的點火控制。
+
+\sollabel{答案}(a) 59.4\%、61.7\%；(b) 約 \SI{7.7}{L}；(c) 約 \SI{787}{K}、\SI{835}{K}，爆震風險增加。
+
+\sollabel{檢查與意義}省油約 4\%：壓縮比的「回報」已在圖~\ref{fig:c9-otto-eta} 曲線的平緩部分。這解釋了為什麼車廠願意為一兩個單位的壓縮比花大量工程功夫，但不會無限提高。
+
+\sollabel{常見錯誤}(b) 把效率比倒轉（得 \SI{8.3}{L}）；(c) 用攝氏度代入 $T_2 = T_1r^{0.4}$。
+\end{solbox}
+
+% ---------- 9.5 ----------
+\begin{solbox}{9.5}{奧托循環完整計算}
+\sollabel{題目}\SI{0.0200}{mol} 空氣，$r = 10$，\SI{300}{K}、\SI{1.00e5}{Pa}，每循環放熱 \SI{320}{J}。求 $V_1$；$T_2$、$T_3$、$T_4$、$p_3$；$\Qc$、$W$、$\eta$；阿特金森循環的概念。
+
+\sollabel{思路}與例題 9.8 相同，但這次給的是 $\Qh$ 而不是 $T_3$：先由 $\Qh = n\Cv(T_3 - T_2)$ 求 $T_3$。
+
+\sollabel{步驟}
+\textbf{(a)} $V_1 = \frac{nRT_1}{p_1} = \frac{0.0200 \times 8.314 \times 300}{\num{1.00e5}} \approx \SI{4.99e-4}{\cubic\metre}$，約 \SI{0.50}{L}（一個 \SI{2}{L} 四汽缸引擎的一個汽缸）。
+
+\vspace{3pt}\textbf{(b)} $10^{0.4} \approx 2.512$，$T_2 = 300 \times 2.512 \approx \SI{754}{K}$。$n\Cv = 0.0200 \times 20.79 \approx \SI{0.416}{\joule\per\kelvin}$，
+$T_3 = T_2 + \frac{320}{0.416} \approx 754 + 770 = \SI{1523}{K}$；$T_4 = \frac{1523}{2.512} \approx \SI{606}{K}$。
+$p_2 = \num{1.00e5} \times 10^{1.4} \approx \SI{2.51e6}{Pa}$，$p_3 = p_2\frac{T_3}{T_2} \approx \SI{5.1e6}{Pa}$。
+
+\vspace{3pt}\textbf{(c)} $\Qc = 0.416 \times (606 - 300) \approx \SI{127}{J}$，$W = 320 - 127 \approx \SI{193}{J}$，$\eta \approx 60.2\% = 1 - 10^{-0.4}$ $\checkmark$。
+\begin{symlist}
+  n\Cv & 汽缸內空氣的等容熱容 \SI{0.416}{\joule\per\kelvin}：每吸 \SI{1}{J} 升溫約 \SI{2.4}{K} \\[3pt]
+  T_3 - T_2 & 燃燒令溫度升高約 \SI{770}{K}，由 $\Qh = n\Cv(T_3 - T_2)$ 求得 \\[3pt]
+  \Qc & 排氣閥打開後等容放出的熱 $n\Cv(T_4 - T_1)$
+\end{symlist}
+
+\vspace{3pt}\textbf{(d)} 在 $pV$ 圖上，奧托循環在 4 點（體積 $V_1$、壓強仍高於大氣）就打開排氣閥，沿等容線把壓強「倒掉」。
+如果讓絕熱膨脹線繼續向右延伸到更大的體積，氣體多做了一塊面積的功，而且到排氣時溫度更低，$\Qc$ 更小。
+代價是：同樣大小的引擎，每循環吸入的空氣較少，功率較低——所以阿特金森循環多用在重視省油、有電動機補足功率的混合動力車上。
+
+\sollabel{答案}(a) 約 \SI{0.50}{L}；(b) \SI{754}{K}、\SI{1523}{K}、\SI{606}{K}，$p_3 \approx \SI{5.1e6}{Pa}$；(c) \SI{127}{J}、\SI{193}{J}、60.2\%；(d) 見上。
+
+\sollabel{檢查與意義}效率與 $\Qh$（燒多少油）無關，只取決於 $r$：與例題 9.8（$T_3 = \SI{2200}{K}$，$r = 9$）比較，公式同樣準確。
+$T_4 = \SI{606}{K}$：排氣仍然很熱，這部分熱正是阿特金森循環想「多榨一點」的。
+
+\sollabel{常見錯誤}用 $n\Cp$ 代替 $n\Cv$（等容加熱）；$T_4$ 用 $T_3 \times 2.512$（方向弄反）。
+\end{solbox}
+
+% ---------- 9.6 ----------
+\begin{solbox}{9.6}{狄塞爾循環}
+\sollabel{題目}(a) 證明 $T_4 = T_1r_{\mathrm c}^\gamma$；(b) $r = 20$、$r_{\mathrm c} = 2.5$、$T_1 = \SI{300}{K}$ 的溫度和效率；(c) 與奧托比較。
+
+\sollabel{思路}三段的溫度關係：絕熱 $TV^{\gamma - 1}$ = 常數；等壓 $T \propto V$。然後用 $\eta = 1 - \frac{T_4 - T_1}{\gamma(T_3 - T_2)}$。
+
+\sollabel{步驟}
+\textbf{(a)} 取 $V_2 = 1$ 為單位，則 $V_1 = r$、$V_3 = r_{\mathrm c}$。
+1$\to$2：$T_2 = T_1r^{\gamma - 1}$。2$\to$3（等壓）：$T_3 = T_2\frac{V_3}{V_2} = r_{\mathrm c}T_1r^{\gamma - 1}$。3$\to$4（絕熱，$V_3 \to V_1$）：
+\[ T_4 = T_3\left(\frac{V_3}{V_1}\right)^{\gamma - 1} = r_{\mathrm c}T_1r^{\gamma - 1} \cdot \frac{r_{\mathrm c}^{\gamma - 1}}{r^{\gamma - 1}} = T_1r_{\mathrm c}^{\gamma} . \]
+$r$ 約掉了：壓縮時升高的倍數，膨脹時又全部降回去；剩下的只是等壓段多出的體積倍數 $r_{\mathrm c}$ 經絕熱「放大」的效果。
+\begin{symlist}
+  T_4 & 排氣閥打開時的溫度（\si{K}）；只取決於 $T_1$ 和截止比 \\[3pt]
+  r_{\mathrm c}^{\gamma} & 由 $r_{\mathrm c} \cdot r_{\mathrm c}^{\gamma - 1}$ 合併而成（指數定律）
+\end{symlist}
+
+\vspace{3pt}\textbf{(b)} $20^{0.4} \approx 3.314$：$T_2 \approx \SI{994}{K}$，$T_3 = 2.5 \times 994 \approx \SI{2486}{K}$，$T_4 = 300 \times 2.5^{1.4} \approx 300 \times 3.607 \approx \SI{1082}{K}$。
+\[ \eta = 1 - \frac{1082 - 300}{1.4 \times (2486 - 994)} = 1 - \frac{782}{2089} \approx 62.5\% . \]
+
+\vspace{3pt}\textbf{(c)} 奧托 $r = 20$：$1 - \frac{1}{3.314} \approx 69.8\%$；奧托 $r = 10$：60.2\%。
+
+\sollabel{答案}(a) 見上；(b) \SI{994}{K}、\SI{2486}{K}、\SI{1082}{K}，約 62.5\%；(c) 69.8\% 和 60.2\%。
+
+\sollabel{檢查與意義}用式~\eqref{eq:c9-diesel} 驗算：修正因子 $\frac{3.607 - 1}{1.4 \times 1.5} \approx 1.241$，$1 - \frac{1.241}{3.314} \approx 62.5\%$ $\checkmark$。
+比較「同一壓縮比」不公平：汽油機不能用 $r = 20$。實際的比較是 62.5\%（柴油，$r = 20$）對 60.2\%（汽油，$r = 10$）。
+$r_{\mathrm c}$ 越大（噴油越多、功率越大），修正因子越大，效率越低——柴油機在滿負荷時效率略低於中負荷。
+
+\sollabel{常見錯誤}等壓段用 $T \propto p$；3$\to$4 的體積比用 $r$ 而不是 $\frac{r}{r_{\mathrm c}}$；效率公式漏了 $\gamma$（等壓吸熱用 $\Cp$）。
+\end{solbox}
+
+% ---------- 9.7 ----------
+\begin{solbox}{9.7}{第二定律：證明與概念}
+\sollabel{題目}(a) 等溫膨脹 $Q = W$ 為什麼不違反開—普表述；(b) 在 \SI{300}{K} 與 \SI{250}{K} 之間聲稱 $K = 6 > K_{\mathrm C} = 5$ 的冰箱，用組合法證明不可能。
+
+\sollabel{思路}(a) 看表述中的「循環」和「唯一效果」；(b) 組合反證法（\S\ref{sec:c9-second}）：讓一部卡諾熱機剛好提供冰箱所需的功，令外界淨功為零。
+
+\sollabel{步驟}
+\textbf{(a)} 等溫膨脹後氣體的體積變大、壓強變小——這是熱變成功之外的\textbf{另一個效果}；它也不是循環，不能一直做下去。要重複，必須把氣體壓回去，而在同一溫度壓回去要把功全部還回去（淨功為零）。所以不違反。
+
+\vspace{3pt}\textbf{(b)} 聲稱的冰箱 X：每循環用功 \SI{100}{J}，從低溫取 $\Qc = 6 \times 100 = \SI{600}{J}$，向高溫排 \SI{700}{J}。
+卡諾熱機 E 在同樣兩個熱庫之間，$\eta_{\mathrm C} = 1 - \frac{250}{300} = \frac{1}{6}$；要輸出 \SI{100}{J}，須吸熱 \SI{600}{J}、排熱 \SI{500}{J}。用 E 的功推動 X：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & 高溫（\SI{300}{K}） & 低溫（\SI{250}{K}） & 外界的功 \\
+\midrule
+冰箱 X & $+700$ & $-600$ & $-100$（輸入） \\
+卡諾熱機 E & $-600$ & $+500$ & $+100$（輸出） \\
+\midrule
+合計 & $+100$ & $-100$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+組合機不用功，把 \SI{100}{J} 由低溫搬到高溫——完美冰箱，違反克勞修斯表述。所以 $K = 6$ 不可能。
+
+\sollabel{答案}(a) 等溫膨脹不是循環，而且改變了氣體的狀態；(b) 組合後淨效果是 \SI{100}{J} 由冷流到熱而無需功，矛盾。
+
+\sollabel{檢查與意義}這就是「卡諾定理的冰箱版」：沒有冰箱的 COP 能超過 $\frac{\Tc}{\Th - \Tc}$。證明與圖~\ref{fig:c9-carnot-theorem} 一樣，只是把「超級熱機」換成了「超級冰箱」。
+
+\sollabel{常見錯誤}(b) 用一部\textbf{普通}（非可逆）熱機去組合：普通熱機效率較低，合計結果不一定矛盾。必須用可逆的卡諾熱機，才能得到「剛好」的比較。
+
+\sollabel{類比}\textbf{找換店的套利}：如果一間找換店用 7.7 港元賣你 1 美元，另一間用 7.9 港元向你買回 1 美元，你只要來回買賣，就可以不花本錢不斷賺錢。這種價差在現實中一出現就會被消滅。卡諾熱機和卡諾冰箱是「公道價」，一部 COP 比卡諾更高的冰箱就是「開價比公道價更好的找換店」——兩者配合，就能不用功（不花本錢）地把熱由冷搬到熱（賺錢）。第二定律就是熱力學的「沒有免費套利」原則。
+\end{solbox}
+
+% ---------- 9.8 ----------
+\begin{solbox}{9.8}{卡諾循環完整計算}
+\sollabel{題目}\SI{0.500}{mol} 單原子氣體，$\Th = \SI{600}{K}$、$\Tc = \SI{300}{K}$、$V_{\mathrm a} = \SI{5.00}{L}$、$V_{\mathrm b} = \SI{10.0}{L}$。求體積、壓強、各段熱和功、效率，驗證 $\frac{\Qh}{\Th} = \frac{\Qc}{\Tc}$。
+
+\sollabel{思路}與例題 9.13 相同，但 $\gamma = \frac{5}{3}$，所以 $\frac{1}{\gamma - 1} = 1.5$。
+
+\sollabel{步驟}
+\textbf{(a)} $V_{\mathrm c} = V_{\mathrm b}\left(\frac{\Th}{\Tc}\right)^{1.5} = 10.0 \times 2^{1.5} \approx 10.0 \times 2.828 = \SI{28.3}{L}$；$V_{\mathrm d} = 5.00 \times 2.828 \approx \SI{14.1}{L}$。
+壓強 $p = \frac{nRT}{V}$（$nR = \SI{4.157}{\joule\per\kelvin}$）：
+$p_{\mathrm a} = \frac{4.157 \times 600}{\num{5.00e-3}} \approx \SI{4.99e5}{Pa}$，$p_{\mathrm b} \approx \SI{2.49e5}{Pa}$，
+$p_{\mathrm c} = \frac{4.157 \times 300}{\num{2.83e-2}} \approx \SI{4.41e4}{Pa}$，$p_{\mathrm d} \approx \SI{8.82e4}{Pa}$。
+
+\vspace{3pt}\textbf{(b)} $\Qh = nR\Th\ln 2 = 4.157 \times 600 \times 0.693 \approx \SI{1729}{J}$；$\Qc = 4.157 \times 300 \times 0.693 \approx \SI{864}{J}$。
+絕熱段的功 $= n\Cv(\Th - \Tc) = 0.500 \times 12.47 \times 300 \approx \SI{1871}{J}$（b$\to$c 為 $+$，d$\to$a 為 $-$，互相抵消）。
+$W = 1729 - 864 \approx \SI{864}{J}$，$\eta = 50\% = 1 - \frac{300}{600}$ $\checkmark$。
+
+\vspace{3pt}\textbf{(c)} $\frac{1729}{600} \approx \SI{2.88}{\joule\per\kelvin}$，$\frac{864}{300} \approx \SI{2.88}{\joule\per\kelvin}$ $\checkmark$。
+
+\sollabel{答案}(a) \SI{28.3}{L}、\SI{14.1}{L}；壓強約 \SI{4.99e5}{Pa}、\SI{2.49e5}{Pa}、\SI{4.41e4}{Pa}、\SI{8.82e4}{Pa}；(b) \SI{1729}{J}、\SI{864}{J}、$\pm\SI{1871}{J}$、\SI{864}{J}、50\%；(c) 兩者都是 \SI{2.88}{\joule\per\kelvin}。
+
+\sollabel{檢查與意義}與例題 9.13（空氣）比較：工作物質不同（$\gamma$ 不同），絕熱段的體積比不同，但效率只由溫度決定——這正是卡諾定理第二部分。
+$\frac{\Qh}{\Th} = \frac{\Qc}{\Tc} = nR\ln 2$：它只取決於等溫段的體積比，第 10 章會認出它就是熵的改變。
+
+\sollabel{常見錯誤}用空氣的指數 2.5 代替單原子的 1.5；把 L 當 \si{\cubic\metre}（壓強差 1000 倍）。
+\end{solbox}
+
+% ---------- 9.9 ----------
+\begin{solbox}{9.9}{升高 $\Th$ 還是降低 $\Tc$（證明）}
+\sollabel{題目}(a) 證明降低 $\Tc$ 比升高 $\Th$（同樣 $\Delta$）更能提高卡諾效率；(b) 用 $\Th = \SI{800}{K}$、$\Tc = \SI{300}{K}$、$\Delta = \SI{100}{K}$ 驗證。
+
+\sollabel{思路}分別寫出兩種改變所帶來的效率增加，然後相除，看比值是否小於 1。
+
+\sollabel{步驟}
+\textbf{(a)} 降低 $\Tc$：$\Delta\eta_1 = \left(1 - \frac{\Tc - \Delta}{\Th}\right) - \left(1 - \frac{\Tc}{\Th}\right) = \frac{\Delta}{\Th}$。
+升高 $\Th$：$\Delta\eta_2 = \frac{\Tc}{\Th} - \frac{\Tc}{\Th + \Delta} = \Tc\frac{(\Th + \Delta) - \Th}{\Th(\Th + \Delta)} = \frac{\Tc\Delta}{\Th(\Th + \Delta)}$。
+\[ \frac{\Delta\eta_2}{\Delta\eta_1} = \frac{\Tc}{\Th + \Delta} < 1 \quad(\text{因為 } \Tc < \Th < \Th + \Delta) . \]
+\begin{symlist}
+  \Delta\eta_1 & 降低 $\Tc$ 帶來的效率增加：分子直接減少 \\[3pt]
+  \Delta\eta_2 & 升高 $\Th$ 帶來的效率增加：只是分母變大，影響被 $\frac{\Tc}{\Th + \Delta}$ 打了折扣
+\end{symlist}
+
+\vspace{3pt}\textbf{(b)} 原來 $1 - \frac{300}{800} = 62.5\%$；升高 $\Th$：$1 - \frac{300}{900} \approx 66.7\%$（$+4.2$ 個百分點）；降低 $\Tc$：$1 - \frac{200}{800} = 75.0\%$（$+12.5$）。
+比值 $\frac{4.17}{12.5} \approx 0.33 = \frac{300}{900}$ $\checkmark$。
+
+\sollabel{答案}(a) $\frac{\Delta\eta_2}{\Delta\eta_1} = \frac{\Tc}{\Th + \Delta} < 1$；(b) 66.7\% 對 75.0\%。
+
+\sollabel{檢查與意義}$\Tc$ 越接近 $\Th$，兩者的差別越小；$\Tc \ll \Th$ 時差別很大。但 $\Tc$ 通常由環境決定（例題 9.15），而人工製冷的代價比收益大，所以實際上仍是「升高 $\Th$」。
+
+\sollabel{常見錯誤}以為「兩者都改變 \SI{100}{K}，效果一樣」；或用攝氏度計算。
+\end{solbox}
+
+% ---------- 9.10 ----------
+\begin{solbox}{9.10}{審核三份聲明}
+\sollabel{題目}(a) \SI{400}{\degreeCelsius}／\SI{30}{\degreeCelsius} 熱機 60\%；(b) \SI{-20}{\degreeCelsius}／\SI{30}{\degreeCelsius} 冰箱 $K = 6$；(c) \SI{0}{\degreeCelsius}／\SI{22}{\degreeCelsius} 熱泵 $K_{\mathrm{HP}} = 8$。
+
+\sollabel{思路}卡諾上限檢查法（\S\ref{sec:c9-carnot}）與式~\eqref{eq:c9-cop-carnot}：先換開爾文，算極限，比較。
+
+\sollabel{步驟}
+\textbf{(a)} $\eta_{\mathrm C} = 1 - \frac{303.15}{673.15} \approx 55.0\%$。$60\% > 55\%$：不可能。
+
+\vspace{3pt}\textbf{(b)} $K_{\mathrm C} = \frac{253.15}{303.15 - 253.15} = \frac{253.15}{50} \approx 5.06$。$6 > 5.06$：不可能。
+
+\vspace{3pt}\textbf{(c)} $K_{\mathrm{HP,C}} = \frac{295.15}{22} \approx 13.4$。$8 < 13.4$：第二定律容許；$\varepsilon_{\mathrm{II}} = \frac{8}{13.4} \approx 0.60$。
+
+\sollabel{答案}(a) 不可能；(b) 不可能；(c) 可能，$\varepsilon_{\mathrm{II}} \approx 0.60$（相當優秀，應要求測試數據）。
+
+\sollabel{檢查與意義}(c) 看起來數字最大（8），卻是唯一可能的；(b) 的 6 看起來溫和，卻超過了極限。數字大小本身說明不了什麼，要和卡諾極限比。
+真實熱泵的 $\varepsilon_{\mathrm{II}}$ 多在 0.3--0.5，0.6 屬於非常好的產品。
+
+\sollabel{常見錯誤}(b) 用 $\frac{\Th}{\Th - \Tc}$（熱泵公式）檢查冰箱；(c) 用攝氏度：$\frac{22}{22 - 0} = 1$，荒謬。
+\end{solbox}
+
+% ---------- 9.11 ----------
+\begin{solbox}{9.11}{串聯的卡諾熱機（證明）}
+\sollabel{題目}(a) 證明卡諾熱機 1（$T_1 \to T_2$）和 2（$T_2 \to T_3$）串聯的總效率是 $1 - \frac{T_3}{T_1}$；(b) 900、500、\SI{300}{K} 的數值；(c) 兩者做功相等時的 $T_2$。
+
+\sollabel{思路}串聯公式 $\eta = 1 - (1 - \eta_1)(1 - \eta_2)$（式~\eqref{eq:c9-combined}），代入 $1 - \eta_i = \frac{T_{\text{低}}}{T_{\text{高}}}$。
+
+\sollabel{步驟}
+\textbf{(a)} $1 - \eta_1 = \frac{T_2}{T_1}$，$1 - \eta_2 = \frac{T_3}{T_2}$。$\eta = 1 - \frac{T_2}{T_1} \cdot \frac{T_3}{T_2} = 1 - \frac{T_3}{T_1}$。中間溫度約掉。
+
+\vspace{3pt}\textbf{(b)} $\eta_1 = 1 - \frac{500}{900} \approx 44.4\%$，$\eta_2 = 1 - \frac{300}{500} = 40\%$，總效率 $1 - \frac{300}{900} \approx 66.7\%$。
+（驗算：$0.444 + 0.40 \times 0.556 \approx 0.667$ $\checkmark$。）
+
+\vspace{3pt}\textbf{(c)} 設熱機 1 吸熱 $Q$。$W_1 = Q\left(1 - \frac{T_2}{T_1}\right) = Q\frac{T_1 - T_2}{T_1}$；熱機 2 吸收 $Q\frac{T_2}{T_1}$，$W_2 = Q\frac{T_2}{T_1}\left(1 - \frac{T_3}{T_2}\right) = Q\frac{T_2 - T_3}{T_1}$。
+$W_1 = W_2 \Leftrightarrow T_1 - T_2 = T_2 - T_3 \Leftrightarrow T_2 = \frac{T_1 + T_3}{2} = \SI{600}{K}$。
+\begin{symlist}
+  W_1, W_2 & 兩部熱機各自的功（\si{J}）；都與「自己負責的溫差」成正比 \\[3pt]
+  \frac{T_1 + T_3}{2} & 算術平均：兩部熱機平分溫度落差，就平分功
+\end{symlist}
+
+\sollabel{答案}(a) 見上；(b) 44.4\%、40\%、66.7\%；(c) \SI{600}{K}。
+
+\sollabel{檢查與意義}(c) 的結果很優美：可逆熱機每一段溫度落差「產出」的功與落差成正比，像水由高處分段落下，每一段水車得到的功與該段的落差成正比。
+這也說明可逆熱機可以任意分段，不損失效率——這個性質是第 10 章定義熵時的關鍵。
+
+\sollabel{常見錯誤}把效率直接相加（$44.4\% + 40\% = 84.4\%$），忘記第二部熱機只吸收第一部的\textbf{排熱}。
+\end{solbox}
+
+% ---------- 9.12 ----------
+\begin{solbox}{9.12}{造冰}
+\sollabel{題目}冷凍格 \SI{-15}{\degreeCelsius}，廚房 \SI{28}{\degreeCelsius}，$K$ 為卡諾的 40\%，\SI{80}{W}；\SI{0.50}{kg} \SI{25}{\degreeCelsius} 的水變成 \SI{-15}{\degreeCelsius} 的冰。求 $\Qc$、$K$、$W$、時間、$\Qh$。
+
+\sollabel{思路}第 2 章的三段熱量（降溫、凝固、冰降溫）；式~\eqref{eq:c9-cop-carnot} 求 $K_{\mathrm C}$；$W = \frac{\Qc}{K}$。
+
+\sollabel{步驟}
+\textbf{(a)} $\Qc = 0.50 \times (4186 \times 25 + \num{3.34e5} + 2100 \times 15) = 0.50 \times (\num{104650} + \num{334000} + \num{31500}) \approx \SI{2.35e5}{J}$。
+\begin{symlist}
+  4186 \times 25 & 水由 \SI{25}{\degreeCelsius} 降到 \SI{0}{\degreeCelsius}（每 kg，\si{J}） \\[3pt]
+  \num{3.34e5} & 凝固放出的潛熱 $L_{\mathrm f}$（每 kg，\si{J}） \\[3pt]
+  2100 \times 15 & 冰由 \SI{0}{\degreeCelsius} 降到 \SI{-15}{\degreeCelsius}（冰的比熱容 \SI{2100}{\joule\per\kilogram\per\kelvin}）
+\end{symlist}
+
+\vspace{3pt}\textbf{(b)} $K_{\mathrm C} = \frac{258.15}{301.15 - 258.15} = \frac{258.15}{43} \approx 6.00$，$K = 0.40 \times 6.00 \approx 2.40$。
+$W = \frac{\num{2.35e5}}{2.40} \approx \SI{9.8e4}{J}$；$t = \frac{\num{9.8e4}}{80} \approx \SI{1220}{s}$，約 20 分鐘。
+
+\vspace{3pt}\textbf{(c)} $\Qh = \Qc + W \approx \num{2.35e5} + \num{0.98e5} \approx \SI{3.3e5}{J}$。
+
+\sollabel{答案}(a) 約 \SI{2.35e5}{J}；(b) $K \approx 2.4$，約 \SI{9.8e4}{J}，約 20 分鐘；(c) 約 \SI{3.3e5}{J}。
+
+\sollabel{檢查與意義}與例題 9.16 比較：水少一半、冷凍格暖 \SI{3}{K}、廚房冷 \SI{2}{K}，$K$ 稍高，所需的功只有例題 9.16 的四成多。
+真實雪櫃還要抵消從櫃壁漏進去的熱，造冰時間通常要一兩個小時。
+
+\sollabel{常見錯誤}忘記凝固的潛熱（最大的一項）；$K_{\mathrm C}$ 用攝氏度；把 $\Qh$ 當成耗電量。
+\end{solbox}
+
+% ---------- 9.13 ----------
+\begin{solbox}{9.13}{冷氣機的設定溫度}
+\sollabel{題目}室外 \SI{33}{\degreeCelsius}；蒸發器比房間冷 \SI{14}{K}，冷凝器比室外熱 \SI{12}{K}，實際 COP $=$ 盤管卡諾 COP 的 43\%。比較設定 \SI{22}{\degreeCelsius} 與 \SI{25.5}{\degreeCelsius}。
+
+\sollabel{思路}兩個因素同時作用：設定溫度越低，(1) 蒸發器越冷，COP 越低；(2) 室內外溫差越大，滲入的熱越多。耗電 $=$ $\frac{\text{熱負荷}}{K}$。
+
+\sollabel{步驟}
+\textbf{(a)} 冷凝器 $33 + 12 = \SI{45}{\degreeCelsius}$（\SI{318.15}{K}）。
+設定 22：蒸發器 \SI{8}{\degreeCelsius}（\SI{281.15}{K}），$K_{\mathrm C} = \frac{281.15}{37} \approx 7.60$，$K \approx 3.27$。
+設定 25.5：蒸發器 \SI{11.5}{\degreeCelsius}（\SI{284.65}{K}），$K_{\mathrm C} = \frac{284.65}{33.5} \approx 8.50$，$K \approx 3.65$。
+
+\vspace{3pt}\textbf{(b)} 熱負荷之比 $\frac{33 - 25.5}{33 - 22} = \frac{7.5}{11} \approx 0.68$。耗電之比
+\[ \frac{P(25.5)}{P(22)} = \frac{7.5}{11} \times \frac{3.27}{3.65} \approx 0.68 \times 0.89 \approx 0.61 . \]
+
+\vspace{3pt}\textbf{(c)} 設定溫度調高 \SI{3.5}{K}，耗電約少四成：大部分來自熱負荷減少，一成左右來自 COP 提高。兩個效果疊加，所以調高設定溫度是最有效的省電方法之一。
+
+\sollabel{答案}(a) 約 3.27 和 3.65；(b) 約 0.61（省約 39\%）；(c) 見上。
+
+\sollabel{檢查與意義}這只是一個粗略模型（熱負荷還包括人體、電器、陽光），但兩個效果的方向是確定的。
+香港政府建議的 24 至 26 度，正是在舒適與耗電之間的取捨。
+
+\sollabel{常見錯誤}只考慮 COP 的改變（得出只省約一成）；或只考慮熱負荷，忽略 COP。
+
+\sollabel{類比}把冷氣機想成一個在漏水的船艙中舀水的人：設定溫度越低，就像把艙內水位要求壓得越低——外面的水壓越大、漏得越快（熱負荷大），
+而且每一勺都要舉得越高才能倒出船外（溫差大、COP 低）。兩樣都令他更辛苦。
+\end{solbox}
+
+% ---------- 9.14 ----------
+\begin{solbox}{9.14}{熱泵熱水爐}
+\sollabel{題目}每天 \SI{150}{L} 水由 \SI{15}{\degreeCelsius} 加熱到 \SI{55}{\degreeCelsius}。(a) 所需的熱；(b) 電熱水爐與 $K_{\mathrm{HP}} = 3.8$ 熱泵一個月的用電和電費；(c) 證明 $K_{\mathrm{HP}} = K + 1$。
+
+\sollabel{思路}$Q = mc\Delta T$（第 2 章）；電熱水爐 $W = Q$；熱泵 $W = \frac{Q}{K_{\mathrm{HP}}}$；1 kWh $=$ \SI{3.6e6}{J}。
+
+\sollabel{步驟}
+\textbf{(a)} $Q = 150 \times 4186 \times 40 \approx \SI{2.51e7}{J} = \frac{\num{2.51e7}}{\num{3.6e6}} \approx \SI{6.98}{kWh}$。
+
+\vspace{3pt}\textbf{(b)} 電熱水爐：$6.98 \times 30 \approx \SI{209}{kWh}$，約 314 港元；熱泵：$\frac{209}{3.8} \approx \SI{55}{kWh}$，約 83 港元。每月相差約 230 港元。
+
+\vspace{3pt}\textbf{(c)} 第一定律（循環）：$\Qh = \Qc + W$。兩邊除以 $W$：
+\[ \frac{\Qh}{W} = \frac{\Qc}{W} + 1 \quad\Longrightarrow\quad K_{\mathrm{HP}} = K + 1 . \]
+\begin{symlist}
+  \frac{\Qh}{W} & 熱泵的 COP：送到室內（或熱水）的熱 $\div$ 用電 \\[3pt]
+  \frac{\Qc}{W} & 同一部機器當冰箱時的 COP：從室外空氣吸走的熱 $\div$ 用電
+\end{symlist}
+因為 $\Qc \geq 0$（熱泵至少不會把熱送回室外），$K \geq 0$，所以 $K_{\mathrm{HP}} \geq 1$：最差的熱泵也和電熱器一樣好（所有的功都變成送出的熱）。
+
+\sollabel{答案}(a) 約 \SI{2.51e7}{J}（\SI{6.98}{kWh}）；(b) 約 \SI{209}{kWh}（314 元）對 \SI{55}{kWh}（83 元）；(c) 見上。
+
+\sollabel{檢查與意義}熱泵只用了電熱水爐約 26\% 的電。代價是設備較貴、體積較大，而且在寒冷天氣 COP 下降（習題 9.15）。
+香港冬天不太冷，空氣源熱泵熱水爐一年四季都能保持較高的 COP。
+
+\sollabel{常見錯誤}(b) 把 $K_{\mathrm{HP}}$ 乘上而不是除；(c) 以為 $K_{\mathrm{HP}} > 1$ 違反能量守恆。
+\end{solbox}
+
+% ---------- 9.15 ----------
+\begin{solbox}{9.15}{概念：搬熱的機器}
+\sollabel{題目}(a) 窗口式冷氣機放在密閉房間中央；(b) 雪櫃的背面為什麼暖；(c) 室外 \SI{10}{\degreeCelsius} 與 \SI{-10}{\degreeCelsius} 時熱泵的卡諾 COP。
+
+\sollabel{思路}想要／付出法：畫能量流程圖，看每個箭頭通往哪裏；(c) 用 $K_{\mathrm{HP,C}} = \frac{\Th}{\Th - \Tc}$。
+
+\sollabel{步驟}
+\textbf{(a)} 冷氣機前面吸走房間的熱 $\Qc$，後面把 $\Qc + W$ 排回同一個房間。淨效果：房間每秒得到 $W$（電功率），\textbf{越來越熱}——與例題 9.18 的雪櫃完全一樣。
+
+\vspace{3pt}\textbf{(b)} 雪櫃背面（或側壁內）是冷凝器：把從櫃內吸走的熱連同壓縮機的功一起排到廚房。它必須比廚房熱，熱才會流出去。
+
+\vspace{3pt}\textbf{(c)} \SI{10}{\degreeCelsius}：$K_{\mathrm{HP,C}} = \frac{293.15}{10} \approx 29$；\SI{-10}{\degreeCelsius}：$\frac{293.15}{30} \approx 9.8$。
+室外越冷，要「提升」的溫差越大，COP 越低；而恰恰在最冷的日子，房屋散熱最快、需要的熱最多。兩者疊加，熱泵的耗電急增，所以寒冷地區常要加裝後備電熱。
+
+\sollabel{答案}(a) 房間變熱；(b) 那是冷凝器，排出 $\Qc + W$；(c) 約 29 和 9.8。
+
+\sollabel{檢查與意義}三個問題的共同答案是：\textbf{熱不會消失，只會被搬走；搬得越「高」越費力。}
+
+\sollabel{常見錯誤}(a) 以為冷氣機會「製造冷」，冷風吹出來房間就會涼；(c) 以為熱泵在寒冷時「沒有熱可以抽」——\SI{-10}{\degreeCelsius}（\SI{263}{K}）的空氣仍然有大量內能。
+
+\sollabel{類比}冷氣機像一個把垃圾從房間這一角掃到另一角的清潔工：不把垃圾拿出門口（室外），房間永遠不會乾淨；而清潔工自己吃的飯（電）也變成了新的「垃圾」（熱）。
+熱泵在嚴冬就像要把水抽上更高的樓層：水還是有的，只是每一桶都要花更多力氣。
+\end{solbox}
+
+% ---------- 9.16 ----------
+\begin{solbox}{9.16}{聯合循環與熱電聯產}
+\sollabel{題目}(a) 36\% 燃氣渦輪 $+$ 34\% 蒸汽循環的總效率；(b) 與 40\% 燃煤電廠比較的燃料節省；(c) 熱電聯產（蒸汽循環 25\%，其排熱 75\% 用於取暖）的發電效率與總利用率。
+
+\sollabel{思路}式~\eqref{eq:c9-combined}；燃料 $\propto \frac{1}{\eta}$；(c) 逐層記帳：以燃料放出的熱 $\Qh = 1$ 為單位。
+
+\sollabel{步驟}
+\textbf{(a)} $\eta = 0.36 + 0.34 \times 0.64 \approx 0.36 + 0.218 = 57.8\%$。
+
+\vspace{3pt}\textbf{(b)} $\frac{0.40}{0.578} \approx 0.692$，節省約 31\%。
+
+\vspace{3pt}\textbf{(c)} 燃氣渦輪發電 0.36，排出 0.64；蒸汽循環發電 $0.25 \times 0.64 = 0.16$，排出 $0.48$；其中 75\%（$0.36$）用作取暖。
+發電效率 $0.36 + 0.16 = 52\%$；總利用率 $0.52 + 0.36 = 88\%$。
+\begin{symlist}
+  0.64 & 燃氣渦輪排出、交給蒸汽循環的熱（以 $\Qh$ 為 1） \\[3pt]
+  0.48 & 蒸汽循環排出的熱 $0.64 \times (1 - 0.25)$ \\[3pt]
+  0.36 & 其中被區域供熱利用的部分 $0.48 \times 0.75$
+\end{symlist}
+
+\sollabel{答案}(a) 約 58\%；(b) 約 31\%；(c) 發電 52\%，總利用率 88\%；不違反卡諾極限。
+
+\sollabel{檢查與意義}(c) 的發電效率由 57.8\% 降到 52\%——提高 $\Tc$ 令蒸汽循環的卡諾極限下降，這是第二定律的代價；
+但本來倒進海裏的熱有一大部分變成了有用的暖氣。第二定律限制的是「功佔熱的比例」，沒有限制「熱的用途」。
+
+\sollabel{常見錯誤}(a) 把兩個效率直接相加（70\%）；(c) 以為 88\% 的總利用率表示「效率 88\%」。
+\end{solbox}
+
+% ---------- 9.17 ----------
+\begin{solbox}{9.17}{概念：廢熱的去向}
+\sollabel{題目}(a) 電廠為什麼建在海邊；(b) 用 \SI{900}{K} 汽車排氣再推動熱機是否可行；(c)「把排熱送回高溫熱庫再用」錯在哪裏。
+
+\sollabel{思路}第二定律：熱機必須有低溫熱庫；把熱由低溫搬到高溫要付出功（克勞修斯表述）。
+
+\sollabel{步驟}
+\textbf{(a)} 電廠每秒要排走比發電量還多的熱（例題 9.2），需要一個巨大、溫度低而穩定的低溫熱庫。海水熱容巨大、取之不盡，而且溫度低令 $\eta_{\mathrm C}$ 較高。
+
+\vspace{3pt}\textbf{(b)} 容許。排氣（\SI{900}{K}）與環境（\SI{300}{K}）之間的卡諾極限 $1 - \frac{300}{900} \approx 67\%$。
+實際上，渦輪增壓器已經利用排氣的能量去壓縮進氣；一些賽車和貨車也試驗用排氣推動小型渦輪或熱電元件回收能量，但回收量受設備大小、重量和成本限制。
+
+\vspace{3pt}\textbf{(c)} 排出的熱在低溫 $\Tc$，要把它送回高溫 $\Th$，必須用冰箱（熱泵），付出的功至少是 $\Qc\frac{\Th - \Tc}{\Tc}$。
+對卡諾熱機，$\Qc = \Qh\frac{\Tc}{\Th}$，所以這個功是
+\[ W_{\text{送回}} \geq \Qc\,\frac{\Th - \Tc}{\Tc} = \Qh\,\frac{\Th - \Tc}{\Th} = W , \]
+\begin{symlist}
+  W_{\text{送回}} & 用（最好的）卡諾熱泵把 $\Qc$ 送回高溫熱庫所需的功（\si{J}） \\[3pt]
+  \frac{\Th - \Tc}{\Tc} & 卡諾冰箱 COP 的倒數：每搬 \SI{1}{J} 熱最少要付的功
+\end{symlist}
+即\textbf{剛好把熱機賺到的功全部用光}，淨功為零。對真實機器，還會虧本。
+
+\sollabel{答案}(a) 需要大量、低溫的冷卻水；(b) 容許，極限約 67\%；(c) 把熱送回去所需的功至少等於熱機產生的功。
+
+\sollabel{檢查與意義}(c) 是「第二類永動機」的一個常見變種。用卡諾循環檢查：卡諾熱機加倒轉的卡諾冰箱，剛好完全抵消，甚麼也沒得到——可逆的極限情況是「不虧不賺」。
+
+\sollabel{常見錯誤}(c) 以為熱只要「送回去」就可以，不需要付出任何東西（忘記克勞修斯表述）。
+
+\sollabel{類比}水車把水由山上帶到山下，途中發電；有人建議「把山下的水送回山上再用一次」——可以，但要用水泵，而水泵用的電至少等於水車發的電。
+山下的水不是「浪費」，而是「已經用過了落差」。
+\end{solbox}
+
+% ---------- 9.18 ----------
+\begin{solbox}{9.18}{概念：人體不是熱機}
+\sollabel{題目}(a)「人體熱機」在 \SI{37}{\degreeCelsius} 與 \SI{20}{\degreeCelsius} 之間的效率上限；(b) 肌肉效率約 25\% 是否違反第二定律；(c) 燃料電池為什麼不受卡諾極限限制。
+
+\sollabel{思路}卡諾極限只適用於「以熱為中間媒介」的循環（\S\ref{sec:c9-carnot} 常見誤解三、\S\ref{sec:c9-real}）。
+
+\sollabel{步驟}
+\textbf{(a)} $\eta_{\mathrm C} = 1 - \frac{293.15}{310.15} \approx 5.5\%$。
+
+\vspace{3pt}\textbf{(b)} 不違反。25\% 約是 (a) 上限的 4.6 倍，說明肌肉\textbf{不是}熱機：ATP 分解釋放的化學能直接令肌肉蛋白質（肌凝蛋白）改變形狀、拉動肌纖維，
+能量沒有先變成「熱」再變成功，所以卡諾極限不適用。
+
+\vspace{3pt}\textbf{(c)} 燃料電池讓氫和氧在兩個電極上分開反應，電子經外電路流過（做電功），化學能直接變成電能，不經過燃燒產生的高溫熱。
+它的極限由化學反應本身決定（第 10 章的自由能），而不是由兩個溫度決定。
+
+\sollabel{答案}(a) 約 5.5\%；(b) 不違反，肌肉不是熱機；(c) 化學能直接變成電能，不經過熱。
+
+\sollabel{檢查與意義}第二定律沒有被違反，只是不在適用範圍：它限制的是\textbf{熱}變成功。能量越少經過「熱」這一步，越能避開卡諾極限——
+這是電動機（約 90\% 以上）、電池、燃料電池比熱機有效率的根本原因。
+
+\sollabel{常見錯誤}以為「所有把能量變成功的東西」都受卡諾極限限制；或以為肌肉的 25\% 表示人體溫度要非常高。
+
+\sollabel{類比}卡諾極限像一條\textbf{收費隧道}：凡是經過「熱」這條隧道的能量，都要交一筆過路費（至少 $\frac{\Tc}{\Th}$ 的熱要排走）。肌肉和燃料電池走的是另一條路——化學能直接變成功或電——根本不經過這條隧道，自然不用交這筆過路費。（它們也有自己的「路費」，由化學反應決定，第 10 章的自由能會談到。）
+\end{solbox}

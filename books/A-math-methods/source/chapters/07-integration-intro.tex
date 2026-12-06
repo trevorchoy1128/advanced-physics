@@ -1,0 +1,3225 @@
+% ============================================================
+%  第七章  積分入門：從面積到反導數
+% ============================================================
+\chapter{積分入門：從面積到反導數}
+\label{ch:integration-intro}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說明為什麼等速運動走過的距離，等於速度--時間圖（$v$--$t$ 圖）下一個\textbf{長方形的面積}；
+  \item 對於速度一直在變的運動，用\textbf{很多個窄長方形}近似走過的距離，並列出數表看出近似值怎樣逼近真正的答案；
+  \item 讀懂和使用\textbf{求和符號} $\sum$，把一長串加法寫成一行，並用它的三條運算規則化簡；
+  \item 說出「曲線下的面積」的準確意思：長方形越來越窄時，近似值的\textbf{極限}；
+  \item 像阿基米德一樣，用平方和公式親手算出拋物線 $y = x^2$ 下的面積，並解釋公式為什麼成立；
+  \item 讀懂積分符號 $\int_a^b f(x)\,\dd x$ 每一個部分的意思，並說出它和 $\sum$ 的對應關係；
+  \item 分辨\textbf{有正負號的面積}：曲線在橫軸下方的部分要算成負數，並分辨\textbf{位移}和\textbf{路程}；
+  \item 說明什麼是\textbf{反導數}（「反過來微分」），為什麼它總帶著一個任意常數，並由已知速度求位置；
+  \item 由導數表反推 $x^n$ 的反導數 $\frac{x^{n+1}}{n+1}$，並用微分檢查答案；
+  \item 用直覺解釋\textbf{面積與反導數之間的神奇連結}，並用它在一行之內算出曲線下的面積。
+\end{enumerate}
+第 4、5 章問的是：「一個量\textbf{變化得多快}？」——這是\textbf{微分}。
+本章問反過來的問題：「知道一個量每一刻變化得多快，它\textbf{總共}變了多少？」——這是\textbf{積分}。
+
+\medskip
+\textbf{本章的故事線：}本章想回答一個問題——
+\textbf{「汽車的速度每一刻都在變，怎樣由速度錶的讀數，算出它總共走了多遠？」}
+如果速度不變，答案是小學的「速度 × 時間」，在圖上就是一個長方形的面積（\S\ref{sec:chii-rect}）。
+速度在變時，我們把時間切成很多小段，每段當作等速，用很多個窄長方形去近似（\S\ref{sec:chii-approx}）。
+長方形一多，算式就很長，所以需要一個簡寫：求和符號 $\sum$（\S\ref{sec:chii-sigma}）。
+讓長方形越來越窄，近似值會逼近一個確定的數——這就是「曲線下的面積」（\S\ref{sec:chii-limit}）。
+我們真的親手把一條曲線下的面積算出來：$y = x^2$ 下的面積是外框長方形的三分之一（\S\ref{sec:chii-parabola}）。
+這個「切碎、加起來、取極限」的過程有一個專用的符號：積分符號 $\int$（\S\ref{sec:chii-notation}）。
+曲線跑到橫軸下方時，面積要算成負數，它對應「倒車」（\S\ref{sec:chii-sign}）。
+接著我們換一個角度：既然速度是位置的導數，能不能「反過來微分」，由速度直接找出位置（\S\ref{sec:chii-antideriv}）？
+對於冪函數，把導數表倒過來讀就行（\S\ref{sec:chii-power}）。
+最後，兩條路在終點會合：\textbf{面積可以用反導數在兩端的差來計算}——
+這是整個微積分最美麗的發現（\S\ref{sec:chii-connection}），第 8 章會把它正式化。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.95cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=5.4cm, align=center,
+              font=\small, minimum height=0.95cm},
+  q/.style={font=\scriptsize, text=qmred, align=left, right, xshift=2mm, text width=6.8cm},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S7.1 等速運動\\\textbf{距離＝長方形的面積}};
+  \node[sec, below=of s1] (s2) {\S7.2 變速運動\\\textbf{用很多窄長方形近似}};
+  \node[sec, below=of s2] (s3) {\S7.3 求和符號\\\textbf{$\sum$：很長的加法的簡寫}};
+  \node[sec, below=of s3] (s4) {\S7.4 極限\\\textbf{越來越窄 \ensuremath{\rightarrow} 曲線下的面積}};
+  \node[sec, below=of s4] (s5) {\S7.5 阿基米德的方法\\\textbf{$y = x^2$ 下的面積是 $\frac{1}{3}$}};
+  \node[sec, below=of s5] (s6) {\S7.6 積分符號\\\textbf{$\int_a^b f(x)\,\dd x$ 的每一部分}};
+  \node[sec, below=of s6] (s7) {\S7.7 面積的正負\\\textbf{倒車、位移與路程}};
+  \node[sec, below=of s7] (s8) {\S7.8 反過來微分\\\textbf{由速度求位置、反導數}};
+  \node[sec, below=of s8] (s9) {\S7.9 冪函數的反導數\\\textbf{把導數表倒過來讀}};
+  \node[sec, below=of s9, draw=qmred, fill=qmred!6] (s10) {\S7.10 神奇的連結\\\textbf{面積＝反導數的差}};
+  \draw (s1) -- node[q] {速度一直在變時，沒有一個長方形，怎麼辦？} (s2);
+  \draw (s2) -- node[q] {一百個長方形的面積加起來，算式太長了——有沒有簡寫？} (s3);
+  \draw (s3) -- node[q] {長方形越多越準，但「無限多個」到底是什麼意思？} (s4);
+  \draw (s4) -- node[q] {真的能把一條曲線下的面積\textbf{準確}算出來嗎？} (s5);
+  \draw (s5) -- node[q] {每次都寫「長方形越來越窄的極限」太累——有沒有專用符號？} (s6);
+  \draw (s6) -- node[q] {曲線跑到橫軸下方（倒車）時，面積怎樣算？} (s7);
+  \draw (s7) -- node[q] {每次都要取極限太辛苦。速度是位置的導數——能不能反過來？} (s8);
+  \draw (s8) -- node[q] {哪個函數的導數是 $x^2$？有沒有一般的規則？} (s9);
+  \draw (s9) -- node[q] {面積和反導數，兩條路算出同一個答案——是巧合嗎？} (s10);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭旁的紅字，是推動我們走向下一節的\textbf{問題}。
+前半章（\S7.1--\S7.7）走「面積」這條路，後半章（\S7.8--\S7.9）走「反過來微分」這條路，
+兩條路在 \S7.10 會合。}
+\label{fig:chii-map}
+\end{figure}
+% ------------------------------------------------------------
+\clearpage
+\section{等速運動：距離是長方形的面積}
+\label{sec:chii-rect}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  第 4、5 章學會了\textbf{微分}：知道位置怎樣隨時間改變，就能求出每一刻的速度（速度是位置的導數）。
+  第 6 章用導數把函數寫成多項式。這三章問的都是同一類問題：「\textbf{變化得多快？}」
+  但生活和物理中，我們同樣常常遇到\textbf{反方向}的問題：知道每一刻變化得多快，想知道\textbf{總共}變了多少。
+  這一節從最簡單的情形出發——速度不變——並發現一件看似平凡、卻是整章基石的事：
+  \textbf{距離可以看成圖上的一塊面積。}
+\end{bridge}
+
+\subsection{問題：速度錶和里程錶}
+
+每一輛汽車的儀表板上都有兩個錶（圖 \ref{fig:chii-dashboard}）：
+\begin{itemize}
+  \item \kw{速度錶}{speedometer}：顯示\textbf{此刻}的速度，例如 $60\ \si{\kilo\metre\per\hour}$；
+  \item \kw{里程錶}{odometer}：顯示汽車\textbf{總共}走了多遠，例如 $12\,345\ \mathrm{km}$。
+\end{itemize}
+這兩個錶顯示的東西有密切的關係。第 4 章 \S4.11 已經說過（第 5 章再正式化）：如果把里程錶的讀數記成時間的函數 $x(t)$，
+那麼速度就是它的導數，$v = \frac{\dd x}{\dd t}$——里程錶的數字跳得越快，速度錶的指針就越高。
+這是由「總量」求「變化率」的方向。
+
+本章要走\textbf{反方向}：假設你的里程錶壞了，只有速度錶能用。你每一刻都看著速度錶，
+能不能算出汽車走了多遠？這就是\textbf{積分}要回答的問題。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 速度錶
+  \begin{scope}
+    \draw[thick, fill=qmgray!5] (0,0) circle (1.6);
+    \draw[thick, qmgray] (210:1.35) arc (210:-30:1.35);
+    \foreach \a/\l in {210/0, 150/40, 90/80, 30/120, -30/160} {
+      \draw[thick] (\a:1.35) -- (\a:1.12);
+      \node[font=\scriptsize] at (\a:0.9) {\l};
+    }
+    \draw[very thick, qmred, ->] (0,0) -- (180:1.2);
+    \fill (0,0) circle (0.07);
+    \node[font=\scriptsize] at (0,-0.6) {$\si{\kilo\metre\per\hour}$};
+    \node[font=\small, align=center] at (0,-2.2) {① 速度錶：\textbf{此刻}走得多快};
+  \end{scope}
+  % 里程錶
+  \begin{scope}[xshift=6.2cm]
+    \draw[thick, fill=qmgray!5, rounded corners] (-1.9,-0.55) rectangle (2.3,0.55);
+    \foreach \i/\d in {0/1, 1/2, 2/3, 3/4, 4/5} {
+      \draw[fill=white] ({-1.7+0.62*\i},-0.35) rectangle ({-1.2+0.62*\i},0.35);
+      \node[font=\small\bfseries] at ({-1.45+0.62*\i},0) {\d};
+    }
+    \node[font=\small] at (1.8,0) {km};
+    \node[font=\small, align=center] at (0,-2.2) {② 里程錶：\textbf{總共}走了多遠};
+  \end{scope}
+  % 箭頭
+  \draw[->, thick, qmblue] (2.2,0.55) to[bend left=25] node[above, font=\scriptsize, align=center] {③ 微分（第 4、5 章）\\由總量求變化率} (4.1,0.55);
+  \draw[->, thick, qmorange] (4.1,-0.8) to[bend left=25] node[below, font=\scriptsize, align=center] {④ 積分（本章）\\由變化率求總量} (2.2,-0.8);
+\end{tikzpicture}
+\caption{汽車儀表板上的兩個錶。① 速度錶顯示此刻的速度；② 里程錶顯示累積走過的距離。
+③ 由里程錶的讀數求速度，是第 4、5 章學過的微分；④ 反過來，由速度錶的讀數求走過的距離，
+是本章要學的積分。}
+\label{fig:chii-dashboard}
+\end{figure}
+
+\subsection{速度不變時：速度 × 時間}
+
+先看最簡單的情形。一輛巴士在公路上以固定的速度 $v = 20\ \si{\metre\per\second}$ 行駛了 $t = 30\ \mathrm{s}$。
+「每一秒走 $20\ \mathrm{m}$」，走了 30 秒，所以總共走了 $20 \times 30 = 600\ \mathrm{m}$。一般地：
+\begin{equation}
+  d = v \times t \qquad (\text{速度不變時})
+  \label{eq:chii-dvt}
+\end{equation}
+
+\begin{symlist}
+  d & 走過的距離（\textit{distance}），單位 m。 \\
+  v & 速度（\textit{velocity}）：每一秒走多遠，單位 $\si{\metre\per\second}$。這裡假設它\textbf{整段時間都不變}。 \\
+  t & 經過的時間，單位 s。 \\
+  \times & 乘號。單位也跟著相乘：$\si{\metre\per\second} \times \mathrm{s} = \mathrm{m}$，所以 $d$ 的單位自動是距離的單位。
+\end{symlist}
+
+這條公式小學就學過，但它有一個限制：速度必須\textbf{不變}。本章的所有內容，
+都是為了打破這個限制。要打破它，先換一個角度看這條公式——\textbf{畫圖}。
+
+\subsection{在速度--時間圖上看：距離就是面積}
+
+把時間 $t$ 畫在橫軸，速度 $v$ 畫在縱軸，這種圖叫做\kw{速度--時間圖}{velocity--time graph}，
+簡稱 \textbf{$v$--$t$ 圖}。等速運動的 $v$--$t$ 圖是一條\textbf{水平線}：不管什麼時刻，速度都是 $20\ \si{\metre\per\second}$
+（圖 \ref{fig:chii-const}）。
+
+現在看水平線下方、由 $t = 0$ 到 $t = 30\ \mathrm{s}$ 之間的區域。它是一個長方形：
+\begin{itemize}
+  \item 長方形的\textbf{高}是 $20\ \si{\metre\per\second}$——就是速度；
+  \item 長方形的\textbf{寬}是 $30\ \mathrm{s}$——就是時間；
+  \item 長方形的\textbf{面積}＝高 × 寬＝$20 \times 30 = 600$——正好就是距離！
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x=0.3cm, y=0.16cm]
+  \fill[qmblue!15] (0,0) rectangle (30,20);
+  \draw[qmblue, very thick] (0,20) -- (38,20);
+  \draw[->, thick] (0,0) -- (41,0) node[right, font=\small] {$t$ (s)};
+  \draw[->, thick] (0,0) -- (0,28) node[above, font=\small] {$v$ ($\si{\metre\per\second}$)};
+  \foreach \x in {10,20,30} \draw (\x,0.5) -- (\x,-0.5) node[below, font=\scriptsize] {\x};
+  \foreach \y in {10,20} \draw (0.4,\y) -- (-0.4,\y) node[left, font=\scriptsize] {\y};
+  \node[below left, font=\scriptsize] at (0,0) {0};
+  \draw[dashed] (30,0) -- (30,20);
+  \node[font=\small, align=center] at (15,9) {② 面積 $= 20 \times 30$\\$= 600\ \mathrm{m}$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (33,23.5) {① 速度不變：水平線};
+  \draw[<->, qmorange] (31.8,0) -- node[right, font=\scriptsize, text=black, align=left] {③ 高＝速度\\$20\ \si{\metre\per\second}$} (31.8,20);
+  \draw[<->, qmorange] (0,-5) -- node[below, font=\scriptsize, text=black] {④ 寬＝時間 $30\ \mathrm{s}$} (30,-5);
+\end{tikzpicture}
+\caption{等速運動的 $v$--$t$ 圖。① 速度不變，圖像是一條水平線。
+② 水平線下方、由 $t = 0$ 到 $t = 30\ \mathrm{s}$ 的長方形，面積等於走過的距離 $600\ \mathrm{m}$，因為
+③ 它的高是速度，④ 它的寬是時間，而「高 × 寬」正是「速度 × 時間」。}
+\label{fig:chii-const}
+\end{figure}
+
+\begin{keyidea}
+  \textbf{在 $v$--$t$ 圖上，走過的距離等於圖像下方的面積。}
+  對等速運動，這個面積是一個長方形，所以距離＝高 × 寬＝速度 × 時間。
+\end{keyidea}
+
+這看起來只是把式 \eqref{eq:chii-dvt} 換個說法。但「面積」這個說法有一個巨大的好處：
+面積的概念\textbf{不需要}圖像是水平線。不管圖像是什麼形狀——折線、斜線、曲線——
+它下方的區域都有一個面積。本章接下來要說明：\textbf{不管速度怎樣變，走過的距離仍然等於圖像下方的面積。}
+
+\begin{think}[常見誤解：「$v$--$t$ 圖下的面積，單位是平方公尺。」]
+  不是。這裡的「面積」不是地板的面積。它的「高」的單位是 $\si{\metre\per\second}$，「寬」的單位是 $\mathrm{s}$，
+  所以「面積」的單位是
+  \[
+    \mathrm{m\,s^{-1}} \times \mathrm{s} = \mathrm{m} \times (\mathrm{s^{-1}} \times \mathrm{s}) = \mathrm{m}.
+  \]
+  它是\textbf{距離}，單位是公尺（不是平方公尺）。圖上的「面積」只是一個計算工具：
+  我們借用「長方形面積＝高 × 寬」這個幾何事實，來做「速度 × 時間」這個乘法。
+  以後遇到任何圖下的面積，都要問：縱軸的單位 × 橫軸的單位是什麼？
+\end{think}
+
+\subsection{速度分段改變：很多個長方形}
+
+真實的巴士不會一直以同一個速度行駛。假設一輛巴士的行程分成三段（圖 \ref{fig:chii-steps}）：
+\begin{enumerate}
+  \item 首 $20\ \mathrm{s}$：以 $12\ \si{\metre\per\second}$ 行駛；
+  \item 接著 $10\ \mathrm{s}$：路上塞車，減慢到 $6\ \si{\metre\per\second}$；
+  \item 最後 $30\ \mathrm{s}$：上了公路，以 $15\ \si{\metre\per\second}$ 行駛。
+\end{enumerate}
+（為了簡單，我們假設速度是「瞬間」改變的；真實的車要花一點時間加速或減速，下一節會處理。）
+
+在每一段裡速度不變，所以可以用式 \eqref{eq:chii-dvt}；三段的距離加起來就是總距離：
+\[
+  d = \underbrace{12 \times 20}_{\text{第 1 段}} + \underbrace{6 \times 10}_{\text{第 2 段}} + \underbrace{15 \times 30}_{\text{第 3 段}}
+    = 240 + 60 + 450 = 750\ \mathrm{m}.
+\]
+在圖上，這是三個長方形面積的和——仍然是「圖像下方的面積」。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x=0.2cm, y=0.22cm]
+  \fill[qmblue!15] (0,0) rectangle (20,12);
+  \fill[qmteal!20] (20,0) rectangle (30,6);
+  \fill[qmorange!20] (30,0) rectangle (60,15);
+  \draw[very thick, qmblue] (0,12) -- (20,12);
+  \draw[very thick, qmblue] (20,6) -- (30,6);
+  \draw[very thick, qmblue] (30,15) -- (60,15);
+  \draw[dashed, qmblue] (20,12) -- (20,6) (30,6) -- (30,15);
+  \draw[->, thick] (0,0) -- (64,0) node[right, font=\small] {$t$ (s)};
+  \draw[->, thick] (0,0) -- (0,20) node[above, font=\small] {$v$ ($\si{\metre\per\second}$)};
+  \foreach \x in {20,30,60} \draw (\x,0.4) -- (\x,-0.4) node[below, font=\scriptsize] {\x};
+  \foreach \y in {6,12,15} \draw (0.6,\y) -- (-0.6,\y) node[left, font=\scriptsize] {\y};
+  \node[below left, font=\scriptsize] at (0,0) {0};
+  \node[font=\scriptsize, align=center] at (10,6) {① $12 \times 20$\\$= 240$};
+  \node[font=\scriptsize, align=center] at (25,3) {②\\$60$};
+  \node[font=\scriptsize, align=center] at (45,7.5) {③ $15 \times 30 = 450$};
+  \node[font=\small, text=qmred, anchor=west] at (36,18) {④ 總面積 $= 750\ \mathrm{m}$};
+\end{tikzpicture}
+\caption{速度分三段改變的巴士。每一段速度不變，都是一個長方形：
+① 第 1 段 $240\ \mathrm{m}$，② 第 2 段 $6 \times 10 = 60\ \mathrm{m}$，③ 第 3 段 $450\ \mathrm{m}$。
+④ 總距離仍然是「圖像下方的總面積」。}
+\label{fig:chii-steps}
+\end{figure}
+
+\subsection{速度均勻增加：三角形}
+
+現在看一種速度\textbf{每一刻都在變}的運動。港鐵列車由車站開出，由靜止開始\textbf{均勻地}加速：
+每過 1 秒，速度增加 $1\ \si{\metre\per\second}$。20 秒後，速度達到 $20\ \si{\metre\per\second}$（$72\ \si{\kilo\metre\per\hour}$）。
+這 20 秒內，列車走了多遠？
+
+速度是 $v = t$（$v$ 以 $\si{\metre\per\second}$、$t$ 以 s 計），它的 $v$--$t$ 圖是一條\textbf{斜線}（圖 \ref{fig:chii-triangle}）。
+斜線下方的區域是一個\textbf{三角形}，底是 $20\ \mathrm{s}$，高是 $20\ \si{\metre\per\second}$：
+\[
+  \text{面積} = \frac{1}{2} \times \text{底} \times \text{高} = \frac{1}{2} \times 20 \times 20 = 200\ \mathrm{m}.
+\]
+如果「距離＝圖下面積」對變速運動也成立，列車就走了 $200\ \mathrm{m}$。
+
+這個答案可以用另一個方法檢查。速度由 0 均勻增加到 20，它的\textbf{平均}是 $\frac{0 + 20}{2} = 10\ \si{\metre\per\second}$。
+以平均速度走 20 秒：$10 \times 20 = 200\ \mathrm{m}$。兩個方法一致。
+在圖上，這對應把三角形「補」成一個高度為 10 的長方形：三角形右上方多出來的一小塊，正好填進左上方缺少的一小塊
+（圖 \ref{fig:chii-triangle} 右）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x=0.27cm, y=0.19cm]
+  % 左：三角形
+  \fill[qmblue!15] (0,0) -- (20,20) -- (20,0) -- cycle;
+  \draw[very thick, qmblue] (0,0) -- (22,22);
+  \draw[->, thick] (0,0) -- (24,0) node[right, font=\small] {$t$};
+  \draw[->, thick] (0,0) -- (0,25) node[above, font=\small] {$v$};
+  \foreach \x in {10,20} \draw (\x,0.5) -- (\x,-0.5) node[below, font=\scriptsize] {\x};
+  \foreach \y in {10,20} \draw (0.4,\y) -- (-0.4,\y) node[left, font=\scriptsize] {\y};
+  \node[below left, font=\scriptsize] at (0,0) {0};
+  \draw[dashed] (20,0) -- (20,20);
+  \node[font=\scriptsize, align=center] at (14.5,5) {① 三角形\\$\frac{1}{2} \times 20 \times 20$\\$= 200$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east] at (15,19) {$v = t$};
+  % 右：補成長方形
+  \begin{scope}[xshift=8.4cm]
+    \fill[qmteal!15] (0,0) rectangle (20,10);
+    \fill[qmorange!35] (10,10) -- (20,20) -- (20,10) -- cycle;
+    \draw[qmorange!80!black, thick, pattern=north east lines, pattern color=qmorange] (0,0) -- (10,10) -- (0,10) -- cycle;
+    \draw[very thick, qmblue] (0,0) -- (22,22);
+    \draw[thick, qmteal] (0,10) -- (20,10);
+    \draw[->, thick] (0,0) -- (24,0) node[right, font=\small] {$t$};
+    \draw[->, thick] (0,0) -- (0,25) node[above, font=\small] {$v$};
+    \foreach \x in {10,20} \draw (\x,0.5) -- (\x,-0.5) node[below, font=\scriptsize] {\x};
+    \foreach \y in {10,20} \draw (0.4,\y) -- (-0.4,\y) node[left, font=\scriptsize] {\y};
+    \node[below left, font=\scriptsize] at (0,0) {0};
+    \draw[dashed] (20,0) -- (20,20);
+    \node[font=\scriptsize, align=center] at (12.5,4) {③ 長方形\\$10 \times 20 = 200$};
+    \draw[->, qmorange!80!black] (16.5,14) to[bend right=40] node[above, font=\scriptsize, pos=0.4] {②} (4,8);
+  \end{scope}
+\end{tikzpicture}
+\caption{均勻加速的列車。左：① 速度 $v = t$ 的圖像是斜線，下方是一個三角形，面積 $200\ \mathrm{m}$。
+右：② 把三角形右上方多出來的一小塊（實心橙色）搬到左上方的空缺（斜線部分），
+③ 就變成一個高度等於\textbf{平均速度} $10\ \si{\metre\per\second}$ 的長方形，面積同樣是 $200\ \mathrm{m}$。}
+\label{fig:chii-triangle}
+\end{figure}
+
+\begin{history}[奧雷姆的圖]
+  用「圖下的面積」表示距離，這個想法比微積分早了三百年。
+  十四世紀的法國學者\textbf{奧雷姆}（Nicole Oresme，約 1320--1382）用橫線表示時間、用豎線的長短表示速度，
+  並指出：均勻加速的物體走過的距離，等於以「中間時刻的速度」等速行駛同樣時間所走的距離——
+  正是圖 \ref{fig:chii-triangle} 右的「補成長方形」。這個結果和稍早牛津大學一群學者的研究有關，
+  後來伽利略用實驗研究落體時，也用到同一個結論。
+\end{history}
+
+\conceptcard{$v$--$t$ 圖下的面積}{area under a velocity--time graph}
+{在速度--時間圖上，圖像與橫軸之間、由開始時刻到結束時刻的區域的面積。它等於這段時間內走過的距離。}
+{巴士以 $20\ \si{\metre\per\second}$ 行駛 $30\ \mathrm{s}$：長方形面積 $600\ \mathrm{m}$。
+ 港鐵列車由靜止均勻加速到 $20\ \si{\metre\per\second}$，用了 $20\ \mathrm{s}$：三角形面積 $200\ \mathrm{m}$。}
+{汽車的行車記錄儀和飛機的「黑盒子」會記錄每一刻的速度等數據，調查人員可以由速度記錄的「面積」推算事故前走過的距離；
+ 手機的計步和運動 app 也用類似的方法，由感測器量到的變化率累積出總量。}
+{就像\textbf{按時薪計算工資}：時薪是「每小時賺多少」（高），工作時數是寬，工資是面積。
+ 時薪中途調整（加班時薪較高），就分段計算再加起來——正如分段的長方形。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}「距離＝$v$--$t$ 圖下的面積」把一個\textbf{物理}問題（走了多遠）變成一個\textbf{幾何}問題（面積有多大）。
+幾何問題的好處是：不管圖像多複雜，面積這個概念都有意義。所以，只要學會求任何形狀的面積，
+就能處理任何變速運動。這也是整個積分的出發點。
+
+\medskip
+\textbf{接近這個理想的例子：}長途高速公路上開定速巡航的汽車，速度幾乎不變，距離就是一個長方形的面積。
+
+\textbf{偏離這個理想的例子：}市區駕駛時不斷加速、減速、停車，$v$--$t$ 圖是一條彎彎曲曲的線，
+下方不是長方形，也不是三角形——我們需要新的方法（下一節）。
+
+\textbf{更一般的規則：}不只是速度。任何「\textbf{變化率 × 時間＝總量}」的關係，都可以在圖上變成面積：
+功率（每秒用多少電能）× 時間＝總電能；水龍頭流量（每分鐘多少公升）× 時間＝總水量；
+時薪 × 時數＝工資。
+\end{physmeaning}
+
+\begin{simplebox}
+  速度不變時，距離＝速度 × 時間。把速度畫成高、時間畫成寬，這個乘法就是一個長方形的面積。
+  速度會變時，圖下的形狀不再是長方形，但「距離＝圖下面積」這個說法仍然成立——
+  所以求距離的問題，就變成了求面積的問題。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$v$--$t$ 圖上曲線越高的地方，車子就在越高的位置。」]
+  不對。$v$--$t$ 圖的縱軸是\textbf{速度}，不是位置，更不是高度。曲線高，表示車子\textbf{那一刻}走得快；
+  車子在哪裡，要看由開始到那一刻\textbf{累積了多少面積}。
+  一輛車可以速度很高（曲線很高）但剛剛出發（累積面積很小，離起點很近）。
+\end{think}
+
+\begin{example}[手機充電的電量]
+  一部手機用 $18\ \mathrm{W}$（瓦特，每秒傳遞 $18\ \mathrm{J}$ 的能量）的固定功率充電 $40$ 分鐘，
+  接著改用 $5\ \mathrm{W}$ 充電 $30$ 分鐘。畫出功率--時間圖，並求總共輸入了多少能量（以瓦時 Wh 表示）。
+\end{example}
+\begin{solution}
+  功率是「每單位時間傳遞多少能量」，它的角色和速度（每單位時間走多遠）完全一樣。
+  所以能量＝功率--時間圖下的面積。先把時間換成小時：$40\ \mathrm{min} = \frac{2}{3}\ \mathrm{h}$，
+  $30\ \mathrm{min} = \frac{1}{2}\ \mathrm{h}$。兩個長方形：
+  \[
+    E = 18\ \mathrm{W} \times \frac{2}{3}\ \mathrm{h} + 5\ \mathrm{W} \times \frac{1}{2}\ \mathrm{h}
+      = 12\ \mathrm{Wh} + 2.5\ \mathrm{Wh} = 14.5\ \mathrm{Wh}.
+  \]
+  單位：$\mathrm{W} \times \mathrm{h} = \mathrm{Wh}$（瓦時），是能量的單位；
+  $1\ \mathrm{Wh} = 1\ \mathrm{W} \times 3600\ \mathrm{s} = 3600\ \mathrm{J}$，所以 $E \approx 5.2 \times 10^{4}\ \mathrm{J}$。
+  一部手機的電池容量大約是 $15$--$20\ \mathrm{Wh}$，數量級合理。
+\end{solution}
+
+\begin{example}[均勻減速]
+  一輛以 $25\ \si{\metre\per\second}$ 行駛的汽車看見紅燈，均勻地減速，$5\ \mathrm{s}$ 後剛好停下。
+  它在剎車期間走了多遠？
+\end{example}
+\begin{solution}
+  速度由 25 均勻減到 0，$v$--$t$ 圖是一條由 $(0, 25)$ 到 $(5, 0)$ 的斜線，下方是一個三角形：
+  \[
+    d = \frac{1}{2} \times 5\ \mathrm{s} \times 25\ \si{\metre\per\second} = 62.5\ \mathrm{m}.
+  \]
+  檢查：平均速度 $\frac{25 + 0}{2} = 12.5\ \si{\metre\per\second}$，乘以 $5\ \mathrm{s}$ 得 $62.5\ \mathrm{m}$。\ensuremath{\checkmark}
+  （$25\ \si{\metre\per\second} = 90\ \si{\kilo\metre\per\hour}$；剎車距離六十多公尺，這就是為什麼高速公路上要保持車距。）
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{變速運動：用很多窄長方形近似}
+\label{sec:chii-approx}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節發現：走過的距離等於 $v$--$t$ 圖下方的面積。對長方形、三角形，我們會用幾何公式算面積。
+  但如果速度圖是一條\textbf{曲線}呢？中學幾何沒有「曲線下面積」的公式。
+  這一節回答：\textbf{速度沿曲線變化時，怎樣估計走過的距離？估計能有多準？}
+\end{bridge}
+
+\subsection{問題：一輛加速越來越猛的汽車}
+
+一輛跑車由靜止出發，速度錶的讀數（換成 $\si{\metre\per\second}$）隨時間變化如下：
+\begin{equation}
+  v(t) = 0.3\,t^2 \qquad (0 \le t \le 10)
+  \label{eq:chii-car}
+\end{equation}
+
+\begin{symlist}
+  v(t) & 時刻 $t$ 的速度，單位 $\si{\metre\per\second}$。寫成 $v(t)$ 是提醒我們：速度是時間的\textbf{函數}（第 2 章），每一個時刻有一個速度。 \\
+  t & 由出發起計的時間，單位 s。我們只看首 10 秒。 \\
+  0.3 & 一個常數，單位 $\si{\metre\per\second\cubed}$（這樣 $0.3\,t^2$ 的單位才是 $\si{\metre\per\second}$）。它決定車子加速得多猛。
+\end{symlist}
+
+代入幾個時刻：$v(0) = 0$，$v(5) = 0.3 \times 25 = 7.5\ \si{\metre\per\second}$，
+$v(10) = 0.3 \times 100 = 30\ \si{\metre\per\second}$，即 $108\ \si{\kilo\metre\per\hour}$。
+它的 $v$--$t$ 圖是一條向上彎的曲線（拋物線的一半）。首 10 秒車子走了多遠？
+按照上一節，答案是曲線下方的面積——但這個形狀既不是長方形也不是三角形。
+
+\subsection{第一個想法：切成 4 段，每段當作等速}
+
+我們不會算曲線下的面積，但會算長方形的面積。所以用一個\textbf{近似}：
+\begin{enumerate}
+  \item \textbf{切碎}：把 10 秒切成 4 段，每段 $2.5\ \mathrm{s}$：$[0, 2.5]$、$[2.5, 5]$、$[5, 7.5]$、$[7.5, 10]$；
+  \item \textbf{當作不變}：在每一段裡，假裝速度不變，等於該段\textbf{開頭}那一刻的速度；
+  \item \textbf{加起來}：每段的距離≈「開頭速度 × 2.5 s」，四段加起來。
+\end{enumerate}
+
+先列出每段開頭和結尾的速度（表 \ref{tab:chii-n4}）。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}c c c c c c@{}}
+\toprule
+段 & 時間範圍 (s) & 開頭速度 ($\si{\metre\per\second}$) & 結尾速度 ($\si{\metre\per\second}$) & 用開頭速度 (m) & 用結尾速度 (m) \\
+\midrule
+1 & $0$ -- $2.5$ & $0$ & $1.875$ & $0 \times 2.5 = 0$ & $1.875 \times 2.5 = 4.6875$ \\
+2 & $2.5$ -- $5$ & $1.875$ & $7.5$ & $4.6875$ & $18.75$ \\
+3 & $5$ -- $7.5$ & $7.5$ & $16.875$ & $18.75$ & $42.1875$ \\
+4 & $7.5$ -- $10$ & $16.875$ & $30$ & $42.1875$ & $75$ \\
+\midrule
+ & & & 合計 & $\mathbf{65.625}$ & $\mathbf{140.625}$ \\
+\bottomrule
+\end{tabular}
+\caption{把首 10 秒切成 4 段。每段的距離用「速度 × 2.5 s」近似；速度可以取開頭的（倒數第二欄），也可以取結尾的（最後一欄）。}
+\label{tab:chii-n4}
+\end{table}
+
+用開頭速度，得到 $65.625\ \mathrm{m}$；用結尾速度，得到 $140.625\ \mathrm{m}$。兩個答案差很遠！哪一個對？
+圖 \ref{fig:chii-n4} 說明了原因。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x=0.55cm, y=0.12cm]
+  % 左：用開頭速度
+  \foreach \k in {0,...,3} {
+    \pgfmathsetmacro{\a}{\k*2.5}
+    \pgfmathsetmacro{\h}{0.3*\a*\a}
+    \draw[qmblue, fill=qmblue!18] (\a,0) rectangle ({\a+2.5},\h);
+  }
+  \draw[very thick, qmred, domain=0:10.4, samples=60] plot (\x, {0.3*\x*\x});
+  \draw[->, thick] (0,0) -- (11.5,0) node[right, font=\small] {$t$};
+  \draw[->, thick] (0,0) -- (0,36) node[above, font=\small] {$v$};
+  \foreach \x in {2.5,5,7.5,10} \draw (\x,0.6) -- (\x,-0.6) node[below, font=\scriptsize] {\x};
+  \foreach \y in {10,20,30} \draw (0.15,\y) -- (-0.15,\y) node[left, font=\scriptsize] {\y};
+  \node[font=\small, align=center] at (5,-8.5) {① 用開頭速度：$65.625\ \mathrm{m}$（太少）};
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (5.2,24) {② 曲線 $v = 0.3t^2$};
+  % 右：用結尾速度
+  \begin{scope}[xshift=8.2cm]
+    \foreach \k in {1,...,4} {
+      \pgfmathsetmacro{\b}{\k*2.5}
+      \pgfmathsetmacro{\h}{0.3*\b*\b}
+      \draw[qmorange!80!black, fill=qmorange!18] ({\b-2.5},0) rectangle (\b,\h);
+    }
+    \draw[very thick, qmred, domain=0:10.4, samples=60] plot (\x, {0.3*\x*\x});
+    \draw[->, thick] (0,0) -- (11.5,0) node[right, font=\small] {$t$};
+    \draw[->, thick] (0,0) -- (0,36) node[above, font=\small] {$v$};
+    \foreach \x in {2.5,5,7.5,10} \draw (\x,0.6) -- (\x,-0.6) node[below, font=\scriptsize] {\x};
+    \foreach \y in {10,20,30} \draw (0.15,\y) -- (-0.15,\y) node[left, font=\scriptsize] {\y};
+    \node[font=\small, align=center] at (5,-8.5) {③ 用結尾速度：$140.625\ \mathrm{m}$（太多）};
+  \end{scope}
+\end{tikzpicture}
+\caption{用 4 個長方形近似曲線下的面積。① 高度取每段\textbf{開頭}的速度時，長方形全部在曲線下方，
+漏掉了長方形與曲線之間的空隙，所以估計\textbf{偏少}。② 紅色曲線是真實的速度。
+③ 高度取每段\textbf{結尾}的速度時，長方形全部凸出曲線上方，估計\textbf{偏多}。真正的距離夾在兩者之間。}
+\label{fig:chii-n4}
+\end{figure}
+
+因為車子一直在\textbf{加速}，每一段裡真正的速度都比開頭大、比結尾小。所以：
+\begin{itemize}
+  \item 用開頭速度，每段都\textbf{低估}了距離，總和 $65.625$ 太少；
+  \item 用結尾速度，每段都\textbf{高估}了距離，總和 $140.625$ 太多；
+  \item 真正的距離 $d$ 一定夾在中間：$65.625 < d < 140.625$。
+\end{itemize}
+這是一個有用的結論，但範圍太寬了：由 66 公尺到 141 公尺，差不多差了一倍。怎樣縮窄？
+
+\subsection{第二個想法：切得更細}
+
+長方形和曲線之間的誤差，來自「在一段時間內把速度當作不變」。段越短，速度在一段之內變得越少，
+這個假設就越接近真實。所以把 10 秒切成 10 段，每段 $1\ \mathrm{s}$。每秒開頭的速度是
+\[
+  v(0), v(1), \ldots, v(9) = 0,\ 0.3,\ 1.2,\ 2.7,\ 4.8,\ 7.5,\ 10.8,\ 14.7,\ 19.2,\ 24.3 \ \ (\si{\metre\per\second}).
+\]
+每段寬 1 s，所以每段的距離就是這些數字本身（乘以 1），總和是
+\[
+  0 + 0.3 + 1.2 + 2.7 + 4.8 + 7.5 + 10.8 + 14.7 + 19.2 + 24.3 = 85.5\ \mathrm{m}.
+\]
+用結尾速度 $v(1), \ldots, v(10)$，總和是 $85.5 - 0 + 30 = 115.5\ \mathrm{m}$（去掉第一個 $0$，加上最後的 $30$）。
+所以 $85.5 < d < 115.5$，範圍縮窄了。
+
+再切成 100 段（每段 $0.1\ \mathrm{s}$）、1000 段（每段 $0.01\ \mathrm{s}$），手算太累，用電腦算（表 \ref{tab:chii-car-table}）。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}r r r r r@{}}
+\toprule
+段數 $n$ & 每段寬 (s) & 用開頭速度 (m) & 用結尾速度 (m) & 兩者之差 (m) \\
+\midrule
+4 & 2.5 & 65.625 & 140.625 & 75 \\
+10 & 1 & 85.5 & 115.5 & 30 \\
+100 & 0.1 & 98.505 & 101.505 & 3 \\
+1000 & 0.01 & 99.850\,05 & 100.150\,05 & 0.3 \\
+10\,000 & 0.001 & 99.985\,0 & 100.015\,0 & 0.03 \\
+\bottomrule
+\end{tabular}
+\caption{切成越來越多段時，跑車首 10 秒走過距離的兩個估計。兩個估計由兩邊夾向同一個數：100 m。}
+\label{tab:chii-car-table}
+\end{table}
+
+讀這張表時注意三件事：
+\begin{enumerate}
+  \item 「用開頭速度」一欄\textbf{越來越大}，「用結尾速度」一欄\textbf{越來越小}，兩者由兩邊逼近；
+  \item 兩者之差每次都變成原來的十分之一（75、30、3、0.3、0.03……除了第一行）——段數多 10 倍，差距就小 10 倍；
+  \item 兩欄都越來越接近 \textbf{100}。真正的距離就在兩者之間，所以它只能是 $100\ \mathrm{m}$。
+\end{enumerate}
+（\S\ref{sec:chii-parabola} 會\textbf{證明}答案正好是 $100\ \mathrm{m}$，而不只是「看起來像」。）
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x=0.55cm, y=0.12cm]
+  % 左：n = 10
+  \foreach \k in {0,...,9} {
+    \pgfmathsetmacro{\h}{0.3*\k*\k}
+    \pgfmathsetmacro{\H}{0.3*(\k+1)*(\k+1)}
+    \draw[qmorange!80!black, fill=qmorange!15] (\k,\h) rectangle ({\k+1},\H);
+    \draw[qmblue, fill=qmblue!18] (\k,0) rectangle ({\k+1},\h);
+  }
+  \draw[very thick, qmred, domain=0:10.4, samples=60] plot (\x, {0.3*\x*\x});
+  \draw[->, thick] (0,0) -- (11.5,0) node[right, font=\small] {$t$};
+  \draw[->, thick] (0,0) -- (0,36) node[above, font=\small] {$v$};
+  \foreach \x in {2,4,6,8,10} \draw (\x,0.6) -- (\x,-0.6) node[below, font=\scriptsize] {\x};
+  \foreach \y in {10,20,30} \draw (0.15,\y) -- (-0.15,\y) node[left, font=\scriptsize] {\y};
+  \node[font=\small] at (5,-8.5) {① $n = 10$：$85.5 < d < 115.5$};
+  % 右：n = 100
+  \begin{scope}[xshift=8.2cm]
+    \foreach \k in {0,...,99} {
+      \pgfmathsetmacro{\a}{\k*0.1}
+      \pgfmathsetmacro{\h}{0.3*\a*\a}
+      \pgfmathsetmacro{\H}{0.3*(\a+0.1)*(\a+0.1)}
+      \fill[qmorange!60] (\a,\h) rectangle ({\a+0.1},\H);
+      \fill[qmblue!18] (\a,0) rectangle ({\a+0.1},\h);
+    }
+    \draw[very thick, qmred, domain=0:10.4, samples=60] plot (\x, {0.3*\x*\x});
+    \draw[->, thick] (0,0) -- (11.5,0) node[right, font=\small] {$t$};
+    \draw[->, thick] (0,0) -- (0,36) node[above, font=\small] {$v$};
+    \foreach \x in {2,4,6,8,10} \draw (\x,0.6) -- (\x,-0.6) node[below, font=\scriptsize] {\x};
+    \foreach \y in {10,20,30} \draw (0.15,\y) -- (-0.15,\y) node[left, font=\scriptsize] {\y};
+    \node[font=\small] at (5,-8.5) {② $n = 100$：$98.505 < d < 101.505$};
+  \end{scope}
+\end{tikzpicture}
+\caption{切得越細，近似越好。藍色是「用開頭速度」的長方形（在曲線下方），
+橙色是「用結尾速度」時多出來的部分（凸出曲線上方）。
+① 10 段時，橙色的小塊還看得清楚；② 100 段時，橙色部分已經細得只剩沿著曲線的一條細線——
+上下兩個估計幾乎重合，都貼著曲線。}
+\label{fig:chii-n10}
+\end{figure}
+
+\subsection{為什麼差距正好縮小十倍？}
+
+表 \ref{tab:chii-car-table} 裡「兩者之差」的規律非常整齊。圖 \ref{fig:chii-gap} 解釋了原因：
+「用結尾速度」比「用開頭速度」多出的部分，就是每段的一個橙色小長方形。
+這些小長方形的寬都一樣（每段的寬），高加起來呢？第 1 段的高是 $v(t_1) - v(t_0)$，第 2 段是 $v(t_2) - v(t_1)$……
+把它們疊起來，中間的項全部抵消，只剩下 $v(10) - v(0) = 30 - 0 = 30$。所以：
+\[
+  \text{兩者之差} = \text{每段的寬} \times 30.
+\]
+$n = 4$ 時，$2.5 \times 30 = 75$；$n = 10$ 時，$1 \times 30 = 30$；$n = 100$ 時，$0.1 \times 30 = 3$。
+每段越窄，差距就按比例越小，而且可以小到任何你想要的程度。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x=0.55cm, y=0.12cm]
+  \foreach \k in {0,...,3} {
+    \pgfmathsetmacro{\a}{\k*2.5}
+    \pgfmathsetmacro{\h}{0.3*\a*\a}
+    \pgfmathsetmacro{\H}{0.3*(\a+2.5)*(\a+2.5)}
+    \draw[qmorange!80!black, fill=qmorange!25] (\a,\h) rectangle ({\a+2.5},\H);
+    \draw[qmblue, fill=qmblue!10] (\a,0) rectangle ({\a+2.5},\h);
+  }
+  \draw[->, thick] (0,0) -- (11.5,0) node[right, font=\small] {$t$};
+  \draw[->, thick] (0,0) -- (0,36) node[above, font=\small] {$v$};
+  \foreach \x in {2.5,5,7.5,10} \draw (\x,0.6) -- (\x,-0.6) node[below, font=\scriptsize] {\x};
+  \foreach \y in {10,20,30} \draw (0.15,\y) -- (-0.15,\y) node[left, font=\scriptsize] {\y};
+  \node[font=\scriptsize, anchor=west] at (0.4,27) {① 橙色：兩個估計之差};
+  % 疊起來
+  \draw[->, thick, qmgray] (11.2,20) -- node[above, font=\scriptsize, text=black] {② 全部向右推} (14.2,20);
+  \foreach \k in {0,...,3} {
+    \pgfmathsetmacro{\a}{\k*2.5}
+    \pgfmathsetmacro{\h}{0.3*\a*\a}
+    \pgfmathsetmacro{\H}{0.3*(\a+2.5)*(\a+2.5)}
+    \draw[qmorange!80!black, fill=qmorange!25] (15,\h) rectangle (17.5,\H);
+  }
+  \draw[thick] (14.5,0) -- (18.5,0);
+  \draw[<->, qmred] (18.3,0) -- node[right, font=\scriptsize, text=black, align=left] {③ 總高\\$= 30 - 0$} (18.3,30);
+  \draw[<->, qmred] (15,-2.5) -- node[below, font=\scriptsize, text=black] {寬 $2.5$} (17.5,-2.5);
+\end{tikzpicture}
+\caption{兩個估計之差為什麼這麼簡單。① 「用結尾速度」比「用開頭速度」多出的是每段頂上的橙色小長方形；
+② 把它們全部水平推到右邊疊起來，③ 剛好疊成一條寬 $2.5$、高 $v(10) - v(0) = 30$ 的柱子，面積 $75$。
+段數增加時，柱子變窄，差距就跟著變小。}
+\label{fig:chii-gap}
+\end{figure}
+
+\begin{keyidea}[估計曲線下面積的方法]
+  \begin{enumerate}
+    \item 把橫軸上的範圍切成 $n$ 段，每段寬度相同；
+    \item 每段畫一個長方形，高度取該段某一點的函數值（開頭、結尾都可以）；
+    \item 把所有長方形的面積加起來。
+  \end{enumerate}
+  對於一直上升的函數，取開頭得到\textbf{偏少}的估計，取結尾得到\textbf{偏多}的估計，真值夾在中間。
+  段數越多，兩者越接近，而且兩者之差和每段的寬度成正比。
+\end{keyidea}
+
+\conceptcard{長方形近似}{rectangle approximation}
+{把一段範圍切成很多小段，在每小段裡把變化的量當作常數，用「常數 × 小段寬度」的長方形面積近似那一小段的貢獻，再全部加起來。}
+{跑車 $v = 0.3t^2$ 首 10 秒：4 個長方形給出 $65.6$ 到 $140.6\ \mathrm{m}$；
+ 100 個長方形給出 $98.5$ 到 $101.5\ \mathrm{m}$；真值 $100\ \mathrm{m}$。}
+{電錶每 15 分鐘記錄一次功率，電力公司把「功率 × 15 分鐘」加起來算出電費；
+ 天文台每小時記錄一次雨量強度，加起來得到全日雨量；GPS 手錶每秒記錄一次速度，加起來得到跑步距離。}
+{就像\textbf{用樂高積木砌一座斜坡}：積木是方的，砌出來的斜坡是一級一級的階梯，和真正的斜坡有誤差。
+ 用越細小的積木，階梯越細密，看起來就越像平滑的斜坡。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}這個方法說明：\textbf{任何變化的量，都可以看成很多「短時間內不變」的小段拼起來。}
+這是物理學最常用的思考方式之一：一條彎曲的繩子看成很多小直段，一個不均勻的物體看成很多小方塊，
+一個變化的力看成很多小段的固定力。每一小段都用簡單的公式，最後加起來。
+
+\medskip
+\textbf{接近理想的例子：}速度變化很慢、而且量得很密的情形，例如 GPS 每秒記錄一次的步行速度——
+一秒之內步行速度幾乎不變，長方形近似非常準。
+
+\textbf{偏離理想的例子：}速度在一小段內變化很大，例如撞車的那一刻，速度在百分之幾秒內由很大變成零。
+這時每段一秒的近似完全不可靠，必須把時間切得更細（汽車安全氣囊的感測器可以每秒取樣上千次）。
+
+\textbf{科技應用：}電腦計算這類問題時，做的就是這件事——把時間切成很多小步，每步用簡單公式，
+再加起來。天氣預報、飛機設計、遊戲引擎的物理模擬，全部基於同一個想法。
+\end{physmeaning}
+
+\begin{simplebox}
+  不會算彎曲形狀的面積？就用很多細長的長方形去「鋪滿」它。長方形鋪得越細，漏掉和多出的空隙越小。
+  取開頭高度會漏一點，取結尾高度會多一點；只要切得夠細，兩個答案會擠到一起，那就是真正的面積。
+\end{simplebox}
+
+\begin{think}[常見誤解：「只要取『開頭速度』和『結尾速度』的平均，就一定得到準確答案。」]
+  取平均確實通常更好：$n = 4$ 時平均是 $\frac{65.625 + 140.625}{2} = 103.125$，比兩者都接近 100。
+  但它\textbf{仍然不是準確的} 100，因為曲線是彎的，不是直線。只有當圖像是直線（例如上一節的三角形）時，
+  取平均才剛好準確。要得到準確答案，仍然要讓段數越來越多——這是 \S\ref{sec:chii-limit} 的主題。
+  （「取平均」的想法叫\textbf{梯形法}，第 8 章會詳細介紹。）
+\end{think}
+
+\begin{think}[常見誤解：「切成 100 段已經很準了，所以曲線下的面積『大約』是 100，永遠只能大約。」]
+  不對。表 \ref{tab:chii-car-table} 的上下兩個估計把真值夾住，而且夾得越來越緊。
+  如果真值不是 100，比如是 100.01，那麼當段數夠多、兩個估計都落在 99.999 和 100.001 之間時，
+  100.01 就不在夾縫裡——矛盾。所以真值\textbf{準確地}等於 100，一點誤差都沒有。
+  「越來越準的近似」可以確定一個\textbf{準確}的答案：這就是第 4 章「極限」的威力。
+\end{think}
+
+\begin{example}[只有數據、沒有公式：估計跑步距離]
+  一位業餘短跑選手由靜止起跑。教練每 2 秒量一次他的速度：
+
+  \begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{@{}l c c c c c c@{}}
+  \toprule
+  $t$ (s) & 0 & 2 & 4 & 6 & 8 & 10 \\
+  $v$ ($\si{\metre\per\second}$) & 0 & 5.2 & 8.1 & 9.6 & 10.2 & 10.4 \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  估計他首 10 秒跑了多遠。
+\end{example}
+\begin{solution}
+  切成 5 段，每段 2 s。選手一直在加速，所以：
+  \[
+    \text{用開頭速度：} 2 \times (0 + 5.2 + 8.1 + 9.6 + 10.2) = 2 \times 33.1 = 66.2\ \mathrm{m};
+  \]
+  \[
+    \text{用結尾速度：} 2 \times (5.2 + 8.1 + 9.6 + 10.2 + 10.4) = 2 \times 43.5 = 87.0\ \mathrm{m}.
+  \]
+  真正的距離在 $66.2\ \mathrm{m}$ 和 $87.0\ \mathrm{m}$ 之間；兩者的平均約 $76.6\ \mathrm{m}$ 是一個合理的估計。
+  注意：這裡\textbf{沒有}速度的公式，只有量度數據。長方形近似照樣可用——這正是它在實驗中特別有用的原因。
+  要更準，唯一的辦法是量得更密（例如每 0.5 秒量一次）。
+\end{solution}
+
+\begin{example}[一天的用電量]
+  一個家庭某天的用電功率大致如下：0 時至 8 時平均 $0.3\ \mathrm{kW}$，8 時至 18 時平均 $0.8\ \mathrm{kW}$，
+  18 時至 24 時平均 $2.0\ \mathrm{kW}$（開冷氣和煮飯）。估計全日用電多少度（kWh）。
+\end{example}
+\begin{solution}
+  功率--時間圖是三段水平線（每段用平均值代表），能量＝圖下面積：
+  \[
+    E \approx 0.3 \times 8 + 0.8 \times 10 + 2.0 \times 6 = 2.4 + 8 + 12 = 22.4\ \mathrm{kWh}.
+  \]
+  約 22 度電。這是「分三大段」的粗略長方形近似；如果用每 30 分鐘記錄一次的智能電錶，
+  相當於把一天切成 48 段，估計準確得多。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{求和符號 $\sum$：很長的加法的簡寫}
+\label{sec:chii-sigma}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節用 100 個、1000 個長方形近似曲線下的面積。寫成算式，就是 100 項、1000 項相加：
+  $v(0)\times 0.1 + v(0.1)\times 0.1 + v(0.2)\times 0.1 + \cdots$。這樣寫既長又容易出錯。
+  這一節介紹一個專門用來寫「很多項相加」的符號——\textbf{求和符號} $\sum$，並學會它的幾條規則。
+  它是寫出「積分」定義的必備語言。
+\end{bridge}
+
+\subsection{動機：寫不完的加法}
+
+第 6 章其實已經用過 $\sum$ 來寫無窮級數。這裡我們從頭再講一遍，放慢腳步，
+並練習到能夠「一眼讀懂」的程度，因為本章之後的每一節都會用到它。
+
+看這個加法：
+\[
+  1 + 2 + 3 + 4 + 5 + \cdots + 100.
+\]
+中間的「$\cdots$」要求讀者自己猜出規律。對 $1 + 2 + \cdots + 100$ 還好猜，
+但對 $0.3 \times 0^2 \times 0.1 + 0.3 \times 0.1^2 \times 0.1 + \cdots$ 就不容易了。
+我們需要一種寫法，把「\textbf{每一項長什麼樣子}」和「\textbf{由哪一項加到哪一項}」清清楚楚寫出來。
+
+\subsection{定義}
+
+\begin{definition}[求和符號]
+  \begin{equation}
+    \sum_{k=1}^{n} a_k = a_1 + a_2 + a_3 + \cdots + a_n
+    \label{eq:chii-sigma}
+  \end{equation}
+  讀作「\textbf{$k$ 由 1 到 $n$，把 $a_k$ 加起來}」，或簡稱「$a_k$ 的總和，$k$ 由 1 到 $n$」。
+\end{definition}
+
+\begin{symlist}
+  \sum & 希臘字母 \textit{sigma} 的大寫（小寫是 $\sigma$），相當於英文字母 S，取自 \textit{sum}（和）。它的意思是「把後面的東西加起來」。 \\
+  k & \kw{求和指標}{summation index}：一個「計數器」，由下面的起點開始，每次加 1，一直數到上面的終點。它只在 $\sum$ 裡面有意義，算完後就消失了。 \\
+  k = 1 & 寫在 $\sum$ 下方：計數器的\textbf{起點}。 \\
+  n & 寫在 $\sum$ 上方：計數器的\textbf{終點}（包括 $n$ 本身）。 \\
+  a_k & 寫在 $\sum$ 右邊：每一項的「樣子」。把計數器的值代入 $k$，就得到那一項。 \\
+  a_1, a_2, \ldots & 把 $k = 1, 2, \ldots$ 分別代入 $a_k$ 所得到的各項。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \node[font=\Huge] (S) at (0,0) {$\displaystyle\sum_{k=1}^{5}$};
+  \node[font=\Huge, anchor=west] (a) at (1.0,0) {$k^2$};
+  \node[font=\LARGE, anchor=west] at (2.3,0) {$= 1 + 4 + 9 + 16 + 25 = 55$};
+  \draw[<-, qmblue, thick] (-0.25,0.9) -- (-2.2,1.6) node[left, font=\small, text=black, align=right] {① 終點：\\數到 5 為止};
+  \draw[<-, qmblue, thick] (-0.5,-0.95) -- (-2.2,-1.7) node[left, font=\small, text=black, align=right] {② 起點：\\計數器 $k$ 由 1 開始};
+  \draw[<-, qmorange, thick] (0,0.35) -- (-2.6,0.2) node[left, font=\small, text=black, align=right] {③ 「加起來」};
+  \draw[<-, qmteal, thick] (1.55,-0.45) -- (1.9,-1.6) node[below, font=\small, text=black, align=center] {④ 每一項的樣子：\\把 $k$ 代入 $k^2$};
+  \node[font=\small, align=left, anchor=west] at (4.1,-1.55) {⑤ $k = 1$：$1^2 = 1$；$k = 2$：$2^2 = 4$；\\ \phantom{⑤ }$k = 3$：$9$；$k = 4$：$16$；$k = 5$：$25$};
+\end{tikzpicture}
+\caption{求和符號的解剖圖。① 上方的數字是終點；② 下方寫出計數器的名字和起點；
+③ 大寫 sigma 表示「加起來」；④ 右邊是每一項的公式；⑤ 讓 $k$ 依次取 1、2、3、4、5 代入，得到五項，再相加。}
+\label{fig:chii-sigma-anatomy}
+\end{figure}
+
+\subsection{大量例子：由 $\sum$ 展開}
+
+學新符號最好的方法是大量練習。每一個例子都做三步：（1）列出計數器的值；（2）逐一代入，寫出每一項；（3）相加。
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l l l r@{}}
+\toprule
+$\sum$ 寫法 & 計數器取值 & 展開 & 結果 \\
+\midrule
+$\displaystyle\sum_{k=1}^{5} k$ & $k = 1,2,3,4,5$ & $1 + 2 + 3 + 4 + 5$ & $15$ \\
+$\displaystyle\sum_{k=1}^{4} k^2$ & $k = 1,2,3,4$ & $1 + 4 + 9 + 16$ & $30$ \\
+$\displaystyle\sum_{k=0}^{3} 2^k$ & $k = 0,1,2,3$ & $1 + 2 + 4 + 8$ & $15$ \\
+$\displaystyle\sum_{k=1}^{3} 5$ & $k = 1,2,3$ & $5 + 5 + 5$ & $15$ \\
+$\displaystyle\sum_{j=1}^{4} (2j - 1)$ & $j = 1,2,3,4$ & $1 + 3 + 5 + 7$ & $16$ \\
+$\displaystyle\sum_{k=2}^{5} \frac{1}{k}$ & $k = 2,3,4,5$ & $\frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \frac{1}{5}$ & $\frac{77}{60}$ \\
+$\displaystyle\sum_{k=1}^{4} (-1)^k k$ & $k = 1,2,3,4$ & $-1 + 2 - 3 + 4$ & $2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+逐行說明幾個容易出錯的地方：
+\begin{itemize}
+  \item 第三行：起點是 $k = 0$，不是 1。$2^0 = 1$（任何非零數的 0 次方是 1），所以第一項是 1。
+        \textbf{起點不一定是 1}，一定要看清楚下方寫的是什麼。
+  \item 第四行：每一項都是 5，和 $k$ 無關。計數器照樣數 $k = 1, 2, 3$，只是每次代入的結果都一樣。
+        所以「3 個 5 相加」＝ 15。
+  \item 第五行：計數器叫 $j$，不叫 $k$。名字不重要，重要的是它由哪裡數到哪裡。
+        （順帶一提：前 4 個奇數之和是 $16 = 4^2$；前 $n$ 個奇數之和總是 $n^2$，習題會再遇到。）
+  \item 第六行：$\frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \frac{1}{5} = \frac{30 + 20 + 15 + 12}{60} = \frac{77}{60}$（通分成 60）。
+  \item 第七行：$(-1)^k$ 在 $k$ 為奇數時是 $-1$，偶數時是 $+1$，所以正負號交替出現。
+\end{itemize}
+
+\subsection{反過來：把加法寫成 $\sum$}
+
+反方向的練習同樣重要：看見一串加法，找出「第 $k$ 項的樣子」。
+
+\begin{example}[寫成求和符號]
+  把下列加法寫成 $\sum$ 的形式：
+  (a) $2 + 4 + 6 + \cdots + 20$；(b) $1 + 4 + 9 + \cdots + 100$；(c) $\frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \cdots + \frac{1}{64}$。
+\end{example}
+\begin{solution}
+  方法：先把每一項寫成「第幾項」的公式，再找出起點和終點。
+
+  (a) 第 1 項是 $2 = 2 \times 1$，第 2 項是 $4 = 2 \times 2$，第 3 項是 $6 = 2 \times 3$……所以第 $k$ 項是 $2k$。
+  最後一項 $20 = 2 \times 10$，所以 $k$ 數到 10：$\displaystyle\sum_{k=1}^{10} 2k$。
+
+  (b) $1 = 1^2$，$4 = 2^2$，$9 = 3^2$……第 $k$ 項是 $k^2$；$100 = 10^2$，所以是 $\displaystyle\sum_{k=1}^{10} k^2$。
+
+  (c) $\frac{1}{2} = \frac{1}{2^1}$，$\frac{1}{4} = \frac{1}{2^2}$，$\frac{1}{8} = \frac{1}{2^3}$……第 $k$ 項是 $\frac{1}{2^k}$；
+  $64 = 2^6$，所以是 $\displaystyle\sum_{k=1}^{6} \frac{1}{2^k}$。
+
+  檢查：把寫好的 $\sum$ 重新展開首兩三項，看看是否和原式一致。
+\end{solution}
+
+\subsection{計數器叫什麼名字都一樣}
+
+$\displaystyle\sum_{k=1}^{4} k^2$ 和 $\displaystyle\sum_{j=1}^{4} j^2$ 和 $\displaystyle\sum_{i=1}^{4} i^2$ 都是 $1 + 4 + 9 + 16 = 30$。
+計數器只是「內部使用」的名字，算完就消失了，答案裡不會出現 $k$。
+這種變數稱為\kw{啞變數}{dummy variable}（「啞」的意思是它不「說話」——不影響結果）。
+這就像一個班的學生報數：不管叫「一、二、三」還是「one, two, three」，數到的人數都一樣。
+
+但計數器的\textbf{終點} $n$ 就不同了：$\displaystyle\sum_{k=1}^{n} k$ 的答案會和 $n$ 有關（見下文），因為 $n$ 決定加了多少項。
+
+\subsection{三條運算規則}
+
+$\sum$ 只是加法的簡寫，所以加法的規則全部適用。以下三條最常用：
+
+\begin{align}
+  \sum_{k=1}^{n} c\,a_k &= c \sum_{k=1}^{n} a_k \label{eq:chii-sigma-const}\\
+  \sum_{k=1}^{n} (a_k + b_k) &= \sum_{k=1}^{n} a_k + \sum_{k=1}^{n} b_k \label{eq:chii-sigma-add}\\
+  \sum_{k=1}^{n} c &= n\,c \label{eq:chii-sigma-n}
+\end{align}
+
+\begin{symlist}
+  c & 一個常數：不隨 $k$ 改變的數，例如 2、0.3 或每段的寬度 $\Delta t$。 \\
+  a_k,\ b_k & 兩串隨 $k$ 改變的數，例如 $a_k = k$、$b_k = k^2$。 \\
+  n & 項數（$k$ 由 1 數到 $n$，共 $n$ 項）。 \\
+  \text{式 \eqref{eq:chii-sigma-const}} & \textbf{常數可以提出來}：每一項都乘上 $c$，等於先加起來再乘 $c$（乘法分配律 $ca + cb = c(a + b)$）。 \\
+  \text{式 \eqref{eq:chii-sigma-add}} & \textbf{和可以拆開}：加法可以隨意重新排列（交換律、結合律），所以先把所有 $a$ 加起來、再把所有 $b$ 加起來，結果一樣。 \\
+  \text{式 \eqref{eq:chii-sigma-n}} & \textbf{常數的總和}：$n$ 個 $c$ 相加等於 $n \times c$。注意答案是 $nc$，不是 $c$。
+\end{symlist}
+
+用具體數字驗證一次（$n = 3$，$c = 2$，$a_k = k$，$b_k = k^2$）：
+\begin{itemize}
+  \item 式 \eqref{eq:chii-sigma-const}：$\sum 2k = 2 + 4 + 6 = 12$，而 $2\sum k = 2 \times (1 + 2 + 3) = 12$。\ensuremath{\checkmark}
+  \item 式 \eqref{eq:chii-sigma-add}：$\sum (k + k^2) = 2 + 6 + 12 = 20$，而 $\sum k + \sum k^2 = 6 + 14 = 20$。\ensuremath{\checkmark}
+  \item 式 \eqref{eq:chii-sigma-n}：$\sum_{k=1}^{3} 2 = 2 + 2 + 2 = 6 = 3 \times 2$。\ensuremath{\checkmark}
+\end{itemize}
+
+\begin{think}[常見誤解：「$\sum$ 對乘法也可以拆開：$\sum a_k b_k = \left(\sum a_k\right)\left(\sum b_k\right)$。」]
+  \textbf{不可以！}試 $n = 2$，$a_k = b_k = k$：左邊 $= 1 \times 1 + 2 \times 2 = 5$，
+  右邊 $= (1 + 2) \times (1 + 2) = 9$。兩者不相等。
+  同樣，$\sum k^2 \ne \left(\sum k\right)^2$：$1 + 4 + 9 = 14$，而 $(1 + 2 + 3)^2 = 36$。
+  $\sum$ 只能把\textbf{加法}拆開、把\textbf{常數}提出來；乘在一起的兩個變化的量不能分開。
+  （原因：$(a_1 + a_2)(b_1 + b_2)$ 展開後有四項，多了 $a_1 b_2 + a_2 b_1$ 這些「交叉項」。）
+\end{think}
+
+\subsection{第一條求和公式：\texorpdfstring{$1 + 2 + \cdots + n$}{1 + 2 + ... + n}}
+
+有了 $\sum$，一個自然的問題是：能不能不逐項相加，直接寫出總和？對最簡單的 $\sum_{k=1}^{n} k$，答案是可以的。
+
+\begin{history}[高斯的故事（相傳）]
+  相傳德國數學家高斯（C.\,F.\ Gauss，1777--1855）讀小學時，老師要全班計算 $1 + 2 + \cdots + 100$，
+  好讓學生安靜一陣子。高斯幾乎立刻就寫出答案 5050。這個故事的細節各有不同版本，未必完全真實，
+  但他用的方法非常漂亮，值得學習。
+\end{history}
+
+方法是把這串數\textbf{正著寫一次、倒著寫一次}，再上下相加：
+\[
+\begin{array}{r@{\;}c@{\;}c@{\;}c@{\;}c@{\;}c@{\;}c@{\;}c@{\;}c}
+  S = & 1 & + & 2 & + & \cdots & + & 99 & + \ 100 \\
+  S = & 100 & + & 99 & + & \cdots & + & 2 & + \ 1 \\
+  \hline
+  2S = & 101 & + & 101 & + & \cdots & + & 101 & + \ 101
+\end{array}
+\]
+上下每一對的和都是 101，共有 100 對，所以 $2S = 100 \times 101$，$S = \frac{100 \times 101}{2} = 5050$。
+把 100 換成任意的 $n$：每一對的和都是 $n + 1$，共 $n$ 對，所以
+\begin{equation}
+  \sum_{k=1}^{n} k = 1 + 2 + \cdots + n = \frac{n(n+1)}{2}
+  \label{eq:chii-gauss}
+\end{equation}
+
+\begin{symlist}
+  n & 最後一個數，也是總項數。 \\
+  n + 1 & 正寫和倒寫時，上下每一對的和（第 $k$ 項 $k$ 配第 $k$ 項 $n + 1 - k$）。 \\
+  \rule[-1.8ex]{0pt}{5ex}\frac{n(n+1)}{2} & $n$ 對，每對 $n + 1$，再除以 2（因為每個數被寫了兩次）。
+\end{symlist}
+
+圖 \ref{fig:chii-gauss} 用方塊把這個方法畫出來。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.62]
+  % n = 5：兩個階梯拼成 5 x 6 長方形
+  \foreach \k in {1,...,5} {
+    \foreach \j in {1,...,\k} {
+      \draw[fill=qmblue!30] ({\k-1},{\j-1}) rectangle (\k,\j);
+    }
+    \pgfmathtruncatemacro{\top}{6-\k}
+    \foreach \j in {1,...,\top} {
+      \draw[fill=qmorange!30] ({\k-1},{\k+\j-1}) rectangle (\k,{\k+\j});
+    }
+  }
+  \draw[very thick] (0,0) rectangle (5,6);
+  \foreach \k in {1,...,5} \node[font=\scriptsize] at ({\k-0.5},-0.4) {\k};
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}] (0,-0.9) -- (5,-0.9) node[midway, below=5pt, font=\small] {① $n = 5$ 直行};
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}] (5.3,0) -- (5.3,6) node[midway, right=6pt, font=\small, align=left] {② 高 $n + 1 = 6$};
+  \node[font=\small, align=left, anchor=west] at (11.2,4.3) {③ 藍色階梯：$1 + 2 + 3 + 4 + 5$};
+  \node[font=\small, align=left, anchor=west] at (11.2,3.2) {④ 橙色階梯：同樣的階梯倒轉放置};
+  \node[font=\small, align=left, anchor=west] at (11.2,2.1) {⑤ 合起來是 $5 \times 6 = 30$ 個方塊，};
+  \node[font=\small, align=left, anchor=west] at (11.2,0.9) {\phantom{⑤ }所以 $1 + 2 + 3 + 4 + 5 = \frac{30}{2} = 15$};
+\end{tikzpicture}
+\caption{高斯方法的圖解（$n = 5$）。① 第 $k$ 直行有 $k$ 個藍色方塊，③ 藍色部分共 $1 + 2 + \cdots + 5$ 個；
+④ 把同樣的階梯倒轉放在上方（橙色），第 $k$ 直行有 $6 - k$ 個；② 每一直行合計剛好 $n + 1 = 6$ 個。
+⑤ 兩個階梯拼成一個 $5 \times 6$ 的長方形，所以一個階梯是它的一半。}
+\label{fig:chii-gauss}
+\end{figure}
+
+\begin{example}[用規則和公式計算]
+  計算 $\displaystyle\sum_{k=1}^{100} (2k + 1)$。
+\end{example}
+\begin{solution}
+  逐項相加要加 100 次。用三條規則拆開：
+  \[
+    \sum_{k=1}^{100} (2k + 1)
+    \overset{\text{\eqref{eq:chii-sigma-add}}}{=} \sum_{k=1}^{100} 2k + \sum_{k=1}^{100} 1
+    \overset{\text{\eqref{eq:chii-sigma-const}, \eqref{eq:chii-sigma-n}}}{=} 2\sum_{k=1}^{100} k + 100 \times 1
+    \overset{\text{\eqref{eq:chii-gauss}}}{=} 2 \times 5050 + 100 = 10\,200.
+  \]
+  每一步上方標出用了哪一條式子。檢查：首兩項是 $3 + 5$，最後一項是 $201$；
+  這是等差數列，平均項是 $\frac{3 + 201}{2} = 102$，共 100 項，總和 $10\,200$。\ensuremath{\checkmark}
+\end{solution}
+
+\subsection{用 $\sum$ 寫出長方形近似}
+
+現在回到上一節的跑車。把 10 秒切成 $n$ 段，每段寬
+\[
+  \Delta t = \frac{10}{n}.
+\]
+（$\Delta$ 是希臘字母 delta，第 4 章已用過：$\Delta t$ 讀作「delta $t$」，表示「一小段時間」，是\textbf{一個}量，不是 $\Delta$ 乘 $t$。）
+第 $k$ 段的開頭時刻是 $t_k = k\,\Delta t$（$k = 0, 1, \ldots, n-1$）。「用開頭速度」的估計就是
+\begin{equation}
+  L_n = \sum_{k=0}^{n-1} v(t_k)\,\Delta t
+  \label{eq:chii-left-sum}
+\end{equation}
+
+\begin{symlist}
+  L_n & 用 $n$ 個長方形、高度取每段\textbf{左}端（開頭）所得的估計，稱為\kw{左和}{left sum}，單位 m。 \\
+  \Delta t & 每段的寬度（時間長度），$\frac{10}{n}$ s。它是常數，不隨 $k$ 改變。 \\
+  t_k & 第 $k$ 段開頭的時刻，$t_k = k\,\Delta t$。$k = 0$ 時 $t_0 = 0$（出發那一刻）。 \\
+  v(t_k) & 那一刻的速度，即第 $k$ 個長方形的\textbf{高}，由式 \eqref{eq:chii-car} 算出：$v(t_k) = 0.3\,t_k^2$。 \\
+  v(t_k)\,\Delta t & 第 $k$ 個長方形的面積（高 × 寬），即那一小段走過的距離的近似值。 \\
+  k = 0 \text{ 到 } n - 1 & 共 $n$ 個長方形。最後一段的開頭是 $t_{n-1}$，不是 $t_n = 10$。
+\end{symlist}
+
+同理，「用結尾速度」的估計是 $R_n = \sum_{k=1}^{n} v(t_k)\,\Delta t$，稱為\kw{右和}{right sum}：
+計數器改由 1 數到 $n$，因為第 $k$ 段的結尾就是第 $k+1$ 段的開頭。
+表 \ref{tab:chii-car-table} 的每一個數字，都是用電腦計算這兩個 $\sum$ 得到的。
+
+\conceptcard{求和符號}{summation notation, sigma notation}
+{$\sum_{k=m}^{n} a_k$ 表示讓計數器 $k$ 由 $m$ 數到 $n$，每次把 $k$ 代入 $a_k$，再把所有結果加起來。}
+{$\sum_{k=1}^{4} k^2 = 30$；$\sum_{k=1}^{100} k = 5050$；跑車的左和 $L_{10} = \sum_{k=0}^{9} 0.3\,k^2 \times 1 = 85.5$。}
+{統計學的平均值 $\bar{x} = \frac{1}{N}\sum x_i$；試算表的 SUM 函數；電腦程式的 \texttt{for} 迴圈就是 $\sum$ 的直接翻譯；
+ 物理中總質量、總電荷、總能量都寫成 $\sum$（第 19 章的平均值和標準差也是）。}
+{$\sum$ 就像超市的\textbf{收銀機}：一件一件貨品掃過去（計數器由 1 數到 $n$），
+ 每件貨品的價錢是 $a_k$，收據最後一行的「合計」就是 $\sum a_k$。}
+
+\begin{simplebox}
+  $\sum$ 不是新的數學，只是「很多個加號」的簡寫。下面寫由哪裡開始數，上面寫數到哪裡，右邊寫每一項長什麼樣子。
+  看見 $\sum$，就在心裡把它展開成「第一項 + 第二項 + ……」，一切就清楚了。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$\sum_{k=1}^{5} 3$ 等於 3，因為式子裡沒有 $k$。」]
+  不對。計數器照樣由 1 數到 5，每數一次就加一個 3，共加 5 次：$3 + 3 + 3 + 3 + 3 = 15$。
+  式 \eqref{eq:chii-sigma-n} 正是這個意思。在長方形近似裡，這種情形真的會出現：
+  速度不變時，每個長方形的高都一樣，$n$ 個長方形的總面積是 $n \times (\text{高} \times \Delta t)$。
+\end{think}
+
+\begin{think}[常見誤解：「$\sum_{k=0}^{3}$ 和 $\sum_{k=1}^{3}$ 差不多。」]
+  它們的項數不同：$k = 0, 1, 2, 3$ 是 4 項，$k = 1, 2, 3$ 是 3 項。
+  $\sum_{k=0}^{3} 2^k = 15$，而 $\sum_{k=1}^{3} 2^k = 14$，差了 $2^0 = 1$。
+  在長方形近似中，左和由 $k = 0$ 開始、右和由 $k = 1$ 開始，正是起點不同造成兩個答案不同。
+  項數的公式是：\textbf{終點 $-$ 起點 $+ 1$}。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{極限：長方形越來越窄，就是曲線下的面積}
+\label{sec:chii-limit}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  \S\ref{sec:chii-approx} 的數表顯示：長方形越多，左和與右和越接近，而且都向 100 靠攏。
+  \S\ref{sec:chii-sigma} 給了我們把這些和寫成一行的語言。但「越來越接近 100」和「等於 100」之間，
+  仍然隔著一步。這一節回答：\textbf{「無限多個無限窄的長方形」是什麼意思？曲線下的面積到底怎樣準確定義？}
+  答案要用到第 4 章學過的\textbf{極限}。
+\end{bridge}
+
+\subsection{回顧：極限是什麼}
+
+第 4 章求瞬時速度時，我們讓時間段 $\Delta t$ 越來越短：$0.1\ \mathrm{s}$、$0.01\ \mathrm{s}$、$0.001\ \mathrm{s}$……
+並觀察平均速度越來越接近哪一個數。那個「被逼近的數」就叫\kw{極限}{limit}，寫成 $\lim$。
+關鍵是：我們\textbf{從來不把 $\Delta t = 0$ 直接代入}（那樣會得到 $\frac{0}{0}$），
+而是看 $\Delta t$ \textbf{趨近}零時，結果\textbf{趨近}什麼。
+
+這一節的情形非常相似，只是方向相反：我們讓\textbf{長方形的數目} $n$ 越來越\textbf{大}（每個長方形越來越\textbf{窄}），
+看左和、右和趨近什麼。記號是
+\[
+  \lim_{n \to \infty} R_n,
+\]
+讀作「$n$ 趨向無限大時，$R_n$ 的極限」。
+
+\begin{mathnote}[符號 $\infty$ 和「$n \to \infty$」]
+  $\infty$ 讀作「無限大」。它\textbf{不是一個數}，不能拿來加減乘除。
+  「$n \to \infty$」的意思是：\textbf{$n$ 可以取任意大的值，越來越大，沒有上限}——
+  10、100、1000、一百萬、十億……
+  $\lim_{n \to \infty} R_n = 100$ 的意思是：只要 $n$ 取得夠大，$R_n$ 和 100 的差距就可以小於你指定的任何正數
+  （千分之一、百萬分之一……）。
+\end{mathnote}
+
+\subsection{夾擊：左和與右和把面積夾住}
+
+回到跑車。設曲線 $v = 0.3t^2$ 由 $t = 0$ 到 $t = 10$ 下方的真正面積是 $A$（我們還不知道它是多少）。
+由 \S\ref{sec:chii-approx}，因為曲線一直上升，
+\begin{equation}
+  L_n \le A \le R_n \qquad (\text{對每一個 } n \text{ 都成立})
+  \label{eq:chii-squeeze}
+\end{equation}
+
+\begin{symlist}
+  A & 曲線下方的真正面積——我們想求的數。它是一個固定的數，和 $n$ 無關。 \\
+  L_n & 左和：$n$ 個長方形、高度取每段開頭，全部在曲線下方，所以不大於 $A$。 \\
+  R_n & 右和：高度取每段結尾，全部蓋過曲線，所以不小於 $A$。 \\
+  \le & 「小於或等於」。
+\end{symlist}
+
+而且 \S\ref{sec:chii-approx} 證明了 $R_n - L_n = 30 \times \Delta t = \frac{300}{n}$，當 $n \to \infty$ 時趨近 0。
+一個固定的數 $A$ 被兩個越夾越緊的數夾住，它就只能等於兩者共同趨近的那個數。
+圖 \ref{fig:chii-converge} 把這個「夾擊」畫出來。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=10.5cm, height=6.4cm,
+    xmin=0, xmax=52, ymin=30, ymax=195,
+    xlabel={長方形數目 $n$}, ylabel={估計的距離 (m)},
+    axis lines=left, tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot[qmgray, dashed, thick, domain=0:52] {100};
+  \addplot[only marks, mark=*, mark size=1.4pt, qmorange, samples at={2,3,...,50}] {50*(1+1/x)*(2+1/x)};
+  \addplot[only marks, mark=square*, mark size=1.3pt, qmblue, samples at={2,3,...,50}] {50*(1-1/x)*(2-1/x)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:6,175) {① 右和 $R_n$（偏多）：由上方逼近};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:8,55) {② 左和 $L_n$（偏少）：由下方逼近};
+  \node[font=\scriptsize, anchor=west, align=left] at (axis cs:52,100) {③ 真正的\\面積 $A = 100$};
+  \draw[<->, qmred, thick] (axis cs:4,65.625) -- (axis cs:4,140.625);
+  \node[font=\scriptsize, text=qmred, anchor=west, fill=white, inner sep=1pt] (gap) at (axis cs:14,150) {④ 差距 $\frac{300}{n}$（$n = 4$ 時）};
+  \draw[qmred, thin] (gap.west) -- (axis cs:4.3,137);
+\end{axis}
+\end{tikzpicture}
+\caption{左和與右和隨長方形數目 $n$ 的變化（跑車例子）。① 右和（橙色圓點）永遠在 100 之上，由上方逼近；
+② 左和（藍色方塊）永遠在 100 之下，由下方逼近；③ 真正的面積被夾在中間；
+④ 兩者的差距是 $\frac{300}{n}$，$n = 4$ 時是 75，$n = 50$ 時只剩 6。$n$ 越大，夾得越緊，只剩 100 一個可能。}
+\label{fig:chii-converge}
+\end{figure}
+
+\subsection{曲線下面積的定義}
+
+現在可以準確地說出「曲線下的面積」是什麼意思。設 $f(x)$ 是定義在區間 $a \le x \le b$ 上的函數
+（為了簡單，先假設 $f(x) \ge 0$，圖像在橫軸上方；\S\ref{sec:chii-sign} 會處理負值）。
+把區間等分成 $n$ 段，每段寬
+\[
+  \Delta x = \frac{b - a}{n},
+\]
+分點是 $x_k = a + k\,\Delta x$（$k = 0, 1, \ldots, n$），所以 $x_0 = a$，$x_n = b$。
+
+\begin{definition}[曲線下的面積]
+  函數 $f$ 的圖像下方、由 $x = a$ 到 $x = b$ 的面積是
+  \begin{equation}
+    A = \lim_{n \to \infty} \sum_{k=1}^{n} f(x_k)\,\Delta x
+    \label{eq:chii-area-def}
+  \end{equation}
+  也就是\textbf{右和在長方形無限變窄時的極限}。
+\end{definition}
+
+\begin{symlist}
+  A & 曲線 $y = f(x)$、橫軸、直線 $x = a$ 和 $x = b$ 圍成的區域的面積。 \\
+  a,\ b & 區間的起點和終點（例如開始和結束的時刻）。 \\
+  n & 把區間切成的段數。 \\
+  \Delta x & 每段的寬度 $\frac{b - a}{n}$。$n$ 越大，$\Delta x$ 越小。 \\
+  x_k & 第 $k$ 段的右端點，$x_k = a + k\,\Delta x$。 \\
+  f(x_k) & 第 $k$ 個長方形的高。 \\
+  \sum_{k=1}^{n} f(x_k)\,\Delta x & $n$ 個長方形的面積之和（右和 $R_n$）。 \\
+  \lim_{n \to \infty} & 讓 $n$ 無限增大（長方形無限變窄）時，右和所趨近的數。
+\end{symlist}
+
+這種「函數值 × 小寬度」的和，一般稱為\kw{黎曼和}{Riemann sum}，
+以德國數學家黎曼（B.\ Riemann，1826--1866）命名。左和、右和都是黎曼和的特例。
+
+\begin{keyidea}[高度取哪一點都可以]
+  定義中用了右端點。其實用左端點、中點或每段中的任何一點，只要函數圖像是一條不斷開的曲線，
+  $n \to \infty$ 時都趨近\textbf{同一個}極限。原因正是 \S\ref{sec:chii-approx} 看到的：
+  段越窄，一段之內函數值變化越小，選哪一點作高度的差別也越小，最後差別消失。
+  例如跑車的\textbf{中點和}（高度取每段中間時刻的速度）：$n = 4$ 時 $98.44$，$n = 10$ 時 $99.75$，$n = 100$ 時 $99.9975$——
+  同樣趨近 100，而且比左和、右和快得多。
+\end{keyidea}
+
+\subsection{第一次用定義準確求面積}
+
+先挑一個我們已經知道答案的例子，確認定義真的可行。
+
+\begin{example}[直線 $y = x$ 下的面積]
+  用定義 \eqref{eq:chii-area-def} 求 $f(x) = x$ 的圖像下方、由 $x = 0$ 到 $x = 4$ 的面積，並用三角形面積公式檢查。
+\end{example}
+\begin{solution}
+  \textbf{第一步：切碎。}$a = 0$，$b = 4$，所以每段寬 $\Delta x = \frac{4 - 0}{n} = \frac{4}{n}$；
+  第 $k$ 段的右端點是 $x_k = 0 + k \cdot \frac{4}{n} = \frac{4k}{n}$。
+
+  \textbf{第二步：每個長方形的面積。}高是 $f(x_k) = x_k = \frac{4k}{n}$，寬是 $\frac{4}{n}$，面積 $= \frac{4k}{n} \times \frac{4}{n} = \frac{16k}{n^2}$。
+
+  \textbf{第三步：加起來。}$\frac{16}{n^2}$ 不隨 $k$ 改變，是常數，可以用式 \eqref{eq:chii-sigma-const} 提出來；
+  剩下的 $\sum k$ 用高斯公式 \eqref{eq:chii-gauss}：
+  \[
+    R_n = \sum_{k=1}^{n} \frac{16k}{n^2} = \frac{16}{n^2} \sum_{k=1}^{n} k = \frac{16}{n^2} \cdot \frac{n(n+1)}{2}
+        = \frac{8(n+1)}{n} = 8\left(1 + \frac{1}{n}\right).
+  \]
+  最後一步把 $\frac{n + 1}{n}$ 拆成 $\frac{n}{n} + \frac{1}{n} = 1 + \frac{1}{n}$。
+
+  \textbf{第四步：取極限。}$n \to \infty$ 時，$\frac{1}{n}$ 越來越小，趨近 0（$n = 1000$ 時是 $0.001$）。所以
+  \[
+    A = \lim_{n \to \infty} 8\left(1 + \frac{1}{n}\right) = 8 \times (1 + 0) = 8.
+  \]
+
+  \textbf{檢查：}$y = x$ 由 0 到 4 下方是一個底 4、高 4 的三角形，面積 $\frac{1}{2} \times 4 \times 4 = 8$。\ensuremath{\checkmark}
+  另外，$R_4 = 8 \times 1.25 = 10$、$R_{10} = 8.8$、$R_{100} = 8.08$，都比 8 大（右和偏多），而且越來越接近 8。
+  同樣可以算出左和 $L_n = 8\left(1 - \frac{1}{n}\right)$，由下方逼近 8。
+\end{solution}
+
+這個例子的意義在於：我們\textbf{沒有用}三角形公式，只用了「長方形 + $\sum$ + 極限」，就得到正確答案。
+既然這套方法對三角形行得通，它對曲線也行得通——下一節就用它算一條真正的曲線。
+
+\conceptcard{曲線下的面積（定積分的前身）}{area under a curve}
+{圖像、橫軸和兩條豎線 $x = a$、$x = b$ 圍成的區域的面積，定義為長方形近似（黎曼和）在長方形無限變窄時的極限。}
+{$y = x$ 由 0 到 4：$R_n = 8(1 + \frac{1}{n}) \to 8$；
+ 跑車 $v = 0.3t^2$ 由 0 到 10 s：$L_n$、$R_n$ 都趨近 100，所以走了 $100\ \mathrm{m}$。}
+{在物理裡，「圖下面積」代表累積的總量：$v$--$t$ 圖下是距離，功率--時間圖下是能量，
+ 電流--時間圖下是流過的電荷（冊D），力--距離圖下是做的功（冊B）。}
+{像用\textbf{越來越細的篩}量一堆沙：粗篩只能說「約 3 到 5 公斤」，細篩說「約 3.9 到 4.1 公斤」，
+ 更細的篩把範圍收窄到「3.99 到 4.01」……所有篩子共同指向的那個重量，就是真正的重量。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}極限把「無限多次的近似」變成「一個準確的數」。
+沒有極限，「曲線下的面積」只是一個模糊的直覺；有了極限，它是一個可以計算、可以證明的準確量。
+物理定律（例如「總位移＝速度對時間的累積」）因此可以寫成準確的數學。
+
+\medskip
+\textbf{接近這個理想的例子：}電腦的數值計算。把時間切成百萬段，得到的答案和極限只差百萬分之一的數量級，
+對工程來說就是「準確」。
+
+\textbf{偏離這個理想的例子：}真實的量度數據只有有限多個點（例如每 2 秒量一次速度），
+不能讓 $n \to \infty$。這時我們只能得到近似值，並用左和、右和的差距估計誤差。
+
+\textbf{科技應用：}醫學影像中，電腦斷層掃描（CT）用很多張「切片」的面積加起來估計器官的體積——
+這是「切碎、加起來」在三維的版本，切片越薄，體積越準。
+\end{physmeaning}
+
+\begin{simplebox}
+  用長方形鋪滿曲線下方，永遠有一點誤差。但只要長方形越來越窄，誤差就越來越小，可以小到任何程度。
+  所有這些越來越好的近似，共同指向一個數——我們就\textbf{定義}這個數為曲線下的面積。
+\end{simplebox}
+
+\begin{think}[常見誤解：「極限時每個長方形的寬是 0，面積是 0；無限多個 0 加起來還是 0。」]
+  這個說法把「趨近」誤當成「等於」。在任何一個有限的 $n$，每個長方形的寬都是 $\frac{b - a}{n}$，是一個正數，
+  不是 0；長方形的數目 $n$ 也是有限的。我們看的是「寬度越來越小、數目越來越多」時\textbf{總和}的走向：
+  寬度縮小多少倍，數目就增加多少倍，兩者互相抵消，總和穩定地趨近一個有限的數。
+  我們從來沒有真的去算「$0 \times \infty$」——這和第 4 章導數從來不直接算 $\frac{0}{0}$ 是同一個道理。
+\end{think}
+
+\begin{think}[常見誤解：「極限就是把 $n = \infty$ 代進去。」]
+  $\infty$ 不是數，不能「代進去」。求極限的做法是：先把 $R_n$ 化簡成一條只含 $n$ 的式子
+  （例如 $8(1 + \frac{1}{n})$），再問：$n$ 越來越大時，這條式子越來越接近什麼？
+  因為 $\frac{1}{n}$ 可以小到任何程度，它的「去向」是 0，所以極限是 8。
+\end{think}
+
+\begin{think}
+  如果函數一直\textbf{下降}（例如 $f(x) = 10 - x$，$0 \le x \le 5$），左和和右和，哪一個偏多、哪一個偏少？
+  畫一個有 3 個長方形的草圖幫助思考。（答案：左和偏多，右和偏少——和上升的情形相反。）
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{阿基米德的方法：拋物線 $y = x^2$ 下的面積}
+\label{sec:chii-parabola}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節定義了曲線下的面積（黎曼和的極限），並用直線 $y = x$ 驗證了定義可行——但那個答案本來就可以用三角形公式得到。
+  真正的考驗是\textbf{曲線}。這一節回答：\textbf{能不能用「長方形 + $\sum$ + 極限」，
+  準確算出拋物線 $y = x^2$ 下的面積？}答案是可以的，而且結果出奇地簡單：外框長方形的三分之一。
+  它也會證明 \S\ref{sec:chii-approx} 跑車的距離正好是 $100\ \mathrm{m}$。
+\end{bridge}
+
+\begin{history}[阿基米德與「窮竭法」]
+  古希臘的\textbf{阿基米德}（Archimedes，約公元前 287--212 年）是最早準確求出曲線圍成面積的人之一。
+  在《拋物線求積》一書中，他證明：拋物線與一條直線圍成的弓形，面積是某個內接三角形的 $\frac{4}{3}$ 倍。
+  他的方法後來被稱為\kw{窮竭法}{method of exhaustion}：用越來越多的簡單圖形（三角形、長方形）
+  去「窮盡」曲線圍成的區域，再用嚴格的邏輯證明答案不可能比某數大、也不可能比某數小。
+  這和我們的「左和、右和夾擊」是同一個精神。他在其他著作中也用到了類似「平方數之和」的計算。
+  兩千年後，這個想法發展成牛頓和萊布尼茲的微積分。
+\end{history}
+
+\subsection{目標與計劃}
+
+求 $y = x^2$ 的圖像下方、由 $x = 0$ 到 $x = 1$ 的面積 $A$（圖 \ref{fig:chii-parab}）。
+按照定義 \eqref{eq:chii-area-def}，計劃分四步：
+\begin{enumerate}
+  \item \textbf{切碎}：把 $[0, 1]$ 切成 $n$ 段，每段寬 $\Delta x = \frac{1}{n}$，右端點 $x_k = \frac{k}{n}$；
+  \item \textbf{長方形}：第 $k$ 個長方形高 $f(x_k) = \left(\frac{k}{n}\right)^2 = \frac{k^2}{n^2}$，寬 $\frac{1}{n}$，面積 $\frac{k^2}{n^3}$；
+  \item \textbf{加起來}：$R_n = \sum_{k=1}^{n} \frac{k^2}{n^3} = \frac{1}{n^3}\sum_{k=1}^{n} k^2$（$\frac{1}{n^3}$ 不隨 $k$ 改變，按式 \eqref{eq:chii-sigma-const} 提出來）；
+  \item \textbf{取極限}：$A = \lim_{n \to \infty} R_n$。
+\end{enumerate}
+第三步卡住了：我們需要 $1^2 + 2^2 + \cdots + n^2$ 的公式。就像上一節需要高斯公式一樣，這一節需要\textbf{平方和公式}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=3.6cm, y=3.6cm, >=Stealth]
+  \foreach \n/\sh/\lab/\R in {4/0/①/0.469, 8/1.3/②/0.398, 16/2.6/③/0.365} {
+    \begin{scope}[xshift=\sh*3.6cm]
+      \pgfmathtruncatemacro{\m}{\n}
+      \foreach \k in {1,...,\m} {
+        \pgfmathsetmacro{\a}{(\k-1)/\n}
+        \pgfmathsetmacro{\b}{\k/\n}
+        \draw[qmorange!80!black, fill=qmorange!18, line width=0.3pt] (\a,0) rectangle (\b,{\b*\b});
+      }
+      \draw[very thick, qmblue, domain=0:1.05, samples=50] plot (\x, {\x*\x});
+      \draw[dashed, qmgray] (0,1) -- (1,1) -- (1,0);
+      \draw[->] (0,0) -- (1.15,0) node[right, font=\scriptsize] {$x$};
+      \draw[->] (0,0) -- (0,1.2) node[above, font=\scriptsize] {$y$};
+      \node[below, font=\scriptsize] at (1,0) {1};
+      \node[left, font=\scriptsize] at (0,1) {1};
+      \node[below left, font=\scriptsize] at (0,0) {0};
+      \node[font=\small] at (0.55,-0.25) {\lab\ $n = \n$};
+      \node[font=\scriptsize] at (0.55,-0.42) {$R_{\n} = \R$};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{拋物線 $y = x^2$ 下、由 0 到 1 的面積，用右和近似。① 4 個長方形，② 8 個，③ 16 個。
+藍色曲線是 $y = x^2$，虛線是 $1 \times 1$ 的外框正方形。長方形越多，橙色部分越貼近曲線下的區域，
+右和由 $0.469$ 減到 $0.398$、$0.365$，逐步逼近 $\frac{1}{3} \approx 0.333$。}
+\label{fig:chii-parab}
+\end{figure}
+
+\subsection{平方和公式}
+
+先算幾個看看有沒有規律：
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}c l r c r@{}}
+\toprule
+$n$ & $1^2 + 2^2 + \cdots + n^2$ & 和 & $\frac{n(n+1)(2n+1)}{6}$ & 公式的值 \\
+\midrule
+1 & $1$ & 1 & $\frac{1 \times 2 \times 3}{6}$ & 1 \\
+2 & $1 + 4$ & 5 & $\frac{2 \times 3 \times 5}{6}$ & 5 \\
+3 & $1 + 4 + 9$ & 14 & $\frac{3 \times 4 \times 7}{6}$ & 14 \\
+4 & $1 + 4 + 9 + 16$ & 30 & $\frac{4 \times 5 \times 9}{6}$ & 30 \\
+5 & $1 + 4 + 9 + 16 + 25$ & 55 & $\frac{5 \times 6 \times 11}{6}$ & 55 \\
+6 & $1 + 4 + \cdots + 36$ & 91 & $\frac{6 \times 7 \times 13}{6}$ & 91 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+第四欄的式子每一行都給出正確的和。這就是\kw{平方和公式}{sum of squares formula}：
+\begin{equation}
+  \sum_{k=1}^{n} k^2 = 1^2 + 2^2 + \cdots + n^2 = \frac{n(n+1)(2n+1)}{6}
+  \label{eq:chii-sumsq}
+\end{equation}
+
+\begin{symlist}
+  n & 最後一個被平方的整數，也是項數。 \\
+  n(n+1)(2n+1) & 三個連續相關的整數相乘：$n$、比 $n$ 大 1 的數、以及 $2n + 1$。 \\
+  6 & 分母。三個因數中，$n$ 和 $n + 1$ 必有一個是偶數，$n$、$n+1$、$2n+1$ 中必有一個是 3 的倍數，所以乘積總能被 6 整除，答案永遠是整數。
+\end{symlist}
+
+驗算六行不等於證明對所有 $n$ 都成立。以下是一個只用中學代數的證明。
+
+\begin{mathnote}[平方和公式的證明：「伸縮相消」]
+\textbf{第一步：找一條恆等式。}展開 $(k + 1)^3$：
+\[
+  (k + 1)^3 = k^3 + 3k^2 + 3k + 1
+  \quad\Longrightarrow\quad
+  (k + 1)^3 - k^3 = 3k^2 + 3k + 1.
+\]
+右邊有我們想要的 $k^2$。
+
+\textbf{第二步：寫出 $k = 1, 2, \ldots, n$ 的每一行，再全部加起來。}
+\[
+\begin{array}{r@{\;=\;}l}
+  2^3 - 1^3 & 3 \cdot 1^2 + 3 \cdot 1 + 1 \\
+  3^3 - 2^3 & 3 \cdot 2^2 + 3 \cdot 2 + 1 \\
+  4^3 - 3^3 & 3 \cdot 3^2 + 3 \cdot 3 + 1 \\
+  \multicolumn{2}{c}{\vdots} \\
+  (n+1)^3 - n^3 & 3 \cdot n^2 + 3 \cdot n + 1
+\end{array}
+\]
+
+\textbf{第三步：左邊相消。}每一行左邊的 $+2^3$ 被下一行的 $-2^3$ 抵消，$+3^3$ 被 $-3^3$ 抵消……
+像望遠鏡一節一節縮起來（所以叫\textbf{伸縮相消}），最後只剩第一行的 $-1^3$ 和最後一行的 $(n+1)^3$：
+左邊總和 $= (n + 1)^3 - 1$。
+
+\textbf{第四步：右邊用 $\sum$ 的三條規則。}記 $S = \sum_{k=1}^{n} k^2$（我們要求的數）：
+\[
+  \text{右邊總和} = 3\sum k^2 + 3\sum k + \sum 1 = 3S + 3 \cdot \frac{n(n+1)}{2} + n.
+\]
+（$\sum k$ 用高斯公式 \eqref{eq:chii-gauss}；$\sum 1 = n$ 用式 \eqref{eq:chii-sigma-n}。）
+
+\textbf{第五步：左右相等，解出 $S$。}
+\[
+  3S = (n+1)^3 - 1 - \frac{3n(n+1)}{2} - n.
+\]
+把 $(n + 1)^3 - 1 - n = (n^3 + 3n^2 + 3n + 1) - 1 - n = n^3 + 3n^2 + 2n = n(n+1)(n+2)$，所以
+\[
+  3S = n(n+1)(n+2) - \frac{3n(n+1)}{2} = n(n+1)\left[(n + 2) - \frac{3}{2}\right] = n(n+1)\cdot\frac{2n + 1}{2}.
+\]
+兩邊除以 3：$S = \frac{n(n+1)(2n+1)}{6}$。證畢。
+
+\textbf{用 $n = 4$ 檢查每一步：}左邊 $5^3 - 1 = 124$；右邊 $3S + 3 \times 10 + 4 = 3S + 34$；
+所以 $3S = 90$，$S = 30$，和上表一致。\ensuremath{\checkmark}
+\end{mathnote}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.9cm, y=0.09cm, >=Stealth]
+  \foreach \k in {1,...,6} {
+    \pgfmathsetmacro{\h}{\k*\k}
+    \draw[qmteal, fill=qmteal!18] ({\k-1},0) rectangle (\k,\h);
+    \node[font=\scriptsize, above] at ({\k-0.5},\h) {$\k^2$};
+  }
+  \draw[very thick, qmblue, domain=0:6.3, samples=60] plot (\x, {\x*\x});
+  \draw[->, thick] (0,0) -- (7.2,0) node[right, font=\small] {$x$};
+  \draw[->, thick] (0,0) -- (0,46) node[above, font=\small] {$y$};
+  \foreach \x in {1,...,6} \node[below, font=\scriptsize] at (\x,0) {\x};
+  \foreach \y in {10,20,30} \draw (0.08,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\y};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east] at (4.2,30) {① 曲線 $y = x^2$};
+  \node[font=\small, align=left, anchor=west] at (7.8,30) {② 柱子總面積 $= 1 + 4 + \cdots + 36 = 91$};
+  \node[font=\small, align=left, anchor=west] at (7.8,21) {③ 曲線下面積（本節將證明）$= \frac{6^3}{3} = 72$};
+  \node[font=\small, align=left, anchor=west] at (7.8,12) {④ 柱子比曲線多出一些，但 $n$ 很大時，};
+  \node[font=\small, align=left, anchor=west] at (7.8,5) {\phantom{④ }$\sum k^2$ 的主要部分就是 $\frac{n^3}{3}$};
+\end{tikzpicture}
+\caption{平方和的圖像意義。第 $k$ 根柱子寬 1、高 $k^2$，所以柱子的總面積就是 $1^2 + 2^2 + \cdots + 6^2$。
+① 柱子剛好蓋過曲線 $y = x^2$（每根柱子的右上角碰到曲線）；② 柱子總面積 91，③ 比曲線下面積 72 大一些；
+④ 平方和公式展開後是 $\frac{n^3}{3} + \frac{n^2}{2} + \frac{n}{6}$，第一項正是曲線下的面積，其餘是「柱子多出來的部分」。}
+\label{fig:chii-sumsq}
+\end{figure}
+
+\subsection{算出面積：三分之一}
+
+回到第三步，代入平方和公式 \eqref{eq:chii-sumsq}：
+\[
+  R_n = \frac{1}{n^3} \cdot \frac{n(n+1)(2n+1)}{6} = \frac{1}{6} \cdot \frac{n}{n} \cdot \frac{n+1}{n} \cdot \frac{2n+1}{n}
+      = \frac{1}{6}\left(1 + \frac{1}{n}\right)\left(2 + \frac{1}{n}\right).
+\]
+這裡把分母的 $n^3$ 拆成三個 $n$，分給分子的三個因數：$\frac{n}{n} = 1$，$\frac{n+1}{n} = 1 + \frac{1}{n}$，$\frac{2n+1}{n} = 2 + \frac{1}{n}$。
+
+先用表格看看它的走向：
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}r r r r@{}}
+\toprule
+$n$ & 右和 $R_n = \frac{1}{6}(1 + \frac{1}{n})(2 + \frac{1}{n})$ & 左和 $L_n = \frac{1}{6}(1 - \frac{1}{n})(2 - \frac{1}{n})$ & $R_n - L_n$ \\
+\midrule
+4 & 0.468\,75 & 0.218\,75 & 0.25 \\
+10 & 0.385 & 0.285 & 0.1 \\
+100 & 0.338\,35 & 0.328\,35 & 0.01 \\
+1000 & 0.333\,834 & 0.332\,834 & 0.001 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+（左和用同樣的方法算，平方和只加到 $(n-1)^2$，得到的式子把 $+\frac{1}{n}$ 都換成 $-\frac{1}{n}$。）
+現在取極限：$n \to \infty$ 時 $\frac{1}{n} \to 0$，所以
+\begin{equation}
+  A = \lim_{n \to \infty} \frac{1}{6}\left(1 + \frac{1}{n}\right)\left(2 + \frac{1}{n}\right) = \frac{1}{6} \times 1 \times 2 = \frac{1}{3}
+  \label{eq:chii-third}
+\end{equation}
+
+\begin{symlist}
+  A & 拋物線 $y = x^2$ 下方、由 $x = 0$ 到 $x = 1$ 的面積，一個準確的數。 \\
+  \rule[-1.8ex]{0pt}{5ex}\frac{1}{n} & 每個長方形的寬度，$n \to \infty$ 時趨近 0。 \\
+  \rule[-1.8ex]{0pt}{5ex}\frac{1}{6} \times 1 \times 2 & 把三個因數中的 $\frac{1}{n}$ 都換成它的極限 0 後剩下的乘積。 \\
+  \rule[-1.8ex]{0pt}{5ex}\frac{1}{3} & 結果：外框正方形（面積 $1 \times 1 = 1$）的三分之一。
+\end{symlist}
+
+\begin{keyidea}[阿基米德的結果（現代版）]
+  拋物線 $y = x^2$ 下方、由 0 到 1 的面積\textbf{準確地}等於 $\frac{1}{3}$。
+  左和由下方、右和由上方夾擊，兩者的差 $\frac{1}{n}$ 趨近零，所以沒有其他可能。
+\end{keyidea}
+
+\subsection{推廣：由 0 到 $b$}
+
+把終點由 1 換成任意正數 $b$。現在 $\Delta x = \frac{b}{n}$，$x_k = \frac{kb}{n}$，第 $k$ 個長方形的面積是
+$\left(\frac{kb}{n}\right)^2 \cdot \frac{b}{n} = \frac{b^3}{n^3}\,k^2$。和剛才唯一的分別是多了常數 $b^3$：
+\[
+  R_n = \frac{b^3}{n^3}\sum_{k=1}^{n} k^2 = b^3 \cdot \frac{1}{6}\left(1 + \frac{1}{n}\right)\left(2 + \frac{1}{n}\right)
+  \ \xrightarrow{\ n \to \infty\ }\ \frac{b^3}{3}.
+\]
+\begin{equation}
+  \text{$y = x^2$ 下方由 $0$ 到 $b$ 的面積} = \frac{b^3}{3}
+  \label{eq:chii-b3}
+\end{equation}
+
+\begin{symlist}
+  b & 區間的終點（正數）。 \\
+  b^3 & 由 $\left(\frac{kb}{n}\right)^2 \cdot \frac{b}{n}$ 得來：高度貢獻 $b^2$，寬度貢獻 $b$。 \\
+  \rule[-1.8ex]{0pt}{5ex}\frac{b^3}{3} & 外框長方形（寬 $b$、高 $b^2$，面積 $b^3$）的三分之一——和 $b = 1$ 時的比例一樣。
+\end{symlist}
+
+\textbf{跑車終於有準確答案了。}$v = 0.3\,t^2$ 由 0 到 10 秒下方的面積，是 $t^2$ 下面積的 0.3 倍
+（每個長方形的高都乘上 0.3，按式 \eqref{eq:chii-sigma-const} 常數可以提出來）：
+\[
+  d = 0.3 \times \frac{10^3}{3} = 0.3 \times \frac{1000}{3} = 100\ \mathrm{m}.
+\]
+表 \ref{tab:chii-car-table} 的數字逼近的，正是這個準確的 100。
+
+\begin{example}[由 1 到 2 的面積]
+  求 $y = x^2$ 下方、由 $x = 1$ 到 $x = 2$ 的面積。
+\end{example}
+\begin{solution}
+  式 \eqref{eq:chii-b3} 只給出「由 0 開始」的面積。但「由 1 到 2」的區域，正是「由 0 到 2」的區域
+  拿走「由 0 到 1」的區域剩下的部分：
+  \[
+    A = \frac{2^3}{3} - \frac{1^3}{3} = \frac{8}{3} - \frac{1}{3} = \frac{7}{3} \approx 2.33.
+  \]
+  合理性檢查：在 $[1, 2]$ 上，$x^2$ 由 1 升到 4；面積應該介於「寬 1 × 最矮高度 1 = 1」和「寬 1 × 最高高度 4 = 4」之間。$2.33$ 在範圍內。
+  注意答案的形式：「某個函數在 2 的值」減去「同一個函數在 1 的值」。這個形式在 \S\ref{sec:chii-connection} 會變得非常重要。
+\end{solution}
+
+\begin{example}[（選讀）金字塔的體積為什麼有 $\frac{1}{3}$]
+  中學學過：錐體（金字塔、圓錐）的體積是 $\frac{1}{3} \times \text{底面積} \times \text{高}$。這個 $\frac{1}{3}$ 從哪裡來？
+\end{example}
+\begin{solution}
+  考慮底是 $a \times a$ 正方形、高 $h$ 的金字塔。由頂點往下量，深度 $y$ 處的橫切面是一個正方形，
+  邊長和深度成正比：$\frac{a\,y}{h}$，所以切面面積是 $\frac{a^2}{h^2}\,y^2$——和深度的\textbf{平方}成正比。
+  把金字塔切成 $n$ 塊厚 $\frac{h}{n}$ 的薄片，每片近似一塊方形薄板，體積≈切面面積 × 厚度。
+  加起來：
+  \[
+    V \approx \sum_{k=1}^{n} \frac{a^2}{h^2}\left(\frac{kh}{n}\right)^2 \cdot \frac{h}{n}
+      = a^2 h \cdot \frac{1}{n^3}\sum_{k=1}^{n} k^2 \ \xrightarrow{\ n \to \infty\ }\ a^2 h \cdot \frac{1}{3}.
+  \]
+  這和拋物線下面積的計算\textbf{一模一樣}：錐體體積的 $\frac{1}{3}$，和 $x^2$ 下面積的 $\frac{1}{3}$，是同一個 $\frac{1}{3}$——
+  都來自平方和公式的首項 $\frac{n^3}{3}$。
+\end{solution}
+
+\conceptcard{窮竭法（夾擊求面積）}{method of exhaustion}
+{用越來越多、越來越細的簡單圖形（長方形）從內外兩邊逼近曲線圍成的區域，由兩邊共同的極限得到準確的面積。}
+{$y = x^2$ 由 0 到 1：$L_n = \frac{1}{6}(1 - \frac{1}{n})(2 - \frac{1}{n})$，$R_n = \frac{1}{6}(1 + \frac{1}{n})(2 + \frac{1}{n})$，
+ 都趨近 $\frac{1}{3}$；跑車距離因此準確是 $100\ \mathrm{m}$。}
+{錐體體積 $\frac{1}{3}Ah$；棒子繞一端轉動的「轉動慣量」$\frac{1}{3}mL^2$（冊B、第 10 章）也來自同一個 $\frac{1}{3}$；
+ 電腦圖學用細小多邊形逼近曲面。}
+{像\textbf{用兩個模具夾住一塊麵糰}：外模具一次比一次小，內模具一次比一次大，
+ 最後兩個模具幾乎重合——麵糰的形狀就被確定了。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}這是本章第一次\textbf{準確}求出一條曲線下的面積，證明了「切碎、加起來、取極限」這套方法真的能產生準確答案。
+而 $\frac{1}{3}$ 這個數會在物理中反覆出現：凡是某個量和距離（或時間）的\textbf{平方}成正比，累積起來就會出現 $\frac{1}{3}$。
+
+\medskip
+\textbf{接近的例子：}加速度均勻增加的運動（例如速度 $\propto t^2$）；圓錐形水杯的容量；均勻細棒的轉動慣量。
+
+\textbf{違反的例子：}如果量和距離成\textbf{正比}（一次方），累積起來的比例是 $\frac{1}{2}$（三角形），不是 $\frac{1}{3}$；
+和三次方成正比，比例是 $\frac{1}{4}$（見習題）。$\frac{1}{3}$ 專屬於「平方」。
+
+\textbf{科技應用：}工程師計算水塘、隧道、錐形料斗的容量，都用同樣的「薄片相加」方法。
+\end{physmeaning}
+
+\begin{simplebox}
+  把拋物線下方切成很多細長方形，高是 $\left(\frac{k}{n}\right)^2$。加起來需要「$1^2 + 2^2 + \cdots + n^2$」的公式，
+  那個公式的主要部分是 $\frac{n^3}{3}$。除以 $n^3$ 後，剩下 $\frac{1}{3}$。所以：拋物線下的面積是外框的三分之一。
+\end{simplebox}
+
+\begin{think}[常見誤解：「拋物線和斜線差不多，所以面積應該是一半。」]
+  直線 $y = x$ 下的三角形面積是外框的 $\frac{1}{2}$。但拋物線 $y = x^2$ 在 0 到 1 之間比直線 $y = x$ \textbf{低}
+  （例如 $x = 0.5$ 時，$0.5^2 = 0.25 < 0.5$）：它先貼著橫軸慢慢爬，到最後才急速上升。
+  所以它下方的面積比三角形小，是 $\frac{1}{3}$ 而不是 $\frac{1}{2}$。畫圖永遠是最好的檢查。
+\end{think}
+
+\begin{think}[常見誤解：「$1^2 + 2^2 + \cdots + n^2 = (1 + 2 + \cdots + n)^2$。」]
+  試 $n = 2$：左邊 $1 + 4 = 5$，右邊 $(1 + 2)^2 = 9$。不相等（\S\ref{sec:chii-sigma} 已提過：$\sum$ 不能把平方拆開）。
+  有趣的是，\textbf{立方}和真的有這樣的關係：$1^3 + 2^3 + \cdots + n^3 = (1 + 2 + \cdots + n)^2$，例如 $1 + 8 = 9 = 3^2$。
+  習題會用它求 $y = x^3$ 下的面積。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{積分符號 $\int_a^b f(x)\,\dd x$：每一部分的意思}
+\label{sec:chii-notation}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  到目前為止，每次提到曲線下的面積，都要寫出式 \eqref{eq:chii-area-def} 那一長串「取極限、求和」的式子。
+  這個「切碎、加起來、取極限」的過程在物理中出現得太頻繁了，值得擁有自己的符號。
+  這一節介紹\textbf{積分符號} $\int$，並逐一解釋它的每一個部分——
+  你會發現，它其實就是把 $\sum$ 的式子「改寫」一次，每一部分都有清楚的來歷。
+\end{bridge}
+
+\subsection{定義：定積分}
+
+\begin{definition}[定積分]
+  函數 $f$ 由 $a$ 到 $b$ 的\kw{定積分}{definite integral}是
+  \begin{equation}
+    \int_a^b f(x)\,\dd x = \lim_{n \to \infty} \sum_{k=1}^{n} f(x_k)\,\Delta x
+    \label{eq:chii-integral}
+  \end{equation}
+  讀作「\textbf{$f(x)$ 由 $a$ 到 $b$ 對 $x$ 的積分}」。當 $f(x) \ge 0$ 時，它就是 $f$ 的圖像下方由 $a$ 到 $b$ 的面積。
+\end{definition}
+
+\begin{symlist}
+  \int & \kw{積分號}{integral sign}：一個拉長了的 S，代表 \textit{summa}（拉丁文「總和」）。它對應右邊的 $\sum$ 加上 $\lim$：「把無限多個無限細的部分加起來」。 \\
+  a & \kw{積分下限}{lower limit of integration}：由哪裡開始加，對應最左邊的 $x_0 = a$。 \\
+  b & \kw{積分上限}{upper limit of integration}：加到哪裡為止，對應最右邊的 $x_n = b$。 \\
+  f(x) & \kw{被積函數}{integrand}：「要加起來的東西」，對應每個長方形的高 $f(x_k)$。 \\
+  \dd x & 對應每段的寬度 $\Delta x$，代表「無限細的一小段 $x$」。它同時告訴我們：\textbf{對哪一個變數切碎}。 \\
+  f(x)\,\dd x & 對應一個無限細的長方形的面積 $f(x_k)\,\Delta x$。 \\
+  x & \kw{積分變數}{variable of integration}：在積分內部由 $a$ 掃到 $b$ 的變數，和 $\sum$ 的計數器 $k$ 一樣是「啞變數」。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 左：積分
+  \node[font=\Huge] (int) at (0,0) {$\displaystyle\int_{a}^{b}$};
+  \node[font=\Huge, anchor=west] (fx) at (0.75,0) {$f(x)$};
+  \node[font=\Huge, anchor=west] (dx) at (2.45,0) {$\dd x$};
+  \draw[<-, qmorange, thick] (-0.1,0.3) -- (-1.6,0.9) node[left, font=\small, text=black, align=right] {① 拉長的 S：\\「加起來」};
+  \draw[<-, qmblue, thick] (0.25,1.05) -- (0.9,1.9) node[above, font=\small, text=black] {② 上限 $b$：加到這裡};
+  \draw[<-, qmblue, thick] (-0.3,-1.05) -- (-1.4,-1.7) node[left, font=\small, text=black] {③ 下限 $a$：由這裡開始};
+  \draw[<-, qmteal, thick] (1.6,-0.5) -- (1.6,-1.7) node[below, font=\small, text=black, align=center] {④ 被積函數：\\長方形的高};
+  \draw[<-, qmred, thick] (3.05,-0.45) -- (3.8,-1.3) node[below, font=\small, text=black, align=center] {⑤ 無限細的寬，\\對 $x$ 切碎};
+  % 對應
+  \node[font=\Large] at (5.1,0) {$\longleftrightarrow$};
+  \node[font=\Large, anchor=west] (sum) at (5.9,0) {$\displaystyle\lim_{n \to \infty}\sum_{k=1}^{n}\ f(x_k)\ \Delta x$};
+  \node[font=\small, align=center, text=qmgray] at (8.2,1.5) {⑥ 對應的黎曼和};
+\end{tikzpicture}
+\caption{積分符號的解剖圖。① $\int$ 是拉長的 S，對應右邊的 $\lim \sum$；② 上限 $b$ 和 ③ 下限 $a$ 對應區間的兩端；
+④ 被積函數 $f(x)$ 對應長方形的高 $f(x_k)$；⑤ $\dd x$ 對應長方形的寬 $\Delta x$，並指出積分變數是 $x$。
+⑥ 左右兩邊逐一對應：$\sum \to \int$，$f(x_k) \to f(x)$，$\Delta x \to \dd x$。}
+\label{fig:chii-int-anatomy}
+\end{figure}
+
+\subsection{逐一解釋每一部分}
+
+\textbf{① 積分號 $\int$。}它是德國數學家\textbf{萊布尼茲}（G.\,W.\ Leibniz，1646--1716）發明的。
+在拉丁文裡，「總和」是 \textit{summa}；當時手寫的長 s 形狀就像 $\int$。所以 $\int$ 的意思就是「總和」——
+和 $\sum$ 一樣，只是 $\sum$ 加的是有限多個分開的項，$\int$ 加的是「連續地、無限細地切開」的部分。
+
+\begin{history}[萊布尼茲的符號]
+  萊布尼茲非常重視符號設計，他相信好的符號能「代替思考」。在 1675 年的手稿中，他開始用拉長的 S 表示「總和」，
+  並用 $\dd$（取自拉丁文 \textit{differentia}，「差」）表示無限小的差。第 4、5 章的 $\frac{\dd y}{\dd x}$ 和本章的 $\int f(x)\,\dd x$，
+  都是他的設計，沿用至今已超過三百年。牛頓也獨立發明了微積分，但用的是另一套符號（例如第 5 章提過的 $\dot{x}$）。
+\end{history}
+
+\textbf{②③ 上限和下限。}它們告訴我們「由哪裡加到哪裡」。例如 $\int_0^{10}$ 表示由 0 加到 10。
+這和 $\sum_{k=1}^{n}$ 的起點、終點完全對應，只是現在的起點和終點是\textbf{區間的端點}（例如時刻），
+而不是計數器的整數值。
+
+\textbf{④ 被積函數 $f(x)$。}這是每一點上「要累積的量」：跑車例子中是速度 $0.3t^2$，
+用電例子中是功率。它就是長方形的\textbf{高}。
+
+\textbf{⑤ $\dd x$。}這是最容易誤解的部分。
+\begin{itemize}
+  \item $\dd x$ \textbf{不是}「$\dd$ 乘 $x$」。它是一個整體的符號，就像第 4 章的 $\Delta x$ 是一個整體一樣。
+  \item 它代表「一小段 $x$」——長方形的\textbf{寬}。在黎曼和裡寬是 $\Delta x$（一個有限的小數），
+        取極限後寫成 $\dd x$，提醒我們寬度已經「無限細」。
+  \item 它告訴我們\textbf{積分變數是誰}。$\int_0^{10} 0.3t^2\,\dd t$ 的 $\dd t$ 說：沿著時間 $t$ 切碎。
+        如果式子裡有幾個字母，$\dd$ 後面的那個才是積分變數，其他都當作常數。
+  \item 它帶著\textbf{單位}。$\dd t$ 的單位是 s，所以 $\int v\,\dd t$ 的單位是 $\si{\metre\per\second} \times \mathrm{s} = \mathrm{m}$。
+\end{itemize}
+
+\textbf{積分變數是啞變數。}$\int_0^1 x^2\,\dd x$、$\int_0^1 t^2\,\dd t$、$\int_0^1 u^2\,\dd u$ 都等於 $\frac{1}{3}$。
+積分變數只在積分裡面使用，算完就消失——答案只和上下限、被積函數的「形狀」有關。
+
+\subsection{翻譯表：由 $\sum$ 到 $\int$}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+黎曼和（有限多個長方形） & 積分（極限） & 意思 \\
+\midrule
+$\sum_{k=1}^{n}$ & $\int_a^b$ & 把所有部分加起來 \\
+$k$ 由 1 數到 $n$ & $x$ 由 $a$ 連續地掃到 $b$ & 走遍整個區間 \\
+$f(x_k)$ & $f(x)$ & 每一部分的高 \\
+$\Delta x = \frac{b - a}{n}$ & $\dd x$ & 每一部分的寬（無限細） \\
+$f(x_k)\,\Delta x$ & $f(x)\,\dd x$ & 每一部分的面積 \\
+近似值（和 $n$ 有關） & 準確值（和 $n$ 無關） & 取極限 $n \to \infty$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{keyidea}[怎樣讀懂一個積分]
+  看見 $\int_a^b f(x)\,\dd x$，就在心裡把它翻譯成：
+  「沿著 $x$ 由 $a$ 走到 $b$，把每一小段的『$f(x)$ × 小段寬度』全部加起來。」
+  在物理裡，它幾乎總是在回答一個問題：\textbf{「每一小段貢獻一點點，全部加起來是多少？」}
+\end{keyidea}
+
+\subsection{用新符號重寫已知的結果}
+
+前幾節的結果，用積分符號寫出來是：
+\begin{align}
+  \int_0^{5} 3\,\dd x &= 15 \label{eq:chii-ex-const}\\
+  \int_0^{4} x\,\dd x &= 8 \label{eq:chii-ex-x}\\
+  \int_0^{b} x^2\,\dd x &= \frac{b^3}{3} \label{eq:chii-ex-x2}\\
+  \int_0^{10} 0.3\,t^2\,\dd t &= 100 \label{eq:chii-ex-car}
+\end{align}
+
+\begin{symlist}
+  \text{式 \eqref{eq:chii-ex-const}} & 常數函數 3 由 0 到 5：高 3、寬 5 的長方形，面積 15。 \\
+  \text{式 \eqref{eq:chii-ex-x}} & $y = x$ 由 0 到 4：\S\ref{sec:chii-limit} 用黎曼和算出的三角形面積。 \\
+  \text{式 \eqref{eq:chii-ex-x2}} & $y = x^2$ 由 0 到 $b$：\S\ref{sec:chii-parabola} 的阿基米德結果，$b$ 是任意正數。 \\
+  \text{式 \eqref{eq:chii-ex-car}} & 跑車首 10 秒走過的距離（m）：被積函數是速度 $0.3t^2$（$\si{\metre\per\second}$），積分變數是時間 $t$（s）。
+\end{symlist}
+
+一般地，常數函數 $c$ 由 $a$ 到 $b$ 的積分是高 $c$、寬 $b - a$ 的長方形：
+$\int_a^b c\,\dd x = c\,(b - a)$。
+
+\subsection{三條基本性質}
+
+積分是黎曼和的極限，而黎曼和就是 $\sum$，所以 \S\ref{sec:chii-sigma} 的 $\sum$ 規則直接變成積分的規則：
+
+\begin{align}
+  \int_a^b c\,f(x)\,\dd x &= c\int_a^b f(x)\,\dd x \label{eq:chii-int-const}\\
+  \int_a^b \big[f(x) + g(x)\big]\,\dd x &= \int_a^b f(x)\,\dd x + \int_a^b g(x)\,\dd x \label{eq:chii-int-add}\\
+  \int_a^b f(x)\,\dd x + \int_b^c f(x)\,\dd x &= \int_a^c f(x)\,\dd x \label{eq:chii-int-split}
+\end{align}
+
+\begin{symlist}
+  c & 式 \eqref{eq:chii-int-const} 中是一個常數（不隨 $x$ 改變）；式 \eqref{eq:chii-int-split} 中是第三個端點（$a < b < c$）。 \\
+  f,\ g & 兩個函數。 \\
+  \text{式 \eqref{eq:chii-int-const}} & 每個長方形的高都乘上 $c$，總面積也乘上 $c$（對應 $\sum$ 的式 \eqref{eq:chii-sigma-const}）。 \\
+  \text{式 \eqref{eq:chii-int-add}} & 兩個函數相加，每個長方形的高是兩個高之和，可以分開算再相加（對應式 \eqref{eq:chii-sigma-add}）。 \\
+  \text{式 \eqref{eq:chii-int-split}} & 由 $a$ 到 $b$ 的面積加上由 $b$ 到 $c$ 的面積，等於由 $a$ 到 $c$ 的面積——面積可以分塊計算（圖 \ref{fig:chii-additive}）。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=2.4cm, y=0.8cm, >=Stealth]
+  \fill[qmblue!20, domain=0:1, samples=40] (0,0) -- plot (\x, {\x*\x}) -- (1,0) -- cycle;
+  \fill[qmorange!25, domain=1:2, samples=40] (1,0) -- plot (\x, {\x*\x}) -- (2,0) -- cycle;
+  \draw[very thick, qmblue!70!black, domain=0:2.2, samples=60] plot (\x, {\x*\x});
+  \draw[->, thick] (0,0) -- (2.5,0) node[right, font=\small] {$x$};
+  \draw[->, thick] (0,0) -- (0,5.6) node[above, font=\small] {$y$};
+  \draw[dashed] (1,0) -- (1,1) (2,0) -- (2,4);
+  \foreach \x in {0,1,2} \node[below, font=\scriptsize] at (\x,0) {\x};
+  \node[font=\scriptsize] at (0.72,0.17) {①};
+  \node[font=\scriptsize] at (1.6,1.0) {②};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (2.25,4.6) {$y = x^2$};
+  \node[font=\small, anchor=west, align=left] at (2.9,3.6)  {① $\displaystyle\int_0^1 x^2\,\dd x = \frac{1}{3}$};
+  \node[font=\small, anchor=west, align=left] at (2.9,2.0) {② $\displaystyle\int_1^2 x^2\,\dd x = \frac{7}{3}$};
+  \node[font=\small, anchor=west, align=left] at (2.9,0.4) {③ 合起來 $\displaystyle\int_0^2 x^2\,\dd x = \frac{1}{3} + \frac{7}{3} = \frac{8}{3}$};
+\end{tikzpicture}
+\caption{面積可以分塊計算（式 \eqref{eq:chii-int-split}）。① 藍色：由 0 到 1 的面積 $\frac{1}{3}$；
+② 橙色：由 1 到 2 的面積 $\frac{7}{3}$；③ 兩塊合起來就是由 0 到 2 的面積 $\frac{8}{3} = \frac{2^3}{3}$，和阿基米德公式一致。
+反過來，已知 ③ 和 ①，就能求出 ②：下面例題 (b) 正是這樣做。}
+\label{fig:chii-additive}
+\end{figure}
+
+\begin{example}[用性質計算]
+  計算 (a) $\int_0^3 (2x^2 + 5)\,\dd x$；(b) $\int_1^3 x^2\,\dd x$。
+\end{example}
+\begin{solution}
+  (a) 用式 \eqref{eq:chii-int-add} 拆成兩個積分，再用式 \eqref{eq:chii-int-const} 把 2 提出來：
+  \[
+    \int_0^3 (2x^2 + 5)\,\dd x = 2\int_0^3 x^2\,\dd x + \int_0^3 5\,\dd x = 2 \times \frac{3^3}{3} + 5 \times 3 = 18 + 15 = 33.
+  \]
+  第一個積分用阿基米德公式 \eqref{eq:chii-ex-x2}（$b = 3$）；第二個是高 5、寬 3 的長方形。
+
+  (b) 由式 \eqref{eq:chii-int-split}，$\int_0^1 + \int_1^3 = \int_0^3$，所以
+  \[
+    \int_1^3 x^2\,\dd x = \int_0^3 x^2\,\dd x - \int_0^1 x^2\,\dd x = \frac{27}{3} - \frac{1}{3} = \frac{26}{3} \approx 8.67.
+  \]
+  合理性：在 $[1, 3]$ 上 $x^2$ 介於 1 和 9 之間，寬 2，面積應在 $2$ 和 $18$ 之間。\ensuremath{\checkmark}
+\end{solution}
+
+\begin{example}[積分的單位]
+  水龍頭的流量是 $r(t)$（單位 $\si{\litre\per\minute}$），$t$ 以分鐘計。$\int_0^{5} r(t)\,\dd t$ 代表什麼？單位是什麼？
+  如果流量固定是 $12\ \si{\litre\per\minute}$，它等於多少？
+\end{example}
+\begin{solution}
+  被積函數 $r(t)$ 是「每分鐘流出多少公升」，$\dd t$ 是「一小段時間」（分鐘）。每一小段的 $r(t)\,\dd t$ 是那一小段時間流出的水量，
+  單位 $\si{\litre\per\minute} \times \mathrm{min} = \mathrm{L}$。加起來：$\int_0^5 r(t)\,\dd t$ 是\textbf{首 5 分鐘流出的總水量}，單位是公升。
+  流量固定時，它是長方形：$12 \times 5 = 60\ \mathrm{L}$。
+  \textbf{規則：積分的單位＝被積函數的單位 × 積分變數的單位。}
+\end{solution}
+
+\conceptcard{定積分}{definite integral}
+{$\int_a^b f(x)\,\dd x$：把區間 $[a, b]$ 切成無限多個無限細的小段，把每段的「$f(x)$ × 寬度」加起來所得的極限。$f \ge 0$ 時是曲線下的面積。}
+{$\int_0^4 x\,\dd x = 8$；$\int_0^1 x^2\,\dd x = \frac{1}{3}$；$\int_0^{10} 0.3t^2\,\dd t = 100$（跑車首 10 秒走 100 m）。}
+{總距離 $\int v\,\dd t$；總能量 $\int P\,\dd t$（電費）；總電荷 $\int I\,\dd t$（冊D）；總質量 $\int \rho\,\dd V$（第 10 章）；
+ 變力做的功 $\int F\,\dd x$（第 8 章、冊B）。物理中幾乎每一個「總量」都是一個積分。}
+{積分像\textbf{把一整條香腸切成薄片再稱重}：每一片的重量是「那一片的粗細 × 厚度」（$f(x)\,\dd x$），
+ 切得越薄越準，所有薄片的重量加起來就是整條香腸的重量（$\int$）。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}積分符號把「累積」這個概念濃縮成一個符號，讓物理定律可以寫得簡潔而準確。
+例如「位移等於速度對時間的累積」寫成 $\int_{t_1}^{t_2} v(t)\,\dd t$；「電池放出的總電荷」寫成 $\int I(t)\,\dd t$。
+這個符號也提醒我們積分的本質：\textbf{很多很小的貢獻加起來}。
+
+\medskip
+\textbf{接近這個理想的例子：}速度、功率等隨時間\textbf{連續}變化的量，積分完美地描述它們的累積。
+
+\textbf{偏離這個理想的例子：}本質上是「一顆一顆」分開的量，例如課室裡的學生人數、一次擲骰的結果。
+它們應該用 $\sum$ 加起來，而不是 $\int$。（不過，當顆粒極多、極小時——例如一杯水裡的水分子——
+物理學家常常把它們「抹平」成連續的密度，改用積分。）
+
+\textbf{科技應用：}工程和科學軟體（試算表、繪圖計算機、程式庫）都內建計算積分的功能，
+背後做的仍然是「切碎、加起來」。
+\end{physmeaning}
+
+\begin{simplebox}
+  $\int_a^b f(x)\,\dd x$ 只是「$\lim \sum f(x_k)\,\Delta x$」的簡寫：$\int$ 是「加起來」，$a$ 和 $b$ 是起點和終點，
+  $f(x)$ 是每一小片的高度，$\dd x$ 是每一小片（無限細）的寬度。讀的時候就說：「$f$ 由 $a$ 累積到 $b$。」
+\end{simplebox}
+
+\begin{think}[常見誤解：「$\dd x$ 只是裝飾，可以不寫。」]
+  不可以。$\dd x$ 有三個作用：（1）它代表寬度，沒有它，$f(x)$ 只是一堆高度，加起來沒有意義
+  （就像只知道時薪、不知道工作時數，算不出工資）；（2）它指明積分變數，
+  例如 $\int_0^1 a\,t\,\dd t$ 裡 $t$ 是變數、$a$ 是常數；如果寫成 $\dd a$，意思就完全不同；
+  （3）它帶來單位。
+\end{think}
+
+\begin{think}[常見誤解：「積分就是面積，所以積分的單位永遠是平方公尺。」]
+  積分是「被積函數 × 小段寬度」的累積，單位是兩者單位的乘積。速度對時間積分，單位是公尺；
+  功率（W）對時間（s）積分，單位是焦耳；只有當兩個軸都是長度時，積分的單位才是面積單位。
+  「面積」只是幫助我們想像的圖像，不是積分的全部意義。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{面積的正負：倒車、位移與路程}
+\label{sec:chii-sign}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  到目前為止，所有的圖像都在橫軸\textbf{上方}：速度都是正的，車子一直向前走。
+  但車子也會倒車，電梯也會向下，電池也會由充電變成放電。這時速度（或電流、功率）是\textbf{負數}，
+  圖像跑到橫軸\textbf{下方}。這一節回答：\textbf{橫軸下方的「面積」該怎樣算？它在物理上代表什麼？}
+\end{bridge}
+
+\subsection{速度的正負號}
+
+在物理中，速度不只有大小，還有\textbf{方向}。沿一條直線運動時，我們先約定一個「正方向」（例如向東、向上），
+然後：
+\begin{itemize}
+  \item 向正方向走，速度是\textbf{正}的；
+  \item 向反方向走，速度是\textbf{負}的；
+  \item 停著不動，速度是 0。
+\end{itemize}
+例如電梯以「向上為正」：以 $2\ \si{\metre\per\second}$ 上升時 $v = +2$，以 $3\ \si{\metre\per\second}$ 下降時 $v = -3$。
+
+\subsection{一個先向前、再倒車的例子}
+
+一輛車在一條直路上，速度是
+\[
+  v(t) = 4 - 2t \qquad (0 \le t \le 4,\ v \text{ 以 } \si{\metre\per\second}\text{、} t \text{ 以 s 計}).
+\]
+代入幾個時刻：$v(0) = 4$，$v(1) = 2$，$v(2) = 0$，$v(3) = -2$，$v(4) = -4$。
+所以車子先向前走、逐漸減慢，在 $t = 2$ 時停下，然後\textbf{倒車}，越退越快（圖 \ref{fig:chii-signed}）。
+
+\begin{itemize}
+  \item 首 2 秒（向前）：圖像在橫軸上方，是一個底 2、高 4 的三角形，面積 $\frac{1}{2} \times 2 \times 4 = 4$。車子\textbf{向前}走了 $4\ \mathrm{m}$。
+  \item 後 2 秒（倒車）：圖像在橫軸下方，同樣是底 2、「高」4 的三角形。車子\textbf{向後}退了 $4\ \mathrm{m}$。
+\end{itemize}
+4 秒後，車子在哪裡？向前 4 m、再向後 4 m——\textbf{回到了起點}！
+如果把橫軸下方的面積算成\textbf{負數}，那麼「總面積」$= 4 + (-4) = 0$，正好就是車子位置的淨變化。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x=1.35cm, y=0.55cm]
+  \fill[qmblue!20] (0,0) -- (0,4) -- (2,0) -- cycle;
+  \fill[qmred!20] (2,0) -- (4,-4) -- (4,0) -- cycle;
+  \draw[very thick, qmblue!70!black] (0,4) -- (4.3,-4.6);
+  \draw[->, thick] (0,0) -- (4.8,0) node[right, font=\small] {$t$ (s)};
+  \draw[->, thick] (0,-5.5) -- (0,5.8) node[above, font=\small] {$v$ ($\si{\metre\per\second}$)};
+  \foreach \x in {1,2,3,4} \draw (\x,0.15) -- (\x,-0.15);
+  \foreach \x in {1,3,4} \node[below, font=\scriptsize] at (\x,-0.15) {\x};
+  \node[above right, font=\scriptsize] at (2,0.05) {2};
+  \foreach \y in {-4,-2,2,4} \draw (0.05,\y) -- (-0.05,\y) node[left, font=\scriptsize] {$\y$};
+  \draw[dashed] (4,0) -- (4,-4);
+  \node[font=\small, align=center] at (0.62,1.25) {①\\$+4$};
+  \node[font=\small, align=center] at (3.38,-1.25) {②\\$-4$};
+  \node[font=\scriptsize, anchor=west, align=left] at (5.6,3.2) {① 橫軸上方：向前走 $4\ \mathrm{m}$，算作 $+4$};
+  \node[font=\scriptsize, anchor=west, align=left] at (5.6,1.6) {② 橫軸下方：倒車 $4\ \mathrm{m}$，算作 $-4$};
+  \node[font=\scriptsize, anchor=west, align=left] at (5.6,0.0) {③ 位移（淨變化）$= (+4) + (-4) = 0$};
+  \node[font=\scriptsize, anchor=west, align=left] at (5.6,-1.6) {④ 路程（總共走了多遠）$= 4 + 4 = 8\ \mathrm{m}$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (2.7,-4.3) {$v = 4 - 2t$};
+\end{tikzpicture}
+\caption{先向前、再倒車的車子。① 首 2 秒速度為正，圖像在橫軸上方，面積算作 $+4$；
+② 後 2 秒速度為負，圖像在橫軸下方，面積算作 $-4$。③ 兩者相加是 0：車子回到起點（位移為 0）；
+④ 但車子的輪子實際轉過了 $8\ \mathrm{m}$ 的路（路程為 8 m）。}
+\label{fig:chii-signed}
+\end{figure}
+
+\subsection{為什麼下方的面積自動是負的？}
+
+這不是一條另外規定的規則，而是積分的定義 \eqref{eq:chii-integral} \textbf{自動}給出的結果。
+黎曼和的每一項是 $f(x_k)\,\Delta x$：寬度 $\Delta x$ 永遠是正的，而高度 $f(x_k)$ 在圖像低於橫軸時是\textbf{負數}，
+所以那個長方形的貢獻是負的。以倒車的 2 秒為例：每一小段時間 $\Delta t$ 裡，車子向後退了約 $|v|\,\Delta t$，
+而 $v\,\Delta t$ 是負數，正好表示「向後」。積分不需要任何修改，就「懂得」分辨前進和後退。
+
+\begin{keyidea}[有正負號的面積]
+  \[
+    \int_a^b f(x)\,\dd x = (\text{橫軸上方的面積}) - (\text{橫軸下方的面積}).
+  \]
+  這稱為\kw{有號面積}{signed area}。當 $f$ 是速度時，它等於\kw{位移}{displacement}（位置的淨變化，有正負）；
+  而\kw{路程}{distance travelled}（實際走過的總長度，永遠不是負數）等於\textbf{兩部分面積都當作正數}相加。
+\end{keyidea}
+
+\begin{mathnote}[位移和路程的分別]
+  \textbf{位移}：終點位置減起點位置，可正可負可為零。向前 4 m 再退回 4 m，位移是 0。
+  \par\textbf{路程}：實際走過的長度，把每一段都當作正數加起來。同一個例子，路程是 8 m。
+  \par 汽車的里程錶記錄的是\textbf{路程}（倒車時里程錶也會增加）；GPS 上「離出發點多遠」看的是\textbf{位移}。
+  只有當物體一直朝同一個方向走時，兩者才相等。
+\end{mathnote}
+
+\subsection{更多例子}
+
+\begin{example}[電梯]
+  一座電梯（向上為正）首 10 s 以 $2\ \si{\metre\per\second}$ 上升，停 5 s，再以 $3\ \si{\metre\per\second}$ 下降 4 s。
+  求電梯的位移和路程。
+\end{example}
+\begin{solution}
+  $v$--$t$ 圖是三段水平線：$+2$（10 s）、$0$（5 s）、$-3$（4 s）。有號面積：
+  \[
+    \text{位移} = (+2) \times 10 + 0 \times 5 + (-3) \times 4 = 20 + 0 - 12 = 8\ \mathrm{m}.
+  \]
+  電梯最後比出發時\textbf{高} 8 m（大約上升了兩三層樓）。路程把每段當作正數：
+  \[
+    \text{路程} = 2 \times 10 + 0 + 3 \times 4 = 20 + 12 = 32\ \mathrm{m}.
+  \]
+  電梯實際上移動了 32 m：先上 20 m，再下 12 m。
+\end{solution}
+
+\begin{example}[對稱帶來的零]
+  不用計算，求 (a) $\int_{-2}^{2} x\,\dd x$；(b) $\int_{-1}^{1} x^3\,\dd x$。再求 (c) $\int_{-1}^{2} x\,\dd x$。
+\end{example}
+\begin{solution}
+  (a) $y = x$ 在 $[-2, 0]$ 是橫軸下方的三角形（面積 $\frac{1}{2} \times 2 \times 2 = 2$，算作 $-2$），
+  在 $[0, 2]$ 是橫軸上方大小完全相同的三角形（$+2$）。兩者抵消：$\int_{-2}^{2} x\,\dd x = 0$。
+
+  (b) $y = x^3$ 滿足 $(-x)^3 = -x^3$：把圖像繞原點轉半圈，會和自己重合。所以橫軸下方（$x < 0$）的部分和上方（$x > 0$）的部分
+  形狀一模一樣、面積相等，一正一負抵消：$\int_{-1}^{1} x^3\,\dd x = 0$。
+
+  (c) 下方的三角形在 $[-1, 0]$，面積 $\frac{1}{2} \times 1 \times 1 = \frac{1}{2}$，算作 $-\frac{1}{2}$；
+  上方的三角形在 $[0, 2]$，面積 $\frac{1}{2} \times 2 \times 2 = 2$。有號面積 $= 2 - \frac{1}{2} = \frac{3}{2}$。
+\end{solution}
+
+同樣的推理說明：$\sin x$ 由 $0$ 到 $2\pi$ 的積分是 0。第 2 章的正弦曲線在 $[0, \pi]$ 高於橫軸，
+在 $[\pi, 2\pi]$ 低於橫軸，兩個「拱」形狀相同、一正一負（圖 \ref{fig:chii-sine}）。
+這在物理中很重要：交流電的電流按正弦變化，一個完整週期內，電流向一邊流的電荷和向另一邊流的電荷一樣多，
+\textbf{淨}電荷為零——但電線照樣會發熱、電燈照樣會亮，因為那些效果不依賴電流的方向。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x=1.3cm, y=1.1cm]
+  \fill[qmblue!20, domain=0:pi, samples=50] (0,0) -- plot (\x, {sin(\x r)}) -- (pi,0) -- cycle;
+  \fill[qmred!20, domain=pi:2*pi, samples=50] (pi,0) -- plot (\x, {sin(\x r)}) -- (2*pi,0) -- cycle;
+  \draw[very thick, qmblue!70!black, domain=0:6.6, samples=100] plot (\x, {sin(\x r)});
+  \draw[->, thick] (0,0) -- (7.0,0) node[right, font=\small] {$x$};
+  \draw[->, thick] (0,-1.4) -- (0,1.5) node[above, font=\small] {$y$};
+  \node[below, font=\scriptsize] at (pi,-0.05) {$\pi$};
+  \node[above, font=\scriptsize] at (2*pi,0.05) {$2\pi$};
+  \foreach \y in {-1,1} \draw (0.05,\y) -- (-0.05,\y) node[left, font=\scriptsize] {$\y$};
+  \node[font=\small] at (pi/2,0.45) {① $+$};
+  \node[font=\small] at (3*pi/2,-0.45) {② $-$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (2.2,1.3) {$y = \sin x$};
+\end{tikzpicture}
+\caption{正弦曲線一個週期內的有號面積。① 在 $[0, \pi]$，圖像在橫軸上方，面積算作正；
+② 在 $[\pi, 2\pi]$，形狀相同的拱在橫軸下方，面積算作負。兩者抵消，所以 $\int_0^{2\pi} \sin x\,\dd x = 0$。
+（每一個拱的面積是多少，要等 \S\ref{sec:chii-connection} 的方法才容易算出。）}
+\label{fig:chii-sine}
+\end{figure}
+
+\conceptcard{有號面積}{signed area}
+{定積分 $\int_a^b f(x)\,\dd x$ 把橫軸上方的面積算作正、下方的面積算作負，結果是「上方減下方」。}
+{$v = 4 - 2t$ 由 0 到 4：$(+4) + (-4) = 0$；電梯：$20 - 12 = 8\ \mathrm{m}$；$\int_{-1}^{2} x\,\dd x = \frac{3}{2}$；$\int_0^{2\pi}\sin x\,\dd x = 0$。}
+{水塘的「流入率減流出率」對時間積分得到蓄水量的淨變化；電池電流（充電為正、放電為負）對時間積分得到電量的淨變化；
+ 銀行帳戶的存款（正）和提款（負）累積起來得到結餘的變化。}
+{有號面積像\textbf{銀行存摺}：存款記正數，提款記負數，把所有記錄加起來就是結餘的淨變化。
+ 存 100 元再提 100 元，結餘不變（位移為 0），但你經手了 200 元（路程為 200）。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理中大量的量有方向或正負：速度、電流、力、熱量的流入和流出。
+積分自動把正負考慮進去，給出\textbf{淨}效果。這讓我們可以用一條公式同時處理前進和後退、充電和放電，
+不必分開討論。
+
+\medskip
+\textbf{接近這個理想的例子：}直線上來回運動的物體（彈簧振動、鐘擺的擺錘沿弧線），
+一個完整週期後回到原處，速度的積分（位移）是零。
+
+\textbf{需要小心的例子：}計算\textbf{路程}、總消耗的燃料、電線發出的總熱量時，負的部分\textbf{不能}抵消正的部分——
+必須先把負的部分翻成正的（取絕對值）再積分。直接積分會得到錯誤的「0」。
+
+\textbf{科技應用：}手機的電量管理晶片持續累積「流入電流減流出電流」，估計電池還剩多少電——這就是對有正負號的電流做積分。
+\end{physmeaning}
+
+\begin{simplebox}
+  圖像在橫軸上方，積分算正；在橫軸下方，積分算負。對速度來說，正代表向前、負代表向後，
+  所以積分給出「最後離起點多遠、在哪一邊」（位移），而不是「總共跑了多少路」（路程）。
+  要求路程，就要把下方的部分也當作正數。
+\end{simplebox}
+
+\begin{think}[常見誤解：「面積不可能是負數，所以積分一定是正的。」]
+  幾何上的面積確實不是負數。但\textbf{定積分}不是單純的幾何面積，而是黎曼和的極限；
+  黎曼和中 $f(x_k)$ 可以是負的，所以積分可以是負數或零。$\int_0^4 (4 - 2t)\,\dd t = 0$，
+  而圖上明明有兩塊面積——這正是「有號」的意思。說「曲線下的面積」時，要記得它其實是\textbf{有號}面積。
+\end{think}
+
+\begin{think}[常見誤解：「積分等於 0，表示那段時間什麼都沒發生。」]
+  不對。倒車的例子中積分是 0，但車子開了 8 m 的路，燒了汽油，輪胎也磨損了。
+  積分為 0 只表示\textbf{淨}效果為零（回到原處），不表示過程中沒有變化。
+  就像一天內存款後又全數提走，結餘沒變，但確實發生了兩筆交易。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{反過來微分：由速度求位置}
+\label{sec:chii-antideriv}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  前幾節用「長方形 + $\sum$ + 極限」求面積，方法可靠，但很辛苦：為了 $x^2$ 下的面積，我們需要平方和公式和一整頁的推導。
+  $x^3$ 需要立方和公式，$x^{10}$ 呢？$\sqrt{x}$ 呢？每換一個函數就要重新發明一條求和公式，這條路走不遠。
+  這一節換一條完全不同的路。第 4、5 章說過：速度是位置的\textbf{導數}。那麼，已知速度求位置，
+  不就是把微分\textbf{反過來}做嗎？這一節回答：\textbf{「反過來微分」是什麼意思？它的答案是唯一的嗎？}
+\end{bridge}
+
+\subsection{一個猜謎遊戲}
+
+先玩一個遊戲。我心裡想了一個函數 $F(x)$，只告訴你它的導數：
+\[
+  F'(x) = 2x.
+\]
+$F(x)$ 是什麼？
+
+回想第 4 章：$x^2$ 的導數是 $2x$。所以 $F(x) = x^2$ 是一個答案。還有別的嗎？
+$x^2 + 5$ 的導數也是 $2x$（常數 5 的導數是 0）；$x^2 - 3$、$x^2 + 100$、$x^2 + \pi$ 也都是。
+\textbf{答案有無限多個}，它們都長成「$x^2$ 加一個常數」的樣子。
+
+再來幾題：
+\begin{itemize}
+  \item $F'(x) = 3$：什麼函數的斜率處處是 3？直線 $3x$，或 $3x + 7$，或 $3x$ 加任何常數。
+  \item $F'(x) = 3x^2$：$x^3$ 的導數是 $3x^2$，所以 $F(x) = x^3 + (\text{常數})$。
+  \item $F'(x) = \cos x$：第 5 章的導數表說 $\sin x$ 的導數是 $\cos x$，所以 $F(x) = \sin x + (\text{常數})$。
+\end{itemize}
+這種「已知導數，找原來的函數」的運算，就是本節的主角。
+
+\subsection{物理的動機：由速度求位置}
+
+在物理中，這個遊戲是一個真實的問題。第 4、5 章說：如果位置是 $x(t)$，速度就是 $v(t) = \frac{\dd x}{\dd t}$。
+反過來，如果只知道速度 $v(t)$，想知道位置 $x(t)$，就要找一個函數，它的導數是 $v(t)$。
+
+\begin{itemize}
+  \item \textbf{等速}：$v = 3\ \si{\metre\per\second}$。什麼函數的導數是 3？$x(t) = 3t + C$。
+        這正是等速運動的「位置＝起點 + 速度 × 時間」，其中 $C$ 是出發時的位置。
+  \item \textbf{均勻加速}：\S\ref{sec:chii-rect} 的港鐵列車，$v = t$。什麼函數的導數是 $t$？
+        $t^2$ 的導數是 $2t$，太大了一倍，所以試 $\frac{1}{2}t^2$：它的導數是 $\frac{1}{2} \times 2t = t$。\ensuremath{\checkmark}
+        於是 $x(t) = \frac{1}{2}t^2 + C$。$t = 20$ 時，列車離起點 $\frac{1}{2} \times 400 = 200\ \mathrm{m}$——
+        和 \S\ref{sec:chii-rect} 用三角形面積算出的一樣！
+  \item \textbf{跑車}：$v = 0.3\,t^2$。$t^3$ 的導數是 $3t^2$；要得到 $0.3t^2$，乘上 $0.1$：$(0.1\,t^3)' = 0.3\,t^2$。\ensuremath{\checkmark}
+        所以 $x(t) = 0.1\,t^3 + C$。$t = 10$ 時離起點 $0.1 \times 1000 = 100\ \mathrm{m}$——
+        又和 \S\ref{sec:chii-parabola} 辛辛苦苦用阿基米德方法算出的 100 m 一樣！
+\end{itemize}
+兩次「巧合」了。先記住這個觀察，\S\ref{sec:chii-connection} 會解釋為什麼這不是巧合。
+
+\subsection{定義：反導數}
+
+\begin{definition}[反導數]
+  如果函數 $F$ 的導數等於 $f$，即
+  \begin{equation}
+    F'(x) = f(x) \qquad (\text{對區間內每一個 } x)
+    \label{eq:chii-antideriv}
+  \end{equation}
+  就說 $F$ 是 $f$ 的一個\kw{反導數}{antiderivative}（又稱\kw{原函數}{primitive function}）。
+\end{definition}
+
+\begin{symlist}
+  f(x) & 已知的函數，例如速度 $v(t)$。它扮演「導數」的角色。 \\
+  F(x) & 要找的函數，例如位置 $x(t)$。習慣上用對應的大寫字母表示 $f$ 的反導數。 \\
+  F'(x) & $F$ 的導數（第 4 章），即 $F$ 的圖像在 $x$ 處的切線斜率。 \\
+  \text{「一個」} & 強調反導數不是唯一的：$F$ 加上任何常數，仍然是反導數（見下文）。
+\end{symlist}
+
+「反導數」這個名字的意思就是「導數的反方向」：
+\[
+  F \ \xrightarrow{\ \text{微分}\ }\ f, \qquad\qquad f \ \xrightarrow{\ \text{找反導數}\ }\ F.
+\]
+例如：$x^2$ 是 $2x$ 的一個反導數；$\frac{1}{2}t^2$ 是 $t$ 的一個反導數；$\sin x$ 是 $\cos x$ 的一個反導數。
+
+\begin{keyidea}[檢查反導數的方法：微分回去]
+  找反導數可能要猜，但\textbf{檢查}永遠很容易：把找到的 $F$ 微分一次，看看是不是得到 $f$。
+  微分是我們已經熟練的運算，所以每一個反導數的答案都可以自己驗證。
+\end{keyidea}
+
+\subsection{為什麼總帶著一個常數？}
+
+$x^2$、$x^2 + 5$、$x^2 - 3$ 的導數都是 $2x$。在圖上看（圖 \ref{fig:chii-family}）：
+這些函數的圖像形狀完全一樣，只是整條曲線\textbf{上下平移}了。平移不會改變任何一點的斜率，所以導數都一樣。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=10cm, height=7.5cm,
+    xmin=-2.3, xmax=2.3, ymin=-3, ymax=9,
+    xlabel={$x$}, ylabel={$F(x)$},
+    axis lines=middle, tick label style={font=\scriptsize}, label style={font=\small},
+    xtick={-2,-1,1,2}, ytick={-2,2,4,6,8},
+    clip=false]
+  \foreach \c/\col in {-2/qmteal, 0/qmblue, 2/qmorange, 4/qmred} {
+    \edef\temp{\noexpand\addplot[thick, \col, domain=-2.2:2.2, samples=60] {x^2 + \c};}
+    \temp
+    \edef\temp{\noexpand\addplot[\col, dashed, thick, domain=0.5:1.5] {2*x - 1 + \c};}
+    \temp
+    \edef\temp{\noexpand\addplot[only marks, mark=*, mark size=1.6pt, \col] coordinates {(1, 1+\c)};}
+    \temp
+  }
+  \node[font=\scriptsize, text=qmred, anchor=west] at (axis cs:2.25,8.4) {$x^2 + 4$};
+  \node[font=\scriptsize, text=qmorange, anchor=west] at (axis cs:2.25,6.6) {$x^2 + 2$};
+  \node[font=\scriptsize, text=qmblue, anchor=west] at (axis cs:2.25,4.8) {$x^2$};
+  \node[font=\scriptsize, text=qmteal, anchor=west] at (axis cs:2.25,3.0) {$x^2 - 2$};
+  \node[font=\scriptsize, align=left, anchor=west] at (axis cs:-2.3,-4.0) {① 四條曲線形狀相同，只是上下平移};
+  \node[font=\scriptsize, align=left, anchor=west] at (axis cs:-2.3,-4.9) {② 在 $x = 1$ 處，四條切線（虛線）平行，斜率都是 2};
+\end{axis}
+\end{tikzpicture}
+\caption{$2x$ 的反導數「家族」：$x^2 + C$，$C = -2, 0, 2, 4$。① 每條曲線都是 $y = x^2$ 上下平移而得；
+② 在同一個 $x$（例如 $x = 1$），所有曲線的切線互相平行，斜率都等於 $2x = 2$。
+所以它們的導數完全相同——只看導數，無法分辨它們。}
+\label{fig:chii-family}
+\end{figure}
+
+反過來也成立：\textbf{如果兩個函數的導數處處相同，它們最多只差一個常數。}
+直覺的理由：設 $F$ 和 $G$ 的導數處處相同，看它們的差 $D(x) = F(x) - G(x)$。
+$D$ 的導數是 $F' - G' = 0$，處處為零：$D$ 的圖像在每一點都是平的，既不上升也不下降，
+所以它只能是一條水平線，也就是一個常數。（嚴格的證明要用到一條叫「均值定理」的結果，這裡略過。）
+
+\begin{keyidea}[反導數的一般形式]
+  如果 $F$ 是 $f$ 的一個反導數，那麼 $f$ 的\textbf{所有}反導數都是
+  \begin{equation}
+    F(x) + C
+    \label{eq:chii-plusC}
+  \end{equation}
+  \begin{symlist}
+    F(x) & 任意一個已經找到的反導數，例如 $x^2$。 \\
+    C & 任意常數（可以是任何實數：0、5、$-3$、$\pi$……），同一條式子裡它不隨 $x$ 改變。
+  \end{symlist}
+\end{keyidea}
+
+\subsection{常數 $C$ 的物理意義：起點}
+
+在「由速度求位置」的問題裡，常數 $C$ 有一個清楚的意思。以等速運動 $x(t) = 3t + C$ 為例，代入 $t = 0$：
+$x(0) = 0 + C = C$。所以 \textbf{$C$ 就是 $t = 0$ 時的位置}——出發點。
+
+這完全合理：速度錶只告訴你走得多快，\textbf{不會}告訴你從哪裡出發。
+兩輛車以完全相同的方式加速，一輛由屯門出發，一輛由沙田出發，速度錶的讀數一模一樣，位置卻不同。
+要確定位置，除了速度，還需要多一條資料：某一個時刻的位置。這條額外的資料稱為\kw{初始條件}{initial condition}。
+（第 8 章會詳細討論初始條件和這個常數的更多例子。）
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=top, width=10cm, height=5.0cm,
+    xmin=0, xmax=4.4, ymin=0, ymax=17,
+    ylabel={位置 $x$ (m)}, xticklabels={},
+    axis lines=left, tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot[very thick, qmblue, domain=0:4, samples=60] {x^2};
+  \addplot[qmred, thick, domain=1.2:2.8] {4*x - 4};
+  \addplot[only marks, mark=*, mark size=1.8pt, qmred] coordinates {(2,4)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:2.9,6.3) {① 在 $t = 2$，切線斜率 $= 4$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east] at (axis cs:3.7,14) {$x(t) = t^2$};
+  \node[font=\scriptsize, text=qmblue, anchor=north west, align=left] at (axis cs:4.3,5) {③ $\downarrow$ 微分：\\位置的斜率＝速度};
+\end{axis}
+\begin{axis}[
+    at={(top.south west)}, anchor=north west, yshift=-0.5cm,
+    width=10cm, height=5.0cm,
+    xmin=0, xmax=4.4, ymin=0, ymax=9,
+    xlabel={時間 $t$ (s)}, ylabel={速度 $v$ ($\si{\metre\per\second}$)},
+    axis lines=left, tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot[very thick, qmorange, domain=0:4, samples=10] {2*x};
+  \addplot[only marks, mark=*, mark size=1.8pt, qmred] coordinates {(2,4)};
+  \draw[dashed, qmgray] (axis cs:2,0) -- (axis cs:2,4);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:2.1,3.0) {② 在 $t = 2$，$v = 4$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east] at (axis cs:3.7,7.9) {$v(t) = 2t$};
+  \node[font=\scriptsize, text=qmorange!80!black, anchor=south west, align=left] at (axis cs:4.3,6) {④ $\uparrow$ 反導數：\\由速度找回位置};
+\end{axis}
+\end{tikzpicture}
+\caption{位置和速度的兩個方向。上圖是位置 $x(t) = t^2$，下圖是速度 $v(t) = 2t$。
+① 位置曲線在 $t = 2$ 的切線斜率是 4；② 所以速度圖在 $t = 2$ 的高度是 4。
+③ 由上圖到下圖是微分（第 4、5 章）；④ 由下圖回到上圖是找反導數（本節）——但只憑下圖，
+上圖可以整條上下平移，要知道起點才能確定。}
+\label{fig:chii-xv-pair}
+\end{figure}
+
+\begin{example}[自由下落]
+  在地面附近，由靜止放手的物體，向下的速度每秒增加約 $9.8\ \si{\metre\per\second}$：$v(t) = 9.8\,t$
+  （向下為正，$t$ 以 s 計）。物體放手後 2 s 下落了多少？落下 $44.1\ \mathrm{m}$ 要多久？
+\end{example}
+\begin{solution}
+  \textbf{找反導數。}$t^2$ 的導數是 $2t$；我們要 $9.8t = 4.9 \times 2t$，所以試 $4.9\,t^2$：
+  $(4.9\,t^2)' = 4.9 \times 2t = 9.8\,t$。\ensuremath{\checkmark}
+  所以下落的距離（由放手的位置量起）是 $y(t) = 4.9\,t^2 + C$。
+
+  \textbf{用初始條件定出 $C$。}放手那一刻（$t = 0$）還沒有下落：$y(0) = 0$，所以 $C = 0$，$y(t) = 4.9\,t^2$。
+
+  \textbf{代入。}$t = 2$：$y = 4.9 \times 4 = 19.6\ \mathrm{m}$。
+  落下 $44.1\ \mathrm{m}$：$4.9\,t^2 = 44.1$，$t^2 = 9$，$t = 3\ \mathrm{s}$。
+
+  \textbf{檢查。}用面積：$v$--$t$ 圖由 0 到 2 s 是底 2、高 $19.6$ 的三角形，面積 $\frac{1}{2} \times 2 \times 19.6 = 19.6\ \mathrm{m}$。\ensuremath{\checkmark}
+  （這裡忽略了空氣阻力；對石頭這類重而小的物體，首幾秒是很好的近似。）
+\end{solution}
+
+\begin{example}[用一個已知位置定出常數]
+  找一個函數 $F$，使得 $F'(x) = 3$ 而且 $F(2) = 10$。
+\end{example}
+\begin{solution}
+  導數處處是 3，所以 $F(x) = 3x + C$。代入條件 $F(2) = 10$：$3 \times 2 + C = 10$，$C = 4$。
+  答案 $F(x) = 3x + 4$。檢查：$F'(x) = 3$ \ensuremath{\checkmark}，$F(2) = 6 + 4 = 10$ \ensuremath{\checkmark}。
+  物理解讀：一個以 $3\ \si{\metre\per\second}$ 等速前進的物體，在 $t = 2\ \mathrm{s}$ 時位於 $10\ \mathrm{m}$ 處，那麼它出發時（$t = 0$）在 $4\ \mathrm{m}$ 處。
+\end{solution}
+
+\conceptcard{反導數}{antiderivative}
+{如果 $F'(x) = f(x)$，$F$ 就是 $f$ 的一個反導數。$f$ 的所有反導數都是 $F(x) + C$，$C$ 是任意常數。}
+{$2x$ 的反導數是 $x^2 + C$；速度 $v = 9.8t$ 的反導數是 $4.9t^2 + C$（自由下落）；
+ 跑車 $v = 0.3t^2$ 的反導數是 $0.1t^3 + C$，由此得出首 10 秒走 $100\ \mathrm{m}$。}
+{由加速度計的讀數推算速度、再推算位置（手機的計步、無人機和潛艇的慣性導航）；
+ 由電流推算電容器上累積的電荷（冊D）；由人口增長率推算人口。}
+{反導數像\textbf{由腳印倒推路線}：腳印（導數）告訴你每一步往哪裡走、走多快，
+ 你可以畫出整條路線的形狀——但除非知道起點，否則不知道這條路線在地圖上的哪個位置（常數 $C$）。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理定律常常告訴我們的是\textbf{變化率}，而不是量本身：
+牛頓第二定律給出加速度（速度的變化率），放射性衰變定律給出原子核數目的變化率，熱傳導定律給出溫度的變化率。
+要由這些定律求出「量本身」，就必須反過來微分。所以反導數是把物理定律變成具體預測的工具。
+
+\medskip
+\textbf{接近的例子：}自由下落、等速和均勻加速運動——速度的公式簡單，反導數可以一眼看出。
+
+\textbf{困難的例子：}不是每個函數都容易找到反導數。例如 $\ee^{-x^2}$（第 10 章、第 19 章的主角）的反導數，
+無法用多項式、三角、指數、對數函數組合寫出來。這時要回到「面積」那條路，用數值方法計算。
+
+\textbf{科技應用：}飛機和潛艇的\textbf{慣性導航系統}量度每一刻的加速度，反過來積累出速度、再積累出位置——
+不需要 GPS 訊號也能知道自己在哪裡（但誤差會隨時間慢慢累積，所以要定時校正「起點」）。
+\end{physmeaning}
+
+\begin{simplebox}
+  微分是「由位置求速度」；反導數是「由速度找回位置」。找的時候問自己：「哪個函數微分後會變成這個？」
+  找到之後微分一次檢查。答案總可以再加一個常數，因為速度不會告訴你從哪裡出發；
+  知道某一刻的位置，就能把這個常數定下來。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$2x$ 的反導數就是 $x^2$，只有一個。」]
+  $x^2$ 只是\textbf{其中一個}。$x^2 + 1$、$x^2 - 7$ 同樣是反導數。說「一個反導數」可以，
+  但寫「所有反導數」時必須加上 $+ C$。在物理題中忘記 $C$，等於假設每樣東西都由原點出發——常常是錯的。
+\end{think}
+
+\begin{think}[常見誤解：「反導數就是把函數倒過來，例如 $x^2$ 的反導數是 $\frac{1}{x^2}$ 或 $\sqrt{x}$。」]
+  「反」指的是\textbf{微分的反方向}，不是倒數，也不是反函數（第 2 章）。
+  $x^2$ 的反導數是一個「微分後會變成 $x^2$」的函數。$\frac{1}{x^2}$ 微分後是 $-\frac{2}{x^3}$，$\sqrt{x}$ 微分後是 $\frac{1}{2\sqrt{x}}$，
+  都不是 $x^2$。正確答案要等下一節：$\frac{x^3}{3} + C$。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{冪函數的反導數：把導數表倒過來讀}
+\label{sec:chii-power}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節學會了「反導數」的意思，也靠猜測找到了幾個：$2x \to x^2$，$t \to \frac{1}{2}t^2$，$0.3t^2 \to 0.1t^3$。
+  但猜測需要靈感。這一節回答：\textbf{對最常見的冪函數 $x^n$，有沒有一條「一定找得到」的規則？}
+  答案是有的——只要把第 4、5 章的冪法則倒過來用。
+\end{bridge}
+
+\subsection{把導數表倒過來讀}
+
+第 4、5 章的冪法則說：$\frac{\dd}{\dd x}x^{m} = m\,x^{m-1}$。把幾個例子列成表，由左讀到右是微分；
+\textbf{由右讀到左}，就是反導數：
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}c c c c@{}}
+\toprule
+函數 & 導數（由左到右：微分） & 想要的反導數對象 & 所以它的一個反導數是 \\
+\midrule
+$x$ & $1$ & $1$ & $x$ \\
+$x^2$ & $2x$ & $x$ & $\frac{x^2}{2}$ \\
+$x^3$ & $3x^2$ & $x^2$ & $\frac{x^3}{3}$ \\
+$x^4$ & $4x^3$ & $x^3$ & $\frac{x^4}{4}$ \\
+$x^5$ & $5x^4$ & $x^4$ & $\frac{x^5}{5}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+以第三行為例：$x^3$ 微分得 $3x^2$，比我們想要的 $x^2$ \textbf{多了一個因數 3}。
+所以把 $x^3$ 除以 3：$\left(\frac{x^3}{3}\right)' = \frac{3x^2}{3} = x^2$。\ensuremath{\checkmark}
+規律很清楚：\textbf{次方加 1，再除以新的次方}。
+
+\subsection{可以操作的方法：「升次、微分、調整」}
+
+\begin{keyidea}[找 $x^n$ 反導數的三步法]
+  \begin{enumerate}
+    \item \textbf{升次}：把次方加 1，得到一個猜測 $x^{n+1}$；
+    \item \textbf{微分}：猜測的導數是 $(n+1)\,x^{n}$——比想要的 $x^n$ 多了一個因數 $(n+1)$；
+    \item \textbf{調整}：除以這個多出來的因數，得到 $\frac{x^{n+1}}{n+1}$。最後加上 $+ C$。
+  \end{enumerate}
+\end{keyidea}
+
+圖 \ref{fig:chii-power3} 把這個方法用在三個由淺入深的例子上：正整數次方、負次方、分數次方。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{mini/.style={width=5.3cm, height=4.6cm, axis lines=middle,
+    tick label style={font=\tiny}, label style={font=\scriptsize}, clip=false}}
+\begin{axis}[mini, name=A, xmin=0, xmax=2.2, ymin=0, ymax=4.6, xtick={1,2}, ytick={1,2,3,4}]
+  \addplot[very thick, qmblue, dashed, domain=0:2.05, samples=40] {x^2};
+  \addplot[very thick, qmorange, domain=0:2.1, samples=40] {x^3/3};
+  \node[font=\scriptsize, text=qmblue, anchor=east] at (axis cs:1.3,3.6) {$f = x^2$};
+  \node[font=\scriptsize, text=qmorange, anchor=south east] at (axis cs:2.15,0.08) {$F = \frac{x^3}{3}$};
+\end{axis}
+\begin{axis}[mini, name=B, at={(A.east)}, anchor=west, xshift=0.6cm, axis lines=left,
+    xmin=0, xmax=3.2, ymin=-2.4, ymax=2.4, xtick={1,2,3}, ytick={-2,-1,0,1,2}]
+  \addplot[qmgray, thin, domain=0:3.2] {0};
+  \addplot[very thick, qmblue, dashed, domain=0.66:3.1, samples=40] {1/x^2};
+  \addplot[very thick, qmorange, domain=0.45:3.1, samples=40] {-1/x};
+  \node[font=\scriptsize, text=qmblue, anchor=west] at (axis cs:1.0,1.6) {$f = x^{-2}$};
+  \node[font=\scriptsize, text=qmorange, anchor=west] at (axis cs:1.3,-1.5) {$F = -x^{-1}$};
+\end{axis}
+\begin{axis}[mini, name=C, at={(B.east)}, anchor=west, xshift=0.6cm,
+    xmin=0, xmax=4.4, ymin=0, ymax=6.2, xtick={1,2,3,4}, ytick={2,4,6}]
+  \addplot[very thick, qmblue, dashed, domain=0:4.2, samples=60] {sqrt(x)};
+  \addplot[very thick, qmorange, domain=0:4.2, samples=60] {2/3*x^1.5};
+  \node[font=\scriptsize, text=qmblue, anchor=north west] at (axis cs:3.0,1.3) {$f = \sqrt{x}$};
+  \node[font=\scriptsize, text=qmorange, anchor=east] at (axis cs:3.3,5.4) {$F = \frac{2}{3}x^{\frac{3}{2}}$};
+\end{axis}
+\node[font=\scriptsize, align=center, anchor=north] at ([yshift=-0.5cm]A.south) {① $n = 2$：升次 $x^3$，\\微分得 $3x^2$，除以 3\\$\Rightarrow F = \frac{x^3}{3}$};
+\node[font=\scriptsize, align=center, anchor=north] at ([yshift=-0.5cm]B.south) {② $n = -2$：升次 $x^{-1}$，\\微分得 $-x^{-2}$，除以 $-1$\\$\Rightarrow F = -x^{-1} = -\frac{1}{x}$};
+\node[font=\scriptsize, align=center, anchor=north] at ([yshift=-0.5cm]C.south) {③ $n = \frac{1}{2}$：升次 $x^{\frac{3}{2}}$，\\微分得 $\frac{3}{2}x^{\frac{1}{2}}$，除以 $\frac{3}{2}$\\$\Rightarrow F = \frac{2}{3}x^{\frac{3}{2}}$};
+\end{tikzpicture}
+\caption{「升次、微分、調整」用在三個例子上。藍色虛線是函數 $f$，橙色實線是它的一個反導數 $F$。
+① 正整數次方 $x^2$；② 負次方 $x^{-2} = \frac{1}{x^2}$：注意 $F = -\frac{1}{x}$ 是\textbf{上升}的，因為它的斜率 $f$ 處處為正；
+③ 分數次方 $\sqrt{x} = x^{\frac{1}{2}}$。三個例子中，$F$ 的圖像都在 $f$ 大的地方升得快、$f$ 小的地方升得慢——
+$f$ 就是 $F$ 的斜率。}
+\label{fig:chii-power3}
+\end{figure}
+
+逐一說明三個例子中的每一步：
+\begin{itemize}
+  \item \textbf{① $x^2$}：$n = 2$。升次得 $x^3$；$(x^3)' = 3x^2$，多了 3；除以 3：$\frac{x^3}{3}$。
+        檢查：$\left(\frac{x^3}{3}\right)' = \frac{1}{3} \cdot 3x^2 = x^2$。\ensuremath{\checkmark}
+  \item \textbf{② $\frac{1}{x^2}$}：先寫成冪的形式 $x^{-2}$（第 2 章：負次方表示倒數），$n = -2$。
+        升次：$-2 + 1 = -1$，得 $x^{-1}$；$(x^{-1})' = -1 \cdot x^{-2}$，多了 $-1$；除以 $-1$：$-x^{-1} = -\frac{1}{x}$。
+        檢查：$\left(-x^{-1}\right)' = -(-1)x^{-2} = x^{-2}$。\ensuremath{\checkmark}
+        （這個例子在物理中非常重要：重力和電力都和 $\frac{1}{r^2}$ 成正比，它的反導數 $-\frac{1}{r}$ 就是第 8 章和冊B、冊D 中「位能」的來源。）
+  \item \textbf{③ $\sqrt{x}$}：寫成 $x^{\frac{1}{2}}$，$n = \frac{1}{2}$。升次：$\frac{1}{2} + 1 = \frac{3}{2}$，得 $x^{\frac{3}{2}}$；
+        $(x^{\frac{3}{2}})' = \frac{3}{2}x^{\frac{1}{2}}$，多了 $\frac{3}{2}$；除以 $\frac{3}{2}$（即乘以 $\frac{2}{3}$）：$\frac{2}{3}x^{\frac{3}{2}}$。
+        檢查：$\left(\frac{2}{3}x^{\frac{3}{2}}\right)' = \frac{2}{3} \cdot \frac{3}{2}x^{\frac{1}{2}} = \sqrt{x}$。\ensuremath{\checkmark}
+\end{itemize}
+
+\subsection{反冪法則}
+
+三個例子用的都是同一個規則。寫成一般的形式：
+
+\begin{keyidea}[反冪法則]
+  \begin{equation}
+    x^{n} \text{ 的反導數是 } \frac{x^{n+1}}{n+1} + C \qquad (n \ne -1)
+    \label{eq:chii-power-rule}
+  \end{equation}
+  \begin{symlist}
+    n & 次方，可以是正整數、零、負數或分數，只要不是 $-1$。 \\
+    n + 1 & 新的次方：比原來大 1（「升次」）。 \\
+    \rule[-1.8ex]{0pt}{5ex}\frac{1}{n+1} & 調整因數：抵消微分時由新次方「掉下來」的因數 $n + 1$。 \\
+    C & 任意常數（\S\ref{sec:chii-antideriv}）。
+  \end{symlist}
+\end{keyidea}
+
+\textbf{一般的檢查。}把 $\frac{x^{n+1}}{n+1}$ 微分：冪法則給出 $\frac{1}{n+1} \cdot (n+1)\,x^{n+1-1} = x^{n}$。
+不管 $n$ 是多少（只要 $n + 1 \ne 0$），分子分母的 $(n+1)$ 都互相約掉。所以規則對所有 $n \ne -1$ 都成立。
+
+\textbf{$n = 0$ 的情形。}$x^0 = 1$（常數函數），規則給出 $\frac{x^1}{1} = x$。的確，$x$ 的導數是 1。\ensuremath{\checkmark}
+
+\subsection{唯一的例外：$n = -1$}
+
+當 $n = -1$，即函數是 $x^{-1} = \frac{1}{x}$ 時，公式給出 $\frac{x^{0}}{0}$——除以零，沒有意義。
+規則在這裡失效，是因為\textbf{沒有任何冪函數的導數是 $\frac{1}{x}$}：
+冪法則 $(x^m)' = m\,x^{m-1}$ 要得到 $x^{-1}$，需要 $m = 0$，但那時係數 $m = 0$，導數整個變成 0。
+
+答案藏在第 5 章的導數表裡：$\frac{\dd}{\dd x}\ln x = \frac{1}{x}$（$x > 0$）。所以
+\[
+  \frac{1}{x} \text{ 的反導數是 } \ln x + C \qquad (x > 0).
+\]
+（$x < 0$ 時要用 $\ln|x|$，第 5 章的表也列出了。）這個「例外」一點也不冷門：它出現在氣體膨脹做的功、
+電容放電的時間、火箭方程等許多物理公式中，第 8 章會再遇到。
+
+\subsection{常數倍與加法}
+
+微分有兩條基本性質（第 5 章）：常數可以提出來，$(cF)' = c\,F'$；和可以分開微分，$(F + G)' = F' + G'$。
+倒過來讀，就得到反導數的兩條規則：
+\begin{itemize}
+  \item \textbf{常數倍}：如果 $F$ 是 $f$ 的反導數，那麼 $cF$ 是 $cf$ 的反導數。例如 $5x^2$ 的反導數是 $5 \cdot \frac{x^3}{3} = \frac{5x^3}{3}$。
+  \item \textbf{加法}：如果 $F$、$G$ 分別是 $f$、$g$ 的反導數，那麼 $F + G$ 是 $f + g$ 的反導數。
+\end{itemize}
+有了這兩條，任何\textbf{多項式}都可以逐項找反導數。
+
+\begin{example}[多項式的反導數]
+  找 $f(x) = 6x^2 - 4x + 1$ 的所有反導數，並微分檢查。
+\end{example}
+\begin{solution}
+  逐項處理，每項用反冪法則，再乘回係數：
+  \[
+    6 \cdot \frac{x^3}{3} - 4 \cdot \frac{x^2}{2} + 1 \cdot x + C = 2x^3 - 2x^2 + x + C.
+  \]
+  檢查：$(2x^3 - 2x^2 + x + C)' = 6x^2 - 4x + 1 + 0$。\ensuremath{\checkmark}
+  注意：只需要\textbf{一個} $+ C$。每一項本來都可以各自加一個常數，但幾個常數加起來仍然只是一個常數。
+\end{solution}
+
+\begin{example}[先化簡再找反導數]
+  找 (a) $(x + 1)^2$；(b) $\frac{3}{x^4}$；(c) $\frac{x^3 + 2}{x^2}$ 的一個反導數。
+\end{example}
+\begin{solution}
+  反冪法則只處理「$x$ 的某次方」，所以先把函數\textbf{改寫}成冪的和。
+
+  (a) 展開：$(x + 1)^2 = x^2 + 2x + 1$。反導數：$\frac{x^3}{3} + x^2 + x$。
+  （\textbf{不可以}直接寫 $\frac{(x+1)^3}{3}$ 嗎？其實這次碰巧也對——微分它得 $(x+1)^2$——但這是因為括號裡的 $x$ 係數是 1；
+  一般的括號次方需要第 5 章的連鎖律來檢查，第 8 章的「換元積分」會系統地處理。展開永遠是安全的做法。）
+
+  (b) $\frac{3}{x^4} = 3x^{-4}$。升次 $-4 + 1 = -3$：$3 \cdot \frac{x^{-3}}{-3} = -x^{-3} = -\frac{1}{x^3}$。
+  檢查：$(-x^{-3})' = -(-3)x^{-4} = 3x^{-4}$。\ensuremath{\checkmark}
+
+  (c) 分開每一項：$\frac{x^3 + 2}{x^2} = \frac{x^3}{x^2} + \frac{2}{x^2} = x + 2x^{-2}$。
+  反導數：$\frac{x^2}{2} + 2 \cdot \frac{x^{-1}}{-1} = \frac{x^2}{2} - \frac{2}{x}$。
+\end{solution}
+
+\begin{example}[由速度求位置]
+  一個物體沿直線運動，速度是 $v(t) = 6t - 3t^2$（$\si{\metre\per\second}$，$t$ 以 s 計），$t = 0$ 時位於 $x = 2\ \mathrm{m}$。
+  求 $x(t)$，以及 $t = 2\ \mathrm{s}$ 和 $t = 3\ \mathrm{s}$ 時的位置。
+\end{example}
+\begin{solution}
+  逐項找反導數：$6 \cdot \frac{t^2}{2} - 3 \cdot \frac{t^3}{3} + C = 3t^2 - t^3 + C$。
+  初始條件 $x(0) = 2$：$0 - 0 + C = 2$，所以
+  \[
+    x(t) = 3t^2 - t^3 + 2.
+  \]
+  $x(2) = 12 - 8 + 2 = 6\ \mathrm{m}$；$x(3) = 27 - 27 + 2 = 2\ \mathrm{m}$。
+  解讀：$v(t) = 3t(2 - t)$ 在 $0 < t < 2$ 為正、$t > 2$ 為負。物體先向前走到 $6\ \mathrm{m}$ 處（$t = 2$ 時停下），
+  然後倒退，$t = 3$ 時回到 $2\ \mathrm{m}$——和出發點相同。這和 \S\ref{sec:chii-sign} 的「位移為零、路程不為零」是同一件事：
+  由 $t = 0$ 到 $t = 3$，位移 0，路程 $4 + 4 = 8\ \mathrm{m}$。
+\end{solution}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{2.1}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+函數 $f(x)$ & 一個反導數 $F(x)$ & 檢查（$F' = f$）的依據 \\
+\midrule
+$c$（常數） & $c\,x$ & $(cx)' = c$ \\
+$x$ & $\frac{x^2}{2}$ & 冪法則 \\
+$x^2$ & $\frac{x^3}{3}$ & 冪法則 \\
+$x^n$（$n \ne -1$） & $\frac{x^{n+1}}{n+1}$ & 式 \eqref{eq:chii-power-rule} \\
+$\frac{1}{x^2} = x^{-2}$ & $-\frac{1}{x}$ & 冪法則（負次方） \\
+$\sqrt{x} = x^{\frac{1}{2}}$ & $\frac{2}{3}x^{\frac{3}{2}}$ & 冪法則（分數次方） \\
+$\frac{1}{\sqrt{x}} = x^{-\frac{1}{2}}$ & $2\sqrt{x}$ & 冪法則 \\
+$\frac{1}{x}$（$x > 0$） & $\ln x$ & 第 5 章導數表（例外情形） \\
+\bottomrule
+\end{tabular}
+\caption{冪函數的反導數。每一個反導數都可以再加上任意常數 $C$。
+第 8 章會把這張表擴充為完整的積分表（包括三角函數和指數函數）。}
+\label{tab:chii-antideriv}
+\end{table}
+
+\begin{mathnote}[導數表裡其他可以「倒過來讀」的]
+  同樣的「倒過來讀」也適用於第 5 章導數表的其他行：$(\sin x)' = \cos x$，所以 $\cos x$ 的反導數是 $\sin x$；
+  $(\cos x)' = -\sin x$，所以 $\sin x$ 的反導數是 $-\cos x$；$(\ee^x)' = \ee^x$，所以 $\ee^x$ 的反導數是它自己。
+  本章只專注於冪函數；第 8 章會系統地整理這些結果，並介紹處理更複雜函數的技巧。
+\end{mathnote}
+
+\conceptcard{反冪法則}{power rule for antiderivatives}
+{$x^n$（$n \ne -1$）的反導數是 $\frac{x^{n+1}}{n+1} + C$：次方加 1，再除以新的次方。$n = -1$ 時反導數是 $\ln x$。}
+{$x^2 \to \frac{x^3}{3}$；$x^{-2} \to -\frac{1}{x}$；$\sqrt{x} \to \frac{2}{3}x^{\frac{3}{2}}$；$6x^2 - 4x + 1 \to 2x^3 - 2x^2 + x$；
+ 速度 $6t - 3t^2$ 對應位置 $3t^2 - t^3 + C$。}
+{由多項式形式的速度、功率、流量求出位置、能量、體積；重力的 $\frac{1}{r^2}$ 求出位能的 $-\frac{1}{r}$（冊B）；
+ 電力學中點電荷電場的 $\frac{1}{r^2}$ 求出電位的 $\frac{1}{r}$（冊D）。}
+{反冪法則像\textbf{把一個包裹「退回寄件人」}：寄出時（微分），次方減 1、前面多貼了一張「$n$」的郵票；
+ 退回時（找反導數），次方加回 1、並撕掉那張郵票（除以新的次方）。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理中最常見的函數就是冪函數：均勻加速時速度 $\propto t$、位置 $\propto t^2$；
+重力、電力、光的強度 $\propto \frac{1}{r^2}$；彈簧的力 $\propto x$、能量 $\propto x^2$。
+反冪法則讓我們在一行之內，由其中一個求出另一個。
+
+\medskip
+\textbf{接近的例子：}等速（$v$ 為常數）、均勻加速（$v \propto t$）、跑車（$v \propto t^2$）——速度都是冪函數，位置可以直接寫出。
+
+\textbf{違反的例子：}$\frac{1}{x}$ 是唯一不遵守反冪法則的冪函數，它的反導數是對數。
+這個「例外」帶來了物理中很多對數公式，例如理想氣體等溫膨脹做的功和體積比的對數成正比（冊C）。
+
+\textbf{科技應用：}升降機和工業機械臂的控制器，常把速度規劃成一條多項式曲線（讓起動和停下都很平順），
+再用反冪法則算出每一刻的位置，確保準確停在目標樓層或目標點。
+\end{physmeaning}
+
+\begin{simplebox}
+  微分冪函數時：次方掉下來當係數，次方減 1。找反導數時倒過來：次方加 1，再除以新的次方。
+  做完之後微分一次，如果變回原來的函數，就對了。唯一的例外是 $\frac{1}{x}$，它的反導數是 $\ln x$。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$x^3$ 的反導數是 $3x^2$。」]
+  這是把\textbf{微分}當成了反導數。$3x^2$ 是 $x^3$ 的\textbf{導數}。反導數要走相反的方向：次方\textbf{加} 1，
+  得 $\frac{x^4}{4}$。一個簡單的判斷：反導數的次方總比原函數\textbf{高}，導數的次方總比原函數\textbf{低}。
+\end{think}
+
+\begin{think}[常見誤解：「$x^3$ 的反導數是 $x^4$，忘了除以 4 也沒關係。」]
+  有關係。$(x^4)' = 4x^3$，是原函數的 4 倍。在物理題中，這會讓答案錯 4 倍——例如把跑車的距離算成 400 m 而不是 100 m。
+  養成習慣：每次寫完反導數，都在心裡微分一次檢查。
+\end{think}
+
+\begin{think}[常見誤解：「$\frac{1}{x}$ 的反導數是 $\frac{x^0}{0}$，所以不存在。」]
+  公式在 $n = -1$ 時失效，並不表示反導數不存在，只表示它\textbf{不是冪函數}。
+  $\frac{1}{x}$ 下方由 1 到 2 的面積明明是一個有限的數（約 $0.693$，可以用長方形近似算出來），
+  所以一定有某個函數描述它——那就是 $\ln x$。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{神奇的連結：面積等於反導數的差}
+\label{sec:chii-connection}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  本章走了兩條看來毫不相關的路。前半章（\S\ref{sec:chii-rect}--\S\ref{sec:chii-sign}）求\textbf{面積}：切碎、加起來、取極限。
+  後半章（\S\ref{sec:chii-antideriv}--\S\ref{sec:chii-power}）求\textbf{反導數}：把微分倒過來。
+  但 \S\ref{sec:chii-antideriv} 已經兩次發現「巧合」：兩條路給出同樣的 200 m 和 100 m。
+  這一節回答本章最重要的問題：\textbf{這是巧合嗎？如果不是，為什麼？它能幫我們做什麼？}
+\end{bridge}
+
+\subsection{把巧合排成一張表}
+
+把前幾節的結果並排（第二欄來自面積那條路，第三欄來自反導數那條路）：
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+函數 $f$ & 由 0 到 $x$ 的面積（\S7.1--\S7.6） & $f$ 的一個反導數（\S7.8--\S7.9） & 一樣嗎？ \\
+\midrule
+$c$（常數） & 長方形：$c\,x$ & $c\,x$ & 一樣 \\
+$t$（港鐵列車） & 三角形：$\frac{1}{2}t^2$ & $\frac{1}{2}t^2$ & 一樣 \\
+$x$ & 三角形：$\frac{1}{2}x^2$ & $\frac{x^2}{2}$ & 一樣 \\
+$x^2$ & 阿基米德：$\frac{x^3}{3}$ & $\frac{x^3}{3}$ & 一樣 \\
+$0.3\,t^2$（跑車） & $0.3 \cdot \frac{t^3}{3} = 0.1\,t^3$ & $0.1\,t^3$ & 一樣 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+五個例子，五次一樣。第二欄的每一個結果都得來不易（特別是 $\frac{x^3}{3}$ 需要整整一節），
+第三欄卻只要把導數表倒過來讀。如果這個規律永遠成立，我們就再也不必做那些辛苦的求和了。
+
+\subsection{為什麼？面積增長的速度}
+
+定義一個新函數：\textbf{由 $a$ 到 $x$ 的面積}，記作
+\[
+  A(x) = \int_a^x f(t)\,\dd t.
+\]
+這裡上限是變數 $x$：$x$ 越大，面積包括的範圍越長。（積分變數改叫 $t$，免得和上限的 $x$ 混淆——
+\S\ref{sec:chii-notation} 說過積分變數是啞變數，叫什麼都可以。）
+$A(x)$ 稱為\kw{面積函數}{area function}（或累積函數）。在跑車的例子裡，$A(t)$ 就是「由出發到時刻 $t$ 走過的距離」——
+也就是\textbf{里程錶}的讀數！
+
+現在問：當 $x$ 增加一點點 $h$，面積增加多少？（圖 \ref{fig:chii-areafn}）
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=2.2cm, y=1.2cm, >=Stealth]
+  \fill[qmblue!15, domain=0.3:2.2, samples=40] (0.3,0) -- plot (\x, {0.5+0.35*\x*\x}) -- (2.2,0) -- cycle;
+  \fill[qmorange!45, domain=2.2:2.6, samples=20] (2.2,0) -- plot (\x, {0.5+0.35*\x*\x}) -- (2.6,0) -- cycle;
+  \draw[very thick, qmblue!70!black, domain=0:3.2, samples=60] plot (\x, {0.5+0.35*\x*\x});
+  \draw[->, thick] (0,0) -- (3.6,0) node[right, font=\small] {$t$};
+  \draw[->, thick] (0,0) -- (0,4.6) node[above, font=\small] {$y$};
+  \draw (0.3,0) -- (0.3,0.53);
+  \draw[dashed] (2.2,0) -- (2.2,{0.5+0.35*2.2*2.2});
+  \draw[dashed] (2.6,0) -- (2.6,{0.5+0.35*2.6*2.6});
+  \node[below, font=\small] at (0.3,0) {$a$};
+  \node[below, font=\small] at (2.2,0) {$x$};
+  \node[below, font=\small] at (2.72,0) {$x + h$};
+  \node[font=\small, align=center] at (1.3,0.75) {① $A(x)$\\由 $a$ 到 $x$ 的面積};
+  \draw[<-, qmorange!80!black] (2.4,1.6) -- (3.3,2.6) node[right, font=\small, text=black, align=left] {② 增加的一條：\\\phantom{②} 寬 $h$，高約 $f(x)$};
+  \draw[<->, qmred] (2.2,-0.62) -- node[below, font=\scriptsize, text=black] {$h$} (2.6,-0.62);
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (0.95,2.3) {$y = f(t)$};
+  \draw[<->, qmteal] (2.05,0) -- node[left, font=\scriptsize, text=black] {$f(x)$} (2.05,{0.5+0.35*2.2*2.2});
+\end{tikzpicture}
+\caption{面積函數怎樣增長。① 藍色是由 $a$ 到 $x$ 的面積 $A(x)$；② 把上限由 $x$ 推到 $x + h$，
+面積多了一條窄帶（橙色）。窄帶的寬是 $h$，高大約是 $f(x)$（窄帶越窄，它的頂越接近水平），
+所以面積的增加量約是 $f(x) \times h$。}
+\label{fig:chii-areafn}
+\end{figure}
+
+增加的部分是一條寬 $h$ 的窄帶。$h$ 很小時，窄帶幾乎是一個長方形，高度約是 $f(x)$。所以
+\[
+  A(x + h) - A(x) \approx f(x) \times h.
+\]
+兩邊除以 $h$：
+\begin{equation}
+  \frac{A(x + h) - A(x)}{h} \approx f(x)
+  \label{eq:chii-ftc-quotient}
+\end{equation}
+
+\begin{symlist}
+  A(x + h) - A(x) & 上限由 $x$ 推到 $x + h$ 時面積的增加量——那一條窄帶的面積。 \\
+  h & 上限增加的一小段（窄帶的寬）。 \\
+  \rule[-1.8ex]{0pt}{5ex}\frac{A(x+h) - A(x)}{h} & 面積在這一小段內的\textbf{平均變化率}——第 4 章的「割線斜率」，這次是對面積函數 $A$ 而言。 \\
+  f(x) & 窄帶的高，即曲線在 $x$ 的高度。 \\
+  \approx & 「約等於」：窄帶的頂不是完全平的，所以有一點誤差；$h$ 越小，誤差越小。
+\end{symlist}
+
+左邊正是第 4 章導數定義裡的那個比值！讓 $h \to 0$，左邊變成 $A$ 的導數 $A'(x)$；
+同時窄帶越來越窄，「約等於」變成「等於」。所以：
+\begin{equation}
+  A'(x) = f(x)
+  \label{eq:chii-ftc-deriv}
+\end{equation}
+
+\begin{symlist}
+  A'(x) & 面積函數的導數：上限每增加一點，面積增加得多快。 \\
+  f(x) & 曲線在上限處的高度。 \\
+  \text{整條式子} & \textbf{面積增長的速度，等於曲線在那裡的高度。}換句話說，面積函數 $A$ 是 $f$ 的一個\textbf{反導數}。
+\end{symlist}
+
+這就是那些「巧合」的原因。用里程錶和速度錶來說更直接：里程錶讀數增加的速度，就是速度錶上的數字——
+\textbf{速度是距離的導數，所以距離是速度的反導數。}我們在 \S\ref{sec:chii-rect} 說「距離是 $v$--$t$ 圖下的面積」，
+又在 \S\ref{sec:chii-antideriv} 說「位置是速度的反導數」——這兩句話描述的是\textbf{同一個}東西。
+
+\begin{simplebox}
+  想像你用一支油漆掃，由左往右把曲線下方塗滿。掃到 $x$ 的位置時，掃子有多高？就是 $f(x)$。
+  掃子越高，每向右移一點，塗上的面積就越多。所以「已塗面積增加得多快」＝「掃子的高度」＝ $f(x)$。
+  「增加得多快」就是導數，所以面積的導數是 $f$，面積就是 $f$ 的反導數。
+\end{simplebox}
+
+\subsection{結論：用反導數計算面積}
+
+現在可以收成果了。設 $F$ 是 $f$ 的\textbf{任意一個}反導數。面積函數 $A$ 也是 $f$ 的反導數，
+而由 \S\ref{sec:chii-antideriv}，同一個函數的兩個反導數只差一個常數：$A(x) = F(x) + C$。
+
+怎樣定出 $C$？代入 $x = a$：由 $a$ 到 $a$ 的面積是 0（寬度為零），所以 $0 = A(a) = F(a) + C$，$C = -F(a)$。於是
+$A(x) = F(x) - F(a)$。再代入 $x = b$：
+
+\begin{keyidea}[面積與反導數的連結（直覺版）]
+  \begin{equation}
+    \int_a^b f(x)\,\dd x = F(b) - F(a)
+    \label{eq:chii-ftc}
+  \end{equation}
+  \begin{symlist}
+    \int_a^b f(x)\,\dd x & $f$ 由 $a$ 到 $b$ 的定積分（有號面積），原本要用黎曼和的極限計算。 \\
+    F & $f$ 的\textbf{任意一個}反導數：$F'(x) = f(x)$。 \\
+    F(b) - F(a) & 反導數在終點的值減去在起點的值。 \\
+    \text{意義} & 要求「累積的總量」，只需找一個反導數，看它在兩端相差多少。
+  \end{symlist}
+  這個結果叫做\kw{微積分基本定理}{fundamental theorem of calculus}。本章只給出直覺的理由；
+  第 8 章會準確地陳述它、證明它，並說明它成立的條件。
+\end{keyidea}
+
+\textbf{為什麼任何一個反導數都可以？}如果改用 $F(x) + 7$，那麼
+$[F(b) + 7] - [F(a) + 7] = F(b) - F(a)$——常數在相減時抵消了。所以在式 \eqref{eq:chii-ftc} 中\textbf{不必}寫 $+ C$，
+通常直接選最簡單的反導數（$C = 0$）。
+
+\textbf{物理的說法。}「由時刻 $t_1$ 到 $t_2$ 走過的位移＝$x(t_2) - x(t_1)$」：
+由速度錶算面積，等於看里程錶在兩個時刻的讀數差。里程錶由哪個數字開始（常數 $C$）完全不重要。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=top, width=10cm, height=5.2cm,
+    xmin=0, xmax=11.5, ymin=0, ymax=125,
+    ylabel={位置 $x$ (m)}, xticklabels={},
+    axis lines=left, tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot[very thick, qmblue, domain=0:10.5, samples=60] {0.1*x^3};
+  \addplot[only marks, mark=*, mark size=1.8pt, qmred] coordinates {(5,12.5) (10,100)};
+  \draw[dashed, qmgray] (axis cs:5,12.5) -- (axis cs:10,12.5);
+  \draw[<->, qmred, thick] (axis cs:10.4,12.5) -- (axis cs:10.4,100);
+  \node[font=\scriptsize, text=qmred, anchor=west, align=left] at (axis cs:10.6,56) {② 讀數差\\$100 - 12.5$\\$= 87.5$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east] at (axis cs:7.6,60) {$x(t) = 0.1\,t^3$（里程錶）};
+\end{axis}
+\begin{axis}[
+    at={(top.south west)}, anchor=north west, yshift=-0.4cm,
+    width=10cm, height=5.2cm,
+    xmin=0, xmax=11.5, ymin=0, ymax=36,
+    xlabel={時間 $t$ (s)}, ylabel={速度 $v$ ($\si{\metre\per\second}$)},
+    axis lines=left, tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot[fill=qmorange!30, draw=none, domain=5:10, samples=40] {0.3*x^2} \closedcycle;
+  \addplot[very thick, qmorange!80!black, domain=0:10.5, samples=60] {0.3*x^2};
+  \node[font=\scriptsize, align=center] at (axis cs:8.3,7) {① 面積\\$87.5$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east] at (axis cs:6.5,24) {$v(t) = 0.3\,t^2$（速度錶）};
+\end{axis}
+\end{tikzpicture}
+\caption{同一個答案的兩種看法：跑車由 $t = 5\ \mathrm{s}$ 到 $t = 10\ \mathrm{s}$ 走了多遠？
+① 下圖：速度曲線下由 5 到 10 的面積；② 上圖：位置（反導數）在 10 和 5 的讀數差 $100 - 12.5 = 87.5\ \mathrm{m}$。
+兩者相等，這就是式 \eqref{eq:chii-ftc}。}
+\label{fig:chii-odometer}
+\end{figure}
+
+\subsection{一行算出面積}
+
+\begin{example}[重做阿基米德]
+  用式 \eqref{eq:chii-ftc} 計算 $\int_0^1 x^2\,\dd x$ 和 $\int_1^2 x^2\,\dd x$。
+\end{example}
+\begin{solution}
+  $x^2$ 的一個反導數是 $F(x) = \frac{x^3}{3}$。
+  \[
+    \int_0^1 x^2\,\dd x = F(1) - F(0) = \frac{1}{3} - 0 = \frac{1}{3},
+    \qquad
+    \int_1^2 x^2\,\dd x = F(2) - F(1) = \frac{8}{3} - \frac{1}{3} = \frac{7}{3}.
+  \]
+  和 \S\ref{sec:chii-parabola} 一整節的結果完全一致——這次只用了一行。
+\end{solution}
+
+\begin{example}[$y = x^3$ 下的面積]
+  求 $\int_0^2 x^3\,\dd x$，並用 1000 個長方形的右和檢查。
+\end{example}
+\begin{solution}
+  反冪法則：$x^3$ 的一個反導數是 $\frac{x^4}{4}$。
+  \[
+    \int_0^2 x^3\,\dd x = \frac{2^4}{4} - \frac{0^4}{4} = \frac{16}{4} = 4.
+  \]
+  用電腦計算 1000 個長方形的右和，得到 $4.008$；左和 $3.992$。真值 4 夾在中間。\ensuremath{\checkmark}
+  注意：用面積那條路，我們需要立方和公式；用反導數這條路，完全不需要。
+\end{solution}
+
+\begin{example}[分數次方和負次方]
+  求 (a) $\int_1^4 \sqrt{x}\,\dd x$；(b) $\int_1^2 \frac{1}{x^2}\,\dd x$。
+\end{example}
+\begin{solution}
+  (a) 由表 \ref{tab:chii-antideriv}，$\sqrt{x}$ 的一個反導數是 $\frac{2}{3}x^{\frac{3}{2}}$。$4^{\frac{3}{2}} = (\sqrt{4})^3 = 8$，$1^{\frac{3}{2}} = 1$：
+  \[
+    \int_1^4 \sqrt{x}\,\dd x = \frac{2}{3} \times 8 - \frac{2}{3} \times 1 = \frac{14}{3} \approx 4.67.
+  \]
+  合理性：$\sqrt{x}$ 在 $[1, 4]$ 由 1 升到 2，寬 3，面積應在 3 和 6 之間。\ensuremath{\checkmark}
+
+  (b) $\frac{1}{x^2}$ 的一個反導數是 $-\frac{1}{x}$：
+  \[
+    \int_1^2 \frac{1}{x^2}\,\dd x = \left(-\frac{1}{2}\right) - \left(-\frac{1}{1}\right) = -\frac{1}{2} + 1 = \frac{1}{2}.
+  \]
+  小心兩個負號：$F(a) = -1$，減去它等於加 1。合理性：$\frac{1}{x^2}$ 在 $[1, 2]$ 由 1 降到 $\frac{1}{4}$，寬 1，面積應在 $\frac{1}{4}$ 和 1 之間。\ensuremath{\checkmark}
+\end{solution}
+
+\begin{example}[正弦曲線的一個拱]
+  \S\ref{sec:chii-sign} 留下一個問題：正弦曲線由 0 到 $\pi$ 的「拱」面積是多少？
+\end{example}
+\begin{solution}
+  由 \S\ref{sec:chii-power} 的數學小提醒，$\sin x$ 的一個反導數是 $-\cos x$（因為 $(-\cos x)' = \sin x$）。第 2 章：$\cos\pi = -1$，$\cos 0 = 1$。
+  \[
+    \int_0^\pi \sin x\,\dd x = (-\cos\pi) - (-\cos 0) = -(-1) - (-1) = 1 + 1 = 2.
+  \]
+  一個拱的面積剛好是 2！合理性：拱的寬是 $\pi \approx 3.14$，最高是 1，外框長方形面積 $3.14$；拱佔了外框的 $\frac{2}{\pi} \approx 64\%$，看起來合理。
+  同樣可以驗證 $\int_0^{2\pi}\sin x\,\dd x = (-\cos 2\pi) - (-\cos 0) = -1 + 1 = 0$，和 \S\ref{sec:chii-sign} 的對稱論證一致。
+\end{solution}
+
+\begin{example}[跑車的後 5 秒]
+  跑車（$v = 0.3t^2$）由 $t = 5$ 到 $t = 10\ \mathrm{s}$ 走了多遠？
+\end{example}
+\begin{solution}
+  位置（反導數）$x(t) = 0.1\,t^3$。
+  \[
+    \int_5^{10} 0.3\,t^2\,\dd t = 0.1 \times 10^3 - 0.1 \times 5^3 = 100 - 12.5 = 87.5\ \mathrm{m}.
+  \]
+  首 5 秒只走了 $12.5\ \mathrm{m}$，後 5 秒卻走了 $87.5\ \mathrm{m}$——因為速度一直在增加，後段快得多（圖 \ref{fig:chii-odometer}）。
+\end{solution}
+
+\conceptcard{微積分基本定理（直覺版）}{fundamental theorem of calculus}
+{兩件事：（1）面積函數 $A(x) = \int_a^x f(t)\,\dd t$ 的導數是 $f(x)$；（2）因此 $\int_a^b f(x)\,\dd x = F(b) - F(a)$，$F$ 是 $f$ 的任意一個反導數。}
+{$\int_0^1 x^2\,\dd x = \frac{1}{3} - 0$；$\int_0^2 x^3\,\dd x = 4$；$\int_0^\pi \sin x\,\dd x = 2$；跑車後 5 秒 $87.5\ \mathrm{m}$。}
+{物理中幾乎所有「總量」的計算都靠它：由速度求位移、由功率求能量、由力求功（第 8 章）、由電流求電荷（冊D）。
+ 它也是工程計算、經濟學（由邊際成本求總成本）的基本工具。}
+{就像\textbf{看里程錶計算一段路程}：你不需要全程盯著速度錶把每一秒的距離加起來（黎曼和），
+ 只要記下出發和到達時里程錶的讀數，相減就是答案（$F(b) - F(a)$）。里程錶由哪個數字開始都沒關係（常數 $C$ 抵消）。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}這是整個微積分的核心：它把兩個看似無關的運算——\textbf{累加}（積分）和\textbf{變化率}（微分）——
+連成一對互逆的運算。本來求面積要做無限多次加法，現在只需「找反導數、代入兩端、相減」。
+十七世紀後期，牛頓和萊布尼茲各自認識到這個連結，微積分才真正成為一門有系統、有威力的學問。
+
+\medskip
+\textbf{接近的例子：}被積函數是冪函數、多項式、$\sin$、$\cos$、$\ee^x$ 等可以找到反導數的函數，一行就能算出積分。
+
+\textbf{違反（用不上）的例子：}如果找不到反導數的公式（例如 $\ee^{-x^2}$），或者只有量度數據而沒有公式，
+這條捷徑就用不上，只能回到黎曼和，用數值方法計算（第 8 章的梯形法）。這正是為什麼本章前半部的「面積」觀點仍然重要。
+
+\textbf{科技應用：}電腦代數系統和科學計算軟體計算積分時，先嘗試找反導數（符號計算），失敗了才改用數值方法——
+兩條路都用得上。
+\end{physmeaning}
+
+\begin{think}[常見誤解：「用 $F(b) - F(a)$ 時要記得加 $C$：答案是 $F(b) - F(a) + C$。」]
+  不對。$C$ 在相減時已經抵消：$[F(b) + C] - [F(a) + C] = F(b) - F(a)$。定積分是一個\textbf{確定的數}（例如跑車走了 87.5 m），
+  不可能帶著一個任意常數。$+ C$ 只屬於「所有反導數」這個概念（\S\ref{sec:chii-antideriv}），不屬於定積分的答案。
+\end{think}
+
+\begin{think}[常見誤解：「$F(b) - F(a)$ 只看兩端，所以中間發生什麼都不重要。」]
+  中間發生的一切都已經「記錄」在 $F$ 裡了。$F$ 是反導數，它由 $f$ 在\textbf{每一點}的值決定（它的斜率處處等於 $f$）。
+  就像里程錶：你只看兩次讀數，但里程錶本身在整段路上一直在累積。如果中間 $f$ 改變了，$F$ 也會跟著改變，兩端的差也會不同。
+\end{think}
+
+\begin{think}[常見誤解：「既然有了 $F(b) - F(a)$，長方形和極限就沒用了。」]
+  沒有長方形和極限，我們根本不知道「面積」和「累積」是什麼意思——$\int$ 的定義就是黎曼和的極限。
+  $F(b) - F(a)$ 是計算它的\textbf{捷徑}，不是它的定義。而且當反導數找不到時，長方形近似仍然是唯一的辦法。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section*{本章小結}
+\addcontentsline{toc}{section}{本章小結}\markright{本章小結}
+% ------------------------------------------------------------
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.4cm} >{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+節 & 核心概念 & 關鍵式子／規則 \\
+\midrule
+\S7.1 等速運動 & 距離＝$v$--$t$ 圖下的面積；長方形、三角形 & $d = v\,t$；三角形 $\frac{1}{2} \times \text{底} \times \text{高}$ \\
+\S7.2 變速運動 & 切成 $n$ 段，每段當作等速；左和偏少、右和偏多（上升函數） & 差距 $= \Delta t \times [v(\text{終}) - v(\text{始})]$ \\
+\S7.3 求和符號 & $\sum$ 是很多個加號的簡寫；計數器是啞變數 & 常數提出、和拆開、$\sum c = nc$；$\sum k = \frac{n(n+1)}{2}$ \\
+\S7.4 極限 & 曲線下面積＝黎曼和的極限；左右和夾擊 & $A = \lim_{n\to\infty}\sum f(x_k)\,\Delta x$ \\
+\S7.5 阿基米德 & 用平方和公式準確求出 $x^2$ 下的面積 & $\sum k^2 = \frac{n(n+1)(2n+1)}{6}$；面積 $\frac{b^3}{3}$ \\
+\S7.6 積分符號 & $\int$ 對應 $\lim\sum$，$\dd x$ 對應 $\Delta x$；單位＝被積函數單位 × 積分變數單位 & $\int_a^b f(x)\,\dd x$；三條性質 \\
+\S7.7 面積的正負 & 橫軸下方算負；位移（有號）與路程（全取正） & 上方面積 $-$ 下方面積 \\
+\S7.8 反導數 & $F' = f$；所有反導數差一個常數；常數＝起點 & $F(x) + C$ \\
+\S7.9 冪函數 & 次方加 1、除以新次方；$\frac{1}{x}$ 是例外 & $x^n \to \frac{x^{n+1}}{n+1}$（$n \ne -1$） \\
+\S7.10 神奇的連結 & 面積函數的導數是 $f$；面積＝反導數的差 & $\int_a^b f\,\dd x = F(b) - F(a)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{重要公式}
+\addcontentsline{toc}{section}{重要公式}\markright{重要公式}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.1}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+名稱 & 公式 & 備註 \\
+\midrule
+等速運動的距離 & $d = v\,t$ & 式 \eqref{eq:chii-dvt} \\
+高斯求和 & $\sum_{k=1}^{n} k = \frac{n(n+1)}{2}$ & 式 \eqref{eq:chii-gauss} \\
+平方和 & $\sum_{k=1}^{n} k^2 = \frac{n(n+1)(2n+1)}{6}$ & 式 \eqref{eq:chii-sumsq} \\
+立方和 & $\sum_{k=1}^{n} k^3 = \left[\frac{n(n+1)}{2}\right]^2$ & 習題 7.8 \\
+左和 & $L_n = \sum_{k=0}^{n-1} f(x_k)\,\Delta x$，$\Delta x = \frac{b - a}{n}$ & 式 \eqref{eq:chii-left-sum} \\
+定積分 & $\int_a^b f(x)\,\dd x = \lim_{n \to \infty}\sum_{k=1}^{n} f(x_k)\,\Delta x$ & 式 \eqref{eq:chii-integral} \\
+拋物線下面積 & $\int_0^b x^2\,\dd x = \frac{b^3}{3}$ & 式 \eqref{eq:chii-b3} \\
+反冪法則 & $x^n$ 的反導數 $\frac{x^{n+1}}{n+1} + C$（$n \ne -1$） & 式 \eqref{eq:chii-power-rule} \\
+$\frac{1}{x}$ 的反導數 & $\ln x + C$（$x > 0$） & 第 5 章導數表 \\
+面積與反導數 & $\int_a^b f(x)\,\dd x = F(b) - F(a)$ & 式 \eqref{eq:chii-ftc}，第 8 章正式證明 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section*{中英關鍵字}
+\addcontentsline{toc}{section}{中英關鍵字}\markright{中英關鍵字}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l @{\quad} l l@{}}
+\toprule
+中文 & English & 中文 & English \\
+\midrule
+速度錶 & speedometer & 積分號 & integral sign \\
+里程錶 & odometer & 積分上限／下限 & upper／lower limit \\
+速度--時間圖 & velocity--time graph & 被積函數 & integrand \\
+長方形近似 & rectangle approximation & 積分變數 & variable of integration \\
+求和符號 & summation (sigma) notation & 有號面積 & signed area \\
+求和指標 & summation index & 位移 & displacement \\
+啞變數 & dummy variable & 路程 & distance travelled \\
+左和／右和 & left／right sum & 反導數 & antiderivative \\
+極限 & limit & 原函數 & primitive function \\
+黎曼和 & Riemann sum & 初始條件 & initial condition \\
+窮竭法 & method of exhaustion & 面積函數 & area function \\
+平方和公式 & sum of squares formula & 定積分 & definite integral \\
+微積分基本定理 & fundamental theorem of calculus & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題}
+\addcontentsline{toc}{section}{習題}\markright{習題}
+% ------------------------------------------------------------
+
+\textbf{基礎題}
+\begin{enumerate}[label=\textbf{7.\arabic*}]
+  \item 展開並計算：(a) $\sum_{k=1}^{6} k$；(b) $\sum_{k=0}^{4} (3k + 1)$；(c) $\sum_{j=2}^{5} j^2$。
+        (d) 把 $3 + 6 + 9 + \cdots + 30$ 寫成 $\sum$ 的形式，並用公式求和。
+  \item 一輛巴士由靜止均勻加速，$10\ \mathrm{s}$ 後達到 $15\ \si{\metre\per\second}$；以此速度行駛 $40\ \mathrm{s}$；
+        再均勻減速，$6\ \mathrm{s}$ 後停下。畫出 $v$--$t$ 圖，求總距離和全程的平均速度。
+  \item 用 4 個長方形估計 $y = x^2$ 由 0 到 2 下方的面積：分別求左和與右和，並和準確值 $\frac{8}{3}$ 比較。
+  \item 用本章的公式計算：(a) $\sum_{k=1}^{50} k$；(b) $\sum_{k=1}^{10} k^2$；(c) $\sum_{k=1}^{20} (3k^2 - 2k + 1)$。
+  \item 找出下列函數的所有反導數，並微分檢查：(a) $7$；(b) $4x^3$；(c) $x^6$；(d) $\frac{5}{x^3}$；(e) $3\sqrt{x}$；(f) $(2x - 1)^2$。
+  \item 用 $\int_a^b f(x)\,\dd x = F(b) - F(a)$ 計算：(a) $\int_0^3 x^2\,\dd x$；(b) $\int_1^2 (3x^2 + 2x)\,\dd x$；
+        (c) $\int_1^4 \frac{1}{\sqrt{x}}\,\dd x$；(d) $\int_0^1 (x - x^2)\,\dd x$。
+\end{enumerate}
+
+\textbf{進階題}
+\begin{enumerate}[label=\textbf{7.\arabic*}, resume]
+  \item 仿照 \S\ref{sec:chii-parabola}，用右和、高斯公式和極限，證明 $y = x$ 由 0 到 $b$ 下方的面積是 $\frac{b^2}{2}$。
+  \item (a) 驗證 $1^3 + 2^3 + \cdots + n^3 = \left[\frac{n(n+1)}{2}\right]^2$ 在 $n = 1, 2, 3, 4$ 時成立。
+        (b) 假設它對所有 $n$ 成立，用右和的極限求 $\int_0^1 x^3\,\dd x$，並用反導數檢查。
+  \item 畫出 $y = x - 1$ 在 $-1 \le x \le 3$ 的圖像。求 $\int_{-1}^{3} (x - 1)\,\dd x$ 和圖像與橫軸之間的總面積（兩部分都當作正數），並解釋兩者為何不同。
+  \item 找一個函數 $F$，使得 $F'(x) = 6x^2 - 4x + 1$ 而且 $F(1) = 5$。
+  \item 用 $\sum$ 的三條規則和高斯公式證明：前 $n$ 個奇數之和 $\sum_{k=1}^{n} (2k - 1) = n^2$。再畫一個方塊圖說明它為什麼成立。
+\end{enumerate}
+
+\textbf{物理應用題}
+\begin{enumerate}[label=\textbf{7.\arabic*}, resume]
+  \item 一列港鐵列車由車站開出，$25\ \mathrm{s}$ 內由靜止均勻加速到 $20\ \si{\metre\per\second}$，以此速度行駛 $60\ \mathrm{s}$，
+        再用 $20\ \mathrm{s}$ 均勻減速停在下一個車站。兩個車站相距多遠？全程平均速度是多少？
+  \item 一部手機以 $20\ \mathrm{W}$ 充電 30 分鐘，之後充電功率在 60 分鐘內均勻地由 $20\ \mathrm{W}$ 降到 0。
+        求輸入電池的總能量（以 Wh 和 J 表示）。
+  \item 把一個球垂直向上拋（向上為正），速度是 $v(t) = 10 - 10t$（$\si{\metre\per\second}$，取 $g \approx 10\ \si{\metre\per\second\squared}$）。
+        求 (a) 球何時到達最高點、最高點離出發點多高；(b) 由 $t = 0$ 到 $t = 2\ \mathrm{s}$ 的位移和路程。
+  \item 跑車的速度是 $v(t) = 0.3\,t^2$。(a) 求位置 $x(t)$（出發點 $x = 0$）；(b) 車子何時走完首 $12.5\ \mathrm{m}$？
+        (c) 首 10 秒的平均速度是多少？它是第 10 秒末速度的幾分之幾？
+  \item 水箱的注水率是 $r(t) = 2t$（$\si{\litre\per\minute}$，$t$ 以分鐘計），同時底部有一個漏洞，以固定的 $5\ \si{\litre\per\minute}$ 漏水。
+        (a) 首 10 分鐘注入了多少水？(b) 水箱裡的水淨增加了多少？(c) 哪一段時間內水量在減少？用有號面積解釋。
+\end{enumerate}
+
+\textbf{思考題}
+\begin{enumerate}[label=\textbf{7.\arabic*}, resume]
+  \item 一條\textbf{一直下降}的曲線，例如汽車剎車時的速度，用左和與右和估計面積時，哪一個偏多、哪一個偏少？
+        為什麼長方形越窄，估計越準？用一個生活類比解釋。
+  \item 某同學計算：「$\int_{-1}^{1} \frac{1}{x^2}\,\dd x = \left(-\frac{1}{1}\right) - \left(-\frac{1}{-1}\right) = -1 - 1 = -2$。」
+        但 $\frac{1}{x^2}$ 永遠是正數，面積怎會是負的？他錯在哪裡？
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題詳解}
+\addcontentsline{toc}{section}{習題詳解}\markright{習題詳解}
+% ------------------------------------------------------------
+
+\begin{solbox}{7.1}{求和符號的展開與書寫}
+\textbf{題目：}展開並計算 (a) $\sum_{k=1}^{6} k$；(b) $\sum_{k=0}^{4} (3k + 1)$；(c) $\sum_{j=2}^{5} j^2$；
+(d) 把 $3 + 6 + \cdots + 30$ 寫成 $\sum$ 並求和。
+
+\sollabel{思路}看清楚三件事：計數器叫什麼、由哪裡開始、數到哪裡；然後把每個值代入右邊的式子（\S\ref{sec:chii-sigma}）。
+(d) 要反過來找「第 $k$ 項的樣子」。
+
+\sollabel{步驟}
+(a) $k = 1, \ldots, 6$：$1 + 2 + 3 + 4 + 5 + 6 = 21$（或高斯公式 $\frac{6 \times 7}{2} = 21$）。
+(b) $k = 0, 1, 2, 3, 4$（共 5 項，起點是 0）：$1 + 4 + 7 + 10 + 13 = 35$。
+(c) $j = 2, 3, 4, 5$：$4 + 9 + 16 + 25 = 54$。
+(d) 第 $k$ 項是 $3k$，$30 = 3 \times 10$，所以是 $\sum_{k=1}^{10} 3k = 3\sum_{k=1}^{10} k = 3 \times 55 = 165$。
+
+\sollabel{答案}(a) 21；(b) 35；(c) 54；(d) $\sum_{k=1}^{10} 3k = 165$。
+
+\sollabel{檢查與意義}(b) 用規則：$3\sum_{k=0}^{4} k + \sum_{k=0}^{4} 1 = 3 \times 10 + 5 = 35$ \ensuremath{\checkmark}。(c) 用平方和公式：$\sum_{1}^{5} j^2 - 1^2 = 55 - 1 = 54$ \ensuremath{\checkmark}。
+$\sum$ 只是記帳的方法，熟練後讀 $\sum$ 就像讀一句話。
+
+\sollabel{常見錯誤}① (b) 忘記 $k = 0$ 那一項（得 34）；② (b) 把「$\sum 1$」當成 1 而不是 5；③ (c) 由 $j = 1$ 開始加（得 55）。
+\end{solbox}
+
+\begin{solbox}{7.2}{巴士的 $v$--$t$ 圖}
+\textbf{題目：}巴士 10 s 內由 0 均勻加速到 $15\ \si{\metre\per\second}$，等速 40 s，再 6 s 均勻減速到停。求總距離和平均速度。
+
+\sollabel{思路}距離＝$v$--$t$ 圖下的面積（\S\ref{sec:chii-rect}）。圖是一個梯形，可分成三角形 + 長方形 + 三角形。
+
+\sollabel{步驟}
+加速段：三角形 $\frac{1}{2} \times 10 \times 15 = 75\ \mathrm{m}$。
+等速段：長方形 $40 \times 15 = 600\ \mathrm{m}$。
+減速段：三角形 $\frac{1}{2} \times 6 \times 15 = 45\ \mathrm{m}$。
+總距離 $75 + 600 + 45 = 720\ \mathrm{m}$；總時間 $10 + 40 + 6 = 56\ \mathrm{s}$；平均速度 $\frac{720}{56} \approx 12.9\ \si{\metre\per\second}$。
+
+\sollabel{答案}$720\ \mathrm{m}$；平均速度約 $12.9\ \si{\metre\per\second}$（約 $46\ \si{\kilo\metre\per\hour}$）。
+
+\sollabel{檢查與意義}平均速度必定小於最高速度 15，合理。加速和減速段各「損失」了一半，
+相當於少了 $\frac{1}{2}(10 + 6) \times 15 = 120\ \mathrm{m}$：$15 \times 56 - 120 = 720$ \ensuremath{\checkmark}。
+
+\sollabel{常見錯誤}① 平均速度寫成 $\frac{0 + 15 + 0}{3} = 5$——平均速度是總距離除以總時間，不是速度值的平均；
+② 加速段用長方形 $10 \times 15$，忘記乘 $\frac{1}{2}$。
+\end{solbox}
+
+\begin{solbox}{7.3}{四個長方形估計 $x^2$ 下的面積}
+\textbf{題目：}用 4 個長方形估計 $y = x^2$ 由 0 到 2 的面積（左和、右和），與 $\frac{8}{3}$ 比較。
+
+\sollabel{思路}$\Delta x = \frac{2 - 0}{4} = 0.5$；分點 $0, 0.5, 1, 1.5, 2$。左和用前四個分點作高，右和用後四個（\S\ref{sec:chii-approx}）。
+
+\sollabel{步驟}
+分點上的函數值：$0,\ 0.25,\ 1,\ 2.25,\ 4$。
+左和 $L_4 = 0.5 \times (0 + 0.25 + 1 + 2.25) = 0.5 \times 3.5 = 1.75$。
+右和 $R_4 = 0.5 \times (0.25 + 1 + 2.25 + 4) = 0.5 \times 7.5 = 3.75$。
+
+\sollabel{答案}$L_4 = 1.75$，$R_4 = 3.75$；準確值 $\frac{8}{3} \approx 2.667$ 夾在中間。
+
+\sollabel{檢查與意義}差距 $R_4 - L_4 = 2$，等於 $\Delta x \times [f(2) - f(0)] = 0.5 \times 4$ \ensuremath{\checkmark}（圖 \ref{fig:chii-gap} 的「疊柱子」）。
+兩者平均 $2.75$ 比較接近，但仍偏大，因為曲線向上彎。要準確，就讓 $n \to \infty$。
+
+\sollabel{常見錯誤}① 忘記乘寬度 0.5，得到 3.5 和 7.5；② 用 5 個分點全部相加（把 $f(0)$ 和 $f(2)$ 都算進去）。
+\end{solbox}
+
+\begin{solbox}{7.4}{用求和公式}
+\textbf{題目：}計算 (a) $\sum_{k=1}^{50} k$；(b) $\sum_{k=1}^{10} k^2$；(c) $\sum_{k=1}^{20} (3k^2 - 2k + 1)$。
+
+\sollabel{思路}(a) 高斯公式 \eqref{eq:chii-gauss}；(b) 平方和公式 \eqref{eq:chii-sumsq}；(c) 先用三條規則拆開，再代公式。
+
+\sollabel{步驟}
+(a) $\frac{50 \times 51}{2} = 1275$。
+(b) $\frac{10 \times 11 \times 21}{6} = \frac{2310}{6} = 385$。
+(c) $3\sum k^2 - 2\sum k + \sum 1$，$n = 20$：$\sum k^2 = \frac{20 \times 21 \times 41}{6} = 2870$，$\sum k = 210$，$\sum 1 = 20$。
+結果 $3 \times 2870 - 2 \times 210 + 20 = 8610 - 420 + 20 = 8210$。
+
+\sollabel{答案}(a) 1275；(b) 385；(c) 8210。
+
+\sollabel{檢查與意義}用電腦逐項相加得到相同結果。(c) 若逐項手算要算 20 個二次式；公式把工作量變成固定的幾步——
+這正是 \S\ref{sec:chii-parabola} 能讓 $n \to \infty$ 的關鍵：公式對任何 $n$ 都成立。
+
+\sollabel{常見錯誤}① (c) 把 $\sum 1$ 寫成 1；② 把 $\sum 3k^2$ 寫成 $\left(\sum 3k\right)^2$。
+\end{solbox}
+
+\begin{solbox}{7.5}{找反導數}
+\textbf{題目：}找所有反導數並檢查：(a) $7$；(b) $4x^3$；(c) $x^6$；(d) $\frac{5}{x^3}$；(e) $3\sqrt{x}$；(f) $(2x - 1)^2$。
+
+\sollabel{思路}先寫成冪的形式，再用反冪法則 \eqref{eq:chii-power-rule}：次方加 1，除以新次方；常數倍照乘；最後加 $C$。
+
+\sollabel{步驟}
+(a) $7 = 7x^0 \to 7x + C$。
+(b) $4 \cdot \frac{x^4}{4} = x^4 + C$。
+(c) $\frac{x^7}{7} + C$。
+(d) $5x^{-3} \to 5 \cdot \frac{x^{-2}}{-2} = -\frac{5}{2x^2} + C$。
+(e) $3x^{\frac{1}{2}} \to 3 \cdot \frac{x^{\frac{3}{2}}}{\frac{3}{2}} = 2x^{\frac{3}{2}} + C$。
+(f) 先展開 $4x^2 - 4x + 1 \to \frac{4x^3}{3} - 2x^2 + x + C$。
+
+\sollabel{答案}(a) $7x + C$；(b) $x^4 + C$；(c) $\frac{x^7}{7} + C$；(d) $-\frac{5}{2x^2} + C$；(e) $2x^{\frac{3}{2}} + C$；(f) $\frac{4}{3}x^3 - 2x^2 + x + C$。
+
+\sollabel{檢查與意義}逐一微分：(d) $\left(-\frac{5}{2}x^{-2}\right)' = -\frac{5}{2}(-2)x^{-3} = 5x^{-3}$ \ensuremath{\checkmark}；
+(e) $(2x^{\frac{3}{2}})' = 2 \cdot \frac{3}{2}x^{\frac{1}{2}} = 3\sqrt{x}$ \ensuremath{\checkmark}；其他同理。微分回去是永遠可用的檢查。
+
+\sollabel{常見錯誤}① (d) 次方寫成 $-4$（應該是 $-3 + 1 = -2$，負次方「加 1」是往 0 靠）；② (e) 除以 $\frac{3}{2}$ 時算成乘 $\frac{3}{2}$；
+③ (f) 直接寫 $\frac{(2x-1)^3}{3}$——微分它得 $2(2x-1)^2$，多了一個 2。
+\end{solbox}
+
+\begin{solbox}{7.6}{用反導數算定積分}
+\textbf{題目：}(a) $\int_0^3 x^2\,\dd x$；(b) $\int_1^2 (3x^2 + 2x)\,\dd x$；(c) $\int_1^4 \frac{1}{\sqrt{x}}\,\dd x$；(d) $\int_0^1 (x - x^2)\,\dd x$。
+
+\sollabel{思路}式 \eqref{eq:chii-ftc}：找一個反導數 $F$（不必加 $C$），計算 $F(b) - F(a)$。
+
+\sollabel{步驟}
+(a) $F = \frac{x^3}{3}$：$9 - 0 = 9$。
+(b) $F = x^3 + x^2$：$(8 + 4) - (1 + 1) = 10$。
+(c) $\frac{1}{\sqrt{x}} = x^{-\frac{1}{2}}$，$F = 2\sqrt{x}$：$2 \times 2 - 2 \times 1 = 2$。
+(d) $F = \frac{x^2}{2} - \frac{x^3}{3}$：$\frac{1}{2} - \frac{1}{3} - 0 = \frac{1}{6}$。
+
+\sollabel{答案}(a) 9；(b) 10；(c) 2；(d) $\frac{1}{6}$。
+
+\sollabel{檢查與意義}(a) 和阿基米德公式 $\frac{b^3}{3}$ 一致。(d) 的被積函數是直線 $y = x$ 和拋物線 $y = x^2$ 的高度差，
+所以 $\frac{1}{6}$ 是兩條曲線之間夾著的面積：三角形 $\frac{1}{2}$ 減去拋物線下的 $\frac{1}{3}$。
+(c) 合理性：$\frac{1}{\sqrt{x}}$ 在 $[1, 4]$ 由 1 降到 $\frac{1}{2}$，寬 3，面積應在 1.5 和 3 之間 \ensuremath{\checkmark}。
+
+\sollabel{常見錯誤}① 算成 $F(a) - F(b)$，得到負號；② (b) 只代上限，忘記減去 $F(1)$；③ (c) 把 $\frac{1}{\sqrt{x}}$ 的反導數寫成 $\frac{2}{3}x^{\frac{3}{2}}$（那是 $\sqrt{x}$ 的）。
+\end{solbox}
+
+\begin{solbox}{7.7}{用定義求 $y = x$ 下的面積}
+\textbf{題目：}用右和、高斯公式和極限，證明 $y = x$ 由 0 到 $b$ 下方的面積是 $\frac{b^2}{2}$。
+
+\sollabel{思路}照 \S\ref{sec:chii-limit} 的例題，把終點 4 換成 $b$：切碎、長方形、加起來、取極限。
+
+\sollabel{步驟}
+\textbf{切碎：}$\Delta x = \frac{b}{n}$，右端點 $x_k = \frac{kb}{n}$。
+\textbf{長方形：}高 $\frac{kb}{n}$，寬 $\frac{b}{n}$，面積 $\frac{b^2}{n^2}\,k$。
+\textbf{加起來：}$R_n = \frac{b^2}{n^2}\sum_{k=1}^{n} k = \frac{b^2}{n^2} \cdot \frac{n(n+1)}{2} = \frac{b^2}{2}\left(1 + \frac{1}{n}\right)$。
+\textbf{取極限：}$n \to \infty$ 時 $\frac{1}{n} \to 0$，$R_n \to \frac{b^2}{2}$。
+
+\sollabel{答案}$\int_0^b x\,\dd x = \frac{b^2}{2}$。
+
+\sollabel{檢查與意義}三角形底 $b$、高 $b$，面積 $\frac{1}{2}b^2$ \ensuremath{\checkmark}；反導數 $\frac{x^2}{2}$ 在 $b$ 和 0 的差也是 $\frac{b^2}{2}$ \ensuremath{\checkmark}。
+三條路（幾何、黎曼和、反導數）給出同一答案。物理：均勻加速 $v = at$ 的物體走了 $\frac{1}{2}at^2$，正是這個結果。
+
+\sollabel{常見錯誤}① 把 $\frac{b^2}{n^2}$ 也放進 $\sum$ 裡逐項處理，沒有提出來；② 取極限時把 $\frac{1}{n}$ 當成 1。
+\end{solbox}
+
+\begin{solbox}{7.8}{立方和與 $x^3$ 下的面積}
+\textbf{題目：}(a) 驗證 $\sum_{k=1}^{n} k^3 = \left[\frac{n(n+1)}{2}\right]^2$（$n = 1$ 到 4）；(b) 用右和的極限求 $\int_0^1 x^3\,\dd x$，並用反導數檢查。
+
+\sollabel{思路}(a) 逐項計算兩邊。(b) 和 \S\ref{sec:chii-parabola} 的步驟相同，只是平方和換成立方和。
+
+\sollabel{步驟}
+(a) 左邊：$1$；$1 + 8 = 9$；$9 + 27 = 36$；$36 + 64 = 100$。右邊：$1^2 = 1$；$3^2 = 9$；$6^2 = 36$；$10^2 = 100$。四個都相等。
+(b) $\Delta x = \frac{1}{n}$，第 $k$ 個長方形面積 $\left(\frac{k}{n}\right)^3 \cdot \frac{1}{n} = \frac{k^3}{n^4}$。
+$R_n = \frac{1}{n^4}\left[\frac{n(n+1)}{2}\right]^2 = \frac{n^2(n+1)^2}{4n^4} = \frac{1}{4}\left(1 + \frac{1}{n}\right)^2 \to \frac{1}{4}$。
+反導數：$\frac{x^4}{4}$，$\frac{1}{4} - 0 = \frac{1}{4}$ \ensuremath{\checkmark}。
+
+\sollabel{答案}(a) 成立；(b) $\int_0^1 x^3\,\dd x = \frac{1}{4}$。
+
+\sollabel{檢查與意義}$R_{10} = \frac{1}{4} \times 1.21 = 0.3025$，$R_{100} = 0.255$，逐步趨近 0.25。
+規律：$x$、$x^2$、$x^3$ 下的面積分別是外框的 $\frac{1}{2}$、$\frac{1}{3}$、$\frac{1}{4}$——正是反冪法則 $\frac{1}{n+1}$ 的圖像意義。
+
+\sollabel{常見錯誤}① 分母寫成 $n^3$，忘了寬度還貢獻一個 $\frac{1}{n}$；② 以為驗證四個 $n$ 就「證明」了公式（驗證只是檢查，證明需要對所有 $n$ 成立的論證，例如仿照 \S\ref{sec:chii-parabola} 的伸縮相消，用 $(k+1)^4 - k^4$）。
+\end{solbox}
+
+\begin{solbox}{7.9}{有號面積與總面積}
+\textbf{題目：}求 $\int_{-1}^{3} (x - 1)\,\dd x$ 和 $y = x - 1$ 與橫軸之間的總面積，並解釋分別。
+
+\sollabel{思路}直線在 $x = 1$ 穿過橫軸。左邊是橫軸下方的三角形（算負），右邊是上方的三角形（算正）（\S\ref{sec:chii-sign}）。
+
+\sollabel{步驟}
+$[-1, 1]$：底 2，最低點 $y(-1) = -2$，三角形面積 $\frac{1}{2} \times 2 \times 2 = 2$，算作 $-2$。
+$[1, 3]$：底 2，最高點 $y(3) = 2$，面積 $2$，算作 $+2$。
+有號面積 $-2 + 2 = 0$；總面積 $2 + 2 = 4$。
+反導數檢查：$F = \frac{x^2}{2} - x$，$F(3) = 1.5$，$F(-1) = 0.5 + 1 = 1.5$，差 0 \ensuremath{\checkmark}。
+
+\sollabel{答案}$\int_{-1}^{3} (x - 1)\,\dd x = 0$；總面積 4。
+
+\sollabel{檢查與意義}如果 $x - 1$ 是速度，物體先倒退 2 m、再前進 2 m：位移 0，路程 4 m。
+類比：先提款 2000 元、再存入 2000 元，結餘不變，經手的錢是 4000 元。
+
+\sollabel{常見錯誤}① 以為積分就是「總面積」，答 4；② 反過來以為兩塊互相抵消就代表「沒有面積」。
+\end{solbox}
+
+\begin{solbox}{7.10}{由導數和一個函數值定出函數}
+\textbf{題目：}找 $F$，使得 $F'(x) = 6x^2 - 4x + 1$ 而且 $F(1) = 5$。
+
+\sollabel{思路}先找所有反導數（帶 $C$），再用 $F(1) = 5$ 定出 $C$（\S\ref{sec:chii-antideriv}、\S\ref{sec:chii-power}）。
+
+\sollabel{步驟}
+所有反導數：$F(x) = 2x^3 - 2x^2 + x + C$。
+代入 $x = 1$：$2 - 2 + 1 + C = 1 + C = 5$，所以 $C = 4$。
+
+\sollabel{答案}$F(x) = 2x^3 - 2x^2 + x + 4$。
+
+\sollabel{檢查與意義}$F'(x) = 6x^2 - 4x + 1$ \ensuremath{\checkmark}，$F(1) = 2 - 2 + 1 + 4 = 5$ \ensuremath{\checkmark}。
+物理上：已知速度和某一刻的位置，位置函數就完全確定——「一條速度公式 + 一個起點」決定整個運動。
+
+\sollabel{常見錯誤}① 忘記 $C$，得到 $F(1) = 1 \ne 5$ 而不知所措；② 把條件代進 $F'$ 而不是 $F$。
+\end{solbox}
+
+\begin{solbox}{7.11}{奇數之和}
+\textbf{題目：}證明 $\sum_{k=1}^{n} (2k - 1) = n^2$，並用方塊圖說明。
+
+\sollabel{思路}用 \S\ref{sec:chii-sigma} 的三條規則把和拆開，再代入高斯公式。
+
+\sollabel{步驟}
+$\sum (2k - 1) = 2\sum_{k=1}^{n} k - \sum_{k=1}^{n} 1 = 2 \cdot \frac{n(n+1)}{2} - n = n^2 + n - n = n^2$。
+方塊圖：一個 $1 \times 1$ 的方塊；加上 3 個方塊圍成「L」形，得 $2 \times 2$；再加 5 個，得 $3 \times 3$……
+第 $k$ 個「L」有 $2k - 1$ 個方塊（一邊 $k$ 個、另一邊 $k - 1$ 個），它把 $(k-1) \times (k-1)$ 的正方形擴大成 $k \times k$。
+
+\sollabel{答案}$1 + 3 + 5 + \cdots + (2n - 1) = n^2$。
+
+\sollabel{檢查與意義}$n = 4$：$1 + 3 + 5 + 7 = 16 = 4^2$ \ensuremath{\checkmark}（\S\ref{sec:chii-sigma} 的表）。物理連結：
+自由下落的物體在第 1、2、3……秒內走過的距離之比是 $1 : 3 : 5 : \cdots$（伽利略發現），累積距離之比是 $1 : 4 : 9 : \cdots$，正是這條恆等式。
+
+\sollabel{常見錯誤}① 寫成 $2\sum k - 1$，把 $\sum 1 = n$ 當成 1；② 以為方塊圖只是例子——圖中每一層的方塊數目都是 $2k - 1$，所以它本身就是一個證明。
+\end{solbox}
+
+\begin{solbox}{7.12}{港鐵站距}
+\textbf{題目：}列車 25 s 由 0 加速到 $20\ \si{\metre\per\second}$，等速 60 s，再 20 s 減速到停。求站距和平均速度。
+
+\sollabel{思路}$v$--$t$ 圖是梯形，距離＝面積（\S\ref{sec:chii-rect}）。
+
+\sollabel{步驟}
+加速：$\frac{1}{2} \times 25 \times 20 = 250\ \mathrm{m}$；等速：$60 \times 20 = 1200\ \mathrm{m}$；減速：$\frac{1}{2} \times 20 \times 20 = 200\ \mathrm{m}$。
+站距 $250 + 1200 + 200 = 1650\ \mathrm{m}$。總時間 $105\ \mathrm{s}$，平均速度 $\frac{1650}{105} \approx 15.7\ \si{\metre\per\second}$。
+
+\sollabel{答案}約 $1.65\ \mathrm{km}$；平均速度約 $15.7\ \si{\metre\per\second}$（約 $57\ \si{\kilo\metre\per\hour}$）。
+
+\sollabel{檢查與意義}市區鐵路的站距多在一至兩公里之間，數量級合理。
+平均速度明顯低於最高速度 $72\ \si{\kilo\metre\per\hour}$，因為加速和減速佔了約四成的時間（$\frac{45}{105} \approx 43\%$）——這也是站越密、整體越慢的原因。
+
+\sollabel{常見錯誤}① 把時間 25 s、60 s、20 s 直接乘 20 相加（全部當長方形），得 2100 m；② 平均速度寫成 $\frac{20}{2} = 10$。
+\end{solbox}
+
+\begin{solbox}{7.13}{手機充電的能量}
+\textbf{題目：}以 $20\ \mathrm{W}$ 充電 30 分鐘，之後 60 分鐘內功率均勻降到 0。求總能量（Wh 和 J）。
+
+\sollabel{思路}能量＝功率--時間圖下的面積（\S\ref{sec:chii-rect} 的例題）。時間用小時，單位就是 Wh。
+
+\sollabel{步驟}
+第一段：長方形 $20\ \mathrm{W} \times 0.5\ \mathrm{h} = 10\ \mathrm{Wh}$。
+第二段：三角形 $\frac{1}{2} \times 1\ \mathrm{h} \times 20\ \mathrm{W} = 10\ \mathrm{Wh}$。
+總和 $20\ \mathrm{Wh}$；$1\ \mathrm{Wh} = 3600\ \mathrm{J}$，所以 $E = 72\,000\ \mathrm{J} = 7.2 \times 10^{4}\ \mathrm{J}$。
+
+\sollabel{答案}$20\ \mathrm{Wh} \approx 7.2 \times 10^{4}\ \mathrm{J}$。
+
+\sollabel{檢查與意義}大型手機電池約 $15$--$20\ \mathrm{Wh}$，數量級合理（實際存入電池的會少一些，部分變成熱）。
+「先快後慢」的充電方式保護電池——後段功率下降，所以最後 10\% 充得特別慢。
+
+\sollabel{常見錯誤}① 時間用分鐘，得到 $1200\ \mathrm{W \cdot min}$ 卻當成 Wh；② 第二段用長方形 $20 \times 1$。
+\end{solbox}
+
+\begin{solbox}{7.14}{上拋的球}
+\textbf{題目：}$v(t) = 10 - 10t$（向上為正）。(a) 何時到最高點、多高？(b) 0 到 2 s 的位移和路程。
+
+\sollabel{思路}最高點時速度由正變負，$v = 0$。高度＝$v$--$t$ 圖下的有號面積，或用反導數 $y(t) = 10t - 5t^2$（$y(0) = 0$）。
+
+\sollabel{步驟}
+(a) $10 - 10t = 0$，$t = 1\ \mathrm{s}$。$[0, 1]$ 是底 1、高 10 的三角形，面積 $5\ \mathrm{m}$。或 $y(1) = 10 - 5 = 5\ \mathrm{m}$。
+(b) $[1, 2]$ 是橫軸下方同樣大小的三角形，算作 $-5$。位移 $5 + (-5) = 0$；路程 $5 + 5 = 10\ \mathrm{m}$。
+反導數檢查：$y(2) = 20 - 20 = 0$ \ensuremath{\checkmark}。
+
+\sollabel{答案}(a) $t = 1\ \mathrm{s}$，高 $5\ \mathrm{m}$；(b) 位移 0（回到手中），路程 $10\ \mathrm{m}$。
+
+\sollabel{檢查與意義}上升和下降對稱，各花 1 s。以 $10\ \si{\metre\per\second}$（$36\ \si{\kilo\metre\per\hour}$）上拋升到約 5 m，符合生活經驗（約兩層樓高）。
+
+\sollabel{常見錯誤}① 以為位移 0 表示球沒有動；② 最高點的速度為 0，就以為加速度也為 0（速度仍然每秒減少 10）。
+\end{solbox}
+
+\begin{solbox}{7.15}{跑車的位置函數}
+\textbf{題目：}$v = 0.3t^2$。(a) 求 $x(t)$（$x(0) = 0$）；(b) 何時走完 12.5 m；(c) 首 10 秒平均速度，是末速度的幾分之幾？
+
+\sollabel{思路}反冪法則求反導數（\S\ref{sec:chii-power}），初始條件定常數。
+
+\sollabel{步驟}
+(a) $0.3 \cdot \frac{t^3}{3} + C = 0.1t^3 + C$，$x(0) = 0 \Rightarrow C = 0$，$x(t) = 0.1t^3$。
+(b) $0.1t^3 = 12.5$，$t^3 = 125$，$t = 5\ \mathrm{s}$。
+(c) 平均速度 $\frac{x(10)}{10} = \frac{100}{10} = 10\ \si{\metre\per\second}$；末速度 $v(10) = 30$，比例 $\frac{10}{30} = \frac{1}{3}$。
+
+\sollabel{答案}(a) $x(t) = 0.1t^3$；(b) $5\ \mathrm{s}$；(c) $10\ \si{\metre\per\second}$，末速度的 $\frac{1}{3}$。
+
+\sollabel{檢查與意義}$\frac{1}{3}$ 正是阿基米德的「拋物線下面積是外框的三分之一」：外框面積 $30 \times 10$，曲線下 $100$。
+對比：均勻加速時平均速度是末速度的 $\frac{1}{2}$（三角形）。
+
+\sollabel{常見錯誤}① 以為平均速度是 $\frac{0 + 30}{2} = 15$——只有速度按直線變化時才成立；② 忘記除以 3，得 $x = 0.3t^3$。
+\end{solbox}
+
+\begin{solbox}{7.16}{注水與漏水}
+\textbf{題目：}注水率 $2t$，漏水率 5（$\si{\litre\per\minute}$）。(a) 首 10 分鐘注入多少？(b) 淨增加多少？(c) 何時水量在減少？
+
+\sollabel{思路}總量＝變化率的積分。淨變化率是 $2t - 5$，它可正可負，用有號面積（\S\ref{sec:chii-sign}）。
+
+\sollabel{步驟}
+(a) $\int_0^{10} 2t\,\dd t = 10^2 - 0 = 100\ \mathrm{L}$（反導數 $t^2$；或三角形 $\frac{1}{2} \times 10 \times 20$）。
+(b) 反導數 $t^2 - 5t$：$\int_0^{10} (2t - 5)\,\dd t = (100 - 50) - 0 = 50\ \mathrm{L}$。
+(c) $2t - 5 < 0$ 即 $t < 2.5\ \mathrm{min}$：這段時間注水比漏水慢，淨變化率在橫軸下方，水量減少了
+$\frac{1}{2} \times 2.5 \times 5 = 6.25\ \mathrm{L}$；之後由 2.5 到 10 分鐘淨增加 $\frac{1}{2} \times 7.5 \times 15 = 56.25\ \mathrm{L}$。
+
+\sollabel{答案}(a) $100\ \mathrm{L}$；(b) 淨增 $50\ \mathrm{L}$；(c) 首 2.5 分鐘水量減少（共 6.25 L）。
+
+\sollabel{檢查與意義}$-6.25 + 56.25 = 50$ \ensuremath{\checkmark}。漏掉的總量是 $5 \times 10 = 50\ \mathrm{L}$，$100 - 50 = 50$ \ensuremath{\checkmark}。
+水塘、電池、銀行帳戶都用同樣的「流入減流出」模型。
+
+\sollabel{常見錯誤}① 只算注水不算漏水；② 以為水箱一開始就在變滿（其實首 2.5 分鐘在變少——如果水箱原本是空的，實際上水位不能低於零，這個模型要假設水箱開始時已有足夠的水）。
+\end{solbox}
+
+\begin{solbox}{7.17}{下降的曲線與越窄越準}
+\textbf{題目：}對一直下降的曲線，左和、右和哪個偏多？為什麼長方形越窄越準？用類比解釋。
+
+\sollabel{思路}看每一段裡，開頭和結尾的函數值哪個大（\S\ref{sec:chii-approx}、\S\ref{sec:chii-limit}）。
+
+\sollabel{步驟}
+曲線下降時，每一段開頭的值最大、結尾最小。左和用開頭的高，每個長方形都凸出曲線上方 \ensuremath{\rightarrow} \textbf{偏多}；
+右和用結尾的高，長方形都在曲線下方 \ensuremath{\rightarrow} \textbf{偏少}。和上升的情形相反。
+越窄越準：兩者之差是 $\Delta x \times [f(a) - f(b)]$（疊柱子論證），只要 $\Delta x \to 0$，差距就 $\to 0$；
+而且段越短，函數在段內變化越少，「當作不變」越接近事實。
+
+\sollabel{答案}下降時左和偏多、右和偏少；差距與每段寬度成正比，所以越窄越準。
+
+\sollabel{檢查與意義}剎車的車：$v$ 由 25 降到 0，用每秒開頭的速度估計剎車距離會偏長，用結尾的會偏短。
+類比：用\textbf{樓梯}代替斜坡——台階越矮越密，樓梯的輪廓越貼近斜坡；由上往下走時，每級台階的「前緣」總在斜坡上方或下方，取決於你量哪一邊。
+
+\sollabel{常見錯誤}① 以為「左和永遠偏少」——那只對上升函數成立；② 以為曲線上下起伏時，左和和右和仍然一定一大一小（那時兩者都可能偏多或偏少）。
+\end{solbox}
+
+\begin{solbox}{7.18}{負的「面積」從哪裡來？}
+\textbf{題目：}某同學算得 $\int_{-1}^{1} \frac{1}{x^2}\,\dd x = -2$，但 $\frac{1}{x^2} > 0$。他錯在哪裡？
+
+\sollabel{思路}檢查 $F(b) - F(a)$ 背後的理由（\S\ref{sec:chii-connection}）：它要求被積函數在整個區間上都有定義、是一條不斷開的曲線，面積函數才能「一路累積」。
+
+\sollabel{步驟}
+\textbf{第一步：看圖。}$\frac{1}{x^2}$ 在 $x = 0$ 沒有定義；靠近 0 時它無限增大（$x = 0.01$ 時是 10\,000）。曲線在 $x = 0$ 斷開，並衝向無限高。
+\par\textbf{第二步：試長方形。}包含 $x = 0$ 附近的長方形高度可以任意大，黎曼和不會趨近任何有限的數。
+\par\textbf{第三步：看一半。}由 $\varepsilon$（一個小正數）到 1 的面積是 $\left(-1\right) - \left(-\frac{1}{\varepsilon}\right) = \frac{1}{\varepsilon} - 1$，$\varepsilon = 0.01$ 時是 99，$\varepsilon \to 0$ 時無限增大。
+
+\sollabel{答案}他錯在把 $F(b) - F(a)$ 用在一個中間「斷開、衝向無限」的函數上。這條捷徑的前提不成立；實際上曲線下的面積是無限大，而不是 $-2$。
+
+\sollabel{檢查與意義}一個正的函數，積分絕不可能是負的——這個「合理性檢查」立即揭露了錯誤。
+類比：里程錶的讀數差只有在里程錶\textbf{一直正常運作}時才等於路程；如果中途里程錶壞了、數字亂跳，兩次讀數相減就沒有意義。
+第 8 章會討論這類「積到無限」的積分（廣義積分），以及它們何時有有限的答案。
+
+\sollabel{常見錯誤}① 只顧代公式，不先畫圖、不檢查答案的正負；② 以為 $\frac{1}{x^2}$ 在 0 附近「只是很大」而已，忽略了它根本沒有定義。
+\end{solbox}
+
+% ------------------------------------------------------------
+\section*{下一章預告}
+\addcontentsline{toc}{section}{下一章預告}\markright{下一章預告}
+% ------------------------------------------------------------
+
+\begin{bridge}[下一章]
+  本章用兩條路認識了積分：「切碎、加起來、取極限」得到面積，「把微分倒過來」得到反導數，
+  而兩條路由 $\int_a^b f(x)\,\dd x = F(b) - F(a)$ 連在一起。但我們只給出了直覺的理由，
+  只處理了冪函數，也只用它來算距離和能量。
+  \textbf{第 8 章「積分再探」}會把這些正式化並推廣：準確陳述並證明微積分基本定理，
+  介紹不定積分的記號和積分常數的物理意義，建立完整的積分表，學會\textbf{換元積分}和\textbf{分部積分}兩大技巧，
+  並用積分計算變力做的功（彈簧的 $\frac{1}{2}kx^2$）、平均值、總質量，甚至「積到無限遠」的逃逸問題。
+\end{bridge}

@@ -1,0 +1,2252 @@
+% ============================================================
+%  第五章  泰勒級數與近似
+% ============================================================
+\chapter{泰勒級數與近似}
+\label{ch:taylor}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說明什麼是數列和級數，並用部分和判斷一個無窮級數是否收斂；
+  \item 推導等比級數的求和公式，並用它處理反彈的球、循環小數、藥物累積等問題；
+  \item 理解冪級數是「無窮次的多項式」，並知道它只在某個範圍（收斂半徑）內有意義；
+  \item 由「在一點配合函數值、斜率、彎曲……」推導泰勒展開的係數 $\frac{f^{(n)}(a)}{n!}$；
+  \item 寫出並使用 $\ee^x$、$\sin x$、$\cos x$、$\ln(1+x)$、$(1+x)^n$ 的展開式；
+  \item 使用小角度近似 $\sin\theta \approx \theta$，並解釋為什麼小振幅的單擺做簡諧運動；
+  \item 用泰勒展開說明：任何穩定平衡點附近的運動都像彈簧，相對論在低速時變回牛頓力學；
+  \item 估計截斷級數所產生的誤差，並知道什麼時候近似會失效。
+\end{enumerate}
+上一章的線性近似用一條直線代替曲線。本章要走得更遠：\textbf{用多項式代替任何光滑函數}。
+這可能是物理學家最常用的一個數學工具——翻開任何一本物理教科書，
+「展開到一階」「保留到二階」「忽略高階項」這些句子幾乎每頁都有。
+
+\medskip
+\textbf{本章的故事線：}本章想回答一個問題——
+\textbf{「複雜的函數，能不能用簡單的多項式來代替？代替得有多好？」}
+要用無限多項的多項式，就先要弄清楚「把無限多個數加起來」是什麼意思（\S\ref{sec:ch5-series}）；
+最重要、也最容易算的無窮級數是等比級數（\S\ref{sec:ch5-geometric}）；
+把等比級數中的公比換成變數 $x$，就得到第一個冪級數，也第一次看到它「只在某個範圍內成立」（\S\ref{sec:ch5-power}）；
+接著我們找出任意函數的冪級數——泰勒展開（\S\ref{sec:ch5-taylor}），
+並寫出物理中最常用的五個展開式（\S\ref{sec:ch5-common}）；
+然後把它們用在物理上：小角度近似與單擺（\S\ref{sec:ch5-smallangle}），
+平衡點附近的振動、相對論的低速極限、地面附近的重力（\S\ref{sec:ch5-physics}）；
+最後回答近似到底有多準、什麼時候會失效（\S\ref{sec:ch5-radius}）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=1.05cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=5.4cm, align=center,
+              font=\small, minimum height=1.0cm},
+  q/.style={font=\scriptsize, text=qmred, align=left, right, xshift=2mm, text width=6.8cm},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S6.1 數列與級數\\\textbf{無限多個數相加}};
+  \node[sec, below=of s1] (s2) {\S6.2 等比級數\\\textbf{$1 + r + r^2 + \cdots = \frac{1}{1 - r}$}};
+  \node[sec, below=of s2] (s3) {\S6.3 冪級數\\\textbf{無窮次的多項式}};
+  \node[sec, below=of s3] (s4) {\S6.4 泰勒展開\\\textbf{配合每一階導數}};
+  \node[sec, below=of s4] (s5) {\S6.5 常用函數的展開\\\textbf{$\ee^x$、$\sin x$、$\cos x$、$\ln(1+x)$、$(1+x)^n$}};
+  \node[sec, below=of s5] (s6) {\S6.6 小角度近似\\\textbf{$\sin\theta \approx \theta$、單擺}};
+  \node[sec, below=of s6] (s7) {\S6.7 物理中的近似\\\textbf{平衡點、相對論、重力}};
+  \node[sec, below=of s7, draw=qmred, fill=qmred!6] (s8) {\S6.8 收斂半徑與誤差\\\textbf{近似有多準？何時失效？}};
+  \draw (s1) -- node[q] {哪一種無窮級數最常見、而且可以算出總和？} (s2);
+  \draw (s2) -- node[q] {把公比換成變數 $x$，級數變成了什麼？} (s3);
+  \draw (s3) -- node[q] {任意一個函數，能不能寫成冪級數？係數怎樣找？} (s4);
+  \draw (s4) -- node[q] {物理中最常用的函數，展開後是什麼樣子？} (s5);
+  \draw (s5) -- node[q] {只保留第一項，對單擺意味著什麼？} (s6);
+  \draw (s6) -- node[q] {同樣的想法，還能簡化哪些物理公式？} (s7);
+  \draw (s7) -- node[q] {「忽略高階項」到底丟掉了多少？什麼時候不能這樣做？} (s8);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭旁的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:ch5-map}
+\end{figure}
+% ------------------------------------------------------------
+\clearpage
+\section{數列與級數：把無限多個數加起來}
+\label{sec:ch5-series}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  第 5 章 \S5.8 用切線近似函數：$f(a + \Delta x) \approx f(a) + f'(a)\Delta x$。
+  它在 $\Delta x$ 很小時很準，但只有兩項。下一章預告說：要更準，就要再加上二次項、三次項……一直加下去。
+  「一直加下去」就是把\textbf{無限多個}數加起來。這一節先回答一個基本問題：
+  \textbf{無限多個數加起來，結果可以是一個有限的數嗎？怎樣判斷？}
+\end{bridge}
+
+\subsection{動機：芝諾的悖論}
+
+古希臘哲學家芝諾提出過一個著名的悖論：你要走到 1 公尺外的門口，必須先走一半（$\frac{1}{2}$ m），
+再走剩下的一半（$\frac{1}{4}$ m），再走剩下的一半（$\frac{1}{8}$ m）……這樣的「一半」有無限多段。
+芝諾問：走完無限多段路，豈不是要無限長的時間？所以你永遠到不了門口？
+
+當然，你每天都能走到門口。芝諾的錯誤在於假設「無限多段加起來一定是無限大」。
+事實上
+\[
+  \frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \frac{1}{16} + \cdots = 1.
+\]
+本節要把「無限多個數相加」這件事說清楚。
+
+\subsection{數列}
+
+\begin{definition}[數列]
+  \kw{數列}{sequence}是一串按次序排列的數：$a_1, a_2, a_3, \ldots$。
+  第 $n$ 個數 $a_n$ 稱為\kw{通項}{general term}，通常有一條公式。
+\end{definition}
+
+例如：
+\begin{itemize}
+  \item $a_n = \frac{1}{2^{n}}$：$\frac{1}{2}, \frac{1}{4}, \frac{1}{8}, \ldots$（芝諾的每一段路）；
+  \item $a_n = \frac{1}{n}$：$1, \frac{1}{2}, \frac{1}{3}, \frac{1}{4}, \ldots$；
+  \item $a_n = \left(1 + \frac{1}{n}\right)^{n}$：$2, 2.25, 2.370, 2.441, \ldots$（第 2 章的複利，趨向 $\ee$）；
+  \item $a_n = (-1)^{n}$：$-1, 1, -1, 1, \ldots$（來回跳，不趨向任何數）。
+\end{itemize}
+
+如果 $n$ 越大，$a_n$ 越接近某個數 $L$，我們說數列\kw{收斂}{converge}到 $L$，寫作 $\lim_{n \to \infty} a_n = L$。
+這和第 4、5 章函數的極限是同一個想法，只是現在「趨近」的是整數 $n \to \infty$（讀作「$n$ 趨向無限大」）。
+不收斂的數列稱為\kw{發散}{diverge}。上面前三個收斂（到 0、0、$\ee$），最後一個發散。
+
+\subsection{級數與部分和}
+
+\begin{definition}[級數與部分和]
+  把數列的項一個一個加起來，得到\kw{級數}{series}。前 $N$ 項的和稱為\kw{部分和}{partial sum}：
+  \begin{equation}
+    S_N = a_1 + a_2 + \cdots + a_N = \sum_{n=1}^{N} a_n
+    \label{eq:ch5-partial-sum}
+  \end{equation}
+  如果部分和數列 $S_1, S_2, S_3, \ldots$ 收斂到 $S$，我們說無窮級數收斂，它的和是 $S$：
+  \begin{equation}
+    \sum_{n=1}^{\infty} a_n = \lim_{N \to \infty} S_N = S
+    \label{eq:ch5-series-sum}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  a_n & 級數的第 $n$ 項。 \\
+  S_N & 前 $N$ 項的部分和：只加有限多項，永遠可以算。 \\
+  \sum_{n=1}^{N} & 求和符號（希臘字母 sigma 的大寫），讀作「由 $n = 1$ 加到 $N$」。下標 $n = 1$ 是起點，上標 $N$ 是終點，$n$ 是一個「計數用」的變數，換成任何字母意思都一樣。 \\
+  \infty & 無限大。$\sum_{n=1}^{\infty}$ 表示「一直加下去」。 \\
+  S & 級數的和：部分和的極限。它不是「真的加了無限多次」，而是「加得越多，越接近哪個數」。
+\end{symlist}
+
+\begin{keyidea}[無窮級數的意義]
+  「無限多個數的和」不是一個直接的算術運算，而是一個\textbf{極限}：
+  先加有限多項（部分和），再看項數趨向無限時部分和趨向哪裡。
+  這和第 4 章「瞬時速度＝平均速度的極限」是同一個想法：用有限去逼近無限。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=7cm,
+    xlabel={項數 $N$}, ylabel={部分和 $S_N$},
+    xmin=0, xmax=21, ymin=0, ymax=4.4,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmblue, thick, mark=*, mark size=1.6pt] coordinates {
+    (1,0.5) (2,0.75) (3,0.875) (4,0.9375) (5,0.96875) (6,0.984375) (7,0.9921875) (8,0.99609375)
+    (9,0.998046875) (10,0.9990234375) (11,0.99951171875) (12,0.999755859375) (13,0.9998779296875)
+    (14,0.99993896484375) (15,0.999969482421875) (16,0.9999847412109375) (17,0.9999923706054688)
+    (18,0.9999961853027344) (19,0.9999980926513672) (20,0.9999990463256836)};
+  \addplot[qmorange, thick, mark=square*, mark size=1.5pt] coordinates {
+    (1,1) (2,1.5) (3,1.8333) (4,2.0833) (5,2.2833) (6,2.45) (7,2.5929) (8,2.7179) (9,2.829) (10,2.929)
+    (11,3.0199) (12,3.1032) (13,3.1801) (14,3.2516) (15,3.3182) (16,3.3807) (17,3.4396) (18,3.4951) (19,3.5477) (20,3.5977)};
+  \addplot[qmblue, dashed, domain=0:21] {1};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north, text=qmblue] at (axis cs:14,0.62) {① $\frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \cdots$：越來越接近 1（虛線），收斂};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south east, text=qmorange!80!black] at (axis cs:19,3.75) {② $1 + \frac{1}{2} + \frac{1}{3} + \cdots$：增長越來越慢，但永不停止，發散};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north west] at (axis cs:6,1.65) {③ 兩者的項都趨向 0};
+\end{axis}
+\end{tikzpicture}
+\caption{兩個級數的部分和。① 芝諾的級數：每加一項，和到 1 的距離減半，部分和收斂到 1；
+② \textbf{調和級數}：部分和增長得極慢（加一百萬項才約 14.4），但沒有上限，發散到無限大；
+③ 兩個級數的每一項都越來越小，趨向 0——可見「項趨向 0」不足以保證收斂。}
+\label{fig:ch5-partial}
+\end{figure}
+
+\subsection{一個重要的反例：調和級數}
+
+圖 \ref{fig:ch5-partial} 的橙色曲線是
+\[
+  \sum_{n=1}^{\infty}\frac{1}{n} = 1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \cdots,
+\]
+稱為\kw{調和級數}{harmonic series}（名字來自音樂：弦長為 $1, \frac{1}{2}, \frac{1}{3}, \ldots$ 的弦發出和諧的泛音，第 18 章）。
+它的項趨向零，看起來「應該」收斂。但它其實發散。下面是十四世紀已知的一個漂亮證明：
+把項分組，每組的和都至少是 $\frac{1}{2}$：
+\[
+  1 + \frac{1}{2} + \underbrace{\left(\frac{1}{3} + \frac{1}{4}\right)}_{> \frac{1}{4} + \frac{1}{4} = \frac{1}{2}}
+  + \underbrace{\left(\frac{1}{5} + \frac{1}{6} + \frac{1}{7} + \frac{1}{8}\right)}_{> 4 \times \frac{1}{8} = \frac{1}{2}}
+  + \underbrace{\left(\frac{1}{9} + \cdots + \frac{1}{16}\right)}_{> 8 \times \frac{1}{16} = \frac{1}{2}} + \cdots
+\]
+每一組中，每一項都至少是該組最後一項，所以組和至少是「項數 × 最後一項」$= \frac{1}{2}$。
+有無限多組，每組至少 $\frac{1}{2}$，所以總和沒有上限。
+
+\begin{keyidea}[收斂的必要條件（但不是充分條件）]
+  如果 $\sum a_n$ 收斂，那麼 $a_n \to 0$。（否則每次都加上一個不小的數，和會無限增長。）
+  但反過來\textbf{不成立}：$a_n \to 0$ 不保證收斂，調和級數就是反例。
+  要收斂，項不但要趨向零，還要趨向得\textbf{夠快}。
+\end{keyidea}
+
+\conceptcard{無窮級數}{infinite series}
+{把一個數列的所有項加起來。它的和定義為部分和的極限；極限存在就收斂，否則發散。}
+{$\frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \cdots = 1$（收斂）；$1 + \frac{1}{2} + \frac{1}{3} + \cdots$（發散）；
+ $1 + 1 + \frac{1}{2!} + \frac{1}{3!} + \cdots = \ee \approx 2.718$（收斂，\S\ref{sec:ch5-common}）。}
+{計算機和電腦計算 $\sin$、$\ee^x$、$\ln$ 的方法（\S\ref{sec:ch5-common}）；物理中的「微擾展開」（冊E 的量子力學、
+ 粒子物理的費曼圖都是一項一項加上修正）；金融中的年金和永續年金的現值計算。}
+{無窮級數像\textbf{不斷往一個杯子裡倒水}：每次倒的量越來越少。如果減少得夠快（例如每次減半），
+ 杯子永遠不會滿溢，水位趨向一個固定的高度；如果減少得太慢（例如調和級數），水最終會溢出任何大小的杯子。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理中大量的計算是「先算最大的貢獻，再一項一項加上越來越小的修正」。
+例如計算行星的軌道，先只考慮太陽的引力，再加上木星的修正、土星的修正……
+這種方法能不能用，完全取決於修正的級數是否收斂、收斂得多快。
+
+\medskip
+\textbf{接近理想的例子：}量子電動力學（描述光和電子的理論）用級數計算電子的磁性，
+算到很高階後和實驗吻合到十億分之一以下，是人類最精確的理論預測之一。
+
+\textbf{反例：}有些物理中的級數其實是發散的，但只取前幾項仍然給出極好的近似（稱為「漸近級數」）——
+這提醒我們：收斂與否，和「前幾項好不好用」是兩回事。
+
+\textbf{科技應用：}手機和電腦中計算 $\sin$、$\cos$、$\ee^x$ 的程式，本質上就是對某個收斂得很快的級數取有限項。
+\end{physmeaning}
+
+\begin{simplebox}
+  無限多個數加起來，可以是一個普通的數——只要後面的數變小得夠快。
+  判斷方法：先加頭幾項、頭幾十項，看總和是穩定下來，還是一直在漲。
+  注意：每一項變小還不夠，要「小得夠快」。
+\end{simplebox}
+
+\begin{think}[常見誤解：「每一項都趨向零，級數就一定收斂。」]
+  調和級數是反例（圖 \ref{fig:ch5-partial} ②）。項趨向零只是收斂的\textbf{必要}條件。
+  類比：一個人每天存的錢越來越少，第 $n$ 天存 $\frac{1}{n}$ 元，他的存款仍然會無限增長（雖然很慢）；
+  但若第 $n$ 天存 $\frac{1}{2^n}$ 元，他的存款永遠不會超過 1 元。
+\end{think}
+
+\begin{think}[常見誤解：「$0.999\ldots$ 比 1 小一點點。」]
+  $0.999\ldots = \frac{9}{10} + \frac{9}{100} + \frac{9}{1000} + \cdots$，是一個無窮級數，它的和\textbf{恰好}等於 1
+  （下一節會用等比級數證明）。「小一點點」是多少？任何你說的正數，部分和都能比 1 減去它更接近 1。
+  所以兩者之差比任何正數都小，只能是零。
+\end{think}
+
+\begin{example}[部分和的計算]
+  (a) 計算 $\sum_{n=1}^{4} n^{2}$。(b) 級數 $\sum_{n=1}^{\infty}\frac{1}{n(n+1)}$ 的部分和是多少？它收斂嗎？
+\end{example}
+\begin{solution}
+  (a) $1 + 4 + 9 + 16 = 30$。
+
+  (b) 關鍵技巧：$\frac{1}{n(n+1)} = \frac{1}{n} - \frac{1}{n+1}$（通分驗證：$\frac{(n+1) - n}{n(n+1)}$）。於是
+  \[
+    S_N = \left(1 - \frac{1}{2}\right) + \left(\frac{1}{2} - \frac{1}{3}\right) + \cdots + \left(\frac{1}{N} - \frac{1}{N+1}\right) = 1 - \frac{1}{N+1}.
+  \]
+  中間的項兩兩抵消（這種級數稱為「伸縮級數」，像伸縮望遠鏡收起來一樣）。
+  $N \to \infty$ 時 $\frac{1}{N+1} \to 0$，所以級數收斂，和是 1。
+  比較：$\frac{1}{n(n+1)}$ 約和 $\frac{1}{n^2}$ 一樣大，比調和級數的 $\frac{1}{n}$ 小得快，所以收斂。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{等比級數}
+\label{sec:ch5-geometric}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節看到，有些無窮級數收斂（芝諾的 $\frac{1}{2} + \frac{1}{4} + \cdots$），有些發散（調和級數）。
+  但判斷收斂之後，我們通常還想知道\textbf{和是多少}——而大多數級數的和很難算。
+  這一節回答：\textbf{有沒有一類級數，既常見又能精確地求和？}答案是等比級數，它也是整章的基石。
+\end{bridge}
+
+\subsection{定義與求和公式}
+
+\begin{definition}[等比級數]
+  每一項都是前一項乘上同一個數 $r$ 的級數，稱為\kw{等比級數}{geometric series}（又稱幾何級數）：
+  \begin{equation}
+    a + ar + ar^{2} + ar^{3} + \cdots = \sum_{n=0}^{\infty} a\,r^{n}
+    \label{eq:ch5-geo-def}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  a & 首項（$n = 0$ 那一項）。 \\
+  r & \kw{公比}{common ratio}：每一項和前一項的比值。純數字。 \\
+  n & 計數變數，由 0 開始（這樣第一項是 $ar^0 = a$）。
+\end{symlist}
+
+\textbf{有限項的和。}先算前 $N$ 項 $S_N = a + ar + \cdots + ar^{N-1}$。技巧是把它乘上 $r$，再和原式相減：
+\begin{align*}
+  S_N &= a + ar + ar^{2} + \cdots + ar^{N-1} \\
+  r\,S_N &= \phantom{a + {}} ar + ar^{2} + \cdots + ar^{N-1} + ar^{N}
+\end{align*}
+兩式相減，中間的項全部抵消，只剩頭尾：$S_N - rS_N = a - ar^{N}$。所以（$r \neq 1$ 時）
+\begin{equation}
+  S_N = a\,\frac{1 - r^{N}}{1 - r}
+  \label{eq:ch5-geo-finite}
+\end{equation}
+
+\begin{symlist}
+  S_N & 前 $N$ 項（由 $n = 0$ 到 $n = N - 1$）的和。 \\
+  r^{N} & 公比的 $N$ 次方。它決定部分和最終怎樣變化。 \\
+  1 - r & 分母，要求 $r \neq 1$（$r = 1$ 時每項都是 $a$，$S_N = Na$）。
+\end{symlist}
+
+\textbf{無窮項的和。}讓 $N \to \infty$。整個問題變成：$r^{N}$ 怎樣變化？
+\begin{itemize}
+  \item $|r| < 1$：例如 $r = \frac{1}{2}$，$r^{N} = \frac{1}{2^{N}} \to 0$。
+  \item $|r| > 1$：例如 $r = 2$，$r^{N} \to \infty$；$r = -2$ 時正負交替且越來越大。
+  \item $r = -1$：$r^{N}$ 在 $\pm 1$ 之間跳，不收斂。
+\end{itemize}
+
+\begin{keyidea}[等比級數的和]
+  \begin{equation}
+    \sum_{n=0}^{\infty} a\,r^{n} = \frac{a}{1 - r} \qquad (|r| < 1)
+    \label{eq:ch5-geo-sum}
+  \end{equation}
+  當 $|r| \ge 1$ 時級數發散（$a \neq 0$）。口訣：\textbf{首項除以（1 減公比）}。
+\end{keyidea}
+
+\begin{symlist}
+  \frac{a}{1 - r} & 無窮等比級數的和。$r$ 越接近 1，分母越小，和越大——收斂得越慢。 \\
+  |r| < 1 & 收斂的條件：公比的\textbf{絕對值}小於 1。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=5.2]
+  \draw[thick] (0,0) rectangle (1,1);
+  \fill[qmblue!45] (0,0) rectangle (0.5,1);
+  \fill[qmblue!32] (0.5,0) rectangle (1,0.5);
+  \fill[qmblue!22] (0.5,0.5) rectangle (0.75,1);
+  \fill[qmblue!14] (0.75,0.5) rectangle (1,0.75);
+  \fill[qmblue!9] (0.75,0.75) rectangle (0.875,1);
+  \fill[qmblue!5] (0.875,0.75) rectangle (1,0.875);
+  \draw (0.5,0) -- (0.5,1) (0.5,0.5) -- (1,0.5) (0.75,0.5) -- (0.75,1) (0.75,0.75) -- (1,0.75)
+        (0.875,0.75) -- (0.875,1) (0.875,0.875) -- (1,0.875) (0.9375,0.875) -- (0.9375,1);
+  \node[font=\small] at (0.25,0.5) {$\frac{1}{2}$};
+  \node[font=\small] at (0.75,0.25) {$\frac{1}{4}$};
+  \node[font=\small] at (0.625,0.75) {$\frac{1}{8}$};
+  \node[font=\scriptsize] at (0.875,0.625) {$\frac{1}{16}$};
+  \node[font=\small, anchor=west, align=left, text width=6.2cm] at (1.1,0.72)
+    {① 面積為 1 的正方形，先切一半（$\frac{1}{2}$），剩下的再切一半（$\frac{1}{4}$）……};
+  \node[font=\small, anchor=west, align=left, text width=6.2cm] at (1.1,0.38)
+    {② 每一塊都在正方形裡，拼起來永遠不會超出，而且剩下的空隙越來越小，趨向 0。};
+  \node[font=\small, anchor=west, align=left, text width=6.2cm, text=qmred] at (1.1,0.1)
+    {③ 所以 $\frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \cdots = 1$。};
+\end{tikzpicture}
+\caption{等比級數 $\frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \cdots$ 的圖像證明。①② 每一塊都是上一塊的一半，一塊塊填進面積 1 的正方形；
+③ 無限多塊剛好填滿。用公式：首項 $a = \frac{1}{2}$，公比 $r = \frac{1}{2}$，和 $= \frac{\frac{1}{2}}{1 - \frac{1}{2}} = 1$。}
+\label{fig:ch5-geosquare}
+\end{figure}
+
+\conceptcard{等比級數}{geometric series}
+{每一項都是前一項的固定倍數 $r$ 的級數。$|r| < 1$ 時收斂，和是 $\frac{a}{1 - r}$。}
+{$\frac{1}{2} + \frac{1}{4} + \cdots = 1$；$1 + \frac{1}{10} + \frac{1}{100} + \cdots = \frac{10}{9} = 1.111\ldots$；
+ $1 - \frac{1}{2} + \frac{1}{4} - \cdots = \frac{2}{3}$（$r = -\frac{1}{2}$）。}
+{反彈的球、兩面鏡子之間的多次反射（冊D）、藥物在體內的累積、放射性衰變鏈、
+ 銀行貸款的供款計算、電路中的無限梯形網絡。}
+{等比級數像\textbf{每次打折的減價}：第一天賣 100 元，之後每天打九折。
+ 把所有日子的價錢加起來，總和是 $\frac{100}{1 - 0.9} = 1000$ 元——雖然有無限多天，但每天越來越便宜，總和有限。}
+
+\subsection{例子}
+
+\begin{example}[循環小數]
+  證明 $0.999\ldots = 1$，並把 $0.\overline{27} = 0.272727\ldots$ 寫成分數。
+\end{example}
+\begin{solution}
+  $0.999\ldots = \frac{9}{10} + \frac{9}{100} + \cdots$，首項 $a = \frac{9}{10}$、公比 $r = \frac{1}{10}$：
+  \[
+    0.999\ldots = \frac{\frac{9}{10}}{1 - \frac{1}{10}} = \frac{\frac{9}{10}}{\frac{9}{10}} = 1.
+  \]
+  $0.\overline{27} = \frac{27}{100} + \frac{27}{10\,000} + \cdots$，$a = \frac{27}{100}$、$r = \frac{1}{100}$：
+  \[
+    \frac{\frac{27}{100}}{\frac{99}{100}} = \frac{27}{99} = \frac{3}{11}.
+  \]
+  （驗算：$3 \div 11 = 0.2727\ldots$ \ensuremath{\checkmark}。）每一個循環小數都是等比級數，所以都是分數（有理數）。
+\end{solution}
+
+\begin{example}[反彈的球]
+  一個球由 $2.0\ \mathrm{m}$ 高處靜止落下，每次反彈後升到上一次高度的 64\%。
+  (a) 球在停下之前總共走了多遠？(b) 總共用了多少時間？（$g = 9.8\ \si{\metre\per\second\squared}$，忽略空氣阻力。）
+\end{example}
+\begin{solution}
+  (a) 第一次落下 $2.0\ \mathrm{m}$。之後每次反彈，上升 $h_k$ 再落下 $h_k$，其中 $h_1 = 2.0 \times 0.64$，$h_2 = 2.0 \times 0.64^{2}$……
+  \[
+    D = 2.0 + 2\bigl(2.0 \times 0.64 + 2.0 \times 0.64^{2} + \cdots\bigr)
+      = 2.0 + 2 \times \frac{2.0 \times 0.64}{1 - 0.64} \approx 2.0 + 7.11 = 9.11\ \mathrm{m}.
+  \]
+  (b) 由高度 $h$ 落下的時間是 $t = \sqrt{\frac{2h}{g}}$（由 $h = \frac{1}{2}gt^2$）。高度乘 0.64，時間乘 $\sqrt{0.64} = 0.8$。
+  第一次落下 $t_0 = \sqrt{\frac{2 \times 2.0}{9.8}} \approx 0.639\ \mathrm{s}$，之後每次反彈上下各一次：
+  \[
+    T = t_0 + 2\bigl(0.8\,t_0 + 0.8^{2}\,t_0 + \cdots\bigr) = t_0\left(1 + \frac{2 \times 0.8}{1 - 0.8}\right) = 9\,t_0 \approx 5.75\ \mathrm{s}.
+  \]
+  \textbf{無限多次反彈，卻在有限時間內完成}——這正是芝諾悖論的物理版本。
+  （真實的球在反彈變得極小時，會因為其他效應而停止彈跳，但總時間和這個估計相近。）
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=5.8cm,
+    xlabel={時間 $t$（s）}, ylabel={高度（m）},
+    xmin=0, xmax=6.3, ymin=0, ymax=2.5,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  % 第一次落下
+  \addplot[qmblue, thick, domain=0:0.6389, samples=30] {2 - 4.9*x^2};
+  % 後續反彈：每次時間 2*0.8^k*t0，最高 2*0.64^k
+  \foreach \k in {1,...,12} {
+    \pgfmathsetmacro{\tz}{0.6389}
+    \pgfmathsetmacro{\start}{\tz*(1 + 2*0.8*(1-0.8^(\k-1))/(1-0.8))}
+    \pgfmathsetmacro{\dur}{2*\tz*0.8^\k}
+    \pgfmathsetmacro{\vv}{9.8*\dur/2}
+    \edef\temp{\noexpand\addplot[qmblue, thick, domain=\start:\start+\dur, samples=30] {\vv*(x-\start) - 4.9*(x-\start)^2};}
+    \temp
+  }
+  \addplot[qmred, dashed, thick] coordinates {(5.75,0) (5.75,2.3)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.7,2.05) {① 由 2.0 m 落下};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:2.15,1.45) {② 每次高度 × 0.64，時間 × 0.8};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east, text=qmred] at (axis cs:5.7,2.1) {③ 無限多次反彈在 $t \approx 5.75$ s 前完成};
+\end{axis}
+\end{tikzpicture}
+\caption{反彈的球的高度—時間圖。① 第一次落下；② 每次反彈的高度是上一次的 0.64 倍，所需時間是 0.8 倍，
+弧線越來越矮、越來越窄；③ 所有弧線的總時間是一個等比級數，和約 5.75 s，紅線之後球已經靜止。}
+\label{fig:ch5-bounce}
+\end{figure}
+
+\begin{example}[藥物在體內的累積]
+  一位病人每 8 小時服藥一次，每次 $100\ \mathrm{mg}$。經過 8 小時，體內的藥物只剩下 25\%。
+  長期服藥後，每次剛服藥時體內的藥量趨向多少？
+\end{example}
+\begin{solution}
+  剛服第 $N$ 次藥時，體內有：這一次的 100，上一次剩下的 $100 \times 0.25$，再上一次剩下的 $100 \times 0.25^{2}$……
+  \[
+    Q_N = 100\bigl(1 + 0.25 + 0.25^{2} + \cdots + 0.25^{N-1}\bigr) \;\to\; \frac{100}{1 - 0.25} \approx 133\ \mathrm{mg}.
+  \]
+  藥量不會無限累積，而是趨向一個「穩態」。醫生設計服藥次數和劑量時，就是要讓這個穩態落在有效又安全的範圍內。
+  公比 $0.25$ 越大（藥物排出越慢），穩態越高——這也是為什麼肝腎功能較弱的病人要調整劑量。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}等比級數描述「每一步按\textbf{相同比例}縮小」的過程，這在物理中極為普遍：
+每次反彈損失同一比例的能量、每次反射損失同一比例的光、每經過一個半衰期剩下一半。
+它也是下一節冪級數和整個泰勒級數理論的原型。
+
+\medskip
+\textbf{接近這個理想的例子：}兩面平行鏡子之間的光（例如雷射的共振腔、「無限鏡廊」效果）：
+每次反射保留同一比例的光強，總光強是等比級數。
+
+\textbf{違反的例子：}若每次損失的比例不固定（例如球越彈越低時，空氣阻力的相對影響改變），就不再是嚴格的等比級數，只能近似。
+
+\textbf{科技應用：}相機鏡頭的抗反射鍍膜設計（多次反射的疊加）；按揭供款的計算（每期供款的現值構成等比級數）；
+數位訊號處理中的「無限脈衝響應」濾波器。
+\end{physmeaning}
+
+\begin{simplebox}
+  每一項都是上一項的某個固定倍數。倍數小於 1（不計正負），加起來就是有限的，而且公式很簡單：
+  \textbf{第一項 ÷（1 \ensuremath{-} 倍數）}。倍數大於等於 1，就會越加越多，沒有總和。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$1 + 2 + 4 + 8 + \cdots = \frac{1}{1 - 2} = -1$。」]
+  公式 \eqref{eq:ch5-geo-sum} 只在 $|r| < 1$ 時成立。$r = 2$ 時級數發散，代入公式得到的 $-1$ 沒有意義。
+  \textbf{每條公式都有適用條件}，這在下一節的冪級數和 \S\ref{sec:ch5-radius} 的收斂半徑中會變得非常重要。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{冪級數：無窮次的多項式}
+\label{sec:ch5-power}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的等比級數 $1 + r + r^{2} + \cdots = \frac{1}{1 - r}$ 中，$r$ 是一個固定的數。
+  如果把 $r$ 換成一個\textbf{變數} $x$，左邊就變成一個「無限長的多項式」，右邊是一個函數 $\frac{1}{1 - x}$。
+  這一節回答：\textbf{這種「無限長的多項式」是什麼東西？它在什麼範圍內等於右邊的函數？}
+\end{bridge}
+
+\subsection{動機：為什麼喜歡多項式？}
+
+多項式（例如 $3 + 2x - x^{2}$）是最「友善」的函數：
+\begin{itemize}
+  \item \textbf{容易計算}：只需要加法和乘法——這是任何計算機、任何電腦晶片最基本的運算。
+        相反，$\sin 0.3$、$\ee^{0.3}$、$\ln 1.3$ 無法直接用加減乘除算出來。
+  \item \textbf{容易微分}：用第 5 章的冪法則逐項處理即可。（第 7 章學了積分之後，你會發現多項式也最容易積分。）
+  \item \textbf{容易理解}：在 $x$ 很小時，$x^{2}$ 比 $x$ 小得多，$x^{3}$ 又比 $x^{2}$ 小得多——所以多項式的「主要行為」由最低次的幾項決定。
+\end{itemize}
+如果能把 $\sin x$、$\ee^{x}$ 這些函數寫成「多項式」，它們就同樣變得友善。問題是：有限次的多項式通常不夠，需要無限多項。
+
+\subsection{定義}
+
+\begin{definition}[冪級數]
+  以 $a$ 為中心的\kw{冪級數}{power series}是
+  \begin{equation}
+    \sum_{n=0}^{\infty} c_n\,(x - a)^{n} = c_0 + c_1(x - a) + c_2(x - a)^{2} + c_3(x - a)^{3} + \cdots
+    \label{eq:ch5-power-series}
+  \end{equation}
+  當 $a = 0$ 時，它簡化為 $c_0 + c_1 x + c_2 x^{2} + \cdots$。
+\end{definition}
+
+\begin{symlist}
+  x & 變數。對每一個 $x$，冪級數是一個普通的數項級數（上一節），可能收斂也可能發散。 \\
+  a & \kw{展開中心}{center of expansion}：級數在這一點附近「最準」。 \\
+  c_n & 第 $n$ 項的\textbf{係數}，一串固定的數。不同的係數給出不同的函數。 \\
+  (x - a)^{n} & 離開中心的距離的 $n$ 次方。$x$ 靠近 $a$ 時，高次項非常小。
+\end{symlist}
+
+\conceptcard{冪級數}{power series}
+{「無窮次的多項式」$\sum c_n (x - a)^n$。在收斂的地方，它定義了一個函數。}
+{$1 + x + x^{2} + x^{3} + \cdots = \frac{1}{1 - x}$（$|x| < 1$）；
+ $1 + x + \frac{x^{2}}{2} + \frac{x^{3}}{6} + \cdots = \ee^{x}$（所有 $x$，\S\ref{sec:ch5-common}）。}
+{計算機計算函數值；物理中把複雜的公式「展開」成最重要的幾項；
+ 解微分方程的「級數解法」（第 20 章提到的特殊函數，例如貝索函數，就是用冪級數定義的）。}
+{冪級數像\textbf{用樂高積木堆出一座雕像}：$1, x, x^{2}, x^{3}, \ldots$ 是不同形狀的積木，係數 $c_n$ 是每種積木用多少。
+ 積木越多，雕像越逼真；而在雕像的中心附近，只要幾塊積木就已經很像。}
+
+\subsection{第一個例子：$\frac{1}{1 - x}$}
+
+由等比級數公式（首項 1、公比 $x$）：
+\begin{equation}
+  \frac{1}{1 - x} = 1 + x + x^{2} + x^{3} + \cdots = \sum_{n=0}^{\infty} x^{n} \qquad (|x| < 1)
+  \label{eq:ch5-geo-power}
+\end{equation}
+
+\begin{symlist}
+  \frac{1}{1 - x} & 左邊：一個普通的函數，除了 $x = 1$ 之外處處有定義。 \\
+  \sum x^{n} & 右邊：冪級數，所有係數 $c_n = 1$，中心 $a = 0$。 \\
+  |x| < 1 & 等號成立的範圍。範圍以外右邊發散，等號不成立。
+\end{symlist}
+
+圖 \ref{fig:ch5-geo-approx} 畫出了這個級數的幾個部分和（它們都是普通的多項式）和函數本身。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=8cm,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=-1.6, xmax=1.4, ymin=-3.5, ymax=8,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={at={(0.5,1.02)}, anchor=south, legend columns=4, font=\scriptsize, draw=none},
+    clip=true]
+  \fill[qmteal!8] (axis cs:-1,-3.5) rectangle (axis cs:1,8);
+  \addplot[black, very thick, domain=-1.6:0.87, samples=120] {1/(1-x)};
+  \addlegendentry{$\frac{1}{1-x}$}
+  \addplot[qmorange, thick, domain=-1.6:1.4] {1 + x};
+  \addlegendentry{$1 + x$}
+  \addplot[qmblue, thick, domain=-1.6:1.4, samples=60] {1 + x + x^2 + x^3};
+  \addlegendentry{到 $x^3$}
+  \addplot[qmred, thick, domain=-1.6:1.4, samples=80] {1 + x + x^2 + x^3 + x^4 + x^5 + x^6 + x^7};
+  \addlegendentry{到 $x^7$}
+  \addplot[black, very thick, domain=1.28:1.4, samples=30] {1/(1-x)};
+  \draw[qmgray, dashed] (axis cs:1,-3.5) -- (axis cs:1,8);
+  \draw[qmgray, dashed] (axis cs:-1,-3.5) -- (axis cs:-1,8);
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (axis cs:0,-2.6) {① 收斂區間 $-1 < x < 1$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:-1.57,5.5) {② 左邊：部分和};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:-1.57,4.9) {\phantom{②} 上下亂跳};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west, align=left] at (axis cs:1.03,0.3) {③ 右邊：\\部分和\\衝向 $+\infty$};
+\end{axis}
+\end{tikzpicture}
+\caption{冪級數 $1 + x + x^2 + \cdots$ 的部分和（彩色）與函數 $\frac{1}{1-x}$（黑色粗線）。
+① 在青色區間 $-1 < x < 1$ 內，項數越多，部分和越貼近黑線——但越接近區間的兩端，需要的項數越多；
+② 在 $x < -1$，部分和隨項數增加而上下擺動、越擺越大，不收斂；
+③ 在 $x > 1$，部分和全部衝向正無限大，而函數 $\frac{1}{1-x}$ 卻是負的（黑線在右下角）。
+冪級數只在收斂區間內代表這個函數。}
+\label{fig:ch5-geo-approx}
+\end{figure}
+
+\subsection{收斂半徑}
+
+圖 \ref{fig:ch5-geo-approx} 顯示了冪級數的一個普遍現象：它只在中心附近的某個範圍內收斂。
+
+\begin{keyidea}[收斂半徑]
+  每一個冪級數 $\sum c_n (x - a)^n$ 都有一個\kw{收斂半徑}{radius of convergence} $R$（$0 \le R \le \infty$），使得：
+  \begin{itemize}
+    \item $|x - a| < R$ 時級數收斂（在中心左右 $R$ 的距離之內）；
+    \item $|x - a| > R$ 時級數發散；
+    \item $|x - a| = R$（剛好在邊界上）時要個別檢查。
+  \end{itemize}
+  $\frac{1}{1-x}$ 的級數，$R = 1$。
+\end{keyidea}
+
+為什麼收斂的範圍一定是一個「以 $a$ 為中心的區間」？直覺是：冪級數和等比級數很像。
+如果相鄰兩項的比值 $\left|\frac{c_{n+1}(x - a)^{n+1}}{c_n (x - a)^n}\right| = \left|\frac{c_{n+1}}{c_n}\right|\,|x - a|$
+在 $n$ 很大時趨向某個 $L$，那麼級數的「尾巴」就像公比為 $L$ 的等比級數：$L < 1$ 收斂，$L > 1$ 發散。
+於是得到一個實用的判斷方法。
+
+\begin{mathnote}[比值判別法（直覺版）]
+  設 $\left|\frac{c_{n+1}}{c_n}\right| \to \rho$（$n \to \infty$）。那麼收斂條件 $\rho\,|x - a| < 1$ 給出
+  \[
+    R = \frac{1}{\rho}.
+  \]
+  \begin{itemize}
+    \item $\sum x^{n}$：$c_n = 1$，$\rho = 1$，$R = 1$。
+    \item $\sum \frac{x^{n}}{n}$：$\frac{c_{n+1}}{c_n} = \frac{n}{n+1} \to 1$，$R = 1$。
+    \item $\sum \frac{x^{n}}{n!}$：$\frac{c_{n+1}}{c_n} = \frac{n!}{(n+1)!} = \frac{1}{n+1} \to 0$，$R = \infty$——對所有 $x$ 都收斂！
+    \item $\sum n!\,x^{n}$：$\frac{c_{n+1}}{c_n} = n + 1 \to \infty$，$R = 0$——除了 $x = 0$ 之外處處發散。
+  \end{itemize}
+  係數變小得越快，收斂半徑越大。階乘 $n!$ 增長得比任何 $k^n$ 都快，所以分母有 $n!$ 的級數處處收斂。
+\end{mathnote}
+
+\subsection{由已知級數得到新級數}
+
+冪級數在收斂區間內可以像多項式一樣操作：代入、相乘、逐項微分（以及第 7 章會學到的逐項積分）。這讓我們可以由一個級數「生出」很多新級數。
+
+\begin{example}[代入]
+  由式 \eqref{eq:ch5-geo-power}，寫出 $\frac{1}{1 + x}$ 和 $\frac{1}{1 + x^{2}}$ 的冪級數。
+\end{example}
+\begin{solution}
+  把式 \eqref{eq:ch5-geo-power} 中的 $x$ 換成 $-x$：
+  \[
+    \frac{1}{1 + x} = 1 - x + x^{2} - x^{3} + \cdots \qquad (|x| < 1).
+  \]
+  再把 $x$ 換成 $x^{2}$：
+  \[
+    \frac{1}{1 + x^{2}} = 1 - x^{2} + x^{4} - x^{6} + \cdots \qquad (|x| < 1).
+  \]
+  注意第二個函數 $\frac{1}{1 + x^{2}}$ 在\textbf{所有}實數 $x$ 都光滑、沒有任何「壞點」，但它的級數在 $|x| \ge 1$ 時仍然發散！
+  這個奇怪的現象要到 \S\ref{sec:ch5-radius}（和第 11 章的複數）才能解釋。
+\end{solution}
+
+\begin{example}[逐項微分]
+  把 $\frac{1}{1 - x} = \sum x^{n}$ 兩邊對 $x$ 微分，求 $\frac{1}{(1 - x)^{2}}$ 的級數，並計算 $\sum_{n=1}^{\infty}\frac{n}{2^{n}}$。
+\end{example}
+\begin{solution}
+  左邊：$\frac{\dd}{\dd x}(1 - x)^{-1} = (1 - x)^{-2}$（連鎖律，內層導數 $-1$ 和外層的負號相消）。
+  右邊逐項微分：$0 + 1 + 2x + 3x^{2} + \cdots$。所以
+  \[
+    \frac{1}{(1 - x)^{2}} = 1 + 2x + 3x^{2} + 4x^{3} + \cdots = \sum_{n=1}^{\infty} n\,x^{n-1} \qquad (|x| < 1).
+  \]
+  兩邊乘 $x$ 得 $\sum n\,x^{n} = \frac{x}{(1-x)^{2}}$。代入 $x = \frac{1}{2}$：
+  \[
+    \sum_{n=1}^{\infty}\frac{n}{2^{n}} = \frac{\frac{1}{2}}{\left(\frac{1}{2}\right)^{2}} = 2.
+  \]
+  （驗算前幾項：$\frac{1}{2} + \frac{2}{4} + \frac{3}{8} + \frac{4}{16} + \frac{5}{32} = 1.78$，繼續加會趨向 2。）
+  這個和在機率論中出現：擲硬幣直到出現正面，平均要擲 2 次（「平均」即期望值，概念見第 19 章）。
+\end{solution}
+
+\begin{example}[物理：玻璃片的多次反射]
+  光垂直射到一塊玻璃片上，每經過一個玻璃—空氣界面，有 $R = 4\%$ 的光被反射、96\% 透過。
+  光在玻璃片的兩個表面之間會來回反射很多次（圖略）。穿透玻璃片的光總共佔入射光的多少？
+\end{example}
+\begin{solution}
+  直接穿過：先透過前表面（0.96），再透過後表面（0.96），得 $(1 - R)^{2}$。
+  在後表面被反射、回到前表面再被反射、然後穿出：多了兩次反射，因子 $R^{2}$。依此類推：
+  \[
+    T = (1 - R)^{2}\bigl(1 + R^{2} + R^{4} + \cdots\bigr) = \frac{(1 - R)^{2}}{1 - R^{2}} = \frac{1 - R}{1 + R}.
+  \]
+  （最後一步用了 $1 - R^{2} = (1 - R)(1 + R)$。）代入 $R = 0.04$：$T = \frac{0.96}{1.04} \approx 0.923$，即 92.3\%。
+  只算直接穿過的一次得 92.16\%；多次反射只多加了 0.15 個百分點，因為 $R^{2} = 0.0016$ 很小。
+  這個例子顯示了物理學家常用的判斷：\textbf{公比很小時，只取級數的第一兩項就足夠了。}
+  （這裡忽略了光的波動性造成的干涉，冊D 會討論。）
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}冪級數把「複雜的函數」變成「簡單的積木的和」，
+而且在中心附近，只需要頭幾塊積木。物理學家說「展開到一階」「展開到二階」，意思就是只保留冪級數的前兩項或前三項。
+收斂半徑則是一個警告：\textbf{近似只在某個範圍內有效}。
+
+\medskip
+\textbf{接近理想的例子：}$\ee^{x}$、$\sin x$、$\cos x$ 的級數收斂半徑是無限大，任何 $x$ 都能用（雖然 $x$ 大時需要很多項）。
+
+\textbf{違反的例子：}$\frac{1}{1 - x}$ 在 $x = 1$ 處爆掉，所以它在 0 附近的級數在 $|x| \ge 1$ 時不能用。
+物理中，當某個「小量」其實不小時（例如強相互作用中的耦合常數），級數展開就會失效。
+
+\textbf{科技應用：}電腦的數學函式庫用精心設計的多項式計算 $\sin$、$\ee^{x}$ 等函數：先把 $x$ 變換到很小的範圍，
+再用幾項多項式，達到機器所能表示的全部精度。
+\end{physmeaning}
+
+\begin{simplebox}
+  冪級數就是「沒完沒了的多項式」：$c_0 + c_1 x + c_2 x^{2} + \cdots$。
+  它在中心附近很好用，但離中心太遠可能會「爆掉」——能用的範圍稱為收斂半徑。
+  $\frac{1}{1 - x} = 1 + x + x^{2} + \cdots$ 就是最簡單的例子，只在 $-1 < x < 1$ 時成立。
+\end{simplebox}
+
+\begin{think}[常見誤解：「函數在某點有定義，它的冪級數在那點就收斂。」]
+  $\frac{1}{1 - x}$ 在 $x = 2$ 有定義（等於 $-1$），但級數 $1 + 2 + 4 + \cdots$ 發散。
+  冪級數只在收斂半徑之內代表函數；而收斂半徑由「最近的壞點」決定（\S\ref{sec:ch5-radius}）。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{泰勒展開：用多項式逼近函數}
+\label{sec:ch5-taylor}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的冪級數 $\frac{1}{1-x} = 1 + x + x^2 + \cdots$ 是「碰巧」由等比級數得到的。
+  但 $\sin x$、$\ee^x$、$\sqrt{1 + x}$ 都不是等比級數。這一節回答本章的核心問題：
+  \textbf{給定任意一個光滑函數，怎樣找出它的冪級數？每一個係數是多少？}
+\end{bridge}
+
+\subsection{思路：在一點上「配合」得越來越好}
+
+第 5 章的線性近似 $f(a) + f'(a)(x - a)$ 在點 $a$ 上配合了兩件事：
+\begin{itemize}
+  \item \textbf{函數值}：在 $x = a$ 時，近似值等於 $f(a)$；
+  \item \textbf{斜率}：近似直線的斜率等於 $f'(a)$。
+\end{itemize}
+但直線不會彎，而曲線會彎。彎曲由二階導數描述（第 5 章 \S5.6）。
+所以下一步很自然：找一條\textbf{拋物線}，它在 $a$ 處的函數值、斜率\textbf{和彎曲}（二階導數）都和 $f$ 一樣。
+再下一步，連三階導數也配合……配合的導數越多，近似多項式在 $a$ 附近「貼」得越緊。
+
+\subsection{推導係數}
+
+假設 $f$ 可以寫成以 $a$ 為中心的冪級數：
+\[
+  f(x) = c_0 + c_1(x - a) + c_2(x - a)^{2} + c_3(x - a)^{3} + c_4(x - a)^{4} + \cdots
+\]
+我們要找出 $c_0, c_1, c_2, \ldots$。技巧是：\textbf{反覆微分，每次都代入 $x = a$}。
+因為代入 $x = a$ 時，所有含 $(x - a)$ 的項都變成零，只剩下常數項。
+
+\textbf{第 0 步：直接代入 $x = a$。}
+\[
+  f(a) = c_0 + 0 + 0 + \cdots \quad\Longrightarrow\quad c_0 = f(a).
+\]
+
+\textbf{第 1 步：微分一次，再代入。}
+\[
+  f'(x) = c_1 + 2c_2(x - a) + 3c_3(x - a)^{2} + 4c_4(x - a)^{3} + \cdots
+  \quad\Longrightarrow\quad f'(a) = c_1.
+\]
+
+\textbf{第 2 步：再微分，再代入。}
+\[
+  f''(x) = 2c_2 + 3\cdot 2\,c_3(x - a) + 4\cdot 3\,c_4(x - a)^{2} + \cdots
+  \quad\Longrightarrow\quad f''(a) = 2c_2,\quad c_2 = \frac{f''(a)}{2}.
+\]
+
+\textbf{第 3 步：}
+\[
+  f'''(x) = 3\cdot 2\cdot 1\,c_3 + 4\cdot 3\cdot 2\,c_4(x - a) + \cdots
+  \quad\Longrightarrow\quad c_3 = \frac{f'''(a)}{3\cdot 2\cdot 1} = \frac{f'''(a)}{3!}.
+\]
+
+\textbf{規律：}第 $n$ 項 $c_n(x - a)^{n}$ 微分 $n$ 次後，變成 $n(n-1)\cdots 2\cdot 1\cdot c_n = n!\,c_n$（第 5 章的階乘）；
+更低次的項早已被微分成零，更高次的項代入 $x = a$ 後是零。所以 $f^{(n)}(a) = n!\,c_n$。
+
+\begin{definition}[泰勒級數]
+  若 $f$ 在 $a$ 處可以微分任意多次，它在 $a$ 處的\kw{泰勒級數}{Taylor series}是
+  \begin{equation}
+    f(x) = \sum_{n=0}^{\infty}\frac{f^{(n)}(a)}{n!}\,(x - a)^{n}
+    = f(a) + f'(a)(x - a) + \frac{f''(a)}{2!}(x - a)^{2} + \frac{f'''(a)}{3!}(x - a)^{3} + \cdots
+    \label{eq:ch5-taylor}
+  \end{equation}
+  $a = 0$ 時稱為\kw{麥克勞林級數}{Maclaurin series}：
+  \begin{equation}
+    f(x) = f(0) + f'(0)\,x + \frac{f''(0)}{2!}\,x^{2} + \frac{f'''(0)}{3!}\,x^{3} + \cdots
+    \label{eq:ch5-maclaurin}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  a & 展開中心：我們知道 $f$ 和它所有導數在這一點的值。 \\
+  f^{(n)}(a) & $f$ 的第 $n$ 階導數在 $a$ 的值；$f^{(0)} = f$ 本身。 \\
+  n! & $n$ 的階乘，$n! = n(n-1)\cdots 2\cdot 1$，$0! = 1$。它來自 $(x - a)^n$ 被微分 $n$ 次時「掉下來」的係數。 \\
+  (x - a)^{n} & 離開中心的距離的 $n$ 次方。 \\
+  \frac{f^{(n)}(a)}{n!} & 泰勒係數 $c_n$。
+\end{symlist}
+
+只取到第 $N$ 次方的有限和，稱為 $N$ 階\kw{泰勒多項式}{Taylor polynomial}，記作 $T_N(x)$：
+\begin{itemize}
+  \item $T_0(x) = f(a)$：水平線，只配合函數值（\textbf{零階近似}）；
+  \item $T_1(x) = f(a) + f'(a)(x - a)$：切線，第 5 章的線性近似（\textbf{一階近似}）；
+  \item $T_2(x) = T_1(x) + \frac{f''(a)}{2}(x - a)^{2}$：配合彎曲的拋物線（\textbf{二階近似}）。
+\end{itemize}
+
+\begin{history}[泰勒與麥克勞林]
+  英國數學家泰勒（Brook Taylor）在 1715 年的著作中發表了這個一般公式，
+  蘇格蘭數學家麥克勞林（Colin Maclaurin）後來大量使用 $a = 0$ 的特例，所以這個特例以他命名。
+  事實上，在他們之前，已有數學家（例如英國的格雷果里和印度喀拉拉學派的數學家）寫出過 $\sin x$ 等函數的級數。
+\end{history}
+
+\conceptcard{泰勒級數}{Taylor series}
+{用一點上的函數值和所有導數，寫出函數的冪級數。係數是 $\frac{f^{(n)}(a)}{n!}$。取有限項就得到泰勒多項式近似。}
+{$\ee^{x} = 1 + x + \frac{x^2}{2} + \frac{x^3}{6} + \cdots$；
+ $\sqrt{4.1} \approx 2 + \frac{0.1}{4} - \frac{0.1^2}{64} = 2.024\,844$（真值 $2.024\,846$，二階近似已準到百萬分之一）。}
+{計算機計算函數值；物理中幾乎所有的近似（本章後半）；工程中的「非線性系統線性化」；
+ 數值方法（第 12 章的歐拉法本質上就是一階泰勒展開）。}
+{泰勒級數像\textbf{描述一個人的行蹤}：知道他此刻在哪裡（$f(a)$）、此刻的速度（$f'$）、此刻的加速度（$f''$）、
+ 加速度的變化（$f'''$）……知道的越多，就能越準確地預測他未來一段時間會在哪裡——
+ 而且預測的時間越短，需要的資訊越少。}
+
+\subsection{圖像：階數越高，貼得越緊}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12.5cm, height=7.5cm,
+    xlabel={$x$（弧度）}, ylabel={$y$},
+    xmin=-6.3, xmax=6.3, ymin=-2.2, ymax=2.2,
+    grid=major, grid style={qmgray!20},
+    xtick={-6.2832,-3.1416,0,3.1416,6.2832}, xticklabels={$-2\pi$,$-\pi$,$0$,$\pi$,$2\pi$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={at={(0.5,1.02)}, anchor=south, legend columns=5, font=\scriptsize, draw=none},
+    clip=true]
+  \addplot[black, very thick, domain=-6.3:6.3, samples=150] {cos(deg(x))};
+  \addlegendentry{$\cos x$}
+  \addplot[qmgray, thick, domain=-6.3:6.3] {1};
+  \addlegendentry{$T_0$}
+  \addplot[qmorange, thick, domain=-6.3:6.3, samples=80] {1 - x^2/2};
+  \addlegendentry{$T_2$}
+  \addplot[qmteal, thick, domain=-6.3:6.3, samples=80] {1 - x^2/2 + x^4/24};
+  \addlegendentry{$T_4$}
+  \addplot[qmblue, thick, dashed, domain=-6.3:6.3, samples=100] {1 - x^2/2 + x^4/24 - x^6/720 + x^8/40320};
+  \addlegendentry{$T_8$}
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north] at (axis cs:0,-1.35) {① $x = 0$ 附近，所有近似都很準};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south west] at (axis cs:1.6,-1.95) {② $T_2$ 在 $x \approx 1.5$ 開始離開};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south east] at (axis cs:6.1,1.3) {③ $T_8$ 貼到 $x \approx 3$};
+\end{axis}
+\end{tikzpicture}
+\caption{$\cos x$（黑色粗線）和它在 $x = 0$ 的泰勒多項式。$T_0 = 1$（灰）、$T_2 = 1 - \frac{x^2}{2}$（橙）、
+$T_4 = 1 - \frac{x^2}{2} + \frac{x^4}{24}$（青）、$T_8$（藍虛線）。① 在中心附近，連 $T_2$ 都幾乎和 $\cos x$ 重合；
+② 離開中心越遠，低階近似越早「脫軌」；③ 階數越高，貼合的範圍越寬。因為 $\cos x$ 的級數收斂半徑是無限大，
+只要階數足夠高，任何有限範圍都能貼上。}
+\label{fig:ch5-taylor-orders}
+\end{figure}
+
+\begin{keyidea}[泰勒近似的兩個規律]
+  \begin{enumerate}
+    \item \textbf{離中心越近，越準。}在 $|x - a|$ 很小時，$(x - a)^{n}$ 隨 $n$ 增加而迅速變小，所以頭幾項就足夠。
+    \item \textbf{階數越高，準確的範圍越寬。}高階項負責「遠處」的形狀。
+  \end{enumerate}
+  物理近似的基本精神：\textbf{找到一個小量，把一切按這個小量展開，保留到需要的階數。}
+\end{keyidea}
+
+\subsection{二階近似：加入彎曲}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11.5cm, height=7cm,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=0, xmax=12, ymin=0, ymax=4.2,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=true]
+  \addplot[black, very thick, domain=0:12, samples=120] {sqrt(x)};
+  \addplot[qmred, thick, domain=0:12] {2 + (x-4)/4};
+  \addplot[qmteal, thick, domain=0:12, samples=80] {2 + (x-4)/4 - (x-4)^2/64};
+  \addplot[only marks, mark=*, mark size=2pt] coordinates {(4,2)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north west] at (axis cs:4.2,1.9) {① 中心 $a = 4$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north west, text=qmred] at (axis cs:0.3,4.05) {② 切線 $T_1$：直，偏高};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north east, text=qmteal!70!black] at (axis cs:11.8,2.3) {③ 拋物線 $T_2$：跟著向下彎};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north west] at (axis cs:0.3,3.5) {④ 黑線：$y = \sqrt{x}$};
+\end{axis}
+\end{tikzpicture}
+\caption{一階和二階近似的比較（$f(x) = \sqrt{x}$，$a = 4$）。① 展開中心；② 切線（紅）在兩邊都高於曲線，因為曲線向下彎；
+③ 二階近似（青）加上了 $\frac{f''(4)}{2}(x-4)^2 = -\frac{(x-4)^2}{64}$，跟著曲線一起彎，在 $x = 2$ 到 $x = 7$ 之間幾乎和曲線重合。}
+\label{fig:ch5-quadratic}
+\end{figure}
+
+\begin{example}[$\sqrt{x}$ 在 $a = 4$ 的二階近似]
+  求 $f(x) = \sqrt{x}$ 在 $a = 4$ 的二階泰勒多項式，並估計 $\sqrt{4.1}$ 和 $\sqrt{5}$。
+\end{example}
+\begin{solution}
+  需要三個數：$f(4) = 2$；$f'(x) = \frac{1}{2}x^{-\frac{1}{2}}$，$f'(4) = \frac{1}{4}$；
+  $f''(x) = -\frac{1}{4}x^{-\frac{3}{2}}$，$f''(4) = -\frac{1}{4}\cdot\frac{1}{8} = -\frac{1}{32}$。所以
+  \[
+    T_2(x) = 2 + \frac{1}{4}(x - 4) - \frac{1}{32\cdot 2!}(x - 4)^{2} = 2 + \frac{x - 4}{4} - \frac{(x - 4)^{2}}{64}.
+  \]
+  \begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{@{}c c c c@{}}
+    \toprule
+    & 一階 $T_1$ & 二階 $T_2$ & 真值 \\
+    \midrule
+    $\sqrt{4.1}$ & $2.025$ & $2.024\,844$ & $2.024\,846$ \\
+    $\sqrt{5}$ & $2.25$ & $2.234$ & $2.236$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  對 $\sqrt{4.1}$，一階誤差約 $1.5 \times 10^{-4}$，二階誤差約 $2 \times 10^{-6}$，縮小了近百倍。
+  一般規律：若 $\Delta x = x - a$ 很小，$n$ 階近似的誤差大約和 $(\Delta x)^{n+1}$ 成正比（\S\ref{sec:ch5-radius}）。
+\end{solution}
+
+\begin{example}[多項式的泰勒展開]
+  把 $f(x) = x^{3}$ 在 $a = 1$ 展開。
+\end{example}
+\begin{solution}
+  $f(1) = 1$，$f'(1) = 3$，$f''(1) = 6$，$f'''(1) = 6$，更高階導數都是 0。
+  \[
+    x^{3} = 1 + 3(x - 1) + \frac{6}{2!}(x - 1)^{2} + \frac{6}{3!}(x - 1)^{3} = 1 + 3(x - 1) + 3(x - 1)^{2} + (x - 1)^{3}.
+  \]
+  級數只有四項——多項式的泰勒展開就是把它「以 $a$ 為中心重寫」，結果是精確的，不是近似。
+  驗算：令 $u = x - 1$，則 $(1 + u)^{3} = 1 + 3u + 3u^{2} + u^{3}$ \ensuremath{\checkmark}（二項式展開）。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}泰勒級數告訴我們一件深刻的事：\textbf{一個光滑函數在一點的全部「局部資訊」（所有導數），
+往往就決定了它在一整段範圍內的值。}在物理中，這意味著：只要知道一個系統在平衡點附近的性質，
+就能預測它在附近的行為；而且大多數情況下，頭一兩項就足夠了。
+
+\medskip
+\textbf{接近理想的例子：}$\ee^x$、$\sin x$、$\cos x$ 的泰勒級數在任何地方都收斂到函數本身。
+
+\textbf{違反的例子：}有極少數「病態」的光滑函數，它在某點的所有導數都是零，泰勒級數全是零，但函數本身不是零
+（例如 $\ee^{-\frac{1}{x^2}}$ 在 $x = 0$）。這類函數在物理中很少直接出現，但提醒我們泰勒級數不是萬能的。
+
+\textbf{科技應用：}工程師設計控制系統（自動駕駛、無人機穩定）時，把複雜的非線性方程在工作點附近展開到一階，
+得到可以用線性代數（第 14、15 章）處理的線性方程。
+\end{physmeaning}
+
+\begin{simplebox}
+  泰勒展開就是：在某一點，先用一個常數對準函數值，再加一條斜線對準斜率，再加一條拋物線對準彎曲……
+  每一項的係數是「那一階的導數 ÷ 階乘」。加的項越多，多項式和函數貼得越緊，貼得越遠。
+\end{simplebox}
+
+\begin{think}[常見誤解：「泰勒係數是 $f^{(n)}(a)$，不用除以 $n!$。」]
+  忘了 $n!$ 是最常見的錯誤。檢查方法：$(x - a)^{n}$ 微分 $n$ 次得 $n!$，所以要除以 $n!$ 才能讓第 $n$ 階導數剛好是 $f^{(n)}(a)$。
+  例如 $x^2$ 在 0 的展開應該是 $x^2$ 本身：$f''(0) = 2$，$\frac{2}{2!} = 1$ \ensuremath{\checkmark}；若不除以 $2!$ 會得到錯誤的 $2x^2$。
+\end{think}
+
+\begin{think}[常見誤解：「泰勒多項式是在整條曲線上最好的近似。」]
+  不是。泰勒多項式是在\textbf{中心那一點附近}最好的近似——它在中心配合了所有導數，但離中心越遠越差。
+  如果要在一整段區間內整體最好，要用其他方法（例如第 19 章的最小平方法、第 17 章的傅立葉級數）。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{常用函數的展開}
+\label{sec:ch5-common}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節得到了泰勒級數的一般公式：係數 $= \frac{f^{(n)}(a)}{n!}$。只要會求高階導數，就能展開任何函數。
+  這一節把公式用在物理中最常出現的五個函數上，回答：
+  \textbf{$\ee^x$、$\sin x$、$\cos x$、$\ln(1 + x)$、$(1 + x)^{p}$ 的展開式是什麼？它們各自在哪裡收斂？}
+  這五條展開式值得背下來——物理學家每天都在用。
+\end{bridge}
+
+\subsection{指數函數 $\ee^{x}$}
+
+第 5 章證明了 $\frac{\dd}{\dd x}\ee^{x} = \ee^{x}$，所以 $\ee^{x}$ 的每一階導數都是 $\ee^{x}$，在 $x = 0$ 處都等於 $\ee^{0} = 1$。
+代入麥克勞林級數 \eqref{eq:ch5-maclaurin}，每個係數都是 $\frac{1}{n!}$：
+\begin{equation}
+  \ee^{x} = \sum_{n=0}^{\infty}\frac{x^{n}}{n!} = 1 + x + \frac{x^{2}}{2!} + \frac{x^{3}}{3!} + \frac{x^{4}}{4!} + \cdots \qquad (\text{所有 } x)
+  \label{eq:ch5-exp}
+\end{equation}
+
+\begin{symlist}
+  \ee^{x} & 自然指數函數（第 2、5 章）。 \\
+  \frac{x^{n}}{n!} & 第 $n$ 項。分母的 $n!$ 增長極快（$10! = 3\,628\,800$），所以級數收斂得非常快。 \\
+  \text{所有 } x & 收斂半徑 $R = \infty$（上一節比值判別法的例子）。
+\end{symlist}
+
+\textbf{這兌現了第 1 章的承諾。}第 1 章在介紹量綱時說過 $\ee^{x} = 1 + x + \frac{x^2}{2} + \cdots$，並由此論證 $x$ 必須沒有量綱。
+現在我們證明了它。也可以反過來檢查：把級數逐項微分，
+\[
+  \frac{\dd}{\dd x}\left(1 + x + \frac{x^{2}}{2!} + \frac{x^{3}}{3!} + \cdots\right)
+  = 0 + 1 + \frac{2x}{2!} + \frac{3x^{2}}{3!} + \cdots = 1 + x + \frac{x^{2}}{2!} + \cdots,
+\]
+得到的正是原來的級數——「導數等於自己」直接寫在級數的結構裡：每一項微分後變成前一項。
+
+\textbf{計算 $\ee$。}代入 $x = 1$：$\ee = 1 + 1 + \frac{1}{2} + \frac{1}{6} + \frac{1}{24} + \frac{1}{120} + \cdots$。部分和：
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}c c c c c c c c@{}}
+\toprule
+項數 & 1 & 2 & 3 & 4 & 5 & 7 & 11 \\
+\midrule
+部分和 & 1 & 2 & 2.5 & 2.6667 & 2.7083 & 2.718\,06 & 2.718\,281\,80 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+只加 11 項，就準到小數點後 7 位（$\ee = 2.718\,281\,83\ldots$）。
+比較第 2 章的複利公式 $\left(1 + \frac{1}{n}\right)^{n}$：$n = 1000$ 時才得 $2.7169$，只準到兩位。級數的效率高得多。
+
+\begin{mathnote}[兩個 $\ee$ 是同一個數（選讀）]
+  為什麼 $\lim\left(1 + \frac{1}{n}\right)^{n}$ 和 $\sum\frac{1}{k!}$ 相等？用二項式定理展開：
+  \[
+    \left(1 + \frac{1}{n}\right)^{n} = 1 + n\cdot\frac{1}{n} + \frac{n(n-1)}{2!}\cdot\frac{1}{n^{2}} + \frac{n(n-1)(n-2)}{3!}\cdot\frac{1}{n^{3}} + \cdots
+  \]
+  第三項是 $\frac{1}{2!}\cdot\frac{n-1}{n}$，當 $n \to \infty$ 時趨向 $\frac{1}{2!}$；第四項 $\frac{1}{3!}\cdot\frac{(n-1)(n-2)}{n^{2}} \to \frac{1}{3!}$……
+  每一項都趨向 $\frac{1}{k!}$。（嚴格證明要處理「無限多項同時取極限」的問題，這裡從略。）跳過本框不影響後文。
+\end{mathnote}
+
+\subsection{正弦和餘弦}
+
+第 5 章說過，$\sin x$ 的導數每四次循環一次：$\sin \to \cos \to -\sin \to -\cos \to \sin$。在 $x = 0$ 處的值依次是
+$0, 1, 0, -1, 0, 1, 0, -1, \ldots$ 所以偶數次項全部是零，奇數次項正負交替：
+\begin{align}
+  \sin x &= x - \frac{x^{3}}{3!} + \frac{x^{5}}{5!} - \frac{x^{7}}{7!} + \cdots = \sum_{k=0}^{\infty}\frac{(-1)^{k}\,x^{2k+1}}{(2k+1)!} \label{eq:ch5-sin}\\
+  \cos x &= 1 - \frac{x^{2}}{2!} + \frac{x^{4}}{4!} - \frac{x^{6}}{6!} + \cdots = \sum_{k=0}^{\infty}\frac{(-1)^{k}\,x^{2k}}{(2k)!} \label{eq:ch5-cos}
+\end{align}
+
+\begin{symlist}
+  x & 角度，\textbf{以弧度計}。如果用度，每一項都會多出 $\left(\frac{\pi}{180}\right)^{n}$。 \\
+  (-1)^{k} & 使符號正負交替：$k$ 為偶數時是 $+1$，奇數時是 $-1$。 \\
+  2k + 1,\ 2k & $\sin$ 只有奇數次方，$\cos$ 只有偶數次方。這和 $\sin(-x) = -\sin x$（奇函數）、$\cos(-x) = \cos x$（偶函數）一致。 \\
+  k & 計數變數，由 0 開始。收斂半徑都是 $R = \infty$。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12.5cm, height=7.2cm,
+    xlabel={$x$（弧度）}, ylabel={$y$},
+    xmin=-0.2, xmax=7.2, ymin=-2.2, ymax=2.2,
+    grid=major, grid style={qmgray!20},
+    xtick={0,1.5708,3.1416,4.7124,6.2832}, xticklabels={$0$,$\frac{\pi}{2}$,$\pi$,$\frac{3\pi}{2}$,$2\pi$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={at={(0.5,1.02)}, anchor=south, legend columns=5, font=\scriptsize, draw=none},
+    clip=true]
+  \addplot[black, very thick, domain=-0.2:7.2, samples=150] {sin(deg(x))};
+  \addlegendentry{$\sin x$}
+  \addplot[qmgray, thick, domain=-0.2:7.2] {x};
+  \addlegendentry{$x$}
+  \addplot[qmorange, thick, domain=-0.2:7.2, samples=80] {x - x^3/6};
+  \addlegendentry{到 $x^3$}
+  \addplot[qmteal, thick, domain=-0.2:7.2, samples=80] {x - x^3/6 + x^5/120};
+  \addlegendentry{到 $x^5$}
+  \addplot[qmblue, thick, dashed, domain=-0.2:7.2, samples=100] {x - x^3/6 + x^5/120 - x^7/5040 + x^9/362880};
+  \addlegendentry{到 $x^9$}
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north west] at (axis cs:0.15,-0.9) {① 小 $x$：$\sin x \approx x$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north east] at (axis cs:6.9,-1.6) {② 到 $x^9$ 仍可貼到 $x \approx 3.5$};
+\end{axis}
+\end{tikzpicture}
+\caption{$\sin x$ 的泰勒多項式。① 在 $x$ 很小時，連最簡單的 $\sin x \approx x$（灰線）都很準——這就是 \S\ref{sec:ch5-smallangle} 的小角度近似；
+② 項數越多，貼合得越遠。每加一項，近似多項式就在更遠處「繞」回來貼住正弦曲線。}
+\label{fig:ch5-sin}
+\end{figure}
+
+\begin{example}[計算機怎樣算 $\sin 0.3$？]
+  用 $\sin x$ 的級數計算 $\sin 0.3$，要幾項才能準到 8 位小數？
+\end{example}
+\begin{solution}
+  \[
+    \sin 0.3 = 0.3 - \frac{0.027}{6} + \frac{0.002\,43}{120} - \cdots = 0.3 - 0.0045 + 0.000\,020\,25 - \cdots
+  \]
+  兩項：$0.2955$；三項：$0.295\,520\,25$；真值 $0.295\,520\,207$。下一項是 $\frac{0.3^{7}}{7!} \approx 4.3 \times 10^{-8}$，
+  所以四項就準到 8 位小數。對小的 $x$，級數收斂極快。
+  計算機遇到大的 $x$（例如 $\sin 100$），會先利用週期性減去 $2\pi$ 的倍數，把角度變到很小的範圍再用級數。
+\end{solution}
+
+\begin{think}[想一想：逐項微分檢查]
+  把 $\sin x$ 的級數逐項微分，你會得到什麼？（答案：$1 - \frac{3x^2}{3!} + \frac{5x^4}{5!} - \cdots = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots$，正是 $\cos x$ 的級數。
+  同樣，$\cos x$ 的級數微分後是 $-\sin x$ 的級數。第 5 章的結果在級數中自動成立。）
+\end{think}
+
+\begin{mathnote}[預告：歐拉公式]
+  比較三個級數：$\ee^{x}$ 包含所有次方，$\cos x$ 只有偶數次、$\sin x$ 只有奇數次，而且後兩者正負交替。
+  看起來 $\ee^{x}$ 就像是 $\cos$ 和 $\sin$「沒有負號」地加在一起。如果有一個數 $i$，使 $i^{2} = -1$，
+  把 $x$ 換成 $ix$ 代入 $\ee^{x}$ 的級數，正負號就會按 $\cos$、$\sin$ 的方式出現，得到
+  \[
+    \ee^{ix} = \cos x + i\sin x.
+  \]
+  這就是著名的\textbf{歐拉公式}。第 11 章會引入複數，並用本章的級數完整證明它。
+\end{mathnote}
+
+\subsection{對數函數 $\ln(1 + x)$}
+
+$\ln x$ 在 $x = 0$ 沒有定義，無法在 0 展開，所以改為展開 $f(x) = \ln(1 + x)$。導數：
+$f' = (1 + x)^{-1}$，$f'' = -(1 + x)^{-2}$，$f''' = 2(1 + x)^{-3}$，$f^{(4)} = -3!\,(1 + x)^{-4}$……
+在 $x = 0$：$f(0) = 0$，$f^{(n)}(0) = (-1)^{n+1}(n - 1)!$。係數 $\frac{(n-1)!}{n!} = \frac{1}{n}$，所以
+\begin{equation}
+  \ln(1 + x) = x - \frac{x^{2}}{2} + \frac{x^{3}}{3} - \frac{x^{4}}{4} + \cdots = \sum_{n=1}^{\infty}\frac{(-1)^{n+1}\,x^{n}}{n} \qquad (-1 < x \le 1)
+  \label{eq:ch5-ln}
+\end{equation}
+
+\begin{symlist}
+  \ln(1 + x) & 自然對數。展開 $1 + x$ 而不是 $x$，是因為 $\ln 1 = 0$ 是一個好算的中心。 \\
+  \frac{x^{n}}{n} & 分母只是 $n$，不是 $n!$，所以收斂得比 $\ee^{x}$ 慢得多。 \\
+  -1 < x \le 1 & 收斂範圍，$R = 1$。在 $x = -1$ 處 $\ln 0$ 爆掉；在 $x = 1$ 處級數恰好（慢慢地）收斂。
+\end{symlist}
+
+另一個得到它的方法：$\frac{\dd}{\dd x}\ln(1 + x) = \frac{1}{1 + x} = 1 - x + x^{2} - \cdots$（上一節），
+把右邊逐項「反過來微分」：對每一項找一個函數，使它的導數正好是那一項。
+例如 $x$ 的導數是 $1$，$\frac{x^{2}}{2}$ 的導數是 $x$，$\frac{x^{3}}{3}$ 的導數是 $x^{2}$（用第 5 章的冪法則微分一次就能檢查）。
+所以 $1 - x + x^{2} - \cdots$ 逐項「反過來」得到 $x - \frac{x^{2}}{2} + \frac{x^{3}}{3} - \cdots$；
+再因為 $\ln(1 + 0) = 0$，不必另加常數，這正是式 \eqref{eq:ch5-ln}。
+（這種「已知導數、找回原來函數」的運算叫做求\textbf{反導數}，第 7 章「積分入門」會從頭介紹，並說明它和積分的關係。）
+
+\begin{example}[收斂的快與慢]
+  用級數計算 (a) $\ln 1.1$；(b) $\ln 2$。比較需要的項數。
+\end{example}
+\begin{solution}
+  (a) $x = 0.1$：$0.1 - 0.005 + 0.000\,333 - 0.000\,025 + \cdots \approx 0.095\,31$，四項已準到 5 位（真值 $0.095\,310$）。
+
+  (b) $x = 1$：$1 - \frac{1}{2} + \frac{1}{3} - \frac{1}{4} + \cdots$。加 10 項得 $0.6456$，而真值是 $0.6931$——十項後誤差仍有 7\%！
+  要準到 3 位小數需要約一千項。
+
+  教訓：\textbf{$x$ 在收斂半徑內越靠近中心，級數收斂越快；在邊界上可能慢得無法實用。}
+  實際計算 $\ln 2$ 時，數學家會改用其他收斂較快的級數。
+\end{solution}
+
+\subsection{二項式級數 $(1 + x)^{p}$}
+
+最後一個、也是物理中\textbf{最常用}的展開。設 $f(x) = (1 + x)^{p}$，$p$ 是任何實數（整數、分數、負數）。
+由冪法則和連鎖律：
+$f' = p(1 + x)^{p-1}$，$f'' = p(p-1)(1 + x)^{p-2}$，$f''' = p(p-1)(p-2)(1 + x)^{p-3}$……在 $x = 0$ 處，$(1+x)$ 的各次方都等於 1。所以
+
+\begin{keyidea}[二項式級數]
+  \begin{equation}
+    (1 + x)^{p} = 1 + p\,x + \frac{p(p-1)}{2!}\,x^{2} + \frac{p(p-1)(p-2)}{3!}\,x^{3} + \cdots \qquad (|x| < 1)
+    \label{eq:ch5-binomial}
+  \end{equation}
+  最重要的是它的一階形式——\kw{二項式近似}{binomial approximation}：
+  \begin{equation}
+    (1 + x)^{p} \approx 1 + p\,x \qquad (|x| \ll 1)
+    \label{eq:ch5-binomial-approx}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  p & 任何實數次方。若 $p$ 是正整數，係數在第 $p + 1$ 項後全部變成 0，級數只有有限項，就是高中的二項式定理。 \\
+  x & 小量。$|x| \ll 1$ 讀作「$|x|$ 遠小於 1」。 \\
+  p(p-1)\cdots(p-n+1) & 由冪法則連續「掉下來」的係數，共 $n$ 個因子。 \\
+  |x| < 1 & 收斂範圍（$p$ 不是非負整數時）。
+\end{symlist}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l c l l@{}}
+\toprule
+函數 & $p$ & 二階近似 & 用途舉例 \\
+\midrule
+$\sqrt{1 + x}$ & $\frac{1}{2}$ & $1 + \frac{x}{2} - \frac{x^{2}}{8}$ & 開方近似；畢氏定理中的小修正 \\
+$\frac{1}{1 + x}$ & $-1$ & $1 - x + x^{2}$ & 串聯、分壓等電路近似 \\
+$\frac{1}{(1 + x)^{2}}$ & $-2$ & $1 - 2x + 3x^{2}$ & 高空的重力（\S\ref{sec:ch5-physics}） \\
+$\frac{1}{\sqrt{1 - x}}$ & $-\frac{1}{2}$（$x \to -x$） & $1 + \frac{x}{2} + \frac{3x^{2}}{8}$ & 相對論的 $\gamma$ 因子（\S\ref{sec:ch5-physics}） \\
+$(1 + x)^{3}$ & $3$ & $1 + 3x + 3x^{2}$（再加 $x^3$ 即精確） & 體積膨脹 \\
+\bottomrule
+\end{tabular}
+\caption{常用的二項式近似。記憶方法：一階項永遠是「次方 × 小量」。}
+\label{tab:ch5-binomial}
+\end{table}
+
+\begin{example}[心算利息與開方]
+  用二項式近似估計 (a) $1.02^{10}$；(b) $\sqrt{1.1}$；(c) $\frac{1}{0.98}$。
+\end{example}
+\begin{solution}
+  (a) $p = 10$，$x = 0.02$：一階 $1 + 10 \times 0.02 = 1.2$；二階加上 $\frac{10 \times 9}{2}\times 0.02^{2} = 0.018$，得 $1.218$。真值 $1.2190$。
+  （利率 2\%、存 10 年，本利和約 1.22 倍。）
+
+  (b) $p = \frac{1}{2}$，$x = 0.1$：$1 + 0.05 - \frac{0.01}{8} = 1.048\,75$。真值 $1.048\,81$。
+
+  (c) $\frac{1}{0.98} = (1 - 0.02)^{-1} \approx 1 + 0.02 + 0.0004 = 1.0204$。真值 $1.020\,41$。
+\end{solution}
+
+\subsection{五條展開式總表}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{2.1}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+函數 & 展開式 & 收斂範圍 \\
+\midrule
+$\ee^{x}$ & $1 + x + \frac{x^{2}}{2!} + \frac{x^{3}}{3!} + \cdots$ & 所有 $x$ \\
+$\sin x$ & $x - \frac{x^{3}}{3!} + \frac{x^{5}}{5!} - \cdots$ & 所有 $x$ \\
+$\cos x$ & $1 - \frac{x^{2}}{2!} + \frac{x^{4}}{4!} - \cdots$ & 所有 $x$ \\
+$\ln(1 + x)$ & $x - \frac{x^{2}}{2} + \frac{x^{3}}{3} - \cdots$ & $-1 < x \le 1$ \\
+$(1 + x)^{p}$ & $1 + px + \frac{p(p-1)}{2!}x^{2} + \cdots$ & $|x| < 1$ \\
+$\frac{1}{1 - x}$ & $1 + x + x^{2} + x^{3} + \cdots$ & $|x| < 1$ \\
+\bottomrule
+\end{tabular}
+\caption{物理中最常用的麥克勞林級數。其他展開式大多可以由它們代入、相乘、微分得到。}
+\label{tab:ch5-expansions}
+\end{table}
+
+\begin{example}[由已知級數組合]
+  求 $\ee^{-x^{2}}$ 和 $x\,\ee^{x}$ 在 $x = 0$ 的展開式的前三個非零項。
+\end{example}
+\begin{solution}
+  不需要重新計算導數！把 $\ee^{u}$ 的級數中的 $u$ 換成 $-x^{2}$：
+  \[
+    \ee^{-x^{2}} = 1 - x^{2} + \frac{x^{4}}{2} - \cdots
+  \]
+  （這個函數是第 10 章高斯積分和第 19 章常態分布的主角。）$x\,\ee^{x}$ 則只需把 $\ee^{x}$ 的級數乘上 $x$：
+  $x + x^{2} + \frac{x^{3}}{2} + \cdots$。
+  對比直接求 $\ee^{-x^2}$ 的四階導數，代入法省力得多。
+\end{solution}
+
+\conceptcard{二項式近似}{binomial approximation}
+{當 $|x| \ll 1$ 時，$(1 + x)^{p} \approx 1 + px$。它是二項式級數的一階截斷，對任何實數次方 $p$ 都成立。}
+{$\sqrt{1.02} \approx 1.01$；$\frac{1}{1.03} \approx 0.97$；$1.01^{5} \approx 1.05$；
+ 相對論的 $\gamma \approx 1 + \frac{v^2}{2c^2}$（\S\ref{sec:ch5-physics}）。}
+{心算和快速估計；物理中把 $\frac{1}{(R + h)^2}$、$\sqrt{1 - \frac{v^2}{c^2}}$ 等化簡；
+ 第 5 章冪律的誤差規則 $\frac{\Delta y}{y} \approx n\frac{\Delta x}{x}$ 其實就是 $(1 + \frac{\Delta x}{x})^{n} \approx 1 + n\frac{\Delta x}{x}$。}
+{二項式近似像\textbf{算「打幾折再打幾折」}：先打九五折再打九五折，大約是打九折（$0.95^{2} \approx 1 - 2 \times 0.05$），
+ 只差很少（真值 0.9025）。折扣越小，這個心算越準。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}這五條展開式是物理學家的「乘法表」。任何時候遇到一個小量——小角度、低速度、小位移、
+小的溫度變化——物理學家都會本能地把公式按這個小量展開，保留一兩項。
+這樣做不但讓計算變簡單，更重要的是\textbf{揭示了物理}：展開後的第一項通常是熟悉的舊理論，第二項是新效應。
+
+\medskip
+\textbf{接近理想的例子：}$\ee^{x}$、$\sin x$、$\cos x$ 的級數處處收斂，而且收斂得極快。
+
+\textbf{需要小心的例子：}$\ln(1 + x)$ 和 $(1 + x)^{p}$ 只在 $|x| < 1$ 時有意義；在邊界附近收斂很慢。
+
+\textbf{科技應用：}GPS 的相對論修正、望遠鏡和相機的光學設計（透鏡的「像差」就是展開中被忽略的高階項）、
+電子電路中的小訊號分析。
+\end{physmeaning}
+
+\begin{simplebox}
+  五條要背的展開：$\ee^x$ 是所有 $\frac{x^n}{n!}$ 加起來；$\sin$ 取奇數次、$\cos$ 取偶數次，而且正負交替；
+  $\ln(1+x)$ 是 $x - \frac{x^2}{2} + \frac{x^3}{3} - \cdots$；$(1+x)^p$ 最常用的是 $\approx 1 + px$。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$\sin x \approx x$ 對任何角度都成立，只要用弧度。」]
+  只有 $x$ 很小時才成立。$\sin 1 = 0.841$，和 1 差了 16\%；$\sin 3 = 0.141$，和 3 完全不同。
+  圖 \ref{fig:ch5-sin} 顯示灰線 $y = x$ 只在 $x \lesssim 0.5$ 時和正弦曲線貼近。下一節會量化「多小才算小」。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{小角度近似與單擺}
+\label{sec:ch5-smallangle}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節得到 $\sin x = x - \frac{x^3}{6} + \cdots$、$\cos x = 1 - \frac{x^2}{2} + \cdots$。當 $x$ 很小時，高次項微不足道。
+  這一節把這個觀察用在物理中最經典的例子上，回答：
+  \textbf{「角度很小」時可以做什麼簡化？為什麼單擺在小角度時的週期正好是 $2\pi\sqrt{\frac{\ell}{g}}$？「很小」到底要多小？}
+\end{bridge}
+
+\subsection{小角度近似}
+
+\begin{keyidea}[小角度近似（$\theta$ 以弧度計）]
+  當 $|\theta| \ll 1$ 時，保留到最低的非零階：
+  \begin{equation}
+    \sin\theta \approx \theta, \qquad \tan\theta \approx \theta, \qquad \cos\theta \approx 1 - \frac{\theta^{2}}{2}
+    \label{eq:ch5-small-angle}
+  \end{equation}
+  更粗略時，$\cos\theta \approx 1$。
+\end{keyidea}
+
+\begin{symlist}
+  \theta & 角度，\textbf{必須以弧度計}（$1^\circ = \frac{\pi}{180} \approx 0.0175$ 弧度）。 \\
+  \sin\theta \approx \theta & 由 $\sin$ 的級數只取第一項；忽略的下一項是 $-\frac{\theta^{3}}{6}$，所以相對誤差約 $\frac{\theta^{2}}{6}$。 \\
+  \tan\theta \approx \theta & $\tan\theta = \theta + \frac{\theta^{3}}{3} + \cdots$（可由 $\frac{\sin}{\cos}$ 的級數相除得到），相對誤差約 $\frac{\theta^{2}}{3}$。 \\
+  1 - \frac{\theta^{2}}{2} & $\cos$ 的級數取兩項。若只取 1，就忽略了二階的小變化。
+\end{symlist}
+
+\textbf{幾何意義。}在半徑為 1 的圓上，角 $\theta$ 所對的弧長就是 $\theta$（弧度的定義），而 $\sin\theta$ 是垂直高度，$\tan\theta$ 是切線段長度
+（第 5 章圖 5.10）。角度很小時，弧、垂直線段和切線段幾乎一樣長——所以三者近似相等。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=sa, width=7.6cm, height=6.5cm,
+    xlabel={$\theta$（度）}, ylabel={數值},
+    xmin=0, xmax=60, ymin=0, ymax=1.3,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={at={(0.02,0.98)}, anchor=north west, font=\scriptsize, fill=white},
+    clip=true]
+  \addplot[qmgray, very thick, domain=0:60] {x*pi/180};
+  \addlegendentry{$\theta$（弧度）}
+  \addplot[qmblue, very thick, domain=0:60, samples=60] {sin(x)};
+  \addlegendentry{$\sin\theta$}
+  \addplot[qmorange, very thick, dashed, domain=0:60, samples=60] {tan(x)};
+  \addlegendentry{$\tan\theta$}
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:20,0.12) {① 三線在 $15^\circ$ 內幾乎重合};
+\end{axis}
+\begin{axis}[
+    at={(sa.east)}, anchor=west, xshift=1.3cm,
+    width=7.6cm, height=6.5cm,
+    xlabel={$\theta$（度）}, ylabel={相對誤差（\%）},
+    xmin=0, xmax=60, ymin=0, ymax=25,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=true]
+  \addplot[qmblue, very thick, domain=0.5:60, samples=60] {100*(x*pi/180 - sin(x))/sin(x)};
+  \addplot[qmorange, very thick, dashed, domain=0.5:60, samples=60] {100*(tan(x) - x*pi/180)/tan(x)};
+  \addplot[qmred, thin] coordinates {(0,1) (60,1)};
+  \addplot[qmred, thin, dashed] coordinates {(14,0) (14,1)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west, text=qmblue] at (axis cs:45,5.5) {② $\sin\theta \approx \theta$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east, text=qmorange!80!black] at (axis cs:35,19) {③ $\tan\theta \approx \theta$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south west, text=qmred] at (axis cs:44,1.3) {④ 1\% 線};
+\end{axis}
+\end{tikzpicture}
+\caption{小角度近似的準確程度。左：$\theta$（弧度值，灰）、$\sin\theta$（藍）、$\tan\theta$（橙虛線）隨角度的變化，
+① 在 $15^\circ$ 以內三條線幾乎分不開。右：用 $\theta$ 代替 ② $\sin\theta$、③ $\tan\theta$ 的相對誤差；
+④ 紅線是 1\% 的誤差：$\sin\theta \approx \theta$ 在約 $14^\circ$（紅虛線）以內誤差小於 1\%，$\tan\theta \approx \theta$ 則在約 $10^\circ$ 以內。}
+\label{fig:ch5-smallangle}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}c c c c c c c@{}}
+\toprule
+角度 & $\theta$（弧度） & $\sin\theta$ & 誤差 & $\tan\theta$ & $\cos\theta$ & $1 - \frac{\theta^2}{2}$ \\
+\midrule
+$5^\circ$ & $0.0873$ & $0.0872$ & $0.13\%$ & $0.0875$ & $0.996\,19$ & $0.996\,19$ \\
+$10^\circ$ & $0.1745$ & $0.1736$ & $0.51\%$ & $0.1763$ & $0.984\,81$ & $0.984\,77$ \\
+$20^\circ$ & $0.3491$ & $0.3420$ & $2.1\%$ & $0.3640$ & $0.939\,69$ & $0.939\,08$ \\
+$30^\circ$ & $0.5236$ & $0.5000$ & $4.7\%$ & $0.5774$ & $0.866\,03$ & $0.862\,92$ \\
+$45^\circ$ & $0.7854$ & $0.7071$ & $11\%$ & $1.0000$ & $0.707\,11$ & $0.691\,57$ \\
+\bottomrule
+\end{tabular}
+\caption{小角度近似的數值檢驗（python 計算）。「誤差」一欄是 $\frac{\theta - \sin\theta}{\sin\theta}$。
+$\cos\theta \approx 1 - \frac{\theta^2}{2}$ 比 $\sin\theta \approx \theta$ 準得多，因為它已經包含了兩項。}
+\label{tab:ch5-small-angle}
+\end{table}
+
+\begin{keyidea}[「多小才算小」的經驗法則]
+  忽略的第一項決定誤差。$\sin\theta \approx \theta$ 的相對誤差約 $\frac{\theta^{2}}{6}$。要誤差小於 1\%，需要
+  $\frac{\theta^2}{6} < 0.01$，即 $\theta < \sqrt{0.06} \approx 0.245$ 弧度 $\approx 14^\circ$。
+  一般來說，\textbf{角度在 $10^\circ$ 以內，小角度近似的誤差不到 1\%}。
+\end{keyidea}
+
+\conceptcard{小角度近似}{small-angle approximation}
+{角度很小（以弧度計）時，$\sin\theta \approx \tan\theta \approx \theta$，$\cos\theta \approx 1 - \frac{\theta^2}{2}$。它是泰勒級數的最低階截斷。}
+{$\sin 5^\circ = 0.0872$，而 $5^\circ = 0.0873$ 弧度；月球的平均視直徑約 $0.518^\circ = 0.009\,04$ 弧度，
+ 所以月球直徑 $\approx 0.009\,04 \times$ 地月距離 $384\,400\ \mathrm{km} \approx 3475\ \mathrm{km}$（真值約 $3474\ \mathrm{km}$）。}
+{單擺與振動（下面）；天文學測量星體的大小和距離；光學中的「近軸近似」（透鏡公式的基礎，冊D）；
+ 測量學和建築中的坡度計算；繞射和干涉圖樣中條紋間距的計算（冊D）。}
+{小角度近似像\textbf{從遠處看一條彎路}：路稍微轉一個小彎，看起來幾乎還是直的——
+ 弧線、弦和切線在小角度時分不出來。}
+
+\subsection{單擺：為什麼小振幅時是簡諧運動？}
+
+第 1 章用量綱分析得到單擺週期 $P = k\sqrt{\frac{\ell}{g}}$，並說純數字 $k = 2\pi$ 要由完整推導得到。
+現在我們有了所需的全部工具。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \def\ang{25}
+  \def\L{4.2}
+  \fill[pattern=north east lines, pattern color=qmgray] (-1.5,0) rectangle (1.5,0.25);
+  \draw[thick] (-1.5,0) -- (1.5,0);
+  \draw[qmgray, dashed] (0,0) -- (0,-\L-0.4);
+  \draw[thick] (0,0) -- ({\L*sin(\ang)},{-\L*cos(\ang)});
+  \coordinate (B) at ({\L*sin(\ang)},{-\L*cos(\ang)});
+  \shade[ball color=qmorange] (B) circle (0.2);
+  \draw[qmblue] (0,-1.2) arc (-90:{-90+\ang}:1.2);
+  \node[font=\small, text=qmblue] at ({1.5*sin(\ang/2)},{-1.5*cos(\ang/2)}) {$\theta$};
+  % 重力
+  \draw[->, very thick, qmred] (B) -- ++(0,-1.6) node[below, font=\small] {① $mg$};
+  % 切向分量
+  \draw[->, very thick, qmteal] (B) -- ++({-1.6*sin(\ang)*cos(\ang)},{-1.6*sin(\ang)*sin(\ang)});
+  \node[font=\small, text=qmteal!70!black, anchor=west] at ($(B)+(0.3,-0.15)$) {② 青箭頭：$mg\sin\theta$};
+  % 弧長
+  \draw[qmpurple, thick, <->] ({(\L+0.5)*sin(0)},{-(\L+0.5)*cos(0)}) arc (-90:{-90+\ang}:{\L+0.5});
+  \node[font=\small, text=qmpurple, anchor=east] at (-0.2,{-(\L+0.5)}) {③ 弧長 $s = \ell\theta$};
+  \node[font=\small, anchor=west] at ({0.5*\L*sin(\ang)+0.15},{-0.5*\L*cos(\ang)}) {$\ell$};
+  \node[font=\small, anchor=west, align=left, text width=5.5cm] at (3.4,-1.2)
+    {④ 沿弧線方向的運動方程：\\$m\,\frac{\dd^2 s}{\dd t^2} = -mg\sin\theta$\\[4pt]
+     負號：力總是指向最低點（$\theta$ 減小的方向）。};
+\end{tikzpicture}
+\caption{單擺的受力分析。① 重力 $mg$ 垂直向下；② 它沿弧線（切線）方向的分量是 $mg\sin\theta$，指向最低點，是使擺錘擺回去的力；
+（沿繩方向的分量被繩的拉力抵消）③ 擺錘沿半徑 $\ell$ 的圓弧運動，走過的弧長 $s = \ell\theta$；④ 牛頓第二定律沿切線方向的形式。}
+\label{fig:ch5-pendulum}
+\end{figure}
+
+\textbf{第一步：寫出運動方程。}由圖 \ref{fig:ch5-pendulum}，沿弧線方向，牛頓第二定律（冊B）給出
+$m\frac{\dd^2 s}{\dd t^2} = -mg\sin\theta$。代入 $s = \ell\theta$（$\ell$ 是常數），兩邊除以 $m\ell$：
+\begin{equation}
+  \frac{\dd^{2}\theta}{\dd t^{2}} = -\frac{g}{\ell}\sin\theta
+  \label{eq:ch5-pendulum-exact}
+\end{equation}
+
+\begin{symlist}
+  \theta(t) & 擺角，以弧度計，隨時間改變。 \\
+  \frac{\dd^{2}\theta}{\dd t^{2}} & 擺角的二階導數，稱為角加速度，單位 $\si{\radian\per\second\squared}$。 \\
+  g & 重力加速度，約 $9.8\ \si{\metre\per\second\squared}$。 \\
+  \ell & 擺長，單位 m。 \\
+  \sin\theta & 使方程「難解」的罪魁禍首：它不是 $\theta$ 的一次函數。
+\end{symlist}
+
+這條方程無法用初等函數（多項式、三角、指數、對數）精確解出。它的解要用到稱為「橢圓積分」的特殊函數（「積分」是什麼，第 7 章會從頭介紹；這裡只需知道它無法用初等函數寫出）。
+
+\textbf{第二步：小角度近似。}若擺角始終很小，$\sin\theta \approx \theta$：
+\begin{equation}
+  \frac{\dd^{2}\theta}{\dd t^{2}} \approx -\frac{g}{\ell}\,\theta
+  \label{eq:ch5-pendulum-linear}
+\end{equation}
+
+\begin{symlist}
+  -\frac{g}{\ell}\,\theta & 回復的角加速度和擺角\textbf{成正比、方向相反}。
+\end{symlist}
+
+\textbf{第三步：辨認方程。}這正是第 5 章的簡諧運動方程 $\frac{\dd^2 x}{\dd t^2} = -\omega^2 x$（式 (5.28)），只是 $x$ 換成 $\theta$、$\omega^2$ 換成 $\frac{g}{\ell}$。
+第 5 章已經驗證了 $\theta(t) = \theta_0\cos(\omega t)$ 滿足這條方程。所以
+\begin{equation}
+  \omega = \sqrt{\frac{g}{\ell}}, \qquad P = \frac{2\pi}{\omega} = 2\pi\sqrt{\frac{\ell}{g}}
+  \label{eq:ch5-pendulum-period}
+\end{equation}
+
+\begin{symlist}
+  \omega & 角頻率，單位 $\si{\radian\per\second}$（注意：它不是擺錘的角速度 $\frac{\dd\theta}{\dd t}$，而是描述「振動有多快」的常數）。 \\
+  P & 週期：$\cos(\omega t)$ 完成一次循環需要 $\omega t = 2\pi$，所以 $P = \frac{2\pi}{\omega}$。 \\
+  2\pi & 第 1 章量綱分析求不出的純數字，現在由微積分得到了。
+\end{symlist}
+
+\begin{keyidea}[小角度近似的物理意義]
+  \begin{enumerate}
+    \item 把 $\sin\theta$ 換成 $\theta$，一條\textbf{非線性}、無法用初等函數解的方程，變成了\textbf{線性}、已知答案的簡諧運動方程。
+    \item 在這個近似下，週期\textbf{和振幅無關}（\kw{等時性}{isochronism}）：擺 $2^\circ$ 和擺 $8^\circ$ 的週期一樣。
+          這是擺鐘能準確計時的原因。
+    \item 近似的代價：大振幅時，真實週期比 $2\pi\sqrt{\frac{\ell}{g}}$ 長。
+  \end{enumerate}
+\end{keyidea}
+
+\textbf{大振幅的修正（選讀）。}用本章的級數方法（配合更深入的計算，這裡不推導），可以得到週期的展開式：
+\begin{equation}
+  P = 2\pi\sqrt{\frac{\ell}{g}}\left(1 + \frac{\theta_0^{2}}{16} + \frac{11\,\theta_0^{4}}{3072} + \cdots\right)
+  \label{eq:ch5-pendulum-correction}
+\end{equation}
+
+\begin{symlist}
+  \theta_0 & 振幅（最大擺角），以弧度計。 \\
+  \frac{\theta_0^{2}}{16} & 第一個修正項：週期隨振幅的平方增加。 \\
+  \frac{11\,\theta_0^{4}}{3072} & 第二個修正項，非常小。
+\end{symlist}
+
+用 python 對照精確值（橢圓積分）：$\theta_0 = 10^\circ$ 時修正因子精確值 1.001\,91，$1 + \frac{\theta_0^2}{16} = 1.001\,90$；
+$\theta_0 = 30^\circ$ 時精確值 1.017\,41，兩項修正後 1.017\,40。即使擺到 $30^\circ$，週期也只比小角度公式長 1.7\%。
+
+\begin{example}[擺鐘每天慢多少？]
+  一座擺鐘按小角度公式校準。如果擺的振幅是 $5^\circ$，它每天大約慢多少秒？
+\end{example}
+\begin{solution}
+  $\theta_0 = 5^\circ = 0.0873$ 弧度。由式 \eqref{eq:ch5-pendulum-correction}，週期長了 $\frac{\theta_0^{2}}{16} = \frac{0.007\,62}{16} \approx 4.8 \times 10^{-4}$，即 0.048\%。
+  擺鐘靠數擺動的次數計時，週期長了，每天擺動的次數就少了這個比例：
+  \[
+    86\,400\ \mathrm{s} \times 4.8 \times 10^{-4} \approx 41\ \mathrm{s}.
+  \]
+  每天慢約 41 秒！而且如果振幅因摩擦慢慢變小，誤差也會跟著變。這就是為什麼精密擺鐘要保持振幅穩定且很小——
+  在這麼高的精度要求下，「小角度近似」的那 0.05\% 誤差也不能忽略。
+\end{solution}
+
+\subsection{其他小角度應用}
+
+\begin{example}[視差與秒差距]
+  地球繞太陽公轉，從軌道兩端觀察一顆近的恆星，它相對遙遠背景的方向會改變一點點。
+  若恆星相對於地球軌道半徑（$1\ \mathrm{AU} = 1.496 \times 10^{11}\ \mathrm{m}$）張開的角度 $p$ 是 1 角秒
+  （$1'' = \frac{1}{3600}$ 度），恆星有多遠？
+\end{example}
+\begin{solution}
+  幾何上 $\tan p = \frac{1\ \mathrm{AU}}{d}$。$p$ 極小，用 $\tan p \approx p$（弧度）：
+  $p = \frac{1}{3600} \times \frac{\pi}{180} \approx 4.848 \times 10^{-6}$ 弧度，
+  \[
+    d \approx \frac{1\ \mathrm{AU}}{p} = \frac{1.496 \times 10^{11}\ \mathrm{m}}{4.848 \times 10^{-6}} \approx 3.09 \times 10^{16}\ \mathrm{m} \approx 3.26\ \text{光年}.
+  \]
+  這個距離稱為 1 \kw{秒差距}{parsec}，是天文學的標準距離單位。在這麼小的角度下，小角度近似的誤差小於 $10^{-11}$，完全可以忽略。
+  最近的恆星（比鄰星）視差約 0.77 角秒，距離約 1.3 秒差距。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}單擺的例子展示了物理學中一個反覆出現的模式：
+\textbf{精確的方程往往是非線性、難解的；在小振幅（小擾動）時做泰勒展開，保留一階，就變成線性、可解的方程。}
+我們在自然界看到的大量「簡諧」振動——樂器、鐘擺、分子——其實都是「小振幅」的結果。
+
+\medskip
+\textbf{接近這個理想的例子：}振幅很小的擺鐘；教室裡量 $g$ 的單擺實驗（通常把振幅控制在 $10^\circ$ 以內）。
+
+\textbf{違反的例子：}鞦韆盪得很高時，週期明顯變長；擺到接近 $180^\circ$（幾乎倒立）時，週期趨向無限長。
+
+\textbf{科技應用：}地震儀、加速度計（小位移時輸出與加速度成正比）；天文學的視差測距（歐洲太空總署的蓋亞任務測量了超過十億顆恆星的視差）；
+相機和顯微鏡的近軸光學設計。
+\end{physmeaning}
+
+\begin{simplebox}
+  角度很小時，用弧度量，$\sin\theta$、$\tan\theta$ 和 $\theta$ 本身幾乎一樣。10 度以內誤差不到 1\%。
+  把單擺方程裡的 $\sin\theta$ 換成 $\theta$，它就變成簡諧運動，週期 $2\pi\sqrt{\frac{\ell}{g}}$，而且和擺幅無關。
+\end{simplebox}
+
+\begin{think}[常見誤解：「單擺的週期在任何擺幅下都和擺幅無關。」]
+  等時性只是小角度近似下的結果。真實單擺的週期隨擺幅增加而變長（式 \eqref{eq:ch5-pendulum-correction}），只是在小擺幅時增加得很少。
+  伽利略相傳是觀察教堂吊燈的擺動而注意到擺的等時性，但他觀察的正是小擺幅的情況。
+\end{think}
+
+\begin{think}[常見誤解：「$\sin 5 \approx 5$，因為 5 度是小角度。」]
+  小角度近似要求角度\textbf{以弧度計}。$5^\circ = 0.0873$ 弧度，$\sin 5^\circ \approx 0.0873$；
+  但若把「5」當作 5 弧度（約 $286^\circ$），$\sin 5 = -0.959$，完全不是小角度。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{物理中的一階（和二階）近似}
+\label{sec:ch5-physics}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節用 $\sin\theta \approx \theta$ 把單擺變成簡諧運動。這是一個特例嗎？還是有更普遍的原因？
+  這一節回答：\textbf{為什麼自然界到處都是簡諧振動？為什麼相對論在日常速度下和牛頓力學沒有分別？
+  為什麼在地面附近可以把重力當作常數？}三個問題的答案都是同一招：泰勒展開，保留最低幾階。
+\end{bridge}
+
+\subsection{平衡點附近：一切都像彈簧}
+
+\begin{mathnote}[位能的一句話介紹]
+  物理中，很多力可以用一個\kw{位能}{potential energy} $U(x)$ 描述：物體在位置 $x$ 時「儲存」的能量。
+  例如把球舉高，它就儲存了重力位能；把彈簧拉長，它就儲存了彈性位能。力和位能的關係是（冊B 會詳細推導）
+  \[
+    F(x) = -\frac{\dd U}{\dd x}.
+  \]
+  意思是：\textbf{力把物體推向位能較低的地方}，就像球總是滾向碗底。位能曲線越陡，力越大。
+\end{mathnote}
+
+在位能的最低點 $x_0$，$U'(x_0) = 0$（第 5 章：極小值處導數為零），所以力為零——這是\kw{穩定平衡點}{stable equilibrium}。
+現在問：物體稍微離開 $x_0$ 時，會受到什麼力？把 $U$ 在 $x_0$ 附近展開：
+\begin{equation}
+  U(x) = U(x_0) + \underbrace{U'(x_0)}_{= 0}(x - x_0) + \frac{1}{2}U''(x_0)(x - x_0)^{2} + \frac{1}{6}U'''(x_0)(x - x_0)^{3} + \cdots
+  \label{eq:ch5-potential-expand}
+\end{equation}
+
+\begin{symlist}
+  U(x) & 位能，單位 J（焦耳）。 \\
+  x_0 & 平衡位置：位能的最低點。 \\
+  U(x_0) & 平衡點的位能，是一個常數。位能的零點可以任意選擇，只有位能的\textbf{差}有物理意義，所以這一項對運動沒有影響。 \\
+  U'(x_0) = 0 & 在極小值處導數為零，一階項消失。 \\
+  U''(x_0) & 位能曲線在底部的彎曲程度。極小值處 $U'' > 0$（凹向上）。 \\
+  (x - x_0)^{3} & 三次及更高次的項。離平衡點很近時，它們遠小於二次項。
+\end{symlist}
+
+忽略三次及更高次的項，令 $k = U''(x_0)$、$u = x - x_0$（離開平衡點的位移）：
+\begin{equation}
+  U \approx U(x_0) + \frac{1}{2}k\,u^{2}, \qquad F = -\frac{\dd U}{\dd u} \approx -k\,u
+  \label{eq:ch5-hooke}
+\end{equation}
+
+\begin{symlist}
+  k & 等效的「彈簧常數」，$k = U''(x_0)$，單位 $\si{\newton\per\metre}$。 \\
+  u & 離開平衡點的位移，單位 m。 \\
+  \frac{1}{2}k\,u^{2} & 彈簧的位能：一條拋物線。 \\
+  -k\,u & \kw{胡克定律}{Hooke's law}：回復力和位移成正比、方向相反。
+\end{symlist}
+
+\begin{keyidea}[為什麼到處都是簡諧振動]
+  \textbf{任何光滑的位能在最低點附近都像一條拋物線}，所以任何系統在穩定平衡點附近的小振動都遵守胡克定律，
+  也就都是簡諧運動，角頻率 $\omega = \sqrt{\frac{k}{m}} = \sqrt{\frac{U''(x_0)}{m}}$。
+  彈簧、單擺、分子中原子的振動、晶體中的原子、懸索橋的搖晃……底層的物理完全不同，但小振動的數學一模一樣。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=7.5cm,
+    xlabel={原子間距離 $\frac{r}{\sigma}$}, ylabel={位能 $\frac{U}{\varepsilon}$},
+    xmin=0.9, xmax=2.6, ymin=-1.4, ymax=1.5,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=true]
+  \addplot[black, very thick, domain=0.95:2.6, samples=200] {4*((1/x)^12 - (1/x)^6)};
+  \addplot[qmred, thick, dashed, domain=0.95:1.45, samples=60] {-1 + 0.5*57.146*(x-1.12246)^2};
+  \addplot[only marks, mark=*, mark size=2pt, qmred] coordinates {(1.12246,-1)};
+  \draw[qmgray, dashed] (axis cs:0.9,0) -- (axis cs:2.6,0);
+  \draw[<->, qmblue, thick] (axis cs:1.07,-0.87) -- (axis cs:1.18,-0.87);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:1.3,-1.1) {① 平衡點 $r_0 = 2^{\frac{1}{6}}\sigma \approx 1.12\sigma$，$U = -\varepsilon$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west, text=qmred] at (axis cs:1.4,0.55) {② 拋物線近似 $-\varepsilon + \frac{1}{2}k(r - r_0)^2$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west, text=qmblue] at (axis cs:0.93,-1.25) {③ 小振動範圍};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south east] at (axis cs:2.55,0.05) {④ 離很遠時位能趨向 0（分子拆散）};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north west, align=left] at (axis cs:0.99,1.45) {⑤ 靠太近：\\強烈排斥};
+\end{axis}
+\end{tikzpicture}
+\caption{兩個原子之間的位能（黑線，一種常用的模型，稱為倫納德—瓊斯位能 $U = 4\varepsilon\left[\left(\frac{\sigma}{r}\right)^{12} - \left(\frac{\sigma}{r}\right)^{6}\right]$）
+與它在最低點的拋物線近似（紅虛線）。① 位能最低點是穩定平衡；② 在最低點附近，真實位能和拋物線幾乎重合；
+③ 只要振動範圍很小（藍色箭頭），原子就像被一根彈簧連著；④ 離得很遠時，曲線變平，和拋物線完全不同——
+振動太大時分子會被拆散，這是拋物線近似無法描述的；⑤ 靠得太近時強烈排斥。}
+\label{fig:ch5-potential}
+\end{figure}
+
+\begin{example}[單擺的位能]
+  質量 $m$、擺長 $\ell$ 的單擺，擺角 $\theta$ 時擺錘比最低點高 $\ell(1 - \cos\theta)$，重力位能是 $U = mg\ell(1 - \cos\theta)$。
+  用泰勒展開說明小角度時單擺像彈簧。
+\end{example}
+\begin{solution}
+  用 $\cos\theta \approx 1 - \frac{\theta^{2}}{2}$：
+  \[
+    U \approx mg\ell\left[1 - \left(1 - \frac{\theta^{2}}{2}\right)\right] = \frac{1}{2}\,mg\ell\,\theta^{2}.
+  \]
+  以弧長 $s = \ell\theta$ 表示：$U \approx \frac{1}{2}\cdot\frac{mg}{\ell}\,s^{2}$。這正是彈簧的位能，等效的彈簧常數 $k = \frac{mg}{\ell}$，
+  角頻率 $\omega = \sqrt{\frac{k}{m}} = \sqrt{\frac{g}{\ell}}$——和上一節由運動方程得到的結果完全一致。
+  注意這裡用了 $\cos$ 的\textbf{二階}近似：如果只用 $\cos\theta \approx 1$，位能會變成零，什麼都看不到。
+  這提醒我們：\textbf{要展開到第一個不為零的、有物理意義的項}。
+\end{solution}
+
+\begin{example}[分子振動的「彈簧常數」]
+  對圖 \ref{fig:ch5-potential} 的位能 $U(r) = 4\varepsilon\left[\left(\frac{\sigma}{r}\right)^{12} - \left(\frac{\sigma}{r}\right)^{6}\right]$，
+  求平衡距離 $r_0$ 和等效彈簧常數 $k = U''(r_0)$。
+\end{example}
+\begin{solution}
+  寫成 $U = 4\varepsilon\left(\sigma^{12}r^{-12} - \sigma^{6}r^{-6}\right)$，用冪法則：
+  \[
+    U'(r) = 4\varepsilon\left(-12\,\sigma^{12}r^{-13} + 6\,\sigma^{6}r^{-7}\right).
+  \]
+  $U' = 0$ 時 $12\sigma^{12}r^{-13} = 6\sigma^{6}r^{-7}$，即 $r^{6} = 2\sigma^{6}$，$r_0 = 2^{\frac{1}{6}}\sigma \approx 1.122\sigma$。
+  再微分一次：
+  \[
+    U''(r) = 4\varepsilon\left(156\,\sigma^{12}r^{-14} - 42\,\sigma^{6}r^{-8}\right).
+  \]
+  代入 $r_0^{6} = 2\sigma^{6}$（所以 $\sigma^{12}r_0^{-14} = \frac{1}{4r_0^2}$，$\sigma^{6}r_0^{-8} = \frac{1}{2r_0^2}$）：
+  \[
+    k = U''(r_0) = \frac{4\varepsilon}{r_0^{2}}\left(\frac{156}{4} - \frac{42}{2}\right) = \frac{72\,\varepsilon}{r_0^{2}} = \frac{72\,\varepsilon}{2^{\frac{1}{3}}\sigma^{2}} \approx 57.1\,\frac{\varepsilon}{\sigma^{2}}.
+  \]
+  位能井越深（$\varepsilon$ 越大）、分子越小（$\sigma$ 越小），「彈簧」越硬，振動頻率越高。
+  分子振動的頻率通常在紅外線範圍，所以紅外光譜可以用來辨認分子（冊C、冊E）。
+\end{solution}
+
+\subsection{相對論的低速極限}
+
+愛因斯坦的狹義相對論（冊I）指出，以速率 $v$ 運動的物體，它的時間會變慢、能量會增加，都涉及一個因子
+\begin{equation}
+  \gamma = \frac{1}{\sqrt{1 - \frac{v^{2}}{c^{2}}}}
+  \label{eq:ch5-gamma}
+\end{equation}
+
+\begin{symlist}
+  \gamma & 讀作 gamma，稱為\kw{勞侖茲因子}{Lorentz factor}，純數字，永遠 $\ge 1$。 \\
+  v & 物體的速率，單位 $\si{\metre\per\second}$。 \\
+  c & 真空中的光速，$299\,792\,458\ \si{\metre\per\second}$（定義值，第 1 章）。 \\
+  \frac{v^{2}}{c^{2}} & 速率和光速之比的平方，無量綱的小量。日常生活中它小得驚人。
+\end{symlist}
+
+令 $x = \frac{v^{2}}{c^{2}}$，$\gamma = (1 - x)^{-\frac{1}{2}}$。用二項式級數（$p = -\frac{1}{2}$，把 $x$ 換成 $-x$）：
+\begin{equation}
+  \gamma = 1 + \frac{1}{2}\frac{v^{2}}{c^{2}} + \frac{3}{8}\frac{v^{4}}{c^{4}} + \cdots
+  \label{eq:ch5-gamma-expand}
+\end{equation}
+
+\begin{symlist}
+  \frac{1}{2}\frac{v^{2}}{c^{2}} & 一階修正。係數 $p = -\frac{1}{2}$ 乘上 $-x$，得 $+\frac{x}{2}$。 \\
+  \frac{3}{8}\frac{v^{4}}{c^{4}} & 二階修正，係數 $\frac{p(p-1)}{2!} = \frac{(-\frac{1}{2})(-\frac{3}{2})}{2} = \frac{3}{8}$，乘上 $(-x)^2 = x^2$。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11.5cm, height=7cm,
+    xlabel={$\frac{v}{c}$}, ylabel={$\gamma$},
+    xmin=0, xmax=0.95, ymin=0.95, ymax=3.2,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={at={(0.5,1.02)}, anchor=south, legend columns=3, font=\scriptsize, draw=none},
+    clip=true]
+  \addplot[fill=qmblue!10, draw=none, forget plot] coordinates {(0,0.95) (0.3,0.95) (0.3,3.2) (0,3.2)};
+  \addplot[black, very thick, domain=0:0.95, samples=120] {1/sqrt(1-x^2)};
+  \addlegendentry{精確 $\gamma$}
+  \addplot[qmorange, thick, dashed, domain=0:0.95, samples=60] {1 + x^2/2};
+  \addlegendentry{一階 $1 + \frac{v^2}{2c^2}$}
+  \addplot[qmteal, thick, dotted, domain=0:0.95, samples=60] {1 + x^2/2 + 3*x^4/8};
+  \addlegendentry{二階}
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south] at (axis cs:0.15,1.5) {① 三者重合};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.35,2.3) {② 接近光速時近似失效};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north west] at (axis cs:0.32,3.1) {③ 日常速度 $\frac{v}{c} < 10^{-5}$，在圖上看不見};
+\end{axis}
+\end{tikzpicture}
+\caption{勞侖茲因子 $\gamma$（黑）與它的一階（橙虛線）、二階（青點線）近似。
+① 在 $\frac{v}{c} < 0.3$（淺藍區域）三條線幾乎重合；② 接近光速時 $\gamma$ 趨向無限大，任何有限項的多項式都追不上；
+③ 客機、火箭、甚至人造衛星的速率都擠在橫軸原點附近，那裡 $\gamma - 1$ 小於 $10^{-9}$。}
+\label{fig:ch5-gamma}
+\end{figure}
+
+\textbf{動能。}相對論的動能是 $K = (\gamma - 1)mc^{2}$。代入展開式：
+\begin{equation}
+  K = \left(\frac{1}{2}\frac{v^{2}}{c^{2}} + \frac{3}{8}\frac{v^{4}}{c^{4}} + \cdots\right)mc^{2} = \frac{1}{2}mv^{2} + \frac{3}{8}\frac{mv^{4}}{c^{2}} + \cdots
+  \label{eq:ch5-kinetic}
+\end{equation}
+
+\begin{symlist}
+  K & 相對論動能，單位 J。 \\
+  m & 物體的（靜止）質量，單位 kg。 \\
+  \frac{1}{2}mv^{2} & 第一項：\textbf{正是牛頓力學的動能}（第 5 章例題）。 \\
+  \frac{3}{8}\frac{mv^{4}}{c^{2}} & 第一個相對論修正，和第一項之比是 $\frac{3}{4}\frac{v^{2}}{c^{2}}$——日常速度下小到無法察覺。
+\end{symlist}
+
+\begin{keyidea}[對應原理]
+  新理論在舊理論成功的範圍內，必須\textbf{還原}成舊理論。泰勒展開正是檢查這件事的工具：
+  把相對論的公式按 $\frac{v}{c}$ 展開，第一項就是牛頓力學；把量子力學的公式按適當的小量展開，第一項就是經典物理（冊E）。
+  展開的\textbf{下一項}則告訴我們新理論的效應從哪裡開始顯現、有多大。
+\end{keyidea}
+
+\begin{example}[GPS 衛星的時間變慢]
+  GPS 衛星的軌道速率約 $3.87\ \si{\kilo\metre\per\second}$。由狹義相對論，運動的時鐘每經過地面上的 1 秒，
+  只走 $\frac{1}{\gamma}$ 秒。衛星上的時鐘每天慢多少？
+\end{example}
+\begin{solution}
+  $\frac{v}{c} = \frac{3870}{3.00 \times 10^{8}} \approx 1.29 \times 10^{-5}$。直接用計算機算 $\gamma$ 會遇到困難：
+  $\gamma = 1.000\,000\,000\,083\ldots$，很多計算機的位數不夠，會顯示 1。用展開式：
+  \[
+    \gamma - 1 \approx \frac{1}{2}\frac{v^{2}}{c^{2}} = \frac{1}{2}\times(1.29 \times 10^{-5})^{2} \approx 8.3 \times 10^{-11}.
+  \]
+  $\frac{1}{\gamma} \approx 1 - (\gamma - 1)$（二項式近似），所以每秒慢 $8.3 \times 10^{-11}$ 秒，每天慢
+  \[
+    86\,400 \times 8.3 \times 10^{-11} \approx 7.2 \times 10^{-6}\ \mathrm{s} = 7.2\ \mu\mathrm{s}.
+  \]
+  看起來微不足道，但光在 $7.2\ \mu\mathrm{s}$ 內走 $2.2\ \mathrm{km}$——如果不修正，GPS 的定位每天會漂移數公里！
+  （實際上廣義相對論的重力效應更大、方向相反，兩者都要修正，冊I 會詳細討論。）
+  這個例子也展示了展開式的另一個用途：\textbf{當精確公式中的兩個量幾乎相等、相減會損失精度時，展開式能直接給出它們的差}。
+\end{solution}
+
+\subsection{地面附近的重力}
+
+牛頓萬有引力定律給出，在地心距離 $r$ 處，質量 $m$ 的物體的重力位能是 $U = -\frac{GMm}{r}$（冊B），
+重力加速度是 $g(r) = \frac{GM}{r^{2}}$。在地面上方高度 $h$ 處，$r = R + h$。令 $x = \frac{h}{R}$（小量），用二項式級數：
+\begin{equation}
+  g(h) = \frac{GM}{R^{2}}\left(1 + \frac{h}{R}\right)^{-2} = g_0\left(1 - 2\frac{h}{R} + 3\frac{h^{2}}{R^{2}} - \cdots\right)
+  \label{eq:ch5-gravity}
+\end{equation}
+
+\begin{symlist}
+  G & 萬有引力常數，約 $6.674 \times 10^{-11}\ \si{\newton\metre\squared\per\kilogram\squared}$（實驗量）。 \\
+  M & 地球質量，約 $5.97 \times 10^{24}\ \mathrm{kg}$。 \\
+  R & 地球半徑，約 $6371\ \mathrm{km}$。 \\
+  g_0 & 地面上的重力加速度 $\frac{GM}{R^2} \approx 9.8\ \si{\metre\per\second\squared}$。 \\
+  -2\frac{h}{R} & 一階修正：第 5 章已由線性近似得到。 \\
+  3\frac{h^{2}}{R^{2}} & 二階修正，來自 $p = -2$ 的 $\frac{p(p-1)}{2} = 3$。
+\end{symlist}
+
+\textbf{回到第 5 章的太空站。}$h = 400\ \mathrm{km}$，$\frac{h}{R} \approx 0.0628$：
+\begin{itemize}
+  \item 一階：$1 - 0.1256 = 0.8744$；
+  \item 二階：$0.8744 + 3 \times 0.0628^{2} = 0.8744 + 0.0118 = 0.8863$；
+  \item 精確：$\left(\frac{6371}{6771}\right)^{2} = 0.8853$。
+\end{itemize}
+誤差由一階的 1.2\% 降到二階的 0.1\%。每多一階，誤差大約乘上一個 $\frac{h}{R}$。
+
+\textbf{位能。}同樣展開 $U = -\frac{GMm}{R}\left(1 + \frac{h}{R}\right)^{-1} \approx -\frac{GMm}{R}\left(1 - \frac{h}{R}\right) = -\frac{GMm}{R} + mg_0 h$。
+第一項是常數（不影響運動），第二項正是高中熟悉的 $mgh$！
+所以「重力位能 $= mgh$」並不是一條基本定律，而是萬有引力在地面附近的\textbf{一階泰勒近似}。
+
+\conceptcard{一階近似}{first-order approximation}
+{把一個公式按某個小量展開，只保留到該小量的一次方（有時需要到二次方，視乎哪一項首先不為零）。}
+{$\gamma \approx 1 + \frac{v^2}{2c^2}$；$g(h) \approx g_0(1 - \frac{2h}{R})$；$U \approx \frac{1}{2}ku^2$；$\sin\theta \approx \theta$。}
+{幾乎所有物理教科書中的「簡單公式」（$mgh$、胡克定律、單擺週期、透鏡公式、歐姆定律……）都是更一般公式的一階近似；
+ 工程中的「線性化」設計；天文學中的「微擾理論」（計算行星之間的小影響）。}
+{一階近似像\textbf{地圖的比例尺選擇}：畫香港地圖時可以把地球表面當成平面（一階近似），完全夠用；
+ 但畫全球航線圖時就必須考慮地球是球形（高階項不可忽略）。近似好不好，取決於你看的範圍有多大。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}本節三個例子揭示了物理理論的「層次結構」：
+簡諧振動是任意位能的二階近似，$mgh$ 是萬有引力的一階近似，牛頓動能是相對論動能的一階近似。
+舊理論沒有「錯」，它是新理論在某個小量趨向零時的極限。泰勒展開讓我們清楚地看到：\textbf{舊理論在哪裡適用、誤差有多大、新效應從哪一階開始出現。}
+
+\medskip
+\textbf{接近理想的例子：}日常速度（$\frac{v}{c} \sim 10^{-7}$）下的牛頓力學；地面上幾十公尺範圍內的 $mgh$；小振幅的晶體振動。
+
+\textbf{違反的例子：}粒子加速器中接近光速的粒子（$\gamma$ 可達數千，任何有限項展開都失效）；
+火箭發射到很高的軌道（$\frac{h}{R}$ 不小）；分子被加熱到振動幅度很大時，會出現「非簡諧」效應，甚至解離。
+
+\textbf{科技應用：}GPS 的相對論修正；衛星軌道計算；材料的熱膨脹（正是位能中被忽略的三次項造成的——
+純拋物線位能下，原子的平均位置不會隨溫度改變）。
+\end{physmeaning}
+
+\begin{simplebox}
+  任何碗底都像拋物線，所以任何東西在平衡點附近輕輕晃動，都像掛在彈簧上。
+  相對論在低速時，第一項就是 $\frac{1}{2}mv^2$；萬有引力在地面附近，第一項就是 $mgh$。
+  泰勒展開告訴我們：舊公式是新公式的「近似版」，並且告訴我們近似到什麼程度。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$mgh$ 和萬有引力是兩條不同的定律。」]
+  $mgh$ 只是萬有引力位能 $-\frac{GMm}{R + h}$ 在 $h \ll R$ 時的一階近似（加上一個無關緊要的常數）。
+  把 $mgh$ 用在人造衛星上會出錯，因為那裡 $\frac{h}{R}$ 不小。
+\end{think}
+
+\begin{think}[常見誤解：「一階近似就是只保留一次方項。」]
+  更準確的說法是「保留到第一個有物理意義的非零項」。在平衡點展開位能時，一次項是零，
+  所以最重要的是二次項（例題：單擺的位能）；只保留到一次方會得到「位能是常數、沒有力」的錯誤結論。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{收斂半徑與誤差估計}
+\label{sec:ch5-radius}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  整章我們都在「忽略高階項」。\S\ref{sec:ch5-power} 已經看到冪級數只在收斂半徑內有效，
+  \S\ref{sec:ch5-power} 的例題還留下一個謎：$\frac{1}{1 + x^{2}}$ 處處光滑，它的級數卻在 $|x| \ge 1$ 時發散。
+  這一節回答最後兩個問題：\textbf{收斂半徑由什麼決定？截斷一個級數時，丟掉的部分到底有多大？}
+\end{bridge}
+
+\subsection{收斂半徑由「最近的壞點」決定}
+
+先看幾個已知的例子：
+\begin{itemize}
+  \item $\frac{1}{1 - x}$ 在 $x = 1$ 處分母為零（函數「爆掉」），它在 0 展開的級數收斂半徑是 1——正好是 0 到 1 的距離。
+  \item $\ln(1 + x)$ 在 $x = -1$ 處爆掉（$\ln 0$），收斂半徑是 1——正好是 0 到 $-1$ 的距離。
+  \item $\ee^{x}$、$\sin x$、$\cos x$ 處處沒有壞點，收斂半徑是無限大。
+\end{itemize}
+規律似乎是：\textbf{收斂半徑＝展開中心到最近的「壞點」（函數不光滑的點）的距離}。
+直覺上，冪級數是一個「整體」的東西：它在中心向四周以同樣的半徑擴展，一碰到壞點，就再也無法越過。
+
+那麼 $\frac{1}{1 + x^{2}}$ 呢？在實數線上它沒有任何壞點，但收斂半徑是 1（圖 \ref{fig:ch5-radius}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=7cm,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=-1.8, xmax=1.8, ymin=-1, ymax=2, restrict y to domain=-30:30, unbounded coords=jump,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={at={(0.5,1.02)}, anchor=south, legend columns=4, font=\scriptsize, draw=none},
+    clip=true]
+  \fill[qmteal!8] (axis cs:-1,-1) rectangle (axis cs:1,2);
+  \addplot[black, very thick, domain=-1.8:1.8, samples=120] {1/(1+x^2)};
+  \addlegendentry{$\frac{1}{1+x^2}$}
+  \addplot[qmorange, thick, domain=-1.8:1.8, samples=60] {1 - x^2 + x^4};
+  \addlegendentry{到 $x^4$}
+  \addplot[qmblue, thick, domain=-1.8:1.8, samples=80] {1 - x^2 + x^4 - x^6 + x^8 - x^10};
+  \addlegendentry{到 $x^{10}$}
+  \addplot[qmred, thick, dashed, domain=-1.8:1.8, samples=120] {(1 + x^22)/(1 + x^2)};
+  \addlegendentry{到 $x^{20}$}
+  \draw[qmgray, dashed] (axis cs:1,-1) -- (axis cs:1,2);
+  \draw[qmgray, dashed] (axis cs:-1,-1) -- (axis cs:-1,2);
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (axis cs:0,1.6) {① $|x| < 1$：部分和收斂到函數};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north] at (axis cs:0,-0.3) {② 函數本身在 $x = \pm 1$ 處完全正常};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north west, align=left] at (axis cs:1.24,1.72) {③ $|x| > 1$：\\部分和上下\\亂跳發散};
+\end{axis}
+\end{tikzpicture}
+\caption{$\frac{1}{1 + x^2}$（黑色粗線）的麥克勞林級數 $1 - x^2 + x^4 - \cdots$ 的部分和。
+① 在青色區間 $-1 < x < 1$ 內，項數越多越接近黑線；② 但黑線在 $x = \pm 1$ 處沒有任何異樣——光滑、有限；
+③ 在 $|x| > 1$ 時，部分和（橙、藍、紅）一時衝上、一時衝下，項數越多，擺動越大。實數線上看不到的「壞點」到底在哪裡？}
+\label{fig:ch5-radius}
+\end{figure}
+
+\begin{mathnote}[答案藏在複數裡（預告第 11 章）]
+  $1 + x^{2} = 0$ 在實數中沒有解，但如果允許 $x^{2} = -1$，即 $x = \pm i$（第 11 章的虛數單位），分母就是零。
+  在第 11 章的「複數平面」上，$\pm i$ 位於原點的正上方和正下方，\textbf{距離原點剛好是 1}。
+  所以真正的規律是：
+  \begin{center}
+    \textbf{收斂半徑＝展開中心到最近的壞點的距離，壞點包括複數平面上的點。}
+  \end{center}
+  這是複變函數論（第 20 章簡介）的一個美麗結果，也是「為什麼物理學家需要複數」的第一個線索：
+  即使我們只關心實數，實數函數的行為也受到複數的控制。
+\end{mathnote}
+
+\conceptcard{收斂半徑}{radius of convergence}
+{冪級數在中心周圍收斂的範圍的「半徑」$R$：$|x - a| < R$ 時收斂，$|x - a| > R$ 時發散。它等於中心到最近壞點（包括複數壞點）的距離。}
+{$\frac{1}{1-x}$：$R = 1$；$\ln(1+x)$：$R = 1$；$\frac{1}{1 + x^2}$：$R = 1$（壞點在 $\pm i$）；
+ $\ln x$ 在 $a = 3$ 展開：壞點在 0，$R = 3$；$\ee^x$：$R = \infty$。}
+{判斷一個展開式在哪個參數範圍內可以使用；物理中的「微擾理論」只在耦合常數小於某個值時收斂；
+ 數值計算中選擇展開中心，使要計算的點落在收斂範圍深處。}
+{收斂半徑像\textbf{手機訊號的覆蓋範圍}：以基地台（展開中心）為圓心，一直延伸到最近的障礙物（壞點）為止。
+ 即使障礙物不在你走的那條路上（例如在旁邊的「複數方向」），它仍然限制了覆蓋的半徑。}
+
+\subsection{截斷誤差有多大？}
+
+用泰勒多項式 $T_N$ 代替 $f$，丟掉的部分稱為\kw{餘項}{remainder}：$R_N(x) = f(x) - T_N(x)$。
+直覺告訴我們，餘項大約就是「第一個被丟掉的項」。這個直覺可以精確化：
+
+\begin{keyidea}[拉格朗日餘項]
+  若 $f$ 在 $a$ 和 $x$ 之間可以微分 $N + 1$ 次，則存在介乎 $a$ 和 $x$ 之間的某個數 $\xi$，使得
+  \begin{equation}
+    R_N(x) = f(x) - T_N(x) = \frac{f^{(N+1)}(\xi)}{(N+1)!}\,(x - a)^{N+1}
+    \label{eq:ch5-remainder}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  R_N(x) & 餘項：用 $N$ 階泰勒多項式近似時的誤差。 \\
+  T_N(x) & $N$ 階泰勒多項式（\S\ref{sec:ch5-taylor}）。 \\
+  \xi & 讀作 xi（希臘字母），$a$ 和 $x$ 之間某個我們不知道確切位置的數。 \\
+  f^{(N+1)}(\xi) & 第 $N + 1$ 階導數在 $\xi$ 的值。 \\
+  \frac{(x - a)^{N+1}}{(N+1)!} & 和「下一項」形式完全一樣，只是導數不在 $a$ 處取值，而在 $\xi$ 處取值。
+\end{symlist}
+
+這條公式的形式就是「第一個被丟掉的項」，只是導數的取值點稍微移動了。
+我們通常不知道 $\xi$ 在哪裡，但只要知道 $|f^{(N+1)}|$ 在 $a$ 和 $x$ 之間的\textbf{最大值} $M$，就得到一個誤差上限：
+\begin{equation}
+  |R_N(x)| \le \frac{M}{(N+1)!}\,|x - a|^{N+1}
+  \label{eq:ch5-error-bound}
+\end{equation}
+
+\begin{symlist}
+  M & 第 $N+1$ 階導數在 $a$ 和 $x$ 之間的絕對值的最大值（或任何一個比它大的已知數）。 \\
+  |x - a|^{N+1} & 離中心的距離的 $N+1$ 次方：距離縮小 10 倍，誤差縮小 $10^{N+1}$ 倍。
+\end{symlist}
+
+\begin{mathnote}[為什麼是這個形式？（選讀）]
+  以 $N = 0$ 為例：式 \eqref{eq:ch5-remainder} 說 $f(x) - f(a) = f'(\xi)(x - a)$，
+  即「割線斜率 $\frac{f(x) - f(a)}{x - a}$ 等於某一點 $\xi$ 的切線斜率」。這在幾何上很直觀：
+  連接曲線上兩點的割線，一定和兩點之間某處的切線平行（想像把割線平行地往上推，直到剛好碰到曲線）。
+  這稱為\kw{均值定理}{mean value theorem}。一般 $N$ 的證明是把同樣的想法重複使用，這裡從略。跳過本框不影響後文。
+\end{mathnote}
+
+\begin{example}[計算 $\ee$ 要幾項？]
+  用 $\ee = \sum_{n=0}^{N}\frac{1}{n!}$ 計算 $\ee$，要取到 $N$ 等於多少，才能保證誤差小於 $10^{-7}$？
+\end{example}
+\begin{solution}
+  $f(x) = \ee^{x}$，$a = 0$，$x = 1$。所有導數都是 $\ee^{x}$，在 $[0, 1]$ 上最大是 $\ee^{1} < 3$，取 $M = 3$。由式 \eqref{eq:ch5-error-bound}：
+  \[
+    |R_N(1)| \le \frac{3}{(N+1)!}.
+  \]
+  $N = 9$：$\frac{3}{10!} \approx 8.3 \times 10^{-7}$，不夠；$N = 10$：$\frac{3}{11!} \approx 7.5 \times 10^{-8} < 10^{-7}$ \ensuremath{\checkmark}。
+  所以取到 $\frac{1}{10!}$（共 11 項）就夠了。實際誤差是 $2.7 \times 10^{-8}$，確實在上限之內。
+  因為階乘增長極快，每多一項，誤差上限大約縮小 $N$ 倍。
+\end{solution}
+
+\begin{example}[小角度近似的誤差上限]
+  用 $\sin x \approx x - \frac{x^{3}}{6}$ 計算 $\sin 0.3$，誤差最多是多少？
+\end{example}
+\begin{solution}
+  $x - \frac{x^3}{6}$ 其實也是 $T_4$（因為 $x^4$ 項的係數是 0），所以可以用 $N = 4$ 的餘項：
+  第 5 階導數是 $\cos x$，$|\cos| \le 1$，取 $M = 1$：
+  \[
+    |R_4(0.3)| \le \frac{1}{5!}\times 0.3^{5} = \frac{0.002\,43}{120} \approx 2.0 \times 10^{-5}.
+  \]
+  實際誤差 $|0.295\,520\,2 - 0.2955| = 2.0 \times 10^{-5}$，上限非常貼近真實誤差。
+\end{solution}
+
+\begin{keyidea}[交錯級數的誤差（實用規則）]
+  如果級數的項正負交替，而且絕對值不斷減小並趨向 0（例如 $\sin$、$\cos$ 在 $x$ 不大時、$\ln(1+x)$ 在 $0 < x \le 1$ 時），
+  那麼截斷誤差\textbf{不超過第一個被丟掉的項的絕對值}，而且和它同號。
+  直覺：部分和在真值兩邊來回跳動，每次跳的幅度越來越小，所以真值總是被夾在相鄰兩個部分和之間。
+\end{keyidea}
+
+\subsection{誤差隨距離怎樣變化：雙對數圖}
+
+式 \eqref{eq:ch5-error-bound} 說 $N$ 階近似的誤差 $\propto |x - a|^{N+1}$——這是一個\textbf{冪律}。
+第 1 章說過，冪律在雙對數圖上是直線，斜率就是次方。圖 \ref{fig:ch5-error} 驗證了這一點。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[
+    width=11cm, height=8cm,
+    xlabel={$x$（弧度）}, ylabel={誤差 $|\sin x - T_N(x)|$},
+    xmin=0.008, xmax=1.3, ymin=1e-24, ymax=1,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={at={(0.97,0.03)}, anchor=south east, font=\scriptsize, fill=white},
+    clip=false]
+  \addplot[qmorange, thick, mark=*, mark size=1.5pt] coordinates {(0.01,1.6667e-07) (0.02,1.3333e-06) (0.05,2.0831e-05) (0.1,1.6658e-04) (0.2,1.3307e-03) (0.5,2.0574e-02) (1,1.5853e-01)};
+  \addlegendentry{$\sin x \approx x$}
+  \addplot[qmteal, thick, mark=square*, mark size=1.5pt] coordinates {(0.01,8.3333e-13) (0.02,2.6666e-11) (0.05,2.6040e-09) (0.1,8.3313e-08) (0.2,2.6641e-06) (0.5,2.5887e-04) (1,8.1377e-03)};
+  \addlegendentry{$\sin x \approx x - \frac{x^3}{6}$}
+  \addplot[qmblue, thick, mark=triangle*, mark size=1.8pt] coordinates {(0.01,2.4107e-18) (0.02,2.5355e-16) (0.05,1.5501e-13) (0.1,1.9839e-11) (0.2,2.5383e-09) (0.5,1.5447e-06) (1,1.9568e-04)};
+  \addlegendentry{加到 $\frac{x^5}{120}$}
+  \node[font=\scriptsize, anchor=west, text=qmorange!80!black] at (axis cs:1.33,1.5853e-01) {① 斜率 3};
+  \node[font=\scriptsize, anchor=west, text=qmteal!70!black] at (axis cs:1.33,8.1377e-03) {② 斜率 5};
+  \node[font=\scriptsize, anchor=west, text=qmblue] at (axis cs:1.33,1.9568e-04) {③ 斜率 7};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north west, align=left] at (axis cs:0.009,0.3) {④ $x$ 縮小 10 倍：\\誤差分別縮小 $10^3$、$10^5$、$10^7$ 倍};
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{$\sin x$ 的三種近似的誤差（python 計算），畫在雙對數圖上。三組數據都是直線，
+① 只取 $x$：誤差 $\approx \frac{x^3}{6}$，斜率 3；② 取到 $x^3$：誤差 $\approx \frac{x^5}{120}$，斜率 5；③ 取到 $x^5$：斜率 7。
+④ 這就是「$N$ 階近似的誤差和 $x^{N+1}$ 成正比」的直接證據：$x$ 越小，高階近似的優勢越驚人。}
+\label{fig:ch5-error}
+\end{figure}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理學家寫「$\approx$」時，心中總有兩個問題：\textbf{小量是什麼？誤差是小量的幾次方？}
+收斂半徑告訴我們近似「能不能用」，餘項告訴我們近似「有多準」。
+在實驗物理中，理論的近似誤差必須小於實驗的不確定度（第 1 章），比較理論和實驗才有意義。
+
+\medskip
+\textbf{接近理想的例子：}小角度、低速、近地面——小量很小（$10^{-2}$ 到 $10^{-10}$），一兩項就遠遠足夠。
+
+\textbf{失效的例子：}展開參數接近或超過收斂半徑。例如在 $\frac{v}{c} = 0.9$ 時，$\gamma$ 的二階近似（1.65）和真值（2.29）差了近 30\%；
+強相互作用的「微擾展開」在低能量時完全失效，物理學家要改用超級電腦做數值計算。
+
+\textbf{科技應用：}工程規範中的「安全係數」部分反映了近似公式的誤差；數值軟體根據誤差上限自動決定要取多少項；
+衛星導航和天文預報中，近似的階數由所需精度決定。
+\end{physmeaning}
+
+\begin{simplebox}
+  泰勒級數能用多遠，取決於離中心最近的「壞點」有多遠——有時壞點藏在複數裡，在實數線上看不見。
+  丟掉高階項的誤差，大約就是第一個被丟掉的項。離中心近，誤差按高次方迅速變小。
+\end{simplebox}
+
+\begin{think}[常見誤解：「函數在實數線上處處光滑，它的泰勒級數就處處收斂。」]
+  反例：$\frac{1}{1 + x^{2}}$（圖 \ref{fig:ch5-radius}）。收斂半徑由複數平面上的壞點 $\pm i$ 決定。
+\end{think}
+
+\begin{think}[常見誤解：「多取幾項一定更準。」]
+  在收斂半徑\textbf{之內}，是的。在收斂半徑之外，多取幾項反而更糟——部分和會越跳越遠（圖 \ref{fig:ch5-radius} ③）。
+  另外，在電腦計算中，太多項還會累積捨入誤差。所以「取幾項」要看情況決定。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section*{本章小結}
+\addcontentsline{toc}{section}{本章小結}\markright{本章小結}
+% ------------------------------------------------------------
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+節 & 核心概念 & 關鍵式子／規則 \\
+\midrule
+\S6.1 數列與級數 & 無窮級數的和＝部分和的極限；項趨向 0 不保證收斂 & $\sum_{n=1}^{\infty} a_n = \lim_{N \to \infty} S_N$；調和級數發散 \\
+\S6.2 等比級數 & 公比固定的級數；$|r| < 1$ 收斂 & $\sum_{n=0}^{\infty} a r^n = \frac{a}{1 - r}$ \\
+\S6.3 冪級數 & 無窮次多項式；只在收斂半徑內有效 & $\frac{1}{1 - x} = \sum x^n$；$R = \frac{1}{\rho}$ \\
+\S6.4 泰勒展開 & 在一點配合函數值和各階導數 & $f(x) = \sum \frac{f^{(n)}(a)}{n!}(x - a)^n$ \\
+\S6.5 常用展開 & $\ee^x$、$\sin$、$\cos$、$\ln(1+x)$、$(1+x)^p$ & $(1 + x)^p \approx 1 + px$ \\
+\S6.6 小角度近似 & $\sin\theta \approx \theta$；單擺在小擺幅時是簡諧運動 & $P = 2\pi\sqrt{\frac{\ell}{g}}\left(1 + \frac{\theta_0^2}{16} + \cdots\right)$ \\
+\S6.7 物理近似 & 平衡點附近像彈簧；相對論的低速極限；$mgh$ & $U \approx U_0 + \frac{1}{2}U''(x_0)u^2$；$\gamma \approx 1 + \frac{v^2}{2c^2}$ \\
+\S6.8 收斂與誤差 & 收斂半徑＝到最近壞點（含複數）的距離；餘項 & $|R_N| \le \frac{M}{(N+1)!}|x - a|^{N+1}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{重要公式}
+\addcontentsline{toc}{section}{重要公式}\markright{重要公式}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.1}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+名稱 & 公式 & 適用範圍 \\
+\midrule
+等比級數 & $a + ar + ar^2 + \cdots = \frac{a}{1 - r}$ & $|r| < 1$ \\
+泰勒級數 & $f(x) = \sum_{n=0}^{\infty}\frac{f^{(n)}(a)}{n!}(x - a)^n$ & 收斂半徑內 \\
+指數 & $\ee^{x} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots$ & 所有 $x$ \\
+正弦、餘弦 & $\sin x = x - \frac{x^3}{3!} + \cdots$，$\cos x = 1 - \frac{x^2}{2!} + \cdots$ & 所有 $x$（弧度） \\
+對數 & $\ln(1 + x) = x - \frac{x^2}{2} + \frac{x^3}{3} - \cdots$ & $-1 < x \le 1$ \\
+二項式 & $(1 + x)^p = 1 + px + \frac{p(p-1)}{2!}x^2 + \cdots$ & $|x| < 1$ \\
+小角度 & $\sin\theta \approx \tan\theta \approx \theta$，$\cos\theta \approx 1 - \frac{\theta^2}{2}$ & $\theta \lesssim 10^\circ$ 時誤差 $< 1\%$ \\
+勞侖茲因子 & $\gamma \approx 1 + \frac{v^2}{2c^2} + \frac{3v^4}{8c^4}$ & $v \ll c$ \\
+高空重力 & $g(h) \approx g_0\left(1 - \frac{2h}{R} + \frac{3h^2}{R^2}\right)$ & $h \ll R$ \\
+拉格朗日餘項 & $R_N = \frac{f^{(N+1)}(\xi)}{(N+1)!}(x - a)^{N+1}$ & $\xi$ 在 $a$、$x$ 之間 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section*{中英關鍵字}
+\addcontentsline{toc}{section}{中英關鍵字}\markright{中英關鍵字}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l @{\qquad} l l@{}}
+\toprule
+中文 & English & 中文 & English \\
+\midrule
+數列 & sequence & 麥克勞林級數 & Maclaurin series \\
+通項 & general term & 泰勒多項式 & Taylor polynomial \\
+收斂 & converge & 二項式近似 & binomial approximation \\
+發散 & diverge & 小角度近似 & small-angle approximation \\
+級數 & series & 等時性 & isochronism \\
+部分和 & partial sum & 秒差距 & parsec \\
+調和級數 & harmonic series & 位能 & potential energy \\
+無窮級數 & infinite series & 穩定平衡點 & stable equilibrium \\
+等比級數 & geometric series & 胡克定律 & Hooke's law \\
+公比 & common ratio & 勞侖茲因子 & Lorentz factor \\
+冪級數 & power series & 一階近似 & first-order approximation \\
+展開中心 & center of expansion & 餘項 & remainder \\
+收斂半徑 & radius of convergence & 均值定理 & mean value theorem \\
+泰勒級數 & Taylor series & 對應原理 & correspondence principle \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\section*{習題}
+\addcontentsline{toc}{section}{習題}\markright{習題}
+% ------------------------------------------------------------
+
+\textbf{基礎題}
+\begin{enumerate}[label=\textbf{6.\arabic*}]
+  \item (a) 求 $3 + 1 + \frac{1}{3} + \frac{1}{9} + \cdots$ 的和。(b) 把 $0.\overline{12} = 0.121212\ldots$ 寫成最簡分數。
+  \item 寫出 $\ee^{2x}$ 的麥克勞林級數，到 $x^{3}$ 項為止。
+  \item 用 $\ee^{x}$ 的級數計算 $\ee^{0.1}$，取四項，並和計算機的值比較。
+  \item 用二項式近似估計 (a) $\sqrt{1.06}$；(b) $\frac{1}{1.05^{3}}$（一階和二階）。
+  \item 級數 $\sum_{n=1}^{\infty}\frac{1}{\sqrt{n}}$ 收斂嗎？說明理由。
+\end{enumerate}
+
+\textbf{進階題}
+\begin{enumerate}[label=\textbf{6.\arabic*}, resume]
+  \item 求 $\ln x$ 在 $a = 1$ 處的泰勒級數，寫到 $(x - 1)^{3}$ 項，並指出收斂半徑。
+  \item 利用 \S\ref{sec:ch5-power} 的 $\sum n x^{n} = \frac{x}{(1 - x)^{2}}$，求 $\sum_{n=1}^{\infty}\frac{n}{3^{n}}$。
+  \item 用泰勒公式（求導數）證明 $\tan x = x + \frac{x^{3}}{3} + \cdots$。
+  \item 用 $\cos x$ 的級數求極限 $\lim_{x \to 0}\frac{1 - \cos x}{x^{2}}$。
+\end{enumerate}
+
+\textbf{物理應用題}
+\begin{enumerate}[label=\textbf{6.\arabic*}, resume]
+  \item 一個擺長 $0.994\ \mathrm{m}$ 的單擺（$g = 9.8\ \si{\metre\per\second\squared}$）。求小角度週期；若振幅是 $20^\circ$，週期增加多少？
+  \item 電子以 $v = 0.1c$ 運動。它的相對論動能比牛頓公式 $\frac{1}{2}mv^{2}$ 大百分之幾？
+  \item 一個粒子的位能是 $U(x) = U_0\left[\left(\frac{x}{a}\right)^{2} - 1\right]^{2}$（「雙井位能」）。找出穩定平衡點，並求在平衡點附近小振動的角頻率。
+  \item 客機在 $10\ \mathrm{km}$ 高空巡航。那裡的重力加速度比地面小百分之幾？
+\end{enumerate}
+
+\textbf{思考題}
+\begin{enumerate}[label=\textbf{6.\arabic*}, resume]
+  \item 一位同學想用 $\frac{1}{1 - x} = 1 + x + x^{2} + \cdots$ 計算 $\frac{1}{1 - 3}$，得到「$1 + 3 + 9 + \cdots = -\frac{1}{2}$」。他錯在哪裡？
+  \item 用 $\sin x$ 的級數解釋：為什麼「$\sin\theta \approx \theta$」只在 $\theta$ 以弧度計時成立？
+  \item $\ee^{x}$ 的級數對所有 $x$ 收斂。那麼用電腦把 $\sum\frac{(-20)^{n}}{n!}$ 直接加起來計算 $\ee^{-20}$，是好方法嗎？
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題詳解}
+\addcontentsline{toc}{section}{習題詳解}\markright{習題詳解}
+% ------------------------------------------------------------
+
+\begin{solbox}{6.1}{等比級數與循環小數}
+\textbf{題目：}(a) $3 + 1 + \frac{1}{3} + \cdots$；(b) $0.\overline{12}$ 化分數。
+\sollabel{思路}辨認首項 $a$ 和公比 $r$，用式 \eqref{eq:ch5-geo-sum}。
+\sollabel{步驟}(a) $a = 3$，$r = \frac{1}{3}$：和 $= \frac{3}{1 - \frac{1}{3}} = \frac{3}{\frac{2}{3}} = 4.5$。
+(b) $0.\overline{12} = \frac{12}{100} + \frac{12}{100^{2}} + \cdots$，$a = \frac{12}{100}$，$r = \frac{1}{100}$：和 $= \frac{\frac{12}{100}}{\frac{99}{100}} = \frac{12}{99} = \frac{4}{33}$。
+\sollabel{答案}(a) $4.5$；(b) $\frac{4}{33}$。
+\sollabel{檢查與意義}(a) 前四項 $3 + 1 + 0.333 + 0.111 = 4.44$，接近 4.5 \ensuremath{\checkmark}；(b) $4 \div 33 = 0.1212\ldots$ \ensuremath{\checkmark}。
+\sollabel{常見錯誤}把公比寫成 3（前一項除以後一項），或忘記確認 $|r| < 1$。
+\end{solbox}
+
+\begin{solbox}{6.2}{$\ee^{2x}$ 的級數}
+\textbf{題目：}$\ee^{2x}$ 的麥克勞林級數到 $x^{3}$。
+\sollabel{思路}不必重新求導數：把 $\ee^{u}$ 的級數中的 $u$ 換成 $2x$。
+\sollabel{步驟}$\ee^{2x} = 1 + 2x + \frac{(2x)^{2}}{2!} + \frac{(2x)^{3}}{3!} + \cdots = 1 + 2x + 2x^{2} + \frac{4}{3}x^{3} + \cdots$
+\sollabel{答案}$1 + 2x + 2x^{2} + \frac{4}{3}x^{3}$。
+\sollabel{檢查與意義}用導數驗證：$f^{(n)}(0) = 2^{n}$，係數 $\frac{2^{n}}{n!}$：$n = 3$ 時 $\frac{8}{6} = \frac{4}{3}$ \ensuremath{\checkmark}。
+\sollabel{常見錯誤}把 $(2x)^{2}$ 寫成 $2x^{2}$（應是 $4x^{2}$），得到錯誤的係數 1；或把 $(2x)^{3}$ 寫成 $2x^{3}$。
+\end{solbox}
+
+\begin{solbox}{6.3}{計算 $\ee^{0.1}$}
+\textbf{題目：}用四項計算 $\ee^{0.1}$。
+\sollabel{思路}代入 $x = 0.1$，取 $1 + x + \frac{x^2}{2} + \frac{x^3}{6}$。
+\sollabel{步驟}$1 + 0.1 + 0.005 + 0.000\,1667 = 1.105\,167$。
+\sollabel{答案}約 $1.105\,17$；計算機 $1.105\,171$。
+\sollabel{檢查與意義}誤差約 $4 \times 10^{-6}$，和下一項 $\frac{0.1^4}{24} \approx 4.2 \times 10^{-6}$ 一致——截斷誤差約等於第一個被丟掉的項。
+\sollabel{常見錯誤}忘了除以階乘，把第三項寫成 $0.01$。
+\end{solbox}
+
+\begin{solbox}{6.4}{二項式近似}
+\textbf{題目：}(a) $\sqrt{1.06}$；(b) $\frac{1}{1.05^{3}}$。
+\sollabel{思路}$(1 + x)^{p} \approx 1 + px + \frac{p(p-1)}{2}x^{2}$。
+\sollabel{步驟}(a) $p = \frac{1}{2}$，$x = 0.06$：一階 $1.03$；二階再減 $\frac{0.0036}{8} = 0.00045$，得 $1.029\,55$。真值 $1.029\,56$。
+(b) $p = -3$，$x = 0.05$：一階 $1 - 0.15 = 0.85$；二階加 $\frac{(-3)(-4)}{2}\times 0.0025 = 0.015$，得 $0.865$。真值 $0.8638$。
+\sollabel{答案}(a) $1.03$（一階），$1.0296$（二階）；(b) $0.85$（一階），$0.865$（二階）。
+\sollabel{檢查與意義}(b) 的一階誤差（1.6\%）比 (a)（0.04\%）大得多，因為 $|p|x = 0.15$ 不算很小。經驗法則：一階近似要求 $|px| \ll 1$，而不只是 $|x| \ll 1$。
+\sollabel{常見錯誤}(b) 把 $p$ 當成 $+3$，得出 $1.15$（大於 1，明顯不合理：除以大於 1 的數結果應小於 1）。
+\end{solbox}
+
+\begin{solbox}{6.5}{$\sum\frac{1}{\sqrt{n}}$ 收斂嗎？}
+\textbf{題目：}判斷 $\sum\frac{1}{\sqrt{n}}$ 是否收斂。
+\sollabel{思路}和已知發散的調和級數比較。
+\sollabel{步驟}對 $n \ge 1$，$\sqrt{n} \le n$，所以 $\frac{1}{\sqrt{n}} \ge \frac{1}{n}$。每一項都不小於調和級數的對應項，而調和級數的部分和無上限，所以這個級數的部分和也無上限。
+\sollabel{答案}發散。
+\sollabel{檢查與意義}項 $\frac{1}{\sqrt{n}} \to 0$，但比 $\frac{1}{n}$ 趨向 0 得更慢，所以更加發散。
+類比：每天存的錢比「第 $n$ 天存 $\frac{1}{n}$ 元」的人還多，存款當然也會無限增長。
+\sollabel{常見錯誤}以為「項趨向零就收斂」。
+\end{solbox}
+
+\begin{solbox}{6.6}{$\ln x$ 在 $a = 1$ 的展開}
+\textbf{題目：}$\ln x$ 在 $a = 1$ 展開到 $(x - 1)^{3}$。
+\sollabel{思路}令 $u = x - 1$，$\ln x = \ln(1 + u)$，直接用式 \eqref{eq:ch5-ln}。
+\sollabel{步驟}$\ln x = (x - 1) - \frac{(x - 1)^{2}}{2} + \frac{(x - 1)^{3}}{3} - \cdots$。
+也可用導數：$f(1) = 0$，$f'(1) = 1$，$f''(1) = -1$，$f'''(1) = 2$，係數 $1, -\frac{1}{2}, \frac{2}{6} = \frac{1}{3}$ \ensuremath{\checkmark}。
+\sollabel{答案}$(x - 1) - \frac{(x-1)^{2}}{2} + \frac{(x-1)^{3}}{3}$；$R = 1$（壞點在 $x = 0$，距離中心 1）。
+\sollabel{檢查與意義}$x = 1.1$：$0.1 - 0.005 + 0.000\,33 = 0.095\,33$，真值 $0.095\,31$ \ensuremath{\checkmark}。
+\sollabel{常見錯誤}把中心搞錯，寫成 $x - \frac{x^{2}}{2} + \cdots$（那是 $\ln(1 + x)$ 的展開）。
+\end{solbox}
+
+\begin{solbox}{6.7}{求 $\sum\frac{n}{3^{n}}$}
+\textbf{題目：}用 $\sum n x^{n} = \frac{x}{(1 - x)^{2}}$ 求 $\sum\frac{n}{3^{n}}$。
+\sollabel{思路}代入 $x = \frac{1}{3}$（在收斂半徑 1 以內）。
+\sollabel{步驟}$\frac{\frac{1}{3}}{\left(\frac{2}{3}\right)^{2}} = \frac{1}{3}\times\frac{9}{4} = \frac{3}{4}$。
+\sollabel{答案}$\frac{3}{4}$。
+\sollabel{檢查與意義}前四項 $\frac{1}{3} + \frac{2}{9} + \frac{3}{27} + \frac{4}{81} \approx 0.716$，趨向 0.75 \ensuremath{\checkmark}。
+\sollabel{常見錯誤}忘了檢查 $|x| < 1$；或把 $\left(1 - \frac{1}{3}\right)^{2}$ 算成 $\frac{2}{3}$。
+\end{solbox}
+
+\begin{solbox}{6.8}{$\tan x$ 的展開}
+\textbf{題目：}證明 $\tan x = x + \frac{x^{3}}{3} + \cdots$。
+\sollabel{思路}求 $\tan$ 在 0 的前三階導數。
+\sollabel{步驟}令 $s = \frac{1}{\cos^{2} x}$。$f' = s$；由連鎖律 $s' = 2\cos^{-3}x\sin x = 2\,s\tan x$，所以 $f'' = 2s\tan x$；
+$f''' = 2s'\tan x + 2s\cdot s = 4s\tan^{2}x + 2s^{2}$。在 0：$\tan 0 = 0$，$s = 1$，所以 $f(0) = 0$，$f'(0) = 1$，$f''(0) = 0$，$f'''(0) = 2$。
+係數：$\frac{2}{3!} = \frac{1}{3}$。
+\sollabel{答案}$\tan x = x + \frac{x^{3}}{3} + \cdots$。
+\sollabel{檢查與意義}$x = 0.1$：$0.1 + 0.000\,333 = 0.100\,333$，真值 $0.100\,335$ \ensuremath{\checkmark}。
+$\tan$ 的 $x^{3}$ 係數（$+\frac{1}{3}$）和 $\sin$ 的（$-\frac{1}{6}$）符號相反，所以 $\tan\theta > \theta > \sin\theta$，和圖 \ref{fig:ch5-smallangle} 一致。
+\sollabel{常見錯誤}微分 $\frac{1}{\cos^{2}x}$ 時漏了內層導數 $-\sin x$ 的負號。
+\end{solbox}
+
+\begin{solbox}{6.9}{用級數求極限}
+\textbf{題目：}$\lim_{x \to 0}\frac{1 - \cos x}{x^{2}}$。
+\sollabel{思路}代入 $\cos x$ 的級數，分子分母都變成多項式。
+\sollabel{步驟}$1 - \cos x = \frac{x^{2}}{2} - \frac{x^{4}}{24} + \cdots$，除以 $x^{2}$：$\frac{1}{2} - \frac{x^{2}}{24} + \cdots \to \frac{1}{2}$。
+\sollabel{答案}$\frac{1}{2}$。
+\sollabel{檢查與意義}$x = 0.1$：$\frac{1 - 0.995\,004}{0.01} = 0.4996$ \ensuremath{\checkmark}。這種「$\frac{0}{0}$ 型」極限，用級數往往比其他方法直接。
+\sollabel{常見錯誤}只取 $\cos x \approx 1$，得到 $\frac{0}{x^2} = 0$——展開不夠階數，丟掉了決定答案的項。
+\end{solbox}
+
+\begin{solbox}{6.10}{單擺週期與振幅}
+\textbf{題目：}$\ell = 0.994\ \mathrm{m}$，求小角度週期及振幅 $20^\circ$ 時的增加。
+\sollabel{思路}式 \eqref{eq:ch5-pendulum-period} 和修正式 \eqref{eq:ch5-pendulum-correction}。
+\sollabel{步驟}$P_0 = 2\pi\sqrt{\frac{0.994}{9.8}} \approx 2.001\ \mathrm{s}$。$\theta_0 = 20^\circ = 0.349$ 弧度，$\frac{\theta_0^{2}}{16} \approx 0.0076$，
+$P \approx 2.001 \times 1.0076 \approx 2.016\ \mathrm{s}$。
+\sollabel{答案}小角度週期約 2.00 s（這種擺長的單擺稱為「秒擺」，每擺一邊約 1 秒）；$20^\circ$ 時約長 0.76\%，即約 0.015 s。
+\sollabel{檢查與意義}0.76\% 和精確值 0.767\%（python 用橢圓積分計算）一致。擺鐘每天會慢 $86\,400 \times 0.0076 \approx 660\ \mathrm{s}$，約 11 分鐘——所以擺鐘必須用小振幅。
+\sollabel{常見錯誤}把 $20$ 度直接代入 $\theta_0^{2}$，得到 25 倍的修正。
+\end{solbox}
+
+\begin{solbox}{6.11}{電子的動能}
+\textbf{題目：}$v = 0.1c$，相對論動能比 $\frac{1}{2}mv^{2}$ 大多少？
+\sollabel{思路}式 \eqref{eq:ch5-kinetic}：兩項之比 $\frac{3}{4}\frac{v^2}{c^2}$。
+\sollabel{步驟}$\frac{3}{4}\times 0.01 = 0.0075$，即大 0.75\%。精確計算：$\frac{\gamma - 1}{\frac{1}{2}(0.1)^{2}} = \frac{0.005\,038}{0.005} = 1.0076$。
+\sollabel{答案}約 0.76\%。
+\sollabel{檢查與意義}即使到光速的十分之一，牛頓公式的誤差仍不到 1\%。但舊電視機顯像管中的電子（加速電壓約兩萬多伏特）可達光速的 0.3 倍左右，那時修正約為 6--7\%，精密設計時就要用相對論公式。
+\sollabel{常見錯誤}把 $\frac{v^2}{c^2}$ 算成 $0.1$ 而不是 $0.01$。
+\end{solbox}
+
+\begin{solbox}{6.12}{雙井位能}
+\textbf{題目：}$U = U_0\left[\left(\frac{x}{a}\right)^{2} - 1\right]^{2}$，求穩定平衡點和小振動角頻率。
+\sollabel{思路}$U' = 0$ 找平衡點，$U'' > 0$ 的是穩定平衡，$\omega = \sqrt{\frac{U''}{m}}$。
+\sollabel{步驟}令 $u = \frac{x}{a}$。$U' = U_0\cdot 2(u^{2} - 1)\cdot\frac{2u}{a} = \frac{4U_0}{a}u(u^{2} - 1)$，零點 $u = 0, \pm 1$。
+$U'' = \frac{4U_0}{a^{2}}(3u^{2} - 1)$：$u = 0$ 時 $-\frac{4U_0}{a^2} < 0$（山頂，不穩定）；$u = \pm 1$ 時 $\frac{8U_0}{a^{2}} > 0$（穩定）。
+\sollabel{答案}穩定平衡在 $x = \pm a$，$\omega = \sqrt{\frac{8U_0}{m a^{2}}}$。
+\sollabel{檢查與意義}量綱：$\frac{U_0}{m a^{2}}$ 的單位是 $\frac{\mathrm{J}}{\mathrm{kg}\cdot\mathrm{m}^2} = \si{\per\second\squared}$ \ensuremath{\checkmark}。
+這種位能描述氨分子中氮原子的兩個位置等，在冊E 量子力學中是「隧穿」的經典例子。
+\sollabel{常見錯誤}把 $x = 0$（$U' = 0$ 但 $U'' < 0$）也當成穩定平衡。
+\end{solbox}
+
+\begin{solbox}{6.13}{高空的重力}
+\textbf{題目：}$h = 10\ \mathrm{km}$ 時重力減少多少？
+\sollabel{思路}一階近似 $\frac{\Delta g}{g_0} \approx -\frac{2h}{R}$。
+\sollabel{步驟}$\frac{2 \times 10}{6371} \approx 0.0031$，即約 0.31\%。$g \approx 9.81 \times 0.9969 \approx 9.78\ \si{\metre\per\second\squared}$。
+\sollabel{答案}約減少 0.3\%。
+\sollabel{檢查與意義}二階項 $3\frac{h^2}{R^2} \approx 7 \times 10^{-6}$，完全可以忽略。乘客的體重在巡航時只「輕」了約 0.3\%——幾乎察覺不到。
+\sollabel{常見錯誤}忘了次方 $-2$ 帶來的因子 2，得出 0.16\%。
+\end{solbox}
+
+\begin{solbox}{6.14}{收斂半徑之外}
+\textbf{題目：}「$1 + 3 + 9 + \cdots = -\frac{1}{2}$」錯在哪裡？
+\sollabel{思路}檢查適用條件 $|x| < 1$。
+\sollabel{步驟}$x = 3$ 在收斂半徑 $R = 1$ 之外，部分和 $1, 4, 13, 40, \ldots$ 無限增大，級數發散，根本沒有「和」。
+函數 $\frac{1}{1-x}$ 在 $x = 3$ 確實等於 $-\frac{1}{2}$，但它在那裡不等於這個級數。
+\sollabel{答案}在收斂半徑外使用了級數。
+\sollabel{檢查與意義}正數相加得到負數，本身就是一個明顯的警號。
+類比：地圖的比例尺只在地圖範圍內有效，走出地圖邊界就不能用它量距離。
+\sollabel{常見錯誤}以為「公式對函數成立，就對級數成立」。
+\end{solbox}
+
+\begin{solbox}{6.15}{為什麼要用弧度？}
+\textbf{題目：}用級數解釋 $\sin\theta \approx \theta$ 為何要求弧度。
+\sollabel{思路}$\sin x = x - \frac{x^3}{6} + \cdots$ 是由 $\frac{\dd}{\dd x}\sin x = \cos x$ 推出的，而這條導數公式只在弧度下成立（第 5 章）。
+\sollabel{步驟}若 $\theta$ 以度計，$\sin(\theta^\circ) = \sin\left(\frac{\pi}{180}\theta\right) = \frac{\pi}{180}\theta - \cdots$，第一項是 $0.01745\,\theta$ 而不是 $\theta$。
+\sollabel{答案}級數的係數由導數決定，只有用弧度，第一項的係數才是 1。
+\sollabel{檢查與意義}$\sin 5^\circ = 0.0872 \approx 0.01745 \times 5$ \ensuremath{\checkmark}，而不是 5。
+類比：換算因子等於 1 的單位最方便（第 1 章），弧度就是讓 $\sin$ 在原點的斜率等於 1 的「單位」。
+\sollabel{常見錯誤}以為近似對「數字小」的角度就成立，不管單位。
+\end{solbox}
+
+\begin{solbox}{6.16}{用級數算 $\ee^{-20}$？}
+\textbf{題目：}直接加 $\sum\frac{(-20)^{n}}{n!}$ 計算 $\ee^{-20}$ 好嗎？
+\sollabel{思路}級數雖然收斂，但要看中間各項的大小和電腦的精度。
+\sollabel{步驟}最大的項在 $n \approx 20$ 附近，約 $\frac{20^{20}}{20!} \approx 4.3 \times 10^{7}$，正負交替；最後結果卻是 $\ee^{-20} \approx 2.1 \times 10^{-9}$。
+要從上千萬大小的正負項相消，得到十億分之二的結果，需要約 17 位以上的精度，超過一般電腦浮點數（約 16 位）的能力，結果會被捨入誤差淹沒。
+\sollabel{答案}不好。應該先算 $\ee^{20} = \sum\frac{20^{n}}{n!}$（全是正項，沒有相消），再取倒數。
+\sollabel{檢查與意義}「收斂」是數學性質，「好算」是數值性質，兩者不同。這是數值分析（第 12 章簡介）的基本教訓。
+\sollabel{常見錯誤}以為收斂半徑無限大就可以放心地對任何 $x$ 直接求和。
+\end{solbox}
+
+% ------------------------------------------------------------
+\section*{下一章預告}
+\addcontentsline{toc}{section}{下一章預告}\markright{下一章預告}
+% ------------------------------------------------------------
+
+\begin{bridge}[下一章]
+  第 5 章和本章都在研究「變化」：導數告訴我們一瞬間的變化率，泰勒級數用各階導數重建整個函數。
+  但物理中同樣重要的是反方向的問題：知道每一瞬間的速度，怎樣求總共走了多遠？知道每一刻的用電功率，怎樣求總共用了多少電？
+  本章其實已經用過一次「反過來微分」（由 $(1+x)^{-1}$ 的級數得到 $\ln(1+x)$ 的級數），只是還沒有正式介紹它。
+  \textbf{第 7 章「積分入門：從面積到反導數」}會從零開始介紹\textbf{積分}：先把距離看成速度--時間圖下的面積，
+  用越來越窄的長方形去逼近曲線下的面積（並從頭介紹求和符號 $\sum$），親手算出拋物線下的面積；
+  再學會「反過來微分」求反導數，最後發現這兩條路通向同一個答案——這就是微積分最美麗的連結。
+\end{bridge}

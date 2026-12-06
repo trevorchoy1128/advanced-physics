@@ -1,0 +1,3642 @@
+% ============================================================
+%  第六章  數學工具箱 II：線性代數
+% ============================================================
+\chapter{數學工具箱 II：線性代數}
+\label{ch:c6}
+
+% 本章自用巨集（加章號前綴，避免與其他章衝突）
+\providecommand{\cSixv}[1]{\bm{#1}}                 % 向量（粗體）
+\providecommand{\cSixu}[1]{\hat{\bm{#1}}}           % 單位向量（戴帽子）
+\providecommand{\cSixip}[2]{\left\langle #1 , #2 \right\rangle} % 內積
+\providecommand{\cSixnorm}[1]{\left\| #1 \right\|}  % 向量長度
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 把「向量」同時看成\textbf{箭頭}與\textbf{一排數字}，並在任意一組基底下寫出它的分量；
+  \item 用\textbf{內積}計算長度、夾角與投影，判斷兩個向量是否\textbf{正交}；
+  \item 說明為什麼\textbf{複數向量}的內積必須先取共軛，並用它把向量「歸一化」；
+  \item 把一個 $2\times 2$ 矩陣看成平面上的\textbf{變換}（旋轉、伸縮、剪切……），並理解為什麼 $AB \neq BA$；
+  \item 一步一步算出 $2\times 2$ 矩陣的\textbf{本徵值}與\textbf{本徵向量}，並說出它們的幾何意義；
+  \item 認出\textbf{厄米矩陣}，並證明它的本徵值是實數、本徵向量互相正交；
+  \item 把任何向量\textbf{展開}成本徵向量的組合，並算出展開係數；
+  \item 把\textbf{函數}也看成向量：用積分算內積、用 $\sin$ 函數與傅立葉級數展開任意函數。
+\end{enumerate}
+本章是一章「純數學」的工具章，但每一個工具都會說明：\textbf{它在量子力學裡會拿來做什麼}。
+
+\medskip
+\textbf{本章的故事線：}在第 4、5 章我們看到，無限位能井中的一般波函數可以寫成
+「許多個定態 $\psi_n$ 的疊加」，而且不同的 $\psi_n$ 之間有一種叫\textbf{正交}的神秘關係。
+這些說法其實都來自同一門數學——\textbf{線性代數}。本章要回答的核心問題是：
+\begin{center}
+\textbf{「疊加」「正交」「展開係數」「能量只能取特定值」這些量子力學的說法，\\
+背後共同的數學結構是什麼？}
+\end{center}
+我們會從最熟悉的箭頭出發，一步步把「向量」的觀念推廣：
+箭頭 $\to$ 一排數字 $\to$ 複數的一排數字 $\to$ 函數。
+同時把「矩陣」從一張數字表，重新理解成一台\textbf{把向量變成另一個向量的機器}，
+並找出這台機器「只伸縮、不轉向」的特殊方向——\textbf{本徵向量}。
+讀完本章，你會發現薛丁格方程 $\hat{H}\psi = E\psi$ 其實就是一條本徵值方程。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=2.95cm, align=center, font=\small, minimum height=1.3cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) at (0,0) {\S6.1 向量\\\textbf{箭頭＝一排數字}\\基底與分量};
+  \node[sec] (s2) at (5.8,0) {\S6.2 內積\\\textbf{長度、夾角、投影}\\正交};
+  \node[sec] (s3) at (11.6,0) {\S6.3 複數向量\\\textbf{內積要取共軛}\\歸一化};
+  \node[sec] (s4) at (11.6,-3.6) {\S6.4 矩陣＝變換\\\textbf{旋轉、伸縮、剪切}\\$AB\neq BA$};
+  \node[sec] (s5) at (5.8,-3.6) {\S6.5 本徵值\\\textbf{方向不變的向量}\\$A\cSixv{v}=\lambda\cSixv{v}$};
+  \node[sec] (s6) at (0,-3.6) {\S6.6 厄米矩陣\\\textbf{實本徵值}\\\textbf{正交本徵向量}};
+  \node[sec] (s7) at (0,-7.2) {\S6.7 基底變換\\\textbf{用本徵向量展開}\\$c_n = \cSixip{\cSixv{v}_n}{\cSixv{a}}$};
+  \node[sec] (s8) at (5.8,-7.2) {\S6.8 函數也是向量\\\textbf{$\int f^*g\,\dd x$、正交函數}\\傅立葉級數};
+  \node[sec, draw=qmred, fill=qmred!6] (s9) at (11.6,-7.2) {\S6.9 展望\\\textbf{這就是量子力學}\\\textbf{的語言}};
+  \draw (s1) -- node[above, q] {怎麼量長度、} node[below, q] {夾角？} (s2);
+  \draw (s2) -- node[above, q] {量子振幅是\\複數，} node[below, q] {還能這樣\\算嗎？} (s3);
+  \draw (s3) -- node[right, q, pos=0.5] {向量會被\\「怎麼改變」？} (s4);
+  \draw (s4) -- node[above, q] {有沒有方向} node[below, q] {不會被改變？} (s5);
+  \draw (s5) -- node[above, q] {哪種矩陣的\\本徵值} node[below, q] {是實數？} (s6);
+  \draw (s6) -- node[left, q, pos=0.5] {正交本徵向量\\有什麼好處？} (s7);
+  \draw (s7) -- node[above, q] {無限多個} node[below, q] {分量呢？} (s8);
+  \draw (s8) -- node[above, q] {和量子力學} node[below, q] {怎麼對應？} (s9);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:c6-map}
+\end{figure}
+
+\begin{bridge}[承接第 5 章]
+第 5 章解出了無限位能井：能量只能是 $E_n = \frac{n^2\pi^2\hbar^2}{2mL^2}$，
+對應的波函數是 $\psi_n(x) = \sqrt{\frac{2}{L}}\sin\frac{n\pi x}{L}$。我們還看到兩個「奇怪」的事實：
+\begin{enumerate}
+  \item 任何允許的波函數都可以寫成這些 $\psi_n$ 的\textbf{疊加}：$\psi = c_1\psi_1 + c_2\psi_2 + \cdots$；
+  \item 不同的 $\psi_n$ 互相\textbf{正交}：$\int_0^L \psi_m\psi_n\,\dd x = 0$（$m \neq n$）。
+\end{enumerate}
+「疊加」像是把東西「加起來」，「正交」這個詞卻來自幾何學，意思是「互相垂直」。
+\textbf{兩個函數怎麼會「垂直」？}要回答這個問題，我們得先回頭把「向量」這個最基本的觀念徹底弄清楚。
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{向量：箭頭、分量與基底}
+\label{sec:c6-vectors}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一章留下的問題：量子態可以「疊加」，不同的定態彼此「正交」。\\
+本節：先回到最具體的東西——平面上的\textbf{箭頭}。\textbf{箭頭能做哪些運算？
+怎樣把一個箭頭「拆成」幾個標準的零件？}這兩個問題的答案，就是整個線性代數的地基。
+\end{bridge}
+
+\subsection{有大小、有方向的量}
+
+在物理中，有些量只需要一個數字就能完整描述，例如溫度 \SI{25}{\celsius}、質量 \SI{3}{kg}、能量 \SI{2}{eV}。
+這種量稱為\kw{純量}{scalar}（「純」的意思是只有大小）。
+
+另一些量卻需要同時說出\textbf{大小}與\textbf{方向}才算講清楚：
+\begin{itemize}
+  \item \textbf{位移}：「走了 5 公里」還不夠，要說「往東北走了 5 公里」；
+  \item \textbf{速度}：颱風「以時速 20 公里向西北移動」；
+  \item \textbf{力}：「用 50 牛頓的力\textbf{往上}提」與「用 50 牛頓的力\textbf{往前}推」效果完全不同。
+\end{itemize}
+這種量稱為\kw{向量}{vector}。最直觀的畫法是一支\textbf{箭頭}：箭頭的\textbf{長度}代表大小，箭頭的\textbf{指向}代表方向。
+
+\begin{definition}[向量（幾何版）]
+\kw{向量}{vector}是一個同時具有\textbf{大小}與\textbf{方向}的量，畫成一支從起點指向終點的箭頭。
+本書用\textbf{粗體字母}表示向量，例如 $\cSixv{a}$、$\cSixv{F}$、$\cSixv{v}$；手寫時常在字母上加一個小箭頭，寫成 $\vec{a}$。
+向量的大小（箭頭的長度）記作 $\cSixnorm{\cSixv{a}}$ 或 $|\cSixv{a}|$，它是一個不小於 0 的純量。
+\end{definition}
+
+箭頭有一個重要的特性：\textbf{只要長度和方向不變，把箭頭平移到哪裡都算同一個向量。}
+「往東走 3 公里」這個位移，不管是從台北出發還是從高雄出發，都是同一個位移。
+所以我們通常把箭頭的尾巴放在\kw{原點}{origin}（座標 $(0,0)$ 的點），這樣每個向量就只由它的\textbf{箭頭尖端}位置決定。
+
+\subsection{從箭頭到數字：分量}
+
+在平面上畫一個直角座標系：向右是 $x$ 軸，向上是 $y$ 軸。把向量 $\cSixv{a}$ 的尾巴放在原點，箭頭尖端落在點 $(3,2)$。
+那麼「從尾走到尖」可以拆成兩步：\textbf{先往右走 3 格，再往上走 2 格}。
+這兩個數字稱為向量的\kw{分量}{component}：
+$a_x = 3$ 叫做 $x$ 分量，$a_y = 2$ 叫做 $y$ 分量（見圖~\ref{fig:c6-components}）。
+
+我們把分量\textbf{直直地}排成一行，寫成
+\begin{equation}\label{eq:c6-column}
+  \cSixv{a} = \begin{pmatrix} a_x \\ a_y \end{pmatrix} = \begin{pmatrix} 3 \\ 2 \end{pmatrix}.
+\end{equation}
+\begin{symlist}
+\cSixv{a} & 我們要描述的向量（粗體表示它是向量，不是一個數字） \\
+a_x & $\cSixv{a}$ 在水平（$x$）方向上走了多少，稱為 $x$ 分量；可以是負數（代表往左） \\
+a_y & $\cSixv{a}$ 在鉛直（$y$）方向上走了多少，稱為 $y$ 分量；負數代表往下 \\
+\end{symlist}
+這種直排的寫法稱為\kw{行向量}{column vector}（「行」在台灣的數學用語中指直的一排）。
+為了節省版面，有時也會橫著寫成 $(3, 2)$，意思完全一樣。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.15]
+  \draw[step=1, gray!25] (-0.6,-0.6) grid (4.6,3.4);
+  \draw[->, thick] (-0.6,0) -- (4.8,0) node[right] {$x$};
+  \draw[->, thick] (0,-0.6) -- (0,3.6) node[above] {$y$};
+  \foreach \x in {2,3,4} \node[below, font=\scriptsize] at (\x,-0.05) {\x};
+  \foreach \y in {2,3} \node[left, font=\scriptsize] at (-0.05,\y) {\y};
+  % 分量虛線
+  \draw[qmorange, very thick, ->] (0,0) -- (3,0);
+  \draw[qmgreen, very thick, ->] (3,0) -- (3,2);
+  \node[qmorange, below, font=\small] at (1.9,-0.4) {$a_x = 3$（往右 3 格）};
+  \node[qmgreen, right, font=\small] at (3.05,0.9) {$a_y = 2$（往上 2 格）};
+  % 向量
+  \draw[qmblue, ultra thick, ->] (0,0) -- (3,2);
+  \node[qmblue, font=\small, anchor=south east] at (1.45,1.05) {$\cSixv{a}$};
+  \fill[qmblue] (3,2) circle (1.6pt);
+  \node[qmblue, font=\small, anchor=south west] at (3.05,2.05) {尖端 $(3,2)$};
+  % 標準基底
+  \draw[qmred, line width=1.6pt, ->] (0,0) -- (1,0);
+  \draw[qmred, line width=1.6pt, ->] (0,0) -- (0,1);
+  \node[qmred, font=\small, anchor=north] at (0.62,0.02) {};
+  \node[qmred, font=\small, anchor=east] at (-0.05,0.62) {$\cSixu{e}_y$};
+  \node[qmred, font=\small, anchor=north] at (0.5,-0.02) {$\cSixu{e}_x$};
+  % 右側說明
+  \node[font=\small, align=left, anchor=west] at (6.4,2.6) {$\cSixv{a} = 3\,\cSixu{e}_x + 2\,\cSixu{e}_y$};
+  \node[font=\small, align=left, anchor=west, text=qmred] at (6.4,1.7) {紅色短箭頭：標準基底\\長度都是 1};
+\end{tikzpicture}
+\caption{向量 $\cSixv{a}$ 的分量。從原點走到 $(3,2)$，可以拆成「往右 3 格」（橘）加「往上 2 格」（綠）。
+紅色的兩支長度為 1 的箭頭 $\cSixu{e}_x$、$\cSixu{e}_y$ 稱為標準基底。}
+\label{fig:c6-components}
+\end{figure}
+
+\paragraph{長度怎麼算？}箭頭本身、$x$ 分量、$y$ 分量剛好圍成一個直角三角形（圖~\ref{fig:c6-components} 中的藍、橘、綠三邊），
+所以由\kw{畢氏定理}{Pythagorean theorem}：
+\begin{equation}\label{eq:c6-length2d}
+  \cSixnorm{\cSixv{a}} = \sqrt{a_x^2 + a_y^2} = \sqrt{3^2 + 2^2} = \sqrt{13} \approx 3.61 .
+\end{equation}
+\begin{symlist}
+\cSixnorm{\cSixv{a}} & 向量 $\cSixv{a}$ 的長度（大小），永遠 $\geq 0$；雙直線 $\|\ \|$ 是為了和絕對值 $|\ |$ 區分，兩者意思相近 \\
+a_x,\ a_y & 同式~\eqref{eq:c6-column}，向量的兩個分量 \\
+\end{symlist}
+如果向量代表位移、單位是公尺，那麼長度的單位也是公尺；如果代表力，長度的單位就是牛頓。
+
+\paragraph{三維空間呢？}現實空間是三維的，只要多加一個往「前後」的 $z$ 軸，向量就有三個分量
+$\cSixv{a} = (a_x, a_y, a_z)$，長度是 $\sqrt{a_x^2 + a_y^2 + a_z^2}$（畢氏定理用兩次）。
+例如一架無人機從起飛點往東飛 \SI{30}{m}、往北飛 \SI{40}{m}、升高 \SI{120}{m}，它的位移向量是 $(30, 40, 120)$ m，
+離起飛點的直線距離是 $\sqrt{30^2+40^2+120^2} = \sqrt{16900} = \SI{130}{m}$。
+
+\subsection{兩種基本運算：加法與純量乘法}
+
+向量之所以好用，是因為它們可以\textbf{相加}，也可以\textbf{乘上一個數字}。整個線性代數只建立在這兩種運算之上。
+
+\paragraph{(1) 向量加法。}「先走 $\cSixv{a}$、再走 $\cSixv{b}$」的總效果，就是 $\cSixv{a}+\cSixv{b}$。
+幾何上，把 $\cSixv{b}$ 的尾巴接到 $\cSixv{a}$ 的尖端（\kw{頭尾相接}{head-to-tail}），
+從 $\cSixv{a}$ 的尾巴畫到 $\cSixv{b}$ 的尖端，就是和向量。
+用分量來算則非常簡單——\textbf{對應的分量各自相加}：
+\begin{equation}\label{eq:c6-add}
+  \cSixv{a} + \cSixv{b} = \begin{pmatrix} a_x \\ a_y \end{pmatrix} + \begin{pmatrix} b_x \\ b_y \end{pmatrix}
+  = \begin{pmatrix} a_x + b_x \\ a_y + b_y \end{pmatrix}.
+\end{equation}
+\begin{symlist}
+\cSixv{a},\ \cSixv{b} & 兩個要相加的向量 \\
+a_x, a_y & $\cSixv{a}$ 的分量（同式~\eqref{eq:c6-column}） \\
+b_x, b_y & $\cSixv{b}$ 的分量 \\
+\end{symlist}
+為什麼可以這樣算？因為「往右走的總量」就是兩次往右走的量相加，「往上走的總量」也一樣，兩個方向互不干擾。
+
+\paragraph{(2) 純量乘法。}把向量乘上一個普通數字 $c$（稱為\kw{純量}{scalar}），效果是把箭頭\textbf{拉長或縮短 $|c|$ 倍}；
+若 $c$ 是負數，箭頭還會\textbf{反向}。用分量算就是每個分量都乘上 $c$：
+\begin{equation}\label{eq:c6-scalar}
+  c\,\cSixv{a} = c\begin{pmatrix} a_x \\ a_y \end{pmatrix} = \begin{pmatrix} c\,a_x \\ c\,a_y \end{pmatrix}.
+\end{equation}
+\begin{symlist}
+c & 一個普通的數字（純量），可以是正、負或零；在本章稍後也可以是複數 \\
+c\,\cSixv{a} & 把 $\cSixv{a}$ 伸縮 $|c|$ 倍後得到的新向量；$c<0$ 時方向相反 \\
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.1]
+  % 上：加法
+  \begin{scope}
+    \draw[step=1, gray!20] (-0.3,-0.3) grid (4.6,3.6);
+    \draw[->] (-0.3,0) -- (4.8,0) node[right, font=\small] {$x$};
+    \draw[->] (0,-0.3) -- (0,3.8) node[above, font=\small] {$y$};
+    \draw[qmorange!50, thick, dashed, ->] (0,0) -- (1,2);
+    \draw[qmblue!50, thick, dashed, ->] (1,2) -- (4,3);
+    \draw[qmblue, ultra thick, ->] (0,0) -- node[sloped, below, font=\small] {$\cSixv{a}=(3,1)$} (3,1);
+    \draw[qmorange, ultra thick, ->] (3,1) -- (4,3);
+    \draw[qmred, ultra thick, ->] (0,0) -- node[sloped, above, pos=0.5, font=\small] {$\cSixv{a}+\cSixv{b}$} (4,3);
+    \node[qmorange, font=\small, anchor=west] at (3.6,1.8) {$\cSixv{b}=(1,2)$};
+    \node[qmred, font=\small, anchor=south] at (4,3.05) {$(4,3)$};
+    \node[font=\small, align=left, anchor=west] at (5.6,2.4) {\textbf{加法}：頭尾相接。\\實線：先走 $\cSixv{a}$ 再走 $\cSixv{b}$；\\虛線：先走 $\cSixv{b}$ 再走 $\cSixv{a}$；\\兩條路徑到達同一點 $(4,3)$。};
+  \end{scope}
+  % 下：純量乘法（箭頭可以平移，排成一列比較）
+  \begin{scope}[yshift=-3.2cm]
+    \draw[gray!40, dashed] (-0.3,-0.3) -- (12.6,-0.3);
+    \draw[qmblue, ultra thick, ->] (0,0) -- (1.4,0.7);
+    \node[qmblue, font=\small, anchor=north] at (0.7,-0.45) {$\cSixv{a}$};
+    \draw[qmgray, line width=2.4pt, ->] (2.2,0) -- (5.0,1.4);
+    \node[qmgray, font=\small, anchor=north] at (3.6,-0.45) {$2\cSixv{a}$（兩倍長）};
+    \draw[qmgreen, ultra thick, ->] (5.8,0) -- (6.7,0.35);
+    \node[qmgreen, font=\small, anchor=north] at (6.35,-0.45) {$\frac{1}{2}\cSixv{a}$（一半長）};
+    \draw[qmred, ultra thick, ->] (10.8,1.4) -- (8.0,0);
+    \node[qmred, font=\small, anchor=north] at (9.4,-0.45) {$-2\cSixv{a}$（兩倍長且反向）};
+    \node[font=\small, anchor=west] at (11.4,0.7) {\textbf{純量乘法}};
+  \end{scope}
+\end{tikzpicture}
+\caption{向量的兩種基本運算。左：$\cSixv{a}+\cSixv{b}$ 可以「先 $\cSixv{a}$ 後 $\cSixv{b}$」（實線）或「先 $\cSixv{b}$ 後 $\cSixv{a}$」（虛線），
+兩條路圍成平行四邊形，終點相同，所以 $\cSixv{a}+\cSixv{b} = \cSixv{b}+\cSixv{a}$。下：純量乘法（箭頭平移開來方便比較）只改變長度或讓箭頭反向，
+四支箭頭互相平行，不會偏離原本的方向。}
+\label{fig:c6-add-scale}
+\end{figure}
+
+\begin{example}[船在河上的真實速度]
+一艘船以 \SI{4}{m.s^{-1}} 的速度朝正北方划（相對於水），河水以 \SI{3}{m.s^{-1}} 向東流。岸上的人看到船的速度是多少？
+\begin{solution}
+取東為 $x$、北為 $y$。船相對於水的速度 $\cSixv{v}_1 = (0, 4)\,\si{m.s^{-1}}$，水流速度 $\cSixv{v}_2 = (3, 0)\,\si{m.s^{-1}}$。
+岸上看到的速度是兩者之和（每一秒，船自己划 4 m 往北，同時被水帶著 3 m 往東）：
+\[
+  \cSixv{v} = \cSixv{v}_1 + \cSixv{v}_2 = \begin{pmatrix} 0+3 \\ 4+0 \end{pmatrix} = \begin{pmatrix} 3 \\ 4 \end{pmatrix}\ \si{m.s^{-1}}.
+\]
+\begin{symlist}
+\cSixv{v}_1 & 船相對於水的速度（船自己划出來的），單位 \si{m.s^{-1}} \\
+\cSixv{v}_2 & 水相對於岸的速度（水流） \\
+\cSixv{v} & 船相對於岸的速度，也就是岸上的人看到的速度 \\
+\end{symlist}
+速率（速度的大小）是 $\sqrt{3^2+4^2} = \SI{5}{m.s^{-1}}$，方向偏東 $\tan^{-1}\frac{3}{4} \approx 37^\circ$（從正北算起）。
+\end{solution}
+\end{example}
+
+\subsection{線性組合與基底}
+
+把前兩種運算合起來用，就得到本章最重要的概念之一。
+
+\begin{definition}[線性組合]
+給定幾個向量 $\cSixv{v}_1, \cSixv{v}_2, \dots$ 與幾個數字 $c_1, c_2, \dots$，
+\begin{equation}\label{eq:c6-lincomb}
+  c_1\cSixv{v}_1 + c_2\cSixv{v}_2 + \cdots + c_n\cSixv{v}_n
+\end{equation}
+\begin{symlist}
+\cSixv{v}_1,\dots,\cSixv{v}_n & 事先給定的 $n$ 個向量（「零件」） \\
+c_1,\dots,c_n & 每個零件要用「多少份」的數字，稱為\kw{係數}{coefficient} \\
+n & 零件的個數 \\
+\end{symlist}
+稱為這些向量的一個\kw{線性組合}{linear combination}。「線性」的意思是：只用到「乘上數字」與「相加」，
+不會出現向量的平方、開根號之類的操作。
+\end{definition}
+
+回頭看圖~\ref{fig:c6-components}：兩支長度為 1、分別指向 $x$ 與 $y$ 方向的箭頭
+\begin{equation}\label{eq:c6-std-basis}
+  \cSixu{e}_x = \begin{pmatrix} 1 \\ 0 \end{pmatrix}, \qquad \cSixu{e}_y = \begin{pmatrix} 0 \\ 1 \end{pmatrix}
+\end{equation}
+\begin{symlist}
+\cSixu{e}_x & 指向 $+x$ 方向、長度為 1 的向量；頭上的「帽子」$\hat{\ }$ 提醒我們它的長度是 1 \\
+\cSixu{e}_y & 指向 $+y$ 方向、長度為 1 的向量 \\
+\end{symlist}
+可以「組合」出平面上的\textbf{每一個}向量：
+\begin{equation}\label{eq:c6-expand-std}
+  \cSixv{a} = \begin{pmatrix} a_x \\ a_y \end{pmatrix} = a_x\begin{pmatrix} 1 \\ 0 \end{pmatrix} + a_y\begin{pmatrix} 0 \\ 1 \end{pmatrix}
+  = a_x\,\cSixu{e}_x + a_y\,\cSixu{e}_y .
+\end{equation}
+\begin{symlist}
+a_x,\ a_y & 同式~\eqref{eq:c6-column}；在這裡它們扮演「係數」的角色：要用幾份 $\cSixu{e}_x$、幾份 $\cSixu{e}_y$ \\
+\cSixu{e}_x,\ \cSixu{e}_y & 同式~\eqref{eq:c6-std-basis}，標準基底 \\
+\end{symlist}
+所以\textbf{分量其實就是線性組合的係數}。這組「萬用零件」$\{\cSixu{e}_x, \cSixu{e}_y\}$ 稱為\kw{標準基底}{standard basis}。
+
+\begin{definition}[基底與維度]
+一組向量稱為一組\kw{基底}{basis}，如果它滿足兩個條件：
+\begin{enumerate}
+  \item \textbf{夠用}：空間中\textbf{每一個}向量都能寫成它們的線性組合；
+  \item \textbf{不多餘}：其中沒有任何一個向量可以由其他幾個組合出來。這稱為\kw{線性獨立}{linearly independent}。
+\end{enumerate}
+一組基底裡向量的\textbf{個數}稱為空間的\kw{維度}{dimension}。平面是 2 維，我們生活的空間是 3 維。
+\end{definition}
+
+為什麼要「不多餘」？如果基底裡有多餘的向量，同一個向量就會有好幾種不同的組合方式，分量就不再唯一，會造成混亂。
+例如 $(1,0)$、$(0,1)$、$(1,1)$ 三個向量雖然「夠用」，但 $(1,1) = (1,0) + (0,1)$ 是多餘的；
+這時 $(2,2)$ 可以寫成 $2(1,0)+2(0,1)$，也可以寫成 $2(1,1)$，分量不唯一。
+
+\paragraph{基底不只一種！}標準基底只是最方便的一種選擇。平面上\textbf{任意兩個不平行}的向量都可以當基底。
+例如取 $\cSixv{b}_1 = (2,1)$、$\cSixv{b}_2 = (1,2)$，那麼向量 $\cSixv{v} = (3,3)$ 可以寫成
+\[
+  \cSixv{v} = 1\cdot\cSixv{b}_1 + 1\cdot\cSixv{b}_2 = \begin{pmatrix} 2 \\ 1 \end{pmatrix} + \begin{pmatrix} 1 \\ 2 \end{pmatrix} = \begin{pmatrix} 3 \\ 3 \end{pmatrix}.
+\]
+\begin{symlist}
+\cSixv{b}_1,\ \cSixv{b}_2 & 另一組（非標準的）基底向量，它們不互相垂直、長度也不是 1 \\
+\cSixv{v} & 被描述的向量，箭頭本身是同一支 \\
+\end{symlist}
+所以在標準基底下 $\cSixv{v}$ 的分量是 $(3,3)$，在基底 $\{\cSixv{b}_1, \cSixv{b}_2\}$ 下它的分量卻是 $(1,1)$。
+\textbf{箭頭沒有變，變的只是「用什麼零件去描述它」}（圖~\ref{fig:c6-two-bases}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.92]
+  % 左：標準格子
+  \begin{scope}
+    \draw[step=1, gray!30] (-0.4,-0.4) grid (3.9,3.9);
+    \draw[->] (-0.4,0) -- (4.1,0) node[right, font=\small] {$x$};
+    \draw[->] (0,-0.4) -- (0,4.1) node[above, font=\small] {$y$};
+    \draw[qmred, line width=1.6pt, ->] (0,0) -- (1,0);
+    \draw[qmred, line width=1.6pt, ->] (0,0) -- (0,1);
+    \draw[qmblue, ultra thick, ->] (0,0) -- (3,3);
+    \fill[qmblue] (3,3) circle (1.8pt);
+    \node[qmblue, font=\small, anchor=south west] at (3,3) {$\cSixv{v}$};
+    \node[font=\small, align=center, anchor=north] at (1.8,-0.7) {標準基底的格子\\$\cSixv{v} = 3\cSixu{e}_x + 3\cSixu{e}_y$\\分量 $(3,3)$};
+  \end{scope}
+  % 右：斜格子
+  \begin{scope}[xshift=7.4cm]
+    \begin{scope}
+      \clip (-0.9,-0.9) rectangle (4.4,4.4);
+      \foreach \k in {-3,...,4} {
+        \draw[qmteal!35] ($\k*(1,2) + -3*(2,1)$) -- ($\k*(1,2) + 4*(2,1)$);
+        \draw[qmteal!35] ($\k*(2,1) + -3*(1,2)$) -- ($\k*(2,1) + 4*(1,2)$);
+      }
+    \end{scope}
+    \draw[->] (-0.9,0) -- (4.6,0) node[right, font=\small] {$x$};
+    \draw[->] (0,-0.9) -- (0,4.6) node[above, font=\small] {$y$};
+    \draw[qmorange, line width=1.8pt, ->] (0,0) -- (2,1);
+    \draw[qmorange, line width=1.8pt, ->] (0,0) -- (1,2);
+    \node[qmorange, font=\small, anchor=north west] at (1.5,0.75) {$\cSixv{b}_1$};
+    \node[qmorange, font=\small, anchor=south east] at (0.75,1.5) {$\cSixv{b}_2$};
+    \draw[qmorange, thick, dashed, ->] (2,1) -- (3,3);
+    \draw[qmblue, ultra thick, ->] (0,0) -- (3,3);
+    \fill[qmblue] (3,3) circle (1.8pt);
+    \node[qmblue, font=\small, anchor=south west] at (3,3) {$\cSixv{v}$};
+    \node[font=\small, align=center, anchor=north] at (1.8,-1.0) {基底 $\{\cSixv{b}_1,\cSixv{b}_2\}$ 的斜格子\\$\cSixv{v} = 1\cSixv{b}_1 + 1\cSixv{b}_2$\\分量 $(1,1)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{同一支箭頭 $\cSixv{v}$，在兩組不同基底下有不同的分量。左：標準的方格子，$\cSixv{v}$ 走到第 $(3,3)$ 個格點；
+右：由 $\cSixv{b}_1=(2,1)$、$\cSixv{b}_2=(1,2)$ 撐出的斜格子（青綠色），$\cSixv{v}$ 只走到第 $(1,1)$ 個格點。}
+\label{fig:c6-two-bases}
+\end{figure}
+
+\begin{simplebox}[白話版：基底就像「描述位置的方式」]
+假設你在一座城市裡告訴朋友餐廳在哪裡：
+\begin{itemize}
+  \item 用\textbf{東西、南北}描述：「往東 300 公尺，往北 400 公尺」——這是標準基底；
+  \item 如果這座城市的街道是斜的，你也可以說「沿著中山路走 3 個路口，再沿著民生路走 1 個路口」——這是另一組基底。
+\end{itemize}
+餐廳的位置（向量）只有一個，但兩種說法給出的「數字」不同。
+\textbf{分量是描述，不是東西本身。}到了量子力學，同一個量子態也可以用不同的「基底」描述，
+例如用「位置」描述或用「能量」描述——這正是第 7 章要做的事。
+\end{simplebox}
+
+\subsection{向量不只是箭頭：一排數字也是向量}
+
+到目前為止向量都有 2 或 3 個分量，可以畫成箭頭。但仔細想想，我們用到的其實只有兩件事：
+\textbf{能相加、能乘上數字}。只要一個東西能做這兩件事，它就可以被當成向量，不一定要畫得出來。
+
+\begin{itemize}
+  \item \textbf{螢幕上的顏色}：每個像素的顏色由紅、綠、藍三個亮度決定，可寫成 $(R, G, B)$。
+        兩道光疊在一起，亮度相加；把光調暗一半，每個分量乘 $\frac{1}{2}$。這就是一個 3 維向量。
+        例如 $(255, 255, 0)$ 是黃色，它等於紅色 $(255,0,0)$ 加上綠色 $(0,255,0)$。
+  \item \textbf{購物清單}：買 2 顆蘋果、3 根香蕉、1 瓶牛奶，可以記成 $(2,3,1)$。
+        兩張清單合併就是向量相加；「每樣都買兩倍」就是乘上 2。
+  \item \textbf{一段聲音}：數位錄音每秒記錄 44100 個數字（聲壓），一秒鐘的聲音就是一個 \textbf{44100 維}的向量！
+        兩段聲音混音，就是對應的數字相加；調小音量，就是整排數字乘上一個小於 1 的數。
+\end{itemize}
+
+\begin{definition}[$n$ 維向量]
+一排有序的 $n$ 個數字
+\[
+  \cSixv{a} = \begin{pmatrix} a_1 \\ a_2 \\ \vdots \\ a_n \end{pmatrix}
+\]
+\begin{symlist}
+a_1,\dots,a_n & 向量的第 1 到第 $n$ 個分量；下標只是「第幾個」的編號 \\
+n & 分量的個數，也就是空間的維度 \\
+\end{symlist}
+稱為一個 \kw{$n$ 維向量}{$n$-dimensional vector}。加法與純量乘法都是「每個分量各自做」。
+它的標準基底是 $n$ 個「只有一個位置是 1、其他都是 0」的向量 $\cSixu{e}_1, \dots, \cSixu{e}_n$。
+\end{definition}
+
+四維以上的向量畫不出來，但\textbf{所有的代數規則照樣成立}。這就是線性代數強大的地方：
+我們在 2 維平面上建立的直覺（長度、角度、垂直），可以原封不動地搬到 100 維、100 萬維，甚至\textbf{無限多維}——
+本章 \S\ref{sec:c6-functions} 會看到，\textbf{函數就是一個無限維向量}，而量子力學的波函數正住在這樣的空間裡。
+
+\conceptcard{向量空間}{vector space}
+{一群「東西」的集合，其中任意兩個可以相加、任意一個可以乘上數字，而且結果仍然在這個集合裡。
+ 集合裡的每個成員都叫做向量，不論它看起來像不像箭頭。}
+{平面上所有的箭頭（2 維）；所有的 RGB 顏色（3 維）；所有 1 秒長的數位錄音（44100 維）；
+ 所有定義在 $0 \le x \le L$ 上的連續函數（無限維）。}
+{電腦繪圖與遊戲引擎用 3 維、4 維向量表示位置與顏色；機器學習把每張照片、每個句子變成幾百維的向量，
+ 「兩張照片有多像」就變成「兩個向量有多接近」；量子力學把每一個量子態都當成一個向量。}
+{向量空間就像一套樂高積木的「遊戲規則」：只要規定好「兩塊能拼在一起」與「同一塊可以放大縮小」，
+ 不管積木是什麼形狀、什麼顏色，拼法都一樣。}
+
+\begin{physmeaning}[物理意義：為什麼量子力學需要「向量」？]
+\textbf{1. 疊加原理就是「向量加法」。}第 3、4 章說過：如果 $\psi_1$ 和 $\psi_2$ 都是可能的量子態，
+那麼 $c_1\psi_1 + c_2\psi_2$ 也是可能的量子態。這句話正好就是「量子態能相加、能乘上數字」——
+也就是說，\textbf{量子態天生就是某個向量空間裡的向量}。
+
+\textbf{2. 世界上接近「線性疊加」的例子：}
+\begin{itemize}
+  \item 兩個喇叭同時播放，空氣中某點的聲壓是兩者之和（音量不太大時）；
+  \item 水面上兩個石子激起的漣漪互相穿過，各自繼續前進；
+  \item 許多電路中的電壓、電流（電阻、電容、電感組成的電路）。
+\end{itemize}
+\textbf{違反線性疊加的例子：}
+\begin{itemize}
+  \item 很大聲的音樂會讓喇叭失真：輸出不再與輸入成正比；
+  \item 海浪在岸邊碎裂、兩道強雷射在特殊晶體中產生新顏色的光（非線性光學）；
+  \item 天氣系統——這正是天氣難以長期預測的原因之一。
+\end{itemize}
+值得強調的是：到目前為止，所有實驗都顯示\textbf{量子力學的疊加是嚴格線性的}，
+這讓線性代數成為描述它的完美工具。
+
+\textbf{3. 應用。}量子電腦的每個量子位元是一個 2 維複數向量；$n$ 個量子位元的狀態是 $2^n$ 維向量——
+50 個量子位元就需要約 $10^{15}$ 個分量，這正是一般電腦很難模擬量子電腦的原因。
+\end{physmeaning}
+
+\begin{think}
+\begin{enumerate}
+  \item $(1,2)$ 與 $(2,4)$ 能不能當作平面的一組基底？為什麼？
+  \item 在 3 維空間中，最少需要幾個向量才能組合出所有向量？最多可以有幾個線性獨立的向量？
+\end{enumerate}
+\textit{提示：}(1) 不能。$(2,4) = 2(1,2)$，兩者平行，只能組合出同一條直線上的向量，例如 $(1,0)$ 就組合不出來。
+(2) 都是 3——這正是「3 維」的意思。
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{內積：長度、夾角、正交與投影}
+\label{sec:c6-inner}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節：向量可以相加、伸縮，也可以用基底拆成分量。\\
+本節：但「加」與「乘」並不能告訴我們兩個向量\textbf{有多長}、\textbf{夾角多大}、\textbf{是否垂直}。
+我們需要一個新運算，把兩個向量變成一個\textbf{數字}，用來衡量它們「有多像」——這就是\textbf{內積}。
+它正是第 5 章「正交」這個詞的來源。
+\end{bridge}
+
+\subsection{內積的定義}
+
+\begin{definition}[內積（實數版）]
+兩個 $n$ 維實數向量 $\cSixv{a}$、$\cSixv{b}$ 的\kw{內積}{inner product}（又稱\kw{點積}{dot product}）定義為
+「對應分量相乘，再全部加起來」：
+\begin{equation}\label{eq:c6-dot}
+  \cSixv{a}\cdot\cSixv{b} = a_1 b_1 + a_2 b_2 + \cdots + a_n b_n = \sum_{i=1}^{n} a_i b_i .
+\end{equation}
+\begin{symlist}
+\cSixv{a}\cdot\cSixv{b} & $\cSixv{a}$ 與 $\cSixv{b}$ 的內積；中間的點「$\cdot$」是記號，讀作「a dot b」。\textbf{結果是一個數字，不是向量} \\
+a_i,\ b_i & 兩個向量的第 $i$ 個分量 \\
+\sum_{i=1}^{n} & 求和符號：讓 $i$ 從 1 跑到 $n$，把後面的式子全部加起來 \\
+n & 向量的維度 \\
+\end{symlist}
+本章也會寫成 $\cSixip{\cSixv{a}}{\cSixv{b}}$，意思一樣；這個角括號寫法到複數向量時會更方便。
+\end{definition}
+
+\begin{mathnote}[求和符號 $\sum$]
+$\sum$ 是希臘字母 Sigma 的大寫，對應英文的 S（Sum，總和）。$\sum_{i=1}^{n} a_i b_i$ 的讀法是：
+「讓編號 $i$ 從下面寫的 1 開始，一個一個增加到上面寫的 $n$，把每一個 $a_i b_i$ 都加起來。」例如 $n=3$ 時
+\[
+  \sum_{i=1}^{3} a_i b_i = a_1 b_1 + a_2 b_2 + a_3 b_3 .
+\]
+\begin{symlist}
+i & 求和的「計數器」，只是一個編號，換成 $j$ 或 $k$ 意思不變 \\
+a_i b_i & 第 $i$ 項：第 $i$ 個分量的乘積 \\
+\end{symlist}
+\end{mathnote}
+
+\begin{example}[計算內積]
+$\cSixv{a} = (3, 1)$，$\cSixv{b} = (1, 2)$，$\cSixv{c} = (-2, 6)$。求 $\cSixv{a}\cdot\cSixv{b}$ 與 $\cSixv{a}\cdot\cSixv{c}$。
+\begin{solution}
+對應分量相乘再相加：
+\[
+  \cSixv{a}\cdot\cSixv{b} = 3\times 1 + 1\times 2 = 5, \qquad
+  \cSixv{a}\cdot\cSixv{c} = 3\times(-2) + 1\times 6 = 0 .
+\]
+\begin{symlist}
+\cSixv{a},\cSixv{b},\cSixv{c} & 題目給定的三個 2 維向量 \\
+\end{symlist}
+第二個結果是 0——稍後會看到，這代表 $\cSixv{a}$ 與 $\cSixv{c}$ \textbf{互相垂直}。
+\end{solution}
+\end{example}
+
+\subsection{內積與長度}
+
+一個向量與\textbf{自己}做內積，得到的是分量的平方和——正好是畢氏定理中長度的平方：
+\begin{equation}\label{eq:c6-norm}
+  \cSixv{a}\cdot\cSixv{a} = a_1^2 + a_2^2 + \cdots + a_n^2 = \cSixnorm{\cSixv{a}}^2
+  \qquad\Longrightarrow\qquad \cSixnorm{\cSixv{a}} = \sqrt{\cSixv{a}\cdot\cSixv{a}} .
+\end{equation}
+\begin{symlist}
+\cSixnorm{\cSixv{a}} & 向量 $\cSixv{a}$ 的長度，也稱為\kw{範數}{norm} \\
+a_1,\dots,a_n & $\cSixv{a}$ 的分量 \\
+\end{symlist}
+所以\textbf{內積知道長度}：只要會算內積，就會算長度。這一點在後面推廣到複數與函數時非常重要。
+
+長度剛好等於 1 的向量稱為\kw{單位向量}{unit vector}，通常戴一頂「帽子」$\hat{\ }$。
+任何非零向量都可以除以自己的長度，變成同方向的單位向量：
+\begin{equation}\label{eq:c6-normalize}
+  \cSixu{a} = \frac{\cSixv{a}}{\cSixnorm{\cSixv{a}}} .
+\end{equation}
+\begin{symlist}
+\cSixu{a} & 與 $\cSixv{a}$ 同方向、長度為 1 的單位向量 \\
+\cSixnorm{\cSixv{a}} & $\cSixv{a}$ 的長度，是一個正數，所以除以它不會改變方向 \\
+\end{symlist}
+這個步驟稱為\kw{歸一化}{normalization}。例如 $\cSixv{a} = (3,4)$，長度 $\sqrt{9+16}=5$，所以 $\cSixu{a} = \left(\frac{3}{5}, \frac{4}{5}\right)$，
+檢查：$\left(\frac{3}{5}\right)^2 + \left(\frac{4}{5}\right)^2 = \frac{9}{25}+\frac{16}{25} = 1$。
+
+\begin{keyidea}[與第 3 章的歸一化是同一件事]
+第 3 章要求波函數滿足 $\int |\Psi|^2\,\dd x = 1$，稱為「歸一化」。這不是巧合：
+\S\ref{sec:c6-functions} 會看到，$\int |\Psi|^2\,\dd x$ 就是「波函數這個向量的長度平方」。
+\textbf{歸一化波函數 $=$ 把量子態變成長度為 1 的單位向量。}
+\end{keyidea}
+
+\subsection{內積與夾角}
+
+內積最美妙的性質是：它和兩個向量之間的\textbf{夾角}有一個簡單的關係。
+
+\begin{keyidea}[內積的幾何意義]
+\begin{equation}\label{eq:c6-dot-geo}
+  \cSixv{a}\cdot\cSixv{b} = \cSixnorm{\cSixv{a}}\,\cSixnorm{\cSixv{b}}\cos\theta .
+\end{equation}
+\begin{symlist}
+\cSixnorm{\cSixv{a}},\ \cSixnorm{\cSixv{b}} & 兩個向量的長度 \\
+\theta & 兩支箭頭（尾巴放在一起時）之間的夾角，介於 $0^\circ$ 與 $180^\circ$ 之間 \\
+\cos\theta & 夾角的餘弦：同方向時為 1，垂直時為 0，反方向時為 $-1$ \\
+\end{symlist}
+\end{keyidea}
+
+\paragraph{推導（2 維）。}這個公式把「分量相乘相加」（代數）和「長度、角度」（幾何）連了起來，值得一步一步看它為什麼成立。
+
+\textbf{第一步：用長度和角度寫出分量。}設 $\cSixv{a}$ 與 $x$ 軸的夾角為 $\alpha$、$\cSixv{b}$ 與 $x$ 軸的夾角為 $\beta$。
+由三角函數的定義（斜邊乘以 $\cos$ 得鄰邊、乘以 $\sin$ 得對邊），
+\[
+  \cSixv{a} = \begin{pmatrix} \cSixnorm{\cSixv{a}}\cos\alpha \\ \cSixnorm{\cSixv{a}}\sin\alpha \end{pmatrix}, \qquad
+  \cSixv{b} = \begin{pmatrix} \cSixnorm{\cSixv{b}}\cos\beta \\ \cSixnorm{\cSixv{b}}\sin\beta \end{pmatrix}.
+\]
+\begin{symlist}
+\alpha & $\cSixv{a}$ 從 $+x$ 軸逆時針轉到自己的角度 \\
+\beta & $\cSixv{b}$ 從 $+x$ 軸逆時針轉到自己的角度 \\
+\end{symlist}
+
+\textbf{第二步：代入內積的定義}（對應分量相乘再相加），並把共同的長度提出來：
+\[
+  \cSixv{a}\cdot\cSixv{b} = \cSixnorm{\cSixv{a}}\cSixnorm{\cSixv{b}}\left(\cos\alpha\cos\beta + \sin\alpha\sin\beta\right).
+\]
+\begin{symlist}
+\cos\alpha\cos\beta & 兩個 $x$ 分量相乘後（去掉長度）剩下的部分 \\
+\sin\alpha\sin\beta & 兩個 $y$ 分量相乘後剩下的部分 \\
+\end{symlist}
+
+\textbf{第三步：用高中學過的差角公式}$\cos(\beta-\alpha) = \cos\beta\cos\alpha + \sin\beta\sin\alpha$，括號正好是 $\cos(\beta - \alpha)$。
+而 $\beta - \alpha$ 就是兩支箭頭之間的夾角 $\theta$。於是得到式~\eqref{eq:c6-dot-geo}。$\square$
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \begin{scope}
+    \draw[->] (-0.3,0) -- (4.2,0) node[right, font=\small] {$x$};
+    \draw[->] (0,-0.3) -- (0,3.2) node[above, font=\small] {$y$};
+    \draw[qmblue, ultra thick, ->] (0,0) -- (3,1);
+    \draw[qmorange, ultra thick, ->] (0,0) -- (1,2);
+    \node[qmblue, font=\small, anchor=west] at (3.05,1) {$\cSixv{a}=(3,1)$};
+    \node[qmorange, font=\small, anchor=south] at (1,2.05) {$\cSixv{b}=(1,2)$};
+    \draw[qmred, thick] (18.43:0.9) arc (18.43:63.43:0.9);
+    \node[qmred, font=\small] at (41:1.25) {$\theta$};
+    \draw[gray, thin] (0:1.9) arc (0:18.43:1.9);
+    \node[gray, font=\scriptsize] at (9:2.2) {$\alpha$};
+    \draw[gray, thin] (0:2.5) arc (0:63.43:2.5);
+    \node[gray, font=\scriptsize] at (30:2.75) {$\beta$};
+    \node[font=\small, align=center, anchor=north] at (2,-0.5) {$\theta = \beta - \alpha = 45^\circ$};
+  \end{scope}
+  \begin{scope}[xshift=7.2cm]
+    \foreach \ang/\lab/\col/\val in {20/{$\theta$ 小：內積大（正）}/qmgreen/0, 90/{$\theta = 90^\circ$：內積 $= 0$}/qmgray/1, 160/{$\theta$ 鈍角：內積為負}/qmred/2} {
+      \begin{scope}[yshift={-\val*1.35cm+2.6cm}]
+        \draw[qmblue, thick, ->] (0,0) -- (1.3,0);
+        \draw[\col, thick, ->] (0,0) -- (\ang:1.0);
+        \node[font=\small, anchor=west] at (1.9,0.2) {\lab};
+      \end{scope}
+    }
+  \end{scope}
+\end{tikzpicture}
+\caption{左：內積與夾角。$\cSixv{a}=(3,1)$ 與 $\cSixv{b}=(1,2)$ 的夾角是 $45^\circ$。
+右：內積的正負號告訴我們兩個向量「大致同向」「互相垂直」還是「大致反向」。}
+\label{fig:c6-angle}
+\end{figure}
+
+\begin{example}[求兩個向量的夾角]
+求 $\cSixv{a} = (3,1)$ 與 $\cSixv{b} = (1,2)$ 的夾角。
+\begin{solution}
+把式~\eqref{eq:c6-dot-geo} 移項，得到
+\[
+  \cos\theta = \frac{\cSixv{a}\cdot\cSixv{b}}{\cSixnorm{\cSixv{a}}\,\cSixnorm{\cSixv{b}}} .
+\]
+\begin{symlist}
+\theta & 要求的夾角 \\
+\cSixv{a}\cdot\cSixv{b} & 內積，用分量算：$3\times1 + 1\times2 = 5$ \\
+\cSixnorm{\cSixv{a}} & $\sqrt{3^2+1^2} = \sqrt{10}$ \\
+\cSixnorm{\cSixv{b}} & $\sqrt{1^2+2^2} = \sqrt{5}$ \\
+\end{symlist}
+代入：$\cos\theta = \dfrac{5}{\sqrt{10}\sqrt{5}} = \dfrac{5}{\sqrt{50}} = \dfrac{5}{5\sqrt{2}} = \dfrac{1}{\sqrt{2}} \approx 0.707$，
+所以 $\theta = 45^\circ$，與圖~\ref{fig:c6-angle} 一致。
+\end{solution}
+\end{example}
+
+\subsection{正交：內積為零}
+
+當 $\theta = 90^\circ$ 時 $\cos\theta = 0$，內積為零。反過來，兩個非零向量的內積為零，就代表它們互相垂直。
+
+\begin{definition}[正交]
+若兩個向量的內積為零，
+\begin{equation}\label{eq:c6-orth}
+  \cSixv{a}\cdot\cSixv{b} = 0 ,
+\end{equation}
+\begin{symlist}
+\cSixv{a},\ \cSixv{b} & 任意兩個向量（同樣維度） \\
+\end{symlist}
+就稱它們\kw{正交}{orthogonal}。在 2、3 維，正交就是「互相垂直」；在更高維（畫不出來的空間），我們\textbf{直接用內積為零來定義}「垂直」。
+\end{definition}
+
+例如 $(3,4)$ 與 $(4,-3)$：$3\times4 + 4\times(-3) = 0$，正交。前面例題的 $(3,1)$ 與 $(-2,6)$ 也正交。
+在 4 維空間中 $(1,1,1,1)$ 與 $(1,-1,1,-1)$ 的內積是 $1-1+1-1 = 0$，雖然畫不出來，我們仍說它們「互相垂直」。
+
+\begin{simplebox}[白話版：內積衡量「兩個向量有多像」]
+把內積想成一個「相似度計分器」：
+\begin{itemize}
+  \item 兩個向量方向越一致，分數越高（正的）；
+  \item 方向相反，分數是負的（「唱反調」）；
+  \item \textbf{互相垂直，分數剛好是 0}——它們「毫不相干」，一個向量裡完全不含另一個向量的成分。
+\end{itemize}
+「正交」在數學上的意思就是「\textbf{完全獨立、互不包含}」。東西方向與南北方向正交：往北走多遠，都不會讓你往東移動一公尺。
+第 5 章說不同能階的 $\psi_n$ 正交，意思就是：\textbf{處於一個能階的態，完全不含另一個能階的成分}。
+\end{simplebox}
+
+\subsection{投影：一個向量在某方向上有「多少」}
+
+太陽正上方照射時，一根斜放的竹竿在地上的影子有多長？這就是\kw{投影}{projection}的問題。
+
+設 $\cSixu{u}$ 是某個方向上的\textbf{單位向量}。向量 $\cSixv{a}$ 沿著 $\cSixu{u}$ 方向的「影子長度」是 $\cSixnorm{\cSixv{a}}\cos\theta$
+（斜邊乘以 $\cos$ 得鄰邊）。因為 $\cSixnorm{\cSixu{u}} = 1$，由式~\eqref{eq:c6-dot-geo} 這正好就是內積：
+\begin{equation}\label{eq:c6-proj-scalar}
+  \text{$\cSixv{a}$ 在 $\cSixu{u}$ 方向上的分量} = \cSixnorm{\cSixv{a}}\cos\theta = \cSixu{u}\cdot\cSixv{a} .
+\end{equation}
+\begin{symlist}
+\cSixu{u} & 我們關心的方向，長度必須是 1 \\
+\theta & $\cSixv{a}$ 與 $\cSixu{u}$ 的夾角 \\
+\cSixu{u}\cdot\cSixv{a} & 內積；結果是一個數字，稱為\kw{純量投影}{scalar projection}，可正可負 \\
+\end{symlist}
+把這個長度乘上方向 $\cSixu{u}$，就得到「影子」這個向量，稱為\kw{向量投影}{vector projection}：
+\begin{equation}\label{eq:c6-proj-vec}
+  \cSixv{a}_{\parallel} = (\cSixu{u}\cdot\cSixv{a})\,\cSixu{u}, \qquad
+  \cSixv{a}_{\perp} = \cSixv{a} - \cSixv{a}_{\parallel} .
+\end{equation}
+\begin{symlist}
+\cSixv{a}_{\parallel} & $\cSixv{a}$ 中「平行於 $\cSixu{u}$」的部分（影子）；下標 $\parallel$ 是「平行」的記號 \\
+\cSixv{a}_{\perp} & $\cSixv{a}$ 中剩下的、「垂直於 $\cSixu{u}$」的部分；下標 $\perp$ 是「垂直」的記號 \\
+\end{symlist}
+於是任何向量都能拆成「沿著 $\cSixu{u}$」與「垂直於 $\cSixu{u}$」兩塊：$\cSixv{a} = \cSixv{a}_\parallel + \cSixv{a}_\perp$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.25]
+  % 方向 u 沿 (1,1)
+  \draw[gray!60, thin] (-0.8,-0.8) -- (3.6,3.6);
+  \node[gray, font=\small, anchor=south east] at (3.5,3.55) {$\cSixu{u}$ 所在的直線};
+  \draw[qmblue, ultra thick, ->] (0,0) -- (3,1);
+  \node[qmblue, font=\small, anchor=north west] at (1.6,0.5) {$\cSixv{a}=(3,1)$};
+  % 投影 (2,2)
+  \draw[qmorange, line width=2.2pt, ->] (0,0) -- (2,2);
+  \node[qmorange, font=\small, anchor=south east] at (1.25,1.3) {$\cSixv{a}_\parallel=(2,2)$};
+  \draw[qmgreen, thick, dashed, ->] (2,2) -- (3,1);
+  \node[qmgreen, font=\small, anchor=south west] at (2.55,1.55) {$\cSixv{a}_\perp=(1,-1)$};
+  % 直角記號
+  \draw[thick] ($(2,2)+(0.18,-0.18)$) -- ++(-0.18,-0.18) -- ++(-0.18,0.18);
+  % 單位向量
+  \draw[qmred, line width=1.6pt, ->] (0,0) -- (0.7071,0.7071);
+  \node[qmred, font=\small, anchor=east] at (0.45,0.6) {$\cSixu{u}$};
+
+\end{tikzpicture}
+\caption{投影。把 $\cSixv{a}=(3,1)$ 投影到 $\cSixu{u} = \frac{1}{\sqrt{2}}(1,1)$ 方向：
+影子 $\cSixv{a}_\parallel = (2,2)$（橘），剩下的 $\cSixv{a}_\perp=(1,-1)$（綠虛線）與直線垂直。想像光線沿著綠虛線的方向（垂直於直線）照下來，$\cSixv{a}$ 落在直線上的影子就是 $\cSixv{a}_\parallel$。}
+\label{fig:c6-projection}
+\end{figure}
+
+\begin{example}[計算投影]
+把 $\cSixv{a} = (3, 1)$ 投影到 $(1,1)$ 的方向上。
+\begin{solution}
+\textbf{第一步：先把方向歸一化。}$(1,1)$ 的長度是 $\sqrt{2}$，所以 $\cSixu{u} = \left(\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}\right)$。
+（如果忘了這一步，算出來的「影子」會被放大 $\sqrt{2}$ 倍。）
+
+\textbf{第二步：純量投影。}$\cSixu{u}\cdot\cSixv{a} = \frac{3}{\sqrt{2}} + \frac{1}{\sqrt{2}} = \frac{4}{\sqrt{2}} = 2\sqrt{2} \approx 2.83$。
+
+\textbf{第三步：向量投影。}
+\[
+  \cSixv{a}_\parallel = 2\sqrt{2}\begin{pmatrix} \frac{1}{\sqrt{2}} \\ \frac{1}{\sqrt{2}} \end{pmatrix} = \begin{pmatrix} 2 \\ 2 \end{pmatrix}, \qquad
+  \cSixv{a}_\perp = \begin{pmatrix} 3 \\ 1 \end{pmatrix} - \begin{pmatrix} 2 \\ 2 \end{pmatrix} = \begin{pmatrix} 1 \\ -1 \end{pmatrix}.
+\]
+\begin{symlist}
+\cSixv{a}_\parallel & 影子（沿 $\cSixu{u}$ 的部分） \\
+\cSixv{a}_\perp & 垂直部分 \\
+\end{symlist}
+\textbf{檢查：}$\cSixv{a}_\perp\cdot\cSixu{u} = \frac{1}{\sqrt{2}} - \frac{1}{\sqrt{2}} = 0$，確實垂直。
+長度也符合畢氏定理：$\cSixnorm{\cSixv{a}_\parallel}^2 + \cSixnorm{\cSixv{a}_\perp}^2 = 8 + 2 = 10 = \cSixnorm{\cSixv{a}}^2$。
+\end{solution}
+\end{example}
+
+\subsection{正交歸一基底：用內積直接讀出分量}
+
+標準基底 $\cSixu{e}_x, \cSixu{e}_y$ 有兩個好性質：每個長度都是 1（\textbf{歸一}），而且互相垂直（\textbf{正交}）。
+這樣的基底稱為\kw{正交歸一基底}{orthonormal basis}（ortho-normal：正交 $+$ 歸一）。
+
+\begin{definition}[正交歸一基底]
+一組基底 $\cSixu{u}_1, \cSixu{u}_2, \dots, \cSixu{u}_n$ 若滿足
+\begin{equation}\label{eq:c6-orthonormal}
+  \cSixu{u}_i \cdot \cSixu{u}_j = \delta_{ij} =
+  \begin{cases} 1, & i = j \ \text{（自己和自己：長度平方為 1）}\\ 0, & i \neq j \ \text{（不同的兩個：互相垂直）} \end{cases}
+\end{equation}
+\begin{symlist}
+\cSixu{u}_i & 第 $i$ 個基底向量 \\
+i,\ j & 編號，各自從 1 跑到 $n$ \\
+\delta_{ij} & \kw{克羅內克 δ}{Kronecker delta}：一個「開關」符號，兩個下標相同時是 1，不同時是 0 \\
+\end{symlist}
+就稱為正交歸一基底。
+\end{definition}
+
+正交歸一基底最大的好處是：\textbf{要求分量，不必解聯立方程，只要做內積。}
+設 $\cSixv{a} = c_1\cSixu{u}_1 + c_2\cSixu{u}_2 + \cdots + c_n\cSixu{u}_n$，兩邊同時和 $\cSixu{u}_k$ 做內積：
+\[
+  \cSixu{u}_k\cdot\cSixv{a} = c_1(\cSixu{u}_k\cdot\cSixu{u}_1) + c_2(\cSixu{u}_k\cdot\cSixu{u}_2) + \cdots + c_n(\cSixu{u}_k\cdot\cSixu{u}_n).
+\]
+\begin{symlist}
+k & 我們想求的那一個係數的編號（任選一個固定的數） \\
+c_1,\dots,c_n & 待求的係數（分量） \\
+\end{symlist}
+右邊每一個括號都是 $\delta_{kj}$：只有 $j=k$ 那一項是 1，其他全是 0。整串求和「塌」成只剩一項：
+\begin{keyidea}[正交歸一基底下的分量公式]
+\begin{equation}\label{eq:c6-coef}
+  c_k = \cSixu{u}_k \cdot \cSixv{a}, \qquad \cSixv{a} = \sum_{k=1}^{n} (\cSixu{u}_k\cdot\cSixv{a})\,\cSixu{u}_k .
+\end{equation}
+\begin{symlist}
+c_k & $\cSixv{a}$ 在第 $k$ 個基底方向上的分量 \\
+\cSixu{u}_k\cdot\cSixv{a} & $\cSixv{a}$ 在 $\cSixu{u}_k$ 方向上的投影（式~\eqref{eq:c6-proj-scalar}） \\
+\end{symlist}
+\textbf{分量 $=$ 投影 $=$ 內積。}這個公式會在本章反覆出現，到了量子力學它就是「展開係數 $c_n$」的公式。
+\end{keyidea}
+
+\begin{example}[在旋轉過的基底下讀分量]
+取 $\cSixu{u}_1 = \left(\frac{3}{5}, \frac{4}{5}\right)$、$\cSixu{u}_2 = \left(-\frac{4}{5}, \frac{3}{5}\right)$。
+(a) 驗證它們是正交歸一基底；(b) 求 $\cSixv{a} = (5, 5)$ 在這組基底下的分量。
+\begin{solution}
+(a) $\cSixu{u}_1\cdot\cSixu{u}_1 = \frac{9}{25}+\frac{16}{25} = 1$，$\cSixu{u}_2\cdot\cSixu{u}_2 = \frac{16}{25}+\frac{9}{25} = 1$，
+$\cSixu{u}_1\cdot\cSixu{u}_2 = -\frac{12}{25}+\frac{12}{25} = 0$。確實正交歸一。
+
+(b) 直接用式~\eqref{eq:c6-coef}：
+\[
+  c_1 = \cSixu{u}_1\cdot\cSixv{a} = \frac{3}{5}\times 5 + \frac{4}{5}\times 5 = 7, \qquad
+  c_2 = \cSixu{u}_2\cdot\cSixv{a} = -\frac{4}{5}\times 5 + \frac{3}{5}\times 5 = -1 .
+\]
+\begin{symlist}
+c_1,\ c_2 & $\cSixv{a}$ 在新基底下的兩個分量 \\
+\end{symlist}
+\textbf{檢查：}$7\cSixu{u}_1 - \cSixu{u}_2 = \left(\frac{21}{5}+\frac{4}{5},\ \frac{28}{5}-\frac{3}{5}\right) = (5,5)$ \checkmark。
+長度也一致：$7^2 + (-1)^2 = 50 = 5^2+5^2$。\textbf{換基底時分量變了，但長度不變}——因為箭頭本身沒變。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.78]
+  \begin{scope}
+    \clip (-2.6,-1.2) rectangle (6.4,6.4);
+    \foreach \k in {-8,...,8} {
+      \draw[qmteal!25] ($\k*(0.6,0.8) + -9*(-0.8,0.6)$) -- ($\k*(0.6,0.8) + 9*(-0.8,0.6)$);
+      \draw[qmteal!25] ($\k*(-0.8,0.6) + -9*(0.6,0.8)$) -- ($\k*(-0.8,0.6) + 9*(0.6,0.8)$);
+    }
+  \end{scope}
+  \draw[->, gray] (-2.6,0) -- (6.4,0) node[right, font=\small, black] {$x$};
+  \draw[->, gray] (0,-1.2) -- (0,6.4) node[above, font=\small, black] {$y$};
+  \draw[qmteal, thick] (-1.2,-1.6) -- (4.8,6.4);
+  \draw[qmteal, thick] (1.6,-1.2) -- (-2.4,1.8);
+  \draw[qmred, line width=1.8pt, ->] (0,0) -- (0.6,0.8);
+  \draw[qmred, line width=1.8pt, ->] (0,0) -- (-0.8,0.6);
+  \node[qmred, font=\small, anchor=west] at (0.62,0.62) {$\cSixu{u}_1$};
+  \node[qmred, font=\small, anchor=south east] at (-0.8,0.62) {$\cSixu{u}_2$};
+  \draw[qmorange, line width=2pt, ->] (0,0) -- (4.2,5.6);
+  \draw[qmgreen, line width=2pt, ->] (4.2,5.6) -- (5,5);
+  \draw[qmblue, ultra thick, ->] (0,0) -- (5,5);
+  \fill[qmblue] (5,5) circle (2pt);
+  \node[qmblue, font=\small, anchor=west] at (5.1,4.8) {$\cSixv{a}=(5,5)$};
+  \node[qmorange, font=\small, anchor=east] at (2.0,3.3) {$7\cSixu{u}_1$};
+  \node[qmgreen, font=\small, anchor=south west] at (4.65,5.4) {$-1\,\cSixu{u}_2$};
+\end{tikzpicture}
+\caption{旋轉過的正交歸一基底（青綠色格子）。$\cSixv{a}=(5,5)$ 在這組基底下是「沿 $\cSixu{u}_1$ 走 7、沿 $\cSixu{u}_2$ 走 $-1$」。
+兩個分量就是 $\cSixv{a}$ 分別投影到兩條青綠色座標軸上的影子長度。}
+\label{fig:c6-rotated-basis}
+\end{figure}
+
+\subsection{內積的真實用途}
+
+\conceptcard{內積}{inner product}
+{把兩個向量變成一個數字的運算：對應分量相乘再相加。它同時等於「長度 $\times$ 長度 $\times \cos$ 夾角」，
+ 所以衡量兩個向量「方向有多一致」；與自己做內積得到長度的平方。}
+{$(3,1)\cdot(1,2) = 5$，夾角 $45^\circ$；$(3,4)\cdot(4,-3)=0$，互相垂直。
+ 用 \SI{50}{N} 的力、與地面成 $30^\circ$ 拉著行李箱走 \SI{10}{m}，力所做的功是
+ $W = \cSixv{F}\cdot\cSixv{d} = 50\times 10\times\cos 30^\circ \approx \SI{433}{J}$。}
+{\textbf{物理}：功 $W = \cSixv{F}\cdot\cSixv{d}$、磁通量、功率 $P = \cSixv{F}\cdot\cSixv{v}$；
+ \textbf{太陽能板}收到的功率正比於陽光方向與板面法線的內積（$\cos$ 夾角），所以板子要對準太陽；
+ \textbf{搜尋引擎與推薦系統}把文章、商品、使用者變成向量，用「餘弦相似度」$\frac{\cSixv{a}\cdot\cSixv{b}}{\|\cSixv{a}\|\|\cSixv{b}\|}$ 找最相似的內容；
+ \textbf{電腦遊戲}用光線方向與表面方向的內積決定表面該畫多亮。}
+{內積就像「順風程度」：你騎腳踏車的方向與風向的內積為正，代表順風；為負代表逆風；為零代表側風——風既不幫你也不擋你。}
+
+\begin{example}[餘弦相似度：兩篇文章有多像？]
+把一篇文章用「出現幾次『量子』、幾次『能量』、幾次『貓』」記成向量。
+文章 A $= (3, 0, 1)$，文章 B $= (2, 1, 0)$。求兩者的餘弦相似度。
+\begin{solution}
+內積 $= 3\times 2 + 0\times 1 + 1\times 0 = 6$；長度 $\cSixnorm{A} = \sqrt{9+0+1} = \sqrt{10}$，$\cSixnorm{B} = \sqrt{4+1+0} = \sqrt{5}$。
+\[
+  \cos\theta = \frac{A\cdot B}{\cSixnorm{A}\,\cSixnorm{B}} = \frac{6}{\sqrt{50}} \approx 0.85 .
+\]
+\begin{symlist}
+A,\ B & 兩篇文章的「詞頻向量」（每個分量是某個詞出現的次數） \\
+\cos\theta & 餘弦相似度：1 表示用詞比例完全一樣，0 表示沒有任何共同的詞 \\
+\end{symlist}
+0.85 很接近 1，兩篇文章主題相近（都在談量子）。實際的搜尋引擎用的是幾萬維的向量，但原理相同。
+\end{solution}
+\end{example}
+
+\begin{physmeaning}[物理意義：內積在量子力學中扮演什麼角色？]
+\textbf{1. 「有多少成分」＝投影＝內積。}第 7 章會看到，量子態 $\psi$ 中含有「能量 $E_n$ 的成分」多少，
+就是 $\psi$ 在 $\psi_n$ 方向上的投影 $c_n$；而測到 $E_n$ 的機率是 $|c_n|^2$。
+測量機率的計算，歸根究柢就是\textbf{算內積}。
+
+\textbf{2. 正交＝完全可區分。}兩個正交的量子態，彼此的投影為零：處於其中一個態的系統，
+\textbf{絕對不會}被測量成另一個態。例如電子自旋「上」與「下」是正交的，氫原子的 1s 與 2p 態是正交的。
+不正交的兩個態則「有部分重疊」，無法用一次測量百分之百區分——這是量子密碼（第 12 章）安全性的基礎。
+
+\textbf{3. 接近與違反的例子。}日常生活中，「東」和「北」正交；「東」和「東北」不正交（有 $\cos 45^\circ \approx 0.71$ 的重疊）。
+兩種完全不同的顏色濾光片（例如理想的純紅與純綠）也像是「正交」：透過紅色濾片的光，完全不會通過綠色濾片。
+\end{physmeaning}
+
+\begin{keyidea}[小心一個常見的誤解]
+\textbf{「內積是向量」？不是！}兩個向量的內積是一個\textbf{數字}（純量）。
+$\cSixv{a}\cdot\cSixv{b} = 5$，不是 $(3,2)$ 這樣的東西。
+另外，$\cSixv{a}\cdot\cSixv{b} = 0$ 並不代表 $\cSixv{a}$ 或 $\cSixv{b}$ 是零向量——它們可能只是互相垂直。
+這和普通數字「$ab = 0$ 則 $a=0$ 或 $b=0$」不同。
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{複數向量與複數內積}
+\label{sec:c6-complex}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節：實數向量的內積告訴我們長度、夾角、正交與投影。\\
+本節：第 2、3 章說過，量子力學的\textbf{振幅是複數}。如果向量的分量是複數，
+\textbf{原本的內積公式還能用嗎？}我們會看到：直接套用會出大問題——一個不是零的向量，長度竟然會是零！
+修正的方法只有一個小動作：\textbf{取共軛}。
+\end{bridge}
+
+\subsection{為什麼需要複數向量？}
+
+第 2 章用複數描述波的\textbf{相位}，第 3 章的波函數 $\Psi(x,t)$ 是複數值函數。
+所以當我們把量子態當成向量時，它的分量自然是\textbf{複數}。例如一個只有兩種可能狀態（例如電子自旋「上」或「下」）的系統，
+它的狀態可以寫成
+\begin{equation}\label{eq:c6-qubit}
+  \cSixv{\psi} = \begin{pmatrix} c_1 \\ c_2 \end{pmatrix}, \qquad c_1,\ c_2 \in \mathbb{C} .
+\end{equation}
+\begin{symlist}
+\cSixv{\psi} & 量子態（寫成 2 維向量）；$\psi$ 是希臘字母 psi，讀作「普賽」 \\
+c_1 & 「處於第一種狀態」的振幅，一個複數 \\
+c_2 & 「處於第二種狀態」的振幅，一個複數 \\
+\mathbb{C} & 所有複數的集合；「$\in \mathbb{C}$」讀作「屬於複數」，意思是「是一個複數」 \\
+\end{symlist}
+這種分量是複數的向量稱為\kw{複數向量}{complex vector}。加法與純量乘法照舊是「每個分量各自做」，只是現在乘上的數字也可以是複數。
+
+\begin{mathnote}[複習：共軛與絕對值（第 2 章）]
+複數 $z = x + \ii y$（$x$、$y$ 是實數，$\ii^2 = -1$）的\kw{共軛複數}{complex conjugate}是把 $\ii$ 換成 $-\ii$：$z^* = x - \ii y$。
+它最重要的性質是：$z$ 乘上自己的共軛，一定得到一個\textbf{不小於零的實數}：
+\[
+  z^* z = (x - \ii y)(x + \ii y) = x^2 - \ii xy + \ii xy - \ii^2 y^2 = x^2 + y^2 = |z|^2 \geq 0 .
+\]
+\begin{symlist}
+z & 一個複數 \\
+x,\ y & $z$ 的實部與虛部（都是實數） \\
+z^* & $z$ 的共軛複數 \\
+|z| & $z$ 的絕對值（模），也就是複數平面上 $z$ 到原點的距離 \\
+\end{symlist}
+例如 $z = 3 + 4\ii$：$z^* = 3 - 4\ii$，$z^*z = 9 + 16 = 25$，$|z| = 5$。
+另一個有用的規則：$(zw)^* = z^* w^*$、$(z+w)^* = z^* + w^*$——共軛可以「分配」進乘積與和。
+\end{mathnote}
+
+\subsection{直接套用會出什麼問題？}
+
+試著用實數版的內積（對應分量相乘再相加）去算複數向量 $\cSixv{a} = (1, \ii)$ 的長度平方：
+\[
+  \cSixv{a}\cdot\cSixv{a} = 1\times 1 + \ii\times\ii = 1 + \ii^2 = 1 - 1 = 0 .
+\]
+\begin{symlist}
+\cSixv{a} & 一個分量是 $1$ 與 $\ii$ 的複數向量，顯然不是零向量 \\
+\end{symlist}
+\textbf{一個明明不是零的向量，「長度」竟然是 0！}更糟的例子：$\cSixv{b} = (\ii, 0)$ 會得到 $\ii^2 = -1$，長度的平方是負數，
+長度根本不是實數。「長度」這個概念完全崩壞了。
+
+問題出在哪裡？長度的平方應該是「每個分量有多大」的平方和。對複數而言，「有多大」是 $|z|$，而 $|z|^2 = z^*z$，不是 $z^2$。
+所以我們應該把 $a_i a_i$ 換成 $a_i^* a_i$。
+
+\subsection{複數內積的定義}
+
+\begin{definition}[複數內積]
+兩個 $n$ 維複數向量 $\cSixv{a}$、$\cSixv{b}$ 的內積定義為
+\begin{equation}\label{eq:c6-cip}
+  \cSixip{\cSixv{a}}{\cSixv{b}} = a_1^* b_1 + a_2^* b_2 + \cdots + a_n^* b_n = \sum_{i=1}^{n} a_i^* b_i .
+\end{equation}
+\begin{symlist}
+\cSixip{\cSixv{a}}{\cSixv{b}} & $\cSixv{a}$ 與 $\cSixv{b}$ 的複數內積；結果一般是一個\textbf{複數} \\
+a_i^* & $\cSixv{a}$ 的第 $i$ 個分量\textbf{取共軛}；注意只有\textbf{左邊}的向量取共軛 \\
+b_i & $\cSixv{b}$ 的第 $i$ 個分量（不取共軛） \\
+\end{symlist}
+向量的長度（範數）定義為
+\begin{equation}\label{eq:c6-cnorm}
+  \cSixnorm{\cSixv{a}} = \sqrt{\cSixip{\cSixv{a}}{\cSixv{a}}} = \sqrt{|a_1|^2 + |a_2|^2 + \cdots + |a_n|^2} .
+\end{equation}
+\begin{symlist}
+|a_i|^2 & 第 $i$ 個分量的絕對值平方 $= a_i^* a_i$，一定是不小於零的實數 \\
+\end{symlist}
+\end{definition}
+
+現在重算 $\cSixv{a} = (1, \ii)$：$\cSixip{\cSixv{a}}{\cSixv{a}} = 1^*\cdot 1 + \ii^*\cdot\ii = 1 + (-\ii)(\ii) = 1 + 1 = 2$，
+長度 $\sqrt{2}$。合理多了！
+
+\begin{keyidea}[為什麼要取共軛？一句話]
+\textbf{為了讓每個向量和自己的內積（長度平方）一定是正的實數，而且只有零向量的長度是 0。}
+這是「長度」這個概念能夠成立的最低要求。
+如果分量全是實數，取共軛什麼也不改變（實數的共軛是自己），所以複數內積\textbf{包含}了實數內積當作特例。
+\end{keyidea}
+
+\paragraph{一個新的規則：順序有差。}實數內積有 $\cSixv{a}\cdot\cSixv{b} = \cSixv{b}\cdot\cSixv{a}$。但複數內積中，左邊的向量要取共軛、右邊不取，
+所以交換順序時結果會變成共軛：
+\begin{equation}\label{eq:c6-cip-swap}
+  \cSixip{\cSixv{b}}{\cSixv{a}} = \sum_i b_i^* a_i = \sum_i \left(a_i^* b_i\right)^* = \cSixip{\cSixv{a}}{\cSixv{b}}^* .
+\end{equation}
+\begin{symlist}
+\cSixip{\cSixv{a}}{\cSixv{b}}^* & 內積 $\cSixip{\cSixv{a}}{\cSixv{b}}$ 這個複數的共軛 \\
+\end{symlist}
+（中間那一步用到 $(zw)^* = z^*w^*$ 以及 $(a_i^*)^* = a_i$：共軛兩次就回到原樣。）
+另外，把係數拉出內積時也要注意：從\textbf{右邊}拉出來照舊，從\textbf{左邊}拉出來要取共軛：
+\begin{equation}\label{eq:c6-cip-linear}
+  \cSixip{\cSixv{a}}{c\,\cSixv{b}} = c\,\cSixip{\cSixv{a}}{\cSixv{b}}, \qquad
+  \cSixip{c\,\cSixv{a}}{\cSixv{b}} = c^*\cSixip{\cSixv{a}}{\cSixv{b}} .
+\end{equation}
+\begin{symlist}
+c & 任意複數 \\
+c^* & $c$ 的共軛；因為 $\cSixv{a}$ 的每個分量都會被取共軛，乘在它身上的 $c$ 也跟著被取共軛 \\
+\end{symlist}
+
+\begin{keyidea}[小心：數學書與物理書的約定不同]
+本書（以及幾乎所有物理書）的約定是\textbf{左邊取共軛}：$\cSixip{\cSixv{a}}{\cSixv{b}} = \sum a_i^* b_i$。
+許多數學書的約定剛好相反（右邊取共軛）。兩者只是習慣不同，結果互為共軛，但同一本書裡必須前後一致。
+第 7 章的狄拉克符號 $\braket{a}{b}$ 採用的正是本書的約定。
+\end{keyidea}
+
+\begin{example}[計算複數內積]
+$\cSixv{a} = (1+\ii,\ 2)$，$\cSixv{b} = (3,\ \ii)$。求 $\cSixip{\cSixv{a}}{\cSixv{b}}$、$\cSixip{\cSixv{b}}{\cSixv{a}}$ 與 $\cSixnorm{\cSixv{a}}$。
+\begin{solution}
+\textbf{第一步：把左邊向量的分量取共軛。}$\cSixv{a}$ 的分量共軛後是 $(1-\ii,\ 2)$（2 是實數，不變）。
+
+\textbf{第二步：對應相乘再相加。}
+\[
+  \cSixip{\cSixv{a}}{\cSixv{b}} = (1-\ii)(3) + (2)(\ii) = 3 - 3\ii + 2\ii = 3 - \ii .
+\]
+\begin{symlist}
+\cSixv{a},\ \cSixv{b} & 題目給的兩個複數向量 \\
+\end{symlist}
+\textbf{第三步：交換順序。}這次要取共軛的是 $\cSixv{b}$：$(3, -\ii)$。
+\[
+  \cSixip{\cSixv{b}}{\cSixv{a}} = (3)(1+\ii) + (-\ii)(2) = 3 + 3\ii - 2\ii = 3 + \ii .
+\]
+\begin{symlist}
+3+\ii & 正好是 $3-\ii$ 的共軛，符合式~\eqref{eq:c6-cip-swap} \\
+\end{symlist}
+\textbf{第四步：長度。}$\cSixnorm{\cSixv{a}}^2 = |1+\ii|^2 + |2|^2 = (1^2+1^2) + 4 = 6$，所以 $\cSixnorm{\cSixv{a}} = \sqrt{6}\approx 2.45$。
+\end{solution}
+\end{example}
+
+\subsection{複數向量的正交與歸一化}
+
+正交的定義不變：$\cSixip{\cSixv{a}}{\cSixv{b}} = 0$。但複數向量的「垂直」已經無法畫成兩支箭頭，只能靠內積來判斷。
+
+\begin{example}[兩個複數向量正交]
+驗證 $\cSixv{r} = \frac{1}{\sqrt{2}}(1,\ \ii)$ 與 $\cSixv{l} = \frac{1}{\sqrt{2}}(1,\ -\ii)$ 都是單位向量，而且互相正交。
+\begin{solution}
+長度：$\cSixnorm{\cSixv{r}}^2 = \frac{1}{2}\left(|1|^2 + |\ii|^2\right) = \frac{1}{2}(1+1) = 1$；同理 $\cSixnorm{\cSixv{l}}^2 = 1$。
+
+內積（左邊的 $\cSixv{r}$ 取共軛，變成 $\frac{1}{\sqrt{2}}(1, -\ii)$）：
+\[
+  \cSixip{\cSixv{r}}{\cSixv{l}} = \frac{1}{\sqrt{2}}\cdot\frac{1}{\sqrt{2}}\left[\,1\cdot 1 + (-\ii)(-\ii)\,\right] = \frac{1}{2}\left(1 + \ii^2\right) = \frac{1}{2}(1 - 1) = 0 .
+\]
+\begin{symlist}
+\cSixv{r},\ \cSixv{l} & 兩個複數單位向量（下一小節會看到，它們代表右旋與左旋圓偏振光） \\
+\frac{1}{\sqrt{2}} & 歸一化常數，讓向量長度剛好是 1 \\
+\end{symlist}
+所以它們正交。注意：如果\textbf{忘了取共軛}，會算出 $\frac{1}{2}(1 + \ii\cdot(-\ii)) = \frac{1}{2}(1+1) = 1$，得到錯誤的「不正交」結論。
+\end{solution}
+\end{example}
+
+\paragraph{歸一化。}與實數情況一樣，把向量除以它的長度，就得到單位向量。在量子力學中，這一步有非常具體的意義：
+
+\begin{keyidea}[歸一化的量子態：分量的絕對值平方是機率]
+若量子態 $\cSixv{\psi} = (c_1, c_2, \dots, c_n)$ 已經歸一化，即
+\begin{equation}\label{eq:c6-prob-sum}
+  \cSixnorm{\cSixv{\psi}}^2 = |c_1|^2 + |c_2|^2 + \cdots + |c_n|^2 = 1 ,
+\end{equation}
+\begin{symlist}
+c_k & 量子態在第 $k$ 個基底狀態上的振幅（複數） \\
+|c_k|^2 & 測量時得到第 $k$ 個結果的\textbf{機率}（玻恩規則，第 3 章），介於 0 與 1 之間 \\
+\end{symlist}
+那麼每個 $|c_k|^2$ 可以解讀成機率，而且所有機率加起來剛好是 1。
+\textbf{「長度為 1」與「機率總和為 1」是同一句話。}
+\end{keyidea}
+
+\begin{example}[歸一化一個量子態]
+某二態系統的狀態（尚未歸一化）是 $\cSixv{\phi} = (1+\ii,\ 2)$。(a) 把它歸一化；(b) 求測到兩種狀態的機率。
+\begin{solution}
+(a) 前面已算出 $\cSixnorm{\cSixv{\phi}} = \sqrt{6}$，所以歸一化後
+\[
+  \cSixv{\psi} = \frac{\cSixv{\phi}}{\sqrt{6}} = \begin{pmatrix} \frac{1+\ii}{\sqrt{6}} \\[3pt] \frac{2}{\sqrt{6}} \end{pmatrix}.
+\]
+\begin{symlist}
+\cSixv{\phi} & 尚未歸一化的向量（$\phi$ 讀作「fai」） \\
+\cSixv{\psi} & 歸一化後的量子態 \\
+\end{symlist}
+(b) 機率是各分量的絕對值平方：$P_1 = \frac{|1+\ii|^2}{6} = \frac{2}{6} = \frac{1}{3}$，$P_2 = \frac{|2|^2}{6} = \frac{4}{6} = \frac{2}{3}$。
+檢查：$\frac{1}{3} + \frac{2}{3} = 1$ \checkmark。
+\end{solution}
+\end{example}
+
+\subsection{真實的複數向量：光的偏振}
+
+複數向量聽起來很抽象，但其實有一個非常具體、可以在實驗桌上看到的例子：\textbf{光的偏振}。
+
+光是電磁波，它的電場在垂直於前進方向的平面上來回振動，而電場振動的方向就稱為光的\kw{偏振}{polarization}。設光沿 $z$ 方向前進，電場就在 $xy$ 平面上振動，可以用一個 2 維向量描述它的「$x$ 振動多少、$y$ 振動多少」。
+這個向量稱為\kw{瓊斯向量}{Jones vector}：
+\begin{itemize}
+  \item \textbf{水平偏振}：只在 $x$ 方向振動，$\cSixv{h} = (1, 0)$；
+  \item \textbf{垂直偏振}：只在 $y$ 方向振動，$\cSixv{v} = (0, 1)$；
+  \item \textbf{$45^\circ$ 斜偏振}：$x$、$y$ 同步振動，$\frac{1}{\sqrt{2}}(1, 1)$；
+  \item \textbf{圓偏振}：$x$ 與 $y$ 振動的\textbf{相位差 $90^\circ$}（一個到最高點時另一個剛好在中間）。
+        第 2 章說過，相位差 $90^\circ$ 用複數表示就是乘上 $\ee^{\ii\frac{\pi}{2}} = \ii$，所以圓偏振是 $\frac{1}{\sqrt{2}}(1, \ii)$ 或 $\frac{1}{\sqrt{2}}(1, -\ii)$。
+        這時電場的箭頭會在平面上\textbf{轉圈圈}。
+\end{itemize}
+\textbf{分量的虛數單位 $\ii$ 在這裡有具體的物理意義：它代表「慢四分之一個週期」。}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \xs/\title/\vv in {0/{水平 $(1,0)$}/h, 3.6/{垂直 $(0,1)$}/v, 7.2/{斜 $45^\circ$：$\frac{1}{\sqrt2}(1,1)$}/d, 10.8/{圓偏振：$\frac{1}{\sqrt2}(1,\ii)$}/c} {
+    \begin{scope}[xshift=\xs cm]
+      \draw[gray!50, ->] (-1.3,0) -- (1.4,0) node[right, font=\scriptsize, black] {$x$};
+      \draw[gray!50, ->] (0,-1.3) -- (0,1.4) node[above, font=\scriptsize, black] {$y$};
+      \node[anchor=north, align=center] at (0,-1.55) {\title};
+    \end{scope}
+  }
+  % 水平
+  \draw[qmblue, very thick, <->] (-1,0) -- (1,0);
+  % 垂直
+  \draw[qmblue, very thick, <->] (3.6,-1) -- (3.6,1);
+  % 斜
+  \draw[qmblue, very thick, <->] (7.2-0.71,-0.71) -- (7.2+0.71,0.71);
+  % 圓
+  \draw[qmblue, very thick, ->] (10.8,0) ++(0:0.9) arc (0:330:0.9);
+  \draw[qmred, thick, ->] (10.8,0) -- ++(60:0.9);
+  \node[qmred, font=\scriptsize, anchor=west] at (11.35,0.95) {電場};
+\end{tikzpicture}
+\caption{光的四種偏振態。雙箭頭表示電場在這條線上來回振動；圓偏振的電場箭頭（紅）則繞著圓轉動。
+圓偏振的瓊斯向量含有虛數 $\ii$，代表 $y$ 方向的振動比 $x$ 方向慢了四分之一週期。}
+\label{fig:c6-polarization}
+\end{figure}
+
+\paragraph{偏振片與投影。}\kw{偏振片}{polarizer}只讓某個方向的電場通過，例如透光方向與 $x$ 軸成角度 $\theta$ 時，它只讓沿
+$\cSixu{u} = (\cos\theta, \sin\theta)$ 的成分通過。通過的比例等於\textbf{投影的絕對值平方}：
+\begin{equation}\label{eq:c6-malus}
+  \frac{I_{\text{通過}}}{I_{\text{入射}}} = \left|\cSixip{\cSixu{u}}{\cSixv{e}}\right|^2 .
+\end{equation}
+\begin{symlist}
+I_{\text{入射}} & 射到偏振片上的光強度（每秒每平方公尺的能量），單位 \si{W.m^{-2}} \\
+I_{\text{通過}} & 穿過偏振片後的光強度 \\
+\cSixu{u} & 偏振片的透光方向（單位向量） \\
+\cSixv{e} & 入射光的瓊斯向量（已歸一化） \\
+\end{symlist}
+\begin{itemize}
+  \item 水平偏振光 $\cSixv{h}=(1,0)$ 射到角度 $\theta$ 的偏振片：$|\cos\theta\cdot 1 + \sin\theta\cdot 0|^2 = \cos^2\theta$。
+        這就是 1809 年由\kw{馬呂斯}{Étienne-Louis Malus}發現的\kw{馬呂斯定律}{Malus's law}。$\theta = 90^\circ$ 時完全擋住——兩片互相垂直的偏振片疊起來是全黑的。
+  \item 圓偏振光 $\frac{1}{\sqrt{2}}(1,\ii)$ 射到\textbf{任何角度}的偏振片：
+        $\left|\frac{\cos\theta + \ii\sin\theta}{\sqrt{2}}\right|^2 = \frac{\cos^2\theta + \sin^2\theta}{2} = \frac{1}{2}$。
+        不管怎麼轉偏振片，都剛好通過一半——這是實驗上辨認圓偏振光的方法之一。
+\end{itemize}
+
+\begin{physmeaning}[物理意義：偏振就是一個「量子位元」]
+\textbf{1. 單一光子也遵守同樣的數學。}把光減弱到一次只有一個光子，式~\eqref{eq:c6-malus} 的「通過比例」就變成「\textbf{這個光子通過的機率}」。
+一個 $45^\circ$ 偏振的光子遇到水平偏振片，有 $\left|\frac{1}{\sqrt{2}}\right|^2 = \frac{1}{2}$ 的機率通過——\textbf{個別光子的結果是隨機的}，
+只有機率可以預測。這正是第 3 章玻恩規則的一個具體實例：振幅 $=$ 內積，機率 $=$ 振幅的絕對值平方。
+
+\textbf{2. 應用。}
+\begin{itemize}
+  \item \textbf{偏光太陽眼鏡}：水面、路面反射的眩光大多是水平偏振，鏡片只讓垂直偏振通過，把眩光擋掉；
+  \item \textbf{3D 電影眼鏡}：左右眼用不同的圓偏振（右旋、左旋），它們正是兩個\textbf{正交}的複數向量 $\cSixv{r}$、$\cSixv{l}$，所以彼此完全分開；
+        用圓偏振而不用直線偏振，是因為觀眾歪頭時不會串影；
+  \item \textbf{液晶螢幕（LCD）}：每個像素用電壓旋轉液晶分子，改變光的偏振，再用偏振片決定亮暗；
+  \item \textbf{量子密碼 BB84}（第 12 章）：用單一光子的偏振傳送密鑰。
+\end{itemize}
+
+\textbf{3. 與「違反」的對比。}一般燈泡、太陽發出的是\textbf{非偏振光}，是大量隨機偏振的混合，
+它無法用單一個瓊斯向量描述（需要更進階的「密度矩陣」）。
+\end{physmeaning}
+
+\begin{simplebox}[白話版：複數向量就是「帶著時鐘的箭頭」]
+實數向量的每個分量只說「有多少」。複數向量的每個分量說兩件事：「有多少」（絕對值）和「現在走到週期的哪裡」（相位，像時鐘的指針）。
+計算「有多少」的時候，我們不在乎時鐘指在哪裡，所以要用 $z^*z = |z|^2$ 把時鐘的指針「抵消」掉——這就是內積要取共軛的原因。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{矩陣作為線性變換}
+\label{sec:c6-matrix}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+前三節：我們學會了描述向量（分量）、比較向量（內積）。\\
+本節：物理的核心是\textbf{變化}——旋轉一個物體、讓一個量子態隨時間演化、對一個態做測量。
+\textbf{有沒有一種工具，可以描述「把向量變成另一個向量」的規則？}答案是你早就會算、卻可能從沒想過它「在做什麼」的東西：\textbf{矩陣}。
+\end{bridge}
+
+\subsection{複習：矩陣乘上向量}
+
+一個 $2\times 2$ \kw{矩陣}{matrix}是排成 2 列 2 行的四個數字（「列」是橫的，「行」是直的）：
+\[
+  A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}.
+\]
+\begin{symlist}
+A & 矩陣的名字，本書用大寫字母表示矩陣 \\
+a,\ b & 第 1 列（上面那一橫排）的兩個數字 \\
+c,\ d & 第 2 列（下面那一橫排）的兩個數字 \\
+\end{symlist}
+矩陣乘上一個行向量的規則是：\textbf{矩陣的每一列，與向量做「對應相乘再相加」}（也就是與向量做內積）：
+\begin{equation}\label{eq:c6-matvec}
+  A\cSixv{x} = \begin{pmatrix} a & b \\ c & d \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix}
+  = \begin{pmatrix} a x + b y \\ c x + d y \end{pmatrix}.
+\end{equation}
+\begin{symlist}
+\cSixv{x} & 被乘的向量，分量是 $x$、$y$（輸入） \\
+A\cSixv{x} & 乘出來的新向量（輸出） \\
+ax+by & 第 1 列 $(a, b)$ 與 $(x,y)$ 的內積，成為輸出的第 1 個分量 \\
+cx+dy & 第 2 列 $(c, d)$ 與 $(x,y)$ 的內積，成為輸出的第 2 個分量 \\
+\end{symlist}
+例如 $\left(\begin{smallmatrix} 2 & 1 \\ 1 & 3 \end{smallmatrix}\right)\left(\begin{smallmatrix} 1 \\ 2 \end{smallmatrix}\right) = \left(\begin{smallmatrix} 2\cdot1 + 1\cdot2 \\ 1\cdot1 + 3\cdot2 \end{smallmatrix}\right) = \left(\begin{smallmatrix} 4 \\ 7 \end{smallmatrix}\right)$。
+
+這些你都會算。本節的重點是換一個角度\textbf{看}它：
+
+\begin{keyidea}[矩陣是一台機器]
+矩陣 $A$ 是一台「\textbf{吃進一個向量、吐出另一個向量}」的機器：$\cSixv{x} \ \longmapsto\ A\cSixv{x}$。
+就像函數 $f(x) = x^2$ 把數字 3 變成 9，矩陣把向量 $(1,2)$ 變成 $(4,7)$。
+把平面上\textbf{所有}的點都丟進這台機器，整個平面就被「搬動」了一次——這稱為一個\kw{變換}{transformation}。
+\end{keyidea}
+
+\subsection{「線性」是什麼意思？}
+
+矩陣變換有一個特別的性質，稱為\kw{線性}{linearity}：
+\begin{equation}\label{eq:c6-linear}
+  A(\cSixv{x} + \cSixv{y}) = A\cSixv{x} + A\cSixv{y}, \qquad A(c\,\cSixv{x}) = c\,(A\cSixv{x}) .
+\end{equation}
+\begin{symlist}
+\cSixv{x},\ \cSixv{y} & 任意兩個向量 \\
+c & 任意數字 \\
+\end{symlist}
+白話說：\textbf{「先加再變換」和「先變換再加」結果一樣；「先放大再變換」和「先變換再放大」結果一樣。}
+（你可以用式~\eqref{eq:c6-matvec} 直接驗證：每個分量都只是 $x$、$y$ 的一次式，沒有平方、沒有常數項。）
+
+幾何上，線性代表三件事（見圖~\ref{fig:c6-grid}）：
+\begin{enumerate}
+  \item \textbf{原點不動}：$A\cSixv{0} = \cSixv{0}$；
+  \item \textbf{直線還是直線}：格子線變換後不會彎曲；
+  \item \textbf{平行且等距的格子線，變換後仍然平行且等距}：方格子可能變成斜的平行四邊形格子，但不會變成歪七扭八的網。
+\end{enumerate}
+
+\begin{keyidea}[看懂一個矩陣的祕訣：看它的兩行]
+把 $\cSixu{e}_x = (1,0)$ 丟進 $A$：$A\cSixu{e}_x = (a, c)$——正好是 $A$ 的\textbf{第 1 行}。
+把 $\cSixu{e}_y = (0,1)$ 丟進 $A$：$A\cSixu{e}_y = (b, d)$——正好是 $A$ 的\textbf{第 2 行}。
+\begin{center}
+\textbf{矩陣的第 1 行 $=$ $\cSixu{e}_x$ 被搬到哪裡；第 2 行 $=$ $\cSixu{e}_y$ 被搬到哪裡。}
+\end{center}
+由於線性，任何向量 $\cSixv{x} = x\cSixu{e}_x + y\cSixu{e}_y$ 都會被搬到 $x(A\cSixu{e}_x) + y(A\cSixu{e}_y)$：
+\textbf{只要知道兩支基底箭頭去了哪裡，就知道整個平面去了哪裡。}
+\end{keyidea}
+
+% 本章自用：畫出一個 2x2 矩陣如何變換網格與一棟「小房子」
+% 參數：#1 #2 #3 #4 = 矩陣 [[#1,#2],[#3,#4]]；#5 = 標題
+\providecommand{\cSixPanel}[5]{%
+\begin{tikzpicture}[scale=0.85, >=Stealth, baseline={(0,2)}]
+  \begin{scope}
+    \clip (-2,-2) rectangle (2,2);
+    \draw[gray!22] (-2,-2) grid (2,2);
+    \begin{scope}[cm={#1,#3,#2,#4,(0,0)}]
+      \draw[qmteal!55] (-6,-6) grid (6,6);
+      \fill[qmorange!45, draw=qmorange!80!black, thick] (0,0) -- (1,0) -- (1,1) -- (0.5,1.6) -- (0,1) -- cycle;
+      \fill[qmblue!60] (0.6,0.35) rectangle (0.85,0.65);
+    \end{scope}
+  \end{scope}
+  \draw[gray!60] (-2,-2) rectangle (2,2);
+  \draw[qmred, line width=1.5pt, ->] (0,0) -- (#1,#3);
+  \draw[qmblue, line width=1.5pt, ->] (0,0) -- (#2,#4);
+  \node[anchor=north, font=\small, align=center] at (0,-2.1) {#5};
+\end{tikzpicture}}
+
+\begin{figure}[htbp]
+\centering
+\cSixPanel{1}{0}{0}{1}{原本的平面\\$\begin{pmatrix}1&0\\0&1\end{pmatrix}$}\hfill
+\cSixPanel{1.5}{0.5}{0.5}{1}{矩陣 $A$ 變換後\\$\left(\begin{smallmatrix}1.5&0.5\\0.5&1\end{smallmatrix}\right)$}\hfill
+\begin{minipage}[b]{0.3\textwidth}\small
+灰色：原本的方格子。\\
+青綠：變換後的格子。\\
+橘色小房子：被搬到哪裡。\\
+{\color{qmred}紅箭頭}：$\cSixu{e}_x$ 的去處 $=$ 第 1 行。\\
+{\color{qmblue}藍箭頭}：$\cSixu{e}_y$ 的去處 $=$ 第 2 行。\\[2em]
+\end{minipage}
+\caption{線性變換把方格子變成平行四邊形格子。格子線仍然是直的、平行的、等距的，原點不動。
+右圖中紅、藍箭頭分別是 $(1.5, 0.5)$ 與 $(0.5, 1)$，正是矩陣的兩行。}
+\label{fig:c6-grid}
+\end{figure}
+
+\subsection{常見的變換一覽}
+
+有了「看兩行」的祕訣，我們可以\textbf{設計}出想要的變換：只要決定 $\cSixu{e}_x$、$\cSixu{e}_y$ 要去哪裡，把它們當成兩行寫下來就好。
+
+\paragraph{(1) 伸縮。}把 $x$ 方向拉長 $s_x$ 倍、$y$ 方向拉長 $s_y$ 倍：$\cSixu{e}_x \to (s_x, 0)$，$\cSixu{e}_y \to (0, s_y)$，所以
+\begin{equation}\label{eq:c6-stretch}
+  S = \begin{pmatrix} s_x & 0 \\ 0 & s_y \end{pmatrix}.
+\end{equation}
+\begin{symlist}
+S & 伸縮矩陣（Stretch 的 S） \\
+s_x,\ s_y & $x$、$y$ 方向的伸縮倍數；大於 1 拉長、介於 0 和 1 之間壓扁、負數還會翻面 \\
+\end{symlist}
+只有對角線上有數字、其他都是 0 的矩陣稱為\kw{對角矩陣}{diagonal matrix}。對角矩陣就是「各方向各自伸縮」，是最簡單的矩陣。
+
+\paragraph{(2) 旋轉。}把整個平面逆時針轉 $\theta$ 角。$\cSixu{e}_x = (1,0)$ 轉 $\theta$ 後到達 $(\cos\theta, \sin\theta)$；
+$\cSixu{e}_y = (0,1)$ 本來就比 $\cSixu{e}_x$ 多轉 $90^\circ$，轉完後在 $\theta + 90^\circ$ 的方向，也就是 $(\cos(\theta+90^\circ), \sin(\theta+90^\circ)) = (-\sin\theta, \cos\theta)$。
+把兩者當成兩行：
+\begin{equation}\label{eq:c6-rotation}
+  R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}.
+\end{equation}
+\begin{symlist}
+R(\theta) & 逆時針旋轉 $\theta$ 角的\kw{旋轉矩陣}{rotation matrix} \\
+\theta & 旋轉角度；正值為逆時針，負值為順時針 \\
+\end{symlist}
+例如轉 $90^\circ$：$\cos 90^\circ = 0$、$\sin 90^\circ = 1$，$R(90^\circ) = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$，
+把 $(3,1)$ 變成 $(0\cdot3 - 1\cdot1,\ 1\cdot3 + 0\cdot1) = (-1, 3)$。檢查：$(3,1)\cdot(-1,3) = 0$，確實轉了直角；長度都是 $\sqrt{10}$，沒有變。
+
+\paragraph{(3) 剪切。}想像一疊撲克牌，把上面的牌往右推，越上面推得越多：$\cSixu{e}_x$ 不動，$\cSixu{e}_y$ 被推到 $(k, 1)$：
+\begin{equation}\label{eq:c6-shear}
+  H_k = \begin{pmatrix} 1 & k \\ 0 & 1 \end{pmatrix}.
+\end{equation}
+\begin{symlist}
+H_k & 水平方向的\kw{剪切}{shear}矩陣 \\
+k & 剪切的程度：高度每增加 1，就往右偏移 $k$ \\
+\end{symlist}
+
+\paragraph{(4) 鏡射。}以 $x$ 軸為鏡子，上下翻面：$\cSixu{e}_x$ 不動，$\cSixu{e}_y \to (0,-1)$，矩陣為 $\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$。
+
+\paragraph{(5) 投影。}把每個點垂直「壓」到 $x$ 軸上（取影子）：$\cSixu{e}_x$ 不動，$\cSixu{e}_y \to (0,0)$，矩陣為 $\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$。
+整個平面被壓扁成一條線。
+
+\begin{figure}[htbp]
+\centering
+\cSixPanel{2}{0}{0}{0.5}{(1) 伸縮\\$\begin{pmatrix}2&0\\0&0.5\end{pmatrix}$}\hfill
+\cSixPanel{0.866}{-0.5}{0.5}{0.866}{(2) 旋轉 $30^\circ$\\$\begin{pmatrix}0.87&-0.5\\0.5&0.87\end{pmatrix}$}\hfill
+\cSixPanel{1}{1}{0}{1}{(3) 剪切\\$\begin{pmatrix}1&1\\0&1\end{pmatrix}$}
+
+\medskip
+\cSixPanel{1}{0}{0}{-1}{(4) 鏡射\\$\begin{pmatrix}1&0\\0&-1\end{pmatrix}$}\hfill
+\cSixPanel{1}{0}{0}{0.001}{(5) 投影到 $x$ 軸\\$\begin{pmatrix}1&0\\0&0\end{pmatrix}$}\hfill
+\cSixPanel{0}{-1}{1}{0}{旋轉 $90^\circ$\\$\begin{pmatrix}0&-1\\1&0\end{pmatrix}$}
+\caption{六種常見的線性變換作用在小房子與方格子上。紅箭頭是 $\cSixu{e}_x$ 的去處（矩陣第 1 行），藍箭頭是 $\cSixu{e}_y$ 的去處（第 2 行）。
+鏡射後房子的窗戶仍在右邊、但屋頂朝下——房子「翻面」了；投影把整個平面壓成一條線（圖中房子被壓成 $x$ 軸上的一條線段，$\cSixu{e}_y$ 的藍箭頭縮成一點）。}
+\label{fig:c6-transforms}
+\end{figure}
+
+\begin{example}[電腦遊戲中的旋轉]
+遊戲中一架飛機的機頭位於 $(2, 0)$（以飛機中心為原點，單位公尺）。玩家讓飛機逆時針轉 $30^\circ$，機頭的新位置在哪裡？
+\begin{solution}
+套用式~\eqref{eq:c6-rotation}，$\cos30^\circ = \frac{\sqrt{3}}{2}\approx 0.866$，$\sin30^\circ = \frac{1}{2}$：
+\[
+  R(30^\circ)\begin{pmatrix} 2 \\ 0 \end{pmatrix} = \begin{pmatrix} 0.866\times 2 - 0.5\times 0 \\ 0.5\times 2 + 0.866\times 0 \end{pmatrix}
+  = \begin{pmatrix} 1.73 \\ 1.00 \end{pmatrix}.
+\]
+\begin{symlist}
+R(30^\circ) & 逆時針轉 $30^\circ$ 的旋轉矩陣 \\
+(2,0) & 旋轉前機頭的位置 \\
+\end{symlist}
+檢查：$\sqrt{1.73^2 + 1^2} \approx 2.00$，距離中心仍是 2 m；方向 $\tan^{-1}\frac{1}{1.73} = 30^\circ$ \checkmark。
+遊戲中一架飛機的模型可能有上萬個頂點，每一格畫面都要對每個頂點做一次這樣的矩陣乘法——
+顯示卡（GPU）的核心工作，就是每秒做數十億次矩陣乘法。
+\end{solution}
+\end{example}
+
+\subsection{行列式：面積被放大幾倍}
+
+看圖~\ref{fig:c6-transforms}，每個變換都會把「單位正方形」（由 $\cSixu{e}_x$、$\cSixu{e}_y$ 圍成、面積 1 的小正方形）變成一個平行四邊形。
+這個平行四邊形的面積，告訴我們變換把所有面積放大了幾倍。
+
+\begin{definition}[行列式]
+$2\times2$ 矩陣的\kw{行列式}{determinant}定義為
+\begin{equation}\label{eq:c6-det}
+  \det A = \det\begin{pmatrix} a & b \\ c & d \end{pmatrix} = ad - bc .
+\end{equation}
+\begin{symlist}
+\det A & 矩陣 $A$ 的行列式，是一個數字；det 是 determinant 的縮寫 \\
+ad & 主對角線（左上到右下）兩數相乘 \\
+bc & 副對角線（右上到左下）兩數相乘 \\
+\end{symlist}
+它的幾何意義是：\textbf{變換後的面積 $=$ 原本的面積 $\times |\det A|$}。若 $\det A < 0$，表示平面被「翻面」了（像鏡射）。
+\end{definition}
+
+\paragraph{為什麼是 $ad - bc$？（2 維的簡單驗證）}單位正方形被變成以 $(a,c)$ 與 $(b,d)$ 為兩邊的平行四邊形。
+用「大長方形減去四周的三角形與小長方形」可以算出它的面積是 $ad - bc$（見圖~\ref{fig:c6-det}，以 $a,b,c,d$ 皆為正、且 $(a,c)$ 在 $(b,d)$ 右下方為例）：
+\[
+  (a+b)(c+d) - 2\cdot\frac{1}{2}ac - 2\cdot\frac{1}{2}bd - 2bc = ac + ad + bc + bd - ac - bd - 2bc = ad - bc .
+\]
+\begin{symlist}
+(a+b)(c+d) & 包住整個平行四邊形的大長方形面積 \\
+\frac{1}{2}ac & 兩個以 $a$、$c$ 為兩股的直角三角形之一 \\
+\frac{1}{2}bd & 兩個以 $b$、$d$ 為兩股的直角三角形之一 \\
+bc & 兩個角落小長方形之一 \\
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.3, font=\small]
+  % a=2, c=0.5, b=1, d=1.5
+  \draw[gray!60] (0,0) rectangle (3,2);
+  \fill[qmteal!25] (0,0) -- (2,0.5) -- (3,2) -- (1,1.5) -- cycle;
+  \draw[qmteal!80!black, thick] (0,0) -- (2,0.5) -- (3,2) -- (1,1.5) -- cycle;
+  \fill[qmgray!15] (0,0) -- (2,0) -- (2,0.5) -- cycle;
+  \fill[qmgray!15] (1,2) -- (3,2) -- (1,1.5) -- cycle;
+  \fill[qmgray!15] (0,0) -- (0,1.5) -- (1,1.5) -- cycle;
+  \fill[qmgray!15] (3,2) -- (3,0.5) -- (2,0.5) -- cycle;
+  \fill[qmorange!20] (2,0) rectangle (3,0.5);
+  \fill[qmorange!20] (0,1.5) rectangle (1,2);
+  \draw[qmred, very thick, ->] (0,0) -- (2,0.5);
+  \draw[qmblue, very thick, ->] (0,0) -- (1,1.5);
+  \node[qmred, anchor=north] at (1.5,0.0) {$(a,c)$};
+  \node[qmblue, anchor=east] at (0,0.9) {$(b,d)$};
+  \node at (1.5,1.0) {$ad-bc$};
+  \node[font=\scriptsize] at (2.5,0.25) {$bc$};
+  \node[font=\scriptsize] at (0.5,1.75) {$bc$};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}] (0,-0.45) -- (3,-0.45) node[midway, below=4pt] {$a+b$};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}] (3.1,0) -- (3.1,2) node[midway, right=4pt] {$c+d$};
+  % 右側：單位正方形
+  \begin{scope}[xshift=-3.2cm]
+    \fill[qmteal!25, draw=qmteal!80!black, thick] (0,0) rectangle (1,1);
+    \draw[qmred, very thick, ->] (0,0) -- (1,0);
+    \draw[qmblue, very thick, ->] (0,0) -- (0,1);
+    \node at (0.5,0.5) {1};
+    \node[anchor=north, align=center] at (0.5,-0.2) {單位正方形\\面積 $=1$};
+    \draw[->, thick] (1.4,0.5) -- node[above] {$A$} (2.6,0.5);
+  \end{scope}
+\end{tikzpicture}
+\caption{行列式是面積的放大倍數。圖中 $a=2$、$c=0.5$、$b=1$、$d=1.5$：
+平行四邊形（青綠）的面積 $=$ 大長方形 $-$ 四個灰色三角形 $-$ 兩個橘色小長方形 $= ad - bc = 3 - 0.5 = 2.5$。}
+\label{fig:c6-det}
+\end{figure}
+
+幾個例子：伸縮 $\left(\begin{smallmatrix} 2 & 0 \\ 0 & 0.5 \end{smallmatrix}\right)$ 的行列式是 $1$（一邊拉長兩倍、一邊壓成一半，面積不變）；
+旋轉矩陣的行列式是 $\cos^2\theta + \sin^2\theta = 1$（轉動不改變面積）；剪切是 $1\cdot1 - k\cdot 0 = 1$（撲克牌推歪了，總面積不變）；
+鏡射是 $-1$（面積不變但翻面）；投影是 $0$（整個平面被壓成一條線，面積變成 0）。
+
+\begin{keyidea}[行列式為零的意義——下一節的關鍵]
+$\det A = 0$ 代表變換把平面\textbf{壓扁}成一條線（或一個點）。
+既然整個平面被壓到一條線上，必定有\textbf{某個不是零的向量被壓成了零向量}（沿著被壓扁的那個方向）。
+反過來，若有非零向量 $\cSixv{v}$ 使 $A\cSixv{v} = \cSixv{0}$，那麼 $\det A = 0$。
+\begin{center}
+\textbf{有非零向量被 $A$ 變成零 $\iff$ $\det A = 0$。}
+\end{center}
+（符號 $\iff$ 讀作「若且唯若」，意思是兩句話互相保證、同真同假。）下一節求本徵值時，會直接用到這句話。
+\end{keyidea}
+
+\subsection{矩陣相乘＝連續做兩次變換}
+
+先做變換 $B$，再做變換 $A$，總效果是什麼？對任一向量 $\cSixv{x}$，先得到 $B\cSixv{x}$，再把它丟進 $A$ 得到 $A(B\cSixv{x})$。
+這個「先 $B$ 後 $A$」的總變換，就是\textbf{矩陣乘積 $AB$}：
+\begin{equation}\label{eq:c6-compose}
+  (AB)\cSixv{x} = A(B\cSixv{x}) .
+\end{equation}
+\begin{symlist}
+B & 先做的變換 \\
+A & 後做的變換 \\
+AB & 兩個矩陣的乘積；\textbf{注意讀法由右向左}：最靠近 $\cSixv{x}$ 的 $B$ 先作用 \\
+\end{symlist}
+這正是你學過的矩陣乘法規則的由來：乘積 $AB$ 的第 $j$ 行，就是「$B$ 的第 $j$ 行（$\cSixu{e}_j$ 先被 $B$ 搬到的位置）再被 $A$ 搬一次」。
+所以矩陣乘法的規則不是隨便規定的，它就是「連續做兩次變換」的記帳方式。
+
+\begin{example}[兩次旋轉]
+驗證先轉 $60^\circ$ 再轉 $30^\circ$ 等於轉 $90^\circ$：$R(30^\circ)R(60^\circ) = R(90^\circ)$。
+\begin{solution}
+$R(30^\circ) = \begin{pmatrix} \frac{\sqrt3}{2} & -\frac12 \\ \frac12 & \frac{\sqrt3}{2} \end{pmatrix}$，
+$R(60^\circ) = \begin{pmatrix} \frac12 & -\frac{\sqrt3}{2} \\ \frac{\sqrt3}{2} & \frac12 \end{pmatrix}$。用「列乘行」的規則：
+\[
+  R(30^\circ)R(60^\circ) =
+  \begin{pmatrix}
+    \frac{\sqrt3}{2}\cdot\frac12 - \frac12\cdot\frac{\sqrt3}{2} & -\frac{\sqrt3}{2}\cdot\frac{\sqrt3}{2} - \frac12\cdot\frac12 \\[4pt]
+    \frac12\cdot\frac12 + \frac{\sqrt3}{2}\cdot\frac{\sqrt3}{2} & -\frac12\cdot\frac{\sqrt3}{2} + \frac{\sqrt3}{2}\cdot\frac12
+  \end{pmatrix}
+  = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} = R(90^\circ).
+\]
+\begin{symlist}
+R(\theta) & 逆時針旋轉 $\theta$ 的矩陣（式~\eqref{eq:c6-rotation}） \\
+\end{symlist}
+一般而言 $R(\alpha)R(\beta) = R(\alpha+\beta)$，展開後正好就是三角函數的和角公式。
+\textbf{和角公式其實就是「轉兩次等於轉一次大的」。}
+\end{solution}
+\end{example}
+
+\subsection{順序很重要：$AB \neq BA$}
+
+普通數字相乘可以交換：$2\times 3 = 3\times 2$。但矩陣\textbf{一般不能交換}。這不是數學家的刁難，而是現實世界的性質：
+\textbf{先穿襪子再穿鞋，和先穿鞋再穿襪子，結果完全不同。}
+
+\begin{example}[旋轉與剪切不能交換]
+$R = R(90^\circ) = \left(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\right)$（逆時針轉 $90^\circ$），$H = \left(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\right)$（剪切）。求 $RH$ 與 $HR$。
+\begin{solution}
+\[
+  RH = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}
+     = \begin{pmatrix} 0\cdot1 + (-1)\cdot0 & 0\cdot1 + (-1)\cdot1 \\ 1\cdot1 + 0\cdot0 & 1\cdot1 + 0\cdot1 \end{pmatrix}
+     = \begin{pmatrix} 0 & -1 \\ 1 & 1 \end{pmatrix},
+\]
+\begin{symlist}
+RH & 旋轉 $R$ 與剪切 $H$ 的乘積（先 $H$ 後 $R$） \\
+\end{symlist}
+\[
+  HR = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}
+     = \begin{pmatrix} 1\cdot0 + 1\cdot1 & 1\cdot(-1) + 1\cdot0 \\ 0\cdot0 + 1\cdot1 & 0\cdot(-1) + 1\cdot0 \end{pmatrix}
+     = \begin{pmatrix} 1 & -1 \\ 1 & 0 \end{pmatrix}.
+\]
+\begin{symlist}
+RH & 先剪切 $H$、再旋轉 $R$（由右向左讀） \\
+HR & 先旋轉 $R$、再剪切 $H$ \\
+\end{symlist}
+兩者不同！看 $\cSixu{e}_x$ 的去處（第 1 行）：$RH$ 把它送到 $(0,1)$，$HR$ 把它送到 $(1,1)$。圖~\ref{fig:c6-noncommute} 畫出了兩種順序的結果。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\cSixPanel{1}{0}{0}{1}{原本}\hfill
+\cSixPanel{0}{-1}{1}{1}{先剪切、再轉 $90^\circ$\\$RH = \begin{pmatrix}0&-1\\1&1\end{pmatrix}$}\hfill
+\cSixPanel{1}{-1}{1}{0}{先轉 $90^\circ$、再剪切\\$HR = \left(\begin{smallmatrix}1&-1\\1&0\end{smallmatrix}\right)$}
+\caption{順序不同，結果不同。中：房子先被推歪、再整個轉 $90^\circ$；右：房子先轉 $90^\circ$（躺下）、再被水平推歪。
+兩棟房子的形狀與方向明顯不同，所以 $RH \neq HR$。}
+\label{fig:c6-noncommute}
+\end{figure}
+
+\begin{simplebox}[白話版：日常生活中的「不可交換」]
+\begin{itemize}
+  \item 拿起一本書，先繞「左右」軸翻 $90^\circ$、再繞「前後」軸轉 $90^\circ$；把書放回原位，換個順序再做一次——書最後的朝向會不一樣。（請真的拿一本書試試！）
+  \item 煮菜時「先加鹽再煮」與「先煮再加鹽」味道不同；洗衣服「先洗再烘」與「先烘再洗」結果也不同。
+  \item 在城市裡「往北走一條街再右轉」與「右轉再往北走」，大多數情況下到達的地方不同。
+\end{itemize}
+普通數字的乘法只是「放大縮小」，放大 2 倍再 3 倍和 3 倍再 2 倍一樣；
+但矩陣可以\textbf{轉動、推歪、翻面}，這些動作的順序就有差了。
+\end{simplebox}
+
+\begin{physmeaning}[物理意義：不可交換是量子力學的心臟]
+\textbf{1. 為什麼重要？}第 7 章會看到，量子力學中每個可觀測量（位置、動量、能量、自旋……）都對應一個矩陣（或更一般的「算符」）。
+兩個量\textbf{能否同時被精確知道}，取決於它們的矩陣\textbf{能否交換}。位置與動量的算符不能交換，
+結果就是海森堡的不確定性原理 $\sigma_x\sigma_p \geq \frac{\hbar}{2}$。
+例如描述電子自旋的兩個矩陣（第 11 章的泡利矩陣）
+$X = \left(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\right)$、$Z = \left(\begin{smallmatrix} 1 & 0 \\ 0 & -1 \end{smallmatrix}\right)$ 滿足 $XZ = -ZX$，
+因此自旋的 $x$ 分量與 $z$ 分量不能同時確定。
+
+\textbf{2. 可以交換的例子：}兩個對角矩陣（各方向各自伸縮）一定可以交換；同一平面上的兩次旋轉也可以交換，
+因為 $R(\alpha)R(\beta) = R(\alpha+\beta) = R(\beta)R(\alpha)$。
+\textbf{不能交換的例子：}三維空間中繞不同軸的旋轉、旋轉與剪切、大部分一般的矩陣。
+
+\textbf{3. 應用：}機器人手臂與無人機的姿態控制必須嚴格按照旋轉順序計算；
+3D 動畫軟體中「先縮放、再旋轉、最後平移」的順序錯了，模型就會飛到奇怪的地方。
+\end{physmeaning}
+
+\subsection{單位矩陣與反矩陣}
+
+「什麼都不做」的變換把每個向量送回自己，它的兩行就是 $\cSixu{e}_x$、$\cSixu{e}_y$ 本身：
+\begin{equation}\label{eq:c6-identity}
+  I = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \qquad I\cSixv{x} = \cSixv{x} .
+\end{equation}
+\begin{symlist}
+I & \kw{單位矩陣}{identity matrix}，相當於數字 1 \\
+\end{symlist}
+若 $AB = BA = I$，就說 $B$ 是 $A$ 的\kw{反矩陣}{inverse matrix}，記作 $A^{-1}$——它把 $A$ 做的事「復原」。
+例如 $R(\theta)^{-1} = R(-\theta)$（轉回去）。$\det A = 0$ 的矩陣沒有反矩陣：平面已經被壓扁成一條線，
+線上的一點原本來自許多不同的點，無法知道要把它送回哪裡——就像看影子無法還原立體的形狀。
+
+\conceptcard{線性變換}{linear transformation}
+{一個把向量變成向量的規則，滿足「先加再變 $=$ 先變再加」「先放大再變 $=$ 先變再放大」。
+ 在選定基底後，每個線性變換都可以用一個矩陣表示，矩陣的各行就是各基底向量變換後的位置。}
+{逆時針轉 $90^\circ$ 的矩陣 $\left(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\right)$ 把 $(3,1)$ 變成 $(-1,3)$；
+ 剪切 $\left(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\right)$ 把正方形推成平行四邊形，面積不變。}
+{電腦繪圖與遊戲（旋轉、縮放模型）；影像處理（把歪斜拍攝的文件「拉正」）；
+ 機器人運動學；衛星姿態控制；量子電腦的每一個「邏輯閘」都是一個作用在量子態上的矩陣。}
+{矩陣就像一台\textbf{影印機的設定}：放大 150\%、旋轉、變形……設定好之後，
+ 不管放進去的是哪一張圖（哪一個向量），都照同一套規則處理。}
+
+% ------------------------------------------------------------
+\clearpage
+\section{本徵值與本徵向量}
+\label{sec:c6-eigen}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節：矩陣是一台把向量搬來搬去的機器，大部分向量被它\textbf{轉了方向}。\\
+本節：\textbf{有沒有某些特殊的向量，經過這台機器之後方向完全不變，只被拉長或縮短？}
+如果有，它們就是這台機器的「本性」所在。第 4 章的定態方程 $\hat{H}\psi = E\psi$ 正是在找這種特殊的「向量」。
+\end{bridge}
+
+\subsection{從一個例子開始：大部分向量都會轉向}
+
+看矩陣 $A = \left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$。把幾個向量丟進去：
+\begin{align*}
+  A\begin{pmatrix} 1 \\ 0 \end{pmatrix} &= \begin{pmatrix} 2 \\ 1 \end{pmatrix} && \text{方向變了（從水平轉向上方）}, \\
+  A\begin{pmatrix} 0 \\ 1 \end{pmatrix} &= \begin{pmatrix} 1 \\ 2 \end{pmatrix} && \text{方向變了}, \\
+  A\begin{pmatrix} 1 \\ 1 \end{pmatrix} &= \begin{pmatrix} 3 \\ 3 \end{pmatrix} = 3\begin{pmatrix} 1 \\ 1 \end{pmatrix} && \text{方向\textbf{沒變}，只拉長 3 倍！} \\
+  A\begin{pmatrix} 1 \\ -1 \end{pmatrix} &= \begin{pmatrix} 1 \\ -1 \end{pmatrix} = 1\begin{pmatrix} 1 \\ -1 \end{pmatrix} && \text{方向\textbf{沒變}，長度也沒變（乘 1）！}
+\end{align*}
+\begin{symlist}
+A & 本小節的示範矩陣 $\left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$ \\
+\end{symlist}
+圖~\ref{fig:c6-eigen-circle} 把單位圓上的許多向量都丟進 $A$：圓被拉成一個橢圓，幾乎每支箭頭都被轉了一下，
+\textbf{只有沿著 $45^\circ$ 和 $135^\circ$ 兩條直線的箭頭，方向保持不變}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.95, font=\small]
+  % 左：單位圓上的向量
+  \begin{scope}
+    \draw[gray!50, ->] (-3.3,0) -- (3.4,0) node[right] {$x$};
+    \draw[gray!50, ->] (0,-3.3) -- (0,3.4) node[above] {$y$};
+    \draw[gray!60, dashed] (0,0) circle (1.4);
+    \foreach \ang/\col in {0/qmblue, 30/qmteal, 60/qmgreen, 90/qmpurple, 120/qmorange, 150/qmgray} {
+      \draw[\col, thick, ->] (0,0) -- (\ang:1.4);
+    }
+    \draw[qmred, line width=2pt, ->] (0,0) -- (45:1.4);
+    \draw[qmred!60!black, line width=2pt, ->] (0,0) -- (-45:1.4);
+    \draw[qmred!40, dashed] (-135:3.2) -- (45:3.2);
+    \draw[qmred!40, dashed] (135:3.2) -- (-45:3.2);
+    \node[anchor=north, align=center] at (0,-3.4) {變換前：單位圓上的向量};
+  \end{scope}
+  % 右：變換後
+  \begin{scope}[xshift=8.2cm]
+    \draw[gray!50, ->] (-3.3,0) -- (3.4,0) node[right] {$x$};
+    \draw[gray!50, ->] (0,-3.3) -- (0,3.4) node[above] {$y$};
+    \draw[gray!60, dashed, rotate=45] (0,0) ellipse ({3*1.4*0.72} and {1*1.4*0.72});
+    \foreach \ang/\col in {0/qmblue, 30/qmteal, 60/qmgreen, 90/qmpurple, 120/qmorange, 150/qmgray} {
+      \draw[\col, thick, ->] (0,0) -- ({0.72*1.4*(2*cos(\ang)+sin(\ang))},{0.72*1.4*(cos(\ang)+2*sin(\ang))});
+    }
+    \draw[qmred, line width=2pt, ->] (0,0) -- (45:{3*1.4*0.72});
+    \draw[qmred!60!black, line width=2pt, ->] (0,0) -- (-45:{1.4*0.72});
+    \draw[qmred!40, dashed] (-135:3.2) -- (45:3.2);
+    \draw[qmred!40, dashed] (135:3.2) -- (-45:3.2);
+    \node[qmred, anchor=west] at (45:3.1) {$\times 3$};
+    \node[qmred!60!black, anchor=north west] at (-45:1.1) {$\times 1$};
+    \node[anchor=north, align=center] at (0,-3.4) {變換後：圓變成橢圓（右圖縮小 0.72 倍以便放入版面）};
+  \end{scope}
+  \draw[->, very thick] (3.7,1.8) -- node[above] {乘上 $A$} (4.7,1.8);
+\end{tikzpicture}
+\caption{矩陣 $A = \left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$ 對單位圓上各向量的作用。同一種顏色代表同一支向量變換前後的樣子。
+藍、青、綠、紫、橘、灰六支箭頭都被轉了方向；只有兩支紅色箭頭（沿著兩條紅色虛線）方向不變：
+$45^\circ$ 方向被拉長 3 倍，$-45^\circ$ 方向長度不變。這兩個特殊方向就是 $A$ 的本徵向量方向。}
+\label{fig:c6-eigen-circle}
+\end{figure}
+
+\subsection{定義}
+
+\begin{definition}[本徵值與本徵向量]
+對一個方陣 $A$，若有一個\textbf{非零}向量 $\cSixv{v}$ 和一個數字 $\lambda$ 滿足
+\begin{equation}\label{eq:c6-eigen}
+  A\cSixv{v} = \lambda\cSixv{v} ,
+\end{equation}
+\begin{symlist}
+A & 一個 $n\times n$ 的方陣（列數與行數相同，輸入與輸出的維度一樣） \\
+\cSixv{v} & \kw{本徵向量}{eigenvector}：經過 $A$ 之後方向不變（或剛好反向）的非零向量 \\
+\lambda & \kw{本徵值}{eigenvalue}：$\cSixv{v}$ 被拉長的倍數；$\lambda$ 是希臘字母 lambda，讀作「藍布達」；可以是正、負、零，甚至複數 \\
+\end{symlist}
+就稱 $\lambda$ 是 $A$ 的本徵值，$\cSixv{v}$ 是對應於 $\lambda$ 的本徵向量。式~\eqref{eq:c6-eigen} 稱為\kw{本徵值方程}{eigenvalue equation}。
+\end{definition}
+
+名稱中的「本徵」來自德文 \textit{eigen}，意思是「自己的、固有的」。本徵向量就是矩陣「自己的」方向，
+本徵值是這個方向上「固有的」伸縮倍數。台灣的數學課本也常譯作\textbf{特徵值}、\textbf{特徵向量}，意思完全相同。
+
+幾點說明：
+\begin{itemize}
+  \item \textbf{為什麼要求非零？}因為 $A\cSixv{0} = \cSixv{0} = \lambda\cSixv{0}$ 對任何 $\lambda$ 都成立，零向量沒有提供任何資訊。
+  \item \textbf{本徵向量的長度不重要。}若 $\cSixv{v}$ 是本徵向量，那麼 $2\cSixv{v}$、$-5\cSixv{v}$ 也都是（同一個本徵值）：
+        $A(c\cSixv{v}) = cA\cSixv{v} = c\lambda\cSixv{v} = \lambda(c\cSixv{v})$。真正重要的是\textbf{方向}（那條直線），
+        所以我們常把本徵向量歸一化成長度 1。
+  \item \textbf{$\lambda$ 的各種情形：}$\lambda > 1$ 拉長；$0<\lambda<1$ 縮短；$\lambda = 1$ 完全不變；$\lambda < 0$ 反向；$\lambda = 0$ 被壓成零向量。
+\end{itemize}
+
+\begin{simplebox}[白話版：本徵向量是「只被推、不被扭」的方向]
+想像你用手揉一團麵團（矩陣變換）：大部分方向的麵團紋路被揉歪了，但總有一些方向，麵團只是\textbf{沿著那個方向被拉長或壓扁}，沒有被扭轉。
+這些方向就是本徵向量，拉長的倍數就是本徵值。
+又像是一個轉動的地球儀：幾乎每個點都在繞圈移動，只有\textbf{轉軸}上的點原地不動——轉軸就是旋轉的本徵向量，本徵值是 1。
+\end{simplebox}
+
+\subsection{怎麼求本徵值？特徵方程}
+
+要找本徵向量，不能每個方向都試一次。我們需要一套系統的方法。以下一步一步推導。
+
+\paragraph{第一步：把方程移項。}式~\eqref{eq:c6-eigen} 右邊的 $\lambda\cSixv{v}$ 可以寫成 $\lambda I\cSixv{v}$（$I$ 是單位矩陣，乘上它什麼都不變），
+這樣兩邊都是「矩陣乘向量」，就可以合併：
+\begin{equation}\label{eq:c6-eigen-shift}
+  A\cSixv{v} - \lambda I\cSixv{v} = \cSixv{0} \qquad\Longrightarrow\qquad (A - \lambda I)\,\cSixv{v} = \cSixv{0} .
+\end{equation}
+\begin{symlist}
+I & 單位矩陣（式~\eqref{eq:c6-identity}） \\
+A - \lambda I & 把 $A$ 的\textbf{對角線}上每個數都減去 $\lambda$ 得到的新矩陣 \\
+\cSixv{0} & 零向量（所有分量都是 0） \\
+\end{symlist}
+（為什麼要寫成 $\lambda I$？因為「矩陣減去數字」沒有定義，但「矩陣減去矩陣」有。$\lambda I = \left(\begin{smallmatrix} \lambda & 0 \\ 0 & \lambda \end{smallmatrix}\right)$。）
+
+\paragraph{第二步：用上一節的「壓扁」判別法。}式~\eqref{eq:c6-eigen-shift} 說：矩陣 $A - \lambda I$ 把一個\textbf{非零}向量 $\cSixv{v}$ 壓成了零向量。
+上一節的重點框說過，這件事發生\textbf{若且唯若}行列式為零。所以：
+
+\begin{keyidea}[特徵方程]
+$\lambda$ 是 $A$ 的本徵值 $\iff$
+\begin{equation}\label{eq:c6-char}
+  \det(A - \lambda I) = 0 .
+\end{equation}
+\begin{symlist}
+\det(A - \lambda I) & 矩陣 $A - \lambda I$ 的行列式，展開後是 $\lambda$ 的多項式，稱為\kw{特徵多項式}{characteristic polynomial} \\
+\lambda & 未知數：我們要解出讓行列式等於零的 $\lambda$ \\
+\end{symlist}
+這條方程稱為\kw{特徵方程}{characteristic equation}。它的妙處是：\textbf{未知的向量 $\cSixv{v}$ 消失了}，只剩下一個關於數字 $\lambda$ 的方程。
+\end{keyidea}
+
+\paragraph{第三步：$2\times 2$ 的情形展開。}對 $A = \left(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\right)$，
+\[
+  \det\begin{pmatrix} a - \lambda & b \\ c & d - \lambda \end{pmatrix} = (a-\lambda)(d-\lambda) - bc = \lambda^2 - (a+d)\lambda + (ad - bc) = 0 .
+\]
+\begin{symlist}
+a-\lambda,\ d-\lambda & 對角線各減去 $\lambda$ 後的元素 \\
+b,\ c & 非對角線的元素（不變） \\
+\end{symlist}
+這是一個一元二次方程。兩個係數有名字：
+\begin{equation}\label{eq:c6-char2}
+  \lambda^2 - (\operatorname{tr}A)\,\lambda + \det A = 0, \qquad \operatorname{tr}A = a + d .
+\end{equation}
+\begin{symlist}
+\operatorname{tr}A & 矩陣的\kw{跡}{trace}：對角線元素的和；tr 是 trace 的縮寫 \\
+\det A & 矩陣的行列式 $ad-bc$（式~\eqref{eq:c6-det}） \\
+\end{symlist}
+用高中學過的公式解（根與係數關係）立刻得到兩個有用的檢查：
+\begin{equation}\label{eq:c6-trace-det}
+  \lambda_1 + \lambda_2 = \operatorname{tr}A, \qquad \lambda_1\lambda_2 = \det A .
+\end{equation}
+\begin{symlist}
+\lambda_1,\ \lambda_2 & 特徵方程的兩個根，也就是 $A$ 的兩個本徵值 \\
+\end{symlist}
+\textbf{本徵值的和等於對角線的和，本徵值的積等於行列式。}算完一定要用這兩條檢查。
+
+\paragraph{第四步：求本徵向量。}每解出一個 $\lambda$，就把它代回 $(A-\lambda I)\cSixv{v} = \cSixv{0}$，解出 $\cSixv{v}$ 的方向。
+因為 $\det(A-\lambda I) = 0$，兩條方程其實是同一條（互相成比例），只能決定分量的\textbf{比例}——這正好符合「本徵向量只有方向重要」。
+
+\begin{keyidea}[求 $2\times2$ 矩陣本徵值與本徵向量的四個步驟]
+\begin{enumerate}
+  \item 寫出 $A - \lambda I$（對角線減 $\lambda$）；
+  \item 令行列式 $= 0$，得到 $\lambda^2 - (\operatorname{tr}A)\lambda + \det A = 0$；
+  \item 解二次方程得 $\lambda_1$、$\lambda_2$，用「和 $=$ 跡、積 $=$ 行列式」檢查；
+  \item 對每個 $\lambda$，解 $(A - \lambda I)\cSixv{v} = \cSixv{0}$ 的\textbf{其中一條}方程，得到分量比例；最後代回 $A\cSixv{v} = \lambda\cSixv{v}$ 驗算。
+\end{enumerate}
+\end{keyidea}
+
+\subsection{例題}
+
+\begin{example}[對稱矩陣]
+求 $A = \left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$ 的本徵值與本徵向量。
+\begin{solution}
+\textbf{步驟 1、2：}$\operatorname{tr}A = 2+2 = 4$，$\det A = 2\cdot2 - 1\cdot1 = 3$，特徵方程為
+\[
+  \lambda^2 - 4\lambda + 3 = 0 \quad\Longrightarrow\quad (\lambda - 3)(\lambda - 1) = 0 .
+\]
+\begin{symlist}
+\lambda & 待求的本徵值 \\
+\end{symlist}
+\textbf{步驟 3：}$\lambda_1 = 3$、$\lambda_2 = 1$。檢查：$3 + 1 = 4 = \operatorname{tr}A$ \checkmark，$3\times1 = 3 = \det A$ \checkmark。
+
+\textbf{步驟 4：}
+\begin{itemize}
+  \item $\lambda_1 = 3$：$A - 3I = \left(\begin{smallmatrix} -1 & 1 \\ 1 & -1 \end{smallmatrix}\right)$。第一條方程 $-v_1 + v_2 = 0$，即 $v_2 = v_1$。取 $\cSixv{v}_1 = (1,1)$。
+  \item $\lambda_2 = 1$：$A - I = \left(\begin{smallmatrix} 1 & 1 \\ 1 & 1 \end{smallmatrix}\right)$。第一條方程 $v_1 + v_2 = 0$，即 $v_2 = -v_1$。取 $\cSixv{v}_2 = (1,-1)$。
+\end{itemize}
+（第二條方程分別是 $v_1 - v_2 = 0$ 與 $v_1 + v_2 = 0$，與第一條相同——正如預期。）
+
+\textbf{驗算：}$A(1,1) = (3,3)$ \checkmark，$A(1,-1) = (1,-1)$ \checkmark。歸一化後：
+$\cSixu{v}_1 = \frac{1}{\sqrt2}(1,1)$，$\cSixu{v}_2 = \frac{1}{\sqrt2}(1,-1)$。這正是圖~\ref{fig:c6-eigen-circle} 中兩條紅線的方向。
+注意 $\cSixv{v}_1\cdot\cSixv{v}_2 = 1 - 1 = 0$：\textbf{兩個本徵向量互相垂直}。這不是巧合，\S\ref{sec:c6-hermitian} 會解釋。
+\end{solution}
+\end{example}
+
+\begin{example}[不對稱的矩陣]
+求 $B = \left(\begin{smallmatrix} 4 & 1 \\ 2 & 3 \end{smallmatrix}\right)$ 的本徵值與本徵向量。
+\begin{solution}
+$\operatorname{tr}B = 7$，$\det B = 12 - 2 = 10$，特徵方程
+\[
+  \lambda^2 - 7\lambda + 10 = 0 \quad\Longrightarrow\quad (\lambda - 5)(\lambda - 2) = 0 .
+\]
+\begin{symlist}
+\lambda & 待求的本徵值 \\
+\end{symlist}
+$\lambda_1 = 5$、$\lambda_2 = 2$（檢查：和 7、積 10 \checkmark）。
+\begin{itemize}
+  \item $\lambda_1 = 5$：$B - 5I = \left(\begin{smallmatrix} -1 & 1 \\ 2 & -2 \end{smallmatrix}\right)$，$-v_1 + v_2 = 0$，取 $\cSixv{v}_1 = (1,1)$。驗算 $B(1,1) = (5,5)$ \checkmark。
+  \item $\lambda_2 = 2$：$B - 2I = \left(\begin{smallmatrix} 2 & 1 \\ 2 & 1 \end{smallmatrix}\right)$，$2v_1 + v_2 = 0$，取 $\cSixv{v}_2 = (1,-2)$。驗算 $B(1,-2) = (4-2,\ 2-6) = (2,-4)$ \checkmark。
+\end{itemize}
+這次 $\cSixv{v}_1\cdot\cSixv{v}_2 = 1 - 2 = -1 \neq 0$：本徵向量\textbf{不垂直}。
+和上一題相比，差別在於 $B$ 不是「對稱」的（右上的 1 與左下的 2 不相等）。
+\end{solution}
+\end{example}
+
+\begin{example}[旋轉矩陣：沒有實數本徵向量]
+求 $R(90^\circ) = \left(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\right)$ 的本徵值。
+\begin{solution}
+$\operatorname{tr}R = 0$，$\det R = 0 - (-1)(1) = 1$，特徵方程 $\lambda^2 + 1 = 0$，所以 $\lambda = \pm\ii$。
+\begin{symlist}
+\ii & 虛數單位，$\ii^2 = -1$（第 2 章） \\
+\end{symlist}
+\textbf{幾何解釋：}把平面轉 $90^\circ$，\textbf{每一個}非零向量都被轉了方向，當然找不到「方向不變」的實數向量。
+代數上這反映成：本徵值不是實數。
+
+但若允許複數向量，本徵向量是存在的：取 $\lambda = \ii$，$(R - \ii I)\cSixv{v} = 0$ 的第一條方程是 $-\ii v_1 - v_2 = 0$，
+即 $v_2 = -\ii v_1$，取 $\cSixv{v} = (1, -\ii)$。驗算：$R(1,-\ii) = (0\cdot1 - 1\cdot(-\ii),\ 1\cdot 1 + 0) = (\ii, 1) = \ii\,(1, -\ii)$ \checkmark。
+同理 $\lambda = -\ii$ 的本徵向量是 $(1, \ii)$。
+還記得 \S\ref{sec:c6-complex} 的圓偏振 $\frac{1}{\sqrt2}(1, \pm\ii)$ 嗎？\textbf{圓偏振正是旋轉的本徵向量}：
+把圓偏振光轉一個角度，它仍然是同一種圓偏振，只差一個相位因子。
+\end{solution}
+\end{example}
+
+\begin{example}[剪切矩陣：只有一個方向]
+求 $H = \left(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\right)$ 的本徵值與本徵向量。
+\begin{solution}
+$\operatorname{tr}H = 2$，$\det H = 1$，特徵方程 $\lambda^2 - 2\lambda + 1 = (\lambda - 1)^2 = 0$，只有一個（重複的）根 $\lambda = 1$。
+\begin{symlist}
+(\lambda - 1)^2 & 完全平方，代表 $\lambda = 1$ 是「重根」 \\
+\end{symlist}
+$H - I = \left(\begin{smallmatrix} 0 & 1 \\ 0 & 0 \end{smallmatrix}\right)$，方程是 $0\cdot v_1 + 1\cdot v_2 = 0$，即 $v_2 = 0$。所以只有 $(1, 0)$ 這一個方向。
+\textbf{幾何解釋：}回想撲克牌被推歪：最底下那一排（$x$ 軸）完全沒動，其他所有方向都被推歪了。
+這個矩陣\textbf{找不到兩個獨立的本徵向量}，無法用本徵向量當基底——後面會看到，物理中重要的「厄米矩陣」不會發生這種事。
+\end{solution}
+\end{example}
+
+\begin{example}[對角矩陣與「開關」矩陣]
+(a) 求 $D = \left(\begin{smallmatrix} 3 & 0 \\ 0 & 0.5 \end{smallmatrix}\right)$ 的本徵值與本徵向量。
+(b) 求 $X = \left(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\right)$ 的本徵值與本徵向量。
+\begin{solution}
+(a) 對角矩陣最簡單：$D\cSixu{e}_x = 3\cSixu{e}_x$，$D\cSixu{e}_y = 0.5\cSixu{e}_y$。\textbf{本徵值就是對角線上的數字，本徵向量就是座標軸。}
+（用特徵方程：$(3-\lambda)(0.5-\lambda) = 0$，得到同樣結果。）
+
+(b) $X$ 把兩個分量\textbf{對調}：$X(x,y) = (y,x)$，幾何上是以 $45^\circ$ 線為鏡子的鏡射。$\operatorname{tr}X = 0$、$\det X = -1$，
+特徵方程 $\lambda^2 - 1 = 0$，$\lambda = \pm1$。
+\begin{itemize}
+  \item $\lambda = 1$：$-v_1 + v_2 = 0$，$\cSixv{v} = (1,1)$——鏡子上的向量，鏡射後不變；
+  \item $\lambda = -1$：$v_1 + v_2 = 0$，$\cSixv{v} = (1,-1)$——垂直於鏡子的向量，鏡射後剛好反向。
+\end{itemize}
+第 11 章會看到，$X$ 就是描述電子自旋的\textbf{泡利矩陣} $\sigma_x$，它的本徵值 $\pm 1$（乘上 $\frac{\hbar}{2}$）就是自旋在 $x$ 方向的兩個可能測量值。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.9, font=\small]
+  \begin{scope}
+    \draw[gray!50, ->] (-1.2,0) -- (3.6,0) node[right] {$x$};
+    \draw[gray!50, ->] (0,-1.2) -- (0,3.6) node[above] {$y$};
+    \draw[qmblue!40, very thick, ->] (0,0) -- (1,0);
+    \draw[qmblue, very thick, ->] (0,0) -- (2,1);
+    \node[qmblue, anchor=west] at (2,1) {$A\cSixu{e}_x=(2,1)$};
+    \node[qmblue!60, anchor=north] at (0.6,-0.05) {$\cSixu{e}_x$};
+    \draw[qmred!40, line width=2pt, ->] (0,0) -- (1,1);
+    \draw[qmred, very thick, ->] (1,1) -- (3,3);
+    \node[qmred, anchor=west] at (3,3) {$A(1,1)=(3,3)$};
+    \node[anchor=north, align=center] at (1.4,-1.3) {一般向量 $\cSixu{e}_x$：被轉向\\本徵向量 $(1,1)$：只被拉長 3 倍};
+  \end{scope}
+  \begin{scope}[xshift=7.6cm]
+    \draw[gray!50, ->] (-1.2,0) -- (3.2,0) node[right] {$x$};
+    \draw[gray!50, ->] (0,-1.2) -- (0,3.6) node[above] {$y$};
+    \draw[qmteal, very thick, dashed] (-1.2,0) -- (3.0,0);
+    \draw[qmteal, line width=2pt, ->] (0,0) -- (1.5,0);
+    \node[qmteal, anchor=north] at (1.6,-0.1) {唯一的本徵方向};
+    \draw[qmorange!50, thick, ->] (0,0) -- (0,1.5);
+    \draw[qmorange, very thick, ->] (0,0) -- (1.5,1.5);
+    \node[qmorange, anchor=west] at (1.5,1.6) {$(0,1)\to(1,1)$ 被推歪};
+    \node[anchor=north, align=center] at (1.2,-1.3) {剪切 $\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)$：\\只有 $x$ 軸方向不變};
+  \end{scope}
+\end{tikzpicture}
+\caption{左：本徵向量與一般向量的對比（矩陣 $A = \left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$）。淡色是變換前，深色是變換後。
+右：剪切只有一個本徵方向（$x$ 軸，青綠虛線）；其他方向，例如 $(0,1)$，都被推歪。}
+\label{fig:c6-eigen-compare}
+\end{figure}
+
+\begin{keyidea}[小心一個常見的誤解]
+\textbf{「本徵值是 0 的話，本徵向量就不存在」？錯。}本徵\textbf{向量}不能是零，但本徵\textbf{值}可以是零。
+$\lambda = 0$ 代表矩陣把那個方向壓成零（例如投影矩陣把垂直方向壓扁）。
+另一個誤解是「每個矩陣都有實數本徵值」——旋轉矩陣就是反例。
+\end{keyidea}
+
+\subsection{本徵向量的真實用途}
+
+本徵值問題是應用數學中\textbf{出現最多次}的問題之一。以下是幾個具體例子。
+
+\paragraph{(1) 振動模式：兩個連在一起的彈簧振子。}兩個質量都是 $m$ 的物體，用三根彈性常數都是 $k$ 的彈簧串在兩面牆之間（圖~\ref{fig:c6-coupled}）。
+設兩個物體偏離平衡位置的位移為 $x_1$、$x_2$。牛頓第二定律給出（左邊是加速度，右邊是每單位質量受的力）：
+\begin{equation}\label{eq:c6-coupled}
+  \begin{pmatrix} \ddot{x}_1 \\ \ddot{x}_2 \end{pmatrix} = -\frac{k}{m}\begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}\begin{pmatrix} x_1 \\ x_2 \end{pmatrix}.
+\end{equation}
+\begin{symlist}
+x_1,\ x_2 & 兩個物體離開平衡位置的位移（向右為正），單位 m \\
+\ddot{x}_1,\ \ddot{x}_2 & 位移對時間的二階導數，也就是加速度；上面兩個點是「對時間微分兩次」的簡寫，單位 \si{m.s^{-2}} \\
+k & 彈簧的彈性常數，單位 \si{N.m^{-1}} \\
+m & 每個物體的質量，單位 kg \\
+\end{symlist}
+（第一個物體被左彈簧拉回 $-kx_1$，被中間彈簧拉 $-k(x_1 - x_2)$，合計 $-2kx_1 + kx_2$；第二個物體對稱。）
+
+矩陣 $\left(\begin{smallmatrix} 2 & -1 \\ -1 & 2 \end{smallmatrix}\right)$ 的本徵值與本徵向量（計算方法同本節第一個例題「對稱矩陣」）是：
+$\lambda = 1$，$(1,1)$；$\lambda = 3$，$(1,-1)$。它們代表兩種\textbf{振動模式}：
+\begin{itemize}
+  \item \textbf{同相模式} $(1,1)$：兩個物體一起往同方向擺動，中間彈簧的長度不變，好像不存在一樣。角頻率 $\omega_1 = \sqrt{\frac{k}{m}}$。
+  \item \textbf{反相模式} $(1,-1)$：兩個物體互相靠近、遠離，中間彈簧被拉扯得最厲害，恢復力較大，振動較快。角頻率 $\omega_2 = \sqrt{\frac{3k}{m}}$。
+\end{itemize}
+以 $m = \SI{0.5}{kg}$、$k = \SI{50}{N.m^{-1}}$ 為例：$\omega_1 = \SI{10}{rad.s^{-1}}$（頻率 $f_1 = \frac{\omega_1}{2\pi} \approx \SI{1.59}{Hz}$），
+$\omega_2 \approx \SI{17.3}{rad.s^{-1}}$（$f_2 \approx \SI{2.76}{Hz}$）。
+\textbf{本徵向量 $=$ 振動模式的形狀，本徵值 $=$ 頻率的平方（乘上 $\frac{k}{m}$）}。這正是第 1 章「模式」概念的數學核心。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  spring/.style={decorate, decoration={coil, aspect=0.5, segment length=2.2mm, amplitude=2.2mm}, thick}]
+  \foreach \yy/\da/\db/\name in {0/0/0/{平衡位置}, -2.4/0.5/0.5/{同相模式 $(1,1)$：$\omega_1 = \sqrt{\frac{k}{m}}$}, -4.8/0.5/-0.5/{反相模式 $(1,-1)$：$\omega_2 = \sqrt{\frac{3k}{m}}$}} {
+    \begin{scope}[yshift=\yy cm]
+      \fill[pattern=north east lines] (-0.3,-0.6) rectangle (0,0.6);
+      \draw[thick] (0,-0.6) -- (0,0.6);
+      \fill[pattern=north east lines] (9,-0.6) rectangle (9.3,0.6);
+      \draw[thick] (9,-0.6) -- (9,0.6);
+      \draw[spring] (0,0) -- ({2.6+\da},0);
+      \draw[spring] ({3.4+\da},0) -- ({5.6+\db},0);
+      \draw[spring] ({6.4+\db},0) -- (9,0);
+      \draw[fill=qmblue!30, thick] ({2.6+\da},-0.4) rectangle ({3.4+\da},0.4);
+      \draw[fill=qmblue!30, thick] ({5.6+\db},-0.4) rectangle ({6.4+\db},0.4);
+      \node at ({3.0+\da},0) {$m$};
+      \node at ({6.0+\db},0) {$m$};
+      \node[anchor=west] at (9.6,0) {\name};
+    \end{scope}
+  }
+  % 位移箭頭
+  \draw[qmred, very thick, ->] (3.0,-1.75) -- (3.9,-1.75);
+  \draw[qmred, very thick, ->] (6.0,-1.75) -- (6.9,-1.75);
+  \draw[qmred, very thick, ->] (3.0,-4.15) -- (3.9,-4.15);
+  \draw[qmred, very thick, <-] (5.1,-4.15) -- (6.0,-4.15);
+  \draw[gray, dashed] (3.0,0.6) -- (3.0,-5.5);
+  \draw[gray, dashed] (6.0,0.6) -- (6.0,-5.5);
+\end{tikzpicture}
+\caption{兩個耦合的彈簧振子。灰色虛線是平衡位置。同相模式中兩物體一起向右（紅箭頭同向），中間彈簧長度不變；
+反相模式中兩物體朝相反方向運動，中間彈簧被壓縮或拉長最多，所以振得較快。任何運動都是這兩種模式的疊加。}
+\label{fig:c6-coupled}
+\end{figure}
+
+\paragraph{(2) Google 的 PageRank。}1998 年，Google 的創辦人用一個本徵向量來為網頁排名。想法是：
+\textbf{一個網頁重要，是因為有重要的網頁連結到它。}設網路上只有三個網頁 A、B、C，連結如圖~\ref{fig:c6-pagerank}：
+A 連到 B 和 C，B 連到 C，C 連到 A。想像一位「隨機上網者」每次隨機點一個連結，
+長時間後他停在各頁的比例 $(r_A, r_B, r_C)$ 就是各頁的重要性。每一步的更新規則是：
+\begin{equation}\label{eq:c6-pagerank}
+  \begin{pmatrix} r_A \\ r_B \\ r_C \end{pmatrix}_{\text{下一步}} =
+  \begin{pmatrix} 0 & 0 & 1 \\ \frac{1}{2} & 0 & 0 \\ \frac{1}{2} & 1 & 0 \end{pmatrix}
+  \begin{pmatrix} r_A \\ r_B \\ r_C \end{pmatrix}_{\text{這一步}} .
+\end{equation}
+\begin{symlist}
+r_A, r_B, r_C & 上網者停在 A、B、C 頁的機率（三者總和為 1） \\
+\text{第 1 行} & A 頁的上網者：一半點到 B、一半點到 C（A 有兩個連結） \\
+\text{第 2 行} & B 頁的上網者：全部點到 C \\
+\text{第 3 行} & C 頁的上網者：全部點到 A \\
+\end{symlist}
+長時間後比例不再改變，意思是 $M\cSixv{r} = 1\cdot\cSixv{r}$——\textbf{排名就是本徵值 1 的本徵向量}！
+解 $r_A = r_C$、$r_B = \frac{1}{2}r_A$、$r_C = \frac{1}{2}r_A + r_B$，並要求總和為 1，得到 $\cSixv{r} = (0.4,\ 0.2,\ 0.4)$。
+A 和 C 同樣重要；B 最不重要（只有「一半的 A」連過來）。
+從平均分配 $(\frac13, \frac13, \frac13)$ 出發，反覆乘上矩陣：$(0.33, 0.17, 0.50) \to (0.50, 0.17, 0.33) \to (0.33, 0.25, 0.42) \to \cdots$，
+約 30 步後就收斂到 $(0.40, 0.20, 0.40)$。真實的 Google 矩陣有數十億列，但數學完全相同（還多加了一個「偶爾隨機跳到任意網頁」的修正）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  pg/.style={circle, draw=qmblue, very thick, fill=qmblue!10, minimum size=1.3cm}]
+  \node[pg] (A) at (0,0) {A};
+  \node[pg] (B) at (4,1.8) {B};
+  \node[pg] (C) at (4,-1.8) {C};
+  \draw[->, very thick, qmorange] (A) -- node[above left] {$\frac12$} (B);
+  \draw[->, very thick, qmorange] (A) to[bend left=12] node[above right, pos=0.6] {$\frac12$} (C);
+  \draw[->, very thick, qmteal] (B) -- node[right] {1} (C);
+  \draw[->, very thick, qmpurple] (C) to[bend left=35] node[below left] {1} (A);
+  \node[anchor=west, align=left] at (6,1.2) {排名（本徵值 1 的本徵向量）：};
+  \node[anchor=west, align=left] at (6.3,0.3) {A：0.40};
+  \node[anchor=west, align=left] at (6.3,-0.4) {B：0.20};
+  \node[anchor=west, align=left] at (6.3,-1.1) {C：0.40};
+\end{tikzpicture}
+\caption{三個網頁的 PageRank。箭頭是超連結，箭頭上的數字是上網者從該頁點到下一頁的機率。}
+\label{fig:c6-pagerank}
+\end{figure}
+
+\paragraph{(3) 主成分分析（PCA）。}測量一群人的身高與臂展，畫成散佈圖（圖~\ref{fig:c6-pca}），點會沿著一條斜線分布。
+從資料算出一個對稱矩陣，稱為\kw{共變異數矩陣}{covariance matrix}，它描述「兩個量各自散開多少、一起變化多少」。
+例如（把兩個量都換成「標準分數」之後）
+\[
+  C = \begin{pmatrix} 1 & 0.8 \\ 0.8 & 1 \end{pmatrix}.
+\]
+\begin{symlist}
+C & 共變異數矩陣；對角線是各量自己的分散程度（變異數），非對角線 0.8 表示兩者「一起變大、一起變小」的程度 \\
+\end{symlist}
+它的本徵值是 $1.8$ 與 $0.2$，本徵向量是 $\frac{1}{\sqrt2}(1,1)$ 與 $\frac{1}{\sqrt2}(1,-1)$。
+\textbf{本徵向量是資料散開的主要方向，本徵值是沿那個方向散開的程度。}
+$\frac{1.8}{1.8+0.2} = 90\%$ 的變化都沿著 $(1,1)$ 方向（「整體體型大小」），只有 10\% 沿著 $(1,-1)$（「手臂相對身高是長是短」）。
+於是兩個數字可以壓縮成一個數字而只損失 10\% 的資訊。
+臉部辨識、基因資料分析、推薦系統都大量使用這個方法。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=8.5cm, height=8.5cm,
+  xlabel={身高（標準分數）}, ylabel={臂展（標準分數）},
+  xmin=-4, xmax=4, ymin=-4, ymax=4,
+  axis equal image,
+  xtick={-3,0,3}, ytick={-3,0,3}, font=\small,
+]
+\draw[gray!50] (axis cs:-4,0) -- (axis cs:4,0);
+\draw[gray!50] (axis cs:0,-4) -- (axis cs:0,4);
+\addplot[only marks, mark=*, mark size=1.6pt, qmblue!70] coordinates {
+(2.04,1.80) (-2.56,-1.62) (0.42,0.07) (-0.57,-1.10) (-0.45,-0.35) (-0.22,-0.20) (-2.02,-0.77) (-0.23,0.26) (-0.87,-0.58) (3.32,3.33) (0.23,0.06) (-0.35,-0.84) (-0.28,0.13) (-0.67,-0.18) (-1.06,-0.97) (-0.39,-0.78) (0.48,0.52) (-0.24,-1.69) (0.96,1.18) (-0.20,0.13) (0.02,-0.96) (1.55,1.27) (0.55,-0.14) (-0.51,0.05) (-0.18,-1.37) (0.54,-0.12) (1.94,1.97) (-0.27,0.48) (-0.24,-1.49) (1.00,0.50) (-0.89,-0.51) (-0.29,-0.60) (0.88,1.66) (0.58,-0.25) (0.09,0.29) (0.67,-0.09) (-2.83,-1.42) (1.02,0.80) (-0.96,-0.99) (-1.67,-2.37)};
+\draw[qmred, line width=2pt, ->] (axis cs:0,0) -- (axis cs:1.9,1.9);
+\draw[qmorange, line width=2pt, ->] (axis cs:0,0) -- (axis cs:0.63,-0.63);
+\node[anchor=north west, font=\small, align=left, fill=white] at (axis cs:-3.8,3.8) {{\color{qmred}紅：第一主成分，$\lambda = 1.8$}\\{\color{qmorange!90!black}橘：第二主成分，$\lambda = 0.2$}};
+\end{axis}
+\end{tikzpicture}
+\caption{主成分分析。40 個人的身高與臂展（示意資料）。紅、橘箭頭是共變異數矩陣的兩個本徵向量，
+長度正比於本徵值的平方根（沿該方向散開的典型距離）。資料主要沿著紅色方向分布。}
+\label{fig:c6-pca}
+\end{figure}
+
+\paragraph{(4) 其他例子。}
+\begin{itemize}
+  \item \textbf{旋轉的物體}：地球自轉時，轉軸方向的向量不動——轉軸是旋轉矩陣本徵值為 1 的本徵向量。
+        丟一本書讓它在空中旋轉，只有繞三個特定的「主軸」轉動才穩定，這些主軸是\kw{慣性張量}{inertia tensor}（一個 $3\times3$ 對稱矩陣）的本徵向量。
+  \item \textbf{橋樑與建築}：工程師計算結構的本徵振動頻率，避免與風、地震、行人步伐的頻率共振。
+        台北 101 的風阻尼球，就是針對大樓最低振動模式設計的。
+  \item \textbf{族群與人口}：描述各年齡層人口如何逐年轉移的矩陣，其最大本徵值決定人口長期是成長還是衰退。
+\end{itemize}
+
+\conceptcard{本徵值與本徵向量}{eigenvalue and eigenvector}
+{矩陣 $A$ 作用後\textbf{方向不變、只被伸縮}的非零向量 $\cSixv{v}$ 稱為本徵向量；伸縮倍數 $\lambda$ 稱為本徵值：$A\cSixv{v} = \lambda\cSixv{v}$。
+ 求法：先解特徵方程 $\det(A-\lambda I) = 0$ 得到 $\lambda$，再解 $(A-\lambda I)\cSixv{v} = \cSixv{0}$ 得到方向。}
+{$\left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$ 的本徵值 3、1，本徵向量 $(1,1)$、$(1,-1)$；
+ 旋轉 $90^\circ$ 的本徵值是 $\pm\ii$；兩個耦合振子的兩個振動模式頻率 \SI{1.59}{Hz} 與 \SI{2.76}{Hz}。}
+{振動模式與共振（樂器、建築、分子光譜）；Google PageRank；主成分分析與資料壓縮；
+ 剛體的主軸；\textbf{量子力學中所有可能的測量值（例如能階）都是本徵值}。}
+{本徵向量像是木頭的\textbf{紋理方向}：無論你怎麼施力，木頭總是沿著紋理最容易裂開；
+ 矩陣也有它「固有的」方向，沿著這些方向，它的作用最單純——只有伸縮。}
+
+\begin{physmeaning}[物理意義：為什麼量子力學處處是本徵值？]
+\textbf{1. 薛丁格方程就是本徵值方程。}第 4 章的時間無關薛丁格方程 $\hat{H}\psi = E\psi$ 和 $A\cSixv{v} = \lambda\cSixv{v}$ 的形式\textbf{一模一樣}：
+$\hat{H}$（哈密頓算符）扮演矩陣，$\psi$ 扮演本徵向量，能量 $E$ 扮演本徵值。
+\textbf{「能量量子化」就是「本徵值只有特定幾個」。}第 5 章無限位能井的 $E_n = \frac{n^2\pi^2\hbar^2}{2mL^2}$，就是 $\hat{H}$ 的本徵值；$\psi_n$ 是本徵函數。
+
+\textbf{2. 定態＝本徵態。}一個處在 $\hat{H}$ 本徵態的系統，隨時間只會多出一個相位因子（第 4 章），$|\Psi|^2$ 不變——
+正如本徵向量經過矩陣只被「乘上一個數」，方向不變。
+
+\textbf{3. 古典與量子的對照。}古典的振動模式（吉他弦、耦合振子、鼓面）與量子的能階，數學上是同一件事：
+都是某個線性算符的本徵值問題。差別只在於古典的本徵值是\textbf{頻率}，量子的本徵值透過 $E = \hbar\omega$ 變成\textbf{能量}。
+
+\textbf{4. 反例與限制。}不是所有矩陣都有「夠多」的本徵向量（剪切矩陣）或實數本徵值（旋轉矩陣）。
+如果能量的本徵值是複數，「測到能量 $3+2\ii$ 焦耳」根本沒有意義。
+所以量子力學必須限制可觀測量所對應的矩陣種類——這就是下一節的主題。
+\end{physmeaning}
+
+% ------------------------------------------------------------
+\clearpage
+\section{厄米矩陣：實本徵值與正交本徵向量}
+\label{sec:c6-hermitian}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節：有些矩陣的本徵值是複數（旋轉），有些矩陣的本徵向量不夠多（剪切），
+而對稱矩陣 $\left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$ 的本徵值是實數、本徵向量還剛好互相垂直。\\
+本節：\textbf{哪一類矩陣「保證」有實數本徵值與互相正交的本徵向量？}量子力學的測量值必須是實數，
+所以這一類矩陣——\textbf{厄米矩陣}——將成為所有可觀測量的數學代表。
+\end{bridge}
+
+\subsection{轉置與共軛轉置}
+
+\begin{definition}[轉置]
+把矩陣的\textbf{列變成行}（等於沿著主對角線翻轉），稱為\kw{轉置}{transpose}，記作 $A^{\mathsf{T}}$：
+\begin{equation}\label{eq:c6-transpose}
+  A = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \quad\Longrightarrow\quad A^{\mathsf{T}} = \begin{pmatrix} a & c \\ b & d \end{pmatrix}.
+\end{equation}
+\begin{symlist}
+A^{\mathsf{T}} & $A$ 的轉置；上標 T 是 transpose 的縮寫，不是次方 \\
+a,\ d & 對角線上的元素，轉置後位置不變 \\
+b,\ c & 非對角線元素，轉置後互換位置 \\
+\end{symlist}
+一個行向量轉置後變成\kw{列向量}{row vector}（橫的一排）：$\left(\begin{smallmatrix} x \\ y \end{smallmatrix}\right)^{\mathsf{T}} = (x\ \ y)$。
+\end{definition}
+
+若 $A^{\mathsf{T}} = A$，也就是右上和左下的元素相等（$b = c$），就稱 $A$ 為\kw{對稱矩陣}{symmetric matrix}。
+例如 $\left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$、耦合振子的 $\left(\begin{smallmatrix} 2 & -1 \\ -1 & 2 \end{smallmatrix}\right)$、PCA 的共變異數矩陣，都是對稱矩陣。
+
+對於複數矩陣，我們需要再加一個步驟：
+
+\begin{definition}[共軛轉置（厄米共軛）]
+先轉置、再把每個元素取共軛，稱為\kw{共軛轉置}{conjugate transpose}或\kw{厄米共軛}{Hermitian conjugate}，記作 $A^\dagger$：
+\begin{equation}\label{eq:c6-dagger}
+  A = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \quad\Longrightarrow\quad A^\dagger = (A^{\mathsf{T}})^* = \begin{pmatrix} a^* & c^* \\ b^* & d^* \end{pmatrix}.
+\end{equation}
+\begin{symlist}
+A^\dagger & $A$ 的共軛轉置；符號 $\dagger$ 是一把「短劍」，讀作「dagger」 \\
+(A^{\mathsf{T}})^* & 把轉置後的每個元素都取共軛 \\
+\end{symlist}
+例如 $\left(\begin{smallmatrix} 1 & 2\ii \\ 3 & 4+\ii \end{smallmatrix}\right)^\dagger = \left(\begin{smallmatrix} 1 & 3 \\ -2\ii & 4-\ii \end{smallmatrix}\right)$。
+\end{definition}
+
+\paragraph{內積可以寫成矩陣乘法。}把行向量 $\cSixv{a}$ 做共軛轉置，得到列向量 $\cSixv{a}^\dagger = (a_1^*\ \ a_2^*\ \cdots)$。
+「列向量乘行向量」依照矩陣乘法規則正好是「對應相乘再相加」，所以
+\begin{equation}\label{eq:c6-ip-dagger}
+  \cSixip{\cSixv{a}}{\cSixv{b}} = \cSixv{a}^\dagger\cSixv{b} = \begin{pmatrix} a_1^* & a_2^* & \cdots & a_n^* \end{pmatrix}\begin{pmatrix} b_1 \\ b_2 \\ \vdots \\ b_n \end{pmatrix} = \sum_i a_i^* b_i .
+\end{equation}
+\begin{symlist}
+\cSixv{a}^\dagger & $\cSixv{a}$ 的共軛轉置：一個橫排、每個分量已取共軛的列向量 \\
+\cSixv{a}^\dagger\cSixv{b} & $1\times n$ 的列向量乘 $n\times 1$ 的行向量，結果是一個數字 \\
+\end{symlist}
+這個寫法到第 7 章會變成狄拉克的「bra」$\bra{a}$ 與「ket」$\ket{b}$：$\cSixv{a}^\dagger \leftrightarrow \bra{a}$，$\cSixv{b} \leftrightarrow \ket{b}$。
+
+\paragraph{兩條有用的規則。}(i) $(AB)^\dagger = B^\dagger A^\dagger$（順序要反過來，就像「脫下」衣服的順序與穿上的順序相反）；
+(ii) 由 (i)，$(A\cSixv{a})^\dagger = \cSixv{a}^\dagger A^\dagger$。所以
+\begin{equation}\label{eq:c6-adjoint}
+  \cSixip{A\cSixv{a}}{\cSixv{b}} = (A\cSixv{a})^\dagger\cSixv{b} = \cSixv{a}^\dagger A^\dagger\cSixv{b} = \cSixip{\cSixv{a}}{A^\dagger\cSixv{b}} .
+\end{equation}
+\begin{symlist}
+\cSixip{A\cSixv{a}}{\cSixv{b}} & 先把 $\cSixv{a}$ 變換成 $A\cSixv{a}$，再和 $\cSixv{b}$ 做內積 \\
+\cSixip{\cSixv{a}}{A^\dagger\cSixv{b}} & 改成把 $A^\dagger$ 作用在\textbf{另一邊}的 $\cSixv{b}$ 上，結果相同 \\
+\end{symlist}
+\textbf{一個矩陣從內積的左邊「跳」到右邊時，要變成它的共軛轉置。}
+
+\subsection{厄米矩陣}
+
+\begin{definition}[厄米矩陣]
+若一個方陣滿足
+\begin{equation}\label{eq:c6-hermitian}
+  H^\dagger = H ,
+\end{equation}
+\begin{symlist}
+H & 一個 $n\times n$ 複數方陣（這裡的 $H$ 泛指任何厄米矩陣，不是上一節的剪切矩陣） \\
+H^\dagger & $H$ 的共軛轉置 \\
+\end{symlist}
+就稱為\kw{厄米矩陣}{Hermitian matrix}（以法國數學家\kw{厄米}{Charles Hermite}命名）。
+具體地說，厄米矩陣必須：
+\begin{enumerate}
+  \item \textbf{對角線元素都是實數}（因為對角線元素轉置後不動，取共軛後要等於自己）；
+  \item \textbf{對稱位置的元素互為共軛}：$H_{ij} = H_{ji}^*$（第 $i$ 列第 $j$ 行，等於第 $j$ 列第 $i$ 行的共軛）。
+\end{enumerate}
+實數的厄米矩陣就是對稱矩陣。
+\end{definition}
+
+\begin{example}[判斷哪些是厄米矩陣]
+判斷下列矩陣是否為厄米矩陣：
+(a) $\left(\begin{smallmatrix} 2 & 1-\ii \\ 1+\ii & 3 \end{smallmatrix}\right)$；
+(b) $\left(\begin{smallmatrix} 0 & -\ii \\ \ii & 0 \end{smallmatrix}\right)$；
+(c) $\left(\begin{smallmatrix} 1 & \ii \\ \ii & 1 \end{smallmatrix}\right)$；
+(d) $\left(\begin{smallmatrix} \ii & 0 \\ 0 & 1 \end{smallmatrix}\right)$。
+\begin{solution}
+(a) 對角線 2、3 是實數；右上 $1-\ii$ 的共軛是 $1+\ii$，等於左下。\textbf{是}。
+
+(b) 對角線 0；右上 $-\ii$ 的共軛是 $\ii$，等於左下。\textbf{是}。（這是第 11 章的泡利矩陣 $\sigma_y$。）
+
+(c) 右上 $\ii$ 的共軛是 $-\ii$，但左下是 $\ii$。\textbf{不是}（它是「對稱」的，但不是「厄米」的——複數矩陣只對稱不夠）。
+
+(d) 對角線上有 $\ii$，不是實數。\textbf{不是}。
+\end{solution}
+\end{example}
+
+厄米矩陣最重要的性質來自式~\eqref{eq:c6-adjoint}：若 $H^\dagger = H$，則
+\begin{equation}\label{eq:c6-herm-swap}
+  \cSixip{H\cSixv{a}}{\cSixv{b}} = \cSixip{\cSixv{a}}{H\cSixv{b}} .
+\end{equation}
+\begin{symlist}
+\cSixv{a},\ \cSixv{b} & 任意兩個向量 \\
+H & 厄米矩陣 \\
+\end{symlist}
+\textbf{厄米矩陣可以在內積的兩邊自由跳來跳去，不必改變。}接下來的兩個定理都靠這一條。
+
+\subsection{定理一：厄米矩陣的本徵值都是實數}
+
+\begin{keyidea}[定理一]
+厄米矩陣的每一個本徵值都是實數。
+\end{keyidea}
+
+\paragraph{證明。}設 $H\cSixv{v} = \lambda\cSixv{v}$，其中 $\cSixv{v} \neq \cSixv{0}$。我們要證明 $\lambda^* = \lambda$（一個數等於自己的共軛，它的虛部就是 0）。
+
+\textbf{第一步：}計算 $\cSixip{\cSixv{v}}{H\cSixv{v}}$。把 $H\cSixv{v} = \lambda\cSixv{v}$ 代入，並用「從右邊拉出係數照舊」（式~\eqref{eq:c6-cip-linear}）：
+\[
+  \cSixip{\cSixv{v}}{H\cSixv{v}} = \cSixip{\cSixv{v}}{\lambda\cSixv{v}} = \lambda\cSixip{\cSixv{v}}{\cSixv{v}} .
+\]
+\begin{symlist}
+\cSixv{v} & $H$ 的本徵向量（非零） \\
+\lambda & 對應的本徵值，目前還不知道是不是實數 \\
+\end{symlist}
+
+\textbf{第二步：}計算 $\cSixip{H\cSixv{v}}{\cSixv{v}}$。同樣代入，但這次係數在\textbf{左邊}，拉出來要取共軛：
+\[
+  \cSixip{H\cSixv{v}}{\cSixv{v}} = \cSixip{\lambda\cSixv{v}}{\cSixv{v}} = \lambda^*\cSixip{\cSixv{v}}{\cSixv{v}} .
+\]
+\begin{symlist}
+\lambda^* & $\lambda$ 的共軛 \\
+\end{symlist}
+
+\textbf{第三步：}因為 $H$ 是厄米矩陣，由式~\eqref{eq:c6-herm-swap}，第一步與第二步的左邊相等。所以右邊也相等：
+\[
+  \lambda\cSixip{\cSixv{v}}{\cSixv{v}} = \lambda^*\cSixip{\cSixv{v}}{\cSixv{v}}
+  \quad\Longrightarrow\quad (\lambda - \lambda^*)\,\cSixnorm{\cSixv{v}}^2 = 0 .
+\]
+\begin{symlist}
+\cSixnorm{\cSixv{v}}^2 & $= \cSixip{\cSixv{v}}{\cSixv{v}}$，本徵向量長度的平方 \\
+\end{symlist}
+
+\textbf{第四步：}$\cSixv{v}$ 不是零向量，所以 $\cSixnorm{\cSixv{v}}^2 > 0$（這正是 \S\ref{sec:c6-complex} 堅持內積要取共軛的回報！），可以兩邊除掉，得到 $\lambda = \lambda^*$。
+所以 $\lambda$ 是實數。$\square$
+
+\subsection{定理二：不同本徵值的本徵向量互相正交}
+
+\begin{keyidea}[定理二]
+厄米矩陣中，屬於\textbf{不同}本徵值的本徵向量，必定互相正交。
+\end{keyidea}
+
+\paragraph{證明。}設 $H\cSixv{v}_1 = \lambda_1\cSixv{v}_1$、$H\cSixv{v}_2 = \lambda_2\cSixv{v}_2$，且 $\lambda_1 \neq \lambda_2$。由定理一，$\lambda_1$、$\lambda_2$ 都是實數。
+
+\textbf{第一步：}讓 $H$ 作用在右邊：
+$\cSixip{\cSixv{v}_1}{H\cSixv{v}_2} = \cSixip{\cSixv{v}_1}{\lambda_2\cSixv{v}_2} = \lambda_2\cSixip{\cSixv{v}_1}{\cSixv{v}_2}$。
+
+\textbf{第二步：}讓 $H$ 作用在左邊（係數拉出要取共軛，但 $\lambda_1$ 是實數，$\lambda_1^* = \lambda_1$）：
+$\cSixip{H\cSixv{v}_1}{\cSixv{v}_2} = \lambda_1^*\cSixip{\cSixv{v}_1}{\cSixv{v}_2} = \lambda_1\cSixip{\cSixv{v}_1}{\cSixv{v}_2}$。
+
+\textbf{第三步：}厄米性質說兩者相等，相減得到
+\[
+  (\lambda_2 - \lambda_1)\,\cSixip{\cSixv{v}_1}{\cSixv{v}_2} = 0 .
+\]
+\begin{symlist}
+\lambda_1,\ \lambda_2 & 兩個不相等的（實數）本徵值 \\
+\cSixv{v}_1,\ \cSixv{v}_2 & 分別屬於它們的本徵向量 \\
+\end{symlist}
+
+\textbf{第四步：}$\lambda_2 - \lambda_1 \neq 0$，所以 $\cSixip{\cSixv{v}_1}{\cSixv{v}_2} = 0$：兩個本徵向量正交。$\square$
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0, font=\small]
+  \begin{scope}
+    \draw[gray!50, ->] (-2.3,0) -- (2.5,0) node[right] {$x$};
+    \draw[gray!50, ->] (0,-2.3) -- (0,2.5) node[above] {$y$};
+    \draw[qmred, very thick] (-1.6,-1.6) -- (1.6,1.6);
+    \draw[qmblue, very thick] (-1.6,1.6) -- (1.6,-1.6);
+    \draw[qmred, line width=2pt, ->] (0,0) -- (1,1);
+    \draw[qmblue, line width=2pt, ->] (0,0) -- (1,-1);
+    \draw[thick] (0.25,0.25) -- (0.5,0) -- (0.25,-0.25);
+    \node[qmred, anchor=south west] at (1.6,1.6) {$\lambda=3$：$(1,1)$};
+    \node[qmblue, anchor=north west] at (1.6,-1.6) {$\lambda=1$：$(1,-1)$};
+    \node[anchor=north, align=center] at (0.3,-2.6) {對稱（厄米）矩陣 $\left(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\right)$\\本徵方向\textbf{互相垂直}};
+  \end{scope}
+  \begin{scope}[xshift=8cm]
+    \draw[gray!50, ->] (-2.3,0) -- (2.5,0) node[right] {$x$};
+    \draw[gray!50, ->] (0,-2.3) -- (0,2.5) node[above] {$y$};
+    \draw[qmred, very thick] (-1.6,-1.6) -- (1.6,1.6);
+    \draw[qmblue, very thick] (-1.0,2.0) -- (1.0,-2.0);
+    \draw[qmred, line width=2pt, ->] (0,0) -- (1,1);
+    \draw[qmblue, line width=2pt, ->] (0,0) -- (0.6,-1.2);
+    \draw[thick, qmgray] (18.4:0.0) ++(45:0.45) arc (45:-63.4:0.45);
+    \node[qmgray, anchor=west] at (0.5,-0.15) {$108^\circ$};
+    \node[qmred, anchor=south west] at (1.6,1.6) {$\lambda=5$：$(1,1)$};
+    \node[qmblue, anchor=west] at (1.05,-2.0) {$\lambda=2$：$(1,-2)$};
+    \node[anchor=north, align=center] at (0.3,-2.6) {不對稱矩陣 $\left(\begin{smallmatrix}4&1\\2&3\end{smallmatrix}\right)$\\本徵方向\textbf{不垂直}};
+  \end{scope}
+\end{tikzpicture}
+\caption{左：對稱矩陣（實數的厄米矩陣）的本徵向量互相垂直，恰好構成一組「旋轉過的」正交座標軸。
+右：不對稱矩陣的本徵向量夾角約 $108^\circ$，不垂直。}
+\label{fig:c6-herm-orth}
+\end{figure}
+
+\begin{example}[一個複數厄米矩陣]
+求 $H = \left(\begin{smallmatrix} 2 & 1-\ii \\ 1+\ii & 3 \end{smallmatrix}\right)$ 的本徵值與本徵向量，並驗證它們正交。
+\par\noindent\textbf{解：}\textbf{本徵值：}$\operatorname{tr}H = 5$，$\det H = 2\cdot3 - (1-\ii)(1+\ii) = 6 - (1 - \ii^2) = 6 - 2 = 4$。特徵方程
+\[
+  \lambda^2 - 5\lambda + 4 = (\lambda - 1)(\lambda - 4) = 0 ,
+\]
+\begin{symlist}
+\lambda & 待求的本徵值 \\
+\end{symlist}
+所以 $\lambda_1 = 1$、$\lambda_2 = 4$——\textbf{雖然矩陣裡有複數，本徵值卻是實數}，正如定理一所說。
+\end{example}
+\addtocounter{tcb@cnt@example}{-1}\begin{example}[一個複數厄米矩陣（續）]
+\textbf{本徵向量：}
+\begin{itemize}
+  \item $\lambda_1 = 1$：$H - I = \left(\begin{smallmatrix} 1 & 1-\ii \\ 1+\ii & 2 \end{smallmatrix}\right)$，第一條方程 $v_1 + (1-\ii)v_2 = 0$。取 $v_2 = 1$，得 $v_1 = -1+\ii$。$\cSixv{v}_1 = (-1+\ii,\ 1)$。
+  \item $\lambda_2 = 4$：$H - 4I = \left(\begin{smallmatrix} -2 & 1-\ii \\ 1+\ii & -1 \end{smallmatrix}\right)$，第一條方程 $-2v_1 + (1-\ii)v_2 = 0$。取 $v_2 = 2$，得 $v_1 = 1-\ii$。$\cSixv{v}_2 = (1-\ii,\ 2)$。
+\end{itemize}
+\textbf{驗算其中一個：}$H\cSixv{v}_2 = \big(2(1-\ii) + (1-\ii)\cdot 2,\ (1+\ii)(1-\ii) + 3\cdot 2\big) = (4-4\ii,\ 2 + 6) = 4\,(1-\ii,\ 2)$ \checkmark。
+
+\textbf{正交性（記得左邊取共軛）：}
+\[
+  \cSixip{\cSixv{v}_1}{\cSixv{v}_2} = (-1+\ii)^*(1-\ii) + 1^*\cdot 2 = (-1-\ii)(1-\ii) + 2 = (-1 + \ii - \ii + \ii^2) + 2 = -2 + 2 = 0 \ \checkmark
+\]
+\begin{symlist}
+(-1+\ii)^* & $= -1-\ii$，$\cSixv{v}_1$ 第一個分量的共軛 \\
+\end{symlist}
+\textbf{歸一化：}$\cSixnorm{\cSixv{v}_1}^2 = |{-1+\ii}|^2 + 1 = 3$，$\cSixnorm{\cSixv{v}_2}^2 = |1-\ii|^2 + 4 = 6$，
+所以 $\cSixu{v}_1 = \frac{1}{\sqrt3}(-1+\ii,\ 1)$，$\cSixu{v}_2 = \frac{1}{\sqrt6}(1-\ii,\ 2)$。
+\hfill$\square$
+\end{example}
+
+\subsection{譜定理：本徵向量組成一組正交歸一基底}
+
+兩個定理合起來，再加上一個（這裡不證明的）結果，就得到線性代數中最重要的定理之一：
+
+\begin{keyidea}[譜定理（厄米矩陣版）]
+一個 $n\times n$ 的厄米矩陣，一定可以找到 $n$ 個\textbf{互相正交、長度為 1} 的本徵向量 $\cSixu{v}_1, \dots, \cSixu{v}_n$，
+它們組成整個空間的一組\textbf{正交歸一基底}；對應的本徵值 $\lambda_1, \dots, \lambda_n$ 都是實數。
+\end{keyidea}
+
+\paragraph{簡併的情形。}如果兩個本徵向量有\textbf{相同}的本徵值，定理二就不保證它們正交。
+這種情形稱為\kw{簡併}{degeneracy}（「好幾個不同的方向共用同一個本徵值」）。
+例如單位矩陣 $I$ 的本徵值全是 1，\textbf{每一個}向量都是本徵向量。
+譜定理保證：即使有簡併，我們仍然可以在那些本徵向量中\textbf{挑選}出互相正交的一組（例如直接挑 $\cSixu{e}_x$、$\cSixu{e}_y$）。
+第 9、10 章的三維盒子與氫原子會遇到大量的簡併。
+
+\begin{simplebox}[白話版：厄米矩陣是「誠實的」矩陣]
+厄米矩陣就像一位\textbf{只伸縮、不扭轉}的按摩師：它總有一組互相垂直的方向，沿著每個方向只是單純地拉長或壓短（本徵值是實數，代表「拉多少」）。
+不對稱的矩陣（例如剪切）則會「偷偷扭一下」，讓人找不到乾淨的垂直方向。
+量子力學要求每個可觀測量都是厄米矩陣，就是要保證：\textbf{測量結果一定是實數，而且不同結果對應的狀態彼此完全可區分（正交）}。
+\end{simplebox}
+
+\begin{physmeaning}[物理意義：為什麼可觀測量必須是厄米的？]
+\textbf{1. 測量值必須是實數。}儀器指針停在 \SI{3.2}{eV}，不會停在「$3.2 + 1.5\ii$ eV」。
+第 7 章的公設會說：可觀測量的可能測量值就是其矩陣的本徵值。定理一保證厄米矩陣的本徵值是實數。
+
+\textbf{2. 不同測量結果必須彼此排斥。}如果測到能量 $E_1$，系統就不可能同時「是」能量 $E_2$ 的態。
+定理二保證不同本徵值的本徵態正交——「完全不含對方的成分」。
+
+\textbf{3. 測量結果必須「涵蓋所有可能」。}譜定理保證本徵向量組成基底，所以任何狀態都能拆成各個測量結果的組合（下一節）。
+
+\textbf{4. 古典世界中的「厄米矩陣」：}
+\begin{itemize}
+  \item 慣性張量（剛體轉動）、應力張量（材料受力）都是對稱矩陣，所以剛體的三個主軸、材料中的三個「主應力」方向必定互相垂直；
+  \item 耦合振子與建築結構的「剛度矩陣」是對稱的，所以振動頻率是實數、各模式互相正交；
+  \item PCA 的共變異數矩陣是對稱的，所以主成分方向互相垂直。
+\end{itemize}
+\textbf{反例：}描述「有摩擦、會耗損能量」的系統，矩陣通常不是對稱的，本徵值會出現複數（虛部代表衰減），這正對應振動逐漸停止。
+\end{physmeaning}
+
+% ------------------------------------------------------------
+\clearpage
+\section{基底變換與展開：用本徵向量描述一切}
+\label{sec:c6-basis}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節：厄米矩陣的本徵向量組成一組\textbf{正交歸一基底}。\\
+本節：\textbf{用這組基底來描述向量有什麼好處？}我們會看到：在本徵向量基底下，矩陣的作用變得極其簡單——
+每個分量各自乘上自己的本徵值。這正是量子力學計算測量機率與時間演化的標準手法。
+\end{bridge}
+
+\subsection{任何向量都能用本徵向量展開}
+
+設厄米矩陣 $A$ 的正交歸一本徵向量是 $\cSixu{v}_1, \dots, \cSixu{v}_n$，本徵值是 $\lambda_1, \dots, \lambda_n$。
+由譜定理，它們是一組正交歸一基底，所以\textbf{任何}向量 $\cSixv{a}$ 都能寫成
+\begin{equation}\label{eq:c6-expand}
+  \cSixv{a} = c_1\cSixu{v}_1 + c_2\cSixu{v}_2 + \cdots + c_n\cSixu{v}_n = \sum_{k=1}^{n} c_k\cSixu{v}_k ,
+  \qquad c_k = \cSixip{\cSixu{v}_k}{\cSixv{a}} .
+\end{equation}
+\begin{symlist}
+\cSixu{v}_k & $A$ 的第 $k$ 個歸一化本徵向量 \\
+c_k & \kw{展開係數}{expansion coefficient}：$\cSixv{a}$ 在 $\cSixu{v}_k$ 方向上的分量 \\
+\cSixip{\cSixu{v}_k}{\cSixv{a}} & 複數內積（左邊取共軛）；推導與式~\eqref{eq:c6-coef} 完全相同，只是換成複數內積 \\
+\end{symlist}
+\textbf{為什麼係數公式是這樣？}兩邊和 $\cSixu{v}_j$ 做內積：$\cSixip{\cSixu{v}_j}{\cSixv{a}} = \sum_k c_k\cSixip{\cSixu{v}_j}{\cSixu{v}_k} = \sum_k c_k\delta_{jk} = c_j$。
+正交歸一讓求和「塌」成一項，和 \S\ref{sec:c6-inner} 一模一樣。
+
+\subsection{在本徵基底下，矩陣只是「各自乘上本徵值」}
+
+現在把 $A$ 作用在展開式上。由線性，$A$ 可以分別作用在每一項；每個 $\cSixu{v}_k$ 又是本徵向量：
+\begin{equation}\label{eq:c6-act-eigen}
+  A\cSixv{a} = \sum_{k} c_k A\cSixu{v}_k = \sum_{k} c_k\lambda_k\cSixu{v}_k .
+\end{equation}
+\begin{symlist}
+\lambda_k & 第 $k$ 個本徵值 \\
+c_k\lambda_k & $A\cSixv{a}$ 在 $\cSixu{v}_k$ 方向上的新係數：舊係數乘上本徵值 \\
+\end{symlist}
+\textbf{在本徵基底下，一個複雜的矩陣變成了「每個分量各自乘上一個數」}——就像對角矩陣一樣簡單。
+重複作用 $m$ 次更是容易：
+\begin{equation}\label{eq:c6-power}
+  A^m\cSixv{a} = \sum_{k} c_k\lambda_k^m\cSixu{v}_k .
+\end{equation}
+\begin{symlist}
+A^m & 連續作用 $m$ 次 $A$（$m$ 個 $A$ 相乘） \\
+\lambda_k^m & 本徵值的 $m$ 次方 \\
+\end{symlist}
+
+\begin{example}[用本徵基底快速計算 $A^{10}\cSixv{a}$]
+$A = \left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$，$\cSixv{a} = (3, 1)$。求 $A\cSixv{a}$ 與 $A^{10}\cSixv{a}$。
+\begin{solution}
+\textbf{第一步：本徵向量（前一節已求出）。}$\cSixu{v}_1 = \frac{1}{\sqrt2}(1,1)$，$\lambda_1 = 3$；$\cSixu{v}_2 = \frac{1}{\sqrt2}(1,-1)$，$\lambda_2 = 1$。
+
+\textbf{第二步：展開係數（做內積）。}
+\[
+  c_1 = \cSixip{\cSixu{v}_1}{\cSixv{a}} = \frac{3+1}{\sqrt2} = 2\sqrt2, \qquad
+  c_2 = \cSixip{\cSixu{v}_2}{\cSixv{a}} = \frac{3-1}{\sqrt2} = \sqrt2 .
+\]
+\begin{symlist}
+c_1,\ c_2 & $\cSixv{a}$ 在兩個本徵方向上的分量 \\
+\end{symlist}
+檢查：$2\sqrt2\cdot\frac{1}{\sqrt2}(1,1) + \sqrt2\cdot\frac{1}{\sqrt2}(1,-1) = (2,2) + (1,-1) = (3,1)$ \checkmark。
+
+\textbf{第三步：乘上本徵值。}
+\[
+  A\cSixv{a} = 3\cdot(2,2) + 1\cdot(1,-1) = (7, 5), \qquad
+  A^{10}\cSixv{a} = 3^{10}\cdot(2,2) + 1^{10}\cdot(1,-1) = (118099,\ 118097).
+\]
+\begin{symlist}
+3^{10} & $= 59049$，第一個本徵值的 10 次方 \\
+1^{10} & $= 1$，第二個本徵值的 10 次方 \\
+\end{symlist}
+直接驗算 $A\cSixv{a} = (2\cdot3 + 1,\ 3 + 2\cdot1) = (7,5)$ \checkmark。若要直接算 $A^{10}$，得做 9 次矩陣乘法；用本徵基底只要算一次 $3^{10}$。
+
+\textbf{觀察：}反覆作用後，本徵值最大的方向（$\lambda_1 = 3$）\textbf{壓倒性地主導}，向量幾乎完全指向 $(1,1)$。
+這正是 PageRank 「反覆乘上矩陣就會收斂到本徵向量」的原因，稱為\kw{冪次法}{power method}。
+\end{solution}
+\end{example}
+
+\paragraph{對角化。}把以上的想法寫成矩陣：令 $U$ 是以本徵向量為各行的矩陣，$D$ 是對角線放本徵值的對角矩陣，則
+\begin{equation}\label{eq:c6-diag}
+  A = U D U^\dagger, \qquad U = \begin{pmatrix} | & & | \\ \cSixu{v}_1 & \cdots & \cSixu{v}_n \\ | & & | \end{pmatrix}, \qquad
+  D = \begin{pmatrix} \lambda_1 & & \\ & \ddots & \\ & & \lambda_n \end{pmatrix}.
+\end{equation}
+\begin{symlist}
+U & 各行是歸一化本徵向量的矩陣；因為本徵向量正交歸一，$U^\dagger U = I$，這種矩陣稱為\kw{么正矩陣}{unitary matrix}（實數時稱正交矩陣，例如旋轉矩陣） \\
+U^\dagger & $U$ 的共軛轉置，也是它的反矩陣；它的作用是「求出在本徵基底下的係數」 \\
+D & 對角矩陣，空白處都是 0 \\
+\end{symlist}
+讀法（由右向左）：$U^\dagger$ 先把向量「翻譯」成本徵基底的係數 $c_k$；$D$ 把每個係數乘上 $\lambda_k$；$U$ 再「翻譯」回原本的座標。
+這個過程稱為\kw{對角化}{diagonalization}。
+
+\begin{simplebox}[白話版：換基底就像換一種語言]
+同一句話可以用中文說、也可以用英文說，意思不變——向量就是那句「意思」，基底就是「語言」，分量就是「字句」。
+有些問題用某種語言特別好講：例如「$A$ 對向量做了什麼」用本徵基底來說，就只是「第一個字乘 3、第二個字乘 1」。
+對角化就是：\textbf{先翻譯成最好講的語言，處理完再翻譯回來。}
+\end{simplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=0.95]
+  \begin{scope}
+    \clip (-1.5,-1.8) rectangle (4.6,4.2);
+    \foreach \k in {-6,...,6} {
+      \draw[qmteal!25] ($\k*(0.7071,0.7071) + -8*(0.7071,-0.7071)$) -- ($\k*(0.7071,0.7071) + 8*(0.7071,-0.7071)$);
+      \draw[qmteal!25] ($\k*(0.7071,-0.7071) + -8*(0.7071,0.7071)$) -- ($\k*(0.7071,-0.7071) + 8*(0.7071,0.7071)$);
+    }
+  \end{scope}
+  \draw[gray!60, ->] (-1.5,0) -- (4.7,0) node[right, black] {$x$};
+  \draw[gray!60, ->] (0,-1.8) -- (0,4.3) node[above, black] {$y$};
+  \draw[qmred, line width=1.8pt, ->] (0,0) -- (2,2);
+  \draw[qmorange, line width=1.8pt, ->] (2,2) -- (3,1);
+  \draw[qmblue, ultra thick, ->] (0,0) -- (3,1);
+  \node[qmblue, anchor=north] at (2.4,-0.1) {$\cSixv{a} = (3,1)$};
+  \node[qmred, anchor=south east] at (1.1,1.3) {$c_1\cSixu{v}_1 = (2,2)$};
+  \node[qmorange, anchor=west] at (2.65,1.8) {$c_2\cSixu{v}_2 = (1,-1)$};
+  \draw[->, very thick] (5.2,1.0) -- node[above] {乘上 $A$} node[below, align=center, font=\scriptsize] {沿 $\cSixu{v}_1$：$\times 3$\\沿 $\cSixu{v}_2$：$\times 1$} (6.8,1.0);
+  \begin{scope}[xshift=8.6cm, yshift=-1.0cm, scale=0.55]
+    \draw[gray!60, ->] (-1.2,0) -- (8.2,0) node[right, black] {$x$};
+    \draw[gray!60, ->] (0,-1.2) -- (0,7.4) node[above, black] {$y$};
+    \draw[qmred, line width=1.8pt, ->] (0,0) -- (6,6);
+    \draw[qmorange, line width=1.8pt, ->] (6,6) -- (7,5);
+    \draw[qmblue, ultra thick, ->] (0,0) -- (7,5);
+    \node[qmblue, anchor=north west] at (4,2.4) {$A\cSixv{a} = (7,5)$};
+    \node[qmred, anchor=south east] at (3,3.2) {$3c_1\cSixu{v}_1 = (6,6)$};
+    \node[qmorange, anchor=west] at (7.1,5.7) {$1\cdot c_2\cSixu{v}_2$};
+  \end{scope}
+\end{tikzpicture}
+\caption{在本徵基底（青綠色斜格子）下理解 $A = \left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$。
+左：$\cSixv{a} = (3,1)$ 拆成沿兩個本徵方向的分量。右（縮小畫）：$A$ 把紅色分量拉長 3 倍、橘色分量不變，合起來就是 $A\cSixv{a} = (7,5)$。}
+\label{fig:c6-eigenbasis}
+\end{figure}
+
+\subsection{長度與「機率守恆」：分量的平方和}
+
+在正交歸一基底下，向量長度的平方等於各分量絕對值平方的和（畢氏定理的推廣）：
+\begin{equation}\label{eq:c6-parseval-vec}
+  \cSixnorm{\cSixv{a}}^2 = \cSixip{\cSixv{a}}{\cSixv{a}} = \sum_{j,k} c_j^* c_k \cSixip{\cSixu{v}_j}{\cSixu{v}_k} = \sum_{j,k} c_j^* c_k \delta_{jk} = \sum_{k} |c_k|^2 .
+\end{equation}
+\begin{symlist}
+\sum_{j,k} & 兩個編號 $j$、$k$ 各自跑遍 1 到 $n$ 的雙重求和 \\
+c_j^* & 左邊的係數被拉出內積時要取共軛（式~\eqref{eq:c6-cip-linear}） \\
+\delta_{jk} & 克羅內克 δ：只留下 $j = k$ 的項 \\
+\end{symlist}
+例如上面的例子：$|c_1|^2 + |c_2|^2 = 8 + 2 = 10 = 3^2 + 1^2$ \checkmark。
+換到任何正交歸一基底，長度都不變——因為箭頭本身沒有變。
+
+\begin{keyidea}[量子力學的預告：展開係數就是機率振幅]
+如果 $\cSixv{a}$ 是一個歸一化的量子態，$A$ 是某個可觀測量的厄米矩陣，那麼（第 7 章的公設）：
+\begin{itemize}
+  \item 測量結果只可能是本徵值 $\lambda_1, \lambda_2, \dots$ 之一；
+  \item 得到 $\lambda_k$ 的機率是 $|c_k|^2 = |\cSixip{\cSixu{v}_k}{\cSixv{a}}|^2$；
+  \item 式~\eqref{eq:c6-parseval-vec} 保證所有機率加起來是 $\cSixnorm{\cSixv{a}}^2 = 1$。
+\end{itemize}
+\end{keyidea}
+
+\begin{example}[預覽：一個二態系統的測量機率]
+某個量子系統處於狀態 $\cSixv{\psi} = (1, 0)$。要測量的量對應到矩陣 $X = \left(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\right)$。
+可能得到哪些結果？機率各是多少？
+\begin{solution}
+前一節已求出 $X$ 的本徵值 $+1$、$-1$，歸一化本徵向量 $\cSixu{v}_+ = \frac{1}{\sqrt2}(1,1)$、$\cSixu{v}_- = \frac{1}{\sqrt2}(1,-1)$。
+展開係數：
+\[
+  c_+ = \cSixip{\cSixu{v}_+}{\cSixv{\psi}} = \frac{1}{\sqrt2}(1\cdot1 + 1\cdot0) = \frac{1}{\sqrt2}, \qquad
+  c_- = \cSixip{\cSixu{v}_-}{\cSixv{\psi}} = \frac{1}{\sqrt2}(1\cdot1 - 1\cdot0) = \frac{1}{\sqrt2} .
+\]
+\begin{symlist}
+c_+,\ c_- & 狀態在兩個本徵向量方向上的振幅 \\
+\end{symlist}
+所以測到 $+1$ 與 $-1$ 的機率都是 $\left|\frac{1}{\sqrt2}\right|^2 = \frac12$。
+若 $\cSixv{\psi}$ 是自旋「向上」（$z$ 方向），$X$ 對應自旋的 $x$ 分量，這個結果說：
+\textbf{一個 $z$ 方向向上的電子，測量它的 $x$ 分量，得到「$+$」或「$-$」的機會各半}——第 11 章的施特恩—格拉赫實驗會證實這一點。
+\end{solution}
+\end{example}
+
+\subsection{時間演化：每個本徵分量各自「轉動」}
+
+本徵基底最重要的用途之一，是處理「隨時間變化」的問題。以耦合振子為例（\S\ref{sec:c6-eigen}）：若一開始只把第一個物體拉開 1 單位、第二個不動，
+即 $\cSixv{x}(0) = (1, 0)$，接下來會怎樣？
+
+\textbf{第一步：展開成兩個模式。}$(1,0) = \frac12(1,1) + \frac12(1,-1)$。
+
+\textbf{第二步：每個模式以自己的頻率獨立振動。}模式的形狀不變，只有振幅乘上 $\cos(\omega t)$：
+\begin{equation}\label{eq:c6-beats}
+  \begin{gathered}
+  \cSixv{x}(t) = \frac12\cos(\omega_1 t)\begin{pmatrix} 1 \\ 1 \end{pmatrix} + \frac12\cos(\omega_2 t)\begin{pmatrix} 1 \\ -1 \end{pmatrix}, \\
+  \text{即}\quad x_1 = \frac{\cos\omega_1 t + \cos\omega_2 t}{2}, \qquad x_2 = \frac{\cos\omega_1 t - \cos\omega_2 t}{2} .
+  \end{gathered}
+\end{equation}
+\begin{symlist}
+\cSixv{x}(t) & 時刻 $t$ 時兩個物體的位移 $(x_1, x_2)$ \\
+\omega_1,\ \omega_2 & 同相與反相模式的角頻率（上一節） \\
+t & 時間，單位 s \\
+\end{symlist}
+如果中間彈簧很弱（兩個頻率很接近），會看到一個美妙的現象：第一個物體的振動慢慢\textbf{轉移}給第二個物體，然後又轉移回來，
+反覆不止，稱為\kw{拍}{beats}（圖~\ref{fig:c6-beats}）。這在兩個用細繩連著的單擺上很容易觀察到。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth, height=4.6cm,
+  xmin=0, xmax=130, ymin=-1.25, ymax=1.25,
+  axis lines=left, xlabel={時間 $t$（任意單位）}, ylabel={$x_1$},
+  ytick={-1,0,1}, xtick=\empty, samples=900, domain=0:130, font=\small,
+  name=top
+]
+\addplot[qmblue, thick] {(cos(deg(x)) + cos(deg(1.1*x)))/2};
+\addplot[qmblue!40, dashed] {abs(cos(deg(0.05*x)))};
+\end{axis}
+\begin{axis}[
+  at={(top.south west)}, anchor=north west, yshift=-1.3cm,
+  width=0.95\textwidth, height=4.6cm,
+  xmin=0, xmax=130, ymin=-1.25, ymax=1.25,
+  axis lines=left, xlabel={時間 $t$（任意單位）}, ylabel={$x_2$},
+  ytick={-1,0,1}, xtick=\empty, samples=900, domain=0:130, font=\small,
+]
+\addplot[qmorange, thick] {(cos(deg(x)) - cos(deg(1.1*x)))/2};
+\addplot[qmorange!40, dashed] {abs(sin(deg(0.05*x)))};
+\end{axis}
+\end{tikzpicture}
+\caption{弱耦合振子的「拍」（$\omega_2 = 1.1\,\omega_1$）。上：第一個物體；下：第二個物體。
+能量在兩者之間來回轉移。每個本徵模式各自以固定頻率振動，兩者疊加才產生這種看似複雜的行為。虛線是振幅的包絡線。}
+\label{fig:c6-beats}
+\end{figure}
+
+\begin{keyidea}[與第 4 章的定態疊加是同一件事]
+第 4 章的一般解
+\[
+  \Psi(x,t) = \sum_n c_n\,\psi_n(x)\,\ee^{-\frac{\ii E_n t}{\hbar}}
+\]
+\begin{symlist}
+\psi_n(x) & 哈密頓算符的本徵函數（定態），對應本徵值 $E_n$ \\
+c_n & 初始時刻的展開係數 \\
+\ee^{-\frac{\ii E_n t}{\hbar}} & 每個本徵分量各自的「相位時鐘」，以角頻率 $\frac{E_n}{\hbar}$ 轉動 \\
+\hbar & 約化普朗克常數 \\
+\end{symlist}
+和耦合振子的式~\eqref{eq:c6-beats} 結構完全相同：\textbf{先用本徵向量展開，每個分量各自以自己的頻率演化，再加起來。}
+差別只是古典振子用 $\cos(\omega t)$，量子力學用複數的 $\ee^{-\ii\omega t}$。第 4、5 章看到的「疊加態的機率密度隨時間振盪」，正是量子版的「拍」。
+\end{keyidea}
+
+\begin{physmeaning}[物理意義：「選對基底」是物理學家最重要的技巧]
+\textbf{1. 選對座標，問題就變簡單。}解一個斜面問題時，把座標軸轉成「沿斜面」與「垂直斜面」會簡單許多——這就是換基底。
+本徵基底是「對某個矩陣而言最好的座標」。
+
+\textbf{2. 現實例子。}
+\begin{itemize}
+  \item \textbf{音樂與聲音}：一段樂音用「時間」基底描述是一條複雜的波形；換成「頻率」基底（各個泛音），就只是幾個數字——這正是下一節傅立葉級數的想法；
+  \item \textbf{量子化學}：分子的電子軌域是哈密頓矩陣的本徵向量，化學鍵的能量是本徵值。
+\end{itemize}
+
+\end{physmeaning}
+
+% ------------------------------------------------------------
+\clearpage
+\section{函數也是向量}
+\label{sec:c6-functions}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+前面各節：向量有有限個分量，內積是求和，矩陣是一張有限的數字表。\\
+本節：但量子力學的波函數 $\psi(x)$ 是一個\textbf{函數}，在每一個位置 $x$ 都有一個值——
+\textbf{這種「無限多個分量」的東西，也能當作向量嗎？}答案是肯定的。這會解開本章開頭的謎題：
+\textbf{兩個函數怎麼會「垂直」？}
+\end{bridge}
+
+\subsection{從一排數字到一個函數}
+
+回想 \S\ref{sec:c6-vectors} 的錄音例子：一段聲音被記錄成一長串數字，每個數字是某一時刻的聲壓。
+反過來，任何一個函數 $f(x)$，只要在 $x$ 軸上取 $N$ 個等間距的點 $x_1, x_2, \dots, x_N$，就可以記成一個 $N$ 維向量：
+\begin{equation}\label{eq:c6-sample}
+  f(x) \quad\longrightarrow\quad \cSixv{f} = \begin{pmatrix} f(x_1) \\ f(x_2) \\ \vdots \\ f(x_N) \end{pmatrix}, \qquad x_i = i\,\Delta x .
+\end{equation}
+\begin{symlist}
+f(x) & 定義在某個區間上的函數 \\
+\cSixv{f} & 把函數在各取樣點的值排成的向量 \\
+x_i & 第 $i$ 個取樣點的位置 \\
+\Delta x & 相鄰取樣點的間距 \\
+N & 取樣點的個數，也就是向量的維度 \\
+\end{symlist}
+取的點越多（$N$ 越大、$\Delta x$ 越小），向量就越能代表這個函數（圖~\ref{fig:c6-sampling}）。
+當 $N \to \infty$，\textbf{函數本身就是一個有無限多個分量的向量}，「第 $i$ 個分量」變成「在位置 $x$ 的值」$f(x)$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.48\textwidth, height=5cm, xmin=0, xmax=1, ymin=0, ymax=1.15,
+  axis lines=left, xlabel={$x$}, ylabel={$f(x)$}, xtick={0,1}, ytick={0,1}, font=\small,
+  title={$N = 6$ 個分量}, title style={font=\small},
+]
+\addplot[qmblue!40, thick, domain=0:1, samples=100] {sin(deg(pi*x))};
+\addplot[ycomb, qmorange, line width=4pt, samples at={0.1,0.26,0.42,0.58,0.74,0.9}] {sin(deg(pi*x))};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.48\textwidth, height=5cm, xmin=0, xmax=1, ymin=0, ymax=1.15,
+  axis lines=left, xlabel={$x$}, ylabel={$f(x)$}, xtick={0,1}, ytick={0,1}, font=\small,
+  title={$N = 30$ 個分量}, title style={font=\small},
+]
+\addplot[qmblue!40, thick, domain=0:1, samples=100] {sin(deg(pi*x))};
+\addplot[ycomb, qmorange, line width=1.5pt, samples=30, domain=0.0167:0.9833] {sin(deg(pi*x))};
+\end{axis}
+\end{tikzpicture}
+\caption{把函數 $f(x) = \sin(\pi x)$ 在等間距的點上取樣，得到一個向量；每根橘色直條是一個分量。
+取樣點越多，這排數字越像原本的函數（淡藍曲線）。當 $N\to\infty$，函數本身就是一個「無限維向量」。}
+\label{fig:c6-sampling}
+\end{figure}
+
+函數完全符合「向量」的條件：
+\begin{itemize}
+  \item \textbf{可以相加}：$(f+g)(x) = f(x) + g(x)$——在每個點上各自相加，就像分量各自相加；
+  \item \textbf{可以乘上數字}：$(cf)(x) = c\,f(x)$——每個點都乘上 $c$。
+\end{itemize}
+所以所有（夠「好」的）函數構成一個向量空間，稱為\kw{函數空間}{function space}。這是一個\textbf{無限維}的向量空間。
+
+\subsection{函數的內積：求和變成積分}
+
+兩個 $N$ 維向量的內積是 $\sum_i f(x_i)^* g(x_i)$。但如果直接讓 $N\to\infty$，這個和會無限變大（項數越來越多）。
+合理的做法是每一項乘上寬度 $\Delta x$，也就是把「求和」換成「面積」：
+\[
+  \sum_{i=1}^{N} f(x_i)^* g(x_i)\,\Delta x \quad\xrightarrow{\ N\to\infty,\ \Delta x\to 0\ }\quad \int_a^b f(x)^* g(x)\,\dd x .
+\]
+\begin{symlist}
+f(x_i)^* & 函數 $f$ 在第 $i$ 個點的值取共軛（複數內積的規則：左邊取共軛） \\
+\Delta x & 每一個「窄長條」的寬度 \\
+\int_a^b & 從 $a$ 到 $b$ 的定積分——正是「窄長條面積的總和」在 $\Delta x\to 0$ 時的極限（微積分的定義） \\
+\end{symlist}
+
+\begin{definition}[函數的內積]
+定義在區間 $a \le x \le b$ 上的兩個（可能是複數值的）函數 $f$、$g$，它們的內積是
+\begin{equation}\label{eq:c6-func-ip}
+  \cSixip{f}{g} = \int_a^b f(x)^*\,g(x)\,\dd x .
+\end{equation}
+\begin{symlist}
+\cSixip{f}{g} & 函數 $f$ 與 $g$ 的內積，結果是一個（複）數 \\
+f(x)^* & $f$ 的共軛；若 $f$ 是實數函數，共軛不改變任何東西 \\
+a,\ b & 函數所在區間的兩端（例如無限位能井的 $0$ 與 $L$） \\
+\end{symlist}
+函數的「長度平方」是
+\begin{equation}\label{eq:c6-func-norm}
+  \cSixnorm{f}^2 = \cSixip{f}{f} = \int_a^b |f(x)|^2\,\dd x .
+\end{equation}
+\begin{symlist}
+|f(x)|^2 & $f$ 在 $x$ 處的絕對值平方，永遠 $\ge 0$ \\
+\end{symlist}
+若 $\cSixip{f}{g} = 0$，就說 $f$ 與 $g$ \kw{正交}{orthogonal}。
+\end{definition}
+
+\begin{keyidea}[謎題解開：兩個函數怎麼會「垂直」？]
+\textbf{函數是向量，內積是積分。}「兩個函數正交」的意思是 $\int f^* g\,\dd x = 0$——
+把它們逐點相乘再「加起來」（積分），正貢獻與負貢獻剛好完全抵消。這和 $(3,4)\cdot(4,-3) = 12 - 12 = 0$ 是同一回事，只是分量有無限多個。
+而第 3 章的歸一化條件 $\int|\Psi|^2\,\dd x = 1$，就是式~\eqref{eq:c6-func-norm}：\textbf{波函數這個向量的長度是 1}。
+\end{keyidea}
+
+\subsection{正交函數：無限位能井的 $\sin$ 函數}
+
+第 5 章無限位能井（寬度 $L$）的本徵函數是
+\begin{equation}\label{eq:c6-well}
+  \psi_n(x) = \sqrt{\frac{2}{L}}\,\sin\frac{n\pi x}{L}, \qquad n = 1, 2, 3, \dots,\quad 0 \le x \le L .
+\end{equation}
+\begin{symlist}
+\psi_n(x) & 第 $n$ 個能階的波函數 \\
+n & 量子數（能階編號），正整數；$\psi_n$ 在井中有 $n$ 個「圈」 \\
+L & 位能井的寬度，單位 m \\
+\sqrt{\frac{2}{L}} & 歸一化常數，讓 $\int_0^L|\psi_n|^2\,\dd x = 1$ \\
+\end{symlist}
+我們來\textbf{證明}它們互相正交且歸一：$\cSixip{\psi_m}{\psi_n} = \delta_{mn}$。
+
+\paragraph{第一步：積化和差。}高中三角學的積化和差公式
+\[
+  \sin A\sin B = \frac12\left[\cos(A - B) - \cos(A + B)\right]
+\]
+\begin{symlist}
+A,\ B & 任意兩個角度 \\
+\end{symlist}
+（由 $\cos(A\mp B) = \cos A\cos B \pm \sin A\sin B$ 兩式相減即得）把兩個 $\sin$ 的乘積變成兩個 $\cos$ 的差。取 $A = \frac{m\pi x}{L}$、$B = \frac{n\pi x}{L}$：
+\[
+  \cSixip{\psi_m}{\psi_n} = \frac{2}{L}\int_0^L \sin\frac{m\pi x}{L}\sin\frac{n\pi x}{L}\,\dd x
+  = \frac{1}{L}\int_0^L \left[\cos\frac{(m-n)\pi x}{L} - \cos\frac{(m+n)\pi x}{L}\right]\dd x .
+\]
+\begin{symlist}
+m,\ n & 兩個能階編號（正整數） \\
+\frac{2}{L} & 兩個歸一化常數 $\sqrt{\frac{2}{L}}$ 相乘 \\
+\end{symlist}
+
+\paragraph{第二步：一個關鍵的小積分。}對任何\textbf{非零整數} $k$，
+\[
+  \int_0^L \cos\frac{k\pi x}{L}\,\dd x = \left[\frac{L}{k\pi}\sin\frac{k\pi x}{L}\right]_0^L = \frac{L}{k\pi}\left(\sin k\pi - \sin 0\right) = 0 .
+\]
+\begin{symlist}
+k & 非零整數；$\sin k\pi = 0$ 對所有整數 $k$ 成立 \\
+\left[\ \right]_0^L & 「代入上限減去代入下限」 \\
+\end{symlist}
+意思是：$\cos$ 在區間中剛好走了整數個「半週期對」，正負面積抵消。若 $k = 0$，$\cos 0 = 1$，積分則是 $L$。
+
+\paragraph{第三步：分兩種情形。}
+\begin{itemize}
+  \item $m \neq n$：$m - n$ 與 $m + n$ 都是非零整數，兩個積分都是 0，所以 $\cSixip{\psi_m}{\psi_n} = 0$——\textbf{正交}。
+  \item $m = n$：第一項是 $\cos 0 = 1$，積分為 $L$；第二項 $m+n = 2n \neq 0$，積分為 0。所以 $\cSixip{\psi_n}{\psi_n} = \frac{1}{L}\cdot L = 1$——\textbf{歸一}。
+\end{itemize}
+合起來：$\cSixip{\psi_m}{\psi_n} = \delta_{mn}$。$\square$
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.48\textwidth, height=5.2cm, xmin=0, xmax=1, ymin=-2.3, ymax=2.3,
+  axis lines=middle, xtick={0.5,1}, xticklabels={$\frac{L}{2}$,$L$}, ytick=\empty, font=\small,
+  title={$\psi_1(x)$ 與 $\psi_2(x)$}, title style={font=\small, yshift=4pt},
+  clip=false,
+]
+\addplot[qmblue, thick, domain=0:1, samples=120] {sqrt(2)*sin(deg(pi*x))};
+\addplot[qmorange, thick, domain=0:1, samples=120] {sqrt(2)*sin(deg(2*pi*x))};
+\node[qmblue, anchor=south, font=\small] at (axis cs:0.5,1.45) {$\psi_1$};
+\node[qmorange, anchor=north, font=\small] at (axis cs:0.75,-1.5) {$\psi_2$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.48\textwidth, height=5.2cm, xmin=0, xmax=1, ymin=-2.3, ymax=2.3,
+  axis lines=middle, xtick={0.5,1}, xticklabels={$\frac{L}{2}$,$L$}, ytick=\empty, font=\small,
+  title={乘積 $\psi_1(x)\,\psi_2(x)$}, title style={font=\small, yshift=4pt},
+  clip=false,
+]
+\addplot[fill=qmgreen!35, draw=none, domain=0:0.5, samples=60] {2*sin(deg(pi*x))*sin(deg(2*pi*x))} \closedcycle;
+\addplot[fill=qmred!30, draw=none, domain=0.5:1, samples=60] {2*sin(deg(pi*x))*sin(deg(2*pi*x))} \closedcycle;
+\addplot[black, thick, domain=0:1, samples=120] {2*sin(deg(pi*x))*sin(deg(2*pi*x))};
+\node[qmgreen!60!black, font=\small] at (axis cs:0.25,0.55) {$+$};
+\node[qmred, font=\small] at (axis cs:0.75,-0.55) {$-$};
+\node[font=\small, anchor=north, align=center] at (axis cs:0.25,-1.2) {面積相等\\正負抵消};
+\end{axis}
+\end{tikzpicture}
+\caption{無限位能井的 $\psi_1$ 與 $\psi_2$ 為什麼正交。左：兩個函數；右：它們的乘積。
+乘積在左半邊為正（綠）、右半邊為負（紅），兩塊面積大小相同，積分（內積）剛好是 0。}
+\label{fig:c6-orth-sin}
+\end{figure}
+
+\conceptcard{正交函數}{orthogonal functions}
+{兩個函數若逐點相乘再積分等於零，$\int f^*g\,\dd x = 0$，就稱它們正交。它們就像無限維空間中互相垂直的兩支箭頭，
+ 一個函數中「完全不含」另一個函數的成分。}
+{$\sin\frac{\pi x}{L}$ 與 $\sin\frac{2\pi x}{L}$ 在 $[0, L]$ 上正交（圖~\ref{fig:c6-orth-sin}）；
+ $\sin x$ 與 $\cos x$ 在 $[0, 2\pi]$ 上正交；$\ee^{\ii x}$ 與 $\ee^{2\ii x}$ 在 $[0, 2\pi]$ 上也正交。}
+{\textbf{Wi-Fi 與 4G、5G 的 OFDM 技術}：把資料分配到許多頻率互相「正交」的子載波上同時傳送，接收端用內積（積分）就能把每個子載波乾淨地分離出來，互不干擾；
+ \textbf{收音機調台}：選一個頻率，就是和那個頻率的 $\sin$ 做內積，把其他電台「濾掉」。}
+{像合唱團中音高不同的聲部：大家同時唱，但一位訓練有素的耳朵可以只「挑出」男低音聲部——
+ 因為不同音高的聲波在一段時間內相乘平均為零，彼此不會混在一起。}
+
+\subsection{用正交函數展開：以無限位能井為例}
+
+既然 $\{\psi_n\}$ 是正交歸一的，就可以像 \S\ref{sec:c6-basis} 那樣用它們展開其他函數：
+\begin{equation}\label{eq:c6-func-expand}
+  f(x) = \sum_{n=1}^{\infty} c_n\,\psi_n(x), \qquad c_n = \cSixip{\psi_n}{f} = \int_0^L \psi_n(x)^*\,f(x)\,\dd x .
+\end{equation}
+\begin{symlist}
+f(x) & 要展開的函數（在 $x=0$ 與 $x=L$ 處為零的「合理」函數） \\
+c_n & 展開係數：$f$ 在「$\psi_n$ 方向」上的分量 \\
+\sum_{n=1}^{\infty} & 無限多項的和（因為空間是無限維的） \\
+\end{symlist}
+公式和有限維的式~\eqref{eq:c6-expand} \textbf{一字不差}，只是「求和」的內積換成了「積分」的內積。
+
+\begin{example}[把一條拋物線展開成井的本徵函數]
+無限位能井中的粒子處於狀態 $\psi(x) = \sqrt{\frac{30}{L^5}}\,x(L-x)$（一條拋物線，第 3 章歸一化練習中常見）。
+求它在 $\psi_n$ 上的展開係數 $c_n$，以及測量能量得到 $E_1$ 的機率。
+\begin{solution}
+\textbf{第一步：寫出係數公式。}
+\[
+  c_n = \int_0^L \sqrt{\frac{2}{L}}\sin\frac{n\pi x}{L}\cdot\sqrt{\frac{30}{L^5}}\,x(L-x)\,\dd x
+      = \frac{\sqrt{60}}{L^3}\int_0^L x(L-x)\sin\frac{n\pi x}{L}\,\dd x .
+\]
+\begin{symlist}
+\sqrt{\frac{30}{L^5}} & $\psi(x)$ 的歸一化常數（可自行驗證 $\int_0^L\psi^2\,\dd x = 1$） \\
+\frac{\sqrt{60}}{L^3} & $\sqrt{\frac{2}{L}}\cdot\sqrt{\frac{30}{L^5}} = \sqrt{\frac{60}{L^6}}$ \\
+\end{symlist}
+
+\textbf{第二步：計算積分（選讀：用兩次分部積分）。}結果是
+\[
+  \int_0^L x(L-x)\sin\frac{n\pi x}{L}\,\dd x = \frac{2L^3}{n^3\pi^3}\left[1 - (-1)^n\right]
+  = \begin{cases} \dfrac{4L^3}{n^3\pi^3}, & n\ \text{為奇數} \\[6pt] 0, & n\ \text{為偶數} \end{cases}
+\]
+\begin{symlist}
+(-1)^n & $n$ 為偶數時是 $+1$、奇數時是 $-1$ \\
+\end{symlist}
+（偶數項為零有一個漂亮的理由：拋物線對井的中點 $x = \frac{L}{2}$ 左右對稱，而偶數 $n$ 的 $\psi_n$ 對中點是「左正右負」的反對稱形狀，乘積正負抵消。）
+
+\textbf{第三步：得到係數。}對奇數 $n$，
+\[
+  c_n = \frac{\sqrt{60}}{L^3}\cdot\frac{4L^3}{n^3\pi^3} = \frac{8\sqrt{15}}{n^3\pi^3} .
+\]
+\begin{symlist}
+c_n & 第 $n$ 個展開係數；與 $L$ 無關（$L$ 消掉了） \\
+\end{symlist}
+數值：$c_1 \approx 0.99928$，$c_3 \approx 0.03701$，$c_5 \approx 0.00799$，$c_7 \approx 0.00291$（以 python 數值積分驗證過）。
+
+\textbf{第四步：機率。}測到 $E_1$ 的機率是 $|c_1|^2 = \frac{960}{\pi^6} \approx 0.9986$，也就是 99.86\%；
+測到 $E_3$ 的機率約 0.14\%；$E_5$ 約 0.006\%。
+這條拋物線\textbf{幾乎就是}基態 $\psi_1$——這很合理，因為兩者形狀非常像（圖~\ref{fig:c6-parabola}）。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.52\textwidth, height=5.6cm, xmin=0, xmax=1, ymin=0, ymax=1.75,
+  axis lines=left, xlabel={$\frac{x}{L}$}, ylabel={$\sqrt{L}\,\psi$}, xtick={0,0.5,1}, font=\small,
+  legend style={at={(0.5,0.03)}, anchor=south, font=\scriptsize, draw=none, fill=white},
+]
+\addplot[qmblue, very thick, domain=0:1, samples=100] {sqrt(30)*x*(1-x)};
+\addlegendentry{拋物線 $\psi(x)$}
+\addplot[qmorange, thick, dashed, domain=0:1, samples=100] {0.99928*sqrt(2)*sin(deg(pi*x))};
+\addlegendentry{只取第一項 $c_1\psi_1$}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.46\textwidth, height=5.6cm, ybar, bar width=9pt,
+  xmin=0.3, xmax=7.7, ymin=0, ymax=1.15, axis lines=left,
+  xlabel={能階 $n$}, ylabel={$|c_n|^2$}, xtick={1,...,7}, ytick={0,0.5,1}, font=\small,
+  nodes near coords, nodes near coords style={font=\tiny, rotate=90, anchor=west},
+  point meta=explicit symbolic,
+]
+\addplot[fill=qmteal!60, draw=qmteal] coordinates {(1,0.9986)[0.9986] (2,0)[0] (3,0.0014)[0.0014] (4,0)[0] (5,0.00006)[0.00006] (6,0)[0] (7,0.000008)[0.000008]};
+\end{axis}
+\end{tikzpicture}
+\caption{左：拋物線狀態（藍）與只保留展開第一項的 $c_1\psi_1$（橘虛線），兩者幾乎重合。
+右：各能階的機率 $|c_n|^2$。幾乎全部集中在 $n = 1$；偶數能階的機率為零（對稱性）。所有機率加起來等於 1。}
+\label{fig:c6-parabola}
+\end{figure}
+
+\subsection{傅立葉級數：用 $\sin$ 和 $\cos$ 組合出任何函數}
+
+上面的例子不只是巧合。1807 年，法國數學家\kw{傅立葉}{Joseph Fourier}在研究熱傳導時提出一個大膽的主張：
+\textbf{任何}週期函數，都可以寫成許多 $\sin$ 和 $\cos$ 的和。
+
+\begin{definition}[傅立葉級數]
+週期為 $2\pi$ 的函數 $f(x)$ 可以展開為
+\begin{equation}\label{eq:c6-fourier}
+  f(x) = \frac{a_0}{2} + \sum_{n=1}^{\infty}\left[a_n\cos(nx) + b_n\sin(nx)\right],
+\end{equation}
+\begin{symlist}
+x & 自變數（例如時間或位置），函數每隔 $2\pi$ 重複一次 \\
+n & 諧波編號：第 $n$ 項的頻率是基本頻率的 $n$ 倍 \\
+a_n,\ b_n & \kw{傅立葉係數}{Fourier coefficients}：$f$ 在 $\cos(nx)$、$\sin(nx)$ 方向上的「分量」 \\
+\frac{a_0}{2} & 常數項，代表 $f$ 的平均值 \\
+\end{symlist}
+其中的係數由內積（積分）求出：
+\begin{equation}\label{eq:c6-fourier-coef}
+  a_n = \frac{1}{\pi}\int_0^{2\pi} f(x)\cos(nx)\,\dd x, \qquad b_n = \frac{1}{\pi}\int_0^{2\pi} f(x)\sin(nx)\,\dd x .
+\end{equation}
+\begin{symlist}
+\frac{1}{\pi} & 因為 $\int_0^{2\pi}\sin^2(nx)\,\dd x = \int_0^{2\pi}\cos^2(nx)\,\dd x = \pi$，這些函數的長度平方是 $\pi$ 而不是 1，所以要除掉 \\
+\end{symlist}
+這就是\kw{傅立葉級數}{Fourier series}。
+\end{definition}
+
+它能成立的原因，正是\textbf{正交性}：$\{1, \cos x, \sin x, \cos 2x, \sin 2x, \dots\}$ 在 $[0, 2\pi]$ 上兩兩正交（證明方法與上面 $\sin$ 函數的證明相同），
+所以每個係數都能用「和那個基底函數做內積」單獨挑出來，就像式~\eqref{eq:c6-coef}。
+
+\begin{example}[方波的傅立葉級數]
+方波 $f(x) = +1$（$0 < x < \pi$）、$f(x) = -1$（$\pi < x < 2\pi$），並以 $2\pi$ 為週期重複。求它的傅立葉級數。
+\begin{solution}
+\textbf{第一步：對稱性。}這個方波是「奇函數」（以 $x = 0$ 為中心，左右上下顛倒），而 $\cos$ 是偶函數，乘積正負抵消，所以所有 $a_n = 0$。
+
+\textbf{第二步：計算 $b_n$。}把積分拆成兩半：
+\[
+  \begin{aligned}
+  b_n &= \frac{1}{\pi}\left[\int_0^{\pi}(+1)\sin(nx)\,\dd x + \int_{\pi}^{2\pi}(-1)\sin(nx)\,\dd x\right] \\
+      &= \frac{1}{\pi}\left[\frac{1 - \cos n\pi}{n} + \frac{\cos 2n\pi - \cos n\pi}{n}\right] = \frac{2\left(1 - \cos n\pi\right)}{n\pi} .
+  \end{aligned}
+\]
+\begin{symlist}
+\cos n\pi & $= (-1)^n$：$n$ 偶數時為 1，奇數時為 $-1$ \\
+\cos 2n\pi & $= 1$ \\
+\end{symlist}
+（用到 $\int\sin(nx)\,\dd x = -\frac{\cos(nx)}{n}$。）所以 $n$ 為偶數時 $b_n = 0$；$n$ 為奇數時 $b_n = \frac{4}{n\pi}$。
+
+\textbf{第三步：寫出級數。}
+\[
+  f(x) = \frac{4}{\pi}\left[\sin x + \frac{\sin 3x}{3} + \frac{\sin 5x}{5} + \frac{\sin 7x}{7} + \cdots\right].
+\]
+\begin{symlist}
+\frac{4}{\pi} & 共同的因子，約 1.27 \\
+\frac{\sin nx}{n} & 第 $n$ 個諧波，振幅隨 $n$ 以 $\frac{1}{n}$ 減小 \\
+\end{symlist}
+圖~\ref{fig:c6-square} 顯示：加的項越多，曲線越接近方波。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth, height=7cm,
+  xmin=0, xmax=6.2832, ymin=-1.5, ymax=1.62,
+  axis lines=middle, xtick={3.1416,6.2832}, xticklabels={$\pi$,$2\pi$}, ytick={-1,1},
+  samples=500, domain=0:6.2832, font=\small,
+  legend style={at={(0.99,0.98)}, anchor=north east, font=\scriptsize, draw=gray!40, fill=white, legend columns=2},
+]
+\addplot[black, very thick, samples=2, domain=0.001:3.14] {1};
+\addplot[black, very thick, samples=2, domain=3.143:6.28, forget plot] {-1};
+\addlegendentry{方波}
+\addplot[qmblue!60, thick] {4/pi*sin(deg(x))};
+\addlegendentry{1 項}
+\addplot[qmteal, thick] {4/pi*(sin(deg(x))+sin(deg(3*x))/3+sin(deg(5*x))/5)};
+\addlegendentry{3 項（到 $n=5$）}
+\addplot[qmred, thick] {4/pi*(sin(deg(x))+sin(deg(3*x))/3+sin(deg(5*x))/5+sin(deg(7*x))/7+sin(deg(9*x))/9+sin(deg(11*x))/11+sin(deg(13*x))/13+sin(deg(15*x))/15+sin(deg(17*x))/17+sin(deg(19*x))/19+sin(deg(21*x))/21+sin(deg(23*x))/23+sin(deg(25*x))/25+sin(deg(27*x))/27+sin(deg(29*x))/29)};
+\addlegendentry{15 項（到 $n=29$）}
+\draw[->, qmred, thick] (axis cs:0.55,-0.75) node[anchor=north west, font=\scriptsize, align=left] {吉布斯現象：跳躍處\\永遠多衝出約 9\%} -- (axis cs:0.12,1.1);
+\end{axis}
+\end{tikzpicture}
+\caption{用傅立葉級數逼近方波。只取 1 項（淡藍）只是一條 $\sin$ 曲線；取 3 項（青綠）開始出現「方」的樣子；
+取 15 項（紅）已經相當接近方波。在跳躍的地方，部分和永遠會多衝出一點（約為跳躍高度的 9\%），稱為\kw{吉布斯現象}{Gibbs phenomenon}。}
+\label{fig:c6-square}
+\end{figure}
+
+\conceptcard{傅立葉級數}{Fourier series}
+{把一個週期函數寫成許多頻率為基本頻率整數倍的 $\sin$、$\cos$ 之和。每一項的係數，就是函數與那個 $\sin$ 或 $\cos$ 的內積。
+ 從線性代數看，它就是「在正交函數基底下展開一個向量」。}
+{方波 $= \frac{4}{\pi}\left(\sin x + \frac{\sin 3x}{3} + \cdots\right)$；
+ 小提琴拉出 \SI{440}{Hz} 的 A 音，其實同時含有 440、880、1320、\ldots\ Hz 的泛音，各泛音的強度比例（傅立葉係數）決定了「音色」。}
+{\textbf{MP3、AAC 音訊壓縮與 JPEG 影像壓縮}：把訊號換成頻率基底（一種傅立葉的變形，稱為離散餘弦轉換），丟掉人耳、人眼不敏感的係數，檔案小十倍；
+ \textbf{頻譜分析儀、音響等化器}；\textbf{核磁共振造影（MRI）}用傅立葉轉換重建影像；
+ \textbf{抗噪耳機}先分析噪音的頻率成分，再產生相反的波抵消它。}
+{傅立葉級數就像\textbf{食譜}：一道菜（函數）可以說成「鹽 2 克、糖 5 克、醋 1 匙……」。
+ 每種調味料是一個基底函數，份量就是係數；不同的菜只是份量不同。}
+
+\subsection{完備性：基底夠不夠用？}
+
+有限維時，$n$ 維空間只要 $n$ 個正交歸一向量就「夠用」。但在無限維空間，情況微妙得多：
+例如只拿 $\sin x, \sin 3x, \sin 5x, \dots$（只有奇數）去展開一個函數，雖然有無限多個，卻\textbf{不夠用}——$\sin 2x$ 就組合不出來。
+
+\begin{definition}[完備性]
+一組正交歸一函數 $\{\phi_n\}$ 稱為\kw{完備}{complete}的，如果（夠「好」的）任何函數 $f$ 都能用它們展開：$f = \sum_n c_n\phi_n$，
+意思是「多取幾項，誤差就能任意小」。此時長度滿足
+\begin{equation}\label{eq:c6-parseval}
+  \int |f(x)|^2\,\dd x = \sum_n |c_n|^2 .
+\end{equation}
+\begin{symlist}
+\phi_n & 第 $n$ 個基底函數（$\phi$ 讀作「fai」） \\
+c_n & 展開係數 $\cSixip{\phi_n}{f}$ \\
+\end{symlist}
+這稱為\kw{帕塞瓦爾恆等式}{Parseval's identity}，是畢氏定理在無限維的版本（和式~\eqref{eq:c6-parseval-vec} 相同）。
+\end{definition}
+
+可以證明：無限位能井的全部 $\psi_n$（$n = 1, 2, 3, \dots$）是完備的；
+傅立葉級數所用的全部函數 $1$、$\cos nx$、$\sin nx$ 也是完備的。
+以拋物線的例子驗證：
+\[
+  \sum_{n\ \text{奇}} |c_n|^2 = \frac{960}{\pi^6}\left(1 + \frac{1}{3^6} + \frac{1}{5^6} + \cdots\right) = \frac{960}{\pi^6}\cdot\frac{\pi^6}{960} = 1 \ \checkmark
+\]
+\begin{symlist}
+\frac{\pi^6}{960} & 奇數倒數六次方的和 $1 + \frac{1}{3^6} + \frac{1}{5^6} + \cdots$ 的精確值（數學家歐拉的結果，數值上可以用 python 加總驗證） \\
+\end{symlist}
+所有能階的機率加起來剛好是 1：\textbf{完備性保證「測量能量一定會得到某個 $E_n$」}，不會有機率「漏掉」。
+
+\subsection{作用在函數上的「矩陣」：算符}
+
+矩陣把向量變成向量；對函數而言，把一個函數變成另一個函數的規則稱為\kw{算符}{operator}，通常戴一頂帽子，例如 $\hat{D}$。
+最重要的例子是\textbf{微分}：
+\begin{equation}\label{eq:c6-deriv-op}
+  \hat{D}f = \frac{\dd f}{\dd x}, \qquad \hat{D}(f + g) = \hat{D}f + \hat{D}g, \qquad \hat{D}(cf) = c\,\hat{D}f .
+\end{equation}
+\begin{symlist}
+\hat{D} & 「對 $x$ 微分」這個算符；帽子 $\hat{\ }$ 表示它是算符而不是數字 \\
+f,\ g & 任意兩個（可微分的）函數 \\
+c & 任意常數 \\
+\end{symlist}
+微分滿足線性（和的導數等於導數的和，常數可以提出），所以它是一個\textbf{線性算符}——函數空間中的「矩陣」。
+
+\paragraph{算符也有本徵函數。}對二階導數 $\hat{D}^2 = \frac{\dd^2}{\dd x^2}$：
+\begin{equation}\label{eq:c6-d2-eigen}
+  \frac{\dd^2}{\dd x^2}\sin(kx) = -k^2\sin(kx) .
+\end{equation}
+\begin{symlist}
+k & 一個常數（波數）；$\sin(kx)$ 每隔 $\frac{2\pi}{k}$ 重複一次 \\
+-k^2 & 本徵值 \\
+\end{symlist}
+$\sin(kx)$ 經過 $\hat{D}^2$ 後「形狀不變、只乘上一個數 $-k^2$」，所以它稱為 $\hat{D}^2$ 的一個\kw{本徵函數}{eigenfunction}，就像本徵向量一樣。
+同理，$\ee^{\ii kx}$ 是 $\hat{D}$ 的本徵函數，本徵值 $\ii k$；這正是第 3 章動量算符 $\hat{p} = -\ii\hbar\frac{\dd}{\dd x}$ 作用在平面波上得到 $\hbar k$ 的原因。
+
+\paragraph{無限位能井再看一次。}井內的哈密頓算符是 $\hat{H} = -\frac{\hbar^2}{2m}\frac{\dd^2}{\dd x^2}$。由式~\eqref{eq:c6-d2-eigen}，取 $k = \frac{n\pi}{L}$：
+\begin{equation}\label{eq:c6-well-eigen}
+  \hat{H}\psi_n = -\frac{\hbar^2}{2m}\left(-\frac{n^2\pi^2}{L^2}\right)\psi_n = \frac{n^2\pi^2\hbar^2}{2mL^2}\,\psi_n = E_n\psi_n .
+\end{equation}
+\begin{symlist}
+\hat{H} & 井內的哈密頓算符（井內位能為 0，只剩動能項） \\
+m & 粒子的質量 \\
+E_n & 第 $n$ 個本徵值，正是第 5 章的能階 \\
+\end{symlist}
+邊界條件（$\psi = 0$ 在兩壁）只允許 $k = \frac{n\pi}{L}$，所以本徵值是離散的一串——\textbf{能量量子化就是算符本徵值的離散性}。
+而 $\hat{H}$ 是「厄米」的（在適當的意義下），所以本徵值是實數、本徵函數互相正交——我們剛剛證明的正交性，正是 \S\ref{sec:c6-hermitian} 定理二的無限維版本！
+
+\begin{mathnote}[（選讀）把微分算符變回一個真正的矩陣]
+用取樣點的觀點，二階導數可以近似成 $\frac{f(x_{i+1}) - 2f(x_i) + f(x_{i-1})}{\Delta x^2}$（相鄰差的差）。
+在井中取 $N$ 個內部點（兩壁 $f = 0$），$-\frac{\dd^2}{\dd x^2}$ 就變成一個 $N\times N$ 的對稱矩陣：
+\[
+  -\frac{\dd^2}{\dd x^2} \approx \frac{1}{\Delta x^2}\begin{pmatrix} 2 & -1 & & \\ -1 & 2 & -1 & \\ & \ddots & \ddots & \ddots \\ & & -1 & 2 \end{pmatrix}, \qquad \Delta x = \frac{L}{N+1} .
+\]
+\begin{symlist}
+\Delta x & 取樣間距（$N$ 個內部點把井分成 $N+1$ 段） \\
+N & 內部取樣點的個數；空白處都是 0 \\
+\end{symlist}
+驚喜：$N = 2$ 時它正是耦合振子的矩陣 $\left(\begin{smallmatrix} 2 & -1 \\ -1 & 2 \end{smallmatrix}\right)$！
+取 $N = 5$、$L = 1$，用 python 求本徵值並除以 $\pi^2$，得到 $0.977,\ 3.65,\ 7.30,\ 10.9,\ 13.6$，
+與精確值 $n^2 = 1, 4, 9, 16, 25$ 相比，前幾個已經很接近；最低本徵向量是 $(0.29, 0.50, 0.58, 0.50, 0.29)$，
+正比於 $\sin\frac{\pi x}{L}$ 在五個點上的值 $(0.5, 0.87, 1, 0.87, 0.5)$。
+\textbf{量子化學與材料科學的電腦程式，正是用這種方法把薛丁格方程變成巨大的矩陣本徵值問題來解。}
+\end{mathnote}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+概念 & 有限維向量 & 函數（無限維向量） \\
+\midrule
+「分量」 & $a_i$（第 $i$ 個數字） & $f(x)$（在位置 $x$ 的值） \\
+內積 & $\sum_i a_i^* b_i$ & $\int f(x)^* g(x)\,\dd x$ \\
+長度平方 & $\sum_i |a_i|^2$ & $\int |f(x)|^2\,\dd x$ \\
+正交 & $\sum_i a_i^* b_i = 0$ & $\int f^* g\,\dd x = 0$ \\
+正交歸一基底 & $\cSixu{e}_1, \dots, \cSixu{e}_n$ & $\psi_n(x)$、$\sin nx$、$\cos nx$ \\
+展開係數 & $c_k = \cSixip{\cSixu{v}_k}{\cSixv{a}}$ & $c_n = \int\psi_n^* f\,\dd x$ \\
+線性變換 & 矩陣 $A$ & 算符 $\hat{D}$、$\hat{H}$ \\
+本徵問題 & $A\cSixv{v} = \lambda\cSixv{v}$ & $\hat{H}\psi = E\psi$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{physmeaning}[物理意義：函數空間是量子力學的舞台]
+\textbf{1. 波函數是向量。}第 3 章的 $\Psi(x,t)$ 是函數空間中的一個（長度為 1 的）向量。
+第 7 章會把這個無限維的函數空間正式稱為\kw{希爾伯特空間}{Hilbert space}。
+
+\textbf{2. 能階展開＝傅立葉分析的推廣。}用哈密頓算符的本徵函數展開一個波函數，
+和用 $\sin$、$\cos$ 展開一段聲音是同一種數學；係數的平方告訴我們「每個能階（頻率）佔多少」。
+
+\end{physmeaning}
+
+% ------------------------------------------------------------
+\clearpage
+\section{展望：線性代數就是量子力學的語言}
+\label{sec:c6-outlook}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+前面八節：我們從箭頭一路推廣到函數，建立了向量、內積、矩陣、本徵值、厄米矩陣、展開與完備性。\\
+本節：把這些工具和量子力學一一對上號。\textbf{每個數學概念在物理上代表什麼？}這張「對照字典」就是第 7 章形式體系的藍圖。
+\end{bridge}
+
+\begin{keyidea}[本章的核心訊息]
+\textbf{量子力學的數學結構，就是複數向量空間上的線性代數：}量子態是向量（所以可以疊加）；
+可觀測量是厄米矩陣（所以測量值是實數、不同結果互相正交）；測量值是本徵值（所以會量子化）；
+機率是內積的絕對值平方（所以有干涉與隨機的測量結果）。下面的字典與圖把這句話拆開來看。
+\end{keyidea}
+
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  box/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.6cm, align=center, minimum height=1.1cm},
+  qbox/.style={draw=qmred, fill=qmred!5, rounded corners, text width=3.6cm, align=center, minimum height=1.1cm}]
+  \node[box] (v) at (0,0) {狀態向量 $\cSixv{\psi}$\\（長度 1）};
+  \node[box] (A) at (0,-2.2) {厄米矩陣 $A$};
+  \node[box] (ev) at (0,-4.4) {本徵值 $\lambda_n$\\本徵向量 $\cSixu{v}_n$};
+  \node[box] (c) at (0,-6.6) {展開係數\\$c_n = \cSixip{\cSixu{v}_n}{\cSixv{\psi}}$};
+  \node[qbox] (qv) at (8,0) {量子態：系統的\\全部資訊};
+  \node[qbox] (qA) at (8,-2.2) {可觀測量\\（要測量的物理量）};
+  \node[qbox] (qev) at (8,-4.4) {可能的測量值\\與對應的狀態};
+  \node[qbox] (qc) at (8,-6.6) {測到 $\lambda_n$ 的機率\\$= |c_n|^2$};
+  \foreach \a/\b in {v/qv, A/qA, ev/qev, c/qc} \draw[<->, thick, qmgray] (\a) -- (\b);
+  \draw[->, thick] (A) -- node[right] {解 $\det(A - \lambda I) = 0$} (ev);
+  \draw[->, thick] (ev) -- node[right] {和 $\cSixv{\psi}$ 做內積} (c);
+  \node[font=\small\bfseries, qmblue] at (0,1.2) {數學（本章）};
+  \node[font=\small\bfseries, qmred] at (8,1.2) {物理（第 7 章起）};
+\end{tikzpicture}
+\caption{從數學到物理的對照。左欄是本章學到的計算步驟，右欄是它們在量子力學中的意義。
+「預測一次測量的結果」的完整流程就是：找出可觀測量矩陣的本徵值與本徵向量，把狀態用本徵向量展開，係數的絕對值平方就是機率。}
+\label{fig:c6-dictionary}
+\end{figure}
+
+\subsection{對照字典}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{5.1cm}@{}}
+\toprule
+\textbf{線性代數（本章）} & \textbf{量子力學（第 7 章起）} & \textbf{例子} \\
+\midrule
+向量（長度為 1） & 量子態 & 自旋 $(c_\uparrow, c_\downarrow)$、波函數 $\psi(x)$ \\
+線性組合 & 疊加原理 & $\psi = c_1\psi_1 + c_2\psi_2$ \\
+複數內積 $\cSixip{\cSixv{a}}{\cSixv{b}}$ & 機率振幅 & $c_n = \int\psi_n^*\psi\,\dd x$ \\
+長度平方 $= 1$ & 歸一化（總機率 $= 1$） & $\int|\psi|^2\,\dd x = 1$ \\
+正交 & 完全可區分的狀態 & 不同能階、自旋上與下 \\
+厄米矩陣／算符 & 可觀測量 & 能量 $\hat{H}$、動量 $\hat{p}$、自旋 \\
+本徵值 & 可能的測量結果 & 能階 $E_n$、自旋 $\pm\frac{\hbar}{2}$ \\
+本徵向量 & 測量後的狀態（具有確定值的態） & 定態 $\psi_n$ \\
+展開係數的絕對值平方 & 測得該結果的機率 & $|c_n|^2$ \\
+在本徵基底中各自乘上相位 & 時間演化 & $c_n\ee^{-\frac{\ii E_n t}{\hbar}}$ \\
+矩陣不可交換 & 不能同時確定（不確定性） & $\comm{\hat{x}}{\hat{p}} = \ii\hbar$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+
+\subsection{一個完整的小例子：氨分子的兩個狀態}
+
+氨分子（$\mathrm{NH_3}$）像一座三角錐：三個氫原子排成一個三角形，氮原子可以在三角形的「上方」或「下方」。
+把這兩種排列當作兩個基底狀態：$\cSixu{e}_1 = (1,0)$ 表示「氮在上」，$\cSixu{e}_2 = (0,1)$ 表示「氮在下」。
+量子力學中氮原子可以\textbf{穿隧}（第 5 章）穿過三角形平面，因此這兩個狀態會互相「混合」。描述能量的厄米矩陣是
+\begin{equation}\label{eq:c6-ammonia}
+  H = \begin{pmatrix} E_0 & -A \\ -A & E_0 \end{pmatrix}.
+\end{equation}
+\begin{symlist}
+H & 氨分子（只看氮原子上下位置）的能量矩陣，是一個實對稱（厄米）矩陣 \\
+E_0 & 氮原子固定在上方（或下方）時的能量，單位 eV \\
+A & 穿隧造成的「混合」強度，一個小的正數，單位 eV \\
+\end{symlist}
+\textbf{本徵值與本徵向量：}特徵方程 $\lambda^2 - 2E_0\lambda + E_0^2 - A^2 = 0$，即 $(\lambda - E_0)^2 = A^2$，
+所以 $\lambda = E_0 - A$，本徵向量 $\frac{1}{\sqrt2}(1,1)$（上下對稱的疊加）；$\lambda = E_0 + A$，本徵向量 $\frac{1}{\sqrt2}(1,-1)$（反對稱的疊加）。
+
+\textbf{物理意義：}能量確定的狀態\textbf{不是}「氮在上」也\textbf{不是}「氮在下」，而是兩者的疊加！兩個能階相差 $2A$。
+實驗測得這個能量差對應頻率約 \SI{23.87}{GHz}（波長約 \SI{1.26}{cm} 的微波），
+即 $2A = hf \approx (\SI{4.136e-15}{eV.s})(\SI{2.387e10}{Hz}) \approx \SI{9.9e-5}{eV}$。
+1954 年，湯斯\en{Charles Townes}等人利用這兩個能階做出了第一台\kw{邁射}{maser}（微波版的雷射），它是雷射與原子鐘的先驅。
+
+
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c6-summary}
+% ------------------------------------------------------------
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+主題 & 關鍵公式 & 核心觀念與量子力學中的角色 \\
+\midrule
+向量與基底 & $\cSixv{a} = \sum_k c_k\cSixv{b}_k$ & 向量 $=$ 能相加、能伸縮的東西；分量依基底而定 $\to$ 量子態可疊加 \\
+內積 & $\cSixv{a}\cdot\cSixv{b} = \sum a_ib_i = \|\cSixv{a}\|\|\cSixv{b}\|\cos\theta$ & 長度、夾角、投影；內積為零 $=$ 正交 $\to$ 完全可區分的狀態 \\
+複數內積 & $\cSixip{\cSixv{a}}{\cSixv{b}} = \sum a_i^* b_i$ & 左邊取共軛，長度才為正；$\sum|c_k|^2 = 1$ $\to$ 機率總和為 1 \\
+矩陣＝變換 & $A\cSixu{e}_x =$ 第 1 行；$\det A =$ 面積倍數 & 旋轉、伸縮、剪切；$AB \neq BA$ $\to$ 不確定性原理的根源 \\
+本徵值 & $A\cSixv{v} = \lambda\cSixv{v}$；$\det(A - \lambda I) = 0$ & 方向不變的向量；振動模式、PageRank、PCA $\to$ 能階、測量值 \\
+厄米矩陣 & $H^\dagger = H$ & 本徵值為實數、本徵向量正交、組成基底 $\to$ 可觀測量 \\
+展開 & $c_k = \cSixip{\cSixu{v}_k}{\cSixv{a}}$；$A\cSixv{a} = \sum c_k\lambda_k\cSixu{v}_k$ & 在本徵基底中矩陣只是各自乘上本徵值 $\to$ 機率 $|c_k|^2$、時間演化 \\
+函數空間 & $\cSixip{f}{g} = \int f^*g\,\dd x$ & 函數是無限維向量；$\sin$ 正交、傅立葉級數、完備性 $\to$ 波函數與能階展開 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{一句話總結：}量子力學的「疊加」是向量加法，「機率振幅」是內積，「可觀測量」是厄米矩陣，「量子化的測量值」是本徵值，
+而「波函數」是住在無限維函數空間中、長度為 1 的向量。
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{6.2cm} >{\raggedright\arraybackslash}p{3.8cm}@{}}
+\toprule
+名稱 & 公式 & 出處 \\
+\midrule
+實數內積 & $\cSixv{a}\cdot\cSixv{b} = \sum_i a_i b_i = \|\cSixv{a}\|\,\|\cSixv{b}\|\cos\theta$ & 式~\eqref{eq:c6-dot}、\eqref{eq:c6-dot-geo} \\
+複數內積與長度 & $\cSixip{\cSixv{a}}{\cSixv{b}} = \sum_i a_i^* b_i$，$\|\cSixv{a}\|^2 = \sum_i|a_i|^2$ & 式~\eqref{eq:c6-cip}、\eqref{eq:c6-cnorm} \\
+正交歸一 & $\cSixip{\cSixu{u}_i}{\cSixu{u}_j} = \delta_{ij}$ & 式~\eqref{eq:c6-orthonormal} \\
+展開係數 & $c_k = \cSixip{\cSixu{u}_k}{\cSixv{a}}$ & 式~\eqref{eq:c6-coef}、\eqref{eq:c6-expand} \\
+旋轉矩陣 & $R(\theta) = \left(\begin{smallmatrix}\cos\theta & -\sin\theta\\ \sin\theta & \cos\theta\end{smallmatrix}\right)$ & 式~\eqref{eq:c6-rotation} \\
+行列式 & $\det\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right) = ad - bc$ & 式~\eqref{eq:c6-det} \\
+本徵值方程 & $A\cSixv{v} = \lambda\cSixv{v}$ & 式~\eqref{eq:c6-eigen} \\
+特徵方程（$2\times2$） & $\lambda^2 - (\operatorname{tr}A)\lambda + \det A = 0$ & 式~\eqref{eq:c6-char2} \\
+跡與行列式 & $\lambda_1 + \lambda_2 = \operatorname{tr}A$，$\lambda_1\lambda_2 = \det A$ & 式~\eqref{eq:c6-trace-det} \\
+厄米共軛 & $A^\dagger = (A^{\mathsf{T}})^*$；厄米：$H^\dagger = H$ & 式~\eqref{eq:c6-dagger}、\eqref{eq:c6-hermitian} \\
+對角化 & $A = UDU^\dagger$ & 式~\eqref{eq:c6-diag} \\
+長度守恆 & $\|\cSixv{a}\|^2 = \sum_k |c_k|^2$ & 式~\eqref{eq:c6-parseval-vec}、\eqref{eq:c6-parseval} \\
+函數內積 & $\cSixip{f}{g} = \int_a^b f^* g\,\dd x$ & 式~\eqref{eq:c6-func-ip} \\
+傅立葉係數 & $b_n = \frac{1}{\pi}\int_0^{2\pi} f\sin(nx)\,\dd x$ & 式~\eqref{eq:c6-fourier-coef} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+純量（scalar）・向量（vector）・分量（component）・行向量（column vector）・列向量（row vector）・
+線性組合（linear combination）・基底（basis）・標準基底（standard basis）・線性獨立（linearly independent）・
+維度（dimension）・向量空間（vector space）・內積（inner product）・點積（dot product）・範數（norm）・
+單位向量（unit vector）・歸一化（normalization）・正交（orthogonal）・投影（projection）・
+正交歸一基底（orthonormal basis）・克羅內克 δ（Kronecker delta）・複數向量（complex vector）・
+共軛複數（complex conjugate）・偏振（polarization）・瓊斯向量（Jones vector）・馬呂斯定律（Malus's law）・
+矩陣（matrix）・線性變換（linear transformation）・線性（linearity）・對角矩陣（diagonal matrix）・
+旋轉矩陣（rotation matrix）・剪切（shear）・行列式（determinant）・單位矩陣（identity matrix）・
+反矩陣（inverse matrix）・本徵值（eigenvalue）・本徵向量（eigenvector）・特徵方程（characteristic equation）・
+跡（trace）・振動模式（normal mode）・主成分分析（principal component analysis）・
+轉置（transpose）・共軛轉置（conjugate transpose）・厄米矩陣（Hermitian matrix）・對稱矩陣（symmetric matrix）・
+譜定理（spectral theorem）・簡併（degeneracy）・么正矩陣（unitary matrix）・對角化（diagonalization）・
+展開係數（expansion coefficient）・拍（beats）・函數空間（function space）・本徵函數（eigenfunction）・
+傅立葉級數（Fourier series）・吉布斯現象（Gibbs phenomenon）・完備（complete）・
+帕塞瓦爾恆等式（Parseval's identity）・算符（operator）・希爾伯特空間（Hilbert space）・邁射（maser）
+\par}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c6-problems}
+% ------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{6.\arabic*}, leftmargin=2.8em]
+  \item \textbf{（內積與投影）}$\cSixv{a} = (2, -1, 2)$，$\cSixv{b} = (1, 2, 2)$。
+    求 (a) $\cSixv{a}\cdot\cSixv{b}$；(b) 兩者的長度與夾角；(c) $\cSixv{b}$ 在 $\cSixv{a}$ 方向上的向量投影。
+  \item \textbf{（複數內積與歸一化）}$\cSixv{a} = (2,\ 1+\ii)$，$\cSixv{b} = (\ii,\ 3)$。
+    (a) 求 $\cSixip{\cSixv{a}}{\cSixv{b}}$ 與 $\cSixip{\cSixv{b}}{\cSixv{a}}$，驗證兩者互為共軛；
+    (b) 把 $\cSixv{a}$ 歸一化，並把它看成量子態，求兩個分量對應的機率。
+  \item \textbf{（旋轉）}(a) 寫出逆時針旋轉 $45^\circ$ 的矩陣 $R$；(b) 求 $R(2,0)$ 與 $R(1,1)$；(c) 驗證旋轉前後長度不變，並求 $\det R$。
+  \item \textbf{（不可交換）}$A = \left(\begin{smallmatrix} 1 & 2 \\ 0 & 1 \end{smallmatrix}\right)$，$B = \left(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\right)$。
+    求 $AB$ 與 $BA$，並用「變換」的語言描述兩者的差別。
+  \item \textbf{（本徵值 I）}求 $\left(\begin{smallmatrix} 3 & 1 \\ 0 & 2 \end{smallmatrix}\right)$ 的本徵值與本徵向量，並用「跡」與「行列式」檢查。
+  \item \textbf{（本徵值 II 與冪次）}$M = \left(\begin{smallmatrix} 1 & 2 \\ 2 & 1 \end{smallmatrix}\right)$。
+    (a) 求本徵值與歸一化本徵向量；(b) 把 $(1,0)$ 用本徵向量展開；(c) 利用 (b) 求 $M^5(1,0)$。
+  \item \textbf{（泡利矩陣 $\sigma_y$）}$\sigma_y = \left(\begin{smallmatrix} 0 & -\ii \\ \ii & 0 \end{smallmatrix}\right)$。
+    (a) 驗證它是厄米矩陣；(b) 求本徵值與歸一化本徵向量；(c) 若狀態為 $(1,0)$，測量 $\sigma_y$ 得到各本徵值的機率是多少？
+  \item \textbf{（複數厄米矩陣）}$H = \left(\begin{smallmatrix} 1 & 2\ii \\ -2\ii & 1 \end{smallmatrix}\right)$。
+    求本徵值與本徵向量，並驗證本徵向量互相正交。
+  \item \textbf{（證明題：實對稱矩陣的本徵值）}證明：任何實數對稱矩陣 $\left(\begin{smallmatrix} a & b \\ b & d \end{smallmatrix}\right)$ 的兩個本徵值都是實數；
+    並證明當 $b \neq 0$ 時，兩個本徵值一定不相等。
+  \item \textbf{（證明題：$\sin$ 與 $\cos$ 正交）}證明：對任意正整數 $m$、$n$，$\int_0^{2\pi}\sin(mx)\cos(nx)\,\dd x = 0$。
+  \item \textbf{（函數展開）}無限位能井中的粒子處於 $\psi(x) = A\sin^3\frac{\pi x}{L}$（$0 \le x \le L$）。
+    (a) 利用恆等式 $\sin^3\theta = \frac{3\sin\theta - \sin 3\theta}{4}$，把 $\psi$ 寫成 $\psi_n$ 的組合；(b) 求歸一化常數 $A$；
+    (c) 測量能量的可能結果與機率；(d) 能量的平均值（以 $E_1$ 表示）。
+  \item \textbf{（傅立葉級數）}求鋸齒波 $f(x) = x$（$-\pi < x < \pi$，並以 $2\pi$ 為週期重複）的傅立葉級數，
+    並令 $x = \frac{\pi}{2}$，由結果推出 $1 - \frac13 + \frac15 - \frac17 + \cdots = \frac{\pi}{4}$。
+  \item \textbf{（概念題）}為什麼量子力學要求可觀測量必須用\textbf{厄米}矩陣表示？
+    如果有人用剪切矩陣 $\left(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\right)$ 或旋轉矩陣 $R(90^\circ)$ 來代表一個可觀測量，會出什麼問題？
+  \item \textbf{（概念題）}用自己的話解釋「兩個函數互相正交」是什麼意思。
+    為什麼無限位能井中「處於 $\psi_1$ 的粒子，測量能量絕不會得到 $E_2$」和 $\psi_1$、$\psi_2$ 正交有關？
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c6-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成：\textbf{思路}、\textbf{步驟}、\textbf{答案}、\textbf{檢查與意義}、\textbf{常見錯誤}；
+概念題則是\textbf{完整回答}、\textbf{類比}、\textbf{意義}。建議先自己做，卡住時只看「思路」，再試一次。
+
+% ---------- 6.1 ----------
+\begin{solbox}{6.1}{內積與投影}
+\sollabel{題目}$\cSixv{a} = (2,-1,2)$，$\cSixv{b} = (1,2,2)$。求 (a) $\cSixv{a}\cdot\cSixv{b}$；(b) 長度與夾角；(c) $\cSixv{b}$ 在 $\cSixv{a}$ 方向上的向量投影。
+
+\sollabel{思路}(a) 直接用定義「對應相乘再相加」（式~\eqref{eq:c6-dot}）。(b) 長度用 $\sqrt{\cSixv{a}\cdot\cSixv{a}}$；夾角用式~\eqref{eq:c6-dot-geo} 移項。
+(c) 投影要先把方向\textbf{歸一化}，再用式~\eqref{eq:c6-proj-vec}。
+
+\sollabel{步驟}
+(a) $\cSixv{a}\cdot\cSixv{b} = 2\cdot1 + (-1)\cdot2 + 2\cdot2 = 2 - 2 + 4 = 4$。
+
+(b) $\|\cSixv{a}\| = \sqrt{4+1+4} = 3$，$\|\cSixv{b}\| = \sqrt{1+4+4} = 3$。
+\[
+  \cos\theta = \frac{\cSixv{a}\cdot\cSixv{b}}{\|\cSixv{a}\|\,\|\cSixv{b}\|} = \frac{4}{3\times 3} = \frac{4}{9} \approx 0.444
+  \quad\Longrightarrow\quad \theta \approx 63.6^\circ .
+\]
+\begin{symlist}
+\theta & $\cSixv{a}$ 與 $\cSixv{b}$ 的夾角 \\
+\end{symlist}
+(c) 單位向量 $\cSixu{a} = \frac{1}{3}(2,-1,2)$；純量投影 $\cSixu{a}\cdot\cSixv{b} = \frac{4}{3}$；向量投影
+\[
+  \cSixv{b}_\parallel = \frac{4}{3}\cdot\frac{1}{3}(2,-1,2) = \left(\frac{8}{9},\ -\frac{4}{9},\ \frac{8}{9}\right).
+\]
+\begin{symlist}
+\cSixv{b}_\parallel & $\cSixv{b}$ 沿 $\cSixv{a}$ 方向的「影子」 \\
+\end{symlist}
+
+\sollabel{答案}(a) 4；(b) 兩者長度都是 3，夾角約 $63.6^\circ$；(c) $\left(\frac89, -\frac49, \frac89\right)$。
+
+\sollabel{檢查與意義}剩下的部分 $\cSixv{b} - \cSixv{b}_\parallel = \left(\frac19, \frac{22}{9}, \frac{10}{9}\right)$ 與 $\cSixv{a}$ 的內積為
+$\frac{2 - 22 + 20}{9} = 0$，確實垂直。三維向量畫起來麻煩，但用內積計算和二維完全一樣。
+
+\sollabel{常見錯誤}(1) 直接用 $\cSixv{a}$（長度 3）而不是單位向量去算投影，結果會大 9 倍。(2) 把 $\cos\theta = \frac49$ 誤當成角度。
+\end{solbox}
+
+% ---------- 6.2 ----------
+\begin{solbox}{6.2}{複數內積與歸一化}
+\sollabel{題目}$\cSixv{a} = (2, 1+\ii)$，$\cSixv{b} = (\ii, 3)$。(a) 求 $\cSixip{\cSixv{a}}{\cSixv{b}}$、$\cSixip{\cSixv{b}}{\cSixv{a}}$；(b) 歸一化 $\cSixv{a}$ 並求機率。
+
+\sollabel{思路}複數內積只把\textbf{左邊}向量的分量取共軛（式~\eqref{eq:c6-cip}）。歸一化是除以長度 $\sqrt{\sum|a_i|^2}$，機率是分量絕對值平方（式~\eqref{eq:c6-prob-sum}）。
+
+\sollabel{步驟}
+(a) $\cSixv{a}$ 取共軛：$(2, 1-\ii)$。$\cSixip{\cSixv{a}}{\cSixv{b}} = 2\cdot\ii + (1-\ii)\cdot 3 = 2\ii + 3 - 3\ii = 3 - \ii$。
+$\cSixv{b}$ 取共軛：$(-\ii, 3)$。$\cSixip{\cSixv{b}}{\cSixv{a}} = (-\ii)\cdot 2 + 3(1+\ii) = -2\ii + 3 + 3\ii = 3 + \ii$。
+
+(b) $\|\cSixv{a}\|^2 = |2|^2 + |1+\ii|^2 = 4 + 2 = 6$，所以
+\[
+  \cSixv{\psi} = \frac{1}{\sqrt6}\left(2,\ 1+\ii\right), \qquad P_1 = \frac{4}{6} = \frac23, \qquad P_2 = \frac{2}{6} = \frac13 .
+\]
+\begin{symlist}
+\cSixv{\psi} & 歸一化後的狀態 \\
+P_1,\ P_2 & 測得第一、第二個基底狀態的機率 \\
+\end{symlist}
+
+\sollabel{答案}(a) $3 - \ii$ 與 $3 + \ii$；(b) $\frac{1}{\sqrt6}(2, 1+\ii)$，機率 $\frac23$ 與 $\frac13$。
+
+\sollabel{檢查與意義}$3-\ii$ 與 $3+\ii$ 確實互為共軛（式~\eqref{eq:c6-cip-swap}）；兩個機率相加為 1。
+注意 $|1+\ii|^2 = 2$ 而不是 $(1+\ii)^2 = 2\ii$——後者是複數，不能當機率。
+
+\sollabel{常見錯誤}忘了取共軛，算出 $(1+\ii)^2 = 2\ii$，得到「長度平方 $= 4 + 2\ii$」這種不合理的結果。
+\end{solbox}
+
+% ---------- 6.3 ----------
+\begin{solbox}{6.3}{旋轉 $45^\circ$}
+\sollabel{題目}(a) 寫出 $R(45^\circ)$；(b) 求 $R(2,0)$、$R(1,1)$；(c) 驗證長度不變並求 $\det R$。
+
+\sollabel{思路}套用式~\eqref{eq:c6-rotation}，$\cos45^\circ = \sin45^\circ = \frac{1}{\sqrt2} \approx 0.707$。
+
+\sollabel{步驟}
+(a) $R = \frac{1}{\sqrt2}\left(\begin{smallmatrix} 1 & -1 \\ 1 & 1 \end{smallmatrix}\right)$。
+
+(b) $R(2,0) = \frac{1}{\sqrt2}(2 - 0,\ 2 + 0) = (\sqrt2, \sqrt2)$；$R(1,1) = \frac{1}{\sqrt2}(1 - 1,\ 1 + 1) = (0, \sqrt2)$。
+
+(c) $\|(2,0)\| = 2$，$\|(\sqrt2,\sqrt2)\| = \sqrt{2+2} = 2$ \checkmark；$\|(1,1)\| = \sqrt2 = \|(0,\sqrt2)\|$ \checkmark。
+$\det R = \frac{1}{\sqrt2}\cdot\frac{1}{\sqrt2} - \left(-\frac{1}{\sqrt2}\right)\frac{1}{\sqrt2} = \frac12 + \frac12 = 1$。
+
+\sollabel{答案}$R(2,0) = (\sqrt2,\sqrt2) \approx (1.41, 1.41)$，$R(1,1) = (0, \sqrt2)$，$\det R = 1$。
+
+\sollabel{檢查與意義}$(1,1)$ 原本在 $45^\circ$，轉 $45^\circ$ 後到 $90^\circ$，正好在 $y$ 軸上 \checkmark。
+$\det R = 1$ 表示面積不變、沒有翻面；旋轉保持長度與角度，這種矩陣稱為正交（么正）矩陣。
+
+\sollabel{常見錯誤}把 $-\sin\theta$ 放在左下角，變成順時針旋轉。可以用「第 1 行 $=$ $\cSixu{e}_x$ 的去處 $=(\cos\theta, \sin\theta)$」來檢查。
+\end{solbox}
+
+% ---------- 6.4 ----------
+\begin{solbox}{6.4}{不可交換}
+\sollabel{題目}$A = \left(\begin{smallmatrix} 1 & 2 \\ 0 & 1 \end{smallmatrix}\right)$，$B = \left(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\right)$。求 $AB$、$BA$ 並解釋。
+
+\sollabel{思路}用「列乘行」算乘積。解釋時記得 $AB$ 是\textbf{先做 $B$、再做 $A$}（式~\eqref{eq:c6-compose}）。
+
+\sollabel{步驟}
+\[
+  AB = \begin{pmatrix} 1\cdot0 + 2\cdot1 & 1\cdot1 + 2\cdot0 \\ 0\cdot0 + 1\cdot1 & 0\cdot1 + 1\cdot0 \end{pmatrix} = \begin{pmatrix} 2 & 1 \\ 1 & 0 \end{pmatrix},
+\]
+\begin{symlist}
+AB & 先做 $B$、再做 $A$ 的總變換 \\
+\end{symlist}
+\[
+  BA = \begin{pmatrix} 0\cdot1 + 1\cdot0 & 0\cdot2 + 1\cdot1 \\ 1\cdot1 + 0\cdot0 & 1\cdot2 + 0\cdot1 \end{pmatrix} = \begin{pmatrix} 0 & 1 \\ 1 & 2 \end{pmatrix}.
+\]
+\begin{symlist}
+A & 剪切：高度每增加 1，往右推 2 \\
+B & 對調兩個座標（以 $45^\circ$ 線為鏡子的鏡射） \\
+\end{symlist}
+
+\sollabel{答案}$AB = \left(\begin{smallmatrix} 2 & 1 \\ 1 & 0 \end{smallmatrix}\right) \neq BA = \left(\begin{smallmatrix} 0 & 1 \\ 1 & 2 \end{smallmatrix}\right)$。
+$AB$：先鏡射再水平剪切；$BA$：先水平剪切再鏡射（等於一個「垂直方向」的剪切再鏡射）。
+
+\sollabel{檢查與意義}看 $\cSixu{e}_x$ 的去處：$AB$ 送到 $(2,1)$，$BA$ 送到 $(0,1)$，明顯不同。兩者的行列式都是 $-1$（面積不變、翻面），
+說明「做了哪些動作」相同，但「順序」不同結果就不同。
+
+\sollabel{常見錯誤}把 $AB$ 讀成「先 $A$ 後 $B$」。矩陣作用在右邊的向量上，所以要由右往左讀。
+\end{solbox}
+
+% ---------- 6.5 ----------
+\begin{solbox}{6.5}{上三角矩陣的本徵值}
+\sollabel{題目}求 $\left(\begin{smallmatrix} 3 & 1 \\ 0 & 2 \end{smallmatrix}\right)$ 的本徵值與本徵向量，並檢查。
+
+\sollabel{思路}用四步驟（\S\ref{sec:c6-eigen}）：對角線減 $\lambda$ $\to$ 行列式 $= 0$ $\to$ 解二次方程 $\to$ 代回求方向。
+
+\sollabel{步驟}$\operatorname{tr} = 5$，$\det = 6 - 0 = 6$。特徵方程
+\[
+  \lambda^2 - 5\lambda + 6 = (\lambda - 3)(\lambda - 2) = 0 .
+\]
+\begin{symlist}
+\lambda & 本徵值 \\
+\end{symlist}
+$\lambda = 3$：$A - 3I = \left(\begin{smallmatrix} 0 & 1 \\ 0 & -1 \end{smallmatrix}\right)$，得 $v_2 = 0$，$\cSixv{v} = (1,0)$。
+$\lambda = 2$：$A - 2I = \left(\begin{smallmatrix} 1 & 1 \\ 0 & 0 \end{smallmatrix}\right)$，得 $v_1 + v_2 = 0$，$\cSixv{v} = (1,-1)$。
+
+\sollabel{答案}$\lambda = 3$，$(1,0)$；$\lambda = 2$，$(1,-1)$。
+
+\sollabel{檢查與意義}$3 + 2 = 5 = \operatorname{tr}$，$3\times2 = 6 = \det$ \checkmark。驗算 $A(1,-1) = (3-1,\ -2) = (2,-2) = 2(1,-1)$ \checkmark。
+\textbf{三角矩陣（對角線一側全為 0）的本徵值就是對角線元素}。這個矩陣不對稱，本徵向量夾角 $135^\circ$，不垂直。
+
+\sollabel{常見錯誤}以為本徵向量 $(1,-1)$ 與 $(-2, 2)$ 是不同的答案——它們在同一條直線上，是同一個本徵方向。
+\end{solbox}
+
+% ---------- 6.6 ----------
+\begin{solbox}{6.6}{本徵展開與矩陣的冪次}
+\sollabel{題目}$M = \left(\begin{smallmatrix} 1 & 2 \\ 2 & 1 \end{smallmatrix}\right)$。(a) 本徵值與歸一化本徵向量；(b) 展開 $(1,0)$；(c) 求 $M^5(1,0)$。
+
+\sollabel{思路}$M$ 是對稱矩陣，本徵向量會互相垂直，可以用內積求展開係數（式~\eqref{eq:c6-expand}），再用式~\eqref{eq:c6-power}。
+
+\sollabel{步驟}
+(a) $\operatorname{tr} = 2$，$\det = 1 - 4 = -3$，$\lambda^2 - 2\lambda - 3 = (\lambda-3)(\lambda+1) = 0$。
+$\lambda_1 = 3$：$-2v_1 + 2v_2 = 0$，$\cSixu{v}_1 = \frac{1}{\sqrt2}(1,1)$；$\lambda_2 = -1$：$2v_1 + 2v_2 = 0$，$\cSixu{v}_2 = \frac{1}{\sqrt2}(1,-1)$。
+
+(b) $c_1 = \cSixu{v}_1\cdot(1,0) = \frac{1}{\sqrt2}$，$c_2 = \cSixu{v}_2\cdot(1,0) = \frac{1}{\sqrt2}$，所以 $(1,0) = \frac12(1,1) + \frac12(1,-1)$。
+
+(c) 每個分量乘上本徵值的 5 次方：
+\[
+  M^5\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \frac12\cdot 3^5\begin{pmatrix} 1 \\ 1 \end{pmatrix} + \frac12\cdot(-1)^5\begin{pmatrix} 1 \\ -1 \end{pmatrix}
+  = \begin{pmatrix} \frac{243 - 1}{2} \\ \frac{243 + 1}{2} \end{pmatrix} = \begin{pmatrix} 121 \\ 122 \end{pmatrix}.
+\]
+\begin{symlist}
+3^5 & $= 243$ \\
+(-1)^5 & $= -1$：本徵值為負，奇數次方後仍為負 \\
+\end{symlist}
+
+\sollabel{答案}(a) $3$，$\frac{1}{\sqrt2}(1,1)$；$-1$，$\frac{1}{\sqrt2}(1,-1)$。(b) $(1,0) = \frac12(1,1) + \frac12(1,-1)$。(c) $(121, 122)$。
+
+\sollabel{檢查與意義}直接相乘驗證（已用 python 計算）得到同樣的 $(121,122)$。本徵值 $-1$ 代表那個方向每作用一次就\textbf{翻轉}一次；
+而 $3^5$ 讓 $(1,1)$ 方向迅速主導。
+
+\sollabel{常見錯誤}忘了 $(-1)^5 = -1$ 的負號，得到 $(122, 121)$。
+\end{solbox}
+
+% ---------- 6.7 ----------
+\begin{solbox}{6.7}{泡利矩陣 $\sigma_y$}
+\sollabel{題目}$\sigma_y = \left(\begin{smallmatrix} 0 & -\ii \\ \ii & 0 \end{smallmatrix}\right)$。(a) 驗證厄米；(b) 本徵值與歸一化本徵向量；(c) 狀態 $(1,0)$ 的測量機率。
+
+\sollabel{思路}厄米的條件：對角線是實數、對稱位置互為共軛。機率 $= |\cSixip{\cSixu{v}}{\cSixv{\psi}}|^2$，內積左邊要取共軛。
+
+\sollabel{步驟}
+(a) 對角線 0 是實數；右上 $-\ii$ 的共軛是 $\ii$，等於左下。是厄米矩陣。
+
+(b) $\operatorname{tr} = 0$；$(-\ii)(\ii) = -\ii^2 = 1$，所以 $\det = 0\cdot 0 - 1 = -1$。
+特徵方程 $\lambda^2 - 1 = 0$，$\lambda = \pm 1$。
+$\lambda = +1$：$-v_1 - \ii v_2 = 0$，$v_1 = -\ii v_2$，取 $v_2 = \ii$ 得 $v_1 = 1$：$\cSixu{v}_+ = \frac{1}{\sqrt2}(1, \ii)$。
+$\lambda = -1$：$v_1 - \ii v_2 = 0$，$v_1 = \ii v_2$，取 $v_2 = -\ii$ 得 $v_1 = 1$：$\cSixu{v}_- = \frac{1}{\sqrt2}(1, -\ii)$。
+
+(c) 左邊取共軛：$\cSixip{\cSixu{v}_+}{(1,0)} = \frac{1}{\sqrt2}(1\cdot 1 + (-\ii)\cdot 0) = \frac{1}{\sqrt2}$，同理 $\cSixip{\cSixu{v}_-}{(1,0)} = \frac{1}{\sqrt2}$。
+\[
+  P(+1) = \left|\frac{1}{\sqrt2}\right|^2 = \frac12, \qquad P(-1) = \frac12 .
+\]
+\begin{symlist}
+P(\pm 1) & 測量 $\sigma_y$ 得到 $\pm 1$ 的機率 \\
+\end{symlist}
+
+\sollabel{答案}本徵值 $\pm1$，本徵向量 $\frac{1}{\sqrt2}(1, \pm\ii)$；兩個結果的機率各為 $\frac12$。
+
+\sollabel{檢查與意義}驗算 $\sigma_y(1,\ii) = (-\ii\cdot\ii,\ \ii\cdot 1) = (1, \ii)$ \checkmark。兩個本徵向量正是 \S\ref{sec:c6-complex} 的兩種\textbf{圓偏振}，
+也是自旋指向 $\pm y$ 方向的狀態（第 11 章）。自旋向 $+z$ 的電子測量 $y$ 分量，結果完全隨機、各半。
+
+\sollabel{常見錯誤}算機率時忘記取共軛；或把本徵向量寫成 $(1,1)$（那是 $\sigma_x$ 的）。
+\end{solbox}
+
+% ---------- 6.8 ----------
+\begin{solbox}{6.8}{複數厄米矩陣}
+\sollabel{題目}$H = \left(\begin{smallmatrix} 1 & 2\ii \\ -2\ii & 1 \end{smallmatrix}\right)$。求本徵值、本徵向量並驗證正交。
+
+\sollabel{思路}先確認 $H$ 是厄米（右上 $2\ii$ 的共軛 $-2\ii$ 等於左下 \checkmark），所以預期本徵值是實數、本徵向量正交——可以拿來檢查答案。
+
+\sollabel{步驟}$\operatorname{tr} = 2$，$\det = 1 - (2\ii)(-2\ii) = 1 - (-4\ii^2) = 1 - 4 = -3$。
+\[
+  \lambda^2 - 2\lambda - 3 = (\lambda - 3)(\lambda + 1) = 0 .
+\]
+\begin{symlist}
+(2\ii)(-2\ii) & $= -4\ii^2 = 4$ \\
+\end{symlist}
+$\lambda = 3$：$-2v_1 + 2\ii v_2 = 0$，$v_1 = \ii v_2$，$\cSixv{v}_1 = (\ii, 1)$。
+$\lambda = -1$：$2v_1 + 2\ii v_2 = 0$，$v_1 = -\ii v_2$，$\cSixv{v}_2 = (-\ii, 1)$。
+正交性：$\cSixip{\cSixv{v}_1}{\cSixv{v}_2} = (\ii)^*(-\ii) + 1\cdot 1 = (-\ii)(-\ii) + 1 = \ii^2 + 1 = 0$ \checkmark。
+
+\sollabel{答案}$\lambda = 3$，$\frac{1}{\sqrt2}(\ii, 1)$；$\lambda = -1$，$\frac{1}{\sqrt2}(-\ii, 1)$；兩者正交。
+
+\sollabel{檢查與意義}和 $3 - 1 = 2 = \operatorname{tr}$、積 $-3 = \det$ \checkmark；驗算 $H(\ii,1) = (\ii + 2\ii,\ 2 + 1) = (3\ii, 3) = 3(\ii,1)$ \checkmark。
+矩陣裡有虛數，本徵值卻是實數——厄米性保證了這一點。
+
+\sollabel{常見錯誤}(1) 把 $(2\ii)(-2\ii)$ 算成 $-4$；(2) 驗證正交時不取共軛，得到 $\ii(-\ii) + 1 = 2 \neq 0$，誤以為定理錯了。
+\end{solbox}
+
+% ---------- 6.9 ----------
+\begin{solbox}{6.9}{證明：實對稱矩陣的本徵值是實數}
+\sollabel{題目}證明 $\left(\begin{smallmatrix} a & b \\ b & d \end{smallmatrix}\right)$（$a, b, d$ 為實數）的本徵值都是實數，且 $b \neq 0$ 時兩者不相等。
+
+\sollabel{思路}二次方程的根是實數 $\iff$ 判別式 $\geq 0$；兩根相異 $\iff$ 判別式 $> 0$。所以只要證明判別式可以寫成「平方和」。
+
+\sollabel{步驟}
+\textbf{第一步：特徵方程。}$\operatorname{tr} = a + d$，$\det = ad - b^2$：
+$\lambda^2 - (a+d)\lambda + (ad - b^2) = 0$。
+
+\textbf{第二步：判別式。}
+\[
+  \Delta = (a+d)^2 - 4(ad - b^2) = a^2 + 2ad + d^2 - 4ad + 4b^2 = (a - d)^2 + 4b^2 .
+\]
+\begin{symlist}
+\Delta & 判別式（這裡的 $\Delta$ 與取樣間距無關） \\
+(a-d)^2,\ 4b^2 & 兩個實數的平方，都 $\geq 0$ \\
+\end{symlist}
+\textbf{第三步：}$\Delta$ 是兩個平方的和，必定 $\geq 0$，所以兩根 $\lambda = \frac{(a+d) \pm\sqrt{\Delta}}{2}$ 都是實數。
+
+\textbf{第四步：}若 $b \neq 0$，則 $4b^2 > 0$，所以 $\Delta > 0$，兩根相異。$\square$
+
+\sollabel{答案}得證。本徵值為 $\lambda_\pm = \frac{a+d}{2} \pm \sqrt{\left(\frac{a-d}{2}\right)^2 + b^2}$。
+
+\sollabel{檢查與意義}代入 $a = d = 2$、$b = 1$：$\lambda_\pm = 2 \pm 1 = 3, 1$，與本章例題一致。
+對比不對稱矩陣 $\left(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\right)$，它的判別式是 $0 - 4 = -4 < 0$，本徵值是複數——正是「對稱」保證了實數。
+$\Delta = 0$ 只在 $a = d$ 且 $b = 0$ 時發生，此時矩陣是 $aI$，每個向量都是本徵向量（簡併）。
+
+\sollabel{常見錯誤}展開 $(a+d)^2 - 4ad$ 時漏掉交叉項，或把 $\det$ 寫成 $ad + b^2$。
+\end{solbox}
+
+% ---------- 6.10 ----------
+\begin{solbox}{6.10}{證明：$\sin$ 與 $\cos$ 正交}
+\sollabel{題目}證明對任意正整數 $m$、$n$，$\int_0^{2\pi}\sin(mx)\cos(nx)\,\dd x = 0$。
+
+\sollabel{思路}和 \S\ref{sec:c6-functions} 證明 $\sin$ 函數正交的方法相同：用積化和差把乘積變成單一的三角函數，再利用「整數個週期的積分為零」。
+
+\sollabel{步驟}
+\textbf{第一步：積化和差。}由 $\sin(A\pm B) = \sin A\cos B \pm \cos A\sin B$，兩式相加得
+\[
+  \sin A\cos B = \frac12\left[\sin(A+B) + \sin(A-B)\right].
+\]
+\begin{symlist}
+A,\ B & 取 $A = mx$、$B = nx$ \\
+\end{symlist}
+\textbf{第二步：}所以 $\int_0^{2\pi}\sin(mx)\cos(nx)\,\dd x = \frac12\int_0^{2\pi}\sin((m+n)x)\,\dd x + \frac12\int_0^{2\pi}\sin((m-n)x)\,\dd x$。
+
+\textbf{第三步：}對任意整數 $k$：若 $k \neq 0$，$\int_0^{2\pi}\sin(kx)\,\dd x = \left[-\frac{\cos kx}{k}\right]_0^{2\pi} = -\frac{\cos 2k\pi - 1}{k} = 0$；
+若 $k = 0$，被積函數 $\sin 0 = 0$，積分也是 0。
+
+\textbf{第四步：}$k = m+n$ 與 $k = m-n$ 都是整數，兩個積分都為零。$\square$
+
+\sollabel{答案}得證：在 $[0, 2\pi]$ 上，任何 $\sin(mx)$ 與任何 $\cos(nx)$ 都正交（包括 $m = n$）。
+
+\sollabel{檢查與意義}例如 $m = n = 1$：$\sin x\cos x = \frac12\sin 2x$，在 $[0, 2\pi]$ 上走了兩個完整週期，積分為 0 \checkmark。
+這正是傅立葉級數中 $a_n$ 與 $b_n$ 可以\textbf{分開}計算的原因。
+
+\sollabel{常見錯誤}忘記討論 $m = n$（即 $k = 0$）的情形，在第三步中除以 $k = 0$。
+\end{solbox}
+
+% ---------- 6.11 ----------
+\begin{solbox}{6.11}{把 $\sin^3$ 狀態展開成能量本徵態}
+\sollabel{題目}$\psi(x) = A\sin^3\frac{\pi x}{L}$。(a) 寫成 $\psi_n$ 的組合；(b) 求 $A$；(c) 能量的可能結果與機率；(d) 平均能量。
+
+\sollabel{思路}不必做積分：恆等式直接把 $\psi$ 寫成 $\sin\frac{\pi x}{L}$ 與 $\sin\frac{3\pi x}{L}$ 的組合，係數可以直接讀出。
+再利用 $\sin\frac{n\pi x}{L} = \sqrt{\frac{L}{2}}\,\psi_n$ 換成歸一化的本徵函數。
+
+\sollabel{步驟}
+(a) 取 $\theta = \frac{\pi x}{L}$：
+\[
+  \psi = A\left[\frac34\sin\frac{\pi x}{L} - \frac14\sin\frac{3\pi x}{L}\right] = A\sqrt{\frac{L}{2}}\left[\frac34\psi_1 - \frac14\psi_3\right].
+\]
+\begin{symlist}
+\psi_1,\ \psi_3 & 無限井的第 1、第 3 個歸一化本徵函數（式~\eqref{eq:c6-well}） \\
+\sqrt{\frac{L}{2}} & 因為 $\psi_n = \sqrt{\frac{2}{L}}\sin\frac{n\pi x}{L}$，反過來 $\sin\frac{n\pi x}{L} = \sqrt{\frac{L}{2}}\psi_n$ \\
+\end{symlist}
+(b) $\psi_1$、$\psi_3$ 正交歸一，所以長度平方是係數絕對值平方的和（式~\eqref{eq:c6-parseval}）：
+$A^2\cdot\frac{L}{2}\left(\frac{9}{16} + \frac{1}{16}\right) = A^2\cdot\frac{5L}{16} = 1$，得 $A = \frac{4}{\sqrt{5L}}$。
+
+(c) 係數 $c_1 = \frac{4}{\sqrt{5L}}\sqrt{\frac{L}{2}}\cdot\frac34 = \frac{3}{\sqrt{10}}$，$c_3 = -\frac{1}{\sqrt{10}}$，其他 $c_n = 0$。
+測得 $E_1$ 的機率 $\frac{9}{10}$，測得 $E_3 = 9E_1$ 的機率 $\frac{1}{10}$。
+
+(d) 平均能量 $= \frac{9}{10}E_1 + \frac{1}{10}\cdot 9E_1 = \frac{18}{10}E_1 = 1.8\,E_1$。
+
+\sollabel{答案}$\psi = \frac{3}{\sqrt{10}}\psi_1 - \frac{1}{\sqrt{10}}\psi_3$；$A = \frac{4}{\sqrt{5L}}$；$E_1$（90\%）、$9E_1$（10\%）；平均 $1.8E_1$。
+
+\sollabel{檢查與意義}$\frac{9}{10} + \frac{1}{10} = 1$ \checkmark（python 數值積分也得到 $c_1 \approx 0.949$、$c_3 \approx -0.316$）。
+測量結果只能是 $E_1$ 或 $9E_1$，\textbf{永遠不會}測到 $1.8E_1$——平均值不是任何一次測量的可能結果（第 3 章的提醒）。
+$\psi_2$ 的係數為零，因為 $\sin^3$ 對井的中點對稱。
+
+\sollabel{常見錯誤}(1) 把 $\frac34$、$-\frac14$ 直接當成機率振幅，忘了 $\sqrt{\frac{L}{2}}$ 與歸一化；(2) 以為平均能量 $1.8E_1$ 是一個可能的測量值。
+\end{solbox}
+
+% ---------- 6.12 ----------
+\begin{solbox}{6.12}{鋸齒波的傅立葉級數}
+\sollabel{題目}求 $f(x) = x$（$-\pi < x < \pi$，週期 $2\pi$）的傅立葉級數，並由 $x = \frac{\pi}{2}$ 推出 $1 - \frac13 + \frac15 - \cdots = \frac{\pi}{4}$。
+
+\sollabel{思路}係數公式（式~\eqref{eq:c6-fourier-coef}）可以在\textbf{任何}長度為 $2\pi$ 的區間上積分，這裡選 $[-\pi, \pi]$ 最方便。
+$f(x) = x$ 是奇函數，$\cos$ 是偶函數，所以 $a_n = 0$，只要算 $b_n$。
+
+\sollabel{步驟}
+\textbf{第一步：分部積分。}$\int x\sin(nx)\,\dd x = -\frac{x\cos(nx)}{n} + \frac{\sin(nx)}{n^2}$（可以微分回去驗證）。
+
+\textbf{第二步：代入上下限。}$\sin(\pm n\pi) = 0$，$\cos(\pm n\pi) = (-1)^n$：
+\[
+  b_n = \frac{1}{\pi}\left[-\frac{x\cos(nx)}{n}\right]_{-\pi}^{\pi} = \frac{1}{\pi}\cdot\frac{-\pi(-1)^n - \pi(-1)^n}{n} = \frac{2(-1)^{n+1}}{n} .
+\]
+\begin{symlist}
+b_n & 第 $n$ 個 $\sin$ 係數：$b_1 = 2$，$b_2 = -1$，$b_3 = \frac23$，…… \\
+(-1)^{n+1} & $n$ 為奇數時 $+1$、偶數時 $-1$ \\
+\end{symlist}
+\textbf{第三步：級數。}$x = 2\left(\sin x - \frac{\sin 2x}{2} + \frac{\sin 3x}{3} - \frac{\sin 4x}{4} + \cdots\right)$。
+
+\textbf{第四步：代入 $x = \frac{\pi}{2}$。}此時 $\sin\frac{n\pi}{2}$ 依序是 $1, 0, -1, 0, 1, \dots$（偶數項消失、奇數項正負交替），
+所以級數變成 $\frac{\pi}{2} = 2\left(1 - \frac13 + \frac15 - \frac17 + \cdots\right)$，兩邊除以 2 即得。
+
+\sollabel{答案}$f(x) = \sum_{n=1}^{\infty}\frac{2(-1)^{n+1}}{n}\sin(nx)$；並得 $1 - \frac13 + \frac15 - \cdots = \frac{\pi}{4}$。
+
+\sollabel{檢查與意義}python 數值積分得 $b_1 = 2.000$、$b_2 = -1.000$、$b_3 = 0.667$ \checkmark。
+這個著名的級數（萊布尼茲級數）竟然能從「把一條斜線拆成 $\sin$ 波」得到——傅立葉級數把幾何、分析與數論連在一起。
+係數以 $\frac1n$ 緩慢減小，因為鋸齒波在 $x = \pm\pi$ 處有跳躍，需要很多高頻成分。
+
+\sollabel{常見錯誤}(1) 分部積分符號出錯；(2) 忘了 $\cos(-n\pi) = \cos(n\pi)$；(3) 把區間寫成 $[0, 2\pi]$ 卻仍用 $f = x$，那是另一個函數。
+\end{solbox}
+
+% ---------- 6.13 ----------
+\begin{solbox}{6.13}{概念題：可觀測量為何必須是厄米的？}
+\sollabel{題目}為什麼可觀測量必須是厄米矩陣？若用剪切矩陣或 $R(90^\circ)$ 代表可觀測量，會出什麼問題？
+
+\sollabel{完整回答}量子力學規定：可觀測量的\textbf{可能測量值}是它的本徵值，測量後系統處於對應的本徵向量，
+得到各結果的機率是把狀態\textbf{用本徵向量展開}後係數的絕對值平方。這套規則要能運作，需要三個條件：
+(1) 本徵值是實數（儀器讀數是實數）；(2) 不同結果的本徵向量互相正交（測到 $\lambda_1$ 後再測一次，必定仍是 $\lambda_1$，不會「混入」$\lambda_2$）；
+(3) 本徵向量組成完整的基底（任何狀態都能展開，機率加起來是 1）。厄米矩陣三項都保證（定理一、定理二、譜定理）。
+\begin{itemize}
+  \item \textbf{剪切矩陣}的本徵值只有 1，本徵向量只有 $(1,0)$ 一個方向，無法展開 $(0,1)$ 這種狀態——機率根本算不出來，違反條件 (3)。
+  \item \textbf{旋轉矩陣 $R(90^\circ)$} 的本徵值是 $\pm\ii$，違反條件 (1)：「測到 $\ii$」沒有物理意義。
+\end{itemize}
+
+\sollabel{類比}厄米矩陣像一台\textbf{刻度清楚的秤}：刻度是實數，每個刻度彼此分明，而且任何東西放上去都一定會落在某個刻度上。
+剪切矩陣像一台刻度不夠的秤，有些東西放上去指針不知道該指哪裡；旋轉矩陣則像一台指針指向「虛數公斤」的秤。
+
+\sollabel{意義}「可觀測量 $=$ 厄米算符」是量子力學的公設之一（第 7 章），它不是隨便的數學選擇，而是讓「測量」這件事在邏輯上自洽的最低要求。
+\end{solbox}
+
+% ---------- 6.14 ----------
+\begin{solbox}{6.14}{概念題：兩個函數「正交」是什麼意思？}
+\sollabel{題目}解釋函數正交的意思，並說明它和「處於 $\psi_1$ 的粒子絕不會測到 $E_2$」的關係。
+
+\sollabel{完整回答}函數可以看成有無限多個分量的向量：「第 $x$ 個分量」就是函數在位置 $x$ 的值。
+向量的內積是「對應分量相乘再相加」，函數的內積就是「逐點相乘再積分」$\int f^*g\,\dd x$。
+兩個函數正交，意思是這個積分為零：它們逐點相乘後，正的部分和負的部分剛好完全抵消（圖~\ref{fig:c6-orth-sin}）。
+幾何上，這就像兩支互相垂直的箭頭——一個函數中「完全不含」另一個函數的成分。
+
+在量子力學中，測得能量 $E_n$ 的機率是 $|c_n|^2$，而 $c_n = \int\psi_n^*\psi\,\dd x$ 是狀態 $\psi$ 在 $\psi_n$ 方向上的投影。
+若粒子處於 $\psi = \psi_1$，那麼 $c_2 = \int\psi_2^*\psi_1\,\dd x = 0$（正交），所以測到 $E_2$ 的機率 $|c_2|^2 = 0$。
+\textbf{正交＝投影為零＝機率為零。}
+
+\sollabel{類比}往正東方走，無論走多遠，你往北的位移永遠是零——東與北正交。
+又像收音機：調到 FM 100.1，另一個頻率的電台完全聽不到，因為不同頻率的訊號在一段時間內相乘平均為零。
+
+\sollabel{意義}正交讓不同的能階、不同的自旋方向成為「互不混淆」的選項，使測量結果乾淨分明；
+它也讓展開係數可以用一個簡單的積分單獨求出，而不必解無限多條聯立方程——這是量子力學能夠實際計算的關鍵。
+\end{solbox}
+
+\begin{keyidea}[下一章預告]
+本章建立了完整的數學工具：向量、內積、厄米矩陣、本徵值、展開與函數空間。第 7 章要把它們\textbf{正式變成物理}：
+\begin{itemize}
+  \item 引入狄拉克符號 $\ket{\psi}$、$\bra{\phi}$、$\braket{\phi}{\psi}$——它們就是本章的行向量、共軛轉置與複數內積，只是寫法更簡潔；
+  \item 逐條寫出量子力學的公設：態是向量、可觀測量是厄米算符、測量值是本徵值、機率是 $|c_n|^2$、測量後塌縮、時間演化；
+  \item 用本章「矩陣不可交換」的概念，推導出廣義的不確定性原理；
+  \item 用 $2\times 2$ 矩陣完整計算一個二能階系統（例如本章的氨分子）的測量機率與時間演化。
+\end{itemize}
+下一章的問題是：\textbf{有了這套語言，量子力學的「規則」到底是什麼？}
+\end{keyidea}

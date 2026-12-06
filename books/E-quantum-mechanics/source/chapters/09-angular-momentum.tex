@@ -1,0 +1,3613 @@
+% ============================================================
+%  第九章  三維問題與角動量
+% ============================================================
+\chapter{三維問題與角動量}
+\label{ch:c9}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 寫出\textbf{三維}的薛丁格方程，並說明\kw{拉普拉斯算符}{Laplacian} $\nabla^2$ 的意義；
+  \item 用分離變數法解出\textbf{三維盒子}的能階，並數出每個能階的\kw{簡併度}{degeneracy}；
+  \item 使用\kw{球座標}{spherical coordinates} $(r,\theta,\phi)$，並把「中心力」問題拆成徑向與角向兩部分；
+  \item 用\kw{叉積}{cross product}計算古典角動量 $\vec{L} = \vec{r}\times\vec{p}$；
+  \item 寫出角動量算符，推導 $\comm{\op{L}_x}{\op{L}_y} = \ii\hbar\op{L}_z$，並說出它的物理意義；
+  \item 用階梯算符 $\op{L}_\pm$ 一步一步推出本徵值 $l(l+1)\hbar^2$ 與 $m\hbar$；
+  \item 畫出\textbf{向量模型}的圓錐，並解釋為什麼角動量「永遠不能完全指向 $z$ 軸」；
+  \item 認得前幾個\kw{球諧函數}{spherical harmonics} $Y_l^m$ 的公式與形狀；
+  \item 用轉動能階計算 CO 分子的微波譜線，並了解「空間量子化」與自旋的關係。
+\end{enumerate}
+
+\medskip
+\textbf{本章的故事線：}到目前為止，我們的粒子都只能在一條直線上移動。可是真實的電子、原子、分子活在\textbf{三維空間}裡。
+本章要回答的核心問題是：\textbf{當粒子可以往任何方向跑，量子力學會多出什麼新東西？}
+答案有兩個：第一，多出來的方向帶來多出來的量子數，以及許多能量相同的狀態（\textbf{簡併}）；
+第二，一旦問題「看起來往哪個方向都一樣」（例如原子核吸引電子的力只跟距離有關），
+\textbf{角動量}就成為主角——它和能量一樣是量子化的，但方式非常奇特：
+我們可以知道它有多大、可以知道它在某一個方向上的分量，卻\textbf{永遠不能同時知道它的三個分量}。
+這一章的所有結果，都會在第 10 章氫原子與第 11 章自旋中直接用上。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.5cm, align=center, font=\small, minimum height=1.3cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) at (0,0) {\S9.1 三維薛丁格方程\\$\frac{\dd^2}{\dd x^2}\to\nabla^2$};
+  \node[sec] (s2) at (6.6,0) {\S9.2 三維盒子\\\textbf{三個量子數、簡併}};
+  \node[sec] (s3) at (6.6,-2.9) {\S9.3 球座標\\\textbf{中心力：徑向＋角向}};
+  \node[sec] (s4) at (0,-2.9) {\S9.4 古典角動量\\$\vec{L}=\vec{r}\times\vec{p}$};
+  \node[sec] (s5) at (0,-5.8) {\S9.5 角動量算符\\$\comm{\op{L}_x}{\op{L}_y}=\ii\hbar\op{L}_z$};
+  \node[sec] (s6) at (6.6,-5.8) {\S9.6 階梯算符\\$l(l+1)\hbar^2,\ m\hbar$};
+  \node[sec] (s7) at (6.6,-8.7) {\S9.7 向量模型\\\textbf{圓錐}};
+  \node[sec] (s8) at (0,-8.7) {\S9.8 球諧函數\\$Y_l^m(\theta,\phi)$ 的形狀};
+  \node[sec, draw=qmred, fill=qmred!6] (s9) at (3.3,-11.6) {\S9.9 應用\\\textbf{分子轉動、空間量子化}};
+  \draw (s1) -- node[above, q] {最簡單的三維問題} node[below, q] {長什麼樣？} (s2);
+  \draw (s2) -- node[right, q] {原子是圓的，\\不是方的！} (s3);
+  \draw (s3) -- node[above, q] {角向部分是什麼？} node[below, q] {先認識角動量} (s4);
+  \draw (s4) -- node[left, q] {變成量子的\\算符會怎樣？} (s5);
+  \draw (s5) -- node[above, q] {它可以取} node[below, q] {哪些值？} (s6);
+  \draw (s6) -- node[right, q] {$|\vec{L}|$ 為何總是\\大於 $L_z$？} (s7);
+  \draw (s7) -- node[above, q] {對應的波函數} node[below, q] {長什麼樣？} (s8);
+  \draw (s8.south) |- node[pos=0.25, left, q] {真實世界\\哪裡看得到？} (s9.west);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:c9-map}
+\end{figure}
+
+\begin{bridge}[承接第 8 章]
+第 8 章的\textbf{諧振子}讓我們學會一種非常漂亮的技巧：不必硬解微分方程，
+只要找到\kw{階梯算符}{ladder operator} $\op{a}$（降一階）與 $\op{a}^\dagger$（升一階），
+再利用它們的\kw{對易子}{commutator} $\comm{\op{a}}{\op{a}^\dagger} = 1$，就能直接算出全部能階 $\left(n+\frac{1}{2}\right)\hbar\omega$。
+提醒一下：對易子的定義是 $\comm{\op{A}}{\op{B}} = \op{A}\op{B} - \op{B}\op{A}$，它衡量「先做 $\op{B}$ 再做 $\op{A}$」與
+「先做 $\op{A}$ 再做 $\op{B}$」差了多少（第 7 章）。
+
+不過，第 8 章的振子仍然只在\textbf{一條線}上振動。本章我們終於要離開直線，走進三維空間。
+你會看到，同樣的「階梯」技巧會在角動量上再次大顯身手——只是這一次，梯子有\textbf{頂}也有\textbf{底}。
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{從一維到三維：三維薛丁格方程}
+\label{sec:c9-3d-se}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+第 4 章的薛丁格方程只有一個位置變數 $x$。真實的粒子卻可以往前後、左右、上下三個方向移動。
+\textbf{把方程推廣到三維，需要改哪些地方？多出來的方向在數學上長什麼樣子？}
+\end{bridge}
+
+\subsection{三維空間中的位置：座標與位置向量}
+
+要描述一個點在空間中的位置，最直接的方法是在空間中架起三根互相垂直的數線，
+稱為 $x$ 軸、$y$ 軸、$z$ 軸，三軸交會的點稱為\kw{原點}{origin}。
+任何一點都可以用三個數字 $(x, y, z)$ 表示：從原點出發，沿 $x$ 方向走 $x$、沿 $y$ 方向走 $y$、再沿 $z$ 方向走 $z$，就到了那一點。
+這三個數稱為該點的\kw{直角座標}{Cartesian coordinates}（也叫笛卡兒座標）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x={(-0.6cm,-0.5cm)}, y={(1.1cm,0cm)}, z={(0cm,1.1cm)}, font=\small]
+  \draw[->, thick] (0,0,0) -- (4.2,0,0) node[below left] {$x$};
+  \draw[->, thick] (0,0,0) -- (0,4.6,0) node[right] {$y$};
+  \draw[->, thick] (0,0,0) -- (0,0,3.8) node[above] {$z$};
+  \node[above left] at (0,0,0) {$O$};
+  % 點 P = (3,3.5,2.5)
+  \coordinate (P) at (3,3.5,2.5);
+  \coordinate (Q) at (3,3.5,0);
+  \draw[dashed, qmgray] (3,0,0) -- (Q) -- (0,3.5,0);
+  \draw[dashed, qmgray] (Q) -- (P);
+  \draw[dashed, qmgray] (0,0,2.5) -- (P);
+  \draw[->, very thick, qmblue] (0,0,0) -- (P);
+  \fill[qmred] (P) circle (2pt) node[above right] {$P=(x,y,z)$};
+  \node[qmblue, above left] at (1.5,1.75,1.4) {$\vec{r}$};
+  \node[below right] at (3,0,0) {$x$};
+  \node[below] at (0,3.5,0) {$y$};
+  \node[left] at (0,0,2.5) {$z$};
+  % 右手示意
+  \begin{scope}[shift={(0,7.5,0.4)}]
+    \draw[->, thick, qmteal] (0,0,0) -- (1.5,0,0) node[below left] {$x$};
+    \draw[->, thick, qmteal] (0,0,0) -- (0,1.5,0) node[right] {$y$};
+    \draw[->, thick, qmteal] (0,0,0) -- (0,0,1.5) node[above] {$z$};
+    \draw[->, qmorange, thick] (0.8,0,0) arc[start angle=0, end angle=90, x radius=0.8, y radius=0.8];
+    \node[align=center, anchor=north, text width=4.2cm] at (0.4,0.9,-1.6) {右手座標系：右手四指由 $x$ 彎向 $y$，\\大拇指指的方向就是 $z$};
+  \end{scope}
+\end{tikzpicture}
+\caption{左：三維直角座標。點 $P$ 的位置可以用三個數 $(x,y,z)$ 表示，也可以用從原點指向 $P$ 的箭頭 $\vec{r}$（位置向量）表示。
+右：物理學一律使用\textbf{右手}座標系。}
+\label{fig:c9-axes}
+\end{figure}
+
+\paragraph{位置向量。}從原點畫一支箭頭指到 $P$，這支箭頭稱為\kw{位置向量}{position vector}，記作 $\vec{r}$（字母上方的箭頭表示「這是一個有方向的量」）：
+\begin{equation}\label{eq:c9-position}
+  \vec{r} = (x, y, z), \qquad r = |\vec{r}| = \sqrt{x^2 + y^2 + z^2}.
+\end{equation}
+\begin{symlist}
+\vec{r} & 位置向量：從原點指向粒子所在位置的箭頭，同時記錄了「多遠」和「哪個方向」 \\
+x,\ y,\ z & 位置向量的三個\kw{分量}{component}，即該點的直角座標，單位 m \\
+r = |\vec{r}| & 箭頭的長度，也就是粒子到原點的\textbf{距離}，單位 m；由三維的畢氏定理得到 \\
+\end{symlist}
+為什麼長度是 $\sqrt{x^2+y^2+z^2}$？在圖~\ref{fig:c9-axes} 中，先在地板（$xy$ 平面）上用畢氏定理得到 $O$ 到 $Q$ 的距離 $\sqrt{x^2+y^2}$；
+$OQ$ 與垂直的 $QP$ 又構成一個直角三角形，所以
+\[
+  OP = \sqrt{\left(\sqrt{x^2+y^2}\right)^2 + z^2} = \sqrt{x^2+y^2+z^2}.
+\]
+\begin{symlist}
+OP,\ OQ,\ QP & 圖~\ref{fig:c9-axes} 中對應兩點之間的距離；$QP = z$ \\
+\end{symlist}
+例如點 $(3, 4, 12)$ 到原點的距離是 $\sqrt{9 + 16 + 144} = \sqrt{169} = 13$。
+
+\begin{keyidea}[小心一個常見的誤解：「右手」是約定，不是自然定律]
+圖~\ref{fig:c9-axes} 右邊的「右手規則」只是全世界物理學家共同遵守的一個\textbf{約定}：
+三根軸的方向本來可以有兩種擺法（彼此是鏡像），我們一律選右手那一種。
+約定好之後，\S\ref{sec:c9-classical-L} 的叉積與角動量方向才不會有歧義。
+\end{keyidea}
+
+\subsection{波函數變成三個變數的函數}
+
+在一維中，波函數 $\psi(x)$ 只依賴一個數。三維中，粒子可能出現在空間任何一點，
+所以波函數必須對\textbf{每一點}給出一個（複數）值：
+\[
+  \psi(\vec{r}) = \psi(x, y, z).
+\]
+\begin{symlist}
+\psi(x,y,z) & 三維的定態波函數：輸入一個空間點的三個座標，輸出一個複數；
+              它的絕對值平方給出粒子出現在該點附近的機率密度 \\
+\end{symlist}
+第 3 章的\kw{玻恩規則}{Born rule}說：$|\psi(x)|^2\,\dd x$ 是在 $x$ 到 $x+\dd x$ 這段小線段內找到粒子的機率。
+在三維中，「小線段」換成「小方塊」：
+\begin{equation}\label{eq:c9-born3d}
+  \dd P = |\psi(x,y,z)|^2 \, \dd V, \qquad \dd V = \dd x\,\dd y\,\dd z .
+\end{equation}
+\begin{symlist}
+\dd P & 在點 $(x,y,z)$ 附近那個小方塊中找到粒子的機率（沒有單位） \\
+\dd V & 小方塊的\textbf{體積}：邊長分別為 $\dd x$、$\dd y$、$\dd z$ 的長方體，單位 $\mathrm{m^3}$ \\
+|\psi|^2 & \kw{機率密度}{probability density}：每單位體積（每立方公尺空間）的機率，單位 $\mathrm{m^{-3}}$ \\
+\end{symlist}
+所以三維波函數 $\psi$ 本身的單位是 $\mathrm{m}^{-\frac{3}{2}}$（平方之後才是 $\mathrm{m^{-3}}$）。
+這裡的「單位體積」指的是\textbf{粒子所在空間}的體積，就像說「這團雲每立方公尺含有多少水」一樣。
+
+\begin{mathnote}[三重積分：把空間切成無數小方塊再相加]
+一維的積分 $\int f(x)\,\dd x$ 是把一條線切成很多小段、每段乘上 $f$ 再加總。
+三維的\kw{三重積分}{triple integral}做的是同一件事，只是切的是\textbf{空間}：
+\[
+  \iiint f(x,y,z)\,\dd x\,\dd y\,\dd z
+  \;\approx\; \sum_{\text{所有小方塊}} f(\text{小方塊所在位置}) \times (\text{小方塊體積}).
+\]
+\begin{symlist}
+\iiint & 三個積分號：分別對 $x$、$y$、$z$ 各積分一次 \\
+f(x,y,z) & 被積分的函數，例如機率密度 $|\psi|^2$ \\
+\end{symlist}
+\textbf{實際怎麼算？}一層一層算：先把 $y$、$z$ 當成固定的數，對 $x$ 積分；得到的結果再對 $y$ 積分；最後對 $z$ 積分。
+如果函數剛好是「三個一維函數相乘」$f = g(x)h(y)k(z)$，三重積分就直接拆成三個一維積分的乘積：
+\[
+  \iiint g(x)h(y)k(z)\,\dd x\,\dd y\,\dd z = \left(\int g\,\dd x\right)\left(\int h\,\dd y\right)\left(\int k\,\dd z\right).
+\]
+\begin{symlist}
+g,\ h,\ k & 分別只依賴 $x$、$y$、$z$ 的一維函數 \\
+\end{symlist}
+\textbf{例子：}邊長 $a$ 的立方體體積 $=\iiint 1\,\dd x\,\dd y\,\dd z = \left(\int_0^a \dd x\right)^3 = a^3$。
+這個「可以拆開」的性質，在下一節三維盒子中會被大量使用。
+\end{mathnote}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x={(-0.55cm,-0.45cm)}, y={(1cm,0cm)}, z={(0cm,1cm)}, font=\small]
+  % 大雲團
+  \shade[ball color=qmblue!25, opacity=0.6] (0,2.2,1.6) ellipse (2.2cm and 1.4cm);
+  % 格子示意
+  \foreach \i in {0,0.5,...,2.5} {
+     \draw[qmgray!50] (0,\i+1,0.4) -- (0,\i+1,2.9);
+  }
+  \foreach \k in {0.4,0.9,...,2.9} {
+     \draw[qmgray!50] (0,1,\k) -- (0,3.5,\k);
+  }
+  % 小方塊
+  \coordinate (A) at (0,2.5,1.4);
+  \draw[qmred, thick, fill=qmred!25] (A) -- ++(0,0.5,0) -- ++(0,0,0.5) -- ++(0,-0.5,0) -- cycle;
+  \draw[qmred, thick, fill=qmred!15] (0,3,1.4) -- ++(0.8,0,0) -- ++(0,0,0.5) -- ++(-0.8,0,0) -- cycle;
+  \draw[qmred, thick, fill=qmred!35] (0,2.5,1.9) -- ++(0,0.5,0) -- ++(0.8,0,0) -- ++(0,-0.5,0) -- cycle;
+  \draw[->, qmred] (0,3.3,1.7) -- (0,5.4,2.6) node[right, align=left, text=black] {小方塊，體積 $\dd V = \dd x\,\dd y\,\dd z$\\在其中找到粒子的機率 $=|\psi|^2\,\dd V$};
+  \node[anchor=north, align=center] at (0,2.2,-0.4) {機率密度 $|\psi|^2$ 像一團「雲」：\\雲越濃的地方，越容易找到粒子};
+\end{tikzpicture}
+\caption{三維的玻恩規則。把空間切成無數小方塊，每個小方塊的機率等於「那裡的雲有多濃」乘以「方塊體積」。
+所有方塊的機率加起來必須等於 1（歸一化）。}
+\label{fig:c9-cloud}
+\end{figure}
+
+\paragraph{歸一化。}粒子「總得在空間的某處」，所以所有小方塊的機率總和必須是 1：
+\begin{equation}\label{eq:c9-norm3d}
+  \iiint_{\text{全空間}} |\psi(x,y,z)|^2 \,\dd x\,\dd y\,\dd z = 1 .
+\end{equation}
+\begin{symlist}
+\text{全空間} & 積分範圍是粒子可能出現的所有位置；對 $x,y,z$ 各自從 $-\infty$ 積到 $+\infty$（或盒子的邊界） \\
+\end{symlist}
+這與第 3 章的一維歸一化完全同一個意思，只是加總的對象從「線段」變成「方塊」。
+
+\subsection{動量也有三個分量}
+
+粒子在三維中運動，它的速度與動量都是\textbf{向量}，各有三個分量：
+$\vec{p} = (p_x, p_y, p_z)$。第 3 章學過，一維的動量算符是
+$\op{p} = -\ii\hbar\dv{}{x}$。三維中，每一個方向都有自己的動量算符：
+\begin{equation}\label{eq:c9-p3d}
+  \op{p}_x = -\ii\hbar\pdv{}{x}, \qquad
+  \op{p}_y = -\ii\hbar\pdv{}{y}, \qquad
+  \op{p}_z = -\ii\hbar\pdv{}{z}.
+\end{equation}
+\begin{symlist}
+\op{p}_x,\ \op{p}_y,\ \op{p}_z & 動量在 $x$、$y$、$z$ 方向的分量所對應的算符（頭上的「帽子」提醒我們它是算符，第 7 章） \\
+\ii & 虛數單位，$\ii^2 = -1$（第 2 章） \\
+\hbar & 約化普朗克常數 $\frac{h}{2\pi} \approx \SI{1.055e-34}{J.s}$ \\
+\pdv{}{x} & 對 $x$ 的\kw{偏微分}{partial derivative}：把 $y$、$z$ 當成常數，只對 $x$ 微分（第 4 章） \\
+\end{symlist}
+
+\begin{mathnote}[偏微分的快速複習]
+一個函數若依賴好幾個變數，例如 $f(x,y,z) = x^2 y + 3z$，「對 $x$ 的偏微分」就是\textbf{假裝 $y$ 和 $z$ 是固定的常數}，只對 $x$ 做普通的微分：
+\[
+  \pdv{f}{x} = 2xy, \qquad \pdv{f}{y} = x^2, \qquad \pdv{f}{z} = 3 .
+\]
+\begin{symlist}
+\partial & 讀作「偏」（partial），提醒我們函數還依賴其他變數，它們在這次微分中保持不變 \\
+\end{symlist}
+想像你站在一座山坡上：$\pdv{f}{x}$ 是「只往東走時，高度變化有多快」，$\pdv{f}{y}$ 是「只往北走時，高度變化有多快」。
+\end{mathnote}
+
+動能在古典物理中是 $\frac{1}{2}mv^2 = \frac{p^2}{2m}$，其中 $p^2 = |\vec{p}|^2 = p_x^2 + p_y^2 + p_z^2$（又是畢氏定理）。
+把每個分量換成算符：
+\[
+  \frac{\op{p}_x^2 + \op{p}_y^2 + \op{p}_z^2}{2m}
+  = \frac{1}{2m}\left[\left(-\ii\hbar\right)^2\pdvsq{}{x} + \left(-\ii\hbar\right)^2\pdvsq{}{y} + \left(-\ii\hbar\right)^2\pdvsq{}{z}\right]
+  = -\frac{\hbar^2}{2m}\left(\pdvsq{}{x} + \pdvsq{}{y} + \pdvsq{}{z}\right).
+\]
+\begin{symlist}
+m & 粒子質量，單位 kg \\
+\pdvsq{}{x} & 對 $x$ 做兩次偏微分（二階偏導數）；$\op{p}_x^2$ 的意思就是把 $\op{p}_x$ 連續作用兩次 \\
+(-\ii\hbar)^2 & $= \ii^2\hbar^2 = -\hbar^2$，所以前面出現負號 \\
+\end{symlist}
+括號裡這個「三個二階偏導數相加」的組合太常出現，於是有了專門的名字和符號。
+
+\subsection{拉普拉斯算符 $\nabla^2$}
+
+\begin{definition}[拉普拉斯算符]
+\kw{拉普拉斯算符}{Laplacian}（讀作「del 平方」或「nabla 平方」）定義為
+\begin{equation}\label{eq:c9-laplacian}
+  \nabla^2 = \pdvsq{}{x} + \pdvsq{}{y} + \pdvsq{}{z}.
+\end{equation}
+\begin{symlist}
+\nabla^2 & 拉普拉斯算符：作用在一個函數上，得到「$x$、$y$、$z$ 三個方向的二階導數之和」；
+           作用在沒有單位的函數上，結果的單位是 $\mathrm{m^{-2}}$ \\
+\nabla & 讀作 nabla 或 del，是一個倒三角形符號；單獨出現時代表「三個方向的偏微分」合成的向量 $\left(\pdv{}{x},\pdv{}{y},\pdv{}{z}\right)$，稱為\kw{梯度算符}{gradient operator} \\
+\end{symlist}
+於是三維的動量算符可以寫成向量 $\op{\vec{p}} = -\ii\hbar\nabla$，動能算符寫成 $-\frac{\hbar^2}{2m}\nabla^2$。
+\end{definition}
+
+\paragraph{$\nabla^2$ 在「量」什麼？}在第 4 章我們學過：二階導數 $\frac{\dd^2 f}{\dd x^2}$ 代表曲線的\textbf{彎曲程度}（曲率）。
+還有一個更直觀的看法：用很小的間距 $h$ 取三個相鄰點，
+\begin{equation}\label{eq:c9-second-diff}
+  \frac{\dd^2 f}{\dd x^2} \approx \frac{f(x+h) + f(x-h) - 2f(x)}{h^2}
+  = \frac{2}{h^2}\left[\frac{f(x+h)+f(x-h)}{2} - f(x)\right].
+\end{equation}
+\begin{symlist}
+h & 一個很小的間距（不是普朗克常數！這裡只是數學上的小距離），單位 m \\
+\frac{f(x+h)+f(x-h)}{2} & 左右兩個「鄰居」的平均值 \\
+f(x) & 自己這一點的值 \\
+\end{symlist}
+所以\textbf{二階導數衡量的是「鄰居的平均」比「自己」高多少}。
+三維中每一點有六個鄰居（前後、左右、上下），把三個方向的式子加起來，得到
+\[
+  \nabla^2 f \approx \frac{6}{h^2}\left[\left(\text{六個鄰居的平均}\right) - f(\text{自己})\right].
+\]
+\begin{symlist}
+\text{六個鄰居} & $(x\pm h, y, z)$、$(x, y\pm h, z)$、$(x, y, z\pm h)$ 六個點上的函數值 \\
+\end{symlist}
+\textbf{$\nabla^2 f > 0$：這一點比周圍低（像碗底）；$\nabla^2 f < 0$：這一點比周圍高（像山頂）；$\nabla^2 f = 0$：這一點剛好等於周圍的平均。}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}
+    \draw[->] (-0.2,0) -- (4.6,0) node[right] {$x$};
+    \draw[->] (0,-0.2) -- (0,3.2) node[above] {$f$};
+    \draw[qmblue, very thick, domain=0.3:4.2, samples=80, smooth] plot (\x, {0.35*(\x-2.2)^2+0.6});
+    \fill[qmred] (2.2,0.6) circle (2.2pt);
+    \fill[qmteal] (1.2,0.95) circle (2.2pt);
+    \fill[qmteal] (3.2,0.95) circle (2.2pt);
+    \draw[dashed, qmteal] (1.2,0.95) -- (3.2,0.95);
+    \draw[<->, qmorange, thick] (2.2,0.62) -- (2.2,0.93);
+    \node[anchor=north, align=center] at (2.2,-0.3) {碗底：鄰居平均 $>$ 自己\\$\dfrac{\dd^2 f}{\dd x^2} > 0$};
+  \end{scope}
+  \begin{scope}[xshift=6.2cm]
+    \draw[->] (-0.2,0) -- (4.6,0) node[right] {$x$};
+    \draw[->] (0,-0.2) -- (0,3.2) node[above] {$f$};
+    \draw[qmblue, very thick, domain=0.3:4.2, samples=80, smooth] plot (\x, {-0.35*(\x-2.2)^2+2.6});
+    \fill[qmred] (2.2,2.6) circle (2.2pt);
+    \fill[qmteal] (1.2,2.25) circle (2.2pt);
+    \fill[qmteal] (3.2,2.25) circle (2.2pt);
+    \draw[dashed, qmteal] (1.2,2.25) -- (3.2,2.25);
+    \draw[<->, qmorange, thick] (2.2,2.28) -- (2.2,2.58);
+    \node[anchor=north, align=center] at (2.2,-0.3) {山頂：鄰居平均 $<$ 自己\\$\dfrac{\dd^2 f}{\dd x^2} < 0$};
+  \end{scope}
+  \begin{scope}[xshift=12.2cm, yshift=1.4cm]
+    \foreach \p/\l in {{(0,1.1)}/上, {(0,-1.1)}/下, {(1.1,0)}/右, {(-1.1,0)}/左} {
+      \fill[qmteal] \p circle (3pt);
+    }
+    \fill[qmteal] (0.55,0.4) circle (3pt);
+    \fill[qmteal] (-0.55,-0.4) circle (3pt);
+    \draw[qmteal!60] (0,1.1) -- (0,-1.1) (1.1,0) -- (-1.1,0) (0.55,0.4) -- (-0.55,-0.4);
+    \fill[qmred] (0,0) circle (3.5pt);
+    \node[anchor=north, align=center] at (0,-1.7) {三維：與六個\\鄰居比較};
+  \end{scope}
+\end{tikzpicture}
+\caption{二階導數（以及拉普拉斯算符）的直觀意義：拿「自己」（紅點）和「鄰居的平均」（綠點）比較。
+三維的 $\nabla^2$ 同時和前後、左右、上下六個鄰居比較。}
+\label{fig:c9-laplacian}
+\end{figure}
+
+\begin{example}[計算兩個函數的拉普拉斯]
+(a) 求 $f(x,y,z) = x^2 + y^2 + z^2$ 的 $\nabla^2 f$。\quad
+(b) 求平面波 $g(x,y,z) = \ee^{\ii(k_x x + k_y y + k_z z)}$ 的 $\nabla^2 g$。
+
+\begin{solution}
+(a) 逐項計算：$\pdv{f}{x} = 2x$，再微一次 $\pdvsq{f}{x} = 2$；同理 $y$、$z$ 方向各得 2。所以
+\[
+  \nabla^2 f = 2 + 2 + 2 = 6 .
+\]
+$f = r^2$ 是一個「碗」，每一點都比鄰居的平均低，所以 $\nabla^2 f$ 處處為正。
+
+(b) 對 $x$ 微分時，$\ee^{\ii k_y y}$、$\ee^{\ii k_z z}$ 是常數。用 $\dv{}{x}\ee^{\ii k_x x} = \ii k_x \ee^{\ii k_x x}$ 兩次：
+\[
+  \pdvsq{g}{x} = (\ii k_x)^2 g = -k_x^2\, g .
+\]
+同理 $\pdvsq{g}{y} = -k_y^2 g$、$\pdvsq{g}{z} = -k_z^2 g$。相加：
+\[
+  \nabla^2 g = -\left(k_x^2 + k_y^2 + k_z^2\right) g = -k^2 g .
+\]
+其中 $\vec{k} = (k_x,k_y,k_z)$ 稱為\kw{波向量}{wave vector}，它的方向就是波前進的方向，長度 $k = \frac{2\pi}{\lambda}$ 就是第 2 章的波數。
+代入動能算符：$-\frac{\hbar^2}{2m}\nabla^2 g = \frac{\hbar^2 k^2}{2m} g$，
+正好是德布羅意關係 $p = \hbar k$ 下的動能 $\frac{p^2}{2m}$。三維的自由粒子仍然是平面波，只是可以朝任何方向前進。
+\end{solution}
+\end{example}
+
+\subsection{三維薛丁格方程}
+
+把一維方程中的 $\frac{\dd^2}{\dd x^2}$ 換成 $\nabla^2$、把 $V(x)$ 換成 $V(\vec{r})$，就得到三維的薛丁格方程。
+
+\begin{keyidea}[三維薛丁格方程]
+含時版本：
+\begin{equation}\label{eq:c9-tdse}
+  \ii\hbar\pdv{\Psi(\vec{r},t)}{t} = -\frac{\hbar^2}{2m}\nabla^2\Psi(\vec{r},t) + V(\vec{r})\,\Psi(\vec{r},t).
+\end{equation}
+\begin{symlist}
+\Psi(\vec{r},t) & 含時波函數，依賴三個位置座標與時間 $t$ \\
+V(\vec{r}) & 位能：粒子在位置 $\vec{r}$ 時具有的位能，單位 J \\
+-\frac{\hbar^2}{2m}\nabla^2 & 動能算符（由 $\frac{p^2}{2m}$ 而來） \\
+\ii\hbar\pdv{}{t} & 第 4 章的「時間演化」項，與一維時完全相同 \\
+\end{symlist}
+與第 4 章一樣，用分離變數 $\Psi = \psi(\vec{r})\,\ee^{-\frac{\ii E t}{\hbar}}$ 得到\textbf{時間無關}版本：
+\begin{equation}\label{eq:c9-tise}
+  -\frac{\hbar^2}{2m}\nabla^2\psi(\vec{r}) + V(\vec{r})\,\psi(\vec{r}) = E\,\psi(\vec{r}),
+  \qquad\text{簡寫為}\quad \op{H}\psi = E\psi .
+\end{equation}
+\begin{symlist}
+\psi(\vec{r}) & 定態的空間部分 \\
+E & 定態的能量（常數），單位 J 或 eV \\
+\op{H} & 哈密頓算符 $= -\frac{\hbar^2}{2m}\nabla^2 + V$，代表總能量（第 4 章） \\
+\ee^{-\frac{\ii Et}{\hbar}} & 定態隨時間轉動的相位因子；$|\Psi|^2$ 因而不隨時間改變 \\
+\end{symlist}
+\textbf{與一維相比，唯一的改變就是 $\frac{\dd^2}{\dd x^2}\to\nabla^2$。}第 4 章學過的定態、疊加、歸一化，全部原封不動地適用。
+\end{keyidea}
+
+\conceptcard{拉普拉斯算符}{Laplacian}
+{把一個函數在 $x$、$y$、$z$ 三個方向的二階偏導數加起來的運算：$\nabla^2 f = \pdvsq{f}{x} + \pdvsq{f}{y} + \pdvsq{f}{z}$。
+ 它衡量「某一點的值」和「周圍鄰居平均值」的差距。在量子力學中，$-\frac{\hbar^2}{2m}\nabla^2$ 就是三維的動能算符：
+ 波函數彎得越厲害，動能越大。}
+{$\nabla^2(x^2+y^2+z^2) = 6$；平面波 $\ee^{\ii\vec{k}\cdot\vec{r}}$ 的 $\nabla^2$ 等於 $-k^2$ 乘上自己。
+ 一個波長 \SI{0.1}{nm} 的電子平面波，$k = \frac{2\pi}{\lambda} \approx \SI{6.3e10}{m^{-1}}$，對應動能約 \SI{150}{eV}。}
+{\textbf{熱傳導}：溫度 $T$ 隨時間的變化率正比於 $\nabla^2 T$——一點若比周圍冷（$\nabla^2 T > 0$），它就會變熱。
+ \textbf{影像處理}：手機相機與電腦視覺用「拉普拉斯濾鏡」找出照片中的邊緣，因為邊緣正是「和鄰居差很多」的地方。
+ \textbf{靜電學}：沒有電荷的區域中，電位滿足 $\nabla^2 V = 0$。}
+{像一個愛比較的學生：$\nabla^2$ 問的是「你比你的六個鄰居平均高還是低？」
+ 若所有人都跟鄰居平均一樣（$\nabla^2 = 0$），整個班級就很「平滑」；若有人特別突出，$\nabla^2$ 就很大。}
+
+\begin{physmeaning}[物理意義：多一個方向，就多一個量子數]
+\textbf{1. 自由度與量子數。}一維問題（第 5 章的無限井、第 8 章的諧振子）的定態只需要\textbf{一個}整數 $n$ 來編號。
+三維中粒子有三個獨立的運動方向（物理學家稱為三個\kw{自由度}{degree of freedom}），
+下一節會看到：\textbf{每個自由度貢獻一個量子數}，所以三維的定態需要\textbf{三個}整數來編號。
+氫原子的 $(n, l, m)$ 三個量子數，正是這個一般規律的例子（第 10 章）。
+
+\textbf{2. 真實世界幾乎都是三維的。}原子、分子、晶體中的電子、原子核中的質子與中子，都在三維空間中運動。
+一維模型是很好的練習，但要解釋元素週期表、化學鍵的方向、分子的光譜，就必須面對三維方程。
+
+\textbf{3. 什麼時候「一維」仍然是好的近似？}當粒子在兩個方向被夾得非常緊、只能沿第三個方向自由移動時。
+例如半導體中的\kw{量子線}{quantum wire}、碳奈米管中的電子，或第 5 章的共軛染料分子；
+而被夾在極薄薄膜中的電子（\kw{量子井}{quantum well}，雷射二極體的核心）則近似二維。
+\end{physmeaning}
+
+\begin{simplebox}
+一維的薛丁格方程只看「波函數沿著一條線彎得多厲害」；三維的方程要同時看「前後、左右、上下」三個方向彎得多厲害，
+把三者加起來就是 $\nabla^2$。其餘的規則——$|\psi|^2$ 是機率、總機率等於 1、能量本徵值是可能測到的能量——一條都沒變。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{三維盒子：分離變數與簡併}
+\label{sec:c9-box}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節寫出了三維方程，但它是一條有三個變數的\textbf{偏微分方程}，看起來比一維難多了。
+\textbf{有沒有辦法把它拆回我們已經會解的一維問題？}最簡單的三維例子——把粒子關在一個長方體盒子裡——會給出肯定的答案，
+並且帶來一個全新的現象：\textbf{不同的狀態擁有完全相同的能量}。
+\end{bridge}
+
+\subsection{問題的設定}
+
+想像一個長、寬、高分別為 $L_x$、$L_y$、$L_z$ 的長方體盒子。盒子裡位能為零，牆壁外位能無限大：
+\begin{equation}\label{eq:c9-box-V}
+  V(x,y,z) =
+  \begin{cases}
+    0, & 0 < x < L_x \text{ 且 } 0 < y < L_y \text{ 且 } 0 < z < L_z,\\
+    \infty, & \text{其他地方}.
+  \end{cases}
+\end{equation}
+\begin{symlist}
+L_x,\ L_y,\ L_z & 盒子在三個方向的邊長，單位 m \\
+V & 位能；盒內為 0，盒外無限大（粒子永遠出不去） \\
+\end{symlist}
+這是第 5 章\kw{無限位能井}{infinite square well}的三維版本，因此也稱為\kw{三維無限井}{3D infinite well}或\kw{三維盒中粒子}{particle in a 3D box}。
+和一維一樣，牆壁上與盒外的波函數必須為零。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x={(-0.55cm,-0.45cm)}, y={(1cm,0cm)}, z={(0cm,1cm)}, font=\small]
+  \def\a{3} \def\b{4.2} \def\c{2.6}
+  % 背面
+  \draw[qmgray, dashed] (0,0,0) -- (\a,0,0);
+  \draw[qmgray, dashed] (0,0,0) -- (0,\b,0);
+  \draw[qmgray, dashed] (0,0,0) -- (0,0,\c);
+  % 正面
+  \draw[thick, fill=qmblue!8] (\a,0,0) -- (\a,\b,0) -- (\a,\b,\c) -- (\a,0,\c) -- cycle;
+  \draw[thick, fill=qmblue!14] (\a,\b,0) -- (0,\b,0) -- (0,\b,\c) -- (\a,\b,\c) -- cycle;
+  \draw[thick, fill=qmblue!4] (0,0,\c) -- (\a,0,\c) -- (\a,\b,\c) -- (0,\b,\c) -- cycle;
+  % 軸
+  \draw[->] (\a,0,0) -- (\a+1.4,0,0) node[below left] {$x$};
+  \draw[->] (0,\b,0) -- (0,\b+1.2,0) node[right] {$y$};
+  \draw[->] (0,0,\c) -- (0,0,\c+1.0) node[above] {$z$};
+  % 邊長標註
+  \node[below left] at (\a/2,0,0) {$L_x$};
+  \node[below] at (\a,\b/2,0) {$L_y$};
+  \node[right] at (\a,\b,\c/2) {$L_z$};
+  % 粒子
+  \shade[ball color=qmorange] (1.5,2.0,1.3) circle (0.13);
+  \node[anchor=west, align=left] at (0,\b+2.2,1.8) {盒內：$V=0$，粒子自由移動\\牆外：$V=\infty$，$\psi = 0$};
+\end{tikzpicture}
+\caption{三維盒子。粒子被關在長方體中，在盒內不受力，但無法穿過牆壁。}
+\label{fig:c9-box}
+\end{figure}
+
+\subsection{分離變數：把三維拆成三個一維}
+
+在盒子內部 $V = 0$，時間無關薛丁格方程 \eqref{eq:c9-tise} 變成
+\begin{equation}\label{eq:c9-box-eq}
+  -\frac{\hbar^2}{2m}\left(\pdvsq{\psi}{x} + \pdvsq{\psi}{y} + \pdvsq{\psi}{z}\right) = E\psi .
+\end{equation}
+\begin{symlist}
+\psi(x,y,z) & 待求的定態波函數 \\
+E & 待求的能量 \\
+m & 粒子質量 \\
+\end{symlist}
+
+\paragraph{第一步：猜一個「乘積」形式。}第 4 章用分離變數把 $x$ 和 $t$ 分開，現在用同樣的想法把 $x$、$y$、$z$ 分開。
+我們猜解可以寫成三個一維函數的乘積：
+\begin{equation}\label{eq:c9-sep-ansatz}
+  \psi(x,y,z) = X(x)\,Y(y)\,Z(z).
+\end{equation}
+\begin{symlist}
+X(x) & 只依賴 $x$ 的函數 \\
+Y(y) & 只依賴 $y$ 的函數（注意：這裡的 $Y$ 與 \S\ref{sec:c9-harmonics} 的球諧函數 $Y_l^m$ 無關，只是字母剛好相同） \\
+Z(z) & 只依賴 $z$ 的函數 \\
+\end{symlist}
+為什麼可以這樣猜？因為方程裡三個方向「互不干擾」：$x$ 方向的動能不會影響 $y$ 方向的運動，位能（盒內為零）也沒有把它們綁在一起。
+猜錯了也沒關係——只要最後找到的解滿足方程和邊界條件，它就是對的。
+
+\paragraph{第二步：代入並微分。}對 $x$ 偏微分時，$Y(y)Z(z)$ 是常數，可以提到外面：
+\[
+  \pdvsq{\psi}{x} = X''(x)\,Y(y)\,Z(z),\qquad
+  \pdvsq{\psi}{y} = X(x)\,Y''(y)\,Z(z),\qquad
+  \pdvsq{\psi}{z} = X(x)\,Y(y)\,Z''(z).
+\]
+\begin{symlist}
+X'' & $X$ 對 $x$ 的二階導數 $\frac{\dd^2 X}{\dd x^2}$；$Y''$、$Z''$ 同理 \\
+\end{symlist}
+代入式~\eqref{eq:c9-box-eq}：
+\[
+  -\frac{\hbar^2}{2m}\left(X''YZ + XY''Z + XYZ''\right) = E\,XYZ .
+\]
+\begin{symlist}
+X'',\ Y'',\ Z'' & 三個一維函數各自的二階導數；其餘符號同上 \\
+\end{symlist}
+
+\paragraph{第三步：兩邊除以 $XYZ$。}
+\begin{equation}\label{eq:c9-sep-divided}
+  \underbrace{-\frac{\hbar^2}{2m}\frac{X''(x)}{X(x)}}_{\text{只含 }x}
+  \;+\;\underbrace{-\frac{\hbar^2}{2m}\frac{Y''(y)}{Y(y)}}_{\text{只含 }y}
+  \;+\;\underbrace{-\frac{\hbar^2}{2m}\frac{Z''(z)}{Z(z)}}_{\text{只含 }z}
+  \;=\; E .
+\end{equation}
+\begin{symlist}
+\frac{X''}{X} & 這一項只依賴 $x$ \\
+E & 一個常數 \\
+\end{symlist}
+
+\paragraph{第四步：關鍵推理。}固定 $y$ 和 $z$、只讓 $x$ 改變：第二、三項不變，右邊 $E$ 也不變，所以第一項\textbf{也不能變}——
+也就是說，第一項雖然寫成 $x$ 的函數，其實是\textbf{常數}。同理，第二、三項也各自是常數。把這三個常數叫做 $E_x$、$E_y$、$E_z$：
+\begin{equation}\label{eq:c9-three-1d}
+  -\frac{\hbar^2}{2m}X'' = E_x X,\qquad
+  -\frac{\hbar^2}{2m}Y'' = E_y Y,\qquad
+  -\frac{\hbar^2}{2m}Z'' = E_z Z,\qquad
+  E = E_x + E_y + E_z .
+\end{equation}
+\begin{symlist}
+E_x,\ E_y,\ E_z & 分別是「$x$ 方向運動的能量」「$y$ 方向運動的能量」「$z$ 方向運動的能量」 \\
+E & 總能量 = 三個方向的能量之和 \\
+\end{symlist}
+\textbf{每一條都正好是第 5 章的一維無限井方程！}而且邊界條件也分開了：$\psi$ 在 $x = 0$ 與 $x = L_x$ 的牆上為零，意思就是 $X(0) = X(L_x) = 0$，其餘同理。
+
+\paragraph{第五步：借用第 5 章的答案。}一維無限井（寬 $L$）的解是
+$\sqrt{\frac{2}{L}}\sin\left(\frac{n\pi x}{L}\right)$，能量 $\frac{n^2\pi^2\hbar^2}{2mL^2}$，$n = 1,2,3,\ldots$。
+三個方向各用一次，得到：
+
+\begin{keyidea}[三維盒子的解]
+\begin{equation}\label{eq:c9-box-psi}
+  \psi_{n_x n_y n_z}(x,y,z) =
+  \sqrt{\frac{8}{L_xL_yL_z}}\;
+  \sin\left(\frac{n_x\pi x}{L_x}\right)
+  \sin\left(\frac{n_y\pi y}{L_y}\right)
+  \sin\left(\frac{n_z\pi z}{L_z}\right),
+\end{equation}
+\begin{symlist}
+n_x,\ n_y,\ n_z & 三個量子數，各自獨立地取 $1, 2, 3, \ldots$；分別代表三個方向各有幾個「半波長」（幾個圈） \\
+\sqrt{\frac{8}{L_xL_yL_z}} & 歸一化常數，由三個 $\sqrt{\frac{2}{L}}$ 相乘而來 \\
+\end{symlist}
+\begin{equation}\label{eq:c9-box-E}
+  E_{n_x n_y n_z} = \frac{\pi^2\hbar^2}{2m}\left(\frac{n_x^2}{L_x^2} + \frac{n_y^2}{L_y^2} + \frac{n_z^2}{L_z^2}\right).
+\end{equation}
+\begin{symlist}
+E_{n_xn_yn_z} & 由三個量子數決定的能量 \\
+\pi^2\hbar^2 & 與第 5 章一維井的能量公式相同的組合 \\
+\end{symlist}
+\end{keyidea}
+
+\paragraph{檢查歸一化。}用 \S\ref{sec:c9-3d-se} 數學小提醒中「乘積可拆開」的性質：
+\[
+\begin{aligned}
+  \iiint|\psi|^2\,\dd V
+  &= \left[\frac{2}{L_x}\int_0^{L_x}\sin^2\left(\frac{n_x\pi x}{L_x}\right)\dd x\right]
+    \left[\frac{2}{L_y}\int_0^{L_y}\sin^2\left(\cdots\right)\dd y\right]
+    \left[\frac{2}{L_z}\int_0^{L_z}\sin^2\left(\cdots\right)\dd z\right]\\
+  &= 1\times1\times1 = 1 .
+\end{aligned}
+\]
+\begin{symlist}
+\cdots & 對應方向的 $\frac{n\pi(\text{座標})}{L}$ \\
+\end{symlist}
+每個方括號都是第 5 章已經算過的一維歸一化積分，各等於 1。
+
+\begin{simplebox}[白話版：三維盒子 = 三個一維盒子的「組合」]
+在盒子裡，粒子往東西方向跑、往南北方向跑、往上下方向跑，三件事\textbf{互不相干}。
+所以三維盒子其實就是三個獨立的一維盒子「同時存在」：
+每個方向各自挑一個能階（$n_x$、$n_y$、$n_z$），總能量就是三者相加，波函數就是三者相乘。
+就像點一份套餐：主菜、湯、甜點各自獨立地從菜單挑一樣，總價是三者加總。
+\end{simplebox}
+
+\subsection{立方體盒子與簡併}
+
+現在讓盒子變成\textbf{立方體}：$L_x = L_y = L_z = L$。能量公式簡化為
+\begin{equation}\label{eq:c9-cube-E}
+  E_{n_xn_yn_z} = E_0\left(n_x^2 + n_y^2 + n_z^2\right),
+  \qquad E_0 = \frac{\pi^2\hbar^2}{2mL^2}.
+\end{equation}
+\begin{symlist}
+E_0 & 能量的「單位」：邊長 $L$ 的一維井基態能量；注意三維盒子的基態是 $3E_0$，不是 $E_0$ \\
+n_x^2+n_y^2+n_z^2 & 三個量子數的平方和，決定能量的大小 \\
+\end{symlist}
+現在會發生一件一維中從來沒有的事。看看 $(n_x,n_y,n_z) = (2,1,1)$、$(1,2,1)$、$(1,1,2)$ 這三個狀態：
+它們的平方和都是 $4+1+1 = 6$，所以\textbf{能量完全相同}，都是 $6E_0$。
+但它們是三個\textbf{不同}的波函數：第一個在 $x$ 方向有兩個圈，第二個在 $y$ 方向有兩個圈，第三個在 $z$ 方向有兩個圈。
+
+\begin{definition}[簡併]
+若有兩個或更多\textbf{線性獨立}（不能互相寫成常數倍）的狀態具有\textbf{相同的能量}，就說這個能階是\kw{簡併}{degenerate}的。
+具有相同能量的獨立狀態數目稱為該能階的\kw{簡併度}{degeneracy}，常記作 $g$。
+只有一個狀態的能階稱為\kw{非簡併}{non-degenerate}（$g = 1$）。
+\end{definition}
+
+下表列出立方體盒子前幾個能階（用 python 逐一列舉所有 $(n_x,n_y,n_z)$ 驗算過）：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}cc>{\raggedright\arraybackslash}p{7.2cm}c@{}}
+\toprule
+能量 $\frac{E}{E_0}$ & 能階序 & 狀態 $(n_x,n_y,n_z)$ & 簡併度 $g$ \\
+\midrule
+3  & 基態   & $(1,1,1)$ & 1 \\
+6  & 第 1 激發 & $(2,1,1)$, $(1,2,1)$, $(1,1,2)$ & 3 \\
+9  & 第 2 激發 & $(2,2,1)$, $(2,1,2)$, $(1,2,2)$ & 3 \\
+11 & 第 3 激發 & $(3,1,1)$, $(1,3,1)$, $(1,1,3)$ & 3 \\
+12 & 第 4 激發 & $(2,2,2)$ & 1 \\
+14 & 第 5 激發 & $(1,2,3)$ 的 6 種排列 & 6 \\
+17 & 第 6 激發 & $(3,2,2)$, $(2,3,2)$, $(2,2,3)$ & 3 \\
+18 & 第 7 激發 & $(4,1,1)$, $(1,4,1)$, $(1,1,4)$ & 3 \\
+$\vdots$ & & & \\
+27 & & $(3,3,3)$ 以及 $(5,1,1)$ 的 3 種排列 & 4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{怎麼數簡併度？}三個數字若\textbf{全都不同}（如 1, 2, 3），可以排成 $3! = 6$ 種順序；
+若\textbf{兩個相同}（如 2, 1, 1），只有 3 種（不同的那個可以放在三個位置之一）；
+若\textbf{三個都相同}（如 2, 2, 2），只有 1 種。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth, yscale=0.62]
+  \draw[->] (0,0) -- (0,19.5) node[above] {$\frac{E}{E_0}$};
+  \foreach \y in {3,6,9,11,12,14,17,18} {
+    \draw (-0.1,\y) -- (0.1,\y);
+    \node[left] at (-0.1,\y) {\y};
+  }
+  % 能階（短線表示每個狀態）
+  \newcommand{\lev}[3]{% y, g, label
+    \pgfmathsetmacro{\w}{0.55}
+    \foreach \k in {1,...,#2} {
+      \draw[qmblue, line width=1.6pt] ({1.0+(\k-1)*0.75},#1) -- ({1.0+(\k-1)*0.75+\w},#1);
+    }
+    \node[anchor=west, font=\footnotesize] at (5.8,#1) {#3};
+  }
+  \lev{3}{1}{$g=1$：$(1,1,1)$}
+  \lev{6}{3}{$g=3$：$(2,1,1)$ 等}
+  \lev{9}{3}{$g=3$：$(2,2,1)$ 等}
+  \lev{11}{3}{$g=3$：$(3,1,1)$ 等}
+  \lev{12}{1}{$g=1$：$(2,2,2)$}
+  \lev{14}{6}{$g=6$：$(1,2,3)$ 的排列}
+  \lev{17}{3}{$g=3$：$(3,2,2)$ 等}
+  \lev{18}{3}{$g=3$：$(4,1,1)$ 等}
+  % 一維對照
+  \begin{scope}[xshift=11.5cm]
+    \foreach \n in {1,2,3,4} {
+      \pgfmathsetmacro{\yy}{\n*\n}
+      \draw[qmorange, line width=1.6pt] (0,\yy) -- (1.2,\yy);
+      \node[anchor=west] at (1.3,\yy) {$n=\n$};
+    }
+    \node[anchor=north, align=center, qmorange] at (0.6,-0.6) {對照：一維井\\（$E = n^2E_0$，全部 $g=1$）};
+  \end{scope}
+  \node[anchor=north, align=center] at (3.5,-0.6) {立方體盒子（每條短線是一個獨立狀態）};
+\end{tikzpicture}
+\caption{立方體盒子的能階與簡併度。每一條藍色短線代表一個獨立的狀態，同一高度的短線具有相同能量。
+右邊是一維無限井作為對照：一維的能階全部非簡併，而且間距越來越大；三維的能階則密集得多，且多數是簡併的。}
+\label{fig:c9-box-levels}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{c9dens/.style={width=5.2cm, height=5.2cm, view={0}{90}, xmin=0, xmax=1, ymin=0, ymax=1,
+  xtick={0,1}, ytick={0,1}, xlabel={$x$}, ylabel={$y$}, colormap/viridis,
+  title style={font=\small}, label style={font=\small}, tick label style={font=\scriptsize}}}
+\begin{axis}[c9dens, title={$(n_x,n_y)=(2,1)$}]
+\addplot3[surf, shader=interp, samples=35, domain=0:1, y domain=0:1] {(sin(360*x)*sin(180*y))^2};
+\end{axis}
+\begin{axis}[c9dens, xshift=5.1cm, title={$(n_x,n_y)=(1,2)$}]
+\addplot3[surf, shader=interp, samples=35, domain=0:1, y domain=0:1] {(sin(180*x)*sin(360*y))^2};
+\end{axis}
+\begin{axis}[c9dens, xshift=10.2cm, title={$(n_x,n_y)=(1,1)$（基態）}]
+\addplot3[surf, shader=interp, samples=35, domain=0:1, y domain=0:1] {(sin(180*x)*sin(180*y))^2};
+\end{axis}
+\end{tikzpicture}
+\caption{把盒子切一個 $z$ 固定的橫切面（$n_z = 1$），畫出機率密度 $|\psi|^2$（越亮越大；座標以 $L$ 為單位）。
+左與中兩個狀態能量相同（簡併），形狀卻是彼此\textbf{轉了 $90^\circ$} 的版本——這正是簡併的來源：立方體轉 $90^\circ$ 後看起來一模一樣。}
+\label{fig:c9-box-density}
+\end{figure}
+
+\subsection{簡併從哪裡來？——對稱性}
+
+為什麼 $(2,1,1)$、$(1,2,1)$、$(1,1,2)$ 能量相同？因為立方體的三個方向\textbf{完全等價}：
+把立方體轉 $90^\circ$，讓 $x$ 軸變成 $y$ 軸，盒子看起來一模一樣，物理當然也不能改變。
+所以「$x$ 方向有兩個圈」與「$y$ 方向有兩個圈」只是同一件事換個方向看，能量必然相同（圖~\ref{fig:c9-box-density}）。
+
+\begin{keyidea}[對稱性 $\Longrightarrow$ 簡併]
+這是整個物理學中最重要的規律之一：\textbf{系統有什麼對稱性，能階就會有什麼簡併。}
+反過來，若\textbf{破壞}對稱性（例如把盒子在 $z$ 方向拉長），原本簡併的能階就會\kw{分裂}{split}成好幾個能量不同的能階。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth, yscale=0.9]
+  \draw[->, thick] (-0.9,0.2) -- (-0.9,6.8) node[above] {$E$};
+  % 左：立方體
+  \node[anchor=south] at (1.2,6.5) {立方體 $L_x=L_y=L_z$};
+  \draw[qmblue, line width=1.6pt] (0.3,1) -- (2.1,1);
+  \node[left] at (0.3,1) {$3E_0$};
+  \draw[qmblue, line width=1.6pt] (0.3,4) -- (2.1,4);
+  \node[left] at (0.3,4) {$6E_0$};
+  \node[above] at (1.2,4) {$g = 3$};
+  \node[above] at (1.2,1) {$g = 1$};
+  % 右：拉長
+  \node[anchor=south] at (8.2,6.5) {$z$ 方向稍微拉長 $L_z = 1.1L$};
+  \draw[qmred, line width=1.6pt] (7.3,0.826) -- (9.1,0.826);
+  \node[right] at (9.1,0.826) {$(1,1,1)$：$2.83E_0$};
+  \draw[qmred, line width=1.6pt] (7.3,3.306) -- (9.1,3.306);
+  \node[right] at (9.1,3.306) {$(1,1,2)$：$5.31E_0$，$g=1$};
+  \draw[qmred, line width=1.6pt] (7.3,5.826) -- (9.1,5.826);
+  \node[right, align=left] at (9.1,5.826) {$(2,1,1),(1,2,1)$：\\$5.83E_0$，$g=2$};
+  % 連線
+  \draw[dashed, qmgray] (2.1,1) -- (7.3,0.826);
+  \draw[dashed, qmgray] (2.1,4) -- (7.3,3.306);
+  \draw[dashed, qmgray] (2.1,4) -- (7.3,5.826);
+  \node[qmgray, align=center, anchor=south] at (4.7,5.3) {對稱性被破壞\\能階分裂};
+\end{tikzpicture}
+\caption{把立方體沿 $z$ 方向拉長 10\%。$z$ 方向的「圈」變得比較便宜（盒子變寬，能量降低），
+所以 $(1,1,2)$ 下降、與另外兩個分開；但 $x$、$y$ 仍然等價，所以 $(2,1,1)$ 與 $(1,2,1)$ 保持簡併。}
+\label{fig:c9-box-split}
+\end{figure}
+
+在圖~\ref{fig:c9-box-split} 中，$E$ 以原立方體的 $E_0 = \frac{\pi^2\hbar^2}{2mL^2}$ 為單位。因為 $L_z^2 = 1.21L^2$，拉長後的能量是
+\[
+  E = E_0\left(n_x^2 + n_y^2 + \frac{n_z^2}{1.21}\right).
+\]
+\begin{symlist}
+E_0 & 原立方體（邊長 $L$）的能量單位 $\frac{\pi^2\hbar^2}{2mL^2}$ \\
+1.21 & $\left(\frac{L_z}{L}\right)^2 = 1.1^2$，$z$ 方向拉長 10\% 造成的因子 \\
+\end{symlist}
+例如 $(1,1,2)$：$1 + 1 + \frac{4}{1.21} \approx 5.31$；$(2,1,1)$：$4 + 1 + \frac{1}{1.21} \approx 5.83$。
+
+\paragraph{偶然簡併。}表中 $\frac{E}{E_0} = 27$ 的能階很特別：$(3,3,3)$ 與 $(5,1,1)$ 的平方和都是 27
+（$9+9+9 = 25+1+1$），但它們\textbf{不能}用轉動立方體互相變換。這種「數字湊巧」造成的簡併稱為
+\kw{偶然簡併}{accidental degeneracy}。有趣的是，物理學家後來發現許多「偶然」簡併背後其實藏著更隱密的對稱性——
+第 10 章的氫原子就有一個著名的例子。
+
+\begin{example}[電子在 1 nm 立方體中的能階]
+一個電子被關在邊長 $L = \SI{1.0}{nm}$ 的立方體中（這大約是一個小型半導體奈米晶體的尺寸）。
+(a) 求基態能量。(b) 求第一激發態能量及其簡併度。(c) 電子從第一激發態跳回基態，放出的光子波長是多少？
+
+\begin{solution}
+\textbf{(a)}先算能量單位 $E_0$。代入 $\hbar = \SI{1.055e-34}{J.s}$、$m_e = \SI{9.109e-31}{kg}$、$L = \SI{1.0e-9}{m}$：
+\[
+\begin{aligned}
+  E_0 = \frac{\pi^2\hbar^2}{2m_eL^2}
+      &= \frac{(9.870)(\num{1.113e-68})}{2(\num{9.109e-31})(\num{1.0e-18})}\ \mathrm{J}
+      \approx \SI{6.02e-20}{J}\\
+      &= \frac{\num{6.02e-20}}{\num{1.602e-19}}\ \mathrm{eV} \approx \SI{0.376}{eV}.
+\end{aligned}
+\]
+基態 $(1,1,1)$：$E_{111} = 3E_0 \approx \SI{1.13}{eV}$。
+
+\textbf{(b)}第一激發態 $(2,1,1)$ 等三個狀態：$E = 6E_0 \approx \SI{2.26}{eV}$，簡併度 $g = 3$。
+
+\textbf{(c)}能量差 $\Delta E = 6E_0 - 3E_0 = 3E_0 \approx \SI{1.13}{eV}$。用 $hc \approx \SI{1240}{eV.nm}$：
+\[
+  \lambda = \frac{hc}{\Delta E} = \frac{\SI{1240}{eV.nm}}{\SI{1.13}{eV}} \approx \SI{1100}{nm},
+\]
+屬於近紅外線。盒子越小，$E_0 \propto \frac{1}{L^2}$ 越大，光的波長越短——這就是\kw{量子點}{quantum dot}顏色隨大小改變的原因（第 5 章）。
+（真實的量子點還要考慮半導體中電子的「有效質量」與電洞，這裡只是數量級估計。）
+\end{solution}
+\end{example}
+
+\conceptcard{簡併}{degeneracy}
+{兩個或更多個不同的量子態（波函數不同、不能互相寫成常數倍）擁有完全相同的能量。
+ 同一能量的獨立狀態數稱為簡併度 $g$。簡併幾乎總是反映系統的某種\textbf{對稱性}。}
+{立方體盒子中，$(2,1,1)$、$(1,2,1)$、$(1,1,2)$ 三個狀態能量都是 $6E_0$，$g=3$。
+ 第 10 章會看到，氫原子第 $n$ 個能階的簡併度是 $n^2$（不計自旋）：$n=2$ 有 4 個狀態（一個 2s、三個 2p）能量相同。}
+{\textbf{元素週期表}：原子中每個能階能容納多少電子，取決於它的簡併度，這決定了週期表每一列有 2、8、18\ldots 個元素（第 11 章）。
+ \textbf{半導體}：矽的導電性質與導帶中的簡併「谷」有關。
+ \textbf{光譜學}：外加電場或磁場破壞對稱性、讓簡併能階分裂，譜線跟著分裂——天文學家就是用這種分裂量出太陽黑子的磁場。}
+{一棟大樓的同一層有好幾間格局一模一樣、只是朝向不同（朝東、朝西、朝南）的房間：它們的「租金」（能量）相同，但它們確實是不同的房間。
+ 如果大樓一側加蓋了一棟新樓擋住陽光（破壞對稱），朝那一面的房間租金就會下降，原本相同的租金就「分裂」了。}
+
+\begin{physmeaning}[物理意義：為什麼簡併這麼重要？]
+\textbf{1. 簡併是對稱性留下的指紋。}只要看到簡併，就可以反過來推測系統有什麼對稱性。
+在原子中，下一節將討論的\textbf{球對稱}會帶來大量的簡併，而角動量正是描述這種簡併的語言。
+
+\textbf{2. 現實中接近與違背「完美簡併」的例子。}
+\begin{itemize}
+  \item \textbf{接近}：孤立原子中，同一個 $l$ 的 $2l+1$ 個狀態，在沒有外加磁場時能量相同到極高的精度（\S\ref{sec:c9-vector-model}、\S\ref{sec:c9-applications}）。
+  \item \textbf{違背}：把原子放進晶體中，周圍的離子破壞了球對稱，原本簡併的 d 軌域會分裂——這就是紅寶石呈紅色、
+        許多過渡金屬化合物色彩鮮豔的原因（化學上稱為\kw{晶體場分裂}{crystal field splitting}）。
+\end{itemize}
+
+\textbf{3. 與第 1 章的聯繫。}第 1 章計算黑體輻射時，數的是「空腔中有多少種駐波模式」。
+那正是這一節的數學：三維盒子中的光模式由三個整數 $(m_x,m_y,m_z)$ 編號，而同一頻率有許多模式（簡併），附錄 E 會把它們全部數出來。
+\end{physmeaning}
+
+\begin{think}
+二維正方形盒子（邊長 $L$）的能量是 $E = E_0(n_x^2 + n_y^2)$。
+(1) 前四個能階的簡併度各是多少？(2) 你能找到一個「偶然簡併」嗎？（提示：$1^2 + 7^2 = 5^2 + 5^2 = 50$。）
+\end{think}
+
+\enlargethispage{2\baselineskip}
+\paragraph{走向下一節。}原子不是方的：原子核的吸引力\textbf{轉任何角度}都不變。這種更高的對稱性需要球座標與角動量——下一節的主題。
+
+% ------------------------------------------------------------
+\clearpage
+\section{球座標與中心力位能}
+\label{sec:c9-spherical}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+三維盒子之所以好解，是因為盒子的牆壁剛好沿著 $x$、$y$、$z$ 三個方向。可是原子核對電子的吸引力只跟\textbf{距離} $r$ 有關，
+形狀是一顆「球」，不是一個「盒子」。\textbf{用 $x, y, z$ 描述球形的問題非常彆扭；有沒有一套更貼合「球」的座標？
+換了座標之後，薛丁格方程能不能像三維盒子一樣被拆開？}
+\end{bridge}
+
+\subsection{為什麼需要新座標？}
+
+氫原子中，電子受到的電位能是
+\begin{equation}\label{eq:c9-coulomb}
+  V(r) = -\frac{ke^2}{r} = -\frac{ke^2}{\sqrt{x^2+y^2+z^2}} .
+\end{equation}
+\begin{symlist}
+V(r) & 電子與質子之間的庫侖電位能，單位 J \\
+k & 庫侖常數 $\frac{1}{4\pi\varepsilon_0} \approx \SI{8.988e9}{N.m^2.C^{-2}}$（第 1 章） \\
+e & 基本電荷 $\approx \SI{1.602e-19}{C}$ \\
+r & 電子到質子（放在原點）的距離 \\
+\end{symlist}
+用 $x,y,z$ 寫，根號裡三個變數纏在一起，前一節那種「拆成三個一維問題」的招數完全失效。
+但如果我們直接用「距離 $r$」當作座標之一，位能就只依賴\textbf{一個}座標，問題會乾淨得多。
+
+\subsection{球座標}
+
+\begin{mathnote}[球座標 $(r,\theta,\phi)$]
+空間中一點 $P$ 除了用 $(x,y,z)$，也可以用下面三個數描述（圖~\ref{fig:c9-spherical}）：
+\begin{itemize}
+  \item $r$：$P$ 到原點的\textbf{距離}，$0 \le r < \infty$；
+  \item $\theta$（希臘字母 theta）：位置向量 $\vec{r}$ 與\textbf{正 $z$ 軸}的夾角，稱為\kw{極角}{polar angle}，$0 \le \theta \le \pi$
+        （$\theta = 0$ 是「北極」，正上方；$\theta = \frac{\pi}{2}$ 是「赤道」；$\theta = \pi$ 是「南極」）；
+  \item $\phi$（希臘字母 phi）：把 $P$ 垂直投影到 $xy$ 平面上得到點 $Q$，$\phi$ 是 $OQ$ 與\textbf{正 $x$ 軸}的夾角，
+        從 $x$ 軸往 $y$ 軸方向（逆時針）量，稱為\kw{方位角}{azimuthal angle}，$0 \le \phi < 2\pi$。
+\end{itemize}
+兩套座標的換算：
+\begin{equation}\label{eq:c9-sph-to-cart}
+  x = r\sin\theta\cos\phi,\qquad
+  y = r\sin\theta\sin\phi,\qquad
+  z = r\cos\theta .
+\end{equation}
+\begin{symlist}
+r & 到原點的距離，單位 m \\
+\theta & 極角（從 $z$ 軸往下量），單位 rad（弧度）；$\pi$ rad $= 180^\circ$ \\
+\phi & 方位角（在 $xy$ 平面上從 $x$ 軸繞 $z$ 軸量），單位 rad \\
+r\sin\theta & $P$ 到 $z$ 軸的垂直距離，也就是 $OQ$ 的長度 \\
+\end{symlist}
+\textbf{每一條怎麼來？}看圖~\ref{fig:c9-spherical} 中 $O$、$P$、$Q$ 構成的直角三角形：斜邊是 $r$，與 $z$ 軸夾角 $\theta$，
+所以高（$z$）$= r\cos\theta$，底（$OQ$）$= r\sin\theta$。再在 $xy$ 平面上把 $OQ$ 分解到 $x$、$y$ 方向：
+$x = OQ\cos\phi$、$y = OQ\sin\phi$。
+
+反過來的換算：
+\begin{equation}\label{eq:c9-cart-to-sph}
+  r = \sqrt{x^2+y^2+z^2},\qquad
+  \cos\theta = \frac{z}{r},\qquad
+  \tan\phi = \frac{y}{x}.
+\end{equation}
+\begin{symlist}
+\cos\theta = \frac{z}{r} & 由 $z = r\cos\theta$ 移項 \\
+\tan\phi = \frac{y}{x} & 由 $x$、$y$ 兩式相除；要注意 $x$、$y$ 的正負號決定 $\phi$ 在哪一個象限 \\
+\end{symlist}
+\end{mathnote}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x={(-0.6cm,-0.5cm)}, y={(1.15cm,0cm)}, z={(0cm,1.15cm)}, font=\small]
+  \pgfmathsetmacro{\R}{4}
+  \pgfmathsetmacro{\th}{50}
+  \pgfmathsetmacro{\ph}{55}
+  \pgfmathsetmacro{\px}{\R*sin(\th)*cos(\ph)}
+  \pgfmathsetmacro{\py}{\R*sin(\th)*sin(\ph)}
+  \pgfmathsetmacro{\pz}{\R*cos(\th)}
+  \draw[->, thick] (0,0,0) -- (4.5,0,0) node[below left] {$x$};
+  \draw[->, thick] (0,0,0) -- (0,4.8,0) node[right] {$y$};
+  \draw[->, thick] (0,0,0) -- (0,0,4.3) node[above] {$z$};
+  \coordinate (O) at (0,0,0);
+  \coordinate (P) at (\px,\py,\pz);
+  \coordinate (Q) at (\px,\py,0);
+  \draw[very thick, qmblue, ->] (O) -- (P);
+  \draw[dashed, qmgray] (P) -- (Q);
+  \draw[dashed, qmgray, thick] (O) -- (Q);
+  \draw[dashed, qmgray] (0,0,\pz) -- (P);
+  \fill[qmred] (P) circle (2.2pt) node[above right] {$P$};
+  \fill[qmgray] (Q) circle (1.6pt) node[below right] {$Q$};
+  \node[qmblue, above left] at ({0.55*\px},{0.55*\py},{0.55*\pz}) {$r$};
+  % theta arc
+  \draw[qmorange, thick, ->] plot[domain=0:\th, samples=30, variable=\t] ({1.3*sin(\t)*cos(\ph)},{1.3*sin(\t)*sin(\ph)},{1.3*cos(\t)});
+  \node[qmorange] at ({1.7*sin(\th/2)*cos(\ph)},{1.7*sin(\th/2)*sin(\ph)},{1.7*cos(\th/2)}) {$\theta$};
+  % phi arc
+  \draw[qmteal, thick, ->] plot[domain=0:\ph, samples=30, variable=\t] ({1.2*cos(\t)},{1.2*sin(\t)},0);
+  \node[qmteal] at ({1.65*cos(\ph/2)},{1.65*sin(\ph/2)},0) {$\phi$};
+  \node[qmgray, below] at ({0.5*\px},{0.5*\py},-0.05) {$r\sin\theta$};
+  \node[qmgray, left] at (0,0,\pz) {$r\cos\theta$};
+  % 右側說明
+  \node[anchor=west, align=left, text width=5.2cm] at (0,6.2,2.6) {
+    \textcolor{qmblue}{$r$}：到原點多遠\\[2pt]
+    \textcolor{qmorange}{$\theta$}：離「北極」（$+z$）偏了多少\\[2pt]
+    \textcolor{qmteal}{$\phi$}：繞著 $z$ 軸轉了多少};
+\end{tikzpicture}
+\caption{球座標。$r$ 是距離；$\theta$ 從 $+z$ 軸往下量；$\phi$ 是投影點 $Q$ 在 $xy$ 平面上從 $+x$ 軸逆時針轉過的角度。}
+\label{fig:c9-spherical}
+\end{figure}
+
+\begin{simplebox}[白話版：球座標就是地球上的經緯度]
+你在地球上的位置可以用「經度、緯度、海拔」表示，這其實就是球座標：
+\begin{itemize}
+  \item $r$ $\leftrightarrow$ 你到地心的距離（地球半徑 + 海拔）；
+  \item $\phi$ $\leftrightarrow$ \textbf{經度}（繞地軸轉了多少，從格林威治子午線起算）；
+  \item $\theta$ $\leftrightarrow$ 「$90^\circ$ 減去緯度」，稱為\textbf{餘緯度}：北極 $\theta = 0$，赤道 $\theta = 90^\circ$，南極 $\theta = 180^\circ$。
+\end{itemize}
+例如台北（北緯 $25^\circ$、東經 $121.5^\circ$）的 $\theta = 65^\circ$、$\phi = 121.5^\circ$。
+唯一的差別是：地理學從赤道量緯度，物理學從北極量 $\theta$。
+\end{simplebox}
+
+\begin{keyidea}[小心：兩種慣例]
+物理學（包括本書）用 $\theta$ 表示極角、$\phi$ 表示方位角。不少數學課本\textbf{剛好相反}（$\theta$ 是方位角、$\phi$ 是極角）。
+查別的書或軟體時，一定要先確認它用的是哪一種慣例，否則公式會完全對不上。
+\end{keyidea}
+
+\begin{example}[直角座標與球座標互換]
+(a) 點 $(x,y,z) = (1, 1, \sqrt{2})$ 的球座標是什麼？\quad
+(b) 球座標 $(r,\theta,\phi) = \left(2, \frac{\pi}{2}, \pi\right)$ 的點在哪裡？
+
+\begin{solution}
+(a) $r = \sqrt{1 + 1 + 2} = 2$。$\cos\theta = \frac{z}{r} = \frac{\sqrt{2}}{2}$，所以 $\theta = 45^\circ = \frac{\pi}{4}$。
+$\tan\phi = \frac{y}{x} = 1$，且 $x, y$ 都是正的（第一象限），所以 $\phi = 45^\circ = \frac{\pi}{4}$。
+
+(b) 用式~\eqref{eq:c9-sph-to-cart}：$\sin\frac{\pi}{2} = 1$、$\cos\frac{\pi}{2} = 0$、$\cos\pi = -1$、$\sin\pi = 0$，所以
+$x = 2\cdot1\cdot(-1) = -2$、$y = 0$、$z = 0$。這個點在\textbf{負 $x$ 軸}上、距原點 2——
+$\theta = \frac{\pi}{2}$ 表示在「赤道面」上，$\phi = \pi$ 表示從 $+x$ 轉了半圈。
+\end{solution}
+\end{example}
+
+\subsection{球座標中的小體積}
+
+在直角座標中，小方塊的體積是 $\dd x\,\dd y\,\dd z$。在球座標中，讓 $r$、$\theta$、$\phi$ 各增加一點點，掃出的小塊\textbf{不是}$\dd r\,\dd\theta\,\dd\phi$，因為角度沒有長度的單位。
+我們要把每個方向的「小變化」換成真正的\textbf{長度}（圖~\ref{fig:c9-volume}）：
+\begin{itemize}
+  \item $r$ 增加 $\dd r$：沿徑向走了長度 $\dd r$；
+  \item $\theta$ 增加 $\dd\theta$：沿半徑 $r$ 的「經線」大圓走了一段弧長 $r\,\dd\theta$（弧長 = 半徑 $\times$ 角度）；
+  \item $\phi$ 增加 $\dd\phi$：沿「緯線」小圓走了一段弧長。這個小圓的半徑是點到 $z$ 軸的距離 $r\sin\theta$，所以弧長是 $r\sin\theta\,\dd\phi$。
+\end{itemize}
+三段長度相乘：
+\begin{equation}\label{eq:c9-dV-sph}
+  \dd V = (\dd r)(r\,\dd\theta)(r\sin\theta\,\dd\phi) = r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi .
+\end{equation}
+\begin{symlist}
+\dd V & 球座標中小塊的體積，單位 $\mathrm{m^3}$ \\
+r^2 & 來自兩個角度方向的弧長各帶一個 $r$ \\
+\sin\theta & 緯線圓的半徑是 $r\sin\theta$：越靠近兩極，緯線圓越小 \\
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 左：地球儀式的經緯線
+  \begin{scope}
+    \draw[thick] (0,0) circle (2.2);
+    \foreach \lat in {-60,-30,0,30,60} {
+      \pgfmathsetmacro{\rr}{2.2*cos(\lat)}
+      \pgfmathsetmacro{\yy}{2.2*sin(\lat)}
+      \draw[qmteal!70] (0,\yy) ellipse ({\rr} and {0.25*\rr});
+    }
+    \foreach \lon in {30,60,90,120,150} {
+      \draw[qmorange!70] (0,0) ellipse ({2.2*cos(\lon)} and 2.2);
+    }
+    \draw[->, thick] (0,-2.6) -- (0,2.8) node[above] {$z$};
+    \node[qmteal, anchor=west] at (2.3,1.1) {緯線（$\theta$ 固定）};
+    \node[qmorange, anchor=west] at (1.5,-2.2) {經線（$\phi$ 固定）};
+    \node[anchor=north, align=center] at (0,-2.9) {越靠近兩極，緯線圓越小\\（半徑 $= r\sin\theta$）};
+  \end{scope}
+  % 右：小塊
+  \begin{scope}[xshift=8.3cm, yshift=-0.3cm]
+    \draw[fill=qmblue!10, thick] (0,0) -- (3,0) -- (3.4,1.4) -- (0.4,1.4) -- cycle;
+    \draw[fill=qmblue!20, thick] (3,0) -- (3,-1.2) -- (3.4,0.2) -- (3.4,1.4) -- cycle;
+    \draw[fill=qmblue!5, thick] (0,0) -- (0,-1.2) -- (3,-1.2) -- (3,0) -- cycle;
+    \draw[<->, qmred] (0,-1.5) -- node[below] {$r\sin\theta\,\dd\phi$} (3,-1.5);
+    \draw[<->, qmred] (-0.3,-1.2) -- node[left] {$\dd r$} (-0.3,0);
+    \draw[<->, qmred] (3.6,0.2) -- node[right] {$r\,\dd\theta$} (4.0,1.6);
+    \node[anchor=north, align=center] at (1.7,-2.2) {小塊體積\\$\dd V = r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi$};
+  \end{scope}
+\end{tikzpicture}
+\caption{左：球面上的經緯線。$\phi$ 走一小步時，走過的長度取決於你離 $z$ 軸多遠。
+右：讓 $r$、$\theta$、$\phi$ 各變化一點點所掃出的小塊，三邊長分別是 $\dd r$、$r\,\dd\theta$、$r\sin\theta\,\dd\phi$。}
+\label{fig:c9-volume}
+\end{figure}
+
+\begin{example}[用球座標算球的體積]
+驗證半徑 $R$ 的球體積是 $\frac{4}{3}\pi R^3$。
+
+\begin{solution}
+球內每一點 $r$ 從 0 到 $R$、$\theta$ 從 0 到 $\pi$、$\phi$ 從 0 到 $2\pi$。被積函數 $r^2\sin\theta$ 是「只含 $r$」乘「只含 $\theta$」，可以拆成三個一維積分：
+\[
+  V = \int_0^R r^2\,\dd r\int_0^\pi\sin\theta\,\dd\theta\int_0^{2\pi}\dd\phi
+    = \frac{R^3}{3}\times\Big[-\cos\theta\Big]_0^\pi\times 2\pi
+    = \frac{R^3}{3}\times 2\times 2\pi = \frac{4}{3}\pi R^3 . \checkmark
+\]
+中間的角度積分 $\int_0^\pi\sin\theta\,\dd\theta\int_0^{2\pi}\dd\phi = 4\pi$ 很常用：它是整個球面所張的\kw{立體角}{solid angle}，
+單位稱為\kw{球面度}{steradian, sr}。後面把球諧函數歸一化時，就會用到 $\dd\Omega = \sin\theta\,\dd\theta\,\dd\phi$ 這個「角度部分的小面積」。
+\end{solution}
+\end{example}
+
+\subsection{中心力位能}
+
+\begin{definition}[中心力位能]
+如果位能\textbf{只依賴粒子到某一中心點的距離} $r$，與方向 $(\theta,\phi)$ 無關，即 $V = V(r)$，就稱為\kw{中心力位能}{central potential}。
+它產生的力永遠沿著「指向中心」或「背離中心」的方向，稱為\kw{中心力}{central force}。
+\end{definition}
+
+中心力位能具有\kw{球對稱}{spherical symmetry}：不管你把系統繞原點轉多少角度，它看起來都一樣。
+這比三維盒子「只能轉 $90^\circ$」的對稱性強得多。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\textwidth, height=6.8cm, xmin=0, xmax=5, ymin=-3.2, ymax=2.6,
+  axis lines=middle, xlabel={$r$}, ylabel={$V(r)$}, ytick=\empty, xtick=\empty,
+  xlabel style={anchor=west}, ylabel style={anchor=south},
+  legend style={at={(0.97,0.97)}, anchor=north east, font=\small, draw=gray!50, fill=white}, samples=150]
+\addplot[qmblue, very thick, domain=0.33:5] {-1/x};
+\addlegendentry{庫侖（氫原子）$V \propto -\frac{1}{r}$}
+\addplot[qmorange, very thick, domain=0:2.5] {0.5*x^2-2.8};
+\addlegendentry{三維諧振子 $V \propto r^2$}
+\addplot[qmteal, very thick, domain=0.4:5] {-2.6*exp(-x)/x};
+\addlegendentry{核力（湯川位能）$V \propto -\frac{\ee^{-\frac{r}{a}}}{r}$}
+\end{axis}
+\end{tikzpicture}
+\caption{幾種常見的中心力位能（示意，縱軸比例各自調整）。它們的共同點是：只依賴距離 $r$。}
+\label{fig:c9-central}
+\end{figure}
+
+\paragraph{例子。}
+\begin{itemize}
+  \item \textbf{氫原子}：電子受質子的庫侖吸引，$V = -\frac{ke^2}{r}$（第 10 章的主角）；
+  \item \textbf{行星繞太陽}：萬有引力位能 $V = -\frac{GMm}{r}$，形式與庫侖位能相同；
+  \item \textbf{三維諧振子}：$V = \frac{1}{2}m\omega^2 r^2$，可以描述原子核中的核子、光學鑷子中的微粒；
+  \item \textbf{原子核中的核力}：強作用力只在約 $\SI{e-15}{m}$ 內有效，常用湯川位能描述；
+  \item \textbf{反例}：三維盒子（方形，不是球形）、分子中受好幾個原子核吸引的電子、晶體中的電子——它們的位能都依賴方向。
+\end{itemize}
+
+\subsection{球座標中的拉普拉斯算符}
+
+要在球座標中寫出薛丁格方程，需要把 $\nabla^2$ 從 $x,y,z$ 改寫成 $r,\theta,\phi$。
+這需要用\kw{連鎖律}{chain rule}做很長的計算（任何一本數學物理書都有；跳過不影響理解），結果是：
+\begin{equation}\label{eq:c9-lap-sph}
+  \nabla^2 = \underbrace{\frac{1}{r^2}\pdv{}{r}\left(r^2\pdv{}{r}\right)}_{\text{徑向部分}}
+  + \frac{1}{r^2}\underbrace{\left[\frac{1}{\sin\theta}\pdv{}{\theta}\left(\sin\theta\pdv{}{\theta}\right)
+  + \frac{1}{\sin^2\theta}\frac{\partial^2}{\partial\phi^2}\right]}_{\text{角向部分，記作 }\Lambda} .
+\end{equation}
+\begin{symlist}
+\pdv{}{r} & 保持 $\theta$、$\phi$ 不變，只改變距離 $r$ 時的變化率（沿「徑向」） \\
+\pdv{}{\theta},\ \pdv{}{\phi} & 保持其他兩個座標不變，只改變一個角度時的變化率 \\
+\Lambda & 希臘大寫字母 Lambda，本書用它簡記方括號中的「角向算符」；它只含角度，不含 $r$ \\
+\frac{1}{r^2} & 角向部分前面的因子：同樣的角度變化，在越遠的地方對應越長的距離 \\
+\end{symlist}
+先不要被式子的長度嚇到，只要看清楚它的\textbf{結構}：
+\textbf{$\nabla^2$ = （只和 $r$ 有關的部分）+ $\frac{1}{r^2}$ $\times$（只和角度有關的部分 $\Lambda$）。}
+這個「徑向＋角向」的分家，就是整個原子物理的骨架。
+
+\begin{example}[驗證：用球座標算 $\nabla^2(r^2)$]
+在 \S\ref{sec:c9-3d-se} 的例題中，我們用直角座標算出 $\nabla^2(x^2+y^2+z^2) = 6$。用式~\eqref{eq:c9-lap-sph} 再算一次。
+
+\begin{solution}
+$f = r^2$ 不依賴角度，所以角向部分 $\Lambda f = 0$。徑向部分：
+$\pdv{f}{r} = 2r$，乘上 $r^2$ 得 $2r^3$，再對 $r$ 微分得 $6r^2$，最後除以 $r^2$：
+\[
+  \nabla^2(r^2) = \frac{1}{r^2}\pdv{}{r}\left(r^2\cdot 2r\right) = \frac{1}{r^2}\cdot 6r^2 = 6 . \checkmark
+\]
+兩種座標得到同樣的答案——當然應該如此，因為 $\nabla^2$ 描述的是同一個幾何量（比鄰居高還是低），不因座標選法而改變。
+\end{solution}
+\end{example}
+
+\subsection{分離變數：徑向與角向}
+
+中心力的時間無關薛丁格方程是
+\begin{equation}\label{eq:c9-central-se}
+  -\frac{\hbar^2}{2m}\left[\frac{1}{r^2}\pdv{}{r}\left(r^2\pdv{\psi}{r}\right) + \frac{1}{r^2}\Lambda\psi\right] + V(r)\,\psi = E\psi .
+\end{equation}
+\begin{symlist}
+\psi(r,\theta,\phi) & 用球座標表示的定態波函數 \\
+V(r) & 中心力位能，只依賴 $r$ \\
+\Lambda & 式~\eqref{eq:c9-lap-sph} 中的角向算符 \\
+\end{symlist}
+仿照三維盒子，猜測解可以寫成「徑向函數 $\times$ 角向函數」：
+\begin{equation}\label{eq:c9-RY}
+  \psi(r,\theta,\phi) = R(r)\,Y(\theta,\phi).
+\end{equation}
+\begin{symlist}
+R(r) & \kw{徑向波函數}{radial wave function}：只依賴距離 \\
+Y(\theta,\phi) & 角向函數：只依賴方向；稍後會知道它就是\textbf{球諧函數} \\
+\end{symlist}
+
+\paragraph{第一步：代入。}$\pdv{}{r}$ 不作用在 $Y$ 上，$\Lambda$ 不作用在 $R$ 上（$\Lambda$ 只含角度的微分），所以
+\[
+  -\frac{\hbar^2}{2m}\left[\frac{Y}{r^2}\dv{}{r}\left(r^2\dv{R}{r}\right) + \frac{R}{r^2}\Lambda Y\right] + V R Y = E R Y .
+\]
+\begin{symlist}
+R,\ Y & 徑向函數與角向函數；因為 $R$ 只含 $r$，對 $r$ 的偏微分改寫成普通微分 $\dv{}{r}$ \\
+\end{symlist}
+\paragraph{第二步：乘以 $-\frac{2mr^2}{\hbar^2 RY}$。}目的是讓 $r$ 和角度完全分到兩邊：
+\[
+  \underbrace{\frac{1}{R}\dv{}{r}\left(r^2\dv{R}{r}\right) - \frac{2mr^2}{\hbar^2}\left[V(r) - E\right]}_{\text{只含 } r}
+  \;+\; \underbrace{\frac{1}{Y}\Lambda Y}_{\text{只含 } \theta,\phi} \;=\; 0 .
+\]
+\begin{symlist}
+\frac{1}{R}\dv{}{r}(\cdots) & 只依賴 $r$ 的部分 \\
+\end{symlist}
+\paragraph{第三步：與三維盒子同樣的推理。}改變 $r$ 不影響第二項，改變角度不影響第一項，兩者相加卻永遠是 0，
+所以兩項\textbf{各自是常數}。把這個常數記作 $\lambda$（小寫 lambda）：
+
+\begin{keyidea}[中心力問題分成兩條方程]
+\textbf{角向方程}（對所有中心力都一樣！）：
+\begin{equation}\label{eq:c9-angular-eq}
+  \Lambda Y = \frac{1}{\sin\theta}\pdv{}{\theta}\left(\sin\theta\pdv{Y}{\theta}\right) + \frac{1}{\sin^2\theta}\frac{\partial^2 Y}{\partial\phi^2} = -\lambda\,Y .
+\end{equation}
+\begin{symlist}
+\lambda & 分離常數（沒有單位）；\S\ref{sec:c9-ladder} 會證明它只能是 $l(l+1)$，$l = 0,1,2,\ldots$ \\
+Y & 角向函數 \\
+\end{symlist}
+\textbf{徑向方程}（依賴具體的位能 $V(r)$）：
+\begin{equation}\label{eq:c9-radial-eq}
+  \dv{}{r}\left(r^2\dv{R}{r}\right) - \frac{2mr^2}{\hbar^2}\left[V(r) - E\right]R = \lambda R .
+\end{equation}
+\begin{symlist}
+R(r) & 徑向函數 \\
+V(r),\ E & 位能與能量 \\
+\end{symlist}
+\end{keyidea}
+
+這個結果的意義極為深遠：\textbf{角向方程裡完全沒有 $V$}。不管是氫原子、原子核還是繞太陽的行星，
+只要位能只依賴距離，\textbf{角度部分的解都一模一樣}。因此我們只要把角向方程解一次，就能用在所有中心力問題上。
+本章剩下的內容，其實就是在解角向方程——而你會發現，它和\textbf{角動量}是同一件事。
+
+\paragraph{預告：有效位能（第 10 章會詳細使用）。}令 $R(r) = \frac{u(r)}{r}$，徑向方程可以整理成（請見習題中的提示）
+\begin{equation}\label{eq:c9-radial-u}
+  -\frac{\hbar^2}{2m}\dv{^2u}{r^2} + \left[V(r) + \frac{\hbar^2\lambda}{2mr^2}\right]u = E\,u .
+\end{equation}
+\begin{symlist}
+u(r) & $rR(r)$，稱為約化徑向函數 \\
+\frac{\hbar^2\lambda}{2mr^2} & \kw{離心位能}{centrifugal potential}：由角向運動產生、把粒子「甩離」中心的等效位能 \\
+\end{symlist}
+這看起來就像一個\textbf{一維}薛丁格方程，只是位能多了一項 $\frac{\hbar^2\lambda}{2mr^2}$。
+它的意思是：「繞著轉」的運動會像一道牆，讓粒子不容易靠近中心——就像你坐旋轉咖啡杯時會被甩向外側。
+第 10 章會用它解出氫原子。
+
+\begin{physmeaning}[物理意義：對稱性決定了方程怎麼拆]
+\textbf{1. 盒子用直角座標，球用球座標。}選座標的原則是讓\textbf{邊界或位能}只依賴一個座標。
+三維盒子的牆沿著 $x,y,z$，所以直角座標可以分離；中心力只依賴 $r$，所以球座標可以分離。
+
+\textbf{2. 「角度部分與位能無關」代表什麼？}它代表：\textbf{轉動的規則是普適的}，不依賴力的細節。
+這就是為什麼角動量量子化在原子、分子、原子核、甚至基本粒子中都以完全相同的形式出現。
+
+\textbf{3. 應用。}化學家畫的 s、p、d 軌域形狀（\S\ref{sec:c9-harmonics}）來自角向方程；
+原子核的「殼層模型」（2、8、20、28、50、82、126 個核子特別穩定的「魔數」）用的也是中心力加上角動量；
+地球物理學家用同一套角向函數描述地球重力場的起伏。
+\end{physmeaning}
+
+% ------------------------------------------------------------
+\clearpage
+\section{古典角動量：向量與叉積}
+\label{sec:c9-classical-L}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節得到了只含角度的方程 $\Lambda Y = -\lambda Y$，並預告它和角動量有關。
+可是讀者在第 1 章只見過圓周運動的角動量 $L = mvr$（玻爾模型）。
+\textbf{在一般的三維運動中，角動量是什麼？它為什麼是一個「向量」？為什麼中心力會讓它守恆？}
+回答這些問題需要一個新的數學工具：叉積。
+\end{bridge}
+
+\subsection{向量的基本運算}
+
+\kw{向量}{vector}是同時具有\textbf{大小}與\textbf{方向}的量，例如位移、速度、力。
+在三維中，向量可以寫成三個分量：$\vec{a} = (a_x, a_y, a_z)$。它也可以寫成
+\[
+  \vec{a} = a_x\,\hat{x} + a_y\,\hat{y} + a_z\,\hat{z},
+\]
+\begin{symlist}
+\hat{x},\ \hat{y},\ \hat{z} & 沿三個座標軸方向、長度為 1 的\kw{單位向量}{unit vector}：$\hat{x} = (1,0,0)$、$\hat{y}=(0,1,0)$、$\hat{z}=(0,0,1)$；
+這裡的「帽子」代表「長度為 1 的方向」，與算符的帽子不同，請依上下文分辨 \\
+a_x,\ a_y,\ a_z & 向量在三個方向的分量 \\
+\end{symlist}
+第 6 章已介紹過向量的加法（分量各自相加）與純量乘法（每個分量乘同一個數）。還有兩種「向量乘向量」的方法：
+
+\paragraph{(1) 內積（點積）：結果是一個數。}
+\begin{equation}\label{eq:c9-dot}
+  \vec{a}\cdot\vec{b} = a_xb_x + a_yb_y + a_zb_z = |\vec{a}|\,|\vec{b}|\cos\alpha .
+\end{equation}
+\begin{symlist}
+\vec{a}\cdot\vec{b} & 讀作「$a$ 點 $b$」，結果是一個數（純量） \\
+\alpha & 兩個向量之間的夾角 \\
+\end{symlist}
+內積衡量兩個向量「有多同方向」：同方向時最大，\textbf{互相垂直時為零}（$\cos 90^\circ = 0$）。
+例如功 $W = \vec{F}\cdot\vec{d}$：只有沿位移方向的那部分力才做功。
+
+\paragraph{(2) 外積（叉積）：結果是一個新的向量。}這是本節的主角，下面仔細說明。
+
+\subsection{叉積：從頭講起}
+
+\begin{definition}[叉積]
+兩個向量 $\vec{a}$、$\vec{b}$ 的\kw{叉積}{cross product}（也叫\kw{外積}{vector product}），記作 $\vec{a}\times\vec{b}$，是一個\textbf{向量}：
+\begin{itemize}
+  \item \textbf{大小}：$|\vec{a}\times\vec{b}| = |\vec{a}|\,|\vec{b}|\sin\alpha$，恰好等於以 $\vec{a}$、$\vec{b}$ 為兩邊的平行四邊形的\textbf{面積}；
+  \item \textbf{方向}：同時垂直於 $\vec{a}$ 與 $\vec{b}$，並由\kw{右手定則}{right-hand rule}決定：
+        右手四指從 $\vec{a}$ 的方向彎向 $\vec{b}$ 的方向（走較小的那個角），大拇指所指的就是 $\vec{a}\times\vec{b}$ 的方向。
+\end{itemize}
+\end{definition}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}
+    \fill[qmblue!10] (0,0) -- (3.4,-0.6) -- (4.6,1.0) -- (1.2,1.6) -- cycle;
+    \draw[->, very thick, qmblue] (0,0) -- (3.4,-0.6) node[below right] {$\vec{a}$};
+    \draw[->, very thick, qmteal] (0,0) -- (1.2,1.6) node[above left] {$\vec{b}$};
+    \draw[dashed, qmgray] (3.4,-0.6) -- (4.6,1.0) -- (1.2,1.6);
+    \draw[->, very thick, qmred] (0,0) -- (0,3.6) node[above] {$\vec{a}\times\vec{b}$};
+    \draw[qmorange, thick, ->] (0.9,-0.16) arc[start angle=-10, end angle=53, radius=0.9];
+    \node[qmorange] at (1.25,0.45) {$\alpha$};
+    \node[align=center] at (2.4,0.45) {面積 $=$\\$|\vec{a}||\vec{b}|\sin\alpha$};
+    \node[anchor=north, align=center] at (2.2,-1.2) {$\vec{a}\times\vec{b}$ 垂直於 $\vec{a}$、$\vec{b}$ 所在的平面，\\長度等於平行四邊形面積};
+  \end{scope}
+  \begin{scope}[xshift=9.2cm, yshift=0.6cm]
+    % 右手示意：彎曲的箭頭 + 大拇指
+    \draw[->, very thick, qmblue] (0,0) -- (2.2,-0.5) node[right] {$\vec{a}$（四指起點）};
+    \draw[->, very thick, qmteal] (0,0) -- (0.6,1.6) node[above right] {$\vec{b}$（四指彎向）};
+    \draw[->, line width=2.2pt, qmorange] (1.3,-0.3) .. controls (1.5,0.6) and (1.0,1.1) .. (0.5,1.2);
+    \draw[->, very thick, qmred] (0,0) -- (-0.1,2.9) node[above] {大拇指 $=\vec{a}\times\vec{b}$};
+    \node[anchor=north, align=center] at (0.8,-1.8) {右手定則：四指由 $\vec{a}$ 彎向 $\vec{b}$，\\大拇指指向 $\vec{a}\times\vec{b}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{叉積的幾何意義。左：大小是平行四邊形的面積，方向垂直於兩向量所在的平面。右：用右手定則決定方向（兩個垂直方向中選哪一個）。}
+\label{fig:c9-cross}
+\end{figure}
+
+\paragraph{幾個立刻可以看出的性質。}
+\begin{itemize}
+  \item \textbf{順序會影響方向}：$\vec{b}\times\vec{a} = -\,\vec{a}\times\vec{b}$。從 $\vec{b}$ 彎向 $\vec{a}$，大拇指朝反方向。
+        這叫\kw{反交換性}{anticommutativity}——與一般數字的乘法 $ab = ba$ 完全不同！
+  \item \textbf{平行的向量叉積為零}：$\alpha = 0$ 或 $\pi$ 時 $\sin\alpha = 0$。特別是 $\vec{a}\times\vec{a} = 0$。
+  \item \textbf{垂直時最大}：$\alpha = 90^\circ$ 時 $|\vec{a}\times\vec{b}| = |\vec{a}||\vec{b}|$。
+  \item \textbf{座標軸單位向量}：用右手定則，
+        \begin{equation}\label{eq:c9-unit-cross}
+          \hat{x}\times\hat{y} = \hat{z},\qquad \hat{y}\times\hat{z} = \hat{x},\qquad \hat{z}\times\hat{x} = \hat{y}.
+        \end{equation}
+        \begin{symlist}
+        \hat{x},\hat{y},\hat{z} & 三個座標軸方向的單位向量 \\
+        \end{symlist}
+        記法：$x \to y \to z \to x$ 依序循環（像時鐘一樣轉），順著轉的叉積為正，逆著轉的加負號（如 $\hat{y}\times\hat{x} = -\hat{z}$）。
+\end{itemize}
+
+\paragraph{用分量計算叉積。}把 $\vec{a} = a_x\hat{x}+a_y\hat{y}+a_z\hat{z}$、$\vec{b}$ 同理展開，逐項用上面的規則（$\hat{x}\times\hat{x} = 0$ 等），整理後得到：
+\begin{equation}\label{eq:c9-cross-comp}
+  \vec{a}\times\vec{b} = \big(a_yb_z - a_zb_y,\;\; a_zb_x - a_xb_z,\;\; a_xb_y - a_yb_x\big).
+\end{equation}
+\begin{symlist}
+a_yb_z - a_zb_y & 叉積的 $x$ 分量：只用到 $y$、$z$ 分量 \\
+a_zb_x - a_xb_z & 叉積的 $y$ 分量：只用到 $z$、$x$ 分量 \\
+a_xb_y - a_yb_x & 叉積的 $z$ 分量：只用到 $x$、$y$ 分量 \\
+\end{symlist}
+\textbf{記憶法}：算 $x$ 分量時看「下一個、再下一個」即 $y, z$：$a_yb_z - a_zb_y$；把 $x\to y\to z\to x$ 循環替換一次，就得到 $y$ 分量，再換一次得到 $z$ 分量。
+
+\begin{example}[計算一個叉積並檢查]
+設 $\vec{a} = (1, 2, 0)$、$\vec{b} = (0, 1, 3)$。求 $\vec{a}\times\vec{b}$，並驗證它同時垂直於 $\vec{a}$ 與 $\vec{b}$。
+
+\begin{solution}
+逐一代入式~\eqref{eq:c9-cross-comp}：
+\[
+\begin{aligned}
+  x\text{ 分量}&: a_yb_z - a_zb_y = (2)(3) - (0)(1) = 6,\\
+  y\text{ 分量}&: a_zb_x - a_xb_z = (0)(0) - (1)(3) = -3,\\
+  z\text{ 分量}&: a_xb_y - a_yb_x = (1)(1) - (2)(0) = 1.
+\end{aligned}
+\]
+所以 $\vec{a}\times\vec{b} = (6, -3, 1)$。
+
+\textbf{檢查垂直}（用內積是否為零）：
+$\vec{a}\cdot(6,-3,1) = 6 - 6 + 0 = 0$ $\checkmark$；$\vec{b}\cdot(6,-3,1) = 0 - 3 + 3 = 0$ $\checkmark$。
+兩個內積都為零，確實同時垂直。
+\end{solution}
+\end{example}
+
+\subsection{力矩：讓東西轉起來的「力」}
+
+推門時，推在門把（離門軸遠）比推在門軸附近容易得多；而且要垂直門板推，沿著門板方向推是推不動的。
+描述「力讓物體繞某點轉動的效果」的量稱為\kw{力矩}{torque}：
+\begin{equation}\label{eq:c9-torque}
+  \vec{\tau} = \vec{r}\times\vec{F},\qquad |\vec{\tau}| = rF\sin\alpha .
+\end{equation}
+\begin{symlist}
+\vec{\tau} & 力矩（希臘字母 tau），單位 $\mathrm{N\cdot m}$ \\
+\vec{r} & 從轉軸（或參考點）指向施力點的位置向量 \\
+\vec{F} & 施加的力，單位 N \\
+\alpha & $\vec{r}$ 與 $\vec{F}$ 的夾角 \\
+\end{symlist}
+例如用 \SI{50}{N} 的力、垂直推在離門軸 \SI{0.8}{m} 的門把上，力矩大小是 $0.8\times50\times\sin90^\circ = \SI{40}{N.m}$；
+同樣的力推在離門軸 \SI{0.1}{m} 處，力矩只有 \SI{5}{N.m}。力矩的方向（右手定則）沿著門軸，告訴我們門往哪個方向轉。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 俯視圖：門
+  \fill[qmgray] (0,0) circle (0.12);
+  \node[below left] at (0,0) {門軸};
+  \draw[line width=4pt, qmorange!70!black] (0,0) -- (5,0);
+  \draw[->, very thick, qmblue] (0,0.25) -- (3.6,0.25) node[midway, above] {$\vec{r}$（門軸 $\to$ 施力點）};
+  \draw[->, very thick, qmred] (3.6,0) -- (3.6,-1.6) node[below left] {$\vec{F}$（垂直推）};
+  \draw[->, thick, qmteal] (5.3,0) arc[start angle=0, end angle=-30, radius=5.3];
+  \node[qmteal, right] at (4.7,-2.6) {門轉動的方向};
+  \node[anchor=west, align=left] at (7.2,0.2) {$\vec{\tau} = \vec{r}\times\vec{F}$\\指向紙面內（沿門軸向下）\\大小 $= rF$};
+  \node[anchor=north, gray] at (2.5,-2.4) {（從上往下看的俯視圖）};
+\end{tikzpicture}
+\caption{推門：力矩 $\vec{\tau} = \vec{r}\times\vec{F}$。力臂 $r$ 越長、力越垂直於門板，轉動效果越大。}
+\label{fig:c9-door}
+\end{figure}
+
+\subsection{角動量 $\vec{L} = \vec{r}\times\vec{p}$}
+
+\begin{definition}[角動量]
+質量 $m$、位置 $\vec{r}$、動量 $\vec{p} = m\vec{v}$ 的粒子，相對於原點的\kw{角動量}{angular momentum}是
+\begin{equation}\label{eq:c9-L-def}
+  \vec{L} = \vec{r}\times\vec{p}.
+\end{equation}
+\begin{symlist}
+\vec{L} & 角動量向量，單位 $\mathrm{kg\cdot m^2\cdot s^{-1}} = \mathrm{J\cdot s}$（與普朗克常數 $h$ 的單位相同！） \\
+\vec{r} & 粒子相對於原點（參考點）的位置向量，單位 m \\
+\vec{p} & 粒子的動量 $m\vec{v}$，單位 $\mathrm{kg\cdot m\cdot s^{-1}}$ \\
+\end{symlist}
+用式~\eqref{eq:c9-cross-comp} 寫成分量：
+\begin{equation}\label{eq:c9-L-comp}
+  L_x = y\,p_z - z\,p_y,\qquad
+  L_y = z\,p_x - x\,p_z,\qquad
+  L_z = x\,p_y - y\,p_x .
+\end{equation}
+\begin{symlist}
+L_x,\ L_y,\ L_z & 角動量的三個分量；$L_z$ 衡量「繞 $z$ 軸轉」的程度 \\
+x,y,z & 粒子的位置座標 \\
+p_x,p_y,p_z & 粒子的動量分量 \\
+\end{symlist}
+\end{definition}
+
+\paragraph{和第 1 章的 $L = mvr$ 一致嗎？}考慮在 $xy$ 平面上、以原點為圓心做圓周運動的粒子。
+任何時刻，位置向量（沿半徑向外）與速度（沿切線）互相垂直，$\sin\alpha = 1$，所以
+\[
+  |\vec{L}| = r\,(mv)\sin 90^\circ = mvr .
+\]
+\begin{symlist}
+r & 圓周半徑 \\
+mv & 動量大小 \\
+\end{symlist}
+正是玻爾模型中的角動量！而方向由右手定則決定：粒子逆時針（從 $+z$ 往下看）繞行時，$\vec{L}$ 指向 $+z$；順時針時指向 $-z$。
+\textbf{角動量向量垂直於運動平面}，它的方向告訴我們「繞哪個軸轉、往哪個方向轉」。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[qmgray, thick] (0,0) ellipse (3 and 1);
+  \fill[qmorange] (0,0) circle (0.1);
+  \draw[->, very thick, qmblue] (0,0) -- (2.12,-0.707) node[midway, below] {$\vec{r}$};
+  \shade[ball color=qmteal] (2.12,-0.707) circle (0.13);
+  \draw[->, very thick, qmteal] (2.12,-0.707) -- (3.2,0.2) node[right] {$\vec{p}=m\vec{v}$};
+  \draw[->, very thick, qmred] (0,0) -- (0,3) node[above] {$\vec{L}=\vec{r}\times\vec{p}$};
+  \draw[->, thick, qmgray] (-2.2,0.68) arc[start angle=160, end angle=200, x radius=3, y radius=1];
+  \node[qmgray, left] at (-3.0,0) {逆時針繞行};
+  \node[anchor=west, align=left] at (4.3,1.5) {$\vec{L}$ 垂直於軌道平面\\大小 $L = mvr$\\方向：右手四指順著運動方向彎，\\大拇指指向 $\vec{L}$};
+\end{tikzpicture}
+\caption{圓周運動的角動量。從上方看逆時針繞行時，$\vec{L}$ 朝上（$+z$）。}
+\label{fig:c9-L-orbit}
+\end{figure}
+
+\subsection{角動量守恆}
+
+牛頓第二定律說 $\dv{\vec{p}}{t} = \vec{F}$。那角動量怎麼隨時間變化？對 $\vec{L} = \vec{r}\times\vec{p}$ 微分（叉積的乘積法則與一般乘法相同，但要保持順序）：
+\[
+  \dv{\vec{L}}{t} = \underbrace{\dv{\vec{r}}{t}\times\vec{p}}_{\vec{v}\times m\vec{v} = 0} + \vec{r}\times\dv{\vec{p}}{t}
+  = \vec{r}\times\vec{F} .
+\]
+\begin{symlist}
+\dv{\vec{r}}{t} = \vec{v} & 速度；$\vec{v}\times m\vec{v} = 0$ 因為平行向量的叉積為零 \\
+\dv{\vec{p}}{t} = \vec{F} & 牛頓第二定律 \\
+\end{symlist}
+所以
+\begin{equation}\label{eq:c9-dLdt}
+  \dv{\vec{L}}{t} = \vec{\tau}.
+\end{equation}
+\begin{symlist}
+\vec{\tau} & 作用在粒子上的力矩 $\vec{r}\times\vec{F}$ \\
+\end{symlist}
+這是「牛頓第二定律的轉動版」：力改變動量，力矩改變角動量。
+
+\begin{keyidea}[中心力 $\Longrightarrow$ 角動量守恆]
+中心力永遠沿著 $\vec{r}$ 的方向（指向或背離中心），所以 $\vec{r}$ 與 $\vec{F}$ 平行，力矩 $\vec{\tau} = \vec{r}\times\vec{F} = 0$。
+由式~\eqref{eq:c9-dLdt}，$\vec{L}$ 的\textbf{大小與方向都不隨時間改變}。這稱為\kw{角動量守恆}{conservation of angular momentum}。
+\end{keyidea}
+
+這帶來兩個漂亮的推論：
+\begin{enumerate}
+  \item \textbf{軌道一定在一個平面上。}$\vec{L}$ 方向固定，而 $\vec{r}$ 永遠垂直於 $\vec{L}$，所以粒子永遠留在垂直於 $\vec{L}$ 的那個平面上。
+        行星軌道都是平面的，原因就在這裡。
+  \item \textbf{克卜勒第二定律}（行星與太陽的連線在相同時間內掃過相同面積）：掃過面積的速率是 $\frac{L}{2m}$，$L$ 不變，速率就不變。
+        所以行星靠近太陽時跑得快、遠離時跑得慢。
+\end{enumerate}
+
+\subsection{轉動動能}
+
+對圓周運動，動能 $K = \frac{1}{2}mv^2$ 可以改寫成角動量的形式。因為 $L = mvr$，$v = \frac{L}{mr}$：
+\begin{equation}\label{eq:c9-Krot}
+  K = \frac{1}{2}m\left(\frac{L}{mr}\right)^2 = \frac{L^2}{2mr^2} = \frac{L^2}{2I},
+  \qquad I = mr^2 .
+\end{equation}
+\begin{symlist}
+K & 轉動的動能，單位 J \\
+L & 角動量大小 \\
+I & \kw{轉動慣量}{moment of inertia}：衡量物體「多難被轉動」的量，單位 $\mathrm{kg\cdot m^2}$；對單一質點是 $mr^2$ \\
+\end{symlist}
+請對照直線運動的 $K = \frac{p^2}{2m}$：轉動時，動量 $p$ 換成角動量 $L$，質量 $m$ 換成轉動慣量 $I$。
+\S\ref{sec:c9-applications} 會把這個公式直接變成量子版本，算出分子的轉動能階。
+
+\conceptcard{角動量向量}{angular momentum vector}
+{$\vec{L} = \vec{r}\times\vec{p}$：大小衡量「繞著參考點轉動的衝勁」，方向垂直於運動平面（由右手定則決定）。
+ 沒有外力矩時守恆。單位是 $\mathrm{J\cdot s}$，與普朗克常數相同——這暗示 $\hbar$ 是角動量的「天然單位」。}
+{\textbf{地球繞太陽}：$M = \SI{5.97e24}{kg}$，$v = \SI{2.98e4}{m.s^{-1}}$，$r = \SI{1.50e11}{m}$，
+ $L = Mvr \approx \SI{2.7e40}{J.s}$，約是 $\hbar$ 的 $\num{2.5e74}$ 倍——量子化的「一格」小到完全看不出來。
+ \textbf{氫原子中的電子}：角動量約為 $\hbar \approx \SI{1.05e-34}{J.s}$ 的數量級，量子化就是一切。}
+{\textbf{陀螺儀與衛星姿態控制}：高速旋轉的飛輪有很大的角動量，要改變它的方向需要力矩，因此能穩定指向；
+ 太空望遠鏡用「反作用輪」改變自己的方向。\textbf{脈衝星}：恆星核心塌縮成直徑約 20 km 的中子星時，半徑縮小上萬倍，
+ 角動量守恆使它轉得極快——蟹狀星雲脈衝星每秒轉約 30 圈。}
+{\textbf{花式溜冰選手}：旋轉時把手臂收回（$r$ 變小），為了保持 $L$ 不變，轉速變快；張開手臂轉速變慢。
+ 也可以把 $\vec{L}$ 想成一支「轉動的箭頭」：箭頭的方向是轉軸，長度是轉動有多猛。}
+
+\begin{physmeaning}[物理意義：角動量守恆是「空間各方向平等」的結果]
+\textbf{1. 對稱性與守恆律。}前面說過：中心力位能在任何轉動下都不變（球對稱），於是角動量守恆。
+這是一個普遍原理（\kw{諾特定理}{Noether's theorem}，1918 年由德國數學家諾特證明）的特例：
+\textbf{每一種連續的對稱性，都對應一個守恆量}——時間平移對稱 $\to$ 能量守恆，空間平移對稱 $\to$ 動量守恆，
+\textbf{轉動對稱 $\to$ 角動量守恆}。
+
+\textbf{2. 接近與違背的例子。}
+\begin{itemize}
+  \item \textbf{接近守恆}：行星繞太陽、孤立原子中的電子、宇宙中旋轉的星系、自由飛行的太空人。
+  \item \textbf{不守恆}：分子中的電子（受好幾個原子核的非中心力）、晶體中的電子、受地球潮汐力矩作用的月球——
+        地月系統的潮汐讓地球自轉逐漸變慢（一天每世紀大約變長 2 毫秒），月球則慢慢遠離地球，這是兩者之間角動量的轉移。
+\end{itemize}
+
+\textbf{3. 在量子力學中的角色。}在量子力學裡，守恆量對應的算符與哈密頓算符\textbf{可對易}，所以可以與能量\textbf{同時確定}。
+下一節會看到，這使得原子的狀態可以用「能量＋角動量」一起標記——這正是 $(n,l,m)$ 三個量子數的由來。
+\end{physmeaning}
+
+\begin{simplebox}
+叉積是一種特別的「乘法」：兩支箭頭相乘，得到一支\textbf{垂直於兩者}的新箭頭，長度等於兩支箭頭圍出的面積。
+角動量 $\vec{L} = \vec{r}\times\vec{p}$ 就是用這種乘法做出來的：它指向「轉軸」，長度代表「轉得多猛」。
+只要沒有東西「扭」它（沒有力矩），它就永遠不變——溜冰選手、陀螺、行星都遵守這條規則。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{角動量算符與對易關係}
+\label{sec:c9-operators}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節定義了古典角動量 $\vec{L} = \vec{r}\times\vec{p}$。量子力學的規則是：每一個可觀測量都對應一個算符（第 7 章）。
+\textbf{把 $\vec{r}$、$\vec{p}$ 換成算符後，角動量算符長什麼樣？它的三個分量能不能同時量得準？
+它和 \S\ref{sec:c9-spherical} 那個神秘的角向方程有什麼關係？}
+\end{bridge}
+
+\begin{keyidea}[先區分兩個 $m$！]
+從本節開始，字母 $m$ 會被\textbf{量子數}佔用（$L_z = m\hbar$ 的那個 $m$，稱為\kw{磁量子數}{magnetic quantum number}，原因見 \S\ref{sec:c9-applications}）。
+為了避免混淆，本章之後的\textbf{質量}一律寫成 $M$（或電子質量 $m_e$、約化質量 $\mu$）。
+\begin{itemize}
+  \item $m$：一個整數（可以是負的），回答「角動量在 $z$ 方向的分量是 $\hbar$ 的幾倍？」；
+  \item $M$：粒子的質量，單位 kg。
+\end{itemize}
+\end{keyidea}
+
+\subsection{從古典到量子：角動量算符}
+
+第 7 章的規則：把位置換成「乘以座標」的算符，把動量換成 $-\ii\hbar\times$（對應方向的偏微分）。
+代入式~\eqref{eq:c9-L-comp}：
+\begin{equation}\label{eq:c9-Lop}
+\begin{aligned}
+  \op{L}_x &= \op{y}\,\op{p}_z - \op{z}\,\op{p}_y = -\ii\hbar\left(y\pdv{}{z} - z\pdv{}{y}\right),\\
+  \op{L}_y &= \op{z}\,\op{p}_x - \op{x}\,\op{p}_z = -\ii\hbar\left(z\pdv{}{x} - x\pdv{}{z}\right),\\
+  \op{L}_z &= \op{x}\,\op{p}_y - \op{y}\,\op{p}_x = -\ii\hbar\left(x\pdv{}{y} - y\pdv{}{x}\right).
+\end{aligned}
+\end{equation}
+\begin{symlist}
+\op{L}_x,\ \op{L}_y,\ \op{L}_z & 角動量三個分量的算符，作用在波函數上 \\
+\op{x},\ \op{y},\ \op{z} & 位置算符：作用在波函數上就是「乘以 $x$（或 $y$、$z$）」 \\
+\op{p}_x,\ \op{p}_y,\ \op{p}_z & 動量算符，見式~\eqref{eq:c9-p3d} \\
+\end{symlist}
+你可能會擔心：算符的順序很重要（$\op{x}\op{p}_x \ne \op{p}_x\op{x}$），那 $\op{y}\op{p}_z$ 要不要寫成 $\op{p}_z\op{y}$？
+不必擔心：$\op{y}$ 與 $\op{p}_z$ 屬於\textbf{不同方向}，對 $z$ 微分時 $y$ 只是常數，所以兩種順序完全相同。
+角動量的每一項都是「一個方向的位置 $\times$ 另一個方向的動量」，因此沒有順序的問題。
+
+\subsection{暖身：$\op{L}_z$ 在球座標中的樣子}
+
+$\op{L}_z$ 描述「繞 $z$ 軸的轉動」。而在球座標中，繞 $z$ 軸轉動就是\textbf{只改變 $\phi$}。所以可以猜想 $\op{L}_z$ 只和 $\pdv{}{\phi}$ 有關。我們來驗證。
+
+\begin{mathnote}[多變數的連鎖律]
+若 $f$ 依賴 $x, y, z$，而 $x, y, z$ 又依賴 $\phi$，那麼 $\phi$ 改變一點點時，$f$ 的改變來自三條「管道」：
+\[
+  \pdv{f}{\phi} = \pdv{f}{x}\pdv{x}{\phi} + \pdv{f}{y}\pdv{y}{\phi} + \pdv{f}{z}\pdv{z}{\phi}.
+\]
+\begin{symlist}
+\pdv{x}{\phi} & $\phi$ 改變時 $x$ 改變多快（保持 $r$、$\theta$ 不變） \\
+\pdv{f}{x}\pdv{x}{\phi} & 「經由 $x$ 的改變」而造成的 $f$ 的改變 \\
+\end{symlist}
+類比：你開車時，油耗的變化 = （油耗對速度的敏感度）$\times$（速度的變化）+（油耗對坡度的敏感度）$\times$（坡度的變化）。
+\end{mathnote}
+
+由 $x = r\sin\theta\cos\phi$、$y = r\sin\theta\sin\phi$、$z = r\cos\theta$，保持 $r,\theta$ 不變對 $\phi$ 微分：
+\[
+  \pdv{x}{\phi} = -r\sin\theta\sin\phi = -y,\qquad
+  \pdv{y}{\phi} = r\sin\theta\cos\phi = x,\qquad
+  \pdv{z}{\phi} = 0 .
+\]
+\begin{symlist}
+\pdv{x}{\phi} & 保持 $r,\theta$ 不變，$\phi$ 增加時 $x$ 的變化率；恰好等於 $-y$ \\
+\end{symlist}
+代入連鎖律：
+\[
+  \pdv{f}{\phi} = -y\pdv{f}{x} + x\pdv{f}{y} = \left(x\pdv{}{y} - y\pdv{}{x}\right)f .
+\]
+\begin{symlist}
+f & 任意一個波函數；括號內的運算就是 $\frac{\op{L}_z}{-\ii\hbar}$ \\
+\end{symlist}
+括號裡正好是式~\eqref{eq:c9-Lop} 中 $\op{L}_z$ 除以 $-\ii\hbar$ 的部分！所以
+
+\begin{keyidea}[$\op{L}_z$ 在球座標中]
+\begin{equation}\label{eq:c9-Lz-phi}
+  \op{L}_z = -\ii\hbar\pdv{}{\phi}.
+\end{equation}
+\begin{symlist}
+\op{L}_z & 角動量的 $z$ 分量算符 \\
+\pdv{}{\phi} & 對方位角的偏微分：保持 $r$、$\theta$ 不變，只繞 $z$ 軸轉 \\
+\end{symlist}
+請對照 $\op{p}_x = -\ii\hbar\pdv{}{x}$：\textbf{動量對應「平移」，角動量對應「轉動」}。$x$ 是沿直線的位置，$\phi$ 是繞圓的角度。
+\end{keyidea}
+
+\subsection{$\op{L}_z$ 的本徵值：為什麼是 $\hbar$ 的整數倍？}
+
+找 $\op{L}_z$ 的本徵函數，就是解
+\begin{equation}\label{eq:c9-Lz-eigen}
+  -\ii\hbar\pdv{\Phi}{\phi} = L_z\,\Phi .
+\end{equation}
+\begin{symlist}
+\Phi(\phi) & 待求的本徵函數（只看它對 $\phi$ 的依賴），希臘大寫字母 Phi \\
+L_z & 待求的本徵值——也就是測量 $z$ 分量可能得到的數值，單位 $\mathrm{J\cdot s}$ \\
+\end{symlist}
+移項得 $\pdv{\Phi}{\phi} = \frac{\ii L_z}{\hbar}\Phi$。「導數等於常數乘以自己」的函數是指數函數（第 2 章）：
+\[
+  \Phi(\phi) = \ee^{\frac{\ii L_z\phi}{\hbar}} .
+\]
+\begin{symlist}
+\Phi(\phi) & $\op{L}_z$ 的本徵函數（尚未歸一化） \\
+\end{symlist}
+到目前為止，$L_z$ 似乎可以是任何數。但有一個物理條件還沒用上：
+
+\paragraph{單值條件。}$\phi$ 和 $\phi + 2\pi$ 是空間中\textbf{同一個方向}（轉一整圈回到原處）。波函數在同一點只能有一個值，所以必須
+\[
+  \Phi(\phi + 2\pi) = \Phi(\phi)
+  \quad\Longrightarrow\quad
+  \ee^{\frac{\ii L_z 2\pi}{\hbar}} = 1 .
+\]
+\begin{symlist}
+\Phi(\phi+2\pi) & 轉一整圈之後同一點的波函數值；必須等於 $\Phi(\phi)$ \\
+\end{symlist}
+由歐拉公式，$\ee^{\ii\alpha} = 1$ 只在 $\alpha$ 是 $2\pi$ 的整數倍時成立。所以 $\frac{L_z 2\pi}{\hbar} = 2\pi m$，即
+
+\begin{keyidea}[$L_z$ 的量子化]
+\begin{equation}\label{eq:c9-Lz-quant}
+  L_z = m\hbar,\qquad m = 0, \pm1, \pm2, \ldots;\qquad
+  \Phi_m(\phi) = \frac{1}{\sqrt{2\pi}}\,\ee^{\ii m\phi}.
+\end{equation}
+\begin{symlist}
+m & 磁量子數：任何整數，正、負、零都可以；正代表逆時針（從 $+z$ 往下看）繞，負代表順時針 \\
+\hbar & 角動量的「最小單位」$\approx \SI{1.055e-34}{J.s}$ \\
+\frac{1}{\sqrt{2\pi}} & 歸一化常數：使 $\int_0^{2\pi}|\Phi_m|^2\dd\phi = 1$ \\
+\end{symlist}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, scale=0.88]
+  \foreach \m/\xs in {0/0, 1/3.3, 2/6.6, 3/9.9} {
+    \begin{scope}[xshift=\xs cm]
+      \draw[qmgray!60, dashed] (0,0) circle (1);
+      \draw[qmblue, very thick, domain=0:360, samples=200, smooth, variable=\t] plot ({(1+0.28*cos(\m*\t))*cos(\t)},{(1+0.28*cos(\m*\t))*sin(\t)});
+      \node[anchor=north] at (0,-1.45) {$m = \m$};
+    \end{scope}
+  }
+  \begin{scope}[xshift=13.2cm]
+    \draw[qmgray!60, dashed] (0,0) circle (1);
+    \draw[qmred, very thick, domain=0:360, samples=200, smooth, variable=\t] plot ({(1+0.28*cos(1.5*\t))*cos(\t)},{(1+0.28*cos(1.5*\t))*sin(\t)});
+    \draw[qmred, thick] (1.28,0) -- (0.72,0);
+    \node[anchor=north, qmred, align=center] at (0,-1.45) {$m = 1.5$\\接不起來！};
+  \end{scope}
+\end{tikzpicture}
+\caption{把 $\ee^{\ii m\phi}$ 的實部 $\cos(m\phi)$ 畫成繞圓的起伏（藍線偏離虛線圓的程度）。
+整數 $m$ 時，繞一圈剛好回到起點，有 $m$ 個完整的波長（$m=0$ 則沒有起伏）；
+$m = 1.5$ 時，繞一圈回來的值與出發時不同（右圖紅色短線處斷開），波函數不是單值的，因此不被允許。}
+\label{fig:c9-ring-waves}
+\end{figure}
+
+\begin{simplebox}[白話版：繞圈的波必須「首尾相接」]
+這與第 1 章德布羅意對玻爾模型的解釋一模一樣：沿著圓圈繞行的波，繞一圈回來時必須和自己接得起來，
+所以一圈裡只能有整數個波長。整數個波長 $\Longleftrightarrow$ 角動量是 $\hbar$ 的整數倍。
+不過要注意，這裡量子化的是角動量的\textbf{$z$ 分量} $L_z$，而不是角動量的\textbf{大小}——
+大小的量子化要等到 \S\ref{sec:c9-ladder}，而且答案會讓人意外。
+\end{simplebox}
+
+\begin{example}[環上的粒子與苯分子的紫外吸收]
+一個質量 $M$ 的粒子被限制在半徑 $R$ 的圓環上運動（例如一顆珠子串在圓形鐵絲上）。
+(a) 求它的能階。(b) 把苯分子（六個碳原子排成半徑約 \SI{0.139}{nm} 的正六邊形）中 6 個可以沿環自由移動的電子近似成「環上的粒子」，
+估計苯吸收紫外光的波長。已知每個 $m$ 狀態可以放 2 個電子（原因在第 11 章）。
+
+\begin{solution}
+(a) 環上沒有位能，只有轉動動能。由式~\eqref{eq:c9-Krot}，$E = \frac{L_z^2}{2I}$，$I = MR^2$。代入 $L_z = m\hbar$：
+\[
+  E_m = \frac{m^2\hbar^2}{2MR^2},\qquad m = 0,\pm1,\pm2,\ldots
+\]
+$m$ 與 $-m$ 能量相同（逆時針轉與順時針轉一樣快），所以除了 $m = 0$ 之外，每個能階都是二重簡併。
+
+(b) 先算能量單位（電子質量 $m_e$）：
+\[
+  \frac{\hbar^2}{2m_eR^2} = \frac{\num{1.113e-68}}{2(\num{9.109e-31})(\num{0.139e-9})^2}\ \mathrm{J}
+  \approx \SI{3.16e-19}{J} \approx \SI{1.97}{eV}.
+\]
+6 個電子依序填入：$m = 0$ 放 2 個，$m = \pm1$ 兩個狀態放 4 個，剛好填滿。
+能量最低的吸收，是一個電子從 $|m| = 1$ 跳到 $|m| = 2$：
+\[
+  \Delta E = (2^2 - 1^2)\times\SI{1.97}{eV} \approx \SI{5.9}{eV},\qquad
+  \lambda = \frac{\SI{1240}{eV.nm}}{\SI{5.9}{eV}} \approx \SI{210}{nm}.
+\]
+實驗上，苯在約 180--260 nm 的紫外區有一系列吸收帶。這麼粗糙的模型能得到正確的數量級，說明「繞圈的波必須首尾相接」確實抓住了物理的核心。
+\end{solution}
+\end{example}
+
+\subsection{對易關係：三個分量不能同時確定}
+
+現在來到本章最重要的計算之一。我們需要第 7 章的基本對易關係：
+\begin{equation}\label{eq:c9-canonical}
+  \comm{\op{x}}{\op{p}_x} = \comm{\op{y}}{\op{p}_y} = \comm{\op{z}}{\op{p}_z} = \ii\hbar,
+  \qquad \text{不同方向的位置與動量都互相對易（對易子為 0）}.
+\end{equation}
+\begin{symlist}
+\comm{\op{x}}{\op{p}_x} & $= \op{x}\op{p}_x - \op{p}_x\op{x}$；第 7 章證明它等於 $\ii\hbar$ \\
+\comm{\op{x}}{\op{p}_y} & $= 0$：對 $y$ 微分時，乘以 $x$ 不受影響 \\
+\end{symlist}
+另外，任兩個位置算符對易（先乘 $x$ 再乘 $y$ 等於先乘 $y$ 再乘 $x$），任兩個動量算符也對易（偏微分的順序可以交換）。
+
+\begin{mathnote}[對易子的乘積法則]
+對任何算符 $\op{A}$、$\op{B}$、$\op{C}$：
+\begin{equation}\label{eq:c9-comm-rule}
+  \comm{\op{A}\op{B}}{\op{C}} = \op{A}\comm{\op{B}}{\op{C}} + \comm{\op{A}}{\op{C}}\op{B},
+  \qquad
+  \comm{\op{A}}{\op{B}\op{C}} = \comm{\op{A}}{\op{B}}\op{C} + \op{B}\comm{\op{A}}{\op{C}}.
+\end{equation}
+\begin{symlist}
+\op{A},\op{B},\op{C} & 任意算符 \\
+\end{symlist}
+\textbf{證明第一式}：展開右邊，$\op{A}(\op{B}\op{C} - \op{C}\op{B}) + (\op{A}\op{C} - \op{C}\op{A})\op{B} = \op{A}\op{B}\op{C} - \op{A}\op{C}\op{B} + \op{A}\op{C}\op{B} - \op{C}\op{A}\op{B} = \op{A}\op{B}\op{C} - \op{C}\op{A}\op{B}$，
+正是左邊 $\comm{\op{A}\op{B}}{\op{C}}$ 的定義。中間兩項互相抵消。第二式同理。
+這就像微分的乘積法則 $(fg)' = fg' + f'g$：「對易」作用在乘積上時，輪流作用在每一個因子上。
+\end{mathnote}
+
+\paragraph{計算 $\comm{\op{L}_x}{\op{L}_y}$。}代入定義並展開成四項（為了簡潔，暫時省略帽子）：
+\[
+  \comm{L_x}{L_y} = \comm{yp_z - zp_y}{zp_x - xp_z}
+  = \comm{yp_z}{zp_x} - \comm{yp_z}{xp_z} - \comm{zp_y}{zp_x} + \comm{zp_y}{xp_z}.
+\]
+\begin{symlist}
+\comm{yp_z}{zp_x}\ \text{等} & 展開後的四個對易子，下面逐一計算 \\
+\end{symlist}
+逐項處理。關鍵是：\textbf{只有「同方向的位置與動量」配成一對時，才會產生非零的對易子。}
+\begin{itemize}
+  \item \textbf{第一項} $\comm{yp_z}{zp_x}$：唯一不對易的配對是 $p_z$ 與 $z$。$y$ 和 $p_x$ 與其他一切都對易，可以提到外面：
+        \[ \comm{yp_z}{zp_x} = y\,\comm{p_z}{z}\,p_x = y(-\ii\hbar)p_x = -\ii\hbar\,yp_x . \]
+\begin{symlist}
+\comm{p_z}{z} & $= -\ii\hbar$，唯一不為零的配對 \\
+\end{symlist}
+        （$\comm{p_z}{z} = -\comm{z}{p_z} = -\ii\hbar$。）
+  \item \textbf{第二項} $\comm{yp_z}{xp_z}$：$y$、$p_z$、$x$、$p_z$ 中沒有任何「同方向位置—動量」配對，所以為 0。
+  \item \textbf{第三項} $\comm{zp_y}{zp_x}$：$z, p_y, z, p_x$ 中也沒有配對，為 0。
+  \item \textbf{第四項} $\comm{zp_y}{xp_z}$：配對是 $z$ 與 $p_z$，$p_y$ 與 $x$ 提到外面：
+        \[ \comm{zp_y}{xp_z} = x\,p_y\,\comm{z}{p_z} = \ii\hbar\,xp_y . \]
+\begin{symlist}
+\comm{z}{p_z} & $= \ii\hbar$ \\
+\end{symlist}
+\end{itemize}
+相加：
+\[
+  \comm{L_x}{L_y} = -\ii\hbar\,yp_x + \ii\hbar\,xp_y = \ii\hbar\,(xp_y - yp_x) = \ii\hbar\,L_z .
+\]
+\begin{symlist}
+xp_y - yp_x & 正是 $L_z$ 的定義（式~\eqref{eq:c9-L-comp}） \\
+\end{symlist}
+把 $x\to y\to z\to x$ 循環替換，就得到另外兩條（\textbf{不必重算}，因為推導過程完全對稱）：
+
+\begin{keyidea}[角動量的對易關係]
+\begin{equation}\label{eq:c9-LL}
+  \comm{\op{L}_x}{\op{L}_y} = \ii\hbar\,\op{L}_z,\qquad
+  \comm{\op{L}_y}{\op{L}_z} = \ii\hbar\,\op{L}_x,\qquad
+  \comm{\op{L}_z}{\op{L}_x} = \ii\hbar\,\op{L}_y .
+\end{equation}
+\begin{symlist}
+\comm{\op{L}_x}{\op{L}_y} & 「先量 $L_y$ 再量 $L_x$」與「先量 $L_x$ 再量 $L_y$」的差別；不為零代表兩者不能同時確定 \\
+\ii\hbar\op{L}_z & 差別的大小正比於第三個分量 \\
+\end{symlist}
+記憶法：$x \to y \to z$ 順著循環時是 $+\ii\hbar$，逆著時加負號（如 $\comm{\op{L}_y}{\op{L}_x} = -\ii\hbar\op{L}_z$）——與叉積 $\hat{x}\times\hat{y} = \hat{z}$ 的規則完全相同。
+\end{keyidea}
+
+\paragraph{這代表什麼？}第 7 章的\kw{廣義不確定性原理}{generalized uncertainty principle}說：對任兩個可觀測量 $A$、$B$，
+$\sigma_A\sigma_B \ge \frac{1}{2}\left|\ev{\comm{\op{A}}{\op{B}}}\right|$。套用到角動量：
+\begin{equation}\label{eq:c9-L-uncert}
+  \sigma_{L_x}\,\sigma_{L_y} \ge \frac{\hbar}{2}\left|\ev{L_z}\right| .
+\end{equation}
+\begin{symlist}
+\sigma_{L_x},\ \sigma_{L_y} & $L_x$、$L_y$ 的標準差（對許多相同狀態重複測量時，結果的散布程度），單位 $\mathrm{J\cdot s}$ \\
+\ev{L_z} & $L_z$ 的期望值（許多次測量的平均） \\
+\end{symlist}
+只要 $\ev{L_z} \ne 0$（粒子確實繞 $z$ 軸轉），$L_x$ 與 $L_y$ 就\textbf{不可能同時是確定的}。
+一般而言，\textbf{角動量的三個分量中，最多只能有一個是確定的值}（唯一的例外是三個分量全為零的狀態，見習題）。
+這和位置、動量不能同時確定是同一類現象，但它有一個特別之處：古典物理中的角動量向量有明確的方向，量子力學中的角動量\textbf{沒有明確的方向}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, x={(-0.35cm,-0.3cm)}, y={(0.8cm,0cm)}, z={(0cm,0.8cm)}]
+  % 定義一個畫狀態的巨集：兩支箭頭 A（紅）B（藍）
+  \newcommand{\cNinestate}[3]{% #1 shift(y), #2 A 向量, #3 B 向量
+    \begin{scope}[shift={(0,#1,0)}]
+      \draw[->, qmgray] (0,0,0) -- (1.6,0,0) node[below left, font=\scriptsize] {$x$};
+      \draw[->, qmgray] (0,0,0) -- (0,1.6,0) node[right, font=\scriptsize] {$y$};
+      \draw[->, qmgray] (0,0,0) -- (0,0,1.6) node[above, font=\scriptsize] {$z$};
+      \draw[->, line width=2pt, qmred] (0,0,0) -- #2;
+      \draw[->, line width=2pt, qmblue] (0,0,0) -- #3;
+    \end{scope}}
+  % 第一列：先繞 x 再繞 y
+  \begin{scope}[shift={(0,0,3.2)}]
+    \cNinestate{0}{(0,0,1.2)}{(1.2,0,0)}
+    \cNinestate{4.2}{(0,-1.2,0)}{(1.2,0,0)}
+    \cNinestate{8.4}{(0,-1.2,0)}{(0,0,-1.2)}
+    \draw[->, thick] (0,1.7,0.6) -- node[above, font=\scriptsize] {繞 $x$ 轉 $90^\circ$} (0,3.6,0.6);
+    \draw[->, thick] (0,5.9,0.6) -- node[above, font=\scriptsize] {繞 $y$ 轉 $90^\circ$} (0,7.8,0.6);
+    \node[anchor=east] at (0,-0.8,0.3) {先 $x$ 後 $y$：};
+  \end{scope}
+  % 第二列：先繞 y 再繞 x
+  \begin{scope}[shift={(0,0,-0.4)}]
+    \cNinestate{0}{(0,0,1.2)}{(1.2,0,0)}
+    \cNinestate{4.2}{(1.2,0,0)}{(0,0,-1.2)}
+    \cNinestate{8.4}{(1.2,0,0)}{(0,1.2,0)}
+    \draw[->, thick] (0,1.7,0.6) -- node[above, font=\scriptsize] {繞 $y$ 轉 $90^\circ$} (0,3.6,0.6);
+    \draw[->, thick] (0,5.9,0.6) -- node[above, font=\scriptsize] {繞 $x$ 轉 $90^\circ$} (0,7.8,0.6);
+    \node[anchor=east] at (0,-0.8,0.3) {先 $y$ 後 $x$：};
+  \end{scope}
+  \node[anchor=north, align=center] at (0,4.8,-2.4) {紅箭頭 = 物體的「頂面」方向，藍箭頭 = 物體的「正面」方向。\\兩種順序的最後結果（最右欄）完全不同！};
+\end{tikzpicture}
+\caption{轉動的順序很重要（古典圖像）。把一本書先繞 $x$ 軸轉 $90^\circ$ 再繞 $y$ 軸轉 $90^\circ$，
+和先繞 $y$ 再繞 $x$，最後書的擺放方式不同。角動量是「產生轉動」的量，
+轉動不可交換，反映在量子力學中就是 $\comm{\op{L}_x}{\op{L}_y} \ne 0$。你可以拿一本書親手試試看。}
+\label{fig:c9-rotations}
+\end{figure}
+
+\subsection{角動量的平方 $\op{L}^2$}
+
+既然三個分量不能同時確定，還有什麼可以和 $\op{L}_z$ 一起確定？答案是角動量的\textbf{大小}（的平方）：
+\begin{equation}\label{eq:c9-L2}
+  \op{L}^2 = \op{L}_x^2 + \op{L}_y^2 + \op{L}_z^2 .
+\end{equation}
+\begin{symlist}
+\op{L}^2 & 角動量大小的平方所對應的算符，單位 $\mathrm{J^2\cdot s^2}$；由畢氏定理 $|\vec{L}|^2 = L_x^2+L_y^2+L_z^2$ 而來 \\
+\op{L}_x^2 & 把 $\op{L}_x$ 連續作用兩次 \\
+\end{symlist}
+
+\paragraph{證明 $\comm{\op{L}^2}{\op{L}_z} = 0$。}分成三項：
+\[
+  \comm{\op{L}^2}{\op{L}_z} = \comm{\op{L}_x^2}{\op{L}_z} + \comm{\op{L}_y^2}{\op{L}_z} + \comm{\op{L}_z^2}{\op{L}_z}.
+\]
+\begin{symlist}
+\comm{\op{L}_z^2}{\op{L}_z} & 任何算符與自己的平方對易，為 0 \\
+\end{symlist}
+第三項為 0（任何算符都和自己的平方對易）。前兩項用乘積法則 \eqref{eq:c9-comm-rule} 與對易關係 \eqref{eq:c9-LL}：
+\[
+\begin{aligned}
+  \comm{\op{L}_x^2}{\op{L}_z} &= \op{L}_x\comm{\op{L}_x}{\op{L}_z} + \comm{\op{L}_x}{\op{L}_z}\op{L}_x
+   = \op{L}_x(-\ii\hbar\op{L}_y) + (-\ii\hbar\op{L}_y)\op{L}_x
+   = -\ii\hbar\left(\op{L}_x\op{L}_y + \op{L}_y\op{L}_x\right),\\
+  \comm{\op{L}_y^2}{\op{L}_z} &= \op{L}_y\comm{\op{L}_y}{\op{L}_z} + \comm{\op{L}_y}{\op{L}_z}\op{L}_y
+   = \op{L}_y(\ii\hbar\op{L}_x) + (\ii\hbar\op{L}_x)\op{L}_y
+   = +\ii\hbar\left(\op{L}_y\op{L}_x + \op{L}_x\op{L}_y\right).
+\end{aligned}
+\]
+\begin{symlist}
+\op{L}_x\op{L}_y + \op{L}_y\op{L}_x & 兩行中出現同樣的組合，只是正負號相反 \\
+\end{symlist}
+（這裡用了 $\comm{\op{L}_x}{\op{L}_z} = -\comm{\op{L}_z}{\op{L}_x} = -\ii\hbar\op{L}_y$。）兩行相加，剛好完全抵消：
+\begin{equation}\label{eq:c9-L2Lz}
+  \comm{\op{L}^2}{\op{L}_z} = 0 .
+\end{equation}
+\begin{symlist}
+\comm{\op{L}^2}{\op{L}_z} & $\op{L}^2$ 與 $\op{L}_z$ 的對易子；為零代表兩者可以同時具有確定值 \\
+\end{symlist}
+同理 $\comm{\op{L}^2}{\op{L}_x} = \comm{\op{L}^2}{\op{L}_y} = 0$。
+
+\begin{keyidea}[可以同時確定的量]
+\textbf{$L^2$（角動量的大小）與 $L_z$（某一個分量）可以同時確定}，但 $L_x$、$L_y$ 此時必然不確定。
+因此我們用兩個量子數標記角動量狀態：一個說明 $L^2$，一個說明 $L_z$。
+選 $z$ 方向純粹是習慣——空間中沒有特殊的方向，你也可以選 $L^2$ 與 $L_x$。
+\end{keyidea}
+
+\subsection{$\op{L}^2$ 與角向方程是同一件事}
+
+把式~\eqref{eq:c9-Lop} 全部改寫成球座標（計算方法和 $\op{L}_z$ 一樣用連鎖律，只是長得多；此處只列結果），可以得到
+\begin{equation}\label{eq:c9-L2-sph}
+  \op{L}^2 = -\hbar^2\left[\frac{1}{\sin\theta}\pdv{}{\theta}\left(\sin\theta\pdv{}{\theta}\right) + \frac{1}{\sin^2\theta}\frac{\partial^2}{\partial\phi^2}\right] = -\hbar^2\,\Lambda .
+\end{equation}
+\begin{symlist}
+\Lambda & \S\ref{sec:c9-spherical} 式~\eqref{eq:c9-lap-sph} 中的角向算符 \\
+-\hbar^2 & 前面的係數，讓單位變成角動量平方 \\
+\end{symlist}
+可以部分驗證：$\Lambda$ 的最後一項 $\frac{1}{\sin^2\theta}\frac{\partial^2}{\partial\phi^2}$ 乘上 $-\hbar^2$，包含了 $\op{L}_z^2 = \left(-\ii\hbar\pdv{}{\phi}\right)^2 = -\hbar^2\frac{\partial^2}{\partial\phi^2}$ 的結構。
+
+\textbf{這一式把前面幾節全部串了起來：}
+\begin{enumerate}
+  \item \S\ref{sec:c9-spherical} 的角向方程 $\Lambda Y = -\lambda Y$，兩邊乘以 $-\hbar^2$，就是
+        \[ \op{L}^2 Y = \lambda\hbar^2\,Y . \]
+\begin{symlist}
+\lambda\hbar^2 & $\op{L}^2$ 的本徵值 \\
+\end{symlist}
+        所以\textbf{角向方程就是 $\op{L}^2$ 的本徵值方程}，分離常數 $\lambda$ 就是 $L^2$ 以 $\hbar^2$ 為單位的本徵值。
+  \item 中心力的哈密頓算符可以寫成
+        \begin{equation}\label{eq:c9-H-central}
+          \op{H} = \underbrace{-\frac{\hbar^2}{2M}\frac{1}{r^2}\pdv{}{r}\left(r^2\pdv{}{r}\right)}_{\text{徑向動能}}
+                 + \underbrace{\frac{\op{L}^2}{2Mr^2}}_{\text{轉動動能}} + V(r).
+        \end{equation}
+        \begin{symlist}
+        M & 粒子質量 \\
+        \frac{\op{L}^2}{2Mr^2} & 轉動動能，正是古典的 $\frac{L^2}{2I}$（$I = Mr^2$），見式~\eqref{eq:c9-Krot} \\
+        \end{symlist}
+        量子力學的結構和古典力學一模一樣：總動能 = 徑向動能 + 轉動動能。
+  \item $\op{L}^2$ 與 $\op{L}_z$ 只含角度的微分，而 $V(r)$ 與徑向部分不含角度，所以（對中心力）
+        $\comm{\op{H}}{\op{L}^2} = 0$、$\comm{\op{H}}{\op{L}_z} = 0$。三者可以\textbf{同時確定}：
+        原子的狀態可以同時具有確定的能量、確定的角動量大小、確定的 $z$ 分量。這就是第 10 章氫原子的三個量子數 $n, l, m$。
+\end{enumerate}
+
+\conceptcard{角動量算符的對易關係}{angular momentum commutation relations}
+{$\comm{\op{L}_x}{\op{L}_y} = \ii\hbar\op{L}_z$（及循環）；$\comm{\op{L}^2}{\op{L}_i} = 0$。
+ 意思是：角動量的三個分量互相「干擾」，最多只能確定其中一個；但大小 $L^2$ 可以和任何一個分量同時確定。}
+{處在 $L_z = \hbar$ 狀態的原子，去量它的 $L_x$，會隨機得到 $+\hbar$、$0$、$-\hbar$ 其中之一（\S\ref{sec:c9-ladder} 的例題）；
+ 量完 $L_x$ 再回頭量 $L_z$，原來確定的 $L_z = \hbar$ 已經被破壞，又變成隨機的了。}
+{這組對易關係是所有「角動量」的共同定義——包括第 11 章的電子自旋、原子核自旋、光子的偏振。
+ 核磁共振（MRI）與量子電腦的量子位元操作，都是在操縱滿足這組關係的量。}
+{就像一顆從不同角度拍照的雕像：你把它轉到正面對準 $z$ 方向拍得清清楚楚（$L_z$ 確定），
+ 但這時它的側面（$L_x$、$L_y$）就一定是模糊的。你永遠無法同時從三個方向都拍清楚——不是相機不好，而是量子世界的本性。}
+
+% ------------------------------------------------------------
+\clearpage
+\section{用階梯算符求本徵值}
+\label{sec:c9-ladder}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節知道了 $\op{L}^2$ 與 $\op{L}_z$ 可以同時確定，也從單值條件知道 $L_z = m\hbar$。
+\textbf{但 $L^2$ 可以是哪些值？對一個給定的 $L^2$，$m$ 又可以取哪些值？}
+我們可以硬解 \S\ref{sec:c9-spherical} 的角向偏微分方程，但有一條更漂亮的路：
+像第 8 章諧振子一樣，只用\textbf{對易關係}和\textbf{階梯算符}，就把答案「推」出來。
+\end{bridge}
+
+\subsection{回憶第 8 章的梯子}
+
+第 8 章中，$\op{a}^\dagger$ 把諧振子的能量升高一個 $\hbar\omega$，$\op{a}$ 降低一個 $\hbar\omega$；
+因為能量不能低於零，梯子有「底」（基態 $\op{a}\psi_0 = 0$），但往上可以無限延伸。
+這一節的梯子會把 $L_z$ 升高或降低一個 $\hbar$，而且既有底、也有頂。
+
+\subsection{定義升降算符}
+
+\begin{definition}[角動量的升降算符]
+\begin{equation}\label{eq:c9-Lpm}
+  \op{L}_+ = \op{L}_x + \ii\op{L}_y,\qquad \op{L}_- = \op{L}_x - \ii\op{L}_y .
+\end{equation}
+\begin{symlist}
+\op{L}_+ & \kw{升算符}{raising operator}：稍後證明它把 $L_z$ 增加 $\hbar$ \\
+\op{L}_- & \kw{降算符}{lowering operator}：把 $L_z$ 減少 $\hbar$ \\
+\ii & 虛數單位；$\op{L}_\pm$ 是把兩個分量「以複數方式組合」起來 \\
+\end{symlist}
+兩者合稱 $\op{L}_\pm$（讀作「L 正負」），式中上下的符號對應取用。
+\end{definition}
+
+為什麼要這樣組合？回想複數平面（第 2 章）：$x + \ii y$ 代表平面上的一點，乘以 $\ee^{\ii\alpha}$ 就是繞原點轉 $\alpha$ 角。
+$\op{L}_x + \ii\op{L}_y$ 把 $xy$ 平面上的兩個分量組成一個「會隨著繞 $z$ 軸轉動而改變相位」的量——這正是能夠改變 $L_z$（繞 $z$ 軸的轉動）的組合。
+
+\subsection{三個需要的對易關係}
+
+\paragraph{(1) $\comm{\op{L}_z}{\op{L}_\pm} = \pm\hbar\,\op{L}_\pm$。}
+\[
+  \comm{\op{L}_z}{\op{L}_\pm} = \comm{\op{L}_z}{\op{L}_x} \pm \ii\comm{\op{L}_z}{\op{L}_y}
+  = \ii\hbar\op{L}_y \pm \ii(-\ii\hbar\op{L}_x)
+  = \ii\hbar\op{L}_y \pm \hbar\op{L}_x
+  = \pm\hbar\left(\op{L}_x \pm \ii\op{L}_y\right) .
+\]
+\begin{symlist}
+\comm{\op{L}_z}{\op{L}_x} & $= \ii\hbar\op{L}_y$（式~\eqref{eq:c9-LL}） \\
+\end{symlist}
+（用了 $\comm{\op{L}_z}{\op{L}_y} = -\ii\hbar\op{L}_x$、$\ii\cdot(-\ii) = 1$。最後一步：$\pm\hbar\cdot(\pm\ii\op{L}_y) = \ii\hbar\op{L}_y$，因為兩個相同的正負號相乘為正。）所以
+\begin{equation}\label{eq:c9-Lz-Lpm}
+  \comm{\op{L}_z}{\op{L}_\pm} = \pm\hbar\,\op{L}_\pm .
+\end{equation}
+\begin{symlist}
+\pm & 取上面的符號時是 $\op{L}_+$ 的式子，取下面的符號時是 $\op{L}_-$ 的式子 \\
+\end{symlist}
+
+\paragraph{(2) $\comm{\op{L}^2}{\op{L}_\pm} = 0$。}因為 $\op{L}^2$ 和 $\op{L}_x$、$\op{L}_y$ 都對易，當然也和它們的組合對易。
+
+\paragraph{(3) 用 $\op{L}_\pm$ 表示 $\op{L}^2$。}計算 $\op{L}_-\op{L}_+$：
+\[
+  \op{L}_-\op{L}_+ = (\op{L}_x - \ii\op{L}_y)(\op{L}_x + \ii\op{L}_y)
+  = \op{L}_x^2 + \op{L}_y^2 + \ii\left(\op{L}_x\op{L}_y - \op{L}_y\op{L}_x\right)
+  = \op{L}_x^2 + \op{L}_y^2 + \ii(\ii\hbar\op{L}_z).
+\]
+\begin{symlist}
+\ii(\ii\hbar\op{L}_z) & $= -\hbar\op{L}_z$，因為 $\ii^2 = -1$ \\
+\end{symlist}
+所以 $\op{L}_-\op{L}_+ = \op{L}_x^2 + \op{L}_y^2 - \hbar\op{L}_z = \op{L}^2 - \op{L}_z^2 - \hbar\op{L}_z$。同理可得 $\op{L}_+\op{L}_-$。整理成：
+\begin{equation}\label{eq:c9-L2-ladder}
+  \op{L}^2 = \op{L}_-\op{L}_+ + \op{L}_z^2 + \hbar\op{L}_z
+           = \op{L}_+\op{L}_- + \op{L}_z^2 - \hbar\op{L}_z .
+\end{equation}
+\begin{symlist}
+\op{L}_-\op{L}_+ & 先升再降 \\
+\op{L}_+\op{L}_- & 先降再升 \\
+\hbar\op{L}_z & 由 $\comm{\op{L}_x}{\op{L}_y} \ne 0$ 產生的「修正項」；若分量可以交換，這一項就不會出現 \\
+\end{symlist}
+
+\subsection{第一步：$\op{L}_\pm$ 真的是「升降」算符}
+
+設 $f$ 是 $\op{L}^2$ 與 $\op{L}_z$ 的共同本徵函數：
+\begin{equation}\label{eq:c9-f-eigen}
+  \op{L}^2 f = \lambda\hbar^2 f,\qquad \op{L}_z f = \mu\hbar f .
+\end{equation}
+\begin{symlist}
+\lambda & $L^2$ 以 $\hbar^2$ 為單位的本徵值（尚未知道可以是哪些數） \\
+\mu & $L_z$ 以 $\hbar$ 為單位的本徵值（希臘字母 mu；尚未假設它是整數） \\
+\end{symlist}
+考慮新函數 $g = \op{L}_+ f$。
+\begin{itemize}
+  \item \textbf{$L^2$ 不變}：$\op{L}^2 g = \op{L}^2\op{L}_+ f = \op{L}_+\op{L}^2 f = \op{L}_+(\lambda\hbar^2 f) = \lambda\hbar^2 g$。
+        （第二個等號用了 $\comm{\op{L}^2}{\op{L}_+} = 0$，可以交換順序。）
+  \item \textbf{$L_z$ 增加 $\hbar$}：由式~\eqref{eq:c9-Lz-Lpm}，$\op{L}_z\op{L}_+ = \op{L}_+\op{L}_z + \hbar\op{L}_+$，所以
+        \[
+          \op{L}_z g = \op{L}_+\op{L}_z f + \hbar\op{L}_+ f = \op{L}_+(\mu\hbar f) + \hbar\op{L}_+ f = (\mu + 1)\hbar\,g .
+        \]
+\begin{symlist}
+g & $\op{L}_+ f$，升一格後的新函數 \\
+\end{symlist}
+\end{itemize}
+同理 $\op{L}_- f$ 的 $L^2$ 不變、$L_z$ 減少 $\hbar$。
+
+\begin{keyidea}[升降算符的作用]
+$\op{L}_+$ 把狀態沿著梯子往上搬一格（$L_z$ 增加 $\hbar$），$\op{L}_-$ 往下搬一格（$L_z$ 減少 $\hbar$），
+而\textbf{角動量的大小 $L^2$ 在整個梯子上保持不變}。
+（例外：若 $\op{L}_\pm f = 0$，就得不到新的狀態——這正是梯子的頂與底。）
+\end{keyidea}
+
+\subsection{第二步：梯子一定有頂和底}
+
+直覺上，一個分量不可能比整個向量還大。量子力學中：
+\[
+  \ev{L^2} - \ev{L_z^2} = \ev{L_x^2} + \ev{L_y^2} \ge 0 ,
+\]
+\begin{symlist}
+\ev{L_x^2},\ \ev{L_y^2} & 厄米算符平方的期望值，必定 $\ge 0$ \\
+\end{symlist}
+因為 $\op{L}_x$、$\op{L}_y$ 是厄米算符（第 7 章），它們的平方的期望值不可能是負的
+（$\ev{L_x^2} = \braket{\op{L}_x\psi}{\op{L}_x\psi}$ 是一個向量長度的平方）。對本徵函數 $f$，這表示
+\begin{equation}\label{eq:c9-bound}
+  \lambda\hbar^2 \ge \mu^2\hbar^2 \quad\Longrightarrow\quad \mu^2 \le \lambda .
+\end{equation}
+\begin{symlist}
+\mu^2 \le \lambda & $L_z$ 的平方不能超過 $L^2$ \\
+\end{symlist}
+在同一個梯子上 $\lambda$ 固定，所以 $\mu$ 只能在 $-\sqrt{\lambda}$ 與 $+\sqrt{\lambda}$ 之間。
+一直用 $\op{L}_+$ 往上爬，不可能永遠爬下去，一定有一個\textbf{最高的橫檔} $f_{\text{頂}}$，使得
+\begin{equation}\label{eq:c9-top}
+  \op{L}_+ f_{\text{頂}} = 0 .
+\end{equation}
+\begin{symlist}
+f_{\text{頂}} & 梯子最上面的狀態：再往上升就得到 0（不是一個狀態） \\
+\end{symlist}
+把這個最大的 $\mu$ 記作 $l$，即 $\op{L}_z f_{\text{頂}} = l\hbar f_{\text{頂}}$。
+
+\subsection{第三步：算出 $\lambda$}
+
+把式~\eqref{eq:c9-L2-ladder} 的第一種寫法作用在 $f_{\text{頂}}$ 上：
+\[
+  \op{L}^2 f_{\text{頂}} = \op{L}_-\underbrace{\op{L}_+ f_{\text{頂}}}_{=0} + \op{L}_z^2 f_{\text{頂}} + \hbar\op{L}_z f_{\text{頂}}
+  = 0 + (l\hbar)^2 f_{\text{頂}} + \hbar(l\hbar) f_{\text{頂}}
+  = l(l+1)\hbar^2 f_{\text{頂}} .
+\]
+\begin{symlist}
+l & 梯子頂端的 $\mu$ 值（$L_z$ 以 $\hbar$ 為單位的最大值） \\
+\end{symlist}
+所以 $\lambda = l(l+1)$。
+
+同樣地，往下爬也有一個最低的橫檔 $f_{\text{底}}$，$\op{L}_- f_{\text{底}} = 0$，設它的 $\mu = \bar{l}$（讀作「$l$ bar」）。用式~\eqref{eq:c9-L2-ladder} 的第二種寫法：
+\[
+  \op{L}^2 f_{\text{底}} = \op{L}_+\underbrace{\op{L}_- f_{\text{底}}}_{=0} + \op{L}_z^2 f_{\text{底}} - \hbar\op{L}_z f_{\text{底}}
+  = \bar{l}(\bar{l} - 1)\hbar^2 f_{\text{底}} .
+\]
+\begin{symlist}
+\bar{l} & 梯子底端的 $\mu$ 值 \\
+\end{symlist}
+頂和底在同一個梯子上，$\lambda$ 相同：
+\[
+  l(l+1) = \bar{l}(\bar{l} - 1).
+\]
+\begin{symlist}
+l,\ \bar{l} & 梯子頂端與底端的 $\mu$；兩者的 $\lambda$ 必須相同 \\
+\end{symlist}
+這是 $\bar{l}$ 的二次方程，兩個解是 $\bar{l} = l + 1$ 與 $\bar{l} = -l$（代入即可驗證）。
+$\bar{l} = l+1$ 不合理（底不能比頂還高），所以 $\bar{l} = -l$：\textbf{梯子的底是 $-l$，與頂對稱。}
+
+\subsection{第四步：$l$ 只能是整數或半整數}
+
+從底 $-l$ 爬到頂 $+l$，每一步增加 1，一共走了某個整數 $N$ 步：
+\[
+  l - (-l) = 2l = N \quad\Longrightarrow\quad l = \frac{N}{2} = 0, \frac{1}{2}, 1, \frac{3}{2}, 2, \ldots
+\]
+\begin{symlist}
+N & 從底到頂的步數，非負整數 \\
+\end{symlist}
+純粹由對易關係出發，$l$ 可以是整數，也可以是\textbf{半整數}（整數加 $\frac12$）。
+
+\paragraph{但對「軌道」角動量，$l$ 必須是整數。}\S\ref{sec:c9-operators} 用單值條件證明了 $L_z = m\hbar$ 中的 $m$ 必須是整數。
+梯子上的 $m$ 值是 $-l, -l+1, \ldots, l$；若 $l$ 是半整數，所有 $m$ 都是半整數，違反單值條件。
+所以由 $\vec{r}\times\vec{p}$ 定義的\kw{軌道角動量}{orbital angular momentum}只能取 $l = 0, 1, 2, \ldots$。
+那些半整數的解去哪裡了？它們描述的是一種\textbf{不是}來自「粒子在空間中繞圈」的角動量——第 11 章的\textbf{自旋}。
+
+\begin{keyidea}[軌道角動量的量子化（本章最重要的結果）]
+\begin{equation}\label{eq:c9-eigen-result}
+  \op{L}^2\,Y_l^m = l(l+1)\hbar^2\,Y_l^m,\qquad
+  \op{L}_z\,Y_l^m = m\hbar\,Y_l^m,
+\end{equation}
+\begin{equation}\label{eq:c9-lm-range}
+  l = 0, 1, 2, 3, \ldots;\qquad m = -l, -l+1, \ldots, l-1, l\quad(\text{共 } 2l+1 \text{ 個值}).
+\end{equation}
+\begin{symlist}
+Y_l^m & 共同本徵函數，稱為球諧函數（\S\ref{sec:c9-harmonics}）；在狄拉克符號中寫成 $\ket{l,m}$ \\
+l & \kw{角量子數}{orbital (azimuthal) quantum number}：決定角動量的大小 $|\vec{L}| = \sqrt{l(l+1)}\,\hbar$ \\
+m & 磁量子數：決定角動量的 $z$ 分量 $L_z = m\hbar$ \\
+2l+1 & 對一個給定的 $l$，$m$ 可取的值的個數 \\
+\end{symlist}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=0.93, every node/.style={transform shape}]
+  % 左：角動量梯子 l=2
+  \begin{scope}
+    \foreach \m/\lab in {-2/{-2\hbar}, -1/{-\hbar}, 0/{0}, 1/{\hbar}, 2/{2\hbar}} {
+      \draw[qmblue, line width=1.8pt] (0,\m*1.1) -- (2.4,\m*1.1);
+      \node[anchor=east] at (-0.1,\m*1.1) {$m = \m$};
+      \node[anchor=west] at (3.8,\m*1.1) {$L_z = \lab$};
+    }
+    \foreach \m in {-2,...,1} {
+      \draw[->, qmteal, thick] (2.75,\m*1.1+0.12) -- (2.75,\m*1.1+0.98);
+      \draw[->, qmorange, thick] (3.35,\m*1.1+0.98) -- (3.35,\m*1.1+0.12);
+    }
+    \node[qmteal, anchor=south east] at (2.8,2.5) {$\op{L}_+$ 升};
+    \node[qmorange, anchor=south west] at (3.3,2.5) {$\op{L}_-$ 降};
+    \node[qmred, anchor=west, align=left] at (5.6,2.2) {頂：$\op{L}_+Y = 0$};
+    \node[qmred, anchor=west, align=left] at (5.6,-2.2) {底：$\op{L}_-Y = 0$};
+    \node[anchor=north, align=center] at (2.4,-2.9) {角動量梯子（$l = 2$）\\有頂有底，共 $2l+1 = 5$ 格\\每一格的 $L^2 = 6\hbar^2$ 都相同};
+  \end{scope}
+  % 右：諧振子梯子
+  \begin{scope}[xshift=10.8cm]
+    \foreach \n in {0,...,4} {
+      \draw[qmorange, line width=1.8pt] (0,{-2.2+\n*1.1}) -- (2.2,{-2.2+\n*1.1});
+      \node[anchor=west] at (2.3,{-2.2+\n*1.1}) {$n = \n$};
+    }
+    \node at (1.1,3.1) {$\vdots$};
+    \node[qmred, anchor=west] at (2.3,3.1) {無限延伸};
+    \node[anchor=north, align=center] at (1.1,-2.9) {第 8 章的諧振子梯子\\只有底，沒有頂};
+  \end{scope}
+\end{tikzpicture}
+\caption{左：$l = 2$ 的角動量梯子。$\op{L}_\pm$ 每次把 $m$ 改變 1，但 $L^2$ 不變；梯子在 $m = \pm l$ 處結束。
+右：第 8 章諧振子的能量梯子，往上沒有盡頭。兩者的差別來自「分量不能超過大小」這個限制。}
+\label{fig:c9-ladder}
+\end{figure}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$l$ & 化學代號 & $L^2 = l(l+1)\hbar^2$ & $|\vec{L}| = \sqrt{l(l+1)}\hbar$ & 允許的 $m$（共 $2l+1$ 個） \\
+\midrule
+0 & s & 0 & 0 & 0 \\
+1 & p & $2\hbar^2$ & $\approx 1.414\hbar$ & $-1, 0, 1$ \\
+2 & d & $6\hbar^2$ & $\approx 2.449\hbar$ & $-2,-1,0,1,2$ \\
+3 & f & $12\hbar^2$ & $\approx 3.464\hbar$ & $-3,\ldots,3$ \\
+4 & g & $20\hbar^2$ & $\approx 4.472\hbar$ & $-4,\ldots,4$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{keyidea}[小心一個常見的誤解：角動量的大小不是 $l\hbar$]
+許多人以為「$l = 2$ 的角動量是 $2\hbar$」。其實角動量的\textbf{大小}是 $\sqrt{l(l+1)}\hbar = \sqrt{6}\hbar \approx 2.45\hbar$，
+而 $l\hbar = 2\hbar$ 是它在 $z$ 方向\textbf{最大可能的分量}。兩者不相等，這一點正是下一節向量模型的主題。
+另外，$l = 0$ 的狀態角動量\textbf{完全為零}——這與玻爾模型中基態有 $L = \hbar$ 不同，是量子力學與玻爾模型的一個關鍵差異（第 10 章）。
+\end{keyidea}
+
+\subsection{（選讀）升降算符的係數與 $l = 1$ 的矩陣}
+
+$\op{L}_+\ket{l,m}$ 正比於 $\ket{l,m+1}$，但係數是多少？計算 $\op{L}_+\ket{l,m}$ 的長度平方。
+因為 $\op{L}_+$ 的厄米共軛是 $\op{L}_-$（$\op{L}_x$、$\op{L}_y$ 都是厄米的，$\ii$ 取共軛變 $-\ii$），
+\[
+  \braket{\op{L}_+ l,m}{\op{L}_+ l,m} = \matel{l,m}{\op{L}_-\op{L}_+}{l,m}
+  = \matel{l,m}{\op{L}^2 - \op{L}_z^2 - \hbar\op{L}_z}{l,m}
+  = \hbar^2\left[l(l+1) - m^2 - m\right].
+\]
+\begin{symlist}
+\ket{l,m} & 歸一化的 $\op{L}^2$、$\op{L}_z$ 共同本徵態 \\
+\end{symlist}
+取平方根（並約定係數為正實數）：
+\begin{equation}\label{eq:c9-Lpm-coef}
+  \op{L}_\pm\ket{l,m} = \hbar\sqrt{l(l+1) - m(m\pm1)}\;\ket{l,m\pm1}.
+\end{equation}
+\begin{symlist}
+\ket{l,m} & 角動量量子數為 $l$、$m$ 的歸一化狀態（即 $Y_l^m$） \\
+\sqrt{\cdots} & 係數；在頂端 $m = l$ 時 $\op{L}_+$ 的係數為 $\sqrt{l(l+1)-l(l+1)} = 0$，正好說明梯子到頂了 \\
+\end{symlist}
+對照第 8 章的 $\op{a}^\dagger\ket{n} = \sqrt{n+1}\ket{n+1}$：同樣是「升一格並乘上一個平方根係數」。
+
+\begin{example}[$l = 1$ 的角動量矩陣，以及量 $L_x$ 會得到什麼]
+在 $l = 1$ 的三個狀態 $\ket{1,1}$、$\ket{1,0}$、$\ket{1,-1}$ 組成的空間中，把角動量寫成 $3\times3$ 矩陣（第 6 章），並求 $\op{L}_x$ 的本徵值。
+
+\begin{solution}
+\textbf{$\op{L}_z$}：三個狀態分別有 $L_z = \hbar, 0, -\hbar$，所以 $\op{L}_z = \hbar\,\mathrm{diag}(1, 0, -1)$（對角矩陣）。
+
+\textbf{$\op{L}_+$}：用式~\eqref{eq:c9-Lpm-coef}，$\op{L}_+\ket{1,0} = \hbar\sqrt{2 - 0}\ket{1,1} = \sqrt2\hbar\ket{1,1}$，
+$\op{L}_+\ket{1,-1} = \hbar\sqrt{2-0}\ket{1,0} = \sqrt2\hbar\ket{1,0}$，$\op{L}_+\ket{1,1} = 0$。$\op{L}_-$ 是它的轉置。所以
+\[
+  \op{L}_+ = \sqrt2\hbar\begin{pmatrix}0&1&0\\0&0&1\\0&0&0\end{pmatrix},\quad
+  \op{L}_- = \sqrt2\hbar\begin{pmatrix}0&0&0\\1&0&0\\0&1&0\end{pmatrix},\quad
+  \op{L}_x = \frac{\op{L}_+ + \op{L}_-}{2} = \frac{\hbar}{\sqrt2}\begin{pmatrix}0&1&0\\1&0&1\\0&1&0\end{pmatrix}.
+\]
+（$\op{L}_x = \frac{\op{L}_+ + \op{L}_-}{2}$ 由式~\eqref{eq:c9-Lpm} 兩式相加得到。）
+
+\textbf{$\op{L}_x$ 的本徵值}：令 $\op{L}_x = \frac{\hbar}{\sqrt2}A$，先求矩陣 $A$ 的特徵方程（第 6 章）：
+\[
+  \det\begin{pmatrix}-k&1&0\\1&-k&1\\0&1&-k\end{pmatrix}
+  = -k(k^2 - 1) - 1\cdot(-k) = -k^3 + 2k = 0
+  \quad\Longrightarrow\quad k = 0,\ \pm\sqrt2 .
+\]
+乘回 $\frac{\hbar}{\sqrt2}$：$\op{L}_x$ 的本徵值是 $+\hbar$、$0$、$-\hbar$——\textbf{與 $\op{L}_z$ 完全一樣}（用 python 數值驗算過）。
+
+\textbf{意義}：這完全合理，因為空間中沒有特殊方向，沿 $x$ 量和沿 $z$ 量應該有相同的可能結果。
+但 $\op{L}_x$ 的本徵向量和 $\op{L}_z$ 的不同：處在 $\ket{1,1}$（$L_z = \hbar$ 確定）的粒子去量 $L_x$，
+會以一定機率得到 $\hbar$、$0$、$-\hbar$ 中的某一個——$L_x$ 在這個狀態中是不確定的。
+\end{solution}
+\end{example}
+
+\begin{example}[測量 $L_z$ 的機率與期望值]
+一個粒子的角向狀態是 $\psi = \frac{1}{\sqrt3}Y_1^1 + \sqrt{\frac{2}{3}}\,Y_1^{-1}$。
+(a) 測量 $L^2$ 會得到什麼？(b) 測量 $L_z$ 可能得到哪些值、機率各多少？(c) 求 $\ev{L_z}$。
+
+\begin{solution}
+(a) 兩個成分都是 $l = 1$，所以 $\psi$ 本身就是 $\op{L}^2$ 的本徵函數：$L^2 = 1\cdot2\cdot\hbar^2 = 2\hbar^2$，\textbf{確定}，機率 1。
+
+(b) 依第 7 章的公設，測量結果是本徵值，機率是係數的絕對值平方：
+$L_z = +\hbar$ 的機率 $\left|\frac{1}{\sqrt3}\right|^2 = \frac13$；$L_z = -\hbar$ 的機率 $\left|\sqrt{\frac23}\right|^2 = \frac23$。
+檢查：$\frac13 + \frac23 = 1$ $\checkmark$。$L_z = 0$ 的機率為 0（$\psi$ 中沒有 $Y_1^0$）。
+
+(c) $\ev{L_z} = \frac13(+\hbar) + \frac23(-\hbar) = -\frac{\hbar}{3}$。
+注意期望值 $-\frac{\hbar}{3}$ \textbf{不是}任何一次測量可能得到的值；它是大量相同粒子測量結果的平均。
+\end{solution}
+\end{example}
+
+\begin{physmeaning}[物理意義：只靠對易關係就決定了一切]
+\textbf{1. 代數的力量。}本節完全沒有解任何微分方程，只用了 $\comm{\op{L}_x}{\op{L}_y} = \ii\hbar\op{L}_z$ 這組對易關係，
+就推出了 $L^2$ 與 $L_z$ 的所有可能值。這表示：\textbf{任何}滿足這組關係的量，都必然以同樣的方式量子化——
+不管它是電子繞核的運動、分子的轉動、電子的自旋，還是原子核的自旋。
+
+\textbf{2. 半整數的預言。}推導自然地給出了 $l = \frac12, \frac32, \ldots$ 的可能性。歷史上，電子自旋（$\frac12$）是實驗先發現的（第 11 章），
+但這個推導告訴我們：自然界「允許」這種角動量存在，而且它不可能來自粒子在空間中繞圈。
+
+\textbf{3. 應用。}原子光譜中的 s、p、d、f 殼層；原子核與基本粒子依角動量分類；
+核磁共振與 MRI 利用原子核自旋（半整數角動量）在磁場中的能階；量子電腦的量子位元，本質上就是一個 $l = \frac12$ 的角動量。
+\end{physmeaning}
+
+\begin{simplebox}
+想像一座固定高度的梯子（高度由 $l$ 決定）。你可以在梯子上爬上爬下（$\op{L}_\pm$），每格高度都是 $\hbar$，
+但你永遠爬不出梯子的頂端，也掉不出底端。梯子的總格數是 $2l+1$。
+量子力學告訴我們：角動量就像站在這種梯子上——大小固定，但在 $z$ 方向的「高度」只能停在一格一格的橫檔上。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{向量模型：角動量為什麼不能完全指向 $z$ 軸}
+\label{sec:c9-vector-model}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節得到兩個看似矛盾的結果：角動量的大小是 $\sqrt{l(l+1)}\,\hbar$，但它在 $z$ 方向的分量最大只能到 $l\hbar$。
+例如 $l = 1$ 時，大小是 $\sqrt{2}\hbar \approx 1.41\hbar$，$z$ 分量最多 $\hbar$。
+\textbf{為什麼分量永遠追不上大小？能不能畫一張圖來理解這些量子化的角動量？}
+\end{bridge}
+
+\subsection{分量追不上大小}
+
+設想角動量\textbf{真的}完全指向 $+z$ 方向。那麼 $L_x = L_y = 0$ 且 $L_z = |\vec{L}|$——三個分量\textbf{全部確定}。
+但 \S\ref{sec:c9-operators} 的對易關係說：只要 $\ev{L_z} \ne 0$，$L_x$ 與 $L_y$ 就不可能同時確定。
+所以\textbf{角動量不可能恰好指向 $z$ 軸}，必定還有一部分「散落」在 $xy$ 平面上。這部分的大小平方是
+\begin{equation}\label{eq:c9-perp}
+  \ev{L_x^2} + \ev{L_y^2} = \ev{L^2} - \ev{L_z^2} = \left[l(l+1) - m^2\right]\hbar^2 .
+\end{equation}
+\begin{symlist}
+\ev{L_x^2}+\ev{L_y^2} & 角動量「垂直於 $z$ 軸」那部分的平方的平均值 \\
+l(l+1) - m^2 & 即使 $m = l$（最大），仍等於 $l > 0$，永遠不為零（除非 $l = 0$） \\
+\end{symlist}
+即使在 $m = l$ 的「最朝上」狀態，垂直部分仍然有 $l\hbar^2$，永遠不會消失。這就是 $|\vec{L}| > L_{z,\max}$ 的原因。
+
+\subsection{圓錐圖}
+
+人們用一張稱為\kw{向量模型}{vector model}的圖來視覺化這些結果（圖~\ref{fig:c9-vector-model}）：
+\begin{enumerate}
+  \item 畫一支長度為 $\sqrt{l(l+1)}\,\hbar$ 的箭頭代表 $\vec{L}$；
+  \item 它的 $z$ 分量只能是 $m\hbar$（$m = -l, \ldots, l$），所以箭頭頂端只能落在 $2l+1$ 個固定的高度上；
+  \item 在每個高度，$L_x$ 與 $L_y$ 是不確定的：箭頭「可能指向」以 $z$ 軸為中心的一個\textbf{圓錐}面上的任何方向。
+\end{enumerate}
+箭頭與 $z$ 軸的夾角 $\theta_m$ 由下式決定：
+\begin{equation}\label{eq:c9-cone-angle}
+  \cos\theta_m = \frac{L_z}{|\vec{L}|} = \frac{m}{\sqrt{l(l+1)}} .
+\end{equation}
+\begin{symlist}
+\theta_m & 向量模型中，第 $m$ 個圓錐的半頂角（箭頭與 $+z$ 軸的夾角） \\
+m & 磁量子數 \\
+\sqrt{l(l+1)} & 以 $\hbar$ 為單位的角動量大小 \\
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 左：l=2 的截面圖
+  \begin{scope}[scale=1.05]
+    \pgfmathsetmacro{\R}{sqrt(6)}
+    \draw[->, thick] (0,-3.0) -- (0,3.2) node[above] {$z$};
+    \draw[qmgray!60, dashed] (0,-\R) arc[start angle=-90, end angle=90, radius=\R];
+    \draw[qmgray!60, dashed] (0,-\R) arc[start angle=270, end angle=90, radius=\R];
+    \foreach \m in {-2,...,2} {
+      \pgfmathsetmacro{\xx}{sqrt(6-\m*\m)}
+      \draw[qmgray!50] (-3.0,\m) -- (3.0,\m);
+      \draw[->, very thick, qmblue] (0,0) -- (\xx,\m);
+      \draw[->, thick, qmblue!40, dashed] (0,0) -- (-\xx,\m);
+      \node[anchor=west, fill=white, inner sep=1pt] at (3.05,\m) {$m=\m$};
+    }
+    \fill (0,0) circle (1.5pt);
+    \draw[qmred, thick] (0,0.75) arc[start angle=90, end angle=35.26, radius=0.75];
+    \node[qmred] at (0.55,1.05) {$\theta_2$};
+    \node[anchor=north, align=center] at (0,-3.2) {$l = 2$：箭頭長 $\sqrt{6}\hbar \approx 2.45\hbar$\\頂端只能在 $z = -2\hbar, \ldots, 2\hbar$};
+  \end{scope}
+  % 右：l=1 的三維圓錐
+  \begin{scope}[xshift=9.3cm, scale=1.35]
+    \pgfmathsetmacro{\R}{sqrt(2)}
+    \draw[->, thick] (0,-2.0) -- (0,2.2) node[above] {$z$};
+    % m=+1 cone
+    \draw[qmteal, thick] (0,1) ellipse (1 and 0.28);
+    \draw[qmteal!60] (0,0) -- (-1,1);
+    \draw[qmteal!60] (0,0) -- (1,1);
+    \draw[->, very thick, qmteal] (0,0) -- (0.62,0.78);
+    \node[qmteal, anchor=west] at (1.1,1) {$m=+1$};
+    % m=0 disc
+    \draw[qmorange, thick] (0,0) ellipse (\R cm and 0.4cm);
+    \draw[->, very thick, qmorange] (0,0) -- (-1.1,-0.25);
+    \node[qmorange, anchor=west] at (1.45,0) {$m=0$};
+    % m=-1 cone
+    \draw[qmpurple, thick] (0,-1) ellipse (1 and 0.28);
+    \draw[qmpurple!60] (0,0) -- (-1,-1);
+    \draw[qmpurple!60] (0,0) -- (1,-1);
+    \draw[->, very thick, qmpurple] (0,0) -- (-0.45,-1.2);
+    \node[qmpurple, anchor=west] at (1.1,-1) {$m=-1$};
+    \node[anchor=north, align=center] at (0.2,-2.3) {$l = 1$：三個圓錐\\箭頭長 $\sqrt{2}\hbar$};
+  \end{scope}
+\end{tikzpicture}
+\caption{向量模型。左：$l = 2$ 的縱切面，五支實線箭頭（及其鏡像虛線）的長度都是 $\sqrt{6}\hbar$，但只能指向 5 個特定的「傾斜角」。
+右：$l = 1$ 的立體示意。在每個 $m$ 值，角動量「位於」一個圓錐面上的某處，但無法說出在圓錐上的哪一點（$L_x$、$L_y$ 不確定）。
+即使是最朝上的 $m = l$，箭頭仍與 $z$ 軸有夾角。}
+\label{fig:c9-vector-model}
+\end{figure}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$l$ & $|\vec{L}|$ & $m$ & $L_z$ & 夾角 $\theta_m$ \\
+\midrule
+1 & $\sqrt{2}\hbar$ & $1,\ 0,\ -1$ & $\hbar,\ 0,\ -\hbar$ & $45^\circ,\ 90^\circ,\ 135^\circ$ \\
+2 & $\sqrt{6}\hbar$ & $2,\ 1,\ 0,\ -1,\ -2$ & $2\hbar, \ldots, -2\hbar$ & $35.3^\circ,\ 65.9^\circ,\ 90^\circ,\ 114.1^\circ,\ 144.7^\circ$ \\
+3 & $\sqrt{12}\hbar$ & $3, \ldots, -3$ & $3\hbar, \ldots, -3\hbar$ & 最小 $30.0^\circ$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+（角度由式~\eqref{eq:c9-cone-angle} 用 python 算出，例如 $l = 2, m = 1$：$\cos\theta = \frac{1}{\sqrt6} \approx 0.408$，$\theta \approx 65.9^\circ$。）
+
+\subsection{圓錐上的 $L_x$、$L_y$：平均為零，但不是零}
+
+\paragraph{平均值。}$\op{L}_x = \frac{\op{L}_+ + \op{L}_-}{2}$。$\op{L}_+\ket{l,m}$ 正比於 $\ket{l,m+1}$，而不同 $m$ 的狀態互相正交（第 6 章：厄米算符不同本徵值的本徵向量正交），所以
+\[
+  \ev{L_x} = \frac{1}{2}\left(\matel{l,m}{\op{L}_+}{l,m} + \matel{l,m}{\op{L}_-}{l,m}\right) = \frac12(0 + 0) = 0 .
+\]
+\begin{symlist}
+\matel{l,m}{\op{L}_+}{l,m} & $\ket{l,m}$ 與 $\ket{l,m+1}$ 的內積倍數，因正交而為 0 \\
+\end{symlist}
+同理 $\ev{L_y} = 0$。在圓錐圖中，這對應「箭頭在圓錐上各個方向的可能性相同，平均起來水平分量抵消」。
+
+\paragraph{平方的平均值。}$z$ 軸周圍沒有特殊方向，所以 $\ev{L_x^2} = \ev{L_y^2}$。由式~\eqref{eq:c9-perp}：
+\begin{equation}\label{eq:c9-Lx2}
+  \ev{L_x^2} = \ev{L_y^2} = \frac{l(l+1) - m^2}{2}\,\hbar^2 .
+\end{equation}
+\begin{symlist}
+\ev{L_x^2} & $L_x$ 平方的期望值；因為 $\ev{L_x} = 0$，它就是 $L_x$ 的變異數 $\sigma_{L_x}^2$ \\
+\end{symlist}
+
+\begin{example}[檢驗不確定性原理]
+在 $\ket{l, m}$ 狀態中，驗證 $\sigma_{L_x}\sigma_{L_y} \ge \frac{\hbar}{2}|\ev{L_z}|$，並找出什麼時候等號成立。
+
+\begin{solution}
+由式~\eqref{eq:c9-Lx2}，$\sigma_{L_x} = \sigma_{L_y} = \hbar\sqrt{\frac{l(l+1)-m^2}{2}}$，所以左邊
+$\sigma_{L_x}\sigma_{L_y} = \frac{l(l+1) - m^2}{2}\hbar^2$。右邊 $\frac{\hbar}{2}|m\hbar| = \frac{|m|}{2}\hbar^2$。不等式變成
+\[
+  l(l+1) - m^2 \ge |m| .
+\]
+因為 $|m| \le l$，左邊 $\ge l(l+1) - l^2 = l \ge |m|$，不等式成立。等號在 $|m| = l$ 時成立（$l(l+1) - l^2 = l$）：
+\textbf{最朝上（或朝下）的狀態，正好是 $L_x$、$L_y$「模糊得最少」的狀態}，已經達到不確定性原理允許的極限。
+\end{solution}
+\end{example}
+
+\subsection{古典極限：大 $l$ 時圓錐幾乎變成一條線}
+
+最小夾角 $\theta_l$ 滿足 $\cos\theta_l = \frac{l}{\sqrt{l(l+1)}} = \sqrt{\frac{l}{l+1}}$。$l$ 越大，這個比值越接近 1，夾角越小：
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth, height=6cm, xmin=0, xmax=50, ymin=0, ymax=50,
+  xlabel={角量子數 $l$}, ylabel={最小夾角 $\theta_l$（度）}, axis lines=left, grid=major, grid style={gray!20},
+  samples at={1,2,...,50}, only marks, mark size=1.4pt]
+\addplot[qmblue] {acos(sqrt(x/(x+1)))};
+\node[anchor=west, font=\small, text=qmred] (a) at (axis cs:8,42) {$l=1$：$45^\circ$};
+\draw[->, qmred] (a.west) -- (axis cs:1.3,45);
+\node[anchor=west, font=\small, text=qmred] (b) at (axis cs:15,28) {$l=10$：$17.5^\circ$};
+\draw[->, qmred] (b.west) -- (axis cs:10.3,18.5);
+\node[anchor=west, font=\small, text=qmred] (c) at (axis cs:30,17) {$l=50$：$8.0^\circ$};
+\draw[->, qmred] (c.south) -- (axis cs:49.5,8.8);
+\end{axis}
+\end{tikzpicture}
+\caption{向量模型中「最朝上」狀態的圓錐半頂角 $\theta_l$ 隨 $l$ 的變化。$l$ 越大，角動量越能「對準」$z$ 軸。
+大 $l$ 時 $\theta_l \approx \frac{1}{\sqrt{l}}$（弧度）。}
+\label{fig:c9-classical-limit}
+\end{figure}
+
+地球繞太陽的 $l \approx \num{2.5e74}$（\S\ref{sec:c9-classical-L} 的概念卡），所以 $\theta_l \approx \frac{1}{\sqrt{\num{2.5e74}}} \approx \SI{6e-38}{rad}$——
+完全無法察覺。相鄰兩個 $m$ 的差距 $\hbar$ 相對於 $L$ 也只有 $10^{-74}$。宏觀物體的角動量看起來可以指向任何方向、大小可以連續變化，
+這就是\kw{對應原理}{correspondence principle}（第 8 章）：量子數很大時，量子結果回到古典結果。
+
+\begin{keyidea}[小心一個常見的誤解：箭頭真的在圓錐上「轉圈」嗎？]
+向量模型的圓錐常被畫成「箭頭繞著 $z$ 軸\textbf{旋進}」，但在沒有外力矩的 $\ket{l,m}$ 定態中，所有可觀測的機率分布都\textbf{不隨時間變化}（它是定態！），
+並沒有任何東西在轉動。圓錐只是一張\textbf{幫助記憶的圖}：它同時表達了「大小確定」「$z$ 分量確定」「$x$、$y$ 分量不確定且平均為零」三件事。
+（當原子處在磁場中時，確實會出現與旋進對應的物理現象——第 11 章的拉莫爾旋進——但那是另一回事。）
+\end{keyidea}
+
+\begin{simplebox}
+想像一根長度固定的指揮棒，規定它的「高度」（$z$ 分量）只能停在幾個固定的刻度上。
+量子力學還加了一條怪規則：一旦知道高度，就\textbf{不能}知道它往東西南北哪邊傾斜。
+你只能說「它斜斜地站在一個圓錐上的某處」。而且指揮棒\textbf{不准完全直立}——
+因為完全直立就等於同時知道了三個方向，這被量子力學禁止了。
+\end{simplebox}
+
+\begin{physmeaning}[物理意義：空間方向也被量子化了]
+\textbf{1. 「方向」只能取分立的值。}在古典物理中，陀螺的轉軸可以指向任何方向。
+在量子力學中，相對於一個選定的軸（例如外加磁場的方向），角動量只能有 $2l+1$ 種傾斜方式。
+這稱為\kw{空間量子化}{space quantization}，\S\ref{sec:c9-applications} 會看到它的實驗證據。
+
+\textbf{2. 為什麼我們感覺不到？}因為日常物體的 $l$ 大得驚人，允許的方向密密麻麻、夾角小到 $10^{-37}$ 弧度，看起來就是連續的。
+
+\textbf{3. 應用。}原子鐘、雷射冷卻、磁振造影都要精確控制原子在不同 $m$ 狀態之間的躍遷；
+化學中的「軌域有幾種方向」（例如 p 軌域有 3 個、d 軌域有 5 個）就是 $2l+1$ 的直接結果。
+\end{physmeaning}
+
+% ------------------------------------------------------------
+\clearpage
+\section{球諧函數：角動量本徵函數的形狀}
+\label{sec:c9-harmonics}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+前兩節只用代數就知道了 $L^2$ 與 $L_z$ 的所有可能值，但還沒看到對應的波函數。
+\textbf{$Y_l^m(\theta,\phi)$ 到底是什麼函數？它們長什麼樣子？化學課本上啞鈴形的 p 軌域、四葉草形的 d 軌域，是從哪裡來的？}
+\end{bridge}
+
+\subsection{分離 $\theta$ 與 $\phi$}
+
+$Y_l^m$ 必須是 $\op{L}_z$ 的本徵函數，而 \S\ref{sec:c9-operators} 已經解出：對 $\phi$ 的依賴只能是 $\ee^{\ii m\phi}$。所以
+\begin{equation}\label{eq:c9-Y-sep}
+  Y_l^m(\theta,\phi) = N_{lm}\,P_l^m(\cos\theta)\,\ee^{\ii m\phi}.
+\end{equation}
+\begin{symlist}
+Y_l^m & \kw{球諧函數}{spherical harmonic}：角動量量子數為 $l$、$m$ 的角向波函數 \\
+N_{lm} & 歸一化常數 \\
+P_l^m(\cos\theta) & 只依賴 $\theta$ 的部分，稱為\kw{連帶勒讓德函數}{associated Legendre function}；它是 $\cos\theta$ 與 $\sin\theta$ 的多項式 \\
+\ee^{\ii m\phi} & 依賴 $\phi$ 的部分，決定 $L_z = m\hbar$ \\
+\end{symlist}
+「球諧」的名字來自：它們是球面上的「和聲」——就像吉他弦上的駐波（基音、泛音）是線段上的振動模式，
+$Y_l^m$ 是\textbf{球面}上的振動模式。$l$ 越大，球面上的「波紋」越多。
+
+\subsection{（選讀）用升降算符直接求出 $Y_l^l$ 與 $Y_1^0$}
+
+這一小節示範：連 $\theta$ 的函數都可以用階梯算符「算出來」，不必解微分方程。跳過不影響後面的閱讀。
+在球座標中（計算方法同 $\op{L}_z$，此處只列結果）：
+\begin{equation}\label{eq:c9-Lpm-sph}
+  \op{L}_\pm = \hbar\,\ee^{\pm\ii\phi}\left(\pm\pdv{}{\theta} + \ii\cot\theta\pdv{}{\phi}\right).
+\end{equation}
+\begin{symlist}
+\cot\theta & $= \frac{\cos\theta}{\sin\theta}$，餘切函數 \\
+\ee^{\pm\ii\phi} & 這個因子讓 $\op{L}_\pm$ 把 $m$ 增加或減少 1 \\
+\end{symlist}
+
+\paragraph{梯子的頂端 $Y_l^l$。}設 $Y_l^l = f(\theta)\,\ee^{\ii l\phi}$。梯子頂端滿足 $\op{L}_+ Y_l^l = 0$：
+\[
+  \hbar\,\ee^{\ii\phi}\left(f'(\theta)\,\ee^{\ii l\phi} + \ii\cot\theta\cdot(\ii l)\,f\,\ee^{\ii l\phi}\right) = 0
+  \quad\Longrightarrow\quad f' = l\cot\theta\, f .
+\]
+\begin{symlist}
+f(\theta) & $Y_l^l$ 中只依賴 $\theta$ 的部分；$f'$ 為其導數 \\
+\end{symlist}
+試試 $f = \sin^l\theta$：$f' = l\sin^{l-1}\theta\cos\theta = l\frac{\cos\theta}{\sin\theta}\sin^l\theta = l\cot\theta\,f$ $\checkmark$。所以
+\[
+  Y_l^l \propto \sin^l\theta\;\ee^{\ii l\phi}.
+\]
+\begin{symlist}
+\propto & 「正比於」，省略歸一化常數 \\
+\end{symlist}
+$l = 1$：$Y_1^1 \propto \sin\theta\,\ee^{\ii\phi}$。
+
+\paragraph{往下走一格得到 $Y_1^0$。}用 $\op{L}_-$ 作用在 $\sin\theta\,\ee^{\ii\phi}$ 上：
+\[
+  \op{L}_-\left(\sin\theta\,\ee^{\ii\phi}\right)
+  = \hbar\,\ee^{-\ii\phi}\left(-\cos\theta\,\ee^{\ii\phi} + \ii\cot\theta\cdot\ii\sin\theta\,\ee^{\ii\phi}\right)
+  = \hbar\left(-\cos\theta - \cos\theta\right) = -2\hbar\cos\theta .
+\]
+\begin{symlist}
+\op{L}_- & 降算符的球座標形式（式~\eqref{eq:c9-Lpm-sph}） \\
+\end{symlist}
+所以 $Y_1^0 \propto \cos\theta$——完全不需要解微分方程！再往下一格就會得到 $Y_1^{-1} \propto \sin\theta\,\ee^{-\ii\phi}$。
+
+\subsection{前幾個球諧函數}
+
+\begin{keyidea}[$l = 0, 1, 2$ 的球諧函數]
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}lll@{}}
+$l=0$： & $Y_0^0 = \sqrt{\dfrac{1}{4\pi}}$ & （s） \\
+$l=1$： & $Y_1^0 = \sqrt{\dfrac{3}{4\pi}}\cos\theta$, & $Y_1^{\pm1} = \mp\sqrt{\dfrac{3}{8\pi}}\sin\theta\,\ee^{\pm\ii\phi}$ \quad（p）\\
+$l=2$： & $Y_2^0 = \sqrt{\dfrac{5}{16\pi}}\left(3\cos^2\theta - 1\right)$, & $Y_2^{\pm1} = \mp\sqrt{\dfrac{15}{8\pi}}\sin\theta\cos\theta\,\ee^{\pm\ii\phi}$ \\
+ & $Y_2^{\pm2} = \sqrt{\dfrac{15}{32\pi}}\sin^2\theta\,\ee^{\pm2\ii\phi}$ & \quad（d） \\
+\end{tabular}
+\begin{symlist}
+\theta,\ \phi & 球座標的極角與方位角 \\
+\sqrt{\frac{1}{4\pi}},\ \ldots & 歸一化常數：使 $\int|Y_l^m|^2\,\dd\Omega = 1$ \\
+\mp & 與 $\pm$ 對應取用：$Y_1^{+1}$ 前面是負號，$Y_1^{-1}$ 前面是正號；這個正負號是國際通用的約定（稱為 Condon--Shortley 相位），不影響任何機率 \\
+\end{symlist}
+\end{keyidea}
+
+\paragraph{讀這張表的幾個重點。}
+\begin{itemize}
+  \item $Y_0^0$ 是常數：$l = 0$ 的狀態在各方向都一樣，是一個完美的\textbf{球}。
+  \item $m = 0$ 的函數不含 $\phi$，只依賴 $\cos\theta$ 的多項式（稱為\kw{勒讓德多項式}{Legendre polynomial} $P_l$：$P_0 = 1$、$P_1 = \cos\theta$、$P_2 = \frac{3\cos^2\theta - 1}{2}$）。
+  \item $|m| = l$ 的函數正比於 $\sin^l\theta$：在兩極（$\theta = 0, \pi$）為零，在赤道最大——角動量「最朝上」的狀態，粒子集中在赤道附近繞 $z$ 軸轉。
+  \item 所有的 $|Y_l^m|^2$ 都\textbf{不依賴 $\phi$}（因為 $|\ee^{\ii m\phi}|^2 = 1$），所以機率分布對 $z$ 軸是旋轉對稱的。
+\end{itemize}
+
+\subsection{歸一化與正交}
+
+在球面上積分時，小面積元素是 $\dd\Omega = \sin\theta\,\dd\theta\,\dd\phi$（\S\ref{sec:c9-spherical}）。球諧函數滿足
+\begin{equation}\label{eq:c9-Y-ortho}
+  \int_0^{2\pi}\!\!\int_0^{\pi} \left(Y_l^m\right)^* Y_{l'}^{m'}\,\sin\theta\,\dd\theta\,\dd\phi = \delta_{ll'}\,\delta_{mm'} .
+\end{equation}
+\begin{symlist}
+(Y_l^m)^* & $Y_l^m$ 的複數共軛（第 2 章），把 $\ii$ 換成 $-\ii$ \\
+\delta_{ll'} & \kw{克羅內克 δ}{Kronecker delta}：$l = l'$ 時為 1，否則為 0 \\
+\sin\theta\,\dd\theta\,\dd\phi & 球面上的小面積 $\dd\Omega$ \\
+\end{symlist}
+意思是：每個 $Y_l^m$ 的「長度」是 1（歸一化），不同的 $Y_l^m$ 互相「垂直」（正交）——與第 6 章「函數也是向量」的觀點完全一致。
+
+\begin{example}[驗證 $Y_1^0$ 的歸一化，以及它是 $\op{L}^2$ 的本徵函數]
+(a) 驗證 $\int|Y_1^0|^2\dd\Omega = 1$。(b) 用式~\eqref{eq:c9-L2-sph} 驗證 $\op{L}^2 Y_1^0 = 2\hbar^2 Y_1^0$。(c) 驗證 $Y_0^0$ 與 $Y_1^0$ 正交。
+
+\begin{solution}
+(a) $|Y_1^0|^2 = \frac{3}{4\pi}\cos^2\theta$。$\phi$ 積分給出 $2\pi$；$\theta$ 積分用代換 $u = \cos\theta$（$\dd u = -\sin\theta\,\dd\theta$，$\theta: 0\to\pi$ 對應 $u: 1\to-1$）：
+\[
+  \int_0^\pi\cos^2\theta\sin\theta\,\dd\theta = \int_{-1}^{1}u^2\,\dd u = \frac{2}{3}.
+\]
+所以 $\int|Y_1^0|^2\dd\Omega = \frac{3}{4\pi}\times\frac23\times2\pi = 1$ $\checkmark$。
+
+(b) $Y_1^0 \propto \cos\theta$ 不含 $\phi$，只需算 $\theta$ 的部分。$\pdv{}{\theta}\cos\theta = -\sin\theta$；乘以 $\sin\theta$ 得 $-\sin^2\theta$；
+再微分得 $-2\sin\theta\cos\theta$；除以 $\sin\theta$ 得 $-2\cos\theta$。所以 $\Lambda\cos\theta = -2\cos\theta$，
+\[
+  \op{L}^2 Y_1^0 = -\hbar^2\Lambda Y_1^0 = 2\hbar^2\,Y_1^0 = 1(1+1)\hbar^2\,Y_1^0 . \checkmark
+\]
+
+(c) $\int Y_0^0 Y_1^0\,\dd\Omega \propto \int_0^\pi\cos\theta\sin\theta\,\dd\theta = \int_{-1}^1 u\,\dd u = 0$ $\checkmark$。
+直觀地說：$\cos\theta$ 在北半球為正、南半球為負，和常數相乘後正負剛好抵消。
+\end{solution}
+\end{example}
+
+\subsection{球諧函數的形狀}
+
+要「看見」$Y_l^m$，常用的方法是畫\kw{極座標圖}{polar plot}：在每個方向 $(\theta,\phi)$，從原點沿該方向走出一段距離，長度等於 $|Y_l^m(\theta,\phi)|$。
+所得的曲面在某個方向越「凸出」，代表粒子越可能出現在那個方向。因為 $|Y_l^m|$ 不依賴 $\phi$，只需畫出含 $z$ 軸的一個切面，再繞 $z$ 軸轉一圈就得到立體形狀。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, scale=0.95]
+  \def\s{2.5}
+  % 巨集：畫一個極座標圖
+  \newcommand{\cNinepolar}[4]{% xshift, yshift, expression r(\t), label
+    \begin{scope}[xshift=#1 cm, yshift=#2 cm]
+      \draw[qmgray!60, ->] (0,-1.7) -- (0,1.85) node[above, font=\scriptsize] {$z$};
+      \draw[qmgray!40] (-1.7,0) -- (1.7,0);
+      \fill[qmblue!25, draw=qmblue, thick, domain=0:360, samples=181, smooth, variable=\t]
+        plot ({\s*(#3)*sin(\t)},{\s*(#3)*cos(\t)}) -- cycle;
+      \node[anchor=north] at (0,-1.8) {#4};
+    \end{scope}}
+  \cNinepolar{0}{0}{0.2821}{$l=0,\ m=0$（s）}
+  \cNinepolar{4.3}{0}{0.4886*abs(cos(\t))}{$l=1,\ m=0$}
+  \cNinepolar{8.6}{0}{0.3455*abs(sin(\t))}{$l=1,\ m=\pm1$}
+  \cNinepolar{0}{-4.6}{0.3154*abs(3*cos(\t)^2-1)}{$l=2,\ m=0$}
+  \cNinepolar{4.3}{-4.6}{0.7725*abs(sin(\t)*cos(\t))}{$l=2,\ m=\pm1$}
+  \cNinepolar{8.6}{-4.6}{0.3863*sin(\t)^2}{$l=2,\ m=\pm2$}
+\end{tikzpicture}
+\caption{球諧函數大小 $|Y_l^m|$ 的極座標切面圖（含 $z$ 軸的平面；把圖形繞 $z$ 軸轉一圈得到立體形狀）。
+$m = 0$ 時沿 $z$ 軸伸長；$|m| = l$ 時集中在赤道（$xy$ 平面）附近，立體上是一個「甜甜圈」。
+所有圖使用相同的比例尺。}
+\label{fig:c9-Y-polar}
+\end{figure}
+
+\paragraph{怎麼讀圖~\ref{fig:c9-Y-polar}？}
+\begin{itemize}
+  \item \textbf{$l = 0$}：圓形（立體是球），沒有任何偏好的方向。
+  \item \textbf{$l = 1, m = 0$}：上下兩個球形的瓣，沿 $z$ 軸伸展，赤道面上為零——這是一個\kw{節面}{nodal plane}（機率為零的平面）。
+  \item \textbf{$l = 1, m = \pm1$}：切面上是左右兩個瓣，繞 $z$ 軸轉一圈變成\textbf{甜甜圈}，$z$ 軸上為零。
+  \item \textbf{$l = 2, m = 0$}：沿 $z$ 軸的兩個大瓣，加上赤道附近的一圈「裙子」。節線出現在 $3\cos^2\theta = 1$，即 $\theta \approx 54.7^\circ$ 與 $125.3^\circ$ 的兩個圓錐上。
+  \item \textbf{一般規律}：$Y_l^m$ 在球面上恰有 $l$ 條\textbf{節線}（值為零的曲線）。$l$ 越大，形狀越複雜，就像弦的泛音越高、波節越多。
+\end{itemize}
+
+\subsection{化學中的軌域形狀：實數組合}
+
+化學課本上的 p$_x$、p$_y$、p$_z$ 軌域，並不是 $Y_1^{1}$、$Y_1^0$、$Y_1^{-1}$ 本身，而是它們的\textbf{實數組合}。
+因為 $Y_1^{\pm1}$ 簡併（能量相同），它們的任何線性組合仍然是同一能量的解。用歐拉公式 $\ee^{\ii\phi} + \ee^{-\ii\phi} = 2\cos\phi$：
+\begin{equation}\label{eq:c9-real-p}
+\begin{aligned}
+  \mathrm{p}_z &= Y_1^0 = \sqrt{\frac{3}{4\pi}}\cos\theta = \sqrt{\frac{3}{4\pi}}\,\frac{z}{r},\\
+  \mathrm{p}_x &= \frac{Y_1^{-1} - Y_1^{1}}{\sqrt{2}} = \sqrt{\frac{3}{4\pi}}\sin\theta\cos\phi = \sqrt{\frac{3}{4\pi}}\,\frac{x}{r},\\
+  \mathrm{p}_y &= \ii\,\frac{Y_1^{-1} + Y_1^{1}}{\sqrt{2}} = \sqrt{\frac{3}{4\pi}}\sin\theta\sin\phi = \sqrt{\frac{3}{4\pi}}\,\frac{y}{r}.
+\end{aligned}
+\end{equation}
+\begin{symlist}
+\mathrm{p}_x,\ \mathrm{p}_y,\ \mathrm{p}_z & 化學中常用的三個實數 p 軌域的角向部分 \\
+\frac{x}{r},\ \frac{y}{r},\ \frac{z}{r} & 由 $x = r\sin\theta\cos\phi$ 等換算而來；名字中的下標就是這麼來的 \\
+\end{symlist}
+驗算 p$_x$：
+\[
+  Y_1^{-1} - Y_1^1 = \sqrt{\frac{3}{8\pi}}\sin\theta\left(\ee^{-\ii\phi} + \ee^{\ii\phi}\right) = 2\sqrt{\frac{3}{8\pi}}\sin\theta\cos\phi ,
+\]
+\begin{symlist}
+\ee^{-\ii\phi}+\ee^{\ii\phi} & 由歐拉公式等於 $2\cos\phi$ \\
+\end{symlist}
+除以 $\sqrt2$ 得 $\sqrt{\frac{3}{4\pi}}\sin\theta\cos\phi$ $\checkmark$。
+三個 p 軌域形狀完全相同，只是分別沿 $x$、$y$、$z$ 軸伸展。代價是：p$_x$ 與 p$_y$ 不再有確定的 $L_z$（它們各是 $m = +1$ 與 $m = -1$ 的等量混合）。
+
+\begin{figure}[htbp]
+\centering
+\pgfplotsset{c9orb/.style={width=6.2cm, height=6.2cm, hide axis, view={115}{22}, axis equal image,
+  colormap={pm}{color=(qmorange) color=(white) color=(qmblue)}, point meta min=-1, point meta max=1,
+  title style={font=\small}}}
+\begin{tikzpicture}
+\begin{axis}[c9orb, title={p$_z$}]
+\addplot3[surf, z buffer=sort, samples=28, samples y=28, domain=0:180, y domain=0:360, faceted color=black!25, point meta={z*3}]
+  ({abs(cos(x))*sin(x)*cos(y)},{abs(cos(x))*sin(x)*sin(y)},{abs(cos(x))*cos(x)});
+\end{axis}
+\begin{axis}[c9orb, xshift=6.5cm, title={p$_x$}]
+\addplot3[surf, z buffer=sort, samples=28, samples y=28, domain=0:180, y domain=0:360, faceted color=black!25, point meta={x*3}]
+  ({abs(sin(x)*cos(y))*sin(x)*cos(y)},{abs(sin(x)*cos(y))*sin(x)*sin(y)},{abs(sin(x)*cos(y))*cos(x)});
+\end{axis}
+\begin{axis}[c9orb, yshift=-6.2cm, title={d$_{z^2}$（$l=2,m=0$）}]
+\addplot3[surf, z buffer=sort, samples=30, samples y=28, domain=0:180, y domain=0:360, faceted color=black!25, point meta={(2*z^2-x^2-y^2)*2}]
+  ({0.6*abs(3*cos(x)^2-1)*sin(x)*cos(y)},{0.6*abs(3*cos(x)^2-1)*sin(x)*sin(y)},{0.6*abs(3*cos(x)^2-1)*cos(x)});
+\end{axis}
+\begin{axis}[c9orb, xshift=6.5cm, yshift=-6.2cm, title={d$_{xy}$}]
+\addplot3[surf, z buffer=sort, samples=28, samples y=36, domain=0:180, y domain=0:360, faceted color=black!25, point meta={x*y*20}]
+  ({abs(sin(x)^2*sin(2*y))*sin(x)*cos(y)},{abs(sin(x)^2*sin(2*y))*sin(x)*sin(y)},{abs(sin(x)^2*sin(2*y))*cos(x)});
+\end{axis}
+\end{tikzpicture}
+\caption{實數軌域的立體極座標圖（每個方向的距離 $=$ 函數的絕對值）。藍色表示函數為正的瓣，橘色表示為負的瓣。
+p$_z$ 與 p$_x$ 是同樣的「啞鈴」，只是朝向不同；d$_{z^2}$ 是兩個瓣加一個環；d$_{xy}$ 是在 $xy$ 平面上的四葉草。}
+\label{fig:c9-orbitals-3d}
+\end{figure}
+
+\paragraph{為什麼叫 s、p、d、f？}這些字母來自 19 世紀末到 20 世紀初光譜學家對譜線外觀的描述：
+sharp（銳）、principal（主）、diffuse（漫）、fundamental（基）。後來才知道它們對應 $l = 0, 1, 2, 3$。
+$l = 4$ 之後就按字母順序接下去：g、h、\ldots
+
+\paragraph{宇稱。}把每一點換成它關於原點的對稱點（$\vec{r}\to-\vec{r}$，在球座標中是 $\theta\to\pi-\theta$、$\phi\to\phi+\pi$），
+$Y_l^m$ 會變成 $(-1)^l Y_l^m$。$l$ 為偶數（s、d）時函數不變，稱為\kw{偶宇稱}{even parity}；$l$ 為奇數（p、f）時變號，稱為奇宇稱。
+例如 p$_z \propto z$：上半瓣為正、下半瓣為負，正好反號。這個性質決定了原子吸收或放出光子時 $l$ 怎麼改變（\S\ref{sec:c9-applications} 的選擇定則）。
+
+\conceptcard{球諧函數}{spherical harmonics}
+{$Y_l^m(\theta,\phi)$ 是 $\op{L}^2$ 與 $\op{L}_z$ 的共同本徵函數，描述角動量確定的粒子「在各個方向出現的機率振幅」。
+ 它們構成球面上的一組完備正交基底：球面上\textbf{任何}函數都能寫成 $Y_l^m$ 的線性組合（就像傅立葉級數用 $\sin$、$\cos$ 展開，第 6 章）。}
+{$Y_0^0$ 是均勻的球；$Y_1^0 \propto \cos\theta$ 是沿 $z$ 軸的兩瓣；$Y_2^{\pm2} \propto \sin^2\theta\,\ee^{\pm2\ii\phi}$ 集中在赤道。
+ 氫原子的 2p 軌域的角向部分就是 $Y_1^m$，3d 軌域就是 $Y_2^m$。}
+{\textbf{化學}：分子的鍵角與形狀（例如水分子的彎曲、甲烷的正四面體）來自 s、p 軌域的組合（混成軌域）。
+ \textbf{宇宙學}：宇宙微波背景輻射的溫度起伏被展開成球諧函數，每個 $l$ 對應約 $\frac{180^\circ}{l}$ 的角度尺度；最強的「聲學峰」出現在 $l \approx 200$（約 $1^\circ$），由此推得宇宙在大尺度上幾乎是平坦的。
+ \textbf{地球科學}：地球的重力場與磁場都用球諧函數描述，衛星重力模型展開到上千階。
+ \textbf{電腦圖學與音響}：遊戲中用球諧函數快速計算環境光照；環繞音響的 Ambisonics 格式用球諧函數記錄各方向的聲音。}
+{球諧函數就是一顆\textbf{球的「泛音」}。敲一個鐘，它會以一些固定的「花樣」振動：最低的花樣整個鐘一起脹縮（$l = 0$），
+ 下一個花樣上半縮、下半脹（$l = 1$），再下一個花樣分成更多區塊（$l = 2$）……正如吉他弦的泛音，$l$ 越大，花樣越細。}
+
+\begin{physmeaning}[物理意義：軌域的形狀決定了化學]
+\textbf{1. 為什麼 p 軌域是「啞鈴」？}因為 $l = 1$ 的波函數在球面上必須有一條節線（$l$ 條節線），把球面切成正負兩半。
+形狀不是人為畫出來的，而是角動量量子化的必然結果。
+
+\textbf{2. 注意：$Y_l^m$ 只是角向部分。}完整的原子軌域是 $R(r)\,Y_l^m(\theta,\phi)$，徑向部分 $R(r)$ 決定它有多大、有幾層（第 10 章）。
+化學書上的軌域圖，是把兩者合起來畫的等機率面。
+
+\textbf{3. 現實中的例子與反例。}孤立原子的軌域非常接近這些理想形狀；但在分子或晶體中，周圍原子破壞了球對稱，
+軌域會變形、混合（例如碳的 sp$^3$ 混成讓甲烷成為正四面體，鍵角 $109.5^\circ$）。
+\end{physmeaning}
+
+% ------------------------------------------------------------
+\clearpage
+\section{應用：分子轉動光譜、空間量子化與自旋的伏筆}
+\label{sec:c9-applications}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+到這裡，我們已經有了角動量量子化的完整理論：$L^2 = l(l+1)\hbar^2$、$L_z = m\hbar$、波函數 $Y_l^m$。
+\textbf{在實驗室或大自然中，哪裡可以直接「看到」這些量子化的值？}本節介紹三個例子：
+分子轉動發出的微波（天文學家用它繪製銀河系的分子雲地圖）、原子在磁場中的能階分裂，以及一個會把我們帶到第 11 章的謎題。
+\end{bridge}
+
+\subsection{雙原子分子的轉動：剛性轉子}
+
+一個雙原子分子（例如一氧化碳 CO）可以想像成兩顆小球用一根輕桿連起來。它可以像啞鈴一樣繞質心轉動。
+如果轉動時鍵長不變，這個模型稱為\kw{剛性轉子}{rigid rotor}。
+
+\paragraph{轉動慣量與約化質量。}兩個質量 $m_1$、$m_2$ 相距 $r_0$，繞質心轉動的轉動慣量是
+\begin{equation}\label{eq:c9-I-diatomic}
+  I = \mu\,r_0^2,\qquad \mu = \frac{m_1m_2}{m_1 + m_2}.
+\end{equation}
+\begin{symlist}
+I & 分子的轉動慣量，單位 $\mathrm{kg\cdot m^2}$ \\
+r_0 & 兩原子核之間的距離（\kw{鍵長}{bond length}），單位 m \\
+\mu & \kw{約化質量}{reduced mass}（希臘字母 mu）：把「兩個物體互繞」等效成「一個質量 $\mu$ 的物體繞固定點轉」 \\
+m_1,\ m_2 & 兩個原子的質量 \\
+\end{symlist}
+\textbf{為什麼是這個組合？}質心離 $m_1$ 的距離是 $\frac{m_2}{m_1+m_2}r_0$，離 $m_2$ 是 $\frac{m_1}{m_1+m_2}r_0$。
+兩者的轉動慣量相加：$m_1\left(\frac{m_2r_0}{m_1+m_2}\right)^2 + m_2\left(\frac{m_1r_0}{m_1+m_2}\right)^2 = \frac{m_1m_2(m_2+m_1)}{(m_1+m_2)^2}r_0^2 = \mu r_0^2$。
+若一個原子遠重於另一個（如 HCl），$\mu$ 就接近較輕的那個質量。
+
+\paragraph{量子化的轉動能量。}轉動動能是 $\frac{L^2}{2I}$（式~\eqref{eq:c9-Krot}）。量子力學中 $L^2$ 只能取 $l(l+1)\hbar^2$，所以
+
+\begin{keyidea}[剛性轉子的能階]
+\begin{equation}\label{eq:c9-rotor-E}
+  E_l = \frac{l(l+1)\hbar^2}{2I} = B\,l(l+1),\qquad B = \frac{\hbar^2}{2I},\qquad l = 0, 1, 2, \ldots
+\end{equation}
+\begin{symlist}
+E_l & 第 $l$ 個轉動能階的能量 \\
+B & \kw{轉動常數}{rotational constant}，單位 J（光譜學家也常以頻率 $\frac{B}{h}$ 或波數表示） \\
+l & 轉動量子數；化學與光譜學的書習慣寫成 $J$ \\
+\end{symlist}
+每個能階有 $2l+1$ 個狀態（$m = -l, \ldots, l$），簡併度 $2l+1$：沒有外場時，分子轉軸的「傾斜方式」不影響能量。
+\end{keyidea}
+
+能階不是等間距的：$E_0 = 0$、$E_1 = 2B$、$E_2 = 6B$、$E_3 = 12B$、$E_4 = 20B$……相鄰兩階的差是
+\begin{equation}\label{eq:c9-rotor-gap}
+  \Delta E = E_{l+1} - E_l = B\left[(l+1)(l+2) - l(l+1)\right] = 2B\,(l+1).
+\end{equation}
+\begin{symlist}
+\Delta E & 從 $l$ 升到 $l+1$ 所需的能量 \\
+2B(l+1) & 隨 $l$ 線性增加：$2B$、$4B$、$6B$、\ldots \\
+\end{symlist}
+
+\paragraph{選擇定則。}分子吸收或放出一個光子時，轉動量子數只能改變 $\pm1$：
+\begin{equation}\label{eq:c9-selection}
+  \Delta l = \pm 1 .
+\end{equation}
+\begin{symlist}
+\Delta l & 躍遷前後 $l$ 的改變量 \\
+\end{symlist}
+直觀原因：光子本身帶有 $\hbar$ 的角動量（第 11 章），被吸收時必須把這份角動量交給分子；
+另一個理由是宇稱——吸收光子要求宇稱改變，而 $Y_l^m$ 的宇稱是 $(-1)^l$，所以 $l$ 必須改變奇數。
+此外，分子必須有\textbf{電偶極矩}（正負電荷中心不重合）才能與光交互作用：CO、HCl 可以，但 H$_2$、N$_2$、O$_2$ 這種同核分子\textbf{沒有}轉動光譜。
+
+結合式~\eqref{eq:c9-rotor-gap} 與 \eqref{eq:c9-selection}：吸收譜線出現在
+\begin{equation}\label{eq:c9-rotor-lines}
+  \nu_{l\to l+1} = \frac{2B(l+1)}{h},\qquad l = 0, 1, 2, \ldots
+\end{equation}
+\begin{symlist}
+\nu_{l\to l+1} & 從 $l$ 躍遷到 $l+1$ 所吸收的光子頻率，單位 Hz \\
+h & 普朗克常數 \\
+\end{symlist}
+\textbf{轉動光譜是一排等間距的譜線}，間距 $\frac{2B}{h}$。量出間距就能得到 $B$，進而算出轉動慣量與鍵長。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, yscale=0.28]
+  \foreach \l in {0,...,5} {
+    \pgfmathsetmacro{\E}{\l*(\l+1)}
+    \pgfmathtruncatemacro{\g}{2*\l+1}
+    \draw[qmblue, line width=1.5pt] (0,\E) -- (5.2,\E);
+    \node[anchor=east] at (-0.1,\E) {$l = \l$};
+    \pgfmathtruncatemacro{\Ei}{\E}
+    \ifnum\Ei=0 \node[anchor=west] at (9.3,\E) {$E = 0$，$g = \g$};
+    \else \node[anchor=west] at (9.3,\E) {$E = \Ei B$，$g = \g$}; \fi
+  }
+  \foreach \l/\x in {0/0.6, 1/1.5, 2/2.4, 3/3.3, 4/4.2} {
+    \pgfmathsetmacro{\Ea}{\l*(\l+1)}
+    \pgfmathsetmacro{\Eb}{(\l+1)*(\l+2)}
+    \draw[->, qmred, thick] (\x,\Ea+0.3) -- (\x,\Eb-0.3);
+    \pgfmathtruncatemacro{\t}{2*(\l+1)}
+    \node[qmred, anchor=west, font=\scriptsize] at (\x,{(\Ea+\Eb)/2}) {$\t B$};
+  }
+  \draw[->] (-1.6,-0.5) -- (-1.6,32) node[above] {$E$};
+  \node[anchor=north, align=center] at (4.5,-1.5) {能階間距越來越大；紅色箭頭為允許的吸收（$\Delta l = +1$），\\吸收的能量依序是 $2B, 4B, 6B, \ldots$};
+\end{tikzpicture}
+\caption{剛性轉子的能階（$E_l = Bl(l+1)$）與允許的吸收躍遷。每個能階有 $2l+1$ 個簡併狀態。}
+\label{fig:c9-rotor-levels}
+\end{figure}
+
+\begin{example}[CO 分子的轉動光譜]
+一氧化碳 $^{12}$C$^{16}$O 的鍵長約 $r_0 = \SI{0.1131}{nm}$。碳-12 的質量是 \SI{12.000}{u}，氧-16 是 \SI{15.995}{u}（$\SI{1}{u} = \SI{1.6605e-27}{kg}$，原子質量單位）。
+(a) 求約化質量與轉動慣量。(b) 求轉動常數 $B$（以 J、eV 與 GHz 表示）。(c) 求 $l = 0\to1$ 躍遷吸收的頻率與波長。
+
+\begin{solution}
+\textbf{(a)}約化質量：
+\[
+\begin{aligned}
+  \mu &= \frac{(12.000)(15.995)}{12.000 + 15.995}\ \mathrm{u} = \frac{191.94}{27.995}\ \mathrm{u} \approx \SI{6.856}{u}\\
+  &= 6.856\times\SI{1.6605e-27}{kg} \approx \SI{1.1385e-26}{kg}.
+\end{aligned}
+\]
+轉動慣量：
+\[
+  I = \mu r_0^2 = (\num{1.1385e-26})(\num{0.1131e-9})^2\ \mathrm{kg\cdot m^2} \approx \SI{1.456e-46}{kg.m^2}.
+\]
+
+\textbf{(b)}轉動常數：
+\[
+  B = \frac{\hbar^2}{2I} = \frac{(\num{1.0546e-34})^2}{2(\num{1.456e-46})}\ \mathrm{J} \approx \SI{3.82e-23}{J}
+  = \frac{\num{3.82e-23}}{\num{1.602e-19}}\ \mathrm{eV} \approx \SI{2.38e-4}{eV}.
+\]
+換成頻率：$\frac{B}{h} = \frac{\num{3.82e-23}}{\num{6.626e-34}}\ \mathrm{Hz} \approx \SI{57.6}{GHz}$。
+
+\textbf{(c)}由式~\eqref{eq:c9-rotor-lines}，$l = 0\to1$：
+\[
+  \nu = \frac{2B}{h} \approx 2\times\SI{57.6}{GHz} \approx \SI{115.2}{GHz},\qquad
+  \lambda = \frac{c}{\nu} = \frac{\SI{3.00e8}{m.s^{-1}}}{\SI{1.152e11}{Hz}} \approx \SI{2.60}{mm}.
+\]
+這落在\textbf{微波}（毫米波）波段。實驗測得的 CO $l = 1\to0$ 譜線頻率是 \SI{115.271}{GHz}，與估算相差不到千分之一。
+下一條 $1\to2$ 在 $\frac{4B}{h} \approx \SI{230.5}{GHz}$、再下一條 $2\to3$ 在約 \SI{345.7}{GHz}——正好等間距。（數值已用 python 驗算。）
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\textwidth, height=6.6cm, xmin=0, xmax=1700, ymin=0, ymax=1.55,
+  xlabel={頻率 $\nu$（GHz）}, ylabel={相對吸收強度（示意）}, axis lines=left, ytick=\empty,
+  xtick={0,200,...,1600}, /pgf/number format/1000 sep={},
+  legend style={at={(0.01,0.99)}, anchor=north west, font=\small, draw=gray!50, fill=white}]
+\addplot[ycomb, qmblue, very thick] coordinates {(115.2,0.025) (230.5,0.097) (345.8,0.208) (461.0,0.347) (576.2,0.499) (691.5,0.649) (806.8,0.784) (922.0,0.891) (1037.2,0.965) (1152.5,1.000) (1267.8,0.997) (1383.0,0.960) (1498.2,0.895) (1613.5,0.810)};
+\addlegendentry{$T = \SI{300}{K}$（室溫）}
+\addplot[ycomb, qmorange, thick, mark=*, mark size=1.5pt] coordinates {(129.2,0.552) (244.5,1.000) (359.8,0.600) (475.0,0.167) (590.2,0.024)};
+\addlegendentry{$T = \SI{10}{K}$（分子雲）}
+\draw[<->, qmred, thick] (axis cs:1152.5,1.08) -- (axis cs:1267.8,1.08);
+\node[font=\small, text=qmred, anchor=south, align=center] at (axis cs:1210,1.1) {\ding{172} 間距 $\frac{2B}{h} \approx \SI{115}{GHz}$};
+\end{axis}
+\end{tikzpicture}
+\caption{CO 的轉動吸收光譜（示意）。藍線：室溫下，許多轉動能階都有分子佔據，出現一長排等間距譜線，強度先升後降（相對強度由波茲曼分布以 python 估算）；
+橘線（為了看清楚稍微右移）：在溫度約 \SI{10}{K} 的星際分子雲中，只有最低幾條線明顯。}
+\label{fig:c9-co-spectrum}
+\end{figure}
+
+\paragraph{怎麼讀圖~\ref{fig:c9-co-spectrum}？}\ding{172} 每條線的間距相同，這是剛性轉子 $E \propto l(l+1)$ 的指紋。
+強度先升後降：$l$ 小時，可以吸收的分子少（簡併度 $2l+1$ 小）；$l$ 大時，能量太高、熱運動很難把分子激發上去（第 1 章的波茲曼因子 $\ee^{-\frac{E}{k_BT}}$）。
+室溫下 $k_BT \approx \SI{0.026}{eV}$，約是 $B$ 的 100 倍，所以會有許多能階被佔據。
+
+\paragraph{為什麼電波天文學家熱愛 CO？}宇宙中最多的分子是 H$_2$，但它沒有電偶極矩，幾乎看不見。
+CO 是第二多的分子，而且它的第一個激發態只比基態高 $2B \approx \SI{4.8e-4}{eV}$，相當於溫度 $\frac{2B}{k_B} \approx \SI{5.5}{K}$。
+即使在只有 10 K 的冰冷分子雲中，碰撞也能把 CO 激發到 $l = 1$（用 python 計算，10 K 時約 43\% 的 CO 處在 $l = 1$），
+它回到基態時發出 \SI{115}{GHz} 的電波。天文學家因此用 CO 作為「追蹤劑」，繪製銀河系中孕育恆星的分子雲地圖；
+智利的 ALMA 等電波望遠鏡陣列，更能用它看到遙遠星系中的氣體。
+
+\begin{keyidea}[小心一個常見的誤解：微波爐是在「共振」水分子的轉動嗎？]
+常聽說「微波爐的頻率剛好等於水分子的共振頻率」。這\textbf{不正確}。
+\begin{itemize}
+  \item 家用微波爐使用 \SI{2.45}{GHz}；氣態水分子最低的轉動吸收線之一在約 \SI{22.2}{GHz}，其他更強的線在數百 GHz 以上，都不在 2.45 GHz。
+  \item \textbf{液態}水中，分子不停碰撞，根本沒有分立的轉動能階。微波的電場讓帶有電偶極矩的水分子試圖轉向、卻被鄰居拖住，
+        能量因此以「摩擦」的形式變成熱（稱為\kw{介電加熱}{dielectric heating}），在很寬的頻率範圍都有效。
+  \item 選 2.45 GHz 主要是法規（國際上保留給工業、科學與醫療用途的頻段）與穿透深度的折衷：頻率太高，微波只能加熱食物表面。
+\end{itemize}
+量子化的轉動能階，只在分子「能自由轉動」的\textbf{氣體}中才看得清楚。
+\end{keyidea}
+
+\conceptcard{轉動光譜}{rotational spectroscopy}
+{分子在量子化的轉動能階 $E_l = Bl(l+1)$ 之間躍遷時吸收或放出的電磁波，通常在微波與遠紅外波段。
+ 譜線近似等間距（間距 $\frac{2B}{h}$），由此可以精確量出分子的轉動慣量與鍵長。}
+{CO：$\frac{2B}{h} \approx \SI{115}{GHz}$（波長 2.6 mm）。HCl：$B$ 約為 CO 的 5.5 倍，譜線間距約 \SI{635}{GHz}（波長約 \SI{0.47}{mm}，遠紅外），
+ 因為氫原子很輕，轉動慣量小得多。}
+{\textbf{電波天文學}：星際空間中已經用轉動譜線辨認出兩百多種分子，包括胺基酸前驅物；
+ \textbf{大氣科學}：衛星用水蒸氣（\SI{22}{GHz}、\SI{183}{GHz}）與氧氣的微波譜線測量大氣溫度與濕度剖面，用於天氣預報；
+ \textbf{化學分析}：微波光譜能以極高精度區分不同的分子，甚至同一分子的不同同位素。}
+{就像一個旋轉木馬只准以幾種固定的轉速運轉：從一個轉速換到下一個，需要「繳交」剛好一份能量的光子；
+ 分子越重（轉動慣量越大），允許的轉速越密，繳交的光子能量越小、波長越長。}
+
+\subsection{空間量子化：原子在磁場中的分裂}
+
+\paragraph{繞圈的電子是一塊小磁鐵。}電子繞核運動就像一個電流環，而電流環會產生磁場，行為就像一塊小磁鐵（第 1 章的電磁學）。
+描述「磁鐵有多強、朝哪個方向」的量稱為\kw{磁矩}{magnetic moment} $\vec{\mu}$，單位 $\si{J.T^{-1}}$（焦耳每特斯拉）。
+用古典模型估計：電子（電荷 $-e$）以速率 $v$ 在半徑 $r$ 的圓上繞行，繞一圈的時間 $T = \frac{2\pi r}{v}$，等效電流 $I = \frac{e}{T} = \frac{ev}{2\pi r}$。
+電流環的磁矩大小是「電流 $\times$ 環面積」：
+\[
+  \mu = I\pi r^2 = \frac{ev}{2\pi r}\pi r^2 = \frac{evr}{2} = \frac{e}{2m_e}\,(m_evr) = \frac{e}{2m_e}\,L .
+\]
+\begin{symlist}
+I & 等效電流（此處 $I$ 是電流，不是轉動慣量） \\
+\end{symlist}
+因為電子帶負電，磁矩方向與角動量\textbf{相反}：
+\begin{equation}\label{eq:c9-mu-L}
+  \vec{\mu} = -\frac{e}{2m_e}\,\vec{L}.
+\end{equation}
+\begin{symlist}
+\vec{\mu} & 軌道磁矩（此處的 $\mu$ 是磁矩，與前面的約化質量無關；物理學的希臘字母不夠用，請依上下文分辨） \\
+e & 基本電荷 \\
+m_e & 電子質量 \\
+\vec{L} & 電子的軌道角動量 \\
+\end{symlist}
+這個比例關係在量子力學中依然成立。
+
+\paragraph{在磁場中的能量。}一塊磁鐵放進磁場 $\vec{B}$ 中，位能是 $U = -\vec{\mu}\cdot\vec{B}$（和指南針一樣，順著磁場時能量最低）。
+取磁場沿 $z$ 方向，$\vec{B} = B\hat{z}$：
+\begin{equation}\label{eq:c9-zeeman}
+  U = -\mu_zB = \frac{e}{2m_e}L_z B = \frac{e\hbar}{2m_e}\,m\,B = \mu_B\,m\,B .
+\end{equation}
+\begin{symlist}
+U & 原子在磁場中多出來的能量 \\
+B & 磁場強度，單位特斯拉 T（此處的 $B$ 是磁場，不是轉動常數） \\
+\mu_B & \kw{玻爾磁元}{Bohr magneton}：$\frac{e\hbar}{2m_e} \approx \SI{9.274e-24}{J.T^{-1}} \approx \SI{5.788e-5}{eV.T^{-1}}$ \\
+m & 磁量子數 \\
+\end{symlist}
+這就是 $m$ 被稱為「\textbf{磁}量子數」的原因：它決定了原子在磁場中的能量。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 無磁場
+  \draw[qmblue, line width=1.8pt] (0,2) -- (2.4,2);
+  \node[anchor=east] at (-0.1,2) {$l = 1$（p）};
+  \node[anchor=north] at (1.2,1.85) {3 個狀態簡併};
+  \draw[qmblue, line width=1.8pt] (0,-1) -- (2.4,-1);
+  \node[anchor=east] at (-0.1,-1) {$l = 0$（s）};
+  \node[anchor=north, align=center] at (1.2,-1.6) {無磁場};
+  % 有磁場
+  \draw[dashed, qmgray] (2.4,2) -- (5,3.1);
+  \draw[dashed, qmgray] (2.4,2) -- (5,2);
+  \draw[dashed, qmgray] (2.4,2) -- (5,0.9);
+  \draw[qmred, line width=1.8pt] (5,3.1) -- (7.4,3.1) node[right] {$m=+1$：$E_p + \mu_BB$};
+  \draw[qmred, line width=1.8pt] (5,2) -- (7.4,2) node[right] {$m=0$：$E_p$};
+  \draw[qmred, line width=1.8pt] (5,0.9) -- (7.4,0.9) node[right] {$m=-1$：$E_p - \mu_BB$};
+  \draw[qmred, line width=1.8pt] (5,-1) -- (7.4,-1) node[right] {$m = 0$};
+  \draw[dashed, qmgray] (2.4,-1) -- (5,-1);
+  \node[anchor=north, align=center] at (6.2,-1.6) {加上磁場 $B$\\（$z$ 方向）};
+  % 躍遷
+  \draw[->, qmteal, thick] (5.4,3.0) -- (5.4,-0.9);
+  \draw[->, qmteal, thick] (6.2,1.9) -- (6.2,-0.9);
+  \draw[->, qmteal, thick] (7.0,0.8) -- (7.0,-0.9);
+  \node[qmteal, anchor=north, align=center] at (10.4,-1.6) {一條譜線變成三條\\（正常塞曼效應）};
+\end{tikzpicture}
+\caption{空間量子化的能量後果：$l = 1$ 的三個 $m$ 狀態在磁場中分開，間距 $\mu_BB$。
+p $\to$ s 的躍遷因此由一條譜線分裂成三條。實際原子還要考慮自旋，分裂方式常更複雜（第 11、12 章）。}
+\label{fig:c9-zeeman}
+\end{figure}
+
+\begin{example}[塞曼分裂有多大？]
+在 \SI{1.0}{T} 的磁場中（醫院 MRI 的量級），(a) 相鄰 $m$ 能階的能量差是多少？(b) 對一條波長 \SI{500}{nm} 的譜線，波長會移動多少？
+
+\begin{solution}
+(a) $\Delta E = \mu_B B = \SI{5.788e-5}{eV.T^{-1}}\times\SI{1.0}{T} \approx \SI{5.8e-5}{eV}$，對應頻率 $\frac{\Delta E}{h} \approx \SI{14}{GHz}$。
+
+(b) 光子能量 $E = \frac{hc}{\lambda}$。能量改變一點點 $\Delta E$ 時，波長的改變量約為 $|\Delta\lambda| \approx \frac{\lambda^2}{hc}\Delta E$
+（對 $E = \frac{hc}{\lambda}$ 微分得 $\dd E = -\frac{hc}{\lambda^2}\dd\lambda$）：
+\[
+  |\Delta\lambda| \approx \frac{(\SI{500}{nm})^2\times\SI{5.8e-5}{eV}}{\SI{1240}{eV.nm}} \approx \SI{0.012}{nm}.
+\]
+只有波長的四萬分之一，需要高解析度的光譜儀才看得到。1896 年荷蘭物理學家\kw{塞曼}{Pieter Zeeman}首次觀察到這種分裂，
+它是「空間量子化」最早的證據之一。天文學家至今仍用它量測太陽黑子的磁場（約零點一到零點四特斯拉）。
+\end{solution}
+\end{example}
+
+\subsection{一個謎題：分成兩束的銀原子}
+
+1922 年，\kw{施特恩}{Otto Stern}與\kw{格拉赫}{Walther Gerlach}讓一束銀原子穿過一個\textbf{不均勻}的磁場。
+不均勻磁場會對磁矩施力，力的大小正比於 $\mu_z$，所以原子束會依 $m$ 值分成幾束（第 11 章會詳細分析這個實驗）。
+\begin{itemize}
+  \item \textbf{古典預期}：磁矩可以指向任何方向，$\mu_z$ 連續分布，屏幕上應該出現一整條\textbf{連續的帶子}。
+  \item \textbf{軌道角動量的預期}：$m$ 有 $2l+1$ 個值，所以應該分成 $2l+1$ 束——\textbf{奇數}束（1、3、5、\ldots）。
+  \item \textbf{實驗結果}：銀原子束清清楚楚地分成\textbf{兩}束。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \xs/\title/\type in {0/{古典預期}/0, 4.6/{軌道角動量 $l=1$}/1, 9.2/{實驗結果（銀原子）}/2} {
+    \begin{scope}[xshift=\xs cm]
+      \draw[thick, fill=qmgray!8] (0,-1.6) rectangle (3.2,1.6);
+      \ifnum\type=0
+        \fill[qmblue!60] (1.35,-1.2) rectangle (1.85,1.2);
+      \fi
+      \ifnum\type=1
+        \foreach \y in {-1,0,1} \fill[qmblue!70] (1.6,\y) ellipse (0.3 and 0.16);
+      \fi
+      \ifnum\type=2
+        \foreach \y in {-0.7,0.7} \fill[qmred!70] (1.6,\y) ellipse (0.3 and 0.16);
+      \fi
+      \node[anchor=north, align=center] at (1.6,-1.75) {\title};
+    \end{scope}
+  }
+  \node[anchor=north, align=center, font=\scriptsize] at (1.6,-2.35) {連續分布};
+  \node[anchor=north, align=center, font=\scriptsize] at (6.2,-2.35) {$2l+1 = 3$ 束（奇數）};
+  \node[anchor=north, align=center, font=\scriptsize] at (10.8,-2.35) {2 束！};
+\end{tikzpicture}
+\caption{施特恩—格拉赫實驗的屏幕（示意）。古典物理預期連續的帶子；軌道角動量只能給出奇數束；實際上銀原子分成兩束。}
+\label{fig:c9-sg}
+\end{figure}
+
+兩束意味著 $2l + 1 = 2$，也就是 $l = \frac12$。但 \S\ref{sec:c9-ladder} 證明了\textbf{軌道}角動量的 $l$ 必須是整數！
+更奇怪的是，銀原子最外層電子處在 $l = 0$ 的狀態，軌道角動量根本是零，應該完全不分裂。
+
+答案藏在 \S\ref{sec:c9-ladder} 的推導裡：對易關係本身允許 $l = \frac12$，只是「在空間中繞圈」的角動量不能取這個值。
+1925 年，烏倫貝克與古德斯密特提出：電子本身帶有一種\textbf{內稟}的角動量，大小對應 $s = \frac12$，只能取 $m_s = +\frac12$ 或 $-\frac12$ 兩個值——
+這就是\kw{自旋}{spin}。它不是電子真的在自轉（那樣算出的表面速度會超過光速），而是一種沒有古典對應的量子性質，
+但它遵守與軌道角動量\textbf{完全相同}的對易關係 $\comm{\op{S}_x}{\op{S}_y} = \ii\hbar\op{S}_z$。第 11 章將從這裡出發。
+
+\begin{physmeaning}[物理意義：本章的角動量理論在哪裡出現？]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+系統 & 用到的結果 & 實際應用 \\
+\midrule
+雙原子分子 & $E_l = Bl(l+1)$，選擇定則 $\Delta l = \pm1$ & 電波天文（CO 分子雲地圖）、大氣遙測、分子結構測定 \\
+原子中的電子 & $L^2 = l(l+1)\hbar^2$，$Y_l^m$ 的形狀 & 軌域形狀、化學鍵、週期表（第 10、11 章） \\
+原子在磁場中 & $L_z = m\hbar$，$U = \mu_BmB$ & 塞曼效應、太陽黑子磁場、原子鐘 \\
+電子、質子的自旋 & 同樣的對易關係，$l = \frac12$ & MRI、量子位元、自旋電子學（第 11 章） \\
+原子核 & 中心力＋角動量 & 核殼層模型、「魔數」 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{反例}：在晶體或分子內部，周圍的原子破壞了球對稱，角動量不再守恆，$Y_l^m$ 也不再是確定的能量本徵態——
+例如過渡金屬錯合物中 d 軌域的分裂（\S\ref{sec:c9-box} 物理意義中提過的晶體場分裂）。
+\end{physmeaning}
+
+\begin{think}
+(1) 一個 HCl 分子和一個 DCl 分子（D 是氘，質量約為氫的兩倍），哪一個的轉動譜線間距比較大？大約差幾倍？
+(2) 如果某原子在不均勻磁場中分成 5 束，它的角動量量子數是多少？
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c9-summary}
+% ------------------------------------------------------------
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{4.9cm} >{\raggedright\arraybackslash}p{6.0cm}@{}}
+\toprule
+主題 & 關鍵結果 & 帶來的新觀念 \\
+\midrule
+三維薛丁格方程 & $-\frac{\hbar^2}{2M}\nabla^2\psi + V\psi = E\psi$ & 唯一的改變是 $\frac{\dd^2}{\dd x^2}\to\nabla^2$；$|\psi|^2\dd V$ 是機率 \\
+三維盒子 & $E = E_0(n_x^2+n_y^2+n_z^2)$ & 每個方向一個量子數；對稱性帶來\textbf{簡併} \\
+球座標與中心力 & $\psi = R(r)\,Y(\theta,\phi)$ & 角向方程與位能無關，對所有中心力通用 \\
+古典角動量 & $\vec{L} = \vec{r}\times\vec{p}$，$\dv{\vec{L}}{t} = \vec{\tau}$ & 中心力 $\Rightarrow$ 角動量守恆 \\
+角動量算符 & $\comm{\op{L}_x}{\op{L}_y} = \ii\hbar\op{L}_z$，$\comm{\op{L}^2}{\op{L}_z} = 0$ & 三個分量不能同時確定；$L^2$ 與 $L_z$ 可以 \\
+階梯算符 & $L^2 = l(l+1)\hbar^2$，$L_z = m\hbar$，$|m|\le l$ & 梯子有頂有底；軌道 $l$ 為整數，半整數留給自旋 \\
+向量模型 & $\cos\theta_m = \frac{m}{\sqrt{l(l+1)}}$ & 角動量永遠不能完全指向 $z$ 軸；大 $l$ 回到古典 \\
+球諧函數 & $Y_l^m \propto P_l^m(\cos\theta)\,\ee^{\ii m\phi}$ & s、p、d 軌域的形狀；$l$ 條節線；宇稱 $(-1)^l$ \\
+應用 & $E_l = \frac{l(l+1)\hbar^2}{2I}$，$U = \mu_B mB$ & 分子轉動光譜、空間量子化、自旋的伏筆 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+整章的主線可以濃縮成一句話：\textbf{空間的轉動對稱性 $\Rightarrow$ 角動量守恆 $\Rightarrow$ 用 $(l, m)$ 標記狀態 $\Rightarrow$ $2l+1$ 重簡併與 $Y_l^m$ 的形狀。}
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm} >{\centering\arraybackslash}p{9.2cm}@{}}
+\toprule
+名稱 & 公式 \\
+\midrule
+拉普拉斯算符（直角） & $\nabla^2 = \pdvsq{}{x} + \pdvsq{}{y} + \pdvsq{}{z}$ \\
+三維盒子能階 & $E = \frac{\pi^2\hbar^2}{2M}\left(\frac{n_x^2}{L_x^2} + \frac{n_y^2}{L_y^2} + \frac{n_z^2}{L_z^2}\right)$ \\
+球座標 & $x = r\sin\theta\cos\phi$，$y = r\sin\theta\sin\phi$，$z = r\cos\theta$ \\
+體積元素 & $\dd V = r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi$ \\
+角動量 & $\vec{L} = \vec{r}\times\vec{p}$，$L_z = xp_y - yp_x$ \\
+$\op{L}_z$ 的球座標形式 & $\op{L}_z = -\ii\hbar\pdv{}{\phi}$ \\
+對易關係 & $\comm{\op{L}_x}{\op{L}_y} = \ii\hbar\op{L}_z$（及循環），$\comm{\op{L}^2}{\op{L}_i} = 0$ \\
+升降算符 & $\op{L}_\pm = \op{L}_x \pm \ii\op{L}_y$，$\comm{\op{L}_z}{\op{L}_\pm} = \pm\hbar\op{L}_\pm$ \\
+本徵值 & $\op{L}^2 Y_l^m = l(l+1)\hbar^2 Y_l^m$，$\op{L}_z Y_l^m = m\hbar Y_l^m$ \\
+升降係數 & $\op{L}_\pm\ket{l,m} = \hbar\sqrt{l(l+1) - m(m\pm1)}\ket{l,m\pm1}$ \\
+角動量不確定性 & $\sigma_{L_x}\sigma_{L_y} \ge \frac{\hbar}{2}|\ev{L_z}|$ \\
+剛性轉子 & $E_l = \frac{l(l+1)\hbar^2}{2I}$，$I = \mu r_0^2$，$\nu_{l\to l+1} = \frac{2B(l+1)}{h}$ \\
+塞曼能量 & $U = \mu_B mB$，$\mu_B = \frac{e\hbar}{2m_e}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要常數與數值}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lll@{}}
+\toprule
+名稱 & 符號 & 數值 \\
+\midrule
+約化普朗克常數 \en{reduced Planck constant} & $\hbar$ & \SI{1.055e-34}{J.s} \\
+玻爾磁元 \en{Bohr magneton} & $\mu_B$ & \SI{9.274e-24}{J.T^{-1}} $= \SI{5.788e-5}{eV.T^{-1}}$ \\
+原子質量單位 \en{atomic mass unit} & u & \SI{1.6605e-27}{kg} \\
+CO 的轉動常數 & $\frac{B}{h}$ & \SI{57.6}{GHz} \\
+CO 的 $l = 0\to1$ 譜線 & $\nu$ & \SI{115.27}{GHz}（波長 \SI{2.60}{mm}） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+拉普拉斯算符（Laplacian）・梯度算符（gradient operator）・三重積分（triple integral）・機率密度（probability density）・
+三維無限井（3D infinite well）・分離變數（separation of variables）・簡併（degeneracy）・簡併度（degeneracy）・
+偶然簡併（accidental degeneracy）・對稱性（symmetry）・球座標（spherical coordinates）・極角（polar angle）・
+方位角（azimuthal angle）・立體角（solid angle）・中心力位能（central potential）・球對稱（spherical symmetry）・
+徑向波函數（radial wave function）・離心位能（centrifugal potential）・向量（vector）・內積（dot product）・
+叉積（cross product）・右手定則（right-hand rule）・力矩（torque）・角動量（angular momentum）・
+角動量守恆（conservation of angular momentum）・轉動慣量（moment of inertia）・諾特定理（Noether's theorem）・
+磁量子數（magnetic quantum number）・角量子數（orbital quantum number）・對易關係（commutation relation）・
+升降算符（ladder operators）・軌道角動量（orbital angular momentum）・向量模型（vector model）・
+空間量子化（space quantization）・球諧函數（spherical harmonics）・勒讓德多項式（Legendre polynomial）・
+節面（nodal plane）・宇稱（parity）・剛性轉子（rigid rotor）・約化質量（reduced mass）・轉動常數（rotational constant）・
+選擇定則（selection rule）・轉動光譜（rotational spectroscopy）・磁矩（magnetic moment）・玻爾磁元（Bohr magneton）・
+塞曼效應（Zeeman effect）・施特恩—格拉赫實驗（Stern--Gerlach experiment）・自旋（spin）
+\par}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c9-problems}
+% ------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{9.\arabic*}, leftmargin=2.8em]
+  \item \textbf{（立方體盒子的能階）}粒子在邊長 $L$ 的立方體盒子中。列出能量最低的六個能階（以 $E_0 = \frac{\pi^2\hbar^2}{2ML^2}$ 為單位）及其簡併度，
+        並求能量不超過 $14E_0$ 的狀態共有幾個。
+  \item \textbf{（奈米立方體中的電子）}一個電子被關在邊長 \SI{2.0}{nm} 的立方體中。求 (a) $E_0$；(b) 基態能量；
+        (c) 電子從基態吸收一個光子躍遷到第一激發態時，光子的波長。
+  \item \textbf{（破壞對稱）}盒子的邊長為 $L_x = L_y = L$、$L_z = 2L$。以 $E_0 = \frac{\pi^2\hbar^2}{2ML^2}$ 為單位，
+        求能量最低的四個能階與簡併度，並說明為什麼與立方體不同。
+  \item \textbf{（座標轉換）}(a) 把直角座標 $(x,y,z) = (1, \sqrt{3}, 2)$ 換成球座標。
+        (b) 把球座標 $(r,\theta,\phi) = (4, 60^\circ, 90^\circ)$ 換成直角座標。
+  \item \textbf{（叉積與角動量）}一個粒子位於 $\vec{r} = (0.5, 0, 0)$ m，動量 $\vec{p} = (0, 2, 1)$ \si{kg.m.s^{-1}}。
+        求它相對於原點的角動量 $\vec{L}$ 與大小 $|\vec{L}|$，並驗證 $\vec{L}$ 垂直於 $\vec{r}$ 與 $\vec{p}$。
+  \item \textbf{（證明題：對易關係）}(a) 直接用 $\op{L}_y = \op{z}\op{p}_x - \op{x}\op{p}_z$、$\op{L}_z = \op{x}\op{p}_y - \op{y}\op{p}_x$ 證明
+        $\comm{\op{L}_y}{\op{L}_z} = \ii\hbar\op{L}_x$。
+        (b) 證明 $\op{L}_+\op{L}_- = \op{L}^2 - \op{L}_z^2 + \hbar\op{L}_z$ 以及 $\comm{\op{L}_z}{\op{L}_-} = -\hbar\op{L}_-$。
+  \item \textbf{（$\op{L}_z$ 的本徵函數）}(a) 驗證 $\ee^{\ii m\phi}$ 是 $\op{L}_z = -\ii\hbar\pdv{}{\phi}$ 的本徵函數，並說明為什麼 $m$ 必須是整數。
+        (b) 一個粒子在圓環上的波函數是 $\Phi(\phi) = \frac{1}{\sqrt{\pi}}\cos\phi$。它是 $\op{L}_z$ 的本徵函數嗎？測量 $L_z$ 會得到什麼、機率多少？求 $\ev{L_z}$。
+  \item \textbf{（向量模型）}對 $l = 3$：(a) 求 $|\vec{L}|$；(b) 列出 $L_z$ 所有可能的值；(c) 求每個 $m \ge 0$ 對應的圓錐半頂角；(d) 求 $m = 3$ 狀態的 $\ev{L_x^2}$。
+  \item \textbf{（球諧函數）}(a) 驗證 $Y_1^1 = -\sqrt{\frac{3}{8\pi}}\sin\theta\,\ee^{\ii\phi}$ 已歸一化。
+        (b) 用 $\op{L}^2 = -\hbar^2\Lambda$ 驗證 $\op{L}^2 Y_1^1 = 2\hbar^2 Y_1^1$，並驗證 $\op{L}_z Y_1^1 = \hbar Y_1^1$。
+  \item \textbf{（測量角動量）}粒子處在 $\psi = \frac{1}{\sqrt2}Y_1^1 + \frac12 Y_1^0 + \frac12 Y_1^{-1}$。
+        (a) 測量 $L^2$ 會得到什麼？(b) 測量 $L_z$ 的可能結果與機率？(c) 求 $\ev{L_z}$ 與 $\sigma_{L_z}$。
+  \item \textbf{（CO 的第二條譜線）}用例題中 CO 的轉動常數 $B = \SI{3.82e-23}{J}$：
+        (a) 求 $l = 1\to2$ 吸收線的頻率與波長；(b) $l = 2$ 能階比基態高多少？換算成溫度 $\frac{E_2}{k_B}$ 是多少？
+  \item \textbf{（由光譜反推鍵長）}實驗測得 H$^{35}$Cl 的轉動吸收線間距約為 \SI{626}{GHz}。
+        已知 $m_{\mathrm{H}} = \SI{1.0078}{u}$、$m_{\mathrm{Cl}} = \SI{34.969}{u}$。求 HCl 的鍵長。
+  \item \textbf{（證明題：徑向方程）}在徑向方程 \eqref{eq:c9-radial-eq}（質量記作 $M$）中令 $R(r) = \frac{u(r)}{r}$，證明它變成
+        式~\eqref{eq:c9-radial-u} 的一維形式：$-\frac{\hbar^2}{2M}u'' + \left[V + \frac{\hbar^2\lambda}{2Mr^2}\right]u = Eu$。
+  \item \textbf{（概念題）}為什麼量子力學中角動量的三個分量不能同時確定，但 $L^2$ 和 $L_z$ 可以？
+        有沒有「三個分量同時確定」的例外狀態？為什麼這不違反對易關係？
+  \item \textbf{（概念題）}施特恩—格拉赫實驗中，銀原子束分成兩束。為什麼這不可能用軌道角動量解釋？它告訴我們什麼？
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c9-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都包含：\textbf{思路}、\textbf{步驟}、\textbf{答案}、\textbf{檢查與意義}、\textbf{常見錯誤}；
+概念題則包含\textbf{完整回答}、\textbf{類比}與\textbf{意義}。建議先自己做，卡住時只看「思路」，再試一次。
+
+% ---------- 9.1 ----------
+\begin{solbox}{9.1}{立方體盒子的能階}
+\sollabel{題目}粒子在邊長 $L$ 的立方體盒子中。列出最低的六個能階及簡併度，並求能量不超過 $14E_0$ 的狀態總數。
+
+\sollabel{思路}立方體的能量是 $E = E_0(n_x^2+n_y^2+n_z^2)$（式~\eqref{eq:c9-cube-E}），每個 $n$ 從 1 開始。
+問題變成：「三個正整數的平方和」由小到大可以是哪些數，每個數有幾種寫法？
+
+\sollabel{步驟}從最小的組合開始，逐一增加：
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}cll@{}}
+\toprule
+$\frac{E}{E_0}$ & 組合（不計順序） & 排列數（簡併度） \\
+\midrule
+3  & $(1,1,1)$ & 1（三個相同） \\
+6  & $(2,1,1)$ & 3（兩個相同） \\
+9  & $(2,2,1)$ & 3 \\
+11 & $(3,1,1)$ & 3 \\
+12 & $(2,2,2)$ & 1 \\
+14 & $(3,2,1)$ & 6（三個都不同，$3! = 6$） \\
+\bottomrule
+\end{tabular}
+\end{center}
+檢查沒有漏掉：平方和為 4、5、7、8、10、13 的組合都不存在（例如 $4 = 1+1+2$ 不行，因為 2 不是完全平方數）。
+能量不超過 $14E_0$ 的狀態總數：$1 + 3 + 3 + 3 + 1 + 6 = 17$。
+
+\sollabel{答案}六個能階：$3E_0 (g=1)$、$6E_0 (3)$、$9E_0 (3)$、$11E_0 (3)$、$12E_0 (1)$、$14E_0 (6)$；共 17 個狀態。
+
+\sollabel{檢查與意義}結果與圖~\ref{fig:c9-box-levels}、python 列舉一致。17 個狀態擠在 $3E_0$ 到 $14E_0$ 之間，
+而一維井在同樣範圍（$E_0$ 到 $14E_0$）只有 3 個能階（$n = 1,2,3$）。三維的能階密度遠大於一維——
+這正是第 1 章黑體輻射中「高頻模式數目暴增」的原因。
+
+\sollabel{常見錯誤}(1) 讓 $n$ 從 0 開始：$n = 0$ 會讓波函數處處為零，不是合法的狀態。
+(2) 把 $(2,1,1)$ 與 $(1,2,1)$ 當成同一個狀態：它們是不同的波函數（圖~\ref{fig:c9-box-density}），只是能量相同。
+\end{solbox}
+
+% ---------- 9.2 ----------
+\begin{solbox}{9.2}{奈米立方體中的電子}
+\sollabel{題目}電子在邊長 \SI{2.0}{nm} 的立方體中。求 (a) $E_0$；(b) 基態能量；(c) 基態 $\to$ 第一激發態吸收光子的波長。
+
+\sollabel{思路}可以直接代數值，也可以利用例題中 $L = \SI{1.0}{nm}$ 的結果 $E_0 = \SI{0.376}{eV}$ 與比例關係 $E_0 \propto \frac{1}{L^2}$。
+第一激發態是 $(2,1,1)$ 等，能量 $6E_0$。
+
+\sollabel{步驟}
+\textbf{(a)}$L$ 變成 2 倍，$E_0$ 變成 $\frac{1}{4}$：
+\[
+  E_0 = \frac{\SI{0.376}{eV}}{4} = \SI{0.094}{eV}.
+\]
+（直接代入：$E_0 = \frac{\pi^2(\num{1.055e-34})^2}{2(\num{9.109e-31})(\num{2.0e-9})^2} \approx \SI{1.50e-20}{J} \approx \SI{0.094}{eV}$，一致。）
+
+\textbf{(b)}$E_{111} = 3E_0 \approx \SI{0.282}{eV}$。
+
+\textbf{(c)}$\Delta E = 6E_0 - 3E_0 = 3E_0 \approx \SI{0.282}{eV}$，
+\[
+  \lambda = \frac{hc}{\Delta E} = \frac{\SI{1240}{eV.nm}}{\SI{0.282}{eV}} \approx \SI{4400}{nm} = \SI{4.4}{\micro m}.
+\]
+
+\sollabel{答案}(a) \SI{0.094}{eV}；(b) \SI{0.28}{eV}；(c) 約 \SI{4.4}{\micro m}（中紅外線）。
+
+\sollabel{檢查與意義}盒子加倍，波長變成 4 倍（$\lambda \propto L^2$）：1 nm 盒子吸收約 1.1 μm，2 nm 盒子吸收約 4.4 μm。
+這正是量子點「越大越紅」的規律；中紅外線的量子點可用於紅外感測與熱成像。
+
+\sollabel{常見錯誤}以為基態能量是 $E_0$（忘了三個方向各貢獻一份，基態是 $3E_0$）；或以為 $E \propto \frac{1}{L}$ 而只除以 2。
+\end{solbox}
+
+% ---------- 9.3 ----------
+\begin{solbox}{9.3}{破壞對稱的長方體盒子}
+\sollabel{題目}$L_x = L_y = L$、$L_z = 2L$。求最低四個能階與簡併度，並說明與立方體的差異。
+
+\sollabel{思路}代入式~\eqref{eq:c9-box-E}：$\frac{n_z^2}{L_z^2} = \frac{n_z^2}{4L^2}$，所以 $E = E_0\left(n_x^2 + n_y^2 + \frac{n_z^2}{4}\right)$。
+$z$ 方向比較寬，那個方向的「圈」比較便宜。
+
+\sollabel{步驟}逐一計算較小的組合：
+\begin{itemize}
+  \item $(1,1,1)$：$1 + 1 + \frac14 = 2.25$；
+  \item $(1,1,2)$：$1 + 1 + 1 = 3$；
+  \item $(1,1,3)$：$1 + 1 + \frac94 = 4.25$；
+  \item $(2,1,1)$、$(1,2,1)$：$4 + 1 + \frac14 = 5.25$；
+  \item $(1,1,4)$：$1+1+4 = 6$，而 $(2,1,2)$、$(1,2,2)$：$4+1+1 = 6$——同為 $6E_0$。
+\end{itemize}
+
+\sollabel{答案}$2.25E_0\ (g=1)$、$3E_0\ (g=1)$、$4.25E_0\ (g=1)$、$5.25E_0\ (g=2)$。（下一個 $6E_0$ 的 $g = 3$，其中一部分是偶然簡併。）
+
+\sollabel{檢查與意義}立方體的第一激發態 $g = 3$；拉長後 $z$ 方向與 $x$、$y$ 不再等價，三重簡併被拆開。
+但 $x$ 與 $y$ 仍然等價（盒子的橫截面仍是正方形，繞 $z$ 軸轉 $90^\circ$ 不變），所以 $(2,1,1)$ 與 $(1,2,1)$ 保持二重簡併——
+\textbf{剩下多少對稱，就剩下多少簡併}。python 列舉也確認了這個順序。
+
+\sollabel{常見錯誤}把 $\frac{n_z^2}{L_z^2}$ 算成 $\frac{n_z^2}{2L^2}$（忘了平方）；或以為所有簡併都會消失。
+\end{solbox}
+
+% ---------- 9.4 ----------
+\begin{solbox}{9.4}{座標轉換}
+\sollabel{題目}(a) $(x,y,z) = (1,\sqrt3,2)$ 換成球座標；(b) $(r,\theta,\phi) = (4, 60^\circ, 90^\circ)$ 換成直角座標。
+
+\sollabel{思路}(a) 用式~\eqref{eq:c9-cart-to-sph}：$r = \sqrt{x^2+y^2+z^2}$，$\cos\theta = \frac{z}{r}$，$\tan\phi = \frac{y}{x}$（注意象限）。
+(b) 用式~\eqref{eq:c9-sph-to-cart}。
+
+\sollabel{步驟}
+\textbf{(a)}$r = \sqrt{1 + 3 + 4} = \sqrt{8} = 2\sqrt2 \approx 2.83$。
+$\cos\theta = \frac{2}{2\sqrt2} = \frac{1}{\sqrt2}$，所以 $\theta = 45^\circ$。
+$\tan\phi = \frac{\sqrt3}{1} = \sqrt3$，且 $x > 0$、$y > 0$（第一象限），所以 $\phi = 60^\circ$。
+
+\textbf{(b)}$\sin60^\circ = \frac{\sqrt3}{2}$，$\cos60^\circ = \frac12$，$\cos90^\circ = 0$，$\sin90^\circ = 1$：
+\[
+  x = 4\cdot\frac{\sqrt3}{2}\cdot0 = 0,\quad
+  y = 4\cdot\frac{\sqrt3}{2}\cdot1 = 2\sqrt3 \approx 3.46,\quad
+  z = 4\cdot\frac12 = 2 .
+\]
+
+\sollabel{答案}(a) $(2\sqrt2,\ 45^\circ,\ 60^\circ)$；(b) $(0,\ 2\sqrt3,\ 2)$。
+
+\sollabel{檢查與意義}(b) 的長度 $\sqrt{0 + 12 + 4} = 4 = r$ $\checkmark$。$\phi = 90^\circ$ 表示點在 $yz$ 平面上（$x = 0$），$\theta = 60^\circ$ 表示比「赤道」高——都與答案一致。
+
+\sollabel{常見錯誤}(1) 把 $\theta$ 當成從 $xy$ 平面往上量的角度（那是地理的緯度，不是物理的極角）。
+(2) 只用 $\tan\phi = \frac{y}{x}$ 而不看正負號：例如 $(-1,-\sqrt3)$ 也有 $\tan\phi = \sqrt3$，但 $\phi = 240^\circ$。
+\end{solbox}
+
+% ---------- 9.5 ----------
+\begin{solbox}{9.5}{叉積與角動量}
+\sollabel{題目}$\vec{r} = (0.5, 0, 0)$ m，$\vec{p} = (0, 2, 1)$ \si{kg.m.s^{-1}}。求 $\vec{L}$、$|\vec{L}|$，並驗證垂直。
+
+\sollabel{思路}角動量定義為 $\vec{L} = \vec{r}\times\vec{p}$，用分量公式 \eqref{eq:c9-L-comp} 逐項計算；垂直用內積為零檢查。
+
+\sollabel{步驟}
+\[
+\begin{aligned}
+  L_x &= y\,p_z - z\,p_y = (0)(1) - (0)(2) = 0,\\
+  L_y &= z\,p_x - x\,p_z = (0)(0) - (0.5)(1) = -0.5,\\
+  L_z &= x\,p_y - y\,p_x = (0.5)(2) - (0)(0) = 1.0 .
+\end{aligned}
+\]
+單位：$\mathrm{m}\times\mathrm{kg\cdot m\cdot s^{-1}} = \mathrm{kg\cdot m^2\cdot s^{-1}} = \mathrm{J\cdot s}$。
+大小：$|\vec{L}| = \sqrt{0 + 0.25 + 1} = \sqrt{1.25} \approx \SI{1.12}{J.s}$。
+垂直檢查：$\vec{L}\cdot\vec{r} = 0\cdot0.5 + (-0.5)\cdot0 + 1\cdot0 = 0$ $\checkmark$；$\vec{L}\cdot\vec{p} = 0 + (-0.5)(2) + (1)(1) = 0$ $\checkmark$。
+
+\sollabel{答案}$\vec{L} = (0, -0.5, 1.0)$ \si{J.s}，$|\vec{L}| \approx \SI{1.12}{J.s}$。
+
+\sollabel{檢查與意義}另一種算大小的方法：$|\vec{r}||\vec{p}|\sin\alpha$。$|\vec{r}| = 0.5$，$|\vec{p}| = \sqrt5$，而 $\vec{r}\cdot\vec{p} = 0$，所以 $\alpha = 90^\circ$，
+$|\vec{L}| = 0.5\sqrt5 \approx 1.12$ $\checkmark$。$\vec{p}$ 的 $z$ 分量讓粒子「繞 $y$ 軸」轉，$y$ 分量讓它「繞 $z$ 軸」轉，所以 $\vec{L}$ 在 $y$、$z$ 方向都有分量。
+這個角動量約是 $\hbar$ 的 $10^{34}$ 倍，完全是古典的。
+
+\sollabel{常見錯誤}把叉積分量的順序弄反（例如 $L_y$ 寫成 $xp_z - zp_x$），得到錯誤的正負號。記得循環 $x\to y\to z$：$L_y$ 從「$z$ 乘 $p_x$」開始。
+\end{solbox}
+
+% ---------- 9.6 ----------
+\begin{solbox}{9.6}{證明題：對易關係}
+\sollabel{題目}(a) 證明 $\comm{\op{L}_y}{\op{L}_z} = \ii\hbar\op{L}_x$。(b) 證明 $\op{L}_+\op{L}_- = \op{L}^2 - \op{L}_z^2 + \hbar\op{L}_z$ 與 $\comm{\op{L}_z}{\op{L}_-} = -\hbar\op{L}_-$。
+
+\sollabel{思路}(a) 與正文 $\comm{\op{L}_x}{\op{L}_y}$ 的推導完全相同：展開成四項，只有「同方向的位置與動量」配對時才不為零。
+(b) 直接展開乘積，並使用 $\comm{\op{L}_x}{\op{L}_y} = \ii\hbar\op{L}_z$ 等關係。
+
+\sollabel{步驟}
+\textbf{(a)}（省略帽子）
+\[
+  \comm{L_y}{L_z} = \comm{zp_x - xp_z}{xp_y - yp_x}
+  = \comm{zp_x}{xp_y} - \comm{zp_x}{yp_x} - \comm{xp_z}{xp_y} + \comm{xp_z}{yp_x}.
+\]
+\begin{itemize}
+  \item $\comm{zp_x}{xp_y}$：配對是 $p_x$ 與 $x$，$= z\comm{p_x}{x}p_y = z(-\ii\hbar)p_y = -\ii\hbar\,zp_y$。
+  \item $\comm{zp_x}{yp_x}$：$z, p_x, y, p_x$ 無配對，$= 0$。
+  \item $\comm{xp_z}{xp_y}$：$x, p_z, x, p_y$ 無配對，$= 0$。
+  \item $\comm{xp_z}{yp_x}$：配對是 $x$ 與 $p_x$，$= y\,p_z\comm{x}{p_x} = \ii\hbar\,yp_z$。
+\end{itemize}
+相加：$\comm{L_y}{L_z} = \ii\hbar(yp_z - zp_y) = \ii\hbar L_x$。證畢。
+
+\textbf{(b)}展開：
+\[
+\begin{aligned}
+  \op{L}_+\op{L}_- &= (\op{L}_x + \ii\op{L}_y)(\op{L}_x - \ii\op{L}_y)
+  = \op{L}_x^2 + \op{L}_y^2 - \ii\left(\op{L}_x\op{L}_y - \op{L}_y\op{L}_x\right)\\
+  &= \op{L}_x^2 + \op{L}_y^2 - \ii(\ii\hbar\op{L}_z) = \op{L}_x^2 + \op{L}_y^2 + \hbar\op{L}_z .
+\end{aligned}
+\]
+再用 $\op{L}_x^2 + \op{L}_y^2 = \op{L}^2 - \op{L}_z^2$，得 $\op{L}_+\op{L}_- = \op{L}^2 - \op{L}_z^2 + \hbar\op{L}_z$。
+
+第二式：
+\[
+  \comm{\op{L}_z}{\op{L}_-} = \comm{\op{L}_z}{\op{L}_x} - \ii\comm{\op{L}_z}{\op{L}_y}
+  = \ii\hbar\op{L}_y - \ii(-\ii\hbar\op{L}_x) = \ii\hbar\op{L}_y - \hbar\op{L}_x = -\hbar(\op{L}_x - \ii\op{L}_y) = -\hbar\op{L}_- .
+\]
+
+\sollabel{答案}三個等式皆成立。
+
+\sollabel{檢查與意義}(a) 的結果正好是把 $\comm{L_x}{L_y} = \ii\hbar L_z$ 中的 $x\to y\to z\to x$ 循環替換一次，驗證了「循環規則」。
+(b) 的 $\op{L}_+\op{L}_-$ 形式在\textbf{梯子底端}特別有用：底端 $\op{L}_- f = 0$，於是 $\op{L}^2 f = (\op{L}_z^2 - \hbar\op{L}_z)f$，正是正文推出 $\bar{l} = -l$ 的那一步。
+
+\sollabel{常見錯誤}(1) 在展開時隨意交換 $\op{L}_x\op{L}_y$ 的順序（它們不對易！）。
+(2) 把 $-\ii\cdot\ii$ 算成 $-1$：其實 $-\ii\cdot\ii = -\ii^2 = +1$。
+\end{solbox}
+
+% ---------- 9.7 ----------
+\begin{solbox}{9.7}{$\op{L}_z$ 的本徵函數}
+\sollabel{題目}(a) 驗證 $\ee^{\ii m\phi}$ 是 $\op{L}_z$ 的本徵函數，並說明 $m$ 為何是整數。
+(b) $\Phi = \frac{1}{\sqrt\pi}\cos\phi$ 是 $\op{L}_z$ 的本徵函數嗎？測量 $L_z$ 的結果、機率與 $\ev{L_z}$？
+
+\sollabel{思路}(a) 直接把算符作用上去，看結果是否為「常數乘原函數」。
+(b) 用歐拉公式把 $\cos\phi$ 寫成 $\ee^{\ii\phi}$ 與 $\ee^{-\ii\phi}$ 的組合，再用第 7 章的測量公設。
+
+\sollabel{步驟}
+\textbf{(a)}$\op{L}_z\ee^{\ii m\phi} = -\ii\hbar\cdot\ii m\,\ee^{\ii m\phi} = m\hbar\,\ee^{\ii m\phi}$，是本徵函數，本徵值 $m\hbar$。
+$\phi$ 與 $\phi + 2\pi$ 是同一方向，波函數必須單值：$\ee^{\ii m(\phi+2\pi)} = \ee^{\ii m\phi}$，即 $\ee^{2\pi\ii m} = 1$，只有整數 $m$ 滿足。
+
+\textbf{(b)}$\op{L}_z\cos\phi = -\ii\hbar(-\sin\phi) = \ii\hbar\sin\phi$，不是 $\cos\phi$ 的常數倍，所以\textbf{不是}本徵函數。
+用歐拉公式 $\cos\phi = \frac{\ee^{\ii\phi} + \ee^{-\ii\phi}}{2}$，並用歸一化的 $\Phi_m = \frac{1}{\sqrt{2\pi}}\ee^{\ii m\phi}$：
+\[
+  \frac{1}{\sqrt\pi}\cos\phi = \frac{1}{2\sqrt\pi}\left(\ee^{\ii\phi} + \ee^{-\ii\phi}\right)
+  = \frac{\sqrt{2\pi}}{2\sqrt\pi}\left(\Phi_1 + \Phi_{-1}\right) = \frac{1}{\sqrt2}\Phi_1 + \frac{1}{\sqrt2}\Phi_{-1}.
+\]
+測量 $L_z$：得 $+\hbar$ 的機率 $\left|\frac{1}{\sqrt2}\right|^2 = \frac12$，得 $-\hbar$ 的機率 $\frac12$。$\ev{L_z} = \frac12\hbar + \frac12(-\hbar) = 0$。
+
+\sollabel{答案}(a) 本徵值 $m\hbar$，$m$ 為整數；(b) 不是本徵函數；$\pm\hbar$ 各 $\frac12$；$\ev{L_z} = 0$。
+
+\sollabel{檢查與意義}先檢查 $\Phi$ 已歸一化：$\int_0^{2\pi}\frac{1}{\pi}\cos^2\phi\,\dd\phi = \frac{1}{\pi}\cdot\pi = 1$ $\checkmark$。
+$\cos\phi$ 是一個「駐波」：等量的逆時針波（$m = +1$）與順時針波（$m = -1$）疊加，淨角動量平均為零——就像兩個反向傳播的波疊成弦上的駐波（第 1 章）。
+化學中的 p$_x$ 軌域正是這種組合。
+
+\sollabel{常見錯誤}以為 $\cos\phi$「看起來和 $m = 1$ 有關」就說 $L_z = \hbar$ 確定；或忘了歸一化係數，得到機率總和不等於 1。
+\end{solbox}
+
+% ---------- 9.8 ----------
+\begin{solbox}{9.8}{$l = 3$ 的向量模型}
+\sollabel{題目}對 $l = 3$：(a) $|\vec{L}|$；(b) $L_z$ 所有可能值；(c) $m \ge 0$ 的圓錐半頂角；(d) $m = 3$ 狀態的 $\ev{L_x^2}$。
+
+\sollabel{思路}直接套用 $|\vec{L}| = \sqrt{l(l+1)}\hbar$、$L_z = m\hbar$、$\cos\theta_m = \frac{m}{\sqrt{l(l+1)}}$（式~\eqref{eq:c9-cone-angle}）
+與 $\ev{L_x^2} = \frac{l(l+1) - m^2}{2}\hbar^2$（式~\eqref{eq:c9-Lx2}）。
+
+\sollabel{步驟}
+\textbf{(a)}$|\vec{L}| = \sqrt{3\times4}\,\hbar = \sqrt{12}\,\hbar \approx 3.46\hbar \approx \SI{3.65e-34}{J.s}$。
+
+\textbf{(b)}$m = -3, -2, -1, 0, 1, 2, 3$，所以 $L_z = -3\hbar, -2\hbar, \ldots, 3\hbar$，共 $2l+1 = 7$ 個值。
+
+\textbf{(c)}$\sqrt{12} \approx 3.464$：
+$m = 3$：$\cos\theta = 0.866$，$\theta = 30.0^\circ$；
+$m = 2$：$\cos\theta = 0.577$，$\theta \approx 54.7^\circ$；
+$m = 1$：$\cos\theta = 0.289$，$\theta \approx 73.2^\circ$；
+$m = 0$：$\theta = 90^\circ$。
+
+\textbf{(d)}$\ev{L_x^2} = \frac{12 - 9}{2}\hbar^2 = 1.5\hbar^2$。
+
+\sollabel{答案}(a) $\sqrt{12}\hbar$；(b) 七個值 $-3\hbar$ 到 $3\hbar$；(c) $30.0^\circ$、$54.7^\circ$、$73.2^\circ$、$90^\circ$；(d) $1.5\hbar^2$。
+
+\sollabel{檢查與意義}即使 $m = 3$（最朝上），仍有 $30^\circ$ 的傾斜；$\ev{L_x^2} + \ev{L_y^2} = 3\hbar^2 = \ev{L^2} - \ev{L_z^2} = 12\hbar^2 - 9\hbar^2$ $\checkmark$。
+$l = 3$ 對應 f 軌域，$2l+1 = 7$ 正是「f 軌域有 7 個」的來源，也是週期表中鑭系、錒系各有 14 個元素（每個軌域放 2 個電子）的原因。
+
+\sollabel{常見錯誤}把 $|\vec{L}|$ 寫成 $3\hbar$；或以為 $m = 3$ 時 $\ev{L_x^2} = 0$（角動量「完全朝上」）。
+\end{solbox}
+
+% ---------- 9.9 ----------
+\begin{solbox}{9.9}{球諧函數 $Y_1^1$}
+\sollabel{題目}(a) 驗證 $Y_1^1 = -\sqrt{\frac{3}{8\pi}}\sin\theta\,\ee^{\ii\phi}$ 已歸一化。(b) 驗證 $\op{L}^2Y_1^1 = 2\hbar^2Y_1^1$ 與 $\op{L}_zY_1^1 = \hbar Y_1^1$。
+
+\sollabel{思路}(a) 在球面上積分 $|Y_1^1|^2$，記得面積元素 $\sin\theta\,\dd\theta\,\dd\phi$。
+(b) 把角向算符 $\Lambda$（式~\eqref{eq:c9-lap-sph}）逐項作用。
+
+\sollabel{步驟}
+\textbf{(a)}$|Y_1^1|^2 = \frac{3}{8\pi}\sin^2\theta$（$|\ee^{\ii\phi}|^2 = 1$，負號平方後消失）。
+\[
+  \int_0^{2\pi}\!\!\int_0^\pi\frac{3}{8\pi}\sin^2\theta\,\sin\theta\,\dd\theta\,\dd\phi
+  = \frac{3}{8\pi}\times2\pi\times\int_0^\pi\sin^3\theta\,\dd\theta .
+\]
+用 $\sin^3\theta = \sin\theta(1 - \cos^2\theta)$ 與代換 $u = \cos\theta$：$\int_0^\pi\sin^3\theta\,\dd\theta = \int_{-1}^1(1 - u^2)\,\dd u = 2 - \frac23 = \frac43$。
+所以積分 $= \frac{3}{8\pi}\times2\pi\times\frac43 = 1$ $\checkmark$。
+
+\textbf{(b)}省略常數，令 $f = \sin\theta\,\ee^{\ii\phi}$。
+\begin{itemize}
+  \item $\theta$ 部分：$\pdv{f}{\theta} = \cos\theta\,\ee^{\ii\phi}$；乘 $\sin\theta$ 得 $\sin\theta\cos\theta\,\ee^{\ii\phi}$；
+        對 $\theta$ 微分得 $(\cos^2\theta - \sin^2\theta)\ee^{\ii\phi}$；除以 $\sin\theta$：$\frac{\cos^2\theta - \sin^2\theta}{\sin\theta}\ee^{\ii\phi}$。
+  \item $\phi$ 部分：$\frac{\partial^2 f}{\partial\phi^2} = \ii^2 f = -\sin\theta\,\ee^{\ii\phi}$；除以 $\sin^2\theta$：$-\frac{1}{\sin\theta}\ee^{\ii\phi}$。
+\end{itemize}
+相加：
+\[
+  \Lambda f = \frac{\cos^2\theta - \sin^2\theta - 1}{\sin\theta}\ee^{\ii\phi}
+  = \frac{-2\sin^2\theta}{\sin\theta}\ee^{\ii\phi} = -2\sin\theta\,\ee^{\ii\phi} = -2f .
+\]
+（用了 $\cos^2\theta - 1 = -\sin^2\theta$。）所以 $\op{L}^2 Y_1^1 = -\hbar^2(-2)Y_1^1 = 2\hbar^2 Y_1^1$。
+而 $\op{L}_z Y_1^1 = -\ii\hbar\cdot\ii\,Y_1^1 = \hbar Y_1^1$。
+
+\sollabel{答案}已歸一化；$L^2 = 2\hbar^2 = 1(1+1)\hbar^2$，$L_z = \hbar$。
+
+\sollabel{檢查與意義}$l = 1$、$m = 1$ 完全吻合。$|Y_1^1|^2 \propto \sin^2\theta$ 在赤道最大、兩極為零：
+角動量「最朝上」的狀態，粒子集中在繞 $z$ 軸的甜甜圈上（圖~\ref{fig:c9-Y-polar}）——與古典圖像「繞 $z$ 軸轉的粒子在 $xy$ 平面上」一致。
+
+\sollabel{常見錯誤}(1) 積分時忘了 $\sin\theta$ 面積因子，得到 $\int\sin^2\theta\,\dd\theta = \frac{\pi}{2}$ 而算不出 1。
+(2) 對 $\phi$ 微分兩次時漏掉 $\ii^2 = -1$。
+\end{solbox}
+
+% ---------- 9.10 ----------
+\begin{solbox}{9.10}{測量角動量}
+\sollabel{題目}$\psi = \frac{1}{\sqrt2}Y_1^1 + \frac12 Y_1^0 + \frac12 Y_1^{-1}$。(a) $L^2$？(b) $L_z$ 的結果與機率？(c) $\ev{L_z}$ 與 $\sigma_{L_z}$。
+
+\sollabel{思路}$\psi$ 已經寫成 $\op{L}_z$ 本徵函數的疊加；依第 7 章的公設，機率 = 係數絕對值平方。標準差用 $\sigma^2 = \ev{L_z^2} - \ev{L_z}^2$。
+
+\sollabel{步驟}
+\textbf{(a)}三個成分都是 $l = 1$，$L^2 = 2\hbar^2$，確定。
+
+\textbf{(b)}$P(+\hbar) = \frac12$，$P(0) = \frac14$，$P(-\hbar) = \frac14$。檢查：$\frac12 + \frac14 + \frac14 = 1$ $\checkmark$（$\psi$ 已歸一化）。
+
+\textbf{(c)}
+\[
+  \ev{L_z} = \frac12(\hbar) + \frac14(0) + \frac14(-\hbar) = \frac{\hbar}{4},\qquad
+  \ev{L_z^2} = \frac12\hbar^2 + 0 + \frac14\hbar^2 = \frac34\hbar^2,
+\]
+\[
+  \sigma_{L_z} = \sqrt{\frac34\hbar^2 - \frac{1}{16}\hbar^2} = \sqrt{\frac{11}{16}}\,\hbar \approx 0.83\hbar .
+\]
+
+\sollabel{答案}(a) $2\hbar^2$；(b) $+\hbar$：$\frac12$，$0$：$\frac14$，$-\hbar$：$\frac14$；(c) $\ev{L_z} = \frac{\hbar}{4}$，$\sigma_{L_z} \approx 0.83\hbar$。
+
+\sollabel{檢查與意義}$L^2$ 確定而 $L_z$ 不確定——疊加同一個 $l$ 的不同 $m$ 態，正是這種情形。
+$\sigma_{L_z} \approx 0.83\hbar$ 與可能值的散布範圍（$-\hbar$ 到 $\hbar$）相符。
+
+\sollabel{常見錯誤}把係數本身當作機率（$\frac{1}{\sqrt2} \approx 0.71$），機率總和就會超過 1；或以為期望值 $\frac{\hbar}{4}$ 是可能的測量結果。
+\end{solbox}
+
+% ---------- 9.11 ----------
+\begin{solbox}{9.11}{CO 的第二條譜線}
+\sollabel{題目}$B = \SI{3.82e-23}{J}$。(a) $l = 1\to2$ 的頻率與波長；(b) $E_2$ 以及 $\frac{E_2}{k_B}$。
+
+\sollabel{思路}(a) 用 $\nu_{l\to l+1} = \frac{2B(l+1)}{h}$，$l = 1$ 時為 $\frac{4B}{h}$。(b) $E_l = Bl(l+1)$，$l = 2$ 時為 $6B$。
+
+\sollabel{步驟}
+\textbf{(a)}
+\[
+\begin{aligned}
+  \nu &= \frac{4B}{h} = \frac{4\times\num{3.82e-23}}{\num{6.626e-34}}\ \mathrm{Hz} \approx \SI{2.31e11}{Hz} = \SI{231}{GHz},\\
+  \lambda &= \frac{c}{\nu} = \frac{\num{3.00e8}}{\num{2.31e11}}\ \mathrm{m} \approx \SI{1.30}{mm}.
+\end{aligned}
+\]
+\textbf{(b)}$E_2 = 6B = \SI{2.29e-22}{J} \approx \SI{1.43e-3}{eV}$；$\frac{E_2}{k_B} = \frac{\num{2.29e-22}}{\num{1.381e-23}}\ \mathrm{K} \approx \SI{16.6}{K}$。
+
+\sollabel{答案}(a) 約 \SI{231}{GHz}、\SI{1.30}{mm}；(b) $E_2 \approx \SI{1.43e-3}{eV}$，相當於約 \SI{17}{K}。
+
+\sollabel{檢查與意義}頻率剛好是 $0\to1$ 線（\SI{115}{GHz}）的兩倍，波長是一半——等間距譜線 $\checkmark$。
+實測值為 \SI{230.538}{GHz}。天文學家常同時觀測 CO 的 $1\to0$ 與 $2\to1$ 線，兩者強度的比值可以當作「溫度計」，估計分子雲的溫度（10--20 K 的量級）。
+
+\sollabel{常見錯誤}把 $l = 1\to2$ 的能量差算成 $E_2 = 6B$（那是從基態算起），正確的差是 $6B - 2B = 4B$。
+\end{solbox}
+
+% ---------- 9.12 ----------
+\begin{solbox}{9.12}{由光譜反推 HCl 的鍵長}
+\sollabel{題目}H$^{35}$Cl 轉動譜線間距約 \SI{626}{GHz}，$m_{\mathrm H} = \SI{1.0078}{u}$、$m_{\mathrm{Cl}} = \SI{34.969}{u}$。求鍵長。
+
+\sollabel{思路}反向使用剛性轉子公式：間距 $\frac{2B}{h}$ $\to$ 求 $B$ $\to$ $I = \frac{\hbar^2}{2B}$ $\to$ $r_0 = \sqrt{\frac{I}{\mu}}$。
+
+\sollabel{步驟}
+\textbf{第一步：$B$。}$\frac{2B}{h} = \SI{626e9}{Hz}$，所以
+\[
+  B = \frac{h\times\num{626e9}}{2} = \frac{(\num{6.626e-34})(\num{6.26e11})}{2}\ \mathrm{J} \approx \SI{2.074e-22}{J}.
+\]
+
+\textbf{第二步：$I$。}
+\[
+  I = \frac{\hbar^2}{2B} = \frac{\num{1.112e-68}}{2\times\num{2.074e-22}}\ \mathrm{kg\cdot m^2} \approx \SI{2.68e-47}{kg.m^2}.
+\]
+\textbf{第三步：約化質量。}
+\[
+  \mu = \frac{(1.0078)(34.969)}{1.0078 + 34.969}\ \mathrm{u} = \frac{35.242}{35.977}\ \mathrm{u} \approx \SI{0.9796}{u} \approx \SI{1.627e-27}{kg}.
+\]
+\textbf{第四步：鍵長。}
+\[
+  r_0 = \sqrt{\frac{I}{\mu}} = \sqrt{\frac{\num{2.68e-47}}{\num{1.627e-27}}}\ \mathrm{m} = \sqrt{\num{1.648e-20}}\ \mathrm{m} \approx \SI{1.28e-10}{m} = \SI{0.128}{nm}.
+\]
+
+\sollabel{答案}$r_0 \approx \SI{0.128}{nm}$。
+
+\sollabel{檢查與意義}文獻中 HCl 的鍵長約 \SI{0.127}{nm}，吻合。這就是化學家測量分子幾何的方法之一：
+\textbf{從一排微波譜線的間距，就能量出小到 $10^{-10}$ m 的距離}，精度可達千分之一 nm。
+注意 $\mu \approx m_{\mathrm H}$：輕的氫幾乎是繞著重的氯轉。
+
+\sollabel{常見錯誤}(1) 用 $\mu = m_{\mathrm H} + m_{\mathrm{Cl}}$ 或用氯的質量；(2) 把間距 $\frac{2B}{h}$ 當成 $\frac{B}{h}$，鍵長會差 $\sqrt2$ 倍。
+\end{solbox}
+
+% ---------- 9.13 ----------
+\begin{solbox}{9.13}{證明題：徑向方程的一維形式}
+\sollabel{題目}在徑向方程 $\dv{}{r}\left(r^2\dv{R}{r}\right) - \frac{2Mr^2}{\hbar^2}[V - E]R = \lambda R$ 中令 $R = \frac{u}{r}$，
+證明 $-\frac{\hbar^2}{2M}u'' + \left[V + \frac{\hbar^2\lambda}{2Mr^2}\right]u = Eu$。
+
+\sollabel{思路}用乘積法則（或商的微分）計算 $R'$，再算 $r^2R'$ 的導數；目標是讓 $u'$ 的項互相抵消。最後整理成「$E u$」在右邊的形式。
+
+\sollabel{步驟}
+\textbf{第一步：}$R = u\,r^{-1}$，由乘積法則：
+\[
+  R' = u'\,r^{-1} - u\,r^{-2} = \frac{u'}{r} - \frac{u}{r^2}.
+\]
+\textbf{第二步：}乘以 $r^2$：$r^2R' = r\,u' - u$。
+
+\textbf{第三步：}再對 $r$ 微分：
+\[
+  \dv{}{r}\left(r^2R'\right) = (u' + r\,u'') - u' = r\,u'' .
+\]
+兩個 $u'$ 剛好抵消——這就是選 $R = \frac{u}{r}$ 的目的。
+
+\textbf{第四步：}代回原方程，並把 $R$ 寫成 $\frac{u}{r}$：
+\[
+  r\,u'' - \frac{2Mr^2}{\hbar^2}(V - E)\frac{u}{r} = \lambda\frac{u}{r}
+  \quad\Longrightarrow\quad
+  r\,u'' - \frac{2Mr}{\hbar^2}(V - E)u = \frac{\lambda u}{r}.
+\]
+\textbf{第五步：}兩邊乘以 $-\frac{\hbar^2}{2Mr}$：
+\[
+  -\frac{\hbar^2}{2M}u'' + (V - E)u = -\frac{\hbar^2\lambda}{2Mr^2}u .
+\]
+\textbf{第六步：}移項：
+\[
+  -\frac{\hbar^2}{2M}u'' + \left[V(r) + \frac{\hbar^2\lambda}{2Mr^2}\right]u = E\,u . \qquad\blacksquare
+\]
+
+\sollabel{答案}得證；並且由 \S\ref{sec:c9-ladder}，$\lambda = l(l+1)$，所以離心位能是 $\frac{l(l+1)\hbar^2}{2Mr^2} = \frac{L^2}{2Mr^2}$。
+
+\sollabel{檢查與意義}離心項 $\frac{L^2}{2Mr^2}$ 正是古典的轉動動能 $\frac{L^2}{2I}$（$I = Mr^2$）。徑向運動「感受」到的有效位能是
+$V_{\text{有效}} = V + \frac{L^2}{2Mr^2}$：角動量越大，粒子越被擋在離中心較遠的地方。第 10 章會用這個一維形式解出氫原子，
+並解釋為什麼 $l > 0$ 的軌域在原子核處機率為零。
+
+\sollabel{常見錯誤}(1) $R'$ 中漏掉 $-\frac{u}{r^2}$ 項，導致 $u'$ 無法抵消；(2) 第五步乘的因子漏了 $\frac{1}{r}$，使最後的離心項變成 $\frac{1}{r}$ 而不是 $\frac{1}{r^2}$。
+\end{solbox}
+
+% ---------- 9.14 ----------
+\begin{solbox}{9.14}{概念題：三個分量與例外}
+\sollabel{題目}為什麼角動量的三個分量不能同時確定，但 $L^2$ 和 $L_z$ 可以？有沒有「三個分量同時確定」的例外？為什麼不違反對易關係？
+
+\sollabel{思路}用廣義不確定性原理 $\sigma_A\sigma_B \ge \frac12|\ev{\comm{\op{A}}{\op{B}}}|$：對易子不為零才有限制，而且限制的大小依賴狀態。
+
+\sollabel{完整回答}
+\begin{enumerate}
+  \item \textbf{三個分量不能同時確定}：$\comm{\op{L}_x}{\op{L}_y} = \ii\hbar\op{L}_z \ne 0$，所以 $\sigma_{L_x}\sigma_{L_y} \ge \frac{\hbar}{2}|\ev{L_z}|$。
+        只要 $\ev{L_z} \ne 0$，$L_x$ 與 $L_y$ 就至少有一個不確定。一般而言，確定了一個分量，另外兩個就必然模糊。
+  \item \textbf{$L^2$ 與 $L_z$ 可以}：$\comm{\op{L}^2}{\op{L}_z} = 0$，右邊為零，沒有任何限制；它們有共同的本徵函數 $Y_l^m$。
+  \item \textbf{例外}：$l = 0$ 的狀態（$Y_0^0$，s 態）。此時 $L^2 = 0$，而 $L_x^2 + L_y^2 + L_z^2 = 0$ 且每一項都非負，
+        所以三個分量都\textbf{確定}為 0。
+  \item \textbf{為什麼不矛盾}：不確定性關係的右邊是 $\frac{\hbar}{2}|\ev{L_z}|$，在 $l = 0$ 狀態中 $\ev{L_z} = 0$，
+        所以不等式只要求 $\sigma_{L_x}\sigma_{L_y} \ge 0$，$0 \ge 0$ 成立。對易子不為零，並不代表\textbf{每一個}狀態都必須有不確定性，
+        而是「不確定性的下限」要看狀態而定。
+\end{enumerate}
+
+\sollabel{類比}就像一個沒有在轉的陀螺：它的轉軸「指向哪裡」這個問題根本沒有意義，所以也不會有「方向不確定」的問題。
+一旦陀螺轉起來（$l > 0$），量子力學就不允許你同時從三個方向把它看清楚。
+
+\sollabel{意義}氫原子的基態 1s 就是 $l = 0$：它是完美的球形，角動量完全為零。這和玻爾模型的 $L = \hbar$ 截然不同，
+是量子力學修正玻爾模型的重要一點（第 10 章）。
+\end{solbox}
+
+% ---------- 9.15 ----------
+\begin{solbox}{9.15}{概念題：分成兩束的銀原子}
+\sollabel{題目}施特恩—格拉赫實驗中，銀原子束分成兩束。為什麼不能用軌道角動量解釋？它告訴我們什麼？
+
+\sollabel{思路}不均勻磁場把原子依 $m$（即 $\mu_z$）分開；束數 = $m$ 可取的值的數目 = $2l+1$。
+
+\sollabel{完整回答}
+\begin{enumerate}
+  \item 軌道角動量的 $l$ 必須是整數（由單值條件，\S\ref{sec:c9-operators}、\S\ref{sec:c9-ladder}），所以束數 $2l+1$ 只能是 1、3、5、\ldots（奇數）。
+        兩束需要 $2l+1 = 2$，即 $l = \frac12$，軌道角動量做不到。
+  \item 而且銀原子最外層的電子處在 $l = 0$（5s）狀態，內層電子的軌道角動量又兩兩抵消，
+        所以銀原子的總軌道角動量為零，照理應該\textbf{完全不偏折}（只有一束）。
+  \item 結論：電子必須帶有一種\textbf{不是來自空間運動}的角動量，它的量子數是 $\frac12$，$m$ 只能取 $\pm\frac12$——這就是\textbf{自旋}。
+        階梯算符的推導早就「預留」了這種可能：對易關係允許半整數，只是軌道運動不能實現它。
+\end{enumerate}
+
+\sollabel{類比}好比一間只賣「奇數顆裝」雞蛋的商店（軌道角動量只能給出奇數束），你卻收到一盒 2 顆裝的——
+那一定是從另一個供應商（自旋）來的。
+
+\sollabel{意義}自旋是量子力學最重要的發現之一：它解釋了週期表（包立不相容原理）、磁性材料、MRI，也是量子位元的物理基礎。第 11 章將完整介紹。
+\end{solbox}
+
+\begin{keyidea}[下一章預告]
+本章把中心力問題拆成了兩半：\textbf{角向部分}已經完全解出——它就是角動量，答案是 $Y_l^m$ 與 $l(l+1)\hbar^2$、$m\hbar$；
+\textbf{徑向部分}則留下了一條依賴位能的一維方程 $-\frac{\hbar^2}{2\mu}u'' + \left[V + \frac{l(l+1)\hbar^2}{2\mu r^2}\right]u = Eu$。
+第 10 章我們把 $V = -\frac{ke^2}{r}$ 代進去，解出\textbf{氫原子}：你會看到第 1 章玻爾的 $E_n = -\frac{\SI{13.6}{eV}}{n^2}$ 重新出現，
+但這一次帶著三個量子數 $(n,l,m)$、$n^2$ 重簡併，以及 1s、2p、3d 軌域真實的三維形狀。
+\end{keyidea}

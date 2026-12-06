@@ -1,0 +1,3903 @@
+% ============================================================
+%  冊 B2　第三章　耦合振子與正則模
+%  （Coupled Oscillators and Normal Modes）
+% ============================================================
+\chapter{耦合振子與正則模}
+\label{ch:c3}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說出什麼是\kw{耦合振子}{coupled oscillators}，並對兩個用彈簧連起來的擺（或兩個質量、三條彈簧）
+        寫出兩條互相牽連的運動方程；
+  \item 解釋什麼是\kw{正則模}{normal mode}：系統中所有部分以\textbf{同一個頻率}、\textbf{固定的振幅比例}一起振動；
+        用「和與差座標」這個「猜形狀」的方法，求出\kw{同相模}{in-phase mode}與\kw{反相模}{out-of-phase mode}的頻率；
+  \item 從零學會本章需要的最少矩陣知識（矩陣乘向量、$2 \times 2$ \kw{行列式}{determinant}、
+        \kw{特徵值}{eigenvalue}與\kw{特徵向量}{eigenvector}），把運動方程寫成 $M\ddot{\vec{x}} = -K\vec{x}$，
+        並用「行列式等於零」求出任何兩個振子系統的正則模；
+  \item 說明「任何運動都是正則模的疊加」，由初始條件求出各個模的振幅，
+        並把耦合擺的「能量來回轉移」解釋成兩個模之間的\kw{拍}{beats}；
+  \item 求出 $N$ 顆珠子串成的弦的全部 $N$ 個正則模：模的形狀是正弦曲線，頻率 $\omega_n = 2\omega_0\sin\frac{n\pi}{2(N+1)}$；
+  \item 讓 $N \to \infty$，從振子鏈走到連續的弦，得到\kw{色散關係}{dispersion relation}的雛型和長波極限 $\omega \approx vk$，
+        理解「波」其實就是無數個耦合振子的集體運動；
+  \item 用正則模解釋 CO$_2$ 為什麼是溫室氣體、水分子的振動、晶格振動、建築物的振動與調諧質量阻尼器，以及耦合 LC 電路。
+\end{enumerate}
+本章數學只需要第 1 章的簡諧振動方程 $\frac{\dd^2 x}{\dd t^2} = -\omega^2 x$ 和它的解 $x = A\cos(\omega t + \phi)$，
+加上本章在\textbf{數學小提醒}框中從零講的矩陣與行列式（冊A 第 13–15 章有完整版）。
+\end{keyidea}
+
+\begin{keyidea}[本章的故事線]
+第 1、2 章研究的都是\textbf{一個}振子：一個彈簧上的一個重物，一個擺。
+但真實世界的振子幾乎從不孤單：分子裡有好幾個原子被化學鍵連在一起，
+晶體裡有 $10^{23}$ 個原子互相推拉，一座大樓的每一層樓都連着上下兩層，
+一條結他弦可以看成無數小段繩子一段拉一段。
+這些振子\textbf{互相拉扯}，一個動了，別的也跟着動——這就叫\textbf{耦合}。
+
+我們從最簡單的例子開始：兩個用一條軟彈簧連起來的擺（\S\ref{sec:c3-phenomenon}）。
+推動其中一個，會看到一個奇妙的現象：它的擺動漸漸變小，另一個卻漸漸擺起來，
+然後能量又慢慢流回來……運動看起來很複雜。
+但只要換一個角度看，就會發現系統有兩種特別\textbf{簡單}的振動方式，叫正則模，
+每一種都是純粹的簡諧振動（\S\ref{sec:c3-modes}）。
+為了對付更複雜的系統，我們學習矩陣和特徵值，把「找正則模」變成一個機械化的計算（\S\ref{sec:c3-matrix}）。
+接着看到本章最重要的結論：\textbf{任何}複雜的運動，都只是幾個正則模的疊加；
+能量來回轉移，其實只是兩個頻率相近的模在「打拍子」（\S\ref{sec:c3-superpose}）。
+然後把振子的數目加到 $N$ 個（\S\ref{sec:c3-chain}），再讓 $N$ 趨向無限大——
+一排振子變成一條連續的弦，振動就變成了\textbf{波}（\S\ref{sec:c3-continuum}）。
+這正是第 4 章的起點。最後，我們用正則模去理解溫室效應、晶體、大樓和電路（\S\ref{sec:c3-apps}）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.5cm, align=center, font=\small, minimum height=1.45cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) at (0,0) {\S3.1 耦合擺\\\textbf{能量來回轉移}};
+  \node[sec] (s2) at (5.8,0) {\S3.2 正則模\\\textbf{和與差座標}};
+  \node[sec] (s3) at (11.6,0) {\S3.3 矩陣與特徵值\\\textbf{機械化地找模}};
+  \node[sec] (s4) at (11.6,-3.6) {\S3.4 正則模的疊加\\\textbf{任何運動＝模相加}};
+  \node[sec] (s5) at (5.8,-3.6) {\S3.5 $N$ 個耦合振子\\\textbf{串珠弦}};
+  \node[sec] (s6) at (0,-3.6) {\S3.6 $N \to \infty$\\\textbf{從振子到波}};
+  \node[sec, draw=qmred, fill=qmred!6] (s7) at (0,-7.2) {\S3.7 應用\\\textbf{CO$_2$、晶體、大樓、電路}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s8) at (5.8,-7.2) {第 4 章\\\textbf{波動方程與行波}};
+  \draw (s1) -- node[above, q] {運動這麼亂，\\有沒有簡單\\的動法？} (s2);
+  \draw (s2) -- node[above, q] {猜不出形狀時\\怎麼辦？} (s3);
+  \draw (s3) -- node[left, q] {找到了模，\\一般的運動呢？} (s4);
+  \draw (s4) -- node[above, q] {兩個以上\\的振子呢？} (s5);
+  \draw (s5) -- node[above, q] {振子無限多、\\無限密時？} (s6);
+  \draw (s6) -- node[left, q] {真實世界\\哪裡用得上？} (s7);
+  \draw (s7) -- node[above, q] {連續介質中\\波怎樣傳播？} (s8);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。
+最下方的綠框是下一章。}
+\label{fig:c3-map}
+\end{figure}
+
+\begin{think}[本章的符號約定]
+\begin{itemize}
+  \item $x_1$、$x_2$：第 1、第 2 個物體離開\textbf{各自}平衡位置的位移（向右為正）；
+        \S\ref{sec:c3-chain} 起珠子的橫向位移寫作 $y_1, y_2, \dots, y_N$。
+  \item $k$：兩旁「普通」彈簧的彈簧常數；$k_{\mathrm{c}}$：中間那條把兩個振子連起來的\kw{耦合彈簧}{coupling spring}（下標 c 代表 coupling）。
+  \item $\omega_0 = \sqrt{\frac{k}{m}}$：單獨一個振子（中間彈簧拆掉時）的固有角頻率，與第 1 章相同。
+  \item $\omega_{\text{同}}$、$\omega_{\text{反}}$：同相模與反相模的角頻率；$\omega_n$：第 $n$ 個模的角頻率。
+  \item \S\ref{sec:c3-continuum} 開始，$k$ 要改作\textbf{波數}（第 4 章的用法），到時彈簧常數改寫作 $k_{\mathrm{s}}$，會再提醒一次。
+  \item $T$ 只表示週期；張力寫作 $F_{\mathrm{T}}$。
+\end{itemize}
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{兩個用彈簧連起來的擺：現象與運動方程}
+\label{sec:c3-phenomenon}
+% ------------------------------------------------------------
+
+\begin{bridge}
+第 1 章把\textbf{一個}簡諧振子研究得很透徹：運動方程 $\frac{\dd^2 x}{\dd t^2} = -\omega_0^2 x$，解是 $x = A\cos(\omega_0 t + \phi)$；
+第 2 章加入了阻尼和推動力。但那裡的振子都是「獨自」振動的。
+本節問一個新問題：如果把\textbf{兩個}振子用一條彈簧連起來，讓它們可以互相推拉，會發生什麼事？
+我們先看現象，再用牛頓第二定律寫出運動方程。
+\end{bridge}
+
+\subsection{動機：一個會「傳球」的實驗}
+
+找兩個一模一樣的單擺（例如兩條 \SI{50}{cm} 長的繩，各吊一個 \SI{200}{g} 的重物），
+並排掛在同一根橫桿上，相距約 \SI{20}{cm}；再用一條很軟的小彈簧把兩個重物連起來（圖~\ref{fig:c3-setup} 右）。
+現在按住右邊的擺 2 不動，把左邊的擺 1 拉開約 \SI{2}{cm}，然後\textbf{同時放手}。你會看到：
+\begin{enumerate}
+  \item 一開始只有擺 1 在擺，擺 2 幾乎不動；
+  \item 擺 1 的擺幅\textbf{漸漸變小}，擺 2 卻\textbf{漸漸擺起來}；
+  \item 大約 \SI{7}{s} 後，擺 1 幾乎完全停下，所有的擺動都「搬」到了擺 2；
+  \item 接着過程倒過來：擺 2 漸漸停下，擺 1 重新擺起來……如此來回不停（如果沒有摩擦）。
+\end{enumerate}
+圖~\ref{fig:c3-exchange-preview} 畫出了兩個擺的位移隨時間的變化。兩個擺好像在\textbf{傳球}：
+能量從一個擺流到另一個擺，又流回來。這個現象在 1665 年已被惠更斯注意到（見本節的歷史小故事）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  name=top, width=13.5cm, height=4.6cm,
+  axis lines=left, xmin=0, xmax=31, ymin=-1.35, ymax=1.6,
+  ylabel={$x_1$（擺 1）}, ylabel style={font=\small},
+  xtick={0,7.29,14.59,21.88,29.17}, xticklabels={},
+  ytick={-1,0,1}, yticklabels={$-A$,$0$,$A$},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmblue, thick, domain=0:30, samples=900] {cos(deg(0.2154*x))*cos(deg(4.6426*x))};
+  \addplot[qmblue!40, dashed, domain=0:30, samples=200] {abs(cos(deg(0.2154*x)))};
+  \node[qmred, fill=white, inner sep=1pt, font=\small] at (axis cs:1.5,1.4) {\ding{172}};
+  \node[qmred, fill=white, inner sep=1pt, font=\small] at (axis cs:7.29,1.4) {\ding{173}};
+  \node[qmred, fill=white, inner sep=1pt, font=\small] at (axis cs:14.59,1.4) {\ding{174}};
+\end{axis}
+\begin{axis}[
+  at={($(top.south)+(0,-0.35cm)$)}, anchor=north,
+  width=13.5cm, height=4.6cm,
+  axis lines=left, xmin=0, xmax=31, ymin=-1.35, ymax=1.35,
+  ylabel={$x_2$（擺 2）}, ylabel style={font=\small},
+  xlabel={時間 $t$（\si{s}）},
+  xtick={0,5,10,15,20,25,30},
+  ytick={-1,0,1}, yticklabels={$-A$,$0$,$A$},
+  grid=major, grid style={qmgray!20}]
+  \addplot[qmorange, thick, domain=0:30, samples=900] {sin(deg(0.2154*x))*sin(deg(4.6426*x))};
+  \addplot[qmorange!40, dashed, domain=0:30, samples=200] {abs(sin(deg(0.2154*x)))};
+\end{axis}
+\end{tikzpicture}
+\caption{兩個用軟彈簧連起來的相同單擺（擺長 \SI{0.50}{m}，重物 \SI{0.20}{kg}，耦合彈簧 $k_{\mathrm{c}} = \SI{0.40}{\newton\per\metre}$）。
+$t = 0$ 時擺 1 被拉開 $A$，擺 2 靜止在平衡位置。虛線是擺幅的「包絡」。
+\ding{172} 開始時只有擺 1 在擺；\ding{173} 約 \SI{7.3}{s} 時擺 1 停下，擺 2 擺幅最大；
+\ding{174} 約 \SI{14.6}{s} 時一切回到擺 1。這條曲線是用 \S\ref{sec:c3-superpose} 的公式畫出來的。}
+\label{fig:c3-exchange-preview}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c3-exchange-preview}：
+\begin{itemize}
+  \item 上圖（藍）是擺 1 的位移 $x_1$，下圖（橙）是擺 2 的位移 $x_2$，兩圖用同一條時間軸。
+  \item 每一條曲線都在快速地上下振動（每秒約 0.74 次，接近單擺本身的頻率），
+        但振動的「高度」——虛線畫出的\kw{包絡}{envelope}——卻在\textbf{慢慢地}變大變小。
+  \item \ding{172} $t = 0$：擺 1 的包絡最高，擺 2 的包絡是零。
+  \item \ding{173} $t \approx \SI{7.3}{s}$：擺 1 的包絡降到零（它暫時停下），擺 2 的包絡升到最高 $A$。
+  \item \ding{174} $t \approx \SI{14.6}{s}$：情況回到開始時一樣。
+\end{itemize}
+這種「一個大、一個小，然後交換」的起伏，令人想起第 1 章兩個頻率相近的聲音疊加時出現的\textbf{拍}。
+\S\ref{sec:c3-superpose} 會證明：這不只是「令人想起」，它\textbf{就是}拍。但要走到那裡，我們先要把問題寫成數學。
+
+\begin{history}[歷史小故事：惠更斯的「鐘擺的同情」]
+1665 年 2 月，荷蘭物理學家惠更斯（Christiaan Huygens，擺鐘的發明者）因病臥床，
+房間裡掛着兩座他親手製造的擺鐘。他注意到一件怪事：無論開始時兩個鐘擺怎樣擺，
+大約半小時後，它們總是變成\textbf{步調完全相反}地擺動（一個向左時另一個向右），而且一直保持下去。
+把其中一座鐘移到房間另一邊，這種「同步」就消失了。
+惠更斯稱之為「鐘擺的奇妙同情」（\textit{sympathy of clocks}），並正確地猜到原因：
+兩座鐘掛在同一根木樑上，擺動時會令木樑極輕微地晃動，兩個擺通過木樑\textbf{互相影響}。
+這是歷史上第一個被仔細記錄的\textbf{耦合振子}現象。
+（惠更斯看到的是「反相同步」，它還牽涉到擒縱機構和阻尼，比本章的無阻尼模型複雜；
+但「兩個振子通過一個共同的東西互相推拉」正是本章的核心。）
+\end{history}
+
+\subsection{什麼是耦合？}
+
+\begin{definition}[耦合振子]
+如果一個振子受到的力，除了把它拉回自己的平衡位置的力之外，還\textbf{取決於另一個振子的位置}，
+我們就說這兩個振子是\textbf{耦合}\en{coupled}的。互相耦合的一組振子叫\kw{耦合振子}{coupled oscillators}。
+負責傳遞這種互相影響的東西（彈簧、木樑、化學鍵、電容器……）叫\kw{耦合}{coupling}，
+它的強弱叫\kw{耦合強度}{coupling strength}。
+\end{definition}
+
+在上面的實驗中，耦合就是中間那條軟彈簧：擺 1 向右擺時，軟彈簧被壓縮，就把擺 2 向右推；
+擺 2 被推動了，又反過來通過彈簧影響擺 1。
+如果把軟彈簧剪斷，兩個擺就各擺各的，互不相干——那就是第 1 章的兩個獨立的簡諧振子。
+
+\conceptcard{耦合振子}{coupled oscillators}
+{兩個或更多個振子，其中每一個所受的力都與其他振子的位置有關，因此它們的運動會互相影響，不能分開來計算。}
+{兩個以軟彈簧相連的單擺（本節）；二氧化碳分子中的三個原子由兩條化學鍵連着（\S\ref{sec:c3-apps}）；
+ 一座兩層樓房，一樓和二樓通過柱子互相拉扯（習題 3.8）；
+ 一個有 $10^{23}$ 個原子的晶體，每個原子都被鄰居通過化學鍵拉着。}
+{分子光譜（用紅外線辨認分子，\S\ref{sec:c3-apps}）、建築物抗震設計、收音機中兩個耦合的調諧電路（帶通濾波器）、
+ 無線充電（兩個耦合的線圈電路）、樂器（小提琴的弦通過琴橋與琴身耦合）。}
+{兩個手拉着手在鞦韆上的小朋友：各自可以盪，但一個盪起來，就會通過手臂把另一個也拉動；
+ 手臂拉得越緊（耦合越強），互相影響越大。}
+
+\subsection{模型一：兩個質量、三條彈簧}
+
+單擺涉及小角度近似，我們先研究一個更「乾淨」的模型：
+兩部相同的小車（質量都是 $m$）放在沒有摩擦的水平軌道上，
+左車用彈簧 $k$ 連到左牆，右車用另一條彈簧 $k$ 連到右牆，兩車之間再用一條彈簧 $k_{\mathrm{c}}$ 連起來（圖~\ref{fig:c3-setup} 左）。
+所有彈簧在兩車都靜止在平衡位置時都處於自然長度。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % ---------- 左：兩質量三彈簧 ----------
+  \begin{scope}
+    \fill[pattern=north east lines, pattern color=qmgray] (-0.3,-0.1) rectangle (0,1.2);
+    \draw[thick] (0,-0.1) -- (0,1.2);
+    \fill[pattern=north east lines, pattern color=qmgray] (8.1,-0.1) rectangle (8.4,1.2);
+    \draw[thick] (8.1,-0.1) -- (8.1,1.2);
+    \draw[qmgray!70] (0,-0.1) -- (8.1,-0.1);
+    \draw[decorate, decoration={coil, aspect=0.5, segment length=2.2mm, amplitude=0.2cm}, thick, qmteal] (0,0.5) -- (1.8,0.5);
+    \draw[fill=qmblue!25, draw=qmblue, thick] (1.8,0) rectangle (2.9,1.0); \node at (2.35,0.5) {$m$};
+    \draw[decorate, decoration={coil, aspect=0.5, segment length=2.2mm, amplitude=0.2cm}, thick, qmred] (2.9,0.5) -- (5.2,0.5);
+    \draw[fill=qmblue!25, draw=qmblue, thick] (5.2,0) rectangle (6.3,1.0); \node at (5.75,0.5) {$m$};
+    \draw[decorate, decoration={coil, aspect=0.5, segment length=2.2mm, amplitude=0.2cm}, thick, qmteal] (6.3,0.5) -- (8.1,0.5);
+    \node[qmteal, font=\small] at (0.9,1.05) {$k$};
+    \node[qmred, font=\small] at (4.05,1.05) {$k_{\mathrm{c}}$};
+    \node[qmteal, font=\small] at (7.2,1.05) {$k$};
+    \draw[dashed, qmgray] (2.35,-0.5) -- (2.35,-0.15);
+    \draw[dashed, qmgray] (5.75,-0.5) -- (5.75,-0.15);
+    \draw[->, thick, qmblue] (2.35,-0.4) -- (3.15,-0.4) node[right, font=\scriptsize] {$x_1$};
+    \draw[->, thick, qmblue] (5.75,-0.4) -- (6.55,-0.4) node[right, font=\scriptsize] {$x_2$};
+    \node[font=\small\bfseries] at (4.05,-1.2) {(a) 兩個質量、三條彈簧};
+  \end{scope}
+  % ---------- 右：兩個耦合擺 ----------
+  \begin{scope}[xshift=9.6cm]
+    \fill[pattern=north east lines, pattern color=qmgray] (-0.2,3.2) rectangle (4.4,3.45);
+    \draw[thick] (-0.2,3.2) -- (4.4,3.2);
+    \draw[thick] (1.0,3.2) -- (1.0,0.65);
+    \draw[thick] (3.2,3.2) -- (3.2,0.65);
+    \draw[fill=qmblue!25, draw=qmblue, thick] (1.0,0.45) circle (0.22);
+    \draw[fill=qmblue!25, draw=qmblue, thick] (3.2,0.45) circle (0.22);
+    \draw[decorate, decoration={coil, aspect=0.5, segment length=1.8mm, amplitude=0.13cm}, thick, qmred] (1.22,0.45) -- (2.98,0.45);
+    \node[qmred, font=\small] at (2.1,0.85) {$k_{\mathrm{c}}$};
+    \node[font=\small, anchor=east] at (0.95,1.9) {$L$};
+    \node[font=\small, anchor=west] at (3.25,1.9) {$L$};
+    \node[font=\scriptsize] at (1.0,-0.05) {擺 1（$m$）};
+    \node[font=\scriptsize] at (3.2,-0.05) {擺 2（$m$）};
+    \node[font=\small\bfseries] at (2.1,-1.2) {(b) 兩個耦合的單擺};
+  \end{scope}
+\end{tikzpicture}
+\caption{本章的兩個基本模型。(a) 兩部質量為 $m$ 的小車，兩旁各有一條彈簧 $k$ 連到牆，
+中間用耦合彈簧 $k_{\mathrm{c}}$ 相連；$x_1$、$x_2$ 是兩車離開各自平衡位置的位移，向右為正。
+(b) 兩個擺長 $L$、質量 $m$ 的單擺，擺錘之間用耦合彈簧 $k_{\mathrm{c}}$ 相連。
+兩個模型的數學完全相同：只要把 (a) 中的 $k$ 換成 $\frac{mg}{L}$ 就得到 (b)。}
+\label{fig:c3-setup}
+\end{figure}
+
+我們用 $x_1$ 表示左車離開\textbf{它自己的}平衡位置的位移，$x_2$ 表示右車離開\textbf{它自己的}平衡位置的位移，向右為正。
+注意：$x_1$ 和 $x_2$ 是從兩個\textbf{不同}的原點量起的。兩車都在平衡位置時 $x_1 = x_2 = 0$。
+
+要描述這個系統在某一刻的狀態，需要\textbf{兩個}數：$x_1$ 和 $x_2$。
+描述一個系統的位置所需要的獨立數字的個數，叫系統的\kw{自由度}{degrees of freedom}。
+第 1 章的彈簧振子只有 1 個自由度（$x$），這裡有 2 個。本章之後會看到：\textbf{有多少個自由度，就有多少個正則模}。
+
+\subsection{逐條彈簧寫出力}
+
+用牛頓第二定律，需要知道每部車受的合力。我們一條彈簧一條彈簧地看。
+\textbf{關鍵}是：每條彈簧的力只取決於\textbf{它自己被拉長了多少}。
+
+\paragraph{左彈簧 $k$（連住左牆和左車）。}
+左牆不動，左車向右移了 $x_1$，所以這條彈簧被拉長了 $x_1$。
+被拉長的彈簧把左車拉向左（向牆），力是 $-kx_1$（胡克定律，冊B 第 5 章）。
+
+\paragraph{中間彈簧 $k_{\mathrm{c}}$（連住兩車）。}
+這是本章的重點。左端（左車）向右移了 $x_1$，右端（右車）向右移了 $x_2$。
+彈簧的長度改變了多少？右端向右移會令它變長 $x_2$，左端向右移會令它變短 $x_1$，所以
+\begin{equation}
+  \text{中間彈簧的伸長量} = x_2 - x_1 .
+  \label{eq:c3-stretch}
+\end{equation}
+\begin{symlist}
+  x_2 - x_1 & 中間彈簧比自然長度長了多少（\si{m}）；正數表示被拉長，負數表示被壓縮 \\
+  x_1,\ x_2 & 左車、右車離開各自平衡位置的位移（\si{m}），向右為正
+\end{symlist}
+如果兩車向右移了\textbf{同樣}的距離（$x_1 = x_2$），中間彈簧只是整條平移，長度不變，不施力。
+中間彈簧只「感覺」到兩車位移的\textbf{差}。
+
+被拉長的彈簧會把兩端\textbf{向中間}拉：它把左車拉向右（$+$ 方向），把右車拉向左（$-$ 方向）。所以
+\begin{align}
+  \text{中間彈簧對左車的力} &= +k_{\mathrm{c}}(x_2 - x_1), \label{eq:c3-Fc1}\\
+  \text{中間彈簧對右車的力} &= -k_{\mathrm{c}}(x_2 - x_1). \label{eq:c3-Fc2}
+\end{align}
+\begin{symlist}
+  k_{\mathrm{c}} & 耦合彈簧的彈簧常數（\si{\newton\per\metre}） \\
+  k_{\mathrm{c}}(x_2 - x_1) & 中間彈簧的拉力大小（\si{N}）：伸長量乘彈簧常數；若是負數，表示彈簧被壓縮、改為把兩車向外推
+\end{symlist}
+兩條式子剛好差一個負號：中間彈簧對兩車的力\textbf{大小相等、方向相反}——這正是牛頓第三定律（冊B 第 4 章）。
+
+\paragraph{右彈簧 $k$（連住右車和右牆）。}
+右車向右移了 $x_2$，右牆不動，所以這條彈簧被\textbf{壓縮}了 $x_2$。
+被壓縮的彈簧把右車推向左，力是 $-kx_2$。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.8cm} >{\centering\arraybackslash}p{2.6cm} >{\centering\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+情況 & 對左車的力 & 對右車的力 & 解釋 \\
+\midrule
+$x_1 > 0$，$x_2 = 0$（只推左車） & $-(k + k_{\mathrm{c}})x_1$ & $+k_{\mathrm{c}}x_1$ & 左車被兩條彈簧拉回；中間彈簧被壓縮，把右車推向右 \\
+$x_1 = x_2 = d$（一起右移） & $-kd$ & $-kd$ & 中間彈簧長度不變，不施力 \\
+$x_1 = d$，$x_2 = -d$（相反移動） & $-(k + 2k_{\mathrm{c}})d$ & $+(k + 2k_{\mathrm{c}})d$ & 中間彈簧被壓縮 $2d$，對兩車都用力 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+上表用三種簡單情況檢查了符號。請特別留意第二和第三行：
+兩車「一起動」時中間彈簧\textbf{完全不起作用}；兩車「相反動」時中間彈簧被壓得\textbf{最厲害}。
+這兩種情況下一節會變成主角。
+
+\subsection{運動方程}
+
+把三條彈簧的力加起來，就得到每部車的合力；再用牛頓第二定律 $F_{\text{合}} = ma$：
+\begin{align}
+  m a_1 &= -kx_1 + k_{\mathrm{c}}(x_2 - x_1), \label{eq:c3-eom1-a}\\
+  m a_2 &= -kx_2 - k_{\mathrm{c}}(x_2 - x_1). \label{eq:c3-eom2-a}
+\end{align}
+\begin{symlist}
+  a_1,\ a_2 & 左車、右車的加速度（\si{\metre\per\second\squared}），向右為正 \\
+  m & 每部車的質量（\si{kg}） \\
+  -kx_1,\ -kx_2 & 兩旁彈簧的回復力，與第 1 章的單一振子完全相同 \\
+  \pm k_{\mathrm{c}}(x_2 - x_1) & 耦合彈簧的力，式~\eqref{eq:c3-Fc1}、\eqref{eq:c3-Fc2}；它令兩條方程\textbf{互相牽連}
+\end{symlist}
+
+把括號拆開，整理成「$x_1$ 的項」和「$x_2$ 的項」：
+\begin{align}
+  m a_1 &= -(k + k_{\mathrm{c}})\,x_1 + k_{\mathrm{c}}\,x_2, \label{eq:c3-eom1}\\
+  m a_2 &= \phantom{-}k_{\mathrm{c}}\,x_1 - (k + k_{\mathrm{c}})\,x_2. \label{eq:c3-eom2}
+\end{align}
+\begin{symlist}
+  -(k + k_{\mathrm{c}})\,x_1 & 左車自己的位移產生的力：它同時拉長（或壓縮）了左彈簧和中間彈簧，所以「感覺到」的彈簧常數是 $k + k_{\mathrm{c}}$ \\
+  +k_{\mathrm{c}}\,x_2 & 右車的位移對左車產生的力：右車向右移，會通過中間彈簧把左車也拉向右 \\
+  k_{\mathrm{c}}\,x_1,\ -(k + k_{\mathrm{c}})\,x_2 & 對右車的同樣兩種貢獻；左右對調
+\end{symlist}
+
+\begin{mathnote}[數學小提醒：加速度的寫法 $\ddot{x}$]
+第 1 章說過，加速度是速度對時間的變化率，速度是位置對時間的變化率，
+所以加速度是位置的「變化率的變化率」，寫作 $a = \frac{\dd^2 x}{\dd t^2}$（冊A 第 4、5 章）。
+物理學家常用一個更短的寫法：在字母上加\textbf{點}。
+\begin{itemize}
+  \item 一個點 $\dot{x}$ 表示「對時間的變化率」一次，即速度：$\dot{x} = \frac{\dd x}{\dd t} = v$；
+  \item 兩個點 $\ddot{x}$ 表示兩次，即加速度：$\ddot{x} = \frac{\dd^2 x}{\dd t^2} = a$。
+\end{itemize}
+這種寫法由牛頓發明，所以叫\kw{牛頓記號}{Newton's dot notation}。它只用於\textbf{對時間}的變化率。
+本章會交替使用 $a_1$ 和 $\ddot{x}_1$，它們是同一個東西。
+
+我們還要用到第 1 章的一個結果：如果一個量 $q$ 滿足 $\ddot{q} = -\Omega^2 q$（$\Omega$ 是正的常數），
+那麼 $q = A\cos(\Omega t + \phi)$，即 $q$ 做角頻率為 $\Omega$ 的簡諧振動。
+可以直接驗證（第 1 章已用參考圓說明）：$q = A\cos(\Omega t + \phi)$ 的速度是 $-A\Omega\sin(\Omega t + \phi)$，加速度是 $-A\Omega^2\cos(\Omega t + \phi) = -\Omega^2 q$。
+\textbf{「加速度 $= -(\text{正數}) \times$ 自己」就代表簡諧振動，角頻率是那個正數的平方根。}這句話本章會用很多次。
+\end{mathnote}
+
+用點的寫法，兩條運動方程是
+\begin{equation}
+  \boxed{\;
+  m\ddot{x}_1 = -(k + k_{\mathrm{c}})\,x_1 + k_{\mathrm{c}}\,x_2, \qquad
+  m\ddot{x}_2 = k_{\mathrm{c}}\,x_1 - (k + k_{\mathrm{c}})\,x_2 .
+  \;}
+  \label{eq:c3-eom}
+\end{equation}
+\begin{symlist}
+  \ddot{x}_1,\ \ddot{x}_2 & 左車、右車的加速度（\si{\metre\per\second\squared}） \\
+  k + k_{\mathrm{c}} & 一部車被推動、另一部不動時，它「感覺到」的總彈簧常數（\si{\newton\per\metre}） \\
+  k_{\mathrm{c}} & 耦合彈簧常數（\si{\newton\per\metre}）；$k_{\mathrm{c}} = 0$ 時兩條方程互不相干
+\end{symlist}
+
+\subsection{「耦合」在方程中是什麼樣子？}
+
+先看沒有中間彈簧的情況（$k_{\mathrm{c}} = 0$）。式~\eqref{eq:c3-eom} 變成
+\[
+  m\ddot{x}_1 = -kx_1, \qquad m\ddot{x}_2 = -kx_2 .
+\]
+第一條只有 $x_1$，第二條只有 $x_2$：兩條方程各自獨立，每一條都是第 1 章的簡諧振動方程，
+解是 $x_1 = A_1\cos(\omega_0 t + \phi_1)$、$x_2 = A_2\cos(\omega_0 t + \phi_2)$，其中 $\omega_0 = \sqrt{\frac{k}{m}}$。
+
+加上中間彈簧以後，第一條方程出現了 $x_2$，第二條出現了 $x_1$。
+要知道左車的加速度，就要知道右車在哪裡；要知道右車的加速度，又要知道左車在哪裡。
+兩條方程像兩個互相等對方先行動的人，\textbf{不能分開來解}。
+這種方程叫\kw{耦合方程}{coupled equations}（也叫聯立微分方程）。
+「耦合」在數學上的樣子就是：\textbf{一個變數的方程中出現了另一個變數}。
+
+\begin{think}[想一想]
+如果把式~\eqref{eq:c3-eom} 中的 $x_2$ 當作「已知的外力」，左車的方程就像第 2 章的受迫振動：
+$m\ddot{x}_1 + (k + k_{\mathrm{c}})x_1 = k_{\mathrm{c}}x_2$，右邊的 $k_{\mathrm{c}}x_2$ 就是「推動力」。
+但右車的運動又被左車推動……所以每個振子都同時是「推手」和「被推的人」。
+你能用這個看法，解釋為什麼兩個擺\textbf{頻率相同}時能量轉移得特別徹底嗎？（提示：第 2 章的共振。答案在 \S\ref{sec:c3-superpose}。）
+\end{think}
+
+\subsection{模型二：兩個耦合的單擺}
+
+回到本節開頭的實驗（圖~\ref{fig:c3-setup} 右）。冊B 第 11 章說過：擺角很小時，
+擺錘沿水平方向離開最低點 $x$，重力和繩子張力的合力沿水平方向的分量約為 $-\frac{mg}{L}x$。
+也就是說，一個單擺在小角度時就像一條彈簧常數為
+\begin{equation}
+  k_{\text{擺}} = \frac{mg}{L}
+  \label{eq:c3-kpend}
+\end{equation}
+\begin{symlist}
+  k_{\text{擺}} & 單擺的「等效彈簧常數」（\si{\newton\per\metre}）：擺錘每偏離 \SI{1}{m} 所受的回復力 \\
+  m & 擺錘質量（\si{kg}） \\
+  g & 重力加速度，取 \SI{9.8}{\metre\per\second\squared} \\
+  L & 擺長（\si{m}），由懸點量到擺錘中心
+\end{symlist}
+的彈簧。所以兩個耦合擺的運動方程，就是把式~\eqref{eq:c3-eom} 的 $k$ 換成 $\frac{mg}{L}$：
+\begin{equation}
+  m\ddot{x}_1 = -\frac{mg}{L}x_1 + k_{\mathrm{c}}(x_2 - x_1), \qquad
+  m\ddot{x}_2 = -\frac{mg}{L}x_2 - k_{\mathrm{c}}(x_2 - x_1).
+  \label{eq:c3-eom-pend}
+\end{equation}
+\begin{symlist}
+  x_1,\ x_2 & 兩個擺錘離開各自最低點的水平位移（\si{m}） \\
+  -\frac{mg}{L}x_1 & 重力（加上繩張力）提供的回復力，小角度近似，冊B 第 11 章 \\
+  k_{\mathrm{c}}(x_2 - x_1) & 耦合彈簧的力，與模型一完全相同
+\end{symlist}
+兩個擺單獨擺動時的角頻率是 $\omega_0 = \sqrt{\frac{k_{\text{擺}}}{m}} = \sqrt{\frac{g}{L}}$（冊B 第 11 章）。
+以後我們說「兩個相同的振子」，指的就是模型一或模型二；只要把 $\frac{k}{m}$ 和 $\frac{g}{L}$ 互換，所有結果都通用。
+
+\subsection{弱耦合與強耦合}
+
+耦合彈簧 $k_{\mathrm{c}}$ 和兩旁的「主」彈簧 $k$ 相比，有多強？
+\begin{itemize}
+  \item $k_{\mathrm{c}} \ll k$：\kw{弱耦合}{weak coupling}。每個振子基本上按自己的步調振動，只是被鄰居輕輕推一下。
+        本節開頭的實驗屬於這一類（$k_{\text{擺}} = \frac{0.20 \times 9.8}{0.50} = \SI{3.92}{\newton\per\metre}$，$k_{\mathrm{c}} = \SI{0.40}{\newton\per\metre}$，約十分之一）。
+        弱耦合時，能量轉移得很\textbf{慢}，要擺很多次才完成一次交換。
+  \item $k_{\mathrm{c}} \gtrsim k$：\kw{強耦合}{strong coupling}。兩個振子被緊緊綁在一起，一個動，另一個馬上跟着動。
+        分子中的原子通常屬於這一類。
+\end{itemize}
+
+\begin{example}[耦合擺受的力]
+兩個耦合擺：擺長 $L = \SI{0.50}{m}$，擺錘質量 $m = \SI{0.20}{kg}$，耦合彈簧 $k_{\mathrm{c}} = \SI{0.40}{\newton\per\metre}$。
+在某一刻，擺 1 向右偏離 $x_1 = \SI{2.0}{cm}$，擺 2 正好在最低點（$x_2 = 0$）。
+求此刻兩個擺錘所受的水平合力和加速度。哪一個力是「耦合」造成的？
+\begin{solution}
+先換單位：$x_1 = \SI{2.0}{cm} = \SI{0.020}{m}$。等效彈簧常數 $k_{\text{擺}} = \frac{mg}{L} = \frac{0.20 \times 9.8}{0.50}\ \si{\newton\per\metre} = \SI{3.92}{\newton\per\metre}$。
+
+\textbf{擺 1}：重力回復力 $-k_{\text{擺}}x_1 = -3.92 \times 0.020\ \si{N} = \SI{-0.0784}{N}$；
+中間彈簧伸長量 $x_2 - x_1 = \SI{-0.020}{m}$（被壓縮），對擺 1 的力 $k_{\mathrm{c}}(x_2 - x_1) = 0.40 \times (-0.020)\ \si{N} = \SI{-0.0080}{N}$。
+合力 $F_1 = \SI{-0.0864}{N}$（向左），加速度 $a_1 = \frac{F_1}{m} = \frac{-0.0864}{0.20}\ \si{\metre\per\second\squared} = \SI{-0.432}{\metre\per\second\squared}$。
+
+\textbf{擺 2}：它在最低點，重力回復力是零；中間彈簧對它的力 $-k_{\mathrm{c}}(x_2 - x_1) = \SI{+0.0080}{N}$（向右）。
+所以 $F_2 = \SI{0.0080}{N}$，$a_2 = \frac{0.0080}{0.20}\ \si{\metre\per\second\squared} = \SI{0.040}{\metre\per\second\squared}$。
+
+\textbf{解讀}：擺 2 自己在平衡位置，按理不應受力；它之所以被推向右，完全是因為擺 1 通過被壓縮的彈簧推它——這就是耦合。
+耦合力 \SI{0.0080}{N} 只有重力回復力的約十分之一，所以擺 2 起初被推得很慢；
+但它一次又一次被推，而且（因為兩擺頻率相同）每次都推在「對的時候」，所以擺幅會越積越大，這就是能量轉移的開始。
+\end{solution}
+\end{example}
+
+\begin{example}[兩部小車的加速度]
+模型一中，$m = \SI{0.50}{kg}$，$k = \SI{20}{\newton\per\metre}$，$k_{\mathrm{c}} = \SI{5.0}{\newton\per\metre}$。
+在某一刻 $x_1 = \SI{3.0}{cm}$，$x_2 = \SI{-1.0}{cm}$。求兩車的加速度，並檢查中間彈簧對兩車的力是否符合牛頓第三定律。
+\begin{solution}
+換單位：$x_1 = \SI{0.030}{m}$，$x_2 = \SI{-0.010}{m}$。中間彈簧伸長量 $x_2 - x_1 = \SI{-0.040}{m}$，即被壓縮了 \SI{4.0}{cm}。
+
+\textbf{左車}：左彈簧 $-kx_1 = -20 \times 0.030\ \si{N} = \SI{-0.60}{N}$；中間彈簧 $k_{\mathrm{c}}(x_2 - x_1) = 5.0 \times (-0.040)\ \si{N} = \SI{-0.20}{N}$。
+合力 \SI{-0.80}{N}，$a_1 = \frac{-0.80}{0.50}\ \si{\metre\per\second\squared} = \SI{-1.6}{\metre\per\second\squared}$。
+
+\textbf{右車}：右彈簧 $-kx_2 = -20 \times (-0.010)\ \si{N} = \SI{+0.20}{N}$；中間彈簧 $-k_{\mathrm{c}}(x_2 - x_1) = \SI{+0.20}{N}$。
+合力 \SI{+0.40}{N}，$a_2 = \frac{0.40}{0.50}\ \si{\metre\per\second\squared} = \SI{+0.80}{\metre\per\second\squared}$。
+
+\textbf{檢查}：中間彈簧對左車 \SI{-0.20}{N}、對右車 \SI{+0.20}{N}，大小相等、方向相反，符合第三定律。
+也可以用整理好的式~\eqref{eq:c3-eom} 驗算：$m\ddot{x}_1 = -(20 + 5)(0.030) + 5(-0.010) = -0.75 - 0.05 = \SI{-0.80}{N}$，一致。
+被壓縮的中間彈簧把左車推向左、右車推向右——兩車被推\textbf{開}，合理。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「中間彈簧對左車的力是 $-k_{\mathrm{c}}x_1$」]
+\textbf{錯。}彈簧的力取決於它被拉長了多少，而中間彈簧的伸長量是 $x_2 - x_1$，不是 $x_1$。
+如果兩車一起向右移 \SI{1}{cm}，中間彈簧根本沒有變形，不會施力；寫成 $-k_{\mathrm{c}}x_1$ 就會錯誤地得到一個力。
+檢查的方法：想像兩車「整體平移」，中間彈簧的力必須是零。
+\end{think}
+
+\begin{think}[常見誤解二：「耦合彈簧很軟，影響很小，可以忽略」]
+\textbf{短時間內可以，長時間不可以。}圖~\ref{fig:c3-exchange-preview} 中，耦合彈簧只有主回復力的十分之一，
+第一次擺動時擺 2 的確幾乎不動；但幾秒之後，擺 2 的擺幅已經和擺 1 一樣大，最後\textbf{全部}能量都轉了過去。
+小小的推力，只要每次都推在同一個節奏上，效果會一直累積。這和第 2 章的共振是同一個道理。
+\end{think}
+
+\begin{think}[常見誤解三：「兩個擺之間的能量轉移需要摩擦或碰撞」]
+\textbf{不需要。}能量是通過耦合彈簧做\textbf{功}傳過去的（冊B 第 6 章）：擺 1 壓縮彈簧，彈簧推擺 2，對擺 2 做正功。
+整個系統的總機械能（兩個擺的動能、重力位能，加上三條彈簧的彈性位能）始終守恆；
+只是能量在不同的「帳戶」之間轉來轉去。
+\end{think}
+
+\begin{physmeaning}[物理意義：為什麼要研究耦合振子？]
+\textbf{1. 真實的振子都是耦合的。}孤立的振子只是理想化。分子中的原子、晶體中的原子、
+大樓的樓層、樂器的弦與琴身、電路中的元件……全部互相牽連。學會處理耦合，才能處理真實世界。
+
+\textbf{2. 耦合令能量流動。}耦合是能量從一處跑到另一處的途徑：
+結他弦的能量通過琴橋流到琴身再變成聲音；地震的能量通過地殼傳到遠方；
+晶體中一個原子的振動通過化學鍵傳給鄰居，這就是固體的熱傳導。
+
+\textbf{3. 耦合是波的起源。}\S\ref{sec:c3-continuum} 會看到：一排無數個耦合振子，就是一條可以傳波的弦。
+沒有耦合，就沒有波。
+
+\textbf{接近「無耦合」的例子：}兩座放在不同房間、裝在厚牆上的擺鐘；氣體中彼此相距很遠的分子（各自獨立振動）。
+\textbf{強耦合的例子：}分子中由化學鍵連接的原子；固體中的原子。
+
+\textbf{科技應用：}收音機的帶通濾波器用兩個耦合的 LC 電路，令頻寬變得平坦；
+無線充電（Qi 標準）的發射線圈與接收線圈是兩個耦合振子；建築物的調諧質量阻尼器（\S\ref{sec:c3-apps}）。
+\end{physmeaning}
+
+\begin{simplebox}
+兩個振子用彈簧連在一起，一個動，就會拉動另一個——這叫\textbf{耦合}。
+寫方程時，每個振子的力不只看自己在哪裡，還要看鄰居在哪裡：
+中間彈簧只關心兩者位移的\textbf{差}。結果兩條方程纏在一起，不能分開解，
+而運動看起來很「亂」：能量從一個振子流到另一個，再流回來。下一節會找到一個方法把這團亂麻解開。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 耦合振子：每個振子受的力與其他振子的位置有關。中間彈簧的伸長量是 $x_2 - x_1$。
+  \item 兩個相同振子（兩旁彈簧 $k$、耦合彈簧 $k_{\mathrm{c}}$）的運動方程：
+        $m\ddot{x}_1 = -(k + k_{\mathrm{c}})x_1 + k_{\mathrm{c}}x_2$，$m\ddot{x}_2 = k_{\mathrm{c}}x_1 - (k + k_{\mathrm{c}})x_2$。
+  \item 耦合擺：把 $k$ 換成 $\frac{mg}{L}$。自由度 = 描述位置所需的獨立數字的個數；這裡是 2。
+  \item 現象：能量在兩個振子之間來回轉移。弱耦合時轉移得慢。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{正則模：同相模與反相模}
+\label{sec:c3-modes}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節寫出了兩個耦合振子的運動方程~\eqref{eq:c3-eom}，也看到了它們的運動：能量來回轉移，看起來很亂。
+兩條方程互相牽連，不能像第 1 章那樣各自解出。
+本節問：在這團亂麻中，有沒有一些\textbf{特別簡單}的運動方式？答案是有，而且恰好有兩種。
+找到它們，整個問題就迎刃而解。
+\end{bridge}
+
+\subsection{動機：兩個「乖巧」的實驗}
+
+回到兩個耦合擺。上一節只推了一個擺，運動很亂。現在換兩種放手的方法：
+\begin{description}
+  \item[實驗 A：]把兩個擺\textbf{向同一邊}拉開\textbf{同樣}的距離（例如都向右 \SI{2}{cm}），同時放手。\\
+        結果：兩個擺像被焊在一起一樣，\textbf{步調一致}地擺動，擺幅一直保持 \SI{2}{cm}，永遠沒有能量轉移。
+        量它們的週期，恰好等於\textbf{沒有}耦合彈簧時單擺的週期。
+  \item[實驗 B：]把兩個擺\textbf{向相反方向}拉開同樣的距離（擺 1 向左 \SI{2}{cm}，擺 2 向右 \SI{2}{cm}），同時放手。\\
+        結果：兩個擺像照鏡子一樣，\textbf{步調相反}地擺動（一個向左時另一個向右），擺幅也一直保持不變，同樣沒有能量轉移。
+        但這次週期\textbf{比較短}：擺得比單擺快一點。
+\end{description}
+
+這兩種運動非常「乖巧」：每個擺都在做純粹的簡諧振動，擺幅不變，頻率固定；
+兩個擺的步調關係（同步或相反）也一直不變。它們就是本章的主角：\textbf{正則模}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % ----- 同相模 -----
+  \begin{scope}
+    \node[font=\small\bfseries] at (2.4,4.2) {(a) 同相模：$\omega_{\text{同}} = \sqrt{\frac{g}{L}}$};
+    \fill[pattern=north east lines, pattern color=qmgray] (-0.2,3.3) rectangle (5.0,3.55);
+    \draw[thick] (-0.2,3.3) -- (5.0,3.3);
+    \foreach \px in {1.2,3.6} {
+      \draw[qmgray!50, dashed] (\px,3.3) -- (\px,0.5);
+      \draw[thick] (\px,3.3) -- ({\px+0.55},0.62);
+      \draw[fill=qmblue!25, draw=qmblue, thick] ({\px+0.6},0.4) circle (0.22);
+      \draw[->, qmorange, very thick] ({\px+0.6},-0.05) -- ({\px+1.2},-0.05);
+    }
+    \draw[decorate, decoration={coil, aspect=0.5, segment length=1.9mm, amplitude=0.12cm}, thick, qmred] (2.02,0.4) -- (3.98,0.4);
+    \node[font=\scriptsize, qmred, align=center] at (3.0,0.95) {長度不變};
+    \node[font=\scriptsize, align=center] at (2.4,-0.65) {兩擺同向、同幅；中間彈簧不伸不縮};
+  \end{scope}
+  % ----- 反相模 -----
+  \begin{scope}[xshift=7.8cm]
+    \node[font=\small\bfseries] at (2.4,4.2) {(b) 反相模：$\omega_{\text{反}} = \sqrt{\frac{g}{L} + \frac{2k_{\mathrm{c}}}{m}}$};
+    \fill[pattern=north east lines, pattern color=qmgray] (-0.2,3.3) rectangle (5.0,3.55);
+    \draw[thick] (-0.2,3.3) -- (5.0,3.3);
+    \draw[qmgray!50, dashed] (1.2,3.3) -- (1.2,0.5);
+    \draw[qmgray!50, dashed] (3.6,3.3) -- (3.6,0.5);
+    \draw[thick] (1.2,3.3) -- (0.65,0.62);
+    \draw[fill=qmblue!25, draw=qmblue, thick] (0.6,0.4) circle (0.22);
+    \draw[->, qmorange, very thick] (0.6,-0.05) -- (0.0,-0.05);
+    \draw[thick] (3.6,3.3) -- (4.15,0.62);
+    \draw[fill=qmblue!25, draw=qmblue, thick] (4.2,0.4) circle (0.22);
+    \draw[->, qmorange, very thick] (4.2,-0.05) -- (4.8,-0.05);
+    \draw[decorate, decoration={coil, aspect=0.5, segment length=2.6mm, amplitude=0.12cm}, thick, qmred] (0.82,0.4) -- (3.98,0.4);
+    \draw[qmteal, thick] (2.4,0.15) -- (2.4,0.65);
+    \node[font=\scriptsize, qmteal] at (2.4,0.95) {中點不動};
+    \node[font=\scriptsize, align=center] at (2.4,-0.65) {兩擺反向、同幅；中間彈簧被拉長 $2d$};
+  \end{scope}
+\end{tikzpicture}
+\caption{兩個耦合擺的兩個正則模（擺角已誇大）。
+(a) 同相模：兩個擺同時向同一方向擺，中間彈簧只是平移，長度不變，所以頻率與單擺相同。
+(b) 反相模：兩個擺同時向相反方向擺，中間彈簧的\textbf{中點}保持不動；每個擺除了重力外還被彈簧拉回，所以頻率較高。}
+\label{fig:c3-two-modes}
+\end{figure}
+
+\subsection{正則模的定義與判斷方法}
+
+\begin{definition}[正則模]
+一個耦合振子系統的\kw{正則模}{normal mode}（也叫\kw{簡正模}{normal mode}或\kw{本徵模}{eigenmode}）
+是這樣一種運動：
+\begin{enumerate}
+  \item 系統中\textbf{每一個}部分都以\textbf{同一個}角頻率 $\omega$ 做簡諧振動；
+  \item 所有部分\textbf{同時}通過平衡位置、\textbf{同時}到達最遠點（彼此的相位差只能是 0 或 $\pi$，即同步或相反）；
+  \item 各部分振幅之間的\textbf{比例}固定不變。
+\end{enumerate}
+這個共同的角頻率叫該模的\kw{模頻率}{mode frequency}（或\kw{正則頻率}{normal frequency}）；
+各部分振幅的比例叫\kw{模的形狀}{mode shape}。
+\end{definition}
+
+「正則」（normal）在這裡的意思是「標準的、基本的」：正則模是系統最基本的振動方式，
+下面（\S\ref{sec:c3-superpose}）會看到，任何運動都能由它們組合而成，就像任何顏色都能由三原色調出。
+
+把定義變成一個可以直接操作的檢查方法：
+
+\begin{keyidea}[正則模判斷法：「定格照片」測試]
+在運動中每隔一小段時間拍一張「定格照片」，記下每個振子的位移。然後檢查：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{形狀不變}：每張照片中，各振子位移的\textbf{比例}（例如 $\frac{x_2}{x_1}$）都一樣。
+        照片之間唯一的分別，是整個形狀被「放大、縮小或翻轉」了。
+  \item[\ding{173}] \textbf{一起歸零}：有一些時刻，所有振子\textbf{同時}在平衡位置（照片上全部是零）。
+  \item[\ding{174}] \textbf{單一節拍}：每個振子都以同一個頻率重複，振幅不隨時間改變。
+\end{enumerate}
+三項都通過，就是正則模；有一項不通過，就不是（而是幾個正則模的混合）。
+\end{keyidea}
+
+用三個由淺入深的例子套用這個方法（圖~\ref{fig:c3-mode-test}）：
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=6.3cm}]
+  \foreach \i/\ttl/\res/\col in {0/{例一：同向同幅放手}/{正則模（同相）}/qmgreen, 1/{例二：反向同幅放手}/{正則模（反相）}/qmgreen, 2/{例三：只拉開擺 1}/{不是正則模}/qmred} {
+    \begin{scope}[xshift=\i*5.3cm]
+      \node[panel] at (2.45,0.35) {};
+      \node[font=\small\bfseries] at (2.45,3.2) {\ttl};
+      \node[font=\small, text=\col, font=\small\bfseries] at (2.45,-2.5) {$\Rightarrow$ \res};
+    \end{scope}}
+  % 例一
+  \begin{scope}[shift={(0.25,0.9)}]
+    \begin{axis}[width=5.2cm, height=3.6cm, axis lines=middle, xmin=0, xmax=6.5, ymin=-1.3, ymax=1.3,
+      xtick=\empty, ytick=\empty, xlabel={$t$}, xlabel style={font=\scriptsize, anchor=west}, anchor=center, at={(2.2cm,0.3cm)}]
+      \addplot[qmblue, thick, domain=0:6.3, samples=150] {cos(deg(2*x))};
+      \addplot[qmorange, thick, dashed, domain=0:6.3, samples=150] {cos(deg(2*x))};
+    \end{axis}
+  \end{scope}
+  \node[font=\scriptsize, align=center] at (2.45,-1.45) {$x_1 = A\cos\omega_{\text{同}}t$\\$x_2 = A\cos\omega_{\text{同}}t$；$\frac{x_2}{x_1} = +1$};
+  % 例二
+  \begin{scope}[shift={(5.55,0.9)}]
+    \begin{axis}[width=5.2cm, height=3.6cm, axis lines=middle, xmin=0, xmax=6.5, ymin=-1.3, ymax=1.3,
+      xtick=\empty, ytick=\empty, xlabel={$t$}, xlabel style={font=\scriptsize, anchor=west}, anchor=center, at={(2.2cm,0.3cm)}]
+      \addplot[qmblue, thick, domain=0:6.3, samples=150] {cos(deg(2.4*x))};
+      \addplot[qmorange, thick, dashed, domain=0:6.3, samples=150] {-cos(deg(2.4*x))};
+    \end{axis}
+  \end{scope}
+  \node[font=\scriptsize, align=center] at (7.75,-1.45) {$x_1 = A\cos\omega_{\text{反}}t$\\$x_2 = -A\cos\omega_{\text{反}}t$；$\frac{x_2}{x_1} = -1$};
+  % 例三
+  \begin{scope}[shift={(10.85,0.9)}]
+    \begin{axis}[width=5.2cm, height=3.6cm, axis lines=middle, xmin=0, xmax=6.5, ymin=-1.3, ymax=1.3,
+      xtick=\empty, ytick=\empty, xlabel={$t$}, xlabel style={font=\scriptsize, anchor=west}, anchor=center, at={(2.2cm,0.3cm)}]
+      \addplot[qmblue, thick, domain=0:6.3, samples=300] {cos(deg(0.25*x))*cos(deg(5*x))};
+      \addplot[qmorange, thick, dashed, domain=0:6.3, samples=300] {sin(deg(0.25*x))*sin(deg(5*x))};
+    \end{axis}
+  \end{scope}
+  \node[font=\scriptsize, align=center] at (13.05,-1.45) {$x_1$ 漸小、$x_2$ 漸大\\$\frac{x_2}{x_1}$ 一直在變};
+\end{tikzpicture}
+\caption{用「定格照片」測試判斷三種運動。藍色實線是 $x_1$，橙色虛線是 $x_2$。
+例一：兩線重疊，比例恆為 $+1$；例二：兩線互為鏡像，比例恆為 $-1$；例三：兩個振幅一增一減，比例不斷改變。}
+\label{fig:c3-mode-test}
+\end{figure}
+
+\paragraph{例一：兩擺同向、同幅放手（實驗 A）。}
+\ding{172} 任何時刻 $x_1 = x_2$，比例 $\frac{x_2}{x_1} = +1$ 不變；
+\ding{173} 兩擺同時經過最低點；\ding{174} 擺幅不變、頻率固定。三項都通過：\textbf{正則模}。
+它的形狀是「$(1, 1)$」：兩擺振幅相等、同號。我們叫它\kw{同相模}{in-phase mode}（也叫對稱模）。
+
+\paragraph{例二：兩擺反向、同幅放手（實驗 B）。}
+\ding{172} 任何時刻 $x_2 = -x_1$，比例恆為 $-1$；\ding{173} 兩擺同時經過最低點；\ding{174} 擺幅不變。
+三項都通過：\textbf{正則模}，形狀是「$(1, -1)$」。叫\kw{反相模}{out-of-phase mode}（也叫反對稱模）。
+
+\paragraph{例三：只拉開擺 1（\S\ref{sec:c3-phenomenon} 的實驗）。}
+\ding{172} 開始時 $x_2 = 0$，比例是 $0$；幾秒後擺 2 擺得比擺 1 還大，比例變得很大——\textbf{形狀一直在變}，不通過。
+\ding{174} 振幅不斷增減，也不通過。所以這\textbf{不是}正則模。\S\ref{sec:c3-superpose} 會看到它是例一和例二的混合。
+
+\textbf{連回前面：}例一其實就是「$k_{\mathrm{c}}$ 不存在」的單擺（上一節表中第二行：中間彈簧不施力）；
+例二是上一節表中第三行（中間彈簧被壓縮 $2d$，用力最大）。
+上一節的表已經暗示了：這兩種情況特別簡單。
+
+\subsection{猜形狀：和與差座標}
+
+現在用數學證明例一、例二確實是簡諧振動，並求出它們的頻率。方法非常簡單：\textbf{把兩條運動方程相加和相減}。
+
+\paragraph{第一步：相加。}把式~\eqref{eq:c3-eom} 的兩條方程左邊加左邊、右邊加右邊：
+\[
+  m\ddot{x}_1 + m\ddot{x}_2 = \big[-(k + k_{\mathrm{c}})x_1 + k_{\mathrm{c}}x_2\big] + \big[k_{\mathrm{c}}x_1 - (k + k_{\mathrm{c}})x_2\big].
+\]
+右邊整理：$x_1$ 的係數是 $-(k + k_{\mathrm{c}}) + k_{\mathrm{c}} = -k$；$x_2$ 的係數是 $k_{\mathrm{c}} - (k + k_{\mathrm{c}}) = -k$。所以
+\[
+  m(\ddot{x}_1 + \ddot{x}_2) = -k(x_1 + x_2).
+\]
+含 $k_{\mathrm{c}}$ 的項\textbf{全部消失了}！左邊「加速度之和」就是「位移之和」的加速度（和的變化率等於變化率的和）。
+定義一個新的量
+\begin{equation}
+  q_{\text{同}} = x_1 + x_2 ,
+  \label{eq:c3-qplus}
+\end{equation}
+\begin{symlist}
+  q_{\text{同}} & 兩個位移之和（\si{m}）；它等於兩振子「重心」位移的 2 倍，描述兩者\textbf{一起}往哪邊移
+\end{symlist}
+方程就變成
+\begin{equation}
+  m\ddot{q}_{\text{同}} = -k\,q_{\text{同}}
+  \quad\Longrightarrow\quad
+  \ddot{q}_{\text{同}} = -\frac{k}{m}\,q_{\text{同}} .
+  \label{eq:c3-qplus-eq}
+\end{equation}
+這正是第 1 章的簡諧振動方程！由上一節數學小提醒的規則「加速度 $= -(\text{正數}) \times$ 自己」，
+$q_{\text{同}}$ 做簡諧振動，角頻率是
+\begin{equation}
+  \boxed{\;\omega_{\text{同}} = \sqrt{\frac{k}{m}} = \omega_0\;}
+  \qquad\text{（耦合擺：}\ \omega_{\text{同}} = \sqrt{\frac{g}{L}}\ \text{）}
+  \label{eq:c3-wplus}
+\end{equation}
+\begin{symlist}
+  \omega_{\text{同}} & 同相模的角頻率（\si{\radian\per\second}） \\
+  \omega_0 & 單一振子（沒有耦合彈簧）的固有角頻率，第 1 章 \\
+  k,\ m & 兩旁彈簧的彈簧常數（\si{\newton\per\metre}）和每個振子的質量（\si{kg}）；注意 $k_{\mathrm{c}}$ \textbf{沒有}出現
+\end{symlist}
+
+\paragraph{第二步：相減。}把第一條方程減去第二條：
+\[
+  m\ddot{x}_1 - m\ddot{x}_2 = \big[-(k + k_{\mathrm{c}})x_1 + k_{\mathrm{c}}x_2\big] - \big[k_{\mathrm{c}}x_1 - (k + k_{\mathrm{c}})x_2\big].
+\]
+右邊整理：$x_1$ 的係數是 $-(k + k_{\mathrm{c}}) - k_{\mathrm{c}} = -(k + 2k_{\mathrm{c}})$；
+$x_2$ 的係數是 $k_{\mathrm{c}} + (k + k_{\mathrm{c}}) = +(k + 2k_{\mathrm{c}})$。所以
+\[
+  m(\ddot{x}_1 - \ddot{x}_2) = -(k + 2k_{\mathrm{c}})(x_1 - x_2).
+\]
+定義
+\begin{equation}
+  q_{\text{反}} = x_1 - x_2 ,
+  \label{eq:c3-qminus}
+\end{equation}
+\begin{symlist}
+  q_{\text{反}} & 兩個位移之差（\si{m}）；它等於中間彈簧伸長量的相反數（式~\eqref{eq:c3-stretch}），描述兩者\textbf{相對}怎樣動
+\end{symlist}
+得到
+\begin{equation}
+  m\ddot{q}_{\text{反}} = -(k + 2k_{\mathrm{c}})\,q_{\text{反}}
+  \quad\Longrightarrow\quad
+  \boxed{\;\omega_{\text{反}} = \sqrt{\frac{k + 2k_{\mathrm{c}}}{m}}\;}
+  \qquad\text{（耦合擺：}\ \omega_{\text{反}} = \sqrt{\frac{g}{L} + \frac{2k_{\mathrm{c}}}{m}}\ \text{）}
+  \label{eq:c3-wminus}
+\end{equation}
+\begin{symlist}
+  \omega_{\text{反}} & 反相模的角頻率（\si{\radian\per\second}）；因為 $k + 2k_{\mathrm{c}} > k$，它總比 $\omega_{\text{同}}$ 大 \\
+  k + 2k_{\mathrm{c}} & 反相模中每個振子「感覺到」的等效彈簧常數（\si{\newton\per\metre}），下面解釋為什麼是 $2k_{\mathrm{c}}$ \\
+  m & 每個振子的質量（\si{kg}）
+\end{symlist}
+
+\paragraph{第三步：翻譯回 $x_1$、$x_2$。}
+由 $q_{\text{同}} = x_1 + x_2$ 和 $q_{\text{反}} = x_1 - x_2$，兩式相加除以 2、相減除以 2：
+\begin{equation}
+  x_1 = \frac{q_{\text{同}} + q_{\text{反}}}{2}, \qquad x_2 = \frac{q_{\text{同}} - q_{\text{反}}}{2}.
+  \label{eq:c3-back}
+\end{equation}
+\begin{symlist}
+  x_1,\ x_2 & 兩個振子的位移（\si{m}） \\
+  q_{\text{同}},\ q_{\text{反}} & 兩個新座標，各自做頻率為 $\omega_{\text{同}}$、$\omega_{\text{反}}$ 的簡諧振動
+\end{symlist}
+\begin{itemize}
+  \item 如果只有 $q_{\text{同}}$ 在振動（$q_{\text{反}} = 0$），那麼 $x_1 = x_2 = \frac{q_{\text{同}}}{2}$：兩者永遠相等——這正是例一的同相模。
+  \item 如果只有 $q_{\text{反}}$ 在振動（$q_{\text{同}} = 0$），那麼 $x_1 = -x_2 = \frac{q_{\text{反}}}{2}$：兩者永遠相反——這正是例二的反相模。
+\end{itemize}
+
+\begin{keyidea}[和與差座標的魔法]
+兩條互相牽連的方程（$x_1$ 和 $x_2$ 的方程），換成和 $q_{\text{同}} = x_1 + x_2$、差 $q_{\text{反}} = x_1 - x_2$ 之後，
+變成兩條\textbf{互不相干}的簡諧振動方程。這兩個新座標叫\kw{正則座標}{normal coordinates}。
+在正則座標下，耦合「消失」了：系統等於兩個獨立的簡諧振子，一個頻率是 $\omega_{\text{同}}$，一個是 $\omega_{\text{反}}$。
+\end{keyidea}
+
+\conceptcard{正則座標}{normal coordinates}
+{把原來的位移（$x_1$、$x_2$）重新組合成的新變數（例如和 $x_1 + x_2$、差 $x_1 - x_2$），使每個新變數各自做獨立的簡諧振動。
+ 每一個正則座標對應一個正則模。}
+{兩個耦合擺：$q_{\text{同}} = x_1 + x_2$ 以 $\omega_{\text{同}} = \SI{4.43}{\radian\per\second}$ 振動，
+ $q_{\text{反}} = x_1 - x_2$ 以 $\omega_{\text{反}} = \SI{4.86}{\radian\per\second}$ 振動（例題 3.3）。
+ 地球與月球：與其分別追蹤兩者，不如追蹤「質心」和「相對位置」（冊B 第 7 章），道理相同。}
+{分子光譜學家用正則座標為分子振動分類；工程師用它分析橋樑和大樓的振動（每個模分開計算，再相加）；
+ 量子力學中，把晶體的振動換成正則座標後，每個模就是一個獨立的量子諧振子——即「聲子」（冊E）。}
+{一對跳雙人舞的舞者：與其描述「甲的腳在哪、乙的腳在哪」，不如描述「兩人一起往哪邊移」（和）和「兩人之間距離怎樣變」（差）。
+ 前者像兩人手牽手平移，後者像兩人一推一拉。兩種動作各自有自己的節奏，互不干擾。}
+
+\subsection{為什麼反相模是 $k + 2k_{\mathrm{c}}$？一個物理解釋}
+
+數學給出了 $k + 2k_{\mathrm{c}}$，但為什麼是 $2k_{\mathrm{c}}$ 而不是 $k_{\mathrm{c}}$？看圖~\ref{fig:c3-two-modes}(b)：
+反相模中兩個擺對稱地向外（或向內）擺，中間彈簧的\textbf{中點永遠不動}。
+所以我們可以想像在中點釘一口釘子，把中間彈簧切成兩半，每個擺只連着\textbf{半條}彈簧，另一端釘死。
+
+半條彈簧有多硬？一條彈簧拉長 $d$，每一半只拉長 $\frac{d}{2}$，但兩半的拉力相同（都等於整條的拉力 $k_{\mathrm{c}}d$）。
+所以半條彈簧的彈簧常數是
+\[
+  k_{\text{半條}} = \frac{\text{拉力}}{\text{半條的伸長}} = \frac{k_{\mathrm{c}}d}{\frac{d}{2}} = 2k_{\mathrm{c}} .
+\]
+\textbf{半條彈簧的硬度是整條的兩倍。}（生活經驗：把橡筋剪短，會更難拉長。）
+於是每個擺受兩條「彈簧」拉回：原來的 $k$（或 $\frac{mg}{L}$）和半條耦合彈簧 $2k_{\mathrm{c}}$，並聯起來就是 $k + 2k_{\mathrm{c}}$。與式~\eqref{eq:c3-wminus} 完全一致。
+
+同相模則簡單得多：中間彈簧不變形，等於不存在，所以 $\omega_{\text{同}} = \omega_0$。
+
+\subsection{另一種方法：代入試試看}
+
+和與差座標之所以有效，是因為兩個振子\textbf{完全相同}，系統左右對稱，我們一眼就「猜」到了模的形狀 $(1,1)$ 和 $(1,-1)$。
+如果猜不到呢？還有一個更一般的方法——與第 1 章解簡諧振動方程一樣，\textbf{代入試試看}。
+
+正則模的定義說：每個部分都以同一個 $\omega$ 振動，而且同時歸零。所以試
+\begin{equation}
+  x_1 = A_1\cos\omega t, \qquad x_2 = A_2\cos\omega t ,
+  \label{eq:c3-trial}
+\end{equation}
+\begin{symlist}
+  A_1,\ A_2 & 兩個振子的振幅（\si{m}），可正可負；負數表示與另一個反向（相位差 $\pi$） \\
+  \omega & 待求的模頻率（\si{\radian\per\second}）；兩個振子用\textbf{同一個} $\omega$，這是正則模的要求
+\end{symlist}
+由上一節的數學小提醒，$\ddot{x}_1 = -\omega^2 A_1\cos\omega t$，$\ddot{x}_2 = -\omega^2 A_2\cos\omega t$。代入式~\eqref{eq:c3-eom}：
+\[
+  -m\omega^2 A_1\cos\omega t = \big[-(k + k_{\mathrm{c}})A_1 + k_{\mathrm{c}}A_2\big]\cos\omega t .
+\]
+兩邊都有 $\cos\omega t$，約去（它不是永遠為零）。第二條也一樣處理。移項後得到兩條\textbf{普通的代數方程}：
+\begin{align}
+  (k + k_{\mathrm{c}} - m\omega^2)\,A_1 - k_{\mathrm{c}}\,A_2 &= 0, \label{eq:c3-alg1}\\
+  -k_{\mathrm{c}}\,A_1 + (k + k_{\mathrm{c}} - m\omega^2)\,A_2 &= 0. \label{eq:c3-alg2}
+\end{align}
+\begin{symlist}
+  k + k_{\mathrm{c}} - m\omega^2 & 一個與 $\omega$ 有關的數（\si{\newton\per\metre}）；記作 $D$ 以簡化書寫 \\
+  A_1,\ A_2 & 未知的振幅；我們要找\textbf{不全為零}的解（全為零表示根本沒有振動）
+\end{symlist}
+\textbf{微分方程變成了代數方程}——這就是「試 $\cos\omega t$」的威力（第 1 章用過同一招）。
+
+記 $D = k + k_{\mathrm{c}} - m\omega^2$。第一條給 $A_2 = \frac{D}{k_{\mathrm{c}}}A_1$，第二條給 $A_2 = \frac{k_{\mathrm{c}}}{D}A_1$。
+兩者要同時成立（而且 $A_1 \ne 0$），所以 $\frac{D}{k_{\mathrm{c}}} = \frac{k_{\mathrm{c}}}{D}$，即
+\[
+  D^2 = k_{\mathrm{c}}^2 \quad\Longrightarrow\quad D = +k_{\mathrm{c}} \ \text{或}\ D = -k_{\mathrm{c}} .
+\]
+\begin{itemize}
+  \item $D = +k_{\mathrm{c}}$：$k + k_{\mathrm{c}} - m\omega^2 = k_{\mathrm{c}}$，即 $\omega^2 = \frac{k}{m}$；此時 $A_2 = \frac{D}{k_{\mathrm{c}}}A_1 = A_1$。這是同相模。
+  \item $D = -k_{\mathrm{c}}$：$k + k_{\mathrm{c}} - m\omega^2 = -k_{\mathrm{c}}$，即 $\omega^2 = \frac{k + 2k_{\mathrm{c}}}{m}$；此時 $A_2 = -A_1$。這是反相模。
+\end{itemize}
+與和差座標的結果完全一致。這個方法\textbf{不需要事先猜形狀}：形狀（$\frac{A_2}{A_1}$）和頻率是一起算出來的。
+下一節會把式~\eqref{eq:c3-alg1}、\eqref{eq:c3-alg2} 寫成矩陣，把這個方法推廣到任何系統。
+
+\subsection{頻率分裂：耦合越強，兩個頻率分得越開}
+
+沒有耦合時（$k_{\mathrm{c}} = 0$），兩個振子的頻率都是 $\omega_0$——兩個模的頻率\textbf{相同}（物理學家說兩者\kw{簡併}{degenerate}）。
+加上耦合，同相模的頻率不變，反相模的頻率升高：原來的一個頻率\textbf{分裂}成兩個（圖~\ref{fig:c3-splitting}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=11.5cm, height=6.8cm,
+  axis lines=left, xmin=0, xmax=1.05, ymin=0.8, ymax=1.95,
+  xlabel={耦合強度 $\frac{k_{\mathrm{c}}}{k}$}, ylabel={$\frac{\omega}{\omega_0}$}, ylabel style={rotate=-90},
+  xtick={0,0.2,0.4,0.6,0.8,1.0}, ytick={1,1.2,1.4,1.6,1.8},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmblue, very thick, domain=0:1] {1};
+  \addplot[qmorange, very thick, domain=0:1, samples=80] {sqrt(1+2*x)};
+  \addplot[qmorange, dashed, domain=0:0.45, samples=40] {1+x};
+  \node[qmblue, anchor=north, font=\small] at (axis cs:0.75,0.98) {\ding{172} 同相模 $\omega_{\text{同}} = \omega_0$};
+  \node[qmorange!80!black, anchor=south east, font=\small] at (axis cs:1.02,1.74) {\ding{173} 反相模 $\omega_{\text{反}} = \omega_0\sqrt{1 + \frac{2k_{\mathrm{c}}}{k}}$};
+  \node[qmorange!80!black, anchor=west, font=\scriptsize] at (axis cs:0.02,1.64) {\ding{174} 弱耦合近似 $\omega_0\left(1 + \frac{k_{\mathrm{c}}}{k}\right)$};
+  \fill[qmred] (axis cs:0,1) circle (1.8pt);
+  \node[qmred, anchor=north west, font=\scriptsize] at (axis cs:0.01,0.97) {\ding{175} 無耦合：簡併};
+  \draw[<->, qmteal, thick] (axis cs:0.5,1.0) -- (axis cs:0.5,1.414);
+  \node[qmteal, anchor=west, font=\scriptsize] at (axis cs:0.51,1.2) {分裂 $\Delta\omega$};
+\end{axis}
+\end{tikzpicture}
+\caption{兩個相同振子的模頻率隨耦合強度的變化。\ding{172} 同相模頻率不受耦合影響；
+\ding{173} 反相模頻率隨耦合增強而升高；\ding{174} 弱耦合時反相模的頻率近似為直線（虛線）；
+\ding{175} 沒有耦合時兩個頻率重合。兩個頻率之差 $\Delta\omega$ 叫頻率分裂。}
+\label{fig:c3-splitting}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c3-splitting}：橫軸是耦合彈簧與主彈簧的比 $\frac{k_{\mathrm{c}}}{k}$，縱軸是模頻率與 $\omega_0$ 的比。
+\ding{172} 藍線是水平的，因為同相模中耦合彈簧不起作用；
+\ding{173} 橙線隨耦合增加而上升，例如 $k_{\mathrm{c}} = k$（三條相同彈簧）時 $\omega_{\text{反}} = \sqrt{3}\,\omega_0 \approx 1.73\,\omega_0$；
+\ding{174} 在左邊（弱耦合）橙線幾乎是直線；\ding{175} 最左端兩線相交。
+
+弱耦合時，兩個頻率之差有一個簡單的近似式。用冊A 第 6 章的近似 $\sqrt{1 + \epsilon} \approx 1 + \frac{\epsilon}{2}$（$\epsilon$ 很小時）：
+\begin{equation}
+  \omega_{\text{反}} = \omega_0\sqrt{1 + \frac{2k_{\mathrm{c}}}{k}} \approx \omega_0\left(1 + \frac{k_{\mathrm{c}}}{k}\right)
+  \quad\Longrightarrow\quad
+  \Delta\omega = \omega_{\text{反}} - \omega_{\text{同}} \approx \omega_0\,\frac{k_{\mathrm{c}}}{k} .
+  \label{eq:c3-split-weak}
+\end{equation}
+\begin{symlist}
+  \Delta\omega & 兩個模頻率之差（\si{\radian\per\second}），叫\kw{頻率分裂}{frequency splitting} \\
+  \frac{k_{\mathrm{c}}}{k} & 耦合強度（無單位）；弱耦合即此比值遠小於 1 \\
+  \omega_0 & 單一振子的角頻率（\si{\radian\per\second}）
+\end{symlist}
+\textbf{頻率分裂與耦合強度成正比}。這個結論非常普遍：兩個相同的「東西」一旦互相耦合，原本相同的頻率（或能量）就分裂成兩個，
+分裂的大小量度了耦合有多強。量子力學中，兩個氫原子靠近形成氫分子時，電子的一個能階分裂成兩個
+（「成鍵」與「反成鍵」軌域），數學正是這一節的翻版。
+
+\begin{example}[耦合擺的兩個模頻率]
+用例題 3.1 的耦合擺：$L = \SI{0.50}{m}$，$m = \SI{0.20}{kg}$，$k_{\mathrm{c}} = \SI{0.40}{\newton\per\metre}$。
+求兩個正則模的角頻率、頻率和週期，以及頻率分裂；再用弱耦合近似式~\eqref{eq:c3-split-weak} 估算分裂，比較兩者。
+\begin{solution}
+\textbf{同相模}：$\omega_{\text{同}} = \sqrt{\frac{g}{L}} = \sqrt{\frac{9.8}{0.50}}\ \si{\radian\per\second} = \sqrt{19.6}\ \si{\radian\per\second} \approx \SI{4.427}{\radian\per\second}$。
+$f_{\text{同}} = \frac{\omega_{\text{同}}}{2\pi} \approx \SI{0.7046}{Hz}$，$T_{\text{同}} = \frac{1}{f_{\text{同}}} \approx \SI{1.419}{s}$。
+
+\textbf{反相模}：$\frac{2k_{\mathrm{c}}}{m} = \frac{2 \times 0.40}{0.20}\ \si{\per\second\squared} = \SI{4.0}{\per\second\squared}$，
+$\omega_{\text{反}} = \sqrt{19.6 + 4.0}\ \si{\radian\per\second} = \sqrt{23.6}\ \si{\radian\per\second} \approx \SI{4.858}{\radian\per\second}$。
+$f_{\text{反}} \approx \SI{0.7732}{Hz}$，$T_{\text{反}} \approx \SI{1.293}{s}$。
+
+\textbf{分裂}：$\Delta\omega = 4.858 - 4.427 \approx \SI{0.431}{\radian\per\second}$。
+近似式：$k_{\text{擺}} = \SI{3.92}{\newton\per\metre}$，$\frac{k_{\mathrm{c}}}{k_{\text{擺}}} = \frac{0.40}{3.92} \approx 0.102$，
+$\Delta\omega \approx 4.427 \times 0.102 \approx \SI{0.452}{\radian\per\second}$，與準確值相差約 5\%。
+
+\textbf{解讀}：兩個模的週期只差約 9\%。耦合只有約十分之一，所以分裂不大；近似式在這種耦合強度下已經相當好。
+\end{solution}
+\end{example}
+
+\begin{example}[三條相同的彈簧]
+模型一中三條彈簧完全相同（$k_{\mathrm{c}} = k = \SI{20}{\newton\per\metre}$），$m = \SI{0.50}{kg}$。求兩個模的角頻率及其比值。
+如果中間彈簧改為 $k_{\mathrm{c}} = \SI{5.0}{\newton\per\metre}$（例題 3.2 的系統）呢？
+\begin{solution}
+$\omega_0 = \sqrt{\frac{k}{m}} = \sqrt{\frac{20}{0.50}}\ \si{\radian\per\second} = \sqrt{40}\ \si{\radian\per\second} \approx \SI{6.32}{\radian\per\second}$。
+
+\textbf{三條相同}：$\omega_{\text{同}} = \omega_0 \approx \SI{6.32}{\radian\per\second}$；
+$\omega_{\text{反}} = \sqrt{\frac{20 + 2 \times 20}{0.50}}\ \si{\radian\per\second} = \sqrt{120}\ \si{\radian\per\second} \approx \SI{10.95}{\radian\per\second}$。
+比值 $\frac{\omega_{\text{反}}}{\omega_{\text{同}}} = \sqrt{3} \approx 1.73$。
+
+\textbf{$k_{\mathrm{c}} = \SI{5.0}{\newton\per\metre}$}：$\omega_{\text{同}}$ 仍是 \SI{6.32}{\radian\per\second}；
+$\omega_{\text{反}} = \sqrt{\frac{20 + 10}{0.50}}\ \si{\radian\per\second} = \sqrt{60}\ \si{\radian\per\second} \approx \SI{7.75}{\radian\per\second}$，比值 $\sqrt{1.5} \approx 1.22$。
+
+\textbf{解讀}：耦合彈簧由 \SI{5}{\newton\per\metre} 增加到 \SI{20}{\newton\per\metre}，同相模完全不受影響，反相模則明顯變快。
+$\sqrt{3}$ 這個數字在 \S\ref{sec:c3-chain} 會再出現：它是「$N = 2$ 的串珠弦」的結果。
+\end{solution}
+\end{example}
+
+\begin{example}[這是正則模嗎？]
+兩個相同的耦合振子（$\omega_{\text{同}} \ne \omega_{\text{反}}$）。以下三種運動中，哪些是正則模？
+(a) $x_1 = 3\cos\omega_{\text{反}}t$，$x_2 = -3\cos\omega_{\text{反}}t$（單位 cm）；
+(b) $x_1 = 2\cos\omega_{\text{同}}t$，$x_2 = 1\cos\omega_{\text{同}}t$；
+(c) $x_1 = \cos\omega_{\text{同}}t + \cos\omega_{\text{反}}t$，$x_2 = \cos\omega_{\text{同}}t - \cos\omega_{\text{反}}t$。
+\begin{solution}
+\textbf{(a)} 比例 $\frac{x_2}{x_1} = -1$ 恆定，同一頻率 $\omega_{\text{反}}$，同時歸零。形狀 $(1,-1)$ 正是反相模的形狀，頻率也對。\textbf{是正則模}（反相模，振幅 \SI{3}{cm}）。
+
+\textbf{(b)} 看起來通過了「定格照片」測試（比例恆為 $\frac{1}{2}$），但它\textbf{不滿足運動方程}！
+代入式~\eqref{eq:c3-alg1}：$D = k + k_{\mathrm{c}} - m\omega_{\text{同}}^2 = k_{\mathrm{c}}$，
+$D A_1 - k_{\mathrm{c}}A_2 = k_{\mathrm{c}}(2 - 1) = k_{\mathrm{c}} \ne 0$。所以這個運動\textbf{根本不會發生}。
+正則模的形狀和頻率要\textbf{配對}：頻率 $\omega_{\text{同}}$ 只配形狀 $(1,1)$。\textbf{不是}。
+
+\textbf{(c)} 兩個不同的頻率同時出現，$x_1$ 的振幅會時大時小（這是拍，\S\ref{sec:c3-superpose}），比例不斷改變。
+\textbf{不是}正則模，而是兩個正則模的\textbf{疊加}：$\cos\omega_{\text{同}}t$ 部分的形狀是 $(1,1)$，$\cos\omega_{\text{反}}t$ 部分的形狀是 $(1,-1)$。
+事實上這就是「$t = 0$ 時 $x_1 = 2$、$x_2 = 0$」的運動——本節開頭只推一個擺的實驗。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「正則模是某一個振子的振動」]
+\textbf{不是。}正則模是\textbf{整個系統}的集體運動：同相模不是「擺 1 的模」，反相模也不是「擺 2 的模」。
+在每一個模中，兩個擺都在動（振幅相等）。正則模屬於系統，不屬於任何一個部分。
+類比：合唱團唱一個和弦，和弦屬於整個合唱團，不屬於某一個歌手。
+\end{think}
+
+\begin{think}[常見誤解二：「反相模的頻率是同相模的兩倍」]
+\textbf{不是。}$\frac{\omega_{\text{反}}}{\omega_{\text{同}}} = \sqrt{1 + \frac{2k_{\mathrm{c}}}{k}}$，取決於耦合強度。
+弱耦合時兩者非常接近（例題 3.3 只差約 10\%）；三條相同彈簧時是 $\sqrt{3}$；要比值等於 2，需要 $k_{\mathrm{c}} = 1.5k$。
+「兩倍」是把正則模和第 1 章的「諧波」混淆了。
+\end{think}
+
+\begin{think}[常見誤解三：「只要比例不變，就是正則模」]
+\textbf{不夠。}例題 3.5(b) 顯示，比例不變的運動未必滿足運動方程。每個頻率只配一個特定的形狀。
+「定格照片」測試是用來檢查一個\textbf{真實發生}的運動是否正則模；要從無到有找出正則模，必須解方程（和與差、代入試試看，或下一節的矩陣）。
+\end{think}
+
+\begin{physmeaning}[物理意義：正則模告訴了我們什麼？]
+\textbf{1. 複雜中的簡單。}耦合系統的一般運動看起來很亂，但它有一些「天生」的振動方式，每一種都是完美的簡諧振動，
+有自己專屬的頻率。系統的「個性」就寫在這些模頻率和模形狀中。
+
+\textbf{2. 耦合改變頻率，但不改變「簡諧」的本質。}兩個簡諧振子耦合起來，得到的仍然是（兩個）簡諧振子，只是頻率變了。
+這就是為什麼簡諧振子是物理學中最重要的模型：即使是極其複雜的系統，只要振動很小，都可以分解成一組獨立的簡諧振子。
+
+\textbf{3. 對稱性決定模的形狀。}兩個振子相同，系統左右對稱，模的形狀就必然是「對稱的 $(1,1)$」和「反對稱的 $(1,-1)$」。
+對稱性越高，模越容易猜。這個思想在分子物理（\S\ref{sec:c3-apps}）和量子力學中極其重要。
+
+\textbf{接近純粹正則模的例子：}兩擺同向同幅放手；CO$_2$ 分子吸收了恰好某一頻率的紅外光後被激發的振動。
+\textbf{不是正則模的例子：}只推一個擺；敲一下大樓某一層（會同時激發很多模）。
+
+\textbf{科技應用：}工程上的\kw{模態分析}{modal analysis}：先算出結構（橋、飛機機翼、汽車底盤）的所有正則模和頻率，
+確保它們避開引擎、風或行人的節奏（避免第 2 章的共振）。
+\end{physmeaning}
+
+\begin{simplebox}
+兩個連在一起的擺雖然會亂擺，但有兩種「很乖」的擺法：一起向同一邊擺（同相模），或者像照鏡子一樣相反地擺（反相模）。
+這兩種擺法各有自己的節奏，而且永遠不會變亂。同相時中間的彈簧沒被拉，所以節奏和一個擺一樣；
+反相時中間的彈簧被拉得最厲害，多了一份拉力，所以節奏比較快。
+數學上的竅門是：不看每個擺，改看兩擺位移的\textbf{和}與\textbf{差}，兩條纏在一起的方程就分開了。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 正則模：所有部分同一頻率、同時歸零、振幅比例固定。判斷：「定格照片」測試。
+  \item 兩個相同的耦合振子：同相模 $(1,1)$，$\omega_{\text{同}} = \sqrt{\frac{k}{m}}$；反相模 $(1,-1)$，$\omega_{\text{反}} = \sqrt{\frac{k + 2k_{\mathrm{c}}}{m}}$。
+  \item 方法一：和與差座標 $q_{\text{同}} = x_1 + x_2$、$q_{\text{反}} = x_1 - x_2$，使方程分開。
+        方法二：試 $x_j = A_j\cos\omega t$，把微分方程變成代數方程。
+  \item 耦合令原本相同的頻率分裂；弱耦合時 $\Delta\omega \approx \omega_0\frac{k_{\mathrm{c}}}{k}$。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{用矩陣和特徵值找正則模}
+\label{sec:c3-matrix}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節用兩種方法找到了兩個相同振子的正則模：和與差座標（要先猜到形狀），以及「代入試試看」（把微分方程變成代數方程）。
+第一種方法靠的是左右對稱；一旦兩個振子\textbf{不相同}，就猜不到了。
+本節把第二種方法整理成一套\textbf{不需要猜}的標準程序。所需的工具是矩陣、行列式和特徵值——
+我們會在數學小提醒中從零講起，只講本章要用到的部分。
+\end{bridge}
+
+\subsection{動機：兩個不同的質量}
+
+把圖~\ref{fig:c3-setup}(a) 中右車換成一部\textbf{兩倍重}的車：左車質量 $m$，右車質量 $2m$，三條彈簧都是 $k$。
+現在左右不對稱了。同相模還是「兩車一起動、振幅相等」嗎？試想兩車一起向右移同樣距離：
+中間彈簧不變形，左車受 $-kx$，右車也受 $-kx$；但右車重一倍，加速度只有左車的一半——
+下一刻兩車的位移就不再相等了。所以 $(1,1)$ \textbf{不再是}正則模，$(1,-1)$ 也不是。
+那正則模的形狀是什麼？$(1, 2)$？$(1, 1.5)$？光靠猜是猜不出來的。我們需要一個系統化的方法。
+
+\subsection{第一件工具：把幾個數排成一列——向量}
+
+\begin{mathnote}[數學小提醒（一）：列向量]
+描述兩個振子的狀態需要兩個數 $x_1$、$x_2$。與其每次都寫兩個，不如把它們\textbf{上下疊起來}，當作一件東西：
+\[
+  \vec{x} = \begin{pmatrix} x_1 \\ x_2 \end{pmatrix}.
+\]
+這樣一個豎排的數字表叫\kw{列向量}{column vector}（冊A 第 3、13 章）。裏面的數叫它的\kw{分量}{component}。
+它不一定是空間中的箭頭，只是一個「數字的清單」；清單有幾個數，就叫幾維向量。
+兩個振子用二維向量，$N$ 個振子用 $N$ 維向量。
+
+向量的兩種基本運算都是\textbf{逐項}做的：
+\begin{itemize}
+  \item \textbf{相加}：$\begin{pmatrix} 1 \\ 2 \end{pmatrix} + \begin{pmatrix} 3 \\ -1 \end{pmatrix} = \begin{pmatrix} 1 + 3 \\ 2 - 1 \end{pmatrix} = \begin{pmatrix} 4 \\ 1 \end{pmatrix}$；
+  \item \textbf{乘以一個數}：$3\begin{pmatrix} 1 \\ -2 \end{pmatrix} = \begin{pmatrix} 3 \\ -6 \end{pmatrix}$。
+\end{itemize}
+加速度也可以排成向量：$\ddot{\vec{x}} = \begin{pmatrix} \ddot{x}_1 \\ \ddot{x}_2 \end{pmatrix}$。
+
+\textbf{兩個向量「方向相同」}的意思是：一個是另一個乘以某個數。例如 $\begin{pmatrix} 2 \\ 2 \end{pmatrix}$ 與 $\begin{pmatrix} 1 \\ 1 \end{pmatrix}$ 方向相同（乘以 2），
+$\begin{pmatrix} -3 \\ 3 \end{pmatrix}$ 與 $\begin{pmatrix} 1 \\ -1 \end{pmatrix}$ 也「同一方向」（乘以 $-3$，只是反過來）。
+對振子來說，這表示兩個運動的\textbf{形狀}相同，只是大小（或正負）不同——正是正則模定義中「比例固定」的意思。
+\end{mathnote}
+
+\subsection{第二件工具：數字的表格——矩陣}
+
+\begin{mathnote}[數學小提醒（二）：矩陣與矩陣乘向量]
+把數字排成一個長方形的表格，叫\kw{矩陣}{matrix}（冊A 第 13 章）。本章只用\textbf{方陣}（行數等於列數），例如
+\[
+  A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}.
+\]
+橫的一排叫\kw{行}{row}（「第 1 橫行」是 $a\ b$），豎的一排叫\kw{列}{column}（「第 1 豎列」是 $a$ 與 $c$）。
+（注意：台灣的課本常把橫的叫「列」、豎的叫「行」，恰好相反；為免混淆，本章盡量直接說「橫行」和「豎列」。）
+
+\textbf{矩陣乘向量的規則：「橫行乘豎列」。}結果是一個新的向量；它的第 1 個分量是矩陣\textbf{第 1 行}的數與向量的數\textbf{逐個相乘再相加}，第 2 個分量用第 2 行：
+\[
+  \begin{pmatrix} a & b \\ c & d \end{pmatrix}\begin{pmatrix} x_1 \\ x_2 \end{pmatrix}
+  = \begin{pmatrix} a\,x_1 + b\,x_2 \\ c\,x_1 + d\,x_2 \end{pmatrix}.
+\]
+\textbf{數字例子：}
+\[
+  \begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}\begin{pmatrix} 3 \\ 1 \end{pmatrix}
+  = \begin{pmatrix} 2 \times 3 + (-1) \times 1 \\ (-1) \times 3 + 2 \times 1 \end{pmatrix}
+  = \begin{pmatrix} 5 \\ -1 \end{pmatrix}.
+\]
+可以想像把向量「躺下來」，壓在矩陣的每一行上，對齊的數相乘，再全部加起來。
+
+\textbf{兩種特別的矩陣：}
+\begin{itemize}
+  \item \kw{對角矩陣}{diagonal matrix}：只有左上到右下的對角線上有數，其他都是 0。
+        例如 $\begin{pmatrix} m_1 & 0 \\ 0 & m_2 \end{pmatrix}\begin{pmatrix} x_1 \\ x_2 \end{pmatrix} = \begin{pmatrix} m_1x_1 \\ m_2x_2 \end{pmatrix}$：每個分量各自乘上自己的數。
+  \item \kw{單位矩陣}{identity matrix} $I = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$：乘任何向量都不改變它，$I\vec{x} = \vec{x}$，就像數字中的 1。
+\end{itemize}
+矩陣乘一個數 $c$、兩個矩陣相加相減，都是\textbf{逐項}做的：
+$\begin{pmatrix} a & b \\ c & d \end{pmatrix} - \lambda\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} = \begin{pmatrix} a - \lambda & b \\ c & d - \lambda \end{pmatrix}$。
+\end{mathnote}
+
+\subsection{把運動方程寫成矩陣}
+
+有了這些工具，看回兩個相同振子的運動方程~\eqref{eq:c3-eom}：
+\[
+  m\ddot{x}_1 = -(k + k_{\mathrm{c}})\,x_1 + k_{\mathrm{c}}\,x_2, \qquad
+  m\ddot{x}_2 = k_{\mathrm{c}}\,x_1 - (k + k_{\mathrm{c}})\,x_2 .
+\]
+右邊正是「一行數字乘 $(x_1, x_2)$」的樣子！第一條的係數是 $-(k + k_{\mathrm{c}})$ 和 $k_{\mathrm{c}}$，第二條是 $k_{\mathrm{c}}$ 和 $-(k + k_{\mathrm{c}})$。所以兩條方程可以合寫成一條：
+\begin{equation}
+  \begin{pmatrix} m & 0 \\ 0 & m \end{pmatrix}\begin{pmatrix} \ddot{x}_1 \\ \ddot{x}_2 \end{pmatrix}
+  = -\begin{pmatrix} k + k_{\mathrm{c}} & -k_{\mathrm{c}} \\ -k_{\mathrm{c}} & k + k_{\mathrm{c}} \end{pmatrix}\begin{pmatrix} x_1 \\ x_2 \end{pmatrix},
+  \qquad\text{即}\qquad
+  \boxed{\;M\ddot{\vec{x}} = -K\vec{x}\;}
+  \label{eq:c3-matrix-eom}
+\end{equation}
+\begin{symlist}
+  \vec{x} & 位移向量 $\begin{pmatrix} x_1 \\ x_2 \end{pmatrix}$（\si{m}）；$\ddot{\vec{x}}$ 是加速度向量（\si{\metre\per\second\squared}） \\
+  M & \kw{質量矩陣}{mass matrix}：對角線上是各振子的質量（\si{kg}），其餘為 0 \\
+  K & \kw{剛度矩陣}{stiffness matrix}（也叫彈簧矩陣，\si{\newton\per\metre}）：記錄所有彈簧怎樣把各振子連在一起 \\
+  - & 負號：與第 1 章 $m\ddot{x} = -kx$ 的負號一樣，表示力把系統拉回平衡
+\end{symlist}
+請用矩陣乘向量的規則把右邊乘出來，檢查它確實還原成兩條原來的方程（注意負號：$-(-k_{\mathrm{c}})x_2 = +k_{\mathrm{c}}x_2$）。
+
+式~\eqref{eq:c3-matrix-eom} 和第 1 章的 $m\ddot{x} = -kx$ \textbf{長得一模一樣}，只是 $m$ 變成了矩陣 $M$，$k$ 變成了矩陣 $K$，$x$ 變成了向量 $\vec{x}$。
+這就是矩陣寫法的威力：無論有多少個振子，運動方程永遠是這一行。
+
+\paragraph{剛度矩陣每一格的意思。}
+$K$ 的第 $i$ 行、第 $j$ 列那一格（記作 $K_{ij}$）有一個很具體的物理意思：
+\begin{center}
+\fbox{\parbox{0.85\linewidth}{\centering
+$K_{ij}$ = 把第 $j$ 個振子移開 \SI{1}{m}（其他都不動）時，第 $i$ 個振子受到的力的\textbf{相反數}。}}
+\end{center}
+驗證：只移左車（$x_1 = 1$，$x_2 = 0$），左車受力 $-(k + k_{\mathrm{c}})$，所以 $K_{11} = k + k_{\mathrm{c}}$；
+右車受力 $+k_{\mathrm{c}}$（中間彈簧被壓縮，推它向右），所以 $K_{21} = -k_{\mathrm{c}}$。與式~\eqref{eq:c3-matrix-eom} 一致。
+用這個規則，任何彈簧系統的 $K$ 都可以\textbf{逐格}寫出來，不必先寫運動方程。
+
+還要留意兩點：
+\begin{itemize}
+  \item $K_{12} = K_{21}$：「推 2 對 1 的影響」等於「推 1 對 2 的影響」。這是牛頓第三定律的結果。
+        這種左上右下對角線兩旁互為鏡像的矩陣叫\kw{對稱矩陣}{symmetric matrix}。
+  \item 非對角線的格（$K_{12}$、$K_{21}$）就是\textbf{耦合}。如果它們是 0，矩陣是對角的，兩條方程就互不相干。
+        找正則模，其實就是找一組新座標，令 $K$ 變成對角——上一節的 $q_{\text{同}}$、$q_{\text{反}}$ 正是這樣一組座標。
+\end{itemize}
+
+\subsection{代入試試看：得到特徵值問題}
+
+與上一節一樣，正則模的所有部分以同一個 $\omega$ 振動、同時歸零。用向量寫：
+\begin{equation}
+  \vec{x}(t) = \vec{a}\cos\omega t, \qquad \vec{a} = \begin{pmatrix} a_1 \\ a_2 \end{pmatrix},
+  \label{eq:c3-trial-vec}
+\end{equation}
+\begin{symlist}
+  \vec{a} & 模的形狀向量（\si{m}）：各振子的振幅；只有它的\textbf{方向}（比例 $\frac{a_2}{a_1}$）有意義，長度由初始條件決定 \\
+  \omega & 模的角頻率（\si{\radian\per\second}），待求
+\end{symlist}
+那麼 $\ddot{\vec{x}} = -\omega^2\vec{a}\cos\omega t$。代入式~\eqref{eq:c3-matrix-eom}：
+$M(-\omega^2\vec{a}\cos\omega t) = -K\vec{a}\cos\omega t$。約去 $-\cos\omega t$，得到
+\begin{equation}
+  \boxed{\;K\vec{a} = \omega^2 M\vec{a}\;}
+  \qquad\text{或寫成}\qquad
+  (K - \omega^2 M)\,\vec{a} = \vec{0}.
+  \label{eq:c3-eigen}
+\end{equation}
+\begin{symlist}
+  K,\ M & 剛度矩陣與質量矩陣 \\
+  \omega^2 & 模頻率的平方（\si{\per\second\squared}）；它是我們要求的「特徵值」 \\
+  \vec{a} & 模的形狀，要求 $\vec{a} \ne \vec{0}$（全部為零表示沒有振動） \\
+  \vec{0} & 所有分量都是 0 的向量
+\end{symlist}
+這條式子說：剛度矩陣作用在形狀 $\vec{a}$ 上的結果，恰好等於質量矩陣作用在它上面的結果乘以一個數 $\omega^2$。
+換句話說，在正則模中，\textbf{每個振子受的回復力，都與它自己的「質量 $\times$ 位移」成正比，而且比例常數對所有振子都一樣}——
+所以它們才會以同一個節拍振動。
+
+當所有質量相同時，$M = mI$，式~\eqref{eq:c3-eigen} 化成 $K\vec{a} = m\omega^2\vec{a}$：
+矩陣 $K$ 作用在 $\vec{a}$ 上，結果只是把 $\vec{a}$ 乘以一個數。這種問題叫\kw{特徵值問題}{eigenvalue problem}。
+
+\begin{mathnote}[數學小提醒（三）：特徵值與特徵向量]
+一般來說，矩陣作用在一個向量上，會令它\textbf{轉向}。例如 $A = \begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}$：
+\[
+  A\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 2 \\ -1 \end{pmatrix}
+  \quad\text{（方向變了）.}
+\]
+但有些特別的向量，被 $A$ 作用之後\textbf{方向不變}，只是被拉長或縮短：
+\begin{gather*}
+  A\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 2 - 1 \\ -1 + 2 \end{pmatrix} = \begin{pmatrix} 1 \\ 1 \end{pmatrix} = 1 \times \begin{pmatrix} 1 \\ 1 \end{pmatrix},
+  \\
+  A\begin{pmatrix} 1 \\ -1 \end{pmatrix} = \begin{pmatrix} 2 + 1 \\ -1 - 2 \end{pmatrix} = \begin{pmatrix} 3 \\ -3 \end{pmatrix} = 3 \times \begin{pmatrix} 1 \\ -1 \end{pmatrix}.
+\end{gather*}
+如果 $A\vec{v} = \lambda\vec{v}$（$\vec{v} \ne \vec{0}$，$\lambda$ 是一個數），$\vec{v}$ 就叫 $A$ 的\kw{特徵向量}{eigenvector}，$\lambda$ 叫對應的\kw{特徵值}{eigenvalue}（冊A 第 15 章）。
+上例中 $\begin{pmatrix} 1 \\ 1 \end{pmatrix}$ 的特徵值是 1，$\begin{pmatrix} 1 \\ -1 \end{pmatrix}$ 的特徵值是 3。
+
+「特徵」（德文 \textit{eigen}，意思是「自己的、固有的」）：這些方向是矩陣「自己的」方向，
+在這些方向上，矩陣的作用簡單到只是乘一個數。特徵向量乘任何非零的數仍是特徵向量（$\begin{pmatrix} 5 \\ 5 \end{pmatrix}$ 也是），所以只有方向有意義。
+\end{mathnote}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=0.88]
+  \foreach \sx/\ttl in {0/{(a) 一般向量：轉向了}, 5.4/{(b) 特徵向量 $(1,1)$：$\lambda = 1$}, 10.8/{(c) 特徵向量 $(1,-1)$：$\lambda = 3$}} {
+    \begin{scope}[xshift=\sx cm]
+      \draw[->, qmgray] (-1.2,0) -- (3.4,0) node[right, font=\scriptsize] {$x_1$};
+      \draw[->, qmgray] (0,-3.4) -- (0,1.8) node[above, font=\scriptsize] {$x_2$};
+      \node[font=\small\bfseries] at (1.1,2.65) {\ttl};
+    \end{scope}}
+  % (a)
+  \draw[->, qmblue, very thick] (0,0) -- (1,0);
+  \node[qmblue, font=\scriptsize, anchor=south] at (0.55,0.05) {$\vec{v}$};
+  \draw[->, qmorange, very thick] (0,0) -- (2,-1);
+  \node[qmorange!80!black, font=\scriptsize, anchor=north west] at (2,-1) {$A\vec{v} = (2,-1)$};
+  % (b)
+  \begin{scope}[xshift=5.4cm]
+    \draw[->, qmorange, line width=3pt, opacity=0.5] (0,0) -- (1,1);
+    \draw[->, qmblue, very thick] (0,0) -- (1,1);
+    \node[font=\scriptsize, anchor=west, align=left] at (1.1,1.0) {$\vec{v} = A\vec{v}$\\$= (1,1)$};
+    \node[font=\scriptsize, qmgray, align=center] at (1.6,-1.6) {方向與長度\\都不變};
+  \end{scope}
+  % (c)
+  \begin{scope}[xshift=10.8cm]
+    \draw[->, qmorange, very thick] (0,0) -- (3,-3);
+    \draw[->, qmblue, very thick] (0,0) -- (1,-1);
+    \node[qmblue, font=\scriptsize, anchor=south west] at (1.0,-0.95) {$\vec{v} = (1,-1)$};
+    \node[qmorange!80!black, font=\scriptsize, anchor=west] at (3.05,-2.9) {$A\vec{v} = (3,-3)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{矩陣 $A = \begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}$ 對三個向量的作用。藍色是原來的向量 $\vec{v}$，橙色是 $A\vec{v}$。
+(a) 一般的向量被轉了方向；(b)、(c) 特徵向量只被拉長（倍數就是特徵值），方向不變。
+這個 $A$ 正是三條相同彈簧系統的 $\frac{K}{k}$；兩個特徵向量就是同相模與反相模的形狀。}
+\label{fig:c3-eigvec}
+\end{figure}
+
+圖~\ref{fig:c3-eigvec} 中的矩陣不是隨便挑的：三條相同彈簧（$k_{\mathrm{c}} = k$）時，
+$K = \begin{pmatrix} 2k & -k \\ -k & 2k \end{pmatrix} = k\,A$。所以 $K\vec{a} = m\omega^2\vec{a}$ 變成 $A\vec{a} = \frac{m\omega^2}{k}\vec{a}$：
+\begin{itemize}
+  \item 特徵向量 $(1,1)$，特徵值 $1$：$\frac{m\omega^2}{k} = 1$，$\omega = \sqrt{\frac{k}{m}}$——同相模；
+  \item 特徵向量 $(1,-1)$，特徵值 $3$：$\frac{m\omega^2}{k} = 3$，$\omega = \sqrt{\frac{3k}{m}}$——反相模（與例題 3.4 的 $\sqrt{3}$ 一致）。
+\end{itemize}
+\textbf{正則模的形狀就是特徵向量，模頻率的平方（乘以 $\frac{m}{k}$）就是特徵值。}這是本節最重要的一句話。
+
+\subsection{怎樣求特徵值：行列式}
+
+在上例中，我們是「知道答案再驗證」。如果不知道答案，怎樣求出特徵值？
+關鍵在式~\eqref{eq:c3-eigen} 的第二種寫法 $(K - \omega^2 M)\vec{a} = \vec{0}$：
+它是兩條「右邊為零」的一次方程，而我們要找\textbf{不全為零}的解。這需要一件新工具。
+
+\begin{mathnote}[數學小提醒（四）：$2 \times 2$ 行列式]
+對 $2 \times 2$ 矩陣 $B = \begin{pmatrix} p & q \\ r & s \end{pmatrix}$，定義一個數，叫它的\kw{行列式}{determinant}（冊A 第 14 章）：
+\begin{equation}
+  \det B = \begin{vmatrix} p & q \\ r & s \end{vmatrix} = ps - qr .
+  \label{eq:c3-det}
+\end{equation}
+\begin{symlist}
+  \det B & 矩陣 $B$ 的行列式：一個數，不是矩陣；用直線 $|\ |$ 而不是圓括號包住表示 \\
+  ps & 「主對角線」（左上到右下）兩數之積 \\
+  qr & 「副對角線」（右上到左下）兩數之積
+\end{symlist}
+口訣：\textbf{左上乘右下，減去右上乘左下}。例如 $\begin{vmatrix} 2 & -1 \\ -1 & 2 \end{vmatrix} = 2 \times 2 - (-1)(-1) = 4 - 1 = 3$；
+$\begin{vmatrix} 1 & 2 \\ 3 & 6 \end{vmatrix} = 6 - 6 = 0$。
+\end{mathnote}
+
+\begin{mathnote}[數學小提醒（五）：為什麼「行列式等於零」就有非零解？]
+考慮兩條「右邊為零」的方程：
+\[
+  p\,a_1 + q\,a_2 = 0, \qquad r\,a_1 + s\,a_2 = 0 .
+\]
+$a_1 = a_2 = 0$ 永遠是一個解（「什麼都不動」），但沒有用。什麼時候有\textbf{別的}解？
+把第一條乘以 $s$，第二條乘以 $q$，再相減，$a_2$ 就消去了：
+\[
+  (ps - qr)\,a_1 = 0 .
+\]
+同樣可得 $(ps - qr)\,a_2 = 0$。
+\begin{itemize}
+  \item 如果 $ps - qr \ne 0$，兩邊除以它，得 $a_1 = 0$、$a_2 = 0$：\textbf{只有}零解。
+  \item 如果 $ps - qr = 0$，上面兩條自動成立，$a_1$、$a_2$ 可以不是零。
+\end{itemize}
+\textbf{結論：兩條右邊為零的一次方程有非零解，若且唯若係數矩陣的行列式等於零。}
+
+圖像：每條方程在 $a_1$--$a_2$ 平面上是一條穿過原點的直線。兩條直線一般只交於原點（只有零解）；
+行列式等於零時兩條直線的斜率相同，\textbf{重疊}成同一條，線上每一點都是解——這條線的方向就是特徵向量。
+例：$\begin{vmatrix} 1 & 2 \\ 3 & 6 \end{vmatrix} = 0$，方程 $a_1 + 2a_2 = 0$ 和 $3a_1 + 6a_2 = 0$ 其實是同一條（後者是前者的 3 倍），解是 $a_2 = -\frac{a_1}{2}$。
+\end{mathnote}
+
+把這個結論用在 $(K - \omega^2 M)\vec{a} = \vec{0}$ 上：要有非零的形狀 $\vec{a}$，必須
+\begin{equation}
+  \boxed{\;\det(K - \omega^2 M) = 0\;}
+  \label{eq:c3-charpoly}
+\end{equation}
+\begin{symlist}
+  K - \omega^2 M & 一個含未知數 $\omega^2$ 的矩陣：$K$ 的每一格減去 $\omega^2$ 乘 $M$ 的對應格 \\
+  \det(\cdots) = 0 & 對 $2 \times 2$ 問題，這是一條關於 $\omega^2$ 的\textbf{二次方程}，叫\kw{特徵方程}{characteristic equation}；它的兩個根就是兩個模頻率的平方
+\end{symlist}
+兩個自由度得到二次方程、兩個根、兩個模；$N$ 個自由度會得到 $N$ 次方程、$N$ 個根、$N$ 個模。
+「自由度的數目 = 正則模的數目」在這裡有了數學上的理由。
+
+\subsection{矩陣法的標準程序}
+
+\begin{keyidea}[矩陣法找正則模：四步]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{寫出 $M$ 和 $K$}：$M$ 的對角線是各質量；$K_{ij}$ = 「只把 $j$ 移開 \SI{1}{m} 時，$i$ 受力的相反數」。
+  \item[\ding{173}] \textbf{寫出特徵方程}：$\det(K - \omega^2 M) = 0$，展開成關於 $\omega^2$ 的方程。
+  \item[\ding{174}] \textbf{解出 $\omega^2$}：把特徵方程整理成 $\alpha(\omega^2)^2 + \beta\,\omega^2 + \gamma' = 0$ 的樣子，用中學的二次方程公式 $\omega^2 = \frac{-\beta \pm \sqrt{\beta^2 - 4\alpha\gamma'}}{2\alpha}$（$\alpha$、$\beta$、$\gamma'$ 只是三個係數，與別處的符號無關）；取正平方根得 $\omega$。
+  \item[\ding{175}] \textbf{求形狀}：把每個 $\omega^2$ 代回 $(K - \omega^2 M)\vec{a} = \vec{0}$ 的\textbf{任一條}方程，求出 $\frac{a_2}{a_1}$。
+\end{enumerate}
+\end{keyidea}
+
+\begin{example}[矩陣與行列式熱身]
+設 $B = \begin{pmatrix} 3 & 1 \\ 1 & 3 \end{pmatrix}$。
+(a) 計算 $B\begin{pmatrix} 2 \\ -1 \end{pmatrix}$；(b) 計算 $\det B$；(c) 求 $\det(B - \lambda I) = 0$ 的根；
+(d) 檢查 $\begin{pmatrix} 1 \\ 1 \end{pmatrix}$ 和 $\begin{pmatrix} 1 \\ -1 \end{pmatrix}$ 是否 $B$ 的特徵向量。
+\begin{solution}
+\textbf{(a)} 第 1 分量：$3 \times 2 + 1 \times (-1) = 5$；第 2 分量：$1 \times 2 + 3 \times (-1) = -1$。結果 $\begin{pmatrix} 5 \\ -1 \end{pmatrix}$（方向變了，所以 $(2,-1)$ 不是特徵向量）。
+
+\textbf{(b)} $\det B = 3 \times 3 - 1 \times 1 = 8$。
+
+\textbf{(c)} $B - \lambda I = \begin{pmatrix} 3 - \lambda & 1 \\ 1 & 3 - \lambda \end{pmatrix}$，行列式 $(3 - \lambda)^2 - 1 = 0$，
+所以 $3 - \lambda = \pm 1$，$\lambda = 2$ 或 $\lambda = 4$。
+
+\textbf{(d)} $B\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 4 \\ 4 \end{pmatrix} = 4\begin{pmatrix} 1 \\ 1 \end{pmatrix}$：是，特徵值 4。
+$B\begin{pmatrix} 1 \\ -1 \end{pmatrix} = \begin{pmatrix} 2 \\ -2 \end{pmatrix} = 2\begin{pmatrix} 1 \\ -1 \end{pmatrix}$：是，特徵值 2。
+與 (c) 的兩個根完全一致。
+
+\textbf{解讀}：這個 $B$ 的非對角格是 $+1$（而不是負數），所以同相形狀 $(1,1)$ 的特徵值反而較大。
+在彈簧系統中非對角格總是負的（推一個，鄰居被推向同一方向），所以同相模總是較慢的那個。
+\end{solution}
+\end{example}
+
+\begin{example}[用矩陣法重做兩個相同的振子]
+用四步矩陣法求兩個相同振子（兩旁 $k$、中間 $k_{\mathrm{c}}$、質量都是 $m$）的正則模，並與 \S\ref{sec:c3-modes} 比較。
+\begin{solution}
+\ding{172} $M = \begin{pmatrix} m & 0 \\ 0 & m \end{pmatrix}$，$K = \begin{pmatrix} k + k_{\mathrm{c}} & -k_{\mathrm{c}} \\ -k_{\mathrm{c}} & k + k_{\mathrm{c}} \end{pmatrix}$。
+
+\ding{173} $K - \omega^2 M = \begin{pmatrix} k + k_{\mathrm{c}} - m\omega^2 & -k_{\mathrm{c}} \\ -k_{\mathrm{c}} & k + k_{\mathrm{c}} - m\omega^2 \end{pmatrix}$。
+行列式 $(k + k_{\mathrm{c}} - m\omega^2)^2 - k_{\mathrm{c}}^2 = 0$。
+
+\ding{174} 所以 $k + k_{\mathrm{c}} - m\omega^2 = \pm k_{\mathrm{c}}$：取 $+$ 得 $\omega^2 = \frac{k}{m}$；取 $-$ 得 $\omega^2 = \frac{k + 2k_{\mathrm{c}}}{m}$。
+
+\ding{175} 第一條方程：$(k + k_{\mathrm{c}} - m\omega^2)a_1 - k_{\mathrm{c}}a_2 = 0$，即 $\frac{a_2}{a_1} = \frac{k + k_{\mathrm{c}} - m\omega^2}{k_{\mathrm{c}}}$。
+$\omega^2 = \frac{k}{m}$ 時比值為 $\frac{k_{\mathrm{c}}}{k_{\mathrm{c}}} = 1$；$\omega^2 = \frac{k + 2k_{\mathrm{c}}}{m}$ 時比值為 $\frac{-k_{\mathrm{c}}}{k_{\mathrm{c}}} = -1$。
+
+\textbf{結果}：同相模 $(1,1)$，$\omega_{\text{同}} = \sqrt{\frac{k}{m}}$；反相模 $(1,-1)$，$\omega_{\text{反}} = \sqrt{\frac{k + 2k_{\mathrm{c}}}{m}}$。
+與式~\eqref{eq:c3-wplus}、\eqref{eq:c3-wminus} 完全相同；計算過程也和 \S\ref{sec:c3-modes}「代入試試看」一步一步對應——矩陣只是把它寫得更整齊。
+\end{solution}
+\end{example}
+
+\subsection{回到動機：質量不同的兩部車}
+
+現在解決本節開頭的問題：左車 $m$、右車 $2m$，三條彈簧都是 $k$。
+
+\ding{172} 質量矩陣和剛度矩陣：
+\[
+  M = \begin{pmatrix} m & 0 \\ 0 & 2m \end{pmatrix}, \qquad
+  K = \begin{pmatrix} 2k & -k \\ -k & 2k \end{pmatrix}.
+\]
+（$K$ 與質量無關，與三條相同彈簧的情況一樣：只移左車 \SI{1}{m}，左車被兩條彈簧拉回，受力 $-2k$；右車被推，受力 $+k$。）
+
+\ding{173} 特徵方程：
+\[
+  \det\begin{pmatrix} 2k - m\omega^2 & -k \\ -k & 2k - 2m\omega^2 \end{pmatrix}
+  = (2k - m\omega^2)(2k - 2m\omega^2) - k^2 = 0 .
+\]
+為了簡化，令 $u = \frac{m\omega^2}{k}$（無單位的數），即 $m\omega^2 = uk$。代入後每項都有 $k^2$，約去：
+\[
+  (2 - u)(2 - 2u) - 1 = 0 \quad\Longrightarrow\quad 4 - 4u - 2u + 2u^2 - 1 = 0 \quad\Longrightarrow\quad 2u^2 - 6u + 3 = 0 .
+\]
+
+\ding{174} 二次方程公式：
+\begin{equation}
+  u = \frac{6 \pm \sqrt{36 - 24}}{4} = \frac{6 \pm \sqrt{12}}{4} = \frac{3 \pm \sqrt{3}}{2}
+  \quad\Longrightarrow\quad u_1 \approx 0.634, \quad u_2 \approx 2.366 .
+  \label{eq:c3-unequal-u}
+\end{equation}
+\begin{symlist}
+  u & $\frac{m\omega^2}{k}$，模頻率平方的「無單位版本」；$\omega = \sqrt{u}\,\sqrt{\frac{k}{m}}$ \\
+  u_1,\ u_2 & 兩個模的 $u$ 值；對應 $\omega_1 \approx 0.796\sqrt{\frac{k}{m}}$、$\omega_2 \approx 1.538\sqrt{\frac{k}{m}}$
+\end{symlist}
+
+\ding{175} 形狀：用第一條方程 $(2k - m\omega^2)a_1 - ka_2 = 0$，即 $\frac{a_2}{a_1} = 2 - u$：
+\begin{itemize}
+  \item 慢模（$u_1 \approx 0.634$）：$\frac{a_2}{a_1} = 2 - 0.634 = 1.366$。兩車同向，\textbf{重車的振幅較大}。
+  \item 快模（$u_2 \approx 2.366$）：$\frac{a_2}{a_1} = 2 - 2.366 = -0.366$。兩車反向，\textbf{重車幾乎不動}，主要是輕車在振動。
+\end{itemize}
+可以用第二條方程驗算：$-ka_1 + (2k - 2m\omega^2)a_2 = 0$ 給 $\frac{a_2}{a_1} = \frac{1}{2 - 2u}$，所以
+\begin{gather*}
+  u_1:\ \frac{1}{2 - 1.268} = \frac{1}{0.732} \approx 1.366\ \text{（符合）}; \\
+  u_2:\ \frac{1}{2 - 4.732} = \frac{1}{-2.732} \approx -0.366\ \text{（符合）}.
+\end{gather*}
+兩條方程給出同樣的比例——這正是「行列式等於零」保證的。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \row/\ttl/\aa/\ab/\col in {0/{慢模：$\omega_1 \approx 0.796\sqrt{\frac{k}{m}}$，形狀 $(1,\ 1.366)$}/1.0/1.366/qmblue, -2.9/{快模：$\omega_2 \approx 1.538\sqrt{\frac{k}{m}}$，形狀 $(1,\ -0.366)$}/1.0/-0.366/qmorange} {
+    \begin{scope}[yshift=\row cm]
+      \node[font=\small\bfseries, anchor=west] at (-0.3,1.55) {\ttl};
+      \fill[pattern=north east lines, pattern color=qmgray] (-0.3,-0.1) rectangle (0,1.0);
+      \draw[thick] (0,-0.1) -- (0,1.0);
+      \fill[pattern=north east lines, pattern color=qmgray] (9.0,-0.1) rectangle (9.3,1.0);
+      \draw[thick] (9.0,-0.1) -- (9.0,1.0);
+      \draw[qmgray!70] (0,-0.1) -- (9.0,-0.1);
+      \draw[decorate, decoration={coil, aspect=0.5, segment length=2mm, amplitude=0.17cm}, thick, qmteal] (0,0.45) -- (2.0,0.45);
+      \draw[fill=qmblue!20, draw=qmblue, thick] (2.0,0.05) rectangle (2.9,0.85); \node at (2.45,0.45) {$m$};
+      \draw[decorate, decoration={coil, aspect=0.5, segment length=2mm, amplitude=0.17cm}, thick, qmteal] (2.9,0.45) -- (5.4,0.45);
+      \draw[fill=qmblue!35, draw=qmblue, thick] (5.4,-0.05) rectangle (6.8,0.95); \node at (6.1,0.45) {$2m$};
+      \draw[decorate, decoration={coil, aspect=0.5, segment length=2mm, amplitude=0.17cm}, thick, qmteal] (6.8,0.45) -- (9.0,0.45);
+      \draw[->, \col, line width=2pt] (2.45,-0.4) -- ({2.45+0.9*\aa},-0.4);
+      \draw[->, \col, line width=2pt] (6.1,-0.4) -- ({6.1+0.9*\ab},-0.4);
+    \end{scope}}
+  \node[font=\scriptsize, align=left, anchor=west] at (9.7,0.45) {重車振幅較大，\\兩車同向};
+  \node[font=\scriptsize, align=left, anchor=west] at (9.7,-2.45) {重車幾乎不動，\\輕車與它反向};
+\end{tikzpicture}
+\caption{質量不同（$m$ 與 $2m$）的兩部車的兩個正則模。箭頭長度與振幅成正比。
+與相同質量的情況不同，兩個模中兩車的振幅\textbf{不再相等}；這些形狀不可能靠對稱性猜出來。}
+\label{fig:c3-unequal}
+\end{figure}
+
+\paragraph{物理解釋。}快模中，輕車在兩條彈簧之間快速振動，重車「跟不上」，幾乎不動——就像一隻蚊子在一頭大象旁邊飛來飛去。
+慢模中，兩車一起慢慢晃，重車慣性大，走得遠一點。
+兩個極端的直覺檢查：如果右車無限重，它根本不動，左車就是一個接着兩條彈簧（$2k$）的振子，$\omega = \sqrt{\frac{2k}{m}} \approx 1.41\sqrt{\frac{k}{m}}$。
+我們的快模 $1.54\sqrt{\frac{k}{m}}$ 比它稍高，因為重車並非真的不動，而是稍稍反向配合，令中間彈簧多拉長一點。
+
+\begin{example}[質量不同的兩部車：數值]
+左車 $m = \SI{1.0}{kg}$，右車 \SI{2.0}{kg}，三條彈簧都是 $k = \SI{100}{\newton\per\metre}$。
+求兩個模的角頻率和頻率；在快模中，如果左車振幅是 \SI{3.0}{cm}，右車振幅是多少？
+\begin{solution}
+$\sqrt{\frac{k}{m}} = \sqrt{\frac{100}{1.0}}\ \si{\radian\per\second} = \SI{10}{\radian\per\second}$。
+由式~\eqref{eq:c3-unequal-u}：
+$\omega_1 = \sqrt{0.634} \times 10\ \si{\radian\per\second} \approx \SI{7.96}{\radian\per\second}$，$f_1 = \frac{7.96}{2\pi}\ \si{Hz} \approx \SI{1.27}{Hz}$；
+$\omega_2 = \sqrt{2.366} \times 10\ \si{\radian\per\second} \approx \SI{15.38}{\radian\per\second}$，$f_2 \approx \SI{2.45}{Hz}$。
+
+快模的形狀 $\frac{a_2}{a_1} = -0.366$，所以右車振幅 $0.366 \times \SI{3.0}{cm} \approx \SI{1.1}{cm}$，方向與左車相反。
+
+\textbf{檢查}：兩個頻率都落在「右車無限重」（\SI{14.1}{\radian\per\second}）與「右車也是 \SI{1}{kg}」（$\omega_{\text{同}} = \SI{10}{\radian\per\second}$、$\omega_{\text{反}} = \SI{17.3}{\radian\per\second}$）這些極端情況附近，合理。
+這組數字也可以用電腦（例如 Python 的 \texttt{numpy.linalg.eig}）直接求 $M^{-1}K$ 的特徵值驗證。
+\end{solution}
+\end{example}
+
+\begin{think}[（選讀）電腦怎樣找正則模？]
+$2 \times 2$ 的特徵方程是二次方程，可以用公式解；$3 \times 3$ 是三次方程，已經很難手算；
+一架飛機的有限元模型可能有一百萬個自由度。工程師不會去解百萬次方程，而是把 $M$、$K$ 輸入電腦，
+用專門的數值方法（例如「QR 演算法」）直接求出最低的幾十個特徵值和特徵向量。
+今日一部手提電腦幾秒內就能求出一個 $1000 \times 1000$ 矩陣的全部特徵值。
+本章所有數字都用這種方法驗算過。跳過本框不影響後文。
+\end{think}
+
+\begin{history}[歷史小故事：從拉格朗日到「eigen」]
+用正則模分析小振動的方法，由拉格朗日（Joseph-Louis Lagrange）在 1788 年的巨著《分析力學》中系統地寫出，
+他當時研究的正是一條上面串着許多珠子的弦（\S\ref{sec:c3-chain}）。
+十九世紀，數學家柯西和西爾維斯特等人發展了行列式和矩陣的理論；「矩陣」（matrix）一詞由西爾維斯特在 1850 年創造。
+「特徵值」的德文字 \textit{Eigenwert} 則由希爾伯特在 1904 年左右開始使用。
+二十年後（1925 年），海森堡、玻恩和約旦發現：量子力學中原子的能階，正是某些矩陣的特徵值。
+這個原本用來分析弦和擺的數學工具，一夜之間成為描述原子世界的語言（冊E 第 6、7 章）。
+\end{history}
+
+\conceptcard{特徵值與特徵向量}{eigenvalue and eigenvector}
+{矩陣作用在某些特別的向量上時，只把它乘以一個數，不改變方向：$A\vec{v} = \lambda\vec{v}$。
+ $\vec{v}$ 是特徵向量，$\lambda$ 是特徵值。在振動問題中，特徵向量是正則模的形狀，特徵值與模頻率的平方成正比。}
+{$\begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}$ 的特徵向量是 $(1,1)$（特徵值 1）和 $(1,-1)$（特徵值 3），
+ 對應三條相同彈簧系統的同相模（$\omega_0$）與反相模（$\sqrt{3}\,\omega_0 \approx 1.73\omega_0$）。}
+{結構工程（橋樑、大樓的振動模態）、分子光譜（分子的振動頻率）、Google 最早的網頁排名演算法（PageRank 是一個巨大矩陣的特徵向量）、
+ 量子力學（能階是特徵值，冊E）、數據分析中的主成分分析。}
+{一塊有紋理的木頭：你從各個方向推它，它通常會歪着變形；但沿着紋理或垂直紋理推，它就只會「直直地」縮短。
+ 這兩個方向是木頭「自己的」方向（特徵向量），縮短的程度就是特徵值。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「特徵值就是頻率」]
+\textbf{不完全對。}在 $K\vec{a} = \omega^2 M\vec{a}$ 中，特徵值是 $\omega^2$（或 $\frac{m\omega^2}{k}$ 之類），\textbf{不是} $\omega$，更不是 $f$。
+求出特徵值後，要開平方才是角頻率，再除以 $2\pi$ 才是頻率。忘記開方是最常見的錯誤。
+\end{think}
+
+\begin{think}[常見誤解二：「特徵向量有唯一的大小」]
+\textbf{沒有。}$(1,1)$、$(2,2)$、$(-0.5,-0.5)$ 都是同一個特徵向量（同一個模）。
+模的形狀只規定\textbf{比例}；真正的振幅由初始條件決定（下一節）。所以我們習慣把第一個分量設為 1，只寫出比例。
+\end{think}
+
+\begin{think}[常見誤解三：「行列式等於零表示矩陣全是零」]
+\textbf{不是。}$\begin{pmatrix} 1 & 2 \\ 3 & 6 \end{pmatrix}$ 的行列式是零，但它的格都不是零。
+行列式等於零的意思是：兩行（兩條方程）其實「說的是同一件事」，其中一條是另一條的倍數，所以能容許非零的解。
+\end{think}
+
+\begin{physmeaning}[物理意義：為什麼振動問題會變成特徵值問題？]
+\textbf{1. 正則模 = 系統「自己的」振動方向。}在 $x_1$--$x_2$ 平面上，系統的狀態是一點。
+一般的初始位移會令回復力「歪」着指向，運動軌跡很複雜；但沿着特徵向量方向，回復力正好指回原點，運動就是一條直線上的簡諧振動。
+
+\textbf{2. 對稱矩陣的特徵向量互相垂直。}三條相同彈簧的 $(1,1)$ 和 $(1,-1)$ 在平面上成直角。
+對任何對稱的 $K$（質量相同時），不同模的形狀都互相垂直（習題 3.9 證明）。這保證了每個模可以獨立地被激發和測量。
+
+\textbf{3. 同一套數學走遍物理。}矩陣特徵值問題出現在振動、量子力學（能階）、轉動（慣性主軸，冊B 第 8 章的推廣）、
+電路、甚至人口模型和網頁排名中。學會它，就打開了一扇很大的門。
+
+\textbf{反例：}如果有阻尼，或者力與速度有關（例如轉動參考系中的科里奧利力，冊B 第 12 章），
+問題就不再是簡單的對稱特徵值問題，正則模的概念需要推廣（模可以衰減或旋轉）。
+\end{physmeaning}
+
+\begin{simplebox}
+把兩條方程寫成矩陣，看起來嚇人，其實只是「把數字排整齊」。整個方法可以一句話說完：
+找一些特別的「形狀」，讓每個振子受的力剛好和它自己的位移成同一比例——這樣大家就能踏着同一個節拍振動。
+這些形狀叫特徵向量，那個比例叫特徵值；求它們的竅門是令一個叫行列式的數等於零。
+兩個振子得到一條二次方程，兩個根，兩個模。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 運動方程寫成 $M\ddot{\vec{x}} = -K\vec{x}$；$K_{ij}$ = 只移 $j$ 一米時 $i$ 受力的相反數；$K$ 是對稱矩陣。
+  \item 試 $\vec{x} = \vec{a}\cos\omega t$ 得 $K\vec{a} = \omega^2 M\vec{a}$：形狀是特徵向量，$\omega^2$ 是特徵值。
+  \item 求法：$\det(K - \omega^2 M) = 0$；$2 \times 2$ 行列式 $= ps - qr$。再代回求形狀。
+  \item 質量 $m$、$2m$ 的例子：$\omega^2 = \frac{3 \pm \sqrt{3}}{2}\,\frac{k}{m}$，形狀 $(1,\ 1.366)$ 與 $(1,\ -0.366)$。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{任何運動都是正則模的疊加}
+\label{sec:c3-superpose}
+% ------------------------------------------------------------
+
+\begin{bridge}
+前兩節找到了正則模：同相模、反相模，以及（用矩陣）任何兩個振子系統的模。
+但正則模只是一些「特別的」運動，要特別小心地放手才會出現。
+\S\ref{sec:c3-phenomenon} 開頭那個「只推一個擺」的實驗並不是正則模——它的能量來回轉移又怎樣解釋？
+本節給出本章最重要的結論：\textbf{任何}運動都是正則模的疊加；而能量轉移，正是兩個模在「打拍子」。
+\end{bridge}
+
+\subsection{動機：正則模夠用嗎？}
+
+兩個耦合擺可以有無數種放手方法：只拉一個、兩個都拉但拉的距離不同、拉開後還推一下……
+如果每一種都要重新解方程，正則模就沒有多大用處。幸好，我們不需要。關鍵是運動方程的一個性質：\textbf{線性}。
+
+\subsection{疊加原理}
+
+\begin{definition}[線性方程與疊加原理]
+如果運動方程中，未知的位移（$x_1$、$x_2$ 以及它們的加速度）只以「常數 $\times$ 位移」的形式出現——
+沒有 $x_1^2$、$x_1x_2$、$\sin x_1$ 之類——這樣的方程叫\kw{線性方程}{linear equation}。
+對線性方程，以下的\kw{疊加原理}{superposition principle}成立：
+\begin{center}
+如果 $\vec{x}^{(\mathrm{A})}(t)$ 和 $\vec{x}^{(\mathrm{B})}(t)$ 都是運動方程的解，那麼它們的和 $\vec{x}^{(\mathrm{A})}(t) + \vec{x}^{(\mathrm{B})}(t)$ 也是解；
+乘以任何常數後相加也是解。
+\end{center}
+\end{definition}
+
+\textbf{為什麼？}把 $\vec{x}^{(\mathrm{A})} + \vec{x}^{(\mathrm{B})}$ 代入 $M\ddot{\vec{x}} = -K\vec{x}$：
+左邊 $M(\ddot{\vec{x}}^{(\mathrm{A})} + \ddot{\vec{x}}^{(\mathrm{B})}) = M\ddot{\vec{x}}^{(\mathrm{A})} + M\ddot{\vec{x}}^{(\mathrm{B})}$，
+右邊 $-K(\vec{x}^{(\mathrm{A})} + \vec{x}^{(\mathrm{B})}) = -K\vec{x}^{(\mathrm{A})} - K\vec{x}^{(\mathrm{B})}$。
+因為 $M\ddot{\vec{x}}^{(\mathrm{A})} = -K\vec{x}^{(\mathrm{A})}$、$M\ddot{\vec{x}}^{(\mathrm{B})} = -K\vec{x}^{(\mathrm{B})}$，左右兩邊逐項相等。
+（矩陣乘法可以「分配」到和的每一項上，就像 $3(a + b) = 3a + 3b$。）
+
+物理上的理由是：胡克定律的力與伸長量\textbf{成正比}。兩個運動同時發生時，每條彈簧的伸長量是兩者之和，力也就是兩者之和；
+所以兩個運動可以「疊在一起」而互不干擾。彈簧被拉得太長、不再遵守胡克定律時，疊加原理就失效（第 5 章會詳細討論）。
+
+\conceptcard{疊加原理}{superposition principle}
+{線性系統中，幾個可能的運動加在一起，仍然是一個可能的運動；每個部分各自按自己的規律發展，互不干擾。}
+{兩個耦合擺：「兩擺同向擺 \SI{1}{cm}」和「兩擺反向擺 \SI{1}{cm}」相加，得到「擺 1 擺 \SI{2}{cm}、擺 2 不動」開始的運動。
+ 兩個人在水池不同位置丟石頭，兩組水波穿過彼此後各自繼續前進。}
+{降噪耳機（加入相反的聲波抵消噪音，第 5、7 章）；工程上把複雜的振動拆成各個模分別計算再相加；
+ 音響混音（多個樂器的聲波直接相加）；量子力學中的疊加態（冊E）。}
+{一碟雜錦炒飯：飯、蛋、叉燒各自保留自己的味道，混在一起就是整碟炒飯；要知道整碟的成分，只要分別知道每樣材料的份量。
+ 線性系統就是一碟「不會起化學作用」的炒飯。}
+
+\subsection{一般的運動：正則模的組合}
+
+兩個相同振子各有一個同相模和一個反相模，每個模的振幅和相位可以任意選擇。由疊加原理，把它們加起來：
+\begin{equation}
+  \begin{pmatrix} x_1 \\ x_2 \end{pmatrix}
+  = C_{\text{同}}\begin{pmatrix} 1 \\ 1 \end{pmatrix}\cos(\omega_{\text{同}}t + \phi_{\text{同}})
+  + C_{\text{反}}\begin{pmatrix} 1 \\ -1 \end{pmatrix}\cos(\omega_{\text{反}}t + \phi_{\text{反}}).
+  \label{eq:c3-general}
+\end{equation}
+\begin{symlist}
+  C_{\text{同}},\ C_{\text{反}} & 兩個模各自的振幅（\si{m}），由初始條件決定 \\
+  \phi_{\text{同}},\ \phi_{\text{反}} & 兩個模各自的相位常數（rad），由初始條件決定 \\
+  \begin{pmatrix} 1 \\ 1 \end{pmatrix},\ \begin{pmatrix} 1 \\ -1 \end{pmatrix} & 兩個模的形狀（特徵向量），由系統本身決定 \\
+  \omega_{\text{同}},\ \omega_{\text{反}} & 兩個模頻率（\si{\radian\per\second}），由系統本身決定
+\end{symlist}
+式中有 4 個可以任意選的常數（$C_{\text{同}}, \phi_{\text{同}}, C_{\text{反}}, \phi_{\text{反}}$），
+剛好對應 4 個初始條件（兩個擺的初始位置和初始速度）。第 1 章說過，一個振子的運動由兩個初始條件完全決定；
+兩個自由度需要四個。所以式~\eqref{eq:c3-general} 能描述耦合擺的\textbf{每一種}運動，一個不漏。
+這叫\kw{通解}{general solution}。對不相同的振子（例如 \S\ref{sec:c3-matrix} 的 $m$、$2m$），只要換上那個系統的形狀和頻率，形式完全一樣。
+
+\begin{keyidea}[三步分解法：由初始條件求運動]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{分解}：把初始位移（和初始速度）拆成各個正則模形狀的組合，求出每個模的振幅（和相位）。
+        對兩個相同振子，由靜止放手時：$C_{\text{同}} = \frac{x_1(0) + x_2(0)}{2}$，$C_{\text{反}} = \frac{x_1(0) - x_2(0)}{2}$，$\phi = 0$。
+  \item[\ding{173}] \textbf{各自演化}：每個模以自己的頻率做簡諧振動，完全不理會其他模。
+  \item[\ding{174}] \textbf{合起來}：在任何時刻，把各模相加，得到每個振子的位移。
+\end{enumerate}
+\end{keyidea}
+
+第 \ding{172} 步中 $C_{\text{同}}$、$C_{\text{反}}$ 的公式從哪裡來？在式~\eqref{eq:c3-general} 中令 $t = 0$、$\phi = 0$：
+$x_1(0) = C_{\text{同}} + C_{\text{反}}$，$x_2(0) = C_{\text{同}} - C_{\text{反}}$。兩式相加除以 2 得 $C_{\text{同}}$，相減除以 2 得 $C_{\text{反}}$——
+和 \S\ref{sec:c3-modes} 的和與差座標是同一回事。為什麼「由靜止放手」時 $\phi = 0$？
+因為那時兩個模的速度都要是零，而 $\cos(\omega t + \phi)$ 在 $t = 0$ 的速度正比於 $-\sin\phi$，要它為零只需 $\phi = 0$（或 $\pi$，那就等於把 $C$ 變號）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \def\drawpair#1#2#3#4{%
+    \begin{scope}[xshift=#1 cm]
+      \draw[qmgray!60] (-0.2,0) -- (2.6,0);
+      \draw[qmgray!60, dashed] (0.6,-0.3) -- (0.6,1.9);
+      \draw[qmgray!60, dashed] (1.8,-0.3) -- (1.8,1.9);
+      \ifdim #2pt=0pt\else\draw[->, #4, line width=2.2pt] (0.6,0.5) -- ({0.6+0.45*#2},0.5);\fi
+      \ifdim #3pt=0pt\else\draw[->, #4, line width=2.2pt] (1.8,1.1) -- ({1.8+0.45*#3},1.1);\fi
+      \fill[#4] (0.6,0.5) circle (2.2pt);
+      \fill[#4] (1.8,1.1) circle (2.2pt);
+      \node[font=\scriptsize] at (0.6,-0.5) {擺 1};
+      \node[font=\scriptsize] at (1.8,-0.5) {擺 2};
+    \end{scope}}
+  \drawpair{0}{2}{0}{qmred}
+  \node[font=\Large] at (3.25,0.8) {$=$};
+  \drawpair{3.9}{1}{1}{qmblue}
+  \node[font=\Large] at (7.15,0.8) {$+$};
+  \drawpair{7.8}{1}{-1}{qmorange}
+  \node[font=\small, align=center] at (1.2,2.35) {初始位移 $(2, 0)$};
+  \node[font=\small, align=center, qmblue] at (5.1,2.35) {同相模 $1 \times (1, 1)$};
+  \node[font=\small, align=center, qmorange!80!black] at (9.0,2.35) {反相模 $1 \times (1, -1)$};
+  \node[font=\scriptsize, align=left, anchor=west] at (11.0,1.3) {同相模以 $\omega_{\text{同}}$ 振動，};
+  \node[font=\scriptsize, align=left, anchor=west] at (11.0,0.8) {反相模以 $\omega_{\text{反}}$ 振動，};
+  \node[font=\scriptsize, align=left, anchor=west] at (11.0,0.3) {兩者各走各的。};
+\end{tikzpicture}
+\caption{三步分解法的第 \ding{172} 步：「只拉開擺 1 兩個單位」等於「同相模一個單位」加「反相模一個單位」。
+擺 1 處兩個模的箭頭同向，加起來是 2；擺 2 處兩個箭頭反向，互相抵消成 0。}
+\label{fig:c3-decompose}
+\end{figure}
+
+\subsection{只推一個擺：拍的出現}
+
+現在解釋 \S\ref{sec:c3-phenomenon} 的實驗。$t = 0$ 時擺 1 在 $x_1 = A$，擺 2 在 $x_2 = 0$，兩者靜止。
+
+\ding{172} \textbf{分解}：$C_{\text{同}} = \frac{A + 0}{2} = \frac{A}{2}$，$C_{\text{反}} = \frac{A - 0}{2} = \frac{A}{2}$（圖~\ref{fig:c3-decompose}，取 $A = 2$）。
+
+\ding{173}\ding{174} \textbf{演化並相加}：
+\begin{equation}
+  x_1 = \frac{A}{2}\cos\omega_{\text{同}}t + \frac{A}{2}\cos\omega_{\text{反}}t, \qquad
+  x_2 = \frac{A}{2}\cos\omega_{\text{同}}t - \frac{A}{2}\cos\omega_{\text{反}}t .
+  \label{eq:c3-onepush}
+\end{equation}
+\begin{symlist}
+  A & 擺 1 的初始位移（\si{m}） \\
+  \frac{A}{2}\cos\omega_{\text{同}}t & 同相模的貢獻：兩擺都有，符號相同 \\
+  \pm\frac{A}{2}\cos\omega_{\text{反}}t & 反相模的貢獻：擺 1 取 $+$，擺 2 取 $-$
+\end{symlist}
+檢查 $t = 0$：$x_1(0) = \frac{A}{2} + \frac{A}{2} = A$，$x_2(0) = \frac{A}{2} - \frac{A}{2} = 0$，都符合初始條件。
+
+每個擺都是兩個頻率稍為不同的簡諧振動之和。第 1 章說過，這正是產生\textbf{拍}的條件。為了看清楚，用下面的三角恆等式把「和」變成「積」。
+
+\begin{mathnote}[數學小提醒：和化積公式]
+對任何角 $\alpha$、$\beta$（冊A 第 2 章）：
+\begin{align}
+  \cos\alpha + \cos\beta &= 2\cos\frac{\alpha - \beta}{2}\,\cos\frac{\alpha + \beta}{2}, \label{eq:c3-sum2prod1}\\
+  \cos\alpha - \cos\beta &= 2\sin\frac{\beta - \alpha}{2}\,\sin\frac{\alpha + \beta}{2}. \label{eq:c3-sum2prod2}
+\end{align}
+\textbf{驗證第一式}：令 $u = \frac{\alpha + \beta}{2}$，$w = \frac{\alpha - \beta}{2}$，則 $\alpha = u + w$，$\beta = u - w$。由和角公式
+$\cos(u + w) = \cos u\cos w - \sin u\sin w$，$\cos(u - w) = \cos u\cos w + \sin u\sin w$。兩式相加，$\sin$ 項抵消，得 $2\cos u\cos w$。
+兩式相減則得 $-2\sin u\sin w = 2\sin u\,\sin(-w)$，即第二式（$-w = \frac{\beta - \alpha}{2}$）。
+\textbf{數字檢查}：$\alpha = 60^\circ$，$\beta = 0^\circ$：左邊 $\cos 60^\circ + \cos 0^\circ = 1.5$；右邊 $2\cos 30^\circ\cos 30^\circ = 2 \times 0.75 = 1.5$。一致。
+\end{mathnote}
+
+用 $\alpha = \omega_{\text{同}}t$、$\beta = \omega_{\text{反}}t$，並定義
+\begin{equation}
+  \bar{\omega} = \frac{\omega_{\text{同}} + \omega_{\text{反}}}{2}, \qquad
+  \Delta\omega = \omega_{\text{反}} - \omega_{\text{同}},
+  \label{eq:c3-wbar}
+\end{equation}
+\begin{symlist}
+  \bar{\omega} & 兩個模頻率的平均（\si{\radian\per\second}）：擺「快速振動」的角頻率 \\
+  \Delta\omega & 兩個模頻率之差（\si{\radian\per\second}），即 \S\ref{sec:c3-modes} 的頻率分裂；弱耦合時遠小於 $\bar{\omega}$
+\end{symlist}
+式~\eqref{eq:c3-onepush} 變成
+\begin{equation}
+  \boxed{\;
+  x_1 = \Big[A\cos\frac{\Delta\omega\,t}{2}\Big]\cos\bar{\omega}t, \qquad
+  x_2 = \Big[A\sin\frac{\Delta\omega\,t}{2}\Big]\sin\bar{\omega}t .
+  \;}
+  \label{eq:c3-beat}
+\end{equation}
+\begin{symlist}
+  \cos\bar{\omega}t,\ \sin\bar{\omega}t & 快速的振動，角頻率 $\bar{\omega}$，差不多就是單擺本身的頻率 \\
+  A\cos\frac{\Delta\omega\,t}{2} & 擺 1 的「慢慢變化的振幅」，即包絡（\si{m}） \\
+  A\sin\frac{\Delta\omega\,t}{2} & 擺 2 的包絡（\si{m}）；$t = 0$ 時為零，然後慢慢增大
+\end{symlist}
+
+這就是圖~\ref{fig:c3-exchange-preview} 所畫的曲線。現在可以逐項讀懂它：
+\begin{itemize}
+  \item 每個擺都以 $\bar{\omega}$ 快速擺動，但振幅（方括號內）以慢得多的角頻率 $\frac{\Delta\omega}{2}$ 變化。
+  \item 擺 1 的包絡是 $\cos$，擺 2 的是 $\sin$：一個最大時另一個是零。這就是「能量交換」。
+  \item 擺 1 第一次停下，是在 $\frac{\Delta\omega\,t}{2} = \frac{\pi}{2}$ 時，即
+\end{itemize}
+\begin{equation}
+  t_{\text{換}} = \frac{\pi}{\Delta\omega} = \frac{\pi}{\omega_{\text{反}} - \omega_{\text{同}}} .
+  \label{eq:c3-texchange}
+\end{equation}
+\begin{symlist}
+  t_{\text{換}} & \kw{能量轉移時間}{energy transfer time}（\si{s}）：能量由擺 1 完全轉到擺 2 所需的時間 \\
+  \Delta\omega & 頻率分裂（\si{\radian\per\second}）；分裂越小（耦合越弱），轉移越慢
+\end{symlist}
+再過 $t_{\text{換}}$，能量又回到擺 1。所以能量來回一次的週期是 $2t_{\text{換}} = \frac{2\pi}{\Delta\omega}$；
+換成頻率，就是 $\frac{\Delta\omega}{2\pi} = f_{\text{反}} - f_{\text{同}}$——正是第 1 章兩個聲音的\kw{拍頻}{beat frequency} $|f_1 - f_2|$ 的公式！
+
+\begin{keyidea}[能量轉移就是拍]
+耦合擺之間的能量來回轉移，並不是什麼神秘的「傳遞」，而是兩個正則模（頻率 $\omega_{\text{同}}$ 和 $\omega_{\text{反}}$）疊加產生的\textbf{拍}。
+在擺 1 處兩個模同號，時而互相加強、時而互相抵消；在擺 2 處它們反號，加強與抵消的時刻剛好相反。
+每過 $t_{\text{換}} = \frac{\pi}{\Delta\omega}$，「加強」的地方就由一個擺換到另一個擺。
+\end{keyidea}
+
+\subsection{能量在哪裡？}
+
+每個擺的能量（把耦合彈簧的少量位能忽略，在弱耦合時是很好的近似）與它的包絡的平方成正比（第 1 章：$E = \frac{1}{2}kA^2$）：
+\begin{equation}
+  E_1 \approx E\cos^2\frac{\Delta\omega\,t}{2} = \frac{E}{2}\left(1 + \cos\Delta\omega\,t\right), \qquad
+  E_2 \approx E\sin^2\frac{\Delta\omega\,t}{2} = \frac{E}{2}\left(1 - \cos\Delta\omega\,t\right).
+  \label{eq:c3-energy-exchange}
+\end{equation}
+\begin{symlist}
+  E_1,\ E_2 & 擺 1、擺 2 的能量（\si{J}），隨時間慢慢變化 \\
+  E & 總能量 $= \frac{1}{2}k_{\text{擺}}A^2$（\si{J}），守恆 \\
+  \cos^2\theta = \frac{1 + \cos 2\theta}{2} & 冊A 第 2 章的倍角公式，用來把平方化成一次
+\end{symlist}
+$E_1 + E_2 = E\left(\cos^2 + \sin^2\right) = E$：總能量守恆，只是在兩個擺之間\textbf{平穩地}流來流去（圖~\ref{fig:c3-energy}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=13cm, height=6cm,
+  axis lines=left, xmin=0, xmax=31, ymin=0, ymax=1.45,
+  xlabel={時間 $t$（\si{s}）}, ylabel={能量 $\frac{E_{1,2}}{E}$},
+  xtick={0,7.29,14.59,21.88,29.17}, xticklabels={$0$,$t_{\text{換}}$,$2t_{\text{換}}$,$3t_{\text{換}}$,$4t_{\text{換}}$},
+  ytick={0,0.5,1}, grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmblue, very thick, domain=0:30, samples=200] {cos(deg(0.2154*x))^2};
+  \addplot[qmorange, very thick, dashed, domain=0:30, samples=200] {sin(deg(0.2154*x))^2};
+  \addplot[qmgray, thick, dotted, domain=0:30] {1};
+  \node[qmblue, anchor=south west, font=\small] at (axis cs:0.3,1.22) {\ding{172} 擺 1 的能量 $E_1$};
+  \node[qmorange!80!black, anchor=south west, font=\small] at (axis cs:8.6,1.03) {\ding{173} 擺 2 的能量 $E_2$};
+  \node[qmgray, anchor=south west, font=\small] at (axis cs:20.5,1.22) {\ding{174} 總和 $E_1 + E_2 = E$};
+  \node[qmteal, anchor=west, font=\scriptsize] at (axis cs:4.4,0.5) {\ding{175} 各佔一半};
+  \fill[qmteal] (axis cs:3.65,0.5) circle (2pt);
+\end{axis}
+\end{tikzpicture}
+\caption{兩個耦合擺的能量隨時間的變化（數據同圖~\ref{fig:c3-exchange-preview}，$t_{\text{換}} \approx \SI{7.3}{s}$）。
+\ding{172} 擺 1 的能量由全部慢慢降到零；\ding{173} 擺 2 的能量同時由零升到全部；\ding{174} 兩者之和永遠等於總能量；
+\ding{175} $t = \frac{t_{\text{換}}}{2}$ 時兩擺平分能量。}
+\label{fig:c3-energy}
+\end{figure}
+
+\paragraph{一個微妙但重要的事實：每個\textbf{模}的能量是固定的。}
+能量在兩個\textbf{擺}之間流動，但在兩個\textbf{模}之間並不流動。
+同相模的振幅 $C_{\text{同}} = \frac{A}{2}$、反相模的振幅 $C_{\text{反}} = \frac{A}{2}$ 從開始到永遠都不變——
+在正則座標中，兩個模是互不相干的獨立振子（\S\ref{sec:c3-modes}），誰也不能把能量交給誰。
+能量「看起來」在擺之間流動，只是因為兩個模在不同位置時而加強、時而抵消。
+這就像兩把音叉發出的聲音產生拍：聲音時大時小，但每把音叉發出的能量都是穩定的。
+
+\begin{think}[想一想：用第 2 章的共振看能量轉移]
+另一個看法（\S\ref{sec:c3-phenomenon} 的「想一想」）：擺 1 通過耦合彈簧，以擺 1 自己的頻率週期性地推動擺 2。
+兩擺頻率\textbf{相同}，所以擺 2 是在\textbf{共振}頻率上被推，振幅不斷增加；
+而且共振時推動力比位移超前 $90^\circ$（第 2 章），推力一直對擺 2 做正功。
+擺 2 擺起來後，反過來推擺 1，但相位剛好令它對擺 1 做\textbf{負}功，擺 1 就慢慢停下。
+兩種看法（模的拍、互相共振）是同一件事的兩面。
+\end{think}
+
+\begin{example}[耦合擺的能量轉移時間]
+用例題 3.3 的耦合擺（$\omega_{\text{同}} \approx \SI{4.427}{\radian\per\second}$，$\omega_{\text{反}} \approx \SI{4.858}{\radian\per\second}$）。
+只拉開擺 1 放手。求 (a) 擺快速振動的角頻率和週期；(b) 能量由擺 1 完全轉到擺 2 所需的時間；
+(c) 在這段時間內，擺大約擺了幾次；(d) 能量「拍」的頻率。
+\begin{solution}
+\textbf{(a)} $\bar{\omega} = \frac{4.427 + 4.858}{2}\ \si{\radian\per\second} \approx \SI{4.643}{\radian\per\second}$，
+週期 $\frac{2\pi}{\bar{\omega}} \approx \SI{1.353}{s}$（介於兩個模的週期 \SI{1.419}{s} 和 \SI{1.293}{s} 之間）。
+
+\textbf{(b)} $\Delta\omega = 4.858 - 4.427 \approx \SI{0.431}{\radian\per\second}$；
+$t_{\text{換}} = \frac{\pi}{\Delta\omega} = \frac{3.1416}{0.431}\ \si{s} \approx \SI{7.3}{s}$。
+
+\textbf{(c)} $\frac{t_{\text{換}}}{\text{週期}} = \frac{7.29}{1.353} \approx 5.4$ 次。
+
+\textbf{(d)} 能量每 $2t_{\text{換}} \approx \SI{14.6}{s}$ 回到擺 1 一次，拍頻 $f_{\text{反}} - f_{\text{同}} = 0.7732 - 0.7046 \approx \SI{0.069}{Hz}$，
+即 $\frac{1}{\SI{14.6}{s}}$，一致。
+
+\textbf{解讀}：耦合彈簧只有主回復力的十分之一，所以要擺五次多才完成一次轉移。
+如果把耦合彈簧換成一半硬（\SI{0.20}{\newton\per\metre}），$\Delta\omega$ 約減半，$t_{\text{換}}$ 約加倍到 \SI{14}{s}——
+\textbf{耦合越弱，轉移越慢，但仍然會完全轉移}。
+\end{solution}
+\end{example}
+
+\begin{example}[任意的初始位移]
+例題 3.2 的兩部小車（$m = \SI{0.50}{kg}$，$k = \SI{20}{\newton\per\metre}$，$k_{\mathrm{c}} = \SI{5.0}{\newton\per\metre}$；
+$\omega_{\text{同}} \approx \SI{6.32}{\radian\per\second}$，$\omega_{\text{反}} \approx \SI{7.75}{\radian\per\second}$）。
+把左車拉到 $x_1 = \SI{3.0}{cm}$、右車拉到 $x_2 = \SI{1.0}{cm}$，同時由靜止放手。寫出 $x_1(t)$、$x_2(t)$，並求 $t = \SI{1.00}{s}$ 時兩車的位置。
+\begin{solution}
+\ding{172} 分解：$C_{\text{同}} = \frac{3.0 + 1.0}{2}\ \si{cm} = \SI{2.0}{cm}$，$C_{\text{反}} = \frac{3.0 - 1.0}{2}\ \si{cm} = \SI{1.0}{cm}$。
+（檢查：$2.0 \times (1,1) + 1.0 \times (1,-1) = (3.0,\ 1.0)$。）
+
+\ding{173}\ding{174}
+$x_1(t) = 2.0\cos(6.32t) + 1.0\cos(7.75t)$，$x_2(t) = 2.0\cos(6.32t) - 1.0\cos(7.75t)$（cm，$t$ 以 s 計）。
+
+$t = \SI{1.00}{s}$：用較準確的 $\omega_{\text{同}} = \sqrt{40} \approx 6.325$、$\omega_{\text{反}} = \sqrt{60} \approx 7.746$（計算機設在弧度模式）。
+$6.325$ 弧度 $\approx 362.4^\circ$，$\cos \approx 0.9991$；$7.746$ 弧度 $\approx 443.8^\circ$，$\cos \approx 0.108$。
+$x_1 \approx 2.0 \times 0.9991 + 1.0 \times 0.108 \approx \SI{2.11}{cm}$；$x_2 \approx 1.998 - 0.108 \approx \SI{1.89}{cm}$。
+
+\textbf{解讀}：同相模剛好轉了約一整圈回到最大，反相模則轉到接近零；所以一秒後兩車的位移已接近相等（都約 \SI{2}{cm}）。
+這個運動\textbf{不是}週期的（兩個頻率之比 $\frac{7.75}{6.32} = \sqrt{1.5}$ 是無理數），永遠不會完全重複——但每個模本身都是完美的簡諧振動。
+\end{solution}
+\end{example}
+
+\subsection{兩個擺不一樣長時（選讀）}
+
+如果兩個擺的長度稍有不同，它們單獨擺動時的頻率就不相等。兩者頻率之差記作 $\delta$，叫\kw{失諧}{detuning}。這時會怎樣？
+用矩陣法可以算出新的模（形狀不再是 $(1,\pm 1)$，而是一個擺的振幅大些），再疊加。結果是：
+\textbf{能量不能完全轉移}。擺 2 能得到的最大能量比例約為
+\[
+  \frac{\Omega^2}{\Omega^2 + \delta^2},
+\]
+其中 $\Omega$ 是兩擺等長時的頻率分裂，$\delta$ 是失諧（弱耦合時的近似式）。
+失諧遠小於分裂時，幾乎完全轉移；失諧遠大於分裂時，擺 2 幾乎拿不到能量。
+這就是為什麼演示耦合擺時，兩個擺要調得\textbf{一樣長}；也是第 2 章「只有在共振頻率附近推，才推得動」的另一種說法。
+量子力學中，原子被光照射時在兩個能階之間來回「翻轉」的\textbf{拉比振盪}，用的是完全相同的公式（冊E）。跳過本小節不影響後文。
+
+\subsection{Wilberforce 擺：上下與扭轉的耦合}
+
+一個漂亮的演示是\kw{威伯福斯擺}{Wilberforce pendulum}（1894 年由英國物理學家 Lionel Wilberforce 設計）：
+一條長螺旋彈簧下吊着一個圓柱形重物，重物兩旁伸出兩根螺桿，上面有可以旋進旋出的螺母（圖~\ref{fig:c3-wilberforce}）。
+這個擺有兩種運動：\textbf{上下彈動}（位移 $z$）和\textbf{左右扭轉}（角度 $\theta$）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 擺
+  \fill[pattern=north east lines, pattern color=qmgray] (-1.2,4.3) rectangle (1.2,4.55);
+  \draw[thick] (-1.2,4.3) -- (1.2,4.3);
+  \draw[decorate, decoration={coil, aspect=0.45, segment length=2.2mm, amplitude=0.28cm}, thick, qmteal] (0,4.3) -- (0,1.5);
+  \draw[fill=qmblue!25, draw=qmblue, thick] (-0.45,0.4) rectangle (0.45,1.5);
+  \draw[thick] (-1.5,0.95) -- (1.5,0.95);
+  \draw[fill=qmorange!60, draw=qmorange!80!black] (-1.25,0.8) rectangle (-1.0,1.1);
+  \draw[fill=qmorange!60, draw=qmorange!80!black] (1.0,0.8) rectangle (1.25,1.1);
+  \node[font=\scriptsize, qmorange!80!black, align=center] at (1.7,0.35) {可調螺母};
+  \draw[<->, qmred, thick] (-2.0,0.4) -- (-2.0,1.5);
+  \node[qmred, anchor=east, font=\scriptsize] at (-2.1,0.95) {彈動 $z$};
+  \draw[->, qmpurple, thick] (0.75,-0.05) arc (-30:210:0.85 and 0.25);
+  \node[qmpurple, font=\scriptsize] at (0,-0.55) {扭轉 $\theta$};
+  % 圖
+  \begin{scope}[xshift=3.3cm, yshift=-0.6cm]
+  \begin{axis}[width=10.2cm, height=3.4cm, name=zz, axis lines=left, xmin=0, xmax=42, ymin=-1.3, ymax=1.3,
+    ylabel={$z$}, xtick={0,10,20,30,40}, xticklabels={}, ytick=\empty, anchor=south west, at={(0,2.55cm)}]
+    \addplot[qmred, thick, domain=0:40, samples=800] {cos(deg(0.0785*x))*cos(deg(3.16*x))};
+  \end{axis}
+  \begin{axis}[width=10.2cm, height=3.4cm, axis lines=left, xmin=0, xmax=42, ymin=-1.3, ymax=1.3,
+    ylabel={$\theta$}, xlabel={時間 $t$（\si{s}）}, xtick={0,10,20,30,40}, ytick=\empty, anchor=south west, at={(0,0)}]
+    \addplot[qmpurple, thick, domain=0:40, samples=800] {sin(deg(0.0785*x))*sin(deg(3.16*x))};
+  \end{axis}
+  \end{scope}
+\end{tikzpicture}
+\caption{威伯福斯擺（左）與它的運動（右）。把重物向下拉然後放手：開始時只有上下彈動（$z$，紅），
+約 \SI{20}{s} 後彈動停止，全部變成扭轉（$\theta$，紫），然後又變回彈動。
+右圖是頻率調好時（$\omega_z = \omega_\theta$）的理論曲線，與耦合擺的圖~\ref{fig:c3-exchange-preview} 形狀相同。}
+\label{fig:c3-wilberforce}
+\end{figure}
+
+\textbf{耦合從哪裡來？}螺旋彈簧被拉長時，每一圈鋼線都會被輕輕扭轉，所以彈簧下端會稍為轉動；
+反過來，扭轉彈簧也會令它稍為伸長或縮短。這樣，「上下」和「扭轉」這兩個自由度就耦合在一起了。
+\textbf{兩個頻率}：上下彈動的角頻率 $\omega_z = \sqrt{\frac{k}{m}}$（第 1 章）；
+扭轉的角頻率 $\omega_\theta = \sqrt{\frac{\kappa}{I}}$，其中 $\kappa$ 是彈簧的\kw{扭轉常數}{torsion constant}（每扭 1 弧度產生多少力矩），
+$I$ 是重物的轉動慣量（冊B 第 8 章）。調節螺母的位置可以改變 $I$，令 $\omega_\theta = \omega_z$。
+只有兩個頻率調到相等，能量才會\textbf{完全}在彈動和扭轉之間轉移——正如上面失諧的討論。
+它的兩個正則模是「一邊向下一邊順時針轉」和「一邊向下一邊逆時針轉」，頻率稍有不同。
+
+\begin{example}[調校威伯福斯擺]
+威伯福斯擺的重物質量 $m = \SI{0.50}{kg}$，彈簧 $k = \SI{5.0}{\newton\per\metre}$，扭轉常數 $\kappa = \SI{1.0e-3}{\newton\metre\per\radian}$。
+(a) 求上下彈動的角頻率和週期。(b) 重物的轉動慣量要調到多少，扭轉頻率才等於彈動頻率？
+(c) 調好後觀察到能量每 \SI{20}{s} 由彈動完全轉到扭轉一次。求兩個正則模的頻率分裂 $\Delta\omega$。
+\begin{solution}
+\textbf{(a)} $\omega_z = \sqrt{\frac{5.0}{0.50}}\ \si{\radian\per\second} = \sqrt{10}\ \si{\radian\per\second} \approx \SI{3.16}{\radian\per\second}$，$T = \frac{2\pi}{3.16}\ \si{s} \approx \SI{1.99}{s}$。
+
+\textbf{(b)} 要 $\sqrt{\frac{\kappa}{I}} = \omega_z$，即 $I = \frac{\kappa}{\omega_z^2} = \frac{\num{1.0e-3}}{10}\ \si{\kilogram\metre\squared} = \SI{1.0e-4}{\kilogram\metre\squared}$。
+（單位檢查：$\si{\newton\metre}$ 除以 $\si{\per\second\squared}$ 得 $\si{\newton\metre\second\squared} = \si{\kilogram\metre\squared}$，正是轉動慣量的單位。）
+
+\textbf{(c)} 由式~\eqref{eq:c3-texchange}：$\Delta\omega = \frac{\pi}{t_{\text{換}}} = \frac{3.14}{20}\ \si{\radian\per\second} \approx \SI{0.157}{\radian\per\second}$。
+兩個模的角頻率約為 $3.16 \pm 0.08$，即 \SI{3.08}{\radian\per\second} 和 \SI{3.24}{\radian\per\second}。
+
+\textbf{解讀}：分裂只有頻率的約 5\%，是弱耦合；所以要彈動約 10 次才完成一次轉移，令演示特別好看。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「能量在兩個擺之間流動，所以也在兩個模之間流動」]
+\textbf{錯。}每個正則模的振幅和能量都是\textbf{固定}的；是兩個模在不同位置的干涉，令能量\textbf{看起來}在兩個擺之間流動。
+類比：兩條交錯的燈帶以稍為不同的節奏閃爍，你看到「亮點」在房間裡走來走去，但每一盞燈的亮度設定從來沒有改變過。
+\end{think}
+
+\begin{think}[常見誤解二：「要能量完全轉移，耦合必須很強」]
+\textbf{錯。}完全轉移需要的是兩個振子頻率\textbf{相同}（沒有失諧），不是耦合強。
+耦合弱只會令轉移\textbf{慢}（$t_{\text{換}} = \frac{\pi}{\Delta\omega}$ 較長），但最終仍然全部轉過去。
+相反，兩個頻率不同的振子即使耦合很強，也只能交換一部分能量。
+\end{think}
+
+\begin{think}[常見誤解三：「兩個擺的運動是週期性的，所以一定會重複」]
+\textbf{不一定。}每個擺是兩個頻率的疊加；只有當 $\frac{\omega_{\text{反}}}{\omega_{\text{同}}}$ 是有理數（兩個整數之比）時，運動才會嚴格重複。
+一般情況下它不會完全重複，只是「差不多」重複（例題 3.10）。拍的包絡是週期的，但快速振動的相位不一定每次都一樣。
+\end{think}
+
+\begin{physmeaning}[物理意義：「分解成模」為什麼是物理學最強大的方法之一？]
+\textbf{1. 複雜 = 簡單的和。}任何小振動，無論多複雜，都可以拆成幾個獨立的簡諧振動。我們只需要懂一個簡諧振子，就懂所有的線性振動系統。
+第 5 章的傅立葉分析是同一思想推廣到無限多個模。
+
+\textbf{2. 能量轉移 = 模的拍。}「能量流動」這類看似複雜的現象，可以歸結為頻率的差。
+量度能量轉移的時間，就能反推耦合強度——實驗物理學家常用這招量度分子間、原子間、甚至量子位元之間的耦合。
+
+\textbf{接近理想的例子：}調好的威伯福斯擺、兩把相同的音叉放在同一個共鳴箱上。
+\textbf{偏離的例子：}有明顯阻尼時，能量一面轉移一面損失；大振幅時彈簧不再線性，模之間真的會交換能量（非線性效應，例如 1955 年著名的「費米--帕斯塔--烏拉姆」電腦實驗）。
+
+\textbf{科技應用：}光纖中的\textbf{定向耦合器}：兩條並排的光纖芯靠得很近，光的能量以完全相同的「拍」的方式由一條轉到另一條，
+調節長度就能把光按任何比例分到兩條光纖——這是光通訊網絡的基本元件。
+\end{physmeaning}
+
+\begin{simplebox}
+正則模就像「基本積木」。任何放手方法，都可以拆成幾塊積木：例如只拉一個擺，等於「一起擺」加「相反擺」各一半。
+每塊積木按自己的節奏振動，互不理會。兩個節奏稍有不同，於是一會兒在擺 1 處互相加強（擺 1 大擺、擺 2 靜止），
+一會兒在擺 2 處互相加強——這就是能量「傳來傳去」，本質上就是\textbf{拍}。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 線性方程 $\Rightarrow$ 疊加原理 $\Rightarrow$ 任何運動 = 各正則模之和；常數個數 = 初始條件個數。
+  \item 三步分解法：分解初始條件 $\to$ 各模各自振動 $\to$ 相加。靜止放手：$C_{\text{同}} = \frac{x_1 + x_2}{2}$，$C_{\text{反}} = \frac{x_1 - x_2}{2}$。
+  \item 只推一個擺：$x_1 = A\cos\frac{\Delta\omega t}{2}\cos\bar{\omega}t$，$x_2 = A\sin\frac{\Delta\omega t}{2}\sin\bar{\omega}t$；能量轉移時間 $t_{\text{換}} = \frac{\pi}{\Delta\omega}$。
+  \item 能量在擺之間流動，但每個模的能量不變。完全轉移需要兩振子頻率相同。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{\texorpdfstring{$N$}{N} 個耦合振子：串珠弦}
+\label{sec:c3-chain}
+% ------------------------------------------------------------
+
+\begin{bridge}
+到目前為止，我們只處理了兩個振子：兩個自由度、兩個正則模，並學會了三件工具——猜形狀、矩陣特徵值、疊加。
+但本章開頭說過，晶體有 $10^{23}$ 個原子，一條結他弦可以看成無數小段。
+本節把振子的數目增加到任意的 $N$ 個，看看正則模會變成什麼樣子。
+我們會發現一個驚人的規律：模的形狀永遠是\textbf{正弦曲線}。這個結果將直接帶我們走進「波」的世界。
+\end{bridge}
+
+\subsection{動機：從兩顆到很多顆}
+
+1727 年，瑞士數學家約翰$\cdot$伯努利（Johann Bernoulli）研究了一個問題：
+一條沒有質量的細繩，兩端固定並拉緊，繩上等距離地串着 $N$ 顆相同的珠子。珠子上下振動時，會有哪些振動方式？
+這個模型叫\kw{串珠弦}{beaded string}（也叫加載弦，\textit{loaded string}）。
+它有兩個好處：只有 $N$ 個自由度，可以用本章的方法完整解出；
+而讓 $N$ 越來越大、珠子越來越密，它就變成一條真正的、質量連續分佈的弦（下一節）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \fill[pattern=north east lines, pattern color=qmgray] (-0.35,-1.2) rectangle (0,1.4);
+  \draw[thick] (0,-1.2) -- (0,1.4);
+  \fill[pattern=north east lines, pattern color=qmgray] (12,-1.2) rectangle (12.35,1.4);
+  \draw[thick] (12,-1.2) -- (12,1.4);
+  \draw[qmgray!60, dashed] (0,0) -- (12,0);
+  % 珠子位置 j=1..5, a=2
+  \coordinate (b0) at (0,0);
+  \coordinate (b1) at (2,0.55);
+  \coordinate (b2) at (4,0.95);
+  \coordinate (b3) at (6,0.35);
+  \coordinate (b4) at (8,-0.45);
+  \coordinate (b5) at (10,-0.3);
+  \coordinate (b6) at (12,0);
+  \draw[qmteal, thick] (b0) -- (b1) -- (b2) -- (b3) -- (b4) -- (b5) -- (b6);
+  \foreach \i in {1,...,5} \fill[qmblue] (b\i) circle (0.13);
+  \foreach \i/\y in {1/0.55,2/0.95,3/0.35,4/-0.45,5/-0.3} {
+    \draw[qmgray!70] (2*\i,0) -- (2*\i,\y);
+  }
+  \node[font=\scriptsize, anchor=south] at (2,0.72) {$y_1$};
+  \node[font=\scriptsize, anchor=south] at (4,1.12) {$y_2$};
+  \node[font=\scriptsize, anchor=south west] at (6.05,0.4) {$y_3$};
+  \node[font=\scriptsize, anchor=north] at (8,-0.62) {$y_4$};
+  \node[font=\scriptsize, anchor=north] at (10,-0.47) {$y_5$};
+  \draw[<->, qmred] (6,-1.05) -- (8,-1.05); \node[qmred, font=\scriptsize, anchor=north] at (7,-1.1) {間距 $a$};
+  \node[font=\scriptsize, anchor=north] at (0,-1.25) {$y_0 = 0$};
+  \node[font=\scriptsize, anchor=north] at (12,-1.25) {$y_{N+1} = 0$};
+  \node[font=\scriptsize, qmteal, anchor=south] at (11,0.2) {張力 $F_{\mathrm{T}}$};
+  \node[font=\scriptsize, qmblue, anchor=west] at (4.2,1.35) {每顆質量 $m$};
+\end{tikzpicture}
+\caption{串珠弦（圖中 $N = 5$）。兩端固定，繩子的張力為 $F_{\mathrm{T}}$，珠子間距為 $a$，每顆珠子質量為 $m$，繩子本身質量不計。
+$y_j$ 是第 $j$ 顆珠子離開平衡位置（虛線）的\textbf{橫向}位移。為了方便，把兩個固定端叫作第 0 顆和第 $N+1$ 顆「珠子」，它們的位移永遠是零。}
+\label{fig:c3-beaded}
+\end{figure}
+
+\subsection{寫出第 $j$ 顆珠子的運動方程}
+
+把珠子編號 $j = 1, 2, \dots, N$，第 $j$ 顆的橫向位移（向上為正）記作 $y_j$。
+兩端固定，所以令 $y_0 = 0$、$y_{N+1} = 0$。整條弦長 $L = (N + 1)a$。
+我們假設振幅很小，所以：(1) 繩子每一段與水平的夾角都很小；(2) 繩子幾乎沒有被拉長，張力 $F_{\mathrm{T}}$ 保持不變。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \coordinate (L) at (0,0.2);
+  \coordinate (C) at (4,1.3);
+  \coordinate (R) at (8,0.7);
+  \draw[qmgray!50, dashed] (-0.5,0) -- (8.6,0);
+  \draw[qmteal, very thick] (L) -- (C) -- (R);
+  \fill[qmblue] (L) circle (0.12); \fill[qmblue] (C) circle (0.14); \fill[qmblue] (R) circle (0.12);
+  \node[font=\scriptsize, anchor=north] at (0,0.05) {第 $j-1$ 顆};
+  \node[font=\scriptsize, anchor=south] at (4,1.45) {第 $j$ 顆};
+  \node[font=\scriptsize, anchor=south] at (8,0.85) {第 $j+1$ 顆};
+  % 高度
+  \draw[qmgray] (0,0) -- (0,0.2); \draw[qmgray] (4,0) -- (4,1.3); \draw[qmgray] (8,0) -- (8,0.7);
+  \node[font=\scriptsize, anchor=east] at (-0.05,0.35) {$y_{j-1}$};
+  \node[font=\scriptsize, anchor=east] at (3.95,0.65) {$y_j$};
+  \node[font=\scriptsize, anchor=west] at (8.05,0.35) {$y_{j+1}$};
+  % 張力箭頭
+  \draw[->, qmorange, very thick] (C) -- ($(C)!2.1cm!(L)$);
+  \draw[->, qmorange, very thick] (C) -- ($(C)!2.1cm!(R)$);
+  \node[qmorange!80!black, font=\scriptsize, anchor=north] at (2.4,0.75) {$F_{\mathrm{T}}$（向左下）};
+  \node[qmorange!80!black, font=\scriptsize, anchor=north] at (5.9,0.9) {$F_{\mathrm{T}}$（向右下）};
+  % 間距
+  \draw[<->, qmred] (0,-0.6) -- (4,-0.6); \node[qmred, font=\scriptsize, anchor=north] at (2,-0.65) {$a$};
+  \draw[<->, qmred] (4,-0.6) -- (8,-0.6); \node[qmred, font=\scriptsize, anchor=north] at (6,-0.65) {$a$};
+  % 角度
+  \draw[qmpurple] (5.2,1.3) arc (0:-8.5:1.2);
+  \draw[qmpurple, dashed] (4,1.3) -- (5.5,1.3);
+  \node[qmpurple, font=\scriptsize, anchor=west] at (5.55,1.35) {$\theta_{\text{右}}$};
+\end{tikzpicture}
+\caption{第 $j$ 顆珠子受兩段繩子的拉力，大小都是 $F_{\mathrm{T}}$，方向沿着繩子。
+右段繩子與水平的夾角 $\theta_{\text{右}}$ 很小，它的豎直分量約為 $F_{\mathrm{T}}\frac{y_{j+1} - y_j}{a}$（此圖中為負，即向下）。}
+\label{fig:c3-bead-force}
+\end{figure}
+
+\paragraph{右段繩子的力。}右段繩子由第 $j$ 顆連到第 $j+1$ 顆，水平距離 $a$，豎直落差 $y_{j+1} - y_j$。
+拉力 $F_{\mathrm{T}}$ 沿繩子方向，它的豎直分量是 $F_{\mathrm{T}}\sin\theta_{\text{右}}$（向上為正）。
+角度很小時 $\sin\theta \approx \tan\theta$（冊B 第 11 章的小角度近似），而 $\tan\theta_{\text{右}} = \frac{\text{豎直落差}}{\text{水平距離}} = \frac{y_{j+1} - y_j}{a}$。所以
+\[
+  \text{右段對 } j \text{ 的豎直力} \approx F_{\mathrm{T}}\,\frac{y_{j+1} - y_j}{a}.
+\]
+如果右邊的珠子比較高（$y_{j+1} > y_j$），繩子把第 $j$ 顆向上拉，符號正確。
+
+\paragraph{左段繩子的力。}同樣道理，左段把第 $j$ 顆拉向第 $j-1$ 顆，豎直分量約為 $F_{\mathrm{T}}\frac{y_{j-1} - y_j}{a}$。
+
+\paragraph{合力與運動方程。}兩者相加，由牛頓第二定律：
+\begin{equation}
+  m\ddot{y}_j = \frac{F_{\mathrm{T}}}{a}\left(y_{j+1} - y_j\right) + \frac{F_{\mathrm{T}}}{a}\left(y_{j-1} - y_j\right)
+  = \frac{F_{\mathrm{T}}}{a}\left(y_{j+1} - 2y_j + y_{j-1}\right).
+  \label{eq:c3-bead-eom}
+\end{equation}
+\begin{symlist}
+  y_j & 第 $j$ 顆珠子的橫向位移（\si{m}），$j = 1, 2, \dots, N$；規定 $y_0 = y_{N+1} = 0$（兩個固定端） \\
+  m & 每顆珠子的質量（\si{kg}） \\
+  F_{\mathrm{T}} & 繩子的張力（\si{N}）；小振幅時視為不變 \\
+  a & 相鄰珠子的水平間距（\si{m}） \\
+  \frac{F_{\mathrm{T}}}{a} & 扮演「彈簧常數」的角色（\si{\newton\per\metre}）：相鄰兩珠的高度差每增加 \SI{1}{m}，繩子多產生多少豎直力 \\
+  y_{j+1} - 2y_j + y_{j-1} & 第 $j$ 顆與兩個鄰居的高度差之和；第 $j$ 顆比兩個鄰居的平均\textbf{高}時它是負數，繩子把它拉\textbf{下}
+\end{symlist}
+每顆珠子只與它的\textbf{兩個鄰居}耦合——這叫\kw{最近鄰耦合}{nearest-neighbour coupling}。
+兩邊除以 $m$，並定義
+\begin{equation}
+  \omega_0^2 = \frac{F_{\mathrm{T}}}{ma}
+  \quad\Longrightarrow\quad
+  \ddot{y}_j = \omega_0^2\left(y_{j+1} - 2y_j + y_{j-1}\right).
+  \label{eq:c3-bead-eom2}
+\end{equation}
+\begin{symlist}
+  \omega_0 & 一個代表串珠弦「硬度與慣性之比」的角頻率（\si{\radian\per\second}）；
+  單位檢查：$\frac{\si{N}}{\si{kg}\,\si{m}} = \frac{\si{\kilogram\metre\per\second\squared}}{\si{\kilogram\metre}} = \si{\per\second\squared}$，開方後是 \si{\per\second}
+\end{symlist}
+
+\begin{think}[想一想：同一條方程，另一個模型]
+把 $N$ 部小車排成一行，用 $N+1$ 條相同的彈簧 $k$ 連起來，兩端接牆，小車沿直線\textbf{縱向}振動。
+第 $j$ 部車受左右兩條彈簧的力，合力是 $k(x_{j+1} - x_j) + k(x_{j-1} - x_j)$（請用 \S\ref{sec:c3-phenomenon} 的方法自己驗證）。
+所以運動方程與式~\eqref{eq:c3-bead-eom2} \textbf{完全相同}，只是 $\omega_0^2 = \frac{k}{m}$，$y$ 換成 $x$。
+橫向振動的串珠弦與縱向振動的彈簧鏈，數學上是同一個問題。本節的結果對兩者都適用。
+\end{think}
+
+\subsection{檢查：$N = 1$ 和 $N = 2$}
+
+新的方程要先與舊結果對照。
+
+\paragraph{$N = 1$。}只有一顆珠子，兩個鄰居都是固定端（$y_0 = y_2 = 0$），式~\eqref{eq:c3-bead-eom2} 給
+$\ddot{y}_1 = \omega_0^2(0 - 2y_1 + 0) = -2\omega_0^2 y_1$，所以 $\omega = \sqrt{2}\,\omega_0$。
+（直觀：珠子被左右兩段繩子拉回，就像被兩條彈簧 $\frac{F_{\mathrm{T}}}{a}$ 拉住。）
+
+\paragraph{$N = 2$。}$\ddot{y}_1 = \omega_0^2(y_2 - 2y_1)$，$\ddot{y}_2 = \omega_0^2(-2y_2 + y_1)$。
+這正是 \S\ref{sec:c3-phenomenon} 的兩個小車加三條\textbf{相同}彈簧（$k_{\mathrm{c}} = k$）的方程。
+由例題 3.4，模頻率是 $\omega_0$（同相，形狀 $(1,1)$）和 $\sqrt{3}\,\omega_0$（反相，形狀 $(1,-1)$）。
+
+\subsection{$N = 3$：用對稱性和 $2 \times 2$ 行列式}
+
+三顆珠子有三個自由度，剛度矩陣是 $3 \times 3$ 的：
+\[
+  \ddot{\vec{y}} = -\omega_0^2\begin{pmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{pmatrix}\vec{y}.
+\]
+（第 1 行：$\ddot{y}_1 = -\omega_0^2(2y_1 - y_2)$，與式~\eqref{eq:c3-bead-eom2} 在 $y_0 = 0$ 時一致。
+注意每一行只有對角線和緊鄰它的兩格不是零，這就是「最近鄰耦合」在矩陣上的樣子。）
+
+$3 \times 3$ 行列式我們沒有學（冊A 第 14 章有），但可以用\textbf{對稱性}避開它。
+系統左右對稱（把珠子 1 和 3 對調，一切不變），所以每個模要麼是\textbf{對稱}的（$y_1 = y_3$），要麼是\textbf{反對稱}的（$y_1 = -y_3$，中間的 $y_2 = 0$）。
+
+\paragraph{反對稱模。}$y_2 = 0$，$y_3 = -y_1$。珠子 1 的方程：$\ddot{y}_1 = \omega_0^2(0 - 2y_1 + 0) = -2\omega_0^2 y_1$。
+所以 $\omega^2 = 2\omega_0^2$，$\omega = \sqrt{2}\,\omega_0 \approx 1.414\,\omega_0$，形狀 $(1, 0, -1)$。
+（中間的珠子不動，兩邊的珠子各自像 $N = 1$ 那樣振動。）
+
+\paragraph{對稱模。}$y_1 = y_3 = A\cos\omega t$，$y_2 = B\cos\omega t$。令 $u = \frac{\omega^2}{\omega_0^2}$，代入珠子 1 和珠子 2 的方程：
+\[
+  -uA = B - 2A, \qquad -uB = A - 2B + A = 2A - 2B .
+\]
+整理成 $(2 - u)A - B = 0$ 和 $-2A + (2 - u)B = 0$。要有非零解，行列式要等於零：
+\[
+  \begin{vmatrix} 2 - u & -1 \\ -2 & 2 - u \end{vmatrix} = (2 - u)^2 - 2 = 0
+  \quad\Longrightarrow\quad 2 - u = \pm\sqrt{2}
+  \quad\Longrightarrow\quad u = 2 \mp \sqrt{2}.
+\]
+\begin{itemize}
+  \item $u = 2 - \sqrt{2} \approx 0.586$：$\omega \approx 0.765\,\omega_0$，$\frac{B}{A} = 2 - u = \sqrt{2}$，形狀 $(1, \sqrt{2}, 1)$。三顆珠子同向，中間的最高。
+  \item $u = 2 + \sqrt{2} \approx 3.414$：$\omega \approx 1.848\,\omega_0$，$\frac{B}{A} = -\sqrt{2}$，形狀 $(1, -\sqrt{2}, 1)$。中間與兩旁反向。
+\end{itemize}
+
+把三個模按頻率由低到高排列（表~\ref{tab:c3-n3}）。
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+模的編號 $n$ & 形狀 $(y_1, y_2, y_3)$ & $\frac{\omega_n}{\omega_0}$ & 特徵 \\
+\midrule
+1 & $(1,\ \sqrt{2},\ 1)$ & $\sqrt{2 - \sqrt{2}} \approx 0.765$ & 全部同向，像一個「拱」 \\
+2 & $(1,\ 0,\ -1)$ & $\sqrt{2} \approx 1.414$ & 中間不動，兩邊反向 \\
+3 & $(1,\ -\sqrt{2},\ 1)$ & $\sqrt{2 + \sqrt{2}} \approx 1.848$ & 相鄰珠子反向，「鋸齒」 \\
+\bottomrule
+\end{tabular}
+\caption{$N = 3$ 串珠弦的三個正則模。這些數字已用 Python（\texttt{numpy.linalg.eigh}）驗算。}
+\label{tab:c3-n3}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \foreach \n/\row/\lab in {1/0/{$n = 1$：$\omega_1 \approx 0.765\,\omega_0$}, 2/-2.7/{$n = 2$：$\omega_2 \approx 1.414\,\omega_0$}, 3/-5.4/{$n = 3$：$\omega_3 \approx 1.848\,\omega_0$}} {
+    \begin{scope}[yshift=\row cm]
+      \node[font=\small\bfseries, anchor=west] at (-0.2,1.35) {\lab};
+      \fill[pattern=north east lines, pattern color=qmgray] (-0.3,-1.0) rectangle (0,1.0);
+      \draw[thick] (0,-1.0) -- (0,1.0);
+      \fill[pattern=north east lines, pattern color=qmgray] (8,-1.0) rectangle (8.3,1.0);
+      \draw[thick] (8,-1.0) -- (8,1.0);
+      \draw[qmgray!50] (0,0) -- (8,0);
+      \draw[qmred, dashed, domain=0:8, samples=100] plot (\x, {0.9*sin(\n*45*\x)});
+      \draw[qmteal, very thick] (0,0)
+        -- (2,{0.9*sin(\n*45*2)}) -- (4,{0.9*sin(\n*45*4)}) -- (6,{0.9*sin(\n*45*6)}) -- (8,0);
+      \foreach \j in {1,2,3} \fill[qmblue] (2*\j,{0.9*sin(\n*45*2*\j)}) circle (0.12);
+    \end{scope}}
+  \node[font=\scriptsize, align=left, anchor=west] at (8.7,0.2) {\ding{172} 形狀 $(1,\sqrt{2},1)$\\沒有內部節點};
+  \node[font=\scriptsize, align=left, anchor=west] at (8.7,-2.5) {\ding{173} 形狀 $(1,0,-1)$\\1 個節點（中間）};
+  \node[font=\scriptsize, align=left, anchor=west] at (8.7,-5.2) {\ding{174} 形狀 $(1,-\sqrt{2},1)$\\2 個節點};
+\end{tikzpicture}
+\caption{$N = 3$ 串珠弦的三個正則模（某一時刻的「定格照片」）。藍點是珠子，綠線是繩子，
+紅色虛線是正弦曲線 $\sin\frac{n\pi x}{L}$——珠子\textbf{恰好}落在它上面。
+\ding{172} 最低的模像一個拱；\ding{173} 中間珠子剛好在節點上不動；\ding{174} 最高的模中相鄰珠子方向相反。}
+\label{fig:c3-n3-modes}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c3-n3-modes}：
+\begin{itemize}
+  \item \ding{172} $n = 1$：三顆珠子都在同一邊，中間的振幅是兩旁的 $\sqrt{2} \approx 1.41$ 倍。整條弦像一個「拱」上下起伏。
+  \item \ding{173} $n = 2$：中間的珠子正好在紅線穿過橫軸的地方，永遠不動；這種位置叫\kw{節點}{node}。左右兩半反向振動。
+  \item \ding{174} $n = 3$：相鄰珠子方向相反，繩子呈「鋸齒」形；紅色正弦曲線在兩顆珠子之間穿過橫軸兩次。
+  \item 最重要的觀察：\textbf{三個模中，珠子的位置都恰好落在一條正弦曲線上}，而且第 $n$ 個模的正弦曲線在弦長 $L$ 內有 $n$ 個「半波」。
+\end{itemize}
+
+\subsection{一般的 $N$：猜正弦形狀}
+
+$N = 3$ 的結果強烈暗示：第 $n$ 個模的形狀是 $y_j \propto \sin\frac{jn\pi}{N + 1}$。
+（檢查 $N = 3$、$n = 1$：$\sin 45^\circ : \sin 90^\circ : \sin 135^\circ = 0.707 : 1 : 0.707 = 1 : \sqrt{2} : 1$。一致。）
+我們用「代入試試看」證明這對\textbf{任何} $N$ 都成立。先準備一條三角恆等式。
+
+\begin{mathnote}[數學小提醒：$\sin(\alpha + \beta) + \sin(\alpha - \beta)$]
+由和角公式（冊A 第 2 章）：
+$\sin(\alpha + \beta) = \sin\alpha\cos\beta + \cos\alpha\sin\beta$，$\sin(\alpha - \beta) = \sin\alpha\cos\beta - \cos\alpha\sin\beta$。兩式相加，$\cos\alpha\sin\beta$ 項抵消：
+\begin{equation}
+  \sin(\alpha + \beta) + \sin(\alpha - \beta) = 2\sin\alpha\cos\beta .
+  \label{eq:c3-sinsum}
+\end{equation}
+數字檢查：$\alpha = 90^\circ$，$\beta = 45^\circ$：左邊 $\sin 135^\circ + \sin 45^\circ = 0.707 + 0.707 = 1.414$；右邊 $2 \times 1 \times 0.707 = 1.414$。一致。
+
+我們還要用倍角公式 $1 - \cos\theta = 2\sin^2\frac{\theta}{2}$（冊A 第 2 章；檢查：$\theta = 90^\circ$，左邊 1，右邊 $2 \times 0.5 = 1$）。
+\end{mathnote}
+
+\paragraph{第一步：猜。}對某個待定的角 $\theta$ 和角頻率 $\omega$，試
+\begin{equation}
+  y_j = A\sin(j\theta)\cos\omega t, \qquad j = 0, 1, \dots, N + 1 .
+  \label{eq:c3-sine-trial}
+\end{equation}
+\begin{symlist}
+  A & 振幅（\si{m}） \\
+  j\theta & 第 $j$ 顆珠子對應的「相位角」（rad）；相鄰珠子相差 $\theta$ \\
+  \theta & 待定的常數（rad），由邊界條件決定 \\
+  \omega & 待定的模頻率（\si{\radian\per\second}）
+\end{symlist}
+
+\paragraph{第二步：代入運動方程。}左邊 $\ddot{y}_j = -\omega^2 A\sin(j\theta)\cos\omega t$。
+右邊需要 $y_{j+1} + y_{j-1} = A\big[\sin(j\theta + \theta) + \sin(j\theta - \theta)\big]\cos\omega t = 2A\sin(j\theta)\cos\theta\cos\omega t$（用式~\eqref{eq:c3-sinsum}，$\alpha = j\theta$，$\beta = \theta$）。所以
+\[
+  y_{j+1} - 2y_j + y_{j-1} = (2\cos\theta - 2)\,A\sin(j\theta)\cos\omega t .
+\]
+代入式~\eqref{eq:c3-bead-eom2}，兩邊都有 $A\sin(j\theta)\cos\omega t$，約去：
+\[
+  -\omega^2 = \omega_0^2(2\cos\theta - 2)
+  \quad\Longrightarrow\quad
+  \omega^2 = 2\omega_0^2(1 - \cos\theta) = 4\omega_0^2\sin^2\frac{\theta}{2}.
+\]
+重點：\textbf{約去之後 $j$ 不見了}。這表示同一個 $\omega$ 對\textbf{每一顆}珠子都成立——正弦形狀真的是正則模。
+
+\paragraph{第三步：邊界條件。}左端：$y_0 = A\sin 0 = 0$，自動成立（這就是選 $\sin$ 而不是 $\cos$ 的原因）。
+右端：要 $y_{N+1} = A\sin\big((N + 1)\theta\big) = 0$。$\sin$ 等於零的角是 $\pi$ 的整數倍，所以
+\begin{equation}
+  (N + 1)\theta = n\pi \quad\Longrightarrow\quad \theta_n = \frac{n\pi}{N + 1}, \qquad n = 1, 2, \dots, N .
+  \label{eq:c3-theta-n}
+\end{equation}
+
+\paragraph{結果。}把 $\theta_n$ 代回，得到 $N$ 顆珠子串珠弦的全部正則模：
+\begin{equation}
+  \boxed{\;
+  y_j^{(n)} = A\sin\frac{jn\pi}{N + 1}\cos\omega_n t, \qquad
+  \omega_n = 2\omega_0\sin\frac{n\pi}{2(N + 1)}, \qquad n = 1, 2, \dots, N .
+  \;}
+  \label{eq:c3-bead-modes}
+\end{equation}
+\begin{symlist}
+  y_j^{(n)} & 第 $n$ 個模中第 $j$ 顆珠子的位移（\si{m}） \\
+  n & 模的編號（無單位）：$n = 1$ 是最低（最慢）的模，$n = N$ 是最高的模 \\
+  j & 珠子的編號，$1 \le j \le N$ \\
+  \omega_n & 第 $n$ 個模的角頻率（\si{\radian\per\second}） \\
+  \omega_0 & $\sqrt{\frac{F_{\mathrm{T}}}{ma}}$（串珠弦）或 $\sqrt{\frac{k}{m}}$（彈簧鏈）
+\end{symlist}
+
+\paragraph{為什麼 $n$ 只到 $N$？}
+$n = N + 1$ 時，$\sin\frac{j(N+1)\pi}{N + 1} = \sin(j\pi) = 0$：所有珠子都不動，不是一個模。
+$n = N + 2$ 時，$\sin\frac{j(N+2)\pi}{N+1} = \sin\left(j\pi + \frac{j\pi}{N+1}\right) = (-1)^j\sin\frac{j\pi}{N + 1}$……
+仔細檢查可以發現，它在各珠子處的數值與 $n = N$ 的模只差一個整體的正負號，是\textbf{同一個}模。
+更大的 $n$ 也一樣只會重複已有的模。所以 $N$ 顆珠子\textbf{恰好}有 $N$ 個不同的正則模，與「自由度數目 = 模的數目」一致。
+（直觀地說：珠子只在 $N$ 個點上「取樣」正弦曲線，比珠子間距還短的波紋是「看不見」的——這個現象在數碼訊號處理中叫\kw{混疊}{aliasing}。）
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=11.5cm, height=6.8cm,
+  axis lines=left, xmin=0, xmax=1.08, ymin=0, ymax=2.35,
+  xlabel={$\frac{n}{N + 1}$}, ylabel={$\frac{\omega_n}{\omega_0}$}, ylabel style={rotate=-90},
+  xtick={0,0.25,0.5,0.75,1}, ytick={0,0.5,1,1.5,2},
+  grid=major, grid style={qmgray!20}, clip=false,
+  legend style={at={(0.98,0.03)}, anchor=south east, font=\scriptsize, draw=qmgray!50}, legend cell align=left]
+  \addplot[qmgray, dashed, domain=0:1, samples=100] {2*sin(deg(pi*x/2))};
+  \addlegendentry{式~\eqref{eq:c3-bead-modes} 的曲線}
+  \addplot[only marks, mark=*, mark size=3pt, qmorange] coordinates {(0.25,0.765) (0.5,1.414) (0.75,1.848)};
+  \addlegendentry{$N = 3$}
+  \addplot[only marks, mark=square*, mark size=1.8pt, qmblue] coordinates {
+    (0.0909,0.2846) (0.1818,0.5635) (0.2727,0.8308) (0.3636,1.0813) (0.4545,1.3097)
+    (0.5455,1.5115) (0.6364,1.6825) (0.7273,1.8193) (0.8182,1.9190) (0.9091,1.9796)};
+  \addlegendentry{$N = 10$}
+  \addplot[qmteal, thick, domain=0:0.45] {pi*x};
+  \node[qmteal, anchor=west, font=\scriptsize] at (axis cs:0.36,0.62) {\ding{172} 低頻時近似直線};
+  \draw[qmred, dotted, thick] (axis cs:0,2) -- (axis cs:1.05,2);
+  \node[qmred, anchor=south east, font=\scriptsize] at (axis cs:1.05,2.02) {\ding{173} 上限 $2\omega_0$};
+\end{axis}
+\end{tikzpicture}
+\caption{串珠弦的模頻率。橫軸是 $\frac{n}{N+1}$，所以不同 $N$ 的點都落在同一條曲線上。
+\ding{172} 低階的模（$n$ 小）頻率幾乎與 $n$ 成正比（綠線）；\ding{173} 最高的模頻率接近但不超過 $2\omega_0$。}
+\label{fig:c3-bead-freq}
+\end{figure}
+
+\subsection{模的規律}
+
+從式~\eqref{eq:c3-bead-modes} 和圖~\ref{fig:c3-n3-modes}、\ref{fig:c3-bead-freq} 可以讀出幾條規律：
+\begin{enumerate}
+  \item \textbf{形狀是正弦曲線}：第 $n$ 個模把正弦曲線 $\sin\frac{n\pi x}{L}$ 在各珠子的位置 $x = ja$ 處「取樣」（因為 $\frac{jn\pi}{N+1} = \frac{n\pi\,(ja)}{(N+1)a} = \frac{n\pi x}{L}$）。
+        第 $n$ 個模在弦長內有 $n$ 個半波。
+  \item \textbf{節點數目}：第 $n$ 個模在兩端之間有 $n - 1$ 個節點（正弦曲線穿過零的地方，不計兩端）。
+  \item \textbf{越多節點，頻率越高}：節點多表示相鄰珠子「方向差得多」，繩子彎得厲害，回復力大，振動就快。
+  \item \textbf{低階模：頻率約與 $n$ 成正比}。$n \ll N$ 時角度 $\frac{n\pi}{2(N+1)}$ 很小，$\sin$ 約等於角度本身，
+        $\omega_n \approx 2\omega_0 \cdot \frac{n\pi}{2(N+1)} = \frac{n\pi\omega_0}{N + 1}$，即 $\omega_n \approx n\,\omega_1$。這就是樂器的\textbf{諧波}（第 5 章）。
+  \item \textbf{頻率有上限}：無論 $N$ 多大，$\omega_n < 2\omega_0$。最高的模是相鄰珠子幾乎完全反向的「鋸齒」。
+\end{enumerate}
+
+\conceptcard{串珠弦的正則模}{normal modes of a beaded string}
+{$N$ 顆珠子串在拉緊的繩上，有 $N$ 個正則模；第 $n$ 個模的形狀是正弦曲線 $\sin\frac{n\pi x}{L}$ 在珠子處的取樣，有 $n - 1$ 個節點，
+ 頻率 $\omega_n = 2\omega_0\sin\frac{n\pi}{2(N+1)}$。}
+{$N = 3$、$F_{\mathrm{T}} = \SI{10}{N}$、珠子 \SI{5.0}{g}、間距 \SI{20}{cm}：三個模的頻率約為 12.2、22.5、\SI{29.4}{Hz}（例題 3.12）。
+ 晶體中一行原子（$N \sim 10^8$ 個）：模的頻率由幾乎為零一直到約 $10^{13}$ Hz（\S\ref{sec:c3-continuum}）。}
+{模擬結構（高樓、長橋可看成「串珠」：每層樓是一顆珠）、晶格振動與固體熱容量的理論、
+ 傳輸線（電纜可看成一串 LC 單元）、數碼訊號處理中的取樣與混疊。}
+{一排手拉手的人玩「人浪」：最慢的方式是整排人一起蹲下站起（一個拱）；
+ 快一點是左半排蹲時右半排站；最快是「一個蹲一個站」地交替。每個人只拉住左右兩個鄰居，但整排人能跳出 $N$ 種不同的「集體舞步」。}
+
+\begin{example}[三顆珠子的頻率]
+一條繩子張力 $F_{\mathrm{T}} = \SI{10}{N}$，串着三顆質量各 \SI{5.0}{g} 的珠子，相鄰間距 $a = \SI{20}{cm}$（整條弦長 \SI{80}{cm}）。
+求三個正則模的角頻率和頻率。
+\begin{solution}
+換單位：$m = \SI{5.0}{g} = \SI{0.0050}{kg}$，$a = \SI{0.20}{m}$。
+\[
+  \omega_0 = \sqrt{\frac{F_{\mathrm{T}}}{ma}} = \sqrt{\frac{10}{0.0050 \times 0.20}}\ \si{\radian\per\second} = \sqrt{10000}\ \si{\radian\per\second} = \SI{100}{\radian\per\second}.
+\]
+由式~\eqref{eq:c3-bead-modes}，$N + 1 = 4$，$\omega_n = 200\sin\frac{n\pi}{8}\ \si{\radian\per\second}$：
+\begin{itemize}
+  \item $n = 1$：$\sin 22.5^\circ \approx 0.3827$，$\omega_1 \approx \SI{76.5}{\radian\per\second}$，$f_1 = \frac{\omega_1}{2\pi} \approx \SI{12.2}{Hz}$；
+  \item $n = 2$：$\sin 45^\circ \approx 0.7071$，$\omega_2 \approx \SI{141.4}{\radian\per\second}$，$f_2 \approx \SI{22.5}{Hz}$；
+  \item $n = 3$：$\sin 67.5^\circ \approx 0.9239$，$\omega_3 \approx \SI{184.8}{\radian\per\second}$，$f_3 \approx \SI{29.4}{Hz}$。
+\end{itemize}
+\textbf{檢查}：比值 $1 : 1.85 : 2.41$ 與表~\ref{tab:c3-n3} 的 $0.765 : 1.414 : 1.848$ 一致。
+注意 $f_2$ \textbf{不是} $f_1$ 的兩倍（只是 1.85 倍）；只有珠子很多時，低階模的頻率才接近整數倍。
+\end{solution}
+\end{example}
+
+\begin{example}[直接驗證第二個模]
+對例題 3.12 的串珠弦，直接用力的計算驗證：形狀 $(y_1, y_2, y_3) = (\SI{1.0}{cm}, 0, \SI{-1.0}{cm})$ 時，
+每顆珠子的加速度都等於 $-\omega_2^2 y_j$，其中 $\omega_2 = \SI{141.4}{\radian\per\second}$。
+\begin{solution}
+$\frac{F_{\mathrm{T}}}{a} = \frac{10}{0.20}\ \si{\newton\per\metre} = \SI{50}{\newton\per\metre}$。位移換成米：$y_1 = \SI{0.010}{m}$，$y_2 = 0$，$y_3 = \SI{-0.010}{m}$。
+
+\textbf{珠子 1}：$y_0 - 2y_1 + y_2 = 0 - 0.020 + 0 = \SI{-0.020}{m}$，力 $= 50 \times (-0.020)\ \si{N} = \SI{-1.0}{N}$，
+加速度 $= \frac{-1.0}{0.0050}\ \si{\metre\per\second\squared} = \SI{-200}{\metre\per\second\squared}$。
+而 $-\omega_2^2 y_1 = -(141.4)^2 \times 0.010\ \si{\metre\per\second\squared} = -20000 \times 0.010\ \si{\metre\per\second\squared} = \SI{-200}{\metre\per\second\squared}$。符合。
+
+\textbf{珠子 2}：$y_1 - 2y_2 + y_3 = 0.010 - 0 - 0.010 = 0$，力為零，加速度為零；而 $-\omega_2^2 y_2 = 0$。符合——兩邊的繩子一上一下，拉力的豎直分量剛好抵消，所以它永遠不動。
+
+\textbf{珠子 3}：與珠子 1 對稱，加速度 \SI{+200}{\metre\per\second\squared} $= -\omega_2^2 y_3$。符合。
+
+三顆珠子的「加速度 $\div$ 位移」都等於同一個數 $-\omega_2^2 = \SI{-20000}{\per\second\squared}$，所以它們會踏着同一節拍振動：這正是正則模。
+\end{solution}
+\end{example}
+
+\begin{example}[五顆珠子：模的數目與頻率比]
+一條串珠弦有 $N = 5$ 顆珠子。(a) 它有幾個正則模？(b) 求各模頻率與 $\omega_0$ 之比。
+(c) 第 3 個模中哪些珠子不動？(d) 最高頻率與最低頻率之比是多少？
+\begin{solution}
+\textbf{(a)} 5 個自由度，所以 5 個正則模。
+
+\textbf{(b)} $N + 1 = 6$，$\frac{\omega_n}{\omega_0} = 2\sin\frac{n\pi}{12} = 2\sin(15^\circ \times n)$：
+$n = 1$：$2\sin 15^\circ \approx 0.518$；$n = 2$：$2\sin 30^\circ = 1.000$；$n = 3$：$2\sin 45^\circ \approx 1.414$；
+$n = 4$：$2\sin 60^\circ \approx 1.732$；$n = 5$：$2\sin 75^\circ \approx 1.932$。
+
+\textbf{(c)} 第 3 個模：$y_j \propto \sin\frac{3j\pi}{6} = \sin(90^\circ \times j)$。
+$j = 1$：1；$j = 2$：0；$j = 3$：$-1$；$j = 4$：0；$j = 5$：1。所以珠子 2 和珠子 4 不動（兩個節點，與「$n - 1 = 2$ 個節點」一致）。
+
+\textbf{(d)} $\frac{1.932}{0.518} \approx 3.73$。
+
+\textbf{解讀}：如果頻率是嚴格的整數倍，比值應該是 5；實際只有 3.73，因為高階模「彎曲得太厲害」，頻率被 $\sin$ 函數壓低了。
+\end{solution}
+\end{example}
+
+\begin{history}[歷史小故事：伯努利、拉格朗日與「弦的爭論」]
+1727 年約翰$\cdot$伯努利研究串珠弦，發現它的振動方式有限；他的兒子丹尼爾$\cdot$伯努利在 1753 年大膽提出：
+連續的弦的任何振動，都是無限多個正弦形狀的簡單振動之和（疊加原理）。
+歐拉和達朗貝爾強烈反對：他們不相信一個「尖角」的形狀（例如撥弦時的三角形）能由平滑的正弦曲線加出來。
+這場爭論持續了幾十年。1759 年，年輕的拉格朗日正是從\textbf{有限}顆珠子的串珠弦出發，
+小心地讓 $N \to \infty$，得到連續弦的結果（下一節），向伯努利的觀點邁進了一大步。
+最後由傅立葉在 1807 年的熱傳導研究中徹底證明：任何合理的形狀都能分解成正弦波（第 5 章、冊A 第 17 章）。
+\end{history}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「$N$ 顆珠子的第 $n$ 個模，頻率是第 1 個的 $n$ 倍」]
+\textbf{不對。}精確的公式是 $\omega_n = 2\omega_0\sin\frac{n\pi}{2(N+1)}$，只有 $n$ 遠小於 $N$ 時才近似 $n\,\omega_1$。
+例題 3.12 中 $\frac{f_2}{f_1} \approx 1.85$，不是 2。「整數倍」是連續弦（$N \to \infty$）的性質，下一節會看到。
+\end{think}
+
+\begin{think}[常見誤解二：「珠子越多，最高頻率也越高，沒有上限」]
+\textbf{錯。}最高頻率永遠小於 $2\omega_0 = 2\sqrt{\frac{F_{\mathrm{T}}}{ma}}$。
+珠子多了，模的\textbf{數目}增加，但它們都擠在 $0$ 到 $2\omega_0$ 之間（圖~\ref{fig:c3-bead-freq}）。
+在晶體中，這個上限決定了原子振動的最高頻率（約 $10^{13}$ Hz），是固體物理的重要結果。
+\end{think}
+
+\begin{think}[常見誤解三：「節點上的珠子沒有受力，所以把它拿走也沒關係」]
+\textbf{要小心。}節點上的珠子\textbf{合力}為零（兩段繩子的拉力抵消），但兩段繩子仍然拉着它；
+拿走它，繩子的形狀就變了，其他模的頻率也會改變。不過在\textbf{這一個}模中，在節點處夾住繩子的確不會改變運動——
+樂手輕觸弦的中點彈出「泛音」，正是利用這一點（第 5 章）。
+\end{think}
+
+\begin{physmeaning}[物理意義：為什麼模的形狀是正弦？]
+\textbf{1. 正弦是「最近鄰耦合」的天然形狀。}每顆珠子受的力只取決於它與兩個鄰居的高度差 $y_{j+1} - 2y_j + y_{j-1}$。
+正弦函數有一個獨特的性質：「兩個鄰居之和」恰好是「自己」的固定倍數（$2\cos\theta$ 倍）。所以每顆珠子受的力都與自己的位移成同一比例——正是正則模的條件。
+
+\textbf{2. 平移對稱帶來正弦。}鏈上每顆珠子的環境都一樣（除了兩端），這種「每處都一樣」的對稱，就是正弦（及更一般的 $\ee^{\ii j\theta}$）形狀出現的深層原因。
+晶體中原子排列整齊，所以晶體的振動模也是正弦波（聲子）；量子力學中，晶體中的電子波函數也有類似形狀（布洛赫定理，冊E 展望）。
+
+\textbf{接近理想的例子：}均勻的串珠弦、整齊的晶體、每層相同的高樓。
+\textbf{偏離的例子：}珠子質量不一、間距不等時，模的形狀不再是完美正弦（但仍然有 $N$ 個模，可以用矩陣法求）。
+
+\textbf{科技應用：}電話線、同軸電纜的「集總元件」模型；聲學超材料（週期排列的共振器）；橋樑與高樓的振動分析。
+\end{physmeaning}
+
+\begin{simplebox}
+$N$ 顆串在繩上的珠子有 $N$ 種基本振動方式。每一種中，珠子的位置都排成一條正弦曲線：
+最慢的一種像一個拱，第二種中間有一個不動點，第三種有兩個不動點……越多不動點，振得越快。
+原因是：每顆珠子只被兩個鄰居拉，而正弦曲線剛好令「被鄰居拉的力」與「自己的位移」成正比。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 串珠弦：$m\ddot{y}_j = \frac{F_{\mathrm{T}}}{a}(y_{j+1} - 2y_j + y_{j-1})$，$\omega_0^2 = \frac{F_{\mathrm{T}}}{ma}$；彈簧鏈同一條方程，$\omega_0^2 = \frac{k}{m}$。
+  \item 正則模：$y_j^{(n)} \propto \sin\frac{jn\pi}{N+1}$，$\omega_n = 2\omega_0\sin\frac{n\pi}{2(N+1)}$，$n = 1, \dots, N$。
+  \item $N = 3$：$\omega_n = 0.765,\ 1.414,\ 1.848$ 倍 $\omega_0$；形狀 $(1,\sqrt{2},1)$、$(1,0,-1)$、$(1,-\sqrt{2},1)$。
+  \item 第 $n$ 個模有 $n - 1$ 個節點；低階模 $\omega_n \approx n\omega_1$；頻率上限 $2\omega_0$。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{\texorpdfstring{$N \to \infty$}{N to infinity}：從振子鏈走到波}
+\label{sec:c3-continuum}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節求出了 $N$ 顆珠子的全部正則模：形狀是正弦曲線，頻率 $\omega_n = 2\omega_0\sin\frac{n\pi}{2(N+1)}$。
+但一條真正的結他弦並沒有一顆顆的珠子——它的質量是\textbf{連續}分佈的。
+本節讓珠子越來越多、越來越密、越來越輕，看看串珠弦會變成什麼。答案是：它變成一條連續的弦，而它的振動就是\textbf{波}。
+\end{bridge}
+
+\subsection{動機：真正的弦有多少顆「珠子」？}
+
+一條結他高音鋼弦（約 \SI{0.26}{g}）由大約 $3 \times 10^{21}$ 個原子組成，原子之間的距離不到 \SI{1}{nm}；單是沿弦的長度方向，就排了約 $10^{9}$ 個原子。從原子的角度看，弦\textbf{真的是}一條串珠弦，只是 $N$ 大得驚人。
+從日常的角度看，弦是連續的，我們感覺不到一顆顆原子。兩種看法怎樣接軌？
+我們做一個「思想實驗」：保持弦的長度 $L$、總質量和張力 $F_{\mathrm{T}}$ 不變，把質量切成越來越多、越來越小的珠子。
+
+\begin{think}[符號提醒：$k$ 從現在起是波數]
+從本節開始，$k$ 表示\textbf{波數}（第 4 章的用法，定義見下文），單位是 \si{\per\metre}（或 rad \si{\per\metre}）。
+為免混淆，\textbf{彈簧常數改寫作 $k_{\mathrm{s}}$}（下標 s 代表 spring）。
+例如彈簧鏈的 $\omega_0 = \sqrt{\frac{k_{\mathrm{s}}}{m}}$。
+\end{think}
+
+\subsection{把珠子切細：線密度}
+
+設總質量為 $M_{\text{總}}$，切成 $N$ 顆珠子，每顆質量 $m$，間距 $a$。當 $N$ 很大時，$N \approx N + 1$，每段長度 $a$ 上有一顆質量 $m$ 的珠子。
+所以每單位長度的質量是
+\begin{equation}
+  \mu = \frac{m}{a}.
+  \label{eq:c3-mu}
+\end{equation}
+\begin{symlist}
+  \mu & 弦的\kw{線密度}{linear density}（\si{\kilogram\per\metre}）：每米長的弦有多少千克；切得多細都不變 \\
+  m & 每顆珠子的質量（\si{kg}）；$N$ 增加時 $m$ 變小 \\
+  a & 珠子間距（\si{m}）；$N$ 增加時 $a$ 變小，但 $\frac{m}{a}$ 保持不變
+\end{symlist}
+例如一條 \SI{0.648}{m} 長、\SI{0.26}{g} 重的結他高音 E 弦，$\mu \approx \frac{\num{2.6e-4}}{0.648}\ \si{\kilogram\per\metre} \approx \SI{4.0e-4}{\kilogram\per\metre}$。
+
+把 $m = \mu a$ 代入 $\omega_0^2 = \frac{F_{\mathrm{T}}}{ma}$：
+\begin{equation}
+  \omega_0 = \sqrt{\frac{F_{\mathrm{T}}}{\mu a^2}} = \frac{1}{a}\sqrt{\frac{F_{\mathrm{T}}}{\mu}}.
+  \label{eq:c3-w0-mu}
+\end{equation}
+\begin{symlist}
+  \omega_0 & 串珠弦的特徵角頻率（\si{\radian\per\second}） \\
+  \sqrt{\frac{F_{\mathrm{T}}}{\mu}} & 一個只由張力和線密度決定的量；單位 $\sqrt{\frac{\si{\kilogram\metre\per\second\squared}}{\si{\kilogram\per\metre}}} = \sqrt{\si{\metre\squared\per\second\squared}} = \si{\metre\per\second}$——它是一個\textbf{速度}！
+\end{symlist}
+當 $a \to 0$，$\omega_0 \to \infty$。這是否表示頻率都變成無限大？不是。看最低的幾個模。
+
+\subsection{低階模：頻率收斂到整數倍}
+
+\begin{mathnote}[數學小提醒：「趨向」與 $\sin x \approx x$]
+「$N \to \infty$」（讀作「$N$ 趨向無限大」）的意思是：讓 $N$ 越來越大，看某個量\textbf{越來越接近}什麼數。
+這個「越來越接近的數」叫\kw{極限}{limit}（冊A 第 4 章）。例如 $\frac{1}{N}$ 在 $N \to \infty$ 時趨向 0。
+
+我們要用的關鍵事實：角度 $x$（弧度）很小時，$\sin x \approx x$，而且 $x$ 越小越準（冊B 第 11 章）：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$x$ & 0.3927 & 0.1428 & 0.01555 \\
+$\sin x$ & 0.3827 & 0.1423 & 0.01555 \\
+$\frac{\sin x}{x}$ & 0.9745 & 0.9966 & 0.99996 \\
+\bottomrule
+\end{tabular}
+\end{center}
+（這三個 $x$ 正是 $N = 3, 10, 100$ 時的 $\frac{\pi}{2(N+1)}$。）
+\end{mathnote}
+
+當 $N$ 很大，而模的編號 $n$ 保持不大時，角度 $\frac{n\pi}{2(N+1)}$ 很小，於是
+\[
+  \omega_n = 2\omega_0\sin\frac{n\pi}{2(N+1)} \approx 2\omega_0 \cdot \frac{n\pi}{2(N+1)} = \frac{n\pi\omega_0}{N+1}.
+\]
+再用 $(N + 1)a = L$ 和式~\eqref{eq:c3-w0-mu}：$\frac{\omega_0}{N+1} = \frac{1}{(N+1)a}\sqrt{\frac{F_{\mathrm{T}}}{\mu}} = \frac{1}{L}\sqrt{\frac{F_{\mathrm{T}}}{\mu}}$。所以
+\begin{equation}
+  \boxed{\;\omega_n = \frac{n\pi}{L}\sqrt{\frac{F_{\mathrm{T}}}{\mu}}, \qquad f_n = \frac{n}{2L}\sqrt{\frac{F_{\mathrm{T}}}{\mu}}, \qquad n = 1, 2, 3, \dots\;}
+  \label{eq:c3-string-modes}
+\end{equation}
+\begin{symlist}
+  \omega_n,\ f_n & 連續弦第 $n$ 個模的角頻率（\si{\radian\per\second}）和頻率（\si{Hz}） \\
+  L & 弦長（\si{m}） \\
+  F_{\mathrm{T}} & 張力（\si{N}） \\
+  \mu & 線密度（\si{\kilogram\per\metre}） \\
+  n & 模的編號；現在可以是任何正整數（$N \to \infty$，模的數目無限多）
+\end{symlist}
+$\omega_0$ 的「無限大」和 $\sin$ 內角度的「無限小」剛好互相抵消，留下一個有限的答案。這個答案有三個重要特點：
+\begin{enumerate}
+  \item 頻率是\textbf{嚴格的整數倍}：$f_n = n f_1$。這正是弦樂器的\kw{諧波}{harmonics}，第 5 章會詳細討論。
+  \item 只依賴 $L$、$F_{\mathrm{T}}$、$\mu$ 這些「看得見」的量，與珠子有多少顆、多重無關。
+  \item 模的形狀仍是 $\sin\frac{n\pi x}{L}$，但現在弦上每一點都有定義，是一條連續的正弦曲線——這就是第 5 章的\textbf{駐波}。
+\end{enumerate}
+
+\begin{example}[珠子越多，越像真正的弦]
+結他高音 E 弦：$L = \SI{0.648}{m}$，$\mu = \SI{4.0e-4}{\kilogram\per\metre}$，$F_{\mathrm{T}} = \SI{73}{N}$。
+(a) 用式~\eqref{eq:c3-string-modes} 求連續弦的基頻 $f_1$。
+(b) 把弦的質量集中成 $N = 3$、$10$、$100$ 顆珠子（總質量不變），用串珠弦公式求基頻，與 (a) 比較。
+\begin{solution}
+\textbf{(a)} $\sqrt{\frac{F_{\mathrm{T}}}{\mu}} = \sqrt{\frac{73}{\num{4.0e-4}}}\ \si{\metre\per\second} = \sqrt{182500}\ \si{\metre\per\second} \approx \SI{427.2}{\metre\per\second}$；
+$f_1 = \frac{427.2}{2 \times 0.648}\ \si{Hz} \approx \SI{329.6}{Hz}$——正是鋼琴中央 C 上方的 E 音（E$_4$）。
+
+\textbf{(b)} 串珠弦的基頻與連續弦之比是 $\frac{2\omega_0\sin x}{2\omega_0 x} = \frac{\sin x}{x}$，其中 $x = \frac{\pi}{2(N+1)}$（上面數學小提醒的表）：
+\begin{itemize}
+  \item $N = 3$：$a = \frac{0.648}{4}\ \si{m} = \SI{0.162}{m}$，$f_1 = 329.6 \times 0.9745 \approx \SI{321.2}{Hz}$，低了約 2.5\%；
+  \item $N = 10$：$f_1 \approx 329.6 \times 0.9966 \approx \SI{328.5}{Hz}$，低了約 0.3\%；
+  \item $N = 100$：$f_1 \approx 329.6 \times 0.99996 \approx \SI{329.6}{Hz}$，差別小於 0.01\%。
+\end{itemize}
+\textbf{解讀}：只要 10 顆珠子，基頻已經準到 0.3\%；100 顆就與連續弦沒有分別。
+串珠弦總是稍為\textbf{低}一點，因為 $\sin x < x$。這些數字已用 Python 直接求 $N \times N$ 矩陣的特徵值驗算。
+\end{solution}
+\end{example}
+
+\subsection{波數與色散關係}
+
+模的形狀 $\sin\frac{n\pi x}{L}$ 中，$\frac{n\pi}{L}$ 告訴我們正弦曲線「每米轉多少弧度」。給它一個名字：
+\begin{equation}
+  k = \frac{n\pi}{L} = \frac{2\pi}{\lambda}, \qquad \lambda = \frac{2L}{n}.
+  \label{eq:c3-wavenumber}
+\end{equation}
+\begin{symlist}
+  k & \kw{波數}{wave number}（rad \si{\per\metre}）：正弦曲線每米長度轉過的角度；越大表示波紋越密 \\
+  \lambda & \kw{波長}{wavelength}（\si{m}）：正弦曲線重複一次的長度；第 $n$ 個模在弦長 $L$ 內有 $n$ 個半波，所以 $\frac{n\lambda}{2} = L$ \\
+  2\pi & 一個完整波長對應的角度
+\end{symlist}
+（第 4 章會正式介紹波數和波長；這裡先借用。）用 $k$ 改寫串珠弦的頻率：因為 $\frac{n\pi}{2(N+1)} = \frac{n\pi a}{2L} = \frac{ka}{2}$，
+\begin{equation}
+  \boxed{\;\omega = 2\omega_0\sin\frac{ka}{2}\;}
+  \qquad\Big(\omega_0 = \sqrt{\frac{F_{\mathrm{T}}}{ma}}\ \text{或}\ \sqrt{\frac{k_{\mathrm{s}}}{m}}\Big).
+  \label{eq:c3-dispersion}
+\end{equation}
+\begin{symlist}
+  \omega & 模的角頻率（\si{\radian\per\second}） \\
+  k & 模的波數（rad \si{\per\metre}），$0 < k \le \frac{\pi}{a}$ \\
+  a & 相鄰振子的間距（\si{m}） \\
+  \omega_0 & 串珠弦用 $\sqrt{\frac{F_{\mathrm{T}}}{ma}}$，彈簧鏈用 $\sqrt{\frac{k_{\mathrm{s}}}{m}}$（\si{\radian\per\second}）
+\end{symlist}
+這條式子把「頻率」和「波數」（即「時間上振得多快」和「空間上波紋多密」）聯繫起來。
+這種關係叫\kw{色散關係}{dispersion relation}。它是描述一種介質中波的\textbf{最重要}的一條式子：知道了它，就知道這種介質中各種波長的波怎樣傳播（第 8 章）。
+
+\begin{definition}[色散關係]
+一種介質中，正弦波的角頻率 $\omega$ 與波數 $k$ 之間的關係 $\omega(k)$ 叫\kw{色散關係}{dispersion relation}。
+如果 $\omega$ 與 $k$ 成正比（$\omega = vk$，$v$ 是常數），這種介質叫\kw{無色散}{non-dispersive}的；否則叫\kw{有色散}{dispersive}的。
+\end{definition}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12cm, height=7cm,
+  axis lines=left, xmin=0, xmax=3.6, ymin=0, ymax=2.6,
+  xlabel={波數 $k$}, ylabel={$\omega$}, ylabel style={rotate=-90},
+  xtick={0,1.5708,3.1416}, xticklabels={$0$,$\frac{\pi}{2a}$,$\frac{\pi}{a}$},
+  ytick={0,1,2}, yticklabels={$0$,$\omega_0$,$2\omega_0$},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmblue, very thick, domain=0:3.1416, samples=100] {2*sin(deg(x/2))};
+  \addplot[qmteal, thick, dashed, domain=0:2.5] {x};
+  \draw[qmred, dotted, thick] (axis cs:0,2) -- (axis cs:3.4,2);
+  \fill[qmblue] (axis cs:3.1416,2) circle (2pt);
+  \node[qmteal, anchor=east, font=\small] at (axis cs:2.2,2.42) {\ding{172} 長波極限：$\omega \approx vk$};
+  \node[qmblue, anchor=north west, font=\small] at (axis cs:1.9,1.35) {\ding{173} 色散關係 $\omega = 2\omega_0\sin\frac{ka}{2}$};
+  \node[qmred, anchor=north, font=\small, align=center] at (axis cs:3.14,1.9) {\ding{174} 最短波長\\$\lambda = 2a$};
+  \node[qmgray, anchor=west, font=\scriptsize, align=left] (n4) at (axis cs:1.2,0.35) {\ding{175} $k$ 小：兩線重合，無色散};
+  \draw[->, qmgray] (n4.west) -- (axis cs:0.45,0.43);
+\end{axis}
+\end{tikzpicture}
+\caption{振子鏈的色散關係（藍線）。\ding{172} 波數小（波長長）時，曲線與過原點的直線 $\omega = vk$（綠色虛線）幾乎重合；
+\ding{173} 波數增大後，曲線彎下來，低於直線；\ding{174} 在 $k = \frac{\pi}{a}$ 處（波長等於兩倍間距，相鄰振子完全反向）達到最高頻率 $2\omega_0$；
+\ding{175} 左下角的「無色散」區域正是連續弦的情況。}
+\label{fig:c3-dispersion}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c3-dispersion}：
+\begin{itemize}
+  \item 橫軸是波數 $k$（右邊的波紋越密），縱軸是角頻率 $\omega$。藍線上每一點代表一個可能的正則模。
+  \item \ding{172}\ding{175} 左下角：波長比間距長很多（$ka \ll 1$），藍線幾乎是一條過原點的直線。這時振子鏈「看起來」像連續的弦。
+  \item \ding{173} 中間：藍線漸漸彎下去，頻率比直線預測的低。這時波長只有幾個間距，鏈的「顆粒性」開始顯現。
+  \item \ding{174} 右端：$k = \frac{\pi}{a}$，$\lambda = 2a$，相鄰振子剛好反向（「鋸齒」），頻率達到最高 $2\omega_0$。再短的波長在鏈上沒有意義（上一節的混疊）。
+\end{itemize}
+
+\subsection{長波極限：\texorpdfstring{$\omega \approx vk$}{omega = vk}}
+
+$ka \ll 1$ 時，$\sin\frac{ka}{2} \approx \frac{ka}{2}$，式~\eqref{eq:c3-dispersion} 變成
+\begin{equation}
+  \boxed{\;\omega \approx \omega_0 a\,k = v\,k,\qquad v = \omega_0 a = \sqrt{\frac{F_{\mathrm{T}}}{\mu}}\ \text{（弦）}\quad\text{或}\quad a\sqrt{\frac{k_{\mathrm{s}}}{m}}\ \text{（彈簧鏈）}\;}
+  \label{eq:c3-longwave}
+\end{equation}
+\begin{symlist}
+  v & 一個速度（\si{\metre\per\second}）：下面會看到它是\textbf{波速} \\
+  \omega_0 a & 由式~\eqref{eq:c3-w0-mu}，$\omega_0 a = \sqrt{\frac{F_{\mathrm{T}}}{\mu}}$；$a$ 被消去了 \\
+  k & 波數（rad \si{\per\metre}）
+\end{symlist}
+$\omega$ 與 $k$ 成正比：長波長時，振子鏈（和連續弦）是\textbf{無色散}的。
+比值 $\frac{\omega}{k}$ 有速度的單位（$\frac{\si{\per\second}}{\si{\per\metre}} = \si{\metre\per\second}$），而且等於 $\frac{2\pi f}{\frac{2\pi}{\lambda}} = f\lambda$：
+每秒振動 $f$ 次，每次推進一個波長 $\lambda$，所以 $f\lambda$ 就是「波形每秒前進多遠」，即\kw{波速}{wave speed}。
+第 4 章會從連續弦的牛頓定律直接推出：弦上的波速正是 $v = \sqrt{\frac{F_{\mathrm{T}}}{\mu}}$。我們在這裡用「數珠子」的方法\textbf{提前}得到了它。
+
+\paragraph{相速度與色散（預告）。}一般地，比值 $v_{\mathrm{p}} = \frac{\omega}{k}$ 叫\kw{相速度}{phase velocity}：某個波長的正弦波波峰前進的速度。
+對振子鏈，
+\[
+  v_{\mathrm{p}} = \frac{\omega}{k} = \frac{2\omega_0\sin\frac{ka}{2}}{k} = v\cdot\frac{\sin\frac{ka}{2}}{\frac{ka}{2}} .
+\]
+長波（$ka \to 0$）時 $v_{\mathrm{p}} \to v$；波長越短，$v_{\mathrm{p}}$ 越小。不同波長的波走得快慢不同，這就是「色散」這個名字的來源——
+白光進入玻璃稜鏡，不同顏色走得快慢不同而被分開（「散」開不同的「色」），第 8 章會詳細討論。
+
+\begin{example}[晶體中的一行原子]
+用一個簡化模型描述鋁晶體中沿某方向排列的一行原子：原子間距 $a = \SI{0.286}{nm}$，每個原子質量 $m = \SI{4.48e-26}{kg}$，
+相鄰原子間化學鍵的等效彈簧常數 $k_{\mathrm{s}} = \SI{15}{\newton\per\metre}$。
+(a) 求 $\omega_0$ 和長波的波速 $v$（即這行原子中的聲速）；
+(b) 求原子振動的最高頻率 $f_{\max}$ 和最短波長；
+(c) 波長 $\lambda = 4a$ 的波，相速度比 $v$ 慢了多少百分比？
+\begin{solution}
+\textbf{(a)} $\omega_0 = \sqrt{\frac{k_{\mathrm{s}}}{m}} = \sqrt{\frac{15}{\num{4.48e-26}}}\ \si{\radian\per\second} = \sqrt{\num{3.35e26}}\ \si{\radian\per\second} \approx \SI{1.83e13}{\radian\per\second}$。
+$v = a\omega_0 = \num{0.286e-9} \times \num{1.83e13}\ \si{\metre\per\second} \approx \SI{5.2e3}{\metre\per\second}$。
+
+\textbf{(b)} $\omega_{\max} = 2\omega_0 \approx \SI{3.66e13}{\radian\per\second}$，$f_{\max} = \frac{\omega_{\max}}{2\pi} \approx \SI{5.8e12}{Hz}$（約 6 THz，屬遠紅外線頻率）。
+最短波長 $2a = \SI{0.572}{nm}$。
+
+\textbf{(c)} $\lambda = 4a$ 時 $k = \frac{2\pi}{4a} = \frac{\pi}{2a}$，$\frac{ka}{2} = \frac{\pi}{4} \approx 0.785$。
+$\frac{v_{\mathrm{p}}}{v} = \frac{\sin 0.785}{0.785} = \frac{0.7071}{0.7854} \approx 0.900$，即慢了約 10\%。
+
+\textbf{檢查與意義}：實驗測得鋁中的縱波聲速約 \SI{6400}{\metre\per\second}，最高的晶格振動頻率約 \SI{10}{THz}；
+我們的一維簡化模型得到同一數量級，已相當不錯。可聞聲音的波長（厘米到米）比原子間距長千萬倍以上，
+所以日常的聲波完全落在「長波極限」內，沒有色散——這就是為什麼遠處傳來的音樂不會「走音」。
+\end{solution}
+\end{example}
+
+\subsection{從「差的差」到曲率：運動方程的連續極限（選讀）}
+
+運動方程~\eqref{eq:c3-bead-eom2} 在 $N \to \infty$ 時又變成什麼？關鍵是式中的組合 $y_{j+1} - 2y_j + y_{j-1}$。
+把它寫成 $(y_{j+1} - y_j) - (y_j - y_{j-1})$：右段繩子的「斜度差」減去左段的，即「差的差」。
+\begin{itemize}
+  \item 如果珠子排成一條\textbf{直線}（不論斜不斜），兩段的斜度相同，「差的差」是零——直的繩子不會把珠子推向任何一邊。
+  \item 如果珠子排成向上凸的「拱」，右段比左段向下斜得多，「差的差」是負數，繩子把中間的珠子拉下——這就是回復力。
+\end{itemize}
+所以「差的差」量度的是繩子在第 $j$ 顆珠子處\textbf{彎曲得有多厲害}。這種「彎曲程度」叫\kw{曲率}{curvature}。
+除以 $a^2$ 之後，它在 $a \to 0$ 時趨向一個有限值，叫 $y$ 對 $x$ 的\textbf{二階導數}，寫作
+\[
+  \frac{\partial^2 y}{\partial x^2} .
+\]
+冊A 第 5、9 章有詳細介紹，第 4 章也會從零講。
+數字例子：若 $y = x^2$，則
+\[
+  \frac{(x + a)^2 - 2x^2 + (x - a)^2}{a^2} = \frac{2a^2}{a^2} = 2 ,
+\]
+對任何 $a$ 都是 2，正是 $x^2$ 的二階導數。
+
+把式~\eqref{eq:c3-bead-eom2} 改寫成 $\ddot{y}_j = \omega_0^2 a^2 \cdot \frac{y_{j+1} - 2y_j + y_{j-1}}{a^2}$，並用 $\omega_0^2 a^2 = \frac{F_{\mathrm{T}}}{\mu} = v^2$，在 $a \to 0$ 時得到
+\begin{equation}
+  \frac{\partial^2 y}{\partial t^2} = v^2\,\frac{\partial^2 y}{\partial x^2}, \qquad v^2 = \frac{F_{\mathrm{T}}}{\mu}.
+  \label{eq:c3-wave-eq-preview}
+\end{equation}
+\begin{symlist}
+  \frac{\partial^2 y}{\partial t^2} & 弦上某一點的加速度（\si{\metre\per\second\squared}）；「$\partial$」表示只讓時間變、位置不變（冊A 第 9 章） \\
+  \frac{\partial^2 y}{\partial x^2} & 弦在該點的曲率（\si{\per\metre}）：同一時刻、沿弦方向的「差的差」除以間距平方的極限 \\
+  v & 波速（\si{\metre\per\second}）
+\end{symlist}
+這就是著名的\kw{波動方程}{wave equation}，是第 4 章的主角。它的意思很直觀：\textbf{弦上每一點的加速度，與該點的彎曲程度成正比}——
+彎得越厲害，被拉回得越快。跳過本小節不影響後文；第 4 章會用另一種方法重新推導它。
+
+\subsection{正則模、行波與「波是什麼」}
+
+我們一直在談正則模——所有珠子一起上下振動、形狀不變的「駐波」。但日常看到的波多是\textbf{走動}的：
+抖一下長繩的一端，一個凸起沿繩子跑過去。這與正則模有什麼關係？
+
+由疊加原理（\S\ref{sec:c3-superpose}），任何運動都是正則模的疊加。一個在長鏈上跑動的凸起，就是很多個長波模的特定組合：
+它們的頻率幾乎與 $k$ 成正比（無色散），組合起來的形狀會\textbf{整體平移}，速度就是 $v$。
+圖~\ref{fig:c3-pulse} 畫出了這樣一個脈衝在珠子鏈上前進的三張「定格照片」。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \foreach \row/\c/\lab in {0/2.5/{$t = 0$}, -1.7/5.5/{$t = t_1$}, -3.4/8.5/{$t = 2t_1$}} {
+    \begin{scope}[yshift=\row cm]
+      \node[font=\small, anchor=east] at (-0.2,0.4) {\lab};
+      \draw[qmgray!50] (0,0) -- (12,0);
+      \draw[qmteal, thick, domain=0:12, samples=121] plot (\x, {1.0*exp(-((\x-\c)^2)/0.9)});
+      \foreach \j in {0,...,24} {
+        \pgfmathsetmacro{\xx}{0.5*\j}
+        \pgfmathsetmacro{\yy}{1.0*exp(-((\xx-\c)^2)/0.9)}
+        \fill[qmblue] (\xx,\yy) circle (0.07);
+      }
+      \draw[->, qmorange, thick] ({\c+1.3},0.9) -- ({\c+2.3},0.9);
+    \end{scope}}
+  \draw[qmred, dashed] (5.5,1.2) -- (5.5,-3.6);
+  \node[qmred, font=\scriptsize, anchor=south] at (5.5,1.2) {同一顆珠子};
+\end{tikzpicture}
+\caption{一個脈衝在長串珠鏈上向右傳播（三個時刻）。脈衝的形狀整體向右移動，速度為 $v$；
+但每一顆珠子（例如紅色虛線所指那一顆）只是\textbf{上下}移動一次，然後回到原位，並沒有隨脈衝向右走。}
+\label{fig:c3-pulse}
+\end{figure}
+
+這張圖揭示了「波」的本質：
+\begin{keyidea}[波是什麼？]
+波是大量\textbf{耦合振子}的集體運動。每個振子只在自己的平衡位置附近振動，並通過耦合推動鄰居；
+向前傳播的是\textbf{振動的狀態}（形狀和能量），不是振子本身。
+振子鏈的正則模是\textbf{駐波}；正則模的適當疊加是\textbf{行波}。
+長波長時，一切波都以同一速度 $v = \sqrt{\frac{\text{彈性}}{\text{慣性}}}$ 傳播（這裡 $v = \sqrt{\frac{F_{\mathrm{T}}}{\mu}}$）。
+\end{keyidea}
+
+\conceptcard{色散關係}{dispersion relation}
+{介質中正弦波的角頻率與波數的關係 $\omega(k)$。它告訴我們每一種波長的波振動得多快、走得多快。
+ 若 $\omega = vk$（直線），所有波長走得一樣快，叫無色散。}
+{振子鏈：$\omega = 2\omega_0\sin\frac{ka}{2}$，長波時近似 $\omega = vk$。
+ 結他弦：$v = \SI{427}{\metre\per\second}$，無色散（例題 3.15）。深水波：$\omega = \sqrt{gk}$，有色散（第 4、8 章）。}
+{設計光纖（要減少色散，令脈衝不散開）；地震學（不同頻率的地震波到達時間不同，用來推斷地球內部結構）；
+ 固體物理（晶格振動的色散關係決定固體的熱容量和導熱）；量子力學（自由粒子的 $E(p)$ 就是物質波的色散關係，冊E）。}
+{一群跑步的人：如果每個人都跑得一樣快（無色散），隊形在整個路程中保持不變；
+ 如果高個子步幅大跑得快、矮個子跑得慢（有色散），隊伍越跑越散開。色散關係就是「每種身高的人跑多快」的對照表。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「波把介質帶着走」]
+\textbf{錯。}圖~\ref{fig:c3-pulse} 中每顆珠子只是上下動一下；波走了很遠，珠子卻留在原地。
+球場上的「人浪」繞場一周，但沒有觀眾離開座位。波傳遞的是能量和振動的狀態，不是物質。第 4 章會再強調這一點。
+\end{think}
+
+\begin{think}[常見誤解二：「$N \to \infty$ 時 $\omega_0 \to \infty$，所以頻率都變得無限高」]
+\textbf{錯。}$\omega_0 \propto \frac{1}{a}$ 的確趨向無限大，但低階模的頻率還含有 $\sin\frac{ka}{2} \approx \frac{ka}{2}$ 這個趨向零的因子，
+兩者相乘得到有限的 $vk$。只有「波長等於幾個原子間距」的極短波，頻率才會高到 $\omega_0$ 的量級（晶體中約 $10^{13}$ Hz）。
+\end{think}
+
+\begin{think}[常見誤解三：「連續弦的模型是精確的」]
+\textbf{不完全。}任何真實的弦都由原子組成，所以它「其實」是一條 $N$ 非常大的串珠弦。
+連續模型只在波長遠大於原子間距時成立。對聲音和結他弦，這個條件好得不得了（波長與原子間距相差千萬倍以上）；
+但對晶體中頻率接近 $10^{13}$ Hz 的振動，就必須用離散的串珠模型。
+\end{think}
+
+\begin{physmeaning}[物理意義：從振子到波，意味着什麼？]
+\textbf{1. 波和振動是同一種物理。}波不是新的東西，而是無數耦合振子的正則模。
+第 1、2 章學到的一切（頻率、能量、共振、阻尼）都可以搬到波上。
+
+\textbf{2. 連續 vs 離散只是尺度問題。}長波「看不見」珠子，所以表現得像連續介質；短波「看得見」珠子，出現色散和頻率上限。
+同樣的道理：光在玻璃中的波長遠大於原子間距，所以玻璃對光像連續介質；X 光的波長與原子間距相近，所以會被晶體繞射（第 6 章）。
+
+\textbf{3. 波速由「彈性 $\div$ 慣性」決定。}$v^2 = \frac{F_{\mathrm{T}}}{\mu}$：張力（把彎曲拉直的能力）越大、線密度（慣性）越小，波越快。
+第 4 章會看到固體、液體、氣體中的波速都是同一個模式。
+
+\textbf{接近「連續介質」的例子：}結他弦上的聲波、空氣中的聲波。\textbf{明顯「離散」的例子：}晶體中的高頻晶格振動、
+用有限顆珠子造成的波動演示器、一串互相連接的高樓樓層。
+
+\textbf{科技應用：}用電腦模擬波（地震、氣象、聲學）時，工程師正是反過來把連續介質切成有限個「珠子」（有限差分法、有限元法）；
+本節的色散關係告訴他們：每個波長至少要切成 10 格左右，模擬的波速才夠準確。
+\end{physmeaning}
+
+\begin{simplebox}
+把一條弦想像成很多顆小珠子用繩子串起來。珠子越多越密，這條「串珠弦」就越像真正的弦：
+它的基本振動頻率變成嚴格的 1 倍、2 倍、3 倍……（樂器的諧波），而振動的樣子變成一個個正弦形的駐波。
+把這些駐波適當地加起來，就得到一個沿弦跑動的波——每顆珠子只是上下動，但「形狀」一直往前傳。
+這就是\textbf{波}：很多個互相連着的振子一起跳的集體舞。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 保持 $L$、$\mu = \frac{m}{a}$、$F_{\mathrm{T}}$ 不變，讓 $N \to \infty$：$\omega_n \to \frac{n\pi}{L}\sqrt{\frac{F_{\mathrm{T}}}{\mu}}$，頻率成整數倍。
+  \item 波數 $k = \frac{2\pi}{\lambda}$；振子鏈的色散關係 $\omega = 2\omega_0\sin\frac{ka}{2}$，最高頻率 $2\omega_0$，最短波長 $2a$。
+  \item 長波極限 $\omega \approx vk$，$v = a\omega_0 = \sqrt{\frac{F_{\mathrm{T}}}{\mu}}$：無色散，所有長波以同一速度傳播。
+  \item 波 = 耦合振子的集體運動；正則模是駐波，其疊加可成行波。（選讀）連續極限給出波動方程 $\frac{\partial^2 y}{\partial t^2} = v^2\frac{\partial^2 y}{\partial x^2}$。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{應用：分子、晶體、大樓與電路}
+\label{sec:c3-apps}
+% ------------------------------------------------------------
+
+\begin{bridge}
+我們已經有了一整套工具：寫出耦合振子的方程，用對稱性或矩陣找正則模，把任何運動拆成模的疊加，並看到無數個振子的集體運動就是波。
+本節把這套工具帶到真實世界：為什麼 CO$_2$ 會令地球變暖而 N$_2$ 不會？晶體怎樣儲存熱？大樓在地震中怎樣擺動，工程師怎樣馴服它？
+收音機怎樣只收某一段頻率？答案都是\textbf{正則模}。
+\end{bridge}
+
+\subsection{分子的振動模：二氧化碳}
+
+分子中的原子由化學鍵連在一起。在平衡位置附近，化學鍵就像一條彈簧（冊B 第 11 章「位能谷底是拋物線」），
+所以一個分子就是一組耦合振子。原子很輕、化學鍵很硬，振動頻率非常高：大約 $10^{13}$ 到 $10^{14}$ Hz，落在\textbf{紅外線}的頻率範圍。
+
+\paragraph{一個分子有多少個振動模？}
+每個原子可以沿三個方向移動，$N_{\text{原子}}$ 個原子共有 $3N_{\text{原子}}$ 個自由度。但其中有些「模」根本不是振動：
+\begin{itemize}
+  \item 整個分子一起平移（3 個方向）：頻率為零，沒有回復力；
+  \item 整個分子一起轉動：一般分子 3 個轉軸；\textbf{直線形}分子只有 2 個（繞自己的軸線轉動不算，因為原子都在軸上）。
+\end{itemize}
+所以振動模的數目是 $3N_{\text{原子}} - 6$（一般分子）或 $3N_{\text{原子}} - 5$（直線形分子）。
+CO$_2$ 是直線形的 O=C=O，$N_{\text{原子}} = 3$：$9 - 5 = 4$ 個振動模。H$_2$O 是彎曲的：$9 - 6 = 3$ 個。
+
+\paragraph{沿軸線的振動：一個 $3 \times 3$ 問題。}
+先只看三個原子沿分子軸線（$x$ 方向）的運動。設兩個氧原子質量 $m_{\mathrm{O}}$，碳原子質量 $m_{\mathrm{C}}$，兩條 C=O 鍵的等效彈簧常數都是 $k_{\mathrm{s}}$。
+位移記作 $x_1$（左 O）、$x_2$（C）、$x_3$（右 O）。用 \S\ref{sec:c3-phenomenon} 的方法（每條彈簧的伸長量是兩端位移之差）：
+\begin{align}
+  m_{\mathrm{O}}\ddot{x}_1 &= k_{\mathrm{s}}(x_2 - x_1), \notag\\
+  m_{\mathrm{C}}\ddot{x}_2 &= -k_{\mathrm{s}}(x_2 - x_1) + k_{\mathrm{s}}(x_3 - x_2), \label{eq:c3-co2}\\
+  m_{\mathrm{O}}\ddot{x}_3 &= -k_{\mathrm{s}}(x_3 - x_2). \notag
+\end{align}
+\begin{symlist}
+  x_1,\ x_2,\ x_3 & 左氧、碳、右氧沿軸線的位移（\si{m}） \\
+  m_{\mathrm{O}},\ m_{\mathrm{C}} & 氧、碳原子質量：$16\,\mathrm{u}$ 和 $12\,\mathrm{u}$（$1\,\mathrm{u} = \SI{1.6605e-27}{kg}$） \\
+  k_{\mathrm{s}} & C=O 鍵的等效彈簧常數（\si{\newton\per\metre}） \\
+  x_2 - x_1,\ x_3 - x_2 & 左鍵、右鍵的伸長量
+\end{symlist}
+注意兩端的氧原子\textbf{沒有}連到牆：分子是「自由」的。我們用對稱性（左右對調兩個氧原子，一切不變）找出三個模：
+
+\begin{enumerate}
+  \item \textbf{整體平移}：$x_1 = x_2 = x_3$。兩條鍵都沒有伸長，沒有力，$\omega = 0$。這不是振動，但它是 $3 \times 3$ 矩陣的一個特徵值（零）。
+  \item \textbf{對稱伸縮}（左右對稱）：兩個氧原子同時向外（或向內），$x_3 = -x_1$；由對稱性碳原子不動，$x_2 = 0$。
+        左氧的方程：$m_{\mathrm{O}}\ddot{x}_1 = k_{\mathrm{s}}(0 - x_1) = -k_{\mathrm{s}}x_1$，所以
+        \begin{equation}
+          \omega_{\text{對稱}} = \sqrt{\frac{k_{\mathrm{s}}}{m_{\mathrm{O}}}}.
+          \label{eq:c3-co2-sym}
+        \end{equation}
+  \item \textbf{反對稱伸縮}：兩個氧原子同向移動（$x_3 = x_1$），碳原子反向。分子不受外力，\textbf{質心不動}（冊B 第 7 章）：
+        $m_{\mathrm{O}}x_1 + m_{\mathrm{C}}x_2 + m_{\mathrm{O}}x_3 = 0$，所以 $x_2 = -\frac{2m_{\mathrm{O}}}{m_{\mathrm{C}}}x_1$。
+        代入左氧的方程：$m_{\mathrm{O}}\ddot{x}_1 = k_{\mathrm{s}}\left(-\frac{2m_{\mathrm{O}}}{m_{\mathrm{C}}}x_1 - x_1\right) = -k_{\mathrm{s}}\left(1 + \frac{2m_{\mathrm{O}}}{m_{\mathrm{C}}}\right)x_1$，所以
+        \begin{equation}
+          \omega_{\text{反對稱}} = \sqrt{\frac{k_{\mathrm{s}}}{m_{\mathrm{O}}}\left(1 + \frac{2m_{\mathrm{O}}}{m_{\mathrm{C}}}\right)}.
+          \label{eq:c3-co2-asym}
+        \end{equation}
+\end{enumerate}
+\begin{symlist}
+  \omega_{\text{對稱}} & 對稱伸縮模的角頻率（\si{\radian\per\second}）：碳不動，每個氧只受一條鍵拉 \\
+  \omega_{\text{反對稱}} & 反對稱伸縮模的角頻率（\si{\radian\per\second}）：碳也反向移動，鍵被拉得更厲害，所以更快 \\
+  1 + \frac{2m_{\mathrm{O}}}{m_{\mathrm{C}}} & 兩者頻率平方之比；$= 1 + \frac{32}{12} \approx 3.67$，所以頻率比約 $\sqrt{3.67} \approx 1.91$
+\end{symlist}
+（這三個模也可以用 \S\ref{sec:c3-matrix} 的矩陣法求出；我們已用 Python 求 $3 \times 3$ 矩陣的特徵值驗算，得到完全相同的結果。）
+
+\paragraph{垂直軸線的振動：彎曲模。}
+第四個振動模是\textbf{彎曲}：碳原子向上、兩個氧原子向下（令分子彎成淺 V 形），質心仍然不動。
+分子可以在紙面內彎，也可以垂直紙面彎——兩者頻率相同（簡併，\S\ref{sec:c3-modes}），算作 2 個模。
+加上兩個伸縮模，共 4 個振動模，與 $3N_{\text{原子}} - 5 = 4$ 一致。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \def\mol#1#2{%
+    \begin{scope}[shift={(#1,#2)}]
+      \draw[thick, qmgray] (-1.2,0) -- (1.2,0);
+      \fill[qmred!70] (-1.2,0) circle (0.32); \node[white, font=\scriptsize\bfseries] at (-1.2,0) {O};
+      \fill[qmgray!80!black] (0,0) circle (0.26); \node[white, font=\scriptsize\bfseries] at (0,0) {C};
+      \fill[qmred!70] (1.2,0) circle (0.32); \node[white, font=\scriptsize\bfseries] at (1.2,0) {O};
+    \end{scope}}
+  % 對稱伸縮
+  \mol{0}{0}
+  \draw[->, qmblue, very thick] (-1.55,0) -- (-2.3,0);
+  \draw[->, qmblue, very thick] (1.55,0) -- (2.3,0);
+  \node[font=\small\bfseries, align=center] at (0,1.0) {\ding{172} 對稱伸縮};
+  \node[font=\scriptsize, align=center] at (0,-0.85) {約 \SI{1340}{cm^{-1}}（\SI{7.5}{\micro\metre}）\\偶極矩不變：\textcolor{qmred}{不吸收紅外線}};
+  % 反對稱伸縮
+  \mol{5.4}{0}
+  \draw[->, qmblue, very thick] (4.2,0.5) -- (4.75,0.5);
+  \draw[->, qmblue, very thick] (6.6,0.5) -- (7.15,0.5);
+  \draw[->, qmorange, very thick] (5.45,0.5) -- (5.0,0.5);
+  \node[font=\small\bfseries, align=center] at (5.4,1.1) {\ding{173} 反對稱伸縮};
+  \node[font=\scriptsize, align=center] at (5.4,-0.85) {\SI{2349}{cm^{-1}}（\SI{4.26}{\micro\metre}）\\偶極矩振盪：\textcolor{qmgreen}{吸收紅外線}};
+  % 彎曲
+  \mol{10.8}{0}
+  \draw[->, qmblue, very thick] (9.6,-0.35) -- (9.6,-0.85);
+  \draw[->, qmblue, very thick] (12.0,-0.35) -- (12.0,-0.85);
+  \draw[->, qmorange, very thick] (10.8,0.3) -- (10.8,0.85);
+  \node[font=\small\bfseries, align=center] at (10.8,1.25) {\ding{174} 彎曲（兩個，簡併）};
+  \node[font=\scriptsize, align=center] at (10.8,-1.35) {\SI{667}{cm^{-1}}（\SI{15.0}{\micro\metre}）\\偶極矩振盪：\textcolor{qmgreen}{吸收紅外線}};
+\end{tikzpicture}
+\caption{CO$_2$ 分子的振動模（箭頭誇大了位移）。\ding{172} 對稱伸縮：兩個氧原子同時向外，碳不動；
+\ding{173} 反對稱伸縮：兩個氧原子向右時，碳原子向左；\ding{174} 彎曲：碳向上、氧向下（另有一個垂直紙面的同頻率彎曲模）。
+數字是光譜學的「波數」（每厘米的波數目）和對應的波長。}
+\label{fig:c3-co2}
+\end{figure}
+
+\begin{mathnote}[單位小提醒：光譜學家的「波數」$\mathrm{cm}^{-1}$]
+紅外光譜學家習慣用「每厘米有多少個波長」來標記頻率，記作 $\tilde{\nu} = \frac{1}{\lambda}$，單位 $\mathrm{cm^{-1}}$（讀作「每厘米」）。
+它與 \S\ref{sec:c3-continuum} 的波數 $k$ 只差一個 $2\pi$：$k = 2\pi\tilde{\nu}$。換算成頻率要乘光速 $c = \SI{3.00e10}{cm\,s^{-1}}$：
+\[
+  f = c\,\tilde{\nu}, \qquad \lambda = \frac{1}{\tilde{\nu}}.
+\]
+例：$\tilde{\nu} = \SI{667}{cm^{-1}}$ $\Rightarrow$ $\lambda = \frac{1}{667}\ \si{cm} = \SI{1.50e-3}{cm} = \SI{15.0}{\micro\metre}$，$f = \num{3.00e10} \times 667\ \si{Hz} \approx \SI{2.00e13}{Hz}$。
+\end{mathnote}
+
+\begin{example}[從光譜推算 CO$_2$ 的「彈簧」]
+實驗測得 CO$_2$ 反對稱伸縮模的波數是 \SI{2349}{cm^{-1}}。
+(a) 用式~\eqref{eq:c3-co2-asym} 求 C=O 鍵的等效彈簧常數 $k_{\mathrm{s}}$。
+(b) 用這個 $k_{\mathrm{s}}$ 預測對稱伸縮模的波數，並與實驗值（約 \SI{1340}{cm^{-1}}，見下面說明）比較。
+\begin{solution}
+\textbf{(a)} $\omega = 2\pi c\tilde{\nu} = 2\pi \times \num{2.998e10} \times 2349\ \si{\radian\per\second} \approx \SI{4.425e14}{\radian\per\second}$。
+$m_{\mathrm{O}} = 16 \times \num{1.6605e-27}\ \si{kg} = \SI{2.657e-26}{kg}$，$1 + \frac{2m_{\mathrm{O}}}{m_{\mathrm{C}}} = 1 + \frac{32}{12} = 3.667$。
+由式~\eqref{eq:c3-co2-asym}，
+\[
+  k_{\mathrm{s}} = \frac{m_{\mathrm{O}}\,\omega^2}{3.667} = \frac{\num{2.657e-26} \times (\num{4.425e14})^2}{3.667}\ \si{\newton\per\metre} \approx \SI{1.42e3}{\newton\per\metre}.
+\]
+
+\textbf{(b)} $\frac{\tilde{\nu}_{\text{對稱}}}{\tilde{\nu}_{\text{反對稱}}} = \frac{1}{\sqrt{3.667}} = \frac{1}{1.915}$，所以 $\tilde{\nu}_{\text{對稱}} \approx \frac{2349}{1.915}\ \si{cm^{-1}} \approx \SI{1227}{cm^{-1}}$。
+實驗值約 \SI{1340}{cm^{-1}}，相差約 8\%。
+
+\textbf{解讀}：C=O 鍵的「彈簧常數」約 \SI{1400}{\newton\per\metre}，比一條普通實驗室彈簧（約 \SI{10}{\newton\per\metre}）硬一百多倍——但它只拉住幾個原子，
+所以振動頻率高達 $10^{13}$--$10^{14}$ Hz。簡單模型的 8\% 誤差來自兩個被忽略的效應：
+兩條鍵之間還有微弱的「交叉耦合」（拉長一條鍵會影響另一條），以及振幅不夠小時的非線性。
+（實際上對稱伸縮在光譜中表現為 1285 和 \SI{1388}{cm^{-1}} 兩條線，是它與彎曲模的「泛音」發生耦合而分裂的結果，稱為費米共振；兩者的中點約 \SI{1340}{cm^{-1}}。）
+\end{solution}
+\end{example}
+
+\subsection{為什麼 CO$_2$ 是溫室氣體？}
+
+分子要吸收紅外線，光的電場必須能「推動」這個振動模。光是振盪的電場（冊D），它推的是\textbf{電荷}。
+CO$_2$ 中氧原子帶少量負電、碳原子帶少量正電。一個模能否被光推動，要看它振動時分子的\kw{電偶極矩}{electric dipole moment}（正負電荷中心的分離程度）有沒有隨之振盪：
+\begin{itemize}
+  \item \ding{172} \textbf{對稱伸縮}：兩個氧原子對稱地向外，負電荷的中心仍然在碳原子上，偶極矩始終為零。光的電場「找不到把手」，\textbf{不吸收}紅外線。
+  \item \ding{173} \textbf{反對稱伸縮}：碳偏向一邊、氧偏向另一邊，正負電荷中心分開又合攏，偶極矩以模頻率振盪。\textbf{強烈吸收} \SI{4.26}{\micro\metre} 的紅外線。
+  \item \ding{174} \textbf{彎曲}：碳向上、氧向下，也產生振盪的偶極矩。\textbf{吸收} \SI{15}{\micro\metre} 的紅外線。
+\end{itemize}
+這是第 2 章\textbf{共振吸收}的直接應用：每個正則模是一個振子，光是週期性的推動力；頻率吻合、而且「推得動」時，能量就被吸收。
+
+\paragraph{哪一個模令地球變暖？}
+地球表面平均溫度約 \SI{288}{K}（\SI{15}{\celsius}），以紅外線形式向太空散熱。
+這種熱輻射的強度在波長約 \SI{10}{\micro\metre} 處最強（維恩定律 $\lambda_{\max} \approx \frac{\SI{2898}{\micro\metre\kelvin}}{T}$，冊C），並在 5 至 \SI{30}{\micro\metre} 之間都相當強。
+CO$_2$ 的\textbf{彎曲模}（\SI{15}{\micro\metre}）剛好落在這個範圍的中央，把地面發出的大量紅外線吸收，再向四方（包括向下）重新發射，令地面保持較暖——這就是溫室效應的主要機制之一。
+反對稱伸縮（\SI{4.26}{\micro\metre}）雖然吸收很強，但地球在這個波長發出的輻射很少，所以對溫室效應的貢獻較小。
+
+\paragraph{為什麼 N$_2$ 和 O$_2$ 不是溫室氣體？}
+大氣中 78\% 是 N$_2$、21\% 是 O$_2$。它們都是由兩個\textbf{相同}原子組成的雙原子分子，只有一個振動模（兩個原子一伸一縮）。
+兩個原子完全一樣，電荷分佈始終左右對稱，偶極矩永遠是零——就像 CO$_2$ 的對稱伸縮。所以它們對紅外線幾乎透明。
+正是佔大氣不到 0.05\% 的 CO$_2$，以及水蒸氣、甲烷等「有辦法」振盪偶極矩的分子，掌握着地球的溫度。
+
+\begin{example}[CO$_2$ 的吸收波長與地球的熱輻射]
+(a) 把 CO$_2$ 的三個振動波數（1340、2349、\SI{667}{cm^{-1}}）換算成波長和頻率。
+(b) 地球表面溫度 \SI{288}{K}，求熱輻射最強的波長，並判斷哪一個模最能攔截地球的熱輻射。
+\begin{solution}
+\textbf{(a)} $\lambda = \frac{1}{\tilde{\nu}}$，$f = c\tilde{\nu}$（$c = \SI{2.998e10}{cm\,s^{-1}}$）：
+\begin{itemize}
+  \item 對稱伸縮 \SI{1340}{cm^{-1}}：$\lambda = \frac{1}{1340}\ \si{cm} \approx \SI{7.5}{\micro\metre}$，$f \approx \SI{4.0e13}{Hz}$（但不吸收紅外線）；
+  \item 反對稱伸縮 \SI{2349}{cm^{-1}}：$\lambda \approx \SI{4.26}{\micro\metre}$，$f \approx \SI{7.04e13}{Hz}$；
+  \item 彎曲 \SI{667}{cm^{-1}}：$\lambda \approx \SI{15.0}{\micro\metre}$，$f \approx \SI{2.00e13}{Hz}$。
+\end{itemize}
+（$\SI{1}{cm} = \SI{e4}{\micro\metre}$，所以 $\lambda$（\si{\micro\metre}）$= \frac{10000}{\tilde{\nu}}$。）
+
+\textbf{(b)} $\lambda_{\max} = \frac{2898}{288}\ \si{\micro\metre} \approx \SI{10.1}{\micro\metre}$。
+彎曲模的 \SI{15}{\micro\metre} 最接近地球熱輻射的高峰，而且在它附近地球的輻射非常強；\SI{4.26}{\micro\metre} 離高峰太遠。所以\textbf{彎曲模}是 CO$_2$ 溫室效應的主角。
+
+\textbf{解讀}：溫室效應的核心，是「分子的某個正則模頻率」與「地球熱輻射的頻率」吻合——又一次共振。
+如果 CO$_2$ 的彎曲模頻率高一倍，它對氣候的影響就會小得多。
+\end{solution}
+\end{example}
+
+\begin{history}[歷史小故事：丁達爾與溫室氣體]
+1859 年，愛爾蘭物理學家丁達爾（John Tyndall）在倫敦皇家研究院用一條長黃銅管裝滿各種氣體，量度它們吸收「暗熱」（紅外輻射）的能力。
+他驚訝地發現：佔空氣絕大部分的氮氣和氧氣幾乎完全透明，而含量極少的水蒸氣和二氧化碳卻強烈吸收。
+他寫道：水蒸氣對地球溫度的作用，就像一張蓋在植物上的毯子。
+（美國科學家尤妮絲$\cdot$富特（Eunice Foote）在 1856 年已用較簡單的裝置觀察到 CO$_2$ 令陽光下的空氣升溫更多。）
+當時沒有人知道為什麼；直到二十世紀，量子力學和本章的正則模理論才解釋清楚：只有能產生振盪偶極矩的振動模，才能與紅外光發生共振。
+\end{history}
+
+\subsection{水分子}
+
+H$_2$O 是彎曲的（兩條 O--H 鍵夾角約 $104.5^\circ$），有 $3 \times 3 - 6 = 3$ 個振動模（圖~\ref{fig:c3-h2o}）：
+對稱伸縮（\SI{3657}{cm^{-1}}，\SI{2.73}{\micro\metre}）、彎曲（\SI{1595}{cm^{-1}}，\SI{6.27}{\micro\metre}）、反對稱伸縮（\SI{3756}{cm^{-1}}，\SI{2.66}{\micro\metre}）。
+與 CO$_2$ 不同，水分子本身就是彎的，本來就有偶極矩；三個模振動時偶極矩都會改變，所以\textbf{三個模都吸收紅外線}。
+加上水分子的轉動也吸收大量紅外線，水蒸氣是大氣中吸收紅外線最多的氣體。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \def\water#1{%
+    \begin{scope}[shift={(#1,0)}]
+      \draw[thick, qmgray] (0,0.4) -- (-0.95,-0.35);
+      \draw[thick, qmgray] (0,0.4) -- (0.95,-0.35);
+      \fill[qmred!70] (0,0.4) circle (0.3); \node[white, font=\scriptsize\bfseries] at (0,0.4) {O};
+      \fill[qmblue!40] (-0.95,-0.35) circle (0.2); \node[font=\scriptsize\bfseries] at (-0.95,-0.35) {H};
+      \fill[qmblue!40] (0.95,-0.35) circle (0.2); \node[font=\scriptsize\bfseries] at (0.95,-0.35) {H};
+    \end{scope}}
+  \water{0}
+  \draw[->, qmblue, very thick] (-1.1,-0.47) -- (-1.55,-0.83);
+  \draw[->, qmblue, very thick] (1.1,-0.47) -- (1.55,-0.83);
+  \node[font=\small\bfseries] at (0,1.2) {\ding{172} 對稱伸縮};
+  \node[font=\scriptsize] at (0,-1.3) {\SI{3657}{cm^{-1}}（\SI{2.73}{\micro\metre}）};
+  \water{5.2}
+  \draw[->, qmblue, very thick] (4.2,-0.55) -- (4.75,-0.75);
+  \draw[->, qmblue, very thick] (6.2,-0.55) -- (5.65,-0.75);
+  \node[font=\small\bfseries] at (5.2,1.2) {\ding{173} 彎曲（剪式）};
+  \node[font=\scriptsize] at (5.2,-1.3) {\SI{1595}{cm^{-1}}（\SI{6.27}{\micro\metre}）};
+  \water{10.4}
+  \draw[->, qmblue, very thick] (9.3,-0.47) -- (8.85,-0.83);
+  \draw[->, qmblue, very thick] (11.3,-0.23) -- (11.75,0.13);
+  \node[font=\small\bfseries] at (10.4,1.2) {\ding{174} 反對稱伸縮};
+  \node[font=\scriptsize] at (10.4,-1.3) {\SI{3756}{cm^{-1}}（\SI{2.66}{\micro\metre}）};
+\end{tikzpicture}
+\caption{水分子的三個振動模。\ding{172} 兩個氫原子同時離開氧原子；\ding{173} 兩個氫原子像剪刀一樣開合；
+\ding{174} 一個氫原子離開時另一個靠近。三個模都改變偶極矩，都吸收紅外線（氧原子的小幅反向移動未畫出）。}
+\label{fig:c3-h2o}
+\end{figure}
+
+\begin{think}[常見誤解：「微波爐靠令水分子振動來加熱」]
+\textbf{不是。}水分子的振動模在紅外線（約 $10^{13}$--$10^{14}$ Hz），微波爐用的是 \SI{2.45}{GHz}（$\num{2.45e9}$ Hz），低了約一萬倍甚至更多。
+微波的電場令帶偶極矩的水分子\textbf{來回扭轉}，而液態水分子被鄰居緊緊牽制，扭轉時互相摩擦，把能量變成熱（這是一種有阻尼的受迫運動，第 2 章）。
+這也不是一個尖銳的共振：\SI{2.45}{GHz} 是考慮到微波能穿透食物多深、以及國際頻段分配而選的。
+\end{think}
+
+\subsection{晶格振動：預告聲子}
+
+一塊晶體中的原子排成整齊的三維陣列，每個原子被鄰居用化學鍵拉住——一個巨大的三維「串珠弦」。
+一粒 \SI{1}{cm^3} 的鋁有約 $\num{6e22}$ 個原子，因此有約 $3 \times \num{6e22} \approx \num{1.8e23}$ 個正則模。
+\S\ref{sec:c3-continuum} 的一維模型已經告訴我們它們的性質：
+\begin{itemize}
+  \item 長波長的模就是\textbf{聲波}：在固體中以數千 \si{\metre\per\second} 傳播（例題 3.16）；
+  \item 模的頻率有上限（約 $10^{13}$ Hz），對應波長只有兩個原子間距的「鋸齒」振動；
+  \item 晶體的\textbf{熱}，就是這 $10^{23}$ 個模被隨機地激發起來：溫度越高，每個模的平均能量越大（冊C）。
+\end{itemize}
+每一個正則模都是一個獨立的簡諧振子（\S\ref{sec:c3-modes} 的正則座標）。冊E 會看到，量子力學中簡諧振子的能量只能一份一份地增加，每份 $hf$。
+一個晶格振動模中的一份能量叫\kw{聲子}{phonon}——「聲音的粒子」，就像光的一份能量叫光子。
+愛因斯坦（1907）和德拜（1912）正是用「每個晶格振動模的能量只能一份一份地增加」這個想法（「聲子」這個名字要到 1930 年代才出現），
+解釋了為什麼固體在極低溫時的\textbf{熱容量}（令物體升高 \SI{1}{K} 所需的熱）會趨向零——這是早期量子論的一大勝利。
+
+\conceptcard{分子與晶格的振動模}{vibrational modes of molecules and crystals}
+{分子或晶體中的原子由化學鍵連成耦合振子，它們的小振動可以分解成正則模。
+ $N_{\text{原子}}$ 個原子的分子有 $3N_{\text{原子}} - 6$ 個振動模（直線形：$3N_{\text{原子}} - 5$）；晶體有約 $3N_{\text{原子}}$ 個。}
+{CO$_2$：4 個模（1340、2349、\SI{667}{cm^{-1}} 兩個）；H$_2$O：3 個模；一塊 \SI{1}{cm^3} 的鋁：約 $10^{23}$ 個模，頻率由接近零到約 \SI{10}{THz}。}
+{紅外光譜：用吸收頻率辨認分子（化學分析、藥物檢測、機場爆炸品檢查、遙測大氣成分）；
+ 氣候科學（溫室氣體）；固體的熱容量與導熱；拉曼光譜（用可見光檢測不吸收紅外線的模，例如 CO$_2$ 的對稱伸縮）。}
+{一個由彈簧和小球砌成的模型：每個分子像一件「樂器」，有自己的一組「音符」（正則模頻率）；
+ 紅外光譜就是聽分子「唱歌」，每種分子唱的「和弦」都不同，就像每個人的指紋。}
+
+\subsection{建築物的振動模}
+
+一座高樓可以粗略地看成一串「珠子」：每層樓板是一顆質量很大的珠子，柱和牆是連接上下層的「彈簧」（它們抵抗樓層之間的\textbf{側向}錯動）。
+底部固定在地面，頂部自由。這樣一座 $N$ 層的樓有 $N$ 個側向擺動的正則模（每個方向），形狀與串珠弦相似：
+第一個模整座樓向同一邊彎，第二個模上下兩段反向，有一個「節點」，如此類推（圖~\ref{fig:c3-building}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \foreach \sx/\n/\lab in {0/0/{靜止}, 3.4/1/{\ding{172} 第一模}, 6.8/2/{\ding{173} 第二模}, 10.2/3/{\ding{174} 第三模}} {
+    \begin{scope}[xshift=\sx cm]
+      \fill[pattern=north east lines, pattern color=qmgray] (-0.4,-0.25) rectangle (1.6,0);
+      \draw[thick] (-0.4,0) -- (1.6,0);
+      \foreach \f in {0,...,5} {
+        \pgfmathsetmacro{\u}{\f/5}
+        \pgfmathsetmacro{\dx}{\n==0 ? 0 : 0.55*sin(deg((2*\n-1)*pi*\u/2))}
+        \coordinate (P\f) at ({\dx},{0.75*\f});
+        \coordinate (Q\f) at ({1.2+\dx},{0.75*\f});
+      }
+      \foreach \f [evaluate=\f as \g using int(\f+1)] in {0,...,4} {
+        \draw[qmblue, thick] (P\f) -- (P\g);
+        \draw[qmblue, thick] (Q\f) -- (Q\g);
+      }
+      \foreach \f in {1,...,5} \draw[qmorange!80!black, very thick] (P\f) -- (Q\f);
+      \node[font=\small, anchor=north] at (0.6,-0.35) {\lab};
+      \ifnum\n>0 \draw[qmred, dashed] (0.6,0) -- (0.6,3.85); \fi
+    \end{scope}}
+\end{tikzpicture}
+\caption{一座五層樓房（樓板為橙色）的前三個側向擺動模，樓層位移已誇大。紅色虛線是靜止時的中心線。
+\ding{172} 第一模：整座樓向同一邊彎，頂層擺得最遠；\ding{173} 第二模：下半段向右時上半段向左（有一個節點）；
+\ding{174} 第三模：兩個節點。與串珠弦一樣，節點越多，頻率越高。}
+\label{fig:c3-building}
+\end{figure}
+
+工程師的經驗法則：一座 $N_{\text{層}}$ 層的樓，第一模的週期約為 $T_1 \approx 0.1 \times N_{\text{層}}$ 秒。
+一座 10 層的樓約 \SI{1}{s}，一座 100 層的摩天大樓約 \SI{10}{s}（實際數值因結構而異）。
+如果地震或強風的主要週期與某個模的週期接近，就會發生第 2 章的共振。
+1985 年墨西哥城大地震中，城市建在古湖床的軟泥上，地面以約 \SI{2}{s} 的週期劇烈搖晃；
+倒塌最嚴重的大多是 6 至 15 層的樓房——它們的第一模週期正好在 1 至 \SI{2}{s} 附近。
+
+\paragraph{調諧質量阻尼器：用耦合對付共振。}
+台北 101 大樓的 87 至 92 樓之間，懸掛着一個約 660 公噸的巨大鋼球。它是一個\kw{調諧質量阻尼器}{tuned mass damper}：
+一個擺長經過調校、使它單獨擺動的頻率\textbf{等於}大樓第一模頻率的大擺，並配有油壓阻尼器。
+從本章的角度看，大樓（第一模）和鋼球是\textbf{兩個頻率相同的耦合振子}：
+\begin{itemize}
+  \item 由 \S\ref{sec:c3-modes}，兩個頻率相同的振子一旦耦合，頻率就\textbf{分裂}成兩個，一高一低，原來的共振頻率上反而沒有模了；
+  \item 由 \S\ref{sec:c3-superpose}，大樓被風吹動時，能量會迅速轉移到鋼球（就像擺 1 把能量交給擺 2），再被鋼球的阻尼器消耗成熱。
+\end{itemize}
+
+\begin{example}[調諧質量阻尼器的頻率分裂]
+把大樓的第一模看成一個質量 $M$、彈簧 $K$ 的振子（$\omega_0 = \sqrt{\frac{K}{M}}$），阻尼器看成一個質量 $m = 0.02M$、彈簧 $k_{\mathrm{s}}$ 的振子，
+彈簧一端連住阻尼器、另一端連住大樓；調校使 $\sqrt{\frac{k_{\mathrm{s}}}{m}} = \omega_0$。忽略阻尼，求耦合後兩個模的頻率。
+若 $f_0 = \frac{\omega_0}{2\pi} = \SI{0.15}{Hz}$，兩個模的頻率各是多少？
+\begin{solution}
+設大樓位移 $x_1$、阻尼器位移 $x_2$。運動方程：
+$M\ddot{x}_1 = -Kx_1 - k_{\mathrm{s}}(x_1 - x_2)$，$m\ddot{x}_2 = -k_{\mathrm{s}}(x_2 - x_1)$。
+用矩陣法：$M_{\text{矩陣}} = \begin{pmatrix} M & 0 \\ 0 & m \end{pmatrix}$，$K_{\text{矩陣}} = \begin{pmatrix} K + k_{\mathrm{s}} & -k_{\mathrm{s}} \\ -k_{\mathrm{s}} & k_{\mathrm{s}} \end{pmatrix}$。
+
+記質量比 $\epsilon = \frac{m}{M} = 0.02$，$u = \frac{\omega^2}{\omega_0^2}$。由調校條件 $k_{\mathrm{s}} = m\omega_0^2 = \epsilon M\omega_0^2$，而 $K = M\omega_0^2$。
+行列式 $\det(K_{\text{矩陣}} - \omega^2 M_{\text{矩陣}}) = 0$ 的每一項都有 $M^2\omega_0^4$，約去後：
+\begin{gather*}
+  (1 + \epsilon - u)\,\epsilon\,(1 - u) - \epsilon^2 = 0
+  \quad\Longrightarrow\quad
+  (1 + \epsilon - u)(1 - u) - \epsilon = 0 \\
+  \Longrightarrow\quad
+  u^2 - (2 + \epsilon)u + 1 = 0 .
+\end{gather*}
+二次方程公式：$u = 1 + \frac{\epsilon}{2} \pm \sqrt{\epsilon + \frac{\epsilon^2}{4}}$。代入 $\epsilon = 0.02$：
+$\sqrt{0.02 + 0.0001} = \sqrt{0.0201} \approx 0.1418$，所以 $u \approx 1.01 \pm 0.1418$，即 $u_1 \approx 0.868$、$u_2 \approx 1.152$。
+$\frac{\omega}{\omega_0} = \sqrt{u}$：$0.932$ 和 $1.073$。
+
+$f_0 = \SI{0.15}{Hz}$ 時，兩個模的頻率是 $0.932 \times 0.15 \approx \SI{0.140}{Hz}$ 和 $1.073 \times 0.15 \approx \SI{0.161}{Hz}$。
+
+\textbf{解讀}：只加了 2\% 的質量，原本的單一共振頻率 \SI{0.150}{Hz} 就被「劈開」成相差約 14\% 的兩個頻率，
+中間原來最危險的頻率上\textbf{沒有}模。即使風正好以 \SI{0.150}{Hz} 推大樓，也不會引起大樓的強烈共振；
+再加上阻尼器消耗能量，大樓在強風中的擺幅可以明顯減少（實際減幅視設計而定，常見的是三成到五成）。
+\end{solution}
+\end{example}
+
+\subsection{耦合 LC 電路}
+
+第 1 章說過，LC 電路是一個振子：電感 $L$ 扮演質量（慣性），電容的倒數 $\frac{1}{C}$ 扮演彈簧常數，電荷 $q$ 扮演位移。
+把兩個相同的 LC 電路共用一個「耦合電容」$C_{\mathrm{c}}$（圖~\ref{fig:c3-lc}），每個迴路的電壓方程是（冊D 會詳細推導）：
+\begin{equation}
+  L\ddot{q}_1 = -\frac{q_1}{C} - \frac{q_1 - q_2}{C_{\mathrm{c}}}, \qquad
+  L\ddot{q}_2 = -\frac{q_2}{C} - \frac{q_2 - q_1}{C_{\mathrm{c}}}.
+  \label{eq:c3-lc}
+\end{equation}
+\begin{symlist}
+  q_1,\ q_2 & 兩個迴路的電荷（\si{C}，庫侖）；耦合電容上的電荷是 $q_1 - q_2$ \\
+  L & 每個迴路的電感（\si{H}，亨利），對應質量 $m$ \\
+  \frac{1}{C} & 每個迴路自己的電容的倒數（\si{\per\farad}），對應兩旁的彈簧 $k$ \\
+  \frac{1}{C_{\mathrm{c}}} & 耦合電容的倒數，對應耦合彈簧 $k_{\mathrm{c}}$
+\end{symlist}
+與式~\eqref{eq:c3-eom1-a}、\eqref{eq:c3-eom2-a} 逐項對照：$m \to L$，$k \to \frac{1}{C}$，$k_{\mathrm{c}} \to \frac{1}{C_{\mathrm{c}}}$。所以不用重新計算，直接由式~\eqref{eq:c3-wplus}、\eqref{eq:c3-wminus}：
+\begin{equation}
+  \omega_{\text{同}} = \frac{1}{\sqrt{LC}}, \qquad
+  \omega_{\text{反}} = \sqrt{\frac{1}{L}\left(\frac{1}{C} + \frac{2}{C_{\mathrm{c}}}\right)}.
+  \label{eq:c3-lc-modes}
+\end{equation}
+\begin{symlist}
+  \omega_{\text{同}} & 兩個迴路電荷同步振盪的模（\si{\radian\per\second}）：耦合電容上沒有電荷 \\
+  \omega_{\text{反}} & 兩個迴路電荷反向振盪的模（\si{\radian\per\second}）：耦合電容充放電最厲害
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, thick]
+  % 左迴路
+  \draw (0,0) -- (0,2.4) -- (3,2.4) -- (3,0) -- cycle;
+  \draw[fill=white, draw=white] (-0.2,0.8) rectangle (0.2,1.6);
+  \draw (-0.3,1.1) -- (0.3,1.1); \draw (-0.3,1.3) -- (0.3,1.3);
+  \draw (0,0.8) -- (0,1.1); \draw (0,1.3) -- (0,1.6);
+  \node[anchor=east] at (-0.35,1.2) {$C$};
+  \draw[fill=white, draw=white] (0.9,2.2) rectangle (2.1,2.6);
+  \draw[decorate, decoration={coil, aspect=0.6, segment length=2mm, amplitude=2mm}] (0.9,2.4) -- (2.1,2.4);
+  \node[anchor=south] at (1.5,2.65) {$L$};
+  % 中間耦合電容
+  \draw[fill=white, draw=white] (2.8,0.8) rectangle (3.2,1.6);
+  \draw (2.7,1.1) -- (3.3,1.1); \draw (2.7,1.3) -- (3.3,1.3);
+  \draw (3,0.8) -- (3,1.1); \draw (3,1.3) -- (3,1.6);
+  \node[anchor=west, qmred] at (3.35,1.2) {$C_{\mathrm{c}}$};
+  % 右迴路
+  \draw (3,2.4) -- (6,2.4) -- (6,0) -- (3,0);
+  \draw[fill=white, draw=white] (5.8,0.8) rectangle (6.2,1.6);
+  \draw (5.7,1.1) -- (6.3,1.1); \draw (5.7,1.3) -- (6.3,1.3);
+  \draw (6,0.8) -- (6,1.1); \draw (6,1.3) -- (6,1.6);
+  \node[anchor=west] at (6.35,1.2) {$C$};
+  \draw[fill=white, draw=white] (3.9,2.2) rectangle (5.1,2.6);
+  \draw[decorate, decoration={coil, aspect=0.6, segment length=2mm, amplitude=2mm}] (3.9,2.4) -- (5.1,2.4);
+  \node[anchor=south] at (4.5,2.65) {$L$};
+  \node[font=\small, qmblue] at (1.5,1.2) {$q_1$ 迴路};
+  \node[font=\small, qmblue] at (4.75,1.2) {$q_2$ 迴路};
+  % 響應曲線
+  \begin{scope}[xshift=7.8cm, yshift=-0.3cm]
+  \begin{axis}[width=7.4cm, height=4.6cm, axis lines=left, xmin=0.8, xmax=1.35, ymin=0, ymax=0.85,
+    xlabel={驅動頻率 $\frac{\omega}{\omega_{\text{同}}}$}, ylabel={響應}, xtick={0.9,1,1.1,1.2,1.3}, ytick=\empty,
+    xlabel style={font=\small}, ylabel style={font=\small}, clip=false]
+    \addplot[qmblue, very thick, domain=0.8:1.35, samples=300]
+      {0.5/sqrt((1-x^2)^2+(0.02*x)^2)*0.02 + 0.5/sqrt((1.2-x^2)^2+(0.022*x)^2)*0.022};
+    \node[qmred, font=\scriptsize] at (axis cs:0.985,0.72) {\ding{172} $\omega_{\text{同}}$};
+    \node[qmred, font=\scriptsize] at (axis cs:1.11,0.72) {\ding{173} $\omega_{\text{反}}$};
+  \end{axis}
+  \end{scope}
+\end{tikzpicture}
+\caption{左：兩個相同的 LC 電路共用一個耦合電容 $C_{\mathrm{c}}$。右：用一個可變頻率的訊號驅動這個電路時，響應曲線有兩個共振峰
+\ding{172} 和 \ding{173}，分別對應同相模和反相模（示意，含少量電阻）。兩峰之間的距離由耦合強度決定。}
+\label{fig:c3-lc}
+\end{figure}
+
+\paragraph{為什麼收音機要用耦合電路？}
+單一個 LC 電路的共振峰又尖又窄（第 2 章），只要電台頻率稍為偏離就收得很弱。
+把兩個 LC 電路適度耦合，兩個共振峰靠在一起，合起來形成一個頂部\textbf{較平、較寬}、兩旁卻陡峭下降的「通帶」：
+在通帶內的頻率都能順利通過，通帶外的頻率被有效阻擋。這種\kw{帶通濾波器}{band-pass filter}用於收音機的中頻變壓器、手機的射頻前端等。
+無線充電（例如手機的 Qi 充電板）則是兩個調到同一頻率的 LC 線圈電路，通過磁場耦合：能量由發射線圈流向接收線圈，
+正是 \S\ref{sec:c3-superpose} 中耦合擺的「能量轉移」。
+
+\begin{example}[耦合調諧電路]
+兩個相同的 LC 電路，$L = \SI{10}{\micro\henry}$，$C = \SI{1.0}{nF}$，共用一個耦合電容 $C_{\mathrm{c}} = \SI{10}{nF}$。求兩個模的頻率。
+\begin{solution}
+換單位：$L = \SI{1.0e-5}{H}$，$C = \SI{1.0e-9}{F}$，$C_{\mathrm{c}} = \SI{1.0e-8}{F}$。
+
+$\omega_{\text{同}} = \frac{1}{\sqrt{LC}} = \frac{1}{\sqrt{\num{1.0e-5} \times \num{1.0e-9}}}\ \si{\radian\per\second} = \frac{1}{\num{1.0e-7}}\ \si{\radian\per\second} = \SI{1.0e7}{\radian\per\second}$，
+$f_{\text{同}} = \frac{\num{1.0e7}}{2\pi}\ \si{Hz} \approx \SI{1.59}{MHz}$。
+
+$\frac{1}{C} + \frac{2}{C_{\mathrm{c}}} = \num{1.0e9} + \num{2.0e8} = \SI{1.2e9}{\per\farad}$；
+$\omega_{\text{反}} = \sqrt{\frac{\num{1.2e9}}{\num{1.0e-5}}}\ \si{\radian\per\second} = \sqrt{\num{1.2e14}}\ \si{\radian\per\second} \approx \SI{1.095e7}{\radian\per\second}$，$f_{\text{反}} \approx \SI{1.74}{MHz}$。
+
+\textbf{解讀}：兩個頻率都在中波（AM）廣播頻段（約 \SI{0.53}{MHz} 至 \SI{1.7}{MHz}）的高端附近，相差約 \SI{150}{kHz}。
+耦合電容越大（$\frac{1}{C_{\mathrm{c}}}$ 越小，耦合越弱），兩峰越靠近；設計者調節 $C_{\mathrm{c}}$，就能控制通帶的寬度。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「CO$_2$ 是溫室氣體，因為它比較重或比較多」]
+\textbf{都不是。}CO$_2$ 在大氣中只佔不到 0.05\%，N$_2$ 和 O$_2$ 佔 99\%。關鍵是\textbf{振動模的對稱性}：
+CO$_2$ 的彎曲模和反對稱伸縮模能產生振盪的偶極矩，而 N$_2$、O$_2$ 的唯一振動模不能。再加上彎曲模的頻率剛好對準地球熱輻射的高峰。
+\end{think}
+
+\begin{think}[常見誤解二：「溫室氣體把熱『反射』回地面」]
+\textbf{不準確。}溫室氣體是\textbf{吸收}紅外線（激發某個振動模），然後通過碰撞把能量分給周圍空氣，或者向\textbf{四面八方}重新發射。
+其中一部分向下射回地面。這與鏡子的反射完全不同：它是一個「共振吸收、再發射」的過程。
+\end{think}
+
+\begin{think}[常見誤解三：「調諧質量阻尼器靠它的重量把大樓『壓』住」]
+\textbf{不是。}660 公噸只是台北 101 總質量的極小部分。它的作用靠的是\textbf{頻率調校}和\textbf{耦合}：
+與大樓第一模頻率相同，令共振頻率分裂，並把大樓的振動能量「吸」過來再用阻尼器消耗。頻率調錯了，再重也沒有用。
+\end{think}
+
+\begin{physmeaning}[物理意義：正則模無處不在]
+\textbf{1. 同一套數學，不同的尺度。}本節的例子在尺寸上跨越了約十二個數量級、在頻率上跨越了約十四個數量級：分子（$10^{-10}$ m，$10^{13}$ Hz）、晶體、電路（MHz）、大樓（$10^2$ m，0.1 Hz）。
+每一個都是「耦合振子 $\to$ 正則模 $\to$ 共振」的故事。
+
+\textbf{2. 對稱性決定誰能與外界交換能量。}CO$_2$ 的對稱伸縮模不吸收紅外線，是因為它的對稱性；N$_2$ 對紅外線透明，也是因為對稱性。
+在量子力學中，這種由對稱性決定的「允許」與「禁止」叫\textbf{選擇定則}（冊E）。
+
+\textbf{3. 耦合既是問題，也是解決方法。}耦合令能量在各部分之間流動：溫室氣體把地面的熱「留住」；
+調諧質量阻尼器則利用同樣的原理，把大樓的振動能量「引走」。
+
+\textbf{科技應用：}紅外光譜儀與氣體感測器（酒精測試儀、二氧化碳濃度計）、衛星遙測大氣、抗震和抗風設計、濾波器與無線充電、
+以及量子電腦中耦合的超導量子位元（它們的「拍」和「頻率分裂」與本章的耦合擺完全同構）。
+\end{physmeaning}
+
+\begin{simplebox}
+分子就是用「化學鍵彈簧」連起來的小球，所以有正則模。CO$_2$ 有一個「彎曲」的模，頻率剛好對準地球發出的熱輻射，
+而且彎曲時正負電荷會分開，光能「推得動」它——所以它吸收地球的熱，造成溫室效應。N$_2$ 和 O$_2$ 太對稱，推不動，所以不吸收。
+同樣的道理用在晶體（聲波與熱）、大樓（地震時的擺動，用一個調好頻率的大擺去吸走振動）和電路（兩個調諧電路組成濾波器）。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 分子振動模數目：$3N_{\text{原子}} - 6$（直線形 $3N_{\text{原子}} - 5$）。CO$_2$：對稱伸縮 $\sqrt{\frac{k_{\mathrm{s}}}{m_{\mathrm{O}}}}$、反對稱伸縮 $\sqrt{\frac{k_{\mathrm{s}}}{m_{\mathrm{O}}}\left(1 + \frac{2m_{\mathrm{O}}}{m_{\mathrm{C}}}\right)}$、兩個彎曲模。
+  \item 只有令偶極矩振盪的模才吸收紅外線。CO$_2$ 的彎曲模（\SI{15}{\micro\metre}）對準地球熱輻射，是溫室效應的主角；N$_2$、O$_2$ 不吸收。
+  \item 晶體有約 $3N_{\text{原子}}$ 個模；長波模是聲波；量子化後是聲子（冊E）。
+  \item 大樓的振動模；調諧質量阻尼器令共振頻率分裂：$\frac{\omega^2}{\omega_0^2} = 1 + \frac{\epsilon}{2} \pm \sqrt{\epsilon + \frac{\epsilon^2}{4}}$。
+  \item 耦合 LC 電路：$m \to L$、$k \to \frac{1}{C}$；兩個共振峰，用作帶通濾波器。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c3-summary}
+% ------------------------------------------------------------
+
+本章回答了「互相連接的振子怎樣一起振動」這個問題，並由此走到了波的門口：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{5.4cm} >{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+問題 & 概念 & 關鍵公式／方法 & 要記住的重點 \\
+\midrule
+兩個振子連起來會怎樣？ & 耦合、自由度 & $m\ddot{x}_1 = -(k + k_{\mathrm{c}})x_1 + k_{\mathrm{c}}x_2$（及對調） & 中間彈簧只看位移之差 $x_2 - x_1$ \\
+有沒有簡單的動法？ & 正則模、正則座標 & 和與差：$\omega_{\text{同}} = \sqrt{\frac{k}{m}}$，$\omega_{\text{反}} = \sqrt{\frac{k + 2k_{\mathrm{c}}}{m}}$ & 所有部分同頻、同時歸零、比例固定 \\
+猜不到形狀時？ & 矩陣、行列式、特徵值 & $M\ddot{\vec{x}} = -K\vec{x}$；$\det(K - \omega^2M) = 0$ & 形狀是特徵向量；$\omega^2$ 是特徵值 \\
+一般的運動？ & 疊加原理、拍 & 分解 $\to$ 各自振動 $\to$ 相加；$t_{\text{換}} = \frac{\pi}{\Delta\omega}$ & 能量轉移就是兩個模的拍 \\
+$N$ 個振子？ & 串珠弦、節點 & $y_j \propto \sin\frac{jn\pi}{N+1}$，$\omega_n = 2\omega_0\sin\frac{n\pi}{2(N+1)}$ & $N$ 個模；形狀是正弦；上限 $2\omega_0$ \\
+$N \to \infty$？ & 色散關係、波速 & $\omega = 2\omega_0\sin\frac{ka}{2} \approx vk$，$v = \sqrt{\frac{F_{\mathrm{T}}}{\mu}}$ & 波 = 耦合振子的集體運動 \\
+真實世界？ & 分子、晶體、大樓、電路 & CO$_2$：$\omega_{\text{對稱}} = \sqrt{\frac{k_{\mathrm{s}}}{m_{\mathrm{O}}}}$，$\omega_{\text{反對稱}} = \omega_{\text{對稱}}\sqrt{1 + \frac{2m_{\mathrm{O}}}{m_{\mathrm{C}}}}$ & 偶極矩振盪的模才吸收紅外線 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+名稱 & 公式 \\
+\midrule
+兩個相同振子的運動方程 & $m\ddot{x}_1 = -(k + k_{\mathrm{c}})x_1 + k_{\mathrm{c}}x_2$，$m\ddot{x}_2 = k_{\mathrm{c}}x_1 - (k + k_{\mathrm{c}})x_2$ \\
+同相模、反相模 & $(1,1)$：$\omega_{\text{同}} = \sqrt{\frac{k}{m}}$；$(1,-1)$：$\omega_{\text{反}} = \sqrt{\frac{k + 2k_{\mathrm{c}}}{m}}$ \\
+耦合擺 & $k \to \frac{mg}{L}$：$\omega_{\text{同}} = \sqrt{\frac{g}{L}}$，$\omega_{\text{反}} = \sqrt{\frac{g}{L} + \frac{2k_{\mathrm{c}}}{m}}$ \\
+弱耦合的頻率分裂 & $\Delta\omega \approx \omega_0\frac{k_{\mathrm{c}}}{k}$ \\
+矩陣形式、特徵值問題 & $M\ddot{\vec{x}} = -K\vec{x}$；$K\vec{a} = \omega^2 M\vec{a}$；$\det(K - \omega^2 M) = 0$ \\
+$2 \times 2$ 行列式 & $\det\begin{pmatrix} p & q \\ r & s \end{pmatrix} = ps - qr$（左上乘右下，減右上乘左下） \\
+只推一個擺 & $x_1 = A\cos\frac{\Delta\omega t}{2}\cos\bar{\omega}t$，$x_2 = A\sin\frac{\Delta\omega t}{2}\sin\bar{\omega}t$；$t_{\text{換}} = \frac{\pi}{\Delta\omega}$ \\
+串珠弦 & $m\ddot{y}_j = \frac{F_{\mathrm{T}}}{a}(y_{j+1} - 2y_j + y_{j-1})$；$\omega_0^2 = \frac{F_{\mathrm{T}}}{ma}$ \\
+串珠弦的正則模 & $y_j^{(n)} \propto \sin\frac{jn\pi}{N+1}$，$\omega_n = 2\omega_0\sin\frac{n\pi}{2(N+1)}$，$n = 1, \dots, N$ \\
+連續弦 & $\omega_n = \frac{n\pi}{L}\sqrt{\frac{F_{\mathrm{T}}}{\mu}}$，$f_n = \frac{n}{2L}\sqrt{\frac{F_{\mathrm{T}}}{\mu}}$ \\
+色散關係、長波極限 & $\omega = 2\omega_0\sin\frac{ka}{2}$；$\omega \approx vk$，$v = a\omega_0 = \sqrt{\frac{F_{\mathrm{T}}}{\mu}}$ \\
+調諧質量阻尼器 & $\frac{\omega^2}{\omega_0^2} = 1 + \frac{\epsilon}{2} \pm \sqrt{\epsilon + \frac{\epsilon^2}{4}}$，$\epsilon = \frac{m}{M}$ \\
+耦合 LC 電路 & $\omega_{\text{同}} = \frac{1}{\sqrt{LC}}$，$\omega_{\text{反}} = \sqrt{\frac{1}{L}\left(\frac{1}{C} + \frac{2}{C_{\mathrm{c}}}\right)}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要常數與數據}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.4cm} >{\raggedright\arraybackslash}p{7.6cm}@{}}
+\toprule
+名稱 & 數值 \\
+\midrule
+三條相同彈簧：兩個模的頻率比 & $\sqrt{3} \approx 1.73$ \\
+質量 $m$、$2m$（三條相同彈簧） & $\omega^2 = \frac{3 \mp \sqrt{3}}{2}\frac{k}{m}$；$\frac{\omega}{\omega_0} \approx 0.796$、$1.538$ \\
+$N = 3$ 串珠弦 & $\frac{\omega_n}{\omega_0} = 0.765$、$1.414$、$1.848$ \\
+$N = 5$ 串珠弦 & $\frac{\omega_n}{\omega_0} = 0.518$、$1.000$、$1.414$、$1.732$、$1.932$ \\
+CO$_2$ 振動波數 & 對稱伸縮約 \SI{1340}{cm^{-1}}（不吸收紅外）；反對稱 \SI{2349}{cm^{-1}}（\SI{4.26}{\micro\metre}）；彎曲 \SI{667}{cm^{-1}}（\SI{15.0}{\micro\metre}） \\
+H$_2$O 振動波數 & \SI{3657}{cm^{-1}}、\SI{1595}{cm^{-1}}、\SI{3756}{cm^{-1}} \\
+C=O 鍵的等效彈簧常數 & 約 \SI{1.4e3}{\newton\per\metre} \\
+地球熱輻射的峰值波長 & 約 \SI{10}{\micro\metre}（\SI{288}{K}） \\
+晶格振動的最高頻率 & 約 $10^{12}$--$10^{13}$ Hz \\
+原子質量單位 & $1\,\mathrm{u} = \SI{1.6605e-27}{kg}$ \\
+光速（光譜換算用） & $c = \SI{2.998e10}{cm\,s^{-1}}$；$f = c\tilde{\nu}$，$\lambda = \frac{1}{\tilde{\nu}}$ \\
+高樓第一模週期（經驗） & $T_1 \approx 0.1 \times N_{\text{層}}$ 秒 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+耦合振子（coupled oscillators）・耦合（coupling）・耦合彈簧（coupling spring）・耦合強度（coupling strength）・
+弱耦合（weak coupling）・強耦合（strong coupling）・耦合方程（coupled equations）・自由度（degrees of freedom）・
+牛頓記號（Newton's dot notation）・包絡（envelope）・
+正則模（normal mode）・簡正模（normal mode）・本徵模（eigenmode）・同相模（in-phase mode）・反相模（out-of-phase mode）・
+模頻率（mode frequency）・正則頻率（normal frequency）・模的形狀（mode shape）・正則座標（normal coordinates）・
+簡併（degenerate）・頻率分裂（frequency splitting）・模態分析（modal analysis）・
+列向量（column vector）・分量（component）・矩陣（matrix）・行（row）・列（column）・對角矩陣（diagonal matrix）・
+單位矩陣（identity matrix）・質量矩陣（mass matrix）・剛度矩陣（stiffness matrix）・對稱矩陣（symmetric matrix）・
+特徵值（eigenvalue）・特徵向量（eigenvector）・特徵值問題（eigenvalue problem）・行列式（determinant）・
+特徵方程（characteristic equation）・
+線性方程（linear equation）・疊加原理（superposition principle）・通解（general solution）・拍（beats）・拍頻（beat frequency）・
+能量轉移時間（energy transfer time）・失諧（detuning）・威伯福斯擺（Wilberforce pendulum）・扭轉常數（torsion constant）・
+串珠弦（beaded string）・最近鄰耦合（nearest-neighbour coupling）・節點（node）・混疊（aliasing）・
+線密度（linear density）・極限（limit）・諧波（harmonics）・波數（wave number）・波長（wavelength）・
+色散關係（dispersion relation）・無色散（non-dispersive）・有色散（dispersive）・波速（wave speed）・相速度（phase velocity）・
+曲率（curvature）・波動方程（wave equation）・
+電偶極矩（electric dipole moment）・聲子（phonon）・調諧質量阻尼器（tuned mass damper）・帶通濾波器（band-pass filter）
+\par}
+
+\begin{keyidea}[通往後續各章與各冊]
+\begin{itemize}
+  \item \textbf{波動方程與行波} $\to$ 第 4 章：本章用串珠弦的極限「預告」了弦上的波速 $v = \sqrt{\frac{F_{\mathrm{T}}}{\mu}}$ 和波動方程；
+        第 4 章會直接從連續的弦出發推導它們，並研究波形 $f(x - vt)$ 怎樣整體平移。
+  \item \textbf{駐波與諧波} $\to$ 第 5 章：串珠弦的正則模在 $N \to \infty$ 時變成弦上的駐波，頻率 $f_n = nf_1$；傅立葉分析是「任何運動都是正則模的疊加」的無限版本。
+  \item \textbf{色散與群速度} $\to$ 第 8 章：振子鏈的 $\omega = 2\omega_0\sin\frac{ka}{2}$ 是色散關係的第一個例子。
+  \item \textbf{矩陣與特徵值} $\to$ 冊A 第 13--15 章（完整的線性代數）；冊E 第 6、7 章：量子力學中能階是矩陣的特徵值。
+  \item \textbf{聲子與分子光譜} $\to$ 冊E：每個正則模是一個量子諧振子，能量一份一份地增加；聲子、紅外光譜、固體熱容量（冊C）。
+  \item \textbf{耦合電路與電磁波} $\to$ 冊D：LC 電路、傳輸線（無數個耦合 LC 單元）與電磁波。
+\end{itemize}
+\end{keyidea}
+
+\subsection*{下一章預告}
+
+本章最後，我們讓無數個振子排成一條連續的弦，看到振動變成了\textbf{波}：每個振子只在原地振動，但振動的\textbf{形狀}以速度 $v = \sqrt{\frac{F_{\mathrm{T}}}{\mu}}$ 向前傳播。
+第 4 章將不再「數珠子」，而是直接對一小段連續的繩子用牛頓第二定律，推導出\textbf{波動方程}；
+我們會學習怎樣用 $y(x,t) = f(x - vt)$ 描述一個整體平移的波形，區分橫波與縱波，
+認識正弦波的波長、週期、波數與角頻率，並求出繩子、固體、液體、氣體中的波速——從人浪到海嘯，從結他弦到地震波。
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c3-problems}
+% ------------------------------------------------------------
+
+除特別說明外，取 $g = \SI{9.8}{\metre\per\second\squared}$，忽略摩擦與阻尼，所有振動都是小振幅。
+題目標示：\textbf{（計算）}、\textbf{（概念）}、\textbf{（證明）}。
+
+\begin{enumerate}[label=\textbf{3.\arabic*}, leftmargin=3.2em]
+  \item \textbf{（概念：能量完全轉移的條件）}兩個用軟彈簧連起來的單擺，一樣長時只推一個，能量會\textbf{完全}轉移到另一個；
+        若兩個擺長度明顯不同，就只能轉移一部分。用本章的概念（正則模、拍、共振）解釋原因，並給一個生活類比。
+  \item \textbf{（計算：兩個模的頻率）}兩部各 \SI{0.50}{kg} 的小車放在無摩擦的軌道上，兩旁各用 $k = \SI{200}{\newton\per\metre}$ 的彈簧連到牆，
+        中間用 $k_{\mathrm{c}} = \SI{50}{\newton\per\metre}$ 的彈簧相連。求兩個正則模的角頻率、頻率和週期，並描述每個模的形狀。
+  \item \textbf{（計算：耦合擺的能量轉移）}兩個相同的單擺，擺長 \SI{1.00}{m}，擺錘 \SI{0.30}{kg}，擺錘之間用 $k_{\mathrm{c}} = \SI{0.15}{\newton\per\metre}$ 的軟彈簧相連。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求兩個正則模的角頻率。
+      \item 只拉開擺 1 後放手，多久之後擺 1 第一次幾乎停下？在這段時間內擺大約擺了多少次？
+      \item 用弱耦合近似式估算頻率分裂，與 (a) 的準確值比較。
+    \end{enumerate}
+  \item \textbf{（計算：由初始條件求運動）}用習題 3.2 的系統。把左車拉到 $x_1 = \SI{4.0}{cm}$、右車推到 $x_2 = \SI{-2.0}{cm}$，同時由靜止放手。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求兩個正則模的振幅，寫出 $x_1(t)$ 和 $x_2(t)$。
+      \item 求每個模的能量，並驗證兩者之和等於放手時系統儲存的總位能。
+    \end{enumerate}
+  \item \textbf{（證明：沒有牆的兩部車）}兩部小車只用一條彈簧 $k$ 相連，沒有連到牆（像一個雙原子分子）。
+    \begin{enumerate}[label=(\alph*)]
+      \item 兩車質量都是 $m$。用和與差座標證明：一個模的頻率是零，另一個是 $\sqrt{\frac{2k}{m}}$。說明頻率為零的「模」是什麼運動。
+      \item 兩車質量分別是 $m_1$ 和 $m_2$。用行列式證明非零的模頻率是 $\omega = \sqrt{k\left(\frac{1}{m_1} + \frac{1}{m_2}\right)}$。
+      \item 若 $m = \SI{0.20}{kg}$、$k = \SI{80}{\newton\per\metre}$（兩車相同），求非零模的角頻率。
+    \end{enumerate}
+  \item \textbf{（計算：矩陣熱身）}設 $A = \begin{pmatrix} 4 & -2 \\ -2 & 1 \end{pmatrix}$，$B = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 計算 $A\begin{pmatrix} 1 \\ 2 \end{pmatrix}$、$A\begin{pmatrix} 2 \\ -1 \end{pmatrix}$、$B\begin{pmatrix} 1 \\ -1 \end{pmatrix}$。
+      \item 計算 $\det A$ 和 $\det B$。
+      \item 由 (a)、(b) 的結果，寫出 $A$ 的兩個特徵值和特徵向量。
+    \end{enumerate}
+  \item \textbf{（計算：求特徵值與特徵向量）}求矩陣 $\begin{pmatrix} 5 & -2 \\ -2 & 2 \end{pmatrix}$ 的特徵值和特徵向量，並用矩陣乘向量驗證答案。
+        兩個特徵向量互相垂直嗎？
+  \item \textbf{（計算：兩層樓房）}把一座兩層樓房看成兩顆「珠子」：每層樓板質量 $m = \SI{2.0e5}{kg}$；
+        地面到一樓、一樓到二樓之間的柱子，側向的等效彈簧常數都是 $k = \SI{8.0e7}{\newton\per\metre}$。頂層上面沒有彈簧。
+    \begin{enumerate}[label=(\alph*)]
+      \item 寫出質量矩陣和剛度矩陣。
+      \item 求兩個正則模的角頻率、頻率和週期。
+      \item 求兩個模的形狀，並描述它們。你在答案中看到了哪個著名的數？
+    \end{enumerate}
+  \item \textbf{（證明：模的形狀互相垂直）}設 $K = \begin{pmatrix} p & q \\ q & s \end{pmatrix}$ 是對稱矩陣，$\vec{a}$ 和 $\vec{b}$ 是它的兩個特徵向量，特徵值 $\lambda \ne \mu$。
+        證明 $\vec{a}$ 與 $\vec{b}$ 互相垂直，即 $a_1b_1 + a_2b_2 = 0$。用習題 3.8 的兩個模形狀驗證。
+  \item \textbf{（計算：由觀察反推耦合）}一位學生觀察一對耦合擺：每個擺快速擺動的週期約為 \SI{2.00}{s}，能量每 \SI{30}{s} 由一個擺完全轉到另一個擺。
+        求 (a) 兩個正則模的角頻率；(b) 耦合彈簧與擺的等效彈簧常數之比 $\frac{k_{\mathrm{c}}}{k_{\text{擺}}}$；(c) 擺長。
+  \item \textbf{（計算：三顆珠子的弦）}一條繩子的張力為 \SI{50}{N}，串着三顆各 \SI{10}{g} 的珠子，相鄰間距 \SI{10}{cm}（兩端固定，弦長 \SI{40}{cm}）。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求三個正則模的頻率。
+      \item 直接計算力，驗證形狀 $(1, \sqrt{2}, 1)$ 確實是頻率最低的模。
+    \end{enumerate}
+  \item \textbf{（計算：四顆珠子）}一條串珠弦有 $N = 4$ 顆珠子。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求四個模的頻率與 $\omega_0$ 之比。
+      \item 寫出第 2 個模中四顆珠子的相對振幅。節點在哪裡？有沒有珠子剛好在節點上？
+      \item 最高與最低頻率之比是多少？如果頻率是嚴格的整數倍，這個比應該是多少？
+    \end{enumerate}
+  \item \textbf{（計算：晶體中的振子鏈）}某晶體中一行原子的間距 $a = \SI{0.25}{nm}$，每個原子質量 $m = \SI{1.0e-25}{kg}$，測得長波長的聲速為 \SI{4000}{\metre\per\second}。
+        用一維振子鏈模型求 (a) $\omega_0$ 和原子間的等效彈簧常數 $k_{\mathrm{s}}$；(b) 最高振動頻率；(c) 波長 $\lambda = 10a$ 的波的相速度。
+  \item \textbf{（計算：相速度與色散）}對習題 3.11 的串珠弦，求三個模的波數 $k_n$ 和相速度 $v_{\mathrm{p}} = \frac{\omega_n}{k_n}$，
+        並與「連續弦」的波速 $v = \sqrt{\frac{F_{\mathrm{T}}}{\mu}}$（$\mu = \frac{m}{a}$）比較。哪個模的色散最明顯？為什麼？
+  \item \textbf{（計算：CO$_2$ 與假想的 O=Si=O）}取 C=O 鍵的等效彈簧常數 $k_{\mathrm{s}} = \SI{1.42e3}{\newton\per\metre}$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求 CO$_2$ 對稱伸縮和反對稱伸縮的角頻率，並換算成光譜波數（\si{cm^{-1}}）。
+      \item 假設把碳原子換成矽原子（$28\,\mathrm{u}$），鍵的彈簧常數不變。兩個伸縮模的波數各變成多少？哪一個不變？為什麼？
+    \end{enumerate}
+  \item \textbf{（概念：誰吸收紅外線）}解釋：(a) 為什麼 CO$_2$ 的對稱伸縮模不吸收紅外線，而反對稱伸縮和彎曲模會吸收？
+        (b) 為什麼 N$_2$ 和 O$_2$ 不是溫室氣體？(c) 為什麼水分子的三個振動模都吸收紅外線？附一個類比。
+  \item \textbf{（計算：耦合 LC 電路）}兩個相同的 LC 電路，$L = \SI{1.0}{mH}$，$C = \SI{10}{nF}$，共用一個耦合電容 $C_{\mathrm{c}} = \SI{100}{nF}$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求兩個模的頻率。
+      \item 把第一個迴路的電容充電後接通電路（第二個迴路起初沒有電荷），能量要多久才會完全轉移到第二個迴路？
+    \end{enumerate}
+  \item \textbf{（概念：模的數目）}(a) 為什麼 $N$ 個自由度的系統恰好有 $N$ 個正則模？從「初始條件的數目」和「特徵方程的次數」兩方面解釋。
+        (b) 一個 $N$ 顆珠子的串珠弦，為什麼不能有「$n = N + 1$」或「$n = N + 5$」的模？
+        (c) 一個沒有連到牆的系統（例如習題 3.5 或 CO$_2$），為什麼會出現頻率為零的「模」？
+\end{enumerate}
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c3-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成以下部分：
+\textbf{題目}（重述）、\textbf{思路}（這題在考什麼、該用哪個方法、為什麼）、
+\textbf{步驟}（完整計算，並說明每一步在做什麼）、\textbf{答案}、
+\textbf{檢查與意義}（答案合不合理、它告訴我們什麼）、\textbf{常見錯誤}。概念題則有完整回答和類比。
+建議先自己做，卡住時只看「思路」，再試一次，最後才看完整步驟。
+
+% ---------- 3.1 ----------
+\begin{solbox}{3.1}{能量完全轉移的條件}
+\sollabel{題目}兩個相同長度的耦合擺，能量會完全轉移；長度不同時只轉移一部分。解釋原因並給類比。
+
+\sollabel{思路}用兩種等價的看法：(1) \S\ref{sec:c3-superpose} 的「兩個正則模的拍」；(2) 第 2 章的「共振推動」。關鍵是兩個模在擺 2 處能否\textbf{完全抵消}、以及推動頻率是否等於被推者的固有頻率。
+
+\sollabel{步驟}
+\textbf{看法一：模的拍。}擺長相同時，系統左右對稱，正則模是 $(1,1)$ 和 $(1,-1)$，兩個擺的振幅在每個模中\textbf{相等}。
+只推擺 1 等於兩個模各一半；在擺 2 處兩個模振幅相等、符號相反，每隔 $t_{\text{換}} = \frac{\pi}{\Delta\omega}$，
+它們的相位差累積到 $\pi$，在擺 1 處\textbf{完全抵消}，於是擺 1 靜止、全部能量在擺 2。
+擺長不同時，對稱被破壞，模的形狀變成例如 $(1,\ 0.3)$ 和 $(1,\ -3.3)$ 之類（一個模主要是擺 1 在動，另一個主要是擺 2）。
+只推擺 1 時，兩個模在擺 1 處的振幅不再相等，永遠不能完全抵消，所以擺 1 永遠不會停下，只有一部分能量能過去。
+\end{solbox}
+\begin{solbox}{3.1}{能量完全轉移的條件（續）}
+
+\textbf{看法二：共振。}擺 1 通過耦合彈簧，以\textbf{自己的頻率}週期性地推擺 2。擺長相同，推動頻率等於擺 2 的固有頻率，是共振推動，擺 2 的振幅一直增加，能量全部過去。
+擺長不同，推動頻率偏離擺 2 的固有頻率（失諧），推力時而做正功、時而做負功，擺 2 只能得到有限的能量（第 2 章：偏離共振時振幅小）。
+
+\sollabel{答案}完全轉移需要兩個振子的\textbf{頻率相同}（系統對稱，兩個模在各擺處振幅相等，能完全抵消；或者說推動恰好是共振）。
+失諧時只能轉移約 $\frac{\Omega^2}{\Omega^2 + \delta^2}$ 的能量（$\Omega$：等長時的分裂，$\delta$：失諧）。
+
+\sollabel{檢查與意義}這解釋了為什麼威伯福斯擺要調螺母、調諧質量阻尼器要調頻率：頻率不對，能量就「過不去」。
+量子力學中原子只吸收頻率對準能階差的光，也是同一個道理。
+
+\textbf{類比}：兩個人在盪鞦韆，中間用一根軟繩連着。兩架鞦韆一樣長，甲每次都在乙「最想被推」的時刻拉動繩子，乙越盪越高，甲則慢慢停下；
+兩架長短不同，甲的節奏和乙的節奏對不上，有時幫乙、有時扯乙後腿，乙總盪不高。
+
+\sollabel{常見錯誤}以為「耦合弱」才是轉移不完全的原因。耦合弱只會令轉移\textbf{慢}；是否\textbf{完全}取決於頻率是否相同。
+\end{solbox}
+
+% ---------- 3.2 ----------
+\begin{solbox}{3.2}{兩個模的頻率}
+\sollabel{題目}$m = \SI{0.50}{kg}$，$k = \SI{200}{\newton\per\metre}$，$k_{\mathrm{c}} = \SI{50}{\newton\per\metre}$。求兩個模的 $\omega$、$f$、$T$，並描述形狀。
+
+\sollabel{思路}兩個相同振子，直接用式~\eqref{eq:c3-wplus}、\eqref{eq:c3-wminus}；形狀是 $(1,1)$ 與 $(1,-1)$。
+
+\sollabel{步驟}
+同相模：$\omega_{\text{同}} = \sqrt{\frac{k}{m}} = \sqrt{\frac{200}{0.50}}\ \si{\radian\per\second} = \sqrt{400}\ \si{\radian\per\second} = \SI{20.0}{\radian\per\second}$；
+$f_{\text{同}} = \frac{20.0}{2\pi}\ \si{Hz} \approx \SI{3.18}{Hz}$；$T_{\text{同}} = \frac{2\pi}{20.0}\ \si{s} \approx \SI{0.314}{s}$。
+
+反相模：$k + 2k_{\mathrm{c}} = 200 + 100 = \SI{300}{\newton\per\metre}$；
+$\omega_{\text{反}} = \sqrt{\frac{300}{0.50}}\ \si{\radian\per\second} = \sqrt{600}\ \si{\radian\per\second} \approx \SI{24.5}{\radian\per\second}$；
+$f_{\text{反}} \approx \SI{3.90}{Hz}$；$T_{\text{反}} \approx \SI{0.257}{s}$。
+
+\sollabel{答案}同相模 $(1,1)$：\SI{20.0}{\radian\per\second}，\SI{3.18}{Hz}，\SI{0.314}{s}——兩車同向同幅，中間彈簧不變形。
+反相模 $(1,-1)$：\SI{24.5}{\radian\per\second}，\SI{3.90}{Hz}，\SI{0.257}{s}——兩車反向同幅，中間彈簧的中點不動。
+
+\sollabel{檢查與意義}$\frac{\omega_{\text{反}}}{\omega_{\text{同}}} = \sqrt{1.5} \approx 1.22$，大於 1，合理。$\frac{k_{\mathrm{c}}}{k} = 0.25$，屬中等耦合；
+弱耦合近似 $\Delta\omega \approx 20 \times 0.25 = 5.0$ 與準確值 4.5 相差約 10\%，說明耦合已不算很弱。
+
+\sollabel{常見錯誤}反相模用 $k + k_{\mathrm{c}}$（忘記「半條彈簧硬一倍」）；或把 $\omega$ 當作 $f$，寫成 \SI{20}{Hz}。
+\end{solbox}
+
+% ---------- 3.3 ----------
+\begin{solbox}{3.3}{耦合擺的能量轉移}
+\sollabel{題目}$L = \SI{1.00}{m}$，$m = \SI{0.30}{kg}$，$k_{\mathrm{c}} = \SI{0.15}{\newton\per\metre}$。(a) 兩個模的 $\omega$；(b) 擺 1 第一次停下的時間與擺動次數；(c) 弱耦合近似。
+
+\sollabel{思路}(a) 用耦合擺公式（$k \to \frac{mg}{L}$）；(b) $t_{\text{換}} = \frac{\pi}{\Delta\omega}$，快速擺動的週期 $\frac{2\pi}{\bar{\omega}}$；(c) $\Delta\omega \approx \omega_0\frac{k_{\mathrm{c}}}{k_{\text{擺}}}$。
+
+\sollabel{步驟}
+\textbf{(a)} $\omega_{\text{同}} = \sqrt{\frac{9.8}{1.00}}\ \si{\radian\per\second} \approx \SI{3.130}{\radian\per\second}$。
+$\frac{2k_{\mathrm{c}}}{m} = \frac{0.30}{0.30}\ \si{\per\second\squared} = \SI{1.0}{\per\second\squared}$，$\omega_{\text{反}} = \sqrt{9.8 + 1.0}\ \si{\radian\per\second} = \sqrt{10.8}\ \si{\radian\per\second} \approx \SI{3.286}{\radian\per\second}$。
+
+\textbf{(b)} $\Delta\omega = 3.286 - 3.130 = \SI{0.156}{\radian\per\second}$；$t_{\text{換}} = \frac{\pi}{0.156}\ \si{s} \approx \SI{20.2}{s}$。
+$\bar{\omega} = \frac{3.130 + 3.286}{2} \approx \SI{3.208}{\radian\per\second}$，快速擺動週期 $\frac{2\pi}{3.208} \approx \SI{1.96}{s}$。
+擺動次數 $\frac{20.2}{1.96} \approx 10.3$ 次。
+
+\textbf{(c)} $k_{\text{擺}} = \frac{mg}{L} = \frac{0.30 \times 9.8}{1.00}\ \si{\newton\per\metre} = \SI{2.94}{\newton\per\metre}$；
+$\Delta\omega \approx 3.130 \times \frac{0.15}{2.94} \approx \SI{0.160}{\radian\per\second}$，比準確值 0.156 大約 2.5\%。
+
+\sollabel{答案}(a) \SI{3.13}{\radian\per\second}、\SI{3.29}{\radian\per\second}；(b) 約 \SI{20}{s}，約擺 10 次；(c) 近似值 \SI{0.160}{\radian\per\second}，誤差約 2.5\%。
+
+\sollabel{檢查與意義}耦合比約 5\%，比例題 3.3 的 10\% 弱一半，而擺長長一倍，所以轉移時間約 \SI{20}{s}，比例題 3.9 的 \SI{7.3}{s} 長得多，合理。
+耦合越弱，弱耦合近似越準（本題 2.5\%，例題 3.3 約 5\%）。這是課室演示的理想參數：慢得可以看清楚。
+
+\sollabel{常見錯誤}(b) 用 $\frac{2\pi}{\Delta\omega}$（那是能量\textbf{回到}擺 1 的時間，約 \SI{40}{s}）；
+或在 (a) 中寫 $\frac{k_{\mathrm{c}}}{m}$ 而不是 $\frac{2k_{\mathrm{c}}}{m}$。
+\end{solbox}
+
+% ---------- 3.4 ----------
+\begin{solbox}{3.4}{由初始條件求運動}
+\sollabel{題目}習題 3.2 的系統，$x_1(0) = \SI{4.0}{cm}$，$x_2(0) = \SI{-2.0}{cm}$，靜止放手。(a) 模的振幅與 $x_1(t)$、$x_2(t)$；(b) 各模能量及驗證總能量。
+
+\sollabel{思路}三步分解法：靜止放手時 $C_{\text{同}} = \frac{x_1 + x_2}{2}$，$C_{\text{反}} = \frac{x_1 - x_2}{2}$。
+(b) 一個模中兩車振幅都是 $C$，經過平衡位置時速率都是 $C\omega$，模的能量等於那一刻的總動能 $2 \times \frac{1}{2}m(C\omega)^2 = m\omega^2C^2$。
+
+\sollabel{步驟}
+\textbf{(a)} $C_{\text{同}} = \frac{4.0 + (-2.0)}{2}\ \si{cm} = \SI{1.0}{cm}$，$C_{\text{反}} = \frac{4.0 - (-2.0)}{2}\ \si{cm} = \SI{3.0}{cm}$。
+（檢查：$1.0 \times (1,1) + 3.0 \times (1,-1) = (4.0,\ -2.0)$。）
+\begin{gather*}
+  x_1(t) = 1.0\cos(20.0t) + 3.0\cos(24.5t), \\
+  x_2(t) = 1.0\cos(20.0t) - 3.0\cos(24.5t) \qquad (\text{cm},\ t\ \text{以 s 計}).
+\end{gather*}
+
+\textbf{(b)} $E_{\text{同}} = m\omega_{\text{同}}^2C_{\text{同}}^2 = 0.50 \times 400 \times (0.010)^2\ \si{J} = \SI{0.020}{J}$；
+$E_{\text{反}} = 0.50 \times 600 \times (0.030)^2\ \si{J} = \SI{0.27}{J}$。和為 \SI{0.29}{J}。
+
+放手時的總位能（三條彈簧）：左彈簧 $\frac{1}{2}(200)(0.040)^2 = \SI{0.16}{J}$；右彈簧（壓縮 \SI{2.0}{cm}）$\frac{1}{2}(200)(0.020)^2 = \SI{0.04}{J}$；
+中間彈簧伸長量 $x_2 - x_1 = \SI{-0.060}{m}$，$\frac{1}{2}(50)(0.060)^2 = \SI{0.09}{J}$。總和 \SI{0.29}{J}。一致。
+
+\sollabel{答案}(a) $C_{\text{同}} = \SI{1.0}{cm}$，$C_{\text{反}} = \SI{3.0}{cm}$，運動如上；(b) $E_{\text{同}} = \SI{0.020}{J}$，$E_{\text{反}} = \SI{0.27}{J}$，和 \SI{0.29}{J} 等於初始位能。
+
+\sollabel{檢查與意義}兩個模的能量\textbf{直接相加}就等於總能量，沒有「交叉項」——這正是「各模互不相干、各自守恆」的具體表現。
+這個初始狀態「以反相為主」（兩車大致反向），所以九成多能量在反相模中。
+
+\sollabel{常見錯誤}把 $x_2 = -2.0$ 的負號漏掉，得到 $C_{\text{同}} = 3.0$、$C_{\text{反}} = 1.0$；或計算中間彈簧的能量時用 $x_1$ 而不是 $x_2 - x_1$。
+\end{solbox}
+
+% ---------- 3.5 ----------
+\begin{solbox}{3.5}{沒有牆的兩部車}
+\sollabel{題目}兩車只用一條彈簧 $k$ 相連。(a) 質量相同時證明 $\omega = 0$ 和 $\sqrt{\frac{2k}{m}}$；(b) 質量 $m_1$、$m_2$ 時證明 $\omega = \sqrt{k\left(\frac{1}{m_1} + \frac{1}{m_2}\right)}$；(c) 數值。
+
+\sollabel{思路}(a) 寫出方程，相加、相減；(b) 寫 $M$、$K$，令行列式為零。這是雙原子分子（例如 HCl）的模型。
+
+\sollabel{步驟}
+\textbf{(a)} 彈簧伸長量 $x_2 - x_1$，所以 $m\ddot{x}_1 = k(x_2 - x_1)$，$m\ddot{x}_2 = -k(x_2 - x_1)$。
+相加：$m(\ddot{x}_1 + \ddot{x}_2) = 0$，即 $\ddot{q}_{\text{同}} = 0$：$q_{\text{同}}$ 的加速度永遠是零，它不振動，而是以不變的速度移動（或靜止）——「頻率為零」。這是\textbf{整體平移}：兩車一起走，彈簧不變形。
+相減：$m(\ddot{x}_1 - \ddot{x}_2) = 2k(x_2 - x_1) = -2k(x_1 - x_2)$，即 $\ddot{q}_{\text{反}} = -\frac{2k}{m}q_{\text{反}}$，所以 $\omega = \sqrt{\frac{2k}{m}}$。
+
+\textbf{(b)} $M = \begin{pmatrix} m_1 & 0 \\ 0 & m_2 \end{pmatrix}$，$K = \begin{pmatrix} k & -k \\ -k & k \end{pmatrix}$。
+\[
+  \det(K - \omega^2 M) = (k - m_1\omega^2)(k - m_2\omega^2) - k^2 = m_1m_2\omega^4 - k(m_1 + m_2)\omega^2 = 0 .
+\]
+提出 $\omega^2$：$\omega^2\left[m_1m_2\omega^2 - k(m_1 + m_2)\right] = 0$。所以 $\omega^2 = 0$，或 $\omega^2 = \frac{k(m_1 + m_2)}{m_1m_2} = k\left(\frac{1}{m_1} + \frac{1}{m_2}\right)$。
+
+\textbf{(c)} $\omega = \sqrt{\frac{2 \times 80}{0.20}}\ \si{\radian\per\second} = \sqrt{800}\ \si{\radian\per\second} \approx \SI{28.3}{\radian\per\second}$（$f \approx \SI{4.50}{Hz}$）。
+
+\sollabel{答案}(a)(b) 見上；零頻率的模是整體平移；(c) \SI{28.3}{\radian\per\second}。
+
+\sollabel{檢查與意義}(b) 在 $m_1 = m_2 = m$ 時給 $\sqrt{\frac{2k}{m}}$，與 (a) 一致；$m_2 \to \infty$（右車固定）時給 $\sqrt{\frac{k}{m_1}}$，就是普通的彈簧振子。
+$\frac{m_1m_2}{m_1 + m_2}$ 叫\textbf{約化質量}（第 1 章），雙原子分子的振動頻率就由它決定（第 1 章的 HCl 例子）。
+為什麼中間的點不動時是 $2k$？與 \S\ref{sec:c3-modes} 相同：每車只連半條彈簧，硬度加倍。
+
+\sollabel{常見錯誤}以為頻率為零的解「不算數」而漏掉它；其實它是 $2 \times 2$ 特徵方程的一個根，只是物理上代表平移而非振動。
+\end{solbox}
+
+% ---------- 3.6 ----------
+\begin{solbox}{3.6}{矩陣熱身}
+\sollabel{題目}$A = \begin{pmatrix} 4 & -2 \\ -2 & 1 \end{pmatrix}$，$B = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$。(a) 三個乘積；(b) 兩個行列式；(c) $A$ 的特徵值和特徵向量。
+
+\sollabel{思路}矩陣乘向量用「橫行乘豎列」；行列式用「左上乘右下減右上乘左下」；特徵向量是「乘了只變長短、不變方向」的向量。
+
+\sollabel{步驟}
+\textbf{(a)} $A\begin{pmatrix} 1 \\ 2 \end{pmatrix} = \begin{pmatrix} 4 - 4 \\ -2 + 2 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \end{pmatrix}$；
+$A\begin{pmatrix} 2 \\ -1 \end{pmatrix} = \begin{pmatrix} 8 + 2 \\ -4 - 1 \end{pmatrix} = \begin{pmatrix} 10 \\ -5 \end{pmatrix}$；
+$B\begin{pmatrix} 1 \\ -1 \end{pmatrix} = \begin{pmatrix} 1 - 2 \\ 3 - 4 \end{pmatrix} = \begin{pmatrix} -1 \\ -1 \end{pmatrix}$。
+
+\textbf{(b)} $\det A = 4 \times 1 - (-2)(-2) = 4 - 4 = 0$；$\det B = 1 \times 4 - 2 \times 3 = -2$。
+
+\textbf{(c)} $A\begin{pmatrix} 1 \\ 2 \end{pmatrix} = 0 \times \begin{pmatrix} 1 \\ 2 \end{pmatrix}$：特徵向量 $(1,2)$，特徵值 0。
+$A\begin{pmatrix} 2 \\ -1 \end{pmatrix} = \begin{pmatrix} 10 \\ -5 \end{pmatrix} = 5\begin{pmatrix} 2 \\ -1 \end{pmatrix}$：特徵向量 $(2,-1)$，特徵值 5。
+（驗算：$\det(A - \lambda I) = (4 - \lambda)(1 - \lambda) - 4 = \lambda^2 - 5\lambda = \lambda(\lambda - 5)$，根是 0 和 5。一致。）
+
+\sollabel{答案}(a) $(0,0)$、$(10,-5)$、$(-1,-1)$；(b) $0$、$-2$；(c) $\lambda = 0$，$(1,2)$；$\lambda = 5$，$(2,-1)$。
+
+\sollabel{檢查與意義}$\det A = 0$ 正好對應「$A$ 有一個特徵值是 0」：存在非零向量被 $A$ 變成零向量（「右邊為零」的方程有非零解）。
+兩個特徵向量 $(1,2) \cdot (2,-1) = 2 - 2 = 0$，互相垂直，因為 $A$ 是對稱矩陣（習題 3.9）。$B$ 不對稱，一般沒有這個性質。
+若 $A$ 是某系統的 $\frac{K}{k}$，特徵值 0 就是像習題 3.5 那樣的「零頻率模」。
+
+\sollabel{常見錯誤}乘法時用「豎列乘豎列」；算行列式時把 $(-2)(-2)$ 當成 $-4$，得到 $\det A = 8$。
+\end{solbox}
+
+% ---------- 3.7 ----------
+\begin{solbox}{3.7}{求特徵值與特徵向量}
+\sollabel{題目}求 $\begin{pmatrix} 5 & -2 \\ -2 & 2 \end{pmatrix}$ 的特徵值和特徵向量，驗證，並判斷兩個特徵向量是否垂直。
+
+\sollabel{思路}特徵值由 $\det(A - \lambda I) = 0$ 求出（\S\ref{sec:c3-matrix} 的四步法第 \ding{173}\ding{174} 步），再代回任一條方程求比例。
+
+\sollabel{步驟}
+$A - \lambda I = \begin{pmatrix} 5 - \lambda & -2 \\ -2 & 2 - \lambda \end{pmatrix}$，行列式
+$(5 - \lambda)(2 - \lambda) - 4 = 10 - 7\lambda + \lambda^2 - 4 = \lambda^2 - 7\lambda + 6 = (\lambda - 1)(\lambda - 6) = 0$。
+所以 $\lambda_1 = 1$，$\lambda_2 = 6$。
+
+$\lambda = 1$：第一條方程 $(5 - 1)a_1 - 2a_2 = 0$，即 $a_2 = 2a_1$，特徵向量 $(1, 2)$。
+驗證：$\begin{pmatrix} 5 & -2 \\ -2 & 2 \end{pmatrix}\begin{pmatrix} 1 \\ 2 \end{pmatrix} = \begin{pmatrix} 5 - 4 \\ -2 + 4 \end{pmatrix} = \begin{pmatrix} 1 \\ 2 \end{pmatrix} = 1 \times \begin{pmatrix} 1 \\ 2 \end{pmatrix}$。符合。
+
+$\lambda = 6$：$(5 - 6)a_1 - 2a_2 = 0$，即 $a_2 = -\frac{a_1}{2}$，取 $a_1 = 2$ 得 $(2, -1)$。
+驗證：$\begin{pmatrix} 10 + 2 \\ -4 - 2 \end{pmatrix} = \begin{pmatrix} 12 \\ -6 \end{pmatrix} = 6\begin{pmatrix} 2 \\ -1 \end{pmatrix}$。符合。
+
+垂直檢查：$1 \times 2 + 2 \times (-1) = 0$。
+
+\sollabel{答案}$\lambda = 1$，$(1,2)$；$\lambda = 6$，$(2,-1)$；兩者互相垂直。
+
+\sollabel{檢查與意義}兩個特徵值之和 $1 + 6 = 7$ 等於對角線之和 $5 + 2$，之積 $1 \times 6 = 6$ 等於行列式 $10 - 4$——這是任何 $2 \times 2$ 矩陣都成立的規律（冊A 第 15 章），可以用來快速檢查答案。
+如果這是兩部相同小車的 $\frac{K}{k}$（例如左車連到牆的彈簧是 $3k$、兩車之間的彈簧是 $2k$、右車不連牆），慢模的形狀是 $(1,2)$，快模是 $(2,-1)$。
+
+\sollabel{常見錯誤}因式分解錯誤；或求特徵向量時把 $\lambda$ 代入後兩條方程給出不同的比例（表示 $\lambda$ 算錯了——正確的 $\lambda$ 一定令兩條方程一致）。
+\end{solbox}
+
+% ---------- 3.8 ----------
+\begin{solbox}{3.8}{兩層樓房}
+\sollabel{題目}每層 $m = \SI{2.0e5}{kg}$，每層柱子 $k = \SI{8.0e7}{\newton\per\metre}$，頂層上面沒有彈簧。(a) $M$、$K$；(b) 頻率與週期；(c) 形狀。
+
+\sollabel{思路}用 $K_{ij}$ 的定義逐格寫出剛度矩陣（「只移 $j$ 一米，$i$ 受力的相反數」），再做四步法。
+與 \S\ref{sec:c3-phenomenon} 不同之處：二樓\textbf{上面沒有彈簧}，所以它只被一條彈簧拉住。
+
+\sollabel{步驟}
+\textbf{(a)} 只移一樓 \SI{1}{m}：一樓被下面和上面兩層柱子拉回，受力 $-2k$；二樓被拉向同一方向，受力 $+k$。所以 $K_{11} = 2k$，$K_{21} = -k$。
+只移二樓 \SI{1}{m}：二樓只被下面一層柱子拉回，受力 $-k$；一樓受力 $+k$。所以 $K_{22} = k$，$K_{12} = -k$。
+\[
+  M = \begin{pmatrix} m & 0 \\ 0 & m \end{pmatrix}, \qquad K = \begin{pmatrix} 2k & -k \\ -k & k \end{pmatrix}.
+\]
+
+\textbf{(b)} 令 $u = \frac{m\omega^2}{k}$。$\det\begin{pmatrix} 2 - u & -1 \\ -1 & 1 - u \end{pmatrix} = (2 - u)(1 - u) - 1 = u^2 - 3u + 1 = 0$，
+$u = \frac{3 \mp \sqrt{5}}{2} \approx 0.382,\ 2.618$。
+$\sqrt{\frac{k}{m}} = \sqrt{\frac{\num{8.0e7}}{\num{2.0e5}}}\ \si{\radian\per\second} = \sqrt{400}\ \si{\radian\per\second} = \SI{20}{\radian\per\second}$。
+$\omega_1 = 20\sqrt{0.382} \approx \SI{12.4}{\radian\per\second}$，$f_1 \approx \SI{1.97}{Hz}$，$T_1 \approx \SI{0.51}{s}$；
+$\omega_2 = 20\sqrt{2.618} \approx \SI{32.4}{\radian\per\second}$，$f_2 \approx \SI{5.15}{Hz}$，$T_2 \approx \SI{0.19}{s}$。
+
+\textbf{(c)} 第一條方程 $(2 - u)a_1 - a_2 = 0$，所以 $\frac{a_2}{a_1} = 2 - u$：
+慢模 $2 - 0.382 = 1.618$；快模 $2 - 2.618 = -0.618$。
+
+\sollabel{答案}(b) $\omega \approx \SI{12.4}{\radian\per\second}$（\SI{1.97}{Hz}，\SI{0.51}{s}）與 \SI{32.4}{\radian\per\second}（\SI{5.15}{Hz}，\SI{0.19}{s}）；
+(c) 慢模 $(1,\ 1.618)$：兩層同向，二樓擺得較遠；快模 $(1,\ -0.618)$：兩層反向，一樓擺得較遠。兩個比例與頻率比都含\textbf{黃金比例} $\frac{1 + \sqrt{5}}{2} \approx 1.618$。
+
+\sollabel{檢查與意義}經驗法則 $T_1 \approx 0.1 \times 2 = \SI{0.2}{s}$，我們得到 \SI{0.5}{s}，同一量級（這座「樓」的柱子相對較軟）。
+$\frac{\omega_2}{\omega_1} = \frac{1.618}{0.618} = 2.618$；而 $\sqrt{u_1} = 0.618$、$\sqrt{u_2} = 1.618$ 本身就是黃金比例及其倒數——一個小小的數學巧合。
+兩個形狀 $(1, 1.618)\cdot(1, -0.618) = 1 - 1.000 = 0$，互相垂直（習題 3.9）。
+
+\sollabel{常見錯誤}把 $K_{22}$ 寫成 $2k$（以為二樓上面也有柱子）；那樣會得到「三條相同彈簧」的答案 $\omega_0$ 與 $\sqrt{3}\omega_0$。
+\end{solbox}
+
+% ---------- 3.9 ----------
+\begin{solbox}{3.9}{模的形狀互相垂直}
+\sollabel{題目}$K = \begin{pmatrix} p & q \\ q & s \end{pmatrix}$，$K\vec{a} = \lambda\vec{a}$，$K\vec{b} = \mu\vec{b}$，$\lambda \ne \mu$。證明 $a_1b_1 + a_2b_2 = 0$，並用習題 3.8 驗證。
+
+\sollabel{思路}兩個向量「垂直」的代數條件是它們的\kw{點積}{dot product} $\vec{a}\cdot\vec{b} = a_1b_1 + a_2b_2$ 等於零（冊A 第 3 章）。
+關鍵是證明：對對稱矩陣，$\vec{b}\cdot(K\vec{a}) = \vec{a}\cdot(K\vec{b})$。
+
+\sollabel{步驟}
+\textbf{第一步：展開 $\vec{b}\cdot(K\vec{a})$。}$K\vec{a} = \begin{pmatrix} pa_1 + qa_2 \\ qa_1 + sa_2 \end{pmatrix}$，所以
+\[
+  \vec{b}\cdot(K\vec{a}) = b_1(pa_1 + qa_2) + b_2(qa_1 + sa_2) = p\,a_1b_1 + q\,(a_2b_1 + a_1b_2) + s\,a_2b_2 .
+\]
+\textbf{第二步：對調 $\vec{a}$、$\vec{b}$。}同樣計算 $\vec{a}\cdot(K\vec{b}) = p\,b_1a_1 + q\,(b_2a_1 + b_1a_2) + s\,b_2a_2$。
+逐項比較，兩者完全相同。注意這一步用到了 $K_{12} = K_{21} = q$（對稱）；若兩者不等，中間項就不會相同。
+
+\textbf{第三步：代入特徵值。}左邊 $\vec{b}\cdot(K\vec{a}) = \vec{b}\cdot(\lambda\vec{a}) = \lambda\,(\vec{a}\cdot\vec{b})$；
+右邊 $\vec{a}\cdot(K\vec{b}) = \mu\,(\vec{a}\cdot\vec{b})$。兩者相等，所以 $(\lambda - \mu)(\vec{a}\cdot\vec{b}) = 0$。
+因為 $\lambda \ne \mu$，只能是 $\vec{a}\cdot\vec{b} = 0$。證畢。
+
+\textbf{驗證}：習題 3.8 的形狀 $(1,\ 1.618)$ 和 $(1,\ -0.618)$：$1 \times 1 + 1.618 \times (-0.618) = 1 - 1.000 = 0$。
+
+\sollabel{答案}對稱矩陣中，不同特徵值的特徵向量互相垂直。
+
+\sollabel{檢查與意義}物理意義：當所有質量相同時，不同的正則模互相「獨立」，可以用點積把任意初始位移「投影」到各個模上（\S\ref{sec:c3-superpose} 的分解就是這樣做的）。
+質量不同時（例如 \S\ref{sec:c3-matrix} 的 $m$、$2m$），$(1, 1.366)\cdot(1, -0.366) = 0.5 \ne 0$，普通的點積不再是零，要改用「以質量加權」的點積 $m_1a_1b_1 + m_2a_2b_2 = 1 - 2 \times 0.5 = 0$。
+量子力學中「不同能量的狀態互相正交」是同一定理（冊E 第 7 章）。
+
+\sollabel{常見錯誤}忘記說明為什麼 $\vec{b}\cdot(K\vec{a}) = \vec{a}\cdot(K\vec{b})$——這正是對稱性發揮作用的地方；或忘記用上 $\lambda \ne \mu$（相等時結論不一定成立）。
+\end{solbox}
+
+% ---------- 3.10 ----------
+\begin{solbox}{3.10}{由觀察反推耦合}
+\sollabel{題目}快速擺動週期 \SI{2.00}{s}；能量每 \SI{30}{s} 完全轉移一次。求 (a) 兩個模的 $\omega$；(b) $\frac{k_{\mathrm{c}}}{k_{\text{擺}}}$；(c) 擺長。
+
+\sollabel{思路}把式~\eqref{eq:c3-beat} 倒過來用：快速擺動的角頻率是 $\bar{\omega}$，完全轉移時間是 $t_{\text{換}} = \frac{\pi}{\Delta\omega}$。
+由 $\bar{\omega}$ 和 $\Delta\omega$ 求出兩個模頻率，再用 $\omega_{\text{同}} = \sqrt{\frac{g}{L}}$、$\frac{\omega_{\text{反}}^2}{\omega_{\text{同}}^2} = 1 + \frac{2k_{\mathrm{c}}}{k_{\text{擺}}}$。
+
+\sollabel{步驟}
+\textbf{(a)} $\bar{\omega} = \frac{2\pi}{2.00}\ \si{\radian\per\second} \approx \SI{3.1416}{\radian\per\second}$；$\Delta\omega = \frac{\pi}{t_{\text{換}}} = \frac{\pi}{30}\ \si{\radian\per\second} \approx \SI{0.1047}{\radian\per\second}$。
+$\omega_{\text{同}} = \bar{\omega} - \frac{\Delta\omega}{2} \approx \SI{3.089}{\radian\per\second}$，$\omega_{\text{反}} = \bar{\omega} + \frac{\Delta\omega}{2} \approx \SI{3.194}{\radian\per\second}$。
+
+\textbf{(b)} $\frac{\omega_{\text{反}}^2}{\omega_{\text{同}}^2} = \left(\frac{3.194}{3.089}\right)^2 \approx 1.0689$，所以 $\frac{2k_{\mathrm{c}}}{k_{\text{擺}}} \approx 0.0689$，$\frac{k_{\mathrm{c}}}{k_{\text{擺}}} \approx 0.034$。
+（弱耦合近似 $\frac{k_{\mathrm{c}}}{k_{\text{擺}}} \approx \frac{\Delta\omega}{\omega_{\text{同}}} = \frac{0.1047}{3.089} \approx 0.034$，一致。）
+
+\textbf{(c)} $L = \frac{g}{\omega_{\text{同}}^2} = \frac{9.8}{3.089^2}\ \si{m} \approx \SI{1.03}{m}$。
+
+\sollabel{答案}(a) \SI{3.09}{\radian\per\second}、\SI{3.19}{\radian\per\second}；(b) 約 0.034；(c) 約 \SI{1.03}{m}。
+
+\sollabel{檢查與意義}週期 \SI{2}{s} 的單擺約 \SI{1}{m} 長（冊B 第 11 章的秒擺），合理。耦合只有 3.4\%，所以要擺約 15 次才完成一次轉移。
+這是實驗物理中很常用的技巧：直接量耦合力很難，但量「拍」的時間很容易。
+
+\sollabel{常見錯誤}把 \SI{30}{s} 當作能量來回一次的時間，用 $\Delta\omega = \frac{2\pi}{30}$，得到耦合大一倍。
+「由一個擺\textbf{完全轉到}另一個擺」是半個能量週期。
+\end{solbox}
+
+% ---------- 3.11 ----------
+\begin{solbox}{3.11}{三顆珠子的弦}
+\sollabel{題目}$F_{\mathrm{T}} = \SI{50}{N}$，$m = \SI{10}{g}$，$a = \SI{10}{cm}$，$N = 3$。(a) 三個模的頻率；(b) 用力驗證 $(1, \sqrt{2}, 1)$ 是最低的模。
+
+\sollabel{思路}(a) $\omega_0 = \sqrt{\frac{F_{\mathrm{T}}}{ma}}$，$\omega_n = 2\omega_0\sin\frac{n\pi}{8}$。
+(b) 對每顆珠子計算 $\ddot{y}_j = \omega_0^2(y_{j+1} - 2y_j + y_{j-1})$，看它是否等於 $-\omega_1^2 y_j$。
+
+\sollabel{步驟}
+\textbf{(a)} $m = \SI{0.010}{kg}$，$a = \SI{0.10}{m}$：$\omega_0 = \sqrt{\frac{50}{0.010 \times 0.10}}\ \si{\radian\per\second} = \sqrt{50000}\ \si{\radian\per\second} \approx \SI{223.6}{\radian\per\second}$。
+$\omega_1 = 2 \times 223.6 \times 0.3827 \approx \SI{171.1}{\radian\per\second}$（$f_1 \approx \SI{27.2}{Hz}$）；
+$\omega_2 = 2 \times 223.6 \times 0.7071 \approx \SI{316.2}{\radian\per\second}$（$f_2 \approx \SI{50.3}{Hz}$）；
+$\omega_3 = 2 \times 223.6 \times 0.9239 \approx \SI{413.2}{\radian\per\second}$（$f_3 \approx \SI{65.8}{Hz}$）。
+
+\textbf{(b)} 取 $(y_1, y_2, y_3) = (1, \sqrt{2}, 1)$（任意單位），$y_0 = y_4 = 0$：
+\begin{itemize}
+  \item 珠子 1：$y_2 - 2y_1 + y_0 = \sqrt{2} - 2 \approx -0.586$；$\ddot{y}_1 = -0.586\,\omega_0^2 \times 1$。
+  \item 珠子 2：$y_3 - 2y_2 + y_1 = 2 - 2\sqrt{2} \approx -0.828$；$\ddot{y}_2 = -0.828\,\omega_0^2$，而 $\frac{-0.828}{\sqrt{2}} = -0.586$，即 $\ddot{y}_2 = -0.586\,\omega_0^2 \times y_2$。
+  \item 珠子 3：與珠子 1 對稱，$\ddot{y}_3 = -0.586\,\omega_0^2 \times 1$。
+\end{itemize}
+三顆珠子都滿足 $\ddot{y}_j = -(0.586\,\omega_0^2)\,y_j$，所以是正則模，$\omega^2 = 0.586\,\omega_0^2 = (2 - \sqrt{2})\,\omega_0^2$，$\omega = 0.765\,\omega_0 = \omega_1$。
+
+\sollabel{答案}(a) \SI{27.2}{Hz}、\SI{50.3}{Hz}、\SI{65.8}{Hz}；(b) 見上，$\omega = 0.765\,\omega_0 \approx \SI{171}{\radian\per\second}$。
+
+\sollabel{檢查與意義}三顆珠子的「加速度 $\div$ 位移」都相同，這就是正則模的核心條件。$0.586 = 2 - \sqrt{2}$ 正是 \S\ref{sec:c3-chain} 中對稱模的 $u$ 值。
+頻率比 $1 : 1.85 : 2.41$，不是整數比。
+
+\sollabel{常見錯誤}忘記把固定端當作 $y_0 = y_4 = 0$，漏掉珠子 1 和珠子 3 的一個鄰居；或把 \SI{10}{g} 當作 \SI{10}{kg}。
+\end{solbox}
+
+% ---------- 3.12 ----------
+\begin{solbox}{3.12}{四顆珠子}
+\sollabel{題目}$N = 4$。(a) 四個頻率比；(b) 第 2 個模的振幅與節點；(c) 最高最低頻率比，與整數倍比較。
+
+\sollabel{思路}直接用式~\eqref{eq:c3-bead-modes}，$N + 1 = 5$：$\frac{\omega_n}{\omega_0} = 2\sin\frac{n\pi}{10} = 2\sin(18^\circ n)$，$y_j \propto \sin\frac{jn\pi}{5} = \sin(36^\circ jn)$。
+
+\sollabel{步驟}
+\textbf{(a)} $n = 1$：$2\sin 18^\circ \approx 0.618$；$n = 2$：$2\sin 36^\circ \approx 1.176$；$n = 3$：$2\sin 54^\circ \approx 1.618$；$n = 4$：$2\sin 72^\circ \approx 1.902$。
+
+\textbf{(b)} $n = 2$：$y_j \propto \sin(72^\circ j)$：
+$j = 1$：$\sin 72^\circ \approx 0.951$；$j = 2$：$\sin 144^\circ \approx 0.588$；$j = 3$：$\sin 216^\circ \approx -0.588$；$j = 4$：$\sin 288^\circ \approx -0.951$。
+相對振幅 $(0.951,\ 0.588,\ -0.588,\ -0.951)$。正弦曲線 $\sin\frac{2\pi x}{L}$ 在 $x = \frac{L}{2}$ 處為零，即珠子 2 與珠子 3 的\textbf{正中間}。
+那裡沒有珠子：節點落在兩顆珠子之間的繩子上。
+
+\textbf{(c)} $\frac{1.902}{0.618} \approx 3.08$；嚴格整數倍時應是 4。
+
+\sollabel{答案}(a) 0.618、1.176、1.618、1.902；(b) $(0.951, 0.588, -0.588, -0.951)$，唯一的節點在弦的中點（珠子 2 和 3 之間），沒有珠子在節點上；(c) 約 3.08（整數倍時為 4）。
+
+\sollabel{檢查與意義}與 $N = 3$ 不同（那裡珠子 2 剛好在中點上），$N$ 為偶數時中點沒有珠子，但繩子的中點仍然不動。
+這提醒我們：節點是正弦曲線的性質，不一定是某顆珠子的性質。黃金比例 0.618、1.618 又出現了——因為 $\sin 18^\circ = \frac{\sqrt{5} - 1}{4}$。
+
+\sollabel{常見錯誤}(b) 把角度 $\frac{jn\pi}{5}$ 算成 $\frac{jn\pi}{4}$（用了 $N$ 而不是 $N + 1$）；或以為「沒有珠子不動就沒有節點」。
+\end{solbox}
+
+% ---------- 3.13 ----------
+\begin{solbox}{3.13}{晶體中的振子鏈}
+\sollabel{題目}$a = \SI{0.25}{nm}$，$m = \SI{1.0e-25}{kg}$，長波聲速 \SI{4000}{\metre\per\second}。求 (a) $\omega_0$ 與 $k_{\mathrm{s}}$；(b) 最高頻率；(c) $\lambda = 10a$ 的相速度。
+
+\sollabel{思路}長波極限 $v = a\omega_0$，倒過來求 $\omega_0$；再由 $\omega_0 = \sqrt{\frac{k_{\mathrm{s}}}{m}}$ 求 $k_{\mathrm{s}}$。最高頻率 $2\omega_0$。相速度 $v_{\mathrm{p}} = v\,\frac{\sin\frac{ka}{2}}{\frac{ka}{2}}$。
+
+\sollabel{步驟}
+\textbf{(a)} $a = \SI{0.25e-9}{m}$。$\omega_0 = \frac{v}{a} = \frac{4000}{\num{0.25e-9}}\ \si{\radian\per\second} = \SI{1.6e13}{\radian\per\second}$。
+$k_{\mathrm{s}} = m\omega_0^2 = \num{1.0e-25} \times (\num{1.6e13})^2\ \si{\newton\per\metre} = \num{1.0e-25} \times \num{2.56e26}\ \si{\newton\per\metre} \approx \SI{26}{\newton\per\metre}$。
+
+\textbf{(b)} $\omega_{\max} = 2\omega_0 = \SI{3.2e13}{\radian\per\second}$，$f_{\max} = \frac{\num{3.2e13}}{2\pi}\ \si{Hz} \approx \SI{5.1e12}{Hz}$。
+
+\textbf{(c)} $\lambda = 10a$：$k = \frac{2\pi}{10a}$，$\frac{ka}{2} = \frac{\pi}{10} \approx 0.3142$。
+$\frac{\sin 0.3142}{0.3142} = \frac{0.3090}{0.3142} \approx 0.9836$，$v_{\mathrm{p}} \approx 0.9836 \times 4000\ \si{\metre\per\second} \approx \SI{3.93e3}{\metre\per\second}$。
+
+\sollabel{答案}(a) $\omega_0 = \SI{1.6e13}{\radian\per\second}$，$k_{\mathrm{s}} \approx \SI{26}{\newton\per\metre}$；(b) 約 \SI{5.1e12}{Hz}；(c) 約 \SI{3930}{\metre\per\second}（慢約 1.6\%）。
+
+\sollabel{檢查與意義}原子間「彈簧」約 \SI{26}{\newton\per\metre}，與實驗室的軟彈簧差不多硬——但只拉住 $10^{-25}$ kg 的原子，所以頻率高達 THz。
+即使波長短到只有 10 個原子間距，色散也只有 1.6\%；日常聲波的波長是原子間距的千萬倍以上，色散完全可以忽略。
+
+\sollabel{常見錯誤}忘記把 nm 換成 m；或把最高頻率寫成 $\frac{\omega_0}{2\pi}$，漏了因子 2。
+\end{solbox}
+
+% ---------- 3.14 ----------
+\begin{solbox}{3.14}{相速度與色散}
+\sollabel{題目}習題 3.11 的串珠弦（$L = \SI{0.40}{m}$）。求三個模的 $k_n$ 和 $v_{\mathrm{p}} = \frac{\omega_n}{k_n}$，與 $v = \sqrt{\frac{F_{\mathrm{T}}}{\mu}}$ 比較。
+
+\sollabel{思路}第 $n$ 個模的形狀是 $\sin\frac{n\pi x}{L}$，所以 $k_n = \frac{n\pi}{L}$。$\omega_n$ 由習題 3.11 得到。
+
+\sollabel{步驟}
+$\mu = \frac{m}{a} = \frac{0.010}{0.10}\ \si{\kilogram\per\metre} = \SI{0.10}{\kilogram\per\metre}$，$v = \sqrt{\frac{50}{0.10}}\ \si{\metre\per\second} = \sqrt{500}\ \si{\metre\per\second} \approx \SI{22.36}{\metre\per\second}$。
+\begin{itemize}
+  \item $n = 1$：$k_1 = \frac{\pi}{0.40}\ \si{\per\metre} \approx \SI{7.854}{\per\metre}$，$v_{\mathrm{p}} = \frac{171.1}{7.854}\ \si{\metre\per\second} \approx \SI{21.79}{\metre\per\second}$（$0.974v$）；
+  \item $n = 2$：$k_2 \approx \SI{15.71}{\per\metre}$，$v_{\mathrm{p}} = \frac{316.2}{15.71}\ \si{\metre\per\second} \approx \SI{20.13}{\metre\per\second}$（$0.900v$）；
+  \item $n = 3$：$k_3 \approx \SI{23.56}{\per\metre}$，$v_{\mathrm{p}} = \frac{413.2}{23.56}\ \si{\metre\per\second} \approx \SI{17.54}{\metre\per\second}$（$0.784v$）。
+\end{itemize}
+
+\sollabel{答案}$v_{\mathrm{p}} \approx 21.8$、$20.1$、\SI{17.5}{\metre\per\second}，都小於 $v = \SI{22.4}{\metre\per\second}$；$n = 3$ 的色散最明顯。
+
+\sollabel{檢查與意義}比值 0.974、0.900、0.784 正是 $\frac{\sin\frac{ka}{2}}{\frac{ka}{2}}$ 在 $\frac{ka}{2} = \frac{\pi}{8}, \frac{\pi}{4}, \frac{3\pi}{8}$ 時的值。
+$n = 3$ 的波長 $\frac{2L}{3} \approx \SI{0.27}{m}$，只有 2.7 個珠子間距，鏈的「顆粒性」最明顯，所以偏離連續弦最多。
+
+\sollabel{常見錯誤}用 $k_n = \frac{2n\pi}{L}$（把 $L$ 當成一個完整波長）；其實第 $n$ 個模在 $L$ 內只有 $n$ 個\textbf{半}波長。
+\end{solbox}
+
+% ---------- 3.15 ----------
+\begin{solbox}{3.15}{CO$_2$ 與假想的 O=Si=O}
+\sollabel{題目}$k_{\mathrm{s}} = \SI{1.42e3}{\newton\per\metre}$。(a) CO$_2$ 兩個伸縮模的 $\omega$ 和波數；(b) 碳換成矽（$28\,\mathrm{u}$）後的波數。
+
+\sollabel{思路}用式~\eqref{eq:c3-co2-sym}、\eqref{eq:c3-co2-asym}；換算 $\tilde{\nu} = \frac{\omega}{2\pi c}$。對稱伸縮中中心原子不動，所以與它的質量無關。
+
+\sollabel{步驟}
+\textbf{(a)} $m_{\mathrm{O}} = 16 \times \num{1.6605e-27}\ \si{kg} = \SI{2.657e-26}{kg}$。
+$\omega_{\text{對稱}} = \sqrt{\frac{1420}{\num{2.657e-26}}}\ \si{\radian\per\second} = \sqrt{\num{5.345e28}}\ \si{\radian\per\second} \approx \SI{2.31e14}{\radian\per\second}$；
+$\tilde{\nu} = \frac{\num{2.31e14}}{2\pi \times \num{2.998e10}}\ \si{cm^{-1}} \approx \SI{1227}{cm^{-1}}$。
+$\omega_{\text{反對稱}} = \omega_{\text{對稱}}\sqrt{1 + \frac{32}{12}} = \num{2.31e14} \times 1.915\ \si{\radian\per\second} \approx \SI{4.43e14}{\radian\per\second}$，$\tilde{\nu} \approx \SI{2350}{cm^{-1}}$。
+
+\textbf{(b)} 對稱伸縮：與中心原子無關，仍是約 \SI{1227}{cm^{-1}}。
+反對稱伸縮：$\sqrt{1 + \frac{32}{28}} = \sqrt{2.143} \approx 1.464$，$\tilde{\nu} \approx 1227 \times 1.464 \approx \SI{1797}{cm^{-1}}$。
+
+\sollabel{答案}(a) \SI{2.31e14}{\radian\per\second}（約 \SI{1227}{cm^{-1}}）與 \SI{4.43e14}{\radian\per\second}（約 \SI{2350}{cm^{-1}}）；
+(b) 對稱伸縮不變（約 \SI{1227}{cm^{-1}}）；反對稱伸縮降到約 \SI{1800}{cm^{-1}}。
+
+\sollabel{檢查與意義}(a) 的 \SI{2350}{cm^{-1}} 與實驗值 2349 吻合（因為 $k_{\mathrm{s}}$ 正是由它求出的，例題 3.17）。
+(b) 反對稱伸縮中，中心原子要反向移動以保持質心不動；中心原子越重，它移動得越少，氧原子「感覺到」的額外拉力越小，頻率就越低。
+極限：中心原子無限重時，兩個模頻率相同，都是 $\sqrt{\frac{k_{\mathrm{s}}}{m_{\mathrm{O}}}}$（兩個氧原子各自獨立地對着一堵「牆」振動）。
+這種「換同位素或換原子看頻率怎樣變」的方法，是化學家辨認振動模的重要工具。
+（真實的 SiO$_2$ 並不是直線分子，而是網狀固體，本題只是思想實驗。）
+
+\sollabel{常見錯誤}以為換了中心原子兩個模都會變；或把 $1 + \frac{2m_{\mathrm{O}}}{m_{\mathrm{C}}}$ 寫成 $1 + \frac{m_{\mathrm{O}}}{2m_{\mathrm{C}}}$。
+\end{solbox}
+
+% ---------- 3.16 ----------
+\begin{solbox}{3.16}{誰吸收紅外線}
+\sollabel{題目}(a) 為什麼 CO$_2$ 對稱伸縮不吸收紅外線，另外兩種會？(b) 為什麼 N$_2$、O$_2$ 不是溫室氣體？(c) 為什麼 H$_2$O 三個模都吸收？附類比。
+
+\sollabel{思路}光是振盪的電場，它推的是電荷。一個振動模能被光激發（第 2 章的共振吸收），條件是：振動時分子的\textbf{電偶極矩}（正負電荷中心的分離）以該頻率振盪。用對稱性判斷偶極矩會不會變。
+
+\sollabel{步驟}（完整回答）
+\textbf{(a)} CO$_2$ 中碳帶少量正電、兩個氧帶少量負電。平衡時分子左右對稱，負電荷中心與正電荷中心都在碳上，偶極矩為零。
+對稱伸縮時，兩個氧原子對稱地同時向外或向內，負電荷中心\textbf{仍然}在正中間，偶極矩始終為零——光的電場沒有「把手」可推，所以不吸收。
+反對稱伸縮時，碳偏向一邊、兩個氧偏向另一邊，正負電荷中心分開，偶極矩以模頻率來回振盪；彎曲模中碳向上、氧向下，也產生上下振盪的偶極矩。兩者都能與光共振。
+
+\textbf{(b)} N$_2$、O$_2$ 由兩個相同原子組成，唯一的振動模是兩原子一伸一縮。兩個原子完全一樣，電子雲始終左右對稱，偶極矩永遠為零——情況與 CO$_2$ 的對稱伸縮相同。所以它們對紅外線幾乎透明。
+
+\textbf{(c)} H$_2$O 是彎曲的，本身已有偶極矩（氧端帶負電，兩個氫端帶正電）。三個模（對稱伸縮、彎曲、反對稱伸縮）都會改變氫原子相對氧原子的位置，偶極矩的大小或方向隨之振盪，所以三個模都吸收紅外線。
+
+\sollabel{答案}能吸收紅外線的條件是「振動時偶極矩振盪」：CO$_2$ 對稱伸縮與 N$_2$、O$_2$ 的伸縮都因對稱而沒有偶極矩變化，不吸收；CO$_2$ 反對稱伸縮、彎曲，以及 H$_2$O 三個模都有，會吸收。
+
+\sollabel{檢查與意義}這與實驗完全一致：CO$_2$ 的對稱伸縮只能用拉曼光譜（一種散射方法）看到，在紅外吸收光譜中看不見。
+對稱性決定「允許」與「禁止」，在量子力學中稱為選擇定則。\textbf{類比}：光的電場像一陣\textbf{均勻}的風，同一時刻把所有帶負電的東西推向同一邊、帶正電的推向另一邊。
+對稱伸縮要兩個氧原子（電荷相同）\textbf{一個向左、一個向右}，但這陣風永遠把它們推向同一邊——就像想用同一陣風把兩扇對開的門同時一扇推開、一扇關上，根本使不上力；反對稱伸縮正好是「兩個氧原子同向、碳反向」，與風對負電荷和正電荷的推法完全吻合，只要節奏對，就能越推越大。
+
+\sollabel{常見錯誤}以為「分子越重」或「含量越多」就吸收越多；或以為對稱伸縮不吸收是因為頻率不對——其實是\textbf{耦合不到}，頻率對了也沒用。
+\end{solbox}
+
+% ---------- 3.17 ----------
+\begin{solbox}{3.17}{耦合 LC 電路}
+\sollabel{題目}$L = \SI{1.0}{mH}$，$C = \SI{10}{nF}$，$C_{\mathrm{c}} = \SI{100}{nF}$。(a) 兩個模的頻率；(b) 能量由第一個迴路完全轉到第二個迴路所需時間。
+
+\sollabel{思路}(a) 用式~\eqref{eq:c3-lc-modes}（對應關係 $m \to L$，$k \to \frac{1}{C}$，$k_{\mathrm{c}} \to \frac{1}{C_{\mathrm{c}}}$）。
+(b) 只給第一個迴路充電，等於「只推擺 1」，完全轉移時間 $t_{\text{換}} = \frac{\pi}{\omega_{\text{反}} - \omega_{\text{同}}}$。
+
+\sollabel{步驟}
+\textbf{(a)} 換單位：$L = \SI{1.0e-3}{H}$，$C = \SI{1.0e-8}{F}$，$C_{\mathrm{c}} = \SI{1.0e-7}{F}$。
+$\omega_{\text{同}} = \frac{1}{\sqrt{\num{1.0e-3} \times \num{1.0e-8}}}\ \si{\radian\per\second} = \frac{1}{\sqrt{\num{1.0e-11}}}\ \si{\radian\per\second} \approx \SI{3.162e5}{\radian\per\second}$，$f_{\text{同}} \approx \SI{50.3}{kHz}$。
+$\frac{1}{C} + \frac{2}{C_{\mathrm{c}}} = \num{1.0e8} + \num{2.0e7} = \SI{1.2e8}{\per\farad}$；
+$\omega_{\text{反}} = \sqrt{\frac{\num{1.2e8}}{\num{1.0e-3}}}\ \si{\radian\per\second} = \sqrt{\num{1.2e11}}\ \si{\radian\per\second} \approx \SI{3.464e5}{\radian\per\second}$，$f_{\text{反}} \approx \SI{55.1}{kHz}$。
+
+\textbf{(b)} $\Delta\omega = 3.464 \times 10^5 - 3.162 \times 10^5 \approx \SI{3.02e4}{\radian\per\second}$；
+$t_{\text{換}} = \frac{\pi}{\num{3.02e4}}\ \si{s} \approx \SI{1.04e-4}{s} = \SI{0.104}{ms}$。
+
+\sollabel{答案}(a) 約 \SI{50.3}{kHz} 與 \SI{55.1}{kHz}；(b) 約 \SI{0.10}{ms}。
+
+\sollabel{檢查與意義}平均頻率約 \SI{52.7}{kHz}，所以在 \SI{0.104}{ms} 內電荷振盪約 $\num{1.04e-4} \times \num{5.27e4} \approx 5.5$ 次，與例題 3.9 的耦合擺（約 5.4 次）幾乎一樣——
+因為兩者的耦合強度相近（這裡 $\frac{k_{\mathrm{c}}}{k} = \frac{C}{C_{\mathrm{c}}} = 0.1$，耦合擺約 0.102）。不同的物理系統，同一條數學。
+實際電路有電阻，能量會在轉移中逐漸損失（第 2 章）。
+
+\sollabel{常見錯誤}把耦合電容的「耦合強度」弄反：$C_{\mathrm{c}}$ \textbf{越大}，$\frac{1}{C_{\mathrm{c}}}$ 越小，耦合越\textbf{弱}（大電容幾乎等於短路，兩個迴路上的電荷不會在它上面積聚）。
+\end{solbox}
+
+% ---------- 3.18 ----------
+\begin{solbox}{3.18}{模的數目}
+\sollabel{題目}(a) 為什麼 $N$ 個自由度恰好有 $N$ 個正則模？(b) 串珠弦為什麼沒有 $n = N + 1$、$N + 5$ 的模？(c) 自由系統為什麼有零頻率的「模」？
+
+\sollabel{思路}(a) 從兩方面：初始條件的數目需要多少個模才夠用；特徵方程是幾次方程。(b) 看正弦在珠子位置的取樣。(c) 看沒有回復力的運動。
+
+\sollabel{步驟}（完整回答）
+\textbf{(a)} \emph{初始條件}：$N$ 個自由度需要 $2N$ 個初始條件（每個振子的位置和速度）。每個正則模帶來兩個可調常數（振幅和相位），所以需要恰好 $N$ 個模，通解才能配合任意初始條件；少一個就有些運動描述不了，多一個就會有重複。
+\emph{特徵方程}：$\det(K - \omega^2 M) = 0$ 展開後是 $\omega^2$ 的 $N$ 次方程，恰好有 $N$ 個根（對對稱的 $K$，全部是實數而且不小於零），每個根對應一個模。
+
+\textbf{(b)} 模的形狀是正弦曲線在 $N$ 個珠子位置上的取樣 $\sin\frac{jn\pi}{N+1}$。$n = N + 1$ 時每個取樣值都是 $\sin(j\pi) = 0$，所有珠子都不動，不是模。
+$n = N + 5$ 時，$\sin\frac{j(N+5)\pi}{N+1} = \sin\left(j\pi + \frac{4j\pi}{N+1}\right) = (-1)^j\sin\frac{4j\pi}{N+1}$，
+而 $n = N - 3$ 的取樣是 $\sin\left(j\pi - \frac{4j\pi}{N+1}\right) = -(-1)^j\sin\frac{4j\pi}{N+1}$，兩者只差一個整體負號，\textbf{是同一個模}（這裡假設 $N \ge 4$，使 $n = N - 3$ 是一個合法的編號；$N$ 較小時可用同樣方法證明它全為零或重複某個已有的模）。
+比珠子間距更密的波紋在珠子上「取樣」出來的，總是某個較疏的波紋（混疊），所以不會帶來新的模。
+
+\textbf{(c)} 系統沒有連到牆時，整體平移（或轉動）不會令任何彈簧變形，沒有回復力，加速度為零——「$\ddot{q} = -0 \times q$」，即 $\omega = 0$。
+它仍然是特徵方程的一個根，也需要算進 $N$ 個模中（它負責描述「整體怎樣移動」，需要兩個初始條件：初始位置和初始速度），但物理上不是振動。
+所以 CO$_2$ 的 $3 \times 3$ 軸向問題只有 2 個真正的振動模，雙原子分子只有 1 個。
+
+\sollabel{答案}(a) 需要 $2N$ 個常數配合 $2N$ 個初始條件；特徵方程是 $N$ 次方程。(b) $n = N + 1$ 全部為零，更大的 $n$ 重複已有的模（混疊）。
+(c) 整體平移或轉動沒有回復力，頻率為零。
+
+\sollabel{檢查與意義}這就是分子振動模公式 $3N_{\text{原子}} - 6$ 的來源：總自由度 $3N_{\text{原子}}$ 減去 3 個平移和 3 個轉動的零頻率「模」。
+\textbf{類比}：一個有 $N$ 個琴鍵的鋼琴，只能彈出 $N$ 個不同的音；你想彈第 $N + 5$ 個音，按下去的其實是某個已有的琴鍵。
+
+\sollabel{常見錯誤}以為串珠弦像連續弦一樣有無限多個模；或把零頻率的平移模當作「沒有意義」而在計數時漏掉，導致初始條件配不上。
+\end{solbox}

@@ -1,0 +1,3226 @@
+% ============================================================
+%  第 15 章  線性代數 II：特徵值與特徵向量
+% ============================================================
+\chapter{線性代數 II：特徵值與特徵向量}
+\label{ch:linalg2}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 用圖像說明什麼是\textbf{特徵向量}：經過一個線性變換之後，方向沒有改變（只被拉長、縮短或反向）的向量；
+  \item 由 $A\vec{v} = \lambda\vec{v}$ 推出特徵方程 $\det(A - \lambda I) = 0$，並親手算出 $2\times 2$ 和 $3\times 3$ 矩陣的特徵值與特徵向量；
+  \item 認出三種「特別」的情況：重根、找不到足夠的特徵向量（剪切）、複數特徵值（旋轉）；
+  \item 把矩陣\textbf{對角化} $A = PDP^{-1}$，並用它快速計算 $A^{n}$、預測長期行為（馬可夫鏈、人口模型、費波那契數列）；
+  \item 說明\textbf{對稱矩陣}的特別之處：特徵值一定是實數、特徵向量互相垂直（譜定理）；
+  \item 用特徵值方法解\textbf{耦合振動}：找出兩個質量、三條彈簧系統的正則模式和頻率，並解釋「拍」的現象；
+  \item 說出厄米矩陣是什麼，以及為什麼量子力學裡「可以測量的量」都是厄米矩陣、「測量結果」都是特徵值。
+\end{enumerate}
+本章建立在第 13、14 章之上：你需要會矩陣乘法、$2\times 2$ 行列式和反矩陣（第 13 章），以及 $3\times 3$ 行列式、基底和座標變換（第 14 章）。
+複數特徵值和厄米矩陣要用到第 11 章的複數，但只用到加、乘、共軛和絕對值。
+
+\medskip
+\textbf{本章的故事線：}第 14 章告訴我們，一個矩陣就是一個「線性變換」：它把平面（或空間）旋轉、拉伸、剪切。
+大多數向量被矩陣作用後，\textbf{長度和方向都變了}，看起來一片混亂。
+本章想回答的問題是：
+\textbf{「在一個看似混亂的線性變換裡，有沒有一些特別簡單的方向？如果有，找到它們有什麼用？」}
+我們會發現：這些特別的方向（特徵向量）確實存在，而且可以用一條方程找出來（\S15.1--\S15.3）；
+用它們當作新的座標軸，矩陣就變成只有對角線的「簡單矩陣」（\S15.4），
+於是重複作用許多次的長期行為一目了然（\S15.5）；
+物理裡最常見的對稱矩陣，特徵向量還互相垂直（\S15.6）；
+這正好解決了一個真正的物理問題——幾個互相牽動的振子，可以拆成幾個\textbf{各自獨立}的簡單振動（\S15.7）；
+最後，同一套數學原封不動地變成了量子力學的語言（\S15.8）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=1.05cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=5.4cm, align=center,
+              font=\small, minimum height=1.0cm},
+  q/.style={font=\scriptsize, text=qmred, align=left, right, xshift=2mm, text width=6.8cm},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S15.1 方向不變的向量\\\textbf{\mbox{$A\vec{v} = \lambda\vec{v}$}}};
+  \node[sec, below=of s1] (s2) {\S15.2 特徵方程\\\textbf{\mbox{$\det(A-\lambda I) = 0$}}};
+  \node[sec, below=of s2] (s3) {\S15.3 更多例子\\\textbf{$3\times 3$、重根、複數特徵值}};
+  \node[sec, below=of s3] (s4) {\S15.4 對角化\\\textbf{\mbox{$A = PDP^{-1}$}}};
+  \node[sec, below=of s4] (s5) {\S15.5 應用：重複作用\\\textbf{馬可夫鏈、人口模型}};
+  \node[sec, below=of s5] (s6) {\S15.6 對稱矩陣\\\textbf{譜定理：實特徵值、正交特徵向量}};
+  \node[sec, below=of s6, draw=qmred, fill=qmred!6] (s7) {\S15.7 耦合振動\\\textbf{正則模式}};
+  \node[sec, below=of s7] (s8) {\S15.8 厄米矩陣\\\textbf{量子力學的可觀測量}};
+  \draw (s1) -- node[q] {特徵向量要一個一個「猜」嗎？有沒有系統的方法把它們算出來？} (s2);
+  \draw (s2) -- node[q] {如果方程有重根、或者根本沒有實數根，會發生什麼事？} (s3);
+  \draw (s3) -- node[q] {找到特徵向量之後，能不能用它們把矩陣「變簡單」？} (s4);
+  \draw (s4) -- node[q] {把同一個變換重複作用 100 次，結果是什麼？} (s5);
+  \draw (s5) -- node[q] {物理裡的矩陣大多是對稱的——它們有什麼特別好的性質？} (s6);
+  \draw (s6) -- node[q] {互相牽動的幾個振子，能不能拆成各自獨立的振動？} (s7);
+  \draw (s7) -- node[q] {矩陣的元素是複數時，「對稱」該怎樣推廣？和量子力學有什麼關係？} (s8);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭旁的紅字，是推動我們走向下一節的\textbf{問題}。紅框的 \S15.7 是本章最重要的物理應用。}
+\label{fig:ch12-map}
+\end{figure}
+% ------------------------------------------------------------
+\clearpage
+\section{方向不變的向量}
+\label{sec:ch12-eigen}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  第 14 章把矩陣看成\textbf{線性變換}：矩陣 $A$ 把輸入向量 $\vec{x}$ 變成輸出向量 $A\vec{x}$，
+  幾何上就是把整個平面旋轉、拉伸、剪切或鏡射。我們也學會了把兩個變換「合成」（矩陣相乘）和「還原」（反矩陣）。
+  但一個一般的矩陣看起來仍然很「亂」：幾乎每一個向量的長度和方向都被改變了。
+  這一節問：\textbf{在這片混亂之中，有沒有一些方向是變換「不去轉動」的？}
+\end{bridge}
+
+\subsection{動機：一張被拉扯的橡皮膜}
+
+想像一張畫了方格的橡皮膜，你用雙手捉住兩個對角，沿著對角線方向拉開。
+膜上畫的大多數小箭頭，拉扯後都\textbf{轉了個角度}，也變長了。
+但沿著你拉的那條對角線畫的箭頭很特別：它只是\textbf{變長}，方向完全不變。
+另外，和拉扯方向垂直的那條對角線上的箭頭也很特別：它們的方向也不變（在這個例子裡長度也不變）。
+
+這兩個「特別的方向」就是這個變換的\textbf{特徵方向}。它們把一個看似複雜的變換，拆成了兩個最簡單的動作：
+「沿這條線拉長 3 倍」和「沿那條線保持不變」。
+
+用矩陣來說。考慮
+\[
+  A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}.
+\]
+我們把幾個向量送進去，看看出來的是什麼（矩陣乘向量的規則見第 13 章：第 $i$ 個分量＝第 $i$ 橫列與向量的點積）：
+\[
+\begin{aligned}
+  A\begin{pmatrix} 1 \\ 0 \end{pmatrix} &= \begin{pmatrix} 2 \\ 1 \end{pmatrix}, &
+  A\begin{pmatrix} 0 \\ 1 \end{pmatrix} &= \begin{pmatrix} 1 \\ 2 \end{pmatrix}, &
+  A\begin{pmatrix} 1 \\ 2 \end{pmatrix} &= \begin{pmatrix} 4 \\ 5 \end{pmatrix}, \\[4pt]
+  A\begin{pmatrix} 1 \\ 1 \end{pmatrix} &= \begin{pmatrix} 3 \\ 3 \end{pmatrix} = 3\begin{pmatrix} 1 \\ 1 \end{pmatrix}, &
+  A\begin{pmatrix} 1 \\ -1 \end{pmatrix} &= \begin{pmatrix} 1 \\ -1 \end{pmatrix} = 1\begin{pmatrix} 1 \\ -1 \end{pmatrix}. & &
+\end{aligned}
+\]
+第一行的三個向量都被「扭」了方向：$(1,0)$ 原本指向正東，出來的 $(2,1)$ 卻偏向東北。
+第二行的兩個向量卻完全不同：$(1,1)$ 出來仍然指向 $(1,1)$ 的方向，只是長了 3 倍；
+$(1,-1)$ 出來\textbf{一模一樣}，等於乘了 1。圖 \ref{fig:ch12-before-after} 把這件事畫了出來。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.78]
+  % ---- 左圖：輸入 ----
+  \begin{scope}
+    \draw[qmgray!25, step=1] (-2.2,-2.2) grid (4.2,4.2);
+    \draw[->, qmgray] (-2.2,0) -- (4.4,0) node[right, font=\scriptsize] {$x$};
+    \draw[->, qmgray] (0,-2.2) -- (0,4.4) node[above, font=\scriptsize] {$y$};
+    \draw[qmred, dashed, thick] (-2.1,-2.1) -- (4.1,4.1);
+    \draw[qmred, dashed, thick] (-2.1,2.1) -- (2.1,-2.1);
+    \draw[->, very thick, qmblue] (0,0) -- (1,0) node[below right=-1pt, font=\scriptsize, fill=white, inner sep=1pt] {$(1,0)$};
+    \draw[->, very thick, qmblue] (0,0) -- (1,2) node[above left=-1pt, font=\scriptsize, fill=white, inner sep=1pt] {$(1,2)$};
+    \draw[->, very thick, qmorange] (0,0) -- (1,1) node[right, font=\scriptsize, fill=white, inner sep=1pt] {$(1,1)$};
+    \draw[->, very thick, qmteal] (0,0) -- (1,-1) node[right, font=\scriptsize, fill=white, inner sep=1pt] {$(1,-1)$};
+    \node[font=\small] at (1,-3.0) {輸入向量 $\vec{x}$};
+  \end{scope}
+  \draw[->, line width=1.6pt, qmgray] (4.9,1) -- node[above, font=\small, text=black] {乘上 $A$} (6.5,1);
+  % ---- 右圖：輸出 ----
+  \begin{scope}[xshift=9.3cm]
+    \draw[qmgray!25, step=1] (-2.2,-2.2) grid (4.2,5.2);
+    \draw[->, qmgray] (-2.2,0) -- (4.4,0) node[right, font=\scriptsize] {$x$};
+    \draw[->, qmgray] (0,-2.2) -- (0,5.4) node[above, font=\scriptsize] {$y$};
+    \draw[qmred, dashed, thick] (-2.1,-2.1) -- (4.1,4.1);
+    \draw[qmred, dashed, thick] (-2.1,2.1) -- (2.1,-2.1);
+    \draw[->, very thick, qmblue] (0,0) -- (2,1) node[below right=-1pt, font=\scriptsize, fill=white, inner sep=1pt] {$(2,1)$};
+    \draw[->, very thick, qmblue] (0,0) -- (4,5) node[left, font=\scriptsize, fill=white, inner sep=1pt] {$(4,5)$};
+    \draw[->, very thick, qmorange] (0,0) -- (3,3) node[right, font=\scriptsize, fill=white, inner sep=1pt] {$(3,3)$};
+    \draw[->, very thick, qmteal] (0,0) -- (1,-1) node[right, font=\scriptsize, fill=white, inner sep=1pt] {$(1,-1)$};
+    \node[font=\small] at (1,-3.0) {輸出向量 $A\vec{x}$};
+    \node[font=\small, text=qmred, fill=white, inner sep=1pt] at (-1.3,3.6) {①};
+    \node[font=\small, text=qmorange, fill=white, inner sep=1pt] at (2.6,3.3) {②};
+    \node[font=\small, text=qmteal, fill=white, inner sep=1pt] at (0.4,-1.2) {③};
+  \end{scope}
+\end{tikzpicture}
+\caption{矩陣 $A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ 對幾個向量的作用。
+藍色向量 $(1,0)$、$(1,2)$ 經過變換後\textbf{方向改變}了。
+① 紅色虛線是兩條特別的直線 $y = x$ 和 $y = -x$；
+② 橙色向量 $(1,1)$ 在紅線上，變換後仍在同一條紅線上，只是長了 3 倍；
+③ 綠色向量 $(1,-1)$ 在另一條紅線上，變換後完全不變（長度乘 1）。
+這兩條紅線就是 $A$ 的\textbf{特徵方向}。}
+\label{fig:ch12-before-after}
+\end{figure}
+
+\subsection{定義：特徵向量與特徵值}
+
+\begin{definition}[特徵向量與特徵值]
+  設 $A$ 是一個 $n\times n$ 的方陣。如果有一個\textbf{不是零}的向量 $\vec{v}$ 和一個數 $\lambda$，使得
+  \begin{equation}
+    A\vec{v} = \lambda\vec{v},
+    \label{eq:ch12-eigen}
+  \end{equation}
+  就稱 $\vec{v}$ 是 $A$ 的一個\kw{特徵向量}{eigenvector}（又稱本徵向量），
+  $\lambda$ 是對應的\kw{特徵值}{eigenvalue}（又稱本徵值）。
+\end{definition}
+
+\begin{symlist}
+  A & 一個 $n\times n$ 的方陣（行數等於列數），代表一個線性變換。必須是方陣，因為輸入和輸出要在同一個空間裡才能比較「方向是否相同」。 \\
+  \vec{v} & 特徵向量：一個 $n$ 維的非零向量。它的分量可以帶單位（例如公尺），也可以是純數。 \\
+  \lambda & 特徵值：一個\textbf{純數}（希臘字母，讀作 lambda），告訴我們 $\vec{v}$ 被拉長了幾倍。可以是正數、負數、零，甚至是複數（\S\ref{sec:ch12-more}）。 \\
+  A\vec{v} & 矩陣乘向量：「把 $\vec{v}$ 送進變換」得到的輸出向量。 \\
+  \lambda\vec{v} & 純數乘向量：把 $\vec{v}$ 的每個分量乘上 $\lambda$，方向不變（$\lambda < 0$ 時反向）。
+\end{symlist}
+
+式 \eqref{eq:ch12-eigen} 的左邊是一個\textbf{矩陣}作用在向量上（一般會改變方向），
+右邊是一個\textbf{數}乘向量（只改變長度）。等號說的是：對這個特別的 $\vec{v}$ 來說，
+複雜的矩陣作用\textbf{剛好等於}簡單的伸縮。
+
+\begin{mathnote}[名稱的由來]
+  「eigen」是德文，意思是「自己的、固有的」。所以 eigenvalue 直譯是「固有值」——
+  一個矩陣「自己本身」帶有的特別數值。中文教科書多譯作「特徵值」，物理書（尤其量子力學）也常用「本徵值」，兩者完全同義。
+  二十世紀初德國數學家開始使用這個詞，後來英文把德文字頭和英文字尾拼在一起，成了 eigen-value。
+\end{mathnote}
+
+\conceptcard{特徵向量}{eigenvector}
+{一個非零向量，被矩陣作用之後仍然落在\textbf{同一條通過原點的直線上}（方向相同或剛好相反），只是長度可能改變。}
+{對 $A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$，$(1,1)$ 和 $(1,-1)$ 都是特徵向量；$(1,0)$ 不是，因為 $(2,1)$ 不是 $(1,0)$ 的倍數。
+ 又例如地球的自轉：把地球上每一點轉動一個角度的變換，只有沿著\textbf{地軸}（北極—南極連線）的向量不動，所以地軸方向就是這個旋轉的特徵向量。}
+{找出振動系統的「振動模式」（\S\ref{sec:ch12-coupled}）、剛體的轉動主軸、量子力學中有確定數值的狀態、
+ Google 早期網頁排名演算法（PageRank）、影像壓縮和臉部辨識（主成分分析）。}
+{特徵向量像\textbf{木材的紋理方向}：沿紋理劈木頭，裂縫筆直地沿著紋理走；
+ 斜著劈，裂縫就會「拐彎」。每一種材料都有它「自己的」特別方向。}
+
+\conceptcard{特徵值}{eigenvalue}
+{特徵向量被矩陣作用後長度變成原來的幾倍（連同正負號）。$\lambda > 1$ 表示拉長，$0 < \lambda < 1$ 表示縮短，$\lambda < 0$ 表示反向，$\lambda = 0$ 表示被壓扁成零向量。}
+{$A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ 的兩個特徵值是 3（沿 $(1,1)$ 拉長 3 倍）和 1（沿 $(1,-1)$ 不變）。
+ 對一面鏡子（鏡射變換），平行鏡面的方向特徵值是 $+1$，垂直鏡面的方向特徵值是 $-1$。}
+{振動系統的特徵值給出\textbf{固有頻率}（建築物、橋樑設計時要避開地震和風的頻率）；
+ 量子力學裡，能量算符的特徵值就是原子的\textbf{能階}，決定了霓虹燈發出什麼顏色的光（冊E）。}
+{特徵值像\textbf{影印機的縮放比例}：一張圖放進去，每條沿特徵方向的線段都按同一個比例放大或縮小。
+ 不同的特徵方向可以有不同的比例——就像一部「橫向放大 3 倍、縱向不變」的奇怪影印機。}
+
+\subsection{特徵值的正負和大小代表什麼}
+
+特徵值 $\lambda$ 的數值完整描述了變換沿那個特徵方向做了什麼。圖 \ref{fig:ch12-lambda-cases} 把五種情況並排比較。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \i/\lam/\txt/\col in {0/2/拉長/qmblue, 1/0.5/縮短/qmteal, 2/1/不變/qmgreen, 3/-1/反向/qmorange, 4/0/壓扁/qmred} {
+    \begin{scope}[xshift=\i*3.0cm]
+      \draw[qmgray!50, dashed] (-1.2,0) -- (1.2,0);
+      \fill (0,0) circle (1.5pt);
+      \draw[->, thick, qmgray] (0,0.35) -- (0.6,0.35);
+      \node[font=\scriptsize, text=qmgray, above] at (0.3,0.4) {$\vec{v}$};
+      \ifdim \lam pt=0pt
+        \fill[\col] (0,-0.35) circle (2.2pt);
+      \else
+        \draw[->, very thick, \col] (0,-0.35) -- ({0.6*\lam},-0.35);
+      \fi
+      \node[font=\scriptsize, text=\col, below] at (0,-0.6) {$A\vec{v} = \lambda\vec{v}$};
+      \node[font=\small] at (0,-1.35) {$\lambda = \lam$};
+      \node[font=\small, text=\col] at (0,-1.85) {\txt};
+    \end{scope}
+  }
+  \node[font=\small] at (-1.9,0.35) {輸入};
+  \node[font=\small] at (-1.9,-0.35) {輸出};
+\end{tikzpicture}
+\caption{特徵值 $\lambda$ 的五種典型情況。上排灰色箭頭是特徵向量 $\vec{v}$（長度相同），下排彩色箭頭是 $A\vec{v}$。
+$\lambda = 2$：同方向拉長一倍；$\lambda = 0.5$：同方向縮成一半；$\lambda = 1$：完全不變；
+$\lambda = -1$：長度不變但反向；$\lambda = 0$：被壓成原點（下排只剩一個點）。
+五種情況的共同點是：輸出仍在\textbf{同一條虛線}上。}
+\label{fig:ch12-lambda-cases}
+\end{figure}
+
+\subsection{特徵方向就是變換的「骨架」}
+
+另一個看特徵向量的方法，是看矩陣怎樣改變一個\textbf{圓}。
+把單位圓上所有向量 $(\cos t, \sin t)$ 都送進 $A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$，
+輸出的點連起來是一個\textbf{橢圓}（圖 \ref{fig:ch12-circle-ellipse}）。
+橢圓的長軸正好沿著特徵方向 $(1,1)$，半長軸長 3（特徵值 3）；
+短軸正好沿著另一個特徵方向 $(1,-1)$，半短軸長 1（特徵值 1）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=8.6cm, height=8.6cm, axis equal image,
+  xmin=-3.4, xmax=3.4, ymin=-3.4, ymax=3.4,
+  axis lines=middle, xlabel={$x$}, ylabel={$y$},
+  xtick={-3,-2,-1,1,2,3}, ytick={-3,-2,-1,1,2,3},
+  tick label style={font=\scriptsize}, label style={font=\small},
+  clip=false]
+  \addplot[qmgray, thick, domain=0:360, samples=100] ({cos(x)},{sin(x)});
+  \addplot[qmblue, very thick, domain=0:360, samples=150] ({2*cos(x)+sin(x)},{cos(x)+2*sin(x)});
+  \draw[qmred, dashed] (axis cs:-3.2,-3.2) -- (axis cs:3.2,3.2);
+  \draw[qmred, dashed] (axis cs:-2.2,2.2) -- (axis cs:2.2,-2.2);
+  \draw[-Stealth, very thick, qmorange] (axis cs:0,0) -- (axis cs:2.1213,2.1213);
+  \draw[-Stealth, very thick, qmteal] (axis cs:0,0) -- (axis cs:0.7071,-0.7071);
+  \draw[-Stealth, thick, qmgray] (axis cs:0,0) -- (axis cs:1,0);
+  \draw[-Stealth, thick, qmblue!70] (axis cs:0,0) -- (axis cs:2,1);
+  \node[font=\small, fill=white, inner sep=1pt] at (axis cs:-0.55,1.2) {①};
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt] at (axis cs:-2.6,-1.6) {②};
+  \node[font=\small, text=qmorange, fill=white, inner sep=1pt] at (axis cs:2.75,1.9) {③};
+  \node[font=\small, text=qmteal, fill=white, inner sep=1pt] at (axis cs:1.15,-0.95) {④};
+  \node[font=\small, text=qmblue!70, fill=white, inner sep=1pt] at (axis cs:2.35,0.75) {⑤};
+\end{axis}
+\end{tikzpicture}
+\caption{矩陣把圓變成橢圓。① 灰色的單位圓（所有長度為 1 的向量）；② 藍色橢圓是它們經 $A$ 變換後的位置；
+③ 橙色箭頭：特徵向量 $\frac{1}{\sqrt{2}}(1,1)$ 被拉長 3 倍，成為橢圓的\textbf{半長軸}；
+④ 綠色箭頭：特徵向量 $\frac{1}{\sqrt{2}}(1,-1)$ 長度不變，成為\textbf{半短軸}；
+⑤ 對照：普通向量 $(1,0)$ 被送到 $(2,1)$，既變長也轉了方向。}
+\label{fig:ch12-circle-ellipse}
+\end{figure}
+
+這個圖給了我們一個很好的直覺：
+
+\begin{keyidea}
+  特徵向量是一個線性變換的\textbf{骨架}。知道了特徵向量和特徵值，就知道變換在每個方向上做了什麼：
+  沿每個特徵方向，變換只是單純的伸縮，伸縮倍數就是特徵值。
+  任何其他向量都可以拆成特徵向量的組合，各自伸縮後再加回去（\S\ref{sec:ch12-diag} 會把這句話變成公式）。
+\end{keyidea}
+
+最後一句值得先用例子體會。向量 $(1,0)$ 可以寫成
+$(1,0) = \frac{1}{2}(1,1) + \frac{1}{2}(1,-1)$。
+把它送進 $A$：第一部分乘 3，第二部分乘 1，所以
+\[
+  A\begin{pmatrix} 1 \\ 0 \end{pmatrix}
+  = 3 \cdot \frac{1}{2}\begin{pmatrix} 1 \\ 1 \end{pmatrix} + 1 \cdot \frac{1}{2}\begin{pmatrix} 1 \\ -1 \end{pmatrix}
+  = \begin{pmatrix} \frac{3}{2} + \frac{1}{2} \\[2pt] \frac{3}{2} - \frac{1}{2} \end{pmatrix}
+  = \begin{pmatrix} 2 \\ 1 \end{pmatrix}.
+\]
+和直接相乘的結果一樣！這裡我們\textbf{沒有做矩陣乘法}，只做了「拆開、各自伸縮、加回去」。
+（這一步用到矩陣的\textbf{線性}：$A(\vec{u} + \vec{w}) = A\vec{u} + A\vec{w}$，$A(c\vec{u}) = cA\vec{u}$，見第 14 章。）
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理系統的「規則」常常可以寫成一個矩陣：彈簧怎樣互相牽動、剛體怎樣轉動、
+量子態怎樣演化。特徵向量告訴我們系統的\textbf{天然方向}或\textbf{天然狀態}——
+沿著這些方向，複雜的系統表現得像最簡單的系統。整個本章可以濃縮成一句話：
+\textbf{找到正確的座標，複雜的問題就會變簡單。}
+
+\medskip
+\textbf{接近的例子：}一塊木材、一塊晶體（例如方解石）在不同方向的性質不同，但總有幾個「主方向」，
+沿主方向施力，材料只會沿同一方向伸縮，不會歪斜。
+
+\textbf{違反的例子：}純粹的旋轉（例如把平面轉 $90^\circ$）沒有任何實數的特徵方向——每一個向量都被轉走了（\S\ref{sec:ch12-more}）。
+
+\textbf{科技應用：}結構工程師用電腦求建築物模型的特徵值，得出大樓的固有搖擺頻率；
+香港的摩天大廈在颱風吹襲時的搖擺，就是以這些頻率進行的。
+\end{physmeaning}
+
+\begin{simplebox}
+  一個矩陣會把大部分箭頭「扭歪」。但總有一些特別的箭頭，矩陣只會把它們拉長或縮短，
+  不會扭歪——這些箭頭叫特徵向量，拉長的倍數叫特徵值。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解：「零向量也是特徵向量，因為 $A\vec{0} = \lambda\vec{0}$ 對任何 $\lambda$ 都成立。」]
+  正因為它對\textbf{任何} $\lambda$ 都成立，零向量不能告訴我們任何資訊，所以定義特別規定 $\vec{v} \neq \vec{0}$。
+  但注意：特徵\textbf{值}可以是零。$\lambda = 0$ 表示有一個非零向量被矩陣壓成零向量，
+  這等價於 $A$ 不可逆（$\det A = 0$，見第 13、14 章）。
+\end{think}
+
+\begin{think}[常見誤解：「一個特徵值只對應一個特徵向量。」]
+  如果 $\vec{v}$ 是特徵向量，那麼 $2\vec{v}$、$-5\vec{v}$、$0.001\vec{v}$ 全都是，而且特徵值相同：
+  $A(c\vec{v}) = cA\vec{v} = c\lambda\vec{v} = \lambda(c\vec{v})$。
+  所以真正「唯一」的是\textbf{方向}（那條直線），不是某一個特定的箭頭。
+  我們通常選一個方便的代表，例如分量都是整數的 $(1,1)$，或長度為 1 的 $\frac{1}{\sqrt{2}}(1,1)$（稱為\textbf{歸一化}）。
+\end{think}
+
+\subsection{例題}
+
+\begin{example}[檢查是不是特徵向量]
+  設 $B = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$。判斷下列向量是否為 $B$ 的特徵向量；如果是，求特徵值。
+  (a) $(1,1)$；(b) $(1,-2)$；(c) $(1,2)$。
+\end{example}
+\begin{solution}
+  逐一計算 $B\vec{v}$，再看它是不是 $\vec{v}$ 的倍數。
+  \[
+    \text{(a)}\ B\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 4+1 \\ 2+3 \end{pmatrix} = \begin{pmatrix} 5 \\ 5 \end{pmatrix} = 5\begin{pmatrix} 1 \\ 1 \end{pmatrix},
+    \qquad
+    \text{(b)}\ B\begin{pmatrix} 1 \\ -2 \end{pmatrix} = \begin{pmatrix} 4-2 \\ 2-6 \end{pmatrix} = \begin{pmatrix} 2 \\ -4 \end{pmatrix} = 2\begin{pmatrix} 1 \\ -2 \end{pmatrix}.
+  \]
+  所以 (a) 是特徵向量，$\lambda = 5$；(b) 是特徵向量，$\lambda = 2$。
+  \[
+    \text{(c)}\ B\begin{pmatrix} 1 \\ 2 \end{pmatrix} = \begin{pmatrix} 4+2 \\ 2+6 \end{pmatrix} = \begin{pmatrix} 6 \\ 8 \end{pmatrix}.
+  \]
+  如果 $(6,8) = \lambda(1,2)$，第一個分量要求 $\lambda = 6$，第二個分量要求 $\lambda = 4$，互相矛盾，所以 (c) \textbf{不是}特徵向量。
+  注意 $B$ 不是對稱矩陣，它的兩個特徵方向 $(1,1)$ 和 $(1,-2)$ 並不垂直（點積 $1 - 2 = -1 \neq 0$）——這一點在 \S\ref{sec:ch12-symmetric} 會變得重要。
+\end{solution}
+
+\begin{example}[用幾何直接看出特徵向量]
+  不做任何計算，寫出下列變換的特徵向量和特徵值：
+  (a) 對 $x$ 軸的鏡射 $M = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$；
+  (b) 投影到 $x$ 軸（把每個點垂直「壓」到 $x$ 軸上）$Q = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$；
+  (c) 均勻放大 2 倍 $S = 2I$。
+\end{example}
+\begin{solution}
+  (a) 鏡射時，$x$ 軸上的點不動：$(1,0)$ 是特徵向量，$\lambda = 1$。
+  $y$ 軸上的點被翻到另一邊：$(0,1) \mapsto (0,-1)$，$\lambda = -1$。
+  其他方向（例如 $(1,1) \mapsto (1,-1)$）都被轉走了。
+
+  (b) $x$ 軸上的點投影後不變：$(1,0)$，$\lambda = 1$。$y$ 軸上的點被壓到原點：$(0,1) \mapsto (0,0) = 0\cdot(0,1)$，$\lambda = 0$。
+  這個 $\lambda = 0$ 正好說明投影「丟失了資訊」，不可逆。
+
+  (c) 每個向量都被放大 2 倍而方向不變，所以\textbf{每一個}非零向量都是特徵向量，$\lambda = 2$。
+  這是一個極端的例子：特徵方向不只兩條，而是所有方向。
+\end{solution}
+
+\begin{example}[三維旋轉的特徵向量：地軸]
+  地球每天自轉一圈。把「經過 6 小時的自轉」看成一個作用在三維空間位置向量上的線性變換 $R$
+  （把 $z$ 軸取為地軸）：
+  \[
+    R = \begin{pmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix}.
+  \]
+  找出一個特徵向量，並說明它的物理意義。
+\end{example}
+\begin{solution}
+  6 小時是一天的四分之一，地球轉了 $90^\circ$。$R$ 的前兩行前兩列正是第 13 章的 $90^\circ$ 旋轉矩陣，第三列說 $z$ 分量不變。
+  試 $\vec{v} = (0,0,1)$：
+  \[
+    R\begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix} = 1 \cdot \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix}.
+  \]
+  所以地軸方向是特徵向量，$\lambda = 1$。物理意義：北極點經過自轉後仍在北極點——
+  \textbf{旋轉軸就是旋轉的特徵向量}。事實上，任何三維旋轉都有這樣一條軸（這個結論稱為歐拉旋轉定理），
+  而找旋轉軸就是找 $\lambda = 1$ 的特徵向量。
+\end{solution}
+
+\begin{think}
+  圖 \ref{fig:ch12-circle-ellipse} 裡，如果把矩陣換成 $\begin{pmatrix} 3 & 0 \\ 0 & 1 \end{pmatrix}$，
+  橢圓會長成什麼樣子？特徵向量是什麼？（提示：這個橢圓只是把圖中的橢圓轉了 $45^\circ$。）
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{特徵方程：把特徵值算出來}
+\label{sec:ch12-chareq}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的特徵向量都是「猜」出來或「看」出來的：我們把 $(1,1)$ 送進矩陣，碰巧發現它不轉向。
+  但一個 $3\times 3$ 或 $100\times 100$ 的矩陣不可能靠猜。
+  這一節回答：\textbf{有沒有一個系統的方法，保證能把所有特徵值和特徵向量都找出來？}
+  答案出奇地簡潔——只需要第 13、14 章學過的\textbf{行列式}。
+\end{bridge}
+
+\subsection{困難：未知數比方程多}
+
+式 \eqref{eq:ch12-eigen} $A\vec{v} = \lambda\vec{v}$ 看似簡單，但裡面有兩種未知數：
+數 $\lambda$ 和向量 $\vec{v}$，而且它們\textbf{相乘}在一起（$\lambda\vec{v}$），所以這不是第 14 章那種普通的線性方程組。
+以 $2\times 2$ 為例，寫成分量是
+\[
+  \begin{cases} a v_1 + b v_2 = \lambda v_1 \\ c v_1 + d v_2 = \lambda v_2 \end{cases}
+\]
+兩條方程、三個未知數（$\lambda, v_1, v_2$）。直接解並不容易。
+關鍵的想法是：\textbf{先把 $\lambda$ 找出來，再找 $\vec{v}$}。
+
+\subsection{推導：從 $A\vec{v} = \lambda\vec{v}$ 到行列式}
+
+\textbf{第一步：把所有東西移到左邊。}
+\[
+  A\vec{v} - \lambda\vec{v} = \vec{0}.
+\]
+這一步只是移項。但現在左邊是「矩陣乘向量」減去「數乘向量」，兩種不同的東西不能直接合併。
+
+\textbf{第二步：把數 $\lambda$ 變成矩陣。}
+利用單位矩陣 $I$（對角線全是 1、其餘是 0 的方陣，$I\vec{v} = \vec{v}$），把 $\lambda\vec{v}$ 寫成 $\lambda I\vec{v}$：
+\[
+  A\vec{v} - \lambda I\vec{v} = \vec{0}
+  \quad\Longrightarrow\quad
+  (A - \lambda I)\vec{v} = \vec{0}.
+\]
+為什麼要這樣做？因為現在兩項都是「某矩陣乘 $\vec{v}$」，可以用分配律把 $\vec{v}$ 提出來。
+$A - \lambda I$ 就是把 $A$ 的\textbf{對角線元素}各自減去 $\lambda$：
+\[
+  A - \lambda I = \begin{pmatrix} a & b \\ c & d \end{pmatrix} - \begin{pmatrix} \lambda & 0 \\ 0 & \lambda \end{pmatrix}
+  = \begin{pmatrix} a - \lambda & b \\ c & d - \lambda \end{pmatrix}.
+\]
+
+\textbf{第三步：問「什麼時候有非零解？」}
+方程 $(A - \lambda I)\vec{v} = \vec{0}$ 永遠有一個解 $\vec{v} = \vec{0}$，但那不算數。
+回想第 14 章：如果矩陣 $M$ 可逆，那麼 $M\vec{v} = \vec{0}$ 兩邊乘 $M^{-1}$ 就得到 $\vec{v} = \vec{0}$——\textbf{只有零解}。
+所以要有非零的 $\vec{v}$，矩陣 $A - \lambda I$ 必須\textbf{不可逆}。
+
+\textbf{第四步：不可逆 $\Leftrightarrow$ 行列式為零。}
+第 14 章說過：矩陣不可逆，恰好等於它的行列式是零（幾何上：它把平面壓扁成一條線或一個點，面積縮放因子是 0）。
+所以：
+
+\begin{keyidea}[特徵方程]
+  $\lambda$ 是 $A$ 的特徵值，當且僅當
+  \begin{equation}
+    \det(A - \lambda I) = 0.
+    \label{eq:ch12-chareq}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  A & 給定的 $n\times n$ 方陣。 \\
+  I & $n\times n$ 的\kw{單位矩陣}{identity matrix}：對角線是 1，其餘是 0。作用在任何向量上都不改變它。 \\
+  \lambda & 待求的特徵值（一個數）。 \\
+  A - \lambda I & 把 $A$ 的每個對角線元素減去 $\lambda$ 得到的矩陣；非對角線的元素不變。 \\
+  \det & 行列式（第 13、14 章）：矩陣對面積（二維）或體積（三維）的縮放因子。 \\
+  = 0 & 要求 $A - \lambda I$ 把空間「壓扁」，這樣才會有非零向量被壓成 $\vec{0}$，那個向量就是特徵向量。
+\end{symlist}
+
+這條方程的妙處在於：\textbf{$\vec{v}$ 不見了}，只剩下一個未知數 $\lambda$。
+把行列式展開，會得到一個 $\lambda$ 的多項式，稱為\kw{特徵多項式}{characteristic polynomial}；
+式 \eqref{eq:ch12-chareq} 稱為\kw{特徵方程}{characteristic equation}。
+$n\times n$ 矩陣的特徵多項式是 $n$ 次多項式，所以最多有 $n$ 個不同的特徵值。
+
+\subsection{幾何圖像：調整 $\lambda$，直到平面被壓扁}
+
+用上一節的 $B = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$ 來看式 \eqref{eq:ch12-chareq} 的幾何意義。
+把 $\lambda$ 當成一個可以轉動的旋鈕。每選一個 $\lambda$，矩陣 $B - \lambda I$ 就把單位正方形變成一個平行四邊形，面積是 $|\det(B - \lambda I)|$。
+圖 \ref{fig:ch12-squash} 顯示：當旋鈕轉到 $\lambda = 5$ 時，平行四邊形被壓成一條線段——面積變成零。
+此時，沿某個方向的向量被整個壓到原點，那個方向就是特徵向量。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+  \foreach \i/\lam/\ax/\ay/\bx/\by/\ar in {0/4/0/2/1/-1/2, 1/4.5/-0.5/2/1/-1.5/1.25, 2/5/-1/2/1/-2/0} {
+    \begin{scope}[xshift=\i*4.6cm]
+      \draw[qmgray!25] (-1.6,-2.3) grid (1.6,2.3);
+      \draw[->, qmgray] (-1.7,0) -- (1.8,0) node[right, font=\scriptsize] {$x$};
+      \draw[->, qmgray] (0,-2.4) -- (0,2.5) node[above, font=\scriptsize] {$y$};
+      \fill[qmblue!20, draw=qmblue, thick] (0,0) -- (\ax,\ay) -- ({\ax+\bx},{\ay+\by}) -- (\bx,\by) -- cycle;
+      \draw[->, very thick, qmorange] (0,0) -- (\ax,\ay);
+      \draw[->, very thick, qmteal] (0,0) -- (\bx,\by);
+      \node[font=\small] at (0,-2.85) {$\lambda = \lam$};
+      \node[font=\small, text=qmblue] at (0,-3.4) {面積 $= \ar$};
+    \end{scope}
+  }
+  \node[font=\small, fill=white, inner sep=1pt] at (1.25,1.6) {①};
+  \node[font=\small, fill=white, inner sep=1pt] at (5.85,1.6) {②};
+  \node[font=\small, fill=white, inner sep=1pt, text=qmred] at (10.45,1.6) {③};
+\end{tikzpicture}
+\caption{矩陣 $B - \lambda I$ 把單位正方形（兩邊為 $(1,0)$ 和 $(0,1)$）變成的平行四邊形。
+橙色箭頭是 $(1,0)$ 的像，綠色箭頭是 $(0,1)$ 的像（即矩陣的兩個直行）。
+① $\lambda = 4$：面積 2；② $\lambda = 4.5$：面積縮小到 1.25；
+③ $\lambda = 5$：兩個箭頭剛好反向共線，平行四邊形被壓扁成線段，面積 0。
+這時 $\det(B - 5I) = 0$，所以 5 是特徵值。}
+\label{fig:ch12-squash}
+\end{figure}
+
+\subsection{$2\times 2$ 矩陣的公式：跡與行列式}
+
+對一般的 $2\times 2$ 矩陣，把行列式展開（$2\times 2$ 行列式＝主對角線乘積減副對角線乘積）：
+\[
+  \det\begin{pmatrix} a - \lambda & b \\ c & d - \lambda \end{pmatrix}
+  = (a - \lambda)(d - \lambda) - bc
+  = \lambda^2 - (a + d)\lambda + (ad - bc).
+\]
+最後一步是把 $(a-\lambda)(d-\lambda) = ad - a\lambda - d\lambda + \lambda^2$ 展開再整理。
+注意 $a + d$ 是對角線元素之和，$ad - bc$ 正是 $\det A$。所以：
+\begin{equation}
+  \lambda^2 - (\operatorname{tr} A)\,\lambda + \det A = 0
+  \label{eq:ch12-2x2}
+\end{equation}
+
+\begin{symlist}
+  \operatorname{tr} A & $A$ 的\kw{跡}{trace}：對角線元素的和 $a + d$。若 $A$ 的元素是純數，跡也是純數；若元素帶單位，跡也帶同樣的單位。 \\
+  \det A & $A$ 的行列式 $ad - bc$（第 13 章）。 \\
+  \lambda & 特徵值，這條二次方程的根。
+\end{symlist}
+
+這是一條普通的二次方程，用中學的公式解：
+\begin{equation}
+  \lambda_{1,2} = \frac{\operatorname{tr} A \pm \sqrt{(\operatorname{tr} A)^2 - 4\det A}}{2}
+  \label{eq:ch12-2x2-sol}
+\end{equation}
+
+\begin{symlist}
+  \lambda_1,\ \lambda_2 & 兩個特徵值（取「$+$」號和「$-$」號各得一個）。 \\
+  (\operatorname{tr} A)^2 - 4\det A & \kw{判別式}{discriminant}。正數：兩個不同的實特徵值；零：一個重根；負數：兩個複數特徵值（\S\ref{sec:ch12-more}）。
+\end{symlist}
+
+由二次方程根與係數的關係（兩根之和＝$-$一次項係數，兩根之積＝常數項），立刻得到兩條非常實用的檢查公式：
+\begin{equation}
+  \lambda_1 + \lambda_2 = \operatorname{tr} A, \qquad \lambda_1 \lambda_2 = \det A
+  \label{eq:ch12-trace-det}
+\end{equation}
+
+\begin{symlist}
+  \lambda_1 + \lambda_2 & 特徵值之和，等於對角線之和。 \\
+  \lambda_1 \lambda_2 & 特徵值之積，等於行列式——也就是面積縮放因子。
+\end{symlist}
+
+式 \eqref{eq:ch12-trace-det} 的第二條有很漂亮的幾何意義：沿兩個特徵方向分別伸縮 $\lambda_1$ 和 $\lambda_2$ 倍，
+面積就伸縮了 $\lambda_1\lambda_2$ 倍，這當然就是行列式。
+這兩條關係對 $n\times n$ 矩陣也成立：\textbf{所有特徵值之和＝跡，所有特徵值之積＝行列式}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=10cm, height=6.5cm,
+  xmin=0, xmax=7, ymin=-3.5, ymax=10.5,
+  axis lines=middle, xlabel={$\lambda$}, ylabel={$p(\lambda)$},
+  xlabel style={anchor=west}, ylabel style={anchor=south},
+  xtick={1,2,3,4,5,6}, ytick={-2,2,4,6,8,10},
+  tick label style={font=\scriptsize}, label style={font=\small},
+  clip=false]
+  \addplot[qmblue, very thick, domain=0:7, samples=100] {x^2-7*x+10};
+  \addplot[only marks, mark=*, mark size=2.5pt, qmred] coordinates {(2,0) (5,0)};
+  \addplot[only marks, mark=square*, mark size=2pt, qmorange] coordinates {(4,-2) (4.5,-1.25)};
+  \draw[qmgray, dashed] (axis cs:3.5,-2.25) -- (axis cs:3.5,0);
+  \node[font=\small, text=qmred, fill=white, inner sep=1pt, anchor=north east] at (axis cs:1.9,-1.1) {① $\lambda_1 = 2$};
+  \node[font=\small, text=qmred, fill=white, inner sep=1pt, anchor=north west] at (axis cs:5.1,-1.0) {② $\lambda_2 = 5$};
+  \node[font=\small, text=qmorange, fill=white, inner sep=1pt, anchor=north west] at (axis cs:5.1,-2.6) {③ 圖 \ref{fig:ch12-squash} 的兩個 $\lambda$};
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt, anchor=east] at (axis cs:6.3,9.2) {④ $p(\lambda) = \lambda^2 - 7\lambda + 10$};
+  \node[font=\small, text=qmgray, fill=white, inner sep=1pt, anchor=north] at (axis cs:3.5,-2.4) {⑤ $\frac{\operatorname{tr}B}{2} = 3.5$};
+\end{axis}
+\end{tikzpicture}
+\caption{$B = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$ 的特徵多項式 $p(\lambda) = \det(B - \lambda I)$。
+①② 曲線與橫軸的兩個交點就是特徵值 2 和 5；
+③ 圖 \ref{fig:ch12-squash} 的 $\lambda = 4$ 和 $4.5$ 落在兩根之間，$p$ 是負數（平行四邊形被「翻面」，面積取絕對值後才是 2 和 1.25）；
+④ 曲線的方程；⑤ 拋物線的對稱軸在 $\lambda = \frac{\operatorname{tr}B}{2} = 3.5$，正好是兩個特徵值的平均。}
+\label{fig:ch12-charpoly}
+\end{figure}
+
+\conceptcard{特徵方程}{characteristic equation}
+{$\det(A - \lambda I) = 0$：一條只含 $\lambda$ 的多項式方程，它的根就是 $A$ 的全部特徵值。}
+{$B = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$：$\operatorname{tr}B = 7$，$\det B = 12 - 2 = 10$，特徵方程 $\lambda^2 - 7\lambda + 10 = (\lambda - 2)(\lambda - 5) = 0$，特徵值 2 和 5。}
+{振動系統的特徵方程給出所有可能的振動頻率；在第 12 章，常係數微分方程的「特徵方程」其實就是這條方程的特例
+（把二階方程寫成一階矩陣方程就會看到）；電路和控制系統的穩定性由特徵值的正負決定。}
+{特徵方程像一把\textbf{調音器}：你慢慢轉動旋鈕 $\lambda$，平常什麼也沒發生；
+ 轉到某幾個特定位置時，指針突然跳到零——那幾個位置就是這把「樂器」的固有音高。}
+
+\conceptcard{跡}{trace}
+{方陣對角線元素之和，記作 $\operatorname{tr}A$。它等於所有特徵值之和。}
+{$\operatorname{tr}\begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix} = 7 = 2 + 5$；$\operatorname{tr}I_{3\times 3} = 3$。}
+{快速檢查特徵值有沒有算錯；在量子力學與統計力學中，「跡」用來計算平均值和配分函數（冊C、冊E）。}
+{跡像一份\textbf{帳目的總數}：不管你怎樣重新分類（換座標），總金額不變。對角線元素會隨座標改變，但它們的和不變，永遠等於特徵值之和。}
+
+\subsection{找特徵向量：把 $\lambda$ 代回去}
+
+得到特徵值之後，對\textbf{每一個} $\lambda$ 分別解
+\[
+  (A - \lambda I)\vec{v} = \vec{0}.
+\]
+因為 $\det(A - \lambda I) = 0$，這個方程組的兩條方程\textbf{不是獨立的}（其中一條是另一條的倍數），
+所以只需要用一條。這正是特徵向量「只確定方向、不確定長度」的代數原因。
+
+\begin{keyidea}[求特徵值與特徵向量的步驟]
+\begin{enumerate}
+  \item 寫出 $A - \lambda I$（對角線減 $\lambda$）。
+  \item 計算 $\det(A - \lambda I)$，令它等於零，解出所有 $\lambda$。
+  \item 對每個 $\lambda$，解 $(A - \lambda I)\vec{v} = \vec{0}$，得到特徵向量的方向；選一個方便的代表。
+  \item \textbf{檢查}：(i) $\sum\lambda = \operatorname{tr}A$，$\prod\lambda = \det A$；(ii) 直接算 $A\vec{v}$，看是否等於 $\lambda\vec{v}$。
+\end{enumerate}
+\end{keyidea}
+
+\begin{example}[完整計算一次]
+  求 $B = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$ 的特徵值與特徵向量。
+\end{example}
+\begin{solution}
+  \textbf{步驟 1、2}：$\det(B - \lambda I) = (4 - \lambda)(3 - \lambda) - 1\cdot 2 = \lambda^2 - 7\lambda + 10$。
+  因式分解 $(\lambda - 2)(\lambda - 5) = 0$，得 $\lambda_1 = 2$，$\lambda_2 = 5$。
+
+  \textbf{步驟 3（$\lambda = 5$）}：
+  \[
+    B - 5I = \begin{pmatrix} -1 & 1 \\ 2 & -2 \end{pmatrix},\qquad
+    \begin{cases} -v_1 + v_2 = 0 \\ 2v_1 - 2v_2 = 0 \end{cases}
+  \]
+  第二條是第一條乘 $-2$，只有一條有用的資訊：$v_2 = v_1$。取 $v_1 = 1$，得 $\vec{v}_2 = (1,1)$。
+
+  \textbf{步驟 3（$\lambda = 2$）}：
+  \[
+    B - 2I = \begin{pmatrix} 2 & 1 \\ 2 & 1 \end{pmatrix},\qquad 2v_1 + v_2 = 0 \ \Rightarrow\ v_2 = -2v_1.
+  \]
+  取 $v_1 = 1$，得 $\vec{v}_1 = (1,-2)$。
+
+  \textbf{步驟 4 檢查}：$2 + 5 = 7 = \operatorname{tr}B$ \ensuremath{\checkmark}；$2 \times 5 = 10 = \det B$ \ensuremath{\checkmark}；
+  上一節的例題已直接驗證 $B(1,1) = 5(1,1)$、$B(1,-2) = 2(1,-2)$ \ensuremath{\checkmark}。
+\end{solution}
+
+\begin{example}[特徵值有負數]
+  求 $C = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$ 的特徵值與特徵向量，並說明它的幾何作用。
+\end{example}
+\begin{solution}
+  $\operatorname{tr}C = 2$，$\det C = 1 - 4 = -3$。由式 \eqref{eq:ch12-2x2}：$\lambda^2 - 2\lambda - 3 = (\lambda - 3)(\lambda + 1) = 0$，
+  所以 $\lambda = 3$ 或 $\lambda = -1$。
+
+  $\lambda = 3$：$C - 3I = \begin{pmatrix} -2 & 2 \\ 2 & -2 \end{pmatrix}$，得 $v_1 = v_2$，取 $(1,1)$。
+
+  $\lambda = -1$：$C + I = \begin{pmatrix} 2 & 2 \\ 2 & 2 \end{pmatrix}$，得 $v_1 = -v_2$，取 $(1,-1)$。
+
+  幾何作用：沿 $y = x$ 拉長 3 倍，同時沿 $y = -x$ \textbf{翻轉}（乘 $-1$）。
+  因為有一個方向被翻轉，整個平面的「左右手」顛倒了，這就是行列式 $\det C = -3$ 為負數的原因：
+  面積放大 $|{-3}| = 3$ 倍，並且翻面。
+\end{solution}
+
+\begin{example}[三角矩陣：特徵值就在對角線上]
+  求 $T = \begin{pmatrix} 3 & 1 \\ 0 & 2 \end{pmatrix}$ 的特徵值與特徵向量。
+\end{example}
+\begin{solution}
+  $\det(T - \lambda I) = (3 - \lambda)(2 - \lambda) - 1\cdot 0 = (3 - \lambda)(2 - \lambda)$，所以 $\lambda = 3$ 或 $2$——正是對角線上的兩個數。
+  原因是左下角的 0 讓副對角線的乘積消失了。這對任何\kw{三角矩陣}{triangular matrix}（對角線一側全是零）都成立。
+
+  $\lambda = 3$：$T - 3I = \begin{pmatrix} 0 & 1 \\ 0 & -1 \end{pmatrix}$，得 $v_2 = 0$，取 $(1,0)$。
+
+  $\lambda = 2$：$T - 2I = \begin{pmatrix} 1 & 1 \\ 0 & 0 \end{pmatrix}$，得 $v_1 + v_2 = 0$，取 $(1,-1)$。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}特徵方程把一個「找方向」的幾何問題，變成了「解多項式」的代數問題。
+代數問題可以交給電腦：今天的工程軟體每秒可以求出數千乘數千的矩陣的特徵值。
+物理上，特徵方程的根往往是系統「自己選擇」的數值——振動頻率、能階、衰減率——
+而不是我們外加的。
+
+\medskip
+\textbf{接近的例子：}吉他弦只能以某些特定頻率振動（基音和泛音），這些頻率正是某個「無限維矩陣」的特徵值（第 18 章）。
+
+\textbf{違反的例子：}如果系統的規則不是線性的（例如大幅度擺動的單擺），就沒有特徵方程可用，頻率會隨振幅改變。
+
+\textbf{科技應用：}飛機設計時，工程師求機翼結構的特徵值，確保機翼的固有振動頻率遠離引擎和氣流的頻率，避免危險的顫振。
+\end{physmeaning}
+
+\begin{simplebox}
+  要找特徵值，就把矩陣對角線上每個數減去 $\lambda$，算行列式，令它等於零，解方程。
+  解出的每一個 $\lambda$ 代回去，就能找到對應的特徵向量。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$\det(A - \lambda I) = 0$ 表示 $A - \lambda I$ 是零矩陣。」]
+  不對。行列式為零只表示矩陣\textbf{不可逆}（把平面壓扁），矩陣本身的元素通常不是零。
+  例如上面 $B - 5I = \begin{pmatrix} -1 & 1 \\ 2 & -2 \end{pmatrix}$ 一點也不是零矩陣，但它把整個平面壓到直線 $y = -2x$ 上。
+\end{think}
+
+\begin{think}[常見誤解：「特徵值就是對角線上的數。」]
+  只有三角矩陣（包括對角矩陣）才是這樣。對 $B = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$，對角線是 4 和 3，特徵值卻是 5 和 2。
+  不過，對角線的\textbf{和}永遠等於特徵值的和（$4 + 3 = 5 + 2$），這個關係總是成立。
+\end{think}
+
+\begin{think}
+  如果 $A$ 的特徵值是 $\lambda$，那麼 $A^2$ 的特徵值是什麼？$A + 3I$ 呢？$A^{-1}$ 呢？
+  （提示：把 $A\vec{v} = \lambda\vec{v}$ 兩邊再乘一次 $A$。答案：$\lambda^2$、$\lambda + 3$、$\frac{1}{\lambda}$，特徵向量都不變。）
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{更多例子：$3\times 3$、重根與複數特徵值}
+\label{sec:ch12-more}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的所有例子都很「乖」：特徵方程有兩個不同的實數根，每個根給出一條特徵方向。
+  但二次方程也可能有\textbf{重根}，或者\textbf{沒有實數根}；三維的矩陣還要解三次方程。
+  這一節回答：\textbf{遇到這些「不乖」的情況時，特徵向量會怎樣？它們在幾何上代表什麼？}
+\end{bridge}
+
+\subsection{$3\times 3$ 矩陣}
+
+方法和 $2\times 2$ 完全一樣，只是行列式要用第 14 章的\textbf{展開法}（沿某一橫列或某一直行展開成 $2\times 2$ 子行列式），
+得到一條三次方程。實際計算時，選\textbf{零最多}的一個橫列（或直行）來展開，可以省下很多功夫。
+
+\begin{example}[一個 $3\times 3$ 的完整例子]
+  求 $M = \begin{pmatrix} 2 & 0 & 0 \\ 0 & 3 & 4 \\ 0 & 4 & 9 \end{pmatrix}$ 的特徵值與特徵向量。
+\end{example}
+\begin{solution}
+  \textbf{第一步：寫出 $M - \lambda I$ 並沿第一橫列展開。}第一橫列只有第一個元素不是零，所以展開只剩一項：
+  \[
+    \det(M - \lambda I) = \det\begin{pmatrix} 2-\lambda & 0 & 0 \\ 0 & 3-\lambda & 4 \\ 0 & 4 & 9-\lambda \end{pmatrix}
+    = (2 - \lambda)\det\begin{pmatrix} 3-\lambda & 4 \\ 4 & 9-\lambda \end{pmatrix}.
+  \]
+  \textbf{第二步：計算剩下的 $2\times 2$ 行列式。}
+  $(3 - \lambda)(9 - \lambda) - 16 = \lambda^2 - 12\lambda + 27 - 16 = \lambda^2 - 12\lambda + 11 = (\lambda - 1)(\lambda - 11)$。
+
+  \textbf{第三步：特徵值。}$(2 - \lambda)(\lambda - 1)(\lambda - 11) = 0$，所以 $\lambda = 1,\ 2,\ 11$。
+
+  \textbf{第四步：特徵向量。}
+  \begin{itemize}
+    \item $\lambda = 2$：$M - 2I = \begin{pmatrix} 0 & 0 & 0 \\ 0 & 1 & 4 \\ 0 & 4 & 7 \end{pmatrix}$。
+          後兩條方程 $v_2 + 4v_3 = 0$、$4v_2 + 7v_3 = 0$ 只有 $v_2 = v_3 = 0$；$v_1$ 任意。取 $(1,0,0)$。
+    \item $\lambda = 1$：$M - I = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 2 & 4 \\ 0 & 4 & 8 \end{pmatrix}$。第一條給 $v_1 = 0$；
+          第二條 $2v_2 + 4v_3 = 0$ 給 $v_2 = -2v_3$（第三條是它的 2 倍）。取 $(0,-2,1)$。
+    \item $\lambda = 11$：$M - 11I = \begin{pmatrix} -9 & 0 & 0 \\ 0 & -8 & 4 \\ 0 & 4 & -2 \end{pmatrix}$。$v_1 = 0$；$-8v_2 + 4v_3 = 0$ 給 $v_3 = 2v_2$。取 $(0,1,2)$。
+  \end{itemize}
+  \textbf{檢查}：$1 + 2 + 11 = 14 = 2 + 3 + 9 = \operatorname{tr}M$ \ensuremath{\checkmark}；$1 \times 2 \times 11 = 22$，
+  而 $\det M = 2 \times (27 - 16) = 22$ \ensuremath{\checkmark}。
+  另外注意三個特徵向量兩兩的點積都是零：$(1,0,0)\cdot(0,-2,1) = 0$，$(1,0,0)\cdot(0,1,2) = 0$，$(0,-2,1)\cdot(0,1,2) = -2 + 2 = 0$。
+  它們互相垂直！這不是巧合：$M$ 是對稱矩陣（$M_{23} = M_{32} = 4$），\S\ref{sec:ch12-symmetric} 會解釋原因。
+\end{solution}
+
+\begin{mathnote}[三次方程怎樣解？]
+  一般的三次方程有求根公式，但非常複雜，實際上沒有人用。常用的方法是：
+  (1) 像上面一樣，利用零元素直接得到一個因式；
+  (2) 試整數根：如果多項式的係數都是整數，首項係數是 $\pm 1$，那麼任何整數根都是常數項的因數；
+  (3) 找到一個根 $\lambda_0$ 後，用多項式除法除以 $(\lambda - \lambda_0)$，剩下二次方程；
+  (4) 真正的大矩陣，交給電腦用數值方法求解（不會去解多項式）。
+\end{mathnote}
+
+\subsection{重根之一：特徵向量很多}
+
+特徵方程的根可以重複。最簡單的例子是單位矩陣 $I$：$\det(I - \lambda I) = (1 - \lambda)^2 = 0$，
+$\lambda = 1$ 是\kw{重根}{repeated root}（出現兩次）。而 $I\vec{v} = \vec{v}$ 對\textbf{所有}向量成立，
+所以平面上每一個方向都是特徵方向。重根並不一定是「壞事」。
+
+\begin{example}[三個互相連結的節點]
+  求 $J = \begin{pmatrix} 0 & 1 & 1 \\ 1 & 0 & 1 \\ 1 & 1 & 0 \end{pmatrix}$ 的特徵值與特徵向量。
+  （這個矩陣描述三個兩兩相連的節點，例如三個相同的原子排成等邊三角形，或三個兩兩有路相通的港鐵站；第 $i$ 橫列第 $j$ 直行是 1 表示 $i$ 和 $j$ 相連。）
+\end{example}
+\begin{solution}
+  先觀察：$J(1,1,1) = (2,2,2) = 2(1,1,1)$，所以 $\lambda = 2$ 是特徵值，特徵向量 $(1,1,1)$。
+  剩下的特徵值用跡和行列式找：$\operatorname{tr}J = 0$，$\det J = 2$（沿第一橫列展開：$0 - 1\cdot(0 - 1) + 1\cdot(1 - 0) = 2$）。
+  設另外兩個特徵值為 $\mu_1, \mu_2$：$2 + \mu_1 + \mu_2 = 0$，$2\mu_1\mu_2 = 2$，
+  即 $\mu_1 + \mu_2 = -2$、$\mu_1\mu_2 = 1$，所以 $\mu_1 = \mu_2 = -1$，是重根。
+
+  $\lambda = -1$：$J + I = \begin{pmatrix} 1 & 1 & 1 \\ 1 & 1 & 1 \\ 1 & 1 & 1 \end{pmatrix}$，三條方程都是 $v_1 + v_2 + v_3 = 0$。
+  這是一個\textbf{平面}（和 $(1,1,1)$ 垂直的平面），平面上任何向量都是特徵向量，例如 $(1,-1,0)$ 和 $(1,0,-1)$。
+  所以重根 $-1$ 仍然提供了\textbf{兩個}獨立的特徵方向，總共仍有三個，足夠當作三維空間的基底。
+\end{solution}
+
+\subsection{重根之二：特徵向量不夠——剪切}
+
+但重根也可能真的出問題。考慮第 14 章的\textbf{剪切}：
+\[
+  S = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}.
+\]
+它是三角矩陣，特徵值是對角線上的 1 和 1（重根）。解 $(S - I)\vec{v} = \vec{0}$：
+\[
+  \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}\begin{pmatrix} v_1 \\ v_2 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \end{pmatrix}
+  \ \Longrightarrow\ v_2 = 0.
+\]
+只有 $(1,0)$ 這一個方向！重根只給出\textbf{一條}特徵方向，不夠兩條。
+幾何上（圖 \ref{fig:ch12-shear-rot} 左），剪切把每一條水平線向右推，推的距離和高度成正比：
+只有 $x$ 軸上的點不動，其他任何方向都被推歪了。
+這種特徵向量不足以組成基底的矩陣稱為\kw{有缺陷的}{defective}矩陣，它不能對角化（\S\ref{sec:ch12-diag}）。
+
+\subsection{沒有實數根：旋轉與複數特徵值}
+
+把平面逆時針轉 $90^\circ$ 的矩陣是 $R = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$。
+每一個非零向量都被轉走了 $90^\circ$，所以顯然\textbf{沒有實數的特徵方向}（圖 \ref{fig:ch12-shear-rot} 右）。
+代數上：$\operatorname{tr}R = 0$，$\det R = 1$，特徵方程 $\lambda^2 + 1 = 0$，沒有實數根。
+
+但在第 11 章的複數世界裡，$\lambda^2 = -1$ 有兩個根：$\lambda = \pm i$。
+代回去求特徵向量（$\lambda = i$）：
+\[
+  (R - iI)\vec{v} = \begin{pmatrix} -i & -1 \\ 1 & -i \end{pmatrix}\begin{pmatrix} v_1 \\ v_2 \end{pmatrix} = \vec{0}
+  \ \Longrightarrow\ -iv_1 - v_2 = 0 \ \Longrightarrow\ v_2 = -iv_1.
+\]
+取 $\vec{v} = (1, -i)$。檢查：$R(1,-i) = (0\cdot 1 - 1\cdot(-i),\ 1\cdot 1 + 0) = (i, 1)$，
+而 $i\cdot(1,-i) = (i, -i^2) = (i, 1)$ \ensuremath{\checkmark}。
+同理，$\lambda = -i$ 對應 $(1, i)$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.9]
+  % 剪切
+  \begin{scope}
+    \foreach \y in {0,0.5,1,1.5,2} \draw[qmgray!40] ({-2+\y},\y) -- ({2+\y},\y);
+    \foreach \x in {-2,-1.5,...,2} \draw[qmgray!40] (\x,0) -- ({\x+2},2);
+    \draw[->, qmgray] (-2.3,0) -- (4.5,0) node[right, font=\scriptsize] {$x$};
+    \draw[->, qmgray] (0,-0.5) -- (0,2.5) node[above, font=\scriptsize] {$y$};
+    \draw[qmgray, dashed] (0,0) rectangle (1,1);
+    \draw[qmblue, thick, fill=qmblue!15] (0,0) -- (1,0) -- (2,1) -- (1,1) -- cycle;
+    \draw[->, very thick, qmred] (0,0) -- (1,0);
+    \draw[->, thick, qmgray] (0,0) -- (0,1);
+    \draw[->, very thick, qmorange] (0,0) -- (1,1);
+    \node[font=\small, text=qmred, below] at (0.6,-0.05) {①};
+    \node[font=\small, text=qmorange, fill=white, inner sep=1pt] at (0.25,1.35) {②};
+    \node[font=\small] at (1.1,-1.0) {剪切 $S = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$};
+  \end{scope}
+  % 旋轉
+  \begin{scope}[xshift=9cm, yshift=1cm]
+    \draw[qmgray!25] (-2,-1.8) grid (2,1.8);
+    \draw[->, qmgray] (-2.2,0) -- (2.3,0) node[right, font=\scriptsize] {$x$};
+    \draw[->, qmgray] (0,-2) -- (0,2.1) node[above, font=\scriptsize] {$y$};
+    \foreach \a in {0,45,...,315} {
+      \draw[->, thick, qmblue!60] (0,0) -- (\a:1.1);
+      \draw[->, qmorange, thick, shorten >=3pt, shorten <=3pt] (\a:1.25) arc (\a:\a+80:1.25);
+    }
+    \node[font=\small, fill=white, inner sep=1pt] at (1.6,1.5) {③};
+    \node[font=\small] at (0,-2.5) {旋轉 $R = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{兩種「特徵向量不夠」的變換。左：剪切把方格變成平行四邊形（虛線正方形 \ensuremath{\rightarrow} 藍色平行四邊形）。
+① 紅色的 $x$ 軸方向是唯一的特徵方向（$\lambda = 1$）；② 其他向量（例如 $(0,1)$ 被推到 $(1,1)$）全部被推歪。
+右：旋轉 $90^\circ$。③ 每一個藍色向量都沿橙色弧線被轉走，沒有任何實數方向保持不變——特徵值是複數 $\pm i$。}
+\label{fig:ch12-shear-rot}
+\end{figure}
+
+\subsection{複數特徵值代表旋轉}
+
+更一般地，逆時針旋轉角度 $\theta$ 的矩陣是
+\[
+  R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}.
+\]
+$\operatorname{tr}R = 2\cos\theta$，$\det R = \cos^2\theta + \sin^2\theta = 1$。由式 \eqref{eq:ch12-2x2-sol}：
+\[
+  \lambda = \frac{2\cos\theta \pm \sqrt{4\cos^2\theta - 4}}{2} = \cos\theta \pm \sqrt{-\sin^2\theta} = \cos\theta \pm i\sin\theta.
+\]
+由第 11 章的歐拉公式，這正是
+\begin{equation}
+  \lambda = \ee^{\pm i\theta}
+  \label{eq:ch12-rot-eig}
+\end{equation}
+
+\begin{symlist}
+  \theta & 旋轉的角度（弧度）。 \\
+  \ee^{\pm i\theta} & 絕對值為 1、輻角為 $\pm\theta$ 的複數（第 11 章）。絕對值 1 表示旋轉\textbf{不改變長度}；輻角 $\theta$ 正是旋轉的角度。 \\
+  i & 虛數單位，$i^2 = -1$。
+\end{symlist}
+
+這是一個非常優美的結果：\textbf{旋轉角度藏在複數特徵值的輻角裡，伸縮倍數藏在它的絕對值裡。}
+如果一個 $2\times 2$ 實矩陣的特徵值是 $\lambda = r\ee^{\pm i\theta}$，那麼它的作用就是「旋轉 $\theta$ 再伸縮 $r$ 倍」（在適當選擇的座標下）。
+圖 \ref{fig:ch12-spiral} 顯示把 $0.9R(30^\circ)$ 重複作用在向量 $(1,0)$ 上的結果：
+特徵值 $0.9\ee^{\pm i\frac{\pi}{6}}$ 的絕對值 $0.9 < 1$，所以點一邊轉一邊縮，畫出一條向內的螺線。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=8cm, height=8cm, axis equal image,
+  xmin=-1.3, xmax=1.3, ymin=-1.3, ymax=1.3,
+  axis lines=middle, xlabel={$x$}, ylabel={$y$},
+  xtick=\empty, ytick=\empty,
+  tick label style={font=\scriptsize}, label style={font=\small},
+  clip=false]
+  \addplot[qmgray, dashed, domain=0:360, samples=80] ({cos(x)},{sin(x)});
+  \addplot[qmblue!50, thin, domain=0:720, samples=200] ({0.9^(x/30)*cos(x)},{0.9^(x/30)*sin(x)});
+  \addplot[qmblue, only marks, mark=*, mark size=1.8pt, samples at={0,30,...,720}] ({0.9^(x/30)*cos(x)},{0.9^(x/30)*sin(x)});
+  \node[font=\scriptsize, anchor=north west, fill=white, inner sep=1pt] at (axis cs:1.03,-0.04) {$n = 0$};
+  \node[font=\scriptsize, anchor=south west, fill=white, inner sep=1pt] at (axis cs:0.84,0.5) {$n = 1$};
+  \node[font=\small, fill=white, inner sep=1pt] at (axis cs:-0.95,0.95) {①};
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt] at (axis cs:0.95,-0.95) {②};
+  \node[font=\small, text=qmred, fill=white, inner sep=1pt] at (axis cs:0.12,-0.12) {③};
+\end{axis}
+\end{tikzpicture}
+\caption{重複作用 $0.9R(30^\circ)$ 的結果。① 灰色虛線是單位圓；
+② 藍點是 $(1,0)$ 作用 $n = 0, 1, 2, \ldots, 24$ 次後的位置：每次逆時針轉 $30^\circ$（特徵值的輻角），長度乘 0.9（特徵值的絕對值）；
+③ 點越來越靠近原點。24 次後長度是 $0.9^{24} \approx 0.08$。如果絕對值大於 1，螺線就會向外。}
+\label{fig:ch12-spiral}
+\end{figure}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}複數特徵值在物理裡代表\textbf{振盪}。一個會來回擺動的系統（彈簧、單擺、LC 電路），
+如果用「位置和速度」組成的二維向量描述，每一小段時間的演化就是一次「旋轉」——
+位置變速度、速度變負的位置——所以它的特徵值是複數。
+特徵值的絕對值小於 1，振動逐漸衰減（阻尼振動，第 12 章）；等於 1，振幅不變；大於 1，振幅越來越大（不穩定）。
+
+\medskip
+\textbf{接近的例子：}鐘擺、音叉、手機裡的石英振盪器——都是複數特徵值、絕對值非常接近 1 的系統。
+
+\textbf{違反的例子：}放射性衰變、電容放電只會單調地減少，不會振盪：它們對應的是\textbf{實數}特徵值（第 2 章、第 12 章的指數衰減）。
+
+\textbf{科技應用：}控制工程（例如無人機、自動駕駛）要求所有特徵值的絕對值小於 1（或實部小於 0），
+保證系統受干擾後會回到平衡而不是越擺越大。
+\end{physmeaning}
+
+\begin{simplebox}
+  特徵值不一定是好看的實數。如果矩陣會「轉」東西，就找不到不轉的實數方向，特徵值會變成複數；
+  複數的角度就是轉的角度，複數的大小就是伸縮的倍數。
+  剪切是另一種怪情況：特徵值重複了，特徵方向卻只有一條。
+\end{simplebox}
+
+\begin{think}[常見誤解：「特徵值是複數，就表示這個矩陣沒有意義或算錯了。」]
+  完全不是。實數矩陣的複數特徵值一定成對出現（互為共軛，$a \pm ib$），它們準確地描述了旋轉或振盪。
+  物理學家甚至會\textbf{刻意}使用複數特徵值，因為用 $\ee^{i\omega t}$ 描述振動比用 $\cos$ 和 $\sin$ 方便得多（第 11 章、第 12 章）。
+\end{think}
+
+\begin{think}[常見誤解：「重根一定表示特徵向量不夠。」]
+  不一定。單位矩陣 $I$ 和上面的 $J$ 都有重根，特徵向量卻完全足夠；只有剪切這類矩陣才真正「缺」特徵向量。
+  好消息是：物理裡最常見的\textbf{對稱矩陣}永遠不會缺（\S\ref{sec:ch12-symmetric}）。
+\end{think}
+
+\begin{example}[判斷是振盪還是單調]
+  兩個系統每經過一段時間，狀態向量分別乘上 $P = \begin{pmatrix} 0.6 & -0.8 \\ 0.8 & 0.6 \end{pmatrix}$ 和
+  $Q = \begin{pmatrix} 0.9 & 0.2 \\ 0.1 & 0.8 \end{pmatrix}$。判斷哪一個會振盪。
+\end{example}
+\begin{solution}
+  $P$：$\operatorname{tr}P = 1.2$，$\det P = 0.36 + 0.64 = 1$，判別式 $1.44 - 4 < 0$。特徵值 $0.6 \pm 0.8i$，
+  絕對值 $\sqrt{0.36 + 0.64} = 1$，輻角 $\theta$ 滿足 $\cos\theta = 0.6$，即 $\theta \approx 53.1^\circ$。這是純旋轉：\textbf{振盪而不衰減}，大約每 $\frac{360^\circ}{53.1^\circ} \approx 6.8$ 步轉一圈。
+
+  $Q$：$\operatorname{tr}Q = 1.7$，$\det Q = 0.72 - 0.02 = 0.70$，判別式 $2.89 - 2.80 = 0.09 > 0$。
+  特徵值 $\frac{1.7 \pm 0.3}{2} = 1.0$ 和 $0.7$，都是正實數：\textbf{不振盪}。
+  沿 $\lambda = 0.7$ 方向的部分逐步消失，沿 $\lambda = 1$ 方向的部分保持不變——這種矩陣會在 \S\ref{sec:ch12-markov} 的馬可夫鏈中再次出現。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{對角化：換一副眼鏡看矩陣}
+\label{sec:ch12-diag}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  前三節學會了找特徵值和特徵向量，也在 \S\ref{sec:ch12-eigen} 看到：任何向量都可以拆成特徵向量的組合，
+  各自伸縮後再加回去。這一節把這個想法寫成一條矩陣公式 $A = PDP^{-1}$，並回答：
+  \textbf{這樣做有什麼好處？}我們會看到兩個重要用途：快速計算矩陣的高次方，以及把互相牽連的方程「解耦」。
+\end{bridge}
+
+\subsection{動機：計算 $B^{10}$}
+
+設 $B = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$。$B^{10}$ 是多少？
+直接算要做 9 次矩陣乘法，每次 8 個乘法，數字還會越來越大（$B^3$ 已經是 $\begin{pmatrix} 86 & 39 \\ 78 & 47 \end{pmatrix}$）。
+如果要算 $B^{100}$，或者一個 $1000\times 1000$ 矩陣的 100 次方，直接乘就太慢了。
+
+但\textbf{對角矩陣}的次方極其容易：
+\[
+  D = \begin{pmatrix} 5 & 0 \\ 0 & 2 \end{pmatrix}
+  \quad\Longrightarrow\quad
+  D^{10} = \begin{pmatrix} 5^{10} & 0 \\ 0 & 2^{10} \end{pmatrix},
+\]
+因為對角矩陣只是「$x$ 方向乘 5、$y$ 方向乘 2」，做 10 次就是乘 $5^{10}$ 和 $2^{10}$，兩個方向互不干擾。
+問題是：$B$ 不是對角矩陣。能不能把 $B$「變成」對角矩陣？
+
+\subsection{新想法：用特徵向量當座標軸}
+
+$B$ 之所以不是對角的，是因為我們用了「錯誤」的座標軸（$x$ 軸和 $y$ 軸）。
+如果改用 $B$ 的兩個特徵向量 $\vec{v}_1 = (1,1)$（$\lambda = 5$）和 $\vec{v}_2 = (1,-2)$（$\lambda = 2$）當座標軸，
+在新座標下 $B$ 的作用就只是「沿第一軸乘 5、沿第二軸乘 2」——一個對角矩陣！
+
+\textbf{推導。}把特徵向量排成矩陣 $P$ 的直行，特徵值排成對角矩陣 $D$：
+\[
+  P = \begin{pmatrix} | & | \\ \vec{v}_1 & \vec{v}_2 \\ | & | \end{pmatrix} = \begin{pmatrix} 1 & 1 \\ 1 & -2 \end{pmatrix},
+  \qquad
+  D = \begin{pmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{pmatrix} = \begin{pmatrix} 5 & 0 \\ 0 & 2 \end{pmatrix}.
+\]
+\textbf{第一步}：矩陣乘法的規則說，$BP$ 的第 $j$ 個直行等於 $B$ 乘 $P$ 的第 $j$ 個直行。所以
+\[
+  BP = \begin{pmatrix} | & | \\ B\vec{v}_1 & B\vec{v}_2 \\ | & | \end{pmatrix}
+     = \begin{pmatrix} | & | \\ \lambda_1\vec{v}_1 & \lambda_2\vec{v}_2 \\ | & | \end{pmatrix}.
+\]
+第二個等號用了特徵向量的定義 $B\vec{v}_j = \lambda_j\vec{v}_j$。
+
+\textbf{第二步}：另一方面，$PD$ 的第 $j$ 個直行是 $P$ 的第 $j$ 個直行乘上 $\lambda_j$（右乘對角矩陣＝每個直行乘上對應的對角元素）。所以 $PD$ 也等於上面那個矩陣：
+\[
+  BP = PD.
+\]
+
+\textbf{第三步}：如果 $P$ 可逆（兩個特徵向量不共線），兩邊右乘 $P^{-1}$，就得到
+
+\begin{keyidea}[對角化]
+  如果 $n\times n$ 矩陣 $A$ 有 $n$ 個線性獨立的特徵向量，那麼
+  \begin{equation}
+    A = PDP^{-1}, \qquad\text{或等價地}\qquad D = P^{-1}AP.
+    \label{eq:ch12-diag}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  A & 要對角化的 $n\times n$ 方陣。 \\
+  P & 以特徵向量為\textbf{直行}排成的 $n\times n$ 矩陣（第 $j$ 行是第 $j$ 個特徵向量）。它是「由特徵座標換回標準座標」的座標變換矩陣（第 14 章）。 \\
+  P^{-1} & $P$ 的反矩陣：「由標準座標換成特徵座標」。 \\
+  D & \kw{對角矩陣}{diagonal matrix}：對角線上依次是特徵值 $\lambda_1, \ldots, \lambda_n$，順序要和 $P$ 的直行一一對應，其餘元素為零。
+\end{symlist}
+
+這個過程叫做\kw{對角化}{diagonalization}。能這樣做的矩陣（例如本節的 $B$）稱為\kw{可對角化}{diagonalizable}矩陣；上一節的剪切 $S$ 就不是。
+
+\subsection{讀懂 $PDP^{-1}$：三個步驟}
+
+式 \eqref{eq:ch12-diag} 要\textbf{由右往左}讀（矩陣作用在向量上時，最右邊的先作用）：
+\[
+  A\vec{x} = P\,\big(D\,(P^{-1}\vec{x})\big).
+\]
+\begin{enumerate}
+  \item $P^{-1}\vec{x}$：把 $\vec{x}$ 拆成特徵向量的組合，讀出它在「特徵座標」下的座標 $(c_1, c_2)$，即 $\vec{x} = c_1\vec{v}_1 + c_2\vec{v}_2$。
+  \item $D(\ldots)$：在特徵座標下，每個座標各自乘上自己的特徵值：$(c_1, c_2) \mapsto (\lambda_1 c_1, \lambda_2 c_2)$。
+  \item $P(\ldots)$：換回標準座標：$\lambda_1 c_1\vec{v}_1 + \lambda_2 c_2\vec{v}_2$。
+\end{enumerate}
+這正是 \S\ref{sec:ch12-eigen} 的「拆開、各自伸縮、加回去」，圖 \ref{fig:ch12-pdp} 把它畫成一個方塊圖。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,
+  box/.style={draw=qmblue, fill=qmblue!5, rounded corners, minimum width=4.2cm, minimum height=2.9cm},
+  lab/.style={font=\small, fill=white, inner sep=2pt}]
+  % 左上：標準座標
+  \node[box] (A) at (0,0) {};
+  \node[box] (B) at (8,0) {};
+  \node[box, draw=qmteal, fill=qmteal!5] (C) at (0,-4.4) {};
+  \node[box, draw=qmteal, fill=qmteal!5] (D) at (8,-4.4) {};
+  % 標準座標內容
+  \begin{scope}[shift={(A.center)}, scale=0.45]
+    \draw[qmgray!40] (-3,-2.5) grid (3,2.5);
+    \draw[qmred, dashed] (-2.4,-2.4) -- (2.4,2.4);
+    \draw[qmred, dashed] (-1.2,2.4) -- (1.2,-2.4);
+    \draw[->, very thick, qmblue] (0,0) -- (1,0);
+    \node[font=\scriptsize, below] at (1.1,0) {$\vec{x}$};
+  \end{scope}
+  \begin{scope}[shift={(B.center)}, scale=0.45]
+    \draw[qmgray!40] (-3,-2.5) grid (3,2.5);
+    \draw[qmred, dashed] (-2.4,-2.4) -- (2.4,2.4);
+    \draw[qmred, dashed] (-1.2,2.4) -- (1.2,-2.4);
+    \draw[->, very thick, qmblue] (0,0) -- (4*0.5,2*0.5);
+    \node[font=\scriptsize, below right] at (2,1) {$A\vec{x}$};
+  \end{scope}
+  % 特徵座標內容
+  \begin{scope}[shift={(C.center)}, scale=0.45]
+    \draw[qmteal!30] (-3,-2.5) grid (3,2.5);
+    \draw[->, qmteal] (-3,0) -- (3.3,0) node[right, font=\scriptsize] {$c_1$};
+    \draw[->, qmteal] (0,-2.5) -- (0,2.6) node[right, font=\scriptsize] {$c_2$};
+    \draw[->, very thick, qmorange] (0,0) -- (0.667*1.5,0.333*1.5);
+  \end{scope}
+  \begin{scope}[shift={(D.center)}, scale=0.45]
+    \draw[qmteal!30] (-3,-2.5) grid (3,2.5);
+    \draw[->, qmteal] (-3,0) -- (3.3,0) node[right, font=\scriptsize] {$c_1$};
+    \draw[->, qmteal] (0,-2.5) -- (0,2.6) node[right, font=\scriptsize] {$c_2$};
+    \draw[->, very thick, qmorange] (0,0) -- (3.333*0.75,0.667*0.75);
+  \end{scope}
+  \node[font=\small, above] at (A.north) {標準座標：輸入};
+  \node[font=\small, above] at (B.north) {標準座標：輸出};
+  \node[font=\small, below] at (C.south) {特徵座標：輸入};
+  \node[font=\small, below] at (D.south) {特徵座標：輸出};
+  \draw[->, very thick, qmgray] (A.east) -- node[lab, above] {直接乘 $A$（難）} (B.west);
+  \draw[->, very thick, qmteal] (A.south) -- node[lab, left] {① $P^{-1}$：拆開} (C.north);
+  \draw[->, very thick, qmteal] (C.east) -- node[lab, below] {② $D$：各自伸縮（易）} (D.west);
+  \draw[->, very thick, qmteal] (D.north) -- node[lab, right] {③ $P$：組合回去} (B.south);
+\end{tikzpicture}
+\caption{對角化 $A = PDP^{-1}$ 的意思。上排是平常的座標，紅色虛線是兩個特徵方向；下排是以特徵向量為軸的「特徵座標」。
+直接由左上走到右上（乘 $A$）很麻煩；改走下面的路：① 用 $P^{-1}$ 換成特徵座標；
+② 在特徵座標裡，$D$ 只是把兩個座標分別乘上特徵值；③ 用 $P$ 換回來。
+圖中以 $A = B$、$\vec{x} = (1,0)$ 為例：$(1,0) = \frac{2}{3}\vec{v}_1 + \frac{1}{3}\vec{v}_2$，特徵座標 $(\frac{2}{3},\frac{1}{3}) \mapsto (\frac{10}{3},\frac{2}{3})$，
+換回來得 $\frac{10}{3}(1,1) + \frac{2}{3}(1,-2) = (4,2)$，正是 $B(1,0)$。（下排箭頭已按比例縮小。）}
+\label{fig:ch12-pdp}
+\end{figure}
+
+\conceptcard{對角化}{diagonalization}
+{把矩陣寫成 $A = PDP^{-1}$：換到特徵向量組成的座標系，矩陣就變成只有對角線的 $D$。}
+{$\begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix} = \begin{pmatrix} 1 & 1 \\ 1 & -2 \end{pmatrix}\begin{pmatrix} 5 & 0 \\ 0 & 2 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 1 & -2 \end{pmatrix}^{-1}$。}
+{快速計算矩陣次方與矩陣指數；把耦合的微分方程拆成獨立的方程（\S\ref{sec:ch12-coupled}）；
+ 數據分析中的主成分分析（找出數據變化最大的方向，用於人臉辨識、基因數據分析）；量子力學中找出能量有確定值的狀態。}
+{對角化像\textbf{換一副合適的眼鏡}：戴錯眼鏡時，世界看起來扭曲又複雜；
+ 戴上合適的眼鏡（特徵座標），同一個世界變得橫平豎直，每個方向各管各的。}
+
+\subsection{用途一：矩陣的次方}
+
+有了 $A = PDP^{-1}$，計算 $A^2$ 時中間的 $P^{-1}P$ 會互相抵消：
+\[
+  A^2 = (PDP^{-1})(PDP^{-1}) = PD(P^{-1}P)DP^{-1} = PD\,I\,DP^{-1} = PD^2P^{-1}.
+\]
+同樣的抵消發生在每一對相鄰的 $P^{-1}P$ 之間，所以
+\begin{equation}
+  A^n = PD^nP^{-1}, \qquad
+  D^n = \begin{pmatrix} \lambda_1^n & & \\ & \ddots & \\ & & \lambda_n^n \end{pmatrix}
+  \label{eq:ch12-power}
+\end{equation}
+
+\begin{symlist}
+  n & 次方的次數（正整數）。這裡 $n$ 同時也用來表示矩陣大小；在 $D^n$ 的對角線上，下標 $\lambda_1, \ldots, \lambda_n$ 的 $n$ 指第 $n$ 個特徵值——兩者只是湊巧用了同一個字母，請按上下文區分。 \\
+  A^n & $A$ 自乘 $n$ 次：把變換重複做 $n$ 次。 \\
+  D^n & 對角矩陣的 $n$ 次方：只需把每個特徵值各自 $n$ 次方。空白處全是零。 \\
+  P,\ P^{-1} & 同式 \eqref{eq:ch12-diag}，不隨 $n$ 改變。
+\end{symlist}
+
+\begin{example}[計算 $B^{10}$]
+  用對角化計算 $B = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$ 的 $B^n$ 的一般公式，並求 $B^{10}$。
+\end{example}
+\begin{solution}
+  \textbf{第一步：求 $P^{-1}$。}$P = \begin{pmatrix} 1 & 1 \\ 1 & -2 \end{pmatrix}$，$\det P = -2 - 1 = -3$。
+  $2\times 2$ 反矩陣公式（對角互換、副對角變號、除以行列式）：
+  \[
+    P^{-1} = \frac{1}{-3}\begin{pmatrix} -2 & -1 \\ -1 & 1 \end{pmatrix} = \frac{1}{3}\begin{pmatrix} 2 & 1 \\ 1 & -1 \end{pmatrix}.
+  \]
+  \textbf{第二步：相乘。}先算 $PD^n$（每個直行乘上對應的 $\lambda^n$），再乘 $P^{-1}$：
+  \[
+    B^n = \begin{pmatrix} 5^n & 2^n \\ 5^n & -2\cdot 2^n \end{pmatrix}\cdot\frac{1}{3}\begin{pmatrix} 2 & 1 \\ 1 & -1 \end{pmatrix}
+        = \frac{1}{3}\begin{pmatrix} 2\cdot 5^n + 2^n & 5^n - 2^n \\ 2\cdot 5^n - 2\cdot 2^n & 5^n + 2\cdot 2^n \end{pmatrix}.
+  \]
+  \textbf{第三步：檢查。}$n = 1$：$\frac{1}{3}\begin{pmatrix} 12 & 3 \\ 6 & 9 \end{pmatrix} = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$ \ensuremath{\checkmark}。
+  $n = 3$：$\frac{1}{3}\begin{pmatrix} 258 & 117 \\ 234 & 141 \end{pmatrix} = \begin{pmatrix} 86 & 39 \\ 78 & 47 \end{pmatrix}$ \ensuremath{\checkmark}（與直接相乘一致）。
+
+  \textbf{第四步：代入 $n = 10$。}$5^{10} = 9\,765\,625$，$2^{10} = 1024$：
+  \[
+    B^{10} = \begin{pmatrix} 6\,510\,758 & 3\,254\,867 \\ 6\,509\,734 & 3\,255\,891 \end{pmatrix}.
+  \]
+  \textbf{意義：}當 $n$ 很大時，$5^n$ 遠大於 $2^n$，所以 $B^n \approx \frac{5^n}{3}\begin{pmatrix} 2 & 1 \\ 2 & 1 \end{pmatrix}$：
+  \textbf{最大的特徵值主導了長期行為}。$B^{10}$ 的兩個橫列已經幾乎相等，任何向量乘上 $B^{10}$ 後都幾乎指向 $(1,1)$ 方向。
+\end{solution}
+
+\begin{keyidea}[長期行為由最大的特徵值決定]
+  把 $\vec{x}$ 寫成 $c_1\vec{v}_1 + c_2\vec{v}_2 + \cdots$，則
+  \begin{equation}
+    A^n\vec{x} = c_1\lambda_1^n\vec{v}_1 + c_2\lambda_2^n\vec{v}_2 + \cdots
+    \label{eq:ch12-longterm}
+  \end{equation}
+  絕對值最大的特徵值 $\lambda_1$（稱為\kw{主特徵值}{dominant eigenvalue}）的那一項增長得最快，
+  $n$ 很大時 $A^n\vec{x} \approx c_1\lambda_1^n\vec{v}_1$：方向趨向主特徵向量，大小每步乘 $\lambda_1$。
+\end{keyidea}
+
+\begin{symlist}
+  c_1, c_2, \ldots & $\vec{x}$ 在特徵座標下的座標（由 $P^{-1}\vec{x}$ 得到），純數。 \\
+  \lambda_1^n\vec{v}_1 & 第一個特徵方向的部分被放大了 $\lambda_1^n$ 倍。 \\
+  \lambda_1 & 絕對值最大的特徵值（假設只有一個）。
+\end{symlist}
+
+\subsection{例子：費波那契數列與黃金比例}
+
+\kw{費波那契數列}{Fibonacci sequence} $1, 1, 2, 3, 5, 8, 13, \ldots$ 每一項是前兩項之和：$F_{n+1} = F_n + F_{n-1}$。
+這條規則可以寫成矩陣：
+\[
+  \begin{pmatrix} F_{n+1} \\ F_n \end{pmatrix} = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} F_n \\ F_{n-1} \end{pmatrix}.
+\]
+第一橫列就是 $F_{n+1} = F_n + F_{n-1}$；第二橫列 $F_n = F_n$ 只是把舊的值「搬下來」。
+設 $G = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}$，則每走一步就乘一次 $G$，所以第 $n$ 項由 $G^n$ 決定。
+
+$G$ 的特徵方程：$\operatorname{tr}G = 1$，$\det G = -1$，$\lambda^2 - \lambda - 1 = 0$，
+\[
+  \lambda_1 = \frac{1 + \sqrt{5}}{2} \approx 1.618, \qquad \lambda_2 = \frac{1 - \sqrt{5}}{2} \approx -0.618.
+\]
+$\lambda_1$ 就是著名的\kw{黃金比例}{golden ratio} $\varphi$。由式 \eqref{eq:ch12-longterm}，$n$ 很大時 $F_n$ 大約每步乘 $\varphi$，
+所以相鄰兩項的比 $\frac{F_{n+1}}{F_n} \to \varphi$（圖 \ref{fig:ch12-fib}）。
+完整地對角化還可以得到精確公式（比內公式）：
+\begin{equation}
+  F_n = \frac{\varphi^n - \lambda_2^n}{\sqrt{5}}
+  \label{eq:ch12-binet}
+\end{equation}
+
+\begin{symlist}
+  F_n & 費波那契數列的第 $n$ 項（$F_1 = F_2 = 1$），純數。 \\
+  \varphi & 黃金比例 $\frac{1+\sqrt{5}}{2} \approx 1.618$，$G$ 的主特徵值。 \\
+  \lambda_2 & $G$ 的另一個特徵值 $\frac{1-\sqrt{5}}{2} \approx -0.618$。它的絕對值小於 1，所以 $\lambda_2^n \to 0$。 \\
+  \sqrt{5} & 來自 $\lambda_1 - \lambda_2 = \sqrt{5}$，是把初始值 $(F_2, F_1) = (1,1)$ 拆成特徵向量時出現的係數。
+\end{symlist}
+
+因為 $|\lambda_2^n| < 1$，公式說 $F_n$ 就是最接近 $\frac{\varphi^n}{\sqrt{5}}$ 的整數。
+例如 $\frac{\varphi^{30}}{\sqrt{5}} \approx 832\,040.000\,000\,2$，而 $F_{30} = 832\,040$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=10.5cm, height=6cm,
+  xmin=0, xmax=13, ymin=0.9, ymax=2.15,
+  xlabel={$n$}, ylabel={$\frac{F_{n+1}}{F_n}$},
+  xtick={1,2,...,12}, ytick={1,1.2,1.4,1.618,1.8,2},
+  yticklabels={1,1.2,1.4,$\varphi$,1.8,2},
+  tick label style={font=\scriptsize}, label style={font=\small},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmred, dashed, thick, domain=0:13] {1.6180};
+  \addplot[qmblue, thick, mark=*, mark size=2pt] coordinates {
+    (1,1) (2,2) (3,1.5) (4,1.6667) (5,1.6) (6,1.625) (7,1.6154) (8,1.619) (9,1.6176) (10,1.6182) (11,1.618) (12,1.6181)};
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt, anchor=west] at (axis cs:2.2,2.05) {① $\frac{F_3}{F_2} = 2$};
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt, anchor=north] at (axis cs:3,1.43) {② $\frac{3}{2}$};
+  \node[font=\small, text=qmred, fill=white, inner sep=1pt, anchor=south] at (axis cs:10,1.68) {③ 黃金比例 $\varphi \approx 1.618$};
+\end{axis}
+\end{tikzpicture}
+\caption{費波那契數列相鄰兩項的比。① ② 開頭幾項在 $\varphi$ 上下跳動（因為 $\lambda_2 \approx -0.618$ 是負數，它的次方正負交替）；
+③ 跳動的幅度每步縮小為原來的約 $\frac{0.618}{1.618} \approx 0.38$ 倍，比值迅速收斂到主特徵值 $\varphi$。}
+\label{fig:ch12-fib}
+\end{figure}
+
+\subsection{用途二：解耦}
+
+對角化的第二個、在物理上更重要的用途，是把\textbf{互相牽連}的方程拆開。
+假設兩個量 $x_1(t)$、$x_2(t)$ 滿足
+\[
+  \frac{\dd x_1}{\dd t} = 4x_1 + x_2, \qquad \frac{\dd x_2}{\dd t} = 2x_1 + 3x_2,
+\]
+即 $\frac{\dd\vec{x}}{\dd t} = B\vec{x}$。每條方程都同時含有 $x_1$ 和 $x_2$，這叫\kw{耦合}{coupled}：你不能只解其中一條。
+現在換到特徵座標：令 $\vec{x} = P\vec{y}$，即 $\vec{y} = P^{-1}\vec{x}$。因為 $P$ 是常數矩陣，
+\[
+  \frac{\dd\vec{y}}{\dd t} = P^{-1}\frac{\dd\vec{x}}{\dd t} = P^{-1}B\vec{x} = P^{-1}BP\,\vec{y} = D\vec{y}.
+\]
+最後一步用了式 \eqref{eq:ch12-diag} 的 $D = P^{-1}BP$。$D$ 是對角的，所以寫開就是
+\[
+  \frac{\dd y_1}{\dd t} = 5y_1, \qquad \frac{\dd y_2}{\dd t} = 2y_2.
+\]
+兩條方程\textbf{各管各的}！每一條都是第 12 章最簡單的指數方程，解是 $y_1 = y_1(0)\ee^{5t}$，$y_2 = y_2(0)\ee^{2t}$。
+最後用 $\vec{x} = P\vec{y}$ 換回原來的變數：
+\[
+  \vec{x}(t) = y_1(0)\,\ee^{5t}\begin{pmatrix} 1 \\ 1 \end{pmatrix} + y_2(0)\,\ee^{2t}\begin{pmatrix} 1 \\ -2 \end{pmatrix}.
+\]
+這個「換座標 \ensuremath{\rightarrow} 各自解 \ensuremath{\rightarrow} 換回來」的流程，會在 \S\ref{sec:ch12-coupled} 用來解耦合振動。
+
+\subsection{什麼時候可以對角化？}
+
+對角化要求 $P$ 可逆，也就是 $n$ 個特徵向量\textbf{線性獨立}（第 14 章）。
+\begin{itemize}
+  \item 如果 $n$ 個特徵值\textbf{互不相同}，對應的特徵向量一定線性獨立，所以一定可以對角化。（證明從略，直覺是：不同的伸縮倍數不可能由同一個方向產生。）
+  \item 有重根時，要看重根能不能提供足夠的特徵向量：$I$ 和 \S\ref{sec:ch12-more} 的 $J$ 可以，剪切 $S$ 不可以。
+  \item 對稱矩陣\textbf{永遠}可以對角化，而且 $P$ 可以選成正交矩陣（\S\ref{sec:ch12-symmetric}）。
+  \item 旋轉矩陣在實數範圍內不能對角化，但在複數範圍內可以（$D$ 的對角線是 $\ee^{\pm i\theta}$）。
+\end{itemize}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理世界充滿了互相牽連的部分：一排原子互相拉扯、幾個電路迴路互相感應、
+幾個物種互相捕食。對角化告訴我們：只要系統是線性的，就一定存在一組「集體座標」，
+在這組座標下每個部分\textbf{各自獨立}地演化。物理學家把這些集體座標叫做\textbf{模式}（\textit{mode}）。
+
+\medskip
+\textbf{接近的例子：}晶體中原子的振動可以拆成許多獨立的「聲波模式」，每個模式像一個獨立的彈簧——
+冊C 和固態物理用這個方法解釋固體的熱容量。
+
+\textbf{違反的例子：}強烈的非線性系統（例如天氣、湍流）不能用一組固定的座標解耦，所以長期天氣預報非常困難。
+
+\textbf{科技應用：}Google 早期的 PageRank 演算法，本質上就是求一個巨大矩陣的主特徵向量（用反覆相乘的方法，正是式 \eqref{eq:ch12-longterm}）；
+影像壓縮與主成分分析也都建立在對角化上。
+\end{physmeaning}
+
+\begin{simplebox}
+  對角化＝換座標。先把向量拆成特徵方向上的份量，每個份量各自乘上自己的特徵值，再組合回去。
+  在特徵座標裡，矩陣只是幾個獨立的「放大縮小」，所以算次方、解方程都變得很簡單。
+\end{simplebox}
+
+\begin{think}[常見誤解：「可對角化」和「可逆」是同一回事。]
+  不是。兩者互不包含：剪切 $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ 可逆（$\det = 1$）但\textbf{不能}對角化；
+  投影 $\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$ 本來就是對角矩陣，但\textbf{不可逆}（有 $\lambda = 0$）。
+  可逆看的是「有沒有零特徵值」；可對角化看的是「特徵向量夠不夠」。
+\end{think}
+
+\begin{think}[常見誤解：「$P$ 和 $D$ 是唯一的。」]
+  特徵向量可以乘上任何非零倍數，也可以換排列次序，所以 $P$ 有很多種選法。
+  唯一的要求是：$P$ 的第 $j$ 個直行和 $D$ 的第 $j$ 個對角元素必須\textbf{配對}（屬於同一個特徵值）。
+  不論怎樣選，算出來的 $A^n$ 都一樣。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{應用：重複作用與長期行為}
+\label{sec:ch12-markov}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節得到式 \eqref{eq:ch12-longterm}：把一個矩陣重複作用 $n$ 次，每個特徵方向的份量各自乘上 $\lambda^n$，
+  於是長期行為由最大的特徵值決定。這一節用兩個\textbf{非物理}的例子——天氣的馬可夫鏈和動物的人口模型——
+  回答：\textbf{一個一步一步演化的系統，最終會停在哪裡？會以多快的速度增長或穩定下來？}
+  這兩個例子的數學，將會在統計力學（冊C）和量子力學（冊E）中以幾乎相同的形式再次出現。
+\end{bridge}
+
+\subsection{問題：明天會下雨嗎？}
+
+天氣預報常說「明天有七成機會天晴」。假設（這裡的數字是為了說明方法而設，不是天文台的真實統計）某地的天氣只分兩種：
+\textbf{晴}和\textbf{雨}，而且明天的天氣只看今天：
+\begin{itemize}
+  \item 今天晴，明天晴的機率是 0.8，下雨的機率是 0.2；
+  \item 今天雨，明天晴的機率是 0.4，下雨的機率是 0.6。
+\end{itemize}
+如果今天天晴，一星期後天晴的機率是多少？一年後呢？
+
+用 $\vec{p}_n = (s_n, r_n)$ 表示第 $n$ 天「晴」和「雨」的機率（$s_n + r_n = 1$）。
+由\textbf{全機率}的想法：明天晴的機率＝「今天晴且明天晴」＋「今天雨且明天晴」：
+\[
+  s_{n+1} = 0.8\,s_n + 0.4\,r_n, \qquad r_{n+1} = 0.2\,s_n + 0.6\,r_n.
+\]
+寫成矩陣：
+\begin{equation}
+  \vec{p}_{n+1} = T\vec{p}_n, \qquad
+  T = \begin{pmatrix} 0.8 & 0.4 \\ 0.2 & 0.6 \end{pmatrix}
+  \label{eq:ch12-markov}
+\end{equation}
+
+\begin{symlist}
+  \vec{p}_n & 第 $n$ 天的\kw{機率向量}{probability vector}：分量是各狀態的機率，都不是負數，加起來等於 1。純數。 \\
+  T & \kw{轉移矩陣}{transition matrix}：第 $j$ 直行第 $i$ 橫列的元素 $T_{ij}$ 是「今天在狀態 $j$ 時，明天到狀態 $i$ 的機率」。每個\textbf{直行}的和都是 1（明天總得有某種天氣）。 \\
+  n & 天數（整數），$n = 0$ 是今天。
+\end{symlist}
+
+這種「下一步只取決於現在，不取決於更早的歷史」的隨機過程叫做\kw{馬可夫鏈}{Markov chain}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,
+  st/.style={circle, draw=qmblue, fill=qmblue!8, thick, minimum size=1.3cm, font=\small}]
+  \node[st] (S) at (0,0) {晴};
+  \node[st, draw=qmteal, fill=qmteal!8] (R) at (4,0) {雨};
+  \draw[->, thick, qmblue] (S) to[bend left=30] node[above, font=\small, fill=white, inner sep=1pt] {0.2} (R);
+  \draw[->, thick, qmteal] (R) to[bend left=30] node[below, font=\small, fill=white, inner sep=1pt] {0.4} (S);
+  \draw[->, thick, qmblue] (S) to[out=150, in=210, looseness=6] node[left, font=\small] {0.8} (S);
+  \draw[->, thick, qmteal] (R) to[out=30, in=-30, looseness=6] node[right, font=\small] {0.6} (R);
+  \node[font=\small] at (2,-1.9) {① 狀態轉移圖};
+\end{tikzpicture}
+\hspace{0.6cm}
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.6cm, height=5.6cm,
+  xmin=0, xmax=8.5, ymin=0, ymax=1.05,
+  xlabel={天數 $n$}, ylabel={晴天機率 $s_n$},
+  xtick={0,1,...,8}, ytick={0,0.2,0.4,0.667,1},
+  yticklabels={0,0.2,0.4,$\frac{2}{3}$,1},
+  tick label style={font=\scriptsize}, label style={font=\small},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmred, dashed, thick, domain=0:8.5] {0.6667};
+  \addplot[qmblue, thick, mark=*, mark size=1.8pt] coordinates {(0,1) (1,0.8) (2,0.72) (3,0.688) (4,0.6752) (5,0.6701) (6,0.668) (7,0.6672) (8,0.6669)};
+  \addplot[qmteal, thick, mark=square*, mark size=1.8pt] coordinates {(0,0) (1,0.4) (2,0.56) (3,0.624) (4,0.6496) (5,0.6598) (6,0.6639) (7,0.6656) (8,0.6662)};
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt, anchor=west] at (axis cs:1.3,0.93) {② 今天晴};
+  \node[font=\small, text=qmteal, fill=white, inner sep=1pt, anchor=west] at (axis cs:1.3,0.22) {③ 今天雨};
+  \node[font=\small, text=qmred, fill=white, inner sep=1pt, anchor=south] at (axis cs:6.5,0.72) {④ 穩態};
+\end{axis}
+\end{tikzpicture}
+\caption{天氣的馬可夫鏈。① 狀態轉移圖：箭頭上的數字是轉移機率，由每個狀態出發的機率加起來是 1。
+下圖：晴天機率 $s_n$ 隨天數的變化。② 由「今天晴」（$s_0 = 1$）出發；③ 由「今天雨」（$s_0 = 0$）出發；
+④ 兩條曲線都迅速趨向同一個值 $\frac{2}{3}$，而且每天與它的差距縮小為前一天的 0.4 倍——0.4 正是 $T$ 的第二個特徵值。}
+\label{fig:ch12-markov}
+\end{figure}
+
+\subsection{用特徵值找答案}
+
+$T$ 正是 \S\ref{sec:ch12-more} 最後一個例題中的那種矩陣。$\operatorname{tr}T = 1.4$，$\det T = 0.48 - 0.08 = 0.4$，
+特徵方程 $\lambda^2 - 1.4\lambda + 0.4 = (\lambda - 1)(\lambda - 0.4) = 0$，所以
+\[
+  \lambda_1 = 1, \qquad \lambda_2 = 0.4.
+\]
+$\lambda_1 = 1$：$T - I = \begin{pmatrix} -0.2 & 0.4 \\ 0.2 & -0.4 \end{pmatrix}$，得 $v_1 = 2v_2$，取 $(2,1)$。
+$\lambda_2 = 0.4$：$T - 0.4I = \begin{pmatrix} 0.4 & 0.4 \\ 0.2 & 0.2 \end{pmatrix}$，得 $v_1 = -v_2$，取 $(1,-1)$。
+
+由式 \eqref{eq:ch12-longterm}，任何初始機率都可以寫成 $\vec{p}_0 = c_1(2,1) + c_2(1,-1)$，於是
+\[
+  \vec{p}_n = c_1\cdot 1^n\begin{pmatrix} 2 \\ 1 \end{pmatrix} + c_2\cdot 0.4^n\begin{pmatrix} 1 \\ -1 \end{pmatrix}.
+\]
+第二項每天乘 0.4，很快消失；第一項永遠不變。因為機率加起來要等於 1，而 $(1,-1)$ 的分量和是 0，
+所以第一項的分量和必須是 1：$3c_1 = 1$，$c_1 = \frac{1}{3}$。長期下來
+\begin{equation}
+  \vec{p}_\infty = \frac{1}{3}\begin{pmatrix} 2 \\ 1 \end{pmatrix} = \begin{pmatrix} \frac{2}{3} \\[2pt] \frac{1}{3} \end{pmatrix},
+  \qquad T\vec{p}_\infty = \vec{p}_\infty
+  \label{eq:ch12-steady}
+\end{equation}
+
+\begin{symlist}
+  \vec{p}_\infty & \kw{穩態分布}{stationary distribution}：長期的機率分布，也就是特徵值 1 的特徵向量，縮放到分量和為 1。 \\
+  \frac{2}{3},\ \frac{1}{3} & 長期而言，三天中約有兩天晴、一天雨，和今天的天氣無關。 \\
+  T\vec{p}_\infty = \vec{p}_\infty & 穩態的定義：再走一步，分布不變。這正是特徵值為 1 的特徵方程。
+\end{symlist}
+
+\begin{keyidea}
+  \textbf{穩態＝特徵值 1 的特徵向量；趨近穩態的速度＝第二大特徵值。}
+  在上例中，偏離穩態的部分每天乘 $\lambda_2 = 0.4$。一星期後偏離縮小為 $0.4^7 \approx 0.0016$ 倍，
+  所以「今天晴，一星期後晴」的機率是 $\frac{2}{3} + \frac{1}{3}\times 0.4^7 \approx 0.6672$——已經幾乎完全忘記了今天的天氣。
+\end{keyidea}
+
+（最後一步：今天晴 $\vec{p}_0 = (1,0) = \frac{1}{3}(2,1) + \frac{1}{3}(1,-1)$，所以 $c_2 = \frac{1}{3}$，$s_7 = \frac{2}{3} + \frac{1}{3}\cdot 0.4^7$。）
+
+\begin{mathnote}[為什麼轉移矩陣一定有特徵值 1？]
+  轉移矩陣每個直行的和都是 1。考慮它的\textbf{轉置} $T^{\mathsf{T}}$（橫列直行互換）：$T^{\mathsf{T}}$ 每個\textbf{橫列}的和是 1，
+  所以 $T^{\mathsf{T}}(1,1,\ldots,1) = (1,1,\ldots,1)$，即 1 是 $T^{\mathsf{T}}$ 的特徵值。
+  而一個矩陣和它的轉置有相同的特徵多項式（因為 $\det M = \det M^{\mathsf{T}}$），所以 1 也是 $T$ 的特徵值。
+  更進一步可以證明，轉移矩陣的所有特徵值絕對值都不超過 1。若其他特徵值的絕對值都\textbf{嚴格小於} 1（例如所有轉移機率都是正數時），長期行為就由 $\lambda = 1$ 主導；
+  但也有例外，例如「今天晴明天一定雨、今天雨明天一定晴」的轉移矩陣有特徵值 $-1$，機率會永遠來回跳動，不會趨向穩態。
+\end{mathnote}
+
+\conceptcard{馬可夫鏈}{Markov chain}
+{一個在幾個狀態之間隨機跳動的系統，下一步去哪裡的機率只取決於現在所在的狀態。用轉移矩陣 $T$ 描述，機率向量每一步乘一次 $T$。}
+{上面的晴雨模型：穩態是 $\frac{2}{3}$ 晴、$\frac{1}{3}$ 雨，偏離每天縮小為 0.4 倍。}
+{Google 的 PageRank 把網路上隨機點擊連結的人看成馬可夫鏈，網頁的重要性就是穩態分布；
+ 手機輸入法預測下一個字；統計力學中，粒子在不同能量狀態間的隨機跳躍最終達到\textbf{熱平衡}（冊C）；
+ 蒙地卡羅模擬（用隨機數做物理計算）的基礎。}
+{馬可夫鏈像\textbf{一個健忘的旅客}在幾個城市間遊蕩：他只看今天身處哪個城市來決定明天去哪裡，
+ 從不記得以前去過哪些地方。走得夠久之後，他在每個城市出現的頻率會穩定下來，和出發地點無關。}
+
+\subsection{人口模型：幼年與成年}
+
+第二個例子是生態學的人口模型。把某種動物分成兩個年齡組：\textbf{幼年}（$j_n$）和\textbf{成年}（$a_n$），$n$ 是年份。假設：
+\begin{itemize}
+  \item 每隻成年動物每年平均生下 1.5 隻幼仔（幼年動物不生育）；
+  \item 幼年動物有一半能活過一年並長大為成年；
+  \item 成年動物每年有一半能活到下一年。
+\end{itemize}
+於是
+\begin{equation}
+  \begin{pmatrix} j_{n+1} \\ a_{n+1} \end{pmatrix} = L\begin{pmatrix} j_n \\ a_n \end{pmatrix}, \qquad
+  L = \begin{pmatrix} 0 & 1.5 \\ 0.5 & 0.5 \end{pmatrix}
+  \label{eq:ch12-leslie}
+\end{equation}
+
+\begin{symlist}
+  j_n,\ a_n & 第 $n$ 年的幼年和成年動物數目（單位：隻）。 \\
+  L & 按年齡分組的人口矩陣，生態學上稱為\kw{萊斯利矩陣}{Leslie matrix}。第一橫列是「生育」，第二橫列是「存活」。 \\
+  1.5 & 每隻成年動物每年的平均出生數（模型參數，實際上要由野外觀察得到）。 \\
+  0.5,\ 0.5 & 幼年、成年的年存活率（模型參數）。
+\end{symlist}
+
+特徵方程：$\operatorname{tr}L = 0.5$，$\det L = 0 - 0.75 = -0.75$，所以 $\lambda^2 - 0.5\lambda - 0.75 = 0$，
+\[
+  \lambda = \frac{0.5 \pm \sqrt{0.25 + 3}}{2} = \frac{0.5 \pm 1.803}{2}
+  \quad\Longrightarrow\quad
+  \lambda_1 \approx 1.151, \quad \lambda_2 \approx -0.651.
+\]
+由 $\lambda_1$ 的第一條方程 $-\lambda_1 j + 1.5a = 0$ 得特徵向量 $j : a = 1.5 : \lambda_1 \approx 1.30 : 1$。
+
+\textbf{讀出答案：}
+\begin{enumerate}
+  \item 長期而言，總數每年乘 $\lambda_1 \approx 1.151$，即每年增長約 15\%。
+  \item 年齡結構趨向固定比例：幼年約佔 $\frac{1.30}{2.30} \approx 57\%$。生態學家稱之為\textbf{穩定年齡分布}。
+  \item $\lambda_2$ 是負數，所以開頭幾年幼年與成年的比例會\textbf{忽高忽低地振盪}（例如一群全是成年的動物，第一年生下大批幼仔，第二年幼仔比例又下降），但振幅每年乘 0.651，逐漸消失。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[
+  width=10.5cm, height=6.2cm,
+  xmin=0, xmax=12.5, ymin=80, ymax=1000,
+  xlabel={年份 $n$}, ylabel={總數 $j_n + a_n$（隻）},
+  xtick={0,2,...,12}, ytick={100,200,500,1000}, yticklabels={100,200,500,1000},
+  tick label style={font=\scriptsize}, label style={font=\small},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmred, dashed, thick, domain=0:12.5, samples=2] {147.07*1.151388^x};
+  \addplot[qmblue, thick, mark=*, mark size=1.8pt] coordinates {(0,100.0) (1,200.0) (2,175.0) (3,237.5) (4,250.0) (5,303.1) (6,339.1) (7,396.9) (8,452.7) (9,524.0) (10,601.6) (11,693.8) (12,798.1)};
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt, anchor=south] at (axis cs:1,215) {①};
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt, anchor=north] at (axis cs:2,160) {②};
+  \node[font=\small, text=qmred, fill=white, inner sep=1pt, anchor=north west] at (axis cs:7.2,330) {③ $147 \times 1.151^{n}$};
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{人口模型：由 100 隻成年動物出發的總數（縱軸是對數刻度，第 2 章）。
+① 第一年大批幼仔出生，總數跳到 200；② 第二年幼仔中只有一半長大，成年動物又死去一半，總數反而下降——這是負特徵值 $\lambda_2 \approx -0.651$ 造成的振盪；
+③ 幾年後數據點貼近紅色虛線 $147 \times 1.151^{n}$：在對數刻度上它是一條直線，斜率由主特徵值 $\lambda_1$ 決定。}
+\label{fig:ch12-population}
+\end{figure}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}很多系統都是「一步一步」演化的：人口每年、利息每月、機率每天、量子態每個時間間隔。
+只要每一步的規則是線性的，長期命運就寫在特徵值裡：
+\begin{itemize}
+  \item $|\lambda_1| > 1$：持續增長（人口爆炸、連鎖反應）；
+  \item $|\lambda_1| = 1$：趨向一個穩態（馬可夫鏈的平衡）；
+  \item $|\lambda_1| < 1$：衰減到零（物種滅絕、振動消失）。
+\end{itemize}
+\textbf{接近的例子：}核反應堆的中子數目：每一「代」中子引發的下一代中子數目比例（稱為增殖因數）大於 1 會失控，小於 1 反應會熄滅，
+所以反應堆要把它精確地控制在 1 附近——這正是一個主特徵值的問題（核物理專題）。
+
+\textbf{違反的例子：}真實的人口不會無限增長：食物和空間有限，出生率和存活率會隨數目改變，規則不再是線性，模型只在短期內有效。
+
+\textbf{科技應用：}漁業管理用這類模型決定每年的捕撈配額；流行病學用類似的矩陣估算傳染病的「基本傳染數」。
+\end{physmeaning}
+
+\begin{simplebox}
+  重複乘同一個矩陣很多次，最後只剩下「最大特徵值」那個方向還看得見，其他方向都被比下去了。
+  最大特徵值是 1，系統會安定下來；大於 1，會越來越大；小於 1，會越來越小。
+\end{simplebox}
+
+\begin{think}[常見誤解：「穩態就是每個人都停在原地不動。」]
+  不是。在穩態中，每天仍然有晴轉雨、雨轉晴，只是「晴轉雨」的機率流量（$\frac{2}{3}\times 0.2 = \frac{2}{15}$）
+  和「雨轉晴」的流量（$\frac{1}{3}\times 0.4 = \frac{2}{15}$）剛好相等，所以整體比例不變。
+  物理學中的\textbf{熱平衡}也是這樣：分子仍在不停碰撞、交換能量，只是各種能量狀態的比例保持不變（冊C）。
+\end{think}
+
+\begin{example}[港鐵站之間的共享單車]
+  某共享單車公司在兩個港鐵站 A 和 B 各有停車場。每天早上借出、晚上歸還。統計發現：
+  在 A 借出的單車，有 70\% 還回 A，30\% 還回 B；在 B 借出的，有 20\% 還回 A，80\% 還回 B。
+  公司共有 1000 輛單車。長期而言，每個停車場約有多少輛單車？如果兩站的車位各只有 500 個，會出現什麼問題？
+\end{example}
+\begin{solution}
+  轉移矩陣（直行是「由哪裡借出」，橫列是「還到哪裡」）：
+  $T = \begin{pmatrix} 0.7 & 0.2 \\ 0.3 & 0.8 \end{pmatrix}$。
+  穩態滿足 $(T - I)\vec{p} = \vec{0}$：$-0.3p_A + 0.2p_B = 0$，即 $p_A : p_B = 2 : 3$。
+  縮放到總數 1000：A 站約 400 輛，B 站約 600 輛。
+  B 站的 500 個車位不夠，長期會\textbf{爆滿}，公司必須每天派車把部分單車運回 A 站。
+  另一個特徵值是 $\operatorname{tr}T - 1 = 1.5 - 1 = 0.5$（用了「特徵值之和＝跡」），所以偏離穩態的車數每天減半，
+  大約一星期（$0.5^7 < 0.01$）就會接近 $400 : 600$ 的分布。
+\end{solution}
+
+\begin{example}[人口會不會滅絕？]
+  在式 \eqref{eq:ch12-leslie} 中，如果環境惡化，成年動物每年只生下 0.8 隻幼仔（其餘數字不變），這個物種的長期命運如何？
+\end{example}
+\begin{solution}
+  新矩陣 $L' = \begin{pmatrix} 0 & 0.8 \\ 0.5 & 0.5 \end{pmatrix}$：$\operatorname{tr} = 0.5$，$\det = -0.4$，
+  特徵方程和它的根是
+  \[
+    \lambda^2 - 0.5\lambda - 0.4 = 0, \qquad
+    \lambda = \frac{0.5 \pm \sqrt{0.25 + 1.6}}{2} = \frac{0.5 \pm 1.360}{2},
+  \]
+  所以 $\lambda_1 \approx 0.930$。
+  主特徵值小於 1：數目每年乘約 0.93，即每年減少約 7\%，長期會滅絕（約 10 年減到一半，因為 $0.93^{10} \approx 0.48$）。
+  令 $\lambda_1 = 1$ 代入 $\lambda^2 - 0.5\lambda - 0.5b = 0$（$b$ 是出生數），得 $1 - 0.5 - 0.5b = 0$，$b = 1$：
+  每隻成年動物每年至少要生 1 隻幼仔，族群才能維持。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{對稱矩陣與譜定理}
+\label{sec:ch12-symmetric}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  到目前為止，我們見過特徵向量互相垂直的矩陣（$\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ 和 \S\ref{sec:ch12-more} 的 $M$），
+  也見過不垂直的（$B = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$），還見過複數特徵值和特徵向量不夠的「壞」矩陣。
+  前者有一個共同點：它們都是\textbf{對稱}的。這一節回答：
+  \textbf{對稱矩陣有什麼特別的性質？為什麼物理裡的矩陣幾乎總是對稱的？}
+\end{bridge}
+
+\subsection{物理裡的矩陣為什麼常常是對稱的？}
+
+\begin{definition}[對稱矩陣]
+  如果一個方陣等於它的\kw{轉置}{transpose}（把橫列和直行互換），即 $A^{\mathsf{T}} = A$，或逐個元素 $A_{ij} = A_{ji}$，
+  就稱 $A$ 為\kw{對稱矩陣}{symmetric matrix}。幾何上：矩陣以主對角線為「鏡子」左右對稱。
+\end{definition}
+
+例如 $\begin{pmatrix} 5 & 2 \\ 2 & 2 \end{pmatrix}$ 和 $\begin{pmatrix} 2 & 0 & 0 \\ 0 & 3 & 4 \\ 0 & 4 & 9 \end{pmatrix}$ 是對稱的；
+$\begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$ 不是（右上角 1，左下角 2）。
+
+在物理中，對稱矩陣出現得非常頻繁，原因通常是一條\textbf{互惠}的物理定律：
+\begin{itemize}
+  \item \textbf{彈簧耦合}：物體 1 經彈簧對物體 2 的拉力係數，等於物體 2 對物體 1 的拉力係數——這是牛頓第三定律（作用力與反作用力）。所以描述耦合振動的矩陣是對稱的（\S\ref{sec:ch12-coupled}）。
+  \item \textbf{能量}：一個系統在平衡點附近的位能，可以寫成 $x_1^2$、$x_1x_2$、$x_2^2$ 等二次項的組合。$x_1x_2$ 和 $x_2x_1$ 是同一項，所以係數矩陣可以選成對稱的。
+  \item \textbf{轉動慣量、應力、介電常數}這些描述「方向與方向之間關係」的量（第 20 章會稱它們為\textbf{張量}），都是對稱矩陣。
+  \item \textbf{量子力學的可觀測量}：它們是對稱矩陣在複數世界的推廣（\S\ref{sec:ch12-hermitian}）。
+\end{itemize}
+
+\subsection{譜定理}
+
+\begin{keyidea}[譜定理（實對稱矩陣）]
+  如果 $A$ 是 $n\times n$ 的實對稱矩陣，那麼：
+  \begin{enumerate}
+    \item 它的所有特徵值都是\textbf{實數}；
+    \item 屬於不同特徵值的特徵向量\textbf{互相垂直}；
+    \item 它一定可以對角化，而且可以選 $n$ 個互相垂直、長度為 1 的特徵向量。把它們排成矩陣 $Q$，就有
+  \end{enumerate}
+  \begin{equation}
+    A = QDQ^{\mathsf{T}}, \qquad Q^{\mathsf{T}}Q = I
+    \label{eq:ch12-spectral}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  A & 實對稱矩陣：元素都是實數，且 $A^{\mathsf{T}} = A$。 \\
+  Q & 以\kw{正交歸一}{orthonormal}的特徵向量為直行排成的矩陣：每個直行長度為 1，不同直行互相垂直。這種矩陣叫\kw{正交矩陣}{orthogonal matrix}，幾何上是旋轉（或旋轉加鏡射）。 \\
+  Q^{\mathsf{T}} & $Q$ 的轉置。因為 $Q^{\mathsf{T}}Q = I$，所以 $Q^{-1} = Q^{\mathsf{T}}$：正交矩陣的反矩陣只需轉置，不用計算！ \\
+  D & 對角矩陣，對角線是實數特徵值，順序與 $Q$ 的直行對應。 \\
+  I & 單位矩陣。
+\end{symlist}
+
+數學家把一個矩陣的所有特徵值合起來稱為它的\kw{譜}{spectrum}，所以這個定理叫\kw{譜定理}{spectral theorem}。
+這個名稱在量子力學誕生之前就已經由數學家使用；後來人們發現，原子發出的光譜線正好對應量子力學中某個「對稱」算符的特徵值，這個名字於是變得名副其實。
+
+和一般的對角化 $A = PDP^{-1}$ 相比，式 \eqref{eq:ch12-spectral} 好在三點：
+特徵值不會是複數；特徵向量不會「不夠」；換座標只是一個\textbf{旋轉}（不會扭曲形狀），而且反矩陣就是轉置。
+
+\subsection{證明：為什麼特徵向量互相垂直}
+
+這個證明只有幾行，而且很有啟發性，建議讀一讀。先準備一個工具。
+
+\begin{mathnote}[轉置與點積]
+  對任何矩陣 $A$ 和向量 $\vec{u}$、$\vec{w}$，有 $(A\vec{u})\cdot\vec{w} = \vec{u}\cdot(A^{\mathsf{T}}\vec{w})$。
+  （把兩邊用分量寫出來，都等於 $\sum_{i,j} A_{ij}u_j w_i$。）
+  對對稱矩陣，$A^{\mathsf{T}} = A$，所以 $(A\vec{u})\cdot\vec{w} = \vec{u}\cdot(A\vec{w})$：
+  \textbf{$A$ 可以在點積的兩邊之間「搬來搬去」}。
+\end{mathnote}
+
+設 $A\vec{v}_1 = \lambda_1\vec{v}_1$，$A\vec{v}_2 = \lambda_2\vec{v}_2$，且 $\lambda_1 \neq \lambda_2$。計算同一個量 $(A\vec{v}_1)\cdot\vec{v}_2$ 兩次：
+\begin{itemize}
+  \item 直接用特徵方程：$(A\vec{v}_1)\cdot\vec{v}_2 = (\lambda_1\vec{v}_1)\cdot\vec{v}_2 = \lambda_1(\vec{v}_1\cdot\vec{v}_2)$。
+  \item 先把 $A$ 搬到右邊：$(A\vec{v}_1)\cdot\vec{v}_2 = \vec{v}_1\cdot(A\vec{v}_2) = \vec{v}_1\cdot(\lambda_2\vec{v}_2) = \lambda_2(\vec{v}_1\cdot\vec{v}_2)$。
+\end{itemize}
+兩者相等，所以 $(\lambda_1 - \lambda_2)(\vec{v}_1\cdot\vec{v}_2) = 0$。因為 $\lambda_1 \neq \lambda_2$，只能是 $\vec{v}_1\cdot\vec{v}_2 = 0$：\textbf{兩個特徵向量垂直}。$\square$
+
+\begin{mathnote}[（選讀）為什麼特徵值一定是實數]
+  這個證明用到第 11 章的複數共軛 $\bar{z}$ 和 $z\bar{z} = |z|^2 \geq 0$。跳過不影響後文。
+
+  假設 $A\vec{v} = \lambda\vec{v}$，其中 $\lambda$ 和 $\vec{v}$ 可能是複數。因為 $A$ 的元素是實數，取共軛得 $A\bar{\vec{v}} = \bar{\lambda}\bar{\vec{v}}$。
+  考慮 $S = \sum_{i,j} \bar{v}_i A_{ij} v_j$，用兩種方法計算：
+  (1) 先算 $\sum_j A_{ij}v_j = \lambda v_i$，得 $S = \lambda\sum_i \bar{v}_i v_i = \lambda\sum_i|v_i|^2$；
+  (2) 利用 $A_{ij} = A_{ji}$，先算 $\sum_i A_{ji}\bar{v}_i = \bar{\lambda}\bar{v}_j$，得 $S = \bar{\lambda}\sum_j|v_j|^2$。
+  因為 $\vec{v} \neq \vec{0}$，$\sum|v_i|^2 > 0$，所以 $\lambda = \bar{\lambda}$：一個等於自己共軛的複數，虛部必為零，所以 $\lambda$ 是實數。$\square$
+\end{mathnote}
+
+（「一定可以對角化」的完整證明需要更多工具，這裡不證明。）
+
+\conceptcard{對稱矩陣}{symmetric matrix}
+{滿足 $A_{ij} = A_{ji}$ 的方陣。它的特徵值全是實數，特徵向量可以選成互相垂直。}
+{$\begin{pmatrix} 5 & 2 \\ 2 & 2 \end{pmatrix}$：特徵值 6 和 1，特徵向量 $(2,1)$ 和 $(-1,2)$，點積 $-2 + 2 = 0$，互相垂直。}
+{描述耦合振動（\S\ref{sec:ch12-coupled}）、剛體轉動的慣量張量、材料的應力、分子的振動；
+ 數據科學中的協方差矩陣（主成分分析）也是對稱矩陣。}
+{對稱矩陣像一個\textbf{公平的交換規則}：「我給你多少，你就給我多少」。正因為這種互惠，
+ 系統的特徵方向不會互相「歪斜」，而是整齊地互相垂直，像一個十字路口。}
+
+\conceptcard{譜定理}{spectral theorem}
+{實對稱矩陣一定可以寫成 $A = QDQ^{\mathsf{T}}$：先旋轉到一組互相垂直的特徵軸，在那裡只是沿各軸伸縮，再旋轉回來。}
+{$\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix} = Q\begin{pmatrix} 3 & 0 \\ 0 & 1 \end{pmatrix}Q^{\mathsf{T}}$，
+ $Q = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$。}
+{保證振動系統的頻率是實數、模式互相獨立；保證量子力學的測量結果是實數；是主成分分析和很多數值算法的理論基礎。}
+{譜定理像說：無論一塊橡皮膜被\textbf{對稱地}拉扯得多複雜，你總能找到一組互相垂直的十字線，
+ 使得拉扯只是沿著十字線的兩個方向分別伸縮——沒有扭轉，也沒有剪切。}
+
+\subsection{幾何應用：二次式與主軸}
+
+方程 $5x^2 + 4xy + 2y^2 = 1$ 畫出來是什麼形狀？$xy$ 這一項讓人摸不著頭腦。
+把它寫成矩陣形式（這種寫法叫\kw{二次式}{quadratic form}）：
+\begin{equation}
+  5x^2 + 4xy + 2y^2 = \begin{pmatrix} x & y \end{pmatrix}\begin{pmatrix} 5 & 2 \\ 2 & 2 \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix} = \vec{x}^{\mathsf{T}}A\vec{x}
+  \label{eq:ch12-quadform}
+\end{equation}
+
+\begin{symlist}
+  \vec{x} & 位置向量 $(x, y)$。 \\
+  \vec{x}^{\mathsf{T}} & 把直行向量轉成橫列 $(x\ \ y)$，這樣「橫列 × 矩陣 × 直行」得到一個數。 \\
+  A & 對稱矩陣：對角線放 $x^2$、$y^2$ 的係數 5 和 2；$xy$ 的係數 4 \textbf{平分}給兩個非對角位置，各放 2。 \\
+  \vec{x}^{\mathsf{T}}A\vec{x} & 展開得 $5x^2 + 2xy + 2yx + 2y^2 = 5x^2 + 4xy + 2y^2$，正是原式。
+\end{symlist}
+
+$A$ 的特徵值是 6 和 1（$\operatorname{tr} = 7$，$\det = 6$），單位特徵向量 $\hat{u}_1 = \frac{1}{\sqrt{5}}(2,1)$、$\hat{u}_2 = \frac{1}{\sqrt{5}}(-1,2)$。
+以它們為新座標軸，令 $\vec{x} = u\hat{u}_1 + v\hat{u}_2$，由譜定理，
+\[
+  \vec{x}^{\mathsf{T}}A\vec{x} = 6u^2 + 1\cdot v^2.
+\]
+（因為 $A\hat{u}_1 = 6\hat{u}_1$、$A\hat{u}_2 = \hat{u}_2$，而 $\hat{u}_1\cdot\hat{u}_2 = 0$、$\hat{u}_i\cdot\hat{u}_i = 1$，交叉項全部消失。）
+所以 $6u^2 + v^2 = 1$ 是一個\textbf{橢圓}，半軸長 $\frac{1}{\sqrt{6}} \approx 0.41$（沿 $\hat{u}_1$）和 $1$（沿 $\hat{u}_2$）。
+兩條特徵方向叫做這個二次式的\kw{主軸}{principal axes}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.2cm, height=7.2cm, axis equal image,
+  xmin=-1.6, xmax=1.6, ymin=-1.6, ymax=1.6,
+  axis lines=middle, xlabel={$x$}, ylabel={$y$},
+  xtick=\empty, ytick=\empty, label style={font=\small},
+  title={(a) $5x^2 + 4xy + 2y^2$}, title style={font=\small},
+  clip=false]
+  \pgfplotsinvokeforeach{0.3,1,2}{
+    \addplot[qmblue, thick, domain=0:360, samples=120]
+      ({sqrt(#1)*(2/sqrt(5)*cos(x)/sqrt(6) - 1/sqrt(5)*sin(x))},
+       {sqrt(#1)*(1/sqrt(5)*cos(x)/sqrt(6) + 2/sqrt(5)*sin(x))});
+  }
+  \draw[qmred, dashed] (axis cs:-1.4,-0.7) -- (axis cs:1.4,0.7);
+  \draw[qmred, dashed] (axis cs:0.75,-1.5) -- (axis cs:-0.75,1.5);
+  \draw[-Stealth, very thick, qmorange] (axis cs:0,0) -- (axis cs:0.3651,0.1826);
+  \draw[-Stealth, very thick, qmteal] (axis cs:0,0) -- (axis cs:-0.4472,0.8944);
+  \node[font=\small, text=qmorange, fill=white, inner sep=1pt] at (axis cs:1.3,0.35) {①};
+  \node[font=\small, text=qmteal, fill=white, inner sep=1pt] at (axis cs:-0.95,1.25) {②};
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt] at (axis cs:1.25,-1.2) {③};
+\end{axis}
+\end{tikzpicture}
+\hspace{0.4cm}
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.2cm, height=7.2cm, axis equal image,
+  xmin=-1.6, xmax=1.6, ymin=-1.6, ymax=1.6,
+  axis lines=middle, xlabel={$x$}, ylabel={$y$},
+  xtick=\empty, ytick=\empty, label style={font=\small},
+  title={(b) $x^2 + 4xy + y^2$}, title style={font=\small},
+  clip=true]
+  \pgfplotsinvokeforeach{0.3,1.5}{
+    % 3u^2 - v^2 = c > 0
+    \addplot[qmblue, thick, domain=-2:2, samples=60]
+      ({(sqrt(#1/3)*cosh(x) + sqrt(#1)*sinh(x))/sqrt(2)}, {(sqrt(#1/3)*cosh(x) - sqrt(#1)*sinh(x))/sqrt(2)});
+    \addplot[qmblue, thick, domain=-2:2, samples=60]
+      ({(-sqrt(#1/3)*cosh(x) + sqrt(#1)*sinh(x))/sqrt(2)}, {(-sqrt(#1/3)*cosh(x) - sqrt(#1)*sinh(x))/sqrt(2)});
+    % 3u^2 - v^2 = -c < 0
+    \addplot[qmpurple, thick, domain=-2:2, samples=60]
+      ({(sqrt(#1/3)*sinh(x) + sqrt(#1)*cosh(x))/sqrt(2)}, {(sqrt(#1/3)*sinh(x) - sqrt(#1)*cosh(x))/sqrt(2)});
+    \addplot[qmpurple, thick, domain=-2:2, samples=60]
+      ({(sqrt(#1/3)*sinh(x) - sqrt(#1)*cosh(x))/sqrt(2)}, {(sqrt(#1/3)*sinh(x) + sqrt(#1)*cosh(x))/sqrt(2)});
+  }
+  \draw[qmred, dashed] (axis cs:-1.5,-1.5) -- (axis cs:1.5,1.5);
+  \draw[qmred, dashed] (axis cs:-1.5,1.5) -- (axis cs:1.5,-1.5);
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt] at (axis cs:1.15,0.55) {④};
+  \node[font=\small, text=qmpurple, fill=white, inner sep=1pt] at (axis cs:1.2,-0.45) {⑤};
+\end{axis}
+\end{tikzpicture}
+\caption{對稱矩陣的主軸（紅色虛線）。(a) $5x^2 + 4xy + 2y^2 = c$ 的等值線（$c = 0.3, 1, 2$）。
+① 橙色箭頭：特徵值 6 的方向 $\frac{1}{\sqrt{5}}(2,1)$（圖中縮短畫出），沿這方向函數增加最快，所以橢圓在這方向最「窄」；
+② 綠色箭頭：特徵值 1 的方向 $\frac{1}{\sqrt{5}}(-1,2)$，橢圓在這方向最「寬」；③ 藍色橢圓的軸正好沿著主軸。
+(b) $x^2 + 4xy + y^2$ 的矩陣 $\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$ 有一正一負的特徵值 3 和 $-1$，等值線是雙曲線：
+④ 藍色是函數值為正的等值線（沿 $y = x$ 方向增加），⑤ 紫色是函數值為負的等值線（沿 $y = -x$ 方向減少）。原點是一個\textbf{鞍點}。}
+\label{fig:ch12-quadform}
+\end{figure}
+
+\conceptcard{主軸}{principal axes}
+{對稱矩陣（或它對應的二次式、橢圓、慣量張量）的互相垂直的特徵方向。沿主軸座標，二次式沒有交叉項，只剩各軸的平方項。}
+{$5x^2 + 4xy + 2y^2 = 1$ 的主軸是 $(2,1)$ 和 $(-1,2)$ 方向，在主軸座標下寫成 $6u^2 + v^2 = 1$，是半軸長約 0.41 和 1 的橢圓。}
+{剛體的慣性主軸（動平衡、衛星姿態）；材料力學的主應力方向（找出材料最容易被拉斷的方向）；晶體光學的主軸（雙折射）。}
+{主軸像\textbf{一個橄欖球的「長軸」和「短軸」}：把橄欖球斜放在桌上，描述它的形狀很麻煩；
+ 但只要沿著它自己的長軸和短軸去量，一句「長多少、寬多少」就說完了。}
+
+\begin{keyidea}[主軸與極值]
+  圖 \ref{fig:ch12-quadform} 連接了第 9 章的多變數極值：在一個平衡點附近，函數 $f(x,y)$ 可以近似成二次式，
+  它的係數矩陣由二階偏導數組成（稱為\kw{黑塞矩陣}{Hessian matrix}，是對稱的，因為混合偏導數相等）。
+  \begin{itemize}
+    \item 特徵值\textbf{全正}：沿所有主軸都向上彎，是\textbf{極小值}（碗底，穩定平衡）；
+    \item 特徵值\textbf{全負}：極大值（山頂，不穩定平衡）；
+    \item 特徵值\textbf{有正有負}：鞍點（沿一個主軸向上，沿另一個向下）。
+  \end{itemize}
+\end{keyidea}
+
+\subsection{物理應用預告：慣性主軸}
+
+把一本書拋向空中並讓它旋轉。如果你讓它繞\textbf{最長的軸}或\textbf{最短的軸}旋轉，它會穩穩地轉；
+但繞\textbf{中間長度的軸}旋轉時，書會不斷翻滾（這個現象叫\textbf{網球拍定理}或中間軸定理，太空站的宇航員曾拍攝過非常著名的示範影片）。
+
+原因在於，剛體的轉動由一個 $3\times 3$ 的對稱矩陣——\kw{慣量張量}{inertia tensor}——描述。
+它把角速度向量 $\vec{\omega}$ 變成角動量向量 $\vec{L} = I\vec{\omega}$（冊B 剛體力學會詳細介紹）。
+一般來說 $\vec{L}$ 和 $\vec{\omega}$ 不平行，物體會「搖擺」；但如果 $\vec{\omega}$ 沿著慣量張量的特徵向量，
+$\vec{L} = \lambda\vec{\omega}$ 就和 $\vec{\omega}$ 平行，物體可以平穩地轉動。
+這三個互相垂直的特徵方向叫\kw{慣性主軸}{principal axes of inertia}，對應的特徵值叫\kw{主轉動慣量}{principal moments of inertia}。
+因為慣量張量是對稱的，譜定理保證這三條主軸一定存在而且互相垂直。
+（為什麼中間軸不穩定，要用到冊B 的歐拉方程，這裡不深入。）
+
+\begin{physmeaning}
+\textbf{為什麼重要？}譜定理保證了物理上最重要的一類系統「永遠可以拆開」：只要規則是對稱的（互惠的），
+就一定存在一組互相垂直的獨立方向，特徵值還必定是實數——頻率、轉動慣量、能量都是實實在在的數，不會是複數。
+
+\medskip
+\textbf{接近的例子：}汽車輪胎、洗衣機滾筒要做「動平衡」，就是要讓旋轉軸剛好是慣性主軸，否則高速轉動時會劇烈震動。
+
+\textbf{違反的例子：}非對稱矩陣 $\begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$ 的特徵向量不垂直；
+有摩擦或外力推動的系統（沒有「互惠」）常常得到非對稱矩陣，甚至複數特徵值。
+
+\textbf{科技應用：}衛星的姿態控制要繞主軸旋轉才穩定；
+1958 年美國第一顆衛星「探險者一號」繞最長軸（最小轉動慣量）旋轉，因天線振動逐漸損失能量，最後轉變成翻滾——
+這次失敗讓工程師認識到「只有最大轉動慣量的主軸在能量損耗下才真正穩定」。
+\end{physmeaning}
+
+\begin{simplebox}
+  對稱矩陣是「最乖」的矩陣：特徵值一定是實數，特徵方向一定互相垂直、而且數量足夠。
+  所以對稱矩陣總可以看成「轉到某個角度，沿幾條互相垂直的線各自拉長或縮短」。
+\end{simplebox}
+
+\begin{think}[常見誤解：「任何矩陣的特徵向量都互相垂直。」]
+  只有對稱矩陣（以及 \S\ref{sec:ch12-hermitian} 的厄米矩陣等少數類型）才保證這一點。
+  $B = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$ 的特徵向量 $(1,1)$ 和 $(1,-2)$ 的夾角約 $108^\circ$，並不垂直。
+\end{think}
+
+\begin{think}[常見誤解：「對稱矩陣的元素都是正數，所以特徵值都是正數。」]
+  不對。$\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$ 的元素全是正數，特徵值卻有 $-1$。
+  特徵值全正的對稱矩陣有一個專門的名字：\kw{正定}{positive definite}，它對應碗形的二次式（穩定平衡）。
+\end{think}
+
+\begin{example}[用正交矩陣對角化]
+  把 $A = \begin{pmatrix} 5 & 2 \\ 2 & 2 \end{pmatrix}$ 寫成 $QDQ^{\mathsf{T}}$，並驗證。
+\end{example}
+\begin{solution}
+  特徵值：$\lambda^2 - 7\lambda + 6 = (\lambda - 6)(\lambda - 1) = 0$。
+  $\lambda = 6$：$A - 6I = \begin{pmatrix} -1 & 2 \\ 2 & -4 \end{pmatrix}$，得 $v_1 = 2v_2$，取 $(2,1)$，長度 $\sqrt{5}$，歸一化為 $\frac{1}{\sqrt{5}}(2,1)$。
+  $\lambda = 1$：$A - I = \begin{pmatrix} 4 & 2 \\ 2 & 1 \end{pmatrix}$，得 $v_2 = -2v_1$，取 $(-1,2)$，歸一化為 $\frac{1}{\sqrt{5}}(-1,2)$。
+  \[
+    Q = \frac{1}{\sqrt{5}}\begin{pmatrix} 2 & -1 \\ 1 & 2 \end{pmatrix}, \quad D = \begin{pmatrix} 6 & 0 \\ 0 & 1 \end{pmatrix}.
+  \]
+  驗證：
+  \[
+    Q^{\mathsf{T}}Q = \frac{1}{5}\begin{pmatrix} 2 & 1 \\ -1 & 2 \end{pmatrix}\begin{pmatrix} 2 & -1 \\ 1 & 2 \end{pmatrix} = \frac{1}{5}\begin{pmatrix} 5 & 0 \\ 0 & 5 \end{pmatrix} = I\ \checkmark,
+  \]
+  \[
+    QDQ^{\mathsf{T}} = \frac{1}{5}\begin{pmatrix} 12 & -1 \\ 6 & 2 \end{pmatrix}\begin{pmatrix} 2 & 1 \\ -1 & 2 \end{pmatrix} = \frac{1}{5}\begin{pmatrix} 25 & 10 \\ 10 & 10 \end{pmatrix} = A\ \checkmark.
+  \]
+  $Q$ 的行列式是 $\frac{1}{5}(4 + 1) = 1$，所以它是一個純旋轉，轉角 $\theta$ 滿足 $\cos\theta = \frac{2}{\sqrt{5}}$，約 $26.6^\circ$：
+  把座標軸逆時針轉 $26.6^\circ$，二次式就沒有交叉項了。
+\end{solution}
+
+\begin{example}[判斷平衡是否穩定]
+  一顆小球在某曲面上，平衡點附近的位能是 $U(x,y) = 3x^2 + 2xy + 3y^2$（單位 J，$x$、$y$ 單位 m）。
+  (a) 這個平衡穩定嗎？(b) 沿哪個方向位能上升得最快、最慢？
+\end{example}
+\begin{solution}
+  矩陣 $A = \begin{pmatrix} 3 & 1 \\ 1 & 3 \end{pmatrix}$（$xy$ 係數 2 平分）。$\operatorname{tr} = 6$，$\det = 8$，
+  $\lambda^2 - 6\lambda + 8 = (\lambda - 4)(\lambda - 2) = 0$。
+  (a) 兩個特徵值 4 和 2 都是正數（單位 $\si{\joule\per\metre\squared}$），位能沿所有方向都上升，是碗底：\textbf{穩定平衡}。
+  (b) $\lambda = 4$ 的方向 $(1,1)$：沿對角線走 1 m（$u = 1$），位能升 4 J，升得最快；
+  $\lambda = 2$ 的方向 $(1,-1)$：升 2 J，最慢。小球被推開後，沿兩個方向的「回復力」強弱不同，振動頻率也不同——
+  這正是下一節的主題。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{物理應用：耦合振動與正則模式}
+\label{sec:ch12-coupled}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節說：物理中「互惠」的系統由對稱矩陣描述，而對稱矩陣一定可以拆成幾個互相垂直、互不干擾的方向。
+  \S\ref{sec:ch12-diag} 又說：換到特徵座標，耦合的方程會「解耦」。
+  這一節把兩者結合起來，解決一個真正的物理問題：
+  \textbf{幾個用彈簧互相連結的物體，會怎樣振動？能不能把複雜的運動拆成幾個簡單的振動？}
+\end{bridge}
+
+\subsection{動機：會「傳球」的兩個鐘擺}
+
+把兩個相同的鐘擺掛在同一條橫桿上，中間用一條很軟的彈簧連起來。把左邊的鐘擺拉開後放手，會看到一個奇妙的現象：
+左擺擺動的幅度逐漸變小，右擺卻從靜止開始越擺越大；過了一陣子，左擺幾乎停下，右擺擺得最大；然後過程倒過來……
+能量在兩個鐘擺之間\textbf{來回傳遞}，就像兩個人在傳球。
+
+這個運動看起來很複雜：兩個擺的振幅都在變，而且互相牽動。
+但本節會證明：它其實只是\textbf{兩個簡單振動的疊加}，而那兩個簡單振動，正是某個矩陣的兩個特徵向量。
+
+\subsection{模型：兩個質量、三條彈簧}
+
+為了計算方便，我們用一個等價的模型：兩個質量都是 $m$ 的小車放在光滑的水平軌道上，
+用三條彈簧連接：牆—彈簧—車 1—彈簧—車 2—彈簧—牆（圖 \ref{fig:ch12-modes}）。
+先假設三條彈簧的\kw{彈簧常數}{spring constant}都是 $k$（彈簧常數＝把彈簧拉長 1 m 所需的力，單位 $\si{\newton\per\metre}$；
+由\textbf{胡克定律}，拉長 $\Delta x$ 時彈簧的拉力大小是 $k\Delta x$）。
+
+設 $x_1$、$x_2$ 是兩輛車離開各自平衡位置的\textbf{位移}（向右為正）。逐條彈簧分析受力：
+
+\begin{itemize}
+  \item \textbf{左彈簧}：被拉長 $x_1$，把車 1 拉回左邊：對車 1 的力是 $-kx_1$。
+  \item \textbf{中間彈簧}：長度改變了 $x_2 - x_1$（兩端位移之差）。如果 $x_2 > x_1$，它被拉長，把車 1 向右拉、把車 2 向左拉：
+        對車 1 的力是 $+k(x_2 - x_1)$，對車 2 的力是 $-k(x_2 - x_1)$。（兩力大小相等、方向相反——牛頓第三定律。）
+  \item \textbf{右彈簧}：車 2 右移 $x_2$，彈簧被壓縮 $x_2$，把車 2 推回左邊：對車 2 的力是 $-kx_2$。
+\end{itemize}
+
+由牛頓第二定律（質量 × 加速度 ＝ 合力，加速度是位移對時間的二階導數，記作 $\ddot{x} = \frac{\dd^2 x}{\dd t^2}$，第 5 章）：
+\[
+  m\ddot{x}_1 = -kx_1 + k(x_2 - x_1) = -2kx_1 + kx_2, \qquad
+  m\ddot{x}_2 = -k(x_2 - x_1) - kx_2 = kx_1 - 2kx_2.
+\]
+每條方程都同時含 $x_1$ 和 $x_2$：車 1 的運動受車 2 影響，反之亦然。這就是\kw{耦合振動}{coupled oscillations}。
+寫成矩陣：
+\begin{equation}
+  \ddot{\vec{x}} = -\frac{k}{m}K\vec{x}, \qquad
+  \vec{x} = \begin{pmatrix} x_1 \\ x_2 \end{pmatrix}, \quad
+  K = \begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}
+  \label{eq:ch12-coupled}
+\end{equation}
+
+\begin{symlist}
+  x_1,\ x_2 & 兩輛車離開平衡位置的位移，單位 m，是時間 $t$ 的函數。 \\
+  \ddot{\vec{x}} & 加速度向量 $(\ddot{x}_1, \ddot{x}_2)$，單位 $\si{\metre\per\second\squared}$。 \\
+  k & 每條彈簧的彈簧常數，單位 $\si{\newton\per\metre}$（實驗量）。 \\
+  m & 每輛車的質量，單位 kg。 \\
+  \frac{k}{m} & 單位 $\mathrm{N\,m^{-1}\,kg^{-1}} = \si{\per\second\squared}$，是「角頻率的平方」的單位。 \\
+  K & 無單位的\textbf{耦合矩陣}。對角線的 2 表示每輛車都連著兩條彈簧；非對角線的 $-1$ 表示中間彈簧把兩車連在一起。它是\textbf{對稱}的（牛頓第三定律），所以譜定理適用。
+\end{symlist}
+
+\subsection{回顧：單一的簡諧振子}
+
+如果只有一輛車和一條彈簧，方程是 $m\ddot{x} = -kx$，即 $\ddot{x} = -\omega^2 x$，其中 $\omega = \sqrt{\frac{k}{m}}$。
+第 12 章說，它的解是\kw{簡諧運動}{simple harmonic motion}：
+\[
+  x(t) = A\cos(\omega t + \phi),
+\]
+$A$ 是振幅，$\phi$ 是相位，$\omega$ 是\kw{角頻率}{angular frequency}（單位 $\si{\radian\per\second}$），
+頻率 $f = \frac{\omega}{2\pi}$，週期 $T = \frac{2\pi}{\omega}$。
+重點是：\textbf{「加速度 ＝ 負常數 × 位移」的運動一定是正弦振動，那個常數就是 $\omega^2$。}
+
+\subsection{新想法：找「所有部分以同一頻率振動」的運動}
+
+耦合系統裡，有沒有一種運動，兩輛車都以\textbf{同一個頻率}、同步地做簡諧運動？試著猜
+\[
+  \vec{x}(t) = \vec{v}\cos(\omega t + \phi),
+\]
+其中 $\vec{v} = (v_1, v_2)$ 是一個固定的向量（兩車振幅的比例）。對 $t$ 微分兩次：$\ddot{\vec{x}} = -\omega^2\vec{v}\cos(\omega t + \phi)$。
+代入式 \eqref{eq:ch12-coupled}，兩邊的 $\cos(\omega t + \phi)$ 約掉：
+\[
+  -\omega^2\vec{v} = -\frac{k}{m}K\vec{v}
+  \quad\Longrightarrow\quad
+  K\vec{v} = \frac{m\omega^2}{k}\,\vec{v}.
+\]
+這正是\textbf{特徵值問題}！
+\begin{equation}
+  K\vec{v} = \mu\vec{v}, \qquad \omega = \sqrt{\frac{k\mu}{m}}
+  \label{eq:ch12-mode}
+\end{equation}
+
+\begin{symlist}
+  \vec{v} & 耦合矩陣 $K$ 的特徵向量：描述這種運動中兩車振幅的比例和相對方向，稱為\kw{模式形狀}{mode shape}。 \\
+  \mu & $K$ 的特徵值（希臘字母 mu，無單位）。這裡用 $\mu$ 而不用 $\lambda$，是為了避免和後面的波長符號混淆。 \\
+  \omega & 這個模式的角頻率，單位 $\si{\radian\per\second}$。由 $\mu = \frac{m\omega^2}{k}$ 移項得到。 \\
+  k,\ m & 同式 \eqref{eq:ch12-coupled}。
+\end{symlist}
+
+這種所有部分以同一頻率同步振動的運動，叫做\kw{正則模式}{normal mode}（又稱簡正模式、本徵模式）。
+\textbf{正則模式就是特徵向量，模式頻率由特徵值決定。}
+
+\subsection{解出兩個模式}
+
+$K = \begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}$：$\operatorname{tr} = 4$，$\det = 3$，$\mu^2 - 4\mu + 3 = (\mu - 1)(\mu - 3) = 0$。
+
+\textbf{模式 1（$\mu = 1$）}：$K - I = \begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$，得 $v_1 = v_2$，$\vec{v}_1 = (1,1)$。
+兩車以相同振幅、\textbf{同方向}一起擺動。頻率 $\omega_1 = \sqrt{\frac{k}{m}}$。
+物理解釋：兩車一起移動，中間彈簧的長度\textbf{始終不變}，好像不存在；每輛車只受外側一條彈簧的力，
+所以頻率和單一振子一樣。
+
+\textbf{模式 2（$\mu = 3$）}：$K - 3I = \begin{pmatrix} -1 & -1 \\ -1 & -1 \end{pmatrix}$，得 $v_1 = -v_2$，$\vec{v}_2 = (1,-1)$。
+兩車以相同振幅、\textbf{反方向}擺動。頻率 $\omega_2 = \sqrt{\frac{3k}{m}} \approx 1.73\,\omega_1$。
+物理解釋：車 1 右移 $x$ 時車 2 左移 $x$，中間彈簧被壓縮 $2x$，對每輛車多施加 $2kx$ 的回復力，
+加上外側彈簧的 $kx$，總回復力是 $3kx$，所以「等效彈簧常數」是 $3k$。
+兩個特徵向量 $(1,1)$ 和 $(1,-1)$ 互相垂直——正如譜定理所保證的。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  spring/.style={decorate, decoration={coil, aspect=0.5, segment length=2.2mm, amplitude=2.2mm}, thick},
+  cart/.style={draw=qmblue, fill=qmblue!15, thick, minimum width=0.9cm, minimum height=0.7cm}]
+  % ---- (a) 平衡 ----
+  \begin{scope}
+    \fill[pattern=north east lines, pattern color=qmgray] (-0.3,-0.45) rectangle (0,0.55);
+    \fill[pattern=north east lines, pattern color=qmgray] (9,-0.45) rectangle (9.3,0.55);
+    \draw[thick] (0,-0.45) -- (0,0.55); \draw[thick] (9,-0.45) -- (9,0.55);
+    \draw[qmgray] (-0.3,-0.45) -- (9.3,-0.45);
+    \node[cart] (c1) at (3,0) {$m$};
+    \node[cart] (c2) at (6,0) {$m$};
+    \draw[spring] (0,0) -- (c1.west); \draw[spring] (c1.east) -- (c2.west); \draw[spring] (c2.east) -- (9,0);
+    \node[above=3pt] at (1.3,0.2) {$k$}; \node[above=3pt] at (4.5,0.2) {$k$}; \node[above=3pt] at (7.7,0.2) {$k$};
+    \draw[qmgray, dashed] (3,-0.8) -- (3,0.9); \draw[qmgray, dashed] (6,-0.8) -- (6,0.9);
+    \node[anchor=east] at (-0.5,0) {(a) 平衡};
+  \end{scope}
+  % ---- (b) 模式 1 ----
+  \begin{scope}[yshift=-2.3cm]
+    \fill[pattern=north east lines, pattern color=qmgray] (-0.3,-0.45) rectangle (0,0.55);
+    \fill[pattern=north east lines, pattern color=qmgray] (9,-0.45) rectangle (9.3,0.55);
+    \draw[thick] (0,-0.45) -- (0,0.55); \draw[thick] (9,-0.45) -- (9,0.55);
+    \draw[qmgray] (-0.3,-0.45) -- (9.3,-0.45);
+    \node[cart] (c1) at (3.6,0) {$m$};
+    \node[cart] (c2) at (6.6,0) {$m$};
+    \draw[spring] (0,0) -- (c1.west); \draw[spring] (c1.east) -- (c2.west); \draw[spring] (c2.east) -- (9,0);
+    \draw[qmgray, dashed] (3,-0.8) -- (3,0.9); \draw[qmgray, dashed] (6,-0.8) -- (6,0.9);
+    \draw[->, very thick, qmorange] (3,0.75) -- (3.6,0.75);
+    \draw[->, very thick, qmorange] (6,0.75) -- (6.6,0.75);
+    \node[anchor=east] at (-0.5,0.15) {(b) 模式 1};
+    \node[anchor=east, text=qmorange] at (-0.5,-0.35) {$(1,1)$，$\omega_1$};
+    \node[text=qmorange, fill=white, inner sep=1pt] at (5.1,-0.85) {① 中間彈簧長度不變};
+  \end{scope}
+  % ---- (c) 模式 2 ----
+  \begin{scope}[yshift=-4.6cm]
+    \fill[pattern=north east lines, pattern color=qmgray] (-0.3,-0.45) rectangle (0,0.55);
+    \fill[pattern=north east lines, pattern color=qmgray] (9,-0.45) rectangle (9.3,0.55);
+    \draw[thick] (0,-0.45) -- (0,0.55); \draw[thick] (9,-0.45) -- (9,0.55);
+    \draw[qmgray] (-0.3,-0.45) -- (9.3,-0.45);
+    \node[cart] (c1) at (3.6,0) {$m$};
+    \node[cart] (c2) at (5.4,0) {$m$};
+    \draw[spring] (0,0) -- (c1.west); \draw[spring] (c1.east) -- (c2.west); \draw[spring] (c2.east) -- (9,0);
+    \draw[qmgray, dashed] (3,-0.8) -- (3,0.9); \draw[qmgray, dashed] (6,-0.8) -- (6,0.9);
+    \draw[->, very thick, qmteal] (3,0.75) -- (3.6,0.75);
+    \draw[->, very thick, qmteal] (6,0.75) -- (5.4,0.75);
+    \node[anchor=east] at (-0.5,0.15) {(c) 模式 2};
+    \node[anchor=east, text=qmteal] at (-0.5,-0.35) {$(1,-1)$，$\omega_2$};
+    \node[text=qmteal, fill=white, inner sep=1pt] at (4.5,-0.85) {② 中間彈簧被壓縮兩倍};
+  \end{scope}
+\end{tikzpicture}
+\caption{兩個質量、三條彈簧的耦合振子。(a) 平衡位置（灰色虛線）。
+(b) 模式 1：特徵向量 $(1,1)$，兩車同向移動相同距離，① 中間彈簧長度不變，頻率 $\omega_1 = \sqrt{\frac{k}{m}}$；
+(c) 模式 2：特徵向量 $(1,-1)$，兩車反向移動，② 中間彈簧的長度變化是每車位移的兩倍，回復力更大，頻率 $\omega_2 = \sqrt{\frac{3k}{m}}$。}
+\label{fig:ch12-modes}
+\end{figure}
+
+\subsection{一般的運動＝模式的疊加}
+
+因為方程 \eqref{eq:ch12-coupled} 是線性的，兩個解相加仍是解（第 12 章的\textbf{疊加原理}）。所以最一般的運動是
+\begin{equation}
+  \vec{x}(t) = A_1\begin{pmatrix} 1 \\ 1 \end{pmatrix}\cos(\omega_1 t + \phi_1) + A_2\begin{pmatrix} 1 \\ -1 \end{pmatrix}\cos(\omega_2 t + \phi_2)
+  \label{eq:ch12-general}
+\end{equation}
+
+\begin{symlist}
+  A_1,\ A_2 & 兩個模式的振幅（單位 m），由初始條件決定。 \\
+  \phi_1,\ \phi_2 & 兩個模式的相位（弧度），由初始條件決定。 \\
+  \omega_1,\ \omega_2 & 兩個正則模式的角頻率，由系統本身（$k$、$m$）決定，與初始條件無關。
+\end{symlist}
+
+四個待定常數 $A_1, A_2, \phi_1, \phi_2$，剛好對應四個初始條件（兩車的初始位置和初始速度）。
+
+\begin{keyidea}[解耦：正則座標]
+  換到特徵座標 $q_1 = \frac{x_1 + x_2}{2}$、$q_2 = \frac{x_1 - x_2}{2}$（兩車的\textbf{平均位移}和\textbf{相對位移的一半}），
+  把原來的兩條方程相加、相減，得到
+  \[
+    \ddot{q}_1 = -\omega_1^2 q_1, \qquad \ddot{q}_2 = -\omega_2^2 q_2.
+  \]
+  兩條方程完全獨立，各自是一個簡單的簡諧振子。$q_1$、$q_2$ 稱為\kw{正則座標}{normal coordinates}。
+  \textbf{耦合的振子，在正則座標下變成互不相干的振子。}
+\end{keyidea}
+
+驗證：把 $m\ddot{x}_1 = -2kx_1 + kx_2$ 和 $m\ddot{x}_2 = kx_1 - 2kx_2$ 相加，得 $m(\ddot{x}_1 + \ddot{x}_2) = -k(x_1 + x_2)$，
+兩邊除以 $2m$ 即 $\ddot{q}_1 = -\frac{k}{m}q_1$ \ensuremath{\checkmark}。相減得 $m(\ddot{x}_1 - \ddot{x}_2) = -3k(x_1 - x_2)$，即 $\ddot{q}_2 = -\frac{3k}{m}q_2$ \ensuremath{\checkmark}。
+
+\conceptcard{正則模式}{normal mode}
+{耦合振動系統中，所有部分以\textbf{同一個頻率}、固定的振幅比例同步振動的運動方式。數學上是耦合矩陣的特徵向量。$N$ 個自由度的系統有 $N$ 個正則模式。}
+{兩車三彈簧（$m = \SI{0.5}{\kilo\gram}$、$k = \SI{50}{\newton\per\metre}$）：同向模式 $\omega_1 = \SI{10}{\radian\per\second}$（$f_1 \approx \SI{1.59}{\hertz}$），
+ 反向模式 $\omega_2 = \sqrt{300} \approx \SI{17.3}{\radian\per\second}$（$f_2 \approx \SI{2.76}{\hertz}$）。}
+{分子光譜（二氧化碳、水分子的振動模式決定它們吸收哪些紅外線——這就是溫室效應的來源）；
+ 建築物和橋樑的抗震設計；樂器的音色；固體中的聲子（冊C、冊G）。}
+{正則模式像一支\textbf{合唱團的幾種「整齊唱法」}：全體齊唱、男女聲部對唱……任何複雜的演唱，都可以看成這幾種整齊唱法以不同音量同時進行。}
+
+\subsection{拍：能量在兩個振子間來回}
+
+現在回到開頭的「傳球」現象。為了看得清楚，讓中間彈簧\textbf{比較軟}：外側兩條的彈簧常數是 $k$，中間的是 $k'$。
+同樣的推導給出耦合矩陣 $\frac{1}{m}\begin{pmatrix} k + k' & -k' \\ -k' & k + k' \end{pmatrix}$，特徵向量仍是 $(1,1)$ 和 $(1,-1)$
+（因為對稱性沒有改變），頻率變成
+\[
+  \omega_1 = \sqrt{\frac{k}{m}}, \qquad \omega_2 = \sqrt{\frac{k + 2k'}{m}}.
+\]
+$k'$ 很小時，兩個頻率非常接近。
+
+\textbf{初始條件}：把車 1 拉到 $x_1 = A$，車 2 保持在 $x_2 = 0$，同時由靜止放手。
+由靜止放手表示兩個模式的相位都是 0；初始位置 $(A, 0) = \frac{A}{2}(1,1) + \frac{A}{2}(1,-1)$，所以 $A_1 = A_2 = \frac{A}{2}$。代入式 \eqref{eq:ch12-general}：
+\[
+  x_1(t) = \frac{A}{2}(\cos\omega_1 t + \cos\omega_2 t), \qquad x_2(t) = \frac{A}{2}(\cos\omega_1 t - \cos\omega_2 t).
+\]
+用和差化積公式（由第 2 章的和角公式直接推出：令 $a = p + q$、$b = p - q$，把 $\cos(p + q)$ 和 $\cos(p - q)$ 展開後相加或相減即得）
+\[
+  \cos a + \cos b = 2\cos\frac{a+b}{2}\cos\frac{a-b}{2}, \qquad \cos a - \cos b = -2\sin\frac{a+b}{2}\sin\frac{a-b}{2},
+\]
+得到
+\begin{equation}
+  x_1(t) = A\cos(\Omega t)\cos(\bar{\omega}t), \qquad x_2(t) = A\sin(\Omega t)\sin(\bar{\omega}t)
+  \label{eq:ch12-beats}
+\end{equation}
+
+\begin{symlist}
+  \bar{\omega} & 平均角頻率 $\frac{\omega_1 + \omega_2}{2}$：兩車「快速擺動」的角頻率。 \\
+  \Omega & 半差角頻率 $\frac{\omega_2 - \omega_1}{2}$，遠小於 $\bar{\omega}$：振幅「慢慢變化」的角頻率。（第二式的負號被 $\sin(\frac{\omega_1 - \omega_2}{2}t) = -\sin(\Omega t)$ 抵消。） \\
+  A\cos(\Omega t) & 車 1 的\textbf{包絡}（慢慢變化的振幅）：由 $A$ 逐漸減到 0。 \\
+  A\sin(\Omega t) & 車 2 的包絡：由 0 逐漸增到 $A$。
+\end{symlist}
+
+兩車都在快速振動，但振幅被一個慢得多的正弦「調制」。當 $\Omega t = \frac{\pi}{2}$ 時，車 1 停下，車 2 振幅最大：
+能量完全傳到了車 2。這個現象叫做\kw{拍}{beats}。能量由車 1 完全傳到車 2 所需的時間是
+\[
+  t_{\text{傳}} = \frac{\pi}{2\Omega} = \frac{\pi}{\omega_2 - \omega_1}.
+\]
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=13cm, height=4.4cm,
+  xmin=0, xmax=14, ymin=-1.2, ymax=1.7,
+  ylabel={$\frac{x_1}{A}$}, xticklabels={},
+  ytick={-1,0,1}, tick label style={font=\scriptsize}, label style={font=\small},
+  clip=false]
+  \addplot[qmgray, dashed, domain=0:14, samples=200] {cos(deg(0.47723*x))};
+  \addplot[qmgray, dashed, domain=0:14, samples=200] {-cos(deg(0.47723*x))};
+  \addplot[qmblue, domain=0:14, samples=900] {0.5*(cos(deg(10*x)) + cos(deg(10.95445*x)))};
+  \node[font=\small, text=qmgray!70!black, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.1,1.4) {① 包絡 $\cos(\Omega t)$};
+  \node[font=\small, text=qmred, fill=white, inner sep=1pt, anchor=west] at (axis cs:4.0,1.4) {② 車 1 靜止（$t \approx 3.3$）};
+\end{axis}
+\end{tikzpicture}
+
+\begin{tikzpicture}
+\begin{axis}[
+  width=13cm, height=4.4cm,
+  xmin=0, xmax=14, ymin=-1.2, ymax=1.7,
+  xlabel={時間 $t$（s）}, ylabel={$\frac{x_2}{A}$},
+  ytick={-1,0,1}, xtick={0,2,...,14}, tick label style={font=\scriptsize}, label style={font=\small},
+  clip=false]
+  \addplot[qmgray, dashed, domain=0:14, samples=200] {sin(deg(0.47723*x))};
+  \addplot[qmgray, dashed, domain=0:14, samples=200] {-sin(deg(0.47723*x))};
+  \addplot[qmteal, domain=0:14, samples=900] {0.5*(cos(deg(10*x)) - cos(deg(10.95445*x)))};
+  \node[font=\small, text=qmteal!70!black, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.1,1.4) {③ 由靜止開始};
+  \node[font=\small, text=qmred, fill=white, inner sep=1pt] at (axis cs:6.58,1.4) {④ 車 2 靜止};
+\end{axis}
+\end{tikzpicture}
+\caption{弱耦合振子的拍（$m = \SI{0.5}{\kilo\gram}$，$k = \SI{50}{\newton\per\metre}$，$k' = \SI{5}{\newton\per\metre}$，$\omega_1 = \SI{10.00}{\radian\per\second}$，$\omega_2 \approx \SI{10.95}{\radian\per\second}$）。
+上：車 1 的位移；下：車 2 的位移。① 灰色虛線是包絡，車 1 的振幅按 $\cos(\Omega t)$ 慢慢變化；
+② 約 $t = \SI{3.3}{\second}$ 時車 1 幾乎靜止，此時車 2 振幅最大；③ 車 2 由靜止開始，振幅逐漸增大；
+④ 約 $t = \SI{6.6}{\second}$ 時能量全部回到車 1，車 2 靜止。能量就這樣來回「傳球」。}
+\label{fig:ch12-beats}
+\end{figure}
+
+\conceptcard{拍}{beats}
+{兩個頻率很接近的振動疊加時，合成振動的振幅會以兩者頻率之差「慢慢地」變大變小。在耦合振子中，它表現為能量在兩個振子之間來回傳遞。}
+{本節的例子：$\omega_1 = \SI{10.00}{\radian\per\second}$、$\omega_2 \approx \SI{10.95}{\radian\per\second}$，每約 3.3 s 能量由一個振子完全轉移到另一個。
+ 兩條頻率為 440 Hz 和 442 Hz 的音叉同時響，會聽到每秒 2 次的「嗡—嗡—」響度起伏。}
+{樂手調音：兩條弦的音高越接近，拍越慢，拍消失時就調準了；無線電的外差接收；
+ 量子力學中兩個能階很接近的狀態之間的「量子拍」。}
+{拍像\textbf{兩個步速稍有不同的人並肩走路}：一開始腳步一致，漸漸變成一左一右，再過一會兒又重新一致。
+ 「一致—不一致」的循環很慢，由兩人步速之差決定。}
+
+\begin{example}[數字計算]
+  上圖的系統中，$m = \SI{0.5}{\kilo\gram}$，$k = \SI{50}{\newton\per\metre}$，$k' = \SI{5}{\newton\per\metre}$。
+  求兩個模式的頻率、快速擺動的週期，以及能量由車 1 傳到車 2 所需的時間。
+\end{example}
+\begin{solution}
+  $\omega_1 = \sqrt{\frac{50}{0.5}}\ \si{\radian\per\second} = \sqrt{100}\ \si{\radian\per\second} = \SI{10.00}{\radian\per\second}$，
+  $\omega_2 = \sqrt{\frac{50 + 2\times 5}{0.5}}\ \si{\radian\per\second} = \sqrt{120}\ \si{\radian\per\second} \approx \SI{10.95}{\radian\per\second}$。
+  （單位檢查：$\sqrt{\mathrm{N\,m^{-1}\,kg^{-1}}} = \sqrt{\mathrm{(kg\,m\,s^{-2})\,m^{-1}\,kg^{-1}}} = \sqrt{\mathrm{s^{-2}}} = \si{\per\second}$ \ensuremath{\checkmark}。）
+
+  平均角頻率 $\bar{\omega} \approx \SI{10.48}{\radian\per\second}$，快速擺動的週期 $\frac{2\pi}{\bar{\omega}} \approx \SI{0.60}{\second}$。
+
+  能量傳遞時間 $t_{\text{傳}} = \frac{\pi}{\omega_2 - \omega_1} = \frac{\pi}{0.954}\ \mathrm{s} \approx \SI{3.3}{\second}$，
+  即大約擺動 $\frac{3.3}{0.60} \approx 5.5$ 次之後，能量就完全轉移到另一輛車。
+  中間彈簧越軟（$k'$ 越小），$\omega_2 - \omega_1$ 越小，傳遞得越慢——耦合越弱，「傳球」越慢，這很合理。
+\end{solution}
+
+\subsection{更多的質量：三個振子與波的誕生}
+
+三輛相同的車、四條相同的彈簧，耦合矩陣是
+\[
+  K_3 = \begin{pmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{pmatrix}.
+\]
+（中間的車連著兩個鄰居，所以第二橫列有兩個 $-1$；兩端的車只有一個鄰居。）
+它的特徵值是 $2 - \sqrt{2} \approx 0.586$、$2$、$2 + \sqrt{2} \approx 3.414$（習題會讓你驗證），對應的模式形狀是
+\[
+  (1, \sqrt{2}, 1), \qquad (1, 0, -1), \qquad (1, -\sqrt{2}, 1).
+\]
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \row/\pa/\pb/\pc/\lab/\mv/\col in {0/1/1.414/1/模式 1/2-\sqrt{2}/qmblue, 1/1/0/-1/模式 2/2/qmteal, 2/1/-1.414/1/模式 3/2+\sqrt{2}/qmorange} {
+    \begin{scope}[yshift=-\row*2.3cm]
+      \draw[qmgray] (0,0) -- (8,0);
+      \fill[qmgray] (0,-0.15) rectangle (0.12,0.15);
+      \fill[qmgray] (7.88,-0.15) rectangle (8,0.15);
+      \draw[\col, thick, smooth] plot coordinates {(0,0) (2,{0.6*\pa}) (4,{0.6*\pb}) (6,{0.6*\pc}) (8,0)};
+      \foreach \x/\y in {2/\pa, 4/\pb, 6/\pc} {
+        \draw[qmgray, dashed] (\x,0) -- (\x,{0.6*\y});
+        \fill[\col] (\x,{0.6*\y}) circle (4pt);
+      }
+      \node[anchor=east] at (-0.3,0.2) {\lab};
+      \node[anchor=east, text=\col] at (-0.3,-0.3) {$\mu = \mv$};
+    \end{scope}
+  }
+  \node[font=\small, fill=white, inner sep=1pt] at (9.3,0.3) {① 無節點};
+  \node[font=\small, fill=white, inner sep=1pt] at (9.3,-2.3) {② 一個節點};
+  \node[font=\small, fill=white, inner sep=1pt] at (9.3,-4.6) {③ 兩個節點};
+\end{tikzpicture}
+\caption{三個振子的三個正則模式。圓點的高度代表每輛車的振幅（實際位移是左右方向，這裡畫成上下以便觀看），兩端灰色方塊是牆。
+① 模式 1：三車同向，中間的車振幅最大（$\sqrt{2}$ 倍），頻率最低；
+② 模式 2：中間的車不動（稱為\textbf{節點}），兩端的車反向；
+③ 模式 3：相鄰的車都反向，頻率最高。
+把圓點連起來，形狀像弦上的駐波：節點越多，頻率越高。}
+\label{fig:ch12-three-modes}
+\end{figure}
+
+圖 \ref{fig:ch12-three-modes} 顯示一個深刻的規律：模式形狀越「彎曲」（節點越多），頻率越高。
+把車的數目增加到 $N = 100$、$1000$……，矩陣變成 $N\times N$，有 $N$ 個模式；
+當車非常多、彼此非常接近時，這些模式的形狀就變成\textbf{正弦曲線}，也就是一條弦上的\textbf{駐波}。
+這就是第 18 章偏微分方程中「弦的振動模式」的來源，也是第 17 章傅立葉級數在物理上的起點：
+一條弦的任意振動＝它的各個正則模式（基音、泛音）的疊加。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}正則模式是物理學中最有用的想法之一：\textbf{任何小幅度的振動，不論系統多複雜，都是一組獨立簡諧振動的疊加}。
+複雜系統的「個性」完全由它的模式頻率和模式形狀決定。
+
+\medskip
+\textbf{接近的例子：}二氧化碳分子（O=C=O）可以看成三個質量、兩條彈簧。它的「對稱伸縮」模式（兩個氧原子同時向外）
+和「反對稱伸縮」模式（一個向外一個向內）頻率不同；後者會吸收波長約 $\SI{4.3}{\micro\metre}$ 的紅外線。
+簡單的彈簧模型預測兩個頻率之比約為 1.9，實驗測得約 1.7——模型雖粗糙，但抓住了主要的物理。
+
+\textbf{違反的例子：}振幅很大時，彈簧不再服從胡克定律（非線性），模式之間會互相交換能量，不再獨立。
+
+\textbf{科技應用：}台北 101 大樓頂部懸掛了一個約 660 公噸的巨大阻尼球（調諧質量阻尼器），
+它的擺動頻率被調到與大樓的主要搖擺模式接近，颱風或地震時由它吸收大樓的振動能量。
+設計它需要先算出大樓的正則模式頻率。
+\end{physmeaning}
+
+\begin{simplebox}
+  兩輛用彈簧連著的車，看起來會亂擺。但其實只有兩種「整齊」的擺法：一起向同一邊擺（慢），或者對著擺（快）。
+  任何亂擺都只是這兩種整齊擺法的混合。找這兩種擺法，就是找矩陣的特徵向量。
+\end{simplebox}
+
+\begin{think}[常見誤解：「正則模式的頻率就是每個振子自己的頻率。」]
+  不是。單獨一輛車和一條彈簧的頻率是 $\sqrt{\frac{k}{m}}$，但耦合系統的第二個模式頻率是 $\sqrt{\frac{3k}{m}}$。
+  正則模式是\textbf{整個系統}的性質，不屬於任何單一的振子；耦合把原來的頻率「分裂」成了兩個。
+  （在量子力學中，兩個原子結合成分子時，原來相同的能階也會這樣分裂成兩個——冊E。）
+\end{think}
+
+\begin{think}[常見誤解：「拍的時候，能量消失了又重新出現。」]
+  能量沒有消失。總能量（兩車的動能加三條彈簧的彈性位能）始終守恆，只是在兩輛車之間轉移。
+  另一種看法：兩個\textbf{正則模式}各自的能量始終不變（它們是獨立的），「傳球」只是兩個模式互相干涉的結果。
+\end{think}
+
+\begin{example}[由初始條件求運動]
+  兩車三彈簧系統（三條彈簧都是 $k$），在 $t = 0$ 時把車 1 右移 $\SI{2}{\centi\metre}$、車 2 左移 $\SI{2}{\centi\metre}$，再由靜止放手。
+  描述之後的運動。
+\end{example}
+\begin{solution}
+  初始位置 $(2, -2)\ \mathrm{cm} = 2\,(1,-1)\ \mathrm{cm}$，剛好是模式 2 的形狀，沒有模式 1 的成分（$A_1 = 0$）。
+  所以 $x_1(t) = 2\cos(\omega_2 t)\ \mathrm{cm}$，$x_2(t) = -2\cos(\omega_2 t)\ \mathrm{cm}$：
+  兩車永遠以 $\omega_2 = \sqrt{\frac{3k}{m}}$ 對稱地反向振動，振幅不變，\textbf{沒有拍}。
+  這說明：如果初始狀態正好是一個特徵向量，系統就會「永遠留在」這個模式裡——這是特徵向量「方向不變」在時間演化中的體現。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{複數矩陣、厄米矩陣與量子力學}
+\label{sec:ch12-hermitian}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  \S\ref{sec:ch12-symmetric} 的譜定理只談\textbf{實數}矩陣。但 \S\ref{sec:ch12-more} 已經看到，特徵值和特徵向量有時會是複數；
+  而在量子力學裡，描述粒子狀態的向量\textbf{本來就是複數的}（第 11 章預告過的 $\psi$）。
+  這一節回答：\textbf{矩陣的元素是複數時，「對稱」應該怎樣推廣，才能保住「特徵值是實數、特徵向量互相垂直」這兩個好性質？}
+  答案是\textbf{厄米矩陣}——它是量子力學的核心數學。本節只是預告，詳細內容在冊E。
+\end{bridge}
+
+\subsection{第一個困難：複數向量的「長度」}
+
+對實數向量，長度的平方是 $\vec{v}\cdot\vec{v} = v_1^2 + v_2^2$。照搬到複數向量 $\vec{v} = (1, i)$：
+\[
+  v_1^2 + v_2^2 = 1^2 + i^2 = 1 - 1 = 0.
+\]
+一個非零向量的長度竟然是零！這顯然不合理。
+問題出在：複數的平方不一定是正數。第 11 章說過，複數 $z$ 的「大小的平方」應該是 $|z|^2 = \bar{z}z$（$\bar{z}$ 是共軛），它永遠是非負實數。
+所以複數向量的內積要在第一個向量上取共軛：
+
+\begin{definition}[複數內積]
+  兩個複數向量 $\vec{u}$、$\vec{w}$ 的\kw{內積}{inner product}定義為
+  \begin{equation}
+    \langle\vec{u}, \vec{w}\rangle = \bar{u}_1 w_1 + \bar{u}_2 w_2 + \cdots + \bar{u}_n w_n
+    \label{eq:ch12-cinner}
+  \end{equation}
+  長度的平方是 $\langle\vec{v}, \vec{v}\rangle = |v_1|^2 + \cdots + |v_n|^2 \geq 0$。$\langle\vec{u}, \vec{w}\rangle = 0$ 時稱兩者\textbf{正交}。
+\end{definition}
+
+\begin{symlist}
+  \vec{u},\ \vec{w} & $n$ 維複數向量，分量是複數。 \\
+  \bar{u}_i & $u_i$ 的複數共軛（虛部變號）：若 $u_i = a + bi$，則 $\bar{u}_i = a - bi$（第 11 章）。 \\
+  \langle\ ,\ \rangle & 內積的記號（角括號）。量子力學會把它寫成 $\langle u | w\rangle$（狄拉克記號，冊E）。 \\
+  |v_i|^2 & $\bar{v}_i v_i$，複數絕對值的平方，永遠是非負實數。
+\end{symlist}
+
+現在 $(1, i)$ 的長度平方是 $|1|^2 + |i|^2 = 1 + 1 = 2$，長度 $\sqrt{2}$，合理了。
+當所有分量都是實數時，共軛不改變任何東西，式 \eqref{eq:ch12-cinner} 就退回普通的點積。
+
+\subsection{厄米矩陣：複數世界的「對稱」}
+
+實數時，對稱矩陣的關鍵性質是「$A$ 可以在點積兩邊搬來搬去」。在複數內積下，要保持這個性質，
+條件變成：把矩陣\textbf{轉置之後再取共軛}，要等於它自己。
+
+\begin{definition}[厄米矩陣]
+  矩陣 $A$ 的\kw{共軛轉置}{conjugate transpose}記作 $A^{\dagger}$（讀作「A dagger」），就是先轉置、再把每個元素取共軛：$(A^{\dagger})_{ij} = \overline{A_{ji}}$。
+  如果 $A^{\dagger} = A$，就稱 $A$ 為\kw{厄米矩陣}{Hermitian matrix}（以法國數學家厄米命名）。
+\end{definition}
+
+逐個元素看，厄米的條件 $A_{ij} = \overline{A_{ji}}$ 表示：
+\begin{itemize}
+  \item \textbf{對角線元素必須是實數}（因為 $A_{ii} = \overline{A_{ii}}$，一個等於自己共軛的數是實數）；
+  \item \textbf{關於對角線對稱的兩個元素互為共軛}，例如右上是 $-i$，左下就必須是 $i$。
+\end{itemize}
+例如
+\[
+  \sigma_y = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}, \qquad
+  H = \begin{pmatrix} 1 & -i \\ i & 1 \end{pmatrix}, \qquad
+  \begin{pmatrix} 3 & 2 + i \\ 2 - i & -1 \end{pmatrix}
+\]
+都是厄米矩陣。實對稱矩陣是厄米矩陣的特例（所有元素是實數時，共軛不起作用）。
+
+\begin{keyidea}[厄米矩陣的譜定理]
+  厄米矩陣的：(1) 特徵值\textbf{全是實數}；(2) 屬於不同特徵值的特徵向量在複數內積下\textbf{互相正交}；
+  (3) 一定可以對角化，並且可以選出一組正交歸一的特徵向量。
+  證明和 \S\ref{sec:ch12-symmetric} 幾乎一字不改，只需把點積換成複數內積。
+\end{keyidea}
+
+\begin{example}[厄米矩陣的特徵值與特徵向量]
+  求 $\sigma_y = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}$ 的特徵值與特徵向量，並驗證特徵向量正交。
+\end{example}
+\begin{solution}
+  $\det(\sigma_y - \lambda I) = \lambda^2 - (-i)(i) = \lambda^2 - (-i^2) = \lambda^2 - 1 = 0$，所以 $\lambda = \pm 1$。雖然矩陣裡全是虛數，特徵值卻是實數！
+
+  $\lambda = 1$：$\begin{pmatrix} -1 & -i \\ i & -1 \end{pmatrix}\vec{v} = \vec{0}$，第一條 $-v_1 - iv_2 = 0$，即 $v_1 = -iv_2$。
+  取 $v_2 = i$，得 $v_1 = -i\cdot i = 1$，所以 $\vec{v}_+ = (1, i)$。檢查：$\sigma_y(1,i) = (-i\cdot i,\ i\cdot 1) = (1, i)$ \ensuremath{\checkmark}。
+
+  $\lambda = -1$：同理得 $\vec{v}_- = (1, -i)$。檢查：$\sigma_y(1,-i) = (-i\cdot(-i),\ i) = (-1, i) = -(1,-i)$ \ensuremath{\checkmark}。
+
+  正交性（用複數內積，第一個向量取共軛）：
+  $\langle\vec{v}_+, \vec{v}_-\rangle = \bar{1}\cdot 1 + \bar{i}\cdot(-i) = 1 + (-i)(-i) = 1 + i^2 = 0$ \ensuremath{\checkmark}。
+  （如果忘了取共軛，會得到 $1\cdot 1 + i\cdot(-i) = 1 + 1 = 2 \neq 0$，錯誤地以為它們不正交。）
+\end{solution}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{5.3cm}@{}}
+\toprule
+ & 實數世界 & 複數世界 \\
+\midrule
+內積 & $\vec{u}\cdot\vec{w} = \sum u_i w_i$ & $\langle\vec{u},\vec{w}\rangle = \sum \bar{u}_i w_i$ \\
+「翻轉」運算 & 轉置 $A^{\mathsf{T}}$ & 共軛轉置 $A^{\dagger}$ \\
+好的矩陣 & 對稱 $A^{\mathsf{T}} = A$ & 厄米 $A^{\dagger} = A$ \\
+保長度的矩陣 & 正交 $Q^{\mathsf{T}}Q = I$（旋轉） & \kw{么正}{unitary} $U^{\dagger}U = I$ \\
+譜定理 & $A = QDQ^{\mathsf{T}}$，$D$ 為實數 & $A = UDU^{\dagger}$，$D$ 為實數 \\
+物理例子 & 耦合振動、慣量張量 & 量子力學的可觀測量、時間演化 \\
+\bottomrule
+\end{tabular}
+\caption{實數與複數世界的對照。右欄的每一項都是左欄的直接推廣；當所有元素都是實數時，右欄退回左欄。}
+\label{tab:ch12-real-complex}
+\end{table}
+
+\conceptcard{厄米矩陣}{Hermitian matrix}
+{滿足 $A^{\dagger} = A$（共軛轉置等於自己）的複數方陣：對角線是實數，對稱位置的元素互為共軛。它的特徵值全是實數，特徵向量互相正交。}
+{$\sigma_y = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}$ 的特徵值是 $\pm 1$；$H = \begin{pmatrix} 1 & -i \\ i & 1 \end{pmatrix}$ 的特徵值是 0 和 2。}
+{量子力學中，所有「可以測量的物理量」（能量、動量、自旋……）都用厄米矩陣（或它的無限維推廣，厄米算符）表示；
+ 光學中描述偏振的矩陣、訊號處理中的某些矩陣也是厄米的。}
+{厄米矩陣像一面\textbf{「共軛鏡子」}：普通的對稱矩陣照鏡子（轉置）後不變；
+ 複數矩陣照鏡子時，影像還會「虛實顛倒」（取共軛），厄米矩陣就是經過這面特殊的鏡子後仍然不變的矩陣。}
+
+\subsection{量子力學預告：測量就是特徵值}
+
+為什麼物理學家這麼在乎「特徵值是實數」？因為在量子力學裡（冊E）：
+
+\begin{keyidea}[量子力學的基本規則（簡化版）]
+\begin{enumerate}
+  \item 一個系統的\textbf{狀態}由一個長度為 1 的複數向量 $\vec{\psi}$ 描述。
+  \item 每一個可以測量的物理量（\kw{可觀測量}{observable}）對應一個\textbf{厄米矩陣} $A$。
+  \item 測量這個物理量，得到的結果\textbf{只可能是 $A$ 的某個特徵值}——這就是為什麼測量結果常常是「一格一格」的（量子化）。
+        因為 $A$ 是厄米的，特徵值是實數，所以測量結果是實數，這在物理上是必須的（儀器的讀數不會是複數）。
+  \item 得到特徵值 $\lambda_k$ 的機率是 $|\langle\hat{e}_k, \vec{\psi}\rangle|^2$，其中 $\hat{e}_k$ 是對應的單位特徵向量。
+        因為特徵向量互相正交歸一，這些機率加起來正好等於 1。
+  \item 測量之後，系統的狀態變成那個特徵向量 $\hat{e}_k$。
+\end{enumerate}
+\end{keyidea}
+
+最簡單的例子是電子的\kw{自旋}{spin}。自旋是電子內在的一種角動量（冊E 會詳細解釋，現在只需知道它是一個可以測量的量）。
+沿 $z$ 方向測量電子的自旋，對應的厄米矩陣是 $\frac{\hbar}{2}\sigma_z$，其中
+\[
+  \sigma_z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \qquad \hbar \approx \SI{1.055e-34}{\joule\second}.
+\]
+$\sigma_z$ 的特徵值是 $\pm 1$，所以測量結果\textbf{只可能是} $+\frac{\hbar}{2}$ 或 $-\frac{\hbar}{2}$，永遠不會是中間的值。
+這正是 1922 年\kw{斯特恩—革拉赫實驗}{Stern--Gerlach experiment}看到的現象：一束銀原子通過不均勻磁場後，
+不是散開成一片，而是分裂成\textbf{兩束}（銀原子的磁性主要來自它最外層那一顆電子的自旋）。
+沿 $y$ 方向測量則用 $\frac{\hbar}{2}\sigma_y$，特徵值同樣是 $\pm 1$ 乘 $\frac{\hbar}{2}$——上面的例題已經算過。
+
+\begin{example}[計算測量機率]
+  電子的自旋狀態是 $\vec{\psi} = (\cos 30^\circ,\ \sin 30^\circ) = \left(\frac{\sqrt{3}}{2}, \frac{1}{2}\right)$。
+  沿 $z$ 方向測量自旋，得到 $+\frac{\hbar}{2}$ 和 $-\frac{\hbar}{2}$ 的機率各是多少？
+\end{example}
+\begin{solution}
+  $\sigma_z$ 的單位特徵向量是 $\hat{e}_+ = (1,0)$（特徵值 $+1$）和 $\hat{e}_- = (0,1)$（特徵值 $-1$）。
+  先檢查 $\vec{\psi}$ 的長度：$\frac{3}{4} + \frac{1}{4} = 1$ \ensuremath{\checkmark}。
+  \[
+    P(+) = |\langle\hat{e}_+, \vec{\psi}\rangle|^2 = \left(\frac{\sqrt{3}}{2}\right)^2 = \frac{3}{4}, \qquad
+    P(-) = |\langle\hat{e}_-, \vec{\psi}\rangle|^2 = \left(\frac{1}{2}\right)^2 = \frac{1}{4}.
+  \]
+  機率之和 $\frac{3}{4} + \frac{1}{4} = 1$ \ensuremath{\checkmark}。測量 100 顆處於這個狀態的電子，大約 75 顆得到 $+\frac{\hbar}{2}$，25 顆得到 $-\frac{\hbar}{2}$。
+  單獨一顆電子會得到哪一個結果，量子力學只能給出機率——這是冊E 最核心、也最令人困惑的地方。
+\end{solution}
+
+\subsection{能階的分裂：耦合振子的量子版本}
+
+量子力學中，「能量」這個可觀測量對應的厄米矩陣叫做\kw{哈密頓矩陣}{Hamiltonian}，它的特徵值就是系統\textbf{允許的能量}，即\kw{能階}{energy levels}。
+考慮一個粒子可以待在兩個位置（例如氨分子 $\mathrm{NH_3}$ 中，氮原子可以在三個氫原子所成平面的上方或下方）。
+如果兩個位置完全對稱，粒子又可以「穿越」到另一邊，哈密頓矩陣的形式是
+\[
+  H = \begin{pmatrix} E_0 & -\Delta \\ -\Delta & E_0 \end{pmatrix},
+\]
+其中 $E_0$ 是粒子待在任一邊的能量，$\Delta > 0$ 描述兩邊之間「穿越」的強弱。
+這個矩陣和 \S\ref{sec:ch12-coupled} 的耦合矩陣形式完全相同！特徵值和特徵向量是
+\[
+  E_- = E_0 - \Delta,\ \ \hat{e}_- = \frac{1}{\sqrt{2}}(1,1); \qquad
+  E_+ = E_0 + \Delta,\ \ \hat{e}_+ = \frac{1}{\sqrt{2}}(1,-1).
+\]
+原本「一個」能階 $E_0$，因為耦合而\textbf{分裂成兩個}，相差 $2\Delta$（圖 \ref{fig:ch12-splitting}）。
+對氨分子，這個能量差約 $\SI{9.9e-5}{\electronvolt}$，對應頻率約 $\SI{23.87}{\giga\hertz}$ 的微波——
+1950 年代第一台\textbf{微波激射器}（maser，雷射的前身）就是利用這個躍遷做成的。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 經典：兩個振子
+  \begin{scope}
+    \node[font=\small\bfseries] at (2.2,3.6) {(a) 經典：耦合振子};
+    \draw[very thick, qmgray] (0,1.5) -- (1.2,1.5);
+    \node[anchor=east] at (0,1.5) {$\omega_0$};
+    \draw[very thick, qmblue] (3,1.5) -- (4.4,1.5) node[right] {$\omega_1 = \omega_0$};
+    \draw[very thick, qmorange] (3,2.4) -- (4.4,2.4) node[right] {$\omega_2$};
+    \draw[qmgray, dashed] (1.2,1.5) -- (3,1.5);
+    \draw[qmgray, dashed] (1.2,1.5) -- (3,2.4);
+    \node[text=qmblue, below] at (3.7,1.4) {同向 $(1,1)$};
+    \node[text=qmorange, above] at (3.7,2.5) {反向 $(1,-1)$};
+    \node[text=qmgray!70!black, align=center] at (0.6,0.6) {無耦合};
+    \node[fill=white, inner sep=1pt] at (2.1,1.95) {①};
+  \end{scope}
+  % 量子：能階
+  \begin{scope}[xshift=7.8cm]
+    \node[font=\small\bfseries] at (2.2,3.6) {(b) 量子：能階分裂};
+    \draw[very thick, qmgray] (0,1.5) -- (1.2,1.5);
+    \node[anchor=east] at (0,1.5) {$E_0$};
+    \draw[very thick, qmblue] (3,0.7) -- (4.4,0.7) node[right] {$E_0 - \Delta$};
+    \draw[very thick, qmorange] (3,2.4) -- (4.4,2.4) node[right] {$E_0 + \Delta$};
+    \draw[qmgray, dashed] (1.2,1.5) -- (3,0.7);
+    \draw[qmgray, dashed] (1.2,1.5) -- (3,2.4);
+    \draw[<->, thick, qmred] (2.55,0.75) -- (2.55,2.35);
+    \node[text=qmred, fill=white, inner sep=1pt] at (2.15,1.55) {$2\Delta$};
+    \node[text=qmblue, below] at (3.7,0.6) {$\frac{1}{\sqrt{2}}(1,1)$};
+    \node[text=qmorange, above] at (3.7,2.5) {$\frac{1}{\sqrt{2}}(1,-1)$};
+    \node[text=qmgray!70!black] at (0.6,0.6) {無穿越};
+    \node[fill=white, inner sep=1pt] at (1.9,2.5) {②};
+  \end{scope}
+\end{tikzpicture}
+\caption{同一個特徵值問題的兩種化身。(a) 兩個相同的振子（頻率 $\omega_0$）用彈簧耦合後，① 原本相同的頻率分開成兩個：同向模式的 $\omega_1$ 仍等於 $\omega_0$（中間彈簧沒有伸縮），反向模式的 $\omega_2$ 被推高（\S\ref{sec:ch12-coupled}）；
+(b) 一個粒子可以待在兩個對稱的位置，允許「穿越」後，② 原本相同的能量 $E_0$ 分裂成 $E_0 \pm \Delta$，對應的狀態是兩個位置的對稱和反對稱組合。
+兩者的矩陣形式相同，特徵向量也相同。}
+\label{fig:ch12-splitting}
+\end{figure}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}量子力學在數學上幾乎就是「複數向量空間上的線性代數」：
+狀態是向量，可觀測量是厄米矩陣，測量結果是特徵值，機率是內積的絕對值平方。
+整個原子光譜、化學鍵、半導體能帶、雷射——都是某個厄米矩陣的特徵值問題。
+本章學的每一個工具，在冊E 都會以新的名字重新出現。
+
+\medskip
+\textbf{接近的例子：}氫原子的能階 $E_n = -\frac{13.6\ \mathrm{eV}}{n^2}$（$n = 1, 2, 3, \ldots$）正是氫原子哈密頓算符的特徵值，
+原子發出的光譜線頻率由兩個特徵值之差決定。
+
+\textbf{違反的例子：}如果可觀測量用非厄米的矩陣表示，測量結果就可能是複數，物理上沒有意義——所以量子力學\textbf{要求}可觀測量是厄米的。
+
+\textbf{科技應用：}量子電腦中的每一個「量子位元」就是一個二維複數向量，量子邏輯閘是 $2\times 2$ 的么正矩陣；
+設計量子演算法，就是設計這些矩陣的乘積。
+\end{physmeaning}
+
+\begin{simplebox}
+  矩陣裡有複數時，「對稱」要改成「對稱位置互為共軛、對角線是實數」，這種矩陣叫厄米矩陣。
+  它和實對稱矩陣一樣乖：特徵值是實數，特徵方向互相垂直。量子力學就是用它來描述「可以量度的東西」，
+  而量度出來的數字，一定是它的某一個特徵值。
+\end{simplebox}
+
+\begin{think}[常見誤解：「矩陣裡有 $i$，特徵值一定是複數。」]
+  不一定。$\sigma_y$ 的元素全是虛數，特徵值卻是 $\pm 1$。反過來，實數矩陣（例如旋轉矩陣）也可以有複數特徵值。
+  元素是否為實數，並不決定特徵值是否為實數。\textbf{厄米}是一個保證特徵值全為實數的條件（充分條件）：厄米矩陣的特徵值\textbf{一定}是實數。
+  但反過來不成立——非厄米矩陣也可能碰巧有實數特徵值，例如三角矩陣 $\begin{pmatrix} 3 & 1 \\ 0 & 2 \end{pmatrix}$ 的特徵值是 3 和 2；只是它沒有「保證」，也沒有「特徵向量互相垂直」的好性質。
+\end{think}
+
+\begin{think}[常見誤解：「量子力學的測量結果可以是任何數值，只是我們的儀器不夠精密。」]
+  不是儀器的問題。對自旋這類可觀測量，無論儀器多精密，結果都\textbf{只能}是特徵值之一（例如 $\pm\frac{\hbar}{2}$）。
+  「可能的結果是離散的」是大自然本身的性質，數學上反映在矩陣只有有限幾個特徵值。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section*{本章小結}
+\addcontentsline{toc}{section}{本章小結}\markright{本章小結}
+% ------------------------------------------------------------
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+節 & 核心概念 & 關鍵式子／規則 \\
+\midrule
+\S15.1 特徵向量 & 變換後方向不變的非零向量；特徵值是伸縮倍數 & $A\vec{v} = \lambda\vec{v}$，$\vec{v} \neq \vec{0}$ \\
+\S15.2 特徵方程 & $A - \lambda I$ 不可逆 $\Leftrightarrow$ 行列式為零；先求 $\lambda$ 再求 $\vec{v}$ & $\det(A - \lambda I) = 0$；$\sum\lambda = \operatorname{tr}A$，$\prod\lambda = \det A$ \\
+\S15.3 特別情況 & 重根（特徵向量可能足夠或不足）；旋轉給出複數特徵值 & $R(\theta)$ 的特徵值 $\ee^{\pm i\theta}$；剪切不可對角化 \\
+\S15.4 對角化 & 以特徵向量為座標軸，矩陣變成對角；用於次方與解耦 & $A = PDP^{-1}$；$A^n = PD^nP^{-1}$ \\
+\S15.5 長期行為 & 最大特徵值主導；特徵值 1 的特徵向量是穩態 & $A^n\vec{x} \approx c_1\lambda_1^n\vec{v}_1$；$T\vec{p}_\infty = \vec{p}_\infty$ \\
+\S15.6 對稱矩陣 & 實特徵值、正交特徵向量；二次式的主軸 & $A = QDQ^{\mathsf{T}}$，$Q^{\mathsf{T}}Q = I$ \\
+\S15.7 耦合振動 & 正則模式＝特徵向量；頻率由特徵值決定；拍 & $K\vec{v} = \mu\vec{v}$，$\omega = \sqrt{\frac{k\mu}{m}}$ \\
+\S15.8 厄米矩陣 & 複數內積要取共軛；可觀測量是厄米矩陣，測量結果是特徵值 & $A^{\dagger} = A$；$P_k = |\langle\hat{e}_k, \vec{\psi}\rangle|^2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{重要公式}
+\addcontentsline{toc}{section}{重要公式}\markright{重要公式}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+名稱 & 公式 & 備註 \\
+\midrule
+特徵值方程 & $A\vec{v} = \lambda\vec{v}$ & 式 \eqref{eq:ch12-eigen} \\
+特徵方程 & $\det(A - \lambda I) = 0$ & 式 \eqref{eq:ch12-chareq} \\
+$2\times 2$ 特徵值 & $\lambda = \frac{\operatorname{tr}A \pm \sqrt{(\operatorname{tr}A)^2 - 4\det A}}{2}$ & 式 \eqref{eq:ch12-2x2-sol} \\
+跡與行列式 & $\lambda_1 + \lambda_2 = \operatorname{tr}A$，$\lambda_1\lambda_2 = \det A$ & 對 $n\times n$ 也成立 \\
+旋轉的特徵值 & $\ee^{\pm i\theta}$ & 絕對值 1，輻角 $\theta$ \\
+對角化 & $A = PDP^{-1}$，$A^n = PD^nP^{-1}$ & 需要 $n$ 個獨立特徵向量 \\
+譜定理 & $A = QDQ^{\mathsf{T}}$ & 實對稱矩陣 \\
+正則模式 & $K\vec{v} = \mu\vec{v}$，$\omega = \sqrt{\frac{k\mu}{m}}$ & 兩車三彈簧：$\omega_1 = \sqrt{\frac{k}{m}}$，$\omega_2 = \sqrt{\frac{3k}{m}}$ \\
+拍 & $t_{\text{傳}} = \frac{\pi}{\omega_2 - \omega_1}$ & 能量由一個振子傳到另一個的時間 \\
+複數內積 & $\langle\vec{u},\vec{w}\rangle = \sum\bar{u}_i w_i$ & 第一個向量取共軛 \\
+黃金比例 & $\varphi = \frac{1 + \sqrt{5}}{2} \approx 1.618$ & 費波那契矩陣的主特徵值 \\
+約化普朗克常數 & $\hbar \approx \SI{1.055e-34}{\joule\second}$ & 自旋測量結果 $\pm\frac{\hbar}{2}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{中英關鍵字}
+\addcontentsline{toc}{section}{中英關鍵字}\markright{中英關鍵字}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l @{\qquad} l l@{}}
+\toprule
+中文 & English & 中文 & English \\
+\midrule
+特徵向量（本徵向量） & eigenvector & 轉移矩陣 & transition matrix \\
+特徵值（本徵值） & eigenvalue & 馬可夫鏈 & Markov chain \\
+單位矩陣 & identity matrix & 穩態分布 & stationary distribution \\
+特徵多項式 & characteristic polynomial & 萊斯利矩陣 & Leslie matrix \\
+特徵方程 & characteristic equation & 對稱矩陣 & symmetric matrix \\
+跡 & trace & 轉置 & transpose \\
+判別式 & discriminant & 正交矩陣 & orthogonal matrix \\
+三角矩陣 & triangular matrix & 譜定理 & spectral theorem \\
+重根 & repeated root & 二次式 & quadratic form \\
+有缺陷的（矩陣） & defective & 主軸 & principal axes \\
+對角矩陣 & diagonal matrix & 正定 & positive definite \\
+對角化 & diagonalization & 慣量張量 & inertia tensor \\
+主特徵值 & dominant eigenvalue & 耦合振動 & coupled oscillations \\
+費波那契數列 & Fibonacci sequence & 正則模式 & normal mode \\
+黃金比例 & golden ratio & 正則座標 & normal coordinates \\
+耦合 & coupled & 拍 & beats \\
+共軛轉置 & conjugate transpose & 厄米矩陣 & Hermitian matrix \\
+么正矩陣 & unitary matrix & 可觀測量 & observable \\
+自旋 & spin & 哈密頓矩陣 & Hamiltonian \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題}
+\addcontentsline{toc}{section}{習題}\markright{習題}
+% ------------------------------------------------------------
+
+\textbf{基礎題}
+\begin{enumerate}[label=\textbf{15.\arabic*}]
+  \item 求 $A = \begin{pmatrix} 6 & -2 \\ -2 & 3 \end{pmatrix}$ 的特徵值與特徵向量，並驗證兩個特徵向量互相垂直。
+  \item 判斷 $(1,2)$ 是否為 $\begin{pmatrix} 1 & 1 \\ 4 & 1 \end{pmatrix}$ 的特徵向量。如果是，求它的特徵值；再用「特徵值之和＝跡」求另一個特徵值和特徵向量。
+  \item 求 $\begin{pmatrix} 1 & 2 & 3 \\ 0 & 4 & 5 \\ 0 & 0 & 6 \end{pmatrix}$ 的三個特徵值，並求 $\lambda = 4$ 的特徵向量。
+  \item 求逆時針旋轉 $60^\circ$ 的矩陣的特徵值（寫成 $a + bi$ 和 $\ee^{i\theta}$ 兩種形式）。用特徵值解釋為什麼這個矩陣的 6 次方是單位矩陣。
+  \item 某 $2\times 2$ 矩陣 $A$ 的特徵值是 2 和 5。不求 $A$，寫出 $A^2$、$A - I$、$A^{-1}$ 的特徵值，以及 $\det A$ 和 $\operatorname{tr}A$。
+\end{enumerate}
+
+\textbf{進階題}
+\begin{enumerate}[label=\textbf{15.\arabic*}, resume]
+  \item 把 $A = \begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$ 對角化，求 $A^n$ 的一般公式，並用它寫出 $A^5$。
+  \item 驗證 \S\ref{sec:ch12-coupled} 的三振子矩陣 $K_3$ 的特徵值是 $2 - \sqrt{2}$、$2$、$2 + \sqrt{2}$，
+        方法：直接把三個模式形狀代入 $K_3\vec{v}$；再用跡和行列式檢查。
+  \item 證明：任何 $2\times 2$ 實對稱矩陣 $\begin{pmatrix} a & b \\ b & d \end{pmatrix}$ 的特徵值都是實數。
+        （提示：證明判別式可以寫成兩個平方之和。）什麼時候會有重根？
+  \item 函數 $f(x,y) = x^2 - 6xy + y^2$ 在原點是極大、極小還是鞍點？沿哪兩個方向 $f$ 分別增加和減少得最快？
+\end{enumerate}
+
+\textbf{物理應用題}
+\begin{enumerate}[label=\textbf{15.\arabic*}, resume]
+  \item 兩車三彈簧系統中，$m = \SI{0.2}{\kilo\gram}$，三條彈簧都是 $k = \SI{20}{\newton\per\metre}$。求兩個正則模式的角頻率和頻率（Hz）。
+  \item 兩個長 $\SI{1.0}{\metre}$ 的相同鐘擺用軟彈簧連接。測得兩個正則模式的角頻率是 $\SI{3.13}{\radian\per\second}$ 和 $\SI{3.20}{\radian\per\second}$。
+        把一個鐘擺拉開後放手，大約多少秒後另一個鐘擺擺得最大？這段時間內鐘擺大約來回擺了幾次？
+  \item 兩家電訊公司 A、B 爭奪客戶。每年 A 的客戶有 90\% 留下、10\% 轉到 B；B 的客戶有 80\% 留下、20\% 轉到 A。
+        長期而言兩家公司的市場佔有率各是多少？偏離穩態的部分每年縮小為多少倍？
+  \item 電子的自旋狀態是 $\vec{\psi} = \frac{1}{\sqrt{2}}(1, i)$。(a) 沿 $z$ 方向測量，得到 $\pm\frac{\hbar}{2}$ 的機率各是多少？
+        (b) 沿 $y$ 方向測量呢？（用本章例題中 $\sigma_y$ 的特徵向量。）
+  \item 一塊薄板的慣量張量（單位 $\si{\kilogram\metre\squared}$）是
+        $I = \begin{pmatrix} 5 & -2 & 0 \\ -2 & 2 & 0 \\ 0 & 0 & 7 \end{pmatrix}$。求三個主轉動慣量和慣性主軸。
+        你發現三個主轉動慣量之間有什麼簡單關係？
+\end{enumerate}
+
+\textbf{思考題}
+\begin{enumerate}[label=\textbf{15.\arabic*}, resume]
+  \item 把平面上每個點垂直投影到直線 $y = x$ 上。不做計算，說出這個投影的特徵值和特徵向量，並解釋為什麼投影矩陣一定不可逆。
+  \item 為什麼在耦合振子中，「同向」模式的頻率總是比「反向」模式低？如果有 100 輛車，你猜頻率最低和最高的模式各是什麼形狀？
+  \item 某同學說：「只要找到特徵向量，任何方陣都可以對角化。」舉一個反例，並說明他的說法在什麼條件下才正確。
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題詳解}
+\addcontentsline{toc}{section}{習題詳解}\markright{習題詳解}
+% ------------------------------------------------------------
+
+\begin{solbox}{15.1}{對稱矩陣的特徵值與特徵向量}
+\textbf{題目：}求 $A = \begin{pmatrix} 6 & -2 \\ -2 & 3 \end{pmatrix}$ 的特徵值與特徵向量，並驗證兩個特徵向量互相垂直。
+
+\sollabel{思路}標準的兩步法（\S\ref{sec:ch12-chareq}）：
+(1) 解特徵方程 $\det(A - \lambda I) = 0$；對 $2\times 2$ 矩陣就是 $\lambda^2 - (\operatorname{tr}A)\lambda + \det A = 0$（式 \eqref{eq:ch12-2x2}）；
+(2) 把每個 $\lambda$ 代回 $(A - \lambda I)\vec{v} = \vec{0}$，求出非零的 $\vec{v}$。
+$A$ 是對稱矩陣，譜定理（\S\ref{sec:ch12-symmetric}）預言兩個特徵向量互相垂直——這是可以檢查的。
+
+\sollabel{步驟}
+\textbf{(1) 跡和行列式：}$\operatorname{tr}A = 6 + 3 = 9$；$\det A = 6 \times 3 - (-2)(-2) = 18 - 4 = 14$。
+
+\textbf{(2) 特徵方程：}$\lambda^2 - 9\lambda + 14 = 0$。找兩個數，和為 9、積為 14：2 和 7。
+所以 $(\lambda - 2)(\lambda - 7) = 0$，$\lambda_1 = 7$，$\lambda_2 = 2$。
+
+\textbf{(3) $\lambda = 7$ 的特徵向量：}
+$A - 7I = \begin{pmatrix} -1 & -2 \\ -2 & -4 \end{pmatrix}$。第二橫列是第一橫列的 2 倍（行列式為 0，理應如此），只剩一條方程：
+$-v_1 - 2v_2 = 0$，即 $v_1 = -2v_2$。取 $v_2 = -1$：$\vec{v}_1 = (2, -1)$。
+
+\textbf{(4) $\lambda = 2$ 的特徵向量：}
+$A - 2I = \begin{pmatrix} 4 & -2 \\ -2 & 1 \end{pmatrix}$。方程 $4v_1 - 2v_2 = 0$，即 $v_2 = 2v_1$。取 $v_1 = 1$：$\vec{v}_2 = (1, 2)$。
+
+\textbf{(5) 代回檢查：}
+$A(2, -1) = (12 + 2,\ -4 - 3) = (14, -7) = 7(2, -1)$ \ensuremath{\checkmark}；
+$A(1, 2) = (6 - 4,\ -2 + 6) = (2, 4) = 2(1, 2)$ \ensuremath{\checkmark}。
+
+\textbf{(6) 垂直：}$(2, -1) \cdot (1, 2) = 2 - 2 = 0$ \ensuremath{\checkmark}。
+
+\sollabel{答案}$\lambda = 7$，特徵向量 $(2, -1)$（或它的任何非零倍數）；$\lambda = 2$，特徵向量 $(1, 2)$。兩者互相垂直。
+
+\sollabel{檢查與意義}$7 + 2 = 9 = \operatorname{tr}A$ \ensuremath{\checkmark}，$7 \times 2 = 14 = \det A$ \ensuremath{\checkmark}（式 \eqref{eq:ch12-trace-det}）。numpy 給出相同結果。
+幾何意義：$A$ 沿 $(2, -1)$ 方向拉長 7 倍，沿與它垂直的 $(1, 2)$ 方向拉長 2 倍——對稱矩陣只是沿一組互相垂直的「十字線」分別伸縮，沒有旋轉。
+耦合振動、慣量張量的矩陣都是對稱的，所以它們的模式和主軸也一定互相垂直。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 行列式算成 $18 + 4 = 22$：$(-2)(-2) = +4$，前面還有一個減號。
+  \item 以為特徵向量只有一個「正確答案」。$(2, -1)$、$(-2, 1)$、$(4, -2)$ 都對；方向相同就是同一個特徵方向。
+  \item 解 $(A - \lambda I)\vec{v} = \vec{0}$ 得 $\vec{v} = (0, 0)$ 就停下。零向量永遠滿足方程，但\textbf{不算}特徵向量（定義 \eqref{eq:ch12-eigen} 要求非零）。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{15.2}{判斷特徵向量，再用跡求另一個}
+\textbf{題目：}判斷 $(1, 2)$ 是否為 $\begin{pmatrix} 1 & 1 \\ 4 & 1 \end{pmatrix}$ 的特徵向量。如果是，求它的特徵值；再用「特徵值之和＝跡」求另一個特徵值和特徵向量。
+
+\sollabel{思路}判斷特徵向量\textbf{不用}解特徵方程：直接計算 $A\vec{v}$，看它是否是 $\vec{v}$ 的倍數（定義 \eqref{eq:ch12-eigen}）。
+知道一個特徵值後，由 $\lambda_1 + \lambda_2 = \operatorname{tr}A$ 立刻得到另一個（式 \eqref{eq:ch12-trace-det}），再用 $\lambda_1\lambda_2 = \det A$ 檢查。
+
+\sollabel{步驟}
+\textbf{(1) 計算 $A\vec{v}$：}
+\[
+  \begin{pmatrix} 1 & 1 \\ 4 & 1 \end{pmatrix}\begin{pmatrix} 1 \\ 2 \end{pmatrix} = \begin{pmatrix} 1 + 2 \\ 4 + 2 \end{pmatrix} = \begin{pmatrix} 3 \\ 6 \end{pmatrix} = 3\begin{pmatrix} 1 \\ 2 \end{pmatrix}.
+\]
+兩個分量都是原來的 3 倍，所以 $(1, 2)$ 是特徵向量，$\lambda_1 = 3$。
+
+\textbf{(2) 另一個特徵值：}$\operatorname{tr}A = 1 + 1 = 2$，所以 $\lambda_2 = 2 - 3 = -1$。
+檢查：$\det A = 1 - 4 = -3$，而 $\lambda_1\lambda_2 = 3 \times (-1) = -3$ \ensuremath{\checkmark}。
+
+\textbf{(3) $\lambda = -1$ 的特徵向量：}$A + I = \begin{pmatrix} 2 & 1 \\ 4 & 2 \end{pmatrix}$，方程 $2v_1 + v_2 = 0$，取 $\vec{v} = (1, -2)$。
+檢查：$A(1, -2) = (1 - 2,\ 4 - 2) = (-1, 2) = -1 \cdot (1, -2)$ \ensuremath{\checkmark}。
+
+\sollabel{答案}是，$\lambda = 3$；另一個特徵值 $-1$，特徵向量 $(1, -2)$。
+
+\sollabel{檢查與意義}負的特徵值表示沿 $(1, -2)$ 方向的向量被\textbf{反向}（長度不變）。
+這個矩陣不對稱，兩個特徵向量 $(1, 2)$、$(1, -2)$ 的點積是 $1 - 4 = -3 \neq 0$，不垂直——譜定理只保證對稱矩陣的特徵向量垂直。
+「跡＝特徵值之和」是很有用的捷徑：知道 $n$ 個特徵值中的 $n - 1$ 個，最後一個不用算。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 只看一個分量就下結論，例如「第一個分量變成 3 倍，所以是特徵向量」。\textbf{每一個}分量都要是同一倍數。
+  \item 以為特徵值不能是負數。負數、零、甚至複數都可以。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{15.3}{上三角矩陣的特徵值}
+\textbf{題目：}求 $\begin{pmatrix} 1 & 2 & 3 \\ 0 & 4 & 5 \\ 0 & 0 & 6 \end{pmatrix}$ 的三個特徵值，並求 $\lambda = 4$ 的特徵向量。
+
+\sollabel{思路}三角矩陣（對角線下方全是 0）的行列式等於對角線元素的乘積（沿第一直行逐次展開即得）。
+所以 $\det(A - \lambda I)$ 直接是三個因子的乘積，特徵值就是對角線上的數。特徵向量則照常解 $(A - 4I)\vec{v} = \vec{0}$。
+
+\sollabel{步驟}
+\textbf{(1) 特徵方程：}$A - \lambda I$ 仍是上三角矩陣，對角線是 $1 - \lambda$、$4 - \lambda$、$6 - \lambda$，所以
+\[
+  \det(A - \lambda I) = (1 - \lambda)(4 - \lambda)(6 - \lambda) = 0 \quad\Longrightarrow\quad \lambda = 1,\ 4,\ 6.
+\]
+\textbf{(2) $\lambda = 4$：}
+\[
+  A - 4I = \begin{pmatrix} -3 & 2 & 3 \\ 0 & 0 & 5 \\ 0 & 0 & 2 \end{pmatrix}.
+\]
+由下往上解：第三橫列 $2v_3 = 0$（第二橫列 $5v_3 = 0$ 給出同樣結果），所以 $v_3 = 0$。
+第一橫列：$-3v_1 + 2v_2 + 3 \times 0 = 0$，即 $v_2 = \frac{3}{2}v_1$。取 $v_1 = 2$：$\vec{v} = (2, 3, 0)$。
+
+\textbf{(3) 代回檢查：}
+\[
+  A\begin{pmatrix} 2 \\ 3 \\ 0 \end{pmatrix} = \begin{pmatrix} 2 + 6 + 0 \\ 0 + 12 + 0 \\ 0 \end{pmatrix} = \begin{pmatrix} 8 \\ 12 \\ 0 \end{pmatrix} = 4\begin{pmatrix} 2 \\ 3 \\ 0 \end{pmatrix}\ \text{\ensuremath{\checkmark}}.
+\]
+
+\sollabel{答案}特徵值 1、4、6；$\lambda = 4$ 的特徵向量 $(2, 3, 0)$。
+
+\sollabel{檢查與意義}跡 $1 + 4 + 6 = 11$ \ensuremath{\checkmark}；行列式 $1 \times 4 \times 6 = 24$，等於特徵值之積 \ensuremath{\checkmark}。numpy 給出相同結果。
+三角矩陣出現在「單向影響」的系統中：例如放射性衰變鏈（母核衰變成子核，子核再衰變），每一步只影響下游、不影響上游，
+矩陣就是三角形的，特徵值直接由對角線上的各衰變率給出。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 以為\textbf{任何}矩陣的特徵值都是對角線元素。只有三角矩陣（和對角矩陣）才是這樣；例如 12.1 的特徵值是 7 和 2，不是 6 和 3。
+  \item 把 $v_3$ 當作自由變數。第二、三橫列強迫 $v_3 = 0$。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{15.4}{旋轉 $60^\circ$ 的特徵值}
+\textbf{題目：}求逆時針旋轉 $60^\circ$ 的矩陣的特徵值（寫成 $a + bi$ 和 $\ee^{i\theta}$ 兩種形式）。用特徵值解釋為什麼這個矩陣的 6 次方是單位矩陣。
+
+\sollabel{思路}旋轉矩陣 $R(\theta)$ 的跡是 $2\cos\theta$、行列式是 1，代入二次公式（式 \eqref{eq:ch12-2x2-sol}）；結果應符合式 \eqref{eq:ch12-rot-eig}。
+第二問用對角化：$A^n = PD^nP^{-1}$（式 \eqref{eq:ch12-power}），只要 $D^6 = I$ 就有 $A^6 = I$。
+
+\sollabel{步驟}
+\textbf{(1) 矩陣：}$\cos 60^\circ = \frac{1}{2}$，$\sin 60^\circ = \frac{\sqrt{3}}{2}$，
+\[
+  R = \frac{1}{2}\begin{pmatrix} 1 & -\sqrt{3} \\ \sqrt{3} & 1 \end{pmatrix}.
+\]
+\textbf{(2) 特徵方程：}$\operatorname{tr}R = 1$，$\det R = \frac{1}{4} + \frac{3}{4} = 1$，所以 $\lambda^2 - \lambda + 1 = 0$。
+
+\textbf{(3) 解：}判別式 $1 - 4 = -3 < 0$，沒有實根：
+\[
+  \lambda = \frac{1 \pm \sqrt{-3}}{2} = \frac{1}{2} \pm \frac{\sqrt{3}}{2}\,i.
+\]
+\textbf{(4) 極式：}絕對值 $|\lambda| = \sqrt{\frac{1}{4} + \frac{3}{4}} = 1$，輻角 $\arctan\sqrt{3} = 60^\circ = \frac{\pi}{3}$，由歐拉公式（第 11 章）
+$\lambda = \cos\frac{\pi}{3} \pm i\sin\frac{\pi}{3} = \ee^{\pm i\frac{\pi}{3}}$。
+
+\textbf{(5) 六次方：}兩個特徵值不同，所以 $R$ 可以（在複數範圍）對角化：
+\[
+  R = PDP^{-1}, \qquad D = \begin{pmatrix} \ee^{i\frac{\pi}{3}} & 0 \\ 0 & \ee^{-i\frac{\pi}{3}} \end{pmatrix}.
+\]
+於是
+\[
+  D^6 = \begin{pmatrix} \ee^{i2\pi} & 0 \\ 0 & \ee^{-i2\pi} \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} = I
+  \quad\Longrightarrow\quad
+  R^6 = PD^6P^{-1} = PIP^{-1} = I.
+\]
+
+\sollabel{答案}$\lambda = \frac{1}{2} \pm \frac{\sqrt{3}}{2}\,i = \ee^{\pm i\frac{\pi}{3}}$；因為 $\left(\ee^{\pm i\frac{\pi}{3}}\right)^6 = \ee^{\pm 2\pi i} = 1$ 而且 $R$ 可對角化，所以 $R^6 = I$。
+
+\end{solbox}
+
+\begin{solbox}{15.4}{旋轉 $60^\circ$ 的特徵值（續）}
+\sollabel{檢查與意義}幾何上一目了然：轉 6 次 $60^\circ$ 就是轉一整圈 $360^\circ$，每個向量回到原位。numpy 計算 $R^6$ 也得到單位矩陣。
+平面上的旋轉沒有「方向不變」的實向量，所以沒有實特徵值；複數特徵值的\textbf{輻角}正是旋轉角，\textbf{絕對值} 1 表示長度不變。
+這種「特徵值是 $\ee^{i\theta}$」的結構在量子力學的時間演化中處處出現（冊E）。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 判別式為負就說「沒有特徵值」。在複數範圍內特徵值總是存在的。
+  \item 只說「特徵值的 6 次方是 1，所以 $R^6 = I$」而不提可對角化。這一步是必需的：剪切矩陣 $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ 的特徵值是 1，但它的 6 次方是 $\begin{pmatrix} 1 & 6 \\ 0 & 1 \end{pmatrix} \neq I$。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{15.5}{由特徵值推出相關矩陣的特徵值}
+\textbf{題目：}某 $2\times 2$ 矩陣 $A$ 的特徵值是 2 和 5。不求 $A$，寫出 $A^2$、$A - I$、$A^{-1}$ 的特徵值，以及 $\det A$ 和 $\operatorname{tr}A$。
+
+\sollabel{思路}從定義 $A\vec{v} = \lambda\vec{v}$ 出發，把 $A^2$、$A - I$、$A^{-1}$ 作用在\textbf{同一個}特徵向量 $\vec{v}$ 上，看結果是 $\vec{v}$ 的幾倍。
+行列式和跡用式 \eqref{eq:ch12-trace-det}。
+
+\sollabel{步驟}
+\textbf{(1) $A^2$：}$A^2\vec{v} = A(A\vec{v}) = A(\lambda\vec{v}) = \lambda(A\vec{v}) = \lambda^2\vec{v}$。特徵值 $2^2 = 4$、$5^2 = 25$。
+
+\textbf{(2) $A - I$：}$(A - I)\vec{v} = A\vec{v} - \vec{v} = (\lambda - 1)\vec{v}$。特徵值 $2 - 1 = 1$、$5 - 1 = 4$。
+
+\textbf{(3) $A^{-1}$：}兩個特徵值都不是 0，所以 $\det A \neq 0$，$A^{-1}$ 存在。在 $A\vec{v} = \lambda\vec{v}$ 兩邊左乘 $A^{-1}$：
+$\vec{v} = \lambda A^{-1}\vec{v}$，所以 $A^{-1}\vec{v} = \frac{1}{\lambda}\vec{v}$。特徵值 $\frac{1}{2}$、$\frac{1}{5}$。
+
+\textbf{(4) 行列式和跡：}$\det A = 2 \times 5 = 10$；$\operatorname{tr}A = 2 + 5 = 7$。
+
+\sollabel{答案}$A^2$：4、25；$A - I$：1、4；$A^{-1}$：$\frac{1}{2}$、$\frac{1}{5}$；$\det A = 10$；$\operatorname{tr}A = 7$。特徵向量都和 $A$ 的相同。
+
+\sollabel{檢查與意義}用一個具體例子驗算：$A = \begin{pmatrix} 2 & 3 \\ 0 & 5 \end{pmatrix}$（上三角，特徵值 2、5）。
+numpy 算出 $A^2$、$A - I$、$A^{-1}$ 的特徵值分別是 $\{4, 25\}$、$\{1, 4\}$、$\{0.5, 0.2\}$ \ensuremath{\checkmark}。
+意義：在特徵向量組成的基底下，$A$ 只是「乘一個數」，所以 $A$ 的任何多項式、反矩陣都只是對那個數做同樣的運算。
+這就是對角化威力的來源，也是量子力學中「能量的函數」（例如時間演化）可以直接作用在能量特徵態上的原因。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 以為 $A^{-1}$ 的特徵值是 $-2$、$-5$（把「反」理解成負號）。
+  \item 把 $\det A$ 寫成 $2 + 5$、$\operatorname{tr}A$ 寫成 $2 \times 5$，兩者對調。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{15.6}{對角化與 $A^n$ 的公式}
+\textbf{題目：}把 $A = \begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$ 對角化，求 $A^n$ 的一般公式，並用它寫出 $A^5$。
+
+\sollabel{思路}對角化 $A = PDP^{-1}$（式 \eqref{eq:ch12-diag}）：$D$ 的對角線放特徵值，$P$ 的直行放對應的特徵向量（次序要一致）。
+然後 $A^n = PD^nP^{-1}$（式 \eqref{eq:ch12-power}），而對角矩陣的 $n$ 次方只是把對角元素各自 $n$ 次方。
+
+\sollabel{步驟}
+\textbf{(1) 特徵值：}上三角矩陣，特徵值是對角線的 1 和 2。
+
+\textbf{(2) 特徵向量：}
+$\lambda = 1$：$A - I = \begin{pmatrix} 0 & 1 \\ 0 & 1 \end{pmatrix}$，方程 $v_2 = 0$，取 $(1, 0)$。
+$\lambda = 2$：$A - 2I = \begin{pmatrix} -1 & 1 \\ 0 & 0 \end{pmatrix}$，方程 $-v_1 + v_2 = 0$，取 $(1, 1)$。
+
+\textbf{(3) 組裝：}
+\[
+  P = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}, \quad D = \begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}, \quad
+  P^{-1} = \begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix}.
+\]
+（$\det P = 1$，用第 13 章的 $2\times 2$ 反矩陣公式：對角線對調、另外兩個元素變號、除以 1。）
+
+\textbf{(4) 計算 $PD^nP^{-1}$：}先算 $PD^n = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 0 & 2^n \end{pmatrix} = \begin{pmatrix} 1 & 2^n \\ 0 & 2^n \end{pmatrix}$，再右乘 $P^{-1}$：
+\[
+  A^n = \begin{pmatrix} 1 & 2^n \\ 0 & 2^n \end{pmatrix}\begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix}
+  = \begin{pmatrix} 1 & -1 + 2^n \\ 0 & 2^n \end{pmatrix}.
+\]
+\textbf{(5) $n = 5$：}$2^5 = 32$，所以 $A^5 = \begin{pmatrix} 1 & 31 \\ 0 & 32 \end{pmatrix}$。
+
+\sollabel{答案}$A = PDP^{-1}$（$P$、$D$ 如上）；$A^n = \begin{pmatrix} 1 & 2^n - 1 \\ 0 & 2^n \end{pmatrix}$；$A^5 = \begin{pmatrix} 1 & 31 \\ 0 & 32 \end{pmatrix}$。
+
+\end{solbox}
+
+\begin{solbox}{15.6}{對角化與 $A^n$ 的公式（續）}
+\sollabel{檢查與意義}
+\begin{itemize}
+  \item $n = 0$：$\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} = I$ \ensuremath{\checkmark}；$n = 1$：$\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix} = A$ \ensuremath{\checkmark}。
+  \item 直接計算 $A^2 = \begin{pmatrix} 1 & 1 + 2 \\ 0 & 4 \end{pmatrix} = \begin{pmatrix} 1 & 3 \\ 0 & 4 \end{pmatrix}$，公式給 $2^2 - 1 = 3$ \ensuremath{\checkmark}；numpy 連乘五次也得 $\begin{pmatrix} 1 & 31 \\ 0 & 32 \end{pmatrix}$ \ensuremath{\checkmark}。
+\end{itemize}
+$n$ 很大時，$A^n$ 由最大的特徵值 2 主導，元素像 $2^n$ 一樣增長（式 \eqref{eq:ch12-longterm}）。
+對角化把「乘 $n$ 次矩陣」變成「把兩個數各自 $n$ 次方」，這就是費波那契數列有公式、人口模型能預測長期行為的原因。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 把 $A^n$ 當作每個元素各自 $n$ 次方，得 $\begin{pmatrix} 1 & 1 \\ 0 & 32 \end{pmatrix}$。右上角錯了。
+  \item 乘法次序寫成 $P^{-1}D^nP$，或 $P$ 的直行和 $D$ 的特徵值次序不一致。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{15.7}{三振子矩陣的特徵值}
+\textbf{題目：}驗證 \S\ref{sec:ch12-coupled} 的三振子矩陣 $K_3$ 的特徵值是 $2 - \sqrt{2}$、$2$、$2 + \sqrt{2}$。方法：直接把三個模式形狀代入 $K_3\vec{v}$；再用跡和行列式檢查。
+
+\sollabel{思路}不必解三次特徵方程。題目已給出候選特徵向量 $(1, \sqrt{2}, 1)$、$(1, 0, -1)$、$(1, -\sqrt{2}, 1)$，
+只需驗證 $K_3\vec{v} = \mu\vec{v}$（定義 \eqref{eq:ch12-eigen}）。跡和行列式提供獨立的檢查：特徵值之和＝跡，之積＝行列式。
+
+\sollabel{步驟}
+$K_3 = \begin{pmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{pmatrix}$。
+
+\textbf{(1) $\vec{v} = (1, \sqrt{2}, 1)$：}
+\[
+  K_3\vec{v} = \begin{pmatrix} 2 - \sqrt{2} \\ -1 + 2\sqrt{2} - 1 \\ -\sqrt{2} + 2 \end{pmatrix} = \begin{pmatrix} 2 - \sqrt{2} \\ 2\sqrt{2} - 2 \\ 2 - \sqrt{2} \end{pmatrix}.
+\]
+第二分量：$(2 - \sqrt{2})\sqrt{2} = 2\sqrt{2} - 2$ \ensuremath{\checkmark}。所以 $K_3\vec{v} = (2 - \sqrt{2})\vec{v}$，$\mu_1 = 2 - \sqrt{2}$。
+
+\textbf{(2) $\vec{v} = (1, 0, -1)$：}$K_3\vec{v} = (2 - 0 + 0,\ -1 + 0 + 1,\ 0 - 0 - 2) = (2, 0, -2) = 2\vec{v}$，$\mu_2 = 2$。
+
+\textbf{(3) $\vec{v} = (1, -\sqrt{2}, 1)$：}
+$K_3\vec{v} = (2 + \sqrt{2},\ -1 - 2\sqrt{2} - 1,\ \sqrt{2} + 2) = (2 + \sqrt{2},\ -2 - 2\sqrt{2},\ 2 + \sqrt{2})$。
+第二分量：$(2 + \sqrt{2})(-\sqrt{2}) = -2\sqrt{2} - 2$ \ensuremath{\checkmark}。$\mu_3 = 2 + \sqrt{2}$。
+
+\textbf{(4) 跡：}$\operatorname{tr}K_3 = 2 + 2 + 2 = 6$；$(2 - \sqrt{2}) + 2 + (2 + \sqrt{2}) = 6$ \ensuremath{\checkmark}。
+
+\textbf{(5) 行列式：}沿第一橫列展開：
+\[
+  \det K_3 = 2\begin{vmatrix} 2 & -1 \\ -1 & 2 \end{vmatrix} - (-1)\begin{vmatrix} -1 & -1 \\ 0 & 2 \end{vmatrix} + 0 = 2(4 - 1) + (-2 - 0) = 4.
+\]
+特徵值之積：$(2 - \sqrt{2})(2 + \sqrt{2}) \times 2 = (4 - 2) \times 2 = 4$ \ensuremath{\checkmark}。
+
+\sollabel{答案}三個模式形狀確實是特徵向量，特徵值 $2 - \sqrt{2} \approx 0.586$、$2$、$2 + \sqrt{2} \approx 3.414$；跡（6）和行列式（4）都吻合。
+
+\sollabel{檢查與意義}三個特徵向量兩兩垂直：$(1, \sqrt{2}, 1) \cdot (1, 0, -1) = 0$，$(1, \sqrt{2}, 1) \cdot (1, -\sqrt{2}, 1) = 1 - 2 + 1 = 0$，$(1, 0, -1) \cdot (1, -\sqrt{2}, 1) = 0$ \ensuremath{\checkmark}，符合譜定理。
+由式 \eqref{eq:ch12-mode}，三個模式的角頻率之比是 $\sqrt{0.586} : \sqrt{2} : \sqrt{3.414} \approx 0.765 : 1.414 : 1.848$。
+模式 1 的形狀 $(1, \sqrt{2}, 1) \propto (\sin 45^\circ, \sin 90^\circ, \sin 135^\circ)$，正是半個正弦波的取樣——這就是「波的誕生」：車越多，模式越像弦上的駐波（第 18 章）。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 根號運算出錯，例如把 $(2 - \sqrt{2})\sqrt{2}$ 算成 $2\sqrt{2} - \sqrt{2}$。記住 $\sqrt{2} \cdot \sqrt{2} = 2$。
+  \item 行列式展開時第二項的符號：$-a_{12} \times (\cdots) = -(-1) \times (-2) = -2$。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{15.8}{$2\times 2$ 實對稱矩陣的特徵值是實數}
+\textbf{題目：}證明任何 $2\times 2$ 實對稱矩陣 $\begin{pmatrix} a & b \\ b & d \end{pmatrix}$ 的特徵值都是實數。什麼時候會有重根？
+
+\sollabel{思路}特徵值是二次方程 $\lambda^2 - (\operatorname{tr}A)\lambda + \det A = 0$ 的根（式 \eqref{eq:ch12-2x2}）。
+二次方程的根是實數 $\Leftrightarrow$ 判別式 $\geq 0$（式 \eqref{eq:ch12-2x2-sol}）。所以只需證明判別式不會是負數——把它寫成平方和。
+
+\sollabel{步驟}
+\textbf{(1) 跡和行列式：}$\operatorname{tr}A = a + d$，$\det A = ad - b \cdot b = ad - b^2$。
+
+\textbf{(2) 判別式：}
+\[
+  \Delta = (a + d)^2 - 4(ad - b^2).
+\]
+\textbf{(3) 展開：}$(a + d)^2 = a^2 + 2ad + d^2$，所以
+\[
+  \Delta = a^2 + 2ad + d^2 - 4ad + 4b^2 = a^2 - 2ad + d^2 + 4b^2.
+\]
+\textbf{(4) 配成平方：}$a^2 - 2ad + d^2 = (a - d)^2$，$4b^2 = (2b)^2$，所以
+\[
+  \Delta = (a - d)^2 + (2b)^2.
+\]
+\textbf{(5) 結論：}$a$、$b$、$d$ 是實數，兩個實數的平方都 $\geq 0$，和也 $\geq 0$。所以兩個特徵值 $\frac{(a + d) \pm \sqrt{\Delta}}{2}$ 都是實數。$\blacksquare$
+
+\textbf{(6) 重根：}重根 $\Leftrightarrow$ $\Delta = 0$ $\Leftrightarrow$ 兩個平方都是 0 $\Leftrightarrow$ $a = d$ 且 $b = 0$。
+
+\sollabel{答案}判別式 $(a - d)^2 + (2b)^2 \geq 0$，特徵值都是實數。只有當 $a = d$、$b = 0$，即矩陣是 $aI$（各方向均勻伸縮）時才有重根；這時\textbf{每一個}非零向量都是特徵向量。
+
+\sollabel{檢查與意義}對照非對稱矩陣 $\begin{pmatrix} a & b \\ c & d \end{pmatrix}$：判別式是 $(a - d)^2 + 4bc$，當 $b$、$c$ 異號時可以是負數。
+例如旋轉矩陣 $b = -\sin\theta$、$c = \sin\theta$，所以有複數特徵值（12.4）。「對稱」正是保證 $4bc = 4b^2 \geq 0$ 的條件。
+物理意義：耦合振子的矩陣是對稱的（牛頓第三定律），所以 $\omega^2$ 一定是實數，不會出現「複數的頻率」；
+量子力學中厄米矩陣的特徵值是實數，保證測量結果是實數（\S\ref{sec:ch12-hermitian}）。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 只寫到 $(a + d)^2 - 4ad + 4b^2$ 就停下，看不出它是平方和。關鍵是把 $(a + d)^2$ 展開，讓 $+2ad$ 與 $-4ad$ 合併成 $-2ad$。
+  \item 以為「實數特徵值」就是「正的特徵值」。對稱矩陣的特徵值可以是負數，例如 12.9 的 $-2$。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{15.9}{用特徵值判斷鞍點}
+\textbf{題目：}函數 $f(x, y) = x^2 - 6xy + y^2$ 在原點是極大、極小還是鞍點？沿哪兩個方向 $f$ 分別增加和減少得最快？
+
+\sollabel{思路}把 $f$ 寫成二次式 $\vec{x}^{\mathsf{T}}A\vec{x}$（式 \eqref{eq:ch12-quadform}）：對角線放 $x^2$、$y^2$ 的係數，交叉項係數\textbf{平分}到兩個非對角位置。
+在 $A$ 的主軸座標下 $f = \lambda_1u^2 + \lambda_2w^2$，兩個特徵值的正負決定形狀：同正\ensuremath{\rightarrow}極小，同負\ensuremath{\rightarrow}極大，一正一負\ensuremath{\rightarrow}鞍點。
+
+\sollabel{步驟}
+\textbf{(1) 矩陣：}$xy$ 的係數 $-6$ 平分成兩個 $-3$：
+\[
+  f = \begin{pmatrix} x & y \end{pmatrix}\begin{pmatrix} 1 & -3 \\ -3 & 1 \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix}.
+\]
+\textbf{(2) 特徵值：}$\operatorname{tr}A = 2$，$\det A = 1 - 9 = -8$，$\lambda^2 - 2\lambda - 8 = (\lambda - 4)(\lambda + 2) = 0$，$\lambda = 4$、$-2$。
+
+\textbf{(3) 特徵向量：}
+\[
+  \lambda = 4:\ A - 4I = \begin{pmatrix} -3 & -3 \\ -3 & -3 \end{pmatrix}, \qquad
+  \lambda = -2:\ A + 2I = \begin{pmatrix} 3 & -3 \\ -3 & 3 \end{pmatrix}.
+\]
+前者給出 $v_1 + v_2 = 0$，方向 $(1, -1)$；後者給出 $v_1 - v_2 = 0$，方向 $(1, 1)$。
+
+\textbf{(4) 主軸座標：}令 $u$、$w$ 是沿單位向量 $\frac{1}{\sqrt{2}}(1, -1)$ 和 $\frac{1}{\sqrt{2}}(1, 1)$ 的座標，則 $f = 4u^2 - 2w^2$。
+
+\textbf{(5) 最快的方向：}在單位圓上 $f = 4\cos^2\phi - 2\sin^2\phi$（$\phi$ 是與 $(1, -1)$ 方向的夾角），介乎 $-2$ 與 $4$ 之間：
+沿 $(1, -1)$ 取最大值 4，沿 $(1, 1)$ 取最小值 $-2$。
+
+\sollabel{答案}\textbf{鞍點}（特徵值一正一負）。沿 $\pm(1, -1)$ 方向 $f$ 增加最快（$f = 4r^2$），沿 $\pm(1, 1)$ 方向減少最快（$f = -2r^2$），$r$ 是離原點的距離。
+
+\sollabel{檢查與意義}直接代入：$f(1, -1) = 1 + 6 + 1 = 8 = 4 \times 2$ \ensuremath{\checkmark}（$r^2 = 2$）；$f(1, 1) = 1 - 6 + 1 = -4 = -2 \times 2$ \ensuremath{\checkmark}。
+鞍點就像山坳（兩座山之間的通道）或馬鞍：沿山脊方向是最低點，沿通道方向卻是最高點。
+物理上，若位能在平衡點附近是鞍形，物體沿「下坡」方向稍有擾動就會滑走，所以是\textbf{不穩定}平衡；
+判斷平衡是否穩定，正是看位能二次式矩陣的特徵值是否全為正（冊B）。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 把 $-6$ 整個放進非對角位置，得 $\begin{pmatrix} 1 & -6 \\ -6 & 1 \end{pmatrix}$，特徵值 7 和 $-5$，錯了（展開會得 $-12xy$）。
+  \item 看到 $x^2$ 和 $y^2$ 的係數都是正數，就說原點是極小。交叉項可以改變一切。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{15.10}{兩車三彈簧的正則模式頻率}
+\textbf{題目：}兩車三彈簧系統中，$m = \SI{0.2}{\kilo\gram}$，三條彈簧都是 $k = \SI{20}{\newton\per\metre}$。求兩個正則模式的角頻率和頻率（Hz）。
+
+\sollabel{思路}\S\ref{sec:ch12-coupled}：耦合矩陣 $K = \begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}$ 的特徵值是 $\mu_1 = 1$（同向模式 $(1, 1)$）和 $\mu_2 = 3$（反向模式 $(1, -1)$）。
+每個模式的角頻率 $\omega = \sqrt{\frac{k\mu}{m}}$（式 \eqref{eq:ch12-mode}），頻率 $f = \frac{\omega}{2\pi}$。
+
+\sollabel{步驟}
+\textbf{(1) 基本量：}$\frac{k}{m} = \frac{20}{0.2}\ \si{\per\second\squared} = \SI{100}{\per\second\squared}$
+（單位：$\mathrm{N\,m^{-1}\,kg^{-1}} = \mathrm{(kg\,m\,s^{-2})\,m^{-1}\,kg^{-1}} = \si{\per\second\squared}$）。
+
+\textbf{(2) 同向模式（$\mu_1 = 1$）：}$\omega_1 = \sqrt{100 \times 1}\ \si{\radian\per\second} = \SI{10.0}{\radian\per\second}$，
+$f_1 = \frac{10.0}{2\pi}\ \mathrm{Hz} \approx \SI{1.59}{\hertz}$，週期 $T_1 = \frac{1}{f_1} \approx \SI{0.628}{\second}$。
+
+\textbf{(3) 反向模式（$\mu_2 = 3$）：}$\omega_2 = \sqrt{100 \times 3}\ \si{\radian\per\second} = \sqrt{300}\ \si{\radian\per\second} \approx \SI{17.3}{\radian\per\second}$，
+$f_2 = \frac{17.3}{2\pi}\ \mathrm{Hz} \approx \SI{2.76}{\hertz}$，週期 $T_2 \approx \SI{0.363}{\second}$。
+
+\sollabel{答案}同向模式 $\omega_1 = \SI{10.0}{\radian\per\second}$，$f_1 \approx \SI{1.59}{\hertz}$；反向模式 $\omega_2 \approx \SI{17.3}{\radian\per\second}$，$f_2 \approx \SI{2.76}{\hertz}$。
+
+\sollabel{檢查與意義}
+\begin{itemize}
+  \item 比值 $\frac{\omega_2}{\omega_1} = \sqrt{3} \approx 1.73$，與 $m$、$k$ 無關，只取決於系統的「連接方式」（矩陣 $K$）。
+  \item 同向模式：兩車一起移動，中間彈簧長度不變、不起作用，每輛車只受外側一條彈簧，所以 $\omega_1 = \sqrt{\frac{k}{m}}$，和單一振子一樣。
+  \item 反向模式：中間彈簧被拉伸（或壓縮）兩倍位移，每輛車受力 $kx + 2kx = 3kx$，所以 $\omega_2 = \sqrt{\frac{3k}{m}}$。
+\end{itemize}
+頻率約 1–3 Hz，每秒來回一至三次，和實驗室小車彈簧系統的經驗相符。分子振動（例如 $\mathrm{CO_2}$ 的對稱和反對稱伸縮）用的是完全相同的數學，只是頻率高了約 $10^{13}$ 倍。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 忘了除以 $2\pi$，把角頻率（$\si{\radian\per\second}$）當成頻率（Hz）。
+  \item 用對角線元素 2 代替特徵值，得 $\omega = \sqrt{200}$。對角線元素不是特徵值。
+  \item 質量用 200（克）代入，數量級差了 $\sqrt{1000} \approx 32$ 倍。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{15.11}{耦合鐘擺的能量傳遞時間}
+\textbf{題目：}兩個長 \SI{1.0}{\metre} 的相同鐘擺用軟彈簧連接。測得兩個正則模式的角頻率是 \SI{3.13}{\radian\per\second} 和 \SI{3.20}{\radian\per\second}。
+把一個鐘擺拉開後放手，大約多少秒後另一個鐘擺擺得最大？這段時間內鐘擺大約來回擺了幾次？
+
+\sollabel{思路}只拉開一個鐘擺，等於同時激發兩個正則模式各一半。兩個頻率很接近，產生「拍」（式 \eqref{eq:ch12-beats}）：
+振幅以半差角頻率 $\Omega = \frac{\omega_2 - \omega_1}{2}$ 慢慢在兩擺之間轉移。能量完全轉移的時間是 $t_{\text{傳}} = \frac{\pi}{\omega_2 - \omega_1}$。
+快速擺動的角頻率是平均值 $\bar{\omega} = \frac{\omega_1 + \omega_2}{2}$。
+
+\sollabel{步驟}
+\textbf{(1) 頻率差：}$\omega_2 - \omega_1 = (3.20 - 3.13)\ \si{\radian\per\second} = \SI{0.07}{\radian\per\second}$。
+
+\textbf{(2) 傳遞時間：}
+\[
+  t_{\text{傳}} = \frac{\pi}{\omega_2 - \omega_1} = \frac{3.1416}{0.07}\ \mathrm{s} \approx \SI{45}{\second}.
+\]
+\textbf{(3) 快速擺動的週期：}$\bar{\omega} = \frac{3.13 + 3.20}{2}\ \si{\radian\per\second} = \SI{3.165}{\radian\per\second}$，
+$T = \frac{2\pi}{\bar{\omega}} = \frac{6.283}{3.165}\ \mathrm{s} \approx \SI{1.99}{\second}$。
+
+\textbf{(4) 擺動次數：}$\frac{t_{\text{傳}}}{T} = \frac{44.9}{1.99} \approx 22.6$，約 22 至 23 次。
+
+\sollabel{答案}大約 \SI{45}{\second} 後另一個鐘擺擺得最大；這段時間內鐘擺來回擺了約 22 至 23 次。
+
+\sollabel{檢查與意義}
+\begin{itemize}
+  \item 單擺角頻率 $\sqrt{\frac{g}{L}} = \sqrt{\frac{9.8}{1.0}}\ \si{\radian\per\second} \approx \SI{3.13}{\radian\per\second}$，正是較低的模式：同向擺動時彈簧長度不變，不起作用 \ensuremath{\checkmark}。
+  \item 頻率差只有 2\%，所以要擺二十多次才完成一次傳遞：耦合越弱（彈簧越軟），傳遞越慢。
+  \item $0.07$ 只有一至兩位有效數字，所以答案寫「約 \SI{45}{\second}」即可，不宜寫成 \SI{44.88}{\second}。
+\end{itemize}
+再過 \SI{45}{\second}，能量會傳回第一個鐘擺，如此不斷往返（沒有摩擦時）。
+這個現象在課室裡很容易示範；在量子力學中，兩個能量相近的狀態之間的「量子拍」（例如氨分子的翻轉）是同一數學。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 用 $\frac{2\pi}{\omega_2 - \omega_1} \approx \SI{90}{\second}$：那是能量\textbf{傳過去再傳回來}的時間。
+  \item 把角頻率當作頻率，除錯了 $2\pi$：頻率差 $\Delta f = \frac{0.07}{2\pi}\ \mathrm{Hz} \approx \SI{0.011}{\hertz}$，傳遞時間也可以寫成 $\frac{1}{2\Delta f}$，兩種寫法一致。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{15.12}{市場佔有率的馬可夫鏈}
+\textbf{題目：}兩家電訊公司 A、B 爭奪客戶。每年 A 的客戶有 90\% 留下、10\% 轉到 B；B 的客戶有 80\% 留下、20\% 轉到 A。
+長期而言兩家公司的市場佔有率各是多少？偏離穩態的部分每年縮小為多少倍？
+
+\sollabel{思路}這是 \S\ref{sec:ch12-markov} 的馬可夫鏈：$\vec{p}_{n+1} = T\vec{p}_n$（式 \eqref{eq:ch12-markov}），$T_{ij}$ 是「由 $j$ 到 $i$」的機率，每個\textbf{直行}之和為 1。
+穩態是特徵值 1 的特徵向量（式 \eqref{eq:ch12-steady}）；另一個特徵值決定偏離穩態的部分每年乘上多少。
+
+\sollabel{步驟}
+\textbf{(1) 轉移矩陣：}第一直行是「由 A 出發」：留在 A 0.9，到 B 0.1；第二直行是「由 B 出發」：到 A 0.2，留在 B 0.8。
+\[
+  T = \begin{pmatrix} 0.9 & 0.2 \\ 0.1 & 0.8 \end{pmatrix}.
+\]
+\textbf{(2) 穩態：}解 $(T - I)\vec{p} = \vec{0}$：$T - I = \begin{pmatrix} -0.1 & 0.2 \\ 0.1 & -0.2 \end{pmatrix}$，兩列成比例，只剩 $-0.1p_A + 0.2p_B = 0$，即 $p_A = 2p_B$。
+加上 $p_A + p_B = 1$：$3p_B = 1$，$p_B = \frac{1}{3}$，$p_A = \frac{2}{3}$。
+
+\textbf{(3) 另一個特徵值：}$\operatorname{tr}T = 1.7$，已知一個特徵值是 1，所以另一個是 $1.7 - 1 = 0.7$。
+檢查：$\det T = 0.72 - 0.02 = 0.70 = 1 \times 0.7$ \ensuremath{\checkmark}。它的特徵向量是 $(1, -1)$（兩家此消彼長，總數不變）。
+
+\textbf{(4) 數值模擬：}設開始時全部客戶在 A，$\vec{p}_0 = (1, 0)$。逐年乘 $T$：
+$\vec{p}_1 = (0.9, 0.1)$，$\vec{p}_2 = (0.83, 0.17)$，$\vec{p}_3 = (0.781, 0.219)$。
+A 的份額與 $\frac{2}{3}$ 的差距：$0.233 \to 0.163 \to 0.114$，每年乘 0.7 \ensuremath{\checkmark}。
+
+\sollabel{答案}長期 A 佔 $\frac{2}{3} \approx 66.7\%$，B 佔 $\frac{1}{3} \approx 33.3\%$；偏離穩態的部分每年縮小為 0.7 倍。
+
+\end{solbox}
+
+\begin{solbox}{15.12}{市場佔有率的馬可夫鏈（續）}
+\sollabel{檢查與意義}
+\begin{itemize}
+  \item 穩態時雙向流量相等：A 流向 B 的是 $0.1 \times \frac{2}{3} = \frac{1}{15}$，B 流向 A 的是 $0.2 \times \frac{1}{3} = \frac{1}{15}$ \ensuremath{\checkmark}。穩態不是「沒有人轉台」，而是「轉出和轉入剛好平衡」。
+  \item 偏離減半所需時間：$0.7^n = 0.5$，$n = \frac{\ln 0.5}{\ln 0.7} \approx 1.9$ 年。
+  \item 長期結果和起始份額無關——特徵值 0.7 的部分最終消失，只剩特徵值 1 的穩態。
+\end{itemize}
+同樣的數學用於化學反應的平衡、放射性衰變鏈、網頁排名（PageRank）；在冊C 的熱學中，這種「流入＝流出」的穩態就是熱平衡的雛形。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 把轉移機率按\textbf{橫列}排，得到 $\begin{pmatrix} 0.9 & 0.1 \\ 0.2 & 0.8 \end{pmatrix}$。這個矩陣的直行和不是 1，乘上機率向量後總和也不再是 1。
+  \item 求出特徵向量 $(2, 1)$ 後忘了歸一化，說「A 佔 2、B 佔 1」。機率向量的分量之和必須是 1。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{15.13}{自旋測量的機率}
+\textbf{題目：}電子的自旋狀態是 $\vec{\psi} = \frac{1}{\sqrt{2}}(1, i)$。(a) 沿 $z$ 方向測量，得到 $\pm\frac{\hbar}{2}$ 的機率各是多少？(b) 沿 $y$ 方向測量呢？
+
+\sollabel{思路}\S\ref{sec:ch12-hermitian} 的量子規則：測量結果只能是可觀測量矩陣的特徵值；得到 $\lambda_k$ 的機率是 $|\langle\hat{e}_k, \vec{\psi}\rangle|^2$，
+其中 $\hat{e}_k$ 是單位特徵向量，內積要\textbf{在第一個向量上取共軛}（式 \eqref{eq:ch12-cinner}）。
+$z$ 方向用 $\sigma_z$，特徵向量 $(1, 0)$、$(0, 1)$；$y$ 方向用 $\sigma_y$，由本章例題，特徵向量 $\frac{1}{\sqrt{2}}(1, i)$（$+1$）和 $\frac{1}{\sqrt{2}}(1, -i)$（$-1$）。
+
+\sollabel{步驟}
+\textbf{(0) 先檢查歸一化：}$\langle\vec{\psi}, \vec{\psi}\rangle = \frac{1}{2}(|1|^2 + |i|^2) = \frac{1}{2}(1 + 1) = 1$ \ensuremath{\checkmark}。
+
+\textbf{(a) $z$ 方向：}
+$\langle(1, 0), \vec{\psi}\rangle = \frac{1}{\sqrt{2}}$，機率 $P(+) = \left|\frac{1}{\sqrt{2}}\right|^2 = \frac{1}{2}$；
+$\langle(0, 1), \vec{\psi}\rangle = \frac{i}{\sqrt{2}}$，機率 $P(-) = \left|\frac{i}{\sqrt{2}}\right|^2 = \frac{|i|^2}{2} = \frac{1}{2}$。
+
+\textbf{(b) $y$ 方向：}
+\[
+  \langle\hat{e}_+, \vec{\psi}\rangle = \frac{1}{\sqrt{2}} \cdot \frac{1}{\sqrt{2}}\left(\bar{1} \cdot 1 + \bar{i} \cdot i\right) = \frac{1}{2}\bigl(1 + (-i)(i)\bigr) = \frac{1}{2}(1 + 1) = 1,
+\]
+\[
+  \langle\hat{e}_-, \vec{\psi}\rangle = \frac{1}{2}\left(\bar{1} \cdot 1 + \overline{(-i)} \cdot i\right) = \frac{1}{2}\bigl(1 + (i)(i)\bigr) = \frac{1}{2}(1 - 1) = 0.
+\]
+所以 $P(+) = |1|^2 = 1$，$P(-) = 0$。
+
+\sollabel{答案}(a) 沿 $z$：$+\frac{\hbar}{2}$ 和 $-\frac{\hbar}{2}$ 的機率各 $\frac{1}{2}$。(b) 沿 $y$：一定得到 $+\frac{\hbar}{2}$（機率 1），不可能得到 $-\frac{\hbar}{2}$。
+
+\sollabel{檢查與意義}兩種測量的機率之和都是 1 \ensuremath{\checkmark}。$\vec{\psi}$ 正是 $\sigma_y$ 的特徵向量，所以沿 $y$ 測量的結果是確定的；
+但它對 $\sigma_z$ 而言是兩個特徵態的均等疊加，結果完全隨機。
+一個狀態不可能同時對 $\sigma_y$ 和 $\sigma_z$ 都「確定」，因為兩個矩陣沒有共同的特徵向量（它們不交換）——這就是量子不確定性的一個最簡單的例子（冊E）。
+類比：用偏振片看光（冊D）。與垂直方向成 $45^\circ$ 的偏振光通過垂直的偏振片，只有一半強度通過；若把偏振片轉到光的偏振方向，就全部通過。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 忘了取共軛，算成 $\frac{1}{2}(1 + i \cdot i) = 0$，得出 $P(+) = 0$——剛好和正確答案相反。
+  \item 把 $\left(\frac{i}{\sqrt{2}}\right)^2 = -\frac{1}{2}$ 當作機率。機率是絕對值的平方 $|z|^2 = \bar{z}z$，永遠不是負數。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{15.14}{薄板的主轉動慣量與慣性主軸}
+\textbf{題目：}一塊薄板的慣量張量（單位 $\si{\kilogram\metre\squared}$）是 $I = \begin{pmatrix} 5 & -2 & 0 \\ -2 & 2 & 0 \\ 0 & 0 & 7 \end{pmatrix}$。求三個主轉動慣量和慣性主軸。
+你發現三個主轉動慣量之間有什麼簡單關係？
+
+\sollabel{思路}主轉動慣量＝慣量張量的特徵值，慣性主軸＝特徵向量（\S\ref{sec:ch12-symmetric}）。
+矩陣是「分塊」的：第三橫列和第三直行除了對角元素外都是 0，所以 $z$ 方向與 $x$、$y$ 不耦合，可以分開處理：
+$\hat{z}$ 本身就是特徵向量，剩下的是一個 $2\times 2$ 問題。
+
+\sollabel{步驟}
+\textbf{(1) $z$ 方向：}$I\hat{z} = (0, 0, 7) = 7\hat{z}$，所以 $I_3 = \SI{7}{\kilogram\metre\squared}$，主軸 $(0, 0, 1)$。
+
+\textbf{(2) 左上 $2\times 2$ 塊 $\begin{pmatrix} 5 & -2 \\ -2 & 2 \end{pmatrix}$：}跡 7，行列式 $10 - 4 = 6$，
+$\lambda^2 - 7\lambda + 6 = (\lambda - 6)(\lambda - 1) = 0$，$\lambda = 6$、$1$。
+
+\textbf{(3) 特徵向量：}減去 $\lambda$ 倍單位矩陣：
+\[
+  \lambda = 6:\ \begin{pmatrix} -1 & -2 \\ -2 & -4 \end{pmatrix}, \qquad
+  \lambda = 1:\ \begin{pmatrix} 4 & -2 \\ -2 & 1 \end{pmatrix}.
+\]
+前者給出 $v_1 = -2v_2$，方向 $(2, -1, 0)$；後者給出 $v_2 = 2v_1$，方向 $(1, 2, 0)$。
+
+\textbf{(4) 單位向量：}$\frac{1}{\sqrt{5}}(2, -1, 0)$、$\frac{1}{\sqrt{5}}(1, 2, 0)$、$(0, 0, 1)$，兩兩垂直 \ensuremath{\checkmark}。
+
+\sollabel{答案}主轉動慣量 $\SI{6}{\kilogram\metre\squared}$（主軸 $\frac{1}{\sqrt{5}}(2, -1, 0)$）、$\SI{1}{\kilogram\metre\squared}$（主軸 $\frac{1}{\sqrt{5}}(1, 2, 0)$，與 $x$ 軸成約 $63.4^\circ$）、
+$\SI{7}{\kilogram\metre\squared}$（主軸 $z$）。關係：$7 = 6 + 1$。
+
+\sollabel{檢查與意義}跡 $5 + 2 + 7 = 14 = 6 + 1 + 7$ \ensuremath{\checkmark}；numpy 給出相同的特徵值和特徵向量。
+$7 = 6 + 1$ 是薄板的\textbf{垂直軸定理}：薄板在 $xy$ 平面上（$z \approx 0$），
+$I_{zz} = \sum m(x^2 + y^2) = \sum mx^2 + \sum my^2 = I_{yy} + I_{xx}$；原矩陣中已有 $7 = 5 + 2$。
+把 $x$、$y$ 軸轉到主軸方向，$x^2 + y^2$（到 $z$ 軸距離的平方）不變，所以兩個板面內的主轉動慣量之和仍是 7。
+物理上，繞主軸轉動時角動量與角速度平行，物體轉得平穩不搖晃——汽車輪胎做「平衡」就是要讓轉軸成為主軸。
+三個值 $1 < 6 < 7$ 中，繞中間值（6）那條軸的轉動是不穩定的（網球拍定理，\S\ref{sec:ch12-symmetric}）。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 直接把對角線 5、2、7 當作主轉動慣量。非對角的 $-2$ 表示 $x$、$y$ 軸不是主軸。
+  \item 忘了 $z$ 方向，只求 $2\times 2$ 塊的兩個特徵值。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{15.15}{投影的特徵值}
+\textbf{題目：}把平面上每個點垂直投影到直線 $y = x$ 上。不做計算，說出這個投影的特徵值和特徵向量，並解釋為什麼投影矩陣一定不可逆。
+
+\sollabel{思路}特徵向量＝經過變換後方向不變（或變成零）的向量（\S\ref{sec:ch12-eigen}）。
+想想哪些向量被投影後「只是乘了一個數」：直線上的向量和垂直於直線的向量。
+
+\sollabel{步驟}
+\textbf{(1) 直線上的向量：}$(1, 1)$ 已經在直線上，投影後不動：$P(1, 1) = 1 \cdot (1, 1)$，特徵值 1。
+
+\textbf{(2) 垂直於直線的向量：}$(1, -1)$ 垂直投影後落在原點：$P(1, -1) = \vec{0} = 0 \cdot (1, -1)$，特徵值 0。
+
+\textbf{(3) 其他向量：}例如 $(1, 0)$ 投影後變成 $\frac{1}{2}(1, 1)$，方向改變了，不是特徵向量。
+
+\textbf{(4) 不可逆：}有特徵值 0 表示存在\textbf{非零}向量被送到 $\vec{0}$。於是 $\vec{w}$ 和 $\vec{w} + c(1, -1)$ 投影後完全相同，
+由結果無法知道原來是哪一個，所以沒有反矩陣。等價地，$\det P = $ 特徵值之積 $= 1 \times 0 = 0$。
+
+\sollabel{答案}特徵值 1（特徵向量 $(1, 1)$，直線方向）和 0（特徵向量 $(1, -1)$，垂直方向）。因為有零特徵值，$\det P = 0$，投影不可逆。
+
+\sollabel{檢查與意義}用第 14 章習題 14.9 求得的矩陣 $P = \frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$ 核對：
+$\operatorname{tr}P = 1 = 1 + 0$ \ensuremath{\checkmark}，$\det P = 0 = 1 \times 0$ \ensuremath{\checkmark}，$P(1, 1) = (1, 1)$ \ensuremath{\checkmark}，$P(1, -1) = (0, 0)$ \ensuremath{\checkmark}。
+更一般地，任何投影都滿足 $P^2 = P$，所以特徵值 $\lambda$ 滿足 $\lambda^2 = \lambda$，只能是 0 或 1：
+「在目標上的部分完全保留，垂直的部分完全丟棄」。
+類比：正午時，豎直的旗桿的影子縮成一點——垂直於地面的方向被「乘以 0」，這個資訊無法由影子找回。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 以為「特徵值為 0」表示「特徵向量是零向量」。特徵向量 $(1, -1)$ 不是零，是它的\textbf{像}為零。
+  \item 以為特徵值 0 是「不存在」或不允許。0 是完全合法的特徵值，它正是「不可逆」的標誌。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{15.16}{為什麼同向模式頻率最低}
+\textbf{題目：}為什麼在耦合振子中，「同向」模式的頻率總是比「反向」模式低？如果有 100 輛車，你猜頻率最低和最高的模式各是什麼形狀？
+
+\sollabel{思路}概念題。由式 \eqref{eq:ch12-mode}，$\omega^2 = \frac{k\mu}{m}$：頻率高低取決於「每單位位移受到多大的回復力」。
+回復力來自彈簧的\textbf{伸縮量}，而相鄰兩車之間彈簧的伸縮量是兩車位移之\textbf{差}。
+
+\sollabel{步驟}
+\textbf{(1) 同向模式：}相鄰車位移相同或相近，連接它們的彈簧幾乎不伸縮，回復力弱 \ensuremath{\rightarrow} $\omega$ 小。
+兩車時，中間彈簧完全不伸縮，$\mu = 1$，$\omega_1 = \sqrt{\frac{k}{m}}$。
+
+\textbf{(2) 反向模式：}相鄰車位移相反，連接它們的彈簧伸縮量是位移的兩倍，回復力強 \ensuremath{\rightarrow} $\omega$ 大。
+兩車時 $\mu = 3$，$\omega_2 = \sqrt{\frac{3k}{m}}$。
+
+\textbf{(3) 能量的說法：}彈簧位能 $\frac{1}{2}k(\text{伸縮量})^2$。同樣的振幅下，反向模式儲存的位能多得多，相當於「更硬的彈簧」，所以振得更快。
+
+\textbf{(4) 100 輛車（推廣 12.7 的規律）：}三車的模式形狀是正弦波的取樣。$N$ 輛車時第 $n$ 個模式的形狀是 $v_j = \sin\frac{jn\pi}{N + 1}$（$j = 1, \ldots, N$），
+$\mu_n = 4\sin^2\frac{n\pi}{2(N + 1)}$（可以對 $N = 2, 3$ 驗證：$N = 2$ 給出 1、3；$N = 3$ 給出 $2 \mp \sqrt{2}$、2）。
+\begin{itemize}
+  \item \textbf{最低頻率}（$n = 1$）：所有車同一方向移動，中間的車振幅最大、兩端最小，形狀像半個正弦波，中間沒有節點。
+        $\mu_1 = 4\sin^2\frac{\pi}{202} \approx 0.00097$，$\omega_1 \approx 0.031\sqrt{\frac{k}{m}}$。
+  \item \textbf{最高頻率}（$n = 100$）：相鄰的車兩兩反向，符號變換 99 次，像鋸齒；振幅的「包絡」仍是半個正弦波（中間大、兩端小）。
+        $\mu_{100} \approx 3.999$，$\omega_{100} \approx 2.00\sqrt{\frac{k}{m}}$。
+\end{itemize}
+
+\sollabel{答案}同向模式中彈簧伸縮最少、回復力最弱，所以頻率最低；反向模式中彈簧伸縮最多、回復力最強，所以頻率最高。
+100 輛車時，最低頻率模式是「全體同向、中間最大」的半個正弦波；最高頻率模式是「相鄰兩兩反向」的鋸齒形，外面罩着半個正弦波的包絡。
+
+\sollabel{檢查與意義}以上數值已用 numpy 對 $100 \times 100$ 的耦合矩陣驗算（最高模式確實有 99 次符號變換）。
+最低模式就是結他弦的「基音」，更高的模式是泛音（第 18 章）。最高頻率不會超過 $2\sqrt{\frac{k}{m}}$：
+「相鄰反向」已經是最劇烈的扭曲，這就是晶體中的聲波（原子鏈的振動）有頻率上限的原因（固體物理）。
+類比：一排人手拉手，大家一起向左走，手臂不必拉扯；相鄰的人一左一右地走，手臂被拉得最緊。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 以為最高模式中所有車的振幅相同、只是方向交替。兩端固定使振幅包絡仍是半個正弦波。
+  \item 以為車越多，最高頻率就越高、沒有上限。其實 $\mu$ 永遠小於 4。
+\end{itemize}
+\end{solbox}
+
+\begin{solbox}{15.17}{不能對角化的矩陣}
+\textbf{題目：}某同學說：「只要找到特徵向量，任何方陣都可以對角化。」舉一個反例，並說明他的說法在什麼條件下才正確。
+
+\sollabel{思路}對角化 $A = PDP^{-1}$ 需要 $P$ 可逆，即 $P$ 的 $n$ 個直行（特徵向量）必須\textbf{線性獨立}（第 14 章）。
+所以要找一個「特徵向量不夠多」的矩陣：重複的特徵值、卻只有一條特徵方向。
+
+\sollabel{步驟}
+\textbf{(1) 反例：}剪切矩陣 $S = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$。
+
+\textbf{(2) 特徵值：}上三角，$\det(S - \lambda I) = (1 - \lambda)^2 = 0$，只有 $\lambda = 1$（重根）。
+
+\textbf{(3) 特徵向量：}$S - I = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$，方程 $v_2 = 0$。所有特徵向量都是 $(c, 0)$，只有\textbf{一條}方向。
+
+\textbf{(4) 為什麼不能對角化：}任何兩個特徵向量 $(c_1, 0)$、$(c_2, 0)$ 排成的 $P = \begin{pmatrix} c_1 & c_2 \\ 0 & 0 \end{pmatrix}$ 行列式為 0，不可逆。
+另一個論證：若 $S = PDP^{-1}$，$D$ 的對角線只能是 1、1，即 $D = I$，於是 $S = PIP^{-1} = I$，與 $S \neq I$ 矛盾。
+
+\sollabel{答案}反例：剪切矩陣 $\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$，只有一條特徵方向。
+正確說法：$n\times n$ 矩陣可以對角化，\textbf{當且僅當}它有 $n$ 個線性獨立的特徵向量。
+以下情況一定成立：(a) $n$ 個特徵值互不相同；(b) 矩陣是實對稱矩陣（或厄米矩陣）——譜定理（式 \eqref{eq:ch12-spectral}）。
+
+\sollabel{檢查與意義}注意「有重根」不等於「不能對角化」：單位矩陣 $I$ 的特徵值 1 也是重根，但它本身就是對角矩陣，每個向量都是特徵向量。
+關鍵是特徵向量的\textbf{數目}夠不夠。
+物理連繫：第 12 章臨界阻尼的振子，特徵方程有重根，解中出現 $t\,\ee^{-\gamma t}$ 而不只是純指數——這正是背後的矩陣不能對角化的表現。
+類比：描述平面上的位置需要兩條不平行的座標軸；剪切只給你「東西向」一條軸，無論怎樣伸縮它，都描述不了南北方向。
+
+\sollabel{常見錯誤}
+\begin{itemize}
+  \item 以為「有重複特徵值」就一定不能對角化（反例：$I$）。
+  \item 在實數範圍內說旋轉矩陣「不能對角化」，然後把它當成本題的反例。旋轉矩陣在\textbf{複數}範圍內可以對角化（12.4），和剪切的情況本質不同。
+\end{itemize}
+\end{solbox}
+
+% ------------------------------------------------------------
+\section*{下一章預告}
+\addcontentsline{toc}{section}{下一章預告}\markright{下一章預告}
+% ------------------------------------------------------------
+
+\begin{bridge}[下一章]
+  第 13 章引入了矩陣；第 14、15 章把向量推廣成抽象的 $n$ 維向量，並學會了用矩陣和特徵值拆解線性系統。
+  下一章回到我們熟悉的三維空間，但加入\textbf{微積分}：如果空間中\textbf{每一點}都有一個向量——
+  例如每一點的風速、每一點的電場、每一點的重力——我們怎樣描述它的「變化」？
+  \textbf{第 16 章「向量微積分」}會介紹梯度、散度、旋度這三種「向量的導數」，
+  以及把它們和線積分、面積分連在一起的高斯定理和斯托克斯定理。
+  它們是寫下馬克士威方程（冊D 電磁學）和流體力學所必需的語言。
+\end{bridge}

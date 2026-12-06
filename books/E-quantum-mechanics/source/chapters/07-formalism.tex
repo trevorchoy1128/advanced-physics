@@ -1,0 +1,3473 @@
+% ============================================================
+%  第七章  量子力學的形式體系
+% ============================================================
+\providecommand{\cSevenCol}[2]{\begin{pmatrix} #1 \\ #2 \end{pmatrix}}
+\providecommand{\cSevenRow}[2]{\begin{pmatrix} #1 & #2 \end{pmatrix}}
+\providecommand{\cSevenMat}[4]{\begin{pmatrix} #1 & #2 \\ #3 & #4 \end{pmatrix}}
+
+\setlength{\emergencystretch}{2.5em}% 讓中英混排的段落較容易斷行（只影響排版，不影響內容）
+\chapter{量子力學的形式體系}
+\label{ch:c7}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 讀懂並使用\textbf{狄拉克符號}：ket $\ket{\psi}$、bra $\bra{\phi}$、內積 $\braket{\phi}{\psi}$，
+        並能把它們翻譯成 $2\times 2$ 的行向量、列向量與矩陣來計算；
+  \item 說出量子力學的\textbf{六條公設}，並用一個 $2\times 2$ 的例子實際算出「可能的測量結果」「各結果的機率」與「測量後的態」；
+  \item 用 $\ev{A} = \matel{\psi}{\op{A}}{\psi}$ 計算期望值與不確定度；
+  \item 計算\textbf{對易子}，並逐步推導 $\comm{\op{x}}{\op{p}} = \ii\hbar$；
+  \item 用\textbf{羅伯遜不等式}得到廣義的不確定性原理，並正確理解「能量—時間不確定關係」；
+  \item 寫出期望值的時間演化公式，說明\textbf{埃倫費斯特定理}如何讓古典力學從量子力學中「浮現」；
+  \item 完整分析一個\textbf{二能階系統}：氨分子的翻轉、拉比振盪，以及它們在量子位元、原子鐘與 MRI 中的應用。
+\end{enumerate}
+本章是全書最「抽象」的一章，但我們會一直用具體的 $2\times 2$ 數字例子與圖來陪伴每一個新觀念。
+所有計算都只需要第 6 章的矩陣乘法與第 2 章的複數。
+
+\medskip
+\textbf{本章的故事線：}到目前為止，我們用\textbf{波函數} $\Psi(x,t)$ 描述粒子（第 3--5 章），
+又在第 6 章學到了向量、矩陣與本徵值。本章要回答一個問題：
+\textbf{量子力學的「規則本身」到底是什麼？}
+我們會發現，波函數只是量子態的「一種寫法」；真正的量子態是一個抽象的\textbf{向量}，
+可以測量的物理量是\textbf{厄米矩陣}（算符），測量結果是它的\textbf{本徵值}，
+機率是向量在本徵向量上\textbf{投影長度的平方}，而時間演化由\textbf{能量算符}決定。
+把這幾句話說清楚、用熟，就掌握了整個量子力學的骨架——之後的諧振子、角動量、氫原子、自旋，
+都只是把這副骨架套在不同的系統上。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.8cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.6cm, align=center, font=\small, minimum height=1.15cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S7.1 為什麼需要形式體系\\\textbf{態是向量}};
+  \node[sec, right=3.2cm of s1] (s2) {\S7.2 狄拉克符號\\$\ket{\psi}$、$\bra{\phi}$、$\braket{\phi}{\psi}$};
+  \node[sec, below=1.25cm of s2] (s3) {\S7.3 算符與可觀測量\\\textbf{厄米矩陣}};
+  \node[sec, below=1.25cm of s1] (s4) {\S7.4 量子力學的公設\\\textbf{遊戲規則}};
+  \node[sec, below=1.25cm of s4] (s5) {\S7.5 期望值\\$\matel{\psi}{\op{A}}{\psi}$};
+  \node[sec, right=3.2cm of s5] (s6) {\S7.6 對易子\\$\comm{\op{x}}{\op{p}}=\ii\hbar$};
+  \node[sec, below=1.25cm of s6] (s7) {\S7.7 不確定性原理\\\textbf{羅伯遜不等式}};
+  \node[sec, below=1.25cm of s5] (s8) {\S7.8 時間演化\\\textbf{埃倫費斯特定理}};
+  \node[sec, below=1.25cm of s8, draw=qmred, fill=qmred!6] (s9) {\S7.9 二能階系統\\\textbf{拉比振盪、量子位元}};
+  \node[sec, right=3.2cm of s9, draw=qmgray, fill=qmgray!8] (s10) {\S7.10 連續譜（選讀）\\$\braket{x}{\psi}=\psi(x)$};
+  \draw (s1) -- node[above, q] {怎麼寫這個向量？} (s2);
+  \draw (s2) -- node[right, q] {物理量要\\用什麼表示？} (s3);
+  \draw (s3) -- node[above, q, sloped] {工具齊了，規則是？} (s4);
+  \draw (s4) -- node[left, q] {平均會量到\\多少？} (s5);
+  \draw (s5) -- node[above, q] {哪些量能同時確定？} (s6);
+  \draw (s6) -- node[right, q] {不能同時確定\\的程度多大？} (s7);
+  \draw (s7) -- node[above, q, sloped] {態如何隨時間改變？} (s8);
+  \draw (s8) -- node[left, q] {全部用在一個\\完整例子上} (s9);
+  \draw (s9) -- node[above, q] {無限多維呢？} (s10);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。
+左欄與右欄交替前進：先準備「語言」（\S7.1--7.3），再寫下「規則」（\S7.4），最後用規則算出各種物理（\S7.5--7.10）。}
+\label{fig:c7-map}
+\end{figure}
+
+\begin{bridge}[承接第 6 章]
+第 6 章我們學了一整套線性代數：向量與基底、複數內積（為什麼要取共軛）、矩陣是線性變換、
+本徵值與本徵向量、厄米矩陣的本徵值是實數而本徵向量互相正交，以及「函數也是向量」。
+那一章的最後，我們預告了一張對照表：\textbf{態 $=$ 向量、可觀測量 $=$ 厄米矩陣、測量值 $=$ 本徵值}。
+本章就是要把這張對照表變成完整、可以用來計算的物理理論。
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{為什麼需要形式體系？——從波函數到態向量}
+\label{sec:c7-why}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+前幾章我們一直用波函數 $\Psi(x,t)$ 描述粒子。它很好用，那為什麼還要學一套新的、更抽象的語言？
+本節用\textbf{光的偏振}這個最簡單的量子系統說明：有些量子態根本不是「位置的函數」，
+而所有量子態都共同具有的，是\textbf{向量}的結構。
+\end{bridge}
+
+\subsection{同一個態，好幾種寫法}
+
+回顧前面幾章，描述一個粒子的量子態，我們其實已經見過好幾種不同的「寫法」：
+
+\begin{enumerate}
+  \item \textbf{波函數 $\psi(x)$}（第 3 章）：告訴我們在每個位置 $x$，機率振幅是多少。
+        $|\psi(x)|^2\,\dd x$ 是在 $x$ 附近長度 $\dd x$ 的小區間內找到粒子的機率。
+  \item \textbf{定態展開係數 $c_1, c_2, c_3, \ldots$}（第 4、5 章）：任何態都可以寫成定態的疊加
+        $\psi(x) = \sum_n c_n \psi_n(x)$。只要知道這一串複數 $c_n$，也就完全知道了這個態。
+        例如無限位能井中，$c_n$ 告訴我們粒子處在第 $n$ 個能階的「份量」，$|c_n|^2$ 是量到能量 $E_n$ 的機率。
+  \item \textbf{動量分布}（第 3 章波包的討論）：一個波包可以看成許多平面波 $\ee^{\ii kx}$ 的疊加，
+        每個平面波對應一個動量 $p = \hbar k$。知道每個動量成分的振幅，同樣完全決定了這個態。
+\end{enumerate}
+
+這三種寫法描述的是\textbf{同一個}物理狀態，只是用了不同的「座標」。
+就像同一個地點可以用「經緯度」描述，也可以用「某某路幾號」描述：地點本身不會因為換了描述方式而改變。
+
+\begin{simplebox}[白話版：向量本身 vs.\ 向量的分量]
+第 6 章說過：同一支箭頭（向量），在不同的座標軸（基底）下會有不同的分量數字，但箭頭本身沒有變。
+量子態也是一樣：
+\begin{itemize}
+  \item 「量子態」是那支\textbf{箭頭本身}；
+  \item $\psi(x)$、$c_n$、動量振幅，都是這支箭頭在\textbf{不同基底}下的\textbf{分量}。
+\end{itemize}
+本章要學的狄拉克符號，就是一種\textbf{直接談論箭頭本身}、不必先選座標的寫法。
+等到需要計算時，再挑一組最方便的基底，把箭頭「翻譯」成一串數字。
+\end{simplebox}
+
+\subsection{沒有波函數的量子態：光的偏振}
+
+更重要的是，有些量子性質\textbf{根本不能}寫成位置 $x$ 的函數。最容易想像的例子是光的\kw{偏振}{polarization}。
+
+\paragraph{偏振是什麼？}第 1 章提過：光是電磁波，它的電場會朝某個方向來回振動，這個振動方向就叫偏振。
+如果光沿著紙面向外（朝你的眼睛）前進，電場就在紙面上振動：
+可以是水平方向（記作 H，\textit{horizontal}）、垂直方向（V，\textit{vertical}），
+也可以是任何傾斜的方向，例如 $45^\circ$ 對角線方向（D，\textit{diagonal}）。
+
+\paragraph{偏振片。}\kw{偏振片}{polarizer}是一種只讓「某個方向的振動」通過的濾片，這個方向稱為偏振片的\kw{透射軸}{transmission axis}。
+偏光太陽眼鏡、手機與電腦的液晶螢幕、3D 電影眼鏡裡都有偏振片。
+
+\paragraph{古典的馬呂斯定律。}讓偏振方向與透射軸夾角為 $\theta$ 的光通過偏振片。
+古典電磁學的想法是：把電場（一支箭頭）分解成「沿透射軸」與「垂直透射軸」兩個分量，
+只有沿透射軸的分量 $E_0\cos\theta$ 能通過。光的強度正比於電場振幅的平方（第 1 章說過波的能量正比於振幅平方），所以
+\begin{equation}\label{eq:c7-malus}
+  I = I_0 \cos^2\theta .
+\end{equation}
+\begin{symlist}
+I_0 & 射入偏振片之前的光強度（每秒每平方公尺通過的能量，單位 $\si{W.m^{-2}}$） \\
+I & 穿過偏振片之後的光強度，單位同上 \\
+\theta & 光的偏振方向與偏振片透射軸之間的夾角 \\
+\cos\theta & 電場在透射軸方向上的分量佔原本振幅的比例（投影） \\
+\end{symlist}
+這稱為\kw{馬呂斯定律}{Malus's law}，1809 年由法國工程師馬呂斯發現。
+例如 $\theta = 60^\circ$ 時，$\cos^2 60^\circ = \left(\frac{1}{2}\right)^2 = \frac{1}{4}$，只有四分之一的光通過。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}
+    % polarizer axis
+    \draw[qmgray, line width=5pt, opacity=0.35] (-2.4,0) -- (2.4,0);
+    \node[qmgray, anchor=west] at (2.5,0) {偏振片透射軸};
+    \draw[->, very thick, qmblue] (0,0) -- (55:2.3) node[above right] {電場 $\vec{E}$（振幅 $E_0$）};
+    \draw[dashed, qmblue!60] (55:2.3) -- ({2.3*cos(55)},0);
+    \draw[->, very thick, qmorange] (0,0) -- ({2.3*cos(55)},0);
+    \node[qmorange, anchor=north] at ({1.15*cos(55)},-0.12) {$E_0\cos\theta$};
+    \draw[qmteal] (0.8,0) arc (0:55:0.8);
+    \node[qmteal] at (27:1.1) {$\theta$};
+    \node[anchor=north, align=center] at (0,-1.1) {\textbf{(a) 古典圖像}\\電場只剩投影部分通過\\強度 $\propto (E_0\cos\theta)^2$};
+  \end{scope}
+  \begin{scope}[xshift=8.6cm]
+    \draw[qmgray, line width=5pt, opacity=0.35] (-2.4,0) -- (2.4,0);
+    \draw[->, very thick, qmblue] (0,0) -- (55:2.0) node[above right] {$\ket{\psi}$（長度 1）};
+    \draw[dashed, qmblue!60] (55:2.0) -- ({2.0*cos(55)},0);
+    \draw[->, very thick, qmorange] (0,0) -- ({2.0*cos(55)},0);
+    \node[qmorange, anchor=north] at ({1.0*cos(55)},-0.12) {投影 $\cos\theta$};
+    \draw[qmteal] (0.7,0) arc (0:55:0.7);
+    \node[qmteal] at (27:0.95) {$\theta$};
+    \node[anchor=north, align=center] at (0,-1.1) {\textbf{(b) 單一光子}\\通過的\textbf{機率} $=$ 投影長度的平方\\$P = \cos^2\theta$};
+  \end{scope}
+\end{tikzpicture}
+\caption{偏振片與投影。(a) 古典電磁波：電場向量只有沿透射軸的分量能通過。
+(b) 單一光子：光子不能「部分通過」，它要嘛整顆通過、要嘛被吸收；通過的機率等於態向量投影長度的平方。
+這張圖就是本章「機率 $=$ 投影長度的平方」這條規則的原型。}
+\label{fig:c7-polarizer}
+\end{figure}
+
+\paragraph{一次只來一顆光子會怎樣？}現在把光調得非常暗，暗到一次只有一顆光子射向偏振片。
+第 1 章說過：光子是不可分割的，偵測器要嘛「喀」一聲收到一整顆光子，要嘛什麼都沒收到——不存在「$\frac{1}{4}$ 顆光子」。
+那麼 $\cos^2\theta$ 這個比例要怎麼出現？實驗的答案是：
+\begin{center}
+\fbox{\parbox{0.85\linewidth}{\centering 每顆光子\textbf{要嘛整顆通過、要嘛整顆被吸收}；\\
+通過的\textbf{機率}是 $\cos^2\theta$。送出很多顆光子之後，通過的比例就趨近 $\cos^2\theta$，重現古典的馬呂斯定律。}}
+\end{center}
+
+這個小小的實驗已經包含了本章的全部核心觀念：
+\begin{itemize}
+  \item 光子的偏振狀態可以用一支\textbf{長度為 1 的箭頭}（向量）表示；
+  \item 偏振片是一種「測量」：它問的是「你是沿透射軸，還是垂直透射軸？」只有兩個可能的答案；
+  \item 得到「沿透射軸」這個答案的機率，等於箭頭在透射軸上\textbf{投影長度的平方}；
+  \item 通過之後，光子的偏振\textbf{變成}沿著透射軸——這就是第 3 章說過的「測量造成塌縮」。
+\end{itemize}
+
+注意偏振這個性質\textbf{完全沒有}「在位置 $x$ 的振幅」這種意思。它只有兩個「方向」（H 與 V），
+任何偏振態都是這兩者的組合。所以它的量子態不是一個函數 $\psi(x)$，而是一個\textbf{二維向量}。
+描述這種態，波函數語言不夠用；我們需要直接談「向量」的語言。
+
+\conceptcard{量子態}{quantum state}
+{一個物理系統「所有能知道的資訊」的總和。在量子力學中，它用一個（複數）\textbf{向量}表示，
+ 稱為\kw{態向量}{state vector}。這個向量的長度規定為 1，它在不同方向上的投影決定了各種測量結果的機率。}
+{單一光子的偏振態：水平偏振是 $\cSevenCol{1}{0}$，垂直偏振是 $\cSevenCol{0}{1}$，
+ $45^\circ$ 偏振是 $\frac{1}{\sqrt{2}}\cSevenCol{1}{1}$。
+ 無限位能井中的電子：它的態可以寫成一串係數 $(c_1, c_2, c_3, \ldots)$，是一個「無限多維」的向量。}
+{量子密碼（例如 BB84 協定）用單一光子的偏振態傳送金鑰；量子電腦的每個量子位元就是一個二維態向量；
+ 偏光顯微鏡、液晶螢幕的原理，都可以用偏振向量的投影來理解。}
+{量子態就像一份\textbf{還沒開獎的彩券}：上面寫的不是「你中了什麼」，而是「開獎時各種結果的機會各是多少」。
+ 開獎（測量）之後，只會出現一個結果，而且彩券本身也改變了。
+ （這個比喻只抓住「機率」這一面；量子態還有彩券沒有的「相位」與干涉，後面會看到。）}
+
+\subsection{三片偏振片的驚奇}
+
+用一個經典的桌上實驗，看看「測量會改變態」有多麼違反直覺。
+
+\begin{enumerate}
+  \item 讓一般的（未偏振）光通過一片\textbf{水平}偏振片：大約一半的光通過，通過後的光全部是水平偏振。
+  \item 再讓它通過一片\textbf{垂直}偏振片：水平與垂直夾角 $90^\circ$，$\cos^2 90^\circ = 0$，\textbf{完全沒有光}通過。
+  \item 現在在兩片之間\textbf{插入}第三片 $45^\circ$ 的偏振片。直覺會說：多加一道濾網，光只會更少，應該還是全黑吧？
+\end{enumerate}
+
+實驗結果卻是：\textbf{光又出現了！}計算如下：
+水平偏振的光子通過 $45^\circ$ 片的機率是 $\cos^2 45^\circ = \frac{1}{2}$，通過之後它變成 $45^\circ$ 偏振；
+接著通過垂直片的機率是 $\cos^2 45^\circ = \frac{1}{2}$。所以通過第一片的光子中，有
+\begin{equation}\label{eq:c7-three-pol}
+  P = \cos^2 45^\circ \times \cos^2 45^\circ = \frac{1}{2}\times\frac{1}{2} = \frac{1}{4}
+\end{equation}
+\begin{symlist}
+P & 已經通過第一片（水平）偏振片的光子，接著連續通過 $45^\circ$ 片與垂直片的機率 \\
+\cos^2 45^\circ & 偏振方向與透射軸夾 $45^\circ$ 時，單次通過的機率，等於 $\frac{1}{2}$ \\
+\end{symlist}
+能夠通過最後一片。若以最初的未偏振光為準，還要再乘上第一片的 $\frac{1}{2}$，總共 $\frac{1}{8}$ 的光出現在最後。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \tikzset{pol/.style={draw=qmgray, fill=qmgray!15, thick, minimum width=0.35cm, minimum height=1.8cm}}
+  % row 1
+  \begin{scope}
+    \node[anchor=east] at (-0.3,0) {光源};
+    \draw[->, thick, qmorange] (-0.2,0) -- (1.2,0);
+    \node[pol] (a) at (1.5,0) {};
+    \draw[qmblue, very thick] (1.25,-1.25) -- (1.75,-1.25);
+    \node[below] at (1.5,-1.3) {水平};
+    \draw[->, thick, qmorange] (1.8,0) -- (4.6,0);
+    \node[above] at (3.2,0.05) {$\frac{1}{2}$ 通過};
+    \node[pol] (b) at (4.9,0) {};
+    \draw[qmblue, very thick] (4.9,-1.0) -- (4.9,-1.5);
+    \node[below] at (4.9,-1.55) {垂直};
+    \draw[->, thick, qmorange!30, dashed] (5.2,0) -- (7.0,0);
+    \node[above] at (6.1,0.05) {$0$};
+    \node[anchor=west, align=left] at (7.2,0) {\textbf{兩片（互相垂直）}\\完全黑暗};
+  \end{scope}
+  % row 2
+  \begin{scope}[yshift=-3.6cm]
+    \node[anchor=east] at (-0.3,0) {光源};
+    \draw[->, thick, qmorange] (-0.2,0) -- (1.2,0);
+    \node[pol] at (1.5,0) {};
+    \draw[qmblue, very thick] (1.25,-1.25) -- (1.75,-1.25);
+    \node[below] at (1.5,-1.3) {水平};
+    \draw[->, thick, qmorange] (1.8,0) -- (3.0,0);
+    \node[above] at (2.4,0.05) {$\frac{1}{2}$};
+    \node[pol] at (3.3,0) {};
+    \draw[qmblue, very thick] (3.1,-1.45) -- (3.5,-1.05);
+    \node[below] at (3.3,-1.5) {$45^\circ$};
+    \draw[->, thick, qmorange] (3.6,0) -- (4.6,0);
+    \node[above] at (4.1,0.05) {$\frac{1}{4}$};
+    \node[pol] at (4.9,0) {};
+    \draw[qmblue, very thick] (4.9,-1.0) -- (4.9,-1.5);
+    \node[below] at (4.9,-1.55) {垂直};
+    \draw[->, thick, qmorange] (5.2,0) -- (7.0,0);
+    \node[above] at (6.1,0.05) {$\frac{1}{8}$};
+    \node[anchor=west, align=left] at (7.2,0) {\textbf{中間插入 $45^\circ$ 片}\\光反而出現了！};
+  \end{scope}
+\end{tikzpicture}
+\caption{三片偏振片實驗。箭頭上方的數字是「相對於光源」的光強度比例。
+中間多插一片偏振片，原本全黑的出口反而有 $\frac{1}{8}$ 的光。原因是：每次測量都會\textbf{把光子的偏振態改成}該偏振片的方向。}
+\label{fig:c7-three-polarizers}
+\end{figure}
+
+\begin{keyidea}[小心一個常見的誤解]
+很多人以為偏振片像篩子：「本來就是垂直偏振的光子被挑出來」。如果是這樣，插入第三片只會讓光更少，
+不可能讓出口從全黑變亮。三片偏振片實驗證明：\textbf{偏振片不只是「挑選」，它還會「改變」光子的狀態。}
+通過 $45^\circ$ 片的光子，已經忘記自己曾經是水平偏振的；它現在「重新」有 $\frac{1}{2}$ 的機會通過垂直片。
+量子力學的測量公設（\S\ref{sec:c7-postulates}）會把這件事寫成精確的規則。
+\end{keyidea}
+
+\subsection{本章要建立的對照表}
+
+偏振的例子告訴我們，量子力學的核心結構是\textbf{線性代數}。第 6 章最後預告過的對照表，本章會逐條建立：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+物理 & 數學 & 偏振的例子 \\
+\midrule
+量子態 & 長度為 1 的複數向量 $\ket{\psi}$ & 光子的偏振方向 \\
+可以測量的物理量 & 厄米矩陣（算符）$\op{A}$ & 「是否通過某方向的偏振片」 \\
+可能的測量結果 & $\op{A}$ 的本徵值 & 「通過」或「不通過」 \\
+測量後的態 & 對應的本徵向量 & 沿透射軸或垂直透射軸 \\
+各結果的機率 & 投影長度的平方 $|\braket{a}{\psi}|^2$ & $\cos^2\theta$、$\sin^2\theta$ \\
+時間演化 & 由哈密頓算符 $\op{H}$ 決定 & 光通過波片時偏振旋轉 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{physmeaning}[物理意義：為什麼形式體系如此重要？]
+\textbf{1. 它把量子力學「統一」起來。}電子在原子裡的運動、光子的偏振、原子核的自旋、超導電路中的電流……
+這些系統看起來天差地遠，但它們的量子描述\textbf{遵守同一組規則}。學會形式體系，就等於同時學會了所有這些系統的共同語言。
+
+\textbf{2. 它是量子科技的「程式語言」。}量子電腦的設計者幾乎從不寫下 $\psi(x)$；他們寫的是 $\ket{0}$、$\ket{1}$、
+$2\times 2$ 的矩陣，以及它們的乘積。本章學的，正是這套語言。
+
+\textbf{3. 接近與違背的例子。}
+\begin{itemize}
+  \item \textbf{很適合}用這套形式描述：只有少數幾個可能狀態的系統（偏振、自旋、兩個能階的原子、量子位元）。
+  \item \textbf{看起來不太需要}的情況：一顆棒球。它的量子態也是向量，但量子效應被平均掉，牛頓力學就夠了（見 \S\ref{sec:c7-time}）。
+\end{itemize}
+\end{physmeaning}
+
+\begin{history}[兩種量子力學，其實是同一種]
+1925 年，海森堡、玻恩與約旦用一種奇怪的「數字表格」（後來才知道就是矩陣）建立了\kw{矩陣力學}{matrix mechanics}；
+1926 年，薛丁格用波動方程建立了\kw{波動力學}{wave mechanics}。兩者看起來完全不同，卻給出相同的預測。
+薛丁格本人很快證明兩者在數學上等價。1930 年，英國物理學家\kw{狄拉克}{Paul Dirac}出版《量子力學原理》，
+用一套簡潔的符號把兩者統一為「向量空間中的態與算符」；1932 年，數學家馮紐曼\en{John von Neumann}再用嚴格的數學（希爾伯特空間）
+把它奠定下來。本章的內容，基本上就是這兩位的工作。
+\end{history}
+
+\begin{think}
+一顆光子的偏振方向與某偏振片透射軸夾 $30^\circ$。(1) 它通過的機率是多少？(2) 如果通過了，通過後它的偏振方向是什麼？
+(3) 若緊接著再通過一片同方向的偏振片，通過的機率是多少？\\
+\textit{答案：}(1) $\cos^2 30^\circ = \frac{3}{4}$；(2) 沿透射軸；(3) 1。\textbf{緊接著重複同一個測量，會得到相同的結果}。
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{狄拉克符號}
+\label{sec:c7-dirac}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節說：量子態是一個向量。本節要回答：\textbf{要怎麼「寫」這個向量，才能不依賴於任何特定的座標？}
+狄拉克發明了一套非常精簡的符號，今天所有量子物理學家都用它。
+我們會一邊介紹符號，一邊把它翻譯成第 6 章熟悉的行向量、列向量與矩陣。
+\end{bridge}
+
+\subsection{ket：態向量}
+
+\begin{definition}[ket]
+一個量子態記作 $\ket{\psi}$，讀作「ket psi」，稱為\kw{右矢}{ket}（或 ket 向量）。
+直線 $|$ 與角括號 $\rangle$ 只是一個「容器」，裡面的 $\psi$ 是這個態的\textbf{名字}（標籤）。
+名字可以隨意取：$\ket{\psi}$、$\ket{H}$、$\ket{\uparrow}$、$\ket{0}$、$\ket{E_1}$、甚至 $\ket{\text{活貓}}$ 都可以。
+\end{definition}
+
+$\ket{\psi}$ 代表那支「箭頭本身」。一旦選定一組基底，它就可以寫成一個\textbf{行向量}（一直行的數字）。
+以光子偏振為例，選水平 $\ket{H}$、垂直 $\ket{V}$ 為基底：
+\begin{equation}\label{eq:c7-HV}
+  \ket{H} = \cSevenCol{1}{0}, \qquad \ket{V} = \cSevenCol{0}{1} .
+\end{equation}
+\begin{symlist}
+\ket{H} & 水平偏振態；上方分量是「水平方向的振幅」，下方分量是「垂直方向的振幅」 \\
+\ket{V} & 垂直偏振態 \\
+\cSevenCol{a}{b} & 行向量：一直行排成的兩個數字，第 6 章的寫法 \\
+\end{symlist}
+任何偏振態都是這兩者的\kw{線性組合}{linear combination}（乘上係數後相加）：
+\begin{equation}\label{eq:c7-general-pol}
+  \ket{\psi} = \alpha\ket{H} + \beta\ket{V} = \alpha\cSevenCol{1}{0} + \beta\cSevenCol{0}{1} = \cSevenCol{\alpha}{\beta}.
+\end{equation}
+\begin{symlist}
+\ket{\psi} & 一個任意的偏振態 \\
+\alpha & $\ket{\psi}$ 在水平方向的分量，一般是\textbf{複數}（第 2 章） \\
+\beta & $\ket{\psi}$ 在垂直方向的分量，一般是複數 \\
+\end{symlist}
+
+幾個常用的偏振態：
+\begin{equation}\label{eq:c7-DAR}
+  \ket{D} = \frac{1}{\sqrt{2}}\cSevenCol{1}{1}, \quad
+  \ket{A} = \frac{1}{\sqrt{2}}\cSevenCol{1}{-1}, \quad
+  \ket{R} = \frac{1}{\sqrt{2}}\cSevenCol{1}{\ii}, \quad
+  \ket{L} = \frac{1}{\sqrt{2}}\cSevenCol{1}{-\ii}.
+\end{equation}
+\begin{symlist}
+\ket{D} & 對角（\textit{diagonal}）$+45^\circ$ 偏振：水平與垂直分量一樣大、步調相同 \\
+\ket{A} & 反對角（\textit{anti-diagonal}）$-45^\circ$ 偏振：水平與垂直分量一樣大、步調相反 \\
+\ket{R} & 右旋圓偏振（\textit{right circular}）：垂直分量乘了 $\ii$，也就是落後（或超前）四分之一週期，電場末端畫圓 \\
+\ket{L} & 左旋圓偏振（\textit{left circular}）：垂直分量乘了 $-\ii$，電場末端往反方向畫圓 \\
+\frac{1}{\sqrt{2}} & 讓向量長度等於 1 的\textbf{歸一化因子}（見 \S7.2.4） \\
+\ii & 虛數單位，$\ii^2 = -1$（第 2 章） \\
+\end{symlist}
+
+\paragraph{複數分量代表什麼？}第 2 章說過，複數 $\ee^{\ii\varphi} = \cos\varphi + \ii\sin\varphi$ 可以代表一個「相位」（波的步調）。
+$\ii = \ee^{\ii\frac{\pi}{2}}$ 就是「相位差 $90^\circ$」，也就是差四分之一個週期。
+所以 $\ket{R}$ 的意思是：水平與垂直方向的電場一樣大，但垂直方向比水平方向差了四分之一週期。
+兩個互相垂直、差四分之一週期的振動合成起來，電場向量的末端會畫一個圓——這就是圓偏振。
+\textbf{複數分量不是數學遊戲，它記錄了「步調」這個真實的物理資訊。}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}
+    \draw[->] (-0.3,0) -- (3.1,0) node[right] {$\ket{H}$ 方向};
+    \draw[->] (0,-0.3) -- (0,3.1) node[above] {$\ket{V}$ 方向};
+    \draw[->, very thick, qmblue] (0,0) -- (1.6,2.4) node[above right] {$\ket{\psi}=\cSevenCol{\alpha}{\beta}$};
+    \draw[dashed, qmgray] (1.6,2.4) -- (1.6,0) node[below] {$\alpha$};
+    \draw[dashed, qmgray] (1.6,2.4) -- (0,2.4) node[left] {$\beta$};
+    \draw[->, thick, qmorange] (0,0) -- (1,0);
+    \draw[->, thick, qmorange] (0,0) -- (0,1);
+    \node[qmorange, anchor=north] at (0.5,-0.05) {$\ket{H}$};
+    \node[qmorange, anchor=east] at (-0.05,0.5) {$\ket{V}$};
+    \node[anchor=north, align=center] at (1.4,-0.9) {\textbf{(a) ket 是一支箭頭}\\分量 $\alpha$、$\beta$ 是它在\\基底方向上的「份量」};
+  \end{scope}
+  \begin{scope}[xshift=7.2cm]
+    \draw[->] (-2.4,0) -- (2.4,0) node[right] {H};
+    \draw[->] (0,-2.2) -- (0,2.4) node[above] {V};
+    \draw[->, very thick, qmblue] (0,0) -- (45:1.9) node[above right] {$\ket{D}$};
+    \draw[->, very thick, qmteal] (0,0) -- (-45:1.9) node[below right] {$\ket{A}$};
+    \draw[->, very thick, qmorange] (0,0) -- (1.9,0);
+    \node[qmorange, anchor=south] at (1.4,0.03) {$\ket{H}$};
+    \draw[->, very thick, qmpurple] (0,0) -- (0,1.9);
+    \node[qmpurple, anchor=east] at (-0.03,1.4) {$\ket{V}$};
+    \draw[qmred, thick, ->] (-1.25,0) arc (180:450:0.55 and 0.55);
+    \node[qmred, anchor=east] at (-1.85,-0.8) {圓偏振 $\ket{R}$};
+    \node[anchor=north, align=center] at (0,-2.4) {\textbf{(b) 幾種偏振態}\\（圓偏振無法畫成單一實數箭頭，\\它的電場末端會隨時間繞圈）};
+  \end{scope}
+\end{tikzpicture}
+\caption{(a) ket $\ket{\psi}$ 是一支箭頭，選定基底 $\ket{H}$、$\ket{V}$ 後，就有兩個分量 $\alpha$、$\beta$。
+(b) 常見的偏振態。$\ket{D}$ 與 $\ket{A}$ 互相垂直，$\ket{H}$ 與 $\ket{V}$ 也互相垂直。}
+\label{fig:c7-ket-arrow}
+\end{figure}
+
+\subsection{bra：「量尺」}
+
+\begin{definition}[bra]
+每個 ket $\ket{\phi}$ 都有一個搭配的\kw{左矢}{bra} $\bra{\phi}$，讀作「bra phi」。
+在選定的基底下，$\bra{\phi}$ 是 $\ket{\phi}$ 的\kw{共軛轉置}{conjugate transpose}：
+把行向量\textbf{轉成列}（一橫列），並把每個分量\textbf{取複數共軛}（$\ii \to -\ii$）：
+\begin{equation}\label{eq:c7-bra}
+  \ket{\phi} = \cSevenCol{a}{b} \quad\Longrightarrow\quad \bra{\phi} = \cSevenRow{a^*}{b^*}.
+\end{equation}
+\begin{symlist}
+a,\ b & $\ket{\phi}$ 的兩個分量（複數） \\
+a^* & $a$ 的\textbf{複數共軛}：若 $a = x + \ii y$，則 $a^* = x - \ii y$（第 2 章） \\
+\cSevenRow{a^*}{b^*} & 列向量：一橫列排成的數字 \\
+\end{symlist}
+\end{definition}
+
+例如 $\ket{R} = \frac{1}{\sqrt{2}}\cSevenCol{1}{\ii}$，則 $\bra{R} = \frac{1}{\sqrt{2}}\cSevenRow{1}{-\ii}$。
+注意 $\ii$ 變成了 $-\ii$。對於分量全是實數的態（例如 $\ket{H}$、$\ket{D}$），bra 就只是把行轉成列。
+
+\paragraph{為什麼要取共軛？}第 6 章已經講過理由：為了讓「向量和自己的內積」一定是\textbf{非負實數}，才能當作「長度的平方」。
+例如 $\ket{R}$，若不取共軛，$1\cdot 1 + \ii\cdot\ii = 1 - 1 = 0$，一個明明不是零的向量「長度」竟然是 0，顯然不合理；
+取共軛之後 $1\cdot 1 + (-\ii)\cdot\ii = 1 + 1 = 2$，再乘上 $\left(\frac{1}{\sqrt{2}}\right)^2$ 得到 1，正是我們要的長度平方。
+
+\subsection{bra 碰 ket：內積}
+
+bra 寫在左邊、ket 寫在右邊，兩者「合起來」就變成一個完整的角括號 $\braket{\phi}{\psi}$。
+這正是狄拉克取名的笑話：英文的角括號是 \textit{bracket}，拆成 \textit{bra} 和 \textit{ket} 兩半。
+
+\begin{definition}[內積（狄拉克寫法）]
+$\bra{\phi}$ 與 $\ket{\psi}$ 相乘，得到一個\textbf{複數}，稱為兩者的\kw{內積}{inner product}：
+\begin{equation}\label{eq:c7-inner}
+  \braket{\phi}{\psi}
+  = \cSevenRow{\phi_1^*}{\phi_2^*}\cSevenCol{\psi_1}{\psi_2}
+  = \phi_1^*\psi_1 + \phi_2^*\psi_2 .
+\end{equation}
+\begin{symlist}
+\braket{\phi}{\psi} & $\ket{\phi}$ 與 $\ket{\psi}$ 的內積，讀作「bra phi ket psi」或「phi 和 psi 的內積」，一個複數（沒有單位） \\
+\phi_1, \phi_2 & $\ket{\phi}$ 在基底下的兩個分量 \\
+\psi_1, \psi_2 & $\ket{\psi}$ 在基底下的兩個分量 \\
+\phi_1^* & $\phi_1$ 的複數共軛（因為 bra 已經取過共軛） \\
+\end{symlist}
+計算方法就是第 6 章的「列向量乘行向量」：對應分量相乘再相加。
+\end{definition}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \node[draw=qmblue, fill=qmblue!8, rounded corners, minimum width=2.6cm, minimum height=1.3cm, align=center] (m) at (0,0) {量尺 $\bra{\phi}$\\（bra）};
+  \node[draw=qmteal, fill=qmteal!8, rounded corners, align=center, minimum height=1cm] (in) at (-4.6,0) {箭頭 $\ket{\psi}$\\（ket）};
+  \node[draw=qmorange, fill=qmorange!8, rounded corners, align=center, minimum height=1cm] (out) at (4.8,0) {一個複數\\$\braket{\phi}{\psi}$};
+  \draw[->, very thick] (in) -- node[above] {放進去} (m);
+  \draw[->, very thick] (m) -- node[above] {讀出} (out);
+\end{tikzpicture}
+\caption{bra 是「量尺」、ket 是「被量的箭頭」、內積是「讀數」。bra 就像一把沿著 $\ket{\phi}$ 方向的量尺：把任何 ket 放上去，它就讀出一個數字，告訴你這個 ket「有多少成分落在 $\ket{\phi}$ 的方向上」。}
+\label{fig:c7-bra-machine}
+\end{figure}
+
+\paragraph{內積的三個重要性質。}
+\begin{enumerate}
+  \item \textbf{交換順序會取共軛：}$\braket{\psi}{\phi} = \braket{\phi}{\psi}^*$。
+        （因為 $\psi_1^*\phi_1 + \psi_2^*\phi_2$ 正好是 $\phi_1^*\psi_1 + \phi_2^*\psi_2$ 的共軛。）
+  \item \textbf{自己和自己的內積是長度的平方：}$\braket{\psi}{\psi} = |\psi_1|^2 + |\psi_2|^2 \ge 0$，
+        只有零向量才等於 0。
+  \item \textbf{對 ket 是線性的：}$\bra{\phi}\big(a\ket{\psi} + b\ket{\chi}\big) = a\braket{\phi}{\psi} + b\braket{\phi}{\chi}$。
+        （這只是矩陣乘法的分配律。）
+\end{enumerate}
+
+\begin{example}[計算幾個內積]
+用式~\eqref{eq:c7-HV} 與式~\eqref{eq:c7-DAR} 的態，計算：
+(1) $\braket{H}{D}$；(2) $\braket{D}{A}$；(3) $\braket{R}{L}$；(4) $\braket{D}{R}$ 與 $|\braket{D}{R}|^2$。
+\begin{solution}
+每一題都是「bra 取共軛轉置成列，再乘 ket 的行」。
+\begin{enumerate}
+  \item $\braket{H}{D} = \cSevenRow{1}{0}\frac{1}{\sqrt{2}}\cSevenCol{1}{1} = \frac{1}{\sqrt{2}}(1\cdot 1 + 0\cdot 1) = \frac{1}{\sqrt{2}} \approx 0.707$。
+        幾何意義：$\ket{D}$ 和 $\ket{H}$ 夾 $45^\circ$，投影是 $\cos 45^\circ = \frac{1}{\sqrt{2}}$。
+  \item $\braket{D}{A} = \frac{1}{\sqrt{2}}\cSevenRow{1}{1}\frac{1}{\sqrt{2}}\cSevenCol{1}{-1} = \frac{1}{2}(1 - 1) = 0$。
+        內積為 0 表示兩者\textbf{正交}（互相垂直），正如圖~\ref{fig:c7-ket-arrow}(b)。
+  \item $\bra{R} = \frac{1}{\sqrt{2}}\cSevenRow{1}{-\ii}$，所以
+        $\braket{R}{L} = \frac{1}{2}\left(1\cdot 1 + (-\ii)(-\ii)\right) = \frac{1}{2}(1 + \ii^2) = \frac{1}{2}(1 - 1) = 0$。
+        右旋與左旋圓偏振也互相正交。
+  \item $\braket{D}{R} = \frac{1}{2}\left(1\cdot 1 + 1\cdot\ii\right) = \frac{1 + \ii}{2}$。
+        它的絕對值平方是 $\left|\frac{1+\ii}{2}\right|^2 = \frac{(1+\ii)(1-\ii)}{4} = \frac{1 - \ii^2}{4} = \frac{2}{4} = \frac{1}{2}$。
+\end{enumerate}
+\end{solution}
+\end{example}
+
+第 (4) 小題的意義是：讓一顆右旋圓偏振的光子射向 $45^\circ$ 的偏振片，它通過的機率是 $\frac{1}{2}$。
+內積本身是複數 $\frac{1+\ii}{2}$，但\textbf{機率是它的絕對值平方}，一定是 0 到 1 之間的實數。這是本章最重要的一條規則的預演。
+
+\subsection{歸一化與正交歸一基底}
+
+\paragraph{歸一化。}因為機率的總和必須是 1，量子態的長度規定為 1：
+\begin{equation}\label{eq:c7-norm}
+  \braket{\psi}{\psi} = |\psi_1|^2 + |\psi_2|^2 = 1 .
+\end{equation}
+\begin{symlist}
+\braket{\psi}{\psi} & $\ket{\psi}$ 和自己的內積，也就是長度的平方 \\
+|\psi_1|^2 & 第一個分量的絕對值平方，$|z|^2 = zz^*$（第 2 章） \\
+\end{symlist}
+滿足這個條件的態稱為\kw{歸一化}{normalized}的態。這和第 3 章波函數的歸一化 $\int|\psi|^2\,\dd x = 1$ 是同一件事：
+把「對所有位置積分」換成「對所有分量相加」而已。
+
+\begin{example}[把一個態歸一化]
+把 $\ket{\chi} = \cSevenCol{1}{2\ii}$ 歸一化。
+\begin{solution}
+先算長度平方：$\braket{\chi}{\chi} = |1|^2 + |2\ii|^2 = 1 + 4 = 5$。
+（注意 $|2\ii|^2 = (2\ii)(-2\ii) = -4\ii^2 = 4$，不是 $(2\ii)^2 = -4$。）
+長度是 $\sqrt{5}$，所以把每個分量除以 $\sqrt{5}$：
+$\ket{\chi}_{\text{歸一化}} = \frac{1}{\sqrt{5}}\cSevenCol{1}{2\ii}$。
+檢查：$\frac{1}{5}(1 + 4) = 1$。\quad 意義：若沿 $\ket{H}$、$\ket{V}$ 測量，得到 H 的機率是 $\frac{1}{5}$，得到 V 的機率是 $\frac{4}{5}$。
+\end{solution}
+\end{example}
+
+\paragraph{整體相位不重要。}把一個態乘上一個絕對值為 1 的複數 $\ee^{\ii\gamma}$（例如 $-1$ 或 $\ii$），
+長度不變，而且下面會看到，所有機率 $|\braket{a}{\psi}|^2$ 都不變。
+因此 $\ket{\psi}$ 和 $\ee^{\ii\gamma}\ket{\psi}$ 描述\textbf{同一個}物理狀態，$\ee^{\ii\gamma}$ 稱為\kw{整體相位}{global phase}。
+但要小心：\textbf{分量之間的相對相位非常重要}——$\ket{D}$ 和 $\ket{A}$ 只差在第二個分量的正負號，卻是互相垂直的兩個態！
+
+\paragraph{正交歸一基底。}一組基底如果每個向量長度都是 1、而且兩兩互相垂直，就稱為\kw{正交歸一基底}{orthonormal basis}。
+用狄拉克符號寫成
+\begin{equation}\label{eq:c7-orthonormal}
+  \braket{m}{n} = \delta_{mn} =
+  \begin{cases} 1, & m = n \\ 0, & m \ne n \end{cases}
+\end{equation}
+\begin{symlist}
+\ket{m},\ \ket{n} & 基底中的第 $m$ 個與第 $n$ 個向量（$m$、$n$ 是編號 1, 2, \ldots） \\
+\delta_{mn} & \kw{克羅內克 δ}{Kronecker delta}：兩個編號相同時等於 1，不同時等於 0。它只是「是否同一個」的簡寫 \\
+\end{symlist}
+例如 $\{\ket{H}, \ket{V}\}$、$\{\ket{D}, \ket{A}\}$、$\{\ket{R}, \ket{L}\}$ 都是正交歸一基底。
+第 5 章無限位能井的定態 $\{\psi_1, \psi_2, \psi_3, \ldots\}$ 也是（第 5、6 章證明過它們正交）。
+
+\subsection{展開係數：$c_n = \braket{n}{\psi}$}
+
+任何態都可以用一組正交歸一基底展開：
+\begin{equation}\label{eq:c7-expand}
+  \ket{\psi} = \sum_n c_n \ket{n} = c_1\ket{1} + c_2\ket{2} + \cdots
+\end{equation}
+\begin{symlist}
+c_n & 展開係數：$\ket{\psi}$ 在第 $n$ 個基底方向上的分量（複數） \\
+\sum_n & 對所有基底編號 $n$ 相加 \\
+\end{symlist}
+問題是：已知 $\ket{\psi}$，怎麼求 $c_n$？技巧是\textbf{用 $\bra{m}$ 去乘兩邊}：
+\[
+  \braket{m}{\psi} = \sum_n c_n \braket{m}{n} = \sum_n c_n \delta_{mn} = c_m .
+\]
+\begin{symlist}
+\braket{m}{\psi} & 用第 $m$ 個基底的 bra 去「量」$\ket{\psi}$ 得到的讀數 \\
+\sum_n c_n\delta_{mn} & 因為 $\delta_{mn}$ 只有在 $n=m$ 時不是 0，整個和只剩下 $n = m$ 那一項 $c_m$ \\
+\end{symlist}
+第一步用了內積的線性（把 $\bra{m}$ 分配進每一項），第二步用了正交歸一 $\braket{m}{n} = \delta_{mn}$，
+第三步是「$\delta$ 把和篩到只剩一項」。結論：
+\begin{equation}\label{eq:c7-cn}
+  \boxed{\,c_n = \braket{n}{\psi}\,}
+\end{equation}
+\begin{symlist}
+c_n & $\ket{\psi}$ 在基底向量 $\ket{n}$ 方向上的分量 \\
+\braket{n}{\psi} & $\ket{n}$ 與 $\ket{\psi}$ 的內積，也就是 $\ket{\psi}$ 在 $\ket{n}$ 方向上的「投影」 \\
+\end{symlist}
+這和第 6 章「分量 $=$ 與基底向量的內積」完全一樣；也和第 4、5 章用 $c_n = \int\psi_n^*(x)\psi(x)\,\dd x$ 求係數是同一件事。
+
+\begin{example}[同一個態，兩組基底]
+態 $\ket{\psi} = \frac{1}{5}\cSevenCol{3}{4}$（在 H、V 基底下）。求它在 $\{\ket{D}, \ket{A}\}$ 基底下的展開。
+\begin{solution}
+用式~\eqref{eq:c7-cn}：
+\[
+  \begin{gathered}
+  c_D = \braket{D}{\psi} = \frac{1}{\sqrt{2}}\cdot\frac{1}{5}(3 + 4) = \frac{7}{5\sqrt{2}} \approx 0.990, \\
+  c_A = \braket{A}{\psi} = \frac{1}{\sqrt{2}}\cdot\frac{1}{5}(3 - 4) = -\frac{1}{5\sqrt{2}} \approx -0.141 .
+  \end{gathered}
+\]
+\begin{symlist}
+c_D & $\ket{\psi}$ 在 $\ket{D}$ 方向上的分量 \\
+c_A & $\ket{\psi}$ 在 $\ket{A}$ 方向上的分量 \\
+\end{symlist}
+所以 $\ket{\psi} = \frac{7}{5\sqrt{2}}\ket{D} - \frac{1}{5\sqrt{2}}\ket{A}$。
+檢查長度：$|c_D|^2 + |c_A|^2 = \frac{49}{50} + \frac{1}{50} = 1$ \checkmark。
+在 H、V 基底中分量是 $(0.6, 0.8)$，在 D、A 基底中是 $(0.990, -0.141)$：\textbf{數字完全不同，但箭頭是同一支。}
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=1.05]
+  \begin{scope}
+    \draw[->, qmgray] (-0.4,0) -- (3.4,0) node[right] {$\ket{H}$};
+    \draw[->, qmgray] (0,-0.4) -- (0,3.4) node[above] {$\ket{V}$};
+    \draw[->, very thick, qmblue] (0,0) -- (1.8,2.4);
+    \node[qmblue, anchor=south west] at (1.8,2.4) {$\ket{\psi}$};
+    \draw[dashed, qmorange] (1.8,2.4) -- (1.8,0);
+    \draw[dashed, qmorange] (1.8,2.4) -- (0,2.4);
+    \node[qmorange, anchor=north] at (1.8,-0.05) {$0.6$};
+    \node[qmorange, anchor=east] at (-0.05,2.4) {$0.8$};
+    \node[anchor=north, align=center] at (1.5,-0.8) {\textbf{H、V 基底}\\分量 $(0.6,\ 0.8)$};
+  \end{scope}
+  \begin{scope}[xshift=7.5cm]
+    \draw[->, qmgray] (0,0) -- (45:3.4) node[above right] {$\ket{D}$};
+    \draw[->, qmgray] (0,0) -- (-45:1.6) node[below right] {$\ket{A}$};
+    \draw[qmgray!50] (0,0) -- (225:0.4);
+    \draw[qmgray!50] (0,0) -- (135:0.8);
+    \draw[->, very thick, qmblue] (0,0) -- (1.8,2.4);
+    \node[qmblue, anchor=south east] at (1.8,2.4) {$\ket{\psi}$};
+    % projection onto D: 0.99*(0.707,0.707)*3 scale? coordinates in same scale: psi=(1.8,2.4) = 3*(0.6,0.8)
+    \draw[dashed, qmorange] (1.8,2.4) -- (2.1,2.1);
+    \fill[qmorange] (2.1,2.1) circle (1.6pt);
+    \node[qmorange, anchor=north west] at (2.1,2.05) {$0.990$};
+    \draw[dashed, qmteal] (1.8,2.4) -- (-0.3,0.3);
+    \fill[qmteal] (-0.3,0.3) circle (1.6pt);
+    \node[qmteal, anchor=east] at (-0.35,0.3) {$-0.141$};
+    \node[anchor=north, align=center] at (0.8,-1.6) {\textbf{D、A 基底}\\分量 $(0.990,\ -0.141)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{同一個態 $\ket{\psi}$（藍色箭頭）在兩組基底下的分量。左：投影到 H、V 軸；右：投影到斜 $45^\circ$ 的 D、A 軸。
+箭頭本身沒變，只是「量它的尺」換了方向。（圖中箭頭長度放大 3 倍以便閱讀。）}
+\label{fig:c7-two-bases}
+\end{figure}
+
+\subsection{外積、投影算符與完備性}
+
+bra 寫在左、ket 寫在右得到一個\textbf{數}（內積）；反過來，ket 寫在左、bra 寫在右，會得到一個\textbf{矩陣}，稱為\kw{外積}{outer product}：
+\begin{equation}\label{eq:c7-outer}
+  \ket{\psi}\bra{\phi} = \cSevenCol{\psi_1}{\psi_2}\cSevenRow{\phi_1^*}{\phi_2^*}
+  = \cSevenMat{\psi_1\phi_1^*}{\psi_1\phi_2^*}{\psi_2\phi_1^*}{\psi_2\phi_2^*}.
+\end{equation}
+\begin{symlist}
+\ket{\psi}\bra{\phi} & $\ket{\psi}$ 與 $\ket{\phi}$ 的外積：一個 $2\times 2$ 矩陣 \\
+\psi_i\phi_j^* & 矩陣第 $i$ 列第 $j$ 行的元素：$\ket{\psi}$ 的第 $i$ 個分量乘上 $\ket{\phi}$ 第 $j$ 個分量的共軛 \\
+\end{symlist}
+（「$2\times 1$ 的行」乘「$1\times 2$ 的列」，依矩陣乘法規則得到 $2\times 2$ 的矩陣。）
+
+\paragraph{投影算符。}最重要的外積是 $\ket{n}\bra{n}$（同一個長度為 1 的向量）。把它作用在任意態上：
+\begin{equation}\label{eq:c7-projector}
+  \big(\ket{n}\bra{n}\big)\ket{\psi} = \ket{n}\big(\braket{n}{\psi}\big) = c_n\ket{n}.
+\end{equation}
+\begin{symlist}
+\ket{n}\bra{n} & 投影到 $\ket{n}$ 方向的\kw{投影算符}{projection operator}，常記作 $\op{P}_n$ \\
+c_n = \braket{n}{\psi} & $\ket{\psi}$ 在 $\ket{n}$ 方向上的分量（式~\eqref{eq:c7-cn}） \\
+\end{symlist}
+它把 $\ket{\psi}$ 裡「沿 $\ket{n}$ 的部分」留下，其餘全部丟掉——正是\textbf{投影}。
+例如 $\ket{H}\bra{H} = \cSevenCol{1}{0}\cSevenRow{1}{0} = \cSevenMat{1}{0}{0}{0}$，
+作用在 $\cSevenCol{\alpha}{\beta}$ 上得到 $\cSevenCol{\alpha}{0}$：只留下水平分量。這正是水平偏振片對\textbf{電場}做的事！
+
+\paragraph{完備性關係。}把所有基底方向的投影加起來，應該把整個向量「拼回來」：
+\begin{equation}\label{eq:c7-completeness}
+  \sum_n \ket{n}\bra{n} = \op{1} .
+\end{equation}
+\begin{symlist}
+\sum_n \ket{n}\bra{n} & 所有基底方向投影算符的總和 \\
+\op{1} & \kw{單位算符}{identity operator}：作用在任何向量上都不改變它，在 $2\times 2$ 時就是單位矩陣 $\cSevenMat{1}{0}{0}{1}$ \\
+\end{symlist}
+這稱為\kw{完備性關係}{completeness relation}。驗證 D、A 基底：
+\[
+  \ket{D}\bra{D} + \ket{A}\bra{A}
+  = \frac{1}{2}\cSevenMat{1}{1}{1}{1} + \frac{1}{2}\cSevenMat{1}{-1}{-1}{1}
+  = \cSevenMat{1}{0}{0}{1} \checkmark
+\]
+\begin{symlist}
+\ket{D}\bra{D} & $\frac{1}{\sqrt 2}\cSevenCol{1}{1}$ 乘 $\frac{1}{\sqrt 2}\cSevenRow{1}{1}$，四個元素都是 $\frac{1}{2}$ \\
+\ket{A}\bra{A} & 同理，但非對角元素因 $1\times(-1)$ 而變成 $-\frac{1}{2}$ \\
+\end{symlist}
+
+\begin{simplebox}[白話版：「插入 1」的技巧]
+完備性關係看起來平凡（「全部加起來等於 1」），卻是量子力學計算中最常用的工具。
+因為乘上 1 不改變任何東西，我們可以在任何兩個符號之間「偷偷插入」$\sum_n \ket{n}\bra{n}$：
+\[
+  \ket{\psi} = \op{1}\ket{\psi} = \sum_n \ket{n}\braket{n}{\psi} = \sum_n c_n\ket{n}.
+\]
+\begin{symlist}
+\op{1} & 單位算符，這裡換成 $\sum_n\ket{n}\bra{n}$ \\
+c_n = \braket{n}{\psi} & 同式~\eqref{eq:c7-cn} \\
+\end{symlist}
+一行就重新得到了展開式~\eqref{eq:c7-expand}。狄拉克符號的好處在此：括號自己會「對接」，
+$\ket{n}\bra{n}$ 後面接上 $\ket{\psi}$，$\bra{n}$ 和 $\ket{\psi}$ 自動合成一個數 $\braket{n}{\psi}$。
+你只要照著括號的形狀拼接，就不會算錯。
+\end{simplebox}
+
+\subsection{和波函數的關係：$\psi(x) = \braket{x}{\psi}$}
+
+最後回到最熟悉的波函數。把「位置」也想成一組基底：對每一個位置 $x$，都有一個態 $\ket{x}$，
+代表「粒子\textbf{確定}在 $x$」的狀態。那麼 $\ket{\psi}$ 在這個基底方向上的分量就是
+\begin{equation}\label{eq:c7-psi-x}
+  \psi(x) = \braket{x}{\psi} .
+\end{equation}
+\begin{symlist}
+\ket{x} & 粒子確定位於位置 $x$ 的態（位置本徵態，\S\ref{sec:c7-continuum} 會詳細說明） \\
+\braket{x}{\psi} & $\ket{\psi}$ 在「位置 $x$」這個基底方向上的分量 \\
+\psi(x) & 第 3 章的波函數，單位 $\mathrm{m}^{-\frac{1}{2}}$（因為 $|\psi|^2\,\dd x$ 無單位） \\
+\end{symlist}
+\textbf{波函數就是態向量在位置基底中的「分量」。}差別只在於：位置有無限多個、而且是連續的，
+所以分量不是 $(\psi_1, \psi_2)$ 兩個數，而是每個 $x$ 一個數——也就是一個函數。
+相應地，內積中的「求和」要換成「積分」（第 6 章「函數也是向量」一節）：
+\begin{equation}\label{eq:c7-inner-integral}
+  \braket{\phi}{\psi} = \int_{-\infty}^{\infty} \phi^*(x)\,\psi(x)\,\dd x .
+\end{equation}
+\begin{symlist}
+\phi^*(x) & 波函數 $\phi(x)$ 的複數共軛（對應 bra 要取共軛） \\
+\psi(x) & 波函數 \\
+\int_{-\infty}^{\infty}\cdots\dd x & 對所有位置「相加」，取代有限維時的 $\sum_n$ \\
+\end{symlist}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+ & 第 6 章（向量） & 狄拉克符號 & 波函數（第 3--5 章） \\
+\midrule
+態 & 行向量 $\vec{v}$ & $\ket{\psi}$ & $\psi(x)$ \\
+「量尺」 & 共軛轉置 $\vec{u}^{\dagger}$ & $\bra{\phi}$ & $\phi^*(x)$ \\
+內積 & $\sum_i u_i^* v_i$ & $\braket{\phi}{\psi}$ & $\int \phi^*\psi\,\dd x$ \\
+歸一化 & $\sum_i |v_i|^2 = 1$ & $\braket{\psi}{\psi}=1$ & $\int|\psi|^2\dd x=1$ \\
+正交 & $\sum_i u_i^* v_i = 0$ & $\braket{m}{n}=0$ & $\int\psi_m^*\psi_n\,\dd x = 0$ \\
+展開係數 & $v_i = \vec{e}_i^{\,\dagger}\vec{v}$ & $c_n = \braket{n}{\psi}$ & $c_n = \int\psi_n^*\psi\,\dd x$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+表中 $\dagger$（讀作 dagger，「劍號」）表示共軛轉置，下一節會正式介紹。三欄說的是同一件事，只是記號不同。
+
+\conceptcard{狄拉克符號}{Dirac notation / bra--ket notation}
+{用 $\ket{\psi}$（ket）表示量子態向量本身，用 $\bra{\phi}$（bra）表示它的共軛轉置「量尺」，
+ 兩者合起來 $\braket{\phi}{\psi}$ 是內積（一個複數），反過來 $\ket{\psi}\bra{\phi}$ 是一個矩陣（算符）。
+ 它不必先選定基底，需要計算時再翻譯成數字。}
+{$\ket{D} = \frac{1}{\sqrt{2}}(\ket{H} + \ket{V})$；$\braket{H}{D} = \frac{1}{\sqrt{2}}$；
+ $|\braket{H}{D}|^2 = \frac{1}{2}$ 是 $45^\circ$ 偏振光子通過水平偏振片的機率；
+ 波函數 $\psi(x) = \braket{x}{\psi}$。}
+{幾乎所有量子物理、量子化學、量子資訊的論文與教科書都使用這套符號；
+ 量子電腦的程式（如量子電路）也用 $\ket{0}$、$\ket{1}$ 描述位元狀態。}
+{就像\textbf{音樂}與\textbf{樂譜}：同一首曲子可以寫成五線譜、簡譜或吉他譜（不同基底下的分量），
+ 但曲子本身只有一首（$\ket{\psi}$）。狄拉克符號讓我們直接談「曲子」，需要演奏時再挑一種譜。}
+
+\begin{keyidea}[小心：容易混淆的符號]
+\begin{itemize}
+  \item $\ket{\psi}$ 是\textbf{向量}；$\bra{\psi}$ 是它的共軛轉置（列向量）；$\braket{\phi}{\psi}$ 是\textbf{數}；$\ket{\psi}\bra{\phi}$ 是\textbf{矩陣}。
+        四者完全不同，看括號朝哪邊就知道是哪一種。
+  \item $\ket{\psi}$ 和 $\psi(x)$ 不是同一個東西：前者是抽象的向量，後者是它在位置基底中的分量。
+        就像「台北 101」和「北緯 25.03 度」不是同一個東西。
+  \item $\ket{0}$ 在量子資訊中常代表「位元 0」這個態，\textbf{不是}零向量！零向量寫成 $0$（不加括號）。
+\end{itemize}
+\end{keyidea}
+
+\begin{think}
+(1) 若 $\braket{\phi}{\psi} = 0.3 + 0.4\ii$，$\braket{\psi}{\phi}$ 是多少？(2) $\ket{\psi} = \frac{1}{\sqrt{2}}(\ket{R} + \ket{L})$ 是哪個偏振態？\\
+\textit{答案：}(1) 取共軛：$0.3 - 0.4\ii$。(2) 代入式~\eqref{eq:c7-DAR}：$\frac{1}{\sqrt 2}\cdot\frac{1}{\sqrt 2}\cSevenCol{2}{0} = \cSevenCol{1}{0} = \ket{H}$。
+兩個圓偏振相加，垂直分量的 $\ii$ 與 $-\ii$ 互相抵消，只剩水平偏振。
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{算符與可觀測量}
+\label{sec:c7-operators}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節我們學會了怎麼寫「態」。但物理不只是態，還有\textbf{可以測量的量}：位置、動量、能量、偏振……
+本節要回答：\textbf{在向量語言裡，一個「物理量」應該用什麼數學物件表示？}
+答案是\textbf{算符}（矩陣），而且必須是一種特別的算符——\textbf{厄米算符}。
+\end{bridge}
+
+\subsection{算符：把一個態變成另一個態的「機器」}
+
+\begin{definition}[算符]
+\kw{算符}{operator}是一個規則，它把一個態向量變成另一個態向量：
+\begin{equation}\label{eq:c7-operator}
+  \op{A}\ket{\psi} = \ket{\psi'} .
+\end{equation}
+\begin{symlist}
+\op{A} & 一個算符，頭上的「帽子」$\hat{\ }$ 提醒我們它是算符而不是普通的數 \\
+\ket{\psi} & 輸入的態 \\
+\ket{\psi'} & 輸出的態（一般和 $\ket{\psi}$ 不同，也不一定歸一化） \\
+\end{symlist}
+量子力學中的算符都是\kw{線性算符}{linear operator}：
+$\op{A}\big(a\ket{\psi} + b\ket{\chi}\big) = a\,\op{A}\ket{\psi} + b\,\op{A}\ket{\chi}$，
+也就是「先疊加再作用」和「先作用再疊加」結果相同。
+\end{definition}
+
+在二維的態空間中，線性算符就是一個 $2\times 2$ 矩陣，「作用」就是第 6 章的矩陣乘以行向量。例如
+\begin{equation}\label{eq:c7-A-example}
+  \op{A} = \cSevenMat{1}{2}{2}{1}, \qquad
+  \op{A}\cSevenCol{1}{0} = \cSevenCol{1}{2}, \qquad
+  \op{A}\cSevenCol{1}{1} = \cSevenCol{3}{3} = 3\cSevenCol{1}{1}.
+\end{equation}
+\begin{symlist}
+\op{A} & 本章反覆使用的範例矩陣（它是實對稱矩陣，因此也是厄米矩陣，見 \S7.3.3） \\
+\cSevenCol{1}{0},\ \cSevenCol{1}{1} & 兩個輸入向量 \\
+\end{symlist}
+注意第二個例子：$\cSevenCol{1}{1}$ 被 $\op{A}$ 作用後\textbf{方向不變}，只是長度乘以 3。
+這樣的向量就是第 6 章學過的\textbf{本徵向量}，3 是對應的\textbf{本徵值}。這一點馬上會變得極其重要。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}
+    \node[draw=qmblue, fill=qmblue!8, rounded corners, minimum width=2.2cm, minimum height=1.3cm, align=center] (m) at (0,0) {算符 $\op{A}$};
+    \node[align=center] (in) at (-3.4,0) {$\ket{\psi}$};
+    \node[align=center] (out) at (3.4,0) {$\op{A}\ket{\psi}$};
+    \draw[->, very thick] (in) -- node[above] {輸入態} (m);
+    \draw[->, very thick] (m) -- node[above] {輸出態} (out);
+    \node[anchor=north, align=center] at (0,-1.2) {\textbf{(a) 算符是「態的加工機」}};
+  \end{scope}
+  \begin{scope}[yshift=-5.6cm, xshift=-4.6cm]
+    \draw[->, qmgray] (-0.3,0) -- (3.4,0) node[right] {分量 1};
+    \draw[->, qmgray] (0,-0.3) -- (0,3.0) node[above] {分量 2};
+    \draw[->, very thick, qmblue] (0,0) -- (1.2,0);
+    \node[qmblue, anchor=north] at (1.2,-0.15) {$\cSevenCol{1}{0}$};
+    \draw[->, very thick, qmorange] (0,0) -- (1.2,2.4);
+    \node[qmorange, anchor=west] at (1.35,2.3) {$\op{A}\cSevenCol{1}{0}=\cSevenCol{1}{2}$};
+    \node[anchor=north, align=center] at (1.6,-1.3) {方向\textbf{改變}了\\$\Rightarrow$ 不是本徵向量};
+  \end{scope}
+  \begin{scope}[yshift=-5.6cm, xshift=2.6cm]
+    \draw[->, qmgray] (-0.3,0) -- (3.4,0) node[right] {分量 1};
+    \draw[->, qmgray] (0,-0.3) -- (0,3.0) node[above] {分量 2};
+    \draw[->, line width=3pt, qmorange!60] (0,0) -- (2.6,2.6);
+    \draw[->, very thick, qmblue] (0,0) -- (0.87,0.87);
+    \draw[qmblue] (0.7,0.55) -- (1.5,0.35);
+    \node[qmblue, anchor=west] at (1.5,0.35) {$\cSevenCol{1}{1}$};
+    \node[qmorange, anchor=west] at (2.75,2.4) {$\op{A}\cSevenCol{1}{1}=3\cSevenCol{1}{1}$};
+    \node[anchor=north, align=center] at (1.6,-1.3) {方向\textbf{不變}，只伸長 3 倍\\$\Rightarrow$ 本徵向量，本徵值 3};
+  \end{scope}
+  \node[anchor=north] at (0.4,-8.7) {\textbf{(b) 同一個 $\op{A}$ 作用在兩個不同的向量上}};
+\end{tikzpicture}
+\caption{(a) 算符把一個態變成另一個態。(b) 範例矩陣 $\op{A} = \cSevenMat{1}{2}{2}{1}$：
+一般的向量被它「轉了方向」，只有本徵向量的方向保持不變。}
+\label{fig:c7-operator}
+\end{figure}
+
+\paragraph{前面幾章已經見過的算符。}在波函數的語言裡，算符作用在函數上：
+\begin{itemize}
+  \item \textbf{位置算符} $\op{x}$：把函數乘上 $x$，即 $\op{x}\,\psi(x) = x\,\psi(x)$。
+  \item \textbf{動量算符} $\op{p} = -\ii\hbar\dfrac{\dd}{\dd x}$（第 3 章）：把函數微分後乘上 $-\ii\hbar$。
+        例如作用在平面波上：$\op{p}\,\ee^{\ii kx} = -\ii\hbar\cdot\ii k\,\ee^{\ii kx} = \hbar k\,\ee^{\ii kx}$，平面波是它的本徵函數，本徵值是動量 $\hbar k$。
+  \item \textbf{哈密頓算符} $\op{H} = -\dfrac{\hbar^2}{2m}\dfrac{\dd^2}{\dd x^2} + V(x)$（第 4 章）：動能算符加上位能。
+        時間無關薛丁格方程 $\op{H}\psi = E\psi$ 其實就是一個\textbf{本徵值方程}！
+\end{itemize}
+其中 $\hbar = \frac{h}{2\pi} \approx \SI{1.055e-34}{J.s}$ 是約化普朗克常數，$m$ 是粒子質量，$V(x)$ 是位能。
+微分和「乘上 $x$」都是線性的操作（$\frac{\dd}{\dd x}(af + bg) = a\frac{\dd f}{\dd x} + b\frac{\dd g}{\dd x}$），所以它們都是線性算符。
+在無限多維的函數空間中，它們扮演的角色和 $2\times 2$ 矩陣完全一樣。
+
+\begin{keyidea}[小心：算符作用 $\ne$ 測量]
+初學者常以為「$\op{A}\ket{\psi}$ 就是對 $\ket{\psi}$ 做測量」。\textbf{不是的。}
+$\op{A}\ket{\psi}$ 只是一個數學運算，結果一般甚至不是歸一化的態，也沒有任何機率的意思。
+測量是 \S\ref{sec:c7-postulates} 公設描述的另一件事：它用到 $\op{A}$ 的\textbf{本徵值與本徵向量}，而不是直接用 $\op{A}\ket{\psi}$。
+\end{keyidea}
+
+\subsection{矩陣元素：$A_{mn} = \matel{m}{\op{A}}{n}$}
+
+選定一組正交歸一基底 $\{\ket{1}, \ket{2}\}$ 後，任何算符都可以寫成矩陣。第 $m$ 列、第 $n$ 行的元素是
+\begin{equation}\label{eq:c7-matel}
+  A_{mn} = \matel{m}{\op{A}}{n} .
+\end{equation}
+\begin{symlist}
+A_{mn} & 算符 $\op{A}$ 在這組基底下的矩陣中，第 $m$ 列第 $n$ 行的數 \\
+\matel{m}{\op{A}}{n} & 先讓 $\op{A}$ 作用在 $\ket{n}$ 上，再用 $\bra{m}$ 去量結果，得到一個數；稱為\kw{矩陣元素}{matrix element} \\
+\end{symlist}
+\textbf{為什麼？}把完備性關係 $\sum_m\ket{m}\bra{m} = \op{1}$ 插到 $\op{A}\ket{n}$ 前面：
+\[
+  \op{A}\ket{n} = \sum_m \ket{m}\matel{m}{\op{A}}{n} = \sum_m A_{mn}\ket{m} .
+\]
+\begin{symlist}
+\op{A}\ket{n} & $\op{A}$ 作用在第 $n$ 個基底向量上的結果 \\
+A_{mn} & 這個結果在第 $m$ 個基底方向上的分量 \\
+\end{symlist}
+這說的是：「$\op{A}$ 作用在第 $n$ 個基底向量上，結果的第 $m$ 個分量是 $A_{mn}$」——
+正是第 6 章「矩陣的第 $n$ 行 $=$ 第 $n$ 個基底向量被變換後的樣子」。以範例 $\op{A}$ 驗證：
+$\matel{1}{\op{A}}{2} = \cSevenRow{1}{0}\cSevenMat{1}{2}{2}{1}\cSevenCol{0}{1} = \cSevenRow{1}{0}\cSevenCol{2}{1} = 2$，正是右上角的元素。
+
+同理，任何算符都可以用外積寫成
+\begin{equation}\label{eq:c7-op-outer}
+  \op{A} = \sum_{m,n} A_{mn}\ket{m}\bra{n} .
+\end{equation}
+\begin{symlist}
+\sum_{m,n} & 對 $m$ 和 $n$ 的所有組合相加（$2\times 2$ 時共四項） \\
+\ket{m}\bra{n} & 只有第 $m$ 列第 $n$ 行是 1、其餘是 0 的矩陣 \\
+\end{symlist}
+（這只是說：一個矩陣等於「每個元素乘上它的位置」加起來。）
+
+\subsection{厄米共軛與厄米算符}
+
+\begin{definition}[厄米共軛（dagger）]
+算符 $\op{A}$ 的\kw{厄米共軛}{Hermitian conjugate}記作 $\op{A}^\dagger$（讀作「A dagger」），
+它的矩陣是 $\op{A}$ 的矩陣\textbf{轉置後再取複數共軛}：
+\begin{equation}\label{eq:c7-dagger}
+  \left(A^\dagger\right)_{mn} = \left(A_{nm}\right)^* ,
+  \qquad
+  \cSevenMat{a}{b}{c}{d}^\dagger = \cSevenMat{a^*}{c^*}{b^*}{d^*}.
+\end{equation}
+\begin{symlist}
+A^\dagger & $\op{A}$ 的厄米共軛（也稱為共軛轉置、伴隨） \\
+A_{nm} & 原矩陣第 $n$ 列第 $m$ 行的元素（注意列、行互換了，這就是「轉置」） \\
+a, b, c, d & 一個 $2\times 2$ 矩陣的四個元素 \\
+\end{symlist}
+對 ket 也一樣：$\ket{\psi}^\dagger = \bra{\psi}$。bra 就是 ket 的厄米共軛。
+\end{definition}
+
+它最有用的性質是「可以把算符從 ket 那一側搬到 bra 那一側」：
+\begin{equation}\label{eq:c7-dagger-property}
+  \matel{\phi}{\op{A}}{\psi}^* = \matel{\psi}{\op{A}^\dagger}{\phi} .
+\end{equation}
+\begin{symlist}
+\matel{\phi}{\op{A}}{\psi} & 一個數：$\op{A}\ket{\psi}$ 與 $\ket{\phi}$ 的內積 \\
+{}^* & 取複數共軛 \\
+\op{A}^\dagger & $\op{A}$ 的厄米共軛 \\
+\end{symlist}
+（證明：左邊 $= \left(\sum_{m,n}\phi_m^* A_{mn}\psi_n\right)^* = \sum_{m,n}\psi_n^* A_{mn}^*\phi_m = \sum_{m,n}\psi_n^*(A^\dagger)_{nm}\phi_m$ $=$ 右邊。）
+
+\begin{definition}[厄米算符]
+如果 $\op{A}^\dagger = \op{A}$，就稱 $\op{A}$ 為\kw{厄米算符}{Hermitian operator}（矩陣時稱厄米矩陣）。
+換句話說，$A_{mn} = A_{nm}^*$：\textbf{對角線上的元素必須是實數，對角線兩側互相對稱的元素互為共軛。}
+\end{definition}
+
+\begin{example}[判斷是否為厄米矩陣]
+下列哪些是厄米矩陣？
+\[
+  \op{A} = \cSevenMat{1}{2}{2}{1}, \quad
+  \op{B} = \cSevenMat{2}{\ii}{-\ii}{2}, \quad
+  \op{C} = \cSevenMat{0}{1}{0}{0}, \quad
+  \op{D} = \cSevenMat{\ii}{0}{0}{1}.
+\]
+\begin{symlist}
+\op{A},\op{B},\op{C},\op{D} & 四個待檢查的 $2\times 2$ 矩陣 \\
+\ii & 虛數單位 \\
+\end{symlist}
+\begin{solution}
+逐一做「轉置再共軛」，看看是否變回自己。
+\begin{itemize}
+  \item $\op{A}$：實數且對稱，轉置不變、共軛也不變 $\Rightarrow$ \textbf{厄米}。
+  \item $\op{B}$：轉置得 $\cSevenMat{2}{-\ii}{\ii}{2}$，再共軛得 $\cSevenMat{2}{\ii}{-\ii}{2} = \op{B}$ $\Rightarrow$ \textbf{厄米}。
+        右上 $\ii$ 與左下 $-\ii$ 互為共軛，正符合規則。
+  \item $\op{C}$：轉置得 $\cSevenMat{0}{0}{1}{0} \ne \op{C}$ $\Rightarrow$ \textbf{不是}厄米。
+  \item $\op{D}$：對角線上有 $\ii$，共軛後變 $-\ii$ $\Rightarrow$ \textbf{不是}厄米（對角元素必須是實數）。
+\end{itemize}
+\end{solution}
+\end{example}
+
+\paragraph{三個特別重要的厄米矩陣。}下面三個矩陣在量子力學中無所不在，稱為\kw{泡利矩陣}{Pauli matrices}：
+\begin{equation}\label{eq:c7-pauli}
+  \sigma_x = \cSevenMat{0}{1}{1}{0}, \qquad
+  \sigma_y = \cSevenMat{0}{-\ii}{\ii}{0}, \qquad
+  \sigma_z = \cSevenMat{1}{0}{0}{-1}.
+\end{equation}
+\begin{symlist}
+\sigma_x,\sigma_y,\sigma_z & 泡利矩陣（$\sigma$ 是希臘字母 sigma），以奧地利物理學家包立（Wolfgang Pauli）命名；三個都是厄米矩陣 \\
+\end{symlist}
+你可以自己檢查它們都是厄米的。它們的本徵值都是 $+1$ 與 $-1$。在光子偏振的語言中：
+$\sigma_z$ 代表「水平（$+1$）還是垂直（$-1$）？」這個測量；$\sigma_x$ 代表「$+45^\circ$（$+1$）還是 $-45^\circ$（$-1$）？」；
+$\sigma_y$ 代表「右旋（$+1$）還是左旋（$-1$）圓偏振？」。第 11 章會看到，同樣三個矩陣（乘上 $\frac{\hbar}{2}$）描述電子的自旋。
+
+\subsection{厄米算符的兩個關鍵性質}
+
+第 6 章證明過：\textbf{厄米矩陣的本徵值都是實數，而且對應不同本徵值的本徵向量互相正交。}
+用狄拉克符號重新證明一次，你會發現它只要兩行。
+
+\begin{mathnote}[證明：厄米算符的本徵值是實數、本徵向量互相正交]
+設 $\op{A}\ket{a} = a\ket{a}$、$\op{A}\ket{b} = b\ket{b}$，且 $\op{A}^\dagger = \op{A}$。
+
+\textbf{(1) 本徵值是實數。}用 $\bra{a}$ 乘第一式：$\matel{a}{\op{A}}{a} = a\braket{a}{a}$。
+對兩邊取共軛，並用式~\eqref{eq:c7-dagger-property} 與 $\op{A}^\dagger = \op{A}$：
+\[
+  \matel{a}{\op{A}}{a}^* = \matel{a}{\op{A}^\dagger}{a} = \matel{a}{\op{A}}{a},
+  \qquad\text{所以}\quad a^*\braket{a}{a} = a\braket{a}{a}.
+\]
+\begin{symlist}
+\ket{a} & $\op{A}$ 的本徵向量（不是零向量） \\
+a & 對應的本徵值 \\
+\braket{a}{a} & $\ket{a}$ 長度的平方，是正的實數 \\
+\end{symlist}
+因為 $\braket{a}{a} > 0$，可以約掉，得到 $a^* = a$：$a$ 是實數。
+
+\textbf{(2) 不同本徵值的本徵向量正交。}計算 $\matel{b}{\op{A}}{a}$ 兩種方式：讓 $\op{A}$ 向右作用在 $\ket{a}$ 上得 $a\braket{b}{a}$；
+讓 $\op{A}$ 向左作用在 $\bra{b}$ 上（厄米算符可以這樣做，因為 $\bra{b}\op{A} = (\op{A}\ket{b})^\dagger = b\bra{b}$，$b$ 是實數）得 $b\braket{b}{a}$。兩者相等：
+\[
+  (a - b)\braket{b}{a} = 0 .
+\]
+\begin{symlist}
+b & 另一個本徵值，假設 $b \ne a$ \\
+\braket{b}{a} & 兩個本徵向量的內積 \\
+\end{symlist}
+既然 $a \ne b$，只能 $\braket{b}{a} = 0$：兩個本徵向量正交。\hfill$\square$
+\end{mathnote}
+
+\paragraph{這兩個性質為什麼剛好是物理需要的？}
+\begin{itemize}
+  \item \textbf{測量結果必須是實數。}儀表板上的指針不會指向「$3 + 2\ii$ 公尺」。本徵值是實數，正好可以當作測量讀數。
+  \item \textbf{不同的測量結果必須「完全可分辨」。}如果一次測量得到 $a$，緊接著再測一次，不可能得到另一個值 $b$。
+        本徵向量互相正交（投影為 0）正好保證了這件事（見 \S\ref{sec:c7-postulates} 的機率規則）。
+  \item \textbf{本徵向量構成一組完整的基底。}（對有限維的厄米矩陣，這是線性代數的定理，稱為\kw{譜定理}{spectral theorem}。）
+        因此任何態都能用本徵向量展開——任何態都「知道」自己在每個可能結果上的份量。
+\end{itemize}
+
+\subsection{完整例題：求本徵值與本徵向量}
+
+\begin{example}[範例矩陣 $\op{A}$ 的本徵值與本徵向量]\label{ex:c7-eigA}
+求 $\op{A} = \cSevenMat{1}{2}{2}{1}$ 的本徵值與歸一化的本徵向量。
+\begin{solution}
+\textbf{第一步：寫出特徵方程。}（第 6 章）本徵值方程 $\op{A}\vec{v} = \lambda\vec{v}$ 可以改寫成 $(\op{A} - \lambda\op{1})\vec{v} = 0$。
+要有非零解，矩陣 $\op{A} - \lambda\op{1}$ 的行列式必須是 0：
+\[
+  \det\cSevenMat{1-\lambda}{2}{2}{1-\lambda} = (1-\lambda)^2 - 4 = 0 .
+\]
+\begin{symlist}
+\lambda & 待求的本徵值（希臘字母 lambda） \\
+\det & 行列式；$2\times 2$ 時 $\det\cSevenMat{a}{b}{c}{d} = ad - bc$ \\
+\end{symlist}
+\textbf{第二步：解方程。}$(1-\lambda)^2 = 4 \Rightarrow 1 - \lambda = \pm 2 \Rightarrow \lambda = -1$ 或 $\lambda = 3$。兩個都是實數，符合厄米矩陣的性質。
+
+\textbf{第三步：求 $\lambda = 3$ 的本徵向量。}設 $\vec{v} = \cSevenCol{x}{y}$，代入 $(\op{A} - 3)\vec{v} = 0$：
+第一列給出 $-2x + 2y = 0$，即 $y = x$。取 $x = 1$ 得 $\cSevenCol{1}{1}$，長度 $\sqrt{2}$，歸一化後
+$\ket{a_{+}} = \frac{1}{\sqrt{2}}\cSevenCol{1}{1}$。
+
+\textbf{第四步：求 $\lambda = -1$ 的本徵向量。}$(\op{A} + 1)\vec{v} = 0$ 的第一列：$2x + 2y = 0$，即 $y = -x$。
+歸一化後 $\ket{a_{-}} = \frac{1}{\sqrt{2}}\cSevenCol{1}{-1}$。
+
+\textbf{第五步：檢查。}$\op{A}\ket{a_-} = \frac{1}{\sqrt{2}}\cSevenCol{1-2}{2-1} = \frac{1}{\sqrt 2}\cSevenCol{-1}{1} = -\ket{a_-}$ \checkmark；
+$\braket{a_+}{a_-} = \frac{1}{2}(1 - 1) = 0$，兩者正交 \checkmark。
+\end{solution}
+\end{example}
+
+如果把基底想成偏振，$\ket{a_+}$ 就是 $\ket{D}$、$\ket{a_-}$ 就是 $\ket{A}$。我們會在 \S\ref{sec:c7-postulates} 用這個例子示範所有公設。
+
+\begin{example}[含複數的厄米矩陣]
+求 $\op{B} = \cSevenMat{2}{\ii}{-\ii}{2}$ 的本徵值與本徵向量。
+\begin{solution}
+特徵方程：$\det\cSevenMat{2-\lambda}{\ii}{-\ii}{2-\lambda} = (2-\lambda)^2 - (\ii)(-\ii) = (2-\lambda)^2 - 1 = 0$。
+（注意 $\ii\cdot(-\ii) = -\ii^2 = 1$。）所以 $2 - \lambda = \pm 1$，$\lambda = 1$ 或 $3$。
+
+$\lambda = 3$：第一列 $(2-3)x + \ii y = 0 \Rightarrow y = \frac{x}{\ii} = -\ii x$。取 $x = 1$：$\frac{1}{\sqrt 2}\cSevenCol{1}{-\ii}$。
+
+$\lambda = 1$：第一列 $(2-1)x + \ii y = 0 \Rightarrow y = -\frac{x}{\ii} = \ii x$。歸一化：$\frac{1}{\sqrt 2}\cSevenCol{1}{\ii}$。
+
+檢查正交：$\frac{1}{2}\cSevenRow{1}{\ii}\cSevenCol{1}{\ii} = \frac{1}{2}(1 + \ii\cdot\ii) = \frac{1}{2}(1-1) = 0$ \checkmark。
+（第一個向量的 bra 要取共軛：$\cSevenRow{1}{-\ii}^* = \cSevenRow{1}{\ii}$。）
+矩陣裡有複數，本徵值卻仍是實數——這正是厄米性的保證。這兩個本徵向量恰好是圓偏振 $\ket{L}$ 與 $\ket{R}$。
+\end{solution}
+\end{example}
+
+\subsection{譜分解：一個可觀測量 $=$ 「結果」加上「對應的態」}
+
+厄米算符還可以用它的本徵值與本徵向量完全「重建」出來：
+\begin{equation}\label{eq:c7-spectral}
+  \op{A} = \sum_n a_n \ket{a_n}\bra{a_n} .
+\end{equation}
+\begin{symlist}
+a_n & $\op{A}$ 的第 $n$ 個本徵值（實數） \\
+\ket{a_n} & 對應的歸一化本徵向量 \\
+\ket{a_n}\bra{a_n} & 投影到 $\ket{a_n}$ 方向的投影算符 \\
+\end{symlist}
+這稱為\kw{譜分解}{spectral decomposition}（本徵值的集合稱為算符的\kw{譜}{spectrum}，名稱來自原子光譜：
+第 1 章的氫原子光譜線，正是能量算符本徵值之間的差）。
+\textbf{證明：}在 $\op{A}$ 後面插入 $\op{1} = \sum_n\ket{a_n}\bra{a_n}$，得 $\op{A} = \sum_n\op{A}\ket{a_n}\bra{a_n} = \sum_n a_n\ket{a_n}\bra{a_n}$。
+
+驗證範例 $\op{A}$：
+\[
+  3\cdot\frac{1}{2}\cSevenMat{1}{1}{1}{1} + (-1)\cdot\frac{1}{2}\cSevenMat{1}{-1}{-1}{1}
+  = \frac{1}{2}\cSevenMat{3-1}{3+1}{3+1}{3-1} = \cSevenMat{1}{2}{2}{1} \checkmark
+\]
+\begin{symlist}
+3,\ -1 & $\op{A}$ 的兩個本徵值 \\
+\frac{1}{2}\cSevenMat{1}{1}{1}{1} & $\ket{a_+}\bra{a_+}$（投影到 $\ket{a_+}$ 方向） \\
+\frac{1}{2}\cSevenMat{1}{-1}{-1}{1} & $\ket{a_-}\bra{a_-}$ \\
+\end{symlist}
+
+\begin{simplebox}[白話版：可觀測量就是一份「菜單」]
+譜分解告訴我們：一個可觀測量其實只包含兩種資訊——
+\begin{enumerate}
+  \item 可能得到哪些\textbf{數值}（本徵值 $a_n$）：像菜單上的價格；
+  \item 每個數值對應哪個\textbf{態}（本徵向量 $\ket{a_n}$）：像每道菜。
+\end{enumerate}
+「測量」就是讓量子態從菜單上「點一道菜」：只能點菜單上有的（只會量到本徵值），
+而點到哪一道，由態在那道菜方向上的投影決定（下一節的機率規則）。
+\end{simplebox}
+
+\begin{mathnote}[（選讀）為什麼動量算符 $\op{p}$ 是厄米的？]
+在函數空間中，厄米的意思是：對任意兩個（在無窮遠處趨近 0 的）波函數，
+$\int\phi^*\,(\op{p}\psi)\,\dd x = \int(\op{p}\phi)^*\,\psi\,\dd x$。這要用到\kw{分部積分}{integration by parts}：
+由乘積的微分規則 $\frac{\dd}{\dd x}(fg) = \frac{\dd f}{\dd x}g + f\frac{\dd g}{\dd x}$，兩邊積分得
+\[
+  \int_{-\infty}^{\infty} f\,\frac{\dd g}{\dd x}\,\dd x = \Big[fg\Big]_{-\infty}^{\infty} - \int_{-\infty}^{\infty}\frac{\dd f}{\dd x}\,g\,\dd x .
+\]
+\begin{symlist}
+f, g & 任意兩個可微函數 \\
+\Big[fg\Big]_{-\infty}^{\infty} & $fg$ 在 $+\infty$ 的值減去在 $-\infty$ 的值；對可歸一化的波函數，兩端都是 0 \\
+\end{symlist}
+取 $f = \phi^*$、$g = \psi$：
+\[
+  \int\phi^*\left(-\ii\hbar\frac{\dd\psi}{\dd x}\right)\dd x
+  = -\ii\hbar\left(0 - \int\frac{\dd\phi^*}{\dd x}\psi\,\dd x\right)
+  = \int\left(-\ii\hbar\frac{\dd\phi}{\dd x}\right)^{\!*}\psi\,\dd x .
+\]
+\begin{symlist}
+-\ii\hbar\frac{\dd}{\dd x} & 動量算符 $\op{p}$ \\
+\left(-\ii\hbar\frac{\dd\phi}{\dd x}\right)^{*} & $= \ii\hbar\frac{\dd\phi^*}{\dd x}$：取共軛時 $-\ii$ 變成 $+\ii$ \\
+\end{symlist}
+最後一步：$\left(-\ii\hbar\frac{\dd\phi}{\dd x}\right)^* = +\ii\hbar\frac{\dd\phi^*}{\dd x}$，正好等於中間式子的 $+\ii\hbar\int\frac{\dd\phi^*}{\dd x}\psi\,\dd x$。
+所以 $\op{p}$ 是厄米的。\textbf{注意那個 $\ii$ 不可少}：單純的 $\frac{\dd}{\dd x}$ 經過分部積分會多出一個負號，\textbf{不是}厄米的；
+乘上 $-\ii$ 之後，取共軛產生的另一個負號剛好把它抵消。這就是動量算符裡必須有 $\ii$ 的深層原因。
+\end{mathnote}
+
+\conceptcard{厄米算符（可觀測量）}{Hermitian operator / observable}
+{滿足 $\op{A}^\dagger = \op{A}$ 的算符。量子力學規定：每一個可以測量的物理量（稱為\kw{可觀測量}{observable}）都對應一個厄米算符。
+ 它的本徵值是實數（可能的測量讀數），本徵向量互相正交並構成基底（對應的「確定態」）。}
+{位置 $\op{x}$、動量 $\op{p} = -\ii\hbar\frac{\dd}{\dd x}$、能量 $\op{H}$；光子偏振的 $\sigma_z = \cSevenMat{1}{0}{0}{-1}$（水平 $+1$、垂直 $-1$）；
+ 範例 $\op{A} = \cSevenMat{1}{2}{2}{1}$，可能的讀數是 3 或 $-1$。}
+{原子的能量算符的本徵值決定光譜線的位置（霓虹燈顏色、雷射波長）；
+ 核磁共振儀讀出的是質子「自旋算符」的本徵值差；量子電腦的「讀出」就是測量 $\sigma_z$。}
+{可觀測量像一台\textbf{只有固定幾個刻度的儀表}：指針只能停在刻度上（本徵值），
+ 每個刻度對應一種「讓指針必定停在這裡」的狀態（本徵態）。}
+
+\begin{think}
+(1) $\sigma_x$ 的本徵值與本徵向量是什麼？(2) 一個厄米矩陣的對角元素可以是 $2 + \ii$ 嗎？\\
+\textit{答案：}(1) 特徵方程 $\lambda^2 - 1 = 0$，本徵值 $\pm 1$；$+1$ 對應 $\frac{1}{\sqrt 2}\cSevenCol{1}{1} = \ket{D}$，$-1$ 對應 $\frac{1}{\sqrt 2}\cSevenCol{1}{-1} = \ket{A}$。
+(2) 不行，厄米矩陣的對角元素 $A_{nn} = A_{nn}^*$，必須是實數。
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{量子力學的公設}
+\label{sec:c7-postulates}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+我們已經有了「態」（向量）和「物理量」（厄米算符）。本節要回答：\textbf{它們之間的遊戲規則是什麼？}
+測量會得到什麼數？機率怎麼算？測量後態會變成什麼？沒人測量時態怎麼隨時間變？
+量子力學用六條\textbf{公設}回答這些問題。整個理論的其餘部分，都是從這六條推出來的。
+\end{bridge}
+
+\subsection{公設是什麼？}
+
+\kw{公設}{postulate}是一個理論的起點：它\textbf{不是}從別的東西推導出來的，而是「先假設它成立」，
+再看它推出的所有結論是否與實驗吻合。就像歐幾里得幾何從「兩點決定一直線」等幾條公設出發，推出所有的幾何定理；
+牛頓力學從三大運動定律出發。第 4 章已經強調過：薛丁格方程也是一個假設，由實驗驗證。
+
+量子力學的公設有好幾種寫法，條數也不盡相同，但內容是一樣的。本講義把它分成六條。
+我們會用同一個例子貫穿全部六條：
+
+\begin{center}
+\fbox{\parbox{0.88\linewidth}{\textbf{貫穿範例：}一個二維的量子系統（例如光子偏振），處在態
+$\ket{\psi} = \frac{1}{5}\cSevenCol{3}{4}$；要測量的物理量是 $\op{A} = \cSevenMat{1}{2}{2}{1}$
+（本徵值 $3$、$-1$，本徵向量 $\ket{a_+} = \frac{1}{\sqrt 2}\cSevenCol{1}{1}$、$\ket{a_-} = \frac{1}{\sqrt 2}\cSevenCol{1}{-1}$，見 \S7.3 的例題「範例矩陣 $\op{A}$ 的本徵值與本徵向量」）。}}
+\end{center}
+
+\subsection{公設一：態}
+
+\begin{definition}[公設一：量子態]
+一個孤立物理系統在某一時刻的狀態，由一個歸一化的（複數）向量 $\ket{\psi}$ 完全描述，$\braket{\psi}{\psi} = 1$。
+所有可能的態向量構成一個複數向量空間，稱為\kw{希爾伯特空間}{Hilbert space}。
+只差一個整體相位 $\ee^{\ii\gamma}$ 的兩個向量代表同一個物理狀態。
+\end{definition}
+
+這條公設有兩個重要推論：
+\begin{itemize}
+  \item \textbf{疊加原理}：如果 $\ket{\psi_1}$ 和 $\ket{\psi_2}$ 都是可能的態，那麼它們的任何線性組合 $\alpha\ket{\psi_1} + \beta\ket{\psi_2}$
+        （歸一化後）也是可能的態。這正是第 1 章雙縫實驗「同時走兩條路」、第 4 章定態疊加的數學根源。
+  \item \textbf{「完全描述」}：態向量包含了關於系統\textbf{所有}能知道的資訊。沒有什麼「隱藏」的額外資訊能讓我們預測得更準。
+        （這一點曾引起愛因斯坦的強烈質疑；第 12 章的貝爾不等式會說明實驗怎麼檢驗它。）
+\end{itemize}
+
+\paragraph{範例。}$\ket{\psi} = \frac{1}{5}\cSevenCol{3}{4}$：$\braket{\psi}{\psi} = \frac{9 + 16}{25} = 1$，已經歸一化 \checkmark。
+
+\paragraph{希爾伯特空間是什麼？}名稱聽起來嚇人，但對我們而言，它就是「所有可能態向量組成的空間，並且有內積」。
+偏振的希爾伯特空間是二維的；無限位能井中粒子的希爾伯特空間是無限多維的（每個定態 $\psi_n$ 一個方向）。
+名稱來自德國數學家\kw{希爾伯特}{David Hilbert}。
+
+\subsection{公設二：可觀測量}
+
+\begin{definition}[公設二：可觀測量]
+每一個可以測量的物理量 $A$，都對應希爾伯特空間中的一個厄米算符 $\op{A}$。
+\end{definition}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.7cm} >{\raggedright\arraybackslash}p{4.9cm}@{}}
+\toprule
+物理量 & 算符（波函數語言） & 本徵值（可能的測量結果） \\
+\midrule
+位置 & $\op{x}$：乘上 $x$ & 任何實數（連續） \\
+動量 & $\op{p} = -\ii\hbar\dfrac{\dd}{\dd x}$ & 任何實數（連續） \\
+能量 & $\op{H} = -\dfrac{\hbar^2}{2m}\dfrac{\dd^2}{\dd x^2} + V(x)$ & 視位能而定：束縛態是分立的 $E_1, E_2, \ldots$ \\
+偏振（H 或 V） & $\sigma_z = \cSevenMat{1}{0}{0}{-1}$ & $+1$（水平）、$-1$（垂直） \\
+範例量 & $\op{A} = \cSevenMat{1}{2}{2}{1}$ & $3$、$-1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{公設三：可能的測量結果}
+
+\begin{definition}[公設三：測量結果]
+測量物理量 $A$ 時，得到的結果\textbf{一定}是 $\op{A}$ 的某一個本徵值 $a_n$，不可能是別的數。
+\end{definition}
+
+\paragraph{範例。}測量 $\op{A}$，只可能得到 $3$ 或 $-1$。\textbf{永遠不會}得到 $2$、$2.92$ 或 $0$。
+
+\paragraph{量子化的真正來源。}這條公設解釋了「量子力學」名字中的「量子」：
+\begin{itemize}
+  \item 無限位能井的能量只能是 $E_n = \frac{n^2\pi^2\hbar^2}{2mL^2}$（第 5 章），因為那是 $\op{H}$ 的本徵值；
+  \item 氫原子的能量只能是 $-\frac{13.6\ \text{eV}}{n^2}$（第 1 章玻爾模型的結果，第 10 章會用 $\op{H}$ 的本徵值重新得到）；
+  \item 光子偏振只能「通過」或「不通過」，因為那是投影算符的本徵值 1 與 0。
+\end{itemize}
+\textbf{量子化不是額外加上去的規則，而是「測量結果 $=$ 本徵值」加上「某些算符的本徵值是分立的」的必然結果。}
+反過來，位置與動量的本徵值是連續的，所以它們沒有被量子化。
+
+\subsection{公設四：機率（玻恩規則）}
+
+\begin{definition}[公設四：玻恩規則]
+若系統處在態 $\ket{\psi}$，測量 $A$ 得到本徵值 $a_n$ 的機率是
+\begin{equation}\label{eq:c7-born}
+  P(a_n) = \abs{\braket{a_n}{\psi}}^2 = |c_n|^2 .
+\end{equation}
+\begin{symlist}
+P(a_n) & 測量結果為 $a_n$ 的機率，0 到 1 之間的實數 \\
+\ket{a_n} & 本徵值 $a_n$ 對應的歸一化本徵向量 \\
+\braket{a_n}{\psi} & $\ket{\psi}$ 在 $\ket{a_n}$ 方向上的分量（\kw{機率振幅}{probability amplitude}），複數 \\
+c_n & 同一件事的簡寫：把 $\ket{\psi}$ 用 $\op{A}$ 的本徵向量展開 $\ket{\psi} = \sum_n c_n\ket{a_n}$ 時的係數 \\
+\end{symlist}
+（若同一個本徵值 $a$ 對應好幾個互相正交的本徵向量——稱為\kw{簡併}{degenerate}——則把它們各自的 $|c|^2$ 加起來。）
+\end{definition}
+
+\paragraph{機率加起來一定是 1。}
+$\sum_n P(a_n) = \sum_n \braket{\psi}{a_n}\braket{a_n}{\psi} = \bra{\psi}\left(\sum_n\ket{a_n}\bra{a_n}\right)\ket{\psi} = \braket{\psi}{\psi} = 1$。
+這裡用了 $|z|^2 = z^*z$、$\braket{a_n}{\psi}^* = \braket{\psi}{a_n}$，以及完備性關係。
+\textbf{歸一化保證機率守恆}——這就是為什麼公設一要求態的長度為 1。
+
+\paragraph{範例。}
+\[
+  c_+ = \braket{a_+}{\psi} = \frac{1}{\sqrt 2}\cdot\frac{3 + 4}{5} = \frac{7}{5\sqrt 2}, \qquad
+  c_- = \braket{a_-}{\psi} = \frac{1}{\sqrt 2}\cdot\frac{3 - 4}{5} = -\frac{1}{5\sqrt 2} .
+\]
+\begin{symlist}
+c_+ & $\ket{\psi}$ 在本徵值 3 的本徵向量 $\ket{a_+}$ 方向上的振幅 \\
+c_- & $\ket{\psi}$ 在本徵值 $-1$ 的本徵向量 $\ket{a_-}$ 方向上的振幅 \\
+\end{symlist}
+所以
+\[
+  P(3) = |c_+|^2 = \frac{49}{50} = 0.98, \qquad P(-1) = |c_-|^2 = \frac{1}{50} = 0.02 .
+\]
+\begin{symlist}
+P(3) & 測量 $\op{A}$ 得到 3 的機率 \\
+P(-1) & 測量 $\op{A}$ 得到 $-1$ 的機率 \\
+\end{symlist}
+兩者相加是 1 \checkmark。如果準備 1000 個一模一樣的系統，每個都測量一次 $\op{A}$，大約會有 980 次讀到 3、20 次讀到 $-1$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}[scale=1.25]
+    \draw[->, qmgray] (-1.6,0) -- (2.4,0) node[right] {$\ket{1}$};
+    \draw[->, qmgray] (0,-1.4) -- (0,2.4) node[above] {$\ket{2}$};
+    \draw[qmteal, thick] (-1.2,-1.2) -- (2.2,2.2);
+    \node[qmteal, anchor=west] at (2.2,2.2) {$\ket{a_+}$ 軸（結果 $3$）};
+    \draw[qmpurple, thick] (-1.2,1.2) -- (1.3,-1.3);
+    \node[qmpurple, anchor=north west] at (1.3,-1.3) {$\ket{a_-}$ 軸（結果 $-1$）};
+    \draw[->, very thick, qmblue] (0,0) -- (1.2,1.6);
+    \node[qmblue, anchor=south east] at (1.2,1.6) {$\ket{\psi}$};
+    % projection onto a+: (1.2+1.6)/2=1.4 -> (1.4,1.4)
+    \draw[dashed, qmteal] (1.2,1.6) -- (1.4,1.4);
+    \fill[qmteal] (1.4,1.4) circle (1.5pt);
+    % projection onto a-: (1.2-1.6)/2=-0.2 -> (-0.2,0.2)
+    \draw[dashed, qmpurple] (1.2,1.6) -- (-0.2,0.2);
+    \fill[qmpurple] (-0.2,0.2) circle (1.5pt);
+    \draw[decorate, decoration={brace, amplitude=4pt, mirror}, qmteal] (0.08,-0.08) -- (1.48,1.32) node[midway, below right=1pt] {$|c_+| \approx 0.99$};
+    \node[qmpurple, anchor=east] at (-0.28,0.28) {$|c_-| \approx 0.14$};
+    \node[anchor=north, align=center] at (0.4,-1.9) {\textbf{(a) 投影}};
+  \end{scope}
+  \begin{scope}[xshift=8.4cm, yshift=-1.4cm]
+    \draw[->] (0,0) -- (0,4.3) node[above] {機率};
+    \draw (0,0) -- (3.6,0);
+    \foreach \y in {0,1,2,3,4} \draw (0,\y) -- (-0.1,\y) node[left] {\pgfmathparse{\y/4}\pgfmathprintnumber[fixed, precision=2]{\pgfmathresult}};
+    \fill[qmteal!70] (0.5,0) rectangle (1.3,3.92);
+    \fill[qmpurple!70] (2.2,0) rectangle (3.0,0.08);
+    \node[below] at (0.9,0) {$a = 3$};
+    \node[below] at (2.6,0) {$a = -1$};
+    \node[above] at (0.9,3.92) {$0.98$};
+    \node[above] at (2.6,0.1) {$0.02$};
+    \node[anchor=north, align=center] at (1.8,-0.6) {\textbf{(b) 測量結果的機率分布}};
+  \end{scope}
+\end{tikzpicture}
+\caption{玻恩規則的幾何圖像。(a) 把 $\ket{\psi}$ 投影到 $\op{A}$ 的兩個本徵向量方向上，投影長度就是 $|c_\pm|$。
+$\ket{\psi}$ 幾乎沿著 $\ket{a_+}$，所以投影在 $\ket{a_+}$ 上很長、在 $\ket{a_-}$ 上很短。
+(b) 機率 $=$ 投影長度的平方：$0.99^2 \approx 0.98$，$0.14^2 \approx 0.02$。}
+\label{fig:c7-born}
+\end{figure}
+
+\begin{history}[玻恩與「機率」]
+1926 年，德國物理學家\kw{玻恩}{Max Born}在研究碰撞問題時提出：薛丁格的波函數不是「物質的波」，
+它的絕對值平方給出機率。有趣的是，他在論文正文中原本寫的是「正比於 $\psi$」，
+直到校稿時才在註腳中改正為「正比於 $\psi$ 的平方」。玻恩因這個機率詮釋獲得 1954 年諾貝爾物理獎。
+\end{history}
+
+\subsection{公設五：測量後的態（塌縮）}
+
+\begin{definition}[公設五：態的塌縮]
+若測量 $A$ 得到結果 $a_n$，則測量\textbf{剛結束}時，系統的態變成對應的本徵向量：
+\begin{equation}\label{eq:c7-collapse}
+  \ket{\psi} \ \xrightarrow{\ \text{測得 } a_n\ }\ \ket{a_n} .
+\end{equation}
+\begin{symlist}
+\ket{\psi} & 測量前的態 \\
+a_n & 這一次實際得到的測量結果 \\
+\ket{a_n} & 對應 $a_n$ 的本徵向量：測量後系統的態 \\
+\end{symlist}
+（簡併時，則是把 $\ket{\psi}$ 投影到該本徵值的所有本徵向量所張成的子空間上，再重新歸一化。）
+這稱為\kw{波函數塌縮}{wave function collapse}或\kw{投影公設}{projection postulate}。
+\end{definition}
+
+\paragraph{範例。}對 $\ket{\psi} = \frac{1}{5}\cSevenCol{3}{4}$ 測量 $\op{A}$ 並讀到 3，則之後的態是 $\ket{a_+} = \frac{1}{\sqrt 2}\cSevenCol{1}{1}$。
+此時若\textbf{立刻}再量一次 $\op{A}$，得到 3 的機率是 $|\braket{a_+}{a_+}|^2 = 1$：必定再讀到 3。
+這就是 \S\ref{sec:c7-why} 「想一想」中「連續兩片同方向偏振片」的情況。
+
+\paragraph{連續測量兩個不同的量。}如果在量完 $\op{A}$ 之後改量 $\sigma_z$（問「是 $\ket{1}$ 還是 $\ket{2}$？」），
+則從 $\ket{a_+}$ 出發，兩個結果的機率各是 $|\braket{1}{a_+}|^2 = \frac{1}{2}$、$|\braket{2}{a_+}|^2 = \frac{1}{2}$。
+原本 $\ket{\psi}$ 在 $\ket{1}$、$\ket{2}$ 上的機率是 $\frac{9}{25}$、$\frac{16}{25}$，
+但\textbf{中間插入一次 $\op{A}$ 的測量後，這些資訊被抹掉了}。這正是三片偏振片實驗的一般版本。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  st/.style={draw=qmblue, fill=qmblue!6, rounded corners, align=center, minimum height=0.9cm, inner sep=4pt},
+  res/.style={draw=qmorange, fill=qmorange!8, rounded corners, align=center, minimum height=0.8cm, inner sep=3pt},
+  pl/.style={font=\scriptsize, fill=white, inner sep=1.5pt}]
+  \node[st] (psi) at (0,0) {$\ket{\psi} = \frac{1}{5}\cSevenCol{3}{4}$};
+  \node[res] (a3) at (4.6,1.9) {讀到 $3$\\態 $\to \ket{a_+}$};
+  \node[res] (am) at (4.6,-1.9) {讀到 $-1$\\態 $\to \ket{a_-}$};
+  \draw[->, thick] (psi) -- node[pl, sloped, above] {$P = 0.98$} (a3);
+  \draw[->, thick] (psi) -- node[pl, sloped, below] {$P = 0.02$} (am);
+  \node[res, draw=qmteal, fill=qmteal!8] (a31) at (10.3,2.9) {讀到 $+1$\\態 $\to \ket{1}$};
+  \node[res, draw=qmteal, fill=qmteal!8] (a32) at (10.3,0.9) {讀到 $-1$\\態 $\to \ket{2}$};
+  \node[res, draw=qmteal, fill=qmteal!8] (am1) at (10.3,-0.9) {讀到 $+1$\\態 $\to \ket{1}$};
+  \node[res, draw=qmteal, fill=qmteal!8] (am2) at (10.3,-2.9) {讀到 $-1$\\態 $\to \ket{2}$};
+  \draw[->, thick] (a3) -- node[pl, above, sloped] {$\frac{1}{2}$} (a31);
+  \draw[->, thick] (a3) -- node[pl, below, sloped] {$\frac{1}{2}$} (a32);
+  \draw[->, thick] (am) -- node[pl, above, sloped] {$\frac{1}{2}$} (am1);
+  \draw[->, thick] (am) -- node[pl, below, sloped] {$\frac{1}{2}$} (am2);
+  \node[font=\small\bfseries, qmorange] at (4.6,3.6) {第一次：量 $\op{A}$};
+  \node[font=\small\bfseries, qmteal] at (10.3,4.3) {第二次：量 $\sigma_z$};
+\end{tikzpicture}
+\caption{連續測量的「樹狀圖」。每次測量都會讓態分岔：沿著每條路徑，機率相乘。
+第一次量 $\op{A}$ 之後，不論結果是什麼，第二次量 $\sigma_z$ 都是一半一半——
+原本 $\ket{\psi}$ 在 $\ket{1}$、$\ket{2}$ 上 $\frac{9}{25}$ 對 $\frac{16}{25}$ 的比例，已經被第一次測量抹掉了。}
+\label{fig:c7-tree}
+\end{figure}
+
+\begin{keyidea}[小心：「塌縮」的兩個常見誤解]
+\begin{enumerate}
+  \item \textbf{誤解：「測量只是揭露了本來就有的值。」}如果 $\ket{\psi}$ 在測量前「其實」已經是 3 或 $-1$，只是我們不知道，
+        那麼中間插入一次測量不應該改變後續的統計。但圖~\ref{fig:c7-tree} 與三片偏振片實驗都顯示：\textbf{它會改變}。
+        測量不只是「看」，它會\textbf{擾動}系統。
+  \item \textbf{誤解：「塌縮需要人類意識。」}標準量子力學中的「測量」指的是系統與一個巨觀儀器（偵測器、偏振片後面的感光元件）
+        發生不可逆的交互作用，與有沒有人在看無關。至於塌縮「到底」是什麼物理過程，
+        是量子力學的\kw{測量問題}{measurement problem}，目前仍有不同的詮釋（哥本哈根、多世界等，第 3 章簡介過）。
+        本講義保持中立：所有詮釋對實驗結果的預測都一樣。
+\end{enumerate}
+\end{keyidea}
+
+\subsection{公設六：時間演化}
+
+\begin{definition}[公設六：時間演化]
+在兩次測量之間，態向量依照\kw{含時薛丁格方程}{time-dependent Schrödinger equation}連續地變化：
+\begin{equation}\label{eq:c7-tdse-ket}
+  \ii\hbar\,\frac{\dd}{\dd t}\ket{\psi(t)} = \op{H}\ket{\psi(t)} .
+\end{equation}
+\begin{symlist}
+\ket{\psi(t)} & 時刻 $t$ 的態向量 \\
+\frac{\dd}{\dd t}\ket{\psi(t)} & 態向量隨時間的變化率（每個分量各自對 $t$ 微分） \\
+\op{H} & \kw{哈密頓算符}{Hamiltonian}：代表系統總能量的厄米算符 \\
+\ii & 虛數單位 \\
+\hbar & 約化普朗克常數 $\frac{h}{2\pi} \approx \SI{1.055e-34}{J.s}$ \\
+\end{symlist}
+\end{definition}
+
+這就是第 4 章的薛丁格方程，只是寫成了不依賴位置基底的形式。
+用 $\bra{x}$ 去乘兩邊（取位置分量），並用 $\braket{x}{\psi(t)} = \Psi(x,t)$，就變回熟悉的
+$\ii\hbar\frac{\partial\Psi}{\partial t} = -\frac{\hbar^2}{2m}\frac{\partial^2\Psi}{\partial x^2} + V\Psi$。
+在二維系統中，它則是兩個分量的聯立微分方程，\S\ref{sec:c7-time} 與 \S\ref{sec:c7-twolevel} 會詳細求解。
+
+\paragraph{兩種變化。}注意量子力學裡的態有\textbf{兩種完全不同}的變化方式：
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}p{4.8cm}@{}}
+\toprule
+ & 薛丁格演化（公設六） & 測量塌縮（公設五） \\
+\midrule
+何時發生 & 沒有測量時，一直在進行 & 測量的瞬間 \\
+是否可預測 & 完全決定論：知道現在就知道未來 & 隨機：只能預測機率 \\
+是否連續 & 平滑、連續 & 突然跳躍 \\
+是否可逆 & 可逆（可以倒推回過去） & 不可逆（原本的疊加資訊消失） \\
+是否線性 & 線性，保持疊加 & 非線性，挑出一個結果 \\
+\bottomrule
+\end{tabular}
+\end{center}
+量子力學的「隨機性」\textbf{只出現在測量}。沒有測量時，態向量的演化和古典力學一樣是完全決定的——只是被決定的是「機率振幅」，而不是粒子的位置。
+
+\subsection{六條公設總整理}
+
+\begin{keyidea}[量子力學的六條公設]
+\begin{enumerate}
+  \item \textbf{態：}系統由歸一化向量 $\ket{\psi}$ 描述；疊加也是態。
+  \item \textbf{可觀測量：}每個物理量對應一個厄米算符 $\op{A}$。
+  \item \textbf{結果：}測量值只能是 $\op{A}$ 的本徵值 $a_n$。
+  \item \textbf{機率：}得到 $a_n$ 的機率是 $|\braket{a_n}{\psi}|^2$。
+  \item \textbf{塌縮：}測得 $a_n$ 後，態變成 $\ket{a_n}$。
+  \item \textbf{演化：}不測量時，$\ii\hbar\frac{\dd}{\dd t}\ket{\psi} = \op{H}\ket{\psi}$。
+\end{enumerate}
+\end{keyidea}
+
+\begin{simplebox}[白話版：用「擲一顆會變形的骰子」理解六條公設]
+想像一顆奇特的骰子：
+\begin{enumerate}
+  \item 它的「狀態」不是某一面朝上，而是一支指向某方向的箭頭（公設一）；
+  \item 你可以用不同的「問法」去問它（公設二），例如「是奇數還是偶數？」「是大還是小？」；
+  \item 每種問法都只有固定的幾個答案（公設三）；
+  \item 得到每個答案的機會，由箭頭朝那個答案「傾斜多少」決定：傾斜量的平方（公設四）；
+  \item 一旦回答了，箭頭就轉到那個答案的方向，忘記它原本指哪裡（公設五）；
+  \item 沒人問它時，箭頭依照固定的規則平穩地旋轉（公設六）。
+\end{enumerate}
+一般的骰子「本來就有」某一面朝上，你看一眼不會改變它；這顆量子骰子卻會因為你的提問而改變。
+\end{simplebox}
+
+\begin{example}[無限位能井中的能量測量]
+第 5 章的無限位能井中，電子處在 $\Psi(x, 0) = \frac{1}{\sqrt 2}\big(\psi_1(x) + \psi_2(x)\big)$，
+其中 $\psi_1$、$\psi_2$ 是基態與第一激發態，能量 $E_1$、$E_2 = 4E_1$。
+(1) 測量能量會得到什麼？機率各多少？(2) 若讀到 $E_2$，立刻再量一次能量會得到什麼？(3) 能量的平均值是多少？
+\begin{solution}
+用狄拉克符號寫：$\ket{\psi} = \frac{1}{\sqrt 2}\big(\ket{E_1} + \ket{E_2}\big)$，其中 $\ket{E_n}$ 是 $\op{H}$ 的本徵向量（定態）。
+\begin{enumerate}
+  \item 公設三：只可能量到 $\op{H}$ 的本徵值。這個態只包含 $\ket{E_1}$ 與 $\ket{E_2}$，所以只會量到 $E_1$ 或 $E_2$。
+        公設四：$P(E_1) = \left|\frac{1}{\sqrt 2}\right|^2 = \frac{1}{2}$，$P(E_2) = \frac{1}{2}$。
+        量到 $E_3$、$E_4$…… 的機率都是 0（它們的係數是 0）。
+  \item 公設五：讀到 $E_2$ 後，態變成 $\ket{E_2}$（波函數變成 $\psi_2(x)$）。它是定態，再量一次必定得到 $E_2$。
+  \item 平均值 $= \frac{1}{2}E_1 + \frac{1}{2}\cdot 4E_1 = 2.5\,E_1$。\textbf{注意：}任何一次測量都\textbf{不會}讀到 $2.5E_1$！
+        這個「平均值」只有在很多次測量後取平均才有意義——這正是下一節的主題。
+\end{enumerate}
+\end{solution}
+\end{example}
+
+\begin{physmeaning}[物理意義：公設告訴了我們世界的什麼性質？]
+\textbf{1. 自然界在根本上是機率性的。}即使知道了關於系統的一切（態向量），對某些測量也只能預測機率。
+這不是儀器不夠好，而是世界本身的性質。
+
+\textbf{2. 「性質」不是物體固有的標籤。}古典物理中，一顆球「有」確定的位置與速度，測量只是讀出來。
+量子力學中，態 $\ket{\psi}$ 對於「$\op{A}$ 的值是多少」這個問題，一般\textbf{沒有}確定的答案，只有在本徵態時才有。
+
+\textbf{3. 接近與違背的例子。}
+\begin{itemize}
+  \item 接近「確定」的情況：原子處在基態時，量能量必定得到基態能量——它是 $\op{H}$ 的本徵態。
+        雷射腔中的光子全部處在同一個偏振本徵態，通過同方向的偏振片時 100\% 通過。
+  \item 「違背」直覺的情況：處在疊加態的量子位元，測量結果真正隨機——這被用來製造\textbf{量子亂數產生器}，
+        其隨機性由物理定律保證，而不是由電腦演算法「假裝」出來的。
+\end{itemize}
+
+\textbf{4. 科技應用。}量子密碼（BB84）正是利用公設五：竊聽者的測量會不可避免地改變光子的偏振態，因而被發現。
+量子電腦的運算結果也必須透過公設四「讀出」：同一個程式要跑很多次，從結果的統計中得到答案。
+\end{physmeaning}
+
+% ------------------------------------------------------------
+\clearpage
+\section{期望值與不確定度}
+\label{sec:c7-expectation}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+公設四告訴我們每個測量結果的機率。但實驗上常常只關心兩個數字：\textbf{平均會量到多少？散布有多大？}
+本節要回答：能不能不先求本徵向量，直接用態與算符算出平均值？答案是一個非常簡潔的公式
+$\ev{A} = \matel{\psi}{\op{A}}{\psi}$，它也把第 3 章的 $\ev{x} = \int\psi^* x\psi\,\dd x$ 納入同一個框架。
+\end{bridge}
+
+\subsection{從機率到平均：$\ev{A} = \sum_n a_n |c_n|^2$}
+
+第 2 章說過，一個隨機量的\kw{期望值}{expectation value}是「每個可能值乘上它的機率，再全部加起來」。
+例如擲一顆公正的骰子，期望值是 $1\cdot\frac{1}{6} + 2\cdot\frac{1}{6} + \cdots + 6\cdot\frac{1}{6} = 3.5$。
+量子測量也一樣：可能值是本徵值 $a_n$，機率是 $|c_n|^2$，所以
+\begin{equation}\label{eq:c7-ev-sum}
+  \ev{A} = \sum_n a_n P(a_n) = \sum_n a_n |c_n|^2 .
+\end{equation}
+\begin{symlist}
+\ev{A} & 物理量 $A$ 的期望值：對許多\textbf{相同製備}的系統各測量一次後，所有讀數的平均 \\
+a_n & 第 $n$ 個可能的測量結果（本徵值） \\
+P(a_n) = |c_n|^2 & 得到 $a_n$ 的機率（公設四） \\
+\end{symlist}
+貫穿範例中：$\ev{A} = 3\times 0.98 + (-1)\times 0.02 = 2.94 - 0.02 = 2.92$。
+
+\subsection{不必求本徵向量的捷徑：$\ev{A} = \matel{\psi}{\op{A}}{\psi}$}
+
+式~\eqref{eq:c7-ev-sum} 要先求出所有本徵值與本徵向量，很麻煩。其實有捷徑。
+把 $|c_n|^2 = c_n^*c_n = \braket{\psi}{a_n}\braket{a_n}{\psi}$ 代入：
+\[
+  \ev{A} = \sum_n a_n\braket{\psi}{a_n}\braket{a_n}{\psi}
+  = \bra{\psi}\left(\sum_n a_n\ket{a_n}\bra{a_n}\right)\ket{\psi}
+  = \matel{\psi}{\op{A}}{\psi}.
+\]
+\begin{symlist}
+\braket{\psi}{a_n} & $= c_n^*$（交換順序取共軛） \\
+\sum_n a_n\ket{a_n}\bra{a_n} & 正是 $\op{A}$ 的譜分解（式~\eqref{eq:c7-spectral}） \\
+\end{symlist}
+第二步只是把 $\bra{\psi}$ 和 $\ket{\psi}$ 提到和的外面（它們與 $n$ 無關）；第三步認出括號裡就是 $\op{A}$ 本身。
+結論是本章最常用的公式之一：
+\begin{equation}\label{eq:c7-ev}
+  \boxed{\,\ev{A} = \matel{\psi}{\op{A}}{\psi}\,}
+\end{equation}
+\begin{symlist}
+\ev{A} & 在態 $\ket{\psi}$ 中測量 $A$ 的期望值 \\
+\matel{\psi}{\op{A}}{\psi} & 先算 $\op{A}\ket{\psi}$（一個向量），再與 $\ket{\psi}$ 做內積（得到一個數） \\
+\end{symlist}
+\textbf{驗算貫穿範例：}
+$\op{A}\ket{\psi} = \frac{1}{5}\cSevenMat{1}{2}{2}{1}\cSevenCol{3}{4} = \frac{1}{5}\cSevenCol{11}{10}$，
+所以 $\matel{\psi}{\op{A}}{\psi} = \frac{1}{5}\cSevenRow{3}{4}\cdot\frac{1}{5}\cSevenCol{11}{10} = \frac{33 + 40}{25} = \frac{73}{25} = 2.92$ \checkmark。
+不需要本徵向量，一次矩陣乘法就得到了。
+
+\paragraph{和第 3 章的關係。}在位置基底中，內積是積分（式~\eqref{eq:c7-inner-integral}），所以
+\begin{equation}\label{eq:c7-ev-integral}
+  \ev{x} = \int_{-\infty}^{\infty}\psi^*(x)\,x\,\psi(x)\,\dd x, \qquad
+  \ev{p} = \int_{-\infty}^{\infty}\psi^*(x)\left(-\ii\hbar\frac{\dd\psi}{\dd x}\right)\dd x .
+\end{equation}
+\begin{symlist}
+\ev{x} & 位置的期望值，單位 m \\
+\ev{p} & 動量的期望值，單位 $\si{kg.m.s^{-1}}$ \\
+\psi^*(x) & 對應 bra $\bra{\psi}$（取共軛） \\
+x\,\psi(x) & 位置算符作用在 $\psi$ 上的結果 \\
+-\ii\hbar\frac{\dd\psi}{\dd x} & 動量算符作用在 $\psi$ 上的結果 \\
+\end{symlist}
+這正是第 3 章用過的公式。當時它看起來像是「湊出來的」，現在我們知道它就是 $\matel{\psi}{\op{A}}{\psi}$ 在位置基底中的寫法。
+（算符必須夾在 $\psi^*$ 和 $\psi$ \textbf{中間}，而且作用在右邊的 $\psi$ 上——順序不能亂換。）
+
+\begin{keyidea}[小心：期望值不一定是可能的測量結果]
+貫穿範例的期望值是 2.92，但任何一次測量都\textbf{只會}讀到 3 或 $-1$。就像骰子的期望值 3.5 永遠不會出現在骰子上。
+「期望值」這個名字很容易誤導：它不是「我們期望下一次會量到的值」，而是「很多次的平均」。
+\end{keyidea}
+
+\subsection{不確定度：散布有多大}
+
+只知道平均還不夠。第 2 章用\kw{標準差}{standard deviation}描述散布：先算「偏離平均的平方」的平均，再開根號。
+量子力學中稱為\kw{不確定度}{uncertainty}，記作 $\Delta A$：
+\begin{equation}\label{eq:c7-DeltaA}
+  (\Delta A)^2 = \ev{\left(A - \ev{A}\right)^2} = \ev{A^2} - \ev{A}^2 .
+\end{equation}
+\begin{symlist}
+\Delta A & $A$ 的不確定度（標準差），單位與 $A$ 相同 \\
+\ev{A^2} & $A^2$ 的期望值 $= \matel{\psi}{\op{A}^2}{\psi}$，其中 $\op{A}^2 = \op{A}\op{A}$（連續作用兩次） \\
+\ev{A}^2 & 期望值的平方 \\
+\end{symlist}
+第二個等號的推導：展開 $(A - \ev{A})^2 = A^2 - 2A\ev{A} + \ev{A}^2$，取平均得 $\ev{A^2} - 2\ev{A}\ev{A} + \ev{A}^2 = \ev{A^2} - \ev{A}^2$
+（$\ev{A}$ 是一個固定的數，可以提出平均之外）。
+
+\begin{example}[貫穿範例的不確定度]
+求態 $\ket{\psi} = \frac{1}{5}\cSevenCol{3}{4}$ 中 $\op{A}$ 的不確定度。
+\begin{solution}
+\textbf{方法一（矩陣）：}$\op{A}^2 = \cSevenMat{1}{2}{2}{1}\cSevenMat{1}{2}{2}{1} = \cSevenMat{5}{4}{4}{5}$。
+\[
+  \ev{A^2} = \frac{1}{25}\cSevenRow{3}{4}\cSevenMat{5}{4}{4}{5}\cSevenCol{3}{4} = \frac{1}{25}\cSevenRow{3}{4}\cSevenCol{31}{32} = \frac{93 + 128}{25} = 8.84 .
+\]
+\begin{symlist}
+\op{A}^2 & 矩陣 $\op{A}$ 自乘 \\
+\ev{A^2} & $A^2$ 的期望值 \\
+\end{symlist}
+所以 $(\Delta A)^2 = 8.84 - 2.92^2 = 8.84 - 8.5264 = 0.3136$，$\Delta A = 0.56$。
+
+\textbf{方法二（機率）：}$\ev{A^2} = 3^2\times 0.98 + (-1)^2\times 0.02 = 8.82 + 0.02 = 8.84$，與方法一相同 \checkmark。
+\end{solution}
+\end{example}
+
+\paragraph{不確定度為 0 $\Longleftrightarrow$ 本徵態。}若 $\ket{\psi}$ 是 $\op{A}$ 的本徵態（$\op{A}\ket{\psi} = a\ket{\psi}$），
+則 $\ev{A} = a$、$\ev{A^2} = a^2$，所以 $\Delta A = 0$：每次都量到同一個值 $a$，毫無散布。
+反過來，$\Delta A = 0$ 代表只有一個結果的機率不為 0，態必定是本徵態。
+\textbf{「物理量 $A$ 有確定值」在量子力學中的精確意思，就是「態是 $\op{A}$ 的本徵態」。}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \foreach \xs/\pp/\pm/\mean/\sig/\lab/\st in {
+      0/1.0/0.0/3/0/{(a) 本徵態 $\ket{a_+}$}/{$\ev{A}=3$，$\Delta A = 0$},
+      5.2/0.98/0.02/2.92/0.56/{(b) 貫穿範例 $\ket{\psi}$}/{$\ev{A}=2.92$，$\Delta A = 0.56$},
+      10.4/0.5/0.5/1/2/{(c) $\ket{1} = \cSevenCol{1}{0}$}/{$\ev{A}=1$，$\Delta A = 2$}} {
+    \begin{scope}[xshift=\xs cm]
+      % axis from -2 to 4 mapped x -> (a+2)*0.7
+      \draw[->] (0,0) -- (4.5,0) node[right] {$a$};
+      \draw[->] (0,0) -- (0,3.0) node[above] {$P$};
+      \foreach \v in {-1,1,3} \draw ({(\v+2)*0.7},0) -- ({(\v+2)*0.7},-0.08) node[below] {$\v$};
+      \fill[qmpurple!70] ({(-1+2)*0.7-0.2},0) rectangle ({(-1+2)*0.7+0.2},{2.4*\pm});
+      \fill[qmteal!70] ({(3+2)*0.7-0.2},0) rectangle ({(3+2)*0.7+0.2},{2.4*\pp});
+      \draw[qmred, thick, dashed] ({(\mean+2)*0.7},0) -- ({(\mean+2)*0.7},2.75);
+      \node[qmred, anchor=south, font=\scriptsize] at ({(\mean+2)*0.7},2.75) {平均};
+      \pgfmathparse{\sig>0.01 ? 1 : 0}
+      \ifnum\pgfmathresult=1
+        \draw[<->, qmorange, thick] ({(\mean-\sig+2)*0.7},2.55) -- ({(\mean+\sig+2)*0.7},2.55);
+      \fi
+      \node[anchor=north, align=center] at (2.1,-0.6) {\textbf{\lab}\\\st};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{同一個可觀測量 $\op{A}$（結果只能是 3 或 $-1$）在三個不同態中的測量結果分布。
+紅色虛線是期望值，橘色雙箭頭表示「平均 $\pm\,\Delta A$」的範圍。(a) 本徵態：永遠讀到 3，沒有散布；
+(b) 幾乎是本徵態：大多讀到 3，散布小；(c) 兩個結果各半：平均 1 本身是不可能的讀數，散布最大。}
+\label{fig:c7-spread}
+\end{figure}
+
+\conceptcard{期望值}{expectation value}
+{對大量「以相同方式製備」的系統各測量一次物理量 $A$，所有讀數的平均值。
+ 公式 $\ev{A} = \matel{\psi}{\op{A}}{\psi} = \sum_n a_n|c_n|^2$。它通常\textbf{不是}任何一次測量可能得到的值。}
+{無限位能井中 $\frac{1}{\sqrt 2}(\psi_1 + \psi_2)$ 的能量期望值是 $2.5E_1$，但每次只會量到 $E_1$ 或 $4E_1$；
+ 貫穿範例中 $\ev{A} = 2.92$，每次只會量到 3 或 $-1$。}
+{量子電腦在做化學模擬時（例如估計分子的基態能量），同一個電路要重複執行數千次（稱為數千個 \textit{shots}），
+ 用讀數的平均估計 $\ev{H}$；實驗室裡的「光子計數率」「平均磁化量」也都是期望值。}
+{像一家餐廳的「平均每位客人消費 385 元」：沒有任何一位客人剛好花 385 元，
+ 但它仍然是描述這家餐廳最有用的單一數字。}
+
+% ------------------------------------------------------------
+\clearpage
+\section{對易子：測量的順序重要嗎？}
+\label{sec:c7-commutator}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節我們學會了算一個量的平均與散布。但圖~\ref{fig:c7-tree} 顯示：先量 $\op{A}$ 會抹掉 $\sigma_z$ 的資訊。
+本節要回答：\textbf{什麼時候兩個物理量可以「同時」有確定值？什麼時候不行？}
+關鍵是兩個算符相乘的\textbf{順序}是否重要——這由一個叫做「對易子」的量來衡量。
+\end{bridge}
+
+\subsection{矩陣相乘的順序}
+
+第 6 章說過，矩陣乘法一般\textbf{不可交換}：$AB \ne BA$。以泡利矩陣為例：
+\[
+  \sigma_x\sigma_z = \cSevenMat{0}{1}{1}{0}\cSevenMat{1}{0}{0}{-1} = \cSevenMat{0}{-1}{1}{0}, \qquad
+  \sigma_z\sigma_x = \cSevenMat{1}{0}{0}{-1}\cSevenMat{0}{1}{1}{0} = \cSevenMat{0}{1}{-1}{0}.
+\]
+\begin{symlist}
+\sigma_x\sigma_z & 先用 $\sigma_z$、再用 $\sigma_x$ 作用（最右邊的先作用在態上） \\
+\sigma_z\sigma_x & 先用 $\sigma_x$、再用 $\sigma_z$ 作用 \\
+\end{symlist}
+兩個結果剛好差一個負號！順序真的很重要。
+
+\paragraph{一個看得見的例子。}在二維平面上，$\sigma_z$ 的作用是「對水平軸做鏡射」（把第二個分量變號），
+$\sigma_x$ 的作用是「對 $45^\circ$ 斜線做鏡射」（把兩個分量互換）。圖~\ref{fig:c7-noncommute} 顯示，
+先做哪一個鏡射，最後的結果完全不同。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \xs/\ta/\tb/\anc/\first/\second/\labA/\labB in {
+    0/-20/110/south/{$\sigma_z$：對水平軸鏡射}/{$\sigma_x$：對 $45^\circ$ 線鏡射}/{先 $\sigma_z$}/{$\sigma_x\sigma_z\ket{v}$},
+    7.6/70/-70/north/{$\sigma_x$：對 $45^\circ$ 線鏡射}/{$\sigma_z$：對水平軸鏡射}/{先 $\sigma_x$}/{$\sigma_z\sigma_x\ket{v}$}} {
+    \begin{scope}[xshift=\xs cm]
+      \draw[qmgray] (-2.3,0) -- (2.3,0);
+      \draw[qmgray] (0,-2.3) -- (0,2.3);
+      \draw[qmgray, dashed] (-1.8,-1.8) -- (2.0,2.0);
+      \node[qmgray, anchor=west, font=\scriptsize] at (2.0,2.0) {$45^\circ$ 線};
+      \draw[->, very thick, qmblue] (0,0) -- (20:1.9);
+      \node[qmblue, anchor=west] at (20:1.95) {$\ket{v}$};
+      \draw[->, very thick, qmorange!70] (0,0) -- (\ta:1.9);
+      \draw[->, very thick, qmred] (0,0) -- (\tb:1.9);
+      \node[qmred, anchor=\anc] at (\tb:2.0) {\labB};
+      \node[anchor=north, align=center] at (0,-2.85) {第一步（橘）：\first\\第二步（紅）：\second};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{兩個鏡射的順序很重要。藍色是起始向量 $\ket{v}$（與水平夾 $20^\circ$），橘色是第一次鏡射後，紅色是第二次鏡射後。
+左：先 $\sigma_z$ 再 $\sigma_x$，最後指向 $110^\circ$；右：先 $\sigma_x$ 再 $\sigma_z$，最後指向 $-70^\circ$。
+兩個結果方向正好相反，對應 $\sigma_x\sigma_z = -\sigma_z\sigma_x$。}
+\label{fig:c7-noncommute}
+\end{figure}
+
+\subsection{對易子的定義}
+
+\begin{definition}[對易子]
+兩個算符 $\op{A}$、$\op{B}$ 的\kw{對易子}{commutator}定義為
+\begin{equation}\label{eq:c7-commutator}
+  \comm{\op{A}}{\op{B}} = \op{A}\op{B} - \op{B}\op{A} .
+\end{equation}
+\begin{symlist}
+\comm{\op{A}}{\op{B}} & 讀作「A 與 B 的對易子」；它本身也是一個算符（矩陣） \\
+\op{A}\op{B} & 先用 $\op{B}$、再用 $\op{A}$ 作用 \\
+\op{B}\op{A} & 先用 $\op{A}$、再用 $\op{B}$ 作用 \\
+\end{symlist}
+若 $\comm{\op{A}}{\op{B}} = 0$，稱兩者\kw{對易}{commute}（可交換）；否則稱為不對易。
+\end{definition}
+
+對易子衡量的是「交換順序會差多少」。例如：
+\begin{itemize}
+  \item $\comm{\sigma_x}{\sigma_z} = \cSevenMat{0}{-1}{1}{0} - \cSevenMat{0}{1}{-1}{0} = \cSevenMat{0}{-2}{2}{0} = -2\ii\sigma_y$。
+        （檢查：$-2\ii\sigma_y = -2\ii\cSevenMat{0}{-\ii}{\ii}{0} = \cSevenMat{0}{2\ii^2}{-2\ii^2}{0} = \cSevenMat{0}{-2}{2}{0}$ \checkmark。）
+  \item 範例 $\op{A}$ 與 $\sigma_x$：$\sigma_x\op{A} = \cSevenMat{2}{1}{1}{2} = \op{A}\sigma_x$，所以 $\comm{\op{A}}{\sigma_x} = 0$，\textbf{兩者對易}。
+  \item 範例 $\op{A}$ 與 $\sigma_z$：$\comm{\sigma_z}{\op{A}} = \cSevenMat{0}{4}{-4}{0} \ne 0$，不對易。
+\end{itemize}
+同理可算出泡利矩陣的完整對易關係（習題 7.6 會請你驗證）：
+\begin{equation}\label{eq:c7-pauli-comm}
+  \comm{\sigma_x}{\sigma_y} = 2\ii\sigma_z, \qquad
+  \comm{\sigma_y}{\sigma_z} = 2\ii\sigma_x, \qquad
+  \comm{\sigma_z}{\sigma_x} = 2\ii\sigma_y .
+\end{equation}
+\begin{symlist}
+\sigma_x,\sigma_y,\sigma_z & 泡利矩陣（式~\eqref{eq:c7-pauli}） \\
+2\ii & 對易子結果前的係數；$x \to y \to z \to x$ 依序循環 \\
+\end{symlist}
+
+\subsection{最重要的對易子：$\comm{\op{x}}{\op{p}} = \ii\hbar$}
+
+位置與動量是兩個作用在函數上的算符。它們的對易子是整個量子力學最核心的關係。我們一步一步推導。
+
+\begin{mathnote}[算符等式要怎麼證明？——「試驗函數」的技巧]
+$\op{x}$ 與 $\op{p}$ 是「作用在函數上」的操作，單獨寫 $\op{x}\op{p} - \op{p}\op{x}$ 看不出它等於什麼。
+技巧是：讓它作用在一個\textbf{任意的}\kw{試驗函數}{test function} $f(x)$ 上，看結果等於什麼，最後再把 $f$ 拿掉。
+（就像要知道一台機器做了什麼，最好的辦法是放一個東西進去，看看出來的是什麼。）
+\end{mathnote}
+
+\textbf{第一步：算 $\op{x}\op{p}f$。}最右邊的算符先作用。$\op{p}f = -\ii\hbar\frac{\dd f}{\dd x}$，再乘上 $x$：
+\[
+  \op{x}\op{p}f = x\left(-\ii\hbar\frac{\dd f}{\dd x}\right) = -\ii\hbar\,x\frac{\dd f}{\dd x} .
+\]
+\begin{symlist}
+f(x) & 任意（可微分的）試驗函數 \\
+\op{p}f & 動量算符作用在 $f$ 上：$-\ii\hbar\frac{\dd f}{\dd x}$ \\
+\op{x}(\cdots) & 位置算符：乘上 $x$ \\
+\end{symlist}
+
+\textbf{第二步：算 $\op{p}\op{x}f$。}先乘上 $x$ 得到函數 $xf(x)$，再對\textbf{整個乘積}微分——這裡要用\kw{乘積法則}{product rule}
+$\frac{\dd}{\dd x}(uv) = \frac{\dd u}{\dd x}v + u\frac{\dd v}{\dd x}$：
+\[
+  \op{p}\op{x}f = -\ii\hbar\frac{\dd}{\dd x}\big(xf\big) = -\ii\hbar\left(\frac{\dd x}{\dd x}f + x\frac{\dd f}{\dd x}\right) = -\ii\hbar f - \ii\hbar\,x\frac{\dd f}{\dd x} .
+\]
+\begin{symlist}
+\frac{\dd}{\dd x}(xf) & 乘積 $x\cdot f(x)$ 的導數 \\
+\frac{\dd x}{\dd x} = 1 & $x$ 對自己微分等於 1 \\
+\end{symlist}
+
+\textbf{第三步：相減。}
+\[
+  \comm{\op{x}}{\op{p}}f = \op{x}\op{p}f - \op{p}\op{x}f
+  = -\ii\hbar\,x\frac{\dd f}{\dd x} - \left(-\ii\hbar f - \ii\hbar\,x\frac{\dd f}{\dd x}\right) = \ii\hbar f .
+\]
+\begin{symlist}
+\comm{\op{x}}{\op{p}}f & 對易子作用在 $f$ 上 \\
+\ii\hbar f & 含 $x\frac{\dd f}{\dd x}$ 的兩項互相抵消後，只剩下這一項 \\
+\end{symlist}
+
+\textbf{第四步：拿掉試驗函數。}因為上式對\textbf{任何} $f$ 都成立，對易子的作用就是「乘上 $\ii\hbar$」：
+\begin{equation}\label{eq:c7-xp}
+  \boxed{\,\comm{\op{x}}{\op{p}} = \ii\hbar\,}
+\end{equation}
+\begin{symlist}
+\op{x} & 位置算符 \\
+\op{p} & 動量算符 $-\ii\hbar\frac{\dd}{\dd x}$ \\
+\ii\hbar & 虛數單位乘以約化普朗克常數，$\hbar \approx \SI{1.055e-34}{J.s}$ \\
+\end{symlist}
+這稱為\kw{正則對易關係}{canonical commutation relation}。
+
+\paragraph{它的物理意思。}$\comm{\op{x}}{\op{p}}$ 不等於 0，代表「先量動量再量位置」和「先量位置再量動量」是不同的操作。
+它的大小是 $\hbar$——一個極小的數。在日常尺度下，$\hbar$ 小到可以忽略，$x$ 和 $p$ 就「幾乎」可交換，回到古典物理；
+在原子尺度下，$\hbar$ 不能忽略，量子效應就出現了。下一節會看到，不確定性原理 $\Delta x\Delta p \ge \frac{\hbar}{2}$ 正是由這個關係直接推出來的。
+
+\begin{history}[「$pq - qp$」]
+1925 年夏天，海森堡在北海的黑爾戈蘭島養病時，發現他的新理論中「位置表格 $\times$ 動量表格」與反過來相乘不一樣，
+這讓他非常困擾。玻恩看出這些表格就是矩陣，並猜出 $pq - qp = \frac{h}{2\pi\ii}$（當時用 $q$ 表示位置；這與式~\eqref{eq:c7-xp} 只差一個整體負號，因為兩者的順序相反）。
+這條關係後來刻在玻恩在哥廷根的墓碑上。
+\end{history}
+
+\subsection{對易 $\Longleftrightarrow$ 可以同時確定}
+
+\begin{keyidea}[相容的可觀測量]
+若 $\comm{\op{A}}{\op{B}} = 0$，則可以找到一組基底，其中每個向量\textbf{同時}是 $\op{A}$ 與 $\op{B}$ 的本徵向量
+（稱為\kw{共同本徵態}{simultaneous eigenstates}）。在這種態中，$A$ 與 $B$ 同時有確定值，
+量完一個再量另一個，不會破壞前一個的結果。這樣的兩個量稱為\kw{相容}{compatible}的可觀測量。
+
+若 $\comm{\op{A}}{\op{B}} \ne 0$，一般\textbf{不存在}讓兩者同時確定的態，量其中一個會擾亂另一個。
+\end{keyidea}
+
+\paragraph{為什麼？（本徵值不重複的情況）}設 $\op{A}\ket{a} = a\ket{a}$，且 $\op{A}\op{B} = \op{B}\op{A}$。考慮向量 $\op{B}\ket{a}$：
+\[
+  \op{A}\big(\op{B}\ket{a}\big) = \op{B}\op{A}\ket{a} = \op{B}\big(a\ket{a}\big) = a\big(\op{B}\ket{a}\big).
+\]
+\begin{symlist}
+\op{B}\ket{a} & 讓 $\op{B}$ 作用在 $\op{A}$ 的本徵向量上所得的新向量 \\
+a & $\ket{a}$ 對應的 $\op{A}$ 的本徵值 \\
+\end{symlist}
+所以 $\op{B}\ket{a}$ 也是 $\op{A}$ 的本徵向量，而且本徵值同樣是 $a$。如果本徵值 $a$ 只對應一個方向（不簡併），
+$\op{B}\ket{a}$ 就只能與 $\ket{a}$ 平行：$\op{B}\ket{a} = b\ket{a}$。這表示 $\ket{a}$ 也是 $\op{B}$ 的本徵向量。\hfill$\square$
+
+\paragraph{範例驗證。}$\op{A}$ 與 $\sigma_x$ 對易，它們的本徵向量果然相同：都是 $\frac{1}{\sqrt 2}\cSevenCol{1}{1}$ 與 $\frac{1}{\sqrt 2}\cSevenCol{1}{-1}$
+（$\op{A}$ 的本徵值 $3, -1$；$\sigma_x$ 的本徵值 $+1, -1$）。事實上 $\op{A} = \op{1} + 2\sigma_x$。
+而 $\op{A}$ 與 $\sigma_z$ 不對易：$\sigma_z$ 的本徵向量是 $\cSevenCol{1}{0}$、$\cSevenCol{0}{1}$，與 $\op{A}$ 的本徵向量夾 $45^\circ$——
+這正是圖~\ref{fig:c7-tree} 中「量完 $\op{A}$ 再量 $\sigma_z$，結果一半一半」的原因。
+
+\subsection{計算對易子的實用規則}
+
+以下規則由定義直接展開即可證明（$c$ 是任意數）：
+\begin{equation}\label{eq:c7-comm-rules}
+  \begin{gathered}
+  \comm{\op{A}}{\op{B}} = -\comm{\op{B}}{\op{A}}, \qquad
+  \comm{\op{A}}{\op{B} + \op{C}} = \comm{\op{A}}{\op{B}} + \comm{\op{A}}{\op{C}}, \qquad
+  \comm{\op{A}}{c} = 0, \\
+  \comm{\op{A}\op{B}}{\op{C}} = \op{A}\comm{\op{B}}{\op{C}} + \comm{\op{A}}{\op{C}}\op{B}.
+  \end{gathered}
+\end{equation}
+\begin{symlist}
+\op{A},\op{B},\op{C} & 任意算符 \\
+c & 一個普通的數（常數），它和任何算符都對易 \\
+\end{symlist}
+最後一條（乘積規則）的證明：右邊 $= \op{A}\op{B}\op{C} - \op{A}\op{C}\op{B} + \op{A}\op{C}\op{B} - \op{C}\op{A}\op{B} = \op{A}\op{B}\op{C} - \op{C}\op{A}\op{B}$ $=$ 左邊。
+（中間兩項互相抵消。）
+
+\begin{example}[$\comm{\op{x}}{\op{p}^2}$ 與 $\comm{\op{p}}{V(\op{x})}$]
+計算 (1) $\comm{\op{x}}{\op{p}^2}$；(2) $\comm{\op{p}}{V(\op{x})}$，其中 $V(x)$ 是任意位能函數。這兩個結果在 \S\ref{sec:c7-time} 會用到。
+\begin{solution}
+(1) 用乘積規則（先把 $\comm{\op{x}}{\op{p}^2}$ 寫成 $-\comm{\op{p}\op{p}}{\op{x}}$）：
+$\comm{\op{p}\op{p}}{\op{x}} = \op{p}\comm{\op{p}}{\op{x}} + \comm{\op{p}}{\op{x}}\op{p} = \op{p}(-\ii\hbar) + (-\ii\hbar)\op{p} = -2\ii\hbar\op{p}$，所以
+\[
+  \comm{\op{x}}{\op{p}^2} = 2\ii\hbar\,\op{p} .
+\]
+\begin{symlist}
+\op{p}^2 & $\op{p}\op{p}$，動量算符作用兩次 \\
+\comm{\op{p}}{\op{x}} & $= -\comm{\op{x}}{\op{p}} = -\ii\hbar$ \\
+\end{symlist}
+(2) 同樣用試驗函數：$\op{p}(Vf) = -\ii\hbar\left(\frac{\dd V}{\dd x}f + V\frac{\dd f}{\dd x}\right)$，而 $V\op{p}f = -\ii\hbar V\frac{\dd f}{\dd x}$，相減得
+\[
+  \comm{\op{p}}{V(\op{x})} = -\ii\hbar\,\frac{\dd V}{\dd x} .
+\]
+\begin{symlist}
+V(\op{x}) & 位能算符：把函數乘上 $V(x)$ \\
+\frac{\dd V}{\dd x} & 位能的斜率；古典力學中 $-\frac{\dd V}{\dd x}$ 就是力 \\
+\end{symlist}
+\end{solution}
+\end{example}
+
+\conceptcard{對易子}{commutator}
+{$\comm{\op{A}}{\op{B}} = \op{A}\op{B} - \op{B}\op{A}$，衡量兩個操作「交換順序」會差多少。
+ 等於 0 代表兩個物理量可以同時有確定值；不等於 0 代表量其中一個會擾亂另一個。}
+{$\comm{\op{x}}{\op{p}} = \ii\hbar$；$\comm{\sigma_x}{\sigma_y} = 2\ii\sigma_z$；
+ 自由粒子的能量與動量對易（$\op{H} = \frac{\op{p}^2}{2m}$），所以平面波可以同時有確定的能量與動量。}
+{原子的量子數 $n$、$l$、$m$ 之所以能同時標記一個軌域，正是因為對應的三個算符（能量、角動量平方、角動量的 $z$ 分量）兩兩對易（第 9、10 章）；
+ 量子電腦中，若兩個量子閘對易，編譯器就可以任意調換它們的順序來縮短電路。}
+{\textbf{先穿襪子再穿鞋}與\textbf{先穿鞋再穿襪子}結果截然不同（不對易）；
+ \textbf{先戴帽子再戴手套}與反過來結果相同（對易）。
+ 一本書先繞東西軸轉 $90^\circ$ 再繞南北軸轉 $90^\circ$，和反過來做，書最後的方向也不一樣——三維旋轉不對易，這在第 9 章的角動量中會非常重要。}
+
+% ------------------------------------------------------------
+\clearpage
+\section{廣義不確定性原理}
+\label{sec:c7-uncertainty}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節說：不對易的兩個量不能同時確定。本節要回答：\textbf{「不能同時確定」的程度，可以定量地寫出來嗎？}
+答案是羅伯遜不等式：兩個不確定度的乘積，至少是對易子期望值的一半。
+第 3 章用波包直觀得到的 $\Delta x\Delta p \ge \frac{\hbar}{2}$，將成為它的一個特例。
+\end{bridge}
+
+\subsection{羅伯遜不等式}
+
+\begin{keyidea}[廣義不確定性原理（羅伯遜不等式）]
+對任意兩個可觀測量 $\op{A}$、$\op{B}$ 與任意態 $\ket{\psi}$：
+\begin{equation}\label{eq:c7-robertson}
+  \Delta A\,\Delta B \ \ge\ \frac{1}{2}\abs{\ev{\comm{\op{A}}{\op{B}}}} .
+\end{equation}
+\begin{symlist}
+\Delta A,\ \Delta B & 在態 $\ket{\psi}$ 中，$A$ 與 $B$ 各自的不確定度（式~\eqref{eq:c7-DeltaA}） \\
+\ev{\comm{\op{A}}{\op{B}}} & 對易子在態 $\ket{\psi}$ 中的期望值 $\matel{\psi}{\comm{\op{A}}{\op{B}}}{\psi}$，一般是複數 \\
+\abs{\cdots} & 取絕對值 \\
+\end{symlist}
+\end{keyidea}
+這稱為\kw{羅伯遜不等式}{Robertson inequality}，由美國物理學家羅伯遜\en{Howard P. Robertson}在 1929 年證明。
+
+\paragraph{怎麼讀這個不等式？}
+\begin{itemize}
+  \item 右邊只和\textbf{對易子}有關。對易的兩個量（右邊為 0）沒有任何限制，可以同時確定。
+  \item 不對易時，右邊一般不是 0，兩個不確定度\textbf{不能同時}任意小：把其中一個壓得越小，另一個就必須越大。
+  \item 這是關於\textbf{同一個態}的兩個\textbf{統計散布}的陳述：對很多相同製備的系統，一半量 $A$、一半量 $B$，兩組數據的標準差乘積有下限。
+        它\textbf{不是}在說儀器不夠精準。
+\end{itemize}
+
+\subsection{位置—動量：回到 $\Delta x\,\Delta p \ge \frac{\hbar}{2}$}
+
+取 $\op{A} = \op{x}$、$\op{B} = \op{p}$，用 $\comm{\op{x}}{\op{p}} = \ii\hbar$（一個常數，期望值就是它自己）：
+\begin{equation}\label{eq:c7-heisenberg}
+  \Delta x\,\Delta p \ \ge\ \frac{1}{2}\abs{\ii\hbar} = \frac{\hbar}{2} .
+\end{equation}
+\begin{symlist}
+\Delta x & 位置的不確定度，單位 m（第 3 章記作 $\sigma_x$） \\
+\Delta p & 動量的不確定度，單位 $\si{kg.m.s^{-1}}$（第 3 章記作 $\sigma_p$） \\
+|\ii\hbar| & $= \hbar$，因為 $|\ii| = 1$ \\
+\end{symlist}
+這正是第 3 章的\kw{海森堡不確定性原理}{Heisenberg uncertainty principle}。
+第 3 章是從「窄的波包需要很多不同波長疊加」得到它的；這裡則看到它的根源是 $\comm{\op{x}}{\op{p}} = \ii\hbar$。
+\textbf{兩種說法是同一件事的兩面}：$\op{x}$ 與 $\op{p}$ 不對易，數學上就等價於位置空間與動量空間之間是傅立葉轉換的關係（\S\ref{sec:c7-continuum}）。
+
+\subsection{二維例子：用泡利矩陣驗證}
+
+\begin{example}[驗證羅伯遜不等式]
+態 $\ket{\chi} = \frac{1}{5}\cSevenCol{3}{4\ii}$。計算 $\Delta\sigma_x$、$\Delta\sigma_y$，並驗證 $\Delta\sigma_x\,\Delta\sigma_y \ge \frac{1}{2}\abs{\ev{\comm{\sigma_x}{\sigma_y}}}$。
+\begin{solution}
+\textbf{第一步：期望值。}bra 要取共軛：$\bra{\chi} = \frac{1}{5}\cSevenRow{3}{-4\ii}$。
+\begin{itemize}
+  \item $\sigma_x\ket{\chi} = \frac{1}{5}\cSevenCol{4\ii}{3}$，所以 $\ev{\sigma_x} = \frac{1}{25}\left(3\cdot 4\ii + (-4\ii)\cdot 3\right) = 0$。
+  \item $\sigma_y\ket{\chi} = \frac{1}{5}\cSevenCol{-\ii\cdot 4\ii}{\ii\cdot 3} = \frac{1}{5}\cSevenCol{4}{3\ii}$，所以 $\ev{\sigma_y} = \frac{1}{25}\left(12 + (-4\ii)(3\ii)\right) = \frac{12 + 12}{25} = 0.96$。
+  \item $\sigma_z\ket{\chi} = \frac{1}{5}\cSevenCol{3}{-4\ii}$，所以 $\ev{\sigma_z} = \frac{1}{25}\left(9 + (-4\ii)(-4\ii)\right) = \frac{9 - 16}{25} = -0.28$。
+\end{itemize}
+\textbf{第二步：不確定度。}每個泡利矩陣自乘都是單位矩陣（例如 $\sigma_x^2 = \op{1}$），所以 $\ev{\sigma_x^2} = \ev{\sigma_y^2} = 1$：
+\[
+  \Delta\sigma_x = \sqrt{1 - 0^2} = 1, \qquad \Delta\sigma_y = \sqrt{1 - 0.96^2} = \sqrt{0.0784} = 0.28 .
+\]
+\begin{symlist}
+\Delta\sigma_x & 在 $\ket{\chi}$ 中 $\sigma_x$ 的不確定度 \\
+\Delta\sigma_y & 在 $\ket{\chi}$ 中 $\sigma_y$ 的不確定度 \\
+\end{symlist}
+\textbf{第三步：右邊。}$\comm{\sigma_x}{\sigma_y} = 2\ii\sigma_z$，所以 $\frac{1}{2}\abs{\ev{2\ii\sigma_z}} = |\ev{\sigma_z}| = 0.28$。
+
+\textbf{比較：}$\Delta\sigma_x\,\Delta\sigma_y = 1\times 0.28 = 0.28 \ge 0.28$ \checkmark——這個態剛好讓等號成立，
+稱為\kw{最小不確定態}{minimum-uncertainty state}。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.82\textwidth, height=6.3cm,
+  xlabel={參數 $\theta$（度）}, ylabel={數值},
+  xmin=0, xmax=180, ymin=0, ymax=1.15,
+  xtick={0,30,60,90,120,150,180},
+  axis lines=left, samples=181, domain=0:180,
+  legend style={at={(0.5,1.02)}, anchor=south, font=\small, draw=none, legend columns=2},
+]
+\addplot[draw=none, fill=qmblue!10, forget plot] {1-0.5*sin(x)^2} \closedcycle;
+\addplot[qmblue, very thick] {1-0.5*sin(x)^2};
+\addlegendentry{$\Delta\sigma_x\,\Delta\sigma_y$（左邊）}
+\addplot[qmorange, very thick, dashed] {abs(cos(x))};
+\addlegendentry{$\frac{1}{2}|\ev{[\sigma_x,\sigma_y]}| = |\ev{\sigma_z}|$（右邊）}
+\node[font=\small, text=qmred, align=center] at (axis cs:152,0.2) {藍線永遠在\\橘線之上};
+\node[font=\small, text=qmred, align=left, anchor=west] (n1) at (axis cs:8,0.2) {$\theta = 90^\circ$：右邊為 0，\\但左邊仍有 0.5};
+\draw[->, qmred, thick] (n1.east) -- (axis cs:88,0.47);
+\fill[qmred] (axis cs:90,0.5) circle (1.8pt);
+\fill[qmred] (axis cs:90,0) circle (1.8pt);
+\end{axis}
+\end{tikzpicture}
+\caption{一族態 $\ket{\psi(\theta)} = \cSevenCol{\cos\frac{\theta}{2}}{\ee^{\ii\frac{\pi}{4}}\sin\frac{\theta}{2}}$ 的不確定度乘積（藍）與羅伯遜下限（橘虛線）。
+藍線永遠不低於橘線。兩端（$\theta = 0^\circ$、$180^\circ$）兩者相等。
+注意羅伯遜下限只是\textbf{下限}：在 $\theta = 90^\circ$ 時下限為 0，但實際乘積是 0.5。}
+\label{fig:c7-robertson}
+\end{figure}
+
+圖~\ref{fig:c7-robertson} 中那一族態的期望值為 $\ev{\sigma_x} = \frac{\sin\theta}{\sqrt 2}$、$\ev{\sigma_y} = \frac{\sin\theta}{\sqrt 2}$、$\ev{\sigma_z} = \cos\theta$，
+所以 $\Delta\sigma_x\Delta\sigma_y = 1 - \frac{\sin^2\theta}{2}$（習題可以驗證）。
+
+\subsection{（選讀）羅伯遜不等式的證明}
+
+跳過本小節不影響後面的閱讀。證明只需要一個幾何事實：
+
+\begin{mathnote}[施瓦茨不等式]
+對任意兩個向量，$\braket{f}{f}\braket{g}{g} \ge \abs{\braket{f}{g}}^2$。
+在實數平面上，這就是 $|\vec{f}|^2|\vec{g}|^2 \ge (|\vec{f}||\vec{g}|\cos\theta)^2$，也就是 $\cos^2\theta \le 1$：
+\textbf{投影不會比原本的向量還長。}複數向量的情況同樣成立，稱為\kw{施瓦茨不等式}{Schwarz inequality}（或柯西—施瓦茨不等式）。
+\end{mathnote}
+
+\textbf{第一步：把不確定度寫成向量長度。}定義 $\ket{f} = (\op{A} - \ev{A})\ket{\psi}$、$\ket{g} = (\op{B} - \ev{B})\ket{\psi}$。
+因為 $\op{A} - \ev{A}$ 是厄米的，
+$\braket{f}{f} = \matel{\psi}{(\op{A} - \ev{A})^2}{\psi} = (\Delta A)^2$；同理 $\braket{g}{g} = (\Delta B)^2$。
+
+\textbf{第二步：用施瓦茨不等式。}$(\Delta A)^2(\Delta B)^2 = \braket{f}{f}\braket{g}{g} \ge |\braket{f}{g}|^2$。
+
+\textbf{第三步：只保留虛部。}任何複數 $z$ 滿足 $|z|^2 = (\mathrm{Re}\,z)^2 + (\mathrm{Im}\,z)^2 \ge (\mathrm{Im}\,z)^2$，而 $\mathrm{Im}\,z = \frac{z - z^*}{2\ii}$：
+\[
+  (\Delta A)^2(\Delta B)^2 \ge \left(\frac{\braket{f}{g} - \braket{g}{f}}{2\ii}\right)^2 .
+\]
+\begin{symlist}
+\mathrm{Re}\,z,\ \mathrm{Im}\,z & 複數 $z$ 的實部與虛部 \\
+\braket{g}{f} & $= \braket{f}{g}^*$ \\
+\end{symlist}
+
+\textbf{第四步：認出對易子。}展開 $\braket{f}{g} = \matel{\psi}{(\op{A} - \ev{A})(\op{B} - \ev{B})}{\psi} = \ev{AB} - \ev{A}\ev{B}$，
+同理 $\braket{g}{f} = \ev{BA} - \ev{A}\ev{B}$。相減時 $\ev{A}\ev{B}$ 消掉：
+$\braket{f}{g} - \braket{g}{f} = \ev{AB - BA} = \ev{\comm{\op{A}}{\op{B}}}$。代回並開根號：
+\[
+  \Delta A\,\Delta B \ge \abs{\frac{\ev{\comm{\op{A}}{\op{B}}}}{2\ii}} = \frac{1}{2}\abs{\ev{\comm{\op{A}}{\op{B}}}} . \qquad\square
+\]
+\begin{symlist}
+\ev{\comm{\op{A}}{\op{B}}} & 對易子的期望值；對厄米的 $\op{A}$、$\op{B}$，它一定是純虛數，除以 $2\ii$ 後是實數 \\
+\end{symlist}
+
+\subsection{能量—時間不確定關係：意義與誤解}
+
+常常看到另一條「不確定關係」：
+\begin{equation}\label{eq:c7-energy-time}
+  \Delta E\,\Delta t \ \gtrsim\ \frac{\hbar}{2} .
+\end{equation}
+\begin{symlist}
+\Delta E & 態的能量不確定度（能量量測結果的散布），單位 J 或 eV \\
+\Delta t & 態「發生明顯變化」所需的典型時間，例如激發態的平均壽命，單位 s \\
+\gtrsim & 「大約大於或等於」：確切的係數依 $\Delta t$ 的定義而略有不同 \\
+\end{symlist}
+它和位置—動量關係\textbf{不是同一類}：量子力學中\textbf{時間不是算符}，它只是一個參數（鐘上的讀數），
+所以式~\eqref{eq:c7-energy-time} 不能直接從羅伯遜不等式得到。它的正確意思是：
+\begin{center}
+\fbox{\parbox{0.85\linewidth}{\centering 一個態若在時間 $\Delta t$ 內就會明顯改變（例如衰變），它的能量就不可能比 $\frac{\hbar}{2\Delta t}$ 更確定。\\
+反過來，能量完全確定的態（$\Delta E = 0$，定態）永遠不會改變——這正是第 4 章「定態」的意思。}}
+\end{center}
+（\S\ref{sec:c7-time} 會證明：若 $\Delta E = 0$，所有期望值都不隨時間變化。）
+
+\paragraph{應用：譜線的自然寬度。}原子的激發態不是永遠存在，它平均在壽命 $\tau$ 之後放出光子回到基態。
+因此激發態的能量有一個模糊寬度 $\Gamma \approx \frac{\hbar}{\tau}$，放出的光的頻率也有一個寬度
+$\Delta\nu \approx \frac{1}{2\pi\tau}$，稱為\kw{自然線寬}{natural linewidth}：
+\begin{itemize}
+  \item 氫原子 2p 態壽命 $\tau \approx \SI{1.6}{ns}$：$\Gamma \approx \frac{\SI{6.58e-16}{eV.s}}{\SI{1.6e-9}{s}} \approx \SI{4.1e-7}{eV}$，
+        $\Delta\nu \approx \SI{100}{MHz}$。和光的頻率（約 \SI{2.5e15}{Hz}）相比，只有約千萬分之四。
+  \item 鈉原子發出黃光的 3p 態壽命約 \SI{16}{ns}，線寬約 \SI{10}{MHz}。
+\end{itemize}
+（這裡用了 $\hbar \approx \SI{6.58e-16}{eV.s}$，就是 $\SI{1.055e-34}{J.s}$ 除以 $\SI{1.602e-19}{J.eV^{-1}}$。）
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\textwidth, height=6cm,
+  xlabel={偏離中心頻率 $\nu - \nu_0$（MHz）}, ylabel={發光強度（相對）},
+  xmin=-300, xmax=300, ymin=0, ymax=1.15, ytick=\empty,
+  axis lines=left, samples=301, domain=-300:300,
+  legend style={at={(0.98,0.97)}, anchor=north east, font=\small, draw=gray!50, fill=white},
+]
+\addplot[qmblue, very thick] {1/(1+(2*x/10)^2)};
+\addlegendentry{壽命 16 ns（線寬 10 MHz）}
+\addplot[qmorange, very thick] {1/(1+(2*x/100)^2)};
+\addlegendentry{壽命 1.6 ns（線寬 100 MHz）}
+\draw[<->, qmorange, thick] (axis cs:-50,0.5) -- (axis cs:50,0.5);
+\node[qmorange, font=\small, anchor=west] at (axis cs:55,0.5) {半高全寬 $\Delta\nu$};
+\end{axis}
+\end{tikzpicture}
+\caption{譜線的自然寬度（勞侖茲線形）。激發態壽命越短，能量越不確定，譜線越寬。
+這是能量—時間不確定關係最直接的實驗證據。}
+\label{fig:c7-linewidth}
+\end{figure}
+
+\begin{keyidea}[小心：關於不確定性原理的三個常見誤解]
+\begin{enumerate}
+  \item \textbf{「不確定性是因為測量儀器不夠好。」}錯。羅伯遜不等式講的是\textbf{態本身}的性質：
+        即使使用完美的儀器，同一個態的 $x$ 與 $p$ 的統計散布也不可能同時很小。
+  \item \textbf{「能量—時間關係允許能量在短時間內不守恆，可以『借』能量。」}這是科普中常見但容易誤導的說法。
+        在標準量子力學中，孤立系統的能量期望值與整個能量分布都嚴格守恆（見 \S\ref{sec:c7-time}）。
+        $\Delta E$ 是\textbf{態本身}的能量散布，不是「借來又還回去的能量」。
+  \item \textbf{「$\Delta t$ 是量時間的誤差。」}錯。$\Delta t$ 是\textbf{系統自身}變化的時間尺度，例如激發態的壽命。
+\end{enumerate}
+\end{keyidea}
+
+\begin{physmeaning}[物理意義：不確定性原理告訴我們什麼？]
+\textbf{1. 世界不是由「同時擁有所有確定性質」的東西構成的。}一個電子不可能同時有確定的位置與確定的動量——
+不是因為我們不知道，而是因為這樣的態\textbf{不存在}。
+
+\textbf{2. 它讓原子穩定。}第 3 章用 $\Delta x\Delta p \ge \frac{\hbar}{2}$ 估計過：電子若被壓縮到原子核上（$\Delta x$ 極小），
+動量散布就會極大，動能暴增。原子的大小正是位能（想靠近原子核）與這個「量子動能」之間的平衡。
+
+\textbf{3. 接近與違背的例子。}
+\begin{itemize}
+  \item 接近下限的例子：雷射光的\textbf{相干態}、諧振子的基態（第 8 章）都是最小不確定態。
+  \item 遠離下限的例子：高溫氣體中的原子，位置與動量的散布都遠大於 $\frac{\hbar}{2}$ 的要求，主要是熱運動造成的，量子限制完全被掩蓋。
+\end{itemize}
+
+\textbf{4. 科技應用。}LIGO 重力波偵測器的靈敏度已經達到光的量子不確定性限制；
+工程師用\textbf{壓縮光}（把一個量的不確定度壓小、另一個放大，乘積仍滿足羅伯遜不等式）來進一步提升靈敏度。
+原子鐘的精準度也受能量—時間關係限制：詢問原子的時間 $T$ 越長，能分辨的頻率差越小（約 $\frac{1}{T}$）。
+\end{physmeaning}
+
+% ------------------------------------------------------------
+\clearpage
+\section{時間演化與守恆量}
+\label{sec:c7-time}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+公設六說：沒有測量時，態依照 $\ii\hbar\frac{\dd}{\dd t}\ket{\psi} = \op{H}\ket{\psi}$ 變化。本節要回答：
+\textbf{(1) 這個方程怎麼解？(2) 期望值怎麼隨時間變化？(3) 什麼量會守恆？(4) 古典的牛頓力學是怎麼從量子力學中「浮現」的？}
+\end{bridge}
+
+\subsection{用能量本徵態解薛丁格方程}
+
+$\op{H}$ 是厄米算符，它的本徵向量 $\ket{E_n}$（滿足 $\op{H}\ket{E_n} = E_n\ket{E_n}$，也就是第 4 章的\textbf{定態}）構成一組基底。
+把態用這組基底展開，讓係數隨時間變化：$\ket{\psi(t)} = \sum_n c_n(t)\ket{E_n}$。代入薛丁格方程：
+\[
+  \ii\hbar\sum_n \frac{\dd c_n}{\dd t}\ket{E_n} = \op{H}\sum_n c_n\ket{E_n} = \sum_n c_n E_n\ket{E_n} .
+\]
+\begin{symlist}
+c_n(t) & 時刻 $t$ 時，態在第 $n$ 個能量本徵態上的分量 \\
+E_n & 第 $n$ 個能量本徵值 \\
+\ket{E_n} & 第 $n$ 個能量本徵態（定態），本身不隨時間變 \\
+\end{symlist}
+兩邊用 $\bra{E_m}$ 去乘（正交歸一讓和只剩 $n = m$ 一項），得到每個係數各自獨立的簡單方程：
+$\ii\hbar\frac{\dd c_m}{\dd t} = E_m c_m$。
+這和第 4 章的放射性衰變方程 $\frac{\dd N}{\dd t} = -\lambda N$ 同一類型（「變化率正比於自己」），解是指數函數：
+\begin{equation}\label{eq:c7-cn-t}
+  c_n(t) = c_n(0)\,\ee^{-\frac{\ii E_n t}{\hbar}}, \qquad
+  \ket{\psi(t)} = \sum_n c_n(0)\,\ee^{-\frac{\ii E_n t}{\hbar}}\ket{E_n} .
+\end{equation}
+\begin{symlist}
+c_n(0) & 起始時刻的係數：$c_n(0) = \braket{E_n}{\psi(0)}$ \\
+\ee^{-\frac{\ii E_n t}{\hbar}} & 一個絕對值為 1 的複數，在複數平面上以角速度 $\omega_n = \frac{E_n}{\hbar}$ 順時針旋轉（第 2 章歐拉公式） \\
+t & 時間，單位 s \\
+\end{symlist}
+（驗證：$\frac{\dd}{\dd t}\ee^{-\frac{\ii E_n t}{\hbar}} = -\frac{\ii E_n}{\hbar}\ee^{-\frac{\ii E_n t}{\hbar}}$，乘上 $\ii\hbar$ 得 $E_n\ee^{-\frac{\ii E_n t}{\hbar}}$ \checkmark。）
+這正是第 4 章的一般解 $\Psi = \sum c_n\psi_n\ee^{-\frac{\ii E_n t}{\hbar}}$，現在用向量語言重新得到。
+
+\paragraph{解題「食譜」。}給定起始態 $\ket{\psi(0)}$ 與 $\op{H}$，求任何時刻的態只需三步：
+\begin{enumerate}
+  \item 求 $\op{H}$ 的本徵值 $E_n$ 與本徵向量 $\ket{E_n}$；
+  \item 把起始態展開：$c_n(0) = \braket{E_n}{\psi(0)}$；
+  \item 每個係數乘上自己的「時鐘」$\ee^{-\frac{\ii E_n t}{\hbar}}$，再加起來。
+\end{enumerate}
+\S\ref{sec:c7-twolevel} 會用這個食譜完整算出氨分子的翻轉。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \xs/\ang/\lab in {0/0/{$t = 0$}, 4.1/-60/{$t = t_1$}, 8.2/-120/{$t = 2t_1$}} {
+    \begin{scope}[xshift=\xs cm]
+      \draw[qmgray!60] (0,0) circle (1.4);
+      \draw[qmgray, ->] (-1.7,0) -- (1.8,0) node[right, font=\scriptsize] {實部};
+      \draw[qmgray, ->] (0,-1.7) -- (0,1.8) node[above, font=\scriptsize] {虛部};
+      \draw[->, very thick, qmblue] (0,0) -- ({\ang}:1.4);
+      \draw[->, very thick, qmorange] (0,0) -- ({2*\ang+90}:0.95);
+      \node[anchor=north] at (0,-1.9) {\lab};
+    \end{scope}
+  }
+  \node[anchor=north] at (4.1,-2.5) {{\color{qmblue}藍：$c_1(t)$，轉得慢}\qquad{\color{qmorange}橘：$c_2(t)$，轉得快}\qquad（$E_2 = 2E_1$ 的例子）};
+\end{tikzpicture}
+\caption{時間演化時，每個能量分量 $c_n$ 像一支時鐘的指針，在複數平面上以角速度 $\frac{E_n}{\hbar}$ 旋轉。
+指針的\textbf{長度}（$|c_n|$）不變，所以各能量的機率不變；但指針之間的\textbf{夾角}（相對相位）一直在變，
+這使得位置等其他量的機率分布隨時間變化（第 4 章「疊加態的機率密度會振盪」）。}
+\label{fig:c7-phasors}
+\end{figure}
+
+\paragraph{兩個立刻可以看出的結論。}
+\begin{itemize}
+  \item $|c_n(t)|^2 = |c_n(0)|^2$：\textbf{量到每個能量的機率永遠不變}。能量分布整個守恆，不只是平均值。
+  \item 若起始態就是某個定態 $\ket{E_k}$，則 $\ket{\psi(t)} = \ee^{-\frac{\ii E_k t}{\hbar}}\ket{E_k}$，只多了一個整體相位。
+        整體相位不影響任何測量（公設一），所以\textbf{定態的一切可測性質都不隨時間變化}——「定態」名稱的由來。
+\end{itemize}
+
+\paragraph{時間演化算符。}式~\eqref{eq:c7-cn-t} 可以寫成一個算符作用在起始態上：
+\begin{equation}\label{eq:c7-U}
+  \ket{\psi(t)} = \op{U}(t)\ket{\psi(0)}, \qquad
+  \op{U}(t) = \sum_n \ee^{-\frac{\ii E_n t}{\hbar}}\ket{E_n}\bra{E_n} .
+\end{equation}
+\begin{symlist}
+\op{U}(t) & \kw{時間演化算符}{time-evolution operator}：把 $0$ 時刻的態「送到」$t$ 時刻 \\
+\ket{E_n}\bra{E_n} & 投影到第 $n$ 個定態的投影算符 \\
+\end{symlist}
+（它的意思很直接：先把態投影到每個定態上，各自乘上時鐘，再加起來。物理學家常把它簡寫成 $\ee^{-\frac{\ii\op{H}t}{\hbar}}$，
+意思是「對 $\op{H}$ 的每個本徵值 $E_n$ 取 $\ee^{-\frac{\ii E_n t}{\hbar}}$」。）
+$\op{U}$ 保持向量的長度不變（每個分量只乘上絕對值為 1 的數），這樣的算符稱為\kw{么正算符}{unitary operator}。
+\textbf{機率守恆}（第 4 章）在向量語言中就是「時間演化是么正的」。
+
+\subsection{期望值怎麼隨時間變化？}
+
+有時我們不需要整個態，只想知道某個期望值怎麼變。有一個不必解方程的公式。
+
+\textbf{推導。}先寫出 bra 的方程：對 $\ii\hbar\frac{\dd}{\dd t}\ket{\psi} = \op{H}\ket{\psi}$ 兩邊取厄米共軛（$\ii \to -\ii$，ket $\to$ bra，$\op{H}^\dagger = \op{H}$）：
+$-\ii\hbar\frac{\dd}{\dd t}\bra{\psi} = \bra{\psi}\op{H}$。接著對 $\ev{A} = \matel{\psi}{\op{A}}{\psi}$ 用乘積法則微分（假設 $\op{A}$ 本身不隨時間變）：
+\[
+  \frac{\dd\ev{A}}{\dd t}
+  = \left(\frac{\dd}{\dd t}\bra{\psi}\right)\op{A}\ket{\psi} + \bra{\psi}\op{A}\left(\frac{\dd}{\dd t}\ket{\psi}\right)
+  = -\frac{1}{\ii\hbar}\matel{\psi}{\op{H}\op{A}}{\psi} + \frac{1}{\ii\hbar}\matel{\psi}{\op{A}\op{H}}{\psi} .
+\]
+\begin{symlist}
+\frac{\dd}{\dd t}\bra{\psi} & $= -\frac{1}{\ii\hbar}\bra{\psi}\op{H}$（由 bra 的方程移項） \\
+\frac{\dd}{\dd t}\ket{\psi} & $= \frac{1}{\ii\hbar}\op{H}\ket{\psi}$（由薛丁格方程移項） \\
+\end{symlist}
+合併兩項，並用 $\frac{1}{\ii} = -\ii$：
+\begin{equation}\label{eq:c7-dAdt}
+  \boxed{\,\frac{\dd\ev{A}}{\dd t} = \frac{\ii}{\hbar}\ev{\comm{\op{H}}{\op{A}}}\,}
+\end{equation}
+\begin{symlist}
+\frac{\dd\ev{A}}{\dd t} & 期望值隨時間的變化率 \\
+\comm{\op{H}}{\op{A}} & 哈密頓算符與 $\op{A}$ 的對易子 \\
+\ev{\cdots} & 在當下的態 $\ket{\psi(t)}$ 中取期望值 \\
+\end{symlist}
+（若 $\op{A}$ 本身明顯依賴時間，例如外加的電場隨時間改變，右邊還要加上 $\ev{\frac{\partial\op{A}}{\partial t}}$。本章不需要。）
+
+\subsection{守恆量}
+
+式~\eqref{eq:c7-dAdt} 立刻告訴我們：
+\begin{keyidea}[守恆量]
+若 $\comm{\op{H}}{\op{A}} = 0$，則在\textbf{任何}態中 $\frac{\dd\ev{A}}{\dd t} = 0$：$A$ 是\kw{守恆量}{conserved quantity}。
+（事實上，此時 $\op{A}$ 與 $\op{H}$ 有共同本徵態，$A$ 的整個機率分布都不隨時間變化，不只是平均值。）
+\end{keyidea}
+
+\begin{itemize}
+  \item \textbf{能量守恆：}$\comm{\op{H}}{\op{H}} = 0$，所以只要 $\op{H}$ 不隨時間變，能量永遠守恆。
+  \item \textbf{自由粒子的動量守恆：}$\op{H} = \frac{\op{p}^2}{2m}$ 與 $\op{p}$ 對易，所以動量守恆——量子版的牛頓第一定律。
+  \item \textbf{有位能時動量不守恆：}$\comm{V(\op{x})}{\op{p}} = \ii\hbar\frac{\dd V}{\dd x} \ne 0$（除非位能是常數），力會改變動量。
+\end{itemize}
+古典力學中，「守恆量」來自對稱性（例如空間各處都一樣 $\Rightarrow$ 動量守恆）；量子力學中，這對應到「$\op{H}$ 與某算符對易」。
+第 9 章會看到：旋轉對稱 $\Leftrightarrow$ $\op{H}$ 與角動量算符對易 $\Leftrightarrow$ 角動量守恆。
+
+\subsection{埃倫費斯特定理：古典力學的浮現}
+
+用式~\eqref{eq:c7-dAdt} 算位置與動量的期望值。哈密頓算符是 $\op{H} = \frac{\op{p}^2}{2m} + V(\op{x})$。
+
+\textbf{位置：}$\op{x}$ 與 $V(\op{x})$ 對易（都只是「乘上 $x$ 的函數」），所以只剩動能項。
+用 \S\ref{sec:c7-commutator} 的結果 $\comm{\op{x}}{\op{p}^2} = 2\ii\hbar\op{p}$：
+$\comm{\op{H}}{\op{x}} = \frac{1}{2m}\comm{\op{p}^2}{\op{x}} = \frac{1}{2m}(-2\ii\hbar\op{p}) = -\frac{\ii\hbar}{m}\op{p}$。因此
+\begin{equation}\label{eq:c7-ehrenfest-x}
+  \frac{\dd\ev{x}}{\dd t} = \frac{\ii}{\hbar}\left(-\frac{\ii\hbar}{m}\right)\ev{p} = \frac{\ev{p}}{m} .
+\end{equation}
+\begin{symlist}
+\ev{x} & 位置的期望值（波包的「中心」），單位 m \\
+\ev{p} & 動量的期望值，單位 $\si{kg.m.s^{-1}}$ \\
+m & 粒子質量，單位 kg \\
+\end{symlist}
+這是古典的「速度 $=$ 動量 $\div$ 質量」。
+
+\textbf{動量：}$\op{p}$ 與動能項對易，只剩位能項。用 $\comm{\op{p}}{V} = -\ii\hbar\frac{\dd V}{\dd x}$，得 $\comm{\op{H}}{\op{p}} = \comm{V}{\op{p}} = \ii\hbar\frac{\dd V}{\dd x}$。因此
+\begin{equation}\label{eq:c7-ehrenfest-p}
+  \frac{\dd\ev{p}}{\dd t} = \frac{\ii}{\hbar}\cdot\ii\hbar\ev{\frac{\dd V}{\dd x}} = -\ev{\frac{\dd V}{\dd x}} .
+\end{equation}
+\begin{symlist}
+\frac{\dd\ev{p}}{\dd t} & 平均動量的變化率 \\
+-\frac{\dd V}{\dd x} & 位能的負斜率，也就是古典的力 $F(x)$ \\
+\ev{\frac{\dd V}{\dd x}} & 力在整個波包上的\textbf{平均}（以 $|\psi(x)|^2$ 加權） \\
+\end{symlist}
+這是古典的牛頓第二定律「動量變化率 $=$ 力」。兩式合稱\kw{埃倫費斯特定理}{Ehrenfest theorem}（1927 年由荷蘭—奧地利物理學家埃倫費斯特證明）。
+
+\paragraph{它什麼時候和牛頓力學「完全一樣」？}牛頓定律需要的是「力在\textbf{中心位置}的值」$F(\ev{x})$，
+但埃倫費斯特定理給的是「力在整個波包上的\textbf{平均}」$\ev{F(x)}$。兩者一般不相等。
+只有在以下情況兩者（近似）相等，波包中心才會沿著古典軌跡運動：
+\begin{itemize}
+  \item \textbf{波包很窄}，窄到在它的寬度內，力幾乎不變——日常物體的情況；
+  \item 力是常數（均勻重力場）或與位置成正比（彈簧、諧振子）：此時 $\ev{F(x)} = F(\ev{x})$ \textbf{完全}成立，任何寬度都一樣。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=6.6cm,
+  xlabel={位置 $x$}, ylabel={},
+  xmin=-3.7, xmax=3.7, ymin=0, ymax=3.3, ytick=\empty, xtick=\empty,
+  axis lines=left, samples=200,
+  legend style={at={(0.5,0.99)}, anchor=north, font=\small, draw=gray!50, fill=white, legend columns=1},
+]
+\addplot[qmgray, very thick, domain=-3.6:3.6] {0.05*x^4 - 0.55*x^2 + 1.6};
+\addlegendentry{位能 $V(x)$（雙井）}
+\addplot[qmblue, very thick, fill=qmblue!20, fill opacity=0.6, domain=-3.2:-1.5] {1.3*exp(-(x+2.35)^2/(2*0.15^2))};
+\addlegendentry{窄波包：力在波包內幾乎相同 $\Rightarrow$ 走古典軌跡}
+\addplot[qmorange, very thick, fill=qmorange!20, fill opacity=0.6, domain=-1.7:3.7] {0.6*exp(-(x-1.0)^2/(2*0.8^2))};
+\addlegendentry{寬波包：各部分受力差很多，$\ev{F(x)} \ne F(\ev{x})$}
+\end{axis}
+\end{tikzpicture}
+\caption{埃倫費斯特定理的適用範圍。灰線是一個雙井位能。藍色的窄波包，在它的寬度內位能的斜率（力）幾乎不變，
+所以波包中心像古典粒子一樣運動；橘色的寬波包橫跨了斜率差很多的區域，平均力不等於中心處的力，行為就不再古典。}
+\label{fig:c7-ehrenfest}
+\end{figure}
+
+\begin{example}[一顆塵埃的波包有多窄？]
+一顆質量 \SI{1e-15}{kg}（約 1 微米大小）的塵埃，位置不確定度 $\Delta x = \SI{1}{nm}$（已經比它的大小小一千倍）。
+它的速度不確定度是多少？與埃倫費斯特定理的關係是什麼？
+\begin{solution}
+由 $\Delta x\Delta p \ge \frac{\hbar}{2}$，速度不確定度至少
+\[
+  \Delta v = \frac{\Delta p}{m} \ge \frac{\hbar}{2m\Delta x} = \frac{\num{1.055e-34}}{2\times\num{1e-15}\times\num{1e-9}}\ \si{m.s^{-1}} \approx \SI{5e-11}{m.s^{-1}} .
+\]
+\begin{symlist}
+\Delta v & 速度的不確定度，單位 \si{m.s^{-1}} \\
+m & 塵埃質量 $\SI{1e-15}{kg}$ \\
+\Delta x & 位置不確定度 $\SI{1e-9}{m}$ \\
+\end{symlist}
+即使經過一整年（約 \SI{3.2e7}{s}），波包也只會擴散約 $\SI{5e-11}{m.s^{-1}} \times \SI{3.2e7}{s} \approx \SI{1.6}{mm}$ 的數量級。
+在這麼窄的範圍內，重力、空氣阻力等力幾乎完全均勻，所以 $\ev{F(x)} = F(\ev{x})$ 極準確成立：
+塵埃完全遵守牛頓力學。對\textbf{電子}（質量小 $10^{15}$ 倍）而言，同樣的計算給出 $\Delta v \approx \SI{6e4}{m.s^{-1}}$，量子效應就非常明顯。
+\end{solution}
+\end{example}
+
+\begin{physmeaning}[物理意義：古典力學為什麼有效？]
+\textbf{1. 古典力學是量子力學的「平均版」。}埃倫費斯特定理說：期望值\textbf{總是}遵守類似牛頓定律的方程；
+只要波包比位能變化的尺度窄得多，它就\textbf{變成}牛頓定律。這是第 1 章\kw{對應原理}{correspondence principle}的精確版本。
+
+\textbf{2. 接近與違背的例子。}
+\begin{itemize}
+  \item 接近古典：電子顯微鏡、舊式映像管電視中的電子束——電子在巨觀的電場、磁場中飛行，場在波包尺度上幾乎均勻，
+        工程師可以直接用牛頓力學設計電子透鏡。
+  \item 違背古典：電子穿過原子大小的位能障壁（第 5 章的穿隧）；雙縫實驗中波包同時經過兩條縫。
+        這些情況下波包的寬度與位能變化的尺度相當，「平均力 $\ne$ 中心處的力」，古典軌跡的觀念完全失效。
+\end{itemize}
+
+\textbf{3. 應用。}粒子加速器、質譜儀、離子阱的設計都用古典軌跡計算；
+只有在需要處理干涉、穿隧或能階時，才必須使用完整的量子力學。
+\end{physmeaning}
+
+% ------------------------------------------------------------
+\clearpage
+\section{二能階系統：一個完整的例子}
+\label{sec:c7-twolevel}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+我們已經有了全部的規則：態、算符、測量、期望值、對易子、時間演化。本節要把它們\textbf{全部用在一個具體系統上}，
+從頭到尾算出所有可以預測的東西。最簡單、也是最有用的量子系統，是只有兩個態的\textbf{二能階系統}。
+它能描述氨分子、原子鐘裡的銫原子、MRI 中的質子、以及量子電腦的量子位元。
+\end{bridge}
+
+\subsection{為什麼二能階系統這麼重要？}
+
+真實的原子有無限多個能階。但如果我們只用\textbf{頻率剛好對上某兩個能階差}的電磁波去照射它，
+其他能階幾乎不會被激發，原子的行為就好像只有兩個態。許多系統本身也只有兩個態（偏振、電子自旋）。
+因此，二能階系統的一般形式是一個 $2\times 2$ 的厄米哈密頓算符：
+\begin{equation}\label{eq:c7-H2}
+  \op{H} = \cSevenMat{E_1}{W}{W^*}{E_2} .
+\end{equation}
+\begin{symlist}
+E_1,\ E_2 & 對角元素：若沒有耦合，系統處在態 $\ket{1}$ 或 $\ket{2}$ 時的能量（實數，單位 J 或 eV） \\
+W & 非對角元素：兩個態之間的\kw{耦合}{coupling}，決定系統在兩態間「跳來跳去」的快慢（可以是複數） \\
+W^* & $W$ 的共軛，使 $\op{H}$ 是厄米的 \\
+\end{symlist}
+
+\subsection{例子一：氨分子的翻轉}
+
+\paragraph{系統。}氨分子 $\mathrm{NH_3}$ 像一座三角錐：三個氫原子排成一個三角形，氮原子在三角形的上方或下方。
+這兩種排列互為鏡像，能量完全相同。把「氮在上」記作 $\ket{1}$、「氮在下」記作 $\ket{2}$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \tikzset{H/.style={circle, shade, ball color=white, minimum size=0.45cm, inner sep=0pt},
+           N/.style={circle, shade, ball color=qmblue!70, minimum size=0.65cm, inner sep=0pt}}
+  \begin{scope}
+    \draw[qmgray, dashed] (-1.3,0) -- (1.3,0);
+    \node[N] (n) at (0,1.1) {};
+    \node[H] (h1) at (-1.0,0) {}; \node[H] (h2) at (1.0,0) {}; \node[H] (h3) at (0.25,-0.35) {};
+    \foreach \h in {h1,h2,h3} \draw[thick] (n) -- (\h);
+    \node[white, font=\scriptsize\bfseries] at (n) {N};
+    \node[anchor=north, align=center] at (0,-0.8) {$\ket{1}$：氮在上};
+  \end{scope}
+  \begin{scope}[xshift=4.2cm]
+    \draw[qmgray, dashed] (-1.3,0) -- (1.3,0);
+    \node[N] (n) at (0,-1.1) {};
+    \node[H] (h1) at (-1.0,0) {}; \node[H] (h2) at (1.0,0) {}; \node[H] (h3) at (0.25,0.35) {};
+    \foreach \h in {h1,h2,h3} \draw[thick] (n) -- (\h);
+    \node[white, font=\scriptsize\bfseries] at (n) {N};
+    \node[anchor=north, align=center] at (0,-1.7) {$\ket{2}$：氮在下};
+  \end{scope}
+  \begin{scope}[xshift=9.6cm, yshift=-0.4cm]
+    \draw[->] (-2.4,-0.6) -- (2.6,-0.6) node[right] {氮的位置};
+    \draw[->] (-2.2,-0.8) -- (-2.2,2.3) node[above] {位能};
+    \draw[very thick, qmgray, domain=-2:2, samples=100, smooth] plot (\x, {0.35*(\x*\x-1.6)^2*0.55-0.3});
+    \fill[qmblue] (-1.26,-0.3) circle (2.5pt);
+    \fill[qmblue] (1.26,-0.3) circle (2.5pt);
+    \node[anchor=north] at (-1.26,-0.65) {$\ket{1}$};
+    \node[anchor=north] at (1.26,-0.65) {$\ket{2}$};
+    \draw[->, qmred, thick, dashed] (-1.1,0.05) to[bend left=40] node[above, font=\scriptsize] {穿隧} (1.1,0.05);
+  \end{scope}
+\end{tikzpicture}
+\caption{氨分子的兩種構型（左、中）與氮原子感受到的雙井位能（右）。兩個井之間有一道障壁，
+古典上氮原子無法越過，但量子力學允許它\textbf{穿隧}（第 5 章），因此兩個構型之間有耦合。}
+\label{fig:c7-ammonia}
+\end{figure}
+
+\paragraph{哈密頓算符。}兩個構型能量相同，都記作 $E_0$。穿隧讓兩者之間有耦合，記作 $-A$（$A > 0$ 是一個很小的能量；
+取負號是習慣，讓對稱的組合能量較低）。所以
+\begin{equation}\label{eq:c7-H-ammonia}
+  \op{H} = \cSevenMat{E_0}{-A}{-A}{E_0} = E_0\op{1} - A\sigma_x .
+\end{equation}
+\begin{symlist}
+E_0 & 氮在上或在下時的能量（兩者相同） \\
+A & 穿隧耦合的強度（正的實數，單位 eV） \\
+\sigma_x & 泡利矩陣 $\cSevenMat{0}{1}{1}{0}$ \\
+\end{symlist}
+
+\paragraph{第一步：能量本徵值與本徵態。}特徵方程 $(E_0 - E)^2 - A^2 = 0$，所以 $E = E_0 \mp A$：
+\begin{equation}\label{eq:c7-ammonia-eigen}
+  E_{\mathrm{S}} = E_0 - A,\ \ \ket{\mathrm{S}} = \frac{1}{\sqrt 2}\cSevenCol{1}{1}; \qquad
+  E_{\mathrm{AS}} = E_0 + A,\ \ \ket{\mathrm{AS}} = \frac{1}{\sqrt 2}\cSevenCol{1}{-1} .
+\end{equation}
+\begin{symlist}
+\ket{\mathrm{S}} & 對稱（\textit{symmetric}）組合：$\frac{1}{\sqrt 2}(\ket{1} + \ket{2})$，能量較低 \\
+\ket{\mathrm{AS}} & 反對稱（\textit{antisymmetric}）組合：$\frac{1}{\sqrt 2}(\ket{1} - \ket{2})$，能量較高 \\
+E_{\mathrm{AS}} - E_{\mathrm{S}} = 2A & 兩個能量本徵值的差，稱為\kw{翻轉分裂}{inversion splitting} \\
+\end{symlist}
+\textbf{最令人驚訝的是：}氨分子的能量本徵態\textbf{不是}「氮在上」或「氮在下」，而是兩者的疊加！
+耦合把原本相同的兩個能量「推開」成兩個，相差 $2A$（圖~\ref{fig:c7-splitting}）。
+
+\paragraph{實驗數值。}氨分子在兩個能量本徵態之間躍遷時，吸收或放出頻率 $f = \SI{23.87}{GHz}$ 的微波（波長約 \SI{1.26}{cm}）。
+所以
+\[
+  2A = hf = (\SI{4.136e-15}{eV.s})(\SI{23.87e9}{Hz}) \approx \SI{9.87e-5}{eV}, \qquad A \approx \SI{4.94e-5}{eV}.
+\]
+\begin{symlist}
+h & 普朗克常數，以 eV 表示為 $\SI{4.136e-15}{eV.s}$ \\
+f & 翻轉躍遷的頻率 \\
+A & 穿隧耦合強度，約十萬分之五 eV——比室溫的 $k_BT \approx \SI{0.026}{eV}$ 小五百倍 \\
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \draw[->] (-0.5,-2.2) -- (-0.5,2.3) node[above] {能量};
+  \draw[very thick, qmgray] (0.3,0) -- (2.3,0);
+  \node[anchor=north] at (1.3,-0.1) {$E_0$（兩個態）};
+  \node[anchor=north, align=center] at (1.3,-1.4) {\textbf{沒有耦合}\\（$A = 0$）};
+  \draw[very thick, qmorange] (5.3,1.2) -- (7.3,1.2);
+  \draw[very thick, qmblue] (5.3,-1.2) -- (7.3,-1.2);
+  \draw[dashed, qmgray] (2.3,0) -- (5.3,1.2);
+  \draw[dashed, qmgray] (2.3,0) -- (5.3,-1.2);
+  \node[anchor=west, qmorange] at (7.4,1.2) {$E_0 + A$：$\ket{\mathrm{AS}} = \frac{1}{\sqrt 2}(\ket{1} - \ket{2})$};
+  \node[anchor=west, qmblue] at (7.4,-1.2) {$E_0 - A$：$\ket{\mathrm{S}} = \frac{1}{\sqrt 2}(\ket{1} + \ket{2})$};
+  \draw[<->, qmred, thick] (6.3,-1.1) -- (6.3,1.1) node[midway, left] {$2A = hf$};
+  \node[anchor=north, align=center] at (6.3,-1.4) {\textbf{有耦合}};
+\end{tikzpicture}
+\caption{耦合使原本相同的兩個能量分裂成相距 $2A$ 的兩個能階。新的能量本徵態是舊的兩個態的對稱與反對稱組合。
+這個「耦合 $\Rightarrow$ 能階分裂」的現象在化學（分子軌域）與固態物理（能帶）中到處可見。}
+\label{fig:c7-splitting}
+\end{figure}
+
+\paragraph{第二步：從「氮在上」出發，會發生什麼事？}用 \S\ref{sec:c7-time} 的食譜。起始態 $\ket{\psi(0)} = \ket{1}$。
+\begin{itemize}
+  \item 展開：$c_{\mathrm{S}} = \braket{\mathrm{S}}{1} = \frac{1}{\sqrt 2}$，$c_{\mathrm{AS}} = \braket{\mathrm{AS}}{1} = \frac{1}{\sqrt 2}$。所以 $\ket{1} = \frac{1}{\sqrt 2}\big(\ket{\mathrm{S}} + \ket{\mathrm{AS}}\big)$。
+  \item 各乘上時鐘：
+  \[
+    \ket{\psi(t)} = \frac{1}{\sqrt 2}\left(\ee^{-\frac{\ii(E_0 - A)t}{\hbar}}\ket{\mathrm{S}} + \ee^{-\frac{\ii(E_0 + A)t}{\hbar}}\ket{\mathrm{AS}}\right)
+    = \frac{\ee^{-\frac{\ii E_0 t}{\hbar}}}{\sqrt 2}\left(\ee^{\frac{\ii At}{\hbar}}\ket{\mathrm{S}} + \ee^{-\frac{\ii At}{\hbar}}\ket{\mathrm{AS}}\right).
+  \]
+  \begin{symlist}
+  \ee^{-\frac{\ii E_0 t}{\hbar}} & 兩項共同的因子，只是整體相位，不影響任何機率 \\
+  \ee^{\pm\frac{\ii At}{\hbar}} & 兩項以相反方向旋轉的時鐘 \\
+  \end{symlist}
+  \item 換回 $\ket{1}$、$\ket{2}$：代入 $\ket{\mathrm{S}}$、$\ket{\mathrm{AS}}$ 的定義，$\ket{1}$ 的係數是 $\frac{1}{2}\left(\ee^{\frac{\ii At}{\hbar}} + \ee^{-\frac{\ii At}{\hbar}}\right) = \cos\frac{At}{\hbar}$，
+        $\ket{2}$ 的係數是 $\frac{1}{2}\left(\ee^{\frac{\ii At}{\hbar}} - \ee^{-\frac{\ii At}{\hbar}}\right) = \ii\sin\frac{At}{\hbar}$（用第 2 章歐拉公式：$\ee^{\ii\theta} + \ee^{-\ii\theta} = 2\cos\theta$，$\ee^{\ii\theta} - \ee^{-\ii\theta} = 2\ii\sin\theta$）。
+\end{itemize}
+結果：
+\begin{equation}\label{eq:c7-ammonia-P}
+  P_1(t) = \cos^2\frac{At}{\hbar}, \qquad P_2(t) = \sin^2\frac{At}{\hbar} .
+\end{equation}
+\begin{symlist}
+P_1(t) & 在時刻 $t$ 測量，發現「氮在上」的機率 \\
+P_2(t) & 在時刻 $t$ 測量，發現「氮在下」的機率 \\
+\frac{At}{\hbar} & 無因次的「相位」；當它等於 $\frac{\pi}{2}$ 時，氮原子完全翻到下方 \\
+\end{symlist}
+兩者相加永遠是 1 \checkmark。氮原子在上、下之間\textbf{來回振盪}：
+經過 $t = \frac{\pi\hbar}{2A} = \frac{1}{2f} \approx \SI{2.1e-11}{s}$ 完全翻到下方，再經過同樣時間回到上方。
+振盪的頻率恰好就是 $f = \frac{2A}{h}$——\textbf{翻轉的頻率等於能階差除以 $h$}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=5.6cm,
+  xlabel={時間 $t$（以 $\frac{1}{f} \approx \SI{42}{ps}$ 為單位）}, ylabel={機率},
+  xmin=0, xmax=3, ymin=0, ymax=1.3, ytick={0,0.5,1},
+  axis lines=left, samples=300, domain=0:3,
+  legend style={at={(0.5,0.98)}, anchor=north, font=\small, draw=none, legend columns=2, fill=white},
+]
+\addplot[qmblue, very thick] {cos(180*x)^2};
+\addlegendentry{$P_1$：氮在上}
+\addplot[qmorange, very thick, dashed] {sin(180*x)^2};
+\addlegendentry{$P_2$：氮在下}
+\end{axis}
+\end{tikzpicture}
+\caption{氨分子從「氮在上」出發後的翻轉。$P_1$ 與 $P_2$ 此消彼長，每 $\frac{1}{f}$ 完成一次完整的來回（1 ps $= 10^{-12}$ s）。
+這種在兩個態之間的週期性振盪，是所有二能階系統的共同特徵。}
+\label{fig:c7-ammonia-osc}
+\end{figure}
+
+\begin{history}[氨邁射：雷射的前身]
+1954 年，美國物理學家湯斯\en{Charles Townes}與同事利用氨分子的這兩個能階做出了第一台\kw{邁射}{maser}（「受激輻射微波放大」的英文縮寫）：
+先用不均勻的電場把處在高能態 $\ket{\mathrm{AS}}$ 的分子與低能態 $\ket{\mathrm{S}}$ 的分子分開（兩者在電場中受的力不同），
+再把高能態分子送進一個共振腔，它們在 \SI{23.87}{GHz} 的微波刺激下集體躍遷到低能態，放出同頻率、同步調的微波。
+這個原理幾年後被推廣到可見光，就是\textbf{雷射}。湯斯因此與兩位蘇聯物理學家共同獲得 1964 年諾貝爾物理獎。
+\end{history}
+
+\subsection{一般的靜態二能階系統：一個萬用公式}
+
+氨分子只是特例。任何一個不隨時間變的 $2\times 2$ 厄米矩陣，都可以寫成
+「常數 $\times$ 單位矩陣」加上「某個方向的泡利矩陣組合」。我們只需要實數的情況：
+\begin{equation}\label{eq:c7-H-general}
+  \op{H} = \bar{E}\,\op{1} + \frac{\hbar\Omega'}{2}\op{M}, \qquad
+  \op{M} = n_z\sigma_z + n_x\sigma_x = \cSevenMat{n_z}{n_x}{n_x}{-n_z}, \qquad n_x^2 + n_z^2 = 1 .
+\end{equation}
+\begin{symlist}
+\bar{E} & 兩個能量本徵值的平均，只貢獻整體相位 \\
+\hbar\Omega' & 兩個能量本徵值的差；$\Omega'$ 是對應的角頻率，單位 $\si{rad.s^{-1}}$ \\
+\op{M} & 一個「單位長度」的泡利組合；$n_x$、$n_z$ 是兩個實數，平方和為 1 \\
+\end{symlist}
+直接相乘可以驗證 $\op{M}^2 = \cSevenMat{n_z^2 + n_x^2}{0}{0}{n_x^2 + n_z^2} = \op{1}$。
+利用這一點，薛丁格方程的解可以「猜」出來再驗證（這裡省略 $\bar{E}$ 帶來的整體相位）：
+\begin{equation}\label{eq:c7-U-general}
+  \ket{\psi(t)} = \left[\cos\frac{\Omega' t}{2}\,\op{1} - \ii\sin\frac{\Omega' t}{2}\,\op{M}\right]\ket{\psi(0)} .
+\end{equation}
+\begin{symlist}
+\cos\frac{\Omega' t}{2},\ \sin\frac{\Omega' t}{2} & 隨時間振盪的兩個普通函數 \\
+\op{M} & 同式~\eqref{eq:c7-H-general} \\
+\end{symlist}
+\textbf{驗證：}左邊 $\ii\hbar\frac{\dd}{\dd t}$ 作用後得 $\frac{\hbar\Omega'}{2}\left[-\ii\sin\frac{\Omega't}{2} + \cos\frac{\Omega't}{2}\op{M}\right]\ket{\psi(0)}$；
+右邊 $\frac{\hbar\Omega'}{2}\op{M}$ 作用後得 $\frac{\hbar\Omega'}{2}\left[\cos\frac{\Omega't}{2}\op{M} - \ii\sin\frac{\Omega't}{2}\op{M}^2\right]\ket{\psi(0)}$，
+用 $\op{M}^2 = \op{1}$ 後兩者相同 \checkmark；$t = 0$ 時方括號是 $\op{1}$ \checkmark。
+
+從 $\ket{1}$ 出發，跳到 $\ket{2}$ 的振幅是方括號的左下元素 $-\ii\sin\frac{\Omega't}{2}\,n_x$，所以
+\begin{equation}\label{eq:c7-P-general}
+  P_{1\to 2}(t) = n_x^2\,\sin^2\frac{\Omega' t}{2} .
+\end{equation}
+\begin{symlist}
+P_{1\to 2}(t) & 從 $\ket{1}$ 出發，在時刻 $t$ 發現系統處於 $\ket{2}$ 的機率 \\
+n_x^2 & 非對角（耦合）部分在 $\op{M}$ 中所佔的比重，決定振盪的最大高度 \\
+\end{symlist}
+檢查氨分子：$\op{H} = E_0\op{1} - A\sigma_x$，所以 $\frac{\hbar\Omega'}{2} = A$、$n_x = -1$、$n_z = 0$，得 $P_2 = \sin^2\frac{At}{\hbar}$，與式~\eqref{eq:c7-ammonia-P} 相同 \checkmark。
+
+\subsection{例子二：拉比振盪——用電磁波控制原子}
+
+\paragraph{問題。}一個原子有基態 $\ket{g}$ 與激發態 $\ket{e}$，能量差 $\hbar\omega_0$（$\omega_0$ 是對應的角頻率）。
+用角頻率 $\omega$ 的電磁波（雷射或微波）照射它。原子會怎樣？
+
+\paragraph{結果。}電磁波的振盪電場（或磁場）提供兩個態之間的耦合，強度用\kw{拉比頻率}{Rabi frequency} $\Omega$ 表示
+（$\Omega$ 正比於電磁波的場強：光越強，$\Omega$ 越大）。定義\kw{失諧}{detuning} $\Delta = \omega - \omega_0$（電磁波頻率與原子頻率差多少）。
+在「跟著電磁波一起旋轉」的參考系中看（稱為\kw{旋轉座標系}{rotating frame}），電磁波的快速振盪被消去，
+原子感受到的是一個\textbf{不隨時間變}的等效哈密頓算符
+\begin{equation}\label{eq:c7-H-rabi}
+  \op{H}_{\mathrm{eff}} = \frac{\hbar}{2}\cSevenMat{-\Delta}{\Omega}{\Omega}{\Delta} .
+\end{equation}
+\begin{symlist}
+\op{H}_{\mathrm{eff}} & 旋轉座標系中的等效哈密頓算符（基底順序：$\ket{g}$、$\ket{e}$） \\
+\Delta & 失諧 $\omega - \omega_0$，單位 $\si{rad.s^{-1}}$ \\
+\Omega & 拉比頻率，單位 $\si{rad.s^{-1}}$，正比於外加場的振幅 \\
+\end{symlist}
+（這一步的推導需要處理隨時間變化的哈密頓算符，並略去一個振盪極快的項，稱為\kw{旋轉波近似}{rotating-wave approximation}。
+細節屬於第 12 章含時微擾的範圍，這裡直接使用結果。）
+它正是式~\eqref{eq:c7-H-general} 的形式：$\frac{\hbar\Omega'}{2}n_x = \frac{\hbar\Omega}{2}$、$\frac{\hbar\Omega'}{2}n_z = -\frac{\hbar\Delta}{2}$，所以
+$\Omega' = \sqrt{\Omega^2 + \Delta^2}$、$n_x = \frac{\Omega}{\Omega'}$。代入萬用公式~\eqref{eq:c7-P-general}：
+
+\begin{keyidea}[拉比公式]
+\begin{equation}\label{eq:c7-rabi}
+  P_e(t) = \frac{\Omega^2}{\Omega^2 + \Delta^2}\,\sin^2\!\left(\frac{\sqrt{\Omega^2 + \Delta^2}}{2}\,t\right) .
+\end{equation}
+\begin{symlist}
+P_e(t) & 從基態出發，照光時間 $t$ 之後發現原子在激發態的機率 \\
+\Omega & 拉比頻率（光越強越大） \\
+\Delta & 失諧（光的頻率偏離原子共振頻率多少） \\
+\sqrt{\Omega^2 + \Delta^2} & 等效拉比頻率 $\Omega'$：振盪的角頻率 \\
+\frac{\Omega^2}{\Omega^2 + \Delta^2} & 振盪的最大高度；共振（$\Delta = 0$）時等於 1 \\
+\end{symlist}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=6.4cm,
+  xlabel={$\Omega t$（照光時間，以 $\frac{1}{\Omega}$ 為單位）}, ylabel={$P_e$：在激發態的機率},
+  xmin=0, xmax=12.566, ymin=0, ymax=1.32, ytick={0,0.2,0.5,1},
+  xtick={0,3.1416,6.2832,9.4248,12.566}, xticklabels={$0$,$\pi$,$2\pi$,$3\pi$,$4\pi$},
+  axis lines=left, samples=400, domain=0:12.566, clip=false,
+  legend style={at={(0.5,0.99)}, anchor=north, font=\small, draw=none, legend columns=3, fill=white},
+]
+\addplot[qmblue, very thick] {sin(deg(x/2))^2};
+\addlegendentry{$\Delta = 0$（共振）}
+\addplot[qmorange, very thick, dashed] {0.5*sin(deg(sqrt(2)*x/2))^2};
+\addlegendentry{$\Delta = \Omega$}
+\addplot[qmgreen, very thick, dotted] {0.2*sin(deg(sqrt(5)*x/2))^2};
+\addlegendentry{$\Delta = 2\Omega$}
+\draw[->, qmred, thick] (axis cs:4.6,0.82) -- (axis cs:3.35,0.98);
+\node[qmred, font=\small, anchor=west] at (axis cs:4.6,0.82) {\ding{172} $\pi$ 脈衝：$\ket{g} \to \ket{e}$};
+\draw[->, qmred, thick] (axis cs:0.4,0.78) -- (axis cs:1.5,0.52);
+\node[qmred, font=\small, anchor=south] at (axis cs:0.6,0.78) {\ding{173} $\frac{\pi}{2}$ 脈衝};
+\end{axis}
+\end{tikzpicture}
+\caption{拉比振盪。藍線（共振）：原子在基態與激發態之間完整地來回振盪；照光時間使 $\Omega t = \pi$ 時，原子 100\% 在激發態。
+橘線與綠線（失諧）：振盪更快，但最高只到 $\frac{1}{2}$ 與 $\frac{1}{5}$。}
+\label{fig:c7-rabi}
+\end{figure}
+
+\paragraph{怎麼讀圖~\ref{fig:c7-rabi}？}
+\begin{enumerate}
+  \item[\ding{172}] \textbf{$\pi$ 脈衝。}共振時 $P_e = \sin^2\frac{\Omega t}{2}$。照光時間剛好讓 $\Omega t = \pi$，原子就從 $\ket{g}$ \textbf{確定地}變到 $\ket{e}$。
+        這稱為 \kw{$\pi$ 脈衝}{$\pi$ pulse}，在量子電腦中就是「NOT 閘」（把 0 變 1、1 變 0）。
+  \item[\ding{173}] \textbf{$\frac{\pi}{2}$ 脈衝。}若 $\Omega t = \frac{\pi}{2}$，$P_e = \sin^2\frac{\pi}{4} = \frac{1}{2}$：原子變成基態與激發態的\textbf{等量疊加}。
+        這是製造量子疊加態的標準方法。
+  \item[\ding{174}] \textbf{照光越久不代表激發越多！}照光時間加倍成 $2\pi$ 脈衝，原子反而\textbf{回到}基態。這和古典的「照越久吸收越多」完全不同。
+  \item[\ding{175}] \textbf{失諧時}，振盪的最大高度 $\frac{\Omega^2}{\Omega^2 + \Delta^2}$ 變小：頻率沒對準，就無法完全激發。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.75\textwidth, height=5.4cm,
+  xlabel={失諧 $\frac{\Delta}{\Omega}$}, ylabel={最大激發機率},
+  xmin=-5, xmax=5, ymin=0, ymax=1.15, ytick={0,0.5,1},
+  axis lines=left, samples=301, domain=-5:5,
+]
+\addplot[qmpurple, very thick] {1/(1+x^2)};
+\draw[<->, qmorange, thick] (axis cs:-1,0.5) -- (axis cs:1,0.5);
+\node[qmorange, font=\small, anchor=west] at (axis cs:1.2,0.5) {全寬 $= 2\Omega$};
+\end{axis}
+\end{tikzpicture}
+\caption{共振曲線：最大激發機率 $\frac{\Omega^2}{\Omega^2 + \Delta^2}$ 對失諧的關係。只有頻率對準原子（$\Delta \approx 0$）時才能有效激發。
+曲線的半高半寬等於 $\Omega$：光越弱（$\Omega$ 越小）、照得越久，共振就越「尖銳」——這是原子鐘能極度精準的原因。}
+\label{fig:c7-resonance}
+\end{figure}
+
+\subsection{量子位元與布洛赫球}
+
+\paragraph{量子位元。}任何二能階系統都可以當作一個\kw{量子位元}{qubit}：把兩個基底態命名為 $\ket{0}$ 與 $\ket{1}$
+（例如 $\ket{g} = \ket{0}$、$\ket{e} = \ket{1}$）。古典位元只能是 0 或 1；量子位元可以是任何疊加 $\alpha\ket{0} + \beta\ket{1}$。
+
+\paragraph{兩個複數，只剩兩個角度。}$\alpha$、$\beta$ 各是一個複數，共 4 個實數。
+歸一化 $|\alpha|^2 + |\beta|^2 = 1$ 去掉 1 個；整體相位不重要（公設一）又去掉 1 個，只剩 2 個實數。
+可以證明任何量子位元態都能寫成
+\begin{equation}\label{eq:c7-bloch}
+  \ket{\psi} = \cos\frac{\theta}{2}\ket{0} + \ee^{\ii\varphi}\sin\frac{\theta}{2}\ket{1},
+  \qquad 0 \le \theta \le \pi,\ \ 0 \le \varphi < 2\pi .
+\end{equation}
+\begin{symlist}
+\theta & 決定 $\ket{0}$ 與 $\ket{1}$ 的「比例」：$P(0) = \cos^2\frac{\theta}{2}$、$P(1) = \sin^2\frac{\theta}{2}$ \\
+\varphi & 兩個分量之間的\textbf{相對相位}（希臘字母 phi） \\
+\frac{\theta}{2} & 注意是\textbf{半角}：這樣 $\theta$ 從 0 到 $\pi$ 時，態從 $\ket{0}$ 一路變到 $\ket{1}$ \\
+\end{symlist}
+把 $(\theta, \varphi)$ 當成地球上的緯度與經度（$\theta$ 從北極量起），每個量子位元態就對應球面上的一點。
+這個球稱為\kw{布洛赫球}{Bloch sphere}（以瑞士裔美國物理學家布洛赫\en{Felix Bloch}命名）。
+球上那一點的直角座標恰好是三個泡利矩陣的期望值：$(\ev{\sigma_x}, \ev{\sigma_y}, \ev{\sigma_z}) = (\sin\theta\cos\varphi,\ \sin\theta\sin\varphi,\ \cos\theta)$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=1.05]
+  \shade[ball color=qmblue!8, opacity=0.6] (0,0) circle (2.5);
+  \draw[thick, qmgray] (0,0) circle (2.5);
+  \draw[qmgray] (-2.5,0) arc (180:360:2.5 and 0.7);
+  \draw[qmgray, dashed] (2.5,0) arc (0:180:2.5 and 0.7);
+  \draw[->, thick] (0,0) -- (0,3.1) node[above] {$z$};
+  \draw[->, thick] (0,0) -- (-1.5,-1.3) node[left] {$x$};
+  \draw[->, thick] (0,0) -- (3.2,0) node[right] {$y$};
+  \fill (0,2.5) circle (1.8pt); \node[anchor=south west] at (0.08,2.5) {$\ket{0}$};
+  \fill (0,-2.5) circle (1.8pt); \node[anchor=north west] at (0.08,-2.5) {$\ket{1}$};
+  \fill (-1.1,-0.95) circle (1.8pt);
+  \node[anchor=west, font=\footnotesize] at (-0.95,-1.2) {$\frac{1}{\sqrt 2}(\ket{0} + \ket{1})$};
+  \fill (2.5,0) circle (1.8pt); \node[anchor=south west] at (2.5,0.05) {$\frac{1}{\sqrt 2}(\ket{0} + \ii\ket{1})$};
+  % state vector
+  \coordinate (P) at (1.25,1.45);
+  \draw[->, very thick, qmred] (0,0) -- (P);
+  \node[qmred, anchor=south west] at (P) {$\ket{\psi}$};
+  \draw[dashed, qmred!60] (P) -- (1.25,-0.35);
+  \draw[dashed, qmred!60] (0,0) -- (1.25,-0.35);
+  \draw[qmred] (0,0.8) arc (90:49:0.8);
+  \node[qmred] at (0.35,1.05) {$\theta$};
+  \draw[qmred] (-0.55,-0.48) arc (220:345:0.6 and 0.3);
+  \node[qmred] at (0.25,-0.62) {$\varphi$};
+  % captions right
+  \node[anchor=west, align=left, text width=5.0cm] at (5.7,1.6) {\textbf{北極}：$\ket{0}$（基態）\\\textbf{南極}：$\ket{1}$（激發態）\\\textbf{赤道}：等量疊加，\\\quad 不同經度 $=$ 不同相對相位};
+  \node[anchor=west, align=left, text width=5.0cm] at (5.7,-1.4) {\textbf{共振拉比振盪}：\\\quad 繞 $x$ 軸旋轉（$\pi$ 脈衝轉半圈）\\\textbf{沒有照光時}：\\\quad 繞 $z$ 軸旋轉（相位演化）};
+\end{tikzpicture}
+\caption{布洛赫球。每個量子位元態對應球面上的一點。所有的單一量子位元操作都是球的旋轉：
+共振的 $\pi$ 脈衝把北極轉到南極，$\frac{\pi}{2}$ 脈衝把北極轉到赤道。測量 $\sigma_z$ 得到 $\ket{0}$ 的機率，就是 $\cos^2\frac{\theta}{2}$。}
+\label{fig:c7-bloch}
+\end{figure}
+
+\begin{keyidea}[小心：布洛赫球上的「相反」]
+在布洛赫球上，\textbf{正交}（互相垂直、內積為 0）的兩個態位於球的\textbf{對徑點}（例如北極與南極），夾角 $180^\circ$，而不是 $90^\circ$。
+這是因為式~\eqref{eq:c7-bloch} 中用的是半角 $\frac{\theta}{2}$。偏振也一樣：$\ket{H}$ 與 $\ket{V}$ 在實際空間中垂直，在這種球（光學中稱為\textbf{龐加萊球}）上卻是相對的兩極。
+\end{keyidea}
+
+\subsection{應用：量子位元、原子鐘、MRI}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+系統 & 兩個態 & 頻率 $f = \frac{\Delta E}{h}$ & 用途 \\
+\midrule
+氨分子 & 對稱／反對稱組合 & \SI{23.87}{GHz} & 第一台邁射（1954） \\
+銫 133 原子 & 基態的兩個超精細能階 & \SI{9192631770}{Hz} & 定義「秒」；原子鐘、GPS \\
+質子（氫原子核） & 自旋朝上／朝下（在磁場中） & \SI{63.9}{MHz}（\SI{1.5}{T}） & 核磁共振、MRI \\
+超導電路 & 電路的兩個最低能階 & 約 \SI{5}{GHz} & 超導量子電腦 \\
+光子偏振 & $\ket{H}$、$\ket{V}$ & —（不靠能量差） & 量子密碼 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{原子鐘。}自 1967 年起，國際單位制把\textbf{1 秒}定義為銫 133 原子基態兩個超精細能階之間躍遷輻射的 9\,192\,631\,770 個週期。
+原子鐘的原理正是本節的拉比共振：讓微波通過銫原子，調整微波頻率使被激發的原子最多（圖~\ref{fig:c7-resonance} 的峰值），
+此時微波的頻率就被「鎖」在原子的頻率上。實際的原子鐘使用\kw{拉姆齊方法}{Ramsey method}：
+先打一個 $\frac{\pi}{2}$ 脈衝、讓原子自由演化一段時間 $T$、再打一個 $\frac{\pi}{2}$ 脈衝。
+依能量—時間關係，$T$ 越長，能分辨的頻率差越小（約 $\frac{1}{T}$）。
+「原子噴泉鐘」把冷卻的銫原子向上拋、讓它們自由落回，$T$ 可達約 1 秒，
+使時鐘的準確度達到約 $10^{-16}$——大約三億年才差一秒。GPS 衛星上的原子鐘讓定位精度達到公尺等級。
+
+\paragraph{核磁共振與 MRI。}質子有「自旋」（第 11 章），放在磁場 $B$ 中時分裂成兩個能階，能量差正比於 $B$：
+對應的頻率是 $f = \SI{42.58}{MHz.T^{-1}} \times B$。醫院常用的 \SI{1.5}{T} MRI 中，$f \approx \SI{63.9}{MHz}$（調頻廣播附近的無線電波）；
+\SI{3}{T} 時約 \SI{127.7}{MHz}。MRI 發出的「90 度脈衝」與「180 度脈衝」，正是本節的 $\frac{\pi}{2}$ 與 $\pi$ 脈衝
+（它們把布洛赫球上的自旋轉 $90^\circ$ 與 $180^\circ$）。脈衝後，質子在回到平衡的過程中放出無線電訊號；
+不同組織（脂肪、水、腫瘤）回到平衡的速度不同，因此產生影像的對比。
+（數量級：\SI{1.5}{T} 時兩能階差約 \SI{2.6e-7}{eV}，比室溫 $k_BT$ 小十萬倍，所以兩能階的佔據數只差約百萬分之五——
+MRI 能成像，靠的是人體中質子的數量極其龐大。）
+
+\paragraph{量子電腦。}超導量子位元的 $\pi$ 脈衝通常只需要數十奈秒。一個量子演算法就是一連串精心設計的「脈衝」（布洛赫球上的旋轉）
+加上兩個量子位元之間的交互作用，最後再用公設四讀出結果。本節的每一條公式，都是量子電腦工程師每天在用的工具。
+
+\conceptcard{拉比振盪}{Rabi oscillation}
+{二能階系統受到頻率接近共振的電磁波照射時，系統在兩個能階之間週期性地來回振盪。
+ 共振時完整翻轉，振盪角頻率為 $\Omega$（正比於場強）；失諧時振盪較快但幅度較小。}
+{氨分子的翻轉（沒有外加場，耦合來自穿隧）；銫原子在 \SI{9.19}{GHz} 微波中；MRI 中質子自旋在 \SI{63.9}{MHz} 射頻脈衝中翻轉。}
+{量子電腦的量子閘（$\pi$ 脈衝 $=$ NOT 閘）；原子鐘鎖定頻率；MRI 的 90 度與 180 度脈衝；雷射冷卻與原子干涉儀。}
+{像\textbf{推鞦韆}：推的節奏（電磁波頻率）對準鞦韆的自然頻率（原子頻率）時，每一推都有效，鞦韆可以盪到最高；
+ 節奏不對時，有時推有時拉，鞦韆盪不高。不同的是，量子「鞦韆」盪到頂之後會自動盪回來——照越久不一定越高。}
+
+\begin{simplebox}[白話版：二能階系統一次看懂]
+\begin{itemize}
+  \item 只有兩個態，所以態是一支二維向量，哈密頓算符是 $2\times 2$ 矩陣。
+  \item 如果兩個態之間有耦合（穿隧、電磁波），能量本徵態就是兩者的疊加，而不是原本的兩個態。
+  \item 從其中一個態出發，系統會在兩個態之間來回振盪；振盪頻率 $=$ 兩個能量本徵值的差 $\div\,h$。
+  \item 用精確控制時間的脈衝，可以把系統「轉」到任何想要的疊加態——這就是控制量子位元的方法。
+\end{itemize}
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{（選讀）連續譜：位置與動量本徵態}
+\label{sec:c7-continuum}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+本章大部分的例子都是 $2\times 2$ 的。但位置與動量可以取\textbf{連續}的任何值，它們的「本徵向量」有無限多個，而且連成一片。
+本節要回答：\textbf{狄拉克符號怎麼處理連續的情況？}我們會看到，$\psi(x) = \braket{x}{\psi}$ 的意義、
+以及位置與動量之間的傅立葉轉換關係。本節為選讀，跳過不影響後面各章。
+\end{bridge}
+
+\subsection{位置本徵態與狄拉克 δ 函數}
+
+位置算符 $\op{x}$ 的本徵態記作 $\ket{x_0}$：粒子\textbf{確定}在 $x_0$ 的態，$\op{x}\ket{x_0} = x_0\ket{x_0}$。
+它的波函數應該在 $x_0$ 以外處處為 0，全部集中在一點。這需要一個新的數學物件。
+
+\begin{mathnote}[狄拉克 δ 函數]
+\kw{狄拉克 δ 函數}{Dirac delta function} $\delta(x - x_0)$ 可以想成一系列\textbf{越來越窄、越來越高}的尖峰的極限：
+寬度趨近 0、高度趨近無限大，但\textbf{曲線下的面積永遠是 1}（圖~\ref{fig:c7-delta}）。它最重要的性質是「篩選」：
+\begin{equation}\label{eq:c7-delta}
+  \int_{-\infty}^{\infty} f(x)\,\delta(x - x_0)\,\dd x = f(x_0) .
+\end{equation}
+\begin{symlist}
+\delta(x - x_0) & 在 $x = x_0$ 處無限尖、其餘處為 0、總面積為 1 的「函數」；單位是 $\mathrm{m}^{-1}$ \\
+f(x) & 任意連續函數 \\
+f(x_0) & $f$ 在尖峰所在位置的值 \\
+\end{symlist}
+理由：尖峰以外被乘上 0；尖峰內極窄，$f$ 幾乎是常數 $f(x_0)$，可以提到積分外，剩下的積分是尖峰面積 1。
+它是有限維時克羅內克 $\delta_{mn}$ 的連續版本：$\sum_n f_n\delta_{nm} = f_m$。
+\end{mathnote}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\textwidth, height=6cm,
+  xlabel={$x - x_0$}, ylabel={高度},
+  xmin=-3, xmax=3, ymin=0, ymax=4.4, axis lines=left, samples=300, domain=-3:3,
+  legend style={at={(0.98,0.97)}, anchor=north east, font=\small, draw=gray!50, fill=white},
+]
+\addplot[qmgray, very thick] {1/(sqrt(2*pi)*0.8)*exp(-x^2/(2*0.8^2))};
+\addlegendentry{寬度 0.8}
+\addplot[qmteal, very thick] {1/(sqrt(2*pi)*0.3)*exp(-x^2/(2*0.3^2))};
+\addlegendentry{寬度 0.3}
+\addplot[qmred, very thick] {1/(sqrt(2*pi)*0.1)*exp(-x^2/(2*0.1^2))};
+\addlegendentry{寬度 0.1}
+\end{axis}
+\end{tikzpicture}
+\caption{狄拉克 δ 函數是「越來越窄」的尖峰的極限。三條高斯曲線下的面積都是 1；寬度越小，峰越高（寬度 0.1 時峰高約 4）。}
+\label{fig:c7-delta}
+\end{figure}
+
+用 δ 函數，位置本徵態的「正交歸一」與「完備性」寫成（把 $\delta_{mn}$ 換成 $\delta$ 函數、把 $\sum$ 換成 $\int$）：
+\begin{equation}\label{eq:c7-x-basis}
+  \braket{x}{x'} = \delta(x - x'), \qquad \int_{-\infty}^{\infty}\ket{x}\bra{x}\,\dd x = \op{1} .
+\end{equation}
+\begin{symlist}
+\braket{x}{x'} & 兩個位置本徵態的內積：不同位置時為 0（正交），同一位置時「無限大」 \\
+\int\ket{x}\bra{x}\,\dd x & 所有位置方向的投影算符之和 \\
+\op{1} & 單位算符 \\
+\end{symlist}
+在 $\braket{\phi}{\psi}$ 中間「插入 1」，立刻得到函數的內積公式：
+$\braket{\phi}{\psi} = \int\braket{\phi}{x}\braket{x}{\psi}\,\dd x = \int\phi^*(x)\psi(x)\,\dd x$——這就是式~\eqref{eq:c7-inner-integral} 的由來。
+同理，$\braket{\psi}{\psi} = \int|\psi(x)|^2\dd x = 1$ 就是第 3 章的歸一化，而「在 $x$ 附近 $\dd x$ 內找到粒子的機率 $|\psi(x)|^2\dd x$」
+正是玻恩規則（公設四）的連續版本。
+
+\paragraph{注意：}$\ket{x}$ 本身\textbf{不能歸一化}（$\braket{x}{x} = \delta(0) = \infty$），所以它不是真正可以製備出來的物理態，
+只是一個非常好用的「理想化基底」。真實的粒子永遠有一點點位置散布。
+
+\subsection{動量本徵態與傅立葉轉換}
+
+動量算符的本徵函數是第 3 章的平面波：$-\ii\hbar\frac{\dd}{\dd x}\ee^{\frac{\ii px}{\hbar}} = p\,\ee^{\frac{\ii px}{\hbar}}$。
+選好常數使它滿足 $\braket{p}{p'} = \delta(p - p')$，得到
+\begin{equation}\label{eq:c7-xp-overlap}
+  \braket{x}{p} = \frac{1}{\sqrt{2\pi\hbar}}\,\ee^{\frac{\ii px}{\hbar}} .
+\end{equation}
+\begin{symlist}
+\ket{p} & 動量確定為 $p$ 的態（動量本徵態） \\
+\braket{x}{p} & 動量本徵態的波函數：一個波長 $\lambda = \frac{h}{p}$ 的平面波（德布羅意關係） \\
+\frac{1}{\sqrt{2\pi\hbar}} & 歸一化常數（這裡不推導） \\
+\end{symlist}
+一個態在動量基底中的分量 $\phi(p) = \braket{p}{\psi}$ 稱為\kw{動量空間波函數}{momentum-space wave function}。
+「插入 1」（用位置基底）就得到它和 $\psi(x)$ 的關係：
+\begin{equation}\label{eq:c7-fourier}
+  \phi(p) = \braket{p}{\psi} = \int_{-\infty}^{\infty}\braket{p}{x}\braket{x}{\psi}\,\dd x
+  = \frac{1}{\sqrt{2\pi\hbar}}\int_{-\infty}^{\infty}\ee^{-\frac{\ii px}{\hbar}}\,\psi(x)\,\dd x .
+\end{equation}
+\begin{symlist}
+\phi(p) & 動量空間波函數；$|\phi(p)|^2\,\dd p$ 是動量落在 $p$ 附近寬度 $\dd p$ 內的機率 \\
+\braket{p}{x} & $= \braket{x}{p}^* = \frac{1}{\sqrt{2\pi\hbar}}\ee^{-\frac{\ii px}{\hbar}}$ \\
+\psi(x) & 位置空間波函數 \\
+\end{symlist}
+這個積分稱為\kw{傅立葉轉換}{Fourier transform}：它把 $\psi(x)$ 拆成許多平面波，算出每個動量成分的振幅。
+第 3 章「波包是許多平面波的疊加」與第 6 章的傅立葉級數，在這裡得到了精確的形式。
+\textbf{$\psi(x)$ 與 $\phi(p)$ 是同一個態 $\ket{\psi}$ 在兩組不同基底中的分量}——就像 \S\ref{sec:c7-dirac} 圖~\ref{fig:c7-two-bases} 中同一支箭頭在兩組軸上的投影。
+
+\begin{example}[高斯波包的傅立葉對]
+位置波函數 $\psi(x) = (2\pi\sigma^2)^{-\frac{1}{4}}\,\ee^{-\frac{x^2}{4\sigma^2}}$ 的機率分布是寬度（標準差）為 $\sigma$ 的高斯曲線。
+代入式~\eqref{eq:c7-fourier}（積分需要第 2 章選讀的高斯積分與「配方」技巧，這裡只給結果），得到
+\[
+  \phi(p) = (2\pi\sigma_p^2)^{-\frac{1}{4}}\,\ee^{-\frac{p^2}{4\sigma_p^2}}, \qquad \sigma_p = \frac{\hbar}{2\sigma} .
+\]
+\begin{symlist}
+\sigma & 位置分布的標準差 $\Delta x$，單位 m \\
+\sigma_p & 動量分布的標準差 $\Delta p$，單位 $\si{kg.m.s^{-1}}$ \\
+(2\pi\sigma^2)^{-\frac{1}{4}} & 歸一化常數 \\
+\end{symlist}
+動量分布也是高斯曲線，而且 $\Delta x\,\Delta p = \sigma\cdot\frac{\hbar}{2\sigma} = \frac{\hbar}{2}$：高斯波包\textbf{剛好}達到不確定性原理的下限。
+位置越窄（$\sigma$ 小），動量越寬（$\sigma_p$ 大），反之亦然（圖~\ref{fig:c7-fourier}）。
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{c7fourier/.style={width=0.47\textwidth, height=5.2cm, axis lines=left, samples=200, ytick=\empty,
+  ymin=0, ymax=1.25, xmin=-4, xmax=4, domain=-4:4,
+  legend style={at={(0.98,0.98)}, anchor=north east, font=\scriptsize, draw=gray!50, fill=white}}}
+\begin{axis}[c7fourier, name=left, xlabel={位置 $x$（任意單位）}, ylabel={$|\psi(x)|^2$}]
+\addplot[qmblue, very thick] {exp(-x^2/(2*0.4^2))};
+\addlegendentry{窄：$\sigma = 0.4$}
+\addplot[qmorange, very thick, dashed] {0.4*exp(-x^2/(2*1.0^2))};
+\addlegendentry{寬：$\sigma = 1.0$}
+\end{axis}
+\begin{axis}[c7fourier, at={($(left.east)+(1.4cm,0)$)}, anchor=west, xlabel={動量 $p$（對應單位）}, ylabel={$|\phi(p)|^2$}]
+\addplot[qmblue, very thick] {0.4*exp(-x^2/(2*1.25^2))};
+\addlegendentry{$\sigma_p = 1.25$（寬）}
+\addplot[qmorange, very thick, dashed] {exp(-x^2/(2*0.5^2))};
+\addlegendentry{$\sigma_p = 0.5$（窄）}
+\end{axis}
+\end{tikzpicture}
+\caption{同一個高斯態在位置空間（左）與動量空間（右）中的機率分布（取 $\hbar = 1$，所以 $\sigma_p = \frac{1}{2\sigma}$）。
+藍色的窄波包在動量空間很寬，橘色的寬波包在動量空間很窄：乘積 $\sigma\sigma_p$ 永遠是 $\frac{1}{2}$。}
+\label{fig:c7-fourier}
+\end{figure}
+
+\subsection{離散與連續的對照}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+ & 離散（例如 $2\times 2$、能階） & 連續（位置、動量） \\
+\midrule
+本徵態 & $\ket{a_n}$，$n = 1, 2, \ldots$ & $\ket{x}$，$x$ 為任何實數 \\
+正交歸一 & $\braket{a_m}{a_n} = \delta_{mn}$ & $\braket{x}{x'} = \delta(x - x')$ \\
+完備性 & $\sum_n\ket{a_n}\bra{a_n} = \op{1}$ & $\int\ket{x}\bra{x}\,\dd x = \op{1}$ \\
+分量 & $c_n = \braket{a_n}{\psi}$ & $\psi(x) = \braket{x}{\psi}$ \\
+機率 & $P(a_n) = |c_n|^2$ & $P(x \text{ 到 } x + \dd x) = |\psi(x)|^2\,\dd x$ \\
+歸一化 & $\sum_n|c_n|^2 = 1$ & $\int|\psi(x)|^2\,\dd x = 1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{規則完全一樣，只是「求和」換成「積分」、克羅內克 δ 換成狄拉克 δ 函數、「機率」換成「機率密度」。}
+
+\begin{physmeaning}[物理意義：為什麼要在乎傅立葉轉換？]
+\textbf{1. 位置與動量是「互補」的描述。}同一個態可以用 $\psi(x)$ 或 $\phi(p)$ 完整描述，兩者由傅立葉轉換互相決定。
+一個態在其中一邊越集中，在另一邊就越分散——這就是不確定性原理的根源，與 $\comm{\op{x}}{\op{p}} = \ii\hbar$ 是同一件事。
+
+\textbf{2. 實驗上看得到動量空間。}X 射線與電子繞射（第 1 章戴維森—革末實驗）量到的繞射圖樣，本質上就是晶體中電子或原子分布的傅立葉轉換；
+角解析光電子能譜直接量出固體中電子的動量分布。
+
+\textbf{3. 科技應用。}傅立葉轉換是現代訊號處理的核心：MRI 影像正是從量到的訊號做（二維或三維）傅立葉轉換重建出來的；
+手機通訊（OFDM）、JPEG 與 MP3 壓縮也都建立在傅立葉分析上。
+\end{physmeaning}
+
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c7-summary}
+% ------------------------------------------------------------
+
+整章可以濃縮成一句話：\textbf{量子態是向量，物理量是厄米矩陣，測量是投影，時間演化是旋轉。}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{6.0cm}@{}}
+\toprule
+主題 & 關鍵公式 & 核心觀念 \\
+\midrule
+態向量（\S7.1--7.2） & $\ket{\psi} = \sum_n c_n\ket{n}$，$c_n = \braket{n}{\psi}$ & 量子態是長度為 1 的複數向量；$\psi(x)$ 只是它在位置基底中的分量 \\
+內積與完備性 & $\braket{\phi}{\psi}$；$\sum_n\ket{n}\bra{n} = \op{1}$ & bra 是「量尺」；「插入 1」是萬用技巧 \\
+可觀測量（\S7.3） & $\op{A}^\dagger = \op{A}$；$\op{A} = \sum_n a_n\ket{a_n}\bra{a_n}$ & 物理量是厄米算符：本徵值為實數、本徵向量正交 \\
+公設（\S7.4） & $P(a_n) = |\braket{a_n}{\psi}|^2$；測後 $\to\ket{a_n}$ & 結果只能是本徵值；機率 $=$ 投影長度平方；測量會改變態 \\
+期望值（\S7.5） & $\ev{A} = \matel{\psi}{\op{A}}{\psi}$；$(\Delta A)^2 = \ev{A^2} - \ev{A}^2$ & 平均不一定是可能的讀數；本徵態的 $\Delta A = 0$ \\
+對易子（\S7.6） & $\comm{\op{x}}{\op{p}} = \ii\hbar$ & 對易 $\Leftrightarrow$ 可同時確定 \\
+不確定性（\S7.7） & $\Delta A\Delta B \ge \frac{1}{2}|\ev{\comm{\op{A}}{\op{B}}}|$ & 不對易的量不能同時確定；$\Delta E\Delta t \gtrsim \frac{\hbar}{2}$ 的意義不同 \\
+時間演化（\S7.8） & $c_n(t) = c_n(0)\ee^{-\frac{\ii E_n t}{\hbar}}$；$\frac{\dd\ev{A}}{\dd t} = \frac{\ii}{\hbar}\ev{\comm{\op{H}}{\op{A}}}$ & 與 $\op{H}$ 對易的量守恆；埃倫費斯特定理給出古典極限 \\
+二能階（\S7.9） & $P_e = \frac{\Omega^2}{\Omega^2 + \Delta^2}\sin^2\frac{\sqrt{\Omega^2+\Delta^2}\,t}{2}$ & 耦合造成能階分裂與拉比振盪；量子位元、原子鐘、MRI \\
+連續譜（\S7.10） & $\psi(x) = \braket{x}{\psi}$；$\phi(p)$ 為傅立葉轉換 & 求和 $\to$ 積分；位置與動量互為傅立葉對 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vfill
+\newpage
+
+\subsection*{本章重要公式表}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{6.2cm} >{\raggedright\arraybackslash}p{3.0cm}@{}}
+\toprule
+名稱 & 公式 & 出處 \\
+\midrule
+內積 & $\braket{\phi}{\psi} = \sum_i\phi_i^*\psi_i = \int\phi^*\psi\,\dd x$ & 式~\eqref{eq:c7-inner}、\eqref{eq:c7-inner-integral} \\
+展開係數 & $c_n = \braket{n}{\psi}$ & 式~\eqref{eq:c7-cn} \\
+完備性 & $\sum_n\ket{n}\bra{n} = \op{1}$ & 式~\eqref{eq:c7-completeness} \\
+矩陣元素 & $A_{mn} = \matel{m}{\op{A}}{n}$ & 式~\eqref{eq:c7-matel} \\
+厄米共軛 & $(A^\dagger)_{mn} = A_{nm}^*$ & 式~\eqref{eq:c7-dagger} \\
+譜分解 & $\op{A} = \sum_n a_n\ket{a_n}\bra{a_n}$ & 式~\eqref{eq:c7-spectral} \\
+玻恩規則 & $P(a_n) = |\braket{a_n}{\psi}|^2$ & 式~\eqref{eq:c7-born} \\
+薛丁格方程 & $\ii\hbar\frac{\dd}{\dd t}\ket{\psi} = \op{H}\ket{\psi}$ & 式~\eqref{eq:c7-tdse-ket} \\
+期望值 & $\ev{A} = \matel{\psi}{\op{A}}{\psi}$ & 式~\eqref{eq:c7-ev} \\
+不確定度 & $(\Delta A)^2 = \ev{A^2} - \ev{A}^2$ & 式~\eqref{eq:c7-DeltaA} \\
+正則對易關係 & $\comm{\op{x}}{\op{p}} = \ii\hbar$ & 式~\eqref{eq:c7-xp} \\
+羅伯遜不等式 & $\Delta A\,\Delta B \ge \frac{1}{2}|\ev{\comm{\op{A}}{\op{B}}}|$ & 式~\eqref{eq:c7-robertson} \\
+時間演化 & $c_n(t) = c_n(0)\,\ee^{-\frac{\ii E_n t}{\hbar}}$ & 式~\eqref{eq:c7-cn-t} \\
+期望值的變化 & $\frac{\dd\ev{A}}{\dd t} = \frac{\ii}{\hbar}\ev{\comm{\op{H}}{\op{A}}}$ & 式~\eqref{eq:c7-dAdt} \\
+埃倫費斯特定理 & $\frac{\dd\ev{x}}{\dd t} = \frac{\ev{p}}{m}$，$\frac{\dd\ev{p}}{\dd t} = -\ev{\frac{\dd V}{\dd x}}$ & 式~\eqref{eq:c7-ehrenfest-x}、\eqref{eq:c7-ehrenfest-p} \\
+拉比公式 & $P_e = \frac{\Omega^2}{\Omega^2+\Delta^2}\sin^2\left(\frac{\sqrt{\Omega^2+\Delta^2}}{2}t\right)$ & 式~\eqref{eq:c7-rabi} \\
+布洛赫球 & $\ket{\psi} = \cos\frac{\theta}{2}\ket{0} + \ee^{\ii\varphi}\sin\frac{\theta}{2}\ket{1}$ & 式~\eqref{eq:c7-bloch} \\
+傅立葉轉換 & $\phi(p) = \frac{1}{\sqrt{2\pi\hbar}}\int\ee^{-\frac{\ii px}{\hbar}}\psi(x)\,\dd x$ & 式~\eqref{eq:c7-fourier} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要常數與數值}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+名稱 & 符號 & 數值 \\
+\midrule
+約化普朗克常數 & $\hbar$ & \SI{1.055e-34}{J.s} $=$ \SI{6.582e-16}{eV.s} \\
+氨分子翻轉頻率 & $f_{\mathrm{NH_3}}$ & \SI{23.87}{GHz}（$2A \approx \SI{9.87e-5}{eV}$） \\
+銫 133 超精細躍遷頻率（定義秒） & $\Delta\nu_{\mathrm{Cs}}$ & \SI{9192631770}{Hz} \\
+質子的磁共振頻率 & $\frac{f}{B}$ & \SI{42.58}{MHz.T^{-1}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+量子態（quantum state）・態向量（state vector）・偏振（polarization）・馬呂斯定律（Malus's law）・
+狄拉克符號（Dirac notation）・右矢（ket）・左矢（bra）・內積（inner product）・共軛轉置（conjugate transpose）・
+歸一化（normalized）・整體相位（global phase）・正交歸一基底（orthonormal basis）・克羅內克 δ（Kronecker delta）・
+外積（outer product）・投影算符（projection operator）・完備性關係（completeness relation）・單位算符（identity operator）・
+算符（operator）・線性算符（linear operator）・矩陣元素（matrix element）・厄米共軛（Hermitian conjugate）・
+厄米算符（Hermitian operator）・可觀測量（observable）・泡利矩陣（Pauli matrices）・譜分解（spectral decomposition）・
+譜（spectrum）・譜定理（spectral theorem）・公設（postulate）・希爾伯特空間（Hilbert space）・
+玻恩規則（Born rule）・機率振幅（probability amplitude）・簡併（degenerate）・波函數塌縮（wave function collapse）・
+測量問題（measurement problem）・哈密頓算符（Hamiltonian）・期望值（expectation value）・不確定度（uncertainty）・
+對易子（commutator）・對易（commute）・正則對易關係（canonical commutation relation）・相容的可觀測量（compatible observables）・
+羅伯遜不等式（Robertson inequality）・施瓦茨不等式（Schwarz inequality）・最小不確定態（minimum-uncertainty state）・
+自然線寬（natural linewidth）・時間演化算符（time-evolution operator）・么正算符（unitary operator）・守恆量（conserved quantity）・
+埃倫費斯特定理（Ehrenfest theorem）・對應原理（correspondence principle）・二能階系統（two-level system）・
+耦合（coupling）・翻轉分裂（inversion splitting）・邁射（maser）・拉比頻率（Rabi frequency）・失諧（detuning）・
+旋轉波近似（rotating-wave approximation）・拉比振盪（Rabi oscillation）・$\pi$ 脈衝（$\pi$ pulse）・量子位元（qubit）・
+布洛赫球（Bloch sphere）・拉姆齊方法（Ramsey method）・狄拉克 δ 函數（Dirac delta function）・
+動量空間波函數（momentum-space wave function）・傅立葉轉換（Fourier transform）
+\par}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c7-problems}
+% ------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{7.\arabic*}, leftmargin=2.8em]
+  \item \textbf{（歸一化與機率）}偏振態 $\ket{\psi} = N\cSevenCol{1+\ii}{2}$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求歸一化常數 $N$（取正實數）。
+      \item 讓這個光子通過水平偏振片，通過的機率是多少？
+      \item 改用 $45^\circ$ 偏振片（測量 $\ket{D}$ 或 $\ket{A}$），得到 $\ket{D}$ 與 $\ket{A}$ 的機率各是多少？
+    \end{enumerate}
+  \item \textbf{（厄米矩陣的本徵值）}$\op{B} = \cSevenMat{3}{1-\ii}{1+\ii}{2}$。
+    (a) 證明 $\op{B}$ 是厄米矩陣。(b) 求它的本徵值與歸一化本徵向量。(c) 驗證兩個本徵向量正交。
+  \item \textbf{（測量與塌縮）}態 $\ket{\psi} = \frac{1}{\sqrt 5}\cSevenCol{1}{2}$。先測量 $\sigma_x$。
+    (a) 得到 $+1$ 與 $-1$ 的機率各是多少？(b) 若得到 $-1$，緊接著測量 $\sigma_z$，得到 $+1$ 的機率是多少？
+    (c) 若\textbf{不先}測 $\sigma_x$ 而直接測 $\sigma_z$，得到 $+1$ 的機率是多少？比較 (b) 與 (c)。
+  \item \textbf{（期望值與布洛赫向量）}態 $\ket{\chi} = \frac{1}{\sqrt 5}\cSevenCol{1}{2\ii}$。
+    計算 $\ev{\sigma_x}$、$\ev{\sigma_y}$、$\ev{\sigma_z}$ 與 $\Delta\sigma_z$，並驗證 $\ev{\sigma_x}^2 + \ev{\sigma_y}^2 + \ev{\sigma_z}^2 = 1$。
+  \item \textbf{（無限位能井中的能量）}寬 \SI{1.0}{nm} 的無限位能井中，電子處在 $\Psi(x,0) = \frac{\sqrt 3}{2}\psi_1(x) + \frac{\ii}{2}\psi_2(x)$。
+    (a) 量能量的可能結果與機率。(b) 以 $E_1$ 表示 $\ev{E}$ 與 $\Delta E$。(c) 代入 $E_1$ 的數值（以 eV 表示）。
+    (d) 這些機率會隨時間改變嗎？
+  \item \textbf{（泡利矩陣的代數）}(a) 驗證 $\sigma_x^2 = \sigma_y^2 = \sigma_z^2 = \op{1}$。(b) 計算 $\sigma_x\sigma_y$ 與 $\sigma_y\sigma_x$，由此驗證 $\comm{\sigma_x}{\sigma_y} = 2\ii\sigma_z$。
+  \item \textbf{（證明題：對易子的厄米性）}設 $\op{A}$、$\op{B}$ 都是厄米算符。證明：
+    (a) $(\op{A}\op{B})^\dagger = \op{B}^\dagger\op{A}^\dagger$（以 $2\times 2$ 矩陣元素或一般論證皆可）；
+    (b) $\ii\comm{\op{A}}{\op{B}}$ 是厄米算符；
+    (c) 因此 $\ev{\comm{\op{A}}{\op{B}}}$ 一定是純虛數（或 0）。
+  \item \textbf{（證明題：實數波函數的平均動量）}證明：若波函數 $\psi(x)$ 是\textbf{實數}函數且可歸一化，則 $\ev{p} = 0$。
+    這說明了什麼物理？
+  \item \textbf{（驗證羅伯遜不等式）}對 (a) $\ket{H} = \cSevenCol{1}{0}$ 與 (b) $\ket{D} = \frac{1}{\sqrt 2}\cSevenCol{1}{1}$ 兩個態，
+    分別計算 $\Delta\sigma_x$、$\Delta\sigma_y$ 與 $|\ev{\sigma_z}|$，並檢查 $\Delta\sigma_x\Delta\sigma_y \ge |\ev{\sigma_z}|$。
+  \item \textbf{（自然線寬）}某原子激發態的平均壽命為 \SI{10}{ns}。估計它的能量寬度（以 eV 表示）與放出光的頻率寬度。
+    若放出的是 \SI{600}{nm} 的光，頻率寬度佔光頻率的比例是多少？
+  \item \textbf{（氨分子）}氨分子的翻轉頻率為 \SI{23.87}{GHz}。一個氨分子在 $t = 0$ 時確定處於「氮在上」。
+    (a) 求耦合強度 $A$（eV）。(b) 經過 \SI{5.0}{ps} 後，發現「氮在下」的機率是多少？(c) 何時第一次確定在下方？
+  \item \textbf{（拉比振盪）}一個量子位元的拉比頻率為 $\Omega = 2\pi\times\SI{10}{MHz}$。
+    (a) 共振時，$\pi$ 脈衝要照多久？(b) 若失諧 $\Delta = \Omega$，激發機率最高是多少？第一次達到最高是在何時？
+  \item \textbf{（布洛赫球）}求下列態在布洛赫球上的角度 $(\theta, \varphi)$ 與座標 $(\ev{\sigma_x}, \ev{\sigma_y}, \ev{\sigma_z})$：
+    (a) $\frac{\sqrt 3}{2}\ket{0} + \frac{1}{2}\ket{1}$；(b) $\frac{1}{\sqrt 2}(\ket{0} + \ii\ket{1})$；(c) $\ket{1}$。
+  \item \textbf{（概念題）}為什麼量子力學要求可觀測量必須是\textbf{厄米}算符？如果用一個非厄米的矩陣（例如 $\cSevenMat{0}{1}{0}{0}$）當作「可觀測量」，會出什麼問題？
+  \item \textbf{（概念題）}有人說：「量子力學告訴我們，所有東西都是不確定的，什麼都無法精確知道。」這句話對嗎？
+    請用本章的觀念（本徵態、對易子、羅伯遜不等式、時間演化）評論。
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c7-solutions}
+% ------------------------------------------------------------
+\raggedbottom
+
+每一題的詳解都分成幾個部分：
+\textbf{思路}（這題在考什麼、該用哪條公式、為什麼）、
+\textbf{步驟}（完整計算，並說明每一步在做什麼）、
+\textbf{答案}、
+\textbf{檢查與意義}（答案合不合理、它告訴我們什麼）、
+\textbf{常見錯誤}。概念題則改為\textbf{完整回答}、\textbf{類比}與\textbf{意義}。
+本章的計算幾乎都是 $2\times 2$ 矩陣乘法，請務必自己動手算一次，再對照詳解。
+
+% ---------- 7.1 ----------
+\begin{solbox}{7.1}{歸一化與機率}
+\sollabel{題目}偏振態 $\ket{\psi} = N\cSevenCol{1+\ii}{2}$。(a) 求 $N$；(b) 通過水平偏振片的機率；(c) 用 $45^\circ$ 偏振片測量，得到 $\ket{D}$、$\ket{A}$ 的機率。
+
+\sollabel{思路}(a) 歸一化條件 $\braket{\psi}{\psi} = 1$（式~\eqref{eq:c7-norm}），注意複數分量的絕對值平方要乘共軛。
+(b)(c) 用玻恩規則 $P = |\braket{a}{\psi}|^2$（式~\eqref{eq:c7-born}）：先算內積（振幅），再取絕對值平方。
+
+\sollabel{步驟}
+\textbf{(a)}$|1+\ii|^2 = (1+\ii)(1-\ii) = 1 - \ii^2 = 2$，$|2|^2 = 4$，所以 $\braket{\psi}{\psi} = N^2(2 + 4) = 6N^2 = 1$，得 $N = \frac{1}{\sqrt 6}$。
+
+\textbf{(b)}$\braket{H}{\psi} = \cSevenRow{1}{0}\frac{1}{\sqrt 6}\cSevenCol{1+\ii}{2} = \frac{1+\ii}{\sqrt 6}$，
+所以 $P(H) = \frac{|1+\ii|^2}{6} = \frac{2}{6} = \frac{1}{3}$。
+
+\textbf{(c)}$\bra{D} = \frac{1}{\sqrt 2}\cSevenRow{1}{1}$、$\bra{A} = \frac{1}{\sqrt 2}\cSevenRow{1}{-1}$（實數分量，共軛不變）：
+\[
+  \braket{D}{\psi} = \frac{(1+\ii) + 2}{\sqrt{12}} = \frac{3+\ii}{\sqrt{12}}, \qquad
+  \braket{A}{\psi} = \frac{(1+\ii) - 2}{\sqrt{12}} = \frac{-1+\ii}{\sqrt{12}} .
+\]
+\begin{symlist}
+\sqrt{12} & $= \sqrt 2\times\sqrt 6$，兩個歸一化因子相乘 \\
+\braket{D}{\psi},\ \braket{A}{\psi} & 光子在 $\ket{D}$、$\ket{A}$ 方向上的機率振幅 \\
+\end{symlist}
+$|3+\ii|^2 = 9 + 1 = 10$，$|-1+\ii|^2 = 1 + 1 = 2$，所以 $P(D) = \frac{10}{12} = \frac{5}{6}$、$P(A) = \frac{2}{12} = \frac{1}{6}$。
+
+\sollabel{答案}(a) $N = \frac{1}{\sqrt 6}$；(b) $\frac{1}{3}$；(c) $P(D) = \frac{5}{6}$，$P(A) = \frac{1}{6}$。
+
+\sollabel{檢查與意義}(c) 的兩個機率相加 $= 1$ \checkmark；(b) 若也算 $P(V) = \frac{4}{6}$，同樣 $\frac{1}{3} + \frac{2}{3} = 1$ \checkmark。
+同一個態，用不同的偏振片（不同的可觀測量）去問，得到的機率分布完全不同——這正是「測量結果取決於問什麼問題」。
+
+\sollabel{常見錯誤}把 $|1+\ii|^2$ 算成 $(1+\ii)^2 = 2\ii$（忘了取共軛），得到複數的「機率」；
+或忘了 bra 要取共軛（本題的 bra 恰好是實數，但一般不是）。
+\end{solbox}
+
+% ---------- 7.2 ----------
+\begin{solbox}{7.2}{厄米矩陣的本徵值}
+\sollabel{題目}$\op{B} = \cSevenMat{3}{1-\ii}{1+\ii}{2}$。(a) 證明它是厄米的；(b) 求本徵值與歸一化本徵向量；(c) 驗證正交。
+
+\sollabel{思路}(a) 檢查 $B^\dagger = B$：對角元素是實數、非對角元素互為共軛。
+(b) 解特徵方程 $\det(\op{B} - \lambda\op{1}) = 0$，再代回求本徵向量（\S7.3 的例題步驟）。
+(c) 用複數內積（第一個向量要取共軛）。
+
+\sollabel{步驟}
+\textbf{(a)}對角元素 3、2 是實數；右上 $1-\ii$ 的共軛是 $1+\ii$，正好等於左下元素。所以 $B_{mn} = B_{nm}^*$，$\op{B}$ 是厄米的。
+
+\textbf{(b)}特徵方程：
+\[
+  (3-\lambda)(2-\lambda) - (1-\ii)(1+\ii) = \lambda^2 - 5\lambda + 6 - 2 = \lambda^2 - 5\lambda + 4 = (\lambda - 1)(\lambda - 4) = 0 .
+\]
+\begin{symlist}
+\lambda & 待求的本徵值 \\
+(1-\ii)(1+\ii) & $= 1 - \ii^2 = 2$，行列式中兩個非對角元素的乘積 \\
+\end{symlist}
+所以 $\lambda = 4$ 或 $1$。
+
+$\lambda = 4$：第一列 $(3-4)x + (1-\ii)y = 0 \Rightarrow x = (1-\ii)y$。取 $y = 1$：$\cSevenCol{1-\ii}{1}$，長度平方 $|1-\ii|^2 + 1 = 3$，
+歸一化得 $\ket{b_4} = \frac{1}{\sqrt 3}\cSevenCol{1-\ii}{1}$。
+
+$\lambda = 1$：第一列 $2x + (1-\ii)y = 0 \Rightarrow x = -\frac{(1-\ii)y}{2}$。取 $y = 2$：$\cSevenCol{-1+\ii}{2}$，長度平方 $2 + 4 = 6$，
+歸一化得 $\ket{b_1} = \frac{1}{\sqrt 6}\cSevenCol{-1+\ii}{2}$。
+
+\textbf{(c)}$\braket{b_4}{b_1} = \frac{1}{\sqrt{18}}\left[(1-\ii)^*(-1+\ii) + 1\cdot 2\right] = \frac{1}{\sqrt{18}}\left[(1+\ii)(-1+\ii) + 2\right]$。
+而 $(1+\ii)(-1+\ii) = -1 + \ii - \ii + \ii^2 = -2$，所以 $\braket{b_4}{b_1} = 0$ \checkmark。
+
+\sollabel{答案}本徵值 4 與 1；$\ket{b_4} = \frac{1}{\sqrt 3}\cSevenCol{1-\ii}{1}$，$\ket{b_1} = \frac{1}{\sqrt 6}\cSevenCol{-1+\ii}{2}$；兩者正交。
+
+\sollabel{檢查與意義}本徵值之和 $4 + 1 = 5$ 等於對角元素之和（跡）$3 + 2$ \checkmark；本徵值之積 $4$ 等於行列式 $6 - 2$ \checkmark。
+矩陣裡有複數，本徵值仍是實數——若 $\op{B}$ 是某個可觀測量，它的測量讀數只能是 4 或 1。
+
+\sollabel{常見錯誤}計算行列式時把 $(1-\ii)(1+\ii)$ 算成 $(1-\ii)^2$；或驗證正交時忘了對第一個向量取共軛，得到非零的結果而以為算錯。
+\end{solbox}
+
+% ---------- 7.3 ----------
+\begin{solbox}{7.3}{測量與塌縮}
+\sollabel{題目}$\ket{\psi} = \frac{1}{\sqrt 5}\cSevenCol{1}{2}$。(a) 測 $\sigma_x$ 的機率；(b) 得 $-1$ 後再測 $\sigma_z$ 得 $+1$ 的機率；(c) 直接測 $\sigma_z$ 得 $+1$ 的機率。
+
+\sollabel{思路}$\sigma_x$ 的本徵向量是 $\ket{D}$（$+1$）與 $\ket{A}$（$-1$）；$\sigma_z$ 的是 $\ket{H}$（$+1$）與 $\ket{V}$（$-1$）。
+用公設四算機率、公設五決定測量後的態。
+
+\sollabel{步驟}
+\textbf{(a)}$\braket{D}{\psi} = \frac{1 + 2}{\sqrt{10}} = \frac{3}{\sqrt{10}}$，$P(+1) = \frac{9}{10}$；
+$\braket{A}{\psi} = \frac{1 - 2}{\sqrt{10}} = -\frac{1}{\sqrt{10}}$，$P(-1) = \frac{1}{10}$。
+
+\textbf{(b)}得到 $-1$ 後，態塌縮為 $\ket{A} = \frac{1}{\sqrt 2}\cSevenCol{1}{-1}$。再測 $\sigma_z$：$P(+1) = |\braket{H}{A}|^2 = \left(\frac{1}{\sqrt 2}\right)^2 = \frac{1}{2}$。
+
+\textbf{(c)}直接測：$P(+1) = |\braket{H}{\psi}|^2 = \left(\frac{1}{\sqrt 5}\right)^2 = \frac{1}{5}$。
+
+\sollabel{答案}(a) $\frac{9}{10}$、$\frac{1}{10}$；(b) $\frac{1}{2}$；(c) $\frac{1}{5}$。
+
+\sollabel{檢查與意義}(b) 與 (c) 不同：中間插入一次 $\sigma_x$ 測量，把 $\sigma_z$ 的機率從 $\frac{1}{5}$ 改成 $\frac{1}{2}$。
+原因是 $\sigma_x$ 與 $\sigma_z$ 不對易（$\comm{\sigma_z}{\sigma_x} = 2\ii\sigma_y \ne 0$），量一個會擾亂另一個。這是三片偏振片實驗的數學版。
+
+\sollabel{常見錯誤}在 (b) 中仍用原本的 $\ket{\psi}$ 計算——忘了測量之後態已經變成 $\ket{A}$。
+\end{solbox}
+
+% ---------- 7.4 ----------
+\begin{solbox}{7.4}{期望值與布洛赫向量}
+\sollabel{題目}$\ket{\chi} = \frac{1}{\sqrt 5}\cSevenCol{1}{2\ii}$。求 $\ev{\sigma_x}$、$\ev{\sigma_y}$、$\ev{\sigma_z}$、$\Delta\sigma_z$，並驗證三個期望值的平方和為 1。
+
+\sollabel{思路}用 $\ev{A} = \matel{\chi}{\op{A}}{\chi}$（式~\eqref{eq:c7-ev}）：先算 $\op{A}\ket{\chi}$，再與 $\bra{\chi} = \frac{1}{\sqrt 5}\cSevenRow{1}{-2\ii}$ 內積。
+不確定度用 $(\Delta A)^2 = \ev{A^2} - \ev{A}^2$，且 $\sigma_z^2 = \op{1}$。
+
+\sollabel{步驟}
+\begin{itemize}
+  \item $\sigma_x\ket{\chi} = \frac{1}{\sqrt 5}\cSevenCol{2\ii}{1}$，$\ev{\sigma_x} = \frac{1}{5}\left[1\cdot 2\ii + (-2\ii)\cdot 1\right] = 0$。
+  \item $\sigma_y\ket{\chi} = \frac{1}{\sqrt 5}\cSevenCol{(-\ii)(2\ii)}{\ii\cdot 1} = \frac{1}{\sqrt 5}\cSevenCol{2}{\ii}$，$\ev{\sigma_y} = \frac{1}{5}\left[2 + (-2\ii)(\ii)\right] = \frac{2 + 2}{5} = \frac{4}{5}$。
+  \item $\sigma_z\ket{\chi} = \frac{1}{\sqrt 5}\cSevenCol{1}{-2\ii}$，$\ev{\sigma_z} = \frac{1}{5}\left[1 + (-2\ii)(-2\ii)\right] = \frac{1 + 4\ii^2}{5} = -\frac{3}{5}$。
+  \item $\Delta\sigma_z = \sqrt{1 - \left(-\frac{3}{5}\right)^2} = \sqrt{\frac{16}{25}} = \frac{4}{5}$。
+\end{itemize}
+平方和：$0 + \frac{16}{25} + \frac{9}{25} = 1$ \checkmark。
+
+\sollabel{答案}$\ev{\sigma_x} = 0$，$\ev{\sigma_y} = 0.8$，$\ev{\sigma_z} = -0.6$，$\Delta\sigma_z = 0.8$。
+
+\sollabel{檢查與意義}$(0, 0.8, -0.6)$ 是布洛赫球上的一點（長度 1），位於 $yz$ 平面、赤道稍南。
+$\ev{\sigma_z} = -0.6$ 也可以從機率驗證：$P(+1) = \frac{1}{5}$、$P(-1) = \frac{4}{5}$，$\frac{1}{5} - \frac{4}{5} = -\frac{3}{5}$ \checkmark。
+一般而言，對 $\ket{\chi} = \cSevenCol{a}{b}$ 有 $\ev{\sigma_x} = 2\,\mathrm{Re}(a^*b)$、$\ev{\sigma_y} = 2\,\mathrm{Im}(a^*b)$、$\ev{\sigma_z} = |a|^2 - |b|^2$，可用來快速檢查。
+
+\sollabel{常見錯誤}bra 忘了取共軛（用 $\cSevenRow{1}{2\ii}$），會得到 $\ev{\sigma_z} = \frac{1 - 4}{5}$ 以外的錯誤結果，甚至得到複數期望值——
+可觀測量的期望值一定是實數，算出複數就表示有錯。
+\end{solbox}
+
+% ---------- 7.5 ----------
+\begin{solbox}{7.5}{無限位能井中的能量}
+\sollabel{題目}寬 \SI{1.0}{nm} 的井中，$\Psi(x,0) = \frac{\sqrt 3}{2}\psi_1 + \frac{\ii}{2}\psi_2$。(a) 能量的可能結果與機率；(b) $\ev{E}$、$\Delta E$；(c) 數值；(d) 機率會隨時間變嗎？
+
+\sollabel{思路}定態 $\psi_n$ 是 $\op{H}$ 的本徵態，係數 $c_n$ 就是機率振幅（公設三、四）。期望值用 $\sum E_n|c_n|^2$。
+無限井能量 $E_n = n^2E_1$，$E_1 = \frac{\pi^2\hbar^2}{2mL^2}$（第 5 章）。
+
+\sollabel{步驟}
+\textbf{(a)}只可能量到 $E_1$ 或 $E_2 = 4E_1$。$P(E_1) = \left|\frac{\sqrt 3}{2}\right|^2 = \frac{3}{4}$，$P(E_2) = \left|\frac{\ii}{2}\right|^2 = \frac{1}{4}$（$|\ii|^2 = 1$）。
+
+\textbf{(b)}$\ev{E} = \frac{3}{4}E_1 + \frac{1}{4}(4E_1) = 1.75E_1$；
+$\ev{E^2} = \frac{3}{4}E_1^2 + \frac{1}{4}(16E_1^2) = 4.75E_1^2$；
+$(\Delta E)^2 = 4.75E_1^2 - (1.75E_1)^2 = 1.6875E_1^2$，$\Delta E \approx 1.30E_1$。
+
+\textbf{(c)}電子質量 $m = \SI{9.109e-31}{kg}$，$L = \SI{1.0e-9}{m}$：
+\[
+  E_1 = \frac{\pi^2(\SI{1.055e-34}{J.s})^2}{2(\SI{9.109e-31}{kg})(\SI{1.0e-9}{m})^2} \approx \SI{6.02e-20}{J} \approx \SI{0.376}{eV}.
+\]
+\begin{symlist}
+E_1 & 無限井的基態能量 \\
+\hbar & 約化普朗克常數 \\
+m & 電子質量 \\
+L & 井寬 \\
+\end{symlist}
+所以 $\ev{E} \approx \SI{0.658}{eV}$，$\Delta E \approx \SI{0.488}{eV}$。
+
+\textbf{(d)}不會。由式~\eqref{eq:c7-cn-t}，$c_n(t) = c_n(0)\ee^{-\frac{\ii E_n t}{\hbar}}$，絕對值不變，機率 $|c_n|^2$ 永遠是 $\frac{3}{4}$ 與 $\frac{1}{4}$。
+
+\sollabel{答案}(a) $E_1$：$\frac{3}{4}$，$4E_1$：$\frac{1}{4}$；(b) $\ev{E} = 1.75E_1$，$\Delta E \approx 1.30E_1$；(c) \SI{0.658}{eV}、\SI{0.488}{eV}；(d) 不會。
+
+\sollabel{檢查與意義}$\ev{E}$ 介於 $E_1$ 與 $4E_1$ 之間且靠近 $E_1$（因為 $E_1$ 的機率大）\checkmark。
+係數 $\frac{\ii}{2}$ 中的 $\ii$ 不影響能量的機率，但會影響位置的機率分布如何隨時間振盪（第 4 章）。
+
+\sollabel{常見錯誤}以為係數是 $\frac{\ii}{2}$ 的那一項機率是 $\left(\frac{\ii}{2}\right)^2 = -\frac{1}{4}$（負的機率！）；機率一定用絕對值平方。
+\end{solbox}
+
+% ---------- 7.6 ----------
+\begin{solbox}{7.6}{泡利矩陣的代數}
+\sollabel{題目}(a) 驗證 $\sigma_x^2 = \sigma_y^2 = \sigma_z^2 = \op{1}$；(b) 算 $\sigma_x\sigma_y$、$\sigma_y\sigma_x$，驗證 $\comm{\sigma_x}{\sigma_y} = 2\ii\sigma_z$。
+
+\sollabel{思路}直接做 $2\times 2$ 矩陣乘法（列乘行），小心 $\ii\cdot\ii = -1$。
+
+\sollabel{步驟}
+\textbf{(a)}$\sigma_x^2 = \cSevenMat{0\cdot 0 + 1\cdot 1}{0}{0}{1\cdot 1 + 0\cdot 0} = \op{1}$；
+$\sigma_y^2$ 的左上元素 $= 0\cdot 0 + (-\ii)(\ii) = -\ii^2 = 1$，右下 $= \ii(-\ii) + 0 = 1$，非對角為 0，所以 $= \op{1}$；
+$\sigma_z^2 = \cSevenMat{1}{0}{0}{(-1)^2} = \op{1}$。
+
+\textbf{(b)}
+\[
+  \begin{gathered}
+  \sigma_x\sigma_y = \cSevenMat{0}{1}{1}{0}\cSevenMat{0}{-\ii}{\ii}{0} = \cSevenMat{\ii}{0}{0}{-\ii} = \ii\sigma_z, \\
+  \sigma_y\sigma_x = \cSevenMat{0}{-\ii}{\ii}{0}\cSevenMat{0}{1}{1}{0} = \cSevenMat{-\ii}{0}{0}{\ii} = -\ii\sigma_z .
+  \end{gathered}
+\]
+\begin{symlist}
+\ii\sigma_z & $= \cSevenMat{\ii}{0}{0}{-\ii}$ \\
+\end{symlist}
+相減：$\comm{\sigma_x}{\sigma_y} = \ii\sigma_z - (-\ii\sigma_z) = 2\ii\sigma_z$ \checkmark。
+
+\sollabel{答案}三個平方都是單位矩陣；$\sigma_x\sigma_y = \ii\sigma_z = -\sigma_y\sigma_x$，所以 $\comm{\sigma_x}{\sigma_y} = 2\ii\sigma_z$。
+
+\sollabel{檢查與意義}$\sigma^2 = \op{1}$ 表示每個泡利矩陣的本徵值平方都是 1，即本徵值只能是 $\pm 1$ \checkmark。
+$\sigma_x\sigma_y = -\sigma_y\sigma_x$（稱為\textbf{反對易}）說明兩者不能同時確定。第 11 章會把 $\frac{\hbar}{2}\sigma$ 解釋為電子的自旋，這條關係就變成自旋分量的對易關係。
+
+\sollabel{常見錯誤}把 $(-\ii)(\ii)$ 算成 $-1$（正確是 $-\ii^2 = +1$）；或乘法順序寫反。
+\end{solbox}
+
+% ---------- 7.7 ----------
+\begin{solbox}{7.7}{證明題：對易子的厄米性}
+\sollabel{題目}$\op{A}$、$\op{B}$ 厄米。證明 (a) $(\op{A}\op{B})^\dagger = \op{B}^\dagger\op{A}^\dagger$；(b) $\ii\comm{\op{A}}{\op{B}}$ 厄米；(c) $\ev{\comm{\op{A}}{\op{B}}}$ 是純虛數。
+
+\sollabel{思路}(a) 用矩陣元素的定義 $(A^\dagger)_{mn} = A_{nm}^*$ 與矩陣乘法 $(AB)_{nm} = \sum_k A_{nk}B_{km}$。
+(b) 用 (a)，並注意數字 $\ii$ 取厄米共軛時變成 $-\ii$。(c) 厄米算符的期望值是實數。
+
+\sollabel{步驟}
+\textbf{(a)}
+\[
+  \left[(AB)^\dagger\right]_{mn} = \left[(AB)_{nm}\right]^* = \sum_k A_{nk}^*B_{km}^* = \sum_k (B^\dagger)_{mk}(A^\dagger)_{kn} = (B^\dagger A^\dagger)_{mn} .
+\]
+\begin{symlist}
+(AB)_{nm} & 乘積矩陣的第 $n$ 列第 $m$ 行 $= \sum_k A_{nk}B_{km}$ \\
+B_{km}^* & $= (B^\dagger)_{mk}$（厄米共軛的定義） \\
+\end{symlist}
+每個元素都相等，所以 $(AB)^\dagger = B^\dagger A^\dagger$：取共軛時\textbf{順序要反過來}（就像脫衣服的順序和穿衣服相反）。
+
+\textbf{(b)}$\left(\ii\comm{\op{A}}{\op{B}}\right)^\dagger = (-\ii)\left(\op{A}\op{B} - \op{B}\op{A}\right)^\dagger = -\ii\left(\op{B}^\dagger\op{A}^\dagger - \op{A}^\dagger\op{B}^\dagger\right) = -\ii(\op{B}\op{A} - \op{A}\op{B}) = \ii(\op{A}\op{B} - \op{B}\op{A})$。
+第一步：數字 $\ii$ 的厄米共軛就是複數共軛 $-\ii$；第二步用 (a)；第三步用 $\op{A}^\dagger = \op{A}$、$\op{B}^\dagger = \op{B}$。結果等於原算符，所以它是厄米的。
+
+\textbf{(c)}令 $\op{C} = \ii\comm{\op{A}}{\op{B}}$。它是厄米的，所以 $\ev{C}$ 是實數（\S7.3 證明厄米算符本徵值為實數的同一論證：$\ev{C}^* = \matel{\psi}{\op{C}^\dagger}{\psi} = \ev{C}$）。
+因此 $\ev{\comm{\op{A}}{\op{B}}} = -\ii\ev{C}$ 是實數乘以 $-\ii$，即純虛數（或 0）。\hfill$\square$
+
+\sollabel{答案}三個敘述均成立。
+
+\sollabel{檢查與意義}例子：$\comm{\op{x}}{\op{p}} = \ii\hbar$ 是純虛數 \checkmark；$\comm{\sigma_x}{\sigma_y} = 2\ii\sigma_z$，其期望值 $2\ii\ev{\sigma_z}$ 是純虛數 \checkmark。
+這正是羅伯遜不等式證明第四步中「除以 $2\ii$ 後是實數」的原因。
+
+\sollabel{常見錯誤}以為 $(\op{A}\op{B})^\dagger = \op{A}^\dagger\op{B}^\dagger$（順序沒反過來）；或忘了 $\ii^\dagger = -\ii$，結論變成「$\comm{\op{A}}{\op{B}}$ 本身是厄米的」——這是錯的，它其實是\textbf{反厄米}的（$C^\dagger = -C$）。
+\end{solbox}
+
+% ---------- 7.8 ----------
+\begin{solbox}{7.8}{證明題：實數波函數的平均動量}
+\sollabel{題目}證明：若 $\psi(x)$ 是實數函數且可歸一化，則 $\ev{p} = 0$。說明其物理意義。
+
+\sollabel{思路}用 $\ev{p} = \int\psi^*\left(-\ii\hbar\frac{\dd\psi}{\dd x}\right)\dd x$（式~\eqref{eq:c7-ev-integral}）。$\psi$ 是實數，$\psi^* = \psi$。
+關鍵觀察：$\psi\frac{\dd\psi}{\dd x}$ 恰好是 $\frac{1}{2}\psi^2$ 的導數（連鎖律）。
+
+\sollabel{步驟}
+\[
+  \ev{p} = -\ii\hbar\int_{-\infty}^{\infty}\psi\frac{\dd\psi}{\dd x}\,\dd x
+  = -\ii\hbar\int_{-\infty}^{\infty}\frac{\dd}{\dd x}\left(\frac{\psi^2}{2}\right)\dd x
+  = -\ii\hbar\left[\frac{\psi^2}{2}\right]_{-\infty}^{\infty} = 0 .
+\]
+\begin{symlist}
+\psi(x) & 實數波函數，$\psi^* = \psi$ \\
+\frac{\dd}{\dd x}\left(\frac{\psi^2}{2}\right) & $= \psi\frac{\dd\psi}{\dd x}$（連鎖律） \\
+\left[\frac{\psi^2}{2}\right]_{-\infty}^{\infty} & 可歸一化的波函數在 $\pm\infty$ 處趨近 0，所以兩端都是 0 \\
+\end{symlist}
+第二步用了「積分一個導數等於兩端值相減」（微積分基本定理）。\hfill$\square$
+
+另一個角度：$\ev{p}$ 必須是實數（$\op{p}$ 厄米），但上式是 $-\ii\hbar$ 乘以一個實數積分，是純虛數；兩者同時成立只能等於 0。
+
+\sollabel{答案}$\ev{p} = 0$。
+
+\sollabel{檢查與意義}實數波函數像駐波：例如 $\sin kx = \frac{\ee^{\ii kx} - \ee^{-\ii kx}}{2\ii}$，是「向右」與「向左」平面波的等量疊加，平均動量自然是 0。
+無限位能井的定態都是實數函數——粒子在井中來回反彈，平均既不向左也不向右 \checkmark。
+要讓波包「跑起來」（$\ev{p} \ne 0$），波函數一定要帶有複數相位，例如乘上 $\ee^{\ii k_0x}$。
+
+\sollabel{常見錯誤}以為 $\ev{p} = 0$ 代表粒子「不動」——其實 $\Delta p$ 可以很大，粒子在來回運動，只是平均動量為 0。
+\end{solbox}
+
+% ---------- 7.9 ----------
+\begin{solbox}{7.9}{驗證羅伯遜不等式}
+\sollabel{題目}對 (a) $\ket{H}$、(b) $\ket{D}$，計算 $\Delta\sigma_x$、$\Delta\sigma_y$、$|\ev{\sigma_z}|$，檢查 $\Delta\sigma_x\Delta\sigma_y \ge |\ev{\sigma_z}|$。
+
+\sollabel{思路}因為 $\comm{\sigma_x}{\sigma_y} = 2\ii\sigma_z$，羅伯遜不等式的右邊是 $\frac{1}{2}|2\ii\ev{\sigma_z}| = |\ev{\sigma_z}|$。
+不確定度用 $\Delta\sigma = \sqrt{1 - \ev{\sigma}^2}$（因為 $\sigma^2 = \op{1}$）。期望值可用 7.4 的公式 $\ev{\sigma_x} = 2\mathrm{Re}(a^*b)$ 等。
+
+\sollabel{步驟}
+\textbf{(a)}$\ket{H}$：$a = 1$、$b = 0$。$\ev{\sigma_x} = \ev{\sigma_y} = 0$，$\ev{\sigma_z} = 1$。
+所以 $\Delta\sigma_x = \Delta\sigma_y = 1$，左邊 $= 1$，右邊 $= 1$：$1 \ge 1$ \checkmark（等號成立）。
+
+\textbf{(b)}$\ket{D}$：$a = b = \frac{1}{\sqrt 2}$。$\ev{\sigma_x} = 2\cdot\frac{1}{2} = 1$，$\ev{\sigma_y} = 0$，$\ev{\sigma_z} = \frac{1}{2} - \frac{1}{2} = 0$。
+所以 $\Delta\sigma_x = 0$、$\Delta\sigma_y = 1$，左邊 $= 0$，右邊 $= 0$：$0 \ge 0$ \checkmark。
+
+\sollabel{答案}(a) $1 \ge 1$；(b) $0 \ge 0$。兩者都恰好取等號。
+
+\sollabel{檢查與意義}(b) 很有啟發性：$\ket{D}$ 是 $\sigma_x$ 的本徵態，$\Delta\sigma_x = 0$。如果羅伯遜下限大於 0，就會矛盾；
+而它剛好是 0，因為在這個態中 $\ev{\sigma_z} = 0$。\textbf{羅伯遜不等式的下限與態有關}，並不是一個固定的數——這和 $\Delta x\Delta p \ge \frac{\hbar}{2}$（下限與態無關）不同。
+
+\sollabel{常見錯誤}以為「$\sigma_x$ 與 $\sigma_y$ 不對易，所以兩者的不確定度永遠不能是 0」。(b) 說明其中一個可以是 0，只要另一方面下限也是 0。
+\end{solbox}
+
+% ---------- 7.10 ----------
+\begin{solbox}{7.10}{自然線寬}
+\sollabel{題目}激發態壽命 \SI{10}{ns}。估計能量寬度、頻率寬度；若光的波長 \SI{600}{nm}，頻率寬度佔光頻率的比例。
+
+\sollabel{思路}能量—時間關係（\S7.7.5）：壽命 $\tau$ 的態，能量寬度 $\Gamma \approx \frac{\hbar}{\tau}$，頻率寬度 $\Delta\nu \approx \frac{\Gamma}{h} = \frac{1}{2\pi\tau}$。
+
+\sollabel{步驟}
+\[
+  \begin{gathered}
+  \Gamma \approx \frac{\hbar}{\tau} = \frac{\SI{6.58e-16}{eV.s}}{\SI{1.0e-8}{s}} \approx \SI{6.6e-8}{eV}, \\
+  \Delta\nu \approx \frac{1}{2\pi\tau} = \frac{1}{2\pi\times\SI{1.0e-8}{s}} \approx \SI{1.6e7}{Hz} = \SI{16}{MHz} .
+  \end{gathered}
+\]
+\begin{symlist}
+\Gamma & 激發態的能量寬度 \\
+\tau & 激發態的平均壽命，$\SI{1.0e-8}{s}$ \\
+\Delta\nu & 放出的光的頻率寬度 \\
+\end{symlist}
+光的頻率 $\nu = \frac{c}{\lambda} = \frac{\SI{3.00e8}{m.s^{-1}}}{\SI{6.00e-7}{m}} = \SI{5.0e14}{Hz}$，比例 $\frac{\Delta\nu}{\nu} = \frac{\num{1.6e7}}{\num{5.0e14}} \approx \num{3.2e-8}$。
+
+\sollabel{答案}$\Gamma \approx \SI{6.6e-8}{eV}$，$\Delta\nu \approx \SI{16}{MHz}$，約佔光頻率的一億分之三。
+
+\sollabel{檢查與意義}譜線極窄，這就是原子光譜看起來像「一條線」的原因。實際觀測到的線寬通常更寬，因為原子的熱運動（都卜勒效應）與碰撞會額外加寬；
+自然線寬是任何原子譜線寬度的「最低限度」。
+
+\sollabel{常見錯誤}把 $\hbar$ 用 J$\cdot$s 的數值卻想得到 eV；或把 $\Delta\nu$ 算成 $\frac{1}{\tau} = \SI{100}{MHz}$（漏了 $2\pi$，差約 6 倍）。
+\end{solbox}
+
+% ---------- 7.11 ----------
+\begin{solbox}{7.11}{氨分子的翻轉}
+\sollabel{題目}$f = \SI{23.87}{GHz}$。從「氮在上」出發。(a) 求 $A$；(b) \SI{5.0}{ps} 後在下方的機率；(c) 第一次確定在下方的時間。
+
+\sollabel{思路}能階差 $2A = hf$（\S7.9.2）；翻轉機率 $P_2(t) = \sin^2\frac{At}{\hbar}$（式~\eqref{eq:c7-ammonia-P}）；完全翻轉時 $\frac{At}{\hbar} = \frac{\pi}{2}$。
+
+\sollabel{步驟}
+\textbf{(a)}$A = \frac{hf}{2} = \frac{(\SI{4.136e-15}{eV.s})(\SI{2.387e10}{Hz})}{2} \approx \SI{4.94e-5}{eV}$。
+
+\textbf{(b)}先算角頻率 $\frac{A}{\hbar} = \frac{\SI{4.94e-5}{eV}}{\SI{6.582e-16}{eV.s}} \approx \SI{7.50e10}{s^{-1}}$。
+於是 $\frac{At}{\hbar} = (\SI{7.50e10}{s^{-1}})(\SI{5.0e-12}{s}) = 0.375$（弧度），$P_2 = \sin^2(0.375) \approx (0.366)^2 \approx 0.134$。
+
+\textbf{(c)}$\frac{At}{\hbar} = \frac{\pi}{2} \Rightarrow t = \frac{\pi}{2\times\SI{7.50e10}{s^{-1}}} \approx \SI{2.09e-11}{s} \approx \SI{21}{ps}$。
+
+\sollabel{答案}(a) \SI{4.94e-5}{eV}；(b) 約 13\%；(c) 約 \SI{21}{ps}。
+
+\sollabel{檢查與意義}(c) 也可以用 $t = \frac{1}{2f} = \frac{1}{2\times\SI{2.387e10}{Hz}} \approx \SI{2.09e-11}{s}$ 檢查 \checkmark。
+氨分子每秒翻轉約 240 億次；這個翻轉頻率正是它吸收微波的頻率，1930 年代的微波光譜實驗最早觀測到它。
+
+\sollabel{常見錯誤}把 $\sin^2$ 裡的角度當成「度」代入計算機；式中的 $\frac{At}{\hbar}$ 是\textbf{弧度}。
+或誤用 $2A$ 代替 $A$，得到兩倍快的振盪。
+\end{solbox}
+
+% ---------- 7.12 ----------
+\begin{solbox}{7.12}{拉比振盪}
+\sollabel{題目}$\Omega = 2\pi\times\SI{10}{MHz}$。(a) 共振時 $\pi$ 脈衝時間；(b) $\Delta = \Omega$ 時的最大激發機率與第一次達到的時間。
+
+\sollabel{思路}用拉比公式~\eqref{eq:c7-rabi}。共振時 $P_e = \sin^2\frac{\Omega t}{2}$；失諧時振幅為 $\frac{\Omega^2}{\Omega^2 + \Delta^2}$，振盪角頻率為 $\sqrt{\Omega^2 + \Delta^2}$。
+
+\sollabel{步驟}
+\textbf{(a)}$\pi$ 脈衝：$\Omega t = \pi \Rightarrow t_\pi = \frac{\pi}{\Omega} = \frac{\pi}{2\pi\times\SI{1.0e7}{s^{-1}}} = \SI{5.0e-8}{s} = \SI{50}{ns}$。
+
+\textbf{(b)}最大值 $\frac{\Omega^2}{\Omega^2 + \Omega^2} = \frac{1}{2}$。達到最大時 $\frac{\sqrt{2}\,\Omega t}{2} = \frac{\pi}{2}$，所以
+$t = \frac{\pi}{\sqrt 2\,\Omega} = \frac{t_\pi}{\sqrt 2} \approx \SI{35}{ns}$。
+
+\sollabel{答案}(a) \SI{50}{ns}；(b) 最大 $\frac{1}{2}$，於約 \SI{35}{ns} 時第一次達到。
+
+\sollabel{檢查與意義}失諧時振盪較快（\SI{35}{ns} $<$ \SI{50}{ns}）但幅度較小，與圖~\ref{fig:c7-rabi} 的橘色虛線一致 \checkmark。
+在超導量子電腦中，$\pi$ 脈衝確實是數十奈秒的量級；若頻率調得不準（失諧），NOT 閘就無法把 0 完全變成 1，產生計算錯誤。
+
+\sollabel{常見錯誤}把 $\Omega = 2\pi\times\SI{10}{MHz}$ 直接當成 \SI{10}{MHz} 代入（漏掉 $2\pi$），得到 $t_\pi \approx \SI{314}{ns}$。
+\end{solbox}
+
+% ---------- 7.13 ----------
+\begin{solbox}{7.13}{布洛赫球}
+\sollabel{題目}求 (a) $\frac{\sqrt 3}{2}\ket{0} + \frac{1}{2}\ket{1}$；(b) $\frac{1}{\sqrt 2}(\ket{0} + \ii\ket{1})$；(c) $\ket{1}$ 的 $(\theta, \varphi)$ 與布洛赫座標。
+
+\sollabel{思路}與式~\eqref{eq:c7-bloch} 比對：$\ket{0}$ 的係數是 $\cos\frac{\theta}{2}$（實數、非負），$\ket{1}$ 的係數是 $\ee^{\ii\varphi}\sin\frac{\theta}{2}$。
+再用 $(\sin\theta\cos\varphi, \sin\theta\sin\varphi, \cos\theta)$ 求座標。
+
+\sollabel{步驟}
+\textbf{(a)}$\cos\frac{\theta}{2} = \frac{\sqrt 3}{2} \Rightarrow \frac{\theta}{2} = 30^\circ$，$\theta = 60^\circ$；$\ket{1}$ 係數 $\frac{1}{2} = \sin 30^\circ$ 是正實數，$\varphi = 0$。
+座標 $(\sin 60^\circ, 0, \cos 60^\circ) = (0.866, 0, 0.5)$。
+
+\textbf{(b)}$\cos\frac{\theta}{2} = \frac{1}{\sqrt 2} \Rightarrow \theta = 90^\circ$；$\ee^{\ii\varphi} = \ii \Rightarrow \varphi = 90^\circ$。座標 $(0, 1, 0)$。
+
+\textbf{(c)}$\cos\frac{\theta}{2} = 0 \Rightarrow \theta = 180^\circ$；$\varphi$ 任意（南極點上經度沒有意義）。座標 $(0, 0, -1)$。
+
+\sollabel{答案}(a) $(60^\circ, 0^\circ)$，$(0.866, 0, 0.5)$；(b) $(90^\circ, 90^\circ)$，$(0, 1, 0)$；(c) $\theta = 180^\circ$，$(0, 0, -1)$。
+
+\sollabel{檢查與意義}(a) 用 7.4 的公式：$\ev{\sigma_z} = \frac{3}{4} - \frac{1}{4} = 0.5$ \checkmark，$\ev{\sigma_x} = 2\cdot\frac{\sqrt 3}{2}\cdot\frac{1}{2} = 0.866$ \checkmark。
+(b) 在偏振的語言中就是右旋圓偏振 $\ket{R}$，位於 $y$ 軸上——它是 $\sigma_y$ 的本徵態。
+
+\sollabel{常見錯誤}把 $\cos\frac{\theta}{2} = \frac{\sqrt 3}{2}$ 解成 $\theta = 30^\circ$（忘了半角）。
+\end{solbox}
+
+% ---------- 7.14 ----------
+\begin{solbox}{7.14}{概念題：為什麼可觀測量必須是厄米算符？}
+\sollabel{題目}為什麼可觀測量必須是厄米算符？用 $\op{C} = \cSevenMat{0}{1}{0}{0}$ 當「可觀測量」會出什麼問題？
+
+\sollabel{完整回答}可觀測量的數學性質必須配合公設三、四、五的要求：
+\begin{enumerate}
+  \item \textbf{讀數必須是實數}（公設三）：厄米算符的本徵值保證是實數。
+  \item \textbf{不同讀數必須完全可分辨}（公設五：測到 $a$ 後立刻再測必定是 $a$）：厄米算符不同本徵值的本徵向量互相正交，投影為 0。
+  \item \textbf{機率總和必須是 1}（公設四）：厄米算符的本徵向量構成完整的基底，完備性保證 $\sum_n|c_n|^2 = 1$。
+\end{enumerate}
+現在看 $\op{C}$：特徵方程 $\lambda^2 = 0$，只有一個本徵值 0，本徵向量只有 $\cSevenCol{1}{0}$ 一個方向（解 $\op{C}\vec{v} = 0$ 得第二分量必為 0）。
+於是：(i) 對態 $\cSevenCol{0}{1}$，它在唯一本徵向量上的投影是 0，「所有結果的機率總和」竟然是 0，機率不守恆；
+(ii) 對態 $\frac{1}{\sqrt 2}\cSevenCol{1}{\ii}$，「期望值」$\matel{\psi}{\op{C}}{\psi} = \frac{1}{2}\cSevenRow{1}{-\ii}\cSevenCol{\ii}{0} = \frac{\ii}{2}$ 是虛數，毫無物理意義。
+所以 $\op{C}$ 不能代表任何可以測量的量。
+
+\sollabel{類比}可觀測量像一台秤：它的刻度（本徵值）必須是實數；每個刻度對應的「確定狀態」必須互不重疊（正交）；
+而且任何放上去的東西都必須讀得出某個刻度（完備）。$\op{C}$ 像一台只有「0」一個刻度、而且有些東西放上去\textbf{什麼都讀不出來}的壞秤。
+
+\sollabel{意義}厄米性不是數學家任意加的條件，而是「測量」這個物理行為的要求翻譯成數學後的結果。
+非厄米的算符在量子力學中仍然有用（例如第 8 章的升降算符 $\op{a}$、$\op{a}^\dagger$），但它們不是可觀測量，而是「操作工具」。
+\end{solbox}
+
+% ---------- 7.15 ----------
+\begin{solbox}{7.15}{概念題：「所有東西都是不確定的」？}
+\sollabel{題目}評論：「量子力學告訴我們，所有東西都是不確定的，什麼都無法精確知道。」
+
+\sollabel{完整回答}這句話\textbf{不正確}，至少過度誇大。精確的說法是：
+\begin{enumerate}
+  \item \textbf{本徵態中，對應的量是完全確定的。}原子處在基態時，能量有精確的值（$\Delta E = 0$）；通過水平偏振片的光子，偏振確定是水平。
+  \item \textbf{對易的量可以同時確定。}例如氫原子的能量、角動量大小與角動量的 $z$ 分量可以同時有確定值（第 9、10 章）。
+  \item \textbf{只有不對易的量不能同時確定}，而且限制的程度由羅伯遜不等式精確給出（例如 $\Delta x\Delta p \ge \frac{\hbar}{2}$）——連「不確定」本身都是被精確規定的。
+  \item \textbf{態的演化是完全決定的。}薛丁格方程（公設六）和牛頓定律一樣是決定論的；隨機性只出現在測量結果中。
+  \item \textbf{機率本身可以被極精確地預測。}貫穿範例中得到 3 的機率\textbf{精確地}是 0.98；量子電動力學對電子磁矩的預測與實驗吻合到十位數以上；
+        以量子躍遷為基礎的原子鐘準確到 $10^{-16}$。量子力學是人類最精確的理論之一。
+\end{enumerate}
+
+\sollabel{類比}就像天氣預報說「明天降雨機率 30\%」：這不是「什麼都不知道」，而是一個精確、可以被統計驗證的陳述。
+不同的是，天氣的機率來自資訊不足，量子的機率則是自然界本身的性質。
+
+\sollabel{意義}不確定性原理描述的是「哪些性質可以同時存在」的\textbf{結構}，而不是「知識的全面失敗」。
+正是因為這個結構被理解得極其清楚，我們才能設計出雷射、原子鐘、MRI 與量子電腦。
+\end{solbox}
+
+\begin{keyidea}[下一章預告]
+本章建立了量子力學的完整「文法」：態向量、厄米算符、公設、對易子與時間演化。下一章要用這套文法解決物理學中最重要的模型——\textbf{量子諧振子}。
+你會看到，只用對易關係 $\comm{\op{x}}{\op{p}} = \ii\hbar$，就能用兩個巧妙的非厄米算符（升降算符 $\op{a}$、$\op{a}^\dagger$）
+一步一步爬出整個能階梯子 $E_n = \left(n + \frac{1}{2}\right)\hbar\omega$，完全不必解微分方程。
+而諧振子無所不在：分子的振動、固體中的聲子，乃至電磁場本身——第 1 章普朗克的 $nh\nu$，將在那裡得到最終的解釋。
+\end{keyidea}
+% (全書已統一使用 raggedbottom)

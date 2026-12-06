@@ -1,0 +1,2665 @@
+% ============================================================
+%  第九章  複數與歐拉公式
+% ============================================================
+\chapter{複數與歐拉公式}
+\label{ch:complex}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說明為什麼數學家「被迫」接受 $i = \sqrt{-1}$，以及它為什麼不是「想像出來、不存在」的東西；
+  \item 熟練地做複數的加、減、乘、除，求共軛和絕對值；
+  \item 把複數畫在\textbf{複數平面}上，並理解「加法＝向量相加」「乘法＝旋轉加伸縮」；
+  \item 在直角式 $a + bi$ 和極式 $r(\cos\theta + i\sin\theta)$ 之間轉換；
+  \item 由泰勒級數推導\textbf{歐拉公式} $\ee^{i\theta} = \cos\theta + i\sin\theta$，並用它證明 $\ee^{i\pi} + 1 = 0$；
+  \item 用棣美弗定理計算複數的次方和 $n$ 次方根，畫出單位根；
+  \item 用「旋轉的指針」（相量）描述振動和波，懂得「計算用複數、最後取實部」的技巧；
+  \item 用複數阻抗分析簡單的交流電路，並說出為什麼量子力學的波函數是複數、而量到的是 $|\psi|^2$。
+\end{enumerate}
+本章需要第 2 章的三角函數和指數函數、第 6 章的泰勒級數，以及第 10 章的極座標。
+複數是全書\textbf{最常用的工具之一}：第 12 章解振動方程、第 17 章傅立葉分析、冊D 交流電、冊E 整個量子力學，都建立在本章之上。
+（《量子力學講義》第 2 章也會介紹複數；本章講得更完整，而且以數學為主。）
+
+\medskip
+\textbf{本章的故事線：}本章想回答一個問題——
+\textbf{「負數的平方根有意義嗎？如果有，它有什麼用？」}
+我們先看數學家怎樣被三次方程逼得不得不使用 $\sqrt{-1}$（\S11.1），然後學會像普通代數一樣計算複數（\S11.2）。
+把複數畫在平面上之後，它們突然有了幾何意義（\S11.3）；用極座標描述，乘法原來就是旋轉（\S11.4）。
+旋轉和指數函數之間隱藏著一條驚人的橋——歐拉公式（\S11.5），它讓次方和開方變得輕而易舉（\S11.6）。
+最後，我們把「旋轉」用在物理最常見的現象上：振動與波（\S11.7）、交流電（\S11.8），
+並預告量子力學為什麼離不開複數（\S11.9）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.78cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=5.4cm, align=center,
+              font=\small, minimum height=1.0cm},
+  q/.style={font=\scriptsize, text=qmred, align=left, right, xshift=2mm, text width=6.8cm},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S11.1 為什麼需要 $i$\\\textbf{$x^2 + 1 = 0$ 與三次方程}};
+  \node[sec, below=of s1] (s2) {\S11.2 複數的代數\\\textbf{加減乘除、共軛}};
+  \node[sec, below=of s2] (s3) {\S11.3 複數平面\\\textbf{實部、虛部、絕對值}};
+  \node[sec, below=of s3] (s4) {\S11.4 極式\\\textbf{乘法＝旋轉＋伸縮}};
+  \node[sec, below=of s4] (s5) {\S11.5 歐拉公式\\\textbf{$\ee^{i\theta} = \cos\theta + i\sin\theta$}};
+  \node[sec, below=of s5] (s6) {\S11.6 棣美弗定理與單位根\\\textbf{次方與開方}};
+  \node[sec, below=of s6] (s7) {\S11.7 振動與波\\\textbf{旋轉的指針、取實部}};
+  \node[sec, below=of s7] (s8) {\S11.8 交流電與阻抗\\\textbf{$Z_L = i\omega L$、$Z_C = \frac{1}{i\omega C}$}};
+  \node[sec, below=of s8, draw=qmred, fill=qmred!6] (s9) {\S11.9 量子力學預告\\\textbf{複數波函數與 $|\psi|^2$}};
+  \draw (s1) -- node[q] {接受了 $i$，要怎樣和它計算？} (s2);
+  \draw (s2) -- node[q] {$3 + 4i$ 是一個「數」，但它在哪裡？能畫出來嗎？} (s3);
+  \draw (s3) -- node[q] {加法是向量相加；那麼乘法在圖上是什麼？} (s4);
+  \draw (s4) -- node[q] {「角度相加」很像指數律 $\ee^a\ee^b = \ee^{a+b}$——兩者有關嗎？} (s5);
+  \draw (s5) -- node[q] {有了指數形式，怎樣算 $(1+i)^{10}$、求 $z^5 = 1$ 的解？} (s6);
+  \draw (s6) -- node[q] {旋轉和週期都是複數的天性——能用來描述振動嗎？} (s7);
+  \draw (s7) -- node[q] {電路中的電容、電感怎樣「轉動」電流的相位？} (s8);
+  \draw (s8) -- node[q] {大自然本身，會不會就是用複數寫成的？} (s9);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭旁的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:ch9-map}
+\end{figure}
+% ------------------------------------------------------------
+\clearpage
+\section{為什麼需要 $i$？}
+\label{sec:ch9-why}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  第 10 章在平面上用極座標描述旋轉，第 2 章用 $\sin$、$\cos$ 描述振動。這些工具都很好用，但計算起來常常要背一大堆三角恆等式。
+  本章要介紹一種新的「數」，它把旋轉和振動變成簡單的乘法。不過，它的出身卻很奇怪：
+  \textbf{它來自一個「沒有解」的方程 $x^2 + 1 = 0$。}這一節回答：\textbf{數學家為什麼、以及怎樣接受了負數的平方根？}
+\end{bridge}
+
+\subsection{數的擴張：每一次都因為有方程解不了}
+
+回顧你認識的數是怎樣一步一步擴張的。每一次擴張，都是因為有一條簡單的方程在舊的數系裡\textbf{沒有解}：
+\begin{itemize}
+  \item 只有自然數 $1, 2, 3, \ldots$ 時，$x + 5 = 3$ 沒有解 \ensuremath{\rightarrow} 發明\textbf{負數}，$x = -2$。
+  \item 只有整數時，$2x = 3$ 沒有解 \ensuremath{\rightarrow} 發明\textbf{分數（有理數）}，$x = \frac{3}{2}$。
+  \item 只有有理數時，$x^2 = 2$ 沒有解（古希臘人已證明 $\sqrt{2}$ 不能寫成分數）\ensuremath{\rightarrow} 接受\textbf{無理數}，得到\textbf{實數}。
+  \item 只有實數時，$x^2 = -1$ 沒有解，因為任何實數的平方都 $\ge 0$ \ensuremath{\rightarrow} ？
+\end{itemize}
+每一次擴張，當時的人都覺得新的數「不自然」：古代很多數學家認為負數荒謬（「比沒有更少」是什麼意思？），
+古希臘人為無理數的發現而震驚。但今天，銀行結餘可以是負數，對角線長 $\sqrt{2}$ 公尺也毫不奇怪。
+負數的平方根，是這個故事的下一章。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \draw[qmpurple, thick, fill=qmpurple!5, rounded corners=12pt] (-6.6,-2.95) rectangle (6.4,2.95);
+  \draw[qmblue, thick, fill=qmblue!6, rounded corners=10pt] (-6.2,-2.35) rectangle (3.3,2.35);
+  \draw[qmteal, thick, fill=qmteal!8, rounded corners=8pt] (-5.9,-1.75) rectangle (0.9,1.75);
+  \draw[qmgreen, thick, fill=qmgreen!10, rounded corners=6pt] (-5.6,-1.15) rectangle (-1.4,1.15);
+  \draw[qmorange, thick, fill=qmorange!12, rounded corners=4pt] (-5.3,-0.6) rectangle (-3.1,0.6);
+  \node[font=\small, align=center] at (-4.2,0) {① 自然數\\$1,\ 2,\ 3$};
+  \node[font=\small, align=center] at (-2.25,0) {② 整數\\$-2,\ 0$};
+  \node[font=\small, align=center] at (-0.25,0) {③ 有理數\\$\frac{3}{2},\ -0.25$};
+  \node[font=\small, align=center] at (2.1,0) {④ 實數\\$\sqrt{2},\ \pi,\ \ee$};
+  \node[font=\small, align=center] at (4.85,0) {⑤ 複數\\$i,\ 3 + 4i$};
+  \node[font=\scriptsize, text=qmgreen!70!black, anchor=north] at (-3.5,1.1) {解 $x + 5 = 3$};
+  \node[font=\scriptsize, text=qmteal!80!black, anchor=north] at (-2.4,1.7) {解 $2x = 3$};
+  \node[font=\scriptsize, text=qmblue, anchor=north] at (-1.4,2.3) {解 $x^2 = 2$};
+  \node[font=\scriptsize, text=qmpurple, anchor=north] at (-0.4,2.9) {解 $x^2 = -1$};
+\end{tikzpicture}
+\caption{數系的擴張。① 自然數 \ensuremath{\rightarrow} ② 整數（可以解 $x + 5 = 3$）\ensuremath{\rightarrow} ③ 有理數（可以解 $2x = 3$）\ensuremath{\rightarrow}
+④ 實數（可以解 $x^2 = 2$）\ensuremath{\rightarrow} ⑤ 複數（可以解 $x^2 = -1$）。每一層都包含裡面所有的層：實數也是複數的一種。
+每個框頂部的小字，是「逼使」這一層出現的方程。}
+\label{fig:ch9-numbers}
+\end{figure}
+
+\subsection{二次方程：「沒有解」就算了？}
+
+用第 2 章的二次公式解 $x^2 + 2x + 5 = 0$：
+\[
+  x = \frac{-2 \pm \sqrt{2^2 - 4 \times 1 \times 5}}{2} = \frac{-2 \pm \sqrt{-16}}{2}.
+\]
+根號裡是負數。從圖像看，拋物線 $y = x^2 + 2x + 5$ 整條都在 $x$ 軸上方，和 $x$ 軸沒有交點（圖 \ref{fig:ch9-parabola}）。
+所以十六世紀以前的數學家很自然地說：「這條方程沒有解。」問題似乎就此結束，沒有人需要 $\sqrt{-16}$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=9.5cm, height=6.5cm,
+    xmin=-4, xmax=3, ymin=-3, ymax=10,
+    axis lines=middle, xlabel={$x$}, ylabel={$y$},
+    xtick={-3,-2,-1,1,2}, ytick={-2,2,4,6,8},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot[qmblue, very thick, domain=-3.44:1.44, samples=80] {x^2 + 2*x + 5};
+  \addplot[qmorange, very thick, domain=-3.2:1.2, samples=80] {x^2 + 2*x - 3};
+  \addplot[only marks, mark=*, qmorange, mark size=2pt] coordinates {(-3,0) (1,0)};
+  \node[font=\small, text=qmblue, anchor=west, fill=white, inner sep=1pt] at (axis cs:1.55,9.0) {① $y = x^2 + 2x + 5$};
+  \node[font=\small, text=qmblue, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.25,2.4) {② 最低點 $(-1, 4)$，碰不到 $x$ 軸};
+  \node[font=\small, text=qmorange!80!black, anchor=west, fill=white, inner sep=1pt] at (axis cs:1.3,-1.6) {③ $y = x^2 + 2x - 3$：交於 $-3$ 和 $1$};
+\end{axis}
+\end{tikzpicture}
+\caption{兩條拋物線。① $y = x^2 + 2x + 5$ 的 ② 最低點在 $(-1,4)$，整條在 $x$ 軸上方，沒有實數根；
+③ 往下平移 8 格的 $y = x^2 + 2x - 3$ 與 $x$ 軸交於兩點，有兩個實數根。對二次方程來說，「沒有交點」看似就等於「沒有解」。}
+\label{fig:ch9-parabola}
+\end{figure}
+
+\subsection{三次方程：負數的平方根躲不開}
+
+真正逼使數學家正視 $\sqrt{-1}$ 的是\textbf{三次方程}。十六世紀的意大利，數學家找到了三次方程的求根公式，
+1545 年由卡爾達諾（Gerolamo Cardano）在著作《大術》中發表。對 $x^3 = px + q$ 型的方程，公式是
+\begin{equation}
+  x = \sqrt[3]{\frac{q}{2} + \sqrt{\frac{q^2}{4} - \frac{p^3}{27}}} + \sqrt[3]{\frac{q}{2} - \sqrt{\frac{q^2}{4} - \frac{p^3}{27}}}
+  \label{eq:ch9-cardano}
+\end{equation}
+
+\begin{symlist}
+  p,\ q & 方程 $x^3 = px + q$ 的兩個係數（實數）。 \\
+  \sqrt[3]{\ } & 立方根。 \\
+  \frac{q^2}{4} - \frac{p^3}{27} & 根號裡的量。它可以是負數——問題就出在這裡。 \\
+  x & 方程的一個根。本節不推導這條公式，只看它帶來的「危機」。
+\end{symlist}
+
+後來的意大利數學家邦貝利（Rafael Bombelli）在 1572 年的《代數學》裡研究了這條方程：
+\[
+  x^3 = 15x + 4 .
+\]
+你一眼就能驗證 $x = 4$ 是一個根：$4^3 = 64$，$15 \times 4 + 4 = 64$ \ensuremath{\checkmark}。它是一個完全正常的實數。
+但把 $p = 15$、$q = 4$ 代入公式：$\frac{q^2}{4} - \frac{p^3}{27} = 4 - 125 = -121$，於是
+\[
+  x = \sqrt[3]{2 + \sqrt{-121}} + \sqrt[3]{2 - \sqrt{-121}} .
+\]
+公式在計算一個\textbf{明明存在的實數根}時，中途非要經過負數的平方根不可。這次不能說「沒有解就算了」——解就在那裡！
+
+邦貝利大膽地把 $\sqrt{-1}$ 當作一個普通的符號，按照一般代數規則計算，只多加一條規則 $\big(\sqrt{-1}\big)^2 = -1$。
+他發現 $\sqrt{-121} = 11\sqrt{-1}$，而且
+\[
+  \big(2 + \sqrt{-1}\big)^3 = 2 + 11\sqrt{-1}, \qquad \big(2 - \sqrt{-1}\big)^3 = 2 - 11\sqrt{-1}
+\]
+（下一節你就能自己驗算）。所以兩個立方根分別是 $2 + \sqrt{-1}$ 和 $2 - \sqrt{-1}$，相加：
+\[
+  x = \big(2 + \sqrt{-1}\big) + \big(2 - \sqrt{-1}\big) = 4 . \qquad\checkmark
+\]
+「不存在」的部分在最後互相抵消，留下正確的實數答案。這個例子說服了數學家：\textbf{負數的平方根是有用的計算工具，
+即使答案是實數，過程中也可能需要它。}
+
+\subsection{虛數單位 $i$}
+
+\begin{definition}[虛數單位]
+  定義一個新的數 $i$，它滿足
+  \begin{equation}
+    i^2 = -1
+    \label{eq:ch9-i}
+  \end{equation}
+  稱為\kw{虛數單位}{imaginary unit}。形如 $b\,i$（$b$ 是實數）的數稱為\kw{純虛數}{purely imaginary number}。
+\end{definition}
+
+\begin{symlist}
+  i & 虛數單位。符號 $i$ 來自 \textit{imaginary}（想像的），常見的說法是歐拉在十八世紀開始使用這個記號。本書用斜體 $i$。 \\
+  i^2 = -1 & 唯一的新規則。其他所有代數規則（交換律、結合律、分配律）照舊。 \\
+  -1 & 普通的負一。
+\end{symlist}
+
+有了 $i$，任何負數都有平方根：$\sqrt{-16} = \sqrt{16}\,\sqrt{-1} = 4i$，$\sqrt{-121} = 11i$。
+（注意 $(-i)^2 = (-1)^2 i^2 = -1$ 也成立，所以 $-1$ 有兩個平方根：$i$ 和 $-i$，正如 $4$ 有兩個平方根 $2$ 和 $-2$。）
+
+\begin{mathnote}[工程師的 $j$]
+  在電機工程中，$i$ 通常用來表示電流，所以工程師把虛數單位寫成 $j$：$j^2 = -1$。
+  讀電子學或電路的書時看到 $3 + 4j$，意思就是本書的 $3 + 4i$。
+  Python 等程式語言也用 \texttt{j}，例如 \texttt{3+4j}。
+\end{mathnote}
+
+\begin{example}[解「沒有解」的二次方程]
+  解 (a) $x^2 + 4 = 0$；(b) $x^2 + 2x + 5 = 0$。
+\end{example}
+\begin{solution}
+  (a) $x^2 = -4$，$x = \pm\sqrt{-4} = \pm 2i$。檢查：$(2i)^2 = 4i^2 = -4$ \ensuremath{\checkmark}。
+
+  (b) 二次公式：$x = \frac{-2 \pm \sqrt{-16}}{2} = \frac{-2 \pm 4i}{2} = -1 \pm 2i$。
+  檢查 $x = -1 + 2i$：$x^2 = 1 - 4i + 4i^2 = 1 - 4i - 4 = -3 - 4i$；
+  $x^2 + 2x + 5 = (-3 - 4i) + (-2 + 4i) + 5 = 0$ \ensuremath{\checkmark}。
+  兩個根 $-1 + 2i$ 和 $-1 - 2i$ 只差虛部的正負號，稱為一對「共軛」複數（\S\ref{sec:ch9-algebra}）。
+
+  \textbf{物理預告：}第 12 章會看到，阻尼振動（例如汽車避震器）的方程會引出 $r^2 + 2r + 5 = 0$ 這一類「特徵方程」。
+  根的實部 $-1$ 決定振幅衰減得多快，虛部 $2$ 決定振動得多快——「沒有實數解」的方程，描述的是一個真實的、會衰減的振動！
+\end{solution}
+
+\conceptcard{虛數單位}{imaginary unit}
+{一個滿足 $i^2 = -1$ 的數。它不在數線上任何位置，但可以和實數一起按照普通的代數規則運算。}
+{$\sqrt{-9} = 3i$；$x^2 + 2x + 5 = 0$ 的根是 $-1 \pm 2i$；邦貝利用 $(2 + i)^3 = 2 + 11i$ 算出 $x^3 = 15x + 4$ 的實根 4。}
+{交流電路分析（冊D）、訊號處理、量子力學（冊E）、控制工程；所有「振動、旋轉、波」的計算幾乎都用到它。}
+{像\textbf{負數之於欠債}：你不能拿出「負三個蘋果」，但記帳時用負數非常方便，而且最後的結餘是真實的。
+ $i$ 也一樣：它不是「數量」，卻是極其方便、最後給出真實答案的記帳工具。}
+
+\begin{history}[「虛數」這個名字]
+  「虛數」（\textit{imaginary}）這個帶貶意的名字，一般認為來自十七世紀的笛卡兒，他用它表示「只存在於想像中」的根。
+  十八世紀，歐拉大量使用複數並得到許多重要結果（包括 \S\ref{sec:ch9-euler} 的歐拉公式）；
+  十八世紀末到十九世紀初，韋塞爾、阿岡和高斯等人各自提出把複數畫在平面上的想法（\S\ref{sec:ch9-plane}），
+  複數從此有了清楚的幾何意義，不再「虛」了。但名字已經流傳下來。
+\end{history}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}$i$ 的發明說明了一件事：數學的「數」不一定要能「數東西」，它只要\textbf{運算規則一致}、\textbf{有用}就夠了。
+在物理中，複數最初只是計算振動和波的方便工具（計算完再取實數部分），
+但到了二十世紀，量子力學的基本方程（薛丁格方程）本身就含有 $i$：大自然的基本描述似乎真的需要複數（\S\ref{sec:ch9-quantum}）。
+
+\medskip
+\textbf{「虛」只是名字的例子：}交流電路中，工程師天天用 $i$（或 $j$）計算電壓和電流，量出來的電流卻完全真實。
+
+\textbf{需要小心的地方：}可以\textbf{直接量度}的物理量（長度、質量、時間、電流的瞬時值）永遠是實數。
+如果你算出「質量 $= 3 + 2i$ 公斤」，一定是某處出錯了，或者你需要取它的實部或絕對值（下兩節會說明）。
+
+\textbf{科技應用：}手機的無線通訊（4G、5G、Wi-Fi）把訊號寫成複數（稱為 I/Q 調變），分別記錄波的兩個分量；
+MRI 掃描儀量到的原始數據也是複數。
+\end{physmeaning}
+
+\begin{simplebox}
+  以前我們說「$x^2 = -1$ 沒有解」，因為任何數自乘都不會是負的。數學家的做法是：乾脆發明一個新的數 $i$，
+  規定 $i \times i = -1$，其餘規則照舊。結果這個新的數不但沒有引起矛盾，還能幫忙算出真實的答案。
+  「虛數」只是一個歷史遺留的名字，不代表它是假的。
+\end{simplebox}
+
+\begin{think}[常見誤解：「虛數是想像出來的，所以不存在。」]
+  負數、零、無理數在歷史上都被認為「不存在」或「不自然」。一個數學對象是否「存在」，要看它是否有一致的規則、是否有用。
+  複數兩者都有：它們可以畫在平面上（\S\ref{sec:ch9-plane}），代表旋轉和振動，並且是量子力學的基本語言。
+  「虛」和「實」只是兩個方向的名字，就像「東」和「北」——沒有人說「北」是假的。
+\end{think}
+
+\begin{think}[常見誤解：「$\sqrt{a}\,\sqrt{b} = \sqrt{ab}$ 永遠成立。」]
+  對負數不成立！如果成立，會得到 $-1 = i \cdot i = \sqrt{-1}\,\sqrt{-1} = \sqrt{(-1)(-1)} = \sqrt{1} = 1$，矛盾。
+  安全的做法是：先把負數的平方根寫成 $i$ 乘正數的平方根，例如 $\sqrt{-4} = 2i$，再按 $i^2 = -1$ 計算：
+  $\sqrt{-4}\,\sqrt{-9} = (2i)(3i) = 6i^2 = -6$，而不是 $\sqrt{36} = 6$。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{複數的代數運算}
+\label{sec:ch9-algebra}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節接受了 $i$，唯一的新規則是 $i^2 = -1$。邦貝利的例子裡，我們還碰到了 $2 + i$ 這種「實數加虛數」的組合。
+  這一節回答：\textbf{這種組合是什麼？怎樣對它做加、減、乘、除？}你會發現，只要記住 $i^2 = -1$，一切都和中學代數一模一樣。
+\end{bridge}
+
+\subsection{複數的定義}
+
+\begin{definition}[複數]
+  形如
+  \begin{equation}
+    z = a + b\,i
+    \label{eq:ch9-z}
+  \end{equation}
+  的數稱為\kw{複數}{complex number}，其中 $a$、$b$ 都是實數。
+  $a$ 稱為 $z$ 的\kw{實部}{real part}，記作 $\mathrm{Re}\,z$；$b$ 稱為 $z$ 的\kw{虛部}{imaginary part}，記作 $\mathrm{Im}\,z$。
+\end{definition}
+
+\begin{symlist}
+  z & 一個複數。習慣上用 $z$、$w$ 表示複數，用 $x$、$y$、$a$、$b$ 表示實數。 \\
+  a = \mathrm{Re}\,z & 實部，一個實數。 \\
+  b = \mathrm{Im}\,z & 虛部，\textbf{也是一個實數}（不包括 $i$）。例如 $\mathrm{Im}(3 + 4i) = 4$，不是 $4i$。 \\
+  i & 虛數單位，$i^2 = -1$。
+\end{symlist}
+
+\begin{itemize}
+  \item $b = 0$ 時，$z = a$ 是普通的實數。所以\textbf{實數是複數的特例}（圖 \ref{fig:ch9-numbers}）。
+  \item $a = 0$、$b \ne 0$ 時，$z = bi$ 是純虛數。
+  \item 兩個複數\textbf{相等}，當且僅當實部相等\textbf{而且}虛部相等：$a + bi = c + di \iff a = c$ 且 $b = d$。
+        一條複數方程因此等於\textbf{兩條}實數方程——這個性質在物理中常被利用。
+\end{itemize}
+
+\subsection{加法與減法}
+
+實部和實部相加，虛部和虛部相加，就像合併同類項（把 $i$ 當作代數裡的 $x$）：
+\begin{equation}
+  (a + bi) \pm (c + di) = (a \pm c) + (b \pm d)\,i
+  \label{eq:ch9-add}
+\end{equation}
+
+\begin{symlist}
+  a,\ c & 兩個複數的實部。 \\
+  b,\ d & 兩個複數的虛部。 \\
+  \pm & 加法取 $+$，減法取 $-$（上下對應）。
+\end{symlist}
+
+例如 $(3 + 4i) + (1 - 2i) = 4 + 2i$；$(3 + 4i) - (1 - 2i) = 2 + 6i$。
+
+\subsection{乘法}
+
+用分配律逐項相乘（就像 $(a + bx)(c + dx)$），再把 $i^2$ 換成 $-1$：
+\[
+  (a + bi)(c + di) = ac + ad\,i + bc\,i + bd\,i^2 = ac + (ad + bc)\,i - bd .
+\]
+\begin{equation}
+  (a + bi)(c + di) = (ac - bd) + (ad + bc)\,i
+  \label{eq:ch9-mult}
+\end{equation}
+
+\begin{symlist}
+  ac - bd & 積的實部。$-bd$ 來自 $bi \times di = bd\,i^2 = -bd$：兩個虛部相乘，變成\textbf{負的實數}。 \\
+  ad + bc & 積的虛部：「交叉相乘」再相加。
+\end{symlist}
+
+不需要背這條公式——每次用分配律展開即可。例如
+\[
+  (3 + 4i)(1 - 2i) = 3 - 6i + 4i - 8i^2 = 3 - 2i + 8 = 11 - 2i .
+\]
+
+\begin{example}[驗算邦貝利的立方]
+  證明 $(2 + i)^3 = 2 + 11i$。
+\end{example}
+\begin{solution}
+  先算平方：$(2 + i)^2 = 4 + 4i + i^2 = 4 + 4i - 1 = 3 + 4i$。
+  再乘一次：$(3 + 4i)(2 + i) = 6 + 3i + 8i + 4i^2 = 6 + 11i - 4 = 2 + 11i$ \ensuremath{\checkmark}。
+  同理 $(2 - i)^3 = 2 - 11i$（把所有 $i$ 換成 $-i$ 即可，下面會解釋為什麼）。
+\end{solution}
+
+\subsection{$i$ 的次方：每四次一循環}
+
+\[
+  i^1 = i, \quad i^2 = -1, \quad i^3 = i^2 \cdot i = -i, \quad i^4 = (i^2)^2 = 1, \quad i^5 = i^4 \cdot i = i, \quad \ldots
+\]
+每乘一次 $i$，就在 $1 \to i \to -1 \to -i \to 1$ 這四個值之間轉一步，四步回到原點（圖 \ref{fig:ch9-ipowers}）。
+所以要算 $i^n$，只要看 $n$ 除以 4 的餘數。例如 $i^{27}$：$27 = 4 \times 6 + 3$，所以 $i^{27} = i^3 = -i$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.2]
+  \draw[qmgray!40] (0,0) circle (1.6);
+  \foreach \a/\lab/\pos in {0/{$i^0 = 1$}/right, 90/{$i^1 = i$}/above, 180/{$i^2 = -1$}/left, 270/{$i^3 = -i$}/below} {
+    \fill[qmblue] (\a:1.6) circle (2.5pt);
+    \node[font=\small, \pos=3pt] at (\a:1.6) {\lab};
+  }
+  \foreach \a in {0,90,180,270} \draw[->, qmorange!80!black, very thick] (\a+8:1.6) arc (\a+8:\a+82:1.6);
+  \node[font=\small, text=qmorange!80!black] at (45:2.2) {① $\times i$};
+  \node[font=\small, text=qmorange!80!black] at (135:2.2) {② $\times i$};
+  \node[font=\small, text=qmorange!80!black] at (225:2.2) {③ $\times i$};
+  \node[font=\small, text=qmorange!80!black] at (315:2.2) {④ $\times i$};
+  \node[font=\small, align=left, anchor=west] at (3.2,0.4) {$i^4 = 1$，回到起點};
+  \node[font=\small, align=left, anchor=west] at (3.2,-0.4) {$i^{4k + m} = i^m$};
+\end{tikzpicture}
+\caption{$i$ 的次方每四次重複一次。由 $1$ 開始，① 乘 $i$ 得 $i$，② 再乘 $i$ 得 $-1$，③ 得 $-i$，④ 回到 $1$。
+把四個值畫在一個圓上，「乘以 $i$」看起來就像\textbf{逆時針轉四分之一圈}——\S\ref{sec:ch9-polar} 會證明這不是巧合。}
+\label{fig:ch9-ipowers}
+\end{figure}
+
+\subsection{共軛複數}
+
+\begin{definition}[共軛複數]
+  $z = a + bi$ 的\kw{共軛複數}{complex conjugate}是把虛部變號所得的數：
+  \begin{equation}
+    z^* = a - b\,i
+    \label{eq:ch9-conj}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  z^* & $z$ 的共軛，讀作「$z$ 星」。物理書（特別是量子力學）用 $z^*$；很多數學書寫成 $\bar{z}$（上面一橫），意思相同。 \\
+  a - bi & 實部不變，虛部變號。例如 $(3 + 4i)^* = 3 - 4i$；實數的共軛是自己：$5^* = 5$；$i^* = -i$。
+\end{symlist}
+
+共軛最重要的性質是：一個複數乘上它的共軛，一定得到一個\textbf{非負實數}：
+\begin{equation}
+  z\,z^* = (a + bi)(a - bi) = a^2 - abi + abi - b^2 i^2 = a^2 + b^2
+  \label{eq:ch9-zzstar}
+\end{equation}
+
+\begin{symlist}
+  z\,z^* & 複數乘共軛。交叉項 $-abi$ 和 $+abi$ 互相抵消，$-b^2 i^2 = +b^2$。 \\
+  a^2 + b^2 & 永遠是實數，而且 $\ge 0$；只有 $z = 0$ 時等於 0。下一節會看到它是 $z$ 的「長度」的平方。
+\end{symlist}
+
+另外兩個常用的恆等式（直接代入就能驗證）：
+\begin{equation}
+  \mathrm{Re}\,z = \frac{z + z^*}{2}, \qquad \mathrm{Im}\,z = \frac{z - z^*}{2i}
+  \label{eq:ch9-reim}
+\end{equation}
+
+\begin{symlist}
+  z + z^* & $(a + bi) + (a - bi) = 2a$：虛部抵消，剩下兩倍實部。 \\
+  z - z^* & $(a + bi) - (a - bi) = 2bi$：實部抵消。除以 $2i$ 得 $b$。 \\
+  \text{用途} & 在 \S\ref{sec:ch9-euler} 會用它把 $\cos\theta$、$\sin\theta$ 寫成指數函數。
+\end{symlist}
+
+\begin{keyidea}[共軛的「換號原則」]
+  共軛和加、減、乘、除都可以交換次序：
+  \[
+    (z + w)^* = z^* + w^*, \qquad (zw)^* = z^*\,w^*, \qquad \Big(\frac{z}{w}\Big)^* = \frac{z^*}{w^*}.
+  \]
+  直覺上：$i$ 和 $-i$ 都滿足「平方等於 $-1$」，代數上完全對等；把一條算式裡\textbf{所有}的 $i$ 都換成 $-i$，算式依然成立。
+  所以 $(2 + i)^3 = 2 + 11i$ 立刻推出 $(2 - i)^3 = 2 - 11i$。
+
+  一個重要推論：\textbf{實係數多項式方程的複數根一定成對出現}（$z$ 是根，$z^*$ 也是根），就像 $-1 \pm 2i$。
+\end{keyidea}
+
+\subsection{除法：用共軛把分母變成實數}
+
+$\frac{3 + 4i}{1 - 2i}$ 是什麼複數？技巧和中學「分母有理化」（$\frac{1}{\sqrt{2}} = \frac{\sqrt{2}}{2}$）一樣：分子分母同乘\textbf{分母的共軛}，
+分母就變成實數 $c^2 + d^2$。
+\begin{equation}
+  \frac{a + bi}{c + di} = \frac{(a + bi)(c - di)}{(c + di)(c - di)} = \frac{(ac + bd) + (bc - ad)\,i}{c^2 + d^2}
+  \label{eq:ch9-div}
+\end{equation}
+
+\begin{symlist}
+  c + di & 分母，不可以是 0（$c$、$d$ 不能同時為 0）。 \\
+  c - di & 分母的共軛。分子分母同乘它，等於乘以 1，數值不變。 \\
+  c^2 + d^2 & 由式 \eqref{eq:ch9-zzstar}，分母變成正實數，可以直接分給實部和虛部。
+\end{symlist}
+
+\begin{example}[複數四則運算]
+  設 $z_1 = 3 + 4i$、$z_2 = 1 - 2i$。求 $z_1 + z_2$、$z_1 z_2$、$\frac{z_1}{z_2}$、$z_1 z_1^*$、$\frac{1}{i}$。
+\end{example}
+\begin{solution}
+  \begin{itemize}
+    \item $z_1 + z_2 = 4 + 2i$。
+    \item $z_1 z_2 = 11 - 2i$（上面已算）。
+    \item $\frac{z_1}{z_2} = \frac{(3 + 4i)(1 + 2i)}{(1 - 2i)(1 + 2i)} = \frac{3 + 6i + 4i + 8i^2}{1 + 4} = \frac{-5 + 10i}{5} = -1 + 2i$。
+          檢查：$(-1 + 2i)(1 - 2i) = -1 + 2i + 2i - 4i^2 = -1 + 4i + 4 = 3 + 4i$ \ensuremath{\checkmark}。
+    \item $z_1 z_1^* = 3^2 + 4^2 = 25$。
+    \item $\frac{1}{i} = \frac{1 \cdot (-i)}{i \cdot (-i)} = \frac{-i}{-i^2} = \frac{-i}{1} = -i$。
+          這個結果常用：\textbf{除以 $i$ 等於乘以 $-i$}。檢查：$i \times (-i) = -i^2 = 1$ \ensuremath{\checkmark}。
+  \end{itemize}
+\end{solution}
+
+\conceptcard{複數}{complex number}
+{形如 $a + bi$ 的數，$a$、$b$ 是實數。它由一個實部和一個虛部組成，按普通代數規則加 $i^2 = -1$ 運算。}
+{$3 + 4i$、$-1 + 2i$、$2.5$（虛部為 0）、$-7i$（實部為 0）；香港的交流電路中，一個電阻 $100\ \Omega$ 和電容串聯，「阻抗」是 $100 - 318i\ \Omega$（\S\ref{sec:ch9-ac}）。}
+{交流電路、訊號處理、控制系統、流體力學、量子力學；第 12 章解振動方程、第 17 章傅立葉分析的基本語言。}
+{像一個\textbf{二維的「地址」}：「向東 3 步、向北 4 步」。實部是東西方向，虛部是南北方向；兩個地址相加，就是把兩段路接起來走。}
+
+\conceptcard{共軛複數}{complex conjugate}
+{把複數的虛部變號：$(a + bi)^* = a - bi$。複數乘自己的共軛得到非負實數 $a^2 + b^2$。}
+{$(3 + 4i)^* = 3 - 4i$，$(3 + 4i)(3 - 4i) = 25$；$x^2 + 2x + 5 = 0$ 的兩根 $-1 \pm 2i$ 互為共軛。}
+{做除法；由複數算出實數的「大小」；量子力學中機率 $|\psi|^2 = \psi^*\psi$（\S\ref{sec:ch9-quantum}）。}
+{像\textbf{照鏡子}：以東西方向（實軸）為鏡面，北邊的點變成南邊的點。人和鏡中的影像「一模一樣但方向相反」。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}複數的代數規則和實數幾乎完全一樣（交換、結合、分配律都成立），所以我們熟悉的一切代數技巧都可以照用。
+代價只是：複數沒有「大小次序」——說 $3 + 4i > 2 + 5i$ 沒有意義（沒有一種排序方法能同時和乘法規則相容）。
+物理上能比較大小的量（能量、溫度、長度）因此必須是實數；複數用來記錄的，是「大小\textbf{和}相位」這種二維的資訊。
+
+\medskip
+\textbf{共軛在物理的例子：}量子力學中，一個粒子的波函數 $\psi$ 是複數，但在某處找到它的機率是 $\psi^*\psi$，一定是非負實數——
+這正是式 \eqref{eq:ch9-zzstar} 的性質。
+
+\textbf{反例：}不能把兩個複數的「大小」直接用實部比較：$1 + 100i$ 的實部比 $2$ 小，但它「大」得多（\S\ref{sec:ch9-plane} 的絕對值）。
+
+\textbf{科技應用：}所有電路模擬軟件（例如 SPICE）和科學計算語言（Python、MATLAB）都內建複數運算；
+數碼訊號處理晶片每秒做數以億計的複數乘法。
+\end{physmeaning}
+
+\begin{simplebox}
+  複數就是「一般的數 ＋ 若干個 $i$」。計算時把 $i$ 當作一個字母，照平常展開，碰到 $i^2$ 就換成 $-1$。
+  除法時，上下同乘分母的「鏡像」（共軛），分母就會變回普通的正數。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$3 + 4i$ 的虛部是 $4i$。」]
+  虛部是 $4$，一個實數。$\mathrm{Im}\,z$ 回答的是「有多少個 $i$」，就像「$3$ 個蘋果」的數量是 $3$，不是「$3$ 個蘋果」。
+  這樣定義的好處是：實部和虛部都是實數，可以直接當作平面上的兩個座標（下一節）。
+\end{think}
+
+\begin{think}[常見誤解：「$i$ 是一個未知數，要解出它的值。」]
+  $i$ 不是未知數，它是一個確定的數，就像 $\pi$ 是一個確定的數一樣。它唯一的「身分證明」就是 $i^2 = -1$。
+  在 $a + bi$ 裡，$a$ 和 $b$ 才是可以改變的量。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{複數平面}
+\label{sec:ch9-plane}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節學會了複數的四則運算，但 $3 + 4i$ 仍然只是紙上的符號。實數可以畫在一條數線上，那麼複數呢？
+  這一節回答：\textbf{複數「住」在哪裡？把它畫出來之後，加法、共軛和「大小」各是什麼樣子？}
+\end{bridge}
+
+\subsection{想法：數線放不下，就用一個平面}
+
+實數排成一條直線：每一個實數是線上的一點。$i$ 不在這條線上任何位置（它既不是正數也不是負數，也不是 0）。
+十八世紀末到十九世紀初，韋塞爾、阿岡、高斯等人想到：既然一個複數由\textbf{兩個}實數 $a$、$b$ 決定，
+就把它畫成平面上的點 $(a, b)$——橫軸放實部，縱軸放虛部。
+
+\begin{definition}[複數平面]
+  把複數 $z = a + bi$ 對應到平面上的點 $(a, b)$。橫軸稱為\kw{實軸}{real axis}，縱軸稱為\kw{虛軸}{imaginary axis}，
+  這個平面稱為\kw{複數平面}{complex plane}，又稱\kw{阿岡圖}{Argand diagram}。
+\end{definition}
+
+實數都在實軸上；純虛數都在虛軸上；$i$ 就在原點正上方一格。原來的數線，只是複數平面上的一條直線。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+  \draw[qmgray!25] (-4.5,-4.5) grid (4.5,4.5);
+  \draw[->, thick] (-4.8,0) -- (5.0,0) node[right] {實軸 $\mathrm{Re}$};
+  \draw[->, thick] (0,-4.8) -- (0,5.0) node[above] {虛軸 $\mathrm{Im}$};
+  \foreach \x in {-4,-3,-2,-1,1,2,3,4} \node[font=\scriptsize, below] at (\x,-0.02) {\x};
+  \foreach \y in {-4,-3,-2,-1,1,2,3,4} \node[font=\scriptsize, left] at (-0.02,\y) {$\y i$};
+  % z = 3+4i
+  \draw[->, qmblue, very thick] (0,0) -- (3,4);
+  \fill[qmblue] (3,4) circle (2.5pt);
+  \node[font=\small, text=qmblue, anchor=south west] at (3,4) {$z = 3 + 4i$};
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt] at (1.05,2.1) {① $|z| = 5$};
+  \draw[dashed, qmblue!60] (3,4) -- (3,0);
+  \draw[dashed, qmblue!60] (3,4) -- (0,4);
+  \node[font=\small, fill=white, inner sep=1pt, anchor=east] at (2.95,-0.65) {② $\mathrm{Re}\,z = 3$};
+  \node[font=\small, fill=white, inner sep=1pt, anchor=east] at (-0.75,4.0) {③ $\mathrm{Im}\,z = 4$};
+  % 共軛
+  \draw[->, qmorange, very thick] (0,0) -- (3,-4);
+  \fill[qmorange] (3,-4) circle (2.5pt);
+  \node[font=\small, text=qmorange!80!black, anchor=north west] at (3,-4) {④ $z^* = 3 - 4i$};
+  \draw[<->, qmorange!60, dashed] (3.35,3.8) -- (3.35,-3.8);
+  % 其他點
+  \fill[qmred] (0,1) circle (2.5pt) node[font=\small, text=qmred, anchor=south east] {$i$};
+  \fill[qmgreen] (-2,3) circle (2.5pt) node[font=\small, text=qmgreen!70!black, anchor=south] {$-2 + 3i$};
+  \fill[qmpurple] (-3,-2) circle (2.5pt) node[font=\small, text=qmpurple, anchor=north] {$-3 - 2i$};
+  \fill[qmteal] (-4,0) circle (2.5pt) node[font=\small, text=qmteal!80!black, anchor=south] {$-4$};
+\end{tikzpicture}
+\caption{複數平面（阿岡圖）。$z = 3 + 4i$ 是點 $(3,4)$，也可以看成由原點指向它的箭頭。
+① 箭頭的長度是 $|z| = \sqrt{3^2 + 4^2} = 5$；② 實部是橫座標；③ 虛部是縱座標；
+④ 共軛 $z^*$ 是 $z$ 對實軸的\textbf{鏡像}。實數（例如 $-4$）在實軸上，$i$ 在虛軸上。}
+\label{fig:ch9-argand}
+\end{figure}
+
+\subsection{絕對值：複數的「大小」}
+
+在平面上，點 $(a, b)$ 到原點的距離由畢氏定理給出。這個距離就是複數的「大小」。
+
+\begin{definition}[絕對值（模）]
+  \begin{equation}
+    |z| = \sqrt{a^2 + b^2} = \sqrt{z\,z^*}
+    \label{eq:ch9-abs}
+  \end{equation}
+  稱為 $z$ 的\kw{絕對值}{absolute value}或\kw{模}{modulus}。
+\end{definition}
+
+\begin{symlist}
+  |z| & $z$ 到原點的距離，一個非負實數。$|z| = 0$ 當且僅當 $z = 0$。 \\
+  \sqrt{a^2 + b^2} & 畢氏定理：直角三角形兩直角邊是 $|a|$、$|b|$。 \\
+  \sqrt{z\,z^*} & 由式 \eqref{eq:ch9-zzstar}，$z z^* = a^2 + b^2$。所以 $|z|^2 = z z^*$——這是全章最常用的恆等式之一。 \\
+  \text{實數時} & $b = 0$，$|z| = \sqrt{a^2} = |a|$，就是中學的絕對值。這個名字因此是舊概念的推廣。
+\end{symlist}
+
+絕對值有兩個重要性質（習題會證明第一個）：
+\begin{equation}
+  |z_1 z_2| = |z_1|\,|z_2|, \qquad |z_1 + z_2| \le |z_1| + |z_2|
+  \label{eq:ch9-abs-prop}
+\end{equation}
+
+\begin{symlist}
+  |z_1 z_2| = |z_1||z_2| & 乘積的長度等於長度的乘積。例如 $|(3 + 4i)(1 - 2i)| = |11 - 2i| = \sqrt{125} = 5\sqrt{5}$，而 $|3 + 4i|\,|1 - 2i| = 5 \times \sqrt{5}$ \ensuremath{\checkmark}。 \\
+  |z_1 + z_2| \le |z_1| + |z_2| & \kw{三角不等式}{triangle inequality}：三角形任何一邊不長於另外兩邊之和（下面的圖 \ref{fig:ch9-add}）。
+\end{symlist}
+
+\subsection{加法＝向量相加}
+
+把複數看成由原點出發的箭頭，式 \eqref{eq:ch9-add}「實部加實部、虛部加虛部」正是第 3 章\textbf{向量的分量相加}。
+所以複數加法就是箭頭的\textbf{平行四邊形法則}（或頭尾相接）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \draw[qmgray!25] (-0.5,-2.5) grid (5.5,4.5);
+  \draw[->, thick] (-0.8,0) -- (5.8,0) node[right] {$\mathrm{Re}$};
+  \draw[->, thick] (0,-2.8) -- (0,4.8) node[above] {$\mathrm{Im}$};
+  \coordinate (O) at (0,0);
+  \coordinate (A) at (3,1);
+  \coordinate (B) at (1,3);
+  \coordinate (S) at (4,4);
+  \coordinate (D) at (2,-2);
+  \draw[qmgray, dashed] (A) -- (S);
+  \draw[qmgray, dashed] (B) -- (S);
+  \draw[->, qmblue, very thick] (O) -- (A) node[midway, below right, font=\small] {① $z_1 = 3 + i$};
+  \draw[->, qmorange, very thick] (O) -- (B) node[midway, above left, font=\small] {② $z_2 = 1 + 3i$};
+  \draw[->, qmred, very thick] (O) -- (S);
+  \node[font=\small, text=qmred, anchor=south west] at (S) {③ $z_1 + z_2 = 4 + 4i$};
+  \draw[->, qmgreen, very thick] (B) -- (A);
+  \draw[->, qmgray] (4.6,2.0) node[right, font=\small, text=qmgreen!70!black] {④ $z_1 - z_2$} -- (2.55,1.5);
+  \draw[->, qmgreen!60, thick, dashed] (O) -- (D) node[font=\small, text=qmgreen!70!black, anchor=north west] {$z_1 - z_2 = 2 - 2i$};
+\end{tikzpicture}
+\caption{複數加法是向量相加。① $z_1$ 和 ② $z_2$ 為兩邊作平行四邊形，③ 對角線就是 $z_1 + z_2$。
+④ 由 $z_2$ 的尖端指向 $z_1$ 尖端的箭頭是 $z_1 - z_2$（平移到原點就是虛線）；它的長度 $|z_1 - z_2|$ 是兩點之間的\textbf{距離}。
+三角形 $O$、$z_1$、$z_1 + z_2$ 顯示了三角不等式：$|z_1 + z_2| \le |z_1| + |z_2|$。}
+\label{fig:ch9-add}
+\end{figure}
+
+\begin{keyidea}[兩點的距離]
+  複數平面上兩點 $z$、$w$ 的距離是 $|z - w|$。所以「$|z - c| = R$」表示所有離 $c$ 正好 $R$ 的點——
+  一個以 $c$ 為圓心、半徑 $R$ 的\textbf{圓}。
+\end{keyidea}
+
+\begin{example}[距離與圓]
+  (a) 求 $z = 3 + 4i$ 的絕對值，以及它和 $w = -1 + i$ 的距離。
+  (b) 描述滿足 $|z - 1| = 2$ 的所有點。
+  (c) 描述滿足 $|z| < 1$ 的所有點。
+\end{example}
+\begin{solution}
+  (a) $|3 + 4i| = \sqrt{9 + 16} = 5$。距離 $|z - w| = |4 + 3i| = \sqrt{16 + 9} = 5$。
+
+  (b) 離點 $1$（即 $(1,0)$）距離為 2 的所有點：圓心 $(1,0)$、半徑 2 的圓。驗證：設 $z = x + yi$，$|z - 1|^2 = (x-1)^2 + y^2 = 4$，正是圓的方程。
+
+  (c) 離原點不到 1 的所有點：單位圓的\textbf{內部}（不含圓周），稱為「單位圓盤」。
+\end{solution}
+
+\conceptcard{複數平面}{complex plane}
+{以實部為橫座標、虛部為縱座標，把每個複數畫成平面上一點（或由原點出發的箭頭）的圖。}
+{$3 + 4i$ 是點 $(3,4)$；$i$ 是 $(0,1)$；實數 $-4$ 是 $(-4,0)$；共軛是對實軸的鏡射；加法是平行四邊形法則。}
+{電機工程師用它畫交流電的「相量圖」（\S\ref{sec:ch9-ac}）；控制工程用它判斷系統是否穩定（根在平面的哪一半）；
+ 數碼通訊把每個傳送的符號畫成平面上的點（「星座圖」）。}
+{像\textbf{地圖上的座標}：只有東西方向的一條路（數線）不夠用，加上南北方向，整個城市的每一點都有地址了。}
+
+\conceptcard{絕對值（模）}{modulus}
+{複數到原點的距離：$|a + bi| = \sqrt{a^2 + b^2}$，而且 $|z|^2 = z z^*$。}
+{$|3 + 4i| = 5$；$|i| = 1$；$|-4| = 4$；$|1 + i| = \sqrt{2} \approx 1.414$。}
+{交流電的振幅；波的強度（\S\ref{sec:ch9-waves}）；量子力學中的機率 $|\psi|^2$；訊號處理中的「頻譜大小」。}
+{像\textbf{直線距離}：「向東 3 公里再向北 4 公里」，走了 7 公里，但直線距離只有 5 公里。絕對值只管「多遠」，不管「哪個方向」。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}複數平面把代數變成了幾何：每個複數同時是一個「數」和一個「二維向量」。
+加法、減法、距離都變成了第 3 章熟悉的向量運算。下一節會看到，複數比普通的二維向量多一樣東西——
+\textbf{兩個複數可以相乘}，而乘法在平面上有一個漂亮的幾何意義。
+
+\medskip
+\textbf{接近「複數是向量」的例子：}交流電路中，不同元件上的電壓可以像向量一樣相加（相量圖）。
+
+\textbf{「複數不只是向量」的例子：}兩個普通二維向量沒有一種「乘出另一個二維向量」並且能「除回去」的自然乘法；複數有。
+這讓複數特別適合描述旋轉。
+
+\textbf{科技應用：}4G、5G 和 Wi-Fi 的 QAM 調變把資料編碼成複數平面上排成方陣的點（例如 64 個點），接收器量出訊號落在哪個點附近，
+就解出傳送的是哪組位元。
+\end{physmeaning}
+
+\begin{simplebox}
+  每個複數 $a + bi$ 都是平面上的一點：向右走 $a$，向上走 $b$。它的絕對值就是這一點離原點多遠。
+  兩個複數相加，就是把兩支箭頭頭尾相接；共軛就是對著橫軸照鏡子。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$|a + bi| = |a| + |b|$。」]
+  不對。$|3 + 4i| = 5$，不是 $7$。絕對值是\textbf{直線距離}（畢氏定理），不是「沿著格子走的距離」。
+  只有當 $a$ 或 $b$ 為 0 時，兩者才相等。
+\end{think}
+
+\begin{think}[常見誤解：「複數平面的縱軸是 $bi$，所以點 $3 + 4i$ 的縱座標是 $4i$。」]
+  縱座標是 $4$（實數）。軸上寫 $4i$ 只是提醒你這個位置代表純虛數 $4i$。
+  平面上的每一點 $(a, b)$ 的兩個座標都是實數，正如 $\mathrm{Re}\,z$ 和 $\mathrm{Im}\,z$ 都是實數。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{極式：乘法就是旋轉加伸縮}
+\label{sec:ch9-polar}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節把複數畫成平面上的箭頭：加法是向量相加，絕對值是箭頭的長度。圖 \ref{fig:ch9-ipowers} 還暗示「乘以 $i$ 等於轉 $90^\circ$」。
+  這一節回答：\textbf{一般的複數乘法，在平面上是什麼動作？}答案要用第 10 章的極座標來說明：用「長度和角度」描述複數，乘法會變得極其簡單。
+\end{bridge}
+
+\subsection{用長度和角度描述複數}
+
+平面上一點，除了用 $(a, b)$ 描述，也可以用極座標 $(r, \theta)$ 描述（第 10 章式 (10.10)）：$a = r\cos\theta$，$b = r\sin\theta$。代入 $z = a + bi$：
+
+\begin{definition}[極式]
+  任何非零複數都可以寫成
+  \begin{equation}
+    z = r(\cos\theta + i\sin\theta)
+    \label{eq:ch9-polar}
+  \end{equation}
+  稱為 $z$ 的\kw{極式}{polar form}。相對地，$a + bi$ 稱為\kw{直角式}{rectangular form}。
+\end{definition}
+
+\begin{symlist}
+  r & $z$ 的絕對值 $|z| = \sqrt{a^2 + b^2}$，箭頭的長度，$r > 0$。 \\
+  \theta & 由正實軸\textbf{逆時針}量到箭頭的角度（弧度），稱為 $z$ 的\kw{輻角}{argument}，記作 $\arg z$。 \\
+  \cos\theta + i\sin\theta & 長度為 1、方向為 $\theta$ 的複數（單位圓上的一點）。乘上 $r$ 把它拉長成長度 $r$。 \\
+  \text{換算} & $a = r\cos\theta$，$b = r\sin\theta$；反過來 $r = \sqrt{a^2 + b^2}$，$\tan\theta = \frac{b}{a}$（要看象限）。
+\end{symlist}
+
+\begin{keyidea}[輻角不是唯一的]
+  角度加上 $2\pi$（轉一整圈）回到同一個方向，所以 $\theta$、$\theta + 2\pi$、$\theta - 2\pi$…… 都是同一個複數的輻角。
+  需要一個確定值時，通常取 $-\pi < \theta \le \pi$，稱為\kw{主輻角}{principal argument}。
+  這個「多一圈也一樣」的性質，在 \S\ref{sec:ch9-roots} 求方根時會變得非常重要。
+\end{keyidea}
+
+\begin{example}[直角式與極式互換]
+  把下列複數寫成極式：(a) $1 + i$；(b) $-1 + \sqrt{3}\,i$；(c) $-3 - 3i$；(d) $-2$；(e) $5i$。
+  再把 $4\big(\cos\frac{\pi}{6} + i\sin\frac{\pi}{6}\big)$ 寫成直角式。
+\end{example}
+\begin{solution}
+  每一題都\textbf{先畫圖}判斷象限（圖 \ref{fig:ch9-polar-examples}），再計算。
+  \begin{itemize}
+    \item (a) $r = \sqrt{1 + 1} = \sqrt{2}$；點在第一象限，$\tan\theta = 1$，$\theta = \frac{\pi}{4}$（$45^\circ$）。
+          $1 + i = \sqrt{2}\big(\cos\frac{\pi}{4} + i\sin\frac{\pi}{4}\big)$。
+    \item (b) $r = \sqrt{1 + 3} = 2$；點在第二象限（左上），$\tan\theta = -\sqrt{3}$。計算機的 $\tan^{-1}(-\sqrt{3}) = -\frac{\pi}{3}$ 指向第四象限，
+          是\textbf{錯的方向}；要加 $\pi$：$\theta = \frac{2\pi}{3}$（$120^\circ$）。
+    \item (c) $r = \sqrt{9 + 9} = 3\sqrt{2} \approx 4.24$；第三象限，$\theta = -\frac{3\pi}{4}$（$-135^\circ$，也可寫成 $225^\circ$）。
+          注意 $\frac{b}{a} = 1$，和 (a) 一樣——只用 $\tan$ 分不出兩者。
+    \item (d) $r = 2$，$\theta = \pi$：負實數的輻角是 $\pi$（$180^\circ$）。
+    \item (e) $r = 5$，$\theta = \frac{\pi}{2}$：正的純虛數指向正上方。
+    \item $4\big(\cos\frac{\pi}{6} + i\sin\frac{\pi}{6}\big) = 4\Big(\frac{\sqrt{3}}{2} + \frac{1}{2}i\Big) = 2\sqrt{3} + 2i \approx 3.46 + 2i$。
+  \end{itemize}
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.9]
+  \draw[qmgray!20] (-4.5,-4.5) grid (4.5,4.5);
+  \draw[->, thick] (-4.8,0) -- (4.9,0) node[right] {$\mathrm{Re}$};
+  \draw[->, thick] (0,-4.8) -- (0,4.9) node[above] {$\mathrm{Im}$};
+  % (a)
+  \draw[->, qmblue, very thick] (0,0) -- (1,1);
+  \node[font=\small, text=qmblue, anchor=west] at (1.1,1.0) {(a) $1 + i$};
+  \draw[qmblue] (0.6,0) arc (0:45:0.6);
+  % (b)
+  \draw[->, qmorange, very thick] (0,0) -- (-1,1.732);
+  \node[font=\small, text=qmorange!80!black, anchor=south] at (-1,1.8) {(b) $-1 + \sqrt{3}\,i$};
+  \draw[qmorange] (1.0,0) arc (0:120:1.0);
+  \node[font=\scriptsize, text=qmorange!80!black, fill=white, inner sep=1pt] at (84:1.3) {$120^\circ$};
+  % (c)
+  \draw[->, qmpurple, very thick] (0,0) -- (-3,-3);
+  \node[font=\small, text=qmpurple, anchor=north] at (-3,-3.05) {(c) $-3 - 3i$};
+  \draw[qmpurple, dashed] (1.5,0) arc (0:-135:1.5);
+  \node[font=\scriptsize, text=qmpurple, fill=white, inner sep=1pt] at (-100:1.85) {$-135^\circ$};
+  % (d)
+  \fill[qmgreen] (-2,0) circle (2.5pt);
+  \node[font=\small, text=qmgreen!70!black, anchor=north] at (-2.3,-0.1) {(d) $-2$};
+  % (e)
+  \fill[qmred] (0,5) circle (0pt);
+  \draw[->, qmred, very thick] (0,0) -- (0,4.2);
+  \node[font=\small, text=qmred, anchor=west] at (0.1,4.2) {(e) $5i$（畫到 $4.2$ 為止）};
+  % 錯誤方向
+  \draw[->, qmorange!50, thick, dashed] (0,0) -- (1,-1.732);
+  \node[font=\small, text=qmorange!70!black, anchor=west, align=left] at (1.1,-1.9) {計算機給的 $-60^\circ$\\（錯的象限！）};
+\end{tikzpicture}
+\caption{極式例題的五個複數。每個箭頭的長度是 $r$，由正實軸逆時針量到箭頭的角度是 $\theta$。
+(b) 在第二象限，$\theta = 120^\circ$；但計算機的 $\tan^{-1}$ 只會給出 $-90^\circ$ 到 $90^\circ$ 之間的角，得到淡色虛線的 $-60^\circ$——方向剛好相反。
+(c) 用負角 $-135^\circ$（順時針量）表示。}
+\label{fig:ch9-polar-examples}
+\end{figure}
+
+\begin{think}[常見誤解：「$\theta = \tan^{-1}\frac{b}{a}$ 就是輻角。」]
+  只在第一、四象限（$a > 0$）正確。$\tan$ 每 $180^\circ$ 重複一次，$\frac{b}{a}$ 分不出 $(1, 1)$ 和 $(-1,-1)$。
+  正確做法：先畫圖，看點在哪個象限；若 $a < 0$，就把計算機的答案加上 $\pi$（$180^\circ$）。
+  很多程式語言提供 \texttt{atan2(b, a)} 函數，它同時看 $a$、$b$ 的正負號，直接給出正確象限的角度。
+\end{think}
+
+\subsection{乘法的幾何：長度相乘，角度相加}
+
+現在用極式計算兩個複數的積。設 $z_1 = r_1(\cos\theta_1 + i\sin\theta_1)$，$z_2 = r_2(\cos\theta_2 + i\sin\theta_2)$：
+\[
+  z_1 z_2 = r_1 r_2\big[(\cos\theta_1\cos\theta_2 - \sin\theta_1\sin\theta_2) + i(\sin\theta_1\cos\theta_2 + \cos\theta_1\sin\theta_2)\big].
+\]
+（這一步只是用式 \eqref{eq:ch9-mult} 展開：實部「$ac - bd$」，虛部「$ad + bc$」。）
+方括號裡的兩個組合，正是第 2 章的\textbf{和角公式}：
+$\cos(\theta_1 + \theta_2) = \cos\theta_1\cos\theta_2 - \sin\theta_1\sin\theta_2$，
+$\sin(\theta_1 + \theta_2) = \sin\theta_1\cos\theta_2 + \cos\theta_1\sin\theta_2$。所以
+
+\begin{keyidea}[複數乘法的幾何意義]
+  \begin{equation}
+    z_1 z_2 = r_1 r_2\big[\cos(\theta_1 + \theta_2) + i\sin(\theta_1 + \theta_2)\big]
+    \label{eq:ch9-polar-mult}
+  \end{equation}
+  \textbf{乘法：長度相乘，角度相加。}同理，\textbf{除法：長度相除，角度相減}：
+  \begin{equation}
+    \frac{z_1}{z_2} = \frac{r_1}{r_2}\big[\cos(\theta_1 - \theta_2) + i\sin(\theta_1 - \theta_2)\big]
+    \label{eq:ch9-polar-div}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  r_1 r_2 & 積的長度（即 $|z_1 z_2| = |z_1||z_2|$，式 \eqref{eq:ch9-abs-prop}）。 \\
+  \theta_1 + \theta_2 & 積的輻角：把 $z_1$ 的方向再轉 $\theta_2$。 \\
+  \frac{r_1}{r_2},\ \theta_1 - \theta_2 & 除法的長度和角度。$z_2 \ne 0$。
+\end{symlist}
+
+換一個角度看：\textbf{乘以 $z_2$ 這個動作，是把平面上的每一個箭頭都逆時針轉 $\theta_2$、再拉長 $r_2$ 倍}（圖 \ref{fig:ch9-mult}）。
+原本要背的兩條和角公式，被濃縮成「角度相加」四個字——這是複數第一個真正的威力。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.2]
+  \draw[qmgray!20] (-1.5,-0.5) grid (3.5,3.5);
+  \draw[->, thick] (-1.8,0) -- (3.8,0) node[right] {$\mathrm{Re}$};
+  \draw[->, thick] (0,-0.8) -- (0,3.8) node[above] {$\mathrm{Im}$};
+  % z1 = 1+i (45°, sqrt2), z2 = sqrt3 + i (30°, 2), product (75°, 2sqrt2)
+  \draw[->, qmblue, very thick] (0,0) -- (1,1);
+  \draw[->, qmgray] (-0.9,1.6) node[left, font=\small, text=qmblue] {① $z_1 = 1 + i$} -- (0.62,0.62);
+  \draw[->, qmorange, very thick] (0,0) -- (1.732,1);
+  \node[font=\small, text=qmorange!80!black, anchor=west] at (1.75,1.0) {② $z_2 = \sqrt{3} + i$};
+  \draw[->, qmred, very thick] (0,0) -- (0.732,2.732);
+  \node[font=\small, text=qmred, anchor=south] at (0.73,2.75) {③ $z_1 z_2$};
+  % 角度弧
+  \draw[qmorange] (0.9,0) arc (0:30:0.9);
+  \node[font=\scriptsize, text=qmorange!80!black] at (15:1.15) {$30^\circ$};
+  \draw[qmblue] (0.55,0) arc (0:45:0.55);
+  \node[font=\scriptsize, text=qmblue] at (22:0.38) {};
+  \draw[->, qmred, thick] (45:1.6) arc (45:75:1.6);
+  \node[font=\small, text=qmred, anchor=west] at (60:1.75) {④ 再轉 $30^\circ$};
+
+\end{tikzpicture}
+\caption{複數乘法 = 旋轉 + 伸縮。① $z_1 = 1 + i$：長度 $\sqrt{2}$、角度 $45^\circ$；② $z_2 = \sqrt{3} + i$：長度 2、角度 $30^\circ$；
+③ 積 $z_1 z_2 = (\sqrt{3} - 1) + (\sqrt{3} + 1)i \approx 0.73 + 2.73i$：長度 $\sqrt{2} \times 2 = 2\sqrt{2} \approx 2.83$，角度 $45^\circ + 30^\circ = 75^\circ$。
+④ 換句話說，把 $z_1$ 逆時針再轉 $30^\circ$、拉長 2 倍，就得到 $z_1 z_2$。}
+\label{fig:ch9-mult}
+\end{figure}
+
+\begin{example}[驗證「角度相加」]
+  計算 $(1 + i)(\sqrt{3} + i)$，用直角式和極式各算一次。
+\end{example}
+\begin{solution}
+  \textbf{直角式：}$(1 + i)(\sqrt{3} + i) = \sqrt{3} + i + \sqrt{3}\,i + i^2 = (\sqrt{3} - 1) + (\sqrt{3} + 1)i \approx 0.732 + 2.732i$。
+
+  \textbf{極式：}$1 + i = \sqrt{2}\angle 45^\circ$，$\sqrt{3} + i = 2\angle 30^\circ$（這裡 $r\angle\theta$ 是 $r(\cos\theta + i\sin\theta)$ 的簡寫，工程書常用）。
+  積 $= 2\sqrt{2}\angle 75^\circ = 2\sqrt{2}(\cos 75^\circ + i\sin 75^\circ) \approx 2.828 \times (0.2588 + 0.9659i) \approx 0.732 + 2.732i$ \ensuremath{\checkmark}。
+
+  \textbf{副產品：}比較兩個答案的實部：$2\sqrt{2}\cos 75^\circ = \sqrt{3} - 1$，所以
+  $\cos 75^\circ = \frac{\sqrt{3} - 1}{2\sqrt{2}} = \frac{\sqrt{6} - \sqrt{2}}{4} \approx 0.2588$。
+  複數乘法順手「推導」出了 $\cos 75^\circ$ 的準確值。
+\end{solution}
+
+\subsection{乘以 $i$：轉 $90^\circ$}
+
+$i$ 的極式是 $1\angle 90^\circ$（長度 1，指向正上方）。所以\textbf{乘以 $i$ 就是逆時針轉 $90^\circ$，長度不變}。
+這解釋了圖 \ref{fig:ch9-ipowers}：由 1 開始每乘一次 $i$，就轉四分之一圈，四次回到原點。
+也解釋了 $i^2 = -1$ 的幾何意義：\textbf{轉兩次 $90^\circ$ 就是轉 $180^\circ$，而轉 $180^\circ$ 就是「變號」}（把箭頭反過來指）。
+負數乘負數得正數，因為轉 $180^\circ$ 兩次就是轉一整圈。這可能是對「負負得正」最漂亮的解釋。
+
+\begin{example}[旋轉一個點]
+  把平面上的點 $(3, 4)$ 繞原點逆時針旋轉 (a) $90^\circ$；(b) $30^\circ$。求新的位置。
+\end{example}
+\begin{solution}
+  把點寫成複數 $z = 3 + 4i$。
+  (a) 乘以 $i$：$(3 + 4i)i = 3i + 4i^2 = -4 + 3i$，新位置 $(-4, 3)$。檢查長度：$|-4 + 3i| = 5$ 不變 \ensuremath{\checkmark}；
+  兩個向量的點積 $3 \times (-4) + 4 \times 3 = 0$，互相垂直 \ensuremath{\checkmark}（第 3 章）。
+
+  (b) 乘以 $\cos 30^\circ + i\sin 30^\circ = \frac{\sqrt{3}}{2} + \frac{1}{2}i$：
+  \[
+    (3 + 4i)\Big(\frac{\sqrt{3}}{2} + \frac{1}{2}i\Big) = \Big(\frac{3\sqrt{3}}{2} - 2\Big) + \Big(\frac{3}{2} + 2\sqrt{3}\Big)i \approx 0.598 + 4.964i .
+  \]
+  新位置約 $(0.60, 4.96)$。電腦遊戲和繪圖軟件旋轉圖形時，做的正是這種計算（第 13 章會用一種叫\textbf{矩陣}的數字表格寫出同一件事）。
+\end{solution}
+
+\conceptcard{極式}{polar form}
+{把複數寫成「長度 × 方向」：$z = r(\cos\theta + i\sin\theta)$，$r = |z|$，$\theta = \arg z$。}
+{$1 + i = \sqrt{2}\angle 45^\circ$；$-1 = 1\angle 180^\circ$；$i = 1\angle 90^\circ$；$-1 + \sqrt{3}\,i = 2\angle 120^\circ$。}
+{乘除、次方、開方都在極式中最簡單；電機工程師描述交流電壓（例如「$220\ \mathrm{V}\angle 0^\circ$」）和相位差；雷達、導航。}
+{像\textbf{船長報方位}：「北偏東 $30^\circ$、距離 5 海里」，而不是「向東 2.5 海里、向北 4.33 海里」。
+ 描述「轉向」和「加速」時，這種說法自然得多。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}「乘法 = 旋轉 + 伸縮」是複數在物理中大放異彩的根本原因。
+旋轉無處不在：時鐘的指針、車輪、地球自轉、振動（\S\ref{sec:ch9-waves} 會看到振動是旋轉的影子）、交流電。
+只要一個問題涉及旋轉，把它寫成複數，旋轉就變成乘法，而乘法比三角恆等式容易處理得多。
+
+\medskip
+\textbf{接近這個圖像的例子：}交流電中，電感和電容使電流的「相位」前移或後移 $90^\circ$——在複數語言中就是乘以 $i$ 或 $-i$（\S\ref{sec:ch9-ac}）。
+
+\textbf{限制：}複數只能描述\textbf{平面上}的旋轉。三維空間的旋轉（例如陀螺、飛機的姿態）需要矩陣（排成方陣的數字表格，第 13、14 章）或一種叫「四元數」的推廣。
+
+\textbf{科技應用：}電腦圖學、機械人手臂的平面運動控制、數碼訊號處理中的「相位旋轉」；手機接收訊號時，要不斷把訊號乘以一個旋轉的複數來補償頻率偏差。
+\end{physmeaning}
+
+\begin{simplebox}
+  把複數想成一支箭頭，用「多長、指向哪裡」來描述。兩個複數相乘：長度相乘、角度相加。
+  所以「乘以一個複數」就是「把東西轉一個角度、再放大或縮小」。$i$ 的長度是 1、角度是 $90^\circ$，
+  所以乘以 $i$ 就是原地轉 $90^\circ$；轉兩次就掉頭，這就是 $i^2 = -1$。
+\end{simplebox}
+
+\begin{think}[常見誤解：「複數相乘，實部乘實部、虛部乘虛部。」]
+  這是加法的做法，不是乘法。$(3 + 4i)(1 - 2i) \ne 3 - 8i$。正確的積是 $11 - 2i$，必須用分配律展開四項；
+  或者用極式：長度 $5 \times \sqrt{5}$，角度 $53.13^\circ + (-63.43^\circ) = -10.30^\circ$。
+  可以驗算：$5\sqrt{5}\,(\cos(-10.30^\circ) + i\sin(-10.30^\circ)) \approx 11 - 2i$ \ensuremath{\checkmark}。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{歐拉公式：$\ee^{i\theta} = \cos\theta + i\sin\theta$}
+\label{sec:ch9-euler}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節發現：單位長度的複數 $\cos\theta + i\sin\theta$ 相乘時，角度\textbf{相加}。
+  這個性質你一定在別處見過：指數函數 $\ee^{a}\ee^{b} = \ee^{a + b}$，指數也是相加！
+  這一節回答：\textbf{「旋轉」和「指數」之間，是不是有更深的關係？}答案是本書最美的一條公式。
+\end{bridge}
+
+\subsection{一條線索：它的行為像指數函數}
+
+把單位圓上角度 $\theta$ 的點記作 $E(\theta) = \cos\theta + i\sin\theta$。上一節證明了
+\[
+  E(\theta_1)\,E(\theta_2) = E(\theta_1 + \theta_2), \qquad E(0) = \cos 0 + i\sin 0 = 1 .
+\]
+「把輸入相加等於把輸出相乘」、「輸入 0 時輸出 1」——這正是指數函數 $f(x) = \ee^{kx}$ 的特徵：$\ee^{k a}\ee^{k b} = \ee^{k(a + b)}$，$\ee^{0} = 1$。
+於是我們猜：$E(\theta)$ 會不會就是某個 $\ee^{k\theta}$？如果是，$k$ 是多少？
+
+\textbf{用導數找出 $k$。}把 $i$ 當作常數，對 $\theta$ 微分（第 5 章）：
+\[
+  \frac{\dd E}{\dd\theta} = -\sin\theta + i\cos\theta = i\,(\cos\theta + i\sin\theta) = i\,E(\theta) .
+\]
+（中間一步：$i(\cos\theta + i\sin\theta) = i\cos\theta + i^2\sin\theta = -\sin\theta + i\cos\theta$ \ensuremath{\checkmark}。）
+而 $\ee^{k\theta}$ 的導數是 $k\,\ee^{k\theta}$。兩者對得上，只要 $k = i$。所以我們大膽猜測 $E(\theta) = \ee^{i\theta}$。
+
+這個論證只是「線索」，因為我們還沒有定義「$\ee$ 的虛數次方」是什麼意思。下面用第 6 章的泰勒級數給出真正的證明。
+
+\subsection{證明：用泰勒級數}
+
+第 6 章證明了，對任何實數 $x$，
+\[
+  \ee^{x} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \frac{x^4}{4!} + \cdots, \qquad
+  \cos x = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots, \qquad
+  \sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots
+\]
+右邊只用到加法和乘法，而複數也能做加法和乘法。所以很自然地，我們\textbf{用這條級數來定義}複數次方的指數函數：
+$\ee^{z} = 1 + z + \frac{z^2}{2!} + \frac{z^3}{3!} + \cdots$（可以證明，對任何複數 $z$ 這條級數都收斂）。
+
+\textbf{第一步：代入 $z = i\theta$。}
+\[
+  \ee^{i\theta} = 1 + (i\theta) + \frac{(i\theta)^2}{2!} + \frac{(i\theta)^3}{3!} + \frac{(i\theta)^4}{4!} + \frac{(i\theta)^5}{5!} + \cdots
+\]
+\textbf{第二步：用 $i$ 的次方循環（圖 \ref{fig:ch9-ipowers}）化簡。}$i^2 = -1$，$i^3 = -i$，$i^4 = 1$，$i^5 = i$，……：
+\[
+  \ee^{i\theta} = 1 + i\theta - \frac{\theta^2}{2!} - i\frac{\theta^3}{3!} + \frac{\theta^4}{4!} + i\frac{\theta^5}{5!} - \cdots
+\]
+\textbf{第三步：把不含 $i$ 的項和含 $i$ 的項分開。}（對絕對收斂的級數，這樣重新排列是允許的。）
+\[
+  \ee^{i\theta} = \underbrace{\Big(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \cdots\Big)}_{\cos\theta}
+               + i\,\underbrace{\Big(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots\Big)}_{\sin\theta}.
+\]
+\textbf{第四步：認出兩個括號}正是 $\cos\theta$ 和 $\sin\theta$ 的泰勒級數。證畢。
+
+\begin{keyidea}[歐拉公式]
+  \begin{equation}
+    \ee^{i\theta} = \cos\theta + i\sin\theta
+    \label{eq:ch9-euler}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  \ee & 自然對數的底，$\ee \approx 2.718$（第 2 章）。 \\
+  i & 虛數單位。 \\
+  \theta & 任意實數，意義是\textbf{角度}（弧度）。泰勒級數只在用弧度時才是上面的形式（第 5 章：$\frac{\dd}{\dd x}\sin x = \cos x$ 要用弧度）。 \\
+  \ee^{i\theta} & 單位圓上、由正實軸逆時針轉 $\theta$ 的那一點。它的絕對值永遠是 1：$|\ee^{i\theta}| = \sqrt{\cos^2\theta + \sin^2\theta} = 1$。 \\
+  \cos\theta,\ \sin\theta & 那一點的實部（橫座標）和虛部（縱座標）。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=2.3]
+  \draw[qmgray!40] (0,0) circle (1);
+  \draw[->, thick] (-1.35,0) -- (1.5,0) node[right] {$\mathrm{Re}$};
+  \draw[->, thick] (0,-1.3) -- (0,1.4) node[above] {$\mathrm{Im}$};
+  \def\t{40}
+  \coordinate (P) at (\t:1);
+  \draw[->, qmblue, very thick] (0,0) -- (P);
+  \fill[qmblue] (P) circle (1.2pt);
+  \node[font=\small, text=qmblue, anchor=south west] at (P) {① $\ee^{i\theta}$};
+  \draw[dashed, qmgray] (P) -- ({cos(\t)},0);
+  \draw[dashed, qmgray] (P) -- (0,{sin(\t)});
+  \node[font=\small, below] at ({cos(\t)},-0.02) {② $\cos\theta$};
+  \node[font=\small, left] at (-0.02,{sin(\t)}) {③ $\sin\theta$};
+  \draw[qmorange!80!black, thick] (0.3,0) arc (0:\t:0.3);
+  \node[font=\small, text=qmorange!80!black] at (20:0.45) {$\theta$};
+  % velocity
+  \draw[->, qmred, very thick] (P) -- ($(P)+({-0.55*sin(\t)},{0.55*cos(\t)})$);
+  \draw[->, qmgray] (0.95,1.35) node[right, font=\small, text=qmred] {④ $\frac{\dd}{\dd\theta}\ee^{i\theta} = i\,\ee^{i\theta}$} -- ($(P)+({-0.3*sin(\t)},{0.3*cos(\t)})$);
+  % special points
+  \fill (1,0) circle (0.8pt) node[font=\scriptsize, above right] {$\ee^{i0} = 1$};
+  \fill (0,1) circle (0.8pt) node[font=\scriptsize, above left] {$\ee^{i\frac{\pi}{2}} = i$};
+  \fill (-1,0) circle (0.8pt) node[font=\scriptsize, below left] {$\ee^{i\pi} = -1$};
+  \fill (0,-1) circle (0.8pt) node[font=\scriptsize, below right] {$\ee^{i\frac{3\pi}{2}} = -i$};
+\end{tikzpicture}
+\caption{歐拉公式的圖像。① $\ee^{i\theta}$ 是單位圓上角度 $\theta$ 的點；② 它的實部是 $\cos\theta$；③ 虛部是 $\sin\theta$。
+④ 它對 $\theta$ 的導數是 $i\,\ee^{i\theta}$——把位置箭頭轉 $90^\circ$，正好是圓的\textbf{切線}方向。
+當 $\theta$ 增加時，這一點就沿著單位圓逆時針移動。四個特殊點：$\ee^{i0} = 1$、$\ee^{i\frac{\pi}{2}} = i$、$\ee^{i\pi} = -1$、$\ee^{i\frac{3\pi}{2}} = -i$。}
+\label{fig:ch9-euler}
+\end{figure}
+
+\subsection{看見級數收斂：$\ee^{i\pi}$ 的部分和}
+
+泰勒級數的每一項都是一個複數，也就是平面上的一支箭頭。把 $\theta = \pi$ 的各項頭尾相接，
+就能「看見」級數怎樣一步一步走到答案（圖 \ref{fig:ch9-spiral}）：
+第 0 項是 $1$（向右走 1）；第 1 項是 $i\pi$（向上走 $3.14$）；第 2 項是 $\frac{(i\pi)^2}{2} = -\frac{\pi^2}{2} \approx -4.93$（向左走）；
+第 3 項是 $-i\frac{\pi^3}{6} \approx -5.17i$（向下走）；……每一項都比前一項轉 $90^\circ$，而且項越來越短。
+路徑是一條向內收窄的「方形螺線」，最終停在 $-1$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+  \draw[qmgray!20] (-4.5,-2.5) grid (1.5,3.5);
+  \draw[->, thick] (-4.8,0) -- (2.0,0) node[right] {$\mathrm{Re}$};
+  \draw[->, thick] (0,-2.8) -- (0,3.9) node[above] {$\mathrm{Im}$};
+  \draw[qmgray!60] (0,0) circle (1);
+  \foreach \x in {-4,-3,-2,-1,1} \node[font=\scriptsize, below] at (\x,-0.02) {\x};
+  \foreach \y in {-2,-1,1,2,3} \node[font=\scriptsize, right] at (0.02,\y) {$\y i$};
+  \draw[->, qmblue, very thick] (0,0) -- (1,0);
+  \draw[->, qmblue, very thick] (1,0) -- (1,3.142);
+  \draw[->, qmblue, very thick] (1,3.142) -- (-3.935,3.142);
+  \draw[->, qmblue, very thick] (-3.935,3.142) -- (-3.935,-2.026);
+  \draw[->, qmblue, very thick] (-3.935,-2.026) -- (0.124,-2.026);
+  \draw[->, qmblue, very thick] (0.124,-2.026) -- (0.124,0.524);
+  \draw[->, qmblue, thick] (0.124,0.524) -- (-1.211,0.524);
+  \draw[->, qmblue, thick] (-1.211,0.524) -- (-1.211,-0.075);
+  \draw[->, qmblue, thick] (-1.211,-0.075) -- (-0.976,-0.075);
+  \draw[qmblue, thick] (-0.976,-0.075) -- (-0.976,0.007) -- (-1.002,0.007) -- (-1.0,0);
+  \fill[qmred] (-1,0) circle (2.5pt);
+  \node[font=\small, text=qmblue, anchor=west] at (1.05,1.6) {① $+i\pi$};
+  \node[font=\small, text=qmblue, anchor=south] at (-1.5,3.15) {② $-\frac{\pi^2}{2}$};
+  \node[font=\small, text=qmblue, anchor=east] at (-3.95,0.6) {③ $-i\frac{\pi^3}{6}$};
+  \node[font=\small, text=qmblue, anchor=north] at (-1.9,-2.05) {④ $+\frac{\pi^4}{24}$};
+  \draw[->, qmgray] (-2.6,1.6) node[left, font=\small, text=qmred, fill=white, inner sep=1pt] {⑤ 收斂到 $-1$} -- (-1.08,0.08);
+\end{tikzpicture}
+\caption{$\ee^{i\pi}$ 的泰勒級數，逐項頭尾相接畫成的路徑。由原點出發，先向右走 1，然後 ① 向上走 $\pi$，
+② 向左走 $\frac{\pi^2}{2} \approx 4.93$，③ 向下走 $\frac{\pi^3}{6} \approx 5.17$，④ 向右走 $\frac{\pi^4}{24} \approx 4.06$……
+每一步比上一步轉 $90^\circ$（因為多乘了一個 $i$）。前幾項越來越長（因為 $\pi > 1$），之後階乘壓倒次方，項迅速縮短，
+路徑螺旋收窄，⑤ 最終停在 $-1$（紅點）。灰色圓是單位圓。}
+\label{fig:ch9-spiral}
+\end{figure}
+
+\subsection{最美的公式：$\ee^{i\pi} + 1 = 0$}
+
+令 $\theta = \pi$：$\cos\pi = -1$，$\sin\pi = 0$，所以 $\ee^{i\pi} = -1$，即
+\begin{equation}
+  \ee^{i\pi} + 1 = 0
+  \label{eq:ch9-identity}
+\end{equation}
+
+\begin{symlist}
+  \ee & 微積分的常數（增長與衰減，第 2 章）。 \\
+  i & 代數的常數（$x^2 + 1 = 0$ 的解）。 \\
+  \pi & 幾何的常數（圓周與直徑之比）。 \\
+  1,\ 0 & 算術最基本的兩個數：乘法的單位和加法的單位。
+\end{symlist}
+
+五個來自數學不同角落、看似毫無關係的常數，被一條只有加法、乘法和次方的等式連在一起。
+它常被稱為\kw{歐拉恆等式}{Euler's identity}。它的意思其實很樸素：\textbf{在單位圓上走 $\pi$ 弧度（半圈），就由 $1$ 走到 $-1$。}
+
+\begin{history}[歐拉]
+  瑞士數學家歐拉（Leonhard Euler，1707--1783）是史上著作最多的數學家之一，晚年雙目失明仍繼續研究。
+  式 \eqref{eq:ch9-euler} 出現在他 1748 年的名著《無窮分析引論》中。
+  今天物理和數學中大量的符號和名稱（$\ee$、$f(x)$、$\sum$、$\pi$ 的普及）都和他有關。
+\end{history}
+
+\subsection{指數形式與它的威力}
+
+有了歐拉公式，極式可以寫得更短：
+\begin{equation}
+  z = r(\cos\theta + i\sin\theta) = r\,\ee^{i\theta}
+  \label{eq:ch9-exp-form}
+\end{equation}
+
+\begin{symlist}
+  r & 絕對值 $|z|$。 \\
+  \theta & 輻角 $\arg z$。 \\
+  r\,\ee^{i\theta} & \kw{指數形式}{exponential form}。「長度 × 方向」，方向由 $\ee^{i\theta}$ 表示。
+\end{symlist}
+
+乘法「長度相乘、角度相加」變成了普通的指數律，不用再引用和角公式：
+\[
+  z_1 z_2 = r_1\ee^{i\theta_1}\cdot r_2\ee^{i\theta_2} = r_1 r_2\,\ee^{i(\theta_1 + \theta_2)}, \qquad
+  \frac{z_1}{z_2} = \frac{r_1}{r_2}\,\ee^{i(\theta_1 - \theta_2)}, \qquad
+  z^* = r\,\ee^{-i\theta}.
+\]
+（共軛是鏡射，把角度 $\theta$ 變成 $-\theta$。）
+
+\textbf{反過來：用指數表示 $\cos$ 和 $\sin$。}把歐拉公式和它的共軛 $\ee^{-i\theta} = \cos\theta - i\sin\theta$ 相加、相減（式 \eqref{eq:ch9-reim}）：
+\begin{equation}
+  \cos\theta = \frac{\ee^{i\theta} + \ee^{-i\theta}}{2}, \qquad
+  \sin\theta = \frac{\ee^{i\theta} - \ee^{-i\theta}}{2i}
+  \label{eq:ch9-cos-exp}
+\end{equation}
+
+\begin{symlist}
+  \ee^{i\theta},\ \ee^{-i\theta} & 兩個分別逆時針、順時針轉 $\theta$ 的單位複數。 \\
+  \text{相加除以 2} & 兩者虛部抵消，剩下實部 $\cos\theta$：一個實數振動可以看成\textbf{兩個反方向旋轉的指針之和}。 \\
+  \text{相減除以 } 2i & 實部抵消，剩下 $\sin\theta$。第 17 章的複數傅立葉級數就是由這兩條式子出發的。
+\end{symlist}
+
+\begin{example}[不用背的三角恆等式]
+  用式 \eqref{eq:ch9-cos-exp} 證明 $\cos^2\theta = \frac{1 + \cos 2\theta}{2}$。
+\end{example}
+\begin{solution}
+  \[
+    \cos^2\theta = \Big(\frac{\ee^{i\theta} + \ee^{-i\theta}}{2}\Big)^2
+    = \frac{\ee^{2i\theta} + 2\,\ee^{i\theta}\ee^{-i\theta} + \ee^{-2i\theta}}{4}
+    = \frac{\ee^{2i\theta} + \ee^{-2i\theta}}{4} + \frac{2}{4}
+    = \frac{1}{2}\cos 2\theta + \frac{1}{2}.
+  \]
+  （中間：$\ee^{i\theta}\ee^{-i\theta} = \ee^{0} = 1$；最後一步再用一次式 \eqref{eq:ch9-cos-exp}，把 $\ee^{2i\theta} + \ee^{-2i\theta}$ 寫回 $2\cos 2\theta$。）
+  整個計算只用了指數律 $\ee^{a}\ee^{b} = \ee^{a + b}$ 和平方展開——不需要記任何三角公式。
+\end{solution}
+
+\begin{example}[實部不為零的指數：螺線]
+  (a) 求 $\ee^{a + ib}$ 的絕對值和輻角（$a$、$b$ 為實數）。
+  (b) 描述 $z(t) = \ee^{(-0.2 + i)t}$ 在 $t$ 由 0 增加時的軌跡。
+\end{example}
+\begin{solution}
+  (a) 指數律：$\ee^{a + ib} = \ee^{a}\,\ee^{ib} = \ee^{a}(\cos b + i\sin b)$。絕對值 $\ee^{a}$（實部控制\textbf{大小}），輻角 $b$（虛部控制\textbf{方向}）。
+
+  (b) $|z(t)| = \ee^{-0.2t}$ 隨時間指數衰減；輻角 $t$ 均勻增加。所以 $z(t)$ 一邊逆時針轉、一邊向原點收縮——一條向內的\textbf{螺線}。
+  它的實部 $\ee^{-0.2t}\cos t$ 是一個振幅逐漸變小的振動，正是第 12 章\textbf{阻尼振動}的樣子。
+  例題 11.1 中 $x^2 + 2x + 5 = 0$ 的根 $-1 \pm 2i$，就會以 $\ee^{(-1 + 2i)t}$ 這種形式出現在振動的解裡。
+\end{solution}
+
+\conceptcard{歐拉公式}{Euler's formula}
+{$\ee^{i\theta} = \cos\theta + i\sin\theta$：虛數次方的指數函數，就是單位圓上角度 $\theta$ 的點。它把指數函數和三角函數統一起來。}
+{$\ee^{i\frac{\pi}{2}} = i$；$\ee^{i\pi} = -1$；$\ee^{2\pi i} = 1$；$\ee^{i\frac{\pi}{3}} = \frac{1}{2} + \frac{\sqrt{3}}{2}i$；
+ $i^i = \big(\ee^{i\frac{\pi}{2}}\big)^i = \ee^{-\frac{\pi}{2}} \approx 0.208$——虛數的虛數次方竟是一個實數。}
+{振動與波（\S\ref{sec:ch9-waves}）、交流電（\S\ref{sec:ch9-ac}）、第 12 章的微分方程、第 17 章的傅立葉分析、冊E 的波函數 $\ee^{i(kx - \omega t)}$。}
+{像\textbf{一部摩天輪}：$\theta$ 是摩天輪轉過的角度，$\ee^{i\theta}$ 是你所在的車廂的位置，
+ $\cos\theta$ 是你在水平方向的位置，$\sin\theta$ 是你的高度。一個「轉動」同時包含了兩個「振動」。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}歐拉公式告訴我們：\textbf{指數增長和圓周運動是同一件事的兩個面貌}。
+實數次方 $\ee^{kt}$ 描述增長或衰減；虛數次方 $\ee^{i\omega t}$ 描述旋轉和振動；複數次方 $\ee^{(-\gamma + i\omega)t}$ 描述衰減的振動。
+物理學最常見的三種時間行為，被一個函數全部包辦。
+而且指數函數的導數是它自己的倍數（$\frac{\dd}{\dd t}\ee^{i\omega t} = i\omega\,\ee^{i\omega t}$），
+微分變成了乘法——這讓線性微分方程（第 12 章、第 18 章）變成代數方程。
+
+\medskip
+\textbf{接近這個圖像的例子：}等速圓周運動（旋轉木馬、衛星軌道、時鐘指針的尖端）的位置就是 $R\,\ee^{i\omega t}$。
+
+\textbf{不能直接套用的情況：}三維空間的旋轉（例如陀螺的進動）不能用一個複數描述；非線性的振動（大角度單擺）也不是純粹的 $\ee^{i\omega t}$。
+
+\textbf{科技應用：}所有訊號處理（聲音、影像、無線通訊）都以 $\ee^{i\omega t}$ 為基本「積木」；
+MP3、JPEG 壓縮背後的傅立葉轉換（第 17 章），核心就是歐拉公式。
+\end{physmeaning}
+
+\begin{simplebox}
+  把 $\ee$ 的虛數次方放進泰勒級數，實數的項剛好組成 $\cos$，虛數的項剛好組成 $\sin$。
+  所以 $\ee^{i\theta}$ 就是單位圓上「轉了 $\theta$」的那一點。它讓「旋轉」可以用「指數」來計算：轉兩次就是指數相加。
+  轉半圈（$\theta = \pi$）就到了 $-1$，這就是 $\ee^{i\pi} + 1 = 0$。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$\ee^{i\theta}$ 的意思是把 $\ee$ 自乘 $i\theta$ 次。」]
+  「自乘幾次」只對正整數次方有意義；$\ee^{\frac{1}{2}}$、$\ee^{\pi}$ 已經不是「自乘」了。
+  對複數次方，$\ee^{z}$ 是用泰勒級數\textbf{定義}的。這個定義的好處是：它保留了指數最重要的性質 $\ee^{a}\ee^{b} = \ee^{a + b}$ 和
+  $\frac{\dd}{\dd x}\ee^{kx} = k\,\ee^{kx}$，而且對實數次方和原來的一模一樣。
+\end{think}
+
+\begin{think}[常見誤解：「$\ee^{i\theta}$ 隨 $\theta$ 增加會越來越大，像 $\ee^{\theta}$ 一樣。」]
+  不會。對實數 $\theta$，$|\ee^{i\theta}| = 1$ 永遠成立：它只是在單位圓上\textbf{轉圈}，不會變大也不會變小。
+  指數中的 $i$ 把「增長」變成了「轉動」。要改變大小，要靠指數的\textbf{實部}（上面的螺線例題）。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{棣美弗定理與單位根}
+\label{sec:ch9-roots}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節得到了指數形式 $z = r\,\ee^{i\theta}$，乘法變成「指數相加」。那麼\textbf{自己乘自己很多次}（次方），以及它的反過程\textbf{開方}，又會怎樣？
+  這一節回答：\textbf{怎樣輕鬆算出 $(1 + i)^{10}$？方程 $z^3 = 1$ 有幾個解？它們在平面上排成什麼形狀？}
+\end{bridge}
+
+\subsection{次方：轉 $n$ 次}
+
+用指數形式，次方簡單得不可思議：
+\[
+  z^n = \big(r\,\ee^{i\theta}\big)^n = r^n\,\ee^{in\theta}.
+\]
+長度變成 $r^n$，角度變成 $n\theta$——把箭頭轉 $n$ 次、每次轉 $\theta$。取 $r = 1$，寫回三角形式：
+
+\begin{keyidea}[棣美弗定理]
+  對任何整數 $n$，
+  \begin{equation}
+    (\cos\theta + i\sin\theta)^n = \cos n\theta + i\sin n\theta
+    \label{eq:ch9-demoivre}
+  \end{equation}
+  稱為\kw{棣美弗定理}{de Moivre's theorem}，以十八世紀在英國工作的法國數學家棣美弗命名。
+\end{keyidea}
+
+\begin{symlist}
+  n & 整數（可正可負）。$n = -1$ 時給出倒數：$(\cos\theta + i\sin\theta)^{-1} = \cos\theta - i\sin\theta$。 \\
+  \cos n\theta + i\sin n\theta & 角度 $n\theta$ 的單位複數，即 $\ee^{in\theta}$。 \\
+  \text{證明} & 由歐拉公式，$(\ee^{i\theta})^n = \ee^{in\theta}$，這是指數律 $(\ee^{a})^n = \ee^{na}$。
+\end{symlist}
+
+\begin{example}[大次方]
+  計算 (a) $(1 + i)^{8}$；(b) $(1 + i)^{10}$；(c) $\big(\frac{1}{2} + \frac{\sqrt{3}}{2}i\big)^{6}$。
+\end{example}
+\begin{solution}
+  (a) $1 + i = \sqrt{2}\,\ee^{i\frac{\pi}{4}}$。$(1 + i)^8 = (\sqrt{2})^8\,\ee^{i\frac{8\pi}{4}} = 16\,\ee^{2\pi i} = 16$。
+  用直角式要連乘 7 次；這裡一行。
+
+  (b) $(1 + i)^{10} = (\sqrt{2})^{10}\,\ee^{i\frac{10\pi}{4}} = 32\,\ee^{i\frac{5\pi}{2}}$。$\frac{5\pi}{2} = 2\pi + \frac{\pi}{2}$，多轉的一整圈不影響方向，所以 $= 32\,\ee^{i\frac{\pi}{2}} = 32i$。
+
+  (c) $\frac{1}{2} + \frac{\sqrt{3}}{2}i = \ee^{i\frac{\pi}{3}}$（長度 1，角度 $60^\circ$）。六次方：$\ee^{i\frac{6\pi}{3}} = \ee^{2\pi i} = 1$。
+  轉 6 次 $60^\circ$ 剛好轉一整圈，回到 1。這個數是下面要講的「六次單位根」之一。
+\end{solution}
+
+\begin{example}[三倍角公式]
+  用棣美弗定理推導 $\cos 3\theta$ 和 $\sin 3\theta$ 的公式。
+\end{example}
+\begin{solution}
+  簡寫 $c = \cos\theta$、$s = \sin\theta$。由式 \eqref{eq:ch9-demoivre}，$\cos 3\theta + i\sin 3\theta = (c + is)^3$。
+  用二項式展開 $(a + b)^3 = a^3 + 3a^2 b + 3ab^2 + b^3$：
+  \[
+    (c + is)^3 = c^3 + 3c^2(is) + 3c(is)^2 + (is)^3 = c^3 + 3ic^2 s - 3cs^2 - is^3 .
+  \]
+  比較實部和虛部（兩個複數相等 \ensuremath{\Leftrightarrow} 實部、虛部分別相等）：
+  \[
+    \cos 3\theta = c^3 - 3cs^2, \qquad \sin 3\theta = 3c^2 s - s^3 .
+  \]
+  再用 $s^2 = 1 - c^2$、$c^2 = 1 - s^2$：
+  $\cos 3\theta = 4\cos^3\theta - 3\cos\theta$，$\sin 3\theta = 3\sin\theta - 4\sin^3\theta$。
+  檢查 $\theta = 60^\circ$：$\cos 180^\circ = -1$；$4 \times \frac{1}{8} - 3 \times \frac{1}{2} = -1$ \ensuremath{\checkmark}。
+\end{solution}
+
+\subsection{開方：一個數有 $n$ 個 $n$ 次方根}
+
+實數世界裡，$x^2 = 4$ 有兩個解（$\pm 2$），$x^3 = 8$ 只有一個實數解（$2$）。在複數世界裡，情況變得非常整齊。
+
+\textbf{問題：}求所有滿足 $z^n = w$ 的複數 $z$，其中 $w = \rho\,\ee^{i\varphi}$ 已知。
+
+\textbf{推導：}設 $z = r\,\ee^{i\theta}$，則 $z^n = r^n\,\ee^{in\theta}$。要它等於 $\rho\,\ee^{i\varphi}$：
+\begin{enumerate}
+  \item \textbf{長度相等：}$r^n = \rho$，所以 $r = \rho^{\frac{1}{n}}$（正實數的普通 $n$ 次方根）。
+  \item \textbf{方向相同：}$n\theta$ 和 $\varphi$ 必須指向同一方向。關鍵是：方向相同\textbf{不代表角度相等}，角度可以差整數圈（\S\ref{sec:ch9-polar} 的「輻角不唯一」）：
+        $n\theta = \varphi + 2\pi k$，$k$ 是整數。所以 $\theta = \frac{\varphi + 2\pi k}{n}$。
+  \item \textbf{有幾個不同的解？}$k = 0, 1, \ldots, n - 1$ 給出 $n$ 個不同的方向；$k = n$ 時 $\theta$ 比 $k = 0$ 多了 $2\pi$，回到第一個解。
+\end{enumerate}
+
+\begin{keyidea}[$n$ 次方根]
+  非零複數 $w = \rho\,\ee^{i\varphi}$ 恰好有 $n$ 個 $n$ 次方根：
+  \begin{equation}
+    z_k = \rho^{\frac{1}{n}}\,\ee^{i\frac{\varphi + 2\pi k}{n}}, \qquad k = 0, 1, 2, \ldots, n - 1
+    \label{eq:ch9-nroots}
+  \end{equation}
+  它們都在半徑 $\rho^{\frac{1}{n}}$ 的圓上，彼此相隔 $\frac{2\pi}{n}$，組成一個\textbf{正 $n$ 邊形}的頂點。
+\end{keyidea}
+
+\begin{symlist}
+  w & 要開方的數；$\rho = |w|$，$\varphi = \arg w$（希臘字母 varphi，用來和 $z$ 的角度 $\theta$ 區分）。 \\
+  \rho^{\frac{1}{n}} & 所有根的共同長度。 \\
+  \frac{\varphi}{n} & 第一個根（$k = 0$）的角度。 \\
+  \frac{2\pi k}{n} & 其他根依次多轉 $\frac{2\pi}{n}$：把一整圈平均分成 $n$ 份。 \\
+  k & 根的編號，由 0 到 $n - 1$。它不是物理量，只是「第幾個」。
+\end{symlist}
+
+\subsection{單位根}
+
+最重要的特例是 $w = 1$（$\rho = 1$，$\varphi = 0$）。$z^n = 1$ 的 $n$ 個解稱為\kw{$n$ 次單位根}{$n$-th roots of unity}：
+\begin{equation}
+  \omega_k = \ee^{\frac{2\pi i k}{n}}, \qquad k = 0, 1, \ldots, n - 1
+  \label{eq:ch9-unity}
+\end{equation}
+
+\begin{symlist}
+  \omega_k & 第 $k$ 個單位根（希臘字母 omega）。注意：這裡的 $\omega$ 只是單位根的傳統記號，和 \S\ref{sec:ch9-waves} 表示角頻率的 $\omega$ 無關。 \\
+  \frac{2\pi k}{n} & 把單位圓 $n$ 等分的第 $k$ 個分點。$\omega_0 = 1$ 永遠是其中一個。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.55]
+  \begin{scope}
+    \draw[qmgray!40] (0,0) circle (1);
+    \draw[->, thick] (-1.4,0) -- (1.5,0) node[right, font=\small] {$\mathrm{Re}$};
+    \draw[->, thick] (0,-1.35) -- (0,1.45) node[above, font=\small] {$\mathrm{Im}$};
+    \draw[qmblue, thick, fill=qmblue!8] (0:1) -- (60:1) -- (120:1) -- (180:1) -- (240:1) -- (300:1) -- cycle;
+    \foreach \k in {0,...,5} {
+      \fill[qmred] (\k*60:1) circle (1.4pt);
+      \node[font=\scriptsize, fill=white, inner sep=1pt] at ({\k*60+12}:1.28) {$\omega_{\k}$};
+    }
+    \draw[qmorange!80!black, thick] (0.35,0) arc (0:60:0.35);
+    \node[font=\scriptsize, text=qmorange!80!black] at (30:0.55) {① $60^\circ$};
+    \node[font=\small, align=center] at (0,-1.75) {(a) $z^6 = 1$ 的六個根};
+  \end{scope}
+  \begin{scope}[xshift=4.3cm, scale=0.55]
+    \draw[qmgray!40] (0,0) circle (2);
+    \draw[->, thick] (-2.7,0) -- (2.8,0) node[right, font=\small] {$\mathrm{Re}$};
+    \draw[->, thick] (0,-2.6) -- (0,2.8) node[above, font=\small] {$\mathrm{Im}$};
+    \draw[qmteal!80!black, thick, fill=qmteal!10] (60:2) -- (180:2) -- (300:2) -- cycle;
+    \foreach \a/\lab/\pos in {60/{$1 + \sqrt{3}\,i$}/above right, 180/{$-2$}/above left, 300/{$1 - \sqrt{3}\,i$}/below right}
+      { \fill[qmred] (\a:2) circle (2.5pt); \node[font=\scriptsize, \pos] at (\a:2) {\lab}; }
+    \draw[dashed, qmgray] (0,0) -- (60:2);
+    \node[font=\scriptsize, fill=white, inner sep=1pt] at (40:1.15) {② $r = 2$};
+    \node[font=\small, align=center] at (0,-3.2) {(b) $z^3 = -8$ 的三個根};
+  \end{scope}
+\end{tikzpicture}
+\caption{方根在圓上排成正多邊形。(a) 六次單位根 $\omega_k = \ee^{\frac{2\pi i k}{6}}$：六個點平均分布在單位圓上，① 相鄰兩根相隔 $60^\circ$，組成正六邊形。
+$\omega_0 = 1$，$\omega_3 = -1$ 是其中唯一的兩個實數根。(b) $z^3 = -8$ 的三個根：② 都在半徑 2 的圓上，相隔 $120^\circ$，組成正三角形；
+其中只有 $-2$ 是實數。}
+\label{fig:ch9-roots}
+\end{figure}
+
+\begin{example}[求方根]
+  (a) 求 $z^3 = 1$ 的所有解。(b) 求 $z^3 = -8$ 的所有解。(c) 求 $z^4 = -16$ 的所有解。
+\end{example}
+\begin{solution}
+  (a) $\omega_k = \ee^{\frac{2\pi i k}{3}}$，$k = 0, 1, 2$：
+  $\omega_0 = 1$，$\omega_1 = \cos 120^\circ + i\sin 120^\circ = -\frac{1}{2} + \frac{\sqrt{3}}{2}i$，$\omega_2 = -\frac{1}{2} - \frac{\sqrt{3}}{2}i$。
+  檢查 $\omega_1^3$：角度 $3 \times 120^\circ = 360^\circ$ \ensuremath{\checkmark}。
+
+  (b) $-8 = 8\,\ee^{i\pi}$。長度 $8^{\frac{1}{3}} = 2$；角度 $\frac{\pi + 2\pi k}{3} = 60^\circ, 180^\circ, 300^\circ$：
+  \[
+    z = 2\,\ee^{i\frac{\pi}{3}} = 1 + \sqrt{3}\,i, \qquad z = 2\,\ee^{i\pi} = -2, \qquad z = 2\,\ee^{i\frac{5\pi}{3}} = 1 - \sqrt{3}\,i .
+  \]
+  （圖 \ref{fig:ch9-roots}(b)。實數世界只看得到 $-2$。）
+
+  (c) $-16 = 16\,\ee^{i\pi}$。長度 $16^{\frac{1}{4}} = 2$；角度 $\frac{\pi + 2\pi k}{4} = 45^\circ, 135^\circ, 225^\circ, 315^\circ$：
+  $z = \sqrt{2}(\pm 1 \pm i)$，四個正負號組合。例如 $(\sqrt{2} + \sqrt{2}\,i)^4$：長度 $2^4 = 16$，角度 $4 \times 45^\circ = 180^\circ$，即 $-16$ \ensuremath{\checkmark}。
+\end{solution}
+
+\begin{keyidea}[單位根之和為零]
+  $n \ge 2$ 時，所有 $n$ 次單位根加起來等於 0：
+  \[
+    \omega_0 + \omega_1 + \cdots + \omega_{n-1} = 0 .
+  \]
+  \textbf{幾何理由：}它們是正 $n$ 邊形的頂點，對稱地圍著原點；把它們當作 $n$ 支大小相同、方向平均分布的箭頭，合起來「互相抵消」。
+  \textbf{代數理由：}它們組成公比 $\omega_1$ 的等比級數，和 $= \frac{1 - \omega_1^n}{1 - \omega_1} = \frac{1 - 1}{1 - \omega_1} = 0$（第 6 章的等比級數公式）。
+\end{keyidea}
+
+\begin{keyidea}[代數基本定理]
+  任何 $n$ 次多項式方程（係數可以是複數）在複數中\textbf{恰好有 $n$ 個根}（重根按重數計算）。
+  這由高斯在 1799 年的博士論文中給出證明（按今天的標準並不完整，後來才被補全）。
+  它說明：由實數擴張到複數之後，\textbf{不再需要任何新的數}——任何多項式方程都有解了。
+  數系的擴張（圖 \ref{fig:ch9-numbers}）到此為止。
+\end{keyidea}
+
+\conceptcard{單位根}{roots of unity}
+{方程 $z^n = 1$ 的 $n$ 個複數解 $\ee^{\frac{2\pi i k}{n}}$，它們把單位圓 $n$ 等分，組成正 $n$ 邊形。}
+{$n = 2$：$\pm 1$；$n = 3$：$1$、$-\frac{1}{2} \pm \frac{\sqrt{3}}{2}i$；$n = 4$：$\pm 1$、$\pm i$；$n = 6$：正六邊形的頂點。}
+{三相交流電的三個電壓相差 $120^\circ$，平衡時和為零；離散傅立葉轉換（第 17 章，FFT 演算法的核心）；晶體的旋轉對稱；分子（例如苯環）的量子能階。}
+{像\textbf{切薄餅}：把一個圓形薄餅平均切成 $n$ 份，每一刀的方向就是一個單位根。
+ $n$ 個人從中心沿各自的刀痕以同樣的力拉，薄餅紋風不動——這就是「和為零」。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}開方給出多個答案，這在物理中不是麻煩而是資訊：它們對應系統的\textbf{對稱性}。
+正 $n$ 邊形的旋轉對稱，在代數上就是「乘以 $\omega_1$」；很多分子和晶體的振動模式、量子能階，都由這種對稱決定（第 20 章的群論）。
+
+\medskip
+\textbf{接近的例子：}香港和台灣的電網都用\kw{三相電}{three-phase power}：三條電線上的電壓大小相同、相位相差 $120^\circ$
+（就是三次單位根）。三相負載平衡時，三條線的電流之和為零，回流的中性線幾乎不帶電流，可以省下導線。
+
+\textbf{反例：}負載不平衡時（例如一相接了很多冷氣機），三個電流不再對稱，和不為零，中性線就要承擔電流。
+
+\textbf{科技應用：}快速傅立葉轉換（FFT）利用單位根的對稱性，把 $n^2$ 次運算減少到約 $n\log n$ 次，
+是手機、電腦處理聲音和影像不可缺少的演算法；雷達和 5G 基站的「相位陣列天線」也按類似的相位排列控制發射方向。
+\end{physmeaning}
+
+\begin{simplebox}
+  求 $z^n$：長度自乘 $n$ 次，角度加 $n$ 倍。求 $n$ 次方根：長度開 $n$ 次方，角度除以 $n$——
+  但因為「多轉一圈也是同一個方向」，角度有 $n$ 種不同的除法，所以有 $n$ 個根。它們在圓上排成正多邊形。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$z^3 = 1$ 只有一個解 $z = 1$。」]
+  在實數中是這樣，但在複數中有三個解。另外兩個 $-\frac{1}{2} \pm \frac{\sqrt{3}}{2}i$ 自乘三次同樣等於 1：它們每乘一次轉 $120^\circ$，三次正好轉一整圈。
+  把 $z^3 - 1$ 因式分解成 $(z - 1)(z^2 + z + 1)$，第二個因子的根就是這兩個複數根。
+\end{think}
+
+\begin{think}[常見誤解：「$\sqrt{i}$ 是一個確定的數。」]
+  $z^2 = i$ 有兩個解：$i = \ee^{i\frac{\pi}{2}}$，所以 $z = \ee^{i\frac{\pi}{4}} = \frac{\sqrt{2}}{2}(1 + i)$ 或 $z = \ee^{i\frac{5\pi}{4}} = -\frac{\sqrt{2}}{2}(1 + i)$。
+  寫 $\sqrt{i}$ 時必須說明取哪一個（通常取輻角較小的「主值」）。正如 $\sqrt{4}$ 約定取 $2$ 而不是 $-2$。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{用複數描述振動與波}
+\label{sec:ch9-waves}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  前幾節建立了一套完整的複數工具：$\ee^{i\theta}$ 是單位圓上的一點，乘法是旋轉，次方是多轉幾次。
+  現在讓角度隨時間均勻增加，$\theta = \omega t$，這一點就會在圓上不停地轉——而它的實部，正是一個振動。
+  這一節回答：\textbf{怎樣用「旋轉的指針」描述振動和波？為什麼物理學家寧願用複數計算，最後才取實部？}
+\end{bridge}
+
+\subsection{振動是旋轉的影子}
+
+第 2 章用 $x(t) = A\cos(\omega t + \phi)$ 描述\kw{簡諧振動}{simple harmonic motion}：彈簧上的物體、單擺的小角度擺動、音叉的振動。
+其中 $A$ 是振幅，$\omega = 2\pi f$ 是角頻率，$\phi$ 是初相位。
+
+想像一支長度 $A$ 的指針繞原點以角速度 $\omega$ 逆時針轉動，在 $t = 0$ 時指向角度 $\phi$。它的尖端在時刻 $t$ 的位置是複數
+\begin{equation}
+  z(t) = A\,\ee^{i(\omega t + \phi)}
+  \label{eq:ch9-rotating}
+\end{equation}
+
+\begin{symlist}
+  z(t) & 旋轉指針尖端的位置（複數），隨時間 $t$ 改變。 \\
+  A & 指針長度＝振動的\textbf{振幅}（單位由振動的量決定，例如 m）。 \\
+  \omega & 角頻率（$\si{\radian\per\second}$）：每秒轉過的弧度。$\omega = 2\pi f$，$f$ 是頻率（Hz）。 \\
+  \phi & 初相位（弧度）：$t = 0$ 時指針的角度。 \\
+  \omega t + \phi & 時刻 $t$ 的總角度，稱為\kw{相位}{phase}。
+\end{symlist}
+
+由歐拉公式，$z(t) = A\cos(\omega t + \phi) + iA\sin(\omega t + \phi)$。所以
+\begin{equation}
+  x(t) = A\cos(\omega t + \phi) = \mathrm{Re}\,z(t)
+  \label{eq:ch9-re}
+\end{equation}
+
+\begin{symlist}
+  x(t) & 真實的振動（實數），例如彈簧上物體的位移。 \\
+  \mathrm{Re}\,z(t) & 旋轉指針在實軸上的投影——指針的「影子」。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \def\A{1.6}\def\ang{50}
+  % 圓與指針
+  \draw[qmgray!50] (0,0) circle (\A);
+  \draw[->, thick] (-2.1,0) -- (2.2,0) node[right, font=\small] {$\mathrm{Re}$};
+  \draw[->, thick] (0,-2.1) -- (0,2.2) node[above, font=\small] {$\mathrm{Im}$};
+  \draw[->, qmblue, very thick] (0,0) -- (\ang:\A);
+  \node[font=\small, text=qmblue, anchor=south west] at (\ang:\A) {① $A\,\ee^{i(\omega t + \phi)}$};
+  \draw[->, qmorange!80!black, thick] (0.5,0) arc (0:\ang:0.5);
+  \node[font=\scriptsize, text=qmorange!80!black, anchor=west] at (-0.05,-0.25) {};
+  \node[font=\scriptsize, text=qmorange!80!black, anchor=east, fill=white, inner sep=1pt] at (-0.1,0.25) {$\omega t + \phi$};
+  \draw[->, qmorange!60, thin] (-0.1,0.25) -- (0.42,0.15);
+  \draw[->, qmgray, thick] (-70:1.95) arc (-70:-25:1.95);
+  \node[font=\small, text=qmgray!80!black, anchor=west] at (-45:2.05) {② 以 $\omega$ 逆時針轉};
+  % 影子
+  \draw[dashed, qmred] (\ang:\A) -- ({\A*cos(\ang)},0);
+  \fill[qmred] ({\A*cos(\ang)},0) circle (2pt);
+  \node[font=\small, text=qmred, anchor=north] at ({\A*cos(\ang)},-0.1) {③ 影子};
+  % 右邊：時間圖（橫軸是時間，向下）
+  \begin{scope}[xshift=0cm, yshift=-2.6cm]
+    \draw[->, thick] (-2.1,0) -- (2.2,0) node[right, font=\small] {$x$};
+    \draw[->, thick] (0,0) -- (0,-5.6) node[below, font=\small] {$t$};
+    \draw[qmred, very thick, domain=0:5.2, samples=100, smooth] plot ({\A*cos(deg(1.6*\x) + \ang)}, {-\x});
+    \node[font=\small, text=qmred, anchor=west] at (1.7,-2.4) {④ $x(t) = A\cos(\omega t + \phi)$};
+    \draw[dashed, qmred!50] ({\A*cos(\ang)},2.6) -- ({\A*cos(\ang)},0);
+  \end{scope}
+\end{tikzpicture}
+\caption{振動是旋轉的影子。① 長度 $A$ 的指針尖端是 $A\,\ee^{i(\omega t + \phi)}$；② 它以角速度 $\omega$ 逆時針轉動；
+③ 尖端在實軸上的投影（影子）左右來回移動；④ 把影子的位置對時間畫出來（時間軸向下），就是餘弦曲線 $x(t) = A\cos(\omega t + \phi)$。
+等速圓周運動投影到一條直線上，就是簡諧振動。}
+\label{fig:ch9-phasor-shadow}
+\end{figure}
+
+\subsection{相量：把振幅和相位裝進一個複數}
+
+式 \eqref{eq:ch9-rotating} 可以拆成兩個因子：
+\begin{equation}
+  z(t) = \underbrace{A\,\ee^{i\phi}}_{\tilde{A}}\ \ee^{i\omega t}
+  \label{eq:ch9-phasor}
+\end{equation}
+
+\begin{symlist}
+  \tilde{A} = A\,\ee^{i\phi} & \kw{複振幅}{complex amplitude}，又稱\kw{相量}{phasor}。一個複數同時記錄了振幅 $A = |\tilde{A}|$ 和初相位 $\phi = \arg\tilde{A}$。$\tilde{A}$ 上的波浪號只是提醒它是複數。 \\
+  \ee^{i\omega t} & 所有同頻率振動共有的「轉動」部分。 \\
+  \text{重點} & 同一頻率的振動，只有 $\tilde{A}$ 不同；比較或相加它們時，只要處理 $\tilde{A}$。
+\end{symlist}
+
+\begin{keyidea}[「計算用複數，最後取實部」]
+  對於\textbf{線性}運算——相加、乘上實數常數、對時間微分或積分——取實部和運算可以交換次序：
+  \[
+    \mathrm{Re}(z_1) + \mathrm{Re}(z_2) = \mathrm{Re}(z_1 + z_2), \qquad
+    \frac{\dd}{\dd t}\mathrm{Re}\,z = \mathrm{Re}\,\frac{\dd z}{\dd t}.
+  \]
+  所以可以\textbf{先用複數做完全部計算，最後才取實部}。複數的好處是：
+  $\ee^{i\omega t}$ 的相加變成複數相加（向量相加），微分變成乘以 $i\omega$（旋轉 $90^\circ$ 並放大 $\omega$ 倍）。
+\end{keyidea}
+
+\begin{think}[重要警告：乘法不能這樣做！]
+  $\mathrm{Re}(z_1)\,\mathrm{Re}(z_2) \ne \mathrm{Re}(z_1 z_2)$。例如 $z_1 = z_2 = i$：左邊 $0 \times 0 = 0$，右邊 $\mathrm{Re}(i^2) = -1$。
+  所以計算\textbf{功率}（電壓 × 電流）、\textbf{能量}（速度的平方）這類「兩個振動量相乘」的東西時，
+  必須先取實部再相乘，或者用 \S\ref{sec:ch9-ac} 會介紹的專門公式。這是初學者最常犯的錯。
+\end{think}
+
+\begin{example}[兩個同頻率振動相加]
+  把 $x(t) = 3\cos\omega t + 4\sin\omega t$ 寫成單一的 $A\cos(\omega t + \phi)$。
+\end{example}
+\begin{solution}
+  \textbf{第一步：寫出每個振動的相量。}$3\cos\omega t = \mathrm{Re}(3\,\ee^{i\omega t})$，相量是 $3$。
+  $\sin\omega t = \cos\big(\omega t - \frac{\pi}{2}\big)$，所以 $4\sin\omega t = \mathrm{Re}\big(4\,\ee^{-i\frac{\pi}{2}}\ee^{i\omega t}\big)$，相量是 $4\,\ee^{-i\frac{\pi}{2}} = -4i$。
+
+  \textbf{第二步：相量相加（向量相加）。}$\tilde{A} = 3 - 4i$（圖 \ref{fig:ch9-phasor-sum}）。
+
+  \textbf{第三步：讀出振幅和相位。}$A = |3 - 4i| = 5$，$\phi = \arg(3 - 4i) = -\tan^{-1}\frac{4}{3} \approx -0.927$（約 $-53.1^\circ$，第四象限）。
+  \[
+    3\cos\omega t + 4\sin\omega t = 5\cos(\omega t - 0.927).
+  \]
+  檢查 $t = 0$：左邊 $3$，右邊 $5\cos(-0.927) = 5 \times 0.6 = 3$ \ensuremath{\checkmark}。
+  用三角恆等式也可以做，但相量法把問題變成了「畫一個 3-4-5 直角三角形」。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.85]
+  \draw[qmgray!20] (-0.5,-4.5) grid (4.5,1.5);
+  \draw[->, thick] (-0.8,0) -- (4.9,0) node[right, font=\small] {$\mathrm{Re}$};
+  \draw[->, thick] (0,-4.8) -- (0,1.8) node[above, font=\small] {$\mathrm{Im}$};
+  \draw[->, qmblue, very thick] (0,0) -- (3,0);
+  \node[font=\small, text=qmblue, anchor=south west, fill=white, inner sep=1pt] at (0.1,0.05) {① $3$（來自 $3\cos\omega t$）};
+  \draw[->, qmorange, very thick] (3,0) -- (3,-4);
+  \node[font=\small, text=qmorange!80!black, anchor=west] at (3.05,-2) {② $-4i$（來自 $4\sin\omega t$）};
+  \draw[->, qmred, very thick] (0,0) -- (3,-4);
+  \node[font=\small, text=qmred, anchor=north west, fill=white, inner sep=1pt] at (0.1,-4.15) {③ $\tilde{A} = 3 - 4i$，長度 5};
+  \draw[qmred] (1.0,0) arc (0:-53.13:1.0);
+  \node[font=\scriptsize, text=qmred, fill=white, inner sep=1pt] at (-26:1.45) {$-53.1^\circ$};
+\end{tikzpicture}
+\caption{用相量把兩個振動相加。① $3\cos\omega t$ 的相量是 3（指向右）；② $4\sin\omega t$ 比餘弦落後 $90^\circ$，相量是 $-4i$（指向下）；
+③ 兩者頭尾相接，合相量 $3 - 4i$ 的長度 5 就是合振動的振幅，角度 $-53.1^\circ$ 就是它的相位。整幅圖以 $\omega$ 一起轉動，形狀不變。}
+\label{fig:ch9-phasor-sum}
+\end{figure}
+
+\subsection{微分變成乘法}
+
+簡諧振動的位置 $z = \tilde{A}\,\ee^{i\omega t}$ 對時間微分：
+\begin{equation}
+  \frac{\dd z}{\dd t} = i\omega\,z, \qquad \frac{\dd^2 z}{\dd t^2} = (i\omega)^2 z = -\omega^2 z
+  \label{eq:ch9-deriv}
+\end{equation}
+
+\begin{symlist}
+  \frac{\dd z}{\dd t} & 速度的複數形式。乘以 $i\omega$：長度乘 $\omega$，方向轉 $90^\circ$——速度的相位\textbf{領先}位置四分之一週期（圖 \ref{fig:ch9-euler} 的切線箭頭）。 \\
+  \frac{\dd^2 z}{\dd t^2} & 加速度。乘以 $-\omega^2$：方向和位置\textbf{相反}，大小正比於位移。 \\
+  -\omega^2 z & 「加速度 $= -\omega^2 \times$ 位移」正是彈簧的胡克定律加上牛頓第二定律的結果（冊B）。
+\end{symlist}
+
+所以 $\ee^{i\omega t}$（以及它的實部 $\cos\omega t$）自動滿足簡諧振動的方程 $\ddot{x} = -\omega^2 x$。
+第 12 章會反過來利用這一點：\textbf{猜解是 $\ee^{rt}$ 的形式}，代入微分方程，微分就全部變成乘以 $r$，微分方程變成代數方程（\S\ref{sec:ch9-why} 例題的「特徵方程」）。
+
+\subsection{干涉：兩個振動的相位差}
+
+\begin{example}[兩個喇叭的干涉]
+  兩個同頻率、同振幅 $A$ 的聲波傳到你的耳朵，相位差 $\delta$。合振動的振幅是多少？分別討論 $\delta = 0$、$\frac{\pi}{2}$、$\pi$。
+\end{example}
+\begin{solution}
+  相量：$A$ 和 $A\,\ee^{i\delta}$。合相量 $A(1 + \ee^{i\delta})$。技巧：提出「半個角度」，
+  \[
+    1 + \ee^{i\delta} = \ee^{i\frac{\delta}{2}}\big(\ee^{-i\frac{\delta}{2}} + \ee^{i\frac{\delta}{2}}\big) = 2\cos\frac{\delta}{2}\,\ee^{i\frac{\delta}{2}}
+  \]
+  （最後一步用式 \eqref{eq:ch9-cos-exp}）。$|\ee^{i\frac{\delta}{2}}| = 1$，所以合振幅是
+  \[
+    A_{\text{合}} = 2A\left|\cos\frac{\delta}{2}\right|.
+  \]
+  $\delta = 0$（同相）：$2A$，\textbf{建設性干涉}，聲音最響；$\delta = \frac{\pi}{2}$：$\sqrt{2}A$；$\delta = \pi$（反相）：$0$，\textbf{破壞性干涉}，完全抵消。
+  主動降噪耳機正是產生一個和噪音反相（$\delta = \pi$）的聲波。光的干涉（冊D 的雙狹縫實驗）是完全同樣的數學。
+\end{solution}
+
+\subsection{拍：頻率相近的兩個聲音}
+
+兩個頻率\textbf{稍為不同}的振動相加時，它們的相位差會隨時間慢慢改變：一會兒同相（聲音變響），一會兒反相（聲音變弱）。
+這種忽強忽弱的現象稱為\kw{拍}{beats}。用複數分析：
+\begin{equation}
+  \ee^{i\omega_1 t} + \ee^{i\omega_2 t}
+  = \ee^{i\bar{\omega}t}\big(\ee^{i\frac{\Delta\omega}{2}t} + \ee^{-i\frac{\Delta\omega}{2}t}\big)
+  = 2\cos\Big(\frac{\Delta\omega}{2}t\Big)\,\ee^{i\bar{\omega}t}
+  \label{eq:ch9-beats}
+\end{equation}
+
+\begin{symlist}
+  \omega_1,\ \omega_2 & 兩個振動的角頻率。 \\
+  \bar{\omega} = \frac{\omega_1 + \omega_2}{2} & 平均角頻率：我們聽到的音高。 \\
+  \Delta\omega = \omega_1 - \omega_2 & 角頻率差。 \\
+  2\cos\Big(\frac{\Delta\omega}{2}t\Big) & 慢慢變化的「振幅包絡」。它的絕對值每 $\frac{2\pi}{\Delta\omega}$ 秒達到一次最大，所以聲音每秒變響 $\frac{\Delta\omega}{2\pi} = f_1 - f_2$ 次，稱為\kw{拍頻}{beat frequency}。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=13cm, height=5.4cm,
+    xmin=0, xmax=0.5, ymin=-2.4, ymax=3.6,
+    xlabel={時間 $t$（s）}, ylabel={位移},
+    xtick={0,0.125,0.25,0.375,0.5}, xticklabels={0,0.125,0.25,0.375,0.5},
+    ytick={-2,0,2},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  % 為了看得清楚，用 40 Hz 與 44 Hz 示意
+  \addplot[qmblue!70, thin, domain=0:0.5, samples=900] {cos(deg(2*pi*40*x)) + cos(deg(2*pi*44*x))};
+  \addplot[qmred, very thick, dashed, domain=0:0.5, samples=200] {2*abs(cos(deg(2*pi*2*x)))};
+  \addplot[qmred, very thick, dashed, domain=0:0.5, samples=200] {-2*abs(cos(deg(2*pi*2*x)))};
+  \node[font=\small, text=qmred, anchor=south, fill=white, inner sep=1pt] at (axis cs:0.375,2.55) {① 包絡 $\pm 2\left|\cos\frac{\Delta\omega}{2}t\right|$};
+  \draw[<->, qmgreen!70!black, thick] (axis cs:0,2.5) -- (axis cs:0.25,2.5);
+  \node[font=\small, text=qmgreen!70!black, anchor=south, fill=white, inner sep=1pt] at (axis cs:0.125,2.55) {② 一拍 $= \frac{1}{f_1 - f_2} = 0.25$ s};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.505,0) {③ 振幅最小};
+  \draw[->, qmgray] (axis cs:0.505,0) -- (axis cs:0.39,0);
+\end{axis}
+\end{tikzpicture}
+\caption{拍。兩個頻率 $f_1 = 44\ \mathrm{Hz}$、$f_2 = 40\ \mathrm{Hz}$ 的振動相加（藍色）。它快速振動（平均頻率 42 Hz），
+但 ① 振幅被一個慢慢變化的包絡（紅色虛線）控制；② 相鄰兩個響亮點相隔 $\frac{1}{44 - 40} = 0.25\ \mathrm{s}$，即每秒 4 拍；
+③ 兩者反相時振幅接近零。}
+\label{fig:ch9-beats}
+\end{figure}
+
+\begin{example}[調音]
+  鋼琴調音師用標準音叉（$440\ \mathrm{Hz}$）和琴弦同時發聲，聽到每秒 4 次忽強忽弱。琴弦的頻率可能是多少？怎樣判斷？
+\end{example}
+\begin{solution}
+  拍頻 $= |f_{\text{弦}} - 440| = 4\ \mathrm{Hz}$，所以 $f_{\text{弦}} = 444\ \mathrm{Hz}$ 或 $436\ \mathrm{Hz}$。
+  判斷方法：把弦稍為調緊（提高頻率）。如果拍變慢，說明弦原本低於 440 Hz（$436 \to$ 接近 440）；如果拍變快，原本是 444 Hz。
+  調到拍完全消失，頻率就和音叉一致了。
+\end{solution}
+
+\subsection{行波}
+
+振動在空間中傳播就是\textbf{波}。一條向 $+x$ 方向傳播的正弦波寫成
+\begin{equation}
+  y(x,t) = A\cos(kx - \omega t) = \mathrm{Re}\big[A\,\ee^{i(kx - \omega t)}\big]
+  \label{eq:ch9-wave}
+\end{equation}
+
+\begin{symlist}
+  y(x,t) & 位置 $x$、時刻 $t$ 的位移（例如繩子上某點的高度），是兩個變數的函數（第 9 章）。 \\
+  k & \kw{波數}{wave number}，$k = \frac{2\pi}{\lambda}$（$\si{\per\metre}$），$\lambda$ 是波長。它是「空間中的角頻率」：每走一公尺，相位增加多少弧度。 \\
+  \omega & 角頻率。$\frac{\omega}{k}$ 是波的傳播速度。 \\
+  \ee^{i(kx - \omega t)} & 複數形式的\kw{平面波}{plane wave}。在冊E，自由粒子的波函數正是這個形式（\S\ref{sec:ch9-quantum}）。
+\end{symlist}
+
+例如 440 Hz 的聲波在空氣中（聲速約 $343\ \si{\metre\per\second}$）：波長 $\lambda = \frac{343}{440}\ \mathrm{m} \approx 0.78\ \mathrm{m}$，
+$k = \frac{2\pi}{0.78} \approx 8.1\ \si{\per\metre}$，$\omega = 2\pi \times 440 \approx 2760\ \si{\radian\per\second}$。
+
+\conceptcard{相量}{phasor}
+{表示一個正弦振動的複數 $\tilde{A} = A\,\ee^{i\phi}$：絕對值是振幅，輻角是相位。真實振動是 $\mathrm{Re}\big(\tilde{A}\,\ee^{i\omega t}\big)$。}
+{$3\cos\omega t$ 的相量是 $3$；$4\sin\omega t$ 的相量是 $-4i$；兩者之和的相量是 $3 - 4i$，振幅 5；
+ 香港電網的電壓可以寫成相量 $311\ \mathrm{V}\angle 0^\circ$（峰值 $220\sqrt{2} \approx 311\ \mathrm{V}$）。}
+{交流電路分析、聲學與光學的干涉、訊號處理、機械振動；第 12 章用它解受迫振動和共振。}
+{像\textbf{遊樂場的旋轉木馬從遠處側看}：你只看到木馬左右來回（振動），但實際上它在轉圈（相量）。
+ 記錄木馬的「半徑和起步角度」，就完全掌握它的運動。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}自然界的振動和波無處不在：聲音、光、無線電、地震波、交流電、分子振動。
+只要系統是\textbf{線性}的（振幅小時通常如此），用複數指數計算就能把微分變成乘法、把三角恆等式變成向量相加。
+這是物理和工程中使用頻率最高的數學技巧之一。
+
+\medskip
+\textbf{完全適用的例子：}小振幅的彈簧振子、單擺、聲波、電磁波、交流電路。
+
+\textbf{不能直接用的例子：}非線性系統，例如大角度的單擺、湍流、強烈的音響「破音」——那時 $\mathrm{Re}(z_1 z_2) \ne \mathrm{Re}\,z_1\,\mathrm{Re}\,z_2$ 的問題就會出現，
+複數技巧要非常小心地使用。
+
+\textbf{科技應用：}降噪耳機（破壞性干涉）、樂器調音（拍）、雷達測速（都卜勒頻移與拍）、收音機的「超外差」接收（混頻產生差頻）。
+\end{physmeaning}
+
+\begin{simplebox}
+  一支不停轉圈的指針，它的影子在牆上來回擺動，這就是振動。
+  用複數描述那支指針（長度＝振幅，角度＝相位），比直接描述影子方便得多：兩個振動相加就是兩支指針相加，
+  求速度就是把指針轉 $90^\circ$。算完以後，看回影子（取實部）就是答案。
+\end{simplebox}
+
+\begin{think}[常見誤解：「取實部等於丟掉了虛部的資訊，所以複數計算不精確。」]
+  虛部並不是「多餘的誤差」，而是指針的另一個分量，它在計算過程中一直被正確地帶著走。
+  $\mathrm{Re}\big[A\,\ee^{i(\omega t + \phi)}\big]$ 和 $\mathrm{Im}\big[A\,\ee^{i(\omega t + \phi)}\big]$ 描述的是同一個振動（只差四分之一週期）；
+  選擇取實部只是約定。只要所有運算都是線性的，答案完全精確。
+\end{think}
+
+\begin{think}[常見誤解：「既然用 $\ee^{i\omega t}$ 描述振動，彈簧的位移就是複數。」]
+  真實的位移永遠是實數。$\ee^{i\omega t}$ 是一個計算工具，最後取實部才是物理量。
+  （量子力學是例外：波函數本身就是複數，而且\textbf{沒有}「取實部」這一步，\S\ref{sec:ch9-quantum} 會說明。）
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{交流電與阻抗}
+\label{sec:ch9-ac}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節用相量描述振動：振幅和相位裝進一個複數，微分變成乘以 $i\omega$。
+  牆上插座的電就是一種振動——\textbf{交流電}。這一節回答：\textbf{電阻、電感、電容三種元件怎樣影響交流電的大小和相位？}
+  用複數，答案會化成一條和歐姆定律一模一樣簡單的公式。（電路的物理在冊D 詳細介紹；這裡只示範複數怎樣工作。）
+\end{bridge}
+
+\subsection{交流電：電壓是一個振動}
+
+香港插座的電壓是 $220\ \mathrm{V}$、$50\ \mathrm{Hz}$ 的\kw{交流電}{alternating current}；台灣則是 $110\ \mathrm{V}$、$60\ \mathrm{Hz}$。
+「$220\ \mathrm{V}$」是一種平均意義下的數值（稱為\textbf{方均根值}，冊D 解釋）；電壓實際上在正負之間來回振動，峰值是
+$220\sqrt{2}\ \mathrm{V}$，約 $311\ \mathrm{V}$：
+\begin{equation}
+  V(t) = V_0\cos\omega t = \mathrm{Re}\big(V_0\,\ee^{i\omega t}\big)
+  \label{eq:ch9-ac-voltage}
+\end{equation}
+
+\begin{symlist}
+  V(t) & 時刻 $t$ 的電壓（單位伏特 V）。 \\
+  V_0 & 電壓的峰值（振幅），香港約 $311\ \mathrm{V}$。 \\
+  \omega & 角頻率，$\omega = 2\pi f = 2\pi \times 50 \approx 314\ \si{\radian\per\second}$（香港）。 \\
+  \text{相量} & 電壓的相量是 $\tilde{V} = V_0$（初相位取 0）。
+\end{symlist}
+
+\begin{think}[符號提醒：電流用 $I$，不用 $i$]
+  本節的電流一律寫成大寫 $I$（單位安培 A），虛數單位仍是 $i$。電機工程書為了避免混淆，常把電流寫成 $i$、虛數單位寫成 $j$（\S\ref{sec:ch9-why} 的「工程師的 $j$」）。
+  另外，$\tilde{V}$、$\tilde{I}$ 表示電壓和電流的\textbf{相量}（複數），不帶波浪號的 $V(t)$、$I(t)$ 是真實的（實數）電壓和電流。
+\end{think}
+
+\subsection{三種元件}
+
+\textbf{（1）電阻 $R$：}歐姆定律 $V = IR$。若電流是 $\tilde{I}\,\ee^{i\omega t}$，電壓就是 $R\tilde{I}\,\ee^{i\omega t}$。電壓和電流\textbf{同相}（同時達到最大）。
+
+\textbf{（2）電感 $L$（線圈）：}電感上的電壓正比於電流的\textbf{變化率}：$V = L\frac{\dd I}{\dd t}$（冊D）。
+用式 \eqref{eq:ch9-deriv}，微分就是乘以 $i\omega$：$\tilde{V} = L \cdot i\omega\tilde{I} = (i\omega L)\,\tilde{I}$。
+乘以 $i$ 等於轉 $90^\circ$，所以電感上的電壓比電流\textbf{領先} $90^\circ$。
+
+\textbf{（3）電容 $C$：}流入電容的電流正比於電壓的變化率：$I = C\frac{\dd V}{\dd t}$，所以 $\tilde{I} = i\omega C\,\tilde{V}$，
+即 $\tilde{V} = \frac{1}{i\omega C}\,\tilde{I} = \frac{-i}{\omega C}\,\tilde{I}$。乘以 $-i$ 等於轉 $-90^\circ$，所以電容上的電壓比電流\textbf{落後} $90^\circ$。
+
+\begin{keyidea}[複數阻抗：交流電的歐姆定律]
+  三種元件都滿足同一個形式：
+  \begin{equation}
+    \tilde{V} = Z\,\tilde{I}, \qquad
+    Z_R = R, \qquad Z_L = i\omega L, \qquad Z_C = \frac{1}{i\omega C} = -\frac{i}{\omega C}
+    \label{eq:ch9-impedance}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  \tilde{V},\ \tilde{I} & 電壓、電流的相量（複數），單位 V 和 A。 \\
+  Z & \kw{阻抗}{impedance}，一個複數，單位歐姆（$\Omega$）。它是直流電「電阻」的推廣。 \\
+  R & 電阻（$\Omega$），實數。 \\
+  L & 電感，單位亨利（H）。$\omega L$ 稱為電感的\kw{電抗}{reactance}（$\Omega$）：頻率越高，電感越「阻」。 \\
+  C & 電容，單位法拉（F）。$\frac{1}{\omega C}$ 是電容的電抗：頻率越高，電容越「不阻」。 \\
+  |Z| & 阻抗的大小：電壓振幅與電流振幅之比。 \\
+  \arg Z & 電壓比電流領先的相位角。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \foreach \xs/\ttl/\ang/\col in {0/{(a) 電阻：同相}/0/qmblue, 4.6/{(b) 電感：電壓領先 $90^\circ$}/90/qmorange, 9.2/{(c) 電容：電壓落後 $90^\circ$}/-90/qmteal} {
+    \begin{scope}[xshift=\xs cm]
+      \draw[->, thin, qmgray] (-0.4,0) -- (2.2,0) node[right, font=\scriptsize] {$\mathrm{Re}$};
+      \draw[->, thin, qmgray] (0,-1.8) -- (0,1.9) node[above, font=\scriptsize] {$\mathrm{Im}$};
+      \draw[->, qmred, very thick] (0,0) -- (1.6,0);
+      \node[font=\small, text=qmred, anchor=north] at (1.2,-0.05) {$\tilde{I}$};
+      \draw[->, \col, very thick] (0,0) -- (\ang:1.35);
+      \node[font=\small, font=\small, align=center] at (0.9,-2.35) {\ttl};
+    \end{scope}
+  }
+  \node[font=\small, text=qmblue, anchor=south] at (0.9,0.05) {$\tilde{V} = R\tilde{I}$};
+  \node[font=\small, text=qmorange!80!black, anchor=west] at (4.65,1.25) {$\tilde{V} = i\omega L\,\tilde{I}$};
+  \node[font=\small, text=qmteal!80!black, anchor=west] at (9.25,-1.25) {$\tilde{V} = \frac{-i}{\omega C}\tilde{I}$};
+\end{tikzpicture}
+\caption{三種元件的相量圖。紅色箭頭是電流相量 $\tilde{I}$（取為實數，指向右）。(a) 電阻的電壓和電流同方向（同相）；
+(b) 電感的電壓是電流乘以 $i\omega L$，轉了 $+90^\circ$，領先四分之一週期；(c) 電容的電壓是電流乘以 $\frac{-i}{\omega C}$，轉了 $-90^\circ$，落後四分之一週期。
+整幅圖以角速度 $\omega$ 一起逆時針轉動，真實的電壓、電流是箭頭在實軸上的影子。}
+\label{fig:ch9-rlc-phasors}
+\end{figure}
+
+\begin{keyidea}[串聯與並聯]
+  阻抗的組合規則和直流電阻一樣，只是現在用複數計算：
+  \[
+    \text{串聯：}Z = Z_1 + Z_2, \qquad \text{並聯：}\frac{1}{Z} = \frac{1}{Z_1} + \frac{1}{Z_2}.
+  \]
+  複數把「元件會移動相位」這個麻煩，完全吸收進了算術裡。
+\end{keyidea}
+
+\subsection{例子}
+
+\begin{example}[電抗的大小]
+  在香港（$f = 50\ \mathrm{Hz}$）求 (a) $L = 0.1\ \mathrm{H}$ 的線圈；(b) $C = 10\ \mu\mathrm{F}$ 的電容的電抗。
+  若頻率提高到 $5\ \mathrm{kHz}$ 呢？
+\end{example}
+\begin{solution}
+  $\omega = 2\pi \times 50 \approx 314.2\ \si{\per\second}$。
+  (a) $\omega L \approx 314.2 \times 0.1 \approx 31.4\ \Omega$。
+  (b) $\frac{1}{\omega C} = \frac{1}{314.2 \times 10 \times 10^{-6}} \approx 318\ \Omega$。
+  頻率提高 100 倍到 $5\ \mathrm{kHz}$：線圈的電抗變成 $3140\ \Omega$（大 100 倍），電容變成 $3.18\ \Omega$（小 100 倍）。
+  所以\textbf{電感擋高頻、讓低頻通過；電容擋低頻、讓高頻通過}。音響的分頻器正是用這個性質，把高音送去高音喇叭、低音送去低音喇叭。
+\end{solution}
+
+\begin{example}[RC 串聯電路]
+  $R = 100\ \Omega$ 的電阻和 $C = 10\ \mu\mathrm{F}$ 的電容串聯，接到香港的 $220\ \mathrm{V}$、$50\ \mathrm{Hz}$ 插座。
+  求總阻抗、電流（以方均根值計）和電流與電壓的相位差。
+\end{example}
+\begin{solution}
+  \textbf{總阻抗（串聯相加）：}$Z = R + Z_C = 100 - 318.3i\ \Omega$（圖 \ref{fig:ch9-impedance}）。
+
+  \textbf{大小與相位：}$|Z| = \sqrt{100^2 + 318.3^2} \approx 333.6\ \Omega$；
+  $\arg Z = -\tan^{-1}\frac{318.3}{100} \approx -72.6^\circ$（第四象限）。
+
+  \textbf{電流：}$|\tilde{I}| = \frac{|\tilde{V}|}{|Z|}$。電壓和電流的方均根值之比也是 $|Z|$，所以 $I_{\text{rms}} = \frac{220}{333.6}\ \mathrm{A} \approx 0.66\ \mathrm{A}$。
+
+  \textbf{相位：}$\tilde{I} = \frac{\tilde{V}}{Z}$，除法時角度相減：$\arg\tilde{I} = 0 - (-72.6^\circ) = +72.6^\circ$。
+  電流比電壓\textbf{領先} $72.6^\circ$——電容主導的電路，電流走在電壓前面。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \draw[->, thick] (-0.5,0) -- (4.2,0) node[right, font=\small] {$\mathrm{Re}\,Z$（$\Omega$）};
+  \draw[->, thick] (0,-4.0) -- (0,1.0) node[above, font=\small] {$\mathrm{Im}\,Z$（$\Omega$）};
+  \draw[->, qmblue, very thick] (0,0) -- (1,0);
+  \node[font=\small, text=qmblue, anchor=south] at (0.5,0.05) {① $R = 100$};
+  \draw[->, qmteal, very thick] (1,0) -- (1,-3.183);
+  \node[font=\small, text=qmteal!80!black, anchor=west] at (1.05,-1.6) {② $Z_C = -318.3i$};
+  \draw[->, qmred, very thick] (0,0) -- (1,-3.183);
+  \node[font=\small, text=qmred, anchor=east, align=right, fill=white, inner sep=1pt] at (-0.15,-2.3) {③ $Z = 100 - 318.3i$\\$|Z| \approx 333.6$};
+  \draw[qmred] (0.7,0) arc (0:-72.56:0.7);
+  \node[font=\scriptsize, text=qmred, anchor=north west, fill=white, inner sep=1pt] at (0.3,-0.2) {$-72.6^\circ$};
+  \node[font=\scriptsize, anchor=west, text=qmgray!80!black] at (2.2,-3.6) {（比例：1 格 $= 100\ \Omega$）};
+\end{tikzpicture}
+\caption{RC 串聯電路的阻抗（$f = 50\ \mathrm{Hz}$）。① 電阻貢獻實部 $100\ \Omega$；② 電容貢獻負的虛部 $-318.3\ \Omega$；
+③ 兩者像向量一樣相加，總阻抗的大小 $333.6\ \Omega$，角度 $-72.6^\circ$。這個直角三角形稱為「阻抗三角形」。}
+\label{fig:ch9-impedance}
+\end{figure}
+
+\subsection{共振：RLC 串聯電路}
+
+把電阻、電感、電容三者串聯：
+\begin{equation}
+  Z = R + i\Big(\omega L - \frac{1}{\omega C}\Big)
+  \label{eq:ch9-rlc}
+\end{equation}
+
+\begin{symlist}
+  R & 實部：只有電阻消耗能量（變成熱）。 \\
+  \omega L - \frac{1}{\omega C} & 虛部：電感和電容的電抗\textbf{符號相反}，會互相抵消。 \\
+  |Z| & 阻抗大小 $\sqrt{R^2 + \big(\omega L - \frac{1}{\omega C}\big)^2}$。虛部為零時最小，等於 $R$。
+\end{symlist}
+
+當 $\omega L = \frac{1}{\omega C}$，即
+\begin{equation}
+  \omega_0 = \frac{1}{\sqrt{LC}}, \qquad f_0 = \frac{1}{2\pi\sqrt{LC}}
+  \label{eq:ch9-resonance}
+\end{equation}
+時，虛部消失，阻抗最小，電流最大。這稱為\kw{共振}{resonance}。
+
+\begin{symlist}
+  \omega_0,\ f_0 & 共振角頻率和共振頻率。只由 $L$ 和 $C$ 決定，和 $R$ 無關。 \\
+  \sqrt{LC} & 單位：$\sqrt{\mathrm{H} \cdot \mathrm{F}} = \mathrm{s}$（冊D 會驗證），所以 $\frac{1}{\sqrt{LC}}$ 的單位是 $\si{\per\second}$ \ensuremath{\checkmark}。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11.5cm, height=6.4cm,
+    xmin=20, xmax=100, ymin=0, ymax=26,
+    xlabel={頻率 $f$（Hz）}, ylabel={電流振幅 $\frac{V}{|Z|}$（A）},
+    xtick={20,30,40,50,60,70,80,90,100}, ytick={0,5,10,15,20,25},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot[qmblue, very thick, domain=20:100, samples=300] {220/sqrt(10^2 + (2*pi*x*0.1 - 1/(2*pi*x*0.0001))^2)};
+  \addplot[qmorange, very thick, domain=20:100, samples=300] {220/sqrt(30^2 + (2*pi*x*0.1 - 1/(2*pi*x*0.0001))^2)};
+  \draw[dashed, qmgray] (axis cs:50.33,0) -- (axis cs:50.33,22);
+  \node[font=\small, anchor=west, text=qmblue, fill=white, inner sep=1pt] at (axis cs:57,21) {① $R = 10\ \Omega$：尖銳的峰};
+  \node[font=\small, anchor=west, text=qmorange!80!black, fill=white, inner sep=1pt] at (axis cs:70,9.2) {② $R = 30\ \Omega$：矮而寬};
+  \node[font=\small, anchor=north west, fill=white, inner sep=1pt] at (axis cs:51,3.2) {③ $f_0 \approx 50.3\ \mathrm{Hz}$};
+\end{axis}
+\end{tikzpicture}
+\caption{RLC 串聯電路的共振曲線（$L = 0.1\ \mathrm{H}$、$C = 100\ \mu\mathrm{F}$，電壓振幅以 $220\ \mathrm{V}$ 計）。
+① 電阻小時，只有在共振頻率附近電流才大，峰又高又窄；② 電阻大時，峰矮而寬；③ 兩條曲線的峰都在 $f_0 = \frac{1}{2\pi\sqrt{LC}} \approx 50.3\ \mathrm{Hz}$。
+峰頂的高度是 $\frac{220}{R}$：$R = 10\ \Omega$ 時 22 A，$R = 30\ \Omega$ 時約 7.3 A。}
+\label{fig:ch9-resonance}
+\end{figure}
+
+\begin{example}[收音機的調諧]
+  收音機用一個 LC 電路「選台」：只有頻率接近 $f_0$ 的電台訊號能產生大電流。
+  若線圈的電感 $L = 10\ \mu\mathrm{H}$，要收聽頻率 $1.0\ \mathrm{MHz}$ 的中波電台，電容要調到多少？
+\end{example}
+\begin{solution}
+  由 $f_0 = \frac{1}{2\pi\sqrt{LC}}$ 解出 $C = \frac{1}{(2\pi f_0)^2 L}$：
+  \[
+    C = \frac{1}{(2\pi \times 1.0 \times 10^{6})^2 \times 10 \times 10^{-6}}\ \mathrm{F} \approx 2.5 \times 10^{-9}\ \mathrm{F} = 2.5\ \mathrm{nF}.
+  \]
+  舊式收音機的調諧旋鈕，轉動的就是一個可變電容。第 12 章會看到，機械振動（彈簧、橋樑）有完全同樣的共振數學。
+\end{solution}
+
+\begin{mathnote}[（選讀）功率：乘法的正確做法]
+  \S\ref{sec:ch9-waves} 警告過：不能把兩個相量直接相乘再取實部。交流電的\textbf{平均功率}的正確公式是
+  \[
+    \bar{P} = \frac{1}{2}\mathrm{Re}\big(\tilde{V}\,\tilde{I}^*\big) = \frac{1}{2}|\tilde{V}||\tilde{I}|\cos\varphi ,
+  \]
+  其中 $\varphi$ 是電壓和電流的相位差，$\cos\varphi$ 稱為\textbf{功率因數}。（$\frac{1}{2}$ 來自 $\cos^2$ 在一個週期內的平均值，\S\ref{sec:ch9-euler} 例題。）
+  RC 例題中，用方均根值（已含 $\frac{1}{\sqrt{2}}$）計算：$\bar{P} = 220 \times 0.66 \times \cos 72.6^\circ \approx 43\ \mathrm{W}$，
+  正好等於電阻發熱 $I_{\text{rms}}^2 R = 0.66^2 \times 100 \approx 43\ \mathrm{W}$。電容本身不消耗平均功率。跳過本框不影響後文。
+\end{mathnote}
+
+\conceptcard{阻抗}{impedance}
+{交流電路中電壓相量與電流相量之比 $Z = \frac{\tilde{V}}{\tilde{I}}$，一個複數：大小是電壓與電流振幅之比，輻角是兩者的相位差。}
+{$Z_R = R$；$50\ \mathrm{Hz}$ 時 $0.1\ \mathrm{H}$ 線圈 $Z_L \approx 31.4i\ \Omega$，$10\ \mu\mathrm{F}$ 電容 $Z_C \approx -318i\ \Omega$；
+ RC 串聯 $Z = 100 - 318i\ \Omega$。}
+{電路設計、音響分頻器、收音機調諧、電力系統的功率因數校正；醫學上的「生物電阻抗」量度身體脂肪比例。}
+{像\textbf{推鞦韆}：推的力（電壓）和鞦韆的速度（電流）不一定同步。阻抗不但告訴你「推得多用力才能動得多快」（大小），
+ 還告訴你「推的時機比鞦韆早還是晚」（相位）。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}沒有複數，交流電路的每一條方程都是微分方程，還要處理一堆 $\sin$ 和 $\cos$ 的相位；
+有了複數，它們全都變成「$\tilde{V} = Z\tilde{I}$」加上複數算術。這是十九世紀末工程師斯坦梅茨（Charles Steinmetz）等人推廣的方法，
+今天所有電機工程學生都要學。
+
+\medskip
+\textbf{接近理想的例子：}電網、音響、收音機、濾波器——只要元件是線性的（電阻、電容、電感），相量法完全精確。
+
+\textbf{不適用的例子：}含二極體、電晶體等非線性元件的電路（例如手機充電器的整流部分），不能單純用阻抗計算。
+
+\textbf{科技應用：}電力公司要求大型用戶的「功率因數」接近 1，否則要加裝電容器補償；無線充電利用兩個線圈在同一共振頻率耦合；
+MRI 的射頻線圈也要調到共振頻率。
+\end{physmeaning}
+
+\begin{simplebox}
+  交流電是不停來回的電。電阻讓電壓和電流一起走；線圈讓電壓走在前面四分之一圈；電容讓電壓落後四分之一圈。
+  「走前、落後四分之一圈」在複數裡就是乘以 $i$ 或 $-i$。於是每個元件都有一個複數「阻抗」，
+  電路計算就變成「電壓 = 阻抗 × 電流」，和中學的歐姆定律一樣。
+\end{simplebox}
+
+\begin{think}[常見誤解：「阻抗的虛部是『虛構的電阻』，不起作用。」]
+  虛部（電抗）非常真實：它決定了電流的大小。RC 例題中電阻只有 $100\ \Omega$，電流卻被限制到 0.66 A 而不是 2.2 A，
+  正是因為電容的 $-318i\ \Omega$。電抗的特別之處只是它\textbf{不消耗平均功率}：能量在電容（或電感）和電源之間來回搬動，而不是變成熱。
+\end{think}
+
+\begin{think}[常見誤解：「串聯的總阻抗大小是 $R + X$。」]
+  $|Z| = \sqrt{R^2 + X^2}$，不是 $R + X$。$100\ \Omega$ 的電阻和 $318\ \Omega$ 的電抗串聯，總阻抗是 $334\ \Omega$，不是 $418\ \Omega$——
+  因為兩者相差 $90^\circ$，要像向量一樣用畢氏定理相加（圖 \ref{fig:ch9-impedance}）。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{量子力學預告：複數波函數與 $|\psi|^2$}
+\label{sec:ch9-quantum}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  到目前為止，複數都只是「計算工具」：振動和交流電的真實量都是實數，我們最後總是取實部。
+  這一節回答一個更深的問題：\textbf{有沒有物理理論，複數不是工具，而是理論本身的一部分？}
+  答案是量子力學（冊E）。這裡只作預告，介紹你在冊E 一定會用到的三件事：複數波函數、$|\psi|^2$、干涉項。
+\end{bridge}
+
+\subsection{波函數是複數}
+
+量子力學用一個\kw{波函數}{wave function} $\psi(x,t)$ 描述一個粒子（例如電子）的狀態。和聲波、水波不同，
+$\psi$ 的值是\textbf{複數}；描述它如何隨時間改變的\textbf{薛丁格方程}，本身就含有虛數單位 $i$。
+一個動量確定、沿 $+x$ 方向運動的自由粒子，波函數是複數平面波（式 \eqref{eq:ch9-wave} 的複數形式）：
+\begin{equation}
+  \psi(x,t) = A\,\ee^{i(kx - \omega t)}
+  \label{eq:ch9-psi}
+\end{equation}
+
+\begin{symlist}
+  \psi & 希臘字母 psi，波函數，複數值。 \\
+  A & 複振幅（常數）。 \\
+  k & 波數，冊E 會看到它和粒子的動量 $p$ 成正比：$p = \hbar k$（$\hbar$ 是約化普朗克常數）。 \\
+  \omega & 角頻率，和粒子的能量 $E$ 成正比：$E = \hbar\omega$。 \\
+  \text{重點} & 這裡\textbf{沒有}「最後取實部」這一步。$\psi$ 的實部和虛部都是描述的一部分。
+\end{symlist}
+
+\subsection{我們量到的是 $|\psi|^2$}
+
+波函數本身不能直接量度。能和實驗比較的，是它的絕對值平方：
+
+\begin{keyidea}[機率密度]
+  在位置 $x$ 附近找到粒子的機率密度是
+  \begin{equation}
+    P(x,t) = |\psi(x,t)|^2 = \psi^*(x,t)\,\psi(x,t)
+    \label{eq:ch9-born}
+  \end{equation}
+  這稱為\kw{玻恩規則}{Born rule}（由玻恩在 1926 年提出）。
+\end{keyidea}
+
+\begin{symlist}
+  P(x,t) & 機率密度（一維時單位 $\si{\per\metre}$）：粒子在 $x$ 到 $x + \dd x$ 之間的機率是 $P\,\dd x$。 \\
+  \psi^* & $\psi$ 的共軛。由式 \eqref{eq:ch9-zzstar}，$\psi^*\psi$ 一定是非負實數——機率必須如此。 \\
+  |\psi|^2 & 注意不是 $\psi^2$！複數的平方 $\psi^2$ 一般是複數，不能當機率。
+\end{symlist}
+
+第 10 章的高斯積分在這裡派上用場：機率的總和必須是 1（粒子一定在某處），即 $\int_{-\infty}^{\infty}|\psi|^2\,\dd x = 1$，稱為\textbf{歸一化}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12.5cm, height=6.2cm,
+    xmin=-3.5, xmax=3.5, ymin=-1.15, ymax=1.35,
+    axis lines=middle, xlabel={$x$}, ylabel={},
+    xtick={-3,-2,-1,1,2,3}, ytick={-1,1},
+    tick label style={font=\scriptsize, fill=white, inner sep=0.5pt}, label style={font=\small},
+    clip=false]
+  \addplot[qmblue, thick, domain=-3.5:3.5, samples=300] {exp(-x^2/2)*cos(deg(5*x))};
+  \addplot[qmorange, thick, dashed, domain=-3.5:3.5, samples=300] {exp(-x^2/2)*sin(deg(5*x))};
+  \addplot[qmred, very thick, domain=-3.5:3.5, samples=200, name path=p] {exp(-x^2)};
+  \path[name path=ax] (axis cs:-3.5,0) -- (axis cs:3.5,0);
+  \addplot[qmred!12] fill between[of=p and ax];
+  \node[font=\small, text=qmblue, anchor=west, fill=white, inner sep=1pt] at (axis cs:1.9,0.75) {① $\mathrm{Re}\,\psi$};
+  \draw[->, qmblue] (axis cs:1.9,0.75) -- (axis cs:1.27,0.43);
+  \node[font=\small, text=qmorange!80!black, anchor=west, fill=white, inner sep=1pt] at (axis cs:1.9,-0.75) {② $\mathrm{Im}\,\psi$};
+  \draw[->, qmorange!80!black] (axis cs:1.9,-0.75) -- (axis cs:1.55,-0.28);
+  \node[font=\small, text=qmred, anchor=south west, fill=white, inner sep=1pt] at (axis cs:0.35,1.02) {③ $|\psi|^2 = \ee^{-x^2}$：平滑的鐘形};
+\end{axis}
+\end{tikzpicture}
+\caption{一個「波包」$\psi(x) = \ee^{-\frac{x^2}{2}}\,\ee^{5ix}$（未歸一化）。① 實部和 ② 虛部都在快速振動，而且彼此相差四分之一個波長；
+③ 但機率密度 $|\psi|^2 = \big(\ee^{-\frac{x^2}{2}}\big)^2\,\big|\ee^{5ix}\big|^2 = \ee^{-x^2}$ 完全沒有振動：
+$|\ee^{5ix}| = 1$，快速轉動的相位對機率沒有影響。機率集中在 $x = 0$ 附近——這是一個「大致在原點附近」的粒子。}
+\label{fig:ch9-wavepacket}
+\end{figure}
+
+\begin{example}[平面波的機率密度]
+  求式 \eqref{eq:ch9-psi} 的機率密度，並說明它的意思。
+\end{example}
+\begin{solution}
+  $|\psi|^2 = \psi^*\psi = A^*\ee^{-i(kx - \omega t)}\cdot A\,\ee^{i(kx - \omega t)} = |A|^2\,\ee^{0} = |A|^2$。
+  機率密度是常數：粒子在任何位置被找到的機會都一樣。一個動量完全確定的粒子，位置完全不確定——這是冊E\textbf{不確定性原理}的一個極端例子。
+
+  \textbf{對比：}如果用實數的 $A\cos(kx - \omega t)$ 當波函數，它的平方 $A^2\cos^2(kx - \omega t)$ 會有一排排隨時間移動的零點，
+  和「動量確定的粒子處處機會均等」的要求不符（其實 $\cos(kx - \omega t)$ 是向右和向左兩個平面波的疊加，並不是一個動量確定的狀態，見下面的駐波例題）。複數的 $\ee^{i(kx - \omega t)}$ 只轉相位、不改變大小，正好避免了這個問題。
+  這是量子力學「需要」複數的一個直觀理由。
+\end{solution}
+
+\subsection{整體相位看不見，相對相位看得見}
+
+把波函數乘以任何一個 $\ee^{i\alpha}$（$\alpha$ 是實常數），機率不變：$|\ee^{i\alpha}\psi|^2 = |\ee^{i\alpha}|^2|\psi|^2 = |\psi|^2$。
+所以\textbf{整體相位}沒有物理意義。但兩個波函數\textbf{疊加}時，它們之間的\textbf{相對相位}就變得很重要：
+\begin{equation}
+  |\psi_1 + \psi_2|^2 = |\psi_1|^2 + |\psi_2|^2 + 2\,\mathrm{Re}\big(\psi_1^*\psi_2\big)
+  \label{eq:ch9-interference}
+\end{equation}
+
+\begin{symlist}
+  \psi_1,\ \psi_2 & 兩個可能的「路徑」（例如穿過雙狹縫的左縫和右縫）的波函數。 \\
+  |\psi_1|^2 + |\psi_2|^2 & 「兩條路徑的機率直接相加」——古典粒子的預期。 \\
+  2\,\mathrm{Re}(\psi_1^*\psi_2) & \kw{干涉項}{interference term}。若 $\psi_1 = a\,\ee^{i\alpha}$、$\psi_2 = a\,\ee^{i\beta}$，它等於 $2a^2\cos(\beta - \alpha)$，隨相對相位在正負之間變化，形成明暗相間的干涉條紋。 \\
+  \text{推導} & $|\psi_1 + \psi_2|^2 = (\psi_1 + \psi_2)^*(\psi_1 + \psi_2)$，展開四項，$\psi_1^*\psi_2 + \psi_2^*\psi_1 = \psi_1^*\psi_2 + (\psi_1^*\psi_2)^* = 2\,\mathrm{Re}(\psi_1^*\psi_2)$（式 \eqref{eq:ch9-reim}）。
+\end{symlist}
+
+這和 \S\ref{sec:ch9-waves} 兩個喇叭的干涉是同一條數學。不同的是：這裡干涉的是\textbf{單個粒子}的機率。
+電子一顆一顆地射向雙狹縫，在屏幕上累積出干涉條紋——這是冊E 的核心實驗之一。
+
+\begin{example}[駐波的機率]
+  一個粒子的波函數是向右和向左兩個平面波的疊加：$\psi = \ee^{ikx} + \ee^{-ikx}$（略去時間因子）。求 $|\psi|^2$，並指出機率為零的位置。
+\end{example}
+\begin{solution}
+  由式 \eqref{eq:ch9-cos-exp}，$\psi = 2\cos kx$（剛好是實數）。$|\psi|^2 = 4\cos^2 kx$。
+  用式 \eqref{eq:ch9-interference} 驗算：$|\psi_1|^2 + |\psi_2|^2 = 1 + 1 = 2$；干涉項 $2\,\mathrm{Re}(\ee^{-ikx}\ee^{-ikx}) = 2\cos 2kx$；
+  總和 $2 + 2\cos 2kx = 4\cos^2 kx$ \ensuremath{\checkmark}（\S\ref{sec:ch9-euler} 的倍角公式）。
+  機率在 $\cos kx = 0$，即 $kx = \frac{\pi}{2}, \frac{3\pi}{2}, \ldots$ 處為零——這些是\textbf{節點}，粒子永遠不會在那裡被找到。
+  兩個單獨看來「處處機會均等」的波，疊加後卻產生了禁區。冊E 的「盒中粒子」就是這樣的駐波。
+\end{solution}
+
+\conceptcard{波函數與機率密度}{wave function and probability density}
+{量子力學用複數值的波函數 $\psi$ 描述粒子；在某處找到粒子的機率密度是 $|\psi|^2 = \psi^*\psi$。整體相位無法觀測，相對相位決定干涉。}
+{平面波 $A\,\ee^{i(kx - \omega t)}$ 的 $|\psi|^2 = |A|^2$ 處處相同；波包 $\ee^{-\frac{x^2}{2}}\ee^{5ix}$ 的 $|\psi|^2 = \ee^{-x^2}$ 集中在原點；
+ 駐波 $\ee^{ikx} + \ee^{-ikx}$ 的 $|\psi|^2 = 4\cos^2 kx$ 有節點。}
+{原子結構和化學鍵、半導體與電晶體、雷射、MRI、量子電腦（量子位元的狀態就是一對複數）——全部建立在這個描述之上（冊E）。}
+{像\textbf{池塘裡用同一支棒子同時拍打的兩個點}：只拍一點，水面的起伏各處差不多；兩點同時拍，水面卻出現平靜和洶湧相間的條紋——
+ 條紋的位置由兩個波源的「相位差」決定，而只有一個波源時，它的相位是看不出來的。不同的是，量子力學裡「起伏的大小」代表找到粒子的機會。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}在古典物理中，複數是方便的工具，可以「不用」；在量子力學中，它們似乎是\textbf{必要}的。
+振幅是複數、機率是振幅的絕對值平方——這條規則解釋了原子光譜、化學週期表、電子干涉等大量現象，至今沒有被任何實驗推翻。
+本章學到的共軛、絕對值、歐拉公式、相位、干涉，在冊E 會每天用到。
+
+\medskip
+\textbf{接近這個圖像的例子：}電子雙狹縫干涉、中子干涉儀、原子干涉儀（精密量度重力）。
+
+\textbf{古典的對照：}聲波和水波的振幅是實數，我們直接感覺到振幅本身；量子波的振幅永遠無法直接看到，只能看到 $|\psi|^2$ 的統計分布。
+
+\textbf{科技應用：}量子電腦利用複數振幅的干涉，讓「錯誤答案」的振幅互相抵消、「正確答案」的振幅互相加強；
+電子顯微鏡的解像力也來自電子的波動性。
+\end{physmeaning}
+
+\begin{simplebox}
+  量子力學說：粒子的狀態是一個複數波。這個波本身看不見；你看得見的是它的「大小的平方」，代表在那裡找到粒子的機會。
+  兩個波加在一起時，它們的「角度差」（相位差）決定機會是加強還是抵消——這就是量子干涉。複數在這裡不再只是計算工具，而是大自然的語言。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$|\psi|^2$ 就是 $\psi^2$。」]
+  只有 $\psi$ 是實數時才對。對平面波，$\psi^2 = A^2\ee^{2i(kx - \omega t)}$ 仍然是一個轉動的複數，不能當機率；
+  $|\psi|^2 = \psi^*\psi = |A|^2$ 才是。記住：絕對值的平方要乘\textbf{共軛}。
+\end{think}
+
+\begin{think}[常見誤解：「波函數的實部是『真實』的部分，虛部是『想像』的部分。」]
+  兩者地位完全對等。把 $\psi$ 乘以 $i$（整體相位轉 $90^\circ$），實部和虛部就互換，但物理完全不變。
+  「實」與「虛」只是複數平面上兩個方向的名字（\S\ref{sec:ch9-why} 的常見誤解）。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section*{本章小結}
+\addcontentsline{toc}{section}{本章小結}\markright{本章小結}
+% ------------------------------------------------------------
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+節 & 核心概念 & 關鍵式子／規則 \\
+\midrule
+\S11.1 為什麼需要 $i$ & 三次方程的公式逼使我們使用 $\sqrt{-1}$；$i$ 由 $i^2 = -1$ 定義 & $i^2 = -1$；$\sqrt{-a} = i\sqrt{a}$（$a > 0$） \\
+\S11.2 代數運算 & 按普通代數計算，$i^2$ 換成 $-1$；共軛把虛部變號；除法乘共軛 & $z z^* = a^2 + b^2$；$\mathrm{Re}\,z = \frac{z + z^*}{2}$ \\
+\S11.3 複數平面 & 複數是平面上的點／箭頭；加法是向量相加；絕對值是長度 & $|z| = \sqrt{a^2 + b^2} = \sqrt{z z^*}$；$|z - w|$ 是距離 \\
+\S11.4 極式 & 乘法：長度相乘、角度相加；乘 $i$ 即轉 $90^\circ$ & $z = r(\cos\theta + i\sin\theta)$；$\arg$ 要看象限 \\
+\S11.5 歐拉公式 & 由泰勒級數證明；指數與旋轉統一 & $\ee^{i\theta} = \cos\theta + i\sin\theta$；$\ee^{i\pi} + 1 = 0$ \\
+\S11.6 次方與開方 & 次方轉 $n$ 倍；$n$ 次方根有 $n$ 個，組成正 $n$ 邊形 & $(\ee^{i\theta})^n = \ee^{in\theta}$；$z_k = \rho^{\frac{1}{n}}\ee^{i\frac{\varphi + 2\pi k}{n}}$ \\
+\S11.7 振動與波 & 振動是旋轉的影子；相量；線性運算可先用複數算、最後取實部 & $x = \mathrm{Re}\big(\tilde{A}\,\ee^{i\omega t}\big)$；$\frac{\dd}{\dd t} \to i\omega$ \\
+\S11.8 交流電 & 阻抗是複數；共振時電抗抵消 & $\tilde{V} = Z\tilde{I}$；$Z_L = i\omega L$；$\omega_0 = \frac{1}{\sqrt{LC}}$ \\
+\S11.9 量子預告 & 波函數是複數；量到的是 $|\psi|^2$；相對相位產生干涉 & $P = \psi^*\psi$；干涉項 $2\,\mathrm{Re}(\psi_1^*\psi_2)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{重要公式}
+\addcontentsline{toc}{section}{重要公式}\markright{重要公式}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+名稱 & 公式 & 備註 \\
+\midrule
+乘法 & $(a + bi)(c + di) = (ac - bd) + (ad + bc)i$ & \\
+除法 & $\frac{a + bi}{c + di} = \frac{(a + bi)(c - di)}{c^2 + d^2}$ & 乘分母的共軛 \\
+絕對值 & $|z|^2 = z z^* = a^2 + b^2$ & $|z_1 z_2| = |z_1||z_2|$ \\
+極式、指數形式 & $z = r(\cos\theta + i\sin\theta) = r\,\ee^{i\theta}$ & $r = |z|$，$\theta = \arg z$ \\
+歐拉公式 & $\ee^{i\theta} = \cos\theta + i\sin\theta$ & $\theta$ 用弧度 \\
+$\cos$、$\sin$ 的指數形式 & $\cos\theta = \frac{\ee^{i\theta} + \ee^{-i\theta}}{2}$，$\sin\theta = \frac{\ee^{i\theta} - \ee^{-i\theta}}{2i}$ & \\
+棣美弗定理 & $(\cos\theta + i\sin\theta)^n = \cos n\theta + i\sin n\theta$ & \\
+單位根 & $\ee^{\frac{2\pi i k}{n}}$，$k = 0, \ldots, n - 1$ & 和為 0（$n \ge 2$） \\
+阻抗 & $Z_R = R$，$Z_L = i\omega L$，$Z_C = \frac{1}{i\omega C}$ & 串聯相加 \\
+共振頻率 & $f_0 = \frac{1}{2\pi\sqrt{LC}}$ & \\
+拍頻 & $f_{\text{拍}} = |f_1 - f_2|$ & \\
+\midrule
+特殊值 & $\ee^{i\frac{\pi}{2}} = i$，$\ee^{i\pi} = -1$，$\ee^{2\pi i} = 1$，$i^i = \ee^{-\frac{\pi}{2}} \approx 0.208$ & \\
+香港／台灣市電 & $220\ \mathrm{V}$、$50\ \mathrm{Hz}$／$110\ \mathrm{V}$、$60\ \mathrm{Hz}$ & 峰值 $= \sqrt{2} \times$ 方均根值 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section*{中英關鍵字}
+\addcontentsline{toc}{section}{中英關鍵字}\markright{中英關鍵字}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l @{\qquad} l l@{}}
+\toprule
+中文 & English & 中文 & English \\
+\midrule
+虛數單位 & imaginary unit & 指數形式 & exponential form \\
+純虛數 & pure imaginary & 歐拉恆等式 & Euler's identity \\
+複數 & complex number & 棣美弗定理 & de Moivre's theorem \\
+實部 & real part & 單位根 & roots of unity \\
+虛部 & imaginary part & 簡諧振動 & simple harmonic motion \\
+共軛複數 & complex conjugate & 相位 & phase \\
+複數平面 & complex plane & 相量 & phasor \\
+阿岡圖 & Argand diagram & 拍頻 & beat frequency \\
+實軸 & real axis & 波數 & wave number \\
+模 & modulus & 平面波 & plane wave \\
+三角不等式 & triangle inequality & 交流電 & alternating current \\
+極式 & polar form & 阻抗 & impedance \\
+直角式 & rectangular form & 共振 & resonance \\
+輻角 & argument & 三相電 & three-phase power \\
+歐拉公式 & Euler's formula & 波函數 & wave function \\
+玻恩規則 & Born rule & 干涉項 & interference term \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題}
+\addcontentsline{toc}{section}{習題}\markright{習題}
+% ------------------------------------------------------------
+
+\textbf{基礎題}
+\begin{enumerate}[label=\textbf{11.\arabic*}]
+  \item 設 $z = 2 - 3i$，$w = 4 + i$。求 $z + w$、$zw$、$\frac{z}{w}$、$|z|$、$z^*$。
+  \item 求 (a) $i^{2026}$；(b) $\frac{1}{i}$；(c) $i^{-3}$。
+  \item 解方程 $z^2 - 4z + 13 = 0$，並驗算。兩個根有什麼關係？
+  \item (a) 把 $-\sqrt{3} + i$ 和 $-2i$ 寫成極式（指數形式）。(b) 把 $3\,\ee^{i\frac{2\pi}{3}}$ 寫成直角式。
+  \item 用 $|z|^2 = z z^*$ 和共軛的換號原則，證明 $|z_1 z_2| = |z_1|\,|z_2|$。
+\end{enumerate}
+
+\textbf{進階題}
+\begin{enumerate}[label=\textbf{11.\arabic*}, resume]
+  \item 用指數形式計算 $(\sqrt{3} + i)^6$。
+  \item 求 $i$ 的三個立方根，並畫在複數平面上。
+  \item 由 $\ee^{i(a + b)} = \ee^{ia}\,\ee^{ib}$ 出發，推導 $\cos(a + b)$ 和 $\sin(a + b)$ 的和角公式。
+  \item 用相量法把 $4\cos\omega t - 3\sin\omega t$ 寫成 $A\cos(\omega t + \phi)$。
+  \item 求所有滿足 $\ee^{z} = -1$ 的複數 $z$。（提示：設 $z = x + iy$，比較絕對值和輻角。）
+\end{enumerate}
+
+\textbf{物理應用題}
+\begin{enumerate}[label=\textbf{11.\arabic*}, resume]
+  \item $R = 30\ \Omega$ 的電阻和 $L = 0.1\ \mathrm{H}$ 的線圈串聯，接到香港的 $220\ \mathrm{V}$、$50\ \mathrm{Hz}$ 電源。求阻抗、電流（方均根值）及電流與電壓的相位關係。
+  \item 一個 RLC 串聯電路的電感是 $0.1\ \mathrm{H}$。要讓它在 $50\ \mathrm{Hz}$ 共振，電容應是多少？
+  \item 結他的兩條弦同時彈奏，一條 $196\ \mathrm{Hz}$，另一條略為走音，是 $199\ \mathrm{Hz}$。聽到的拍頻是多少？相鄰兩次最響相隔多久？
+  \item 三相電的三個電壓相量是 $V_0$、$V_0\,\ee^{i\frac{2\pi}{3}}$、$V_0\,\ee^{i\frac{4\pi}{3}}$。把後兩個寫成直角式，直接驗證三者之和為零，並說明它的實際意義。
+  \item 兩個同頻率、同振幅 $A$ 的光波在屏幕上某點相遇，相位差 $\frac{\pi}{3}$。求合振幅。若光的強度正比於振幅的平方，該點的強度是單一光波的多少倍？
+\end{enumerate}
+
+\textbf{思考題}
+\begin{enumerate}[label=\textbf{11.\arabic*}, resume]
+  \item 用「乘法 = 旋轉」的圖像，向一位初中生解釋為什麼「負負得正」。
+  \item 證明不能規定 $i > 0$，也不能規定 $i < 0$（即複數無法和乘法相容地排大小）。
+  \item 量子力學為什麼用 $|\psi|^2$ 而不是 $\psi^2$ 表示機率？為什麼把波函數乘以 $\ee^{i\alpha}$ 不改變任何可以量度的結果，但兩個波函數之間的相位差卻可以量度？
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題詳解}
+\addcontentsline{toc}{section}{習題詳解}\markright{習題詳解}
+% ------------------------------------------------------------
+
+\begin{solbox}{11.1}{複數的四則運算}
+\textbf{題目：}設 $z = 2 - 3i$，$w = 4 + i$。求 $z + w$、$zw$、$\frac{z}{w}$、$|z|$、$z^*$。
+\sollabel{思路}考的是 \S\ref{sec:ch9-algebra} 和 \S\ref{sec:ch9-plane} 的基本規則：
+加法是實部加實部、虛部加虛部（式 \eqref{eq:ch9-add}）；乘法按普通代數展開，再把 $i^2$ 換成 $-1$（式 \eqref{eq:ch9-mult}）；
+除法要把分子和分母同乘分母的共軛，令分母變成實數（式 \eqref{eq:ch9-div}）；絕對值是複數平面上點到原點的距離（式 \eqref{eq:ch9-abs}）；
+共軛是把虛部變號（式 \eqref{eq:ch9-conj}）。
+\sollabel{步驟}
+\textbf{(1) 加法。}$z + w = (2 + 4) + (-3 + 1)i = 6 - 2i$。
+
+\textbf{(2) 乘法。}逐項展開（四項）：
+\[
+  (2 - 3i)(4 + i) = 2 \cdot 4 + 2 \cdot i - 3i \cdot 4 - 3i \cdot i = 8 + 2i - 12i - 3i^2 .
+\]
+因為 $i^2 = -1$，$-3i^2 = +3$，所以 $zw = (8 + 3) + (2 - 12)i = 11 - 10i$。
+
+\textbf{(3) 除法。}$w$ 的共軛是 $w^* = 4 - i$，而 $w w^* = 4^2 + 1^2 = 17$ 是實數。分子分母同乘 $4 - i$：
+\[
+  \frac{z}{w} = \frac{(2 - 3i)(4 - i)}{(4 + i)(4 - i)} = \frac{8 - 2i - 12i + 3i^2}{17} = \frac{8 - 3 - 14i}{17} = \frac{5 - 14i}{17}.
+\]
+\textbf{(4) 絕對值。}$|z| = \sqrt{2^2 + (-3)^2} = \sqrt{13} \approx 3.61$。
+
+\textbf{(5) 共軛。}虛部變號：$z^* = 2 + 3i$。
+\sollabel{答案}$z + w = 6 - 2i$；$zw = 11 - 10i$；$\frac{z}{w} = \frac{5}{17} - \frac{14}{17}i \approx 0.294 - 0.824i$；$|z| = \sqrt{13} \approx 3.61$；$z^* = 2 + 3i$。
+\sollabel{檢查與意義}用除法的答案乘回 $w$：$\frac{(5 - 14i)(4 + i)}{17} = \frac{20 + 5i - 56i - 14i^2}{17} = \frac{34 - 51i}{17} = 2 - 3i = z$ \ensuremath{\checkmark}。
+也可以用「長度」檢查乘法：$|zw| = \sqrt{121 + 100} = \sqrt{221}$，而 $|z|\,|w| = \sqrt{13}\sqrt{17} = \sqrt{221}$ \ensuremath{\checkmark}（乘法時長度相乘，\S\ref{sec:ch9-polar}）。
+這些運算就是以後處理交流電阻抗和量子波函數時每天要做的「算術」。
+\sollabel{常見錯誤}
+① 乘法時把 $-3i^2$ 當成 $-3$（忘了 $i^2 = -1$ 會令符號翻轉）；
+② 除法時只把分子乘以 $4 - i$ 而分母不乘，或直接把實部除實部、虛部除虛部，寫成 $\frac{2}{4} - \frac{3}{1}i$——這是錯的，除法不能逐項進行；
+③ 把 $|z|$ 寫成 $\sqrt{2^2 - 3^2}$ 或 $2 + 3$：絕對值是平方和再開方，負號在平方後消失。
+\end{solbox}
+
+\begin{solbox}{11.2}{$i$ 的次方}
+\textbf{題目：}求 (a) $i^{2026}$；(b) $\frac{1}{i}$；(c) $i^{-3}$。
+\sollabel{思路}$i$ 的次方以 4 為週期循環：$i^1 = i$、$i^2 = -1$、$i^3 = -i$、$i^4 = 1$，然後重複。
+在複數平面上，每乘一次 $i$ 就是逆時針轉 $90^\circ$，轉 4 次回到原位（\S\ref{sec:ch9-polar}）。所以只要看次方除以 4 的餘數。
+\sollabel{步驟}
+(a) $2026 = 4 \times 506 + 2$，所以 $i^{2026} = (i^4)^{506} \cdot i^2 = 1^{506} \cdot (-1) = -1$。
+
+(b) 分子分母同乘 $i$：$\frac{1}{i} = \frac{i}{i \cdot i} = \frac{i}{-1} = -i$。
+（或者：$i \cdot (-i) = -i^2 = 1$，所以 $i$ 的倒數是 $-i$。）
+
+(c) $i^{-3} = \frac{1}{i^3} = \frac{1}{-i} = -\frac{1}{i} = -(-i) = i$。
+另一個方法：負次方也可以加 4 而不改變值，$i^{-3} = i^{-3} \cdot i^4 = i^{1} = i$。
+\sollabel{答案}(a) $-1$；(b) $-i$；(c) $i$。
+\sollabel{檢查與意義}(c) 驗算：$i^{-3} \cdot i^{3} = i \cdot (-i) = -i^2 = 1$ \ensuremath{\checkmark}。
+幾何意義：$\frac{1}{i}$ 是「轉 $-90^\circ$」（順時針），所以得 $-i$；$i^{-3}$ 是順時針轉 $270^\circ$，等於逆時針轉 $90^\circ$，得 $i$。
+「次方以 4 為週期」正是振動的週期性的最簡單例子：$\ee^{i\frac{\pi}{2}n}$ 每 4 步轉一圈。
+\sollabel{常見錯誤}
+① 看 2026 除以 4 的\textbf{商}而不是\textbf{餘數}；
+② 以為 $\frac{1}{i} = i$（和 $\frac{1}{1} = 1$ 混淆），其實 $i \cdot i = -1 \ne 1$；
+③ 把 $i^{-3}$ 當成 $-i^3$（負次方是倒數，不是加負號）。
+\end{solbox}
+
+\begin{solbox}{11.3}{有複數根的二次方程}
+\textbf{題目：}解方程 $z^2 - 4z + 13 = 0$，並驗算。兩個根有什麼關係？
+\sollabel{思路}二次方程公式
+\[
+  z = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+\]
+對複數同樣適用。判別式 $b^2 - 4ac$ 若是負數，就用 $\sqrt{-a} = i\sqrt{a}$（式 \eqref{eq:ch9-i} 之後的規則）寫出平方根。
+\sollabel{步驟}
+這裡 $a = 1$、$b = -4$、$c = 13$。判別式 $b^2 - 4ac = 16 - 52 = -36$。
+
+$\sqrt{-36} = i\sqrt{36} = 6i$。代入公式：
+\[
+  z = \frac{4 \pm 6i}{2} = 2 \pm 3i .
+\]
+\textbf{驗算 $z = 2 + 3i$：}$z^2 = 4 + 12i + 9i^2 = -5 + 12i$；$-4z = -8 - 12i$；
+$z^2 - 4z + 13 = (-5 - 8 + 13) + (12 - 12)i = 0$ \ensuremath{\checkmark}。
+\textbf{驗算 $z = 2 - 3i$：}$z^2 = 4 - 12i + 9i^2 = -5 - 12i$；$-4z = -8 + 12i$；和 $13$ 相加得 $0$ \ensuremath{\checkmark}。
+\sollabel{答案}$z = 2 + 3i$ 和 $z = 2 - 3i$，兩根互為共軛複數。
+\sollabel{檢查與意義}另一種檢查：兩根之和 $= 4 = -\frac{b}{a}$，兩根之積 $= (2 + 3i)(2 - 3i) = 4 + 9 = 13 = \frac{c}{a}$ \ensuremath{\checkmark}（韋達定理）。
+為什麼互為共軛？方程的係數都是實數，對整條方程取共軛，方程不變，所以若 $z$ 是根，$z^*$ 也必定是根——實係數方程的複數根總是成對出現。
+物理上，第 12 章的振動方程 $\ddot{x} + 2\gamma\dot{x} + \omega_0^2 x = 0$ 的特徵方程 $r^2 + 2\gamma r + \omega_0^2 = 0$ 正是這種形式：根的虛部 $\pm 3$ 對應振動的角頻率，實部對應振幅增長或衰減的快慢。這裡實部 $+2$ 是正數，對應 $\gamma = -2$，振幅會\textbf{增長}；真實的阻尼（$\gamma > 0$）給出負實部，例如 $r^2 + 4r + 13 = 0$ 的根 $-2 \pm 3i$ 描述衰減的振動。
+\sollabel{常見錯誤}
+① 看到判別式是負數就寫「無解」——在實數中無解，在複數中有兩個解；
+② 把 $\sqrt{-36}$ 寫成 $-6$；
+③ 忘了公式分子的 $4$ 也要除以 $2$，寫成 $4 \pm 3i$。
+\end{solbox}
+
+\begin{solbox}{11.4}{直角式與極式互換}
+\textbf{題目：}(a) 把 $-\sqrt{3} + i$ 和 $-2i$ 寫成極式（指數形式）。(b) 把 $3\,\ee^{i\frac{2\pi}{3}}$ 寫成直角式。
+\sollabel{思路}直角式 \ensuremath{\rightarrow} 極式：$r = \sqrt{a^2 + b^2}$，角度 $\theta$ 要\textbf{先畫點看象限}，再定角度（\S\ref{sec:ch9-polar}）。
+極式 \ensuremath{\rightarrow} 直角式：用歐拉公式 $r\,\ee^{i\theta} = r\cos\theta + ir\sin\theta$（式 \eqref{eq:ch9-euler}）。
+\sollabel{步驟}
+(a) \textbf{$-\sqrt{3} + i$：}$r = \sqrt{3 + 1} = 2$。實部負、虛部正，點在\textbf{第二象限}。
+參考角 $\tan^{-1}\frac{1}{\sqrt{3}} = \frac{\pi}{6}$（$30^\circ$），第二象限的角是 $\pi - \frac{\pi}{6} = \frac{5\pi}{6}$（$150^\circ$）。
+所以 $-\sqrt{3} + i = 2\,\ee^{i\frac{5\pi}{6}}$。
+
+\textbf{$-2i$：}點在負虛軸上，離原點 2，方向是 $-90^\circ$（或 $270^\circ$）。所以 $-2i = 2\,\ee^{-i\frac{\pi}{2}}$（等價於 $2\,\ee^{i\frac{3\pi}{2}}$）。
+
+(b) $3\,\ee^{i\frac{2\pi}{3}} = 3\cos\frac{2\pi}{3} + 3i\sin\frac{2\pi}{3} = 3\left(-\frac{1}{2}\right) + 3i\cdot\frac{\sqrt{3}}{2} = -\frac{3}{2} + \frac{3\sqrt{3}}{2}i$。
+\sollabel{答案}(a) $2\,\ee^{i\frac{5\pi}{6}}$；$2\,\ee^{-i\frac{\pi}{2}}$。(b) $-\frac{3}{2} + \frac{3\sqrt{3}}{2}i \approx -1.5 + 2.60i$。
+\sollabel{檢查與意義}把 (a) 的答案轉回直角式：$2\cos 150^\circ = -\sqrt{3}$、$2\sin 150^\circ = 1$ \ensuremath{\checkmark}。
+(b) 的長度：$\sqrt{2.25 + 6.75} = 3$ \ensuremath{\checkmark}。兩種寫法各有用途：加減用直角式方便，乘除和次方用極式方便（長度相乘、角度相加）。
+\sollabel{常見錯誤}
+計算機直接按 $\tan^{-1}\frac{1}{-\sqrt{3}}$ 得到 $-30^\circ$，那是第四象限的點 $\sqrt{3} - i$，和原來的點方向相反。
+$\tan^{-1}$ 只給出 $-90^\circ$ 到 $90^\circ$ 的角，實部為負時一定要加減 $180^\circ$。
+\end{solbox}
+
+\begin{solbox}{11.5}{證明 $|z_1 z_2| = |z_1|\,|z_2|$}
+\textbf{題目：}用 $|z|^2 = z z^*$ 和共軛的換號原則，證明 $|z_1 z_2| = |z_1|\,|z_2|$。
+\sollabel{思路}直接展開 $(a + bi)(c + di)$ 再算長度也可以，但很繁。
+題目提示兩個工具：① $|z|^2 = zz^*$（式 \eqref{eq:ch9-zzstar}）；② 乘積的共軛等於共軛的乘積，$(z_1 z_2)^* = z_1^* z_2^*$
+（「換號原則」：把所有 $i$ 換成 $-i$，算式的結構不變）。
+\sollabel{步驟}
+\textbf{第一步：}對乘積 $z_1 z_2$ 用 $|z|^2 = zz^*$：
+$|z_1 z_2|^2 = (z_1 z_2)(z_1 z_2)^*$。
+
+\textbf{第二步：}用換號原則：$(z_1 z_2)^* = z_1^* z_2^*$，所以
+$|z_1 z_2|^2 = z_1 z_2 z_1^* z_2^*$。
+
+\textbf{第三步：}複數乘法可以交換次序，重新分組：
+$|z_1 z_2|^2 = (z_1 z_1^*)(z_2 z_2^*) = |z_1|^2\,|z_2|^2$。
+
+\textbf{第四步：}兩邊都是非負實數（絕對值是長度），可以開平方而不必擔心正負號：
+$|z_1 z_2| = |z_1|\,|z_2|$。 \hfill $\blacksquare$
+\sollabel{答案}得證：乘積的絕對值等於絕對值的乘積。
+\sollabel{檢查與意義}用習題 11.1 的數字：$|zw| = |11 - 10i| = \sqrt{221} \approx 14.87$，$|z|\,|w| = \sqrt{13}\sqrt{17} = \sqrt{221}$ \ensuremath{\checkmark}。
+這是「乘法 ＝ 伸縮 ＋ 旋轉」中「伸縮」那一半的證明：長度相乘。
+在量子力學中，它保證了 $|\ee^{i\alpha}\psi| = |\psi|$，即乘上一個相位因子不改變機率（9.18）。
+\sollabel{常見錯誤}
+① 以為 $|z|^2 = z^2$——對複數不成立，例如 $i^2 = -1$ 但 $|i|^2 = 1$；
+② 最後開平方時沒有說明兩邊非負，這一步在嚴格的證明中必須交代；
+③ 誤以為 $|z_1 + z_2| = |z_1| + |z_2|$ 也成立——加法只有三角不等式 $|z_1 + z_2| \le |z_1| + |z_2|$。
+\end{solbox}
+
+\begin{solbox}{11.6}{用指數形式計算高次方}
+\textbf{題目：}用指數形式計算 $(\sqrt{3} + i)^6$。
+\sollabel{思路}直接展開六次方要用二項式定理，有七項，很容易算錯。
+改用極式：$(r\,\ee^{i\theta})^n = r^n\,\ee^{in\theta}$（棣美弗定理，式 \eqref{eq:ch9-demoivre}）——長度取 $n$ 次方，角度乘以 $n$。
+\sollabel{步驟}
+\textbf{第一步：化成極式。}$r = \sqrt{3 + 1} = 2$；點在第一象限，$\tan\theta = \frac{1}{\sqrt{3}}$，$\theta = \frac{\pi}{6}$（$30^\circ$）。
+所以 $\sqrt{3} + i = 2\,\ee^{i\frac{\pi}{6}}$。
+
+\textbf{第二步：取六次方。}$\left(2\,\ee^{i\frac{\pi}{6}}\right)^6 = 2^6\,\ee^{i\frac{6\pi}{6}} = 64\,\ee^{i\pi}$。
+
+\textbf{第三步：化回直角式。}$\ee^{i\pi} = \cos\pi + i\sin\pi = -1$，所以結果是 $-64$。
+\sollabel{答案}$(\sqrt{3} + i)^6 = -64$。
+\sollabel{檢查與意義}分兩步驗算：$(\sqrt{3} + i)^2 = 3 + 2\sqrt{3}i - 1 = 2 + 2\sqrt{3}i$；
+$(2 + 2\sqrt{3}i)^3$：先平方 $= 4 + 8\sqrt{3}i - 12 = -8 + 8\sqrt{3}i$，再乘 $(2 + 2\sqrt{3}i)$：$-16 - 16\sqrt{3}i + 16\sqrt{3}i + 16 \cdot 3\, i^2 = -16 - 48 = -64$ \ensuremath{\checkmark}。
+幾何上，每乘一次轉 $30^\circ$，六次共轉 $180^\circ$，落在負實軸上；長度 $2^6 = 64$。一個「帶虛部」的數，六次方後竟變成純實數，就是因為轉角剛好湊成半圈。
+\sollabel{常見錯誤}
+① 角度乘了 6 但長度忘了取 6 次方（寫成 $2\,\ee^{i\pi} = -2$）；
+② 把長度寫成 $\sqrt{3} + 1$ 而不是 $\sqrt{3 + 1}$。
+\end{solbox}
+
+\begin{solbox}{11.7}{$i$ 的立方根}
+\textbf{題目：}求 $i$ 的三個立方根，並畫在複數平面上。
+\sollabel{思路}$n$ 次方根公式（式 \eqref{eq:ch9-nroots}）：若 $w = \rho\,\ee^{i\varphi}$，則 $z_k = \rho^{\frac{1}{n}}\,\ee^{i\frac{\varphi + 2\pi k}{n}}$，$k = 0, 1, \ldots, n - 1$。
+關鍵是角度 $\varphi$ 可以加上 $2\pi$ 的任何整數倍而不改變 $w$，除以 $n$ 後卻得到不同的角——所以有 $n$ 個根。
+\sollabel{步驟}
+\textbf{第一步：}$i = 1 \cdot \ee^{i\frac{\pi}{2}}$，即 $\rho = 1$、$\varphi = \frac{\pi}{2}$。長度的立方根 $1^{\frac{1}{3}} = 1$。
+
+\textbf{第二步：}三個角度
+\[
+  \theta_k = \frac{\dfrac{\pi}{2} + 2\pi k}{3}:
+\]
+$k = 0$：$\frac{\pi}{6}$（$30^\circ$）；$k = 1$：$\frac{5\pi}{6}$（$150^\circ$）；$k = 2$：$\frac{3\pi}{2}$（$270^\circ$）。
+
+\textbf{第三步：化成直角式。}
+$\ee^{i\frac{\pi}{6}} = \frac{\sqrt{3}}{2} + \frac{1}{2}i$；
+$\ee^{i\frac{5\pi}{6}} = -\frac{\sqrt{3}}{2} + \frac{1}{2}i$；
+$\ee^{i\frac{3\pi}{2}} = -i$。
+
+\textbf{第四步：畫圖。}三點都在單位圓上，角度相差 $120^\circ$，連起來是一個正三角形，其中一個頂點在 $-i$（正下方）。
+\sollabel{答案}$\frac{\sqrt{3}}{2} + \frac{1}{2}i$、$-\frac{\sqrt{3}}{2} + \frac{1}{2}i$、$-i$。
+\sollabel{檢查與意義}$(-i)^3 = -i^3 = -(-i) = i$ \ensuremath{\checkmark}；$\left(\ee^{i\frac{\pi}{6}}\right)^3 = \ee^{i\frac{\pi}{2}} = i$ \ensuremath{\checkmark}；$\left(\ee^{i\frac{5\pi}{6}}\right)^3 = \ee^{i\frac{5\pi}{2}} = \ee^{i\frac{\pi}{2}} = i$ \ensuremath{\checkmark}。
+三根之和為 $0$（實部 $\frac{\sqrt{3}}{2} - \frac{\sqrt{3}}{2} + 0 = 0$，虛部 $\frac{1}{2} + \frac{1}{2} - 1 = 0$），正三角形的「重心」在原點——和三相電（9.14）是同一個幾何事實。
+\sollabel{常見錯誤}
+① 只找到一個根（$\ee^{i\frac{\pi}{6}}$），忘了加 $2\pi k$；
+② 把 $k$ 取到 $3$，得到 $\frac{13\pi}{6}$，其實和 $k = 0$ 是同一個點——$k$ 只需取 $0$ 到 $n - 1$。
+\end{solbox}
+
+\begin{solbox}{11.8}{由歐拉公式推導和角公式}
+\textbf{題目：}由 $\ee^{i(a + b)} = \ee^{ia}\,\ee^{ib}$ 出發，推導 $\cos(a + b)$ 和 $\sin(a + b)$ 的和角公式。
+\sollabel{思路}同一個複數用兩種方法寫出來，實部必須相等、虛部也必須相等（兩個複數相等 $\iff$ 實部和虛部分別相等）。
+一條複數等式因此給出兩條實數等式。
+\sollabel{步驟}
+\textbf{左邊}用歐拉公式（式 \eqref{eq:ch9-euler}），把 $\theta = a + b$ 代入：
+$\ee^{i(a + b)} = \cos(a + b) + i\sin(a + b)$。
+
+\textbf{右邊}兩個因子分別用歐拉公式，再展開：
+\[
+  (\cos a + i\sin a)(\cos b + i\sin b) = \cos a\cos b + i\cos a\sin b + i\sin a\cos b + i^2\sin a\sin b .
+\]
+把 $i^2 = -1$ 代入，並把實部和虛部分組：
+\[
+  = (\cos a\cos b - \sin a\sin b) + i(\sin a\cos b + \cos a\sin b).
+\]
+\textbf{比較}兩邊的實部和虛部（$a$、$b$ 是實數，所以 $\cos$、$\sin$ 都是實數，分組是正確的）：
+\[
+  \cos(a + b) = \cos a\cos b - \sin a\sin b, \qquad \sin(a + b) = \sin a\cos b + \cos a\sin b .
+\]
+\sollabel{答案}上面兩條就是和角公式。
+\sollabel{檢查與意義}代入 $a = b = \frac{\pi}{4}$：$\cos\frac{\pi}{2} = \frac{1}{2} - \frac{1}{2} = 0$ \ensuremath{\checkmark}，$\sin\frac{\pi}{2} = \frac{1}{2} + \frac{1}{2} = 1$ \ensuremath{\checkmark}。
+第 2 章要用幾何圖證明的和角公式，在這裡兩行就出來，而且兩條同時出來。
+這顯示了複數的威力：「旋轉 $a$ 再旋轉 $b$ ＝ 旋轉 $a + b$」這個簡單的事實，就包含了全部和角公式。
+\sollabel{常見錯誤}
+① 展開時漏了交叉項，或忘了 $i^2 = -1$，得到 $\cos a\cos b + \sin a\sin b$（符號錯）；
+② 在 $a$、$b$ 是複數的情況下仍然「比較實部虛部」——那時 $\cos a$ 本身可能是複數，這一步就不成立。
+\end{solbox}
+
+\begin{solbox}{11.9}{用相量合併兩個振動}
+\textbf{題目：}用相量法把 $4\cos\omega t - 3\sin\omega t$ 寫成 $A\cos(\omega t + \phi)$。
+\sollabel{思路}同頻率的振動相加，只需要把相量（複振幅，式 \eqref{eq:ch9-phasor}）相加：$A\cos(\omega t + \phi) = \mathrm{Re}\left(A\,\ee^{i\phi}\ee^{i\omega t}\right)$，相量是 $A\,\ee^{i\phi}$。
+所以先把每一項寫成「$\cos$ 的形式」，讀出它的相量，再相加。
+\sollabel{步驟}
+\textbf{第一步：}$4\cos\omega t$ 的振幅 4、相位 0，相量是 $4$。
+
+\textbf{第二步：}$-\sin\omega t = \cos\left(\omega t + \frac{\pi}{2}\right)$（$\cos$ 向左移 $90^\circ$ 就是 $-\sin$），
+所以 $-3\sin\omega t = 3\cos\left(\omega t + \frac{\pi}{2}\right)$，相量 $3\,\ee^{i\frac{\pi}{2}} = 3i$。
+
+\textbf{第三步：}合相量 $4 + 3i$。長度 $A = \sqrt{16 + 9} = 5$；在第一象限，$\phi = \tan^{-1}\frac{3}{4} \approx 0.6435\ \mathrm{rad} \approx 36.9^\circ$。
+
+\textbf{第四步：}取實部：$\mathrm{Re}\left(5\,\ee^{i0.6435}\ee^{i\omega t}\right) = 5\cos(\omega t + 0.6435)$。
+\sollabel{答案}$4\cos\omega t - 3\sin\omega t = 5\cos(\omega t + 0.644)$，其中 $\phi = \tan^{-1}\frac{3}{4} \approx 0.644\ \mathrm{rad}$（$36.9^\circ$）。
+\sollabel{檢查與意義}$t = 0$：左邊 $= 4$，右邊 $= 5\cos 36.9^\circ = 5 \times 0.8 = 4$ \ensuremath{\checkmark}。
+再比較 $t = 0$ 時的導數：左邊 $-3\omega$，右邊 $-5\omega\sin 36.9^\circ = -5\omega \times 0.6 = -3\omega$ \ensuremath{\checkmark}。
+振幅是 $5$ 而不是 $4 + 3 = 7$：兩個振動相差 $90^\circ$，峰值不在同一時刻，所以要像向量一樣用畢氏定理相加。
+這正是交流電路中「電阻上的電壓」和「電感上的電壓」相加的方法（\S\ref{sec:ch9-ac}）。
+\sollabel{常見錯誤}
+① 把 $-3\sin\omega t$ 的相量寫成 $-3i$（相位錯了 $180^\circ$），得到 $\phi = -36.9^\circ$；
+② 直接把振幅相加得 $7$ 或相減得 $1$。
+\end{solbox}
+
+\begin{solbox}{11.10}{解 $\ee^{z} = -1$}
+\textbf{題目：}求所有滿足 $\ee^{z} = -1$ 的複數 $z$。
+\sollabel{思路}設 $z = x + iy$，則 $\ee^{z} = \ee^{x}\,\ee^{iy}$：$\ee^{x}$ 是\textbf{長度}（正實數），$\ee^{iy}$ 是\textbf{方向}（單位圓上的點）。
+兩個複數相等，要長度相等\textbf{而且}方向相等（方向可以差 $2\pi$ 的整數倍）。
+\sollabel{步驟}
+\textbf{第一步：長度。}$|-1| = 1$，所以 $\ee^{x} = 1$，即 $x = \ln 1 = 0$。
+
+\textbf{第二步：方向。}$-1$ 的方向是 $\pi$（負實軸），所以 $\ee^{iy} = -1$，即 $\cos y = -1$ 且 $\sin y = 0$，解是 $y = \pi + 2\pi k$，$k$ 為任何整數。
+
+\textbf{第三步：合併。}$z = 0 + i(\pi + 2\pi k) = (2k + 1)\pi i$。
+\sollabel{答案}$z = (2k + 1)\pi i$，$k = 0, \pm 1, \pm 2, \ldots$，例如 $\pi i$、$-\pi i$、$3\pi i$……有無限多個解。
+\sollabel{檢查與意義}$\ee^{3\pi i} = \cos 3\pi + i\sin 3\pi = -1$ \ensuremath{\checkmark}；$\ee^{-\pi i} = -1$ \ensuremath{\checkmark}。
+$k = 0$ 的解就是歐拉恆等式 $\ee^{i\pi} + 1 = 0$（式 \eqref{eq:ch9-identity}）。
+在實數中 $\ee^{x} = -1$ 無解（$\ee^{x}$ 永遠是正數），在複數中卻有無限多個解：因為 $\ee^{iy}$ 以 $2\pi$ 為週期不停轉圈。
+這說明複數的「對數」有無限多個值，第 20 章的複變函數會再遇到它。
+\sollabel{常見錯誤}
+① 只寫 $z = i\pi$，漏了 $2\pi k$；
+② 寫 $z = \ln(-1)$ 然後說「負數沒有對數」；
+③ 以為 $x$ 可以是負數而由 $\ee^{iy}$ 補償長度——$|\ee^{iy}| = 1$ 永遠不會改變長度。
+\end{solbox}
+
+\begin{solbox}{11.11}{RL 串聯電路}
+\textbf{題目：}$R = 30\ \Omega$ 的電阻和 $L = 0.1\ \mathrm{H}$ 的線圈串聯，接到香港的 $220\ \mathrm{V}$、$50\ \mathrm{Hz}$ 電源。求阻抗、電流（方均根值）及電流與電壓的相位關係。
+\sollabel{思路}用 \S\ref{sec:ch9-ac} 的阻抗：$Z_R = R$、$Z_L = i\omega L$（式 \eqref{eq:ch9-impedance}），串聯時阻抗相加。
+複數版的歐姆定律 $\tilde{V} = Z\tilde{I}$：電流大小 $= \frac{\text{電壓大小}}{|Z|}$，電流相位 $=$ 電壓相位 $- \arg Z$。
+香港的 $220\ \mathrm{V}$ 是方均根值，所以算出的電流也是方均根值。
+\sollabel{步驟}
+\textbf{第一步：角頻率。}$\omega = 2\pi f = 2\pi \times \SI{50}{\hertz} \approx \SI{314.2}{\radian\per\second}$。
+
+\textbf{第二步：電感的電抗。}$\omega L = \SI{314.2}{\per\second} \times \SI{0.1}{\henry} \approx \SI{31.4}{\ohm}$
+（單位：$\si{\henry\per\second} = \si{\ohm}$，因為 $\SI{1}{\henry} = \SI{1}{\ohm\second}$）。
+
+\textbf{第三步：總阻抗。}$Z = R + i\omega L = (30 + 31.4i)\ \si{\ohm}$。
+$|Z| = \sqrt{30^2 + 31.4^2}\ \si{\ohm} = \sqrt{900 + 987}\ \si{\ohm} \approx \SI{43.4}{\ohm}$；
+$\arg Z = \tan^{-1}\frac{31.4}{30} \approx 46.3^\circ$。
+
+\textbf{第四步：電流。}$I_{\text{rms}} = \frac{V_{\text{rms}}}{|Z|} = \frac{\SI{220}{\volt}}{\SI{43.4}{\ohm}} \approx \SI{5.07}{\ampere}$。
+
+\textbf{第五步：相位。}取電壓相位為 $0$，$\tilde{I} = \frac{\tilde{V}}{Z}$，除法時角度相減：電流相位 $= 0 - 46.3^\circ = -46.3^\circ$。
+\sollabel{答案}$Z \approx (30 + 31.4i)\ \si{\ohm}$，$|Z| \approx \SI{43.4}{\ohm}$；$I_{\text{rms}} \approx \SI{5.1}{\ampere}$（峰值約 $\SI{7.2}{\ampere}$）；電流\textbf{落後}電壓約 $46.3^\circ$。
+\sollabel{檢查與意義}$|Z|$ 介乎 $R = 30$ 和 $R + \omega L = 61.4$ 之間，合理（相差 $90^\circ$ 的兩項要用畢氏定理相加）。
+$\omega L$ 和 $R$ 差不多大，所以相位差接近 $45^\circ$ \ensuremath{\checkmark}。
+平均功率 $I_{\text{rms}}^2 R \approx 5.07^2 \times 30 \approx \SI{769}{\watt}$，只有電阻發熱；線圈的能量一時吸入、一時送回，平均不消耗。
+電流落後電壓是電感的特徵：線圈「抗拒」電流的變化，電流總是慢半拍。
+\sollabel{常見錯誤}
+① 用 $f = 50$ 代替 $\omega = 2\pi f$，得到 $\omega L = 5$；
+② 把阻抗直接相加 $30 + 31.4 = 61.4$；
+③ 把相位符號弄反，說電流「超前」電壓（那是電容的情況）。
+\end{solbox}
+
+\begin{solbox}{11.12}{選擇共振電容}
+\textbf{題目：}一個 RLC 串聯電路的電感是 $0.1\ \mathrm{H}$。要讓它在 $50\ \mathrm{Hz}$ 共振，電容應是多少？
+\sollabel{思路}串聯 RLC 的共振條件是電感和電容的電抗互相抵消：$\omega L = \frac{1}{\omega C}$，即 $\omega_0 = \frac{1}{\sqrt{LC}}$（式 \eqref{eq:ch9-resonance}）。
+已知 $\omega_0$ 和 $L$，解出 $C$。
+\sollabel{步驟}
+\textbf{第一步：}$\omega_0 = 2\pi \times \SI{50}{\hertz} = 100\pi\ \si{\per\second} \approx \SI{314.16}{\per\second}$。
+
+\textbf{第二步：}由 $\omega_0^2 = \frac{1}{LC}$ 得 $C = \frac{1}{\omega_0^2 L}$。
+
+\textbf{第三步：代入。}$C = \frac{1}{(314.16)^2 \times 0.1}\ \si{\farad} = \frac{1}{98696 \times 0.1}\ \si{\farad} \approx 1.013 \times 10^{-4}\ \si{\farad}$。
+
+\textbf{單位檢查：}$\si{\henry} = \si{\ohm\second}$，所以 $(\si{\per\second\squared}\cdot\si{\ohm\second})^{-1} = \si{\second\per\ohm} = \si{\farad}$ \ensuremath{\checkmark}（$\tau = RC$ 的單位是秒）。
+\sollabel{答案}$C \approx 1.01 \times 10^{-4}\ \si{\farad} \approx \SI{101}{\micro\farad}$。
+\sollabel{檢查與意義}驗算：$\frac{1}{\omega_0 C} = \frac{1}{314.16 \times 1.013 \times 10^{-4}}\ \si{\ohm} \approx \SI{31.4}{\ohm}$，正好等於 $\omega_0 L = \SI{31.4}{\ohm}$ \ensuremath{\checkmark}。
+$\SI{100}{\micro\farad}$ 是常見的電解電容大小，合理。共振時總阻抗只剩 $R$，電流最大；收音機調台就是用可變電容改變 $\omega_0$，讓電路只對某一個頻率「共振」。
+\sollabel{常見錯誤}
+① 用 $f$ 代替 $\omega$，得到 $C = \frac{1}{50^2 \times 0.1} = \SI{4e-3}{\farad}$，大了約 $(2\pi)^2 \approx 39.5$ 倍；
+② 忘了平方，寫 $C = \frac{1}{\omega_0 L}$。
+\end{solbox}
+
+\begin{solbox}{11.13}{結他的拍頻}
+\textbf{題目：}結他的兩條弦同時彈奏，一條 $196\ \mathrm{Hz}$，另一條略為走音，是 $199\ \mathrm{Hz}$。聽到的拍頻是多少？相鄰兩次最響相隔多久？
+\sollabel{思路}由式 \eqref{eq:ch9-beats}，兩個頻率相近的振動相加，得到頻率為平均值的快速振動，乘上一個緩慢變化的「包絡」$2\cos\left(\frac{\Delta\omega}{2}t\right)$。
+聲音的響度看包絡的\textbf{絕對值}，它每半個包絡週期就達到一次最大，所以拍頻 $f_{\text{拍}} = |f_1 - f_2|$。
+\sollabel{步驟}
+\textbf{第一步：}$f_{\text{拍}} = |199 - 196|\ \si{\hertz} = \SI{3}{\hertz}$。
+
+\textbf{第二步：}包絡 $\cos\left(\frac{\Delta\omega}{2}t\right)$ 的頻率是 $\frac{\Delta f}{2} = \SI{1.5}{\hertz}$，但它的絕對值在一個週期內到達兩次最大（$+1$ 和 $-1$），所以響度每秒最大 3 次。
+
+\textbf{第三步：}相鄰最響的間隔 $T_{\text{拍}} = \frac{1}{f_{\text{拍}}} = \frac{1}{3}\ \si{\second} \approx \SI{0.33}{\second}$。
+
+\textbf{第四步（補充）：}聽到的音高是平均頻率 $\frac{196 + 199}{2} = \SI{197.5}{\hertz}$。
+\sollabel{答案}拍頻 $\SI{3}{\hertz}$；相鄰兩次最響相隔約 $\SI{0.33}{\second}$。
+\sollabel{檢查與意義}每秒 3 次「嗡—嗡—嗡」，人耳很容易聽到，合理。
+調音師正是利用這一點：一邊調緊或放鬆走音的弦，一邊聽拍，拍越來越慢直到消失，兩弦就同頻了。
+拍頻還用於測量微小的頻率差，例如都卜勒雷達把反射波和發射波混合，由拍頻算出車速。
+\sollabel{常見錯誤}
+① 以為拍頻是 $\frac{\Delta f}{2} = \SI{1.5}{\hertz}$（混淆了包絡的頻率和響度變化的頻率）；
+② 把拍頻和平均頻率混淆，以為會聽到 $\SI{3}{\hertz}$ 的「音」——$\SI{3}{\hertz}$ 太低，人耳聽不到它作為音高，只感覺到響度的起伏。
+\end{solbox}
+
+\begin{solbox}{11.14}{三相電的相量之和}
+\textbf{題目：}三相電的三個電壓相量是 $V_0$、$V_0\,\ee^{i\frac{2\pi}{3}}$、$V_0\,\ee^{i\frac{4\pi}{3}}$。把後兩個寫成直角式，直接驗證三者之和為零，並說明它的實際意義。
+\sollabel{思路}用歐拉公式轉成直角式，實部和虛部分別相加。三個相量是三次單位根乘以 $V_0$，而單位根之和為零（式 \eqref{eq:ch9-unity}）。
+\sollabel{步驟}
+\textbf{第一步：}$\ee^{i\frac{2\pi}{3}} = \cos 120^\circ + i\sin 120^\circ = -\frac{1}{2} + \frac{\sqrt{3}}{2}i$。
+
+\textbf{第二步：}$\ee^{i\frac{4\pi}{3}} = \cos 240^\circ + i\sin 240^\circ = -\frac{1}{2} - \frac{\sqrt{3}}{2}i$。
+
+\textbf{第三步：相加。}實部：$V_0\left(1 - \frac{1}{2} - \frac{1}{2}\right) = 0$；虛部：$V_0\left(0 + \frac{\sqrt{3}}{2} - \frac{\sqrt{3}}{2}\right) = 0$。
+
+\textbf{第四步：回到真實電壓。}相量之和為零，所以在任何時刻 $V_0\cos\omega t + V_0\cos\left(\omega t + \frac{2\pi}{3}\right) + V_0\cos\left(\omega t + \frac{4\pi}{3}\right) = \mathrm{Re}(0 \cdot \ee^{i\omega t}) = 0$。
+\sollabel{答案}$V_0\,\ee^{i\frac{2\pi}{3}} = V_0\left(-\frac{1}{2} + \frac{\sqrt{3}}{2}i\right)$，$V_0\,\ee^{i\frac{4\pi}{3}} = V_0\left(-\frac{1}{2} - \frac{\sqrt{3}}{2}i\right)$，三者之和為 $0$。
+\sollabel{檢查與意義}幾何上，三個相量長度相同、互相相隔 $120^\circ$，首尾相接會圍成一個正三角形，回到起點，所以和為零。
+實際意義：三組負載相同（平衡）時，三相電流之和也在每一刻都是零，所以回路的\textbf{中性線}幾乎不用承載電流，可以用較細的導線，節省大量銅材。
+另外，三相的總功率在每一刻都是常數（不像單相電那樣一秒 100 次地起伏），令大型電動機運轉更平穩——這是發電廠和工廠都用三相電的原因。
+\sollabel{常見錯誤}
+① 把 $\cos 240^\circ$ 寫成 $+\frac{1}{2}$（第三象限的 $\cos$ 是負的）；
+② 以為「三個電壓之和為零」代表「沒有電」——每一相各自都有 $V_0$ 的振幅，只是互相錯開，在總和中抵消。
+\end{solbox}
+
+\begin{solbox}{11.15}{兩光波的干涉}
+\textbf{題目：}兩個同頻率、同振幅 $A$ 的光波在屏幕上某點相遇，相位差 $\frac{\pi}{3}$。求合振幅。若光的強度正比於振幅的平方，該點的強度是單一光波的多少倍？
+\sollabel{思路}同頻率振動相加 \ensuremath{\rightarrow} 相量相加（\S\ref{sec:ch9-waves}）。兩個相量是 $A$ 和 $A\,\ee^{i\frac{\pi}{3}}$，合相量的長度就是合振幅。
+\sollabel{步驟}
+\textbf{第一步：}合相量 $A\left(1 + \ee^{i\frac{\pi}{3}}\right)$。
+
+\textbf{第二步：}提出「半角」因子：$1 + \ee^{i\frac{\pi}{3}} = \ee^{i\frac{\pi}{6}}\left(\ee^{-i\frac{\pi}{6}} + \ee^{i\frac{\pi}{6}}\right) = 2\cos\frac{\pi}{6}\,\ee^{i\frac{\pi}{6}}$（用式 \eqref{eq:ch9-cos-exp}）。
+
+\textbf{第三步：}長度 $= 2A\cos\frac{\pi}{6} = 2A \cdot \frac{\sqrt{3}}{2} = \sqrt{3}A \approx 1.73A$。
+
+（直角式驗算：$1 + \frac{1}{2} + \frac{\sqrt{3}}{2}i$，長度 $\sqrt{\frac{9}{4} + \frac{3}{4}} = \sqrt{3}$ \ensuremath{\checkmark}。）
+
+\textbf{第四步：強度。}$I \propto (\sqrt{3}A)^2 = 3A^2$；單一光波 $I_1 \propto A^2$。比值 $3$。
+\sollabel{答案}合振幅 $\sqrt{3}A \approx 1.73A$；強度是單一光波的 $3$ 倍。
+\sollabel{檢查與意義}一般公式：合振幅 $2A\left|\cos\frac{\Delta\phi}{2}\right|$，強度比 $4\cos^2\frac{\Delta\phi}{2}$。
+同相（$\Delta\phi = 0$）時 4 倍，反相（$\Delta\phi = \pi$）時 0 倍，$\frac{\pi}{3}$ 介乎兩者之間，3 倍合理。
+對所有相位差平均，$\cos^2$ 的平均值是 $\frac{1}{2}$，得 2 倍——正好等於兩個光波能量之和：干涉只是把能量由暗紋「搬」到亮紋，總能量守恆。
+這和 9.18 中量子力學的干涉項 $2\,\mathrm{Re}(\psi_1^*\psi_2)$ 是完全相同的數學。
+\sollabel{常見錯誤}
+① 以為強度也是「加起來」：$A^2 + A^2 = 2$ 倍——強度不能直接相加，要先加振幅再平方；
+② 把合振幅寫成 $2A$（忽略了相位差）；
+③ 把合振幅的公式寫成 $2A\cos\Delta\phi$（漏了除以 2）。
+\end{solbox}
+
+\begin{solbox}{11.16}{為什麼負負得正}
+\textbf{題目：}用「乘法 ＝ 旋轉」的圖像，向一位初中生解釋為什麼「負負得正」。
+\sollabel{思路}這是概念題。把每個數看成數線上的箭頭：正數指向右（角度 $0^\circ$），負數指向左（角度 $180^\circ$）。
+極式乘法的規則（\S\ref{sec:ch9-polar}）：長度相乘，角度相加。
+\sollabel{步驟}
+\textbf{第一步：}$-1$ 的長度是 1、角度是 $180^\circ$，所以「乘以 $-1$」就是「不伸縮，轉半個圈」——箭頭掉頭。
+
+\textbf{第二步：}例如 $(-2) \times (-3)$：長度 $2 \times 3 = 6$；角度 $180^\circ + 180^\circ = 360^\circ$。
+
+\textbf{第三步：}轉 $360^\circ$ 等於轉一整圈，回到原來的方向（向右，即正數）。所以 $(-2) \times (-3) = +6$。
+
+\textbf{第四步：}同理，正 × 負 是 $0^\circ + 180^\circ = 180^\circ$，得負數；正 × 正 是 $0^\circ$，得正數。所有符號規則一次解釋完。
+\sollabel{答案}負數代表「轉了半圈」的箭頭，乘以負數就是再轉半圈。兩次半圈共轉一圈，方向回到正，所以負負得正。
+類比：向後轉一次，你面向後方；再向後轉一次，你又面向前方。或者：「不是不喜歡」就是「喜歡」——雙重否定是肯定。
+\sollabel{檢查與意義}這個圖像還能自然地推廣：既然 $-1$ 是「轉 $180^\circ$」，那麼「轉 $90^\circ$」做兩次也應該得到 $-1$——這個「轉 $90^\circ$」就是 $i$，於是 $i^2 = -1$ 一點也不神秘。
+這就是為什麼複數最適合描述旋轉和振動。
+\sollabel{常見錯誤}
+① 以「負債乘以負債等於財富」解釋——這個比喻在「債乘債」上沒有意義（錢乘錢的單位是「元的平方」）；
+② 把旋轉的角度相乘（$180 \times 180$）而不是相加。
+\end{solbox}
+
+\begin{solbox}{11.17}{複數不能比大小}
+\textbf{題目：}證明不能規定 $i > 0$，也不能規定 $i < 0$（即複數無法和乘法相容地排大小）。
+\sollabel{思路}用反證法。「和乘法相容的大小次序」要滿足實數熟悉的規則：
+（甲）若 $a > 0$ 且 $b > 0$，則 $ab > 0$（正數乘正數是正數）；
+（乙）若 $a < 0$，則 $-a > 0$；
+（丙）$1 > 0$，而且 $a > 0$ 和 $a < 0$ 不能同時成立。
+分兩種情況，各自導出矛盾。又因為 $i \ne 0$（$0^2 = 0 \ne -1$），$i = 0$ 也不行。
+\sollabel{步驟}
+\textbf{情況一：假設 $i > 0$。}由（甲），取 $a = b = i$：$i \cdot i > 0$，即 $-1 > 0$。
+但由（丙）$1 > 0$，而由（乙）$-1 < 0$（因為 $-(-1) = 1 > 0$），$-1$ 不能同時大於和小於 0，矛盾。
+
+\textbf{情況二：假設 $i < 0$。}由（乙），$-i > 0$。由（甲），$(-i)(-i) > 0$。
+但 $(-i)(-i) = i^2 = -1$，又得 $-1 > 0$，同樣矛盾。
+
+\textbf{結論：}$i$ 既不大於 0，也不小於 0，也不等於 0，所以不存在滿足（甲）（乙）（丙）的大小次序。 \hfill $\blacksquare$
+\sollabel{答案}不論規定 $i > 0$ 還是 $i < 0$，都會推出 $-1 > 0$ 的矛盾，所以複數不能和乘法相容地排大小。
+\sollabel{檢查與意義}這不是「我們還沒有找到方法」，而是\textbf{不可能}。
+物理意義：凡是能說「較大」「較小」的量——能量、長度、溫度、機率——都必須是實數。
+所以量子力學雖然用複數的波函數，實際量到的東西（能量、機率 $|\psi|^2$）永遠是實數。
+類比：問「東方比北方大嗎？」沒有意義——方向可以比較「轉了多少」，但不能比較「大小」；複數就像帶方向的量。
+\sollabel{常見錯誤}
+① 用 $|i| = 1 > 0$ 來「證明」$i > 0$——絕對值可以比大小，但它比較的是長度，不是複數本身；
+② 只討論 $i > 0$ 一種情況就下結論，漏了 $i < 0$。
+\end{solbox}
+
+\begin{solbox}{11.18}{為什麼用 $|\psi|^2$？整體相位與相對相位}
+\textbf{題目：}量子力學為什麼用 $|\psi|^2$ 而不是 $\psi^2$ 表示機率？為什麼把波函數乘以 $\ee^{i\alpha}$ 不改變任何可以量度的結果，但兩個波函數之間的相位差卻可以量度？
+\sollabel{思路}這是概念題，但每一點都可以用本章的數學說清楚：① 機率必須是非負實數；② $|\ee^{i\alpha}| = 1$；③ 干涉公式 \eqref{eq:ch9-interference} 中的交叉項。
+\sollabel{步驟}
+\textbf{(1) 為什麼不用 $\psi^2$。}$\psi$ 一般是複數。例如平面波 $\psi = A\,\ee^{i(kx - \omega t)}$，則 $\psi^2 = A^2\ee^{2i(kx - \omega t)}$，它本身在複數平面上轉圈，時正時負、時虛時實，不能當機率。
+而 $|\psi|^2 = \psi^*\psi = A\,\ee^{-i(kx - \omega t)} \cdot A\,\ee^{i(kx - \omega t)} = A^2$，是非負實數，並且對平面波來說處處相同——這和「動量確定的粒子位置完全不確定」相符。
+
+\textbf{(2) 整體相位量度不到。}把 $\psi$ 換成 $\ee^{i\alpha}\psi$（$\alpha$ 是實常數），
+$|\ee^{i\alpha}\psi|^2 = |\ee^{i\alpha}|^2|\psi|^2 = 1 \cdot |\psi|^2$（用習題 11.5 的 $|z_1 z_2| = |z_1||z_2|$）。
+所有位置的機率都不變，所以沒有任何實驗能分辨 $\psi$ 和 $\ee^{i\alpha}\psi$。
+
+\textbf{(3) 相對相位量度得到。}兩條路徑的波函數 $\psi_1$、$\psi_2$ 疊加：
+$|\psi_1 + \psi_2|^2 = |\psi_1|^2 + |\psi_2|^2 + 2\,\mathrm{Re}(\psi_1^*\psi_2)$。
+若把 $\psi_2$ 換成 $\ee^{i\beta}\psi_2$（只改\textbf{其中一個}的相位），交叉項變成 $2\,\mathrm{Re}(\ee^{i\beta}\psi_1^*\psi_2)$，一般會改變：例如 $\psi_1 = \psi_2$ 時，$\beta = 0$ 得最亮（4 倍），$\beta = \pi$ 得全暗。
+反之，若\textbf{兩個}都乘 $\ee^{i\alpha}$，交叉項中 $\ee^{-i\alpha}\ee^{i\alpha} = 1$ 抵消，不變——這又回到 (2)。
+\sollabel{答案}機率必須是非負實數，$\psi^2$ 一般是複數，$|\psi|^2 = \psi^*\psi$ 才永遠是非負實數。
+整體乘以 $\ee^{i\alpha}$ 時 $|\ee^{i\alpha}| = 1$，所有機率不變，所以量不到；
+但相對相位出現在干涉項 $2\,\mathrm{Re}(\psi_1^*\psi_2)$ 中，會移動明暗條紋，所以量得到。
+類比：整個樂團一起提早一秒開始演奏，聽眾聽不出分別；但兩個樂手之間差了半拍，任何人都聽得出來。
+\sollabel{檢查與意義}電子的雙縫實驗中，條紋的位置正是由兩條路徑的相位差決定的（冊E）。
+這說明複數在量子力學中不是「計算方便」而已：相位是真實的物理，只是只有相對值才有意義——就像電位只有「電位差」可以量度一樣。
+\sollabel{常見錯誤}
+① 以為 $|\psi|^2$ 就是 $\psi^2$ 再取絕對值——$|\psi^2|$ 對單一的 $\psi$ 恰好等於 $|\psi|^2$，但疊加時必須用 $|\psi_1 + \psi_2|^2$，先相加再取絕對值平方；
+② 以為「相位量不到」所以相位沒有用，因而把 $|\psi_1|^2 + |\psi_2|^2$ 當作總機率，漏了干涉項。
+\end{solbox}
+
+% ------------------------------------------------------------
+\section*{下一章預告}
+\addcontentsline{toc}{section}{下一章預告}\markright{下一章預告}
+% ------------------------------------------------------------
+
+\begin{bridge}[下一章]
+  本章多次預告了同一件事：$\ee^{i\omega t}$ 對時間微分就是乘以 $i\omega$，所以它自動滿足簡諧振動的方程 $\ddot{x} = -\omega^2 x$；
+  $x^2 + 2x + 5 = 0$ 的複數根 $-1 \pm 2i$ 描述一個會衰減的振動；RLC 電路在 $\omega_0 = \frac{1}{\sqrt{LC}}$ 共振。
+  這些都是\textbf{微分方程}的故事。\textbf{第 12 章「常微分方程」}會正式介紹：為什麼物理定律寫成微分方程，
+  怎樣用分離變數法解放射性衰變、RC 電路和冷卻問題，以及怎樣用本章的複數指數 $\ee^{rt}$ 一口氣解出簡諧振動、阻尼振動和受迫振動——
+  包括共振曲線背後的完整數學。
+\end{bridge}

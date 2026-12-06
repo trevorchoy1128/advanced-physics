@@ -1,0 +1,232 @@
+% ============================================================
+%  preamble.tex —— 版面、套件與自訂指令
+%  （Overleaf：Menu → Compiler 請選 XeLaTeX）
+% ============================================================
+
+% ---------- 版面 ----------
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.6cm,right=2.6cm,headheight=21pt]{geometry}
+\linespread{1.35}
+\raggedbottom
+\setlength{\emergencystretch}{2.5em}
+\setlength{\parskip}{0.35em}
+% 行內大分數令上下行靠得太近時，自動多留一點空隙（冊C 加入）
+\setlength{\lineskiplimit}{2pt}
+\setlength{\lineskip}{3pt}
+
+% ---------- 數學 ----------
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{cancel}
+% 分數字體大小：文字中的分數與正文同大；上下標中的分數，分子分母用上標大小（不縮成最小號）
+\let\qmoldfrac\frac
+\renewcommand{\frac}[2]{\mathchoice
+  {\qmoldfrac{#1}{#2}}%
+  {\genfrac{}{}{}{0}{#1}{#2}}%
+  {\genfrac{}{}{}{1}{#1}{#2}}%
+  {\genfrac{}{}{}{2}{#1}{#2}}}
+\usepackage{siunitx}
+\sisetup{
+  inter-unit-product = \,,
+  exponent-product = \times,
+  per-mode = power   % 單位一律用負指數：km h^{-1}，不用分數（使用者 2026-09-27 要求）
+}
+\DeclareSIUnit{\electronvolt}{eV}
+\DeclareSIUnit{\lightyear}{ly}
+\DeclareSIUnit{\year}{yr}
+% 熱學常用單位（冊C）
+\DeclareSIUnit{\calorie}{cal}
+\DeclareSIUnit{\atm}{atm}
+\DeclareSIUnit{\mmHg}{mmHg}
+\DeclareSIUnit{\BTU}{BTU}
+\DeclareSIUnit{\degreeFahrenheit}{\ensuremath{^{\circ}}F}
+% 電磁學與光學常用單位（冊D）
+\DeclareSIUnit{\kilowatthour}{kWh}
+\DeclareSIUnit{\milliamperehour}{mAh}
+\DeclareSIUnit{\dioptre}{D}
+\DeclareSIUnit{\gauss}{G}
+
+% ---------- 圖表 ----------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathmorphing,decorations.markings,calc,positioning,patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+% 電路圖（冊D）：歐式（香港／英式）元件符號——電阻是長方形
+\usepackage[european]{circuitikz}
+\usetikzlibrary{3d,shapes.geometric,intersections}
+
+% ---------- 清單 ----------
+\usepackage{enumitem}
+\usepackage{pifont}
+\setlist{itemsep=0.2em, topsep=0.4em}
+
+% ---------- 顏色與框 ----------
+\usepackage{xcolor}
+\definecolor{qmblue}{HTML}{1F4E79}
+\definecolor{qmteal}{HTML}{0E7C7B}
+\definecolor{qmorange}{HTML}{C0561B}
+\definecolor{qmgreen}{HTML}{3A7D32}
+\definecolor{qmgray}{HTML}{5B6770}
+\definecolor{qmpurple}{HTML}{6A3D9A}
+
+\usepackage[most]{tcolorbox}
+% 文字框一律不拆頁（unbreakable）：放不下就整個移到下一頁。
+% 極少數比一整頁還高的框，會在該框前加 \qmallowbreak，只允許那一個框跨頁。
+\newif\ifqmbreaknext
+\newcommand{\qmallowbreak}{\global\qmbreaknexttrue}
+\tcbset{
+  qmbreakauto/.code={\ifqmbreaknext\pgfkeysalso{breakable}\global\qmbreaknextfalse\else\pgfkeysalso{unbreakable}\fi},
+  qmbase/.style={
+    enhanced, qmbreakauto, sharp corners=south, arc=2mm,
+    boxrule=0.6pt, left=3mm, right=3mm, top=2mm, bottom=2mm,
+    fonttitle=\bfseries, before skip=0.9em, after skip=0.9em
+  }
+}
+
+% 定義 (Definition)
+\newtcolorbox[auto counter, number within=chapter]{definition}[1][]{
+  qmbase, colback=qmblue!4, colframe=qmblue, title={定義~\thetcbcounter\quad #1}}
+% 重點 (Key idea)
+\newtcolorbox{keyidea}[1][重點]{
+  qmbase, colback=qmteal!5, colframe=qmteal, title={#1}}
+% 例題 (Example)
+\newtcolorbox[auto counter, number within=chapter]{example}[1][]{
+  qmbase, colback=white, colframe=qmorange, coltitle=white,
+  title={例題~\thetcbcounter\quad #1}}
+% 歷史小故事 (History)
+\newtcolorbox{history}[1][歷史小故事]{
+  qmbase, colback=qmgray!6, colframe=qmgray, title={#1}}
+% 數學小提醒 (Math note)
+\newtcolorbox{mathnote}[1][數學小提醒]{
+  qmbase, colback=qmpurple!4, colframe=qmpurple, title={#1}}
+% 想一想 (Think)
+\newtcolorbox{think}[1][想一想]{
+  qmbase, colback=qmgreen!5, colframe=qmgreen, title={#1}}
+
+% 白話版 (Plain-language explanation)
+\newtcolorbox{simplebox}[1][白話版]{
+  qmbase, colback=yellow!7, colframe=qmorange!70!yellow, coltitle=black,
+  title={\raisebox{-0.1em}{\tikz\fill[qmorange] (0,0) circle (0.12);}\ #1}}
+
+% 物理意義 (Physical meaning)
+\definecolor{qmred}{HTML}{8E2C2C}
+\newtcolorbox{physmeaning}[1][物理意義]{
+  qmbase, colback=qmred!3, colframe=qmred, 
+  title={\raisebox{-0.05em}{\tikz\draw[white, line width=1.2pt] (0,0) circle (0.11) (0.08,-0.08) -- (0.2,-0.2);}\ #1}}
+
+% 承上啟下 (Bridge between sections)
+\newtcolorbox{bridge}[1][承上啟下]{
+  enhanced, qmbreakauto, sharp corners, boxrule=0pt, leftrule=3pt,
+  colback=qmblue!3, colframe=qmblue!60, left=3mm, right=3mm, top=1.5mm, bottom=1.5mm,
+  fonttitle=\bfseries\color{qmblue}, coltitle=qmblue, attach title to upper={\quad},
+  title={#1}, before skip=0.8em, after skip=0.8em}
+
+% 符號說明表：\begin{symlist} 符號 & 意義 \\ ... \end{symlist}
+\newenvironment{symlist}{%
+  \par\smallskip\noindent{\small\color{qmblue}\textbf{式中各符號的意義：}}\par\nopagebreak\noindent\small
+  \renewcommand{\arraystretch}{1.2}%
+  \begin{tabular}{@{\quad}>{$}l<{$} @{\quad} >{\raggedright\arraybackslash}p{\dimexpr\linewidth-3.6cm\relax}@{}}}%
+  {\end{tabular}\par\smallskip}
+
+% 概念卡：\conceptcard{中文}{English}{是什麼}{例子}{實際用途}{類比}
+\newcommand{\cardlabel}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{qmteal!70!black}#1}\quad}
+\newcommand{\conceptcard}[6]{%
+  \begin{tcolorbox}[qmbase, colback=qmteal!3, colframe=qmteal!70!black,
+    title={概念卡：#1\,（\textit{#2}）}]
+  \noindent{\sffamily\bfseries\color{qmteal!70!black}是什麼}\quad #3
+  \cardlabel{例子} #4
+  \cardlabel{實際用途} #5
+  \cardlabel{類比} #6
+  \end{tcolorbox}}
+
+% 習題詳解框：\begin{solbox}{題號}{標題} ... \end{solbox}
+\newcommand{\sollabel}[1]{\par\medskip\noindent{\sffamily\bfseries\color{qmorange!80!black}【#1】}\quad}
+\newtcolorbox{solbox}[2]{
+  qmbase, colback=white, colframe=qmorange!80!black,
+  title={習題~#1\quad #2\quad 詳解}}
+
+% 解答
+\newenvironment{solution}{\par\noindent\textbf{解：}}{\hfill$\square$\par}
+
+% ---------- 關鍵字：中文（English） ----------
+%  \kw{中文}{English}  → 粗體中文並在後方附英文
+\newcommand{\kw}[2]{\textbf{#1}\,（\textit{#2}）}
+%  \en{English}        → 只在文中補上英文（不加粗）
+\newcommand{\en}[1]{（\textit{#1}）}
+
+% ---------- 常用物理符號 ----------
+\newcommand{\hbarc}{\hbar c}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\bra}[1]{\left\langle#1\right|}
+\newcommand{\braket}[2]{\left\langle #1 \middle| #2 \right\rangle}
+\newcommand{\matel}[3]{\left\langle #1 \middle| #2 \middle| #3 \right\rangle}
+\newcommand{\ev}[1]{\left\langle #1 \right\rangle}
+\newcommand{\comm}[2]{\left[ #1 , #2 \right]}
+\newcommand{\abs}[1]{\left| #1 \right|}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\dv}[2]{\frac{\dd #1}{\dd #2}}
+\newcommand{\pdv}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\pdvsq}[2]{\frac{\partial^2 #1}{\partial #2^2}}
+\newcommand{\op}[1]{\hat{#1}}
+% 力學常用：向量（粗體）、單位向量
+\newcommand{\vb}[1]{\vec{#1}}
+\newcommand{\uv}[1]{\hat{#1}}
+% 本章地圖用的小標籤
+% 熱學常用符號（冊C）
+\newcommand{\kB}{k_{\mathrm{B}}}          % 玻爾茲曼常數
+\newcommand{\NA}{N_{\mathrm{A}}}          % 亞佛加厥常數
+\newcommand{\Cv}{C_{V}}                    % 定容莫耳熱容
+\newcommand{\Cp}{C_{p}}                    % 定壓莫耳熱容
+\newcommand{\vrms}{v_{\mathrm{rms}}}      % 方均根速率
+\newcommand{\Qh}{Q_{\mathrm{H}}}          % 由高溫熱庫吸收的熱
+\newcommand{\Qc}{Q_{\mathrm{C}}}          % 排到低溫熱庫的熱
+\newcommand{\Th}{T_{\mathrm{H}}}          % 高溫熱庫溫度
+\newcommand{\Tc}{T_{\mathrm{C}}}          % 低溫熱庫溫度
+% 電磁學與光學常用符號（冊D）
+\newcommand{\eps}{\varepsilon_{0}}         % 真空電容率
+\newcommand{\muo}{\mu_{0}}                 % 真空磁導率
+\newcommand{\kC}{k}                        % 庫侖常數 k = 1/(4 pi eps0)（主線用 k）
+\newcommand{\emf}{\mathcal{E}}             % 電動勢
+\newcommand{\UE}{U_{E}}                    % 電位能（避免與電場 E 混淆）
+\newcommand{\PhiE}{\Phi_{E}}               % 電通量
+\newcommand{\PhiB}{\Phi_{B}}               % 磁通量
+\newcommand{\Ef}{\vec{E}}                  % 電場向量
+\newcommand{\Bf}{\vec{B}}                  % 磁場向量
+\newcommand{\Vrms}{V_{\mathrm{rms}}}       % 方均根電壓
+\newcommand{\Irms}{I_{\mathrm{rms}}}       % 方均根電流
+\newcommand{\XL}{X_{L}}                    % 感抗
+\newcommand{\XC}{X_{C}}                    % 容抗
+% 電動力學常用符號（冊H）
+\newcommand{\divg}{\nabla\cdot}            % 散度
+\newcommand{\curl}{\nabla\times}           % 旋度
+\newcommand{\grad}{\nabla}                 % 梯度
+\newcommand{\lap}{\nabla^{2}}              % 拉普拉斯算子
+\newcommand{\Rv}{\vec{R}}                  % 分離向量 r - r'
+\newcommand{\Af}{\vec{A}}                  % 向量勢
+\newcommand{\Df}{\vec{D}}                  % 電位移
+\newcommand{\Hf}{\vec{H}}                  % 輔助磁場
+\newcommand{\Pf}{\vec{P}}                  % 極化
+\newcommand{\Mf}{\vec{M}}                  % 磁化
+\newcommand{\Jf}{\vec{J}}                  % 電流密度
+\newcommand{\Sv}{\vec{S}}                  % 坡印廷向量
+\newcommand{\mapq}[1]{{\scriptsize\color{qmred}#1}}
+
+% ---------- 頁首頁尾 ----------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small\leftmark}
+\fancyhead[RO]{\small\rightmark}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- 超連結 ----------
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={冊H 電動力學},
+  pdfauthor={Trevor}
+}

@@ -1,0 +1,2863 @@
+% ============================================================
+%  第 16 章  向量微積分
+% ============================================================
+\chapter{向量微積分}
+\label{ch:vector-calculus}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 分辨\textbf{純量場}和\textbf{向量場}，讀懂等高線圖和箭頭圖（溫度、風速、重力場、電場）；
+  \item 使用「向量微分算符」$\nabla$，計算\textbf{梯度} $\nabla f$，並說明它指向最陡的上坡、與等高線垂直；
+  \item 計算\textbf{散度} $\nabla\cdot\vec{F}$，並用「源」和「匯」解釋它的意義；
+  \item 計算\textbf{旋度} $\nabla\times\vec{F}$，並用「放一個小槳輪」的想法判斷一個流動有沒有旋轉；
+  \item 計算\textbf{線積分}（例如力沿路徑所做的功），判斷一個力是否\textbf{保守}，並找出它的位能；
+  \item 計算\textbf{面積分}（通量），並理解「穿過一個面的流量」；
+  \item 用直覺和例子說明\textbf{高斯散度定理}和\textbf{斯托克斯定理}，並用它們在「面」和「體積」、「線」和「面」之間轉換；
+  \item 認識\textbf{拉普拉斯算符} $\nabla^2$ 和兩個重要恆等式 $\nabla\times(\nabla f) = \vec{0}$、$\nabla\cdot(\nabla\times\vec{F}) = 0$；
+  \item 看懂馬克士威方程的積分形式和微分形式，知道兩者是同一件事的兩種寫法。
+\end{enumerate}
+本章建立在第 3 章（向量、點積、叉積）、第 9 章（偏導數、梯度初探）和第 10 章（多重積分、座標系）之上。
+
+\medskip
+\textbf{本章的故事線：}天文台的天氣圖上，每一點都有一個溫度（一個數）和一個風速（一個箭頭）。
+物理世界充滿了這種「每一點都有一個量」的東西，稱為\textbf{場}。
+本章想回答的問題是：
+\textbf{「一個遍佈空間的場，它的『變化』應該怎樣描述？局部的變化和整體的行為有什麼關係？」}
+我們先認識場（\S16.1），然後學三種「場的導數」：梯度問「哪個方向上升最快」（\S16.2），
+散度問「這裡是不是一個源頭」（\S16.3），旋度問「這裡是不是一個漩渦」（\S16.4）。
+接著學兩種「場的積分」：沿一條路徑累加（線積分，\S16.5）和穿過一個面累加（通量，\S16.6）。
+本章的高潮是兩條把導數和積分連起來的定理：高斯定理說「源頭的總量＝流出的總量」（\S16.7），
+斯托克斯定理說「漩渦的總量＝繞邊界的環流」（\S16.8）。
+最後，我們會看到二階導數 $\nabla^2$ 和兩個恆等式（\S16.9），並把所有工具合在一起，
+寫出電磁學的四條馬克士威方程（\S16.10）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.78cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=5.4cm, align=center,
+              font=\small, minimum height=0.95cm},
+  q/.style={font=\scriptsize, text=qmred, align=left, right, xshift=2mm, text width=6.8cm},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S16.1 純量場與向量場\\\textbf{每一點都有一個量}};
+  \node[sec, below=of s1] (s2) {\S16.2 梯度\\\textbf{\mbox{$\nabla f$}：最陡的方向}};
+  \node[sec, below=of s2] (s3) {\S16.3 散度\\\textbf{\mbox{$\nabla\cdot\vec{F}$}：源與匯}};
+  \node[sec, below=of s3] (s4) {\S16.4 旋度\\\textbf{\mbox{$\nabla\times\vec{F}$}：漩渦}};
+  \node[sec, below=of s4] (s5) {\S16.5 線積分\\\textbf{功、保守力、位能}};
+  \node[sec, below=of s5] (s6) {\S16.6 面積分\\\textbf{通量}};
+  \node[sec, below=of s6, draw=qmred, fill=qmred!6] (s7) {\S16.7 高斯散度定理\\\textbf{體積內的源＝流出的通量}};
+  \node[sec, below=of s7, draw=qmred, fill=qmred!6] (s8) {\S16.8 斯托克斯定理\\\textbf{面上的旋度＝邊界的環流}};
+  \node[sec, below=of s8] (s9) {\S16.9 拉普拉斯算符與恆等式\\\textbf{\mbox{$\nabla^2 f$}、$\nabla\times\nabla f = \vec{0}$}};
+  \node[sec, below=of s9] (s10) {\S16.10 馬克士威方程預告\\\textbf{積分形式 $\leftrightarrow$ 微分形式}};
+  \draw (s1) -- node[q] {一個純量場在哪個方向變化得最快？} (s2);
+  \draw (s2) -- node[q] {向量場也能「微分」嗎？一點是不是流體的源頭？} (s3);
+  \draw (s3) -- node[q] {除了「湧出」，流體還可以「打轉」——怎樣量度？} (s4);
+  \draw (s4) -- node[q] {沿一條路徑推動物體，力做了多少功？} (s5);
+  \draw (s5) -- node[q] {每秒有多少流體（或電場線）穿過一個面？} (s6);
+  \draw (s6) -- node[q] {散度（局部）和通量（整體）有什麼關係？} (s7);
+  \draw (s7) -- node[q] {旋度（局部）和繞一圈的功（整體）又有什麼關係？} (s8);
+  \draw (s8) -- node[q] {把梯度和散度合起來會得到什麼？} (s9);
+  \draw (s9) -- node[q] {這些工具怎樣寫成電磁學的基本定律？} (s10);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭旁的紅字，是推動我們走向下一節的\textbf{問題}。紅框的兩條定理是本章的高潮。}
+\label{fig:ch13-map}
+\end{figure}
+% ------------------------------------------------------------
+\clearpage
+\section{純量場與向量場}
+\label{sec:ch13-fields}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  第 3 章的向量是「一支箭頭」：一個位移、一個力、一個速度。第 9 章的多變數函數 $T(x,y)$ 則是「每一點一個數」。
+  但物理世界裡最常見的東西，是\textbf{每一點都有一支箭頭}：颱風中每一點的風速、地球周圍每一點的重力、
+  一顆電荷周圍每一點的電場。這一節先回答：\textbf{怎樣用數學描述「遍佈空間的量」？怎樣把它畫出來、讀出來？}
+\end{bridge}
+
+\subsection{動機：天文台的天氣圖}
+
+打開天文台的網頁，你會看到兩種地圖。一種是\textbf{氣溫圖}：地圖上每一點都有一個溫度，
+例如沙田 $\SI{31}{\celsius}$、長洲 $\SI{28}{\celsius}$；通常用顏色或\textbf{等溫線}表示。
+另一種是\textbf{風向風速圖}：每一個測站畫一支箭頭，箭頭指向風吹去的方向，長度（或羽毛數目）代表風速。
+
+第一種圖在每一點給出一個\textbf{數}，第二種圖在每一點給出一個\textbf{向量}。
+這兩種東西都叫做\kw{場}{field}——這是物理學中最重要的概念之一。
+
+\begin{definition}[純量場與向量場]
+  \kw{純量場}{scalar field}是一個函數，在空間的每一點 $(x,y,z)$ 給出一個數 $f(x,y,z)$。
+  \kw{向量場}{vector field}是一個函數，在空間的每一點給出一個向量：
+  \begin{equation}
+    \vec{F}(x,y,z) = F_x(x,y,z)\,\hat{x} + F_y(x,y,z)\,\hat{y} + F_z(x,y,z)\,\hat{z}
+    \label{eq:ch13-vfield}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  \vec{F} & 向量場。在每一點 $(x,y,z)$，$\vec{F}$ 是一支箭頭（例如風速，單位 $\si{\metre\per\second}$；或電場，單位 $\si{\newton\per\coulomb}$）。 \\
+  F_x,\ F_y,\ F_z & 向量場的三個\textbf{分量}。每一個分量本身是一個純量場（一個三變數函數）。 \\
+  \hat{x},\ \hat{y},\ \hat{z} & 沿 $x$、$y$、$z$ 軸的單位向量（第 3 章），長度為 1，沒有單位。 \\
+  (x,y,z) & 空間中一點的座標，單位 m。
+\end{symlist}
+
+換句話說：一個向量場就是\textbf{三個}純量場綁在一起。二維時只有 $F_x$、$F_y$ 兩個分量。
+我們常把 $\vec{F}(x,y,z)$ 簡寫成 $\vec{F}(\vec{r})$，其中 $\vec{r} = (x,y,z)$ 是\textbf{位置向量}。
+
+\subsection{怎樣畫一個純量場}
+
+二維純量場 $f(x,y)$ 有兩種常用畫法（第 9 章介紹過）：
+用\textbf{顏色}表示數值大小；或畫出\kw{等值線}{level curves}（$f$ 等於某個常數的點連成的曲線），地圖上叫\textbf{等高線}。
+三維純量場的「等值線」變成\kw{等值面}{level surfaces}，例如一顆點電荷周圍的等電位面是一層層的同心球面。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=8.4cm, height=7.6cm, view={0}{90},
+  xmin=-3, xmax=3, ymin=-3, ymax=3,
+  xlabel={$x$（km）}, ylabel={$y$（km）},
+  colormap={temp}{rgb255=(49,90,160) rgb255=(120,190,210) rgb255=(250,240,190) rgb255=(235,140,70) rgb255=(190,40,40)},
+  colorbar, colorbar style={ylabel={$T$（\si{\celsius}）}, ylabel style={font=\small}, tick label style={font=\scriptsize}},
+  tick label style={font=\scriptsize}, label style={font=\small}, axis on top]
+  \addplot3[surf, shader=interp, domain=-3:3, y domain=-3:3, samples=36]
+    {24 + 8*exp(-((x-0.8)^2 + (y-0.5)^2)/1.5)};
+  \pgfplotsinvokeforeach{0.45,0.84,1.21}{
+    \addplot3[black, thin, domain=0:360, samples=80, samples y=0] ({0.8 + #1*cos(x)}, {0.5 + #1*sin(x)}, 40);
+  }
+  \node[font=\small, fill=white, inner sep=1pt] at (axis cs:0.8,0.5,40) {①};
+  \node[font=\small, fill=white, inner sep=1pt] at (axis cs:-2.3,-2.3,40) {②};
+  \node[font=\small, fill=white, inner sep=1pt] at (axis cs:2.2,0.5,40) {③};
+\end{axis}
+\end{tikzpicture}
+\caption{一個純量場：某市區的氣溫 $T(x,y) = 24 + 8\,\ee^{-\frac{(x-0.8)^2 + (y-0.5)^2}{1.5}}$（°C，$x$、$y$ 以 km 為單位）。
+顏色代表溫度，右邊的色條把顏色換成數值。① 市中心的「熱島」最熱，約 $\SI{32}{\celsius}$；
+② 郊區約 $\SI{24}{\celsius}$；③ 黑色圓圈是等溫線（由內到外約 31、29、$\SI{27}{\celsius}$），
+等溫線越密的地方，溫度變化越急——這正是下一節「梯度」要量度的東西。}
+\label{fig:ch13-scalar}
+\end{figure}
+
+\subsection{怎樣畫一個向量場}
+
+向量場的標準畫法是\kw{箭頭圖}{arrow plot}（又稱 quiver plot）：在一格格的網格點上，畫出該點的向量。
+箭頭的方向就是向量的方向，長度與向量的大小成正比（有時為了好看，會統一縮放）。
+圖 \ref{fig:ch13-vfields} 是四個物理上最常見的向量場。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.72]
+  % (a) 均勻場
+  \begin{scope}
+    \draw[qmgray!40] (-2.75,-2.75) rectangle (2.75,2.75);
+    \foreach \x in {-2,-1,...,2} \foreach \y in {-2,-1,...,2}
+      \draw[->, qmblue, thick] (\x,{\y+0.35}) -- (\x,{\y-0.35});
+    \node[font=\small] at (0,-3.3) {(a) 均勻場 $\vec{F} = -g\,\hat{y}$};
+  \end{scope}
+  % (b) 向外輻射
+  \begin{scope}[xshift=6.6cm]
+    \draw[qmgray!40] (-2.75,-2.75) rectangle (2.75,2.75);
+    \foreach \x in {-2,-1,...,2} \foreach \y in {-2,-1,...,2} {
+      \pgfmathsetmacro\r{sqrt(\x*\x+\y*\y)}
+      \ifdim \r pt>0.1pt
+        \draw[->, qmorange, thick] (\x,\y) -- ++({0.24*\x},{0.24*\y});
+      \fi
+    }
+    \fill[qmred] (0,0) circle (3pt);
+    \node[font=\small] at (0,-3.3) {(b) 向外輻射 $\vec{F} = (x, y)$};
+  \end{scope}
+  % (c) 旋轉
+  \begin{scope}[yshift=-7.2cm]
+    \draw[qmgray!40] (-2.75,-2.75) rectangle (2.75,2.75);
+    \foreach \x in {-2,-1,...,2} \foreach \y in {-2,-1,...,2} {
+      \pgfmathsetmacro\r{sqrt(\x*\x+\y*\y)}
+      \ifdim \r pt>0.1pt
+        \draw[->, qmteal, thick] (\x,\y) -- ++({-0.24*\y},{0.24*\x});
+      \fi
+    }
+    \node[font=\small] at (0,-3.3) {(c) 旋轉 $\vec{F} = (-y, x)$};
+  \end{scope}
+  % (d) 平方反比向內
+  \begin{scope}[xshift=6.6cm, yshift=-7.2cm]
+    \draw[qmgray!40] (-2.75,-2.75) rectangle (2.75,2.75);
+    \foreach \x in {-2,-1,...,2} \foreach \y in {-2,-1,...,2} {
+      \pgfmathsetmacro\r{sqrt(\x*\x+\y*\y)}
+      \ifdim \r pt>0.1pt
+        \pgfmathsetmacro\L{min(0.8, 0.8/(\r*\r))}
+        \draw[->, qmpurple, thick] (\x,\y) -- ++({-\L*\x/\r},{-\L*\y/\r});
+      \fi
+    }
+    \fill[qmblue] (0,0) circle (5pt);
+    \node[font=\small] at (0,-3.3) {(d) 平方反比 $\vec{F} = -\frac{\hat{r}}{r^2}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{四個典型的二維向量場（每個網格點畫一支箭頭）。
+(a) 均勻場：地面附近的重力場，處處相同，向下；
+(b) 向外輻射：大小與離中心的距離成正比，像一個不斷湧出流體的水龍頭四周；
+(c) 旋轉：每支箭頭都和「由中心指出」的方向垂直，像一張轉動中的唱片上各點的速度；
+(d) 平方反比：指向中心，越近越強（靠近中心的箭頭已被限制長度，以免畫出界外），這是地球的重力場或負電荷的電場。}
+\label{fig:ch13-vfields}
+\end{figure}
+
+\begin{mathnote}[怎樣從公式畫出箭頭]
+  以 (c) 為例：在點 $(1,0)$，$\vec{F} = (-0, 1) = (0,1)$，箭頭向上；在點 $(0,1)$，$\vec{F} = (-1, 0)$，箭頭向左；
+  在點 $(1,1)$，$\vec{F} = (-1,1)$，箭頭指向左上。把這些箭頭畫出來，就看到整個場在逆時針打轉。
+  而且離中心越遠，$|\vec{F}| = \sqrt{x^2 + y^2}$ 越大——就像唱片邊緣轉得比中心快。
+\end{mathnote}
+
+\subsection{場線}
+
+把箭頭一支接一支地連起來，得到的曲線叫\kw{場線}{field lines}（對電場叫電場線，對流體速度叫\textbf{流線}）：
+曲線上每一點的切線方向就是該點向量場的方向。場線的\textbf{疏密}代表場的強弱。
+在 (b) 和 (d) 中，場線是由中心射出（或射入）的直線；在 (c) 中，場線是同心圓。
+
+\conceptcard{純量場}{scalar field}
+{在空間每一點給出一個數（連同單位）的函數 $f(x,y,z)$。}
+{氣溫 $T(x,y,z)$、氣壓 $P(x,y,z)$、海拔高度 $h(x,y)$、電位 $V(x,y,z)$、密度 $\rho(x,y,z)$。
+ 例如大氣壓在海平面約 $\SI{101}{\kilo\pascal}$，在太平山頂（海拔約 550 m）約 $\SI{95}{\kilo\pascal}$。}
+{天氣預報、地圖（等高線）、醫學影像（CT 掃描給出身體每一點的密度）、電路設計（電位分布）。}
+{純量場像一張\textbf{每一格都寫了一個數字的試算表}，只是格子無限細，而且鋪滿整個空間。}
+
+\conceptcard{向量場}{vector field}
+{在空間每一點給出一個向量（大小和方向）的函數 $\vec{F}(x,y,z)$，等於三個純量分量場的組合。}
+{颱風的風速場：外圍風速約 $\SI{30}{\metre\per\second}$，繞著風眼逆時針旋轉（北半球）；
+ 地球重力場：地面約 $\SI{9.8}{\newton\per\kilo\gram}$ 指向地心；點電荷的電場。}
+{氣象學（風場）、航空（氣流）、電磁學（電場、磁場）、海洋學（洋流）、電腦動畫（模擬煙霧和水流）。}
+{向量場像一片\textbf{麥田上的風}：每一根麥穗都被吹向某個方向、彎得有深有淺。
+ 看整片麥田的形狀，就看得出風在哪裡打轉、在哪裡從四面八方吹出來。}
+
+\subsection{物理中的重要向量場}
+
+\textbf{萬有引力場。}質量 $M$ 的球體（例如地球）在距離球心 $r$ 處產生的重力場（每公斤物體所受的力）是
+\begin{equation}
+  \vec{g}(\vec{r}) = -\frac{GM}{r^2}\,\hat{r}
+  \label{eq:ch13-gravity}
+\end{equation}
+
+\begin{symlist}
+  \vec{g} & 重力場，單位 $\si{\newton\per\kilo\gram}$（等於 $\si{\metre\per\second\squared}$）。放在該點的質量 $m$ 受力 $m\vec{g}$。 \\
+  G & 萬有引力常數，約 $\SI{6.674e-11}{\newton\metre\squared\per\kilo\gram\squared}$（實驗量）。 \\
+  M & 產生重力場的球體質量，單位 kg。地球的 $GM \approx \SI{3.986e14}{\metre\cubed\per\second\squared}$。 \\
+  r & 由球心到該點的距離 $|\vec{r}| = \sqrt{x^2+y^2+z^2}$，單位 m。 \\
+  \hat{r} & 由球心指向該點的單位向量 $\frac{\vec{r}}{r}$。負號表示重力\textbf{指向}球心。
+\end{symlist}
+
+這正是圖 \ref{fig:ch13-vfields}(d) 的形狀。電學中，點電荷 $q$ 的電場 $\vec{E} = \frac{kq}{r^2}\hat{r}$（$k \approx \SI{8.99e9}{\newton\metre\squared\per\coulomb\squared}$）有完全相同的數學形式，
+只是正電荷的電場向外（圖 (b) 的方向，但大小按平方反比），負電荷向內。
+
+\begin{example}[重力場的大小]
+  地球半徑 $R \approx \SI{6.371e6}{\metre}$。求地面和國際太空站高度（離地約 400 km）的重力場大小。
+\end{example}
+\begin{solution}
+  由式 \eqref{eq:ch13-gravity}，大小 $g = \frac{GM}{r^2}$。
+  地面：$g = \frac{3.986\times 10^{14}}{(6.371\times 10^{6})^2}\ \si{\metre\per\second\squared} \approx \SI{9.82}{\metre\per\second\squared}$。
+  太空站：$r = 6.371\times 10^{6} + 4\times 10^{5} = 6.771\times 10^{6}\ \mathrm{m}$，
+  $g = \frac{3.986\times 10^{14}}{(6.771\times 10^{6})^2}\ \si{\metre\per\second\squared} \approx \SI{8.69}{\metre\per\second\squared}$。
+  太空站上的重力場仍有地面的約 89\%！太空人感到「失重」，不是因為那裡沒有重力，而是因為太空站和太空人一起在做自由落體（繞地球運行）。
+\end{solution}
+
+\begin{example}[讀出向量場的分量]
+  向量場 $\vec{F}(x,y) = (x - y)\,\hat{x} + (x + y)\,\hat{y}$。求 $\vec{F}$ 在 $(1,0)$、$(0,1)$、$(1,1)$ 的值，並描述它的樣子。
+\end{example}
+\begin{solution}
+  $\vec{F}(1,0) = (1, 1)$；$\vec{F}(0,1) = (-1, 1)$；$\vec{F}(1,1) = (0, 2)$。
+  注意 $\vec{F} = (x, y) + (-y, x)$：它是圖 \ref{fig:ch13-vfields} 中 (b) 向外輻射和 (c) 旋轉的\textbf{和}。
+  所以這個場一邊向外擴張、一邊逆時針打轉，場線是向外的\textbf{螺線}——像浴缸放水時的漩渦倒過來播放。
+  後面兩節會看到：散度量度「向外擴張」的部分，旋度量度「打轉」的部分。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}「場」的概念改變了物理學。牛頓的萬有引力是「超距作用」：地球和月亮隔著真空直接互相吸引，
+沒有中間媒介。十九世紀法拉第和馬克士威提出：電荷先在周圍空間建立一個\textbf{電場}，另一個電荷感受到的是\textbf{它所在位置的場}。
+場本身可以儲存能量、以有限速度傳播——光就是傳播中的電磁場（冊D）。
+今天，物理學最基本的理論（量子場論）認為，連粒子本身都是場的激發。
+
+\medskip
+\textbf{接近的例子：}天氣圖、洋流圖、地磁場圖都是實際測量得到的場。
+
+\textbf{不是場的例子：}一顆行星的位置、一部汽車的速度——它們只是一個點上的一個量，不是遍佈空間的函數。
+
+\textbf{科技應用：}氣象局用超級電腦計算整個大氣層的溫度場、氣壓場和風場，數值天氣預報的核心就是場的方程。
+\end{physmeaning}
+
+\begin{simplebox}
+  純量場：空間中每一點有一個數（例如溫度）。向量場：空間中每一點有一支箭頭（例如風）。
+  畫純量場用顏色或等高線，畫向量場用一格一格的小箭頭。
+\end{simplebox}
+
+\begin{think}[常見誤解：「向量場的箭頭表示有東西沿著箭頭移動。」]
+  不一定。風速場的箭頭確實是空氣移動的方向；但重力場、電場的箭頭只表示「如果把一個物體放在那裡，它會受到的力的方向」。
+  空間本身並沒有東西在流動。此外，物體受力的方向也不一定是它移動的方向（例如繞地球運行的衛星，受力指向地心，卻在橫向移動）。
+\end{think}
+
+\begin{think}[常見誤解：「場線可以互相交叉。」]
+  不可以。場在每一點只有一個確定的方向；如果兩條場線在某點交叉，那一點就有兩個方向，矛盾。
+  唯一的例外是場為零或沒有定義的點（例如點電荷所在的位置），場線可以在那裡匯聚或發散。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{梯度與 $\nabla$ 算符}
+\label{sec:ch13-grad}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的氣溫圖中，等溫線有疏有密：密的地方溫度變化急，疏的地方變化慢。
+  第 9 章已經初步見過「梯度」：它是由偏導數組成的向量，指向函數增加最快的方向。
+  這一節把梯度講完整，並回答：\textbf{一個純量場在任意方向上的變化率是多少？哪個方向最快？}
+  同時我們會認識本章的主角——向量微分算符 $\nabla$，後面的散度、旋度都由它產生。
+\end{bridge}
+
+\subsection{問題：沿任意方向走，溫度變化多快？}
+
+偏導數 $\frac{\partial f}{\partial x}$ 告訴我們沿 $x$ 方向（向東）走時 $f$ 的變化率；$\frac{\partial f}{\partial y}$ 是沿 $y$ 方向（向北）的變化率。
+（偏導數的意思是：只讓一個變數改變，其他變數保持不變時的導數，見第 9 章。）
+但如果你沿東北方、或任何其他方向走呢？
+
+設 $\hat{u} = (u_x, u_y)$ 是一個長度為 1 的方向向量。由點 $(x_0, y_0)$ 沿 $\hat{u}$ 走距離 $s$，位置是
+$(x_0 + su_x,\ y_0 + su_y)$。$f$ 沿這條直線的變化率，就是 $f(x_0 + su_x, y_0 + su_y)$ 對 $s$ 的導數（在 $s = 0$ 處）。
+由第 9 章的多變數連鎖律：
+\[
+  \frac{\dd f}{\dd s} = \frac{\partial f}{\partial x}\frac{\dd x}{\dd s} + \frac{\partial f}{\partial y}\frac{\dd y}{\dd s}
+  = \frac{\partial f}{\partial x}u_x + \frac{\partial f}{\partial y}u_y.
+\]
+右邊正是兩個向量的\textbf{點積}：$\left(\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}\right)\cdot(u_x, u_y)$。
+第一個向量只和 $f$ 以及所在的點有關，和方向無關。它值得一個名字。
+
+\subsection{定義：梯度}
+
+\begin{definition}[梯度]
+  純量場 $f(x,y,z)$ 的\kw{梯度}{gradient}是由三個偏導數組成的向量場：
+  \begin{equation}
+    \nabla f = \frac{\partial f}{\partial x}\,\hat{x} + \frac{\partial f}{\partial y}\,\hat{y} + \frac{\partial f}{\partial z}\,\hat{z}
+    \label{eq:ch13-grad}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  \nabla f & $f$ 的梯度，讀作「del $f$」或「grad $f$」。它是一個\textbf{向量場}：每一點都有一個梯度向量。單位是「$f$ 的單位 ÷ 長度單位」，例如溫度場的梯度單位是 $\si{\kelvin\per\metre}$。 \\
+  \frac{\partial f}{\partial x} & $f$ 對 $x$ 的偏導數：沿 $x$ 方向每走 1 m，$f$ 增加多少。 \\
+  \hat{x},\ \hat{y},\ \hat{z} & 三個座標軸方向的單位向量。 \\
+  f & 一個純量場（例如溫度、高度、位能）。
+\end{symlist}
+
+有了梯度，沿任意方向 $\hat{u}$ 的變化率（稱為\kw{方向導數}{directional derivative}）就是：
+\begin{equation}
+  D_{\hat{u}}f = \nabla f\cdot\hat{u} = |\nabla f|\cos\theta
+  \label{eq:ch13-dirderiv}
+\end{equation}
+
+\begin{symlist}
+  D_{\hat{u}}f & 沿方向 $\hat{u}$ 每走一單位長度，$f$ 的變化量。單位與 $\nabla f$ 相同。 \\
+  \hat{u} & 行走方向的\textbf{單位}向量（長度必須是 1，否則結果會被放大）。 \\
+  |\nabla f| & 梯度的大小（長度）。 \\
+  \theta & $\nabla f$ 與 $\hat{u}$ 之間的夾角。第二個等號用了第 3 章點積的幾何意義 $\vec{a}\cdot\vec{b} = |\vec{a}||\vec{b}|\cos\theta$，而 $|\hat{u}| = 1$。
+\end{symlist}
+
+\subsection{梯度的三個幾何性質}
+
+式 \eqref{eq:ch13-dirderiv} 立刻給出梯度的三個重要性質：
+
+\begin{keyidea}[梯度的意義]
+\begin{enumerate}
+  \item \textbf{方向}：當 $\theta = 0$（沿 $\nabla f$ 走）時 $\cos\theta = 1$ 最大，所以\textbf{梯度指向 $f$ 增加最快的方向}（最陡的上坡）。
+        反方向 $-\nabla f$ 是減少最快的方向（最陡的下坡）。
+  \item \textbf{大小}：這個最大的變化率正好是 $|\nabla f|$。
+  \item \textbf{與等值線垂直}：沿等值線走時 $f$ 不變，變化率為零，所以 $\cos\theta = 0$，$\theta = 90^\circ$。
+        \textbf{梯度永遠和等值線（等值面）垂直。}等值線越密，梯度越大。
+\end{enumerate}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=11.5cm, height=8cm, axis equal image,
+  xmin=-2.6, xmax=2.6, ymin=-1.6, ymax=1.6,
+  axis lines=middle, xlabel={$x$}, ylabel={$y$},
+  xtick={-2,-1,1,2}, ytick={-1,1},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \pgfplotsinvokeforeach{0.5,1,2,3,4}{
+    \addplot[qmblue!70, thick, domain=0:360, samples=100] ({sqrt(#1)*cos(x)},{sqrt(#1/3)*sin(x)});
+  }
+  % gradient arrows (scaled by 0.12)
+  \pgfplotsforeachungrouped \px/\py in {1/0, 0/0.5774, 1/1, -1.5/0.5, -1/-0.8165, 1.2/-0.432, 0.5/-0.957, -1.8/-0.503} {
+    \pgfmathsetmacro\qx{\px+0.16*\px}\pgfmathsetmacro\qy{\py+0.48*\py}
+    \edef\tmp{\noexpand\draw[-Stealth, very thick, qmred] (axis cs:\px,\py) -- (axis cs:\qx,\qy);
+      \noexpand\fill[qmred] (axis cs:\px,\py) circle (1.3pt);}\tmp
+  }
+  \node[font=\small, text=qmred, fill=white, inner sep=1pt, anchor=west] at (axis cs:1.35,1.4) {① $\nabla f(1,1) = (2,6)$};
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt] at (axis cs:2.35,0.5) {② 等值線};
+  \node[font=\small, text=qmred, fill=white, inner sep=1pt, inner sep=0.5pt] at (axis cs:1.24,-0.16) {③};
+\end{axis}
+\end{tikzpicture}
+\caption{$f(x,y) = x^2 + 3y^2$ 的等值線（藍色橢圓，$f = 0.5, 1, 2, 3, 4$）與梯度（紅色箭頭，已按比例縮小）。
+① 在 $(1,1)$，$\nabla f = (2x, 6y) = (2, 6)$，指向陡峭得多的 $y$ 方向；
+② 每一條等值線上 $f$ 都是常數；③ 在每一點，紅色箭頭都\textbf{垂直於}經過該點的等值線，並指向 $f$ 較大的一邊。
+橢圓在 $y$ 方向較「扁」（等值線較密），所以那裡的梯度較大。}
+\label{fig:ch13-grad}
+\end{figure}
+
+\begin{mathnote}[為什麼梯度垂直於等值線（另一種看法）]
+  在等值線 $f(x,y) = c$ 上取一小段位移 $\dd\vec{r} = (\dd x, \dd y)$。因為 $f$ 沒有改變，全微分（第 9 章）
+  $\dd f = \frac{\partial f}{\partial x}\dd x + \frac{\partial f}{\partial y}\dd y = \nabla f\cdot\dd\vec{r} = 0$。
+  點積為零，所以 $\nabla f$ 垂直於沿等值線的任何位移。
+  順帶一提，$\dd f = \nabla f\cdot\dd\vec{r}$ 這條式子非常有用：它說「$f$ 的微小變化＝梯度點乘微小位移」，\S\ref{sec:ch13-line} 會用到它。
+\end{mathnote}
+
+\subsection{$\nabla$ 算符}
+
+式 \eqref{eq:ch13-grad} 可以看成把一個「向量形狀的微分工具」作用在 $f$ 上。這個工具就是
+\begin{equation}
+  \nabla = \hat{x}\,\frac{\partial}{\partial x} + \hat{y}\,\frac{\partial}{\partial y} + \hat{z}\,\frac{\partial}{\partial z}
+  \label{eq:ch13-nabla}
+\end{equation}
+
+\begin{symlist}
+  \nabla & \kw{向量微分算符}{del operator}，符號讀作「del」或「nabla」（nabla 是一種古代豎琴，形狀像倒三角形）。它本身不是一個數或向量，而是一個「等待作用對象」的\kw{算符}{operator}。單位是 $\si{\per\metre}$。 \\
+  \frac{\partial}{\partial x} & 「對 $x$ 取偏導數」這個動作，右邊還沒有放函數。 \\
+  \hat{x},\ \hat{y},\ \hat{z} & 單位向量：把三個偏導數「放」到三個方向上。
+\end{symlist}
+
+$\nabla$ 的妙處在於：它可以像一個\textbf{向量}一樣使用，和第 3 章的三種乘法配合：
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+運算 & 寫法 & 輸入 \ensuremath{\rightarrow} 輸出 & 對應的普通向量運算 \\
+\midrule
+梯度 & $\nabla f$ & 純量場 \ensuremath{\rightarrow} 向量場 & 向量 × 純量 \\
+散度 & $\nabla\cdot\vec{F}$ & 向量場 \ensuremath{\rightarrow} 純量場 & 點積（\S\ref{sec:ch13-div}） \\
+旋度 & $\nabla\times\vec{F}$ & 向量場 \ensuremath{\rightarrow} 向量場 & 叉積（\S\ref{sec:ch13-curl}） \\
+\bottomrule
+\end{tabular}
+\end{center}
+這張表是本章前半部的「目錄」。
+
+\conceptcard{梯度}{gradient}
+{純量場 $f$ 的偏導數組成的向量 $\nabla f$。它指向 $f$ 增加最快的方向，大小是那個最大的變化率，並且垂直於等值線。}
+{登山：山的高度 $h(x,y) = 500 - 0.001x^2 - 0.002y^2$（單位 m）。在 $(200, 100)$，$\nabla h = (-0.4, -0.4)$，
+ 最陡的坡度 $|\nabla h| \approx 0.57$，約等於 $29.5^\circ$ 的斜坡。}
+{熱由高溫流向低溫，熱流方向是 $-\nabla T$；電場 $\vec{E} = -\nabla V$；力 $\vec{F} = -\nabla U$；
+ 天氣圖上風大致沿著 $-\nabla P$ 吹（再加上地球自轉的偏轉）；機器學習中的「梯度下降法」沿 $-\nabla$ 找最小值。}
+{梯度像\textbf{一顆放在山坡上的彈珠「想滾」的方向的反方向}：彈珠沿最陡的下坡滾（$-\nabla h$），
+ 所以梯度指向最陡的上坡。坡越陡，梯度越長。}
+
+\subsection{物理意義：力是位能的負梯度}
+
+在物理中，梯度最重要的用途是把\textbf{位能}（一個純量場）和\textbf{力}（一個向量場）連起來：
+\begin{equation}
+  \vec{F} = -\nabla U
+  \label{eq:ch13-FgradU}
+\end{equation}
+
+\begin{symlist}
+  \vec{F} & 物體受到的力（向量場），單位 N。 \\
+  U & 物體在每一點的\kw{位能}{potential energy}（純量場），單位 J。 \\
+  - & 負號：力指向位能\textbf{降低}最快的方向。物體總是「想」往位能低的地方去，就像水往低處流。 \\
+  \nabla U & 位能的梯度，單位 $\si{\joule\per\metre} = \mathrm{N}$。
+\end{symlist}
+
+\begin{example}[由位能求力]
+  (a) 地面附近重力位能 $U = mgz$（$z$ 是高度）。求力。
+  (b) 一個粒子被彈簧拉向原點，位能 $U = \frac{1}{2}k(x^2 + y^2)$。求力。
+  (c) 萬有引力位能 $U = -\frac{GMm}{r}$，$r = \sqrt{x^2+y^2+z^2}$。求力。
+\end{example}
+\begin{solution}
+  (a) $\nabla U = \left(0, 0, mg\right)$，所以 $\vec{F} = -mg\,\hat{z}$：大小 $mg$，向下。這就是熟悉的重力。
+
+  (b) $\frac{\partial U}{\partial x} = kx$，$\frac{\partial U}{\partial y} = ky$，所以 $\vec{F} = -k(x, y) = -k\vec{r}$：
+  永遠指向原點，大小與距離成正比——二維的胡克定律。
+
+  (c) 先算 $\frac{\partial r}{\partial x}$：$r = (x^2+y^2+z^2)^{\frac{1}{2}}$，由連鎖律
+  $\frac{\partial r}{\partial x} = \frac{1}{2}(x^2+y^2+z^2)^{-\frac{1}{2}}\cdot 2x = \frac{x}{r}$。
+  於是 $\frac{\partial}{\partial x}\left(\frac{1}{r}\right) = -\frac{1}{r^2}\cdot\frac{x}{r} = -\frac{x}{r^3}$，其他兩個分量同理。所以
+  \[
+    \nabla\left(\frac{1}{r}\right) = -\frac{(x, y, z)}{r^3} = -\frac{\vec{r}}{r^3} = -\frac{\hat{r}}{r^2}.
+  \]
+  因此 $\nabla U = -GMm\cdot\left(-\frac{\hat{r}}{r^2}\right) = \frac{GMm}{r^2}\hat{r}$，$\vec{F} = -\nabla U = -\frac{GMm}{r^2}\hat{r}$：
+  指向地心、平方反比，正是式 \eqref{eq:ch13-gravity} 乘上 $m$。一個純量函數 $-\frac{GMm}{r}$ 就包含了整個重力場的全部資訊！
+\end{solution}
+
+\begin{example}[方向導數]
+  $f(x,y) = x^2 + 3y^2$。在點 $(1,1)$：(a) 求梯度與最大變化率；(b) 沿 $\hat{x}$ 方向的變化率；(c) 沿 $(1,1)$ 方向的變化率；(d) 沿哪個方向 $f$ 不變？
+\end{example}
+\begin{solution}
+  (a) $\nabla f = (2x, 6y) = (2, 6)$，最大變化率 $|\nabla f| = \sqrt{4 + 36} = \sqrt{40} \approx 6.32$。
+  (b) $\hat{u} = (1, 0)$：$D_{\hat{u}}f = 2$（就是偏導數 $\frac{\partial f}{\partial x}$）。
+  (c) 先把 $(1,1)$ 化成單位向量 $\frac{1}{\sqrt{2}}(1,1)$：$D_{\hat{u}}f = \frac{2 + 6}{\sqrt{2}} \approx 5.66$，比 6.32 小，因為這個方向和梯度夾了一個角。
+  (d) 與梯度垂直的方向：$(6, -2)$ 或化簡為 $(3, -1)$，歸一化 $\frac{1}{\sqrt{10}}(3,-1)$。檢查：$(2,6)\cdot(3,-1) = 6 - 6 = 0$ \ensuremath{\checkmark}。這就是等值線在 $(1,1)$ 的切線方向。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}大自然中很多「流動」都是由梯度推動的，而且方向是\textbf{逆著}梯度：
+熱由熱處流向冷處（傅立葉熱傳導定律 $\vec{q} = -\kappa\nabla T$，冊C）；
+分子由濃處擴散到稀處（菲克定律）；空氣由高壓區吹向低壓區；電流由高電位流向低電位（歐姆定律的局部形式，冊D）。
+「梯度」就是這些流動的「推力」。
+
+\medskip
+\textbf{接近的例子：}香港冬季的東北季候風，大致由北方的高壓區吹向南方的低壓區——沿著氣壓的負梯度（地球自轉會令它偏轉）。
+
+\textbf{違反的例子：}不是所有的力都能寫成某個位能的負梯度。摩擦力、磁場對運動電荷的力都不能——\S\ref{sec:ch13-line} 會給出判斷的方法。
+
+\textbf{科技應用：}手機的 GPS 導航用地形的梯度估算上坡的難度；人工智能訓練的核心演算法「梯度下降」，就是反覆沿 $-\nabla$ 走，尋找誤差函數的最低點。
+\end{physmeaning}
+
+\begin{simplebox}
+  梯度是一支箭頭，指向「上坡最陡」的方向，箭頭越長表示坡越陡。它永遠和等高線垂直。
+  物理中，力指向位能「下坡」的方向，所以力＝負的位能梯度。
+\end{simplebox}
+
+\begin{think}[常見誤解：「梯度是一個數，就是『坡度』。」]
+  梯度是一個\textbf{向量}，同時告訴你「往哪裡最陡」和「有多陡」。它的\textbf{大小} $|\nabla f|$ 才是坡度這個數。
+  另外，$\nabla f$ 是在「地圖平面」上的向量（二維時只有 $x$、$y$ 兩個分量），並不是沿著山坡表面指向天空的三維箭頭。
+\end{think}
+
+\begin{think}[常見誤解：「$\nabla$ 是一個向量，所以 $\nabla f = f\nabla$。」]
+  不對。$\nabla$ 是算符，它作用在\textbf{右邊}的東西上：$\nabla f$ 是一個向量場，而 $f\nabla$ 仍是一個「等待作用對象」的算符。
+  使用 $\nabla$ 時，把它當成向量來「套公式」通常可以，但\textbf{次序}不能隨意交換。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{散度：源與匯}
+\label{sec:ch13-div}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  梯度把一個\textbf{純量場}「微分」成一個向量場。但向量場本身也會變化：風在某處從四面八方吹出，在另一處打轉。
+  這一節回答第一個問題：\textbf{怎樣判斷向量場在某一點是不是一個「源頭」——有東西在那裡湧出來（或被吸進去）？}
+  答案是把 $\nabla$ 和向量場做\textbf{點積}，得到的純量叫做散度。
+\end{bridge}
+
+\subsection{動機：花灑和排水孔}
+
+想像一個淺水池，水面上漂著許多細小的紙屑，讓我們看出水的流速場 $\vec{v}(x,y)$。
+池底有一個\textbf{進水口}：水從那裡不斷湧出，紙屑由那一點向四面八方散開。
+另一處有一個\textbf{排水孔}：紙屑從四面八方向它聚攏。
+進水口叫\kw{源}{source}，排水孔叫\kw{匯}{sink}。
+
+怎樣用數學判斷一點是不是源？在那一點周圍畫一個小盒子，數一數每秒\textbf{流出}盒子的水減去\textbf{流入}盒子的水：
+如果淨流出是正的，盒子裡一定有東西在「產生」水——那裡是源。
+
+\subsection{推導：一個小盒子的淨流出}
+
+在點 $(x,y,z)$ 放一個邊長 $\Delta x$、$\Delta y$、$\Delta z$ 的小盒子（圖 \ref{fig:ch13-divbox}），流速場是 $\vec{F} = (F_x, F_y, F_z)$。
+
+\textbf{第一步：只看左右兩面。}右面（在 $x + \Delta x$ 處）的面積是 $\Delta y\,\Delta z$，垂直穿過它向外的流速是 $F_x(x + \Delta x)$，
+所以每秒流出的體積約是 $F_x(x + \Delta x)\,\Delta y\,\Delta z$。（流量＝垂直穿過的流速 × 面積；流速的單位 $\si{\metre\per\second}$ 乘面積 $\mathrm{m}^2$ 得 $\si{\metre\cubed\per\second}$。）
+左面（在 $x$ 處）向外的方向是 $-\hat{x}$，所以流出量是 $-F_x(x)\,\Delta y\,\Delta z$（如果 $F_x > 0$，水是\textbf{流入}的）。
+
+\textbf{第二步：相加。}左右兩面的淨流出是
+\[
+  \big[F_x(x + \Delta x) - F_x(x)\big]\Delta y\,\Delta z \approx \frac{\partial F_x}{\partial x}\Delta x\,\Delta y\,\Delta z.
+\]
+這一步用了導數的定義（第 5 章的微分近似）：$F_x(x + \Delta x) - F_x(x) \approx \frac{\partial F_x}{\partial x}\Delta x$。
+
+\textbf{第三步：六個面全部加起來。}前後、上下兩對面同理，總淨流出是
+\[
+  \left(\frac{\partial F_x}{\partial x} + \frac{\partial F_y}{\partial y} + \frac{\partial F_z}{\partial z}\right)\Delta V,
+  \qquad \Delta V = \Delta x\,\Delta y\,\Delta z.
+\]
+
+\textbf{第四步：除以體積。}括號裡的量就是「每單位體積的淨流出」。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x={(1cm,0cm)}, y={(0.45cm,0.35cm)}, z={(0cm,1cm)}]
+  % box
+  \coordinate (A) at (0,0,0); \coordinate (B) at (3,0,0); \coordinate (C) at (3,3,0); \coordinate (D) at (0,3,0);
+  \coordinate (E) at (0,0,2.2); \coordinate (F) at (3,0,2.2); \coordinate (G) at (3,3,2.2); \coordinate (H) at (0,3,2.2);
+  \draw[qmgray, dashed] (A) -- (D) -- (C); \draw[qmgray, dashed] (D) -- (H);
+  \fill[qmblue!8, opacity=0.8] (B) -- (C) -- (G) -- (F) -- cycle;
+  \fill[qmblue!15, opacity=0.8] (A) -- (B) -- (F) -- (E) -- cycle;
+  \draw[thick, qmblue] (A) -- (B) -- (C) -- (G) -- (H) -- (E) -- cycle;
+  \draw[thick, qmblue] (B) -- (F) -- (G); \draw[thick, qmblue] (E) -- (F);
+  % arrows through left and right faces
+  \draw[->, very thick, qmorange] (-2.2,0,1.1) -- (-0.05,0,1.1);
+  \draw[->, line width=2.2pt, qmred] (3.05,0,1.1) -- (6.4,0,1.1);
+  \node[font=\small, text=qmorange, anchor=south] at (-1.7,0,1.2) {$F_x(x)$};
+  \node[font=\small, text=qmred, anchor=south west] at (4.6,0,1.2) {$F_x(x + \Delta x)$};
+  % dims
+  \draw[<->, qmgray] (0,-0.5,0) -- node[below, font=\small, text=black] {$\Delta x$} (3,-0.5,0);
+  \draw[<->, qmgray] (3.3,0,0) -- node[right, font=\small, text=black] {$\Delta y$} (3.3,3,0);
+  \draw[<->, qmgray] (-0.3,0,0) -- node[pos=0.8, left, font=\small, text=black] {$\Delta z$} (-0.3,0,2.2);
+  \node[font=\small, fill=white, inner sep=1pt] at (-1.5,0,0.5) {① 流入};
+  \node[font=\small, fill=white, inner sep=1pt] at (5.6,0,0.5) {② 流出};
+  \node[font=\small, text=qmblue] at (1.5,0,-0.9) {③ 小盒子，體積 $\Delta V$};
+\end{tikzpicture}
+\caption{推導散度用的小盒子。① 由左面流入的流量與 $F_x(x)$ 成正比；② 由右面流出的流量與 $F_x(x + \Delta x)$ 成正比（圖中箭頭較粗，表示流速較大）。
+如果流出比流入多，盒子裡一定有「源」。③ 盒子的體積 $\Delta V = \Delta x\,\Delta y\,\Delta z$。另外兩對面（前後、上下）的計算完全相同。}
+\label{fig:ch13-divbox}
+\end{figure}
+
+\subsection{定義：散度}
+
+\begin{definition}[散度]
+  向量場 $\vec{F} = (F_x, F_y, F_z)$ 的\kw{散度}{divergence}是純量場
+  \begin{equation}
+    \nabla\cdot\vec{F} = \frac{\partial F_x}{\partial x} + \frac{\partial F_y}{\partial y} + \frac{\partial F_z}{\partial z}
+    \label{eq:ch13-div}
+  \end{equation}
+  它等於「在該點附近，每單位體積每秒的淨流出量」。
+\end{definition}
+
+\begin{symlist}
+  \nabla\cdot\vec{F} & $\vec{F}$ 的散度，讀作「del dot $F$」或「div $F$」。它是一個\textbf{純量場}（每點一個數）。若 $\vec{F}$ 是流速（$\si{\metre\per\second}$），散度的單位是 $\si{\per\second}$。 \\
+  \frac{\partial F_x}{\partial x} & $F$ 的 $x$ 分量沿 $x$ 方向的變化率。注意：是 $F_x$ 對 $x$，不是 $F_x$ 對 $y$。 \\
+  \nabla\cdot & 把 $\nabla = (\frac{\partial}{\partial x}, \frac{\partial}{\partial y}, \frac{\partial}{\partial z})$ 當作向量，與 $\vec{F}$ 做\textbf{點積}：對應分量「相乘」（即求導）後相加。
+\end{symlist}
+
+\begin{keyidea}[散度的正負]
+\begin{itemize}
+  \item $\nabla\cdot\vec{F} > 0$：淨流出，該點是\textbf{源}（例如進水口、正電荷）；
+  \item $\nabla\cdot\vec{F} < 0$：淨流入，該點是\textbf{匯}（例如排水孔、負電荷）；
+  \item $\nabla\cdot\vec{F} = 0$：流入等於流出，該點既非源也非匯。處處散度為零的場稱為\kw{無散場}{divergence-free field}（又稱螺線場）。
+\end{itemize}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.62]
+  % (a) 源 (x,y)
+  \begin{scope}
+    \draw[qmgray!40] (-2.75,-2.75) rectangle (2.75,2.75);
+    \foreach \x in {-2,-1,...,2} \foreach \y in {-2,-1,...,2} {
+      \pgfmathsetmacro\r{sqrt(\x*\x+\y*\y)}
+      \ifdim \r pt>0.1pt \draw[->, qmorange, thick] (\x,\y) -- ++({0.24*\x},{0.24*\y}); \fi }
+    \draw[qmred, thick, dashed] (0,0) circle (1.4);
+    \node[font=\small, align=center] at (0,-3.5) {(a) $\vec{F} = (x, y)$\\$\nabla\cdot\vec{F} = 2 > 0$};
+  \end{scope}
+  % (b) 匯
+  \begin{scope}[xshift=6.3cm]
+    \draw[qmgray!40] (-2.75,-2.75) rectangle (2.75,2.75);
+    \foreach \x in {-2,-1,...,2} \foreach \y in {-2,-1,...,2} {
+      \pgfmathsetmacro\r{sqrt(\x*\x+\y*\y)}
+      \ifdim \r pt>0.1pt \draw[->, qmblue, thick] (\x,\y) -- ++({-0.24*\x},{-0.24*\y}); \fi }
+    \draw[qmred, thick, dashed] (0,0) circle (1.4);
+    \node[font=\small, align=center] at (0,-3.5) {(b) $\vec{F} = (-x, -y)$\\$\nabla\cdot\vec{F} = -2 < 0$};
+  \end{scope}
+  % (c) 平行但散度不為零
+  \begin{scope}[xshift=12.6cm]
+    \draw[qmgray!40] (-2.75,-2.75) rectangle (2.75,2.75);
+    \foreach \x in {-2,-1,...,2} \foreach \y in {-2,-1,...,2} {
+      \pgfmathsetmacro\L{0.18*(\x+2.6)}
+      \draw[->, qmteal, thick] ({\x-0.5*\L},\y) -- ++(\L,0); }
+    \draw[qmred, thick, dashed] (-0.7,-0.7) rectangle (0.7,0.7);
+    \node[font=\small, align=center] at (0,-3.5) {(c) $\vec{F} = (x + 2.6,\ 0)$\\$\nabla\cdot\vec{F} = 1 > 0$};
+  \end{scope}
+\end{tikzpicture}
+\caption{三個二維向量場的散度（紅色虛線是想像中的「小盒子」）。
+(a) 向外輻射：每一點都是源，流出虛線圓的比流入的多；(b) 向內匯聚：每一點都是匯；
+(c) 箭頭全部平行向右，但\textbf{越向右越長}：從虛線方格右邊流出的比左邊流入的多，所以散度仍然是正的。
+判斷散度要看「流出是否多於流入」，不是看箭頭是否散開。}
+\label{fig:ch13-divexamples}
+\end{figure}
+
+\conceptcard{散度}{divergence}
+{向量場在一點的「每單位體積淨流出率」$\nabla\cdot\vec{F}$。正值表示源，負值表示匯，零表示流入等於流出。}
+{$\vec{F} = (x, y, z)$：$\nabla\cdot\vec{F} = 1 + 1 + 1 = 3$，處處都是源。
+ 宇宙膨脹：星系的退行速度場 $\vec{v} = H_0\vec{r}$（哈勃定律，$H_0 \approx \SI{2.3e-18}{\per\second}$），散度 $3H_0 \approx \SI{6.8e-18}{\per\second}$，
+ 表示每一塊空間的體積每秒按這個比例增長。}
+{連續方程（質量守恆，流體力學）；水是幾乎不可壓縮的，所以水流的速度場散度為零；
+ 電磁學的高斯定律 $\nabla\cdot\vec{E} = \frac{\rho}{\varepsilon_0}$：電荷是電場的源（冊D）；
+ 磁場永遠無散 $\nabla\cdot\vec{B} = 0$：沒有「磁荷」。}
+{散度像一個\textbf{車站出入口的人流統計}：每分鐘走出的人數減去走進的人數。
+ 早上的住宅區車站「散度為負」（人被吸進車站），商業區車站「散度為正」（人湧出來）。}
+
+\subsection{例題}
+
+\begin{example}[計算散度]
+  求下列向量場的散度：(a) $\vec{F} = (x^2y,\ yz,\ xz)$，並求它在 $(1,2,3)$ 的值；(b) $\vec{G} = (-y, x, 0)$；(c) $\vec{H} = (y, 0, 0)$。
+\end{example}
+\begin{solution}
+  (a) $\frac{\partial}{\partial x}(x^2y) = 2xy$，$\frac{\partial}{\partial y}(yz) = z$，$\frac{\partial}{\partial z}(xz) = x$，
+  所以 $\nabla\cdot\vec{F} = 2xy + z + x$。在 $(1,2,3)$：$4 + 3 + 1 = 8$。
+
+  (b) $\frac{\partial(-y)}{\partial x} + \frac{\partial x}{\partial y} + 0 = 0 + 0 + 0 = 0$。旋轉場（圖 \ref{fig:ch13-vfields}(c)）沒有源也沒有匯：水只是在打轉，不會在任何地方堆積或消失。
+
+  (c) $\frac{\partial y}{\partial x} = 0$，散度為零。這個場的箭頭都向右，大小隨 $y$ 改變（上面快、下面慢），像河流中不同深度的水流速度不同。
+  流入和流出一個小盒子的水一樣多，所以沒有源。（但它有旋度——下一節。）
+\end{solution}
+
+\begin{example}[平方反比場的驚人性質]
+  證明在原點以外，$\vec{F} = \frac{\hat{r}}{r^2} = \frac{(x, y, z)}{r^3}$ 的散度為零。
+\end{example}
+\begin{solution}
+  計算 $\frac{\partial}{\partial x}\left(\frac{x}{r^3}\right)$。用積法則，並用上一節算過的 $\frac{\partial r}{\partial x} = \frac{x}{r}$：
+  \[
+    \frac{\partial}{\partial x}\left(x\,r^{-3}\right) = r^{-3} + x\cdot(-3)r^{-4}\cdot\frac{x}{r} = \frac{1}{r^3} - \frac{3x^2}{r^5}.
+  \]
+  $y$、$z$ 分量同理，三項相加：
+  \[
+    \nabla\cdot\vec{F} = \frac{3}{r^3} - \frac{3(x^2 + y^2 + z^2)}{r^5} = \frac{3}{r^3} - \frac{3r^2}{r^5} = 0.
+  \]
+  雖然箭頭明明是「向外散開」的，散度卻是零！原因：箭頭向外散開（有利於淨流出），但同時越遠越短（有利於淨流入），兩個效應剛好抵消——
+  只有平方反比才會這樣。物理意義：點電荷的電場除了電荷所在的那一點，處處沒有源；所有的「源」都集中在原點（\S\ref{sec:ch13-gauss} 會說明原點的散度其實是「無限大」）。
+\end{solution}
+
+\subsection{物理應用：連續方程}
+
+設 $\rho(x,y,z,t)$ 是流體的密度（$\si{\kilogram\per\metre\cubed}$），$\vec{v}$ 是流速。
+$\rho\vec{v}$ 是\textbf{質量流}（每秒穿過每平方公尺的質量）。由散度的意義，$\nabla\cdot(\rho\vec{v})$ 是每單位體積每秒的淨流出\textbf{質量}。
+質量不會憑空產生或消失，所以流出多少，該處的密度就要減少多少：
+\begin{equation}
+  \frac{\partial\rho}{\partial t} + \nabla\cdot(\rho\vec{v}) = 0
+  \label{eq:ch13-continuity}
+\end{equation}
+
+\begin{symlist}
+  \rho & 流體的密度，單位 $\si{\kilogram\per\metre\cubed}$，是位置和時間的函數。 \\
+  \frac{\partial\rho}{\partial t} & 固定位置上密度隨時間的變化率，單位 $\si{\kilogram\per\metre\cubed\per\second}$。 \\
+  \vec{v} & 流速場，單位 $\si{\metre\per\second}$。 \\
+  \rho\vec{v} & 質量流密度，單位 $\si{\kilogram\per\metre\squared\per\second}$。 \\
+  \nabla\cdot(\rho\vec{v}) & 每單位體積每秒淨流出的質量，單位 $\si{\kilogram\per\metre\cubed\per\second}$。
+\end{symlist}
+
+這條\kw{連續方程}{continuity equation}是「守恆」的局部寫法：任何守恆的量（質量、電荷、機率）都滿足同樣形式的方程。
+對不可壓縮的液體（$\rho$ 是常數），它化簡成 $\nabla\cdot\vec{v} = 0$：\textbf{水流是無散的}。
+這就是為什麼水管變窄時水流會變快——流進多少，就必須流出多少。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}散度把「守恆」和「源頭」這兩個概念變成了一個可以在每一點計算的數。
+物理學中最基本的幾條定律，就是用散度寫成的：電荷產生電場（$\nabla\cdot\vec{E} = \frac{\rho}{\varepsilon_0}$）、
+沒有磁單極（$\nabla\cdot\vec{B} = 0$）、電荷守恆、質量守恆。
+
+\medskip
+\textbf{接近的例子：}颱風中心附近的低層空氣向中心輻合（散度為負），然後被迫上升，所以颱風中心附近有強烈的上升氣流和暴雨。
+天氣學家正是用風場的散度來預測哪裡會出現對流。
+
+\textbf{違反的例子：}空氣是可壓縮的，所以風場的散度不一定為零（這和水不同）；在聲波中，空氣一時被壓縮、一時膨脹，散度正負交替。
+
+\textbf{科技應用：}電腦模擬水流（例如電影特效中的海浪、工程上的水壩設計）時，每一步都要強制 $\nabla\cdot\vec{v} = 0$，
+否則模擬出來的水會「憑空增加或消失」。
+\end{physmeaning}
+
+\begin{simplebox}
+  散度問：這一點是不是一個「水龍頭」？在它周圍畫一個小盒子，算算流出比流入多多少。
+  流出多（散度正）是水龍頭；流入多（散度負）是排水孔；一樣多（散度零）就只是水經過而已。
+\end{simplebox}
+
+\begin{think}[常見誤解：「箭頭散開，散度就是正的；箭頭平行，散度就是零。」]
+  兩個說法都不對。平方反比場的箭頭向外散開，散度卻是零（上面的例題）；
+  圖 \ref{fig:ch13-divexamples}(c) 的箭頭互相平行，散度卻是正的。
+  散度同時取決於\textbf{方向的變化}和\textbf{大小的變化}，一定要計算或想像小盒子的淨流出。
+\end{think}
+
+\begin{think}[常見誤解：「散度是一個向量。」]
+  $\nabla\cdot\vec{F}$ 是點積，結果是\textbf{純量}：每一點只有一個數（淨流出率），沒有方向。
+  向量場進去，純量場出來。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{旋度：漩渦與槳輪}
+\label{sec:ch13-curl}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  散度量度向量場「由一點湧出」的程度。但上一節也看到，旋轉場 $(-y, x)$ 的散度是零——散度完全看不見「打轉」。
+  這一節回答：\textbf{怎樣量度向量場在一點附近「打轉」的程度和轉軸方向？}
+  答案是把 $\nabla$ 和向量場做\textbf{叉積}，得到的向量叫做旋度。
+\end{bridge}
+
+\subsection{動機：把一個小槳輪放進水裡}
+
+在河中放一個很小、很輕的\textbf{槳輪}（像一個小風車，軸垂直於水面），讓它跟著水流漂。它會不會自己轉起來？
+\begin{itemize}
+  \item 如果槳輪上方的水流得比下方快，上面的葉片被推得多，槳輪就會轉；
+  \item 如果四周的水流一樣快，槳輪只會跟著漂，不會轉。
+\end{itemize}
+槳輪會不會轉，取決於水流速度在槳輪\textbf{兩側的差異}。旋度就是把這個想法變成數字。
+
+\subsection{推導：繞一個小方格的環流}
+
+在 $xy$ 平面上取一個以 $(x,y)$ 為左下角、邊長 $\Delta x$、$\Delta y$ 的小方格，沿\textbf{逆時針}方向繞一圈（圖 \ref{fig:ch13-curlbox}）。
+把「沿路徑方向的場分量 × 路段長度」逐段加起來，得到的總和叫\kw{環流}{circulation}——它量度場「推著你繞圈」的程度。
+
+\begin{itemize}
+  \item \textbf{底邊}（向右，在高度 $y$）：沿路徑的分量是 $F_x(y)$，貢獻 $F_x(y)\,\Delta x$。
+  \item \textbf{右邊}（向上，在 $x + \Delta x$）：貢獻 $F_y(x + \Delta x)\,\Delta y$。
+  \item \textbf{頂邊}（向\textbf{左}，在高度 $y + \Delta y$）：方向和 $\hat{x}$ 相反，貢獻 $-F_x(y + \Delta y)\,\Delta x$。
+  \item \textbf{左邊}（向\textbf{下}，在 $x$）：貢獻 $-F_y(x)\,\Delta y$。
+\end{itemize}
+把四段相加，並把「右邊減左邊」、「底邊減頂邊」配對：
+\[
+  \text{環流} \approx \big[F_y(x + \Delta x) - F_y(x)\big]\Delta y - \big[F_x(y + \Delta y) - F_x(y)\big]\Delta x
+  \approx \left(\frac{\partial F_y}{\partial x} - \frac{\partial F_x}{\partial y}\right)\Delta x\,\Delta y.
+\]
+最後一步再次用了微分近似。除以面積 $\Delta A = \Delta x\,\Delta y$，得到「每單位面積的環流」：$\frac{\partial F_y}{\partial x} - \frac{\partial F_x}{\partial y}$。
+它描述繞 $z$ 軸（垂直於 $xy$ 平面）的打轉程度。對 $yz$ 平面和 $zx$ 平面做同樣的事，就得到繞 $x$ 軸和繞 $y$ 軸的打轉程度。
+三者合起來是一個向量。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.2]
+  \draw[qmgray!40] (-0.5,-0.5) grid[step=0.5] (4.5,3.5);
+  \draw[very thick, qmblue, postaction={decorate}, decoration={markings, mark=at position 0.125 with {\arrow{Stealth}}, mark=at position 0.375 with {\arrow{Stealth}}, mark=at position 0.625 with {\arrow{Stealth}}, mark=at position 0.875 with {\arrow{Stealth}}}]
+    (1,0.5) -- (3.5,0.5) -- (3.5,3) -- (1,3) -- cycle;
+  % field arrows: shear-like, faster at top
+  \draw[->, thick, qmorange] (1.6,0.2) -- ++(0.8,0) node[right, font=\small, fill=white, inner sep=1pt] {$F_x(y)$};
+  \draw[->, very thick, qmorange] (1.3,3.3) -- ++(1.6,0) node[right, font=\small, fill=white, inner sep=1pt] {$F_x(y + \Delta y)$};
+  \draw[->, thick, qmteal] (0.7,1.3) -- ++(0,0.5) node[left, font=\small, fill=white, inner sep=1pt] {$F_y(x)$};
+  \draw[->, very thick, qmteal] (3.8,1.2) -- ++(0,1.0) node[right, font=\small, fill=white, inner sep=1pt] {$F_y(x + \Delta x)$};
+  \node[font=\small, fill=white, inner sep=1pt] at (2.25,1.75) {$\Delta A = \Delta x\,\Delta y$};
+  \node[font=\small, fill=white, inner sep=1pt] at (2.25,0.9) {① 底邊：$+F_x\Delta x$};
+  \node[font=\small, fill=white, inner sep=1pt] at (2.25,2.6) {② 頂邊：$-F_x\Delta x$};
+  \fill (1,0.5) circle (1.5pt) node[below left, font=\scriptsize, fill=white, inner sep=1pt] {$(x,y)$};
+\end{tikzpicture}
+\caption{推導旋度用的小方格，藍色箭頭表示逆時針繞行的方向。① 底邊與 $\hat{x}$ 同向，貢獻 $+F_x(y)\Delta x$；
+② 頂邊與 $\hat{x}$ 反向，貢獻 $-F_x(y + \Delta y)\Delta x$。圖中頂邊的 $F_x$ 較大（橙色箭頭較長），
+所以這兩項合起來是\textbf{負}的：場在頂部把你「向右」推，而你卻要向左走——這對逆時針環流不利。
+左右兩邊（綠色）同理：右邊的 $F_y$ 較大，對逆時針環流有利。}
+\label{fig:ch13-curlbox}
+\end{figure}
+
+\subsection{定義：旋度}
+
+\begin{definition}[旋度]
+  向量場 $\vec{F} = (F_x, F_y, F_z)$ 的\kw{旋度}{curl}是向量場
+  \begin{equation}
+    \nabla\times\vec{F} =
+    \left(\frac{\partial F_z}{\partial y} - \frac{\partial F_y}{\partial z}\right)\hat{x}
+    + \left(\frac{\partial F_x}{\partial z} - \frac{\partial F_z}{\partial x}\right)\hat{y}
+    + \left(\frac{\partial F_y}{\partial x} - \frac{\partial F_x}{\partial y}\right)\hat{z}
+    \label{eq:ch13-curl}
+  \end{equation}
+  它的方向是「打轉的轉軸」（用右手定則：四指沿打轉方向彎曲，拇指指向旋度），大小是每單位面積的最大環流。
+\end{definition}
+
+\begin{symlist}
+  \nabla\times\vec{F} & $\vec{F}$ 的旋度，讀作「del cross $F$」或「curl $F$」，是一個\textbf{向量場}。若 $\vec{F}$ 是流速，單位是 $\si{\per\second}$（和角速度相同）。 \\
+  \frac{\partial F_y}{\partial x} - \frac{\partial F_x}{\partial y} & $z$ 分量：繞 $z$ 軸的每單位面積環流，就是上面推導的結果。 \\
+  \hat{x},\ \hat{y},\ \hat{z} & 單位向量。$x$ 分量描述在 $yz$ 平面上的打轉（轉軸沿 $x$），餘此類推。 \\
+  \nabla\times & 把 $\nabla$ 當作向量，與 $\vec{F}$ 做\textbf{叉積}（第 3 章）。
+\end{symlist}
+
+\begin{mathnote}[用行列式記憶旋度]
+  式 \eqref{eq:ch13-curl} 很難背。第 3 章的叉積可以寫成一個 $3\times 3$「行列式」來記憶（第 14 章），旋度也一樣：
+  \[
+    \nabla\times\vec{F} = \det\begin{pmatrix} \hat{x} & \hat{y} & \hat{z} \\[2pt] \frac{\partial}{\partial x} & \frac{\partial}{\partial y} & \frac{\partial}{\partial z} \\[4pt] F_x & F_y & F_z \end{pmatrix}.
+  \]
+  沿第一橫行展開（第 14 章），「相乘」理解為「求導」，就得到式 \eqref{eq:ch13-curl}。
+  另一個記法：$x \to y \to z \to x$ 循環。$\hat{x}$ 分量是 $\partial_y F_z - \partial_z F_y$，把每個字母按循環換一格，就得到 $\hat{y}$ 和 $\hat{z}$ 分量。
+\end{mathnote}
+
+\subsection{槳輪的轉速}
+
+可以證明：一個放在流速場 $\vec{v}$ 中、軸沿 $\hat{n}$ 方向的小槳輪，轉動的角速度是
+\begin{equation}
+  \omega_{\text{槳輪}} = \frac{1}{2}(\nabla\times\vec{v})\cdot\hat{n}
+  \label{eq:ch13-paddle}
+\end{equation}
+
+\begin{symlist}
+  \omega_{\text{槳輪}} & 槳輪的角速度，單位 $\si{\radian\per\second}$，正值表示逆時針（從 $\hat{n}$ 的箭頭尖端往回看）。 \\
+  \nabla\times\vec{v} & 流速場的旋度，流體力學稱為\kw{渦度}{vorticity}，單位 $\si{\per\second}$。 \\
+  \hat{n} & 槳輪轉軸方向的單位向量。旋度的方向就是讓槳輪轉得最快的轉軸方向。 \\
+  \frac{1}{2} & 因子 $\frac{1}{2}$ 可以從下面「剛體旋轉」的例題看出來。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.6]
+  \newcommand{\vcpaddle}[3]{% (x,y,rotation)
+    \begin{scope}[shift={(#1,#2)}, rotate=#3]
+      \fill[white] (0,0) circle (0.42);
+      \draw[qmred, very thick] (-0.4,0) -- (0.4,0) (0,-0.4) -- (0,0.4);
+      \fill[qmred] (0,0) circle (2pt);
+    \end{scope}}
+  % (a) 剛體旋轉
+  \begin{scope}
+    \draw[qmgray!40] (-2.75,-2.75) rectangle (2.75,2.75);
+    \foreach \x in {-2,-1,...,2} \foreach \y in {-2,-1,...,2} {
+      \pgfmathsetmacro\r{sqrt(\x*\x+\y*\y)}
+      \ifdim \r pt>0.1pt \draw[->, qmteal, thick] (\x,\y) -- ++({-0.24*\y},{0.24*\x}); \fi }
+    \vcpaddle{1.5}{0.5}{20}
+    \draw[->, qmred, thick] (2.1,0.5) arc (0:120:0.6);
+    \node[font=\small, align=center] at (0,-3.85) {(a) 剛體旋轉 $(-y, x)$\\旋度 $2\hat{z}$：槳輪轉};
+  \end{scope}
+  % (b) 剪切流
+  \begin{scope}[xshift=6.3cm]
+    \draw[qmgray!40] (-2.75,-2.75) rectangle (2.75,2.75);
+    \foreach \x in {-2,-1,...,2} \foreach \y in {-2,-1,...,2} {
+      \pgfmathsetmacro\L{0.2*(\y+2.8)}
+      \draw[->, qmteal, thick] ({\x-0.5*\L},\y) -- ++(\L,0); }
+    \vcpaddle{0.5}{0.5}{20}
+    \draw[->, qmred, thick] (0.5,1.1) arc (90:-30:0.6);
+    \node[font=\small, align=center] at (0,-3.85) {(b) 剪切流 $(y + 2.8,\ 0)$\\旋度 $-\hat{z}$：槳輪順時針轉};
+  \end{scope}
+  % (c) 無旋渦流
+  \begin{scope}[xshift=12.6cm]
+    \draw[qmgray!40] (-2.75,-2.75) rectangle (2.75,2.75);
+    \foreach \x in {-2,-1,...,2} \foreach \y in {-2,-1,...,2} {
+      \pgfmathsetmacro\r{sqrt(\x*\x+\y*\y)}
+      \ifdim \r pt>0.1pt
+        \pgfmathsetmacro\L{min(0.9,0.9/\r)}
+        \draw[->, qmteal, thick] (\x,\y) -- ++({-\L*\y/\r},{\L*\x/\r}); \fi }
+    \vcpaddle{1.5}{1.5}{0}
+    \node[font=\small, text=qmred] at (1.5,3.1) {槳輪不轉};
+    \node[font=\small, align=center] at (0,-3.85) {(c) 渦流 $\frac{(-y, x)}{x^2 + y^2}$\\旋度 $\vec{0}$（原點除外）};
+  \end{scope}
+\end{tikzpicture}
+\caption{把小槳輪（紅色十字）放進三種流動中。(a) 剛體旋轉：整片水像唱片一樣轉，槳輪跟著\textbf{逆時針自轉}，角速度等於水的角速度。
+(b) 剪切流：水全部向右流，但上層比下層快，槳輪上方被推得多，於是\textbf{順時針自轉}——直線流動也可以有旋度！
+(c) 浴缸放水式的渦流：水繞中心轉圈，但越靠近中心越快，剛好令槳輪兩側的效應抵消，槳輪繞著中心公轉，卻\textbf{不會自轉}（始終保持十字的方向），旋度為零。}
+\label{fig:ch13-paddle}
+\end{figure}
+
+\conceptcard{旋度}{curl}
+{向量場在一點附近「打轉」的程度：$\nabla\times\vec{F}$ 是一個向量，方向是轉軸（右手定則），大小是每單位面積的環流。流速場的旋度等於放在那裡的小槳輪角速度的兩倍。}
+{剛體旋轉 $\vec{v} = \omega(-y, x, 0)$ 的旋度是 $2\omega\,\hat{z}$。一張以 $33\frac{1}{3}$ 轉每分鐘旋轉的黑膠唱片，
+ $\omega = \frac{33.33 \times 2\pi}{60}\ \si{\radian\per\second} \approx \SI{3.49}{\radian\per\second}$，表面速度場的旋度約 $\SI{6.98}{\per\second}$，處處相同。}
+{流體力學的渦度（龍捲風、飛機翼尖渦流）；電磁學的安培定律 $\nabla\times\vec{B} = \mu_0\vec{J}$：電流令磁場「打轉」；
+ 法拉第定律 $\nabla\times\vec{E} = -\frac{\partial\vec{B}}{\partial t}$：變化的磁場令電場打轉，這是發電機的原理（冊D）。}
+{旋度像\textbf{一個浮在水面的小風車}：看它轉不轉、往哪邊轉、轉得多快，就知道那一點的水流有沒有「旋」。
+ 注意是風車\textbf{自轉}，不是它繞著什麼東西公轉。}
+
+\subsection{例題}
+
+\begin{example}[剛體旋轉的旋度]
+  一個轉盤以角速度 $\omega$ 繞 $z$ 軸逆時針轉動，盤上各點的速度是 $\vec{v} = (-\omega y,\ \omega x,\ 0)$。求 $\nabla\times\vec{v}$，並用式 \eqref{eq:ch13-paddle} 求放在盤上任一點的小槳輪的轉速。
+\end{example}
+\begin{solution}
+  $v_z = 0$，且 $v_x$、$v_y$ 與 $z$ 無關，所以 $x$、$y$ 分量都是零。$z$ 分量：
+  \[
+    \frac{\partial v_y}{\partial x} - \frac{\partial v_x}{\partial y} = \frac{\partial(\omega x)}{\partial x} - \frac{\partial(-\omega y)}{\partial y} = \omega + \omega = 2\omega.
+  \]
+  所以 $\nabla\times\vec{v} = 2\omega\,\hat{z}$。槳輪（軸沿 $\hat{z}$）的角速度是 $\frac{1}{2}\cdot 2\omega = \omega$：
+  和轉盤轉得一樣快。這很合理——一個釘在轉盤上的十字，當然跟轉盤一起轉。這個例子也解釋了式 \eqref{eq:ch13-paddle} 為什麼有因子 $\frac{1}{2}$。
+  注意：旋度\textbf{處處相同}，不論槳輪放在中心還是邊緣。
+\end{solution}
+
+\begin{example}[剪切流與渦流]
+  (a) 求 $\vec{v} = (y, 0, 0)$ 的旋度。(b) 證明 $\vec{v} = \frac{(-y, x, 0)}{x^2 + y^2}$ 在原點以外的旋度為零。
+\end{example}
+\begin{solution}
+  (a) 只有 $\frac{\partial v_x}{\partial y} = 1$ 不是零，所以 $\nabla\times\vec{v} = (0, 0, 0 - 1) = -\hat{z}$：順時針打轉（圖 \ref{fig:ch13-paddle}(b)）。
+
+  (b) 設 $s = x^2 + y^2$。用商法則：
+  \[
+    \frac{\partial}{\partial x}\left(\frac{x}{s}\right) = \frac{s - x\cdot 2x}{s^2} = \frac{y^2 - x^2}{s^2}, \qquad
+    \frac{\partial}{\partial y}\left(\frac{-y}{s}\right) = -\frac{s - y\cdot 2y}{s^2} = \frac{y^2 - x^2}{s^2}.
+  \]
+  $z$ 分量 $= \frac{\partial v_y}{\partial x} - \frac{\partial v_x}{\partial y} = \frac{y^2 - x^2}{s^2} - \frac{y^2 - x^2}{s^2} = 0$。
+  流體明明在繞圈，旋度卻是零！這種流動叫\kw{無旋渦流}{irrotational vortex}，浴缸排水孔附近的水流大致就是這樣。
+  （原點處 $\vec{v}$ 沒有定義，那裡藏著全部的「旋」——\S\ref{sec:ch13-stokes} 會回到這個例子。）
+\end{solution}
+
+\begin{example}[三維旋度]
+  求 $\vec{F} = (yz,\ xz,\ xy)$ 和 $\vec{G} = (0,\ 0,\ x^2)$ 的旋度。
+\end{example}
+\begin{solution}
+  $\vec{F}$：$\hat{x}$ 分量 $\frac{\partial(xy)}{\partial y} - \frac{\partial(xz)}{\partial z} = x - x = 0$；
+  $\hat{y}$ 分量 $\frac{\partial(yz)}{\partial z} - \frac{\partial(xy)}{\partial x} = y - y = 0$；
+  $\hat{z}$ 分量 $\frac{\partial(xz)}{\partial x} - \frac{\partial(yz)}{\partial y} = z - z = 0$。所以 $\nabla\times\vec{F} = \vec{0}$。
+  （事實上 $\vec{F} = \nabla(xyz)$，是一個梯度場；\S\ref{sec:ch13-identities} 會證明梯度場的旋度一定是零。）
+
+  $\vec{G}$：$\hat{x}$ 分量 $\frac{\partial(x^2)}{\partial y} - 0 = 0$；$\hat{y}$ 分量 $0 - \frac{\partial(x^2)}{\partial x} = -2x$；$\hat{z}$ 分量 $0$。
+  所以 $\nabla\times\vec{G} = -2x\,\hat{y}$：場指向 $z$ 方向、大小隨 $x$ 改變，形成繞 $y$ 軸的打轉。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}旋度和散度一起，完全刻畫了一個向量場的「局部結構」：散度說有沒有源，旋度說有沒有漩渦。
+（有一條定理——亥姆霍茲定理——說：知道了一個場在各處的散度和旋度，再加上邊界條件，這個場就完全確定了。）
+電磁學的四條馬克士威方程，正好就是電場和磁場的散度和旋度（\S\ref{sec:ch13-maxwell}）。
+
+\medskip
+\textbf{接近的例子：}颱風和龍捲風的核心是強烈的旋度；大氣科學家用\textbf{渦度圖}追蹤颱風和低壓槽。
+
+\textbf{違反直覺的例子：}颱風外圍的氣流雖然繞著風眼轉，但渦度卻比核心小得多——外圍更接近圖 \ref{fig:ch13-paddle}(c) 的無旋渦流。
+
+\textbf{科技應用：}飛機翼尖會拖出強烈的渦流（旋度集中的區域），所以機場規定大型客機起飛後，後面的飛機要等一段時間才可起飛；
+發電機和變壓器的原理是法拉第定律，即變化的磁場產生有旋度的電場。
+\end{physmeaning}
+
+\begin{simplebox}
+  旋度問：這一點的水會不會令一個小風車自轉？會的話，往哪個方向、轉多快？
+  它是一支箭頭，指向風車的轉軸（右手定則）。直線流動也可能有旋度（上快下慢），繞圈的流動也可能沒有旋度（渦流）。
+\end{simplebox}
+
+\begin{think}[常見誤解：「流體在繞圈，旋度就不是零；流體走直線，旋度就是零。」]
+  兩個都錯：圖 \ref{fig:ch13-paddle}(c) 的渦流繞圈，但旋度為零；(b) 的剪切流走直線，但旋度不為零。
+  旋度是\textbf{局部}的性質，看的是一點附近的速度差異，而不是流線的整體形狀。
+\end{think}
+
+\begin{think}[常見誤解：「旋度和散度是同一件事的兩種說法。」]
+  完全不同。散度是點積，結果是純量，量度「湧出」；旋度是叉積，結果是向量，量度「打轉」。
+  旋轉場 $(-y, x)$ 散度為零、旋度不為零；輻射場 $(x, y)$ 散度不為零、旋度為零。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{線積分：功、保守力與位能}
+\label{sec:ch13-line}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  前三節學了三種「場的導數」：梯度、散度、旋度。它們都是\textbf{局部}的：只看一點附近的情況。
+  但物理中我們常常關心\textbf{整體}的量，例如：沿著一條彎彎曲曲的山路把行李推上山，重力總共做了多少功？
+  這一節回答：\textbf{怎樣把一個向量場沿一條曲線「加起來」？什麼時候結果和所走的路徑無關？}
+  答案會把我們帶回梯度——並揭示為什麼能量守恆。
+\end{bridge}
+
+\subsection{動機：沿彎曲的路徑做功}
+
+第 3 章說：一個\textbf{固定}的力 $\vec{F}$ 使物體沿\textbf{直線}位移 $\vec{d}$，所做的功是 $W = \vec{F}\cdot\vec{d}$。
+第 8 章把它推廣到沿直線、力的大小會變的情況：$W = \int F(x)\,\dd x$。
+但如果路徑是彎曲的，力的大小和方向又沿途改變（例如沿螺旋山路上山、或者繞太陽運行的彗星），怎麼辦？
+
+\textbf{想法：}把路徑切成許多極短的小段。每一小段幾乎是直的，長度和方向由一個微小位移向量 $\dd\vec{r}$ 描述；
+在這一小段上，力幾乎不變。所以這一小段的功是 $\dd W = \vec{F}\cdot\dd\vec{r}$。把所有小段的功加起來（第 8 章的「積分＝累加」），就得到總功。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \draw[very thick, qmblue, name path=C] (0,0) .. controls (2,2.8) and (5,-0.6) .. (8,2);
+  \fill (0,0) circle (2pt) node[below left, font=\small] {$A$};
+  \fill (8,2) circle (2pt) node[below right, font=\small] {$B$};
+  \node[font=\small, text=qmblue] at (7.2,2.4) {路徑 $C$};
+  % small pieces
+  \foreach \t/\fx/\fy in {0.15/0.2/1.0, 0.4/0.9/0.6, 0.65/1.0/-0.1, 0.88/0.5/0.8} {
+    \path (0,0) .. controls (2,2.8) and (5,-0.6) .. (8,2) coordinate[pos=\t] (P) coordinate[pos=\t+0.06] (Q);
+    \draw[->, very thick, qmred] (P) -- (Q);
+    \draw[->, thick, qmorange] (P) -- ++(\fx,\fy);
+    \fill (P) circle (1.5pt);
+  }
+  \node[font=\small, text=qmred, fill=white, inner sep=1pt] at (1.85,0.75) {① $\dd\vec{r}$};
+  \node[font=\small, text=qmorange, fill=white, inner sep=1pt] at (1.25,2.35) {② $\vec{F}$};
+  \node[font=\small, fill=white, inner sep=1pt, align=left, anchor=west] at (8.4,0.6) {③ 每一小段：\\$\dd W = \vec{F}\cdot\dd\vec{r}$\\$= |\vec{F}||\dd\vec{r}|\cos\theta$};
+\end{tikzpicture}
+\caption{線積分的想法。把路徑 $C$（由 $A$ 到 $B$）切成許多小段。① 紅色短箭頭是每一小段的位移 $\dd\vec{r}$，沿路徑的切線方向；
+② 橙色箭頭是那一點的力 $\vec{F}$；③ 每一小段的功是兩者的點積——只有\textbf{沿路徑方向}的力分量才做功。
+把所有小段的功加起來，就是線積分。}
+\label{fig:ch13-lineint}
+\end{figure}
+
+\begin{definition}[線積分]
+  向量場 $\vec{F}$ 沿曲線 $C$ 的\kw{線積分}{line integral}是
+  \begin{equation}
+    \int_C \vec{F}\cdot\dd\vec{r} = \lim_{\text{小段數}\to\infty}\sum_i \vec{F}(\vec{r}_i)\cdot\Delta\vec{r}_i
+    \label{eq:ch13-lineint}
+  \end{equation}
+  若 $\vec{F}$ 是力，它就是力沿 $C$ 所做的\textbf{功}。若 $C$ 是封閉曲線（起點＝終點），記作 $\oint_C$，稱為沿 $C$ 的\textbf{環流}。
+\end{definition}
+
+\begin{symlist}
+  C & 一條有方向的曲線（由起點走到終點）。方向相反時，線積分變號。 \\
+  \vec{F}(\vec{r}_i) & 第 $i$ 小段所在位置的向量場值，例如力（單位 N）。 \\
+  \Delta\vec{r}_i & 第 $i$ 小段的位移向量（單位 m）；取極限後寫成 $\dd\vec{r} = (\dd x, \dd y, \dd z)$。 \\
+  \vec{F}\cdot\dd\vec{r} & 點積 $F_x\dd x + F_y\dd y + F_z\dd z$：只有沿路徑方向的分量有貢獻。若 $\vec{F}$ 是力，單位是 $\mathrm{N}\cdot\mathrm{m} = \mathrm{J}$。 \\
+  \oint & 封閉路徑上的積分（積分號中間的圓圈表示「繞一圈」）。
+\end{symlist}
+
+\subsection{怎樣計算：把曲線參數化}
+
+要真正算出式 \eqref{eq:ch13-lineint}，把曲線寫成一個參數 $t$ 的函數：$\vec{r}(t) = (x(t), y(t), z(t))$，$t$ 由 $t_A$ 走到 $t_B$。
+（可以把 $t$ 想成時間：$\vec{r}(t)$ 就是一隻螞蟻在時刻 $t$ 的位置。）於是 $\dd\vec{r} = \frac{\dd\vec{r}}{\dd t}\dd t$，線積分變成普通的單變數積分：
+\begin{equation}
+  \int_C \vec{F}\cdot\dd\vec{r} = \int_{t_A}^{t_B} \vec{F}\big(\vec{r}(t)\big)\cdot\frac{\dd\vec{r}}{\dd t}\,\dd t
+  \label{eq:ch13-param}
+\end{equation}
+
+\begin{symlist}
+  \vec{r}(t) & 曲線的\kw{參數式}{parametrization}：參數 $t$ 由 $t_A$ 變到 $t_B$ 時，點 $\vec{r}(t)$ 由 $A$ 沿 $C$ 走到 $B$。 \\
+  \frac{\dd\vec{r}}{\dd t} & $(\frac{\dd x}{\dd t}, \frac{\dd y}{\dd t}, \frac{\dd z}{\dd t})$：切線方向的向量（若 $t$ 是時間，它就是速度）。 \\
+  \vec{F}(\vec{r}(t)) & 把 $x(t)$、$y(t)$、$z(t)$ 代入 $\vec{F}$ 的公式，得到只含 $t$ 的向量。 \\
+  t_A,\ t_B & 起點和終點對應的參數值。
+\end{symlist}
+
+\begin{keyidea}[計算線積分的三個步驟]
+\begin{enumerate}
+  \item 把路徑寫成 $\vec{r}(t)$，確定 $t$ 的起點和終點；
+  \item 計算 $\frac{\dd\vec{r}}{\dd t}$，並把 $\vec{r}(t)$ 代入 $\vec{F}$；
+  \item 求點積，得到一個 $t$ 的函數，做普通的定積分。
+\end{enumerate}
+\end{keyidea}
+
+\subsection{同一起終點，不同路徑}
+
+\begin{example}[兩個場、三條路徑]
+  由 $O = (0,0)$ 到 $P = (1,1)$，考慮三條路徑（圖 \ref{fig:ch13-paths}）：
+  $C_1$ 直線 $y = x$；$C_2$ 先沿 $x$ 軸到 $(1,0)$，再向上到 $(1,1)$；$C_3$ 拋物線 $y = x^2$。
+  分別計算 (a) $\vec{F} = (y, x)$ 和 (b) $\vec{G} = (-y, x)$ 沿三條路徑的線積分。
+\end{example}
+\begin{solution}
+  \textbf{(a) $\vec{F} = (y, x)$。}
+  $C_1$：$\vec{r} = (t, t)$，$0 \le t \le 1$，$\frac{\dd\vec{r}}{\dd t} = (1,1)$，$\vec{F} = (t, t)$，點積 $2t$，$\int_0^1 2t\,\dd t = 1$。
+
+  $C_2$：第一段 $(t, 0)$，$\frac{\dd\vec{r}}{\dd t} = (1,0)$，$\vec{F} = (0, t)$，點積 0；第二段 $(1, t)$，$\frac{\dd\vec{r}}{\dd t} = (0,1)$，$\vec{F} = (t, 1)$，點積 1，積分 1。合共 $0 + 1 = 1$。
+
+  $C_3$：$\vec{r} = (t, t^2)$，$\frac{\dd\vec{r}}{\dd t} = (1, 2t)$，$\vec{F} = (t^2, t)$，點積 $t^2 + 2t^2 = 3t^2$，$\int_0^1 3t^2\,\dd t = 1$。
+
+  \textbf{三條路徑的結果都是 1。}
+
+  \textbf{(b) $\vec{G} = (-y, x)$。}
+  $C_1$：$\vec{G} = (-t, t)$，點積 $-t + t = 0$，積分 0。
+
+  $C_2$：第一段 $\vec{G} = (0, t)$，點積 0；第二段 $\vec{G} = (-t, 1)$，點積 1，積分 1。合共 1。
+
+  $C_3$：$\vec{G} = (-t^2, t)$，點積 $-t^2 + 2t^2 = t^2$，$\int_0^1 t^2\,\dd t = \frac{1}{3}$。
+
+  \textbf{三條路徑的結果都不同：0、1、$\frac{1}{3}$。}
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=3.2]
+  \draw[qmgray!30, step=0.25] (-0.1,-0.1) grid (1.15,1.15);
+  \draw[->, qmgray] (-0.1,0) -- (1.3,0) node[right, font=\small] {$x$};
+  \draw[->, qmgray] (0,-0.1) -- (0,1.3) node[above, font=\small] {$y$};
+  \draw[very thick, qmblue, postaction={decorate}, decoration={markings, mark=at position 0.55 with {\arrow{Stealth}}}] (0,0) -- (1,1);
+  \draw[very thick, qmorange, postaction={decorate}, decoration={markings, mark=at position 0.25 with {\arrow{Stealth}}, mark=at position 0.75 with {\arrow{Stealth}}}] (0,0) -- (1,0) -- (1,1);
+  \draw[very thick, qmteal, postaction={decorate}, decoration={markings, mark=at position 0.6 with {\arrow{Stealth}}}, domain=0:1, samples=40] plot (\x,{\x*\x});
+  \fill (0,0) circle (0.6pt) node[below left, font=\small] {$O$};
+  \fill (1,1) circle (0.6pt) node[above right, font=\small] {$P(1,1)$};
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt] at (0.3,0.55) {$C_1$};
+  \node[font=\small, text=qmorange, fill=white, inner sep=1pt] at (1.12,0.5) {$C_2$};
+  \node[font=\small, text=qmteal, fill=white, inner sep=1pt] at (0.62,0.2) {$C_3$};
+  \node[font=\small, align=left, anchor=west] at (1.45,0.85) {$\vec{F} = (y, x)$：$1,\ 1,\ 1$};
+  \node[font=\small, align=left, anchor=west] at (1.45,0.55) {$\vec{G} = (-y, x)$：$0,\ 1,\ \frac{1}{3}$};
+  \node[font=\small, align=left, anchor=west, text=qmred] at (1.45,0.25) {① $\vec{F}$ 保守，$\vec{G}$ 不保守};
+\end{tikzpicture}
+\caption{由 $O$ 到 $P$ 的三條路徑：$C_1$ 直線、$C_2$ 折線、$C_3$ 拋物線。右邊列出兩個向量場沿 $C_1$、$C_2$、$C_3$ 的線積分。
+① $\vec{F} = (y, x)$ 沿三條路徑的結果都一樣（與路徑無關），$\vec{G} = (-y, x)$ 則每條路徑都不同。}
+\label{fig:ch13-paths}
+\end{figure}
+
+\subsection{保守場與位能}
+
+為什麼 $\vec{F} = (y, x)$ 的線積分與路徑無關？因為它是一個梯度：$\vec{F} = \nabla(xy)$（檢查：$\frac{\partial(xy)}{\partial x} = y$，$\frac{\partial(xy)}{\partial y} = x$ \ensuremath{\checkmark}）。
+而梯度的線積分有一條極其簡單的公式。
+
+\textbf{推導。}\S\ref{sec:ch13-grad} 的數學小提醒說：沿一小段位移，$f$ 的變化是 $\dd f = \nabla f\cdot\dd\vec{r}$。
+把路徑上所有小段的 $\dd f$ 加起來，中間的值全部抵消（就像爬樓梯：每一級的高度差加起來＝頂樓減地面），只剩終點減起點：
+
+\begin{keyidea}[梯度的基本定理]
+  \begin{equation}
+    \int_C \nabla f\cdot\dd\vec{r} = f(B) - f(A)
+    \label{eq:ch13-ftc}
+  \end{equation}
+  結果只取決於起點 $A$ 和終點 $B$，與中間怎樣走完全無關。沿任何封閉路徑，$\oint \nabla f\cdot\dd\vec{r} = 0$。
+\end{keyidea}
+
+\begin{symlist}
+  f & 一個純量場（例如 $xy$）。 \\
+  \nabla f & 它的梯度（向量場）。 \\
+  A,\ B & 路徑 $C$ 的起點和終點。 \\
+  f(B) - f(A) & 純量場在終點和起點的差。這是第 8 章微積分基本定理 $\int_a^b f'(x)\,\dd x = f(b) - f(a)$ 的多變數版本。
+\end{symlist}
+
+驗證：$\vec{F} = \nabla(xy)$，由 $(0,0)$ 到 $(1,1)$：$1\cdot 1 - 0\cdot 0 = 1$ \ensuremath{\checkmark}，和上面三條路徑的計算一致。
+
+\begin{definition}[保守場]
+  如果一個向量場沿任何路徑的線積分只取決於起點和終點，就稱它為\kw{保守場}{conservative field}；若它是力，稱為\kw{保守力}{conservative force}。
+  以下四個說法等價（在沒有「洞」的區域內）：
+  \begin{enumerate}
+    \item 線積分與路徑無關；
+    \item 沿任何封閉路徑的環流為零：$\oint \vec{F}\cdot\dd\vec{r} = 0$；
+    \item 存在一個純量場 $U$，使得 $\vec{F} = -\nabla U$（$U$ 就是\textbf{位能}）；
+    \item 旋度處處為零：$\nabla\times\vec{F} = \vec{0}$。
+  \end{enumerate}
+\end{definition}
+
+第 4 點最實用：只要算一個旋度，就知道力是不是保守的。例如 $\vec{G} = (-y, x)$ 的旋度是 $2\hat{z} \neq \vec{0}$，所以它不保守，和上面的計算吻合。
+（第 4 點推出第 2 點要用到 \S\ref{sec:ch13-stokes} 的斯托克斯定理。）
+
+\subsection{為什麼能量守恆？}
+
+設力 $\vec{F} = -\nabla U$ 是保守的，物體由 $A$ 移到 $B$。由式 \eqref{eq:ch13-ftc}，力所做的功是
+\[
+  W = \int_C \vec{F}\cdot\dd\vec{r} = -\int_C \nabla U\cdot\dd\vec{r} = -\big[U(B) - U(A)\big] = U(A) - U(B).
+\]
+另一方面，冊B 會證明（功—能定理）：合力所做的功等於動能的增加 $K(B) - K(A)$。兩式相等，移項：
+\begin{equation}
+  K(A) + U(A) = K(B) + U(B)
+  \label{eq:ch13-energy}
+\end{equation}
+
+\begin{symlist}
+  K & 動能 $\frac{1}{2}mv^2$，單位 J。 \\
+  U & 位能（保守力的「位能函數」），單位 J。 \\
+  K + U & 總機械能。這條式子說它在運動過程中\textbf{保持不變}——這就是\kw{機械能守恆}{conservation of mechanical energy}。
+\end{symlist}
+
+\textbf{機械能守恆，是「力是梯度」和「梯度的線積分只看兩端」的直接後果。}
+而摩擦力做的功和路徑有關，所以不能定義位能，有摩擦時機械能不守恆（它變成熱，冊C）。
+
+\conceptcard{線積分}{line integral}
+{把向量場沿一條曲線「逐段點乘位移再相加」：$\int_C \vec{F}\cdot\dd\vec{r}$。只有沿曲線方向的分量有貢獻。}
+{把 2 kg 的行李由地面搬到 3 m 高的平台，不論走樓梯、斜坡還是螺旋路，重力做的功都是 $-mgh = -2 \times 9.8 \times 3\ \mathrm{J} = \SI{-58.8}{\joule}$。}
+{計算力做的功；電路中的電壓 $V = -\int\vec{E}\cdot\dd\vec{r}$（冊D）；
+ 安培定律中磁場沿封閉迴路的環流；流體沿封閉路徑的環流（機翼升力的理論）。}
+{線積分像\textbf{逆風騎單車的總辛苦程度}：每一小段路，只有迎面（或順背）方向的風才影響你，側風不影響；
+ 把全程每一小段的「迎風量 × 路程」加起來，就是線積分。}
+
+\conceptcard{保守力}{conservative force}
+{做功只取決於起點和終點、與路徑無關的力。等價地：它可以寫成位能的負梯度 $\vec{F} = -\nabla U$，旋度為零。}
+{重力、彈簧力、靜電力是保守力。摩擦力不是：把 5 kg 的箱子在地上（動摩擦係數 0.3）由一角推到對角，
+ 走 5 m 的對角線要對抗摩擦做 $\SI{73.5}{\joule}$ 的功，沿 3 m + 4 m 的兩邊走要做 $\SI{102.9}{\joule}$。}
+{有了位能，就可以用能量守恆代替解牛頓方程，大大簡化計算：過山車、擺錘、衛星軌道、化學鍵……}
+{保守力像\textbf{海拔高度}：不論你搭纜車、行山徑還是坐巴士上山頂，上升的高度都一樣，由起點和終點決定。
+ 非保守力像\textbf{的士錶}：繞路越遠，收費越多。}
+
+\begin{example}[判斷保守並找出位能]
+  $\vec{F} = (2xy,\ x^2 + 2y)$（單位 N，座標單位 m）。(a) 它是保守力嗎？(b) 如果是，找出 $U$（取 $U(0,0) = 0$）；
+  (c) 求物體由 $(0,0)$ 移到 $(2,1)$ 時 $\vec{F}$ 做的功。
+\end{example}
+\begin{solution}
+  (a) 二維時只需檢查旋度的 $z$ 分量：$\frac{\partial F_y}{\partial x} - \frac{\partial F_x}{\partial y} = 2x - 2x = 0$。旋度為零，是保守力。
+
+  (b) 要找 $f$ 使 $\nabla f = \vec{F}$（然後 $U = -f$）。由 $\frac{\partial f}{\partial x} = 2xy$，對 $x$ 積分：$f = x^2y + g(y)$，
+  其中 $g(y)$ 是「只和 $y$ 有關的積分常數」（因為對 $x$ 偏微分時，只含 $y$ 的項會消失）。
+  再由 $\frac{\partial f}{\partial y} = x^2 + g'(y)$ 必須等於 $x^2 + 2y$，得 $g'(y) = 2y$，$g = y^2$。
+  所以 $f = x^2y + y^2$，$U = -x^2y - y^2$（單位 J）。
+
+  (c) $W = f(2,1) - f(0,0) = (4 + 1) - 0 = \SI{5}{\joule}$，與路徑無關。
+\end{solution}
+
+\begin{example}[沿圓周的環流]
+  求 $\vec{G} = (-y, x)$ 沿半徑 $R$ 的圓逆時針一圈的環流。
+\end{example}
+\begin{solution}
+  參數化 $\vec{r} = (R\cos t, R\sin t)$，$0 \le t \le 2\pi$。於是
+  \[
+    \frac{\dd\vec{r}}{\dd t} = (-R\sin t,\ R\cos t), \qquad \vec{G} = (-R\sin t,\ R\cos t),
+  \]
+  點積是 $R^2\sin^2 t + R^2\cos^2 t = R^2$。
+  \[
+    \oint \vec{G}\cdot\dd\vec{r} = \int_0^{2\pi} R^2\,\dd t = 2\pi R^2.
+  \]
+  環流不是零，再次確認 $\vec{G}$ 不保守。注意 $2\pi R^2 = 2 \times (\pi R^2)$ ＝ 旋度（2）× 圓的面積——這不是巧合，\S\ref{sec:ch13-stokes} 會解釋。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}線積分把「沿路徑累積」的物理量（功、電壓、環流）統一起來；
+而「保守」與否決定了能不能定義位能、機械能是否守恆。整個冊B 的能量方法、冊D 的電位概念，都建立在本節的結果上。
+
+\medskip
+\textbf{接近的例子：}行星繞太陽運行時，萬有引力是保守力，所以行星的動能＋位能守恆：離太陽近時位能較低、所以動能較大（走得快），遠時慢（克卜勒第二定律從另一個角度——角動量——也說了近快遠慢）。
+
+\textbf{違反的例子：}空氣阻力、摩擦力是非保守力；變化的磁場產生的電場也不保守——沿一個線圈繞一圈，電場做的功不為零，這正是發電機產生電壓的原因（冊D 法拉第定律）。
+
+\textbf{科技應用：}水力發電站中，每公斤水能釋放的重力位能只取決於水庫水面和出水口的高度差（重力是保守力），和水管怎樣彎曲無關；
+設計過山車時，只要知道各點的高度，就能算出速度。
+\end{physmeaning}
+
+\begin{simplebox}
+  線積分：沿著一條路，把「力在路的方向上的分量 × 一小段路」全部加起來，得到總功。
+  如果力是某個位能的「斜坡」（梯度），總功就只看起點和終點的位能差，走哪條路都一樣——這種力叫保守力，它令能量守恆。
+\end{simplebox}
+
+\begin{think}[常見誤解：「繞一圈回到原點，功一定是零。」]
+  只有保守力才是這樣。推著箱子在地上繞一圈，摩擦力每一段都做負功，繞一圈的總功一定是負的。
+  $\vec{G} = (-y, x)$ 繞一圈的環流是 $2\pi R^2$，也不是零。
+\end{think}
+
+\begin{think}[（選讀）常見誤解：「旋度為零，就一定是保守的。」]
+  要加一個條件：區域中沒有「洞」。\S\ref{sec:ch13-curl} 的渦流 $\frac{(-y, x)}{x^2 + y^2}$ 在原點以外旋度為零，
+  但沿單位圓繞一圈：$\vec{r} = (\cos t, \sin t)$，場 $= (-\sin t, \cos t)$，點積 $= 1$，環流 $= 2\pi \neq 0$！
+  原因是原點處場沒有定義，好像平面上被挖了一個洞，繞著洞走的路徑不能連續地縮成一點。
+  物理上，一條長直導線周圍的磁場正是這種形式（冊D）。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{面積分與通量}
+\label{sec:ch13-flux}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節把向量場沿一條\textbf{線}加起來：只有\textbf{沿著}線的分量有貢獻。
+  另一個同樣重要的問題是：每秒有多少水流\textbf{穿過}一張網？有多少電場線\textbf{穿過}一個面？
+  這時要把向量場在一個\textbf{面}上加起來，而且只有\textbf{垂直穿過}面的分量有貢獻。
+  這一節回答：\textbf{怎樣計算穿過一個面的「流量」？}這個量叫做通量，它是高斯定理的主角。
+\end{bridge}
+
+\subsection{動機：窗口能接到多少雨？}
+
+下雨時打開一扇窗。雨點以速度 $\vec{v}$ 落下，每立方公尺空氣中有一定數量的雨點。每秒有多少雨點穿過窗口？
+\begin{itemize}
+  \item 窗口越大，接到越多——與面積 $A$ 成正比；
+  \item 雨越快，接到越多——與 $|\vec{v}|$ 成正比；
+  \item 窗口的\textbf{方向}很重要：如果雨是垂直落下，一扇\textbf{水平}的天窗接到最多；一扇\textbf{垂直}的普通窗戶，雨點和窗面平行地「擦過」，一滴也接不到。
+\end{itemize}
+第三點說明：真正重要的是\textbf{垂直於窗面}的速度分量。
+
+\subsection{平面與均勻場：面積向量}
+
+為了同時描述一個平面的\textbf{大小}和\textbf{方向}，引入\kw{面積向量}{area vector} $\vec{A} = A\,\hat{n}$：
+大小是面積 $A$，方向是垂直於面的\kw{單位法向量}{unit normal vector} $\hat{n}$。
+（一個面有兩個垂直方向，要先約定取哪一個；封閉的面一律取\textbf{向外}。）
+均勻場 $\vec{F}$ 穿過平面的\kw{通量}{flux}定義為
+\begin{equation}
+  \Phi = \vec{F}\cdot\vec{A} = FA\cos\theta
+  \label{eq:ch13-flatflux}
+\end{equation}
+
+\begin{symlist}
+  \Phi & 通量（希臘字母 Phi）。若 $\vec{F}$ 是流速（$\si{\metre\per\second}$），$\Phi$ 是每秒穿過的體積（$\si{\metre\cubed\per\second}$）；若 $\vec{F}$ 是電場（$\si{\newton\per\coulomb}$），$\Phi$ 的單位是 $\si{\newton\metre\squared\per\coulomb}$。 \\
+  \vec{A} & 面積向量：大小是面積（$\mathrm{m}^2$），方向是法向量 $\hat{n}$。 \\
+  \theta & $\vec{F}$ 與法向量 $\hat{n}$ 的夾角（注意：是和\textbf{法向量}的夾角，不是和平面本身的夾角）。 \\
+  F\cos\theta & $\vec{F}$ 垂直於面的分量。$\theta = 0$ 時全部穿過；$\theta = 90^\circ$ 時與面平行，通量為零；$\theta > 90^\circ$ 時通量為負（由反方向穿過）。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 三個窗口
+  \foreach \i/\ang/\lab/\val in {0/0/(a)/{$\Phi = FA$}, 1/50/(b)/{$\Phi = FA\cos 50^\circ$}, 2/90/(c)/{$\Phi = 0$}} {
+    \begin{scope}[xshift=\i*4.8cm]
+      % field lines (downward, i.e. -y; we draw field to the right for clarity)
+      \foreach \y in {-1.2,-0.6,0,0.6,1.2} \draw[->, qmblue!60, thick] (-1.9,\y) -- (1.9,\y);
+      % surface seen edge-on, normal at angle \ang from +x
+      \begin{scope}[rotate=\ang]
+        \draw[line width=3pt, qmorange] (0,-1.1) -- (0,1.1);
+        \draw[->, very thick, qmred] (0,0) -- (1.0,0) node[above right=-2pt, font=\small, fill=white, inner sep=1pt] {$\hat{n}$};
+      \end{scope}
+      \node[font=\small] at (0,-1.9) {\lab\ \val};
+    \end{scope}
+  }
+  \draw[qmred, thick] (5.35,0) arc (0:50:0.55);
+  \node[font=\small, text=qmred] at (5.55,0.35) {$\theta$};
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt] at (-1.4,1.6) {① $\vec{F}$};
+  \node[font=\small, text=qmorange, fill=white, inner sep=1pt] at (-0.5,-1.45) {② 面};
+\end{tikzpicture}
+\caption{均勻場穿過一個平面（從側面看，橙色粗線是平面，紅色箭頭是法向量 $\hat{n}$）。① 藍色是向量場（例如水流），② 橙色是面。
+(a) 面正對著流動（$\theta = 0$），通量最大；(b) 面傾斜，只有垂直於面的分量 $F\cos\theta$ 穿過，通量變小；
+(c) 面與流動平行（$\theta = 90^\circ$），水流全部擦過，通量為零。}
+\label{fig:ch13-flatflux}
+\end{figure}
+
+\subsection{一般的面：切成小塊}
+
+面是彎曲的、場又隨位置改變時，和線積分一樣：把面切成許多小塊，每一小塊幾乎是平的，面積向量是 $\dd\vec{A} = \hat{n}\,\dd A$，
+小塊上的通量是 $\vec{F}\cdot\hat{n}\,\dd A$。全部加起來：
+
+\begin{definition}[通量（面積分）]
+  向量場 $\vec{F}$ 穿過曲面 $S$ 的通量是
+  \begin{equation}
+    \Phi = \iint_S \vec{F}\cdot\hat{n}\,\dd A = \iint_S \vec{F}\cdot\dd\vec{A}
+    \label{eq:ch13-flux}
+  \end{equation}
+  若 $S$ 是\textbf{封閉曲面}（例如球面、盒子的表面），記作 $\oint_S$（有些書在二重積分號上加一個圓圈），並一律取向外的法向量。
+\end{definition}
+
+\begin{symlist}
+  S & 一個曲面，每一點都選定了法向量方向。 \\
+  \hat{n} & 曲面在該點的單位法向量，隨位置改變。 \\
+  \dd A & 一小塊面積（單位 $\mathrm{m}^2$）。第 10 章計算過各種座標系中的面積元，例如半徑 $R$ 的球面上 $\dd A = R^2\sin\theta\,\dd\theta\,\dd\phi$。 \\
+  \vec{F}\cdot\hat{n} & 場垂直於面的分量（正值表示沿 $\hat{n}$ 方向穿出）。 \\
+  \iint_S & 在整個面上的二重積分（第 10 章），因為面是二維的。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 球面與向外法向量
+  \shade[ball color=qmblue!15, opacity=0.6] (0,0) circle (1.8);
+  \draw[qmblue, thick] (0,0) circle (1.8);
+  \draw[qmblue!50, dashed] (-1.8,0) arc (180:360:1.8 and 0.5);
+  \draw[qmblue!50, dotted] (1.8,0) arc (0:180:1.8 and 0.5);
+  \fill[qmred] (0,0) circle (3pt) node[below right=1pt, font=\small] {$q$};
+  \foreach \a in {20,65,110,155,200,245,290,335} {
+    \draw[->, very thick, qmred] (\a:1.8) -- (\a:2.6);
+    \draw[->, thin, qmorange] (\a:0.25) -- (\a:1.55);
+  }
+  % 一小塊
+  \draw[qmteal, very thick, fill=qmteal!25] (40:1.8) -- (50:1.8) -- (50:1.95) -- (40:1.95) -- cycle;
+  \node[font=\small, text=qmteal, anchor=west] at (2.2,1.9) {① 小塊 $\dd A$};
+  \node[font=\small, text=qmred, anchor=west] at (2.75,0.95) {② 向外法向量 $\hat{n}$};
+  \node[font=\small, text=qmorange, anchor=west] at (2.75,-1.0) {③ 電場 $\vec{E}$（由電荷向外）};
+  \node[font=\small, text=qmblue, anchor=west] at (1.2,-2.1) {④ 封閉曲面 $S$（半徑 $R$ 的球面）};
+\end{tikzpicture}
+\caption{穿過封閉曲面的通量。以點電荷 $q$ 為中心畫一個球面。① 把球面切成小塊 $\dd A$；② 每一小塊的法向量都指向外；
+③ 電場也由電荷向外，在球面上處處與法向量平行，所以 $\vec{E}\cdot\hat{n} = |\vec{E}|$；④ 整個球面的通量就是 $|\vec{E}| \times$ 球面積。}
+\label{fig:ch13-sphereflux}
+\end{figure}
+
+\conceptcard{通量}{flux}
+{向量場「穿過」一個面的總量 $\iint\vec{F}\cdot\hat{n}\,\dd A$：只計算垂直於面的分量，穿出為正、穿入為負。}
+{水管截面積 $\SI{0.01}{\metre\squared}$，水流速度 $\SI{2}{\metre\per\second}$，通量 $\SI{0.02}{\metre\cubed\per\second}$，即每秒 20 公升。
+ 地面每平方公尺接收的太陽輻射（中午，太陽在正上方）約 $\SI{1000}{\watt}$，陽光與垂直方向成 $60^\circ$ 斜照時減為一半（$\cos 60^\circ = 0.5$）。}
+{電磁學的高斯定律（電通量）和法拉第定律（磁通量）；太陽能板的擺放角度；流體的流量計算；熱流穿過牆壁（冊C）。}
+{通量像\textbf{用一個呼拉圈去兜風}：圈正對著風時，穿過的空氣最多；把圈轉到和風平行，風就全部從旁邊溜走，一點也兜不到。}
+
+\subsection{例題}
+
+\begin{example}[傾斜的平面]
+  均勻電場 $|\vec{E}| = \SI{100}{\newton\per\coulomb}$ 穿過一塊面積 $\SI{0.5}{\metre\squared}$ 的平板，電場方向與平板的法向量成 $60^\circ$。求電通量。
+  如果把平板轉到與電場平行呢？
+\end{example}
+\begin{solution}
+  由式 \eqref{eq:ch13-flatflux}：$\Phi = EA\cos\theta = 100 \times 0.5 \times \cos 60^\circ\ \si{\newton\metre\squared\per\coulomb} = \SI{25}{\newton\metre\squared\per\coulomb}$。
+  平板與電場平行時，電場與法向量成 $90^\circ$，$\cos 90^\circ = 0$，通量為零。
+\end{solution}
+
+\begin{example}[點電荷穿過球面的通量]
+  點電荷 $q$ 的電場是 $\vec{E} = \frac{kq}{r^2}\hat{r}$，$k = \frac{1}{4\pi\varepsilon_0}$。求穿過以 $q$ 為中心、半徑 $R$ 的球面的電通量。
+\end{example}
+\begin{solution}
+  球面上每一點：$\hat{n} = \hat{r}$（向外），$r = R$，所以 $\vec{E}\cdot\hat{n} = \frac{kq}{R^2}$，\textbf{在整個球面上是常數}，可以提出積分號外：
+  \[
+    \Phi = \frac{kq}{R^2}\oint_S \dd A = \frac{kq}{R^2}\cdot 4\pi R^2 = 4\pi kq = \frac{q}{\varepsilon_0}.
+  \]
+  \textbf{$R$ 完全消掉了！}不論球面多大，穿過它的通量都一樣。原因是：球面積按 $R^2$ 增加，電場按 $\frac{1}{R^2}$ 減弱，兩者剛好抵消——
+  又是平方反比律的魔法（和 \S\ref{sec:ch13-div} 平方反比場散度為零是同一件事）。
+  代入數字：$q = \SI{1}{\nano\coulomb}$，$\varepsilon_0 \approx \SI{8.854e-12}{\coulomb\squared\per\newton\per\metre\squared}$，
+  $\Phi = \frac{10^{-9}}{8.854\times 10^{-12}}\ \si{\newton\metre\squared\per\coulomb} \approx \SI{113}{\newton\metre\squared\per\coulomb}$。
+\end{solution}
+
+\begin{example}[向外輻射場穿過立方體]
+  $\vec{F} = (x, y, z)$。求穿過立方體 $0 \le x, y, z \le 1$ 表面（向外）的總通量。
+\end{example}
+\begin{solution}
+  逐面計算。立方體有六個面：
+  \begin{itemize}
+    \item $x = 1$ 面：$\hat{n} = \hat{x}$，$\vec{F}\cdot\hat{n} = x = 1$，面積 1，通量 1。
+    \item $x = 0$ 面：$\hat{n} = -\hat{x}$，$\vec{F}\cdot\hat{n} = -x = 0$，通量 0。
+    \item $y = 1$、$z = 1$ 兩面同理各貢獻 1；$y = 0$、$z = 0$ 兩面各貢獻 0。
+  \end{itemize}
+  總通量 $= 3$。請記住這個數字：\S\ref{sec:ch13-div} 算過 $\nabla\cdot\vec{F} = 3$，而立方體的體積是 1。$3 \times 1 = 3$——下一節會告訴你為什麼。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}通量是「穿過」的總量，很多守恆定律都用它表達：一個封閉面的總通量等於裡面「產生」了多少（質量、電荷、熱量……）。
+電磁學的四條基本定律中，有兩條（高斯電定律、高斯磁定律）直接就是通量的陳述，另外兩條（法拉第定律、安培定律）也用到了穿過一個面的通量。
+
+\medskip
+\textbf{接近的例子：}太陽能板要正對太陽（法向量指向太陽）才能接收最大的能量通量；香港位於北緯約 $22^\circ$，
+屋頂上的太陽能板通常向南傾斜約 $20^\circ$ 左右，就是為了全年平均的 $\cos\theta$ 最大。
+
+\textbf{違反直覺的例子：}一個封閉曲面裡面沒有電荷，但外面有電荷時，雖然有電場穿過這個曲面，總通量卻是零——穿入多少就穿出多少。
+
+\textbf{科技應用：}發電機和變壓器的原理（法拉第定律）說：穿過線圈的\textbf{磁通量}變化，就會產生電壓；
+無線充電、電磁爐都利用這個原理。
+\end{physmeaning}
+
+\begin{simplebox}
+  通量是「穿過一個面的量」。只有垂直穿過面的部分才算，斜著的只算一部分，平行擦過的完全不算。
+  對一個封閉的袋子，向外穿出算正，向內穿入算負。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$\theta$ 是場和平面之間的夾角。」]
+  式 \eqref{eq:ch13-flatflux} 裡的 $\theta$ 是場和\textbf{法向量}（垂直於面的方向）的夾角。
+  場和平面本身的夾角是 $90^\circ - \theta$。弄錯了會把 $\cos$ 和 $\sin$ 對調。
+\end{think}
+
+\begin{think}[常見誤解：「通量就是場的強度。」]
+  場的強度是一點上的量（例如 $\SI{100}{\newton\per\coulomb}$），通量是一個面上的總量（例如 $\SI{25}{\newton\metre\squared\per\coulomb}$），
+  兩者單位不同。同一個場穿過不同大小、不同方向的面，通量不同。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{高斯散度定理}
+\label{sec:ch13-gauss}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節最後的例題留下了一個「巧合」：$\vec{F} = (x,y,z)$ 穿過單位立方體表面的總通量是 3，而它的散度是 3、立方體體積是 1。
+  散度是「每單位體積的淨流出」（\S\ref{sec:ch13-div}），通量是「穿過封閉面的總流出」（\S\ref{sec:ch13-flux}）。
+  這一節回答：\textbf{局部的散度和整體的通量之間，是不是有一條普遍的關係？}
+  答案是本章兩條最重要的定理之一。
+\end{bridge}
+
+\subsection{直覺：把體積切成許多小盒子}
+
+回想散度的推導（\S\ref{sec:ch13-div}）：一個體積為 $\Delta V$ 的小盒子，淨流出（通量）是 $(\nabla\cdot\vec{F})\Delta V$。
+現在把一個大的區域 $V$ 切成許多小盒子，把每個小盒子的通量\textbf{全部加起來}。會發生什麼事？
+
+\textbf{關鍵：}兩個相鄰的小盒子共用一個面。對左邊的盒子，這個面的法向量向右；對右邊的盒子，同一個面的法向量向左。
+所以同一股水流，在左盒算作「流出」（正），在右盒算作「流入」（負），\textbf{兩者剛好抵消}。
+所有\textbf{內部}的面都這樣兩兩抵消，只剩下大區域\textbf{外表面}上的通量沒有被抵消（圖 \ref{fig:ch13-gaussboxes}）。所以：
+\[
+  \sum_{\text{所有小盒子}}(\nabla\cdot\vec{F})\,\Delta V = \sum_{\text{所有小盒子}}(\text{小盒子的通量}) = \text{外表面的總通量}.
+\]
+左邊在小盒子無限細時就是體積分 $\iiint_V \nabla\cdot\vec{F}\,\dd V$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 左：兩個相鄰盒子
+  \begin{scope}
+    \draw[thick, qmblue, fill=qmblue!6] (0,0) rectangle (2,2);
+    \draw[thick, qmteal, fill=qmteal!6] (2,0) rectangle (4,2);
+    \draw[->, very thick, qmred] (2,1.3) -- (2.8,1.3);
+    \draw[->, very thick, qmorange] (2,0.7) -- (1.2,0.7);
+    \node[font=\small, text=qmred, anchor=south] at (2.9,1.35) {$\hat{n}_{\text{左盒}}$};
+    \node[font=\small, text=qmorange, anchor=north] at (1.1,0.65) {$\hat{n}_{\text{右盒}}$};
+    \node[font=\small, text=qmblue] at (0.7,1.6) {左盒};
+    \node[font=\small, text=qmteal] at (3.3,0.4) {右盒};
+    \node[font=\small, align=center] at (2,-0.7) {① 共用的面：兩個法向量相反，\\通量互相抵消};
+  \end{scope}
+  % 右：大區域切成小格
+  \begin{scope}[xshift=6.5cm]
+    \draw[qmgray!50] (0,0) grid[step=0.5] (4,2.5);
+    \draw[very thick, qmred] (0,0) rectangle (4,2.5);
+    \foreach \x in {0.25,0.75,...,3.75} {
+      \draw[->, thick, qmred] (\x,2.5) -- (\x,2.9);
+      \draw[->, thick, qmred] (\x,0) -- (\x,-0.4);
+    }
+    \foreach \y in {0.25,0.75,...,2.25} {
+      \draw[->, thick, qmred] (4,\y) -- (4.4,\y);
+      \draw[->, thick, qmred] (0,\y) -- (-0.4,\y);
+    }
+    \node[font=\small, align=center] at (2,-1.0) {② 只剩外表面（紅色）的通量};
+    \node[font=\small, fill=white, inner sep=1pt] at (2,1.25) {內部全部抵消};
+  \end{scope}
+\end{tikzpicture}
+\caption{高斯定理的直覺。① 兩個相鄰的小盒子共用一個面，對左盒來說法向量向右，對右盒來說向左；
+同一股流動在一邊算流出、在另一邊算流入，互相抵消。② 把大區域切成許多小格，所有內部的面都兩兩抵消，
+只剩下外表面（紅色箭頭）的通量。所以「所有小格的散度 × 體積之和」＝「外表面的總通量」。}
+\label{fig:ch13-gaussboxes}
+\end{figure}
+
+\subsection{定理的敘述}
+
+\begin{keyidea}[高斯散度定理]
+  設 $V$ 是一個空間區域，$S$ 是它的封閉邊界曲面（法向量向外），則
+  \begin{equation}
+    \oint_S \vec{F}\cdot\dd\vec{A} = \iiint_V (\nabla\cdot\vec{F})\,\dd V
+    \label{eq:ch13-gauss}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  V & 一個有限的空間區域（例如一個球、一個盒子、一個房間）。 \\
+  S & $V$ 的\textbf{邊界}：包住 $V$ 的封閉曲面。 \\
+  \oint_S \vec{F}\cdot\dd\vec{A} & 穿出 $S$ 的總通量（左邊：「整體」，只需知道邊界上的 $\vec{F}$）。 \\
+  \nabla\cdot\vec{F} & $\vec{F}$ 的散度，每單位體積的淨流出（\S\ref{sec:ch13-div}）。 \\
+  \iiint_V \ldots\,\dd V & 在整個體積上的三重積分（第 10 章），\textbf{把區域內所有的「源」加起來}（右邊：「局部」的總和）。
+\end{symlist}
+
+用白話說：\textbf{從一個區域流出去的總量，等於區域裡面所有的源產生的總量。}
+這個定理稱為\kw{高斯散度定理}{Gauss's divergence theorem}（也叫高斯定理、散度定理；俄羅斯數學家奧斯特羅格拉茨基也獨立發現了它）。
+
+\begin{mathnote}[和第 8 章微積分基本定理的相似之處]
+  第 8 章：$\int_a^b f'(x)\,\dd x = f(b) - f(a)$——區間內導數的積分，等於函數在\textbf{邊界}（兩個端點）的值之差。
+  \S\ref{sec:ch13-line}：$\int_C \nabla f\cdot\dd\vec{r} = f(B) - f(A)$——曲線上梯度的積分，等於\textbf{邊界}（兩個端點）的值之差。
+  高斯定理：體積內散度的積分，等於\textbf{邊界}（封閉曲面）上的通量。
+  它們都是同一個想法：\textbf{「內部的導數之和」＝「邊界上的值」}，因為內部的貢獻兩兩抵消了。
+  下一節的斯托克斯定理是第四個成員。
+\end{mathnote}
+
+\conceptcard{高斯散度定理}{divergence theorem}
+{穿出封閉曲面的總通量＝曲面所包圍體積內散度的積分：$\oint_S\vec{F}\cdot\dd\vec{A} = \iiint_V\nabla\cdot\vec{F}\,\dd V$。}
+{$\vec{F} = (x,y,z)$，半徑 $R$ 的球：左邊 $= R\times 4\pi R^2 = 4\pi R^3$（因為球面上 $\vec{F}\cdot\hat{n} = r = R$）；
+ 右邊 $= 3\times\frac{4}{3}\pi R^3 = 4\pi R^3$。兩邊相等。}
+{把電磁學的高斯定律在積分形式和微分形式之間轉換；推導流體力學和熱傳導的方程（守恆定律）；
+ 用對稱性快速求出帶電球、帶電導線的電場，以及地球內部的重力（見下面例題）。}
+{高斯定理像\textbf{守在邊境的海關}：假設一個城市的人口保持不變，海關只需要數一數每天出境人數減入境人數，
+ 就知道城市內部每天淨「產生」了多少人（出生減死亡）——不用挨家挨戶去數。}
+
+\subsection{例題}
+
+\begin{example}[驗證高斯定理]
+  $\vec{F} = (x^2, 0, 0)$，$V$ 是單位立方體 $0 \le x, y, z \le 1$。分別計算定理的兩邊。
+\end{example}
+\begin{solution}
+  \textbf{右邊}：$\nabla\cdot\vec{F} = 2x$。
+  $\iiint_V 2x\,\dd V = \int_0^1\!\!\int_0^1\!\!\int_0^1 2x\,\dd x\,\dd y\,\dd z = \left[x^2\right]_0^1\cdot 1\cdot 1 = 1$。
+
+  \textbf{左邊}：只有 $x = 0$ 和 $x = 1$ 兩個面有 $\hat{x}$ 方向的法向量（其他四面上 $\vec{F}\cdot\hat{n} = 0$）。
+  $x = 1$ 面：$\vec{F}\cdot\hat{x} = 1$，面積 1，通量 1。$x = 0$ 面：$\vec{F}\cdot(-\hat{x}) = -0 = 0$。總通量 $= 1$。兩邊相等 \ensuremath{\checkmark}。
+\end{solution}
+
+\begin{example}[點電荷與「藏起來的源」]
+  \S\ref{sec:ch13-div} 證明了平方反比場 $\frac{\hat{r}}{r^2}$ 在原點以外散度為零；\S\ref{sec:ch13-flux} 又算出點電荷穿過球面的通量是 $\frac{q}{\varepsilon_0} \neq 0$。
+  這和高斯定理矛盾嗎？
+\end{example}
+\begin{solution}
+  不矛盾。如果球內散度處處為零，定理的右邊應該是零；但左邊不是零。唯一的解釋是：\textbf{在原點（電荷所在處）有一個無限集中的源}，
+  它的散度是「無限大」，但只佔一個點，積分起來剛好是 $\frac{q}{\varepsilon_0}$。
+  （物理學家用\textbf{狄拉克 $\delta$ 函數}描述這種「無限集中」的東西，冊D 和冊E 會用到。）
+  反過來，如果球面\textbf{不}包住電荷，裡面散度處處為零，總通量就是零：穿入多少電場線就穿出多少。
+  所以\textbf{穿過任何封閉曲面的電通量，只取決於曲面裡面有多少電荷}，與曲面的形狀、大小、外面的電荷都無關。
+\end{solution}
+
+\subsection{物理應用：高斯定律的兩種形式}
+
+上面的結論推廣到任何電荷分布，就是電磁學的\kw{高斯定律}{Gauss's law}（積分形式）：
+\begin{equation}
+  \oint_S \vec{E}\cdot\dd\vec{A} = \frac{Q_{\text{內}}}{\varepsilon_0}
+  \label{eq:ch13-gausslaw-int}
+\end{equation}
+
+\begin{symlist}
+  \vec{E} & 電場，單位 $\si{\newton\per\coulomb}$。 \\
+  S & 任意一個封閉曲面（常稱為「高斯面」），可以自由選擇。 \\
+  Q_{\text{內}} & $S$ 內部的總電荷，單位 C（庫侖）。 \\
+  \varepsilon_0 & 真空電容率，約 $\SI{8.854e-12}{\coulomb\squared\per\newton\per\metre\squared}$（物理常數）。
+\end{symlist}
+
+用高斯散度定理，可以把它變成\textbf{每一點}都成立的微分形式。一步一步來：
+\begin{enumerate}
+  \item 設電荷密度是 $\rho$（每立方公尺的電荷，單位 $\si{\coulomb\per\metre\cubed}$），則 $Q_{\text{內}} = \iiint_V \rho\,\dd V$。
+  \item 左邊用高斯散度定理換成體積分：$\oint_S\vec{E}\cdot\dd\vec{A} = \iiint_V \nabla\cdot\vec{E}\,\dd V$。
+  \item 於是 $\iiint_V \left(\nabla\cdot\vec{E} - \frac{\rho}{\varepsilon_0}\right)\dd V = 0$ 對\textbf{任何}區域 $V$ 都成立。
+  \item 如果括號裡的量在某一點不是零（例如是正數），就可以在那一點周圍選一個極小的 $V$，使積分是正數，矛盾。所以括號裡處處為零：
+\end{enumerate}
+\begin{equation}
+  \nabla\cdot\vec{E} = \frac{\rho}{\varepsilon_0}
+  \label{eq:ch13-gausslaw-diff}
+\end{equation}
+
+\begin{symlist}
+  \nabla\cdot\vec{E} & 電場在一點的散度，單位 $\si{\newton\per\coulomb\per\metre}$。 \\
+  \rho & 該點的電荷密度，單位 $\si{\coulomb\per\metre\cubed}$。 \\
+  \varepsilon_0 & 同式 \eqref{eq:ch13-gausslaw-int}。
+\end{symlist}
+
+\textbf{「電荷是電場的源」}——這句話現在有了精確的數學意義。積分形式和微分形式說的是同一件事：
+前者描述一個區域的整體，後者描述每一點的局部；高斯散度定理是兩者之間的橋樑。
+
+\begin{example}[地球內部的重力]
+  萬有引力也有高斯定律：$\oint_S\vec{g}\cdot\dd\vec{A} = -4\pi GM_{\text{內}}$（負號因為重力指向內）。
+  假設地球是密度均勻的球（半徑 $R$，質量 $M$），求地心到地面之間、距地心 $r$ 處的重力場大小。
+\end{example}
+\begin{solution}
+  \textbf{選高斯面：}以地心為中心、半徑 $r < R$ 的球面。由對稱性，$\vec{g}$ 在球面上處處指向地心、大小相同，所以
+  $\oint\vec{g}\cdot\dd\vec{A} = -g(r)\cdot 4\pi r^2$。
+
+  \textbf{球內質量：}密度均勻，質量與體積成正比：$M_{\text{內}} = M\frac{r^3}{R^3}$。
+
+  \textbf{代入：}$-g(r)\cdot 4\pi r^2 = -4\pi G M\frac{r^3}{R^3}$，所以
+  \[
+    g(r) = \frac{GM}{R^3}\,r = g_{\text{地面}}\frac{r}{R}.
+  \]
+  重力在地球內部與距離\textbf{成正比}，在地心是零！例如在一半深度（$r = \frac{R}{2}$）處，$g \approx \frac{9.8}{2} \approx \SI{4.9}{\metre\per\second\squared}$。
+  （真實的地球中心密度較大，實際的 $g(r)$ 在地幔中幾乎不變、甚至略增，但「地心處為零」仍然正確。）
+  若 $r > R$，高斯面包住整個地球，$M_{\text{內}} = M$，得 $g = \frac{GM}{r^2}$——和把全部質量集中在球心一樣。
+  牛頓在《自然哲學的數學原理》中要用繁複的幾何論證才證明這個結論，用高斯定律只需三行。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=10cm, height=5.8cm,
+  xmin=0, xmax=3.3, ymin=0, ymax=11.5,
+  xlabel={距地心的距離 $\frac{r}{R}$}, ylabel={$g$（\si{\metre\per\second\squared}）},
+  xtick={0,0.5,1,1.5,2,2.5,3}, ytick={0,2,4,6,8,9.8},
+  tick label style={font=\scriptsize}, label style={font=\small},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmblue, very thick, domain=0:1] {9.8*x};
+  \addplot[qmred, very thick, domain=1:3.3, samples=60] {9.8/x^2};
+  \addplot[qmgray, dashed] coordinates {(1,0) (1,11)};
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt, anchor=east] at (axis cs:0.65,8.7) {① 內部：$g \propto r$};
+  \node[font=\small, text=qmred, fill=white, inner sep=1pt, anchor=west] at (axis cs:1.6,6.0) {② 外部：$g \propto \frac{1}{r^2}$};
+  \node[font=\small, fill=white, inner sep=1pt, anchor=west] at (axis cs:1.03,10.6) {③ 地面 $r = R$};
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt, anchor=north west] at (axis cs:0.52,4.6) {④ 半深處 4.9};
+  \addplot[only marks, mark=*, qmblue] coordinates {(0.5,4.9)};
+\end{axis}
+\end{tikzpicture}
+\caption{用高斯定律求出的重力場大小（假設地球密度均勻）。① 地球內部，重力與距地心的距離成正比，地心為零；
+② 地球外部，重力按平方反比減弱，好像全部質量集中在球心；③ 兩條曲線在地面相接，$g = \SI{9.8}{\metre\per\second\squared}$；
+④ 例如在一半深度處約 $\SI{4.9}{\metre\per\second\squared}$。}
+\label{fig:ch13-earthg}
+\end{figure}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}高斯散度定理是「守恆定律」的數學核心：任何可以流動的守恆量（質量、電荷、能量），
+「區域內的總量減少多少」＝「穿過邊界流出多少」。有了它，物理定律可以在「整體」（積分形式，容易理解、便於用對稱性求解）
+和「局部」（微分形式，便於推導波動方程等）之間自由切換。
+
+\medskip
+\textbf{接近的例子：}一個房間的暖氣——房間內暖氣片（熱源）每秒產生的熱量，等於穿過牆壁、窗戶流出去的熱量（達到穩態時）。
+
+\textbf{違反的例子：}如果區域的邊界不封閉（例如一個碗形的面），就不能用高斯定理；此外，定理要求場在區域內「足夠光滑」，
+像點電荷這種有無限集中的源的情況，要特別處理（上面的例題）。
+
+\textbf{科技應用：}電腦模擬（計算流體力學、有限體積法）把空間切成許多小格，只計算每一格邊界上的通量——
+正是圖 \ref{fig:ch13-gaussboxes} 的想法，這樣能保證質量和能量嚴格守恆。
+\end{physmeaning}
+
+\begin{simplebox}
+  從一個袋子裡流出去的總量，一定等於袋子裡面的「水龍頭」（源）一共噴出的量。
+  「水龍頭的強度」是散度，「流出去的量」是通量。所以：散度在體積內的總和＝邊界上的總通量。
+\end{simplebox}
+
+\begin{think}[常見誤解：「高斯面上的電場只由面內的電荷產生。」]
+  不對。面上的電場由\textbf{所有}電荷（面內和面外）產生；只是面外電荷的電場線穿入後又穿出，對\textbf{總通量}的貢獻是零。
+  所以高斯定律只告訴你總通量，一般不能直接告訴你每一點的電場——除非有足夠的對稱性（球、圓柱、無限大平面）。
+\end{think}
+
+\begin{think}[常見誤解：「高斯定理只適用於電場。」]
+  高斯散度定理是一條純數學定理，適用於\textbf{任何}光滑的向量場：水流、熱流、重力場、磁場都可以。
+  物理學中的「高斯定律」只是它在電場上的一個應用。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{斯托克斯定理}
+\label{sec:ch13-stokes}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的高斯定理把「體積內的散度」和「邊界面上的通量」連起來。\S\ref{sec:ch13-line} 也留下了另一個「巧合」：
+  $\vec{G} = (-y, x)$ 沿半徑 $R$ 的圓的環流是 $2\pi R^2$，恰好等於它的旋度 2 乘上圓的面積 $\pi R^2$。
+  旋度是「每單位面積的環流」（\S\ref{sec:ch13-curl}）。這一節回答：
+  \textbf{局部的旋度和沿邊界繞一圈的環流之間，是否也有一條普遍的關係？}
+\end{bridge}
+
+\subsection{直覺：把面鋪滿小方格}
+
+旋度的推導（\S\ref{sec:ch13-curl}）說：繞一個面積 $\Delta A$ 的小方格逆時針一圈，環流約是 $(\nabla\times\vec{F})\cdot\hat{n}\,\Delta A$。
+現在把一個大的面 $S$ 鋪滿小方格，每個小方格都逆時針繞一圈，然後把所有小環流加起來。
+
+\textbf{關鍵：}兩個相鄰的小方格共用一條邊。左格沿這條邊向上走，右格沿同一條邊向下走——
+兩次的貢獻大小相等、符號相反，\textbf{互相抵消}。所有內部的邊都這樣抵消，只剩下大區域\textbf{外圍邊界}上的路段（圖 \ref{fig:ch13-stokesgrid}）。
+所以：
+\[
+  \sum_{\text{所有小方格}}(\nabla\times\vec{F})\cdot\hat{n}\,\Delta A = \text{沿外邊界繞一圈的環流}.
+\]
+這和高斯定理的推理幾乎一模一樣，只是「小盒子\ensuremath{\rightarrow}小方格」、「共用的面\ensuremath{\rightarrow}共用的邊」、「通量\ensuremath{\rightarrow}環流」。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \begin{scope}
+    \foreach \i in {0,1,2,3} \foreach \j in {0,1,2} {
+      \begin{scope}[shift={(\i*1.3,\j*1.3)}]
+        \draw[qmblue!70, thick, postaction={decorate}, decoration={markings, mark=at position 0.125 with {\arrow{Stealth}}, mark=at position 0.375 with {\arrow{Stealth}}, mark=at position 0.625 with {\arrow{Stealth}}, mark=at position 0.875 with {\arrow{Stealth}}}]
+          (0.12,0.12) -- (1.18,0.12) -- (1.18,1.18) -- (0.12,1.18) -- cycle;
+      \end{scope}
+    }
+    \draw[qmred, line width=2pt, postaction={decorate}, decoration={markings, mark=at position 0.1 with {\arrow{Stealth[length=3mm]}}, mark=at position 0.35 with {\arrow{Stealth[length=3mm]}}, mark=at position 0.6 with {\arrow{Stealth[length=3mm]}}, mark=at position 0.85 with {\arrow{Stealth[length=3mm]}}}]
+      (-0.1,-0.1) -- (5.3,-0.1) -- (5.3,4.0) -- (-0.1,4.0) -- cycle;
+    \draw[qmorange, very thick, rounded corners=2pt] (1.18,1.42) rectangle (1.42,2.48);
+    \node[font=\small, text=qmorange, anchor=west, fill=white, inner sep=1pt] at (5.7,2.0) {① 相鄰兩格共用的邊：};
+    \node[font=\small, text=qmorange, anchor=west] at (5.7,1.5) {\phantom{①} 一上一下，互相抵消};
+    \node[font=\small, text=qmred, anchor=west] at (5.7,3.5) {② 只剩外邊界（紅色）};
+    \node[font=\small, text=qmblue, anchor=west] at (5.7,0.5) {③ 每個小方格：環流 $\approx (\nabla\times\vec{F})\cdot\hat{n}\,\Delta A$};
+  \end{scope}
+\end{tikzpicture}
+\caption{斯托克斯定理的直覺。把面鋪滿小方格，每一格都逆時針繞一圈（藍色）。① 相鄰兩格共用的邊，一格向上走、另一格向下走，貢獻互相抵消（橙色框中的一對）；
+② 所有內部的邊都抵消，只剩外邊界（紅色）；③ 每個小方格的環流由旋度決定。所以旋度在面上的積分＝沿邊界的環流。}
+\label{fig:ch13-stokesgrid}
+\end{figure}
+
+\subsection{定理的敘述}
+
+\begin{keyidea}[斯托克斯定理]
+  設 $S$ 是一個曲面，$C$ 是它的邊界曲線，兩者的方向按\textbf{右手定則}配合（右手四指沿 $C$ 的方向彎曲，拇指指向 $\hat{n}$），則
+  \begin{equation}
+    \oint_C \vec{F}\cdot\dd\vec{r} = \iint_S (\nabla\times\vec{F})\cdot\dd\vec{A}
+    \label{eq:ch13-stokes}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  C & 一條封閉曲線，是曲面 $S$ 的邊界（像魚網的網口）。 \\
+  S & 以 $C$ 為邊界的任何一個曲面（像魚網的網身）。 \\
+  \oint_C \vec{F}\cdot\dd\vec{r} & 沿邊界繞一圈的環流（左邊：「整體」，只需知道邊界上的 $\vec{F}$）。 \\
+  \nabla\times\vec{F} & $\vec{F}$ 的旋度（\S\ref{sec:ch13-curl}）。 \\
+  \iint_S (\nabla\times\vec{F})\cdot\dd\vec{A} & 旋度穿過 $S$ 的通量：把面上每一點的「小漩渦」加起來（右邊：「局部」的總和）。 \\
+  \dd\vec{A} & $\hat{n}\,\dd A$，$\hat{n}$ 的方向由 $C$ 的方向按右手定則決定。
+\end{symlist}
+
+這個定理稱為\kw{斯托克斯定理}{Stokes' theorem}（以英國數學物理學家斯托克斯命名）。
+用白話說：\textbf{繞邊界一圈的總環流，等於面上所有小漩渦的總和。}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 魚網：圓形網口 + 兩種網身
+  \begin{scope}
+    \fill[qmteal!15] (-2,0) arc (180:360:2 and 0.6) -- (2,0) .. controls (2,2.6) and (-2,2.6) .. (-2,0);
+    \draw[qmteal, thick] (-2,0) .. controls (-2,2.6) and (2,2.6) .. (2,0);
+    \draw[qmred, line width=2pt, postaction={decorate}, decoration={markings, mark=at position 0.3 with {\arrow{Stealth[length=3mm]}}, mark=at position 0.8 with {\arrow{Stealth[length=3mm]}}}]
+      (0,0) ellipse (2 and 0.6);
+    \draw[->, very thick, qmblue] (0,1.95) -- (0,2.9) node[above, font=\small] {$\hat{n}$};
+    \draw[->, very thick, qmblue] (1.45,1.35) -- (2.15,1.9);
+    \node[font=\small, text=qmred] at (2.6,-0.5) {① 邊界 $C$};
+    \node[font=\small, text=qmteal] at (-2.5,1.6) {② 曲面 $S_1$};
+    \node[font=\small] at (0,-1.3) {(a) 像魚網一樣鼓起的曲面};
+  \end{scope}
+  \begin{scope}[xshift=7cm]
+    \fill[qmorange!15] (0,0) ellipse (2 and 0.6);
+    \draw[qmred, line width=2pt, postaction={decorate}, decoration={markings, mark=at position 0.3 with {\arrow{Stealth[length=3mm]}}, mark=at position 0.8 with {\arrow{Stealth[length=3mm]}}}]
+      (0,0) ellipse (2 and 0.6);
+    \draw[->, very thick, qmblue] (0,0) -- (0,1.2) node[above, font=\small] {$\hat{n}$};
+    \node[font=\small, text=qmred] at (2.6,-0.5) {① 同一邊界 $C$};
+    \node[font=\small, text=qmorange] at (-2.3,0.9) {③ 平面圓盤 $S_2$};
+    \node[font=\small] at (0,-1.3) {(b) 平的圓盤};
+  \end{scope}
+\end{tikzpicture}
+\caption{同一條邊界 $C$（① 紅色，逆時針）可以配上不同的曲面：(a) ② 像魚網一樣鼓起的曲面 $S_1$；(b) ③ 平面圓盤 $S_2$。
+法向量 $\hat{n}$（藍色）按右手定則向上。斯托克斯定理說，旋度穿過 $S_1$ 和穿過 $S_2$ 的通量相等，因為兩者都等於沿 $C$ 的環流。
+所以計算時可以選\textbf{最方便}的曲面。}
+\label{fig:ch13-stokesnet}
+\end{figure}
+
+\begin{mathnote}[平面上的特例：格林定理]
+  如果 $S$ 是 $xy$ 平面上的一塊區域 $D$，$\hat{n} = \hat{z}$，斯托克斯定理變成
+  \[
+    \oint_C (F_x\,\dd x + F_y\,\dd y) = \iint_D \left(\frac{\partial F_y}{\partial x} - \frac{\partial F_x}{\partial y}\right)\dd x\,\dd y,
+  \]
+  稱為\kw{格林定理}{Green's theorem}。它有一個有趣的用途：取 $\vec{F} = \frac{1}{2}(-y, x)$，右邊括號等於 1，所以
+  區域的面積 $= \frac{1}{2}\oint_C(x\,\dd y - y\,\dd x)$——只要沿邊界走一圈，就能算出面積。
+  古老的機械儀器「求積儀」就是這樣測量地圖上的面積的。
+\end{mathnote}
+
+\conceptcard{斯托克斯定理}{Stokes' theorem}
+{沿封閉曲線的環流＝以它為邊界的任何曲面上旋度的通量：$\oint_C\vec{F}\cdot\dd\vec{r} = \iint_S(\nabla\times\vec{F})\cdot\dd\vec{A}$。}
+{$\vec{G} = (-y, x, 0)$ 沿半徑 $R$ 的圓：左邊（\S\ref{sec:ch13-line}）$= 2\pi R^2$；右邊：旋度 $2\hat{z}$，穿過圓盤的通量 $= 2\times\pi R^2$。兩邊相等。}
+{把安培定律、法拉第定律在積分形式和微分形式之間轉換（冊D）；證明「旋度為零 \ensuremath{\Rightarrow} 保守」；
+ 機翼升力的環流理論；測量不規則圖形面積的求積儀。}
+{斯托克斯定理像\textbf{一個舞池裡許多對旋轉的舞者}：每對舞者都在原地轉圈（旋度），相鄰兩對在交界處的動作方向相反、互相抵消；
+ 站在舞池邊緣的人只看到邊緣的舞者在繞圈——而這個「邊緣的繞圈」，正是所有舞者轉圈的總和。}
+
+\subsection{例題}
+
+\begin{example}[驗證斯托克斯定理]
+  $\vec{F} = (0, x^2, 0)$，$S$ 是單位正方形 $0 \le x, y \le 1$（$\hat{n} = \hat{z}$），$C$ 是它的邊界（逆時針）。分別計算兩邊。
+\end{example}
+\begin{solution}
+  \textbf{右邊}：$\nabla\times\vec{F} = \left(0, 0, \frac{\partial(x^2)}{\partial x} - 0\right) = (0, 0, 2x)$。
+  $\iint_S 2x\,\dd x\,\dd y = \left[x^2\right]_0^1\cdot 1 = 1$。
+
+  \textbf{左邊}：$\vec{F}\cdot\dd\vec{r} = x^2\,\dd y$，只有豎直的兩條邊有貢獻。
+  右邊（$x = 1$，$y$ 由 0 到 1）：$\int_0^1 1\,\dd y = 1$。左邊（$x = 0$，$y$ 由 1 到 0）：$\int 0\,\dd y = 0$。
+  底邊和頂邊上 $\dd y = 0$，貢獻 0。總環流 $= 1$。兩邊相等 \ensuremath{\checkmark}。
+\end{solution}
+
+\begin{example}[旋度為零 \ensuremath{\Rightarrow} 保守]
+  用斯托克斯定理證明：在一個沒有洞的區域中，如果 $\nabla\times\vec{F} = \vec{0}$，那麼 $\vec{F}$ 沿任何封閉路徑的環流都是零（因此 $\vec{F}$ 是保守的）。
+\end{example}
+\begin{solution}
+  取任意封閉路徑 $C$。因為區域沒有洞，可以找到一個以 $C$ 為邊界、完全在區域內的曲面 $S$。由斯托克斯定理：
+  $\oint_C\vec{F}\cdot\dd\vec{r} = \iint_S(\nabla\times\vec{F})\cdot\dd\vec{A} = \iint_S\vec{0}\cdot\dd\vec{A} = 0$。
+  這就補完了 \S\ref{sec:ch13-line} 保守場定義中第 4 點推出第 2 點的證明。
+
+  \textbf{「沒有洞」為什麼重要？}回到渦流 $\frac{(-y, x)}{x^2 + y^2}$：它在原點以外旋度為零，但繞原點一圈的環流是 $2\pi$。
+  原因是：任何以這個圓為邊界的曲面都一定經過原點，而原點處場沒有定義（旋度在那裡「無限集中」），
+  所以不能套用斯托克斯定理——和上一節點電荷的情況如出一轍。
+\end{solution}
+
+\subsection{物理應用：安培定律的兩種形式}
+
+電流會在周圍產生磁場。\kw{安培定律}{Ampère's law}的積分形式說：磁場沿任何封閉路徑的環流，正比於穿過這條路徑的電流：
+\begin{equation}
+  \oint_C \vec{B}\cdot\dd\vec{r} = \mu_0 I_{\text{穿過}}
+  \label{eq:ch13-ampere-int}
+\end{equation}
+
+\begin{symlist}
+  \vec{B} & 磁場，單位 T（特斯拉）。 \\
+  C & 任意封閉路徑（常稱「安培迴路」）。 \\
+  I_{\text{穿過}} & 穿過以 $C$ 為邊界的曲面的總電流，單位 A（方向按右手定則）。 \\
+  \mu_0 & 真空磁導率，約 $\SI{1.257e-6}{\tesla\metre\per\ampere}$（常寫成 $4\pi\times 10^{-7}$，物理常數）。
+\end{symlist}
+
+和上一節一樣，用斯托克斯定理可以把它變成微分形式：設電流密度是 $\vec{J}$（每平方公尺的電流），$I_{\text{穿過}} = \iint_S\vec{J}\cdot\dd\vec{A}$；
+左邊用斯托克斯定理換成 $\iint_S(\nabla\times\vec{B})\cdot\dd\vec{A}$；對任何曲面都成立，所以被積函數相等：
+\begin{equation}
+  \nabla\times\vec{B} = \mu_0\vec{J}
+  \label{eq:ch13-ampere-diff}
+\end{equation}
+
+\begin{symlist}
+  \nabla\times\vec{B} & 磁場的旋度，單位 $\si{\tesla\per\metre}$。 \\
+  \vec{J} & 電流密度，單位 $\si{\ampere\per\metre\squared}$，方向是電流方向。 \\
+  \mu_0 & 同式 \eqref{eq:ch13-ampere-int}。
+\end{symlist}
+
+\textbf{「電流是磁場漩渦的來源」}——正如「電荷是電場的源」。（完整的安培定律還有一項由馬克士威加上的「位移電流」，\S\ref{sec:ch13-maxwell} 會提到。）
+
+\begin{example}[長直導線的磁場]
+  一條很長的直導線載有電流 $I = \SI{10}{\ampere}$。求距離導線 $r = \SI{5}{\centi\metre}$ 處的磁場大小。
+\end{example}
+\begin{solution}
+  由對稱性，磁場繞著導線成同心圓，大小只和 $r$ 有關。選半徑 $r$、以導線為軸的圓作為安培迴路，$\vec{B}$ 處處沿迴路方向：
+  $\oint\vec{B}\cdot\dd\vec{r} = B\cdot 2\pi r$。由式 \eqref{eq:ch13-ampere-int}：
+  \[
+    B = \frac{\mu_0 I}{2\pi r} = \frac{4\pi\times 10^{-7}\times 10}{2\pi\times 0.05}\ \mathrm{T} = \SI{4.0e-5}{\tesla}.
+  \]
+  這和地球磁場（香港約 $\SI{4.5e-5}{\tesla}$，數量級 $10^{-5}$ T）差不多大——所以指南針放在載電流的電線旁邊會偏轉，這就是 1820 年奧斯特發現電流磁效應的實驗。
+  注意 $\vec{B} \propto \frac{1}{r}\hat{\phi}$ 正是 \S\ref{sec:ch13-curl} 的渦流形式：導線外旋度為零，全部的「旋」集中在導線裡。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}斯托克斯定理和高斯定理是向量微積分的兩大支柱。它們讓物理定律可以寫成兩種等價的形式：
+\textbf{積分形式}直接對應實驗（量一圈電壓、量一個面的電流），\textbf{微分形式}描述每一點的局部規律、便於推導波動方程。
+馬克士威正是用微分形式，推導出電磁波並算出它的速度等於光速（冊D）。
+
+\medskip
+\textbf{接近的例子：}飛機機翼上下表面的氣流速度不同，繞機翼一圈的環流不為零；由斯托克斯定理，這個環流等於機翼後方拖出的渦流的總強度，
+而升力正比於環流（庫塔—儒可夫斯基定理，流體力學專題）。
+
+\textbf{違反的例子：}邊界曲線必須是「封閉」的；如果場在曲面上某點沒有定義（如渦流的原點、導線的位置），要特別小心。
+
+\textbf{科技應用：}鉗形電流表把一個鐵環套住電線，量度鐵環中磁場的環流，就能在不剪斷電線的情況下測出電流——這正是安培定律積分形式的直接應用。
+\end{physmeaning}
+
+\begin{simplebox}
+  在一塊面上擺滿小漩渦，相鄰的漩渦在交界處方向相反、互相抵消，最後只剩邊緣繞一圈的流動。
+  所以：面上所有小漩渦（旋度）的總和＝沿邊緣繞一圈的環流。
+\end{simplebox}
+
+\begin{think}[常見誤解：「斯托克斯定理中的曲面必須是平的。」]
+  不必。任何以 $C$ 為邊界的曲面都可以（圖 \ref{fig:ch13-stokesnet}），結果都一樣。這給了我們很大的自由：可以挑一個最容易計算的曲面。
+  這個自由其實隱含了一個事實：旋度的通量穿過任何封閉曲面都是零（兩個網身合起來是一個封閉曲面）——\S\ref{sec:ch13-identities} 會從另一個角度證明它。
+\end{think}
+
+\begin{think}[常見誤解：「$C$ 的方向和 $\hat{n}$ 的方向可以隨便選。」]
+  兩者必須按右手定則\textbf{配合}。如果把 $C$ 的方向反過來而 $\hat{n}$ 不變，左邊變號而右邊不變，等式就錯了。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{拉普拉斯算符與兩個恆等式}
+\label{sec:ch13-identities}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  到目前為止，$\nabla$ 每次只用了一次：梯度、散度、旋度都是「一階導數」。但第 5 章說過，物理中最重要的往往是\textbf{二階}導數（加速度、曲率）。
+  這一節回答：\textbf{把 $\nabla$ 用兩次會得到什麼？}我們會得到物理學中出現次數最多的算符——拉普拉斯算符，
+  以及兩個「永遠等於零」的組合，它們背後藏著深刻的物理。
+\end{bridge}
+
+\subsection{五種二階組合}
+
+$\nabla$ 可以作用在純量場上（梯度）或向量場上（散度、旋度）。把兩個運算接起來，只有五種有意義的組合：
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+組合 & 意思 & 結果 \\
+\midrule
+$\nabla\cdot(\nabla f)$ & 梯度的散度 & 拉普拉斯算符 $\nabla^2 f$（本節重點） \\
+$\nabla\times(\nabla f)$ & 梯度的旋度 & \textbf{永遠是} $\vec{0}$ \\
+$\nabla(\nabla\cdot\vec{F})$ & 散度的梯度 & 很少單獨出現 \\
+$\nabla\cdot(\nabla\times\vec{F})$ & 旋度的散度 & \textbf{永遠是} $0$ \\
+$\nabla\times(\nabla\times\vec{F})$ & 旋度的旋度 & 推導電磁波時用到（冊D） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{拉普拉斯算符}
+
+\begin{definition}[拉普拉斯算符]
+  純量場 $f$ 的\kw{拉普拉斯算符}{Laplacian}是梯度的散度：
+  \begin{equation}
+    \nabla^2 f = \nabla\cdot(\nabla f) = \frac{\partial^2 f}{\partial x^2} + \frac{\partial^2 f}{\partial y^2} + \frac{\partial^2 f}{\partial z^2}
+    \label{eq:ch13-laplacian}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  \nabla^2 & 拉普拉斯算符，讀作「del 平方」（有些書寫成 $\Delta$，但本書的 $\Delta$ 表示「變化量」，所以用 $\nabla^2$）。它把純量場變成純量場，單位是 $\si{\per\metre\squared}$。 \\
+  \frac{\partial^2 f}{\partial x^2} & 對 $x$ 的二階偏導數：沿 $x$ 方向的「彎曲程度」（第 5 章的凹凸性）。 \\
+  \nabla\cdot(\nabla f) & 推導：$\nabla f = (\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}, \frac{\partial f}{\partial z})$，再取散度，每個分量對自己的變數再微分一次，相加。
+\end{symlist}
+
+\subsection{$\nabla^2 f$ 的意義：和鄰居的平均比較}
+
+\textbf{一維：}$f''(x)$ 描述曲線的彎曲。用第 6 章的泰勒展開（或直接用導數的定義兩次）：
+\[
+  f(x + h) + f(x - h) \approx \left[f + hf' + \frac{1}{2}h^2f''\right] + \left[f - hf' + \frac{1}{2}h^2f''\right] = 2f(x) + h^2 f''(x).
+\]
+移項：
+\[
+  \frac{f(x + h) + f(x - h)}{2} - f(x) \approx \frac{h^2}{2}f''(x).
+\]
+左邊是「兩個鄰居的平均」減去「自己」。所以 $f'' > 0$ 表示\textbf{自己比鄰居的平均低}（在一個凹谷裡），$f'' < 0$ 表示自己比鄰居高（在一個山頂上）。
+
+\textbf{二維、三維：}同樣的計算給出
+\[
+  \big(\text{上下左右（前後）鄰居的平均}\big) - f \approx \frac{h^2}{2d}\nabla^2 f,
+\]
+其中 $d$ 是維數（2 或 3）。
+
+\begin{keyidea}[拉普拉斯算符的直覺]
+  $\nabla^2 f$ 量度「$f$ 在一點的值，和它周圍鄰居的平均值相差多少」：
+  \begin{itemize}
+    \item $\nabla^2 f > 0$：該點比周圍\textbf{低}（像一個小坑）；
+    \item $\nabla^2 f < 0$：該點比周圍\textbf{高}（像一個小丘）；
+    \item $\nabla^2 f = 0$：該點的值\textbf{正好等於}周圍的平均。
+  \end{itemize}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.6cm, height=5.6cm,
+  xmin=-2.2, xmax=2.2, ymin=-0.3, ymax=3.2,
+  axis lines=left, xlabel={$x$}, ylabel={$f(x)$},
+  xtick=\empty, ytick=\empty, label style={font=\small},
+  title={(a) 一維：$f''$ 與鄰居平均}, title style={font=\small}, clip=false]
+  \addplot[qmblue, very thick, domain=-2:2, samples=60] {0.6*x^2 + 0.3};
+  \addplot[only marks, mark=*, mark size=2.2pt, qmblue] coordinates {(-1.2,1.164) (1.2,1.164)};
+  \addplot[only marks, mark=*, mark size=2.8pt, qmred] coordinates {(0,0.3)};
+  \addplot[qmgray, dashed] coordinates {(-1.2,1.164) (1.2,1.164)};
+  \draw[<->, qmorange, thick] (axis cs:0,0.36) -- (axis cs:0,1.10);
+  \node[font=\small, text=qmred, anchor=north] at (axis cs:0,0.2) {① $f(x)$};
+  \node[font=\small, text=qmgray!70!black, anchor=south] at (axis cs:0,1.25) {② 鄰居的平均};
+  \node[font=\small, text=qmorange, anchor=west, fill=white, inner sep=1pt] at (axis cs:1.27,0.42) {③ $\approx \frac{h^2}{2}f''$};
+  \draw[qmgray, dotted] (axis cs:-1.2,0) -- (axis cs:-1.2,1.164);
+  \draw[qmgray, dotted] (axis cs:1.2,0) -- (axis cs:1.2,1.164);
+  \node[font=\small, anchor=north] at (axis cs:-1.2,-0.3) {$x - h$};
+  \node[font=\small, anchor=north] at (axis cs:1.2,-0.3) {$x + h$};
+\end{axis}
+\end{tikzpicture}
+\hspace{0.3cm}
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \node[font=\small] at (1.5,3.6) {(b) 二維：上下左右四個鄰居};
+  \draw[qmgray!40] (-0.2,-0.2) grid (3.2,3.2);
+  \foreach \p/\v in {{(1.5,2.5)}/{21}, {(1.5,0.5)}/{19}, {(0.5,1.5)}/{24}, {(2.5,1.5)}/{16}} {
+    \fill[qmblue!20, draw=qmblue] \p circle (0.33);
+    \node[font=\small] at \p {\v};
+  }
+  \fill[qmred!20, draw=qmred, thick] (1.5,1.5) circle (0.36);
+  \node[font=\small] at (1.5,1.5) {20};
+  \node[font=\small, text=qmblue, align=left, anchor=west] at (3.5,2.2) {④ 鄰居平均\\$\frac{21 + 19 + 24 + 16}{4} = 20$};
+  \node[font=\small, text=qmred, align=left, anchor=west] at (3.5,0.8) {⑤ 中心 20：\\$\nabla^2 T \approx 0$};
+\end{tikzpicture}
+\caption{拉普拉斯算符的意義。(a) 一維：① 曲線在 $x$ 處的值（紅點）；② 兩個鄰居 $x \pm h$ 的平均（灰色虛線的高度）；
+③ 兩者之差約為 $\frac{h^2}{2}f''$。這條曲線向上彎（$f'' > 0$），所以中間的點比鄰居平均低。
+(b) 二維：一塊金屬板上各點的溫度（°C）。④ 中心的四個鄰居平均是 20；⑤ 中心剛好也是 20，所以 $\nabla^2 T \approx 0$——這是熱平衡時溫度分布的特徵。}
+\label{fig:ch13-laplacian}
+\end{figure}
+
+\conceptcard{拉普拉斯算符}{Laplacian}
+{$\nabla^2 f = \frac{\partial^2 f}{\partial x^2} + \frac{\partial^2 f}{\partial y^2} + \frac{\partial^2 f}{\partial z^2}$，梯度的散度。量度一點的值與周圍鄰居平均值的差。}
+{$\nabla^2(x^2 + y^2) = 2 + 2 = 4 > 0$：碗底比四周低。$\nabla^2(x^2 - y^2) = 2 - 2 = 0$：馬鞍形，中心點剛好等於四周的平均。
+ $\nabla^2\left(\frac{1}{r}\right) = 0$（$r \neq 0$），因為它等於 $\nabla\cdot\left(-\frac{\hat{r}}{r^2}\right)$，而 \S\ref{sec:ch13-div} 已證明它是零。}
+{熱傳導方程、波動方程、擴散方程、薛丁格方程、靜電學的泊松方程——物理學中幾乎所有的基本方程都含有 $\nabla^2$（第 18 章、冊C、冊D、冊E）；
+ 影像處理中用拉普拉斯算符偵測邊緣（相片中顏色突然改變的地方，$\nabla^2$ 很大）。}
+{拉普拉斯算符像一個\textbf{「和鄰居比較」的量度}：如果你家比左鄰右里都熱，熱就會流出去；比鄰居冷，熱就流進來；
+ 和鄰居平均一樣，就沒有淨熱流。$\nabla^2 T$ 就是「你家和鄰居平均的溫差」。}
+
+\subsection{拉普拉斯方程與泊松方程}
+
+\textbf{泊松方程。}靜電學中，電場是電位的負梯度 $\vec{E} = -\nabla V$，而高斯定律說 $\nabla\cdot\vec{E} = \frac{\rho}{\varepsilon_0}$（式 \eqref{eq:ch13-gausslaw-diff}）。把前者代入後者：
+$\nabla\cdot(-\nabla V) = \frac{\rho}{\varepsilon_0}$，即
+\begin{equation}
+  \nabla^2 V = -\frac{\rho}{\varepsilon_0}
+  \label{eq:ch13-poisson}
+\end{equation}
+
+\begin{symlist}
+  V & 電位（純量場），單位 V（伏特）$= \si{\joule\per\coulomb}$。 \\
+  \rho & 電荷密度，單位 $\si{\coulomb\per\metre\cubed}$。 \\
+  \varepsilon_0 & 真空電容率（物理常數）。 \\
+  \nabla^2 V & 電位的拉普拉斯，單位 $\si{\volt\per\metre\squared}$。
+\end{symlist}
+
+這條\kw{泊松方程}{Poisson's equation}把四條靜電學方程濃縮成一條純量方程：知道電荷分布 $\rho$，解出 $V$，再取梯度得到 $\vec{E}$。
+在沒有電荷的地方（$\rho = 0$），它變成\kw{拉普拉斯方程}{Laplace's equation}：
+\begin{equation}
+  \nabla^2 V = 0
+  \label{eq:ch13-laplace}
+\end{equation}
+
+\begin{symlist}
+  V & 在沒有電荷的區域中的電位；同樣的方程也描述穩態溫度分布、理想流體的速度位等。 \\
+  0 & 表示每一點的值都等於周圍的平均：沒有「坑」也沒有「丘」。
+\end{symlist}
+
+滿足拉普拉斯方程的函數叫\kw{調和函數}{harmonic function}。由上面的直覺，調和函數有一個驚人的性質：
+\textbf{它在區域內部不可能有最大值或最小值}（因為每一點都等於鄰居的平均，不可能比所有鄰居都高）——最大、最小值只能出現在邊界上。
+
+\begin{example}[恩肖定理：為什麼不能用靜電力把電荷「困住」]
+  能不能只用幾個固定的電荷，在空間中造出一個「碗」，把另一個正電荷穩定地困在碗底？
+\end{example}
+\begin{solution}
+  正電荷 $q$ 的位能是 $U = qV$。要穩定地困住它，$U$ 必須在某一點有\textbf{局部最小值}（像碗底）。
+  但在沒有其他電荷的地方，$V$ 滿足拉普拉斯方程，是調和函數，不可能在內部有最小值——最多只能有鞍點（像 $x^2 - y^2$：一個方向向上、另一個方向向下）。
+  所以\textbf{靜止的電場不可能穩定地困住電荷}，這個結論叫\kw{恩肖定理}{Earnshaw's theorem}（1842 年）。
+  實驗物理學家要困住離子時，必須用\textbf{快速變化}的電場（保羅阱）或加上磁場（潘寧阱）——這兩種「離子阱」今天被用於原子鐘和量子電腦。
+\end{solution}
+
+\begin{mathnote}[預告：物理學的三大方程]
+  拉普拉斯算符出現在第 18 章的三大偏微分方程中：
+  \begin{itemize}
+    \item \textbf{擴散（熱）方程}：$\frac{\partial T}{\partial t} = \alpha\nabla^2 T$——比鄰居冷的地方會變熱（$\nabla^2 T > 0$ 時 $T$ 上升），熱量由熱處擴散到冷處。
+    \item \textbf{波動方程}：$\frac{\partial^2 u}{\partial t^2} = c^2\nabla^2 u$——比鄰居低的地方被拉上去（加速度向上），產生波。
+    \item \textbf{拉普拉斯方程}：$\nabla^2 u = 0$——擴散結束後的穩態。
+  \end{itemize}
+  冊E 的薛丁格方程 $-\frac{\hbar^2}{2m}\nabla^2\psi + V\psi = E\psi$ 裡，$\nabla^2$ 代表粒子的動能。
+\end{mathnote}
+
+\subsection{恆等式一：梯度的旋度永遠是零}
+
+\begin{keyidea}
+  對任何（二階偏導數連續的）純量場 $f$：
+  \begin{equation}
+    \nabla\times(\nabla f) = \vec{0}
+    \label{eq:ch13-curlgrad}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  f & 任意光滑的純量場。 \\
+  \nabla f & 它的梯度（向量場）。 \\
+  \nabla\times(\nabla f) & 梯度的旋度。 \\
+  \vec{0} & 零向量：三個分量都是零。
+\end{symlist}
+
+\textbf{證明。}看 $z$ 分量：由式 \eqref{eq:ch13-curl}，它是 $\frac{\partial}{\partial x}(\nabla f)_y - \frac{\partial}{\partial y}(\nabla f)_x = \frac{\partial}{\partial x}\frac{\partial f}{\partial y} - \frac{\partial}{\partial y}\frac{\partial f}{\partial x}$。
+第 9 章說過，混合偏導數與求導次序無關：$\frac{\partial^2 f}{\partial x\,\partial y} = \frac{\partial^2 f}{\partial y\,\partial x}$。所以這兩項相等，差為零。$x$、$y$ 分量同理。$\square$
+
+\textbf{物理意義：}梯度場沒有漩渦。這正是「保守力 $\vec{F} = -\nabla U$ 的旋度為零」的原因；也可以用斯托克斯定理來看：
+梯度沿任何封閉路徑的環流為零（\S\ref{sec:ch13-line}），所以旋度的通量處處為零，旋度本身必須是零。
+
+\textbf{例子：}$f = x^2 y$，$\nabla f = (2xy, x^2, 0)$，旋度的 $z$ 分量 $= \frac{\partial(x^2)}{\partial x} - \frac{\partial(2xy)}{\partial y} = 2x - 2x = 0$ \ensuremath{\checkmark}。
+
+\subsection{恆等式二：旋度的散度永遠是零}
+
+\begin{keyidea}
+  對任何（二階偏導數連續的）向量場 $\vec{F}$：
+  \begin{equation}
+    \nabla\cdot(\nabla\times\vec{F}) = 0
+    \label{eq:ch13-divcurl}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  \vec{F} & 任意光滑的向量場。 \\
+  \nabla\times\vec{F} & 它的旋度（向量場）。 \\
+  \nabla\cdot(\nabla\times\vec{F}) & 旋度的散度（純量場）。
+\end{symlist}
+
+\textbf{證明。}把式 \eqref{eq:ch13-curl} 的三個分量分別對 $x$、$y$、$z$ 求導再相加：
+\[
+  \frac{\partial}{\partial x}\left(\frac{\partial F_z}{\partial y} - \frac{\partial F_y}{\partial z}\right)
+  + \frac{\partial}{\partial y}\left(\frac{\partial F_x}{\partial z} - \frac{\partial F_z}{\partial x}\right)
+  + \frac{\partial}{\partial z}\left(\frac{\partial F_y}{\partial x} - \frac{\partial F_x}{\partial y}\right).
+\]
+共六項，兩兩配對：$\frac{\partial^2 F_z}{\partial x\,\partial y}$ 和 $-\frac{\partial^2 F_z}{\partial y\,\partial x}$ 抵消，$F_y$、$F_x$ 的兩對也一樣。總和為零。$\square$
+
+\textbf{物理意義：}旋度場沒有源。電磁學中，磁場永遠沒有散度（$\nabla\cdot\vec{B} = 0$，沒有磁單極），
+所以可以把磁場寫成另一個場的旋度 $\vec{B} = \nabla\times\vec{A}$（$\vec{A}$ 叫\kw{向量位}{vector potential}，冊D）——
+正如保守的電場可以寫成 $\vec{E} = -\nabla V$。
+
+\begin{mathnote}[一個類比：兩個「邊界的邊界是空的」]
+  兩個恆等式和兩大定理背後是同一個幾何事實：\textbf{「邊界的邊界是空的」}。
+  一個實心球的邊界是球面，而球面本身沒有邊界（它是封閉的）；一個圓盤的邊界是圓周，而圓周沒有端點。
+  例如：對封閉曲面 $S$ 用斯托克斯定理，$S$ 沒有邊界曲線，所以 $\oint_S(\nabla\times\vec{F})\cdot\dd\vec{A} = 0$；
+  再用高斯定理，這等於 $\iiint\nabla\cdot(\nabla\times\vec{F})\,\dd V = 0$ 對任何區域成立——正是恆等式二。
+  數學家把這一套想法統一成「微分形式」和一個叫「廣義斯托克斯定理」的公式，屬於大學高年級的內容。
+\end{mathnote}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}拉普拉斯算符是物理學的「萬能鑰匙」：它描述了擴散、波動、靜電、引力、量子力學的動能。
+它的直覺意義——「和鄰居的平均比較」——解釋了為什麼這些現象都傾向「抹平」差異（擴散）或「傳播」差異（波動）。
+兩個恆等式則告訴我們：保守力可以用位能描述，無源的場可以用向量位描述，這大大簡化了電磁學。
+
+\medskip
+\textbf{接近的例子：}一塊兩端分別接觸冰水和沸水的金屬板，經過一段時間後溫度不再變化，板內溫度就滿足拉普拉斯方程：
+每一點都是鄰居的平均，最熱和最冷的點都在邊界上。
+
+\textbf{違反的例子：}有熱源（例如通電發熱的電線）的區域，溫度滿足泊松方程而不是拉普拉斯方程，內部可以有最高溫。
+
+\textbf{科技應用：}工程師用電腦把區域切成網格，反覆把每一點換成「鄰居的平均」（稱為鬆弛法），直到不再改變——這就解出了拉普拉斯方程，
+可用來設計電子透鏡、計算晶片的散熱。
+\end{physmeaning}
+
+\begin{simplebox}
+  拉普拉斯算符問：這一點和周圍鄰居的平均差多少？比鄰居低是正，比鄰居高是負，一樣是零。
+  兩個「永遠是零」的公式：斜坡（梯度）沒有漩渦；漩渦（旋度）沒有源頭。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$\nabla^2 f$ 是 $\nabla f$ 的平方，也就是 $|\nabla f|^2$。」]
+  完全不同。$\nabla^2 f = \nabla\cdot\nabla f$ 是二階導數之和，可正可負；$|\nabla f|^2$ 是一階導數的平方和，永遠非負。
+  例如 $f = x^2 - y^2$：$\nabla^2 f = 0$，但 $|\nabla f|^2 = 4x^2 + 4y^2$。
+\end{think}
+
+\begin{think}[常見誤解：「$\nabla^2 f = 0$ 表示 $f$ 是常數。」]
+  不是。$x^2 - y^2$、$xy$、$\frac{1}{r}$ 都滿足拉普拉斯方程，但都不是常數。
+  $\nabla^2 f = 0$ 只表示每一點都等於鄰居的平均：沿某個方向向上彎，就必須沿另一個方向向下彎，彎曲程度剛好抵消。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{馬克士威方程預告與曲線座標}
+\label{sec:ch13-maxwell}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  我們已經擁有全部工具：梯度、散度、旋度、拉普拉斯算符，線積分、通量，以及把積分和導數連起來的高斯定理和斯托克斯定理。
+  前兩節已經用它們寫出了電學的高斯定律和磁學的安培定律。這一節回答：
+  \textbf{整個電磁學能不能用這些工具寫成幾條方程？}答案是四條馬克士威方程——物理學史上最優美的成就之一。
+  本節只是預告，詳細的物理在冊D。最後的選讀部分介紹在柱座標和球座標中怎樣寫梯度和拉普拉斯算符。
+\end{bridge}
+
+\subsection{四條方程}
+
+十九世紀中葉，電和磁的實驗定律已經有好幾條：庫侖定律、高斯定律、安培定律、法拉第定律……
+蘇格蘭物理學家\textbf{馬克士威}（J.\ C.\ Maxwell）在 1860 年代把它們整理成一組完整的方程，並加上了一個關鍵的新項。
+用本章的語言，它們可以寫成兩種等價的形式（表 \ref{tab:ch13-maxwell}）。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{2.4}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\centering\arraybackslash}p{4.6cm} >{\centering\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+名稱 & 積分形式 & 微分形式 & 白話 \\
+\midrule
+① 高斯電定律 & $\displaystyle\oint_S\vec{E}\cdot\dd\vec{A} = \frac{Q_{\text{內}}}{\varepsilon_0}$ & $\nabla\cdot\vec{E} = \frac{\rho}{\varepsilon_0}$ & 電荷是電場的源 \\
+② 高斯磁定律 & $\displaystyle\oint_S\vec{B}\cdot\dd\vec{A} = 0$ & $\nabla\cdot\vec{B} = 0$ & 沒有磁單極，磁場線沒有起點終點 \\
+③ 法拉第定律 & $\displaystyle\oint_C\vec{E}\cdot\dd\vec{r} = -\frac{\dd\Phi_B}{\dd t}$ & $\nabla\times\vec{E} = -\frac{\partial\vec{B}}{\partial t}$ & 變化的磁場產生打轉的電場 \\
+④ 安培—馬克士威定律 & $\displaystyle\oint_C\vec{B}\cdot\dd\vec{r} = \mu_0 I + \mu_0\varepsilon_0\frac{\dd\Phi_E}{\dd t}$ & $\nabla\times\vec{B} = \mu_0\vec{J} + \mu_0\varepsilon_0\frac{\partial\vec{E}}{\partial t}$ & 電流和變化的電場產生打轉的磁場 \\
+\bottomrule
+\end{tabular}
+\caption{真空中的馬克士威方程。每一行的積分形式和微分形式，由高斯散度定理（①②）或斯托克斯定理（③④）互相轉換。
+$\Phi_B = \iint\vec{B}\cdot\dd\vec{A}$、$\Phi_E = \iint\vec{E}\cdot\dd\vec{A}$ 分別是穿過以 $C$ 為邊界的曲面的磁通量和電通量。}
+\label{tab:ch13-maxwell}
+\end{table}
+
+微分形式寫在一起就是：
+\begin{align}
+  \nabla\cdot\vec{E} &= \frac{\rho}{\varepsilon_0}, &
+  \nabla\cdot\vec{B} &= 0, \notag\\
+  \nabla\times\vec{E} &= -\frac{\partial\vec{B}}{\partial t}, &
+  \nabla\times\vec{B} &= \mu_0\vec{J} + \mu_0\varepsilon_0\frac{\partial\vec{E}}{\partial t}
+  \label{eq:ch13-maxwell}
+\end{align}
+
+\begin{symlist}
+  \vec{E} & 電場，單位 $\si{\newton\per\coulomb}$（$= \si{\volt\per\metre}$）。 \\
+  \vec{B} & 磁場，單位 T。 \\
+  \rho & 電荷密度，單位 $\si{\coulomb\per\metre\cubed}$。 \\
+  \vec{J} & 電流密度，單位 $\si{\ampere\per\metre\squared}$。 \\
+  \varepsilon_0 & 真空電容率，$\approx \SI{8.854e-12}{\coulomb\squared\per\newton\per\metre\squared}$（物理常數）。 \\
+  \mu_0 & 真空磁導率，$\approx \SI{1.257e-6}{\tesla\metre\per\ampere}$（物理常數）。 \\
+  \frac{\partial}{\partial t} & 對時間的偏導數（固定位置時場隨時間的變化率）。 \\
+  \mu_0\varepsilon_0\frac{\partial\vec{E}}{\partial t} & 馬克士威加上的「位移電流」項：變化的電場也會像電流一樣產生磁場。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,
+  box/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=4.2cm, align=center, font=\small, minimum height=1.3cm},
+  lab/.style={font=\small, fill=white, inner sep=2pt, align=center}]
+  \node[box] (i1) at (0,0) {積分形式（整體）\\通量 $\oint_S\vec{F}\cdot\dd\vec{A}$};
+  \node[box, draw=qmred, fill=qmred!6] (d1) at (8,0) {微分形式（局部）\\散度 $\nabla\cdot\vec{F}$};
+  \node[box] (i2) at (0,-2.6) {積分形式（整體）\\環流 $\oint_C\vec{F}\cdot\dd\vec{r}$};
+  \node[box, draw=qmred, fill=qmred!6] (d2) at (8,-2.6) {微分形式（局部）\\旋度 $\nabla\times\vec{F}$};
+  \draw[<->, very thick, qmteal] (i1) -- node[lab, above] {① 高斯散度定理} node[lab, below] {電①、磁②} (d1);
+  \draw[<->, very thick, qmorange] (i2) -- node[lab, above] {② 斯托克斯定理} node[lab, below] {法拉第③、安培④} (d2);
+  \node[font=\small, text=qmgray!70!black, align=center] at (4,-4.2) {③ 左邊對應實驗（量一個面、量一圈）；右邊描述每一點，可推導電磁波};
+\end{tikzpicture}
+\caption{本章的兩大定理是馬克士威方程兩種形式之間的「翻譯機」。① 高斯散度定理把通量（積分形式）和散度（微分形式）連起來，用於表 \ref{tab:ch13-maxwell} 的第①②條；
+② 斯托克斯定理把環流和旋度連起來，用於第③④條；③ 兩種形式說的是同一件事，只是觀點不同。}
+\label{fig:ch13-translate}
+\end{figure}
+
+\subsection{最偉大的預言：光是電磁波}
+
+馬克士威發現，在沒有電荷和電流的真空中（$\rho = 0$，$\vec{J} = \vec{0}$），這組方程允許一種自己維持、向前傳播的電磁場：
+變化的磁場產生電場（③），變化的電場又產生磁場（④），如此交替，一直傳下去。
+
+\begin{mathnote}[（選讀）由馬克士威方程推出波動方程]
+  跳過不影響後文。對 ③ 兩邊取旋度，並使用一條向量恆等式 $\nabla\times(\nabla\times\vec{E}) = \nabla(\nabla\cdot\vec{E}) - \nabla^2\vec{E}$
+  （$\nabla^2\vec{E}$ 表示對 $\vec{E}$ 的每個分量取拉普拉斯；這條恆等式可以逐個分量展開驗證）。
+  真空中 $\nabla\cdot\vec{E} = 0$，所以左邊 $= -\nabla^2\vec{E}$。右邊 $= -\frac{\partial}{\partial t}(\nabla\times\vec{B}) = -\mu_0\varepsilon_0\frac{\partial^2\vec{E}}{\partial t^2}$（用了 ④）。於是
+  \[
+    \nabla^2\vec{E} = \mu_0\varepsilon_0\frac{\partial^2\vec{E}}{\partial t^2}.
+  \]
+  這正是 \S\ref{sec:ch13-identities} 預告的波動方程 $\frac{\partial^2 u}{\partial t^2} = c^2\nabla^2 u$，波速 $c = \frac{1}{\sqrt{\mu_0\varepsilon_0}}$。
+\end{mathnote}
+
+代入兩個在實驗室裡用電容器和線圈量出來的常數：
+\[
+  c = \frac{1}{\sqrt{\mu_0\varepsilon_0}} = \frac{1}{\sqrt{(1.257\times 10^{-6})(8.854\times 10^{-12})}}\ \si{\metre\per\second} \approx \SI{3.00e8}{\metre\per\second}.
+\]
+這正是當時已經測量過的\textbf{光速}！馬克士威因此在 1860 年代提出：\textbf{光就是電磁波}。
+二十多年後（1880 年代後期），德國物理學家赫茲在實驗室中產生並偵測到了電磁波，證實了這個預言。今天的收音機、手機、Wi-Fi、微波爐都建立在這組方程上。
+
+\begin{history}[「神寫下了這些符號嗎？」]
+  馬克士威最初發表的方程共有二十條，用分量寫成，非常繁複。今天這種用 $\nabla\cdot$ 和 $\nabla\times$ 寫成的簡潔四條，
+  是 1880 年代英國的赫維賽德和美國的吉布斯等人發展向量分析之後才整理出來的。
+  換言之，本章學的向量微積分，有一部分正是為了寫出電磁學而發明的。
+\end{history}
+
+\conceptcard{馬克士威方程}{Maxwell's equations}
+{描述電場和磁場如何由電荷、電流產生，以及如何互相產生的四條方程：兩條散度方程（源）和兩條旋度方程（漩渦）。}
+{由方程中的兩個常數算出電磁波速度 $\frac{1}{\sqrt{\mu_0\varepsilon_0}} \approx \SI{3.00e8}{\metre\per\second}$，等於光速。
+ 長直導線（10 A）在 5 cm 處的磁場 $\SI{4.0e-5}{\tesla}$（\S\ref{sec:ch13-stokes}）也是由第④條得出的。}
+{所有電機、電子、通訊技術：發電機（③）、電磁鐵（④）、天線與無線通訊（電磁波）、光纖、MRI 醫學影像。}
+{馬克士威方程像\textbf{電磁世界的四條交通規則}：電荷是「出口」（①）、磁場沒有出口（②）、磁場一變就讓電場打轉（③）、
+ 電流或電場一變就讓磁場打轉（④）。掌握這四條，就能推算整個城市的交通。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}馬克士威方程是向量微積分最輝煌的應用：四條簡潔的方程統一了電、磁和光。
+它也是第一個預言了新現象（電磁波）的場論，為二十世紀的相對論（光速不變）和量子場論鋪路。
+
+\medskip
+\textbf{接近的例子：}手機天線中的電子來回振動（變化的電流），按第④條產生變化的磁場，再按第③條產生變化的電場……電磁波就這樣發射出去。
+
+\textbf{違反的例子：}在原子尺度，光的能量是一份一份的（光子，冊E），馬克士威方程這種「連續的場」的描述需要量子化才完整。
+
+\textbf{科技應用：}工程師用電腦直接求解馬克士威方程（例如有限差分時域法），設計手機天線、雷達、微波電路和光學元件。
+\end{physmeaning}
+
+\begin{simplebox}
+  電磁學的全部基本規律可以寫成四條方程：兩條說「源」（散度），兩條說「漩渦」（旋度）。
+  每一條都有「整體」和「每一點」兩種寫法，高斯定理和斯托克斯定理是兩者之間的翻譯。
+  從這四條方程可以算出：光就是電磁波。
+\end{simplebox}
+
+\begin{think}[常見誤解：「積分形式和微分形式是兩條不同的定律。」]
+  它們是同一條定律的兩種寫法，由高斯定理或斯托克斯定理互相推導。積分形式在有高度對稱性時方便求解，
+  微分形式方便推導（例如電磁波），也適用於每一個點。
+\end{think}
+
+\subsection{（選讀）曲線座標中的梯度與拉普拉斯算符}
+
+這一小節跳過不影響後文，但在冊D、冊E 解球對稱或圓柱對稱的問題時非常有用。
+
+第 10 章說過，選擇和問題對稱性相配的座標系可以大大簡化計算。但在柱座標 $(r, \phi, z)$ 或球座標 $(r, \theta, \phi)$ 中，
+梯度\textbf{不是}簡單地把偏導數排在一起。原因是：$\phi$ 增加 $\dd\phi$ 時，點移動的\textbf{距離}是 $r\,\dd\phi$（不是 $\dd\phi$），
+所以沿 $\hat{\phi}$ 方向「每公尺」的變化率是 $\frac{1}{r}\frac{\partial f}{\partial\phi}$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x={(-0.6cm,-0.3cm)}, y={(1cm,0cm)}, z={(0cm,1cm)}, scale=1.8]
+  \draw[->, qmgray] (0,0,0) -- (2.4,0,0) node[below left, font=\small] {$x$};
+  \draw[->, qmgray] (0,0,0) -- (0,2.4,0) node[right, font=\small] {$y$};
+  \draw[->, qmgray] (0,0,0) -- (0,0,2.1) node[above, font=\small] {$z$};
+  \coordinate (P) at ({1.8*sin(40)*cos(60)},{1.8*sin(40)*sin(60)},{1.8*cos(40)});
+  \coordinate (Pxy) at ({1.8*sin(40)*cos(60)},{1.8*sin(40)*sin(60)},0);
+  \draw[qmblue, thick] (0,0,0) -- (P);
+  \draw[qmgray, dashed] (P) -- (Pxy) -- (0,0,0);
+  \fill (P) circle (0.7pt);
+  \draw[->, very thick, qmred] (P) -- ++({0.6*sin(40)*cos(60)},{0.6*sin(40)*sin(60)},{0.6*cos(40)}) node[above, font=\small] {$\hat{r}$};
+  \draw[->, very thick, qmteal] (P) -- ++({0.6*cos(40)*cos(60)},{0.6*cos(40)*sin(60)},{-0.6*sin(40)}) node[right, font=\small] {$\hat{\theta}$};
+  \draw[->, very thick, qmorange] (P) -- ++({-0.6*sin(60)},{0.6*cos(60)},0) node[right, font=\small] {$\hat{\phi}$};
+  \node[font=\small, text=qmblue] at (0,0.1,0.95) {$\theta$};
+  \node[font=\small, text=qmblue, anchor=west] at ({0.9*sin(40)*cos(60)},{0.9*sin(40)*sin(60)+0.05},{0.9*cos(40)-0.1}) {$r$};
+  \node[font=\small, text=qmgray!70!black] at (0.55,0.25,0) {$\phi$};
+\end{tikzpicture}
+\caption{球座標中一點的三個單位向量：$\hat{r}$（紅，向外）、$\hat{\theta}$（綠，沿經線向南）、$\hat{\phi}$（橙，沿緯線向東）。
+它們互相垂直，但\textbf{方向隨位置改變}。$r$ 是到原點的距離，$\theta$ 是與 $z$ 軸的夾角，$\phi$ 是投影與 $x$ 軸的夾角（第 10 章）。}
+\label{fig:ch13-spherical}
+\end{figure}
+
+\textbf{梯度。}按上面的道理，每個方向的「每公尺變化率」是偏導數除以該方向的長度因子：
+\begin{align}
+  \text{柱座標：}\quad \nabla f &= \frac{\partial f}{\partial r}\hat{r} + \frac{1}{r}\frac{\partial f}{\partial\phi}\hat{\phi} + \frac{\partial f}{\partial z}\hat{z} \label{eq:ch13-gradcyl}\\
+  \text{球座標：}\quad \nabla f &= \frac{\partial f}{\partial r}\hat{r} + \frac{1}{r}\frac{\partial f}{\partial\theta}\hat{\theta} + \frac{1}{r\sin\theta}\frac{\partial f}{\partial\phi}\hat{\phi} \label{eq:ch13-gradsph}
+\end{align}
+
+\begin{symlist}
+  r & 柱座標中是到 $z$ 軸的距離；球座標中是到原點的距離（單位 m）。 \\
+  \phi,\ \theta & 角度（弧度）。 \\
+  \frac{1}{r} & 沿 $\hat{\phi}$（柱）或 $\hat{\theta}$（球）方向，角度改變 $\dd\phi$ 或 $\dd\theta$ 時走的距離是 $r\,\dd\phi$ 或 $r\,\dd\theta$，所以要除以 $r$。 \\
+  \frac{1}{r\sin\theta} & 球座標中沿緯線走的圓半徑是 $r\sin\theta$，角度改變 $\dd\phi$ 時走 $r\sin\theta\,\dd\phi$。 \\
+  \hat{r},\ \hat{\theta},\ \hat{\phi},\ \hat{z} & 各座標方向的單位向量（圖 \ref{fig:ch13-spherical}）。
+\end{symlist}
+
+\textbf{只和 $r$ 有關的函數。}物理中最常見的是球對稱的情況：$f = f(r)$（例如點電荷的電位、原子的基態波函數）。這時
+\begin{equation}
+  \nabla f = \frac{\dd f}{\dd r}\hat{r}, \qquad
+  \nabla^2 f = \frac{1}{r^2}\frac{\dd}{\dd r}\left(r^2\frac{\dd f}{\dd r}\right)
+  \label{eq:ch13-radial}
+\end{equation}
+
+\begin{symlist}
+  f(r) & 只和到原點距離 $r$ 有關的球對稱函數。 \\
+  \frac{\dd f}{\dd r} & 普通導數（因為 $f$ 只有一個變數）。 \\
+  r^2 & 來自球面積 $4\pi r^2$：半徑 $r$ 的球面上的總通量是 $\frac{\dd f}{\dd r}\cdot 4\pi r^2$，散度量度這個通量隨 $r$ 的變化。
+\end{symlist}
+
+\begin{example}[用球座標公式驗證]
+  用式 \eqref{eq:ch13-radial} 計算 (a) $\nabla^2\left(\frac{1}{r}\right)$；(b) $\nabla^2(r^2)$。
+\end{example}
+\begin{solution}
+  (a) $\frac{\dd}{\dd r}\left(\frac{1}{r}\right) = -\frac{1}{r^2}$，$r^2\cdot\left(-\frac{1}{r^2}\right) = -1$，對 $r$ 求導得 0，所以 $\nabla^2\left(\frac{1}{r}\right) = 0$（$r \neq 0$）。
+  這和 \S\ref{sec:ch13-div}、\S\ref{sec:ch13-identities} 用直角座標得到的結果一致，但只用了兩行。
+
+  (b) $\frac{\dd(r^2)}{\dd r} = 2r$，$r^2\cdot 2r = 2r^3$，$\frac{\dd(2r^3)}{\dd r} = 6r^2$，除以 $r^2$ 得 6。
+  檢查：$r^2 = x^2 + y^2 + z^2$，直角座標中 $\nabla^2 = 2 + 2 + 2 = 6$ \ensuremath{\checkmark}。
+\end{solution}
+
+\begin{think}
+  在柱座標中，只和 $r$（到軸的距離）有關的函數的拉普拉斯是 $\nabla^2 f = \frac{1}{r}\frac{\dd}{\dd r}\left(r\frac{\dd f}{\dd r}\right)$。
+  你能仿照上面「$r^2$ 來自球面積」的說法，解釋這裡為什麼是 $r$ 而不是 $r^2$ 嗎？
+  （提示：半徑 $r$、長度 $L$ 的圓柱側面積是 $2\pi rL$。）
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section*{本章小結}
+\addcontentsline{toc}{section}{本章小結}\markright{本章小結}
+% ------------------------------------------------------------
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{5.8cm}@{}}
+\toprule
+節 & 核心概念 & 關鍵式子／規則 \\
+\midrule
+\S16.1 場 & 純量場每點一個數；向量場每點一支箭頭 & $\vec{F} = F_x\hat{x} + F_y\hat{y} + F_z\hat{z}$；$\vec{g} = -\frac{GM}{r^2}\hat{r}$ \\
+\S16.2 梯度 & 指向最陡上坡、垂直等值線；力是位能的負梯度 & $\nabla f$；$D_{\hat{u}}f = \nabla f\cdot\hat{u}$；$\vec{F} = -\nabla U$ \\
+\S16.3 散度 & 每單位體積的淨流出：源（正）與匯（負） & $\nabla\cdot\vec{F} = \partial_x F_x + \partial_y F_y + \partial_z F_z$ \\
+\S16.4 旋度 & 每單位面積的環流：漩渦的轉軸與強度 & $\nabla\times\vec{F}$；槳輪角速度 $= \frac{1}{2}(\nabla\times\vec{v})\cdot\hat{n}$ \\
+\S16.5 線積分 & 沿路徑累加切向分量；保守力與路徑無關 & $\int_C\nabla f\cdot\dd\vec{r} = f(B) - f(A)$ \\
+\S16.6 通量 & 穿過面的垂直分量的總和 & $\Phi = \iint\vec{F}\cdot\hat{n}\,\dd A$；平面 $\Phi = FA\cos\theta$ \\
+\S16.7 高斯定理 & 體積內的源＝邊界上的通量 & $\oint_S\vec{F}\cdot\dd\vec{A} = \iiint_V\nabla\cdot\vec{F}\,\dd V$ \\
+\S16.8 斯托克斯定理 & 面上的旋度＝邊界上的環流 & $\oint_C\vec{F}\cdot\dd\vec{r} = \iint_S(\nabla\times\vec{F})\cdot\dd\vec{A}$ \\
+\S16.9 $\nabla^2$ 與恆等式 & 與鄰居平均比較；梯度無旋、旋度無源 & $\nabla^2 f = \nabla\cdot\nabla f$；$\nabla\times\nabla f = \vec{0}$；$\nabla\cdot\nabla\times\vec{F} = 0$ \\
+\S16.10 馬克士威 & 兩條散度方程＋兩條旋度方程；光是電磁波 & $c = \frac{1}{\sqrt{\mu_0\varepsilon_0}}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{重要公式與常數}
+\addcontentsline{toc}{section}{重要公式與常數}\markright{重要公式與常數}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.1}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+名稱 & 公式／數值 & 備註 \\
+\midrule
+$\nabla$ 算符 & $\hat{x}\frac{\partial}{\partial x} + \hat{y}\frac{\partial}{\partial y} + \hat{z}\frac{\partial}{\partial z}$ & 式 \eqref{eq:ch13-nabla} \\
+連續方程 & $\frac{\partial\rho}{\partial t} + \nabla\cdot(\rho\vec{v}) = 0$ & 守恆定律的局部形式 \\
+平方反比場 & $\nabla\cdot\frac{\hat{r}}{r^2} = 0$（$r \neq 0$），$\oint\frac{\hat{r}}{r^2}\cdot\dd\vec{A} = 4\pi$ & 源集中在原點 \\
+高斯定律 & $\oint\vec{E}\cdot\dd\vec{A} = \frac{Q_{\text{內}}}{\varepsilon_0}$，$\nabla\cdot\vec{E} = \frac{\rho}{\varepsilon_0}$ & 冊D \\
+安培定律 & $\oint\vec{B}\cdot\dd\vec{r} = \mu_0 I$，$\nabla\times\vec{B} = \mu_0\vec{J}$ & 直導線 $B = \frac{\mu_0 I}{2\pi r}$ \\
+泊松方程 & $\nabla^2 V = -\frac{\rho}{\varepsilon_0}$ & 無電荷時為拉普拉斯方程 \\
+球對稱拉普拉斯 & $\nabla^2 f(r) = \frac{1}{r^2}\frac{\dd}{\dd r}\left(r^2\frac{\dd f}{\dd r}\right)$ & 選讀 \\
+\midrule
+萬有引力常數 $G$ & $\SI{6.674e-11}{\newton\metre\squared\per\kilo\gram\squared}$ & 地球 $GM \approx \SI{3.986e14}{\metre\cubed\per\second\squared}$ \\
+庫侖常數 $k$ & $\frac{1}{4\pi\varepsilon_0} \approx \SI{8.99e9}{\newton\metre\squared\per\coulomb\squared}$ & \\
+真空電容率 $\varepsilon_0$ & $\SI{8.854e-12}{\coulomb\squared\per\newton\per\metre\squared}$ & \\
+真空磁導率 $\mu_0$ & $\approx 4\pi\times 10^{-7} \approx \SI{1.257e-6}{\tesla\metre\per\ampere}$ & \\
+光速 $c$ & $\frac{1}{\sqrt{\mu_0\varepsilon_0}} \approx \SI{3.00e8}{\metre\per\second}$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{中英關鍵字}
+\addcontentsline{toc}{section}{中英關鍵字}\markright{中英關鍵字}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l @{\qquad} l l@{}}
+\toprule
+中文 & English & 中文 & English \\
+\midrule
+場 & field & 線積分 & line integral \\
+純量場 & scalar field & 參數式 & parametrization \\
+向量場 & vector field & 保守力 & conservative force \\
+等值線 & level curves & 機械能守恆 & energy conservation \\
+箭頭圖 & arrow (quiver) plot & 面積向量 & area vector \\
+場線 & field lines & 單位法向量 & unit normal vector \\
+梯度 & gradient & 通量 & flux \\
+方向導數 & directional derivative & 高斯散度定理 & divergence theorem \\
+向量微分算符 & del (nabla) operator & 高斯定律 & Gauss's law \\
+算符 & operator & 斯托克斯定理 & Stokes' theorem \\
+位能 & potential energy & 格林定理 & Green's theorem \\
+源／匯 & source; sink & 安培定律 & Ampère's law \\
+散度 & divergence & 拉普拉斯算符 & Laplacian \\
+無散場 & divergence-free field & 泊松方程 & Poisson's equation \\
+連續方程 & continuity equation & 拉普拉斯方程 & Laplace's equation \\
+環流 & circulation & 調和函數 & harmonic function \\
+旋度 & curl & 恩肖定理 & Earnshaw's theorem \\
+渦度 & vorticity & 向量位 & vector potential \\
+無旋渦流 & irrotational vortex & 馬克士威方程 & Maxwell's equations \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題}
+\addcontentsline{toc}{section}{習題}\markright{習題}
+% ------------------------------------------------------------
+
+\textbf{基礎題}
+\begin{enumerate}[label=\textbf{16.\arabic*}]
+  \item 求 $f(x,y,z) = x^2y + yz^3$ 在點 $(1,2,1)$ 的梯度，以及 $f$ 在該點的最大變化率。
+  \item $f(x,y) = xy$。求 $f$ 在 $(2,3)$ 沿方向 $(3,4)$ 的方向導數。（記得先把方向化成單位向量。）
+  \item 求 $\vec{F} = (xy,\ yz,\ zx)$ 的散度，以及它在 $(1,1,1)$ 的值。該點是源還是匯？
+  \item 求 $\vec{F} = (yz^2,\ xz^2,\ 2xyz)$ 的旋度。它是保守場嗎？如果是，找出一個 $f$ 使 $\nabla f = \vec{F}$。
+  \item 計算 $\nabla^2 f$，並判斷哪些是調和函數：(a) $f = x^2 + y^2 - 2z^2$；(b) $f = x^3 - 3xy^2$；(c) $f = x^2 + y^2 + z^2$。
+\end{enumerate}
+
+\textbf{進階題}
+\begin{enumerate}[label=\textbf{16.\arabic*}, resume]
+  \item $\vec{F} = (x^2,\ xy)$。計算由 $(0,0)$ 到 $(1,1)$ 的線積分：(a) 沿直線 $y = x$；(b) 先沿 $x$ 軸到 $(1,0)$ 再向上。結果相同嗎？用旋度解釋。
+  \item 力 $\vec{F} = (2x, 2y, 2z)$（單位 N，座標單位 m）。求物體由 $(1,0,0)$ 移到 $(0,2,2)$ 時力所做的功。
+  \item 用高斯散度定理求 $\vec{F} = (0, 0, z)$ 穿過半徑 $R$ 的球面（向外）的通量。
+  \item 驗證斯托克斯定理：$\vec{F} = (-y^3,\ x^3,\ 0)$，$C$ 是 $xy$ 平面上半徑 $R$ 的圓（逆時針），$S$ 是它圍住的圓盤。
+        （提示：右邊用第 10 章的極座標，$\dd A = r\,\dd r\,\dd\theta$；左邊需要 $\int_0^{2\pi}(\sin^4 t + \cos^4 t)\,\dd t = \frac{3\pi}{2}$。）
+  \item 證明乘積法則 $\nabla\cdot(f\vec{F}) = \nabla f\cdot\vec{F} + f\,\nabla\cdot\vec{F}$。（提示：只看 $x$ 分量對應的那一項，用普通的積法則。）
+\end{enumerate}
+
+\textbf{物理應用題}
+\begin{enumerate}[label=\textbf{16.\arabic*}, resume]
+  \item 一塊銅（熱導率 $\kappa = \SI{400}{\watt\per\metre\per\kelvin}$）內的溫度是 $T = 20 + 5x - 3y$（°C，$x$、$y$ 以 m 為單位）。
+        由傅立葉定律 $\vec{q} = -\kappa\nabla T$，求熱流密度 $\vec{q}$ 和它的大小。熱朝哪個方向流？
+  \item 一個 $\SI{5}{\micro\coulomb}$ 的點電荷放在邊長 10 cm 的立方體中心。求穿過整個立方體表面的電通量，以及穿過其中一個面的電通量。
+  \item 一條長直導線載有 $\SI{20}{\ampere}$ 的電流。用安培定律求距導線 2 cm 處的磁場。
+  \item 水在半徑 2 cm 的水管中以 $\SI{1.5}{\metre\per\second}$ 流動，水管收窄到半徑 1 cm。用「水流無散」（通量守恆）求窄管中的流速和每秒的流量（公升）。
+  \item 假設地球密度均勻，沿直徑挖一條穿過地心的隧道。由 \S\ref{sec:ch13-gauss} 的結果 $g(r) = g\frac{r}{R}$，
+        證明掉進隧道的物體做簡諧運動，並求它由一端到另一端再回來所需的時間（取 $R = \SI{6.371e6}{\metre}$，$g = \SI{9.8}{\metre\per\second\squared}$）。
+\end{enumerate}
+
+\textbf{思考題}
+\begin{enumerate}[label=\textbf{16.\arabic*}, resume]
+  \item 為什麼磁場線永遠沒有起點和終點（要麼形成封閉迴圈，要麼延伸到無限遠）？用散度和高斯定理解釋。
+  \item 某同學說：「在一個區域內 $\nabla\times\vec{v} = \vec{0}$，所以那裡的水一定不會繞圈流動。」用浴缸排水孔的例子反駁他。
+  \item 一個密閉房間內沒有暖氣也沒有冷氣，牆壁保持在不同的溫度。長時間後，房間中央可能是全屋最熱的地方嗎？用拉普拉斯方程解釋。
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題詳解}
+\addcontentsline{toc}{section}{習題詳解}\markright{習題詳解}
+% ------------------------------------------------------------
+
+\begin{solbox}{16.1}{梯度與最大變化率}
+\textbf{題目：}求 $f(x,y,z) = x^2y + yz^3$ 在點 $(1,2,1)$ 的梯度，以及 $f$ 在該點的最大變化率。
+\sollabel{思路}考的是梯度的定義（式 \eqref{eq:ch13-grad}）：$\nabla f = \left(\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}, \frac{\partial f}{\partial z}\right)$。
+梯度指向 $f$ 增加得最快的方向，它的\textbf{長度} $|\nabla f|$ 就是沿那個方向每走一單位長度 $f$ 增加多少，也就是「最大變化率」。
+求偏導數時，把其他變數當作常數。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 對 $x$ 偏微分（$y$、$z$ 當常數）：$x^2y$ 變成 $2xy$；$yz^3$ 不含 $x$，導數是 0。所以 $\frac{\partial f}{\partial x} = 2xy$。
+  \item 對 $y$ 偏微分：$x^2y$ 變成 $x^2$；$yz^3$ 變成 $z^3$。所以 $\frac{\partial f}{\partial y} = x^2 + z^3$。
+  \item 對 $z$ 偏微分：$x^2y$ 不含 $z$，導數是 0；$yz^3$ 變成 $3yz^2$。所以 $\frac{\partial f}{\partial z} = 3yz^2$。
+  \item 代入 $(x,y,z) = (1,2,1)$：$2\cdot 1\cdot 2 = 4$，$1 + 1 = 2$，$3\cdot 2\cdot 1 = 6$。所以 $\nabla f(1,2,1) = (4, 2, 6)$。
+  \item 最大變化率是梯度的長度：$|\nabla f| = \sqrt{4^2 + 2^2 + 6^2} = \sqrt{56} = 2\sqrt{14} \approx 7.48$。
+\end{enumerate}
+\sollabel{答案}$\nabla f(1,2,1) = (4, 2, 6)$；最大變化率 $\sqrt{56} \approx 7.48$（每單位長度），沿方向 $\frac{(4,2,6)}{\sqrt{56}}$ 達到。
+\sollabel{檢查與意義}由方向導數公式 $D_{\hat{u}}f = \nabla f\cdot\hat{u} = |\nabla f|\cos\theta$，當 $\hat{u}$ 與梯度同向（$\theta = 0$）時最大，正好是 $|\nabla f|$；
+其他方向都有 $\cos\theta < 1$，變化得較慢。python 用數值微分驗算，得到 $(4.000, 2.000, 6.000)$ 和 $7.483$ \ensuremath{\checkmark}。
+如果 $f$ 是溫度（°C，座標以 m 為單位），這表示在這一點最多每公尺升高約 $\SI{7.5}{\celsius}$，而且只有一個方向能做到。
+\sollabel{常見錯誤}(1) 對 $y$ 偏微分時漏掉 $yz^3$ 這一項，只寫 $x^2$；(2) 把「最大變化率」寫成分量之和 $4 + 2 + 6 = 12$——變化率是向量的\textbf{長度}，要用畢氏定理。
+\end{solbox}
+
+\begin{solbox}{16.2}{方向導數}
+\textbf{題目：}$f(x,y) = xy$。求 $f$ 在 $(2,3)$ 沿方向 $(3,4)$ 的方向導數。
+\sollabel{思路}方向導數 $D_{\hat{u}}f = \nabla f\cdot\hat{u}$（式 \eqref{eq:ch13-dirderiv}）量度「沿某方向每走一單位長度，$f$ 變多少」。
+公式裡的 $\hat{u}$ 必須是\textbf{單位向量}，否則答案會被方向向量的長度放大。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 梯度：$\frac{\partial(xy)}{\partial x} = y$，$\frac{\partial(xy)}{\partial y} = x$，所以 $\nabla f = (y, x)$。在 $(2,3)$：$\nabla f = (3, 2)$（注意第一個分量是 $y = 3$）。
+  \item 歸一化方向：$|(3,4)| = \sqrt{9 + 16} = 5$，所以 $\hat{u} = \left(\frac{3}{5}, \frac{4}{5}\right)$。
+  \item 點積：$D_{\hat{u}}f = 3\cdot\frac{3}{5} + 2\cdot\frac{4}{5} = \frac{9}{5} + \frac{8}{5} = \frac{17}{5}$。
+\end{enumerate}
+\sollabel{答案}$D_{\hat{u}}f = \frac{17}{5} = 3.4$。
+\sollabel{檢查與意義}直接沿直線走：$f\!\left(2 + \frac{3}{5}s,\ 3 + \frac{4}{5}s\right) = 6 + \frac{17}{5}s + \frac{12}{25}s^2$，
+對 $s$ 微分再令 $s = 0$，得 $\frac{17}{5}$ \ensuremath{\checkmark}。
+另外 $|\nabla f| = \sqrt{13} \approx 3.61$，方向導數不能超過它；$3.4$ 很接近上限，因為 $(3,4)$ 和梯度 $(3,2)$ 的夾角只有約 $19^\circ$。
+\sollabel{常見錯誤}(1) 沒有歸一化，直接用 $(3,4)$ 算出 $17$，大了 5 倍；(2) 把梯度 $(y, x)$ 誤代成 $(2, 3)$。
+\end{solbox}
+
+\begin{solbox}{16.3}{散度：源還是匯}
+\textbf{題目：}求 $\vec{F} = (xy,\ yz,\ zx)$ 的散度，以及它在 $(1,1,1)$ 的值。該點是源還是匯？
+\sollabel{思路}散度 $\nabla\cdot\vec{F} = \frac{\partial F_x}{\partial x} + \frac{\partial F_y}{\partial y} + \frac{\partial F_z}{\partial z}$（式 \eqref{eq:ch13-div}）
+量度每單位體積的「淨流出」：正數是源（流出多於流入），負數是匯。每個分量只對\textbf{自己對應的}變數微分。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item $\frac{\partial(xy)}{\partial x} = y$；$\frac{\partial(yz)}{\partial y} = z$；$\frac{\partial(zx)}{\partial z} = x$。
+  \item 相加：$\nabla\cdot\vec{F} = x + y + z$（一個純量）。
+  \item 代入 $(1,1,1)$：$1 + 1 + 1 = 3 > 0$。
+\end{enumerate}
+\sollabel{答案}$\nabla\cdot\vec{F} = x + y + z$；在 $(1,1,1)$ 等於 3，是\textbf{源}。
+\sollabel{檢查與意義}用一個以 $(1,1,1)$ 為中心、邊長 $\varepsilon$ 的小立方體檢查：在 $x$ 方向，右面的 $F_x = xy$ 比左面大約 $y\,\varepsilon = \varepsilon$，
+乘上面積 $\varepsilon^2$，淨流出約 $\varepsilon^3$；$y$、$z$ 方向同理，合共約 $3\varepsilon^3$，除以體積 $\varepsilon^3$ 正好是 3 \ensuremath{\checkmark}。
+注意散度是\textbf{逐點}的性質：同一個場在 $x + y + z < 0$ 的區域（例如 $(-1,-1,-1)$）就是匯。
+\sollabel{常見錯誤}(1) 對錯變數微分，例如計算 $\frac{\partial(xy)}{\partial y} = x$；(2) 把散度寫成向量 $(y, z, x)$——散度一定是純量。
+\end{solbox}
+
+\begin{solbox}{16.4}{旋度與勢函數}
+\textbf{題目：}求 $\vec{F} = (yz^2,\ xz^2,\ 2xyz)$ 的旋度。它是保守場嗎？如果是，找出一個 $f$ 使 $\nabla f = \vec{F}$。
+\sollabel{思路}用旋度公式（式 \eqref{eq:ch13-curl}）逐個分量計算。若旋度處處為零，而且場在整個空間（沒有「洞」）都有定義，它就是保守場，
+可以寫成某個 $f$ 的梯度。找 $f$ 的方法是「逐個分量積分，再用其他分量決定積分常數」。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item $x$ 分量：$\frac{\partial F_z}{\partial y} - \frac{\partial F_y}{\partial z} = \frac{\partial(2xyz)}{\partial y} - \frac{\partial(xz^2)}{\partial z} = 2xz - 2xz = 0$。
+  \item $y$ 分量：$\frac{\partial F_x}{\partial z} - \frac{\partial F_z}{\partial x} = \frac{\partial(yz^2)}{\partial z} - \frac{\partial(2xyz)}{\partial x} = 2yz - 2yz = 0$。
+  \item $z$ 分量：$\frac{\partial F_y}{\partial x} - \frac{\partial F_x}{\partial y} = \frac{\partial(xz^2)}{\partial x} - \frac{\partial(yz^2)}{\partial y} = z^2 - z^2 = 0$。
+  \item 所以 $\nabla\times\vec{F} = \vec{0}$；$\vec{F}$ 在全空間有定義，是保守場。
+  \item 找 $f$：由 $\frac{\partial f}{\partial x} = yz^2$，對 $x$ 積分得 $f = xyz^2 + g(y,z)$（「常數」可以是 $y$、$z$ 的函數）。
+  \item 對 $y$ 偏微分：$xz^2 + \frac{\partial g}{\partial y}$ 必須等於 $F_y = xz^2$，所以 $\frac{\partial g}{\partial y} = 0$，$g = h(z)$。
+  \item 對 $z$ 偏微分：$2xyz + h'(z)$ 必須等於 $F_z = 2xyz$，所以 $h'(z) = 0$，$h$ 是常數。
+\end{enumerate}
+\sollabel{答案}$\nabla\times\vec{F} = \vec{0}$，是保守場；$f = xyz^2$（可加任意常數）。
+\sollabel{檢查與意義}$\nabla(xyz^2) = (yz^2,\ xz^2,\ 2xyz)$ \ensuremath{\checkmark}（python 在隨機點數值驗算，差值小於 $10^{-10}$）。
+有了 $f$，任何線積分都只需代端點：例如由 $(0,0,0)$ 到 $(1,1,1)$，$\int\vec{F}\cdot\dd\vec{r} = f(1,1,1) - f(0,0,0) = 1$，不用管路徑。
+\sollabel{常見錯誤}(1) 旋度分量的次序或正負號弄錯（$y$ 分量是 $\frac{\partial F_x}{\partial z} - \frac{\partial F_z}{\partial x}$，不是反過來）；
+(2) 把三個分量各自積分再相加，得到 $3xyz^2$——同一項被重複計算了三次。
+\end{solbox}
+
+\begin{solbox}{16.5}{拉普拉斯算符與調和函數}
+\textbf{題目：}計算 $\nabla^2 f$，並判斷哪些是調和函數：(a) $f = x^2 + y^2 - 2z^2$；(b) $f = x^3 - 3xy^2$；(c) $f = x^2 + y^2 + z^2$。
+\sollabel{思路}$\nabla^2 f = \frac{\partial^2 f}{\partial x^2} + \frac{\partial^2 f}{\partial y^2} + \frac{\partial^2 f}{\partial z^2}$（式 \eqref{eq:ch13-laplacian}）。
+處處 $\nabla^2 f = 0$ 的函數稱為調和函數，它在每一點都等於周圍的平均。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item (a) $\frac{\partial^2}{\partial x^2}(x^2) = 2$，$\frac{\partial^2}{\partial y^2}(y^2) = 2$，$\frac{\partial^2}{\partial z^2}(-2z^2) = -4$。和：$2 + 2 - 4 = 0$。
+  \item (b) $\frac{\partial f}{\partial x} = 3x^2 - 3y^2$，$\frac{\partial^2 f}{\partial x^2} = 6x$；$\frac{\partial f}{\partial y} = -6xy$，$\frac{\partial^2 f}{\partial y^2} = -6x$；不含 $z$，第三項為 0。和：$6x - 6x = 0$。
+  \item (c) 三項各是 2，和為 6。
+\end{enumerate}
+\sollabel{答案}(a) $\nabla^2 f = 0$，調和；(b) $\nabla^2 f = 0$，調和；(c) $\nabla^2 f = 6 \ne 0$，不是調和函數。
+\sollabel{檢查與意義}python 數值計算三個拉普拉斯，得 $0$、$0$、$6$ \ensuremath{\checkmark}。
+(c) 是 $r^2$，在原點有一個「坑」（極小值），每點都比周圍平均小，所以 $\nabla^2 f > 0$。
+(a) 在原點是鞍點：沿 $x$、$y$ 上升、沿 $z$ 下降，升降剛好抵消——調和函數沒有真正的坑或丘，只有鞍。
+(b) 是 $(x + iy)^3$ 的實部（第 11 章的複數）；任何「好的」複數函數的實部都是二維調和函數，這是用複數解靜電問題的基礎。
+\sollabel{常見錯誤}(1) (b) 中忘了 $-3xy^2$ 對 $y$ 二次微分得 $-6x$；(2) 以為 $\nabla^2 f = 0$ 要求 $f$ 本身是零或常數。
+\end{solbox}
+
+\begin{solbox}{16.6}{線積分與路徑}
+\textbf{題目：}$\vec{F} = (x^2,\ xy)$。計算由 $(0,0)$ 到 $(1,1)$ 的線積分：(a) 沿直線 $y = x$；(b) 先沿 $x$ 軸到 $(1,0)$ 再向上。結果相同嗎？用旋度解釋。
+\sollabel{思路}把路徑參數化 $\vec{r}(t)$，代入 $\int_C\vec{F}\cdot\dd\vec{r} = \int\vec{F}(\vec{r}(t))\cdot\frac{\dd\vec{r}}{\dd t}\,\dd t$（式 \eqref{eq:ch13-param}）。
+只有旋度為零的場，線積分才與路徑無關。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item (a) $\vec{r} = (t, t)$，$0 \le t \le 1$，$\frac{\dd\vec{r}}{\dd t} = (1, 1)$。在路徑上 $\vec{F} = (t^2,\ t\cdot t) = (t^2, t^2)$。
+        點積 $t^2 + t^2 = 2t^2$，積分 $\int_0^1 2t^2\,\dd t = \frac{2}{3}$。
+  \item (b) 第一段 $\vec{r} = (t, 0)$，$\frac{\dd\vec{r}}{\dd t} = (1, 0)$，$\vec{F} = (t^2, 0)$，點積 $t^2$，積分 $\frac{1}{3}$。
+  \item 第二段 $\vec{r} = (1, t)$（$x$ 固定為 1），$\frac{\dd\vec{r}}{\dd t} = (0, 1)$，$\vec{F} = (1, t)$，點積 $t$，積分 $\frac{1}{2}$。
+  \item 合共 $\frac{1}{3} + \frac{1}{2} = \frac{5}{6}$。
+  \item 旋度（只有 $z$ 分量）：$\frac{\partial(xy)}{\partial x} - \frac{\partial(x^2)}{\partial y} = y - 0 = y \ne 0$。
+\end{enumerate}
+\sollabel{答案}(a) $\frac{2}{3}$；(b) $\frac{5}{6}$。結果不同，因為 $\nabla\times\vec{F} = (0, 0, y) \ne \vec{0}$，$\vec{F}$ 不是保守場。
+\sollabel{檢查與意義}用斯托克斯定理驗算差值：走 (b) 去、沿 (a) 回，是逆時針繞三角形 $0 \le y \le x \le 1$ 一圈，
+環流應等於 $\iint y\,\dd A = \int_0^1\int_0^x y\,\dd y\,\dd x = \int_0^1\frac{x^2}{2}\,\dd x = \frac{1}{6}$；
+而 $\frac{5}{6} - \frac{2}{3} = \frac{1}{6}$ \ensuremath{\checkmark}（python 數值積分亦同）。如果 $\vec{F}$ 是一個力，走不同路線做的功不同，就不能為它定義位能。
+\sollabel{常見錯誤}(1) 第二段把 $x$ 也寫成 $t$——那一段 $x$ 固定是 1；(2) 沒有先檢查旋度，就直接套「$f(\text{終}) - f(\text{始})$」，但這個場根本沒有勢函數。
+\end{solbox}
+
+\begin{solbox}{16.7}{保守力做的功}
+\textbf{題目：}力 $\vec{F} = (2x, 2y, 2z)$（單位 N，座標單位 m）。求物體由 $(1,0,0)$ 移到 $(0,2,2)$ 時力所做的功。
+\sollabel{思路}先認出 $\vec{F}$ 是某個函數的梯度；若是，就用梯度的基本定理（式 \eqref{eq:ch13-ftc}）：功 $=$ 終點值 $-$ 起點值，與路徑無關。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 猜 $f = x^2 + y^2 + z^2$：$\nabla f = (2x, 2y, 2z) = \vec{F}$ \ensuremath{\checkmark}。所以 $\vec{F}$ 是保守力。$f$ 的單位是 $\si{\newton\metre} = \si{\joule}$。
+  \item $f(0,2,2) = 0 + 4 + 4 = 8$；$f(1,0,0) = 1$。
+  \item $W = f(0,2,2) - f(1,0,0) = 8 - 1 = \SI{7}{\joule}$。
+  \item 用直線路徑驗算：$\vec{r} = (1 - t,\ 2t,\ 2t)$，$\frac{\dd\vec{r}}{\dd t} = (-1, 2, 2)$，
+        $\vec{F}\cdot\frac{\dd\vec{r}}{\dd t} = -2(1 - t) + 8t + 8t = -2 + 18t$，$\int_0^1(-2 + 18t)\,\dd t = -2 + 9 = 7$ \ensuremath{\checkmark}。
+\end{enumerate}
+\sollabel{答案}$W = \SI{7}{\joule}$，沿任何路徑都一樣。
+\sollabel{檢查與意義}這個力由原點向外指，越遠越大；物體由距原點 $\SI{1}{\metre}$ 移到 $\sqrt{8} \approx \SI{2.83}{\metre}$，整體是順著力的方向往外走，所以功是正的 \ensuremath{\checkmark}。
+python 另沿四分之一圓弧路徑數值積分，也得 $7.000$。對應的位能是 $U = -f$，位能減少 $\SI{7}{\joule}$，動能就增加 $\SI{7}{\joule}$。
+\sollabel{常見錯誤}(1) 當作常力，用起點的力乘位移：$(2,0,0)\cdot(-1,2,2) = -2$——力沿路徑一直在變，不能這樣做；
+(2) 把 $f$ 當作位能，寫成 $W = U(\text{終}) - U(\text{始})$，符號就反了（正確是 $W = -\Delta U = \Delta f$）。
+\end{solbox}
+
+\begin{solbox}{16.8}{用散度定理求通量}
+\textbf{題目：}用高斯散度定理求 $\vec{F} = (0, 0, z)$ 穿過半徑 $R$ 的球面（向外）的通量。
+\sollabel{思路}直接算曲面積分要把球面參數化，很麻煩；高斯散度定理（式 \eqref{eq:ch13-gauss}）把它換成散度的體積分。這裡散度是常數，體積分就是「常數 × 體積」。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item $\nabla\cdot\vec{F} = \frac{\partial 0}{\partial x} + \frac{\partial 0}{\partial y} + \frac{\partial z}{\partial z} = 1$。
+  \item $\oint_S\vec{F}\cdot\dd\vec{A} = \iiint_V 1\,\dd V = V_{\text{球}} = \frac{4}{3}\pi R^3$。
+  \item 直接驗算（球座標）：球面上法向量 $\hat{n} = \frac{\vec{r}}{R}$，$\vec{F}\cdot\hat{n} = \frac{z^2}{R} = R\cos^2\theta$，$\dd A = R^2\sin\theta\,\dd\theta\,\dd\phi$：
+        \[
+          \int_0^{2\pi}\!\!\int_0^{\pi} R^3\cos^2\theta\sin\theta\,\dd\theta\,\dd\phi = 2\pi R^3\cdot\frac{2}{3} = \frac{4}{3}\pi R^3 .
+        \]
+\end{enumerate}
+\sollabel{答案}通量 $= \frac{4}{3}\pi R^3$（正好是球的體積）。
+\sollabel{檢查與意義}兩種方法一致，python 取 $R = 1.7$ 數值積分得 $20.580$，與 $\frac{4}{3}\pi(1.7)^3$ 相同 \ensuremath{\checkmark}。
+上半球 $z > 0$，場向上、向外；下半球 $z < 0$，場向下，也是向外——兩半都流出，所以通量是正的。
+散度處處為 1，好像每立方公尺每秒都均勻「產生」一份流體，總產量自然等於體積。
+\sollabel{常見錯誤}(1) 以為上下半球的 $z$ 一正一負，通量互相抵消得 0（其實下半球 $z < 0$、法向量的 $z$ 分量也 $< 0$，乘積仍是正）；(2) 誤用表面積 $4\pi R^2$。
+\end{solbox}
+
+\begin{solbox}{16.9}{驗證斯托克斯定理}
+\textbf{題目：}驗證斯托克斯定理：$\vec{F} = (-y^3,\ x^3,\ 0)$，$C$ 是 $xy$ 平面上半徑 $R$ 的圓（逆時針），$S$ 是它圍住的圓盤。
+\sollabel{思路}斯托克斯定理（式 \eqref{eq:ch13-stokes}）說 $\oint_C\vec{F}\cdot\dd\vec{r} = \iint_S(\nabla\times\vec{F})\cdot\dd\vec{A}$。兩邊分別算，看是否相等。
+右邊用極座標（第 10 章），左邊把圓參數化。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 旋度：$x$、$y$ 分量都含 $\frac{\partial}{\partial z}$ 或 $F_z = 0$，都是 0；$z$ 分量 $= \frac{\partial(x^3)}{\partial x} - \frac{\partial(-y^3)}{\partial y} = 3x^2 + 3y^2 = 3r^2$。
+  \item 右邊：逆時針對應法向量 $\hat{z}$，$\dd A = r\,\dd r\,\dd\theta$：
+        $\int_0^{2\pi}\!\int_0^{R}3r^2\cdot r\,\dd r\,\dd\theta = 2\pi\cdot\frac{3R^4}{4} = \frac{3\pi R^4}{2}$。
+  \item 左邊：$\vec{r}(t) = (R\cos t, R\sin t, 0)$，$\frac{\dd\vec{r}}{\dd t} = (-R\sin t, R\cos t, 0)$；在圓上 $\vec{F} = (-R^3\sin^3 t,\ R^3\cos^3 t,\ 0)$。
+        點積 $= R^4\sin^4 t + R^4\cos^4 t$。
+  \item 證明提示中的積分：$\sin^4 t + \cos^4 t = (\sin^2 t + \cos^2 t)^2 - 2\sin^2 t\cos^2 t = 1 - \frac{1}{2}\sin^2 2t$，
+        而 $\sin^2 2t$ 在 $[0, 2\pi]$ 上的平均是 $\frac{1}{2}$，所以 $\int_0^{2\pi} = 2\pi - \frac{1}{2}\cdot\pi = \frac{3\pi}{2}$。
+  \item 左邊 $= R^4\cdot\frac{3\pi}{2} = \frac{3\pi R^4}{2}$。
+\end{enumerate}
+\sollabel{答案}兩邊都等於 $\frac{3\pi R^4}{2}$，斯托克斯定理成立。
+\sollabel{檢查與意義}python 取 $R = 1.7$ 兩邊數值積分都得 $39.358$ \ensuremath{\checkmark}。量綱：$\vec{F} \propto R^3$，再乘路徑長度 $\propto R$，得 $R^4$ \ensuremath{\checkmark}。
+旋度 $3r^2$ 越向外越大，所以環流主要由外圈貢獻；斯托克斯定理說「邊界上的總旋轉」等於「內部所有小旋渦之和」。
+\sollabel{常見錯誤}(1) 忘了極座標面積元中的 $r$，得 $2\pi R^3$（連量綱都不對）；(2) $\frac{\dd\vec{r}}{\dd t}$ 的 $-R\sin t$ 漏了負號，使兩項變成相減。
+\end{solbox}
+
+\begin{solbox}{16.10}{散度的乘積法則}
+\textbf{題目：}證明 $\nabla\cdot(f\vec{F}) = \nabla f\cdot\vec{F} + f\,\nabla\cdot\vec{F}$。
+\sollabel{思路}把散度按定義逐項寫開。每一項都是「兩個函數相乘再對一個變數偏微分」；偏微分時其他變數當常數，所以單變數的積法則照樣適用。最後重新分組。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 設 $\vec{F} = (F_x, F_y, F_z)$，則 $f\vec{F} = (fF_x,\ fF_y,\ fF_z)$。
+  \item 由散度定義：$\nabla\cdot(f\vec{F}) = \frac{\partial(fF_x)}{\partial x} + \frac{\partial(fF_y)}{\partial y} + \frac{\partial(fF_z)}{\partial z}$。
+  \item 對第一項用積法則：$\frac{\partial(fF_x)}{\partial x} = \frac{\partial f}{\partial x}F_x + f\frac{\partial F_x}{\partial x}$。第二、三項同理。
+  \item 把「$f$ 的導數 × $F$ 的分量」放在一起，把「$f$ × $F$ 的導數」放在一起：
+        \[
+          \nabla\cdot(f\vec{F}) = \underbrace{\left(\frac{\partial f}{\partial x}F_x + \frac{\partial f}{\partial y}F_y + \frac{\partial f}{\partial z}F_z\right)}_{\nabla f\cdot\vec{F}}
+          + f\underbrace{\left(\frac{\partial F_x}{\partial x} + \frac{\partial F_y}{\partial y} + \frac{\partial F_z}{\partial z}\right)}_{\nabla\cdot\vec{F}} .
+        \]
+\end{enumerate}
+\sollabel{答案}得證：$\nabla\cdot(f\vec{F}) = \nabla f\cdot\vec{F} + f\,\nabla\cdot\vec{F}$。
+\sollabel{檢查與意義}例子：$f = x$，$\vec{F} = (x, 0, 0)$。左邊 $\nabla\cdot(x^2, 0, 0) = 2x$；右邊 $(1,0,0)\cdot(x,0,0) + x\cdot 1 = 2x$ \ensuremath{\checkmark}。
+物理例子是連續方程（式 \eqref{eq:ch13-continuity}）中的 $\nabla\cdot(\rho\vec{v}) = \nabla\rho\cdot\vec{v} + \rho\,\nabla\cdot\vec{v}$：
+質量流出有兩個來源——流體流向密度不同的地方（第一項），以及流體本身在膨脹（第二項）。
+\sollabel{常見錯誤}(1) 把 $f$ 當常數，只寫 $f\,\nabla\cdot\vec{F}$，漏了第一項；(2) 寫成 $\nabla f\,(\nabla\cdot\vec{F})$——那是向量乘純量，類型都不對。
+\end{solbox}
+
+\begin{solbox}{16.11}{銅塊中的熱流}
+\textbf{題目：}一塊銅（$\kappa = \SI{400}{\watt\per\metre\per\kelvin}$）內的溫度是 $T = 20 + 5x - 3y$（°C，$x$、$y$ 以 m 為單位）。
+由傅立葉定律 $\vec{q} = -\kappa\nabla T$，求熱流密度 $\vec{q}$ 和它的大小。熱朝哪個方向流？
+\sollabel{思路}先求溫度梯度，再乘 $-\kappa$。負號表示熱沿溫度\textbf{下降}最快的方向流。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item $\frac{\partial T}{\partial x} = \SI{5}{\celsius\per\metre}$，$\frac{\partial T}{\partial y} = \SI{-3}{\celsius\per\metre}$，$\frac{\partial T}{\partial z} = 0$。
+        溫差 $\SI{1}{\celsius}$ 等於溫差 $\SI{1}{\kelvin}$，所以 $\nabla T = (5, -3, 0)\ \si{\kelvin\per\metre}$。
+  \item $\vec{q} = -400\times(5, -3, 0) = (-2000,\ 1200,\ 0)\ \si{\watt\per\metre\squared}$。
+        單位：$\si{\watt\per\metre\per\kelvin}\times\si{\kelvin\per\metre} = \si{\watt\per\metre\squared}$ \ensuremath{\checkmark}。
+  \item 大小：$|\vec{q}| = \sqrt{2000^2 + 1200^2} = \sqrt{5.44\times 10^{6}} \approx \SI{2.33e3}{\watt\per\metre\squared}$。
+  \item 方向：與 $+x$ 軸夾角約 $149^\circ$，即指向 $-x$、偏向 $+y$。
+\end{enumerate}
+\sollabel{答案}$\vec{q} = (-2000,\ 1200,\ 0)\ \si{\watt\per\metre\squared}$，$|\vec{q}| \approx \SI{2.33e3}{\watt\per\metre\squared}$；熱流向 $-x$ 和 $+y$ 方向。
+\sollabel{檢查與意義}$T$ 隨 $x$ 增加而升高，隨 $y$ 增加而降低；熱由高溫流向低溫，所以向 $-x$、$+y$ 流 \ensuremath{\checkmark}。
+數量級：每平方公尺約 $\SI{2.3}{\kilo\watt}$，大約一個電熱水壺的功率——雖然每公尺只差幾度，但銅的導熱極好，所以熱流很大，這正是鍋底和散熱片用銅的原因。
+\sollabel{常見錯誤}(1) 漏了負號，得出熱由冷流向熱，違反熱力學第二定律；(2) 以為 °C 換成 K 要加 273——\textbf{溫差}（梯度）不需要。
+\end{solbox}
+
+\begin{solbox}{16.12}{立方體的電通量}
+\textbf{題目：}一個 $\SI{5}{\micro\coulomb}$ 的點電荷放在邊長 10 cm 的立方體中心。求穿過整個立方體表面的電通量，以及穿過其中一個面的電通量。
+\sollabel{思路}高斯定律（式 \eqref{eq:ch13-gausslaw-int}）：穿過任何封閉曲面的總電通量只取決於內部電荷，$\frac{Q_{\text{內}}}{\varepsilon_0}$，與曲面形狀和大小無關。
+每個面的通量則要用對稱性。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 單位換算：$Q = \SI{5}{\micro\coulomb} = \SI{5e-6}{\coulomb}$。
+  \item 總通量：$\Phi = \frac{\SI{5e-6}{\coulomb}}{\SI{8.854e-12}{\coulomb\squared\per\newton\per\metre\squared}} \approx \SI{5.65e5}{\newton\metre\squared\per\coulomb}$。
+        單位：$\si{\coulomb}\div\si{\coulomb\squared\per\newton\per\metre\squared} = \si{\newton\metre\squared\per\coulomb}$ \ensuremath{\checkmark}。
+  \item 電荷在正中央，把立方體轉 $90^\circ$ 可以把任何一面轉到另一面的位置，而電荷不動；所以六個面的通量相同，各佔 $\frac{1}{6}$：
+        $\frac{5.65\times 10^{5}}{6} \approx \SI{9.41e4}{\newton\metre\squared\per\coulomb}$。
+\end{enumerate}
+\sollabel{答案}總通量約 $\SI{5.65e5}{\newton\metre\squared\per\coulomb}$；每個面約 $\SI{9.41e4}{\newton\metre\squared\per\coulomb}$。
+\sollabel{檢查與意義}邊長 10 cm 這個數據根本用不上——這正是高斯定律的威力：只要電荷在內，曲面大小形狀都不影響總通量。
+如果電荷偏離中心，總通量不變，但各面的份額就不再相等（近的面較多）。
+\sollabel{常見錯誤}(1) 用庫侖定律求出面中心的 $E$ 再乘面積——面上的 $E$ 大小和方向都在變，這樣不對；(2) 把 $\mu$ 當成 $10^{-3}$；(3) 以為立方體越大通量越大。
+\end{solbox}
+
+\begin{solbox}{16.13}{長直導線的磁場}
+\textbf{題目：}一條長直導線載有 $\SI{20}{\ampere}$ 的電流。用安培定律求距導線 2 cm 處的磁場。
+\sollabel{思路}安培定律（式 \eqref{eq:ch13-ampere-int}）$\oint\vec{B}\cdot\dd\vec{r} = \mu_0 I$。選一個以導線為軸、半徑 $r$ 的圓作迴路：
+由對稱性，圓上各點 $B$ 的大小相同，方向沿圓周切線，所以環流就是 $B\times$ 周長。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 左邊：$\oint\vec{B}\cdot\dd\vec{r} = B\cdot 2\pi r$。右邊：$\mu_0 I$。所以 $B = \frac{\mu_0 I}{2\pi r}$。
+  \item 單位換算：$r = \SI{2}{\centi\metre} = \SI{0.02}{\metre}$。
+  \item 代入：$B = \frac{4\pi\times 10^{-7}\times 20}{2\pi\times 0.02}\ \si{\tesla} = \frac{2\times 10^{-7}\times 20}{0.02}\ \si{\tesla} = \SI{2.0e-4}{\tesla}$。
+\end{enumerate}
+\sollabel{答案}$B = \SI{2.0e-4}{\tesla}$（$\SI{0.2}{\milli\tesla}$），方向按右手定則環繞導線。
+\sollabel{檢查與意義}地球磁場約 $\SI{5e-5}{\tesla}$，這個磁場約是它的 4 倍，足以令旁邊的指南針明顯偏轉（這正是奧斯特在 1820 年看到的現象）。
+$B \propto \frac{1}{r}$：距離加倍，磁場減半，比點電荷的 $\frac{1}{r^2}$ 下降得慢，因為導線是「一條線」而不是「一個點」。
+\sollabel{常見錯誤}(1) 用 2 cm 直接代入而不換成公尺，答案差 100 倍；(2) 用圓面積 $\pi r^2$ 代替周長 $2\pi r$。
+\end{solbox}
+
+\begin{solbox}{16.14}{水管收窄}
+\textbf{題目：}水在半徑 2 cm 的水管中以 $\SI{1.5}{\metre\per\second}$ 流動，水管收窄到半徑 1 cm。用「水流無散」求窄管中的流速和每秒的流量（公升）。
+\sollabel{思路}水幾乎不可壓縮，$\nabla\cdot\vec{v} = 0$。對一段水管用高斯散度定理：流入的通量 $=$ 流出的通量，即流量 $Av$ 在各截面相同。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 寬管截面：$A_1 = \pi(\SI{0.02}{\metre})^2 \approx \SI{1.257e-3}{\metre\squared}$。
+  \item 流量：$A_1 v_1 = \SI{1.257e-3}{\metre\squared}\times\SI{1.5}{\metre\per\second} \approx \SI{1.88e-3}{\metre\cubed\per\second}$。
+        因為 $\SI{1}{\metre\cubed} = \SI{1000}{\liter}$，即每秒約 $\SI{1.88}{\liter}$。
+  \item 窄管截面：$A_2 = \pi(\SI{0.01}{\metre})^2 = \frac{A_1}{4}$（半徑減半，面積變 $\frac{1}{4}$）。
+  \item $v_2 = \frac{A_1 v_1}{A_2} = 4\times\SI{1.5}{\metre\per\second} = \SI{6.0}{\metre\per\second}$。
+\end{enumerate}
+\sollabel{答案}窄管流速 $\SI{6.0}{\metre\per\second}$；流量每秒約 $\SI{1.88}{\liter}$（兩段相同）。
+\sollabel{檢查與意義}每分鐘約 113 公升，對一條直徑 4 cm 的水管是合理的量級。用拇指按住水喉口令水噴得更遠，就是同一個道理：出口變小，流量不變，流速變大。
+\sollabel{常見錯誤}(1) 以為半徑減半速度只加倍——速度和\textbf{面積}成反比，面積與半徑平方成正比；(2) 以為流量也跟著改變；(3) cm 沒有換成 m。
+\end{solbox}
+
+\begin{solbox}{16.15}{穿過地心的隧道}
+\textbf{題目：}假設地球密度均勻，沿直徑挖一條穿過地心的隧道。由 $g(r) = g\frac{r}{R}$，證明掉進隧道的物體做簡諧運動，並求它由一端到另一端再回來所需的時間
+（$R = \SI{6.371e6}{\metre}$，$g = \SI{9.8}{\metre\per\second\squared}$）。
+\sollabel{思路}\S\ref{sec:ch13-gauss} 用高斯定律得到：在地球內部，重力與到地心的距離成正比。「回復力與位移成正比」正是簡諧運動的特徵（第 12 章的 $\ddot{x} = -\omega^2 x$）。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 沿隧道設座標 $x$，地心 $x = 0$。物體到地心的距離是 $|x|$，重力大小 $mg\frac{|x|}{R}$，方向永遠指向地心。
+  \item 把大小和方向合起來：$F = -\frac{mg}{R}x$（$x > 0$ 時力向負方向，$x < 0$ 時力向正方向）。
+  \item 牛頓第二定律 $m\ddot{x} = -\frac{mg}{R}x$，約去 $m$：$\ddot{x} = -\frac{g}{R}x$。這和 $\ddot{x} = -\omega^2 x$ 形式相同，是簡諧運動，$\omega = \sqrt{\frac{g}{R}}$。
+  \item 數值：$\frac{g}{R} = \frac{9.8}{6.371\times 10^{6}}\ \si{\per\second\squared} \approx \SI{1.54e-6}{\per\second\squared}$，$\omega \approx \SI{1.24e-3}{\radian\per\second}$。
+  \item 週期：$T = \frac{2\pi}{\omega} = 2\pi\sqrt{\frac{R}{g}} \approx \SI{5.07e3}{\second}$；除以 60，約 84 分鐘。
+\end{enumerate}
+\sollabel{答案}物體做簡諧運動；來回一次約 $\SI{5.07e3}{\second} \approx 84$ 分鐘（單程約 42 分鐘）。
+\sollabel{檢查與意義}質量 $m$ 約去了，所以任何物體的週期都一樣。物體經過地心時速度最大，$v_{\max} = \omega R = \sqrt{gR} \approx \SI{7.9}{\kilo\metre\per\second}$，
+正好是貼地衛星的速度。貼地衛星的週期
+\[
+  \frac{2\pi R}{\sqrt{gR}} = 2\pi\sqrt{\frac{R}{g}}
+\]
+也和隧道一樣——隧道中的運動就是衛星圓周運動在一條直徑上的投影。
+真實地球的核心密度較大，實際時間會短一些。
+\sollabel{常見錯誤}(1) 把 $g$ 當常數，用自由落體 $t = \sqrt{\frac{2R}{g}}$——隧道內 $g$ 越近地心越小，這樣不對；(2) 把 $R$ 以 km 代入，差了 $\sqrt{1000}$ 倍。
+\end{solbox}
+
+\begin{solbox}{16.16}{磁場線沒有端點}
+\textbf{題目：}為什麼磁場線永遠沒有起點和終點？用散度和高斯定理解釋。
+\sollabel{思路}馬克士威方程之一 $\nabla\cdot\vec{B} = 0$（式 \eqref{eq:ch13-maxwell}）說磁場處處沒有源或匯。用高斯散度定理把它變成「穿過任何封閉曲面的磁通量為零」，再用反證法。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 假設有一條磁場線在點 $P$ 開始。
+  \item 用一個很小的球面 $S$ 包住 $P$。由 $P$ 出發的場線只會\textbf{穿出} $S$；其他路過的場線一進一出，互相抵消。所以 $S$ 的淨磁通量 $> 0$。
+  \item 但由高斯散度定理：$\oint_S\vec{B}\cdot\dd\vec{A} = \iiint_V\nabla\cdot\vec{B}\,\dd V = \iiint_V 0\,\dd V = 0$。矛盾。
+  \item 同理，場線也不能在某點終止（那會令淨通量 $< 0$）。所以磁場線要麼自己閉合，要麼延伸到無限遠。
+\end{enumerate}
+\sollabel{答案}因為 $\nabla\cdot\vec{B} = 0$，穿過任何封閉曲面的磁通量都是零；場線若有端點，包住端點的小曲面就會有非零淨通量，所以不可能有端點。
+\sollabel{檢查與意義}對比電場：$\nabla\cdot\vec{E} = \frac{\rho}{\varepsilon_0}$，場線由正電荷出發、終止於負電荷——電荷就是電場線的端點。
+磁場沒有對應的「磁荷」（磁單極），至今沒有在實驗中找到。這也解釋了為什麼把條形磁鐵切開，每一半仍有 N 極和 S 極。
+類比：電場線像由水源流到排水口的水流，有起點和終點；磁場線像港鐵的環線或跑道，一直繞圈，沒有總站。
+\sollabel{常見錯誤}以為磁場線「由 N 極出發、到 S 極終止」。其實在磁鐵\textbf{內部}，場線繼續由 S 極走回 N 極，形成閉合迴圈。
+\end{solbox}
+
+\begin{solbox}{16.17}{旋度為零卻在轉圈}
+\textbf{題目：}某同學說：「在一個區域內 $\nabla\times\vec{v} = \vec{0}$，所以那裡的水一定不會繞圈流動。」用浴缸排水孔的例子反駁他。
+\sollabel{思路}旋度量度的是一點附近流體的\textbf{自轉}（槳輪會不會轉，式 \eqref{eq:ch13-paddle}），而不是流體是否\textbf{繞著某個中心公轉}。
+用 \S\ref{sec:ch13-curl} 的渦流 $\vec{v} = \frac{(-y, x, 0)}{x^2 + y^2}$ 作反例。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item $v_x = -\frac{y}{x^2 + y^2}$，$v_y = \frac{x}{x^2 + y^2}$。用商法則：
+        \[
+          \frac{\partial v_y}{\partial x} = \frac{(x^2 + y^2) - 2x^2}{(x^2 + y^2)^2} = \frac{y^2 - x^2}{(x^2 + y^2)^2},\qquad
+          \frac{\partial v_x}{\partial y} = \frac{-(x^2 + y^2) + 2y^2}{(x^2 + y^2)^2} = \frac{y^2 - x^2}{(x^2 + y^2)^2}.
+        \]
+  \item 所以旋度的 $z$ 分量 $= \frac{\partial v_y}{\partial x} - \frac{\partial v_x}{\partial y} = 0$（原點以外處處成立）。
+  \item 但沿半徑 $a$ 的圓，速率 $\frac{1}{a}$、方向沿切線，環流 $= \frac{1}{a}\cdot 2\pi a = 2\pi \ne 0$：水確實在繞圈。
+  \item 這不違反斯托克斯定理，因為圓盤包含原點（排水孔），那裡 $\vec{v}$ 沒有定義——區域有一個「洞」。
+\end{enumerate}
+\sollabel{答案}同學錯了。排水孔附近的水繞著孔公轉，但在孔以外每一點的旋度都是零：放一個小槳輪在水中，它會隨水繞圈，卻不會自轉。
+\sollabel{檢查與意義}為什麼不自轉？因為速率 $\propto\frac{1}{r}$，靠近孔的一側流得快、外側流得慢，這種剪切正好抵消了「繞圈」帶來的轉動。
+反過來，$\vec{v} = (y, 0, 0)$ 的水沿直線流，旋度卻不為零——直線流也可以令槳輪轉。
+類比：摩天輪的吊廂繞著中心轉大圈，但吊廂本身一直保持直立、不會翻轉——「公轉」不等於「自轉」。
+\sollabel{常見錯誤}把「旋度」理解成「流線是否彎曲」。旋度是逐點的局部性質，繞圈是整體性質；兩者之間的聯繫（斯托克斯定理）只在沒有洞的區域成立。
+\end{solbox}
+
+\begin{solbox}{16.18}{房間中央會是最熱的嗎？}
+\textbf{題目：}一個密閉房間內沒有暖氣也沒有冷氣，牆壁保持在不同的溫度。長時間後，房間中央可能是全屋最熱的地方嗎？用拉普拉斯方程解釋。
+\sollabel{思路}長時間後溫度不再隨時間改變（穩態）；房內沒有熱源，所以溫度滿足拉普拉斯方程 $\nabla^2 T = 0$（式 \eqref{eq:ch13-laplace}）。
+關鍵性質：調和函數在每一點的值等於它周圍任何小球面上的平均值。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 假設房內某點 $P$（例如中央）是全屋最熱的點，溫度 $T_{\max}$。
+  \item 以 $P$ 為中心取一個留在房內的小球面。球面上每點的溫度都 $\le T_{\max}$。
+  \item 由平均值性質，$T(P)$ 等於球面上的平均。若球面上有任何一點比 $T_{\max}$ 低，平均就會 $< T_{\max}$，矛盾。所以球面上處處都是 $T_{\max}$。
+  \item 這樣一層層向外推，整個房間都是 $T_{\max}$，連牆壁也是——但牆壁的溫度各不相同，矛盾。
+\end{enumerate}
+\sollabel{答案}不可能。沒有熱源的穩態溫度是調和函數，最高溫和最低溫只能出現在邊界（牆壁）上；房內任何一點的溫度都介於最冷和最熱的牆之間。
+\sollabel{檢查與意義}這叫\textbf{極大值原理}。如果房內有人（每人約 $\SI{100}{\watt}$ 的熱源）或有暖爐，方程變成 $\nabla^2 T \ne 0$，中央就可以最熱——
+所以「中央最熱」其實是在告訴你「房內有熱源」。（真實房間還有空氣對流，熱空氣上升；這裡只考慮熱傳導的理想模型。）
+同一原理也說明：在沒有電荷的區域，電位不能有極大或極小，所以不能只用靜電力把電荷穩定地困在空間中的一點（恩肖定理）。
+類比：把一塊橡皮膜繃在一個高低不平的框上，膜中間不會鼓起一個比框更高的包——除非有人從下面頂著（熱源）。
+\sollabel{常見錯誤}以為「中央離所有冷牆最遠，所以最熱」。距離不是重點：中央的溫度只是各牆溫度的一種加權平均，不會超過最熱的牆。
+\end{solbox}
+
+% ------------------------------------------------------------
+\section*{下一章預告}
+\addcontentsline{toc}{section}{下一章預告}\markright{下一章預告}
+% ------------------------------------------------------------
+
+\begin{bridge}[下一章]
+  本章的拉普拉斯算符和第 15 章的正則模式，都指向同一個問題：一條弦、一面鼓、一塊金屬板的振動或溫度分布，
+  能不能拆成許多「簡單的模式」的疊加？第 15 章處理了有限個振子；當振子多到連成一條連續的弦時，模式的形狀就變成了\textbf{正弦波}。
+  \textbf{第 17 章「傅立葉分析」}會說明：任何週期性的訊號——樂器的聲音、心電圖、交流電——都可以拆成正弦波的和；
+  而拆解的方法，正是第 14、15 章「向量在正交基底上的分量」這個想法在函數世界的推廣。
+\end{bridge}

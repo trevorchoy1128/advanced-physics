@@ -1,0 +1,3381 @@
+% ============================================================
+%  第八章  多重積分與座標系
+% ============================================================
+\chapter{多重積分與座標系}
+\label{ch:multiple-integrals}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說明二重積分是「把一塊平面切成無數小塊，每塊的貢獻加起來」，並用它求面積、體積和質量；
+  \item 把二重積分寫成\textbf{累次積分}（先對一個變數積、再對另一個變數積），並懂得在需要時\textbf{交換積分次序}；
+  \item 用\textbf{極座標}計算圓形區域上的積分，並親手說明面積元為什麼是 $r\,\dd r\,\dd\theta$ 而不是 $\dd r\,\dd\theta$；
+  \item 用極座標證明著名的\textbf{高斯積分} $\int_{-\infty}^{\infty}\ee^{-x^2}\,\dd x = \sqrt{\pi}$；
+  \item 計算三重積分，並在\textbf{柱座標}、\textbf{球座標}中寫出體積元，特別是 $r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi$；
+  \item 用多重積分求物體的質量、質心和\textbf{轉動慣量}（棒、圓環、圓盤、球），並解釋為什麼實心球比空心球滾得快；
+  \item 面對一個物理問題時，懂得依照\textbf{對稱性}選擇最省力的座標系。
+\end{enumerate}
+本章只需要第 7、8 章的單變數積分和第 9 章的「多變數函數」概念。
+新的東西只有一個想法——\textbf{把一維的「切細、相加」推廣到二維和三維}——
+但這個想法會帶出物理學裡最常用的一整套計算工具。
+
+\medskip
+\textbf{本章的故事線：}本章想回答一個問題——
+\textbf{「當一個量分布在一塊面積或一個體積裡，而且各處不均勻時，怎樣求它的總量？」}
+第 8 章已經懂得處理分布在一條線上的量（例如一根密度不均的棒）。
+我們先把這個想法推到平面上，得到二重積分（\S10.1）；
+然後學會實際計算它的方法：一次積一個變數（\S10.2）。
+遇到圓形的東西時，直角座標非常笨拙，於是改用極座標，並弄清楚面積元裡多出來的 $r$（\S10.3）；
+極座標還能順手解決一條單變數積分怎樣也算不出的積分——高斯積分（\S10.4）。
+接著把一切推廣到三維：三重積分（\S10.5），以及描述圓柱和球最自然的柱座標、球座標（\S10.6）。
+有了這些工具，我們就能計算物理中最重要的「分布量」：質量、質心和轉動慣量（\S10.7）。
+最後總結：面對一個新問題時，怎樣選座標系（\S10.8）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=1.0cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=5.4cm, align=center,
+              font=\small, minimum height=1.05cm},
+  q/.style={font=\scriptsize, text=qmred, align=left, right, xshift=2mm, text width=6.8cm},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S10.1 二重積分\\\textbf{把平面切成小塊，逐塊相加}};
+  \node[sec, below=of s1] (s2) {\S10.2 累次積分與積分次序\\\textbf{一次只積一個變數}};
+  \node[sec, below=of s2] (s3) {\S10.3 極座標\\\textbf{面積元 $r\,\dd r\,\dd\theta$}};
+  \node[sec, below=of s3] (s4) {\S10.4 高斯積分\\\textbf{$\int_{-\infty}^{\infty}\ee^{-x^2}\dd x = \sqrt{\pi}$}};
+  \node[sec, below=of s4] (s5) {\S10.5 三重積分\\\textbf{把體積切成小方塊}};
+  \node[sec, below=of s5] (s6) {\S10.6 柱座標與球座標\\\textbf{體積元 $r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi$}};
+  \node[sec, below=of s6] (s7) {\S10.7 質量、質心、轉動慣量\\\textbf{棒、圓盤、球}};
+  \node[sec, below=of s7, draw=qmred, fill=qmred!6] (s8) {\S10.8 選擇座標系\\\textbf{跟著對稱性走}};
+  \draw (s1) -- node[q] {定義有了，但「無數小塊相加」實際上怎樣算？} (s2);
+  \draw (s2) -- node[q] {區域是圓形時，直角座標的上下限變得很醜——有沒有更自然的切法？} (s3);
+  \draw (s3) -- node[q] {極座標能不能幫忙算一條「沒有反導數」的單變數積分？} (s4);
+  \draw (s4) -- node[q] {真實物體是立體的：體積、質量分布在三維空間，怎樣積？} (s5);
+  \draw (s5) -- node[q] {圓柱和球在直角座標裡很難描述，三維的「極座標」是什麼？} (s6);
+  \draw (s6) -- node[q] {有了所有工具，物理裡最常用的分布量怎樣算？} (s7);
+  \draw (s7) -- node[q] {遇到一個新問題，應該選哪一套座標？} (s8);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭旁的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:ch8-map}
+\end{figure}
+% ------------------------------------------------------------
+\clearpage
+\section{二重積分：把平面切成小塊}
+\label{sec:ch8-double}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  第 8 章學過：一根密度不均勻的棒，只要把它切成很多小段，每段的質量「密度 × 長度」加起來，
+  再讓小段無限變短，就得到總質量 $M = \int \lambda(x)\,\dd x$。
+  可是現實中很多東西不是一條線，而是一\textbf{塊}：一塊鐵板、一片太陽能電池板、一個颱風覆蓋的範圍。
+  這一節回答：\textbf{當一個量分布在一塊平面上，而且各處不均勻時，怎樣求它的總量？}
+\end{bridge}
+
+\subsection{問題：一塊不均勻的鐵板有多重？}
+
+工廠裡有一塊長 $2\ \mathrm{m}$、寬 $1\ \mathrm{m}$ 的薄鐵板。如果它各處一樣厚，事情很簡單：
+量出「每平方公尺多少公斤」，再乘上面積就行。
+這個「每平方公尺多少公斤」叫\kw{面密度}{surface density}，常用希臘字母 $\sigma$（讀作 sigma）表示，
+單位是 $\si{\kilogram\per\metre\squared}$。均勻時
+\[
+  M = \sigma \times A .
+\]
+
+但假如這塊板在軋製時左薄右厚，面密度隨位置改變，例如在離左邊 $x$ 公尺處
+\[
+  \sigma(x,y) = (3 + 2x)\ \si{\kilogram\per\metre\squared},
+\]
+那麼「$\sigma \times A$」就不能用了：應該用哪一處的 $\sigma$ 去乘？
+左邊緣的 $3$？右邊緣的 $7$？還是中間的 $5$？
+直覺告訴我們，大概是某種「平均值」乘上面積——但平均要怎樣取，當 $\sigma$ 同時隨 $x$ 和 $y$ 變化時，
+並不是一眼看得出來的。
+
+\begin{mathnote}[回顧：第 9 章的兩變數函數]
+  $\sigma(x,y)$ 是一個\textbf{兩變數函數}：輸入平面上一點的座標 $(x,y)$，輸出該點的面密度。
+  第 9 章用溫度地圖 $T(x,y)$ 介紹過這類函數：每一個位置對應一個數。
+  本章所有被積分的函數都是這一類。
+\end{mathnote}
+
+\subsection{舊方法的延伸：切細、近似、相加}
+
+第 8 章的策略對一根棒行得通，原因是：\textbf{只要小段夠短，小段內的密度就幾乎不變}，
+可以用「均勻」的公式近似。同樣的道理用在平面上：
+
+\begin{enumerate}
+  \item \textbf{切：}用平行於兩條座標軸的直線，把鐵板切成許多小長方形。
+        第 $i$ 行、第 $j$ 列的小塊寬 $\Delta x$、高 $\Delta y$，面積 $\Delta A = \Delta x\,\Delta y$。
+  \item \textbf{近似：}每一小塊很小，塊內的 $\sigma$ 幾乎不變，所以在塊內隨便取一點 $(x_i, y_j)$，
+        這一小塊的質量約為 $\sigma(x_i,y_j)\,\Delta A$。
+  \item \textbf{相加：}把所有小塊的質量加起來，得到總質量的近似值。
+  \item \textbf{取極限：}讓小塊越切越細（$\Delta x \to 0$、$\Delta y \to 0$），近似值會趨向一個確定的數——那就是真正的總質量。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  % 鐵板（左淺右深，表示密度增加）
+  \shade[left color=qmblue!8, right color=qmblue!45] (0,0) rectangle (8,4);
+  \foreach \x in {2,4,6} \draw[qmblue!70, thin] (\x,0) -- (\x,4);
+  \draw[qmblue!70, thin] (0,2) -- (8,2);
+  \draw[qmblue, thick] (0,0) rectangle (8,4);
+  % 突出一小塊
+  \fill[qmorange!55, opacity=0.8] (4,2) rectangle (6,4);
+  \draw[qmorange!80!black, very thick] (4,2) rectangle (6,4);
+  \fill (5,3) circle (2.2pt);
+  \node[font=\small, fill=white, inner sep=1pt, anchor=south] at (5,3.12) {$(x_i, y_j)$};
+  % 軸
+  \draw[->, thick] (0,0) -- (9,0) node[right] {$x$ (m)};
+  \draw[->, thick] (0,0) -- (0,4.9) node[above] {$y$ (m)};
+  \foreach \x/\l in {0/0, 2/0.5, 4/1, 6/1.5, 8/2} \node[below, font=\scriptsize] at (\x,-0.05) {\l};
+  \foreach \y/\l in {2/0.5, 4/1} \node[left, font=\scriptsize] at (-0.05,\y) {\l};
+  % 尺寸標註
+  \draw[<->, qmorange!80!black] (4,4.35) -- node[above, font=\small] {① $\Delta x$} (6,4.35);
+  \draw[<->, qmorange!80!black] (3.7,2) -- node[left, font=\small, fill=white, inner sep=1pt] {② $\Delta y$} (3.7,4);
+  \node[font=\small, align=left, anchor=west] at (9.2,3.1) {③ 這一小塊的質量\\\quad$\approx \sigma(x_i,y_j)\,\Delta x\,\Delta y$};
+  \draw[->, qmgray] (9.15,3.1) -- (6.1,3.0);
+  \node[font=\small, align=left, anchor=west] at (9.2,1.0) {④ 顏色越深，\\\quad 面密度 $\sigma$ 越大};
+\end{tikzpicture}
+\caption{把一塊不均勻的鐵板切成 $4 \times 2$ 個小長方形。
+① 每塊的寬 $\Delta x = 0.5\ \mathrm{m}$；② 高 $\Delta y = 0.5\ \mathrm{m}$；
+③ 在塊內取一點 $(x_i,y_j)$，用該點的面密度乘上小塊面積，就是這塊質量的近似值；
+④ 底色由左到右變深，表示 $\sigma = 3 + 2x$ 向右增加。把 8 塊的近似質量加起來，就是總質量的近似。}
+\label{fig:ch8-plate-grid}
+\end{figure}
+
+\begin{example}[先用最粗的切法估算]
+  用圖 \ref{fig:ch8-plate-grid} 的 $4 \times 2$ 切法估算鐵板的質量：
+  (a) 每塊取\textbf{左下角}的 $\sigma$；(b) 每塊取\textbf{中心點}的 $\sigma$。
+\end{example}
+\begin{solution}
+  每塊面積 $\Delta A = 0.5 \times 0.5 = 0.25\ \mathrm{m}^2$。$\sigma = 3 + 2x$ 只和 $x$ 有關，
+  所以同一直行的上下兩塊有相同的 $\sigma$。
+
+  (a) 左下角的 $x$ 分別是 $0,\ 0.5,\ 1,\ 1.5$，對應 $\sigma = 3,\ 4,\ 5,\ 6\ \si{\kilogram\per\metre\squared}$。每個值出現兩次（上下兩列）：
+  \[
+    M \approx 2 \times (3 + 4 + 5 + 6) \times 0.25\ \mathrm{kg} = 2 \times 18 \times 0.25\ \mathrm{kg} = 9\ \mathrm{kg}.
+  \]
+  (b) 中心點的 $x$ 是 $0.25,\ 0.75,\ 1.25,\ 1.75$，對應 $\sigma = 3.5,\ 4.5,\ 5.5,\ 6.5$：
+  \[
+    M \approx 2 \times (3.5 + 4.5 + 5.5 + 6.5) \times 0.25\ \mathrm{kg} = 2 \times 20 \times 0.25\ \mathrm{kg} = 10\ \mathrm{kg}.
+  \]
+  兩個估計不同。取左下角時，每塊都用了塊內\textbf{最小}的 $\sigma$，所以一定估低了。
+  下面我們會看到，正確答案正好是 $10\ \mathrm{kg}$——
+  中心點的估計在這裡碰巧完全準確，因為 $\sigma$ 是 $x$ 的一次函數，塊內左半的「少算」和右半的「多算」剛好抵消。
+\end{solution}
+
+\subsection{二重積分的定義}
+
+把上面的四個步驟寫成數學，就是二重積分。
+
+\begin{definition}[二重積分]
+  設 $f(x,y)$ 是定義在平面區域 $R$ 上的函數。把 $R$ 切成許多面積為 $\Delta A_k$ 的小塊，
+  在第 $k$ 塊內任取一點 $(x_k, y_k)$。當所有小塊都縮小到一點時，和式的極限
+  \begin{equation}
+    \iint_R f(x,y)\,\dd A = \lim_{\Delta A_k \to 0}\ \sum_{k} f(x_k,y_k)\,\Delta A_k
+    \label{eq:ch8-double-def}
+  \end{equation}
+  稱為 $f$ 在 $R$ 上的\kw{二重積分}{double integral}。
+\end{definition}
+
+\begin{symlist}
+  R & 積分的\kw{區域}{region}：平面上的一塊地方，例如鐵板所佔的長方形 $0 \le x \le 2$、$0 \le y \le 1$。 \\
+  f(x,y) & \kw{被積函數}{integrand}：要累加的「密度」，例如面密度 $\sigma$（$\si{\kilogram\per\metre\squared}$）。它的單位決定了積分結果的單位。 \\
+  \Delta A_k & 第 $k$ 塊的面積（$\mathrm{m}^2$）。用長方形切時 $\Delta A_k = \Delta x\,\Delta y$。 \\
+  (x_k,y_k) & 第 $k$ 塊裡任意選的一點。只要小塊足夠細，選哪一點都不影響極限。 \\
+  \sum_k & 把所有小塊的貢獻加起來（第 7 章介紹的求和符號）。 \\
+  \dd A & \kw{面積元}{area element}：極限中「無限小的一塊面積」。在直角座標中 $\dd A = \dd x\,\dd y$。 \\
+  \iint_R & 兩個積分號表示「在二維區域上累加」；下標 $R$ 說明在哪裡累加。
+\end{symlist}
+
+\begin{keyidea}[二重積分的單位]
+  積分只是「很多個 $f \times \Delta A$ 相加」，所以
+  \[
+    [\text{二重積分}] = [f] \times [\text{面積}].
+  \]
+  面密度（$\si{\kilogram\per\metre\squared}$）的二重積分是質量（kg）；
+  電荷面密度（$\si{\coulomb\per\metre\squared}$）的二重積分是電荷（C）；
+  陽光照射強度（$\si{\watt\per\metre\squared}$）在太陽能板上的二重積分是功率（W）。
+  這是第 1 章「讓單位幫你檢查」的又一次應用。
+\end{keyidea}
+
+\conceptcard{二重積分}{double integral}
+{把一個分布在平面區域上的量，切成無數小塊，每塊「密度 × 面積」再全部加起來所得的總量。}
+{面密度 $\sigma = 3 + 2x\ \si{\kilogram\per\metre\squared}$ 的 $2\ \mathrm{m} \times 1\ \mathrm{m}$ 鐵板，總質量 $\iint \sigma\,\dd A = 10\ \mathrm{kg}$。
+ 香港天文台用各站雨量推算全港總降雨量，也是一種（離散的）二重積分：每平方公尺的雨量 × 面積，加起來。}
+{求薄板的質量、一塊面積上的總電荷、太陽能板接收的總功率、一片湖面蒸發的總水量；
+ 在冊D，穿過一個曲面的「電通量」和「磁通量」都是這種積分的推廣。}
+{像\textbf{數一幅不均勻的草地上有多少棵草}：把草地劃成很多小格，每格「每平方公尺棵數 × 格子面積」，
+ 所有格子加起來。格子劃得越細，數得越準。}
+
+\conceptcard{面積元}{area element}
+{二重積分裡「一小塊面積」的記號 $\dd A$。在直角座標中，一小塊是寬 $\dd x$、高 $\dd y$ 的長方形，所以 $\dd A = \dd x\,\dd y$。}
+{把鐵板切成 $1\ \mathrm{mm} \times 1\ \mathrm{mm}$ 的小方格，每格 $\Delta A = 10^{-6}\ \mathrm{m}^2$，整塊板有 $2 \times 10^{6}$ 格。$\dd A$ 是這種小格「無限縮小」的理想化。}
+{換座標系時，最重要的就是弄清楚面積元長什麼樣子（\S\ref{sec:ch8-polar} 會看到極座標的 $\dd A = r\,\dd r\,\dd\theta$）。}
+{像\textbf{砌圖用的一片小磁磚}：整面牆的面積，就是所有磁磚面積的總和。磁磚的形狀可以是方的，也可以是扇形的——形狀不同，每片的面積公式就不同。}
+
+\subsection{幾何意義：曲面下的體積}
+
+一維積分 $\int_a^b f(x)\,\dd x$ 的幾何意義是「曲線下的面積」。二重積分也有類似的圖像：
+把 $z = f(x,y)$ 畫成一個曲面（第 9 章的三維曲面圖），每一小塊 $\Delta A$ 上方立起一根高 $f(x_k,y_k)$ 的方柱，
+它的體積是「底面積 × 高」$= f(x_k,y_k)\,\Delta A$。所有方柱的體積加起來，就近似於\textbf{曲面和平面 $R$ 之間的立體的體積}（圖 \ref{fig:ch8-columns}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x={(3.2cm,0cm)}, y={(1.3cm,1.0cm)}, z={(0cm,1.3cm)}, line join=round, >=Stealth]
+  % 座標軸（先畫，被方柱遮住的部分自然隱藏）
+  \draw[->, thick] (0,0,0) -- (1.3,0,0) node[right] {$x$};
+  \draw[thick] (0,0,0) -- (0,1,0);
+  \draw[->, thick] (0,0,0) -- (0,0,4.0) node[above] {$z$};
+  % 由後到前畫方柱：y 由大到小，x 由小到大
+  \foreach \j in {3,2,1,0} {
+    \foreach \i in {0,1,2,3} {
+      \pgfmathsetmacro{\xa}{\i*0.25}
+      \pgfmathsetmacro{\xb}{\xa+0.25}
+      \pgfmathsetmacro{\ya}{\j*0.25}
+      \pgfmathsetmacro{\yb}{\ya+0.25}
+      \pgfmathsetmacro{\h}{1+(\xa+0.125)^2+(\ya+0.125)^2}
+      \ifnum\i=1 \ifnum\j=0
+        \def\colf{qmorange!45}\def\colr{qmorange!65}\def\colt{qmorange!25}
+      \else
+        \def\colf{qmblue!18}\def\colr{qmblue!32}\def\colt{qmblue!8}
+      \fi\else
+        \def\colf{qmblue!18}\def\colr{qmblue!32}\def\colt{qmblue!8}
+      \fi
+      \filldraw[fill=\colf, draw=qmblue!70, thin] (\xa,\ya,0) -- (\xb,\ya,0) -- (\xb,\ya,\h) -- (\xa,\ya,\h) -- cycle;
+      \filldraw[fill=\colr, draw=qmblue!70, thin] (\xb,\ya,0) -- (\xb,\yb,0) -- (\xb,\yb,\h) -- (\xb,\ya,\h) -- cycle;
+      \filldraw[fill=\colt, draw=qmblue!70, thin] (\xa,\ya,\h) -- (\xb,\ya,\h) -- (\xb,\yb,\h) -- (\xa,\yb,\h) -- cycle;
+    }
+  }
+  \draw[thick] (0,0,0) -- (0,0,1.2);
+  \node[left, font=\scriptsize] at (0,0,1) {1};
+  \node[below, font=\scriptsize] at (1,0,0) {1};
+  \draw[->, thick] (1.12,0,0) -- (1.12,1.1,0) node[right, font=\small] {$y$ 方向};
+  % 標註（橙色方柱：x 由 0.25 到 0.5，y 由 0 到 0.25）
+  \draw[<->, qmorange!80!black] (0.25,-0.12,0) -- node[below, font=\small, fill=white, inner sep=1pt] {① $\Delta A$ 的一邊} (0.5,-0.12,0);
+  \draw[<->, qmorange!80!black] (-0.08,0,0) -- node[left, font=\small, fill=white, inner sep=1pt] {② 高 $f(x_k,y_k)$} (-0.08,0,1.08);
+  \draw[qmorange!60, dashed] (-0.08,0,1.08) -- (0.25,0,1.08);
+  \draw[->, qmgray] (1.5,0.9,1.5) node[right, font=\small, text=black, align=left] {③ 橙色方柱的體積\\\quad$= f(x_k,y_k)\,\Delta A$} -- (0.42,0.1,0.7);
+\end{tikzpicture}
+\caption{二重積分的幾何意義。在正方形 $0 \le x \le 1$、$0 \le y \le 1$ 上，曲面 $z = 1 + x^2 + y^2$ 下方的立體，
+用 $4 \times 4 = 16$ 根方柱近似。① 橙色方柱的底是一個邊長 $0.25$ 的小正方形 $\Delta A$；② 它的高是曲面在底面中心的高度；
+③ 它的體積是「底 × 高」。越往右後方，曲面越高，方柱也越高。16 根方柱體積的總和約 $1.656$，
+而真正的體積（二重積分，下一節會算）是 $\frac{5}{3} \approx 1.667$。}
+\label{fig:ch8-columns}
+\end{figure}
+
+\begin{keyidea}[二重積分的兩個特殊情況]
+  \begin{enumerate}
+    \item 若 $f(x,y) \ge 0$，$\iint_R f\,\dd A$ 是曲面 $z = f(x,y)$ 與區域 $R$ 之間的立體的\textbf{體積}。
+    \item 若 $f(x,y) = 1$（處處等於 1），每一小塊只貢獻它自己的面積，於是
+          \begin{equation}
+            \iint_R 1\,\dd A = \text{區域 } R \text{ 的面積}.
+            \label{eq:ch8-area}
+          \end{equation}
+  \end{enumerate}
+\end{keyidea}
+
+\begin{symlist}
+  1 & 被積函數處處等於 1（沒有單位）。可以想成「每一小塊都算 1 次它的面積」。 \\
+  \dd A & 面積元（$\mathrm{m}^2$），見式 \eqref{eq:ch8-double-def}。 \\
+  R & 要求面積的區域。這個式子看似多此一舉，但當 $R$ 形狀古怪（例如兩條曲線之間）時，它就是求面積的方法（\S\ref{sec:ch8-iterated}）。
+\end{symlist}
+
+\subsection{二重積分的基本性質}
+
+因為二重積分只是「相加」的極限，它繼承了加法的所有性質：
+\begin{align}
+  \iint_R \big[a f + b g\big]\,\dd A &= a\iint_R f\,\dd A + b\iint_R g\,\dd A \label{eq:ch8-linear}\\
+  \iint_{R_1 \cup R_2} f\,\dd A &= \iint_{R_1} f\,\dd A + \iint_{R_2} f\,\dd A \label{eq:ch8-additive}
+\end{align}
+
+\begin{symlist}
+  a,\ b & 任意常數（純數字或帶單位的常數）。 \\
+  f,\ g & 兩個定義在 $R$ 上的函數。 \\
+  R_1 \cup R_2 & 兩個\textbf{不重疊}的區域合起來（$\cup$ 讀作「聯集」）。 \\
+  \text{式 \eqref{eq:ch8-linear}} & \kw{線性}{linearity}：兩種密度疊加，總量也疊加。例如鐵板上塗了一層油漆，總質量＝鐵的質量＋油漆的質量。 \\
+  \text{式 \eqref{eq:ch8-additive}} & \kw{可加性}{additivity}：把一塊地分成兩半，分別數完再相加。形狀複雜的區域常常用這個方法拆成簡單的幾塊。
+\end{symlist}
+
+\subsection{平均值}
+
+回到本節開頭的問題：「用哪一處的 $\sigma$ 去乘面積？」答案是用\textbf{平均值}，而平均值本身就要用二重積分定義。
+
+\begin{definition}[函數在區域上的平均值]
+  \begin{equation}
+    \bar{f} = \frac{1}{A}\iint_R f(x,y)\,\dd A,
+    \qquad A = \iint_R 1\,\dd A
+    \label{eq:ch8-average}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  \bar{f} & $f$ 在區域 $R$ 上的\kw{平均值}{average value}（上面一橫讀作「$f$ bar」），單位與 $f$ 相同。 \\
+  A & 區域 $R$ 的面積（$\mathrm{m}^2$），由式 \eqref{eq:ch8-area} 算出。 \\
+  \iint_R f\,\dd A & 總量（例如總質量）。「總量 ÷ 面積」就是「平均每單位面積有多少」。
+\end{symlist}
+
+這正是日常「平均」的意思：全班總分除以人數，是平均分；全塊鐵板的總質量除以面積，是平均面密度。
+鐵板的平均面密度是 $\frac{10\ \mathrm{kg}}{2\ \mathrm{m}^2} = 5\ \si{\kilogram\per\metre\squared}$——正好是中間 $x = 1$ 處的值，
+因為 $\sigma$ 是一次函數。對一般的函數，平均值不一定等於中點的值。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}自然界的量幾乎從不均勻：大氣的密度隨高度改變，地殼的厚度隨地區改變，
+陽光的強度隨緯度改變。二重積分讓我們\textbf{不必假設均勻}，也能精確地求總量。
+「均勻時直接相乘」只是二重積分在被積函數為常數時的特例：$\iint_R \sigma_0\,\dd A = \sigma_0 A$。
+
+\medskip
+\textbf{接近「均勻」的例子：}一張 A4 影印紙（約 $80\ \si{\gram\per\metre\squared}$，這個數字印在紙箱上）的面密度幾乎處處相同，直接相乘即可。
+
+\textbf{遠離「均勻」的例子：}颱風的雨量分布——中心附近每小時上百毫米，外圍只有幾毫米；
+要求一場颱風帶來的總雨量，必須做（數值的）二重積分。
+
+\textbf{科技應用：}氣象和水文的總雨量估算；衛星影像計算森林或冰川的總面積；晶片設計中計算一片晶圓上的總電流；
+醫學影像（例如 CT 掃描）中由每個像素的數值求一個器官的總量。
+\end{physmeaning}
+
+\begin{simplebox}
+  二重積分就是「在一塊地上數東西」。東西分布得不均勻也不要緊：把地劃成很多很小的格子，
+  每一格裡的東西幾乎是均勻的，用「密度 × 格子面積」算出來，全部加起來就好。
+  格子越小越準，「無限小」時就是二重積分。
+\end{simplebox}
+
+\begin{think}[常見誤解：「二重積分一定是體積。」]
+  只有在被積函數是「高度」的時候，結果才是體積。二重積分的結果是什麼，完全由被積函數的意義決定：
+  面密度的積分是質量，雨量（每平方公尺多少公升）的積分是總水量，人口密度（每平方公里多少人）的積分是人口。
+  「曲面下的體積」只是一個幫助想像的圖像。
+\end{think}
+
+\begin{think}[常見誤解：「$\dd A$ 是一個很小的數，例如 0.0001。」]
+  $\dd A$ 不是某一個具體的小數，而是「小塊面積趨向 0 的極限過程」的記號，和第 5 章的 $\dd x$ 一樣。
+  在實際計算時，可以把它當作「很小很小的一塊面積」來想像（這個直覺很有用），
+  但記住它真正的意思是式 \eqref{eq:ch8-double-def} 的極限。
+\end{think}
+
+\begin{example}[太陽能板接收的功率]
+  一塊 $1.0\ \mathrm{m} \times 1.5\ \mathrm{m}$ 的太陽能板，受到的陽光強度（每平方公尺接收的功率）
+  因為一邊有樹影而不均勻：在 $x$ 方向（長 $1.5\ \mathrm{m}$）上，強度由樹影一側的 $200\ \si{\watt\per\metre\squared}$
+  線性增加到另一側的 $800\ \si{\watt\per\metre\squared}$，與 $y$ 無關。求整塊板接收的總功率。
+\end{example}
+\begin{solution}
+  強度隨 $x$ 線性增加：$I(x) = 200 + 400x\ \si{\watt\per\metre\squared}$（檢查：$x = 1.5$ 時 $200 + 600 = 800$ \ensuremath{\checkmark}）。
+  總功率 $P = \iint_R I\,\dd A$。因為 $I$ 是一次函數，它的平均值等於中點的值：
+  $\bar{I} = I(0.75) = 500\ \si{\watt\per\metre\squared}$。所以
+  \[
+    P = \bar{I} \times A = 500\ \si{\watt\per\metre\squared} \times 1.5\ \mathrm{m}^2 = 750\ \mathrm{W}.
+  \]
+  （下一節會用累次積分直接算出同一個答案，而不必依賴「一次函數的平均值在中點」這個捷徑。）
+  單位檢查：$\si{\watt\per\metre\squared} \times \mathrm{m}^2 = \mathrm{W}$ \ensuremath{\checkmark}。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{累次積分與積分次序}
+\label{sec:ch8-iterated}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節用「切成小塊、相加、取極限」定義了二重積分，還用它解釋了面積、體積和平均值。
+  可是真的要讓小塊「無限細」，計算起來非常麻煩——例題 10.1 只切了 8 塊，就已經要列一堆數字。
+  這一節回答：\textbf{有沒有一個方法，只用第 8 章的單變數積分，就能準確算出二重積分？}
+  答案是：可以，而且方法非常自然——\textbf{一次只積一個變數}。
+\end{bridge}
+
+\subsection{想法：先把一行加起來，再把各行加起來}
+
+想像你要數一個停車場裡有多少輛車。停車場的車位排成很多行。
+一個聰明的方法是：先數\textbf{每一行}有多少輛，寫在紙上；然後把每一行的數目\textbf{加起來}。
+你不需要一輛一輛地在整個停車場亂跑。
+
+二重積分也一樣。回到 \S\ref{sec:ch8-double} 的鐵板：
+\begin{enumerate}
+  \item \textbf{第一步（內層）：}固定一個位置 $x$，考慮一條寬 $\dd x$、由下邊 $y = 0$ 伸到上邊 $y = 1$ 的\textbf{細長條}（圖 \ref{fig:ch8-strip}①）。
+        長條上 $x$ 幾乎不變，只有 $y$ 在變。長條的質量是
+        \[
+          \left[\int_0^1 \sigma(x,y)\,\dd y\right]\dd x .
+        \]
+        方括號裡的積分把 $x$ 當作\textbf{常數}，只對 $y$ 積分，結果是一個只和 $x$ 有關的數，記作 $m(x)$。
+        它的意思是「在位置 $x$ 處，每公尺寬度的長條有多少質量」，單位是 $\si{\kilogram\per\metre}$——正是第 8 章的\textbf{線密度}！
+  \item \textbf{第二步（外層）：}現在問題變回第 8 章的一維問題：一條線密度為 $m(x)$ 的「棒」，由 $x = 0$ 到 $x = 2$。
+        總質量 $= \int_0^2 m(x)\,\dd x$。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 左：鐵板與細長條
+  \begin{scope}
+    \shade[left color=qmblue!8, right color=qmblue!45] (0,0) rectangle (4,2);
+    \draw[qmblue, thick] (0,0) rectangle (4,2);
+    \fill[qmorange!60] (2.5,0) rectangle (2.75,2);
+    \draw[qmorange!80!black, thick] (2.5,0) rectangle (2.75,2);
+    \draw[->, thick] (0,0) -- (4.6,0) node[right] {$x$};
+    \draw[->, thick] (0,0) -- (0,2.6) node[above] {$y$};
+    \node[below, font=\scriptsize] at (0,0) {0};
+    \node[below, font=\scriptsize] at (4,0) {2};
+    \node[left, font=\scriptsize] at (0,2) {1};
+    \node[below, font=\scriptsize] at (2.62,0) {$x$};
+    \draw[<->, qmorange!80!black] (2.5,2.25) -- (2.75,2.25);
+    \node[above, font=\small] at (2.62,2.3) {$\dd x$};
+    \draw[->, qmgray] (3.4,3.3) node[above, font=\small, text=black, align=center] {① 細長條：固定 $x$，$y$ 由 0 到 1}
+          -- (2.7,1.6);
+    \node[font=\small] at (2,-0.9) {鐵板（俯視）};
+  \end{scope}
+  % 右：線密度 m(x)
+  \begin{scope}[xshift=7.2cm]
+    \fill[qmteal!15] (0,0) -- (0,1.2) -- (4,2.8) -- (4,0) -- cycle;
+    \fill[qmorange!60] (2.5,0) rectangle (2.75,2.2);
+    \draw[qmteal!80!black, very thick] (0,1.2) -- (4,2.8);
+    \draw[->, thick] (0,0) -- (4.6,0) node[right] {$x$};
+    \draw[->, thick] (0,0) -- (0,3.4) node[above] {$m(x)$};
+    \node[below, font=\scriptsize] at (0,0) {0};
+    \node[below, font=\scriptsize] at (4,0) {2};
+    \node[left, font=\scriptsize] at (0,1.2) {3};
+    \node[left, font=\scriptsize] at (0,2.8) {7};
+    \draw[dashed, qmgray] (0,2.8) -- (4,2.8);
+    \node[font=\small, fill=white, inner sep=1pt] at (1.2,0.6) {③ 面積 $= 10$};
+    \node[font=\small, anchor=west] at (4.1,2.2) {② $m(x) = 3 + 2x$};
+    \node[font=\small] at (2,-0.9) {每條長條的線密度};
+  \end{scope}
+\end{tikzpicture}
+\caption{累次積分的想法。① 固定 $x$，把寬 $\dd x$ 的細長條內的質量加起來（對 $y$ 積分）；
+② 每條長條的「每公尺寬度質量」$m(x) = \int_0^1 \sigma\,\dd y$ 只和 $x$ 有關，右圖把它畫成 $x$ 的函數；
+③ 再把所有長條加起來（對 $x$ 積分），就是 $m(x)$ 曲線下的面積，也就是鐵板的總質量。}
+\label{fig:ch8-strip}
+\end{figure}
+
+\begin{example}[用累次積分算鐵板質量]
+  求 $\sigma = 3 + 2x$（$\si{\kilogram\per\metre\squared}$）、$0 \le x \le 2$、$0 \le y \le 1$ 的鐵板的質量。
+\end{example}
+\begin{solution}
+  \textbf{內層（對 $y$）：}把 $x$ 看成常數。$3 + 2x$ 不含 $y$，所以它對 $y$ 來說就是常數：
+  \[
+    m(x) = \int_0^1 (3 + 2x)\,\dd y = (3 + 2x)\,\big[y\big]_0^1 = (3 + 2x)(1 - 0) = 3 + 2x .
+  \]
+  \textbf{外層（對 $x$）：}
+  \[
+    M = \int_0^2 (3 + 2x)\,\dd x = \big[3x + x^2\big]_0^2 = (6 + 4) - 0 = 10\ \mathrm{kg}.
+  \]
+  這證實了例題 10.1 中「中心點估計剛好準確」的說法。
+\end{solution}
+
+\subsection{累次積分的一般寫法}
+
+對長方形區域 $a \le x \le b$、$c \le y \le d$，上面的步驟寫成：
+
+\begin{keyidea}[長方形區域上的累次積分]
+  \begin{equation}
+    \iint_R f(x,y)\,\dd A
+    = \int_a^b \left[\int_c^d f(x,y)\,\dd y\right]\dd x
+    = \int_c^d \left[\int_a^b f(x,y)\,\dd x\right]\dd y
+    \label{eq:ch8-fubini-rect}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  a,\ b & $x$ 的下限和上限（例如 0 和 2 m），是\textbf{常數}。 \\
+  c,\ d & $y$ 的下限和上限（例如 0 和 1 m），也是常數。 \\
+  \int_c^d f\,\dd y & \textbf{內層積分}：把 $x$ 當作常數、只對 $y$ 積分。做法和第 9 章的偏微分一樣——「其他變數暫時凍結」。結果是 $x$ 的函數。 \\
+  \int_a^b [\cdots]\,\dd x & \textbf{外層積分}：把內層的結果對 $x$ 積分，得到一個數。 \\
+  \text{第二個等號} & 先積 $x$ 再積 $y$（先把每一條\textbf{橫}條加起來）也得到相同答案。
+\end{symlist}
+
+這種「一層套一層」的積分稱為\kw{累次積分}{iterated integral}。
+式 \eqref{eq:ch8-fubini-rect} 說「二重積分可以用累次積分計算，而且次序可以交換」，
+這個結果稱為\kw{富比尼定理}{Fubini's theorem}，以二十世紀初的意大利數學家富比尼命名。
+（嚴格來說，它要求函數「足夠好」，例如連續；物理中遇到的函數幾乎都滿足。）
+
+\begin{mathnote}[記號的寫法]
+  方括號通常省略，寫成 $\displaystyle\int_a^b\!\!\int_c^d f(x,y)\,\dd y\,\dd x$。
+  讀法是\textbf{由內向外}：最靠近 $f$ 的 $\dd y$ 配最靠近 $f$ 的積分號 $\int_c^d$，所以先積 $y$。
+  也有書把微分寫在前面：$\displaystyle\int_a^b \dd x \int_c^d \dd y\ f(x,y)$，物理書常見這種寫法，意思相同。
+  \textbf{上下限必須和變數配對好}，這是初學者最常出錯的地方。
+\end{mathnote}
+
+\conceptcard{累次積分}{iterated integral}
+{把二重（或三重）積分拆成一連串單變數積分：先固定其他變數、只對一個變數積分，再把結果對下一個變數積分。}
+{$\int_0^2\!\int_0^1 (3 + 2x)\,\dd y\,\dd x = 10$；$\int_0^1\!\int_0^1 (1 + x^2 + y^2)\,\dd y\,\dd x = \frac{5}{3}$（見下面例題）。}
+{幾乎所有多重積分都是這樣手算的；電腦做數值積分時，也常常一層一層地積。}
+{像\textbf{數停車場的車}：先逐行數，把每行的數目寫下來，再把各行加總。
+ 也可以先逐列數再加總——答案一樣，這就是「積分次序可以交換」。}
+
+\begin{example}[曲面下的體積]
+  求曲面 $z = 1 + x^2 + y^2$ 在正方形 $0 \le x \le 1$、$0 \le y \le 1$ 上方所圍的體積（圖 \ref{fig:ch8-columns}）。
+\end{example}
+\begin{solution}
+  \textbf{內層：}固定 $x$，對 $y$ 積分。$1$ 和 $x^2$ 對 $y$ 來說是常數，$y^2$ 的反導數是 $\frac{y^3}{3}$：
+  \[
+    \int_0^1 (1 + x^2 + y^2)\,\dd y = \Big[y + x^2 y + \frac{y^3}{3}\Big]_0^1 = 1 + x^2 + \frac{1}{3} = \frac{4}{3} + x^2 .
+  \]
+  \textbf{外層：}
+  \[
+    V = \int_0^1 \Big(\frac{4}{3} + x^2\Big)\dd x = \Big[\frac{4}{3}x + \frac{x^3}{3}\Big]_0^1 = \frac{4}{3} + \frac{1}{3} = \frac{5}{3} \approx 1.667 .
+  \]
+  和圖 \ref{fig:ch8-columns} 用 16 根方柱得到的 $1.656$ 相比，相差不到 1\%。
+\end{solution}
+
+\subsection{可分離的函數：兩個積分相乘}
+
+如果被積函數可以拆成「只含 $x$ 的部分」乘「只含 $y$ 的部分」，而且區域是長方形，計算特別簡單：
+\begin{equation}
+  \int_a^b\!\!\int_c^d g(x)\,h(y)\,\dd y\,\dd x = \left[\int_a^b g(x)\,\dd x\right] \times \left[\int_c^d h(y)\,\dd y\right]
+  \label{eq:ch8-separable}
+\end{equation}
+
+\begin{symlist}
+  g(x) & 只含 $x$ 的函數。在內層積分（對 $y$）中它是常數，可以提到積分號外面。 \\
+  h(y) & 只含 $y$ 的函數。 \\
+  \text{右邊} & 兩個互不相干的單變數積分相乘。這個技巧在 \S\ref{sec:ch8-gauss} 證明高斯積分時是關鍵的一步。
+\end{symlist}
+
+\textbf{為什麼成立？}內層：$\int_c^d g(x)h(y)\,\dd y = g(x)\int_c^d h(y)\,\dd y$，因為 $g(x)$ 不含 $y$。
+$\int_c^d h(y)\,\dd y$ 是一個\textbf{數}（設為 $H$），於是外層 $= \int_a^b g(x) H\,\dd x = H\int_a^b g(x)\,\dd x$。
+
+\begin{example}[可分離的積分]
+  計算 $\displaystyle\int_0^1\!\!\int_0^2 x\,y^2\,\dd y\,\dd x$。
+\end{example}
+\begin{solution}
+  $x y^2 = g(x)\,h(y)$，$g = x$，$h = y^2$。用式 \eqref{eq:ch8-separable}：
+  \[
+    \left[\int_0^1 x\,\dd x\right]\left[\int_0^2 y^2\,\dd y\right] = \frac{1}{2} \times \frac{8}{3} = \frac{4}{3}.
+  \]
+\end{solution}
+
+\subsection{非長方形區域}
+
+現實中的區域很少是長方形。例如由曲線 $y = x^2$ 和直線 $y = x$ 所夾的一塊（圖 \ref{fig:ch8-regions}）。
+這時候關鍵的觀察是：\textbf{固定 $x$ 之後，細長條不再由 $y = c$ 伸到 $y = d$，而是由下邊界 $y = g_1(x)$ 伸到上邊界 $y = g_2(x)$。}
+內層積分的上下限因此變成 $x$ 的函數。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=4.2]
+  % (a) 直條
+  \begin{scope}
+    \fill[qmblue!12, domain=0:1, samples=50] plot (\x,{\x*\x}) -- (1,1) -- (0,0);
+    \fill[qmorange!55] (0.55,0.3025) rectangle (0.6,0.55);
+    \draw[qmorange!80!black, thick] (0.55,0.3025) rectangle (0.6,0.55);
+    \draw[qmblue, thick, domain=0:1.05, samples=50] plot (\x,{\x*\x});
+    \draw[qmteal!80!black, thick] (0,0) -- (1.08,1.08);
+    \draw[->] (0,0) -- (1.25,0) node[right, font=\small] {$x$};
+    \draw[->] (0,0) -- (0,1.25) node[above, font=\small] {$y$};
+    \node[font=\scriptsize, below] at (1,0) {1};
+    \node[font=\scriptsize, left] at (0,1) {1};
+    \node[font=\small, text=qmteal!80!black, anchor=south east] at (0.9,0.95) {① $y = x$};
+    \node[font=\small, text=qmblue, anchor=west] at (1.06,1.05) {② $y = x^2$};
+    \draw[dashed, qmgray] (0.575,0) -- (0.575,0.3025);
+    \node[font=\scriptsize, below] at (0.575,0) {$x$};
+    \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (0.62,0.2) {③ 由 $x^2$ 到 $x$};
+    \node[font=\small] at (0.55,-0.25) {(a) 先對 $y$ 積：直條};
+  \end{scope}
+  % (b) 橫條
+  \begin{scope}[xshift=1.8cm]
+    \fill[qmblue!12, domain=0:1, samples=50] plot (\x,{\x*\x}) -- (1,1) -- (0,0);
+    \fill[qmorange!55] (0.45,0.45) rectangle (0.6708,0.5);
+    \draw[qmorange!80!black, thick] (0.45,0.45) rectangle (0.6708,0.5);
+    \draw[qmblue, thick, domain=0:1.05, samples=50] plot (\x,{\x*\x});
+    \draw[qmteal!80!black, thick] (0,0) -- (1.08,1.08);
+    \draw[->] (0,0) -- (1.25,0) node[right, font=\small] {$x$};
+    \draw[->] (0,0) -- (0,1.25) node[above, font=\small] {$y$};
+    \node[font=\scriptsize, below] at (1,0) {1};
+    \node[font=\scriptsize, left] at (0,1) {1};
+    \node[font=\small, text=qmteal!80!black, anchor=south east] at (0.9,0.95) {$x = y$};
+    \node[font=\small, text=qmblue, anchor=west] at (1.06,1.05) {$x = \sqrt{y}$};
+    \draw[dashed, qmgray] (0,0.475) -- (0.45,0.475);
+    \node[font=\scriptsize, left] at (0,0.475) {$y$};
+    \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (0.72,0.4) {④ 由 $y$ 到 $\sqrt{y}$};
+    \node[font=\small] at (0.55,-0.25) {(b) 先對 $x$ 積：橫條};
+  \end{scope}
+\end{tikzpicture}
+\caption{同一個區域的兩種切法。區域夾在 ① 直線 $y = x$（上方）和 ② 拋物線 $y = x^2$（下方）之間，$0 \le x \le 1$。
+(a) 用直條：固定 $x$，③ 長條由下邊界 $y = x^2$ 伸到上邊界 $y = x$。
+(b) 用橫條：固定 $y$，④ 長條由左邊界 $x = y$ 伸到右邊界 $x = \sqrt{y}$（把 $y = x^2$ 反過來解出 $x$）。}
+\label{fig:ch8-regions}
+\end{figure}
+
+\begin{keyidea}[一般區域上的累次積分]
+  若區域 $R$ 是「$a \le x \le b$，且 $g_1(x) \le y \le g_2(x)$」，則
+  \begin{equation}
+    \iint_R f\,\dd A = \int_a^b \left[\int_{g_1(x)}^{g_2(x)} f(x,y)\,\dd y\right]\dd x
+    \label{eq:ch8-typeI}
+  \end{equation}
+  若 $R$ 是「$c \le y \le d$，且 $h_1(y) \le x \le h_2(y)$」，則
+  \begin{equation}
+    \iint_R f\,\dd A = \int_c^d \left[\int_{h_1(y)}^{h_2(y)} f(x,y)\,\dd x\right]\dd y
+    \label{eq:ch8-typeII}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  g_1(x),\ g_2(x) & 區域的下邊界和上邊界，寫成 $x$ 的函數。在圖 \ref{fig:ch8-regions}(a) 中 $g_1 = x^2$、$g_2 = x$。 \\
+  h_1(y),\ h_2(y) & 區域的左邊界和右邊界，寫成 $y$ 的函數。在圖 \ref{fig:ch8-regions}(b) 中 $h_1 = y$、$h_2 = \sqrt{y}$。 \\
+  a,\ b & 整個區域在 $x$ 方向的範圍（\textbf{必須是常數}）。 \\
+  c,\ d & 整個區域在 $y$ 方向的範圍（\textbf{必須是常數}）。
+\end{symlist}
+
+\begin{keyidea}[定上下限的口訣]
+  \textbf{外層的上下限永遠是常數；內層的上下限可以含外層的變數。}
+  定內層上下限的方法：畫圖，在區域中間畫一條「直條」（或「橫條」），看它從哪條曲線\textbf{進入}區域、從哪條曲線\textbf{離開}。
+\end{keyidea}
+
+\begin{example}[兩條曲線之間的面積]
+  求 $y = x$ 和 $y = x^2$ 之間的面積（圖 \ref{fig:ch8-regions}），分別用兩種次序計算。
+\end{example}
+\begin{solution}
+  面積 $= \iint_R 1\,\dd A$（式 \eqref{eq:ch8-area}）。
+
+  \textbf{(a) 先對 $y$：}
+  \[
+    A = \int_0^1\!\!\int_{x^2}^{x} 1\,\dd y\,\dd x = \int_0^1 (x - x^2)\,\dd x = \frac{1}{2} - \frac{1}{3} = \frac{1}{6}.
+  \]
+  注意內層的結果 $x - x^2$ 就是直條的長度：「上邊界減下邊界」。這正是常用公式「兩曲線之間的面積 $= \int_a^b (\text{上邊界} - \text{下邊界})\,\dd x$」的來源——它其實是二重積分做完內層之後的樣子。
+
+  \textbf{(b) 先對 $x$：}
+  \[
+    A = \int_0^1\!\!\int_{y}^{\sqrt{y}} 1\,\dd x\,\dd y = \int_0^1 \big(\sqrt{y} - y\big)\,\dd y
+      = \Big[\frac{2}{3}y^{\frac{3}{2}} - \frac{y^2}{2}\Big]_0^1 = \frac{2}{3} - \frac{1}{2} = \frac{1}{6}.
+  \]
+  兩個次序得到相同答案 \ensuremath{\checkmark}。
+\end{solution}
+
+\begin{example}[三角形上的積分]
+  區域 $R$ 是頂點為 $(0,0)$、$(1,0)$、$(1,1)$ 的三角形。計算 $\iint_R x\,y\,\dd A$。
+\end{example}
+\begin{solution}
+  三角形的斜邊是 $y = x$。固定 $x$，直條由 $y = 0$ 伸到 $y = x$：
+  \[
+    \int_0^1\!\!\int_0^{x} x\,y\,\dd y\,\dd x = \int_0^1 x\,\Big[\frac{y^2}{2}\Big]_0^{x}\dd x = \int_0^1 \frac{x^3}{2}\,\dd x = \frac{1}{8}.
+  \]
+  換次序檢查：固定 $y$，橫條由斜邊 $x = y$ 伸到右邊 $x = 1$：
+  \[
+    \int_0^1\!\!\int_y^{1} x\,y\,\dd x\,\dd y = \int_0^1 y\,\frac{1 - y^2}{2}\,\dd y = \frac{1}{2}\Big(\frac{1}{2} - \frac{1}{4}\Big) = \frac{1}{8}\ \checkmark
+  \]
+\end{solution}
+
+\subsection{交換積分次序：把不可能變成可能}
+
+既然兩種次序答案一樣，為什麼要學兩種？因為\textbf{有時候其中一種次序根本算不出來}。
+
+\begin{example}[交換次序的威力]
+  計算 $\displaystyle I = \int_0^1\!\!\int_x^{1} \ee^{y^2}\,\dd y\,\dd x$。
+\end{example}
+\begin{solution}
+  \textbf{照原來的次序：}內層要求 $\int \ee^{y^2}\,\dd y$。可惜 $\ee^{y^2}$ 的反導數\textbf{不能用初等函數寫出來}
+  （就像 \S\ref{sec:ch8-gauss} 的 $\ee^{-x^2}$ 一樣）。卡住了。
+
+  \textbf{畫出區域：}$0 \le x \le 1$，$x \le y \le 1$。這是由 $(0,0)$、$(0,1)$、$(1,1)$ 圍成的三角形（圖 \ref{fig:ch8-swap}）。
+
+  \textbf{換成先對 $x$ 積：}$y$ 的範圍是 $0$ 到 $1$（常數）；固定 $y$，橫條由 $x = 0$ 伸到斜邊 $x = y$。所以
+  \[
+    I = \int_0^1\!\!\int_0^{y} \ee^{y^2}\,\dd x\,\dd y
+      = \int_0^1 \ee^{y^2}\,\big[x\big]_0^{y}\,\dd y = \int_0^1 y\,\ee^{y^2}\,\dd y .
+  \]
+  多了一個 $y$！現在可以用第 8 章的換元積分：令 $u = y^2$，$\dd u = 2y\,\dd y$：
+  \[
+    I = \int_0^1 \frac{1}{2}\ee^{u}\,\dd u = \frac{1}{2}(\ee - 1) \approx 0.859 .
+  \]
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=3.6]
+  \begin{scope}
+    \fill[qmblue!12] (0,0) -- (0,1) -- (1,1) -- cycle;
+    \draw[qmblue, thick] (0,0) -- (1,1);
+    \fill[qmorange!55] (0.4,0.4) rectangle (0.45,1);
+    \draw[->] (0,0) -- (1.25,0) node[right, font=\small] {$x$};
+    \draw[->] (0,0) -- (0,1.25) node[above, font=\small] {$y$};
+    \draw[thick, qmgray] (0,1) -- (1,1);
+    \node[font=\scriptsize, below] at (1,0) {1};
+    \node[font=\scriptsize, left] at (0,1) {1};
+    \node[font=\small, anchor=west, text=qmblue] at (0.75,0.62) {$y = x$};
+    \node[font=\small, align=center] at (0.55,-0.3) {(a) 原次序：直條\\① 由 $y = x$ 到 $y = 1$};
+  \end{scope}
+  \begin{scope}[xshift=1.9cm]
+    \fill[qmblue!12] (0,0) -- (0,1) -- (1,1) -- cycle;
+    \draw[qmblue, thick] (0,0) -- (1,1);
+    \fill[qmorange!55] (0,0.6) rectangle (0.6,0.65);
+    \draw[->] (0,0) -- (1.25,0) node[right, font=\small] {$x$};
+    \draw[->] (0,0) -- (0,1.25) node[above, font=\small] {$y$};
+    \draw[thick, qmgray] (0,1) -- (1,1);
+    \node[font=\scriptsize, below] at (1,0) {1};
+    \node[font=\scriptsize, left] at (0,1) {1};
+    \node[font=\small, anchor=west, text=qmblue] at (0.75,0.62) {$x = y$};
+    \node[font=\small, align=center] at (0.55,-0.3) {(b) 新次序：橫條\\② 由 $x = 0$ 到 $x = y$};
+  \end{scope}
+\end{tikzpicture}
+\caption{交換積分次序。同一個三角形區域：(a) 原來先對 $y$ 積，① 直條由斜邊 $y = x$ 伸到頂邊 $y = 1$，
+內層要積 $\ee^{y^2}$，算不出來；(b) 改為先對 $x$ 積，② 橫條由 $y$ 軸（$x = 0$）伸到斜邊 $x = y$，
+內層的被積函數不含 $x$，一下就積完，還「送」給我們一個因子 $y$，讓外層可以用換元積分。}
+\label{fig:ch8-swap}
+\end{figure}
+
+\begin{think}[常見誤解：「交換次序，只要把 $\dd x$ 和 $\dd y$ 對調、上下限也跟著搬過去。」]
+  錯。例如把 $\int_0^1\!\int_x^1 \cdots\,\dd y\,\dd x$ 寫成 $\int_x^1\!\int_0^1 \cdots\,\dd x\,\dd y$ 是\textbf{沒有意義}的：
+  外層的上下限含有 $x$，但外層積完之後 $x$ 已經不存在了！
+  正確做法永遠是：\textbf{先畫出區域，再重新讀出上下限}。
+\end{think}
+
+\begin{think}[常見誤解：「內層積分的時候，另一個變數消失了。」]
+  內層積分時，另一個變數只是\textbf{暫時被當作常數}，它並沒有消失：內層的結果是它的函數（例如 $m(x) = 3 + 2x$）。
+  直到外層積分完成，才會得到一個純粹的數。
+\end{think}
+
+\subsection{物理應用：水壩受到的總水壓力}
+
+\begin{example}[水閘上的總力]
+  一道長方形的垂直水閘寬 $w = 10\ \mathrm{m}$，水深 $H = 5\ \mathrm{m}$（水面剛好到水閘頂）。
+  水在深度 $h$ 處的\kw{壓強}{pressure}（每平方公尺受到的力）是 $p = \rho g h$，
+  其中水的密度 $\rho = 1000\ \si{\kilogram\per\metre\cubed}$，$g = 9.8\ \si{\metre\per\second\squared}$。
+  求水閘受到的總力。
+\end{example}
+\begin{solution}
+  壓強隨深度改變，不能直接「壓強 × 面積」。取 $x$ 沿水閘寬度方向（$0$ 到 $w$），$y$ 由閘底向上量（$0$ 到 $H$）。
+  深度是 $h = H - y$。總力是壓強的二重積分：
+  \[
+    F = \iint_R \rho g (H - y)\,\dd A = \int_0^{w}\!\!\int_0^{H} \rho g (H - y)\,\dd y\,\dd x .
+  \]
+  內層：$\int_0^H (H - y)\,\dd y = \Big[Hy - \frac{y^2}{2}\Big]_0^H = H^2 - \frac{H^2}{2} = \frac{H^2}{2}$。
+  外層：被積函數已不含 $x$，$\int_0^w \dd x = w$。所以
+  \[
+    F = \frac{1}{2}\rho g w H^2 = \frac{1}{2} \times 1000 \times 9.8 \times 10 \times 5^2\ \mathrm{N} = 1.225 \times 10^{6}\ \mathrm{N}.
+  \]
+  約 120 萬牛頓，相當於約 125 公噸物體的重量。
+  單位檢查：$\si{\kilogram\per\metre\cubed} \cdot \si{\metre\per\second\squared} \cdot \mathrm{m} \cdot \mathrm{m}^2 = \si{\kilogram\metre\per\second\squared} = \mathrm{N}$ \ensuremath{\checkmark}。
+
+  \textbf{意義：}總力 $\propto H^2$，水深加倍，總力變成 4 倍——因為面積加倍、平均壓強也加倍。
+  這就是為什麼水壩要建得\textbf{下寬上窄}：越深的地方受力越大。
+  （流體的壓強在冊B 會詳細介紹。）
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}富比尼定理把一個「二維的相加」化成兩次「一維的相加」，
+讓第 8 章所有的積分技巧（換元、分部、積分表）都能直接用在多重積分上。
+而「次序可以交換」告訴我們：\textbf{總量與你數的順序無關}——這聽起來理所當然，但正是它讓我們可以挑選最容易的次序。
+
+\medskip
+\textbf{接近理想的例子：}物理中絕大多數的密度函數都連續、有界，次序可以隨意交換。
+
+\textbf{違反的例子（選讀）：}數學家構造過一些「病態」函數，兩種次序會得到不同答案——它們都在某些點變得無限大，
+而且正負部分都無限大。物理上真實的有限量不會這樣。
+
+\textbf{科技應用：}工程中計算水壩、船體、飛機機翼受到的總力；
+電腦繪圖計算一個像素內的平均亮度；地理資訊系統計算一個不規則地區的總人口。
+\end{physmeaning}
+
+\begin{simplebox}
+  二重積分太難一口吃下，就分兩口：先沿一個方向加（把每一條長條加好），再沿另一個方向加（把所有長條加起來）。
+  先直後橫、先橫後直，結果一樣；挑容易的那一種來算。上下限一定要看圖來定。
+\end{simplebox}
+% ------------------------------------------------------------
+\clearpage
+\section{極座標與面積元 $r\,\dd r\,\dd\theta$}
+\label{sec:ch8-polar}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節學會用累次積分計算二重積分，只要畫出區域、讀出上下限就行。
+  但當區域是\textbf{圓形}時，事情立刻變得難看。這一節回答：
+  \textbf{對於圓形、圓環、扇形這些「繞著中心轉」的區域，有沒有更自然的切法？切出來的小塊面積又是多少？}
+\end{bridge}
+
+\subsection{問題：用直角座標算圓面積有多痛苦}
+
+半徑 $R$ 的圓盤 $x^2 + y^2 \le R^2$。固定 $x$，直條由圓的下半邊 $y = -\sqrt{R^2 - x^2}$ 伸到上半邊 $y = \sqrt{R^2 - x^2}$，於是
+\[
+  A = \int_{-R}^{R}\!\!\int_{-\sqrt{R^2 - x^2}}^{\sqrt{R^2 - x^2}} 1\,\dd y\,\dd x = \int_{-R}^{R} 2\sqrt{R^2 - x^2}\,\dd x .
+\]
+最後這個積分需要用「三角代換」（令 $x = R\sin t$）才能算出 $\pi R^2$。
+這還只是求面積；如果圓盤的密度和離中心的距離有關，例如 $\sigma = \sigma_0\sqrt{x^2 + y^2}$，
+被積函數和上下限都有根號，計算會非常難看。
+
+問題的根源是：\textbf{我們用方格去切一個圓}。方格的邊是橫的和直的，圓的邊是彎的，兩者格格不入。
+一個自然的想法是：\textbf{改用「圓圈」和「射線」去切}。
+
+\subsection{極座標}
+
+第 3 章初步介紹過：平面上一點，除了用 $(x, y)$「向右走多少、向上走多少」描述，
+也可以用「離原點多遠、在什麼方向」描述。
+圖 \ref{fig:ch8-polar} 左邊畫出了這兩個數的意思。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  % 左：一點的極座標
+  \begin{scope}
+    \draw[->, thick] (-0.5,0) -- (4.5,0) node[right] {$x$};
+    \draw[->, thick] (0,-0.5) -- (0,3.8) node[above] {$y$};
+    \coordinate (P) at ({4*cos(35)},{4*sin(35)});
+    \draw[qmblue, very thick] (0,0) -- (P) node[midway, above left, font=\small, fill=white, inner sep=1pt] {① $r$};
+    \fill[qmred] (P) circle (2pt);
+    \node[above right, font=\small] at (P) {$(x,y)$};
+    \draw[dashed, qmgray] (P) -- ({4*cos(35)},0);
+    \draw[dashed, qmgray] (P) -- (0,{4*sin(35)});
+    \node[below, font=\small] at ({4*cos(35)},0) {③ $x = r\cos\theta$};
+    \node[left, font=\small] at (0,{4*sin(35)}) {④ $y = r\sin\theta$};
+    \draw[->, qmorange!80!black, thick] (1.0,0) arc (0:35:1.0);
+    \node[font=\small, text=qmorange!80!black] at (1.45,0.42) {② $\theta$};
+  \end{scope}
+  % 右：極座標網格
+  \begin{scope}[xshift=8.3cm, yshift=1.6cm]
+    \foreach \r in {0.6,1.2,1.8} \draw[qmblue!60] (0,0) circle (\r);
+    \foreach \a in {0,30,...,330} \draw[qmorange!70] (0,0) -- (\a:2.0);
+    \fill[qmteal!40] (30:1.2) arc (30:60:1.2) -- (60:1.8) arc (60:30:1.8) -- cycle;
+    \draw[qmteal!80!black, thick] (30:1.2) arc (30:60:1.2) -- (60:1.8) arc (60:30:1.8) -- cycle;
+    \fill[qmteal!40] (30:0) -- (30:0.6) arc (30:60:0.6) -- cycle;
+    \node[font=\small, anchor=west, align=left] at (2.25,1.25) {⑤ 外圈的小塊};
+    \draw[->, qmgray] (2.2,1.25) -- (50:1.55);
+    \node[font=\small, anchor=west, align=left] at (2.25,-0.9) {⑥ 內圈的小塊};
+    \draw[->, qmgray] (2.2,-0.9) -- (45:0.4);
+    \node[font=\small] at (0,-2.4) {極座標網格：圓圈 $r = $ 常數，射線 $\theta = $ 常數};
+  \end{scope}
+\end{tikzpicture}
+\caption{極座標。左圖：① $r$ 是點到原點的距離，② $\theta$ 是由正 $x$ 軸逆時針量起的角度；
+③④ 把 $r$ 投影到兩條軸上，就得到 $x$ 和 $y$。右圖：用圓圈和射線切割平面。
+⑤ 外圈的小塊和 ⑥ 內圈的小塊，$r$ 和 $\theta$ 的間隔都一樣，\textbf{但外圈的小塊明顯比較大}——這就是面積元裡要多乘一個 $r$ 的原因。}
+\label{fig:ch8-polar}
+\end{figure}
+
+\begin{definition}[極座標]
+  平面上一點的\kw{極座標}{polar coordinates} $(r, \theta)$ 與直角座標 $(x, y)$ 的關係是
+  \begin{equation}
+    x = r\cos\theta, \qquad y = r\sin\theta
+    \label{eq:ch8-polar}
+  \end{equation}
+  反過來，
+  \begin{equation}
+    r = \sqrt{x^2 + y^2}, \qquad \tan\theta = \frac{y}{x}
+    \label{eq:ch8-polar-inv}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  r & 點到原點的距離（$r \ge 0$），單位與 $x$、$y$ 相同（例如 m）。 \\
+  \theta & 由正 $x$ 軸\textbf{逆時針}量到該點方向的角度，用\textbf{弧度}（第 2 章），範圍通常取 $0 \le \theta < 2\pi$。 \\
+  \cos\theta,\ \sin\theta & 單位圓上該方向的橫、縱分量（第 2 章）。乘上 $r$ 就是把單位圓放大成半徑 $r$ 的圓。 \\
+  \sqrt{x^2 + y^2} & 由畢氏定理得來。 \\
+  \tan\theta = \frac{y}{x} & 由 $\frac{y}{x} = \frac{r\sin\theta}{r\cos\theta}$ 得來。注意：只用 $\tan$ 分不出 $(1,1)$ 和 $(-1,-1)$（兩者 $\frac{y}{x}$ 都是 1），要看 $x$、$y$ 的正負判斷象限。
+\end{symlist}
+
+
+
+\conceptcard{極座標}{polar coordinates}
+{用「離原點的距離 $r$」和「方向角 $\theta$」來標記平面上一點的方法。}
+{香港天文台的雷達圖以雷達站為中心，一場雨可以描述為「東北方（$\theta \approx \frac{\pi}{4}$）、距離 $50\ \mathrm{km}$」；
+ 點 $(x,y) = (3,4)$ 的極座標是 $r = 5$、$\theta \approx 0.927$（約 $53.1^\circ$）。}
+{雷達、聲納、天線的輻射圖、行星軌道（冊B 的克卜勒問題）、圓形薄膜（鼓面）的振動、原子中電子的分布（冊E）。}
+{像\textbf{燈塔指路}：「向東北方看，距離 3 公里」，而不是「向東走 2.1 公里、再向北走 2.1 公里」。
+ 對於以一個中心點為主的問題，說「多遠、哪個方向」自然得多。}
+
+\subsection{極座標的面積元：為什麼多了一個 $r$？}
+
+這是本節最重要的一點。在直角座標，一小塊是寬 $\dd x$、高 $\dd y$ 的長方形，面積 $\dd x\,\dd y$。
+在極座標，我們讓 $r$ 增加一點點 $\dd r$、讓 $\theta$ 增加一點點 $\dd\theta$，圍出來的一小塊是一個
+「彎曲的長方形」（圖 \ref{fig:ch8-polar-element}）。它的面積是多少？
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.15]
+  \def\ra{3.2}\def\rb{4.4}\def\ta{25}\def\tb{50}
+  \draw[->, thick] (-0.3,0) -- (5.6,0) node[right] {$x$};
+  \draw[->, thick] (0,-0.3) -- (0,4.4) node[above] {$y$};
+  \fill[qmteal!30] (\ta:\ra) arc (\ta:\tb:\ra) -- (\tb:\rb) arc (\tb:\ta:\rb) -- cycle;
+  \draw[qmteal!80!black, very thick] (\ta:\ra) arc (\ta:\tb:\ra) -- (\tb:\rb) arc (\tb:\ta:\rb) -- cycle;
+  \draw[qmgray, dashed] (0,0) -- (\ta:\ra);
+  \draw[qmgray, dashed] (0,0) -- (\tb:\ra);
+  % 角度
+  \draw[->, qmorange!80!black] (0.8,0) arc (0:\ta:0.8);
+  \node[font=\small, text=qmorange!80!black] at (12:1.25) {$\theta$};
+  \draw[->, qmred, thick] (\ta:1.5) arc (\ta:\tb:1.5);
+  \node[font=\small, text=qmred, fill=white, inner sep=1pt] at (37.5:1.95) {① $\dd\theta$};
+  % r
+  \draw[<->, qmblue] ($(\ta:0)+(0.18,-0.25)$) -- ($(\ta:\ra)+(0.18,-0.25)$);
+  \node[font=\small, text=qmblue, fill=white, inner sep=1pt] at ($(\ta:1.9)+(0.3,-0.55)$) {② $r$};
+  % dr
+  \draw[<->, qmpurple, thick] ($(\ta:\ra)+(0.2,-0.3)$) -- ($(\ta:\rb)+(0.2,-0.3)$);
+  \node[font=\small, text=qmpurple, anchor=north west] at ($(\ta:3.8)+(0.25,-0.35)$) {③ $\dd r$};
+  % 弧長
+  \node[font=\small, text=qmgreen!70!black, anchor=east, fill=white, inner sep=1pt] at (60:3.35) {④ 弧長 $r\,\dd\theta$};
+  \draw[->, qmgreen!70!black] (58:3.05) -- (46:3.15);
+  \node[font=\small, anchor=west, align=left] at (5.0,3.3) {⑤ 面積 $\approx (\dd r)(r\,\dd\theta)$};
+  \draw[->, qmgray] (4.95,3.3) -- (38:3.95);
+\end{tikzpicture}
+\caption{極座標的面積元（為了看得清楚，$\dd r$ 和 $\dd\theta$ 都畫得很大）。
+① 角度增加 $\dd\theta$；② 小塊離原點的距離約為 $r$；③ 徑向（向外）的邊長是 $\dd r$；
+④ 沿圓周方向的邊是一段圓弧，長度是「半徑 × 弧度」$= r\,\dd\theta$；
+⑤ 當 $\dd r$、$\dd\theta$ 很小時，小塊幾乎是長方形，面積 $\approx$ 兩邊相乘 $= r\,\dd r\,\dd\theta$。}
+\label{fig:ch8-polar-element}
+\end{figure}
+
+\textbf{推導：}
+\begin{enumerate}
+  \item \textbf{徑向的邊：}由半徑 $r$ 走到半徑 $r + \dd r$，長度就是 $\dd r$。
+  \item \textbf{圓周方向的邊：}這是半徑 $r$ 的圓上、張角 $\dd\theta$ 的一段弧。
+        第 2 章學過，弧度的定義正是「弧長 ÷ 半徑」，所以弧長 $= r\,\dd\theta$。
+        \textbf{這一步必須用弧度}；若 $\theta$ 用「度」，弧長就是 $\frac{\pi}{180} r\,\dd\theta$，公式會多一個討厭的常數。
+  \item \textbf{相乘：}$\dd r$ 和 $\dd\theta$ 很小時，小塊的兩對邊幾乎平行，小塊幾乎是長方形，所以
+        $\dd A \approx (\dd r)(r\,\dd\theta)$。
+  \item \textbf{精確檢查（選讀）：}小塊其實是「大扇形減小扇形」。半徑 $\rho$、張角 $\dd\theta$ 的扇形面積是 $\frac{1}{2}\rho^2\,\dd\theta$，所以
+        \[
+          \Delta A = \frac{1}{2}(r + \dd r)^2\,\dd\theta - \frac{1}{2}r^2\,\dd\theta
+                   = r\,\dd r\,\dd\theta + \frac{1}{2}(\dd r)^2\,\dd\theta .
+        \]
+        最後一項含有「兩個小量再乘一個小量」，比第一項小得多（$\dd r$ 越小，比例越小），在極限中可以忽略。跳過這一步不影響後文。
+\end{enumerate}
+
+\begin{keyidea}[極座標的面積元]
+  \begin{equation}
+    \dd A = r\,\dd r\,\dd\theta
+    \label{eq:ch8-polar-dA}
+  \end{equation}
+  因此
+  \begin{equation}
+    \iint_R f(x,y)\,\dd A = \iint_R f(r\cos\theta,\ r\sin\theta)\ r\,\dd r\,\dd\theta
+    \label{eq:ch8-polar-integral}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  \dd A & 面積元，單位 $\mathrm{m}^2$。 \\
+  r & 小塊到原點的距離（m）。它出現在面積元裡，是因為圓周方向的邊長是 $r\,\dd\theta$。 \\
+  \dd r & 小塊在徑向的厚度（m）。 \\
+  \dd\theta & 小塊的張角（弧度，沒有單位）。所以 $r\,\dd r\,\dd\theta$ 的單位是 $\mathrm{m} \cdot \mathrm{m} = \mathrm{m}^2$ \ensuremath{\checkmark}——少了 $r$，單位就只剩 m，不可能是面積。 \\
+  f(r\cos\theta,\ r\sin\theta) & 把原本的被積函數中的 $x$、$y$ 用式 \eqref{eq:ch8-polar} 換掉，寫成 $r$、$\theta$ 的函數。
+\end{symlist}
+
+\conceptcard{極座標面積元}{area element in polar coordinates}
+{用圓圈和射線切出的一小塊「彎曲長方形」的面積：$\dd A = r\,\dd r\,\dd\theta$。}
+{半徑 $10\ \mathrm{cm}$ 處，$\dd r = 1\ \mathrm{mm}$、$\dd\theta = 0.01$ 的小塊面積約
+ $0.1 \times 0.001 \times 0.01\ \mathrm{m}^2 = 10^{-6}\ \mathrm{m}^2$（$1\ \mathrm{mm}^2$）；
+ 同樣的 $\dd r$、$\dd\theta$ 在半徑 $1\ \mathrm{cm}$ 處，面積只有十分之一。}
+{計算圓盤、圓環、扇形、光碟、透鏡、鼓面、颱風範圍等任何有「中心」的區域上的積分。}
+{像\textbf{切薄餅}：從中心切成 8 塊，再在半徑一半處畫一圈，每一塊被分成「內塊」和「外塊」。
+ 外塊雖然和內塊一樣「厚」（$\dd r$ 相同）、一樣「尖」（$\dd\theta$ 相同），面積卻大得多，因為它在離中心較遠的地方，那裡的圓周較長。}
+
+\subsection{第一個例子：圓的面積}
+
+\begin{example}[用極座標求圓面積]
+  求半徑 $R$ 的圓盤的面積。
+\end{example}
+\begin{solution}
+  圓盤在極座標中是一個「長方形」：$0 \le r \le R$、$0 \le \theta \le 2\pi$——上下限都是常數！
+  \[
+    A = \int_0^{2\pi}\!\!\int_0^{R} r\,\dd r\,\dd\theta
+      = \left[\int_0^{2\pi}\dd\theta\right]\left[\int_0^{R} r\,\dd r\right]
+      = 2\pi \times \frac{R^2}{2} = \pi R^2 .
+  \]
+  第二步用了式 \eqref{eq:ch8-separable}（可分離）。比起直角座標的三角代換，這裡只用到 $\int r\,\dd r = \frac{r^2}{2}$。
+\end{solution}
+
+這個計算也給了「$\pi R^2$」一個漂亮的解釋：把圓盤切成許多同心細圓環，半徑 $r$ 的細環周長 $2\pi r$、寬 $\dd r$，
+面積約 $2\pi r\,\dd r$。所有細環加起來 $\int_0^R 2\pi r\,\dd r = \pi R^2$。
+這相當於把圓盤「剝洋蔥」般剝成一圈一圈（圖 \ref{fig:ch8-rings}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \begin{scope}
+    \foreach \r/\c in {2.0/10, 1.6/25, 1.2/10, 0.8/25, 0.4/10} \fill[qmblue!\c] (0,0) circle (\r);
+    \fill[qmorange!55, even odd rule] (0,0) circle (1.6) circle (1.35);
+    \draw[qmblue] (0,0) circle (2.0);
+    \draw[->, thick] (0,0) -- (0:1.35) node[midway, below, font=\small] {① $r$};
+    \draw[<->, qmred] (90:1.35) -- (90:1.6);
+    \draw[->, qmred] (-1.6,2.35) node[left, font=\small] {② $\dd r$} -- (-0.05,1.5);
+    \node[font=\small] at (0,-2.5) {同心細圓環};
+  \end{scope}
+  \draw[->, very thick, qmgray] (2.6,0) -- (3.8,0) node[midway, above, font=\small, text=black] {③ 剪開拉直};
+  \begin{scope}[xshift=4.3cm]
+    \fill[qmorange!55] (0,-0.12) rectangle (6.0,0.12);
+    \draw[qmorange!80!black] (0,-0.12) rectangle (6.0,0.12);
+    \draw[<->] (0,-0.45) -- (6,-0.45) node[midway, below, font=\small] {④ 長 $= 2\pi r$（周長）};
+    \draw[<->, qmred] (6.3,-0.12) -- (6.3,0.12);
+    \node[font=\small, text=qmred, anchor=west] at (6.35,0) {$\dd r$};
+    \node[font=\small, align=center] at (3,1.0) {⑤ 面積 $\approx 2\pi r\,\dd r$};
+  \end{scope}
+\end{tikzpicture}
+\caption{把圓盤看成許多同心細圓環（像洋蔥的切面）。① 某一環的半徑是 $r$，② 寬度是 $\dd r$；
+③ 把這一環剪開拉直，④ 得到一條長 $2\pi r$、寬 $\dd r$ 的細帶，⑤ 面積約 $2\pi r\,\dd r$。
+這正是 $r\,\dd r\,\dd\theta$ 對 $\theta$ 由 0 積到 $2\pi$ 的結果。}
+\label{fig:ch8-rings}
+\end{figure}
+
+\begin{keyidea}[圓對稱時的捷徑]
+  若被積函數只和 $r$ 有關（和方向 $\theta$ 無關），稱為\kw{圓對稱}{circularly symmetric}或\kw{軸對稱}{axisymmetric}，則
+  \begin{equation}
+    \iint_{\text{圓盤}} f(r)\,\dd A = \int_0^{R} f(r)\,2\pi r\,\dd r
+    \label{eq:ch8-ring}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  f(r) & 只和離中心距離有關的函數，例如圓盤的面密度 $\sigma(r)$。 \\
+  2\pi r\,\dd r & 半徑 $r$、寬 $\dd r$ 的細圓環的面積（圖 \ref{fig:ch8-rings}）。它是 $r\,\dd r\,\dd\theta$ 對 $\theta$ 積分一整圈的結果。 \\
+  R & 圓盤的半徑。若是圓環（內半徑 $a$、外半徑 $b$），下限改為 $a$、上限改為 $b$。
+\end{symlist}
+
+\subsection{更多例子}
+
+\begin{example}[中心薄、邊緣厚的圓盤]
+  一個半徑 $R = 0.10\ \mathrm{m}$ 的圓形金屬片，面密度由中心的 0 線性增加到邊緣的 $\sigma_0 = 20\ \si{\kilogram\per\metre\squared}$：
+  $\sigma(r) = \sigma_0 \frac{r}{R}$。求它的質量，並和同樣大小、面密度處處為 $\sigma_0$ 的圓片比較。
+\end{example}
+\begin{solution}
+  用式 \eqref{eq:ch8-ring}：
+  \[
+    M = \int_0^{R} \sigma_0\frac{r}{R}\,2\pi r\,\dd r = \frac{2\pi\sigma_0}{R}\int_0^R r^2\,\dd r
+      = \frac{2\pi\sigma_0}{R}\cdot\frac{R^3}{3} = \frac{2}{3}\pi\sigma_0 R^2 .
+  \]
+  代入數字：$M = \frac{2}{3}\pi \times 20 \times 0.10^2\ \mathrm{kg} \approx 0.419\ \mathrm{kg}$。
+  均勻圓片的質量是 $\sigma_0 \pi R^2 \approx 0.628\ \mathrm{kg}$。比值正好 $\frac{2}{3}$。
+
+  \textbf{意義：}面密度的\textbf{平均值}不是 $\frac{\sigma_0}{2}$（中心和邊緣的平均），而是 $\frac{2}{3}\sigma_0$。
+  原因是外圈的面積比內圈大：面密度大的外圈「佔了更多票」。這是一個很好的例子，說明「平均」要用式 \eqref{eq:ch8-average} 來算，不能憑直覺取中間值。
+\end{solution}
+
+\begin{example}[拋物面天線（或一個鑊）能裝多少水]
+  一個拋物面碗，碗口半徑 $R$、深 $h$，碗面的形狀是 $z = h\frac{r^2}{R^2}$（$z$ 由碗底向上量）。
+  求它能裝的水的體積。以 $R = 0.20\ \mathrm{m}$、$h = 0.10\ \mathrm{m}$ 為例。
+\end{example}
+\begin{solution}
+  水面在 $z = h$。在半徑 $r$ 處，水柱的高度是「水面減碗面」$= h - h\frac{r^2}{R^2}$。
+  體積 = 水柱高度在碗口圓盤上的二重積分（\S\ref{sec:ch8-double} 的「曲面下體積」）：
+  \[
+    V = \int_0^{R} h\Big(1 - \frac{r^2}{R^2}\Big)\,2\pi r\,\dd r
+      = 2\pi h\Big[\frac{r^2}{2} - \frac{r^4}{4R^2}\Big]_0^R
+      = 2\pi h\Big(\frac{R^2}{2} - \frac{R^2}{4}\Big) = \frac{1}{2}\pi R^2 h .
+  \]
+  數字：$V = \frac{1}{2}\pi \times 0.2^2 \times 0.1\ \mathrm{m}^3 \approx 6.28 \times 10^{-3}\ \mathrm{m}^3 \approx 6.3\ \mathrm{L}$。
+
+  \textbf{意義：}拋物面碗的容量正好是同底同高圓柱（$\pi R^2 h$）的一半。
+  （相比之下，圓錐是三分之一，\S\ref{sec:ch8-cylsph} 會證明。）
+\end{solution}
+
+\begin{example}[扇形的面積]
+  求半徑 $R$、張角 $\alpha$（弧度）的扇形面積。一塊 8 等分的 12 吋（直徑約 $30\ \mathrm{cm}$）薄餅，每塊面積多少？
+\end{example}
+\begin{solution}
+  扇形：$0 \le r \le R$，$0 \le \theta \le \alpha$。
+  \[
+    A = \int_0^{\alpha}\!\!\int_0^R r\,\dd r\,\dd\theta = \alpha \cdot \frac{R^2}{2} = \frac{1}{2}R^2\alpha .
+  \]
+  （檢查：$\alpha = 2\pi$ 時得到 $\pi R^2$ \ensuremath{\checkmark}。）薄餅：$R = 15\ \mathrm{cm}$，$\alpha = \frac{2\pi}{8} = \frac{\pi}{4}$：
+  $A = \frac{1}{2} \times 15^2 \times \frac{\pi}{4}\ \mathrm{cm}^2 \approx 88\ \mathrm{cm}^2$。
+\end{solution}
+
+\begin{example}[為轉動慣量鋪路]
+  計算 $\displaystyle J = \iint_{\text{圓盤}} (x^2 + y^2)\,\dd A$，圓盤半徑 $R$。
+\end{example}
+\begin{solution}
+  $x^2 + y^2 = r^2$，只和 $r$ 有關：
+  \[
+    J = \int_0^R r^2\,2\pi r\,\dd r = 2\pi\cdot\frac{R^4}{4} = \frac{\pi R^4}{2}.
+  \]
+  在直角座標裡這個積分要算好幾行；在極座標只需一行。\S\ref{sec:ch8-inertia} 會看到，
+  它乘上面密度就是圓盤的轉動慣量。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理中大量的問題有一個「中心」：一顆恆星、一個原子核、一個電荷、一根電線、一個漩渦的中心。
+在這些問題裡，物理量通常只和「離中心多遠」有關。極座標把這種對稱性直接寫進座標裡，
+讓積分的上下限變成常數、被積函數變得簡單。
+面積元的 $r$ 則提醒我們：\textbf{離中心越遠，同樣的「角度 × 厚度」包含越多面積}。
+
+\medskip
+\textbf{接近圓對稱的例子：}光碟、唱片、池塘的漣漪、手機鏡頭的透鏡、颱風（大致上）。
+
+\textbf{不是圓對稱的例子：}一張長方形的書桌、一個 L 形的房間——用極座標反而會讓上下限變醜。
+
+\textbf{科技應用：}光學系統（透鏡、望遠鏡的圓形鏡面）的集光計算；醫學 CT 掃描的影像重建本來就是「轉著圈」取數據；
+雷達以極座標記錄回波。
+\end{physmeaning}
+
+\begin{simplebox}
+  圓的東西用圓的方法切。用「一圈一圈」和「一片一片」去切圓盤，每小塊的面積是「厚度 × 那一圈的弧長」＝ $\dd r \times r\,\dd\theta$。
+  那個 $r$ 的意思很簡單：外圈比內圈長，所以外圈的小塊比較大。
+\end{simplebox}
+
+\begin{think}[常見誤解：「換成極座標，只要把 $\dd x\,\dd y$ 換成 $\dd r\,\dd\theta$。」]
+  這是最常見、也最致命的錯誤。如果忘了 $r$，用 $\int_0^{2\pi}\!\int_0^R \dd r\,\dd\theta$ 算圓面積，會得到 $2\pi R$——
+  那是\textbf{周長}，單位是 m 而不是 $\mathrm{m}^2$。用單位檢查就能抓到這個錯誤。
+  記住：$\dd r\,\dd\theta$ 不是面積，$r\,\dd r\,\dd\theta$ 才是。
+\end{think}
+
+\begin{think}[常見誤解：「$\theta$ 用度或弧度都一樣。」]
+  在積分裡\textbf{必須用弧度}。弧長 $= r\theta$ 只有在 $\theta$ 用弧度時才成立。
+  若 $\theta$ 用度，一整圈的積分上限變成 360，圓面積會算成 $180 R^2$，錯得離譜。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{高斯積分：極座標的一次漂亮勝利}
+\label{sec:ch8-gauss}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節看到極座標如何讓圓形區域上的積分變簡單。這一節要展示極座標一個更出人意表的用途：
+  它能算出一條\textbf{單變數}積分——一條用第 8 章的任何技巧都無從下手的積分。
+  問題是：\textbf{鐘形曲線 $\ee^{-x^2}$ 下的總面積是多少？}
+\end{bridge}
+
+\subsection{為什麼物理學家關心 $\ee^{-x^2}$}
+
+函數 $\ee^{-x^2}$ 的圖像是一個對稱的「鐘」（圖 \ref{fig:ch8-bell}）：在 $x = 0$ 時最高（等於 1），
+向兩邊迅速下降，在 $|x| = 3$ 時已經只剩約 $0.000\,12$。它在物理中無處不在：
+\begin{itemize}
+  \item \textbf{測量誤差與機率}：重複測量同一個量，結果的分布通常呈鐘形，稱為\kw{常態分布}{normal distribution}（第 19 章）。
+  \item \textbf{氣體分子的速度}：在溫度 $T$ 的氣體裡，分子速度各分量的分布正比於 $\ee^{-\frac{m v_x^2}{2 k_B T}}$（冊C 的馬克士威分布）。
+  \item \textbf{量子力學}：彈簧式振動（諧振子）的最低能量狀態，波函數的形狀正是 $\ee^{-x^2}$ 型（冊E）。
+  \item \textbf{雷射光束}：大多數雷射光束的截面亮度分布是 $\ee^{-\frac{2r^2}{w^2}}$，稱為\kw{高斯光束}{Gaussian beam}。
+\end{itemize}
+在所有這些應用中，第一個要問的問題就是：\textbf{曲線下的總面積是多少？}
+例如在機率裡，總面積必須等於 1（「總會發生某件事」），所以要知道總面積才能把曲線「歸一化」。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11cm, height=6.2cm,
+    xmin=-3.2, xmax=3.2, ymin=0, ymax=1.25,
+    axis lines=middle, xlabel={$x$}, ylabel={$y$},
+    xtick={-3,-2,-1,0,1,2,3}, ytick={0.5,1},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot[name path=g, qmblue, very thick, domain=-3.2:3.2, samples=120] {exp(-x^2)};
+  \path[name path=axisline] (axis cs:-3.2,0) -- (axis cs:3.2,0);
+  \addplot[qmblue!15] fill between[of=g and axisline];
+  \node[font=\small, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.75,0.95) {① $y = \ee^{-x^2}$，最高點 $(0,1)$};
+  \node[font=\small, fill=white, inner sep=1pt] at (axis cs:0,0.32) {② 面積 $= \,?$};
+  \draw[->, qmgray] (axis cs:2.3,0.45) node[above, font=\small, fill=white, inner sep=1pt] {③ 尾巴很快趨近 0} -- (axis cs:2.05,0.03);
+  \draw[dashed, qmred] (axis cs:-1,0) -- (axis cs:-1,0.3679);
+  \draw[dashed, qmred] (axis cs:1,0) -- (axis cs:1,0.3679);
+  \node[font=\small, text=qmred, anchor=east] at (axis cs:-1.05,0.45) {④ $x = \pm 1$ 時 $y = \ee^{-1} \approx 0.37$};
+\end{axis}
+\end{tikzpicture}
+\caption{鐘形曲線 $y = \ee^{-x^2}$。① 在 $x = 0$ 處最高，高度為 1；② 陰影是我們要求的總面積；
+③ 離開中心後，曲線迅速趨近 0，所以雖然積分範圍是由 $-\infty$ 到 $\infty$，總面積仍是有限的；
+④ 在 $x = \pm 1$ 處高度已降到 $\frac{1}{\ee} \approx 0.37$。}
+\label{fig:ch8-bell}
+\end{figure}
+
+\subsection{困難：沒有反導數}
+
+第 8 章計算定積分的標準方法，是先找反導數 $F$，再算 $F(b) - F(a)$。
+可是 $\ee^{-x^2}$ 的反導數\textbf{不能寫成任何初等函數}（多項式、根號、指數、對數、三角函數的有限組合）——
+這是十九世紀已被證明的數學事實，不是我們不夠聰明。換元、分部積分全都無效。
+
+數值上我們可以估算。用第 8 章的梯形法，由 $x = -4$ 到 $4$、每隔 $0.5$ 取一點，得到 $1.772\,45\ldots$。
+這個數看起來有點眼熟：$\sqrt{\pi} = 1.772\,45\ldots$！真的是巧合嗎？
+
+\subsection{妙招：把它平方，變成二維}
+
+設
+\[
+  I = \int_{-\infty}^{\infty} \ee^{-x^2}\,\dd x .
+\]
+我們用四步證明 $I = \sqrt{\pi}$。
+
+\textbf{第一步：把 $I$ 平方，第二個因子換個變數名稱。}
+積分變數的名稱是「啞的」：$\int \ee^{-x^2}\,\dd x$ 和 $\int \ee^{-y^2}\,\dd y$ 是同一個數（就像 $\sum_i a_i$ 和 $\sum_j a_j$ 一樣）。所以
+\begin{equation}
+  I^2 = \left(\int_{-\infty}^{\infty} \ee^{-x^2}\,\dd x\right)\left(\int_{-\infty}^{\infty} \ee^{-y^2}\,\dd y\right)
+  \label{eq:ch8-gauss-step1}
+\end{equation}
+
+\begin{symlist}
+  I & 我們要求的數：鐘形曲線下的總面積（純數字，沒有單位）。 \\
+  x,\ y & 兩個獨立的積分變數。改名只是為了下一步能把兩個積分「合併」成平面上的積分。
+\end{symlist}
+
+\textbf{第二步：兩個積分相乘＝一個二重積分。}這正是式 \eqref{eq:ch8-separable} 倒過來用：
+兩個單變數積分的乘積，等於「可分離函數」$\ee^{-x^2}\ee^{-y^2}$ 在整個平面上的二重積分。再用指數律 $\ee^{a}\ee^{b} = \ee^{a+b}$：
+\begin{equation}
+  I^2 = \int_{-\infty}^{\infty}\!\!\int_{-\infty}^{\infty} \ee^{-x^2}\ee^{-y^2}\,\dd x\,\dd y
+      = \iint_{\text{整個平面}} \ee^{-(x^2 + y^2)}\,\dd A
+  \label{eq:ch8-gauss-step2}
+\end{equation}
+
+\begin{symlist}
+  \ee^{-(x^2 + y^2)} & 一個二維的「鐘」：在原點最高，向所有方向對稱地下降（圖 \ref{fig:ch8-bell2d}）。 \\
+  \text{整個平面} & $x$ 和 $y$ 都由 $-\infty$ 到 $\infty$。 \\
+  \dd A & 面積元。
+\end{symlist}
+
+\textbf{第三步：換成極座標。}關鍵觀察：$x^2 + y^2 = r^2$！被積函數只和 $r$ 有關——它是圓對稱的。
+整個平面在極座標中是 $0 \le r < \infty$、$0 \le \theta < 2\pi$。用式 \eqref{eq:ch8-ring}：
+\begin{equation}
+  I^2 = \int_0^{2\pi}\!\!\int_0^{\infty} \ee^{-r^2}\,r\,\dd r\,\dd\theta = 2\pi\int_0^{\infty} \ee^{-r^2}\,r\,\dd r
+  \label{eq:ch8-gauss-step3}
+\end{equation}
+
+\begin{symlist}
+  r & 到原點的距離，$r^2 = x^2 + y^2$。 \\
+  r\,\dd r\,\dd\theta & 極座標面積元（式 \eqref{eq:ch8-polar-dA}）。\textbf{它多出來的那個 $r$，正是整個證明的關鍵。} \\
+  2\pi & 對 $\theta$ 積分一整圈的結果，因為被積函數與 $\theta$ 無關。
+\end{symlist}
+
+\textbf{第四步：面積元送來的 $r$ 讓積分變得可以算。}$\ee^{-r^2}$ 本身沒有反導數，但 $r\,\ee^{-r^2}$ 有！
+令 $u = r^2$，則 $\dd u = 2r\,\dd r$，即 $r\,\dd r = \frac{1}{2}\dd u$；$r$ 由 0 到 $\infty$ 時，$u$ 也由 0 到 $\infty$：
+\[
+  \int_0^{\infty} \ee^{-r^2}\,r\,\dd r = \frac{1}{2}\int_0^{\infty} \ee^{-u}\,\dd u = \frac{1}{2}\Big[-\ee^{-u}\Big]_0^{\infty} = \frac{1}{2}(0 - (-1)) = \frac{1}{2}.
+\]
+所以 $I^2 = 2\pi \times \frac{1}{2} = \pi$。因為 $\ee^{-x^2} > 0$，$I$ 必為正數，於是
+
+\begin{keyidea}[高斯積分]
+  \begin{equation}
+    \int_{-\infty}^{\infty} \ee^{-x^2}\,\dd x = \sqrt{\pi} \approx 1.772\,454
+    \label{eq:ch8-gauss}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  \ee^{-x^2} & 鐘形函數（\kw{高斯函數}{Gaussian function}）。 \\
+  -\infty,\ \infty & 積分範圍是整條數線。這是第 8 章的\textbf{廣義積分}：先積到有限的 $\pm L$，再令 $L \to \infty$。 \\
+  \sqrt{\pi} & 答案。一個和「圓」有關的數出現在一條沒有圓的積分裡——因為我們在第三步借用了平面上的圓對稱。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=9.5cm, height=7.5cm,
+    view={35}{30},
+    xlabel={$x$}, ylabel={$y$}, zlabel={$z$},
+    xmin=-2.2, xmax=2.2, ymin=-2.2, ymax=2.2, zmin=0, zmax=1.15,
+    xtick={-2,0,2}, ytick={-2,0,2}, ztick={0,0.5,1},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    colormap={qm}{color=(qmblue!15) color=(qmblue!60) color=(qmorange!70)},
+    clip=false]
+  \addplot3[surf, shader=faceted interp, draw=qmblue!40, line width=0.15pt,
+            domain=0:2.1, y domain=0:360, samples=18, samples y=37]
+    ({x*cos(y)}, {x*sin(y)}, {exp(-x^2)});
+  \addplot3[qmred, very thick, domain=0:360, samples=60] ({cos(x)}, {sin(x)}, {exp(-1)});
+  \coordinate (peak) at (axis cs:0,0,1);
+  \coordinate (ring) at (axis cs:{cos(-20)},{sin(-20)},{exp(-1)});
+\end{axis}
+  \draw[->, qmgray] ($(peak)+(4.3,0.6)$) node[right, font=\small, text=black] {① 在原點最高：$z = 1$} -- ($(peak)+(0.1,0.05)$);
+  \draw[->, qmgray] ($(ring)+(3.6,0.2)$) node[right, font=\small, text=black] {② 紅圈：$r = 1$ 處高度相同} -- (ring);
+\end{tikzpicture}
+\caption{二維的鐘 $z = \ee^{-(x^2+y^2)} = \ee^{-r^2}$。① 在原點最高；② 同一個圓上（例如紅色的 $r = 1$ 圓）各點高度相同——
+函數只和 $r$ 有關，這就是可以用式 \eqref{eq:ch8-ring} 的原因。這個「鐘」下的體積是 $\pi$，
+而它恰好等於一維的鐘下面積的平方 $I^2$。}
+\label{fig:ch8-bell2d}
+\end{figure}
+
+\begin{history}[這個積分的來歷]
+  十八世紀研究機率的數學家（例如棣美弗和拉普拉斯）在計算「擲很多次硬幣時，正面次數的分布」時，遇到了這條積分；
+  十九世紀初，高斯用鐘形曲線分析天文觀測的誤差，這條曲線因此常以他命名。
+  本節「平方後換極座標」的證明極其簡短，是數學裡被引用得最多的巧妙證明之一。
+\end{history}
+
+\conceptcard{高斯積分}{Gaussian integral}
+{鐘形曲線 $\ee^{-x^2}$ 下由 $-\infty$ 到 $\infty$ 的總面積，等於 $\sqrt{\pi}$。
+ 它無法用反導數直接算，但把它平方、看成平面上的二重積分、再換成極座標，就能算出。}
+{$\int_{-\infty}^{\infty}\ee^{-x^2}\,\dd x = 1.772\,45\ldots$；
+ 由 $-1$ 到 $1$ 的一段約 $1.494$，佔總面積的 84\%。}
+{常態分布的歸一化（第 19 章）；氣體分子速度的分布（冊C）；量子諧振子的波函數（冊E）；
+ 雷射光束的總功率；傅立葉分析中「高斯函數的轉換仍是高斯」（第 17 章）。}
+{像一個\textbf{不能直接量的東西，換一個角度就能量}：你量不出一根彎曲鐵線的長度，
+ 但把兩根一樣的鐵線圍成一個圓，量出圓的面積，就能反推每一根的長度。
+ 我們量不出一維的鐘，但兩個一維的鐘「相乘」成一個圓對稱的二維鐘，就容易量了。}
+
+\subsection{推廣：一整族有用的積分}
+
+物理中出現的鐘形曲線通常有「寬度」，例如 $\ee^{-a x^2}$。用換元就能由式 \eqref{eq:ch8-gauss} 推出：
+令 $u = \sqrt{a}\,x$，$\dd x = \frac{\dd u}{\sqrt{a}}$，
+\begin{equation}
+  \int_{-\infty}^{\infty} \ee^{-a x^2}\,\dd x = \frac{1}{\sqrt{a}}\int_{-\infty}^{\infty} \ee^{-u^2}\,\dd u = \sqrt{\frac{\pi}{a}}
+  \label{eq:ch8-gauss-a}
+\end{equation}
+
+\begin{symlist}
+  a & 一個正的常數，控制鐘的寬窄：$a$ 越大，曲線越窄，面積越小。若 $x$ 有單位（例如 m），$a$ 的單位就是 $\si{\per\metre\squared}$，使 $a x^2$ 沒有單位（指數必須是純數字）。 \\
+  u & 換元後的新變數，$u = \sqrt{a}\,x$。 \\
+  \sqrt{\frac{\pi}{a}} & 答案。單位是 $\frac{1}{\sqrt{a}}$ 的單位，即 m，和 $\int\cdots\dd x$ 的單位一致 \ensuremath{\checkmark}。
+\end{symlist}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{2.2}
+\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+積分 & 結果 & 說明 \\
+\midrule
+$\displaystyle\int_{-\infty}^{\infty} \ee^{-x^2}\,\dd x$ & $\sqrt{\pi}$ & 本節主角 \\
+$\displaystyle\int_{0}^{\infty} \ee^{-x^2}\,\dd x$ & $\dfrac{\sqrt{\pi}}{2}$ & 曲線左右對稱，半邊是一半 \\
+$\displaystyle\int_{-\infty}^{\infty} \ee^{-a x^2}\,\dd x$ & $\sqrt{\dfrac{\pi}{a}}$ & 式 \eqref{eq:ch8-gauss-a}，$a > 0$ \\
+$\displaystyle\int_{-\infty}^{\infty} x\,\ee^{-a x^2}\,\dd x$ & $0$ & 被積函數是奇函數，左右正負抵消 \\
+$\displaystyle\int_{0}^{\infty} x\,\ee^{-a x^2}\,\dd x$ & $\dfrac{1}{2a}$ & 換元 $u = x^2$ 直接可算 \\
+$\displaystyle\int_{-\infty}^{\infty} x^2\,\ee^{-a x^2}\,\dd x$ & $\dfrac{1}{2a}\sqrt{\dfrac{\pi}{a}}$ & 分部積分（見下面例題）；求「方均值」必用 \\
+$\displaystyle\frac{1}{\sigma\sqrt{2\pi}}\int_{-\infty}^{\infty} \ee^{-\frac{x^2}{2\sigma^2}}\,\dd x$ & $1$ & 常態分布的歸一化（$a = \frac{1}{2\sigma^2}$） \\
+\bottomrule
+\end{tabular}
+\caption{常用的高斯型積分。全部都由式 \eqref{eq:ch8-gauss} 加上換元或分部積分得來。}
+\label{tab:ch8-gauss}
+\end{table}
+
+\begin{example}[常態分布的歸一化常數]
+  第 19 章的常態分布寫成 $p(x) = C\,\ee^{-\frac{x^2}{2\sigma^2}}$，其中 $\sigma > 0$ 是「標準差」（衡量分布有多寬）。
+  機率的總和必須是 1，即 $\int_{-\infty}^{\infty} p(x)\,\dd x = 1$。求常數 $C$。
+\end{example}
+\begin{solution}
+  這是式 \eqref{eq:ch8-gauss-a}，其中 $a = \frac{1}{2\sigma^2}$：
+  \[
+    \int_{-\infty}^{\infty} \ee^{-\frac{x^2}{2\sigma^2}}\,\dd x = \sqrt{\frac{\pi}{\frac{1}{2\sigma^2}}} = \sqrt{2\pi\sigma^2} = \sigma\sqrt{2\pi}.
+  \]
+  要令 $C \times \sigma\sqrt{2\pi} = 1$，所以 $C = \frac{1}{\sigma\sqrt{2\pi}}$。
+  每一本統計書上的常態分布公式裡那個看似古怪的 $\sqrt{2\pi}$，就是從這裡來的。
+\end{solution}
+
+\begin{example}[（選讀）$x^2$ 乘鐘形曲線]
+  證明 $\displaystyle\int_{-\infty}^{\infty} x^2\,\ee^{-a x^2}\,\dd x = \frac{1}{2a}\sqrt{\frac{\pi}{a}}$。
+  （跳過這個例題不影響後文。）
+\end{example}
+\begin{solution}
+  把 $x^2\ee^{-ax^2}$ 寫成 $x \cdot \big(x\,\ee^{-ax^2}\big)$，對後者積分：$\int x\,\ee^{-ax^2}\dd x = -\frac{1}{2a}\ee^{-ax^2}$（微分回去即可驗證）。
+  用分部積分 $\int u\,\dd v = uv - \int v\,\dd u$，取 $u = x$、$\dd v = x\,\ee^{-ax^2}\dd x$：
+  \[
+    \int_{-\infty}^{\infty} x^2\ee^{-ax^2}\dd x
+    = \Big[-\frac{x}{2a}\ee^{-ax^2}\Big]_{-\infty}^{\infty} + \frac{1}{2a}\int_{-\infty}^{\infty}\ee^{-ax^2}\dd x .
+  \]
+  第一項在 $\pm\infty$ 處都是 0（指數下降比 $x$ 增加快得多）。第二項用式 \eqref{eq:ch8-gauss-a}，得 $\frac{1}{2a}\sqrt{\frac{\pi}{a}}$。
+  以 $a = 1$ 檢查：$\frac{\sqrt{\pi}}{2} \approx 0.886$，數值積分也得到 $0.886$ \ensuremath{\checkmark}。
+\end{solution}
+
+\begin{example}[雷射筆的中心亮度]
+  一支功率 $P = 1.0\ \mathrm{mW}$ 的雷射筆，光束截面的強度（每平方公尺的功率）是高斯分布
+  $I(r) = I_0\,\ee^{-\frac{2r^2}{w^2}}$，光束半徑 $w = 1.0\ \mathrm{mm}$。求中心強度 $I_0$，並和正午陽光（約 $1000\ \si{\watt\per\metre\squared}$）比較。
+\end{example}
+\begin{solution}
+  總功率是強度在整個截面上的二重積分。強度只和 $r$ 有關，用式 \eqref{eq:ch8-ring}：
+  \[
+    P = \int_0^{\infty} I_0\,\ee^{-\frac{2r^2}{w^2}}\,2\pi r\,\dd r .
+  \]
+  令 $u = \frac{2r^2}{w^2}$，$\dd u = \frac{4r}{w^2}\dd r$，即 $2\pi r\,\dd r = \frac{\pi w^2}{2}\dd u$：
+  \[
+    P = I_0\frac{\pi w^2}{2}\int_0^{\infty}\ee^{-u}\,\dd u = \frac{\pi w^2}{2}I_0
+    \qquad\Longrightarrow\qquad I_0 = \frac{2P}{\pi w^2}.
+  \]
+  數字：$I_0 = \frac{2 \times 1.0 \times 10^{-3}}{\pi \times (1.0 \times 10^{-3})^2}\ \si{\watt\per\metre\squared} \approx 640\ \si{\watt\per\metre\squared}$。
+  只是 1 mW 的小雷射筆，中心亮度已經接近正午陽光的三分之二——而且全部集中在一種顏色、一個方向。
+  這就是為什麼\textbf{絕對不可以用雷射筆照眼睛}：眼球的晶狀體會把這些平行光聚焦到視網膜上極小的一點。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}高斯積分是整個物理學中出現頻率最高的積分之一。
+只要一個量是「很多細小、獨立的隨機因素加起來」的結果，它的分布就趨向鐘形（第 19 章的中央極限定理）；
+而要從鐘形分布算出任何平均值、機率或歸一化常數，都要用到本節的積分表。
+
+\medskip
+\textbf{接近高斯分布的例子：}同一批學生的身高；多次測量同一長度的讀數；雷射光束的截面；
+在一定溫度下氣體分子速度的一個分量。
+
+\textbf{不是高斯分布的例子：}地震的大小（大地震比高斯分布預測的多得多，是冪律，見第 1 章）；
+收入分布（有很長的「右尾巴」）；放射性衰變的時間間隔（指數分布）。
+
+\textbf{科技應用：}光纖和雷射的設計；影像處理的「高斯模糊」濾鏡；金融風險模型；質量管理中的「六標準差」。
+\end{physmeaning}
+
+\begin{simplebox}
+  $\ee^{-x^2}$ 下面的面積，直接算不出來。訣竅是：拿兩個一樣的鐘，一個沿 $x$ 方向、一個沿 $y$ 方向，「乘」成一個立體的、四面都對稱的鐘。
+  立體的鐘用一圈一圈的圓環去切，每圈的面積 $2\pi r\,\dd r$ 帶來一個 $r$，積分就變得很容易，答案是 $\pi$。
+  立體的鐘是平面鐘的「平方」，所以平面鐘的面積是 $\sqrt{\pi}$。
+\end{simplebox}
+
+\begin{think}[常見誤解：「用同樣的方法也能算 $\int_0^1 \ee^{-x^2}\,\dd x$。」]
+  不行。平方後得到的是 $\ee^{-(x^2+y^2)}$ 在\textbf{正方形} $0 \le x, y \le 1$ 上的積分；
+  正方形在極座標裡上下限很醜（$r$ 的上限隨 $\theta$ 改變），並不會變簡單。
+  這個方法之所以成功，是因為「整個平面」在極座標中是一個「長方形」$0 \le r < \infty$、$0 \le \theta < 2\pi$。
+  有限區間上的值（例如 $\int_0^1 \ee^{-x^2}\,\dd x \approx 0.7468$）只能查表或用數值方法求——統計學的「常態分布表」就是這樣來的。
+\end{think}
+
+\begin{think}[常見誤解：「$\int_{-\infty}^{\infty}$ 的範圍是無限長，面積一定也是無限大。」]
+  不一定。第 8 章的廣義積分已經說過：只要曲線下降得夠快，無限長的區域也可以有有限的面積。
+  $\ee^{-x^2}$ 下降得極快（比 $\frac{1}{x^2}$ 快得多），所以面積有限。
+  相反，$\frac{1}{x}$ 由 1 積到 $\infty$ 就是無限大。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{三重積分：把體積切成小方塊}
+\label{sec:ch8-triple}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  到目前為止，所有的量都分布在一塊\textbf{平面}上：鐵板、圓盤、雷射光束的截面。
+  可是真實世界是立體的：一塊石頭的密度內外不同，大氣的密度隨高度改變，地球內部由外殼到地核越來越密。
+  這一節回答：\textbf{當一個量分布在三維空間裡時，怎樣求它的總量？}
+  好消息是：你已經掌握了所有需要的想法，只要把「二」換成「三」。
+\end{bridge}
+
+\subsection{由面密度到體密度}
+
+\S\ref{sec:ch8-double} 的鐵板用面密度 $\sigma$（$\si{\kilogram\per\metre\squared}$）描述。立體的物體要用\kw{密度}{density}（又稱體密度）
+$\rho$（讀作 rho）描述：每立方公尺有多少公斤，單位 $\si{\kilogram\per\metre\cubed}$。
+均勻時 $M = \rho V$；不均勻時，$\rho$ 是位置的函數 $\rho(x,y,z)$，我們照舊「切、近似、加、取極限」：
+把物體切成許多邊長 $\Delta x$、$\Delta y$、$\Delta z$ 的小方塊，每塊的體積是 $\Delta V = \Delta x\,\Delta y\,\Delta z$，
+質量約為 $\rho(x_k,y_k,z_k)\,\Delta V$，全部加起來再取極限（圖 \ref{fig:ch8-box}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x={(1.3cm,0cm)}, y={(0.55cm,0.45cm)}, z={(0cm,1.2cm)}, line join=round, >=Stealth]
+  % 大長方體（半透明）
+  \def\A{4}\def\B{3}\def\C{3}
+  \fill[qmblue!6] (0,0,0) -- (\A,0,0) -- (\A,0,\C) -- (0,0,\C) -- cycle;
+  \fill[qmblue!12] (\A,0,0) -- (\A,\B,0) -- (\A,\B,\C) -- (\A,0,\C) -- cycle;
+  \fill[qmblue!4] (0,0,\C) -- (\A,0,\C) -- (\A,\B,\C) -- (0,\B,\C) -- cycle;
+  % 格線
+  \foreach \i in {1,...,3} \draw[qmblue!30] (\i,0,0) -- (\i,0,\C) -- (\i,\B,\C);
+  \foreach \k in {1,2} \draw[qmblue!30] (0,0,\k) -- (\A,0,\k) -- (\A,\B,\k);
+  \foreach \j in {1,2} \draw[qmblue!30] (\A,\j,0) -- (\A,\j,\C) -- (0,\j,\C);
+  \draw[qmblue, thick] (0,0,0) -- (\A,0,0) -- (\A,0,\C) -- (0,0,\C) -- cycle;
+  \draw[qmblue, thick] (\A,0,0) -- (\A,\B,0) -- (\A,\B,\C) -- (\A,0,\C);
+  \draw[qmblue, thick] (0,0,\C) -- (0,\B,\C) -- (\A,\B,\C);
+  % 突出的小方塊（在前方頂層）
+  \begin{scope}[shift={(2,0,2)}]
+    \fill[qmorange!45] (0,0,0) -- (1,0,0) -- (1,0,1) -- (0,0,1) -- cycle;
+    \fill[qmorange!65] (1,0,0) -- (1,1,0) -- (1,1,1) -- (1,0,1) -- cycle;
+    \fill[qmorange!25] (0,0,1) -- (1,0,1) -- (1,1,1) -- (0,1,1) -- cycle;
+    \draw[qmorange!80!black, thick] (0,0,0) -- (1,0,0) -- (1,0,1) -- (0,0,1) -- cycle (1,0,0) -- (1,1,0) -- (1,1,1) -- (1,0,1) (0,0,1) -- (0,1,1) -- (1,1,1);
+  \end{scope}
+  % 尺寸
+  \draw[<->, qmorange!80!black] (2,0,1.8) -- node[below, font=\small, fill=white, inner sep=1pt] {① $\Delta x$} (3,0,1.8);
+  \draw[<->, qmorange!80!black] (3.1,0,1.9) -- (3.1,1,1.9);
+  \draw[->, qmgray] (3.6,-0.6,1.2) node[below, font=\small, text=black] {② $\Delta y$} -- (3.1,0.5,1.9);
+  \draw[<->, qmorange!80!black] (1.85,0,2) -- node[left, font=\small, fill=white, inner sep=1pt] {③ $\Delta z$} (1.85,0,3);
+  % 軸
+  \draw[->, thick] (\A,0,0) -- (\A+0.8,0,0) node[right] {$x$};
+  \draw[->, thick] (0,0,\C) -- (0,0,\C+0.7) node[above] {$z$};
+  \draw[->, thick] (\A,\B,0) -- (\A,\B+0.9,0) node[right] {$y$};
+  \draw[->, qmgray] (\A+1.25,1,3.1) -- (2.7,0.5,2.6);
+  \node[font=\small, align=left, anchor=west] at (\A+1.2,1,3.1) {④ 小方塊的質量\\\quad$\approx \rho(x_k,y_k,z_k)\,\Delta x\,\Delta y\,\Delta z$};
+\end{tikzpicture}
+\caption{三重積分：把立體切成小方塊。橙色小方塊的 ① 寬 $\Delta x$、② 深 $\Delta y$、③ 高 $\Delta z$，
+體積 $\Delta V = \Delta x\,\Delta y\,\Delta z$；④ 它的質量約為「該處的密度 × 體積」。所有小方塊加起來再取極限，就是總質量。}
+\label{fig:ch8-box}
+\end{figure}
+
+\begin{definition}[三重積分]
+  \begin{equation}
+    \iiint_V f(x,y,z)\,\dd V = \lim_{\Delta V_k \to 0}\ \sum_k f(x_k,y_k,z_k)\,\Delta V_k
+    \label{eq:ch8-triple-def}
+  \end{equation}
+  在直角座標中，\kw{體積元}{volume element}是 $\dd V = \dd x\,\dd y\,\dd z$。
+\end{definition}
+
+\begin{symlist}
+  V & 積分的立體區域（例如一塊石頭所佔的空間）。注意：這裡的 $V$ 是「區域的名字」，和「體積的數值」共用同一個字母，要從上下文分辨。 \\
+  f(x,y,z) & 三變數函數，例如密度 $\rho$（$\si{\kilogram\per\metre\cubed}$）或電荷密度（$\si{\coulomb\per\metre\cubed}$）。 \\
+  \Delta V_k & 第 $k$ 個小方塊的體積（$\mathrm{m}^3$）。 \\
+  \dd V & 體積元：無限小的一塊體積，$\dd V = \dd x\,\dd y\,\dd z$（直角座標）。 \\
+  \iiint_V & 三個積分號：在三維區域上累加。結果的單位 $= [f] \times \mathrm{m}^3$。
+\end{symlist}
+
+和二重積分一樣：
+\begin{itemize}
+  \item $\iiint_V 1\,\dd V$ = 區域的\textbf{體積}；
+  \item $\iiint_V \rho\,\dd V$ = 總\textbf{質量}；
+  \item $\bar{f} = \frac{1}{V}\iiint_V f\,\dd V$ = $f$ 在區域內的\textbf{平均值}（例如一間房間的平均溫度）。
+\end{itemize}
+
+\conceptcard{三重積分}{triple integral}
+{把分布在立體區域內的量，切成無數小方塊，每塊「密度 × 體積」全部加起來所得的總量。}
+{一個 $1\ \mathrm{m}^3$ 的立方體，密度 $\rho = (x + y + z)\ \si{\kilogram\per\metre\cubed}$，總質量 $1.5\ \mathrm{kg}$（下面例題）；
+ 地球大氣的總質量約 $5 \times 10^{18}\ \mathrm{kg}$，就是空氣密度在整個大氣層上的三重積分。}
+{求立體的質量、總電荷、總熱量；在冊D，電荷密度的三重積分是總電荷，高斯定律的一邊正是它；
+ 在冊E，機率密度 $|\psi|^2$ 在全空間的三重積分必須等於 1。}
+{像\textbf{計算一個西瓜有多少籽}：籽在不同部位疏密不同，把西瓜切成很多小方粒，
+ 每粒數一下（密度 × 體積），全部加起來。}
+
+\subsection{計算：三層累次積分}
+
+富比尼定理同樣適用：三重積分可以拆成三層單變數積分，由內向外一層一層算。
+對長方體 $a \le x \le b$、$c \le y \le d$、$p \le z \le q$：
+\begin{equation}
+  \iiint_V f\,\dd V = \int_a^b\!\!\int_c^d\!\!\int_p^q f(x,y,z)\,\dd z\,\dd y\,\dd x
+  \label{eq:ch8-triple-iter}
+\end{equation}
+
+\begin{symlist}
+  \int_p^q \cdots\,\dd z & 最內層：固定 $x$、$y$，沿一根豎直的「細柱」對 $z$ 積分。 \\
+  \int_c^d \cdots\,\dd y & 中層：把細柱排成一片「薄片」，對 $y$ 積分。 \\
+  \int_a^b \cdots\,\dd x & 外層：把所有薄片疊起來，對 $x$ 積分。 \\
+  a,b,c,d,p,q & 長方體在三個方向的範圍（常數）。長方體上六種次序都可以，選最方便的。
+\end{symlist}
+
+\begin{example}[密度不均勻的立方體]
+  邊長 $1\ \mathrm{m}$ 的立方體 $0 \le x, y, z \le 1$，密度 $\rho = (x + y + z)\ \si{\kilogram\per\metre\cubed}$。求質量。
+\end{example}
+\begin{solution}
+  \textbf{最內層（對 $z$）：}$\int_0^1 (x + y + z)\,\dd z = x + y + \frac{1}{2}$。
+
+  \textbf{中層（對 $y$）：}$\int_0^1 \big(x + y + \frac{1}{2}\big)\,\dd y = x + \frac{1}{2} + \frac{1}{2} = x + 1$。
+
+  \textbf{外層（對 $x$）：}$\int_0^1 (x + 1)\,\dd x = \frac{1}{2} + 1 = \frac{3}{2}$。
+
+  所以 $M = 1.5\ \mathrm{kg}$。\textbf{捷徑檢查：}由對稱性，$\iiint x\,\dd V = \iiint y\,\dd V = \iiint z\,\dd V$，
+  而 $\iiint x\,\dd V = \int_0^1 x\,\dd x \times 1 \times 1 = \frac{1}{2}$，三項加起來 $\frac{3}{2}$ \ensuremath{\checkmark}。
+  平均密度 $\frac{1.5\ \mathrm{kg}}{1\ \mathrm{m}^3} = 1.5\ \si{\kilogram\per\metre\cubed}$，正好是中心點 $(0.5, 0.5, 0.5)$ 的密度（又是因為 $\rho$ 是一次函數）。
+\end{solution}
+
+\subsection{物理例子：頭頂上的空氣有多重？}
+
+\begin{example}[大氣壓力的來源]
+  地面附近的空氣密度約 $\rho_0 = 1.225\ \si{\kilogram\per\metre\cubed}$，並隨高度 $z$ 近似按指數下降：
+  $\rho(z) = \rho_0\,\ee^{-\frac{z}{H}}$，其中 $H \approx 8.4\ \mathrm{km}$ 稱為\kw{標高}{scale height}。
+  求地面上一塊 $1\ \mathrm{m} \times 1\ \mathrm{m}$ 的面積上方、一直到太空的空氣柱的質量和重量。
+\end{example}
+\begin{solution}
+  空氣柱是 $0 \le x \le 1$、$0 \le y \le 1$、$0 \le z < \infty$（單位 m）。密度只和 $z$ 有關：
+  \[
+    M = \int_0^1\!\!\int_0^1\!\!\int_0^{\infty} \rho_0\,\ee^{-\frac{z}{H}}\,\dd z\,\dd y\,\dd x
+      = (1\ \mathrm{m})(1\ \mathrm{m}) \times \rho_0\int_0^{\infty}\ee^{-\frac{z}{H}}\,\dd z .
+  \]
+  令 $u = \frac{z}{H}$，$\dd z = H\,\dd u$：$\int_0^{\infty}\ee^{-\frac{z}{H}}\dd z = H\int_0^{\infty}\ee^{-u}\dd u = H$。所以
+  \[
+    M = (1\ \mathrm{m}^2)\,\rho_0 H = 1 \times 1.225 \times 8400\ \mathrm{kg} \approx 1.03 \times 10^{4}\ \mathrm{kg}.
+  \]
+  超過 10 公噸！它的重量 $Mg \approx 1.03 \times 10^4 \times 9.8\ \mathrm{N} \approx 1.01 \times 10^{5}\ \mathrm{N}$。
+  這就是每平方公尺地面承受的力，也就是\textbf{大氣壓力} $\approx 1.01 \times 10^{5}\ \mathrm{Pa}$——
+  和實測的標準大氣壓 $101\,325\ \mathrm{Pa}$ 非常接近。
+
+  \textbf{意義：}$\rho_0 H$ 的意思是「如果大氣的密度處處等於地面的密度，大氣層只有 $H = 8.4\ \mathrm{km}$ 厚」。
+  指數分布的總量等於「起始值 × 特徵長度」，這個結果在物理中反覆出現（放射性、電容放電……都一樣）。
+  （密度為什麼會指數下降，冊C 會用波茲曼分布解釋。）
+\end{solution}
+
+\subsection{非長方體區域}
+
+和二重積分一樣，區域不是長方體時，內層的上下限會含有外層的變數。
+方法是：\textbf{先看整體範圍，一層一層往內「收窄」}。
+
+\begin{example}[四面體的體積]
+  求由三個座標平面和平面 $x + y + z = 1$ 所圍的四面體的體積（圖 \ref{fig:ch8-tetra}）。
+\end{example}
+\begin{solution}
+  \textbf{定上下限（由外到內）：}
+  \begin{enumerate}
+    \item 整個四面體在 $x$ 方向由 0 到 1。
+    \item 固定 $x$ 後，切出一個三角形薄片（圖 \ref{fig:ch8-tetra}②）：在底面上，$y$ 由 0 到斜邊 $y = 1 - x$。
+    \item 固定 $x$、$y$ 後，豎直細柱由底面 $z = 0$ 升到斜面 $z = 1 - x - y$。
+  \end{enumerate}
+  \[
+    V = \int_0^1\!\!\int_0^{1-x}\!\!\int_0^{1-x-y} \dd z\,\dd y\,\dd x
+      = \int_0^1\!\!\int_0^{1-x} (1 - x - y)\,\dd y\,\dd x .
+  \]
+  中層：令 $s = 1 - x$（固定 $x$ 時是常數），$\int_0^{s}(s - y)\,\dd y = s^2 - \frac{s^2}{2} = \frac{s^2}{2}$。
+  外層：$\int_0^1 \frac{(1-x)^2}{2}\,\dd x = \frac{1}{2}\cdot\frac{1}{3} = \frac{1}{6}$。
+
+  檢查：四面體是「錐體」，體積 $= \frac{1}{3} \times$ 底面積 $\times$ 高 $= \frac{1}{3}\times\frac{1}{2}\times 1 = \frac{1}{6}$ \ensuremath{\checkmark}。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x={(-1.7cm,-1.1cm)}, y={(3.0cm,0cm)}, z={(0cm,3.0cm)}, line join=round, >=Stealth]
+  \coordinate (O) at (0,0,0);
+  \coordinate (X) at (1,0,0);
+  \coordinate (Y) at (0,1,0);
+  \coordinate (Z) at (0,0,1);
+  \fill[qmblue!10] (X) -- (Y) -- (Z) -- cycle;
+  \fill[qmblue!18] (O) -- (X) -- (Z) -- cycle;
+  % 三角形薄片 x = 0.4
+  \fill[qmorange!40, opacity=0.85] (0.4,0,0) -- (0.4,0.6,0) -- (0.4,0,0.6) -- cycle;
+  \draw[qmorange!80!black, thick] (0.4,0,0) -- (0.4,0.6,0) -- (0.4,0,0.6) -- cycle;
+  % 細柱
+  \draw[qmred, very thick] (0.4,0.25,0) -- (0.4,0.25,0.35);
+  \fill[qmred] (0.4,0.25,0) circle (0.6pt);
+  \draw[qmblue, thick] (X) -- (Y) -- (Z) -- cycle;
+  \draw[qmblue, thick] (O) -- (X);
+  \draw[qmblue, thick, dashed] (O) -- (Y);
+  \draw[qmblue, thick] (O) -- (Z);
+  \draw[->] (X) -- (1.35,0,0) node[below left, font=\small] {$x$};
+  \draw[->] (Y) -- (0,1.35,0) node[right, font=\small] {$y$};
+  \draw[->] (Z) -- (0,0,1.3) node[above, font=\small] {$z$};
+  \node[font=\scriptsize, left] at (Z) {1};
+  \node[font=\scriptsize, below] at (Y) {1};
+  \node[font=\scriptsize, below left] at (X) {1};
+  \node[font=\small, anchor=west] at (0,0.75,1.05) {① 斜面 $x + y + z = 1$};
+  \draw[->, qmgray] (0,0.75,1.02) -- (0.15,0.5,0.35);
+  \node[font=\small, anchor=west] at (1.0,0.95,0) {② 固定 $x$ 的三角形薄片};
+  \draw[->, qmgray] (1.0,0.95,0) -- (0.4,0.3,0.08);
+  \node[font=\small, anchor=east] at (0,-0.3,0.8) {③ 細柱：$z$ 由 0 到 $1 - x - y$};
+  \draw[->, qmgray] (0,-0.29,0.78) -- (0.4,0.24,0.3);
+\end{tikzpicture}
+\caption{四面體 $x, y, z \ge 0$、$x + y + z \le 1$。① 頂面是斜平面；② 固定 $x$ 時，截面是一個直角三角形薄片，
+它在 $y$ 方向伸到 $1 - x$；③ 再固定 $y$ 時，豎直細柱由底面升到斜面，高度 $1 - x - y$。三重積分就是把細柱排成薄片、再把薄片疊成四面體。}
+\label{fig:ch8-tetra}
+\end{figure}
+
+\subsection{切片法：只要知道截面積}
+
+上面的例子透露了一個常用的捷徑。如果內兩層積分（對 $y$、$z$）只是求\textbf{截面的面積} $A(x)$，那麼
+\begin{equation}
+  V = \int_a^b A(x)\,\dd x
+  \label{eq:ch8-slicing}
+\end{equation}
+
+\begin{symlist}
+  A(x) & 在位置 $x$ 處、垂直於 $x$ 軸切開所得截面的面積（$\mathrm{m}^2$）。 \\
+  \dd x & 薄片的厚度（m）。$A(x)\,\dd x$ 是一片薄片的體積。 \\
+  a,\ b & 立體在 $x$ 方向的範圍。
+\end{symlist}
+
+這就是「把麵包切成薄片、每片體積＝面積 × 厚度」的想法。它對\textbf{錐體}特別有用：
+高 $h$、底面積 $B$ 的錐體（任何形狀的底），在離頂點 $z$ 處的截面是底面按比例 $\frac{z}{h}$ 縮小的圖形，
+面積 $A(z) = B\frac{z^2}{h^2}$（面積按長度的平方縮放——第 1 章的標度律！），所以
+\[
+  V = \int_0^h B\frac{z^2}{h^2}\,\dd z = \frac{B}{h^2}\cdot\frac{h^3}{3} = \frac{1}{3}Bh .
+\]
+這就是中學公式「錐體體積 $= \frac{1}{3}$ 底面積 × 高」的證明。
+
+\begin{example}[吉薩大金字塔]
+  吉薩大金字塔的底是邊長約 $230\ \mathrm{m}$ 的正方形，原本高約 $146.6\ \mathrm{m}$。估算它的體積。
+  若石灰岩的密度約 $2500\ \si{\kilogram\per\metre\cubed}$，而金字塔內部大部分是實心石塊，估算它的質量。
+\end{example}
+\begin{solution}
+  $V = \frac{1}{3} \times 230^2 \times 146.6\ \mathrm{m}^3 \approx 2.59 \times 10^{6}\ \mathrm{m}^3$。
+  質量 $\approx 2500 \times 2.59 \times 10^{6}\ \mathrm{kg} \approx 6.5 \times 10^{9}\ \mathrm{kg}$，約 650 萬公噸。
+  （真實值會小一些，因為內部有通道和空隙，石塊之間也有縫。這是第 1 章的數量級估算。）
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理世界是三維的，幾乎所有「總量」——質量、電荷、能量、粒子數、機率——都是某種密度的三重積分。
+在冊D，高斯定律說「穿出一個封閉曲面的電通量正比於裡面的總電荷」，總電荷就是 $\iiint \rho_q\,\dd V$；
+在冊E，「粒子一定在某處」寫成 $\iiint |\psi|^2\,\dd V = 1$。
+
+\medskip
+\textbf{接近均勻（不必積分）的例子：}一杯水、一塊實心鐵塊，直接用 $M = \rho V$。
+
+\textbf{必須積分的例子：}大氣層（指數下降）、海水（溫度和鹽度隨深度改變）、地球（中心的密度是地表岩石的四倍以上，\S\ref{sec:ch8-cylsph} 會用一個簡單模型估算）、恆星內部。
+
+\textbf{科技應用：}醫學 CT 和 MRI 把人體分成許多小立方體（「體素」，\textit{voxel}），每個體素記錄一個數值，
+對器官範圍內的體素求和就是一個數值三重積分；3D 打印軟件計算物件的用料；油田估算地下儲量。
+\end{physmeaning}
+
+\begin{simplebox}
+  三重積分就是二重積分再多一個方向：把立體切成很多小方粒，每粒「密度 × 體積」，全部加起來。
+  計算時一層一層來：先沿豎直方向加成細柱，再把細柱排成薄片，最後把薄片疊起來。
+\end{simplebox}
+
+\begin{think}[常見誤解：「二重積分是體積，所以三重積分是『四維體積』，無法想像。」]
+  二重積分只有在被積函數是「高度」時才是體積（\S\ref{sec:ch8-double} 的誤解）。三重積分也不必想成四維的東西——
+  最好的圖像是：\textbf{被積函數是一種密度，三重積分是它的總量}。
+  密度可以是質量密度、電荷密度、能量密度……只有 $f = 1$ 時，三重積分才是區域的體積。
+\end{think}
+
+\begin{think}[常見誤解：「三重積分一定要先積 $z$。」]
+  沒有這種規定。任何次序都可以（長方體上共有 $3! = 6$ 種次序），只要上下限按圖正確讀出。
+  選次序的原則和二重積分一樣：哪一種最容易、上下限最簡單，就用哪一種。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{柱座標與球座標}
+\label{sec:ch8-cylsph}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節把積分推廣到三維，但只用了直角座標 $(x,y,z)$。在平面上，我們已經見識過：遇到圓形，改用極座標會省力得多。
+  三維世界裡最常見的形狀是\textbf{圓柱}（水管、電線、罐頭）和\textbf{球}（行星、原子、氣泡）。
+  這一節回答：\textbf{三維空間裡的「極座標」是什麼？它們的體積元長什麼樣子？}
+\end{bridge}
+
+\subsection{柱座標：極座標加上高度}
+
+最簡單的推廣是：在 $xy$ 平面上用極座標，高度仍然用 $z$。
+
+\begin{definition}[柱座標]
+  空間中一點的\kw{柱座標}{cylindrical coordinates} $(s, \phi, z)$ 與直角座標的關係是
+  \begin{equation}
+    x = s\cos\phi, \qquad y = s\sin\phi, \qquad z = z
+    \label{eq:ch8-cyl}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  s & 點到 $z$ \textbf{軸}的（垂直）距離，$s \ge 0$，單位 m。 \\
+  \phi & 由正 $x$ 軸逆時針量起的方位角（弧度），$0 \le \phi < 2\pi$（讀作 phi）。它的角色和 \S\ref{sec:ch8-polar} 極座標的 $\theta$ 完全一樣。 \\
+  z & 高度，和直角座標的 $z$ 相同。
+\end{symlist}
+
+\begin{think}[符號提醒：為什麼這裡不用 $r$ 和 $\theta$？]
+  本節會同時出現柱座標和球座標，兩者都有「距離」和「角度」。為了不混淆，本書採用物理書最常用的寫法：
+  \begin{itemize}
+    \item 柱座標的距離用 $s$（到 \textbf{$z$ 軸}的距離），方位角用 $\phi$；
+    \item 球座標的距離用 $r$（到\textbf{原點}的距離），$\theta$ 是和 $z$ 軸的夾角，$\phi$ 是方位角。
+  \end{itemize}
+  兩者的 $\phi$ 意思相同。其他書的柱座標可能寫成 $(\rho, \phi, z)$ 或 $(r, \theta, z)$——讀書時要先看清楚作者的定義。
+  另外，本節的 $\rho$ 一律是\textbf{密度}，不是座標。
+\end{think}
+
+柱座標的體積元很容易得到：底面用極座標的面積元 $s\,\dd s\,\dd\phi$（式 \eqref{eq:ch8-polar-dA}），再乘上高度 $\dd z$：
+\begin{equation}
+  \dd V = s\,\dd s\,\dd\phi\,\dd z
+  \label{eq:ch8-cyl-dV}
+\end{equation}
+
+\begin{symlist}
+  s\,\dd s\,\dd\phi & 底面上一小塊「彎曲長方形」的面積，和極座標的 $r\,\dd r\,\dd\theta$ 一樣（只是換了名字）。 \\
+  \dd z & 小塊的高度。 \\
+  \dd V & 一小塊「彎曲的方塊」的體積，單位 $\mathrm{m} \cdot \mathrm{m} \cdot \mathrm{m} = \mathrm{m}^3$ \ensuremath{\checkmark}（$\dd\phi$ 沒有單位）。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x={(-0.75cm,-0.55cm)}, y={(1.25cm,0cm)}, z={(0cm,1.25cm)}, line join=round, >=Stealth]
+  \def\S{2.2}\def\P{50}\def\Z{2.0}
+  % 圓柱的底圓與頂圓（示意）
+  \draw[qmblue!40, domain=0:360, samples=80] plot ({\S*cos(\x)},{\S*sin(\x)},0);
+  \draw[qmblue!40, domain=0:360, samples=80] plot ({\S*cos(\x)},{\S*sin(\x)},\Z);
+  \draw[qmblue!40] ({\S*cos(135)},{\S*sin(135)},0) -- ({\S*cos(135)},{\S*sin(135)},\Z);
+  \draw[qmblue!40] ({\S*cos(-45)},{\S*sin(-45)},0) -- ({\S*cos(-45)},{\S*sin(-45)},\Z);
+  % 座標軸
+  \draw[->, thick] (0,0,0) -- (3.2,0,0) node[below left] {$x$};
+  \draw[->, thick] (0,0,0) -- (0,3.3,0) node[right] {$y$};
+  \draw[->, thick] (0,0,0) -- (0,0,3.3) node[above] {$z$};
+  % 點 P
+  \coordinate (P) at ({\S*cos(\P)},{\S*sin(\P)},\Z);
+  \coordinate (Q) at ({\S*cos(\P)},{\S*sin(\P)},0);
+  \draw[qmblue, very thick] (0,0,0) -- (Q);
+  \draw[qmblue, thin] ($(0,0,0)!0.55!(Q)$) -- ++(0cm,-0.8cm) node[below, font=\small, text=qmblue, fill=white, inner sep=1pt] {① $s$};
+  \draw[qmred, very thick] (Q) -- (P) node[midway, right, font=\small, text=qmred, fill=white, inner sep=1pt] {③ $z$};
+  \draw[dashed, qmgray] (0,0,\Z) -- (P);
+  \fill[qmred] (P) circle (2.2pt);
+  \node[above right, font=\small] at (P) {$P(s,\phi,z)$};
+  % 角 phi
+  \draw[->, qmorange!80!black, thick, domain=0:\P, samples=30] plot ({0.9*cos(\x)},{0.9*sin(\x)},0);
+  \node[font=\small, text=qmorange!80!black] at ({1.25*cos(25)},{1.25*sin(25)},0) {② $\phi$};
+  \node[font=\small, anchor=west, align=left] at (0,3.5,1.4) {距離 $z$ 軸 $s$ 的點，\\組成一個半徑 $s$ 的圓柱面};
+\end{tikzpicture}
+\caption{柱座標。① $s$ 是點到 $z$ 軸的距離（在 $xy$ 平面上量）；② $\phi$ 是方位角，由正 $x$ 軸逆時針量起；
+③ $z$ 是高度。所有 $s$ 相同的點組成一個圓柱面（淡藍色），所以叫「柱」座標。}
+\label{fig:ch8-cyl}
+\end{figure}
+
+\conceptcard{柱座標}{cylindrical coordinates}
+{用「到 $z$ 軸的距離 $s$、方位角 $\phi$、高度 $z$」標記空間中一點的方法；即 $xy$ 平面上的極座標加上高度。體積元 $\dd V = s\,\dd s\,\dd\phi\,\dd z$。}
+{港鐵車廂裡的扶手柱：柱上一點可以描述為「離柱中心 $2\ \mathrm{cm}$、面向車頭、離地 $1.5\ \mathrm{m}$」。}
+{水管中的水流、同軸電纜的電場、長直電線周圍的磁場（冊D）、旋轉的液體、光纖中的光。}
+{像\textbf{旋轉樓梯的位置}：「離中心柱多遠、轉到哪個方向、在第幾級（多高）」。}
+
+\begin{example}[圓柱和圓錐的體積]
+  (a) 求半徑 $R$、高 $h$ 的圓柱的體積。(b) 求底半徑 $R$、高 $h$ 的圓錐（頂點在下、開口向上，像一個甜筒）的體積。
+\end{example}
+\begin{solution}
+  (a) 圓柱：$0 \le s \le R$，$0 \le \phi < 2\pi$，$0 \le z \le h$，全部是常數上下限：
+  \[
+    V = \int_0^h\!\!\int_0^{2\pi}\!\!\int_0^R s\,\dd s\,\dd\phi\,\dd z = \frac{R^2}{2} \times 2\pi \times h = \pi R^2 h .
+  \]
+  (b) 圓錐：頂點在原點，在高度 $z$ 處的截面是半徑 $R\frac{z}{h}$ 的圓（半徑隨高度線性增加）。所以 $s$ 的上限是 $\frac{Rz}{h}$：
+  \[
+    V = \int_0^h\!\!\int_0^{2\pi}\!\!\int_0^{\frac{Rz}{h}} s\,\dd s\,\dd\phi\,\dd z
+      = \int_0^h 2\pi\cdot\frac{1}{2}\Big(\frac{Rz}{h}\Big)^2\dd z
+      = \frac{\pi R^2}{h^2}\cdot\frac{h^3}{3} = \frac{1}{3}\pi R^2 h .
+  \]
+  和 \S\ref{sec:ch8-triple} 切片法的錐體公式一致 \ensuremath{\checkmark}。
+  至此，同底同高的三個立體排成一個有趣的比例：圓錐：拋物面碗：圓柱 $= \frac{1}{3} : \frac{1}{2} : 1$。
+\end{solution}
+
+\subsection{球座標：地球上的經緯度}
+
+描述球最自然的方法，我們每天都在用：地圖上的\textbf{經緯度}。
+地球上任何一點，只要說出「緯度、經度」和「離地心多遠」（通常默認在地面上），就確定了。
+香港天文台總部大約在北緯 $22.3^\circ$、東經 $114.2^\circ$。
+
+\begin{definition}[球座標]
+  空間中一點的\kw{球座標}{spherical coordinates} $(r, \theta, \phi)$ 與直角座標的關係是
+  \begin{equation}
+    x = r\sin\theta\cos\phi, \qquad y = r\sin\theta\sin\phi, \qquad z = r\cos\theta
+    \label{eq:ch8-sph}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  r & 點到\textbf{原點}的距離，$r \ge 0$（m）。所有 $r$ 相同的點組成一個球面。 \\
+  \theta & \kw{極角}{polar angle}：由正 $z$ 軸向下量到該點的角度，$0 \le \theta \le \pi$。北極 $\theta = 0$，赤道 $\theta = \frac{\pi}{2}$，南極 $\theta = \pi$。它等於「$90^\circ$ 減緯度」，所以又叫「餘緯度」。 \\
+  \phi & \kw{方位角}{azimuthal angle}：和柱座標的 $\phi$ 相同，$0 \le \phi < 2\pi$，相當於\textbf{經度}。 \\
+  r\sin\theta & 點到 $z$ 軸的距離，也就是柱座標的 $s$。先用 $\theta$ 把 $r$ 分解成「水平部分 $r\sin\theta$」和「豎直部分 $r\cos\theta$」，再用 $\phi$ 把水平部分分解成 $x$、$y$。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x={(-0.75cm,-0.55cm)}, y={(1.25cm,0cm)}, z={(0cm,1.25cm)}, line join=round, >=Stealth]
+  \def\R{2.8}\def\T{40}\def\P{55}
+  % 參考球面（赤道）
+  \draw[qmblue!35, domain=0:360, samples=90] plot ({\R*cos(\x)},{\R*sin(\x)},0);
+  % 座標軸
+  \draw[->, thick] (0,0,0) -- (3.9,0,0) node[below left] {$x$};
+  \draw[->, thick] (0,0,0) -- (0,3.8,0) node[right] {$y$};
+  \draw[->, thick] (0,0,0) -- (0,0,3.6) node[above] {$z$};
+  \coordinate (P) at ({\R*sin(\T)*cos(\P)},{\R*sin(\T)*sin(\P)},{\R*cos(\T)});
+  \coordinate (Q) at ({\R*sin(\T)*cos(\P)},{\R*sin(\T)*sin(\P)},0);
+  \coordinate (H) at (0,0,{\R*cos(\T)});
+  % 經線（通過 P 的大圓的一半）
+  \draw[qmblue!50, dashed, domain=0:180, samples=60] plot ({\R*sin(\x)*cos(\P)},{\R*sin(\x)*sin(\P)},{\R*cos(\x)});
+  % r
+  \draw[qmblue, very thick] (0,0,0) -- (P);
+  \draw[qmblue, thin] ({0.45*\R*sin(\T)*cos(\P)},{0.45*\R*sin(\T)*sin(\P)},{0.45*\R*cos(\T)}) -- ++(1.5cm,-0.35cm) node[right, font=\small, text=qmblue, fill=white, inner sep=1pt] {① $r$};
+  \fill[qmred] (P) circle (2.2pt);
+  \node[above right, font=\small] at (P) {$P(r,\theta,\phi)$};
+  % 投影
+  \draw[dashed, qmgray] (P) -- (Q);
+  \draw[qmteal, thick] (0,0,0) -- (Q);
+  \node[font=\small, text=qmteal!80!black, anchor=north west, fill=white, inner sep=1pt, yshift=-3pt] at ($(0,0,0)!0.75!(Q)$) {④ $r\sin\theta$};
+  \draw[dashed, qmgray] (H) -- (P);
+  \node[font=\small, anchor=east] at (H) {⑤ $r\cos\theta$};
+  % theta 弧
+  \draw[->, qmorange!80!black, thick, domain=0:\T, samples=30] plot ({1.0*sin(\x)*cos(\P)},{1.0*sin(\x)*sin(\P)},{1.0*cos(\x)});
+  \node[font=\small, text=qmorange!80!black, anchor=east, xshift=-2pt] at (0,0,0.95) {② $\theta$};
+  % phi 弧
+  \draw[->, qmpurple, thick, domain=0:\P, samples=30] plot ({1.0*cos(\x)},{1.0*sin(\x)},0);
+  \node[font=\small, text=qmpurple] at ({1.45*cos(22)},{1.45*sin(22)},0) {③ $\phi$};
+\end{tikzpicture}
+\caption{球座標。① $r$ 是點到原點的距離；② $\theta$ 是 $r$ 和正 $z$ 軸的夾角（由北極向下量）；
+③ $\phi$ 是方位角（在 $xy$ 平面上由正 $x$ 軸量起，相當於經度）。
+把 $r$ 分解：④ 水平部分 $r\sin\theta$（點到 $z$ 軸的距離），⑤ 豎直部分 $r\cos\theta$（高度 $z$）。
+虛線藍弧是通過 $P$ 的經線，淡藍圓是赤道。}
+\label{fig:ch8-sph}
+\end{figure}
+
+\begin{example}[香港的球座標]
+  把地球看成半徑 $R = 6371\ \mathrm{km}$ 的球，地心為原點，$z$ 軸穿過北極，$\phi = 0$ 取在本初子午線（經度 $0^\circ$）。
+  求香港天文台（北緯 $22.3^\circ$、東經 $114.2^\circ$）的球座標，以及它到地軸的距離。
+\end{example}
+\begin{solution}
+  $r = R = 6371\ \mathrm{km}$；$\theta = 90^\circ - 22.3^\circ = 67.7^\circ$（換成弧度約 $1.18$）；$\phi = 114.2^\circ$（約 $1.99$ 弧度）。
+  到地軸的距離 $= r\sin\theta = 6371 \times \sin 67.7^\circ\ \mathrm{km} \approx 6371 \times 0.925\ \mathrm{km} \approx 5894\ \mathrm{km}$。
+  地球每 24 小時自轉一圈，香港因此以約 $\frac{2\pi \times 5894\ \mathrm{km}}{24\ \mathrm{h}} \approx 1540\ \si{\kilo\metre\per\hour}$ 的速率繞地軸運動——比民航客機快得多，我們卻毫無感覺（冊B 會解釋為什麼）。
+\end{solution}
+
+\subsection{球座標的體積元：$r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi$}
+
+這是本章最重要的公式之一。我們像 \S\ref{sec:ch8-polar} 一樣，讓三個座標各增加一點點，看看圍出來的小塊有多大（圖 \ref{fig:ch8-sph-element}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x={(-0.574cm,-0.280cm)}, y={(0.819cm,-0.196cm)}, z={(0cm,0.940cm)}, line join=round, >=Stealth, scale=1.25]
+  \def\R{3.0}\def\Ta{40}\def\Tb{62}\def\Pa{50}\def\Pb{85}
+  % 球的輪廓（正投影下是圓）
+  \draw[qmblue!40] (0,0) circle[radius=3cm];
+  % 經緯網（淡色）
+  \foreach \t in {30,60,90,120,150} \draw[qmblue!12, domain=125:305, samples=70] plot ({\R*sin(\t)*cos(\x)},{\R*sin(\t)*sin(\x)},{\R*cos(\t)});
+  \foreach \p in {150,180,210,240,270,300} \draw[qmblue!12, domain=0:180, samples=60] plot ({\R*sin(\x)*cos(\p)},{\R*sin(\x)*sin(\p)},{\R*cos(\x)});
+  \foreach \t in {30,60,90,120,150} \draw[qmblue!40, domain=-55:125, samples=70] plot ({\R*sin(\t)*cos(\x)},{\R*sin(\t)*sin(\x)},{\R*cos(\t)});
+  \foreach \p in {-30,0,30,60,90,120} \draw[qmblue!40, domain=0:180, samples=60] plot ({\R*sin(\x)*cos(\p)},{\R*sin(\x)*sin(\p)},{\R*cos(\x)});
+  % z 軸
+  \draw[->, thick] (0,0,0) -- (0,0,4.2) node[above] {$z$};
+  \fill (0,0,0) circle (1.2pt);
+  % 緯度圈（\ensuremath{\theta} = Ta）
+  \draw[qmteal, thick, domain=-55:125, samples=90] plot ({\R*sin(\Ta)*cos(\x)},{\R*sin(\Ta)*sin(\x)},{\R*cos(\Ta)});
+  \draw[qmteal, thick, dashed, domain=125:305, samples=90] plot ({\R*sin(\Ta)*cos(\x)},{\R*sin(\Ta)*sin(\x)},{\R*cos(\Ta)});
+  \coordinate (C) at (0,0,{\R*cos(\Ta)});
+  \coordinate (A) at ({\R*sin(\Ta)*cos(\Pa)},{\R*sin(\Ta)*sin(\Pa)},{\R*cos(\Ta)});
+  \draw[qmteal!80!black, thick] (C) -- (A);
+  \draw[->, qmteal!80!black] ($(C)+(-3.2cm,0.9cm)$) node[left, font=\small] {④ $r\sin\theta$} -- ($(C)!0.4!(A)$);
+  \draw[qmgray, dashed] (0,0,0) -- (A);
+  \node[font=\small, fill=white, inner sep=1pt, anchor=east] at ($(0,0,0)!0.55!(A)$) {$r$};
+  % 小塊
+  \filldraw[fill=qmorange!55, draw=qmorange!80!black, thick] plot[domain=\Ta:\Tb, samples=10] ({\R*sin(\x)*cos(\Pa)},{\R*sin(\x)*sin(\Pa)},{\R*cos(\x)})
+     -- plot[domain=\Pa:\Pb, samples=10] ({\R*sin(\Tb)*cos(\x)},{\R*sin(\Tb)*sin(\x)},{\R*cos(\Tb)})
+     -- plot[domain=\Tb:\Ta, samples=10] ({\R*sin(\x)*cos(\Pb)},{\R*sin(\x)*sin(\Pb)},{\R*cos(\x)})
+     -- plot[domain=\Pb:\Pa, samples=10] ({\R*sin(\Ta)*cos(\x)},{\R*sin(\Ta)*sin(\x)},{\R*cos(\Ta)}) -- cycle;
+  % 徑向邊 dr（由 A 向外）
+  \coordinate (A2) at ({1.22*\R*sin(\Ta)*cos(\Pa)},{1.22*\R*sin(\Ta)*sin(\Pa)},{1.22*\R*cos(\Ta)});
+  \draw[->, qmpurple, very thick] (A) -- (A2);
+  \node[font=\small, text=qmpurple, anchor=south west, fill=white, inner sep=1pt] at (A2) {① $\dd r$};
+  % 標註
+  \coordinate (Mth) at ({\R*sin(50)*cos(\Pa)},{\R*sin(50)*sin(\Pa)},{\R*cos(50)});
+  \coordinate (Mph) at ({\R*sin(\Tb)*cos(75)},{\R*sin(\Tb)*sin(75)},{\R*cos(\Tb)});
+  \draw[->, qmgray] ($(Mth)+(-4.2cm,-0.9cm)$) node[left, font=\small, text=black] {② 沿經線：$r\,\dd\theta$} -- (Mth);
+  \draw[->, qmgray] ($(Mph)+(1.2cm,-2.2cm)$) node[below, font=\small, text=black] {③ 沿緯度圈：$r\sin\theta\,\dd\phi$} -- (Mph);
+  \draw[->, qmgray] ($(C)+(3.5cm,1.3cm)$) node[right, font=\small, text=black] {⑤ 緯度圈（半徑 $r\sin\theta$）} -- ({\R*sin(\Ta)*cos(105)},{\R*sin(\Ta)*sin(105)},{\R*cos(\Ta)});
+\end{tikzpicture}
+\caption{球座標的體積元（小塊畫得很大）。橙色小塊的三條邊：① 徑向（向外）的邊長 $\dd r$；
+② 沿經線（南北方向）的邊，是半徑 $r$ 的大圓上張角 $\dd\theta$ 的弧，長 $r\,\dd\theta$；
+③ 沿緯度圈（東西方向）的邊，是 ⑤ 緯度圈上張角 $\dd\phi$ 的弧，而緯度圈的半徑只有 ④ $r\sin\theta$，所以弧長是 $r\sin\theta\,\dd\phi$。
+三邊相乘得 $\dd V = r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi$。}
+\label{fig:ch8-sph-element}
+\end{figure}
+
+\textbf{推導：}
+\begin{enumerate}
+  \item \textbf{徑向的邊：}$r$ 增加 $\dd r$，沿半徑方向走了 $\dd r$。
+  \item \textbf{南北方向的邊：}$\theta$ 增加 $\dd\theta$，點沿著\textbf{經線}移動。經線是以原點為中心、半徑 $r$ 的大圓，
+        張角 $\dd\theta$ 的弧長是 $r\,\dd\theta$（弧長＝半徑 × 弧度）。
+  \item \textbf{東西方向的邊：}$\phi$ 增加 $\dd\phi$，點沿著\textbf{緯度圈}移動。關鍵是：緯度圈的圓心在 $z$ 軸上，
+        半徑\textbf{不是} $r$，而是點到 $z$ 軸的距離 $r\sin\theta$（圖 \ref{fig:ch8-sph-element}④）。所以弧長是 $r\sin\theta\,\dd\phi$。
+        這就是地圖上「越近兩極，相鄰經線靠得越近」的原因：在北極 $\theta = 0$，$\sin\theta = 0$，所有經線匯聚成一點。
+  \item \textbf{相乘：}三條邊互相垂直，小塊幾乎是長方體：
+        $\dd V = (\dd r)(r\,\dd\theta)(r\sin\theta\,\dd\phi)$。
+\end{enumerate}
+
+\begin{keyidea}[球座標的體積元]
+  \begin{equation}
+    \dd V = r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi
+    \label{eq:ch8-sph-dV}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  r^2 & 兩條彎曲的邊各貢獻一個 $r$：離原點越遠，同樣的角度張開的弧越長。單位 $\mathrm{m}^2$。 \\
+  \sin\theta & 緯度圈比大圓小的比例。在赤道（$\theta = \frac{\pi}{2}$）等於 1；在兩極等於 0。 \\
+  \dd r & 徑向厚度（m）。 \\
+  \dd\theta,\ \dd\phi & 兩個角度的增量（弧度，沒有單位）。 \\
+  \dd V & 單位：$\mathrm{m}^2 \cdot \mathrm{m} = \mathrm{m}^3$ \ensuremath{\checkmark}。
+\end{symlist}
+
+\begin{keyidea}[三套座標的面積元與體積元]
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+座標 & 變數與範圍 & 面積元／體積元 \\
+\midrule
+直角 & $x, y, z$ & $\dd V = \dd x\,\dd y\,\dd z$ \\
+極座標（平面） & $r \ge 0$，$0 \le \theta < 2\pi$ & $\dd A = r\,\dd r\,\dd\theta$ \\
+柱座標 & $s \ge 0$，$0 \le \phi < 2\pi$，$z$ & $\dd V = s\,\dd s\,\dd\phi\,\dd z$ \\
+球座標 & $r \ge 0$，$0 \le \theta \le \pi$，$0 \le \phi < 2\pi$ & $\dd V = r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi$ \\
+球面（$r = R$ 固定） & $0 \le \theta \le \pi$，$0 \le \phi < 2\pi$ & $\dd A = R^2\sin\theta\,\dd\theta\,\dd\phi$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{keyidea}
+
+\conceptcard{球座標}{spherical coordinates}
+{用「到原點的距離 $r$、與 $z$ 軸的夾角 $\theta$、方位角 $\phi$」標記空間中一點的方法。體積元 $\dd V = r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi$。}
+{地球表面上的香港：$r = 6371\ \mathrm{km}$、$\theta \approx 67.7^\circ$、$\phi \approx 114.2^\circ$；
+ GPS 接收器內部就在直角座標和經緯度之間不斷換算。}
+{重力場和電場（點質量、點電荷，冊B、冊D）、聲音和光由一點向外傳播、氫原子的電子軌域（冊E）、天文學的天球座標。}
+{像\textbf{洋蔥加地球儀}：$r$ 告訴你在第幾層洋蔥皮，$\theta$ 和 $\phi$ 就是那層皮上的緯度和經度。}
+
+\subsection{球的體積與表面積}
+
+\begin{example}[球的體積]
+  求半徑 $R$ 的球的體積。
+\end{example}
+\begin{solution}
+  球：$0 \le r \le R$，$0 \le \theta \le \pi$，$0 \le \phi < 2\pi$——又是常數上下限。被積函數 $r^2\sin\theta$ 可分離：
+  \[
+    V = \int_0^{2\pi}\!\!\int_0^{\pi}\!\!\int_0^R r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi
+      = \underbrace{\int_0^R r^2\,\dd r}_{\frac{R^3}{3}} \times \underbrace{\int_0^{\pi}\sin\theta\,\dd\theta}_{2} \times \underbrace{\int_0^{2\pi}\dd\phi}_{2\pi}
+      = \frac{4}{3}\pi R^3 .
+  \]
+  中間的積分：$\int_0^{\pi}\sin\theta\,\dd\theta = \big[-\cos\theta\big]_0^{\pi} = -(-1) - (-1) = 2$。
+\end{solution}
+
+角度部分的積分 $\int_0^{\pi}\!\int_0^{2\pi}\sin\theta\,\dd\phi\,\dd\theta = 4\pi$ 在物理中經常出現，它是「整個球面所張的\kw{立體角}{solid angle}」。
+（立體角是平面上「弧度」的三維推廣：球面上一塊面積除以 $r^2$。整個球面的立體角是 $4\pi$。）
+
+\begin{example}[球的表面積]
+  求半徑 $R$ 的球面的面積。
+\end{example}
+\begin{solution}
+  \textbf{方法一（直接）：}在球面上 $r = R$ 固定，只有 $\theta$、$\phi$ 在變。面積元是兩條彎曲邊的乘積：$\dd A = (R\,\dd\theta)(R\sin\theta\,\dd\phi)$。
+  \[
+    A = \int_0^{2\pi}\!\!\int_0^{\pi} R^2\sin\theta\,\dd\theta\,\dd\phi = R^2 \times 2 \times 2\pi = 4\pi R^2 .
+  \]
+  \textbf{方法二（由體積求導）：}把球想成一層層洋蔥皮。半徑由 $R$ 增加到 $R + \dd R$，多出的體積是一層薄殼，
+  體積 $\approx$ 表面積 × 厚度。所以表面積 $= \frac{\dd V}{\dd R} = \frac{\dd}{\dd R}\Big(\frac{4}{3}\pi R^3\Big) = 4\pi R^2$ \ensuremath{\checkmark}。
+  同樣道理，圓的周長 $2\pi R$ 是圓面積 $\pi R^2$ 對 $R$ 的導數。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \begin{scope}
+    \foreach \r/\c in {2.2/8, 1.8/20, 1.4/8, 1.0/20, 0.6/8} \shade[ball color=qmblue!\c!white] (0,0) circle (\r);
+    \foreach \r in {2.2,1.8,1.4,1.0,0.6} \draw[qmblue!60] (0,0) circle (\r);
+    \fill[qmorange!55, even odd rule] (0,0) circle (1.8) circle (1.55);
+    \draw[->, thick] (0,0) -- (-35:1.55) node[midway, below left, font=\small, fill=white, inner sep=1pt] {① $r$};
+    \draw[<->, qmred, thick] (90:1.55) -- (90:1.8);
+    \draw[->, qmred] (-1.7,2.6) node[left, font=\small] {② $\dd r$} -- (-0.08,1.68);
+    \node[font=\small] at (0,-2.7) {球的剖面：一層層薄球殼};
+  \end{scope}
+  \node[font=\small, align=left, anchor=west] at (3.0,0.9) {③ 一層薄殼的體積\\\quad$\approx$ 表面積 × 厚度 $= 4\pi r^2\,\dd r$};
+  \node[font=\small, align=left, anchor=west] at (3.0,-0.7) {④ 球對稱時：$\displaystyle\iiint f(r)\,\dd V = \int_0^R f(r)\,4\pi r^2\,\dd r$};
+\end{tikzpicture}
+\caption{把球切成一層層同心薄球殼（剖面圖）。① 某一殼的半徑是 $r$，② 厚度是 $\dd r$；
+③ 薄殼的體積約為「球面面積 $4\pi r^2$ × 厚度 $\dd r$」；④ 所以只和 $r$ 有關的函數，三重積分可以化成一個單變數積分。
+這是圖 \ref{fig:ch8-rings}「細圓環」的三維版本。}
+\label{fig:ch8-shells}
+\end{figure}
+
+\begin{keyidea}[球對稱時的捷徑]
+  若被積函數只和 $r$ 有關（\kw{球對稱}{spherically symmetric}），對 $\theta$、$\phi$ 積分只是得出 $4\pi$：
+  \begin{equation}
+    \iiint_{\text{球}} f(r)\,\dd V = \int_0^R f(r)\,4\pi r^2\,\dd r
+    \label{eq:ch8-shell}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  f(r) & 只和離中心距離有關的函數，例如行星內部的密度 $\rho(r)$。 \\
+  4\pi r^2\,\dd r & 半徑 $r$、厚 $\dd r$ 的薄球殼的體積（圖 \ref{fig:ch8-shells}）。 \\
+  R & 球的半徑；若是整個空間，上限是 $\infty$。
+\end{symlist}
+
+\subsection{更多例子}
+
+\begin{example}[地球的內部：地核有多重？]
+  地球的平均密度可由質量 $M_\oplus = 5.97 \times 10^{24}\ \mathrm{kg}$ 和半徑 $R = 6.371 \times 10^{6}\ \mathrm{m}$ 算出。
+  (a) 求平均密度。(b) 地表岩石的密度只有約 $3000\ \si{\kilogram\per\metre\cubed}$，說明地球內部必定更密。
+  (c) 用一個簡單模型：密度由中心的 $\rho_c = 13\,000\ \si{\kilogram\per\metre\cubed}$ 線性下降到地表的 $\rho_s = 3000\ \si{\kilogram\per\metre\cubed}$，
+  即 $\rho(r) = \rho_c - (\rho_c - \rho_s)\frac{r}{R}$。求這個模型的總質量，並和真實值比較。
+\end{example}
+\begin{solution}
+  (a) $V = \frac{4}{3}\pi R^3 \approx \frac{4}{3}\pi(6.371 \times 10^6)^3\ \mathrm{m}^3 \approx 1.083 \times 10^{21}\ \mathrm{m}^3$。
+  平均密度 $\bar{\rho} = \frac{5.97 \times 10^{24}}{1.083 \times 10^{21}}\ \si{\kilogram\per\metre\cubed} \approx 5510\ \si{\kilogram\per\metre\cubed}$。
+
+  (b) 平均密度是地表岩石的將近兩倍，所以內部一定有比 $5510\ \si{\kilogram\per\metre\cubed}$ 更密的物質——地核主要由鐵和鎳組成。
+
+  (c) 用式 \eqref{eq:ch8-shell}：
+  \[
+    M = \int_0^R \Big[\rho_c - (\rho_c - \rho_s)\frac{r}{R}\Big]4\pi r^2\,\dd r
+      = 4\pi\Big[\rho_c\frac{R^3}{3} - (\rho_c - \rho_s)\frac{R^3}{4}\Big]
+      = 4\pi R^3\Big(\frac{\rho_c}{12} + \frac{\rho_s}{4}\Big).
+  \]
+  括號內：$\frac{13\,000}{12} + \frac{3000}{4} \approx 1083 + 750 = 1833\ \si{\kilogram\per\metre\cubed}$。
+  $M \approx 4\pi \times (6.371 \times 10^6)^3 \times 1833\ \mathrm{kg} \approx 5.96 \times 10^{24}\ \mathrm{kg}$，
+  和真實值 $5.97 \times 10^{24}\ \mathrm{kg}$ 相差不到 0.3\%。
+
+  \textbf{意義：}模型的平均密度是 $3 \times 1833 = 5500\ \si{\kilogram\per\metre\cubed}$，比中心和地表的簡單平均 $8000$ 小得多——
+  因為外層的薄殼面積 $4\pi r^2$ 大，佔了大部分體積（和例題「中心薄、邊緣厚的圓盤」同一道理，只是這次密度是外疏內密）。
+  真實的地球密度分布更複雜（地核與地函之間有突然的跳躍），是地震學家分析地震波得來的。
+\end{solution}
+
+\begin{example}[北極圈和熱帶佔地球表面多少？]
+  北極圈位於北緯約 $66.56^\circ$，南北回歸線位於南北緯約 $23.44^\circ$。
+  (a) 求 $\theta$ 由 $\theta_1$ 到 $\theta_2$ 的一條「緯度帶」的面積。(b) 北極圈以北佔地球表面的百分之幾？(c) 熱帶（兩條回歸線之間）呢？
+\end{example}
+\begin{solution}
+  (a) $A = \int_0^{2\pi}\!\int_{\theta_1}^{\theta_2} R^2\sin\theta\,\dd\theta\,\dd\phi = 2\pi R^2\big(\cos\theta_1 - \cos\theta_2\big)$。
+
+  (b) 北極圈以北：$\theta$ 由 0 到 $90^\circ - 66.56^\circ = 23.44^\circ$。
+  比例 $= \frac{2\pi R^2(1 - \cos 23.44^\circ)}{4\pi R^2} = \frac{1 - 0.9175}{2} \approx 4.1\%$。
+
+  (c) 熱帶：$\theta$ 由 $90^\circ - 23.44^\circ$ 到 $90^\circ + 23.44^\circ$。
+  \[
+    \text{比例} = \frac{\cos 66.56^\circ - \cos 113.44^\circ}{2} = \frac{0.398 + 0.398}{2} \approx 39.8\%.
+  \]
+  「熱帶」只是南北緯 $23.44^\circ$ 之間的窄帶，卻佔了地球表面將近四成！原因正是 $\sin\theta$：赤道附近的緯度帶最「寬」。
+  平面世界地圖（例如麥卡托投影）把高緯度地區畫得太大，會讓人低估熱帶的面積。
+\end{solution}
+
+\begin{example}[三維高斯積分：一個漂亮的驗算]
+  計算 $\displaystyle\iiint_{\text{全空間}} \ee^{-(x^2+y^2+z^2)}\,\dd V$，用兩種方法。
+\end{example}
+\begin{solution}
+  \textbf{方法一（直角座標，可分離）：}$\ee^{-(x^2+y^2+z^2)} = \ee^{-x^2}\ee^{-y^2}\ee^{-z^2}$，三個積分各是 $\sqrt{\pi}$（式 \eqref{eq:ch8-gauss}），所以答案 $= (\sqrt{\pi})^3 = \pi^{\frac{3}{2}}$。
+
+  \textbf{方法二（球座標）：}被積函數 $= \ee^{-r^2}$，球對稱。用式 \eqref{eq:ch8-shell}：
+  \[
+    \int_0^{\infty}\ee^{-r^2}\,4\pi r^2\,\dd r = 4\pi \times \frac{1}{2}\int_{-\infty}^{\infty} r^2\ee^{-r^2}\,\dd r = 2\pi \times \frac{\sqrt{\pi}}{2} = \pi^{\frac{3}{2}}.
+  \]
+  （第二步用了 $r^2\ee^{-r^2}$ 左右對稱，由 0 到 $\infty$ 是全數線的一半；第三步用表 \ref{tab:ch8-gauss}，$a = 1$。）
+  兩種方法都得到 $\pi^{\frac{3}{2}} \approx 5.568$ \ensuremath{\checkmark}。這個積分在冊C 計算氣體分子的平均速率時會用到。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}宇宙中最常見的對稱是\textbf{球對稱}：恆星、行星、原子、由一點向外傳播的聲音和光。
+在球對稱的問題裡，球座標把三維積分化成一維積分（式 \eqref{eq:ch8-shell}）。
+而體積元中的 $r^2$ 有深刻的物理後果：由一點向外擴散的東西（光、聲音、重力的「影響」）要分攤到面積 $4\pi r^2$ 的球面上，
+所以強度 $\propto \frac{1}{r^2}$——這就是第 2 章\textbf{平方反比定律}的幾何根源。
+
+\medskip
+\textbf{接近球對稱的例子：}太陽、地球（略扁，赤道半徑比極半徑大約 21 km）、氫原子基態、肥皂泡。
+
+\textbf{不是球對稱的例子：}土星的環、銀河系的盤狀結構、磁鐵的磁場、原子中形如啞鈴的 p 軌域（冊E）——這些要用完整的 $\theta$、$\phi$ 依賴。
+
+\textbf{科技應用：}GPS 和航空導航的座標換算；天線與揚聲器的「指向性圖」；醫學超聲波和雷達的掃描；
+3D 遊戲引擎以球座標控制鏡頭繞物體旋轉。
+\end{physmeaning}
+
+\begin{simplebox}
+  柱座標＝平面極座標＋高度，體積元多一個 $s$。球座標＝經緯度＋離中心多遠。
+  球座標的小方塊三條邊是「向外 $\dd r$」「南北 $r\,\dd\theta$」「東西 $r\sin\theta\,\dd\phi$」；
+  東西那條邊有 $\sin\theta$，是因為越近兩極，緯度圈越小。三邊相乘就是 $r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi$。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$\theta$ 和 $\phi$ 都由 0 到 $2\pi$。」]
+  $\phi$ 繞一整圈（$0$ 到 $2\pi$），但 $\theta$ 只由北極到南極（$0$ 到 $\pi$）。
+  若 $\theta$ 也積到 $2\pi$，整個球面會被算兩次，而且 $\int_0^{2\pi}\sin\theta\,\dd\theta = 0$，體積會算成零！
+  想想地球：經度繞一圈是 $360^\circ$，緯度只由 $90^\circ$N 到 $90^\circ$S，共 $180^\circ$。
+\end{think}
+
+\begin{think}[常見誤解：「所有書的球座標都一樣。」]
+  \textbf{不一樣！}本書（以及大多數物理書）用 $\theta$ 表示極角、$\phi$ 表示方位角。
+  但很多\textbf{數學}教科書剛好相反：$\theta$ 是方位角、$\phi$ 是極角，體積元寫成 $\rho^2\sin\phi\,\dd\rho\,\dd\phi\,\dd\theta$。
+  兩者只是名字不同，內容一樣。讀任何書時，先找出作者的定義——看 $\sin$ 跟著哪一個角。
+\end{think}
+
+\begin{think}[常見誤解：「忘了 $\sin\theta$ 沒關係，只是差一點點。」]
+  差很多。如果只用 $r^2\,\dd r\,\dd\theta\,\dd\phi$ 算球體積，會得到 $\frac{R^3}{3} \times \pi \times 2\pi = \frac{2}{3}\pi^2 R^3 \approx 6.58 R^3$，
+  而正確值是 $\frac{4}{3}\pi R^3 \approx 4.19 R^3$，多了超過 50\%。忘了 $\sin\theta$ 等於假裝兩極附近的緯度圈和赤道一樣大。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{應用：質量、質心與轉動慣量}
+\label{sec:ch8-inertia}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  到上一節為止，我們已經擁有完整的工具箱：二重、三重積分，以及直角、極、柱、球四套座標和各自的面積元、體積元。
+  這一節把它們用在物理最常問的三個「分布量」上：
+  \textbf{一個物體有多重（質量）？它的「平衡點」在哪裡（質心）？要讓它轉起來有多難（轉動慣量）？}
+  後兩個問題是冊B 力學的基礎。
+\end{bridge}
+
+\subsection{質量：複習}
+
+前幾節已經多次計算質量。統一寫法是：
+\begin{equation}
+  M = \int \dd m, \qquad
+  \dd m =
+  \begin{cases}
+    \lambda\,\dd x & \text{線（棒、繩）} \\
+    \sigma\,\dd A & \text{面（板、殼）} \\
+    \rho\,\dd V & \text{體（實心物體）}
+  \end{cases}
+  \label{eq:ch8-dm}
+\end{equation}
+
+\begin{symlist}
+  \dd m & 一小塊的質量（kg）：「密度 × 一小塊的大小」。 \\
+  \lambda & 線密度（$\si{\kilogram\per\metre}$），第 8 章。 \\
+  \sigma & 面密度（$\si{\kilogram\per\metre\squared}$），\S\ref{sec:ch8-double}。 \\
+  \rho & 體密度（$\si{\kilogram\per\metre\cubed}$），\S\ref{sec:ch8-triple}。 \\
+  \int \dd m & 「把所有小塊的質量加起來」。按物體的形狀，實際上是單、二重或三重積分。
+\end{symlist}
+
+以後在物理書中看到 $\int \cdots\,\dd m$，就把它翻譯成適當的多重積分。
+
+\subsection{質心：物體的平衡點}
+
+用一根手指頂住一把尺的中間，尺會平衡；頂住一塊不規則的紙板，要找到某一個特別的點才能平衡。
+這個點稱為\kw{質心}{center of mass}。它是所有質量位置的\textbf{加權平均}：質量越大的部分，對平均的「拉力」越大。
+
+\begin{definition}[質心]
+  \begin{equation}
+    x_{\text{cm}} = \frac{1}{M}\int x\,\dd m, \qquad
+    y_{\text{cm}} = \frac{1}{M}\int y\,\dd m, \qquad
+    z_{\text{cm}} = \frac{1}{M}\int z\,\dd m
+    \label{eq:ch8-cm}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  x_{\text{cm}},\ y_{\text{cm}},\ z_{\text{cm}} & 質心的座標（m）。下標 cm 是 \textit{center of mass} 的縮寫，不是「公分」！ \\
+  M & 總質量（kg），$M = \int \dd m$。 \\
+  x\,\dd m & 一小塊的位置乘上它的質量：質量越大、離原點越遠，貢獻越大（單位 $\mathrm{kg\,m}$）。 \\
+  \frac{1}{M}\int x\,\dd m & 位置 $x$ 的\textbf{加權平均}，權重是質量。和「平均分 $= \frac{\text{總分}}{\text{人數}}$」同一個道理，只是每人的「票數」由質量決定。
+\end{symlist}
+
+\begin{mathnote}[為什麼叫「加權平均」？]
+  三個學生的分數是 60、70、90。簡單平均是 $\frac{60 + 70 + 90}{3} \approx 73.3$。
+  如果 90 分的那位同學的成績要算兩次（權重 2），平均變成 $\frac{60 + 70 + 2 \times 90}{1 + 1 + 2} = 77.5$，被拉向 90。
+  質心公式就是「權重＝質量」的加權平均，把求和換成積分。
+\end{mathnote}
+
+\begin{keyidea}[用對稱性找質心]
+  如果物體（包括密度分布）對某條直線或某個平面\textbf{鏡面對稱}，質心一定在這條線或這個面上。
+  因為對稱的兩邊，$x\,\dd m$ 的貢獻大小相等、正負相反，互相抵消。
+  所以均勻的圓盤、球、方塊，質心就在幾何中心，不用計算。
+\end{keyidea}
+
+\begin{example}[半圓形薄板的質心]
+  一塊均勻的半圓形薄板，半徑 $R$，直邊在 $x$ 軸上，圓心在原點，佔 $y \ge 0$ 的部分。求它的質心。
+\end{example}
+\begin{solution}
+  \textbf{對稱性：}薄板對 $y$ 軸左右對稱，所以 $x_{\text{cm}} = 0$。只需要算 $y_{\text{cm}}$。
+
+  \textbf{質量：}$M = \sigma \times \frac{1}{2}\pi R^2$。
+
+  \textbf{$\int y\,\dd m$：}用極座標，半圓是 $0 \le r \le R$、$0 \le \theta \le \pi$，$y = r\sin\theta$，$\dd m = \sigma\,r\,\dd r\,\dd\theta$：
+  \[
+    \int y\,\dd m = \sigma\int_0^{\pi}\!\!\int_0^R (r\sin\theta)\,r\,\dd r\,\dd\theta
+    = \sigma\left[\int_0^R r^2\,\dd r\right]\left[\int_0^{\pi}\sin\theta\,\dd\theta\right] = \sigma\cdot\frac{R^3}{3}\cdot 2 = \frac{2}{3}\sigma R^3 .
+  \]
+  \textbf{相除：}
+  \[
+    y_{\text{cm}} = \frac{\frac{2}{3}\sigma R^3}{\frac{1}{2}\pi\sigma R^2} = \frac{4R}{3\pi} \approx 0.424R .
+  \]
+  $\sigma$ 被約掉了——均勻物體的質心只由形狀決定。
+  質心離直邊約 $0.42R$，比「一半高度」$0.5R$ 低，因為半圓靠近直邊的部分比較寬、質量比較多（圖 \ref{fig:ch8-semicircle}）。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.1]
+  \fill[qmblue!12] (-3,0) arc (180:0:3) -- cycle;
+  \draw[qmblue, thick] (-3,0) arc (180:0:3) -- cycle;
+  % 橫條示意
+  \foreach \y in {0.3,0.9,1.5,2.1,2.7} {
+    \pgfmathsetmacro{\w}{sqrt(9-\y*\y)}
+    \draw[qmblue!45] (-\w,\y) -- (\w,\y);
+  }
+  \pgfmathsetmacro{\w}{sqrt(9-0.6*0.6)}
+  \fill[qmorange!45] (-\w,0.5) rectangle (\w,0.7);
+  \pgfmathsetmacro{\wb}{sqrt(9-2.4*2.4)}
+  \fill[qmorange!45] (-\wb,2.3) rectangle (\wb,2.5);
+  \draw[->, thick] (-3.5,0) -- (3.7,0) node[right] {$x$};
+  \draw[->, thick] (0,-0.3) -- (0,3.6) node[above] {$y$};
+  % 質心
+  \fill[qmred] (0,1.273) circle (2.5pt);
+  \draw[dashed, qmred] (0,1.273) -- (3.9,1.273);
+  \node[font=\small, text=qmred, anchor=west, align=left] at (3.9,1.273) {① 質心\\$y_{\text{cm}} = \frac{4R}{3\pi} \approx 0.42R$};
+  \draw[dashed, qmgray] (0,1.5) -- (-3.9,1.5);
+  \node[font=\small, text=qmgray!80!black, anchor=east, align=right] at (-3.9,1.5) {② 一半高度\\$0.5R$};
+  \node[font=\small, anchor=west] at (3.3,0.45) {③ 下方的橫條長};
+  \node[font=\small, anchor=west] at (2.0,2.75) {④ 上方的橫條短};
+  \node[font=\scriptsize, below] at (3,0) {$R$};
+  \node[font=\scriptsize, below] at (-3,0) {$-R$};
+\end{tikzpicture}
+\caption{半圓形薄板的質心。① 質心在 $y = \frac{4R}{3\pi} \approx 0.42R$，② 比一半高度 $0.5R$ 低。
+原因是 ③ 靠近直邊的橫條長（質量多），④ 靠近頂端的橫條短（質量少）；加權平均被下方拉低了。}
+\label{fig:ch8-semicircle}
+\end{figure}
+
+\begin{example}[實心半球的質心]
+  均勻實心半球，半徑 $R$，平面在 $xy$ 平面上、向上鼓起。求質心高度。
+\end{example}
+\begin{solution}
+  由對稱性，質心在 $z$ 軸上。用球座標，半球是 $0 \le r \le R$、$0 \le \theta \le \frac{\pi}{2}$、$0 \le \phi < 2\pi$，$z = r\cos\theta$：
+  \[
+    \int z\,\dd m = \rho\int_0^{2\pi}\!\!\int_0^{\frac{\pi}{2}}\!\!\int_0^R (r\cos\theta)\,r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi
+    = \rho\cdot\frac{R^4}{4}\cdot\underbrace{\int_0^{\frac{\pi}{2}}\cos\theta\sin\theta\,\dd\theta}_{\frac{1}{2}}\cdot 2\pi = \frac{\pi\rho R^4}{4}.
+  \]
+  （中間的積分用換元 $u = \sin\theta$：$\int_0^1 u\,\dd u = \frac{1}{2}$。）
+  $M = \rho\cdot\frac{2}{3}\pi R^3$，所以 $z_{\text{cm}} = \frac{\frac{\pi\rho R^4}{4}}{\frac{2}{3}\pi\rho R^3} = \frac{3}{8}R = 0.375R$。
+  不倒翁的底部做成半球形、並在底部加重，就是為了讓質心很低。
+\end{solution}
+
+\conceptcard{質心}{center of mass}
+{物體所有質量位置的加權平均（權重是質量）：$\vec{r}_{\text{cm}} = \frac{1}{M}\int \vec{r}\,\dd m$。}
+{均勻的尺，質心在中點；半圓形薄板，質心離直邊 $\frac{4R}{3\pi} \approx 0.42R$；實心半球，質心離平面 $\frac{3}{8}R$；
+ 地球和月球系統的質心，在地心外約 4700 km 處（仍在地球內部）。}
+{冊B 會證明：不論物體怎樣翻滾，它的質心都像一個質點那樣運動（例如跳水運動員的質心沿拋物線運動）；
+ 汽車、貨櫃船、雙層巴士的設計都要讓質心夠低，以免翻側。}
+{像\textbf{蹺蹺板的平衡點}：一個大人和一個小孩要平衡，支點必須靠近大人。質心就是整個物體的「蹺蹺板支點」。}
+
+\subsection{轉動慣量：讓物體轉動有多難}
+
+推動一輛空的超市手推車很容易，推一輛裝滿的很難：質量衡量「改變直線運動的困難程度」（慣性）。
+那麼「改變轉動的困難程度」由什麼決定？試試看：拿一根掃帚，握住中間來回轉動，很輕鬆；
+握住一端來回轉動，就吃力得多。\textbf{質量相同，但分布離轉軸越遠，越難轉動。}
+
+\textbf{推導：轉動的動能。}一個物體繞一條固定的軸轉動，每秒轉過的角度（弧度）稱為\kw{角速度}{angular velocity} $\omega$，
+單位 $\si{\radian\per\second}$（即 $\si{\per\second}$）。物體上離軸 $s$ 的一小塊質量 $\dd m$，沿半徑 $s$ 的圓周運動，
+每秒走過的弧長是 $s\omega$（弧長＝半徑 × 弧度），所以它的速率是 $v = s\omega$。
+它的動能是 $\frac{1}{2}\dd m\,v^2 = \frac{1}{2}\dd m\,s^2\omega^2$。把所有小塊加起來（$\omega$ 對每一塊都相同，可以提出來）：
+\[
+  K = \frac{1}{2}\left[\int s^2\,\dd m\right]\omega^2 .
+\]
+和直線運動的動能 $\frac{1}{2}Mv^2$ 比較：質量 $M$ 的位置被方括號裡的量取代了。它就是轉動版的「質量」。
+
+\begin{definition}[轉動慣量]
+  物體對某一條轉軸的\kw{轉動慣量}{moment of inertia}是
+  \begin{equation}
+    I = \int s^2\,\dd m
+    \label{eq:ch8-inertia}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  I & 轉動慣量，單位 $\si{\kilogram\metre\squared}$。它和\textbf{轉軸}有關：同一物體，換一條軸，$I$ 就不同。 \\
+  s & 小塊 $\dd m$ 到\textbf{轉軸}的垂直距離（m）——不是到原點的距離！若轉軸是 $z$ 軸，$s^2 = x^2 + y^2$（柱座標的 $s$）。 \\
+  s^2 & 平方：離軸兩倍遠的質量，貢獻四倍。這就是為什麼質量的「位置」對轉動影響這麼大。 \\
+  \dd m & 一小塊的質量，見式 \eqref{eq:ch8-dm}。
+\end{symlist}
+
+\begin{think}[符號提醒：這個 $I$ 不是 \S\ref{sec:ch8-gauss} 的 $I$]
+  物理書用 $I$ 表示轉動慣量，也用 $I$ 表示電流（冊D）和光強度；\S\ref{sec:ch8-gauss} 我們用 $I$ 表示高斯積分的值。
+  它們毫無關係，只是剛好共用同一個字母。讀公式時要從上下文判斷。
+\end{think}
+
+\subsection{計算幾個標準物體的轉動慣量}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % (a) 細棒
+  \begin{scope}
+    \fill[qmblue!20] (-2,-0.12) rectangle (2,0.12);
+    \draw[qmblue] (-2,-0.12) rectangle (2,0.12);
+    \fill[qmorange!70] (1.1,-0.12) rectangle (1.3,0.12);
+    \draw[dashed, thick] (0,-1.1) -- (0,1.1) node[above, font=\small] {轉軸};
+    \draw[<->] (0,-0.45) -- (1.2,-0.45) node[midway, below, font=\small] {① $x$};
+    \node[font=\small, text=qmorange!80!black] at (1.2,0.45) {$\dd m = \lambda\,\dd x$};
+    \node[font=\small] at (0,-1.6) {(a) 細棒（軸過中點）};
+  \end{scope}
+  % (b) 圓盤
+  \begin{scope}[xshift=5.3cm]
+    \fill[qmblue!20] (0,0) circle (1.4);
+    \fill[qmorange!60, even odd rule] (0,0) circle (1.0) circle (0.82);
+    \draw[qmblue] (0,0) circle (1.4);
+    \fill (0,0) circle (1.5pt);
+    \draw[->] (0,0) -- (-30:0.82) node[midway, below, font=\small] {② $s$};
+    \node[font=\small, align=center] at (0,-1.85) {(b) 圓盤：細圓環 $2\pi s\,\dd s$\\（轉軸垂直紙面、穿過圓心）};
+  \end{scope}
+  % (c) 球
+  \begin{scope}[xshift=10.2cm]
+    \shade[ball color=qmblue!25] (0,0) circle (1.3);
+    \draw[dashed, thick] (0,-1.6) -- (0,1.6);
+    \fill[qmorange] (40:0.9) circle (2pt);
+    \draw[dashed, qmgray] (0,{0.9*sin(40)}) -- (40:0.9);
+    \draw[->, qmgray] (-1.5,1.75) node[left, font=\small, text=black] {③ $s = r\sin\theta$} -- (0.35,{0.9*sin(40)+0.03});
+    \draw[qmgray] (0,0) -- (40:0.9);
+    \node[font=\small] at (0,-2.0) {(c) 實心球};
+  \end{scope}
+\end{tikzpicture}
+\caption{計算轉動慣量時的「一小塊」。(a) 細棒上離軸 ① $x$ 的一小段；(b) 圓盤上半徑 ② $s$ 的細圓環（環上所有質量離軸一樣遠）；
+(c) 球內一點離軸（豎直虛線）的距離是 ③ $s = r\sin\theta$，不是 $r$。}
+\label{fig:ch8-inertia-pieces}
+\end{figure}
+
+\begin{example}[細棒]
+  均勻細棒，質量 $M$、長 $L$。求它對 (a) 穿過中點、(b) 穿過一端的垂直軸的轉動慣量。
+\end{example}
+\begin{solution}
+  線密度 $\lambda = \frac{M}{L}$，$\dd m = \lambda\,\dd x$，離軸距離 $s = |x|$。
+
+  (a) 軸在中點，$x$ 由 $-\frac{L}{2}$ 到 $\frac{L}{2}$：
+  \[
+    I = \int_{-\frac{L}{2}}^{\frac{L}{2}} x^2\,\frac{M}{L}\,\dd x = \frac{M}{L}\cdot\frac{1}{3}\Big[\Big(\frac{L}{2}\Big)^3 - \Big(-\frac{L}{2}\Big)^3\Big] = \frac{M}{L}\cdot\frac{L^3}{12} = \frac{1}{12}ML^2 .
+  \]
+  (b) 軸在一端，$x$ 由 0 到 $L$：$I = \frac{M}{L}\cdot\frac{L^3}{3} = \frac{1}{3}ML^2$。
+
+  同一根棒，握一端轉的轉動慣量是握中間的 \textbf{4 倍}——這正是掃帚實驗的感覺。
+  例如 $M = 2\ \mathrm{kg}$、$L = 1\ \mathrm{m}$：(a) $\approx 0.167\ \si{\kilogram\metre\squared}$，(b) $\approx 0.667\ \si{\kilogram\metre\squared}$。
+\end{solution}
+
+\begin{example}[圓環與圓盤]
+  (a) 質量 $M$、半徑 $R$ 的細圓環（像單車車圈）；(b) 質量 $M$、半徑 $R$ 的均勻圓盤。轉軸都垂直於圓面、穿過圓心。
+\end{example}
+\begin{solution}
+  (a) 圓環的所有質量離軸都是 $R$，所以 $I = \int R^2\,\dd m = R^2\int\dd m = MR^2$。
+
+  (b) 圓盤：面密度 $\sigma = \frac{M}{\pi R^2}$。把它切成細圓環（圖 \ref{fig:ch8-inertia-pieces}(b)），每個環的質量 $\dd m = \sigma\,2\pi s\,\dd s$，離軸 $s$。
+  這正是 \S\ref{sec:ch8-polar} 例題「為轉動慣量鋪路」的積分：
+  \[
+    I = \int_0^R s^2\,\sigma\,2\pi s\,\dd s = \sigma\cdot\frac{\pi R^4}{2} = \frac{M}{\pi R^2}\cdot\frac{\pi R^4}{2} = \frac{1}{2}MR^2 .
+  \]
+  圓盤只有圓環的一半，因為圓盤的質量有很多在靠近中心的地方。
+  （一個實心圓柱可以看成很多圓盤疊起來，所以對中心軸的 $I$ 也是 $\frac{1}{2}MR^2$，與長度無關。）
+\end{solution}
+
+\begin{example}[實心球與空心球]
+  (a) 質量 $M$、半徑 $R$ 的均勻實心球；(b) 同質量、同半徑的薄球殼（像乒乓球）。轉軸都穿過球心。
+\end{example}
+\begin{solution}
+  取 $z$ 軸為轉軸。球座標中，點到 $z$ 軸的距離是 $s = r\sin\theta$（圖 \ref{fig:ch8-inertia-pieces}(c)），所以 $s^2 = r^2\sin^2\theta$。
+
+  (a) $\rho = \frac{M}{\frac{4}{3}\pi R^3}$。
+  \[
+    I = \rho\int_0^{2\pi}\!\!\int_0^{\pi}\!\!\int_0^R (r^2\sin^2\theta)\,r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi
+      = \rho\cdot\frac{R^5}{5}\cdot\int_0^{\pi}\sin^3\theta\,\dd\theta\cdot 2\pi .
+  \]
+  角度積分：$\sin^3\theta = \sin\theta\,(1 - \cos^2\theta)$，令 $u = \cos\theta$，$\dd u = -\sin\theta\,\dd\theta$：
+  $\int_0^{\pi}\sin^3\theta\,\dd\theta = \int_{-1}^{1}(1 - u^2)\,\dd u = 2 - \frac{2}{3} = \frac{4}{3}$。所以
+  \[
+    I = \rho\cdot\frac{R^5}{5}\cdot\frac{4}{3}\cdot 2\pi = \frac{8\pi}{15}\rho R^5 = \frac{8\pi}{15}\cdot\frac{3M}{4\pi R^3}\cdot R^5 = \frac{2}{5}MR^2 .
+  \]
+  (b) 球殼：所有質量都在 $r = R$，面密度 $\sigma = \frac{M}{4\pi R^2}$，$\dd m = \sigma R^2\sin\theta\,\dd\theta\,\dd\phi$：
+  \[
+    I = \sigma\int_0^{2\pi}\!\!\int_0^{\pi} (R^2\sin^2\theta)\,R^2\sin\theta\,\dd\theta\,\dd\phi = \sigma R^4\cdot\frac{4}{3}\cdot 2\pi = \frac{M}{4\pi R^2}\cdot\frac{8\pi R^4}{3} = \frac{2}{3}MR^2 .
+  \]
+  空心球的轉動慣量比實心球大（$\frac{2}{3} > \frac{2}{5}$），因為它的質量全部集中在離軸最遠的外殼上。
+\end{solution}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l l c c@{}}
+\toprule
+物體（均勻） & 轉軸 & $I$ & $\frac{I}{MR^2}$ 或 $\frac{I}{ML^2}$ \\
+\midrule
+細圓環（車圈） & 過圓心、垂直環面 & $MR^2$ & 1 \\
+薄球殼（乒乓球） & 過球心 & $\frac{2}{3}MR^2$ & $0.667$ \\
+圓盤、實心圓柱 & 中心軸 & $\frac{1}{2}MR^2$ & $0.5$ \\
+實心球 & 過球心 & $\frac{2}{5}MR^2$ & $0.4$ \\
+細棒 & 過一端、垂直棒 & $\frac{1}{3}ML^2$ & $0.333$ \\
+細棒 & 過中點、垂直棒 & $\frac{1}{12}ML^2$ & $0.0833$ \\
+\bottomrule
+\end{tabular}
+\caption{常見均勻物體的轉動慣量。最後一欄是「無量綱形狀因子」：它只由質量分布的形狀決定，
+越大表示質量越集中在遠離轉軸的地方。}
+\label{tab:ch8-inertia}
+\end{table}
+
+\subsection{滾下斜面的比賽}
+
+把一個圓環、一個空心球、一個圓盤和一個實心球（質量、半徑可以各不相同）放在同一個斜面頂端，同時放手讓它們\textbf{滾}下來，誰先到底？
+冊B 會推導：沿傾角 $\alpha$ 的斜面純滾動（不打滑）的物體，加速度是
+\begin{equation}
+  a = \frac{g\sin\alpha}{1 + k}, \qquad k = \frac{I}{MR^2}
+  \label{eq:ch8-rolling}
+\end{equation}
+
+\begin{symlist}
+  a & 物體沿斜面的加速度（$\si{\metre\per\second\squared}$）。 \\
+  g & 重力加速度，約 $9.8\ \si{\metre\per\second\squared}$。 \\
+  \alpha & 斜面的傾角。（這裡不用 $\theta$，以免和球座標混淆。） \\
+  k & 形狀因子（表 \ref{tab:ch8-inertia} 的最後一欄）。重力釋放的能量有一部分要用來「轉」，$k$ 越大，用來「走」的比例越小。 \\
+  1 + k & 若物體不轉動、只是無摩擦地滑下來，$k = 0$，$a = g\sin\alpha$。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11.5cm, height=6.2cm,
+    ybar, bar width=0.9cm,
+    ymin=0, ymax=5.8,
+    ylabel={加速度 $a$（$\si{\metre\per\second\squared}$）},
+    xtick={1,2,3,4,5}, xticklabels={滑行（$k=0$）,實心球,圓盤,空心球,圓環},
+    xmin=0.4, xmax=5.6,
+    nodes near coords, nodes near coords style={font=\small, /pgf/number format/.cd, fixed, precision=2},
+    tick label style={font=\small}, label style={font=\small},
+    axis lines*=left,
+    clip=false]
+  \addplot[fill=qmblue!45, draw=qmblue] coordinates {(1,4.9) (2,3.5) (3,3.2667) (4,2.94) (5,2.45)};
+  \node[font=\small, anchor=west, align=left] at (axis cs:3.3,5.3) {① 越右邊，$k$ 越大，越慢};
+\end{axis}
+\end{tikzpicture}
+\caption{傾角 $30^\circ$ 的斜面上，不同物體滾下的加速度（$g = 9.8\ \si{\metre\per\second\squared}$）。
+最左是無摩擦滑行（$k = 0$）作比較。滾動物體中實心球最快（$k = 0.4$），圓環最慢（$k = 1$）。
+① 結果\textbf{與質量和半徑都無關}，只由形狀因子 $k$ 決定——一顆彈珠和一個保齡球滾得一樣快。}
+\label{fig:ch8-race}
+\end{figure}
+
+代入 $\alpha = 30^\circ$（$\sin\alpha = 0.5$）：實心球 $a = \frac{4.9}{1.4} = 3.5$、圓盤 $\frac{4.9}{1.5} \approx 3.27$、
+空心球 $\frac{4.9}{1.667} \approx 2.94$、圓環 $\frac{4.9}{2} = 2.45\ \si{\metre\per\second\squared}$（圖 \ref{fig:ch8-race}）。
+所以\textbf{實心球永遠贏}。這個實驗還可以用來分辨兩個外觀、重量都一樣的球，哪一個是空心的：讓它們一起滾下斜面就知道了。
+
+\begin{example}[地球是均勻的嗎？]
+  人造衛星的軌道和地軸的「進動」可以量出地球對自轉軸的轉動慣量：$I \approx 0.3307\,M R^2$。
+  (a) 如果地球是均勻的，$\frac{I}{MR^2}$ 應該是多少？這說明什麼？
+  (b) 用 \S\ref{sec:ch8-cylsph} 的線性密度模型（$\rho_c = 13\,000$、$\rho_s = 3000\ \si{\kilogram\per\metre\cubed}$）計算 $\frac{I}{MR^2}$。
+  (c) 地球自轉的動能是多少？（$M = 5.97 \times 10^{24}\ \mathrm{kg}$，$R = 6.371 \times 10^6\ \mathrm{m}$，自轉週期約 $86\,164\ \mathrm{s}$。）
+\end{example}
+\begin{solution}
+  (a) 均勻實心球是 $0.4$。實測值 $0.33 < 0.4$，說明地球的質量比均勻球\textbf{更集中在中心}——這和地核很密的結論一致。
+
+  (b) 由 (a) 的球座標計算，只要把常數 $\rho$ 換成 $\rho(r)$、把 $r$ 的積分留下：
+  $I = \int_0^R \rho(r)\,r^4\,\dd r \times \frac{4}{3} \times 2\pi = \frac{8\pi}{3}\int_0^R \rho(r)\,r^4\,\dd r$。代入 $\rho(r) = \rho_c - (\rho_c - \rho_s)\frac{r}{R}$：
+  \[
+    \int_0^R \rho(r)\,r^4\,\dd r = \rho_c\frac{R^5}{5} - (\rho_c - \rho_s)\frac{R^5}{6} = R^5\Big(\frac{\rho_c}{30} + \frac{\rho_s}{6}\Big) \approx R^5(433 + 500) = 933\,R^5 .
+  \]
+  上一節已算出 $M = 4\pi R^3 \times 1833$。所以
+  \[
+    \frac{I}{MR^2} = \frac{\frac{8\pi}{3} \times 933\,R^5}{4\pi \times 1833\,R^5} = \frac{2}{3}\times\frac{933}{1833} \approx 0.339 .
+  \]
+  這個簡單模型的 $0.339$ 已經很接近實測的 $0.331$！
+
+  (c) $I \approx 0.3307 \times 5.97 \times 10^{24} \times (6.371 \times 10^6)^2 \approx 8.0 \times 10^{37}\ \si{\kilogram\metre\squared}$；
+  $\omega = \frac{2\pi}{86\,164\ \mathrm{s}} \approx 7.29 \times 10^{-5}\ \si{\per\second}$；
+  $K = \frac{1}{2}I\omega^2 \approx \frac{1}{2} \times 8.0 \times 10^{37} \times (7.29 \times 10^{-5})^2\ \mathrm{J} \approx 2.1 \times 10^{29}\ \mathrm{J}$。
+  全人類一年的能源消耗約 $6 \times 10^{20}\ \mathrm{J}$，地球自轉的動能是它的三億多倍。
+\end{solution}
+
+\subsection{（選讀）平行軸定理}
+
+細棒的例子中，對一端的 $I$ 比對中點的大 $\frac{1}{3} - \frac{1}{12} = \frac{1}{4}$（以 $ML^2$ 為單位），而 $\frac{1}{4}ML^2 = M\big(\frac{L}{2}\big)^2$ 正好是「總質量 × 兩條軸距離的平方」。這不是巧合：
+\begin{equation}
+  I = I_{\text{cm}} + M d^2
+  \label{eq:ch8-parallel}
+\end{equation}
+
+\begin{symlist}
+  I_{\text{cm}} & 對穿過質心的軸的轉動慣量。 \\
+  I & 對另一條\textbf{平行}軸的轉動慣量。 \\
+  d & 兩條平行軸之間的距離（m）。 \\
+  M d^2 & 把全部質量集中在質心時，對新軸的轉動慣量。
+\end{symlist}
+
+\textbf{證明（選讀）：}設質心在原點，新軸穿過 $(d, 0)$ 且平行於 $z$ 軸。一小塊到新軸距離的平方是 $(x - d)^2 + y^2 = (x^2 + y^2) - 2dx + d^2$。積分：
+$I = \int(x^2 + y^2)\,\dd m - 2d\int x\,\dd m + d^2\int\dd m = I_{\text{cm}} - 2d \cdot M x_{\text{cm}} + Md^2$。
+因為質心在原點，$x_{\text{cm}} = 0$，中間項消失。跳過這段證明不影響後文。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}質量回答「有多少東西」，質心回答「東西\textbf{平均}在哪裡」，轉動慣量回答「東西離轉軸\textbf{多遠}」（平方加權）。
+三者都是同一個被積函數 $\dd m$ 乘上不同的「權重」（1、$x$、$s^2$）。
+在統計的語言中，它們分別是分布的「總量」、「平均」和「二次矩」——第 19 章的平均值和變異數，是完全同樣的數學。
+
+\medskip
+\textbf{利用大轉動慣量的例子：}走鋼線的人手持長竿（增加 $I$，令身體轉動得慢，有時間修正平衡）；
+電網和部分混合動力車輛的\textbf{飛輪}儲能；陀螺儀。
+
+\textbf{利用小轉動慣量的例子：}花式溜冰選手旋轉時把手臂收緊，$I$ 變小，轉速變快（角動量守恆，冊B）；
+跑手擺臂時屈肘，令手臂容易擺動。
+
+\textbf{科技應用：}汽車和單車設計輕量化輪框（減少車圈的 $I$，加速更快）；硬碟和光碟機的馬達設計；
+衛星以轉動慣量和自轉保持姿態穩定。
+\end{physmeaning}
+
+\conceptcard{轉動慣量}{moment of inertia}
+{物體對某轉軸「抗拒轉動改變」的程度，$I = \int s^2\,\dd m$，$s$ 是到轉軸的距離。是轉動運動中質量的對應物。}
+{$1\ \mathrm{m}$、$2\ \mathrm{kg}$ 的棒：對中點 $0.167\ \si{\kilogram\metre\squared}$，對一端 $0.667\ \si{\kilogram\metre\squared}$；
+ $10\ \mathrm{kg}$、半徑 $0.2\ \mathrm{m}$ 的飛輪圓盤：$0.2\ \si{\kilogram\metre\squared}$，每分鐘 3000 轉時儲存約 $9.9\ \mathrm{kJ}$ 的動能。}
+{飛輪儲能、車輪與渦輪設計、衛星姿態控制、體育動作分析；冊B 的轉動力學全部建立在它之上。}
+{像\textbf{推旋轉門}：推門邊（遠離軸）很容易，推靠近門軸的地方就很吃力——反過來說，
+ 門的重量如果集中在門邊，就比集中在門軸附近更難推動。}
+
+\begin{simplebox}
+  質心是「平衡點」：把每一小塊的位置按它的重量取平均。
+  轉動慣量是「轉動版的質量」：每一小塊的質量乘上它離轉軸距離的平方，全部加起來。
+  離軸越遠的質量，越難被轉動——所以握掃帚的中間比握一端容易轉。
+\end{simplebox}
+
+\begin{think}[常見誤解：「一個物體有一個固定的轉動慣量。」]
+  不對。轉動慣量一定要說明是\textbf{對哪一條軸}。同一根棒，對中點是 $\frac{1}{12}ML^2$，對一端是 $\frac{1}{3}ML^2$，
+  對沿著棒本身的軸幾乎是 0。質量是物體本身的性質；轉動慣量是「物體 ＋ 轉軸」的性質。
+\end{think}
+
+\begin{think}[常見誤解：「質心一定在物體裡面。」]
+  不一定。圓環、馬蹄鐵、迴力鏢的質心都在「空氣」中。跳高選手用背越式過竿時，身體彎成弓形，
+  質心甚至可以在橫竿\textbf{下方}通過，而身體每一部分都在橫竿上方越過。
+\end{think}
+
+\begin{think}[常見誤解：「越重的球滾得越快。」]
+  式 \eqref{eq:ch8-rolling} 中的 $M$ 和 $R$ 都約掉了：滾下斜面的加速度只由形狀因子 $k$ 決定。
+  一顆玻璃彈珠和一個保齡球（都是實心球）滾得一樣快（忽略空氣阻力和滾動摩擦）。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{怎樣選擇座標系：跟著對稱性走}
+\label{sec:ch8-choice}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  我們已經用四套座標算過面積、體積、質量、質心和轉動慣量。每一次，選對座標都讓計算短了好幾倍；
+  選錯座標（例如用直角座標算圓面積）則寸步難行。這一節回答最後一個問題：
+  \textbf{面對一個新問題時，應該怎樣選座標系？}並且（選讀）看看所有這些面積元、體積元背後的統一公式。
+\end{bridge}
+
+\subsection{答案永遠一樣，難度大不相同}
+
+先強調一件事：\textbf{積分的結果和座標的選擇無關}。一個球的體積就是 $\frac{4}{3}\pi R^3$，
+不論你用直角座標還是球座標算。座標只是我們為了計算而「鋪在空間上的網格」，大自然並不知道它的存在
+（這和第 1 章「物理定律不依賴單位的選擇」是同一個精神）。
+
+但是\textbf{計算的難度}完全取決於座標。選座標的目標只有兩個：
+\begin{enumerate}
+  \item \textbf{上下限變成常數}：區域的邊界最好正好是「某個座標＝常數」的面。
+        例如球面是 $r = R$，圓柱面是 $s = R$，平面是 $z = $ 常數。
+  \item \textbf{被積函數變簡單}：最好只和一兩個座標有關。例如 $\ee^{-(x^2+y^2)} = \ee^{-r^2}$。
+\end{enumerate}
+兩者通常同時由\textbf{對稱性}決定：問題有什麼對稱，就選和這種對稱「同形狀」的座標。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.6cm} l >{\raggedright\arraybackslash}p{3.8cm}@{}}
+\toprule
+對稱性 & 例子 & 座標 & 常數座標面 \\
+\midrule
+沒有特別對稱（方正） & 房間、鐵板、晶體的立方晶胞 & 直角 $(x,y,z)$ & 平面 \\
+平面上繞一點 & 圓盤、光碟、雷射截面 & 極 $(r,\theta)$ & 圓、射線 \\
+繞一條直線（軸對稱） & 電線、水管、同軸電纜、罐頭 & 柱 $(s,\phi,z)$ & 圓柱面、半平面、平面 \\
+繞一點（球對稱） & 恆星、行星、點電荷、原子 & 球 $(r,\theta,\phi)$ & 球面、圓錐面、半平面 \\
+\bottomrule
+\end{tabular}
+\caption{對稱性與座標系的配對。最右欄是「令一個座標等於常數」所得的面：區域的邊界如果正好是這些面，上下限就全是常數。}
+\label{tab:ch8-choice}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  >=Stealth, thick,
+  qn/.style={draw=qmblue, fill=qmblue!6, rounded corners, align=center, font=\small, text width=4.2cm, minimum height=0.9cm},
+  an/.style={draw=qmteal!80!black, fill=qmteal!10, rounded corners, align=center, font=\small, text width=3.0cm, minimum height=0.9cm},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1pt}]
+  \node[qn] (q1) at (0,0) {① 問題裡有沒有一個特殊的\textbf{點}，一切只和離它多遠有關？};
+  \node[an] (a1) at (6.2,0) {球座標\\$r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi$};
+  \node[qn] (q2) at (0,-2.5) {② 有沒有一條特殊的\textbf{直線}（軸），一切只和離它多遠有關？};
+  \node[an] (a2) at (6.2,-2.5) {柱座標\\$s\,\dd s\,\dd\phi\,\dd z$};
+  \node[qn] (q3) at (0,-5.0) {③ 是平面問題，而且有圓形邊界或只和 $r$ 有關？};
+  \node[an] (a3) at (6.2,-5.0) {極座標\\$r\,\dd r\,\dd\theta$};
+  \node[an] (a4) at (0,-7.3) {④ 直角座標\\$\dd x\,\dd y\,\dd z$};
+  \draw[->] (q1) -- node[lab, above] {是} (a1);
+  \draw[->] (q1) -- node[lab, right, xshift=3pt] {否} (q2);
+  \draw[->] (q2) -- node[lab, above] {是} (a2);
+  \draw[->] (q2) -- node[lab, right, xshift=3pt] {否} (q3);
+  \draw[->] (q3) -- node[lab, above] {是} (a3);
+  \draw[->] (q3) -- node[lab, right, xshift=3pt] {否} (a4);
+\end{tikzpicture}
+\caption{選擇座標系的流程。依次問 ① 有沒有「中心點」（球對稱）\ensuremath{\rightarrow} 球座標；② 有沒有「中心軸」（軸對稱）\ensuremath{\rightarrow} 柱座標；
+③ 平面上有沒有「中心」\ensuremath{\rightarrow} 極座標；都沒有 \ensuremath{\rightarrow} ④ 直角座標。這只是起點：最終判斷標準是哪一套座標令上下限和被積函數最簡單。}
+\label{fig:ch8-choice}
+\end{figure}
+
+\begin{example}[甜筒上的雪糕球：混合形狀]
+  一個「雪糕甜筒」形狀的區域：以原點為頂點、半頂角 $\alpha$ 的圓錐，上面蓋著半徑 $R$ 的球面（球心在原點）。
+  也就是說，區域是 $r \le R$ 且 $\theta \le \alpha$。求它的體積，並以 $R = 10\ \mathrm{cm}$、$\alpha = 30^\circ$ 計算。
+\end{example}
+\begin{solution}
+  \textbf{選座標：}邊界一部分是球面（$r = R$），一部分是圓錐面。在球座標中，以 $z$ 軸為軸的圓錐面正是 $\theta = \alpha$！
+  兩個邊界都是「一個座標＝常數」，所以用球座標，上下限全是常數：
+  \[
+    V = \int_0^{2\pi}\!\!\int_0^{\alpha}\!\!\int_0^R r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi
+      = \frac{R^3}{3}\cdot\big[-\cos\theta\big]_0^{\alpha}\cdot 2\pi = \frac{2\pi R^3}{3}(1 - \cos\alpha).
+  \]
+  檢查：$\alpha = \pi$（圓錐張開成整個空間）時 $1 - \cos\pi = 2$，得 $\frac{4}{3}\pi R^3$ \ensuremath{\checkmark}。
+  數字：$V = \frac{2\pi \times 1000}{3}(1 - \cos 30^\circ)\ \mathrm{cm}^3 \approx 2094 \times 0.134\ \mathrm{cm}^3 \approx 281\ \mathrm{cm}^3$。
+  若用直角座標或柱座標，球面和錐面的交線會令上下限變得很醜。
+\end{solution}
+
+\begin{example}[不在原點的圓：極座標仍然可用]
+  求圓 $(x - 1)^2 + y^2 \le 1$（圓心 $(1, 0)$、半徑 1）的面積，用極座標。
+\end{example}
+\begin{solution}
+  展開：$x^2 - 2x + y^2 \le 0$，即 $r^2 \le 2r\cos\theta$，即 $r \le 2\cos\theta$。圓位於 $y$ 軸右側，$\theta$ 由 $-\frac{\pi}{2}$ 到 $\frac{\pi}{2}$：
+  \[
+    A = \int_{-\frac{\pi}{2}}^{\frac{\pi}{2}}\!\!\int_0^{2\cos\theta} r\,\dd r\,\dd\theta
+      = \int_{-\frac{\pi}{2}}^{\frac{\pi}{2}} 2\cos^2\theta\,\dd\theta
+      = \int_{-\frac{\pi}{2}}^{\frac{\pi}{2}} (1 + \cos 2\theta)\,\dd\theta = \pi .
+  \]
+  （用了倍角公式 $2\cos^2\theta = 1 + \cos 2\theta$，第 2 章。）答案正確（$\pi \times 1^2$）。
+  但比起把原點移到圓心再用極座標，這裡的上下限複雜得多。\textbf{選座標時，原點放在哪裡也是一個選擇。}
+\end{solution}
+
+\subsection{（選讀）統一的公式：雅可比行列式}
+
+極座標的 $r$、柱座標的 $s$、球座標的 $r^2\sin\theta$，看起來各自為政，其實都來自同一條公式。跳過本小節不影響後文。
+
+設新座標 $(u, v)$ 由 $x = x(u,v)$、$y = y(u,v)$ 決定。在 $(u,v)$ 平面上的一個小正方形 $\dd u \times \dd v$，
+被映射到 $(x,y)$ 平面上的一個小平行四邊形（圖 \ref{fig:ch8-jacobian}）。平行四邊形的兩條邊是
+\[
+  \vec{a} = \Big(\frac{\partial x}{\partial u},\ \frac{\partial y}{\partial u}\Big)\dd u, \qquad
+  \vec{b} = \Big(\frac{\partial x}{\partial v},\ \frac{\partial y}{\partial v}\Big)\dd v .
+\]
+（第 9 章的偏導數：$u$ 增加 $\dd u$ 而 $v$ 不變時，$x$ 增加約 $\frac{\partial x}{\partial u}\dd u$。）
+第 3 章學過，兩個向量所張的平行四邊形面積是叉積的大小：若 $\vec{a} = (a_1, a_2)$、$\vec{b} = (b_1, b_2)$，面積是 $|a_1b_2 - a_2b_1|$（叉積的 $z$ 分量取絕對值）。
+下面的式子借用了一個第 13 章才正式介紹的記號：把四個數排成兩橫兩直、用圓括號圍起來的表格，叫\textbf{矩陣}；
+在它前面寫 $\det$，表示由這張表算出的一個數「左上 × 右下 $-$ 右上 × 左下」，叫\textbf{行列式}。第 13 章會證明它正是兩個直排所張的平行四邊形面積。你不需要懂矩陣，只要把 $\det(\cdots)$ 讀成這個「交叉相乘再相減」的算式即可。所以
+\begin{equation}
+  \dd A = |J|\,\dd u\,\dd v, \qquad
+  J = \det\begin{pmatrix} \dfrac{\partial x}{\partial u} & \dfrac{\partial x}{\partial v} \\[2ex] \dfrac{\partial y}{\partial u} & \dfrac{\partial y}{\partial v} \end{pmatrix}
+    = \frac{\partial x}{\partial u}\frac{\partial y}{\partial v} - \frac{\partial x}{\partial v}\frac{\partial y}{\partial u}
+  \label{eq:ch8-jacobian}
+\end{equation}
+
+\begin{symlist}
+  u,\ v & 新座標，例如 $u = r$、$v = \theta$。 \\
+  J & \kw{雅可比行列式}{Jacobian determinant}：小正方形被映射後，面積放大的倍數。以十九世紀德國數學家雅可比命名。 \\
+  \det & 行列式（\textit{determinant}）。$2 \times 2$ 時，$\det\begin{pmatrix} a & b \\ c & d \end{pmatrix} = ad - bc$。第 13 章會解釋它為什麼等於面積的縮放因子（第 14 章再推廣到三維）。 \\
+  |J| & 取絕對值，因為面積必須是正的。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \begin{scope}
+    \draw[->] (0,0) -- (3.2,0) node[right] {$u$};
+    \draw[->] (0,0) -- (0,2.8) node[above] {$v$};
+    \fill[qmorange!45] (1.2,1.0) rectangle (2.0,1.8);
+    \draw[qmorange!80!black, thick] (1.2,1.0) rectangle (2.0,1.8);
+    \node[below, font=\small] at (1.6,1.0) {$\dd u$};
+    \node[left, font=\small] at (1.2,1.4) {$\dd v$};
+    \node[font=\small] at (1.6,-0.6) {① $(u,v)$ 平面：小正方形};
+  \end{scope}
+  \draw[->, very thick, qmgray] (3.8,1.3) -- (5.3,1.3) node[midway, above, font=\small, text=black] {映射};
+  \begin{scope}[xshift=6.2cm]
+    \draw[->] (0,0) -- (4.2,0) node[right] {$x$};
+    \draw[->] (0,0) -- (0,2.8) node[above] {$y$};
+    \coordinate (P) at (1.3,0.8);
+    \coordinate (Pa) at (2.5,1.2);
+    \coordinate (Pb) at (1.8,2.0);
+    \fill[qmteal!35] (P) -- (Pa) -- ($(Pa)+(Pb)-(P)$) -- (Pb) -- cycle;
+    \draw[qmteal!80!black, thick] (P) -- (Pa) -- ($(Pa)+(Pb)-(P)$) -- (Pb) -- cycle;
+    \draw[->, qmblue, very thick] (P) -- (Pa) node[midway, below right, font=\small] {$\vec{a}$};
+    \draw[->, qmred, very thick] (P) -- (Pb) node[midway, left, font=\small] {$\vec{b}$};
+    \node[font=\small] at (2.1,-0.6) {② $(x,y)$ 平面：小平行四邊形};
+    \node[font=\small, anchor=west] at (3.2,2.4) {③ 面積 $= |J|\,\dd u\,\dd v$};
+  \end{scope}
+\end{tikzpicture}
+\caption{雅可比行列式的意思。① 新座標中的一個小正方形，② 在 $(x,y)$ 平面上變成一個小平行四邊形，
+兩邊是 $\vec{a}$（只改變 $u$）和 $\vec{b}$（只改變 $v$）；③ 它的面積是原來的 $|J|$ 倍。}
+\label{fig:ch8-jacobian}
+\end{figure}
+
+\textbf{驗證極座標：}$x = r\cos\theta$，$y = r\sin\theta$。
+$\frac{\partial x}{\partial r} = \cos\theta$，$\frac{\partial x}{\partial\theta} = -r\sin\theta$，
+$\frac{\partial y}{\partial r} = \sin\theta$，$\frac{\partial y}{\partial\theta} = r\cos\theta$。
+\[
+  J = \cos\theta \cdot r\cos\theta - (-r\sin\theta)\cdot\sin\theta = r(\cos^2\theta + \sin^2\theta) = r .
+\]
+這就是 $\dd A = r\,\dd r\,\dd\theta$！在三維，$J$ 是一個 $3 \times 3$ 行列式，對球座標計算會得到 $r^2\sin\theta$。
+
+\begin{example}[（選讀）橢圓的面積]
+  求橢圓 $\frac{x^2}{a^2} + \frac{y^2}{b^2} \le 1$ 的面積。
+\end{example}
+\begin{solution}
+  令 $x = a u$、$y = b v$，橢圓變成單位圓 $u^2 + v^2 \le 1$。雅可比行列式：
+  $J = \frac{\partial x}{\partial u}\frac{\partial y}{\partial v} - \frac{\partial x}{\partial v}\frac{\partial y}{\partial u} = a \cdot b - 0 \cdot 0 = ab$。所以
+  \[
+    A = \iint_{\text{單位圓}} ab\,\dd u\,\dd v = ab \times \pi = \pi ab .
+  \]
+  意思很直觀：把圓在 $x$ 方向拉長 $a$ 倍、$y$ 方向拉長 $b$ 倍，面積就放大 $ab$ 倍。
+  行星的軌道是橢圓（冊B 的克卜勒定律），這個面積公式會在那裡用到。
+\end{solution}
+
+\conceptcard{雅可比行列式}{Jacobian determinant}
+{換座標時，新座標中一個小方格被映射到原座標後，面積（或體積）放大的倍數。面積元 $\dd A = |J|\,\dd u\,\dd v$。}
+{極座標 $J = r$；柱座標 $J = s$；球座標 $J = r^2\sin\theta$；把圓拉成橢圓 $J = ab$。}
+{任何換座標的多重積分；在冊C 統計力學中計算「狀態數」、在機率論中做隨機變數的變數變換，都要乘上雅可比行列式。}
+{像\textbf{地圖的比例尺}：世界地圖上，格陵蘭和非洲看起來差不多大，但「每格地圖代表的真實面積」在高緯度小得多。
+ 雅可比行列式就是每一格的「真實面積比例尺」，而且它在地圖上處處不同。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}選座標的原則「跟著對稱性走」是物理學最重要的思考習慣之一。
+在冊D 用高斯定律求電場、在冊E 解氫原子的薛丁格方程，第一步都是「看出對稱性、選對座標」；
+選對了，三維問題常常化成一維問題。更深一層，對稱性和守恆律之間有深刻的聯繫（第 20 章的諾特定理）。
+
+\medskip
+\textbf{對稱性幫大忙的例子：}球形星體的重力、長直電線的磁場、圓柱電容器、氫原子。
+
+\textbf{沒有好對稱的例子：}形狀不規則的分子、真實的地形、汽車的外形——這些只能用電腦做數值積分，
+而電腦程式通常直接用直角座標的小方格（或三角形網格）。
+
+\textbf{科技應用：}工程模擬軟件（有限元素法）會按物體的形狀自動生成彎曲的網格，並在每一格計算雅可比行列式；
+醫學影像由掃描儀的極座標數據轉換成直角座標的影像。
+\end{physmeaning}
+
+\begin{simplebox}
+  東西圓，就用圓的座標；東西方，就用方的座標。選座標的目標是讓積分的上下限變成常數、讓被積函數變簡單。
+  答案不會因為座標不同而改變，改變的只是你要花多少力氣。
+  每一套座標都有自己的「小方格面積」：$r$、$s$、$r^2\sin\theta$，它們都是同一條公式（雅可比行列式）的特例。
+\end{simplebox}
+
+\begin{think}[常見誤解：「只要有圓，就一定要用極座標。」]
+  要看\textbf{整個}問題。一個正方形上挖了一個小圓洞，最好的做法可能是「正方形面積（直角座標）減圓面積（極座標）」——
+  用 \S\ref{sec:ch8-double} 的可加性把區域拆開，每一塊用最適合的座標。
+  同樣，積分一條不以原點為中心的圓時，先把原點移到圓心，往往比硬用極座標省事。
+\end{think}
+
+\begin{think}[想一想：「換座標後答案不同，一定是其中一個算錯了」對嗎？]
+  這個判斷其實是\textbf{對的}，而且非常有用！同一個積分用兩種座標計算，是最好的自我檢查
+  （本章多次這樣做：兩種次序算三角形、兩種座標算三維高斯積分）。答案不同，就回頭檢查面積元、體積元和上下限。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section*{本章小結}
+\addcontentsline{toc}{section}{本章小結}\markright{本章小結}
+% ------------------------------------------------------------
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{5.8cm}@{}}
+\toprule
+節 & 核心概念 & 關鍵式子／規則 \\
+\midrule
+\S10.1 二重積分 & 切成小塊、密度 × 面積、相加、取極限；結果的意義由被積函數決定 & $\iint_R f\,\dd A = \lim\sum f\,\Delta A$；$\iint_R 1\,\dd A = $ 面積；$\bar{f} = \frac{1}{A}\iint f\,\dd A$ \\
+\S10.2 累次積分 & 一次積一個變數；外層上下限是常數；次序可以交換（富比尼） & $\int_a^b\!\int_{g_1(x)}^{g_2(x)} f\,\dd y\,\dd x$；先畫區域再定上下限 \\
+\S10.3 極座標 & 用圓圈和射線切割；外圈的小塊比較大 & $x = r\cos\theta$，$y = r\sin\theta$；$\dd A = r\,\dd r\,\dd\theta$；圓對稱時 $\int f(r)\,2\pi r\,\dd r$ \\
+\S10.4 高斯積分 & 平方 \ensuremath{\rightarrow} 二維 \ensuremath{\rightarrow} 極座標 \ensuremath{\rightarrow} 面積元送來的 $r$ 令積分可算 & $\int_{-\infty}^{\infty}\ee^{-x^2}\dd x = \sqrt{\pi}$；$\int_{-\infty}^{\infty}\ee^{-ax^2}\dd x = \sqrt{\frac{\pi}{a}}$ \\
+\S10.5 三重積分 & 切成小方塊；細柱 \ensuremath{\rightarrow} 薄片 \ensuremath{\rightarrow} 立體；切片法 & $\iiint_V \rho\,\dd V = M$；$\dd V = \dd x\,\dd y\,\dd z$；$V = \int A(x)\,\dd x$ \\
+\S10.6 柱、球座標 & 柱＝極座標＋高度；球＝經緯度＋距離；緯度圈半徑 $r\sin\theta$ & $\dd V = s\,\dd s\,\dd\phi\,\dd z$；$\dd V = r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi$；球對稱時 $\int f(r)\,4\pi r^2\,\dd r$ \\
+\S10.7 質心、轉動慣量 & 質心是質量加權的平均位置；轉動慣量是對轉軸距離平方的加權總和 & $x_{\text{cm}} = \frac{1}{M}\int x\,\dd m$；$I = \int s^2\,\dd m$；$I = I_{\text{cm}} + Md^2$ \\
+\S10.8 選座標 & 跟著對稱性走，使上下限變常數；（選讀）雅可比行列式 & $\dd A = |J|\,\dd u\,\dd v$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{重要公式}
+\addcontentsline{toc}{section}{重要公式}\markright{重要公式}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+名稱 & 公式 & 備註 \\
+\midrule
+極座標面積元 & $\dd A = r\,\dd r\,\dd\theta$ & $\theta$ 用弧度 \\
+柱座標體積元 & $\dd V = s\,\dd s\,\dd\phi\,\dd z$ & $s$ 是到 $z$ 軸的距離 \\
+球座標體積元 & $\dd V = r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi$ & $0 \le \theta \le \pi$，$0 \le \phi < 2\pi$ \\
+球面面積元 & $\dd A = R^2\sin\theta\,\dd\theta\,\dd\phi$ & 全球面立體角 $4\pi$ \\
+圓面積、球體積、球面積 & $\pi R^2$、$\frac{4}{3}\pi R^3$、$4\pi R^2$ & \\
+圓錐、拋物面碗、圓柱 & $\frac{1}{3}\pi R^2 h$、$\frac{1}{2}\pi R^2 h$、$\pi R^2 h$ & 同底同高 \\
+高斯積分 & $\int_{-\infty}^{\infty}\ee^{-x^2}\dd x = \sqrt{\pi} \approx 1.7725$ & 表 \ref{tab:ch8-gauss} \\
+常態分布歸一化 & $\frac{1}{\sigma\sqrt{2\pi}}\int_{-\infty}^{\infty}\ee^{-\frac{x^2}{2\sigma^2}}\dd x = 1$ & 第 19 章 \\
+轉動慣量 & 棒 $\frac{1}{12}ML^2$（中）、$\frac{1}{3}ML^2$（端）；環 $MR^2$ & 表 \ref{tab:ch8-inertia} \\
+ & 盤 $\frac{1}{2}MR^2$；實心球 $\frac{2}{5}MR^2$；球殼 $\frac{2}{3}MR^2$ & \\
+半圓板、半球的質心 & $\frac{4R}{3\pi}$、$\frac{3}{8}R$ & 由直邊／平面量起 \\
+\midrule
+地球半徑、質量 & $6.371 \times 10^{6}\ \mathrm{m}$、$5.97 \times 10^{24}\ \mathrm{kg}$ & 平均密度約 $5510\ \si{\kilogram\per\metre\cubed}$ \\
+地球的 $\frac{I}{MR^2}$ & $0.3307$ & 均勻球是 $0.4$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{中英關鍵字}
+\addcontentsline{toc}{section}{中英關鍵字}\markright{中英關鍵字}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l @{\qquad} l l@{}}
+\toprule
+中文 & English & 中文 & English \\
+\midrule
+二重積分 & double integral & 三重積分 & triple integral \\
+面密度 & surface density & 密度（體密度） & density \\
+區域 & region & 體積元 & volume element \\
+被積函數 & integrand & 柱座標 & cylindrical coordinates \\
+面積元 & area element & 球座標 & spherical coordinates \\
+線性 & linearity & 極角 & polar angle \\
+可加性 & additivity & 方位角 & azimuthal angle \\
+平均值 & average value & 立體角 & solid angle \\
+累次積分 & iterated integral & 球對稱 & spherically symmetric \\
+富比尼定理 & Fubini's theorem & 質心 & center of mass \\
+壓強 & pressure & 角速度 & angular velocity \\
+極座標 & polar coordinates & 轉動慣量 & moment of inertia \\
+圓對稱 & circularly symmetric & 平行軸定理 & parallel axis theorem \\
+高斯積分 & Gaussian integral & 雅可比行列式 & Jacobian determinant \\
+高斯函數 & Gaussian function & 標高 & scale height \\
+常態分布 & normal distribution & 高斯光束 & Gaussian beam \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題}
+\addcontentsline{toc}{section}{習題}\markright{習題}
+% ------------------------------------------------------------
+
+\textbf{基礎題}
+\begin{enumerate}[label=\textbf{10.\arabic*}]
+  \item 計算 $\displaystyle\int_0^2\!\!\int_0^3 (x + 2y)\,\dd y\,\dd x$，並用另一種次序驗算。
+  \item 用二重積分求拋物線 $y = x^2$ 和直線 $y = 2x$ 所圍的面積。
+  \item 交換積分次序，然後計算 $\displaystyle\int_0^1\!\!\int_y^1 \sin(x^2)\,\dd x\,\dd y$。
+  \item 用極座標計算 $\displaystyle\iint_D \sqrt{x^2 + y^2}\,\dd A$，其中 $D$ 是半徑 2 的圓盤。這個積分的幾何意義是什麼？
+  \item (a) 用極座標求內半徑 1、外半徑 3 的圓環面積。(b) 用球座標求內半徑 1、外半徑 2 的厚球殼的體積。
+\end{enumerate}
+
+\textbf{進階題}
+\begin{enumerate}[label=\textbf{10.\arabic*}, resume]
+  \item 利用高斯積分，計算 (a) $\int_0^{\infty}\ee^{-\frac{x^2}{2}}\dd x$；(b) $\int_{-\infty}^{\infty}\ee^{-(x-3)^2}\dd x$。
+  \item 求 \S\ref{sec:ch8-triple} 的四面體 $x, y, z \ge 0$、$x + y + z \le 1$（均勻密度）的質心。
+  \item 一個半徑 $R$ 的球，密度 $\rho(r) = \rho_0\Big(1 - \frac{r^2}{R^2}\Big)$（中心最密、表面為零）。求總質量和平均密度。
+  \item 半徑 $R$ 的球，被平面 $z = \frac{R}{2}$ 切下頂部的「球冠」。用切片法或柱座標求球冠的體積。
+  \item 計算 $\iint xy\,\dd A$，區域是單位圓在第一象限的四分之一。
+\end{enumerate}
+
+\textbf{物理應用題}
+\begin{enumerate}[label=\textbf{10.\arabic*}, resume]
+  \item 一道長方形垂直水閘寬 $\SI{20}{\metre}$，水深 $\SI{8}{\metre}$（水面剛好到閘頂）。求水對閘的總力。如果水閘加高、水深增至 $\SI{10}{\metre}$，總力變成多少？
+  \item 一部手機可看成均勻薄長方形板，質量 $0.20\ \mathrm{kg}$，長 $15\ \mathrm{cm}$、寬 $7\ \mathrm{cm}$，平放在桌上繞穿過中心的豎直軸旋轉。
+        證明長 $a$、寬 $b$ 的均勻長方形板的 $I = \frac{1}{12}M(a^2 + b^2)$，並求手機的 $I$。
+  \item 一個實心圓柱和一條同質量、同半徑的薄壁水管，由長 $1.0\ \mathrm{m}$、傾角 $10^\circ$ 的斜面頂端靜止滾下（純滾動）。
+        用式 \eqref{eq:ch8-rolling} 求各自到達底部所需的時間。（提示：由靜止開始的等加速運動 $L = \frac{1}{2}at^2$。）
+  \item 高斯雷射光束 $I(r) = I_0\,\ee^{-\frac{2r^2}{w^2}}$。光束半徑 $w$ 以內的圓，包含了總功率的百分之幾？
+  \item 太陽每秒輻射 $L = 3.828 \times 10^{26}\ \mathrm{W}$ 的能量，均勻射向四面八方。地球離太陽 $d = 1.496 \times 10^{11}\ \mathrm{m}$。
+        求地球軌道處每平方公尺接收的功率（稱為「太陽常數」），並說明式中哪一部分來自球面面積。
+\end{enumerate}
+
+\textbf{思考題}
+\begin{enumerate}[label=\textbf{10.\arabic*}, resume]
+  \item 一位同學說：「極座標的面積元應該是 $\dd r\,\dd\theta$，因為直角座標的面積元是 $\dd x\,\dd y$，兩者都是『兩個微分相乘』。」
+        請用 (a) 單位、(b) 一個圖像、(c) 一個類比，說服他。
+  \item 你有兩個外觀相同、質量和半徑都一樣的金屬球，一個實心，一個空心（但殼較厚、材料較重使總質量相同）。
+        不准切開，怎樣分辨？解釋你的方法所依據的物理。
+  \item 天文台報告「颱風範圍內平均雨量 $50\ \mathrm{mm}$」。(a) 這個「平均」用積分怎樣定義？
+        (b) 如果雨量主要只和離颱風中心的距離有關，你會選哪一套座標計算總雨量？為什麼？
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題詳解}
+\addcontentsline{toc}{section}{習題詳解}\markright{習題詳解}
+% ------------------------------------------------------------
+
+\begin{solbox}{10.1}{長方形上的累次積分}
+\textbf{題目：}計算 $\displaystyle\int_0^2\!\!\int_0^3 (x + 2y)\,\dd y\,\dd x$，並用另一種次序驗算。
+
+\sollabel{思路}累次積分由內往外算（\S\ref{sec:ch8-iterated}）：積內層時，把外層變數當作常數。
+區域是長方形 $0 \le x \le 2$、$0 \le y \le 3$，上下限都是常數，所以富比尼定理（式 \eqref{eq:ch8-fubini-rect}）保證兩種次序答案相同。
+
+\sollabel{步驟}次序一（先 $y$ 後 $x$）。內層，$x$ 是常數：
+\[
+  \int_0^3 (x + 2y)\,\dd y = \Big[xy + y^2\Big]_{y=0}^{y=3} = 3x + 9.
+\]
+外層：
+\[
+  \int_0^2 (3x + 9)\,\dd x = \Big[\frac{3x^2}{2} + 9x\Big]_0^2 = 6 + 18 = 24.
+\]
+次序二（先 $x$ 後 $y$）。內層，$y$ 是常數：$\int_0^2 (x + 2y)\,\dd x = \Big[\frac{x^2}{2} + 2xy\Big]_0^2 = 2 + 4y$。
+外層：$\int_0^3 (2 + 4y)\,\dd y = \Big[2y + 2y^2\Big]_0^3 = 6 + 18 = 24$。
+
+\sollabel{答案}$24$。
+
+\sollabel{檢查與意義}用平均值檢查：$x + 2y$ 是線性函數，在長方形上的平均值等於它在中心 $(1, 1.5)$ 的值 $1 + 3 = 4$；面積 $2 \times 3 = 6$；
+總和 $= 4 \times 6 = 24$ \ensuremath{\checkmark}（式 \eqref{eq:ch8-average}）。
+幾何意義：平面 $z = x + 2y$ 和長方形之間的體積。若 $x + 2y$ 是一塊板的面密度（$\si{\kilogram\per\metre\squared}$），24 就是板的總質量。
+
+\sollabel{常見錯誤}(1) 積內層時把 $x$ 也積了，得 $\frac{x^2}{2}$ 之類。
+(2) 上下限配錯：$\int_0^3$ 對應的是 $y$，不是 $x$。
+(3) 內層積完後仍含 $y$——說明代入上下限時代錯了變數。
+\end{solbox}
+
+\begin{solbox}{10.2}{兩條曲線所圍的面積}
+\textbf{題目：}用二重積分求拋物線 $y = x^2$ 和直線 $y = 2x$ 所圍的面積。
+
+\sollabel{思路}面積 $= \iint_R 1\,\dd A$（式 \eqref{eq:ch8-area}）。先畫區域、找交點，再定上下限：對每個 $x$，$y$ 由下方的曲線走到上方的曲線（式 \eqref{eq:ch8-typeI}）。
+
+\sollabel{步驟}交點：$x^2 = 2x \Rightarrow x(x - 2) = 0 \Rightarrow x = 0$ 或 $x = 2$。
+在 $0 < x < 2$ 之間，例如 $x = 1$：直線 $y = 2$，拋物線 $y = 1$，所以直線在上。
+\[
+  A = \int_0^2\!\!\int_{x^2}^{2x} 1\,\dd y\,\dd x = \int_0^2 (2x - x^2)\,\dd x
+  = \Big[x^2 - \frac{x^3}{3}\Big]_0^2 = 4 - \frac{8}{3} = \frac{4}{3}.
+\]
+
+\sollabel{答案}$\frac{4}{3} \approx 1.333$（平方單位）。
+
+\sollabel{檢查與意義}(1) 包住區域的長方形 $[0, 2] \times [0, 4]$ 面積 8；區域是一條細長的「月牙」，面積約 1.33，合理。
+(2) 用另一次序驗算：$0 \le y \le 4$，$x$ 由 $\frac{y}{2}$ 到 $\sqrt{y}$，$\int_0^4 \big(\sqrt{y} - \frac{y}{2}\big)\dd y = \frac{2}{3} \cdot 8 - 4 = \frac{4}{3}$ \ensuremath{\checkmark}。
+內層積分「$\int 1\,\dd y =$ 上減下」就是把區域切成豎直細條，每條的長度——這就是常用公式「兩曲線間面積 $= \int (\text{上} - \text{下})\,\dd x$」的來源。
+
+\sollabel{常見錯誤}(1) 上下曲線放反，得 $-\frac{4}{3}$。面積出現負數，就知道上下放反了。
+(2) 沒有求交點，隨便用 0 到 1 作上下限。
+\end{solbox}
+
+\begin{solbox}{10.3}{交換積分次序}
+\textbf{題目：}交換積分次序，然後計算 $\displaystyle\int_0^1\!\!\int_y^1 \sin(x^2)\,\dd x\,\dd y$。
+
+\sollabel{思路}$\sin(x^2)$ 沒有初等反導數，原次序的內層算不出來。交換次序（\S\ref{sec:ch8-iterated}、圖 \ref{fig:ch8-swap}）後，內層對 $y$ 積分，$\sin(x^2)$ 變成常數；外層會多出一個 $x$，正好可以換元。
+交換次序的關鍵是\textbf{先畫出區域}，再重新讀出上下限。
+
+\sollabel{步驟}第一步，讀出區域：外層 $0 \le y \le 1$，內層 $y \le x \le 1$。
+邊界是直線 $x = y$、$x = 1$、$y = 0$，所以區域是頂點 $(0,0)$、$(1,0)$、$(1,1)$ 的三角形（對角線 $y = x$ 的下方）。
+
+第二步，換成先 $y$ 後 $x$：$x$ 由 0 到 1；對固定的 $x$，豎直細條由 $y = 0$ 走到對角線 $y = x$。
+\[
+  \int_0^1\!\!\int_0^x \sin(x^2)\,\dd y\,\dd x = \int_0^1 \sin(x^2)\cdot x\,\dd x .
+\]
+第三步，換元 $u = x^2$，$\dd u = 2x\,\dd x$，$x = 0 \to u = 0$，$x = 1 \to u = 1$：
+\[
+  \int_0^1 x\sin(x^2)\,\dd x = \frac{1}{2}\int_0^1 \sin u\,\dd u = \frac{1}{2}\Big[-\cos u\Big]_0^1 = \frac{1 - \cos 1}{2}.
+\]
+（$\cos 1$ 的 1 是弧度，$\cos 1 \approx 0.5403$。）
+
+\sollabel{答案}$\frac{1 - \cos 1}{2} \approx 0.230$。
+
+\sollabel{檢查與意義}三角形面積 $\frac{1}{2}$；$\sin(x^2)$ 在區域內由 0 增到 $\sin 1 \approx 0.84$，而三角形的面積集中在 $x$ 較大的地方，所以平均值約 0.46、積分約 0.23，合理。
+數值積分也給出 $0.22985$ \ensuremath{\checkmark}。
+這說明積分次序不只是形式：同一個區域、同一個函數，換個方向切細條，就由「不可能」變成「兩行算完」。
+
+\sollabel{常見錯誤}(1) 交換次序時只把上下限直接對調，寫成 $\int_y^1\!\int_0^1 \ldots\,\dd y\,\dd x$——外層的上下限不可以含內層以外的變數。
+(2) 內層積 $\int_0^x \sin(x^2)\,\dd y$ 時忘了乘上長度 $x$。
+(3) 計算機用度數求 $\cos 1$。
+\end{solbox}
+
+\begin{solbox}{10.4}{極座標中的 $\sqrt{x^2 + y^2}$}
+\textbf{題目：}用極座標計算 $\displaystyle\iint_D \sqrt{x^2 + y^2}\,\dd A$，其中 $D$ 是半徑 2 的圓盤。這個積分的幾何意義是什麼？
+
+\sollabel{思路}區域是圓，被積函數 $\sqrt{x^2 + y^2} = r$ 只和距離有關——正是極座標的用武之地（式 \eqref{eq:ch8-polar-integral}）。
+記得面積元是 $r\,\dd r\,\dd\theta$，不是 $\dd r\,\dd\theta$（式 \eqref{eq:ch8-polar-dA}）。
+
+\sollabel{步驟}圓盤：$0 \le r \le 2$，$0 \le \theta \le 2\pi$。被積函數 $= r$。
+\[
+  \int_0^{2\pi}\!\!\int_0^2 r \cdot r\,\dd r\,\dd\theta
+  = \int_0^{2\pi}\dd\theta \cdot \int_0^2 r^2\,\dd r
+  = 2\pi \cdot \frac{8}{3} = \frac{16\pi}{3}.
+\]
+（被積函數可分離，兩個積分直接相乘，式 \eqref{eq:ch8-separable}。）
+
+\sollabel{答案}$\frac{16\pi}{3} \approx 16.76$。幾何意義：圓錐面 $z = \sqrt{x^2 + y^2}$ 之下、圓盤之上的立體的體積。
+
+\sollabel{檢查與意義}這個立體是「半徑 2、高 2 的圓柱」挖去一個「倒立的圓錐」（頂點在原點，開口向上）：
+$\pi \cdot 2^2 \cdot 2 - \frac{1}{3}\pi \cdot 2^2 \cdot 2 = 8\pi - \frac{8\pi}{3} = \frac{16\pi}{3}$ \ensuremath{\checkmark}。
+另一個解讀：若圓盤的面密度正比於離中心的距離（越外越重），這個積分就是總質量；外圈面積大、密度也大，所以外圈佔了大部分。
+
+\sollabel{常見錯誤}(1) 漏了面積元的 $r$，得 $\int_0^{2\pi}\!\int_0^2 r\,\dd r\,\dd\theta = 4\pi$；單位檢查也能發現：$r\,\dd r\,\dd\theta$ 只是面積，還沒乘上高度 $r$。
+(2) $\theta$ 用 $0$ 到 $360$，把度數當作積分上限。
+(3) 把幾何意義說成「圓錐的體積」——積出來的是圓錐面\textbf{下方}的部分，不是圓錐本身。
+\end{solbox}
+
+\begin{solbox}{10.5}{圓環面積與厚球殼體積}
+\textbf{題目：}(a) 用極座標求內半徑 1、外半徑 3 的圓環面積。(b) 用球座標求內半徑 1、外半徑 2 的厚球殼的體積。
+
+\sollabel{思路}(a) 面積 $= \iint 1\cdot r\,\dd r\,\dd\theta$；(b) 體積 $= \iiint 1\cdot r^2\sin\theta\,\dd r\,\dd\theta\,\dd\phi$（式 \eqref{eq:ch8-sph-dV}）。
+兩者都有完整的旋轉對稱，角度部分可以先積掉，得到「圓環 $2\pi r\,\dd r$」和「球殼 $4\pi r^2\,\dd r$」（式 \eqref{eq:ch8-ring}、\eqref{eq:ch8-shell}）。
+
+\sollabel{步驟}(a)
+\[
+  A = \int_0^{2\pi}\!\!\int_1^3 r\,\dd r\,\dd\theta = 2\pi\Big[\frac{r^2}{2}\Big]_1^3 = 2\pi \cdot \frac{9 - 1}{2} = 8\pi.
+\]
+(b) 角度部分：$\int_0^{2\pi}\dd\phi\int_0^{\pi}\sin\theta\,\dd\theta = 2\pi \cdot \Big[-\cos\theta\Big]_0^{\pi} = 2\pi \cdot 2 = 4\pi$。
+\[
+  V = 4\pi\int_1^2 r^2\,\dd r = 4\pi\Big[\frac{r^3}{3}\Big]_1^2 = \frac{4\pi}{3}(8 - 1) = \frac{28\pi}{3}.
+\]
+
+\sollabel{答案}(a) $8\pi \approx 25.1$；(b) $\frac{28\pi}{3} \approx 29.3$。
+
+\sollabel{檢查與意義}(a) 大圓減小圓：$\pi(3^2 - 1^2) = 8\pi$ \ensuremath{\checkmark}。(b) 大球減小球：$\frac{4}{3}\pi(2^3 - 1^3) = \frac{28\pi}{3}$ \ensuremath{\checkmark}。
+(b) 中，外半徑只是內半徑的 2 倍，體積卻是小球的 7 倍：體積隨 $r^3$ 增長，大部分體積在外層。
+這就是為什麼地球的地殼雖然薄，體積卻不小；也解釋了 8.8 題中「平均密度偏向外層」的原因。
+
+\sollabel{常見錯誤}(1) 忘了面積元的 $r$ 或體積元的 $r^2\sin\theta$，得 $4\pi$ 和 $2\pi^2$ 之類。
+(2) (b) 中 $\theta$ 積到 $2\pi$：極角只由 $0$（北極）到 $\pi$（南極），否則每一點被算兩次，而且 $\int_0^{2\pi}\sin\theta\,\dd\theta = 0$。
+\end{solbox}
+
+\begin{solbox}{10.6}{高斯積分的變形}
+\textbf{題目：}利用高斯積分，計算 (a) $\int_0^{\infty}\ee^{-\frac{x^2}{2}}\dd x$；(b) $\int_{-\infty}^{\infty}\ee^{-(x-3)^2}\dd x$。
+
+\sollabel{思路}用推廣公式 $\int_{-\infty}^{\infty}\ee^{-ax^2}\dd x = \sqrt{\frac{\pi}{a}}$（式 \eqref{eq:ch8-gauss-a}），配合兩個技巧：
+(a) 偶函數的對稱性（半邊是全數線的一半）；(b) 平移換元。
+
+\sollabel{步驟}(a) $\ee^{-\frac{x^2}{2}} = \ee^{-ax^2}$，$a = \frac{1}{2}$。全數線：$\sqrt{\frac{\pi}{\frac{1}{2}}} = \sqrt{2\pi}$。
+被積函數是偶函數（$x$ 換成 $-x$ 不變），左右兩半面積相等，所以
+\[
+  \int_0^{\infty}\ee^{-\frac{x^2}{2}}\dd x = \frac{1}{2}\sqrt{2\pi} = \sqrt{\frac{\pi}{2}} \approx 1.2533.
+\]
+(b) 設 $u = x - 3$，$\dd u = \dd x$；$x \to \pm\infty$ 時 $u \to \pm\infty$，上下限不變：
+\[
+  \int_{-\infty}^{\infty}\ee^{-(x-3)^2}\dd x = \int_{-\infty}^{\infty}\ee^{-u^2}\dd u = \sqrt{\pi} \approx 1.7725.
+\]
+
+\sollabel{答案}(a) $\sqrt{\frac{\pi}{2}} \approx 1.253$；(b) $\sqrt{\pi} \approx 1.772$。
+
+\sollabel{檢查與意義}(a) $\ee^{-\frac{x^2}{2}}$ 比 $\ee^{-x^2}$ 寬（同樣降到 $\ee^{-1}$ 要走到 $x = \sqrt{2}$ 而非 1），所以全數線面積 $\sqrt{2\pi} \approx 2.507$ 比 $\sqrt{\pi}$ 大 $\sqrt{2}$ 倍，合理。
+$\sqrt{2\pi}$ 正是常態分布 $\frac{1}{\sigma\sqrt{2\pi}}\ee^{-\frac{x^2}{2\sigma^2}}$ 中那個常數的來源（第 19 章）。
+(b) 平移只是把鐘形曲線向右推 3，形狀不變，面積當然不變。類比：把一座沙丘向東搬 3 米，沙的總量不變。
+
+\sollabel{常見錯誤}(1) (a) 用 $a = 2$（把 $\frac{x^2}{2}$ 誤讀成 $2x^2$），得 $\sqrt{\frac{\pi}{2}}$ 作全數線，再除以 2。
+(2) (a) 忘了只積半邊，答 $\sqrt{2\pi}$。
+(3) (b) 以為中心移到 3 之後要改上下限或答案會含 3。
+\end{solbox}
+
+\begin{solbox}{10.7}{四面體的質心}
+\textbf{題目：}求 \S\ref{sec:ch8-triple} 的四面體 $x, y, z \ge 0$、$x + y + z \le 1$（均勻密度）的質心。
+
+\sollabel{思路}均勻密度時質心就是幾何中心：$x_{\text{cm}} = \frac{1}{V}\iiint x\,\dd V$（式 \eqref{eq:ch8-cm}，密度約掉）。
+四面體對三個座標完全對稱（交換 $x$、$y$、$z$ 區域不變），所以只需算 $x_{\text{cm}}$。用切片法（式 \eqref{eq:ch8-slicing}）最快。
+
+\sollabel{步驟}第一步，截面：固定 $x$，截面是 $y, z \ge 0$、$y + z \le 1 - x$，即兩直角邊為 $1 - x$ 的直角三角形，面積 $A(x) = \frac{(1 - x)^2}{2}$。
+
+第二步，體積：$V = \int_0^1 \frac{(1 - x)^2}{2}\dd x = \frac{1}{2}\cdot\frac{1}{3} = \frac{1}{6}$。
+
+第三步，一次矩：
+\[
+  \iiint x\,\dd V = \int_0^1 x\cdot\frac{(1 - x)^2}{2}\,\dd x = \frac{1}{2}\int_0^1 (x - 2x^2 + x^3)\,\dd x
+  = \frac{1}{2}\Big(\frac{1}{2} - \frac{2}{3} + \frac{1}{4}\Big) = \frac{1}{2}\cdot\frac{1}{12} = \frac{1}{24}.
+\]
+第四步，$x_{\text{cm}} = \frac{\frac{1}{24}}{\frac{1}{6}} = \frac{1}{4}$；由對稱性 $y_{\text{cm}} = z_{\text{cm}} = \frac{1}{4}$。
+
+\sollabel{答案}質心在 $\left(\frac{1}{4}, \frac{1}{4}, \frac{1}{4}\right)$。
+
+\sollabel{檢查與意義}四個頂點 $(0,0,0)$、$(1,0,0)$、$(0,1,0)$、$(0,0,1)$ 的平均正是 $\left(\frac{1}{4}, \frac{1}{4}, \frac{1}{4}\right)$ \ensuremath{\checkmark}——均勻四面體的質心就是頂點的平均。
+比較：均勻三角形的質心在頂點到對邊的 $\frac{1}{3}$ 處（由底量起），四面體則在 $\frac{1}{4}$ 處。維度越高，質量越集中在底部——因為截面積隨 $(1 - x)^2$ 迅速縮小。
+這也是均勻實心圓錐的質心在離底面 $\frac{h}{4}$ 處的原因（同樣是截面積 $\propto$ 距頂點距離的平方）。
+
+\sollabel{常見錯誤}(1) 忘了除以體積，答 $\frac{1}{24}$。
+(2) 以為質心在「中間」$x = \frac{1}{2}$ 或 $\frac{1}{3}$。
+(3) 展開 $(1 - x)^2$ 時漏了中間項 $-2x$。
+\end{solbox}
+
+\begin{solbox}{10.8}{密度不均勻的球}
+\textbf{題目：}一個半徑 $R$ 的球，密度 $\rho(r) = \rho_0\Big(1 - \frac{r^2}{R^2}\Big)$（中心最密、表面為零）。求總質量和平均密度。
+
+\sollabel{思路}密度只和 $r$ 有關（球對稱），用球殼法：半徑 $r$、厚 $\dd r$ 的薄殼體積 $4\pi r^2\,\dd r$，質量 $\rho(r)\,4\pi r^2\,\dd r$（式 \eqref{eq:ch8-shell}）。
+平均密度 $=$ 總質量 $\div$ 總體積。
+
+\sollabel{步驟}
+\begin{align*}
+  M &= \int_0^R \rho_0\Big(1 - \frac{r^2}{R^2}\Big)4\pi r^2\,\dd r
+     = 4\pi\rho_0\int_0^R\Big(r^2 - \frac{r^4}{R^2}\Big)\dd r \\
+    &= 4\pi\rho_0\Big(\frac{R^3}{3} - \frac{R^5}{5R^2}\Big)
+     = 4\pi\rho_0 R^3\cdot\frac{2}{15} = \frac{8\pi}{15}\rho_0 R^3.
+\end{align*}
+平均密度：
+\[
+  \bar{\rho} = \frac{M}{\frac{4}{3}\pi R^3} = \frac{8\pi}{15}\cdot\frac{3}{4\pi}\,\rho_0 = \frac{2}{5}\rho_0.
+\]
+
+\sollabel{答案}$M = \frac{8\pi}{15}\rho_0R^3 \approx 1.676\,\rho_0R^3$；平均密度 $\frac{2}{5}\rho_0 = 0.4\rho_0$。
+
+\sollabel{檢查與意義}(1) 單位：$\rho_0R^3$ 是 $\si{\kilogram\per\metre\cubed} \times \si{\metre\cubed} = \si{\kilogram}$ \ensuremath{\checkmark}。
+(2) $\rho$ 沿半徑的平均值是 $\frac{1}{R}\int_0^R\rho\,\dd r = \frac{2}{3}\rho_0$，但體積平均只有 $0.4\rho_0$，因為外層體積大、密度小，把平均拉低了。
+真實的恆星和行星都是中心密、外面疏：地球平均密度約 $\SI{5510}{\kilogram\per\metre\cubed}$，而地核密度超過 $\SI{10000}{\kilogram\per\metre\cubed}$。
+
+\sollabel{常見錯誤}(1) 直接取中心和表面的平均，答 $\frac{\rho_0}{2}$。
+(2) 用 $\int\rho\,\dd r$ 代替 $\int\rho\,4\pi r^2\,\dd r$，忘了薄殼的體積。
+(3) 積分 $\frac{r^4}{R^2}$ 時把 $R$ 也當成變數。
+\end{solbox}
+
+\begin{solbox}{10.9}{球冠的體積}
+\textbf{題目：}半徑 $R$ 的球，被平面 $z = \frac{R}{2}$ 切下頂部的「球冠」。用切片法或柱座標求球冠的體積。
+
+\sollabel{思路}切片法（式 \eqref{eq:ch8-slicing}）：沿 $z$ 方向切成水平薄片，每片是圓。由球面方程 $x^2 + y^2 + z^2 = R^2$，高度 $z$ 處截面圓的半徑 $s = \sqrt{R^2 - z^2}$，面積 $\pi(R^2 - z^2)$。
+
+\sollabel{步驟}
+\[
+  V = \int_{\frac{R}{2}}^{R}\pi(R^2 - z^2)\,\dd z = \pi\Big[R^2z - \frac{z^3}{3}\Big]_{\frac{R}{2}}^{R}.
+\]
+代入上限：$R^3 - \frac{R^3}{3} = \frac{2R^3}{3}$。代入下限：$\frac{R^3}{2} - \frac{R^3}{24} = \frac{11R^3}{24}$。
+\[
+  V = \pi\Big(\frac{16R^3}{24} - \frac{11R^3}{24}\Big) = \frac{5\pi R^3}{24}.
+\]
+柱座標驗算：$V = \int_0^{2\pi}\!\int_{\frac{R}{2}}^{R}\!\int_0^{\sqrt{R^2 - z^2}} s\,\dd s\,\dd z\,\dd\phi = 2\pi\int_{\frac{R}{2}}^{R}\frac{R^2 - z^2}{2}\dd z$，與上式相同 \ensuremath{\checkmark}。
+
+\sollabel{答案}$V = \frac{5\pi R^3}{24} \approx 0.654R^3$，約佔整個球的 $\frac{\frac{5}{24}}{\frac{4}{3}} = \frac{5}{32} \approx 15.6\%$。
+
+\sollabel{檢查與意義}球冠的高是 $\frac{R}{2}$，是直徑的 $\frac{1}{4}$，但體積只佔 15.6\%，比 25\% 少——因為頂部越來越窄。
+另一個檢查：它應小於「底半徑 $\frac{\sqrt{3}}{2}R$、高 $\frac{R}{2}$ 的圓柱」$\pi\cdot\frac{3R^2}{4}\cdot\frac{R}{2} \approx 1.18R^3$ \ensuremath{\checkmark}，又大於同底同高的圓錐 $\approx 0.39R^3$ \ensuremath{\checkmark}。
+應用：估算圓頂建築的容積、隱形眼鏡或水滴的體積。
+
+\sollabel{常見錯誤}(1) 截面積用 $\pi(R - z)^2$——截面半徑要由球面方程求，不是 $R - z$。
+(2) 上下限用 $0$ 到 $\frac{R}{2}$，算到了球的中間一段。
+(3) 代入下限時 $\big(\frac{R}{2}\big)^3 = \frac{R^3}{8}$ 算錯。
+\end{solbox}
+
+\begin{solbox}{10.10}{四分之一圓上的 $xy$}
+\textbf{題目：}計算 $\iint xy\,\dd A$，區域是單位圓在第一象限的四分之一。
+
+\sollabel{思路}區域是扇形 $0 \le r \le 1$、$0 \le \theta \le \frac{\pi}{2}$，用極座標上下限全是常數。
+$x = r\cos\theta$、$y = r\sin\theta$，再乘上面積元的 $r$。
+
+\sollabel{步驟}
+\[
+  \int_0^{\frac{\pi}{2}}\!\!\int_0^1 (r\cos\theta)(r\sin\theta)\,r\,\dd r\,\dd\theta
+  = \int_0^1 r^3\,\dd r \cdot \int_0^{\frac{\pi}{2}}\sin\theta\cos\theta\,\dd\theta.
+\]
+$\int_0^1 r^3\,\dd r = \frac{1}{4}$。角度部分用 $u = \sin\theta$，$\dd u = \cos\theta\,\dd\theta$：$\int_0^1 u\,\dd u = \frac{1}{2}$。
+所以結果 $= \frac{1}{4}\cdot\frac{1}{2} = \frac{1}{8}$。
+
+\sollabel{答案}$\frac{1}{8} = 0.125$。
+
+\sollabel{檢查與意義}用直角座標驗算：$\int_0^1 x\Big(\int_0^{\sqrt{1 - x^2}} y\,\dd y\Big)\dd x = \int_0^1 x\cdot\frac{1 - x^2}{2}\,\dd x = \frac{1}{2}\Big(\frac{1}{2} - \frac{1}{4}\Big) = \frac{1}{8}$ \ensuremath{\checkmark}。
+這個積分（乘上面密度、再加一個負號）在力學中叫「慣性積」，它不為零表示對 $x$、$y$ 軸不「平衡」；若區域是整個圓，正負抵消得零。
+（第 15 章的慣性主軸，就是要找令慣性積為零的座標軸。）
+
+\sollabel{常見錯誤}(1) 漏了面積元的 $r$，得 $\int r^2\,\dd r = \frac{1}{3}$，答 $\frac{1}{6}$。
+(2) $\theta$ 積到 $2\pi$（整個圓），答 0。
+\end{solbox}
+
+\begin{solbox}{10.11}{水閘受到的總力}
+\textbf{題目：}一道長方形垂直水閘寬 $\SI{20}{\metre}$，水深 $\SI{8}{\metre}$（水面剛好到閘頂）。求水對閘的總力。如果水閘加高、水深增至 $\SI{10}{\metre}$，總力變成多少？
+
+\sollabel{思路}壓強隨深度線性增加 $p = \rho g h$，不能直接用「壓強 × 面積」。用 \S\ref{sec:ch8-iterated} 水閘例題的二重積分：
+$F = \int_0^{w}\!\int_0^{H}\rho g(H - y)\,\dd y\,\dd x = \frac{1}{2}\rho g w H^2$。
+
+\sollabel{步驟}$\rho = \SI{1000}{\kilogram\per\metre\cubed}$，$g = \SI{9.8}{\metre\per\second\squared}$，$w = \SI{20}{\metre}$，$H = \SI{8}{\metre}$：
+\[
+  F = \frac{1}{2} \times 1000 \times 9.8 \times 20 \times 8^2\ \mathrm{N} = \frac{1}{2} \times 1000 \times 9.8 \times 1280\ \mathrm{N} = \SI{6.272e6}{\newton}.
+\]
+$H = \SI{10}{\metre}$：$F = \frac{1}{2} \times 1000 \times 9.8 \times 20 \times 100\ \mathrm{N} = \SI{9.8e6}{\newton}$，是原來的 $\big(\frac{10}{8}\big)^2 = 1.5625$ 倍。
+單位：$\si{\kilogram\per\metre\cubed}\cdot\si{\metre\per\second\squared}\cdot\si{\metre}\cdot\si{\metre\squared} = \si{\kilogram\metre\per\second\squared} = \si{\newton}$ \ensuremath{\checkmark}。
+
+\sollabel{答案}水深 $\SI{8}{\metre}$：約 $\SI{6.3e6}{\newton}$；水深 $\SI{10}{\metre}$：約 $\SI{9.8e6}{\newton}$（增加約 56\%）。
+
+\sollabel{檢查與意義}(1) 另一個算法：平均壓強在一半深度，$\rho g\frac{H}{2} = \SI{39200}{\pascal}$，乘面積 $20 \times 8 = \SI{160}{\metre\squared}$，得 $\SI{6.27e6}{\newton}$ \ensuremath{\checkmark}。
+(2) 約 $6.3 \times 10^6\ \mathrm{N}$ 相當於 640 公噸物體的重量——水閘必須用鋼筋混凝土造。
+(3) 水深只加 25\%，力卻加 56\%：因為面積和平均壓強\textbf{同時}增加，$F \propto H^2$。暴雨時水位稍升，水閘的負擔就大增。
+
+\sollabel{常見錯誤}(1) 用閘底的最大壓強 $\rho gH$ 乘整個面積，得到兩倍的答案。
+(2) 以為水深增 25\%、力也只增 25\%。
+(3) 以為總力和水庫「有多少水」有關——其實只和水深、閘寬有關。
+\end{solbox}
+
+\begin{solbox}{10.12}{手機的轉動慣量}
+\textbf{題目：}一部手機可看成均勻薄長方形板，質量 $\SI{0.20}{\kilogram}$，長 $\SI{15}{\centi\metre}$、寬 $\SI{7}{\centi\metre}$，平放在桌上繞穿過中心的豎直軸旋轉。
+證明長 $a$、寬 $b$ 的均勻長方形板的 $I = \frac{1}{12}M(a^2 + b^2)$，並求手機的 $I$。
+
+\sollabel{思路}$I = \int s^2\,\dd m$（式 \eqref{eq:ch8-inertia}），$s$ 是到轉軸的距離。豎直軸穿過中心，平面上一點 $(x, y)$ 到軸的距離平方 $s^2 = x^2 + y^2$。
+均勻薄板 $\dd m = \sigma\,\dd A$，面密度 $\sigma = \frac{M}{ab}$。
+
+\sollabel{步驟}取中心為原點，$-\frac{a}{2} \le x \le \frac{a}{2}$，$-\frac{b}{2} \le y \le \frac{b}{2}$。
+\[
+  I = \sigma\int_{-\frac{a}{2}}^{\frac{a}{2}}\!\!\int_{-\frac{b}{2}}^{\frac{b}{2}}(x^2 + y^2)\,\dd y\,\dd x
+    = \sigma\Big(b\int_{-\frac{a}{2}}^{\frac{a}{2}}x^2\,\dd x + a\int_{-\frac{b}{2}}^{\frac{b}{2}}y^2\,\dd y\Big).
+\]
+$\int_{-\frac{a}{2}}^{\frac{a}{2}}x^2\,\dd x = \frac{1}{3}\Big(\frac{a^3}{8} + \frac{a^3}{8}\Big) = \frac{a^3}{12}$，同理 $\int y^2\,\dd y = \frac{b^3}{12}$。
+\[
+  I = \sigma\Big(\frac{a^3b}{12} + \frac{ab^3}{12}\Big) = \frac{\sigma ab}{12}(a^2 + b^2) = \frac{1}{12}M(a^2 + b^2).
+\]
+手機：$a = \SI{0.15}{\metre}$、$b = \SI{0.07}{\metre}$（先把 cm 換成 m）：
+\[
+  I = \frac{0.20}{12}(0.0225 + 0.0049)\ \si{\kilogram\metre\squared} = \frac{0.20 \times 0.0274}{12}\ \si{\kilogram\metre\squared} \approx \SI{4.6e-4}{\kilogram\metre\squared}.
+\]
+
+\sollabel{答案}得證；手機的 $I \approx \SI{4.6e-4}{\kilogram\metre\squared}$。
+
+\sollabel{檢查與意義}(1) 若 $b \to 0$，板變成長 $a$ 的細棒，$I \to \frac{1}{12}Ma^2$，和表 \ref{tab:ch8-inertia} 的細棒一致 \ensuremath{\checkmark}。
+(2) 這正是「垂直軸定理」的一個例子：$I_z = I_x + I_y$，豎直軸的轉動慣量等於兩條平面軸的和。
+(3) 數量級：手機很輕、很小，$I$ 很小，所以在桌上用手指一撥就轉得很快。長邊 $a$ 貢獻了 82\%（$0.0225$ 對 $0.0049$），因為距離是平方加權。
+
+\sollabel{常見錯誤}(1) 用 cm 代入，得 $\SI{4.6}{\kilogram\centi\metre\squared}$ 卻寫成 $\si{\kilogram\metre\squared}$（差 $10^4$ 倍）。
+(2) 只算 $x^2$，得 $\frac{1}{12}Ma^2$——那是繞\textbf{平面內}的軸（平行於寬邊）轉。
+(3) 上下限用 $0$ 到 $a$（繞角落轉），得 $\frac{1}{3}M(a^2 + b^2)$。
+\end{solbox}
+
+\begin{solbox}{10.13}{圓柱與水管的滾動比賽}
+\textbf{題目：}一個實心圓柱和一條同質量、同半徑的薄壁水管，由長 $\SI{1.0}{\metre}$、傾角 $10^\circ$ 的斜面頂端靜止滾下（純滾動）。用式 \eqref{eq:ch8-rolling} 求各自到達底部所需的時間。
+
+\sollabel{思路}$a = \frac{g\sin\alpha}{1 + k}$，$k = \frac{I}{MR^2}$。實心圓柱 $k = \frac{1}{2}$；薄壁水管的質量全在半徑 $R$ 處，和圓環一樣 $k \approx 1$（表 \ref{tab:ch8-inertia}）。
+由靜止開始等加速：$L = \frac{1}{2}at^2 \Rightarrow t = \sqrt{\frac{2L}{a}}$。
+
+\sollabel{步驟}$g\sin 10^\circ = 9.8 \times 0.17365 \approx \SI{1.702}{\metre\per\second\squared}$。
+
+實心圓柱：$a = \frac{1.702}{1.5} \approx \SI{1.135}{\metre\per\second\squared}$，$t = \sqrt{\frac{2 \times 1.0}{1.135}}\ \mathrm{s} \approx \SI{1.33}{\second}$。
+
+水管：$a = \frac{1.702}{2} \approx \SI{0.851}{\metre\per\second\squared}$，$t = \sqrt{\frac{2 \times 1.0}{0.851}}\ \mathrm{s} \approx \SI{1.53}{\second}$。
+
+\sollabel{答案}實心圓柱約 $\SI{1.33}{\second}$，水管約 $\SI{1.53}{\second}$；實心圓柱先到，快約 $\SI{0.2}{\second}$。
+
+\sollabel{檢查與意義}(1) 作比較，無摩擦滑行（$k = 0$）需 $\sqrt{\frac{2}{1.702}} \approx \SI{1.08}{\second}$，兩者都比它慢 \ensuremath{\checkmark}。
+(2) 時間比 $\frac{1.53}{1.33} = \sqrt{\frac{2}{1.5}} \approx 1.155$，只由 $k$ 決定，和質量、半徑、斜面長度都無關。
+物理：重力釋放的能量要分給「走」和「轉」。水管的質量全在外圈，同樣的轉速需要更多能量去轉，剩下用來走的就少。
+
+\sollabel{常見錯誤}(1) 計算機用弧度求 $\sin 10$。
+(2) 以為較重或較大的先到——題目中兩者質量相同，而且答案本來就與質量無關。
+(3) 把 $1 + k$ 寫成 $k$，令實心圓柱的加速度比 $g\sin\alpha$ 還大。
+\end{solbox}
+
+\begin{solbox}{10.14}{高斯雷射光束的功率比例}
+\textbf{題目：}高斯雷射光束 $I(r) = I_0\,\ee^{-\frac{2r^2}{w^2}}$。光束半徑 $w$ 以內的圓，包含了總功率的百分之幾？
+
+\sollabel{思路}強度 $I$ 是單位面積的功率（$\si{\watt\per\metre\squared}$），功率 $= \iint I\,\dd A$。光束圓對稱，用圓環 $\dd A = 2\pi r\,\dd r$（式 \eqref{eq:ch8-ring}）。
+面積元送來的 $r$ 正好令 $\ee^{-\frac{2r^2}{w^2}}$ 可以換元——和高斯積分的妙招相同（\S\ref{sec:ch8-gauss}）。
+
+\sollabel{步驟}半徑 $R$ 以內的功率：
+\[
+  P(R) = \int_0^R I_0\,\ee^{-\frac{2r^2}{w^2}}\,2\pi r\,\dd r.
+\]
+換元 $u = \frac{2r^2}{w^2}$，$\dd u = \frac{4r}{w^2}\dd r$，所以 $2\pi r\,\dd r = \frac{\pi w^2}{2}\dd u$：
+\[
+  P(R) = \frac{\pi w^2 I_0}{2}\int_0^{\frac{2R^2}{w^2}}\ee^{-u}\,\dd u = \frac{\pi w^2 I_0}{2}\Big(1 - \ee^{-\frac{2R^2}{w^2}}\Big).
+\]
+總功率（$R \to \infty$）：$P_{\text{總}} = \frac{\pi w^2 I_0}{2}$。
+比例：$\frac{P(w)}{P_{\text{總}}} = 1 - \ee^{-2} \approx 1 - 0.1353 = 0.8647$。
+
+\sollabel{答案}約 $86.5\%$。
+
+\sollabel{檢查與意義}(1) 比例介於 0 和 1 之間，而且與 $I_0$、$w$ 的具體數值無關 \ensuremath{\checkmark}。
+(2) 在 $r = w$ 處，強度已降到中心的 $\ee^{-2} \approx 13.5\%$，所以大部分功率在圈內，合理。
+這就是雷射工程中「光束半徑」的標準定義（$\frac{1}{\ee^2}$ 半徑）：選光學元件時，口徑要比 $w$ 大，才不會切掉邊緣的 13.5\% 功率。
+
+\sollabel{常見錯誤}(1) 忘了面積元，直接積 $\int_0^w \ee^{-\frac{2r^2}{w^2}}\dd r$，得到的是誤差函數，無法化簡，而且物理上不對。
+(2) 以為「半徑 $w$ 以內」包含了一半功率。
+(3) 換元時漏了係數 $\frac{w^2}{4}$。
+\end{solbox}
+
+\begin{solbox}{10.15}{太陽常數}
+\textbf{題目：}太陽每秒輻射 $L = \SI{3.828e26}{\watt}$ 的能量，均勻射向四面八方。地球離太陽 $d = \SI{1.496e11}{\metre}$。
+求地球軌道處每平方公尺接收的功率（稱為「太陽常數」），並說明式中哪一部分來自球面面積。
+
+\sollabel{思路}能量守恆：太陽每秒發出的能量，全部穿過以太陽為中心、半徑 $d$ 的球面，並均勻分布在球面上。
+球面面積 $4\pi d^2$ 由球座標面積元 $\dd A = d^2\sin\theta\,\dd\theta\,\dd\phi$ 積分而來（\S\ref{sec:ch8-cylsph}）。
+
+\sollabel{步驟}球面面積：$\int_0^{2\pi}\!\int_0^{\pi}d^2\sin\theta\,\dd\theta\,\dd\phi = d^2 \times 2 \times 2\pi = 4\pi d^2$。
+\[
+  4\pi d^2 = 4\pi(1.496 \times 10^{11})^2\ \si{\metre\squared} \approx \SI{2.812e23}{\metre\squared}.
+\]
+\[
+  S = \frac{L}{4\pi d^2} = \frac{3.828 \times 10^{26}\ \mathrm{W}}{2.812 \times 10^{23}\ \si{\metre\squared}} \approx \SI{1361}{\watt\per\metre\squared}.
+\]
+
+\sollabel{答案}約 $\SI{1361}{\watt\per\metre\squared}$；分母的 $4\pi d^2$ 就是球面面積。
+
+\sollabel{檢查與意義}(1) 與衛星量得的太陽常數 $\SI{1361}{\watt\per\metre\squared}$ 一致 \ensuremath{\checkmark}。
+(2) 因為面積 $\propto d^2$，強度 $\propto \frac{1}{d^2}$：這就是平方反比定律的幾何來源。火星距離約 1.52 倍，強度只有約 $\frac{1}{2.31}$。
+(3) 這是大氣層頂、垂直照射時的值；地面實際受到的平均值小得多（大氣吸收、晝夜、斜射）。一塊 $\SI{1}{\metre\squared}$ 的太陽能板在正午晴天最多接收約 $\SI{1}{\kilo\watt}$。
+
+\sollabel{常見錯誤}(1) 用 $\pi d^2$（圓面積）代替 $4\pi d^2$（球面積）。
+(2) 用 $\frac{4}{3}\pi d^3$（體積）——能量是穿過\textbf{面}，不是充滿體積。
+(3) $d$ 忘了平方，或 $(1.496 \times 10^{11})^2$ 的指數算成 $10^{121}$。
+\end{solbox}
+
+\begin{solbox}{10.16}{面積元為什麼是 $r\,\dd r\,\dd\theta$？}
+\textbf{題目：}一位同學說：「極座標的面積元應該是 $\dd r\,\dd\theta$，因為直角座標的面積元是 $\dd x\,\dd y$，兩者都是『兩個微分相乘』。」請用 (a) 單位、(b) 一個圖像、(c) 一個類比，說服他。
+
+\sollabel{思路}面積元是「一小塊的面積」，要用\textbf{長度 × 長度}。$\dd x$、$\dd y$ 都是長度，但 $\dd\theta$ 是角度，不是長度；要把角度變成弧長，必須乘半徑（弧長 $= r\,\dd\theta$）（\S\ref{sec:ch8-polar}）。
+
+\sollabel{步驟}(a) 單位：$\dd r$ 的單位是 m，$\dd\theta$ 是弧度（沒有單位），所以 $\dd r\,\dd\theta$ 的單位是 m，是長度，不可能是面積。
+$r\,\dd r\,\dd\theta$ 的單位是 $\si{\metre\squared}$ \ensuremath{\checkmark}。
+
+(b) 圖像（圖 \ref{fig:ch8-polar-element}）：用同樣的 $\dd r$、$\dd\theta$ 畫網格，靠近中心的小塊又窄又小，外圈的小塊寬得多。
+小塊徑向寬 $\dd r$，切向長是弧長 $r\,\dd\theta$，近似長方形，面積 $r\,\dd r\,\dd\theta$——和 $r$ 成正比。
+若面積元是 $\dd r\,\dd\theta$，就等於說每一塊一樣大，和圖明顯矛盾。
+
+(c) 類比：切薄餅。每一刀轉同樣的角度，餅邊那一段的弧長比近中心的一段長得多；距離中心兩倍遠，同一角度掃過的弧長也是兩倍。
+
+還可以用計算驗證：若用 $\dd r\,\dd\theta$，半徑 $R$ 的圓面積會是 $\int_0^{2\pi}\!\int_0^R \dd r\,\dd\theta = 2\pi R$（單位也錯，且數值是周長），而用 $r\,\dd r\,\dd\theta$ 得 $\pi R^2$ \ensuremath{\checkmark}。
+
+\sollabel{答案}面積元是 $r\,\dd r\,\dd\theta$。多出的 $r$ 把角度 $\dd\theta$ 換成弧長 $r\,\dd\theta$，使兩個因子都是長度；它也反映了「外圈的格子比較大」這個幾何事實。
+
+\sollabel{檢查與意義}這個 $r$ 不是可有可無的修正：高斯積分能算出來，正是因為這個 $r$（\S\ref{sec:ch8-gauss}）。
+推廣：每換一套座標，面積元都要乘一個「縮放因子」——球座標的 $r^2\sin\theta$、一般情況的雅可比行列式（式 \eqref{eq:ch8-jacobian}）。
+
+\sollabel{常見錯誤}以為所有座標系的面積元都是「微分直接相乘」。只有直角座標的格子大小處處相同，其他座標系的格子大小隨位置改變。
+\end{solbox}
+
+\begin{solbox}{10.17}{不切開，分辨實心球與空心球}
+\textbf{題目：}你有兩個外觀相同、質量和半徑都一樣的金屬球，一個實心，一個空心（但殼較厚、材料較重使總質量相同）。不准切開，怎樣分辨？解釋你的方法所依據的物理。
+
+\sollabel{思路}質量和半徑相同，稱重、量尺寸都分不出來。兩個球的分別在於\textbf{質量怎樣分布}：空心球的質量離中心較遠。
+轉動慣量 $I = \int s^2\,\dd m$ 對距離平方加權，正好對質量分布敏感（\S\ref{sec:ch8-inertia}）。
+
+\sollabel{步驟}方法：讓兩個球從同一斜面的同一高度同時靜止釋放，純滾動下來，看哪一個先到底部。
+
+分析：由式 \eqref{eq:ch8-rolling}，$a = \frac{g\sin\alpha}{1 + k}$。
+\begin{itemize}[nosep]
+  \item 實心均勻球：$k = \frac{2}{5} = 0.4$。
+  \item 厚壁空心球：質量都在內半徑 $R_1$ 到 $R$ 之間，比均勻分布時更靠外，所以 $k > 0.4$；殼越薄越接近薄球殼的 $\frac{2}{3}$，即 $0.4 < k < \frac{2}{3}$。
+\end{itemize}
+$k$ 較小的實心球加速度較大，先到底部。
+
+\sollabel{答案}讓它們同時滾下同一斜面：先到底部的是實心球，後到的是空心球。
+
+\sollabel{檢查與意義}依據：同樣質量、同樣半徑，空心球的質量離轉軸較遠，轉動慣量較大；重力釋放的能量有更大比例用來「轉」，用來「走」的比例較小，所以較慢。
+另一個方法：用同樣的力矩去轉它們（例如繞在球上的線拉同樣的重物），空心球的角加速度較小。
+類比：花式溜冰選手張開手臂（質量外移）時轉得慢，收起手臂時轉得快——同樣是轉動慣量的效果。
+
+\sollabel{常見錯誤}(1) 以為稱重就能分辨——題目已說明質量相同。
+(2) 以為空心球較輕所以滾得快。
+(3) 讓球\textbf{滑}下無摩擦斜面——不轉動的話，$k$ 不起作用，兩者同時到達。
+\end{solbox}
+
+\begin{solbox}{10.18}{颱風的平均雨量}
+\textbf{題目：}天文台報告「颱風範圍內平均雨量 $\SI{50}{\milli\metre}$」。(a) 這個「平均」用積分怎樣定義？(b) 如果雨量主要只和離颱風中心的距離有關，你會選哪一套座標計算總雨量？為什麼？
+
+\sollabel{思路}(a) 用二重積分的平均值定義（式 \eqref{eq:ch8-average}）：總量除以面積。
+(b) 跟著對稱性選座標（\S\ref{sec:ch8-choice}）：被積函數只依賴離中心的距離，就用以中心為原點的極座標。
+
+\sollabel{步驟}(a) 設 $h(x, y)$ 是位置 $(x, y)$ 的雨量（雨水深度，單位 mm），$R$ 是颱風範圍、面積 $A$。
+\[
+  \bar{h} = \frac{1}{A}\iint_R h(x, y)\,\dd A .
+\]
+其中 $\iint_R h\,\dd A$ 是降雨的總\textbf{體積}（深度 × 面積），所以平均雨量就是「把所有雨水均勻鋪在整個範圍上的深度」。
+
+(b) 以颱風中心為原點的極座標。若 $h = h(r)$，角度部分積出 $2\pi$，
+\[
+  \text{總雨量} = \int_0^{2\pi}\!\!\int_0^{R_{\text{颱}}} h(r)\,r\,\dd r\,\dd\theta = \int_0^{R_{\text{颱}}} h(r)\,2\pi r\,\dd r ,
+\]
+二重積分化成單變數積分；範圍的邊界 $r = R_{\text{颱}}$ 也是常數。
+
+\sollabel{答案}(a) $\bar{h} = \frac{1}{A}\iint_R h\,\dd A$；(b) 以颱風中心為原點的極座標，因為被積函數只依賴 $r$，邊界是圓，上下限全是常數，角度積分直接得 $2\pi$。
+
+\sollabel{檢查與意義}數量級：若颱風範圍半徑 $\SI{300}{\kilo\metre}$，面積 $\pi(3 \times 10^5)^2 \approx \SI{2.8e11}{\metre\squared}$，
+平均 $\SI{0.05}{\metre}$ 雨量即總量約 $\SI{1.4e10}{\metre\cubed}$，約為萬宜水庫容量（約 $\SI{2.8e8}{\metre\cubed}$）的 50 倍——颱風帶來的水量非常驚人。
+注意權重 $2\pi r$：外圈面積大，即使外圍雨量較少，對總量的貢獻也可能超過眼壁附近的暴雨區。
+
+\sollabel{常見錯誤}(1) 把幾個雨量站的讀數簡單平均——雨量站分布不均時，這不等於面積平均。
+(2) 在極座標中漏了 $r$，令外圈的權重被低估。
+(3) 以為用直角座標「也可以」就不用考慮選擇：可以，但上下限含 $\sqrt{R^2 - x^2}$，計算困難得多。
+\end{solbox}
+
+% ------------------------------------------------------------
+\section*{下一章預告}
+\addcontentsline{toc}{section}{下一章預告}\markright{下一章預告}
+% ------------------------------------------------------------
+
+\begin{bridge}[下一章]
+  本章處處用到平面上的「旋轉」：極座標的角度 $\theta$、圓盤繞中心轉動、角速度 $\omega$。
+  描述旋轉和週期性的現象（振動、波、交流電），有一個出人意表地強大的工具——\textbf{複數}。
+  \textbf{第 11 章「複數與歐拉公式」}會由「$x^2 + 1 = 0$ 有沒有解」這個看似無聊的問題出發，
+  發現複數正好是「帶方向的數」：乘上 $i$ 就是轉 $90^\circ$，而極座標 $(r, \theta)$ 會化身為最美的公式
+  $\ee^{i\theta} = \cos\theta + i\sin\theta$。高斯積分中出現的 $\pi$ 和 $\ee$，將在 $\ee^{i\pi} + 1 = 0$ 裡再次相遇。
+\end{bridge}

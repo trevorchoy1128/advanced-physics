@@ -1,0 +1,3248 @@
+% ============================================================
+%  第四章  微分再探
+% ============================================================
+\chapter{微分再探}
+\label{ch:derivatives}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 分清楚\textbf{平均變化率}和\textbf{瞬時變化率}，並說明「極限」怎樣把前者變成後者；
+  \item 由定義（極限）算出簡單函數的導數，並說明導數＝切線斜率＝變化率這三種說法為什麼是同一件事；
+  \item 由位置函數求速度和加速度，並能讀懂 $x$--$t$ 圖、$v$--$t$ 圖、$a$--$t$ 圖之間的關係；
+  \item 熟練使用冪、和、積、商以及\textbf{連鎖律}等微分規則；
+  \item 說明為什麼 $\frac{\dd}{\dd x}\sin x = \cos x$ 只在\textbf{弧度}下成立，以及為什麼 $\ee^x$ 的導數是它自己；
+  \item 用二階導數判斷曲線的彎曲方向，並理解加速度就是位置的二階導數；
+  \item 用「導數等於零」找出最大值和最小值，解決拋體最高點、最省材料的罐子等最佳化問題；
+  \item 用 $\Delta y \approx f'(x)\,\Delta x$ 做快速近似和誤差估計；
+  \item 理解萊布尼茲符號 $\dd x$、$\dd y$ 的直覺意義，並會做簡單的隱函數微分。
+\end{enumerate}
+第 4 章「微分入門」已經用數表和圖像，直覺地認識了導數：平均變化率的極限、切線的斜率、瞬時變化率，
+並親手算出了 $x^2$、$x^3$、$\frac{1}{x}$ 的導數，發現了冪法則。本章是\textbf{再探}：把第 4 章的直覺正式化，
+把每一條規則背後的「為什麼」補齊，並推廣到乘積、商、連鎖律以及三角、指數、對數函數，處處說明它在物理裡的用途。
+第 4 章已講過的內容（例如 \S5.1、\S5.2），這裡會以較快的步伐重溫，作為正式推導的起點。
+讀完本章，你應該能把導數看成一種\textbf{語言}——物理學家描述「變化」的母語。
+
+\medskip
+\textbf{本章的故事線：}本章想回答一個問題——
+\textbf{「某一個瞬間的速度」到底是什麼意思？}
+一段時間內的平均速度很容易算：距離除以時間。但汽車的速度錶顯示的是\textbf{此刻}的速度，
+而「此刻」的時間長度是零——零除以零是什麼？（\S\ref{sec:ch4-rate}）
+我們用「極限」回答這個問題，得到導數的定義（\S\ref{sec:ch4-definition}），
+並立刻把它用在最重要的物理例子上：位置、速度、加速度（\S\ref{sec:ch4-kinematics}）。
+每次都用定義計算太慢，所以我們建立一套微分規則（\S\ref{sec:ch4-rules}），
+再把它推廣到三角、指數和對數函數（\S\ref{sec:ch4-transcendental}）。
+對導數再求導數，得到描述「彎曲」和加速度的二階導數（\S\ref{sec:ch4-higher}）；
+導數等於零的地方，就是最高點和最低點（\S\ref{sec:ch4-extrema}）；
+導數還能告訴我們「輸入改變一點，輸出改變多少」，這是一切近似和誤差估計的基礎（\S\ref{sec:ch4-linear}）。
+最後，我們回頭看萊布尼茲那個神奇的符號 $\frac{\dd y}{\dd x}$，
+理解它為什麼可以像分數一樣操作（\S\ref{sec:ch4-leibniz}）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.95cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=5.4cm, align=center,
+              font=\small, minimum height=1.0cm},
+  q/.style={font=\scriptsize, text=qmred, align=left, right, xshift=2mm, text width=6.8cm},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S5.1 變化率\\\textbf{由平均到瞬時}};
+  \node[sec, below=of s1] (s2) {\S5.2 導數的定義\\\textbf{極限、斜率、變化率}};
+  \node[sec, below=of s2] (s3) {\S5.3 位置、速度、加速度\\\textbf{$v = \frac{\dd x}{\dd t}$，$a = \frac{\dd v}{\dd t}$}};
+  \node[sec, below=of s3] (s4) {\S5.4 微分規則\\\textbf{冪、和、積、商、連鎖律}};
+  \node[sec, below=of s4] (s5) {\S5.5 三角、指數、對數的導數\\\textbf{為什麼要用弧度？}};
+  \node[sec, below=of s5] (s6) {\S5.6 高階導數\\\textbf{彎曲、加速度、振動}};
+  \node[sec, below=of s6] (s7) {\S5.7 極值與最佳化\\\textbf{$f'(x) = 0$}};
+  \node[sec, below=of s7] (s8) {\S5.8 微分近似與誤差估計\\\textbf{$\Delta y \approx f'(x)\,\Delta x$}};
+  \node[sec, below=of s8, draw=qmred, fill=qmred!6] (s9) {\S5.9 萊布尼茲符號與隱函數\\\textbf{$\dd y$、$\dd x$ 的意義}};
+  \draw (s1) -- node[q] {「瞬時」的時間長度是零，零除以零怎樣才有意義？} (s2);
+  \draw (s2) -- node[q] {導數在物理裡最重要的例子是什麼？怎樣讀運動圖？} (s3);
+  \draw (s3) -- node[q] {每次都用極限計算太慢——有沒有捷徑？} (s4);
+  \draw (s4) -- node[q] {振動用 $\sin$、衰變用 $\ee^x$——它們的導數是什麼？} (s5);
+  \draw (s5) -- node[q] {加速度是「導數的導數」——再微分一次代表什麼？} (s6);
+  \draw (s6) -- node[q] {球飛到多高？怎樣設計最省材料？} (s7);
+  \draw (s7) -- node[q] {輸入差一點，輸出差多少？量度誤差怎樣影響結果？} (s8);
+  \draw (s8) -- node[q] {$\dd y$ 和 $\dd x$ 能不能分開看？方程解不出 $y$ 時怎樣微分？} (s9);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭旁的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:ch4-map}
+\end{figure}
+% ------------------------------------------------------------
+\clearpage
+\section{變化率：由平均到瞬時}
+\label{sec:ch4-rate}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  第 4 章「微分入門」已經走過一次這條路：由直線的斜率出發，用下落蘋果的數表（\S4.3、\S4.4）
+  看出「越來越短的時間段」內的平均速度會趨向一個確定的數，並把它稱為瞬時速度。
+  這一節\textbf{快速重溫}這條路，並把途中用到的概念——平均變化率、割線、瞬時變化率——
+  寫成\textbf{正式的定義}，作為本章其餘各節的起點。要回答的問題仍然是：
+  \textbf{當速度不斷改變時，「某一刻的速度」是什麼意思？怎樣計算它？}
+  如果你對第 4 章的內容已經很有把握，可以較快地讀過本節和下一節。
+\end{bridge}
+
+\subsection{問題：速度錶顯示的是什麼？}
+
+坐的士（計程車）時，你可以看到儀表板上的速度錶。它顯示「$50\ \si{\kilo\metre\per\hour}$」。
+這個數字是什麼意思？
+
+最自然的回答是：「如果汽車保持現在的狀態一小時，它會走 50 公里。」
+但汽車根本不會保持這個狀態一小時——下一秒它可能就剎車了。
+速度錶說的是\textbf{這一瞬間}的速度，而不是任何一段時間的平均。
+
+問題來了。我們在第 1 章學過，速度的單位是 $\si{\metre\per\second}$，意思是「距離除以時間」。
+可是「一瞬間」經過的時間是\textbf{零}，走過的距離也是\textbf{零}，而 $\frac{0}{0}$ 沒有意義。
+那麼速度錶究竟在量什麼？
+
+這個問題困擾了人類兩千年。古希臘哲學家芝諾（Zeno）甚至提出「飛矢不動」的悖論：
+在每一個瞬間，飛行的箭都佔據一個固定的位置，所以在那一瞬間它是靜止的；
+既然每一瞬間都靜止，箭怎麼可能在動？
+要到十七世紀，牛頓和萊布尼茲發明了微積分，這個問題才有了令人滿意的答案。
+第 4 章已經直覺地走過這條路；本節和下一節再走一次，這次每一步都寫成正式的定義。
+
+\subsection{重溫：平均變化率}
+
+先從我們會算的東西開始（第 4 章 \S4.3 已經介紹過，這裡寫成正式定義）。一個量 $y$ 隨另一個量 $x$ 改變，寫成函數 $y = f(x)$。
+當 $x$ 由 $x_1$ 變到 $x_2$ 時，$y$ 由 $f(x_1)$ 變到 $f(x_2)$。
+
+\begin{definition}[平均變化率]
+  函數 $f$ 在區間 $[x_1, x_2]$ 上的\kw{平均變化率}{average rate of change}是
+  \begin{equation}
+    \frac{\Delta y}{\Delta x} = \frac{f(x_2) - f(x_1)}{x_2 - x_1}
+    \label{eq:ch4-avg-rate}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  x_1,\ x_2 & 輸入的起點和終點，例如兩個時刻 $t_1$ 和 $t_2$。單位跟 $x$ 一樣。 \\
+  f(x_1),\ f(x_2) & 對應的輸出，例如那兩個時刻的位置。單位跟 $y$ 一樣。 \\
+  \Delta x & 讀作「delta $x$」，輸入的\textbf{改變量}：$\Delta x = x_2 - x_1$。$\Delta$ 是希臘字母，代表「差」（\textit{difference}）。 \\
+  \Delta y & 輸出的改變量：$\Delta y = f(x_2) - f(x_1)$。 \\
+  \frac{\Delta y}{\Delta x} & 平均每單位的 $x$ 改變，$y$ 改變多少。單位是「$y$ 的單位 ÷ $x$ 的單位」，例如 $\si{\metre\per\second}$。
+\end{symlist}
+
+注意 $\Delta x$ \textbf{不是}「$\Delta$ 乘以 $x$」，而是一個整體的符號，意思是「$x$ 的改變量」。
+這是初學者常見的混淆。
+
+\begin{mathnote}[平均變化率的幾何意義：割線斜率]
+  在 $y = f(x)$ 的圖上，點 $(x_1, f(x_1))$ 和點 $(x_2, f(x_2))$ 之間可以連一條直線，
+  稱為\kw{割線}{secant line}（因為它「割」過曲線上兩點）。
+  由第 2 章直線斜率的定義「$\frac{\text{上升}}{\text{前進}}$」，
+  割線的斜率正好就是 $\frac{\Delta y}{\Delta x}$。
+  所以：\textbf{平均變化率＝割線的斜率。}
+\end{mathnote}
+
+\conceptcard{平均變化率}{average rate of change}
+{在一段區間內，輸出的總改變量除以輸入的總改變量。它只看起點和終點，不管中間發生了什麼。}
+{港鐵某段路軌長 $1.8\ \mathrm{km}$，列車由一站開到下一站用了 $120\ \mathrm{s}$，
+ 平均速度是 $\frac{1800\ \mathrm{m}}{120\ \mathrm{s}} = 15\ \si{\metre\per\second}$
+ （即 $54\ \si{\kilo\metre\per\hour}$）。但列車在站內是靜止的，中途最快時可能超過 $20\ \si{\metre\per\second}$。}
+{高速公路的「區間測速」：在相隔幾公里的兩個地點拍下車牌和時間，計算平均速度；
+ 經濟學的「年增長率」；氣象學的「每小時降雨量」。}
+{平均變化率像\textbf{考試的平均分}：全班平均 65 分，並不代表每個人都考 65 分——
+ 它只告訴你整體的情況，細節全部被「抹平」了。}
+
+\subsection{重溫例子：蘋果下落}
+
+這是第 4 章 \S4.3、\S4.4 用過的例子；這裡把那裡的兩張數表合成一張，快速重溫。
+一顆蘋果由樹上靜止落下。忽略空氣阻力時，實驗發現它在時間 $t$（秒）內下落的距離是
+\begin{equation}
+  x(t) = 4.9\,t^2
+  \label{eq:ch4-fall}
+\end{equation}
+
+\begin{symlist}
+  x(t) & 由開始下落算起，時刻 $t$ 時已經下落的距離，單位 m。向下取為正。 \\
+  t & 由放手那一刻算起的時間，單位 s。 \\
+  4.9 & 實驗常數，單位 $\si{\metre\per\second\squared}$。它等於 $\frac{1}{2}g$，其中 $g \approx 9.8\ \si{\metre\per\second\squared}$ 是地面附近的重力加速度（冊B 會由牛頓定律推導這條式子）。
+\end{symlist}
+
+問題：蘋果在 $t = 1\ \mathrm{s}$ 那一刻的速度是多少？
+
+我們不會算「一瞬間」的速度，但會算平均速度。先算 $t = 1$ 到 $t = 2$ 這一秒的平均速度：
+\[
+  \frac{\Delta x}{\Delta t} = \frac{x(2) - x(1)}{2 - 1}
+  = \frac{4.9 \times 4 - 4.9 \times 1}{1}\ \si{\metre\per\second}
+  = 14.7\ \si{\metre\per\second}.
+\]
+但這一秒內蘋果不斷加速，$14.7$ 比 $t = 1$ 那一刻的速度大。怎樣改善？\textbf{把時間段縮短。}
+表 \ref{tab:ch4-fall} 列出越來越短的時間段內的平均速度。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}c c c c c@{}}
+\toprule
+時間段 & $\Delta t$（s） & $x(1 + \Delta t)$（m） & $\Delta x = x(1+\Delta t) - x(1)$（m） & 平均速度 $\frac{\Delta x}{\Delta t}$（$\si{\metre\per\second}$） \\
+\midrule
+$1 \to 2$ & $1$ & $19.6$ & $14.7$ & $14.7$ \\
+$1 \to 1.1$ & $0.1$ & $5.929$ & $1.029$ & $10.29$ \\
+$1 \to 1.01$ & $0.01$ & $4.998\,49$ & $0.098\,49$ & $9.849$ \\
+$1 \to 1.001$ & $0.001$ & $4.909\,804\,9$ & $0.009\,804\,9$ & $9.8049$ \\
+\midrule
+$0.9 \to 1$ & $-0.1$ & $3.969$ & $-0.931$ & $9.31$ \\
+$0.99 \to 1$ & $-0.01$ & $4.802\,49$ & $-0.097\,51$ & $9.751$ \\
+\bottomrule
+\end{tabular}
+\caption{蘋果下落：由 $t = 1\ \mathrm{s}$ 開始（或結束）的越來越短的時間段內的平均速度。
+$\Delta t$ 為負時表示取 $t = 1$ \textbf{之前}的一段時間。兩組數字由上下兩邊夾向同一個數：$9.8\ \si{\metre\per\second}$。}
+\label{tab:ch4-fall}
+\end{table}
+
+讀表時注意三件事：
+\begin{enumerate}
+  \item 時間段越短，平均速度越接近一個固定的數：$14.7 \to 10.29 \to 9.849 \to 9.8049 \to \cdots$
+  \item 取 $t = 1$ 之前的時間段（表下半部），平均速度由\textbf{下方}逼近：$9.31 \to 9.751 \to \cdots$
+  \item 上下兩組數都趨向同一個值 $9.8\ \si{\metre\per\second}$。
+\end{enumerate}
+這個「平均速度越來越接近、但永遠不用真的讓 $\Delta t = 0$」的數，
+就是我們所說的 $t = 1\ \mathrm{s}$ 時的\textbf{瞬時速度}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11cm, height=8cm,
+    xlabel={時間 $t$（s）}, ylabel={下落距離 $x$（m）},
+    xmin=0, xmax=2.3, ymin=-2, ymax=24,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot[qmblue, very thick, domain=0:2.2, samples=100] {4.9*x^2};
+  % 割線 1 -> 2
+  \addplot[qmorange, thick, domain=0.6:2.2] {4.9 + 14.7*(x-1)};
+  % 割線 1 -> 1.5
+  \addplot[qmteal, thick, domain=0.6:2.2] {4.9 + 12.25*(x-1)};
+  % 切線
+  \addplot[qmred, thick, dashed, domain=0.55:2.2] {4.9 + 9.8*(x-1)};
+  \addplot[only marks, mark=*, mark size=2pt, black] coordinates {(1,4.9) (2,19.6) (1.5,11.025)};
+  \node[font=\scriptsize, anchor=north west, fill=white, inner sep=1pt] at (axis cs:1.03,4.4) {① 點 $P$：$t = 1$};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt, text=qmorange!80!black] at (axis cs:2.22,22.54) {② 割線 $1 \to 2$，斜率 14.7};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt, text=qmteal!70!black] at (axis cs:2.22,19.6) {③ 割線 $1 \to 1.5$，斜率 12.25};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt, text=qmred] at (axis cs:2.22,16.66) {④ 切線，斜率 9.8};
+  \node[font=\scriptsize, anchor=south east, fill=white, inner sep=1pt, text=qmblue] at (axis cs:0.85,6.5) {⑤ $x = 4.9\,t^2$};
+\end{axis}
+\end{tikzpicture}
+\caption{割線逼近切線。藍色曲線是蘋果的下落距離。① 固定點 $P$（$t = 1$）；
+② 連接 $t = 1$ 和 $t = 2$ 的割線，斜率是這一秒的平均速度 $14.7\ \si{\metre\per\second}$；
+③ 把第二點移近到 $t = 1.5$，割線變得較平，斜率 $12.25\ \si{\metre\per\second}$；
+④ 第二點無限靠近 $P$ 時，割線變成只「碰」曲線於 $P$ 的\textbf{切線}（紅色虛線），斜率 $9.8\ \si{\metre\per\second}$——
+這就是 $t = 1$ 時的瞬時速度；⑤ 曲線本身。注意 ②③④ 三條直線都經過 $P$，只是斜率越來越小。}
+\label{fig:ch4-secant}
+\end{figure}
+
+\subsection{重溫並正式化：讓時間段「趨近於零」}
+
+圖 \ref{fig:ch4-secant} 把表 \ref{tab:ch4-fall} 畫了出來。每一個平均速度都是一條割線的斜率；
+當第二點向 $P$ 靠近時，割線繞著 $P$ 轉動，最後停在一個確定的位置——\kw{切線}{tangent line}。
+
+第 4 章 \S4.4 已經示範過：可以用代數把「最後停在哪裡」算出來，而不是只靠表格猜。這裡再做一次，因為下一節的正式定義正是由這個計算推廣而來。
+取任意的 $\Delta t$（不等於零），計算 $t = 1$ 到 $t = 1 + \Delta t$ 的平均速度：
+\begin{align*}
+  \frac{\Delta x}{\Delta t}
+  &= \frac{4.9\,(1 + \Delta t)^2 - 4.9 \times 1^2}{\Delta t}
+  && \text{（代入定義式 \eqref{eq:ch4-avg-rate}）}\\
+  &= \frac{4.9\,\bigl(1 + 2\,\Delta t + (\Delta t)^2\bigr) - 4.9}{\Delta t}
+  && \text{（展開 $(1 + \Delta t)^2$）}\\
+  &= \frac{9.8\,\Delta t + 4.9\,(\Delta t)^2}{\Delta t}
+  && \text{（4.9 和 $-4.9$ 抵消）}\\
+  &= 9.8 + 4.9\,\Delta t
+  && \text{（分子分母同除以 $\Delta t$，因為 $\Delta t \neq 0$，可以除）}
+\end{align*}
+這條結果非常漂亮：平均速度是「$9.8$ 加上一個和 $\Delta t$ 成正比的誤差項」。
+代入 $\Delta t = 0.1$ 得 $10.29$，代入 $\Delta t = -0.01$ 得 $9.751$，和表 \ref{tab:ch4-fall} 完全一致。
+
+關鍵的一步是最後一行：\textbf{我們先在 $\Delta t \neq 0$ 時把分母約掉，才讓 $\Delta t$ 變小}。
+約掉以後，式子 $9.8 + 4.9\,\Delta t$ 裡再也沒有除以零的危險。當 $\Delta t$ 越來越接近 0，
+$4.9\,\Delta t$ 越來越接近 0，整個式子就越來越接近 $9.8$。我們把這件事寫成
+\begin{equation}
+  v(1) = \lim_{\Delta t \to 0} \frac{\Delta x}{\Delta t} = \lim_{\Delta t \to 0}\,(9.8 + 4.9\,\Delta t) = 9.8\ \si{\metre\per\second}
+  \label{eq:ch4-fall-limit}
+\end{equation}
+
+\begin{symlist}
+  v(1) & 蘋果在 $t = 1\ \mathrm{s}$ 那一刻的瞬時速度，單位 $\si{\metre\per\second}$。 \\
+  \lim_{\Delta t \to 0} & 讀作「當 $\Delta t$ 趨近於 0 時的\kw{極限}{limit}」。意思是：讓 $\Delta t$ 越來越接近 0（但不等於 0），看式子越來越接近哪一個數。 \\
+  \frac{\Delta x}{\Delta t} & $t = 1$ 到 $t = 1 + \Delta t$ 的平均速度（前面定義過）。 \\
+  9.8 + 4.9\,\Delta t & 平均速度化簡後的結果；第二項是「因為時間段不是零而產生的誤差」。
+\end{symlist}
+
+\begin{definition}[瞬時變化率]
+  函數 $f$ 在 $x$ 處的\kw{瞬時變化率}{instantaneous rate of change}，是當區間長度趨近於零時，
+  平均變化率的極限：
+  \begin{equation}
+    \lim_{\Delta x \to 0} \frac{f(x + \Delta x) - f(x)}{\Delta x}
+    \label{eq:ch4-inst-rate}
+  \end{equation}
+  （如果這個極限存在的話。）在圖上，它是曲線在該點的\textbf{切線斜率}。
+\end{definition}
+
+\begin{symlist}
+  x & 我們關心的那一點（例如某個時刻）。在計算極限的過程中它固定不動。 \\
+  \Delta x & 一段小小的區間長度，可正可負，但不等於 0。 \\
+  f(x + \Delta x) - f(x) & 在這段小區間內輸出的改變量 $\Delta y$。 \\
+  \lim_{\Delta x \to 0} & 讓區間長度越來越接近 0，看平均變化率接近哪一個數。
+\end{symlist}
+
+\conceptcard{瞬時變化率}{instantaneous rate of change}
+{某一點上「此時此刻」的變化快慢：把區間縮得無限短時，平均變化率所趨近的值。}
+{蘋果下落後 $1\ \mathrm{s}$ 的瞬時速度是 $9.8\ \si{\metre\per\second}$；
+ 汽車速度錶顯示的「$50\ \si{\kilo\metre\per\hour}$」（約 $13.9\ \si{\metre\per\second}$）。}
+{交通警察的雷射測速槍量的是（近似的）瞬時速度；手機 GPS 顯示的即時速度；
+ 心電圖儀顯示的即時心率；電力公司監測的「即時用電功率」（能量對時間的瞬時變化率）。}
+{瞬時變化率像\textbf{照片}，平均變化率像\textbf{影片的總結}。
+ 影片總結說「這場球賽雙方打了 90 分鐘，平均每分鐘傳球 5 次」；
+ 照片則凍結了某一秒——但一張曝光時間極短、只帶一點點動態模糊的照片，仍然看得出球\textbf{正在}往哪裡飛、飛得多快。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}瞬時變化率讓「此刻在改變」這個概念有了精確的數學意義。
+物理定律幾乎都是關於瞬時變化率的：牛頓第二定律說的是\textbf{此刻}的力決定\textbf{此刻}的加速度；
+放射性衰變說的是\textbf{此刻}的衰變速率正比於\textbf{此刻}剩下的原子數。
+沒有瞬時變化率，我們只能描述「一段時間內大致發生了什麼」，無法寫出精確的自然定律。
+
+\medskip
+\textbf{接近這個理想的例子：}高速攝影機（每秒上萬格）可以把極短時間內的位移拍下來，
+量出的平均速度幾乎就是瞬時速度。
+
+\textbf{違背這個理想的例子：}區間測速只給平均速度——你可以在中途超速，只要在其他路段開慢一點，
+平均值仍然合法。（當然，這樣做既危險又可能被其他測速器拍到。）
+
+\textbf{科技應用：}汽車的防鎖死剎車系統（ABS）每秒量度車輪轉速許多次，計算轉速的瞬時變化率；
+一旦發現車輪轉速下降得太快（快要鎖死），就立刻放鬆剎車。
+\end{physmeaning}
+
+\begin{simplebox}
+  想知道某一刻有多快，就量一段\textbf{非常非常短}的時間內走了多遠，再相除。
+  時間取得越短，答案越準。「瞬時速度」就是這個答案最後穩定下來的那個數。
+  我們從來不真的除以零——我們只是看「越來越短」時答案往哪裡去。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解：「瞬時速度就是 $\frac{0}{0}$，所以沒有意義。」]
+  瞬時速度不是 $\frac{0}{0}$，而是
+  \[
+    \frac{\text{很小的距離}}{\text{很小的時間}}
+  \]
+  在時間趨近零時的\textbf{極限}。
+  在計算過程中，分子和分母都不是零；它們一起變小，但比值趨向一個確定的數。
+  就像兩個人一起走向終點，他們和終點的距離都趨向零，但「一個人的距離是另一個的幾倍」可以一直是 2 倍。
+\end{think}
+
+\begin{think}[常見誤解：「平均速度就是起點速度和終點速度的平均。」]
+  只有在速度隨時間\textbf{均勻}改變（等加速度）時才碰巧成立。一般來說，平均速度＝總位移 ÷ 總時間。
+  例如你在港鐵站等車 5 分鐘，再坐車 5 分鐘走了 $6\ \mathrm{km}$：起點和終點速度都是零，
+  但這 10 分鐘的平均速度是 $\frac{6\ \mathrm{km}}{10\ \mathrm{min}} = 10\ \si{\metre\per\second}$，不是零。
+\end{think}
+
+\begin{example}[由表格估計瞬時速度]
+  一位同學用手機拍攝一部玩具車，量得它在不同時刻的位置：
+  \begin{center}
+  \small
+  \begin{tabular}{@{}c|ccccc@{}}
+    $t$（s） & 2.0 & 2.9 & 3.0 & 3.1 & 4.0 \\ \hline
+    $x$（m） & 1.60 & 3.364 & 3.60 & 3.844 & 6.40
+  \end{tabular}
+  \end{center}
+  估計玩具車在 $t = 3.0\ \mathrm{s}$ 時的瞬時速度。哪一個估計最好？
+\end{example}
+\begin{solution}
+  用不同的區間算平均速度：
+  \begin{itemize}
+    \item $2.0 \to 4.0$：$\frac{6.40 - 1.60}{2.0} = 2.40\ \si{\metre\per\second}$；
+    \item $3.0 \to 3.1$（向前）：$\frac{3.844 - 3.60}{0.1} = 2.44\ \si{\metre\per\second}$；
+    \item $2.9 \to 3.0$（向後）：$\frac{3.60 - 3.364}{0.1} = 2.36\ \si{\metre\per\second}$；
+    \item $2.9 \to 3.1$（左右對稱）：$\frac{3.844 - 3.364}{0.2} = 2.40\ \si{\metre\per\second}$。
+  \end{itemize}
+  向前和向後的估計，一個偏大、一個偏小；把兩者平均，或直接用\textbf{以 $t = 3.0$ 為中心}的對稱區間，
+  誤差會互相抵消，得到最好的估計 $2.40\ \si{\metre\per\second}$。
+  （這組數據其實來自 $x = 0.4\,t^2$，由第 4 章的冪法則，真正的瞬時速度是 $0.8 \times 3.0 = 2.40\ \si{\metre\per\second}$。）對稱區間的技巧稱為\kw{中央差分}{central difference}，是電腦做數值微分的標準方法。
+\end{solution}
+
+\begin{example}[平均速度不等於速度的平均]
+  一位跑手沿 $400\ \mathrm{m}$ 跑道跑兩圈：第一圈用了 $80\ \mathrm{s}$，第二圈用了 $100\ \mathrm{s}$。
+  (a) 兩圈的平均速率是多少？(b) 它等於兩圈速率的平均嗎？
+\end{example}
+\begin{solution}
+  (a) 平均速率＝總路程 ÷ 總時間 $= \frac{800\ \mathrm{m}}{180\ \mathrm{s}} \approx 4.44\ \si{\metre\per\second}$。
+
+  (b) 第一圈速率 $\frac{400}{80} = 5.00\ \si{\metre\per\second}$，第二圈 $\frac{400}{100} = 4.00\ \si{\metre\per\second}$，
+  兩者的平均是 $4.50\ \si{\metre\per\second}$，\textbf{不等於} $4.44$。原因是跑手在較慢的第二圈花了\textbf{較多時間}，
+  所以慢速在總平均中佔的比重較大。平均變化率永遠要用「總改變量 ÷ 總區間」來算。
+  （這裡用「速率」而不是「速度」，因為跑回起點時位移是零；速率和速度的分別見第 3 章。）
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{導數的定義}
+\label{sec:ch4-definition}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節重溫了蘋果下落的例子：「瞬時速度」就是平均速度在時間段趨近零時的極限，
+  在圖上是切線的斜率。第 4 章 \S4.5--\S4.8 已經把這個想法推廣到一般的函數，介紹了極限、導數的記號，
+  並親手算出 $x^2$、$x^3$、$\frac{1}{x}$ 的導數。這一節\textbf{重溫這些內容並補上正式的定義}，
+  回答：\textbf{對任何函數、在任何一點，導數的準確定義是什麼？它有什麼性質？什麼時候會失敗？}
+\end{bridge}
+
+\subsection{極限的直覺}
+
+第 4 章 \S4.5 已經用數表建立了「極限」的直覺。在正式定義導數之前，先把這個直覺整理成一句準確的話。我們不需要大學數學系那種嚴格的定義
+（用希臘字母 $\varepsilon$ 和 $\delta$ 的那種），只需要一個可靠的直覺。
+
+\begin{definition}[極限（直覺版）]
+  說「當 $h$ 趨近於 $0$ 時，$g(h)$ 的\kw{極限}{limit}是 $L$」，寫作
+  \begin{equation}
+    \lim_{h \to 0} g(h) = L
+    \label{eq:ch4-limit}
+  \end{equation}
+  意思是：只要讓 $h$ \textbf{足夠接近} $0$（但不等於 $0$），$g(h)$ 就可以\textbf{要多接近 $L$ 就有多接近}。
+  $h$ 可以從正數那邊接近 $0$，也可以從負數那邊接近 $0$，兩邊都必須趨向同一個 $L$。
+\end{definition}
+
+\begin{symlist}
+  h & 一個會變小的量，在導數裡就是區間長度 $\Delta x$。它「趨近」0，但在計算過程中從不等於 0。 \\
+  g(h) & 一個依賴 $h$ 的式子，例如上一節的 $9.8 + 4.9\,h$。 \\
+  L & 極限值：$g(h)$ 最終「對準」的那個數。它可能是 $g(0)$，但 $g(0)$ 也可能根本沒有定義（例如 $\frac{0}{0}$）。 \\
+  \to & 「趨近於」，不是「等於」。
+\end{symlist}
+
+極限最重要的一點是：\textbf{它不關心 $h = 0$ 那一點本身發生什麼，只關心 $h$ 接近 $0$ 時的趨勢。}
+這正好救了我們：平均速度在 $\Delta t = 0$ 時是 $\frac{0}{0}$，沒有定義；
+但在 $\Delta t$ 接近 0 時，它有很清楚的趨勢。
+
+\begin{mathnote}[幾個直覺例子]
+\begin{itemize}
+  \item $\lim_{h \to 0} (3 + 2h) = 3$：$h$ 很小時 $2h$ 也很小。
+  \item $\lim_{h \to 0} \frac{h^2 + 5h}{h} = \lim_{h \to 0} (h + 5) = 5$：先約掉 $h$（因為 $h \neq 0$），再讓 $h$ 變小。
+  \item $\lim_{h \to 0} \frac{1}{h}$ \textbf{不存在}：$h$ 由正數那邊接近 0 時，$\frac{1}{h}$ 變得無限大；
+        由負數那邊接近時，變得無限負。它不趨向任何一個數。
+\end{itemize}
+\end{mathnote}
+
+\subsection{導數的正式定義}
+
+把上一節的「瞬時變化率」推廣到任何函數、任何一點，就得到本章的主角（第 4 章 \S4.7 已經見過它，這裡是正式的版本）。
+
+\begin{definition}[導數]
+  函數 $f$ 在點 $x$ 的\kw{導數}{derivative}是
+  \begin{equation}
+    f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}
+    \label{eq:ch4-derivative}
+  \end{equation}
+  如果這個極限存在，我們說 $f$ 在 $x$ 處\kw{可微}{differentiable}。
+  求導數的過程稱為\kw{微分}{differentiation}。
+\end{definition}
+
+\begin{symlist}
+  f'(x) & 讀作「$f$ prime of $x$」，$f$ 在 $x$ 處的導數。單位是「$f$ 的單位 ÷ $x$ 的單位」。 \\
+  x & 我們計算導數的那一點。計算過程中固定。 \\
+  h & 一小段輸入的改變量，就是上一節的 $\Delta x$。用 $h$ 只是為了寫得短一點。 \\
+  f(x + h) - f(x) & 輸入由 $x$ 變成 $x + h$ 時，輸出的改變量 $\Delta y$。 \\
+  \frac{f(x + h) - f(x)}{h} & 這一小段上的平均變化率，稱為\kw{差商}{difference quotient}，也就是割線斜率。 \\
+  \lim_{h \to 0} & 取極限：讓割線變成切線。
+\end{symlist}
+
+\begin{keyidea}[導數的三種說法，同一件事]
+  \begin{enumerate}
+    \item \textbf{代數}：導數是差商的極限，式 \eqref{eq:ch4-derivative}。
+    \item \textbf{幾何}：導數是曲線 $y = f(x)$ 在點 $(x, f(x))$ 的\textbf{切線斜率}。
+    \item \textbf{物理}：導數是 $y$ 對 $x$ 的\textbf{瞬時變化率}——$x$ 增加一點點時，$y$ 大約以多少「倍率」跟著改變。
+  \end{enumerate}
+  三者之所以相同，是因為差商同時是「割線的斜率」和「一小段上的平均變化率」，
+  取極限後，割線變成切線，平均變成瞬時。
+\end{keyidea}
+
+\conceptcard{導數}{derivative}
+{函數在某一點的瞬時變化率，等於該點切線的斜率，定義為差商在 $h \to 0$ 時的極限。}
+{$f(x) = x^2$ 在 $x = 3$ 的導數是 $6$：$x$ 由 3 增加一點點 $\varepsilon$，$x^2$ 大約增加 $6\varepsilon$
+ （試試：$3.01^2 = 9.0601$，比 9 多 $0.0601 \approx 6 \times 0.01$）。
+ 蘋果下落距離 $x = 4.9t^2$ 在 $t = 1$ 的導數是 $9.8\ \si{\metre\per\second}$。}
+{速度（位置的導數）、電流（電荷對時間的導數）、功率（能量對時間的導數）、
+ 邊際成本（經濟學：多生產一件產品增加的成本）、藥物在血液中濃度的變化率。}
+{導數像一個\textbf{「靈敏度旋鈕」}的讀數：你把輸入旋鈕轉動一格，輸出指針會跳動多少格？
+ 導數大，表示輸出對輸入非常敏感；導數為零，表示輸入稍微改變，輸出幾乎不動。}
+
+\subsection{重溫：用定義計算導數}
+
+第 4 章 \S4.8 已經用「四步法」算過 $x^2$、$x^3$、$\frac{1}{x}$ 的導數。下面快速重做其中兩個，
+再加上一個第 4 章只用冪法則「猜」出來的例子 $\sqrt{x}$——這次用定義真正證明它。
+
+\begin{example}[$f(x) = x^2$ 的導數]
+  用定義求 $f(x) = x^2$ 在任意一點 $x$ 的導數。
+\end{example}
+\begin{solution}
+  \textbf{第一步：寫出差商。}
+  \[
+    \frac{f(x+h) - f(x)}{h} = \frac{(x+h)^2 - x^2}{h}.
+  \]
+  \textbf{第二步：展開分子。}$(x+h)^2 = x^2 + 2xh + h^2$，所以分子 $= 2xh + h^2$。
+
+  \textbf{第三步：約掉 $h$}（$h \neq 0$，可以除）：
+  \[
+    \frac{2xh + h^2}{h} = 2x + h.
+  \]
+  \textbf{第四步：取極限。}$h \to 0$ 時 $h \to 0$，所以
+  \[
+    f'(x) = \lim_{h \to 0} (2x + h) = 2x.
+  \]
+  這就是第 4 章已經算過的「$x^2$ 的導數是 $2x$」。再看一次它\textbf{為什麼}成立：
+  $2x$ 來自展開式的交叉項 $2xh$，而 $h^2$ 那一項在取極限時消失了。
+\end{solution}
+
+注意上面的結果 $2x$ 本身也是一個函數：在 $x = 3$ 時導數是 6，在 $x = -1$ 時是 $-2$，在 $x = 0$ 時是 0。
+所以導數不只是一個數，而是一個新的函數——\kw{導函數}{derivative function}。
+圖 \ref{fig:ch4-fprime} 把 $f$ 和 $f'$ 並排畫出。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=top,
+    width=11cm, height=5.8cm,
+    ylabel={$f(x) = x^3 - 3x$},
+    xmin=-2.6, xmax=2.6, ymin=-4, ymax=4.5,
+    grid=major, grid style={qmgray!20}, xticklabels={},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmblue, very thick, domain=-2.15:2.15, samples=120] {x^3 - 3*x};
+  % 切線
+  \addplot[qmorange, thick, domain=-1.8:-0.2] {2};
+  \addplot[qmorange, thick, domain=0.2:1.8] {-2};
+  \addplot[qmteal, thick, domain=-0.8:0.8] {-3*x};
+  \addplot[qmred, thick, domain=1.75:2.25] {2 + 9*(x-2)};
+  \addplot[only marks, mark=*, mark size=1.8pt, black] coordinates {(-1,2) (1,-2) (0,0) (2,2)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south] at (axis cs:-1,2.3) {① 斜率 0};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north] at (axis cs:1,-2.3) {② 斜率 0};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.35,0.9) {③ 斜率 $-3$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east] at (axis cs:1.85,3.3) {④ 斜率 9};
+\end{axis}
+\begin{axis}[
+    at={(top.south)}, anchor=north, yshift=-0.4cm,
+    width=11cm, height=5.8cm,
+    xlabel={$x$}, ylabel={$f'(x) = 3x^2 - 3$},
+    xmin=-2.6, xmax=2.6, ymin=-4, ymax=11,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmred, very thick, domain=-2.15:2.15, samples=120] {3*x^2 - 3};
+  \addplot[only marks, mark=*, mark size=1.8pt, black] coordinates {(-1,0) (1,0) (0,-3) (2,9)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north east] at (axis cs:-1.1,-0.4) {⑤ $f'(-1) = 0$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north west] at (axis cs:1.1,-0.4) {⑥ $f'(1) = 0$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.15,-3.55) {⑦ $f'(0) = -3$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east] at (axis cs:1.9,9) {⑧ $f'(2) = 9$};
+\end{axis}
+\end{tikzpicture}
+\caption{函數（上）與它的導函數（下）。上圖在 ①② 兩點切線是水平的，所以下圖在同一個 $x$ 處（⑤⑥）$f'$ 等於 0；
+上圖在 ③ 曲線往下走、切線斜率 $-3$，下圖 ⑦ 的值就是 $-3$；上圖 ④ 曲線陡峭上升，下圖 ⑧ 的值很大。
+讀圖規則：\textbf{上圖往上走的地方，下圖在橫軸上方；上圖往下走的地方，下圖在橫軸下方；上圖的山頂和谷底，對應下圖穿過橫軸的點。}}
+\label{fig:ch4-fprime}
+\end{figure}
+
+\begin{example}[$f(x) = \frac{1}{x}$ 的導數]
+  用定義求 $f(x) = \frac{1}{x}$（$x \neq 0$）的導數。
+\end{example}
+\begin{solution}
+  差商是
+  \[
+    \frac{\frac{1}{x+h} - \frac{1}{x}}{h}.
+  \]
+  先把分子通分：$\frac{1}{x+h} - \frac{1}{x} = \frac{x - (x+h)}{x(x+h)} = \frac{-h}{x(x+h)}$。再除以 $h$：
+  \[
+    \frac{-h}{x(x+h)} \times \frac{1}{h} = \frac{-1}{x(x+h)}.
+  \]
+  取極限 $h \to 0$，分母變成 $x \cdot x = x^2$：
+  \[
+    f'(x) = -\frac{1}{x^2}.
+  \]
+  導數總是負的：$\frac{1}{x}$ 在 $x > 0$ 和 $x < 0$ 兩邊都是遞減的。
+  物理上，如果某個量和距離成反比（例如兩個電荷之間的電位能，冊D），距離增加時它減少，
+  而且距離越近，減少得越快（$\frac{1}{x^2}$ 很大）。
+\end{solution}
+
+\begin{example}[$f(x) = \sqrt{x}$ 的導數]
+  用定義求 $f(x) = \sqrt{x}$（$x > 0$）的導數。
+\end{example}
+\begin{solution}
+  差商是 $\frac{\sqrt{x+h} - \sqrt{x}}{h}$。直接讓 $h \to 0$ 會得到 $\frac{0}{0}$，要先變形。
+  技巧是\textbf{乘上「共軛」}
+  \[
+    \frac{\sqrt{x+h} + \sqrt{x}}{\sqrt{x+h} + \sqrt{x}}\quad\text{（它等於 1，不改變數值），}
+  \]
+  利用 $(a - b)(a + b) = a^2 - b^2$ 消去根號：
+  \[
+    \frac{\sqrt{x+h} - \sqrt{x}}{h} \times \frac{\sqrt{x+h} + \sqrt{x}}{\sqrt{x+h} + \sqrt{x}}
+    = \frac{(x+h) - x}{h\bigl(\sqrt{x+h} + \sqrt{x}\bigr)}
+    = \frac{1}{\sqrt{x+h} + \sqrt{x}}.
+  \]
+  現在可以取極限：
+  \[
+    f'(x) = \frac{1}{\sqrt{x} + \sqrt{x}} = \frac{1}{2\sqrt{x}}.
+  \]
+  若寫成次方，$\sqrt{x} = x^{\frac{1}{2}}$，而 $\frac{1}{2\sqrt{x}} = \frac{1}{2}x^{-\frac{1}{2}}$——
+  正好是「次方 $\frac{1}{2}$ 放到前面、次方減 1」。第 4 章 \S4.10 只是\textbf{預測}冪法則對分數次方也成立，
+  現在我們用定義證實了 $n = \frac{1}{2}$ 的情形；\S\ref{sec:ch4-rules} 會證明一般的冪法則。
+\end{solution}
+
+\subsection{符號：同一個導數的幾種寫法}
+
+導數有好幾種寫法，都是歷史留下來的，在物理書裡會混著用。第 4 章 \S4.7 介紹了前兩種；這裡把常見的寫法整理成一張表，你必須全部看得懂。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l c >{\raggedright\arraybackslash}p{7.2cm}@{}}
+\toprule
+名稱 & 寫法 & 說明 \\
+\midrule
+拉格朗日符號 & $f'(x)$，$y'$ & 最簡潔，適合強調「導數是一個新函數」。 \\
+萊布尼茲符號 & $\frac{\dd y}{\dd x}$，$\frac{\dd f}{\dd x}$，$\frac{\dd}{\dd x} f(x)$ & 明確寫出「對哪個變數」微分；可以像分數一樣操作（\S\ref{sec:ch4-leibniz}）。物理最常用。 \\
+牛頓符號 & $\dot{x}$，$\ddot{x}$ & 上面一點＝對\textbf{時間}微分一次，兩點＝兩次。只用於時間導數，例如 $\dot{x} = v$。 \\
+在某點取值 & $f'(3)$，$\left.\frac{\dd y}{\dd x}\right|_{x=3}$ & 豎線加下標表示「在 $x = 3$ 處的值」。 \\
+\bottomrule
+\end{tabular}
+\caption{導數的常用符號。$\frac{\dd}{\dd x}$ 可以看成一個「動作」（稱為\kw{算符}{operator}）：把它放在函數前面，意思是「對 $x$ 微分」。}
+\label{tab:ch4-notation}
+\end{table}
+
+\begin{think}[容易混淆的符號：$\dd$、$\Delta$、$\delta$、$\partial$]
+  \begin{itemize}
+    \item $\Delta x$：一段\textbf{有限}的改變量，例如 $\Delta t = 0.1\ \mathrm{s}$。
+    \item $\dd x$：\textbf{無限小}的改變量，只在 $\frac{\dd y}{\dd x}$ 或積分 $\int \cdots \dd x$（積分要到第 7 章才介紹）中出現（\S\ref{sec:ch4-leibniz} 會說明它的意義）。本書用正體 $\dd$，以免和變數 $d$（例如距離）混淆。
+    \item $\delta x$：物理書常用來表示「一個小的改變」或「誤差」，意思接近 $\Delta x$ 但強調「小」。
+    \item $\partial x$：偏微分的符號，第 9 章才會用到，現在不必理會。
+  \end{itemize}
+\end{think}
+
+\subsection{什麼時候導數不存在？}
+
+第 4 章 \S4.7 已經簡單提過：導數是一個極限，而極限不一定存在。這裡把典型的失敗整理清楚，有三種（圖 \ref{fig:ch4-corner}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=a1, width=5.4cm, height=5cm,
+    xmin=-1.5, xmax=1.5, ymin=-0.5, ymax=1.6,
+    axis lines=middle, xtick=\empty, ytick=\empty,
+    title={\small ① 尖角：$y = |x|$}, clip=false]
+  \addplot[qmblue, very thick, domain=-1.3:1.3, samples=3] {abs(x)};
+  \addplot[qmorange, thick, dashed, domain=0:1.2] {0.35*x};
+  \addplot[qmorange, thick, dashed, domain=0:1.2] {-0.2*x};
+  \addplot[qmteal, thick, dashed, domain=-1.2:0] {-0.5*x};
+\end{axis}
+\begin{axis}[
+    name=a2, at={(a1.east)}, anchor=west, xshift=0.6cm,
+    width=5.4cm, height=5cm,
+    xmin=-1.5, xmax=1.5, ymin=-0.5, ymax=1.6,
+    axis lines=middle, xtick=\empty, ytick=\empty,
+    title={\small ② 跳躍}, clip=false]
+  \addplot[qmblue, very thick, domain=-1.3:0, samples=2] {0.3+0.2*x};
+  \addplot[qmblue, very thick, domain=0:1.3, samples=2] {1.0+0.2*x};
+  \addplot[only marks, mark=*, mark size=2pt, qmblue] coordinates {(0,1.0)};
+  \addplot[only marks, mark=o, mark size=2pt, qmblue, fill=white] coordinates {(0,0.3)};
+\end{axis}
+\begin{axis}[
+    name=a3, at={(a2.east)}, anchor=west, xshift=0.6cm,
+    width=5.4cm, height=5cm,
+    xmin=-1.5, xmax=1.5, ymin=-1.6, ymax=1.6,
+    axis lines=middle, xtick=\empty, ytick=\empty,
+    title={\small ③ 垂直切線：$y = \sqrt[3]{x}$}, clip=false]
+  \addplot[qmblue, very thick, domain=0:1.3, samples=80] {x^(1/3)};
+  \addplot[qmblue, very thick, domain=-1.3:0, samples=80] {-(-x)^(1/3)};
+  \draw[qmred, thick, dashed] (axis cs:0,-1.4) -- (axis cs:0,1.4);
+\end{axis}
+\end{tikzpicture}
+\caption{導數不存在的三種情況。① 在尖角處，由右邊算的割線斜率都是 $+1$，由左邊算的都是 $-1$，
+兩邊不一致，所以極限不存在；圖中的虛線（橙色、青色）都只在尖角處碰到曲線，說明找不到唯一的一條切線；② 函數在該點「斷開」，差商在 $h \to 0$ 時變得無限大；
+③ 切線是垂直的（紅色虛線），斜率無限大，不是一個數。}
+\label{fig:ch4-corner}
+\end{figure}
+
+以 $|x|$ 在 $x = 0$ 為例：差商是 $\frac{|0 + h| - |0|}{h} = \frac{|h|}{h}$。
+當 $h > 0$ 時它等於 $+1$，當 $h < 0$ 時它等於 $-1$。$h$ 由兩邊接近 0 時趨向不同的數，所以極限不存在。
+
+\begin{keyidea}[可微的直覺]
+  一個函數在某點可微，粗略地說就是：\textbf{把圖放大再放大，它在那一點附近看起來越來越像一條（非垂直的）直線。}
+  尖角無論怎樣放大都仍然是尖角；斷開的地方放大後仍然斷開。
+\end{keyidea}
+
+這個「放大後像直線」的想法非常重要，圖 \ref{fig:ch4-zoom} 用 $\sin x$ 示範。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=z1, width=5.4cm, height=5cm,
+    xmin=-3.2, xmax=3.2, ymin=-1.3, ymax=1.3,
+    title={\small ① 視窗寬 6}, tick label style={font=\tiny}, clip=true]
+  \addplot[qmblue, very thick, domain=-3.2:3.2, samples=100] {sin(deg(x))};
+  \addplot[qmred, thin, dashed, domain=-3.2:3.2] {0.5403*(x-1)+0.8415};
+  \draw[qmorange, thick] (axis cs:0.7,0.55) rectangle (axis cs:1.3,1.13);
+\end{axis}
+\begin{axis}[
+    name=z2, at={(z1.east)}, anchor=west, xshift=0.8cm,
+    width=5.4cm, height=5cm,
+    xmin=0.7, xmax=1.3, ymin=0.55, ymax=1.13,
+    title={\small ② 放大 10 倍}, tick label style={font=\tiny}, clip=true]
+  \addplot[qmblue, very thick, domain=0.7:1.3, samples=100] {sin(deg(x))};
+  \addplot[qmred, thin, dashed, domain=0.7:1.3] {0.5403*(x-1)+0.8415};
+  \draw[qmorange, thick] (axis cs:0.97,0.812) rectangle (axis cs:1.03,0.871);
+\end{axis}
+\begin{axis}[
+    name=z3, at={(z2.east)}, anchor=west, xshift=0.8cm,
+    width=5.4cm, height=5cm,
+    xmin=0.97, xmax=1.03, ymin=0.812, ymax=0.871,
+    title={\small ③ 再放大 10 倍}, tick label style={font=\tiny},
+    xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+    yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2}, clip=true]
+  \addplot[qmblue, very thick, domain=0.97:1.03, samples=50] {sin(deg(x))};
+\end{axis}
+\end{tikzpicture}
+\caption{把 $y = \sin x$ 在 $x = 1$ 附近一再放大。① 原圖明顯是彎的，紅色虛線是 $x = 1$ 處的切線；
+② 放大 10 倍（橙框內），曲線和切線已經很接近；③ 再放大 10 倍，曲線幾乎就是一條直線，
+而這條「直線」的斜率正是導數 $\cos 1 \approx 0.540$。\textbf{可微＝局部看起來像直線}；
+導數就是這條局部直線的斜率。}
+\label{fig:ch4-zoom}
+\end{figure}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}圖 \ref{fig:ch4-zoom} 顯示了微積分最深刻的思想：\textbf{光滑的東西，在足夠小的尺度下都是直的。}
+地球是圓的，但你家附近的街道看起來是平的；一條彎曲的公路，每一小段都可以當成直路。
+物理學家不斷使用這個思想：複雜的運動在極短時間內可以當成等速運動；
+複雜的力在很小的位移內可以當成常數。整個微積分，就是「把彎的東西切成很多小段、每段當作直的」的藝術。
+
+\medskip
+\textbf{接近這個理想的例子：}行星軌道、鐘擺的擺動、溫度隨時間的變化——都是光滑的，處處可微。
+
+\textbf{違反這個理想的例子：}撞球碰撞瞬間速度方向突然改變（在理想化模型中，速度對時間的圖有「跳躍」）；
+股票價格曲線放大後仍然是鋸齒狀的；海岸線放大後仍然彎彎曲曲（這類曲線稱為\textbf{碎形}）。
+物理學家處理碰撞時，常常把它看成「非常短但仍然光滑」的過程，以便繼續使用導數。
+
+\textbf{科技應用：}電腦繪圖和動畫用許多小直線段（或小三角形）來近似彎曲的表面；
+遊戲的物理引擎每一幀（約 $\frac{1}{60}$ 秒）把物體當成直線運動，再更新速度。
+\end{physmeaning}
+
+\begin{simplebox}
+  導數就是問：「在這一點，曲線有多斜？」
+  做法是先取旁邊一點，算兩點連線的斜率，然後把旁邊那一點不斷拉近。
+  如果不管從左邊還是右邊拉近，斜率都趨向同一個數，那個數就是導數。
+  如果曲線在那裡有尖角或斷開，就沒有導數。
+\end{simplebox}
+
+\begin{think}[常見誤解：「函數連續就一定可微。」]
+  不對。$|x|$ 在 $x = 0$ 處是連續的（沒有斷開，一筆畫得出來），但有尖角，所以不可微。
+  反過來則成立：\textbf{可微一定連續}。因為如果函數斷開，差商的分子不趨向零而分母趨向零，差商會爆掉。
+\end{think}
+
+\begin{think}[常見誤解：「$f'(x)$ 是 $f$ 乘以某個東西。」]
+  $f'$ 的撇號不是乘法，而是「取導數」這個動作的記號。$f'(x)$ 是一個全新的函數，
+  它在每一點的值等於 $f$ 在該點的切線斜率。$f$ 很大時 $f'$ 可以很小（例如山頂），$f$ 是零時 $f'$ 可以很大。
+\end{think}
+
+\begin{example}[切線方程]
+  求曲線 $y = x^2$ 在點 $(3, 9)$ 的切線方程。
+\end{example}
+\begin{solution}
+  切線是一條直線，需要一點和斜率。點是 $(3, 9)$；斜率是導數 $f'(3) = 2 \times 3 = 6$。
+  由直線的點斜式（經過點 $(x_0, y_0)$、斜率為 $m$ 的直線是 $y - y_0 = m\,(x - x_0)$）：
+  \[
+    y - 9 = 6\,(x - 3) \quad\Longrightarrow\quad y = 6x - 9.
+  \]
+  檢查：$x = 3.1$ 時切線給出 $9.6$，真值 $3.1^2 = 9.61$，只差 $0.01$——切線很接近曲線。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{位置、速度、加速度}
+\label{sec:ch4-kinematics}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節定義了導數，並看到它可以描述任何「變化率」。在物理裡，最重要、最先遇到的變化率是關於\textbf{運動}的。
+  第 4 章 \S4.11 已經說明「速度是位置的導數」，並預告了加速度；這一節把兩者都正式定義，並學會讀三種運動圖：
+  位置怎樣隨時間改變？改變的快慢本身又怎樣改變？這一節回答：
+  \textbf{怎樣用導數精確地定義速度和加速度？怎樣從一張運動圖讀出這些資訊？}
+\end{bridge}
+
+\subsection{動機：描述運動需要幾個量？}
+
+要完整描述一部車沿直路的運動，我們至少要知道三件事：
+\begin{itemize}
+  \item 它\textbf{在哪裡}？——位置 $x$；
+  \item 它\textbf{移動得多快、往哪個方向}？——速度 $v$；
+  \item 它的速度\textbf{正在變快還是變慢}？——加速度 $a$。
+\end{itemize}
+第一個是直接量得到的；後兩個都是「變化率」，正是導數的用武之地。
+（本節只討論沿一條直線的運動，所以位置、速度、加速度都用一個帶正負號的數表示；
+用第 3 章的向量可以把它們推廣到二維和三維，那時每個分量分別微分即可。）
+
+\subsection{定義}
+
+\begin{definition}[速度與加速度]
+  設物體沿直線運動，它在時刻 $t$ 的位置是 $x(t)$。它的\kw{速度}{velocity}和\kw{加速度}{acceleration}是
+  \begin{align}
+    v(t) &= \frac{\dd x}{\dd t} = \dot{x}(t) \label{eq:ch4-velocity}\\
+    a(t) &= \frac{\dd v}{\dd t} = \frac{\dd^2 x}{\dd t^2} = \ddot{x}(t) \label{eq:ch4-acceleration}
+  \end{align}
+\end{definition}
+
+\begin{symlist}
+  x(t) & 位置：物體相對某個選定原點的座標，單位 m。可正可負（在原點哪一邊）。 \\
+  t & 時間，單位 s。 \\
+  v(t) & 速度：位置對時間的導數，單位 $\si{\metre\per\second}$。正號表示向 $+x$ 方向移動，負號表示向 $-x$ 方向移動。 \\
+  a(t) & 加速度：速度對時間的導數，單位 $\si{\metre\per\second\squared}$（每秒速度改變多少 $\si{\metre\per\second}$）。 \\
+  \frac{\dd^2 x}{\dd t^2} & 讀作「$x$ 對 $t$ 的二階導數」：對 $x$ 微分兩次。\S\ref{sec:ch4-higher} 會解釋這個寫法中「2」的位置。 \\
+  \dot{x},\ \ddot{x} & 牛頓符號：一點表示對時間微分一次，兩點表示兩次（表 \ref{tab:ch4-notation}）。
+\end{symlist}
+
+\conceptcard{速度}{velocity}
+{位置對時間的瞬時變化率，$v = \frac{\dd x}{\dd t}$。它有正負號（方向）。它的大小 $|v|$ 稱為\kw{速率}{speed}。}
+{步行約 $1.4\ \si{\metre\per\second}$；港鐵列車最高約 $20$--$30\ \si{\metre\per\second}$；
+ 客機巡航約 $250\ \si{\metre\per\second}$；地球繞太陽約 $3.0 \times 10^{4}\ \si{\metre\per\second}$。}
+{導航、交通管理、運動科學、天氣預報（風速）、醫學（血流速度的超聲波量度）。}
+{速度像\textbf{銀行戶口每天的收支}：戶口餘額是「位置」，每天存入（正）或提取（負）的金額是「速度」。
+ 餘額高不代表收入多——一個很有錢的人今天可能在大量花錢（速度為負）。}
+
+\conceptcard{加速度}{acceleration}
+{速度對時間的瞬時變化率，$a = \frac{\dd v}{\dd t}$。它告訴我們速度正在怎樣改變。}
+{自由落體 $9.8\ \si{\metre\per\second\squared}$；港鐵列車起步約 $1\ \si{\metre\per\second\squared}$；
+ 跑車由靜止到 $100\ \si{\kilo\metre\per\hour}$ 用 3 秒，平均加速度約 $9.3\ \si{\metre\per\second\squared}$。}
+{牛頓第二定律 $F = ma$ 把力和加速度連起來——量度加速度就等於量度力；
+ 手機內的\textbf{加速度計}偵測手機的傾斜和晃動，用於計步和自動旋轉螢幕；汽車的安全氣囊在偵測到巨大的減速時彈出。}
+{加速度像\textbf{收支的變化}：「今個月比上個月多花了 1000 元」。
+ 位置、速度、加速度的關係，就像「餘額」、「每月收支」、「收支的變化趨勢」。}
+
+\begin{keyidea}[導數鏈]
+  \[
+    \text{位置 } x(t)
+    \ \xrightarrow{\ \text{微分}\ }\
+    \text{速度 } v(t)
+    \ \xrightarrow{\ \text{微分}\ }\
+    \text{加速度 } a(t)
+  \]
+  每往右一步，就是「對時間取一次導數」；單位就多除一次秒。
+  反方向（由加速度求速度、由速度求位置）要用\textbf{積分}：第 7 章「積分入門」會從零介紹，第 8 章再深入。
+\end{keyidea}
+
+\subsection{例子：自由落體與上拋}
+
+回到蘋果：$x(t) = 4.9\,t^2$。用上一節的結果（$t^2$ 的導數是 $2t$，常數倍可以提出來，下一節會證明）：
+\[
+  v(t) = \frac{\dd}{\dd t}\bigl(4.9\,t^2\bigr) = 9.8\,t, \qquad
+  a(t) = \frac{\dd}{\dd t}\bigl(9.8\,t\bigr) = 9.8.
+\]
+速度每秒增加 $9.8\ \si{\metre\per\second}$，加速度是常數 $9.8\ \si{\metre\per\second\squared}$——
+這就是\textbf{重力加速度} $g$。在 $t = 1$ 時 $v = 9.8\ \si{\metre\per\second}$，和 \S\ref{sec:ch4-rate} 用極限算出的一樣。
+
+更一般地，一個物體以固定的加速度 $a$ 運動，初位置 $x_0$、初速度 $v_0$，它的位置是
+\begin{equation}
+  x(t) = x_0 + v_0\,t + \frac{1}{2}\,a\,t^2
+  \label{eq:ch4-const-acc}
+\end{equation}
+
+\begin{symlist}
+  x_0 & 初位置：$t = 0$ 時的位置，單位 m。是一個由情況決定的常數。 \\
+  v_0 & 初速度：$t = 0$ 時的速度，單位 $\si{\metre\per\second}$。 \\
+  a & 固定的加速度，單位 $\si{\metre\per\second\squared}$。 \\
+  \frac{1}{2} & 純數字。下面微分時會看到，它是為了讓 $x$ 的二階導數恰好等於 $a$。
+\end{symlist}
+
+逐項微分（常數的導數是 0，$t$ 的導數是 1，$t^2$ 的導數是 $2t$）：
+\[
+  v(t) = 0 + v_0 + \frac{1}{2}\,a \cdot 2t = v_0 + a\,t, \qquad a(t) = 0 + a = a.
+\]
+所以式 \eqref{eq:ch4-const-acc} 確實描述「加速度固定為 $a$」的運動，而且 $t = 0$ 時的速度確實是 $v_0$。
+你在高中背過的等加速度公式，原來只是一次微分。
+
+\begin{example}[上拋的球]
+  在地面把一個球以 $20\ \si{\metre\per\second}$ 垂直向上拋出。取向上為正，$g = 9.8\ \si{\metre\per\second\squared}$。
+  (a) 寫出高度 $y(t)$、速度 $v(t)$ 和加速度 $a(t)$；
+  (b) 在 $t = 1\ \mathrm{s}$、$2.04\ \mathrm{s}$、$3\ \mathrm{s}$ 時，球向上還是向下運動？
+\end{example}
+\begin{solution}
+  (a) 重力向下，所以加速度是 $a = -9.8\ \si{\metre\per\second\squared}$（向上為正，向下就是負）。
+  由式 \eqref{eq:ch4-const-acc}，取 $x_0 = 0$、$v_0 = 20$：
+  \[
+    y(t) = 20\,t - 4.9\,t^2, \qquad v(t) = \frac{\dd y}{\dd t} = 20 - 9.8\,t, \qquad a(t) = \frac{\dd v}{\dd t} = -9.8.
+  \]
+  (b) 看 $v$ 的\textbf{正負號}：
+  \begin{itemize}
+    \item $t = 1$：$v = 20 - 9.8 = 10.2 > 0$，向上；
+    \item $t = 2.04$：$v = 20 - 9.8 \times 2.04 \approx 0$，瞬間靜止——這是最高點（\S\ref{sec:ch4-extrema} 會再算）；
+    \item $t = 3$：$v = 20 - 29.4 = -9.4 < 0$，向下。
+  \end{itemize}
+  注意加速度\textbf{自始至終}都是 $-9.8$，包括在最高點。在最高點速度是零，但速度\textbf{正在改變}（由正變負），
+  所以加速度不是零。
+\end{solution}
+
+\subsection{讀運動圖}
+
+物理學家經常用三張上下對齊的圖描述運動：$x$--$t$ 圖、$v$--$t$ 圖、$a$--$t$ 圖。
+圖 \ref{fig:ch4-xva} 是一列列車由一站開到下一站的簡化模型：
+先以 $1\ \si{\metre\per\second\squared}$ 加速 20 秒，然後以 $20\ \si{\metre\per\second}$ 等速行駛 40 秒，
+最後以 $1\ \si{\metre\per\second\squared}$ 減速 20 秒停下。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=px, width=12cm, height=5.2cm,
+    ylabel={$x$（m）}, xmin=0, xmax=80, ymin=0, ymax=1350,
+    xticklabels={}, grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmblue, very thick, domain=0:20, samples=40] {0.5*x^2};
+  \addplot[qmblue, very thick, domain=20:60, samples=2] {200+20*(x-20)};
+  \addplot[qmblue, very thick, domain=60:80, samples=40] {1000+20*(x-60)-0.5*(x-60)^2};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:3,450) {① 向上彎：越來越陡};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north west] at (axis cs:35,480) {② 直線：斜率固定＝速度 20};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east] at (axis cs:77,850) {③ 向下彎：越來越平};
+\end{axis}
+\begin{axis}[
+    name=pv, at={(px.south)}, anchor=north, yshift=-0.3cm,
+    width=12cm, height=4.6cm,
+    ylabel={$v$（$\si{\metre\per\second}$）}, xmin=0, xmax=80, ymin=-2, ymax=26,
+    xticklabels={}, grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmteal, very thick] coordinates {(0,0) (20,20) (60,20) (80,0)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north west] at (axis cs:9,8) {④ 斜率 $+1$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south] at (axis cs:40,20.5) {⑤ 水平：速度不變};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north east] at (axis cs:70,8) {⑥ 斜率 $-1$};
+\end{axis}
+\begin{axis}[
+    name=pa, at={(pv.south)}, anchor=north, yshift=-0.3cm,
+    width=12cm, height=4.2cm,
+    xlabel={時間 $t$（s）}, ylabel={$a$（$\si{\metre\per\second\squared}$）}, xmin=0, xmax=80, ymin=-1.6, ymax=1.6,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmorange, very thick] coordinates {(0,1) (20,1)};
+  \addplot[qmorange, very thick] coordinates {(20,0) (60,0)};
+  \addplot[qmorange, very thick] coordinates {(60,-1) (80,-1)};
+  \addplot[qmorange, thin, dashed] coordinates {(20,1) (20,0)};
+  \addplot[qmorange, thin, dashed] coordinates {(60,0) (60,-1)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north] at (axis cs:40,-0.2) {⑦ 等速時 $a = 0$};
+\end{axis}
+\end{tikzpicture}
+\caption{列車由一站到下一站的 $x$--$t$、$v$--$t$、$a$--$t$ 圖（上中下三圖時間軸對齊）。
+上圖每一點的\textbf{斜率}是中圖在同一時刻的\textbf{值}；中圖每一點的斜率是下圖的值。
+① 加速階段，$x$--$t$ 曲線越來越陡；② 等速階段是直線，斜率 20 就是中圖 ⑤ 的高度；
+③ 減速階段曲線越來越平，到 $t = 80$ 時切線水平（停下）；④⑥ 中圖的斜率 $\pm 1$ 就是下圖的 $\pm 1$；
+⑦ 速度不變時，加速度是零。}
+\label{fig:ch4-xva}
+\end{figure}
+
+\begin{keyidea}[讀運動圖的四條規則]
+  \begin{enumerate}
+    \item $x$--$t$ 圖的\textbf{斜率}＝速度。斜率為正向前走，為負向後走，為零表示（瞬間）靜止。
+    \item $x$--$t$ 圖的\textbf{彎曲方向}反映加速度：向上彎（像碗 $\cup$）表示加速度為正，向下彎（像拱 $\cap$）表示加速度為負，直線表示加速度為零。
+    \item $v$--$t$ 圖的\textbf{斜率}＝加速度。
+    \item $v$--$t$ 圖與橫軸之間的\textbf{面積}＝位移（第 7 章會說明原因，第 8 章正式證明）。例如圖 \ref{fig:ch4-xva} 中圖的梯形面積
+          $\frac{1}{2}\times(80 + 40)\times 20 = 1200$，正好是上圖的終點位置 $1200\ \mathrm{m}$。
+  \end{enumerate}
+\end{keyidea}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}牛頓力學的核心方程 $F = ma$ 說的是：力決定\textbf{加速度}，而不是速度。
+亞里士多德以為「要保持運動就要一直用力」——那等於說力決定速度；
+伽利略和牛頓發現，不受力的物體會\textbf{保持}原來的速度（慣性），力只改變速度。
+用導數的語言：力決定的是 $\frac{\dd^2 x}{\dd t^2}$。所以整個經典力學天生就是一套關於二階導數的理論（冊B），
+這也是第 12 章要學「微分方程」的原因。
+
+\medskip
+\textbf{接近理想的例子：}太空中關掉引擎的探測器，幾乎不受力，速度保持不變，$x$--$t$ 圖是直線。
+
+\textbf{看似違反、其實不然的例子：}在地上推箱子，一放手它就停下——這不是因為「沒有力就不動」，
+而是因為摩擦力給了它一個負的加速度。
+
+\textbf{科技應用：}慣性導航系統（潛艇、飛機、火箭）用加速度計量出 $a(t)$，
+再由電腦把它「反過來」算出速度和位置——不需要 GPS 也能知道自己在哪裡。
+\end{physmeaning}
+
+\begin{simplebox}
+  位置是「在哪裡」，速度是「位置變得多快」，加速度是「速度變得多快」。
+  每一個都是前一個的導數。看 $x$--$t$ 圖，斜率告訴你速度；看 $v$--$t$ 圖，斜率告訴你加速度。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解：「速度是零，加速度也一定是零。」]
+  不對。上拋的球在最高點速度是零，但加速度仍然是 $-9.8\ \si{\metre\per\second\squared}$。
+  速度是零只表示「這一瞬間沒有動」；加速度問的是「速度\textbf{正在}怎樣改變」。
+  在最高點，速度正由正數變成負數，當然在改變。
+\end{think}
+
+\begin{think}[常見誤解：「加速度是負的，就表示物體在減速。」]
+  不一定。「減速」的意思是速率（速度的大小）在變小，這要看\textbf{速度和加速度是否同號}：
+  \begin{itemize}
+    \item $v > 0$、$a < 0$：向前走但越來越慢（減速）；
+    \item $v < 0$、$a < 0$：向後走而且越來越快（加速！）——例如上拋的球在最高點之後往下掉。
+  \end{itemize}
+  規則：$v$ 和 $a$ 同號，速率增加；異號，速率減少。加速度的正負號只和你選哪個方向為正有關。
+\end{think}
+
+\begin{think}[常見誤解：「$x$--$t$ 圖就是物體運動的路徑。」]
+  不是。沿直線運動的物體，路徑只是一條直線上的一段；$x$--$t$ 圖的橫軸是\textbf{時間}，不是空間。
+  上拋的球的 $y$--$t$ 圖是一條拋物線，但球本身只是垂直上下，並沒有走拋物線。
+\end{think}
+
+\subsection{更多「對時間的導數」}
+
+位置和速度只是開始。物理中有大量的量是「某個量對時間的導數」（表 \ref{tab:ch4-rates}）。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l c l >{\raggedright\arraybackslash}p{4.8cm}@{}}
+\toprule
+變化率 & 定義 & SI 單位 & 出現在 \\
+\midrule
+速度 & $v = \frac{\dd x}{\dd t}$ & $\si{\metre\per\second}$ & 冊B 運動學 \\
+加速度 & $a = \frac{\dd v}{\dd t}$ & $\si{\metre\per\second\squared}$ & 冊B 牛頓定律 \\
+電流 & $I = \frac{\dd Q}{\dd t}$ & $\si{\coulomb\per\second} = \mathrm{A}$ & 冊D 電路：每秒流過的電荷 \\
+功率 & $P = \frac{\dd E}{\dd t}$ & $\si{\joule\per\second} = \mathrm{W}$ & 冊B 能量、冊D 電功率 \\
+力 & $F = \frac{\dd p}{\dd t}$ & $\si{\kilogram\metre\per\second\squared} = \mathrm{N}$ & 冊B：動量 $p$ 的變化率 \\
+角速度 & $\omega = \frac{\dd \theta}{\dd t}$ & $\si{\radian\per\second}$ & 冊B 轉動、振動 \\
+衰變率 & $\frac{\dd N}{\dd t}$ & $\si{\per\second}$ & 放射性衰變（第 2、12 章）：每秒原子數的改變（負數）\\
+\bottomrule
+\end{tabular}
+\caption{物理中常見的「對時間的導數」。它們的結構都一樣：「某個量」除以「秒」。}
+\label{tab:ch4-rates}
+\end{table}
+
+\begin{example}[手機充電的電流]
+  一部手機充電時，流入電池的電荷（單位庫侖 C）近似為 $Q(t) = 2.0\,t - 0.00010\,t^2$，
+  其中 $t$ 以秒計、$0 \le t \le 3600$。求 $t = 0$ 和 $t = 3600\ \mathrm{s}$ 時的充電電流。
+\end{example}
+\begin{solution}
+  電流是電荷對時間的導數：
+  \[
+    I(t) = \frac{\dd Q}{\dd t} = 2.0 - 0.00020\,t\quad(\text{單位 } \si{\coulomb\per\second} = \mathrm{A}).
+  \]
+  $t = 0$：$I = 2.0\ \mathrm{A}$；$t = 3600$：$I = 2.0 - 0.72 = 1.28\ \mathrm{A}$。
+  電流隨時間減小，這和真實的手機充電相似：電池快滿時，充電器會降低電流以保護電池。
+  （這裡的數字只是示意模型。）
+\end{solution}
+
+\begin{example}[由 $x$--$t$ 圖找速度的正負]
+  一部遙控車的位置是 $x(t) = t^3 - 6t^2 + 9t$（m，$t$ 以 s 計），$0 \le t \le 4$。
+  (a) 何時車子瞬間靜止？(b) 何時向後倒車？(c) 何時加速度為零？
+\end{example}
+\begin{solution}
+  逐項微分（$t^3$ 的導數是 $3t^2$，下一節證明）：
+  \[
+    v(t) = 3t^2 - 12t + 9 = 3(t - 1)(t - 3), \qquad a(t) = 6t - 12.
+  \]
+  (a) $v = 0$ 時 $t = 1\ \mathrm{s}$ 或 $t = 3\ \mathrm{s}$。
+
+  (b) $v < 0$ 需要 $(t-1)$ 和 $(t-3)$ 異號，即 $1 < t < 3$：這兩秒內車子倒後。
+  檢查：$x(1) = 4$，$x(3) = 0$，車子確實由 $4\ \mathrm{m}$ 倒回原點。
+
+  (c) $a = 0$ 時 $t = 2\ \mathrm{s}$。此時 $v(2) = -3\ \si{\metre\per\second}$，是倒車最快的一刻：
+  在這之前倒車越來越快（$v < 0$、$a < 0$），之後越來越慢（$v < 0$、$a > 0$）。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{微分規則}
+\label{sec:ch4-rules}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節已經多次「借用」了一些規則：$t^3$ 的導數是 $3t^2$、常數倍可以提出來、每一項可以分開微分。
+  這些規則第 4 章 \S4.10 已經由例子\textbf{歸納}出來，但還沒有證明，也還沒有處理乘積、商和「函數套函數」。
+  而 \S\ref{sec:ch4-definition} 用定義計算 $\frac{1}{x}$ 和 $\sqrt{x}$ 的導數時，每次都要花好幾行做代數。
+  如果要微分 $(3x^2 + 1)^{5}$ 或 $\frac{x}{1 + x^2}$，用定義會非常痛苦。這一節回答：
+  \textbf{有沒有一套規則，讓我們把複雜的函數拆成簡單的零件，零件的導數再組合起來？}
+\end{bridge}
+
+\subsection{思路：把函數拆成零件}
+
+任何我們會遇到的函數，都是由少數幾種「零件」（$x^n$、$\sin x$、$\ee^x$、$\ln x$……）
+用四種方法組合而成的：\textbf{相加}、\textbf{乘常數}、\textbf{相乘（相除）}、\textbf{代入}（一個函數放進另一個函數裡）。
+只要知道 (1) 每種零件的導數，(2) 每種組合方法對導數的影響，就能微分任何函數。
+本節處理 (2) 和冪函數這種零件；三角、指數、對數零件留到下一節。
+
+\subsection{規則一：常數、常數倍、和}
+
+\begin{keyidea}[線性規則]
+  設 $c$ 是常數，$f$、$g$ 是可微函數。則
+  \begin{align}
+    \frac{\dd}{\dd x}\, c &= 0 \label{eq:ch4-rule-const}\\
+    \frac{\dd}{\dd x}\bigl[c\,f(x)\bigr] &= c\,f'(x) \label{eq:ch4-rule-cmult}\\
+    \frac{\dd}{\dd x}\bigl[f(x) + g(x)\bigr] &= f'(x) + g'(x) \label{eq:ch4-rule-sum}
+  \end{align}
+\end{keyidea}
+
+\begin{symlist}
+  c & 常數：不隨 $x$ 改變的數，例如 $4.9$、$g$、$\pi$。 \\
+  f,\ g & 兩個可微的函數；$f'$、$g'$ 是它們的導數。 \\
+  \frac{\dd}{\dd x}\bigl[\ \cdots\ \bigr] & 「對方括號裡的整個式子，關於 $x$ 取導數」。
+\end{symlist}
+
+\textbf{為什麼？}
+\begin{itemize}
+  \item 常數的圖是水平線，斜率處處是 0。（差商 $\frac{c - c}{h} = 0$。）
+  \item $c\,f$ 的圖是把 $f$ 的圖垂直拉長 $c$ 倍；每一條割線的「上升」都變成 $c$ 倍，「前進」不變，所以斜率變成 $c$ 倍。
+  \item $f + g$ 的差商是 $\frac{[f(x+h) + g(x+h)] - [f(x) + g(x)]}{h} = \frac{f(x+h) - f(x)}{h} + \frac{g(x+h) - g(x)}{h}$，
+        兩項分別趨向 $f'$ 和 $g'$。
+\end{itemize}
+直覺上：兩個量相加，它們的變化率也相加。你的存款＝工資收入＋投資收入，存款增加的速度＝工資增加的速度＋投資增加的速度。
+
+\subsection{規則二：冪法則}
+
+\begin{keyidea}[冪法則]
+  對任何實數 $n$（在 $x^n$ 有定義的地方），
+  \begin{equation}
+    \frac{\dd}{\dd x}\, x^{n} = n\,x^{n-1}
+    \label{eq:ch4-power-rule}
+  \end{equation}
+  口訣：\textbf{次方放到前面，次方減一。}
+\end{keyidea}
+
+\begin{symlist}
+  x^{n} & $x$ 的 $n$ 次方。$n$ 可以是正整數（$x^3$）、負數（$x^{-1} = \frac{1}{x}$）、分數（$x^{\frac{1}{2}} = \sqrt{x}$）。 \\
+  n & 次方，是常數。 \\
+  n\,x^{n-1} & 導數：係數是原來的次方 $n$，新的次方是 $n - 1$。
+\end{symlist}
+
+第 4 章 \S4.10 由例子發現了這條規則；我們也已經用定義驗證了幾個特例：
+$n = 2$：$2x$ \ensuremath{\checkmark}；$n = -1$：$(-1)x^{-2} = -\frac{1}{x^2}$ \ensuremath{\checkmark}；$n = \frac{1}{2}$：$\frac{1}{2}x^{-\frac{1}{2}} = \frac{1}{2\sqrt{x}}$ \ensuremath{\checkmark}。
+
+\textbf{證明（$n$ 為正整數）。}我們需要展開 $(x + h)^n$。由二項式定理（高中學過；第 6 章會再詳細介紹）：
+\[
+  (x + h)^{n} = x^{n} + n\,x^{n-1}h + \frac{n(n-1)}{2}\,x^{n-2}h^{2} + \cdots + h^{n}.
+\]
+我們其實只需要知道前兩項：第一項是 $x^n$，第二項是 $n\,x^{n-1}h$，其餘每一項都至少含有 $h^2$。
+（為什麼第二項的係數是 $n$？因為 $(x+h)^n$ 是 $n$ 個 $(x + h)$ 相乘，要得到「剛好一個 $h$」，
+可以從 $n$ 個括號中任選一個取 $h$、其餘取 $x$，共有 $n$ 種選法。）所以
+\[
+  \frac{(x+h)^n - x^n}{h} = \frac{n\,x^{n-1}h + (\text{含 } h^2 \text{ 或更高次的項})}{h}
+  = n\,x^{n-1} + (\text{含 } h \text{ 或更高次的項}).
+\]
+取極限 $h \to 0$，後面的項全部消失，剩下 $n\,x^{n-1}$。證畢。
+
+負整數和分數次方的證明，在 \S\ref{sec:ch4-leibniz} 用隱函數微分補上；任意實數次方的證明要用到下一節的 $\ln x$。
+
+\begin{example}[冪法則練習]
+  求下列函數的導數：(a) $x^{5}$；(b) $\frac{1}{x^{3}}$；(c) $\sqrt[3]{x^{2}}$；(d) $3x^{4} - 2x + 7$。
+\end{example}
+\begin{solution}
+  關鍵是\textbf{先改寫成 $x^n$ 的形式}。
+  (a) $5x^{4}$。
+  (b) $\frac{1}{x^3} = x^{-3}$，導數 $-3x^{-4} = -\frac{3}{x^{4}}$。
+  (c) $\sqrt[3]{x^2} = x^{\frac{2}{3}}$，導數 $\frac{2}{3}x^{-\frac{1}{3}} = \frac{2}{3\sqrt[3]{x}}$。
+  (d) 用線性規則逐項微分：$3 \times 4x^{3} - 2 \times 1 + 0 = 12x^{3} - 2$。
+\end{solution}
+
+\subsection{規則三：乘積法則}
+
+兩個函數相乘，它們的乘積的導數是什麼？一個很自然的猜測是「導數相乘」，即 $(fg)' = f'g'$。
+試一試：$f = x$，$g = x$，$fg = x^2$，導數是 $2x$；但 $f'g' = 1 \times 1 = 1$。\textbf{猜錯了。}
+
+\begin{keyidea}[乘積法則]
+  \begin{equation}
+    \frac{\dd}{\dd x}\bigl[f(x)\,g(x)\bigr] = f'(x)\,g(x) + f(x)\,g'(x)
+    \label{eq:ch4-product-rule}
+  \end{equation}
+  口訣：\textbf{輪流微分}——第一個微分、第二個不動，加上第一個不動、第二個微分。
+\end{keyidea}
+
+\begin{symlist}
+  f(x)\,g(x) & 兩個函數的乘積，例如長方形的面積＝長 × 寬。 \\
+  f'(x)\,g(x) & 只有 $f$ 改變所造成的變化率。 \\
+  f(x)\,g'(x) & 只有 $g$ 改變所造成的變化率。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \fill[qmblue!12] (0,0) rectangle (6,3.5);
+  \fill[qmorange!30] (6,0) rectangle (7.2,3.5);
+  \fill[qmteal!30] (0,3.5) rectangle (6,4.3);
+  \fill[qmred!40] (6,3.5) rectangle (7.2,4.3);
+  \draw[thick] (0,0) rectangle (7.2,4.3);
+  \draw[thick] (6,0) -- (6,4.3);
+  \draw[thick] (0,3.5) -- (7.2,3.5);
+  \node[font=\small, align=center] at (3,1.75) {① 原本的面積\\$f\,g$};
+  \node[font=\small, align=center] at (6.6,1.75) {②\\$\Delta f\cdot g$};
+  \node[font=\small] at (3,3.9) {③ $f\cdot\Delta g$};
+  \node[font=\scriptsize] at (6.6,3.9) {④};
+  \draw[<->, qmgray] (0,-0.35) -- node[below, font=\small, text=black] {$f$} (6,-0.35);
+  \draw[<->, qmgray] (6,-0.35) -- node[below, font=\small, text=black] {$\Delta f$} (7.2,-0.35);
+  \draw[<->, qmgray] (-0.35,0) -- node[left, font=\small, text=black] {$g$} (-0.35,3.5);
+  \draw[<->, qmgray] (-0.35,3.5) -- node[left, font=\small, text=black] {$\Delta g$} (-0.35,4.3);
+  \node[font=\small, anchor=west, align=left, text width=5.4cm] at (8.0,2.9)
+    {④ 右上角的小方塊 $\Delta f\cdot\Delta g$：兩個「小量」相乘，是「小量的平方」，除以 $\Delta x$ 後仍然趨向零。};
+  \node[font=\small, anchor=west, align=left, text width=5.4cm] at (8.0,1.0)
+    {面積增加 $\Delta(fg) = \Delta f\cdot g + f\cdot\Delta g + \Delta f\cdot\Delta g$};
+\end{tikzpicture}
+\caption{乘積法則的幾何證明。長方形的長是 $f$、寬是 $g$，面積是 $fg$（①）。當 $x$ 增加一點點，
+長增加 $\Delta f$、寬增加 $\Delta g$，面積增加三塊：② 右邊的長條 $\Delta f \cdot g$；③ 上面的長條 $f \cdot \Delta g$；
+④ 右上角的小方塊 $\Delta f \cdot \Delta g$。取極限時 ④ 比 ②③ 小得多，可以忽略，於是剩下 $f'g + fg'$。}
+\label{fig:ch4-product}
+\end{figure}
+
+\textbf{證明。}圖 \ref{fig:ch4-product} 已經給出全部想法，這裡用代數寫一次。
+設 $x$ 增加 $h$，$f$ 和 $g$ 分別增加 $\Delta f = f(x+h) - f(x)$ 和 $\Delta g = g(x+h) - g(x)$。則
+\[
+  f(x+h)\,g(x+h) - f(x)\,g(x) = (f + \Delta f)(g + \Delta g) - fg = \Delta f\cdot g + f\cdot\Delta g + \Delta f\cdot\Delta g.
+\]
+兩邊除以 $h$：
+\[
+  \frac{\Delta(fg)}{h} = \frac{\Delta f}{h}\,g + f\,\frac{\Delta g}{h} + \frac{\Delta f}{h}\cdot\Delta g.
+\]
+取 $h \to 0$：$\frac{\Delta f}{h} \to f'$，$\frac{\Delta g}{h} \to g'$，而最後一項中 $\frac{\Delta f}{h} \to f'$（一個有限的數）
+乘上 $\Delta g \to 0$，整項趨向零。所以 $(fg)' = f'g + fg'$。
+
+\begin{example}[乘積法則]
+  求 $y = x^{2}\,(3x + 1)$ 的導數，並用「先展開再微分」檢查。
+\end{example}
+\begin{solution}
+  設 $f = x^2$、$g = 3x + 1$，則 $f' = 2x$、$g' = 3$：
+  \[
+    y' = 2x\,(3x + 1) + x^{2} \cdot 3 = 6x^{2} + 2x + 3x^{2} = 9x^{2} + 2x.
+  \]
+  檢查：$y = 3x^{3} + x^{2}$，直接微分得 $9x^{2} + 2x$ \ensuremath{\checkmark}。
+\end{solution}
+
+\begin{example}[物理：變化中的長方形電阻片]
+  一塊長方形金屬片受熱膨脹。某一刻它的長 $L = 0.200\ \mathrm{m}$、寬 $W = 0.100\ \mathrm{m}$，
+  長每秒增加 $2.0 \times 10^{-5}\ \mathrm{m}$，寬每秒增加 $1.0 \times 10^{-5}\ \mathrm{m}$。面積每秒增加多少？
+\end{example}
+\begin{solution}
+  面積 $A = LW$，由乘積法則（對時間 $t$ 微分）：
+  \[
+    \frac{\dd A}{\dd t} = \frac{\dd L}{\dd t}\,W + L\,\frac{\dd W}{\dd t}
+    = (2.0 \times 10^{-5})(0.100) + (0.200)(1.0 \times 10^{-5})
+    = 4.0 \times 10^{-6}\ \si{\metre\squared\per\second}.
+  \]
+  兩項剛好相等：長變化較快但乘上較短的寬，寬變化較慢但乘上較長的長。
+\end{solution}
+
+\subsection{規則四：連鎖律}
+
+物理中最常見的組合方式是\textbf{代入}：例如振動 $x = A\sin(\omega t)$ 中，
+時間 $t$ 先乘以 $\omega$ 變成角度 $\omega t$，角度再放進 $\sin$ 裡。
+這種「一個函數放進另一個函數」稱為\kw{合成函數}{composite function}，寫作 $y = f(g(x))$。
+
+\begin{mathnote}[合成函數]
+  $y = f(g(x))$ 的意思是：先把 $x$ 送進機器 $g$，得到 $u = g(x)$；再把 $u$ 送進機器 $f$，得到 $y = f(u)$。
+  例如 $y = (3x + 1)^{5}$：內層 $u = 3x + 1$，外層 $y = u^{5}$。
+  $u$ 稱為\textbf{中間變數}。
+\end{mathnote}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 三個齒輪
+  \foreach \cx/\r/\n/\c/\lab in {0/0.9/10/qmblue/x, 3.2/1.5/16/qmteal/u, 7.2/1.2/13/qmorange/y} {
+    \fill[\c!15] (\cx,0) circle (\r);
+    \draw[\c, thick] (\cx,0) circle (\r);
+    \foreach \k in {1,...,\n} {
+      \draw[\c, thick] ({\cx + \r*cos(360*\k/\n)},{\r*sin(360*\k/\n)}) -- ({\cx + (\r+0.18)*cos(360*\k/\n)},{(\r+0.18)*sin(360*\k/\n)});
+    }
+    \fill[\c] (\cx,0) circle (0.08);
+    \node[font=\large, text=\c!70!black] at (\cx,-0.45) {$\lab$};
+  }
+  \draw[->, thick, qmgray] (0.6,1.35) arc (60:120:0.6) ;
+  \node[font=\small, align=center] at (3.6,-2.3) {① 轉 $x$ 一格，$u$ 轉 $\frac{\dd u}{\dd x}$ 格};
+  \node[font=\small, align=center] at (3.6,-3.1) {② 轉 $u$ 一格，$y$ 轉 $\frac{\dd y}{\dd u}$ 格};
+  \node[font=\small, align=center, text=qmred] at (3.6,-3.9) {③ 轉 $x$ 一格，$y$ 轉 $\frac{\dd y}{\dd u}\times\frac{\dd u}{\dd x}$ 格};
+\end{tikzpicture}
+\caption{連鎖律的齒輪比喻。三個齒輪依次咬合：$x$ 帶動 $u$，$u$ 帶動 $y$。
+① 第一對齒輪的「傳動比」是 $\frac{\dd u}{\dd x}$；② 第二對的傳動比是 $\frac{\dd y}{\dd u}$；
+③ 整組的傳動比是兩個傳動比\textbf{相乘}。例如 $x$ 轉一格使 $u$ 轉 3 格，$u$ 轉一格使 $y$ 轉 2 格，
+則 $x$ 轉一格使 $y$ 轉 $3 \times 2 = 6$ 格。}
+\label{fig:ch4-chain}
+\end{figure}
+
+\begin{keyidea}[連鎖律]
+  若 $y = f(u)$ 而 $u = g(x)$，則
+  \begin{equation}
+    \frac{\dd y}{\dd x} = \frac{\dd y}{\dd u}\cdot\frac{\dd u}{\dd x}
+    \qquad\text{或寫成}\qquad
+    \frac{\dd}{\dd x} f\bigl(g(x)\bigr) = f'\bigl(g(x)\bigr)\cdot g'(x)
+    \label{eq:ch4-chain-rule}
+  \end{equation}
+  口訣：\textbf{外層微分（裡面原封不動），再乘上內層的導數。}
+\end{keyidea}
+
+\begin{symlist}
+  u = g(x) & 內層函數；$u$ 是中間變數。 \\
+  y = f(u) & 外層函數。 \\
+  \frac{\dd y}{\dd u} = f'(u) & 外層對中間變數的變化率；計算後要把 $u$ 換回 $g(x)$。 \\
+  \frac{\dd u}{\dd x} = g'(x) & 內層對 $x$ 的變化率。 \\
+  \frac{\dd y}{\dd x} & 最終要求的：$y$ 對 $x$ 的變化率。
+\end{symlist}
+
+在萊布尼茲符號下，連鎖律看起來就像「$\dd u$ 約掉了」。這不是巧合，而是這套符號設計得好的原因
+（\S\ref{sec:ch4-leibniz} 會詳細討論它什麼時候可以、什麼時候不可以當分數用）。
+
+\textbf{證明的想法。}當 $x$ 增加 $\Delta x$，$u$ 增加 $\Delta u$，$y$ 增加 $\Delta y$。只要 $\Delta u \neq 0$，
+\[
+  \frac{\Delta y}{\Delta x} = \frac{\Delta y}{\Delta u}\cdot\frac{\Delta u}{\Delta x}.
+\]
+這只是普通的分數乘法（$\Delta u$ 真的約掉了）。取極限 $\Delta x \to 0$：此時 $\Delta u \to 0$（因為 $g$ 連續），
+所以 $\frac{\Delta y}{\Delta u} \to \frac{\dd y}{\dd u}$，$\frac{\Delta u}{\Delta x} \to \frac{\dd u}{\dd x}$。
+（嚴格的證明還要處理 $\Delta u$ 恰好等於 0 的情況，那只是技術細節，結論不變。）
+
+\conceptcard{連鎖律}{chain rule}
+{合成函數的導數等於各層導數的乘積：$\frac{\dd y}{\dd x} = \frac{\dd y}{\dd u}\cdot\frac{\dd u}{\dd x}$。}
+{$y = (3x + 1)^{5}$：外層 $u^{5}$ 的導數 $5u^{4}$，內層 $3x + 1$ 的導數 3，所以 $y' = 15\,(3x+1)^{4}$。}
+{物理中無處不在：振動 $\sin(\omega t)$ 的導數要乘上 $\omega$；
+ 由「高度隨時間」和「氣溫隨高度」求「登山者感受到的氣溫隨時間的變化」；
+ 任何「換變數」的計算（例如把時間的變化率換成距離的變化率）。}
+{連鎖律像\textbf{匯率換算}：1 美元換 7.8 港元，1 港元換 20 日圓（假設），
+ 那麼 1 美元換 $7.8 \times 20 = 156$ 日圓。每一層的「換算率」相乘，就是總的換算率。}
+
+\begin{example}[連鎖律練習]
+  求導數：(a) $(3x + 1)^{5}$；(b) $\sqrt{1 + x^{2}}$；(c) $\frac{1}{(2 - x)^{3}}$。
+\end{example}
+\begin{solution}
+  (a) 內層 $u = 3x + 1$，$u' = 3$；外層 $u^{5}$，導數 $5u^{4}$。所以 $y' = 5(3x + 1)^{4} \times 3 = 15(3x + 1)^{4}$。
+
+  (b) 內層 $u = 1 + x^{2}$，$u' = 2x$；外層 $\sqrt{u} = u^{\frac{1}{2}}$，導數 $\frac{1}{2}u^{-\frac{1}{2}}$。
+  \[
+    y' = \frac{1}{2\sqrt{1 + x^{2}}} \times 2x = \frac{x}{\sqrt{1 + x^{2}}}.
+  \]
+
+  (c) 改寫成 $(2 - x)^{-3}$。內層 $u = 2 - x$，$u' = -1$；外層 $u^{-3}$，導數 $-3u^{-4}$。
+  \[
+    y' = -3(2 - x)^{-4} \times (-1) = \frac{3}{(2 - x)^{4}}.
+  \]
+  最常見的錯誤是\textbf{忘了乘內層的導數}，例如在 (c) 漏掉了那個 $-1$，結果差了一個負號。
+\end{solution}
+
+\begin{example}[物理：動能的變化率]
+  一個質量 $m$ 的物體以速度 $v(t)$ 運動，它的\kw{動能}{kinetic energy}是 $K = \frac{1}{2}mv^{2}$（冊B）。
+  證明 $\frac{\dd K}{\dd t} = m\,a\,v$。若 $m = 1000\ \mathrm{kg}$ 的汽車以 $v = 20\ \si{\metre\per\second}$ 行駛、
+  加速度 $a = 2\ \si{\metre\per\second\squared}$，動能每秒增加多少？
+\end{example}
+\begin{solution}
+  $K$ 是 $v$ 的函數，$v$ 又是 $t$ 的函數，所以用連鎖律：
+  \[
+    \frac{\dd K}{\dd t} = \frac{\dd K}{\dd v}\cdot\frac{\dd v}{\dd t} = \left(\frac{1}{2}m \cdot 2v\right)\cdot a = m\,a\,v.
+  \]
+  代入：$1000 \times 2 \times 20 = 4.0 \times 10^{4}\ \si{\joule\per\second} = 40\ \mathrm{kW}$。
+  物理意義：$ma$ 是推動汽車的淨力 $F$（牛頓第二定律），所以 $\frac{\dd K}{\dd t} = Fv$——
+  \textbf{功率＝力 × 速度}。同樣的推力，車速越快，每秒輸送的能量越多；這解釋了為什麼汽車在高速時加速較吃力：
+  引擎的最大功率有限，$v$ 越大，能提供的力 $F = \frac{P}{v}$ 越小。
+\end{solution}
+
+\subsection{規則五：商法則}
+
+\begin{keyidea}[商法則]
+  \begin{equation}
+    \frac{\dd}{\dd x}\left[\frac{f(x)}{g(x)}\right] = \frac{f'(x)\,g(x) - f(x)\,g'(x)}{\bigl[g(x)\bigr]^{2}}
+    \label{eq:ch4-quotient-rule}
+  \end{equation}
+  （在 $g(x) \neq 0$ 的地方。）口訣：\textbf{「上微下不微，減上不微下微，除以下的平方」}。
+  注意分子是\textbf{減號}，而且次序不能對調。
+\end{keyidea}
+
+\begin{symlist}
+  f(x) & 分子函數。 \\
+  g(x) & 分母函數，不可以是 0。 \\
+  \bigl[g(x)\bigr]^{2} & 分母的平方。
+\end{symlist}
+
+\textbf{推導。}把商看成乘積 $f \cdot g^{-1}$。由連鎖律，$\frac{\dd}{\dd x}\,g^{-1} = -g^{-2}\,g'$。再用乘積法則：
+\[
+  \left(f \cdot g^{-1}\right)' = f'\,g^{-1} + f\cdot\left(-g^{-2}\,g'\right) = \frac{f'}{g} - \frac{f\,g'}{g^{2}}
+  = \frac{f'\,g - f\,g'}{g^{2}}.
+\]
+所以商法則不是新東西，只是乘積法則加連鎖律的組合。記不住時，可以隨時這樣推回來。
+
+\begin{example}[商法則]
+  求 $y = \frac{x}{1 + x^{2}}$ 的導數，並找出導數為零的點。
+\end{example}
+\begin{solution}
+  $f = x$，$f' = 1$；$g = 1 + x^{2}$，$g' = 2x$。
+  \[
+    y' = \frac{1 \cdot (1 + x^{2}) - x \cdot 2x}{(1 + x^{2})^{2}} = \frac{1 - x^{2}}{(1 + x^{2})^{2}}.
+  \]
+  $y' = 0$ 時分子為零：$x = \pm 1$。在 $x = 1$ 處 $y = \frac{1}{2}$ 是最大值，在 $x = -1$ 處 $y = -\frac{1}{2}$ 是最小值
+  （\S\ref{sec:ch4-extrema} 會學怎樣判斷）。$|x|$ 很大時分母的 $x^2$ 勝過分子的 $x$，函數又趨向 0。
+\end{solution}
+
+\subsection{規則總表}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{2.1}
+\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+規則 & 公式 & 記憶方法 \\
+\midrule
+常數 & $(c)' = 0$ & 水平線沒有斜率 \\
+常數倍 & $(cf)' = c\,f'$ & 拉長 $c$ 倍，斜率也 $c$ 倍 \\
+和 & $(f + g)' = f' + g'$ & 變化率相加 \\
+冪 & $(x^{n})' = n\,x^{n-1}$ & 次方放前面，次方減一 \\
+乘積 & $(fg)' = f'g + fg'$ & 輪流微分（長方形面積） \\
+連鎖 & $\frac{\dd y}{\dd x} = \frac{\dd y}{\dd u}\cdot\frac{\dd u}{\dd x}$ & 外層微分乘內層微分（齒輪） \\
+商 & $\left(\frac{f}{g}\right)' = \frac{f'g - fg'}{g^{2}}$ & 乘積法則 ＋ 連鎖律 \\
+\bottomrule
+\end{tabular}
+\caption{微分規則總表。}
+\label{tab:ch4-rules}
+\end{table}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}這些規則把「求導數」由一門需要巧思的極限計算，變成一套\textbf{機械化的步驟}。
+這正是萊布尼茲設計符號的初衷：讓推理可以像算術一樣操作。今天的電腦代數系統（例如 Mathematica、SymPy）
+就是把這幾條規則寫成程式，能自動微分任何公式。
+
+\medskip
+\textbf{接近理想的例子：}所有由多項式、三角、指數、對數函數組成的公式——物理中絕大多數的公式——都能用這些規則微分。
+
+\textbf{不適用的例子：}只有數據、沒有公式的函數（例如一組實驗量度值），只能用 \S\ref{sec:ch4-rate} 那種差分方法近似；
+在尖角處不可微的函數（例如 $|x|$ 在 0 處）。
+
+\textbf{科技應用：}人工智能的神經網絡訓練，核心算法「反向傳播」本質上就是\textbf{把連鎖律用很多很多次}——
+一個網絡有幾十層，就把幾十個導數相乘。
+\end{physmeaning}
+
+\begin{simplebox}
+  複雜的函數是用簡單零件拼成的。加起來的，導數也加起來；乘起來的，就輪流微分；
+  一層包一層的，就一層一層微分再相乘。記住這三招，幾乎什麼函數都能微分。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$(fg)' = f'g'$」]
+  這是最常見的錯誤。反例：$(x \cdot x)' = 2x$，但 $1 \times 1 = 1$。
+  回想圖 \ref{fig:ch4-product}：面積增加來自兩條長條，一條由長的改變、一條由寬的改變，兩者\textbf{相加}。
+\end{think}
+
+\begin{think}[常見誤解：「$\frac{\dd}{\dd x}(3x + 1)^{5} = 5(3x + 1)^{4}$」]
+  漏了內層導數 3。檢查方法：代入一個數。在 $x = 0$，$(3x + 1)^5$ 由 $x = 0$ 到 $x = 0.001$ 增加
+  $1.003^{5} - 1 \approx 0.0151$，差商約 $15$，而不是 $5$。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{三角、指數、對數函數的導數}
+\label{sec:ch4-transcendental}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的規則告訴我們怎樣組合零件，但我們手上的零件只有冪函數 $x^n$。
+  物理中最重要的兩種運動——\textbf{振動}（用 $\sin$、$\cos$ 描述，第 2 章）和\textbf{指數衰減}
+  （放射性、電容放電，用 $\ee^{x}$ 描述）——都不是冪函數。這一節回答：
+  \textbf{$\sin x$、$\cos x$、$\ee^x$、$\ln x$ 的導數是什麼？為什麼微積分一定要用弧度？$\ee$ 為什麼那麼特別？}
+\end{bridge}
+
+\subsection{$\sin x$ 的導數：先看圖}
+
+在計算之前，先用圖猜答案。圖 \ref{fig:ch4-sin} 上圖是 $y = \sin x$（$x$ 以弧度計）。
+我們沿著曲線，逐點估計切線的斜率：
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=s1, width=12cm, height=5.2cm,
+    ylabel={$\sin x$}, xmin=-0.2, xmax=6.6, ymin=-1.5, ymax=1.6,
+    xtick={0,1.5708,3.1416,4.7124,6.2832}, xticklabels={},
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmblue, very thick, domain=0:6.4, samples=120] {sin(deg(x))};
+  \addplot[qmorange, thick, domain=-0.2:0.5] {x};
+  \addplot[qmorange, thick, domain=1.0:2.1] {1};
+  \addplot[qmorange, thick, domain=2.7:3.6] {-(x-3.1416)};
+  \addplot[qmorange, thick, domain=4.2:5.2] {-1};
+  \addplot[qmorange, thick, domain=5.8:6.6] {x-6.2832};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north west] at (axis cs:0.25,-0.1) {① 斜率 $+1$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south] at (axis cs:1.5708,1.1) {② 斜率 0};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south west] at (axis cs:3.3,0.2) {③ 斜率 $-1$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north] at (axis cs:4.7124,-1.1) {④ 斜率 0};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south east] at (axis cs:6.1,0.3) {⑤ 斜率 $+1$};
+\end{axis}
+\begin{axis}[
+    at={(s1.south)}, anchor=north, yshift=-0.3cm,
+    width=12cm, height=5.2cm,
+    xlabel={$x$（弧度）}, ylabel={斜率},
+    xmin=-0.2, xmax=6.6, ymin=-1.5, ymax=1.6,
+    xtick={0,1.5708,3.1416,4.7124,6.2832}, xticklabels={$0$,$\frac{\pi}{2}$,$\pi$,$\frac{3\pi}{2}$,$2\pi$},
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmred, very thick, domain=0:6.4, samples=120] {cos(deg(x))};
+  \addplot[only marks, mark=*, mark size=2pt, qmorange] coordinates {(0,1) (1.5708,0) (3.1416,-1) (4.7124,0) (6.2832,1)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west, text=qmred] at (axis cs:0.9,1.15) {⑥ 這些點連起來正是 $\cos x$};
+\end{axis}
+\end{tikzpicture}
+\caption{由圖猜 $\sin x$ 的導數。上圖橙色線段是 $\sin x$ 在 ①--⑤ 各點的切線；
+在 $x = 0$ 切線斜率是 $+1$（① 切線和直線 $y = x$ 重合），在山頂 ② 和谷底 ④ 斜率是 0，在 $x = \pi$ ③ 斜率是 $-1$。
+下圖把這些斜率畫成橙點，⑥ 它們正好落在 $\cos x$（紅色）上。}
+\label{fig:ch4-sin}
+\end{figure}
+
+圖上的規律非常清楚：斜率在 $x = 0$ 是 1、在 $\frac{\pi}{2}$ 是 0、在 $\pi$ 是 $-1$……這正是 $\cos x$ 的值。
+所以我們猜 $\frac{\dd}{\dd x}\sin x = \cos x$。但有一個關鍵細節：\textbf{在 $x = 0$ 處斜率「剛好是 1」}，
+這件事只在 $x$ 以弧度計時才成立。下面我們證明它。
+
+\subsection{關鍵的極限：$\lim_{h \to 0} \frac{\sin h}{h} = 1$}
+
+$\sin x$ 在 $x = 0$ 的導數由定義是
+\[
+  \lim_{h \to 0} \frac{\sin(0 + h) - \sin 0}{h} = \lim_{h \to 0} \frac{\sin h}{h}.
+\]
+先用計算機看看（$h$ 以弧度計）：
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}c c c c c@{}}
+\toprule
+$h$ & $0.5$ & $0.1$ & $0.01$ & $0.001$ \\
+\midrule
+$\frac{\sin h}{h}$ & $0.958\,85$ & $0.998\,33$ & $0.999\,983$ & $0.999\,999\,8$ \\
+$\frac{\cos h - 1}{h}$ & $-0.2448$ & $-0.0500$ & $-0.0050$ & $-0.0005$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+第一行趨向 1，第二行趨向 0。下面用幾何證明第一個極限。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=4.2, >=Stealth]
+  \def\h{38}
+  % 扇形
+  \fill[qmteal!20] (0,0) -- (1,0) arc (0:\h:1) -- cycle;
+  % 大三角形 OAT
+  \draw[qmorange, thick] (0,0) -- (1,0) -- (1,{tan(\h)}) -- cycle;
+  % 小三角形 OAP
+  \fill[qmblue!25, opacity=0.8] (0,0) -- (1,0) -- ({cos(\h)},{sin(\h)}) -- cycle;
+  \draw[qmblue, thick] (0,0) -- (1,0) -- ({cos(\h)},{sin(\h)}) -- cycle;
+  \draw[thick] (0,0) -- (1.15,0);
+  \draw[qmgray] (0,0) -- (0,1.0);
+  \draw[qmteal, very thick] (1,0) arc (0:\h:1);
+  \draw[qmgray, dashed] (0.6,0) arc (0:90:0.6) ;
+  \draw[qmred, thick] ({cos(\h)},{sin(\h)}) -- ({cos(\h)},0);
+  \fill ({cos(\h)},{sin(\h)}) circle (0.012) node[above left, font=\small] {$P$};
+  \fill (1,0) circle (0.012) node[below right, font=\small] {$A$};
+  \fill (1,{tan(\h)}) circle (0.012) node[right, font=\small] {$T$};
+  \fill (0,0) circle (0.012) node[below left, font=\small] {$O$};
+  \draw (0.18,0) arc (0:\h:0.18);
+  \node[font=\small] at ({0.25*cos(\h/2)},{0.25*sin(\h/2)}) {$h$};
+  \node[font=\scriptsize, anchor=east, text=qmred] at ({cos(\h)-0.01},0.3) {① $\sin h$};
+  \node[font=\scriptsize, anchor=west, text=qmorange!80!black] at (1.02,0.38) {② $\tan h$};
+  \node[font=\scriptsize, anchor=north] at (0.5,-0.02) {半徑 1};
+  \node[font=\small, anchor=west, align=left, text width=5.6cm] at (1.4,0.55)
+    {③ 藍色三角形 $OAP$ 面積 $= \frac{1}{2}\sin h$\\[3pt]
+     ④ 青色扇形 $OAP$ 面積 $= \frac{1}{2}h$\\[3pt]
+     ⑤ 橙色三角形 $OAT$ 面積 $= \frac{1}{2}\tan h$};
+  \node[font=\small, anchor=west, text=qmred] at (1.4,0.08) {⑥ 所以 $\sin h < h < \tan h$};
+\end{tikzpicture}
+\caption{證明 $\frac{\sin h}{h} \to 1$ 的單位圓。角 $h$ 以弧度計，所以半徑 1 的圓上，弧長正好是 $h$。
+① 紅線高度是 $\sin h$；② 橙線高度是 $\tan h$（切線段）。三個圖形一個包含一個：
+③ 藍色三角形 \ensuremath{\subset} ④ 扇形 \ensuremath{\subset} ⑤ 橙色三角形，面積依次增大，所以得到 ⑥。}
+\label{fig:ch4-sinlimit}
+\end{figure}
+
+\textbf{證明（$h$ 為小正數）。}看圖 \ref{fig:ch4-sinlimit}。
+\begin{enumerate}
+  \item 三角形 $OAP$ 的底 $OA = 1$、高 $= \sin h$，面積 $\frac{1}{2}\sin h$。
+  \item 扇形 $OAP$ 佔整個圓的 $\frac{h}{2\pi}$（因為一整圈是 $2\pi$ 弧度），圓面積是 $\pi \cdot 1^2 = \pi$，
+        所以扇形面積 $= \frac{h}{2\pi} \times \pi = \frac{1}{2}h$。\textbf{這一步用到了弧度的定義。}
+  \item 三角形 $OAT$ 的底 1、高 $AT = \tan h$，面積 $\frac{1}{2}\tan h$。
+  \item 三個圖形互相包含，所以 $\frac{1}{2}\sin h < \frac{1}{2}h < \frac{1}{2}\tan h$，即 $\sin h < h < \frac{\sin h}{\cos h}$。
+  \item 每一部分除以 $\sin h$（正數，不等號不變向）：$1 < \frac{h}{\sin h} < \frac{1}{\cos h}$。
+  \item 取倒數（正數取倒數，不等號反向）：$\cos h < \frac{\sin h}{h} < 1$。
+  \item 當 $h \to 0$，$\cos h \to 1$。$\frac{\sin h}{h}$ 被夾在 $\cos h$ 和 $1$ 之間，兩邊都趨向 1，所以它也趨向 1。
+\end{enumerate}
+（$h$ 為負數時，$\frac{\sin h}{h} = \frac{\sin(-h)}{-h}$，化為正數的情況。）這種「夾住」的論證稱為\kw{夾擠定理}{squeeze theorem}。
+
+第二個極限 $\frac{\cos h - 1}{h} \to 0$ 可以由第一個推出：乘上 $\frac{\cos h + 1}{\cos h + 1}$，
+\[
+  \frac{\cos h - 1}{h} = \frac{\cos^2 h - 1}{h(\cos h + 1)} = \frac{-\sin^2 h}{h(\cos h + 1)}
+  = -\frac{\sin h}{h}\cdot\frac{\sin h}{\cos h + 1} \;\to\; -1 \cdot \frac{0}{2} = 0.
+\]
+（第二步用了 $\sin^2 h + \cos^2 h = 1$。）
+
+\subsection{推導 $\sin x$ 和 $\cos x$ 的導數}
+
+有了兩個極限，用和角公式 $\sin(x + h) = \sin x\cos h + \cos x\sin h$（第 2 章）：
+\begin{align*}
+  \frac{\sin(x + h) - \sin x}{h}
+  &= \frac{\sin x\cos h + \cos x\sin h - \sin x}{h} && \text{（和角公式）}\\
+  &= \sin x\cdot\frac{\cos h - 1}{h} + \cos x\cdot\frac{\sin h}{h} && \text{（把含 $\sin x$ 和含 $\cos x$ 的項分組）}\\
+  &\to \sin x\cdot 0 + \cos x\cdot 1 = \cos x. && \text{（代入兩個極限）}
+\end{align*}
+同樣的方法（用 $\cos(x + h) = \cos x\cos h - \sin x\sin h$）得到 $\cos x$ 的導數是 $-\sin x$。
+
+\begin{keyidea}[三角函數的導數（$x$ 以弧度計）]
+  \begin{equation}
+    \frac{\dd}{\dd x}\sin x = \cos x, \qquad
+    \frac{\dd}{\dd x}\cos x = -\sin x, \qquad
+    \frac{\dd}{\dd x}\tan x = \frac{1}{\cos^{2} x}
+    \label{eq:ch4-trig-deriv}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  x & 角度，\textbf{必須以弧度計}。一整圈 $= 2\pi$ 弧度 $= 360^\circ$。 \\
+  \cos x & $\sin x$ 的導數：在 $\sin$ 上升最快的地方（$x = 0$）$\cos$ 最大。 \\
+  -\sin x & $\cos x$ 的導數。負號表示：在 $0 < x < \pi$ 時 $\cos x$ 在下降。 \\
+  \frac{1}{\cos^{2} x} & $\tan x = \frac{\sin x}{\cos x}$ 用商法則：$\frac{\cos x\cdot\cos x - \sin x\cdot(-\sin x)}{\cos^2 x} = \frac{1}{\cos^2 x}$。
+\end{symlist}
+
+\subsection{為什麼一定要用弧度？}
+
+如果 $x$ 以\textbf{度}計，情況會怎樣？$x$ 度 $= \frac{\pi}{180}x$ 弧度，所以「以度計的正弦」其實是
+$\sin\left(\frac{\pi}{180}x\right)$。由連鎖律：
+\begin{equation}
+  \frac{\dd}{\dd x}\sin(x^\circ) = \frac{\pi}{180}\cos(x^\circ) \approx 0.01745\,\cos(x^\circ)
+  \label{eq:ch4-degree}
+\end{equation}
+
+\begin{symlist}
+  x^\circ & 以「度」為單位的角度。 \\
+  \frac{\pi}{180} & 度換成弧度的換算因子（第 1 章「乘上 1」）：$\frac{\pi\text{ 弧度}}{180^\circ}$。 \\
+  0.01745 & $\frac{\pi}{180}$ 的數值。用計算機（度模式）算 $\frac{\sin 1^\circ}{1} = 0.017452$，和它幾乎一樣。
+\end{symlist}
+
+每一條公式都會多出一個討厭的 $\frac{\pi}{180}$，微分兩次就多出 $\left(\frac{\pi}{180}\right)^2$。
+只有用弧度，這個因子才剛好等於 1。根本原因是圖 \ref{fig:ch4-sinlimit} 的第 2 步：
+\textbf{弧度的定義是「弧長 ÷ 半徑」}，所以在單位圓上「角度」和「弧長」是同一個數，
+而小角度時弧長和垂直高度 $\sin h$ 幾乎相等。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}弧度不是「又一種角度單位」，而是\textbf{唯一讓微積分乾淨的單位}。
+物理中所有涉及角度的公式——角速度 $\omega$、振動 $x = A\sin(\omega t)$、波 $\sin(kx - \omega t)$——
+都默認用弧度。如果你把計算機設在「度」模式來算物理題，答案會錯得離譜。
+
+\medskip
+\textbf{接近這個理想的例子：}小角度時 $\sin h \approx h$（弧度），例如 $\sin(0.1) = 0.0998$。
+這個近似讓單擺問題變得可解（第 6 章）。
+
+\textbf{違反的例子：}用度計時，$\sin(5^\circ) = 0.0872$，和 5 完全不同——「$\sin x \approx x$」在度數下沒有意義。
+
+\textbf{科技應用：}幾乎所有程式語言和軟件（C、Python、Excel……）的 \texttt{sin()} 函數都用弧度，這不是偶然，而是因為它們的
+內部算法（例如第 6 章的泰勒級數）只有在弧度下才簡單。
+\end{physmeaning}
+
+\begin{think}[常見誤解：「弧度只是另一種單位，用度也可以，最後換算一下就好。」]
+  對於\textbf{算三角函數的值}，這是對的：$\sin 30^\circ = \sin\frac{\pi}{6} = 0.5$。
+  但對於\textbf{微分和積分}（積分見第 7 章），公式本身會變：$\frac{\dd}{\dd x}\sin x = \cos x$ 只在弧度下成立。
+  而且弧度其實是「無量綱」的（長度 ÷ 長度），可以直接和其他量相乘，例如弧長 $s = r\theta$ 只在弧度下成立。
+\end{think}
+
+\begin{example}[交流電的變化率]
+  香港家用電是 220 V、50 Hz 的交流電，電壓隨時間的變化是 $V(t) = V_0\sin(\omega t)$，其中
+  $V_0 = 220\sqrt{2} \approx 311\ \mathrm{V}$（峰值），$\omega = 2\pi \times 50 = 100\pi\ \si{\radian\per\second}$。
+  求電壓變化最快時，每秒改變多少伏特。
+\end{example}
+\begin{solution}
+  由連鎖律（內層 $u = \omega t$，$\frac{\dd u}{\dd t} = \omega$）：
+  \[
+    \frac{\dd V}{\dd t} = V_0\cos(\omega t)\cdot\omega = V_0\,\omega\cos(\omega t).
+  \]
+  $\cos$ 的最大值是 1（在 $\omega t = 0$，即電壓經過零的那一刻），所以
+  \[
+    \left(\frac{\dd V}{\dd t}\right)_{\max} = V_0\,\omega = 311 \times 100\pi \approx 9.8 \times 10^{4}\ \si{\volt\per\second}.
+  \]
+  注意：\textbf{電壓經過零的那一刻，變化得最快}；電壓在峰值時，變化率為零。這是正弦函數的普遍性質，
+  也是振動的普遍性質——鐘擺在最低點（位移為零）時跑得最快。
+  （220 V 是所謂的「有效值」，峰值是它的 $\sqrt{2}$ 倍，冊D 會解釋。）
+\end{solution}
+
+\subsection{指數函數：$\ee^x$ 為什麼特別？}
+
+現在考慮 $f(x) = a^{x}$，其中 $a > 0$ 是底數。由定義：
+\[
+  \frac{a^{x+h} - a^{x}}{h} = \frac{a^{x}\,a^{h} - a^{x}}{h} = a^{x}\cdot\frac{a^{h} - 1}{h}.
+\]
+第一步用了指數律 $a^{x+h} = a^x a^h$。注意 $a^x$ 和 $h$ 無關，可以提出極限外面：
+\begin{equation}
+  \frac{\dd}{\dd x}a^{x} = a^{x}\cdot C(a), \qquad C(a) = \lim_{h \to 0}\frac{a^{h} - 1}{h}
+  \label{eq:ch4-exp-C}
+\end{equation}
+
+\begin{symlist}
+  a & 指數函數的底數，正的常數，例如 2、10。 \\
+  a^{x} & 指數函數。 \\
+  C(a) & 一個只依賴 $a$ 的常數，等於 $a^x$ 在 $x = 0$ 處的切線斜率（因為 $a^0 = 1$）。
+\end{symlist}
+
+這是一個驚人的結果：\textbf{指數函數的導數和它自己成正比}。比例常數 $C(a)$ 是多少？用計算機：
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}c c c c@{}}
+\toprule
+$h$ & $\frac{2^{h} - 1}{h}$ & $\frac{\ee^{h} - 1}{h}$ & $\frac{3^{h} - 1}{h}$ \\
+\midrule
+$0.1$ & $0.7177$ & $1.0517$ & $1.1612$ \\
+$0.01$ & $0.6956$ & $1.0050$ & $1.1047$ \\
+$0.001$ & $0.6934$ & $1.0005$ & $1.0992$ \\
+極限 & $0.6931\ldots$ & $1$ & $1.0986\ldots$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+$C(2) \approx 0.693$，$C(3) \approx 1.099$。因為 $C(a)$ 隨 $a$ 連續增大，在 2 和 3 之間一定有一個底數使 $C = 1$。
+這個底數就是 $\ee \approx 2.718$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=10.5cm, height=8cm,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=-2, xmax=1.6, ymin=0, ymax=4.2,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmteal, very thick, domain=-2:1.6, samples=80] {2^x};
+  \addplot[qmblue, very thick, domain=-2:1.3, samples=80] {exp(x)};
+  \addplot[qmorange, very thick, domain=-2:1.28, samples=80] {3^x};
+  \addplot[qmteal, thin, dashed, domain=-1.4:1.6] {1 + 0.6931*x};
+  \addplot[qmred, thick, domain=-0.95:1.6] {1 + x};
+  \addplot[qmorange, thin, dashed, domain=-0.9:1.2] {1 + 1.0986*x};
+  \addplot[only marks, mark=*, mark size=2pt, black] coordinates {(0,1)};
+  \node[font=\scriptsize, anchor=west, text=qmteal!80!black] at (axis cs:1.62,3.03) {① $2^x$，在 0 處斜率 0.693};
+  \node[font=\scriptsize, anchor=west, text=qmblue] at (axis cs:1.62,3.62) {② $\ee^x$，在 0 處斜率恰好 1};
+  \node[font=\scriptsize, anchor=west, text=qmorange!80!black] at (axis cs:1.62,4.1) {③ $3^x$，在 0 處斜率 1.099};
+  \node[font=\scriptsize, anchor=west, text=qmred, fill=white, inner sep=1pt] at (axis cs:1.62,2.6) {④ 直線 $y = 1 + x$};
+  \node[font=\scriptsize, anchor=north west, fill=white, inner sep=1pt] at (axis cs:0.05,0.9) {⑤ 所有曲線都經過 $(0, 1)$};
+\end{axis}
+\end{tikzpicture}
+\caption{三個指數函數在 $x = 0$ 處的切線。① $2^x$ 的切線（青色虛線）斜率 0.693，比 1 小；
+③ $3^x$ 的切線（橙色虛線）斜率 1.099，比 1 大；② 介乎兩者之間的 $\ee^x$，它的切線 ④ 正是斜率 1 的直線 $y = 1 + x$。
+⑤ 因為 $a^0 = 1$，所有指數函數都經過 $(0, 1)$。}
+\label{fig:ch4-exp}
+\end{figure}
+
+\begin{definition}[自然底數 $\ee$ 的微積分定義]
+  $\ee$ 是唯一使 $a^x$ 在 $x = 0$ 處的切線斜率等於 1 的底數，即 $\lim_{h \to 0}\frac{\ee^{h} - 1}{h} = 1$。
+  於是
+  \begin{equation}
+    \frac{\dd}{\dd x}\ee^{x} = \ee^{x}
+    \label{eq:ch4-exp-deriv}
+  \end{equation}
+  $\ee = 2.718\,281\,828\ldots$，和第 2 章由複利 $\left(1 + \frac{1}{n}\right)^{n}$ 得到的是同一個數
+  （第 6 章會用級數確認這一點）。
+\end{definition}
+
+\begin{symlist}
+  \ee & 自然對數的底，約 2.718。本書用正體 $\ee$ 以區別於電子電荷 $e$。 \\
+  \ee^{x} & 自然指數函數，也寫作 $\exp(x)$。
+\end{symlist}
+
+\conceptcard{自然指數函數}{natural exponential function}
+{$\ee^x$：唯一一個（除了常數倍之外）導數等於自己的函數。它的增長速度永遠等於它當前的大小。}
+{$\ee^1 \approx 2.718$，$\ee^{2} \approx 7.389$，$\ee^{-1} \approx 0.368$。
+ 碳-14 的衰變 $N = N_0\,\ee^{-\lambda t}$，$\lambda \approx 1.21 \times 10^{-4}$ 每年。}
+{放射性測年、藥物在體內的代謝、電容放電、人口與細菌增長、連續複利、聲音在空氣中的衰減。}
+{$\ee^x$ 像一個\textbf{「利滾利」的戶口}：每一刻的增長都和當刻的餘額成正比。
+ 錢越多，增加越快；增加得越快，錢就更多——這個自我加強的循環，正是指數增長。}
+
+\begin{keyidea}[指數增長與衰減的導數]
+  由連鎖律（內層 $u = kx$，導數 $k$）：
+  \begin{equation}
+    \frac{\dd}{\dd x}\ee^{kx} = k\,\ee^{kx}
+    \label{eq:ch4-exp-k}
+  \end{equation}
+  也就是說，$y = \ee^{kx}$ 滿足 $\frac{\dd y}{\dd x} = k\,y$：\textbf{變化率正比於自己}。
+  $k > 0$ 是增長，$k < 0$ 是衰減。
+\end{keyidea}
+
+\begin{symlist}
+  k & 常數，決定增長或衰減的快慢，單位是 $x$ 的單位的倒數（例如 $\si{\per\second}$），這樣 $kx$ 才沒有量綱（第 1 章）。 \\
+  k\,\ee^{kx} & 導數：原函數乘上 $k$。
+\end{symlist}
+
+\begin{example}[放射性衰變的速率]
+  一個樣本有 $N(t) = N_0\,\ee^{-\lambda t}$ 個放射性原子。證明衰變速率 $\frac{\dd N}{\dd t} = -\lambda N$。
+  碳-14 的 $\lambda = 1.21 \times 10^{-4}$ 每年；若某樣本現有 $6.0 \times 10^{10}$ 個碳-14 原子，每年約衰變多少個？
+\end{example}
+\begin{solution}
+  由式 \eqref{eq:ch4-exp-k}，$k = -\lambda$：
+  \[
+    \frac{\dd N}{\dd t} = N_0\cdot(-\lambda)\,\ee^{-\lambda t} = -\lambda\,N(t).
+  \]
+  負號表示原子數在減少；衰變速率和\textbf{現存的}原子數成正比——原子越多，每年衰變越多。
+  代入：$\lambda N = 1.21 \times 10^{-4} \times 6.0 \times 10^{10} \approx 7.3 \times 10^{6}$ 個每年。
+  這條「變化率正比於自己」的方程，第 12 章會把它當作\textbf{微分方程}來解。
+\end{solution}
+
+\subsection{對數函數的導數}
+
+自然對數 $\ln x$ 是 $\ee^x$ 的反函數（第 2 章）：$y = \ln x$ 等價於 $x = \ee^{y}$。
+我們用一個聰明的方法求它的導數：\textbf{把 $x = \ee^y$ 兩邊對 $x$ 微分}。左邊是 1；右邊用連鎖律（$y$ 是 $x$ 的函數）：
+\[
+  1 = \ee^{y}\cdot\frac{\dd y}{\dd x}
+  \quad\Longrightarrow\quad
+  \frac{\dd y}{\dd x} = \frac{1}{\ee^{y}} = \frac{1}{x}.
+\]
+（最後一步用了 $\ee^y = x$。）這個技巧稱為隱函數微分，\S\ref{sec:ch4-leibniz} 會詳細介紹。
+
+\begin{keyidea}[對數與一般指數的導數]
+  \begin{equation}
+    \frac{\dd}{\dd x}\ln x = \frac{1}{x}\ (x > 0), \qquad
+    \frac{\dd}{\dd x}a^{x} = (\ln a)\,a^{x}, \qquad
+    \frac{\dd}{\dd x}\log_{10} x = \frac{1}{x\ln 10}
+    \label{eq:ch4-log-deriv}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  \ln x & 自然對數，以 $\ee$ 為底：$\ln x = \log_{\ee} x$。 \\
+  \ln a & 常數。例如 $\ln 2 \approx 0.693$——正是前面表中的 $C(2)$！所以 $C(a) = \ln a$。 \\
+  \log_{10} x & 常用對數。由換底公式 $\log_{10} x = \frac{\ln x}{\ln 10}$，導數多了常數 $\frac{1}{\ln 10} \approx 0.434$。
+\end{symlist}
+
+$a^x$ 的公式來自 $a^x = \ee^{x\ln a}$（因為 $\ee^{\ln a} = a$），再用式 \eqref{eq:ch4-exp-k}，$k = \ln a$。
+同樣，對任何實數 $n$，$x^{n} = \ee^{n\ln x}$，連鎖律給出
+$\frac{\dd}{\dd x}x^{n} = \ee^{n\ln x}\cdot\frac{n}{x} = x^{n}\cdot\frac{n}{x} = n\,x^{n-1}$——
+\textbf{冪法則對任何實數次方都成立}，兌現了上一節的承諾。
+
+\begin{mathnote}[對數導數＝相對變化率]
+  由連鎖律，$\frac{\dd}{\dd t}\ln y = \frac{1}{y}\,\frac{\dd y}{\dd t}$。右邊是「每單位時間，$y$ 改變了自己的幾分之幾」，
+  即\textbf{相對變化率}（例如「每年增長 3\%」）。所以對數把「倍數的變化」變成「普通的變化」，
+  這也是第 2 章分貝、pH、黎克特制都用對數的深層原因。
+\end{mathnote}
+
+\subsection{導數表}
+
+表 \ref{tab:ch4-deriv-table} 把本節和上一節的結果整理在一起。這張表加上表 \ref{tab:ch4-rules} 的規則，
+就足以微分本書中出現的所有函數。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+$f(x)$ & $f'(x)$ & $f(x)$ & $f'(x)$ \\
+\midrule
+$c$（常數） & $0$ & $\ee^{x}$ & $\ee^{x}$ \\
+$x^{n}$ & $n\,x^{n-1}$ & $\ee^{kx}$ & $k\,\ee^{kx}$ \\
+$\sin x$ & $\cos x$ & $a^{x}$ & $(\ln a)\,a^{x}$ \\
+$\cos x$ & $-\sin x$ & $\ln x$ & $\frac{1}{x}$ \\
+$\tan x$ & $\frac{1}{\cos^{2}x}$ & $\ln|x|$ & $\frac{1}{x}$（$x \neq 0$） \\
+$\sin(\omega t)$ & $\omega\cos(\omega t)$ & $\cos(\omega t)$ & $-\omega\sin(\omega t)$ \\
+\bottomrule
+\end{tabular}
+\caption{常用函數的導數（三角函數的角度以弧度計）。最後一行是物理中最常用的振動形式，由連鎖律得到。}
+\label{tab:ch4-deriv-table}
+\end{table}
+
+\begin{simplebox}
+  $\sin$ 微分變 $\cos$，$\cos$ 微分變 $-\sin$——前提是角度用弧度。
+  $\ee^x$ 微分還是自己，這就是 $\ee$ 被選為「自然」底數的原因：它是唯一不會在微分時多出一個討厭常數的底數。
+  $\ln x$ 微分是 $\frac{1}{x}$。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$\frac{\dd}{\dd x}\ee^{x} = x\,\ee^{x-1}$（用冪法則）。」]
+  冪法則只適用於「變數在底、次方固定」的 $x^n$。$\ee^x$ 是「底固定、變數在次方」，完全是另一種函數。
+  檢查：在 $x = 0$，$\ee^x$ 的斜率是 1（圖 \ref{fig:ch4-exp}），但錯誤公式給出 $0 \cdot \ee^{-1} = 0$。
+\end{think}
+
+\begin{think}[常見誤解：「$\frac{\dd}{\dd x}\ln(5x) = \frac{1}{5x}$。」]
+  漏了內層導數 5：$\frac{1}{5x}\cdot 5 = \frac{1}{x}$。其實 $\ln(5x) = \ln 5 + \ln x$，
+  和 $\ln x$ 只差一個常數，所以導數當然一樣。
+\end{think}
+
+\begin{example}[綜合練習]
+  求導數：(a) $x^{2}\sin x$；(b) $\ee^{-2t}\cos(3t)$；(c) $\ln(1 + x^{2})$。
+\end{example}
+\begin{solution}
+  (a) 乘積法則：$2x\sin x + x^{2}\cos x$。
+
+  (b) 乘積法則加連鎖律：$(\ee^{-2t})' = -2\ee^{-2t}$，$(\cos 3t)' = -3\sin 3t$，所以
+  \[
+    \frac{\dd}{\dd t}\bigl[\ee^{-2t}\cos(3t)\bigr] = -2\ee^{-2t}\cos(3t) - 3\ee^{-2t}\sin(3t) = -\ee^{-2t}\bigl[2\cos(3t) + 3\sin(3t)\bigr].
+  \]
+  這個函數描述\textbf{阻尼振動}（例如汽車避震器、吉他弦慢慢停下），第 12 章會詳細研究。
+
+  (c) 連鎖律，外層 $\ln u$，內層 $u = 1 + x^{2}$：$\frac{1}{1 + x^{2}}\cdot 2x = \frac{2x}{1 + x^{2}}$。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{高階導數}
+\label{sec:ch4-higher}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  \S\ref{sec:ch4-kinematics} 說過：加速度是速度的導數，而速度是位置的導數，所以加速度是位置的「導數的導數」。
+  上一節又發現 $\sin$ 微分兩次會變回 $-\sin$。這一節回答：
+  \textbf{對一個函數微分兩次、三次，得到的東西在圖上和物理上代表什麼？}
+\end{bridge}
+
+\subsection{定義與符號}
+
+導函數 $f'$ 本身也是一個函數，所以（如果可以的話）可以再微分一次。
+
+\begin{definition}[高階導數]
+  $f$ 的\kw{二階導數}{second derivative}是 $f'$ 的導數，記作
+  \begin{equation}
+    f''(x) = \frac{\dd}{\dd x}\left(\frac{\dd f}{\dd x}\right) = \frac{\dd^{2} f}{\dd x^{2}}
+    \label{eq:ch4-second-deriv}
+  \end{equation}
+  依此類推，三階導數 $f'''(x) = \frac{\dd^3 f}{\dd x^3}$；一般的 $n$ 階導數記作 $f^{(n)}(x) = \frac{\dd^{n} f}{\dd x^{n}}$。
+\end{definition}
+
+\begin{symlist}
+  f''(x) & 讀作「$f$ double prime」，二階導數。單位是「$f$ 的單位 ÷（$x$ 的單位）$^2$」。 \\
+  \frac{\dd^{2} f}{\dd x^{2}} & 萊布尼茲寫法。分子的 $\dd^2$ 表示「$\dd$ 這個動作做兩次」；分母的 $\dd x^{2}$ 是 $(\dd x)^{2}$ 的簡寫，對應單位中的「$x$ 單位的平方」。 \\
+  f^{(n)}(x) & $n$ 階導數。括號是為了和「$f$ 的 $n$ 次方」區分：$f^{(2)} = f''$，但 $f^{2} = f \times f$。
+\end{symlist}
+
+\begin{think}[容易混淆：$\frac{\dd^{2} y}{\dd x^{2}}$ 和 $\left(\frac{\dd y}{\dd x}\right)^{2}$]
+  $\frac{\dd^2 y}{\dd x^2}$ 是二階導數（微分兩次）；$\left(\frac{\dd y}{\dd x}\right)^2$ 是一階導數的平方（微分一次再平方）。
+  以 $y = x^3$ 為例：前者 $= 6x$，後者 $= (3x^2)^2 = 9x^4$，完全不同。
+  另外，「2」在 $\dd^2 y$ 中寫在 $\dd$ 的右上角，在 $\dd x^2$ 中寫在 $x$ 的右上角——這不是排版錯誤，是慣例。
+\end{think}
+
+\subsection{幾何意義：彎曲的方向}
+
+一階導數告訴我們曲線是上升還是下降；二階導數告訴我們\textbf{斜率本身}是在增加還是減少，也就是曲線\textbf{往哪邊彎}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=7cm,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=-3.2, xmax=3.2, ymin=-5.2, ymax=5.2,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmblue, very thick, domain=-3:3, samples=120] {0.25*x^3 - 1.5*x};
+  % 左邊（凹向下）切線
+  \addplot[qmorange, thick, domain=-2.9:-1.7] {0.25*(-2.3)^3 - 1.5*(-2.3) + (0.75*2.3^2-1.5)*(x+2.3)};
+  \addplot[qmorange, thick, domain=-1.8:-0.8] {0.25*(-1.3)^3 - 1.5*(-1.3) + (0.75*1.3^2-1.5)*(x+1.3)};
+  \addplot[qmorange, thick, domain=-0.9:0.1] {0.25*(-0.4)^3 - 1.5*(-0.4) + (0.75*0.16-1.5)*(x+0.4)};
+  % 右邊（凹向上）切線
+  \addplot[qmteal, thick, domain=0.1:1.1] {0.25*(0.6)^3 - 1.5*(0.6) + (0.75*0.36-1.5)*(x-0.6)};
+  \addplot[qmteal, thick, domain=0.9:2.1] {0.25*(1.5)^3 - 1.5*(1.5) + (0.75*2.25-1.5)*(x-1.5)};
+  \addplot[qmteal, thick, domain=1.8:2.9] {0.25*(2.35)^3 - 1.5*(2.35) + (0.75*2.35^2-1.5)*(x-2.35)};
+  \addplot[only marks, mark=*, mark size=2.2pt, qmred] coordinates {(0,0)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south, align=center] at (axis cs:-1.6,2.3) {① 凹向下（$\cap$）：\\斜率 $+$ \ensuremath{\rightarrow} 0 \ensuremath{\rightarrow} $-$，越來越小\\$f'' < 0$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north, align=center] at (axis cs:1.6,-2.2) {② 凹向上（$\cup$）：\\斜率 $-$ \ensuremath{\rightarrow} 0 \ensuremath{\rightarrow} $+$，越來越大\\$f'' > 0$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east] at (axis cs:-0.15,-1.3) {③ 拐點：$f'' = 0$，彎曲方向改變};
+\end{axis}
+\end{tikzpicture}
+\caption{二階導數與彎曲方向。曲線是 $y = 0.25x^3 - 1.5x$，$y'' = 1.5x$。
+① 在 $x < 0$，沿著曲線從左到右，橙色切線越來越「向下傾」，斜率在減少，所以 $f'' < 0$，曲線凹向下（像一個拱）；
+② 在 $x > 0$，青色切線越來越「向上翹」，斜率在增加，$f'' > 0$，曲線凹向上（像一個碗）；
+③ 兩者的分界點稱為\textbf{拐點}。}
+\label{fig:ch4-concavity}
+\end{figure}
+
+\begin{keyidea}[二階導數的幾何意義]
+  \begin{itemize}
+    \item $f''(x) > 0$：斜率在增加，曲線\kw{凹向上}{concave up}，像碗 $\cup$，能「盛水」。
+    \item $f''(x) < 0$：斜率在減少，曲線\kw{凹向下}{concave down}，像拱 $\cap$。
+    \item $f''$ 由正變負（或由負變正）的點稱為\kw{拐點}{inflection point}，曲線在那裡改變彎曲方向。
+  \end{itemize}
+  $|f''|$ 越大，曲線彎得越厲害。（精確描述「彎得多厲害」的量稱為\textbf{曲率}，它還和 $f'$ 有關，這裡不詳述。）
+\end{keyidea}
+
+\conceptcard{二階導數}{second derivative}
+{導數的導數：變化率本身的變化率。在圖上描述曲線彎曲的方向和程度。}
+{$x^2$ 的二階導數是 2（處處凹向上）；$\sin x$ 的二階導數是 $-\sin x$；
+ 自由落體 $x = 4.9t^2$ 的二階導數是 $9.8\ \si{\metre\per\second\squared}$，就是重力加速度。}
+{加速度（位置的二階導數）；判斷最大值或最小值（下一節）；
+ 經濟新聞的「通脹\textbf{放緩}」——物價仍在上升（一階導數為正），但升得越來越慢（二階導數為負）；
+ 公路和鐵路設計要控制彎道的曲率。}
+{二階導數像\textbf{開車時腳下的油門}：車速是一階導數，而踩油門（或剎車）決定車速怎樣改變。
+ 坐在車上，你感覺不到等速的車速，卻能清楚感覺到油門和剎車——身體感受的是二階導數。}
+
+\subsection{物理中的二階導數：加速度與「急動度」}
+
+位置的二階導數是加速度，這是二階導數在物理中最重要的身份。牛頓第二定律
+\begin{equation}
+  F = m\,\frac{\dd^{2} x}{\dd t^{2}}
+  \label{eq:ch4-newton2}
+\end{equation}
+
+\begin{symlist}
+  F & 作用在物體上的淨力，單位 N（牛頓）。 \\
+  m & 物體的質量，單位 kg。 \\
+  \frac{\dd^{2} x}{\dd t^{2}} & 位置對時間的二階導數，即加速度 $a$，單位 $\si{\metre\per\second\squared}$。
+\end{symlist}
+
+說的是：\textbf{力決定位置的二階導數}。知道力，就知道每一刻的「彎曲」，
+再配合初位置和初速度，就能一步一步畫出整條 $x$--$t$ 曲線——這就是第 12 章「解微分方程」的意思。
+
+三階導數在物理中較少出現，但有一個實用的名字：\kw{急動度}{jerk}，
+$j = \frac{\dd a}{\dd t} = \frac{\dd^{3} x}{\dd t^{3}}$，單位 $\si{\metre\per\second\cubed}$。
+人體對加速度的\textbf{突然改變}特別敏感：升降機、列車和過山車的設計者會限制急動度，
+讓乘客不會被「扯一下」。例如列車由靜止起步時，加速度會在一秒左右逐漸增加到最大值，而不是瞬間跳上去。
+
+\subsection{簡諧運動：二階導數等於負的自己}
+
+把彈簧上的重物拉開後放手，它會上下振動。實驗發現位置可以寫成
+\begin{equation}
+  x(t) = A\cos(\omega t)
+  \label{eq:ch4-shm}
+\end{equation}
+
+\begin{symlist}
+  x(t) & 重物離開平衡位置的位移，單位 m。 \\
+  A & \kw{振幅}{amplitude}：最大位移，單位 m（第 2 章）。 \\
+  \omega & 角頻率，單位 $\si{\radian\per\second}$，$\omega = 2\pi f$（第 2 章），$f$ 是每秒振動次數。 \\
+  t & 時間，單位 s。
+\end{symlist}
+
+用連鎖律連續微分兩次：
+\begin{align}
+  v(t) &= \frac{\dd x}{\dd t} = -A\omega\sin(\omega t) \label{eq:ch4-shm-v}\\
+  a(t) &= \frac{\dd v}{\dd t} = -A\omega^{2}\cos(\omega t) = -\omega^{2}\,x(t) \label{eq:ch4-shm-a}
+\end{align}
+
+\begin{symlist}
+  A\omega & 速度的最大值（$|\sin| = 1$ 時），單位 $\si{\metre\per\second}$。 \\
+  A\omega^{2} & 加速度的最大值，單位 $\si{\metre\per\second\squared}$。 \\
+  -\omega^{2}\,x & 最後一步：$A\cos(\omega t)$ 正是 $x(t)$。加速度和位移\textbf{成正比、方向相反}。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12.5cm, height=6.5cm,
+    xlabel={$\omega t$（弧度）}, ylabel={},
+    xmin=0, xmax=6.5, ymin=-1.6, ymax=1.75,
+    xtick={0,1.5708,3.1416,4.7124,6.2832}, xticklabels={$0$,$\frac{\pi}{2}$,$\pi$,$\frac{3\pi}{2}$,$2\pi$},
+    ytick={-1,0,1}, yticklabels={$-1$,$0$,$1$},
+    grid=major, grid style={qmgray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\small, draw=none},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmblue, very thick, domain=0:6.4, samples=120] {cos(deg(x))};
+  \addplot[qmteal, very thick, dashed, domain=0:6.4, samples=120] {-sin(deg(x))};
+  \addplot[qmorange, very thick, dotted, domain=0:6.4, samples=120] {-cos(deg(x))};
+  \legend{位移 $\frac{x}{A}$, 速度 $\frac{v}{A\omega}$, 加速度 $\frac{a}{A\omega^2}$}
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.1,1.35) {① 最遠處：$v = 0$，$|a|$ 最大};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north] at (axis cs:1.5708,-1.1) {② 平衡點：$x = 0$，$|v|$ 最大，$a = 0$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south] at (axis cs:3.9,1.1) {③ 藍線和橙線永遠符號相反};
+\end{axis}
+\end{tikzpicture}
+\caption{簡諧運動的位移（藍實線）、速度（青虛線）、加速度（橙點線），各自除以自己的最大值以便比較。
+① 在最遠處（$\omega t = 0$），重物瞬間停下，但被彈簧拉回的加速度最大；
+② 經過平衡點時，速度最大，加速度為零；③ 加速度永遠指向和位移相反的方向——總是把重物拉回中間。
+速度曲線比位移曲線「超前」四分之一週期，加速度又再超前四分之一週期。}
+\label{fig:ch4-shm}
+\end{figure}
+
+\begin{keyidea}[簡諧運動的方程]
+  \begin{equation}
+    \frac{\dd^{2} x}{\dd t^{2}} = -\omega^{2}\,x
+    \label{eq:ch4-shm-eq}
+  \end{equation}
+  「二階導數等於負的常數倍的自己」——這就是\kw{簡諧運動}{simple harmonic motion}的定義。
+  彈簧、單擺（小角度）、LC 電路、分子振動、甚至量子力學的諧振子，都滿足這條方程。
+\end{keyidea}
+
+\begin{symlist}
+  \frac{\dd^{2} x}{\dd t^{2}} & 加速度。 \\
+  \omega^{2} & 正的常數，決定振動快慢；對彈簧而言 $\omega^2 = \frac{k}{m}$（$k$ 是彈簧的硬度，冊B）。 \\
+  -\, & 負號是關鍵：它表示「回復」——偏離越遠，被拉回的加速度越大。
+\end{symlist}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}式 \eqref{eq:ch4-shm-eq} 可能是整個物理學中出現最多次的方程。
+第 6 章會解釋原因：\textbf{任何系統在穩定平衡點附近的小振動，都近似滿足這條方程。}
+所以理解它，就理解了鐘擺、樂器、橋樑的搖晃、原子在晶體中的振動、以及光和電磁波的產生。
+
+\medskip
+\textbf{接近這個理想的例子：}音叉、石英錶裡的石英晶體（每秒振動 32\,768 次）、小角度的單擺。
+
+\textbf{違反的例子：}大角度的單擺（週期會變長）；有摩擦的振動會慢慢停下（阻尼振動，第 12 章）；
+被拉得太長的彈簧（超出彈性限度，力不再和位移成正比）。
+
+\textbf{科技應用：}石英錶和電腦的時鐘、手機內的振動馬達、地震儀、建築物的調諧質量阻尼器（例如台北 101 大樓頂部的巨大鋼球）。
+\end{physmeaning}
+
+\begin{example}[手機振動馬達]
+  手機內一個小質量以 $A = 0.50\ \mathrm{mm}$ 的振幅、每秒 200 次的頻率做簡諧振動。求它的最大速度和最大加速度。
+\end{example}
+\begin{solution}
+  角頻率 $\omega = 2\pi f = 2\pi \times 200 \approx 1257\ \si{\radian\per\second}$。$A = 5.0 \times 10^{-4}\ \mathrm{m}$。
+  \begin{gather*}
+    v_{\max} = A\omega = 5.0 \times 10^{-4} \times 1257 \approx 0.63\ \si{\metre\per\second},\\
+    a_{\max} = A\omega^{2} = 5.0 \times 10^{-4} \times 1257^{2} \approx 7.9 \times 10^{2}\ \si{\metre\per\second\squared}.
+  \end{gather*}
+  最大加速度約為重力加速度的 80 倍！振幅雖然只有半毫米，但因為 $a_{\max} \propto \omega^{2}$，
+  高頻振動會產生極大的加速度。這也是為什麼高頻振動的機器零件容易疲勞斷裂。
+\end{solution}
+
+\subsection{更高階的導數：幾個規律}
+
+\begin{itemize}
+  \item \textbf{多項式}：每微分一次，次方降一，所以 $n$ 次多項式微分 $n + 1$ 次後變成 0。
+        例如 $x^{3} \to 3x^{2} \to 6x \to 6 \to 0$。
+  \item \textbf{$x^n$ 微分 $n$ 次}：$x^{n} \to n\,x^{n-1} \to n(n-1)\,x^{n-2} \to \cdots \to n(n-1)(n-2)\cdots 2 \cdot 1$。
+        這個乘積稱為\kw{階乘}{factorial}，記作 $n!$。例如 $3! = 6$，$4! = 24$，$5! = 120$，並約定 $0! = 1$。
+        階乘在第 6 章的泰勒級數中是主角。
+  \item \textbf{$\ee^x$}：無論微分多少次都是 $\ee^x$。$\ee^{kx}$ 微分 $n$ 次得 $k^{n}\ee^{kx}$。
+  \item \textbf{$\sin x$}：每四次循環一次：$\sin x \to \cos x \to -\sin x \to -\cos x \to \sin x$。
+\end{itemize}
+
+\begin{example}[高階導數]
+  求 (a) $f(x) = \ln x$ 的前三階導數；(b) $g(x) = \sin(2x)$ 的第 4 階導數；(c) $h(x) = x^{5}$ 在 $x = 0$ 的第 5 階導數。
+\end{example}
+\begin{solution}
+  (a) $f' = x^{-1}$，$f'' = -x^{-2}$，$f''' = 2x^{-3} = \frac{2}{x^{3}}$。
+
+  (b) 每微分一次乘上 2（連鎖律）並按 $\sin \to \cos \to -\sin \to -\cos \to \sin$ 循環，四次後：$g^{(4)} = 2^{4}\sin(2x) = 16\sin(2x)$。
+
+  (c) $x^{5}$ 微分 5 次得 $5! = 120$，是常數，所以在 $x = 0$ 也是 120。
+\end{solution}
+
+\begin{simplebox}
+  一階導數：曲線往上還是往下？二階導數：曲線往哪邊彎？
+  在物理裡，位置的一階導數是速度，二階導數是加速度，而力決定的正是二階導數。
+  「加速度等於負的位移」的東西會來回振動——這就是簡諧運動。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$f'' > 0$ 表示函數在增加。」]
+  不對。$f'' > 0$ 表示\textbf{斜率}在增加，函數本身可以在減少。例如 $f(x) = x^2$ 在 $x < 0$ 時函數在減少
+  （$f' < 0$），但 $f'' = 2 > 0$：它在「越來越慢地減少」。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{極值與最佳化}
+\label{sec:ch4-extrema}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  \S\ref{sec:ch4-kinematics} 的上拋球在 $t \approx 2.04\ \mathrm{s}$ 時速度為零，那一刻正是最高點；
+  \S\ref{sec:ch4-rules} 的函數 $\frac{x}{1 + x^{2}}$ 在導數為零的地方取得最大值和最小值；
+  上一節又學會用二階導數判斷曲線向哪邊彎。這一節把這些線索整理起來，回答：
+  \textbf{怎樣系統地找出一個函數的最大值和最小值？物理和工程中的「最佳」設計怎樣計算？}
+\end{bridge}
+
+\subsection{動機：大自然和工程師都在找「最」}
+
+很多問題本質上是在問「最」：
+\begin{itemize}
+  \item 球最高能飛到哪裡？以什麼角度拋出，才能拋得最遠？
+  \item 用一塊固定大小的紙板做盒子，怎樣剪才能裝最多東西？
+  \item 汽水罐要裝固定的容量，怎樣的形狀最省鋁材？
+  \item 光由空氣射入水中，為什麼會折射？（答案：光走的是\textbf{最省時間}的路徑。）
+\end{itemize}
+在沒有微積分的年代，這些問題只能逐個試。微積分給了一個統一的方法。
+
+\subsection{關鍵觀察：山頂的切線是水平的}
+
+想像沿著一條山路走。上山時路面向上傾（斜率為正），下山時向下傾（斜率為負）。
+在山頂那一點，路面既不上也不下——\textbf{切線是水平的，斜率是零}。谷底也一樣。
+
+\begin{definition}[臨界點與極值]
+  \begin{itemize}
+    \item 如果 $f'(c) = 0$（或 $f'(c)$ 不存在），$c$ 稱為 $f$ 的\kw{臨界點}{critical point}。
+    \item 如果 $f(c)$ 比 $c$ 附近所有點的函數值都大，$f(c)$ 稱為\kw{局部極大值}{local maximum}；
+          都小，則稱為\kw{局部極小值}{local minimum}。兩者合稱\kw{極值}{extremum}。
+    \item 在整個考慮的範圍內最大（最小）的值，稱為\kw{全域最大值}{global maximum}（\kw{全域最小值}{global minimum}）。
+  \end{itemize}
+\end{definition}
+
+\begin{keyidea}[費馬定理（直覺版）]
+  如果可微函數 $f$ 在範圍\textbf{內部}的點 $c$ 取得局部極值，那麼 $f'(c) = 0$。
+\end{keyidea}
+
+\textbf{為什麼？}假設 $f(c)$ 是局部極大。取 $h > 0$ 很小，$f(c + h) \le f(c)$，所以差商 $\frac{f(c+h) - f(c)}{h} \le 0$；
+取 $h < 0$，分子仍然 $\le 0$ 而分母為負，差商 $\ge 0$。導數既要 $\le 0$ 又要 $\ge 0$，只能是 0。
+
+但要小心：\textbf{反過來不一定成立}。$f'(c) = 0$ 不保證是極值（圖 \ref{fig:ch4-extrema} ③）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=e1, width=5.4cm, height=5cm,
+    xmin=-1.6, xmax=1.6, ymin=-2.9, ymax=1.8,
+    axis lines=middle, xtick=\empty, ytick=\empty,
+    title={\small ① 局部極大}, clip=false]
+  \addplot[qmblue, very thick, domain=-1.4:1.4, samples=60] {1 - x^2};
+  \addplot[qmred, thick, domain=-0.7:0.7] {1};
+  \node[font=\scriptsize, anchor=north, align=center, fill=white, inner sep=1pt] at (axis cs:0,-1.75) {$f'$：$+$ \ensuremath{\rightarrow} 0 \ensuremath{\rightarrow} $-$\\$f'' < 0$};
+\end{axis}
+\begin{axis}[
+    name=e2, at={(e1.east)}, anchor=west, xshift=0.6cm,
+    width=5.4cm, height=5cm,
+    xmin=-1.6, xmax=1.6, ymin=-2.9, ymax=1.8,
+    axis lines=middle, xtick=\empty, ytick=\empty,
+    title={\small ② 局部極小}, clip=false]
+  \addplot[qmblue, very thick, domain=-1.4:1.4, samples=60] {x^2 - 1};
+  \addplot[qmred, thick, domain=-0.7:0.7] {-1};
+  \node[font=\scriptsize, anchor=north, align=center, fill=white, inner sep=1pt] at (axis cs:0,-1.75) {$f'$：$-$ \ensuremath{\rightarrow} 0 \ensuremath{\rightarrow} $+$\\$f'' > 0$};
+\end{axis}
+\begin{axis}[
+    name=e3, at={(e2.east)}, anchor=west, xshift=0.6cm,
+    width=5.4cm, height=5cm,
+    xmin=-1.6, xmax=1.6, ymin=-2.9, ymax=1.8,
+    axis lines=middle, xtick=\empty, ytick=\empty,
+    title={\small ③ 不是極值：$y = x^3$}, clip=false]
+  \addplot[qmblue, very thick, domain=-1.15:1.15, samples=60] {x^3};
+  \addplot[qmred, thick, domain=-0.7:0.7] {0};
+  \node[font=\scriptsize, anchor=north, align=center, fill=white, inner sep=1pt] at (axis cs:0,-1.75) {$f'$：$+$ \ensuremath{\rightarrow} 0 \ensuremath{\rightarrow} $+$\\$f''(0) = 0$};
+\end{axis}
+\end{tikzpicture}
+\caption{導數為零的三種情況（紅線是水平切線）。① 山頂：導數由正變負，是局部極大；
+② 谷底：導數由負變正，是局部極小；③ $y = x^3$ 在 $x = 0$ 處切線也是水平的，但導數在兩邊都是正的，
+函數一直上升，只是在 0 處「停一停」，所以\textbf{不是}極值。}
+\label{fig:ch4-extrema}
+\end{figure}
+
+\begin{keyidea}[判斷極值的兩個方法]
+  設 $f'(c) = 0$。
+  \begin{enumerate}
+    \item \textbf{一階導數判別法}：看 $f'$ 在 $c$ 左右的正負號。由 $+$ 變 $-$ 是極大，由 $-$ 變 $+$ 是極小，不變號則不是極值。
+    \item \textbf{二階導數判別法}：$f''(c) < 0$（凹向下）是極大；$f''(c) > 0$（凹向上）是極小；
+          $f''(c) = 0$ 則無法判斷，要改用方法 1。
+  \end{enumerate}
+\end{keyidea}
+
+\conceptcard{極值}{extremum}
+{函數在某點比附近所有值都大（極大）或都小（極小）。對可微函數，內部的極值點一定是導數為零的臨界點。}
+{上拋球的最高點（高度的極大）；$\frac{x}{1+x^2}$ 在 $x = 1$ 的極大值 $\frac{1}{2}$；
+ 彈簧振子在平衡位置時位能最小。}
+{工程設計的「最佳化」（最輕、最強、最便宜）；物理中穩定平衡對應位能的極小（第 6 章）；
+ 光走最省時間的路徑（費馬原理）；經濟學的利潤最大化；機器學習的訓練就是在找「誤差函數」的極小值。}
+{找極值像\textbf{在濃霧中登山找山頂}：你看不見遠處，只能感覺腳下的坡度。
+ 只要還在上坡，就繼續走；當腳下變平（導數為零），你可能到了山頂——
+ 但也可能只是半山的一塊平台（圖 \ref{fig:ch4-extrema} ③），要再看看前面是否仍然上坡。}
+
+\subsection{找全域最大（最小）值的步驟}
+
+在一個閉區間 $[a, b]$ 上，連續函數一定有最大值和最小值，而它們只可能出現在兩類地方：
+\textbf{臨界點}或\textbf{端點}。所以：
+
+\begin{keyidea}[閉區間上的最佳化步驟]
+  \begin{enumerate}
+    \item 寫出要最佳化的量，把它表示成\textbf{一個變數}的函數 $f(x)$，並寫出 $x$ 的允許範圍 $[a, b]$。
+    \item 解 $f'(x) = 0$，找出範圍內的臨界點。
+    \item 計算 $f$ 在所有臨界點和兩個端點的值。
+    \item 最大的就是最大值，最小的就是最小值。最後檢查答案在物理上是否合理。
+  \end{enumerate}
+\end{keyidea}
+
+第 1 步通常最難：題目往往有好幾個變數，要用題目給的\textbf{限制條件}消去多餘的變數。
+
+\subsection{物理例子}
+
+\begin{example}[上拋球的最高點]
+  球以 $v_0 = 20\ \si{\metre\per\second}$ 垂直上拋，$y(t) = 20t - 4.9t^{2}$（m）。求最大高度。
+\end{example}
+\begin{solution}
+  $y'(t) = 20 - 9.8t = 0$ 得 $t = \frac{20}{9.8} \approx 2.04\ \mathrm{s}$。
+  $y''(t) = -9.8 < 0$，是極大。代入：
+  \[
+    y_{\max} = 20 \times 2.041 - 4.9 \times 2.041^{2} \approx 20.4\ \mathrm{m}.
+  \]
+  一般公式：$t = \frac{v_0}{g}$，$y_{\max} = \frac{v_0^{2}}{2g}$。注意 $y'$ 就是速度，所以「高度最大」和「速度為零」是同一件事——
+  這正是 \S\ref{sec:ch4-kinematics} 例題中觀察到的。
+\end{solution}
+
+\begin{example}[拋得最遠的角度]
+  在平地上以速率 $v_0$、仰角 $\theta$ 拋出一個物體（忽略空氣阻力），它的水平射程是（冊B 會推導）
+  \[
+    R(\theta) = \frac{v_0^{2}\sin(2\theta)}{g}, \qquad 0 \le \theta \le \frac{\pi}{2}.
+  \]
+  求使射程最大的角度，以及 $v_0 = 20\ \si{\metre\per\second}$ 時的最大射程。
+\end{example}
+\begin{solution}
+  \textbf{第 1 步}已由題目給出。\textbf{第 2 步}：對 $\theta$ 微分（連鎖律，內層 $2\theta$ 的導數是 2）：
+  \[
+    R'(\theta) = \frac{2v_0^{2}\cos(2\theta)}{g} = 0 \quad\Longrightarrow\quad \cos(2\theta) = 0 \quad\Longrightarrow\quad 2\theta = \frac{\pi}{2},\ \theta = \frac{\pi}{4} = 45^\circ.
+  \]
+  \textbf{第 3 步}：端點 $\theta = 0$（平拋在地上）和 $\theta = \frac{\pi}{2}$（垂直上拋）都有 $R = 0$；臨界點 $R = \frac{v_0^{2}}{g}$。
+  \textbf{第 4 步}：最大射程在 $45^\circ$，$R_{\max} = \frac{20^{2}}{9.8} \approx 40.8\ \mathrm{m}$。
+
+  有趣的是，$30^\circ$ 和 $60^\circ$ 的射程相同（都是 $\frac{v_0^{2}}{g}\sin 60^\circ \approx 35.3\ \mathrm{m}$），
+  因為它們和 $45^\circ$ 的距離相等。真實的鉛球和標槍因為出手點比地面高、又有空氣阻力，最佳角度都比 $45^\circ$ 小。
+\end{solution}
+
+\subsection{幾何與工程例子}
+
+\begin{example}[紙盒的最大容量]
+  一塊 $30\ \mathrm{cm} \times 30\ \mathrm{cm}$ 的正方形紙板，在四角各剪去一個邊長 $x$ 的小正方形，
+  再把四邊摺起來做成無蓋的盒子。$x$ 應該是多少，盒子的容量才最大？
+\end{example}
+\begin{solution}
+  \textbf{第 1 步：寫出函數。}盒底是 $(30 - 2x) \times (30 - 2x)$ 的正方形，高是 $x$：
+  \[
+    V(x) = x\,(30 - 2x)^{2}, \qquad 0 \le x \le 15.
+  \]
+  （$x = 15$ 時盒底縮成一點。）
+
+  \textbf{第 2 步：微分。}乘積法則加連鎖律：
+  \[
+    V'(x) = (30 - 2x)^{2} + x \cdot 2(30 - 2x)(-2) = (30 - 2x)\bigl[(30 - 2x) - 4x\bigr] = (30 - 2x)(30 - 6x).
+  \]
+  $V' = 0$ 得 $x = 15$（端點）或 $x = 5$。
+
+  \textbf{第 3、4 步：比較。}$V(0) = 0$，$V(15) = 0$，$V(5) = 5 \times 20^{2} = 2000\ \mathrm{cm}^{3}$。
+  所以剪去 $5\ \mathrm{cm}$ 的正方形，容量最大，是 $2000\ \mathrm{cm}^{3}$（即 2 公升）。圖 \ref{fig:ch4-box} 畫出了 $V(x)$。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=10cm, height=6.5cm,
+    xlabel={剪去的邊長 $x$（cm）}, ylabel={容量 $V$（$\mathrm{cm}^3$）},
+    xmin=0, xmax=15.5, ymin=0, ymax=2500,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    scaled y ticks=false, yticklabel style={/pgf/number format/1000 sep={}}, clip=false]
+  \addplot[qmblue, very thick, domain=0:15, samples=100] {x*(30-2*x)^2};
+  \addplot[qmred, thick, domain=3:7] {2000};
+  \addplot[only marks, mark=*, mark size=2pt, qmred] coordinates {(5,2000)};
+  \addplot[qmgray, dashed] coordinates {(5,0) (5,2000)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south] at (axis cs:5,2080) {① 最大：$x = 5$，$V = 2000$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south west] at (axis cs:0.4,700) {② $V' > 0$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south west] at (axis cs:9,1150) {③ $V' < 0$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south east] at (axis cs:15,120) {④ 端點 $V = 0$};
+\end{axis}
+% 紙板示意
+\begin{scope}[xshift=10.2cm, yshift=1.2cm, scale=0.12]
+  \draw[thick, fill=qmorange!10] (0,0) rectangle (30,30);
+  \foreach \px/\py in {0/0, 25/0, 0/25, 25/25} \fill[qmgray!40] (\px,\py) rectangle ++(5,5);
+  \draw[dashed] (5,0) -- (5,30) (25,0) -- (25,30) (0,5) -- (30,5) (0,25) -- (30,25);
+  \node[font=\scriptsize] at (15,-3.5) {30 cm};
+  \node[font=\scriptsize] at (2.5,32.5) {$x$};
+  \node[font=\scriptsize, align=center] at (15,15) {⑤ 摺起\\虛線};
+\end{scope}
+\end{tikzpicture}
+\caption{紙盒問題。左：容量 $V(x) = x(30 - 2x)^2$。① 在 $x = 5$ 處切線水平（紅線），是最大值；
+② 在它左邊，多剪一點會令盒子變高，容量增加；③ 在它右邊，多剪一點盒底縮小得太厲害，容量減少；
+④ 兩個端點容量都是零。右：⑤ 紙板示意圖，灰色的四角被剪去，沿虛線摺起。}
+\label{fig:ch4-box}
+\end{figure}
+
+\begin{example}[最省材料的汽水罐]
+  一個圓柱形的罐要裝 $V = 330\ \mathrm{cm}^{3}$。忽略罐壁厚度，怎樣的半徑 $r$ 和高 $h$ 使表面積（用料）最少？
+\end{example}
+\begin{solution}
+  \textbf{第 1 步。}表面積＝上下兩個圓＋側面：$A = 2\pi r^{2} + 2\pi r h$。這裡有兩個變數，用限制條件
+  $V = \pi r^{2} h = 330$ 消去 $h$：$h = \frac{330}{\pi r^{2}}$。代入：
+  \[
+    A(r) = 2\pi r^{2} + 2\pi r\cdot\frac{330}{\pi r^{2}} = 2\pi r^{2} + \frac{660}{r}, \qquad r > 0.
+  \]
+  \textbf{第 2 步。}$A'(r) = 4\pi r - \frac{660}{r^{2}} = 0$，得 $r^{3} = \frac{660}{4\pi} = \frac{165}{\pi}$，
+  $r = \left(\frac{165}{\pi}\right)^{\frac{1}{3}} \approx 3.74\ \mathrm{cm}$。
+
+  \textbf{第 3 步。}$A''(r) = 4\pi + \frac{1320}{r^{3}} > 0$，是極小。此時
+  $h = \frac{330}{\pi \times 3.745^{2}} \approx 7.49\ \mathrm{cm} = 2r$，最少用料 $A \approx 264\ \mathrm{cm}^{2}$。
+
+  \textbf{結論：}最省材料的罐，\textbf{高度等於直徑}——像一個「矮胖」的罐。
+  如果改用半徑 $3.3\ \mathrm{cm}$（直徑 6.6 cm，接近常見汽水罐的粗細），高度要 $9.65\ \mathrm{cm}$，
+  表面積 $268\ \mathrm{cm}^{2}$，只多了約 1.5\%。這說明了一個普遍現象：\textbf{在極值附近，函數非常平坦}
+  （因為導數是零），稍微偏離最佳值，代價很小。所以設計師可以為了拿握舒適、罐頂罐底要較厚的材料等其他理由，
+  選擇較瘦長的形狀，而幾乎不會浪費材料。
+\end{solution}
+
+\subsection{費馬原理與折射定律（選讀）}
+
+\textit{本小節是選讀，跳過不影響後文。}
+
+光由空氣射進水中會「拐彎」（\textbf{折射}）。十七世紀，費馬提出：
+\textbf{光由一點到另一點，走的是花時間最少的路徑}（\kw{費馬原理}{Fermat's principle}）。
+光在水中比在空氣中慢，所以光寧願在空氣中多走一點、在水中少走一點——就像救生員要救水中的人，
+會先沿沙灘跑一段，再下水游過去，而不是直線衝過去（因為跑比游快）。
+
+設光由空氣中的點 $A$（離水面高 $a$）到水中的點 $B$（在水面下 $b$），兩點水平相距 $L$；
+光在水面上 $x$ 處入水，在空氣和水中的速率分別是 $v_1$ 和 $v_2$。總時間是
+\[
+  T(x) = \frac{\sqrt{a^{2} + x^{2}}}{v_1} + \frac{\sqrt{b^{2} + (L - x)^{2}}}{v_2}.
+\]
+（每一段的時間＝距離 ÷ 速率，距離由畢氏定理得到。）用連鎖律微分：
+\[
+  T'(x) = \frac{x}{v_1\sqrt{a^{2} + x^{2}}} - \frac{L - x}{v_2\sqrt{b^{2} + (L - x)^{2}}} = 0.
+\]
+而 $\frac{x}{\sqrt{a^{2} + x^{2}}} = \sin\theta_1$（入射角的正弦），$\frac{L - x}{\sqrt{b^{2} + (L-x)^{2}}} = \sin\theta_2$（折射角的正弦），所以
+\begin{equation}
+  \frac{\sin\theta_1}{v_1} = \frac{\sin\theta_2}{v_2}
+  \label{eq:ch4-snell}
+\end{equation}
+
+\begin{symlist}
+  \theta_1 & 入射角：空氣中的光線與水面的\textbf{法線}（垂直於水面的直線）之間的夾角。 \\
+  \theta_2 & 折射角：水中的光線與法線之間的夾角。 \\
+  v_1,\ v_2 & 光在空氣和水中的速率，單位 $\si{\metre\per\second}$；水中約為真空中的 $\frac{3}{4}$。
+\end{symlist}
+
+這正是\kw{斯涅爾定律}{Snell's law}（冊D 光學）。一條實驗定律，竟然可以由「最省時間」加上「導數為零」推出來！
+這是物理學中\textbf{變分原理}的第一個例子；第 20 章和冊F 的「最小作用量原理」是它的偉大推廣。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}「導數為零」不只是一個計算技巧，它反映了自然界的深刻規律：
+很多物理定律都可以寫成「某個量取極值」。穩定平衡是位能的極小；光走時間的極值路徑；
+更一般地，整個經典力學可以寫成「作用量取極值」。
+
+\medskip
+\textbf{接近這個理想的例子：}肥皂泡在給定體積下表面積最小，所以是球形；
+懸掛的鏈條（在重力下）取位能最低的形狀。
+
+\textbf{需要小心的例子：}極值不一定是\textbf{全域}最佳——一個球可以停在山坡上的一個小凹坑裡（局部極小），
+而不是山谷的最低點。機器學習的訓練也常常「卡」在局部極小。
+
+\textbf{科技應用：}飛機機翼和汽車外形的最佳化設計、電力網絡的最低成本調度、
+投資組合的風險最小化、手機天線形狀的最佳化——全部都是「解 $f' = 0$」的大規模版本。
+\end{physmeaning}
+
+\begin{simplebox}
+  山頂和谷底都是平的。所以要找最大或最小，就去找「導數等於零」的點，
+  再加上範圍的兩端，逐一比較。但平的地方不一定是山頂——也可能只是半山的平台，要檢查一下。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$f'(c) = 0$ 就一定是最大或最小。」]
+  反例：$y = x^{3}$ 在 $x = 0$（圖 \ref{fig:ch4-extrema} ③）。導數為零只是極值的\textbf{必要條件}，不是充分條件。
+\end{think}
+
+\begin{think}[常見誤解：「最大值一定在導數為零的地方。」]
+  在閉區間上，最大值也可能在\textbf{端點}，那裡導數不必為零。例如 $f(x) = x$ 在 $[0, 1]$ 上的最大值在 $x = 1$，
+  但 $f' = 1 \neq 0$。另外，尖角處（導數不存在）也可能是極值，例如 $|x|$ 在 0 處的最小值。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{微分近似與誤差估計}
+\label{sec:ch4-linear}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  \S\ref{sec:ch4-definition} 看到：把光滑曲線放大，它在一點附近看起來就像切線（圖 \ref{fig:ch4-zoom}）；
+  上一節又發現在極值附近函數非常平坦，偏離一點代價很小。這兩個觀察都指向同一個問題：
+  \textbf{輸入改變一點點，輸出大約改變多少？}這一節用導數回答它，並把答案用在兩件物理學家每天都做的事上：
+  \textbf{快速近似計算}和\textbf{量度誤差的估計}。
+\end{bridge}
+
+\subsection{動機：不用計算機，$\sqrt{4.1}$ 大約是多少？}
+
+我們知道 $\sqrt{4} = 2$。$4.1$ 比 4 大一點，所以 $\sqrt{4.1}$ 比 2 大一點——但大多少？
+導數正好回答「輸入增加一點，輸出增加多少」：$\sqrt{x}$ 的導數是 $\frac{1}{2\sqrt{x}}$，在 $x = 4$ 等於 $\frac{1}{4}$。
+意思是：在 $x = 4$ 附近，$x$ 每增加 1 單位，$\sqrt{x}$ 大約增加 $\frac{1}{4}$ 單位。$x$ 增加了 $0.1$，所以
+\[
+  \sqrt{4.1} \approx 2 + \frac{1}{4} \times 0.1 = 2.025.
+\]
+計算機給出 $2.024\,85\ldots$——誤差只有萬分之 1.5。
+
+\subsection{線性近似}
+
+\begin{keyidea}[線性近似（切線近似）]
+  如果 $f$ 在 $a$ 處可微，那麼當 $x$ 接近 $a$ 時，
+  \begin{equation}
+    f(x) \approx f(a) + f'(a)\,(x - a)
+    \label{eq:ch4-linear-approx}
+  \end{equation}
+  等價地，把 $x - a$ 寫成 $\Delta x$、$f(x) - f(a)$ 寫成 $\Delta y$：
+  \begin{equation}
+    \Delta y \approx f'(a)\,\Delta x
+    \label{eq:ch4-delta-y}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  a & 一個「已知的好點」，在那裡 $f(a)$ 和 $f'(a)$ 都容易算，例如 $\sqrt{4} = 2$。 \\
+  x & 我們想計算的點，靠近 $a$。 \\
+  f(a) + f'(a)(x - a) & 在 $a$ 處的切線方程（\S\ref{sec:ch4-definition} 例題）。用切線代替曲線，所以叫「切線近似」。 \\
+  \Delta x & 輸入的改變量 $x - a$。 \\
+  \Delta y & 輸出的\textbf{真實}改變量 $f(x) - f(a)$。 \\
+  f'(a)\,\Delta x & 沿著切線走 $\Delta x$ 所上升的高度，是 $\Delta y$ 的近似。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11cm, height=7.5cm,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=2.5, xmax=8.4, ymin=1.4, ymax=3.0,
+    xtick={4,6.5}, xticklabels={$a$, $a + \Delta x$},
+    ytick=\empty,
+    tick label style={font=\small}, label style={font=\small}, clip=false]
+  \addplot[qmblue, very thick, domain=2.6:7.4, samples=100] {sqrt(x)};
+  \addplot[qmred, thick, domain=2.6:7.4] {2 + 0.25*(x-4)};
+  \addplot[only marks, mark=*, mark size=2pt, black] coordinates {(4,2) (6.5,2.5495) (6.5,2.625)};
+  \addplot[qmgray, dashed] coordinates {(4,2) (6.5,2)};
+  \addplot[qmgray, dashed] coordinates {(4,1.4) (4,2)};
+  \addplot[qmgray, dashed] coordinates {(6.5,1.4) (6.5,2)};
+  % Delta y
+  \draw[<->, qmteal, thick] (axis cs:6.75,2) -- (axis cs:6.75,2.5495);
+  \draw[<->, qmred, thick] (axis cs:7.15,2) -- (axis cs:7.15,2.625);
+  \draw[<->, qmorange, thick] (axis cs:6.35,2.5495) -- (axis cs:6.35,2.625);
+  \draw[<->, qmgray, thick] (axis cs:4,1.9) -- (axis cs:6.5,1.9);
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (axis cs:5.25,1.84) {① $\Delta x$};
+  \node[font=\scriptsize, anchor=west, text=qmteal!70!black] at (axis cs:6.78,2.2) {② $\Delta y$};
+  \node[font=\scriptsize, anchor=west, text=qmred] at (axis cs:7.18,2.35) {③ $f'(a)\Delta x$};
+  \node[font=\scriptsize, anchor=east, text=qmorange!80!black, fill=white, inner sep=1pt] at (axis cs:6.3,2.72) {④ 誤差};
+  \node[font=\scriptsize, anchor=west, text=qmblue, fill=white, inner sep=1pt] at (axis cs:4.15,1.6) {⑤ 曲線 $y = \sqrt{x}$};
+  \node[font=\scriptsize, anchor=south east, text=qmred, fill=white, inner sep=1pt] at (axis cs:3.55,2.02) {⑥ 切線};
+\end{axis}
+\end{tikzpicture}
+\caption{線性近似的幾何意義（以 $y = \sqrt{x}$、$a = 4$ 為例，為了看得清楚，$\Delta x$ 取得很大，$= 2.5$）。
+① 輸入改變 $\Delta x$；② 曲線真正上升 $\Delta y$；③ 沿切線上升 $f'(a)\Delta x$；④ 兩者之差就是線性近似的誤差。
+⑤ 曲線向下彎，所以切線（⑥）在曲線上方，近似值偏大。$\Delta x$ 越小，④ 相對於 ② 越小。}
+\label{fig:ch4-linear}
+\end{figure}
+
+\subsection{誤差有多大？}
+
+線性近似忽略了曲線的彎曲。彎曲由二階導數描述（\S\ref{sec:ch4-higher}），所以誤差和 $f''$ 有關。
+更重要的是，誤差隨 $\Delta x$ 怎樣變化？以 $\sqrt{4 + \Delta x} \approx 2 + \frac{\Delta x}{4}$ 為例（python 驗算）：
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}c c c c@{}}
+\toprule
+$\Delta x$ & 真值 $\sqrt{4 + \Delta x}$ & 近似 $2 + \frac{\Delta x}{4}$ & 誤差 \\
+\midrule
+$1$ & $2.236\,07$ & $2.25$ & $1.4 \times 10^{-2}$ \\
+$0.5$ & $2.121\,32$ & $2.125$ & $3.7 \times 10^{-3}$ \\
+$0.1$ & $2.024\,85$ & $2.025$ & $1.5 \times 10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+$\Delta x$ 縮小 10 倍（由 1 到 0.1），誤差縮小約 100 倍。\textbf{線性近似的誤差和 $(\Delta x)^2$ 成正比。}
+第 6 章的泰勒級數會把這件事說清楚，並給出更精確的「二階近似」，把誤差再縮小。
+
+\conceptcard{線性近似}{linear approximation}
+{在一個已知點附近，用切線代替曲線：$f(a + \Delta x) \approx f(a) + f'(a)\Delta x$。誤差約和 $(\Delta x)^2$ 成正比。}
+{$\sqrt{4.1} \approx 2.025$（真值 2.02485）；$\sin(0.1) \approx 0.1$（真值 0.09983）；
+ $\ee^{0.05} \approx 1.05$（真值 1.05127）；$1.02^{10} \approx 1 + 10 \times 0.02 = 1.2$（真值 1.219）。}
+{工程師的心算；物理公式的簡化（例如小角度時 $\sin\theta \approx \theta$，第 6 章）；
+ 電子學中把非線性元件（如電晶體）在工作點附近當成線性元件；數值計算中「每一小步當作直線」的方法。}
+{線性近似像\textbf{用當前的車速預測一分鐘後的位置}：車速是 $20\ \si{\metre\per\second}$，
+ 一分鐘後大約在 1200 公尺外。時間越短，預測越準；時間越長，司機可能已經加速或剎車，預測就越不準。}
+
+\subsection{誤差估計：量度誤差怎樣「傳遞」到結果？}
+
+第 1 章說過，每一個量度值都有不確定度。如果我們用一個量度值 $x$ 去計算另一個量 $y = f(x)$，
+$x$ 的誤差 $\Delta x$ 會令 $y$ 產生多大的誤差？答案就是式 \eqref{eq:ch4-delta-y}：
+\begin{equation}
+  |\Delta y| \approx |f'(x)|\,|\Delta x|, \qquad
+  \frac{|\Delta y|}{|y|} \approx \left|\frac{x\,f'(x)}{f(x)}\right|\cdot\frac{|\Delta x|}{|x|}
+  \label{eq:ch4-error-prop}
+\end{equation}
+
+\begin{symlist}
+  \Delta x & 量度 $x$ 時的不確定度（第 1 章），例如尺的最小刻度的一半。 \\
+  \Delta y & 由此引起的 $y$ 的不確定度。 \\
+  |f'(x)| & 「放大倍率」：$y$ 對 $x$ 的敏感程度。取絕對值，因為誤差只關心大小。 \\
+  \frac{|\Delta y|}{|y|},\ \frac{|\Delta x|}{|x|} & 相對不確定度（第 1 章）。第二條式子把絕對誤差換成相對誤差。
+\end{symlist}
+
+對於最常見的冪律 $y = C\,x^{n}$（第 1 章的標度律），$f'(x) = nCx^{n-1}$，所以 $\frac{x\,f'(x)}{f(x)} = n$：
+\begin{equation}
+  \frac{\Delta y}{y} \approx n\,\frac{\Delta x}{x}
+  \label{eq:ch4-power-error}
+\end{equation}
+
+\begin{symlist}
+  n & 冪律的次方。 \\
+  \frac{\Delta x}{x} & 輸入的相對誤差。 \\
+  \frac{\Delta y}{y} & 輸出的相對誤差，是輸入的 $|n|$ 倍。
+\end{symlist}
+
+\begin{keyidea}[冪律的誤差規則]
+  \textbf{相對誤差乘上次方。}平方會把相對誤差加倍，立方會變成三倍，開平方會減半。
+  所以量度時要特別小心那些在公式中以\textbf{高次方}出現的量。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \fill[qmteal!35, even odd rule] (0,0) circle (2.3) (0,0) circle (2.0);
+  \fill[qmblue!10] (0,0) circle (2.0);
+  \draw[qmblue, thick] (0,0) circle (2.0);
+  \draw[qmteal, thick] (0,0) circle (2.3);
+  \draw[->, thick] (0,0) -- (2.0,0) node[midway, above, font=\small] {$r$};
+  \draw[<->, thick, qmred] (2.0,-0.25) -- (2.3,-0.25);
+  \node[font=\small, text=qmred, anchor=west] at (2.4,-0.3) {$\Delta r$};
+  \node[font=\small, align=center] at (-0.2,-0.9) {① 原本面積\\$\pi r^2$};
+  % 拉直的環
+  \begin{scope}[xshift=3.6cm, yshift=-0.15cm]
+    \fill[qmteal!35] (0,0) rectangle (6.4,0.3);
+    \draw[qmteal, thick] (0,0) rectangle (6.4,0.3);
+    \draw[<->, thick] (0,-0.3) -- node[below, font=\small] {周長 $2\pi r$} (6.4,-0.3);
+    \draw[<->, thick, qmred] (6.65,0) -- node[right, font=\small] {$\Delta r$} (6.65,0.3);
+    \node[font=\small, align=left, anchor=south west, text width=7.2cm] at (0,0.6) {② 把青色圓環剪開拉直，差不多是一個長 $2\pi r$、寬 $\Delta r$ 的長條，面積 $\Delta A \approx 2\pi r\,\Delta r$，正是 $\frac{\dd A}{\dd r}\,\Delta r$。};
+  \end{scope}
+\end{tikzpicture}
+\caption{誤差估計的幾何圖像。半徑 $r$ 量多了 $\Delta r$，面積多了一個細圓環（青色）。
+① 原來的圓面積 $\pi r^2$；② 圓環拉直後近似一個長條，面積 $\approx$ 周長 × 寬 $= 2\pi r\,\Delta r$。
+而 $2\pi r$ 正是 $\frac{\dd}{\dd r}(\pi r^2)$——面積的導數就是周長！}
+\label{fig:ch4-ring}
+\end{figure}
+
+\begin{example}[球的體積的誤差]
+  用卡尺量得一個球的半徑 $r = (10.0 \pm 0.1)\ \mathrm{cm}$。體積 $V = \frac{4}{3}\pi r^{3}$ 的不確定度是多少？
+\end{example}
+\begin{solution}
+  \textbf{方法一（導數）：}$\frac{\dd V}{\dd r} = 4\pi r^{2}$（這是球的表面積，和圖 \ref{fig:ch4-ring} 同一個道理）。
+  \[
+    \Delta V \approx 4\pi r^{2}\,\Delta r = 4\pi \times 10.0^{2} \times 0.1 \approx 126\ \mathrm{cm}^{3}.
+  \]
+  $V = \frac{4}{3}\pi \times 1000 \approx 4189\ \mathrm{cm}^{3}$，所以 $V = (4.19 \pm 0.13) \times 10^{3}\ \mathrm{cm}^{3}$。
+
+  \textbf{方法二（相對誤差）：}半徑的相對誤差 $\frac{0.1}{10.0} = 1\%$，體積 $\propto r^{3}$，所以相對誤差 $3 \times 1\% = 3\%$，
+  $0.03 \times 4189 \approx 126\ \mathrm{cm}^{3}$。兩法一致。
+
+  教訓：半徑只差 1\%，體積卻差 3\%。
+\end{solution}
+
+\begin{example}[單擺週期的誤差]
+  單擺週期 $P = 2\pi\sqrt{\frac{\ell}{g}}$（第 1 章）。若擺長 $\ell = (1.00 \pm 0.01)\ \mathrm{m}$，$g = 9.8\ \si{\metre\per\second\squared}$，
+  週期的不確定度是多少？反過來，若用量得的週期計算 $g = \frac{4\pi^{2}\ell}{P^{2}}$，而週期的相對誤差是 0.5\%，
+  $g$ 的相對誤差是多少？
+\end{example}
+\begin{solution}
+  $P \propto \ell^{\frac{1}{2}}$，由式 \eqref{eq:ch4-power-error}：$\frac{\Delta P}{P} \approx \frac{1}{2} \times 1\% = 0.5\%$。
+  $P = 2\pi\sqrt{\frac{1.00}{9.8}} \approx 2.007\ \mathrm{s}$，所以 $\Delta P \approx 0.010\ \mathrm{s}$。
+
+  反過來，$g \propto P^{-2}$，$n = -2$，所以 $\frac{\Delta g}{g} \approx 2 \times 0.5\% = 1\%$。
+  用單擺量 $g$ 時，量\textbf{時間}要比量長度更小心，因為時間以平方出現。實驗上常量度 20 次擺動的總時間再除以 20，
+  就是為了減少週期的相對誤差。
+
+  （同時考慮 $\ell$ 和 $P$ 兩者的誤差需要第 9 章的偏導數和第 19 章的誤差傳遞公式。）
+\end{solution}
+
+\begin{example}[國際太空站上的重力]
+  距地心 $r$ 處的重力加速度 $g(r) = g_0\left(\frac{R}{r}\right)^{2}$，其中 $R = 6371\ \mathrm{km}$ 是地球半徑，
+  $g_0 = 9.81\ \si{\metre\per\second\squared}$。用線性近似估計高度 $h$ 處的重力，並計算國際太空站（$h \approx 400\ \mathrm{km}$）上的重力。
+\end{example}
+\begin{solution}
+  $r = R + h$，$g \propto r^{-2}$。由式 \eqref{eq:ch4-power-error}，$n = -2$，$\frac{\Delta r}{r} = \frac{h}{R}$：
+  \[
+    \frac{\Delta g}{g_0} \approx -2\,\frac{h}{R}
+    \quad\Longrightarrow\quad
+    g(R + h) \approx g_0\left(1 - \frac{2h}{R}\right).
+  \]
+  代入 $h = 400\ \mathrm{km}$：$\frac{2h}{R} = \frac{800}{6371} \approx 0.126$，$g \approx 0.874\,g_0 \approx 8.58\ \si{\metre\per\second\squared}$。
+  精確值是 $g_0\left(\frac{6371}{6771}\right)^{2} \approx 0.885\,g_0 \approx 8.69\ \si{\metre\per\second\squared}$。
+  近似誤差約 1\%，因為 $\frac{h}{R} \approx 0.06$ 並不算非常小。第 6 章會用二階近似把誤差再縮小。
+
+  重要的物理結論：太空站上的重力仍然有地面的\textbf{近九成}！太空人「失重」不是因為那裡沒有重力，
+  而是因為太空站和太空人一起在自由下落（繞地球轉動），冊B 會詳細解釋。
+  另外，對於地面上幾十公尺的高度，$\frac{2h}{R}$ 小到可以忽略，這就是為什麼在日常生活中可以把 $g$ 當作常數。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}線性近似是物理學家最常用的工具，沒有之一。原因是：
+\textbf{幾乎所有光滑的關係，在足夠小的範圍內都是線性的。}胡克定律（彈力和伸長成正比）、
+歐姆定律（電流和電壓成正比）、熱膨脹（長度和溫度變化成正比）——這些「線性定律」
+很多其實是某個更複雜的關係在一小段範圍內的切線近似。
+
+\medskip
+\textbf{接近這個理想的例子：}小擾動、小誤差、小振幅——只要改變量相對於原本的量很小，線性近似就很準。
+
+\textbf{失效的例子：}改變量太大（例如把橡皮筋拉長三倍，彈力就不再和伸長成正比）；
+在極值點附近（$f' = 0$），線性近似說「$y$ 完全不變」，這時必須看二階項（第 6 章）。
+
+\textbf{科技應用：}GPS 接收器用線性近似反覆修正位置估計；電子工程的「小訊號模型」；
+天氣預報和工程模擬中的「線性化」；誤差分析是每一份實驗報告的必要部分。
+\end{physmeaning}
+
+\begin{simplebox}
+  在一點附近，曲線就像一條直線。所以「輸入改變一點點，輸出改變多少」的答案是：導數乘以那一點點。
+  量度誤差也一樣：量錯一點點，結果就錯「導數倍」那麼多。如果公式裡有平方，相對誤差就加倍。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$\Delta y$ 和 $f'(x)\Delta x$ 是相等的。」]
+  它們只是\textbf{約等於}。$\Delta y$ 是曲線上真正的改變，$f'(x)\Delta x$ 是切線上的改變（圖 \ref{fig:ch4-linear}）。
+  兩者之差和 $(\Delta x)^2$ 成正比，$\Delta x$ 越小，差得越少。下一節會看到，萊布尼茲正是把這個「越來越小」推到極限，
+  才寫出 $\dd y = f'(x)\,\dd x$ 這條\textbf{精確}的式子。
+\end{think}
+
+\begin{think}[常見誤解：「誤差會互相抵消，所以不用擔心。」]
+  隨機誤差有時會部分抵消，但系統誤差不會；而在冪律中，誤差會被\textbf{放大}。
+  例如用直徑計算球的體積，直徑量錯 2\%，體積就錯 6\%。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{萊布尼茲符號與隱函數微分}
+\label{sec:ch4-leibniz}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  整章我們一直在用 $\frac{\dd y}{\dd x}$，而且它表現得很像分數：連鎖律 $\frac{\dd y}{\dd u}\cdot\frac{\dd u}{\dd x}$ 看起來就是「$\dd u$ 約掉」；
+  上一節又看到 $\Delta y \approx f'(x)\Delta x$。但 \S\ref{sec:ch4-definition} 明明說導數是一個極限，不是除法。
+  另外，\S\ref{sec:ch4-transcendental} 求 $\ln x$ 的導數時，我們對一條\textbf{沒有解出 $y$} 的方程 $x = \ee^{y}$ 做了微分。這一節回答：
+  \textbf{$\dd x$ 和 $\dd y$ 本身有沒有意義？什麼時候可以把 $\frac{\dd y}{\dd x}$ 當分數用？方程解不出 $y$ 時怎樣求導數？}
+\end{bridge}
+
+\subsection{兩位發明者，兩套符號}
+
+微積分在十七世紀後期由牛頓（Isaac Newton）和萊布尼茲（Gottfried Wilhelm Leibniz）各自獨立發明。
+牛頓把變化的量稱為「流量」，用上面加點的 $\dot{x}$ 表示它的變化率；
+萊布尼茲則把 $x$ 的「無限小增量」寫成 $\dd x$，把導數寫成兩個無限小量的比 $\frac{\dd y}{\dd x}$。
+
+\begin{history}[符號之爭]
+  兩人為了誰先發明微積分，後來發生了激烈而漫長的爭論，英國和歐洲大陸的數學界因此長期各用各的符號。
+  一般認為，萊布尼茲的符號更容易操作、更能「自動」給出正確的結果，對微積分在歐洲大陸的迅速發展有很大幫助。
+  今天物理學兩套都用：時間導數常用牛頓的點（$\dot{x}$、$\ddot{x}$），其他情況多用萊布尼茲的 $\frac{\dd y}{\dd x}$。
+\end{history}
+
+\subsection{微分 $\dd y$：切線上的改變量}
+
+萊布尼茲心中的 $\dd x$ 是「無限小」的量——比任何正數都小，卻又不是零。
+這個想法在直覺上很有用，但在邏輯上很難說清楚（十九世紀的數學家因此改用極限重新建立微積分）。
+今天我們可以給 $\dd x$ 和 $\dd y$ 一個既精確、又保留直覺的意義：
+
+\begin{definition}[微分]
+  設 $y = f(x)$ 可微。把 $\dd x$ 看成 $x$ 的任意一個改變量（一個普通的數），定義 $y$ 的\kw{微分}{differential}為
+  \begin{equation}
+    \dd y = f'(x)\,\dd x
+    \label{eq:ch4-differential}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  \dd x & 自變數 $x$ 的改變量，可以任意選擇。在這個定義下 $\dd x = \Delta x$。 \\
+  \dd y & $y$ 的微分：沿\textbf{切線}（而不是沿曲線）走 $\dd x$ 時上升的高度，即圖 \ref{fig:ch4-linear} 的 ③。 \\
+  f'(x) & 導數。由定義立即得到 $\frac{\dd y}{\dd x} = f'(x)$——這一次，它\textbf{真的是}兩個數相除。
+\end{symlist}
+
+所以 $\dd y$ 和 $\Delta y$ 的分別是：$\Delta y$ 是曲線上真正的改變，$\dd y$ 是切線上的改變。
+$\dd x$ 越小，兩者越接近，而且它們的差比 $\dd x$ 本身小得多（和 $(\dd x)^2$ 成正比）。
+物理學家說「取一小段 $\dd x$」時，心中想的就是：小到可以把曲線當成直線，把 $\Delta y$ 當成 $\dd y$。
+
+\conceptcard{微分（萊布尼茲的 $\dd$）}{differential}
+{$\dd x$ 是 $x$ 的一個極小改變，$\dd y = f'(x)\,\dd x$ 是 $y$ 隨之在切線上的改變。直覺上是「無限小的增量」。}
+{圓面積 $A = \pi r^{2}$：$\dd A = 2\pi r\,\dd r$，即「一條周長 × 厚度 $\dd r$ 的細環」（圖 \ref{fig:ch4-ring}）；
+ 自由落體在 $t = 1\ \mathrm{s}$ 附近的一小段時間 $\dd t$ 內走了 $\dd x = 9.8\,\dd t$。}
+{物理推導的標準語言：「一小段導線 $\dd\ell$ 產生的磁場」（冊D）、「一小片質量 $\dd m$ 的轉動慣量」（第 10 章）、
+ 積分 $\int f(x)\,\dd x$ 中的 $\dd x$（第 7 章）、熱力學的 $\dd U = \dd Q - \dd W$（冊C）。}
+{$\dd x$ 像\textbf{顯微鏡下的一小片}：把一條曲線切成很多極薄的片，每一片薄到可以當成直的。
+ $\dd y$ 就是那一小片上 $y$ 的升降。}
+
+\subsection{什麼時候可以把 $\frac{\dd y}{\dd x}$ 當分數？}
+
+\begin{keyidea}[「分數規則」可以用的情況]
+  \begin{enumerate}
+    \item \textbf{連鎖律}：$\frac{\dd y}{\dd x} = \frac{\dd y}{\dd u}\cdot\frac{\dd u}{\dd x}$（\S\ref{sec:ch4-rules}）。
+    \item \textbf{反函數}：若 $y = f(x)$ 有反函數 $x = f^{-1}(y)$，則
+          \begin{equation}
+            \frac{\dd x}{\dd y} = \frac{1}{\frac{\dd y}{\dd x}}
+            \label{eq:ch4-inverse}
+          \end{equation}
+          （在 $\frac{\dd y}{\dd x} \neq 0$ 的地方）。
+    \item \textbf{移項}：由 $\frac{\dd y}{\dd x} = f'(x)$ 寫成 $\dd y = f'(x)\,\dd x$，這是解微分方程（第 12 章「分離變數法」）和換元積分（第 8 章）的第一步。
+  \end{enumerate}
+\end{keyidea}
+
+\begin{symlist}
+  \frac{\dd x}{\dd y} & 反函數的導數：$y$ 改變一點，$x$ 改變多少。 \\
+  \frac{1}{\frac{\dd y}{\dd x}} & 原函數導數的倒數。幾何上：把圖對調 $x$ 軸和 $y$ 軸，斜率變成倒數。
+\end{symlist}
+
+\begin{think}[什麼時候\textbf{不可以}當分數？]
+  \begin{itemize}
+    \item \textbf{二階導數}：$\frac{\dd^{2} y}{\dd x^{2}}$ 不是 $\frac{(\dd y)^2}{(\dd x)^2}$，也不能「約掉一個 $\dd x$」變成 $\frac{\dd^2 y}{\dd x}$。
+    \item \textbf{偏導數}（第 9 章）：$\frac{\partial z}{\partial x}\cdot\frac{\partial x}{\partial y}$ 一般\textbf{不等於} $\frac{\partial z}{\partial y}$。
+          熱力學中甚至有 $\left(\frac{\partial P}{\partial V}\right)_T\left(\frac{\partial V}{\partial T}\right)_P\left(\frac{\partial T}{\partial P}\right)_V = -1$ 這種「約分後得 $-1$」的式子。
+  \end{itemize}
+  規則：一元函數的一階導數可以放心當分數用；其他情況要小心。
+\end{think}
+
+\begin{example}[反三角函數的導數]
+  $y = \arcsin x$（即 $\sin y = x$，$-\frac{\pi}{2} \le y \le \frac{\pi}{2}$）是 $\sin$ 的反函數（第 2 章）。求 $\frac{\dd y}{\dd x}$。
+\end{example}
+\begin{solution}
+  由 $x = \sin y$，$\frac{\dd x}{\dd y} = \cos y$。由式 \eqref{eq:ch4-inverse}：
+  \[
+    \frac{\dd y}{\dd x} = \frac{1}{\cos y}.
+  \]
+  答案要用 $x$ 表示。因為 $\cos^{2} y = 1 - \sin^{2} y = 1 - x^{2}$，而 $y$ 在 $\left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$ 時 $\cos y \ge 0$，
+  所以 $\cos y = \sqrt{1 - x^{2}}$：
+  \[
+    \frac{\dd}{\dd x}\arcsin x = \frac{1}{\sqrt{1 - x^{2}}}.
+  \]
+  例如在 $x = 0.5$，導數 $= \frac{1}{\sqrt{0.75}} \approx 1.155$。這個結果在第 8 章計算積分時會用到。
+\end{solution}
+
+\subsection{隱函數微分}
+
+有些曲線不容易（或不可能）寫成 $y = f(x)$ 的形式。例如半徑 5 的圓：
+\[
+  x^{2} + y^{2} = 25.
+\]
+每一個 $x$ 對應兩個 $y$（上半圓和下半圓），所以它不是一個函數。但在圓上的每一點（左右兩端除外），
+曲線在局部看起來仍然像一個函數的圖，仍然有切線。怎樣求切線斜率？
+
+\begin{keyidea}[隱函數微分的步驟]
+  \begin{enumerate}
+    \item 把 $y$ 看成 $x$ 的某個（不知道公式的）函數 $y(x)$。
+    \item 把方程\textbf{兩邊}同時對 $x$ 微分。凡是含 $y$ 的項，都要用連鎖律乘上 $\frac{\dd y}{\dd x}$。
+          例如 $\frac{\dd}{\dd x}(y^{2}) = 2y\,\frac{\dd y}{\dd x}$。
+    \item 把 $\frac{\dd y}{\dd x}$ 解出來。答案通常同時含有 $x$ 和 $y$。
+  \end{enumerate}
+  這種方法稱為\kw{隱函數微分}{implicit differentiation}，因為 $y$ 是「隱藏」在方程裡、沒有被明確寫出來的函數。
+\end{keyidea}
+
+對圓 $x^{2} + y^{2} = 25$：兩邊對 $x$ 微分，
+\[
+  2x + 2y\,\frac{\dd y}{\dd x} = 0
+  \quad\Longrightarrow\quad
+  \frac{\dd y}{\dd x} = -\frac{x}{y}.
+\]
+在點 $(3, 4)$，斜率 $= -\frac{3}{4}$；在點 $(3, -4)$，斜率 $= +\frac{3}{4}$。
+同一個 $x = 3$，上下兩點的斜率不同，公式透過 $y$ 自動分辨了它們。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=8.5cm, height=8.5cm, axis equal image,
+    xlabel={$x$}, ylabel={$y$},
+    xmin=-7, xmax=8.5, ymin=-7, ymax=7.5,
+    axis lines=middle, xtick={3}, ytick={-4,4},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmblue, very thick, domain=0:360, samples=120] ({5*cos(x)},{5*sin(x)});
+  \addplot[qmred, thick, domain=0:6.5] {4 - 0.75*(x-3)};
+  \addplot[qmteal, thick, domain=0:6.5] {-4 + 0.75*(x-3)};
+  \addplot[qmgray, dashed] coordinates {(0,0) (3,4)};
+  \addplot[only marks, mark=*, mark size=2pt, black] coordinates {(3,4) (3,-4)};
+  \node[font=\scriptsize, anchor=south west, fill=white, inner sep=1pt] at (axis cs:3.2,4.2) {① $(3, 4)$，斜率 $-\frac{3}{4}$};
+  \node[font=\scriptsize, anchor=north west, fill=white, inner sep=1pt] at (axis cs:3.2,-4.2) {② $(3, -4)$，斜率 $+\frac{3}{4}$};
+  \node[font=\scriptsize, anchor=east, fill=white, inner sep=1pt, text=qmgray!80!black] at (axis cs:1.2,2.6) {③ 半徑，斜率 $\frac{4}{3}$};
+  \node[font=\scriptsize, anchor=north east, text=qmblue] at (axis cs:-3.6,-3.6) {$x^2 + y^2 = 25$};
+\end{axis}
+\end{tikzpicture}
+\caption{隱函數微分。圓 $x^2 + y^2 = 25$ 不是一個函數，但每一點仍有切線。
+① 上半圓的點 $(3, 4)$，切線斜率 $-\frac{3}{4}$（紅線）；② 下半圓的點 $(3, -4)$，斜率 $+\frac{3}{4}$（青線）；
+③ 半徑（虛線）的斜率是 $\frac{4}{3}$，和切線斜率相乘得 $-1$——切線垂直於半徑，這是圓的著名性質，這裡由微積分自動得到。}
+\label{fig:ch4-implicit}
+\end{figure}
+
+\begin{example}[證明分數次方的冪法則]
+  設 $y = x^{\frac{p}{q}}$（$p$、$q$ 是整數，$q > 0$，$x > 0$）。用隱函數微分證明 $\frac{\dd y}{\dd x} = \frac{p}{q}x^{\frac{p}{q} - 1}$。
+\end{example}
+\begin{solution}
+  兩邊 $q$ 次方，化成只有整數次方的方程：$y^{q} = x^{p}$。兩邊對 $x$ 微分（左邊用連鎖律；整數次方的冪法則已在 \S\ref{sec:ch4-rules} 證明，
+  負整數可用商法則驗證）：
+  \[
+    q\,y^{q-1}\,\frac{\dd y}{\dd x} = p\,x^{p-1}
+    \quad\Longrightarrow\quad
+    \frac{\dd y}{\dd x} = \frac{p\,x^{p-1}}{q\,y^{q-1}}.
+  \]
+  代入 $y = x^{\frac{p}{q}}$，$y^{q-1} = x^{\frac{p(q-1)}{q}} = x^{p - \frac{p}{q}}$：
+  \[
+    \frac{\dd y}{\dd x} = \frac{p}{q}\cdot\frac{x^{p-1}}{x^{p - \frac{p}{q}}} = \frac{p}{q}\,x^{p - 1 - p + \frac{p}{q}} = \frac{p}{q}\,x^{\frac{p}{q} - 1}.
+  \]
+  證畢。這兌現了 \S\ref{sec:ch4-rules} 的承諾。
+\end{solution}
+
+\subsection{相關變化率}
+
+隱函數微分最實用的應用，是\kw{相關變化率}{related rates}：幾個量由一條方程連在一起，
+而且它們都隨\textbf{時間}改變。對方程兩邊同時對 $t$ 微分，就得到它們的變化率之間的關係。
+
+\begin{example}[滑下的梯子]
+  一把長 $5\ \mathrm{m}$ 的梯子靠在牆上。梯腳以 $0.3\ \si{\metre\per\second}$ 的速率離開牆壁滑出。
+  當梯腳離牆 $3\ \mathrm{m}$ 時，梯頂沿牆下滑的速度是多少？
+\end{example}
+\begin{solution}
+  設梯腳離牆 $x$、梯頂離地 $y$（圖 \ref{fig:ch4-ladder}）。由畢氏定理，任何時刻都有
+  \[
+    x^{2} + y^{2} = 25.
+  \]
+  兩邊對時間 $t$ 微分（$x$、$y$ 都是 $t$ 的函數）：
+  \[
+    2x\,\frac{\dd x}{\dd t} + 2y\,\frac{\dd y}{\dd t} = 0
+    \quad\Longrightarrow\quad
+    \frac{\dd y}{\dd t} = -\frac{x}{y}\,\frac{\dd x}{\dd t}.
+  \]
+  當 $x = 3$ 時 $y = 4$，$\frac{\dd x}{\dd t} = 0.3$：
+  \[
+    \frac{\dd y}{\dd t} = -\frac{3}{4} \times 0.3 = -0.225\ \si{\metre\per\second}.
+  \]
+  負號表示 $y$ 在減少：梯頂以 $0.225\ \si{\metre\per\second}$ 下滑。
+  有趣的是，$\frac{x}{y}$ 隨梯子滑下而變大，所以梯頂越接近地面時滑得越快——即使梯腳的速率不變。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.85]
+  \fill[pattern=north east lines, pattern color=qmgray] (-0.3,0) rectangle (0,5.4);
+  \draw[thick] (0,0) -- (0,5.4);
+  \fill[pattern=north east lines, pattern color=qmgray] (0,-0.3) rectangle (6.2,0);
+  \draw[thick] (0,0) -- (6.2,0);
+  \draw[qmorange!80!black, line width=2.5pt] (3,0) -- (0,4);
+  \draw[qmorange!40, line width=2.5pt, dashed] (4,0) -- (0,3);
+  \draw[<->, qmblue] (0,-0.6) -- node[below, font=\small] {$x = 3$} (3,-0.6);
+  \draw[<->, qmblue] (-0.7,0) -- node[left, font=\small] {$y = 4$} (-0.7,4);
+  \node[font=\small, anchor=south west] at (1.55,2.05) {① 長 5 m};
+  \draw[->, qmred, very thick] (3,0.25) -- (3.9,0.25);
+  \node[font=\small, text=qmred, anchor=south west] at (4.0,0.5) {② $\frac{\dd x}{\dd t} = 0.3$};
+  \draw[->, qmteal, very thick] (0.25,4) -- (0.25,3.1);
+  \node[font=\small, text=qmteal!70!black, anchor=west] at (0.4,4.4) {③ $\frac{\dd y}{\dd t} = ?$};
+  \node[font=\scriptsize, text=qmgray, anchor=west, align=left] at (3.4,2.9) {④ 虛線：稍後的位置};
+\end{tikzpicture}
+\caption{滑下的梯子。① 梯長固定 5 m，所以 $x^2 + y^2 = 25$ 永遠成立；② 梯腳以 $0.3\ \si{\metre\per\second}$ 向右滑；
+③ 梯頂向下滑，速度待求；④ 淡色虛線是稍後梯子的位置：$x$ 增加時 $y$ 必須減少。}
+\label{fig:ch4-ladder}
+\end{figure}
+
+\begin{example}[物理：波義耳定律與針筒]
+  溫度不變時，一定量氣體的壓力和體積滿足 $PV = $ 常數（\kw{波義耳定律}{Boyle's law}，冊C）。
+  用手推動針筒，某一刻氣體體積 $V = 50\ \mathrm{mL}$、壓力 $P = 100\ \mathrm{kPa}$，體積以每秒 $2\ \mathrm{mL}$ 減少。
+  此刻壓力增加得多快？
+\end{example}
+\begin{solution}
+  對 $PV = C$ 兩邊對 $t$ 微分（乘積法則）：
+  \[
+    \frac{\dd P}{\dd t}\,V + P\,\frac{\dd V}{\dd t} = 0
+    \quad\Longrightarrow\quad
+    \frac{\dd P}{\dd t} = -\frac{P}{V}\,\frac{\dd V}{\dd t}.
+  \]
+  代入 $\frac{\dd V}{\dd t} = -2\ \si{\milli\litre\per\second}$：
+  \[
+    \frac{\dd P}{\dd t} = -\frac{100\ \mathrm{kPa}}{50\ \mathrm{mL}} \times \left(-2\ \mathrm{mL\,s^{-1}}\right) = 4\ \si{\kilo\pascal\per\second}.
+  \]
+  $\mathrm{mL^{-1}}$ 和 $\mathrm{mL}$ 約掉，單位自然是 $\si{\kilo\pascal\per\second}$（第 1 章「讓單位幫你檢查」）。
+  改寫成 $\frac{1}{P}\frac{\dd P}{\dd t} = -\frac{1}{V}\frac{\dd V}{\dd t}$：\textbf{壓力的相對變化率等於體積的相對變化率的負值}——
+  體積每秒縮小 4\%，壓力每秒增加 4\%。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}萊布尼茲符號是物理學家「用無限小量思考」的語言。
+把一根棒切成無數個 $\dd x$，每一小段的質量是 $\dd m = \lambda\,\dd x$；把一段時間切成無數個 $\dd t$，
+每一小段走的距離是 $\dd x = v\,\dd t$……然後把它們全部加起來——這就是第 7 章的積分（第 8 章再深入）。
+隱函數微分和相關變化率則告訴我們：當幾個量被一條\textbf{守恆定律或約束}綁在一起時，它們的變化率也被綁在一起。
+
+\medskip
+\textbf{接近這個理想的例子：}幾何約束（梯子長度不變）、氣體定律、能量守恆
+（$\frac{1}{2}mv^2 + mgh = $ 常數，兩邊對時間微分可得出速度和高度變化率的關係）。
+
+\textbf{需要小心的例子：}多變數的情況（第 9 章），$\dd$ 要換成 $\partial$，「分數規則」不再總是成立。
+
+\textbf{科技應用：}雷射測速槍（連續量度距離，由距離的變化率求速度）；機械人手臂的控制（關節角度的變化率和手的速度之間的關係）；
+工程中的「靈敏度分析」。
+\end{physmeaning}
+
+\begin{simplebox}
+  $\dd x$ 就是「$x$ 的一小點改變」，$\dd y$ 就是 $y$ 隨之在切線上的一小點改變，
+  導數就是這兩小點的比。所以在簡單的情況下，它真的可以當分數約分和移項。
+  方程解不出 $y$ 也不怕：兩邊一起微分，記得每遇到 $y$ 就乘上 $\frac{\dd y}{\dd x}$。
+\end{simplebox}
+
+\begin{think}[常見誤解：「隱函數微分時，$\frac{\dd}{\dd x}(y^{2}) = 2y$。」]
+  漏了連鎖律！$y$ 是 $x$ 的函數，$y^2$ 對 $x$ 的導數是 $2y\cdot\frac{\dd y}{\dd x}$。
+  把 $y$ 想成 $(\text{某個函數})$，就不會忘：$\frac{\dd}{\dd x}\bigl[(\cdots)^2\bigr] = 2(\cdots)\cdot(\cdots)'$。
+\end{think}
+
+\begin{think}[常見誤解：「$\dd x$ 是一個非常小的數，例如 0.0001。」]
+  在「微分」的定義中，$\dd x$ 可以是任何數；只是當它很小時，$\dd y$ 才是 $\Delta y$ 的好近似。
+  在導數 $\frac{\dd y}{\dd x}$ 和積分 $\int f\,\dd x$（第 7 章）中，$\dd x$ 代表一個取極限的過程，而不是某個固定的小數字。
+  不論哪種理解，「$\dd x$ 是零」都是錯的。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section*{本章小結}
+\addcontentsline{toc}{section}{本章小結}\markright{本章小結}
+% ------------------------------------------------------------
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+節 & 核心概念 & 關鍵式子／規則 \\
+\midrule
+\S5.1 變化率 & 平均變化率＝割線斜率；時間段趨近零得瞬時變化率 & $\frac{\Delta y}{\Delta x} = \frac{f(x_2) - f(x_1)}{x_2 - x_1}$ \\
+\S5.2 導數的定義 & 導數＝差商的極限＝切線斜率＝瞬時變化率；可微＝局部像直線 & $f'(x) = \lim_{h \to 0}\frac{f(x+h) - f(x)}{h}$ \\
+\S5.3 運動學 & 速度是位置的導數，加速度是速度的導數；讀運動圖 & $v = \frac{\dd x}{\dd t}$，$a = \frac{\dd v}{\dd t} = \frac{\dd^2 x}{\dd t^2}$ \\
+\S5.4 微分規則 & 線性、冪、乘積、連鎖、商 & $(fg)' = f'g + fg'$；$\frac{\dd y}{\dd x} = \frac{\dd y}{\dd u}\frac{\dd u}{\dd x}$ \\
+\S5.5 超越函數 & 弧度使 $\frac{\sin h}{h} \to 1$；$\ee$ 使 $\ee^x$ 的導數是自己 & $(\sin x)' = \cos x$；$(\ee^{x})' = \ee^{x}$；$(\ln x)' = \frac{1}{x}$ \\
+\S5.6 高階導數 & 二階導數描述彎曲；力決定加速度；簡諧運動 & $\frac{\dd^2 x}{\dd t^2} = -\omega^2 x$ \\
+\S5.7 極值 & 內部極值處導數為零；比較臨界點與端點 & $f'(c) = 0$；$f''(c) \gtrless 0$ \\
+\S5.8 線性近似 & 切線代替曲線；誤差傳遞 & $\Delta y \approx f'(x)\Delta x$；$\frac{\Delta y}{y} \approx n\frac{\Delta x}{x}$ \\
+\S5.9 萊布尼茲符號 & 微分 $\dd y$；反函數；隱函數微分；相關變化率 & $\dd y = f'(x)\,\dd x$；$\frac{\dd x}{\dd y} = \frac{1}{\frac{\dd y}{\dd x}}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{重要公式}
+\addcontentsline{toc}{section}{重要公式}\markright{重要公式}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.1}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+名稱 & 公式 & 備註 \\
+\midrule
+導數的定義 & $f'(x) = \lim_{h \to 0}\frac{f(x+h) - f(x)}{h}$ & 式 \eqref{eq:ch4-derivative} \\
+冪法則 & $\frac{\dd}{\dd x}x^{n} = n\,x^{n-1}$ & 任何實數 $n$ \\
+乘積法則 & $(fg)' = f'g + fg'$ & 輪流微分 \\
+商法則 & $\left(\frac{f}{g}\right)' = \frac{f'g - fg'}{g^{2}}$ & 分子是減號 \\
+連鎖律 & $\frac{\dd}{\dd x}f(g(x)) = f'(g(x))\,g'(x)$ & 外層乘內層 \\
+三角函數 & $(\sin x)' = \cos x$，$(\cos x)' = -\sin x$ & $x$ 以弧度計 \\
+指數與對數 & $(\ee^{kx})' = k\,\ee^{kx}$，$(\ln x)' = \frac{1}{x}$，$(a^x)' = (\ln a)\,a^{x}$ & $\ee \approx 2.718$ \\
+兩個基本極限 & $\lim_{h \to 0}\frac{\sin h}{h} = 1$，$\lim_{h \to 0}\frac{\ee^{h} - 1}{h} = 1$ & 弧度與 $\ee$ 的由來 \\
+簡諧運動 & $x = A\cos(\omega t)$，$v_{\max} = A\omega$，$a_{\max} = A\omega^{2}$ & $\ddot{x} = -\omega^{2}x$ \\
+線性近似 & $f(a + \Delta x) \approx f(a) + f'(a)\Delta x$ & 誤差 $\propto (\Delta x)^2$ \\
+冪律誤差 & $\frac{\Delta y}{y} \approx n\,\frac{\Delta x}{x}$ & $y \propto x^{n}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section*{中英關鍵字}
+\addcontentsline{toc}{section}{中英關鍵字}\markright{中英關鍵字}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l @{\qquad} l l@{}}
+\toprule
+中文 & English & 中文 & English \\
+\midrule
+平均變化率 & average rate of change & 動能 & kinetic energy \\
+瞬時變化率 & instantaneous rate of change & 夾擠定理 & squeeze theorem \\
+割線 & secant line & 二階導數 & second derivative \\
+切線 & tangent line & 凹向上／凹向下 & concave up／down \\
+極限 & limit & 拐點 & inflection point \\
+導數 & derivative & 急動度 & jerk \\
+可微 & differentiable & 振幅 & amplitude \\
+微分（動作） & differentiation & 簡諧運動 & simple harmonic motion \\
+差商 & difference quotient & 階乘 & factorial \\
+導函數 & derivative function & 臨界點 & critical point \\
+算符 & operator & 極值 & extremum \\
+中央差分 & central difference & 局部極大 & local maximum \\
+速度 & velocity & 全域最大 & global maximum \\
+速率 & speed & 費馬原理 & Fermat's principle \\
+加速度 & acceleration & 斯涅爾定律 & Snell's law \\
+合成函數 & composite function & 線性近似 & linear approximation \\
+連鎖律 & chain rule & 微分（$\dd y$） & differential \\
+自然指數函數 & natural exponential function & 隱函數微分 & implicit differentiation \\
+波義耳定律 & Boyle's law & 相關變化率 & related rates \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題}
+\addcontentsline{toc}{section}{習題}\markright{習題}
+% ------------------------------------------------------------
+
+\textbf{基礎題}
+\begin{enumerate}[label=\textbf{5.\arabic*}]
+  \item 用導數的定義（極限）求 $f(x) = 3x^{2} - x$ 的導數。
+  \item 求導數：(a) $4x^{3} - \frac{2}{\sqrt{x}}$；(b) $x^{2}\ee^{x}$；(c) $\sin(3x^{2})$；(d) $\ln(\cos x)$。
+  \item 一個物體的位置是 $x(t) = 2t^{3} - 9t^{2} + 12t$（m，$t$ 以 s 計）。求 $v(t)$、$a(t)$；何時速度為零？那些時刻的加速度是多少？
+  \item 求 $y = \ee^{x}$ 在 $x = 0$ 處和 $y = \ln x$ 在 $x = 1$ 處的切線方程。兩條切線有什麼關係？
+  \item 求 $f(x) = x\,\ee^{-x}$（$x \ge 0$）的最大值。
+\end{enumerate}
+
+\textbf{進階題}
+\begin{enumerate}[label=\textbf{5.\arabic*}, resume]
+  \item 用 $\cos(x + h) = \cos x\cos h - \sin x\sin h$ 和兩個基本極限，證明 $\frac{\dd}{\dd x}\cos x = -\sin x$。
+  \item 求 $y = x^{x}$（$x > 0$）的導數，並找出它的最小值點。（提示：$x^{x} = \ee^{x\ln x}$。）
+  \item 曲線 $x^{2} + xy + y^{2} = 7$ 經過點 $(1, 2)$。求曲線在該點的切線斜率。
+  \item 用線性近似估計 (a) $\sqrt[3]{27.5}$；(b) $\cos(0.05)$。和計算機的值比較；(b) 的結果說明了什麼？
+\end{enumerate}
+
+\textbf{物理應用題}
+\begin{enumerate}[label=\textbf{5.\arabic*}, resume]
+  \item 在離地 $1.5\ \mathrm{m}$ 處以 $12\ \si{\metre\per\second}$ 把球垂直上拋（$g = 9.8\ \si{\metre\per\second\squared}$）。求最大高度，以及球落地時的速度。
+  \item 電容放電時，電壓是 $V(t) = 9\,\ee^{-\frac{t}{\tau}}$（V），其中 $\tau = 2\ \mathrm{s}$。證明 $\frac{\dd V}{\dd t} = -\frac{V}{\tau}$，並求 $t = 0$ 和 $t = 2\ \mathrm{s}$ 時的電壓變化率。
+  \item 一個球形氣球的半徑以 $2\ \si{\centi\metre\per\second}$ 增加。當半徑是 $10\ \mathrm{cm}$ 時，體積增加得多快？
+  \item 手機收到的訊號強度與距離的平方成反比。由離基地台 $100\ \mathrm{m}$ 走到 $103\ \mathrm{m}$，用線性近似估計訊號強度減少了百分之幾，並和精確值比較。
+\end{enumerate}
+
+\textbf{思考題}
+\begin{enumerate}[label=\textbf{5.\arabic*}, resume]
+  \item 某一瞬間汽車的速度錶顯示 0。此刻汽車的加速度一定是零嗎？舉一個日常例子說明。
+  \item 同步衛星在地面上空約 $35\,786\ \mathrm{km}$。能不能用 $g \approx g_0\left(1 - \frac{2h}{R}\right)$ 估計那裡的重力？為什麼？
+  \item $10^{x}$ 的導數是 $(\ln 10)\,10^{x} \approx 2.303 \times 10^{x}$。用自己的話解釋：為什麼數學家和物理學家偏愛以 $\ee$ 為底，而不是以 10 為底？
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題詳解}
+\addcontentsline{toc}{section}{習題詳解}\markright{習題詳解}
+% ------------------------------------------------------------
+
+\begin{solbox}{5.1}{用定義求導數}
+\textbf{題目：}用極限定義求 $f(x) = 3x^{2} - x$ 的導數。
+\sollabel{思路}考的是式 \eqref{eq:ch4-derivative}：寫差商、展開、約掉 $h$、取極限。
+\sollabel{步驟}$f(x + h) = 3(x + h)^{2} - (x + h) = 3x^{2} + 6xh + 3h^{2} - x - h$。
+減去 $f(x) = 3x^{2} - x$，分子 $= 6xh + 3h^{2} - h$。除以 $h$（$h \neq 0$）：$6x + 3h - 1$。令 $h \to 0$：$6x - 1$。
+\sollabel{答案}$f'(x) = 6x - 1$。
+\sollabel{檢查與意義}用規則：$(3x^2)' - (x)' = 6x - 1$ \ensuremath{\checkmark}。在 $x = \frac{1}{6}$ 導數為零，是拋物線的最低點。
+\sollabel{常見錯誤}在約掉 $h$ 之前就令 $h = 0$，得到 $\frac{0}{0}$；或展開 $(x + h)^2$ 時漏了交叉項 $2xh$。
+\end{solbox}
+
+\begin{solbox}{5.2}{微分規則練習}
+\textbf{題目：}求 (a) $4x^{3} - \frac{2}{\sqrt{x}}$；(b) $x^{2}\ee^{x}$；(c) $\sin(3x^{2})$；(d) $\ln(\cos x)$ 的導數。
+\sollabel{思路}(a) 改寫成冪；(b) 乘積法則；(c)(d) 連鎖律。
+\sollabel{步驟}(a) $4x^{3} - 2x^{-\frac{1}{2}}$ \ensuremath{\rightarrow} $12x^{2} + x^{-\frac{3}{2}}$。
+(b) $2x\,\ee^{x} + x^{2}\ee^{x} = x(x + 2)\ee^{x}$。
+(c) 外層 $\sin u$，內層 $u = 3x^{2}$：$\cos(3x^{2})\cdot 6x$。
+(d) 外層 $\ln u$，內層 $u = \cos x$：$\frac{1}{\cos x}\cdot(-\sin x) = -\tan x$。
+\sollabel{答案}(a) $12x^{2} + \frac{1}{x\sqrt{x}}$；(b) $x(x + 2)\ee^{x}$；(c) $6x\cos(3x^{2})$；(d) $-\tan x$。
+\sollabel{檢查與意義}(a) 中 $-2x^{-\frac{1}{2}}$ 的導數是 $(-2)(-\frac{1}{2})x^{-\frac{3}{2}} = +x^{-\frac{3}{2}}$，兩個負號相乘得正。
+\sollabel{常見錯誤}(c) 寫成 $\cos(6x)$ 或漏了 $6x$；(d) 寫成 $\frac{1}{\cos x}$，忘了乘內層導數 $-\sin x$。
+\end{solbox}
+
+\begin{solbox}{5.3}{由位置求速度和加速度}
+\textbf{題目：}$x(t) = 2t^{3} - 9t^{2} + 12t$，求 $v$、$a$，何時 $v = 0$，那時的 $a$。
+\sollabel{思路}$v = \frac{\dd x}{\dd t}$，$a = \frac{\dd v}{\dd t}$（式 \eqref{eq:ch4-velocity}、\eqref{eq:ch4-acceleration}）。
+\sollabel{步驟}$v = 6t^{2} - 18t + 12 = 6(t - 1)(t - 2)$；$a = 12t - 18$。$v = 0$：$t = 1$ 或 $2\ \mathrm{s}$。
+$a(1) = -6\ \si{\metre\per\second\squared}$，$a(2) = +6\ \si{\metre\per\second\squared}$。
+\sollabel{答案}$t = 1\ \mathrm{s}$（$a = -6$）和 $t = 2\ \mathrm{s}$（$a = +6$）時瞬間靜止。
+\sollabel{檢查與意義}$t = 1$ 時 $a < 0$，是 $x$ 的局部極大（物體向前走到最遠後折返）；$t = 2$ 時 $a > 0$，是局部極小（倒退到最遠後再向前）。
+$x(1) = 5\ \mathrm{m}$，$x(2) = 4\ \mathrm{m}$，確實先到 5 再退到 4。
+\sollabel{常見錯誤}以為速度為零時加速度也為零。
+\end{solbox}
+
+\begin{solbox}{5.4}{切線方程}
+\textbf{題目：}求 $y = \ee^{x}$ 在 $x = 0$、$y = \ln x$ 在 $x = 1$ 的切線。
+\sollabel{思路}切線＝點＋斜率，$y - y_0 = f'(x_0)(x - x_0)$。
+\sollabel{步驟}$\ee^{x}$：點 $(0, 1)$，斜率 $\ee^{0} = 1$，切線 $y = 1 + x$。
+$\ln x$：點 $(1, 0)$，斜率 $\frac{1}{1} = 1$，切線 $y = x - 1$。
+\sollabel{答案}$y = x + 1$ 和 $y = x - 1$。
+\sollabel{檢查與意義}兩條切線互為對調 $x$、$y$ 的鏡像（把 $y = x + 1$ 中的 $x$、$y$ 對調得 $y = x - 1$），正如 $\ee^{x}$ 和 $\ln x$ 互為反函數，圖像對直線 $y = x$ 對稱。
+\sollabel{常見錯誤}把 $\ln x$ 在 $x = 1$ 的函數值寫成 1（其實 $\ln 1 = 0$）。
+\end{solbox}
+
+\begin{solbox}{5.5}{求最大值}
+\textbf{題目：}求 $f(x) = x\,\ee^{-x}$（$x \ge 0$）的最大值。
+\sollabel{思路}解 $f' = 0$，比較臨界點和端點（\S\ref{sec:ch4-extrema}）。
+\sollabel{步驟}$f'(x) = \ee^{-x} - x\,\ee^{-x} = (1 - x)\ee^{-x}$。$\ee^{-x} > 0$，所以 $f' = 0 \iff x = 1$。
+$x < 1$ 時 $f' > 0$，$x > 1$ 時 $f' < 0$，是極大。端點 $f(0) = 0$，而 $x \to \infty$ 時 $f \to 0$。
+\sollabel{答案}最大值 $f(1) = \ee^{-1} \approx 0.368$。
+\sollabel{檢查與意義}這種「先升後降」的形狀出現在藥物在血液中的濃度、臨界阻尼振動（第 12 章）等問題中。
+\sollabel{常見錯誤}乘積法則中漏掉 $\ee^{-x}$ 的內層導數 $-1$。
+\end{solbox}
+
+\begin{solbox}{5.6}{$\cos x$ 的導數}
+\textbf{題目：}證明 $\frac{\dd}{\dd x}\cos x = -\sin x$。
+\sollabel{思路}仿照 \S\ref{sec:ch4-transcendental} 對 $\sin x$ 的推導。
+\sollabel{步驟}
+\[
+  \frac{\cos(x + h) - \cos x}{h} = \cos x\cdot\frac{\cos h - 1}{h} - \sin x\cdot\frac{\sin h}{h}
+  \;\to\; \cos x\cdot 0 - \sin x\cdot 1.
+\]
+\sollabel{答案}$-\sin x$。
+\sollabel{檢查與意義}在 $x = \frac{\pi}{2}$，$\cos x$ 由正變負、正在下降最快，導數 $-1$ \ensuremath{\checkmark}。
+\sollabel{常見錯誤}忘了負號；或在度數模式下「驗證」，結果差了 $\frac{\pi}{180}$ 倍。
+\end{solbox}
+
+\begin{solbox}{5.7}{$x^{x}$ 的導數}
+\textbf{題目：}求 $y = x^{x}$ 的導數與最小值點。
+\sollabel{思路}底和次方都含 $x$，冪法則和指數法則都不能直接用；改寫成 $\ee^{x\ln x}$ 再用連鎖律。
+\sollabel{步驟}$\frac{\dd}{\dd x}\ee^{x\ln x} = \ee^{x\ln x}\cdot\frac{\dd}{\dd x}(x\ln x) = x^{x}\left(\ln x + x\cdot\frac{1}{x}\right) = x^{x}(\ln x + 1)$。
+$y' = 0 \iff \ln x = -1 \iff x = \ee^{-1} \approx 0.368$。左邊 $y' < 0$，右邊 $y' > 0$，是最小值。
+\sollabel{答案}$y' = x^{x}(\ln x + 1)$；最小值在 $x = \frac{1}{\ee}$，$y_{\min} = \left(\frac{1}{\ee}\right)^{\frac{1}{\ee}} \approx 0.692$。
+\sollabel{檢查與意義}這個「先取對數再微分」的技巧稱為對數微分法，適合處理複雜的乘積和次方。
+\sollabel{常見錯誤}寫成 $x\cdot x^{x-1}$（誤用冪法則）或 $x^{x}\ln x$（誤用指數法則）——兩者各只對了一半，正確答案正是兩者之和。
+\end{solbox}
+
+\begin{solbox}{5.8}{隱函數微分}
+\textbf{題目：}$x^{2} + xy + y^{2} = 7$，求在 $(1, 2)$ 的切線斜率。
+\sollabel{思路}兩邊對 $x$ 微分，$xy$ 用乘積法則，$y^{2}$ 用連鎖律。
+\sollabel{步驟}$2x + (y + x y') + 2y\,y' = 0$，所以 $y' = -\frac{2x + y}{x + 2y}$。代入 $(1, 2)$：$y' = -\frac{4}{5}$。
+\sollabel{答案}$-0.8$。
+\sollabel{檢查與意義}先檢查點在曲線上：$1 + 2 + 4 = 7$ \ensuremath{\checkmark}。這條曲線是一個傾斜的橢圓。
+\sollabel{常見錯誤}把 $\frac{\dd}{\dd x}(xy)$ 寫成 $y'$ 或 $xy'$，漏了乘積法則的另一項。
+\end{solbox}
+
+\begin{solbox}{5.9}{線性近似}
+\textbf{題目：}估計 (a) $\sqrt[3]{27.5}$；(b) $\cos(0.05)$。
+\sollabel{思路}選容易計算的點 $a$：(a) $a = 27$；(b) $a = 0$。
+\sollabel{步驟}(a) $f = x^{\frac{1}{3}}$，$f' = \frac{1}{3}x^{-\frac{2}{3}}$，$f'(27) = \frac{1}{3 \times 9} = \frac{1}{27}$。
+$\sqrt[3]{27.5} \approx 3 + \frac{0.5}{27} \approx 3.0185$。計算機：$3.01841$。
+(b) $\cos 0 = 1$，$(\cos)'(0) = -\sin 0 = 0$，所以 $\cos(0.05) \approx 1 + 0 = 1$。計算機：$0.99875$。
+\sollabel{答案}(a) $3.0185$（誤差約 $10^{-4}$）；(b) $1$（誤差約 $1.2 \times 10^{-3}$）。
+\sollabel{檢查與意義}(b) 在 $x = 0$ 處 $\cos$ 取極大值，切線水平，線性近似只能說「幾乎不變」。
+要看到 $\cos$ 怎樣減少，需要二階項 $-\frac{x^{2}}{2}$：$1 - \frac{0.05^{2}}{2} = 0.99875$，幾乎完全準確——這就是第 6 章的主題。
+\sollabel{常見錯誤}(a) 把 $27^{-\frac{2}{3}}$ 算成 $\frac{1}{3}$（應是 $\frac{1}{9}$）。
+\end{solbox}
+
+\begin{solbox}{5.10}{上拋的球}
+\textbf{題目：}離地 $1.5\ \mathrm{m}$、以 $12\ \si{\metre\per\second}$ 上拋，求最大高度與落地速度。
+\sollabel{思路}$y(t) = 1.5 + 12t - 4.9t^{2}$；最高點 $y' = 0$；落地時 $y = 0$，再求 $v$。
+\sollabel{步驟}$v = 12 - 9.8t = 0 \Rightarrow t = 1.224\ \mathrm{s}$，$y_{\max} = 1.5 + \frac{12^{2}}{2 \times 9.8} = 1.5 + 7.35 = 8.85\ \mathrm{m}$。
+落地：$4.9t^{2} - 12t - 1.5 = 0$，取正根 $t = \frac{12 + \sqrt{144 + 29.4}}{9.8} \approx 2.568\ \mathrm{s}$，$v = 12 - 9.8 \times 2.568 \approx -13.2\ \si{\metre\per\second}$。
+\sollabel{答案}最大高度約 $8.85\ \mathrm{m}$；落地速度約 $13.2\ \si{\metre\per\second}$，向下。
+\sollabel{檢查與意義}落地速率比出手時的 12 大，因為球比出手點多落下了 1.5 m。冊B 的能量守恆給出同樣的結果：$v^{2} = 12^{2} + 2 \times 9.8 \times 1.5$，$v \approx 13.2$ \ensuremath{\checkmark}。
+\sollabel{常見錯誤}忘了初始高度 1.5 m；或把落地速度的負號當成錯誤。
+\end{solbox}
+
+\begin{solbox}{5.11}{電容放電}
+\textbf{題目：}$V = 9\,\ee^{-\frac{t}{\tau}}$，$\tau = 2\ \mathrm{s}$，證明 $\frac{\dd V}{\dd t} = -\frac{V}{\tau}$ 並求 $t = 0, 2$ 時的值。
+\sollabel{思路}式 \eqref{eq:ch4-exp-k}，$k = -\frac{1}{\tau}$。
+\sollabel{步驟}$\frac{\dd V}{\dd t} = 9 \cdot \left(-\frac{1}{\tau}\right)\ee^{-\frac{t}{\tau}} = -\frac{V}{\tau}$。
+$t = 0$：$-\frac{9}{2} = -4.5\ \si{\volt\per\second}$；$t = 2$：$V = 9\ee^{-1} \approx 3.31\ \mathrm{V}$，$\frac{\dd V}{\dd t} \approx -1.66\ \si{\volt\per\second}$。
+\sollabel{答案}$-4.5\ \si{\volt\per\second}$ 和 $-1.66\ \si{\volt\per\second}$。
+\sollabel{檢查與意義}經過一個 $\tau$，電壓和它的變化率都變成原來的 $\frac{1}{\ee} \approx 37\%$。$\tau$ 稱為時間常數（冊D）。
+\sollabel{常見錯誤}漏了 $-\frac{1}{\tau}$；或把 $\tau$ 的單位弄錯，令指數帶有單位。
+\end{solbox}
+
+\begin{solbox}{5.12}{膨脹的氣球}
+\textbf{題目：}$\frac{\dd r}{\dd t} = 2\ \si{\centi\metre\per\second}$，$r = 10\ \mathrm{cm}$ 時求 $\frac{\dd V}{\dd t}$。
+\sollabel{思路}相關變化率：$V = \frac{4}{3}\pi r^{3}$ 兩邊對 $t$ 微分。
+\sollabel{步驟}$\frac{\dd V}{\dd t} = 4\pi r^{2}\frac{\dd r}{\dd t} = 4\pi \times 100 \times 2 \approx 2513\ \si{\centi\metre\cubed\per\second}$。
+\sollabel{答案}約 $2.5 \times 10^{3}\ \si{\centi\metre\cubed\per\second}$（每秒約 2.5 公升）。
+\sollabel{檢查與意義}$4\pi r^{2}$ 是球面積：每秒加上一層「面積 × 厚度 $2\ \mathrm{cm}$」的薄殼。半徑越大，吹大同樣的半徑需要的空氣越多——吹氣球越吹越費力，這是原因之一。
+\sollabel{常見錯誤}忘了乘 $\frac{\dd r}{\dd t}$，得到 $4\pi r^{2}$（單位 $\mathrm{cm}^2$，單位檢查即可發現錯誤）。
+\end{solbox}
+
+\begin{solbox}{5.13}{訊號強度}
+\textbf{題目：}$I \propto r^{-2}$，由 $100\ \mathrm{m}$ 到 $103\ \mathrm{m}$，強度減少多少？
+\sollabel{思路}冪律誤差規則 \eqref{eq:ch4-power-error}，$n = -2$。
+\sollabel{步驟}$\frac{\Delta r}{r} = 3\%$，所以 $\frac{\Delta I}{I} \approx -2 \times 3\% = -6\%$。精確值：$1 - \left(\frac{100}{103}\right)^{2} \approx 5.74\%$。
+\sollabel{答案}線性近似：減少約 6\%；精確：5.74\%。
+\sollabel{檢查與意義}誤差約 0.26 個百分點，和 $\left(\frac{\Delta r}{r}\right)^{2}$ 同數量級，符合「誤差 $\propto (\Delta x)^2$」。
+（真實的手機訊號還受建築物阻擋等影響，平方反比只是理想模型。）
+\sollabel{常見錯誤}把次方 $-2$ 當成 $+2$，得出「強度增加 6\%」。
+\end{solbox}
+
+\begin{solbox}{5.14}{速度為零，加速度呢？}
+\textbf{題目：}速度錶顯示 0 的瞬間，加速度一定是零嗎？
+\sollabel{思路}區分「值」和「變化率」（\S\ref{sec:ch4-kinematics} 的常見誤解）。
+\sollabel{步驟}紅燈轉綠燈時，汽車由靜止起步：$t = 0$ 那一刻 $v = 0$，但速度正在增加，$a > 0$。
+又例如汽車倒後停下再向前開，換向那一瞬間 $v = 0$，$a \neq 0$。
+\sollabel{答案}不一定。
+\sollabel{檢查與意義}只有當汽車\textbf{保持}靜止一段時間，$v$ 在那段時間恆為零，$a$ 才是零。
+類比：銀行戶口今天的收支是零，不代表收支的趨勢沒有變化。
+\sollabel{常見錯誤}把「某一刻的值是零」和「導數是零」混為一談。
+\end{solbox}
+
+\begin{solbox}{5.15}{同步衛星的重力}
+\textbf{題目：}能否用 $g \approx g_0\left(1 - \frac{2h}{R}\right)$ 估計 $h = 35\,786\ \mathrm{km}$ 處的重力？
+\sollabel{思路}線性近似只在改變量相對很小時可靠（\S\ref{sec:ch4-linear}）。
+\sollabel{步驟}$\frac{h}{R} = \frac{35\,786}{6371} \approx 5.6$，一點也不小。近似給出 $1 - 11.2 = -10.2$，負的重力，荒謬。
+精確值 $\left(\frac{6371}{42\,157}\right)^{2} \approx 0.0228$，約為地面的 2.3\%。
+\sollabel{答案}不能。
+\sollabel{檢查與意義}線性近似像用切線代替曲線，離切點太遠，切線會完全偏離曲線。一個好習慣是：先檢查「小量」是否真的小於 0.1 左右。
+\sollabel{常見錯誤}看到公式就代入，不檢查適用條件。
+\end{solbox}
+
+\begin{solbox}{5.16}{為什麼用 $\ee$ 做底？}
+\textbf{題目：}為什麼偏愛以 $\ee$ 為底？
+\sollabel{思路}比較 $(a^{x})' = (\ln a)\,a^{x}$ 中的常數 $\ln a$。
+\sollabel{步驟}只有 $a = \ee$ 時 $\ln a = 1$，導數正好是自己，沒有多餘常數。用 10 為底，每微分一次就多一個 2.303；
+在描述「變化率正比於自己」的自然現象（衰變、增長、放電）時，公式會變得很醜。
+\sollabel{答案}$\ee^{x}$ 是唯一「微分後不變」的指數函數，所以用它寫出的物理定律最簡潔。
+\sollabel{檢查與意義}這和弧度的情況完全平行：弧度使 $(\sin x)' = \cos x$ 不帶 $\frac{\pi}{180}$，$\ee$ 使 $(\ee^{x})' = \ee^{x}$ 不帶 $\ln a$。
+類比：用公制做計算比用英制方便，不是因為公制「更正確」，而是因為換算因子是 1。
+\sollabel{常見錯誤}以為 $\ee$ 是某種「物理常數」，由實驗量出來。其實它純粹是數學常數。
+\end{solbox}
+
+% ------------------------------------------------------------
+\section*{下一章預告}
+\addcontentsline{toc}{section}{下一章預告}\markright{下一章預告}
+% ------------------------------------------------------------
+
+\begin{bridge}[下一章]
+  本章的線性近似 $f(a + \Delta x) \approx f(a) + f'(a)\Delta x$ 用一條直線代替曲線，誤差和 $(\Delta x)^2$ 成正比。
+  但我們也看到它的局限：在極值點（$f' = 0$）它說「完全不變」；離切點稍遠就不夠準（太空站的重力、$\cos(0.05)$）。
+  自然的下一步是：\textbf{加上二次項、三次項……用多項式去逼近函數}。
+  \textbf{第 6 章「泰勒級數與近似」}會證明，對 $\ee^{x}$、$\sin x$ 這類「好」函數，只要知道它在一點的所有導數，就能（在一定範圍內）寫出整個函數，例如
+  \[
+    \ee^{x} = 1 + x + \frac{x^{2}}{2!} + \frac{x^{3}}{3!} + \cdots
+  \]
+  （兌現第 1 章的承諾），
+  並解釋為什麼單擺在小角度時做簡諧運動、為什麼相對論在低速時變回牛頓力學。
+\end{bridge}

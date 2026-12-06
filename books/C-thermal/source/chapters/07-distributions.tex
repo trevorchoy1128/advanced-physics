@@ -1,0 +1,3732 @@
+% ============================================================
+%  冊C《熱學》 第七章  分子速率分佈與波茲曼因子
+%  讀者不會積分：主線用「面積＝機率」與數值加總（表格）；
+%  歸一化、平均值的積分推導標「（選讀）」。
+% ============================================================
+\chapter{分子速率分佈與波茲曼因子}
+\label{ch:c7}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 由直方圖出發，說明什麼是\kw{機率密度}{probability density}，並用「\textbf{曲線下的面積＝機率}」讀出一個範圍內分子所佔的比例；
+        會用\textbf{數值加總}（把面積切成窄條逐條相加）檢查\kw{歸一化}{normalization}和計算平均值；
+  \item 寫出並\textbf{拆解}\kw{馬克士威速率分佈}{Maxwell speed distribution}
+        $f(v) = 4\pi\left(\frac{m}{2\pi\kB T}\right)^{\frac{3}{2}} v^2\,\ee^{-\frac{mv^2}{2\kB T}}$：
+        「$v^2$（球殼越大，可選的方向越多）」×「波茲曼因子」×「歸一化常數」，並預測溫度和分子質量怎樣改變曲線的形狀；
+  \item 求出並比較三種特徵速率 $v_{\mathrm p}$、$\ev{v}$、$\vrms$（比例 $1 : 1.128 : 1.225$），知道每種問題該用哪一種；
+  \item 用\textbf{尾巴比例表}估計「快過某個速率」的分子有多少，並用它定量解釋\textbf{大氣逃逸}（第 5 章的「六分之一法則」）和\textbf{蒸發冷卻}（第 2 章）；
+  \item 描述\kw{分子束}{molecular beam}實驗（斯特恩、米勒—庫施的旋轉狹縫）怎樣直接量出速率分佈；
+  \item 掌握全章最重要的一條規則——\kw{波茲曼因子}{Boltzmann factor} $\ee^{-\frac{E}{\kB T}}$：
+        把能量差除以 $\kB T$，就能查表估計一個狀態相對有多「常見」（兩能階系統、氫原子激發、MRI 的核自旋）；
+  \item 用兩種完全不同的方法（流體靜力平衡、波茲曼因子）推出\textbf{等溫大氣}的氣壓公式 $p = p_0\,\ee^{-\frac{h}{H}}$，並算出標高 $H \approx \SI{8}{km}$；
+  \item 用\kw{阿瑞尼斯方程}{Arrhenius equation} $k \propto \ee^{-\frac{E_{\mathrm a}}{\kB T}}$ 解釋「升溫 \SI{10}{\degreeCelsius}，反應速率約加倍」、
+        雪櫃（冰箱）保鮮、蟋蟀鳴叫，並看到為什麼太陽核心的核融合需要量子力學。
+\end{enumerate}
+本章用到的「積分」全部用\textbf{面積}和\textbf{數值加總}來理解；需要真正積分的推導都標「（選讀）」，跳過不影響閱讀。
+\end{keyidea}
+
+\begin{keyidea}[本章的故事線]
+第 5 章用分子撞牆的模型，得到了分子速率的一個\textbf{平均值} $\vrms = \sqrt{\frac{3\kB T}{m}}$。但很多問題只靠平均值答不了：
+有幾多分子快得可以逃出地球？水面上有幾多分子有足夠能量飛走？要回答，我們需要\textbf{整個分佈}。
+所以本章先學什麼是分佈、怎樣從分佈讀出機率和平均值（\S\ref{sec:c7-dist}），
+然後介紹馬克士威的速率分佈，並把它拆成三個容易明白的因子（\S\ref{sec:c7-maxwell}）；
+由分佈讀出三種特徵速率（\S\ref{sec:c7-speeds}），再看分佈最有用的部分——那條又細又長的尾巴（\S\ref{sec:c7-tail}）。
+理論要經得起實驗考驗，分子束實驗直接「看見」了這條曲線（\S\ref{sec:c7-beam}）。
+馬克士威分佈中的指數因子其實是一條更普遍的規則的特例：波茲曼因子（\S\ref{sec:c7-boltzmann}）。
+我們用它解釋大氣為什麼越高越稀薄（\S\ref{sec:c7-atmos}），以及為什麼化學反應對溫度那麼敏感（\S\ref{sec:c7-arrhenius}）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.3cm, align=center, font=\small, minimum height=1.35cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) at (0,0) {\S7.1 分佈是什麼\\\textbf{面積＝機率}};
+  \node[sec] (s2) at (5.8,0) {\S7.2 馬克士威分佈\\\textbf{$v^2 \times \ee^{-\frac{mv^2}{2\kB T}}$}};
+  \node[sec] (s3) at (11.6,0) {\S7.3 三種特徵速率\\\textbf{$1 : 1.128 : 1.225$}};
+  \node[sec] (s4) at (11.6,-3.5) {\S7.4 分佈的尾巴\\\textbf{逃逸與蒸發}};
+  \node[sec] (s5) at (5.8,-3.5) {\S7.5 分子束實驗\\\textbf{旋轉狹縫}};
+  \node[sec, draw=qmred, fill=qmred!6] (s6) at (0,-3.5) {\S7.6 波茲曼因子\\\textbf{$\ee^{-\frac{E}{\kB T}}$}};
+  \node[sec] (s7) at (0,-7.0) {\S7.7 等溫大氣\\\textbf{$p = p_0\,\ee^{-\frac{h}{H}}$}};
+  \node[sec] (s8) at (5.8,-7.0) {\S7.8 阿瑞尼斯方程\\\textbf{$k \propto \ee^{-\frac{E_{\mathrm a}}{\kB T}}$}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s9) at (11.6,-7.0) {第 8--10 章、冊E、冊G\\\textbf{熱力學定律、熵}};
+  \draw (s1) -- node[above, q] {分子速率的\\分佈長什麼樣？} (s2);
+  \draw (s2) -- node[above, q] {「典型」速率\\該取哪一個？} (s3);
+  \draw (s3) -- node[left, q] {很快的分子\\有幾多？} (s4);
+  \draw (s4) -- node[above, q] {理論對嗎？\\怎樣量？} (s5);
+  \draw (s5) -- node[above, q] {指數因子\\從哪裡來？} (s6);
+  \draw (s6) -- node[right, q] {加上重力\\位能呢？} (s7);
+  \draw (s7) -- node[above, q] {要越過\\能量山呢？} (s8);
+  \draw (s8) -- node[above, q] {宏觀的\\能量規律？} (s9);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。紅框的 \S7.6（波茲曼因子）是全章、甚至整個統計物理最重要的規則；
+右下角的綠框是本章之後的延伸。}
+\label{fig:c7-map}
+\end{figure}
+
+\begin{think}[本章用到的數學：一張清單]
+本章的核心數學只有兩件事：\textbf{面積}和\textbf{指數函數}。下面每一項都會在 \texttt{數學小提醒} 框中從零重講：
+\begin{itemize}
+  \item \textbf{直方圖與機率}（冊A 第 19 章）：比例、機率、加權平均。
+  \item \textbf{積分就是面積}（冊A 第 7 章）：曲線下的面積可以切成很多窄長方形再相加；本章所有「積分」都用這個方法\textbf{數值地}算。
+  \item \textbf{指數函數 $\ee^{x}$}（冊A 第 2 章、第 12 章）：$\ee \approx 2.718$；$\ee^{-x}$ 每當 $x$ 增加 1 就乘以 $0.368$；小 $x$ 時 $\ee^{-x} \approx 1 - x$。
+  \item \textbf{自然對數 $\ln$}（冊A 第 2 章）：$\ln$ 是 $\ee^{x}$ 的反運算；用來由比值求能量，以及畫阿瑞尼斯圖。
+  \item \textbf{最簡單的微分方程}（冊A 第 12 章）：「變化率與自己成正比」$\Rightarrow$ 指數衰減。第 3 章的牛頓冷卻定律已經見過一次，本章在大氣中再見。
+  \item \textbf{導數求最大值}（冊A 第 5 章）：只在一處（選讀）用來證明 $v_{\mathrm p}$ 的公式；主線用數值表格找最高點。
+\end{itemize}
+沒有用到任何新的物理定律：本章只用了第 4、5 章的 $pV = N\kB T$、$\ev{K} = \frac{3}{2}\kB T$，以及冊B 的重力位能 $mgh$。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{分佈是什麼：從考試分數到分子速率}
+\label{sec:c7-dist}
+% ------------------------------------------------------------
+
+\begin{bridge}
+第 5 章用「平均值」描述了一大群分子：平均動能 $\frac{3}{2}\kB T$，方均根速率 $\vrms = \sqrt{\frac{3\kB T}{m}}$。
+第 2 章說蒸發是「跑得快的分子先走」，第 5 章說大氣逃逸要看「分佈的尾巴」——兩處都把定量的答案留到了本章。
+本節先離開物理，用考試分數學會描述「一大群數字」的工具：直方圖、機率密度、面積＝機率、歸一化、平均值。
+\end{bridge}
+
+\subsection{動機：只知道平均值是不夠的}
+
+一班 40 個學生考物理，平均分 64 分。這個數字能告訴你：有幾多人不及格？有沒有人考 100 分？
+\textbf{不能。}平均 64 分可以是「人人都考 64 分」，也可以是「一半人考 28 分，一半人考 100 分」。兩班的平均一樣，情況卻天差地別。
+
+分子也一樣。第 5 章告訴我們，室溫下氮分子的 $\vrms \approx \SI{517}{\metre\per\second}$。可是：
+\begin{itemize}
+  \item 有幾多氮分子快過 \SI{1000}{\metre\per\second}？
+  \item 有沒有分子幾乎靜止？
+  \item 地球的逃逸速度是 \SI{11.2}{\kilo\metre\per\second}，比 $\vrms$ 大二十多倍——那麼為什麼第 5 章說，方均根速率只要比逃逸速度的 $\frac{1}{6}$ 大，氣體就會漸漸流失？
+\end{itemize}
+這些問題都要知道「速率\textbf{怎樣分佈}」：多少分子慢、多少中等、多少很快。
+描述「分佈」的工具，在考試分數這類日常例子中最容易明白，所以我們從那裡開始。
+
+\subsection{直方圖：把一大堆數字分組}
+
+表~\ref{tab:c7-exam} 是一班 40 人的考試成績，按每 10 分一組數了人數。
+把每組的人數畫成長方形的高，就得到\kw{直方圖}{histogram}（圖~\ref{fig:c7-exam}）。
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+分數組 & 0--10 & 10--20 & 20--30 & 30--40 & 40--50 & 50--60 & 60--70 & 70--80 & 80--90 & 90--100 \\
+\midrule
+人數 & 0 & 1 & 1 & 2 & 4 & 7 & 9 & 8 & 5 & 3 \\
+比例 & 0 & 0.025 & 0.025 & 0.050 & 0.100 & 0.175 & 0.225 & 0.200 & 0.125 & 0.075 \\
+\bottomrule
+\end{tabular}
+\caption{一班 40 人的考試成績（示意數據）。「比例」是該組人數除以總人數 40；所有比例加起來等於 1。}
+\label{tab:c7-exam}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=6.4cm, axis lines=left,
+  ybar interval, ymin=0, ymax=10.5, xmin=0, xmax=100,
+  xtick={0,10,...,100}, ytick={0,2,4,6,8,10},
+  xlabel={分數}, ylabel={人數},
+  ylabel style={rotate=-90},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[draw=qmblue, fill=qmblue!25] coordinates {(0,0) (10,1) (20,1) (30,2) (40,4) (50,7) (60,9) (70,8) (80,5) (90,3) (100,3)};
+\end{axis}
+\begin{axis}[
+  width=12.5cm, height=6.4cm, axis lines=none,
+  ymin=0, ymax=10.5, xmin=0, xmax=100, clip=false]
+  \addplot[qmred, thick, dashed] coordinates {(64.25,0) (64.25,10.2)};
+  \node[qmred, anchor=south, font=\small] at (axis cs:64.25,10.2) {平均 64.25 分};
+  \addplot[qmgreen!60!black, thick, dashed] coordinates {(50,0) (50,8.5)};
+  \node[qmgreen!60!black, anchor=south east, font=\small, align=right] at (axis cs:49,7.2) {及格線\\（右邊共 32 人）};
+\end{axis}
+\end{tikzpicture}
+\caption{表~\ref{tab:c7-exam} 的直方圖。每個長方形的高是該組人數。紅色虛線是平均分；綠色虛線是及格線 50 分。
+平均值只是一個數字，直方圖卻看得出分數集中在 50--90 分，左邊還有一條拖得很長的「尾巴」（幾個考得很差的同學）。}
+\label{fig:c7-exam}
+\end{figure}
+
+從直方圖可以直接讀出很多平均值給不了的資訊：
+\begin{itemize}
+  \item \textbf{及格的比例}：50 分以上的組加起來 $7 + 9 + 8 + 5 + 3 = 32$ 人，即 $\frac{32}{40} = 0.80$，八成及格。
+  \item \textbf{最常見的分數組}：60--70 分（9 人）。這叫\kw{眾數}{mode}組。
+  \item \textbf{形狀}：左邊有長尾巴，右邊在 100 分被「截斷」。
+\end{itemize}
+
+\paragraph{由直方圖求平均值。}如果只知道分組人數，可以把每組的人都當作考了該組的\textbf{中間值}（5、15、25、…、95 分），然後求\kw{加權平均}{weighted average}：
+\begin{equation}
+  \ev{x} \approx \sum_{\text{各組}} x_i \times \frac{N_i}{N} .
+  \label{eq:c7-weighted-mean}
+\end{equation}
+\begin{symlist}
+  \ev{x} & 平均值（這裡是平均分）；尖括號是全冊統一的「平均」記號（第 5 章） \\[3pt]
+  x_i & 第 $i$ 組的代表值（組的中間值） \\[3pt]
+  N_i & 第 $i$ 組的人數；$\frac{N_i}{N}$ 是該組的\textbf{比例}，也就是隨便抽一人落在該組的\textbf{機率} \\[3pt]
+  N & 總人數（40） \\[3pt]
+  \sum & 希臘字母 sigma，讀作「求和」：把後面的式子對每一組算一次，再全部加起來
+\end{symlist}
+代入：$\ev{x} \approx 5 \times 0 + 15 \times 0.025 + 25 \times 0.025 + 35 \times 0.050 + 45 \times 0.100 + 55 \times 0.175 + 65 \times 0.225 + 75 \times 0.200 + 85 \times 0.125 + 95 \times 0.075 = 64.25$ 分。
+式~\eqref{eq:c7-weighted-mean} 的意思很直觀：每個值出現得越頻繁，它對平均值的「話事權」就越大。
+
+\begin{mathnote}[數學小提醒（一）：機率與比例（冊A 第 19 章）]
+\textbf{1. 機率就是比例。}在一大群東西中隨便抽一個，抽到某類的\kw{機率}{probability}等於那一類所佔的比例。
+40 人中有 9 人在 60--70 分組，隨便抽一人，他在這組的機率是 $\frac{9}{40} = 0.225$。
+
+\textbf{2. 所有機率加起來等於 1。}每個人一定落在某一組，所以各組比例之和 $= 1$（表~\ref{tab:c7-exam} 最後一行加起來正是 1）。
+
+\textbf{3. 「或」用加法。}落在 60--70 分\textbf{或} 70--80 分的機率 $= 0.225 + 0.200 = 0.425$（兩組不重疊，才能直接相加）。
+
+\textbf{4. 平均值是機率加權的和。}$\ev{x} = \sum x_i P_i$，其中 $P_i$ 是得到 $x_i$ 的機率。
+同樣，任何由 $x$ 算出來的量 $Q(x)$ 的平均是 $\ev{Q} = \sum Q(x_i)\,P_i$。例如 $\ev{x^2} = \sum x_i^2 P_i$。
+注意 $\ev{x^2}$ \textbf{不等於} $\ev{x}^2$：上面的考試例子中 $\ev{x^2} = 4470$，而 $\ev{x}^2 = 64.25^2 \approx 4128$。
+第 5 章的 $\vrms = \sqrt{\ev{v^2}}$ 與 $\ev{v}$ 不同，原因正在這裡。
+\end{mathnote}
+
+\subsection{從直方圖到機率密度}
+
+直方圖有一個麻煩：\textbf{長方形的高度取決於分組有多闊}。把每 10 分一組改成每 5 分一組，每組的人數大約減半，整個直方圖矮了一半；
+但分數的「分佈」根本沒有改變。要描述分佈本身，必須去掉分組闊度的影響。
+
+辦法很簡單：把每組的比例\textbf{除以組的闊度}。60--70 分組的比例 0.225 除以 10 分，得到每分 0.0225；
+改成 5 分一組後，假設 60--65 分組的比例是 0.110，除以 5 分，得到每分 0.022——\textbf{差不多一樣}。
+這個「每單位闊度的比例」就叫\kw{機率密度}{probability density}。
+
+現在把同樣的想法用在分子上。一瓶 \SI{300}{K} 的氮氣中有極多分子（一莫耳有 $\num{6.022e23}$ 個），我們可以把它們按速率分組。
+圖~\ref{fig:c7-bins} 顯示用三種組闊（\SI{200}{\metre\per\second}、\SI{100}{\metre\per\second}、\SI{50}{\metre\per\second}）得到的結果
+（數字由本章 \S\ref{sec:c7-maxwell} 的公式算出）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  % panel 1: fractions with three bin widths
+  \begin{axis}[name=b1, width=7.0cm, height=5.6cm, axis lines=left,
+    xmin=0, xmax=1400, ymin=0, ymax=0.40, xtick={0,400,800,1200}, ytick={0,0.1,0.2,0.3,0.4},
+    yticklabel style={/pgf/number format/fixed},
+    xlabel={$v$（\si{\metre\per\second}）}, ylabel={每組的比例},
+    title={\textbf{(a) 比例：組越窄越矮}}, title style={font=\small}]
+    \addplot[ybar interval, draw=qmblue, fill=qmblue!15] coordinates {(0,0.070) (200,0.314) (400,0.359) (600,0.191) (800,0.056) (1000,0.009) (1200,0.001) (1400,0.001)};
+    \addplot[ybar interval, draw=qmorange, fill=qmorange!25] coordinates {(0,0.0097) (100,0.0604) (200,0.1313) (300,0.1831) (400,0.1934) (500,0.1654) (600,0.1184) (700,0.0723) (800,0.0381) (900,0.0175) (1000,0.0070) (1100,0.0025) (1200,0.0008) (1300,0.0002) (1400,0.0002)};
+    \addplot[ybar interval, draw=qmgreen!70!black, fill=qmgreen!30] coordinates {(0,0.0012) (50,0.0084) (100,0.0217) (150,0.0388) (200,0.0572) (250,0.0741) (300,0.0874) (350,0.0956) (400,0.0981) (450,0.0952) (500,0.0879) (550,0.0775) (600,0.0654) (650,0.053) (700,0.0413) (750,0.031) (800,0.0224) (850,0.0157) (900,0.0106) (950,0.0069) (1000,0.0044) (1050,0.0027) (1100,0.0016) (1150,0.0009) (1200,0.0005) (1250,0.0003) (1300,0.0001) (1350,0.0001) (1400,0.0001)};
+    \node[qmblue, font=\scriptsize, anchor=west] at (axis cs:850,0.36) {\rule{5pt}{5pt} 組闊 200};
+    \node[qmorange, font=\scriptsize, anchor=west] at (axis cs:850,0.31) {\rule{5pt}{5pt} 組闊 100};
+    \node[qmgreen!60!black, font=\scriptsize, anchor=west] at (axis cs:850,0.26) {\rule{5pt}{5pt} 組闊 50};
+  \end{axis}
+  % panel 2: densities
+  \begin{axis}[name=b2, at={($(b1.east)+(1.9cm,0)$)}, anchor=west, width=7.0cm, height=5.6cm, axis lines=left,
+    xmin=0, xmax=1400, ymin=0, ymax=2.4, xtick={0,400,800,1200}, ytick={0,0.5,1,1.5,2},
+    xlabel={$v$（\si{\metre\per\second}）}, ylabel={比例 $\div$ 組闊（$10^{-3}$\,\si{\second\per\metre}）},
+    title={\textbf{(b) 除以組闊：疊在一起}}, title style={font=\small}]
+    \addplot[ybar interval, draw=qmblue, fill=qmblue!10] coordinates {(0,0.35) (200,1.57) (400,1.795) (600,0.955) (800,0.28) (1000,0.045) (1200,0.005) (1400,0.005)};
+    \addplot[ybar interval, draw=qmorange, fill=none, thick] coordinates {(0,0.097) (100,0.604) (200,1.313) (300,1.831) (400,1.934) (500,1.654) (600,1.184) (700,0.723) (800,0.381) (900,0.175) (1000,0.070) (1100,0.025) (1200,0.008) (1300,0.002) (1400,0.002)};
+    \addplot[qmred, very thick, domain=0:1400, samples=120, smooth] {1000*4/sqrt(pi)*(x/421.94)^2*exp(-(x/421.94)^2)/421.94};
+    \node[qmred, font=\scriptsize, anchor=west, align=left] at (axis cs:720,1.55) {組闊 $\to 0$：\\平滑曲線 $f(v)$};
+  \end{axis}
+\end{tikzpicture}
+\caption{\SI{300}{K} 氮分子按速率分組。(a) 縱軸是每組的比例：組闊由 200 減到 100 再減到 \SI{50}{\metre\per\second}，長方形越來越矮，
+因為每組包含的分子越來越少。(b) 把比例除以組闊，三種分組的高度疊在一起，並趨向紅色的平滑曲線——這條曲線就是\textbf{機率密度} $f(v)$，
+它與我們怎樣分組無關。}
+\label{fig:c7-bins}
+\end{figure}
+
+\begin{definition}[速率分佈函數（機率密度）]
+一群分子的\kw{速率分佈函數}{speed distribution function} $f(v)$ 定義為：
+\begin{equation}
+  f(v) = \frac{\text{速率在 $v$ 至 $v + \Delta v$ 之間的分子比例}}{\Delta v} \qquad \text{（$\Delta v$ 很小）}.
+  \label{eq:c7-fv-def}
+\end{equation}
+\begin{symlist}
+  f(v) & 速率為 $v$ 附近的機率密度，單位是 \si{\second\per\metre}（比例沒有單位，除以速率的單位 \si{\metre\per\second}） \\[3pt]
+  \Delta v & 一個很窄的速率範圍（\si{\metre\per\second}）；「很小」的意思是：在這個範圍內 $f$ 幾乎不變 \\[3pt]
+  \text{比例} & 等於隨便抽一個分子、它的速率落在這個範圍的機率（沒有單位）
+\end{symlist}
+反過來，速率落在一個窄範圍 $\Delta v$ 內的比例是 $f(v)\,\Delta v$。
+\end{definition}
+
+由圖~\ref{fig:c7-bins}(b) 讀一個數字：\SI{300}{K} 氮氣在 $v = \SI{450}{\metre\per\second}$ 附近，$f \approx \SI{1.95e-3}{\second\per\metre}$。
+所以速率在 \SI{400}{\metre\per\second} 至 \SI{500}{\metre\per\second} 之間（$\Delta v = \SI{100}{\metre\per\second}$）的分子比例約為
+$\num{1.95e-3} \times 100 \approx 0.195$，差不多五個分子中就有一個。圖~\ref{fig:c7-bins}(a) 的橙色長方形在這一組的高度正是 0.193，兩者吻合。
+
+\conceptcard{機率密度}{probability density}
+{「每單位範圍的機率」。它本身\textbf{不是}機率；要乘上一個範圍的闊度（或者說，算曲線下的面積），才得到機率。}
+{\SI{300}{K} 氮氣：$f(\SI{450}{\metre\per\second}) \approx \SI{1.95e-3}{\second\per\metre}$；速率在 400 至 \SI{500}{\metre\per\second} 之間的比例約 0.19。
+人口：香港人口密度約每平方公里 7000 人——「密度」乘以面積才是人數。}
+{描述任何「連續」的量：分子速率、身高、雨量、電子在原子中的位置（冊E 的 $|\psi|^2$ 也是機率密度）、股票的日回報。}
+{\textbf{人口密度}：地圖上某區顏色很深，表示每平方公里住很多人，但那個「密度」本身不是人數；
+你要圈出一塊地、量出面積，才知道裏面住幾多人。$f(v)$ 就是「速率軸上的人口密度」。}
+
+\subsection{面積＝機率}
+
+既然窄範圍內的比例是 $f(v)\,\Delta v$——一個高 $f$、闊 $\Delta v$ 的\textbf{長方形的面積}——那麼一個\textbf{闊}範圍 $v_1$ 至 $v_2$ 內的比例，
+就是把這段範圍切成很多窄條，每條的面積加起來。窄條越窄，加起來就越接近曲線下那塊區域的真正面積。於是：
+
+\begin{keyidea}[面積＝機率]
+速率在 $v_1$ 至 $v_2$ 之間的分子比例，等於分佈曲線 $f(v)$ 在 $v_1$ 與 $v_2$ 之間、曲線下的\textbf{面積}：
+\begin{equation}
+  P(v_1 < v < v_2) = \text{曲線 $f(v)$ 下由 $v_1$ 到 $v_2$ 的面積} \approx \sum f(v_i)\,\Delta v = \int_{v_1}^{v_2} f(v)\,\dd v .
+  \label{eq:c7-area-prob}
+\end{equation}
+\begin{symlist}
+  P(v_1 < v < v_2) & 隨便抽一個分子，速率在 $v_1$ 與 $v_2$ 之間的機率（沒有單位） \\[3pt]
+  f(v_i)\,\Delta v & 第 $i$ 條窄長方形的面積（高 $\times$ 闊）；單位 \si{\second\per\metre} $\times$ \si{\metre\per\second}，互相抵消 \\[3pt]
+  \int_{v_1}^{v_2} \cdots \dd v & 積分號：「窄條無限窄時，面積之和」的記號；讀作「由 $v_1$ 到 $v_2$ 積分」。本章只把它當作「面積」的簡寫
+\end{symlist}
+\end{keyidea}
+
+\begin{mathnote}[數學小提醒（二）：積分就是面積（冊A 第 7 章）]
+\textbf{1. 切成窄條。}要求曲線 $y = f(x)$ 下、由 $x = a$ 到 $x = b$ 的面積，把區間切成 $n$ 條闊 $\Delta x = \frac{b - a}{n}$ 的窄條。
+每條近似成長方形，高度取窄條\textbf{中點}的函數值 $f(x_i)$，面積 $f(x_i)\,\Delta x$。全部加起來：
+\[ \text{面積} \approx \sum_{i=1}^{n} f(x_i)\,\Delta x . \]
+這叫\kw{中點法}{midpoint rule}。
+
+\textbf{2. 越切越準。}例如 $y = x^2$ 由 0 到 1 的面積（準確值 $\frac{1}{3} = 0.3333$）：
+\begin{itemize}
+  \item 切 2 條（中點 0.25、0.75）：$(0.0625 + 0.5625) \times 0.5 = 0.3125$；
+  \item 切 5 條（中點 0.1、0.3、0.5、0.7、0.9）：$(0.01 + 0.09 + 0.25 + 0.49 + 0.81) \times 0.2 = 0.3300$；
+  \item 切 10 條：$0.3325$。
+\end{itemize}
+誤差大約與 $\Delta x^2$ 成正比：條數加倍，誤差約減為四分之一。
+
+\textbf{3. 積分記號。}窄條無限窄時的極限記作 $\int_a^b f(x)\,\dd x$：拉長的 S（sum，和）提醒你「這是一個和」，$\dd x$ 是「無限窄的 $\Delta x$」。
+冊A 第 8 章教你怎樣用公式求準確的積分；\textbf{本章不需要}，因為我們總是可以用中點法（或者用電腦）數值地算。
+
+\textbf{4. 單位。}面積的單位是「縱軸單位 $\times$ 橫軸單位」。$f(v)$ 的單位是 \si{\second\per\metre}，$v$ 是 \si{\metre\per\second}，
+所以 $f(v)$ 曲線下的面積沒有單位——正好是機率應有的樣子。
+\end{mathnote}
+
+\subsection{判斷方法：面積讀機率法}
+
+面對一條分佈曲線，要回答「有幾多比例……」這類問題，可以用下面的方法。
+
+\begin{keyidea}[面積讀機率法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{確定範圍}：把問題翻譯成「$v_1 < v < v_2$」（「快過 $v_0$」即 $v_0 < v < \infty$）。
+  \item[\ding{173}] \textbf{找面積}：在圖上把這個範圍內、曲線下的區域塗色。
+  \item[\ding{174}] \textbf{算面積}：形狀簡單（長方形、三角形）就用幾何公式；否則切成窄條用中點法，或查本章的數值表。
+  \item[\ding{175}] \textbf{做檢查}：整條曲線下的總面積必須是 1；答案必須在 0 與 1 之間。
+\end{enumerate}
+口訣：\textbf{問比例，就塗面積；總面積，一定是一。}
+\end{keyidea}
+
+下面用三個由淺入深的分佈套用這個方法（圖~\ref{fig:c7-area-three}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  % panel 1: uniform
+  \begin{axis}[name=p1, width=5.2cm, height=4.8cm, axis lines=left,
+    xmin=0, xmax=12, ymin=0, ymax=0.16, xtick={0,4,7,10}, ytick={0,0.1},
+    yticklabel style={/pgf/number format/fixed},
+    xlabel={$t$（分鐘）}, ylabel={$f(t)$}, ylabel style={rotate=-90},
+    title={\textbf{例一：等巴士}}, title style={font=\small, yshift=4pt}]
+    \fill[qmorange!40] (axis cs:4,0) rectangle (axis cs:7,0.1);
+    \addplot[qmblue, very thick] coordinates {(0,0.1) (10,0.1)};
+    \addplot[qmblue, thick, dashed] coordinates {(10,0.1) (10,0)};
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(p1.outer south)+(0,-0.05)$) {
+    高 $0.1$（每分鐘），闊 3 分鐘\\ 面積 $= 3 \times 0.1$\\[2pt]
+    $\Rightarrow$ \textcolor{qmgreen!60!black}{\textbf{機率 $= 0.30$}}};
+  % panel 2: triangle
+  \begin{axis}[name=p2, at={($(p1.east)+(1.1cm,0)$)}, anchor=west, width=5.2cm, height=4.8cm, axis lines=left,
+    xmin=0, xmax=2.2, ymin=0, ymax=1.2, xtick={0,1,1.5,2}, ytick={0,1},
+    xlabel={$x$（m）}, ylabel={$f(x)$}, ylabel style={rotate=-90},
+    title={\textbf{例二：三角形分佈}}, title style={font=\small, yshift=4pt}]
+    \fill[qmorange!40] (axis cs:1.5,0) -- (axis cs:1.5,0.5) -- (axis cs:2,0) -- cycle;
+    \addplot[qmteal, very thick] coordinates {(0,0) (1,1) (2,0)};
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(p2.outer south)+(0,-0.05)$) {
+    小三角形：底 0.5，高 0.5\\ 面積 $= \frac{1}{2} \times 0.5 \times 0.5$\\[2pt]
+    $\Rightarrow$ \textcolor{qmgreen!60!black}{\textbf{機率 $= 0.125$}}};
+  % panel 3: N2 Maxwell
+  \begin{axis}[name=p3, at={($(p2.east)+(1.1cm,0)$)}, anchor=west, width=5.2cm, height=4.8cm, axis lines=left,
+    xmin=0, xmax=1400, ymin=0, ymax=2.3, xtick={0,700,1400}, ytick={0,1,2},
+    xlabel={$v$（\si{\metre\per\second}）}, ylabel={$f$}, ylabel style={rotate=-90},
+    title={\textbf{例三：氮分子}}, title style={font=\small, yshift=4pt}]
+    \addplot[qmorange!40, fill=qmorange!40, domain=700:1400, samples=60] {1000*4/sqrt(pi)*(x/421.94)^2*exp(-(x/421.94)^2)/421.94} \closedcycle;
+    \addplot[qmpurple, very thick, domain=0:1400, samples=100, smooth] {1000*4/sqrt(pi)*(x/421.94)^2*exp(-(x/421.94)^2)/421.94};
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(p3.outer south)+(0,-0.05)$) {
+    曲線彎曲：切成窄條相加\\ $\sum f(v_i)\,\Delta v$（表~\ref{tab:c7-N2-bins}）\\[2pt]
+    $\Rightarrow$ \textcolor{qmgreen!60!black}{\textbf{機率 $\approx 0.14$}}};
+\end{tikzpicture}
+\caption{面積讀機率法的三個例子（塗橙色的面積就是所求的機率）。例一：均勻分佈，面積是長方形；例二：三角形分佈，面積是小三角形；
+例三：\SI{300}{K} 氮分子的速率分佈（縱軸單位 $10^{-3}$\,\si{\second\per\metre}），快過 \SI{700}{\metre\per\second} 的部分，要切成窄條逐條相加。}
+\label{fig:c7-area-three}
+\end{figure}
+
+\paragraph{例一：等巴士（均勻分佈）。}一條巴士線每 10 分鐘一班。你隨意時間到站，等車時間 $t$ 可以是 0 至 10 分鐘之間任何值，而且每一分鐘的機會一樣。
+這叫\kw{均勻分佈}{uniform distribution}：$f(t)$ 是一條水平線。
+\begin{itemize}
+  \item \ding{172} 問「等 4 至 7 分鐘的機率」：範圍 $4 < t < 7$。
+  \item \ding{173}\ding{174} 總面積要等於 1，闊 10 分鐘，所以高度 $f = \frac{1}{10}$ 每分鐘。塗色的長方形面積 $= (7 - 4) \times 0.1 = 0.30$。
+  \item \ding{175} 總面積 $10 \times 0.1 = 1$ $\checkmark$。
+\end{itemize}
+符號：$t$ 是等車時間（分鐘）；$f(t)$ 的單位是「每分鐘」，所以面積（分鐘 $\times$ 每分鐘）沒有單位。
+
+\paragraph{例二：三角形分佈。}一個小球落在 0 至 \SI{2}{m} 之間，落在中間的機會最大，機率密度是一個頂點在 $x = \SI{1}{m}$ 的三角形。
+\begin{itemize}
+  \item \ding{172} 問「落在 \SI{1.5}{m} 以外的機率」：範圍 $1.5 < x < 2$。
+  \item \ding{173} 總面積 $= \frac{1}{2} \times \text{底} \times \text{高} = \frac{1}{2} \times 2 \times \text{高} = 1$，所以頂點高 $\SI{1}{\per\metre}$。在 $x = 1.5$ 處高度一半，即 0.5。
+  \item \ding{174} 塗色的小三角形：底 0.5、高 0.5，面積 $= \frac{1}{2} \times 0.5 \times 0.5 = 0.125$。
+  \item \ding{175} 由對稱，落在 \SI{0.5}{m} 以內的機率也是 0.125；中間 $0.5 < x < 1.5$ 的機率 $= 1 - 0.25 = 0.75$ $\checkmark$。
+\end{itemize}
+
+\paragraph{例三：氮分子快過 \SI{700}{\metre\per\second} 的比例。}曲線彎曲，沒有簡單的幾何公式。按 \ding{174}，用表~\ref{tab:c7-N2-bins} 的分組比例（每組就是一條闊 \SI{100}{\metre\per\second} 的窄條的面積）：
+$0.0723 + 0.0381 + 0.0175 + 0.0070 + 0.0025 + 0.0008 + 0.0002 + 0.0001 \approx 0.139$。約 14\% 的氮分子快過 \SI{700}{\metre\per\second}。
+\ding{175} 表中所有比例加起來約為 1.000 $\checkmark$（最後一位的小差異來自四捨五入）。
+
+\textbf{連回前面的結果：}例三正是第 5 章沒法回答的那類問題。平均值 $\vrms \approx \SI{517}{\metre\per\second}$ 只給一個數字，
+分佈卻告訴我們有一成多的分子比 \SI{700}{\metre\per\second} 還快。\S\ref{sec:c7-tail} 會看到，這條尾巴決定了蒸發和大氣逃逸。
+
+\textbf{生活類比：}面積讀機率法就像\textbf{用地圖數人口}。人口密度地圖（$f$）本身不告訴你人數；你要圈出一個範圍（\ding{172}），
+量出面積（\ding{173}\ding{174}）再乘上密度，才得到那裏住幾多人。而全港各區加起來，一定等於全港總人口（\ding{175}，歸一化）。
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{@{}cccc@{\qquad}cccc@{}}
+\toprule
+速率組 & 比例 $P_i$ & $v_iP_i$ & $v_i^2P_i$ & 速率組 & 比例 $P_i$ & $v_iP_i$ & $v_i^2P_i$ \\
+\midrule
+0--100    & 0.0097 & 0.5  & 0.0  & 800--900   & 0.0381 & 32.4 & 27.5 \\
+100--200  & 0.0604 & 9.1  & 1.4  & 900--1000  & 0.0175 & 16.6 & 15.8 \\
+200--300  & 0.1313 & 32.8 & 8.2  & 1000--1100 & 0.0070 & 7.4  & 7.7 \\
+300--400  & 0.1831 & 64.1 & 22.4 & 1100--1200 & 0.0025 & 2.9  & 3.3 \\
+400--500  & 0.1934 & 87.0 & 39.2 & 1200--1300 & 0.0008 & 1.0  & 1.2 \\
+500--600  & 0.1654 & 91.0 & 50.0 & 1300--1400 & 0.0002 & 0.3  & 0.4 \\
+600--700  & 0.1184 & 77.0 & 50.0 & 1400--1500 & 0.0001 & 0.1  & 0.2 \\
+700--800  & 0.0723 & 54.2 & 40.7 & \textbf{合計} & \textbf{1.000} & \textbf{476} & \textbf{268} \\
+\bottomrule
+\end{tabular}
+\caption{\SI{300}{K} 氮分子按每 \SI{100}{\metre\per\second} 分組的比例（由 \S\ref{sec:c7-maxwell} 的公式用電腦算出）。
+速率組的單位是 \si{\metre\per\second}；$v_i$ 是各組的中間值（50、150、…、\SI{1450}{\metre\per\second}）；
+$v_iP_i$ 的單位是 \si{\metre\per\second}，$v_i^2P_i$ 的單位是 $10^3$\,\si{\square\metre\per\square\second}。這兩欄用來求 $\ev{v}$ 和 $\ev{v^2}$（例題 7.2）。
+快過 \SI{1500}{\metre\per\second} 的比例只有約 $\num{1e-5}$，表中略去。}
+\label{tab:c7-N2-bins}
+\end{table}
+
+\subsection{歸一化：總面積等於 1}
+
+每一個分子都一定有某個速率，所以速率在 0 至無限大之間的機率是 1：
+\begin{equation}
+  \text{$f(v)$ 曲線下的總面積} = \int_0^{\infty} f(v)\,\dd v = 1 .
+  \label{eq:c7-normalization}
+\end{equation}
+\begin{symlist}
+  \int_0^{\infty} & 由 $v = 0$ 一直到無限大的面積；速率不會是負數，所以下限是 0 \\[3pt]
+  1 & 所有分子（100\%）
+\end{symlist}
+這個條件叫\kw{歸一化條件}{normalization condition}。它決定了曲線的「高度」：如果你只知道曲線的\textbf{形狀}（例如「像三角形」），
+要令總面積是 1，高度就被定死了（例二就是這樣定出頂點高度 1 的）。\S\ref{sec:c7-maxwell} 中，馬克士威分佈前面那一串常數，正是為了令總面積等於 1 而放上去的。
+
+\paragraph{分佈曲線隨溫度改變時。}總面積永遠是 1。如果曲線向右移、變闊，它就\textbf{一定}同時變矮。
+這是讀分佈圖時最有用的直覺之一：曲線不可能「又闊又高」。
+
+\subsection{由分佈求平均值}
+
+把式~\eqref{eq:c7-weighted-mean} 用在窄條上：第 $i$ 條窄條的代表速率是 $v_i$，機率是 $f(v_i)\,\Delta v$。所以
+\begin{equation}
+  \ev{v} \approx \sum v_i\,f(v_i)\,\Delta v = \int_0^{\infty} v\,f(v)\,\dd v ,
+  \qquad
+  \ev{v^2} \approx \sum v_i^2\,f(v_i)\,\Delta v = \int_0^{\infty} v^2 f(v)\,\dd v .
+  \label{eq:c7-mean-from-f}
+\end{equation}
+\begin{symlist}
+  \ev{v} & \kw{平均速率}{mean speed}（\si{\metre\per\second}） \\[3pt]
+  \ev{v^2} & 速率平方的平均（\si{\square\metre\per\square\second}）；它的平方根就是第 5 章的方均根速率 $\vrms$ \\[3pt]
+  v_i\,f(v_i)\,\Delta v & 「這條窄條的速率」$\times$「落在這條的機率」：每條對平均值的貢獻 \\[3pt]
+  \int_0^{\infty} v\,f(v)\,\dd v & 曲線 $v\,f(v)$（不是 $f(v)$！）下的總面積
+\end{symlist}
+更一般地，任何由速率算出來的量 $Q(v)$（例如動能 $\frac{1}{2}mv^2$）的平均值是 $\ev{Q} = \sum Q(v_i)\,f(v_i)\,\Delta v$。
+
+\begin{example}[考試成績：由直方圖讀機率與平均值]
+用表~\ref{tab:c7-exam} 的數據。(a) 隨便抽一個學生，他考 70 分或以上的機率是多少？(b) 把 10 分一組的「比例」換成機率密度（每分），
+畫出來的直方圖與原來的直方圖有什麼分別？(c) 求平均分和 $\sqrt{\ev{x^2}}$，並說明兩者為什麼不同。
+\begin{solution}
+\textbf{(a)} 70--80、80--90、90--100 三組比例相加：$0.200 + 0.125 + 0.075 = 0.40$。
+
+\textbf{(b)} 每組比例除以組闊 10 分：例如 60--70 分組 $\frac{0.225}{10} = 0.0225$ 每分。形狀完全一樣，只是縱軸數值縮小了 10 倍。
+好處是：以後改用 5 分一組，機率密度直方圖的高度\textbf{大致不變}，可以直接比較。
+
+\textbf{(c)} 平均：$\ev{x} = \sum x_i P_i = 64.25$ 分（見正文）。
+\begin{align*}
+  \ev{x^2} &= 15^2 \times 0.025 + 25^2 \times 0.025 + 35^2 \times 0.05 + 45^2 \times 0.1 + 55^2 \times 0.175 \\
+           &\quad + 65^2 \times 0.225 + 75^2 \times 0.2 + 85^2 \times 0.125 + 95^2 \times 0.075 \\
+           &= 5.6 + 15.6 + 61.3 + 202.5 + 529.4 + 950.6 + 1125 + 903.1 + 676.9 = 4470 ,
+\end{align*}
+$\sqrt{\ev{x^2}} = \sqrt{4470} \approx 66.9$ 分。
+\begin{symlist}
+  P_i & 第 $i$ 組的比例（機率） \\[3pt]
+  x_i & 組的中間值（分） \\[3pt]
+  \sqrt{\ev{x^2}} & 「方均根分數」，與第 5 章 $\vrms$ 同一種運算
+\end{symlist}
+$\sqrt{\ev{x^2}}$ 比 $\ev{x}$ 大，因為平方令大的數「更有份量」：95 分平方後是 9025，15 分平方後只有 225。
+只要數據不是全部一樣，方均根就\textbf{一定}大於平均值。這正是 \S\ref{sec:c7-speeds} 中 $\vrms > \ev{v}$ 的原因。
+\end{solution}
+\end{example}
+
+\begin{example}[由分組表求氮分子的 $\ev{v}$ 與 $\vrms$]
+用表~\ref{tab:c7-N2-bins}，求 \SI{300}{K} 氮氣的平均速率 $\ev{v}$ 和方均根速率 $\vrms = \sqrt{\ev{v^2}}$，並與第 5 章的公式 $\vrms = \sqrt{\frac{3\kB T}{m}}$ 比較。
+（氮分子質量 $m = 28.0 \times \SI{1.661e-27}{kg} = \SI{4.65e-26}{kg}$。）
+\begin{solution}
+按式~\eqref{eq:c7-mean-from-f}，把表中第三欄全部加起來：$\ev{v} \approx \SI{476}{\metre\per\second}$。第四欄加起來：
+$\ev{v^2} \approx \SI{2.68e5}{\square\metre\per\square\second}$，所以
+\[ \vrms = \sqrt{\ev{v^2}} \approx \sqrt{\num{2.68e5}}\ \si{\metre\per\second} \approx \SI{518}{\metre\per\second} . \]
+第 5 章的公式：
+\begin{align*}
+  \vrms &= \sqrt{\frac{3\kB T}{m}} = \sqrt{\frac{3 \times \num{1.38e-23} \times 300}{\num{4.65e-26}}}\ \si{\metre\per\second} \\
+        &= \sqrt{\num{2.67e5}}\ \si{\metre\per\second} \approx \SI{517}{\metre\per\second} .
+\end{align*}
+\begin{symlist}
+  \ev{v} & 平均速率（\si{\metre\per\second}） \\[3pt]
+  \ev{v^2} & 速率平方的平均（\si{\square\metre\per\square\second}） \\[3pt]
+  \kB & 波茲曼常數 \SI{1.38e-23}{\joule\per\kelvin} \\[3pt]
+  m & 一個氮分子的質量（\si{kg}）
+\end{symlist}
+兩者只差 0.2\%，差別來自分組（每組都當作「中間值」）和四捨五入。這說明表~\ref{tab:c7-N2-bins} 背後的分佈公式與第 5 章的分子運動論\textbf{一致}。
+同時我們得到一個新結果：$\ev{v} \approx \SI{476}{\metre\per\second}$，比 $\vrms$ 小約 8\%——\S\ref{sec:c7-speeds} 會解釋這個比例為什麼永遠是 $\sqrt{\frac{8}{3\pi}} \approx 0.921$。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「$f(v)$ 就是速率等於 $v$ 的機率」]
+\textbf{不是。}$f(v)$ 是機率\textbf{密度}，單位是 \si{\second\per\metre}，不是純數字；它可以大於 1（如果改用 \si{\kilo\metre\per\second} 作速率單位，
+\SI{300}{K} 氮分子的 $f$ 最高值約為每 \si{\kilo\metre\per\second} 1.97，大過 1）。要得到機率，必須乘以一個範圍的闊度，即計算面積。
+\textbf{正確說法：}「速率在 $v$ 至 $v + \Delta v$ 之間的機率是 $f(v)\,\Delta v$」。
+\end{think}
+
+\begin{think}[常見誤解二：「有分子的速率剛好是 \SI{500}{\metre\per\second}」]
+\textbf{嚴格來說，「剛好」的機率是零。}一個闊度為零的範圍，面積是零。速率是連續的量，「剛好 500.000000…」這樣的事幾乎不會發生；
+有意義的問題永遠是「速率在 499 至 \SI{501}{\metre\per\second} 之間的比例」。這和「隨便抽一個人，身高剛好 170.000000… 厘米」一樣。
+\end{think}
+
+\begin{think}[常見誤解三：「曲線最高點就是平均值」]
+\textbf{不一定。}曲線最高點是\textbf{最常見}的值（眾數），平均值要按式~\eqref{eq:c7-mean-from-f} 加權計算。
+只有左右對稱的分佈兩者才相同。分子速率分佈右邊拖着長尾巴，快分子把平均值「拉」向右，所以平均值在最高點的右邊（\S\ref{sec:c7-speeds}）。
+考試成績（圖~\ref{fig:c7-exam}）剛好相反：尾巴在左邊，平均分 64.25 比最常見的 60--70 分組的中點 65 略低。
+\end{think}
+
+\begin{physmeaning}[物理意義：用分佈代替「每個分子」]
+\textbf{1. 為什麼要用分佈？}一莫耳氣體有 $\num{6e23}$ 個分子，不可能逐個記錄速率，也沒有必要。
+分佈函數把「$\num{6e23}$ 個數字」壓縮成「一條曲線」，而所有宏觀量（壓強、內能、蒸發率、反應速率）都可以由這條曲線算出來。
+這是\kw{統計力學}{statistical mechanics}的基本做法（冊G）。
+
+\textbf{2. 分子數越多，分佈越準。}40 人的直方圖凹凸不平；$\num{6e23}$ 個分子的直方圖卻是一條完美的平滑曲線，
+每組的比例幾乎沒有起伏（第 5 章 \S5.1：巨大數目令平均值很準）。
+
+\textbf{接近理想的例子：}稀薄氣體（每個分子大部分時間自由飛行）。
+\textbf{偏離的例子：}剛打開的高壓氣瓶噴出的氣流（分子整體向同一方向衝，不是隨機的）；只有幾個分子的系統（統計起伏很大）。
+\textbf{科技應用：}半導體中電子的能量分佈決定晶片的導電性；雷射冷卻實驗用速率分佈量度原子雲的溫度。
+\end{physmeaning}
+
+\begin{simplebox}
+平均值只是一個數字，分佈才是全貌。把分子按速率分組、再把「比例」除以「組闊」，就得到一條與分組方法無關的平滑曲線 $f(v)$。
+讀這條曲線只要記住一句：\textbf{曲線下的面積就是機率}。整條曲線下的面積是 1；某一段下的面積，就是速率落在那一段的分子比例。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 機率密度 $f(v)$ ＝ 窄範圍內的比例 $\div$ 範圍闊度，單位 \si{\second\per\metre}，式~\eqref{eq:c7-fv-def}。
+  \item 面積＝機率：$P(v_1 < v < v_2) = \int_{v_1}^{v_2} f\,\dd v \approx \sum f(v_i)\,\Delta v$，式~\eqref{eq:c7-area-prob}。
+  \item 歸一化：總面積 $= 1$；曲線變闊就一定變矮。
+  \item 平均值：$\ev{v} = \int v f\,\dd v$、$\ev{v^2} = \int v^2 f\,\dd v$，式~\eqref{eq:c7-mean-from-f}；一般 $\ev{v^2} \ne \ev{v}^2$。
+  \item 判斷方法：面積讀機率法——定範圍、塗面積、算面積、查總和。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{馬克士威速率分佈}
+\label{sec:c7-maxwell}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節學會了讀分佈：機率密度 $f(v)$、面積＝機率、歸一化、由分佈求平均值。表~\ref{tab:c7-N2-bins} 和圖~\ref{fig:c7-bins} 的數字是「由某條公式算出來的」。
+本節介紹這條公式——\textbf{馬克士威速率分佈}，並把它拆成三個容易明白的因子，每個因子都有清楚的物理來源。
+\end{bridge}
+
+\subsection{問題：分佈應該長什麼樣？}
+
+在看公式之前，先用常識猜一猜，氣體分子的速率分佈應該有什麼特徵：
+\begin{enumerate}
+  \item \textbf{$v = 0$ 附近應該很少分子。}一個分子要「完全靜止」，三個方向的速度分量要同時接近零；分子每秒被碰撞幾十億次（第 5 章），很難停得住。
+  \item \textbf{很快的分子也應該很少。}平均動能是 $\frac{3}{2}\kB T$（第 5 章）；要一個分子擁有十倍於平均的動能，必須許多次碰撞都「剛好」把能量送給它，機會很小。
+  \item \textbf{中間應該有一個最常見的速率}，大約是 $\vrms$ 的數量級。
+  \item \textbf{溫度越高，曲線越向右移}（分子整體更快）；分子越輕，也越向右移（第 5 章：$\vrms \propto \frac{1}{\sqrt{m}}$）。
+  \item 由歸一化，曲線向右移、變闊的同時，一定\textbf{變矮}。
+\end{enumerate}
+圖~\ref{fig:c7-bins}(b) 的紅色曲線確實有這些特徵：由零開始上升、有一個高峰、右邊拖着長尾巴。問題是：這條曲線的\textbf{準確形狀}是什麼？
+
+\begin{history}[歷史小故事：馬克士威的「猜測」與波茲曼的證明]
+1859 年，28 歲的蘇格蘭物理學家馬克士威（James Clerk Maxwell）在研究土星環的穩定性之後，轉而思考氣體。
+他在 1860 年發表的論文中，只用了兩個看似簡單的假設：
+\ding{172} 三個方向的速度分量 $v_x$、$v_y$、$v_z$ 的分佈\textbf{互不相干}；
+\ding{173} 所有方向\textbf{地位平等}（氣體沒有「偏好」的方向）。
+由這兩點，他竟然推出了整條分佈的形狀。這個推導太過精巧，連馬克士威本人後來也覺得第一個假設「可能不太穩妥」，
+於 1867 年用分子碰撞重新推導。奧地利物理學家波茲曼（Ludwig Boltzmann）在 1868 至 1877 年間把結果推廣到有外力（例如重力）的情況，
+並找出背後更普遍的規則——那就是 \S\ref{sec:c7-boltzmann} 的波茲曼因子。所以這條分佈常叫\textbf{馬克士威—波茲曼分佈}。
+直接量度分子速率的實驗要到 1920 年代才出現（\S\ref{sec:c7-beam}），那時馬克士威已經去世四十年。
+\end{history}
+
+\subsection{馬克士威速率分佈公式}
+
+\begin{keyidea}[馬克士威速率分佈]
+溫度 $T$ 的理想氣體中，質量 $m$ 的分子的速率分佈是
+\begin{equation}
+  f(v) = 4\pi\left(\frac{m}{2\pi\kB T}\right)^{\frac{3}{2}} v^2\,\ee^{-\frac{mv^2}{2\kB T}} .
+  \label{eq:c7-maxwell}
+\end{equation}
+\begin{symlist}
+  f(v) & 速率分佈函數（\si{\second\per\metre}）：$f(v)\,\Delta v$ 是速率在 $v$ 至 $v + \Delta v$ 之間的分子比例（\S\ref{sec:c7-dist}） \\[3pt]
+  v & 分子的速率（\si{\metre\per\second}）；只談大小，不談方向 \\[3pt]
+  m & 一個分子的質量（\si{kg}）；$m = \frac{M}{\NA}$，$M$ 是莫耳質量（\si{\kilogram\per\mole}） \\[3pt]
+  \kB & 波茲曼常數 \SI{1.38e-23}{\joule\per\kelvin}（第 4、5 章） \\[3pt]
+  T & 絕對溫度（\si{K}） \\[3pt]
+  \ee^{-\frac{mv^2}{2\kB T}} & 指數因子：$\ee \approx 2.718$ 的「負的（動能 $\div\,\kB T$）」次方；即\textbf{波茲曼因子} \\[3pt]
+  v^2 & 速率的平方：來自「速度空間中球殼的大小」（見下文） \\[3pt]
+  4\pi\left(\frac{m}{2\pi\kB T}\right)^{\frac{3}{2}} & 歸一化常數：令曲線下總面積等於 1（單位 \si{\second\cubed\per\metre\cubed}）
+\end{symlist}
+\end{keyidea}
+
+這條公式初看很嚇人。但它其實只是三件事相乘：
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}ccccc@{}}
+$f(v)$ & $=$ & \fbox{歸一化常數} & $\times$ \fbox{$4\pi v^2$：有幾多種方向} & $\times$ \fbox{$\ee^{-\frac{mv^2}{2\kB T}}$：每一種速度有多常見} \\
+\end{tabular}
+\end{center}
+（$4\pi$ 放在哪一格只是習慣；下面把 $4\pi v^2$ 看作一組。）下面逐一拆解。
+
+\subsection{拆解（一）：波茲曼因子——每一種速度有多常見}
+
+先看一個方向。只問「分子在 $x$ 方向的速度分量 $v_x$ 是多少」（$v_x$ 可以是正或負）。馬克士威的答案是
+\begin{equation}
+  f_x(v_x) = \sqrt{\frac{m}{2\pi\kB T}}\;\ee^{-\frac{mv_x^2}{2\kB T}} .
+  \label{eq:c7-vx}
+\end{equation}
+\begin{symlist}
+  v_x & 速度的 $x$ 分量（\si{\metre\per\second}）；可正可負，正表示向右 \\[3pt]
+  f_x(v_x) & $v_x$ 的機率密度（\si{\second\per\metre}）；下標 $x$ 提醒這是「一個分量」的分佈，與速率分佈 $f(v)$ 不同 \\[3pt]
+  \frac{1}{2}mv_x^2 & 與 $x$ 方向運動相關的動能（\si{J}） \\[3pt]
+  \sqrt{\frac{m}{2\pi\kB T}} & 令這條曲線下總面積為 1 的常數（\si{\second\per\metre}）
+\end{symlist}
+指數中是 $-\frac{\frac{1}{2}mv_x^2}{\kB T}$，即「\textbf{這部分動能是 $\kB T$ 的幾倍}」，再取負號。這個形式——$\ee^{-\frac{\text{能量}}{\kB T}}$——就是\kw{波茲曼因子}{Boltzmann factor}。
+它說：\textbf{能量越高的狀態越少見，而且是指數地少見。}能量每多一個 $\kB T$，機會就乘以 $\frac{1}{\ee} \approx 0.368$。
+\S\ref{sec:c7-boltzmann} 會把它推廣到任何能量（位能、原子能階……）。
+
+\begin{mathnote}[數學小提醒（三）：指數函數 $\ee^{x}$ 與 $\ee^{-x^2}$（冊A 第 6、12 章）]
+\textbf{1. 數字 $\ee$。}$\ee \approx 2.71828$，是數學中最重要的常數之一（冊A 第 2 章）。$\ee^{x}$ 讀作「$\ee$ 的 $x$ 次方」，計算機上通常是 \texttt{e\^{}x} 或 \texttt{exp} 鍵。
+
+\textbf{2. 指數律。}和任何「次方」一樣：$\ee^{a}\,\ee^{b} = \ee^{a + b}$；$\ee^{-a} = \frac{1}{\ee^{a}}$；$\ee^{0} = 1$。
+第一條是本節的關鍵：三個方向的因子相乘，$\ee^{-A}\,\ee^{-B}\,\ee^{-C} = \ee^{-(A + B + C)}$。
+
+\textbf{3. $\ee^{-x}$ 的行為。}$x$ 每增加 1，$\ee^{-x}$ 就乘以 0.368：$\ee^{-1} = 0.368$，$\ee^{-2} = 0.135$，$\ee^{-3} = 0.050$，$\ee^{-5} = 0.0067$，$\ee^{-10} = \num{4.5e-5}$。
+指數函數下降得比任何「$\frac{1}{x^n}$」都快（冊A 第 12 章）。
+
+\textbf{4. 鐘形曲線 $\ee^{-x^2}$。}把 $x^2$ 放進指數：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$x$ & 0 & $\pm 0.5$ & $\pm 1$ & $\pm 1.5$ & $\pm 2$ & $\pm 2.5$ & $\pm 3$ \\
+\midrule
+$\ee^{-x^2}$ & 1 & 0.779 & 0.368 & 0.105 & 0.0183 & 0.0019 & 0.0001 \\
+\bottomrule
+\end{tabular}
+\end{center}
+它左右對稱（$x$ 與 $-x$ 平方後相同），中間最高，兩邊急速下降，在 $x = \pm 3$ 時已經幾乎是零。這就是著名的\kw{高斯分佈}{Gaussian distribution}（鐘形曲線）的形狀，冊A 第 19 章的\kw{常態分佈}{normal distribution}也是它。
+\end{mathnote}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=6.0cm, axis lines=middle,
+  xmin=-1500, xmax=1500, ymin=0, ymax=1.55, xtick={-1200,-800,-400,0,400,800,1200}, ytick={0.4,0.8,1.2},
+  xlabel={$v_x$（\si{\metre\per\second}）}, ylabel={$f_x$（$10^{-3}$\,\si{\second\per\metre}）},
+  xlabel style={anchor=north west}, ylabel style={anchor=south},
+  clip=false]
+  \addplot[qmblue, very thick, domain=-1500:1500, samples=150, smooth] {1000*exp(-(x/421.94)^2)/(sqrt(pi)*421.94)};
+  \node[qmblue, anchor=west, font=\small] at (axis cs:520,1.25) {\ding{172} 最高點在 $v_x = 0$};
+  \draw[->, qmblue] (axis cs:510,1.25) -- (axis cs:60,1.33);
+  \addplot[qmorange, thick, dashed] coordinates {(422,0) (422,0.4906)};
+  \addplot[qmorange, thick, dashed] coordinates {(-422,0) (-422,0.4906)};
+  \node[qmorange, anchor=west, font=\small, align=left] at (axis cs:560,0.58) {\ding{173} $v_x = \pm\sqrt{\frac{2\kB T}{m}}$：\\ 高度剩 $\ee^{-1} = 0.37$};
+  \node[qmred, anchor=south east, font=\small, align=right] at (axis cs:-620,0.18) {\ding{174} 向左和向右\\ 一樣多};
+\end{axis}
+\end{tikzpicture}
+\caption{\SI{300}{K} 氮分子速度的 $x$ 分量 $v_x$ 的分佈（式~\eqref{eq:c7-vx}）：一條以零為中心的鐘形曲線。
+\ding{172} 最常見的 $v_x$ 是零；\ding{173} 在 $v_x = \pm\SI{422}{\metre\per\second}$ 處，高度降到最高點的 $\ee^{-1}$；
+\ding{174} 曲線左右對稱，所以 $\ev{v_x} = 0$——氣體整體不向任何方向流動。}
+\label{fig:c7-vx}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c7-vx}：
+\begin{itemize}
+  \item \ding{172} 最高點在 $v_x = 0$：「$x$ 方向幾乎不動」是\textbf{最常見}的 $v_x$ 值。這並不表示分子不動——它可以在 $y$、$z$ 方向飛得很快。
+  \item \ding{173} 曲線的「闊度」由 $\sqrt{\frac{2\kB T}{m}}$ 決定：溫度越高、分子越輕，鐘越闊。
+  \item \ding{174} 左右對稱，平均速度分量是零。第 5 章用過的 $\ev{v_x^2} = \frac{1}{3}\ev{v^2}$ 就是這條鐘形曲線的「闊度平方」：可以驗證 $\ev{v_x^2} = \frac{\kB T}{m}$，於是 $\frac{1}{2}m\ev{v_x^2} = \frac{1}{2}\kB T$——每個方向分到 $\frac{1}{2}\kB T$，正是第 6 章的能量均分。
+\end{itemize}
+
+\paragraph{三個方向合起來。}馬克士威的假設 \ding{172} 說三個分量互不相干，所以「$v_x$、$v_y$、$v_z$ 同時取某組值」的機率密度是三個因子相乘
+（冊A 第 19 章：獨立事件的機率相乘）：
+\[
+  \ee^{-\frac{mv_x^2}{2\kB T}} \times \ee^{-\frac{mv_y^2}{2\kB T}} \times \ee^{-\frac{mv_z^2}{2\kB T}}
+  = \ee^{-\frac{m(v_x^2 + v_y^2 + v_z^2)}{2\kB T}} = \ee^{-\frac{mv^2}{2\kB T}} .
+\]
+第一步用了指數律 $\ee^{a}\ee^{b}\ee^{c} = \ee^{a + b + c}$；第二步用了三維的畢氏定理 $v^2 = v_x^2 + v_y^2 + v_z^2$（速度向量的大小）。
+結果只與速率 $v$（即動能 $\frac{1}{2}mv^2$）有關，與方向無關——這正是假設 \ding{173}「各向平等」所要求的。
+\textbf{所以：某一個特定的速度（大小和方向都指定）有多常見，由波茲曼因子 $\ee^{-\frac{mv^2}{2\kB T}}$ 決定；速度越小越常見，$\vb{v} = 0$ 本身是最常見的單一速度。}
+
+\subsection{拆解（二）：$v^2$ 因子——速度空間中的球殼}
+
+可是，如果 $\vb{v} = 0$ 是最常見的，為什麼速率分佈在 $v = 0$ 處卻是零？
+答案在「速率」和「速度」的分別：速率只問\textbf{大小}，不問方向。速率等於 \SI{500}{\metre\per\second} 的分子，可以向東、向西、向上、向東北偏上 $17^\circ$……
+\textbf{方向的選擇有無數種，而速率越大，可選的方向「越多」。}
+
+要把「越多」說得準確，想像一個\kw{速度空間}{velocity space}：用三條互相垂直的軸 $v_x$、$v_y$、$v_z$ 畫一個「空間」，
+每個分子的速度就是這個空間中的一個點（由原點指向該點的箭頭就是速度）。一瓶氣體的所有分子，在速度空間中是一團點雲。
+\begin{itemize}
+  \item 點雲的\textbf{密度}（每單位「速度體積」有幾多點）與 $\ee^{-\frac{mv^2}{2\kB T}}$ 成正比：原點最密，越向外越疏（上面的結果）。
+  \item 速率在 $v$ 至 $v + \Delta v$ 之間的分子，是點雲中位於\textbf{半徑 $v$、厚度 $\Delta v$ 的球殼}裏的點。
+  \item 球殼的「體積」約等於表面積 $\times$ 厚度 $= 4\pi v^2 \times \Delta v$（冊A：球面面積 $4\pi r^2$）。
+\end{itemize}
+所以，速率在 $v$ 附近的分子數 $\propto$（密度）$\times$（球殼體積）$\propto \ee^{-\frac{mv^2}{2\kB T}} \times 4\pi v^2\,\Delta v$。
+這就是式~\eqref{eq:c7-maxwell} 中 $4\pi v^2$ 的來源。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  % left: 2D slice of velocity space
+  \begin{scope}
+    \foreach \i in {1,...,420} {
+      \pgfmathsetseed{\i*7}
+      \pgfmathsetmacro{\rx}{0.95*(rand+rand+rand)}
+      \pgfmathsetmacro{\ry}{0.95*(rand+rand+rand)}
+      \fill[qmblue!70] (\rx,\ry) circle (0.028);
+    }
+    \draw[->, thick] (-3.2,0) -- (3.3,0) node[right] {$v_x$};
+    \draw[->, thick] (0,-3.2) -- (0,3.3) node[above] {$v_y$};
+    \draw[qmred, very thick] (0,0) circle (0.45);
+    \draw[qmred, very thick] (0,0) circle (0.60);
+    \draw[qmorange, very thick] (0,0) circle (1.55);
+    \draw[qmorange, very thick] (0,0) circle (1.70);
+    \draw[qmgreen!60!black, very thick] (0,0) circle (2.75);
+    \draw[qmgreen!60!black, very thick] (0,0) circle (2.90);
+    \node[qmred, fill=white, inner sep=1pt, font=\scriptsize] at (-0.45,-0.95) {慢：環很小};
+    \node[qmorange, fill=white, inner sep=1pt, font=\scriptsize] at (1.9,-1.9) {中：點最多};
+    \node[qmgreen!60!black, fill=white, inner sep=1pt, font=\scriptsize] at (2.6,2.95) {快：點很疏};
+    \node[font=\small\bfseries] at (0,-3.75) {(a) 速度空間的一個切面};
+  \end{scope}
+  % right: shell picture
+  \begin{scope}[xshift=8.3cm]
+    \shade[ball color=qmblue!25, opacity=0.6] (0,0) circle (1.9);
+    \draw[qmblue, thick] (0,0) circle (1.9);
+    \draw[qmblue, thick, dashed] (0,0) circle (2.25);
+    \draw[qmblue] (-1.9,0) arc (180:360:1.9 and 0.55);
+    \draw[qmblue, dashed] (1.9,0) arc (0:180:1.9 and 0.55);
+    \draw[->, thick] (0,0) -- (1.35,1.34) node[midway, above left] {$v$};
+    \draw[<->, qmred, thick] (1.9,0) -- (2.25,0);
+    \node[qmred, anchor=west] at (2.3,0) {$\Delta v$};
+    \fill (0,0) circle (1.5pt);
+    \node[align=center, font=\small] at (0,-2.85) {球殼體積 $\approx$ 表面積 $\times$ 厚度\\ $= 4\pi v^2\,\Delta v$};
+    \node[font=\small\bfseries] at (0,-3.75) {(b) 半徑 $v$、厚 $\Delta v$ 的球殼};
+  \end{scope}
+\end{tikzpicture}
+\caption{速度空間。(a) 每一點代表一個分子的速度（只畫出 $v_z \approx 0$ 的一個切面）。點在原點最密，越向外越疏（波茲曼因子）；
+但半徑小的環很小，裝不下幾多點（紅）；半徑大的環很大，但點太疏（綠）；中等半徑的環裝的點最多（橙）。
+(b) 在三維中，「速率在 $v$ 至 $v + \Delta v$」對應一個球殼，體積 $4\pi v^2\,\Delta v$，隨 $v^2$ 增長。}
+\label{fig:c7-vspace}
+\end{figure}
+
+\conceptcard{速度空間}{velocity space}
+{以 $v_x$、$v_y$、$v_z$ 為三條軸的「空間」：每個分子的速度是其中一點。速率為 $v$ 的分子在半徑 $v$ 的球面上。}
+{\SI{300}{K} 氮氣的點雲在原點最密，但半徑約 \SI{422}{\metre\per\second} 的球殼裝的點最多。}
+{推導速率分佈；電漿物理、半導體中電子的「動量空間」（冊G）；雷射冷卻就是把原子在速度空間中「趕」到原點附近。}
+{\textbf{城市地圖}：每個人的住址是地圖上一點；問「離市中心 5 公里的人有幾多」，要看那一圈有多大，也要看那裡住得多密。}
+
+\textbf{生活類比：擲飛鏢。}一個水準不錯的人擲飛鏢，飛鏢在靶心附近最密集（每平方厘米最多鏢孔）。
+但如果問「落在離靶心 0 至 \SI{1}{cm} 的圓環內」和「落在 5 至 \SI{6}{cm} 的圓環內」哪個鏢多，答案可能是後者：
+外面的圓環\textbf{大得多}，雖然每平方厘米的鏢孔較少，總數卻較多。速率分佈在 $v = 0$ 為零，正是因為「靶心那一圈」的面積是零。
+
+\subsection{拆解（三）：歸一化常數}
+
+最後，前面那串 $\left(\frac{m}{2\pi\kB T}\right)^{\frac{3}{2}}$ 只有一個任務：\textbf{令總面積等於 1}（式~\eqref{eq:c7-normalization}）。
+我們已經知道形狀是 $v^2\,\ee^{-\frac{mv^2}{2\kB T}}$；把這個形狀曲線下的面積算出來，再用它去除，就得到常數。
+這一步需要真正的積分（選讀部分），但可以用數值加總驗證（下一小節的表~\ref{tab:c7-universal}）。
+
+\paragraph{歸一化常數的來源（選讀）。}需要一條冊A 第 8 章的結果——\kw{高斯積分}{Gaussian integral}：
+\[ \int_{-\infty}^{\infty} \ee^{-ax^2}\,\dd x = \sqrt{\frac{\pi}{a}} \qquad (a > 0) . \]
+取 $a = \frac{m}{2\kB T}$，鐘形曲線 $\ee^{-\frac{mv_x^2}{2\kB T}}$ 下的面積是 $\sqrt{\frac{2\pi\kB T}{m}}$；除以它，就得到式~\eqref{eq:c7-vx} 的常數 $\sqrt{\frac{m}{2\pi\kB T}}$。
+三個方向各一個，相乘得到 $\left(\frac{m}{2\pi\kB T}\right)^{\frac{3}{2}}$。換成速率時，把球殼的 $4\pi v^2$ 乘進去，就是式~\eqref{eq:c7-maxwell}。
+所以歸一化常數中的 $\frac{3}{2}$ 次方，其實是「三個方向，每個方向一個平方根」。
+
+\subsection{判斷方法：三因子拆解法}
+
+式~\eqref{eq:c7-maxwell} 的結構並不是氣體獨有的。統計物理中幾乎所有分佈都寫成同一個模樣，所以值得把「拆解」變成一個可以操作的方法。
+
+\begin{keyidea}[三因子拆解法]
+看見一條（或要自己寫出）熱平衡的分佈，把它拆成三個因子：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{數方法數}：速率（或能量）在 $v$ 附近的狀態有「幾多種」？（一維：2 個方向；二維：圓環周長 $\propto v$；三維：球殼面積 $\propto v^2$。）
+  \item[\ding{173}] \textbf{寫波茲曼因子}：每一種狀態的相對機會是 $\ee^{-\frac{E}{\kB T}}$，$E$ 是該狀態的能量（這裡是動能 $\frac{1}{2}mv^2$）。
+  \item[\ding{174}] \textbf{相乘再歸一化}：$f \propto$（方法數）$\times$（波茲曼因子），再定常數令總面積等於 1。
+  \item[\ding{175}] \textbf{讀形狀}：方法數隨 $v$ 增加（把曲線往上拉），波茲曼因子隨 $v$ 減少（把曲線往下壓）；兩者競爭，就產生一個高峰。
+\end{enumerate}
+口訣：\textbf{方法數往上拉，波茲曼往下壓，中間出高峰。}
+\end{keyidea}
+
+下面用一維、二維、三維三個例子套用這個方法（圖~\ref{fig:c7-dims}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \begin{axis}[name=d1, width=5.2cm, height=4.6cm, axis lines=left,
+    xmin=0, xmax=3, ymin=0, ymax=1.25, xtick={0,1,2,3}, ytick=\empty,
+    xlabel={$\frac{v}{v_{\mathrm p}}$}, ylabel={$f$}, ylabel style={rotate=-90},
+    title={\textbf{例一：一維（管中）}}, title style={font=\small, yshift=4pt}]
+    \addplot[qmblue, very thick, domain=0:3, samples=80, smooth] {2/sqrt(pi)*exp(-x^2)};
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(d1.outer south)+(0,-0.05)$) {
+    方法數：2（左或右）\\ $f \propto \ee^{-\frac{mv^2}{2\kB T}}$\\[2pt]
+    $\Rightarrow$ \textcolor{qmblue}{\textbf{最高點在 $v = 0$}}};
+  \begin{axis}[name=d2, at={($(d1.east)+(1.1cm,0)$)}, anchor=west, width=5.2cm, height=4.6cm, axis lines=left,
+    xmin=0, xmax=3, ymin=0, ymax=1.25, xtick={0,0.707,2,3}, xticklabels={0,$\frac{1}{\sqrt{2}}$,2,3}, ytick=\empty,
+    xlabel={$\frac{v}{v_{\mathrm p}}$}, ylabel={$f$}, ylabel style={rotate=-90},
+    title={\textbf{例二：二維（表面上）}}, title style={font=\small, yshift=4pt}]
+    \addplot[qmteal, very thick, domain=0:3, samples=80, smooth] {2*x*exp(-x^2)};
+    \addplot[qmteal, dashed] coordinates {(0.707,0) (0.707,0.858)};
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(d2.outer south)+(0,-0.05)$) {
+    方法數：圓周 $2\pi v$\\ $f \propto v\,\ee^{-\frac{mv^2}{2\kB T}}$\\[2pt]
+    $\Rightarrow$ \textcolor{qmteal}{\textbf{高峰在 $\sqrt{\frac{\kB T}{m}}$}}};
+  \begin{axis}[name=d3, at={($(d2.east)+(1.1cm,0)$)}, anchor=west, width=5.2cm, height=4.6cm, axis lines=left,
+    xmin=0, xmax=3, ymin=0, ymax=1.25, xtick={0,1,2,3}, ytick=\empty,
+    xlabel={$\frac{v}{v_{\mathrm p}}$}, ylabel={$f$}, ylabel style={rotate=-90},
+    title={\textbf{例三：三維（氣體）}}, title style={font=\small, yshift=4pt}]
+    \addplot[qmpurple, very thick, domain=0:3, samples=80, smooth] {4/sqrt(pi)*x^2*exp(-x^2)};
+    \addplot[qmpurple, dashed] coordinates {(1,0) (1,0.830)};
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(d3.outer south)+(0,-0.05)$) {
+    方法數：球面 $4\pi v^2$\\ $f \propto v^2\,\ee^{-\frac{mv^2}{2\kB T}}$\\[2pt]
+    $\Rightarrow$ \textcolor{qmpurple}{\textbf{高峰在 $\sqrt{\frac{2\kB T}{m}}$}}};
+\end{tikzpicture}
+\caption{三因子拆解法的三個例子（橫軸都以 $v_{\mathrm p} = \sqrt{\frac{2\kB T}{m}}$ 為單位，每條曲線下的面積都是 1）。
+維數越高，「方法數」隨速率增長得越快，高峰越向右移；三條曲線的波茲曼因子完全相同。}
+\label{fig:c7-dims}
+\end{figure}
+
+\paragraph{例一：一維——在細管中來回的分子。}
+想像分子只能在一條極細的管中沿直線運動（例如碳納米管中的氣體分子，粗略模型）。
+\begin{itemize}
+  \item \ding{172} 速率為 $v$ 的方法只有 2 種：向左或向右。方法數是常數，不隨 $v$ 改變。
+  \item \ding{173} 波茲曼因子 $\ee^{-\frac{mv^2}{2\kB T}}$。
+  \item \ding{174} $f(v) \propto \ee^{-\frac{mv^2}{2\kB T}}$（$v \geq 0$），即圖~\ref{fig:c7-vx} 的右半邊再乘 2。
+  \item \ding{175} 沒有「往上拉」的因子，所以最高點在 $v = 0$：一維中，最常見的速率是\textbf{零}。
+\end{itemize}
+
+\paragraph{例二：二維——在表面上滑行的分子。}
+有些分子被吸附在固體表面上，只能在平面內移動（例如石墨烯上的氣體原子）。
+\begin{itemize}
+  \item \ding{172} 在二維速度空間 $(v_x, v_y)$ 中，速率在 $v$ 至 $v + \Delta v$ 的點位於一個圓環，面積 $\approx$ 周長 $\times$ 厚度 $= 2\pi v\,\Delta v$。
+  \item \ding{173} 同一個波茲曼因子。
+  \item \ding{174} $f(v) \propto v\,\ee^{-\frac{mv^2}{2\kB T}}$。可以驗證歸一化後是 $f(v) = \frac{m}{\kB T}\,v\,\ee^{-\frac{mv^2}{2\kB T}}$。
+  \item \ding{175} $v$ 把曲線往上拉（線性地），指數往下壓；高峰在 $v = \sqrt{\frac{\kB T}{m}}$，即 $\frac{v_{\mathrm p}}{\sqrt{2}}$（\SI{300}{K} 氮分子約 \SI{298}{\metre\per\second}）。
+\end{itemize}
+
+\paragraph{例三：三維——真正的氣體。}
+\begin{itemize}
+  \item \ding{172} 球殼 $4\pi v^2\,\Delta v$，方法數 $\propto v^2$。
+  \item \ding{173} 同一個波茲曼因子。
+  \item \ding{174} $f(v) \propto v^2\,\ee^{-\frac{mv^2}{2\kB T}}$，歸一化後就是式~\eqref{eq:c7-maxwell}。
+  \item \ding{175} $v^2$ 往上拉得更猛，高峰被推到更右的 $v_{\mathrm p} = \sqrt{\frac{2\kB T}{m}}$（\S\ref{sec:c7-speeds}）。
+\end{itemize}
+
+\textbf{連回前面的結果：}第 6 章的「數平方項」法數的是\textbf{能量有幾多種儲存方式}；這裡的「數方法數」數的是\textbf{某個速率有幾多種實現方式}。
+兩者都是「先數、再按 $\kB T$ 分配」。第 10 章的熵 $S = \kB\ln\Omega$ 會把「數方法數」變成熱力學的核心。
+
+\textbf{生活類比：}三因子拆解法就像估計\textbf{一間茶餐廳在不同價錢的套餐賣出多少份}：
+\ding{172} 每個價位有幾多款套餐可選（款式越多，賣得越多）；\ding{173} 價錢越貴，每一款的吸引力越低（像波茲曼因子）；
+\ding{174} 所有份數加起來等於當天的總銷量（歸一化）。最暢銷的價位，往往是「款式夠多、價錢又不太貴」的中間價位——正是方法數和波茲曼因子競爭的結果。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=6.6cm, axis lines=left,
+  xmin=0, xmax=3, ymin=0, ymax=2.2, xtick={0,0.5,1,1.5,2,2.5,3}, ytick={0,0.5,1,1.5,2},
+  xlabel={$\frac{v}{v_{\mathrm p}}$}, ylabel={相對大小},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmteal, very thick, dashed, domain=0:1.48, samples=60, smooth] {x^2};
+  \addplot[qmorange, very thick, dashed, domain=0:3, samples=80, smooth] {exp(-x^2)};
+  \addplot[qmpurple, line width=1.6pt, domain=0:3, samples=100, smooth] {2.718*x^2*exp(-x^2)};
+  \node[qmteal, anchor=west, font=\small] at (axis cs:1.5,2.15) {\ding{172} $\left(\frac{v}{v_{\mathrm p}}\right)^2$：往上拉};
+  \node[qmorange, anchor=west, font=\small] at (axis cs:2.05,0.80) {\ding{173} 波茲曼因子：往下壓};
+  \draw[->, qmorange] (axis cs:2.03,0.78) -- (axis cs:1.22,0.235);
+  \node[qmpurple, anchor=west, font=\small, align=left] at (axis cs:1.85,1.45) {\ding{174} 兩者相乘（放大 $\ee$ 倍，\\ 令高峰高度為 1）};
+  \fill[qmpurple] (axis cs:1,1) circle (2pt);
+\end{axis}
+\end{tikzpicture}
+\caption{馬克士威分佈是兩個因子競爭的結果。\ding{172} $v^2$ 因子（綠）由零開始急升；\ding{173} 波茲曼因子（橙）由 1 開始急跌；
+\ding{174} 兩者的乘積（紫）先升後跌，在 $v = v_{\mathrm p}$ 處最高。$v$ 小時 $v^2$ 太小，曲線貼近零；$v$ 大時指數的下降壓倒一切，形成右邊的尾巴。}
+\label{fig:c7-factors}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c7-factors}：\ding{172} 慢分子少，因為「方法數」太少；\ding{173} 快分子少，因為波茲曼因子太小；
+\ding{174} 兩個因子在 $v = v_{\mathrm p}$ 附近「勢均力敵」，產生高峰。曲線並不對稱：左邊由零升到高峰只用了 1 個 $v_{\mathrm p}$，右邊由高峰跌到接近零卻要約 2.5 個 $v_{\mathrm p}$。原因是在高峰右邊，$v^2$ 仍在增長，抵消了一部分指數的下降，於是右邊拖出一條較長的\textbf{尾巴}。
+
+\subsection{一條「萬用曲線」與數值檢查}
+
+式~\eqref{eq:c7-maxwell} 中有 $m$ 和 $T$，每種氣體、每個溫度似乎都是不同的曲線。但只要用 $v_{\mathrm p} = \sqrt{\frac{2\kB T}{m}}$ 作速率的「尺」，
+令 $x = \frac{v}{v_{\mathrm p}}$，所有曲線都變成\textbf{同一條}——\kw{萬用曲線}{universal curve}。因為 $\frac{mv^2}{2\kB T} = \frac{v^2}{v_{\mathrm p}^2} = x^2$，把式~\eqref{eq:c7-maxwell} 整理後得到
+\begin{equation}
+  f(v)\,\Delta v = g(x)\,\Delta x, \qquad g(x) = \frac{4}{\sqrt{\pi}}\,x^2\,\ee^{-x^2}, \qquad x = \frac{v}{v_{\mathrm p}} .
+  \label{eq:c7-universal}
+\end{equation}
+\begin{symlist}
+  x & 以 $v_{\mathrm p}$ 為單位的速率（沒有單位）；例如 $x = 2$ 表示速率是 $2v_{\mathrm p}$ \\[3pt]
+  g(x) & \textbf{萬用曲線}：對任何氣體、任何溫度都一樣（沒有單位） \\[3pt]
+  \Delta x & 以 $v_{\mathrm p}$ 為單位的範圍闊度，$\Delta x = \frac{\Delta v}{v_{\mathrm p}}$ \\[3pt]
+  \frac{4}{\sqrt{\pi}} & $\approx 2.257$，歸一化常數在新單位下的樣子 \\[3pt]
+  v_{\mathrm p} & $\sqrt{\frac{2\kB T}{m}}$（\si{\metre\per\second}），\S\ref{sec:c7-speeds} 會證明它是曲線最高點的速率
+\end{symlist}
+（整理的過程：把 $v = xv_{\mathrm p}$ 代入，$4\pi\left(\frac{m}{2\pi\kB T}\right)^{\frac{3}{2}} = \frac{4\pi}{\pi^{\frac{3}{2}}v_{\mathrm p}^3} = \frac{4}{\sqrt{\pi}\,v_{\mathrm p}^3}$，
+再乘 $v^2 = x^2v_{\mathrm p}^2$ 和 $\Delta v = v_{\mathrm p}\Delta x$，$v_{\mathrm p}$ 全部消掉。）
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{@{}cccc@{\qquad}cccc@{}}
+\toprule
+$x$ & $g(x)$ & $x\,g(x)$ & $x^2g(x)$ & $x$ & $g(x)$ & $x\,g(x)$ & $x^2g(x)$ \\
+\midrule
+0.25 & 0.1325 & 0.0331 & 0.0083 & 2.00 & 0.1653 & 0.3307 & 0.6613 \\
+0.50 & 0.4394 & 0.2197 & 0.1098 & 2.25 & 0.0723 & 0.1627 & 0.3661 \\
+0.75 & 0.7233 & 0.5425 & 0.4069 & 2.50 & 0.0272 & 0.0681 & 0.1702 \\
+1.00 & 0.8302 & 0.8302 & 0.8302 & 2.75 & 0.0089 & 0.0244 & 0.0671 \\
+1.25 & 0.7391 & 0.9239 & 1.1549 & 3.00 & 0.0025 & 0.0075 & 0.0226 \\
+1.50 & 0.5352 & 0.8028 & 1.2042 & 3.25 & 0.0006 & 0.0020 & 0.0065 \\
+1.75 & 0.3232 & 0.5657 & 0.9899 & 3.50 & 0.0001 & 0.0005 & 0.0016 \\
+\midrule
+\multicolumn{8}{@{}l}{每欄全部加起來，再乘 $\Delta x = 0.25$：} \\
+\multicolumn{8}{@{}l}{\qquad $\sum g\,\Delta x = 1.000$，\qquad $\sum xg\,\Delta x = 1.128$，\qquad $\sum x^2g\,\Delta x = 1.500$} \\
+\bottomrule
+\end{tabular}
+\caption{萬用曲線 $g(x) = \frac{4}{\sqrt{\pi}}x^2\ee^{-x^2}$ 的數值表（$x = \frac{v}{v_{\mathrm p}}$，每隔 0.25 取一點）。
+最後一行是用「窄條相加」算出的三個面積：總面積（歸一化）、平均值 $\frac{\ev{v}}{v_{\mathrm p}}$、以及 $\frac{\ev{v^2}}{v_{\mathrm p}^2}$。}
+\label{tab:c7-universal}
+\end{table}
+
+表~\ref{tab:c7-universal} 的最後一行就是我們的\textbf{數值檢查}：
+\begin{itemize}
+  \item $\sum g\,\Delta x = 1.000$：萬用曲線下的總面積是 1。所以式~\eqref{eq:c7-maxwell} 的歸一化常數是\textbf{對的}，不必做任何積分就驗證了。
+  \item 另外兩個數字（1.128 和 1.500）留到 \S\ref{sec:c7-speeds} 使用。
+\end{itemize}
+（為什麼只取 14 個點就這麼準？因為這條曲線平滑、兩端都貼近零，中點法的誤差極小。用 $\Delta x = 0.5$ 也得到 1.000。）
+
+\subsection{溫度和分子質量怎樣改變曲線}
+
+萬用曲線告訴我們：改變 $T$ 或 $m$ 只是改變「尺」$v_{\mathrm p}$。於是：
+\begin{itemize}
+  \item \textbf{橫向}：整條曲線按 $v_{\mathrm p} \propto \sqrt{\frac{T}{m}}$ 的比例拉闊或壓窄。溫度升四倍，曲線闊一倍。
+  \item \textbf{縱向}：由 $f(v) = \frac{g(x)}{v_{\mathrm p}}$（因 $\Delta x = \frac{\Delta v}{v_{\mathrm p}}$），高峰高度 $= \frac{g(1)}{v_{\mathrm p}} = \frac{0.830}{v_{\mathrm p}}$。曲線闊一倍，就矮一半——面積保持為 1。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=6.4cm, axis lines=left,
+  xmin=0, xmax=2000, ymin=0, ymax=3.8, xtick={0,400,800,1200,1600,2000}, ytick={0,1,2,3},
+  xlabel={$v$（\si{\metre\per\second}）}, ylabel={$f(v)$（$10^{-3}$\,\si{\second\per\metre}）},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmblue, very thick, domain=0:2000, samples=160, smooth] {1000*4/sqrt(pi)*(x/243.6)^2*exp(-(x/243.6)^2)/243.6};
+  \addplot[qmpurple, very thick, domain=0:2000, samples=160, smooth] {1000*4/sqrt(pi)*(x/421.94)^2*exp(-(x/421.94)^2)/421.94};
+  \addplot[qmred, very thick, domain=0:2000, samples=160, smooth] {1000*4/sqrt(pi)*(x/770.35)^2*exp(-(x/770.35)^2)/770.35};
+  \node[qmblue, anchor=west] at (axis cs:300,3.55) {\ding{172} \SI{100}{K}：$v_{\mathrm p} = \SI{244}{\metre\per\second}$};
+  \node[qmpurple, anchor=west] at (axis cs:560,2.1) {\ding{173} \SI{300}{K}：$v_{\mathrm p} = \SI{422}{\metre\per\second}$};
+  \node[qmred, anchor=west] at (axis cs:1060,1.25) {\ding{174} \SI{1000}{K}：$v_{\mathrm p} = \SI{770}{\metre\per\second}$};
+\end{axis}
+\end{tikzpicture}
+\caption{氮分子在三個溫度的速率分佈。\ding{172} \SI{100}{K}（約液態氮的溫度）：窄而高；\ding{173} 室溫：高峰在 \SI{422}{\metre\per\second}；
+\ding{174} \SI{1000}{K}（約汽車引擎排氣）：闊而矮，尾巴伸到 \SI{2000}{\metre\per\second}。三條曲線下的面積都是 1。}
+\label{fig:c7-temps}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=6.4cm, axis lines=left,
+  xmin=0, xmax=3000, ymin=0, ymax=4.6, xtick={0,500,1000,1500,2000,2500,3000}, ytick={0,1,2,3,4},
+  xlabel={$v$（\si{\metre\per\second}）}, ylabel={$f(v)$（$10^{-3}$\,\si{\second\per\metre}）},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmgreen!70!black, very thick, domain=0:3000, samples=200, smooth] {1000*4/sqrt(pi)*(x/194.85)^2*exp(-(x/194.85)^2)/194.85};
+  \addplot[qmorange, very thick, domain=0:3000, samples=200, smooth] {1000*4/sqrt(pi)*(x/336.6)^2*exp(-(x/336.6)^2)/336.6};
+  \addplot[qmpurple, very thick, domain=0:3000, samples=200, smooth] {1000*4/sqrt(pi)*(x/421.94)^2*exp(-(x/421.94)^2)/421.94};
+  \addplot[qmblue, very thick, domain=0:3000, samples=200, smooth] {1000*4/sqrt(pi)*(x/1115.9)^2*exp(-(x/1115.9)^2)/1115.9};
+  \node[qmgreen!60!black, anchor=west] at (axis cs:280,4.35) {氙 Xe（131 u）};
+  \node[qmorange, anchor=west] at (axis cs:520,2.75) {CO$_2$（44 u）};
+  \node[qmpurple, anchor=west] at (axis cs:700,1.75) {N$_2$（28 u）};
+  \node[qmblue, anchor=west] at (axis cs:1500,0.95) {氦 He（4 u）};
+\end{axis}
+\end{tikzpicture}
+\caption{\SI{300}{K} 時四種氣體的速率分佈。四種分子的\textbf{平均動能完全一樣}（$\frac{3}{2}\kB T$），
+但越重的分子速率越慢、分佈越窄。氦的曲線又闊又矮，尾巴伸到 \SI{3000}{\metre\per\second} 以外。}
+\label{fig:c7-gases}
+\end{figure}
+
+\begin{example}[直接代入公式：$f(v)$ 的數值]
+用式~\eqref{eq:c7-maxwell} 計算 \SI{300}{K} 氮分子（$m = \SI{4.65e-26}{kg}$）在 $v = \SI{422}{\metre\per\second}$ 處的 $f(v)$，
+並估計速率在 417 至 \SI{427}{\metre\per\second} 之間的分子比例。
+\begin{solution}
+逐個因子計算（這樣做不容易按錯計算機）：
+\begin{align*}
+  \frac{m}{2\pi\kB T} &= \frac{\num{4.65e-26}}{2\pi \times \num{1.38e-23} \times 300} = \SI{1.79e-6}{\square\second\per\square\metre}, \\
+  4\pi\left(\frac{m}{2\pi\kB T}\right)^{\frac{3}{2}} &= 4\pi \times (\num{1.79e-6})^{1.5} = \SI{3.00e-8}{\second\cubed\per\metre\cubed}, \\
+  \frac{mv^2}{2\kB T} &= \frac{\num{4.65e-26} \times 422^2}{2 \times \num{1.38e-23} \times 300} = \frac{\num{8.28e-21}}{\num{8.28e-21}} = 1.00, \\
+  \ee^{-\frac{mv^2}{2\kB T}} &= \ee^{-1.00} = 0.368 .
+\end{align*}
+相乘（$v^2 = 422^2 = \num{1.78e5}$）：$f = \num{3.00e-8} \times \num{1.78e5} \times 0.368 \approx \SI{1.97e-3}{\second\per\metre}$。
+\begin{symlist}
+  \frac{m}{2\pi\kB T} & 一個常數組合，單位 \si{\kilogram\per\joule} $=$ \si{\square\second\per\square\metre} \\[3pt]
+  \frac{mv^2}{2\kB T} & 動能除以 $\kB T$（沒有單位）；這裡剛好是 1 \\[3pt]
+  f & 機率密度（\si{\second\per\metre}）
+\end{symlist}
+比例 $\approx f\,\Delta v = \num{1.97e-3} \times 10 \approx 0.020$，約 2\%。
+\textbf{檢查：}單位 $\si{\second\cubed\per\metre\cubed} \times \si{\square\metre\per\square\second} = \si{\second\per\metre}$ $\checkmark$；
+萬用曲線 $\frac{g(1)}{v_{\mathrm p}} = \frac{0.830}{422} = \num{1.97e-3}$ $\checkmark$。指數剛好是 $-1$：\SI{422}{\metre\per\second} 正是 $v_{\mathrm p}$。
+\end{solution}
+\end{example}
+
+\begin{example}[比較兩個速率的機率密度]
+\SI{300}{K} 氮氣中，(a) 速率在 $2v_{\mathrm p}$ 附近的分子，與在 $v_{\mathrm p}$ 附近的分子（取同樣闊的窄範圍）之比是多少？
+(b) $\frac{v_{\mathrm p}}{2}$ 附近呢？(c) \SI{1000}{\metre\per\second} 附近的機率密度，在 \SI{300}{K} 和 \SI{600}{K} 時各是多少？
+\begin{solution}
+\textbf{(a)} 用萬用曲線，歸一化常數在比值中抵消：
+\[ \frac{f(2v_{\mathrm p})}{f(v_{\mathrm p})} = \frac{2^2\,\ee^{-4}}{1^2\,\ee^{-1}} = 4\,\ee^{-3} = 4 \times 0.0498 \approx 0.199 . \]
+$v^2$ 因子貢獻 4 倍，波茲曼因子貢獻 $\ee^{-3} \approx \frac{1}{20}$——指數勝出，只剩約五分之一。
+
+\textbf{(b)} $\frac{f(0.5v_{\mathrm p})}{f(v_{\mathrm p})} = \frac{0.25\,\ee^{-0.25}}{\ee^{-1}} = 0.25\,\ee^{0.75} = 0.25 \times 2.117 \approx 0.529$。
+這次波茲曼因子\textbf{有利}（$\ee^{0.75} \approx 2.1$），但 $v^2$ 因子只有 $\frac{1}{4}$，結果約一半。
+
+\textbf{(c)} \SI{300}{K}：$x = \frac{1000}{422} = 2.37$，$f = \frac{g(2.37)}{422}$。$g(2.37) = 2.257 \times 5.62 \times \ee^{-5.62} = 2.257 \times 5.62 \times 0.00363 \approx 0.0461$，
+所以 $f \approx \SI{1.09e-4}{\second\per\metre}$。
+\SI{600}{K}：$v_{\mathrm p} = 422 \times \sqrt{2} = \SI{597}{\metre\per\second}$，$x = 1.68$，$x^2 = 2.81$，$g = 2.257 \times 2.81 \times \ee^{-2.81} = 2.257 \times 2.81 \times 0.0603 \approx 0.382$，
+$f \approx \frac{0.382}{597} \approx \SI{6.4e-4}{\second\per\metre}$。
+\begin{symlist}
+  x & $\frac{v}{v_{\mathrm p}}$，以 $v_{\mathrm p}$ 為單位的速率 \\[3pt]
+  g(x) & 萬用曲線 $\frac{4}{\sqrt{\pi}}x^2\ee^{-x^2}$，$\frac{4}{\sqrt{\pi}} \approx 2.257$
+\end{symlist}
+溫度加倍，快分子（\SI{1000}{\metre\per\second}）的機率密度增加約 6 倍。原因在指數：$\frac{mv^2}{2\kB T}$ 由 5.62 減半到 2.81，
+$\ee^{2.81} \approx 17$ 倍的增幅，被 $v_{\mathrm p}$ 變大（曲線變矮、變闊）抵消了一部分。\textbf{溫度對尾巴的影響遠大於對高峰的影響}——這是 \S\ref{sec:c7-tail} 和 \S\ref{sec:c7-arrhenius} 的主題。
+\end{solution}
+\end{example}
+
+\begin{example}[用萬用曲線表估計比例]
+用表~\ref{tab:c7-universal}，估計任何氣體中速率在 $0.75v_{\mathrm p}$ 至 $1.25v_{\mathrm p}$ 之間的分子比例。應用到 \SI{300}{K} 的氮氣，這是哪一個速率範圍？
+\begin{solution}
+面積讀機率法：範圍 $0.75 < x < 1.25$，闊 0.5。用中點法切兩條，中點 $x = 0.875$ 和 $1.125$。表中沒有這兩點，
+可以用相鄰兩點的平均估計：$g(0.875) \approx \frac{0.7233 + 0.8302}{2} = 0.777$，$g(1.125) \approx \frac{0.8302 + 0.7391}{2} = 0.785$。
+\[ P \approx (0.777 + 0.785) \times 0.25 \approx 0.39 . \]
+（用電腦直接算 $g(0.875) = 0.804$、$g(1.125) = 0.806$，得 0.402；準確值 0.398。用相鄰點平均略為低估，因為曲線在高峰附近向下彎。）
+對 \SI{300}{K} 氮氣，$v_{\mathrm p} = \SI{422}{\metre\per\second}$，範圍是 $0.75 \times 422 \approx 317$ 至 $1.25 \times 422 \approx \SI{527}{\metre\per\second}$。
+\begin{symlist}
+  P & 速率落在這個範圍的比例 \\[3pt]
+  \Delta x & 每條窄條的闊度 0.25（以 $v_{\mathrm p}$ 為單位）
+\end{symlist}
+約四成分子的速率在最可能速率的 $\pm 25\%$ 以內。這個比例對\textbf{任何}氣體、\textbf{任何}溫度都一樣——這就是萬用曲線的威力。
+\end{solution}
+\end{example}
+
+\begin{example}[氦和氙：同溫度、不同質量]
+\SI{300}{K} 時，求氦（\SI{4.00}{u}）和氙（\SI{131}{u}）的 $v_{\mathrm p}$ 和分佈曲線高峰的高度，並解釋圖~\ref{fig:c7-gases} 中兩條曲線的差別。
+\begin{solution}
+$v_{\mathrm p} = \sqrt{\frac{2\kB T}{m}}$，$m = M_{\text{u}} \times \SI{1.661e-27}{kg}$：
+\begin{align*}
+  \text{氦：}\ m &= \SI{6.64e-27}{kg}, \quad v_{\mathrm p} = \sqrt{\frac{2 \times \num{1.38e-23} \times 300}{\num{6.64e-27}}} \approx \SI{1116}{\metre\per\second}, \\
+  f_{\max} &= \frac{0.830}{1116} \approx \SI{7.4e-4}{\second\per\metre} ; \\
+  \text{氙：}\ m &= \SI{2.18e-25}{kg}, \quad v_{\mathrm p} = \sqrt{\frac{2 \times \num{1.38e-23} \times 300}{\num{2.18e-25}}} \approx \SI{195}{\metre\per\second}, \\
+  f_{\max} &= \frac{0.830}{195} \approx \SI{4.3e-3}{\second\per\metre} .
+\end{align*}
+\begin{symlist}
+  M_{\text{u}} & 以原子質量單位 u 表示的分子質量 \\[3pt]
+  f_{\max} & 曲線最高點的高度 $\frac{g(1)}{v_{\mathrm p}}$（\si{\second\per\metre}）
+\end{symlist}
+比值：$\frac{v_{\mathrm p,\,\text{He}}}{v_{\mathrm p,\,\text{Xe}}} = \sqrt{\frac{131}{4.00}} \approx 5.7$。氦的曲線闊 5.7 倍、矮 5.7 倍。
+兩種原子的平均動能相同；氙重 33 倍，要有同樣動能，速率只需 $\frac{1}{\sqrt{33}}$。
+這也是為什麼氦氣球漏氣特別快，而氙被用作離子推進器的推進劑（重，每個離子帶走較多動量）。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「波茲曼因子在 $v = 0$ 最大，所以最多分子接近靜止」]
+\textbf{錯。}波茲曼因子在 $v = 0$ 最大，說的是「\textbf{每一個特定速度}」中，$\vb{v} = 0$ 最常見（速度空間中原點的點最密）。
+但速率接近零的分子要擠在一個極小的球殼內，方法數 $4\pi v^2$ 趨向零。結果 \SI{300}{K} 氮分子中，速率低於 \SI{100}{\metre\per\second} 的只有約 1\%。
+\textbf{正確說法：}最常見的\textbf{速度}是零，最常見的\textbf{速率}卻是 $v_{\mathrm p}$。
+\end{think}
+
+\begin{think}[常見誤解二：「溫度升高，所有分子都變快」]
+\textbf{不準確。}溫度升高，分佈變闊、向右移；但任何溫度下都有慢分子，也都有快分子。
+升溫後，「慢過某個速率」的比例減少、「快過某個速率」的比例增加，但每個分子的速率仍然在碰撞中不斷隨機改變。
+溫度描述的是\textbf{整個分佈}，而不是某一個分子——「一個分子的溫度」是沒有意義的。
+\end{think}
+
+\begin{think}[常見誤解三：「重的分子能量較低」]
+\textbf{錯。}同一溫度下，所有氣體分子的平均平動動能都是 $\frac{3}{2}\kB T$（第 5 章），與質量無關。
+重分子只是速率較慢：$\frac{1}{2}mv^2$ 相同，$m$ 大則 $v$ 小。圖~\ref{fig:c7-gases} 四條曲線換成\textbf{動能}的分佈的話，會完全重疊。
+\end{think}
+
+\begin{physmeaning}[物理意義：三個因子背後的三個原理]
+\textbf{1. 波茲曼因子：}能量越高越少見，每多一個 $\kB T$，機會乘 $\frac{1}{\ee}$。這是熱平衡的普遍規則（\S\ref{sec:c7-boltzmann}），不限於氣體。
+
+\textbf{2. $v^2$ 因子：}「有幾多種方式」同樣重要。這是\textbf{數數目}的原理，第 10 章會把它發展成熵的概念。
+
+\textbf{3. 歸一化：}總機率是 1——一個會計原則，決定曲線的高度。
+
+\textbf{接近理想的例子：}常溫常壓的空氣、高真空中的稀薄氣體、恆星大氣。
+\textbf{偏離的例子：}剛受到衝擊波、還未達到熱平衡的氣體（例如爆炸的最初一瞬間）；極低溫下的量子氣體（冊E 第 11 章：玻色與費米統計），分子的「波動性」令分佈改變。
+\textbf{科技應用：}等離子體診斷（由光譜線的都卜勒展寬讀出溫度）；半導體製程中氣體分子撞擊晶圓的速率；火箭引擎噴嘴設計。
+\end{physmeaning}
+
+\begin{simplebox}
+馬克士威分佈看似複雜，其實是三件事相乘：
+「每一種速度有多常見」（波茲曼因子，越快越少見）$\times$「這個速率有幾多種方向」（$v^2$，越快方向越多）$\times$「令總和是 1 的常數」。
+前兩者一升一降，中間就出現一個最常見的速率。改變溫度或分子質量，只是把同一條曲線拉闊或壓窄。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 馬克士威分佈 $f(v) = 4\pi\left(\frac{m}{2\pi\kB T}\right)^{\frac{3}{2}}v^2\ee^{-\frac{mv^2}{2\kB T}}$，式~\eqref{eq:c7-maxwell}。
+  \item 單一方向：$f_x \propto \ee^{-\frac{mv_x^2}{2\kB T}}$，鐘形，中心在零，式~\eqref{eq:c7-vx}。
+  \item $v^2$ 來自速度空間中球殼的體積 $4\pi v^2\Delta v$；一維無此因子，二維是 $v$。
+  \item 萬用曲線：$g(x) = \frac{4}{\sqrt{\pi}}x^2\ee^{-x^2}$，$x = \frac{v}{v_{\mathrm p}}$，式~\eqref{eq:c7-universal}；表~\ref{tab:c7-universal} 數值驗證了歸一化。
+  \item 判斷方法：三因子拆解法——數方法數、寫波茲曼因子、相乘再歸一化、讀形狀。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{三種特徵速率}
+\label{sec:c7-speeds}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節得到了馬克士威分佈和它的萬用曲線 $g(x)$，並用表~\ref{tab:c7-universal} 驗證了總面積是 1。那張表的最後一行還有兩個數字：1.128 和 1.500。
+本節用它們（加上曲線的最高點）得到三種「典型」速率，並說明每一種各自回答什麼問題。其中一種，會與第 5 章由壓強推出的 $\vrms$ 完全吻合——這是本章理論的一個重要檢查。
+\end{bridge}
+
+\subsection{問題：「典型速率」是哪一個？}
+
+問「室溫下氮分子有多快」，可以有三個合理的答案：
+\begin{itemize}
+  \item \textbf{最常見}的速率——曲線最高點的位置；
+  \item \textbf{平均}速率——所有分子速率的平均；
+  \item \textbf{方均根}速率——速率平方的平均再開方（第 5 章）；它直接與平均動能掛鈎。
+\end{itemize}
+在考試分數的例子中，眾數組、平均分和方均根分數分別是 65、64.25 和 66.9 分（\S\ref{sec:c7-dist}），相差不大卻各不相同。
+對分子速率，三者之間有一個固定的比例，與氣體種類和溫度無關。
+
+\subsection{最可能速率 $v_{\mathrm p}$}
+
+曲線最高點對應的速率叫\kw{最可能速率}{most probable speed} $v_{\mathrm p}$。在萬用曲線上，就是 $g(x)$ 最大的 $x$。
+表~\ref{tab:c7-universal} 中最大值在 $x = 1.00$ 附近；把那裏放大看：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$x$ & 0.80 & 0.90 & 0.95 & 1.00 & 1.05 & 1.10 & 1.20 \\
+\midrule
+$g(x)$ & 0.7616 & 0.8132 & 0.8260 & \textbf{0.8302} & 0.8261 & 0.8143 & 0.7700 \\
+\bottomrule
+\end{tabular}
+\end{center}
+$x = 1$ 時最大，而且兩邊幾乎對稱地下降。所以最高點正好在 $v = v_{\mathrm p}$——這也是我們一開始選 $\sqrt{\frac{2\kB T}{m}}$ 作「尺」的原因。
+
+\paragraph{用導數證明（選讀）。}最高點的切線是水平的，即導數為零（冊A 第 5 章）。對 $x^2\ee^{-x^2}$ 用乘法法則和連鎖律：
+\[
+  \dv{}{x}\left(x^2\ee^{-x^2}\right) = 2x\,\ee^{-x^2} + x^2 \cdot (-2x)\,\ee^{-x^2} = 2x\,\ee^{-x^2}\left(1 - x^2\right) .
+\]
+在 $x > 0$ 時，只有 $1 - x^2 = 0$ 即 $x = 1$ 令它為零。$x < 1$ 時導數為正（上升），$x > 1$ 時為負（下降），所以 $x = 1$ 是最高點。
+
+\subsection{平均速率 $\ev{v}$}
+
+由式~\eqref{eq:c7-mean-from-f}，平均速率是曲線 $v\,f(v)$ 下的面積。換成萬用單位：$\frac{\ev{v}}{v_{\mathrm p}} = \sum x\,g(x)\,\Delta x$。
+表~\ref{tab:c7-universal} 第三欄加起來乘 0.25 得 1.128（用 $\Delta x = 0.1$ 得 1.1284）。這個數字正是 $\frac{2}{\sqrt{\pi}} = 1.1284$，所以
+\[ \ev{v} = \frac{2}{\sqrt{\pi}}\,v_{\mathrm p} = \frac{2}{\sqrt{\pi}}\sqrt{\frac{2\kB T}{m}} = \sqrt{\frac{8\kB T}{\pi m}} . \]
+\begin{symlist}
+  \ev{v} & 平均速率（\si{\metre\per\second}） \\[3pt]
+  \frac{2}{\sqrt{\pi}} & $= 1.128$，表~\ref{tab:c7-universal} 第三欄的數值加總 \\[3pt]
+  v_{\mathrm p} & 最可能速率 $\sqrt{\frac{2\kB T}{m}}$（\si{\metre\per\second}）
+\end{symlist}
+（最後一步：$\frac{4}{\pi} \times \frac{2\kB T}{m} = \frac{8\kB T}{\pi m}$，再開方。）
+用積分可以證明係數準確地等於 $\frac{2}{\sqrt{\pi}}$（選讀：需要 $\int_0^{\infty} x^3\ee^{-x^2}\dd x = \frac{1}{2}$，冊A 第 8 章的代換法）；本書只用數值結果。
+
+\subsection{方均根速率 $\vrms$——與第 5 章對質}
+
+同樣，$\frac{\ev{v^2}}{v_{\mathrm p}^2} = \sum x^2 g(x)\,\Delta x = 1.500$（表~\ref{tab:c7-universal} 第四欄），即 $\ev{v^2} = \frac{3}{2}v_{\mathrm p}^2 = \frac{3}{2} \cdot \frac{2\kB T}{m} = \frac{3\kB T}{m}$。所以
+\[ \vrms = \sqrt{\ev{v^2}} = \sqrt{\frac{3\kB T}{m}} . \]
+\begin{symlist}
+  \ev{v^2} & 速率平方的平均（\si{\square\metre\per\square\second}），由表~\ref{tab:c7-universal} 第四欄得 $1.500\,v_{\mathrm p}^2$ \\[3pt]
+  \vrms & 方均根速率（\si{\metre\per\second}），與第 5 章由壓強推出的完全相同
+\end{symlist}
+\textbf{這正是第 5 章的結果！}第 5 章完全沒有用到分佈的形狀：它由分子撞牆算出壓強 $p = \frac{1}{3}\frac{N}{V}m\ev{v^2}$，再與實驗定律 $pV = N\kB T$ 比較。
+這裡卻是由馬克士威分佈\textbf{直接算}出來的。兩條完全不同的路得到同一個答案，說明馬克士威分佈與理想氣體定律是一致的。
+換個說法：平均動能 $\frac{1}{2}m\ev{v^2} = \frac{3}{2}\kB T$，分佈「自動」滿足了第 5 章的溫度定義。
+
+\begin{keyidea}[三種特徵速率]
+\begin{equation}
+  v_{\mathrm p} = \sqrt{\frac{2\kB T}{m}}, \qquad
+  \ev{v} = \sqrt{\frac{8\kB T}{\pi m}}, \qquad
+  \vrms = \sqrt{\frac{3\kB T}{m}} ;
+  \label{eq:c7-three-speeds}
+\end{equation}
+\begin{equation}
+  v_{\mathrm p} : \ev{v} : \vrms = 1 : \frac{2}{\sqrt{\pi}} : \sqrt{\frac{3}{2}} = 1 : 1.128 : 1.225 .
+  \label{eq:c7-ratio}
+\end{equation}
+\begin{symlist}
+  v_{\mathrm p} & \kw{最可能速率}{most probable speed}（\si{\metre\per\second}）：曲線最高點 \\[3pt]
+  \ev{v} & \kw{平均速率}{mean speed}（\si{\metre\per\second}）：所有分子速率的平均 \\[3pt]
+  \vrms & \kw{方均根速率}{root-mean-square speed}（\si{\metre\per\second}）：$\sqrt{\ev{v^2}}$，第 5 章 \\[3pt]
+  \kB T & 熱能尺度（\si{J}）；$T$ 以 \si{K} 為單位 \\[3pt]
+  m & 分子質量（\si{kg}）；也可以寫成 $\frac{\kB}{m} = \frac{R}{M}$，於是例如 $v_{\mathrm p} = \sqrt{\frac{2RT}{M}}$ \\[3pt]
+  2,\ \frac{8}{\pi},\ 3 & 根號內的三個係數，由小到大；$\frac{8}{\pi} \approx 2.546$
+\end{symlist}
+三者都與 $\sqrt{\frac{T}{m}}$ 成正比，比例永遠是 $1 : 1.128 : 1.225$。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=6.8cm, axis lines=left,
+  xmin=0, xmax=1400, ymin=0, ymax=2.5, xtick={0,200,400,600,800,1000,1200,1400}, ytick={0,0.5,1,1.5,2},
+  xlabel={$v$（\si{\metre\per\second}）}, ylabel={$f(v)$（$10^{-3}$\,\si{\second\per\metre}）},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmpurple, very thick, domain=0:1400, samples=150, smooth] {1000*4/sqrt(pi)*(x/421.94)^2*exp(-(x/421.94)^2)/421.94};
+  \addplot[qmblue, thick] coordinates {(422,0) (422,1.968)};
+  \addplot[qmgreen!60!black, thick, dashed] coordinates {(476,0) (476,1.94)};
+  \addplot[qmred, thick, densely dotted] coordinates {(517,0) (517,1.87)};
+  \node[qmblue, anchor=south east, font=\small] at (axis cs:415,2.02) {\ding{172} $v_{\mathrm p} = 422$};
+  \node[qmgreen!60!black, anchor=west, font=\small] at (axis cs:560,2.20) {\ding{173} $\ev{v} = 476$};
+  \draw[qmgreen!60!black] (axis cs:558,2.20) -- (axis cs:476,1.96);
+  \node[qmred, anchor=west, font=\small] at (axis cs:640,1.88) {\ding{174} $\vrms = 517$};
+  \draw[qmred] (axis cs:638,1.88) -- (axis cs:519,1.80);
+  \node[anchor=west, align=left, font=\small, fill=white, inner sep=2pt] at (axis cs:840,1.25) {慢於 $v_{\mathrm p}$ 的分子：43\%\\ 慢於 $\ev{v}$ 的分子：53\%\\ 慢於 $\vrms$ 的分子：61\%};
+\end{axis}
+\end{tikzpicture}
+\caption{\SI{300}{K} 氮分子的三種特徵速率（單位 \si{\metre\per\second}）。\ding{172} 最可能速率在最高點；
+\ding{173} 平均速率在它右邊，因為右邊的長尾巴把平均「拉」了過去；\ding{174} 方均根速率再右一點，因為平方令快分子更有份量。
+右邊的方框顯示：即使是最可能速率，也有 57\% 的分子比它快。}
+\label{fig:c7-three-speeds}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c7-three-speeds}：
+\begin{itemize}
+  \item \ding{172} $v_{\mathrm p}$ 在最高點，但最高點\textbf{不是}中間：曲線不對稱，右邊面積較大，所以只有 43\% 的分子比 $v_{\mathrm p}$ 慢。
+  \item \ding{173} $\ev{v}$ 比 $v_{\mathrm p}$ 大 12.8\%：快分子的尾巴把平均拉高（\S\ref{sec:c7-dist} 常見誤解三）。
+  \item \ding{174} $\vrms$ 又比 $\ev{v}$ 大 8.5\%：平方運算令大的數更有份量（例題 7.1 的考試分數也是這樣）。
+  \item 三條線靠得很近（最大相差 22.5\%），所以做數量級估計時，用哪一個都差不多；但做準確計算時必須選對。
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+氣體（\SI{300}{K}） & 分子質量（u） & $v_{\mathrm p}$（\si{\metre\per\second}） & $\ev{v}$（\si{\metre\per\second}） & $\vrms$（\si{\metre\per\second}） \\
+\midrule
+氫 H$_2$ & 2.02 & 1571 & 1773 & 1924 \\
+氦 He & 4.00 & 1116 & 1260 & 1367 \\
+水蒸氣 H$_2$O & 18.0 & 526 & 594 & 645 \\
+氮 N$_2$ & 28.0 & 422 & 476 & 517 \\
+氧 O$_2$ & 32.0 & 395 & 445 & 483 \\
+氬 Ar & 39.9 & 353 & 399 & 433 \\
+二氧化碳 CO$_2$ & 44.0 & 337 & 380 & 412 \\
+氙 Xe & 131 & 195 & 220 & 239 \\
+六氟化鈾 $^{235}$UF$_6$ & 349 & 120 & 135 & 146 \\
+\bottomrule
+\end{tabular}
+\caption{\SI{300}{K} 時各種氣體的三種特徵速率（用式~\eqref{eq:c7-three-speeds}、$\kB = \SI{1.38e-23}{\joule\per\kelvin}$、$1\ \text{u} = \SI{1.661e-27}{kg}$ 計算）。
+最後一欄與第 5 章的 $\vrms$ 表一致（第 5 章用較精確的莫耳質量，個別數值的最後一位略有不同）；每一行三個數的比例都是 $1 : 1.128 : 1.225$。}
+\label{tab:c7-speeds}
+\end{table}
+
+\conceptcard{最可能速率}{most probable speed}
+{速率分佈曲線最高點對應的速率 $v_{\mathrm p} = \sqrt{\frac{2\kB T}{m}}$；在它附近一個窄範圍內的分子，比任何同樣闊的範圍都多。}
+{\SI{300}{K}：氮 \SI{422}{\metre\per\second}、氦 \SI{1116}{\metre\per\second}、氙 \SI{195}{\metre\per\second}。}
+{作為速率的「尺」（萬用曲線、尾巴比例表都以它為單位）；估計分佈的位置和闊度。}
+{\textbf{最多人穿的鞋碼}：鞋店入貨時最關心的尺碼，但它不是平均尺碼，也不表示一半人比它大。}
+
+\subsection{判斷方法：按問題選速率}
+
+三種速率各有用途。選錯了，誤差通常只有一成至兩成，但在準確的計算中已經不能接受。可以用下面的方法選擇。
+
+\begin{keyidea}[按問題選速率法]
+先問自己：\textbf{這個問題中，分子的速率是怎樣「進入」答案的？}
+\begin{enumerate}
+  \item[\ding{172}] 答案與\textbf{速率本身}成正比（跑多遠、撞多少次、流出小孔多快）$\Rightarrow$ 用 $\ev{v}$。
+  \item[\ding{173}] 答案與\textbf{速率的平方}成正比（動能、壓強、溫度、內能）$\Rightarrow$ 用 $\vrms$（因為 $\ev{v^2} = \vrms^2$）。
+  \item[\ding{174}] 問「\textbf{最多分子}在什麼速率附近」、或要畫分佈圖定尺度 $\Rightarrow$ 用 $v_{\mathrm p}$。
+  \item[\ding{175}] 只要數量級 $\Rightarrow$ 任何一個都可以，通常用最易記的 $\vrms$ 或 $\sqrt{\frac{\kB T}{m}}$。
+\end{enumerate}
+口訣：\textbf{一次方用平均，二次方用方均根，問最多用最可能。}
+\end{keyidea}
+
+下面三個例子套用這個方法（圖~\ref{fig:c7-choose-speed}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  % panel 1: collisions
+  \begin{scope}
+    \draw[qmgray!50, rounded corners] (-2.3,-1.9) rectangle (2.3,2.0);
+    \node[font=\small\bfseries] at (0,1.65) {例一：碰撞頻率};
+    \draw[->, qmblue, thick] (-1.7,-0.9) -- (-0.9,-0.2);
+    \draw[->, qmblue, thick] (-0.9,-0.2) -- (-0.1,-0.7);
+    \draw[->, qmblue, thick] (-0.1,-0.7) -- (0.5,0.3);
+    \draw[->, qmblue, thick] (0.5,0.3) -- (1.5,-0.1);
+    \draw[->, qmblue, thick] (1.5,-0.1) -- (1.8,0.8);
+    \fill[qmorange] (-0.9,-0.2) circle (0.09);
+    \fill[qmorange] (-0.1,-0.7) circle (0.09);
+    \fill[qmorange] (0.5,0.3) circle (0.09);
+    \fill[qmorange] (1.5,-0.1) circle (0.09);
+    \node[qmblue, font=\scriptsize] at (-0.95,0.35) {每段長 $\lambda$};
+    \node[align=center, anchor=north, text width=4.4cm] at (0,-2.05) {每秒碰撞次數 $= \frac{\ev{v}}{\lambda}$\\ 速率的\textbf{一次方}\\[2pt] $\Rightarrow$ \textcolor{qmgreen!60!black}{\textbf{用 $\ev{v}$}}};
+  \end{scope}
+  % panel 2: energy
+  \begin{scope}[xshift=5.2cm]
+    \draw[qmgray!50, rounded corners] (-2.3,-1.9) rectangle (2.3,2.0);
+    \node[font=\small\bfseries] at (0,1.65) {例二：內能};
+    \draw[thick] (-1.6,-1.4) rectangle (1.6,1.1);
+    \foreach \x/\y/\a in {-1.0/0.5/30, 0.2/0.7/200, 1.0/-0.3/120, -0.6/-0.8/300, 0.4/-0.4/250, -1.2/-0.2/70} {
+      \fill[qmblue] (\x,\y) circle (0.08);
+      \draw[->, qmblue] (\x,\y) -- ++(\a:0.45);
+    }
+    \node[align=center, anchor=north, text width=4.4cm] at (0,-2.05) {$U = N \cdot \frac{1}{2}m\ev{v^2}$\\ 速率的\textbf{平方}\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{用 $\vrms$}}};
+  \end{scope}
+  % panel 3: most molecules
+  \begin{scope}[xshift=10.4cm]
+    \draw[qmgray!50, rounded corners] (-2.3,-1.9) rectangle (2.3,2.0);
+    \node[font=\small\bfseries] at (0,1.65) {例三：最多分子在哪};
+    \draw[->] (-1.9,-1.3) -- (2.0,-1.3) node[below left, font=\scriptsize] {$v$};
+    \draw[->] (-1.9,-1.3) -- (-1.9,1.3);
+    \draw[qmpurple, very thick, domain=0:3.3, samples=60, smooth, xshift=-1.9cm, yshift=-1.3cm, x=1.15cm, y=1.9cm] plot (\x, {4/sqrt(pi)*\x*\x*exp(-\x*\x)});
+    \draw[qmblue, thick, dashed] (-0.75,-1.3) -- (-0.75,0.28);
+    \node[qmblue, font=\scriptsize, anchor=north] at (-0.75,-1.3) {$v_{\mathrm p}$};
+    \node[align=center, anchor=north, text width=4.4cm] at (0,-2.05) {曲線最高點\\ 問「最常見」\\[2pt] $\Rightarrow$ \textcolor{qmblue}{\textbf{用 $v_{\mathrm p}$}}};
+  \end{scope}
+\end{tikzpicture}
+\caption{按問題選速率的三個例子。例一：分子在兩次碰撞之間平均走 $\lambda$（平均自由程，第 5 章），每秒碰撞次數與速率成正比；
+例二：內能是所有分子動能之和，與速率的平方成正比；例三：分佈圖的最高點。}
+\label{fig:c7-choose-speed}
+\end{figure}
+
+\paragraph{例一：碰撞頻率（一次方）。}第 5 章說空氣分子的平均自由程 $\lambda \approx \SI{70}{nm}$。每秒碰撞次數是「每秒走的路程 $\div$ 每段的長度」：
+\begin{itemize}
+  \item \ding{172} 每秒走的路程與速率成正比（一次方），所以用 $\ev{v}$：$\nu_{\text{碰}} = \frac{\ev{v}}{\lambda} = \frac{476}{\num{70e-9}} \approx \SI{6.8e9}{\per\second}$。
+  \item 符號：$\nu_{\text{碰}}$ 是碰撞頻率（\si{\per\second}），$\lambda$ 是平均自由程（\si{m}）。
+  \item 用 $\vrms$ 會得到 $\SI{7.4e9}{\per\second}$，高估 8.5\%。
+\end{itemize}
+
+\paragraph{例二：一莫耳氮氣的平動動能（平方）。}
+\begin{itemize}
+  \item \ding{173} 總動能 $= N \cdot \frac{1}{2}m\ev{v^2} = N \cdot \frac{1}{2}m\vrms^2$。
+  \item 一個分子：$\frac{1}{2} \times \num{4.65e-26} \times 517^2 \approx \SI{6.21e-21}{J}$，正好等於 $\frac{3}{2}\kB T = 1.5 \times \num{1.38e-23} \times 300 = \SI{6.21e-21}{J}$ $\checkmark$。
+  \item 乘以 $\NA$：約 \SI{3740}{J}，即第 5 章的 $U = \frac{3}{2}nRT$。若誤用 $\ev{v}$，會低估 15\%（因為 $\left(\frac{476}{517}\right)^2 \approx 0.85$）。
+\end{itemize}
+
+\paragraph{例三：最多分子在什麼速率附近（最高點）。}
+\begin{itemize}
+  \item \ding{174} 直接讀最高點：$v_{\mathrm p} = \SI{422}{\metre\per\second}$。在 $v_{\mathrm p}$ 附近 \SI{10}{\metre\per\second} 範圍內的分子比例（約 2\%，例題 7.3）比任何其他同樣闊的範圍都多。
+\end{itemize}
+
+\textbf{連回前面的結果：}例二正是第 5 章 \S5.3 的 $\ev{K} = \frac{3}{2}\kB T$。第 5 章 \S5.5 的格雷姆擴散定律中，氣體由小孔「漏出」的速率與 $\ev{v}$ 成正比（一次方問題），
+所以嚴格來說要用 $\ev{v}$；但因為三種速率都與 $\frac{1}{\sqrt{m}}$ 成正比，兩種氣體漏出速率之\textbf{比}用哪一種都一樣。
+
+\textbf{生活類比：}三種速率就像描述一間公司薪金的三個數字：\textbf{最多人拿的薪金}（$v_{\mathrm p}$，問「普通員工」時用）、
+\textbf{平均薪金}（$\ev{v}$，問「每月總薪金支出 $\div$ 人數」時用）、以及按\textbf{薪金平方}計算的數（$\vrms$，像計算累進稅那樣，高薪的人「份量」特別重時用）。
+少數高薪高層（尾巴）令平均數高過最多人拿的數。
+
+\begin{example}[氧分子的三種速率]
+求 \SI{27}{\degreeCelsius} 時氧分子（O$_2$，莫耳質量 \SI{0.0320}{\kilogram\per\mole}）的三種特徵速率，並用 $R$ 和 $M$ 的寫法計算。
+\begin{solution}
+$T = 27 + 273 = \SI{300}{K}$。用 $\frac{\kB}{m} = \frac{R}{M}$：
+\[ \frac{RT}{M} = \frac{8.314 \times 300}{0.0320}\ \si{\square\metre\per\square\second} = \SI{7.79e4}{\square\metre\per\square\second} . \]
+\begin{gather*}
+  v_{\mathrm p} = \sqrt{2 \times \num{7.79e4}}\ \si{\metre\per\second} \approx \SI{395}{\metre\per\second}, \\
+  \ev{v} = \sqrt{\frac{8}{\pi} \times \num{7.79e4}}\ \si{\metre\per\second} \approx \SI{445}{\metre\per\second}, \\
+  \vrms = \sqrt{3 \times \num{7.79e4}}\ \si{\metre\per\second} \approx \SI{483}{\metre\per\second} .
+\end{gather*}
+\begin{symlist}
+  R & 氣體常數 \SI{8.314}{\joule\per\mole\per\kelvin} \\[3pt]
+  M & 莫耳質量，一定要用 \si{\kilogram\per\mole}（\SI{32.0}{\gram\per\mole} $=$ \SI{0.0320}{\kilogram\per\mole}） \\[3pt]
+  \frac{RT}{M} & 單位 $\frac{\si{J}}{\si{kg}} = \si{\square\metre\per\square\second}$，開方後是速率
+\end{symlist}
+檢查比例：$\frac{445}{395} = 1.127$，$\frac{483}{395} = 1.223$，與 $1.128$、$1.225$ 吻合（差別來自四捨五入）$\checkmark$。
+與表~\ref{tab:c7-speeds} 相同。氧比氮重 $\frac{32}{28} = 1.14$ 倍，速率慢 $\sqrt{1.14} = 1.07$ 倍。
+\end{solution}
+\end{example}
+
+\begin{example}[分子撞牆：真空中的表面多快被弄髒]
+理想氣體中，每秒撞擊每平方米牆的分子數（\kw{撞擊通量}{impingement flux}）是 $\Phi = \frac{1}{4}n_V\ev{v}$（說明見下）。
+(a) 求 \SI{300}{K}、\SI{1}{atm} 的氮氣中的 $\Phi$；
+(b) 一個乾淨的金屬表面每平方米約有 $10^{19}$ 個可以「黏」上分子的位置。若撞上的分子全部黏住，在 \SI{1e-4}{Pa} 和 \SI{1e-8}{Pa} 的真空中，
+表面各要多久就被鋪滿一層分子？
+\begin{solution}
+\textbf{為什麼是 $\frac{1}{4}n_V\ev{v}$？}撞牆的次數與速率的\textbf{一次方}成正比（按問題選速率法 \ding{172}），所以用 $\ev{v}$。
+因子 $\frac{1}{4}$ 來自兩個 $\frac{1}{2}$：只有一半分子向着牆飛；而向着牆飛的分子，速度垂直於牆的分量平均只有 $\frac{1}{2}\ev{v}$
+（斜着飛的分子「接近」牆較慢；對所有方向平均 $|\cos\theta|$ 得 $\frac{1}{2}$，選讀）。
+
+\textbf{(a)} $n_V = \frac{p}{\kB T} = \frac{\num{1.013e5}}{\num{1.38e-23} \times 300} = \SI{2.45e25}{\per\cubic\metre}$。
+\[ \Phi = \frac{1}{4} \times \num{2.45e25} \times 476\ \si{\per\square\metre\per\second} \approx \SI{2.9e27}{\per\square\metre\per\second} , \]
+即每平方厘米每秒約 $\num{2.9e23}$ 次撞擊。
+
+\textbf{(b)} $\Phi \propto n_V \propto p$。\SI{1e-4}{Pa}：$\Phi = \num{2.9e27} \times \frac{\num{1e-4}}{\num{1.013e5}} \approx \SI{2.9e18}{\per\square\metre\per\second}$，
+鋪滿時間 $\frac{10^{19}}{\num{2.9e18}} \approx \SI{3.5}{s}$。\SI{1e-8}{Pa}：$\Phi$ 再小一萬倍，時間約 $\num{3.5e4}$ 秒，約 10 小時。
+\begin{symlist}
+  \Phi & 撞擊通量：每秒撞擊每平方米的分子數（\si{\per\square\metre\per\second}） \\[3pt]
+  n_V & 數密度 $\frac{N}{V}$（\si{\per\cubic\metre}） \\[3pt]
+  p & 壓強（\si{Pa}）
+\end{symlist}
+這就是為什麼研究乾淨表面（例如製造晶片、研究催化劑）的實驗要用\kw{超高真空}{ultra-high vacuum}：\SI{1e-4}{Pa} 已經是很好的真空，
+但表面幾秒鐘就「髒」了；要保持乾淨幾小時，需要 \SI{1e-8}{Pa} 或更低——比大氣壓低約 $10^{13}$ 倍（十萬億倍）。
+\end{solution}
+\end{example}
+
+\begin{example}[液態氮溫度下的氮分子]
+液態氮在 \SI{77}{K} 沸騰。(a) 求此溫度下氮蒸氣的三種速率；(b) 與 \SI{300}{K} 比較，速率降低了多少倍？(c) 若要令氮分子的 $\vrms$ 加倍，溫度要升到多少？
+\begin{solution}
+\textbf{(a)} 由 $v \propto \sqrt{T}$，把 \SI{300}{K} 的值乘以 $\sqrt{\frac{77}{300}} = 0.507$：
+$v_{\mathrm p} \approx 422 \times 0.507 \approx \SI{214}{\metre\per\second}$，$\ev{v} \approx \SI{241}{\metre\per\second}$，$\vrms \approx \SI{262}{\metre\per\second}$。
+
+\textbf{(b)} 約慢 $\frac{1}{0.507} \approx 1.97$ 倍——溫度降到約 $\frac{1}{4}$，速率只降一半。
+
+\textbf{(c)} $\vrms \propto \sqrt{T}$，加倍需 $T$ 乘 4：$4 \times \SI{300}{K} = \SI{1200}{K}$。
+\begin{symlist}
+  \sqrt{\frac{77}{300}} & 兩個溫度下速率之比（同一種分子） \\[3pt]
+  T & 絕對溫度（\si{K}）；比例計算一定要用開爾文，不可以用攝氏度
+\end{symlist}
+常見錯誤是用攝氏度做比例：$\sqrt{\frac{-196}{27}}$ 沒有意義。溫度在式~\eqref{eq:c7-three-speeds} 中出現在根號內，所以要大幅改變速率，溫度要改變得更多。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「$\vrms$ 就是平均速率」]
+\textbf{不是。}$\vrms = \sqrt{\ev{v^2}}$ 是「先平方、再平均、再開方」；平均速率 $\ev{v}$ 是直接平均。
+只要速率不全相同，$\vrms$ 一定大於 $\ev{v}$（這裡大 8.5\%）。第 5 章用 $\vrms$ 是因為壓強與 $v^2$ 有關，並不表示它是「平均速率」。
+\end{think}
+
+\begin{think}[常見誤解二：「一半分子比 $v_{\mathrm p}$ 快，一半比它慢」]
+\textbf{不是。}這是\kw{中位數}{median}的定義，只有對稱分佈中中位數才等於最高點。馬克士威分佈右邊尾巴長，
+57\% 的分子比 $v_{\mathrm p}$ 快。中位數約為 $1.088\,v_{\mathrm p}$（\SI{300}{K} 氮約 \SI{459}{\metre\per\second}），介於 $v_{\mathrm p}$ 與 $\ev{v}$ 之間。
+\end{think}
+
+\begin{think}[常見誤解三：「三種速率的比例因氣體而異」]
+\textbf{不會。}三者都等於「一個純數 $\times \sqrt{\frac{\kB T}{m}}$」，純數分別是 $\sqrt{2}$、$\sqrt{\frac{8}{\pi}}$、$\sqrt{3}$。
+氣體種類和溫度只改變 $\sqrt{\frac{\kB T}{m}}$ 這把「尺」，比例永遠是 $1 : 1.128 : 1.225$。這是萬用曲線的直接結果。
+\end{think}
+
+\begin{physmeaning}[物理意義：兩條路，同一個答案]
+\textbf{1. 自洽性檢查。}第 5 章由力學（撞牆）得到 $\vrms = \sqrt{\frac{3\kB T}{m}}$；本節由馬克士威分佈（統計）得到同一條式子。
+在物理學中，一個新理論必須能夠重現舊理論已經驗證過的結果——這裡馬克士威分佈通過了第一個考驗。第二個考驗是直接量度分佈（\S\ref{sec:c7-beam}）。
+
+\textbf{2. 為什麼有三個速率？}因為「平均」有不同的加權方式。這不是物理上的含糊，而是數學上的精確：每個問題需要的「平均」不同。
+
+\textbf{科技應用：}真空鍍膜與晶片製造（撞擊通量 $\frac{1}{4}n_V\ev{v}$）；鈾濃縮（漏出速率 $\propto \ev{v}$）；
+氣體感測器的反應時間；太空船外殼受稀薄大氣分子撞擊的阻力估計。
+\end{physmeaning}
+
+\begin{simplebox}
+問「分子有多快」有三個答案：最多分子在的速率 $v_{\mathrm p}$、平均速率 $\ev{v}$、方均根速率 $\vrms$。
+它們的比例永遠是 $1 : 1.13 : 1.22$。算撞擊、路程用平均速率；算能量、壓強用方均根速率；問「最常見」用最可能速率。
+方均根速率與第 5 章完全一致，說明馬克士威分佈和理想氣體定律互相吻合。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item $v_{\mathrm p} = \sqrt{\frac{2\kB T}{m}}$、$\ev{v} = \sqrt{\frac{8\kB T}{\pi m}}$、$\vrms = \sqrt{\frac{3\kB T}{m}}$，式~\eqref{eq:c7-three-speeds}；比例 $1 : 1.128 : 1.225$。
+  \item $v_{\mathrm p}$ 由萬用曲線最高點讀出；$\ev{v}$、$\vrms$ 由表~\ref{tab:c7-universal} 的數值加總得到（1.128、1.500）。
+  \item $\vrms$ 與第 5 章一致：分佈自動滿足 $\ev{K} = \frac{3}{2}\kB T$。
+  \item 判斷方法：按問題選速率——一次方用 $\ev{v}$，平方用 $\vrms$，最常見用 $v_{\mathrm p}$。
+  \item 撞擊通量 $\Phi = \frac{1}{4}n_V\ev{v}$。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{分佈的尾巴}
+\label{sec:c7-tail}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節用三種速率描述了分佈的「中間」。但很多重要的物理只由分佈的「最右邊」決定：只有極少數特別快的分子，才能逃出行星的引力、才能從水面飛走、才能令化學反應發生。
+第 5 章 \S5.6 的大氣逃逸和第 2 章 \S2.8 的蒸發冷卻，都把定量的答案留到了這裡。本節先做一張「尾巴比例表」，再用它回答這兩個問題。
+\end{bridge}
+
+\subsection{尾巴有多細？一張數值表}
+
+問題：速率\textbf{快過} $v_0$ 的分子佔多少比例？按面積讀機率法，答案是曲線在 $v_0$ 右邊的全部面積。
+用萬用曲線，令 $x_0 = \frac{v_0}{v_{\mathrm p}}$，這個面積對所有氣體都一樣，只與 $x_0$ 有關。這個比例叫\kw{尾巴比例}{tail fraction}。用電腦把它算出來，得到表~\ref{tab:c7-tail}。
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}ccc@{\qquad}ccc@{}}
+\toprule
+$x_0 = \frac{v_0}{v_{\mathrm p}}$ & $\frac{v_0}{\vrms}$ & 快過 $v_0$ 的比例 & $x_0 = \frac{v_0}{v_{\mathrm p}}$ & $\frac{v_0}{\vrms}$ & 快過 $v_0$ 的比例 \\
+\midrule
+0.5 & 0.41 & 0.919 & 3 & 2.45 & $\num{4.4e-4}$ \\
+1   & 0.82 & 0.572 & 4 & 3.27 & $\num{5.2e-7}$ \\
+1.5 & 1.22 & 0.212 & 5 & 4.08 & $\num{8.0e-11}$ \\
+2   & 1.63 & 0.0460 & 6 & 4.90 & $\num{1.6e-15}$ \\
+2.5 & 2.04 & 0.00585 & 8 & 6.53 & $\num{1.5e-27}$ \\
+2.76 & 2.25 & 0.00163 & 10 & 8.16 & $\num{4.2e-43}$ \\
+\bottomrule
+\end{tabular}
+\caption{馬克士威分佈的\textbf{尾巴比例}：速率快過 $v_0$ 的分子所佔比例（用數值積分算出，適用於任何氣體、任何溫度）。
+第二欄把同一個速率換成以 $\vrms$ 為單位（$\vrms = 1.225\,v_{\mathrm p}$）。}
+\label{tab:c7-tail}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=6.6cm, axis lines=left,
+  xmin=0, xmax=6.2, ymin=1e-16, ymax=3, ymode=log,
+  xtick={0,1,2,3,4,5,6}, ytick={1,1e-2,1e-4,1e-6,1e-8,1e-10,1e-12,1e-14,1e-16},
+  xlabel={$x_0 = \frac{v_0}{v_{\mathrm p}}$}, ylabel={快過 $v_0$ 的比例},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmred, very thick, smooth] coordinates {(0,1) (0.5,0.9189) (1,0.5724) (1.5,0.2123) (2,0.04601) (2.5,0.005853) (3,4.398e-4) (3.5,1.96e-5) (4,5.233e-7) (4.5,8.3e-9) (5,7.989e-11) (5.5,4.6e-13) (6,1.592e-15)};
+  \fill[qmblue] (axis cs:1,0.5724) circle (2pt);
+  \node[qmblue, anchor=south west, font=\small] at (axis cs:1.05,0.6) {\ding{172} 57\%};
+  \fill[qmorange] (axis cs:2,0.04601) circle (2pt);
+  \node[qmorange, anchor=south west, font=\small] at (axis cs:2.05,0.05) {\ding{173} 4.6\%};
+  \fill[qmpurple] (axis cs:4,5.233e-7) circle (2pt);
+  \node[qmpurple, anchor=south west, font=\small] at (axis cs:4.05,6e-7) {\ding{174} 百萬分之 0.5};
+  \fill[qmgreen!60!black] (axis cs:6,1.592e-15) circle (2pt);
+  \node[qmgreen!60!black, anchor=east, font=\small] at (axis cs:5.8,1.6e-15) {\ding{175} $10^{-15}$};
+\end{axis}
+\end{tikzpicture}
+\caption{尾巴比例（對數縱軸：每一格是上一格的百分之一）。\ding{172} 比最可能速率快的分子過半；\ding{173} 快兩倍的約 5\%；
+\ding{174} 快四倍的只有約百萬分之一的一半；\ding{175} 快六倍的只有 $10^{-15}$。曲線越來越陡：尾巴不是「慢慢變細」，而是\textbf{越來越快地}變細。}
+\label{fig:c7-tail-log}
+\end{figure}
+
+\begin{mathnote}[數學小提醒（四）：對數刻度與「$\ee^{-x^2}$ 式」的下降（冊A 第 2 章）]
+\textbf{1. 對數刻度。}圖~\ref{fig:c7-tail-log} 的縱軸每一格代表乘以 $\frac{1}{100}$，而不是減去一個定量。
+這樣才能把 1 與 $10^{-15}$ 畫在同一幅圖上（普通刻度上 $10^{-15}$ 與 0 分不開）。在對數刻度上，$\ee^{-x}$ 是直線；$\ee^{-x^2}$ 是一條越來越陡的曲線。
+
+\textbf{2. 尾巴的近似公式（選讀）。}$x_0 \geq 2$ 時，尾巴比例可以用計算機直接估算：
+\[ P(v > x_0v_{\mathrm p}) \approx \frac{2}{\sqrt{\pi}}\left(x_0 + \frac{1}{2x_0}\right)\ee^{-x_0^2} , \]
+\begin{symlist}
+  P(v > x_0v_{\mathrm p}) & 速率快過門檻 $x_0v_{\mathrm p}$ 的分子比例 \\[3pt]
+  x_0 & 門檻是 $v_{\mathrm p}$ 的幾倍（沒有單位） \\[3pt]
+  \frac{2}{\sqrt{\pi}} & $\approx 1.128$
+\end{symlist}
+誤差在 $x_0 = 2$ 時約 1\%，$x_0$ 越大越準。例如 $x_0 = 3$：$1.128 \times 3.167 \times \ee^{-9} = 3.57 \times 0.000123 \approx \num{4.4e-4}$，與表~\ref{tab:c7-tail} 相同。
+主角是 $\ee^{-x_0^2}$：$x_0$ 每增加 1，$x_0^2$ 增加得越來越多（$4 \to 9 \to 16 \to 25$），所以比例下降得越來越快。
+\end{mathnote}
+
+\conceptcard{尾巴比例}{tail fraction}
+{速率（或能量）超過某個門檻的粒子所佔的比例，即分佈曲線在門檻右邊的面積。以 $v_{\mathrm p}$ 為單位時，它只與 $x_0 = \frac{v_0}{v_{\mathrm p}}$ 有關。}
+{$x_0 = 2$：4.6\%；$x_0 = 4$：$\num{5e-7}$；地球外逸層中快過逃逸速度的氫原子約 $\num{1.6e-3}$。}
+{大氣逃逸、蒸發速率、化學反應速率、半導體漏電流、恆星核融合——都由尾巴決定。}
+{\textbf{公開試拿 5** 的人數}：只佔考生很小比例，但考生人數多，每年仍有幾百人；題目稍為容易一點，這個「尾巴」就會明顯變大。}
+
+\subsection{判斷方法：尾巴查表法}
+
+\begin{keyidea}[尾巴查表法]
+要估計「有幾多分子快過 $v_0$」：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{算尺子}：求這種氣體在這個溫度的 $v_{\mathrm p} = \sqrt{\frac{2\kB T}{m}}$（或查表~\ref{tab:c7-speeds} 再按 $\sqrt{T}$ 換算）。
+  \item[\ding{173}] \textbf{算倍數}：$x_0 = \frac{v_0}{v_{\mathrm p}}$。
+  \item[\ding{174}] \textbf{查比例}：查表~\ref{tab:c7-tail}（或用近似公式）。
+  \item[\ding{175}] \textbf{乘總數}：比例 $\times$ 分子總數（或 $\times$「嘗試次數」），看結果是遠大於 1 還是遠小於 1。
+\end{enumerate}
+口訣：\textbf{先定尺，再算倍，查表乘總數；比例再小，乘上大數也可能不小。}
+\end{keyidea}
+
+下面三個例子由淺入深（圖~\ref{fig:c7-tail-three}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \begin{axis}[name=t1, width=5.2cm, height=4.4cm, axis lines=left,
+    xmin=0, xmax=4, ymin=0, ymax=0.95, xtick={0,1,2,3,4}, ytick=\empty,
+    xlabel={$x$}, ylabel={$g(x)$}, ylabel style={rotate=-90},
+    title={\textbf{例一：\SI{1000}{\metre\per\second} 以上}}, title style={font=\small, yshift=4pt}]
+    \addplot[qmorange!50, fill=qmorange!50, domain=2.37:4, samples=40] {4/sqrt(pi)*x^2*exp(-x^2)} \closedcycle;
+    \addplot[qmpurple, very thick, domain=0:4, samples=80, smooth] {4/sqrt(pi)*x^2*exp(-x^2)};
+    \draw[->, qmred] (axis cs:3.0,0.35) -- (axis cs:2.55,0.04);
+    \node[qmred, font=\scriptsize] at (axis cs:3.0,0.42) {$x_0 = 2.37$};
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(t1.outer south)+(0,-0.05)$) {
+    N$_2$、\SI{300}{K}：$v_{\mathrm p} = 422$\\ 比例 $\approx 0.011$\\[2pt]
+    $\Rightarrow$ \textcolor{qmorange}{\textbf{約 1\%}}};
+  \begin{axis}[name=t2, at={($(t1.east)+(1.1cm,0)$)}, anchor=west, width=5.2cm, height=4.4cm, axis lines=left,
+    xmin=0, xmax=4, ymin=0, ymax=0.95, xtick={0,1,2,3,4}, ytick=\empty,
+    xlabel={$x$}, ylabel={$g(x)$}, ylabel style={rotate=-90},
+    title={\textbf{例二：氫原子逃逸}}, title style={font=\small, yshift=4pt}]
+    \addplot[qmorange!50, fill=qmorange!50, domain=2.76:4, samples=40] {4/sqrt(pi)*x^2*exp(-x^2)} \closedcycle;
+    \addplot[qmpurple, very thick, domain=0:4, samples=80, smooth] {4/sqrt(pi)*x^2*exp(-x^2)};
+    \draw[->, qmred] (axis cs:3.3,0.35) -- (axis cs:2.9,0.02);
+    \node[qmred, font=\scriptsize] at (axis cs:3.3,0.42) {$x_0 = 2.76$};
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(t2.outer south)+(0,-0.05)$) {
+    H、\SI{1000}{K}：$v_{\mathrm p} = 4.06$ km s$^{-1}$\\ 比例 $\approx \num{1.6e-3}$\\[2pt]
+    $\Rightarrow$ \textcolor{qmred}{\textbf{氫會流失}}};
+  \begin{axis}[name=t3, at={($(t2.east)+(1.1cm,0)$)}, anchor=west, width=5.2cm, height=4.4cm, axis lines=left,
+    xmin=0, xmax=16, ymin=0, ymax=0.95, xtick={0,5,10,15}, ytick=\empty,
+    xlabel={$x$}, ylabel={$g(x)$}, ylabel style={rotate=-90},
+    title={\textbf{例三：氮分子逃逸}}, title style={font=\small, yshift=4pt}]
+    \addplot[qmpurple, very thick, domain=0:16, samples=160, smooth] {4/sqrt(pi)*x^2*exp(-x^2)};
+    \draw[qmred, thick, dashed] (axis cs:14.5,0) -- (axis cs:14.5,0.5);
+    \node[qmred, font=\scriptsize, align=center] at (axis cs:11.5,0.62) {$x_0 = 14.5$\\ （尾巴看不見）};
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(t3.outer south)+(0,-0.05)$) {
+    N$_2$、\SI{1000}{K}：$v_{\mathrm p} = 0.77$ km s$^{-1}$\\ 比例 $\sim 10^{-91}$\\[2pt]
+    $\Rightarrow$ \textcolor{qmgreen!60!black}{\textbf{氮永遠留住}}};
+\end{tikzpicture}
+\caption{尾巴查表法的三個例子（萬用曲線，塗色部分是所求比例）。例一：室溫空氣中快過 \SI{1000}{\metre\per\second} 的氮分子；
+例二：地球上層大氣中快過逃逸速度的氫原子；例三：同樣條件下的氮分子——$x_0$ 太大，尾巴細得在圖上完全看不見。}
+\label{fig:c7-tail-three}
+\end{figure}
+
+\paragraph{例一：室溫空氣中快過 \SI{1000}{\metre\per\second} 的氮分子。}
+\begin{itemize}
+  \item \ding{172} $v_{\mathrm p} = \SI{422}{\metre\per\second}$（表~\ref{tab:c7-speeds}）。\ding{173} $x_0 = \frac{1000}{422} = 2.37$。
+  \item \ding{174} 在表中 $x_0 = 2$（0.046）與 2.5（0.0059）之間；近似公式：$1.128 \times (2.37 + 0.211) \times \ee^{-5.62} = 1.128 \times 2.58 \times 0.00363 \approx 0.0106$。
+  \item \ding{175} 約 1\%。一立方米空氣有 $\num{2.45e25}$ 個分子；把空氣粗略當作氮氣，其中約 $\num{2.6e23}$ 個快過 \SI{1000}{\metre\per\second}。
+\end{itemize}
+
+\paragraph{例二：地球上層大氣中的氫原子。}在約 \SI{500}{km} 高的\kw{外逸層}{exosphere}，大氣極稀薄，分子幾乎不再碰撞，快到能逃逸的就一去不返；那裏的溫度約 \SI{1000}{K}（隨太陽活動在約 700 至 \SI{1400}{K} 之間變化）。
+\begin{itemize}
+  \item \ding{172} 氫原子（\SI{1.008}{u}）：$v_{\mathrm p} = \sqrt{\frac{2 \times \num{1.38e-23} \times 1000}{1.008 \times \num{1.661e-27}}} \approx \SI{4.06}{\kilo\metre\per\second}$。
+  \item \ding{173} $x_0 = \frac{11.2}{4.06} = 2.76$。\ding{174} 比例 $\approx \num{1.6e-3}$（表~\ref{tab:c7-tail}）。
+  \item \ding{175} 千分之一點六看似很小，但下一小節會看到，乘上「嘗試次數」後，氫一定會流失。
+\end{itemize}
+
+\paragraph{例三：同樣條件下的氮分子。}
+\begin{itemize}
+  \item \ding{172} $v_{\mathrm p} = 422 \times \sqrt{\frac{1000}{300}} \approx \SI{770}{\metre\per\second}$。\ding{173} $x_0 = \frac{11200}{770} \approx 14.5$。
+  \item \ding{174} 近似公式：$1.128 \times 14.5 \times \ee^{-211} \approx 16 \times 10^{-91.6} \sim 10^{-90}$（$\ee^{-211} = 10^{-\frac{211}{2.303}} = 10^{-91.6}$）。
+  \item \ding{175} 整個地球大氣約有 $10^{44}$ 個分子；即使再乘上 $10^{15}$ 次嘗試，也只有 $10^{-31}$ 個——氮分子永遠不會靠熱運動逃逸。
+\end{itemize}
+
+\textbf{連回前面的結果：}第 5 章 \S5.6 只用 $\vrms$ 與逃逸速度比較，得到經驗法則「$\vrms$ 要小於逃逸速度的 $\frac{1}{6}$」。
+尾巴查表法把這條法則背後的原因說清楚了：真正決定逃逸的是\textbf{尾巴}，而尾巴按 $\ee^{-x_0^2}$ 急劇變細。
+
+\textbf{生活類比：}尾巴查表法就像估計\textbf{中六合彩頭獎的人數}：每注中獎機會極小（尾巴比例），但全港每期有幾百萬注（總數），
+所以幾乎每幾期就有人中。問「會不會發生」時，一定要把「機會」乘上「嘗試次數」。
+
+\subsection{溫度對尾巴的影響特別大}
+
+溫度稍為升高，$v_{\mathrm p}$ 只增加一點點，但 $x_0 = \frac{v_0}{v_{\mathrm p}}$ 減少，而 $\ee^{-x_0^2}$ 對 $x_0$ 極為敏感。看快過 \SI{1000}{\metre\per\second} 的氮分子比例：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+溫度 & \SI{250}{K} & \SI{300}{K} & \SI{350}{K} & \SI{600}{K} \\
+\midrule
+$v_{\mathrm p}$（\si{\metre\per\second}） & 385 & 422 & 456 & 597 \\
+$x_0 = \frac{1000}{v_{\mathrm p}}$ & 2.60 & 2.37 & 2.19 & 1.68 \\
+快過 \SI{1000}{\metre\per\second} 的比例 & 0.0037 & 0.0105 & 0.022 & 0.13 \\
+\bottomrule
+\end{tabular}
+\end{center}
+由 \SI{300}{K} 升到 \SI{350}{K}（升 17\%），$v_{\mathrm p}$ 只增加 8\%，尾巴比例卻\textbf{翻了一倍}。
+這種「溫度小變、尾巴大變」的性質，正是 \S\ref{sec:c7-arrhenius} 中化學反應對溫度極度敏感的根源。
+
+\subsection{再看大氣逃逸：為什麼地球沒有氫氣}
+
+這種靠熱運動尾巴的流失叫\kw{大氣逃逸}{atmospheric escape}（更準確地說是「熱逃逸」）。
+
+第 5 章留下的問題：地球的\kw{逃逸速度}{escape velocity}（冊B 第 10 章）\SI{11.2}{\kilo\metre\per\second}，比外逸層中氫原子的 $\vrms$（約 \SI{5.0}{\kilo\metre\per\second}）大一倍多，為什麼氫仍會流失？
+
+\paragraph{嘗試次數（粗略估計）。}外逸層中一個分子的速率不是固定的：在稍低的高度，它不斷碰撞，速率不斷重新「抽籤」。
+用一個很粗的模型：一個分子每上下來回一次（高度約為那裏的標高 $H$，\S\ref{sec:c7-atmos}；對氫約 \SI{800}{km}，所需時間約十多分鐘），就有一次機會以逃逸速度向上飛。
+地球年齡約 45 億年（約 $\num{1.4e17}$ 秒），所以每個分子大約有 $10^{14}$ 至 $10^{15}$ 次「嘗試」；下面取 $10^{15}$。
+這個數字只是\textbf{數量級估計}，用來判斷「乘積遠大於 1 還是遠小於 1」；由於尾巴比例相差幾十個數量級，嘗試次數差十倍也不影響結論。於是：
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+氣體（\SI{1000}{K}） & $\vrms$（\si{\kilo\metre\per\second}） & $\frac{v_{\text{esc}}}{\vrms}$ & $x_0$ & 尾巴比例 & 比例 $\times 10^{15}$ \\
+\midrule
+氫原子 H & 5.0 & 2.25 & 2.76 & $\num{1.6e-3}$ & $10^{12}$：\textbf{流失} \\
+氫分子 H$_2$ & 3.5 & 3.19 & 3.90 & $\num{1.1e-6}$ & $10^{9}$：\textbf{流失} \\
+氦 He & 2.5 & 4.49 & 5.50 & $\num{5e-13}$ & 約 500：\textbf{慢慢流失} \\
+氧原子 O & 1.25 & 8.97 & 11.0 & $10^{-52}$ & $10^{-37}$：留住 \\
+氮分子 N$_2$ & 0.94 & 11.9 & 14.5 & $10^{-91}$ & $10^{-76}$：留住 \\
+\bottomrule
+\end{tabular}
+\end{center}
+（這只是數量級估計：真正的逃逸率還與外逸層中該氣體的數量、太陽風等非熱過程有關。例如地球上的氦，實際上主要靠其他機制流失。）
+
+\paragraph{「六分之一法則」的來源。}若 $\frac{v_{\text{esc}}}{\vrms} = 6$，則 $x_0 = 6 \times 1.225 = 7.35$，尾巴比例約 $\num{3e-23}$，乘以 $10^{15}$ 得 $\num{3e-8} \ll 1$：留得住。
+若比值是 4，$x_0 = 4.90$，比例約 $\num{2e-10}$，乘以 $10^{15}$ 得 $10^5 \gg 1$：留不住。分界在 4 至 6 之間；「六分之一」是一個安全的經驗法則。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=7.6cm, axis lines=left,
+  xmin=0, xmax=1200, ymin=0.5, ymax=100, ymode=log,
+  xtick={0,200,400,600,800,1000,1200}, ytick={1,2,5,10,20,50,100}, yticklabels={1,2,5,10,20,50,100},
+  xlabel={溫度 $T$（\si{K}）}, ylabel={速率（\si{\kilo\metre\per\second}）},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmred, thick, domain=10:1200, samples=60] {0.9435*sqrt(x)};
+  \addplot[qmorange, thick, domain=10:1200, samples=60] {0.4734*sqrt(x)};
+  \addplot[qmteal, thick, domain=10:1200, samples=60] {0.2233*sqrt(x)};
+  \addplot[qmblue, thick, domain=10:1200, samples=60] {0.1790*sqrt(x)};
+  \addplot[qmgray, thick, domain=10:1200, samples=60] {0.1428*sqrt(x)};
+  \node[qmred, anchor=west, font=\scriptsize] at (axis cs:1205,32.7) {H};
+  \node[qmorange, anchor=west, font=\scriptsize] at (axis cs:1205,16.4) {He};
+  \node[qmteal, anchor=west, font=\scriptsize] at (axis cs:1205,7.73) {H$_2$O};
+  \node[qmblue, anchor=west, font=\scriptsize] at (axis cs:1205,6.10) {N$_2$};
+  \node[qmgray, anchor=west, font=\scriptsize] at (axis cs:1205,4.60) {CO$_2$};
+  \fill[black] (axis cs:1000,11.2) circle (2.5pt) node[anchor=south east, font=\small] {地球};
+  \fill[black] (axis cs:1000,59.5) circle (2.5pt) node[anchor=south east, font=\small] {木星};
+  \fill[black] (axis cs:390,2.38) circle (2.5pt);
+  \draw[black!60] (axis cs:390,2.38) -- (axis cs:450,1.35) node[anchor=north, font=\small, text=black] {月球};
+  \fill[black] (axis cs:210,5.03) circle (2.5pt) node[anchor=west, font=\small] {火星};
+  \fill[black] (axis cs:94,2.64) circle (2.5pt);
+  \draw[black!60] (axis cs:94,2.64) -- (axis cs:200,1.25) node[anchor=north, font=\small, text=black] {土衞六};
+  \fill[black] (axis cs:700,4.25) circle (2.5pt);
+  \draw[black!60] (axis cs:700,4.25) -- (axis cs:760,1.9) node[anchor=north, font=\small, text=black] {水星};
+\end{axis}
+\end{tikzpicture}
+\caption{誰能留住哪種氣體。彩色曲線是各氣體的 $6\vrms$（隨 $\sqrt{T}$ 增加）；黑點是各天體的逃逸速度，橫坐標取該天體大氣（或表面）的代表溫度（約數）。
+黑點在某條曲線\textbf{上方}，該天體就能長期留住那種氣體。地球留得住 N$_2$、H$_2$O，留不住 H、He；月球連 CO$_2$ 都留不住，水星留不住氮；木星連氫都留得住；
+寒冷的土衞六雖然小，卻留住了濃厚的氮大氣。}
+\label{fig:c7-escape-chart}
+\end{figure}
+
+圖~\ref{fig:c7-escape-chart} 是行星科學家常用的一幅圖。它解釋了太陽系的一些基本事實：
+\begin{itemize}
+  \item \textbf{木星和土星}以氫和氦為主：逃逸速度大（木星 \SI{59.5}{\kilo\metre\per\second}），連最輕的氣體都留得住。
+  \item \textbf{地球}保留了氮、氧、水，但原始大氣中的氫和氦早已流失；今天空氣中的氦（約百萬分之五）是地殼中放射性衰變不斷補充的。
+  \item \textbf{月球和水星}幾乎沒有大氣：逃逸速度小，白天溫度又高（再加上太陽風的剝蝕）。
+  \item \textbf{土衞六}（泰坦）的逃逸速度只有 \SI{2.64}{\kilo\metre\per\second}，但表面只有約 \SI{94}{K}，氮分子太慢，留下了比地球還濃的大氣。
+\end{itemize}
+
+\subsection{蒸發冷卻的定量圖像}
+
+
+第 2 章 \S2.8 說：液體表面的分子要克服分子間的吸引才能飛走，只有能量特別高的分子做得到；它們帶走的能量比平均多，所以剩下的液體變冷——這就是\kw{蒸發冷卻}{evaporative cooling}。現在可以把這句話變成數字。液體中分子的動能分佈也近似遵守馬克士威分佈（古典情況下，動能的分佈與分子間作用力無關）。
+
+\paragraph{一個簡化模型。}想像把一瓶氣體中所有快過 $2v_{\mathrm p}$ 的分子「拿走」（它們逃出了容器），然後讓剩下的分子互相碰撞，重新達到平衡。用萬用曲線數值計算：
+\begin{itemize}
+  \item 被拿走的分子佔 \textbf{4.6\%}（表~\ref{tab:c7-tail}）；
+  \item 但它們帶走的動能佔總動能的 \textbf{15.6\%}：每個逃走分子的平均動能約 $5.1\,\kB T$，是全體平均（$1.5\,\kB T$）的 3.4 倍；
+  \item 剩下分子的平均動能由 $1.5\,\kB T$ 降到 $\frac{1.5 \times (1 - 0.156)}{1 - 0.046}\,\kB T \approx 1.33\,\kB T$，即降低了 11.6\%。
+\end{itemize}
+平均動能與溫度成正比（$\frac{3}{2}\kB T$），所以重新平衡後，溫度也降低 11.6\%：若原來是 \SI{300}{K}，就變成約 \SI{265}{K}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=6.4cm, axis lines=left,
+  xmin=0, xmax=3.2, ymin=0, ymax=1.0, xtick={0,0.5,1,1.5,2,2.5,3}, ytick={0,0.2,0.4,0.6,0.8},
+  xlabel={$\frac{v}{v_{\mathrm p}}$（$v_{\mathrm p}$ 為原來溫度的最可能速率）}, ylabel={相對分子數},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmorange!40, fill=qmorange!40, domain=2:3.2, samples=40] {4/sqrt(pi)*x^2*exp(-x^2)} \closedcycle;
+  \addplot[qmpurple, very thick, domain=0:3.2, samples=100, smooth] {4/sqrt(pi)*x^2*exp(-x^2)};
+  \addplot[qmblue, very thick, dashed, domain=0:3.2, samples=100, smooth] {0.954*4/sqrt(pi)*(x/0.9405)^2*exp(-(x/0.9405)^2)/0.9405};
+  \node[qmpurple, anchor=west] at (axis cs:1.35,0.82) {\ding{172} 原來：\SI{300}{K}};
+  \node[qmorange!80!black, anchor=west, align=left] at (axis cs:2.2,0.30) {\ding{173} 快過 $2v_{\mathrm p}$ 的 4.6\%\\ 逃走，帶走 15.6\% 能量};
+  \draw[->, qmorange!80!black] (axis cs:2.4,0.2) -- (axis cs:2.2,0.05);
+  \node[qmblue, anchor=west, align=left] at (axis cs:1.75,0.62) {\ding{174} 重新平衡（虛線）：約 \SI{265}{K}};
+\end{axis}
+\end{tikzpicture}
+\caption{蒸發冷卻的簡化模型。\ding{172} 原來的分佈；\ding{173} 尾巴（塗色）的分子離開；\ding{174} 剩下的分子碰撞後重新形成馬克士威分佈，
+但溫度較低（曲線向左移、變高——面積因少了 4.6\% 的分子而略小）。然後新的尾巴又會慢慢「長」出來，繼續蒸發、繼續冷卻。}
+\label{fig:c7-evap}
+\end{figure}
+
+\paragraph{真實的水。}水分子要離開水面，需要的能量大約是汽化潛熱除以分子數：
+$\frac{L_{\mathrm v}M}{\NA} = \frac{\num{2.44e6} \times 0.018}{\num{6.022e23}}\ \si{J} \approx \SI{7.3e-20}{J} \approx \SI{0.46}{eV}$（\SI{25}{\degreeCelsius} 時 $L_{\mathrm v} \approx \SI{2.44e6}{\joule\per\kilogram}$）。
+室溫下 $\kB T \approx \SI{0.0257}{eV}$，所以需要約 $18\,\kB T$。有這麼多動能的分子只佔約千萬分之一。
+但水面上每秒每平方厘米被「嘗試」的次數極多（與例題 7.8 的撞擊通量同數量級），所以蒸發仍然不停地進行，而且每走一個分子，就帶走遠高於平均的能量。
+\begin{itemize}
+  \item \textbf{出汗}：汗水蒸發帶走皮膚的熱；潮濕的天氣（香港的夏天）蒸發慢，所以特別悶熱。
+  \item \textbf{瓦壺（素燒陶壺）}：水慢慢滲到壺外表面蒸發，壺內的水可以比室溫低幾度。
+  \item \textbf{冷原子}：物理學家把原子困在磁場「碗」中，不斷降低碗邊，讓最快的原子溜走，剩下的原子冷到 nK（十億分之一開爾文），
+        1995 年由此首次造出\kw{玻色—愛因斯坦凝聚}{Bose--Einstein condensate}（第 10 章、冊E）。
+\end{itemize}
+
+\begin{example}[升溫令尾巴加倍]
+用表~\ref{tab:c7-tail} 和近似公式，求 \SI{300}{K} 和 \SI{350}{K} 的氮氣中，快過 \SI{1000}{\metre\per\second} 的分子比例，並解釋為什麼溫度只升了 17\%，比例卻翻了一倍。
+\begin{solution}
+\SI{300}{K}：$x_0 = 2.37$，比例 $\approx 0.0106$（例一）。
+\SI{350}{K}：$v_{\mathrm p} = 422\sqrt{\frac{350}{300}} = 422 \times 1.080 = \SI{456}{\metre\per\second}$，$x_0 = \frac{1000}{456} = 2.19$，$x_0^2 = 4.81$。
+\[ P \approx 1.128 \times \left(2.19 + \frac{1}{4.38}\right)\ee^{-4.81} = 1.128 \times 2.42 \times 0.00815 \approx 0.022 . \]
+\begin{symlist}
+  x_0 & $\frac{v_0}{v_{\mathrm p}}$，門檻速率是 $v_{\mathrm p}$ 的幾倍 \\[3pt]
+  \ee^{-x_0^2} & 決定尾巴大小的主要因子
+\end{symlist}
+比例 $\frac{0.022}{0.0106} \approx 2.1$ 倍。原因：$x_0^2$ 由 5.62 降到 4.81，減少了 0.81，$\ee^{0.81} \approx 2.25$。
+溫度升 17\%，$x_0^2 \propto \frac{1}{T}$ 降 14\%；但 $x_0^2$ 本身很大（5.6），14\% 就是 0.8，放進指數後變成兩倍多。
+門檻離中間越遠（$x_0$ 越大），尾巴對溫度越敏感。
+\end{solution}
+\end{example}
+
+\begin{example}[月球為什麼沒有大氣]
+月球的逃逸速度是 \SI{2.38}{\kilo\metre\per\second}，白天表面溫度約 \SI{390}{K}。用尾巴查表法估計月球能否留住 (a) 氮氣；(b) 氙氣。假設嘗試次數約 $10^{15}$。
+\begin{solution}
+\textbf{(a)} 氮：$v_{\mathrm p} = 422\sqrt{\frac{390}{300}} = \SI{481}{\metre\per\second}$，$x_0 = \frac{2380}{481} = 4.95$。
+表~\ref{tab:c7-tail} 在 $x_0 = 5$ 是 $\num{8e-11}$；近似公式給 $1.128 \times 5.05 \times \ee^{-24.5} \approx \num{1.3e-10}$。
+乘 $10^{15}$：約 $10^5 \gg 1$，\textbf{留不住}。
+
+\textbf{(b)} 氙：$v_{\mathrm p} = 195\sqrt{\frac{390}{300}} = \SI{222}{\metre\per\second}$，$x_0 = \frac{2380}{222} = 10.7$，$x_0^2 = 115$。
+$P \approx 1.128 \times 10.7 \times \ee^{-115} \approx 12 \times 10^{-50} \sim 10^{-49}$。乘 $10^{15}$ 仍是 $10^{-34}$，\textbf{留得住}。
+\begin{symlist}
+  v_{\text{esc}} & 逃逸速度（冊B 第 10 章），月球 \SI{2.38}{\kilo\metre\per\second} \\[3pt]
+  x_0 & $\frac{v_{\text{esc}}}{v_{\mathrm p}}$
+\end{symlist}
+所以單從熱運動看，月球可以留住氙這類很重的氣體。但月球本來就沒有多少重惰性氣體，而且太陽風會直接把氣體「吹走」（非熱過程），
+所以月球實際上只有極稀薄的「外逸層」。這個例子也說明：分子越重，越容易被留住——$x_0 \propto \sqrt{m}$，$x_0^2 \propto m$。
+\end{solution}
+\end{example}
+
+\begin{example}[蒸發冷卻：一次「剪尾巴」]
+一瓶 \SI{300}{K} 的理想氣體，把所有快過 $1.5v_{\mathrm p}$ 的分子移走，再讓剩下的分子重新平衡。已知（數值計算）這些分子佔 21.2\%，每個的平均動能是 $3.39\,\kB T$。求新的溫度。
+\begin{solution}
+設原有 $N$ 個分子，總動能 $\frac{3}{2}N\kB T = 1.5N\kB T$。
+\begin{align*}
+  \text{移走的動能} &= 0.212N \times 3.39\,\kB T = 0.719N\kB T , \\
+  \text{剩下的動能} &= (1.5 - 0.719)N\kB T = 0.781N\kB T , \qquad \text{剩下的分子數} = 0.788N , \\
+  \text{剩下的平均動能} &= \frac{0.781}{0.788}\,\kB T = 0.991\,\kB T .
+\end{align*}
+新溫度 $T'$ 滿足 $\frac{3}{2}\kB T' = 0.991\,\kB T$，所以 $T' = \frac{0.991}{1.5}T = 0.660T \approx \SI{198}{K}$。
+\begin{symlist}
+  N & 原來的分子數 \\[3pt]
+  3.39\,\kB T & 被移走分子的平均動能（比全體平均 $1.5\,\kB T$ 大得多） \\[3pt]
+  T' & 重新平衡後的溫度
+\end{symlist}
+「剪」得越狠（門檻越低），降溫越多，但失去的分子也越多：這裡失去兩成分子，溫度降三分之一。
+冷原子實驗就是不斷重複這個過程，每次只剪一點點尾巴，最後以失去 99\% 以上的原子為代價，把溫度降低百萬倍。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「比例只有 $10^{-6}$，等於不會發生」]
+\textbf{要看乘上什麼。}一立方米空氣有 $10^{25}$ 個分子，每個分子每秒碰撞 $10^9$ 次；比例 $10^{-6}$ 乘上這些大數，事情每秒發生無數次。
+相反，比例 $10^{-90}$ 乘上宇宙中所有粒子數（約 $10^{80}$）仍然遠小於 1，那才是「永不發生」。判斷時一定要用尾巴查表法的第 \ding{175} 步。
+\end{think}
+
+\begin{think}[常見誤解二：「氣體的平均速率要超過逃逸速度，才會流失」]
+\textbf{錯。}流失只需要\textbf{尾巴}中的少數分子超過逃逸速度，而熱碰撞會不斷把新的分子補進尾巴。
+地球外逸層中氫的 $\vrms$ 只有逃逸速度的 44\%，仍然在流失。正確的判斷是比較 $\frac{v_{\text{esc}}}{\vrms}$ 與約 6。
+\end{think}
+
+\begin{think}[常見誤解三：「水要到 \SI{100}{\degreeCelsius} 才會變成水蒸氣」]
+\textbf{錯。}任何溫度下都有能量足夠的分子（尾巴）離開水面，這就是蒸發（第 2 章）。\SI{100}{\degreeCelsius} 是\textbf{沸騰}的溫度：那時蒸氣壓等於大氣壓，水的內部也能形成氣泡。
+晾衫、地上的水跡變乾，都是在遠低於沸點時發生的蒸發。
+\end{think}
+
+\begin{physmeaning}[物理意義：少數決定一切]
+\textbf{1. 很多現象由尾巴決定。}大氣逃逸、蒸發、化學反應、半導體導電、恆星核融合——都只有「特別快」或「能量特別高」的少數粒子參與。
+分佈的中間（平均值）幾乎不重要，重要的是尾巴有多粗。
+
+\textbf{2. 尾巴對溫度極敏感。}尾巴比例大約按 $\ee^{-\frac{\text{門檻能量}}{\kB T}}$ 變化；門檻越高，溫度的小改變造成的影響越大。
+
+\textbf{接近理想的例子：}稀薄的行星外逸層、實驗室中的原子束。
+\textbf{偏離的例子：}尾巴被「剪掉」後還未重新平衡的氣體（蒸發冷卻的中間狀態）；受太陽風、閃電等非熱過程影響的上層大氣。
+\textbf{科技應用：}冷原子與原子鐘（蒸發冷卻）；冷卻塔和冷氣機的蒸發式散熱；判斷系外行星能否保有大氣。
+\end{physmeaning}
+
+\begin{simplebox}
+馬克士威分佈的右邊有一條很細的尾巴：比最可能速率快兩倍的分子約 5\%，快四倍的只有約百萬分之 0.5，快六倍的是 $10^{-15}$。
+尾巴雖細，但分子數目和嘗試次數都極大，所以「稀有」的快分子仍然決定了蒸發和大氣逃逸。溫度稍升，尾巴就會粗很多。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 尾巴比例表（表~\ref{tab:c7-tail}）：$x_0 = 1, 2, 3, 4, 6$ 時分別約 0.57、0.046、$\num{4.4e-4}$、$\num{5e-7}$、$10^{-15}$。
+  \item 近似公式（$x_0 \geq 2$）：$P \approx \frac{2}{\sqrt{\pi}}\left(x_0 + \frac{1}{2x_0}\right)\ee^{-x_0^2}$。
+  \item 判斷方法：尾巴查表法——算尺子、算倍數、查比例、乘總數。
+  \item 大氣逃逸：比較 $\frac{v_{\text{esc}}}{\vrms}$ 與約 6；地球留不住 H、He，月球連 CO$_2$ 都留不住。
+  \item 蒸發冷卻：逃走的分子帶走遠高於平均的能量；剪掉 4.6\% 的分子可降溫約 12\%。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{實驗驗證：分子束}
+\label{sec:c7-beam}
+% ------------------------------------------------------------
+
+\begin{bridge}
+到目前為止，馬克士威分佈只通過了一個間接的考驗：它給出的 $\vrms$ 與第 5 章一致（\S\ref{sec:c7-speeds}）。
+但 $\vrms$ 只是一個數字，許多不同形狀的分佈都可以有同一個 $\vrms$。要真正檢驗 $f(v)$ 的\textbf{形狀}——尤其是 \S\ref{sec:c7-tail} 那條決定一切的尾巴——必須直接把分子按速率分開來數。
+本節介紹物理學家怎樣做到這件事。
+\end{bridge}
+
+\subsection{問題：怎樣量一個分子有多快？}
+
+一瓶氣體中的分子每秒碰撞幾十億次，每次碰撞速率都改變，不可能「跟蹤」某一個分子。辦法是：
+\begin{enumerate}
+  \item 把氣體（或加熱到變成蒸氣的金屬）放在一個\textbf{爐}中，爐壁開一個小孔；
+  \item 爐外是\textbf{高真空}，分子從小孔漏出後幾乎不再碰撞，各自以\textbf{不變的速率}直線飛行；
+  \item 用幾道狹縫把它們限制成一條細細的\kw{分子束}{molecular beam}；
+  \item 然後設計一個「關卡」，只讓某一速率的分子通過，數一數通過的有多少。
+\end{enumerate}
+第 \ding{172}\ding{173}\ding{174} 步把「亂哄哄的氣體」變成「一排排直線飛行的子彈」；第 \ding{175} 步是關鍵：怎樣做一個只放行某種速率的關卡？
+
+\conceptcard{分子束}{molecular beam}
+{在真空中沿同一方向飛行、彼此幾乎不碰撞的一束分子或原子。由加熱的爐經小孔和狹縫產生。}
+{斯特恩（Otto Stern）1920 年用銀原子束量度原子速率；1922 年斯特恩—格拉赫實驗用銀原子束發現角動量的「空間量子化」（後來才明白它來自電子自旋，冊E）；原子鐘中的銫原子束。}
+{量度速率分佈、研究單次碰撞和化學反應（2 至 3 個分子一次相撞）、原子鐘、半導體的「分子束磊晶」（一層一層地「噴」出晶體）。}
+{\textbf{機關槍與靶場}：爐是一堆亂飛的子彈，狹縫只讓朝同一方向飛的子彈通過，變成一條整齊的彈道；之後就可以逐粒量速度。}
+
+\subsection{分子束中的分佈：多了一個 $v$}
+
+有一點要小心：分子束中的速率分佈\textbf{不完全}是爐中的馬克士威分佈。
+從小孔漏出來（\kw{逸散}{effusion}，第 5 章格雷姆定律），是「撞到小孔上」的問題——按 \S\ref{sec:c7-speeds} 的按問題選速率法，這是\textbf{一次方}問題：速率為 $v$ 的分子每秒撞到小孔的次數與 $v$ 成正比。
+快的分子「更常碰到出口」，所以在束中比例偏高：
+\begin{equation}
+  f_{\text{束}}(v) \propto v \times f(v) \propto v^3\,\ee^{-\frac{mv^2}{2\kB T}} .
+  \label{eq:c7-beam}
+\end{equation}
+\begin{symlist}
+  f_{\text{束}}(v) & 分子束中（每秒通過的分子）的速率分佈（\si{\second\per\metre}） \\[3pt]
+  v & 由撞孔機會帶來的額外一次方因子 \\[3pt]
+  f(v) & 爐中氣體的馬克士威分佈（式~\eqref{eq:c7-maxwell}） \\[3pt]
+  T & 爐的溫度（\si{K}）
+\end{symlist}
+用萬用單位 $x = \frac{v}{v_{\mathrm p}}$，歸一化後是 $g_{\text{束}}(x) = 2x^3\ee^{-x^2}$。它的高峰在 $x = \sqrt{1.5} = 1.225$（數值表或導數 $3x^2 - 2x^4 = 0$），即 $\sqrt{\frac{3\kB T}{m}}$——剛好等於爐中的 $\vrms$；
+平均值是 $1.329\,v_{\mathrm p}$。實驗要比較的，是式~\eqref{eq:c7-beam}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=6.2cm, axis lines=left,
+  xmin=0, xmax=3.2, ymin=0, ymax=1.08, xtick={0,0.5,1,1.225,1.5,2,2.5,3}, xticklabels={0,0.5,1,,1.5,2,2.5,3}, ytick={0,0.2,0.4,0.6,0.8},
+  xlabel={$\frac{v}{v_{\mathrm p}}$}, ylabel={機率密度},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmpurple, very thick, domain=0:3.2, samples=100, smooth] {4/sqrt(pi)*x^2*exp(-x^2)};
+  \addplot[qmorange, very thick, dashed, domain=0:3.2, samples=100, smooth] {2*x^3*exp(-x^2)};
+  \addplot[qmpurple, thin] coordinates {(1,0) (1,0.830)};
+  \addplot[qmorange, thin] coordinates {(1.225,0) (1.225,0.820)};
+  \node[qmpurple, anchor=east] at (axis cs:0.92,0.98) {\ding{172} 爐中：$\propto v^2\ee^{-\frac{mv^2}{2\kB T}}$};
+  \node[qmorange!90!black, anchor=west] at (axis cs:1.45,0.98) {\ding{173} 束中：$\propto v^3\ee^{-\frac{mv^2}{2\kB T}}$};
+  \node[qmorange!90!black, anchor=north, font=\scriptsize] at (axis cs:1.24,-0.06) {1.225};
+\end{axis}
+\end{tikzpicture}
+\caption{爐中的馬克士威分佈（實線）與分子束中的分佈（虛線）。束中多了一個因子 $v$：快分子更常碰到小孔，所以整條曲線向右移，高峰由 $v_{\mathrm p}$ 移到 $1.225\,v_{\mathrm p}$。兩條曲線下面積都是 1。}
+\label{fig:c7-beam-dist}
+\end{figure}
+
+\subsection{斯特恩的旋轉圓筒（1920 年）}
+
+德國物理學家斯特恩在 1920 年做了第一個直接量度原子速率的實驗（圖~\ref{fig:c7-stern}）：
+\begin{itemize}
+  \item 中央一條鍍了銀的鉑絲，通電加熱到一千多開爾文，銀原子蒸發出來，向四面八方飛；
+  \item 一個有狹縫的內圓筒只讓一窄束銀原子通過，飛向外圓筒的內壁，在那裡凝結成一條銀線；
+  \item 整個裝置放在真空中，並可以繞中軸\textbf{高速旋轉}（每分鐘幾千轉）。
+\end{itemize}
+不旋轉時，銀線正對狹縫（位置 A）。旋轉時，原子由狹縫飛到外壁要一段時間 $t = \frac{\Delta R}{v}$；這段時間中外壁轉過了 $s = \omega R\,t$，所以銀線\textbf{偏移}到 B。
+量出偏移 $s$，就得到速率：
+\begin{equation}
+  v = \frac{\omega R\,\Delta R}{s} .
+  \label{eq:c7-stern}
+\end{equation}
+\begin{symlist}
+  v & 原子的速率（\si{\metre\per\second}） \\[3pt]
+  \omega & 裝置旋轉的角速度（\si{\radian\per\second}，冊B 第 8 章）；每分鐘 $N$ 轉即 $\omega = \frac{2\pi N}{60}$ \\[3pt]
+  R & 外圓筒的半徑（\si{m}）；$\omega R$ 是外壁的線速度 \\[3pt]
+  \Delta R & 原子由狹縫飛到外壁的距離（\si{m}）；若狹縫在中央附近，$\Delta R \approx R$ \\[3pt]
+  s & 銀線沿外壁的偏移（\si{m}）
+\end{symlist}
+越慢的原子飛得越久、偏移越大；所以銀線不是一條細線，而是向一邊「拖」開——它的濃淡分佈就反映了速率分佈。
+斯特恩的結果與分子運動論預測的平均速率大致吻合，但 1920 年的技術還不足以準確量出分佈的形狀。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \begin{scope}
+  \draw[qmgray, very thick] (0,0) circle (3.0);
+  \draw[qmgray, thick] (0,0) circle (0.8);
+  \fill[white] (-0.08,0.72) rectangle (0.08,0.9);
+  \fill[qmorange] (0,0) circle (0.12);
+  \node[qmorange!80!black, anchor=north, font=\scriptsize] at (0,-0.15) {鍍銀鉑絲};
+  \draw[->, qmblue, thick] (0,0.15) -- (0,2.9);
+  \node[qmblue, anchor=east, font=\scriptsize] at (-0.08,1.9) {銀原子束};
+  \fill[qmblue!70] (-0.12,2.97) rectangle (0.12,3.1);
+  \node[anchor=south, font=\small] at (0,3.15) {A（不旋轉）};
+  \draw[->, qmred, thick] (0,0.15) .. controls (0.3,1.6) .. (1.1,2.79);
+  \fill[qmred!70] ($(0,0)+(69:3.03)$) circle (0.1);
+  \node[anchor=south west, font=\small, qmred] at ($(0,0)+(66:3.1)$) {B（旋轉時）};
+  \draw[->, thick, qmgreen!60!black] (-2.3,-2.6) arc (228:290:3.5);
+  \node[qmgreen!60!black, anchor=north] at (-0.3,-3.3) {順時針旋轉 $\omega$};
+  \draw[<->, qmgray] (0,0) -- (-2.12,-2.12) node[midway, above left, font=\scriptsize] {$R$};
+  \node[anchor=north west, font=\scriptsize, qmgray] at (0.55,-0.85) {內圓筒（有狹縫）};
+  \node[anchor=west, font=\scriptsize, qmgray] at (2.2,-2.4) {外圓筒};
+  \end{scope}
+  \begin{scope}[xshift=8.6cm]
+  \node[font=\small\bfseries] at (0,3.1) {外壁展開後的銀線};
+  \draw[thick] (-2.5,1.8) -- (2.5,1.8);
+  \draw[thick] (-2.5,0.2) -- (2.5,0.2);
+  \fill[qmblue!70] (-2.0,0.2) rectangle (-1.8,1.8);
+  \node[anchor=north, font=\scriptsize] at (-1.9,0.15) {A};
+  \shade[left color=qmred!5, right color=qmred!80] (-0.6,0.2) rectangle (1.0,1.8);
+  \shade[left color=qmred!80, right color=qmred!5] (1.0,0.2) rectangle (2.3,1.8);
+  \node[anchor=north, font=\scriptsize, align=center] at (1.0,0.15) {B：最濃處};
+  \draw[<->] (-1.9,2.1) -- (1.0,2.1) node[midway, above, font=\scriptsize] {偏移 $s$};
+  \node[align=center, font=\scriptsize, text width=5.2cm] at (0,-1.3) {左邊：快原子（偏移小）\\ 右邊：慢原子（偏移大）\\ 濃淡分佈 $\leftrightarrow$ 速率分佈};
+  \end{scope}
+\end{tikzpicture}
+\caption{斯特恩實驗示意（俯視，未按比例）。左：不旋轉時，銀原子落在正對狹縫的 A；裝置旋轉時，原子飛行期間外壁轉過一段距離，銀落在 B。
+右：把外壁「攤平」看，旋轉時的銀線被拖成一條由淡到濃再到淡的帶——每一點的濃度對應一個速率範圍的原子數目。}
+\label{fig:c7-stern}
+\end{figure}
+
+\subsection{旋轉狹縫盤：速率選擇器}
+
+更精確的方法是\kw{速率選擇器}{velocity selector}：兩個（或多個）裝在同一根軸上的圓盤，相距 $L$，每個盤邊有一條窄縫，
+第二個盤的縫比第一個「落後」一個角度 $\theta$（圖~\ref{fig:c7-selector}）。圓盤以角速度 $\omega$ 旋轉。
+\begin{itemize}
+  \item 分子在第一個縫轉到束的位置時穿過；
+  \item 它飛過距離 $L$ 需時 $t = \frac{L}{v}$；
+  \item 只有當第二個縫在這段時間內剛好轉過 $\theta$、來到束的位置時，分子才能穿過：$\omega t = \theta$。
+\end{itemize}
+所以能通過的速率是
+\begin{equation}
+  v = \frac{\omega L}{\theta} .
+  \label{eq:c7-selector}
+\end{equation}
+\begin{symlist}
+  v & 能通過兩個縫的分子速率（\si{\metre\per\second}） \\[3pt]
+  \omega & 圓盤的角速度（\si{\radian\per\second}） \\[3pt]
+  L & 兩盤的距離（\si{m}） \\[3pt]
+  \theta & 兩縫錯開的角度（弧度，\si{rad}）
+\end{symlist}
+慢慢改變 $\omega$，就能逐個速率「掃描」，在後面用探測器數出每個速率的分子數。縫有一定闊度，所以實際通過的是一個速率範圍：
+若縫的角闊度是 $\Delta\theta$，速率的相對範圍約為 $\frac{\Delta v}{v} \approx \frac{\Delta\theta}{\theta}$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  % oven
+  \draw[thick, fill=qmorange!15] (-0.2,-0.7) rectangle (1.2,0.7);
+  \node[align=center, font=\scriptsize] at (0.5,0) {爐\\ $T$};
+  \draw[->, qmblue, very thick] (1.2,0) -- (11.4,0);
+  % slits
+  \draw[thick] (2.0,0.12) -- (2.0,0.8); \draw[thick] (2.0,-0.12) -- (2.0,-0.8);
+  \node[font=\scriptsize, anchor=north] at (2.0,-0.85) {準直狹縫};
+  % axle
+  \draw[qmgray, thick, dashed] (3.3,-1.6) -- (9.6,-1.6);
+  \node[qmgray, font=\scriptsize, anchor=north] at (6.4,-1.65) {共同轉軸};
+  % disk 1
+  \draw[thick, fill=qmteal!15] (4.0,-1.6) ellipse (0.35 and 1.9);
+  \fill[white] (3.85,-0.12) rectangle (4.3,0.12);
+  \node[font=\scriptsize] at (4.0,0.75) {盤 1};
+  % disk 2
+  \draw[thick, fill=qmteal!15] (8.6,-1.6) ellipse (0.35 and 1.9);
+  \fill[white] (8.45,-0.55) rectangle (8.9,-0.31);
+  \node[font=\scriptsize] at (8.6,0.75) {盤 2};
+  \draw[qmred, thick, ->] (8.95,-0.43) arc (-60:-10:0.55);
+  \node[qmred, font=\scriptsize, anchor=west] at (9.1,-0.55) {縫錯開 $\theta$};
+  \draw[<->] (4.0,1.2) -- (8.6,1.2) node[midway, above] {$L$};
+  % detector
+  \draw[thick, fill=qmgray!25] (11.4,-0.5) rectangle (12.2,0.5);
+  \node[font=\scriptsize, anchor=north] at (11.8,-0.55) {探測器};
+  \draw[->, qmgreen!60!black, thick] (5.2,-3.1) arc (-100:-60:1.5);
+  \node[qmgreen!60!black, font=\scriptsize, anchor=west] at (6.2,-3.25) {兩盤一起以 $\omega$ 旋轉};
+\end{tikzpicture}
+\caption{旋轉狹縫盤速率選擇器（示意）。分子從爐經準直狹縫形成一束，穿過盤 1 的縫後飛行距離 $L$；
+只有當盤 2 的縫（比盤 1 錯開角度 $\theta$）剛好轉到束的位置時，分子才能穿過，所以只有 $v = \frac{\omega L}{\theta}$ 附近的分子到達探測器。}
+\label{fig:c7-selector}
+\end{figure}
+
+\subsection{米勒—庫施實驗（1955 年）}
+
+1920 年代末起，已有人用兩個或多個旋轉盤做這類實驗，但準確度有限。
+最著名的是美國哥倫比亞大學的米勒（R.\ C.\ Miller）和庫施（P.\ Kusch）在 1955 年的實驗。他們用了一個表面刻有許多\textbf{螺旋形}細槽的實心圓柱代替兩個盤：
+槽由圓柱的一端扭向另一端，只有「速率剛好能在圓柱轉過那個扭轉角的時間內飛完全長」的原子，才能沿槽穿過（原理與式~\eqref{eq:c7-selector} 相同，只是縫變成了連續的螺旋）。
+他們用鉀和鉈的原子束（兩者都要把爐加熱到數百開爾文以上，才有足夠的蒸氣），改變圓柱轉速，逐點量出每個速率的原子數。
+（比較時還要考慮選擇器本身：它放行的速率闊度 $\Delta v \approx \frac{\Delta\theta}{\theta}v$ 與 $v$ 成正比，所以探測器數到的原子數是 $f_{\text{束}}(v)\,\Delta v \propto v^4\ee^{-\frac{mv^2}{2\kB T}}$；
+除去這個已知的儀器因子，才得到束中的分佈。）
+
+結果：在大部分速率範圍內，實驗點與式~\eqref{eq:c7-beam} 的理論曲線\textbf{吻合得非常好}，包括尾巴的形狀。
+只在很低的速率處，實測的慢原子略少於理論——原因是慢原子在爐口附近較容易被快原子撞開（爐口處並非完全沒有碰撞）。
+這個微小的偏差被仔細解釋後，馬克士威分佈（連同 $v^3$ 的束因子）就成為實驗上確立的事實。
+
+\paragraph{今天怎樣量？}現代實驗室多用其他方法：
+\begin{itemize}
+  \item \kw{飛行時間法}{time-of-flight method}：用一個快速的\kw{斬波器}{chopper}讓分子束在極短時間內通過，再在遠處記錄每個分子的到達時間，由 $v = \frac{L}{t}$ 得到分佈。
+  \item \textbf{雷射光譜}：氣體中朝向（或背向）雷射運動的原子，吸收的頻率因\kw{都卜勒效應}{Doppler effect}（冊B2 第 7 章）略為改變。量度吸收線的闊度，就能讀出 $v_x$ 的分佈（圖~\ref{fig:c7-vx} 的鐘形）和溫度。
+  \item \textbf{冷原子成像}：關掉困住原子的磁場，讓原子雲自由擴散一段時間後拍照；雲的大小由速度分佈決定，這是量度 nK 溫度的標準方法。
+\end{itemize}
+
+\begin{example}[斯特恩實驗中的偏移]
+在一個類似斯特恩的裝置中，外圓筒半徑 $R = \SI{10.0}{cm}$，狹縫在中央附近（取 $\Delta R \approx R$），裝置每分鐘轉 2500 轉。
+銀爐溫度約 \SI{1200}{K}。(a) 求銀原子（\SI{108}{u}）的 $\ev{v}$；(b) 以 $\ev{v}$ 計算銀線的偏移；(c) 速率為 \SI{600}{\metre\per\second} 的原子偏移多少？
+\begin{solution}
+\textbf{(a)} $m = 108 \times \num{1.661e-27} = \SI{1.79e-25}{kg}$。
+\[ \ev{v} = \sqrt{\frac{8\kB T}{\pi m}} = \sqrt{\frac{8 \times \num{1.38e-23} \times 1200}{\pi \times \num{1.79e-25}}}\ \si{\metre\per\second} \approx \SI{485}{\metre\per\second} . \]
+\textbf{(b)} $\omega = \frac{2\pi \times 2500}{60} = \SI{262}{\radian\per\second}$。飛行時間 $t = \frac{\Delta R}{v} = \frac{0.100}{485} = \SI{2.06e-4}{s}$。
+\[ s = \omega R\,t = 262 \times 0.100 \times \num{2.06e-4}\ \si{m} \approx \SI{5.4e-3}{m} = \SI{5.4}{mm} . \]
+\textbf{(c)} $t = \frac{0.100}{600} = \SI{1.67e-4}{s}$，$s = 262 \times 0.100 \times \num{1.67e-4} \approx \SI{4.4}{mm}$。
+\begin{symlist}
+  \omega & 角速度（\si{\radian\per\second}）；2500 轉每分鐘 \\[3pt]
+  \omega R & 外壁的線速度，約 \SI{26}{\metre\per\second} \\[3pt]
+  t & 原子由中央飛到外壁的時間（\si{s}） \\[3pt]
+  s & 銀線的偏移（\si{m}）
+\end{symlist}
+偏移只有幾毫米，而且快原子偏移小、慢原子偏移大（$s \propto \frac{1}{v}$）。要分辨 485 與 \SI{600}{\metre\per\second}，就要分辨 5.4 與 \SI{4.4}{mm}——
+1920 年用顯微鏡看一條很淡的銀跡，這已經是極大的挑戰。這也說明了為什麼要轉得很快：偏移與 $\omega$ 成正比。
+\end{solution}
+\end{example}
+
+\begin{example}[設計速率選擇器]
+兩個旋轉盤相距 $L = \SI{0.50}{m}$，縫錯開 $\theta = 10^\circ$，縫的角闊度 $\Delta\theta = 1^\circ$。
+(a) 要選出 \SI{400}{\metre\per\second} 的分子，圓盤每分鐘要轉多少轉？(b) 通過的速率範圍大約多闊？(c) 若把轉速加倍，選出的速率是多少？
+\begin{solution}
+\textbf{(a)} $\theta = 10^\circ = 10 \times \frac{\pi}{180} = \SI{0.1745}{rad}$。由式~\eqref{eq:c7-selector}：
+\[ \omega = \frac{v\theta}{L} = \frac{400 \times 0.1745}{0.50}\ \si{\radian\per\second} \approx \SI{140}{\radian\per\second} , \]
+每分鐘轉數 $= \frac{140 \times 60}{2\pi} \approx 1330$ 轉。
+
+\textbf{(b)} $\frac{\Delta v}{v} \approx \frac{\Delta\theta}{\theta} = \frac{1}{10}$，所以約 $\pm\SI{20}{\metre\per\second}$，即約 380 至 \SI{420}{\metre\per\second}。
+
+\textbf{(c)} $v \propto \omega$，轉速加倍選出 \SI{800}{\metre\per\second}。
+\begin{symlist}
+  \theta & 兩縫錯開的角度，必須用弧度 \\[3pt]
+  \Delta\theta & 縫的角闊度；決定解析度 \\[3pt]
+  \omega & 角速度（\si{\radian\per\second}）
+\end{symlist}
+想提高解析度（選得更準），可以把縫收窄（但通過的分子更少，訊號更弱），或加大錯開角度 $\theta$（同一速率需要更高轉速）。實驗設計總是在「準」和「夠多」之間取捨。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「分子束中的速率分佈就是爐中的馬克士威分佈」]
+\textbf{不是。}由小孔漏出的機會與速率成正比，所以束中的分佈多了一個 $v$（式~\eqref{eq:c7-beam}），高峰由 $v_{\mathrm p}$ 移到 $1.225\,v_{\mathrm p}$。
+早期有些實驗結果看似與理論「不符」，正是忘記了這個因子。\textbf{正確說法：}束中的分佈 $\propto v^3\ee^{-\frac{mv^2}{2\kB T}}$；把它除以 $v$ 才得到爐中的 $f(v)$。
+\end{think}
+
+\begin{think}[常見誤解二：「速率選擇器只讓一個準確的速率通過」]
+\textbf{不可能。}縫有闊度，所以通過的是一個範圍 $\frac{\Delta v}{v} \approx \frac{\Delta\theta}{\theta}$；而且機率密度下，「剛好一個速率」的分子數是零（\S\ref{sec:c7-dist} 常見誤解二）。
+實驗量的永遠是「某個窄範圍內」的分子數，這正是面積讀機率法的實驗版本。
+\end{think}
+
+\begin{physmeaning}[物理意義：理論必須被直接看見]
+\textbf{1. 從推論到觀測。}馬克士威在 1860 年只靠對稱性和統計推出分佈；波茲曼把它放在更深的基礎上。但直到分子束實驗，物理學家才真正「看見」了分子速率的分佈，並確認連尾巴的形狀都對。
+這是科學的標準路徑：理論 $\to$ 可檢驗的預測 $\to$ 設計實驗 $\to$ 比較（包括解釋細小的偏差）。
+
+\textbf{2. 分子束的遺產。}分子束技術後來發展出原子鐘、核磁共振（拉比 Rabi，1944 年諾貝爾獎）、雷射冷卻等。斯特恩本人在 1943 年獲諾貝爾物理學獎，庫施在 1955 年因量度電子磁矩獲獎。
+
+\textbf{接近理想的例子：}爐口很小、爐內氣壓很低時的分子束（真正的「逸散」）。
+\textbf{偏離的例子：}高壓噴嘴產生的\kw{超聲速分子束}{supersonic molecular beam}：分子在出口附近多次碰撞，變成速率幾乎相同的一束（分佈很窄），這在化學反應研究中反而很有用。
+\end{physmeaning}
+
+\begin{simplebox}
+要直接量分子速率，先把分子從小孔「放」進真空，變成一條不再碰撞的分子束；然後用旋轉的圓筒或狹縫盤做「關卡」，只讓某個速率的分子通過，
+逐個速率數一數。實驗結果與馬克士威分佈（加上漏孔帶來的一個額外 $v$）吻合得非常好。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 分子束：爐 $\to$ 小孔 $\to$ 真空 $\to$ 狹縫；束中分佈 $\propto v^3\ee^{-\frac{mv^2}{2\kB T}}$，式~\eqref{eq:c7-beam}，高峰在 $1.225\,v_{\mathrm p}$。
+  \item 斯特恩旋轉圓筒（1920）：$v = \frac{\omega R\,\Delta R}{s}$，式~\eqref{eq:c7-stern}。
+  \item 旋轉狹縫盤：$v = \frac{\omega L}{\theta}$，式~\eqref{eq:c7-selector}；解析度 $\frac{\Delta v}{v} \approx \frac{\Delta\theta}{\theta}$。
+  \item 米勒—庫施（1955）：螺旋槽圓柱，實驗與理論在大部分範圍內吻合得非常好。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{波茲曼因子}
+\label{sec:c7-boltzmann}
+% ------------------------------------------------------------
+
+\begin{bridge}
+馬克士威分佈中那個指數 $\ee^{-\frac{mv^2}{2\kB T}}$，我們叫它「波茲曼因子」，並說它是一條更普遍規則的特例（\S\ref{sec:c7-maxwell}）。
+本節把這條規則單獨拿出來：在溫度 $T$ 的熱平衡中，能量為 $E$ 的狀態有多常見？答案只需要一個比值 $\frac{E}{\kB T}$。
+第 5 章 \S5.4 已經預告過「把能量除以 $\kB T$」的判斷方法；本節把它變成定量的工具。
+\end{bridge}
+
+\subsection{問題：能量越高，越少見——少多少？}
+
+在一杯茶、一瓶氣體、一塊金屬中，每個分子（或原子、電子、核自旋……）都可以處於許多不同能量的\textbf{狀態}：
+不同的速度、不同的高度、不同的轉動或振動、不同的電子能階。熱平衡時，粒子不斷透過碰撞交換能量，在各個狀態之間「跳來跳去」。
+我們問：長時間平均下來，粒子處於各個狀態的機會之比是多少？
+
+直覺告訴我們：能量高的狀態較少見，因為要「借」到那麼多能量不容易。但少見多少？是與能量成反比，還是別的關係？波茲曼的答案是：\textbf{指數地}少見。
+
+\subsection{波茲曼因子}
+
+\begin{keyidea}[波茲曼因子]
+在溫度 $T$ 的熱平衡中，一個粒子處於某一個能量為 $E$ 的狀態的機率，與\kw{波茲曼因子}{Boltzmann factor}成正比：
+\begin{equation}
+  P(E) \propto \ee^{-\frac{E}{\kB T}} .
+  \label{eq:c7-boltzmann}
+\end{equation}
+\begin{symlist}
+  P(E) & 粒子處於\textbf{某一個特定}狀態（能量 $E$）的機率 \\[3pt]
+  E & 該狀態的能量（\si{J} 或 \si{eV}）；可以是動能、重力位能、轉動能、電子能階…… \\[3pt]
+  \kB T & 熱能尺度；室溫（\SI{300}{K}）約 \SI{4.14e-21}{J} $=$ \SI{0.0259}{eV}（約 $\frac{1}{40}$ eV） \\[3pt]
+  \propto & 「成正比」：還要乘一個令總機率等於 1 的常數；比較兩個狀態時，這個常數會抵消
+\end{symlist}
+所以兩個狀態的機率之比只與\textbf{能量差}有關：
+\begin{equation}
+  \frac{P(E_2)}{P(E_1)} = \ee^{-\frac{E_2 - E_1}{\kB T}} = \ee^{-\frac{\Delta E}{\kB T}} .
+  \label{eq:c7-boltzmann-ratio}
+\end{equation}
+\begin{symlist}
+  \Delta E & 能量差 $E_2 - E_1$（\si{J} 或 \si{eV}）；取正值時，$E_2$ 是較高的狀態 \\[3pt]
+  \frac{\Delta E}{\kB T} & 能量差是 $\kB T$ 的幾倍（沒有單位）——\textbf{唯一重要的數字}
+\end{symlist}
+\end{keyidea}
+
+\paragraph{成立條件。}\ding{172} 系統處於溫度 $T$ 的\textbf{熱平衡}（與一個大「熱庫」交換能量，或者自己就是很多粒子組成的大系統）；
+\ding{173} 比較的是\textbf{單一狀態}：如果同一能量有 $g$ 個不同的狀態（\kw{簡併度}{degeneracy} $g$），這個能量出現的機率要再乘以 $g$：
+\begin{equation}
+  \frac{N_2}{N_1} = \frac{g_2}{g_1}\,\ee^{-\frac{\Delta E}{\kB T}} .
+  \label{eq:c7-boltzmann-g}
+\end{equation}
+\begin{symlist}
+  N_1,\ N_2 & 處於能量 $E_1$、$E_2$ 的粒子數 \\[3pt]
+  g_1,\ g_2 & 兩個能量各自有幾多個不同的狀態（簡併度，沒有單位）
+\end{symlist}
+這正是 \S\ref{sec:c7-maxwell} 的三因子拆解法：「方法數」$g$ $\times$ 波茲曼因子。馬克士威分佈中的 $4\pi v^2$，就是速率 $v$ 的「簡併度」。
+
+\conceptcard{波茲曼因子}{Boltzmann factor}
+{熱平衡中，一個能量為 $E$ 的狀態的相對機率 $\ee^{-\frac{E}{\kB T}}$；能量每多一個 $\kB T$，機會乘 $\frac{1}{\ee} \approx 0.37$。}
+{室溫下能量高 \SI{0.29}{eV}（$11\,\kB T$）的振動態：$\num{1.4e-5}$；高 \SI{0.05}{eV}：0.14。}
+{分子速度分佈、大氣密度、化學反應速率、原子激發與光譜、半導體載子數、MRI 訊號。}
+{\textbf{行樓梯的懶人}：每上一層（多一份能量），願意上去的人就少一個固定的比例；越高的樓層人越少，而且是「成倍」地少，而不是「每層少幾個」。}
+
+\conceptcard{簡併度}{degeneracy}
+{同一個能量有幾多個不同的狀態。計算某能量出現的機率時，要把波茲曼因子乘以簡併度 $g$。}
+{氫原子 $n = 2$ 有 8 個狀態、$n = 1$ 有 2 個；鈉 3p 有 6 個、3s 有 2 個；氣體中速率為 $v$ 的「狀態數」$\propto 4\pi v^2$。}
+{原子光譜強度、恆星溫度的量度、第 10 章數微觀狀態 $\Omega$。}
+{\textbf{同一價錢有幾多款}：每款套餐的吸引力由價錢決定（波茲曼因子），但同一價錢若有六款可選，那個價位的總銷量就大約是一款時的六倍。}
+
+\subsection{為什麼是指數？}
+
+這裡給出兩個直觀的理由（\S\ref{sec:c7-atmos} 會用大氣再給一個完全獨立的推導）。
+
+\paragraph{理由一：獨立的系統機率相乘。}設有兩個互不相干的分子 A 和 B，都與同一個熱庫接觸。A 處於能量 $E_{\mathrm A}$ 的狀態、B 處於能量 $E_{\mathrm B}$ 的狀態，
+機率是兩者相乘：$P(E_{\mathrm A})\,P(E_{\mathrm B})$。但如果把 A 和 B 看成\textbf{一個}系統，它的能量是 $E_{\mathrm A} + E_{\mathrm B}$，而熱庫只「看到」總能量，所以機率應該只與總能量有關：
+\[ P(E_{\mathrm A})\,P(E_{\mathrm B}) = P(E_{\mathrm A} + E_{\mathrm B}) . \]
+\begin{symlist}
+  E_{\mathrm A} & 分子 A 的能量（\si{J}）；$E_{\mathrm B}$ 同理 \\[3pt]
+  P(\cdot) & 處於某能量狀態的（相對）機率；左邊是兩個獨立機率相乘，右邊是合併系統的機率
+\end{symlist}
+什麼函數能把「加法」變成「乘法」？就是指數函數（指數律）：
+\[ \ee^{-aE_{\mathrm A}}\,\ee^{-aE_{\mathrm B}} = \ee^{-a(E_{\mathrm A} + E_{\mathrm B})} . \]
+可以證明這是唯一的平滑選擇（冊A 第 12 章）。常數 $a$ 必須是正的（否則高能量反而更常見，能量會無限增加），它的倒數就是溫度的尺度：$a = \frac{1}{\kB T}$。
+這正是馬克士威 1860 年的推理：三個方向的速度分量互不相干，所以分佈是三個指數相乘（\S\ref{sec:c7-maxwell}）。
+
+\paragraph{理由二：向熱庫「借」能量。}粒子的能量是從熱庫（周圍的大量分子）借來的。熱庫的能量有幾多種分配方法（它的「方法數」，第 10 章的 $\Omega$）是一個極大的數，
+而每借出一小份能量，熱庫的方法數就\textbf{按固定比例}減少——就像每從戶口提一次錢就扣一個百分比的手續費。
+連續借很多份，比例相乘，就變成指數。第 10 章學到熵 $S = \kB\ln\Omega$ 之後，會看到這個固定比例正是由溫度決定的（選讀的預告）。
+
+\begin{mathnote}[數學小提醒（五）：$\ee^{-y}$ 的查表與自然對數 $\ln$（冊A 第 6、8 章）]
+\textbf{1. 相對機率表。}下表是 $\ee^{-y}$，$y = \frac{\Delta E}{\kB T}$：
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+$y$ & 0.1 & 0.5 & 1 & 2 & 5 & 10 & 20 & 40 \\
+\midrule
+$\ee^{-y}$ & 0.905 & 0.607 & 0.368 & 0.135 & 0.0067 & $\num{4.5e-5}$ & $\num{2.1e-9}$ & $\num{4.2e-18}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+每增加 1，乘 0.368；每增加 2.3，乘 $\frac{1}{10}$（因 $\ee^{2.303} = 10$）；每增加 23，乘 $10^{-10}$。
+\textbf{換成 10 的次方：}$\ee^{-y} = 10^{-\frac{y}{2.303}}$。例如 $\ee^{-395} = 10^{-171.5}$。
+
+\textbf{2. 小 $y$ 的近似。}$y \ll 1$ 時，$\ee^{-y} \approx 1 - y$（冊A 第 6 章泰勒展開）。例如 $\ee^{-0.01} = 0.99005 \approx 0.99$。
+
+\textbf{3. 自然對數。}$\ln$ 是 $\ee^{x}$ 的反運算：若 $\ee^{-y} = r$，則 $y = -\ln r = \ln\frac{1}{r}$。
+例如觀測到兩個能階的粒子數之比是 0.10，則 $\frac{\Delta E}{\kB T} = \ln 10 = 2.30$，$\Delta E = 2.30\,\kB T$。常用值：$\ln 2 = 0.693$，$\ln 10 = 2.303$。
+\end{mathnote}
+
+\subsection{判斷方法：$\kB T$ 比值法}
+
+第 5 章 \S5.4 說「把能量除以 $\kB T$，就知道熱擾動能不能做到某件事」。現在可以把它變成定量的方法。
+
+\begin{keyidea}[$\kB T$ 比值法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{找能量差} $\Delta E$：兩個狀態相差多少能量（用 \si{eV} 最方便）。
+  \item[\ding{173}] \textbf{算熱能尺度} $\kB T$：室溫 \SI{0.0259}{eV}；一般 $\kB T = \num{8.61e-5}\,T$（eV，$T$ 以 K 計）。
+  \item[\ding{174}] \textbf{求比值} $y = \frac{\Delta E}{\kB T}$，查相對機率表，得 $\ee^{-y}$。
+  \item[\ding{175}] \textbf{乘簡併度} $\frac{g_2}{g_1}$（如有）。
+  \item[\ding{176}] \textbf{下結論}：$y \lesssim 1$：兩狀態差不多一樣多；$y \approx 5$：高的狀態約少 150 倍；$y \gtrsim 20$：高的狀態實際上是空的（「凍結」）。
+\end{enumerate}
+口訣：\textbf{能量除以 $\kB T$，查表乘簡併；小於一平分，大過廿凍結。}
+\end{keyidea}
+
+下面用三個由淺入深的例子套用（圖~\ref{fig:c7-kT-three}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth,
+  lev/.style={very thick}, pop/.style={fill=qmblue!60}]
+  % panel 1: N2 vibration
+  \begin{scope}
+    \draw[qmgray!50, rounded corners] (-0.2,-0.6) rectangle (4.4,4.3);
+    \node[font=\small\bfseries] at (2.1,3.95) {例一：N$_2$ 的振動};
+    \draw[lev] (0.4,0.3) -- (1.8,0.3); \node[anchor=east, font=\scriptsize] at (0.35,0.3) {$v{=}0$};
+    \draw[lev] (0.4,2.6) -- (1.8,2.6); \node[anchor=east, font=\scriptsize] at (0.35,2.6) {$v{=}1$};
+    \draw[<->] (2.0,0.3) -- (2.0,2.6) node[midway, left, font=\scriptsize] {\SI{0.29}{eV}};
+    \fill[pop] (2.9,0.3) rectangle (3.9,1.8);
+    \draw (2.9,2.6) -- (3.9,2.6);
+    \fill[pop] (2.9,2.6) rectangle (3.9,2.62);
+    \node[font=\scriptsize, anchor=south] at (3.4,1.8) {全部};
+    \node[font=\scriptsize, anchor=south] at (3.4,2.65) {$10^{-5}$};
+    \node[font=\scriptsize] at (3.4,0.05) {\SI{300}{K}};
+  \end{scope}
+  \node[align=center, text width=4.6cm, anchor=north] at (2.1,-0.7) {$y = \frac{0.29}{0.0259} \approx 11$\\ $\ee^{-11.2} \approx \num{1.4e-5}$\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{振動凍結}}};
+  % panel 2: two-level y=2
+  \begin{scope}[xshift=5.2cm]
+    \draw[qmgray!50, rounded corners] (-0.2,-0.6) rectangle (4.4,4.3);
+    \node[font=\small\bfseries] at (2.1,3.95) {例二：小能隙};
+    \draw[lev] (0.4,0.3) -- (1.8,0.3); \node[anchor=east, font=\scriptsize] at (0.35,0.3) {$E_1$};
+    \draw[lev] (0.4,1.3) -- (1.8,1.3); \node[anchor=east, font=\scriptsize] at (0.35,1.3) {$E_2$};
+    \draw[<->] (2.0,0.3) -- (2.0,1.3) node[midway, left, font=\scriptsize] {\SI{0.05}{eV}};
+    \fill[pop] (2.9,0.3) rectangle (3.9,1.25);
+    \fill[pop] (2.9,1.3) rectangle (3.9,1.44);
+    \node[font=\scriptsize, anchor=west] at (3.95,0.8) {87\%};
+    \node[font=\scriptsize, anchor=west] at (3.95,1.5) {13\%};
+    \node[font=\scriptsize] at (3.4,0.05) {\SI{300}{K}};
+  \end{scope}
+  \node[align=center, text width=4.6cm, anchor=north] at (7.3,-0.7) {$y = \frac{0.05}{0.0259} \approx 1.9$\\ $\ee^{-1.9} \approx 0.14$\\[2pt] $\Rightarrow$ \textcolor{qmorange}{\textbf{上層有一成多}}};
+  % panel 3: MRI
+  \begin{scope}[xshift=10.4cm]
+    \draw[qmgray!50, rounded corners] (-0.2,-0.6) rectangle (4.4,4.3);
+    \node[font=\small\bfseries] at (2.1,3.95) {例三：MRI 核自旋};
+    \draw[lev] (0.4,1.20) -- (1.8,1.20); \node[anchor=east, font=\scriptsize] at (0.35,1.20) {$\uparrow$};
+    \draw[lev] (0.4,1.32) -- (1.8,1.32); \node[anchor=east, font=\scriptsize] at (0.35,1.40) {$\downarrow$};
+    \node[anchor=north, font=\scriptsize, align=center] at (1.1,1.0) {$\Delta E =$\\ $\num{2.6e-7}$ eV};
+    \fill[pop] (2.9,0.3) rectangle (3.35,2.9);
+    \fill[qmred!60] (3.45,0.3) rectangle (3.9,2.899);
+    \node[font=\scriptsize, anchor=south] at (3.4,2.95) {幾乎各半};
+    \node[font=\scriptsize] at (3.4,0.05) {\SI{310}{K}，\SI{1.5}{T}};
+  \end{scope}
+  \node[align=center, text width=4.6cm, anchor=north] at (12.5,-0.7) {$y \approx 10^{-5}$\\ 差額只有百萬分之 5\\[2pt] $\Rightarrow$ \textcolor{qmblue}{\textbf{極化極小}}};
+\end{tikzpicture}
+\caption{$\kB T$ 比值法的三個例子（左：能階；右：各能階的粒子數，未按比例）。
+例一：氮分子振動的能隙是 $\kB T$ 的 11 倍，室溫下幾乎全部在最低振動態；例二：能隙約 $2\kB T$，上層約有一成多；
+例三：MRI 中氫核自旋的兩個方向能量只差 $\kB T$ 的十萬分之一，兩個方向的粒子數幾乎相等。}
+\label{fig:c7-kT-three}
+\end{figure}
+
+\paragraph{例一：氮分子的振動（連第 6 章）。}氮分子的兩個原子像由彈簧連着，可以振動。量子力學說振動能量是一級一級的（第 6 章 \S6.6、冊E），
+氮分子最低兩級相差約 \SI{0.29}{eV}（由紅外光譜量得）。
+\begin{itemize}
+  \item \ding{172} $\Delta E = \SI{0.29}{eV}$。\ding{173} 室溫 $\kB T = \SI{0.0259}{eV}$。
+  \item \ding{174} $y = \frac{0.29}{0.0259} \approx 11.2$，$\ee^{-11.2} \approx \num{1.4e-5}$。\ding{175} 每一級只有一個狀態，$g$ 比為 1。
+  \item \ding{176} 十萬個氮分子中只有約一個在振動。這就是第 6 章 \S6.4 中「振動不見了」之謎的答案：室溫下振動自由度被\textbf{凍結}了，所以氮的 $\Cv$ 是 $\frac{5}{2}R$ 而不是 $\frac{7}{2}R$。
+        到 \SI{1000}{K}，$y = 3.4$，比例升到約 3.5\%；到 \SI{2000}{K}，約 19\%——振動開始「解凍」，第 6 章氫氣比熱的階梯就是這樣形成的。
+\end{itemize}
+
+\paragraph{例二：一個小能隙的兩能階系統。}設某些原子有兩個能量相差 \SI{0.05}{eV} 的狀態（例如固體中的某些雜質）。
+\begin{itemize}
+  \item \ding{172}\ding{173}\ding{174} $y = \frac{0.05}{0.0259} = 1.93$，$\ee^{-1.93} = 0.145$。
+  \item \ding{176} 上層與下層之比 0.145，上層佔 $\frac{0.145}{1.145} \approx 13\%$。能隙只有 $\kB T$ 的兩倍，熱擾動可以相當有效地把粒子「踢」上去。
+\end{itemize}
+
+\paragraph{例三：MRI 中的氫核自旋。}醫院的\kw{磁力共振造影}{magnetic resonance imaging, MRI}利用人體中水分子的氫原子核（質子）。
+質子像一塊小磁鐵，在 \SI{1.5}{T} 的強磁場中只有兩個方向：順着磁場（能量稍低）或逆着磁場（能量稍高），能量差 $\Delta E = hf$，$f = \SI{63.9}{MHz}$。
+\begin{itemize}
+  \item \ding{172} $\Delta E = \num{6.626e-34} \times \num{6.39e7} = \SI{4.23e-26}{J}$。\ding{173} 體溫 \SI{310}{K}：$\kB T = \SI{4.28e-21}{J}$。
+  \item \ding{174} $y = \num{9.9e-6}$，$\ee^{-y} \approx 1 - y = 0.9999901$（小 $y$ 近似）。
+  \item \ding{176} 兩個方向的質子數幾乎一樣：順着磁場的只比逆着的多約\textbf{百萬分之五}。MRI 的全部訊號只來自這一點點差額！
+\end{itemize}
+這就是為什麼 MRI 要用極強的磁場（加大 $\Delta E$）：\SI{3}{T} 的機器差額加倍，影像更清晰。
+
+\textbf{連回前面的結果：}例一解答了第 6 章留下的「凍結自由度」問題；第 5 章 \S5.4「室溫約 $\frac{1}{40}$ eV」在這裡成了查表的起點。
+\S\ref{sec:c7-maxwell} 的 $\ee^{-\frac{mv^2}{2\kB T}}$ 也是這個方法：$\Delta E$ 是動能，$y = \frac{mv^2}{2\kB T} = x^2$。
+
+\textbf{生活類比：}$\kB T$ 比值法就像\textbf{用零用錢衡量東西貴不貴}。$\kB T$ 是每個分子手上的「零錢」（第 5 章的比喻）。
+一件東西的價錢（$\Delta E$）若只是零錢的一兩倍，大家都買得起（$y \lesssim 1$，兩個狀態差不多一樣多）；若是零錢的十倍，要儲很久，只有少數人買到（$y \approx 10$）；
+若是零錢的一百倍，實際上沒有人買得起（$y \gtrsim 20$，凍結）。而「買得起的人數」不是按價錢成反比減少，而是\textbf{指數地}減少。
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm}cc>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+例子（\SI{300}{K}，除非另註） & $\Delta E$ & $y = \frac{\Delta E}{\kB T}$ & 高能狀態的相對數目 \\
+\midrule
+MRI 質子自旋（\SI{1.5}{T}，\SI{310}{K}） & \SI{2.6e-7}{eV} & $10^{-5}$ & 幾乎各半 \\
+N$_2$ 的轉動（第一激發態） & \SI{5e-4}{eV} & 0.02 & 約 2.9（$g = 3$） \\
+兩能階系統（例二） & \SI{0.05}{eV} & 1.9 & 0.14 \\
+N$_2$ 的振動 & \SI{0.29}{eV} & 11 & $\num{1.4e-5}$ \\
+矽的能隙（載子，\S\ref{sec:c7-arrhenius}） & \SI{1.12}{eV} & 43（取一半：22） & $\sim 10^{-10}$ \\
+氫原子第一激發態 & \SI{10.2}{eV} & 395 & $10^{-171}$ \\
+\bottomrule
+\end{tabular}
+\caption{$\kB T$ 比值法的一些例子。$y$ 越大，高能狀態越「凍結」。轉動的能量間隔極小，所以室溫下轉動自由度完全「活躍」（第 6 章）；振動和電子激發則被凍結。}
+\label{tab:c7-kT-examples}
+\end{table}
+
+\subsection{兩能階系統}
+
+最簡單的例子是只有兩個狀態的系統——\kw{兩能階系統}{two-level system}：能量 $0$ 和 $\Delta E$（各一個狀態）。由式~\eqref{eq:c7-boltzmann-ratio}，上下兩層粒子數之比是 $\ee^{-y}$，
+而兩層加起來是全部粒子，所以上層所佔的比例是
+\begin{equation}
+  \frac{N_{\text{上}}}{N} = \frac{\ee^{-y}}{1 + \ee^{-y}} = \frac{1}{\ee^{y} + 1}, \qquad y = \frac{\Delta E}{\kB T} .
+  \label{eq:c7-two-level}
+\end{equation}
+\begin{symlist}
+  N_{\text{上}} & 在上層（高能）的粒子數 \\[3pt]
+  N & 總粒子數 $= N_{\text{下}} + N_{\text{上}}$ \\[3pt]
+  \frac{\ee^{-y}}{1 + \ee^{-y}} & 上層的「份額」除以兩層份額之和（下層份額是 $\ee^{0} = 1$）；分子分母同乘 $\ee^{y}$ 得到第二個寫法
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=6.2cm, axis lines=left,
+  xmin=0, xmax=5, ymin=0, ymax=0.6, xtick={0,1,2,3,4,5}, ytick={0,0.1,0.2,0.3,0.4,0.5},
+  xlabel={$\frac{\kB T}{\Delta E}$（溫度，以 $\frac{\Delta E}{\kB}$ 為單位）}, ylabel={上層比例 $\frac{N_{\text{上}}}{N}$},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmblue, very thick, domain=0.05:5, samples=150, smooth] {1/(exp(1/x)+1)};
+  \addplot[qmred, thick, dashed, domain=0:5] {0.5};
+  \node[qmred, anchor=south east] at (axis cs:4.9,0.5) {\ding{174} 極限 $\frac{1}{2}$，永遠達不到};
+  \fill[qmgreen!60!black] (axis cs:0.2,0.00669) circle (2pt);
+  \node[qmgreen!60!black, anchor=west] at (axis cs:1.9,0.07) {\ding{172} 低溫：幾乎全在下層};
+  \draw[qmgreen!60!black] (axis cs:0.22,0.0067) -- (axis cs:1.88,0.07);
+  \fill[qmorange] (axis cs:1,0.269) circle (2pt);
+  \node[qmorange, anchor=north west] at (axis cs:1.05,0.26) {\ding{173} $\kB T = \Delta E$：上層 27\%};
+\end{axis}
+\end{tikzpicture}
+\caption{兩能階系統的上層比例隨溫度的變化（式~\eqref{eq:c7-two-level}）。\ding{172} $\kB T \ll \Delta E$ 時上層幾乎是空的；
+\ding{173} 溫度升到 $\kB T \sim \Delta E$ 附近，上層迅速「充滿」；\ding{174} 溫度再高，上層比例也只趨向 $\frac{1}{2}$，\textbf{熱平衡永遠不會令上層比下層多}。}
+\label{fig:c7-two-level}
+\end{figure}
+
+圖~\ref{fig:c7-two-level} 有三個要點：
+\begin{itemize}
+  \item \ding{172} \textbf{低溫凍結}：溫度低於約 $\frac{\Delta E}{5\kB}$，上層比例不到 1\%。
+  \item \ding{173} \textbf{轉折}：$\kB T$ 與 $\Delta E$ 相若時，曲線最陡——這是第 6 章自由度「解凍」的溫度。
+  \item \ding{174} \textbf{上限一半}：溫度再高，兩層也只是「差不多一樣多」。要令上層比下層多（\kw{居量反轉}{population inversion}），必須用非熱的方法「泵」粒子上去——這正是\textbf{雷射}的原理（冊D、冊E）。
+\end{itemize}
+
+\subsection{氫原子：為什麼室溫下的氫不發光}
+
+氫原子的基態（$n = 1$）與第一激發態（$n = 2$）相差 \SI{10.2}{eV}（冊E 第 1 章的玻爾能階；冊E 第 10 章）。第一激發態有 8 個狀態（包括自旋），基態有 2 個，所以 $\frac{g_2}{g_1} = 4$。
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+溫度 & $\kB T$（eV） & $y = \frac{10.2}{\kB T}$ & $\frac{N_2}{N_1} = 4\,\ee^{-y}$ & 例子 \\
+\midrule
+\SI{300}{K} & 0.0259 & 395 & $10^{-171}$ & 室溫的氫氣 \\
+\SI{3000}{K} & 0.259 & 39.5 & $\num{3e-17}$ & 紅矮星表面 \\
+\SI{5800}{K} & 0.500 & 20.4 & $\num{5e-9}$ & 太陽表面 \\
+\SI{10000}{K} & 0.861 & 11.8 & $\num{3e-5}$ & 織女星（A 型星）表面 \\
+\SI{20000}{K} & 1.72 & 5.9 & 0.011 & 很熱的 B 型星 \\
+\bottomrule
+\end{tabular}
+\end{center}
+$10^{-171}$ 是什麼概念？整個可觀測宇宙大約只有 $10^{80}$ 個原子。所以室溫下，\textbf{整個宇宙都找不到一個}因熱運動而處於第一激發態的氫原子。
+一般來說，原子的能階間隔是幾 eV（冊E 第 1 章的玻爾能階），遠大於室溫的 $\kB T$，所以室溫下原子全部在基態，化學物質才會穩定。
+
+到了恆星表面，情況不同。天文學家看恆星光譜中的氫吸收線（巴耳末線，由 $n = 2$ 向上躍遷），它們的強弱直接反映 $n = 2$ 的原子有多少。
+太陽只有十億分之五，所以氫線不強；約 \SI{10000}{K} 的 A 型星最強。溫度再高，氫原子開始被\textbf{電離}（電子被完全踢走），氫線反而變弱。
+這個「溫度 $\to$ 譜線強弱」的關係，正是 20 世紀初天文學家給恆星分類（O、B、A、F、G、K、M）並量出恆星溫度的物理基礎。
+
+\begin{example}[由粒子數之比求能量差]
+在 \SI{300}{K} 的某種晶體中，測得某雜質原子處於較高狀態的數目是較低狀態的 10\%（兩者各只有一個狀態）。(a) 能量差是多少 eV？
+(b) 若冷卻到 \SI{77}{K}，比例變成多少？(c) 要令比例升到 50\%，需要什麼溫度？
+\begin{solution}
+\textbf{(a)} $\ee^{-y} = 0.10$，所以 $y = \ln 10 = 2.30$。$\Delta E = 2.30 \times \SI{0.0259}{eV} \approx \SI{0.060}{eV}$。
+
+\textbf{(b)} \SI{77}{K}：$\kB T = 0.0259 \times \frac{77}{300} = \SI{0.00665}{eV}$，$y = \frac{0.060}{0.00665} = 9.0$，$\ee^{-9.0} \approx \num{1.2e-4}$。
+（更快的算法：$y \propto \frac{1}{T}$，$y' = 2.30 \times \frac{300}{77} = 8.97$。）
+
+\textbf{(c)} 比例 $\ee^{-y} = 0.5$ 需要 $y = \ln 2 = 0.693$。$\kB T = \frac{0.060}{0.693} = \SI{0.087}{eV}$，$T = \frac{0.087}{\num{8.61e-5}} \approx \SI{1000}{K}$。
+\begin{symlist}
+  y & $\frac{\Delta E}{\kB T}$ \\[3pt]
+  \ln & 自然對數，$\ee^{x}$ 的反運算（冊A 第 2 章） \\[3pt]
+  \num{8.61e-5} & 以 eV 表示的 $\kB$（\si{\electronvolt\per\kelvin}）：$\frac{\num{1.38e-23}}{\num{1.602e-19}}$
+\end{symlist}
+冷卻到液態氮溫度，比例由 $\frac{1}{10}$ 降到約 $\frac{1}{8000}$；要升到 $\frac{1}{2}$，溫度要升到約 \SI{1000}{K}。比例與溫度的關係極不對稱——這是指數的特性。
+\end{solution}
+\end{example}
+
+\begin{example}[MRI 的極化]
+MRI 中，氫核（質子）在磁場 $B$ 中兩個方向的能量差是 $\Delta E = hf$，$f = (\SI{42.58}{MHz})\times\frac{B}{\SI{1}{T}}$。
+(a) 求 \SI{1.5}{T}、\SI{310}{K} 時兩個方向的質子數之差佔總數的比例；(b) \SI{1}{mL} 水（\SI{1}{g}）中，「多出來」的順向質子有幾多個？(c) \SI{3.0}{T} 的機器呢？
+\begin{solution}
+\textbf{(a)} $f = 42.58 \times 1.5 = \SI{63.9}{MHz}$，$\Delta E = hf = \num{6.626e-34} \times \num{6.39e7} = \SI{4.23e-26}{J}$。
+$\kB T = \num{1.38e-23} \times 310 = \SI{4.28e-21}{J}$，$y = \num{9.9e-6}$。
+設順向（能量較低）$N_{\uparrow}$、逆向 $N_{\downarrow}$（與圖~\ref{fig:c7-kT-three} 例三相同），$\frac{N_{\downarrow}}{N_{\uparrow}} = \ee^{-y} \approx 1 - y$。差額佔總數的比例：
+\[ \frac{N_{\uparrow} - N_{\downarrow}}{N_{\uparrow} + N_{\downarrow}} = \frac{1 - (1 - y)}{1 + (1 - y)} = \frac{y}{2 - y} \approx \frac{y}{2} \approx \num{4.9e-6} . \]
+\textbf{(b)} \SI{1}{g} 水有 $\frac{1}{18} \times \num{6.022e23} = \num{3.35e22}$ 個分子，每個有 2 個氫核，共 $\num{6.7e22}$ 個質子。
+差額 $\approx \num{6.7e22} \times \num{4.9e-6} \approx \num{3.3e17}$ 個。
+
+\textbf{(c)} $y$ 與 $B$ 成正比，差額比例加倍，約 $\num{9.9e-6}$。
+\begin{symlist}
+  h & 普朗克常數 \SI{6.626e-34}{\joule\second} \\[3pt]
+  f & 質子的共振頻率（\si{Hz}），與磁場成正比 \\[3pt]
+  y & $\frac{\Delta E}{\kB T}$，只有約十萬分之一 \\[3pt]
+  \frac{y}{2} & 小 $y$ 時的極化（差額比例）
+\end{symlist}
+比例只有百萬分之五，但 \SI{1}{mL} 中的差額仍有 $10^{17}$ 個——MRI 就靠這些「多出來」的質子產生訊號。醫院升級到 \SI{3}{T}，正是為了把 $y$（和訊號）加倍。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「$\ee^{-\frac{E}{\kB T}}$ 就是能量為 $E$ 的機率」]
+\textbf{要乘上狀態數。}波茲曼因子給出的是\textbf{每一個}狀態的相對機率。若同一能量有很多狀態，要乘以簡併度 $g$。
+馬克士威分佈就是最好的例子：單看波茲曼因子，$v = 0$ 最常見；乘上狀態數 $4\pi v^2$ 後，最常見的速率變成 $v_{\mathrm p}$（\S\ref{sec:c7-maxwell}）。
+\end{think}
+
+\begin{think}[常見誤解二：「溫度夠高，上層的粒子就會比下層多」]
+\textbf{熱平衡中不會。}對每一個狀態，$\ee^{-\frac{E}{\kB T}}$ 隨能量增加而減少，無論溫度多高。兩層各一個狀態時，上層最多趨向 $\frac{1}{2}$。
+（若上層的簡併度較大，上層的\textbf{總數}可以較多，但每一個狀態仍然較空。）居量反轉只能用非熱的方法造出，這就是雷射需要「泵浦」的原因。
+\end{think}
+
+\begin{think}[常見誤解三：「每個分子的能量都是 $\kB T$」]
+\textbf{不是。}$\kB T$ 是一把「尺」，不是每個分子的能量。分子的能量有一個分佈：有的遠小於 $\kB T$，有的遠大於它（尾巴）。
+平均能量與 $\kB T$ 同數量級（例如每個平方項 $\frac{1}{2}\kB T$，第 6 章），但沒有一個分子被規定「必須」擁有 $\kB T$。
+\end{think}
+
+\begin{physmeaning}[物理意義：統計物理最重要的一條式子]
+\textbf{1. 普遍性。}波茲曼因子不在乎能量是什麼形式：動能、重力位能、化學鍵、電子能階、核自旋……只要在溫度 $T$ 的熱平衡中，$\ee^{-\frac{E}{\kB T}}$ 都成立。
+冊G 會把它發展成\kw{配分函數}{partition function} $Z = \sum \ee^{-\frac{E_i}{\kB T}}$，由此算出所有熱力學量。
+
+\textbf{2. 「凍結」與量子。}能量間隔遠大於 $\kB T$ 的自由度被凍結；這解釋了第 6 章的比熱之謎，也解釋了為什麼原子在室溫下這麼穩定。
+
+\textbf{3. 能量與機會的交換率。}$\kB T$ 告訴我們：每多一個 $\kB T$ 的能量，機會就少 $\ee$ 倍。溫度越高，這個「懲罰」越輕。
+
+\textbf{接近的例子：}氣體分子的速度、大氣的密度（\S\ref{sec:c7-atmos}）、化學反應（\S\ref{sec:c7-arrhenius}）、恆星大氣的激發。
+\textbf{偏離的例子：}雷射的工作物質（居量反轉）；剛被閃光激發、還未平衡的原子；極低溫的量子氣體（冊E 第 11 章的費米與玻色分佈是它的修正）。
+\textbf{科技應用：}MRI、恆星測溫、半導體（載子數）、化學工業的反應溫度設計。
+\end{physmeaning}
+
+\begin{simplebox}
+熱平衡中，一個能量較高的狀態比能量較低的狀態少見，少見的倍數是 $\ee^{\frac{\Delta E}{\kB T}}$。只要把能量差除以 $\kB T$（室溫約 $\frac{1}{40}$ eV），就能估計：
+比值小於 1，兩個狀態差不多一樣多；比值 10，差約兩萬倍；比值 20 以上，高的狀態實際上是空的。如果一個能量有很多個狀態，還要乘上狀態數。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 波茲曼因子 $P \propto \ee^{-\frac{E}{\kB T}}$，式~\eqref{eq:c7-boltzmann}；兩狀態之比 $\ee^{-\frac{\Delta E}{\kB T}}$，式~\eqref{eq:c7-boltzmann-ratio}；有簡併時乘 $\frac{g_2}{g_1}$，式~\eqref{eq:c7-boltzmann-g}。
+  \item 指數的來源：獨立系統的機率相乘，能量相加。
+  \item 判斷方法：$\kB T$ 比值法——$y = 1, 2, 5, 10, 20, 40$ 對應 $0.37$、$0.14$、$0.0067$、$\num{4.5e-5}$、$\num{2e-9}$、$\num{4e-18}$。
+  \item 兩能階：$\frac{N_{\text{上}}}{N} = \frac{1}{\ee^{y} + 1}$，式~\eqref{eq:c7-two-level}，上限 $\frac{1}{2}$。
+  \item 氫原子室溫激發比例 $10^{-171}$；MRI 極化約百萬分之五（\SI{1.5}{T}）。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{等溫大氣：壓強隨高度下降}
+\label{sec:c7-atmos}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節的波茲曼因子 $\ee^{-\frac{E}{\kB T}}$ 對任何形式的能量都成立。最容易「看見」的例子是\textbf{重力位能} $mgh$：
+越高的地方，分子的位能越大，所以分子越少——這就是為什麼高山上空氣稀薄。本節用兩種完全不同的方法推出大氣壓強隨高度的變化：
+一種只用力學（第 4 章的壓強和冊B 的力平衡），另一種只用波茲曼因子。兩者給出同一個答案，這也是波茲曼因子的一個獨立證明。
+\end{bridge}
+
+\subsection{問題：越高越稀薄——怎樣稀薄法？}
+
+行山的人都知道：登上大帽山（\SI{957}{m}），耳朵會「塞」；到了西藏拉薩（\SI{3650}{m}），很多人會高山反應；
+在珠穆朗瑪峰頂（\SI{8849}{m}），氣壓只有海平面的約三分之一，大部分登山者要帶氧氣瓶。
+那麼氣壓怎樣隨高度下降？每升高 \SI{1}{km} 減少同一個\textbf{數量}（直線），還是同一個\textbf{比例}（指數）？
+
+\paragraph{一個簡化的模型。}為了算得出來，假設：\ding{172} 空氣是理想氣體；\ding{173} 整個大氣柱的溫度相同（\kw{等溫大氣}{isothermal atmosphere}）；
+\ding{174} $g$ 不隨高度改變；\ding{175} 空氣靜止（沒有風和對流）。真實大氣並不等溫（對流層中每升高 \SI{1}{km} 約冷 \SI{6.5}{K}，第 8 章），但這個模型已經準到一成左右。
+
+\subsection{推導一：流體靜力平衡}
+
+想像一塊水平的薄空氣層，底面積 $A$，厚度 $\Delta h$，位於高度 $h$（圖~\ref{fig:c7-slab}）。它靜止不動，所以受力平衡（冊B 第 4 章）：
+\begin{itemize}
+  \item 下方空氣向上推：$p(h)\,A$；
+  \item 上方空氣向下壓：$p(h + \Delta h)\,A$；
+  \item 自身重量向下：$mg = \rho A\,\Delta h\,g$（$\rho$ 是空氣密度）。
+\end{itemize}
+這叫\kw{流體靜力平衡}{hydrostatic equilibrium}。平衡條件：$p(h)\,A = p(h + \Delta h)\,A + \rho A\,\Delta h\,g$。兩邊除以 $A$，移項，令 $\Delta p = p(h + \Delta h) - p(h)$：
+\begin{equation}
+  \Delta p = -\rho g\,\Delta h .
+  \label{eq:c7-hydrostatic}
+\end{equation}
+\begin{symlist}
+  \Delta p & 升高 $\Delta h$ 後壓強的改變（\si{Pa}）；負號表示升高則壓強減少 \\[3pt]
+  \rho & 該高度的空氣密度（\si{\kilogram\per\cubic\metre}） \\[3pt]
+  g & 重力加速度 \SI{9.8}{\metre\per\second\squared} \\[3pt]
+  \Delta h & 薄層的厚度（\si{m}）
+\end{symlist}
+這就是冊B 中「液體壓強 $p = \rho gh$」的微小版本。對水來說 $\rho$ 是常數，所以壓強隨深度\textbf{直線}增加。
+但空氣可以被壓縮：\textbf{壓強越大，密度越大}。由第 4 章的 $\rho = \frac{pM}{RT}$，代入式~\eqref{eq:c7-hydrostatic}：
+\begin{equation}
+  \frac{\Delta p}{\Delta h} = -\frac{Mg}{RT}\,p = -\frac{p}{H}, \qquad H = \frac{RT}{Mg} .
+  \label{eq:c7-dpdh}
+\end{equation}
+\begin{symlist}
+  \frac{\Delta p}{\Delta h} & 每升高一米，壓強改變多少（\si{\pascal\per\metre}）；$\Delta h \to 0$ 時就是導數 $\dv{p}{h}$ \\[3pt]
+  M & 空氣的莫耳質量 \SI{0.029}{\kilogram\per\mole} \\[3pt]
+  R & 氣體常數 \SI{8.314}{\joule\per\mole\per\kelvin} \\[3pt]
+  H & \kw{標高}{scale height}（\si{m}）：一個由 $T$、$M$、$g$ 組成的長度
+\end{symlist}
+關鍵在這裡：\textbf{壓強下降的速度與壓強本身成正比}。壓強大的地方（低處）下降得快，壓強小的地方（高處）下降得慢。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  % left: slab
+  \begin{scope}
+  \fill[qmblue!8] (0,0) rectangle (4,4.5);
+  \foreach \y/\n in {0.3/14, 0.9/12, 1.5/10, 2.1/8, 2.7/6, 3.3/5, 3.9/4} {
+    \foreach \i in {1,...,\n} {
+      \pgfmathsetmacro{\xx}{0.15+3.7*\i/(\n+1)}
+      \pgfmathsetmacro{\yy}{\y+0.05*mod(\i,3)}
+      \fill[qmblue!55] (\xx,\yy) circle (0.035);
+    }
+  }
+  \draw[thick, fill=qmorange!20, opacity=0.9] (0.6,1.8) rectangle (3.4,2.4);
+  \node[font=\scriptsize] at (2.0,2.1) {薄層：$\rho A\,\Delta h$};
+  \draw[->, very thick, qmred] (2.0,1.25) -- (2.0,1.75) node[pos=0, below, font=\scriptsize, fill=qmblue!8, inner sep=1pt] {$p(h)\,A$};
+  \draw[->, very thick, qmred] (2.0,3.05) -- (2.0,2.45) node[pos=0, above, font=\scriptsize] {$p(h + \Delta h)\,A$};
+  \draw[->, very thick, qmgreen!60!black] (3.0,2.1) -- (3.0,1.5) node[below, font=\scriptsize, fill=qmblue!8, inner sep=1pt] {$mg$};
+  \draw[<->] (3.7,1.8) -- (3.7,2.4) node[midway, right, font=\scriptsize] {$\Delta h$};
+  \draw[->] (-0.3,0) -- (-0.3,4.6) node[above] {$h$};
+  \node[font=\small\bfseries] at (2,-0.45) {(a) 一塊薄空氣層的受力};
+  \end{scope}
+  % right: molecules picture
+  \begin{scope}[xshift=7.4cm]
+  \draw[->] (0,0) -- (0,4.6) node[above] {$h$};
+  \draw[->] (0,0) -- (5.0,0) node[right] {分子數密度 $n_V$};
+  \draw[qmpurple, very thick, domain=0:4.4, samples=50, smooth] plot ({4.4*exp(-\x/1.6)}, \x);
+  \draw[dashed, qmgray] (0,1.6) -- ({4.4*exp(-1)},1.6);
+  \node[anchor=east, font=\scriptsize] at (0,1.6) {$H$};
+  \draw[dashed, qmgray] ({4.4*exp(-1)},0) -- ({4.4*exp(-1)},1.6);
+  \node[anchor=north, font=\scriptsize, yshift=-2pt] at ({4.4*exp(-1)},0) {$\frac{n_0}{\ee}$};
+  \node[anchor=north, font=\scriptsize, yshift=-2pt] at (4.4,0) {$n_0$};
+  \node[qmpurple, anchor=west, align=left, font=\scriptsize] at (1.7,2.9) {$n_V \propto \ee^{-\frac{mgh}{\kB T}}$\\ 每升高 $H$，減少到 $\frac{1}{\ee}$};
+  \node[font=\small\bfseries] at (2.4,-0.8) {(b) 數密度隨高度指數下降};
+  \end{scope}
+\end{tikzpicture}
+\caption{兩種看等溫大氣的方法。(a) 力學：薄層的重量由上下壓強差承托；下層空氣被上面所有空氣壓着，所以較密（圖中點較密）。
+(b) 統計：高度 $h$ 的分子多了位能 $mgh$，按波茲曼因子，它們的數目按 $\ee^{-\frac{mgh}{\kB T}}$ 減少。每升高一個標高 $H$，數密度減少到 $\frac{1}{\ee} \approx 37\%$。}
+\label{fig:c7-slab}
+\end{figure}
+
+\begin{mathnote}[數學小提醒（六）：「變化率與自己成正比」$\Rightarrow$ 指數（冊A 第 12 章）]
+\textbf{1. 方程。}式~\eqref{eq:c7-dpdh} 在 $\Delta h \to 0$ 時是一條\kw{微分方程}{differential equation}：
+\[ \dv{p}{h} = -\frac{p}{H} . \]
+它的意思是：「每升高一小段，壓強減少的\textbf{比例}都一樣」——就像每年按固定百分比貶值的汽車、每小時按固定比例冷卻的咖啡（第 3 章牛頓冷卻定律）、每個半衰期減半的放射性物質。
+
+\textbf{2. 一步一步走。}不用解方程，也可以直接「走」出答案。取 $H = \SI{8}{km}$，每步升 \SI{1}{km}，每步壓強乘以 $\left(1 - \frac{1}{8}\right) = 0.875$：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+高度（km） & 0 & 1 & 2 & 4 & 6 & 8 & 10 \\
+\midrule
+逐步相乘 $0.875^n$ & 1.000 & 0.875 & 0.766 & 0.586 & 0.449 & 0.344 & 0.263 \\
+$\ee^{-\frac{h}{H}}$ & 1.000 & 0.882 & 0.779 & 0.607 & 0.472 & 0.368 & 0.287 \\
+\bottomrule
+\end{tabular}
+\end{center}
+步子越小越準：每步 \SI{0.5}{km} 走到 \SI{8}{km} 得 0.356，每步 \SI{0.1}{km} 得 0.366，趨向 $\ee^{-1} = 0.368$。
+
+\textbf{3. 解。}步子無限小的極限就是指數函數（冊A 第 12 章：$\ee^{kx}$ 的導數是 $k\,\ee^{kx}$，所以 $p_0\ee^{-\frac{h}{H}}$ 的導數是 $-\frac{1}{H}p_0\ee^{-\frac{h}{H}} = -\frac{p}{H}$，滿足方程）：
+\[ p(h) = p_0\,\ee^{-\frac{h}{H}} , \]
+其中 $p_0$ 是 $h = 0$（海平面）的壓強。
+\end{mathnote}
+
+\subsection{推導二：波茲曼因子}
+
+現在忘記力和壓強，只用 \S\ref{sec:c7-boltzmann}。一個分子在高度 $h$ 比在海平面多了重力位能 $mgh$（冊B 第 6 章）。
+在溫度 $T$ 的熱平衡中，按波茲曼因子，在高度 $h$ 找到一個分子的機會，與在海平面相比是 $\ee^{-\frac{mgh}{\kB T}}$。所以數密度
+\[ n_V(h) = n_{V0}\,\ee^{-\frac{mgh}{\kB T}} . \]
+\begin{symlist}
+  n_V(h) & 高度 $h$ 處的分子數密度（\si{\per\cubic\metre}） \\[3pt]
+  n_{V0} & 海平面的數密度 \\[3pt]
+  mgh & 分子比在海平面多出的重力位能（\si{J}）；指數中是它除以 $\kB T$
+\end{symlist}
+（分子的\textbf{速度}分佈在每個高度都是同一個馬克士威分佈，因為溫度相同；只有「在哪個高度」這部分由位能決定。）
+由 $p = n_V\kB T$（第 4 章，$T$ 處處相同），壓強也按同樣的比例下降：
+\[ p(h) = p_0\,\ee^{-\frac{mgh}{\kB T}} . \]
+比較兩個推導：推導一的 $H = \frac{RT}{Mg}$，推導二的 $H = \frac{\kB T}{mg}$。因為 $\kB = \frac{R}{\NA}$、$m = \frac{M}{\NA}$，相除時 $\NA$ 抵消，$\frac{\kB}{m} = \frac{R}{M}$，\textbf{兩者完全相同}。
+
+\begin{keyidea}[等溫大氣的氣壓公式]
+\begin{equation}
+  p(h) = p_0\,\ee^{-\frac{h}{H}}, \qquad H = \frac{\kB T}{mg} = \frac{RT}{Mg} .
+  \label{eq:c7-barometric}
+\end{equation}
+\begin{symlist}
+  p(h) & 高度 $h$ 處的壓強（\si{Pa}）；數密度 $n_V$、密度 $\rho$ 也按同一因子下降 \\[3pt]
+  p_0 & 海平面（$h = 0$）的壓強，約 \SI{1.013e5}{Pa} \\[3pt]
+  h & 離海平面的高度（\si{m}） \\[3pt]
+  H & 標高（\si{m}）：每升高 $H$，壓強乘以 $\frac{1}{\ee} = 0.368$ \\[3pt]
+  \frac{h}{H} & $= \frac{mgh}{\kB T}$：分子的重力位能是 $\kB T$ 的幾倍——正是 $\kB T$ 比值法中的 $y$ \\[3pt]
+  m,\ M & 一個分子的質量（\si{kg}）、莫耳質量（\si{\kilogram\per\mole}）
+\end{symlist}
+兩種推導——一種用力平衡，一種用波茲曼因子——得到同一條公式。
+\end{keyidea}
+
+這個一致性很有意義：推導一只用了牛頓力學和理想氣體定律，完全沒有提到機率；推導二只用了波茲曼因子。
+兩者相同，說明波茲曼因子與力學是相容的——我們可以把這個結果反過來看作波茲曼因子的一個\textbf{證明}（至少對重力位能而言）。
+
+\conceptcard{標高}{scale height}
+{等溫大氣中，壓強（和密度）減少到 $\frac{1}{\ee}$ 所需升高的距離 $H = \frac{\kB T}{mg}$；此時分子的重力位能等於 $\kB T$。}
+{地球空氣約 \SI{8}{km}；氫氣約 \SI{120}{km}；佩蘭的膠體顆粒只有十幾微米。}
+{高度計、高山醫學、行星大氣比較、超速離心機分離蛋白質。}
+{\textbf{疊被}：一疊棉被越下面被壓得越扁、越密；「標高」就是每往上多少層，被子的鬆軟程度才明顯改變。}
+
+\subsection{標高：約 \SI{8}{km}}
+
+代入數字（$T = \SI{273}{K}$，大約是對流層的平均溫度）：
+\[ H = \frac{RT}{Mg} = \frac{8.314 \times 273}{0.029 \times 9.8}\ \si{m} \approx \SI{7990}{m} \approx \SI{8.0}{km} . \]
+\begin{symlist}
+  T & 取 \SI{273}{K}，大約是對流層的平均溫度 \\[3pt]
+  M & 空氣的莫耳質量 \SI{0.029}{\kilogram\per\mole}（一定要用 kg） \\[3pt]
+  H & 標高（\si{m}）
+\end{symlist}
+若用地面溫度 \SI{288}{K}，$H \approx \SI{8.4}{km}$。本書取 $H \approx \SI{8}{km}$。幾個有用的推論：
+\begin{itemize}
+  \item 每升高 \SI{8}{km}，壓強乘以 0.37；升高 $H\ln 2 \approx \SI{5.5}{km}$，壓強\textbf{減半}。大氣的一半質量在 \SI{5.5}{km} 以下。
+  \item 地面附近（$h \ll H$）：$\ee^{-\frac{h}{H}} \approx 1 - \frac{h}{H}$，壓強幾乎直線下降，每升高 \SI{1}{m} 約減少 $\rho g \approx 1.20 \times 9.8 \approx \SI{12}{Pa}$。
+        手機和手錶的氣壓式高度計就是用這個關係，把氣壓的微小變化換成高度（每 \SI{1}{hPa} 約 \SI{8}{m}）。
+  \item 大氣沒有「頂」：指數函數永遠不會變成零。一般把 \SI{100}{km}（卡門線）當作太空的開始，按模型那裏的壓強只有海平面的百萬分之幾（實測約千萬分之三：真實大氣在 50 至 \SI{90}{km} 之間比模型冷得多，壓強下降得更快）。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=7.4cm, axis lines=left,
+  xmin=0, xmax=12.5, ymin=0, ymax=1.08, xtick={0,2,4,6,8,10,12}, ytick={0,0.2,0.4,0.6,0.8,1.0},
+  xlabel={高度 $h$（km）}, ylabel={$\frac{p}{p_0}$},
+  ylabel style={rotate=-90},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmblue, very thick, domain=0:12.5, samples=100, smooth] {exp(-x/8)};
+  \addplot[qmgray, thick, dashed, domain=0:8] {1-x/8};
+  \node[qmgray, anchor=west, font=\scriptsize] at (axis cs:8.1,0.03) {$\leftarrow$ 直線近似（只在低處準）};
+  \fill[qmred] (axis cs:0.957,0.887) circle (2pt);
+  \node[qmred, anchor=south west, font=\scriptsize] at (axis cs:1.0,0.90) {大帽山 0.89};
+  \fill[qmred] (axis cs:3.65,0.634) circle (2pt);
+  \node[qmred, anchor=south west, font=\scriptsize] at (axis cs:3.7,0.65) {拉薩 0.63};
+  \fill[qmred] (axis cs:5.895,0.479) circle (2pt);
+  \node[qmred, anchor=south west, font=\scriptsize] at (axis cs:5.95,0.50) {吉力馬札羅山 0.48};
+  \fill[qmred] (axis cs:8.849,0.331) circle (2pt);
+  \node[qmred, anchor=south west, font=\scriptsize] at (axis cs:8.9,0.35) {珠峰 0.33};
+  \fill[qmred] (axis cs:11,0.253) circle (2pt);
+  \node[qmred, anchor=north, font=\scriptsize, align=center] at (axis cs:11,0.22) {客機巡航\\ 0.25};
+  \addplot[qmorange, thick, densely dotted] coordinates {(2.4,0) (2.4,0.741)};
+  \node[qmorange, anchor=west, font=\scriptsize, align=left] at (axis cs:2.5,0.12) {客艙加壓至\\ 約 \SI{2.4}{km} 的氣壓（0.74）};
+\end{axis}
+\end{tikzpicture}
+\caption{等溫大氣模型（$H = \SI{8.0}{km}$）的壓強隨高度變化，紅點是一些地方的預測值（以海平面為 1）。
+灰色虛線是直線近似 $1 - \frac{h}{H}$，只在低處準確。珠峰頂的預測 0.33（約 \SI{33.5}{kPa}）與 1981 年實測的約 \SI{33.7}{kPa}（\SI{253}{mmHg}）非常接近。}
+\label{fig:c7-barometric}
+\end{figure}
+
+\subsection{不同氣體的標高}
+
+$H = \frac{RT}{Mg}$ 與莫耳質量成反比。若大氣完全靜止，每種氣體會按自己的標高分佈（道耳頓分壓定律，第 4 章）：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+氣體（\SI{288}{K}） & CO$_2$ & Ar & O$_2$ & N$_2$ & He & H$_2$ \\
+\midrule
+$M$（\si{\gram\per\mole}） & 44 & 40 & 32 & 28 & 4 & 2 \\
+標高 $H$（km） & 5.6 & 6.1 & 7.6 & 8.7 & 61 & 121 \\
+\bottomrule
+\end{tabular}
+\end{center}
+這樣，越高處的空氣中重氣體越少、輕氣體越多。但實際上，在約 \SI{100}{km} 以下，風和對流不斷把空氣攪勻，成分幾乎不變（叫\kw{均質層}{homosphere}）；
+只有在 \SI{100}{km} 以上，碰撞稀少、攪拌減弱，各種氣體才按自己的標高分開（\kw{非均質層}{heterosphere}）。所以最高層的大氣以氦和氫為主——正是 \S\ref{sec:c7-tail} 中會逃逸的那些氣體。
+
+\subsection{沉降與佩蘭實驗}
+
+式~\eqref{eq:c7-barometric} 不只適用於分子，也適用於任何在液體中做布朗運動（第 5 章 \S5.8）的小顆粒。
+把一些微小的球形顆粒（半徑約 \SI{1}{\micro\metre} 以下）放在水中，它們一方面受重力下沉，一方面被水分子撞得亂跳。平衡時（\kw{沉降平衡}{sedimentation equilibrium}），顆粒的數密度也按指數隨高度下降：
+\begin{equation}
+  n(h) = n_0\,\ee^{-\frac{m_{\text{eff}}gh}{\kB T}}, \qquad m_{\text{eff}} = (\rho_{\text{粒}} - \rho_{\text{水}})\,V .
+  \label{eq:c7-perrin}
+\end{equation}
+\begin{symlist}
+  n(h) & 高度 $h$ 處顆粒的數密度（\si{\per\cubic\metre}） \\[3pt]
+  m_{\text{eff}} & \kw{有效質量}{effective mass}（\si{kg}）：扣除浮力後（冊B 阿基米德原理），顆粒在水中「感覺到」的重量除以 $g$ \\[3pt]
+  \rho_{\text{粒}},\ \rho_{\text{水}} & 顆粒和水的密度（\si{\kilogram\per\cubic\metre}） \\[3pt]
+  V & 一粒顆粒的體積（\si{\cubic\metre}） \\[3pt]
+  \kB T & 水的溫度對應的熱能尺度
+\end{symlist}
+顆粒比分子重得多（$m_{\text{eff}}$ 約 $10^{-17}$ kg，氮分子才 $10^{-26}$ kg），所以標高只有幾微米至幾十微米——正好可以在顯微鏡下一層一層地數。
+
+\begin{history}[歷史小故事：佩蘭數顆粒，證明原子存在]
+1908 至 1909 年，法國物理學家佩蘭（Jean Perrin）用藤黃（一種樹脂）製成大小均勻的小球，懸浮在水中，在顯微鏡下數出不同高度的顆粒數。
+他發現數目確實按指數隨高度下降。由量得的標高 $H$、顆粒的有效質量和溫度，用 $H = \frac{\kB T}{m_{\text{eff}}g}$ 反算出 $\kB$，再由 $\NA = \frac{R}{\kB}$ 得到亞佛加厥常數，
+約 $\num{7e23}$，與今天的 $\num{6.022e23}$ 相差不到兩成，並且與其他完全獨立的方法（布朗運動的擴散、黑體輻射、電子電荷）得到的值一致。
+在此之前，不少著名科學家（例如奧斯特瓦爾德、馬赫）仍懷疑原子是否真實存在；佩蘭的實驗令絕大多數人信服。他在 1926 年獲諾貝爾物理學獎。
+\end{history}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \draw[thick] (0,0) rectangle (3.2,5.0);
+  \fill[qmteal!8] (0,0) rectangle (3.2,5.0);
+  \foreach \lev/\n in {0.5/16, 1.7/8, 2.9/4, 4.1/2} {
+    \draw[qmgray, dashed] (0,\lev-0.35) -- (3.2,\lev-0.35);
+    \foreach \i in {1,...,\n} {
+      \pgfmathsetmacro{\xx}{0.2+2.8*\i/(\n+1)}
+      \pgfmathsetmacro{\yy}{\lev+0.18*sin(97*\i)}
+      \fill[qmorange] (\xx,\yy) circle (0.07);
+    }
+  }
+  \node[anchor=west] at (3.35,0.5) {100};
+  \node[anchor=west] at (3.35,1.7) {50};
+  \node[anchor=west] at (3.35,2.9) {25};
+  \node[anchor=west] at (3.35,4.1) {12};
+  \node[anchor=south, align=center] at (4.0,4.6) {顆粒數\\（相對）};
+  \draw[<->] (-0.35,0.5) -- (-0.35,1.7) node[midway, left, font=\scriptsize] {$H\ln 2$};
+  \node[anchor=north, font=\scriptsize] at (1.6,-0.1) {顯微鏡逐層對焦};
+  \begin{scope}[xshift=7.2cm]
+  \draw[->] (0,0) -- (0,5.0) node[above] {$h$};
+  \draw[->] (0,0) -- (4.4,0) node[right] {$n$};
+  \draw[qmorange, very thick, domain=0:4.7, samples=40, smooth] plot ({4.0*exp(-\x*0.5776)}, \x);
+  \foreach \h/\nn in {0.5/1.0, 1.7/0.5, 2.9/0.25, 4.1/0.125} { \fill[qmblue] ({4.0*exp(-(\h-0.5)*0.5776)},\h-0.5) circle (2pt); }
+  \node[anchor=west, align=left, font=\scriptsize] at (1.6,3.3) {每升高同一段距離\\ 數目減半 $\Rightarrow$ 指數};
+  \end{scope}
+\end{tikzpicture}
+\caption{佩蘭沉降實驗的原理（示意，數字為說明用）。左：顯微鏡對焦在不同高度的水層，數出視野中的顆粒；每升高一段固定距離，數目約減半。
+右：顆粒數隨高度的指數下降，與等溫大氣完全相同，只是標高由千米縮小到微米。}
+\label{fig:c7-perrin}
+\end{figure}
+
+\begin{example}[珠峰頂的氣壓與氧氣]
+用等溫大氣模型（$H = \SI{8.0}{km}$）求 (a) 珠峰頂（\SI{8849}{m}）的氣壓；(b) 那裏氧氣的分壓（氧佔空氣 21\%），與海平面比較；(c) 客機在 \SI{11}{km} 巡航時機外的氣壓，以及客艙加壓到相當於 \SI{2400}{m} 高度時的氣壓。
+\begin{solution}
+\textbf{(a)} $\frac{h}{H} = \frac{8849}{8000} = 1.106$，$\ee^{-1.106} = 0.331$：$p = 0.331 \times \SI{101.3}{kPa} \approx \SI{33.5}{kPa}$，約海平面的三分之一。
+
+\textbf{(b)} 海平面氧分壓 $0.21 \times 101.3 \approx \SI{21.3}{kPa}$；珠峰頂 $0.21 \times 33.5 \approx \SI{7.0}{kPa}$。每一口氣吸入的氧分子只有海平面的三分之一。
+
+\textbf{(c)} \SI{11}{km}：$\ee^{-1.375} = 0.253$，$p \approx \SI{25.6}{kPa}$。客艙：$\ee^{-0.30} = 0.741$，$p \approx \SI{75}{kPa}$。
+\begin{symlist}
+  \frac{h}{H} & 高度是標高的幾倍 \\[3pt]
+  p_0 & 海平面氣壓 \SI{101.3}{kPa} \\[3pt]
+  0.21 & 氧的莫耳分數（第 4 章道耳頓分壓定律）
+\end{symlist}
+實測的珠峰頂氣壓約 \SI{33.7}{kPa}，模型非常準。\SI{11}{km} 的實際氣壓約 \SI{22.6}{kPa}，模型高估約一成——因為那裏的氣溫約 \SI{-56}{\degreeCelsius}，比 \SI{273}{K} 冷得多，標高較小。
+客艙不加壓到海平面，是為了減輕機身內外的壓差（機身要承受 $75 - 25 = \SI{50}{kPa}$ 的壓差，每平方米約 5 噸力）。
+\end{solution}
+\end{example}
+
+\begin{example}[像佩蘭那樣量亞佛加厥常數]
+一組半徑 $r = \SI{0.30}{\micro\metre}$ 的小球懸浮在 \SI{20}{\degreeCelsius} 的水中，小球比水的密度大 $\Delta\rho = \SI{200}{\kilogram\per\cubic\metre}$。
+在顯微鏡下發現，每升高 \SI{12.6}{\micro\metre}，顆粒數減半。（本題數字為示意，不是佩蘭的實際數據。）(a) 求有效質量；(b) 求標高；(c) 由此求 $\kB$ 和 $\NA$（取 $R = \SI{8.314}{\joule\per\mole\per\kelvin}$）。
+\begin{solution}
+\textbf{(a)} $V = \frac{4}{3}\pi r^3 = \frac{4}{3}\pi(\num{0.30e-6})^3 = \SI{1.13e-19}{\cubic\metre}$，$m_{\text{eff}} = \Delta\rho\,V = 200 \times \num{1.13e-19} = \SI{2.26e-17}{kg}$。
+
+\textbf{(b)} 減半距離 $= H\ln 2$，所以 $H = \frac{12.6}{0.693} \approx \SI{18.2}{\micro\metre}$。
+
+\textbf{(c)} 由 $H = \frac{\kB T}{m_{\text{eff}}g}$：
+\begin{gather*}
+  \kB = \frac{m_{\text{eff}}gH}{T} = \frac{\num{2.26e-17} \times 9.8 \times \num{18.2e-6}}{293}\ \si{\joule\per\kelvin} \approx \SI{1.38e-23}{\joule\per\kelvin}, \\
+  \NA = \frac{R}{\kB} = \frac{8.314}{\num{1.38e-23}} \approx \SI{6.0e23}{\per\mole} .
+\end{gather*}
+\begin{symlist}
+  m_{\text{eff}} & 扣除浮力的有效質量（\si{kg}） \\[3pt]
+  H\ln 2 & 減半高度：$\ee^{-\frac{h}{H}} = \frac{1}{2}$ 時 $h = H\ln 2$ \\[3pt]
+  T & 水溫 \SI{293}{K}
+\end{symlist}
+這個方法的妙處是：小球大得可以在顯微鏡下看見、可以量出半徑和密度，卻又小得足以做布朗運動，
+所以它把「看不見的分子」和「看得見的顆粒」接上了——量出 $H$，就「數」出了一莫耳有幾多個分子。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「大氣到某個高度就沒有了」]
+\textbf{沒有明確的頂。}壓強按指數下降，永遠不會剛好是零；每升高 \SI{5.5}{km} 減半，到 \SI{100}{km} 只剩約千萬分之三，但仍然有空氣。
+國際太空站在約 \SI{400}{km} 高處，仍然受到極稀薄大氣的阻力，要定期開動引擎「升軌」。
+\end{think}
+
+\begin{think}[常見誤解二：「重的氣體會沉到最底，輕的浮到最頂」]
+\textbf{不會完全分層。}波茲曼因子說每種氣體都遍佈各個高度，只是重的標高較小（CO$_2$ 約 \SI{5.6}{km}、N$_2$ 約 \SI{8.7}{km}）。
+熱運動永遠在和重力「拔河」：若只有重力，所有分子會落到地面；若沒有重力，分子會均勻分佈。等溫大氣是兩者平衡的結果。而且在 \SI{100}{km} 以下，風還會把各種氣體攪勻。
+\end{think}
+
+\begin{think}[常見誤解三：「每升高 \SI{1}{km}，氣壓減少同一個數量」]
+\textbf{只在低處近似成立。}壓強減少的\textbf{比例}固定（每 \SI{1}{km} 約減少 12\%），減少的\textbf{數量}卻越來越小：由海平面升 \SI{1}{km} 減少約 \SI{12}{kPa}，由 \SI{10}{km} 升到 \SI{11}{km} 只減少約 \SI{3}{kPa}。
+原因是空氣可以被壓縮，下層被上面的空氣壓得較密。水不可壓縮，所以水中壓強才是嚴格的直線。
+\end{think}
+
+\begin{physmeaning}[物理意義：熱運動與重力的拔河]
+\textbf{1. 能量與熵的競爭（預告第 10 章）。}重力「希望」分子都在低處（位能低）；熱運動「希望」分子到處都是（方法數多）。
+$\frac{mgh}{\kB T}$ 告訴我們誰佔上風：對分子，$mgH = \kB T$ 在 \SI{8}{km} 處才打成平手；對佩蘭的顆粒，只在幾十微米處；對一粒沙，位能遠大於 $\kB T$，所以沙全部沉底，不會「懸浮」。
+
+\textbf{2. 兩條路，同一答案。}力平衡和波茲曼因子得到同一條公式——這是統計物理與力學一致的又一個例子（前一個是 \S\ref{sec:c7-speeds} 的 $\vrms$）。
+
+\textbf{接近理想的例子：}平流層的一部分（溫度變化較小）；溶液中的膠體顆粒。
+\textbf{偏離的例子：}對流層（溫度隨高度下降，第 8 章）；有風和對流的大氣；很深的海洋（水幾乎不可壓縮）。
+\textbf{科技應用：}飛機和手錶的氣壓式高度計；高山醫學（缺氧）；超速離心機（把 $g$ 換成極大的離心加速度，令蛋白質或病毒按質量分層）；鈾濃縮用的氣體離心機。
+\end{physmeaning}
+
+\begin{simplebox}
+越高的地方，分子的重力位能越大，按波茲曼因子就越少。結果是：每升高約 \SI{8}{km}，氣壓就減少到約三分之一；每升高約 \SI{5.5}{km}，氣壓減半。
+用「空氣層的力平衡」和用「波茲曼因子」兩種方法得到同一條公式。同樣的道理也適用於水中的微粒——佩蘭就是這樣數出了亞佛加厥常數。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 流體靜力平衡：$\Delta p = -\rho g\,\Delta h$，式~\eqref{eq:c7-hydrostatic}；氣體可壓縮 $\Rightarrow$ $\dv{p}{h} = -\frac{p}{H}$，式~\eqref{eq:c7-dpdh}。
+  \item 等溫大氣：$p = p_0\,\ee^{-\frac{h}{H}}$，$H = \frac{\kB T}{mg} = \frac{RT}{Mg} \approx \SI{8}{km}$，式~\eqref{eq:c7-barometric}；減半高度約 \SI{5.5}{km}。
+  \item 兩種推導（力學、波茲曼因子）結果一致。
+  \item 輕氣體標高大；\SI{100}{km} 以下風把空氣攪勻。
+  \item 沉降：$m_{\text{eff}} = \Delta\rho\,V$，式~\eqref{eq:c7-perrin}；佩蘭由此量出 $\NA$，證明原子存在。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{活化能與反應速率：阿瑞尼斯方程}
+\label{sec:c7-arrhenius}
+% ------------------------------------------------------------
+
+\begin{bridge}
+\S\ref{sec:c7-tail} 發現：門檻越高，尾巴對溫度越敏感；\S\ref{sec:c7-boltzmann} 把這個想法寫成 $\ee^{-\frac{\Delta E}{\kB T}}$。
+本節把兩者用在化學反應上：分子要越過一座「能量山」才能反應，而能越過的分子正是分佈尾巴中的那一小撮。
+結果是一條化學家天天用的公式——阿瑞尼斯方程，它解釋了煮食、雪櫃保鮮、蟋蟀鳴叫，也令我們看到太陽發光需要量子力學。
+\end{bridge}
+
+\subsection{問題：為什麼反應速率對溫度那麼敏感？}
+
+夏天的牛奶放在桌上半天就變酸，放在雪櫃（冰箱）裏卻可以放好幾天；化學課上常聽到「溫度升高 \SI{10}{\degreeCelsius}，反應速率大約加倍」。
+但溫度升高 \SI{10}{\degreeCelsius}（例如 \SI{298}{K} 到 \SI{308}{K}），絕對溫度只升了 3.4\%，分子的平均速率只快了 1.7\%，碰撞次數也只多了 1.7\%。
+為什麼反應速率卻增加了 100\%？
+
+\textbf{古典的直覺}（「分子撞得越多，反應越快」）顯然不夠：它只能解釋幾個百分點的增加。答案必定藏在分佈的尾巴裏。
+
+\subsection{活化能：要越過的能量山}
+
+大多數化學反應，反應物要先「變形」到一個能量較高的中間狀態（化學鍵拉長、半斷半連），才能重新組合成生成物；這個山頂狀態叫\kw{過渡狀態}{transition state}。
+從反應物到這個狀態要爬的能量叫\kw{活化能}{activation energy} $E_{\mathrm a}$（圖~\ref{fig:c7-barrier}）。只有碰撞時能量超過 $E_{\mathrm a}$ 的分子對，才能「翻過山頭」發生反應；
+其餘的碰撞只是彈開。
+\begin{itemize}
+  \item 典型的 $E_{\mathrm a}$ 是 \SI{0.3}{eV} 至 \SI{1}{eV}（每莫耳 30 至 \SI{100}{kJ}），即室溫 $\kB T$ 的十幾至幾十倍；
+  \item 所以能量夠的碰撞只佔極小比例，按波茲曼因子約為 $\ee^{-\frac{E_{\mathrm a}}{\kB T}}$；
+  \item 溫度稍升，這個比例就大幅增加（與 \S\ref{sec:c7-tail} 的尾巴完全一樣）。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  % left: energy landscape
+  \begin{scope}
+  \draw[->] (0,0) -- (0,4.6) node[above] {能量};
+  \draw[->] (0,0) -- (6.4,0) node[below left] {反應進程};
+  \draw[qmblue, very thick] (0.3,1.4) .. controls (1.4,1.4) and (2.2,3.9) .. (3.0,3.9) .. controls (3.8,3.9) and (4.5,0.8) .. (6.0,0.8);
+  \draw[dashed, qmgray] (0.3,1.4) -- (3.0,1.4);
+  \draw[dashed, qmgray] (3.0,3.9) -- (0.2,3.9);
+  \draw[<->, qmred, thick] (0.6,1.4) -- (0.6,3.9) node[midway, right, font=\small] {$E_{\mathrm a}$};
+  \node[anchor=north, align=center, font=\scriptsize] at (1.0,1.3) {反應物};
+  \node[anchor=north, align=center, font=\scriptsize] at (5.5,0.75) {生成物};
+  \node[anchor=south, font=\scriptsize] at (3.0,3.95) {過渡狀態（山頂）};
+  \fill[qmorange] (1.6,1.75) circle (0.12);
+  \draw[->, qmorange, thick] (1.75,1.95) -- (2.3,2.8);
+  \node[font=\small\bfseries] at (3.2,-0.6) {(a) 能量山};
+  \end{scope}
+  % right: energy distribution tail at two T
+  \begin{scope}[xshift=8.0cm]
+  \begin{axis}[width=7.2cm, height=5.4cm, axis lines=left, at={(0,0)},
+    xmin=0, xmax=8, ymin=0, ymax=0.5, xtick={0,2,4,6,8}, ytick=\empty,
+    xlabel={碰撞能量 $E$（以 $\kB T_1$ 為單位）}, ylabel={分子數}, clip=false]
+    \addplot[qmblue!30, fill=qmblue!30, domain=5:8, samples=40] {2*sqrt(x/pi)*exp(-x)} \closedcycle;
+    \addplot[qmred!25, fill=qmred!25, domain=5:8, samples=40] {2*sqrt(x/1.2/pi)*exp(-x/1.2)/1.2} \closedcycle;
+    \addplot[qmblue!30, fill=qmblue!30, domain=5:8, samples=40] {2*sqrt(x/pi)*exp(-x)} \closedcycle;
+    \addplot[qmblue, very thick, domain=0:8, samples=100, smooth] {2*sqrt(x/pi)*exp(-x)};
+    \addplot[qmred, very thick, dashed, domain=0:8, samples=100, smooth] {2*sqrt(x/1.2/pi)*exp(-x/1.2)/1.2};
+    \addplot[black, thick] coordinates {(5,0) (5,0.42)};
+    \node[anchor=south, font=\scriptsize] at (axis cs:5,0.42) {$E_{\mathrm a}$};
+    \node[qmblue, anchor=west, font=\scriptsize] at (axis cs:1.6,0.40) {$T_1$};
+    \node[qmred, anchor=west, font=\scriptsize] at (axis cs:2.6,0.30) {$T_2 = 1.2\,T_1$};
+    \node[anchor=west, font=\scriptsize, align=left] at (axis cs:5.3,0.18) {塗色：能量\\ 超過 $E_{\mathrm a}$ 的\\ 分子（紅比藍\\ 多約一倍）};
+  \end{axis}
+  \node[font=\small\bfseries] at (2.9,-1.75) {(b) 能量分佈的尾巴};
+  \end{scope}
+\end{tikzpicture}
+\caption{(a) 反應物要先爬過高 $E_{\mathrm a}$ 的「能量山」才能變成生成物（生成物的能量可以比反應物低，多出的能量以熱放出）。
+(b) 分子碰撞能量的分佈在兩個溫度的樣子：溫度升高 20\%，曲線只略為變闊，但能量超過 $E_{\mathrm a}$ 的尾巴（塗色）卻大了約一倍。}
+\label{fig:c7-barrier}
+\end{figure}
+
+\conceptcard{活化能}{activation energy}
+{反應物要先爬過的能量山的高度 $E_{\mathrm a}$；只有能量超過它的碰撞才能反應，比例約 $\ee^{-\frac{E_{\mathrm a}}{\kB T}}$。}
+{許多反應約 30 至 \SI{100}{\kilo\joule\per\mole}（0.3 至 \SI{1}{eV}）；「\SI{10}{\degreeCelsius} 加倍」對應約 \SI{53}{\kilo\joule\per\mole}。}
+{食物保存、烹調時間、藥物保存期測試、催化劑與酶的設計。}
+{\textbf{推車上斜坡}：斜坡頂有一個小山丘，推車要先推上丘頂才能滑下另一邊；丘越高，成功推過去的次數越少——哪怕另一邊的終點比起點低得多。}
+
+\subsection{阿瑞尼斯方程}
+
+\begin{keyidea}[阿瑞尼斯方程]
+化學反應的\kw{速率常數}{rate constant} $k$ 隨溫度的變化是
+\begin{equation}
+  k = A\,\ee^{-\frac{E_{\mathrm a}}{\kB T}} = A\,\ee^{-\frac{E_{\mathrm a,\,\text{mol}}}{RT}} .
+  \label{eq:c7-arrhenius}
+\end{equation}
+\begin{symlist}
+  k & 速率常數：反應有多快（單位視反應而定，例如 \si{\per\second}）；本書只比較同一反應在不同溫度的 $k$，單位會抵消 \\[3pt]
+  A & \kw{指前因子}{pre-exponential factor}：大約是「每秒嘗試的次數」（碰撞頻率、分子的方向是否合適等），隨溫度變化很慢，本書當作常數 \\[3pt]
+  E_{\mathrm a} & 每個分子的活化能（\si{J} 或 \si{eV}） \\[3pt]
+  E_{\mathrm a,\,\text{mol}} & 每莫耳的活化能（\si{\joule\per\mole}）$= \NA E_{\mathrm a}$；化學家多用這個 \\[3pt]
+  \ee^{-\frac{E_{\mathrm a}}{\kB T}} & 波茲曼因子：能量足以翻過山頭的碰撞所佔的比例（數量級）
+\end{symlist}
+兩種寫法相同，因為 $\frac{E_{\mathrm a,\,\text{mol}}}{RT} = \frac{\NA E_{\mathrm a}}{\NA\kB T} = \frac{E_{\mathrm a}}{\kB T}$。
+\end{keyidea}
+
+同一反應在兩個溫度的速率之比，$A$ 抵消：
+\begin{equation}
+  \frac{k_2}{k_1} = \ee^{\frac{E_{\mathrm a}}{\kB}\left(\frac{1}{T_1} - \frac{1}{T_2}\right)} .
+  \label{eq:c7-arrhenius-ratio}
+\end{equation}
+\begin{symlist}
+  T_1,\ T_2 & 兩個溫度（\si{K}）；$T_2 > T_1$ 時指數為正，$k_2 > k_1$ \\[3pt]
+  \frac{E_{\mathrm a}}{\kB} & 以開爾文表示的活化能（「活化溫度」）；也可以寫成 $\frac{E_{\mathrm a,\,\text{mol}}}{R}$
+\end{symlist}
+
+\begin{history}[歷史小故事：阿瑞尼斯]
+瑞典化學家阿瑞尼斯（Svante Arrhenius）在 1889 年研究蔗糖在酸中分解的速率，發現速率隨溫度的變化可以寫成式~\eqref{eq:c7-arrhenius}，並提出「只有被活化了的分子才能反應」的想法。
+他在 1903 年獲諾貝爾化學獎（因電離理論）；他也是最早（1896 年）估算大氣中二氧化碳加倍會令地球升溫多少的人（第 3 章 \S3.8 的溫室效應）。
+\end{history}
+
+\subsection{「升溫 \SI{10}{\degreeCelsius}，速率約加倍」的來源}
+
+用式~\eqref{eq:c7-arrhenius-ratio}，取 $T_1 = \SI{298}{K}$、$T_2 = \SI{308}{K}$，$\frac{1}{T_1} - \frac{1}{T_2} = \SI{1.09e-4}{\per\kelvin}$。
+要 $\frac{k_2}{k_1} = 2$，需要 $\frac{E_{\mathrm a}}{\kB} \times \num{1.09e-4} = \ln 2 = 0.693$，即
+\[ \frac{E_{\mathrm a}}{\kB} \approx \SI{6400}{K}, \qquad E_{\mathrm a} \approx \SI{0.55}{eV} \approx \SI{53}{\kilo\joule\per\mole} \approx 21\,\kB T . \]
+這正是許多常見反應的活化能數量級，所以「\SI{10}{\degreeCelsius} 加倍」是一條不錯的經驗法則。但它\textbf{只是}經驗法則：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$E_{\mathrm a}$（\si{\kilo\joule\per\mole}） & 25 & 50 & 53 & 75 & 100 \\
+$E_{\mathrm a}$（eV） & 0.26 & 0.52 & 0.55 & 0.78 & 1.04 \\
+$\frac{E_{\mathrm a}}{\kB T}$（\SI{298}{K}） & 10 & 20 & 21 & 30 & 40 \\
+\midrule
+由 25 升到 \SI{35}{\degreeCelsius} 速率增加的倍數 & 1.39 & 1.92 & 2.00 & 2.67 & 3.70 \\
+\bottomrule
+\end{tabular}
+\end{center}
+活化能越高，對溫度越敏感——與 \S\ref{sec:c7-tail}「門檻越遠，尾巴越敏感」同一道理。
+
+\subsection{阿瑞尼斯圖：怎樣由實驗量出活化能}
+
+把式~\eqref{eq:c7-arrhenius} 兩邊取自然對數（冊A 第 2 章：$\ln(ab) = \ln a + \ln b$，$\ln\ee^{x} = x$）：
+\begin{equation}
+  \ln k = \ln A - \frac{E_{\mathrm a}}{\kB}\cdot\frac{1}{T} .
+  \label{eq:c7-arrhenius-plot}
+\end{equation}
+\begin{symlist}
+  \ln k & 速率常數的自然對數（縱軸） \\[3pt]
+  \frac{1}{T} & 絕對溫度的倒數（\si{\per\kelvin}，橫軸） \\[3pt]
+  -\frac{E_{\mathrm a}}{\kB} & 直線的斜率（\si{K}） \\[3pt]
+  \ln A & 直線的截距
+\end{symlist}
+這是一條\textbf{直線}（形式 $y = c + sx$）。實驗者在幾個溫度量出 $k$，把 $\ln k$ 對 $\frac{1}{T}$ 作圖（\kw{阿瑞尼斯圖}{Arrhenius plot}），量出斜率，就得到 $E_{\mathrm a}$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=11.5cm, height=6.4cm, axis lines=left,
+  xmin=2.6, xmax=3.75, ymin=-2, ymax=5.5, xtick={2.7,2.9,3.1,3.3,3.5,3.7}, ytick={-2,0,2,4},
+  xlabel={$\frac{1000}{T}$（$\si{\per\kelvin} \times 1000$）}, ylabel={$\ln k$（任意單位）},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmblue, very thick, domain=2.62:3.72] {20.72 - 6.014*x};
+  \addplot[only marks, mark=*, mark size=2.2pt, qmred] coordinates {(3.661,-1.294) (3.354,0.552) (3.095,2.113) (2.872,3.449) (2.680,4.607)};
+  \node[qmred, anchor=west, font=\scriptsize] at (axis cs:3.68,-1.294) {\SI{0}{\degreeCelsius}};
+  \node[qmred, anchor=south west, font=\scriptsize] at (axis cs:3.37,0.6) {\SI{25}{\degreeCelsius}};
+  \node[qmred, anchor=south west, font=\scriptsize] at (axis cs:3.11,2.16) {\SI{50}{\degreeCelsius}};
+  \node[qmred, anchor=south west, font=\scriptsize] at (axis cs:2.89,3.5) {\SI{75}{\degreeCelsius}};
+  \node[qmred, anchor=south west, font=\scriptsize] at (axis cs:2.69,4.65) {\SI{100}{\degreeCelsius}};
+  \draw[qmgreen!60!black, thick] (axis cs:3.0,2.678) -- (axis cs:3.3,2.678) -- (axis cs:3.3,0.874);
+  \node[qmgreen!60!black, anchor=south west, font=\scriptsize, align=left] at (axis cs:3.33,2.75) {斜率 $= -\frac{E_{\mathrm a}}{\kB}$\\ $= \SI{-6014}{K}$};
+\end{axis}
+\end{tikzpicture}
+\caption{阿瑞尼斯圖（$E_{\mathrm a} = \SI{50}{\kilo\joule\per\mole}$ 的一個反應，按式~\eqref{eq:c7-arrhenius} 計算的理想數據點）。
+橫軸是 $\frac{1}{T}$：右邊是低溫，左邊是高溫。$\ln k$ 對 $\frac{1}{T}$ 是一條直線，斜率 $-\frac{E_{\mathrm a}}{\kB} = -\frac{50000}{8.314}\ \si{K} \approx \SI{-6014}{K}$。
+由 \SI{0}{\degreeCelsius} 到 \SI{100}{\degreeCelsius}，$\ln k$ 增加約 5.9，即速率增加約 360 倍。}
+\label{fig:c7-arrhenius-plot}
+\end{figure}
+
+\subsection{日常生活中的阿瑞尼斯方程}
+
+\paragraph{煮食。}食物煮熟（蛋白質變性、澱粉糊化）也是化學反應。
+高壓鍋把水的沸點提高到約 \SI{120}{\degreeCelsius}：若 $E_{\mathrm a} \approx \SI{53}{\kilo\joule\per\mole}$，速率是 \SI{100}{\degreeCelsius} 時的 $\ee^{6375 \times (\frac{1}{373} - \frac{1}{393})} \approx 2.4$ 倍，煮食時間縮短一半以上。
+相反，在拉薩（水在約 \SI{88}{\degreeCelsius} 沸騰）煮飯要長約 1.8 倍時間；在珠峰頂（約 \SI{72}{\degreeCelsius}）要長約四倍，而且有些食物根本煮不熟（第 2 章 \S2.7）。
+（真實食物的「$E_{\mathrm a}$」因食物和反應而異，這裡只是示範數量級。）
+
+\paragraph{雪櫃（冰箱）。}食物變壞主要是細菌生長和酶反應。由 \SI{25}{\degreeCelsius} 降到 \SI{4}{\degreeCelsius}，若 $E_{\mathrm a} \approx \SI{53}{\kilo\joule\per\mole}$，速率慢約 5 倍；
+冷凍到 \SI{-18}{\degreeCelsius}，慢約 37 倍（實際上冰凍還令細菌無法取得液態水，效果更大）。這就是雪櫃和冰格的全部物理。
+
+\paragraph{蟋蟀鳴叫。}冷血動物的新陳代謝速率隨溫度改變。1897 年多爾貝爾（A.\ E.\ Dolbear）發表了一條經驗公式：
+雪樹蟋蟀每分鐘叫 $N$ 次，氣溫約為 $T_{\text{F}} = 50 + \frac{N - 40}{4}$（華氏度）。由此，\SI{20}{\degreeCelsius} 時每分鐘約叫 112 次，\SI{30}{\degreeCelsius} 時約 184 次（例題 7.21 會由此求出蟋蟀的「活化能」）。
+
+\paragraph{發燒與體溫。}人體的酶只在約 \SI{37}{\degreeCelsius} 附近最有效；溫度升高會加快反應，但超過約 \SI{42}{\degreeCelsius}，酶的結構本身開始被破壞（另一個有更高活化能的反應「贏了」），這是高燒危險的原因之一。
+
+\subsection{半導體中的載子（預告）}
+
+同樣的物理也出現在電子學中。純矽（半導體）中的電子要越過約 \SI{1.12}{eV} 的\kw{能隙}{band gap}，才能成為可以導電的「自由」電子（冊D、冊G）。
+理論給出自由載子數 $\propto T^{\frac{3}{2}}\,\ee^{-\frac{E_{\mathrm g}}{2\kB T}}$（指數中的 $\frac{1}{2}$ 來自電子與它留下的「空穴」一起產生；本書只作預告）。
+室溫下 $\frac{E_{\mathrm g}}{2\kB T} = \frac{1.12}{2 \times 0.0259} \approx 22$，屬於「接近凍結」，所以純矽導電很差。
+溫度由 \SI{300}{K} 升到 \SI{350}{K}，載子數增加約 28 倍；降到 \SI{250}{K}，減少約 100 倍。
+這解釋了為什麼電子元件怕熱（漏電流急增），也是\kw{熱敏電阻}{thermistor}（溫度計、電飯煲、冷氣機的溫度感應器）的原理。
+
+\subsection{太陽的核融合：古典機率太小}
+
+太陽核心的溫度約 \SI{1.5e7}{K}，氫核（質子）在那裏互相碰撞，融合成氦並放出能量（\kw{核融合}{nuclear fusion}）。但兩個質子都帶正電，互相排斥；
+要靠近到約 \SI{1e-15}{m}（強核力開始起作用的距離），必須越過約 \SI{1}{MeV} 的\kw{庫侖障壁}{Coulomb barrier}。用 $\kB T$ 比值法：
+\begin{itemize}
+  \item \ding{172} $\Delta E \approx \SI{1}{MeV} = \SI{1e6}{eV}$；
+  \item \ding{173} $\kB T = \num{8.61e-5} \times \num{1.5e7} \approx \SI{1290}{eV}$；
+  \item \ding{174} $y \approx \frac{10^6}{1290} \approx 775$，$\ee^{-775} \approx 10^{-337}$。
+\end{itemize}
+太陽中約有 $10^{57}$ 個質子，每個每秒碰撞無數次，加起來也遠遠不夠抵消 $10^{-337}$。按古典物理，\textbf{太陽根本不可能發光}！
+
+答案是量子力學的\kw{穿隧效應}{quantum tunneling}（冊E）：質子是波，有一個很小但不為零的機會「穿過」障壁，而不必「翻過」它。
+1928 年伽莫夫（George Gamow）算出穿隧的機率；翌年阿特金森（Robert Atkinson）和豪特曼斯（Fritz Houtermans）把它與馬克士威分佈的尾巴結合（能量越高，穿隧越容易），說明恆星核心的溫度足以產生核融合；1938 至 1939 年貝特（Hans Bethe）等人算出的反應速率，與太陽的亮度吻合。
+即使如此，一個質子在太陽核心平均要等約\textbf{幾十億年}才能與另一個質子融合——這正是太陽能穩定地燃燒一百億年的原因。
+\textbf{分佈的尾巴} $\times$ \textbf{量子穿隧}，決定了恆星的壽命。
+
+\begin{example}[「\SI{10}{\degreeCelsius} 加倍」的檢驗]
+某反應的活化能是 \SI{75}{\kilo\joule\per\mole}。(a) 由 \SI{25}{\degreeCelsius} 升到 \SI{35}{\degreeCelsius}，速率增加多少倍？(b) 以 eV 和以 $\kB T$（\SI{298}{K}）表示這個活化能；(c) 由 \SI{0}{\degreeCelsius} 升到 \SI{10}{\degreeCelsius} 呢？
+\begin{solution}
+\textbf{(a)} $\frac{E_{\mathrm a,\,\text{mol}}}{R} = \frac{75000}{8.314} = \SI{9021}{K}$；$\frac{1}{298.15} - \frac{1}{308.15} = \num{1.088e-4}$。
+\[ \frac{k_2}{k_1} = \ee^{9021 \times \num{1.088e-4}} = \ee^{0.982} \approx 2.67 . \]
+\textbf{(b)} 每分子：$\frac{75000}{\num{6.022e23}} = \SI{1.25e-19}{J} = \SI{0.78}{eV}$；$\frac{0.78}{0.0257} \approx 30$，即約 $30\,\kB T$。
+
+\textbf{(c)} $\frac{1}{273.15} - \frac{1}{283.15} = \num{1.293e-4}$，$\ee^{9021 \times \num{1.293e-4}} = \ee^{1.166} \approx 3.2$ 倍。
+\begin{symlist}
+  E_{\mathrm a,\,\text{mol}} & 每莫耳活化能（\si{\joule\per\mole}） \\[3pt]
+  \frac{1}{T_1} - \frac{1}{T_2} & 兩個溫度倒數之差（\si{\per\kelvin}） \\[3pt]
+  \ee^{0.982} & 速率比
+\end{symlist}
+活化能較高的反應，每 \SI{10}{\degreeCelsius} 增加近三倍；而且在低溫區（\SI{0}{\degreeCelsius} 附近）比室溫附近更敏感——因為 $\frac{1}{T}$ 在低溫時變化得更快。
+\end{solution}
+\end{example}
+
+\begin{example}[牛奶在雪櫃中能放多久]
+一瓶開了的牛奶在 \SI{25}{\degreeCelsius} 大約一天就變酸。設變酸過程的有效活化能約 \SI{53}{\kilo\joule\per\mole}。(a) 在 \SI{4}{\degreeCelsius} 的雪櫃中大約能放多久？(b) 若雪櫃門常開，平均溫度變成 \SI{8}{\degreeCelsius} 呢？
+\begin{solution}
+時間與速率成反比：$\frac{t_2}{t_1} = \frac{k_1}{k_2}$。$\frac{E_{\mathrm a,\,\text{mol}}}{R} = \frac{53000}{8.314} = \SI{6375}{K}$。
+
+\textbf{(a)} $\frac{1}{277.15} - \frac{1}{298.15} = \num{2.541e-4}$，$\frac{k_{25}}{k_4} = \ee^{6375 \times \num{2.541e-4}} = \ee^{1.62} \approx 5.1$。約 5 天。
+
+\textbf{(b)} $\frac{1}{281.15} - \frac{1}{298.15} = \num{2.028e-4}$，$\ee^{1.29} \approx 3.6$，約 3.6 天。
+\begin{symlist}
+  t_1,\ t_2 & 在兩個溫度下變壞所需的時間 \\[3pt]
+  k_1,\ k_2 & 對應的速率常數
+\end{symlist}
+雪櫃只冷了 \SI{21}{\degreeCelsius}，食物就能保存約五倍時間；溫度差 \SI{4}{\degreeCelsius}（常開門），保存期就縮短約三成。
+真實情況還受細菌種類、包裝等影響，但數量級正確，也與「開了的牛奶冷藏約可放幾天」的經驗一致。
+\end{solution}
+\end{example}
+
+\begin{example}[蟋蟀的活化能]
+由多爾貝爾公式，雪樹蟋蟀在 \SI{20}{\degreeCelsius} 時每分鐘叫約 112 次，在 \SI{30}{\degreeCelsius} 時約 184 次。
+假設鳴叫頻率與某個控制新陳代謝的反應速率成正比，求它的有效活化能（以 \si{\kilo\joule\per\mole} 和 eV 表示）。
+\begin{solution}
+由式~\eqref{eq:c7-arrhenius-ratio} 取對數：$\ln\frac{k_2}{k_1} = \frac{E_{\mathrm a,\,\text{mol}}}{R}\left(\frac{1}{T_1} - \frac{1}{T_2}\right)$，所以
+\[ E_{\mathrm a,\,\text{mol}} = \frac{R\ln\frac{k_2}{k_1}}{\frac{1}{T_1} - \frac{1}{T_2}} = \frac{8.314 \times \ln\frac{184}{112}}{\frac{1}{293.15} - \frac{1}{303.15}} = \frac{8.314 \times 0.496}{\num{1.125e-4}}\ \si{\joule\per\mole} \approx \SI{37}{\kilo\joule\per\mole} . \]
+每分子 $\frac{37000}{\num{6.022e23}}\ \si{J} = \SI{6.1e-20}{J} \approx \SI{0.38}{eV}$。
+\begin{symlist}
+  \ln\frac{k_2}{k_1} & 速率比的自然對數 \\[3pt]
+  T_1,\ T_2 & \SI{293.15}{K}、\SI{303.15}{K}
+\end{symlist}
+約 $15\,\kB T$，屬於典型生物化學反應的範圍（很多酶促反應的活化能約 20 至 \SI{80}{\kilo\joule\per\mole}）。有趣的是：數蟋蟀叫聲可以當溫度計用——背後就是波茲曼因子。
+\end{solution}
+\end{example}
+
+\begin{example}[太陽核心的古典估計]
+(a) 求太陽核心（\SI{1.5e7}{K}）的 $\kB T$（以 keV 表示）。(b) 兩個質子要克服約 \SI{1.0}{MeV} 的庫侖障壁，求波茲曼因子（以 10 的次方表示）。
+(c) 若要令波茲曼因子達到 $10^{-10}$（仍然很小，但加上大量碰撞後足以發光），溫度要多高？
+\begin{solution}
+\textbf{(a)} $\kB T = \num{8.61e-5} \times \num{1.5e7} = \SI{1290}{eV} \approx \SI{1.3}{keV}$。
+
+\textbf{(b)} $y = \frac{\num{1.0e6}}{1290} \approx 775$。$\ee^{-775} = 10^{-\frac{775}{2.303}} \approx 10^{-337}$。
+
+\textbf{(c)} $\ee^{-y} = 10^{-10}$ 需要 $y = 23$。$\kB T = \frac{10^6}{23} \approx \SI{43000}{eV}$，$T = \frac{43000}{\num{8.61e-5}} \approx \SI{5e8}{K}$。
+\begin{symlist}
+  \kB T & 熱能尺度（eV） \\[3pt]
+  y & 障壁高度是 $\kB T$ 的幾倍 \\[3pt]
+  \ee^{-y} = 10^{-\frac{y}{2.303}} & 換成 10 的次方
+\end{symlist}
+按古典物理，太陽核心要比實際熱三十多倍才能發光。實際的太陽靠量子穿隧「作弊」。另一方面，這也說明為什麼在地球上做核融合發電那麼難：
+沒有太陽巨大的體積和億萬年的時間，實驗裝置（例如托卡馬克）要把等離子體加熱到約 \SI{1e8}{K}，比太陽核心還熱。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「活化能是反應消耗掉的能量」]
+\textbf{不是。}活化能是要「爬」的山的高度，翻過山頭後，這部分能量在下山時會還回來。反應最終放熱還是吸熱，由反應物和生成物的能量差決定（圖~\ref{fig:c7-barrier}(a)），與活化能無關。
+一個大量放熱的反應（例如木頭燃燒）也可以有很高的活化能——所以木頭不會自己着火，需要火柴先「推」它過山頭。
+\end{think}
+
+\begin{think}[常見誤解二：「溫度升高，速率按比例增加」]
+\textbf{是指數地增加。}溫度升 3\%（\SI{10}{\degreeCelsius}），速率可以升 100\%。原因不是碰撞次數增加（只增加約 1.7\%），而是能量夠翻過山頭的碰撞比例大增。
+同理，速率對溫度\textbf{下降}也極敏感，這是雪櫃有效的原因。
+\end{think}
+
+\begin{think}[常見誤解三：「催化劑給反應提供了能量」]
+\textbf{不是。}\kw{催化劑}{catalyst}（例如汽車的催化轉換器、體內的酶）提供了一條\textbf{山比較矮}的路，降低 $E_{\mathrm a}$，但不改變反應物和生成物的能量。
+由於速率 $\propto \ee^{-\frac{E_{\mathrm a}}{\kB T}}$，$E_{\mathrm a}$ 降低 $10\,\kB T$（約 \SI{25}{\kilo\joule\per\mole}），速率就增加約 $\ee^{10} \approx 22000$ 倍。
+\end{think}
+
+\begin{physmeaning}[物理意義：化學的速度由尾巴決定]
+\textbf{1. 平均與尾巴。}化學反應的速度不由分子的平均能量決定，而由能量分佈的尾巴決定。溫度的小改變主要影響尾巴，因此速率對溫度極度敏感。
+
+\textbf{2. 一個數字概括。}$\frac{E_{\mathrm a}}{\kB T}$ 決定了反應在某溫度下「快」還是「慢」：約 20 時，每 \SI{10}{\degreeCelsius} 加倍；約 40 時，室溫下幾乎不發生（例如許多穩定的塑膠、木頭在空氣中）。
+
+\textbf{3. 量子的必要。}當 $\frac{E_{\mathrm a}}{\kB T}$ 達到幾百（恆星核融合），古典的尾巴完全不夠，量子穿隧成為唯一途徑。
+
+\textbf{科技應用：}食品保存與烹調；藥物保存期的「加速老化測試」（在較高溫度下測，再用阿瑞尼斯方程推算室溫下的保存期）；電子元件的可靠性測試；
+催化劑設計（汽車尾氣、化肥工業的哈柏法）；半導體元件的溫度特性。
+\end{physmeaning}
+
+\begin{simplebox}
+化學反應要分子先「爬過一座能量山」（活化能）。只有能量特別高的分子——分佈的尾巴——做得到，而尾巴的大小按波茲曼因子 $\ee^{-\frac{E_{\mathrm a}}{\kB T}}$ 變化。
+所以溫度稍升，反應就快很多：活化能約 $20\,\kB T$ 的反應，每升 \SI{10}{\degreeCelsius} 快一倍。這解釋了煮食、雪櫃和蟋蟀；而太陽核心的障壁太高，連尾巴都不夠，要靠量子穿隧。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 阿瑞尼斯方程 $k = A\,\ee^{-\frac{E_{\mathrm a}}{\kB T}} = A\,\ee^{-\frac{E_{\mathrm a,\,\text{mol}}}{RT}}$，式~\eqref{eq:c7-arrhenius}；比值 $\frac{k_2}{k_1} = \ee^{\frac{E_{\mathrm a}}{\kB}\left(\frac{1}{T_1} - \frac{1}{T_2}\right)}$，式~\eqref{eq:c7-arrhenius-ratio}。
+  \item 「\SI{10}{\degreeCelsius} 加倍」對應 $E_{\mathrm a} \approx \SI{53}{\kilo\joule\per\mole} \approx \SI{0.55}{eV} \approx 21\,\kB T$。
+  \item 阿瑞尼斯圖：$\ln k$ 對 $\frac{1}{T}$ 是直線，斜率 $-\frac{E_{\mathrm a}}{\kB}$，式~\eqref{eq:c7-arrhenius-plot}。
+  \item 半導體載子 $\propto \ee^{-\frac{E_{\mathrm g}}{2\kB T}}$（預告）；太陽核融合古典機率約 $10^{-337}$，需要量子穿隧（冊E）。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c7-summary}
+% ------------------------------------------------------------
+
+本章由「平均值不夠用」出發，學會了描述一大群分子的工具（分佈），寫出並拆解了馬克士威速率分佈，並找到背後更普遍的波茲曼因子。下表按各節的問題整理：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.7}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{4.9cm} >{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+問題 & 概念 & 關鍵公式／方法 & 要記住的重點 \\
+\midrule
+怎樣描述一大群速率？（\S\ref{sec:c7-dist}） & 機率密度、歸一化 & $P = \int f\,\dd v \approx \sum f\,\Delta v$；面積讀機率法 & 面積＝機率；總面積 $= 1$ \\
+分佈長什麼樣？（\S\ref{sec:c7-maxwell}） & 馬克士威分佈、速度空間 & $f \propto v^2\ee^{-\frac{mv^2}{2\kB T}}$；三因子拆解法 & 方法數往上拉，波茲曼往下壓 \\
+典型速率是哪一個？（\S\ref{sec:c7-speeds}） & $v_{\mathrm p}$、$\ev{v}$、$\vrms$ & $1 : 1.128 : 1.225$；按問題選速率法 & $\vrms$ 與第 5 章一致 \\
+快分子有幾多？（\S\ref{sec:c7-tail}） & 尾巴比例 & 表~\ref{tab:c7-tail}；$P \approx \frac{2}{\sqrt{\pi}}\left(x_0 + \frac{1}{2x_0}\right)\ee^{-x_0^2}$ & 小比例 $\times$ 大數目；尾巴對溫度極敏感 \\
+理論對嗎？（\S\ref{sec:c7-beam}） & 分子束、速率選擇器 & $f_{\text{束}} \propto v^3\ee^{-\frac{mv^2}{2\kB T}}$；$v = \frac{\omega L}{\theta}$ & 米勒—庫施實驗證實 \\
+指數從哪裡來？（\S\ref{sec:c7-boltzmann}） & 波茲曼因子、簡併度 & $\frac{N_2}{N_1} = \frac{g_2}{g_1}\ee^{-\frac{\Delta E}{\kB T}}$；$\kB T$ 比值法 & $y \lesssim 1$ 平分，$y \gtrsim 20$ 凍結 \\
+加上重力呢？（\S\ref{sec:c7-atmos}） & 等溫大氣、標高 & $p = p_0\ee^{-\frac{h}{H}}$，$H = \frac{\kB T}{mg} \approx \SI{8}{km}$ & 力學與統計兩種推導一致 \\
+要翻過能量山呢？（\S\ref{sec:c7-arrhenius}） & 活化能 & $k = A\,\ee^{-\frac{E_{\mathrm a}}{\kB T}}$；阿瑞尼斯圖 & \SI{10}{\degreeCelsius} 加倍 $\leftrightarrow$ $E_{\mathrm a} \approx 21\,\kB T$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{8.8cm} >{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+機率密度 & $f(v) = \frac{\text{$v$ 至 $v + \Delta v$ 的比例}}{\Delta v}$ & 式~\eqref{eq:c7-fv-def} \\
+面積＝機率 & $P(v_1 < v < v_2) = \int_{v_1}^{v_2} f\,\dd v \approx \sum f(v_i)\,\Delta v$ & 式~\eqref{eq:c7-area-prob} \\
+歸一化 & $\int_0^{\infty} f\,\dd v = 1$ & 式~\eqref{eq:c7-normalization} \\
+由分佈求平均 & $\ev{v} = \int v f\,\dd v$，$\ev{v^2} = \int v^2 f\,\dd v$ & 式~\eqref{eq:c7-mean-from-f} \\
+馬克士威分佈 & $f(v) = 4\pi\left(\frac{m}{2\pi\kB T}\right)^{\frac{3}{2}}v^2\ee^{-\frac{mv^2}{2\kB T}}$ & 式~\eqref{eq:c7-maxwell} \\
+單一分量分佈 & $f_x = \sqrt{\frac{m}{2\pi\kB T}}\,\ee^{-\frac{mv_x^2}{2\kB T}}$ & 式~\eqref{eq:c7-vx} \\
+萬用曲線 & $g(x) = \frac{4}{\sqrt{\pi}}x^2\ee^{-x^2}$，$x = \frac{v}{v_{\mathrm p}}$ & 式~\eqref{eq:c7-universal} \\
+三種特徵速率 & $v_{\mathrm p} = \sqrt{\frac{2\kB T}{m}}$，$\ev{v} = \sqrt{\frac{8\kB T}{\pi m}}$，$\vrms = \sqrt{\frac{3\kB T}{m}}$ & 式~\eqref{eq:c7-three-speeds}、\eqref{eq:c7-ratio} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{8.8cm} >{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+分子束分佈 & $f_{\text{束}} \propto v^3\ee^{-\frac{mv^2}{2\kB T}}$ & 式~\eqref{eq:c7-beam} \\
+速率選擇器 & $v = \frac{\omega L}{\theta}$；斯特恩 $v = \frac{\omega R\,\Delta R}{s}$ & 式~\eqref{eq:c7-selector}、\eqref{eq:c7-stern} \\
+波茲曼因子 & $P \propto \ee^{-\frac{E}{\kB T}}$；$\frac{N_2}{N_1} = \frac{g_2}{g_1}\ee^{-\frac{\Delta E}{\kB T}}$ & 式~\eqref{eq:c7-boltzmann}、\eqref{eq:c7-boltzmann-g} \\
+兩能階系統 & $\frac{N_{\text{上}}}{N} = \frac{1}{\ee^{\frac{\Delta E}{\kB T}} + 1}$ & 式~\eqref{eq:c7-two-level} \\
+流體靜力平衡 & $\Delta p = -\rho g\,\Delta h$，$\dv{p}{h} = -\frac{p}{H}$ & 式~\eqref{eq:c7-hydrostatic}、\eqref{eq:c7-dpdh} \\
+等溫大氣 & $p = p_0\,\ee^{-\frac{h}{H}}$，$H = \frac{\kB T}{mg} = \frac{RT}{Mg}$ & 式~\eqref{eq:c7-barometric} \\
+沉降平衡 & $n = n_0\,\ee^{-\frac{m_{\text{eff}}gh}{\kB T}}$，$m_{\text{eff}} = \Delta\rho\,V$ & 式~\eqref{eq:c7-perrin} \\
+阿瑞尼斯方程 & $k = A\,\ee^{-\frac{E_{\mathrm a}}{\kB T}}$；$\frac{k_2}{k_1} = \ee^{\frac{E_{\mathrm a}}{\kB}\left(\frac{1}{T_1} - \frac{1}{T_2}\right)}$ & 式~\eqref{eq:c7-arrhenius}、\eqref{eq:c7-arrhenius-ratio} \\
+阿瑞尼斯圖 & $\ln k = \ln A - \frac{E_{\mathrm a}}{\kB}\cdot\frac{1}{T}$ & 式~\eqref{eq:c7-arrhenius-plot} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要常數與數據}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.0cm} >{\raggedright\arraybackslash}p{8.0cm}@{}}
+\toprule
+名稱 & 數值 \\
+\midrule
+$\kB$；以 eV 表示 & \SI{1.38e-23}{\joule\per\kelvin}；\SI{8.61e-5}{\electronvolt\per\kelvin} \\
+室溫 $\kB T$（\SI{300}{K}） & \SI{4.14e-21}{J} $=$ \SI{0.0259}{eV}（約 $\frac{1}{40}$ eV） \\
+萬用曲線常數 & $\frac{4}{\sqrt{\pi}} = 2.257$；$g(1) = 0.830$；$\frac{2}{\sqrt{\pi}} = 1.128$；$\sqrt{1.5} = 1.225$ \\
+\SI{300}{K} 氮分子 & $v_{\mathrm p} = 422$、$\ev{v} = 476$、$\vrms = \SI{517}{\metre\per\second}$；$f_{\max} = \SI{1.97e-3}{\second\per\metre}$ \\
+比例 & 慢於 $v_{\mathrm p}$、$\ev{v}$、$\vrms$ 的分子：43\%、53\%、61\%；中位數 $1.088\,v_{\mathrm p}$ \\
+尾巴比例（快過 $x_0v_{\mathrm p}$） & $x_0 = 1$：0.572；2：0.046；3：$\num{4.4e-4}$；4：$\num{5.2e-7}$；6：$\num{1.6e-15}$ \\
+相對機率 $\ee^{-y}$ & $y = 1$：0.368；2：0.135；5：0.0067；10：$\num{4.5e-5}$；20：$\num{2.1e-9}$；40：$\num{4.2e-18}$ \\
+大氣逃逸 & 地球逃逸速度 \SI{11.2}{\kilo\metre\per\second}；外逸層約 \SI{1000}{K}；經驗法則 $\vrms < \frac{v_{\text{esc}}}{6}$ \\
+氮分子振動能隙 & 約 \SI{0.29}{eV}（室溫 $y \approx 11$，比例 $\num{1.4e-5}$） \\
+氫原子 $n = 1 \to 2$ & \SI{10.2}{eV}，$\frac{g_2}{g_1} = 4$；室溫比例 $10^{-171}$，\SI{5800}{K} 約 $\num{5e-9}$ \\
+MRI 質子 & $f = \SI{42.58}{MHz}$ 每特斯拉；\SI{1.5}{T}、\SI{310}{K} 極化約 $\num{5e-6}$ \\
+大氣標高 & $H \approx \SI{8}{km}$（\SI{273}{K}）；減半高度約 \SI{5.5}{km}；珠峰頂模型 \SI{33.5}{kPa}、實測約 \SI{33.7}{kPa} \\
+「\SI{10}{\degreeCelsius} 加倍」 & $E_{\mathrm a} \approx \SI{53}{\kilo\joule\per\mole} \approx \SI{0.55}{eV}$ \\
+矽能隙；太陽核心 & \SI{1.12}{eV}；$T \approx \SI{1.5e7}{K}$，$\kB T \approx \SI{1.3}{keV}$，庫侖障壁約 \SI{1}{MeV} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+直方圖（histogram）・眾數（mode）・加權平均（weighted average）・機率（probability）・機率密度（probability density）・
+速率分佈函數（speed distribution function）・中點法（midpoint rule）・均勻分佈（uniform distribution）・歸一化（normalization）・
+歸一化條件（normalization condition）・統計力學（statistical mechanics）・馬克士威速率分佈（Maxwell speed distribution）・
+高斯分佈（Gaussian distribution）・常態分佈（normal distribution）・速度空間（velocity space）・高斯積分（Gaussian integral）・
+萬用曲線（universal curve）・最可能速率（most probable speed）・平均速率（mean speed）・方均根速率（root-mean-square speed）・
+中位數（median）・撞擊通量（impingement flux）・超高真空（ultra-high vacuum）・尾巴比例（tail fraction）・
+外逸層（exosphere）・大氣逃逸（atmospheric escape）・逃逸速度（escape velocity）・蒸發冷卻（evaporative cooling）・
+玻色—愛因斯坦凝聚（Bose--Einstein condensate）・分子束（molecular beam）・逸散（effusion）・速率選擇器（velocity selector）・
+斬波器（chopper）・飛行時間法（time-of-flight method）・都卜勒效應（Doppler effect）・超聲速分子束（supersonic molecular beam）・
+波茲曼因子（Boltzmann factor）・簡併度（degeneracy）・兩能階系統（two-level system）・居量反轉（population inversion）・
+磁力共振造影（magnetic resonance imaging, MRI）・配分函數（partition function）・等溫大氣（isothermal atmosphere）・
+流體靜力平衡（hydrostatic equilibrium）・標高（scale height）・微分方程（differential equation）・均質層（homosphere）・
+非均質層（heterosphere）・沉降平衡（sedimentation equilibrium）・有效質量（effective mass）・活化能（activation energy）・
+過渡狀態（transition state）・阿瑞尼斯方程（Arrhenius equation）・速率常數（rate constant）・指前因子（pre-exponential factor）・
+阿瑞尼斯圖（Arrhenius plot）・催化劑（catalyst）・能隙（band gap）・熱敏電阻（thermistor）・核融合（nuclear fusion）・
+庫侖障壁（Coulomb barrier）・穿隧效應（quantum tunneling）
+\par}
+
+\begin{keyidea}[通往後續各章與各冊]
+\begin{itemize}
+  \item \textbf{第 8 章：熱力學第一定律。}本章的微觀圖像（平均動能 $\frac{3}{2}\kB T$、凍結的振動）解釋了為什麼理想氣體的內能只與溫度有關；
+        第 8 章的絕熱過程會修正本章等溫大氣的假設（乾絕熱遞減率）。
+  \item \textbf{第 10 章：熵。}三因子拆解法中的「方法數」會變成 $\Omega$ 和 $S = \kB\ln\Omega$；波茲曼因子的來源（向熱庫借能量）會得到真正的解釋；
+        蒸發冷卻會再次出現在「接近絕對零度」的討論中。
+  \item \textbf{冊E（量子力學）：}能階間隔與 $\kB T$ 的比較（凍結）、原子光譜的強弱、穿隧效應令太陽發光；冊E 第 11 章的費米與玻色統計是波茲曼因子在低溫、高密度時的修正。
+  \item \textbf{冊G（統計力學）：}配分函數 $Z = \sum \ee^{-\frac{E_i}{\kB T}}$ 把本章的方法系統化，由它可以算出一切熱力學量。
+  \item \textbf{冊D：}半導體的載子數、熱敏電阻、雷射的居量反轉。
+\end{itemize}
+\end{keyidea}
+
+\begin{keyidea}[下一章預告]
+第 4 至 7 章從\textbf{微觀}（分子）的角度理解了溫度、壓強和內能。第 8 章《熱力學第一定律》換一個角度：不再追蹤分子，而是追蹤\textbf{能量的帳目}。
+氣體膨脹時對外做功 $W = \int p\,\dd V$（$pV$ 圖下的面積——本章「面積」的想法會再次大派用場），吸熱 $Q$ 令內能改變：$\Delta U = Q - W$。
+由此可以理解打氣筒為什麼會熱、柴油機怎樣不用火花就點火、雲怎樣形成，以及為什麼有兩種莫耳熱容 $\Cv$ 和 $\Cp$。
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c7-problems}
+% ------------------------------------------------------------
+
+除特別說明外，取 $\kB = \SI{1.38e-23}{\joule\per\kelvin}$、$1\ \text{u} = \SI{1.661e-27}{kg}$、$R = \SI{8.314}{\joule\per\mole\per\kelvin}$、$g = \SI{9.8}{\metre\per\second\squared}$，
+室溫 $\kB T = \SI{0.0259}{eV}$。可以使用本章的數值表（表~\ref{tab:c7-N2-bins}、\ref{tab:c7-universal}、\ref{tab:c7-tail}）和尾巴近似公式。
+標有「證明」的題目要一步一步推導；標有「概念」的題目要用文字完整回答，並附一個類比。
+
+\begin{enumerate}[label=\textbf{7.\arabic*}, leftmargin=3.2em]
+  \item \textbf{（面積讀機率：遲到的朋友）}你約朋友見面，他遲到的時間 $t$（分鐘）的機率密度是一個三角形：$f(t) = c\left(1 - \frac{t}{10}\right)$，$0 \leq t \leq 10$；$t > 10$ 時 $f = 0$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 用歸一化求常數 $c$，並寫出單位。
+      \item 他遲到超過 5 分鐘的機率是多少？
+      \item 用中點法（切成 5 條）估計平均遲到時間，並與準確值 $\frac{10}{3}$ 分鐘比較。
+    \end{enumerate}
+  \item \textbf{（讀分組表）}用表~\ref{tab:c7-N2-bins}（\SI{300}{K} 氮氣）回答：(a) 速率在 300 至 \SI{600}{\metre\per\second} 之間的比例；(b) 慢過 \SI{200}{\metre\per\second} 的比例；
+    (c) 用直線內插估計速率的\textbf{中位數}（一半分子比它慢），並與正文的 \SI{459}{\metre\per\second} 比較。
+  \item \textbf{（直接代入公式）}用式~\eqref{eq:c7-maxwell} 求 \SI{300}{K} 氧分子（\SI{32.0}{u}）在 $v = \SI{500}{\metre\per\second}$ 處的 $f(v)$，估計速率在 495 至 \SI{505}{\metre\per\second} 之間的比例，並用萬用曲線驗算。
+  \item \textbf{（證明：萬用曲線）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 令 $x = \frac{v}{v_{\mathrm p}}$，證明 $f(v)\,\Delta v = g(x)\,\Delta x$，其中 $g(x) = \frac{4}{\sqrt{\pi}}x^2\ee^{-x^2}$。
+      \item 由此證明分佈的高峰高度是 $\frac{0.830}{v_{\mathrm p}}$，並說明溫度加倍時高峰高度變成原來的多少倍。
+      \item 證明任何氣體中「速率快過 $2v_{\mathrm p}$ 的比例」都相同。
+    \end{enumerate}
+  \item \textbf{（三種速率）}(a) 求 \SI{20}{\degreeCelsius} 時氫分子（\SI{2.016}{u}）的三種特徵速率；(b) 氮氣要加熱到多少開爾文，它的 $\vrms$ 才等於 (a) 中氫氣的 $\vrms$？
+    (c) 計算一個氫分子與一個氮分子在 \SI{20}{\degreeCelsius} 時的平均平動動能，並解釋 (b) 的結果。
+  \item \textbf{（證明：二維氣體）}分子只能在平面上運動時，速率分佈是 $f_2(v) = \frac{m}{\kB T}\,v\,\ee^{-\frac{mv^2}{2\kB T}}$（\S\ref{sec:c7-maxwell} 例二）。
+    \begin{enumerate}[label=(\alph*)]
+      \item 令 $x = \frac{v}{v_{\mathrm p}}$，證明 $f_2\,\Delta v = 2x\,\ee^{-x^2}\,\Delta x$。
+      \item 列出 $2x\ee^{-x^2}$ 在 $x = 0.25, 0.5, \ldots, 3.0$ 的值，用數值加總（$\Delta x = 0.25$）檢查總面積，並解釋為什麼結果略小於 1。
+      \item 用數值加總求 $\ev{x^2}$，由此證明二維氣體的平均動能是 $\kB T$，並與能量均分定理（第 6 章）比較。
+    \end{enumerate}
+  \item \textbf{（尾巴查表）}求 \SI{300}{K} 氧氣中快過 (a) \SI{1000}{\metre\per\second}、(b) \SI{1500}{\metre\per\second} 的分子比例。
+    (c) 溫度升到 \SI{330}{K}（升 10\%）時，兩個比例各增加多少倍？為什麼門檻越高，增加得越多？
+  \item \textbf{（火星的大氣）}火星逃逸速度 \SI{5.03}{\kilo\metre\per\second}，外逸層溫度約 \SI{250}{K}。對 H、He、O、CO$_2$ 分別計算 $\frac{v_{\text{esc}}}{\vrms}$ 和 $x_0 = \frac{v_{\text{esc}}}{v_{\mathrm p}}$，
+    查尾巴比例，並（假設嘗試次數約 $10^{15}$）判斷火星能否長期留住它們。由此說明為什麼火星上的水會慢慢失去（提示：陽光可以把水分子拆開）。
+  \item \textbf{（蒸發冷卻）}一瓶 \SI{300}{K} 的理想氣體，移走所有快過 $2.5\,v_{\mathrm p}$ 的分子。已知（數值計算）它們佔 0.585\%，平均動能為 $7.32\,\kB T$。
+    (a) 求重新平衡後的溫度；(b) 與正文「剪掉 $2v_{\mathrm p}$ 以上」的結果比較，說明「剪得少」與「剪得多」的取捨。
+  \item \textbf{（速率選擇器）}米勒—庫施式的螺旋槽圓柱長 $L = \SI{20.0}{cm}$，槽由一端到另一端扭轉了 $4.8^\circ$。
+    (a) 要選出 \SI{400}{\metre\per\second} 的原子，圓柱每分鐘要轉多少轉？
+    (b) 鉀原子（\SI{39.1}{u}）從 \SI{470}{K} 的爐中射出，束中分佈的高峰速率是多少？選出它需要多少轉？
+  \item \textbf{（斯特恩實驗）}一個類似斯特恩的裝置，外圓筒半徑 $R = \SI{12}{cm}$（取 $\Delta R \approx R$），每分鐘轉 2700 轉。
+    (a) \SI{500}{\metre\per\second} 和 \SI{700}{\metre\per\second} 的原子，偏移各是多少？(b) 若實驗量得最濃處偏移 \SI{8.0}{mm}，對應的速率是多少？
+    (c) 為什麼偏移的分佈（濃淡）不是速率分佈的簡單「放大版」？
+  \item \textbf{（波茲曼因子：焰色反應）}把食鹽撒進火焰，火焰會變黃：鈉原子由第一激發態（3p）落回基態（3s），放出 \SI{2.10}{eV} 的光子（589 nm）。
+    3p 有 6 個狀態，3s 有 2 個。(a) 求 \SI{2500}{K} 的火焰中 3p 與 3s 的鈉原子數之比；(b) \SI{1500}{K} 和 \SI{3000}{K} 時呢？
+    (c) 用 (a)(b) 的結果說明：為什麼溫度較低的火焰中，鈉黃光弱得多？
+  \item \textbf{（兩能階：電子自旋共振）}電子在 \SI{0.35}{T} 磁場中兩個自旋方向的能量差是 $\Delta E = 2\mu_{\mathrm B}B$，$\mu_{\mathrm B} = \SI{9.274e-24}{\joule\per\tesla}$。
+    (a) 求 $\Delta E$（J 和 eV）；(b) 求 \SI{300}{K} 和 \SI{4.2}{K}（液氦）時的極化 $\frac{N_{\text{下}} - N_{\text{上}}}{N}$；
+    (c) 同一磁場中質子的能量差小約 660 倍，說明為什麼電子自旋共振比核磁共振靈敏。
+  \item \textbf{（等溫大氣）}取 $H = \SI{8.0}{km}$、$p_0 = \SI{101.3}{kPa}$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求大帽山頂（\SI{957}{m}）和拉薩（\SI{3650}{m}）的氣壓。
+      \item 在什麼高度氣壓減半？
+      \item 冬天（\SI{260}{K}）和夏天（\SI{300}{K}）的標高各是多少？在哪個季節，高山上的氣壓較低？
+      \item 手機的氣壓計讀數下降了 \SI{1.0}{hPa}，你大約升高了多少米？
+    \end{enumerate}
+  \item \textbf{（阿瑞尼斯方程）}某反應在 \SI{20}{\degreeCelsius} 的速率常數是 $k_1$，在 \SI{40}{\degreeCelsius} 時變成 $3.0\,k_1$。
+    (a) 求活化能（\si{\kilo\joule\per\mole} 和 eV）；(b) 預測 \SI{60}{\degreeCelsius} 時的速率是 \SI{20}{\degreeCelsius} 時的多少倍；
+    (c) 在阿瑞尼斯圖上，這條直線的斜率是多少？
+  \item \textbf{（概念：為什麼溫度的小改變影響那麼大）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 由 \SI{25}{\degreeCelsius} 升到 \SI{35}{\degreeCelsius}，分子的碰撞頻率大約增加多少？為什麼反應速率卻可以加倍？
+      \item 為什麼「\SI{10}{\degreeCelsius} 加倍」不能是一條普遍定律？舉出一個增加得更多和一個增加得更少的情況。
+      \item 人體中的一種酶把某反應的活化能降低了 \SI{20}{\kilo\joule\per\mole}。在體溫 \SI{310}{K} 下，反應加快多少倍？
+      \item 用一個生活類比，解釋「尾巴決定速率」。
+    \end{enumerate}
+\end{enumerate}
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c7-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成以下部分：
+\textbf{題目}（重述）、\textbf{思路}（這題在考什麼、該用哪個方法、為什麼）、
+\textbf{步驟}（完整計算，並說明每一步在做什麼）、\textbf{答案}、
+\textbf{檢查與意義}（答案合不合理、它告訴我們什麼）、\textbf{常見錯誤}。概念題另附\textbf{類比}。
+建議先自己做，卡住時只看「思路」，再試一次，最後才看完整步驟。
+
+% ---------- 7.1 ----------
+\begin{solbox}{7.1}{面積讀機率：遲到的朋友}
+\sollabel{題目}$f(t) = c\left(1 - \frac{t}{10}\right)$，$0 \leq t \leq 10$ 分鐘。求 (a) $c$；(b) 遲到超過 5 分鐘的機率；(c) 中點法（5 條）求平均。
+
+\sollabel{思路}面積讀機率法（\S\ref{sec:c7-dist}）：$f$ 是底 10、高 $c$ 的直角三角形；歸一化定高度，小三角形面積就是機率，平均用 $\sum t_if(t_i)\,\Delta t$。
+
+\sollabel{步驟}\textbf{(a)} $\frac{1}{2} \times 10 \times c = 1$，$c = 0.2$ 每分鐘。
+\textbf{(b)} $5 < t < 10$ 是底 5、高 $f(5) = 0.1$ 的三角形，面積 $\frac{1}{2} \times 5 \times 0.1 = 0.25$。
+\textbf{(c)} 中點 1、3、5、7、9，$f = 0.18$、0.14、0.10、0.06、0.02，$\Delta t = 2$：
+$\ev{t} \approx (0.18 + 0.42 + 0.50 + 0.42 + 0.18) \times 2 = 3.40$ 分鐘（歸一化檢查：$0.50 \times 2 = 1.00$ $\checkmark$）。
+
+\sollabel{答案}(a) 0.2 每分鐘；(b) 0.25；(c) 約 3.4 分鐘（準確值 3.33，差 2\%）。
+
+\sollabel{檢查與意義}最常見是準時（$t = 0$），平均卻遲 3.3 分鐘：長尾巴把平均拉向右；中位數約 2.9 分鐘，介於兩者之間。
+
+\sollabel{常見錯誤}令高度 $c = 1$（歸一化要求的是面積）；(b) 用 $f(5) \times 5 = 0.5$，把三角形當長方形。
+\end{solbox}
+
+% ---------- 7.2 ----------
+\begin{solbox}{7.2}{讀分組表}
+\sollabel{題目}用表~\ref{tab:c7-N2-bins}：(a) 300 至 \SI{600}{\metre\per\second} 的比例；(b) 慢過 \SI{200}{\metre\per\second} 的比例；(c) 內插求中位數。
+
+\sollabel{思路}每組比例就是一條窄條的面積；「或」用加法。中位數是累積比例達 0.5 的速率。
+
+\sollabel{步驟}\textbf{(a)} $0.1831 + 0.1934 + 0.1654 = 0.542$。\textbf{(b)} $0.0097 + 0.0604 = 0.070$。
+\textbf{(c)} 到 \SI{400}{\metre\per\second} 累積 0.3845，到 \SI{500}{\metre\per\second} 累積 0.5779，所以 0.5 落在 400--500 組；
+還差 0.1155，佔該組 $\frac{0.1155}{0.1934} = 0.597$，中位數 $\approx 400 + 59.7 \approx \SI{460}{\metre\per\second}$。
+
+\sollabel{答案}(a) 約 54\%；(b) 約 7\%；(c) 約 \SI{460}{\metre\per\second}，與正文的 459 幾乎相同。
+
+\sollabel{檢查與意義}中位數介於 $v_{\mathrm p} = 422$ 與 $\ev{v} = 476$ 之間，符合右尾較長的分佈；過半分子集中在 \SI{300}{\metre\per\second} 闊的範圍內。
+
+\sollabel{常見錯誤}以為中位數就是最高那一組的中點（450）；內插假設組內均勻，對窄組已足夠準確。
+\end{solbox}
+
+% ---------- 7.3 ----------
+\begin{solbox}{7.3}{直接代入公式}
+\sollabel{題目}\SI{300}{K} 氧分子在 \SI{500}{\metre\per\second} 處的 $f(v)$、495 至 \SI{505}{\metre\per\second} 的比例，並用萬用曲線驗算。
+
+\sollabel{思路}逐個因子計算式~\eqref{eq:c7-maxwell}（例題 7.3 的做法）；窄範圍比例 $\approx f\,\Delta v$。
+
+\sollabel{步驟}$m = 32.0 \times \num{1.661e-27} = \SI{5.32e-26}{kg}$；$\frac{m}{2\pi\kB T} = \SI{2.04e-6}{\square\second\per\square\metre}$，
+$4\pi(\num{2.04e-6})^{1.5} = \SI{3.67e-8}{\second\cubed\per\metre\cubed}$；
+$\frac{mv^2}{2\kB T} = \frac{\num{5.32e-26} \times \num{2.50e5}}{\num{8.28e-21}} = 1.605$，$\ee^{-1.605} = 0.201$。
+\[ f = \num{3.67e-8} \times \num{2.50e5} \times 0.201 \approx \SI{1.84e-3}{\second\per\metre}, \qquad \text{比例} \approx f \times 10 = 0.018 . \]
+驗算：$v_{\mathrm p} = \SI{395}{\metre\per\second}$，$x = 1.267$，$g = 2.257 \times 1.605 \times 0.201 = 0.728$，$\frac{g}{v_{\mathrm p}} = \num{1.84e-3}$ $\checkmark$。
+
+\sollabel{答案}$f \approx \SI{1.84e-3}{\second\per\metre}$；約 1.8\%。
+
+\sollabel{檢查與意義}\SI{500}{\metre\per\second} 比氧的 $v_{\mathrm p}$ 快 27\%，$f$ 略低於高峰 $\frac{0.830}{395} = \num{2.10e-3}$，合理；指數中的 1.605 正是 $x^2$。
+
+\sollabel{常見錯誤}用莫耳質量 \SI{0.032}{kg} 代替分子質量；$\frac{3}{2}$ 次方只開了平方。
+\end{solbox}
+
+% ---------- 7.4 ----------
+\begin{solbox}{7.4}{證明：萬用曲線}
+\sollabel{題目}(a) 證明 $f\,\Delta v = g(x)\,\Delta x$；(b) 高峰高度 $\frac{0.830}{v_{\mathrm p}}$ 與溫度加倍；(c) 快過 $2v_{\mathrm p}$ 的比例與氣體無關。
+
+\sollabel{思路}代入 $v = xv_{\mathrm p}$、$\Delta v = v_{\mathrm p}\Delta x$，並用 $\frac{m}{2\kB T} = \frac{1}{v_{\mathrm p}^2}$。
+
+\sollabel{步驟}\textbf{(a)} $4\pi\left(\frac{m}{2\pi\kB T}\right)^{\frac{3}{2}} = \frac{4\pi}{\pi^{\frac{3}{2}}v_{\mathrm p}^3} = \frac{4}{\sqrt{\pi}\,v_{\mathrm p}^3}$，$\frac{mv^2}{2\kB T} = x^2$，所以
+\[ f\,\Delta v = \frac{4}{\sqrt{\pi}\,v_{\mathrm p}^3} \cdot x^2v_{\mathrm p}^2 \cdot \ee^{-x^2} \cdot v_{\mathrm p}\Delta x = \frac{4}{\sqrt{\pi}}x^2\ee^{-x^2}\,\Delta x . \]
+\textbf{(b)} $f = \frac{g(x)}{v_{\mathrm p}}$，高峰 $g(1) = 2.257 \times 0.368 = 0.830$。溫度加倍，$v_{\mathrm p}$ 乘 $\sqrt{2}$，高峰乘 $\frac{1}{\sqrt{2}} \approx 0.71$。
+\textbf{(c)} 比例 $= \sum_{x > 2} g(x)\,\Delta x$，不含 $m$ 和 $T$，永遠是 0.046。
+
+\sollabel{答案}見上；高峰降到 0.71 倍；快過 $2v_{\mathrm p}$ 的比例永遠約 4.6\%。
+
+\sollabel{檢查與意義}(b) 即「變闊就變矮」：闊度 $\times$ 高度 $\sim$ 面積 $= 1$。
+
+\sollabel{常見錯誤}忘記把 $\Delta v$ 也換成 $v_{\mathrm p}\Delta x$（單位就不對）。
+\end{solbox}
+
+% ---------- 7.5 ----------
+\begin{solbox}{7.5}{三種速率}
+\sollabel{題目}(a) \SI{20}{\degreeCelsius} 氫分子的三種速率；(b) 氮氣多熱時 $\vrms$ 相同；(c) 兩者的平均平動動能。
+
+\sollabel{思路}式~\eqref{eq:c7-three-speeds}；$\vrms \propto \sqrt{\frac{T}{m}}$，相等就要 $\frac{T}{m}$ 相等。
+
+\sollabel{步驟}\textbf{(a)} $m = \SI{3.35e-27}{kg}$，$\kB T \div m = \SI{1.21e6}{\square\metre\per\square\second}$；
+$v_{\mathrm p} = \sqrt{2 \times \num{1.21e6}} \approx 1554$，$\ev{v} = \sqrt{2.546 \times \num{1.21e6}} \approx 1754$，$\vrms = \sqrt{3 \times \num{1.21e6}} \approx \SI{1904}{\metre\per\second}$。
+\textbf{(b)} $T_{\mathrm N} = 293.15 \times 28.0 \div 2.016 \approx \SI{4070}{K}$。
+\textbf{(c)} 都是 $\frac{3}{2}\kB T = 1.5 \times \num{1.38e-23} \times 293.15 \approx \SI{6.07e-21}{J}$。
+
+\sollabel{答案}(a) 1554、1754、\SI{1904}{\metre\per\second}；(b) 約 \SI{4070}{K}；(c) 都是 \SI{6.07e-21}{J}。
+
+\sollabel{檢查與意義}比例 1.129、1.225 $\checkmark$。平均動能只由溫度決定；氮重 14 倍，要一樣快就要熱 14 倍——同溫的氫比氮「快」，卻不比氮「熱」。
+
+\sollabel{常見錯誤}(b) 用攝氏度做比例（$20 \times 14 = \SI{280}{\degreeCelsius}$，錯）；以為輕分子動能較大。
+\end{solbox}
+
+% ---------- 7.6 ----------
+\begin{solbox}{7.6}{證明：二維氣體}
+\sollabel{題目}二維分佈 $f_2$：(a) 化為 $2x\ee^{-x^2}\Delta x$；(b) 數值檢查歸一化；(c) 求 $\ev{x^2}$ 和平均動能。
+
+\sollabel{思路}與習題 7.4 同樣代換（$\frac{m}{\kB T} = \frac{2}{v_{\mathrm p}^2}$）；平均值用 $\sum x^2g_2\,\Delta x$。
+
+\sollabel{步驟}\textbf{(a)} $f_2\,\Delta v = \frac{2}{v_{\mathrm p}^2} \cdot xv_{\mathrm p} \cdot \ee^{-x^2} \cdot v_{\mathrm p}\Delta x = 2x\ee^{-x^2}\,\Delta x$。
+\textbf{(b)} $x = 0.25$ 至 3.0 的值：0.470、0.779、0.855、0.736、0.524、0.316、0.164、0.073、0.029、0.010、0.003、0.001；和 3.958，乘 0.25 得 0.990。
+曲線在 $x = 0$ 處像直線 $2x$ 那樣斜着升起，粗窄條不夠準；$\Delta x = 0.1$ 得 0.998，趨向 1。
+\textbf{(c)} $x^2 \cdot 2x\ee^{-x^2}$ 的值：0.029、0.195、0.481、0.736、0.819、0.711、0.501、0.293、0.144、0.060、0.022、0.007；和 4.00，$\ev{x^2} \approx 1.00$。
+所以 $\ev{v^2} = v_{\mathrm p}^2 = \frac{2\kB T}{m}$，平均動能 $\frac{1}{2}m\ev{v^2} = \kB T$。
+
+\sollabel{答案}(b) 0.990（$\Delta x \to 0$ 時趨向 1）；(c) $\ev{x^2} = 1$，平均動能 $\kB T$。
+
+\sollabel{檢查與意義}二維有 2 個平方項，能量均分給出 $2 \times \frac{1}{2}\kB T$ $\checkmark$（三維給出 $\frac{3}{2}\kB T$）。
+
+\sollabel{常見錯誤}見數值和不是 1.000 就懷疑公式（應看它是否趨向 1）。
+\end{solbox}
+
+% ---------- 7.7 ----------
+\begin{solbox}{7.7}{尾巴查表}
+\sollabel{題目}\SI{300}{K} 氧氣快過 (a) \SI{1000}{\metre\per\second}、(b) \SI{1500}{\metre\per\second} 的比例；(c) \SI{330}{K} 時各增加多少倍。
+
+\sollabel{思路}尾巴查表法：算 $v_{\mathrm p}$、算 $x_0$，用 $P \approx 1.128\left(x_0 + \frac{1}{2x_0}\right)\ee^{-x_0^2}$。
+
+\sollabel{步驟}$v_{\mathrm p} = \SI{395}{\metre\per\second}$。
+\textbf{(a)} $x_0 = 2.53$，$x_0^2 = 6.42$：$P \approx 1.128 \times 2.73 \times 0.00163 \approx 0.0050$。
+\textbf{(b)} $x_0 = 3.80$，$x_0^2 = 14.44$：$P \approx 1.128 \times 3.93 \times \num{5.4e-7} \approx \num{2.4e-6}$。
+\textbf{(c)} $v_{\mathrm p} = 395\sqrt{1.1} = \SI{414}{\metre\per\second}$：\SI{1000}{\metre\per\second} 時 $x_0^2 = 5.84$，$P \approx 0.0086$（1.7 倍）；
+\SI{1500}{\metre\per\second} 時 $x_0^2 = 13.13$，$P \approx \num{8.4e-6}$（3.6 倍）。
+
+\sollabel{答案}(a) 約 0.50\%；(b) 約 $\num{2.4e-6}$；(c) 約 1.7 倍和 3.6 倍。
+
+\sollabel{檢查與意義}$x_0^2 \propto \frac{1}{T}$，升溫 10\% 令 $x_0^2$ 減 9.1\%：門檻高時減 1.3（$\ee^{1.3} \approx 3.7$），門檻低時只減 0.58（$\ee^{0.58} \approx 1.8$）。門檻越遠越敏感——阿瑞尼斯方程的核心。
+
+\sollabel{常見錯誤}用 $\vrms$ 做尺（表~\ref{tab:c7-tail} 以 $v_{\mathrm p}$ 為單位）；忘記把 $x_0$ 平方再放入指數。
+\end{solbox}
+
+% ---------- 7.8 ----------
+\begin{solbox}{7.8}{火星的大氣}
+\sollabel{題目}火星 $v_{\text{esc}} = \SI{5.03}{\kilo\metre\per\second}$、\SI{250}{K}：能否留住 H、He、O、CO$_2$？為什麼會失去水？
+
+\sollabel{思路}尾巴查表法：$v_{\mathrm p} = \sqrt{\frac{2\kB T}{m}}$，$x_0 = \frac{v_{\text{esc}}}{v_{\mathrm p}}$，查比例再乘 $10^{15}$。
+
+\sollabel{步驟}
+\begin{center}
+\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & $v_{\mathrm p}$（\si{\metre\per\second}） & $\frac{v_{\text{esc}}}{\vrms}$ & $x_0$ & 尾巴比例 & $\times 10^{15}$ \\
+\midrule
+H（1.008 u） & 2030 & 2.0 & 2.48 & $\num{6.5e-3}$ & $10^{13}$：流失 \\
+He（4.00 u） & 1019 & 4.0 & 4.94 & $\num{1.5e-10}$ & $10^{5}$：流失 \\
+O（16.0 u） & 510 & 8.1 & 9.87 & $10^{-41}$ & 留住 \\
+CO$_2$（44.0 u） & 307 & 13.4 & 16.4 & $10^{-115}$ & 留住 \\
+\bottomrule
+\end{tabular}
+\end{center}
+水分子（$x_0 \approx 10.5$）本身不會逃逸，但紫外線把 H$_2$O 拆成 H 和 OH，拆出的 H 就像第一行那樣流失。
+
+\sollabel{答案}H、He 流失；O、CO$_2$ 留住；水經「先被拆開、氫再逃逸」而失去。
+
+\sollabel{檢查與意義}與觀測一致：火星大氣約 95\% 是 CO$_2$，至今仍在流失氫；比值大於 6 的留住。
+
+\sollabel{常見錯誤}以為 $\vrms$ 小於逃逸速度就不會流失；誤用地球的 $v_{\text{esc}}$。
+\end{solbox}
+
+% ---------- 7.9 ----------
+\begin{solbox}{7.9}{蒸發冷卻}
+\sollabel{題目}\SI{300}{K} 氣體移走快過 $2.5\,v_{\mathrm p}$ 的分子（0.585\%，平均 $7.32\,\kB T$）。(a) 新溫度；(b) 與剪 $2v_{\mathrm p}$ 比較。
+
+\sollabel{思路}能量帳本（例題 7.12）：總動能減去帶走的，除以剩下的分子數，令它等於 $\frac{3}{2}\kB T'$。
+
+\sollabel{步驟}\textbf{(a)} 總動能 $1.5N\kB T$；帶走 $0.00585N \times 7.32\,\kB T = 0.0428N\kB T$；剩下 $1.4572N\kB T$，分子 $0.99415N$，
+平均 $1.4658\,\kB T$。$T' = \frac{1.4658}{1.5}T = 0.977T \approx \SI{293}{K}$。
+\textbf{(b)} 剪 $2v_{\mathrm p}$：失去 4.6\% 分子，降溫 11.6\%；剪 $2.5v_{\mathrm p}$：失去 0.585\%，降溫 2.3\%。每失去 1\% 分子，前者降溫約 2.5\%，後者約 3.9\%。
+
+\sollabel{答案}(a) 約 \SI{293}{K}；(b) 剪得高「效率」較高（每個逃走分子帶走較多能量），但每次降溫少、要等尾巴重新長出，較慢。
+
+\sollabel{檢查與意義}逃走分子帶走 $7.3\,\kB T$，是平均的 4.9 倍。冷原子實驗就在「效率」與「速度」之間取捨。
+
+\sollabel{常見錯誤}把「帶走 2.9\% 能量」當成降溫 2.9\%（忘記分子數也減少）。
+\end{solbox}
+
+% ---------- 7.10 ----------
+\begin{solbox}{7.10}{速率選擇器}
+\sollabel{題目}螺旋槽圓柱 $L = \SI{20.0}{cm}$、扭轉 $4.8^\circ$：(a) 選 \SI{400}{\metre\per\second} 需多少轉每分鐘；(b) \SI{470}{K} 鉀原子束的高峰速率及所需轉速。
+
+\sollabel{思路}式~\eqref{eq:c7-selector}：$\omega = \frac{v\theta}{L}$；束的高峰在 $1.225\,v_{\mathrm p}$（式~\eqref{eq:c7-beam}）。
+
+\sollabel{步驟}\textbf{(a)} $\theta = 4.8 \times \frac{\pi}{180} = \SI{0.0838}{rad}$，$\omega = \frac{400 \times 0.0838}{0.200} = \SI{168}{\radian\per\second}$，
+即 $\frac{168 \times 60}{2\pi} \approx 1600$ 轉每分鐘。
+\textbf{(b)} $m = \SI{6.49e-26}{kg}$，$v_{\mathrm p} = \sqrt{\frac{2 \times \num{1.38e-23} \times 470}{\num{6.49e-26}}} \approx \SI{447}{\metre\per\second}$，
+高峰 $1.225 \times 447 \approx \SI{547}{\metre\per\second}$；$\omega = \frac{547 \times 0.0838}{0.200} \approx \SI{229}{\radian\per\second}$，約 2190 轉每分鐘。
+
+\sollabel{答案}(a) 約 1600 轉每分鐘；(b) 約 \SI{547}{\metre\per\second}，約 2190 轉每分鐘。
+
+\sollabel{檢查與意義}每分鐘兩千轉左右（與洗衣機脫水相若），技術上可行；解析度由槽的闊度決定（$\frac{\Delta v}{v} \approx \frac{\Delta\theta}{\theta}$）。
+
+\sollabel{常見錯誤}角度用度不用弧度（差 57 倍）；(b) 用爐中的 $v_{\mathrm p}$，忘記束中多了一個 $v$。
+\end{solbox}
+
+% ---------- 7.11 ----------
+\begin{solbox}{7.11}{斯特恩實驗}
+\sollabel{題目}$R = \SI{12}{cm}$，2700 轉每分鐘：(a) 500、\SI{700}{\metre\per\second} 的偏移；(b) 偏移 \SI{8.0}{mm} 的速率；(c) 偏移分佈與速率分佈的關係。
+
+\sollabel{思路}式~\eqref{eq:c7-stern}：$s = \frac{\omega R\,\Delta R}{v} \approx \frac{\omega R^2}{v}$。
+
+\sollabel{步驟}$\omega = \frac{2\pi \times 2700}{60} = \SI{283}{\radian\per\second}$，$\omega R^2 = 283 \times 0.0144 = \SI{4.07}{\square\metre\per\second}$。
+\textbf{(a)} $s_{500} = \frac{4.07}{500} = \SI{8.1}{mm}$，$s_{700} = \frac{4.07}{700} = \SI{5.8}{mm}$。
+\textbf{(b)} $v = \frac{4.07}{\num{8.0e-3}} \approx \SI{509}{\metre\per\second}$。
+\textbf{(c)} $s \propto \frac{1}{v}$ 不是直線關係：慢原子的速率間隔被「拉長」，快原子的被「擠壓」；而且到達數目按束分佈 $v^3\ee^{-\frac{mv^2}{2\kB T}}$ 加權。由濃淡換回 $f(v)$ 必須做變數轉換。
+
+\sollabel{答案}(a) 約 \SI{8.1}{mm}、\SI{5.8}{mm}；(b) 約 \SI{510}{\metre\per\second}；(c) 見上。
+
+\sollabel{檢查與意義}\SI{200}{\metre\per\second} 的速率差只對應 \SI{2.3}{mm}：1920 年的解析度只夠量平均速率，後來才改用狹縫盤。
+
+\sollabel{常見錯誤}把轉每分鐘直接當 $\omega$；把飛行時間寫成 $\frac{v}{R}$（倒轉了）。
+\end{solbox}
+
+% ---------- 7.12 ----------
+\begin{solbox}{7.12}{波茲曼因子：焰色反應}
+\sollabel{題目}鈉 3p（6 個狀態）比 3s（2 個）高 \SI{2.10}{eV}：(a) \SI{2500}{K}、(b) \SI{1500}{K} 和 \SI{3000}{K} 時的數目比；(c) 為何冷火焰黃光弱得多。
+
+\sollabel{思路}$\kB T$ 比值法：$\frac{N_2}{N_1} = 3\,\ee^{-\frac{\Delta E}{\kB T}}$，$\kB T = \num{8.61e-5}\,T$ eV。
+
+\sollabel{步驟}\textbf{(a)} $\kB T = \SI{0.215}{eV}$，$y = 9.75$，比例 $3 \times \num{5.8e-5} \approx \num{1.7e-4}$。
+\textbf{(b)} \SI{1500}{K}：$y = 16.3$，$3 \times \num{8.7e-8} \approx \num{2.6e-7}$；\SI{3000}{K}：$y = 8.13$，$3 \times \num{2.96e-4} \approx \num{8.9e-4}$。
+\textbf{(c)} 黃光強度與 3p 原子數成正比；由 2500 降到 \SI{1500}{K}，少了約 670 倍。
+
+\sollabel{答案}(a) 約 $\num{1.7e-4}$；(b) 約 $\num{2.6e-7}$、$\num{8.9e-4}$；(c) 激發原子數按波茲曼因子急降。
+
+\sollabel{類比}考試中只有「超水準發揮」的人拿滿分：題目越難（$\Delta E$ 大）或狀態越差（$T$ 低），滿分人數不是按比例、而是急劇地減少。
+
+\sollabel{檢查與意義}\SI{3000}{K} 時一千個鈉原子也不到一個被激發，但原子極多，黃光仍很耀眼。焰色反應、鈉燈、恆星測溫都靠這條關係。
+
+\sollabel{常見錯誤}忘記簡併度因子 3；誤用室溫 $\kB T = \SI{0.0259}{eV}$。
+\end{solbox}
+
+% ---------- 7.13 ----------
+\begin{solbox}{7.13}{兩能階：電子自旋共振}
+\sollabel{題目}$\Delta E = 2\mu_{\mathrm B}B$，$B = \SI{0.35}{T}$：(a) $\Delta E$；(b) \SI{300}{K} 和 \SI{4.2}{K} 的極化；(c) 與質子比較。
+
+\sollabel{思路}兩能階：極化 $= \frac{1 - \ee^{-y}}{1 + \ee^{-y}}$，$y$ 小時 $\approx \frac{y}{2}$（例題 7.16）。
+
+\sollabel{步驟}\textbf{(a)} $\Delta E = 2 \times \num{9.274e-24} \times 0.35 = \SI{6.49e-24}{J} \approx \SI{4.05e-5}{eV}$。
+\textbf{(b)} \SI{300}{K}：$y = \frac{\num{6.49e-24}}{\num{1.38e-23} \times 300} = \num{1.57e-3}$，極化 $\approx \frac{y}{2} = \num{7.8e-4}$。
+\SI{4.2}{K}：$y = 0.112$，$\ee^{-y} = 0.894$，極化 $= \frac{0.106}{1.894} \approx 0.056$。
+\textbf{(c)} 質子的 $\Delta E$ 小約 660 倍，極化（\SI{300}{K} 時約 $10^{-6}$）和每次躍遷的能量也都小約 660 倍，訊號弱得多。
+
+\sollabel{答案}(a) \SI{6.5e-24}{J}（\SI{4.1e-5}{eV}）；(b) 約 $\num{7.8e-4}$、0.056；(c) 電子自旋共振靈敏得多。
+
+\sollabel{檢查與意義}冷到液氦溫度，極化增加約 70 倍（$\propto \frac{1}{T}$）；所以實驗常冷卻樣品，而醫學 MRI 不能冷卻病人，只好用強磁場。
+
+\sollabel{常見錯誤}把極化寫成 $y$ 而不是 $\frac{y}{2}$；更低溫時仍用小 $y$ 近似。
+\end{solbox}
+
+% ---------- 7.14 ----------
+\begin{solbox}{7.14}{等溫大氣}
+\sollabel{題目}$H = \SI{8.0}{km}$：(a) 大帽山、拉薩的氣壓；(b) 減半高度；(c) \SI{260}{K}、\SI{300}{K} 的標高；(d) 氣壓降 \SI{1.0}{hPa} 的高度。
+
+\sollabel{思路}式~\eqref{eq:c7-barometric}；減半時 $\ee^{-\frac{h}{H}} = \frac{1}{2}$；$H = \frac{RT}{Mg}$；地面附近 $\Delta p = -\rho g\,\Delta h$。
+
+\sollabel{步驟}\textbf{(a)} 大帽山：$\ee^{-0.120} = 0.887$，\SI{89.9}{kPa}；拉薩：$\ee^{-0.456} = 0.634$，\SI{64.2}{kPa}。
+\textbf{(b)} $H\ln 2 = 8.0 \times 0.693 \approx \SI{5.5}{km}$。
+\textbf{(c)} $H_{260} = \frac{8.314 \times 260}{0.029 \times 9.8} \approx \SI{7.6}{km}$，$H_{300} \approx \SI{8.8}{km}$：冬天標高小，同一高山上冬天氣壓較低。
+\textbf{(d)} $\Delta h = \frac{100}{1.20 \times 9.8} \approx \SI{8.5}{m}$。
+
+\sollabel{答案}(a) 約 \SI{90}{kPa}、\SI{64}{kPa}；(b) 約 \SI{5.5}{km}；(c) 約 \SI{7.6}{km}、\SI{8.8}{km}，冬天較低；(d) 約 \SI{8.5}{m}。
+
+\sollabel{檢查與意義}拉薩每口氣的氧只有海平面的 63\%，初到者易有高山反應。(d) 說明手機能分辨上下一層樓（假設天氣不變）。
+
+\sollabel{常見錯誤}(c) 用攝氏溫度代入 $H$；(d) 在低處用 $\frac{p_0}{H}$ 與用 $\rho_0 g$ 相同，不要混淆成用 $H$ 本身。
+\end{solbox}
+
+% ---------- 7.15 ----------
+\begin{solbox}{7.15}{阿瑞尼斯方程}
+\sollabel{題目}20 至 \SI{40}{\degreeCelsius} 速率增 3.0 倍：(a) $E_{\mathrm a}$；(b) \SI{60}{\degreeCelsius} 是 \SI{20}{\degreeCelsius} 的多少倍；(c) 阿瑞尼斯圖的斜率。
+
+\sollabel{思路}式~\eqref{eq:c7-arrhenius-ratio} 取對數：$E_{\mathrm a,\,\text{mol}} = R\ln\frac{k_2}{k_1} \div \left(\frac{1}{T_1} - \frac{1}{T_2}\right)$，再用同一式預測。
+
+\sollabel{步驟}\textbf{(a)} $\frac{1}{293.15} - \frac{1}{313.15} = \num{2.179e-4}$，$E_{\mathrm a,\,\text{mol}} = 8.314 \times 1.099 \div \num{2.179e-4} \approx \SI{41.9}{\kilo\joule\per\mole}$；
+每分子 $41900 \div \NA \approx \SI{6.96e-20}{J} \approx \SI{0.43}{eV}$。
+\textbf{(b)} $\frac{1}{293.15} - \frac{1}{333.15} = \num{4.096e-4}$，$\frac{k_3}{k_1} = \ee^{5040 \times \num{4.096e-4}} = \ee^{2.065} \approx 7.9$。
+\textbf{(c)} 斜率 $= -\frac{E_{\mathrm a,\,\text{mol}}}{R} \approx \SI{-5040}{K}$。
+
+\sollabel{答案}(a) 約 \SI{42}{\kilo\joule\per\mole}（\SI{0.43}{eV}）；(b) 約 7.9 倍；(c) 約 \SI{-5040}{K}。
+
+\sollabel{檢查與意義}不是 $3 \times 3 = 9$：高溫時 $\frac{1}{T}$ 變化較慢，40 到 \SI{60}{\degreeCelsius} 只增 2.6 倍。
+
+\sollabel{常見錯誤}用攝氏溫度算 $\frac{1}{T}$；以為每 \SI{20}{\degreeCelsius} 固定乘 3。
+\end{solbox}
+
+% ---------- 7.16 ----------
+\begin{solbox}{7.16}{概念：為什麼溫度的小改變影響那麼大}
+\sollabel{題目}(a) 碰撞增加多少，為何速率可加倍；(b) 為何「\SI{10}{\degreeCelsius} 加倍」不普遍；(c) 酶降低 $E_{\mathrm a}$ \SI{20}{\kilo\joule\per\mole} 的效果；(d) 類比。
+
+\sollabel{思路}碰撞頻率 $\propto \ev{v} \propto \sqrt{T}$；能翻過山頭的比例 $\propto \ee^{-\frac{E_{\mathrm a}}{\kB T}}$。比較兩者。
+
+\sollabel{步驟}\textbf{(a)} $\sqrt{\frac{308.15}{298.15}} = 1.017$，碰撞只多 1.7\%；但 $\frac{E_{\mathrm a}}{\kB T} \approx 21$ 減少約 $21 \times 3.3\% \approx 0.7$，$\ee^{0.7} \approx 2$：多了的是「夠力」的碰撞。
+\textbf{(b)} 倍數由 $\frac{E_{\mathrm a}}{\kB T}$ 決定：\SI{100}{\kilo\joule\per\mole} 時每 \SI{10}{\degreeCelsius} 約 3.7 倍（例如蛋白質變性，煮蛋對溫度很敏感）；\SI{25}{\kilo\joule\per\mole} 時只有 1.4 倍。
+\textbf{(c)} $\ee^{\frac{20000}{8.314 \times 310}} = \ee^{7.76} \approx 2300$ 倍。
+
+\sollabel{答案}(a) 碰撞只多約 2\%，「夠力」的碰撞卻多一倍；(b) 倍數取決於活化能；(c) 約 2300 倍。
+
+\sollabel{類比}\textbf{跳高比賽}：橫杆定在世界紀錄附近，選手狀態只好了 3\%，過杆人數卻可能翻倍——只有最好的一小撮有機會。酶就像把橫杆降低，過杆人數多幾千倍。
+
+\sollabel{檢查與意義}沒有酶，體溫下許多反應要幾年；有了酶，幾毫秒完成。
+
+\sollabel{常見錯誤}把「速率加倍」歸因於「分子快了一倍」；以為催化劑提供能量（它只降低山的高度）。
+\end{solbox}

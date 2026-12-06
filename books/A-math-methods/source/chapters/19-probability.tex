@@ -1,0 +1,3266 @@
+% ============================================================
+%  第 19 章  機率與統計
+% ============================================================
+\chapter{機率與統計}
+\label{ch:probability}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說明「機率」的三種意思（對稱性、長期頻率、信心程度），並用它們解釋天文台的「降雨機率」；
+  \item 使用補集、加法、乘法規則和條件機率，並分清「互斥」與「獨立」、$P(A\,|\,B)$ 與 $P(B\,|\,A)$；
+  \item 計算離散隨機變數的期望值、變異數和標準差，並知道「獨立的量相加，變異數相加」；
+  \item 用二項分布和泊松分布描述「成功次數」和「計數」，解釋放射性計數的 $\sqrt{N}$ 規則；
+  \item 理解連續分布的\textbf{機率密度}，知道為什麼量子力學的 $|\psi|^2$ 是一種機率密度；
+  \item 使用常態分布的 68--95--99.7 規則，並用中央極限定理解釋為什麼測量誤差常常呈鐘形；
+  \item 由重複測量求平均值及其標準誤差 $\frac{\sigma}{\sqrt{N}}$，並用偏導數做\textbf{誤差傳遞}；
+  \item 用最小平方法把數據擬合成一條直線，並求出斜率；
+  \item 由隨機漫步推出擴散的 $\sqrt{t}$ 規律，並初步認識玻茲曼分布。
+\end{enumerate}
+本章用到第 4、5 章的導數、第 7、8 章的積分、第 9 章的偏導數和第 10 章的高斯積分，
+但每次用到時都會再提醒一次。
+
+\medskip
+\textbf{本章的故事線：}本章想回答一個問題——
+\textbf{「世界充滿不確定，我們還能不能說出精確的話？」}
+答案出乎意料地是「能」。單一次擲硬幣無法預測，但擲一萬次時正面所佔的比例卻非常穩定（\S\ref{sec:ch16-meaning}）；
+機率有自己的運算規則（\S\ref{sec:ch16-rules}）；
+把結果變成數字，就能談「平均」和「分散程度」（\S\ref{sec:ch16-rv}）；
+兩個最常用的離散分布描述「成功幾次」和「數到幾個」（\S\ref{sec:ch16-binom}）；
+當結果是連續的數值，機率要改用「密度」來描述（\S\ref{sec:ch16-pdf}）；
+大量微小的隨機因素加起來，總會變成同一個鐘形曲線（\S\ref{sec:ch16-normal}）；
+這正是處理測量誤差的基礎（\S\ref{sec:ch16-error}），也讓我們能從一堆數據點找出最可信的直線（\S\ref{sec:ch16-lsq}）；
+最後，一顆粒子亂走的每一步雖然無法預測，但千萬顆粒子合起來就形成了擴散，
+溫度則決定粒子怎樣分配能量（\S\ref{sec:ch16-walk}）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.95cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=5.4cm, align=center,
+              font=\small, minimum height=1.0cm},
+  q/.style={font=\scriptsize, text=qmred, align=left, right, xshift=2mm, text width=6.8cm},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S19.1 機率的意義\\\textbf{對稱性、長期頻率}};
+  \node[sec, below=of s1] (s2) {\S19.2 機率的運算規則\\\textbf{加法、乘法、條件機率}};
+  \node[sec, below=of s2] (s3) {\S19.3 隨機變數\\\textbf{期望值、變異數、標準差}};
+  \node[sec, below=of s3] (s4) {\S19.4 二項分布與泊松分布\\\textbf{成功次數、計數}};
+  \node[sec, below=of s4] (s5) {\S19.5 連續分布\\\textbf{機率密度、$|\psi|^2$}};
+  \node[sec, below=of s5] (s6) {\S19.6 常態分布\\\textbf{68--95--99.7、中央極限定理}};
+  \node[sec, below=of s6] (s7) {\S19.7 測量誤差\\\textbf{標準誤差、誤差傳遞}};
+  \node[sec, below=of s7] (s8) {\S19.8 最小平方法\\\textbf{最可信的直線}};
+  \node[sec, below=of s8, draw=qmred, fill=qmred!6] (s9) {\S19.9 隨機漫步與擴散\\\textbf{$\sqrt{t}$ 規律、玻茲曼分布}};
+  \draw (s1) -- node[q] {幾件事一起發生、或者「已知某事發生」時，機率怎樣計算？} (s2);
+  \draw (s2) -- node[q] {結果是數字時（骰子點數、能量），怎樣說「平均」和「分散」？} (s3);
+  \draw (s3) -- node[q] {重複做同一件事，成功次數有什麼規律？放射性計數呢？} (s4);
+  \draw (s4) -- node[q] {身高、位置這類「連續」的量，機率怎樣描述？} (s5);
+  \draw (s5) -- node[q] {為什麼那麼多量的分布都是鐘形？} (s6);
+  \draw (s6) -- node[q] {測量十次取平均，結果可以信到哪一位？算出來的量呢？} (s7);
+  \draw (s7) -- node[q] {不是重複量同一個量，而是量一條關係時怎麼辦？} (s8);
+  \draw (s8) -- node[q] {隨機性本身能不能產生可預測的物理現象？} (s9);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭旁的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:ch16-map}
+\end{figure}
+% ------------------------------------------------------------
+\clearpage
+\section{機率的意義}
+\label{sec:ch16-meaning}
+% ------------------------------------------------------------
+
+\begin{bridge}[動機]
+  前面十八章處理的都是「確定」的世界：知道初始位置和速度，牛頓定律就能算出以後每一刻的位置；
+  知道初始溫度分布，熱方程就能算出以後的溫度。可是真實的測量每次都有一點不同，
+  放射性原子何時衰變完全無法預知，一杯水裡 $10^{25}$ 顆分子也不可能逐一追蹤。
+  這一節先回答最基本的問題：\textbf{「機率是 70\%」到底是什麼意思？}
+\end{bridge}
+
+\subsection{問題：「明天降雨機率 70\%」是什麼意思？}
+
+香港天文台的九天天氣預報有時會寫「降雨機率 70\%」。這句話常常被誤解為
+「明天有 70\% 的時間會下雨」或者「全港 70\% 的地方會下雨」。兩個說法都不對。
+它的意思比較接近：「在過去\textbf{很多個}和明天天氣形勢相似的日子裡，大約每 10 天有 7 天下了雨。」
+
+這句話裡藏著兩個重要的想法：
+\begin{enumerate}
+  \item 單獨一天會不會下雨，我們\textbf{無法確定}；
+  \item 但在\textbf{大量重複}的情況下，下雨的\textbf{比例}是穩定、可以預測的。
+\end{enumerate}
+機率論就是研究這種「個別無法預測、整體卻有規律」的現象的數學。
+
+\subsection{基本詞彙：試驗、樣本空間、事件}
+
+在定義機率之前，先約定幾個名詞。
+
+\begin{definition}[試驗、樣本空間、事件]
+  \begin{itemize}
+    \item \kw{隨機試驗}{random experiment}：一個結果事先無法確定、但所有\textbf{可能}結果都知道的過程。
+          例如擲一顆骰子、量一次單擺的週期、數一分鐘內蓋革計數器響了幾次。
+    \item \kw{樣本空間}{sample space}：所有可能結果組成的集合，記作 $\Omega$（希臘字母，讀作 omega）。
+          擲骰子時 $\Omega = \{1,2,3,4,5,6\}$。
+    \item \kw{事件}{event}：樣本空間的一部分，也就是「我們關心的某些結果」。
+          例如「擲出偶數」是事件 $A = \{2,4,6\}$。
+  \end{itemize}
+\end{definition}
+
+大括號 $\{\ \}$ 是「集合」的記號，意思是把裡面的東西放在一起當作一整組。
+事件發生，意思是試驗的結果落在這一組裡面。
+
+\conceptcard{樣本空間與事件}{sample space and event}
+{樣本空間是「所有可能結果」的清單；事件是清單中我們關心的那部分。}
+{擲兩枚硬幣：$\Omega = \{\text{正正},\ \text{正反},\ \text{反正},\ \text{反反}\}$，共 4 個結果；
+ 事件「至少一個正面」$= \{\text{正正},\ \text{正反},\ \text{反正}\}$，包含 3 個結果。}
+{工程上做「故障樹分析」時，先要列出系統所有可能的狀態（樣本空間），再找出哪些狀態會導致事故（事件）。}
+{樣本空間像\textbf{餐廳的整本菜單}；事件像「所有辣的菜」——是菜單中圈出來的一部分。}
+
+\subsection{第一種意思：對稱性（古典機率）}
+
+一顆公平的骰子，六個面的形狀、質量完全一樣，沒有任何理由讓某一面比另一面更容易朝上。
+既然六個結果「地位相同」，每一個的機率就應該相同，都是 $\frac{1}{6}$。
+這種由\textbf{對稱性}得到機率的方法，稱為\kw{古典機率}{classical probability}：
+
+\begin{equation}
+  P(A) = \frac{\text{事件 } A \text{ 包含的結果數目}}{\text{樣本空間的結果總數}}
+       = \frac{|A|}{|\Omega|}
+  \label{eq:ch16-classical}
+\end{equation}
+
+\begin{symlist}
+  P(A) & 事件 $A$ 發生的\kw{機率}{probability}，一個介於 0 和 1 之間的純數字（沒有單位）。$P$ 取自英文 probability。 \\
+  |A| & 事件 $A$ 裡面有多少個結果。這裡的直線 $|\ |$ 表示「數目」，不是絕對值。 \\
+  |\Omega| & 樣本空間裡結果的總數。 \\
+  \text{前提} & 所有結果\textbf{同樣可能}。這個前提來自對稱性，是公式成立的條件，不是公式的結論。
+\end{symlist}
+
+例如擲一顆骰子得到偶數：$P = \frac{3}{6} = \frac{1}{2}$。
+
+\begin{keyidea}[機率的三條基本性質]
+\begin{enumerate}
+  \item $0 \le P(A) \le 1$。$P = 0$ 表示不可能發生，$P = 1$ 表示必定發生。
+  \item 整個樣本空間的機率是 1：$P(\Omega) = 1$（某個結果一定會出現）。
+  \item 兩個\textbf{不可能同時發生}的事件，「其中一個發生」的機率等於兩者機率相加。
+\end{enumerate}
+這三條是所有機率計算的出發點；下一節的全部規則都由它們推出。
+\end{keyidea}
+
+\begin{example}[兩顆骰子點數和為 7]
+  同時擲兩顆公平的骰子。點數和為 7 的機率是多少？點數和為 2 呢？哪一個點數和最常出現？
+\end{example}
+\begin{solution}
+  關鍵是選對「同樣可能」的結果。兩顆骰子要\textbf{分開}看（想像一顆紅、一顆藍），
+  結果是一對數字（紅，藍），共 $6 \times 6 = 36$ 種，每種同樣可能（圖 \ref{fig:ch16-dice-grid}）。
+
+  點數和為 7 的組合：$(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)$，共 6 種，所以
+  \[
+    P(\text{和} = 7) = \frac{6}{36} = \frac{1}{6} \approx 0.167 .
+  \]
+  點數和為 2 只有 $(1,1)$ 一種：$P(\text{和}=2) = \frac{1}{36} \approx 0.028$。
+  和為 7 的格子在圖中構成最長的一條斜線，所以 7 最常出現。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.72]
+  \foreach \r in {1,...,6} {
+    \foreach \b in {1,...,6} {
+      \pgfmathtruncatemacro{\s}{\r+\b}
+      \ifnum\s=7
+        \fill[qmorange!35] (\r-1,6-\b) rectangle (\r,7-\b);
+      \fi
+      \ifnum\s=2
+        \fill[qmteal!35] (\r-1,6-\b) rectangle (\r,7-\b);
+      \fi
+      \draw[qmgray] (\r-1,6-\b) rectangle (\r,7-\b);
+      \node[font=\scriptsize] at (\r-0.5,6.5-\b) {\s};
+    }
+  }
+  \foreach \r in {1,...,6} \node[font=\small, text=qmred] at (\r-0.5,6.45) {\r};
+  \foreach \b in {1,...,6} \node[font=\small, text=qmblue] at (-0.45,6.5-\b) {\b};
+  \node[font=\small, text=qmred] at (3,7.25) {紅骰子的點數};
+  \node[font=\small, text=qmblue, rotate=90] at (-1.25,3) {藍骰子的點數};
+  \node[font=\small, anchor=west, align=left] at (7.0,5.3) {① 每格是一個結果，\\\phantom{①} 共 36 格，同樣可能};
+  \node[font=\small, anchor=west, align=left] at (7.0,3.3) {② 橙色：點數和 $= 7$，\\\phantom{②} 共 6 格，$P = \frac{6}{36}$};
+  \node[font=\small, anchor=west, align=left] at (7.0,1.3) {③ 綠色：點數和 $= 2$，\\\phantom{③} 只有 1 格，$P = \frac{1}{36}$};
+\end{tikzpicture}
+\caption{擲兩顆骰子的樣本空間。每格裡的數字是兩顆骰子的點數和。
+① 36 個結果是「同樣可能」的基本單位；② 點數和為 7 的格子沿對角線排列，共 6 格；
+③ 點數和為 2 只有一格。讀圖時留意：點數和本身\textbf{不是}同樣可能的結果——和為 7 比和為 2 多了 6 倍的機會。}
+\label{fig:ch16-dice-grid}
+\end{figure}
+
+\begin{think}[常見誤解：「點數和由 2 到 12 共 11 種，所以每種機率都是 $\frac{1}{11}$。」]
+  古典機率的公式只適用於\textbf{同樣可能}的結果。「和為 2」只能由 $(1,1)$ 產生，「和為 7」卻有 6 種方式，
+  兩者並不同樣可能。歷史上連大數學家也犯過類似錯誤。檢查方法：想像兩顆骰子顏色不同，
+  把每一個「可區分」的結果列出來。
+\end{think}
+
+\subsection{第二種意思：長期頻率}
+
+對稱性不是每次都有。一枚圖釘落地時「針尖朝上」的機率是多少？圖釘沒有對稱性可用，
+唯一的方法是\textbf{真的擲很多次}，看看針尖朝上的比例。這就是\kw{頻率解釋}{frequency interpretation}：
+
+\begin{equation}
+  P(A) = \lim_{n\to\infty} \frac{n_A}{n}
+  \label{eq:ch16-frequency}
+\end{equation}
+
+\begin{symlist}
+  n & 重複試驗的總次數（純數字）。 \\
+  n_A & 在這 $n$ 次中，事件 $A$ 發生的次數（純數字）。 \\
+  \frac{n_A}{n} & \kw{相對頻率}{relative frequency}：$A$ 發生的比例。它會隨 $n$ 上下波動。 \\
+  \lim_{n\to\infty} & 「當 $n$ 趨向無限大時的極限」（第 4 章定義導數時用過）。意思是：試驗做得越多，比例越接近某個固定的數。
+\end{symlist}
+
+圖 \ref{fig:ch16-coin} 是用電腦模擬擲硬幣 2000 次的結果。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[
+  width=12.5cm, height=6.2cm,
+  xlabel={擲硬幣的次數 $n$（對數刻度）}, ylabel={正面的比例 $\frac{n_A}{n}$},
+  xmin=1, xmax=2500, ymin=0.25, ymax=1.08,
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmgray!60, dashed, domain=1:2500, samples=100] {0.5+0.5/sqrt(x)};
+  \addplot[qmgray!60, dashed, domain=4:2500, samples=100] {0.5-0.5/sqrt(x)};
+  \addplot[qmred, thick, domain=1:2500] {0.5};
+  \addplot[qmblue, thick, mark=*, mark size=1pt] coordinates {
+  (1,1.0) (2,1.0) (3,0.667) (4,0.75) (5,0.6) (6,0.667) (7,0.714) (8,0.625) (9,0.667) (10,0.7) (11,0.727) (13,0.769) (14,0.714) (16,0.75) (18,0.667) (20,0.65) (22,0.636) (25,0.64) (28,0.643) (32,0.625) (35,0.629) (40,0.625) (45,0.622) (50,0.58) (56,0.589) (63,0.556) (71,0.535) (79,0.519) (89,0.551) (100,0.54) (112,0.554) (126,0.54) (141,0.574) (158,0.582) (178,0.551) (200,0.55) (224,0.536) (251,0.534) (282,0.518) (316,0.513) (355,0.515) (398,0.525) (447,0.537) (501,0.519) (562,0.523) (631,0.528) (708,0.527) (794,0.534) (891,0.535) (1000,0.537) (1122,0.531) (1259,0.53) (1413,0.526) (1585,0.519) (1778,0.514) (1995,0.516)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:1.3,0.93) {① 頭幾次：比例劇烈跳動};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north] at (axis cs:300,0.46) {② 紅線：真實機率 $0.5$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south] at (axis cs:300,0.63) {③ 虛線：典型偏差 $\pm\frac{0.5}{\sqrt{n}}$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north] at (axis cs:12,0.34) {④ 次數多了，比例被「夾」向 0.5};
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{模擬擲一枚公平硬幣 2000 次，每擲一次就重新計算「正面的比例」（藍線）。橫軸用對數刻度，
+方便同時看到頭幾次和後面上千次。① 擲的次數少時，比例可以是 1.0 或 0.6，完全不可靠；
+② 紅線是真實機率 0.5；③ 灰色虛線 $0.5 \pm \frac{0.5}{\sqrt{n}}$ 是比例「典型」會偏離的範圍（原因見 \S\ref{sec:ch16-binom}）；
+④ 次數越多，藍線越貼近紅線，但永遠有一點點隨機的偏差。}
+\label{fig:ch16-coin}
+\end{figure}
+
+這個「比例最終穩定下來」的現象，稱為\kw{大數法則}{law of large numbers}。
+讀圖時要留意一件很重要的事：偏差的「典型大小」是 $\frac{0.5}{\sqrt{n}}$，隨 $n$ 增加而縮小，但縮得很慢——
+要把偏差縮小 10 倍，擲的次數要增加 100 倍。這個 $\sqrt{n}$ 會在本章反覆出現。
+
+\conceptcard{機率（頻率解釋）}{probability as long-run frequency}
+{把同一個隨機試驗重複非常多次，事件發生的比例會趨向一個固定的數，這個數就是它的機率。}
+{圖 \ref{fig:ch16-coin} 中，擲 2000 次時正面比例是 0.516，已經很接近 0.5。
+ 放射性原子在「一個半衰期」內衰變的機率是 $\frac{1}{2}$：一大堆原子經過一個半衰期，大約一半衰變了。}
+{保險公司由大量保單的歷史數據算出事故的頻率，據此訂保費；天文台由過去天氣的統計訂出「降雨機率」。}
+{像一間大型連鎖快餐店：你無法預測下一位顧客點什麼，但每天售出的漢堡總數卻相當穩定，店方可以據此訂貨。}
+
+\subsection{第三種意思：信心程度}
+
+「火星上曾經有生命的機率」是多少？這件事只發生一次（或者根本沒有發生），無法重複試驗，
+也沒有對稱性可用。這時「機率」指的是\textbf{根據現有證據，我們有多相信一件事}，
+稱為\kw{主觀機率}{subjective probability}或\kw{貝氏機率}{Bayesian probability}。
+下一節會看到，新證據出現時，這種信心程度可以用\kw{貝氏定理}{Bayes' theorem}有系統地更新。
+
+三種解釋在日常計算中用的是\textbf{同一套規則}，所以在大部分物理問題裡，不需要擔心自己用的是哪一種。
+
+\begin{physmeaning}
+\textbf{為什麼物理需要機率？}有兩個很不同的原因：
+\begin{enumerate}
+  \item \textbf{因為我們知道得不夠多。}一杯水約有 $8 \times 10^{24}$ 顆水分子（250 g 的水）。
+        原則上每顆分子都遵守牛頓定律，但我們既不可能量出所有分子的初始位置，也不可能解那麼多條方程。
+        於是\kw{統計力學}{statistical mechanics}放棄追蹤個別分子，只問「平均來說」會怎樣——溫度、壓力都是這樣的平均（冊C）。
+  \item \textbf{因為大自然本身就是隨機的。}量子力學認為：一顆放射性原子什麼時候衰變，
+        不是因為我們知道得不夠，而是\textbf{原則上}無法預測；能預測的只有機率（冊E）。
+\end{enumerate}
+
+\textbf{接近「對稱性」理想的例子：}經過精密製造的賭場骰子；兩個完全相同的原子能態。
+
+\textbf{違反的例子：}灌了鉛的骰子；圖釘落地；真實的硬幣立在桌上旋轉時，正反兩面的機率可以明顯不等。
+
+\textbf{科技應用：}密碼學需要不可預測的隨機數；保險、醫學試驗、天氣預報、粒子物理的「發現」，全都建立在機率之上。
+\end{physmeaning}
+
+\begin{simplebox}
+  機率就是「長遠來看，每 100 次會發生幾次」。
+  你猜不中下一次，但你可以非常準確地猜中「一萬次裡大約有多少次」。
+\end{simplebox}
+
+\begin{think}[常見誤解：「已經連續開了 5 次『大』，下一次開『小』的機會一定比較高。」]
+  這叫\kw{賭徒謬誤}{gambler's fallacy}。骰子沒有記憶：每一次擲出的結果和之前完全無關。
+  大數法則說的是「比例」會趨近 0.5，並\textbf{不是}靠之後「補償」前面的偏差，
+  而是靠\textbf{後面大量的新結果把前面少數結果的影響稀釋掉}。
+  例如先有 5 次「大」，再擲 1000 次（約 500 大、500 小），比例是 $\frac{505}{1005} \approx 0.502$——
+  那 5 次多出來的「大」仍然在，只是被淹沒了。
+\end{think}
+
+\begin{think}[常見誤解：「降雨機率 70\% 表示明天 70\% 的時間會下雨。」]
+  不是。它說的是「明天\textbf{會不會}下雨」這件事的機率，和下多久、下在多大範圍無關。
+  一天之內只下了十分鐘雨，那天也算「下了雨」。
+\end{think}
+
+\subsection{數數的技巧：排列與組合}
+
+古典機率要數「有幾個結果」。結果太多時，一個一個列出來不切實際，需要一些數數的技巧。
+
+\begin{mathnote}[階乘、排列、組合]
+\begin{itemize}
+  \item \kw{階乘}{factorial}：$n! = n \times (n-1) \times \cdots \times 2 \times 1$，
+        是把 $n$ 件不同的東西排成一列的方法數。例如 3 個人排隊：$3! = 6$ 種。
+        約定 $0! = 1$（「把零件東西排好」只有一種方法：什麼都不做）。
+  \item \kw{組合}{combination}：由 $n$ 件不同的東西中\textbf{選出} $k$ 件、不理會次序，方法數是
+\end{itemize}
+\begin{equation}
+  \binom{n}{k} = \frac{n!}{k!\,(n-k)!}
+  \label{eq:ch16-binom-coef}
+\end{equation}
+\begin{symlist}
+  \binom{n}{k} & 讀作「$n$ 選 $k$」，是一個正整數，也寫作 $C^n_k$。 \\
+  n & 可供選擇的東西的總數。 \\
+  k & 要選出的數目，$0 \le k \le n$。 \\
+  n! & 先把 $n$ 件東西全部排成一列的方法數。 \\
+  k!\,(n-k)! & 被選中的 $k$ 件之間的次序、沒被選中的 $n-k$ 件之間的次序都不重要，所以要把這兩部分的排法除掉。
+\end{symlist}
+例如由 5 人中選 2 人做代表：$\binom{5}{2} = \frac{5!}{2!\,3!} = \frac{120}{2 \times 6} = 10$ 種。
+\end{mathnote}
+
+\begin{example}[六合彩頭獎]
+  香港的六合彩由 1 至 49 號中攪出 6 個號碼。買一注（選 6 個號碼）中頭獎（6 個全中）的機率是多少？
+\end{example}
+\begin{solution}
+  攪出哪 6 個號碼，次序不重要，所以是「49 選 6」。所有結果同樣可能（攪珠機的設計目的就是對稱性），共
+  \[
+    \binom{49}{6} = \frac{49 \times 48 \times 47 \times 46 \times 45 \times 44}{6 \times 5 \times 4 \times 3 \times 2 \times 1}
+    = 13\,983\,816
+  \]
+  種。第一個等號用了一個約分技巧：$\frac{49!}{43!}$ 只剩分子的頭 6 項。你的一注只對應其中 1 種，所以
+  \[
+    P(\text{頭獎}) = \frac{1}{13\,983\,816} \approx 7.2 \times 10^{-8} .
+  \]
+  用第 1 章的數量級語言：約一千四百萬分之一。六合彩大約每星期攪珠三次，一年約 150 期；
+  如果每期買一注，平均要買約 $\frac{13\,983\,816}{150} \approx 9 \times 10^{4}$ 年才中一次頭獎——
+  比人類有文字記載的歷史（約五千年）還長十幾倍。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{機率的運算規則}
+\label{sec:ch16-rules}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節說明了單一事件的機率是什麼意思，並用數數的方法算出了一些機率。
+  但實際問題常常涉及\textbf{幾件事}：「兩個偵測器\textbf{都}記錄到粒子」「\textbf{至少一個}零件壞掉」
+  「\textbf{已知}檢驗呈陽性，真的患病的機率是多少？」
+  這一節回答：\textbf{事件之間用「或」「且」「已知」連接時，機率怎樣計算？}
+\end{bridge}
+
+\subsection{用圖來想：文氏圖}
+
+把樣本空間 $\Omega$ 畫成一個長方形，事件畫成長方形裡的圓圈，圓圈的\textbf{面積}代表機率
+（整個長方形的面積定為 1）。這種圖叫\kw{文氏圖}{Venn diagram}（圖 \ref{fig:ch16-venn}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \begin{scope}
+    \draw[thick, qmgray] (-2.3,-1.6) rectangle (2.3,1.6);
+    \begin{scope}
+      \clip (-0.55,0) circle (1.1);
+      \fill[qmpurple!35] (0.55,0) circle (1.1);
+    \end{scope}
+    \draw[qmblue, thick] (-0.55,0) circle (1.1);
+    \draw[qmorange, thick] (0.55,0) circle (1.1);
+    \node[font=\small, text=qmblue] at (-1.15,0.2) {$A$};
+    \node[font=\small, text=qmorange] at (1.15,0.2) {$B$};
+    \node[font=\scriptsize] at (0,0) {①};
+    \node[font=\small] at (-1.95,1.3) {$\Omega$};
+    \node[font=\small, align=center] at (0,-2.2) {① 紫色：$A \cap B$（$A$ 且 $B$）};
+  \end{scope}
+  \begin{scope}[xshift=5.3cm]
+    \draw[thick, qmgray] (-2.3,-1.6) rectangle (2.3,1.6);
+    \fill[qmteal!25] (-0.55,0) circle (1.1);
+    \fill[qmteal!25] (0.55,0) circle (1.1);
+    \draw[qmblue, thick] (-0.55,0) circle (1.1);
+    \draw[qmorange, thick] (0.55,0) circle (1.1);
+    \node[font=\small, text=qmblue] at (-1.15,0.2) {$A$};
+    \node[font=\small, text=qmorange] at (1.15,0.2) {$B$};
+    \node[font=\small] at (-1.95,1.3) {$\Omega$};
+    \node[font=\small, align=center] at (0,-2.2) {② 綠色：$A \cup B$（$A$ 或 $B$）};
+  \end{scope}
+  \begin{scope}[xshift=10.6cm]
+    \fill[qmred!15] (-2.3,-1.6) rectangle (2.3,1.6);
+    \draw[thick, qmgray] (-2.3,-1.6) rectangle (2.3,1.6);
+    \fill[white] (0,0) circle (1.1);
+    \draw[qmblue, thick] (0,0) circle (1.1);
+    \node[font=\small, text=qmblue] at (0,0) {$A$};
+    \node[font=\small] at (-1.95,1.3) {$\Omega$};
+    \node[font=\small, align=center] at (0,-2.2) {③ 紅色：$A^{c}$（非 $A$）};
+  \end{scope}
+\end{tikzpicture}
+\caption{文氏圖。長方形是全部可能結果（面積 1），圓圈是事件，面積代表機率。
+① 兩圓重疊的部分是「$A$ 和 $B$ 同時發生」；② 兩圓合起來的整個範圍是「$A$ 或 $B$（至少一個）發生」；
+③ 圓圈外的部分是「$A$ 不發生」。}
+\label{fig:ch16-venn}
+\end{figure}
+
+記號說明：
+\begin{itemize}
+  \item $A \cap B$：讀作「$A$ 交 $B$」，意思是「$A$ \textbf{且} $B$」都發生。記號 $\cap$ 像一個倒轉的杯，想成「兩者的共同部分」。
+  \item $A \cup B$：讀作「$A$ 聯 $B$」，意思是「$A$ \textbf{或} $B$」（至少一個）發生。記號 $\cup$ 像一個杯，把兩者都裝進去。
+  \item $A^{c}$：$A$ 的\kw{補集}{complement}，意思是「$A$ \textbf{不}發生」。
+\end{itemize}
+
+\subsection{補集規則：「至少一次」的捷徑}
+
+$A$ 和「非 $A$」合起來剛好是整個樣本空間，而且不會同時發生，所以由上一節的基本性質：
+\begin{equation}
+  P(A^{c}) = 1 - P(A)
+  \label{eq:ch16-complement}
+\end{equation}
+
+\begin{symlist}
+  P(A) & 事件 $A$ 發生的機率。 \\
+  P(A^{c}) & $A$ \textbf{不}發生的機率。 \\
+  1 & 整個樣本空間的機率（某個結果必定發生）。
+\end{symlist}
+
+這條看似平凡的規則非常有用：「\textbf{至少}一次」的機率通常很難直接算，但「\textbf{一次也沒有}」卻很容易算。
+
+\subsection{加法規則：「或」}
+
+$P(A \cup B)$ 是綠色範圍的面積。如果把 $A$ 的面積和 $B$ 的面積相加，中間紫色的重疊部分會被\textbf{數了兩次}，
+所以要減去一次：
+\begin{equation}
+  P(A \cup B) = P(A) + P(B) - P(A \cap B)
+  \label{eq:ch16-addition}
+\end{equation}
+
+\begin{symlist}
+  P(A \cup B) & $A$ 或 $B$（至少一個）發生的機率。 \\
+  P(A),\ P(B) & 各自發生的機率。 \\
+  P(A \cap B) & 兩者同時發生的機率，減去它是為了抵消重複計算。
+\end{symlist}
+
+如果 $A$ 和 $B$ \textbf{不可能同時發生}（兩圓不重疊），就稱它們\kw{互斥}{mutually exclusive}，
+此時 $P(A \cap B) = 0$，公式簡化為 $P(A \cup B) = P(A) + P(B)$。
+
+\begin{example}[抽撲克牌]
+  由一副 52 張的撲克牌中抽一張。抽到「紅心」或「人頭牌（J、Q、K）」的機率是多少？
+\end{example}
+\begin{solution}
+  紅心有 13 張：$P(\text{紅心}) = \frac{13}{52}$。人頭牌有 $4 \times 3 = 12$ 張：$P(\text{人頭}) = \frac{12}{52}$。
+  兩者並不互斥：紅心 J、Q、K 共 3 張同時屬於兩者，$P(\text{紅心且人頭}) = \frac{3}{52}$。由式 \eqref{eq:ch16-addition}：
+  \[
+    P = \frac{13}{52} + \frac{12}{52} - \frac{3}{52} = \frac{22}{52} \approx 0.42 .
+  \]
+  如果忘了減去重疊部分，就會得到 $\frac{25}{52}$——多數了 3 張牌。
+\end{solution}
+
+\subsection{條件機率：「已知」}
+
+很多時候我們已經知道一部分資訊。例如擲一顆骰子，朋友偷看了一眼，告訴你「是偶數」。
+這時擲出 6 的機率不再是 $\frac{1}{6}$，而是 $\frac{1}{3}$：可能的結果只剩下 $\{2,4,6\}$ 三個。
+
+在文氏圖上，「已知 $B$ 發生」等於把整個世界縮小成圓圈 $B$；在這個新世界裡，$A$ 發生的部分只剩下重疊區 $A \cap B$。
+於是
+\begin{equation}
+  P(A \,|\, B) = \frac{P(A \cap B)}{P(B)}
+  \label{eq:ch16-conditional}
+\end{equation}
+
+\begin{symlist}
+  P(A \,|\, B) & \kw{條件機率}{conditional probability}：在\textbf{已知 $B$ 發生}的前提下，$A$ 發生的機率。直線「$|$」讀作「已知」。 \\
+  P(A \cap B) & $A$、$B$ 同時發生的機率（紫色部分）。 \\
+  P(B) & $B$ 發生的機率，必須大於 0。除以它，是把「新世界」$B$ 的總面積重新定為 1。
+\end{symlist}
+
+骰子例子：$P(6 \,|\, \text{偶數}) = \frac{P(\text{6 且偶數})}{P(\text{偶數})} = \frac{\frac{1}{6}}{\frac{1}{2}} = \frac{1}{3}$。
+
+\conceptcard{條件機率}{conditional probability}
+{得知某件事已經發生後，重新計算的機率。它把樣本空間縮小到「已知發生的那部分」。}
+{一般香港人某天帶雨傘出門的機率可能只有 3 成；但\textbf{已知}天文台發出了黃色暴雨警告，這個機率會高得多。}
+{醫學診斷（已知檢驗結果，求患病機率）、垃圾郵件過濾（已知郵件含某些字，求它是垃圾郵件的機率）、
+ 天氣預報（已知今天的氣壓形勢，求明天下雨的機率）。}
+{像在一個大商場找朋友：本來他可能在任何一層；朋友傳訊息說「我在三樓」，你搜尋的範圍就只剩三樓，
+ 在三樓各店舖找到他的機率都相應提高了。}
+
+\subsection{乘法規則與獨立}
+
+把式 \eqref{eq:ch16-conditional} 兩邊乘以 $P(B)$，得到「且」的計算方法：
+\begin{equation}
+  P(A \cap B) = P(A \,|\, B)\, P(B)
+  \label{eq:ch16-multiplication}
+\end{equation}
+
+\begin{symlist}
+  P(A \cap B) & $A$、$B$ 同時發生的機率。 \\
+  P(B) & 先發生（或先考慮）的事件 $B$ 的機率。 \\
+  P(A \,|\, B) & 在 $B$ 已經發生的條件下，$A$ 再發生的機率。
+\end{symlist}
+
+白話來說：「兩件事都發生」＝「第一件發生」×「在第一件發生之後，第二件也發生」。
+
+如果知道 $B$ 發生，完全不影響 $A$ 的機率，也就是
+\[
+  P(A \,|\, B) = P(A),
+\]
+就說 $A$ 和 $B$ \kw{獨立}{independent}。這時乘法規則變得特別簡單：
+\begin{equation}
+  P(A \cap B) = P(A)\, P(B) \qquad (\text{$A$、$B$ 獨立})
+  \label{eq:ch16-independent}
+\end{equation}
+
+\begin{symlist}
+  P(A),\ P(B) & 兩個獨立事件各自的機率。 \\
+  P(A \cap B) & 兩者同時發生的機率，等於兩個機率直接相乘。
+\end{symlist}
+
+\begin{keyidea}[「或」用加法，「且」用乘法]
+\begin{itemize}
+  \item 「$A$ \textbf{或} $B$」：互斥時直接\textbf{相加}；不互斥時要減去重疊。
+  \item 「$A$ \textbf{且} $B$」：獨立時直接\textbf{相乘}；不獨立時要用條件機率。
+  \item 「\textbf{至少一次}」：先算「一次也沒有」，再用 $1$ 減。
+\end{itemize}
+\end{keyidea}
+
+\begin{think}[常見誤解：「互斥就是獨立。」]
+  剛好相反！互斥的兩件事\textbf{極不獨立}：如果 $A$ 發生了，你就\textbf{確定} $B$ 沒有發生——知道 $A$ 大大改變了 $B$ 的機率。
+  例如擲一次骰子，「擲出 1」和「擲出 2」互斥；已知擲出 1，擲出 2 的機率立即變成 0。
+  獨立的例子是「第一次擲出 1」和「第二次擲出 2」——兩次擲骰互不影響，兩者也可以同時發生。
+\end{think}
+
+\begin{example}[兩個偵測器]
+  粒子物理實驗常把兩個偵測器前後排列，只有兩者\textbf{都}記錄到訊號才算「真的有粒子通過」，以排除雜訊。
+  假設每個偵測器記錄到一顆通過的粒子的機率（\kw{偵測效率}{detection efficiency}）都是 0.90，
+  而且兩者獨立。(a) 一顆粒子被兩者都記錄的機率是多少？(b) 至少被一個記錄的機率呢？
+\end{example}
+\begin{solution}
+  (a) 「且」＋獨立 \ensuremath{\rightarrow} 相乘：$P = 0.90 \times 0.90 = 0.81$。要求兩者都記錄，效率由 90\% 降到 81\%。
+
+  (b) 「至少一個」\ensuremath{\rightarrow} 先算「兩個都沒有記錄」：每個漏掉的機率是 $1 - 0.90 = 0.10$，兩者都漏掉是 $0.10 \times 0.10 = 0.01$。
+  所以 $P(\text{至少一個}) = 1 - 0.01 = 0.99$。
+
+  \textbf{檢查：}用加法規則也可以：$0.90 + 0.90 - 0.81 = 0.99$。兩種方法一致。
+\end{solution}
+
+\begin{history}[機率論的起源：一個賭徒的問題]
+  十七世紀的法國貴族德梅雷（Chevalier de Méré）注意到：「擲一顆骰子 4 次，至少出現一次 6」似乎對他有利，
+  但「擲兩顆骰子 24 次，至少出現一次雙 6」卻似乎對他不利，雖然兩者看來「比例相同」（$\frac{4}{6} = \frac{24}{36}$）。
+  他向數學家帕斯卡請教；1654 年帕斯卡與費馬的通信，被公認為機率論的開端。
+  用補集規則，答案一目了然：
+  \[
+    1 - \left(\frac{5}{6}\right)^{4} \approx 0.518, \qquad 1 - \left(\frac{35}{36}\right)^{24} \approx 0.491 .
+  \]
+  前者略大於一半，後者略小於一半——德梅雷的感覺是對的。
+\end{history}
+
+\begin{example}[生日問題]
+  一班有 23 個學生。至少有兩人同一天生日的機率是多少？（忽略 2 月 29 日，假設 365 天同樣可能。）
+\end{example}
+\begin{solution}
+  「至少兩人同一天」包含太多情況，改算補集「\textbf{所有人生日都不同}」。
+  讓學生一個一個報出生日：
+  \begin{itemize}
+    \item 第 1 人：任何一天都可以，機率 $\frac{365}{365}$；
+    \item 第 2 人：要避開第 1 人的生日，機率 $\frac{364}{365}$；
+    \item 第 3 人：要避開前兩人，機率 $\frac{363}{365}$；
+    \item ……第 23 人：要避開前 22 人，機率 $\frac{343}{365}$。
+  \end{itemize}
+  每一步的機率都是「在前面的人都不同的條件下」，所以用乘法規則連乘：
+  \[
+    P(\text{全部不同}) = \frac{365}{365} \times \frac{364}{365} \times \cdots \times \frac{343}{365} \approx 0.4927 .
+  \]
+  因此 $P(\text{至少兩人同一天}) = 1 - 0.4927 \approx 0.507$，\textbf{超過一半}！
+  大部分人的直覺是「很低」，因為他們想的是「有人和\textbf{我}同一天生日」；
+  但 23 人之間共有 $\binom{23}{2} = 253$ 對，每一對都有機會「撞生日」（圖 \ref{fig:ch16-birthday}）。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=11cm, height=6cm,
+  xlabel={班上人數 $n$}, ylabel={至少兩人同一天生日的機率},
+  xmin=0, xmax=70, ymin=0, ymax=1.05,
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmblue, thick, mark=*, mark size=0.9pt] coordinates {
+  (1,0.0000) (2,0.0027) (4,0.0164) (6,0.0405) (8,0.0743) (10,0.1169) (12,0.1670) (14,0.2231) (16,0.2836) (18,0.3469) (20,0.4114) (22,0.4757) (23,0.5073) (24,0.5383) (26,0.5982) (28,0.6545) (30,0.7063) (32,0.7533) (34,0.7953) (36,0.8322) (38,0.8641) (40,0.8912) (42,0.9140) (44,0.9329) (46,0.9483) (48,0.9606) (50,0.9704) (52,0.9780) (54,0.9839) (56,0.9883) (58,0.9917) (60,0.9941) (62,0.9959) (64,0.9972) (66,0.9981) (68,0.9987) (70,0.9992)};
+  \draw[qmorange, dashed] (axis cs:0,0.5073) -- (axis cs:23,0.5073) -- (axis cs:23,0);
+  \fill[qmorange] (axis cs:23,0.5073) circle (2pt);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:25,0.42) {① $n = 23$：機率剛超過 $0.5$};
+  \draw[qmred, dashed] (axis cs:50,0) -- (axis cs:50,0.9704);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north] at (axis cs:55,0.85) {② $n = 50$：約 $0.97$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:2,0.75) {③ 曲線上升得比直覺快得多};
+\end{axis}
+\end{tikzpicture}
+\caption{生日問題：班上有 $n$ 人時，至少兩人同一天生日的機率。① 23 人時已超過一半（橙色虛線）；
+② 50 人時約 97\%，幾乎肯定；③ 曲線在 10 至 40 人之間急升，原因是「配對」的數目 $\binom{n}{2}$ 大約隨 $n^2$ 增長。}
+\label{fig:ch16-birthday}
+\end{figure}
+
+\subsection{貝氏定理：把 $P(B\,|\,A)$ 翻轉成 $P(A\,|\,B)$}
+
+乘法規則可以用兩種次序寫：$P(A \cap B) = P(A \,|\, B)P(B) = P(B \,|\, A)P(A)$。取後兩者相等，除以 $P(B)$：
+\begin{equation}
+  P(A \,|\, B) = \frac{P(B \,|\, A)\, P(A)}{P(B)}
+  \label{eq:ch16-bayes}
+\end{equation}
+
+\begin{symlist}
+  P(A) & \kw{先驗機率}{prior probability}：看到證據 $B$ \textbf{之前}，對 $A$ 的相信程度。 \\
+  P(B \,|\, A) & 如果 $A$ 是真的，看到證據 $B$ 的機率（通常容易由實驗或模型知道）。 \\
+  P(B) & 看到證據 $B$ 的總機率（不論 $A$ 真假），用來把結果歸一化。 \\
+  P(A \,|\, B) & \kw{後驗機率}{posterior probability}：看到證據 $B$ \textbf{之後}，對 $A$ 的新的相信程度。
+\end{symlist}
+
+\begin{example}[醫學檢驗的陷阱]
+  某種疾病在人群中的患病率是 1\%。一種檢驗：患者有 99\% 機會驗出陽性；
+  但健康的人也有 5\% 機會\textbf{錯誤地}驗出陽性（\kw{偽陽性}{false positive}）。
+  某人驗出陽性，他真的患病的機率是多少？
+\end{example}
+\begin{solution}
+  用\kw{樹形圖}{tree diagram}最清楚（圖 \ref{fig:ch16-tree}）。想像 10\,000 人接受檢驗：
+  \begin{itemize}
+    \item 患病：$10\,000 \times 1\% = 100$ 人，其中 $100 \times 99\% = 99$ 人陽性；
+    \item 健康：$9\,900$ 人，其中 $9\,900 \times 5\% = 495$ 人陽性。
+  \end{itemize}
+  陽性的人總共 $99 + 495 = 594$ 人，其中真正患病的只有 99 人：
+  \[
+    P(\text{患病} \,|\, \text{陽性}) = \frac{99}{594} \approx 0.167 .
+  \]
+  也就是說，驗出陽性的人\textbf{只有約六分之一}真的患病！用式 \eqref{eq:ch16-bayes} 寫也一樣：
+  \[
+    P(\text{患病}\,|\,\text{陽性}) = \frac{P(\text{陽性}\,|\,\text{患病})\,P(\text{患病})}{P(\text{陽性})}
+    = \frac{0.99 \times 0.01}{0.0099 + 0.0495} = \frac{0.0099}{0.0594} \approx 0.167 .
+  \]原因是健康的人太多了：5\% 的偽陽性乘上 9900 人，遠多於 99 個真陽性。
+  如果這個人再做一次獨立的檢驗又是陽性，把 $\frac{1}{6}$ 當作新的先驗機率再算一次，後驗機率會升到約 0.80。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=qmblue, fill=qmblue!5, rounded corners, font=\small, align=center, inner sep=3pt},
+  posb/.style={draw=qmred, fill=qmred!8, rounded corners, font=\small, align=center, inner sep=3pt},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1pt}, >=Stealth]
+  \node[box] (all) at (0,0) {10\,000 人};
+  \node[box] (sick) at (4,1.7) {患病\\100 人};
+  \node[box] (well) at (4,-1.7) {健康\\9\,900 人};
+  \node[posb] (sp) at (8.8,2.5) {① 陽性 99 人（真陽性）};
+  \node[box] (sn) at (8.8,1.1) {陰性 1 人};
+  \node[posb] (wp) at (8.8,-1.1) {② 陽性 495 人（偽陽性）};
+  \node[box] (wn) at (8.8,-2.5) {陰性 9\,405 人};
+  \draw[->, thick] (all) -- node[lab, above, sloped] {1\%} (sick);
+  \draw[->, thick] (all) -- node[lab, below, sloped] {99\%} (well);
+  \draw[->, thick] (sick.east) -- node[lab, above, sloped] {99\%} (sp.west);
+  \draw[->, thick] (sick.east) -- node[lab, below, sloped] {1\%} (sn.west);
+  \draw[->, thick] (well.east) -- node[lab, above, sloped] {5\%} (wp.west);
+  \draw[->, thick] (well.east) -- node[lab, below, sloped] {95\%} (wn.west);
+  \node[font=\small, text=qmred, align=left, anchor=west] at (-0.8,-3.7)
+    {③ 已知陽性：只看紅框，共 $99 + 495 = 594$ 人；其中真的患病的比例 $= \frac{99}{594} \approx 17\%$};
+\end{tikzpicture}
+\caption{醫學檢驗的樹形圖（以 10\,000 人為例）。每條分支上的百分比是條件機率，沿路徑相乘得到人數。
+① 患者中驗出陽性的人；② 健康者中被誤判為陽性的人——數目反而是 ① 的五倍；
+③ 「已知陽性」就是只看紅框，這就是條件機率「縮小樣本空間」的意思。}
+\label{fig:ch16-tree}
+\end{figure}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}條件機率和貝氏定理描述了\textbf{科學怎樣從證據中學習}：
+先有一個假設（先驗），做實驗得到數據（證據），然後更新對假設的信心（後驗）。
+它也提醒我們：「如果假設成立，看到這個數據的機率」$P(\text{數據}\,|\,\text{假設})$ 和
+「看到這個數據後，假設成立的機率」$P(\text{假設}\,|\,\text{數據})$ 是\textbf{兩回事}。
+
+\textbf{接近的例子：}天文學家用貝氏方法由微弱的訊號推斷系外行星是否存在；
+重力波偵測用它由雜訊中判斷兩個黑洞的質量。
+
+\textbf{違反（誤用）的例子：}\kw{檢察官謬誤}{prosecutor's fallacy}——「如果被告是無辜的，DNA 吻合的機率只有百萬分之一，
+所以被告無辜的機率只有百萬分之一」。這把 $P(\text{吻合}\,|\,\text{無辜})$ 當成了 $P(\text{無辜}\,|\,\text{吻合})$；
+如果城市裡有幾百萬人，光是偶然吻合的人就可能有好幾個。
+
+\textbf{科技應用：}垃圾郵件過濾器、機器學習的分類器、醫學篩檢政策、自動駕駛汽車的定位系統，都在做貝氏更新。
+\end{physmeaning}
+
+\begin{simplebox}
+  「條件機率」＝先把不可能的情況全部刪掉，再在剩下的情況裡數比例。
+  貝氏定理的教訓：一個很準的檢驗，用在一種很罕見的病上，大部分陽性結果仍然可能是假警報——
+  因為健康的人實在太多了。
+\end{simplebox}
+
+\begin{think}[常見誤解：「檢驗準確度 99\%，所以陽性就有 99\% 機會患病。」]
+  99\% 是 $P(\text{陽性}\,|\,\text{患病})$，不是 $P(\text{患病}\,|\,\text{陽性})$。
+  後者還取決於疾病本身有多罕見（先驗機率）。上面的例子中，後者只有約 17\%。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{隨機變數：期望值、變異數與標準差}
+\label{sec:ch16-rv}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節學會了事件的機率怎樣組合。但物理關心的通常不是「事件」，而是\textbf{數字}：
+  骰子的點數、一分鐘內的計數、一顆分子的能量、一次測量的讀數。
+  這一節回答：\textbf{當隨機的結果是一個數字時，怎樣描述它的「典型值」和「分散程度」？}
+\end{bridge}
+
+\subsection{隨機變數與機率分布}
+
+\begin{definition}[隨機變數]
+  \kw{隨機變數}{random variable}是一個「由隨機試驗的結果決定的數」，通常用大寫字母 $X$ 表示；
+  它實際取到的某個值用小寫字母 $x$ 表示。
+  如果它只能取一個個分開的值（例如 $0,1,2,\ldots$），稱為\kw{離散}{discrete}隨機變數。
+\end{definition}
+
+列出每個可能值 $x_i$，以及取到它的機率
+\[
+  p_i = P(X = x_i),
+\]
+就得到 $X$ 的\kw{機率分布}{probability distribution}。
+由於某一個值必定會出現，所有機率加起來等於 1：
+\begin{equation}
+  \sum_{i} p_i = 1
+  \label{eq:ch16-normalization}
+\end{equation}
+
+\begin{symlist}
+  x_i & 隨機變數第 $i$ 個可能的值（下標 $i$ 只是編號）。 \\
+  p_i & 取到 $x_i$ 的機率，$0 \le p_i \le 1$。 \\
+  \sum_{i} & 希臘字母 sigma 的大寫，意思是「把所有 $i$ 的項加起來」（第 7 章介紹過，第 6 章寫級數時也用過）。 \\
+  1 & 必定發生的機率。這個條件稱為\kw{歸一化}{normalization}。
+\end{symlist}
+
+\begin{mathnote}[大寫 $X$ 與小寫 $x$]
+  $X$ 是「還沒擲的骰子的點數」——一個還沒確定的量；$x$ 是某個具體的數字，例如 4。
+  所以 $P(X = 4)$ 讀作「骰子點數等於 4 的機率」。初學時不必太執著這個區別，但看到大寫字母時要知道：它代表一個會隨機變動的量。
+\end{mathnote}
+
+\subsection{期望值：長期的平均}
+
+\textbf{動機。}如果你反覆擲一顆骰子，擲一萬次後，所有點數的平均大約是多少？
+在 $N$ 次中，每種點數大約出現 $\frac{N}{6}$ 次，所以總和約為 $\frac{N}{6}(1+2+3+4+5+6)$，平均就是
+$\frac{1}{6}(1+2+\cdots+6) = 3.5$。注意 3.5 是一個\textbf{永遠擲不出}的數字——它是\textbf{長期平均}，不是某一次的結果。
+
+一般來說，把每個值乘上它的機率（相當於它出現的比例）再相加，就是長期平均：
+\begin{equation}
+  \mu = E[X] = \sum_{i} x_i\, p_i
+  \label{eq:ch16-expectation}
+\end{equation}
+
+\begin{symlist}
+  E[X] & $X$ 的\kw{期望值}{expected value}，又稱\kw{平均值}{mean}。$E$ 取自 expectation。它的單位和 $X$ 相同。 \\
+  \mu & 希臘字母，讀作 mu，是期望值的常用簡寫。 \\
+  x_i\, p_i & 每個可能值乘上它的機率，也就是它對平均值的「貢獻」。 \\
+  \langle X \rangle & 物理書（尤其量子力學）常用尖括號 $\langle X \rangle$ 表示同一個東西。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=6.8cm, height=5.2cm, ybar, bar width=10pt,
+  xlabel={點數 $x$}, ylabel={機率 $p$},
+  xmin=0.3, xmax=6.7, ymin=0, ymax=0.3, xtick={1,...,6},
+  ytick={0,0.1,0.2}, yticklabels={0,0.1,0.2},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false,
+  title={\small (a) 公平的骰子}]
+  \addplot[fill=qmblue!40, draw=qmblue] coordinates {(1,0.1667) (2,0.1667) (3,0.1667) (4,0.1667) (5,0.1667) (6,0.1667)};
+  \draw[qmred, very thick, -{Stealth}] (axis cs:3.5,-0.07) -- (axis cs:3.5,-0.005);
+  \node[font=\scriptsize, text=qmred, fill=white, inner sep=1pt] at (axis cs:3.5,0.23) {① 平衡點 $\mu = 3.5$};
+  \draw[qmred, dashed] (axis cs:3.5,0) -- (axis cs:3.5,0.21);
+\end{axis}
+\begin{axis}[
+  xshift=7.4cm,
+  width=6.8cm, height=5.2cm, ybar, bar width=10pt,
+  xlabel={點數 $x$}, ylabel={機率 $p$},
+  xmin=0.3, xmax=6.7, ymin=0, ymax=0.6, xtick={1,...,6},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false,
+  title={\small (b) 灌了鉛的骰子}]
+  \addplot[fill=qmorange!40, draw=qmorange] coordinates {(1,0.1) (2,0.1) (3,0.1) (4,0.1) (5,0.1) (6,0.5)};
+  \draw[qmred, very thick, -{Stealth}] (axis cs:4.5,-0.14) -- (axis cs:4.5,-0.01);
+  \draw[qmred, dashed] (axis cs:4.5,0) -- (axis cs:4.5,0.36);
+  \node[font=\scriptsize, text=qmred, fill=white, inner sep=1pt] at (axis cs:3.2,0.4) {② 平衡點移到 $\mu = 4.5$};
+\end{axis}
+\end{tikzpicture}
+\caption{期望值是機率分布的「平衡點」。把每條柱想成放在蹺蹺板上的重物，重量等於機率。
+(a) ① 公平骰子的六條柱一樣重，平衡點在正中間 3.5；
+(b) ② 6 點的機率被加重到 0.5，平衡點向右移到 $1(0.1)+2(0.1)+3(0.1)+4(0.1)+5(0.1)+6(0.5) = 4.5$。紅色三角箭頭代表支點。}
+\label{fig:ch16-balance}
+\end{figure}
+
+圖 \ref{fig:ch16-balance} 顯示了一個很好用的類比：期望值就是機率分布的\textbf{重心}。
+第 10 章的質心公式 $x_{\text{cm}} = \frac{1}{M}\int x\,\dd m$，用在一個個分開的質量 $m_i$ 上就是 $\frac{\sum m_i x_i}{\sum m_i}$（把積分換回求和）；把質量 $m_i$ 換成機率 $p_i$（總和為 1），就變成式 \eqref{eq:ch16-expectation}。
+
+\conceptcard{期望值}{expected value}
+{隨機變數的長期平均：每個可能值乘以它的機率，再全部相加。}
+{公平骰子的期望值是 3.5；一個一年保費 1000 元、保額 20 萬元、理賠機率 0.3\% 的保險，
+ 保險公司每張保單的期望賠款是 $200\,000 \times 0.003 = 600$ 元。}
+{保險、賭場、投資的定價；物理中的「平均能量」「平均位置」（量子力學的期望值 $\langle x \rangle$）。}
+{期望值就像一條蹺蹺板的\textbf{平衡點}：把機率當作重量放在各個數值的位置上，找出能讓板保持水平的支點。}
+
+\begin{example}[擲骰遊戲值得玩嗎？]
+  一個攤位遊戲：付 10 元擲一顆骰子，擲出 6 可取回 40 元，擲出 5 可取回 10 元，其他點數什麼都拿不到。
+  每玩一次，你的淨收益的期望值是多少？
+\end{example}
+\begin{solution}
+  設淨收益為 $X$（元）。三種情況：
+  \begin{itemize}
+    \item 擲出 6：$X = 40 - 10 = 30$，機率 $\frac{1}{6}$；
+    \item 擲出 5：$X = 10 - 10 = 0$，機率 $\frac{1}{6}$；
+    \item 其他：$X = -10$，機率 $\frac{4}{6}$。
+  \end{itemize}
+  由式 \eqref{eq:ch16-expectation}：
+  \[
+    E[X] = 30 \times \frac{1}{6} + 0 \times \frac{1}{6} + (-10) \times \frac{4}{6} = \frac{30 - 40}{6} \approx -1.67\ \text{元}.
+  \]
+  每玩一次平均虧 1.67 元。玩一次你可能贏 30 元，但玩一千次，你幾乎肯定虧了約 1700 元——這就是攤主（和賭場）的生意模式。
+\end{solution}
+
+\subsection{變異數與標準差：分散程度}
+
+\textbf{動機。}兩個班的考試平均分都是 60 分。甲班人人都在 55 至 65 分之間；乙班一半人 20 分、一半人 100 分。
+平均值相同，但「情況」完全不同。我們需要一個數字描述數據\textbf{離平均值有多遠}。
+
+\textbf{第一個想法（失敗）：}求「偏離平均值的平均」$E[X - \mu]$。但正負偏差會互相抵消，結果永遠是 0。
+
+\textbf{第二個想法：}把偏差\textbf{平方}再平均——平方之後都是正數，不會抵消：
+\begin{equation}
+  \sigma^2 = \mathrm{Var}(X) = E\big[(X - \mu)^2\big] = \sum_{i} (x_i - \mu)^2\, p_i
+  \label{eq:ch16-variance}
+\end{equation}
+
+\begin{symlist}
+  \mathrm{Var}(X) & $X$ 的\kw{變異數}{variance}（Var 取自 variance），是「偏差平方」的期望值。單位是 $X$ 的單位的\textbf{平方}。 \\
+  \mu & 期望值，由式 \eqref{eq:ch16-expectation} 算出。 \\
+  x_i - \mu & 第 $i$ 個值偏離平均值多少，可正可負。 \\
+  (x_i - \mu)^2 & 偏差的平方，永遠 $\ge 0$。平方也令大的偏差被「放大」得更重要。 \\
+  \sigma^2 & 慣用記號。$\sigma$ 是希臘字母 sigma 的小寫。
+\end{symlist}
+
+變異數的單位是平方（例如 $\mathrm{cm}^2$），不直觀。取平方根就回到原來的單位：
+\begin{equation}
+  \sigma = \sqrt{\mathrm{Var}(X)}
+  \label{eq:ch16-sd}
+\end{equation}
+
+\begin{symlist}
+  \sigma & \kw{標準差}{standard deviation}：「典型」的偏離大小，單位和 $X$ 相同。 \\
+  \mathrm{Var}(X) & 由式 \eqref{eq:ch16-variance} 算出的變異數。
+\end{symlist}
+
+\subsubsection{一個更方便的算法}
+
+把 $(x_i - \mu)^2$ 展開，可以得到一個計算上更方便的公式。一步一步來：
+\[
+  \sum_i (x_i - \mu)^2 p_i
+  = \sum_i x_i^2 p_i \;-\; 2\mu \sum_i x_i p_i \;+\; \mu^2 \sum_i p_i .
+\]
+這一步用了 $(a - b)^2 = a^2 - 2ab + b^2$，並把與 $i$ 無關的 $\mu$ 提到求和號外面。
+右邊三項中，$\sum_i x_i^2 p_i = E[X^2]$（$X^2$ 的平均）；$\sum_i x_i p_i = \mu$；$\sum_i p_i = 1$。代入：
+\[
+  = E[X^2] - 2\mu\cdot\mu + \mu^2 \cdot 1 = E[X^2] - \mu^2 .
+\]
+所以
+\begin{equation}
+  \mathrm{Var}(X) = E[X^2] - \big(E[X]\big)^2
+  \label{eq:ch16-var-short}
+\end{equation}
+
+\begin{symlist}
+  E[X^2] & 「平方的平均」：$\sum_i x_i^2 p_i$。 \\
+  \big(E[X]\big)^2 & 「平均的平方」：$\mu^2$。 \\
+  \text{口訣} & 變異數＝平方的平均 $-$ 平均的平方。因為變異數 $\ge 0$，所以平方的平均永遠不小於平均的平方。
+\end{symlist}
+
+\begin{example}[骰子的標準差]
+  求公平骰子點數的變異數和標準差。
+\end{example}
+\begin{solution}
+  $E[X] = 3.5$。平方的平均：
+  $E[X^2] = \frac{1}{6}(1 + 4 + 9 + 16 + 25 + 36) = \frac{91}{6} \approx 15.17$。
+  由式 \eqref{eq:ch16-var-short}：
+  \[
+    \mathrm{Var}(X) = \frac{91}{6} - 3.5^2 = \frac{91}{6} - \frac{49}{4} = \frac{182 - 147}{12} = \frac{35}{12} \approx 2.92,
+    \qquad \sigma = \sqrt{\frac{35}{12}} \approx 1.71 .
+  \]
+  意思是：典型的一次擲骰，點數離 3.5 大約 1.7 點。
+
+  用原始定義驗算：偏差是 $\pm 2.5$、$\pm 1.5$、$\pm 0.5$，偏差平方的平均是
+  \[
+    \frac{2\,(6.25 + 2.25 + 0.25)}{6} = \frac{17.5}{6} \approx 2.92,
+  \]
+  兩種算法一致。
+\end{solution}
+
+\begin{example}[原子的平均能量]
+  一個簡化的原子模型只有三個能態，能量分別是 $0$、$1\ \mathrm{eV}$、$2\ \mathrm{eV}$
+  （eV 是電子伏特，原子物理常用的能量單位，見第 1 章）。
+  在某個溫度下，原子處於這三個能態的機率分別是 0.7、0.2、0.1。求能量的期望值和標準差。
+\end{example}
+\begin{solution}
+  $E[\varepsilon] = 0(0.7) + 1(0.2) + 2(0.1) = 0.4\ \mathrm{eV}$。
+  $E[\varepsilon^2] = 0(0.7) + 1(0.2) + 4(0.1) = 0.6\ \mathrm{eV}^2$。
+  $\mathrm{Var} = 0.6 - 0.4^2 = 0.44\ \mathrm{eV}^2$，$\sigma \approx 0.66\ \mathrm{eV}$。
+
+  \textbf{意義：}「平均能量 0.4 eV」並不是任何一個能態的能量——原子永遠只在 0、1 或 2 eV 之一。
+  大量原子的\textbf{平均}能量才是 0.4 eV。在冊C，氣體的溫度正是和分子的這種平均能量聯繫起來的；
+  在冊E，量子力學測量能量時也只會得到某一個能態的值，多次測量的平均才是期望值。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12.5cm, height=6.4cm, ybar, bar width=7pt,
+  xlabel={考試分數（每 10 分一組）}, ylabel={學生比例},
+  xmin=5, xmax=105, ymin=0, ymax=0.85,
+  xtick={10,20,...,100}, ytick={0,0.2,0.4,0.6},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false,
+  legend style={font=\scriptsize, at={(0.97,0.97)}, anchor=north east, draw=qmgray!60}]
+  \addplot[fill=qmblue!50, draw=qmblue, bar shift=0pt] coordinates {(50,0.225) (60,0.55) (70,0.225)};
+  \addplot[fill=qmorange!50, draw=qmorange, bar shift=0pt] coordinates {(20,0.5) (100,0.5)};
+  \legend{甲班：$\sigma \approx 7$ 分, 乙班：$\sigma = 40$ 分}
+  \draw[qmred, dashed, thick] (axis cs:60,0) -- (axis cs:60,0.76);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, text=qmred, anchor=east] at (axis cs:59,0.76) {① 兩班平均都是 60 分};
+  \draw[<->, qmblue, thick] (axis cs:53.3,0.33) -- (axis cs:66.7,0.33);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, text=qmblue, anchor=east] at (axis cs:48,0.33) {② 甲班典型偏差};
+  \draw[<->, qmorange, thick] (axis cs:20,0.6) -- (axis cs:60,0.6);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, text=qmorange!80!black, anchor=south] at (axis cs:40,0.62) {③ 乙班：偏離 40 分};
+\end{axis}
+\end{tikzpicture}
+\caption{平均值相同、標準差不同的兩個分布。① 紅色虛線是兩班共同的平均 60 分；
+② 甲班（藍）的分數集中在平均值附近，典型偏差約 7 分（$0.225 \times 10^2 + 0.225 \times 10^2 = 45$，$\sigma = \sqrt{45} \approx 6.7$）；
+③ 乙班（橙）每個人都離平均值 40 分，所以 $\sigma = 40$ 分。只看平均值，完全看不出兩班的差別。}
+\label{fig:ch16-spread}
+\end{figure}
+
+\subsection{幾條重要的性質}
+
+以下性質在本章後面（誤差、隨機漫步）會不斷使用。$a$、$b$ 是普通的常數。
+
+\begin{enumerate}
+  \item \textbf{平移與伸縮：}
+  \begin{equation}
+    E[aX + b] = a\,E[X] + b, \qquad \mathrm{Var}(aX + b) = a^2\, \mathrm{Var}(X)
+    \label{eq:ch16-linear}
+  \end{equation}
+  \begin{symlist}
+    a & 乘上的常數（例如單位換算因子）。 \\
+    b & 加上的常數（例如零點的平移）。 \\
+    a^2 & 變異數是「平方」的量，所以伸縮因子也要平方；標準差則變成 $|a|\sigma$。
+  \end{symlist}
+  直覺：把所有分數加 5 分，平均加 5 分，但分散程度不變（$b$ 不影響 Var）；
+  把公分換成公尺（$a = 0.01$），標準差也乘 0.01，變異數乘 $10^{-4}$。
+
+  \item \textbf{和的期望值：}對\textbf{任何}兩個隨機變數，$E[X + Y] = E[X] + E[Y]$。
+  \item \textbf{獨立變數之和的變異數：}如果 $X$ 和 $Y$ \textbf{獨立}，
+  \begin{equation}
+    \mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)
+    \label{eq:ch16-var-sum}
+  \end{equation}
+  \begin{symlist}
+    X,\ Y & 兩個獨立的隨機變數，例如兩次擲骰的點數、兩個獨立的測量誤差。 \\
+    \mathrm{Var}(X+Y) & 兩者之和的變異數。注意：相加的是\textbf{變異數}，不是標準差。
+  \end{symlist}
+\end{enumerate}
+
+\begin{mathnote}[式 \eqref{eq:ch16-var-sum} 的推導（選讀）]
+  設 $\mu_X = E[X]$，$\mu_Y = E[Y]$。由定義，
+  \begin{align*}
+    \mathrm{Var}(X+Y) &= E\big[(X - \mu_X + Y - \mu_Y)^2\big] \\
+    &= E\big[(X-\mu_X)^2\big] + E\big[(Y-\mu_Y)^2\big] + 2E\big[(X-\mu_X)(Y-\mu_Y)\big].
+  \end{align*}
+  最後一項稱為\kw{共變異數}{covariance}的兩倍。$X$ 和 $Y$ 獨立時，「$X$ 偏高」和「$Y$ 偏高或偏低」毫無關聯，
+  正負乘積互相抵消，平均為 0。（嚴格的證明要用到「獨立變數乘積的期望值等於期望值的乘積」。）
+  所以只剩前兩項，即 $\mathrm{Var}(X) + \mathrm{Var}(Y)$。跳過這個推導不影響後文。
+\end{mathnote}
+
+\begin{keyidea}[獨立的量相加：變異數相加，標準差「以平方和相加」]
+  由式 \eqref{eq:ch16-var-sum}，兩個獨立量之和的標準差是
+  \[
+    \sigma_{X+Y} = \sqrt{\sigma_X^2 + \sigma_Y^2}
+  \]
+  ——像直角三角形的斜邊（畢氏定理），而不是兩邊直接相加。
+  $N$ 個相同、獨立的量相加：變異數變成 $N\sigma^2$，標準差變成 $\sqrt{N}\,\sigma$。
+  這就是圖 \ref{fig:ch16-coin} 中 $\sqrt{n}$ 的來源，也是 \S\ref{sec:ch16-error} 誤差傳遞和 \S\ref{sec:ch16-walk} 隨機漫步的核心。
+\end{keyidea}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理量常常是許多隨機小貢獻的總和：一次測量的誤差來自許多小干擾；
+一顆花粉的位移是無數次分子碰撞的總和；一塊磁鐵的磁性是無數個原子小磁針的總和。
+「獨立的量相加，變異數相加」告訴我們：$N$ 個隨機貢獻加起來，總和的\textbf{平均}按 $N$ 增長，
+\textbf{起伏}卻只按 $\sqrt{N}$ 增長，所以\textbf{相對起伏} $\frac{\sqrt{N}}{N} = \frac{1}{\sqrt{N}}$ 越來越小。
+這就是為什麼 $10^{23}$ 顆分子組成的氣體，溫度和壓力看起來是完全穩定的數字。
+
+\textbf{接近的例子：}氣體的壓力（無數次獨立碰撞）；放射源一小時內的總計數。
+
+\textbf{違反的例子：}不獨立的量——例如股市裡所有股票同時受同一個消息影響，它們的起伏不會互相抵消；
+地震時同一條街的所有建築同時搖晃。
+
+\textbf{科技應用：}投資的「分散風險」、工程上的公差疊加分析、訊號處理中把多次測量平均以壓低雜訊。
+\end{physmeaning}
+
+\begin{simplebox}
+  期望值回答「平均來說是多少」；標準差回答「通常會偏離平均多少」。
+  兩個隨機的誤差加在一起時，它們有時互相抵消，有時互相加強，所以總誤差比兩者直接相加要小——
+  正確的算法是「平方相加再開方」。
+\end{simplebox}
+
+\begin{think}[常見誤解：「期望值就是最可能出現的值。」]
+  不一定。骰子的期望值 3.5 根本不會出現。擲骰遊戲例題中，最可能的結果是 $-10$ 元（機率 $\frac{4}{6}$），期望值卻是 $-1.67$ 元。
+  「最可能的值」有另一個名字：\kw{眾數}{mode}。在對稱、單峰的分布中（例如常態分布），期望值和眾數相同；一般的分布兩者可以相差很遠，不能互相代替。
+\end{think}
+
+\begin{think}[常見誤解：「兩個獨立誤差各 3 mm，總誤差就是 6 mm。」]
+  6 mm 是最壞情況（兩個誤差剛好同方向）。兩者獨立時，它們同方向和反方向的機會相等，
+  典型的總誤差是 $\sqrt{3^2 + 3^2} \approx 4.2$ mm。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{二項分布與泊松分布}
+\label{sec:ch16-binom}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節學會了用期望值和標準差描述\textbf{任何}一個離散分布。
+  但每次都要逐項列出機率並不實際。幸好，物理和日常生活中反覆出現兩種「典型情況」：
+  重複做同一件事，數\textbf{成功了幾次}；在一段時間內，數\textbf{事件發生了幾次}。
+  這一節回答：\textbf{這兩種計數各自服從什麼分布？它們的平均和起伏有多大？}
+\end{bridge}
+
+\subsection{伯努利試驗：只有兩種結果}
+
+很多隨機試驗只有兩種結果：硬幣正或反、零件合格或不合格、一顆原子在一分鐘內衰變或不衰變、
+一顆光子被偵測器記錄或沒有被記錄。把其中一種稱為「成功」（機率 $p$），另一種稱為「失敗」（機率 $1-p$），
+這樣的試驗稱為\kw{伯努利試驗}{Bernoulli trial}。
+「成功」只是一個標籤，不代表好事——「原子衰變了」也可以叫成功。
+
+\subsection{二項分布：$n$ 次中成功 $k$ 次}
+
+\textbf{問題：}把同一個伯努利試驗\textbf{獨立地}重複 $n$ 次，剛好成功 $k$ 次的機率是多少？
+
+\textbf{推導。}先看一個具體的例子：擲 3 次硬幣（$n = 3$，$p = \frac{1}{2}$），剛好 2 次正面（$k = 2$）。
+\begin{enumerate}
+  \item \textbf{某一個特定次序}的機率：例如「正正反」。因為三次獨立，用乘法規則：
+        $p \cdot p \cdot (1-p) = p^2 (1-p)^1$。
+  \item \textbf{有多少種次序？}「正正反」「正反正」「反正正」共 3 種——就是「由 3 個位置中選 2 個放正面」，即 $\binom{3}{2} = 3$。
+  \item 每一種次序的機率都一樣（都是兩個 $p$ 和一個 $1-p$ 相乘），而不同次序互斥，所以相加：
+        $P = 3\, p^2 (1-p) = 3 \times \frac{1}{8} = \frac{3}{8}$。
+\end{enumerate}
+一般情形完全相同：$k$ 次成功、$n-k$ 次失敗的某一特定次序，機率是 $p^k(1-p)^{n-k}$；
+這樣的次序共有 $\binom{n}{k}$ 種。於是
+\begin{equation}
+  P(k) = \binom{n}{k}\, p^{k}\, (1-p)^{n-k}, \qquad k = 0, 1, 2, \ldots, n
+  \label{eq:ch16-binomial}
+\end{equation}
+
+\begin{symlist}
+  P(k) & $n$ 次試驗中剛好成功 $k$ 次的機率。這組機率稱為\kw{二項分布}{binomial distribution}。 \\
+  n & 試驗的總次數（固定、事先知道）。 \\
+  k & 成功的次數，是隨機變數的值。 \\
+  p & 每一次成功的機率（每次都一樣）。 \\
+  1 - p & 每一次失敗的機率。 \\
+  \binom{n}{k} & 「$n$ 選 $k$」，式 \eqref{eq:ch16-binom-coef}：$k$ 次成功出現在哪幾次的方法數。 \\
+  \text{前提} & 各次試驗\textbf{獨立}，而且 $p$ 不變。
+\end{symlist}
+
+名字的由來：把 $\big(p + (1-p)\big)^n$ 用二項式定理展開，每一項剛好是式 \eqref{eq:ch16-binomial} 的一項。
+因為 $p + (1-p) = 1$，所以全部機率之和 $= 1^n = 1$，歸一化自動成立。
+
+\subsubsection{平均值和標準差}
+
+最聰明的算法是利用上一節的性質。把 $n$ 次試驗的第 $j$ 次寫成一個小隨機變數 $X_j$：成功時 $X_j = 1$，失敗時 $X_j = 0$。
+於是成功的總次數 $K = X_1 + X_2 + \cdots + X_n$。
+\begin{itemize}
+  \item 每一個 $X_j$：$E[X_j] = 1 \cdot p + 0 \cdot (1-p) = p$；
+        $E[X_j^2] = 1^2 \cdot p + 0^2 \cdot (1-p) = p$，所以 $\mathrm{Var}(X_j) = p - p^2 = p(1-p)$。
+  \item 期望值相加：$E[K] = np$。
+  \item 各次獨立，變異數相加（式 \eqref{eq:ch16-var-sum}）：$\mathrm{Var}(K) = np(1-p)$。
+\end{itemize}
+\begin{equation}
+  \mu = np, \qquad \sigma = \sqrt{np(1-p)}
+  \label{eq:ch16-binom-mean}
+\end{equation}
+
+\begin{symlist}
+  \mu & 平均成功次數：「試驗次數 × 每次成功的機率」，非常符合直覺。 \\
+  \sigma & 成功次數的標準差，典型的起伏大小。 \\
+  np(1-p) & 變異數：$n$ 個獨立的 $p(1-p)$ 相加。
+\end{symlist}
+
+擲硬幣 $n$ 次：$\mu = \frac{n}{2}$，$\sigma = \sqrt{n \cdot \frac{1}{2} \cdot \frac{1}{2}} = \frac{\sqrt{n}}{2}$。
+正面的\textbf{比例}是 $\frac{K}{n}$，由式 \eqref{eq:ch16-linear}（$a = \frac{1}{n}$）它的標準差是 $\frac{1}{n} \cdot \frac{\sqrt{n}}{2} = \frac{0.5}{\sqrt{n}}$——
+這正是圖 \ref{fig:ch16-coin} 虛線的公式。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.2cm, height=5.4cm, ybar, bar width=6pt,
+  xlabel={成功次數 $k$}, ylabel={$P(k)$},
+  xmin=-0.8, xmax=10.8, ymin=0, ymax=0.32, xtick={0,2,...,10},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false,
+  title={\small (a) $n = 10$，$p = 0.5$}]
+  \addplot[fill=qmblue!45, draw=qmblue] coordinates {(0,0.0010) (1,0.0098) (2,0.0439) (3,0.1172) (4,0.2051) (5,0.2461) (6,0.2051) (7,0.1172) (8,0.0439) (9,0.0098) (10,0.0010)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (axis cs:5,0.285) {① $k=5$：$0.246$};
+  \draw[<->, qmred, thick] (axis cs:3.42,0.16) -- (axis cs:6.58,0.16);
+  \node[font=\scriptsize, text=qmred, anchor=west, fill=white, inner sep=1pt] at (axis cs:6.8,0.18) {② $\mu \pm \sigma$};
+\end{axis}
+\begin{axis}[
+  xshift=7.6cm,
+  width=7.2cm, height=5.4cm, ybar, bar width=4.5pt,
+  xlabel={成功次數 $k$}, ylabel={$P(k)$},
+  xmin=-0.8, xmax=12.8, ymin=0, ymax=0.32, xtick={0,2,...,12},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false,
+  title={\small (b) $n = 20$，$p = 0.2$}]
+  \addplot[fill=qmorange!45, draw=qmorange] coordinates {(0,0.0115) (1,0.0576) (2,0.1369) (3,0.2054) (4,0.2182) (5,0.1746) (6,0.1091) (7,0.0545) (8,0.0222) (9,0.0074) (10,0.0020) (11,0.0005) (12,0.0001)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:5.5,0.26) {③ 峰在 $\mu = 4$ 附近};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:6.5,0.13) {④ 右邊拖長尾巴};
+\end{axis}
+\end{tikzpicture}
+\caption{兩個二項分布。(a) 擲 10 次硬幣：① 最可能是 5 次正面，但機率只有約 25\%；
+② 紅色箭頭標出 $\mu \pm \sigma = 5 \pm 1.58$，大部分機率集中在這範圍內；
+(b) $n = 20$、$p = 0.2$：③ 平均 $np = 4$ 次；④ $k$ 不能小於 0，但可以遠大於 4，所以分布不對稱。}
+\label{fig:ch16-binomial}
+\end{figure}
+
+\begin{example}[擲 10 次硬幣]
+  擲一枚公平硬幣 10 次，剛好 5 次正面的機率是多少？至少 9 次正面的機率呢？
+\end{example}
+\begin{solution}
+  $n = 10$，$p = \frac{1}{2}$，所以 $p^k (1-p)^{n-k} = \left(\frac{1}{2}\right)^{10} = \frac{1}{1024}$，每一種次序的機率都一樣。
+  \[
+    P(5) = \binom{10}{5} \frac{1}{1024} = \frac{252}{1024} \approx 0.246 .
+  \]
+  「剛好一半」的機率不到四分之一！這一點常常令人意外：最可能的結果本身並不「很可能」。
+  至少 9 次：$P(9) + P(10) = \frac{\binom{10}{9} + \binom{10}{10}}{1024} = \frac{10 + 1}{1024} \approx 0.011$，約 1\%。
+\end{solution}
+
+\begin{example}[手機電池的品質檢查]
+  某工廠的電池有 2\% 是次品。隨機抽 50 個檢查，(a) 全部合格的機率？(b) 剛好 1 個次品的機率？(c) 平均有多少個次品？
+\end{example}
+\begin{solution}
+  $n = 50$，$p = 0.02$（「成功」＝抽到次品）。
+  (a) $P(0) = \binom{50}{0}(0.02)^0 (0.98)^{50} = 0.98^{50} \approx 0.364$。
+  (b) $P(1) = \binom{50}{1}(0.02)^1(0.98)^{49} = 50 \times 0.02 \times 0.98^{49} \approx 0.372$。
+  (c) $\mu = np = 50 \times 0.02 = 1$ 個。
+
+  \textbf{意義：}即使平均每批有 1 個次品，仍有約 36\% 的機會一個也抽不到。所以「這次抽查全部合格」並不能證明次品率很低。
+\end{solution}
+
+\subsection{泊松分布：稀有事件的計數}
+
+\textbf{動機。}一個放射源裡有約 $10^{15}$ 顆不穩定的原子核（數量大），每一顆在一秒內衰變的機率極小（機率小），
+而每秒平均有幾顆衰變。我們想知道「下一秒剛好有 $k$ 顆衰變」的機率。
+理論上這是二項分布，$n = 10^{15}$，但這時式 \eqref{eq:ch16-binomial} 根本無法計算，
+而且我們通常只知道\textbf{平均計數}，不知道 $n$ 和 $p$ 各是多少。
+
+\textbf{新想法：}固定平均值 $\lambda = np$，讓 $n \to \infty$、$p = \frac{\lambda}{n} \to 0$，看看二項分布變成什麼。
+
+\begin{mathnote}[由二項分布推導泊松分布（選讀）]
+  把 $p = \frac{\lambda}{n}$ 代入式 \eqref{eq:ch16-binomial}，並把 $\binom{n}{k}$ 寫開：
+  \[
+    P(k) = \frac{n(n-1)\cdots(n-k+1)}{k!} \cdot \frac{\lambda^k}{n^k} \cdot \left(1 - \frac{\lambda}{n}\right)^{n} \cdot \left(1 - \frac{\lambda}{n}\right)^{-k}.
+  \]
+  逐項看 $n \to \infty$ 時會怎樣（$k$ 和 $\lambda$ 固定）：
+  \begin{enumerate}
+    \item $\frac{n(n-1)\cdots(n-k+1)}{n^k} = 1 \cdot \left(1 - \frac{1}{n}\right) \cdots \left(1 - \frac{k-1}{n}\right) \to 1$：$k$ 個因子每一個都趨向 1。
+    \item $\left(1 - \frac{\lambda}{n}\right)^{n} \to \ee^{-\lambda}$：這是第 2 章 $\ee$ 的定義 $\left(1 + \frac{1}{n}\right)^n \to \ee$ 的推廣。
+          例如 $\lambda = 2$ 時，$n = 10, 100, 1000$ 分別得到 $0.107$、$0.133$、$0.135$，趨向 $\ee^{-2} \approx 0.135$。
+    \item $\left(1 - \frac{\lambda}{n}\right)^{-k} \to 1$：括號趨向 1，而次方 $k$ 固定。
+  \end{enumerate}
+  剩下的就是 $\frac{\lambda^k}{k!}\ee^{-\lambda}$。跳過這個推導不影響後文。
+\end{mathnote}
+
+\begin{equation}
+  P(k) = \frac{\lambda^{k}\, \ee^{-\lambda}}{k!}, \qquad k = 0, 1, 2, \ldots
+  \label{eq:ch16-poisson}
+\end{equation}
+
+\begin{symlist}
+  P(k) & 在一段固定的時間（或空間）內，剛好發生 $k$ 次事件的機率。這組機率稱為\kw{泊松分布}{Poisson distribution}。 \\
+  \lambda & 希臘字母 lambda：在這段時間內事件的\textbf{平均次數}（純數字）。它是唯一的參數。 \\
+  \ee^{-\lambda} & 剛好 0 次的機率（$k = 0$ 時 $\lambda^0 = 1$，$0! = 1$）。 \\
+  k! & $k$ 的階乘。 \\
+  \text{前提} & 事件\textbf{彼此獨立}地隨機發生，平均速率固定，而且兩件事不會「剛好同時」發生。
+\end{symlist}
+
+\begin{keyidea}[泊松分布的標誌性質：平均值等於變異數]
+  用類似二項分布的方法（或直接取 $np(1-p)$ 在 $p \to 0$ 時的極限）可得
+  \begin{equation}
+    \mu = \lambda, \qquad \sigma^2 = \lambda, \qquad \sigma = \sqrt{\lambda}
+    \label{eq:ch16-poisson-sd}
+  \end{equation}
+  \begin{symlist}
+    \mu & 平均計數。 \\
+    \sigma^2 & 計數的變異數，剛好等於平均值。 \\
+    \sigma & 計數的典型起伏：平均值的平方根。
+  \end{symlist}
+  所以一次計數得到 $N$ 個時，它的不確定度約為 $\sqrt{N}$，\textbf{相對}不確定度約為 $\frac{1}{\sqrt{N}}$。
+  這就是實驗物理中著名的「\kw{計數的 $\sqrt{N}$ 規則}{square-root-of-N rule}」。
+\end{keyidea}
+
+\begin{history}[拉塞福與蓋革的 $\alpha$ 粒子計數（1910 年）]
+  拉塞福（Rutherford）和蓋革（Geiger）用螢光屏觀察放射源發出的 $\alpha$ 粒子，
+  把時間分成 2608 段、每段 7.5 秒，記錄每段看到的閃光數目。
+  總共 10\,097 次閃光，平均每段 $\lambda = \frac{10\,097}{2608} \approx 3.87$ 次。
+  他們的數據和泊松分布的預測吻合得非常好（圖 \ref{fig:ch16-rutherford}），
+  這是放射性衰變是\textbf{獨立、隨機}事件的早期有力證據：每一顆原子核何時衰變，不受其他原子核影響。
+\end{history}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=13cm, height=6.4cm, ybar, bar width=8pt,
+  xlabel={每 7.5 秒內看到的 $\alpha$ 粒子數 $k$}, ylabel={出現的時段數目},
+  xmin=-0.8, xmax=14.8, ymin=0, ymax=640, xtick={0,1,...,14},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false,
+  legend style={font=\scriptsize, at={(0.98,0.97)}, anchor=north east, draw=qmgray!60}]
+  \addplot[fill=qmblue!45, draw=qmblue, bar shift=-4pt] coordinates {(0,57) (1,203) (2,383) (3,525) (4,532) (5,408) (6,273) (7,139) (8,45) (9,27) (10,10) (11,4) (12,0) (13,1) (14,1)};
+  \addplot[fill=qmorange!45, draw=qmorange, bar shift=4pt] coordinates {(0,54.4) (1,210.5) (2,407.4) (3,525.5) (4,508.4) (5,393.5) (6,253.8) (7,140.3) (8,67.9) (9,29.2) (10,11.3) (11,4.0) (12,1.3) (13,0.4) (14,0.1)};
+  \legend{① 實驗觀測, ② 泊松分布預測（$\lambda = 3.87$）}
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (axis cs:3.5,600) {③ 峰值在 $k = 3$、$4$};
+  \draw[<->, qmred, thick] (axis cs:1.9,300) -- (axis cs:5.84,300);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, text=qmred, anchor=west] at (axis cs:6.3,330) {④ $\lambda \pm \sqrt{\lambda} \approx 3.9 \pm 2.0$};
+\end{axis}
+\end{tikzpicture}
+\caption{拉塞福與蓋革（1910）的 $\alpha$ 粒子計數數據。① 藍色：實際觀測到每個計數 $k$ 的時段數目；
+② 橙色：泊松分布的預測 $2608 \times \frac{3.87^k \ee^{-3.87}}{k!}$；
+③ 最常見的是每段 3 或 4 個；④ 紅色箭頭標出 $\lambda \pm \sqrt{\lambda}$，大部分時段的計數落在這個範圍。
+兩組柱幾乎一樣高，說明放射性衰變確實是獨立的隨機事件。}
+\label{fig:ch16-rutherford}
+\end{figure}
+
+\conceptcard{泊松分布}{Poisson distribution}
+{當大量「機會」中每一個發生的機率都很小、彼此獨立時，一段時間內發生次數的分布。只由平均次數 $\lambda$ 決定。}
+{蓋革計數器每 10 秒平均響 5 次，那麼某 10 秒內一次也不響的機率是 $\ee^{-5} \approx 0.0067$；
+ 拉塞福—蓋革數據中 $\lambda = 3.87$。}
+{放射性計數、天文學中每個像素接收到的光子數、醫院急症室每小時的求診人數、網站每秒收到的請求數、DNA 的隨機突變數。}
+{像下雨時落在一塊地磚上的雨點：每一滴雨落在這塊地磚上的機會極小，但雨點極多；
+ 每分鐘落在它上面的雨點數有平均值，但每分鐘都有少許不同。}
+
+\begin{example}[數多少才夠準？]
+  用蓋革計數器量一個弱放射源。(a) 一分鐘數到 400 次，計數率的相對不確定度是多少？
+  (b) 要把相對不確定度降到 1\%，需要數到多少次？
+\end{example}
+\begin{solution}
+  (a) 由 $\sqrt{N}$ 規則：不確定度 $\approx \sqrt{400} = 20$，相對不確定度 $= \frac{20}{400} = 5\%$。
+  結果寫作 $(400 \pm 20)$ 次每分鐘。
+
+  (b) 要 $\frac{1}{\sqrt{N}} = 0.01$，即 $\sqrt{N} = 100$，$N = 10\,000$ 次。
+  以每分鐘 400 次的速率，要數 $\frac{10\,000}{400} = 25$ 分鐘。準確度提高 5 倍，時間要增加 25 倍——又是 $\sqrt{N}$ 的「代價」。
+\end{solution}
+
+\begin{think}[泊松分布和二項分布有多接近？]
+  抽查例子中，若改為 $n = 100$、$p = 0.02$（$\lambda = np = 2$），兩種分布的預測如下：
+  \begin{center}
+  \small
+  \begin{tabular}{@{}lcccc@{}}
+  \toprule
+  $k$ & 0 & 1 & 2 & 3 \\
+  \midrule
+  二項分布 & 0.133 & 0.271 & 0.273 & 0.182 \\
+  泊松分布 & 0.135 & 0.271 & 0.271 & 0.180 \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  兩者的差別不到 0.003。經驗法則：$n$ 大（幾十以上）而 $p$ 小（幾個百分點以下）時，可以用泊松分布代替二項分布。
+\end{think}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}泊松分布的 $\sigma = \sqrt{\lambda}$ 是\textbf{自然界本身}的起伏，不是儀器不夠好。
+即使用一部完美的偵測器，放射性計數、到達的光子數也會按泊松分布起伏。
+這種起伏稱為\kw{散粒雜訊}{shot noise}，它是很多實驗精確度的根本限制。
+
+\textbf{接近的例子：}放射性衰變、暗處相機感光元件接收的光子數、雷射光的光子計數。
+
+\textbf{違反的例子：}事件不獨立時就不是泊松分布——例如巴士「一來就來三架」（前一架延誤會令後面的車追上），
+地震有餘震（一次地震提高了下一次的機率），網上的「病毒式」轉載。
+
+\textbf{科技應用：}天文學家決定望遠鏡要曝光多久（要收集足夠的光子才能看清暗淡的星系）；
+醫學影像（X 光、PET 掃描）在輻射劑量和影像雜訊之間取捨；手機相機在暗處畫面出現「噪點」，主要原因之一就是光子太少。
+\end{physmeaning}
+
+\begin{simplebox}
+  二項分布：做 $n$ 次，每次機會 $p$，問「成功幾次」。泊松分布：做了極多次，每次機會極小，只知道「平均幾次」。
+  兩者的共同教訓：平均數到 $N$ 個，實際結果通常會差個 $\sqrt{N}$ 左右。
+\end{simplebox}
+
+\begin{think}[常見誤解：「平均每分鐘 2 次，所以每分鐘都應該大約是 2 次；某分鐘有 6 次一定有問題。」]
+  $\lambda = 2$ 時，$P(6) = \frac{2^6 \ee^{-2}}{6!} \approx 0.012$。如果你觀察 100 分鐘，平均會有約 1 分鐘出現 6 次。
+  隨機事件本來就會「扎堆」——完全平均分布反而不自然。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{連續分布與機率密度}
+\label{sec:ch16-pdf}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  到目前為止，隨機變數都只取一個個分開的值（點數、計數）。可是很多物理量是\textbf{連續}的：
+  一個人的身高、一顆原子核的壽命、一顆電子的位置。這一節回答：
+  \textbf{當可能的值有無限多個、連成一片時，機率要怎樣描述？}答案會把我們帶到量子力學的 $|\psi|^2$。
+\end{bridge}
+
+\subsection{問題：身高「剛好」170 公分的機率是多少？}
+
+隨機選一個香港成年男性，他的身高\textbf{剛好}是 $170.000\,000\ldots$ 公分（小數點後無限個 0）的機率是多少？
+
+仔細想想，答案是 \textbf{0}。身高可以是 170.1、170.01、170.001……在任何一小段範圍內都有無限多個可能的值；
+如果每一個值都有一點點正的機率，加起來就會超過 1。所以對連續的量，\textbf{單一個值的機率是 0}，
+有意義的問題只能是「身高落在 \textbf{165 至 175 公分之間}的機率是多少？」
+
+\subsection{由直方圖到機率密度}
+
+想像量了非常多人的身高，畫成\kw{直方圖}{histogram}：把身高分成一格一格（例如每 5 公分一格），
+每條柱的高度是落在那一格的比例（圖 \ref{fig:ch16-histogram}(a)）。
+
+問題是：格子越窄，每一格的比例就越小（2 公分一格時，每格的比例大約只有 5 公分一格時的五分之二），
+柱的高度會趨向 0，畫不出有意義的形狀。
+\textbf{解決辦法：把每條柱的高度改成「比例 ÷ 格寬」}。這樣無論格子多窄，柱的高度都保持差不多，
+而且格子越窄，柱頂就越接近一條平滑的曲線（圖 \ref{fig:ch16-histogram}(b)）。這條曲線就是\textbf{機率密度}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.3cm, height=5.6cm,
+  xlabel={身高（cm）}, ylabel={每格的機率},
+  xmin=145, xmax=195, ymin=0, ymax=0.34,
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false,
+  title={\small (a) 每 5 cm 一格：柱高＝機率}]
+  \addplot[ybar interval, fill=qmblue!35, draw=qmblue] coordinates {(145,0.0020) (150,0.0139) (155,0.0605) (160,0.1610) (165,0.2625) (170,0.2625) (175,0.1610) (180,0.0605) (185,0.0139) (190,0.0020) (195,0)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (axis cs:170,0.305) {① 每格約 $0.26$};
+\end{axis}
+\begin{axis}[
+  xshift=7.7cm,
+  width=7.3cm, height=5.6cm,
+  xlabel={身高 $x$（cm）}, ylabel={機率密度 $f(x)$（$\si{\per\centi\metre}$）},
+  xmin=145, xmax=195, ymin=0, ymax=0.075,
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+  scaled y ticks=false,
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false,
+  title={\small (b) 每 2 cm 一格：柱高＝機率 ÷ 格寬}]
+  \addplot[ybar interval, fill=qmorange!30, draw=qmorange] coordinates {(150,0.0015) (152,0.0030) (154,0.0058) (156,0.0102) (158,0.0167) (160,0.0250) (162,0.0346) (164,0.0441) (166,0.0518) (168,0.0562) (170,0.0562) (172,0.0518) (174,0.0441) (176,0.0346) (178,0.0250) (180,0.0167) (182,0.0102) (184,0.0058) (186,0.0030) (188,0.0015) (190,0)};
+  \addplot[qmred, thick, domain=145:195, samples=100] {exp(-(x-170)^2/(2*49))/(7*sqrt(2*pi))};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east] at (axis cs:194,0.068) {② 柱頂趨向曲線 $f(x)$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east] at (axis cs:194,0.036) {③ 單位：$\si{\per\centi\metre}$};
+\end{axis}
+\end{tikzpicture}
+\caption{由直方圖到機率密度（假設身高平均 170 cm、標準差 7 cm）。
+(a) ① 每條柱的高度是「落在這 5 cm 內的機率」，格子越窄這個數就越小；
+(b) 把柱高除以格寬，② 柱頂就趨向一條平滑曲線，這就是機率密度 $f(x)$；
+③ 注意縱軸的單位是 $\si{\per\centi\metre}$（每公分的機率），它本身不是機率。}
+\label{fig:ch16-histogram}
+\end{figure}
+
+\subsection{機率密度函數的定義}
+
+\begin{definition}[機率密度函數]
+  連續隨機變數 $X$ 的\kw{機率密度函數}{probability density function, PDF} $f(x)$ 是一個函數，
+  使得 $X$ 落在 $a$ 和 $b$ 之間的機率等於 $f$ 在這段區間下的\textbf{面積}：
+  \begin{equation}
+    P(a \le X \le b) = \int_a^b f(x)\, \dd x
+    \label{eq:ch16-pdf}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  f(x) & 機率密度：在 $x$ 附近「每單位長度的機率」。單位是 $[x]^{-1}$，例如 $\si{\per\centi\metre}$、$\si{\per\second}$。 \\
+  a,\ b & 區間的兩端。 \\
+  \int_a^b \cdots \dd x & 由 $a$ 到 $b$ 的定積分，也就是曲線下的面積（第 7、8 章：積分＝累加）。 \\
+  f(x)\,\dd x & 一條寬 $\dd x$ 的細窄長條的面積，也就是「$X$ 落在 $x$ 和 $x + \dd x$ 之間的機率」。
+\end{symlist}
+
+機率密度必須滿足兩個條件，和離散分布的 $p_i \ge 0$、$\sum p_i = 1$ 一一對應：
+\begin{equation}
+  f(x) \ge 0, \qquad \int_{-\infty}^{\infty} f(x)\, \dd x = 1
+  \label{eq:ch16-pdf-norm}
+\end{equation}
+
+\begin{symlist}
+  f(x) \ge 0 & 任何區間的機率都不能是負數。 \\
+  \int_{-\infty}^{\infty} & 對所有可能的值積分（第 8 章的廣義積分）。 \\
+  1 & 曲線下的\textbf{總面積}是 1：$X$ 必定取某個值。這是連續版本的歸一化。
+\end{symlist}
+
+期望值和變異數的公式也一樣，只是把「$\sum$」換成「$\int$」，把「$p_i$」換成「$f(x)\,\dd x$」：
+\begin{equation}
+  \mu = \int_{-\infty}^{\infty} x\, f(x)\, \dd x, \qquad
+  \sigma^2 = \int_{-\infty}^{\infty} (x - \mu)^2 f(x)\, \dd x
+  \label{eq:ch16-pdf-mean}
+\end{equation}
+
+\begin{symlist}
+  \mu & 期望值：每個 $x$ 乘上「落在它附近的機率」$f(x)\,\dd x$，再全部累加。 \\
+  \sigma^2 & 變異數：偏差平方的期望值。 \\
+  \text{對應} & 離散：$\sum_i x_i p_i$ \quad $\longleftrightarrow$ \quad 連續：$\int x\, f(x)\, \dd x$。
+\end{symlist}
+
+\conceptcard{機率密度}{probability density}
+{連續隨機變數的「每單位長度的機率」。它本身不是機率；乘上一段寬度（或積分）才得到機率。}
+{圖 \ref{fig:ch16-histogram} 中，$f(170\ \mathrm{cm}) \approx 0.057\ \si{\per\centi\metre}$，
+ 所以身高在 170 與 171 公分之間的機率約為 $0.057 \times 1 = 5.7\%$；
+ 在 165 與 175 公分之間的機率是曲線下的面積，約 52\%。}
+{描述測量誤差、分子的速率、原子核的壽命、量子力學中粒子的位置。}
+{像\textbf{人口密度}：「旺角每平方公里約十幾萬人」不是人數，乘上面積才是人數。
+ 一個「點」上沒有人，但一塊地方上有人——機率密度也是如此。}
+
+\begin{think}[常見誤解：「機率不能大於 1，所以 $f(x)$ 也不能大於 1。」]
+  $f(x)$ 是\textbf{密度}，可以大於 1。例如把一個隨機數均勻地選在 0 至 $0.1$ 之間，
+  $f(x) = 10$（在這段區間內），因為面積 $= 10 \times 0.1 = 1$。
+  不能大於 1 的是\textbf{面積}（機率），不是曲線的高度。
+  另外，$f(x)$ 的數值還取決於單位：身高用公尺而不用公分時，$f$ 的數值會大 100 倍。
+\end{think}
+
+\subsection{兩個簡單的例子}
+
+\subsubsection{均勻分布：等車}
+
+港鐵某條線每 8 分鐘一班車。你隨意在某個時刻到達月台，等車的時間 $T$ 在 0 至 8 分鐘之間，每一個時刻同樣可能。
+這叫\kw{均勻分布}{uniform distribution}：
+$f(t) = \frac{1}{8}\ \si{\per\minute}$（$0 \le t \le 8$），其他地方為 0。
+檢查歸一化：面積 $= \frac{1}{8} \times 8 = 1$ \ensuremath{\checkmark}。
+等車不超過 3 分鐘的機率 $= \frac{1}{8} \times 3 = 0.375$；平均等 4 分鐘（由對稱性，平衡點在中間）。
+
+\subsubsection{指數分布：原子核的壽命}
+
+第 2 章和第 12 章講過放射性衰變：$N(t) = N_0 \ee^{-\frac{t}{\tau}}$（第 12 章寫成 $N_0\ee^{-\lambda t}$，其中衰變常數 $\lambda = \frac{1}{\tau}$；注意它和上一節泊松分布的平均次數 $\lambda$ 是\textbf{不同}的量，本節只用 $\tau$）。
+現在從\textbf{單一顆}原子核的角度來看：它在時刻 $t$ 仍然存在的機率是 $\ee^{-\frac{t}{\tau}}$。
+它的壽命 $T$ 是一個連續隨機變數，機率密度是
+\begin{equation}
+  f(t) = \frac{1}{\tau}\, \ee^{-\frac{t}{\tau}}, \qquad t \ge 0
+  \label{eq:ch16-exponential}
+\end{equation}
+
+\begin{symlist}
+  t & 由現在開始計算的時間，單位 s（或年）。 \\
+  f(t) & 壽命的機率密度：$f(t)\,\dd t$ 是「在 $t$ 到 $t + \dd t$ 之間衰變」的機率。單位 $\si{\per\second}$。 \\
+  \tau & 希臘字母 tau：\kw{平均壽命}{mean lifetime}，是這種原子核的性質（實驗量）。 \\
+  \frac{1}{\tau} & 放在前面是為了歸一化：$\int_0^\infty \frac{1}{\tau}\ee^{-\frac{t}{\tau}}\,\dd t = 1$。
+\end{symlist}
+
+\textbf{從哪裡來？}「在 $t$ 至 $t + \dd t$ 之間衰變」＝「活到 $t$」且「在接下來的 $\dd t$ 內衰變」。
+前者機率是 $\ee^{-\frac{t}{\tau}}$，後者（對很短的 $\dd t$）是 $\frac{\dd t}{\tau}$，兩者相乘就是式 \eqref{eq:ch16-exponential}。
+
+\textbf{平均壽命確實是 $\tau$：}用式 \eqref{eq:ch16-pdf-mean} 和第 8 章的分部積分（令 $u = t$，$\dd v = \frac{1}{\tau}\ee^{-\frac{t}{\tau}}\dd t$）：
+\[
+  E[T] = \int_0^\infty t \cdot \frac{1}{\tau}\ee^{-\frac{t}{\tau}}\, \dd t
+  = \Big[-t\,\ee^{-\frac{t}{\tau}}\Big]_0^\infty + \int_0^\infty \ee^{-\frac{t}{\tau}}\, \dd t
+  = 0 + \tau = \tau .
+\]
+第一項在 $t = 0$ 和 $t \to \infty$ 時都是 0（指數衰減比 $t$ 增長快得多）。
+
+平均壽命和半衰期的關係：半衰期 $t_{\mathrm{h}}$ 是存活機率剛好降到一半的時刻，
+\[
+  \exp\left(-\frac{t_{\mathrm{h}}}{\tau}\right) = \frac{1}{2}
+  \quad\Longrightarrow\quad t_{\mathrm{h}} = \tau \ln 2 \approx 0.693\,\tau
+\]
+（兩邊取自然對數，$\ln\frac{1}{2} = -\ln 2$；$\exp(u)$ 是 $\ee^{u}$ 的另一種寫法）。
+碳-14 的半衰期約 5730 年，所以平均壽命 $\tau = \frac{5730}{\ln 2} \approx 8270$ 年。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12cm, height=6cm,
+  xlabel={時間 $t$（以 $\tau$ 為單位）}, ylabel={$f(t)$（以 $\frac{1}{\tau}$ 為單位）},
+  xmin=0, xmax=4.2, ymin=0, ymax=1.22,
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[name path=f, qmblue, thick, domain=0:4.2, samples=100] {exp(-x)};
+  \path[name path=axisline] (axis cs:0,0) -- (axis cs:4.2,0);
+  \addplot[qmteal!35] fill between[of=f and axisline, soft clip={domain=0:0.693}];
+  \addplot[qmorange!35] fill between[of=f and axisline, soft clip={domain=1:4.2}];
+  \draw[qmteal!70!black, dashed] (axis cs:0.693,0) -- (axis cs:0.693,0.5);
+  \draw[qmorange!80!black, dashed] (axis cs:1,0) -- (axis cs:1,0.368);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.75,0.75) {① 綠色面積：$t < t_{\mathrm{h}} = 0.693\tau$（半衰期），機率 $0.5$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:1.6,0.38) {② 橙色面積：活過 $\tau$ 的機率 $\ee^{-1} \approx 0.37$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.05,1.1) {③ $t = 0$ 時密度最高：「立即衰變」反而最常見};
+\end{axis}
+\end{tikzpicture}
+\caption{原子核壽命的指數分布 $f(t) = \frac{1}{\tau}\ee^{-\frac{t}{\tau}}$。
+① 在半衰期之前衰變的機率是一半（綠色面積 $= 0.5$）；
+② 活過一個平均壽命的機率是 $\ee^{-1} \approx 37\%$（橙色面積）；
+③ 曲線在 $t = 0$ 處最高，但這不表示原子核「傾向」立即衰變——只是因為每一刻都有同樣的衰變率，而越遲的時刻，原子核越可能已經不在了。}
+\label{fig:ch16-exp}
+\end{figure}
+
+\begin{example}[宇宙射線的緲子]
+  緲子（muon）是宇宙射線在高空產生的一種粒子，靜止時的平均壽命 $\tau \approx 2.2\ \mu\mathrm{s}$
+  （$1\ \mu\mathrm{s} = 10^{-6}\ \mathrm{s}$）。一顆靜止的緲子存活超過 $5\ \mu\mathrm{s}$ 的機率是多少？在頭 $1\ \mu\mathrm{s}$ 內衰變的機率呢？
+\end{example}
+\begin{solution}
+  存活超過 $t$ 的機率＝$f$ 由 $t$ 到 $\infty$ 的面積：
+  $\int_t^\infty \frac{1}{\tau}\ee^{-\frac{s}{\tau}}\dd s = \ee^{-\frac{t}{\tau}}$。
+  \[
+    P(T > 5\ \mu\mathrm{s}) = \ee^{-\frac{5}{2.2}} \approx \ee^{-2.27} \approx 0.10,
+    \qquad
+    P(T < 1\ \mu\mathrm{s}) = 1 - \ee^{-\frac{1}{2.2}} \approx 0.37 .
+  \]
+  （進階冊的狹義相對論會解釋：高速飛行的緲子「時間變慢」，所以能從高空飛到地面，比這個計算預期的多得多——
+  這正是相對論的經典證據之一。）
+\end{solution}
+
+\subsection{量子力學的預告：$|\psi|^2$ 是機率密度}
+
+冊E 的量子力學中，一顆粒子（例如電子）沒有確定的位置，它的狀態由\kw{波函數}{wave function} $\psi(x)$（希臘字母 psi）描述。
+波恩（Max Born）在 1926 年提出了波函數的解釋：
+\begin{equation}
+  P(a \le x \le b) = \int_a^b |\psi(x)|^2\, \dd x
+  \label{eq:ch16-born}
+\end{equation}
+
+\begin{symlist}
+  \psi(x) & 波函數：由薛丁格方程解出的函數，一般是複數（第 11 章）。 \\
+  |\psi(x)|^2 & 波函數絕對值的平方，永遠是非負實數。它就是粒子位置的\textbf{機率密度}，單位 $\si{\per\metre}$。 \\
+  P(a \le x \le b) & 測量粒子位置時，發現它在 $a$ 與 $b$ 之間的機率。 \\
+  \text{歸一化} & 粒子一定在某處：$\int_{-\infty}^{\infty} |\psi|^2 \dd x = 1$，和式 \eqref{eq:ch16-pdf-norm} 完全一樣。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.3cm, height=5.6cm,
+  xlabel={位置 $x$（以 $L$ 為單位）}, ylabel={$|\psi|^2$（以 $\frac{1}{L}$ 為單位）},
+  xmin=0, xmax=1, ymin=0, ymax=2.6,
+  xtick={0,0.25,0.5,0.75,1},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false,
+  title={\small (a) 能量最低的狀態}]
+  \addplot[name path=g, qmblue, thick, domain=0:1, samples=100] {2*sin(deg(pi*x))^2};
+  \path[name path=base] (axis cs:0,0) -- (axis cs:1,0);
+  \addplot[qmteal!35] fill between[of=g and base, soft clip={domain=0:0.25}];
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (axis cs:0.5,2.35) {① 中間最可能};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.02,1.55) {② 面積 $\approx 0.09$};
+  \draw[->, qmteal!70!black] (axis cs:0.08,1.42) -- (axis cs:0.15,0.3);
+\end{axis}
+\begin{axis}[
+  xshift=7.7cm,
+  width=7.3cm, height=5.6cm,
+  xlabel={位置 $x$（以 $L$ 為單位）}, ylabel={$|\psi|^2$（以 $\frac{1}{L}$ 為單位）},
+  xmin=0, xmax=1, ymin=0, ymax=2.6,
+  xtick={0,0.25,0.5,0.75,1},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false,
+  title={\small (b) 能量第二低的狀態}]
+  \addplot[qmorange, thick, domain=0:1, samples=120] {2*sin(deg(2*pi*x))^2};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south] at (axis cs:0.5,2.2) {③ 正中間機率密度為 0};
+  \draw[->, qmred] (axis cs:0.5,2.18) -- (axis cs:0.5,0.06);
+\end{axis}
+\end{tikzpicture}
+\caption{一顆粒子被困在長度 $L$ 的「盒子」裡（冊E 的標準例子）時，位置的機率密度 $|\psi|^2$。
+(a) 能量最低的狀態 $|\psi|^2 = \frac{2}{L}\sin^2\frac{\pi x}{L}$：① 最可能在中間找到粒子；
+② 在左邊四分之一找到它的機率是綠色面積，約 9\%。
+(b) 第二個狀態：③ 在正中間找到粒子的機率密度是 0，雖然左右兩邊都有粒子的機會——這種現象在古典物理中沒有對應。}
+\label{fig:ch16-box}
+\end{figure}
+
+\begin{example}[盒中粒子]
+  圖 \ref{fig:ch16-box}(a) 的狀態中，$|\psi(x)|^2 = \frac{2}{L}\sin^2\frac{\pi x}{L}$（$0 \le x \le L$）。
+  (a) 驗證它已歸一化；(b) 求在 $0 \le x \le \frac{L}{4}$ 找到粒子的機率。
+\end{example}
+\begin{solution}
+  用恆等式 $\sin^2\theta = \frac{1 - \cos 2\theta}{2}$（由第 2 章的倍角公式 $\cos 2\theta = 1 - 2\sin^2\theta$ 移項得到），把平方化成一次：
+  \[
+    |\psi|^2 = \frac{1}{L}\left(1 - \cos\frac{2\pi x}{L}\right).
+  \]
+  (a) 由 0 積到 $L$：$\frac{1}{L}\left[x - \frac{L}{2\pi}\sin\frac{2\pi x}{L}\right]_0^L = \frac{1}{L}(L - 0) = 1$ \ensuremath{\checkmark}。
+
+  (b) 由 0 積到 $\frac{L}{4}$：
+  \[
+    \frac{1}{L}\left[x - \frac{L}{2\pi}\sin\frac{2\pi x}{L}\right]_0^{\frac{L}{4}}
+    = \frac{1}{L}\left(\frac{L}{4} - \frac{L}{2\pi}\sin\frac{\pi}{2}\right)
+    = \frac{1}{4} - \frac{1}{2\pi} \approx 0.091 .
+  \]
+  這比「均勻分布」的 $\frac{1}{4}$ 小得多，因為粒子不太喜歡靠近盒壁。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}連續分布讓我們能用微積分處理機率：機率＝密度曲線下的面積，平均值＝一個積分。
+這一套語言在冊C（分子的速率分布）和冊E（$|\psi|^2$）是核心工具。
+更深刻的是：量子力學告訴我們，在微觀世界，\textbf{機率密度就是我們能知道的全部}——
+即使擁有完整的資訊（知道 $\psi$），也只能預測「在這裡找到它的機率」。
+
+\textbf{接近的例子：}大量測量同一個量得到的直方圖；電子雙縫實驗中，一顆一顆打在屏幕上的電子慢慢堆成 $|\psi|^2$ 的圖案。
+
+\textbf{「違反」的例子：}真正離散的量（計數、骰子點數）不能用密度描述，只能用 $p_i$；
+「身高剛好 170 cm 的機率」這類問題沒有意義（答案是 0）。
+
+\textbf{科技應用：}電子顯微鏡和掃描穿隧顯微鏡的影像，本質上是在「拍攝」電子的機率密度；
+蒙地卡羅模擬（用電腦產生隨機數來計算）需要從指定的機率密度抽樣。
+\end{physmeaning}
+
+\begin{simplebox}
+  連續的量不問「剛好等於某值的機率」，只問「落在某段範圍的機率」。
+  機率密度曲線像一座山，某段範圍的機率就是那段山下的面積；整座山的面積剛好是 1。
+\end{simplebox}
+
+\begin{think}[常見誤解：「盒中粒子在正中間的機率密度是 0（圖 \ref{fig:ch16-box}(b)），那它怎樣由左邊走到右邊？」]
+  這個問題假設粒子「走」一條路線，是古典的想法。在量子力學裡，這個狀態下粒子並不是在左右兩邊之間來回移動的小球；
+  $|\psi|^2$ 只告訴我們「測量時在哪裡找到它」的機率。這個問題冊E 會詳細討論。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{常態分布與中央極限定理}
+\label{sec:ch16-normal}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節學會了用機率密度描述連續的量，並在圖 \ref{fig:ch16-histogram} 裡畫了一條鐘形曲線作為身高的例子。
+  其實在圖 \ref{fig:ch16-binomial}(a) 的二項分布、圖 \ref{fig:ch16-rutherford} 的計數分布中，也隱約看到了鐘形。
+  這一節回答：\textbf{這條鐘形曲線是什麼？為什麼它無處不在？}
+\end{bridge}
+
+\subsection{常態分布的公式}
+
+\begin{definition}[常態分布]
+  \kw{常態分布}{normal distribution}又稱\kw{高斯分布}{Gaussian distribution}。
+  平均值為 $\mu$、標準差為 $\sigma$ 的常態分布，機率密度是
+  \begin{equation}
+    f(x) = \frac{1}{\sigma\sqrt{2\pi}}\, \exp\!\left[-\frac{(x - \mu)^2}{2\sigma^2}\right]
+    \label{eq:ch16-gauss}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  x & 隨機變數的值，例如一次測量的讀數。 \\
+  \mu & 平均值：曲線的\textbf{中心}（峰的位置）。 \\
+  \sigma & 標準差：曲線的\textbf{寬度}。$\sigma$ 越大，曲線越矮越寬。 \\
+  \exp[\ \cdots\ ] & 即 $\ee^{[\ \cdots\ ]}$。指數太長時，這樣寫比較清楚。 \\
+  (x-\mu)^2 & 離中心距離的平方：左右對稱，離中心越遠，指數越負，曲線越低。 \\
+  2\sigma^2 & 用來「量度」距離的尺：指數裡是 $-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2$，即「距離是多少個 $\sigma$」的平方的一半。 \\
+  \frac{1}{\sigma\sqrt{2\pi}} & 歸一化常數，令曲線下的總面積等於 1。
+\end{symlist}
+
+\subsubsection{拆解公式的結構}
+
+式 \eqref{eq:ch16-gauss} 看起來複雜，其實只有兩部分：
+\begin{center}
+  $f(x)$ ＝ \fbox{高度（歸一化常數）} × \fbox{形狀（鐘形的 $\ee^{-\frac{z^2}{2}}$）}，
+  \qquad 其中 $z = \dfrac{x - \mu}{\sigma}$。
+\end{center}
+\begin{itemize}
+  \item \textbf{形狀}：$\ee^{-\frac{z^2}{2}}$ 在 $z = 0$ 時等於 1，在 $z = \pm 1$ 時降到 $\ee^{-0.5} \approx 0.61$，
+        在 $z = \pm 2$ 時是 $\ee^{-2} \approx 0.14$，在 $z = \pm 3$ 時只有 $\ee^{-4.5} \approx 0.011$——下降得非常快。
+  \item \textbf{高度}：要讓面積等於 1。第 10 章用極座標證明了高斯積分 $\int_{-\infty}^{\infty}\ee^{-u^2}\dd u = \sqrt{\pi}$。
+        用換元 $u = \frac{z}{\sqrt{2}}$ 可得 $\int_{-\infty}^{\infty}\ee^{-\frac{z^2}{2}}\dd z = \sqrt{2\pi}$；
+        再把 $z$ 換回 $x$（$\dd x = \sigma\,\dd z$），面積是 $\sigma\sqrt{2\pi}$。所以要除以 $\sigma\sqrt{2\pi}$。
+\end{itemize}
+
+$z = \frac{x - \mu}{\sigma}$ 稱為\kw{標準分數}{standard score}或 \textbf{$z$ 分數}：它說明 $x$ 離平均值「有多少個標準差」。
+任何常態分布，換成 $z$ 之後都變成同一條「標準常態分布」（$\mu = 0$、$\sigma = 1$）。
+
+\subsection{68--95--99.7 規則}
+
+常態分布最實用的性質是：落在平均值附近 $1\sigma$、$2\sigma$、$3\sigma$ 以內的機率是固定的（圖 \ref{fig:ch16-6895}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=13cm, height=7cm,
+  xlabel={$z = \frac{x - \mu}{\sigma}$（離平均值幾個標準差）}, ylabel={$f$（以 $\sigma^{-1}$ 為單位）},
+  xmin=-4, xmax=4, ymin=0, ymax=0.62,
+  xtick={-3,-2,-1,0,1,2,3}, ytick={0,0.1,0.2,0.3,0.4},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[name path=g, qmblue, thick, domain=-4:4, samples=160] {exp(-x^2/2)/sqrt(2*pi)};
+  \path[name path=b] (axis cs:-4,0) -- (axis cs:4,0);
+  \addplot[qmblue!12] fill between[of=g and b, soft clip={domain=-3:3}];
+  \addplot[qmblue!22] fill between[of=g and b, soft clip={domain=-2:2}];
+  \addplot[qmblue!40] fill between[of=g and b, soft clip={domain=-1:1}];
+  \addplot[qmblue, thick, domain=-4:4, samples=160] {exp(-x^2/2)/sqrt(2*pi)};
+  \draw[<->, qmred, thick] (axis cs:-1,0.45) -- node[font=\scriptsize, fill=white, inner sep=1pt] {① 68.3\%} (axis cs:1,0.45);
+  \draw[<->, qmred, thick] (axis cs:-2,0.51) -- node[font=\scriptsize, fill=white, inner sep=1pt] {② 95.4\%} (axis cs:2,0.51);
+  \draw[<->, qmred, thick] (axis cs:-3,0.57) -- node[font=\scriptsize, fill=white, inner sep=1pt] {③ 99.7\%} (axis cs:3,0.57);
+  \pgfplotsinvokeforeach{-3,-2,-1,1,2,3}{\draw[qmred!60, densely dotted] (axis cs:#1,0) -- (axis cs:#1,0.57);}
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:1.15,0.27) {④ $z = \pm 1$：最陡處};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:2.9,0.08) {⑤ 超過 $3\sigma$：0.3\%};
+  \draw[->, qmgray] (axis cs:3.3,0.065) -- (axis cs:3.2,0.006);
+\end{axis}
+\end{tikzpicture}
+\caption{標準常態分布與 68--95--99.7 規則。① 平均值 $\pm 1\sigma$ 內（最深色）佔 68.3\%；
+② $\pm 2\sigma$ 內佔 95.4\%；③ $\pm 3\sigma$ 內佔 99.7\%；④ 曲線在 $\pm 1\sigma$ 處由「向下彎」變成「向上彎」，
+那是它最陡的地方，所以 $\sigma$ 大約就是「肩膀」的位置；⑤ 超過 $3\sigma$ 的機率只有約 $\frac{3}{1000}$。}
+\label{fig:ch16-6895}
+\end{figure}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}c c c l@{}}
+\toprule
+範圍 & 範圍內的機率 & 範圍外的機率 & 大約是 \\
+\midrule
+$\mu \pm 1\sigma$ & 68.27\% & 31.7\% & 每 3 次有 1 次在外面 \\
+$\mu \pm 1.96\sigma$ & 95.0\% & 5.0\% & 每 20 次有 1 次 \\
+$\mu \pm 2\sigma$ & 95.45\% & 4.6\% & 每 22 次有 1 次 \\
+$\mu \pm 3\sigma$ & 99.73\% & 0.27\% & 每 370 次有 1 次 \\
+$\mu \pm 5\sigma$ & 99.99994\% & $5.7 \times 10^{-5}\,\%$ & 每 170 萬次有 1 次 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+這些數字要用數值積分算出（常態分布的面積沒有由初等函數寫成的公式），但\textbf{背熟 68、95、99.7 三個數}就夠應付大部分問題。
+
+\conceptcard{常態分布}{normal distribution}
+{由平均值 $\mu$ 和標準差 $\sigma$ 決定的對稱鐘形分布；68\% 的機率落在 $\mu \pm \sigma$ 之內。}
+{一台機器生產標稱 $100\ \Omega$ 的電阻（$\Omega$ 讀作「歐姆」，電阻的單位，冊D），實際阻值 $\mu = 100\ \Omega$、$\sigma = 2\ \Omega$：
+ 約 68\% 在 98 至 102 $\Omega$ 之間，約 4.6\% 超出 96 至 104 $\Omega$。}
+{工業品質管理（「六標準差」管理法的名字就由此而來）；實驗誤差分析；考試成績的標準化；
+ 雷射光束的截面強度也是高斯形狀（「高斯光束」）。}
+{想像在一個打靶場上，同一位射手對著同一點射擊上千次：子彈孔在中心最密，越往外越疏；
+ 把子彈孔的水平位置畫成直方圖，就是一條鐘形曲線。}
+
+\begin{example}[物理學的「5$\sigma$ 發現」]
+  粒子物理學界的慣例是：一個新粒子的訊號要比「只有背景雜訊」的預期多出至少 5 個標準差，才能宣布「發現」。
+  2012 年 CERN 宣布發現希格斯玻色子時，就是以大約 5$\sigma$ 的顯著性為根據。
+  如果根本沒有新粒子，純粹因為隨機起伏而在\textbf{某一方向}偏離 5$\sigma$ 或以上的機率是多少？
+\end{example}
+\begin{solution}
+  由表，$\pm 5\sigma$ 以外（兩邊合計）的機率約 $5.7 \times 10^{-7}$。只看偏高的一邊（訊號只會「多出來」），取一半：
+  \[
+    P(z \ge 5) \approx 2.9 \times 10^{-7} \approx \frac{1}{3\,500\,000} .
+  \]
+  約三百五十萬分之一。這麼嚴格的標準，是因為實驗會在很多不同的能量範圍尋找訊號，
+  「找的地方越多，偶然碰到大起伏的機會越大」——物理學家寧可謹慎。
+\end{solution}
+
+\begin{example}[機器的品質]
+  上面電阻的例子中（$\mu = 100\ \Omega$，$\sigma = 2\ \Omega$），規格要求 $100 \pm 6\ \Omega$。每一百萬個電阻大約有多少個不合格？
+\end{example}
+\begin{solution}
+  $6\ \Omega$ 是 $\frac{6}{2} = 3$ 個標準差。$\pm 3\sigma$ 以外的機率 $\approx 0.27\%$，
+  所以每一百萬個約有 $10^6 \times 0.0027 = 2700$ 個不合格。
+  如果把機器改良到 $\sigma = 1.2\ \Omega$，$6\ \Omega$ 就變成 $5\sigma$，不合格的只剩約 0.6 個——
+  這就是品質管理追求「縮小 $\sigma$」的原因。
+\end{solution}
+
+\subsection{中央極限定理：鐘形為什麼無處不在？}
+
+\textbf{動機。}一顆骰子的點數是均勻分布——六條一樣高的柱，完全不是鐘形。
+但如果擲 2 顆、3 顆、5 顆骰子，把點數\textbf{加起來}，總和的分布會怎樣？圖 \ref{fig:ch16-clt} 是精確計算的結果。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{cltstyle/.style={
+  width=7.3cm, height=4.6cm, ybar, bar width=2.2pt,
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false,
+  ylabel={機率}, yticklabel style={/pgf/number format/fixed}, scaled y ticks=false}}
+\begin{axis}[cltstyle, xlabel={1 顆骰子的點數}, xmin=0, xmax=7, ymin=0, ymax=0.22, bar width=8pt,
+  title={\small (a) $n = 1$：均勻，完全不像鐘形}]
+  \addplot[fill=qmblue!45, draw=qmblue] coordinates {(1,0.1667) (2,0.1667) (3,0.1667) (4,0.1667) (5,0.1667) (6,0.1667)};
+\end{axis}
+\begin{axis}[cltstyle, xshift=7.7cm, xlabel={2 顆骰子的點數和}, xmin=1, xmax=13, ymin=0, ymax=0.22, bar width=5pt,
+  title={\small (b) $n = 2$：三角形}]
+  \addplot[fill=qmblue!45, draw=qmblue] coordinates {(2,0.0278) (3,0.0556) (4,0.0833) (5,0.1111) (6,0.1389) (7,0.1667) (8,0.1389) (9,0.1111) (10,0.0833) (11,0.0556) (12,0.0278)};
+  \addplot[ybar=0pt, qmred, thick, sharp plot, domain=1:13, samples=80] {exp(-(x-7)^2/(2*35/6))/sqrt(2*pi*35/6)};
+\end{axis}
+\begin{axis}[cltstyle, yshift=-5.9cm, xlabel={3 顆骰子的點數和}, xmin=2, xmax=19, ymin=0, ymax=0.16, bar width=4pt,
+  title={\small (c) $n = 3$：已經很像鐘形}]
+  \addplot[fill=qmblue!45, draw=qmblue] coordinates {(3,0.0046) (4,0.0139) (5,0.0278) (6,0.0463) (7,0.0694) (8,0.0972) (9,0.1157) (10,0.1250) (11,0.1250) (12,0.1157) (13,0.0972) (14,0.0694) (15,0.0463) (16,0.0278) (17,0.0139) (18,0.0046)};
+  \addplot[ybar=0pt, qmred, thick, sharp plot, domain=2:19, samples=80] {exp(-(x-10.5)^2/(2*35/4))/sqrt(2*pi*35/4)};
+\end{axis}
+\begin{axis}[cltstyle, xshift=7.7cm, yshift=-5.9cm, xlabel={5 顆骰子的點數和}, xmin=4, xmax=31, ymin=0, ymax=0.14, bar width=2.5pt,
+  title={\small (d) $n = 5$：幾乎與紅線重合}]
+  \addplot[fill=qmblue!45, draw=qmblue] coordinates {(5,0.0001) (6,0.0006) (7,0.0019) (8,0.0045) (9,0.0090) (10,0.0162) (11,0.0264) (12,0.0392) (13,0.0540) (14,0.0694) (15,0.0837) (16,0.0945) (17,0.1003) (18,0.1003) (19,0.0945) (20,0.0837) (21,0.0694) (22,0.0540) (23,0.0392) (24,0.0264) (25,0.0162) (26,0.0090) (27,0.0045) (28,0.0019) (29,0.0006) (30,0.0001)};
+  \addplot[ybar=0pt, qmred, thick, sharp plot, domain=4:31, samples=100] {exp(-(x-17.5)^2/(2*175/12))/sqrt(2*pi*175/12)};
+\end{axis}
+\end{tikzpicture}
+\caption{中央極限定理的示範：$n$ 顆骰子點數和的精確分布（藍柱），紅線是平均 $3.5n$、變異數 $\frac{35}{12}n$ 的常態分布。
+(a) 單一顆骰子是平的；(b) 兩顆的和是三角形；(c) 三顆的和已經很接近鐘形；(d) 五顆時幾乎看不出和常態分布的分別。
+原本的分布一點也不像鐘形，但\textbf{只要相加}，鐘形就自己出現了。}
+\label{fig:ch16-clt}
+\end{figure}
+
+這個現象是機率論最重要的定理之一：
+
+\begin{keyidea}[中央極限定理（直覺版）]
+  把\textbf{很多個獨立}的隨機變數加起來（每一個都不太「突出」），無論每一個原本的分布是什麼形狀，
+  \textbf{總和的分布都會趨近常態分布}。它的平均值是各平均值之和，變異數是各變異數之和（\S\ref{sec:ch16-rv}）。
+\end{keyidea}
+
+這個定理叫\kw{中央極限定理}{central limit theorem}。嚴格的敘述和證明超出本書範圍（證明通常要用到第 17 章的傅立葉轉換），
+但圖 \ref{fig:ch16-clt} 已經說明了一切。
+
+\textbf{為什麼會這樣？}（直覺）要得到一個極端的總和（例如 5 顆骰子全是 6，總和 30），每一顆都必須配合，只有 1 種方式；
+要得到一個中間的總和（例如 17 或 18），有非常多種組合方式。組合的數目自然在中間最多、向兩邊迅速減少——這就是鐘形。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}中央極限定理解釋了為什麼常態分布在自然界無處不在：
+\begin{itemize}
+  \item \textbf{測量誤差}：一次測量的誤差是很多微小因素的總和（手的反應、溫度變化、電子雜訊、讀數時視線的角度……），所以常常呈常態分布；
+  \item \textbf{計數}：二項分布是 $n$ 個 0 或 1 的和，泊松分布也類似，所以當平均計數夠大時，它們都接近常態分布（圖 \ref{fig:ch16-rutherford} 已經有點鐘形）；
+  \item \textbf{擴散}：一顆分子的位移是無數次碰撞的總和，所以位置呈常態分布（\S\ref{sec:ch16-walk}）；
+  \item \textbf{氣體分子的速度}：每一個方向的速度分量都服從常態分布（冊C 的馬克士威分布）。
+\end{itemize}
+
+\textbf{違反的例子：}不是「很多個小量相加」的東西就不一定是鐘形：地震的大小、城市的人口、個人財富、網站的瀏覽量
+都有極長的「尾巴」（偶爾出現極大的值），更接近第 1 章的冪律；由「相乘」產生的量（例如連續多年的投資回報）也不是常態分布。
+
+\textbf{科技應用：}幾乎所有統計檢驗（藥物是否有效、新粒子是否存在）都建基於常態分布；
+工程師用它估計大量零件組裝後的總公差。
+\end{physmeaning}
+
+\begin{simplebox}
+  很多小小的隨機因素加在一起，有的往上推、有的往下拉，極端的情況（全部同一方向）很少，
+  抵消得差不多的情況很多——畫出來就是鐘形。這就是為什麼測量誤差、身高、骰子點數和都長成同一個樣子。
+\end{simplebox}
+
+\begin{think}[常見誤解：「大自然裡所有的量都是常態分布。」]
+  不是。常態分布只在「很多個獨立小量相加」時出現。股市的大跌、大地震、大停電這類「極端事件」
+  的發生頻率，比常態分布預測的高得多。把不是常態的量當作常態，會嚴重低估極端事件的風險——
+  這是 2008 年金融危機後，很多人對金融模型提出的批評。
+\end{think}
+
+\begin{think}[常見誤解：「$\sigma$ 是曲線高度降到一半時的寬度。」]
+  不是。降到一半高度的位置在 $z = \pm\sqrt{2\ln 2} \approx \pm 1.18$，
+  所以「半高全寬」（\kw{半峰全寬}{full width at half maximum, FWHM}）約為 $2.355\,\sigma$。
+  光譜學常用半峰全寬描述譜線的寬度，換算時要記得這個因子。
+\end{think}
+
+\begin{example}[用常態分布近似二項分布]
+  擲一枚公平硬幣 100 次，得到 60 次或以上正面的機率大約是多少？
+\end{example}
+\begin{solution}
+  由式 \eqref{eq:ch16-binom-mean}，$\mu = 100 \times 0.5 = 50$，$\sigma = \sqrt{100 \times 0.5 \times 0.5} = 5$。
+  正面次數是 100 個獨立 0 或 1 的和，由中央極限定理可用常態分布近似。
+  60 次是 $z = \frac{60 - 50}{5} = 2$ 個標準差。由 68--95--99.7 規則，$\pm 2\sigma$ 以外約 4.6\%，偏高的一邊佔一半：
+  \[
+    P(\text{正面} \ge 60) \approx 2.3\% .
+  \]
+  （精確的二項分布計算是 2.84\%。差異來自「60 次」其實對應連續變數的 59.5 至 60.5：用 $z = \frac{59.5 - 50}{5} = 1.9$ 計算，
+  得到 2.87\%，就非常接近了。這個「半格修正」在 $n$ 不太大時有用。）
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{測量誤差：標準誤差與誤差傳遞}
+\label{sec:ch16-error}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  第 1 章寫過 $g = (9.81 \pm 0.02)\ \si{\metre\per\second\squared}$ 這樣的結果，並承諾在本章說明「$\pm$」後面的數字怎樣算出來、
+  又怎樣在計算中「傳遞」。上一節的中央極限定理告訴我們：測量誤差通常是常態分布，於是「$\pm \sigma$」有明確的意思（68\%）。
+  這一節回答：\textbf{量了十次，平均值可以信到哪一位？由測量值算出來的量，誤差又有多大？}
+\end{bridge}
+
+\subsection{兩種誤差}
+
+第 1 章區分了準確度和精密度（打靶圖）。對應地，測量誤差分兩類：
+\begin{itemize}
+  \item \kw{隨機誤差}{random error}：每次測量都不同，時大時小、可正可負，例如按碼錶時手指的反應時間。
+        它影響\textbf{精密度}，可以用\textbf{多量幾次取平均}來減小。本節討論的就是這一類。
+  \item \kw{系統誤差}{systematic error}：每次都朝同一方向偏，例如碼錶本身走快了 1\%、尺的零點磨損了。
+        它影響\textbf{準確度}，\textbf{多量幾次也不會減小}，只能靠校準儀器、改良方法或和其他方法比較來發現。
+\end{itemize}
+
+\begin{think}[常見誤解：「量了一百次，所以結果一定很準確。」]
+  多量只能減小隨機誤差。如果尺本身短了 1 mm，量一百次得到的平均值仍然短了 1 mm——
+  而且因為隨機誤差變小了，你會對一個\textbf{錯誤}的答案\textbf{非常有信心}。
+  這是實驗科學中最危險的陷阱之一。
+\end{think}
+
+\subsection{由重複測量估計 $\mu$ 和 $\sigma$}
+
+在實驗中，我們不知道「真正」的 $\mu$ 和 $\sigma$，只有 $N$ 個測量值 $x_1, x_2, \ldots, x_N$。
+自然的估計是：
+\begin{equation}
+  \bar{x} = \frac{1}{N}\sum_{i=1}^{N} x_i, \qquad
+  s = \sqrt{\frac{1}{N-1}\sum_{i=1}^{N} (x_i - \bar{x})^2}
+  \label{eq:ch16-sample}
+\end{equation}
+
+\begin{symlist}
+  x_i & 第 $i$ 次測量的讀數（實驗量），單位和被測量相同。 \\
+  N & 測量的次數。 \\
+  \bar{x} & \kw{樣本平均}{sample mean}，讀作「$x$ bar」：全部讀數的算術平均，是對真實值 $\mu$ 的最佳估計。 \\
+  s & \kw{樣本標準差}{sample standard deviation}：\textbf{單一次}測量的典型偏差，是對 $\sigma$ 的估計。 \\
+  N - 1 & 分母用 $N - 1$ 而不是 $N$（原因見下面的選讀）。$N$ 大時兩者幾乎沒有分別。
+\end{symlist}
+
+\begin{mathnote}[為什麼除以 $N - 1$？（選讀）]
+  真正的 $\sigma^2$ 是「離\textbf{真實平均} $\mu$ 的偏差平方」的平均。但我們不知道 $\mu$，只好用 $\bar{x}$ 代替。
+  $\bar{x}$ 是由\textbf{同一批數據}算出來的，它天生就「靠近」這批數據——事實上，$\sum (x_i - c)^2$ 在 $c = \bar{x}$ 時最小。
+  所以用 $\bar{x}$ 算出來的偏差平方和，總是比用真實的 $\mu$ 算的小一點。可以證明：平均來說剛好小了「一個數據點的份量」，
+  除以 $N - 1$ 就剛好補回來。另一種說法：$N$ 個偏差 $x_i - \bar{x}$ 加起來必定是 0，只有 $N - 1$ 個是「自由」的。
+  跳過這一段不影響後文。
+\end{mathnote}
+
+\subsection{平均值的標準誤差：$\frac{\sigma}{\sqrt{N}}$}
+
+\textbf{問題：}$s$ 告訴我們\textbf{單一次}測量有多不準。但我們最後報告的是\textbf{平均值} $\bar{x}$，它應該比單一次測量準。準多少？
+
+\textbf{推導。}$\bar{x} = \frac{1}{N}(x_1 + x_2 + \cdots + x_N)$。
+\begin{enumerate}
+  \item 每個 $x_i$ 是獨立的隨機變數，變異數都是 $\sigma^2$。
+  \item 由式 \eqref{eq:ch16-var-sum}，它們的\textbf{和}的變異數是 $N\sigma^2$。
+  \item 除以 $N$：由式 \eqref{eq:ch16-linear}（$a = \frac{1}{N}$），變異數要乘 $\frac{1}{N^2}$，得 $\frac{N\sigma^2}{N^2} = \frac{\sigma^2}{N}$。
+  \item 開方，得平均值的標準差。
+\end{enumerate}
+\begin{equation}
+  \sigma_{\bar{x}} = \frac{\sigma}{\sqrt{N}} \approx \frac{s}{\sqrt{N}}
+  \label{eq:ch16-sem}
+\end{equation}
+
+\begin{symlist}
+  \sigma_{\bar{x}} & 平均值的\kw{標準誤差}{standard error of the mean}：如果重做整個實驗（再量 $N$ 次、再求平均），平均值會在這麼大的範圍內變動。 \\
+  \sigma & 單一次測量的標準差（真實值，通常不知道）。 \\
+  s & 由式 \eqref{eq:ch16-sample} 算出的估計值，用來代替 $\sigma$。 \\
+  \sqrt{N} & 測量次數的平方根。這是 $\sqrt{N}$ 在本章第三次出現：獨立的誤差互相抵消，但只抵消了「平方根」那麼多。
+\end{symlist}
+
+\begin{keyidea}[實驗結果的標準寫法]
+  \[
+    \text{被測量} = \bar{x} \pm \frac{s}{\sqrt{N}} \quad (\text{單位})
+  \]
+  意思是：真實值有約 68\% 的機會落在這個範圍內（假設沒有系統誤差、誤差接近常態分布）。
+  不確定度通常只保留 1 至 2 位有效數字，最佳估計值的最後一位要和不確定度的最後一位對齊——這延續了第 1 章有效數字「最後一位是估計的數字」的精神。
+\end{keyidea}
+
+\begin{example}[單擺週期的十次測量]
+  一條 $1.000\ \mathrm{m}$ 長的單擺，用碼錶量了 10 次週期（單位 s）：
+  \[
+    2.01,\ 1.98,\ 2.03,\ 2.00,\ 2.02,\ 1.99,\ 2.04,\ 2.00,\ 1.97,\ 2.02 .
+  \]
+  求平均值、單次測量的標準差和平均值的標準誤差，並寫出結果。
+\end{example}
+\begin{solution}
+  \textbf{第一步：平均值。}十個數之和 $= 20.06$，所以 $\bar{T} = \frac{20.06}{10} = 2.006\ \mathrm{s}$。
+
+  \textbf{第二步：偏差和偏差平方。}列表計算最不容易出錯：
+  \begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}c|cccccccccc@{}}
+  \toprule
+  $T_i$（s） & 2.01 & 1.98 & 2.03 & 2.00 & 2.02 & 1.99 & 2.04 & 2.00 & 1.97 & 2.02 \\
+  $T_i - \bar{T}$（$10^{-3}$ s） & $+4$ & $-26$ & $+24$ & $-6$ & $+14$ & $-16$ & $+34$ & $-6$ & $-36$ & $+14$ \\
+  $(T_i - \bar{T})^2$（$10^{-6}\ \mathrm{s}^2$） & 16 & 676 & 576 & 36 & 196 & 256 & 1156 & 36 & 1296 & 196 \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  偏差之和是 0（檢查計算的好方法）；偏差平方之和 $= 4440 \times 10^{-6}\ \mathrm{s}^2$。
+
+  \textbf{第三步：樣本標準差。}
+  \[
+    s = \sqrt{\frac{4440 \times 10^{-6}}{10 - 1}}\ \mathrm{s} = \sqrt{493 \times 10^{-6}}\ \mathrm{s} \approx 0.022\ \mathrm{s}.
+  \]
+  單一次測量典型地偏差約 0.02 s（手按碼錶的反應時間差不多就是這個大小）。
+
+  \textbf{第四步：標準誤差。}
+  \[
+    \sigma_{\bar{T}} = \frac{0.022}{\sqrt{10}}\ \mathrm{s} \approx 0.007\ \mathrm{s}.
+  \]
+  \textbf{結果：}$T = (2.006 \pm 0.007)\ \mathrm{s}$。平均值比單次測量準了約 $\sqrt{10} \approx 3$ 倍。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12cm, height=6cm,
+  xlabel={測量次數 $N$}, ylabel={標準誤差（以單次的 $\sigma$ 為單位）},
+  xmin=0, xmax=105, ymin=0, ymax=1.1,
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmblue, thick, domain=1:105, samples=150] {1/sqrt(x)};
+  \addplot[only marks, mark=*, mark size=1.8pt, qmorange] coordinates {(1,1) (4,0.5) (10,0.3162) (25,0.2) (100,0.1)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:5,0.55) {① $N = 4$：誤差減半};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south west] at (axis cs:26,0.27) {② $N = 25$：減到 $\frac{1}{5}$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south] at (axis cs:90,0.17) {③ $N = 100$：減到 $\frac{1}{10}$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:40,0.6) {④ 越往後，多量一次帶來的改善越少};
+\end{axis}
+\end{tikzpicture}
+\caption{平均值的標準誤差隨測量次數的變化 $\frac{\sigma}{\sqrt{N}}$。① 由 1 次增加到 4 次，誤差減半；
+② 25 次時減到五分之一；③ 100 次才減到十分之一；④ 曲線越來越平：要把誤差再減半，次數要變成 4 倍。
+這叫\textbf{報酬遞減}——到了某個程度，與其多量，不如改良儀器（減小單次的 $\sigma$）。}
+\label{fig:ch16-sem}
+\end{figure}
+
+\conceptcard{標準誤差}{standard error}
+{平均值的不確定度：單次測量的標準差除以 $\sqrt{N}$。它描述「平均值」有多可靠，而標準差描述「單一次測量」有多分散。}
+{單擺例子：單次 $s = 0.022$ s，平均值的標準誤差 $0.007$ s；民意調查訪問 1000 人，支持率的標準誤差約
+ $\frac{0.5}{\sqrt{1000}} \approx 1.6\%$（所以報道常說「誤差約 $\pm 3$ 個百分點」，即約 $2\sigma$）。}
+{所有實驗結果的「$\pm$」；民意調查、醫學試驗決定要多少樣本；GPS 接收器把多次定位平均以提高精度。}
+{一個人估計一頭牛的重量可能差很遠，但一大群人的估計\textbf{平均}起來往往很接近——
+ 每個人的錯誤各有不同，平均時互相抵消了一部分。}
+
+\subsection{誤差傳遞：算出來的量有多不準？}
+
+\textbf{問題：}我們量到 $\ell = (1.000 \pm 0.002)\ \mathrm{m}$ 和 $T = (2.006 \pm 0.007)\ \mathrm{s}$，
+由單擺公式 $T = 2\pi\sqrt{\frac{\ell}{g}}$ 解出 $g = \frac{4\pi^2 \ell}{T^2}$。$g$ 的不確定度是多少？
+
+\subsubsection{一個變數：用導數}
+
+先看只有一個變數的情形 $f = f(x)$。第 5 章學過微分近似：$x$ 改變一點點 $\Delta x$，$f$ 就改變
+$\Delta f \approx f'(x)\,\Delta x$。圖 \ref{fig:ch16-propagation} 說明：在 $x$ 附近，曲線近似一條直線（切線），
+$x$ 的誤差範圍經過這條直線「投影」到 $f$，被放大（或縮小）了 $|f'(x)|$ 倍。
+\begin{equation}
+  \sigma_f \approx \left|\frac{\dd f}{\dd x}\right| \sigma_x
+  \label{eq:ch16-prop1}
+\end{equation}
+
+\begin{symlist}
+  \sigma_x & 輸入量 $x$ 的不確定度（標準差），實驗量。 \\
+  \frac{\dd f}{\dd x} & $f$ 在測量值 $\bar{x}$ 處的導數（第 4 章）：輸入每改變一單位，輸出改變多少。 \\
+  |\ \ | & 絕對值：不確定度永遠是正數，不理會斜率的正負。 \\
+  \sigma_f & 輸出量 $f$ 的不確定度。 \\
+  \approx & 近似成立的條件是 $\sigma_x$ 夠小，令曲線在這段範圍內接近直線。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=11cm, height=7cm,
+  xmin=0, xmax=3.2, ymin=0, ymax=9.5,
+  xtick=\empty, ytick=\empty, axis lines=left,
+  label style={font=\small}, clip=false]
+  \addplot[qmblue, thick, domain=0:3.1, samples=100] {x^2};
+  \addplot[qmorange, dashed, domain=1.3:2.7] {4*x-4};
+  \fill[qmteal!25] (axis cs:1.75,0) rectangle (axis cs:2.25,0.35);
+  \fill[qmred!20] (axis cs:0,3) rectangle (axis cs:0.12,5);
+  \draw[qmteal!70!black, thick] (axis cs:1.75,0) -- (axis cs:1.75,3.0625) -- (axis cs:0,3.0625);
+  \draw[qmteal!70!black, thick] (axis cs:2.25,0) -- (axis cs:2.25,5.0625) -- (axis cs:0,5.0625);
+  \draw[qmgray, densely dotted] (axis cs:2,0) -- (axis cs:2,4) -- (axis cs:0,4);
+  \fill[qmblue] (axis cs:2,4) circle (2pt);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north] at (axis cs:2,-0.35) {① $\bar{x} \pm \sigma_x$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east] at (axis cs:-0.1,4) {② $\bar{f} \pm \sigma_f$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:2.55,3.6) {③ 切線：斜率 $f'(\bar{x})$};
+  \draw[->, qmorange] (axis cs:2.7,3.9) -- (axis cs:2.45,5.7);
+  \node[font=\small, anchor=west] at (axis cs:3.2,0) {輸入 $x$};
+  \node[font=\small, anchor=south] at (axis cs:0,9.5) {輸出 $f(x)$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.25,7.5) {④ 斜率越大，$\sigma_f$ 被放得越大};
+  \node[font=\scriptsize, text=qmblue, anchor=west] at (axis cs:3.08,8.0) {$f = x^2$};
+\end{axis}
+\end{tikzpicture}
+\caption{誤差傳遞的幾何意義（以 $f = x^2$ 為例）。① 輸入 $x$ 的不確定範圍（橫軸上的綠色帶）；
+② 經過曲線後，輸出 $f$ 的不確定範圍（縱軸上的紅色帶）；③ 在這一小段內，曲線近似於切線，所以 $\sigma_f \approx |f'|\sigma_x$；
+④ 同樣的 $\sigma_x$，在曲線較陡的地方會產生較大的 $\sigma_f$。}
+\label{fig:ch16-propagation}
+\end{figure}
+
+\subsubsection{多個變數：偏導數加上「平方和」}
+
+如果 $f = f(x, y)$ 依賴兩個\textbf{獨立}測量的量，第 9 章的全微分說
+$\Delta f \approx \frac{\partial f}{\partial x}\Delta x + \frac{\partial f}{\partial y}\Delta y$：
+$x$ 的誤差貢獻了 $\frac{\partial f}{\partial x}\Delta x$，$y$ 的誤差貢獻了 $\frac{\partial f}{\partial y}\Delta y$。
+這兩個貢獻是\textbf{獨立的隨機量}，所以由 \S\ref{sec:ch16-rv}，要把它們的\textbf{變異數}相加，而不是把誤差直接相加：
+\begin{equation}
+  \sigma_f^2 = \left(\frac{\partial f}{\partial x}\right)^2 \sigma_x^2 + \left(\frac{\partial f}{\partial y}\right)^2 \sigma_y^2
+  \label{eq:ch16-propagation}
+\end{equation}
+
+\begin{symlist}
+  \sigma_f & 算出來的量 $f$ 的不確定度。 \\
+  \frac{\partial f}{\partial x} & $f$ 對 $x$ 的偏導數（第 9 章）：保持 $y$ 不變，$x$ 改變時 $f$ 改變得多快。在測量值處計算。 \\
+  \sigma_x,\ \sigma_y & $x$、$y$ 各自的不確定度（實驗量）。 \\
+  \left(\frac{\partial f}{\partial x}\right)^2\sigma_x^2 & 由 $x$ 的誤差「傳」到 $f$ 的變異數。 \\
+  \text{前提} & $x$、$y$ 的誤差\textbf{獨立}，而且都夠小（線性近似成立）。更多變數時，每個變數加一項。
+\end{symlist}
+
+這就兌現了第 1 章的承諾，也用上了第 9 章的偏導數。圖 \ref{fig:ch16-quadrature} 把「平方和」畫成直角三角形。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \draw[thick, qmblue, ->] (0,0) -- node[below, font=\small] {① $x$ 的貢獻：$\left|\frac{\partial f}{\partial x}\right|\sigma_x = 3$} (6,0);
+  \draw[thick, qmorange, ->] (6,0) -- node[right, font=\small, align=left] {② $y$ 的貢獻：\\$\left|\frac{\partial f}{\partial y}\right|\sigma_y = 2$} (6,4);
+  \draw[very thick, qmred, ->] (0,0) -- node[above left, font=\small, align=right] {③ 總不確定度\\$\sigma_f = \sqrt{3^2 + 2^2} \approx 3.6$} (6,4);
+  \draw (5.7,0) -- (5.7,0.3) -- (6,0.3);
+  \draw[qmgray, dashed, ->] (0,-1.3) -- node[below, font=\small, text=qmgray!80!black] {④ 直接相加（最壞情況）：$3 + 2 = 5$} (10,-1.3);
+\end{tikzpicture}
+\caption{獨立誤差的「平方和」。① 和 ② 是兩個輸入各自對 $f$ 造成的不確定度，
+它們像直角三角形的兩條直角邊；③ 總不確定度是斜邊，比兩者之和小；
+④ 直接相加得到的 5 是兩個誤差剛好同方向、同時達到最大的「最壞情況」，對獨立的誤差來說太悲觀。
+另一個教訓：較大的貢獻（3）主宰了結果——把較小的那一個（2）減到 0，總誤差也只由 3.6 降到 3。}
+\label{fig:ch16-quadrature}
+\end{figure}
+
+\subsubsection{四條實用規則}
+
+把式 \eqref{eq:ch16-propagation} 用在最常見的幾種 $f$，可以得到容易記的規則：
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.2}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+運算 & 規則 & 口訣 \\
+\midrule
+$f = x + y$ 或 $x - y$ & $\sigma_f = \sqrt{\sigma_x^2 + \sigma_y^2}$ & 加減：\textbf{絕對}誤差平方和 \\
+$f = xy$ 或 $\frac{x}{y}$ & $\frac{\sigma_f}{|f|} = \sqrt{\left(\frac{\sigma_x}{x}\right)^2 + \left(\frac{\sigma_y}{y}\right)^2}$ & 乘除：\textbf{相對}誤差平方和 \\
+$f = x^n$ & $\frac{\sigma_f}{|f|} = |n|\,\frac{\sigma_x}{|x|}$ & 次方：相對誤差乘以 $|n|$ \\
+$f = c\,x$（$c$ 是準確常數） & $\sigma_f = |c|\,\sigma_x$ & 常數不帶來誤差 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{推導乘法規則：}$f = xy$，$\frac{\partial f}{\partial x} = y$，$\frac{\partial f}{\partial y} = x$。代入式 \eqref{eq:ch16-propagation}：
+$\sigma_f^2 = y^2\sigma_x^2 + x^2\sigma_y^2$。兩邊除以 $f^2 = x^2 y^2$：
+$\left(\frac{\sigma_f}{f}\right)^2 = \left(\frac{\sigma_x}{x}\right)^2 + \left(\frac{\sigma_y}{y}\right)^2$。其他規則的推導相似（習題）。
+
+\begin{example}[由單擺求 $g$]
+  用 $\ell = (1.000 \pm 0.002)\ \mathrm{m}$ 和 $T = (2.006 \pm 0.007)\ \mathrm{s}$，由 $g = \frac{4\pi^2\ell}{T^2}$ 求 $g$ 及其不確定度。
+\end{example}
+\begin{solution}
+  \textbf{最佳值：}$g = \frac{4\pi^2 \times 1.000}{2.006^2} = \frac{39.48}{4.024} \approx 9.811\ \si{\metre\per\second\squared}$。
+
+  \textbf{相對誤差：}$g$ 是 $4\pi^2$（準確常數）× $\ell^1$ × $T^{-2}$，用乘除和次方規則：
+  \begin{itemize}
+    \item $\ell$ 的貢獻：$\frac{0.002}{1.000} = 0.20\%$；
+    \item $T$ 的貢獻：次方 $n = -2$，$|{-2}| \times \frac{0.007}{2.006} = 2 \times 0.35\% = 0.70\%$。
+  \end{itemize}
+  \[
+    \frac{\sigma_g}{g} = \sqrt{0.20^2 + 0.70^2}\ \% \approx 0.73\%, \qquad
+    \sigma_g = 9.811 \times 0.0073 \approx 0.07\ \si{\metre\per\second\squared}.
+  \]
+  \textbf{結果：}$g = (9.81 \pm 0.07)\ \si{\metre\per\second\squared}$。
+
+  \textbf{分析：}週期的貢獻（0.70\%）遠大於長度的貢獻（0.20\%），原因有二：週期本身量得較不準，而且它在公式中是\textbf{平方}，誤差被加倍。
+  要改善實驗，應該把力氣放在量週期上——例如一次量 20 個週期再除以 20，把按碼錶的誤差攤薄。
+\end{solution}
+
+\begin{example}[和理論比較]
+  香港位於北緯約 $22.3^\circ$。把緯度代入國際重力公式（一條由地球的形狀和自轉得出、按緯度估算海平面 $g$ 的經驗公式），
+  得到香港海平面附近 $g \approx 9.788\ \si{\metre\per\second\squared}$，即約 $9.79\ \si{\metre\per\second\squared}$。上面的結果和它一致嗎？
+\end{example}
+\begin{solution}
+  差距 $= 9.811 - 9.788 \approx 0.02\ \si{\metre\per\second\squared}$，以不確定度為單位是 $\frac{0.02}{0.07} \approx 0.3\sigma$。
+  由 68--95--99.7 規則，偏離不到 $1\sigma$ 是非常常見的，所以\textbf{一致}。
+  如果差距是 $3\sigma$ 以上，就應該懷疑有系統誤差（或者理論有問題）。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}沒有不確定度的實驗結果無法判斷對錯。「由緯度估算是 9.79，實驗量到 9.81」這句話本身沒有意義——
+要知道 0.02 的差距是大還是小，必須和不確定度比較。誤差傳遞則告訴我們\textbf{哪一個測量是瓶頸}，從而知道怎樣改進實驗。
+
+\textbf{接近的例子：}精密實驗的論文都附有「誤差預算表」，逐項列出每個來源的貢獻，再以平方和合成。
+
+\textbf{違反的例子：}誤差不獨立時（例如兩個量用同一把有偏差的尺量出來），平方和規則會\textbf{低估}誤差；
+誤差太大時（例如 $\sigma_x$ 和 $x$ 本身差不多大），線性近似失效。
+
+\textbf{科技應用：}工程設計的公差分析、GPS 定位誤差的估算、氣候模型把各種不確定因素合成總不確定度、藥物劑量的安全範圍。
+\end{physmeaning}
+
+\begin{simplebox}
+  量十次取平均，誤差縮小約 3 倍（$\sqrt{10}$）。算出來的量的誤差：每個輸入各貢獻一份，用「平方相加再開方」合成；
+  乘除時看百分比，平方時百分比加倍。最大的那一份通常決定一切。
+\end{simplebox}
+
+\begin{think}[常見誤解：「標準差和標準誤差是同一樣東西。」]
+  標準差 $s$ 描述\textbf{數據}有多分散，量多少次它都差不多；
+  標準誤差 $\frac{s}{\sqrt{N}}$ 描述\textbf{平均值}有多可靠，量得越多就越小。
+  報告實驗結果時用標準誤差；說明單次測量的精密度時用標準差。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{最小平方法：最可信的直線}
+\label{sec:ch16-lsq}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節處理的是「重複量同一個量」。但很多實驗是在量一條\textbf{關係}：改變彈簧上的力，看伸長量怎樣變；
+  改變單擺的長度，看週期怎樣變。數據點因為隨機誤差而不會剛好排成一直線。
+  這一節回答：\textbf{怎樣找出「最能代表」這些數據點的直線？它的斜率可以信到哪一位？}
+\end{bridge}
+
+\subsection{問題：用尺畫一條「看起來最好」的線？}
+
+圖 \ref{fig:ch16-hooke} 是一個彈簧實驗的數據：在彈簧下面掛不同的重物，量彈簧伸長了多少。
+物理定律（冊B 的\kw{胡克定律}{Hooke's law}）說伸長量和拉力成正比：$x = \frac{F}{k}$，其中 $k$ 是彈簧的「硬度」。
+數據點大致成一直線，但並不完全在一直線上。
+
+用尺「目測」畫一條線是可以的，但每個人畫出來的都不一樣，也無法說出斜率的不確定度。
+我們需要一個\textbf{客觀}的準則。
+
+\subsection{新想法：讓「殘差的平方和」最小}
+
+設要找的直線是 $y = a + bx$。對第 $i$ 個數據點 $(x_i, y_i)$，直線在 $x_i$ 處的預測值是 $a + bx_i$，
+實際量到的是 $y_i$，兩者之差
+\[
+  r_i = y_i - (a + b x_i)
+\]
+稱為\kw{殘差}{residual}（圖 \ref{fig:ch16-hooke} 中的紅色短線）。好的直線應該讓殘差「整體上」越小越好。
+和定義變異數時一樣，正負殘差會互相抵消，所以我們把它們\textbf{平方}後相加：
+\begin{equation}
+  S(a, b) = \sum_{i=1}^{N} \big(y_i - a - b x_i\big)^2
+  \label{eq:ch16-lsq-S}
+\end{equation}
+
+\begin{symlist}
+  (x_i, y_i) & 第 $i$ 個數據點（實驗量）。$x_i$ 是我們控制的量（例如拉力），$y_i$ 是量到的結果（例如伸長量）。 \\
+  N & 數據點的數目。 \\
+  a & 直線的截距（$x = 0$ 時的 $y$），待求。 \\
+  b & 直線的斜率，待求。 \\
+  S(a,b) & 殘差平方和：一個由 $a$、$b$ 決定的「壞程度」。$S$ 越小，直線越貼近數據。
+\end{symlist}
+
+\kw{最小平方法}{method of least squares}就是：\textbf{選擇讓 $S$ 最小的 $a$ 和 $b$。}
+
+\subsection{推導：兩個偏導數等於零}
+
+$S$ 是兩個變數 $a$、$b$ 的函數（數據點是已知的數）。第 9 章學過：多變數函數的極小值處，
+對每一個變數的偏導數都等於零。
+
+\textbf{第一步：對 $a$ 偏微分。}把 $b$ 看成常數，對每一項用連鎖律（$\frac{\partial}{\partial a}(\ldots)^2 = 2(\ldots) \times (-1)$）：
+\[
+  \frac{\partial S}{\partial a} = \sum_i 2\,(y_i - a - b x_i)(-1) = 0
+  \quad\Longrightarrow\quad
+  \sum_i y_i = N a + b \sum_i x_i .
+\]
+\textbf{第二步：對 $b$ 偏微分。}這次括號對 $b$ 的導數是 $-x_i$：
+\[
+  \frac{\partial S}{\partial b} = \sum_i 2\,(y_i - a - b x_i)(-x_i) = 0
+  \quad\Longrightarrow\quad
+  \sum_i x_i y_i = a \sum_i x_i + b \sum_i x_i^2 .
+\]
+\textbf{第三步：解聯立方程。}為了簡潔，定義幾個「和」：
+\[
+  S_x = \sum x_i, \quad S_y = \sum y_i, \quad S_{xx} = \sum x_i^2, \quad S_{xy} = \sum x_i y_i .
+\]
+兩條方程變成
+\[
+  N a + S_x\, b = S_y, \qquad S_x\, a + S_{xx}\, b = S_{xy} .
+\]
+這是兩個未知數的線性方程組（第 13 章），用消去法（第一式乘 $S_x$、第二式乘 $N$，相減消去 $a$）得到：
+\begin{equation}
+  b = \frac{N S_{xy} - S_x S_y}{N S_{xx} - S_x^2}, \qquad
+  a = \frac{S_y - b\, S_x}{N} = \bar{y} - b\,\bar{x}
+  \label{eq:ch16-lsq}
+\end{equation}
+
+\begin{symlist}
+  b & 最佳斜率。 \\
+  a & 最佳截距。第二種寫法說明：最佳直線一定經過數據的「重心」$(\bar{x}, \bar{y})$。 \\
+  S_x,\ S_y & 所有 $x_i$ 之和、所有 $y_i$ 之和。 \\
+  S_{xx},\ S_{xy} & 所有 $x_i^2$ 之和、所有 $x_i y_i$ 之和。 \\
+  \bar{x},\ \bar{y} & $x_i$ 的平均、$y_i$ 的平均。 \\
+  N S_{xx} - S_x^2 & 分母，只要 $x_i$ 不全部相同就大於 0。它越大（$x$ 的範圍越廣），斜率就定得越準。
+\end{symlist}
+
+\begin{mathnote}[斜率的不確定度（選讀）]
+  用上一節的誤差傳遞（把 $b$ 看成所有 $y_i$ 的函數）可以證明：如果每個 $y_i$ 的誤差都是 $\sigma$，那麼
+  \[
+    \sigma_b = \sigma \sqrt{\frac{N}{N S_{xx} - S_x^2}} .
+  \]
+  如果 $\sigma$ 不知道，可以由殘差估計：$\sigma \approx \sqrt{\frac{\sum r_i^2}{N - 2}}$
+  （除以 $N - 2$ 是因為用數據定了兩個參數 $a$、$b$，道理和 \S\ref{sec:ch16-error} 的 $N - 1$ 相同）。
+  公式告訴我們：想把斜率量準，要令 $x$ 的範圍盡量寬（分母大），並多量幾點。
+\end{mathnote}
+
+\begin{example}[彈簧的硬度]
+  拉力 $F$（N）和伸長量 $x$（cm）的數據如下。求最佳直線 $x = a + bF$ 和彈簧的硬度 $k$。
+  \begin{center}
+  \small
+  \begin{tabular}{@{}c|ccccccc@{}}
+  \toprule
+  $F$（N） & 0.0 & 0.5 & 1.0 & 1.5 & 2.0 & 2.5 & 3.0 \\
+  $x$（cm） & 0.1 & 2.1 & 4.2 & 5.8 & 8.1 & 9.9 & 12.2 \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+\end{example}
+\begin{solution}
+  這裡「$x$ 軸」是拉力 $F$，「$y$ 軸」是伸長量 $x$。$N = 7$。
+  \textbf{第一步：算四個和。}
+  \[
+    S_F = 10.5, \quad S_x = 42.4, \quad S_{FF} = 22.75, \quad S_{Fx} = 91.5 .
+  \]
+  （例如 $S_{Fx} = 0 \times 0.1 + 0.5 \times 2.1 + 1.0 \times 4.2 + \cdots + 3.0 \times 12.2 = 91.5$。）
+
+  \textbf{第二步：斜率和截距。}分母 $N S_{FF} - S_F^2 = 7 \times 22.75 - 10.5^2 = 159.25 - 110.25 = 49$。
+  \[
+    b = \frac{7 \times 91.5 - 10.5 \times 42.4}{49} = \frac{640.5 - 445.2}{49} = \frac{195.3}{49} \approx 3.99\ \si{\centi\metre\per\newton},
+  \]
+  \[
+    a = \frac{42.4 - 3.986 \times 10.5}{7} \approx 0.08\ \mathrm{cm}.
+  \]
+  \textbf{第三步：物理意義。}斜率 $b = \frac{1}{k}$，所以
+  \[
+    k = \frac{1}{b} = \frac{1}{3.986\ \si{\centi\metre\per\newton}} = \frac{1}{0.03986\ \si{\metre\per\newton}} \approx 25.1\ \si{\newton\per\metre}.
+  \]
+  截距 0.08 cm 很小，和「不拉就不伸長」一致（它小於下面估計的截距不確定度約 0.11 cm）。
+
+  \textbf{第四步（選讀）：不確定度。}殘差平方和約 $0.136\ \mathrm{cm}^2$，$\sigma \approx \sqrt{\frac{0.136}{5}} \approx 0.16\ \mathrm{cm}$，
+  $\sigma_b \approx 0.16 \times \sqrt{\frac{7}{49}} \approx 0.06\ \si{\centi\metre\per\newton}$（約 1.6\%），
+  所以 $k = (25.1 \pm 0.4)\ \si{\newton\per\metre}$（倒數的相對誤差與原來相同）。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12cm, height=7cm,
+  xlabel={拉力 $F$（N）}, ylabel={伸長量 $x$（cm）},
+  xmin=-0.2, xmax=3.4, ymin=-1, ymax=14,
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmblue, thick, domain=-0.1:3.3] {0.0786+3.9857*x};
+  \addplot[qmred, thick] coordinates {(0,0.1) (0,0.0786)};
+  \addplot[qmred, thick] coordinates {(0.5,2.1) (0.5,2.071)};
+  \addplot[qmred, thick] coordinates {(1.0,4.2) (1.0,4.064)};
+  \addplot[qmred, thick] coordinates {(1.5,5.8) (1.5,6.057)};
+  \addplot[qmred, thick] coordinates {(2.0,8.1) (2.0,8.050)};
+  \addplot[qmred, thick] coordinates {(2.5,9.9) (2.5,10.043)};
+  \addplot[qmred, thick] coordinates {(3.0,12.2) (3.0,12.036)};
+  \addplot[only marks, mark=*, mark size=2pt, qmorange] coordinates {(0,0.1) (0.5,2.1) (1.0,4.2) (1.5,5.8) (2.0,8.1) (2.5,9.9) (3.0,12.2)};
+  \fill[qmteal] (axis cs:1.5,6.057) circle (2.5pt);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.1,10.5) {① 最佳直線 $x = 0.08 + 3.99F$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:1.7,4.2) {② 紅色短線：殘差 $r_i$（最大的在 $F = 1.5$）};
+  \draw[->, qmred] (axis cs:1.72,4.5) -- (axis cs:1.53,5.85);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:2.1,1.5) {③ 綠點：重心 $(\bar{F}, \bar{x}) = (1.5, 6.06)$};
+  \draw[->, qmteal!70!black] (axis cs:2.2,1.9) -- (axis cs:1.55,5.95);
+\end{axis}
+\end{tikzpicture}
+\caption{彈簧實驗的數據（橙點）與最小平方直線（藍線）。① 由式 \eqref{eq:ch16-lsq} 算出的直線；
+② 每個點沿\textbf{鉛直方向}（$y$ 方向）到直線的距離是殘差（殘差都不到 0.3 cm，所以短線很短）；
+③ 直線必定穿過數據的重心。「最小平方」的意思是：沒有任何其他直線能讓這七條紅色短線的長度平方和更小。}
+\label{fig:ch16-hooke}
+\end{figure}
+
+\conceptcard{最小平方法}{method of least squares}
+{在所有候選的直線（或曲線）中，選出令「數據點與直線沿 $y$ 方向（鉛直方向）的距離的平方和」最小的那一條。}
+{彈簧實驗：七個數據點給出斜率 $3.99\ \si{\centi\metre\per\newton}$，即 $k \approx 25.1\ \si{\newton\per\metre}$。}
+{實驗室的數據擬合；天文學家由觀測數據定出行星軌道（最小平方法最初正是為了這個目的而發展的）；
+ 經濟預測、機器學習中的「線性迴歸」；GPS 由多顆衛星的訊號求最可能的位置。}
+{想像每個數據點用一條彈簧連到直線上（彈簧保持鉛直，只沿 $y$ 方向拉），彈簧的能量和伸長的平方成正比。
+ 直線會自己移動到總能量最小的位置——那就是最小平方直線。}
+
+\subsection{為什麼是「平方」？}
+
+為什麼不用殘差的絕對值之和，或者四次方之和？有兩個理由：
+\begin{enumerate}
+  \item \textbf{數學上方便：}平方可以微分，偏導數等於零就得到簡單的線性方程，有公式解。絕對值在 0 處不可微分。
+  \item \textbf{和常態分布的關係（選讀）：}如果每個 $y_i$ 的誤差服從常態分布，得到整組數據的機率正比於
+        $\prod_i \exp\left[-\frac{r_i^2}{2\sigma^2}\right] = \exp\left[-\frac{\sum r_i^2}{2\sigma^2}\right]$
+        （$\prod$ 表示連乘；各點獨立，所以機率相乘，指數相加）。
+        要讓這個機率最大，就要讓 $\sum r_i^2$ 最小。所以最小平方直線是「最可能產生這組數據」的直線。
+\end{enumerate}
+
+\subsection{把曲線變直：線性化}
+
+很多物理關係不是直線，但可以\textbf{換變數}變成直線，然後照樣用最小平方法：
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+物理關係 & 畫什麼對什麼 & 斜率 & 截距 \\
+\midrule
+單擺 $T = 2\pi\sqrt{\frac{\ell}{g}}$ & $T^2$ 對 $\ell$ & $\frac{4\pi^2}{g}$ & 0 \\
+放射性衰變 $N = N_0\ee^{-\frac{t}{\tau}}$ & $\ln N$ 對 $t$ & $-\frac{1}{\tau}$ & $\ln N_0$ \\
+冪律 $y = C x^n$（第 1 章） & $\log y$ 對 $\log x$ & $n$ & $\log C$ \\
+自由落體 $h = \frac{1}{2}g t^2$ & $h$ 對 $t^2$ & $\frac{g}{2}$ & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+例如單擺：兩邊平方，把「$T$ 與 $\sqrt{\ell}$ 成正比」變成「$T^2$ 與 $\ell$ 成正比」，用不同長度量出的週期擬合直線，
+由斜率 $\frac{4\pi^2}{g}$ 求 $g$——這比只用一個長度求 $g$ 可靠，因為它同時檢查了公式本身。
+（嚴格來說，換變數後各點的誤差大小會改變，精密的分析要給每點不同的「權重」；初學時可以先忽略。）
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理定律通常是量與量之間的\textbf{關係}，而實驗數據永遠帶有誤差。
+最小平方法把「由有誤差的數據定出定律中的常數」變成一個客觀、可重複的計算，並且能給出常數的不確定度。
+
+\textbf{接近的例子：}誤差小、點數多、$x$ 的範圍寬，而且物理關係確實是直線的實驗（例如歐姆定律、胡克定律在彈性範圍內）。
+
+\textbf{違反的例子：}\textbf{模型本身錯了}——把彈簧拉過彈性極限後，數據會彎曲，硬擬合一條直線沒有意義；
+有一兩個嚴重錯誤的「離群點」時，因為平方會放大大的殘差，直線會被它們大幅拉歪。
+
+\textbf{科技應用：}高斯在十九世紀初用類似的方法由少量觀測數據預測了小行星穀神星的位置；
+今天的天文、氣象、經濟、機器學習的大部分「模型擬合」都建立在最小平方法之上。
+\end{physmeaning}
+
+\begin{simplebox}
+  數據點散在一條線附近，最小平方法就是找一條線，讓所有點「上下離它的距離」的平方加起來最小。
+  它有公式可以直接算，而且最佳直線一定穿過所有點的平均位置。
+\end{simplebox}
+
+\begin{think}[常見誤解：「數據點都很貼近直線，所以直線公式一定正確，可以放心延伸到數據範圍以外。」]
+  貼近只說明在\textbf{量過的範圍內}直線是好的描述。彈簧在小拉力下遵守胡克定律，拉得太大就會永久變形；
+  把直線延伸到遠離數據的地方（\kw{外推}{extrapolation}）是很危險的。
+\end{think}
+
+\begin{think}[常見誤解：「殘差是點到直線的最短（垂直於直線的）距離。」]
+  標準的最小平方法用的是\textbf{沿 $y$ 方向}的距離，因為它假設只有 $y$ 有誤差，$x$ 是準確控制的。
+  如果 $x$ 和 $y$ 都有顯著誤差，需要更進階的方法。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{隨機漫步、擴散與玻茲曼分布}
+\label{sec:ch16-walk}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  前幾節把隨機性當作需要「對付」的東西：測量誤差要平均掉，數據的起伏要擬合掉。
+  但在物理中，隨機性本身也會\textbf{產生}現象：一滴墨水在水中慢慢散開、香水味飄滿房間、熱由高溫處傳到低溫處。
+  這一節回答：\textbf{無數次無法預測的隨機碰撞，怎樣變成第 18 章那條可以精確預測的擴散方程？}
+  最後我們會初步認識統計物理最重要的公式——玻茲曼分布。
+\end{bridge}
+
+\subsection{一維隨機漫步}
+
+想像一個醉漢站在一條直路上，每秒隨機地向左或向右走一步（步長 $a$），向左向右的機率各一半，每一步都和之前無關。
+這個模型叫\kw{隨機漫步}{random walk}。$N$ 步之後，他離出發點多遠？
+
+設第 $j$ 步的位移是 $s_j = +a$ 或 $-a$（各一半機率）。$N$ 步後的位置是
+$X_N = s_1 + s_2 + \cdots + s_N$——又是一個「獨立隨機量之和」，可以直接用 \S\ref{sec:ch16-rv} 的結果：
+\begin{itemize}
+  \item 每一步：$E[s_j] = \frac{1}{2}(+a) + \frac{1}{2}(-a) = 0$；$E[s_j^2] = a^2$（無論向左向右，平方都是 $a^2$），所以 $\mathrm{Var}(s_j) = a^2$。
+  \item $N$ 步：期望值相加，$E[X_N] = 0$；變異數相加，$\mathrm{Var}(X_N) = N a^2$。
+\end{itemize}
+\begin{equation}
+  \langle X_N \rangle = 0, \qquad \langle X_N^2 \rangle = N a^2, \qquad X_{\mathrm{rms}} = \sqrt{\langle X_N^2 \rangle} = \sqrt{N}\, a
+  \label{eq:ch16-rw}
+\end{equation}
+
+\begin{symlist}
+  X_N & 走了 $N$ 步之後的位置（以出發點為原點），可正可負。 \\
+  \langle X_N \rangle & 平均位置：0。向左和向右的機會一樣，平均來說哪裡也沒去。 \\
+  \langle X_N^2 \rangle & 位置平方的平均：隨步數\textbf{線性}增長。 \\
+  X_{\mathrm{rms}} & \kw{方均根距離}{root-mean-square distance}：「平方、平均、開方」，是離出發點的典型距離。 \\
+  a & 每一步的長度。 \\
+  N & 步數。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=13cm, height=7.2cm,
+  xlabel={步數 $N$}, ylabel={位置 $X_N$（以步長 $a$ 為單位）},
+  xmin=0, xmax=100, ymin=-24, ymax=24,
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmgray, dashed, thick, domain=0:100, samples=100] {sqrt(x)};
+  \addplot[qmgray, dashed, thick, domain=0:100, samples=100] {-sqrt(x)};
+  \addplot[qmgray!60, dotted, thick, domain=0:100, samples=100] {2*sqrt(x)};
+  \addplot[qmgray!60, dotted, thick, domain=0:100, samples=100] {-2*sqrt(x)};
+  \addplot[qmblue, thick, const plot] coordinates {(0,0) (1,1) (2,0) (3,1) (4,0) (5,-1) (6,0) (7,1) (8,0) (9,1) (10,2) (11,1) (12,2) (13,1) (14,2) (15,1) (16,2) (17,1) (18,0) (19,-1) (20,-2) (21,-3) (22,-2) (23,-3) (24,-4) (25,-3) (26,-2) (27,-3) (28,-2) (29,-3) (30,-4) (31,-5) (32,-6) (33,-5) (34,-6) (35,-5) (36,-6) (37,-7) (38,-6) (39,-5) (40,-4) (41,-5) (42,-4) (43,-5) (44,-4) (45,-5) (46,-4) (47,-3) (48,-4) (49,-5) (50,-6) (51,-7) (52,-8) (53,-9) (54,-10) (55,-11) (56,-10) (57,-11) (58,-12) (59,-13) (60,-14) (61,-15) (62,-14) (63,-15) (64,-16) (65,-15) (66,-14) (67,-15) (68,-16) (69,-15) (70,-16) (71,-15) (72,-14) (73,-13) (74,-14) (75,-15) (76,-14) (77,-15) (78,-14) (79,-15) (80,-14) (81,-15) (82,-16) (83,-17) (84,-18) (85,-17) (86,-16) (87,-17) (88,-16) (89,-15) (90,-14) (91,-15) (92,-14) (93,-13) (94,-14) (95,-13) (96,-14) (97,-15) (98,-14) (99,-13) (100,-14)};
+  \addplot[qmorange, thick, const plot] coordinates {(0,0) (1,-1) (2,-2) (3,-3) (4,-4) (5,-5) (6,-6) (7,-5) (8,-6) (9,-5) (10,-4) (11,-5) (12,-6) (13,-7) (14,-6) (15,-5) (16,-6) (17,-5) (18,-6) (19,-7) (20,-6) (21,-7) (22,-6) (23,-7) (24,-6) (25,-7) (26,-8) (27,-7) (28,-6) (29,-7) (30,-8) (31,-7) (32,-6) (33,-7) (34,-6) (35,-5) (36,-4) (37,-3) (38,-4) (39,-3) (40,-2) (41,-3) (42,-2) (43,-3) (44,-4) (45,-3) (46,-2) (47,-3) (48,-2) (49,-1) (50,0) (51,-1) (52,0) (53,1) (54,2) (55,1) (56,2) (57,1) (58,2) (59,3) (60,2) (61,1) (62,2) (63,3) (64,4) (65,3) (66,4) (67,3) (68,2) (69,3) (70,4) (71,3) (72,2) (73,1) (74,2) (75,3) (76,4) (77,3) (78,4) (79,5) (80,6) (81,7) (82,8) (83,7) (84,8) (85,9) (86,8) (87,7) (88,6) (89,7) (90,6) (91,5) (92,6) (93,5) (94,4) (95,3) (96,2) (97,3) (98,4) (99,5) (100,6)};
+  \addplot[qmteal, thick, const plot] coordinates {(0,0) (1,-1) (2,0) (3,-1) (4,0) (5,-1) (6,-2) (7,-3) (8,-4) (9,-5) (10,-6) (11,-5) (12,-6) (13,-5) (14,-4) (15,-5) (16,-6) (17,-5) (18,-6) (19,-7) (20,-6) (21,-5) (22,-6) (23,-5) (24,-6) (25,-5) (26,-4) (27,-5) (28,-6) (29,-5) (30,-6) (31,-7) (32,-8) (33,-9) (34,-8) (35,-9) (36,-10) (37,-9) (38,-8) (39,-7) (40,-8) (41,-7) (42,-6) (43,-7) (44,-6) (45,-5) (46,-4) (47,-3) (48,-2) (49,-3) (50,-4) (51,-3) (52,-4) (53,-3) (54,-2) (55,-1) (56,-2) (57,-3) (58,-2) (59,-1) (60,0) (61,1) (62,0) (63,-1) (64,0) (65,1) (66,2) (67,3) (68,2) (69,1) (70,2) (71,1) (72,0) (73,1) (74,2) (75,3) (76,2) (77,3) (78,2) (79,3) (80,4) (81,3) (82,2) (83,3) (84,4) (85,5) (86,4) (87,3) (88,4) (89,3) (90,2) (91,3) (92,4) (93,5) (94,4) (95,3) (96,2) (97,1) (98,0) (99,-1) (100,-2)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:3,22) {① 三條隨機漫步：每條都無法預測};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east] at (axis cs:98,12.5) {② 虛線：$\pm\sqrt{N}$（約 68\% 的路徑在內）};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=east] at (axis cs:98,22) {③ 點線：$\pm 2\sqrt{N}$（約 95\%）};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west, text=qmblue] at (axis cs:3,-20) {④ 藍色路徑在第 84 步走到 $-18$};
+  \draw[->, qmblue] (axis cs:37,-20) -- (axis cs:83.5,-18.3);
+\end{axis}
+\end{tikzpicture}
+\caption{三條模擬的一維隨機漫步（每步 $\pm 1$）。① 每一條路徑都完全不同，無法預測；
+② 灰色虛線 $\pm\sqrt{N}$ 是方均根距離，典型的路徑在這個範圍附近；③ 點線 $\pm 2\sqrt{N}$ 之外的機會只有約 5\%；
+④ 藍色路徑在 84 步時到了 $-18 \approx -2\sqrt{84}$，屬於偶爾會發生的「幸運」（或「不幸」）大偏離。
+「虛線」包絡隨 $\sqrt{N}$ 增長：走 100 步，典型只離開出發點 10 步。}
+\label{fig:ch16-walk}
+\end{figure}
+
+\begin{keyidea}[$\sqrt{N}$ 規律]
+  有方向的運動（每步都向右）：$N$ 步後走了 $Na$，\textbf{距離正比於時間}。
+  隨機漫步：$N$ 步後典型距離只有 $\sqrt{N}\,a$，\textbf{距離正比於時間的平方根}。
+  走 100 步只離開約 10 步；要離開 100 步，要走約 10\,000 步。
+\end{keyidea}
+
+\subsection{由隨機漫步到擴散方程}
+
+一顆糖分子在水中，每秒被周圍的水分子撞擊約 $10^{12}$ 次以上，每次撞擊後方向都改變——這就是一個（三維的）隨機漫步。
+一顆在水中的花粉微粒，被分子撞得不停抖動，這個現象稱為\kw{布朗運動}{Brownian motion}。
+
+設每一步花時間 $\tau$，時間 $t$ 內走了 $N = \frac{t}{\tau}$ 步。代入式 \eqref{eq:ch16-rw}：
+$\langle X^2 \rangle = \frac{t}{\tau} a^2$。習慣上寫成
+\begin{equation}
+  \langle x^2 \rangle = 2 D t, \qquad D = \frac{a^2}{2\tau}
+  \label{eq:ch16-diffusion}
+\end{equation}
+
+\begin{symlist}
+  \langle x^2 \rangle & 在一個方向上位移平方的平均，單位 $\mathrm{m}^2$。 \\
+  t & 經過的時間，單位 s。 \\
+  D & \kw{擴散係數}{diffusion coefficient}，單位 $\si{\metre\squared\per\second}$。它由每一步的長度 $a$ 和時間 $\tau$ 決定，是物質的性質（實驗量）。 \\
+  2 & 為了配合擴散方程的習慣寫法而放的因子。在三維空間中，$\langle r^2 \rangle = 6Dt$（三個方向各 $2Dt$）。
+\end{symlist}
+
+更進一步，由中央極限定理，很多步之後位置 $x$ 的分布是常態分布，平均 0，變異數 $2Dt$：
+\begin{equation}
+  P(x, t) = \frac{1}{\sqrt{4\pi D t}}\, \exp\!\left(-\frac{x^2}{4 D t}\right)
+  \label{eq:ch16-heat-kernel}
+\end{equation}
+
+\begin{symlist}
+  P(x,t) & 在時刻 $t$，粒子位於 $x$ 附近的機率密度（單位 $\si{\per\metre}$）。如果一開始有很多粒子都在原點，它也正比於 $t$ 時刻的濃度。 \\
+  4Dt & 就是 $2\sigma^2$，其中 $\sigma^2 = 2Dt$：把式 \eqref{eq:ch16-gauss} 的 $\sigma$ 換成 $\sqrt{2Dt}$。 \\
+  \frac{1}{\sqrt{4\pi Dt}} & 常態分布的歸一化常數 $\frac{1}{\sigma\sqrt{2\pi}}$。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12.5cm, height=6.4cm,
+  xlabel={位置 $x$（任意單位）}, ylabel={濃度（機率密度）},
+  xmin=-8, xmax=8, ymin=0, ymax=1.25,
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false,
+  legend style={font=\scriptsize, at={(0.98,0.97)}, anchor=north east, draw=qmgray!60}]
+  \addplot[qmred, thick, domain=-8:8, samples=200] {exp(-x^2/(4*0.25*0.25))/sqrt(4*pi*0.25*0.25)};
+  \addplot[qmorange, thick, domain=-8:8, samples=200] {exp(-x^2/(4*0.25*1))/sqrt(4*pi*0.25*1)};
+  \addplot[qmblue, thick, domain=-8:8, samples=200] {exp(-x^2/(4*0.25*4))/sqrt(4*pi*0.25*4)};
+  \addplot[qmteal, thick, domain=-8:8, samples=200] {exp(-x^2/(4*0.25*16))/sqrt(4*pi*0.25*16)};
+  \legend{$t = 0.25$, $t = 1$, $t = 4$, $t = 16$}
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:-7.6,0.9) {① 開始時集中在原點};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:-7.6,0.55) {② 寬度 $\propto \sqrt{t}$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north] at (axis cs:-5.5,0.19) {③ 面積始終是 1};
+\end{axis}
+\end{tikzpicture}
+\caption{擴散的濃度剖面（$D = 0.25$，式 \eqref{eq:ch16-heat-kernel}）。① 一滴墨水開始時集中在原點附近（紅線，又高又窄）；
+② 時間變成 4 倍，寬度只變成 2 倍（橙 \ensuremath{\rightarrow} 藍 \ensuremath{\rightarrow} 綠），因為 $\sigma = \sqrt{2Dt}$；
+③ 峰越來越矮、越來越寬，但曲線下的面積（墨水總量）不變。}
+\label{fig:ch16-spread-diffusion}
+\end{figure}
+
+\begin{mathnote}[式 \eqref{eq:ch16-heat-kernel} 滿足擴散方程（選讀）]
+  第 18 章的擴散方程是 $\frac{\partial P}{\partial t} = D\frac{\partial^2 P}{\partial x^2}$。
+  把式 \eqref{eq:ch16-heat-kernel} 寫成 $P = (4\pi D t)^{-\frac{1}{2}}\,\ee^{-\frac{x^2}{4Dt}}$，逐項偏微分：
+  \[
+    \frac{\partial P}{\partial t} = P\left(-\frac{1}{2t} + \frac{x^2}{4Dt^2}\right),
+    \qquad
+    \frac{\partial P}{\partial x} = P\left(-\frac{x}{2Dt}\right),
+    \qquad
+    \frac{\partial^2 P}{\partial x^2} = P\left(\frac{x^2}{4D^2t^2} - \frac{1}{2Dt}\right).
+  \]
+  （第一式：對 $t$ 微分時，前面的 $t^{-\frac{1}{2}}$ 給出 $-\frac{1}{2t}$，指數給出 $+\frac{x^2}{4Dt^2}$；
+  第三式：對 $\frac{\partial P}{\partial x}$ 再用積法則。）
+  第三式乘以 $D$ 正好等於第一式。所以\textbf{隨機漫步的機率分布就是擴散方程的解}——
+  微觀的隨機性，在宏觀上變成了確定的偏微分方程。跳過這個驗證不影響後文。
+\end{mathnote}
+
+\begin{history}[愛因斯坦與布朗運動]
+  1827 年，植物學家布朗在顯微鏡下看到花粉顆粒釋出的微粒在水中不停地亂動。
+  1905 年，愛因斯坦發表論文，用隨機漫步的想法解釋這種運動，並預測微粒位移的平方平均正比於時間，
+  比例常數和分子的大小、亞佛加厥常數有關。
+  數年後，法國物理學家佩蘭（Jean Perrin）以精密實驗證實了愛因斯坦的預測，並由此測出亞佛加厥常數。
+  在那之前，仍有一些科學家懷疑原子是否真的存在；布朗運動的研究令原子的存在成為科學界的共識。佩蘭因此獲得 1926 年諾貝爾物理學獎。
+\end{history}
+
+\begin{example}[擴散有多慢？]
+  糖分子在水中的擴散係數約 $D \approx 5 \times 10^{-10}\ \si{\metre\squared\per\second}$；
+  氧分子約 $2 \times 10^{-9}\ \si{\metre\squared\per\second}$。
+  (a) 在一杯不攪拌的水中，糖分子擴散 1 cm 大約要多久？(b) 氧分子擴散過一個細胞的大小（約 $10\ \mu\mathrm{m}$）呢？
+\end{example}
+\begin{solution}
+  由式 \eqref{eq:ch16-diffusion}，擴散距離 $x$ 所需的典型時間是 $t \approx \frac{x^2}{2D}$。
+  \[
+    \text{(a)}\quad t \approx \frac{(10^{-2}\ \mathrm{m})^2}{2 \times 5 \times 10^{-10}\ \si{\metre\squared\per\second}}
+    = \frac{10^{-4}}{10^{-9}}\ \mathrm{s} = 10^{5}\ \mathrm{s} \approx 28\ \text{小時}.
+  \]
+  \[
+    \text{(b)}\quad t \approx \frac{(10^{-5}\ \mathrm{m})^2}{2 \times 2 \times 10^{-9}\ \si{\metre\squared\per\second}}
+    = \frac{10^{-10}}{4 \times 10^{-9}}\ \mathrm{s} = 0.025\ \mathrm{s}.
+  \]
+  \textbf{意義：}在相同的 $D$ 下，距離小 1000 倍，時間就少 $10^6$ 倍（$t \propto x^2$）。所以擴散在細胞尺度非常有效，
+  在日常尺度卻慢得驚人——這就是為什麼糖放進咖啡後要攪拌，也是為什麼大型動物需要心臟和血管把氧氣「運送」到全身，
+  而不能單靠擴散。
+\end{solution}
+
+\conceptcard{擴散}{diffusion}
+{大量粒子各自做隨機漫步，整體上由高濃度處散向低濃度處的現象。典型距離隨 $\sqrt{t}$ 增長。}
+{糖在靜止的水中擴散 1 cm 約需一天；氧氣擴散過一個細胞只需約 0.03 s。}
+{半導體晶片製造中把雜質原子「擴散」進矽晶體；藥物由貼片滲入皮膚；肺部的氧氣交換；核反應堆中中子的擴散。}
+{像一群在廣場上亂逛、互不理睬的人：沒有人「想」走出廣場，但隨著時間過去，人群自然會散開——
+ 只因為向外走的方式比留在中間的方式多。}
+
+\subsection{玻茲曼分布：溫度怎樣分配能量（預告冊C）}
+
+最後看一個統計物理的核心結果。假設一個小系統（例如一顆分子）和一個很大的環境保持相同的溫度 $T$，
+小系統可以處於能量不同的各種狀態。它處於某個能量為 $E$ 的狀態的機率是
+\begin{equation}
+  P(E) \propto \exp\!\left(-\frac{E}{k_B T}\right)
+  \label{eq:ch16-boltzmann}
+\end{equation}
+
+\begin{symlist}
+  P(E) & 系統處於\textbf{某一個}能量為 $E$ 的狀態的機率。$\propto$ 表示「正比於」，比例常數由歸一化（總機率 $= 1$）決定。 \\
+  E & 那個狀態的能量，單位 J（或 eV）。 \\
+  T & 絕對溫度，單位 K（第 1 章）。 \\
+  k_B & 波茲曼常數 $1.380\,649 \times 10^{-23}\ \si{\joule\per\kelvin}$（第 1 章，定義值）。 \\
+  k_B T & 「熱能量尺度」：溫度 $T$ 時，環境能「借給」系統的典型能量。室溫（300 K）時約 $0.026\ \mathrm{eV} \approx \frac{1}{40}\ \mathrm{eV}$。
+\end{symlist}
+
+這稱為\kw{玻茲曼分布}{Boltzmann distribution}。其中的指數因子
+\[
+  \ee^{-\frac{E}{k_BT}}
+\]
+稱為\kw{玻茲曼因子}{Boltzmann factor}。
+它的推導需要熵的概念，留待冊C；這裡只理解它的意思：
+\begin{itemize}
+  \item 能量越高的狀態越不可能出現，機率隨能量\textbf{指數}下降；
+  \item 能量要和 $k_BT$ 比較：$E \ll k_BT$ 的狀態很容易被佔據，$E \gg k_BT$ 的狀態幾乎不會出現；
+  \item 溫度越高，$k_BT$ 越大，高能量的狀態就越容易出現。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12cm, height=6.2cm,
+  xlabel={高度 $h$（km）}, ylabel={氣壓（以海平面為 1）},
+  xmin=0, xmax=30, ymin=0, ymax=1.1,
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmblue, thick, domain=0:30, samples=100] {exp(-x/8.7)};
+  \draw[qmorange, dashed] (axis cs:8.7,0) -- (axis cs:8.7,0.368) -- (axis cs:0,0.368);
+  \fill[qmorange] (axis cs:8.7,0.368) circle (2pt);
+  \fill[qmred] (axis cs:8.848,0.33) circle (2pt);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:10,0.5) {① $h = H \approx 8.7$ km：降到 $\ee^{-1} \approx 0.37$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:10.5,0.25) {② 紅點：珠穆朗瑪峰頂實際約 0.33};
+  \draw[->, qmred] (axis cs:10.6,0.27) -- (axis cs:9.2,0.32);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:17,0.8) {③ 每升高 $H$，氣壓再乘 $\ee^{-1}$};
+\end{axis}
+\end{tikzpicture}
+\caption{等溫大氣模型的氣壓隨高度變化 $p = p_0\,\ee^{-\frac{h}{H}}$，其中 $H = \frac{k_BT}{mg} \approx 8.7$ km（$T = 288$ K 的氮分子）。
+① 在一個「標高」$H$ 處，氣壓降到海平面的 37\%；② 珠穆朗瑪峰頂（8848 m）的實際氣壓約為海平面的三分之一，
+略低於模型的 0.36，因為真實的高空更冷；③ 指數函數的特徵：每升高相同的高度，氣壓就乘上同一個因子。}
+\label{fig:ch16-atmosphere}
+\end{figure}
+
+\begin{example}[大氣為什麼越高越稀薄？]
+  一顆空氣分子（以氮分子為例，質量 $m = 28 \times 1.66 \times 10^{-27}\ \mathrm{kg}$）在高度 $h$ 的重力位能是 $E = mgh$。
+  用玻茲曼分布，估計在溫度 288 K（15 °C）時，空氣密度降到海平面的 $\ee^{-1}$ 的高度。
+\end{example}
+\begin{solution}
+  由式 \eqref{eq:ch16-boltzmann}，分子在高度 $h$ 的機率（也就是空氣密度）正比於 $\exp\left(-\frac{mgh}{k_BT}\right)$。
+  當指數等於 $-1$ 時，$h = H = \frac{k_BT}{mg}$：
+  \[
+    H = \frac{1.38 \times 10^{-23} \times 288}{28 \times 1.66 \times 10^{-27} \times 9.8}\ \mathrm{m}
+      = \frac{3.97 \times 10^{-21}}{4.56 \times 10^{-25}}\ \mathrm{m} \approx 8.7 \times 10^{3}\ \mathrm{m}.
+  \]
+  約 8.7 公里，稱為大氣的\kw{標高}{scale height}（圖 \ref{fig:ch16-atmosphere}）。
+  這解釋了為什麼飛機在 10 公里高空飛行時，機艙要加壓——那裡的氣壓只有地面的四分之一至三分之一。
+  物理意義：重力想把分子拉到地面（能量低），熱運動（$k_BT$）想把它們向上「踢」；兩者的平衡就是指數分布。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}玻茲曼分布是連接微觀（每個狀態的能量）與宏觀（溫度）的橋樑。
+它解釋了化學反應為什麼加熱會變快、半導體為什麼加熱會更導電、恆星的光譜為什麼隨溫度改變，
+也是冊C（統計力學）和冊E（原子能階的佔據）的出發點。
+
+\textbf{接近的例子：}等溫大氣；溶液中微粒的沉降平衡（佩蘭正是用這個測量亞佛加厥常數）；兩個能階的原子在熱平衡時的佔據比例。
+
+\textbf{違反的例子：}不在熱平衡的系統——例如雷射中，高能階的原子被刻意「泵」得比低能階多（稱為「居量反轉」），
+完全違反玻茲曼分布，這正是雷射能夠運作的原因。
+
+\textbf{科技應用：}晶片散熱設計（元件壽命隨溫度指數下降）、藥物和食物的保存期限（反應速率的溫度依賴）、
+由恆星光譜推斷溫度。
+\end{physmeaning}
+
+\begin{simplebox}
+  一顆一顆粒子亂走，每一步都無法預測；但億萬顆一起亂走，就變成可以精確計算的擴散，典型距離按 $\sqrt{t}$ 增長。
+  溫度則決定粒子「有多少本錢」去佔據高能量的狀態：能量比 $k_BT$ 高得越多，機會就少得越快（指數下降）。
+\end{simplebox}
+
+\begin{think}[常見誤解：「擴散的粒子是『想』從濃的地方跑到稀的地方。」]
+  每一顆粒子都只是隨機亂走，向左向右機會相等，完全不知道哪邊濃哪邊稀。
+  只是濃的地方粒子多，從濃處走向稀處的粒子\textbf{數目}比反方向多——淨效果就是由濃向稀流動。
+  擴散是\textbf{統計}的結果，不是任何一顆粒子的「意圖」。
+\end{think}
+
+\begin{think}[常見誤解：「在玻茲曼分布中，能量最低的狀態機率最高，所以大部分分子的能量都接近 0。」]
+  單一個狀態而言，能量越低機率越高，沒錯；但能量較高時，\textbf{能量相近的狀態數目}往往多得多（例如分子可以向各個方向運動）。
+  「狀態數目 × 玻茲曼因子」的結果，最可能的能量通常在 $k_BT$ 左右，而不是 0。冊C 會詳細計算（馬克士威速率分布）。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section*{本章小結}
+\addcontentsline{toc}{section}{本章小結}\markright{本章小結}
+% ------------------------------------------------------------
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+節 & 核心概念 & 關鍵式子／規則 \\
+\midrule
+\S19.1 機率的意義 & 對稱性、長期頻率、信心程度；大數法則；排列組合 & $P(A) = \frac{|A|}{|\Omega|}$；$\binom{n}{k} = \frac{n!}{k!(n-k)!}$ \\
+\S19.2 運算規則 & 補集、加法、條件機率、乘法、獨立、貝氏定理 & $P(A\,|\,B) = \frac{P(A \cap B)}{P(B)}$；獨立時 $P(A \cap B) = P(A)P(B)$ \\
+\S19.3 隨機變數 & 期望值＝平衡點；變異數＝偏差平方的平均；獨立量相加，變異數相加 & $\mu = \sum x_i p_i$；$\sigma^2 = E[X^2] - \mu^2$ \\
+\S19.4 二項與泊松 & 成功次數；稀有事件的計數；計數的 $\sqrt{N}$ 規則 & $\mu = np$，$\sigma^2 = np(1-p)$；$P(k) = \frac{\lambda^k \ee^{-\lambda}}{k!}$，$\sigma = \sqrt{\lambda}$ \\
+\S19.5 連續分布 & 機率＝密度曲線下的面積；$|\psi|^2$ 是機率密度 & $P = \int_a^b f\,\dd x$；$\int f\,\dd x = 1$ \\
+\S19.6 常態分布 & 68--95--99.7；中央極限定理：很多獨立小量之和趨向鐘形 & $f = \frac{1}{\sigma\sqrt{2\pi}}\ee^{-\frac{(x-\mu)^2}{2\sigma^2}}$ \\
+\S19.7 測量誤差 & 隨機與系統誤差；標準誤差；誤差傳遞用偏導數與平方和 & $\sigma_{\bar{x}} = \frac{s}{\sqrt{N}}$；$\sigma_f^2 = \sum \left(\frac{\partial f}{\partial x_i}\right)^2 \sigma_i^2$ \\
+\S19.8 最小平方法 & 令殘差平方和最小；線性化 & $b = \frac{N S_{xy} - S_x S_y}{N S_{xx} - S_x^2}$，$a = \bar{y} - b\bar{x}$ \\
+\S19.9 隨機漫步 & 距離 $\propto \sqrt{t}$；擴散方程的解是常態分布；玻茲曼因子 & $\langle x^2 \rangle = 2Dt$；$P(E) \propto \ee^{-\frac{E}{k_BT}}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{重要公式與常數}
+\addcontentsline{toc}{section}{重要公式與常數}\markright{重要公式與常數}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+名稱 & 公式或數值 & 備註 \\
+\midrule
+常態分布 $\pm 1\sigma$、$\pm 2\sigma$、$\pm 3\sigma$ & 68.27\%、95.45\%、99.73\% & 背熟 68--95--99.7 \\
+5$\sigma$ 單邊機率 & $2.9 \times 10^{-7}$ & 粒子物理「發現」的門檻 \\
+常態分布半峰全寬 & $2\sqrt{2\ln 2}\,\sigma \approx 2.355\,\sigma$ & 光譜學常用 \\
+高斯積分 & $\int_{-\infty}^{\infty}\ee^{-\frac{x^2}{2}}\dd x = \sqrt{2\pi}$ & 第 10 章 \\
+平均壽命與半衰期 & $t_{\mathrm{h}} = \tau \ln 2 \approx 0.693\,\tau$ & 指數分布 \\
+泊松分布 & 平均 $=$ 變異數 $= \lambda$ & 計數的 $\sqrt{N}$ 規則 \\
+室溫的 $k_BT$ & $k_B \times 300\ \mathrm{K} \approx 0.0259\ \mathrm{eV} \approx \frac{1}{40}\ \mathrm{eV}$ & 冊C \\
+波茲曼常數 $k_B$ & $1.380\,649 \times 10^{-23}\ \si{\joule\per\kelvin}$ & 定義值 \\
+大氣標高（288 K） & $H = \frac{k_BT}{mg} \approx 8.7\ \mathrm{km}$ & 等溫模型 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section*{中英關鍵字}
+\addcontentsline{toc}{section}{中英關鍵字}\markright{中英關鍵字}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{4.6cm} @{\quad} l >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+中文 & English & 中文 & English \\
+\midrule
+機率 & probability & 泊松分布 & Poisson distribution \\
+樣本空間 & sample space & 散粒雜訊 & shot noise \\
+事件 & event & 機率密度函數 & probability density function \\
+古典機率 & classical probability & 均勻分布 & uniform distribution \\
+大數法則 & law of large numbers & 平均壽命 & mean lifetime \\
+賭徒謬誤 & gambler's fallacy & 波函數 & wave function \\
+組合 & combination & 常態分布（高斯分布） & normal distribution \\
+互斥 & mutually exclusive & 標準分數 & standard score \\
+條件機率 & conditional probability & 中央極限定理 & central limit theorem \\
+獨立 & independent & 半峰全寬 & full width at half maximum \\
+貝氏定理 & Bayes' theorem & 隨機誤差 & random error \\
+先驗／後驗機率 & prior, posterior probability & 系統誤差 & systematic error \\
+偽陽性 & false positive & 樣本標準差 & sample standard deviation \\
+隨機變數 & random variable & 標準誤差 & standard error \\
+機率分布 & probability distribution & 誤差傳遞 & error propagation \\
+期望值 & expected value & 最小平方法 & method of least squares \\
+變異數 & variance & 殘差 & residual \\
+標準差 & standard deviation & 外推 & extrapolation \\
+共變異數 & covariance & 隨機漫步 & random walk \\
+眾數 & mode & 布朗運動 & Brownian motion \\
+伯努利試驗 & Bernoulli trial & 擴散係數 & diffusion coefficient \\
+二項分布 & binomial distribution & 玻茲曼分布 & Boltzmann distribution \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題}
+\addcontentsline{toc}{section}{習題}\markright{習題}
+% ------------------------------------------------------------
+
+\textbf{基礎題}
+\begin{enumerate}[label=\textbf{19.\arabic*}]
+  \item 同時擲兩顆公平的骰子。求 (a) 點數和至少為 10 的機率；(b) 至少有一顆是 6 的機率。
+  \item 擲一枚公平硬幣 5 次。求 (a) 剛好 2 次正面的機率；(b) 正面多於反面的機率。
+  \item 一個隨機變數 $X$ 取值 1、2、3 的機率分別是 0.5、0.3、0.2。求 $E[X]$、$\mathrm{Var}(X)$ 和標準差。
+  \item 一份選擇題試卷有 20 題，每題 4 個選項。某人完全亂猜。求 (a) 答對題數的平均和標準差；(b) 全部答錯的機率。
+  \item 一部蓋革計數器平均每分鐘響 4 次（泊松分布）。求某一分鐘 (a) 一次也不響的機率；(b) 響 2 次或以上的機率。
+\end{enumerate}
+
+\textbf{進階題}
+\begin{enumerate}[label=\textbf{19.\arabic*}, resume]
+  \item 某次考試的分數近似常態分布，平均 65 分，標準差 10 分。(a) 約有多少比例的考生在 55 至 75 分之間？(b) 約有多少比例高於 85 分？
+  \item 用尺量同一段長度 5 次，得到（cm）：12.3、12.5、12.4、12.6、12.2。求平均值、樣本標準差和標準誤差，並寫出結果。
+  \item 一個圓的半徑量得 $r = (2.00 \pm 0.02)\ \mathrm{cm}$。求面積及其不確定度。
+  \item 由式 \eqref{eq:ch16-prop1} 證明「次方規則」：若 $f = x^n$，則 $\frac{\sigma_f}{|f|} = |n|\,\frac{\sigma_x}{|x|}$。
+  \item 用最小平方法求通過三點 $(0, 1)$、$(1, 3)$、$(2, 4)$ 的最佳直線 $y = a + bx$。
+\end{enumerate}
+
+\textbf{物理應用題}
+\begin{enumerate}[label=\textbf{19.\arabic*}, resume]
+  \item 放射源放在蓋革計數器前 10 分鐘，數到 900 次；拿走放射源後再數 10 分鐘（背景輻射），數到 100 次。
+        求放射源本身在 10 分鐘內貢獻的計數及其不確定度。
+  \item 保特跑 100 m 用時 9.58 s。假設距離的不確定度是 0.1 m、時間的不確定度是 0.01 s，求平均速度及其不確定度。哪一項是主要的誤差來源？
+  \item 空氣分子在室溫下兩次碰撞之間約走 $a \approx 10^{-7}$ m，每秒碰撞約 $5 \times 10^{9}$ 次。用一維隨機漫步粗略估計：一顆分子在 1 秒內離開出發點的典型距離是多少？
+        這對「在房間一角打開香水瓶，另一角的人多快聞到」有什麼啟示？
+  \item 某分子有兩個能態，能量差 $0.1\ \mathrm{eV}$。用玻茲曼因子估計在 300 K 和 600 K 時，處於高能態與低能態的機率之比。
+  \item 盒中粒子能量最低的狀態 $|\psi|^2 = \frac{2}{L}\sin^2\frac{\pi x}{L}$。求在中間一半（$\frac{L}{4} \le x \le \frac{3L}{4}$）找到粒子的機率。
+\end{enumerate}
+
+\textbf{思考題}
+\begin{enumerate}[label=\textbf{19.\arabic*}, resume]
+  \item 一個家庭已經有三個女兒。有人說：「下一個一定比較可能是兒子，因為平均來說男女各半。」這句話錯在哪裡？
+  \item 如果把本章醫學檢驗例子的患病率改為 0.1\%（其他數字不變），陽性者真的患病的機率變成多少？這對「大規模篩檢罕見疾病」有什麼啟示？
+  \item 某同學想把實驗結果的不確定度縮小 10 倍，打算把測量次數由 10 次增加到 100 次。這樣做夠嗎？還有什麼是多量幾次也無法改善的？
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題詳解}
+\addcontentsline{toc}{section}{習題詳解}\markright{習題詳解}
+% ------------------------------------------------------------
+
+\begin{solbox}{19.1}{兩顆骰子}
+\textbf{題目：}同時擲兩顆公平的骰子。求 (a) 點數和至少為 10 的機率；(b) 至少有一顆是 6 的機率。
+
+\sollabel{思路}這題考古典機率 $P(A) = \frac{|A|}{|\Omega|}$（式 \eqref{eq:ch16-classical}）和補集規則（式 \eqref{eq:ch16-complement}）。
+古典機率只適用於「每個結果機會相同」的樣本空間，所以第一步是選對樣本空間：把兩顆骰子分開看（例如一紅一藍），
+結果是有序的一對 (紅, 藍)，共 $6 \times 6 = 36$ 個，每個機會相同。(b) 的「至少一個」直接數容易重複，用補集「一個都沒有」最方便。
+
+\sollabel{步驟}
+(a) 逐一列出點數和為 10、11、12 的結果：
+\begin{itemize}
+  \item 和 $= 10$：(4, 6)、(5, 5)、(6, 4)，共 3 個；
+  \item 和 $= 11$：(5, 6)、(6, 5)，共 2 個；
+  \item 和 $= 12$：(6, 6)，共 1 個。
+\end{itemize}
+合共 $3 + 2 + 1 = 6$ 個有利結果，所以 $P = \frac{6}{36} = \frac{1}{6}$。
+
+(b) 補集是「兩顆都不是 6」。每顆骰子不是 6 的機率是 $\frac{5}{6}$，兩顆骰子互相獨立，用乘法規則：
+$P(\text{兩顆都不是 } 6) = \frac{5}{6} \times \frac{5}{6} = \frac{25}{36}$。所以
+\[
+  P(\text{至少一顆是 } 6) = 1 - \frac{25}{36} = \frac{11}{36} \approx 0.306 .
+\]
+
+\sollabel{答案}(a) $\frac{1}{6} \approx 0.167$；(b) $\frac{11}{36} \approx 0.306$。
+
+\sollabel{檢查與意義}(b) 可以直接數來驗證：紅骰是 6 的結果有 6 個，藍骰是 6 的結果有 6 個，但 (6, 6) 被數了兩次，
+所以共 $6 + 6 - 1 = 11$ 個 \ensuremath{\checkmark}——這正是加法規則 $P(A \cup B) = P(A) + P(B) - P(A \cap B)$。
+(a) 的答案比 $\frac{1}{2}$ 小很多也合理：點數和的分布在 7 最高、兩端最低，10 至 12 是「尾巴」。
+
+\sollabel{常見錯誤}① 以為點數和 2 至 12 這 11 個值機會相同，得到 $\frac{3}{11}$——其實和為 7 有 6 種方式，和為 12 只有 1 種。
+② 把 (4, 6) 和 (6, 4) 當成同一個結果，只數出 4 個。
+③ (b) 直接寫 $\frac{1}{6} + \frac{1}{6} = \frac{1}{3}$，把 (6, 6) 重複計算了。
+\end{solbox}
+
+\begin{solbox}{19.2}{擲硬幣 5 次}
+\textbf{題目：}擲一枚公平硬幣 5 次。求 (a) 剛好 2 次正面的機率；(b) 正面多於反面的機率。
+
+\sollabel{思路}每次擲硬幣是一次伯努利試驗（成功＝正面，$p = \frac{1}{2}$），5 次互相獨立，
+正面次數服從二項分布（式 \eqref{eq:ch16-binomial}）：$P(k) = \binom{n}{k}p^k(1-p)^{n-k}$。
+$\binom{n}{k}$ 數的是「$k$ 次正面放在 $n$ 次中的哪幾次」有多少種排法。
+
+\sollabel{步驟}
+(a) $n = 5$，$k = 2$。排法數 $\binom{5}{2} = \frac{5!}{2!\,3!} = \frac{120}{2 \times 6} = 10$
+（例如「正正反反反」「正反正反反」……共 10 種）。每一種特定排法的機率是 $\left(\frac{1}{2}\right)^2\left(\frac{1}{2}\right)^3 = \frac{1}{32}$。所以
+\[
+  P(2) = 10 \times \frac{1}{32} = \frac{10}{32} = \frac{5}{16} \approx 0.313 .
+\]
+(b) 5 次中正面多於反面，即正面 3、4 或 5 次：
+$\binom{5}{3} = 10$，$\binom{5}{4} = 5$，$\binom{5}{5} = 1$，所以 $P = \frac{10 + 5 + 1}{32} = \frac{16}{32} = \frac{1}{2}$。
+
+\sollabel{答案}(a) $\frac{5}{16} \approx 0.31$；(b) $\frac{1}{2}$。
+
+\sollabel{檢查與意義}(b) 可以用對稱性一眼看出：把每次結果的正反對調，「正多於反」就變成「反多於正」，
+兩者機率相同；而 5 是奇數，不可能打和，所以兩者各佔一半。全部 6 個 $k$ 的機率 $\frac{1 + 5 + 10 + 10 + 5 + 1}{32} = 1$ \ensuremath{\checkmark}（歸一化）。
+這個分布在 $k = 2$ 和 $3$ 最高，和平均 $np = 2.5$ 一致。
+
+\sollabel{常見錯誤}① 忘了乘 $\binom{5}{2}$，只寫 $\frac{1}{32}$——那是「某一個特定次序」的機率。
+② 把「多於」當成「至少一半」，想把「打和」也算進去（5 次根本不能打和；若是 4 次，就要小心這一點）。
+\end{solbox}
+
+\begin{solbox}{19.3}{期望值與變異數}
+\textbf{題目：}隨機變數 $X$ 取值 1、2、3 的機率分別是 0.5、0.3、0.2。求 $E[X]$、$\mathrm{Var}(X)$ 和標準差。
+
+\sollabel{思路}期望值＝以機率為權重的平均（式 \eqref{eq:ch16-expectation}），是分布的「平衡點」；
+變異數＝偏差平方的平均，可用捷徑 $\sigma^2 = E[X^2] - \mu^2$（式 \eqref{eq:ch16-var-short}）；標準差是變異數的平方根，單位和 $X$ 相同。
+
+\sollabel{步驟}
+先檢查歸一化：$0.5 + 0.3 + 0.2 = 1$ \ensuremath{\checkmark}。
+\begin{itemize}
+  \item 期望值：$E[X] = 1 \times 0.5 + 2 \times 0.3 + 3 \times 0.2 = 0.5 + 0.6 + 0.6 = 1.7$。
+  \item 平方的期望值：$E[X^2] = 1^2 \times 0.5 + 2^2 \times 0.3 + 3^2 \times 0.2 = 0.5 + 1.2 + 1.8 = 3.5$。
+  \item 變異數：$\mathrm{Var}(X) = 3.5 - 1.7^2 = 3.5 - 2.89 = 0.61$。
+  \item 標準差：$\sigma = \sqrt{0.61} \approx 0.781$。
+\end{itemize}
+
+\sollabel{答案}$E[X] = 1.7$，$\mathrm{Var}(X) = 0.61$，$\sigma \approx 0.78$。
+
+\sollabel{檢查與意義}用定義再算一次變異數：偏差 $1 - 1.7 = -0.7$、$0.3$、$1.3$，平方 $0.49$、$0.09$、$1.69$，
+加權平均 $0.49 \times 0.5 + 0.09 \times 0.3 + 1.69 \times 0.2 = 0.245 + 0.027 + 0.338 = 0.61$ \ensuremath{\checkmark}。
+$\mu = 1.7$ 比簡單平均 2 小，因為較多機率集中在 1；$\sigma \approx 0.78$ 小於數值範圍 $3 - 1 = 2$ 的一半，合理。
+
+\sollabel{常見錯誤}① 把 $E[X^2]$ 當成 $(E[X])^2$，得到變異數 0。
+② 直接平均三個值 $\frac{1 + 2 + 3}{3} = 2$，忽略了機率不同。
+③ 忘記開方，把 0.61 當成標準差。
+\end{solbox}
+
+\begin{solbox}{19.4}{亂猜選擇題}
+\textbf{題目：}選擇題試卷 20 題，每題 4 個選項，完全亂猜。求 (a) 答對題數的平均和標準差；(b) 全部答錯的機率。
+
+\sollabel{思路}每題亂猜是一次伯努利試驗，答對機率 $p = \frac{1}{4}$，各題獨立，所以答對題數服從二項分布 $n = 20$、$p = 0.25$。
+平均和變異數直接用式 \eqref{eq:ch16-binom-mean}：$\mu = np$，$\sigma^2 = np(1-p)$。全錯就是 $k = 0$。
+
+\sollabel{步驟}
+(a) $\mu = 20 \times 0.25 = 5$ 題；$\sigma^2 = 20 \times 0.25 \times 0.75 = 3.75$，$\sigma = \sqrt{3.75} \approx 1.94$ 題。
+
+(b) 每題答錯的機率 $0.75$，20 題都錯（獨立 \ensuremath{\rightarrow} 相乘）：
+\[
+  P(0) = \binom{20}{0}(0.25)^0(0.75)^{20} = 0.75^{20} \approx 0.003\,17 \approx \frac{1}{315} .
+\]
+
+\sollabel{答案}(a) 平均 5 題，標準差約 1.9 題；(b) 約 $0.0032$（約三百分之一）。
+
+\sollabel{檢查與意義}亂猜的人典型得分是 $5 \pm 2$ 題，即 3 至 7 題。如果有人答對 10 題，那是比平均高 $\frac{10 - 5}{1.94} \approx 2.6$ 個標準差，
+用二項分布算，亂猜答對 10 題或以上的機率只有約 1.4\%——所以高分很可能不是純靠運氣。
+全錯的機率很小，但不是零：300 多個亂猜的人之中，約有一個會全錯。
+
+\sollabel{常見錯誤}① 標準差寫成 $np(1-p) = 3.75$，忘了開方。② (b) 寫成 $0.25^{20}$——那是全部答\textbf{對}的機率（約 $9 \times 10^{-13}$）。
+\end{solbox}
+
+\begin{solbox}{19.5}{蓋革計數器}
+\textbf{題目：}蓋革計數器平均每分鐘響 4 次（泊松分布）。求某一分鐘 (a) 一次也不響的機率；(b) 響 2 次或以上的機率。
+
+\sollabel{思路}放射性衰變是大量原子各自以很小機率衰變的「稀有事件」，計數服從泊松分布（式 \eqref{eq:ch16-poisson}）
+$P(k) = \frac{\lambda^k \ee^{-\lambda}}{k!}$，其中 $\lambda$ 是\textbf{同一段時間}內的平均計數。題目問「一分鐘」，
+平均剛好是每分鐘 4 次，所以 $\lambda = 4$。(b) 的「2 次或以上」有無限多項，用補集較快。
+
+\sollabel{步驟}
+(a) $P(0) = \frac{4^0 \ee^{-4}}{0!} = \ee^{-4} \approx 0.0183$（$0! = 1$，$4^0 = 1$）。
+
+(b) 先算 $P(1) = \frac{4^1 \ee^{-4}}{1!} = 4\ee^{-4} \approx 0.0733$。補集是「0 次或 1 次」：
+\[
+  P(k \ge 2) = 1 - P(0) - P(1) = 1 - 5\ee^{-4} \approx 1 - 0.0916 = 0.908 .
+\]
+
+\sollabel{答案}(a) $\ee^{-4} \approx 0.018$（約 2\%）；(b) $1 - 5\ee^{-4} \approx 0.91$。
+
+\sollabel{檢查與意義}泊松分布的標準差 $\sigma = \sqrt{\lambda} = 2$（式 \eqref{eq:ch16-poisson-sd}），所以典型的一分鐘會響 $4 \pm 2$ 次；
+「0 次」比平均低 2 個標準差，機率約 2\% 是合理的。這也提醒我們：即使放射源存在，某一分鐘完全沒有計數也不稀奇（每 55 分鐘左右就有一次），
+不能據此說「放射源消失了」。
+
+\sollabel{常見錯誤}① (b) 只算 $1 - P(0)$，那是「至少 1 次」。② 時間段改變時沒有改 $\lambda$：若問「半分鐘」，要用 $\lambda = 2$。
+\end{solbox}
+
+\begin{solbox}{19.6}{考試分數的常態分布}
+\textbf{題目：}考試分數近似常態分布，平均 65 分，標準差 10 分。(a) 約有多少比例在 55 至 75 分之間？(b) 約有多少比例高於 85 分？
+
+\sollabel{思路}把分數換成標準分數 $z = \frac{x - \mu}{\sigma}$（離平均幾個標準差），再用 68--95--99.7 規則（\S\ref{sec:ch16-normal}）。
+(b) 要用常態分布的\textbf{對稱性}：落在 $\pm 2\sigma$ 之外的機率，一半在上方、一半在下方。
+
+\sollabel{步驟}
+(a) $z = \frac{55 - 65}{10} = -1$，$z = \frac{75 - 65}{10} = +1$，即 $\mu \pm 1\sigma$，機率約 68.3\%。
+
+(b) $z = \frac{85 - 65}{10} = 2$。$\pm 2\sigma$ 之內約 95.45\%，之外約 $100\% - 95.45\% = 4.55\%$；由對稱，高於 $+2\sigma$ 的是一半：
+$\frac{4.55\%}{2} \approx 2.3\%$。
+
+\sollabel{答案}(a) 約 68\%；(b) 約 2.3\%。
+
+\sollabel{檢查與意義}用 scipy 精確計算：(a) 0.6827，(b) 0.0228 \ensuremath{\checkmark}。一班 200 名考生中，約 136 人在 55 至 75 分之間，約 4 至 5 人高於 85 分。
+真實的分數有上限（100 分）和下限（0 分），分布的尾巴不可能真的是常態分布，所以這只是「近似」。
+
+\sollabel{常見錯誤}① (b) 忘記除以 2，答 4.6\%。② 把「高於 85 分」算成 $1 - 95\% = 5\%$。③ 用分數的差（20 分）直接查表，沒有先除以 $\sigma$。
+\end{solbox}
+
+\begin{solbox}{19.7}{量長度 5 次}
+\textbf{題目：}量同一段長度 5 次（cm）：12.3、12.5、12.4、12.6、12.2。求平均值、樣本標準差和標準誤差，並寫出結果。
+
+\sollabel{思路}樣本標準差 $s$（式 \eqref{eq:ch16-sample}，分母 $N - 1$）描述\textbf{單次}測量的分散程度；
+平均值的標準誤差 $\sigma_{\bar{x}} = \frac{s}{\sqrt{N}}$（式 \eqref{eq:ch16-sem}）描述\textbf{平均值}有多不準。報告結果時用後者。
+
+\sollabel{步驟}
+\begin{itemize}
+  \item 平均：$\bar{x} = \frac{12.3 + 12.5 + 12.4 + 12.6 + 12.2}{5} = \frac{62.0}{5} = \SI{12.40}{\centi\metre}$。
+  \item 偏差 $x_i - \bar{x}$：$-0.1$、$+0.1$、$0$、$+0.2$、$-0.2$（cm）；偏差之和為 0 \ensuremath{\checkmark}。
+  \item 偏差平方和：$0.01 + 0.01 + 0 + 0.04 + 0.04 = \SI{0.10}{\centi\metre\squared}$。
+  \item 樣本標準差：$s = \sqrt{\frac{0.10}{5 - 1}}\ \si{\centi\metre} = \sqrt{0.025}\ \si{\centi\metre} \approx \SI{0.158}{\centi\metre}$。
+  \item 標準誤差：$\sigma_{\bar{x}} = \frac{0.158}{\sqrt{5}}\ \si{\centi\metre} = \frac{0.158}{2.236}\ \si{\centi\metre} \approx \SI{0.071}{\centi\metre}$。
+\end{itemize}
+不確定度取一位有效數字 0.07 cm，平均值也寫到同一位（百分位）。
+
+\sollabel{答案}$\bar{x} = \SI{12.40}{\centi\metre}$，$s \approx \SI{0.16}{\centi\metre}$，$\sigma_{\bar{x}} \approx \SI{0.07}{\centi\metre}$；
+結果 $\ell = (12.40 \pm 0.07)\ \si{\centi\metre}$（即 $(0.1240 \pm 0.0007)\ \si{\metre}$）。
+
+\sollabel{檢查與意義}數據在 12.2 至 12.6 之間，$\bar{x} \pm s = 12.24$ 至 $12.56$，包含了 5 個數據中的 3 個，和「約 68\% 在 $\pm 1\sigma$ 內」相符。
+標準誤差比 $s$ 小 $\sqrt{5} \approx 2.2$ 倍：多次測量後，平均值比任何單次測量都可靠。
+
+\sollabel{常見錯誤}① 用 $N$ 而不是 $N - 1$ 作分母，得 $s \approx 0.14$ cm（$N$ 小時差別明顯）。
+② 報告時寫 $12.40 \pm 0.16$ cm，把單次的分散當成平均值的不確定度。③ 寫成 $12.4 \pm 0.0707$ cm，位數不一致。
+\end{solbox}
+
+\begin{solbox}{19.8}{圓面積的不確定度}
+\textbf{題目：}半徑量得 $r = (2.00 \pm 0.02)\ \si{\centi\metre}$。求面積及其不確定度。
+
+\sollabel{思路}只有一個輸入量，用單變數誤差傳遞 $\sigma_f \approx \left|\frac{\dd f}{\dd x}\right|\sigma_x$（式 \eqref{eq:ch16-prop1}），
+$f = A = \pi r^2$。也可以用題 16.9 的「次方規則」：相對誤差乘以次方 2。
+
+\sollabel{步驟}
+\begin{itemize}
+  \item 面積：$A = \pi r^2 = \pi \times (2.00)^2\ \si{\centi\metre\squared} = 4\pi\ \si{\centi\metre\squared} \approx \SI{12.57}{\centi\metre\squared}$。
+  \item 導數：$\frac{\dd A}{\dd r} = 2\pi r = 2\pi \times 2.00\ \si{\centi\metre} \approx \SI{12.57}{\centi\metre}$。
+  \item 傳遞：$\sigma_A = 2\pi r\,\sigma_r = \SI{12.57}{\centi\metre} \times \SI{0.02}{\centi\metre} \approx \SI{0.25}{\centi\metre\squared}$。
+  \item 用相對誤差檢查：$\frac{\sigma_r}{r} = \frac{0.02}{2.00} = 1\%$，$\frac{\sigma_A}{A} = 2 \times 1\% = 2\%$，$2\% \times 12.57 \approx 0.25$ \ensuremath{\checkmark}。
+\end{itemize}
+
+\sollabel{答案}$A = (12.57 \pm 0.25)\ \si{\centi\metre\squared}$；取一位有效數字的不確定度則寫成 $(12.6 \pm 0.3)\ \si{\centi\metre\squared}$。
+換成 SI：$1\ \si{\centi\metre\squared} = \SI{e-4}{\metre\squared}$，所以 $A \approx (1.26 \pm 0.03) \times 10^{-3}\ \si{\metre\squared}$。
+
+\sollabel{檢查與意義}直接代入極端值：$r = 1.98$ 時 $A = 12.32$，$r = 2.02$ 時 $A = 12.82$，範圍的一半正是 0.25 \ensuremath{\checkmark}。
+面積的相對誤差是半徑的兩倍：平方把誤差「放大」了。這告訴我們：若最後要算面積（或體積，放大 3 倍），半徑必須量得格外準。
+
+\sollabel{常見錯誤}① 寫成 $\sigma_A = \pi\sigma_r^2 = 0.0013$，把不確定度也「平方」了。② 忘記因子 2，只給 1\% 的相對誤差。
+\end{solbox}
+
+\begin{solbox}{19.9}{證明次方規則}
+\textbf{題目：}由式 \eqref{eq:ch16-prop1} 證明：若 $f = x^n$，則 $\frac{\sigma_f}{|f|} = |n|\,\frac{\sigma_x}{|x|}$。
+
+\sollabel{思路}這是證明題：把 $f = x^n$ 代入單變數誤差傳遞公式，用冪法則求導數，再兩邊除以 $|f|$ 化成相對誤差。
+
+\sollabel{步驟}
+\begin{enumerate}[label=(\arabic*)]
+  \item 冪法則（第 4 章）：$\frac{\dd f}{\dd x} = n x^{n-1}$。
+  \item 代入式 \eqref{eq:ch16-prop1}：$\sigma_f = \left|n x^{n-1}\right|\sigma_x = |n|\,|x|^{n-1}\sigma_x$（乘積的絕對值等於絕對值的乘積）。
+  \item 兩邊除以 $|f| = |x^n| = |x|^n$（假設 $x \neq 0$）：
+  \[
+    \frac{\sigma_f}{|f|} = \frac{|n|\,|x|^{n-1}\sigma_x}{|x|^n} = |n|\,|x|^{n-1-n}\sigma_x = |n|\,\frac{\sigma_x}{|x|} .
+  \]
+\end{enumerate}
+證畢。
+
+\sollabel{答案}$\frac{\sigma_f}{|f|} = |n|\,\frac{\sigma_x}{|x|}$：輸出的相對誤差是輸入的相對誤差乘以 $|n|$。
+
+\sollabel{檢查與意義}幾個特例：$n = 2$（面積，題 16.8）放大 2 倍；$n = 3$（球的體積）放大 3 倍；
+$n = -1$（例如由週期求頻率 $f = \frac{1}{T}$）相對誤差不變；$n = \frac{1}{2}$（開平方）相對誤差減半。
+所以在實驗設計時，要特別小心量準那些在公式中以高次方出現的量，例如單擺公式 $g = \frac{4\pi^2\ell}{T^2}$ 中的 $T$。
+
+\sollabel{常見錯誤}① 忘記絕對值：$n = -1$ 時會得到「負的」不確定度。② 以為相對誤差乘以 $n$ 之後還要加上 $\sigma_x$ 本身。
+\end{solbox}
+
+\begin{solbox}{19.10}{三點的最小平方直線}
+\textbf{題目：}用最小平方法求通過 $(0, 1)$、$(1, 3)$、$(2, 4)$ 的最佳直線 $y = a + bx$。
+
+\sollabel{思路}三點不在同一直線上（斜率 2 然後 1），所以沒有直線能通過全部三點。
+最小平方法選擇令殘差平方和最小的 $a$、$b$，公式是式 \eqref{eq:ch16-lsq}：
+$b = \frac{N S_{xy} - S_x S_y}{N S_{xx} - S_x^2}$，$a = \bar{y} - b\bar{x}$。
+
+\sollabel{步驟}
+\begin{itemize}
+  \item $N = 3$；$S_x = 0 + 1 + 2 = 3$；$S_y = 1 + 3 + 4 = 8$；
+  \item $S_{xx} = 0^2 + 1^2 + 2^2 = 5$；$S_{xy} = 0 \times 1 + 1 \times 3 + 2 \times 4 = 11$。
+  \item 斜率：$b = \frac{3 \times 11 - 3 \times 8}{3 \times 5 - 3^2} = \frac{33 - 24}{15 - 9} = \frac{9}{6} = \frac{3}{2}$。
+  \item 截距：$\bar{x} = 1$，$\bar{y} = \frac{8}{3}$，$a = \frac{8}{3} - \frac{3}{2} \times 1 = \frac{16 - 9}{6} = \frac{7}{6} \approx 1.17$。
+\end{itemize}
+
+\sollabel{答案}$y = \frac{7}{6} + \frac{3}{2}x \approx 1.17 + 1.5x$。
+
+\sollabel{檢查與意義}殘差 $y_i - (a + bx_i)$：$1 - \frac{7}{6} = -\frac{1}{6}$，$3 - \frac{8}{3} = +\frac{1}{3}$，$4 - \frac{25}{6} = -\frac{1}{6}$；
+殘差之和為 0 \ensuremath{\checkmark}（最小平方直線必定如此），直線穿過重心 $(\bar{x}, \bar{y}) = (1, \frac{8}{3})$ \ensuremath{\checkmark}；殘差平方和 $\frac{1}{6}$。
+有趣的是，斜率和「連接首尾兩點」的直線相同（$\frac{4 - 1}{2} = 1.5$），但截距不同：中間那一點把整條線向上拉了 $\frac{1}{6}$。
+
+\sollabel{常見錯誤}① 把 $S_{xx}$（平方的和 $= 5$）和 $S_x^2$（和的平方 $= 9$）混淆。② 只連接首尾兩點當作答案，忽略中間的數據。
+\end{solbox}
+
+\begin{solbox}{19.11}{扣除背景輻射}
+\textbf{題目：}有放射源時 10 分鐘數到 900 次；沒有放射源時（背景）10 分鐘數到 100 次。求放射源貢獻的計數及其不確定度。
+
+\sollabel{思路}兩件事：① 泊松計數的 $\sqrt{N}$ 規則：數到 $N$ 次，不確定度約 $\sqrt{N}$（式 \eqref{eq:ch16-poisson-sd}）；
+② 兩個\textbf{獨立}量相減，差的變異數等於兩者變異數\textbf{相加}（式 \eqref{eq:ch16-propagation}，$f = x - y$ 時兩個偏導數都是 $\pm 1$）。
+
+\sollabel{步驟}
+\begin{itemize}
+  \item 淨計數：$900 - 100 = 800$ 次。
+  \item 各自的不確定度：$\sigma_1 = \sqrt{900} = 30$，$\sigma_2 = \sqrt{100} = 10$。
+  \item 相減：$\sigma = \sqrt{30^2 + 10^2} = \sqrt{1000} \approx 31.6 \approx 32$ 次。
+  \item 相對不確定度 $\frac{31.6}{800} \approx 4.0\%$。換成計數率：每分鐘 $\frac{800}{10} = 80$ 次，不確定度 $\frac{31.6}{10} \approx 3.2$ 次。
+\end{itemize}
+
+\sollabel{答案}$800 \pm 32$ 次（10 分鐘內），即 $(80 \pm 3)$ 次每分鐘。
+
+\sollabel{檢查與意義}不確定度 32 比單看 900 的 30 稍大：背景雖然被減掉了，它的\textbf{起伏}卻沒有被減掉，反而加進了結果。
+要減小誤差就要數久一點——計數加到 4 倍，相對誤差減半。
+
+\sollabel{常見錯誤}① 用 $\sqrt{800} \approx 28$，把淨計數當成一次計數（淨計數不是直接數出來的）。
+② 把誤差相減 $30 - 10 = 20$，或直接相加 $30 + 10 = 40$——獨立誤差要「平方和再開方」。
+\end{solbox}
+
+\begin{solbox}{19.12}{保特的平均速度}
+\textbf{題目：}100 m 用時 9.58 s；距離不確定度 0.1 m，時間不確定度 0.01 s。求平均速度及其不確定度；哪一項是主要誤差來源？
+
+\sollabel{思路}$v = \frac{d}{t}$ 是兩個獨立量的商。用式 \eqref{eq:ch16-propagation}：
+$\frac{\partial v}{\partial d} = \frac{1}{t}$，$\frac{\partial v}{\partial t} = -\frac{d}{t^2}$。對乘除式，化成相對誤差最方便：
+$\left(\frac{\sigma_v}{v}\right)^2 = \left(\frac{\sigma_d}{d}\right)^2 + \left(\frac{\sigma_t}{t}\right)^2$。
+比較「哪一項主要」時，只能比較\textbf{相對}誤差（0.1 m 和 0.01 s 單位不同，不能直接比）。
+
+\sollabel{步驟}
+\begin{itemize}
+  \item $v = \frac{\SI{100}{\metre}}{\SI{9.58}{\second}} \approx \SI{10.438}{\metre\per\second}$。
+  \item 距離的相對誤差：$\frac{0.1}{100} = 0.100\%$；時間的相對誤差：$\frac{0.01}{9.58} \approx 0.104\%$。
+  \item 合成：$\frac{\sigma_v}{v} = \sqrt{0.100^2 + 0.104^2}\ \% \approx 0.145\%$。
+  \item $\sigma_v = 0.00145 \times \SI{10.438}{\metre\per\second} \approx \SI{0.015}{\metre\per\second}$。
+  \item 換算：$\SI{1}{\metre\per\second}$ 等於每小時走 3600 m，即 $\SI{3.6}{\kilo\metre\per\hour}$，所以 $v \approx 10.44 \times 3.6 \approx \SI{37.6}{\kilo\metre\per\hour}$。
+\end{itemize}
+
+\sollabel{答案}$v = (10.44 \pm 0.02)\ \si{\metre\per\second}$（約 \SI{37.6}{\kilo\metre\per\hour}）。兩項貢獻幾乎相同，時間略大（0.104\% 對 0.100\%）。
+
+\sollabel{檢查與意義}合成的 0.145\% 只比單項大約 $\sqrt{2}$ 倍，正是兩個相等誤差「平方和」的特徵。
+既然兩項差不多，只改善其中一項（例如把時間量到 0.001 s），總誤差只會減到約 0.10\%——要兩項一起改善才有明顯效果。
+平均速度約 \SI{10.4}{\metre\per\second}，比起跑後的最高速度（約 \SI{12}{\metre\per\second}）低，因為包括了起跑加速的階段，合理。
+
+\sollabel{常見錯誤}① 把相對誤差直接相加，得 0.20\%（高估）。② 比較 0.1 和 0.01 兩個數字，說「距離誤差大 10 倍」——單位不同，無從比較。
+\end{solbox}
+
+\begin{solbox}{19.13}{空氣分子的隨機漫步}
+\textbf{題目：}空氣分子兩次碰撞之間約走 $a \approx 10^{-7}$ m，每秒碰撞約 $5 \times 10^{9}$ 次。一顆分子 1 秒內離開出發點的典型距離是多少？這對「房間一角打開香水瓶，另一角的人多快聞到」有什麼啟示？
+
+\sollabel{思路}每次碰撞後方向隨機改變，可以看成隨機漫步：步長 $a$，1 秒內步數 $N = 5 \times 10^9$。
+由式 \eqref{eq:ch16-rw}，典型距離（方均根）是 $\sqrt{N}\,a$，而不是 $Na$。再用 $\langle x^2 \rangle \propto t$ 反推擴散過整個房間要多久。
+
+\sollabel{步驟}
+\begin{itemize}
+  \item $\sqrt{N} = \sqrt{5 \times 10^9} \approx 7.07 \times 10^4$。
+  \item 典型距離：$\sqrt{N}\,a \approx 7.07 \times 10^4 \times \SI{e-7}{\metre} \approx \SI{7e-3}{\metre} = \SI{7}{\milli\metre}$。
+  \item 對比總路程：$Na = 5 \times 10^9 \times \SI{e-7}{\metre} = \SI{500}{\metre}$——分子每秒其實跑了約半公里，但絕大部分來回抵消了。
+  \item 擴散係數：$\langle x^2 \rangle = Na^2 = \SI{5e-5}{\metre\squared}$（每秒），由 $\langle x^2 \rangle = 2Dt$（式 \eqref{eq:ch16-diffusion}）得 $D \approx \SI{2.5e-5}{\metre\squared\per\second}$。
+  \item 擴散 $L = \SI{3}{\metre}$ 需要的時間：$t \approx \frac{L^2}{2D} = \frac{\SI{9}{\metre\squared}}{\SI{5e-5}{\metre\squared\per\second}} = \SI{1.8e5}{\second} = \SI{50}{\hour}$，約兩天。
+\end{itemize}
+
+\sollabel{答案}1 秒內的典型距離約 7 mm。單靠擴散，香水分子要走過幾公尺的房間需要數十小時至數天；
+現實中幾分鐘就聞到，主要是靠空氣的流動（對流：人走動、冷氣、暖氣、窗外的風）把香水分子「搬」過去。
+
+\sollabel{檢查與意義}算出的 $D \approx \SI{2.5e-5}{\metre\squared\per\second}$，和氣體擴散係數的實測數量級（約 $10^{-5}\ \si{\metre\squared\per\second}$）一致，說明這個粗略模型抓住了重點。
+我們用的是一維模型；三維的修正只改變一個接近 1 的因子，不影響結論。
+關鍵的物理是 $x \propto \sqrt{t}$：距離加 10 倍，時間要 100 倍，所以擴散在短距離（細胞內、晶片中）很快，在長距離上非常慢。
+
+\sollabel{常見錯誤}① 用 $Na = \SI{500}{\metre}$ 當作離開出發點的距離，得出「一瞬間就聞到」。
+② 以為時間和距離成正比：由 1 秒 7 mm 推出 3 m 只要約 430 秒——忘了 $t \propto x^2$。
+\end{solbox}
+
+\begin{solbox}{19.14}{兩能態的玻茲曼因子}
+\textbf{題目：}兩個能態的能量差 $\SI{0.1}{\electronvolt}$。估計在 \SI{300}{\kelvin} 和 \SI{600}{\kelvin} 時，處於高能態與低能態的機率之比。
+
+\sollabel{思路}由玻茲曼分布（式 \eqref{eq:ch16-boltzmann}）$P(E) \propto \ee^{-\frac{E}{k_BT}}$，兩個狀態的機率之比中，未知的比例常數約掉了：
+$\frac{P_{\text{高}}}{P_{\text{低}}} = \ee^{-\frac{\Delta E}{k_BT}}$。關鍵是把 $k_BT$ 和 $\Delta E$ 換成同一單位（這裡用 eV）。
+（假設每個能量只對應一個狀態。）
+
+\sollabel{步驟}
+\begin{itemize}
+  \item 300 K：$k_BT = \SI{1.380649e-23}{\joule\per\kelvin} \times \SI{300}{\kelvin} = \SI{4.142e-21}{\joule}$；
+        除以 $\SI{1.602e-19}{\joule\per\electronvolt}$ 得 $k_BT \approx \SI{0.02585}{\electronvolt}$。
+  \item 指數：$\frac{\Delta E}{k_BT} = \frac{0.1}{0.02585} \approx 3.87$，比例 $\ee^{-3.87} \approx 0.0209$。
+  \item 600 K：$k_BT \approx \SI{0.0517}{\electronvolt}$，$\frac{\Delta E}{k_BT} \approx 1.93$，比例 $\ee^{-1.93} \approx 0.145$。
+  \item 兩者之比：$\frac{0.145}{0.0209} \approx 6.9$。
+\end{itemize}
+
+\sollabel{答案}300 K 時約 $0.021$（約 50 顆中 1 顆在高能態），600 K 時約 $0.14$；溫度加倍，比例增加約 7 倍。
+
+\sollabel{檢查與意義}溫度加倍，指數減半，所以新比例正好是舊比例的平方根：$\sqrt{0.0209} \approx 0.145$ \ensuremath{\checkmark}。
+$\Delta E = 0.1$ eV 約是室溫 $k_BT$ 的 4 倍，所以高能態佔據很少但不是零。
+這種「對溫度極度敏感」的指數行為，解釋了化學反應速率、半導體的導電性為什麼隨溫度急升（冊C）。
+
+\sollabel{常見錯誤}① 單位不一致：把 0.1 eV 除以以焦耳表示的 $k_BT$，得到荒謬的指數。
+② 以為溫度加倍，比例也只加倍。③ 漏掉負號，寫成 $\ee^{+\frac{\Delta E}{k_BT}}$，得到「高能態比低能態多」。
+\end{solbox}
+
+\begin{solbox}{19.15}{盒中粒子：中間一半的機率}
+\textbf{題目：}盒中粒子最低能態 $|\psi|^2 = \frac{2}{L}\sin^2\frac{\pi x}{L}$。求在 $\frac{L}{4} \le x \le \frac{3L}{4}$ 找到粒子的機率。
+
+\sollabel{思路}$|\psi|^2$ 是機率密度（式 \eqref{eq:ch16-born}），單位 $\si{\per\metre}$；某範圍內的機率＝曲線下的面積
+$P = \int_a^b |\psi|^2\,\dd x$（式 \eqref{eq:ch16-pdf}）。$\sin^2$ 用降次公式 $\sin^2\theta = \frac{1 - \cos 2\theta}{2}$ 化成容易積分的形式。
+
+\sollabel{步驟}
+\begin{enumerate}[label=(\arabic*)]
+  \item 降次：$\frac{2}{L}\sin^2\frac{\pi x}{L} = \frac{1}{L}\left(1 - \cos\frac{2\pi x}{L}\right)$。
+  \item 不定積分（$\cos kx$ 的積分是 $\frac{1}{k}\sin kx$，這裡 $k = \frac{2\pi}{L}$）：
+        $\int \frac{1}{L}\left(1 - \cos\frac{2\pi x}{L}\right)\dd x = \frac{1}{L}\left(x - \frac{L}{2\pi}\sin\frac{2\pi x}{L}\right)$。
+  \item 代入上下限：$x = \frac{3L}{4}$ 時 $\sin\frac{3\pi}{2} = -1$；$x = \frac{L}{4}$ 時 $\sin\frac{\pi}{2} = 1$。
+  \[
+    P = \frac{1}{L}\left[\left(\frac{3L}{4} + \frac{L}{2\pi}\right) - \left(\frac{L}{4} - \frac{L}{2\pi}\right)\right]
+      = \frac{1}{L}\left(\frac{L}{2} + \frac{L}{\pi}\right) = \frac{1}{2} + \frac{1}{\pi} .
+  \]
+\end{enumerate}
+
+\sollabel{答案}$P = \frac{1}{2} + \frac{1}{\pi} \approx 0.818$。
+
+\sollabel{檢查與意義}另一個方法：\S\ref{sec:ch16-pdf} 的例題算出 $0 \le x \le \frac{L}{4}$ 的機率是 $\frac{1}{4} - \frac{1}{2\pi} \approx 0.091$，由對稱右邊四分之一也一樣，
+所以 $1 - 2 \times 0.091 = 0.818$ \ensuremath{\checkmark}。$L$ 被約掉，機率是無單位的純數，正確。
+若粒子是古典的、在盒中來回等速運動，它在各處的機會均等，中間一半的機率就是 0.5；
+量子力學的最低能態卻有 82\% 集中在中間——這是古典與量子的一個明顯分別（冊E）。
+
+\sollabel{常見錯誤}① 漏了歸一化因子 $\frac{2}{L}$，得到的「機率」有長度單位。② 把 $\sin^2$ 當成 $\sin$ 積分。
+③ 積 $\cos\frac{2\pi x}{L}$ 時忘了除以 $\frac{2\pi}{L}$（連鎖律的反向）。
+\end{solbox}
+
+\begin{solbox}{19.16}{三個女兒之後}
+\textbf{題目：}一個家庭已經有三個女兒。有人說：「下一個一定比較可能是兒子，因為平均來說男女各半。」這句話錯在哪裡？
+
+\sollabel{思路}考的是\textbf{獨立}事件（式 \eqref{eq:ch16-independent}）和大數法則的正確意義：
+若事件獨立，條件機率等於原來的機率，$P(\text{兒子}\,|\,\text{前三個是女兒}) = P(\text{兒子})$。
+
+\sollabel{步驟}
+\begin{enumerate}[label=(\arabic*)]
+  \item 每次生育的性別（近似地）由當次的生物過程決定，和之前生過什麼無關——各次生育是獨立事件。
+  \item 所以 $P(\text{兒子}\,|\,\text{三個女兒}) = P(\text{兒子}) \approx \frac{1}{2}$（實際出生性別比約 105 男比 100 女，即約 51\%）。
+  \item 「平均各半」說的是大量生育的\textbf{長期比例}。大數法則不是靠「補償」達成，而是靠「稀釋」：
+        三個女兒之後，再生 1000 個孩子，約 500 男、500 女，總數 503 女比 500 男，比例已經非常接近一半，
+        開頭的「多出三個女兒」被大量新數據淹沒，從來不需要被抵消。
+\end{enumerate}
+
+\sollabel{答案}這是\textbf{賭徒謬誤}：下一個孩子是兒子的機率仍然約一半，不會因為前面三個是女兒而增加。
+
+\sollabel{檢查與意義}類比：硬幣和骰子沒有記憶。連開三次「細」之後，骰子不會「知道」自己欠了一次「大」。
+同樣，港鐵列車剛剛連續三班都擠滿人，也不會令下一班「應該」比較空（除非有真實的原因，例如繁忙時間結束）。
+真正的判斷原則是：若有物理機制把前後連起來（不獨立），才需要用條件機率修正；否則過去的結果不影響未來。
+
+\sollabel{常見錯誤}把「長期比例趨向一半」誤解成「短期內會自動補償」；或反過來以為「連續三次女兒說明這家人容易生女兒」——只有 3 個樣本，無法下此結論。
+\end{solbox}
+
+\begin{solbox}{19.17}{罕見疾病的篩檢}
+\textbf{題目：}把醫學檢驗例子的患病率改為 0.1\%（其他不變：患者驗出陽性的機率 99\%，健康者偽陽性 5\%），陽性者真的患病的機率是多少？有什麼啟示？
+
+\sollabel{思路}要求的是 $P(\text{患病}\,|\,\text{陽性})$，不是 $P(\text{陽性}\,|\,\text{患病}) = 99\%$。
+用貝氏定理（式 \eqref{eq:ch16-bayes}），或像正文一樣想像一萬人，把人數分到四個格子最直觀。
+
+\sollabel{步驟}想像 10\,000 人：
+\begin{itemize}
+  \item 患病：$10\,000 \times 0.1\% = 10$ 人，其中陽性 $10 \times 99\% = 9.9$ 人（真陽性）。
+  \item 健康：$10\,000 - 10 = 9990$ 人，其中陽性 $9990 \times 5\% = 499.5$ 人（偽陽性）。
+  \item 陽性總數 $9.9 + 499.5 = 509.4$ 人，其中真正患病的比例：
+\end{itemize}
+\[
+  P(\text{患病}\,|\,\text{陽性}) = \frac{9.9}{9.9 + 499.5} = \frac{9.9}{509.4} \approx 0.019 = 1.9\% .
+\]
+用貝氏定理核對：$\frac{0.99 \times 0.001}{0.99 \times 0.001 + 0.05 \times 0.999} = \frac{0.000\,99}{0.050\,94} \approx 0.019$ \ensuremath{\checkmark}。
+
+\sollabel{答案}約 1.9\%——陽性者之中，大約 50 人才有 1 人真的患病。
+
+\sollabel{檢查與意義}患病率 1\% 時是 $\frac{99}{99 + 495} \approx 16.7\%$；患病率降到十分之一，這個機率也大約降到十分之一。
+原因是健康的人太多：5\% 的偽陽性乘上接近一萬人，遠遠多於真正的患者。
+啟示：大規模篩檢罕見疾病時，陽性結果大多是假警報，必須用第二次、更準確（偽陽性更低）的檢驗確認；
+若再做一次同樣但獨立的檢驗，陽性者患病的機率會由 1.9\% 升到約 28\%。
+類比：一個設在廚房附近、太敏感的煙霧警報器，響十次可能九次都只是煎魚，真正的火警很少。
+
+\sollabel{常見錯誤}把「檢驗準確度 99\%」當成「陽性就有 99\% 機會患病」，即把 $P(\text{陽性}\,|\,\text{患病})$ 和 $P(\text{患病}\,|\,\text{陽性})$ 混為一談。
+\end{solbox}
+
+\begin{solbox}{19.18}{多量幾次就夠嗎？}
+\textbf{題目：}想把不確定度縮小 10 倍，打算把測量次數由 10 次增加到 100 次。夠嗎？還有什麼是多量幾次也無法改善的？
+
+\sollabel{思路}平均值的標準誤差 $\sigma_{\bar{x}} = \frac{s}{\sqrt{N}}$（式 \eqref{eq:ch16-sem}）：隨機誤差只按 $\frac{1}{\sqrt{N}}$ 減小，不是按 $\frac{1}{N}$。
+另外要區分隨機誤差和系統誤差（\S\ref{sec:ch16-error}）：平均只能抵消前者。
+
+\sollabel{步驟}
+\begin{enumerate}[label=(\arabic*)]
+  \item 次數由 10 增到 100（10 倍），標準誤差變為原來的 $\frac{\sqrt{10}}{\sqrt{100}} = \frac{1}{\sqrt{10}} \approx \frac{1}{3.16}$，只縮小約 3.2 倍。
+  \item 要縮小 10 倍，需要 $\sqrt{\frac{N_{\text{新}}}{10}} = 10$，即 $N_{\text{新}} = 10 \times 10^2 = 1000$ 次。
+  \item 系統誤差——例如尺本身刻度不準、儀器零點偏移、計時者總是按遲 0.2 秒——每次都以相同方向出現，平均時不會抵消，量多少次都一樣。
+\end{enumerate}
+
+\sollabel{答案}不夠：100 次只把隨機誤差縮小約 3.2 倍，要 1000 次才縮小 10 倍。系統誤差完全不會因多量而減小，要靠校準儀器、改良方法。
+通常更有效的做法是改良儀器，直接減小單次測量的 $s$。
+
+\sollabel{檢查與意義}$\frac{1}{\sqrt{N}}$ 規律代表「回報遞減」：由 10 次到 100 次多做 90 次，得到 3 倍改善；由 100 次到 1000 次多做 900 次，才得到另一個 3 倍。
+類比：一個讀數永遠多 1 kg 的體重磅，量一百次再平均，得到的仍然是多 1 kg 的結果——平均只能令你更「確定」一個錯誤的數字。
+
+\sollabel{常見錯誤}① 以為不確定度和次數成反比。② 以為只要數據夠多就一定準確，把精密度（數據集中）和準確度（接近真值）混為一談（第 1 章）。
+\end{solbox}
+
+% ------------------------------------------------------------
+\section*{下一章預告}
+\addcontentsline{toc}{section}{下一章預告}\markright{下一章預告}
+% ------------------------------------------------------------
+
+\begin{bridge}[下一章]
+  本章是全書最後一個「工具章」。由第 1 章的「數值 × 單位」出發，我們一路學了函數、向量、微積分、級數、
+  複數、微分方程、矩陣與線性代數、向量微積分、傅立葉分析、偏微分方程，最後是處理不確定性的機率與統計。
+  \textbf{第 20 章「展望：更進階的數學」}會用一張總圖把這十九章串起來，看看它們在物理中怎樣互相配合；
+  然後簡介幾個在進階物理中必不可少、但本書沒有詳細講的數學：複變函數、特殊函數、張量、群論與對稱性、變分法，
+  並推薦下一步可以讀的教科書。
+\end{bridge}

@@ -1,0 +1,3872 @@
+% ============================================================
+%  第八章  轉動
+% ============================================================
+\chapter{轉動}
+\label{ch:c8}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 用「距離不變檢查法」判斷一個物體可不可以當作\kw{剛體}{rigid body}；
+  \item 用\kw{角位移}{angular displacement}、\kw{角速度}{angular velocity}、\kw{角加速度}{angular acceleration}描述轉動，
+        並用 $v = r\omega$、$a_t = r\alpha$ 把「轉得多快」翻譯成「走得多快」；
+  \item 用「翻譯法」把直線運動的四條等加速公式，改寫成等角加速度轉動的四條公式；
+  \item 計算\kw{轉動動能}{rotational kinetic energy} $K = \frac{1}{2}I\omega^2$，並理解\kw{轉動慣量}{moment of inertia} $I$ 為什麼取決於「質量離軸多遠」；
+  \item 查表和用\kw{平行軸定理}{parallel-axis theorem}求常見物體的轉動慣量；
+  \item 用「力臂判斷法」計算\kw{力矩}{torque}，並用右手定則判斷力矩的方向；
+  \item 用轉動的牛頓第二定律 $\tau_{\text{合}} = I\alpha$ 解題，包括滑輪有質量的阿特伍德機；
+  \item 計算轉動中的功 $W = \tau\Delta\theta$ 與功率 $P = \tau\omega$，看懂汽車規格表上的「扭力」和「馬力」；
+  \item 解釋\kw{滾動}{rolling}：為什麼車輪與地面的接觸點瞬間靜止、車輪頂點以 $2v$ 前進，以及斜面滾動比賽的勝負；
+  \item 用「合力為零、合力矩為零」兩個條件解決梯子、蹺蹺板、手臂等\kw{靜力平衡}{static equilibrium}問題。
+\end{enumerate}
+本章只用到代數和三角函數。兩處用到「很多小段加起來」的地方（求棒和圓盤的轉動慣量），
+我們會用代數公式和數值表格處理，積分版本標為（選讀）。
+\end{keyidea}
+
+\begin{keyidea}[本章的故事線]
+到目前為止，我們幾乎一直把物體當作\textbf{一個點}（第 1 章的質點）。
+但車輪、風扇、門、地球、扳手……都有大小，而且會\textbf{轉}。
+第 1 章說過：當轉動重要時，質點模型就不夠用了，要「升級」為剛體。
+本章的主線只有一句話：\textbf{轉動的物理，是直線運動物理的「翻譯版」。}
+位置 $x$ 翻譯成角度 $\theta$，速度 $v$ 翻譯成角速度 $\omega$，質量 $m$ 翻譯成轉動慣量 $I$，力 $F$ 翻譯成力矩 $\tau$……
+每學一個新概念，我們都先問：「它在直線運動中的對應物是什麼？」
+最後，我們把平移和轉動\textbf{合起來}，解釋滾動的車輪；再把「不平移、也不轉動」的條件寫下來，解決平衡問題。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.2cm, align=center, font=\small, minimum height=1.35cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) at (0,0) {\S8.1 剛體與角量\\\textbf{怎樣描述轉動}};
+  \node[sec] (s2) at (6.0,0) {\S8.2 等角加速度\\\textbf{轉動的運動學}};
+  \node[sec] (s3) at (12.0,0) {\S8.3 轉動慣量\\\textbf{轉動的「質量」}};
+  \node[sec] (s4) at (12.0,-3.4) {\S8.4 力矩\\\textbf{轉動的「力」}};
+  \node[sec] (s5) at (6.0,-3.4) {\S8.5 $\tau_{\text{合}} = I\alpha$\\\textbf{轉動的牛頓定律}};
+  \node[sec] (s6) at (0,-3.4) {\S8.6 功與功率\\\textbf{扭力與馬力}};
+  \node[sec] (s7) at (0,-6.8) {\S8.7 滾動\\\textbf{平移＋轉動}};
+  \node[sec, draw=qmred, fill=qmred!6] (s8) at (6.0,-6.8) {\S8.8 剛體的平衡\\\textbf{不動的條件}};
+  \draw (s1) -- node[above, q] {角加速度固定時，\\轉了多少圈？} (s2);
+  \draw (s2) -- node[above, q] {轉動的物體\\有多少能量？} (s3);
+  \draw (s3) -- node[left, q] {什麼令物體\\開始轉動？} (s4);
+  \draw (s4) -- node[above, q] {力矩與角加速度\\有什麼關係？} (s5);
+  \draw (s5) -- node[above, q] {力矩做了\\多少功？} (s6);
+  \draw (s6) -- node[right, q] {車輪一邊轉\\一邊前進呢？} (s7);
+  \draw (s7) -- node[above, q] {既不平移\\也不轉動？} (s8);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:c8-map}
+\end{figure}
+
+% ------------------------------------------------------------
+\clearpage
+\section{剛體與角量：怎樣描述轉動？}
+\label{sec:c8-angular}
+% ------------------------------------------------------------
+
+\begin{bridge}
+第 1--7 章，我們把汽車、足球、行星都當作一個點，用位置 $x$、速度 $v$、加速度 $a$ 描述它們。
+第 7 章更進一步，把一群質點看成一個系統，找到了代表整體的\textbf{質心}。
+但一把轉動中的風扇，質心根本沒有移動，扇葉卻在高速轉動——用 $x$、$v$、$a$ 完全描述不了「轉動」。
+這一節建立描述轉動的新語言：剛體、角位移、角速度和角加速度。
+\end{bridge}
+
+\subsection{動機：風扇葉片上的三隻螞蟻}
+
+想像一把座檯風扇，扇葉上停了三隻螞蟻：甲在靠近中心的地方（離軸 \SI{5}{cm}），
+乙在扇葉中間（離軸 \SI{10}{cm}），丙在扇葉末端（離軸 \SI{15}{cm}）。
+開動風扇之後，三隻螞蟻都在繞圈，但它們的「速度」完全不同：
+丙每轉一圈要走的圓周是甲的三倍長，所以丙的速率是甲的三倍。
+
+如果要描述「風扇轉得有多快」，我們該報告哪一隻螞蟻的速率？
+報告任何一隻都不公平。但有一樣東西是三隻螞蟻\textbf{共同}的：
+\textbf{在同一段時間內，它們轉過的角度完全一樣。}甲轉了半圈，乙和丙也剛好轉了半圈。
+所以描述轉動最自然的方法，是報告\textbf{角度}怎樣改變，而不是距離怎樣改變。
+
+這個觀察能成立，有一個前提：扇葉在轉動時\textbf{不會變形}。如果扇葉是一塊軟泥，
+外圈可能被甩得落後於內圈，三隻螞蟻轉過的角度就不再一樣。這就引出本章第一個概念：剛體。
+
+\subsection{剛體}
+
+\begin{definition}[剛體]
+\kw{剛體}{rigid body}是一個理想化的物體：無論它怎樣運動、受什麼力，
+它內部\textbf{任意兩點之間的距離永遠不變}。換句話說，剛體可以移動、可以轉動，但\textbf{不會變形}。
+\end{definition}
+
+和第 1 章的質點一樣，剛體是一個\kw{物理模型}{physical model}。真實世界中沒有絕對的剛體——
+鋼樑受力也會彎曲一點點，只是彎得太少，量不出來而已。
+質點模型忽略了物體的大小；剛體模型\textbf{保留}大小和形狀，但忽略形變。
+它比質點「高一級」，正好用來處理轉動。
+
+\subsection{判斷方法：距離不變檢查法}
+
+\begin{keyidea}[距離不變檢查法]
+面對一個物體和一個問題，做以下兩步檢查：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{任選兩點，看距離：}在物體上隨便選兩點（例如一端和另一端），
+        問：在問題所涉及的運動過程中，這兩點之間的距離會不會明顯改變？
+  \item[\ding{173}] \textbf{形變重要嗎？}即使有一點形變，這個形變會不會影響我們想知道的答案？
+\end{enumerate}
+兩點距離基本不變，\textbf{或}形變不影響答案 $\Rightarrow$ 可以當作剛體。
+距離明顯改變，\textbf{而且}形變正是問題的一部分 $\Rightarrow$ 不可以。
+\end{keyidea}
+
+下面用三個由淺入深的例子套用這個方法（圖~\ref{fig:c8-rigid-test}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=5.6cm},
+  lab/.style={align=flush center, anchor=north, text width=4.6cm}]
+  % ---- 例一：扳手 ----
+  \node[panel] at (2.45,0.2) {};
+  \draw[qmgray!80!black, fill=qmgray!30, rounded corners=2pt] (0.7,1.9) -- (3.9,2.3) -- (3.9,2.5) -- (0.7,2.1) -- cycle;
+  \draw[qmgray!80!black, fill=qmgray!30] (0.7,2.0) circle (0.3);
+  \fill[white] (0.62,2.0) circle (0.13);
+  \fill[qmred] (0.95,2.05) circle (0.06);
+  \fill[qmred] (3.7,2.39) circle (0.06);
+  \draw[<->, qmred] (0.95,2.5) -- (3.7,2.8);
+  \node[font=\scriptsize, qmred, anchor=north] at (2.4,1.95) {距離不變};
+  \node[lab] at (2.45,0.9) {\textbf{例一：鋼製扳手}\\[2pt]
+    \ding{172} 兩點距離幾乎不變\\
+    \ding{173} 微小彎曲不影響答案\\[2pt]
+    $\Rightarrow$ \textcolor{qmgreen}{\textbf{可以當作剛體}}};
+  % ---- 例二：單車輪 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,0.2) {};
+  \draw[qmblue, very thick] (2.45,2.15) circle (0.85);
+  \draw[qmblue!60, thick] (2.45,2.15) circle (0.75);
+  \foreach \a in {0,30,...,330} \draw[qmgray] (2.45,2.15) -- ++(\a:0.75);
+  \fill[qmblue] (2.45,2.15) circle (0.07);
+  \draw[qmgray, thick] (1.1,1.3) -- (3.8,1.3);
+  \node[lab] at (2.45,0.9) {\textbf{例二：單車車輪}\\[2pt]
+    \ding{172} 輪胎貼地處略扁\\
+    \ding{173} 計算轉速時可忽略\\[2pt]
+    $\Rightarrow$ \textcolor{qmgreen}{\textbf{近似當作剛體}}};
+  \end{scope}
+  % ---- 例三：麵團 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,0.2) {};
+  \draw[qmorange!80!black, fill=qmorange!20] (1.3,2.2) .. controls (1.2,2.9) and (2.2,3.0) .. (2.5,2.6)
+     .. controls (3.1,2.9) and (3.9,2.4) .. (3.6,1.9) .. controls (3.3,1.4) and (1.5,1.4) .. (1.3,2.2);
+  \fill[qmred] (1.5,2.2) circle (0.06);
+  \fill[qmred] (3.4,2.1) circle (0.06);
+  \draw[<->, qmred, dashed] (1.5,2.2) -- (3.4,2.1);
+  \node[font=\scriptsize, qmred, anchor=north] at (2.45,1.65) {距離隨時改變};
+  \node[lab] at (2.45,0.9) {\textbf{例三：拋薄餅的麵團}\\[2pt]
+    \ding{172} 兩點距離明顯改變\\
+    \ding{173} 麵團被甩大是重點\\[2pt]
+    $\Rightarrow$ \textcolor{qmred}{\textbf{不可以當作剛體}}};
+  \end{scope}
+\end{tikzpicture}
+\caption{用「距離不變檢查法」判斷能否把物體當作剛體。例一的兩點距離基本不變；
+例二的輪胎有少許形變，但不影響「轉得多快」的答案；例三的形變正是問題本身。}
+\label{fig:c8-rigid-test}
+\end{figure}
+
+\paragraph{例一：鋼製扳手。}
+\ding{172} 在扳手的兩端各選一點，相距約 \SI{25}{cm}。用力扭螺絲時，鋼扳手會彎曲，但彎曲量通常少於 \SI{0.1}{mm}，
+兩點距離的改變少於萬分之四。\ding{173} 問題問的是「要用多大的力才扭得動螺絲」，這麼小的彎曲不影響答案。
+$\Rightarrow$ \textbf{可以}當作剛體。
+
+\paragraph{例二：單車車輪。}
+\ding{172} 輪框和輻條都很硬，但充氣輪胎在貼地的地方會被壓扁幾毫米。
+\ding{173} 如果問題是「車輪每秒轉幾圈」或「車輪有多少轉動動能」，這幾毫米的形變影響極小；
+但如果問題是「為什麼氣不足的輪胎較難踩」，輪胎的形變就是答案的關鍵（輪胎反覆壓扁、回彈會消耗能量）。
+$\Rightarrow$ 前一類問題\textbf{可以近似}當作剛體，後一類不可以。
+
+\paragraph{例三：拋薄餅的麵團。}
+\ding{172} 師傅把麵團拋起旋轉，麵團越轉越大，任意兩點的距離都在增加。
+\ding{173} 「麵團被甩大」正是拋麵團的目的。$\Rightarrow$ \textbf{不可以}當作剛體。
+
+這三個例子與第 1 章的「兩個問題檢查法」十分相似：能否當作剛體，同樣取決於\textbf{問題}，而不只取決於物體。
+
+\conceptcard{剛體}{rigid body}
+{一個有大小、有形狀，但\textbf{不會變形}的理想化物體：它內部任意兩點的距離永遠不變。
+ 剛體可以平移、可以轉動，所以它比質點多了「轉動」這個自由度。}
+{扳手、門、風扇葉、車輪、陀螺、地球（計算自轉時）、硬幣、摩天輪。
+ 不是剛體的例子：彈簧、橡皮筋、麵團、水、跳彈床的人。}
+{機械工程設計齒輪、曲軸、渦輪；機械臂計算每節手臂的轉動；
+ 太空船的姿態控制（把太空船當作剛體，計算怎樣令它轉向）；
+ 電腦遊戲和動畫的「剛體物理引擎」，令木箱、石頭倒下時看起來真實。}
+{\textbf{一張用膠水黏死的積木模型}。你可以拿起它、轉它、拋它，
+ 但每一粒積木與其他積木的相對位置永遠不變。相反，一堆散開的積木（或一袋豆）就不是剛體。}
+
+\subsection{轉動的描述：只需要一個角度}
+
+一個剛體若繞一條固定的\kw{轉軸}{axis of rotation}轉動（例如門繞門鉸、風扇繞馬達軸），
+它的\textbf{每一點都沿一個圓繞軸轉}，圓心在軸上。
+因為剛體不會變形，只要知道\textbf{任何一條由軸垂直伸出的參考線}轉了多少角度，
+就知道整個剛體上每一點轉了多少——所有點都轉了\textbf{同一個角度}。
+
+所以，描述「繞固定軸轉動的剛體」只需要一個數字：\kw{角位置}{angular position} $\theta$，
+即參考線與一條固定方向（通常是正 $x$ 軸）之間的角度。
+這和第 2 章「直線上的物體只需要一個數字 $x$」完全平行。
+
+\begin{mathnote}[數學小提醒：弧度——量角度的「自然單位」]
+日常我們用\textbf{度}（$^\circ$）量角度，一圈是 $360^\circ$。物理學更常用\kw{弧度}{radian}（符號 rad），
+第 3 章講圓周運動時已經用過（詳見冊 A 第 2 章）。它的定義是：
+\[
+  \theta\ (\text{以弧度計}) = \frac{s}{r},
+\]
+其中 $s$ 是這個角所對的\textbf{圓弧長度}，$r$ 是圓的半徑。換句話說：
+\textbf{弧度 $=$ 弧長是半徑的多少倍。}
+\begin{itemize}
+  \item 一整圈的弧長是周長 $2\pi r$，所以一整圈 $= \frac{2\pi r}{r} = 2\pi$ 弧度，即 $360^\circ = 2\pi\ \mathrm{rad}$。
+  \item 半圈 $= \pi\ \mathrm{rad} = 180^\circ$；直角 $= \frac{\pi}{2}\ \mathrm{rad} = 90^\circ$；
+        $1\ \mathrm{rad} = \frac{180^\circ}{\pi} \approx 57.3^\circ$。
+  \item 弧度是「長度除以長度」，其實\textbf{沒有量綱}。寫 rad 只是提醒讀者「這是角度」，
+        在計算中它可以隨時出現或消失（例如 $\si{\radian\per\second} \times \si{m}$ 可以直接寫成 \si{\metre\per\second}）。
+\end{itemize}
+為什麼要用弧度？因為用弧度時，弧長公式變得最簡單：$s = r\theta$，前面沒有任何多餘的係數。
+用度的話就要寫成 $s = \frac{\pi}{180} r\theta$，非常麻煩。本章\textbf{所有}公式中的角度，都必須用弧度。
+\end{mathnote}
+
+\subsection{角位移、角速度、角加速度}
+
+有了角位置 $\theta$，我們就可以像第 1、2 章由 $x$ 出發定義 $\Delta x$、$v$、$a$ 一樣，
+由 $\theta$ 出發定義三個「角量」。
+
+\begin{definition}[角位移、角速度、角加速度]
+設一個繞固定軸轉動的剛體，在時刻 $t_1$ 的角位置是 $\theta_1$、角速度是 $\omega_1$，在時刻 $t_2$ 的角位置是 $\theta_2$、角速度是 $\omega_2$。
+\begin{itemize}
+  \item \kw{角位移}{angular displacement}：$\Delta\theta = \theta_2 - \theta_1$。
+  \item \kw{平均角速度}{average angular velocity}：$\bar{\omega} = \frac{\Delta\theta}{\Delta t}$；
+        當 $\Delta t$ 取得非常短時，得到\kw{瞬時角速度}{instantaneous angular velocity} $\omega$（和第 2 章「瞬時速度」完全同一個想法）。
+  \item \kw{平均角加速度}{average angular acceleration}：$\bar{\alpha} = \frac{\Delta\omega}{\Delta t}$；
+        $\Delta t$ 非常短時，得到瞬時角加速度 $\alpha$。
+\end{itemize}
+\end{definition}
+
+把它們寫成公式：
+\begin{equation}
+  \Delta\theta = \theta_2 - \theta_1, \qquad
+  \omega = \frac{\Delta\theta}{\Delta t}, \qquad
+  \alpha = \frac{\Delta\omega}{\Delta t}.
+  \label{eq:c8-angdefs}
+\end{equation}
+\begin{symlist}
+  \theta_1,\ \theta_2 & 初、末角位置，單位：弧度（rad） \\
+  \Delta\theta & 角位移（末減初），單位：rad；逆時針轉為正，順時針轉為負 \\
+  \Delta t & 經過的時間間隔，單位：s \\
+  \omega & 角速度（希臘字母 omega 的小寫），每秒轉過多少弧度，單位：\si{\radian\per\second} \\
+  \Delta\omega & 角速度的改變量 $\omega_2 - \omega_1$，單位：\si{\radian\per\second} \\
+  \alpha & 角加速度（希臘字母 alpha），每秒角速度改變多少，單位：\si{\radian\per\second\squared}
+\end{symlist}
+（在這裡，$\omega$ 和 $\alpha$ 用「$\Delta t$ 很短時的比值」理解就足夠。用導數寫出來，就是 $\omega = \dv{\theta}{t}$、$\alpha = \dv{\omega}{t}$，
+這只是「斜率」的另一種寫法，見冊 A 第 4 章；本章不需要用到導數。）
+
+\paragraph{正負號的約定。}
+和第 1 章選定「向東為正」一樣，轉動也要選定正方向。本書約定：
+\textbf{由上方（或由讀者方向）看，逆時針轉動為正，順時針為負}——這正是第 1 章「角度 $\theta$ 由正 $x$ 軸逆時針量」的延伸。
+所以一個順時針轉動的風扇，$\omega$ 是負數。
+$\alpha$ 的正負號規則和第 2 章 $a$ 的規則一樣：
+\textbf{$\omega$ 與 $\alpha$ 同號 $\Rightarrow$ 越轉越快；$\omega$ 與 $\alpha$ 異號 $\Rightarrow$ 越轉越慢。}
+
+\paragraph{日常單位：每分鐘轉數與週期。}
+工程上常用「每分鐘轉多少圈」表示轉速，英文縮寫 rpm（revolutions per minute）。換算時記住兩件事：
+一圈 $= 2\pi$ 弧度，一分鐘 $= \SI{60}{s}$。所以
+\begin{equation}
+  \omega = \frac{2\pi \times (\text{每分鐘轉數})}{\SI{60}{s}}, \qquad
+  \omega = \frac{2\pi}{T} = 2\pi f .
+  \label{eq:c8-rpm}
+\end{equation}
+\begin{symlist}
+  \text{每分鐘轉數} & 每分鐘轉多少圈（rpm），純數字 \\
+  2\pi & 一圈的弧度數 \\
+  T & 週期：轉一圈所需的時間，單位：s（注意：這裡的 $T$ 是週期，不是張力） \\
+  f & 頻率：每秒轉多少圈，$f = \frac{1}{T}$，單位：\si{\per\second}（也寫作 Hz） \\
+  \omega & 角速度，單位：\si{\radian\per\second}
+\end{symlist}
+這與第 3 章均速圓周運動中的 $\omega = \frac{2\pi}{T}$ 完全一致；現在只是把它由「一個質點」推廣到「整個剛體」。
+
+\subsection{判斷方法：「角量共用、線量看半徑」}
+
+回到三隻螞蟻。它們共用同一個 $\theta$、$\omega$、$\alpha$，但速率不同。
+那麼一隻螞蟻的速率由什麼決定？由弧長公式 $s = r\theta$ 出發：
+在時間 $\Delta t$ 內，剛體轉了 $\Delta\theta$，離軸 $r$ 的一點沿圓弧走了 $s = r\Delta\theta$。
+這一點的速率是
+\[
+  v = \frac{s}{\Delta t} = \frac{r\Delta\theta}{\Delta t} = r\,\frac{\Delta\theta}{\Delta t} = r\omega .
+\]
+（第三步把固定不變的 $r$ 抽出來；第四步用了 $\omega$ 的定義。）
+同樣道理，如果角速度在 $\Delta t$ 內改變了 $\Delta\omega$，速率就改變了 $\Delta v = r\Delta\omega$，
+所以沿圓周切線方向的加速度是 $a_t = \frac{\Delta v}{\Delta t} = r\alpha$。
+再加上第 3 章學過的向心加速度 $a_c = \frac{v^2}{r} = r\omega^2$，我們得到：
+\begin{equation}
+  v = r\omega, \qquad a_t = r\alpha, \qquad a_c = \frac{v^2}{r} = r\omega^2 .
+  \label{eq:c8-linang}
+\end{equation}
+\begin{symlist}
+  r & 該點到轉軸的\textbf{垂直}距離，單位：m \\
+  v & 該點的速率（沿圓周切線方向），單位：\si{\metre\per\second} \\
+  a_t & \kw{切向加速度}{tangential acceleration}：沿切線方向，令該點的速率改變，單位：\si{\metre\per\second\squared} \\
+  a_c & \kw{向心加速度}{centripetal acceleration}：指向圓心，令速度的方向改變（第 3 章），單位：\si{\metre\per\second\squared} \\
+  \omega,\ \alpha & 剛體的角速度（\si{\radian\per\second}）與角加速度（\si{\radian\per\second\squared}），\textbf{必須用弧度}
+\end{symlist}
+
+\begin{keyidea}[「角量共用、線量看半徑」判斷法]
+面對一個轉動的剛體上的某一點，問：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{我要的是角量還是線量？}
+        角量（$\theta$、$\omega$、$\alpha$）是\textbf{整個剛體共用}的，與點的位置無關；
+        線量（$s$、$v$、$a_t$、$a_c$）\textbf{每一點都不同}。
+  \item[\ding{173}] \textbf{如果是線量，量一量這一點離軸多遠（$r$），再乘上去：}
+        $s = r\theta$、$v = r\omega$、$a_t = r\alpha$；向心加速度則是 $r\omega^2$。
+\end{enumerate}
+一句話：\textbf{角量問整體，線量問半徑。}
+\end{keyidea}
+
+下面用三個例子套用這個方法（圖~\ref{fig:c8-linang}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=5.3cm},
+  lab/.style={align=flush center, anchor=north, text width=4.6cm, font=\footnotesize}]
+  % ---- 例一：風扇三螞蟻 ----
+  \node[panel] at (2.45,1.5) {};
+  \begin{scope}[shift={(1.2,2.3)}]
+    \fill[qmgray!25] (0,0) -- (8:2.5) arc (8:-8:2.5) -- cycle;
+    \fill[qmblue] (0,0) circle (0.08);
+    \foreach \r/\n in {0.8/甲,1.6/乙,2.4/丙} {
+      \fill[qmred] (\r,0) circle (0.06);
+      \node[font=\scriptsize, below] at (\r,-0.25) {\n};
+    }
+    \draw[->, qmorange, thick] (0.8,0) -- ++(0,0.35);
+    \draw[->, qmorange, thick] (1.6,0) -- ++(0,0.7);
+    \draw[->, qmorange, thick] (2.4,0) -- ++(0,1.05);
+    \draw[->, qmteal, thick] (0.45,0) arc (0:60:0.45);
+    \node[qmteal, font=\scriptsize] at (0.2,0.62) {$\omega$};
+  \end{scope}
+  \node[lab] at (2.45,1.25) {\textbf{例一：風扇上的三隻螞蟻}\\[2pt]
+    $\omega$ 相同；$r = 5, 10, \SI{15}{cm}$\\
+    $v = r\omega$：速率之比 $1 : 2 : 3$};
+  % ---- 例二：地球自轉 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,1.5) {};
+  \begin{scope}[shift={(2.45,2.55)}]
+    \draw[qmblue, thick, fill=qmblue!8] (0,0) circle (1.0);
+    \draw[qmgray, dashed] (0,-1.3) -- (0,1.3);
+    \draw[qmgray] (-1.0,0) -- (1.0,0);
+    \draw[qmgray] (-0.707,0.707) -- (0.707,0.707);
+    \fill[qmred] (1.0,0) circle (0.06);
+    \fill[qmred] (0.707,0.707) circle (0.06);
+    \fill[qmred] (0,1.0) circle (0.06);
+    \node[font=\scriptsize, right] at (1.0,0) {赤道};
+    \node[font=\scriptsize, right] at (0.72,0.78) {$45^\circ$};
+    \node[font=\scriptsize, left] at (-0.06,1.12) {北極};
+  \end{scope}
+  \node[lab] at (2.45,1.25) {\textbf{例二：地球自轉}\\[2pt]
+    各地 $\omega$ 相同\\
+    $r$ 由赤道向兩極減少\\
+    赤道 \SI{465}{\metre\per\second}，北極 0};
+  \end{scope}
+  % ---- 例三：開動中的洗衣機 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,1.5) {};
+  \begin{scope}[shift={(2.45,2.45)}]
+    \draw[qmgray, thick] (0,0) circle (1.0);
+    \fill[qmblue] (0,0) circle (0.06);
+    \fill[qmred] (0,1.0) circle (0.07);
+    \draw[->, qmorange, very thick] (0,1.0) -- (-0.9,1.0) node[above, font=\scriptsize] {$a_t$};
+    \draw[->, qmpurple, very thick] (0,1.0) -- (0,0.3);
+    \node[qmpurple, font=\scriptsize, right] at (0.02,0.5) {$a_c$};
+  \end{scope}
+  \node[lab] at (2.45,1.25) {\textbf{例三：加速中的洗衣機}\\[2pt]
+    $a_t = r\alpha$：令轉速增加\\
+    $a_c = r\omega^2$：令方向改變\\
+    兩者互相垂直};
+  \end{scope}
+\end{tikzpicture}
+\caption{「角量共用、線量看半徑」的三個例子。例一：同一扇葉上各點 $\omega$ 相同，速率與 $r$ 成正比（橙色箭頭長度）；
+例二：地球上各地 $\omega$ 相同，但離地軸的距離不同；例三：轉速增加時，一點同時有切向加速度 $a_t$（橙）和向心加速度 $a_c$（紫）。}
+\label{fig:c8-linang}
+\end{figure}
+
+\paragraph{例一：風扇上的三隻螞蟻。}
+設風扇以每分鐘 \num{1200} 轉運轉。\ding{172} 角速度是共用的：由式~\eqref{eq:c8-rpm}，
+\[
+  \omega = \frac{2\pi \times 1200}{\SI{60}{s}} \approx \SI{125.7}{\radian\per\second}.
+\]
+\ding{173} 三隻螞蟻離軸 $r = \SI{0.05}{m}$、\SI{0.10}{m}、\SI{0.15}{m}，由 $v = r\omega$：
+\[
+  v_{\text{甲}} \approx \SI{6.3}{\metre\per\second},\quad v_{\text{乙}} \approx \SI{12.6}{\metre\per\second},\quad v_{\text{丙}} \approx \SI{18.8}{\metre\per\second}.
+\]
+扇葉末端的速率接近每小時 \SI{68}{km}——比市區限速還快。這就是為什麼風扇一定要有網罩。
+
+\paragraph{例二：地球自轉。}
+地球每 \SI{86164}{s} 相對恆星自轉一圈，\ding{172} 所以地球上每一點的角速度都是
+\[
+  \omega = \frac{2\pi}{\SI{86164}{s}} \approx \SI{7.29e-5}{\radian\per\second}.
+\]
+\ding{173} 在赤道，$r$ 是地球半徑 \SI{6.37e6}{m}，$v = r\omega \approx \SI{465}{\metre\per\second}$
+（與第 1 章習題 1.3 用「周長除以時間」算出的結果完全一致）；在北緯 $45^\circ$，
+到地軸的距離是 $R\cos 45^\circ \approx \SI{4.50e6}{m}$，$v \approx \SI{328}{\metre\per\second}$；在北極，$r = 0$，$v = 0$。
+所有地方「一天轉一圈」，但走的距離大不相同。
+
+\paragraph{例三：開動中的洗衣機。}
+洗衣機滾筒由靜止加速時，筒壁上一粒鈕扣\textbf{同時}有兩個加速度：
+$a_t = r\alpha$ 沿切線，令它越走越快；$a_c = r\omega^2$ 指向圓心，令它轉彎。
+開始時 $\omega$ 很小，$a_c$ 幾乎是零；轉速越高，$a_c$ 增長得越快（與 $\omega^2$ 成正比），很快就遠大於 $a_t$。
+這與第 3 章「非均速圓周運動」中的切向與法向加速度完全一致。
+
+\paragraph{連回前面的結果。}
+式~\eqref{eq:c8-linang} 的 $v = r\omega$ 和 $a_c = r\omega^2$，第 3 章在「一個質點做圓周運動」時已經見過。
+本節的新意是：對於剛體，\textbf{所有點共用同一個 $\omega$}，所以一個 $\omega$ 就能一次過告訴我們每一點的速率。
+
+\paragraph{生活類比。}
+想像運動會上一隊人手牽手排成一條直線，以最內側的人為中心「轉圈」（像一條旋轉的橫額）。
+全隊\textbf{同時}轉完一圈（角量共用），但最外面的人要拼命跑，最裡面的人幾乎原地踏步（線量看半徑）。
+隊伍越長，外面的人跑得越辛苦——這就是 $v = r\omega$。
+
+\subsection{角速度也有方向}
+
+第 1 章說過，向量是「有大小、有方向、而且首尾相接相加」的量。角速度也有方向嗎？
+對於繞固定軸的轉動，只要說「逆時針」或「順時針」就夠了，用正負號即可。
+但在三維空間中，轉軸本身可以指向任何方向，所以物理學家規定：
+\textbf{角速度向量 $\vec{\omega}$ 沿轉軸方向}，指向由\kw{右手定則}{right-hand rule}決定——
+右手四指沿轉動方向彎曲，拇指所指就是 $\vec{\omega}$ 的方向（圖~\ref{fig:c8-omega-dir}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 左：逆時針（由上看）
+  \begin{scope}
+    \draw[qmblue, thick, fill=qmblue!8] (0,0) ellipse (1.6 and 0.5);
+    \draw[->, qmteal, very thick] (1.2,-0.33) arc (-30:60:1.4 and 0.45);
+    \draw[->, qmred, very thick] (0,0) -- (0,2.0) node[above] {$\vec{\omega}$ 向上};
+    \node[font=\scriptsize, align=center] at (0,-1.1) {由上看：逆時針轉\\① 四指沿轉動方向彎，拇指向上};
+  \end{scope}
+  % 右：順時針
+  \begin{scope}[xshift=6.5cm]
+    \draw[qmblue, thick, fill=qmblue!8] (0,0) ellipse (1.6 and 0.5);
+    \draw[<-, qmteal, very thick] (1.2,-0.33) arc (-30:60:1.4 and 0.45);
+    \draw[->, qmred, very thick] (0,0) -- (0,-1.3);
+    \node[qmred, right] at (0.05,-1.3) {$\vec{\omega}$ 向下};
+    \node[font=\scriptsize, align=center] at (0,1.3) {由上看：順時針轉\\② 拇指向下};
+  \end{scope}
+\end{tikzpicture}
+\caption{角速度的方向。① 由上方看逆時針轉動的圓盤，右手四指沿轉動方向彎曲，拇指向上，$\vec{\omega}$ 就向上；
+② 順時針轉動時，$\vec{\omega}$ 向下。$\vec{\omega}$ 的方向永遠沿轉軸，不在轉動平面上。}
+\label{fig:c8-omega-dir}
+\end{figure}
+
+這個規定初看有點奇怪：盤上沒有任何一點向上移動，為什麼角速度「向上」？
+原因是：在轉動平面內，每一點的速度方向都不同，找不到一個「共同的方向」；
+唯一一個所有點都同意的方向，就是\textbf{轉軸}。這個約定在第 9 章講角動量、陀螺和進動時會變得非常重要。
+本章大部分問題只涉及固定軸，用正負號（逆時針為正）就足夠。
+
+\subsection{平移與轉動的對照（第一部分）}
+
+我們已經可以寫出「直線運動 $\leftrightarrow$ 轉動」翻譯字典的前半部。
+表中每一行左右兩邊，定義的\textbf{方式}完全相同，只是把「距離」換成「角度」。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\centering\arraybackslash}p{3.1cm} >{\centering\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+物理量 & 直線運動 & 繞固定軸轉動 & 連繫（半徑 $r$ 處一點） \\
+\midrule
+位置 & $x$（m） & $\theta$（rad） & $s = r\theta$ \\
+位移 & $\Delta x = x_2 - x_1$ & $\Delta\theta = \theta_2 - \theta_1$ & 弧長 $= r\Delta\theta$ \\
+速度 & $v = \frac{\Delta x}{\Delta t}$ & $\omega = \frac{\Delta\theta}{\Delta t}$ & $v = r\omega$ \\
+加速度 & $a = \frac{\Delta v}{\Delta t}$ & $\alpha = \frac{\Delta\omega}{\Delta t}$ & $a_t = r\alpha$ \\
+正方向 & 自選（例如向東） & 逆時針為正 & ─ \\
+\bottomrule
+\end{tabular}
+\end{center}
+之後每一節都會在這張表加上新的一行；完整的表在 \S\ref{sec:c8-work}。
+
+\conceptcard{角速度}{angular velocity}
+{剛體每秒轉過多少弧度：$\omega = \frac{\Delta\theta}{\Delta t}$，單位 \si{\radian\per\second}。
+ 它是整個剛體\textbf{共用}的量，描述「轉得多快」。方向沿轉軸，由右手定則決定；固定軸問題中用正負號表示逆時針或順時針。}
+{地球自轉：\SI{7.29e-5}{\radian\per\second}；時鐘的分針：每小時一圈，約 \SI{1.75e-3}{\radian\per\second}；
+ 座檯風扇：約 \SI{126}{\radian\per\second}；電腦硬碟（每分鐘 \num{7200} 轉）：約 \SI{754}{\radian\per\second}；
+ 牙科鑽（每分鐘約 \num{400000} 轉）：約 \SI{4.2e4}{\radian\per\second}。}
+{汽車儀錶板的轉速錶顯示引擎的角速度；風力發電機要控制葉片的角速度，令葉尖速度不超過約 \SI{80}{\metre\per\second}，以免噪音和損壞；
+ 硬碟的讀寫速度取決於碟片的角速度；洗衣機說明書上的「脫水轉速 1200」也是角速度。}
+{\textbf{時鐘上的指針}。時針、分針、秒針各有一個角速度，與指針的長短無關：
+ 一支長秒針和一支短秒針，都是每分鐘轉一圈。長的只是針尖走得快一些（線量看半徑）。}
+
+\conceptcard{角加速度}{angular acceleration}
+{角速度每秒改變多少：$\alpha = \frac{\Delta\omega}{\Delta t}$，單位 \si{\radian\per\second\squared}。
+ $\alpha$ 與 $\omega$ 同號時越轉越快，異號時越轉越慢。}
+{洗衣機開始脫水時，滾筒在約 \SI{10}{s} 內由靜止加速到每分鐘 \num{1200} 轉，$\alpha \approx \SI{12.6}{\radian\per\second\squared}$；
+ 關掉風扇後，扇葉慢慢停下，$\alpha$ 是負的（若 $\omega$ 取正）。}
+{汽車循跡控制系統比較各個車輪的角加速度，若某個車輪突然加速得太快，就判斷它在打滑；
+ 硬碟開機時要控制碟片的角加速度，太快會損壞馬達。}
+{\textbf{單車踩得越來越快}：你每秒多踩快一點，車輪的轉速就每秒增加一點，這「每秒增加多少」就是角加速度。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「外圈比內圈轉得快」]
+\textbf{要分清楚「轉得快」是指什麼。}外圈的\textbf{速率}（$v$）的確較大，但外圈和內圈的\textbf{角速度}（$\omega$）完全一樣——
+它們同時轉完一圈。日常說「轉得快」，通常是指角速度（例如「每分鐘轉幾圈」），這時內外圈一樣快。
+混淆 $v$ 和 $\omega$ 是本章最常見的錯誤。
+\end{think}
+
+\begin{think}[常見誤解二：「$v = r\omega$ 裡面的角速度可以用度每秒」]
+\textbf{不可以。}$v = r\omega$ 是由 $s = r\theta$ 推出來的，而 $s = r\theta$ 只在 $\theta$ 用弧度時成立。
+如果把 \SI{360}{\degree} 每秒代入，會得到 $v = 360r$ 每秒，比正確答案 $2\pi r \approx 6.28r$ 每秒大了約 57 倍。
+凡是角量與線量互相換算的公式，角度一律用弧度。
+\end{think}
+
+\begin{think}[常見誤解三：「轉動的物體沒有加速度，因為轉速不變」]
+\textbf{錯。}即使 $\omega$ 不變（$\alpha = 0$），剛體上每一點的速度\textbf{方向}都在不斷改變，
+所以每一點都有向心加速度 $a_c = r\omega^2$。「角加速度為零」不等於「每一點加速度為零」。
+這個加速度往往大得驚人：例題~8.1 中洗衣機筒壁的向心加速度是 $g$ 的四百倍。
+\end{think}
+
+\begin{physmeaning}[物理意義：為什麼要發明「角量」？]
+\textbf{1. 一個數字描述無限多個點。}
+剛體由無限多個點組成，每一點的速度都不同。但因為剛體不變形，所有點共用一個 $\omega$。
+角量把「無限多個速度」壓縮成「一個角速度」，這和第 1 章質點模型「把 $10^{28}$ 個原子變成一個點」是同樣的智慧。
+
+\textbf{2. 角量令轉動與直線運動用同一套數學。}
+由於 $\theta$、$\omega$、$\alpha$ 的定義方式與 $x$、$v$、$a$ 完全相同，
+第 2 章學過的一切（圖像、公式、斜率、面積）都可以原封不動地搬過來。下一節就會做這件事。
+
+\textbf{3. 角量與線量的橋樑是半徑。}
+$v = r\omega$ 告訴我們：同一個轉動，離軸越遠的地方走得越快。
+這是很多工程設計的核心：單車大齒盤、長柄鐵錘、高爾夫球桿都在「利用半徑」把轉動變成高速。
+
+\textbf{接近與違反的例子：}鋼製飛輪、硬碟碟片、陀螺——幾乎完美的剛體，所有點共用 $\omega$。
+颱風、漩渦、銀河系——\textbf{不是}剛體，內圈和外圈的角速度不同（銀河系外圍恆星繞一圈比靠近中心的恆星慢得多）。
+
+\textbf{科技應用：}轉速錶、陀螺儀感測器（手機用它量度你轉動手機的角速度，令畫面自動轉向）、
+電子穩定程式、無人機姿態控制。
+\end{physmeaning}
+
+\begin{simplebox}
+描述轉動，不要問「某一點走得多快」，要問「整件東西轉得多快」——即每秒轉過多少角度（$\omega$）。
+整件東西轉得一樣快；某一點走得多快，就看它離中心多遠：$v = r\omega$。
+越遠，走得越快。
+\end{simplebox}
+
+\begin{example}[洗衣機脫水]
+一部前置式洗衣機的滾筒半徑 \SI{0.25}{m}，脫水時轉速為每分鐘 \num{1200} 轉。
+\begin{enumerate}[label=(\alph*)]
+  \item 求滾筒的角速度（\si{\radian\per\second}）和週期。
+  \item 求筒壁上衣服的速率，換算成 \si{\kilo\metre\per\hour}。
+  \item 求筒壁上衣服的向心加速度，它是 $g$ 的多少倍？
+  \item 若滾筒由靜止經 \SI{10}{s} 均勻加速到這個轉速，求角加速度和筒壁的切向加速度。
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+  \item 由式~\eqref{eq:c8-rpm}：$\omega = \frac{2\pi \times 1200}{\SI{60}{s}} = 40\pi\ \si{\radian\per\second} \approx \SI{125.7}{\radian\per\second}$。
+        每分鐘 1200 轉即每秒 20 轉，所以週期 $T = \frac{1}{20}\ \mathrm{s} = \SI{0.050}{s}$。
+  \item $v = r\omega = (\SI{0.25}{m})(\SI{125.7}{\radian\per\second}) \approx \SI{31.4}{\metre\per\second}$，
+        乘以 3.6 得約 \SI{113}{\kilo\metre\per\hour}——相當於在高速公路上行駛。
+  \item $a_c = r\omega^2 = (\SI{0.25}{m})(\SI{125.7}{\radian\per\second})^2 \approx \SI{3950}{\metre\per\second\squared}$。
+        除以 $g$：$\frac{3950}{9.8} \approx 403$，即約 $400g$。
+  \item $\alpha = \frac{\Delta\omega}{\Delta t} = \frac{\SI{125.7}{\radian\per\second} - 0}{\SI{10}{s}} \approx \SI{12.6}{\radian\per\second\squared}$；
+        $a_t = r\alpha = (\SI{0.25}{m})(\SI{12.6}{\radian\per\second\squared}) \approx \SI{3.1}{\metre\per\second\squared}$。
+\end{enumerate}
+\textbf{意義：}(c) 的 $400g$ 解釋了脫水的原理：衣服被筒壁推着轉圈，但衣服裡的水滴沒有東西推它，
+一穿過筒壁的小孔就沿切線飛走（第 5 章：向心力必須有來源）。(d) 中切向加速度只有約 $0.3g$，比向心加速度小一千倍以上。
+\end{solution}
+\end{example}
+
+\begin{example}[電腦硬碟]
+一個 3.5 吋電腦硬碟以每分鐘 \num{7200} 轉運轉，碟片半徑約 \SI{4.75}{cm}。
+讀寫頭在碟片最外圈讀取資料。求 (a) 碟片的角速度；(b) 最外圈的速率；(c) 讀寫頭由最外圈移到半徑 \SI{2.0}{cm} 的內圈，
+那裡的速率是多少？每秒經過讀寫頭下面的碟片長度有什麼變化？
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+  \item $\omega = \frac{2\pi \times 7200}{\SI{60}{s}} = 240\pi\ \si{\radian\per\second} \approx \SI{754}{\radian\per\second}$。
+  \item $v = r\omega = (\SI{0.0475}{m})(\SI{754}{\radian\per\second}) \approx \SI{35.8}{\metre\per\second}$（約 \SI{129}{\kilo\metre\per\hour}）。
+  \item 角速度不變（角量共用），$v = (\SI{0.020}{m})(\SI{754}{\radian\per\second}) \approx \SI{15.1}{\metre\per\second}$。
+        每秒經過讀寫頭的碟片長度就是 $v$，由 \SI{35.8}{m} 減少到 \SI{15.1}{m}，只剩約 42\%。
+\end{enumerate}
+\textbf{意義：}若資料在碟片上排得一樣密，讀寫頭在外圈每秒讀到的資料是內圈的兩倍多。
+所以硬碟的外圈讀取速度較快——這是「角量共用、線量看半徑」在電腦中的直接後果。
+\end{solution}
+\end{example}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 剛體：任意兩點距離不變的物體。繞固定軸轉動時，所有點共用同一個 $\theta$、$\omega$、$\alpha$。
+  \item $\omega = \frac{\Delta\theta}{\Delta t}$（\si{\radian\per\second}），$\alpha = \frac{\Delta\omega}{\Delta t}$（\si{\radian\per\second\squared}）；逆時針為正。
+  \item 角量共用、線量看半徑：$v = r\omega$、$a_t = r\alpha$、$a_c = r\omega^2$。角度一律用弧度。
+  \item 每分鐘 $n$ 轉 $\Rightarrow$ $\omega = \frac{2\pi n}{60}\ \si{\radian\per\second}$。
+\end{itemize}
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{等角加速度轉動}
+\label{sec:c8-constalpha}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節定義了 $\theta$、$\omega$、$\alpha$，並發現它們與第 2 章的 $x$、$v$、$a$ 定義方式一模一樣。
+第 2 章最有用的成果，是「加速度固定時」的四條公式。一個自然的問題是：
+如果\textbf{角加速度固定}，是不是也有四條一模一樣的公式？答案是肯定的，而且我們幾乎不用重新推導。
+\end{bridge}
+
+\subsection{動機：關掉風扇之後，扇葉還轉多少圈？}
+
+你關掉一把以每分鐘 \num{1200} 轉運轉的風扇，扇葉慢慢減速，大約 \SI{30}{s} 後才停下。
+在這 \SI{30}{s} 內，扇葉還轉了多少圈？
+
+如果把問題改成「一架以 \SI{20}{\metre\per\second} 行駛的車均勻減速，\SI{30}{s} 後停下，走了多遠」，
+你已經會用第 2 章的公式回答。兩個問題的\textbf{數學結構完全一樣}：
+一個「量」（位置或角度）在變，它的「變化率」（速度或角速度）均勻地減少到零。
+所以只要把第 2 章的公式「翻譯」一下，問題就解決了。
+
+\subsection{由 \texorpdfstring{$\omega$--$t$}{ω-t} 圖推導四條公式}
+
+第 2 章用 $v$--$t$ 圖推導等加速公式：圖的\textbf{斜率}是加速度，圖下的\textbf{面積}是位移。
+轉動完全一樣：在 $\omega$--$t$ 圖上，斜率是 $\alpha$，圖下面積是角位移 $\Delta\theta$（圖~\ref{fig:c8-omega-t}）。
+理由也一樣：在一段很短的時間 $\Delta t$ 內，$\omega$ 幾乎不變，轉過的角度是 $\omega\Delta t$，
+即一條高 $\omega$、寬 $\Delta t$ 的細長方條的面積；把所有細長方條加起來，就是圖下的總面積。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=11cm, height=7cm,
+  axis lines=left,
+  xlabel={$t$（s）}, ylabel={$\omega$（\si{\radian\per\second}）},
+  xmin=0, xmax=6.3, ymin=0, ymax=12,
+  xtick={0,5}, xticklabels={$0$,$t$},
+  ytick={3,10.5}, yticklabels={$\omega_0$,$\omega$},
+  clip=false]
+  \fill[qmblue!15] (axis cs:0,0) rectangle (axis cs:5,3);
+  \fill[qmorange!22] (axis cs:0,3) -- (axis cs:5,10.5) -- (axis cs:5,3) -- cycle;
+  \addplot[qmred, very thick, domain=0:5.6] {3+1.5*x};
+  \draw[dashed, qmgray] (axis cs:5,0) -- (axis cs:5,10.5);
+  \draw[dashed, qmgray] (axis cs:0,10.5) -- (axis cs:5,10.5);
+  \node[qmblue!70!black, align=center] at (axis cs:2.5,1.5) {\ding{173} 長方形面積 $= \omega_0 t$};
+  \node[qmorange!80!black, align=center] at (axis cs:3.4,5.6) {\ding{174} 三角形面積\\$= \frac{1}{2}(\omega - \omega_0)t$};
+  \draw[qmteal, thick] (axis cs:1,4.5) -- (axis cs:2.4,4.5) -- (axis cs:2.4,6.6);
+  \node[qmteal!80!black, anchor=north, font=\scriptsize] at (axis cs:1.75,4.4) {\ding{172} 斜率 $= \alpha$};
+\end{axis}
+\end{tikzpicture}
+\caption{角加速度固定時的 $\omega$--$t$ 圖是一條直線。\ding{172} 直線的斜率是 $\alpha$；
+圖下面積（\ding{173} 長方形 $+$ \ding{174} 三角形）是由 $0$ 到 $t$ 的角位移 $\Delta\theta$。與第 2 章的 $v$--$t$ 圖完全對應。}
+\label{fig:c8-omega-t}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c8-omega-t}：
+\begin{itemize}
+  \item \ding{172} \textbf{斜率}：直線每向右走 \SI{1}{s}，就升高 $\alpha$。由 $t = 0$ 到 $t$，升高了 $\alpha t$，所以 $\omega = \omega_0 + \alpha t$。
+  \item \ding{173} \textbf{藍色長方形}：高 $\omega_0$、寬 $t$，面積 $\omega_0 t$。它代表「如果一直以初角速度轉」會轉過的角度。
+  \item \ding{174} \textbf{橙色三角形}：底 $t$、高 $\omega - \omega_0 = \alpha t$，面積 $\frac{1}{2}(\alpha t)t = \frac{1}{2}\alpha t^2$。
+        它代表「因為越轉越快而\textbf{多}轉的角度」。
+\end{itemize}
+把兩塊面積加起來，就得到 $\Delta\theta = \omega_0 t + \frac{1}{2}\alpha t^2$。
+另外兩條公式可以用代數由這兩條消去 $t$ 或 $\alpha$ 得到，步驟與第 2 章完全相同：
+\begin{itemize}
+  \item 由 $\omega = \omega_0 + \alpha t$ 得 $\alpha t = \omega - \omega_0$，代入面積公式：
+        $\Delta\theta = \omega_0 t + \frac{1}{2}(\omega - \omega_0)t = \frac{1}{2}(\omega_0 + \omega)t$。
+        （這其實就是梯形面積：上底加下底，乘高，除以二。）
+  \item 由 $\omega = \omega_0 + \alpha t$ 得 $t = \frac{\omega - \omega_0}{\alpha}$，代入上式：
+        $\Delta\theta = \frac{1}{2}(\omega_0 + \omega)\cdot\frac{\omega - \omega_0}{\alpha} = \frac{\omega^2 - \omega_0^2}{2\alpha}$，
+        整理得 $\omega^2 = \omega_0^2 + 2\alpha\Delta\theta$。（第二步用了 $(\omega + \omega_0)(\omega - \omega_0) = \omega^2 - \omega_0^2$。）
+\end{itemize}
+
+\begin{definition}[等角加速度轉動的四條公式]
+若剛體繞固定軸轉動，角加速度 $\alpha$ 固定不變，在 $t = 0$ 時角速度為 $\omega_0$，則
+\begin{align}
+  \omega &= \omega_0 + \alpha t, \label{eq:c8-k1}\\
+  \Delta\theta &= \omega_0 t + \frac{1}{2}\alpha t^2, \label{eq:c8-k2}\\
+  \Delta\theta &= \frac{1}{2}(\omega_0 + \omega)\,t, \label{eq:c8-k3}\\
+  \omega^2 &= \omega_0^2 + 2\alpha\,\Delta\theta . \label{eq:c8-k4}
+\end{align}
+\end{definition}
+\begin{symlist}
+  \omega_0 & 初角速度（$t = 0$ 時），單位：\si{\radian\per\second} \\
+  \omega & 時刻 $t$ 的角速度，單位：\si{\radian\per\second} \\
+  \alpha & 角加速度（固定），單位：\si{\radian\per\second\squared} \\
+  t & 由開始計算經過的時間，單位：s \\
+  \Delta\theta & 由 $0$ 到 $t$ 的角位移 $\theta - \theta_0$，單位：rad；除以 $2\pi$ 就是轉了多少圈
+\end{symlist}
+
+把它們與第 2 章的等加速公式並排比較：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{@{}>{\centering\arraybackslash}p{1.2cm} >{\centering\arraybackslash}p{4.6cm} >{\centering\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{3.0cm}@{}}
+\toprule
+編號 & 直線（$a$ 固定，第 2 章） & 轉動（$\alpha$ 固定，本節） & 缺少的量 \\
+\midrule
+一 & $v = v_0 + at$ & $\omega = \omega_0 + \alpha t$ & 缺位移 \\
+二 & $\Delta x = v_0 t + \frac{1}{2}at^2$ & $\Delta\theta = \omega_0 t + \frac{1}{2}\alpha t^2$ & 缺末速度 \\
+三 & $\Delta x = \frac{1}{2}(v_0 + v)t$ & $\Delta\theta = \frac{1}{2}(\omega_0 + \omega)t$ & 缺加速度 \\
+四 & $v^2 = v_0^2 + 2a\Delta x$ & $\omega^2 = \omega_0^2 + 2\alpha\Delta\theta$ & 缺時間 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{判斷方法：翻譯法}
+
+\begin{keyidea}[翻譯法]
+遇到「角加速度固定」的轉動問題：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{翻譯：}把題目中的轉速、圈數換成弧度制的 $\omega_0$、$\omega$、$\Delta\theta$
+        （一圈 $= 2\pi$ rad；每分鐘 $n$ 轉 $= \frac{2\pi n}{60}$ \si{\radian\per\second}），並選定逆時針（或初始轉動方向）為正。
+  \item[\ding{173}] \textbf{點名：}在 $\omega_0$、$\omega$、$\alpha$、$t$、$\Delta\theta$ 五個量中，寫下已知的三個和要求的一個。
+  \item[\ding{174}] \textbf{選公式：}剩下那個「既不知道、也不用求」的量，就是\textbf{缺少的量}；選不含它的那條公式（上表最後一欄）。
+  \item[\ding{175}] \textbf{翻譯回來：}把弧度換回圈數，或用 $s = r\Delta\theta$、$v = r\omega$ 換成線量。
+\end{enumerate}
+這正是第 2 章「缺哪個量就用不含它的公式」的轉動版本。
+\end{keyidea}
+
+下面用三個例子套用翻譯法（圖~\ref{fig:c8-kin-examples}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=5.2cm},
+  lab/.style={align=flush center, anchor=north, text width=4.6cm, font=\footnotesize}]
+  % ---- 例一：風扇停下 ----
+  \node[panel] at (2.45,1.3) {};
+  \begin{scope}[shift={(2.45,2.75)}]
+    \foreach \a in {90,210,330} \fill[qmblue!40] (0,0) -- (\a-15:0.9) arc (\a-15:\a+15:0.9) -- cycle;
+    \fill[qmblue] (0,0) circle (0.1);
+    \draw[->, qmteal, thick] (1.1,0) arc (0:70:1.1);
+    \node[qmteal, font=\scriptsize, right] at (1.1,0.2) {$\omega$ 減少};
+  \end{scope}
+  \node[lab] at (2.45,1.55) {\textbf{例一：關掉風扇}\\[2pt]
+    已知 $\omega_0$、$\omega = 0$、$t$\\
+    缺 $\alpha$ $\Rightarrow$ 用式 \eqref{eq:c8-k3}\\
+    轉了 300 圈};
+  % ---- 例二：車輪加速 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,1.3) {};
+  \begin{scope}[shift={(2.2,2.75)}]
+    \draw[qmgray!80!black, line width=3pt] (0,0) circle (0.75);
+    \draw[qmgray] (0,0) circle (0.45);
+    \fill[qmgray] (0,0) circle (0.08);
+    \draw[qmgray, thick] (-1.5,-0.8) -- (1.9,-0.8);
+    \draw[->, qmteal, thick] (0.95,0.3) arc (20:-60:0.95);
+    \draw[->, qmred, thick] (1.1,0.6) -- (1.9,0.6) node[above, font=\scriptsize] {$v$ 增加};
+  \end{scope}
+  \node[lab] at (2.45,1.55) {\textbf{例二：汽車由靜止加速}\\[2pt]
+    已知 $\omega_0 = 0$、$\omega$、$t$\\
+    由式 \eqref{eq:c8-k1} 求 $\alpha$，再求圈數\\
+    車輪轉了約 74 圈};
+  \end{scope}
+  % ---- 例三：洗衣機反轉 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,1.3) {};
+  \begin{scope}[shift={(2.45,2.75)}]
+    \draw[qmgray, thick] (0,0) circle (0.8);
+    \fill[qmgray] (0,0) circle (0.06);
+    \draw[->, qmteal, thick] (1.0,-0.2) arc (-10:60:1.0);
+    \draw[->, qmorange, thick] (-1.0,0.2) arc (170:240:1.0);
+    \node[qmteal, font=\scriptsize] at (1.35,0.9) {先正轉};
+    \node[qmorange, font=\scriptsize] at (-1.35,-0.95) {後反轉};
+  \end{scope}
+  \node[lab] at (2.45,1.55) {\textbf{例三：洗衣機換方向}\\[2pt]
+    $\omega_0 > 0$，$\alpha < 0$\\
+    $\omega$ 經過零後變負\\
+    $\Delta\theta = 0$，卻轉了兩段};
+  \end{scope}
+\end{tikzpicture}
+\caption{翻譯法的三個例子。例一：減速到停；例二：由靜止加速；例三：減速到零後反方向加速——
+$\omega$ 經過零的一刻，$\alpha$ 並不是零。}
+\label{fig:c8-kin-examples}
+\end{figure}
+
+\paragraph{例一：關掉風扇。}
+\ding{172} 翻譯：$\omega_0 = \frac{2\pi \times 1200}{60} = 40\pi \approx \SI{125.7}{\radian\per\second}$，停下時 $\omega = 0$，$t = \SI{30}{s}$。
+\ding{173} 點名：已知 $\omega_0$、$\omega$、$t$；要求 $\Delta\theta$。
+\ding{174} 缺少的量是 $\alpha$，選不含 $\alpha$ 的式~\eqref{eq:c8-k3}：
+\[
+  \Delta\theta = \frac{1}{2}(\omega_0 + \omega)t = \frac{1}{2}(125.7 + 0)(30)\ \mathrm{rad} \approx \SI{1885}{rad}.
+\]
+\ding{175} 翻譯回來：$\frac{1885}{2\pi} \approx 300$ 圈。
+（也可以不用弧度：平均轉速是每分鐘 600 轉，即每秒 10 轉，\SI{30}{s} 就是 300 轉。兩個方法一致。）
+
+\paragraph{例二：汽車由靜止加速。}
+一架車由靜止均勻加速，\SI{10}{s} 內達到 \SI{100}{\kilo\metre\per\hour}（約 \SI{27.8}{\metre\per\second}），車輪半徑 \SI{0.30}{m}。
+車輪沒有打滑時，車輪邊緣相對於車軸的速率等於車速（\S\ref{sec:c8-rolling} 會詳細解釋），所以
+\ding{172} 末角速度 $\omega = \frac{v}{r} = \frac{27.78}{0.30} \approx \SI{92.6}{\radian\per\second}$，$\omega_0 = 0$，$t = \SI{10}{s}$。
+\ding{173}\ding{174} 由式~\eqref{eq:c8-k1}，$\alpha = \frac{\omega - \omega_0}{t} \approx \SI{9.26}{\radian\per\second\squared}$；
+再由式~\eqref{eq:c8-k3}，$\Delta\theta = \frac{1}{2}(0 + 92.6)(10) \approx \SI{463}{rad}$。
+\ding{175} $\frac{463}{2\pi} \approx 73.7$ 圈。
+\textbf{檢查：}車在這 \SI{10}{s} 內走了 $\frac{1}{2}(0 + 27.8)(10) \approx \SI{139}{m}$；車輪周長 $2\pi(0.30) \approx \SI{1.885}{m}$；
+$\frac{139}{1.885} \approx 73.7$ 圈。兩個方法的答案完全一致。
+
+\paragraph{例三：洗衣機換方向。}
+洗衣機洗衣時會不斷「正轉、反轉」。設滾筒以 $\omega_0 = \SI{+6}{\radian\per\second}$ 轉動，馬達以 $\alpha = \SI{-3}{\radian\per\second\squared}$ 作用 \SI{4}{s}。
+由式~\eqref{eq:c8-k1}：$\omega = 6 + (-3)(4) = \SI{-6}{\radian\per\second}$——滾筒已經以同樣的轉速\textbf{反方向}轉。
+由式~\eqref{eq:c8-k2}：$\Delta\theta = 6(4) + \frac{1}{2}(-3)(4)^2 = 24 - 24 = 0$。
+淨角位移是零！但滾筒其實先正轉了 $\frac{6^2}{2 \times 3} = \SI{6}{rad}$（用式~\eqref{eq:c8-k4}，到 $\omega = 0$ 為止），再反轉 \SI{6}{rad} 回到原位。
+這與第 2 章豎直上拋「上去再回來、位移為零」完全對應；而且在 $\omega = 0$ 那一刻（$t = \SI{2}{s}$），$\alpha$ 仍然是 \SI{-3}{\radian\per\second\squared}，並不是零。
+
+\paragraph{連回前面的結果。}
+三個例子中，我們沒有用到任何新的數學：每一條公式都是第 2 章公式的逐字翻譯。
+例二甚至可以用第 2 章的直線公式（計算車走了多遠）來核對轉動公式的答案，兩者完全吻合。
+
+\paragraph{生活類比。}
+翻譯法就像\textbf{用翻譯軟件讀外文菜單}：菜式（物理內容）早已熟悉，只是名稱（符號）換了一套。
+「$x$ 換 $\theta$、$v$ 換 $\omega$、$a$ 換 $\alpha$」這三個字的字典背熟了，第 2 章的整本「食譜」就能照用。
+
+\conceptcard{等角加速度轉動}{rotation with constant angular acceleration}
+{剛體繞固定軸轉動，而且角加速度 $\alpha$ 保持不變。這時 $\omega$--$t$ 圖是直線，四條公式（式~\eqref{eq:c8-k1}--\eqref{eq:c8-k4}）成立。}
+{風扇、洗衣機、電鑽開動或關掉時的短時間內；車輪在汽車均勻加速時；陀螺受到大致固定的摩擦而慢慢減速。}
+{工程師設計電梯馬達、升降機絞盤、離心機時，要計算加速到指定轉速需要多少時間和多少圈；
+ 硬碟、光碟機的馬達控制也用這些公式估算啟動時間。}
+{\textbf{直線跑道上的短跑 vs 圓形跑道上的單車}。兩者都是「由慢到快」，
+ 前者問「跑了多少米」，後者問「轉了多少圈」，但算法一模一樣。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「題目給的是圈數和每分鐘轉數，直接代進公式就可以」]
+\textbf{要小心單位是否一致。}如果全部都用「圈」和「圈每秒」（例如 $\Delta\theta$ 以圈計、$\omega$ 以每秒轉數計、$\alpha$ 以每秒平方多少轉計），
+四條公式本身仍然成立，因為它們只涉及角量之間的關係。但一旦要換成線量（$v = r\omega$、$s = r\theta$），就\textbf{必須}先換成弧度。
+最安全的做法：\textbf{一開始就全部換成弧度和秒。}另外，「每分鐘」一定要換成「每秒」。
+\end{think}
+
+\begin{think}[常見誤解二：「角速度是零的那一刻，角加速度也是零」]
+\textbf{錯。}例三的洗衣機在 $t = \SI{2}{s}$ 時 $\omega = 0$，但 $\alpha = \SI{-3}{\radian\per\second\squared}$——
+正因為 $\alpha$ 不是零，滾筒才會開始反轉。這與第 2 章「豎直上拋到最高點時 $v = 0$ 但 $a = g$」完全相同。
+\end{think}
+
+\begin{think}[常見誤解三：「$\Delta\theta$ 就是轉了多少圈」]
+\textbf{不一定。}$\Delta\theta$ 是\textbf{淨}角位移（末減初），就像第 1 章的位移只看頭尾。
+例三的滾筒先正轉 \SI{6}{rad}、再反轉 \SI{6}{rad}，$\Delta\theta = 0$，但實際轉過的總角度是 \SI{12}{rad}。
+只有在轉動方向不變時，$|\Delta\theta|$ 才等於轉過的總角度。
+\end{think}
+
+\begin{physmeaning}[物理意義：一套數學，兩種運動]
+\textbf{1. 物理學中「同一條方程，不同的物理」處處可見。}
+等加速直線運動與等角加速度轉動，是同一套數學的兩個應用。以後你會發現，
+彈簧的振動和電路中的電流振盪也用同一條方程（冊 A 第 12 章、冊 D）。看出這種相同結構，可以省下大量學習時間。
+
+\textbf{2. 條件是關鍵。}四條公式只在 $\alpha$ \textbf{固定}時成立。
+如果風扇的減速越來越慢（真實風扇大多如此，因為空氣阻力隨轉速下降而減小），公式只能給出近似答案。
+遇到 $\alpha$ 不固定的情況，要回到 $\omega$--$t$ 圖求面積，這就是冊 A 第 7 章積分的想法。
+
+\textbf{接近「$\alpha$ 固定」的例子：}馬達以固定電流啟動的短時間內、剎車片以固定壓力夾住車輪時。
+\textbf{偏離的例子：}自由減速的風扇（空氣阻力越來越小）、單車手踩踏時一下一下的發力。
+
+\textbf{科技應用：}升降機、摩天輪、機場行李帶的馬達控制；硬碟和離心機的啟動與停止程序。
+\end{physmeaning}
+
+\begin{simplebox}
+轉動的公式不用重新學：拿第 2 章四條等加速公式，把 $x$ 改成 $\theta$、$v$ 改成 $\omega$、$a$ 改成 $\alpha$，就是轉動的公式。
+唯一要記住的新東西是：角度用弧度，一圈是 $2\pi$。
+\end{simplebox}
+
+\begin{example}[關掉的風扇]
+一把座檯風扇以每分鐘 \num{1200} 轉運轉。關掉電源後，扇葉均勻減速，\SI{30}{s} 後停下。扇葉末端離軸 \SI{0.15}{m}。
+\begin{enumerate}[label=(\alph*)]
+  \item 求角加速度。
+  \item 求關掉後 \SI{10}{s} 時的角速度，以及那時扇葉末端的速率。
+  \item 在停下之前，扇葉末端一共走了多遠？
+\end{enumerate}
+\begin{solution}
+\ding{172} 翻譯：$\omega_0 = 40\pi \approx \SI{125.7}{\radian\per\second}$，$\omega = 0$，$t = \SI{30}{s}$；取初始轉動方向為正。
+\begin{enumerate}[label=(\alph*)]
+  \item 已知 $\omega_0$、$\omega$、$t$，求 $\alpha$。由式~\eqref{eq:c8-k1}：
+        \[ \alpha = \frac{\omega - \omega_0}{t} = \frac{0 - 125.7}{30}\ \si{\radian\per\second\squared} \approx \SI{-4.19}{\radian\per\second\squared}. \]
+        負號表示 $\alpha$ 與 $\omega$ 反向，扇葉在減速。
+  \item 由式~\eqref{eq:c8-k1}：$\omega = 125.7 + (-4.19)(10) \approx \SI{83.8}{\radian\per\second}$（即每分鐘 800 轉）。
+        末端速率 $v = r\omega = (0.15)(83.8) \approx \SI{12.6}{\metre\per\second}$。
+  \item 由例一，扇葉轉了 $\Delta\theta \approx \SI{1885}{rad}$。末端走過的弧長
+        \[ s = r\Delta\theta = (\SI{0.15}{m})(\SI{1885}{rad}) \approx \SI{283}{m}. \]
+\end{enumerate}
+\textbf{檢查：}(b) 經過了 $\frac{1}{3}$ 的時間，轉速應減少 $\frac{1}{3}$，由 1200 降到 800，正確。
+(c) 末端平均速率是 $\frac{1}{2}(18.85 + 0) \approx \SI{9.4}{\metre\per\second}$，乘以 \SI{30}{s} 得 \SI{283}{m}，一致。
+\end{solution}
+\end{example}
+
+\begin{example}[砂輪機的剎車]
+一個砂輪以每分鐘 \num{3000} 轉運轉。關掉後，一個剎車裝置令它以固定的角加速度減速，轉了 50 圈後停下。
+求 (a) 角加速度；(b) 停下所需的時間。
+\begin{solution}
+翻譯：$\omega_0 = \frac{2\pi \times 3000}{60} = 100\pi \approx \SI{314.2}{\radian\per\second}$；$\omega = 0$；
+$\Delta\theta = 50 \times 2\pi = 100\pi \approx \SI{314.2}{rad}$。
+\begin{enumerate}[label=(\alph*)]
+  \item 已知 $\omega_0$、$\omega$、$\Delta\theta$，缺 $t$，用式~\eqref{eq:c8-k4}：
+        \[ \alpha = \frac{\omega^2 - \omega_0^2}{2\Delta\theta} = \frac{0 - (100\pi)^2}{2(100\pi)} = -50\pi\ \si{\radian\per\second\squared} \approx \SI{-157}{\radian\per\second\squared}. \]
+  \item 現在 $\alpha$ 已知，但為了不依賴上一步的答案，用缺 $\alpha$ 的式~\eqref{eq:c8-k3}：
+        \[ t = \frac{2\Delta\theta}{\omega_0 + \omega} = \frac{2(100\pi)}{100\pi}\ \mathrm{s} = \SI{2.0}{s}. \]
+\end{enumerate}
+\textbf{意義：}平均轉速是每分鐘 1500 轉，即每秒 25 轉，50 圈剛好 \SI{2}{s}，一致。
+安全規例要求砂輪、電鋸有剎車裝置，就是為了令高速轉動的刀具在一兩秒內停下。
+\end{solution}
+\end{example}
+
+\begin{keyidea}
+\begin{itemize}
+  \item $\alpha$ 固定時，四條公式與第 2 章等加速公式一一對應：$x \to \theta$、$v \to \omega$、$a \to \alpha$。
+  \item $\omega$--$t$ 圖：斜率 $= \alpha$，圖下面積 $= \Delta\theta$。
+  \item 翻譯法：先換成弧度和秒 $\to$ 點名五個量 $\to$ 選不含「缺少的量」的公式 $\to$ 換回圈數或線量。
+\end{itemize}
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{轉動動能與轉動慣量}
+\label{sec:c8-inertia}
+% ------------------------------------------------------------
+
+\begin{bridge}
+前兩節只\textbf{描述}轉動（運動學），還沒有問「轉動的物體有多少能量」。
+第 6 章說，運動的物體有動能 $K = \frac{1}{2}mv^2$。一個原地轉動的飛輪，質心沒有移動，
+按「$\frac{1}{2}Mv_{\text{質心}}^2$」計算，它的動能是零——但誰都知道高速轉動的飛輪蘊藏着巨大的能量。
+這一節找出轉動動能的正確公式，並在過程中發現轉動版本的「質量」：轉動慣量。
+\end{bridge}
+
+\subsection{動機：原地轉動的飛輪有沒有動能？}
+
+一個質量 \SI{500}{kg} 的鋼飛輪，以每分鐘 \num{3000} 轉原地轉動。它的質心在轉軸上，完全不動。
+但如果你把一根木棍伸向它的邊緣，木棍會被瞬間打飛；如果把它接上發電機，它可以供電幾十分鐘。
+它顯然有能量，而且是「因為運動而有的能量」——即動能。
+
+問題出在：$\frac{1}{2}Mv^2$ 裡面的 $v$ 應該是誰的速度？飛輪上每一點的速度都不同：
+軸上的點不動，邊緣的點以超過 \SI{150}{\metre\per\second} 飛馳。質心的速度是零，但這不代表每一點的速度是零。
+正確的做法是：把飛輪看成很多個小質點，每一個都用 $\frac{1}{2}mv^2$，然後\textbf{全部加起來}。
+
+\begin{mathnote}[數學小提醒：求和符號 $\Sigma$]
+第 7 章計算質心時已經用過求和符號，這裡再溫習一次。
+當我們要把很多個相似的項加起來，例如 $m_1 r_1^2 + m_2 r_2^2 + m_3 r_3^2 + \cdots + m_N r_N^2$，
+寫起來很長。數學家用希臘字母 $\Sigma$（大寫 sigma，相當於英文字母 S，代表 Sum「總和」）把它縮寫成
+\[
+  \sum_{i=1}^{N} m_i r_i^2 = m_1 r_1^2 + m_2 r_2^2 + \cdots + m_N r_N^2 .
+\]
+讀法：「把 $m_i r_i^2$ 由 $i = 1$ 加到 $i = N$」。
+\begin{itemize}
+  \item 下標 $i$ 是一個「號碼牌」，依次換成 $1, 2, 3, \ldots, N$；每換一次，就寫出一項。
+  \item $\Sigma$ 下面的 $i = 1$ 說明由第 1 項開始，上面的 $N$ 說明到第 $N$ 項為止。不會混淆時，常常簡寫成 $\sum m_i r_i^2$ 甚至 $\sum m r^2$。
+  \item 例子：三個質點 $m_1 = 1$、$m_2 = 2$、$m_3 = 3$（kg），$r_1 = 1$、$r_2 = 2$、$r_3 = 0$（m），則
+        $\sum m_i r_i^2 = 1(1)^2 + 2(2)^2 + 3(0)^2 = 1 + 8 + 0 = 9$（\si{\kilo\gram\metre\squared}）。
+  \item 兩條常用規則：(1) 每一項都有的公共因子可以抽出來：$\sum c\,a_i = c\sum a_i$；
+        (2) 和的求和可以分開：$\sum(a_i + b_i) = \sum a_i + \sum b_i$。這兩條規則只是「乘法分配律」的寫法。
+\end{itemize}
+$\Sigma$ 只是一個\textbf{縮寫}，不是新的數學運算。見到它，就想「很多項加起來」。
+\end{mathnote}
+
+\subsection{推導：轉動動能}
+
+把剛體分成 $N$ 個小塊，第 $i$ 塊的質量是 $m_i$，離轉軸 $r_i$。
+剛體以角速度 $\omega$ 轉動時，第 $i$ 塊的速率是 $v_i = r_i\omega$（\S\ref{sec:c8-angular}，角量共用、線量看半徑）。
+它的動能是
+\[
+  K_i = \frac{1}{2}m_i v_i^2 = \frac{1}{2}m_i (r_i\omega)^2 = \frac{1}{2}m_i r_i^2\omega^2 .
+\]
+整個剛體的動能是所有小塊動能的總和：
+\[
+  K = \sum_{i=1}^{N} \frac{1}{2}m_i r_i^2\omega^2 = \frac{1}{2}\left(\sum_{i=1}^{N} m_i r_i^2\right)\omega^2 .
+\]
+第二步用了 $\Sigma$ 的規則 (1)：$\frac{1}{2}$ 和 $\omega^2$ 是\textbf{每一項都有}的公共因子（因為所有小塊共用同一個 $\omega$），所以可以抽出來。
+括號裡剩下的 $\sum m_i r_i^2$ 只取決於\textbf{質量怎樣分佈在轉軸周圍}，與轉得多快無關。這個量值得起一個名字。
+
+\begin{definition}[轉動慣量與轉動動能]
+剛體對某一轉軸的\kw{轉動慣量}{moment of inertia}定義為
+\begin{equation}
+  I = \sum_{i} m_i r_i^2 .
+  \label{eq:c8-I}
+\end{equation}
+以角速度 $\omega$ 繞該軸轉動的剛體，\kw{轉動動能}{rotational kinetic energy}為
+\begin{equation}
+  K_{\text{轉}} = \frac{1}{2}I\omega^2 .
+  \label{eq:c8-Krot}
+\end{equation}
+\end{definition}
+\begin{symlist}
+  m_i & 第 $i$ 小塊的質量，單位：kg \\
+  r_i & 第 $i$ 小塊到\textbf{轉軸}的垂直距離（不是到某一點的距離），單位：m \\
+  I & 轉動慣量，單位：\si{\kilo\gram\metre\squared}；它取決於質量的多少、質量的分佈，以及\textbf{選哪一條軸} \\
+  \omega & 角速度，單位：\si{\radian\per\second}（必須用弧度） \\
+  K_{\text{轉}} & 轉動動能，單位：J（$\si{\kilo\gram\metre\squared} \times \si{\per\second\squared} = \si{\kilo\gram\metre\squared\per\second\squared} = \si{J}$，量綱正確）
+\end{symlist}
+
+把式~\eqref{eq:c8-Krot} 與第 6 章的 $K = \frac{1}{2}mv^2$ 並排：
+\[
+  K = \frac{1}{2}\,m\,v^2 \quad\longleftrightarrow\quad K_{\text{轉}} = \frac{1}{2}\,I\,\omega^2 .
+\]
+$v$ 翻譯成 $\omega$，$m$ 翻譯成 $I$。所以\textbf{轉動慣量就是轉動版本的質量}：
+質量量度一個物體「多難被推動（改變速度）」，轉動慣量量度一個物體「多難被轉動（改變角速度）」——\S\ref{sec:c8-newton2} 會把這句話變成精確的方程。
+
+留意：$K_{\text{轉}}$ 不是一種「新的能量」，它只是所有小塊普通動能 $\frac{1}{2}mv^2$ 的總和，換了一個方便的寫法。
+
+\subsection{判斷方法：離軸距離平方加總法}
+
+\begin{keyidea}[離軸距離平方加總法]
+要求一組質點（或可以分成幾塊的物體）的轉動慣量：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{畫出轉軸。}先確定轉軸在哪裡——同一個物體，換一條軸，$I$ 就不同。
+  \item[\ding{173}] \textbf{量距離。}每一個質點到\textbf{轉軸}的垂直距離 $r$。在軸上的質點 $r = 0$，貢獻為零。
+  \item[\ding{174}] \textbf{平方再乘質量：}每個質點算出 $m r^2$。
+  \item[\ding{175}] \textbf{加起來：}$I = \sum m r^2$。
+\end{enumerate}
+因為 $r$ 是\textbf{平方}的，離軸遠的質量貢獻特別大：距離加倍，貢獻變成四倍。
+\end{keyidea}
+
+下面用一個簡單的「啞鈴」做三個例子：一根質量可以忽略的輕桿，兩端各有一個 \SI{1.0}{kg} 的小球，兩球相距 \SI{1.0}{m}（圖~\ref{fig:c8-dumbbell}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=5.0cm},
+  lab/.style={align=flush center, anchor=north, text width=4.6cm, font=\footnotesize}]
+  % ---- 例一：軸在中點 ----
+  \node[panel] at (2.45,1.5) {};
+  \draw[qmred, dashed, thick] (2.45,1.9) -- (2.45,3.55);
+  \node[qmred, font=\scriptsize, anchor=south] at (2.45,3.55) {轉軸};
+  \draw[qmgray!80!black, very thick] (0.95,2.85) -- (3.95,2.85);
+  \fill[qmblue] (0.95,2.85) circle (0.18);
+  \fill[qmblue] (3.95,2.85) circle (0.18);
+  \draw[<->, qmorange] (0.95,2.3) -- node[below, font=\scriptsize] {$0.5$} (2.45,2.3);
+  \draw[<->, qmorange] (2.45,2.3) -- node[below, font=\scriptsize] {$0.5$} (3.95,2.3);
+  \node[lab] at (2.45,1.6) {\textbf{例一：軸在中點}\\[2pt]
+    $I = 1(0.5)^2 + 1(0.5)^2$\\
+    $= \SI{0.50}{\kilo\gram\metre\squared}$};
+  % ---- 例二：軸在一端 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,1.5) {};
+  \draw[qmred, dashed, thick] (0.95,1.9) -- (0.95,3.55);
+  \node[qmred, font=\scriptsize, anchor=south] at (0.95,3.55) {轉軸};
+  \draw[qmgray!80!black, very thick] (0.95,2.85) -- (3.95,2.85);
+  \fill[qmblue] (0.95,2.85) circle (0.18);
+  \fill[qmblue] (3.95,2.85) circle (0.18);
+  \draw[<->, qmorange] (0.95,2.3) -- node[below, font=\scriptsize] {$1.0$} (3.95,2.3);
+  \node[lab] at (2.45,1.6) {\textbf{例二：軸穿過一個球}\\[2pt]
+    $I = 1(0)^2 + 1(1.0)^2$\\
+    $= \SI{1.0}{\kilo\gram\metre\squared}$（兩倍）};
+  \end{scope}
+  % ---- 例三：球移近 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,1.5) {};
+  \draw[qmred, dashed, thick] (2.45,1.9) -- (2.45,3.55);
+  \node[qmred, font=\scriptsize, anchor=south] at (2.45,3.55) {轉軸};
+  \draw[qmgray!80!black, very thick] (0.95,2.85) -- (3.95,2.85);
+  \fill[qmblue] (1.7,2.85) circle (0.18);
+  \fill[qmblue] (3.2,2.85) circle (0.18);
+  \draw[qmblue!40, dashed] (0.95,2.85) circle (0.18) (3.95,2.85) circle (0.18);
+  \draw[<->, qmorange] (1.7,2.3) -- node[below, font=\scriptsize] {$0.25$} (2.45,2.3);
+  \node[lab] at (2.45,1.6) {\textbf{例三：兩球移近中點}\\[2pt]
+    $I = 2 \times 1(0.25)^2$\\
+    $= \SI{0.125}{\kilo\gram\metre\squared}$（$\frac{1}{4}$）};
+  \end{scope}
+\end{tikzpicture}
+\caption{離軸距離平方加總法：同一個啞鈴（兩個 \SI{1.0}{kg} 小球，距離單位：m）。
+例一與例二質量相同，只是換了轉軸，$I$ 就加倍；例三把兩球移近軸一半的距離，$I$ 減為原來的 $\frac{1}{4}$。}
+\label{fig:c8-dumbbell}
+\end{figure}
+
+\paragraph{例一：軸穿過中點。}
+\ding{172} 轉軸垂直於桿，穿過中點。\ding{173} 兩球各離軸 $r = \SI{0.5}{m}$。
+\ding{174} 每球 $m r^2 = (1.0)(0.5)^2 = \SI{0.25}{\kilo\gram\metre\squared}$。
+\ding{175} $I = 0.25 + 0.25 = \SI{0.50}{\kilo\gram\metre\squared}$。
+
+\paragraph{例二：軸穿過其中一個球。}
+\ding{173} 左球在軸上，$r_1 = 0$；右球離軸 $r_2 = \SI{1.0}{m}$。
+\ding{175} $I = (1.0)(0)^2 + (1.0)(1.0)^2 = \SI{1.0}{\kilo\gram\metre\squared}$。
+\textbf{同一個物體，質量完全一樣，只是換了轉軸，$I$ 就加倍。}這說明轉動慣量不是物體本身的固定屬性，而是「物體 $+$ 轉軸」的屬性。
+
+\paragraph{例三：兩球移近中點。}
+把兩球沿桿移向中點，各離軸 \SI{0.25}{m}。
+\ding{175} $I = 2 \times (1.0)(0.25)^2 = \SI{0.125}{\kilo\gram\metre\squared}$。
+距離減半，$I$ 變成 $\left(\frac{1}{2}\right)^2 = \frac{1}{4}$。這正是花式溜冰選手把雙臂收緊就轉得更快的原因（第 9 章會詳細解釋）。
+
+\paragraph{每個符號的意義。}
+三個例子中，$m$ 都是 \SI{1.0}{kg}，總質量都是 \SI{2.0}{kg}；改變的只有 $r$——每個球到\textbf{轉軸}的垂直距離。
+$I$ 的單位 \si{\kilo\gram\metre\squared} 直接來自「質量乘距離平方」。
+
+\paragraph{連回前面的結果。}
+在例一中，兩球以同一個 $\omega$ 轉動時，每球速率 $v = 0.5\omega$，總動能是 $2 \times \frac{1}{2}(1.0)(0.5\omega)^2 = 0.25\omega^2$；
+用式~\eqref{eq:c8-Krot}：$\frac{1}{2}I\omega^2 = \frac{1}{2}(0.50)\omega^2 = 0.25\omega^2$。兩者完全一致——$\frac{1}{2}I\omega^2$ 只是 $\sum\frac{1}{2}mv^2$ 的縮寫。
+
+\paragraph{生活類比。}
+轉動慣量像\textbf{推旋轉門}。同樣重的旋轉門，如果門板很寬（質量離軸遠），推動它要很費力；
+如果門板很窄（質量集中在中柱附近），輕輕一推就轉。「重不重」只是一半，「重量放在哪裡」是另一半，而且是平方地重要。
+
+\subsection{常見物體的轉動慣量}
+
+對於連續的物體（例如一個實心圓盤），「分成很多小塊再加起來」要用到積分（冊 A 第 7 章）。
+不過結果都已經算好，列在圖~\ref{fig:c8-Itable}。每個公式都寫成
+\[
+  I = (\text{一個純數字}) \times M \times (\text{某個長度})^2
+\]
+的形式，那個純數字告訴我們：\textbf{質量平均離軸有多遠}。質量越集中在外圍，數字越大；最大是 1（全部質量都在最外圍，例如圓環）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  cell/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=4.1cm},
+  capt/.style={align=flush center, anchor=north, text width=4.6cm, font=\footnotesize},
+  ax/.style={qmred, dashed, thick}]
+  % ===== Row 1 =====
+  % (1) 薄圓環
+  \node[cell] at (2.45,0) {};
+  \begin{scope}[shift={(2.45,0.55)}]
+    \draw[qmblue, line width=2.5pt] (0,0) ellipse (1.1 and 0.38);
+    \draw[ax] (0,-0.9) -- (0,1.1);
+    \draw[<->, qmorange] (0,0) -- (1.1,0);
+    \node[qmorange, font=\scriptsize] at (1.38,0.12) {$R$};
+  \end{scope}
+  \node[capt] at (2.45,-0.55) {① 薄圓環（中心軸）\\[1pt] $I = MR^2$};
+  % (2) 實心圓盤
+  \begin{scope}[xshift=5.3cm]
+  \node[cell] at (2.45,0) {};
+  \begin{scope}[shift={(2.45,0.55)}]
+    \fill[qmblue!30] (0,0) ellipse (1.1 and 0.38);
+    \draw[qmblue, thick] (0,0) ellipse (1.1 and 0.38);
+    \draw[ax] (0,-0.9) -- (0,1.1);
+    \draw[<->, qmorange] (0,0) -- (1.1,0);
+    \node[qmorange, font=\scriptsize] at (1.38,0.12) {$R$};
+  \end{scope}
+  \node[capt] at (2.45,-0.55) {② 實心圓盤（圓柱）\\[1pt] $I = \frac{1}{2}MR^2$};
+  \end{scope}
+  % (3) 空心厚圓筒
+  \begin{scope}[xshift=10.6cm]
+  \node[cell] at (2.45,0) {};
+  \begin{scope}[shift={(2.45,0.55)}]
+    \fill[qmblue!30, even odd rule] (0,0) ellipse (1.1 and 0.38) (0,0) ellipse (0.55 and 0.19);
+    \draw[qmblue, thick] (0,0) ellipse (1.1 and 0.38) (0,0) ellipse (0.55 and 0.19);
+    \draw[ax] (0,-0.9) -- (0,1.1);
+    \draw[<->, qmorange] (0,0) -- (-0.55,0);
+    \node[qmorange, font=\scriptsize] at (-0.3,-0.55) {$R_1$};
+    \draw[<->, qmorange] (0,-0.02) -- (1.1,-0.02);
+    \node[qmorange, font=\scriptsize] at (0.75,0.55) {$R_2$};
+  \end{scope}
+  \node[capt] at (2.45,-0.55) {③ 空心厚圓筒（中心軸）\\[1pt] $I = \frac{1}{2}M(R_1^2 + R_2^2)$};
+  \end{scope}
+  % ===== Row 2 =====
+  \begin{scope}[yshift=-4.4cm]
+  % (4) 實心球
+  \node[cell] at (2.45,0) {};
+  \begin{scope}[shift={(2.45,0.55)}]
+    \shade[ball color=qmblue!40] (0,0) circle (0.72);
+    \draw[ax] (0,-0.95) -- (0,1.05);
+    \draw[<->, qmorange, thick] (0,0) -- (-30:0.72);
+    \node[qmorange, font=\scriptsize] at (-30:1.0) {$R$};
+  \end{scope}
+  \node[capt] at (2.45,-0.55) {④ 實心球（通過球心）\\[1pt] $I = \frac{2}{5}MR^2$};
+  % (5) 薄球殼
+  \begin{scope}[xshift=5.3cm]
+  \node[cell] at (2.45,0) {};
+  \begin{scope}[shift={(2.45,0.55)}]
+    \draw[qmblue, line width=2pt] (0,0) circle (0.72);
+    \draw[qmblue!50, dashed] (0,0) ellipse (0.72 and 0.22);
+    \draw[ax] (0,-0.95) -- (0,1.05);
+    \draw[<->, qmorange, thick] (0,0) -- (-30:0.72);
+    \node[qmorange, font=\scriptsize] at (-30:1.0) {$R$};
+  \end{scope}
+  \node[capt] at (2.45,-0.55) {⑤ 薄球殼（通過球心）\\[1pt] $I = \frac{2}{3}MR^2$};
+  \end{scope}
+  % (6) 長方形薄板
+  \begin{scope}[xshift=10.6cm]
+  \node[cell] at (2.45,0) {};
+  \begin{scope}[shift={(2.45,0.55)}]
+    \fill[qmblue!30] (-0.9,-0.6) rectangle (0.9,0.6);
+    \draw[qmblue, thick] (-0.9,-0.6) rectangle (0.9,0.6);
+    \fill[qmred] (0,0) circle (0.07);
+    \node[qmred, font=\scriptsize, anchor=north] at (0,-0.62) {紅點：軸垂直紙面};
+    \node[font=\scriptsize, anchor=south] at (0,0.62) {$a$};
+    \node[font=\scriptsize, anchor=east] at (-0.92,0) {$b$};
+  \end{scope}
+  \node[capt] at (2.45,-0.55) {⑥ 長方形板（軸垂直板面）\\[1pt] $I = \frac{1}{12}M(a^2 + b^2)$};
+  \end{scope}
+  \end{scope}
+  % ===== Row 3 =====
+  \begin{scope}[yshift=-8.8cm]
+  % (7) 細棒過中點
+  \node[cell] at (2.45,0) {};
+  \begin{scope}[shift={(2.45,0.55)}]
+    \draw[qmblue, line width=3pt] (-1.3,0) -- (1.3,0);
+    \draw[ax] (0,-0.7) -- (0,0.9);
+    \draw[<->, qmorange] (-1.3,-0.35) -- node[pos=0.75, below, font=\scriptsize] {$L$} (1.3,-0.35);
+  \end{scope}
+  \node[capt] at (2.45,-0.55) {⑦ 細棒（軸過中點）\\[1pt] $I = \frac{1}{12}ML^2$};
+  % (8) 細棒過一端
+  \begin{scope}[xshift=5.3cm]
+  \node[cell] at (2.45,0) {};
+  \begin{scope}[shift={(2.45,0.55)}]
+    \draw[qmblue, line width=3pt] (-1.3,0) -- (1.3,0);
+    \draw[ax] (-1.3,-0.7) -- (-1.3,0.9);
+    \draw[<->, qmorange] (-1.3,-0.35) -- node[below, font=\scriptsize] {$L$} (1.3,-0.35);
+  \end{scope}
+  \node[capt] at (2.45,-0.55) {⑧ 細棒（軸過一端）\\[1pt] $I = \frac{1}{3}ML^2$};
+  \end{scope}
+  % (9) 門：薄板繞一邊
+  \begin{scope}[xshift=10.6cm]
+  \node[cell] at (2.45,0) {};
+  \begin{scope}[shift={(2.45,0.55)}]
+    \fill[qmblue!30] (-0.8,-0.75) rectangle (0.8,0.8);
+    \draw[qmblue, thick] (-0.8,-0.75) rectangle (0.8,0.8);
+    \draw[ax] (-0.8,-0.95) -- (-0.8,1.05);
+    \draw[<->, qmorange] (-0.8,-0.55) -- node[above, font=\scriptsize] {$a$} (0.8,-0.55);
+  \end{scope}
+  \node[capt] at (2.45,-0.55) {⑨ 薄板繞一條邊（如門）\\[1pt] $I = \frac{1}{3}Ma^2$};
+  \end{scope}
+  \end{scope}
+\end{tikzpicture}
+\caption{常見均勻物體的轉動慣量（$M$ 為總質量，紅色虛線為轉軸）。
+① 全部質量在半徑 $R$ 處，係數最大；② 質量由中心分佈到邊緣，平均起來「只算一半」；
+④ 球的質量更集中在中間，係數更小；⑦⑧ 同一根棒，軸由中點移到一端，$I$ 變成四倍；⑨ 門與⑧的棒公式相同。}
+\label{fig:c8-Itable}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c8-Itable}：
+\begin{itemize}
+  \item \textbf{① 與 ② 的比較：}同樣質量 $M$、同樣半徑 $R$，圓環的 $I$ 是圓盤的兩倍。
+        圓環的質量全部在最外圍（$r = R$），圓盤卻有很多質量靠近中心（$r$ 很小），平均起來 $r^2$ 只有 $R^2$ 的一半。
+  \item \textbf{④ 與 ⑤ 的比較：}實心球的係數 $\frac{2}{5} = 0.4$，比球殼的 $\frac{2}{3} \approx 0.67$ 小，道理相同：球殼的質量都在外面。
+  \item \textbf{③ 空心厚圓筒}介乎①與②之間：當 $R_1 \to 0$，它變成實心圓柱 $\frac{1}{2}MR_2^2$；當 $R_1 \to R_2$，它變成薄圓環 $MR^2$。
+        檢查特例是驗證公式的好方法。
+  \item \textbf{⑦ 與 ⑧ 的比較：}同一根棒，換軸後 $I$ 由 $\frac{1}{12}ML^2$ 變成 $\frac{1}{3}ML^2 = \frac{4}{12}ML^2$，正好四倍。與啞鈴例一、例二的「換軸 $I$ 就變」一致。
+  \item \textbf{⑨ 門：}從門鉸的方向看，門就像一根一端固定的棒（門的高度不影響每一小塊到門鉸軸的距離），所以公式與⑧一樣。
+  \item \textbf{圓柱的長度不出現在公式中：}一個長圓柱可以看成很多個薄圓盤疊起來，每個都是 $\frac{1}{2}m R^2$，加起來是 $\frac{1}{2}MR^2$。
+\end{itemize}
+
+\subsection{（選讀）不用微積分求細棒的轉動慣量}
+
+跳過這一小節不影響之後的內容。這裡示範怎樣用「分成很多小段加起來」配合代數，得到⑦和⑧的公式。
+
+\paragraph{細棒繞一端（⑧）。}
+把長 $L$、質量 $M$ 的均勻細棒分成 $N$ 段等長的小段，每段長 $\frac{L}{N}$、質量 $\frac{M}{N}$。
+把每段的質量當作集中在該段的中點：第 $k$ 段的中點離軸 $r_k = \left(k - \frac{1}{2}\right)\frac{L}{N}$（$k = 1, 2, \ldots, N$）。由式~\eqref{eq:c8-I}，
+\[
+  I \approx \sum_{k=1}^{N} \frac{M}{N}\left[\left(k - \tfrac{1}{2}\right)\frac{L}{N}\right]^2
+    = \frac{ML^2}{N^3}\sum_{k=1}^{N}\left(k - \tfrac{1}{2}\right)^2 .
+\]
+（第二步把每項都有的 $\frac{M}{N}$ 和 $\frac{L^2}{N^2}$ 抽出來。）剩下的和有一條代數公式（可以用數學歸納法證明，或對 $N = 1, 2, 3$ 逐一驗算）：
+\[
+  \sum_{k=1}^{N}\left(k - \tfrac{1}{2}\right)^2 = \frac{N(4N^2 - 1)}{12}.
+\]
+例如 $N = 2$：$\left(\frac{1}{2}\right)^2 + \left(\frac{3}{2}\right)^2 = \frac{1}{4} + \frac{9}{4} = \frac{10}{4}$；公式給 $\frac{2(16 - 1)}{12} = \frac{30}{12} = \frac{10}{4}$，吻合。代入得
+\begin{equation}
+  I \approx \frac{ML^2}{N^3}\cdot\frac{N(4N^2 - 1)}{12} = \frac{4N^2 - 1}{12N^2}\,ML^2 = \left(\frac{1}{3} - \frac{1}{12N^2}\right)ML^2 .
+  \label{eq:c8-rod-sum}
+\end{equation}
+\begin{symlist}
+  N & 把棒分成多少小段（段數越多，近似越準） \\
+  M,\ L & 棒的總質量（kg）與長度（m） \\
+  \frac{1}{12N^2} & 「把每段當成一點」造成的誤差；$N$ 越大，這一項越小
+\end{symlist}
+下表列出不同 $N$ 的結果（係數 $\frac{I}{ML^2}$）：
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+段數 $N$ & 1 & 2 & 4 & 10 & 100 \\
+\midrule
+$\frac{I}{ML^2}$ & 0.2500 & 0.3125 & 0.3281 & 0.3325 & 0.333325 \\
+\bottomrule
+\end{tabular}
+\end{center}
+段數越多，結果越接近 $\frac{1}{3} = 0.3333\ldots$。當 $N$ 趨向無限大，誤差項 $\frac{1}{12N^2}$ 趨向零，所以 $I = \frac{1}{3}ML^2$。
+用積分寫，這就是 $I = \int_0^L r^2\,\frac{M}{L}\,\dd r = \frac{1}{3}ML^2$（冊 A 第 7 章「積分入門」：積分正是「分成無限多小段再加起來」）。
+
+\paragraph{細棒繞中點（⑦）：一個不用任何求和的巧妙方法。}
+把繞中點轉動的棒看成\textbf{兩根半棒}，每根長 $\frac{L}{2}$、質量 $\frac{M}{2}$，都是「繞一端」轉動。用剛才的結果：
+\[
+  I = 2 \times \frac{1}{3}\left(\frac{M}{2}\right)\left(\frac{L}{2}\right)^2 = 2 \times \frac{1}{3}\cdot\frac{M}{2}\cdot\frac{L^2}{4} = \frac{1}{12}ML^2 .
+\]
+這利用了 $I$ 的\textbf{可加性}：一個物體由幾部分組成，對同一條軸的 $I$ 就是各部分的 $I$ 相加（因為 $\sum$ 可以分開來加）。
+
+\paragraph{實心圓盤（②）的數值驗證。}
+把圓盤分成 $N$ 個同心細圓環，每個圓環寬 $\frac{R}{N}$。第 $k$ 個圓環的平均半徑是 $r_k = \left(k - \frac{1}{2}\right)\frac{R}{N}$，
+質量與它的面積成正比。計算 $\sum m_k r_k^2$（細節略）得到的係數 $\frac{I}{MR^2}$ 為：
+$N = 1$ 時 0.25，$N = 2$ 時 0.4375，$N = 10$ 時 0.4975，$N = 100$ 時 0.499975——趨向 $\frac{1}{2}$。
+外圈的圓環雖然只是「一條細環」，但它的周長長、質量多，而且 $r^2$ 大，所以貢獻遠大於內圈。
+
+\subsection{平行軸定理}
+
+⑦ 和 ⑧ 的比較提示：只要知道對\textbf{通過質心}的軸的 $I$，就可以求出對任何一條與它\textbf{平行}的軸的 $I$。
+
+\begin{definition}[平行軸定理]
+設 $I_{\text{質心}}$ 為物體對某條通過質心的軸的轉動慣量。對另一條與它平行、相距 $d$ 的軸，轉動慣量為
+\begin{equation}
+  I = I_{\text{質心}} + Md^2 .
+  \label{eq:c8-parallel}
+\end{equation}
+\end{definition}
+\begin{symlist}
+  I_{\text{質心}} & 對通過質心（第 7 章）的軸的轉動慣量，單位：\si{\kilo\gram\metre\squared} \\
+  M & 物體總質量，單位：kg \\
+  d & 新軸與「質心軸」之間的垂直距離，單位：m；兩條軸必須\textbf{平行} \\
+  I & 對新軸的轉動慣量，單位：\si{\kilo\gram\metre\squared}
+\end{symlist}
+
+\paragraph{驗證。}細棒：$I_{\text{質心}} = \frac{1}{12}ML^2$，端點離質心 $d = \frac{L}{2}$，
+$I = \frac{1}{12}ML^2 + M\left(\frac{L}{2}\right)^2 = \frac{1}{12}ML^2 + \frac{3}{12}ML^2 = \frac{1}{3}ML^2$，與⑧完全一致。
+啞鈴：例一 $I_{\text{質心}} = \SI{0.50}{\kilo\gram\metre\squared}$，$M = \SI{2.0}{kg}$，軸移到一個球處 $d = \SI{0.5}{m}$，
+$I = 0.50 + 2.0(0.5)^2 = \SI{1.0}{\kilo\gram\metre\squared}$，與例二一致。
+
+\paragraph{推導（只用代數）。}
+在垂直於軸的平面上，以質心為原點建立座標。第 $i$ 個質點的座標是 $(x_i, y_i)$，它到質心軸的距離平方是 $x_i^2 + y_i^2$。
+把新軸放在 $(d, 0)$，第 $i$ 個質點到新軸的距離平方是
+\[
+  (x_i - d)^2 + y_i^2 = x_i^2 - 2dx_i + d^2 + y_i^2 .
+\]
+乘以 $m_i$ 再全部加起來（用 $\Sigma$ 的兩條規則把每一部分分開）：
+\[
+  I = \sum m_i (x_i^2 + y_i^2) - 2d\sum m_i x_i + d^2\sum m_i .
+\]
+逐項看：第一項正是 $I_{\text{質心}}$；最後一項 $\sum m_i = M$，所以是 $Md^2$；
+中間一項的 $\sum m_i x_i$，由第 7 章的質心公式 $x_{\text{質心}} = \frac{\sum m_i x_i}{M}$，等於 $M x_{\text{質心}}$——
+而我們把原點放在質心，$x_{\text{質心}} = 0$，所以中間一項是\textbf{零}。剩下 $I = I_{\text{質心}} + Md^2$。
+
+\paragraph{重要推論。}因為 $Md^2 \geq 0$，\textbf{在所有互相平行的軸中，通過質心的軸 $I$ 最小}。
+物體最「容易」繞質心轉動——這就是拋出去的扳手、棒球棍、跳水運動員都繞質心翻轉的原因之一。
+
+\conceptcard{轉動慣量}{moment of inertia}
+{物體抵抗「角速度改變」的程度，是轉動版本的質量：$I = \sum m r^2$，單位 \si{\kilo\gram\metre\squared}。
+ 它取決於三樣東西：質量多少、質量離軸多遠（平方）、選哪一條軸。}
+{\SI{2}{kg}、半徑 \SI{0.3}{m} 的實心圓盤：$\frac{1}{2}(2)(0.3)^2 = \SI{0.09}{\kilo\gram\metre\squared}$；
+ 同樣質量和半徑的圓環：\SI{0.18}{\kilo\gram\metre\squared}；
+ \SI{20}{kg}、寬 \SI{0.9}{m} 的門繞門鉸：\SI{5.4}{\kilo\gram\metre\squared}；
+ 地球（把它當作密度向中心增加的球）：約 $0.33MR^2 \approx \SI{8.0e37}{\kilo\gram\metre\squared}$。}
+{走鋼線的人手持一根長竿：長竿令 $I$ 大增，身體受到干擾時轉得很慢，有時間調整；
+ 汽車引擎的飛輪令曲軸轉動平穩；賽車單車用輕的輪框，減少輪的 $I$，令加速更快；
+ 花式溜冰選手收臂令 $I$ 變小（第 9 章）。}
+{\textbf{拿着掃帚轉身}。握住掃帚中間轉，很輕鬆；握住掃帚柄的末端、讓掃帚頭遠離你再轉，就吃力得多。
+ 掃帚還是那把掃帚，只是質量離「軸」（你的手）遠了。}
+
+\conceptcard{轉動動能}{rotational kinetic energy}
+{剛體轉動時各部分動能的總和：$K_{\text{轉}} = \frac{1}{2}I\omega^2$。它不是新的能量形式，而是 $\sum \frac{1}{2}mv^2$ 的縮寫。}
+{飛輪：\SI{500}{kg}、半徑 \SI{0.5}{m}、每分鐘 3000 轉，約 \SI{3.1}{MJ}（例題~8.5）；
+ 地球自轉：$\frac{1}{2}(\num{8.0e37})(\num{7.29e-5})^2 \approx \SI{2.1e29}{J}$。}
+{飛輪儲能系統（電網調頻、不斷電系統）；一級方程式的動能回收系統曾用飛輪儲存剎車能量；
+ 陶藝轉盤、手搖發電機、兒童的「慣性玩具車」都利用轉動動能。}
+{\textbf{轉動的物體像一個「旋轉的電池」}：你用力令它轉起來，能量就存了進去；它慢下來時，能量就放出來。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「轉動慣量只取決於質量」]
+\textbf{錯。}啞鈴例一和例二質量相同，$I$ 相差一倍；圓環與圓盤質量和半徑相同，$I$ 也相差一倍。
+轉動慣量同時取決於「多少質量」和「質量在哪裡」，而且後者是\textbf{平方}的關係，往往比前者更重要。
+\end{think}
+
+\begin{think}[常見誤解二：「一個物體有一個固定的轉動慣量」]
+\textbf{錯。}質量是物體本身的屬性，但轉動慣量是「物體 $+$ 轉軸」的屬性。
+問「這根棒的轉動慣量是多少？」是一個不完整的問題，必須補上「繞哪一條軸」——就像第 1 章「相對於誰」填充題一樣。
+\end{think}
+
+\begin{think}[常見誤解三：「$r$ 是到質心（或到某一點）的距離」]
+\textbf{錯。}$r$ 是到\textbf{轉軸}（一條線）的\textbf{垂直}距離。例如一個球繞通過球心的豎直軸轉，
+球的北極點雖然離球心 $R$，但它就在軸上，$r = 0$，對 $I$ 沒有貢獻。
+\end{think}
+
+\begin{think}[常見誤解四：「原地轉動的物體沒有動能，因為質心不動」]
+\textbf{錯。}$\frac{1}{2}Mv_{\text{質心}}^2$ 只計算了「整體平移」的動能。原地轉動時，每一小塊都在動，動能是 $\frac{1}{2}I\omega^2$。
+\S\ref{sec:c8-rolling} 會看到，一般情況下總動能 $=$ 平移動能 $+$ 轉動動能。
+\end{think}
+
+\begin{physmeaning}[物理意義：質量離軸越遠，越難轉]
+\textbf{1. 轉動慣量把「分佈」變成一個數字。}
+質量告訴我們物體有多少「料」；轉動慣量進一步告訴我們這些「料」放在哪裡。
+對於轉動，放在哪裡比有多少更重要：把同樣的質量移到兩倍遠，$I$ 就變成四倍。
+
+\textbf{2. 設計者可以「調校」轉動慣量。}
+想容易轉動（快速加速、快速改變方向）$\Rightarrow$ 把質量放近軸：賽車單車輪、網球拍握柄附近加重。
+想轉動穩定、不易被干擾 $\Rightarrow$ 把質量放遠離軸：飛輪做成外厚內薄、走鋼線的長竿、陀螺的外緣加厚。
+
+\textbf{3. 通往後續：}在第 9 章，$I$ 會出現在角動量 $L = I\omega$ 中；在冊 E 量子力學，分子的轉動能量是量子化的，
+能階間隔與分子的轉動慣量成反比——天文學家就是由此在星際雲中辨認出分子。
+
+\textbf{接近的例子：}飛輪（質量集中在外圈，接近圓環）；\textbf{偏離的例子：}「質量越大越難轉」只在分佈相同時才成立——
+一個 \SI{2}{kg} 的圓盤可以比一個 \SI{3}{kg} 的實心球更難轉，如果圓盤半徑較大。
+
+\textbf{科技應用：}飛輪儲能、汽車和發電機的轉子設計、人造衛星的姿態控制輪（反作用輪）、機械臂的輕量化設計。
+\end{physmeaning}
+
+\begin{simplebox}
+轉動慣量就是「轉動版的重量感」。同一件東西，重量越遠離你轉動的中心，就越難轉起來，也越難停下來。
+數學上：每一塊質量乘以它離軸距離的平方，全部加起來。轉動的物體有動能 $\frac{1}{2}I\omega^2$——和 $\frac{1}{2}mv^2$ 一模一樣，只是換了字母。
+\end{simplebox}
+
+\begin{example}[飛輪儲能]
+一個飛輪儲能系統的轉子是一個質量 \SI{500}{kg}、半徑 \SI{0.50}{m} 的實心鋼圓柱，以每分鐘 \num{3000} 轉繞中心軸轉動。
+\begin{enumerate}[label=(\alph*)]
+  \item 求轉子的轉動慣量和轉動動能，並以千瓦時（kWh，$\SI{1}{kWh} = \SI{3.6e6}{J}$）表示。
+  \item 這些能量可以令一部 \SI{1.0}{kW} 的電器運作多久（假設全部轉換）？
+  \item 若把同樣質量做成半徑 \SI{0.50}{m} 的薄圓環，動能變成多少？
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+  \item 查圖~\ref{fig:c8-Itable}②：$I = \frac{1}{2}MR^2 = \frac{1}{2}(500)(0.50)^2 = \SI{62.5}{\kilo\gram\metre\squared}$。
+        $\omega = \frac{2\pi \times 3000}{60} = 100\pi \approx \SI{314.2}{\radian\per\second}$。由式~\eqref{eq:c8-Krot}：
+        \[ K = \frac{1}{2}I\omega^2 = \frac{1}{2}(62.5)(314.2)^2\ \mathrm{J} \approx \SI{3.08e6}{J}. \]
+        換算：$\frac{\num{3.08e6}}{\num{3.6e6}} \approx \SI{0.86}{kWh}$。
+  \item 時間 $= \frac{\text{能量}}{\text{功率}} = \frac{\SI{3.08e6}{J}}{\SI{1000}{W}} \approx \SI{3080}{s} \approx 51$ 分鐘。
+  \item 圓環 $I = MR^2 = \SI{125}{\kilo\gram\metre\squared}$，是圓柱的兩倍，所以 $K \approx \SI{6.17e6}{J}$，也是兩倍。
+\end{enumerate}
+\textbf{意義：}同樣的材料，放在外圈就能儲存雙倍能量。所以高效能飛輪的質量大多集中在外緣。
+不過邊緣的速率 $v = R\omega \approx \SI{157}{\metre\per\second}$，材料要承受巨大的向心加速度（約 $\num{5e4}\,\si{\metre\per\second\squared}$），
+轉速不能無限提高——飛輪的極限往往是材料會不會被「甩爆」。
+\end{solution}
+\end{example}
+
+\begin{example}[門的轉動慣量]
+一扇均勻的木門，質量 \SI{20}{kg}、寬 \SI{0.90}{m}。求它繞門鉸的轉動慣量：(a) 直接查表；(b) 用平行軸定理。
+(c) 若門以 \SI{2.0}{\radian\per\second} 關上，它有多少動能？門邊（離門鉸最遠處）的速率是多少？
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+  \item 圖~\ref{fig:c8-Itable}⑨：$I = \frac{1}{3}Ma^2 = \frac{1}{3}(20)(0.90)^2 = \SI{5.4}{\kilo\gram\metre\squared}$。
+  \item 通過門中線（質心）的豎直軸：$I_{\text{質心}} = \frac{1}{12}Ma^2 = \frac{1}{12}(20)(0.81) = \SI{1.35}{\kilo\gram\metre\squared}$。
+        門鉸離中線 $d = \SI{0.45}{m}$。由式~\eqref{eq:c8-parallel}：$I = 1.35 + 20(0.45)^2 = 1.35 + 4.05 = \SI{5.4}{\kilo\gram\metre\squared}$。與 (a) 一致。
+  \item $K = \frac{1}{2}(5.4)(2.0)^2 = \SI{10.8}{J}$；門邊速率 $v = r\omega = (0.90)(2.0) = \SI{1.8}{\metre\per\second}$。
+\end{enumerate}
+\textbf{意義：}\SI{10.8}{J} 相當於把 \SI{1.1}{kg} 的物件舉高 \SI{1}{m} 所需的能量，全部在門邊與門框相撞的一刻釋放——
+所以被大力關上的門夾到手指會非常痛，很多門都裝了「緩衝關門器」吸收這些能量。
+\end{solution}
+\end{example}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 轉動動能 $K_{\text{轉}} = \frac{1}{2}I\omega^2$，轉動慣量 $I = \sum m r^2$（\si{\kilo\gram\metre\squared}）。$I$ 是轉動版的質量。
+  \item 離軸距離平方加總法：畫軸 $\to$ 量到軸的垂直距離 $\to$ 平方乘質量 $\to$ 加起來。
+  \item $I$ 取決於質量、分佈和轉軸；質量離軸越遠，$I$ 越大（平方關係）。
+  \item 常見 $I$：圓環 $MR^2$，圓盤 $\frac{1}{2}MR^2$，實心球 $\frac{2}{5}MR^2$，球殼 $\frac{2}{3}MR^2$，細棒 $\frac{1}{12}ML^2$（中點）、$\frac{1}{3}ML^2$（一端）。
+  \item 平行軸定理：$I = I_{\text{質心}} + Md^2$；通過質心的軸 $I$ 最小。
+\end{itemize}
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{力矩：什麼令物體轉動？}
+\label{sec:c8-torque}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節發現，轉動慣量 $I$ 是轉動版本的質量。第 4 章說，令質量加速的是\textbf{力}。
+那麼，令轉動慣量「角加速」的是什麼？直覺的答案是「也是力」——但這個答案不完整。
+同樣大小的力，推在門的不同位置、朝不同方向，效果可以天差地遠。
+這一節定義\textbf{力矩}：力的「轉動效果」。
+\end{bridge}
+
+\subsection{動機：推門的三種方法}
+
+做一個簡單的實驗：用一隻手指推一扇門。
+\begin{enumerate}
+  \item 推在門把附近（遠離門鉸），垂直於門面推：門很容易就轉開。
+  \item 推在門鉸附近，同樣垂直於門面推：要用很大的力，門才勉強移動。
+  \item 推在門把附近，但方向是\textbf{沿着門面指向門鉸}：無論多用力，門都不會轉。
+\end{enumerate}
+三次推力的大小可以完全一樣，效果卻完全不同。可見力的轉動效果取決於三樣東西：
+\textbf{力有多大}、\textbf{力作用在離軸多遠的地方}、\textbf{力的方向}。
+我們要找一個量，把這三樣東西合成一個數字。
+
+\subsection{力矩的定義}
+
+設剛體可以繞通過點 $O$ 的固定軸轉動（軸垂直於紙面）。一個力 $\vec{F}$ 作用在剛體上的點 $P$，
+由 $O$ 到 $P$ 的向量是 $\vec{r}$，$\vec{r}$ 與 $\vec{F}$ 之間的夾角是 $\theta$（圖~\ref{fig:c8-torque-def}）。
+
+\begin{definition}[力矩]
+力 $\vec{F}$ 對轉軸 $O$ 的\kw{力矩}{torque}（大小）定義為
+\begin{equation}
+  \tau = rF\sin\theta .
+  \label{eq:c8-torque}
+\end{equation}
+按本書約定，力矩令物體\textbf{逆時針}轉動時取正，\textbf{順時針}轉動時取負。
+\end{definition}
+\begin{symlist}
+  \tau & 力矩（希臘字母 tau），單位：\si{\newton\metre}（牛頓米） \\
+  r & 由轉軸到力的作用點的距離，單位：m \\
+  F & 力的大小，單位：N \\
+  \theta & $\vec{r}$ 與 $\vec{F}$ 之間的夾角（把兩個向量的尾巴放在一起來量），$0^\circ \leq \theta \leq 180^\circ$ \\
+  \sin\theta & 正弦函數（冊 A 第 2 章）：$\theta = 90^\circ$ 時最大（$= 1$），$\theta = 0^\circ$ 或 $180^\circ$ 時為 0
+\end{symlist}
+
+式~\eqref{eq:c8-torque} 有兩種等價的「讀法」，各有用處（圖~\ref{fig:c8-torque-def}）：
+\begin{equation}
+  \tau = r_{\perp}F = rF_{\perp}, \qquad r_{\perp} = r\sin\theta,\quad F_{\perp} = F\sin\theta .
+  \label{eq:c8-torque-2}
+\end{equation}
+\begin{symlist}
+  r_{\perp} & \kw{力臂}{lever arm, moment arm}：由轉軸到力的\kw{作用線}{line of action}的\textbf{垂直}距離，單位：m \\
+  F_{\perp} & 力垂直於 $\vec{r}$ 的分量，單位：N；只有這個分量有轉動效果 \\
+  \text{作用線} & 沿力的方向、穿過作用點、向兩邊無限延長的直線
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % ---- 左：力臂 ----
+  \begin{scope}
+    \fill[qmgray!15] (-0.3,-0.3) rectangle (3.4,0.3);
+    \draw[qmgray] (-0.3,-0.3) rectangle (3.4,0.3);
+    \fill[qmblue] (0,0) circle (0.1) node[below left=2pt] {$O$};
+    \draw[->, qmblue, thick] (0,0) -- (3,0) node[midway, above] {$\vec{r}$};
+    \fill (3,0) circle (0.05) node[below right] {$P$};
+    \draw[dashed, qmgray] (1.6,-2.425) -- (4.2,2.078);
+    \draw[->, qmred, very thick] (3,0) -- (3.9,1.56) node[right] {$\vec{F}$};
+    \draw[qmorange, very thick] (0,0) -- (2.25,-1.299);
+    \node[qmorange, below left] at (1.2,-0.65) {\ding{172} $r_{\perp} = r\sin\theta$};
+    \draw[qmorange] (2.25,-1.299) -- ++(-0.13,0.075) -- ++(0.075,0.13) -- ++(0.13,-0.075);
+    \draw[qmteal] (3.5,0) arc (0:60:0.5);
+    \node[qmteal] at (3.75,0.35) {$\theta$};
+    \node[qmgray, font=\scriptsize, anchor=west] at (1.8,-2.45) {作用線};
+    \node[align=center] at (1.8,-3.1) {\textbf{讀法一：力臂}\quad $\tau = r_{\perp}F$};
+  \end{scope}
+  % ---- 右：垂直分量 ----
+  \begin{scope}[xshift=8cm]
+    \fill[qmgray!15] (-0.3,-0.3) rectangle (3.4,0.3);
+    \draw[qmgray] (-0.3,-0.3) rectangle (3.4,0.3);
+    \fill[qmblue] (0,0) circle (0.1) node[below left=2pt] {$O$};
+    \draw[->, qmblue, thick] (0,0) -- (3,0) node[midway, above] {$\vec{r}$};
+    \fill (3,0) circle (0.05);
+    \draw[->, qmred, very thick] (3,0) -- (3.9,1.56) node[right] {$\vec{F}$};
+    \draw[->, qmorange, very thick] (3,0) -- (3,1.56);
+    \node[qmorange, anchor=east] at (2.95,1.3) {\ding{173} $F_{\perp} = F\sin\theta$};
+    \draw[->, qmpurple, very thick] (3,0) -- (3.9,0);
+    \node[qmpurple, anchor=north] at (4.05,-0.35) {\ding{174} $F_{\parallel}$};
+    \draw[dashed, qmgray] (3,1.56) -- (3.9,1.56) -- (3.9,0);
+    \node[align=center] at (1.8,-3.1) {\textbf{讀法二：垂直分量}\quad $\tau = rF_{\perp}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{力矩的兩種讀法。左：\ding{172} 力臂 $r_{\perp}$ 是由轉軸 $O$ 到力的作用線（灰色虛線）的垂直距離，$\tau = r_{\perp}F$。
+右：把 $\vec{F}$ 分解成 \ding{173} 垂直於 $\vec{r}$ 的分量 $F_{\perp}$ 和 \ding{174} 沿 $\vec{r}$ 的分量 $F_{\parallel}$；
+$F_{\parallel}$ 指向（或背向）轉軸，只會拉扯轉軸，不會令物體轉動，所以 $\tau = rF_{\perp}$。}
+\label{fig:c8-torque-def}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c8-torque-def}：
+\begin{itemize}
+  \item \ding{172} 左圖的橙色線段由 $O$ 垂直地伸到作用線上。在它與 $O$、$P$ 組成的直角三角形中，斜邊是 $r$，
+        橙色線段是 $\theta$ 的對邊（$\theta$ 與作用線和 $\vec{r}$ 延長線之間的角相等），所以它的長度是 $r\sin\theta$。
+  \item \ding{173} 右圖把力分成兩個互相垂直的分量。垂直於 $\vec{r}$ 的分量 $F\sin\theta$ 「推着」物體繞 $O$ 轉。
+  \item \ding{174} 沿 $\vec{r}$ 的分量 $F\cos\theta$ 直接指向或背離轉軸，就像推門時沿門面推向門鉸，完全沒有轉動效果。
+  \item 兩種讀法得到同一個答案：$r_{\perp}F = (r\sin\theta)F = r(F\sin\theta) = rF_{\perp}$。乘法的次序不重要，$\sin\theta$ 跟 $r$ 還是跟 $F$ 都一樣。
+\end{itemize}
+
+\subsection{判斷方法：力臂判斷法}
+
+\begin{keyidea}[力臂判斷法]
+要求一個力對某轉軸的力矩：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{定軸：}標出轉軸 $O$（題目沒有指定時，自己選一個，見 \S\ref{sec:c8-equilibrium}）。
+  \item[\ding{173}] \textbf{畫作用線：}沿力的方向畫一條穿過作用點的直線，向兩邊延長。
+  \item[\ding{174}] \textbf{量力臂：}由 $O$ 向作用線畫垂線，垂線的長度就是力臂 $r_{\perp}$。
+        \textbf{若作用線穿過 $O$，力臂為零，力矩為零。}
+  \item[\ding{175}] \textbf{相乘並定正負：}$|\tau| = r_{\perp}F$；想像只有這一個力作用，物體會逆時針轉就取正，順時針就取負。
+\end{enumerate}
+\end{keyidea}
+
+下面用推門的三種情況套用這個方法（圖~\ref{fig:c8-door-panels}）。門寬 \SI{0.80}{m}，由上方俯視，門鉸在左端；推力都是 \SI{10}{N}，作用在門把處（離門鉸 \SI{0.80}{m}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=5.0cm},
+  lab/.style={align=flush center, anchor=north, text width=4.6cm, font=\footnotesize}]
+  % ---- 例一：垂直推 ----
+  \node[panel] at (2.45,1.5) {};
+  \fill[qmgray!40] (0.6,2.6) rectangle (3.8,2.75);
+  \fill[qmblue] (0.6,2.675) circle (0.09);
+  \node[font=\scriptsize, anchor=south] at (0.6,2.8) {門鉸 $O$};
+  \draw[->, qmred, very thick] (3.7,3.6) -- (3.7,2.8);
+  \node[qmred, font=\scriptsize, anchor=west] at (3.75,3.4) {$F$};
+  \draw[dashed, qmgray] (3.7,3.9) -- (3.7,1.95);
+  \draw[<->, qmorange, thick] (0.6,2.3) -- (3.7,2.3);
+  \node[qmorange, font=\scriptsize, anchor=north] at (2.15,2.25) {$r_{\perp} = \SI{0.80}{m}$};
+  \node[lab] at (2.45,1.55) {\textbf{例一：垂直門面推}\\[2pt]
+    $\theta = 90^\circ$，$r_{\perp} = r$\\
+    $\tau = (0.80)(10) = \SI{8.0}{\newton\metre}$};
+  % ---- 例二：斜推 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,1.5) {};
+  \fill[qmgray!40] (0.6,2.6) rectangle (3.8,2.75);
+  \fill[qmblue] (0.6,2.675) circle (0.09);
+  \node[font=\scriptsize, anchor=south] at (0.6,2.8) {門鉸 $O$};
+  \draw[->, qmred, very thick] (4.393,3.075) -- (3.7,2.675);
+  \node[qmred, font=\scriptsize, anchor=south] at (4.3,3.1) {$F$};
+  \draw[dashed, qmgray] (4.5,3.137) -- (1.2,1.232);
+  \draw[qmorange, very thick] (0.6,2.675) -- (1.375,1.333);
+  \node[qmorange, font=\scriptsize, anchor=east] at (0.95,1.95) {$r_{\perp}$};
+  \draw[qmteal] (3.2,2.675) arc (180:210:0.5);
+  \node[qmteal, font=\scriptsize] at (2.78,2.47) {$30^\circ$};
+  \node[lab] at (2.45,1.1) {\textbf{例二：斜 $30^\circ$ 推}\\[2pt]
+    $r_{\perp} = 0.80\sin 30^\circ = \SI{0.40}{m}$\\
+    $\tau = \SI{4.0}{\newton\metre}$（一半）};
+  \end{scope}
+  % ---- 例三：推向門鉸 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,1.5) {};
+  \fill[qmgray!40] (0.6,2.6) rectangle (3.8,2.75);
+  \fill[qmblue] (0.6,2.675) circle (0.09);
+  \node[font=\scriptsize, anchor=south] at (0.6,2.8) {門鉸 $O$};
+  \draw[->, qmred, very thick] (4.55,2.675) -- (3.8,2.675);
+  \node[qmred, font=\scriptsize, anchor=south] at (4.35,2.75) {$F$};
+  \draw[dashed, qmgray] (0.3,2.675) -- (0.55,2.675);
+  \node[qmorange, font=\scriptsize, align=center] at (2.2,2.2) {作用線穿過 $O$};
+  \node[lab] at (2.45,1.55) {\textbf{例三：沿門面推向門鉸}\\[2pt]
+    $\theta = 180^\circ$，$r_{\perp} = 0$\\
+    $\tau = 0$：門不會轉};
+  \end{scope}
+\end{tikzpicture}
+\caption{力臂判斷法：同樣 \SI{10}{N} 的力推在門把處（俯視圖）。例一力臂最大；例二的作用線（灰色虛線）離門鉸較近，力臂只有一半；
+例三的作用線穿過門鉸，力臂為零。}
+\label{fig:c8-door-panels}
+\end{figure}
+
+\paragraph{例一：垂直門面推。}
+\ding{172} 軸在門鉸 $O$。\ding{173} 力垂直於門面，作用線是一條垂直於門的直線，穿過門把。
+\ding{174} 由 $O$ 到這條線的垂直距離就是門的寬度：$r_{\perp} = \SI{0.80}{m}$。
+\ding{175} $|\tau| = (\SI{0.80}{m})(\SI{10}{N}) = \SI{8.0}{\newton\metre}$。圖中門會順時針轉（由上看），所以 $\tau = \SI{-8.0}{\newton\metre}$。
+用式~\eqref{eq:c8-torque} 核對：$\theta = 90^\circ$，$\sin 90^\circ = 1$，$\tau = rF = 8.0$，一致。
+
+\paragraph{例二：與門面成 $30^\circ$ 推。}
+\ding{173} 作用線斜着穿過門把。\ding{174} 由 $O$ 到作用線的垂直距離，是以 $r = \SI{0.80}{m}$ 為斜邊、以 $30^\circ$ 為一角的直角三角形的對邊：
+$r_{\perp} = 0.80\sin 30^\circ = \SI{0.40}{m}$。\ding{175} $|\tau| = (0.40)(10) = \SI{4.0}{\newton\metre}$。
+同一個力、同一個作用點，只是換了方向，力矩就減了一半。
+
+\paragraph{例三：沿門面推向門鉸。}
+\ding{173} 作用線沿着門面，\textbf{穿過門鉸}。\ding{174} $r_{\perp} = 0$。\ding{175} $\tau = 0$。
+這個力只是把門鉸壓緊，門完全不會轉。用式~\eqref{eq:c8-torque} 核對：$\theta = 180^\circ$，$\sin 180^\circ = 0$。
+
+\paragraph{每個符號的意義。}三個例子中 $F = \SI{10}{N}$、$r = \SI{0.80}{m}$ 都相同；
+改變的只是 $\theta$，因而改變了力臂 $r_{\perp} = r\sin\theta$。$\tau$ 的單位 \si{\newton\metre} 直接來自「力乘距離」。
+
+\paragraph{連回前面的結果。}
+第 6 章計算功時，$W = Fd\cos\theta$ 只計算力\textbf{沿位移方向}的分量；
+現在 $\tau = rF\sin\theta$ 只計算力\textbf{垂直於 $\vec{r}$} 的分量。兩者都是「只有一部分的力有用」的想法，只是有用的方向不同。
+\S\ref{sec:c8-work} 會看到兩者的深層聯繫：力矩做的功正是由 $F_{\perp}$ 做的。
+
+\paragraph{生活類比。}
+力臂就像\textbf{槓桿的長度}。阿基米德說：「給我一個支點和一根夠長的槓桿，我就能撬動地球。」
+他的意思正是：力臂越長，同樣的力產生的力矩越大。力臂判斷法用一句話概括：
+\textbf{轉動效果 $=$ 力 $\times$ 轉軸到作用線的垂直距離。}
+
+\subsection{合力矩}
+
+當幾個力同時作用在一個剛體上，每個力對同一轉軸各有一個力矩。它們的總轉動效果是
+\begin{equation}
+  \tau_{\text{合}} = \sum_i \tau_i = \tau_1 + \tau_2 + \tau_3 + \cdots
+  \label{eq:c8-nettorque}
+\end{equation}
+\begin{symlist}
+  \tau_i & 第 $i$ 個力對\textbf{同一轉軸}的力矩，逆時針為正、順時針為負，單位：\si{\newton\metre} \\
+  \tau_{\text{合}} & \kw{合力矩}{net torque}：所有力矩的代數和，單位：\si{\newton\metre}
+\end{symlist}
+正負號在這裡非常重要：一個力想令物體逆時針轉，另一個想令它順時針轉，兩者會互相抵消，就像向東和向西的力互相抵消一樣。
+
+\paragraph{重力的力矩。}一個物體的每一小塊都受重力，每一小塊都有自己的力矩。
+在 \S\ref{sec:c8-equilibrium} 我們會證明：在均勻重力場中，所有這些小力矩的總和，等於「把總重量 $Mg$ 集中在質心」所產生的力矩。
+所以計算重力的力矩時，\textbf{把重力畫在質心}就可以了。
+
+\subsection{力矩的方向：叉積}
+
+在固定軸的問題中，用「逆時針為正」就足以表示力矩的方向。但在三維空間中，力矩和角速度一樣，
+是一個沿轉軸的向量，數學上用\textbf{叉積}寫出來。
+
+\begin{mathnote}[數學小提醒：向量的叉積（外積）]
+第 6 章學過兩個向量的\textbf{點積} $\vec{A}\cdot\vec{B} = AB\cos\theta$，結果是一個\textbf{數字}。
+兩個向量還有另一種乘法，結果是一個\textbf{向量}，叫\kw{叉積}{cross product}（也叫外積），寫作 $\vec{A}\times\vec{B}$（讀作「A 叉 B」）。它的定義是：
+\begin{itemize}
+  \item \textbf{大小：}$|\vec{A}\times\vec{B}| = AB\sin\theta$，其中 $\theta$ 是兩向量的夾角。
+        幾何意義：這正是以 $\vec{A}$、$\vec{B}$ 為兩邊的平行四邊形的\textbf{面積}（底 $A$ 乘高 $B\sin\theta$）。
+  \item \textbf{方向：}同時垂直於 $\vec{A}$ 和 $\vec{B}$（即垂直於它們所在的平面）。垂直的方向有兩個（「向上」或「向下」），
+        用\textbf{右手定則}選：右手四指指向 $\vec{A}$，然後向 $\vec{B}$ 彎曲（彎過較小的那個角），拇指所指就是 $\vec{A}\times\vec{B}$ 的方向。
+\end{itemize}
+重要性質（每一條都可以用上面的定義直接驗證）：
+\begin{enumerate}
+  \item \textbf{次序有關係：}$\vec{B}\times\vec{A} = -\vec{A}\times\vec{B}$。（四指改由 $\vec{B}$ 彎向 $\vec{A}$，拇指就反過來。）這和普通乘法 $ab = ba$ 不同。
+  \item \textbf{平行的向量叉積為零：}$\theta = 0^\circ$ 或 $180^\circ$ 時 $\sin\theta = 0$。特別地，$\vec{A}\times\vec{A} = \vec{0}$。
+  \item \textbf{互相垂直時最大：}$\theta = 90^\circ$ 時大小為 $AB$。
+  \item \textbf{單位向量：}$\hat{x}\times\hat{y} = \hat{z}$、$\hat{y}\times\hat{z} = \hat{x}$、$\hat{z}\times\hat{x} = \hat{y}$（第 1 章的右手座標系正是這樣定義的）。
+\end{enumerate}
+用分量計算叉積的公式，以及更多例子，見冊 A 第 3 章「向量」。本章只需要「大小 $= AB\sin\theta$、方向用右手定則」。
+\end{mathnote}
+
+\begin{definition}[力矩向量]
+\begin{equation}
+  \vec{\tau} = \vec{r}\times\vec{F} .
+  \label{eq:c8-torque-vec}
+\end{equation}
+\end{definition}
+\begin{symlist}
+  \vec{r} & 由轉軸上的點 $O$ 指向力的作用點的向量，單位：m \\
+  \vec{F} & 作用力，單位：N \\
+  \vec{\tau} & 力矩向量：大小 $rF\sin\theta$（與式~\eqref{eq:c8-torque} 相同），方向由右手定則決定，沿轉軸，單位：\si{\newton\metre}
+\end{symlist}
+注意次序是 $\vec{r}\times\vec{F}$，不是 $\vec{F}\times\vec{r}$（後者方向相反）。
+在紙面上的問題中，$\vec{r}$ 和 $\vec{F}$ 都在紙面上，所以 $\vec{\tau}$ 垂直於紙面：
+逆時針的力矩指向紙外（常用符號 $\odot$，像看到箭頭的尖端），順時針的力矩指向紙內（符號 $\otimes$，像看到箭尾的羽毛）。
+這正好與「逆時針為正」的約定一致：$+z$ 方向指出紙面。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 左：扭鬆（逆時針）
+  \begin{scope}
+    \draw[qmgray!80!black, fill=qmgray!25] (0,0) circle (0.45);
+    \draw[qmgray!80!black, fill=qmgray!45] (0:0.3) -- (60:0.3) -- (120:0.3) -- (180:0.3) -- (240:0.3) -- (300:0.3) -- cycle;
+    \draw[qmgray!80!black, fill=qmgray!30, rounded corners=2pt] (0.35,-0.15) rectangle (3.3,0.15);
+    \draw[->, qmred, very thick] (3.1,-0.2) -- (3.1,1.2) node[above] {$\vec{F}$};
+    \draw[->, qmblue, thick] (0,0) -- (3.05,0);
+    \node[qmblue, anchor=north] at (1.8,-0.2) {$\vec{r}$};
+    \draw[->, qmteal, thick] (1.0,0.45) arc (25:110:1.0);
+    \node[qmteal, font=\scriptsize] at (-0.3,1.3) {逆時針};
+    \draw[qmred, thick] (0,0) circle (0.13); \fill[qmred] (0,0) circle (0.045);
+    \node[qmred, anchor=north, align=center, font=\scriptsize] at (0,-0.55) {\ding{172} $\vec{\tau}$ 指出紙面（$\odot$）\\ 螺絲退出（扭鬆）};
+  \end{scope}
+  % 右：扭緊（順時針）
+  \begin{scope}[xshift=7.5cm]
+    \draw[qmgray!80!black, fill=qmgray!25] (0,0) circle (0.45);
+    \draw[qmgray!80!black, fill=qmgray!45] (0:0.3) -- (60:0.3) -- (120:0.3) -- (180:0.3) -- (240:0.3) -- (300:0.3) -- cycle;
+    \draw[qmgray!80!black, fill=qmgray!30, rounded corners=2pt] (0.35,-0.15) rectangle (3.3,0.15);
+    \draw[->, qmred, very thick] (3.1,0.2) -- (3.1,-1.2) node[below] {$\vec{F}$};
+    \draw[->, qmblue, thick] (0,0) -- (3.05,0);
+    \node[qmblue, anchor=south] at (1.8,0.2) {$\vec{r}$};
+    \draw[->, qmteal, thick] (1.0,-0.45) arc (-25:-110:1.0);
+    \node[qmteal, font=\scriptsize] at (-0.3,-1.3) {順時針};
+    \draw[qmred, thick] (0,0) circle (0.13);
+    \draw[qmred, thick] (-0.09,-0.09) -- (0.09,0.09) (-0.09,0.09) -- (0.09,-0.09);
+    \node[qmred, anchor=south, align=center, font=\scriptsize] at (0,0.55) {\ding{173} $\vec{\tau}$ 指入紙面（$\otimes$）\\ 螺絲前進（扭緊）};
+  \end{scope}
+\end{tikzpicture}
+\caption{力矩的方向（由上方俯視扳手和螺絲）。\ding{172} 逆時針扭：四指由 $\vec{r}$（向右）彎向 $\vec{F}$（向上），拇指指出紙面，
+普通（右旋）螺絲向你退出，即扭鬆；\ding{173} 順時針扭：拇指指入紙面，螺絲向紙內前進，即扭緊。
+這就是「順時針扭緊、逆時針扭鬆」的由來。}
+\label{fig:c8-torque-dir}
+\end{figure}
+
+圖~\ref{fig:c8-torque-dir} 說明右手定則在日常生活中的直接意義：普通螺絲、樽蓋、水龍頭都是「右旋」的，
+\textbf{力矩向量的方向正是螺絲前進的方向}。扭緊時順時針（由你的方向看），力矩指向遠離你的方向，螺絲就「鑽進去」。
+
+\conceptcard{力矩}{torque}
+{力的轉動效果：$\tau = rF\sin\theta = r_{\perp}F$，即「力 $\times$ 力臂」，單位 \si{\newton\metre}。
+ 向量形式 $\vec{\tau} = \vec{r}\times\vec{F}$，方向沿轉軸，由右手定則決定。力矩總是\textbf{對某一轉軸}而言。}
+{推門把（\SI{10}{N}，\SI{0.8}{m}）：\SI{8}{\newton\metre}；汽車車輪螺絲的扭緊規格：約 \SIrange[range-phrase={\,至\,}, range-units=single]{100}{140}{\newton\metre}；
+ 普通轎車引擎的最大扭力：約 \SIrange[range-phrase={\,至\,}, range-units=single]{150}{400}{\newton\metre}；用手扭開樽蓋：約 \SIrange[range-phrase={\,至\,}, range-units=single]{1}{3}{\newton\metre}。}
+{扳手、螺絲批、門把、單車踏板、方向盤、開瓶器、剪刀、鉗子的設計，全部在「增大力臂」；
+ 汽車維修用\textbf{扭力扳手}，按規格把螺絲扭緊到指定力矩，太鬆會甩脫，太緊會把螺絲扭斷。}
+{\textbf{蹺蹺板}。一個細小的孩子坐得離支點遠一點，就能和一個大人平衡：
+ 決定蹺蹺板往哪邊倒的，不是誰重，而是誰的「重量 $\times$ 距離」大。}
+
+\conceptcard{力偶}{couple}
+{兩個大小相等、方向相反、但作用線\textbf{不重合}的力。它們的合力為零（物體不會平移），
+ 但合力矩不為零（物體會轉動）。力偶的力矩等於其中一個力乘以兩條作用線之間的垂直距離，而且對任何轉軸都一樣。}
+{雙手握方向盤轉彎：左手向上推、右手向下拉；扭開水龍頭或樽蓋時兩指的相反推力；指南針在地磁場中受到的一對磁力。}
+{方向盤、十字形車輪扳手（雙手一推一拉）、螺絲攻的 T 形手柄，都用力偶產生純轉動，而不會把物體推向一邊。}
+{\textbf{兩個人在旋轉門的兩邊朝相反方向推}：門不會被推向任何一邊，卻轉得特別快。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「力越大，力矩就越大」]
+\textbf{不一定。}力矩 $= $ 力 $\times$ 力臂。一個很大的力，如果作用線穿過轉軸（例三），力矩是零；
+一個小力如果力臂很長，力矩可以很大。這就是為什麼瘦弱的人用長扳手，也能扭開大力士用短扳手扭不開的螺絲。
+\end{think}
+
+\begin{think}[常見誤解二：「力矩的單位 \si{\newton\metre} 就是焦耳」]
+\textbf{不是。}雖然 $\SI{1}{J} = \SI{1}{\newton\metre}$ 在單位上相同，但功是「力 $\times$ \textbf{沿力方向}的位移」，
+力矩是「力 $\times$ \textbf{垂直於力方向}的距離」，物理意義完全不同。習慣上，力矩\textbf{只寫} \si{\newton\metre}，\textbf{永遠不寫} J。
+（\S\ref{sec:c8-work} 會看到兩者的聯繫：力矩乘以轉過的弧度，才是功。）
+\end{think}
+
+\begin{think}[常見誤解三：「力矩是力的一種」]
+\textbf{不是。}力矩不是一個新的力，而是一個力「相對於某條軸」的轉動效果。
+同一個力，對不同的軸有不同的力矩；說「這個力矩是多少」而不說「對哪一條軸」，就像說「位置是 \SI{3}{m}」而不說原點在哪。
+\end{think}
+
+\begin{think}[常見誤解四：「$r$ 是由軸到力的箭頭尖端的距離」]
+\textbf{錯。}$r$ 是由軸到力的\textbf{作用點}（力施加在物體上的那一點）的距離；箭頭畫多長只代表力有多大。
+而且真正起作用的是力臂 $r_{\perp}$，不是 $r$ 本身。
+\end{think}
+
+\begin{physmeaning}[物理意義：力矩——力的「轉動版本」]
+\textbf{1. 力決定平移，力矩決定轉動。}
+第 4 章：合力決定質心怎樣加速。本章：合力矩決定剛體怎樣角加速（下一節）。
+一個物體可以合力為零、合力矩不為零（力偶：原地轉動），也可以合力不為零、合力矩為零（沿作用線穿過質心推：只平移不轉動）。
+
+\textbf{2. 力臂是人類最古老的「放大器」。}
+槓桿、扳手、門把、剪刀、手推車、划艇的槳……人類發明的第一批機械，本質上都是「用力臂放大力矩」。
+代價是：力臂越長，手要移動的距離越遠（\S\ref{sec:c8-work}：功不會被放大）。
+
+\textbf{3. 力矩是向量，方向沿轉軸。}
+這看似抽象，但在第 9 章會帶來驚人的結果：旋轉中的陀螺受到重力矩時，不是倒下，而是繞着豎直軸「進動」。
+
+\textbf{接近與違反的例子：}門、扳手、蹺蹺板——力矩的概念完全適用；
+流體中的漩渦、變形中的物體——不是剛體，要更複雜的描述。
+
+\textbf{科技應用：}扭力扳手、汽車引擎的扭力規格、機械人關節的馬達選擇（每個關節要承受多大力矩）、
+起重機的「力矩限制器」（吊臂伸得越遠，能吊的重量越少，因為力矩 $=$ 重量 $\times$ 伸出的距離）。
+\end{physmeaning}
+
+\begin{simplebox}
+力矩就是「扭的力度」。扭得動與否，要看三樣東西：用多大力、在多遠用力、朝什麼方向用力。
+最有效的方法：\textbf{在最遠的地方、垂直地用力}。如果朝着軸心用力，多大力都扭不動。
+\end{simplebox}
+
+\begin{example}[用扳手鬆開車輪螺絲]
+要鬆開一顆車輪螺絲，需要 \SI{120}{\newton\metre} 的力矩。車上附送的扳手長 \SI{0.30}{m}（由螺絲中心量到手握的地方）。
+\begin{enumerate}[label=(\alph*)]
+  \item 若垂直於扳手用力，最少要用多大的力？
+  \item 若因為空間所限，只能以與扳手成 $60^\circ$ 的方向用力，要多大的力？
+  \item 若在扳手套上一根鐵管，令力臂變成 \SI{0.60}{m}，垂直用力要多大的力？一個體重 \SI{65}{kg} 的人站在扳手末端（扳手水平），能產生多大的力矩？
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+  \item 垂直用力，$\sin 90^\circ = 1$：$F = \frac{\tau}{r} = \frac{120}{0.30} = \SI{400}{N}$——相當於舉起約 \SI{41}{kg} 的物件，相當吃力。
+  \item $F = \frac{\tau}{r\sin\theta} = \frac{120}{(0.30)\sin 60^\circ} = \frac{120}{0.260} \approx \SI{462}{N}$。角度不對，要多用約 15\% 的力。
+  \item $F = \frac{120}{0.60} = \SI{200}{N}$，只需原來的一半。
+        站在水平扳手末端，重力 $mg = (65)(9.8) = \SI{637}{N}$ 垂直向下，與水平扳手垂直，力臂就是 \SI{0.60}{m}：
+        $\tau = (0.60)(637) \approx \SI{382}{\newton\metre}$，遠超所需。
+\end{enumerate}
+\textbf{意義：}「套鐵管」和「用腳踩」是車房師傅的常用技巧——兩者都在增大力矩。
+但要小心：\SI{382}{\newton\metre} 已經足以把螺絲扭斷，所以\textbf{扭緊}螺絲時絕不可以這樣做，要用扭力扳手控制在規格之內。
+\end{solution}
+\end{example}
+
+\begin{example}[蹺蹺板上的合力矩]
+一條長 \SI{4.0}{m} 的均勻蹺蹺板，支點在正中。一個 \SI{25}{kg} 的小孩坐在支點左方 \SI{1.5}{m}，一個 \SI{35}{kg} 的小孩坐在支點右方 \SI{1.0}{m}。
+\begin{enumerate}[label=(\alph*)]
+  \item 求兩個小孩的重力對支點的合力矩。蹺蹺板會向哪邊倒？
+  \item 右方的小孩要坐在哪裡，蹺蹺板才能平衡？
+\end{enumerate}
+\begin{solution}
+\ding{172} 軸在支點。蹺蹺板本身的重力作用在正中（質心），作用線穿過支點，力矩為零，不用計算。
+\begin{enumerate}[label=(\alph*)]
+  \item 左方小孩：重力向下，令蹺蹺板\textbf{逆時針}轉（左邊向下），力臂 \SI{1.5}{m}：
+        $\tau_1 = +(25)(9.8)(1.5) = \SI{+367.5}{\newton\metre}$。
+        右方小孩：令蹺蹺板\textbf{順時針}轉，力臂 \SI{1.0}{m}：$\tau_2 = -(35)(9.8)(1.0) = \SI{-343}{\newton\metre}$。
+        \[ \tau_{\text{合}} = 367.5 - 343 = \SI{+24.5}{\newton\metre}. \]
+        正值：逆時針，即\textbf{左方較輕的小孩那邊向下倒}。
+  \item 平衡要求 $\tau_{\text{合}} = 0$：$(25)(9.8)(1.5) = (35)(9.8)x$，
+        $x = \frac{(25)(1.5)}{35} \approx \SI{1.07}{m}$。右方小孩要向外移約 \SI{7}{cm}。
+\end{enumerate}
+\textbf{意義：}較輕的小孩反而把蹺蹺板壓了下去，因為她坐得較遠。留意 $g$ 在平衡條件的兩邊都出現，可以約去：
+平衡只要求「質量 $\times$ 距離」兩邊相等——這正是古代秤桿（中國的桿秤）的原理。
+\end{solution}
+\end{example}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 力矩 $\tau = rF\sin\theta = r_{\perp}F = rF_{\perp}$，單位 \si{\newton\metre}；逆時針為正。
+  \item 力臂判斷法：定軸 $\to$ 畫作用線 $\to$ 由軸向作用線畫垂線（力臂）$\to$ 力 $\times$ 力臂，定正負。作用線穿過軸，力矩為零。
+  \item 合力矩 $=$ 各力矩的代數和（對同一轉軸）。重力的力矩：把 $Mg$ 畫在質心。
+  \item 向量形式 $\vec{\tau} = \vec{r}\times\vec{F}$：方向用右手定則，沿轉軸；扭緊右旋螺絲時力矩指向螺絲前進的方向。
+\end{itemize}
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{轉動的牛頓第二定律：\texorpdfstring{$\tau_{\text{合}} = I\alpha$}{τ = Iα}}
+\label{sec:c8-newton2}
+% ------------------------------------------------------------
+
+\begin{bridge}
+我們已經有了轉動版本的「質量」（轉動慣量 $I$，\S\ref{sec:c8-inertia}）和轉動版本的「力」（力矩 $\tau$，\S\ref{sec:c8-torque}），
+也有了轉動版本的「加速度」（角加速度 $\alpha$，\S\ref{sec:c8-angular}）。
+第 4 章的核心是 $F_{\text{合}} = ma$。翻譯字典告訴我們，轉動版本應該是 $\tau_{\text{合}} = I\alpha$。
+這一節證明這條定律，並用它解決「滑輪有質量」的問題——第 4 章一直假設滑輪沒有質量，現在終於可以拿掉這個假設。
+\end{bridge}
+
+\subsection{動機：為什麼第 4 章要說「滑輪沒有質量」？}
+
+第 4 章的阿特伍德機：一條輕繩跨過滑輪，兩端各吊一個重物。我們假設滑輪「沒有質量、沒有摩擦」，
+結論是繩子兩邊的張力相等。但真實的滑輪有質量，要令它轉得越來越快，需要一個力矩——
+而唯一能提供力矩的，是繩子兩邊的張力。如果兩邊張力相等，它們對滑輪軸的力矩就剛好抵消，滑輪根本不會角加速！
+所以，對於有質量的滑輪，兩邊張力\textbf{必須不同}。相差多少？這就需要一條把力矩和角加速度連起來的定律。
+
+\subsection{推導：由一個質點開始}
+
+\paragraph{第一步：一個質點。}
+一個質量 $m$ 的小球固定在一根長 $r$、質量可以忽略的輕桿末端，輕桿可以繞另一端 $O$ 轉動（圖~\ref{fig:c8-tau-derive}）。
+一個力 $\vec{F}$ 作用在小球上。把 $\vec{F}$ 分解成沿桿的分量 $F_r$ 和垂直於桿（沿圓周切線）的分量 $F_t$：
+\begin{itemize}
+  \item 沿桿的分量 $F_r$ 與桿的拉力一起，提供小球做圓周運動所需的向心力（第 5 章），不改變轉速。
+  \item 切向分量 $F_t$ 令小球的速率改變。由第 4 章的牛頓第二定律（切線方向）：$F_t = m a_t$。
+\end{itemize}
+由式~\eqref{eq:c8-linang}，$a_t = r\alpha$，所以 $F_t = m r\alpha$。兩邊乘以 $r$：
+\[
+  rF_t = m r^2 \alpha .
+\]
+左邊正是式~\eqref{eq:c8-torque-2} 的力矩 $\tau = rF_{\perp}$；右邊的 $mr^2$ 正是這個質點的轉動慣量。於是 $\tau = I\alpha$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \fill[qmblue] (0,0) circle (0.09) node[below left] {$O$};
+  \draw[qmgray, dashed] (0,0) circle (3);
+  \draw[qmgray!80!black, thick] (0,0) -- (30:3);
+  \node[qmgray!80!black, anchor=north west] at (30:1.6) {$r$};
+  \fill[qmorange] (30:3) circle (0.14);
+  \node[qmorange, anchor=north west] at ($(30:3)+(0.1,-0.1)$) {$m$};
+  \coordinate (P) at (30:3);
+  \draw[->, qmred, very thick] (P) -- ++(80:1.6) node[above] {$\vec{F}$};
+  \draw[->, qmteal, very thick] (P) -- ++(120:1.23) node[above left, fill=white, inner sep=1pt] {\ding{172} $F_t$};
+  \draw[->, qmpurple, very thick] (P) -- ++(30:1.03) node[right] {\ding{173} $F_r$};
+  \draw[dashed, qmgray] ($(P)+(120:1.23)$) -- ($(P)+(80:1.6)$) -- ($(P)+(30:1.03)$);
+  \draw[->, qmblue, thick] (40:0.8) arc (40:85:0.8);
+  \node[qmblue] at (62:1.1) {$\alpha$};
+\end{tikzpicture}
+\caption{推導 $\tau = I\alpha$。\ding{172} 切向分量 $F_t$ 令小球沿圓周加速：$F_t = ma_t = mr\alpha$；
+\ding{173} 沿桿的分量 $F_r$ 只參與提供向心力，不影響轉速，對 $O$ 的力矩也是零。}
+\label{fig:c8-tau-derive}
+\end{figure}
+
+\paragraph{第二步：整個剛體。}
+把剛體看成很多個質點，每個質點 $i$ 都滿足同樣的關係：作用在它身上的所有力對軸的力矩 $\tau_i = m_i r_i^2\alpha$（所有質點共用同一個 $\alpha$）。
+把所有質點加起來：
+\[
+  \sum_i \tau_i = \left(\sum_i m_i r_i^2\right)\alpha = I\alpha .
+\]
+左邊的力矩包括兩類：\textbf{外力}（剛體以外的東西施加的力）的力矩，和\textbf{內力}（剛體內部質點之間互相施加的力）的力矩。
+由第 4 章的牛頓第三定律，內力總是成對出現：質點 $A$ 推 $B$，$B$ 就以大小相等、方向相反的力推 $A$，而且兩個力沿同一條直線（$A$、$B$ 的連線）。
+同一條作用線 $\Rightarrow$ 對任何軸的力臂相同；方向相反 $\Rightarrow$ 力矩一正一負，互相抵消。
+所以全部內力矩加起來是零，只剩下外力矩：
+
+\begin{definition}[轉動的牛頓第二定律]
+對於繞固定軸轉動的剛體，
+\begin{equation}
+  \tau_{\text{合}} = I\alpha .
+  \label{eq:c8-tauIalpha}
+\end{equation}
+\end{definition}
+\begin{symlist}
+  \tau_{\text{合}} & 所有\textbf{外力}對轉軸的力矩的代數和，逆時針為正，單位：\si{\newton\metre} \\
+  I & 剛體對\textbf{同一條}轉軸的轉動慣量，單位：\si{\kilo\gram\metre\squared} \\
+  \alpha & 角加速度，單位：\si{\radian\per\second\squared}；正負號與 $\tau_{\text{合}}$ 相同 \\
+  \text{單位檢查} & $\si{\kilo\gram\metre\squared} \times \si{\per\second\squared} = (\si{\kilo\gram\metre\per\second\squared})\,\si{m} = \si{\newton\metre}$，與力矩單位一致
+\end{symlist}
+
+與 $F_{\text{合}} = ma$ 並排：
+\[
+  F_{\text{合}} = m\,a \quad\longleftrightarrow\quad \tau_{\text{合}} = I\,\alpha .
+\]
+\textbf{同樣的力矩，$I$ 越大，角加速度越小}——這就是「轉動慣量是轉動的慣性」的精確意思。
+（這條定律也適用於「繞通過質心的軸轉動、而質心本身在加速」的情況，例如滾動的輪，\S\ref{sec:c8-rolling} 會用到；
+但對其他會加速的軸，一般不成立。本章只用這兩種情況。）
+
+\subsection{判斷方法：轉動版解題五步法}
+
+\begin{keyidea}[轉動版解題五步法]
+遇到同時有平移物體（如吊着的重物）和轉動物體（如滑輪、絞盤）的問題：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{分開畫：}每個物體各畫一個自由體圖（第 4 章）。轉動的物體要畫出每個力\textbf{作用在哪一點}，因為力矩取決於作用點。
+  \item[\ding{173}] \textbf{統一正方向：}選好平移物體的正方向後，轉動物體的正方向要與之「配套」
+        （例如重物向下為正，則滑輪令重物向下的那個轉向為正），這樣 $a$ 和 $\alpha$ 才會同號。
+  \item[\ding{174}] \textbf{寫方程：}平移物體寫 $F_{\text{合}} = ma$；轉動物體寫 $\tau_{\text{合}} = I\alpha$。
+  \item[\ding{175}] \textbf{連繫條件：}繩子不打滑、不伸長時，繩上各點的加速度等於滑輪邊緣的切向加速度：$a = R\alpha$。
+  \item[\ding{176}] \textbf{解聯立方程並檢查極限：}令滑輪質量趨向零（$I \to 0$），答案應該變回第 4 章的結果。
+\end{enumerate}
+\end{keyidea}
+
+下面用三個由淺入深的例子套用這個方法（圖~\ref{fig:c8-pulley-panels}）。三個例子中的滑輪都是實心圓盤，$I = \frac{1}{2}MR^2$，$R = \SI{0.10}{m}$，軸無摩擦。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=6.9cm},
+  lab/.style={align=flush center, anchor=north, text width=4.6cm, font=\footnotesize}]
+  % ---- 例一：拉繩 ----
+  \node[panel] at (2.45,0.95) {};
+  \fill[qmgray!60] (1.8,4.15) rectangle (3.1,4.3);
+  \draw[qmgray!80!black, thick] (2.45,4.15) -- (2.45,3.3);
+  \draw[qmblue, thick, fill=qmblue!15] (2.45,3.3) circle (0.6);
+  \fill[qmblue] (2.45,3.3) circle (0.06);
+  \draw[qmgray!80!black, thick] (3.05,3.3) -- (3.05,1.9);
+  \draw[->, qmred, very thick] (3.05,2.3) -- (3.05,1.6) node[below] {$F$};
+  \draw[->, qmteal, thick] ($(2.45,3.3)+(260:0.8)$) arc (260:180:0.8);
+  \node[qmteal, font=\scriptsize] at (1.5,2.6) {$\alpha$};
+  \node[lab] at (2.45,1.05) {\textbf{例一：用手拉繩}\\[3pt]
+    $\tau = FR$，$\alpha = \frac{FR}{I}$\\[5pt]
+    $M = \SI{2}{kg}$，$F = \SI{5}{N}$：\\[2pt]$\alpha = \SI{50}{\radian\per\second\squared}$};
+  % ---- 例二：吊桶 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,0.95) {};
+  \fill[qmgray!60] (1.8,4.15) rectangle (3.1,4.3);
+  \draw[qmgray!80!black, thick] (2.45,4.15) -- (2.45,3.3);
+  \draw[qmblue, thick, fill=qmblue!15] (2.45,3.3) circle (0.6);
+  \fill[qmblue] (2.45,3.3) circle (0.06);
+  \draw[qmgray!80!black, thick] (3.05,3.3) -- (3.05,2.25);
+  \fill[qmorange] (2.8,1.75) rectangle (3.3,2.25);
+  \node[font=\scriptsize] at (3.05,2.0) {$m$};
+  \draw[->, qmred, thick] (3.55,2.2) -- (3.55,1.7) node[right, font=\scriptsize] {$a$};
+  \node[lab] at (2.45,1.05) {\textbf{例二：吊着重物}\\[3pt]
+    $a = \frac{mg}{m + \frac{I}{R^2}}$\\[6pt]
+    $m = \SI{1}{kg}$，$M = \SI{4}{kg}$：\\[2pt]$a \approx \SI{3.27}{\metre\per\second\squared}$};
+  \end{scope}
+  % ---- 例三：阿特伍德機 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,0.95) {};
+  \fill[qmgray!60] (1.8,4.15) rectangle (3.1,4.3);
+  \draw[qmgray!80!black, thick] (2.45,4.15) -- (2.45,3.3);
+  \draw[qmblue, thick, fill=qmblue!15] (2.45,3.3) circle (0.6);
+  \fill[qmblue] (2.45,3.3) circle (0.06);
+  \draw[qmgray!80!black, thick] (1.85,3.3) -- (1.85,2.6);
+  \draw[qmgray!80!black, thick] (3.05,3.3) -- (3.05,2.25);
+  \fill[qmteal] (1.6,2.1) rectangle (2.1,2.6);
+  \node[font=\scriptsize, white] at (1.85,2.35) {$m_1$};
+  \fill[qmorange] (2.8,1.75) rectangle (3.3,2.25);
+  \node[font=\scriptsize] at (3.05,2.0) {$m_2$};
+  \node[qmred, font=\scriptsize, anchor=east] at (1.8,2.95) {$T_1$};
+  \node[qmred, font=\scriptsize, anchor=west] at (3.1,2.75) {$T_2$};
+  \node[lab] at (2.45,1.05) {\textbf{例三：有質量滑輪的}\\\textbf{阿特伍德機}\\[3pt]
+    $a = \frac{(m_2 - m_1)g}{m_1 + m_2 + \frac{I}{R^2}}$\\[6pt]
+    $T_2 \neq T_1$};
+  \end{scope}
+\end{tikzpicture}
+\caption{轉動版解題五步法的三個例子。例一只有滑輪；例二加上一個平移的重物；例三有兩個重物，繩子兩邊的張力不再相等。}
+\label{fig:c8-pulley-panels}
+\end{figure}
+
+\paragraph{例一：用手拉繩。}
+一條輕繩繞在質量 $M = \SI{2.0}{kg}$ 的滑輪上，用手以固定的力 $F = \SI{5.0}{N}$ 豎直向下拉。
+\ding{172} 滑輪受三個力：繩的拉力 $F$（作用在邊緣，力臂 $R$）、重力和軸的支持力（兩者都作用在軸上，力臂為零）。
+\ding{173} 取令繩子向下的轉向（圖中順時針）為正。
+\ding{174} $\tau_{\text{合}} = FR = (5.0)(0.10) = \SI{0.50}{\newton\metre}$；$I = \frac{1}{2}(2.0)(0.10)^2 = \SI{0.010}{\kilo\gram\metre\squared}$。
+\[
+  \alpha = \frac{\tau_{\text{合}}}{I} = \frac{0.50}{0.010} = \SI{50}{\radian\per\second\squared}.
+\]
+\ding{175} 繩子的加速度 $a = R\alpha = \SI{5.0}{\metre\per\second\squared}$。
+這個例子只用到一條方程，是 $\tau = I\alpha$ 的最直接應用。
+
+\paragraph{例二：吊着重物的滑輪（井上的絞盤）。}
+把手換成一個質量 $m$ 的重物，滑輪質量 $M$。這時繩子的張力 $T$ \textbf{不再}等於 $mg$，而是未知數。
+\ding{172} 重物：向下的重力 $mg$、向上的張力 $T$。滑輪：邊緣受向下的張力 $T$（力臂 $R$）。
+\ding{173} 重物向下為正；滑輪令重物下降的轉向為正。
+\ding{174} 重物：$mg - T = ma$。滑輪：$TR = I\alpha$。
+\ding{175} $a = R\alpha$，所以滑輪方程變成 $TR = I\frac{a}{R}$，即 $T = \frac{I}{R^2}a$。
+\ding{176} 代入重物方程：$mg - \frac{I}{R^2}a = ma$，整理得
+\begin{equation}
+  a = \frac{mg}{m + \frac{I}{R^2}} .
+  \label{eq:c8-bucket}
+\end{equation}
+\begin{symlist}
+  m & 吊着的重物的質量，單位：kg \\
+  I,\ R & 滑輪的轉動慣量（\si{\kilo\gram\metre\squared}）與半徑（m） \\
+  \frac{I}{R^2} & 滑輪的「等效質量」：滑輪的轉動慣性，換算成「好像多了多少質量要一起加速」，單位：kg \\
+  a & 重物的加速度（向下），單位：\si{\metre\per\second\squared}
+\end{symlist}
+對實心圓盤滑輪，$\frac{I}{R^2} = \frac{1}{2}M$。代入 $m = \SI{1.0}{kg}$、$M = \SI{4.0}{kg}$：
+$a = \frac{(1.0)(9.8)}{1.0 + 2.0} \approx \SI{3.27}{\metre\per\second\squared}$，只有 $g$ 的三分之一。張力 $T = m(g - a) \approx \SI{6.5}{N}$，小於 $mg = \SI{9.8}{N}$。
+\textbf{極限檢查：}$M \to 0$ 時 $\frac{I}{R^2} \to 0$，$a \to g$——沒有質量的滑輪不會阻礙重物，重物自由落下，正確。
+
+\paragraph{例三：有質量滑輪的阿特伍德機。}
+兩個重物 $m_1$（左）和 $m_2$（右），$m_2 > m_1$，所以 $m_2$ 下降、$m_1$ 上升。左右兩邊的張力分別是 $T_1$ 和 $T_2$。
+\ding{173} 取 $m_2$ 向下、$m_1$ 向上為正，滑輪順時針為正。
+\ding{174} 三條方程：
+\[
+  m_2 g - T_2 = m_2 a, \qquad T_1 - m_1 g = m_1 a, \qquad (T_2 - T_1)R = I\alpha .
+\]
+（滑輪方程中，右邊的 $T_2$ 令滑輪順時針轉，取正；左邊的 $T_1$ 令它逆時針轉，取負。）
+\ding{175} 用 $\alpha = \frac{a}{R}$，第三條變成 $T_2 - T_1 = \frac{I}{R^2}a$。
+\ding{176} 把前兩條相加：$m_2 g - m_1 g - (T_2 - T_1) = (m_1 + m_2)a$，再代入第三條：
+\begin{equation}
+  a = \frac{(m_2 - m_1)g}{m_1 + m_2 + \frac{I}{R^2}} .
+  \label{eq:c8-atwood}
+\end{equation}
+\begin{symlist}
+  m_1,\ m_2 & 兩邊重物的質量（$m_2 > m_1$），單位：kg \\
+  (m_2 - m_1)g & 「推動」整個系統的淨重力，單位：N \\
+  m_1 + m_2 + \frac{I}{R^2} & 整個系統的「總慣性」：兩個重物的質量加上滑輪的等效質量，單位：kg \\
+  a & 兩個重物加速度的大小，單位：\si{\metre\per\second\squared}
+\end{symlist}
+式~\eqref{eq:c8-atwood} 的結構非常清楚：\textbf{加速度 $=$ 推動力 $\div$ 總慣性}，就是 $a = \frac{F}{m}$ 的系統版本。
+滑輪的質量只出現在分母，令加速度變小。$I \to 0$ 時，它就變回第 4 章的無質量滑輪結果 $a = \frac{(m_2 - m_1)g}{m_1 + m_2}$。
+
+\paragraph{連回前面的結果。}
+例二和例三的「$\frac{I}{R^2}$ 是等效質量」這個想法，可以用能量再理解一次：重物以速率 $v$ 運動時，
+滑輪的轉動動能是 $\frac{1}{2}I\omega^2 = \frac{1}{2}I\left(\frac{v}{R}\right)^2 = \frac{1}{2}\left(\frac{I}{R^2}\right)v^2$——
+形式正好像一個質量為 $\frac{I}{R^2}$、速率為 $v$ 的物體的動能 $\frac{1}{2}mv^2$。
+
+\paragraph{生活類比。}
+有質量的滑輪就像一個\textbf{不用拉、但會「拖後腿」的隊友}。拔河時，兩隊之間的淨力要同時拖動兩隊人\textbf{和}一個站在中間、要被帶着轉的人。
+那個人不幫任何一邊，卻令整體加速變慢；而且，因為他要靠兩邊「不平衡的拉力」才會轉，兩邊的拉力也就不再相等。
+
+\conceptcard{轉動的牛頓第二定律}{Newton's second law for rotation}
+{繞固定軸轉動的剛體：$\tau_{\text{合}} = I\alpha$。外力的合力矩決定角加速度；轉動慣量越大，同樣力矩產生的角加速度越小。
+ 內力的力矩由於牛頓第三定律而全部抵消。}
+{推門：同樣的力推在門把處比推在門鉸附近，力矩大四倍，門的角加速度也大四倍；
+ 有質量的滑輪令重物下降得比自由落體慢；飛輪要較大的剎車力矩才能停下。}
+{設計電梯、起重機和吊橋的絞盤時，要計算馬達要提供多大力矩才能達到指定的加速度；
+ 機械人和無人機的控制系統根據 $\tau = I\alpha$ 決定每個馬達的輸出；
+ 單車手選擇較輕的車輪，令同樣的踩力（力矩）產生較大的角加速度。}
+{\textbf{推購物車 vs 推旋轉木馬}：購物車越重越難推動（$F = ma$）；旋轉木馬上的人越多、坐得越外，越難推轉（$\tau = I\alpha$）。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「繩子跨過滑輪，兩邊的張力一定相等」]
+\textbf{只在滑輪沒有質量（或沒有角加速度）時才成立。}滑輪有質量而且在角加速時，由 $(T_2 - T_1)R = I\alpha$，
+兩邊張力之差正好提供令滑輪加速的力矩。第 4 章的「兩邊張力相等」是 $I = 0$ 的特例。
+\end{think}
+
+\begin{think}[常見誤解二：「吊着重物的繩子，張力就是 $mg$」]
+\textbf{只在重物靜止或等速時才成立。}例二中重物向下加速，$mg - T = ma$，所以 $T = m(g - a) < mg$。
+如果繩子的張力等於 $mg$，重物根本不會加速，滑輪也就不會轉了。
+\end{think}
+
+\begin{think}[常見誤解三：「$\tau = I\alpha$ 中的 $\tau$ 和 $I$ 可以對不同的軸計算」]
+\textbf{錯。}$\tau_{\text{合}}$ 和 $I$ 必須對\textbf{同一條}轉軸計算。例如門的 $I$ 用了繞門鉸的 \SI{5.4}{\kilo\gram\metre\squared}，力矩也必須繞門鉸計算。
+混用不同的軸，就像用一個參考系的速度加另一個參考系的位置一樣沒有意義。
+\end{think}
+
+\begin{physmeaning}[物理意義：轉動定律是牛頓定律的推論]
+\textbf{1. 它不是一條新的自然定律。}
+$\tau_{\text{合}} = I\alpha$ 完全由 $F = ma$（對每一個質點）加上牛頓第三定律（內力抵消）推導出來。
+這說明牛頓的三條定律已經足以描述剛體的轉動——剛體不過是「很多個按牛頓定律運動、彼此距離不變的質點」。
+
+\textbf{2. 內力抵消的條件。}
+推導中我們假設內力沿質點的連線（「中心力」）。這對日常的剛體完全成立。
+這個條件同時保證了第 9 章的角動量守恆。
+
+\textbf{3. 慣性無處不在。}
+滑輪的等效質量 $\frac{I}{R^2}$ 提醒我們：任何需要被帶動的轉動部件（車輪、齒輪、引擎曲軸）都會「偷走」一部分力。
+汽車加速時，引擎的力不只要推動車身，還要令四個車輪和傳動系統轉得更快。
+
+\textbf{接近的例子：}精密的阿特伍德機實驗、電梯鋼纜與絞盤；\textbf{偏離的例子：}繩子在滑輪上打滑時，$a = R\alpha$ 不成立；軸有明顯摩擦時要加上摩擦力矩。
+
+\textbf{科技應用：}機械臂、數控機床、電動車馬達、電梯、無人機螺旋槳的控制，全部以 $\tau = I\alpha$ 為基礎。
+\end{physmeaning}
+
+\begin{simplebox}
+要令東西轉得越來越快，就要「扭」它（力矩）。扭得越大力，轉速增加得越快；東西的「轉動重量感」（$I$）越大，轉速增加得越慢。
+這和「推得越大力，加速越快；東西越重，加速越慢」一模一樣。
+\end{simplebox}
+
+\begin{example}[有質量滑輪的阿特伍德機]
+一個實心圓盤滑輪質量 \SI{2.0}{kg}、半徑 \SI{0.10}{m}，軸無摩擦。一條輕繩跨過滑輪，不會打滑，兩端吊着 $m_1 = \SI{2.0}{kg}$ 和 $m_2 = \SI{3.0}{kg}$ 的重物。
+\begin{enumerate}[label=(\alph*)]
+  \item 求重物的加速度，與滑輪無質量時比較。
+  \item 求兩邊繩子的張力。
+  \item 驗證張力差提供的力矩等於 $I\alpha$。
+  \item 由靜止釋放，$m_2$ 下降 \SI{1.0}{m} 時的速率是多少？用能量守恆核對。
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+  \item $\frac{I}{R^2} = \frac{1}{2}M = \SI{1.0}{kg}$。由式~\eqref{eq:c8-atwood}：
+        \[ a = \frac{(3.0 - 2.0)(9.8)}{2.0 + 3.0 + 1.0} = \frac{9.8}{6.0} \approx \SI{1.63}{\metre\per\second\squared}. \]
+        無質量滑輪時 $a = \frac{9.8}{5.0} = \SI{1.96}{\metre\per\second\squared}$。滑輪令加速度減少了約 17\%。
+  \item $T_1 = m_1(g + a) = 2.0(9.8 + 1.63) \approx \SI{22.9}{N}$；$T_2 = m_2(g - a) = 3.0(9.8 - 1.63) \approx \SI{24.5}{N}$。
+  \item $\tau_{\text{合}} = (T_2 - T_1)R \approx (24.5 - 22.9)(0.10) \approx \SI{0.163}{\newton\metre}$。
+        $I = \frac{1}{2}(2.0)(0.10)^2 = \SI{0.010}{\kilo\gram\metre\squared}$，$\alpha = \frac{a}{R} \approx \SI{16.3}{\radian\per\second\squared}$，$I\alpha \approx \SI{0.163}{\newton\metre}$。吻合。
+  \item 等加速：$v^2 = 2a\Delta y = 2(1.633)(1.0)$，$v \approx \SI{1.81}{\metre\per\second}$。
+        \textbf{能量核對：}系統損失的重力位能 $= (m_2 - m_1)g\Delta y = (1.0)(9.8)(1.0) = \SI{9.8}{J}$；
+        增加的動能 $= \frac{1}{2}(m_1 + m_2)v^2 + \frac{1}{2}I\omega^2 = \frac{1}{2}\left(m_1 + m_2 + \frac{I}{R^2}\right)v^2 = \frac{1}{2}(6.0)v^2$。
+        令兩者相等：$v^2 = \frac{9.8}{3.0}$，$v \approx \SI{1.81}{\metre\per\second}$。兩個方法一致。
+\end{enumerate}
+\textbf{意義：}張力差只有約 \SI{1.6}{N}，但正是它令滑輪轉起來。能量方法（第 6 章）告訴我們：下降的重力位能有一部分變成了滑輪的轉動動能。
+\end{solution}
+\end{example}
+
+\begin{example}[推門]
+例題~8.6 的門（\SI{20}{kg}、寬 \SI{0.90}{m}，$I = \SI{5.4}{\kilo\gram\metre\squared}$）原本靜止。
+一個人以 \SI{20}{N} 的力，垂直於門面推門。忽略門鉸摩擦，並假設推力在推動期間保持垂直於門面。
+\begin{enumerate}[label=(\alph*)]
+  \item 推在離門鉸 \SI{0.80}{m} 的門把處：求角加速度，以及門轉開 $90^\circ$ 所需的時間。
+  \item 推在離門鉸 \SI{0.20}{m} 處呢？
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+  \item $\tau = r_{\perp}F = (0.80)(20) = \SI{16}{\newton\metre}$；$\alpha = \frac{\tau}{I} = \frac{16}{5.4} \approx \SI{2.96}{\radian\per\second\squared}$。
+        由式~\eqref{eq:c8-k2}，$\omega_0 = 0$，$\Delta\theta = \frac{\pi}{2}$：$\frac{\pi}{2} = \frac{1}{2}\alpha t^2$，
+        \[ t = \sqrt{\frac{\pi}{\alpha}} = \sqrt{\frac{3.1416}{2.96}} \approx \SI{1.03}{s}. \]
+  \item $\tau = (0.20)(20) = \SI{4.0}{\newton\metre}$，只有四分之一；$\alpha \approx \SI{0.741}{\radian\per\second\squared}$；
+        $t = \sqrt{\frac{\pi}{0.741}} \approx \SI{2.06}{s}$，是 (a) 的兩倍。
+\end{enumerate}
+\textbf{意義：}力臂變成 $\frac{1}{4}$，角加速度也變成 $\frac{1}{4}$；因為 $t \propto \frac{1}{\sqrt{\alpha}}$，時間變成 $\sqrt{4} = 2$ 倍。
+門把總是裝在離門鉸最遠的地方，就是這個原因。
+\end{solution}
+\end{example}
+
+\begin{example}[飛輪的剎車]
+例題~8.5 的飛輪（$I = \SI{62.5}{\kilo\gram\metre\squared}$）以每分鐘 \num{3000} 轉運轉。要在 \SI{60}{s} 內令它均勻減速到停下，
+剎車要提供多大的力矩？若剎車片壓在飛輪邊緣（$R = \SI{0.50}{m}$），摩擦力要多大？飛輪在這段時間轉了多少圈？
+\begin{solution}
+$\omega_0 = 100\pi \approx \SI{314.2}{\radian\per\second}$，$\omega = 0$，$t = \SI{60}{s}$。
+$\alpha = \frac{0 - 314.2}{60} \approx \SI{-5.24}{\radian\per\second\squared}$。
+由式~\eqref{eq:c8-tauIalpha}：$|\tau| = I|\alpha| = (62.5)(5.24) \approx \SI{327}{\newton\metre}$。
+摩擦力 $f = \frac{\tau}{R} = \frac{327}{0.50} \approx \SI{654}{N}$。
+轉過的角度 $\Delta\theta = \frac{1}{2}(\omega_0 + \omega)t = \frac{1}{2}(314.2)(60) \approx \SI{9425}{rad}$，即 $\frac{9425}{2\pi} = 1500$ 圈。
+
+\textbf{意義：}剎車片在這 1500 圈中把飛輪的全部動能（約 \SI{3.1}{MJ}）變成熱。用下一節的 $W = \tau\Delta\theta$ 核對：
+$(327)(9425) \approx \SI{3.08e6}{J}$，正好等於例題~8.5 算出的轉動動能。
+\end{solution}
+\end{example}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 轉動的牛頓第二定律：$\tau_{\text{合}} = I\alpha$（外力矩；$\tau$ 與 $I$ 對同一轉軸）。它由 $F = ma$ 和牛頓第三定律推出。
+  \item 五步法：分開畫 $\to$ 統一正方向 $\to$ 平移寫 $F = ma$、轉動寫 $\tau = I\alpha$ $\to$ $a = R\alpha$ $\to$ 解並檢查 $I \to 0$ 的極限。
+  \item 有質量的滑輪：兩邊張力不同；它的等效質量是 $\frac{I}{R^2}$（實心圓盤為 $\frac{1}{2}M$）。
+\end{itemize}
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{轉動中的功與功率：扭力與馬力}
+\label{sec:c8-work}
+% ------------------------------------------------------------
+
+\begin{bridge}
+第 6 章說：力做功 $W = Fd\cos\theta$，功改變動能，做功的快慢是功率 $P = Fv$。
+上一節的例題~8.11 已經暗示：剎車力矩「做的功」正好等於飛輪失去的轉動動能。
+這一節把功、動能定理和功率全部翻譯成轉動的語言，然後用它們看懂汽車規格表上兩個最常見、也最常被誤解的數字：\textbf{扭力}和\textbf{馬力}。
+\end{bridge}
+
+\subsection{動機：汽車規格表上的兩個數字}
+
+打開任何一份汽車規格表，都會見到類似的兩行：
+\begin{center}
+最大扭力：\SI{250}{\newton\metre}（每分鐘 \num{3500} 轉）\qquad 最大馬力：\SI{165}{hp}（每分鐘 \num{5600} 轉）
+\end{center}
+「扭力」就是本章的力矩 $\tau$，這是引擎曲軸輸出的力矩。「馬力」是功率的單位。
+為什麼兩個最大值出現在不同的轉速？扭力大的車是不是一定跑得快？要回答這些問題，我們需要知道力矩怎樣做功。
+
+\subsection{力矩做的功}
+
+一個力 $F$ 以固定大小、始終沿切線方向（垂直於半徑）作用在離軸 $r$ 的一點上。
+剛體轉過角度 $\Delta\theta$ 時，作用點沿圓弧走了 $s = r\Delta\theta$（弧長公式），而且力的方向始終與運動方向相同。
+由第 6 章，這個力做的功是
+\[
+  W = Fs = F(r\Delta\theta) = (rF)\Delta\theta = \tau\Delta\theta .
+\]
+如果力不是沿切線方向，只有切向分量 $F_{\perp}$ 做功（徑向分量與運動方向垂直，不做功），
+結果仍然是 $W = (rF_{\perp})\Delta\theta = \tau\Delta\theta$。
+
+\begin{definition}[轉動中的功與功率]
+一個固定的力矩 $\tau$ 令剛體轉過角位移 $\Delta\theta$，所做的功為
+\begin{equation}
+  W = \tau\,\Delta\theta .
+  \label{eq:c8-work}
+\end{equation}
+力矩做功的功率為
+\begin{equation}
+  P = \tau\,\omega .
+  \label{eq:c8-power}
+\end{equation}
+\end{definition}
+\begin{symlist}
+  \tau & 力矩，單位：\si{\newton\metre}；與 $\Delta\theta$ 同向時做正功，反向時做負功（例如剎車） \\
+  \Delta\theta & 角位移，單位：rad（\textbf{必須用弧度}，否則「弧長 $= r\Delta\theta$」不成立） \\
+  W & 功，單位：J（$\si{\newton\metre} \times \si{rad} = \si{J}$，因為弧度沒有量綱） \\
+  \omega & 角速度，單位：\si{\radian\per\second} \\
+  P & 功率，單位：W（$\SI{1}{W} = \SI{1}{\joule\per\second}$）
+\end{symlist}
+功率公式的推導：在很短的時間 $\Delta t$ 內，$W = \tau\Delta\theta$，所以 $P = \frac{W}{\Delta t} = \tau\frac{\Delta\theta}{\Delta t} = \tau\omega$。
+這正是第 6 章 $P = Fv$ 的翻譯：$F \to \tau$、$v \to \omega$。
+
+\paragraph{力矩會變時。}如果力矩隨角度改變，就畫 $\tau$--$\theta$ 圖，功等於圖下面積——與第 6 章「$F$--$x$ 圖下面積 $=$ 功」完全對應。
+
+\subsection{轉動的動能定理}
+
+用等角加速度公式式~\eqref{eq:c8-k4}，可以不用任何新的物理，直接證明「合力矩做的功 $=$ 轉動動能的改變」：
+由 $\omega^2 = \omega_0^2 + 2\alpha\Delta\theta$，兩邊乘以 $\frac{1}{2}I$：
+\[
+  \frac{1}{2}I\omega^2 - \frac{1}{2}I\omega_0^2 = I\alpha\,\Delta\theta = \tau_{\text{合}}\,\Delta\theta .
+\]
+（最後一步用了 $\tau_{\text{合}} = I\alpha$。）於是
+\begin{equation}
+  W_{\text{合}} = \tau_{\text{合}}\Delta\theta = \frac{1}{2}I\omega^2 - \frac{1}{2}I\omega_0^2 = \Delta K_{\text{轉}} .
+  \label{eq:c8-wke}
+\end{equation}
+\begin{symlist}
+  W_{\text{合}} & 所有外力矩所做的總功，單位：J \\
+  \omega_0,\ \omega & 初、末角速度，單位：\si{\radian\per\second} \\
+  \Delta K_{\text{轉}} & 轉動動能的改變（末減初），單位：J
+\end{symlist}
+這與第 6 章的動能定理 $W_{\text{合}} = \Delta K$ 是同一條定理——畢竟轉動動能只是各小塊動能的總和。
+（上面用固定的 $\alpha$ 推導；力矩會變時，結論依然成立，把轉動分成很多小段，每一小段 $\alpha$ 幾乎固定，逐段相加即可。）
+
+\subsection{判斷方法：弧長換算法}
+
+\begin{keyidea}[弧長換算法]
+遇到轉動中的功和功率：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{找力矩：}用力臂判斷法求 $\tau$（\S\ref{sec:c8-torque}）。
+  \item[\ding{173}] \textbf{把轉動換成弧度：}圈數乘 $2\pi$；每分鐘轉數乘 $\frac{2\pi}{60}$ 得 \si{\radian\per\second}。
+  \item[\ding{174}] \textbf{套公式：}功 $W = \tau\Delta\theta$；功率 $P = \tau\omega$。
+  \item[\ding{175}] \textbf{核對：}功也可以用「切向力 $\times$ 作用點走過的弧長」計算；功率也可以用「切向力 $\times$ 作用點的速率」計算。兩者必須一致。
+\end{enumerate}
+\end{keyidea}
+
+下面用三個由小到大的例子套用這個方法（圖~\ref{fig:c8-power-panels}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=5.8cm},
+  lab/.style={align=flush center, anchor=north, text width=4.6cm, font=\footnotesize}]
+  % ---- 例一：扭樽蓋 ----
+  \node[panel] at (2.45,1.5) {};
+  \fill[qmteal!20] (1.95,2.0) rectangle (2.95,3.2);
+  \draw[qmteal!70!black] (1.95,2.0) rectangle (2.95,3.2);
+  \fill[qmorange] (2.05,3.2) rectangle (2.85,3.55);
+  \draw[->, qmred, thick] (1.8,3.65) arc (160:20:0.7 and 0.25);
+  \node[qmred, font=\scriptsize] at (2.45,4.05) {$\tau = \SI{2}{\newton\metre}$，轉半圈};
+  \node[lab] at (2.45,1.6) {\textbf{例一：扭開樽蓋}\\[2pt]
+    $\Delta\theta = \pi$\\
+    $W = (2)(\pi) \approx \SI{6.3}{J}$};
+  % ---- 例二：單車 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,1.5) {};
+  \draw[qmgray, thick] (2.45,3.1) circle (0.45);
+  \fill[qmgray] (2.45,3.1) circle (0.07);
+  \draw[qmgray!80!black, very thick] (2.45,3.1) -- (3.45,3.1);
+  \fill[qmgray!80!black] (3.3,3.05) rectangle (3.6,3.15);
+  \draw[->, qmred, very thick] (3.45,3.9) -- (3.45,3.2);
+  \node[qmred, font=\scriptsize, anchor=west] at (3.5,3.7) {$F$};
+  \draw[<->, qmorange] (2.45,2.5) -- node[below, font=\scriptsize] {\SI{0.17}{m}} (3.45,2.5);
+  \node[lab] at (2.45,1.6) {\textbf{例二：踩單車}\\[2pt]
+    $\tau = (0.17)(150) \approx \SI{25.5}{\newton\metre}$\\[2pt]
+    每分鐘 90 轉：$\omega \approx \SI{9.42}{\radian\per\second}$\\[4pt]
+    $P = \tau\omega \approx \SI{240}{W}$};
+  \end{scope}
+  % ---- 例三：汽車引擎 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,1.5) {};
+  \draw[qmgray!80!black, fill=qmgray!20, rounded corners=3pt] (1.4,2.5) rectangle (3.5,3.7);
+  \foreach \x in {1.75,2.25,2.75,3.25} \draw[qmgray!80!black, fill=qmgray!40] (\x-0.15,3.7) rectangle (\x+0.15,4.0);
+  \draw[qmblue, very thick] (0.9,3.1) -- (4.0,3.1);
+  \draw[->, qmteal, thick] (3.8,3.5) arc (90:-200:0.18 and 0.4);
+  \node[lab] at (2.45,1.6) {\textbf{例三：汽車引擎}\\[2pt]
+    \SI{250}{\newton\metre}，每分鐘 3500 轉\\
+    $\omega \approx \SI{366.5}{\radian\per\second}$\\[4pt]
+    $P \approx \SI{91.6}{kW}$（約 123 hp）};
+  \end{scope}
+\end{tikzpicture}
+\caption{弧長換算法的三個例子：由幾焦耳的樽蓋，到幾百瓦的單車手，再到近一百千瓦的汽車引擎。三者都是「力矩 $\times$ 角度」或「力矩 $\times$ 角速度」。}
+\label{fig:c8-power-panels}
+\end{figure}
+
+\paragraph{例一：扭開樽蓋。}
+\ding{172} 手指對樽蓋施加約 \SI{2}{\newton\metre} 的力矩。\ding{173} 扭半圈：$\Delta\theta = \pi\ \mathrm{rad}$。
+\ding{174} $W = \tau\Delta\theta = (2)(\pi) \approx \SI{6.3}{J}$。
+\ding{175} 核對：若樽蓋半徑 \SI{1.5}{cm}，手指在邊緣的切向力 $F = \frac{\tau}{r} = \frac{2}{0.015} \approx \SI{133}{N}$，
+走過的弧長 $s = r\pi \approx \SI{0.047}{m}$，$Fs \approx \SI{6.3}{J}$，一致。
+力很大（\SI{133}{N}），但移動的距離很短，所以功不多。
+
+\paragraph{例二：踩單車。}
+\ding{172} 踏板曲柄長 \SI{0.17}{m}，設在一圈中平均有效（垂直於曲柄）的踩力是 \SI{150}{N}：$\tau = (0.17)(150) \approx \SI{25.5}{\newton\metre}$。
+\ding{173} 踩踏頻率每分鐘 90 轉：$\omega = \frac{2\pi \times 90}{60} \approx \SI{9.42}{\radian\per\second}$。
+\ding{174} $P = \tau\omega \approx (25.5)(9.42) \approx \SI{240}{W}$。
+\ding{175} 核對：踏板的速率 $v = r\omega = (0.17)(9.42) \approx \SI{1.60}{\metre\per\second}$，$Fv = (150)(1.60) = \SI{240}{W}$，一致。
+\SI{240}{W} 大約是一個訓練有素的業餘單車手能持續一小時的功率。
+
+\paragraph{例三：汽車引擎。}
+\ding{172} 引擎在每分鐘 \num{3500} 轉時輸出最大扭力 \SI{250}{\newton\metre}。
+\ding{173} $\omega = \frac{2\pi \times 3500}{60} \approx \SI{366.5}{\radian\per\second}$。
+\ding{174} $P = \tau\omega \approx (250)(366.5) \approx \SI{91.6}{kW}$。
+用 $\SI{1}{hp} \approx \SI{746}{W}$ 換算：約 123 hp。但規格表上的「最大馬力」是 165 hp——為什麼不一樣？下一小節解釋。
+
+\paragraph{連回前面的結果。}三個例子的核對步驟 \ding{175}，全部回到第 6 章的 $W = Fs$ 和 $P = Fv$。
+轉動的功和功率不是新物理，只是用 $\tau$ 和 $\theta$ 重寫的舊物理。
+
+\paragraph{生活類比。}
+力矩做功就像\textbf{推磨}：驢子拉着磨桿繞圈，拉力（力矩）決定「每轉一圈做多少功」，驢子走得多快（角速度）決定「每秒做多少功」。
+一隻力大但走得慢的牛，和一隻力小但走得快的驢，功率可以一樣。
+
+\subsection{扭力、馬力與波箱}
+
+由 $P = \tau\omega$，引擎的功率是\textbf{扭力與轉速的乘積}。
+一個引擎的扭力會隨轉速改變：轉速太低時燃燒不充分，轉速太高時進氣不足、摩擦增加。
+圖~\ref{fig:c8-engine} 是一個典型汽油引擎的扭力曲線和由它計算出的功率曲線。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12cm, height=7.5cm,
+  axis y line*=left, axis x line*=bottom,
+  xlabel={引擎轉速（每分鐘轉數）}, ylabel={\textcolor{qmblue}{扭力（\si{\newton\metre}）}},
+  xmin=1000, xmax=6700, ymin=0, ymax=300,
+  xtick={1000,2000,3000,4000,5000,6000},
+  xticklabel style={/pgf/number format/1000 sep={}},
+  ytick={0,50,100,150,200,250,300},
+  grid=major, grid style={qmgray!20}]
+  \addplot[qmblue, very thick, domain=1000:6500, samples=60] {250-9*((x-3500)/1000)^2};
+  \addplot[only marks, mark=*, qmblue, mark size=2.5pt] coordinates {(3500,250)};
+  \node[qmblue, anchor=north, font=\scriptsize] at (axis cs:3500,242) {\ding{172} 最大扭力 \SI{250}{\newton\metre}};
+  \draw[qmred, dashed, thick] (axis cs:6500,0) -- (axis cs:6500,300);
+  \node[qmred, anchor=north east, font=\scriptsize, align=right] at (axis cs:6480,60) {\ding{174} 紅線\\（轉速上限）};
+\end{axis}
+\begin{axis}[
+  width=12cm, height=7.5cm,
+  axis y line*=right, axis x line=none,
+  ylabel={\textcolor{qmorange!80!black}{功率（kW）}},
+  xmin=1000, xmax=6700, ymin=0, ymax=150,
+  ytick={0,25,50,75,100,125,150}]
+  \addplot[qmorange, very thick, dashed, domain=1000:6500, samples=60] {(250-9*((x-3500)/1000)^2)*2*pi*x/60000};
+  \addplot[only marks, mark=square*, qmorange, mark size=2.5pt] coordinates {(5590,123.3)};
+  \node[qmorange!80!black, anchor=south east, font=\scriptsize] at (axis cs:6420,128) {\ding{173} 最大功率 \SI{123}{kW}（165 hp）};
+\end{axis}
+\end{tikzpicture}
+\caption{一個典型汽油引擎的扭力曲線（藍色實線，左軸）和功率曲線（橙色虛線，右軸），功率由 $P = \tau\omega$ 逐點計算。
+\ding{172} 扭力在每分鐘約 3500 轉時最大；\ding{173} 功率在每分鐘約 5600 轉時才最大，因為那裡扭力雖然少了一些，轉速卻高得多；
+\ding{174} 紅線以上引擎會損壞。（示意數據，形狀與真實引擎相似。）}
+\label{fig:c8-engine}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c8-engine}：
+\begin{itemize}
+  \item \ding{172} 在每分鐘 3500 轉，扭力達到最大值 \SI{250}{\newton\metre}，功率是例三算出的 \SI{91.6}{kW}。
+  \item \ding{173} 轉速再升高，扭力開始下降，但 $\omega$ 增加得更快，所以乘積 $\tau\omega$ 繼續上升；
+        在每分鐘約 5600 轉，扭力約 \SI{211}{\newton\metre}，$P = (211)\left(\frac{2\pi \times 5600}{60}\right) \approx \SI{123}{kW} \approx \SI{165}{hp}$，達到最大。
+  \item 再升高轉速，扭力下降得太快，功率也開始下降。\ding{174} 到了每分鐘 6500 轉的「紅線」，引擎就不可以再轉快了。
+\end{itemize}
+
+\paragraph{扭力還是馬力，哪個決定加速？}
+車輪推動汽車前進的力，由\textbf{車輪上的}力矩決定：$F_{\text{推}} = \frac{\tau_{\text{輪}}}{R}$。
+引擎和車輪之間有\kw{波箱}{gearbox}（變速箱）和\kw{尾牙}{final drive}，它們由不同大小的齒輪組成。
+若忽略摩擦損耗，齒輪不會製造或消滅能量，所以\textbf{輸入功率 $=$ 輸出功率}：
+\begin{equation}
+  \tau_{\text{引擎}}\,\omega_{\text{引擎}} = \tau_{\text{輪}}\,\omega_{\text{輪}}
+  \quad\Rightarrow\quad
+  \tau_{\text{輪}} = G\,\tau_{\text{引擎}}, \qquad \omega_{\text{輪}} = \frac{\omega_{\text{引擎}}}{G} .
+  \label{eq:c8-gear}
+\end{equation}
+\begin{symlist}
+  G & 總齒輪比：引擎轉 $G$ 圈，車輪才轉 1 圈（純數字）。一般轎車一波約 12，最高波約 2.5--3 \\
+  \tau_{\text{引擎}},\ \omega_{\text{引擎}} & 引擎曲軸的扭力（\si{\newton\metre}）和角速度（\si{\radian\per\second}） \\
+  \tau_{\text{輪}},\ \omega_{\text{輪}} & 驅動車輪得到的力矩和角速度
+\end{symlist}
+波箱就像一條「力矩槓桿」：低波（$G$ 大）把力矩放大、轉速降低，適合起步和爬坡；高波（$G$ 小）力矩小、轉速高，適合高速巡航。
+\textbf{功率不變，只是在「大力、慢」與「小力、快」之間交換}——這和槓桿「省力就要多走距離」完全是同一回事。
+
+所以，決定汽車在某個速度能有多大加速度的，是\textbf{那個速度下能得到的最大功率}：
+在速度 $v$ 時，推力最多是 $F = \frac{P}{v}$（第 6 章的 $P = Fv$）。
+這就是為什麼跑車宣傳「馬力」：只要波箱配合得好，功率越大，在任何速度下的推力上限都越大。
+扭力大的引擎的好處是「不用轉到很高轉速就有力」，駕駛起來較輕鬆。
+
+\paragraph{電動車為什麼起步特別快？}
+電動馬達在轉速為零時就能輸出最大扭力，而且在很寬的轉速範圍內保持，所以很多電動車只需要一個固定齒輪比。
+汽油引擎在低轉速時扭力小，必須靠離合器和低波才能起步。
+
+\subsection{直線運動與轉動的完整對照}
+
+到現在，翻譯字典終於完整了：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.65}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\centering\arraybackslash}p{3.3cm} >{\centering\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{3.8cm}@{}}
+\toprule
+物理量 & 直線運動 & 繞固定軸轉動 & 連繫或說明 \\
+\midrule
+位置 & $x$ & $\theta$ & $s = r\theta$ \\
+速度 & $v$ & $\omega$ & $v = r\omega$ \\
+加速度 & $a$ & $\alpha$ & $a_t = r\alpha$ \\
+等加速公式 & $v = v_0 + at$ 等四條 & $\omega = \omega_0 + \alpha t$ 等四條 & \S\ref{sec:c8-constalpha} \\
+慣性 & 質量 $m$ & 轉動慣量 $I = \sum mr^2$ & $I$ 取決於轉軸 \\
+「推動」 & 力 $F$ & 力矩 $\tau = rF\sin\theta$ & $\tau = r_{\perp}F$ \\
+牛頓第二定律 & $F_{\text{合}} = ma$ & $\tau_{\text{合}} = I\alpha$ & \S\ref{sec:c8-newton2} \\
+動能 & $\frac{1}{2}mv^2$ & $\frac{1}{2}I\omega^2$ & 同一種能量 \\
+功 & $W = Fd$ & $W = \tau\Delta\theta$ & 角度用弧度 \\
+功率 & $P = Fv$ & $P = \tau\omega$ & 汽車「扭力 $\times$ 轉速」 \\
+動量 & $p = mv$ & 角動量 $L = I\omega$ & 第 9 章 \\
+平衡 & $F_{\text{合}} = 0$ & $\tau_{\text{合}} = 0$ & \S\ref{sec:c8-equilibrium} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+整張表的每一行，都可以由「剛體 $=$ 很多個共用 $\omega$ 的質點」加上第 2--7 章的直線物理推導出來。
+第 9 章會把倒數第二行（角動量）展開，並發現它和動量一樣是一個\textbf{守恆量}。
+
+\conceptcard{扭力與馬力}{torque and horsepower}
+{「扭力」是引擎或馬達輸出的力矩 $\tau$（\si{\newton\metre}）；「馬力」是功率的一種單位，$\SI{1}{hp} \approx \SI{746}{W}$。
+ 兩者由 $P = \tau\omega$ 連繫：功率 $=$ 扭力 $\times$ 角速度。}
+{家用電鑽：約 \SIrange[range-phrase={\,至\,}, range-units=single]{20}{60}{\newton\metre}，數百瓦；普通轎車：約 \SIrange[range-phrase={\,至\,}, range-units=single]{150}{400}{\newton\metre}，\SIrange[range-phrase={\,至\,}, range-units=single]{70}{200}{kW}；
+ 大型風力發電機：轉子每分鐘約 15 轉，產生 \SI{2}{MW} 需要約 \SI{1.3e6}{\newton\metre} 的扭力（例題~8.13）。}
+{選擇汽車、電單車、電動工具、船用引擎時，同時看扭力曲線和功率曲線；
+ 工程師設計波箱，令引擎在各種車速下都在「高功率區」工作；電動車馬達的設計目標是在寬廣的轉速範圍內提供穩定的扭力。}
+{\textbf{單車變速}：上斜時轉到「輕」的齒（低波），腳踩得快，每一下卻不費力——你的功率沒有變，
+ 只是把「大力慢踩」換成了「小力快踩」。扭力是每一腳有多用力，馬力是每秒做多少功。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「扭力越大的車，一定加速越快」]
+\textbf{不一定。}引擎的扭力要經過波箱放大才到達車輪。一個高轉速、中等扭力的引擎配合適當的齒輪比，
+在車輪上得到的力矩可以比一個低轉速、高扭力的引擎更大。真正限制加速的是\textbf{功率}（和輪胎的抓地力）。
+\end{think}
+
+\begin{think}[常見誤解二：「計算 $W = \tau\Delta\theta$ 時，$\Delta\theta$ 可以用圈數或度」]
+\textbf{不可以。}公式來自 $W = Fs$ 和 $s = r\Delta\theta$，後者只對弧度成立。扭一圈要代 $2\pi$，不是 1 或 360。
+同理，$P = \tau\omega$ 中的 $\omega$ 必須是 \si{\radian\per\second}，不能直接代每分鐘轉數。
+\end{think}
+
+\begin{think}[常見誤解三：「波箱可以令引擎的功率增加」]
+\textbf{不可以。}齒輪只能交換扭力和轉速，不能增加功率（實際上還會因摩擦損失 5\%--15\%）。
+如果波箱能增加功率，就可以造出永動機了——這違反第 6 章的能量守恆。
+\end{think}
+
+\begin{physmeaning}[物理意義：能量守恆在轉動中的面貌]
+\textbf{1. 功和能量是轉動與平移的「共同貨幣」。}
+轉動的功 $\tau\Delta\theta$ 和平移的功 $Fd$ 單位相同（J），可以互相轉換：
+引擎的轉動變成汽車的平移，汽車剎車時的平移動能變成剎車碟的熱，電動車的「動能回收」再把平移動能變回電能。
+
+\textbf{2. 所有「省力機械」都在交換，不在製造。}
+槓桿、滑輪組、齒輪、波箱、單車變速——它們都遵守「輸入功 $=$ 輸出功 $+$ 損耗」。省了力，就要多走距離（或多轉角度）。
+
+\textbf{接近與違反的例子：}優質齒輪組效率可達 98\%，接近理想；滑動摩擦大的機械、打滑的皮帶則浪費大量能量。
+
+\textbf{科技應用：}汽車和電動車的動力總成設計、風力發電機的齒輪箱、電單車和單車的變速系統、測功機（量度引擎扭力和功率的儀器）。
+\end{physmeaning}
+
+\begin{simplebox}
+轉動的功 $=$ 扭力 $\times$ 轉過的角度（弧度）；功率 $=$ 扭力 $\times$ 轉得多快。
+汽車規格表上的「扭力」是每一下扭得多大力，「馬力」是每秒做多少功。齒輪可以把「大力慢轉」換成「小力快轉」，但換不出更多的功率。
+\end{simplebox}
+
+\begin{example}[引擎、波箱與車輪]
+一架 \SI{1500}{kg} 的汽車，引擎扭力曲線如圖~\ref{fig:c8-engine}。車輪半徑 \SI{0.32}{m}。
+\begin{enumerate}[label=(\alph*)]
+  \item 用一波（總齒輪比 $G = 12$）起步，引擎在最大扭力點。求車輪上的力矩和推動汽車的力。忽略損耗，最大加速度是多少？
+  \item 用最高波（$G = 3.0$），引擎同樣在每分鐘 3500 轉。車速是多少？推力是多少？
+  \item 驗證 (a)(b) 中「推力 $\times$ 車速」都等於引擎功率 \SI{91.6}{kW}。
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+  \item $\tau_{\text{輪}} = G\tau_{\text{引擎}} = 12 \times 250 = \SI{3000}{\newton\metre}$（兩個驅動輪合計）。
+        推力 $F = \frac{\tau_{\text{輪}}}{R} = \frac{3000}{0.32} \approx \SI{9380}{N}$。
+        $a = \frac{F}{m} = \frac{9380}{1500} \approx \SI{6.3}{\metre\per\second\squared}$。
+        （實際上輪胎的抓地力通常會先到極限，輪胎打滑；第 5 章的摩擦力 $f \leq \mu_s N$ 限制了最大推力。）
+  \item 引擎 $\omega_{\text{引擎}} \approx \SI{366.5}{\radian\per\second}$，$\omega_{\text{輪}} = \frac{366.5}{3.0} \approx \SI{122.2}{\radian\per\second}$。
+        車輪不打滑時，車速 $v = R\omega_{\text{輪}} = (0.32)(122.2) \approx \SI{39.1}{\metre\per\second} \approx \SI{141}{\kilo\metre\per\hour}$。
+        推力 $F = \frac{3.0 \times 250}{0.32} \approx \SI{2340}{N}$。
+  \item 在 (a) 中，引擎每分鐘 3500 轉、$G = 12$，車輪 $\omega = \frac{366.5}{12} \approx \SI{30.5}{\radian\per\second}$，車速 $v \approx (0.32)(30.5) \approx \SI{9.77}{\metre\per\second}$；
+        $Fv \approx (9380)(9.77) \approx \SI{91.6}{kW}$。(b)：$Fv \approx (2340)(39.1) \approx \SI{91.6}{kW}$。兩者都等於引擎功率。
+\end{enumerate}
+\textbf{意義：}同一個引擎、同一個轉速、同一個功率，一波給出四倍的推力，最高波給出四倍的車速。功率守恆，只是分配不同。
+\end{solution}
+\end{example}
+
+\begin{example}[風力發電機的扭力]
+一部大型風力發電機的轉子每分鐘轉 15 圈，輸出功率 \SI{2.0}{MW}。
+(a) 求轉子軸上的扭力。(b) 齒輪箱把轉速提高到每分鐘 \num{1500} 轉供給發電機，發電機軸上的扭力是多少？（忽略損耗。）
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+  \item $\omega = \frac{2\pi \times 15}{60} = \frac{\pi}{2} \approx \SI{1.571}{\radian\per\second}$。
+        $\tau = \frac{P}{\omega} = \frac{\num{2.0e6}}{1.571} \approx \SI{1.27e6}{\newton\metre}$。
+  \item 轉速提高 100 倍，扭力減為 $\frac{1}{100}$：$\tau \approx \SI{1.27e4}{\newton\metre}$。
+\end{enumerate}
+\textbf{意義：}\SI{1.27e6}{\newton\metre} 相當於在 \SI{10}{m} 長的槓桿末端吊着約 13 噸的重物。風力發電機轉得很慢，
+要輸出巨大的功率就必須承受巨大的扭力，所以主軸和齒輪箱是它最昂貴、最容易損壞的部件。
+\end{solution}
+\end{example}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 力矩做的功 $W = \tau\Delta\theta$，功率 $P = \tau\omega$（角度用弧度）。
+  \item 轉動動能定理：$W_{\text{合}} = \frac{1}{2}I\omega^2 - \frac{1}{2}I\omega_0^2$。
+  \item 引擎功率 $=$ 扭力 $\times$ 轉速；齒輪交換扭力和轉速，功率不變。
+  \item 直線與轉動的完整對照：$x \to \theta$、$v \to \omega$、$a \to \alpha$、$m \to I$、$F \to \tau$、$\frac{1}{2}mv^2 \to \frac{1}{2}I\omega^2$、$Fd \to \tau\Delta\theta$、$Fv \to \tau\omega$。
+\end{itemize}
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{滾動：平移加轉動}
+\label{sec:c8-rolling}
+% ------------------------------------------------------------
+
+\begin{bridge}
+到目前為止，本章的剛體都繞一條\textbf{固定}的軸轉動：風扇、門、滑輪、飛輪。
+但生活中最常見的轉動——車輪、滾動的球、滾下斜坡的罐頭——轉軸本身也在前進。
+第 1 章曾經預告：車輪與地面的接觸點會「一瞬間停下來」。這一節兌現這個承諾：
+我們把\textbf{平移}（第 2--7 章）和\textbf{轉動}（本章前半）合起來，描述滾動。
+\end{bridge}
+
+\subsection{動機：單車輪的照片}
+
+用手機拍一架駛過的單車，快門不夠快時，你會發現一件怪事：
+車輪\textbf{上半部}的輻條模糊成一片，\textbf{下半部}靠近地面的輻條卻清清楚楚。
+如果車輪只是在原地轉動，上下兩半應該一樣模糊。
+照片告訴我們：滾動中的車輪，上面的點走得比下面的點快得多。這一節會找出確切的答案：
+頂點的速率是車速的\textbf{兩倍}，接觸地面的點速率是\textbf{零}。
+
+\subsection{不滑動的滾動條件}
+
+一個半徑 $R$ 的車輪在平地上\kw{滾動而不滑動}{rolling without slipping}（簡稱\kw{純滾動}{pure rolling}）：
+輪與地面之間沒有相對滑動，就像輪子把自己的圓周一點一點「印」在地上。
+輪子轉一圈，印在地上的長度等於周長 $2\pi R$，所以輪心前進了 $2\pi R$。
+更一般地，輪子轉過角度 $\theta$，輪緣「印」出弧長 $R\theta$，輪心就前進同樣的距離：
+\[
+  x_{\text{質心}} = R\theta .
+\]
+在時間 $\Delta t$ 內，兩邊都除以 $\Delta t$，再對速度的改變做同樣的事，得到：
+
+\begin{definition}[純滾動的條件]
+\begin{equation}
+  v_{\text{質心}} = R\omega, \qquad a_{\text{質心}} = R\alpha .
+  \label{eq:c8-roll}
+\end{equation}
+\end{definition}
+\begin{symlist}
+  v_{\text{質心}} & 輪心（對稱的輪，輪心就是質心）相對於地面的速率，單位：\si{\metre\per\second} \\
+  a_{\text{質心}} & 輪心的加速度，單位：\si{\metre\per\second\squared} \\
+  R & 輪的半徑（輪心到接觸點的距離），單位：m \\
+  \omega,\ \alpha & 輪繞輪心轉動的角速度（\si{\radian\per\second}）與角加速度（\si{\radian\per\second\squared}）
+\end{symlist}
+留意：式~\eqref{eq:c8-roll} 看起來和式~\eqref{eq:c8-linang} 的 $v = r\omega$ 一樣，但意義不同。
+$v = r\omega$ 是「繞固定軸轉動時，輪緣相對於軸的速率」；$v_{\text{質心}} = R\omega$ 是「純滾動時，輪心相對於地面的速率」。
+後者只在\textbf{不滑動}時成立：車輪在冰上空轉（$\omega$ 大、$v_{\text{質心}}$ 小）或剎車鎖死滑行（$\omega = 0$、$v_{\text{質心}}$ 不為零）時，都不成立。
+
+\subsection{判斷方法：疊加法}
+
+\begin{keyidea}[疊加法]
+要求滾動中的輪上任何一點（相對於地面）的速度：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{平移部分：}整個輪子隨輪心一起前進，每一點都有一個相同的速度 $\vec{v}_{\text{質心}}$（向前，大小 $v$）。
+  \item[\ding{173}] \textbf{轉動部分：}輪子同時繞輪心轉動，每一點相對於輪心有一個沿切線的速度，大小 $R\omega$（輪緣上的點）或 $r\omega$（離輪心 $r$ 的點）。
+  \item[\ding{174}] \textbf{向量相加：}把兩個箭頭首尾相接（第 1 章的向量加法）。純滾動時 $R\omega = v$，所以兩個箭頭一樣長。
+\end{enumerate}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=5.6cm},
+  lab/.style={align=flush center, anchor=north, text width=4.6cm, font=\footnotesize}]
+  % ---- ① 平移 ----
+  \node[panel] at (2.45,1.2) {};
+  \begin{scope}[shift={(2.1,2.3)}]
+    \draw[qmgray!80!black, thick] (0,0) circle (1.0);
+    \draw[qmgray, thick] (-1.5,-1.0) -- (1.9,-1.0);
+    \fill (0,0) circle (0.05);
+    \foreach \p in {(0,1),(0,0),(0,-1),(-1,0),(1,0)} {\draw[->, qmblue, very thick] \p -- ++(0.8,0);}
+  \end{scope}
+  \node[lab] at (2.45,0.95) {\textbf{\ding{172} 只有平移}\\[2pt]
+    每一點速度都是 $v$，向前};
+  % ---- ② 轉動 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,1.2) {};
+  \begin{scope}[shift={(2.45,2.3)}]
+    \draw[qmgray!80!black, thick] (0,0) circle (1.0);
+    \draw[qmgray, thick] (-1.7,-1.0) -- (1.7,-1.0);
+    \fill (0,0) circle (0.05);
+    \draw[->, qmorange, very thick] (0,1) -- ++(0.8,0);
+    \draw[->, qmorange, very thick] (0,-1) -- ++(-0.8,0);
+    \draw[->, qmorange, very thick] (1,0) -- ++(0,-0.8);
+    \draw[->, qmorange, very thick] (-1,0) -- ++(0,0.8);
+    \draw[->, qmteal, thick] (0.45,0.15) arc (20:-250:0.45);
+  \end{scope}
+  \node[lab] at (2.45,0.95) {\textbf{\ding{173} 只有轉動（順時針）}\\[2pt]
+    輪緣速率 $R\omega = v$，沿切線\\輪心速度為零};
+  \end{scope}
+  % ---- ③ 相加 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,1.2) {};
+  \begin{scope}[shift={(2.0,2.3)}]
+    \draw[qmgray!80!black, thick] (0,0) circle (1.0);
+    \draw[qmgray, thick] (-1.4,-1.0) -- (2.2,-1.0);
+    \draw[->, qmred, very thick] (0,1) -- ++(1.6,0) node[right, font=\scriptsize] {$2v$};
+    \draw[->, qmblue, very thick] (0,0) -- ++(0.8,0) node[above, font=\scriptsize] {$v$};
+    \fill[qmred] (0,-1) circle (0.08);
+    \node[qmred, font=\scriptsize, anchor=north] at (0,-1.05) {$0$};
+    \draw[->, qmpurple, very thick] (1,0) -- ++(0.8,-0.8);
+    \draw[->, qmpurple, very thick] (-1,0) -- ++(0.8,0.8);
+    \node[qmpurple, font=\scriptsize] at (1.95,-0.35) {$\sqrt{2}v$};
+  \end{scope}
+  \node[lab] at (2.45,0.95) {\textbf{\ding{174} 純滾動 $=$ \ding{172} $+$ \ding{173}}\\[2pt]
+    頂點 $2v$，輪心 $v$\\接觸點 $0$，前後兩側 $\sqrt{2}v$};
+  \end{scope}
+\end{tikzpicture}
+\caption{疊加法：純滾動 $=$ 平移 $+$ 轉動。\ding{172} 平移時所有點速度相同（藍）；\ding{173} 轉動時輪緣各點沿切線（橙），
+上下方向相反；\ding{174} 兩者相加：頂點兩個箭頭同向，得 $2v$；接觸點兩個箭頭反向，互相抵消得 $0$；前後兩點得到斜 $45^\circ$、大小 $\sqrt{2}v$ 的速度。}
+\label{fig:c8-rolling-sum}
+\end{figure}
+
+\paragraph{頂點。}\ding{172} 平移給它向前 $v$；\ding{173} 輪子順時針轉（向右滾動時），頂點相對輪心向前 $R\omega = v$。
+\ding{174} 兩者同向，相加得 $2v$。\textbf{車輪的頂點以車速的兩倍前進。}
+
+\paragraph{接觸點（底點）。}\ding{172} 平移向前 $v$；\ding{173} 轉動令底點相對輪心向\textbf{後} $R\omega = v$。
+\ding{174} 兩者大小相等、方向相反，相加得 \textbf{零}。\textbf{車輪與地面的接觸點在那一瞬間是靜止的}——這正是第 1 章預告的結果。
+
+\paragraph{前後兩側。}以前方的點為例：\ding{172} 向前 $v$；\ding{173} 相對輪心向下 $v$。\ding{174} 兩個互相垂直、大小都是 $v$ 的向量相加，
+由畢氏定理得大小 $\sqrt{v^2 + v^2} = \sqrt{2}v$，方向斜向前下方 $45^\circ$。
+
+\paragraph{連回前面的結果。}疊加法就是第 3 章的「相對運動」：
+（點相對於地面的速度）$=$（點相對於輪心的速度）$+$（輪心相對於地面的速度），即 $\vec{v}_{\text{點,地}} = \vec{v}_{\text{點,心}} + \vec{v}_{\text{心,地}}$，下標相消。
+現在也解釋了單車照片：上半部的輻條速度大（接近 $2v$），拍攝時移動了較長的距離，所以模糊；接近地面的部分速度接近零，所以清晰。
+
+\paragraph{生活類比。}在\textbf{行駛中的扶手電梯}上逆向走路：如果你向後走的速度剛好等於電梯向前的速度，你相對於地面就站着不動。
+車輪的接觸點正是這樣：它相對輪心「向後走」，輪心卻帶着它「向前走」，兩者剛好抵消。
+
+\subsection{另一個看法：繞接觸點的瞬間轉動}
+
+疊加法的結果還可以用一個更簡潔的方法得到。既然接觸點在那一瞬間靜止，
+我們可以把整個輪子看成在那一瞬間\textbf{繞接觸點轉動}，角速度仍是 $\omega$。這條通過接觸點的軸叫\kw{瞬時轉軸}{instantaneous axis of rotation}。
+用「線量看半徑」：輪上任何一點的速率 $=$ $\omega \times$（該點到接觸點的距離），方向垂直於它與接觸點的連線。
+\begin{itemize}
+  \item 頂點離接觸點 $2R$：速率 $2R\omega = 2v$。
+  \item 輪心離接觸點 $R$：速率 $R\omega = v$。
+  \item 前方的點離接觸點 $\sqrt{R^2 + R^2} = \sqrt{2}R$：速率 $\sqrt{2}v$。
+\end{itemize}
+三個答案與疊加法完全一致。下一瞬間，接觸點換了一個（輪上的另一點貼到地面），瞬時轉軸也跟着向前移——所以它只是「瞬時」的。
+
+\paragraph{輪緣上一點的路線：擺線。}
+跟蹤輪緣上的一點（例如單車氣門嘴），它相對於地面的路線是一連串拱形，叫\kw{擺線}{cycloid}（圖~\ref{fig:c8-cycloid}）。
+每當這一點碰到地面，路線就出現一個尖角：點在那裡\textbf{垂直地}落下、瞬間停住、再垂直地升起，完全沒有在地面上「拖行」。
+這正是「不滑動」的意思，也是輪胎在乾爽路面上磨損很慢的原因。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[qmgray, thick] (-0.5,0) -- (11,0);
+  \draw[qmred, very thick, domain=0:12.566, samples=200, variable=\t] plot ({0.8*(\t - sin(\t r))},{0.8*(1-cos(\t r))});
+  \foreach \t in {0, 3.1416, 6.2832} {
+    \draw[qmgray!70, thick] ({0.8*\t},0.8) circle (0.8);
+    \fill[qmgray] ({0.8*\t},0.8) circle (0.04);
+  }
+  \fill[qmred] (0,0) circle (0.08);
+  \fill[qmred] ({0.8*3.1416},1.6) circle (0.08);
+  \fill[qmred] ({0.8*6.2832},0) circle (0.08);
+  \node[qmred, anchor=south, font=\scriptsize] at ({0.8*3.1416},1.65) {\ding{173} 頂點：速率 $2v$};
+  \node[qmred, anchor=north, font=\scriptsize] at (0,-0.1) {\ding{172} 著地：速率 $0$};
+  \node[qmred, anchor=north, font=\scriptsize] at ({0.8*6.283},-0.1) {\ding{174} 尖角：垂直落下、垂直升起};
+  \draw[->, qmblue, thick] (7.8,2.1) -- (9.0,2.1) node[right, font=\scriptsize] {輪子前進方向};
+\end{tikzpicture}
+\caption{輪緣上一點的路線（紅色擺線）。灰色圓圈是輪子在三個時刻的位置（該點在地面、在頂點、再回到地面）。
+\ding{172} 該點著地時速率為零；\ding{173} 轉到頂點時速率最大（$2v$）；\ding{174} 每次著地都形成尖角，說明該點沒有沿地面滑動。}
+\label{fig:c8-cycloid}
+\end{figure}
+
+\conceptcard{純滾動}{rolling without slipping}
+{圓形物體在表面上滾動，而接觸點與表面之間沒有相對滑動。條件是 $v_{\text{質心}} = R\omega$。
+ 純滾動 $=$ 質心的平移 $+$ 繞質心的轉動；接觸點瞬間靜止，頂點以 $2v$ 前進。}
+{正常行駛的汽車輪和單車輪、滾下斜坡的罐頭、保齡球滾到後段（前段先滑後滾）、推行的行李箱輪子。
+ \textbf{不是}純滾動：汽車急剎鎖死輪胎時（只滑不滾）、賽車起步時輪胎冒煙空轉（轉得太快）、在冰面上打滑的車輪。}
+{汽車的\textbf{防鎖死剎車系統（ABS）}不斷偵測每個車輪的 $\omega$ 是否等於 $\frac{v}{R}$，一旦快要鎖死就放鬆剎車，令輪胎保持滾動——
+ 因為滾動時接觸點靜止，輪胎受的是\textbf{靜摩擦}，它的上限比滑動時的動摩擦大（第 5 章），而且車輛仍可轉向。
+ 汽車的車速錶其實量度的是車輪的 $\omega$，再乘以 $R$ 顯示車速。}
+{\textbf{履帶車（坦克、挖泥機）}：履帶貼地的那一段是靜止的，頂部那一段以車速的兩倍向前移動——和車輪完全一樣。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「車輪上每一點都以車速前進」]
+\textbf{錯。}只有輪心以車速 $v$ 前進。輪上的點速率由 $0$（接觸點）到 $2v$（頂點）不等。
+一架以 \SI{100}{\kilo\metre\per\hour} 行駛的汽車，輪胎頂部相對地面是 \SI{200}{\kilo\metre\per\hour}，接觸地面的部分卻是靜止的。
+\end{think}
+
+\begin{think}[常見誤解二：「接觸點靜止，所以車輪沒有動」]
+\textbf{錯。}「靜止」只在那一\textbf{瞬間}成立，而且只對那一\textbf{點}成立。下一瞬間，那一點已經離開地面、開始上升；
+另一點取代它成為新的接觸點。就像第 2 章豎直上拋的球在最高點 $v = 0$，但它並沒有停在那裡。
+\end{think}
+
+\begin{think}[常見誤解三：「滾動時摩擦力一定在消耗能量」]
+\textbf{純滾動時，地面的靜摩擦力不做功。}功 $=$ 力 $\times$ 作用點的位移；接觸點瞬間靜止，位移為零，所以靜摩擦不做功，不會把機械能變成熱。
+真實車輪會慢慢停下，主要是因為輪胎和地面\textbf{變形}（\kw{滾動阻力}{rolling resistance}）以及空氣阻力，而不是靜摩擦。
+\end{think}
+
+\subsection{滾動物體的動能}
+
+一個滾動的物體既在平移，又在轉動。它的總動能是多少？用瞬時轉軸的看法最簡單：
+在那一瞬間，物體繞接觸點 $P$ 轉動，所以 $K = \frac{1}{2}I_P\omega^2$。由平行軸定理（式~\eqref{eq:c8-parallel}，接觸點離質心 $d = R$），
+$I_P = I_{\text{質心}} + MR^2$，所以
+\[
+  K = \frac{1}{2}\left(I_{\text{質心}} + MR^2\right)\omega^2 = \frac{1}{2}I_{\text{質心}}\omega^2 + \frac{1}{2}M(R\omega)^2
+    = \frac{1}{2}I_{\text{質心}}\omega^2 + \frac{1}{2}Mv_{\text{質心}}^2 .
+\]
+這個結果非常直觀：\textbf{總動能 $=$ 質心平移的動能 $+$ 繞質心轉動的動能}。
+（這個分解對任何剛體的運動都成立，不限於滾動；這裡只用到了本章已有的工具。）
+
+為了比較不同形狀的物體，把 $I_{\text{質心}}$ 寫成 $\beta MR^2$，其中 $\beta$ 是圖~\ref{fig:c8-Itable} 中的「形狀係數」：
+圓環 $\beta = 1$，圓盤或實心圓柱 $\beta = \frac{1}{2}$，實心球 $\beta = \frac{2}{5}$，球殼 $\beta = \frac{2}{3}$。純滾動時 $\omega = \frac{v}{R}$，於是
+
+\begin{definition}[純滾動物體的動能]
+\begin{equation}
+  K = \frac{1}{2}Mv^2 + \frac{1}{2}I_{\text{質心}}\omega^2 = \frac{1}{2}(1 + \beta)Mv^2 .
+  \label{eq:c8-Kroll}
+\end{equation}
+\end{definition}
+\begin{symlist}
+  M & 物體的總質量，單位：kg \\
+  v & 質心的速率，單位：\si{\metre\per\second} \\
+  I_{\text{質心}} & 對通過質心的軸的轉動慣量，$= \beta MR^2$，單位：\si{\kilo\gram\metre\squared} \\
+  \beta & 形狀係數（純數字）：質量平均離軸有多遠；圓環 1、圓柱 $\frac{1}{2}$、實心球 $\frac{2}{5}$、球殼 $\frac{2}{3}$ \\
+  (1 + \beta) & 「1」代表平移的份額，「$\beta$」代表轉動的份額
+\end{symlist}
+轉動動能佔總動能的比例是 $\frac{\beta}{1 + \beta}$：實心球 $\frac{2}{7} \approx 29\%$，實心圓柱 $\frac{1}{3} \approx 33\%$，圓環 $\frac{1}{2} = 50\%$。
+
+\subsection{斜面滾動比賽}
+
+把幾個不同的物體——實心球、實心圓柱、空心球殼、圓環——放在同一個斜面頂，同時放手讓它們滾下去（都是純滾動）。誰先到達底部？
+
+\paragraph{用能量守恆求底部速率。}
+由高度 $h$ 靜止滾下，重力位能 $Mgh$ 全部變成動能（靜摩擦不做功，所以機械能守恆）：
+\[
+  Mgh = \frac{1}{2}(1 + \beta)Mv^2 .
+\]
+兩邊的 $M$ 約去，得到
+\begin{equation}
+  v = \sqrt{\frac{2gh}{1 + \beta}} .
+  \label{eq:c8-vroll}
+\end{equation}
+\begin{symlist}
+  h & 斜面頂到底的\textbf{豎直}高度，單位：m \\
+  g & 重力加速度，\SI{9.8}{\metre\per\second\squared} \\
+  \beta & 形狀係數；$\beta = 0$ 相當於無摩擦滑下的木塊（不轉動） \\
+  v & 到達底部時質心的速率，單位：\si{\metre\per\second}
+\end{symlist}
+
+\paragraph{用 $\tau = I\alpha$ 求加速度。}
+設斜面傾角為 $\theta$。沿斜面向下為正。物體受重力、正向力和沿斜面向上的靜摩擦 $f$。
+\begin{itemize}
+  \item 平移（第 4 章）：$Mg\sin\theta - f = Ma$。
+  \item 轉動（繞質心）：重力作用在質心，力臂為零；正向力垂直於斜面，作用線沿接觸點與質心的連線，也穿過質心，力矩為零；只有 $f$ 有力臂 $R$：$fR = I_{\text{質心}}\alpha = \beta MR^2\cdot\frac{a}{R}$，所以 $f = \beta Ma$。
+  \item 代入第一式：$Mg\sin\theta - \beta Ma = Ma$，得
+\end{itemize}
+\begin{equation}
+  a = \frac{g\sin\theta}{1 + \beta}, \qquad f = \frac{\beta}{1 + \beta}Mg\sin\theta .
+  \label{eq:c8-aroll}
+\end{equation}
+\begin{symlist}
+  \theta & 斜面傾角（此處 $\theta$ 是斜面的角度，不是轉過的角度） \\
+  a & 質心沿斜面的加速度，單位：\si{\metre\per\second\squared}；無摩擦滑動時是 $g\sin\theta$（第 4 章），滾動時被 $1 + \beta$ 除 \\
+  f & 維持純滾動所需的靜摩擦力，單位：N；它提供令物體越轉越快的力矩
+\end{symlist}
+檢查：由第 2 章 $v^2 = 2as$，斜面長 $s = \frac{h}{\sin\theta}$，$v^2 = 2\cdot\frac{g\sin\theta}{1 + \beta}\cdot\frac{h}{\sin\theta} = \frac{2gh}{1 + \beta}$，與式~\eqref{eq:c8-vroll} 完全一致。
+
+\begin{keyidea}[$\beta$ 排名法]
+比較不同物體沿同一斜面純滾動的快慢：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{查形狀係數} $\beta = \frac{I_{\text{質心}}}{MR^2}$（圖~\ref{fig:c8-Itable}）。
+  \item[\ding{173}] \textbf{$\beta$ 越小越快}：加速度 $a = \frac{g\sin\theta}{1 + \beta}$、底部速率 $v = \sqrt{\frac{2gh}{1 + \beta}}$ 都只取決於 $\beta$。
+  \item[\ding{174}] \textbf{質量和半徑不影響名次}：大的實心球和小的實心球（$\beta$ 相同）同時到達。
+\end{enumerate}
+原因：$\beta$ 越大，重力位能中被「分去」做轉動動能的份額越大，留給平移的就越少。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 斜面：(0,0)-(6,0)-(0,3)，傾角 26.57 度，單位法向 (0.4472,0.8944)
+  \fill[qmgray!15] (0,0) -- (6,0) -- (0,3) -- cycle;
+  \draw[qmgray!80!black, thick] (0,0) -- (6,0) -- (0,3) -- cycle;
+  \draw[qmteal] (5.2,0) arc (180:153.4:0.8);
+  \node[qmteal, font=\scriptsize] at (4.95,0.2) {$\theta$};
+  \draw[<->, qmgray] (-0.3,0) -- node[left, font=\scriptsize] {$h$} (-0.3,3);
+  \draw[qmgray, dashed] (0.35,3.0) -- ++(0.3,-0.15);
+  \node[qmgray, font=\scriptsize, anchor=south west] at (0.1,3.05) {起點};
+  % 實心球 s = 5.6
+  \pgfmathsetmacro{\cx}{5.6*0.8944+0.17*0.4472}\pgfmathsetmacro{\cy}{3-5.6*0.4472+0.17*0.8944}
+  \shade[ball color=qmred!60] (\cx,\cy) circle (0.17);
+  \node[qmred, font=\scriptsize, anchor=south] at (\cx+0.12,\cy+0.2) {①};
+  % 實心圓柱 s = 5.227
+  \pgfmathsetmacro{\cx}{5.227*0.8944+0.17*0.4472}\pgfmathsetmacro{\cy}{3-5.227*0.4472+0.17*0.8944}
+  \fill[qmorange!60] (\cx,\cy) circle (0.17); \draw[qmorange!80!black] (\cx,\cy) circle (0.17);
+  \node[qmorange!80!black, font=\scriptsize, anchor=south] at (\cx+0.12,\cy+0.2) {②};
+  % 球殼 s = 4.704
+  \pgfmathsetmacro{\cx}{4.704*0.8944+0.17*0.4472}\pgfmathsetmacro{\cy}{3-4.704*0.4472+0.17*0.8944}
+  \draw[qmpurple, line width=1.2pt] (\cx,\cy) circle (0.16);
+  \node[qmpurple, font=\scriptsize, anchor=south] at (\cx+0.12,\cy+0.2) {③};
+  % 圓環 s = 3.92
+  \pgfmathsetmacro{\cx}{3.92*0.8944+0.17*0.4472}\pgfmathsetmacro{\cy}{3-3.92*0.4472+0.17*0.8944}
+  \draw[qmblue, line width=2pt] (\cx,\cy) circle (0.15);
+  \node[qmblue, font=\scriptsize, anchor=south] at (\cx+0.12,\cy+0.2) {④};
+  % 右邊：速率條形圖
+  \begin{scope}[xshift=7.0cm]
+    \draw[->, thick] (2.8,0) -- (7.0,0);
+    \node[font=\scriptsize, anchor=north] at (5.0,-0.4) {底部速率（\si{\metre\per\second}）};
+    \foreach \k in {0,1,2,3,4} \draw ({2.8+0.85*\k},0) -- ({2.8+0.85*\k},-0.08) node[below, font=\scriptsize] {\k};
+    \foreach \v/\y/\col/\name in {4.43/2.9/qmgray/無摩擦木塊（$\beta = 0$）, 3.74/2.35/qmred/① 實心球（$\beta = 0.4$）, 3.61/1.8/qmorange/② 實心圓柱（$\beta = 0.5$）, 3.43/1.25/qmpurple/③ 球殼（$\beta \approx 0.67$）, 3.13/0.7/qmblue/④ 圓環（$\beta = 1$）} {
+      \fill[\col!60] (2.8,\y-0.18) rectangle ({2.8+0.85*\v},\y+0.18);
+      \node[font=\scriptsize, anchor=west] at ({2.85+0.85*\v},\y) {\v};
+      \node[font=\scriptsize, anchor=east] at (2.75,\y) {\name};
+    }
+  \end{scope}
+\end{tikzpicture}
+\caption{斜面滾動比賽。左：同時放手後某一時刻各物體的位置（沿斜面走過的距離與 $\frac{1}{1 + \beta}$ 成正比）：
+① 實心球領先，② 實心圓柱次之，③ 球殼第三，④ 圓環最慢。右：由 $h = \SI{1.0}{m}$ 滾下時的底部速率；灰色是作比較的無摩擦滑動木塊。}
+\label{fig:c8-race}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c8-race}：
+\begin{itemize}
+  \item 左圖四個物體同時出發。因為加速度都是固定的，同一時刻走過的距離與加速度成正比，即與 $\frac{1}{1 + \beta}$ 成正比：
+        ① $\frac{1}{1.4} \approx 0.71$、② $\frac{1}{1.5} \approx 0.67$、③ $\frac{1}{1.67} = 0.60$、④ $\frac{1}{2} = 0.50$。
+  \item 右圖把名次變成數字：由 \SI{1.0}{m} 高滾下，實心球 \SI{3.74}{\metre\per\second}，圓環只有 \SI{3.13}{\metre\per\second}。
+        最快的是不轉動、無摩擦滑下的木塊（\SI{4.43}{\metre\per\second}），因為它的能量全部用於平移。
+  \item 名次\textbf{與質量和半徑無關}：一個網球大小的鋼球和一個保齡球，只要都是實心球，就會並排到達。
+\end{itemize}
+
+\conceptcard{滾動物體的動能分配}{energy sharing in rolling}
+{純滾動物體的動能分成兩份：平移 $\frac{1}{2}Mv^2$ 和轉動 $\frac{1}{2}\beta Mv^2$，比例由形狀係數 $\beta$ 決定，與質量、大小無關。}
+{實心球：轉動佔 29\%；罐頭（接近實心圓柱）：33\%；呼拉圈：50\%。
+ 一個滾下斜坡的「空罐」比「滿罐湯」（湯不太跟着轉，近似只有罐身轉動）慢得多。}
+{單車和賽車用輕的輪框，減少「浪費在轉動上」的能量，令加速更快；
+ 在物理實驗室中，用斜面滾動比賽就能分辨外表相同的實心球和空心球。}
+{\textbf{兩份工作的人}：一份薪水（重力位能）要同時交「平移稅」和「轉動稅」。$\beta$ 越大，轉動稅越重，剩下給平移的越少，就跑得越慢。}
+
+\begin{think}[常見誤解四：「重的球滾得快」]
+\textbf{錯。}式~\eqref{eq:c8-vroll} 和式~\eqref{eq:c8-aroll} 中，$M$ 和 $R$ 全部約去了。
+這和第 2 章伽利略「輕重物體同時落地」是同一個道理：重力與慣性（這裡包括轉動慣性）同時按質量放大，互相抵消。
+決定名次的只有\textbf{形狀}（質量怎樣分佈），不是輕重。
+\end{think}
+
+\begin{physmeaning}[物理意義：車輪為什麼是偉大的發明]
+\textbf{1. 靜摩擦不做功。}
+在地上拖一個重箱子，動摩擦不斷把能量變成熱；裝上輪子後，接觸點瞬間靜止，地面的摩擦變成靜摩擦，不再消耗能量。
+車輪把「拖」變成「滾」，把大量的能量損失省了下來。剩下的只是較小的滾動阻力（輪胎變形）和軸承摩擦。
+
+\textbf{2. 摩擦是滾動的必要條件。}
+在完全無摩擦的冰面上，車輪無法開始滾動（沒有東西提供力矩），汽車也無法加速或剎停。
+驅動輪靠靜摩擦「推」地面，地面反推汽車前進（第 4 章的第三定律）。
+
+\textbf{3. 平移與轉動的能量分配。}
+$\beta$ 把「形狀」變成一個數字，決定了能量怎樣在平移和轉動之間分配。這個想法會在第 9 章（角動量）和冊 F（古典力學進階）中繼續發展。
+
+\textbf{接近與違反的例子：}乾爽路面上的汽車輪、鋼軌上的火車輪——近乎純滾動；
+急剎鎖死、雪地空轉、保齡球剛出手的一段（先滑後滾）——不是純滾動，動摩擦會把能量變成熱。
+
+\textbf{科技應用：}ABS 防鎖死剎車、循跡控制、滾珠軸承（用滾動代替滑動，減少機器中的摩擦）、輸送帶的滾筒、機場行李手推車。
+\end{physmeaning}
+
+\begin{simplebox}
+滾動 $=$ 一邊前進、一邊轉。貼地的那一點剛好「一邊向前、一邊向後」，所以那一刻是停住的；頂部的點「向前又向前」，所以是車速的兩倍。
+滾下斜坡時，形狀決定快慢：質量越集中在中間（實心球），越少能量被「轉動」分走，就滾得越快。
+\end{simplebox}
+
+\begin{example}[汽車車輪]
+一架汽車以 \SI{100}{\kilo\metre\per\hour} 在公路上行駛，輪胎外半徑 \SI{0.32}{m}，沒有打滑。
+\begin{enumerate}[label=(\alph*)]
+  \item 求車輪的角速度，以及每分鐘轉數。
+  \item 輪胎頂部、輪心、與地面接觸處、以及與輪心同高的前緣，相對於地面的速率各是多少？
+  \item 汽車加速時，每秒車速增加 \SI{2.0}{\metre\per\second}，求車輪的角加速度。
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+  \item $v = \frac{100}{3.6} \approx \SI{27.8}{\metre\per\second}$。由式~\eqref{eq:c8-roll}：$\omega = \frac{v}{R} = \frac{27.8}{0.32} \approx \SI{86.8}{\radian\per\second}$。
+        每分鐘轉數 $= \frac{86.8 \times 60}{2\pi} \approx 829$。
+  \item 用疊加法：頂部 $2v \approx \SI{55.6}{\metre\per\second}$（\SI{200}{\kilo\metre\per\hour}）；輪心 $v = \SI{27.8}{\metre\per\second}$；
+        接觸處 $0$；前緣 $\sqrt{2}v \approx \SI{39.3}{\metre\per\second}$，方向斜向前下方 $45^\circ$。
+  \item $\alpha = \frac{a}{R} = \frac{2.0}{0.32} = \SI{6.25}{\radian\per\second\squared}$。
+\end{enumerate}
+\textbf{意義：}路邊的小石子若卡在輪胎坑紋中，會在輪胎頂部以 \SI{200}{\kilo\metre\per\hour} 被甩出——所以車輪上方要有擋泥板。
+另外，每分鐘 829 轉的數字說明車速錶的原理：只要知道 $R$，量度 $\omega$ 就能知道車速。
+（若換上較大的輪胎而不調校，車速錶會顯示得偏低，因為同樣的 $\omega$ 對應較大的 $v$。）
+\end{solution}
+\end{example}
+
+\begin{example}[斜面滾動比賽]
+一條長 \SI{2.0}{m}、傾角 $30^\circ$ 的斜面（豎直高度 \SI{1.0}{m}）。一個實心球、一個實心圓柱和一個圓環由頂部靜止同時放手，都作純滾動。
+\begin{enumerate}[label=(\alph*)]
+  \item 求三者的加速度和到達底部所需的時間。
+  \item 求三者到達底部的速率。
+  \item 實心圓柱要維持純滾動，斜面與圓柱之間的靜摩擦係數最少是多少？
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+  \item $g\sin 30^\circ = \SI{4.9}{\metre\per\second\squared}$。由式~\eqref{eq:c8-aroll}：
+        實心球 $a = \frac{4.9}{1.4} = \SI{3.5}{\metre\per\second\squared}$；圓柱 $a = \frac{4.9}{1.5} \approx \SI{3.27}{\metre\per\second\squared}$；圓環 $a = \frac{4.9}{2} = \SI{2.45}{\metre\per\second\squared}$。
+        由第 2 章 $s = \frac{1}{2}at^2$，$t = \sqrt{\frac{2s}{a}}$：實心球 $\sqrt{\frac{4.0}{3.5}} \approx \SI{1.07}{s}$；圓柱 $\approx \SI{1.11}{s}$；圓環 $\approx \SI{1.28}{s}$。
+  \item 由式~\eqref{eq:c8-vroll}，$h = \SI{1.0}{m}$：實心球 $\sqrt{\frac{2(9.8)(1.0)}{1.4}} \approx \SI{3.74}{\metre\per\second}$；
+        圓柱 $\approx \SI{3.61}{\metre\per\second}$；圓環 $\approx \SI{3.13}{\metre\per\second}$。
+        （核對：$v = at$，實心球 $3.5 \times 1.069 \approx 3.74$，一致。）
+  \item 需要的摩擦 $f = \frac{\beta}{1 + \beta}Mg\sin\theta = \frac{1}{3}Mg\sin 30^\circ$；可提供的最大靜摩擦 $\mu_s N = \mu_s Mg\cos 30^\circ$（第 5 章）。
+        要求 $f \leq \mu_s N$：$\mu_s \geq \frac{1}{3}\tan 30^\circ \approx 0.19$。
+\end{enumerate}
+\textbf{意義：}實心球比圓環早約 \SI{0.2}{s} 到達，差距清楚可見。(c) 說明純滾動需要摩擦，但通常不需要很大的摩擦——
+一般木板與橡膠圓柱之間的 $\mu_s$ 遠大於 0.19。斜面太陡時（$\tan\theta > 3\mu_s$），圓柱就會一邊滾一邊滑。
+\end{solution}
+\end{example}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 純滾動條件：$v_{\text{質心}} = R\omega$、$a_{\text{質心}} = R\alpha$。
+  \item 疊加法：滾動 $=$ 平移 $+$ 轉動。接觸點瞬間靜止，頂點 $2v$；也可看成繞接觸點的瞬間轉動。
+  \item 總動能 $= \frac{1}{2}Mv^2 + \frac{1}{2}I_{\text{質心}}\omega^2 = \frac{1}{2}(1 + \beta)Mv^2$。
+  \item 斜面滾動：$a = \frac{g\sin\theta}{1 + \beta}$，$v = \sqrt{\frac{2gh}{1 + \beta}}$；$\beta$ 越小越快，與質量和半徑無關。
+  \item 純滾動時靜摩擦不做功，機械能守恆。
+\end{itemize}
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{剛體的平衡}
+\label{sec:c8-equilibrium}
+% ------------------------------------------------------------
+
+\begin{bridge}
+前面幾節都在問「剛體怎樣轉得越來越快」。這一節問相反的問題：一個剛體要\textbf{保持不動}，需要什麼條件？
+第 5 章處理過\textbf{質點}的平衡：合力為零就夠了。但剛體還可以轉——兩個大小相等、方向相反的力（力偶）合力為零，卻會令物體轉動。
+所以剛體的平衡需要\textbf{兩個}條件。這一節的工具可以解決梯子會不會滑、橋樑支柱受多大的力、手臂的肌肉要多用力等實際問題。
+\end{bridge}
+
+\subsection{動機：靠牆的梯子會不會滑倒？}
+
+把一把梯子斜靠在光滑的牆上，梯腳放在地上。梯子越斜（越接近地面），越容易滑倒；
+人爬得越高，也越容易滑倒。為什麼？梯子受到的力——重力、地面的支持力和摩擦力、牆的推力——要怎樣配合，梯子才能保持不動？
+單靠「合力為零」解不出來：未知數太多。我們需要第二條方程：合力矩為零。
+
+\subsection{平衡的兩個條件}
+
+\begin{definition}[剛體的靜力平衡]
+一個剛體處於\kw{靜力平衡}{static equilibrium}（保持靜止、既不平移也不轉動），必須同時滿足：
+\begin{align}
+  \text{第一條件（平移）：}\quad & \vec{F}_{\text{合}} = \sum \vec{F}_i = \vec{0}, \label{eq:c8-eq1}\\
+  \text{第二條件（轉動）：}\quad & \tau_{\text{合}} = \sum \tau_i = 0 \quad (\text{對任何一個轉軸}). \label{eq:c8-eq2}
+\end{align}
+\end{definition}
+\begin{symlist}
+  \vec{F}_i & 作用在剛體上的第 $i$ 個\textbf{外}力，單位：N；平面問題中寫成兩條分量方程 $\sum F_x = 0$、$\sum F_y = 0$ \\
+  \tau_i & 第 $i$ 個外力對所選轉軸的力矩（逆時針為正），單位：\si{\newton\metre} \\
+  \text{任何轉軸} & 只要第一條件成立，對任何一點計算的合力矩都相同，所以可以隨意選一個最方便的點
+\end{symlist}
+第一條件保證質心不加速（第 4、7 章）；第二條件保證剛體沒有角加速度（$\tau_{\text{合}} = I\alpha$，\S\ref{sec:c8-newton2}）。
+平面問題共有三條方程（$\sum F_x = 0$、$\sum F_y = 0$、$\sum\tau = 0$），最多可以解出三個未知數。
+
+\paragraph{為什麼「任何轉軸」都可以？}
+以一條水平的棒為例，所有力都是豎直的。設第 $i$ 個力 $F_i$（向上為正）作用在座標 $x_i$。對原點 $O$ 的合力矩是 $\tau_O = \sum x_i F_i$
+（在 $O$ 右邊、向上的力令棒逆時針轉，取正）。現在改對 $x = d$ 的點計算：每個力的力臂變成 $x_i - d$，
+\[
+  \tau_d = \sum (x_i - d)F_i = \sum x_i F_i - d\sum F_i = \tau_O - d\,F_{\text{合}} .
+\]
+若第一條件成立（$F_{\text{合}} = 0$），則 $\tau_d = \tau_O$：\textbf{換了轉軸，合力矩不變}。
+所以只要對某一點合力矩為零，對所有點合力矩都是零。一般的平面力也有同樣的結論（用叉積的分配律可以證明，見冊 A 第 3 章）。
+
+\subsection{重心}
+
+計算重力的力矩時，\S\ref{sec:c8-torque} 說「把重力畫在質心」。現在證明它。
+設剛體的第 $i$ 小塊質量 $m_i$，水平座標 $x_i$。每一小塊受重力 $m_i g$（向下）。對原點的總重力矩是
+\[
+  \tau_{\text{重力}} = -\sum x_i\,m_i g = -g\sum m_i x_i = -g\,(M x_{\text{質心}}) = -(Mg)\,x_{\text{質心}} .
+\]
+第三步用了第 7 章的質心公式 $x_{\text{質心}} = \frac{\sum m_i x_i}{M}$。
+結果正是「一個大小 $Mg$ 的力作用在 $x_{\text{質心}}$」的力矩。這個「總重力的等效作用點」叫\kw{重心}{center of gravity}。
+在 $g$ 處處相同的地方（地面附近的一般物體），\textbf{重心就是質心}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=5.2cm},
+  lab/.style={align=flush center, anchor=north, text width=4.6cm, font=\footnotesize}]
+  % ---- 懸掛法 ----
+  \node[panel] at (2.45,1.3) {};
+  \begin{scope}[shift={(2.45,2.4)}]
+    \draw[qmblue, thick, fill=qmblue!10] (-1.1,-0.7) -- (0.9,-0.9) -- (1.2,0.5) -- (-0.3,1.2) -- cycle;
+    \fill[qmred] (-0.3,1.2) circle (0.06);
+    \fill[qmred] (1.2,0.5) circle (0.06);
+    \draw[qmred, dashed] (-0.3,1.2) -- (0.42,-0.85);
+    \draw[qmteal, dashed] (1.2,0.5) -- (-1.01,-0.49);
+    \fill[black] (0.116,0.014) circle (0.07);
+    \node[font=\scriptsize, anchor=north west] at (0.3,-0.08) {重心};
+  \end{scope}
+  \node[lab] at (2.45,1.05) {\textbf{\ding{172} 懸掛法找重心}\\[2pt]
+    由兩點分別吊起，\\兩條鉛垂線的交點就是重心};
+  % ---- 穩定 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,1.3) {};
+  \draw[qmgray, thick] (0.4,1.5) -- (4.5,1.5);
+  \begin{scope}[shift={(1.4,1.5)}, rotate=10]
+    \draw[qmblue, thick, fill=qmblue!10] (0,0) rectangle (0.8,2.2);
+    \fill (0.4,1.1) circle (0.06);
+  \end{scope}
+  \draw[->, qmred, thick] ($(1.4,1.5)+(10:0.4)+(100:1.1)$) -- ++(0,-0.9);
+  \begin{scope}[shift={(3.0,1.5)}, rotate=30]
+    \draw[qmorange, thick, fill=qmorange!10] (0,0) rectangle (0.8,2.2);
+    \fill (0.4,1.1) circle (0.06);
+  \end{scope}
+  \draw[->, qmred, thick] ($(3.0,1.5)+(30:0.4)+(120:1.1)$) -- ++(0,-1.05);
+  \node[lab] at (2.45,1.05) {\textbf{\ding{173} 會不會翻倒}\\[2pt]
+    左：重心在支點內側，回正\\
+    右：重心越過支點，翻倒};
+  \end{scope}
+  % ---- 跳高 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,1.3) {};
+  \draw[qmgray!80!black, thick] (0.8,1.6) -- (0.8,2.9) (4.1,1.6) -- (4.1,2.9);
+  \draw[qmgray!80!black, very thick] (0.8,2.9) -- (4.1,2.9);
+  \draw[qmblue, line width=3pt, rounded corners=6pt] (1.3,2.4) .. controls (1.9,3.4) and (3.0,3.4) .. (3.6,2.4);
+  \fill[qmblue] (1.25,2.3) circle (0.14);
+  \fill[qmred] (2.45,2.75) circle (0.07);
+  \node[qmred, font=\scriptsize, anchor=north] at (2.45,2.65) {重心};
+  \node[lab] at (2.45,1.05) {\textbf{\ding{174} 重心可以在物體外}\\[2pt]
+    背越式跳高：身體拱起，\\重心可以在橫桿下方穿過};
+  \end{scope}
+\end{tikzpicture}
+\caption{重心的三個性質。\ding{172} 懸掛法：物體吊起靜止時，重心一定在懸點的正下方（否則重力有力矩）；
+\ding{173} 物體傾斜時，重心若仍在支點（底邊的角）內側，重力矩令它回正；越過了就翻倒；
+\ding{174} 重心不一定在物體內：拱起的身體，重心在身體下方的空氣中。}
+\label{fig:c8-cg}
+\end{figure}
+
+\paragraph{\ding{172} 懸掛法。}把一塊形狀不規則的紙板由一點吊起，它靜止時，重心一定在懸點的\textbf{正下方}：
+若不在正下方，重力對懸點就有力臂，會產生力矩令紙板轉動。由兩個不同的點吊起，畫出兩條鉛垂線，交點就是重心。
+
+\paragraph{\ding{173} 穩定與翻倒。}一個放在地上的物體被推斜時，繞底邊的一角轉動。
+只要重心仍在那一角的\textbf{內側}，重力的力矩就把物體拉回原位；一旦重心越過那一角的正上方，重力的力矩改變方向，物體就翻倒。
+例如一個寬 \SI{0.60}{m}、高 \SI{1.80}{m} 的均勻雪櫃，重心在正中，離底邊的角水平 \SI{0.30}{m}、豎直 \SI{0.90}{m}。
+傾斜到 $\tan\theta = \frac{0.30}{0.90}$，即 $\theta \approx 18.4^\circ$ 時，重心剛好在角的正上方；再斜一點就翻倒。
+\textbf{重心越低、底面越寬，就越穩定}——賽車底盤低、不倒翁底部加重、貨車不可把重物堆得太高，都是這個道理。
+
+\paragraph{\ding{174} 重心可以在物體外。}圓環、迴力鏢、馬蹄形磁鐵的重心都在「空的」地方。
+背越式跳高選手越過橫桿時把身體拱成弧形，身體各部分輪流越過橫桿，但整體的重心可以在橫桿\textbf{下方}通過——
+用同樣的起跳力量，可以越過更高的橫桿。
+
+\conceptcard{重心}{center of gravity}
+{重力對物體的總效果（總力和總力矩）等同於一個大小 $Mg$ 的力作用在某一點，這一點就是重心。
+ 在均勻重力場中，重心與質心（第 7 章）重合。}
+{均勻棒的重心在中點；人站立時重心大約在肚臍下方；圓環的重心在圓心（空處）；
+ 一架滿載的貨車，重心比空車高。}
+{設計汽車、巴士、船隻時計算重心高度，防止轉彎或遇浪時翻側；
+ 起重機計算吊臂和配重的重心位置；運動員（體操、跳高、滑雪）通過調整身體姿勢控制重心。}
+{\textbf{托盤上的一疊碗碟}：用一隻手指托住托盤的某一點，托盤就能平衡——那一點正下方就是托盤加碗碟的重心。
+ 碗碟擺放得偏向一邊，平衡點也跟着移過去。}
+
+\subsection{判斷方法：平衡解題四步法}
+
+\begin{keyidea}[平衡解題四步法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{畫自由體圖，標出作用點：}畫出所有外力，而且每個力要畫在它真正作用的地方（重力畫在重心）。
+  \item[\ding{173}] \textbf{聰明地選轉軸：}選在\textbf{最多未知力穿過}的點上。穿過轉軸的力，力臂為零，不會出現在力矩方程中——一下子消去幾個未知數。
+  \item[\ding{174}] \textbf{寫力矩方程}$\sum\tau = 0$，逐個力用力臂判斷法（\S\ref{sec:c8-torque}）求力矩，注意正負號。
+  \item[\ding{175}] \textbf{寫力方程}$\sum F_x = 0$、$\sum F_y = 0$，求出其餘未知數；最後用另一個轉軸的力矩方程\textbf{核對}答案。
+\end{enumerate}
+\end{keyidea}
+
+下面用三個由淺入深的例子套用這個方法（圖~\ref{fig:c8-eq-panels}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=6.0cm},
+  lab/.style={align=flush center, anchor=north, text width=4.6cm, font=\footnotesize}]
+  % ---- 例一：蹺蹺板 ----
+  \node[panel] at (2.45,1.2) {};
+  \draw[qmgray!80!black, fill=qmgray!30] (2.45,2.6) -- (2.2,2.1) -- (2.7,2.1) -- cycle;
+  \draw[qmorange!80!black, line width=3pt] (0.4,2.65) -- (4.5,2.65);
+  \draw[->, qmred, thick] (0.9,2.75) -- (0.9,2.0);
+  \node[qmred, font=\scriptsize, anchor=north] at (0.9,1.95) {$m_1 g$};
+  \draw[->, qmred, thick] (3.8,2.75) -- (3.8,1.8);
+  \node[qmred, font=\scriptsize, anchor=north] at (3.8,1.75) {$m_2 g$};
+  \draw[->, qmblue, thick] (2.45,2.6) -- (2.45,3.6) node[above, font=\scriptsize] {$N$（穿過軸）};
+  \draw[<->, qmgray] (0.9,3.0) -- node[above, font=\scriptsize] {$x_1$} (2.4,3.0);
+  \draw[<->, qmgray] (2.5,3.0) -- node[above, font=\scriptsize] {$x_2$} (3.8,3.0);
+  \node[lab] at (2.45,1.3) {\textbf{例一：蹺蹺板}\\[2pt]
+    軸選在支點：$N$ 消失\\
+    $m_1 g x_1 = m_2 g x_2$};
+  % ---- 例二：木板 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,1.2) {};
+  \fill[qmgray!40] (0.45,2.0) rectangle (0.75,2.5) (4.15,2.0) rectangle (4.45,2.5);
+  \draw[qmorange!80!black, line width=3pt] (0.45,2.6) -- (4.45,2.6);
+  \draw[->, qmblue, thick] (0.6,2.6) -- (0.6,3.5) node[above, font=\scriptsize] {$N_{\text{左}}$};
+  \draw[->, qmblue, thick] (4.3,2.6) -- (4.3,3.5) node[above, font=\scriptsize] {$N_{\text{右}}$};
+  \draw[->, qmred, thick] (2.45,2.6) -- (2.45,1.9) node[below, font=\scriptsize] {$m_{\text{板}}g$};
+  \draw[->, qmred, thick] (1.525,2.7) -- (1.525,1.6) node[below, font=\scriptsize] {$m g$};
+  \node[lab] at (2.45,1.3) {\textbf{例二：兩端承托的木板}\\[2pt]
+    軸選在左端：$N_{\text{左}}$ 消失\\
+    先求 $N_{\text{右}}$，再用 $\sum F_y = 0$};
+  \end{scope}
+  % ---- 例三：梯子 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,1.2) {};
+  \fill[qmgray!30] (3.9,1.5) rectangle (4.2,4.1);
+  \draw[qmgray, thick] (0.5,1.5) -- (4.2,1.5);
+  \draw[qmorange!80!black, line width=3pt] (2.4,1.5) -- (3.9,4.1);
+  \draw[->, qmblue, thick] (3.9,3.9) -- (3.1,3.9) node[left, font=\scriptsize] {$N_{\text{牆}}$};
+  \draw[->, qmblue, thick] (2.4,1.5) -- (2.4,2.5) node[left, font=\scriptsize] {$N_{\text{地}}$};
+  \draw[->, qmteal, thick] (2.4,1.55) -- (3.2,1.55);
+  \node[qmteal, font=\scriptsize, anchor=north] at (3.2,1.5) {$f$};
+  \draw[->, qmred, thick] (3.15,2.8) -- (3.15,2.0);
+  \node[qmred, font=\scriptsize, anchor=west] at (3.2,2.2) {$mg$};
+  \node[lab] at (2.45,1.05) {\textbf{例三：靠牆的梯子}\\[2pt]
+    軸選在梯腳：$N_{\text{地}}$、$f$ 消失\\
+    求 $N_{\text{牆}}$，再得 $f = N_{\text{牆}}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{平衡解題四步法的三個例子。紅色是重力，藍色是支持力，綠色是摩擦力。每個例子都把轉軸選在最多未知力穿過的點，令那些力從力矩方程中消失。}
+\label{fig:c8-eq-panels}
+\end{figure}
+
+\paragraph{例一：平衡的蹺蹺板。}
+回到例題~8.8：$m_1 = \SI{25}{kg}$ 坐在支點左方 $x_1 = \SI{1.5}{m}$，$m_2 = \SI{35}{kg}$ 坐在右方 $x_2$。
+\ding{172} 外力：兩個小孩的重力、蹺蹺板的重力（在支點正上方）、支點的支持力 $N$。
+\ding{173} 未知數是 $N$ 和 $x_2$。軸選在支點：$N$ 和蹺蹺板重力都穿過軸，消失。
+\ding{174} $\sum\tau = +m_1 g x_1 - m_2 g x_2 = 0$，得 $x_2 = \frac{m_1 x_1}{m_2} \approx \SI{1.07}{m}$（與例題~8.8 一致）。
+\ding{175} $\sum F_y = 0$：$N = (m_1 + m_2 + m_{\text{板}})g$。支點要承托全部重量。
+
+\paragraph{例二：兩端承托的木板。}
+一條長 \SI{4.0}{m}、質量 \SI{20}{kg} 的均勻木板，兩端放在支架上。一個 \SI{60}{kg} 的油漆工人站在離左端 \SI{1.0}{m} 處。
+\ding{172} 外力：$N_{\text{左}}$、$N_{\text{右}}$（向上），木板重力 $(20)(9.8) = \SI{196}{N}$ 在中點，工人重力 $(60)(9.8) = \SI{588}{N}$ 在 \SI{1.0}{m} 處。
+\ding{173} 軸選在左端，$N_{\text{左}}$ 消失。
+\ding{174} $\sum\tau = N_{\text{右}}(4.0) - 196(2.0) - 588(1.0) = 0$，得 $N_{\text{右}} = \frac{392 + 588}{4.0} = \SI{245}{N}$。
+\ding{175} $\sum F_y = 0$：$N_{\text{左}} = 196 + 588 - 245 = \SI{539}{N}$。
+\textbf{核對：}對右端取力矩：$-N_{\text{左}}(4.0) + 196(2.0) + 588(3.0) = -2156 + 392 + 1764 = 0$。正確。
+工人站得靠近左端，左邊支架承受大部分重量——和兩個人抬擔架時「靠近重物的那個人較辛苦」一樣。
+
+\paragraph{例三：靠牆的梯子。}（詳細計算見例題~8.17。）
+\ding{172} 外力：梯子重力 $mg$（在中點）、地面的正向力 $N_{\text{地}}$ 和靜摩擦 $f$（都在梯腳）、光滑牆的推力 $N_{\text{牆}}$（水平，在梯頂）。
+\ding{173} 三個未知力中，$N_{\text{地}}$ 和 $f$ 都作用在梯腳——軸選在梯腳，兩者一起消失，只剩 $N_{\text{牆}}$。
+\ding{174} 一條力矩方程求出 $N_{\text{牆}}$。\ding{175} $\sum F_x = 0$ 給 $f = N_{\text{牆}}$；$\sum F_y = 0$ 給 $N_{\text{地}} = mg$。
+
+\paragraph{連回前面的結果。}
+三個例子的 $\sum F = 0$ 部分，就是第 5 章質點平衡的方法；新加的只是力矩方程。
+例一的平衡條件 $m_1 x_1 = m_2 x_2$，正是第 7 章質心公式中「質心在支點上」的條件：
+$x_{\text{質心}} = \frac{m_1(-x_1) + m_2 x_2}{m_1 + m_2} = 0$。\textbf{蹺蹺板平衡，就是系統的重心剛好在支點正上方。}
+
+\paragraph{生活類比。}選轉軸就像\textbf{解謎時先填最多限制的格子}：把轉軸放在未知力最多的地方，好比數獨先從線索最多的那一行開始，
+一下子就能確定一個答案，其餘的便迎刃而解。
+
+\conceptcard{靜力平衡}{static equilibrium}
+{剛體保持靜止的條件：合力為零（不平移）\textbf{而且}合力矩為零（不轉動）。平面問題有三條方程，可解三個未知數。}
+{放在桌上的書、靠牆的梯子、兩端承托的橋、平衡的蹺蹺板、懸臂式的陽台、吊着招牌的支架。}
+{土木工程（橋樑、樓宇、塔吊）的第一步計算都是靜力平衡；
+ 骨科和運動科學用它計算肌肉和關節承受的力；家具設計要保證書櫃、高櫃不會翻倒（很多地方規定高櫃要固定在牆上）。}
+{\textbf{拔河雙方勢均力敵，而且繩子沒有扭轉}：繩子既不向任何一邊移動（合力零），也不會打轉（合力矩零）。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「選不同的轉軸，會得到不同的答案」]
+\textbf{不會。}平衡時，對任何點的合力矩都是零（見上面的證明）。選不同的轉軸只會令計算變容易或變難，答案一定相同。
+例二中對左端和對右端計算，得到同樣的 $N_{\text{左}}$ 和 $N_{\text{右}}$。
+\end{think}
+
+\begin{think}[常見誤解二：「合力為零，物體就一定平衡」]
+\textbf{錯。}力偶的合力為零，但合力矩不為零，物體會轉動（\S\ref{sec:c8-torque}）。
+質點只需要第一條件，因為質點「沒有大小，不會轉」；剛體兩個條件缺一不可。
+\end{think}
+
+\begin{think}[常見誤解三：「重心一定在物體裡面」]
+\textbf{錯。}圓環、迴力鏢、椅子（重心在座位下方的空氣中）、背越式跳高選手的重心都在物體之外（圖~\ref{fig:c8-cg}\ding{174}）。
+重心只是「總重力的等效作用點」，不需要有物質在那裡。
+\end{think}
+
+\begin{think}[常見誤解四：「平衡就是靜止」]
+\textbf{不完全。}兩個條件保證的是\textbf{沒有加速度、沒有角加速度}。一架以固定速度直線行駛、車輪以固定角速度轉動的汽車，
+合力和合力矩也可以是零。本節只討論「靜」力平衡——物體原本靜止，並保持靜止。
+\end{think}
+
+\begin{physmeaning}[物理意義：看不見的力，算得出來]
+\textbf{1. 平衡條件令我們「看見」內部的力。}
+橋樑支柱、骨頭關節、螺絲承受多大的力，無法直接看到，但只要物體靜止，兩個平衡條件就能把它們算出來。
+這是所有結構工程的起點。
+
+\textbf{2. 人體是一部「不划算」的槓桿機器。}
+例題~8.16 會看到：二頭肌只附着在離手肘幾厘米的地方，手中拿着 \SI{5}{kg} 的東西，肌肉卻要用近 \SI{500}{N} 的力。
+身體犧牲了力量，換來速度和靈活：肌肉收縮一點點，手就移動一大段距離。
+
+\textbf{3. 平衡有穩定與不穩定之分。}
+重心被「托」在支點下方（吊着的燈）或低而寬的底座上（不倒翁），稍為擾動後會回正，是\textbf{穩定平衡}；
+重心在支點正上方（筆尖直立的鉛筆），稍為擾動就倒下，是\textbf{不穩定平衡}。第 6 章的位能曲線也講過同樣的分類：穩定平衡是位能的最低點。
+
+\textbf{接近與違反的例子：}靜止的建築、橋樑、家具——完全適用；
+強風中搖擺的高樓、行駛中轉彎的汽車——不再是靜力平衡，要用 $F = ma$ 和 $\tau = I\alpha$。
+
+\textbf{科技應用：}橋樑與樓宇設計、塔式起重機的配重計算、義肢與骨科植入物設計、機械人站立與行走的平衡控制、飛機裝貨時的重心限制。
+\end{physmeaning}
+
+\begin{simplebox}
+東西要保持不動，要同時做到兩件事：各方向的推拉互相抵消（不會移），各方向的「扭」也互相抵消（不會轉）。
+解題竅門：把轉軸放在最多未知力的地方，那些力的「扭」都是零，一條方程就能解出一個答案。
+\end{simplebox}
+
+\begin{example}[手臂拿重物]
+一個人屈起手肘，前臂保持水平，手中拿着一個 \SI{5.0}{kg} 的啞鈴。前臂（連手）質量 \SI{1.5}{kg}，重心離手肘 \SI{15}{cm}；
+啞鈴離手肘 \SI{35}{cm}；二頭肌豎直向上拉前臂，附着點離手肘 \SI{4.0}{cm}。
+\begin{enumerate}[label=(\alph*)]
+  \item 求二頭肌的拉力。
+  \item 求手肘關節對前臂的作用力。
+\end{enumerate}
+\begin{solution}
+\ding{172} 外力（都是豎直的）：二頭肌拉力 $F_{\text{肌}}$（向上，\SI{4.0}{cm}）、前臂重力 $(1.5)(9.8) = \SI{14.7}{N}$（向下，\SI{15}{cm}）、
+啞鈴對手的力 $(5.0)(9.8) = \SI{49}{N}$（向下，\SI{35}{cm}）、手肘關節的力 $F_{\text{肘}}$（未知，作用在手肘）。
+\begin{enumerate}[label=(\alph*)]
+  \item \ding{173} 軸選在手肘，$F_{\text{肘}}$ 消失。\ding{174}
+        \[ F_{\text{肌}}(0.040) - 14.7(0.15) - 49(0.35) = 0 \quad\Rightarrow\quad F_{\text{肌}} = \frac{2.205 + 17.15}{0.040} \approx \SI{484}{N}. \]
+  \item \ding{175} 取向上為正：$F_{\text{肌}} - 14.7 - 49 + F_{\text{肘}} = 0$，$F_{\text{肘}} \approx -\SI{420}{N}$。負號表示手肘關節對前臂的力\textbf{向下}，大小約 \SI{420}{N}。
+\end{enumerate}
+\textbf{核對：}改對二頭肌附着點取力矩。手肘關節的力（向下 \SI{420}{N}）在附着點左方 \SI{0.040}{m}，令前臂逆時針轉，取正；
+前臂重力的力臂是 $0.15 - 0.040 = \SI{0.11}{m}$，啞鈴的力臂是 $0.35 - 0.040 = \SI{0.31}{m}$，兩者都令前臂順時針轉，取負：
+$(420)(0.040) - (14.7)(0.11) - (49)(0.31) = 16.8 - 1.62 - 15.19 \approx 0$。正確。
+
+\textbf{意義：}拿 \SI{5}{kg}（約 \SI{49}{N}）的啞鈴，二頭肌要出約 \SI{484}{N}——接近十倍！因為肌肉的力臂（\SI{4}{cm}）遠短於啞鈴的力臂（\SI{35}{cm}）。
+這也解釋了為什麼伸直手臂拿重物特別吃力，以及為什麼搬重物時要把物件貼近身體（縮短重物的力臂，減輕腰背肌肉的負擔）。
+\end{solution}
+\end{example}
+
+\begin{example}[靠牆的梯子]
+一把長 \SI{5.0}{m}、質量 \SI{12}{kg} 的均勻梯子，斜靠在光滑（無摩擦）的牆上，與地面成 $60^\circ$。
+\begin{enumerate}[label=(\alph*)]
+  \item 求牆對梯子的推力，以及地面對梯子的正向力和摩擦力。
+  \item 地面與梯腳之間的靜摩擦係數最少要多大，梯子才不會滑倒？
+  \item 若梯子與地面的角度減小（梯子更斜），所需的摩擦係數怎樣改變？
+\end{enumerate}
+\begin{solution}
+\ding{172} 外力：重力 $mg = (12)(9.8) = \SI{117.6}{N}$，作用在梯子中點；牆的推力 $N_{\text{牆}}$（水平，指離牆），作用在梯頂；
+地面的正向力 $N_{\text{地}}$（向上）和靜摩擦 $f$（水平，指向牆），作用在梯腳。
+\begin{enumerate}[label=(\alph*)]
+  \item \ding{173} 軸選在梯腳，$N_{\text{地}}$ 和 $f$ 消失。
+        \ding{174} 用力臂判斷法：$N_{\text{牆}}$ 水平，作用線離梯腳的豎直距離是梯頂的高度 $L\sin 60^\circ$；
+        重力豎直，作用線離梯腳的水平距離是 $\frac{L}{2}\cos 60^\circ$。兩者令梯子向相反方向轉：
+        \[ N_{\text{牆}}\,L\sin 60^\circ = mg\,\frac{L}{2}\cos 60^\circ
+           \quad\Rightarrow\quad N_{\text{牆}} = \frac{mg}{2\tan 60^\circ} = \frac{117.6}{2(1.732)} \approx \SI{33.9}{N}. \]
+        \ding{175} 水平：$f = N_{\text{牆}} \approx \SI{33.9}{N}$；豎直：$N_{\text{地}} = mg = \SI{117.6}{N}$。
+  \item 不滑倒要求 $f \leq \mu_s N_{\text{地}}$：$\mu_s \geq \frac{33.9}{117.6} \approx 0.29$。一般來說，$\mu_s = \frac{1}{2\tan\theta}$。
+  \item 角度 $\theta$ 減小，$\tan\theta$ 減小，所需的 $\mu_s = \frac{1}{2\tan\theta}$ 增大。例如 $\theta = 45^\circ$ 時要 $0.50$，$\theta = 30^\circ$ 時要 $0.87$。
+\end{enumerate}
+\textbf{意義：}梯子越斜，牆的推力越大，地面要提供的摩擦也越大，越容易滑倒。安全指引建議梯子與地面約成 $75^\circ$
+（俗稱「四比一」：每升高 4 米，梯腳離牆 1 米），這時只需 $\mu_s \approx 0.13$。
+人爬上梯子後，重量加在較高的位置，所需摩擦更大（習題 8.12）——所以梯子通常在人爬到接近頂部時才滑倒。
+\end{solution}
+\end{example}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 剛體靜力平衡：$\sum\vec{F} = \vec{0}$ \textbf{而且} $\sum\tau = 0$（對任何轉軸）。
+  \item 重力的力矩可以當作 $Mg$ 作用在重心；均勻重力場中重心 $=$ 質心。重心越低、底面越寬越穩定。
+  \item 四步法：畫自由體圖（標作用點）$\to$ 轉軸選在最多未知力穿過的點 $\to$ $\sum\tau = 0$ $\to$ $\sum F = 0$，再用另一個軸核對。
+\end{itemize}
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c8-summary}
+% ------------------------------------------------------------
+
+本章把第 1 章的質點「升級」為剛體，並發現轉動的物理是直線運動物理的逐字翻譯：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+問題 & 概念 & 關鍵公式／方法 & 要記住的重點 \\
+\midrule
+怎樣描述轉動？ & 剛體、角量 & $\omega = \frac{\Delta\theta}{\Delta t}$、$\alpha = \frac{\Delta\omega}{\Delta t}$；$v = r\omega$、$a_t = r\alpha$ & 角量共用、線量看半徑；角度用弧度 \\
+轉了多少圈？ & 等角加速度 & $\omega = \omega_0 + \alpha t$ 等四條；翻譯法 & 與第 2 章公式一一對應 \\
+轉動有多少能量？ & 轉動慣量 & $K = \frac{1}{2}I\omega^2$，$I = \sum mr^2$；$I = I_{\text{質心}} + Md^2$ & $I$ 取決於轉軸；離軸越遠越難轉 \\
+什麼令物體轉？ & 力矩 & $\tau = rF\sin\theta = r_{\perp}F$；$\vec{\tau} = \vec{r}\times\vec{F}$ & 力臂判斷法；作用線穿過軸則 $\tau = 0$ \\
+怎樣轉得更快？ & 轉動定律 & $\tau_{\text{合}} = I\alpha$；五步法；$a = R\alpha$ & 有質量滑輪兩邊張力不同 \\
+力矩做多少功？ & 功與功率 & $W = \tau\Delta\theta$，$P = \tau\omega$ & 齒輪交換扭力與轉速，功率不變 \\
+一邊轉一邊走？ & 滾動 & $v = R\omega$；$K = \frac{1}{2}(1 + \beta)Mv^2$；$a = \frac{g\sin\theta}{1 + \beta}$ & 接觸點瞬間靜止，頂點 $2v$；$\beta$ 小者先到 \\
+怎樣保持不動？ & 平衡 & $\sum\vec{F} = \vec{0}$，$\sum\tau = 0$；四步法 & 轉軸選在最多未知力處；重心 $=$ 質心 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要常數與數據}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.2cm} >{\raggedright\arraybackslash}p{7.0cm}@{}}
+\toprule
+名稱 & 數值 \\
+\midrule
+一圈 & $2\pi\ \mathrm{rad} = 360^\circ$；$\SI{1}{rad} \approx 57.3^\circ$ \\
+每分鐘 $n$ 轉換成角速度 & $\omega = \frac{2\pi n}{60}\ \si{\radian\per\second}$（每分鐘 1000 轉 $\approx \SI{104.7}{\radian\per\second}$） \\
+地球自轉角速度（相對恆星） & $\frac{2\pi}{\SI{86164}{s}} \approx \SI{7.29e-5}{\radian\per\second}$ \\
+地球的轉動慣量 & $\approx 0.33MR^2 \approx \SI{8.0e37}{\kilo\gram\metre\squared}$ \\
+地球的自轉動能 & $\approx \SI{2.1e29}{J}$ \\
+形狀係數 $\beta = \frac{I_{\text{質心}}}{MR^2}$ & 圓環 1；球殼 $\frac{2}{3}$；圓盤或圓柱 $\frac{1}{2}$；實心球 $\frac{2}{5}$ \\
+細棒 & 過中點 $\frac{1}{12}ML^2$；過一端 $\frac{1}{3}ML^2$ \\
+馬力 & $\SI{1}{hp} \approx \SI{746}{W}$（公制馬力 $\SI{1}{PS} \approx \SI{735.5}{W}$） \\
+典型轎車引擎 & 最大扭力約 \SIrange[range-phrase={\,至\,}, range-units=single]{150}{400}{\newton\metre}，功率約 \SIrange[range-phrase={\,至\,}, range-units=single]{70}{200}{kW} \\
+車輪螺絲扭緊規格 & 約 \SIrange[range-phrase={\,至\,}, range-units=single]{100}{140}{\newton\metre} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+剛體（rigid body）・轉軸（axis of rotation）・角位置（angular position）・弧度（radian）・角位移（angular displacement）・
+角速度（angular velocity）・角加速度（angular acceleration）・瞬時角速度（instantaneous angular velocity）・
+切向加速度（tangential acceleration）・向心加速度（centripetal acceleration）・右手定則（right-hand rule）・
+等角加速度轉動（rotation with constant angular acceleration）・轉動慣量（moment of inertia）・
+轉動動能（rotational kinetic energy）・求和符號（summation sign）・平行軸定理（parallel-axis theorem）・
+力矩（torque）・力臂（lever arm, moment arm）・作用線（line of action）・合力矩（net torque）・
+叉積（cross product）・力偶（couple）・轉動的牛頓第二定律（Newton's second law for rotation）・
+扭力（torque）・馬力（horsepower）・波箱（gearbox）・尾牙（final drive）・
+滾動（rolling）・純滾動（rolling without slipping, pure rolling）・瞬時轉軸（instantaneous axis of rotation）・
+擺線（cycloid）・滾動阻力（rolling resistance）・形狀係數（shape factor）・
+靜力平衡（static equilibrium）・重心（center of gravity）・穩定平衡（stable equilibrium）・不穩定平衡（unstable equilibrium）
+\par}
+
+\begin{keyidea}[通往後續各冊]
+\begin{itemize}
+  \item \textbf{轉動慣量與角速度} $\to$ 第 9 章角動量 $L = I\omega$ 與角動量守恆（花式溜冰、跳水翻騰、中子星）。
+  \item \textbf{力矩的向量性} $\vec{\tau} = \vec{r}\times\vec{F}$ $\to$ 第 9 章陀螺的進動；冊 D 電磁學中，磁場對電流線圈的力矩就是電動機的原理。
+  \item \textbf{轉動參考系} $\to$ 第 12 章：在轉動的地球上，會出現離心力和科氏力。
+  \item \textbf{轉動慣量的一般形式} $\to$ 冊 F（古典力學進階）：三維剛體要用 $3 \times 3$ 的「慣量張量」描述（矩陣見冊 A 第 13 章），可以解釋為什麼網球拍繞某條軸翻轉時會不穩定。
+  \item \textbf{轉動能量的量子化} $\to$ 冊 E 量子力學：分子的轉動能階 $E = \frac{\hbar^2}{2I}\ell(\ell + 1)$，由此可從光譜量出分子的鍵長。
+  \item \textbf{積分求轉動慣量} $\to$ 冊 A 第 7、8 章：「分成無限多小段再加起來」正是積分。
+\end{itemize}
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c8-problems}
+% ------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{8.\arabic*}, leftmargin=2.8em]
+  \item \textbf{（角量）}一個摩天輪半徑 \SI{30}{m}，每 15 分鐘均勻轉一圈。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求摩天輪的角速度（\si{\radian\per\second}）。
+      \item 求車廂（離軸 \SI{30}{m}）的速率。
+      \item 求車廂的向心加速度，它是 $g$ 的多少倍？乘客會不會感覺到？
+    \end{enumerate}
+  \item \textbf{（等角加速度）}一部洗衣機的滾筒（半徑 \SI{0.25}{m}）由靜止均勻加速，\SI{8.0}{s} 後達到每分鐘 \num{1200} 轉。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求角加速度。
+      \item 在這 \SI{8.0}{s} 內滾筒轉了多少圈？
+      \item 求筒壁上一點在加速期間的切向加速度，以及加速完成時的向心加速度。
+    \end{enumerate}
+  \item \textbf{（等角加速度：不直覺的一半）}一個陀螺以每秒 30 轉旋轉，受摩擦均勻減速，一共再轉 600 圈才停下。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求它停下所需的時間和角加速度。
+      \item 轉了一半（300 圈）時，轉速是每秒多少轉？是不是原來的一半？
+      \item 轉完頭 300 圈用了多少時間？
+    \end{enumerate}
+  \item \textbf{（轉動慣量與平行軸定理）}三個質量各 \SI{0.50}{kg} 的小球，用質量可忽略的輕桿連成邊長 \SI{0.40}{m} 的等邊三角形。求系統對以下各軸的轉動慣量：
+    \begin{enumerate}[label=(\alph*)]
+      \item 垂直於三角形平面、穿過其中一個球的軸；
+      \item 垂直於三角形平面、穿過三角形中心（質心）的軸；用平行軸定理核對 (a)；
+      \item 沿三角形其中一條邊的軸。
+    \end{enumerate}
+  \item \textbf{（飛輪巴士）}1950 年代瑞士的「飛輪巴士」不用電纜也不用汽油：在車站充電時，電動機把一個飛輪加速到每分鐘 \num{3000} 轉，
+        然後巴士靠飛輪的轉動動能行駛。飛輪是質量 \SI{1500}{kg}、直徑 \SI{1.6}{m} 的實心圓盤。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求飛輪的轉動慣量和轉動動能（以 J 和 kWh 表示）。
+      \item 若巴士平均以 \SI{20}{kW} 的功率從飛輪取能量，飛輪的能量可用多久？
+      \item 飛輪邊緣的速率是多少？為什麼飛輪要放在密封的外殼內？
+    \end{enumerate}
+  \item \textbf{（力矩與死點）}一個體重 \SI{700}{N} 的單車手站在踏板上，把全身重量壓在一隻踏板上（力豎直向下）。曲柄長 \SI{0.17}{m}。
+        設曲柄與「豎直向上」方向的夾角為 $\phi$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求 $\phi = 0^\circ$、$45^\circ$、$90^\circ$、$135^\circ$、$180^\circ$ 時，重量對曲柄軸的力矩大小。
+      \item 在哪個位置力矩最大？哪些位置力矩是零（稱為「死點」）？單車手怎樣克服死點？
+    \end{enumerate}
+  \item \textbf{（合力矩與角加速度）}一個轉輪由半徑 \SI{0.50}{m} 的外輪和半徑 \SI{0.20}{m} 的輪轂固定在一起，對中心軸的轉動慣量是 \SI{0.50}{\kilo\gram\metre\squared}。
+        三個力作用在轉輪上（圖~\ref{fig:c8-prob-wheel}）：$F_1 = \SI{10}{N}$ 沿切線作用在外輪邊緣（令輪逆時針轉）；
+        $F_2 = \SI{20}{N}$ 沿切線作用在輪轂邊緣（令輪順時針轉）；$F_3 = \SI{15}{N}$ 沿半徑方向作用在外輪邊緣。
+        求合力矩和角加速度，並說明轉輪向哪個方向加速。
+  \item \textbf{（井上的絞盤）}一個 \SI{10}{kg} 的水桶用輕繩吊着，繩的另一端繞在一個質量 \SI{20}{kg}、半徑 \SI{0.15}{m} 的實心圓柱絞盤上。
+        絞盤可以無摩擦地轉動。手柄意外鬆脫，水桶由井口靜止落下。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求水桶的加速度和繩的張力。
+      \item 井深 \SI{8.0}{m}。水桶落到水面時的速率是多少？用了多少時間？
+      \item 用能量守恆核對 (b) 的速率。
+    \end{enumerate}
+  \item \textbf{（電動車的扭力與功率）}一部電動車的馬達由靜止到每分鐘 \num{6000} 轉都能輸出 \SI{300}{\newton\metre} 的扭力；超過每分鐘 \num{6000} 轉後，功率保持不變。
+        總齒輪比為 9.0，車輪半徑 \SI{0.33}{m}，車連乘客質量 \SI{2000}{kg}。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求馬達的最大功率（kW 和 hp）。
+      \item 在每分鐘 \num{9000} 轉時，馬達的扭力是多少？
+      \item 起步時推動汽車的力和加速度最多是多少（忽略阻力和損耗）？
+      \item 車速達到多少時，馬達到達每分鐘 \num{6000} 轉？
+    \end{enumerate}
+  \item \textbf{（滾動的單車）}一架單車以 \SI{18}{\kilo\metre\per\hour} 行駛，車輪半徑 \SI{0.35}{m}，沒有打滑。每個車輪質量 \SI{1.2}{kg}，可當作薄圓環。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求車輪的角速度。
+      \item 輪胎頂部和與輪心同高的前緣，相對於地面的速率各是多少？
+      \item 求一個車輪的總動能，其中平移動能和轉動動能各佔多少？
+    \end{enumerate}
+  \item \textbf{（罐頭與網球）}一個實心的罐頭（當作實心圓柱）和一個網球（當作薄球殼）由一條長 \SI{3.0}{m}、豎直高度 \SI{0.50}{m} 的斜面頂部同時靜止放手，都作純滾動。
+    \begin{enumerate}[label=(\alph*)]
+      \item 哪一個先到達底部？求兩者到達底部的速率和所需時間。
+      \item 先到達的那一個到達底部時，另一個離底部還有多遠？
+      \item 如果罐頭的質量加倍（半徑不變），答案會不會改變？
+    \end{enumerate}
+  \item \textbf{（人在梯上）}例題~8.17 的梯子（長 \SI{5.0}{m}、\SI{12}{kg}、與地面成 $60^\circ$、牆無摩擦）上，一個 \SI{70}{kg} 的人沿梯子爬到離梯腳 \SI{4.0}{m} 處。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求牆的推力、地面的正向力和摩擦力。
+      \item 梯腳與地面的靜摩擦係數最少要多大？
+      \item 若人爬到梯頂（\SI{5.0}{m} 處）呢？由此解釋為什麼梯子常在人接近頂部時才滑倒。
+    \end{enumerate}
+  \item \textbf{（懸臂招牌）}一條長 \SI{2.0}{m}、質量 \SI{10}{kg} 的均勻水平橫樑，一端用鉸鏈裝在牆上，另一端用鋼纜斜拉到牆上，鋼纜與橫樑成 $30^\circ$。
+        一個 \SI{20}{kg} 的招牌吊在離牆 \SI{1.5}{m} 處（圖~\ref{fig:c8-prob-sign}）。求鋼纜的張力，以及鉸鏈對橫樑的作用力（大小和方向）。
+  \item \textbf{（概念題：走鋼線的長竿）}走鋼線的表演者常常手持一根長而重的竿，竿的兩端還會微微下垂。用本章的概念解釋：
+        (a) 長竿怎樣幫助表演者保持平衡？(b) 竿兩端下垂有什麼好處？
+  \item \textbf{（概念題：不做功的摩擦力）}汽車加速時，推動汽車向前的外力是地面對驅動輪的靜摩擦力。但本章說，純滾動時接觸點靜止，靜摩擦力不做功。
+        那麼汽車增加的動能是從哪裡來的？靜摩擦力在其中擔當什麼角色？
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.45\textwidth}
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[qmblue, thick, fill=qmblue!8] (0,0) circle (1.5);
+  \draw[qmblue, thick, fill=qmblue!20] (0,0) circle (0.6);
+  \fill (0,0) circle (0.06);
+  \draw[->, qmred, very thick] (1.5,0) -- (1.5,1.3) node[above] {$F_1$};
+  \draw[->, qmorange, very thick] (-0.6,0) -- (-0.6,1.3) node[above] {$F_2$};
+  \draw[->, qmpurple, very thick] (0,-1.5) -- (0,-2.5) node[below] {$F_3$};
+  \draw[<->, qmgray] (0,0) -- (1.5,0);
+  \node[qmgray, font=\scriptsize] at (1.05,-0.2) {0.50};
+  \draw[<->, qmgray] (0,0.02) -- (-0.6,0.02);
+  \node[qmgray, font=\scriptsize] at (-0.26,-0.24) {0.20};
+\end{tikzpicture}
+\caption{習題 8.7 的轉輪（單位：m）}
+\label{fig:c8-prob-wheel}
+\end{minipage}\hfill
+\begin{minipage}{0.52\textwidth}
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \fill[qmgray!30] (-0.3,-0.8) rectangle (0,2.6);
+  \draw[qmgray!80!black, thick] (0,-0.8) -- (0,2.6);
+  \draw[qmorange!80!black, line width=3pt] (0,0) -- (4,0);
+  \fill[qmblue] (0,0) circle (0.08);
+  \draw[qmgray!80!black, thick] (4,0) -- (0,2.309);
+  \draw[qmteal] (3.4,0) arc (180:150:0.6);
+  \node[qmteal, font=\scriptsize] at (3.0,0.2) {$30^\circ$};
+  \draw[qmgray!80!black] (3,0) -- (3,-0.5);
+  \draw[qmred, fill=qmred!15] (2.6,-0.5) rectangle (3.4,-1.0);
+  \node[font=\scriptsize] at (3.0,-0.75) {招牌};
+  \draw[<->, qmgray] (0,-1.3) -- node[below, font=\scriptsize] {1.5} (3,-1.3);
+  \draw[<->, qmgray] (0,-1.75) -- node[below, font=\scriptsize] {2.0} (4,-1.75);
+  \node[font=\scriptsize, anchor=north] at (0.3,-0.1) {鉸鏈};
+  \node[font=\scriptsize, anchor=west] at (2.1,1.4) {鋼纜};
+\end{tikzpicture}
+\caption{習題 8.13 的招牌（單位：m）}
+\label{fig:c8-prob-sign}
+\end{minipage}
+\end{figure}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c8-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成以下部分：
+\textbf{思路}（這題在考什麼、該用哪個方法、為什麼）、
+\textbf{步驟}（完整計算，並說明每一步在做什麼）、
+\textbf{答案}、
+\textbf{檢查與意義}（答案合不合理、它告訴我們什麼）、
+\textbf{常見錯誤}。概念題則有\textbf{完整回答}、\textbf{類比}和\textbf{意義}。
+建議先自己做，卡住時只看「思路」，再試一次，最後才看完整步驟。
+
+% ---------- 8.1 ----------
+\begin{solbox}{8.1}{摩天輪}
+\sollabel{題目}摩天輪半徑 \SI{30}{m}，每 15 分鐘轉一圈。求 (a) $\omega$；(b) 車廂速率；(c) 向心加速度及其與 $g$ 之比。
+
+\sollabel{思路}用 \S\ref{sec:c8-angular} 的「角量共用、線量看半徑」：先由週期求整個摩天輪共用的 $\omega$（式~\eqref{eq:c8-rpm}），再乘以半徑得線量（式~\eqref{eq:c8-linang}）。
+
+\sollabel{步驟}
+\textbf{(a)} 週期 $T = 15 \times \SI{60}{s} = \SI{900}{s}$。$\omega = \frac{2\pi}{T} = \frac{2\pi}{900} \approx \SI{6.98e-3}{\radian\per\second}$。
+
+\textbf{(b)} $v = r\omega = (30)(\num{6.98e-3}) \approx \SI{0.209}{\metre\per\second}$（約每小時 \SI{0.75}{km}，比步行慢得多）。
+
+\textbf{(c)} $a_c = r\omega^2 = (30)(\num{6.98e-3})^2 \approx \SI{1.46e-3}{\metre\per\second\squared}$；$\frac{a_c}{g} \approx \num{1.5e-4}$。
+
+\sollabel{答案}(a) \SI{6.98e-3}{\radian\per\second}；(b) \SI{0.21}{\metre\per\second}；(c) \SI{1.46e-3}{\metre\per\second\squared}，約為 $g$ 的萬分之一點五，乘客完全感覺不到。
+
+\sollabel{檢查與意義}用「周長除以週期」核對 (b)：$\frac{2\pi(30)}{900} \approx \SI{0.209}{\metre\per\second}$，一致。
+摩天輪轉得非常慢，所以乘客可以從容上落，只感到平穩的升降。和例題~8.1 的洗衣機（$400g$）比較，向心加速度相差約三百萬倍——$a_c$ 與 $\omega^2$ 成正比，$\omega$ 相差約一萬八千倍。
+
+\sollabel{常見錯誤}用 15（分鐘）而不是 900（秒）計算；或把 $\omega$ 寫成「每 15 分鐘 $2\pi$」後直接乘半徑，得到單位錯誤的答案。
+\end{solbox}
+
+% ---------- 8.2 ----------
+\begin{solbox}{8.2}{洗衣機加速}
+\sollabel{題目}滾筒半徑 \SI{0.25}{m}，由靜止經 \SI{8.0}{s} 均勻加速到每分鐘 1200 轉。求 (a) $\alpha$；(b) 轉了多少圈；(c) 切向加速度與最終的向心加速度。
+
+\sollabel{思路}翻譯法（\S\ref{sec:c8-constalpha}）：換成弧度 $\to$ 點名 $\to$ 選公式。已知 $\omega_0 = 0$、$\omega$、$t$。
+
+\sollabel{步驟}
+\ding{172} $\omega = \frac{2\pi \times 1200}{60} = 40\pi \approx \SI{125.7}{\radian\per\second}$。
+
+\textbf{(a)} 缺 $\Delta\theta$，用式~\eqref{eq:c8-k1}：$\alpha = \frac{125.7 - 0}{8.0} \approx \SI{15.7}{\radian\per\second\squared}$。
+
+\textbf{(b)} 缺 $\alpha$（為免依賴上一步），用式~\eqref{eq:c8-k3}：$\Delta\theta = \frac{1}{2}(0 + 125.7)(8.0) \approx \SI{503}{rad}$，
+$\frac{503}{2\pi} = 80$ 圈。（直接用圈數：平均每秒 10 轉，8 秒 80 轉。）
+
+\textbf{(c)} $a_t = r\alpha = (0.25)(15.7) \approx \SI{3.93}{\metre\per\second\squared}$；最終 $a_c = r\omega^2 = (0.25)(125.7)^2 \approx \SI{3950}{\metre\per\second\squared}$。
+
+\sollabel{答案}(a) \SI{15.7}{\radian\per\second\squared}；(b) 80 圈；(c) $a_t \approx \SI{3.9}{\metre\per\second\squared}$，$a_c \approx \SI{3.9e3}{\metre\per\second\squared}$（約 $400g$）。
+
+\sollabel{檢查與意義}加速時間比例題~8.1(d) 的 \SI{10}{s} 短，所以 $\alpha$ 較大（$\frac{10}{8} \times 12.6 \approx 15.7$），一致。
+切向加速度只是向心加速度的千分之一：加速過程中，衣服「感受」到的主要是被壓向筒壁，而不是被推向前。
+
+\sollabel{常見錯誤}忘記把「每分鐘」換成「每秒」，得到 $\alpha = \frac{2\pi \times 1200}{8} \approx 942$，大了 60 倍。
+\end{solbox}
+
+% ---------- 8.3 ----------
+\begin{solbox}{8.3}{陀螺減速}
+\sollabel{題目}陀螺以每秒 30 轉旋轉，均勻減速，再轉 600 圈停下。求 (a) 時間和 $\alpha$；(b) 轉了 300 圈時的轉速；(c) 頭 300 圈用的時間。
+
+\sollabel{思路}翻譯法。已知 $\omega_0$、$\omega = 0$、$\Delta\theta$；(b) 問「轉了一半角度時的角速度」，缺時間，用式~\eqref{eq:c8-k4}。
+
+\sollabel{步驟}
+$\omega_0 = 30 \times 2\pi = 60\pi \approx \SI{188.5}{\radian\per\second}$；$\Delta\theta = 600 \times 2\pi = 1200\pi\ \mathrm{rad}$。
+
+\textbf{(a)} 缺 $\alpha$，用式~\eqref{eq:c8-k3}：$t = \frac{2\Delta\theta}{\omega_0 + \omega} = \frac{2(1200\pi)}{60\pi} = \SI{40}{s}$。
+$\alpha = \frac{0 - 60\pi}{40} = -1.5\pi \approx \SI{-4.71}{\radian\per\second\squared}$。
+
+\textbf{(b)} 式~\eqref{eq:c8-k4}，$\Delta\theta = 600\pi$：$\omega^2 = (60\pi)^2 + 2(-1.5\pi)(600\pi) = 3600\pi^2 - 1800\pi^2 = 1800\pi^2$，
+$\omega = \sqrt{1800}\,\pi \approx \SI{133.3}{\radian\per\second}$，即每秒 $\frac{133.3}{2\pi} \approx 21.2$ 轉。
+
+\textbf{(c)} 式~\eqref{eq:c8-k1}：$t = \frac{\omega - \omega_0}{\alpha} = \frac{133.3 - 188.5}{-4.71} \approx \SI{11.7}{s}$。
+
+\sollabel{答案}(a) \SI{40}{s}，\SI{-4.71}{\radian\per\second\squared}；(b) 每秒約 21.2 轉，\textbf{不是}一半（15 轉），而是原來的 $\frac{1}{\sqrt{2}} \approx 71\%$；(c) 約 \SI{11.7}{s}。
+
+\sollabel{檢查與意義}轉了一半的\textbf{圈數}只用了約 $\frac{11.7}{40} \approx 29\%$ 的時間：開始時轉得快，圈數累積得快。
+由 $\omega^2 = \omega_0^2 + 2\alpha\Delta\theta$，$\omega^2$ 隨 $\Delta\theta$ 均勻減少，所以轉速的\textbf{平方}在一半角度時減半。
+這與第 2 章「剎車距離與速度平方成正比」完全對應：車速減半時，剩下的剎車距離只有全程的四分之一。
+
+\sollabel{常見錯誤}以為「轉了一半圈數，轉速就剩一半」。這把「均勻減少」錯套到角度上；$\omega$ 是隨\textbf{時間}均勻減少，不是隨角度。
+\end{solbox}
+
+% ---------- 8.4 ----------
+\begin{solbox}{8.4}{三角形的轉動慣量}
+\sollabel{題目}三個 \SI{0.50}{kg} 小球組成邊長 \SI{0.40}{m} 的等邊三角形。求對 (a) 垂直平面穿過一球的軸；(b) 垂直平面穿過中心的軸；(c) 沿一條邊的軸的 $I$。
+
+\sollabel{思路}離軸距離平方加總法（\S\ref{sec:c8-inertia}）：畫軸 $\to$ 量每球到\textbf{軸}的垂直距離 $\to$ $mr^2$ $\to$ 加起來。(b) 再用平行軸定理核對。
+
+\sollabel{步驟}
+\textbf{(a)} 軸穿過球 A：$r_A = 0$；球 B、C 離軸都是邊長 \SI{0.40}{m}。$I = 0 + 2(0.50)(0.40)^2 = \SI{0.16}{\kilo\gram\metre\squared}$。
+
+\textbf{(b)} 等邊三角形的中心到各頂點的距離是 $\frac{a}{\sqrt{3}} = \frac{0.40}{1.732} \approx \SI{0.231}{m}$。
+$I_{\text{質心}} = 3(0.50)(0.231)^2 = 3(0.50)\frac{0.16}{3} = \SI{0.080}{\kilo\gram\metre\squared}$。
+\textbf{核對：}球 A 離中心 $d = \SI{0.231}{m}$，$M = \SI{1.5}{kg}$。平行軸定理：$I = 0.080 + 1.5\left(\frac{0.16}{3}\right) = 0.080 + 0.080 = \SI{0.16}{\kilo\gram\metre\squared}$，與 (a) 一致。
+
+\textbf{(c)} 沿邊 BC 的軸：B、C 都在軸上，$r = 0$；A 離 BC 的距離是三角形的高 $\frac{\sqrt{3}}{2}(0.40) \approx \SI{0.346}{m}$。
+$I = (0.50)(0.346)^2 = (0.50)(0.12) = \SI{0.060}{\kilo\gram\metre\squared}$。
+
+\sollabel{答案}(a) \SI{0.16}{\kilo\gram\metre\squared}；(b) \SI{0.080}{\kilo\gram\metre\squared}；(c) \SI{0.060}{\kilo\gram\metre\squared}。
+
+\sollabel{檢查與意義}同一個物體，三條軸給出三個不同的 $I$，而且通過質心的 (b) 比與它平行的 (a) 小，符合平行軸定理的推論。
+(c) 最小，因為兩個球都在軸上，完全沒有貢獻。
+
+\sollabel{常見錯誤}在 (c) 中量球到「三角形中心」的距離，而不是到\textbf{轉軸}的距離；或在 (b) 中誤以為中心到頂點的距離是邊長的一半。
+\end{solbox}
+
+% ---------- 8.5 ----------
+\begin{solbox}{8.5}{飛輪巴士}
+\sollabel{題目}實心圓盤飛輪 \SI{1500}{kg}、直徑 \SI{1.6}{m}、每分鐘 3000 轉。求 (a) $I$ 和 $K$；(b) 以 \SI{20}{kW} 取能量可用多久；(c) 邊緣速率。
+
+\sollabel{思路}查圖~\ref{fig:c8-Itable}②：$I = \frac{1}{2}MR^2$（注意半徑是直徑的一半），再用 $K = \frac{1}{2}I\omega^2$；時間 $=$ 能量 $\div$ 功率。
+
+\sollabel{步驟}
+\textbf{(a)} $R = \SI{0.80}{m}$，$I = \frac{1}{2}(1500)(0.80)^2 = \SI{480}{\kilo\gram\metre\squared}$。$\omega = 100\pi \approx \SI{314.2}{\radian\per\second}$。
+$K = \frac{1}{2}(480)(314.2)^2 \approx \SI{2.37e7}{J}$；$\frac{\num{2.37e7}}{\num{3.6e6}} \approx \SI{6.6}{kWh}$。
+
+\textbf{(b)} $t = \frac{\num{2.37e7}}{\num{2.0e4}} \approx \SI{1180}{s} \approx 20$ 分鐘。
+
+\textbf{(c)} $v = R\omega = (0.80)(314.2) \approx \SI{251}{\metre\per\second}$。
+
+\sollabel{答案}(a) \SI{480}{\kilo\gram\metre\squared}，約 \SI{2.4e7}{J}（\SI{6.6}{kWh}）；(b) 約 20 分鐘；(c) 約 \SI{250}{\metre\per\second}。
+
+\sollabel{檢查與意義}這與歷史記錄相符：飛輪巴士每充一次「能」可以行駛數公里，每隔幾個站就要在充電站停下重新把飛輪加速。
+邊緣速率 \SI{250}{\metre\per\second} 比音速的三分之二還快，飛輪在空氣中轉動會產生巨大的空氣阻力和噪音，所以要密封在外殼內（實際上外殼內充以氫氣以減少阻力）；
+而且萬一飛輪碎裂，碎片的動能極大，外殼也是安全屏障。
+
+\sollabel{常見錯誤}把直徑 \SI{1.6}{m} 當作半徑代入，得到四倍的 $I$ 和 $K$。
+\end{solbox}
+
+% ---------- 8.6 ----------
+\begin{solbox}{8.6}{踏板的死點}
+\sollabel{題目}\SI{700}{N} 豎直向下壓在長 \SI{0.17}{m} 的曲柄末端，曲柄與豎直向上方向成 $\phi$。求各角度的力矩，並指出最大值和死點。
+
+\sollabel{思路}用式~\eqref{eq:c8-torque}：$\tau = rF\sin\theta$，其中 $\theta$ 是 $\vec{r}$（沿曲柄向外）與 $\vec{F}$（豎直向下）的夾角。
+曲柄與「向上」成 $\phi$，所以與「向下」成 $180^\circ - \phi$，而 $\sin(180^\circ - \phi) = \sin\phi$。也可以直接用力臂判斷法：豎直作用線到曲柄軸的水平距離是 $r\sin\phi$。
+
+\sollabel{步驟}$\tau = (0.17)(700)\sin\phi = 119\sin\phi$（\si{\newton\metre}）：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$\phi$ & $0^\circ$ & $45^\circ$ & $90^\circ$ & $135^\circ$ & $180^\circ$ \\
+\midrule
+$\tau$（\si{\newton\metre}） & 0 & 84.1 & 119 & 84.1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sollabel{答案}(a) 見上表；(b) 曲柄水平向前（$\phi = 90^\circ$）時最大，\SI{119}{\newton\metre}；曲柄豎直向上（$0^\circ$）和豎直向下（$180^\circ$）時力矩為零，是兩個死點。
+單車手靠另一隻腳、腳踏的「拉」（用鎖踏把踏板向上拉或向後拖），以及車輪與車身的慣性，把曲柄「帶過」死點。
+
+\sollabel{檢查與意義}在死點，豎直的重力作用線穿過曲柄軸，力臂為零——正是 \S\ref{sec:c8-torque} 例三的情況。
+職業單車手練習「踩圓」：在踏板轉到頂部時向前推、到底部時向後拖，令力矩在整圈都不為零。
+
+\sollabel{常見錯誤}以為踏板在最低點時「踩得最實」所以力矩最大；其實那時力的作用線穿過軸，一點轉動效果也沒有。
+\end{solbox}
+
+% ---------- 8.7 ----------
+\begin{solbox}{8.7}{轉輪上的三個力}
+\sollabel{題目}外輪半徑 \SI{0.50}{m}、輪轂 \SI{0.20}{m}，$I = \SI{0.50}{\kilo\gram\metre\squared}$。$F_1 = \SI{10}{N}$（外緣切向、逆時針），$F_2 = \SI{20}{N}$（輪轂切向、順時針），$F_3 = \SI{15}{N}$（徑向）。求 $\tau_{\text{合}}$ 和 $\alpha$。
+
+\sollabel{思路}力臂判斷法逐個求力矩（逆時針為正），代數相加（式~\eqref{eq:c8-nettorque}），再用 $\tau_{\text{合}} = I\alpha$。
+
+\sollabel{步驟}
+\ding{172} $F_1$ 沿切線，力臂 $= \SI{0.50}{m}$：$\tau_1 = +(0.50)(10) = \SI{+5.0}{\newton\metre}$。
+\ding{173} $F_2$ 沿輪轂切線，力臂 $= \SI{0.20}{m}$：$\tau_2 = -(0.20)(20) = \SI{-4.0}{\newton\metre}$。
+\ding{174} $F_3$ 沿半徑，作用線穿過中心，力臂 $= 0$：$\tau_3 = 0$。
+\[ \tau_{\text{合}} = 5.0 - 4.0 + 0 = \SI{+1.0}{\newton\metre}, \qquad \alpha = \frac{\tau_{\text{合}}}{I} = \frac{1.0}{0.50} = \SI{2.0}{\radian\per\second\squared}. \]
+
+\sollabel{答案}$\tau_{\text{合}} = \SI{1.0}{\newton\metre}$（逆時針），$\alpha = \SI{2.0}{\radian\per\second\squared}$，轉輪向逆時針方向加速（若它原本逆時針轉就越轉越快，順時針轉就越轉越慢）。
+
+\sollabel{檢查與意義}$F_2$ 是最大的力（\SI{20}{N}），卻「輸」給了只有 \SI{10}{N} 的 $F_1$，因為力臂短了一半多。$F_3$ 雖然有 \SI{15}{N}，但完全沒有轉動效果。
+這三個力的合力不是零（習題沒有問，但軸必須提供反作用力令輪心不移動），這說明合力和合力矩是兩件獨立的事。
+
+\sollabel{常見錯誤}把三個力的大小直接相加或相減（$10 - 20 = -10$），忽略了力臂；或把 $F_3$ 也算進力矩。
+\end{solbox}
+
+% ---------- 8.8 ----------
+\begin{solbox}{8.8}{井上的絞盤}
+\sollabel{題目}\SI{10}{kg} 水桶，實心圓柱絞盤 \SI{20}{kg}、$R = \SI{0.15}{m}$。求 (a) $a$ 和 $T$；(b) 落 \SI{8.0}{m} 的速率和時間；(c) 用能量核對。
+
+\sollabel{思路}與 \S\ref{sec:c8-newton2} 例二完全相同，用五步法或直接用式~\eqref{eq:c8-bucket}。實心圓柱的等效質量 $\frac{I}{R^2} = \frac{1}{2}M$。
+
+\sollabel{步驟}
+\textbf{(a)} 水桶：$mg - T = ma$；絞盤：$TR = I\alpha$，$\alpha = \frac{a}{R}$ $\Rightarrow$ $T = \frac{I}{R^2}a = \frac{1}{2}Ma = 10a$。
+代入：$98 - 10a = 10a$，$a = \SI{4.9}{\metre\per\second\squared}$；$T = 10(4.9) = \SI{49}{N}$。
+
+\textbf{(b)} 由第 2 章：$v = \sqrt{2a\Delta y} = \sqrt{2(4.9)(8.0)} \approx \SI{8.85}{\metre\per\second}$；$t = \sqrt{\frac{2\Delta y}{a}} = \sqrt{\frac{16}{4.9}} \approx \SI{1.81}{s}$。
+
+\textbf{(c)} 失去的位能 $mgh = (10)(9.8)(8.0) = \SI{784}{J}$ $=$ 水桶動能 $+$ 絞盤動能 $= \frac{1}{2}mv^2 + \frac{1}{2}\left(\frac{1}{2}M\right)v^2 = \frac{1}{2}(10 + 10)v^2 = 10v^2$。
+$v^2 = 78.4$，$v \approx \SI{8.85}{\metre\per\second}$。一致。
+
+\sollabel{答案}(a) \SI{4.9}{\metre\per\second\squared}，\SI{49}{N}；(b) \SI{8.9}{\metre\per\second}，\SI{1.8}{s}；(c) 一致。
+
+\sollabel{檢查與意義}絞盤的等效質量剛好等於水桶的質量，所以加速度剛好是 $\frac{g}{2}$，張力也剛好是 $\frac{mg}{2}$。
+能量一半給了水桶，一半給了絞盤的轉動。這時手柄以每秒 $\frac{8.85}{0.15} \approx 59$ 弧度（約每秒 9.4 轉）狂轉——所以老式水井的手柄脫手後非常危險。
+
+\sollabel{常見錯誤}以為 $T = mg$（那樣水桶不會加速）；或把絞盤的 $I$ 用成 $MR^2$（圓環）。
+\end{solbox}
+
+% ---------- 8.9 ----------
+\begin{solbox}{8.9}{電動車}
+\sollabel{題目}馬達 \SI{300}{\newton\metre}（至每分鐘 6000 轉），之後功率不變；齒輪比 9.0，$R = \SI{0.33}{m}$，\SI{2000}{kg}。求 (a) 最大功率；(b) 每分鐘 9000 轉的扭力；(c) 起步推力與加速度；(d) 到達每分鐘 6000 轉時的車速。
+
+\sollabel{思路}$P = \tau\omega$（式~\eqref{eq:c8-power}）；齒輪：$\tau_{\text{輪}} = G\tau$、$\omega_{\text{輪}} = \frac{\omega}{G}$（式~\eqref{eq:c8-gear}）；純滾動 $v = R\omega_{\text{輪}}$。
+
+\sollabel{步驟}
+\textbf{(a)} $\omega = \frac{2\pi \times 6000}{60} = 200\pi \approx \SI{628.3}{\radian\per\second}$；$P = (300)(628.3) \approx \SI{1.885e5}{W} = \SI{188.5}{kW}$；$\frac{188500}{746} \approx 253$ hp。
+
+\textbf{(b)} 功率不變：$\tau = \frac{P}{\omega} = \frac{188500}{300\pi} \approx \SI{200}{\newton\metre}$（轉速是 1.5 倍，扭力是 $\frac{1}{1.5}$）。
+
+\textbf{(c)} $F = \frac{G\tau}{R} = \frac{9.0 \times 300}{0.33} \approx \SI{8180}{N}$；$a = \frac{8180}{2000} \approx \SI{4.1}{\metre\per\second\squared}$。
+
+\textbf{(d)} $\omega_{\text{輪}} = \frac{628.3}{9.0} \approx \SI{69.8}{\radian\per\second}$；$v = (0.33)(69.8) \approx \SI{23.0}{\metre\per\second} \approx \SI{83}{\kilo\metre\per\hour}$。
+
+\sollabel{答案}(a) \SI{188.5}{kW}（約 253 hp）；(b) \SI{200}{\newton\metre}；(c) 約 \SI{8.2e3}{N}，\SI{4.1}{\metre\per\second\squared}；(d) 約 \SI{83}{\kilo\metre\per\hour}。
+
+\sollabel{檢查與意義}由靜止到 \SI{83}{\kilo\metre\per\hour}，推力保持在最大值，加速度約 $0.42g$——所以電動車起步「一踩就衝」。
+超過這個車速後，推力 $= \frac{P}{v}$ 隨車速下降，加速度逐漸減小。這正是汽油引擎做不到的：它在低轉速時扭力很小，要靠多段波箱補救。
+
+\sollabel{常見錯誤}在 (a) 中直接用 $300 \times 6000$；或在 (c) 中忘記齒輪比，只用馬達的 \SI{300}{\newton\metre}，得到太小的推力。
+\end{solbox}
+
+% ---------- 8.10 ----------
+\begin{solbox}{8.10}{滾動的單車輪}
+\sollabel{題目}車速 \SI{18}{\kilo\metre\per\hour}，$R = \SI{0.35}{m}$，車輪 \SI{1.2}{kg} 薄圓環。求 (a) $\omega$；(b) 頂部與前緣速率；(c) 一個車輪的總動能及分配。
+
+\sollabel{思路}純滾動條件 $v = R\omega$（式~\eqref{eq:c8-roll}）；疊加法（\S\ref{sec:c8-rolling}）；動能用式~\eqref{eq:c8-Kroll}，圓環 $\beta = 1$。
+
+\sollabel{步驟}
+\textbf{(a)} $v = \frac{18}{3.6} = \SI{5.0}{\metre\per\second}$；$\omega = \frac{5.0}{0.35} \approx \SI{14.3}{\radian\per\second}$。
+
+\textbf{(b)} 頂部 $2v = \SI{10}{\metre\per\second}$（\SI{36}{\kilo\metre\per\hour}）；前緣 $\sqrt{2}v \approx \SI{7.07}{\metre\per\second}$，斜向前下方 $45^\circ$。
+
+\textbf{(c)} 平移 $\frac{1}{2}Mv^2 = \frac{1}{2}(1.2)(5.0)^2 = \SI{15}{J}$；轉動 $\frac{1}{2}I\omega^2 = \frac{1}{2}(MR^2)\left(\frac{v}{R}\right)^2 = \frac{1}{2}Mv^2 = \SI{15}{J}$；總動能 \SI{30}{J}。
+
+\sollabel{答案}(a) \SI{14.3}{\radian\per\second}；(b) \SI{10}{\metre\per\second}，\SI{7.1}{\metre\per\second}；(c) \SI{30}{J}，平移和轉動各佔一半。
+
+\sollabel{檢查與意義}對圓環，$\beta = 1$，轉動動能正好等於平移動能。這說明單車車輪的質量要「算兩次」：每克輪框的質量，加速時要付出雙倍的能量。
+所以單車手說「輪上輕一克，勝過車架輕兩克」。
+
+\sollabel{常見錯誤}只算 $\frac{1}{2}Mv^2$，漏掉轉動動能；或把 $I$ 寫成 $\frac{1}{2}MR^2$（輻條式車輪的質量幾乎都在輪框上，接近圓環）。
+\end{solbox}
+
+% ---------- 8.11 ----------
+\begin{solbox}{8.11}{罐頭與網球}
+\sollabel{題目}實心圓柱（罐頭）與薄球殼（網球）由長 \SI{3.0}{m}、高 \SI{0.50}{m} 的斜面滾下。求 (a) 先後、速率、時間；(b) 先到者到達時另一者離底部多遠；(c) 罐頭質量加倍的影響。
+
+\sollabel{思路}$\beta$ 排名法：圓柱 $\beta = \frac{1}{2}$，球殼 $\beta = \frac{2}{3}$，圓柱較小，先到。用式~\eqref{eq:c8-vroll} 和式~\eqref{eq:c8-aroll}，$\sin\theta = \frac{0.50}{3.0} = \frac{1}{6}$。
+
+\sollabel{步驟}
+\textbf{(a)} 罐頭：$v = \sqrt{\frac{2(9.8)(0.50)}{1.5}} \approx \SI{2.56}{\metre\per\second}$，$a = \frac{9.8 \times \frac{1}{6}}{1.5} \approx \SI{1.089}{\metre\per\second\squared}$，$t = \sqrt{\frac{2(3.0)}{1.089}} \approx \SI{2.35}{s}$。
+網球：$v = \sqrt{\frac{9.8}{\frac{5}{3}}} \approx \SI{2.42}{\metre\per\second}$，$a = \frac{1.633}{\frac{5}{3}} = \SI{0.980}{\metre\per\second\squared}$，$t = \sqrt{\frac{6.0}{0.980}} \approx \SI{2.47}{s}$。
+
+\textbf{(b)} 罐頭到達時（$t = \SI{2.347}{s}$），網球走了 $\frac{1}{2}(0.980)(2.347)^2 \approx \SI{2.70}{m}$，離底部 \SI{0.30}{m}。
+
+\textbf{(c)} 不會改變：式中 $M$ 全部約去，只有 $\beta$ 決定結果。
+
+\sollabel{答案}(a) 罐頭先到：\SI{2.56}{\metre\per\second}、\SI{2.35}{s}；網球：\SI{2.42}{\metre\per\second}、\SI{2.47}{s}。(b) 約 \SI{0.30}{m}。(c) 不變。
+
+\sollabel{檢查與意義}加速度之比 $\frac{1.089}{0.980} = \frac{1 + \frac{2}{3}}{1 + \frac{1}{2}} = \frac{10}{9}$；同一時刻走過的距離也是這個比例：$3.0 \times \frac{9}{10} = \SI{2.70}{m}$，一致。
+（真實的湯罐頭裡面是液體，液體不太跟着罐轉，所以它的有效 $\beta$ 比實心圓柱更小，滾得更快。）
+
+\sollabel{常見錯誤}以為較重的罐頭一定較快；或用斜面長度 \SI{3.0}{m} 代替豎直高度 \SI{0.50}{m} 計算速率。
+\end{solbox}
+
+% ---------- 8.12 ----------
+\begin{solbox}{8.12}{人在梯上}
+\sollabel{題目}梯長 \SI{5.0}{m}、\SI{12}{kg}、$60^\circ$、牆無摩擦；\SI{70}{kg} 的人在離梯腳 \SI{4.0}{m} 處。求 (a) 各力；(b) 最小 $\mu_s$；(c) 人在梯頂時的 $\mu_s$。
+
+\sollabel{思路}平衡四步法（\S\ref{sec:c8-equilibrium}）：軸選在梯腳，消去 $N_{\text{地}}$ 和 $f$。與例題~8.17 相同，只是多了人的重力。
+
+\sollabel{步驟}
+\textbf{(a)} 梯重 $\SI{117.6}{N}$，力臂 $2.5\cos 60^\circ = \SI{1.25}{m}$；人重 $(70)(9.8) = \SI{686}{N}$，力臂 $4.0\cos 60^\circ = \SI{2.0}{m}$；
+$N_{\text{牆}}$ 的力臂 $5.0\sin 60^\circ \approx \SI{4.33}{m}$。
+\[ N_{\text{牆}}(4.33) = 117.6(1.25) + 686(2.0) = 147 + 1372 = 1519 \quad\Rightarrow\quad N_{\text{牆}} \approx \SI{351}{N}. \]
+水平：$f = N_{\text{牆}} \approx \SI{351}{N}$；豎直：$N_{\text{地}} = 117.6 + 686 \approx \SI{804}{N}$。
+
+\textbf{(b)} $\mu_s \geq \frac{351}{804} \approx 0.44$。
+
+\textbf{(c)} 人的力臂變成 $5.0\cos 60^\circ = \SI{2.5}{m}$：$N_{\text{牆}}(4.33) = 147 + 1715$，$N_{\text{牆}} \approx \SI{430}{N}$；$\mu_s \geq \frac{430}{804} \approx 0.54$。
+
+\sollabel{答案}(a) $N_{\text{牆}} = f \approx \SI{351}{N}$，$N_{\text{地}} \approx \SI{804}{N}$；(b) 0.44；(c) 0.54。
+
+\sollabel{檢查與意義}沒有人時只需 0.29（例題~8.17）；人爬得越高，所需摩擦越大。地面的正向力不隨人的位置改變（總是等於總重量），
+但牆的推力——因而所需的摩擦——隨人的高度增加。所以梯子往往在人爬到接近頂部時才突然滑走。安全做法：梯腳要有防滑墊或有人扶住，並把梯子豎得更直。
+
+\sollabel{常見錯誤}把人的力臂寫成 \SI{4.0}{m}（沿梯子的距離），而不是水平距離 $4.0\cos 60^\circ$；或把 $N_{\text{牆}}$ 的力臂寫成 $5.0\cos 60^\circ$。
+\end{solbox}
+
+% ---------- 8.13 ----------
+\begin{solbox}{8.13}{懸臂招牌}
+\sollabel{題目}水平橫樑 \SI{2.0}{m}、\SI{10}{kg}，牆上鉸鏈；鋼纜由樑端斜拉到牆上，與樑成 $30^\circ$；\SI{20}{kg} 招牌在離牆 \SI{1.5}{m}。求張力和鉸鏈力。
+
+\sollabel{思路}未知數：張力 $T$、鉸鏈力的水平分量 $H$ 和豎直分量 $V$。軸選在鉸鏈，$H$ 和 $V$ 同時消失。
+
+\sollabel{步驟}
+\ding{172} 外力：樑重 \SI{98}{N}（在 \SI{1.0}{m}）、招牌重 \SI{196}{N}（在 \SI{1.5}{m}）、張力 $T$（在 \SI{2.0}{m}，指向牆上方）、鉸鏈力 $(H, V)$。
+\ding{173}\ding{174} 對鉸鏈：$T$ 的垂直於樑的分量是 $T\sin 30^\circ$，力臂 \SI{2.0}{m}：
+\[ (T\sin 30^\circ)(2.0) = 98(1.0) + 196(1.5) = 392 \quad\Rightarrow\quad T = \frac{392}{1.0} = \SI{392}{N}. \]
+\ding{175} 水平：鋼纜拉向牆的分量 $T\cos 30^\circ \approx \SI{339}{N}$，所以鉸鏈把樑向外推 $H \approx \SI{339}{N}$。
+豎直：$V + T\sin 30^\circ = 98 + 196$，$V = 294 - 196 = \SI{98}{N}$（向上）。
+大小 $\sqrt{339^2 + 98^2} \approx \SI{353}{N}$，方向：水平向外、向上偏 $\tan^{-1}\frac{98}{339} \approx 16^\circ$。
+
+\sollabel{答案}$T = \SI{392}{N}$；鉸鏈力約 \SI{353}{N}，指離牆面、向上偏約 $16^\circ$。
+
+\sollabel{檢查與意義}\textbf{核對：}對樑的末端取力矩：$V(2.0) - 98(1.0) - 196(0.5) = 196 - 98 - 98 = 0$。正確。
+鋼纜張力（\SI{392}{N}）比招牌和樑的總重量（\SI{294}{N}）還大，因為鋼纜的角度很「平」，只有一半的張力用於向上承托。角度越小，張力越大——所以鋼纜不應拉得太平。
+
+\sollabel{常見錯誤}以為鉸鏈力一定是豎直的；或直接令 $T\sin 30^\circ$ 等於總重量（那樣忽略了鉸鏈也承托了一部分重量）。
+\end{solbox}
+
+% ---------- 8.14 ----------
+\begin{solbox}{8.14}{概念題：走鋼線的長竿}
+\sollabel{題目}走鋼線的人為什麼手持長竿？竿兩端下垂有什麼好處？
+
+\sollabel{思路}用 $\tau = I\alpha$（\S\ref{sec:c8-newton2}）和轉動慣量「離軸越遠越大」（\S\ref{sec:c8-inertia}）；再用重心與穩定（\S\ref{sec:c8-equilibrium}）。
+
+\sollabel{完整回答}
+(a) 表演者稍為偏離平衡時，重力對鋼線產生一個令他繼續傾側的力矩。由 $\alpha = \frac{\tau}{I}$，同樣的力矩下，$I$ 越大，傾側的角加速度越小。
+長竿的質量分佈在離身體很遠的地方，令整個系統繞鋼線的 $I$ 大大增加（質量乘距離\textbf{平方}）。傾側變得很慢，表演者就有足夠時間移動身體或長竿去修正。
+此外，他可以把竿向一邊移，用竿的重量產生一個反方向的力矩，把自己「扳」回來。
+(b) 兩端下垂，令長竿的重心（因而整個系統的重心）降低，更接近甚至低於鋼線，系統變得更接近穩定平衡。
+
+\sollabel{類比}試用一隻手指頂起一支鉛筆和一支長掃帚：長掃帚反而容易頂得多，因為它倒下得慢（$I$ 大），你來得及移動手指修正。
+
+\sollabel{意義}「增大 $I$ 以減慢不想要的轉動」是一個普遍的工程技巧：船隻的穩定鰭、衛星的長吊桿、步槍的長槍管，都在增加轉動慣性。
+\end{solbox}
+
+% ---------- 8.15 ----------
+\begin{solbox}{8.15}{概念題：不做功的靜摩擦}
+\sollabel{題目}汽車加速時，推動它的外力是地面對驅動輪的靜摩擦，但純滾動時靜摩擦不做功。汽車的動能從哪裡來？靜摩擦擔當什麼角色？
+
+\sollabel{思路}區分「提供外力（改變動量）」和「提供能量（做功）」兩件事。用 \S\ref{sec:c8-rolling}「接觸點瞬間靜止」和第 6 章「功 $=$ 力 $\times$ 作用點的位移」。
+
+\sollabel{完整回答}
+動能來自\textbf{汽油（或電池）的化學能}：引擎把它變成曲軸的轉動能，經波箱以力矩傳到車輪（\S\ref{sec:c8-work}），這是汽車\textbf{內部}的力在做功。
+地面的靜摩擦作用在接觸點，而接觸點瞬間靜止，所以靜摩擦做的功是零——它不提供任何能量。
+但靜摩擦是唯一沿前進方向作用在整架車上的\textbf{外力}，由第 4、7 章，只有外力能改變系統的總動量（質心的速度）。
+沒有它（例如在冰面上），引擎再用力，車輪也只會空轉，車身不會前進。
+所以兩者分工：\textbf{引擎提供能量，靜摩擦提供「推地的支點」}，把車輪的轉動轉化為整架車的平移。
+
+\sollabel{類比}人走路也是一樣：地面對鞋底的靜摩擦推你向前，但鞋底著地時不滑動，摩擦不做功；你的動能來自肌肉消耗的化學能。
+地面像一個固定的「把手」，讓你可以推它、借力前進，但把手本身不給你任何能量。
+
+\sollabel{意義}「提供力」和「提供能量」是不同的概念：一個力可以改變動量而不做功（例如圓周運動中的向心力、滾動中的靜摩擦）。
+第 7 章的動量定理和第 6 章的功能定理，是兩條互相獨立、互相補充的定律。
+\end{solbox}
+
+\begin{keyidea}[下一章預告]
+本章發現，轉動中的 $\theta$、$\omega$、$\alpha$、$I$、$\tau$、$\frac{1}{2}I\omega^2$ 等每一個概念，都是某個直線運動概念的「翻譯版」。
+但翻譯字典還缺了最重要的一行：\textbf{動量 $p = mv$} 的轉動版本——\kw{角動量}{angular momentum} $L = I\omega$。
+第 9 章會看到，就像動量在沒有外力時守恆，角動量在沒有外力矩時也守恆。
+這條守恆定律解釋了花式溜冰選手收臂加速、貓在空中翻身落地、中子星每秒轉幾百圈、陀螺為什麼不倒而是「進動」，
+甚至——在冊 E——原子中電子的能階為什麼是一級一級的。
+\end{keyidea}

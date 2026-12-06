@@ -1,0 +1,3803 @@
+% ============================================================
+%  冊 B2  第一章  簡諧振動（完整版）
+%  接在冊B 第 11 章「簡諧振動入門」之後：用泰勒展開、微分方程、
+%  複數與相量、相空間等新工具，重新而深入地看簡諧振動。
+% ============================================================
+\chapter{簡諧振動（完整版）}
+\label{ch:c1}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 用\kw{泰勒展開}{Taylor expansion}說明為什麼\textbf{任何}平滑位能井的底部都近似拋物線，
+        並用\kw{有效彈簧常數}{effective spring constant} $k_{\text{eff}} = U''(x_0)$ 算出小振動的頻率
+        （例子：單擺、雙井位能、氬分子的倫納德-瓊斯位能、氯化氫的摩斯位能）；
+  \item 看懂你人生中第一條真正的\kw{微分方程}{differential equation} $\frac{\dd^2 x}{\dd t^2} = -\omega_0^2 x$：
+        明白「方程的解是一個\textbf{函數}」，會用「猜一個函數、代入檢查」的方法求解，並理解為什麼
+        \textbf{兩個初始條件}（起始位置和起始速度）就決定了以後的一切；
+  \item 在 $x = A\cos(\omega_0 t + \phi)$ 與 $x = C_1\cos\omega_0 t + C_2\sin\omega_0 t$ 兩種寫法之間互換，
+        由起始位置 $x_0$ 和起始速度 $v_0$ 求出振幅 $A$ 和相位常數 $\phi$，並判斷兩個振動誰\kw{超前}{lead}、誰\kw{落後}{lag}；
+  \item 用\kw{複數}{complex number}和\kw{歐拉公式}{Euler's formula}把振動寫成旋轉的\kw{相量}{phasor}
+        $\tilde{x} = \tilde{A}\,\ee^{\ii\omega t}$，並明白「對時間微分」為什麼變成「乘以 $\ii\omega$」——
+        這是之後處理阻尼、受迫振動、波動的主要工具；
+  \item 畫出振子在\kw{相空間}{phase space}中的橢圓軌跡，證明平均動能等於平均位能，並預告量子諧振子的能階；
+  \item 用同一套「慣性與硬度」的能量方法，處理\kw{物理擺}{physical pendulum}、\kw{扭擺}{torsion pendulum}、
+        浮體、U 形管、\kw{LC 電路}{LC circuit}和真實分子的振動；
+  \item 把兩個振動疊加：同頻率時用相量相加，頻率相近時得到\kw{拍}{beats}，
+        互相垂直時得到\kw{利薩如圖形}{Lissajous figure}。
+\end{enumerate}
+本章需要的數學（導數、泰勒展開、微分方程、複數）都會在 \texttt{數學小提醒} 框中\textbf{從零重講}需要的部分，
+不必先讀冊A；想知道更多，才翻冊A 的相關章節。標「（選讀）」的內容可以跳過，不影響後面的閱讀。
+
+\end{keyidea}
+
+\begin{keyidea}[本章的故事線]
+冊B 第 11 章用「參考圓」這個巧妙的影子，\textbf{不解任何方程}就得到了彈簧振子的全部規律。
+但那個方法有一個弱點：它要我們\textbf{先猜到}答案是一個圓的影子。一旦有了摩擦、有了外力推動、有了好幾個互相牽連的物體，
+就再也找不到一個現成的「圓」可以猜。本章的任務，是把那些入門結果\textbf{升級}成一套可以一直用下去的工具。
+我們先問：為什麼振動無處不在？答案是泰勒展開（\S\ref{sec:c1-well}）。
+接着把牛頓第二定律寫成一條微分方程，學會怎樣「解」它，並看到為什麼答案\textbf{一定}是餘弦（\S\ref{sec:c1-ode}）；
+然後學會由起始狀態決定振幅和相位（\S\ref{sec:c1-phase}）。
+再把參考圓升級為複數平面上旋轉的相量——這是本冊最重要的計算工具（\S\ref{sec:c1-phasor}）。
+之後從能量和相空間看振動（\S\ref{sec:c1-energy}），把同一套方法用在各種真實振子上（\S\ref{sec:c1-zoo}），
+最後把幾個振動疊加起來（\S\ref{sec:c1-superpos}）。讀完本章，你手上會有處理第 2 章（阻尼與共振）、
+第 3 章（耦合振子）和第 4 章以後（波動）所需要的全部工具。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.3cm, align=center, font=\small, minimum height=1.35cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) at (0,0) {\S1.1 回顧與新問題\\\textbf{參考圓的極限}};
+  \node[sec] (s2) at (5.8,0) {\S1.2 振動無處不在\\\textbf{$k_{\text{eff}} = U''(x_0)$}};
+  \node[sec] (s3) at (11.6,0) {\S1.3 方程和它的解\\\textbf{$\ddot{x} = -\omega_0^2 x$}};
+  \node[sec] (s4) at (11.6,-3.5) {\S1.4 振幅與相位\\\textbf{由 $x_0$、$v_0$ 定 $A$、$\phi$}};
+  \node[sec, draw=qmred, fill=qmred!6] (s5) at (5.8,-3.5) {\S1.5 相量與複數\\\textbf{$\tilde{x} = \tilde{A}\,\ee^{\ii\omega t}$}};
+  \node[sec] (s6) at (0,-3.5) {\S1.6 能量與相空間\\\textbf{橢圓軌跡}};
+  \node[sec] (s7) at (0,-7.0) {\S1.7 各種振子\\\textbf{慣性與硬度}};
+  \node[sec] (s8) at (5.8,-7.0) {\S1.8 振動的疊加\\\textbf{拍、利薩如圖形}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s9) at (11.6,-7.0) {第 2、3 章\\\textbf{阻尼、共振、耦合}};
+  \draw (s1) -- node[above, q] {為什麼到處\\都有振動？} (s2);
+  \draw (s2) -- node[above, q] {位能是拋物線，\\運動怎樣求？} (s3);
+  \draw (s3) -- node[left, q] {通解有兩個常數，\\由什麼決定？} (s4);
+  \draw (s4) -- node[above, q] {cos 和 sin\\能合成一個嗎？} (s5);
+  \draw (s5) -- node[above, q] {振動時\\能量在哪？} (s6);
+  \draw (s6) -- node[right, q] {沒有彈簧的\\振子呢？} (s7);
+  \draw (s7) -- node[above, q] {兩個振動\\加起來？} (s8);
+  \draw (s8) -- node[above, q] {有摩擦、\\有推動呢？} (s9);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。紅框的 \S1.5（相量與複數）是全冊最常用的工具；
+右下角的綠框是本章之後的延伸（第 2、3 章）。}
+\label{fig:c1-map}
+\end{figure}
+
+\begin{think}[本章用到的數學：一張清單]
+下面每一項都會在本章的 \texttt{數學小提醒} 框中從零重講，這裡只列出來讓你心裏有數：
+\begin{itemize}
+  \item \textbf{導數}（冊A 第 4、5 章）：函數的「斜率」，即變化率。速度是位置的導數，加速度是速度的導數。
+  \item \textbf{二階導數}：斜率的變化率，量度曲線「彎得多厲害」。
+  \item \textbf{泰勒展開}（冊A 第 6 章）：在一點附近用直線、拋物線去近似一條曲線。
+  \item \textbf{微分方程}（冊A 第 12 章）：未知數是一個\textbf{函數}的方程。
+  \item \textbf{複數與歐拉公式}（冊A 第 11 章）：$\ii^2 = -1$；$\ee^{\ii\theta} = \cos\theta + \ii\sin\theta$。
+\end{itemize}
+如果你已經讀過冊A 的這些章，可以把 \texttt{數學小提醒} 框當作複習；如果還沒讀過，框中的內容已經足夠應付本章。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{從冊B 第 11 章出發：回顧與新問題}
+\label{sec:c1-review}
+% ------------------------------------------------------------
+
+\begin{bridge}
+冊B 第 11 章《簡諧振動入門》已經回答了「彈簧上的重物怎樣來回」：它的運動是均速圓周運動的影子，
+$x = A\cos(\omega t + \phi)$，週期 $T = 2\pi\sqrt{\frac{m}{k}}$。本節先用一頁把那些結果重溫一次，
+然後問：那個方法\textbf{還有什麼做不到}？答案就是本章（以及整本冊B2）要解決的問題清單。
+\end{bridge}
+
+\subsection{冊B 第 11 章已經知道的事}
+
+下表把冊B 第 11 章的主要結果濃縮成一頁。這些結果本章不再重新推導，需要時會直接引用
+（寫成「冊B 第 11 章」）。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+主題 & 冊B 第 11 章的結果 & 當時用的方法 \\
+\midrule
+回復力 & 簡諧振動 $\Leftrightarrow$ 合力 $F = -kx$ & 回復力判斷法（畫 $F$--$x$ 圖） \\
+運動 & $x = A\cos(\omega t + \phi)$，$\omega = \sqrt{\frac{k}{m}}$ & 參考圓：均速圓周運動的影子 \\
+週期 & $T = 2\pi\sqrt{\frac{m}{k}}$，與振幅無關 & 參考圓轉一圈 $= 2\pi$ \\
+速度、加速度 & $v_{\max} = A\omega$，$a_{\max} = A\omega^2$ & 參考圓的切向速度、向心加速度 \\
+單擺 & $T = 2\pi\sqrt{\frac{L}{g}}$（小角度） & $\sin\theta \approx \theta$ \\
+能量 & $E = \frac{1}{2}mv^2 + \frac{1}{2}kx^2 = \frac{1}{2}kA^2$ & 機械能守恆（冊B 第 6 章） \\
+普遍性 & 平滑的位能谷底都像拋物線 & 放大鏡看谷底（只作直觀說明） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+為了和之後的章節一致，本冊把「只由系統本身決定」的角頻率寫成 $\omega_0$，叫做\kw{固有角頻率}{natural angular frequency}：
+\begin{equation}
+  \omega_0 = \sqrt{\frac{k}{m}}, \qquad f_0 = \frac{\omega_0}{2\pi}, \qquad T = \frac{2\pi}{\omega_0} .
+  \label{eq:c1-omega0}
+\end{equation}
+\begin{symlist}
+  \omega_0 & 固有角頻率（單位：\si{\radian\per\second}）；下標 0 表示「系統自己的」，與外力無關 \\[3pt]
+  k & 彈簧常數（單位：\si{\newton\per\metre}），冊B 第 5 章胡克定律 \\[3pt]
+  m & 振子的質量（單位：\si{kg}） \\[3pt]
+  f_0 & 固有頻率（單位：\si{Hz}），每秒振動的次數 \\[3pt]
+  T & 週期（單位：\si{s}）；本冊中 $T$ \textbf{只}表示週期，繩的張力一律寫作 $F_{\mathrm{T}}$
+\end{symlist}
+第 2 章會出現外力推動的角頻率 $\omega$（不帶下標），那時分清 $\omega$ 與 $\omega_0$ 就非常重要：
+$\omega_0$ 是振子「想要」的節奏，$\omega$ 是外力「強加」的節奏。本章沒有外力，兩者相同，但我們從現在起就養成寫 $\omega_0$ 的習慣。
+
+\begin{example}[熱身：用冊B 第 11 章的公式]
+一個 \SI{0.80}{kg} 的滑車連在 $k = \SI{320}{\newton\per\metre}$ 的彈簧上，放在無摩擦的軌道上。
+把它拉到離平衡位置 \SI{5.0}{cm} 處，靜止放手。求 $\omega_0$、$T$、最大速率、最大加速度和總能量。
+\begin{solution}
+直接套用冊B 第 11 章的結果（先把 \SI{5.0}{cm} 換成 \SI{0.050}{m}）：
+\begin{gather*}
+  \omega_0 = \sqrt{\frac{320}{0.80}}\ \si{\radian\per\second} = \sqrt{400}\ \si{\radian\per\second} = \SI{20}{\radian\per\second}, \qquad
+  T = \frac{2\pi}{20}\ \si{s} \approx \SI{0.314}{s}, \\
+  v_{\max} = A\omega_0 = 0.050 \times 20\ \si{\metre\per\second} = \SI{1.0}{\metre\per\second}, \\
+  a_{\max} = A\omega_0^2 = 0.050 \times 400\ \si{\metre\per\second\squared} = \SI{20}{\metre\per\second\squared}, \\
+  E = \frac{1}{2}kA^2 = \frac{1}{2} \times 320 \times 0.050^2\ \si{J} = \SI{0.40}{J}.
+\end{gather*}
+\begin{symlist}
+  A & 振幅 \SI{0.050}{m}：靜止放手的位置就是最遠的位置 \\[3pt]
+  v_{\max} & 出現在平衡位置 \\[3pt]
+  a_{\max} & 出現在兩端，約 $2g$ \\[3pt]
+  E & 驗算：$\frac{1}{2}mv_{\max}^2 = \frac{1}{2} \times 0.80 \times 1.0^2 = \SI{0.40}{J}$，一致
+\end{symlist}
+這些計算完全不需要本章的新工具。本章要處理的，是這些公式\textbf{算不到}的情況。
+\end{solution}
+\end{example}
+
+\subsection{參考圓方法的核心，以及它的弱點}
+
+冊B 第 11 章的關鍵一步是「逐格推演」論證：
+\begin{center}
+\textbf{加速度規則相同} $+$ \textbf{起點（位置和速度）相同} $\Longrightarrow$ \textbf{整段運動相同。}
+\end{center}
+彈簧振子的加速度規則是 $a = -\frac{k}{m}x$；參考圓影子的加速度規則是 $a = -\omega^2 x$。
+兩者形式相同，所以彈簧振子的運動就是影子的運動。
+
+這個論證非常漂亮，但它有一個隱藏的前提：\textbf{我們必須事先認識一個「加速度規則相同」的運動}，才能拿來對照。
+對彈簧振子，這個運動剛好是我們熟悉的均速圓周運動。可是下面三種情況（圖~\ref{fig:c1-new-problems}）就沒有這麼幸運：
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=6.6cm},
+  lab/.style={align=center, anchor=north, text width=4.6cm}]
+  % ---- 例一：摩擦 ----
+  \node[panel] at (2.45,0.5) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {\ding{172} 有阻力};
+  \fill[pattern=north east lines, pattern color=qmgray] (0.3,1.6) rectangle (0.5,2.7);
+  \draw[thick] (0.5,1.6) -- (0.5,2.7);
+  \draw[decorate, decoration={coil, aspect=0.5, segment length=2.2mm, amplitude=0.18cm}, thick, qmteal] (0.5,2.1) -- (2.3,2.1);
+  \draw[fill=qmblue!25, draw=qmblue, thick] (2.3,1.7) rectangle (3.1,2.5);
+  \node at (2.7,2.1) {$m$};
+  \draw[qmgray] (0.5,1.6) -- (4.4,1.6);
+  \fill[pattern=dots, pattern color=qmorange] (0.5,1.45) rectangle (4.4,1.6);
+  \draw[->, qmred, thick] (3.1,2.1) -- (3.9,2.1) node[right, font=\scriptsize] {$v$};
+  \draw[->, qmorange, thick] (2.3,2.65) -- (1.7,2.65) node[left, font=\scriptsize] {$-bv$};
+  \node[lab] at (2.45,1.15) {加速度規則：\\ $a = -\omega_0^2 x - \frac{b}{m}v$\\[3pt]
+     多了一項與 $v$ 有關\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{找不到參考圓}}\\ （第 2 章）};
+  % ---- 例二：推動 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,0.5) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {\ding{173} 有外力推動};
+  \fill[pattern=north east lines, pattern color=qmgray] (0.3,1.6) rectangle (0.5,2.7);
+  \draw[thick] (0.5,1.6) -- (0.5,2.7);
+  \draw[decorate, decoration={coil, aspect=0.5, segment length=2.2mm, amplitude=0.18cm}, thick, qmteal] (0.5,2.1) -- (2.3,2.1);
+  \draw[fill=qmblue!25, draw=qmblue, thick] (2.3,1.7) rectangle (3.1,2.5);
+  \node at (2.7,2.1) {$m$};
+  \draw[qmgray] (0.5,1.6) -- (4.4,1.6);
+  \draw[->, qmpurple, very thick] (3.1,2.1) -- (4.1,2.1);
+  \node[qmpurple, font=\scriptsize] at (3.75,2.65) {$F_0\cos\omega t$};
+  \node[lab] at (2.45,1.15) {加速度規則：\\ $a = -\omega_0^2 x + \frac{F_0}{m}\cos\omega t$\\[3pt]
+     多了一項與 $t$ 有關\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{找不到參考圓}}\\ （第 2 章）};
+  \end{scope}
+  % ---- 例三：耦合 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,0.5) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {\ding{174} 兩個物體互相牽連};
+  \fill[pattern=north east lines, pattern color=qmgray] (0.2,1.6) rectangle (0.35,2.7);
+  \draw[thick] (0.35,1.6) -- (0.35,2.7);
+  \fill[pattern=north east lines, pattern color=qmgray] (4.55,1.6) rectangle (4.7,2.7);
+  \draw[thick] (4.55,1.6) -- (4.55,2.7);
+  \draw[decorate, decoration={coil, aspect=0.5, segment length=1.6mm, amplitude=0.15cm}, thick, qmteal] (0.35,2.1) -- (1.2,2.1);
+  \draw[fill=qmblue!25, draw=qmblue, thick] (1.2,1.8) rectangle (1.8,2.4);
+  \draw[decorate, decoration={coil, aspect=0.5, segment length=1.6mm, amplitude=0.15cm}, thick, qmorange] (1.8,2.1) -- (3.1,2.1);
+  \draw[fill=qmblue!25, draw=qmblue, thick] (3.1,1.8) rectangle (3.7,2.4);
+  \draw[decorate, decoration={coil, aspect=0.5, segment length=1.6mm, amplitude=0.15cm}, thick, qmteal] (3.7,2.1) -- (4.55,2.1);
+  \node[font=\scriptsize] at (1.5,2.1) {$x_1$};
+  \node[font=\scriptsize] at (3.4,2.1) {$x_2$};
+  \draw[qmgray] (0.35,1.6) -- (4.55,1.6);
+  \node[lab] at (2.45,1.15) {加速度規則：\\ $a_1$ 與 $x_1$、$x_2$ 都有關\\[3pt]
+     兩個未知函數互相牽連\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{找不到參考圓}}\\ （第 3 章）};
+  \end{scope}
+\end{tikzpicture}
+\caption{參考圓方法處理不了的三種振動。\ding{172} 有阻力 $-bv$（例如空氣或油的黏滯阻力）；
+\ding{173} 有隨時間變化的外力 $F_0\cos\omega t$；\ding{174} 兩個物體用彈簧連在一起，彼此的運動互相影響。
+三者的加速度規則都比 $a = -\omega_0^2 x$ 複雜，我們不認識任何「剛好遵守同一規則」的現成運動。}
+\label{fig:c1-new-problems}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{\ding{172} 有阻力。}真實的振子會慢慢停下。若阻力與速度成正比（$-bv$，第 2 章會解釋為什麼常這樣假設），
+        加速度規則變成 $a = -\omega_0^2 x - \frac{b}{m}v$。加速度不再只由位置決定，還與速度有關。
+        均速圓周運動的影子沒有這個性質，參考圓不能直接用。
+  \item \textbf{\ding{173} 有外力推動。}盪鞦韆時有人週期性地推；收音機的電路被電台的訊號週期性地推。
+        加速度規則多了一項 $\frac{F_0}{m}\cos\omega t$，與\textbf{時間}本身有關。
+  \item \textbf{\ding{174} 幾個物體互相牽連。}兩個滑車用彈簧連在一起，一個的加速度取決於\textbf{兩個}位置。
+        我們要同時找兩個未知的運動，而它們又互相影響。
+\end{itemize}
+
+這三種情況，正是第 2 章（阻尼與共振）和第 3 章（耦合振子）的主題；再往後，把無數個振子連起來，就得到第 4 章的波。
+要處理它們，我們需要一個\textbf{不必先猜到答案}的方法——那就是把牛頓第二定律寫成\textbf{微分方程}，然後系統地求解。
+
+\subsection{還沒有回答的問題}
+
+除了上面三種新情況，冊B 第 11 章還留下了一些「知其然、不知其所以然」的地方。把它們列成清單，本章逐一回答：
+
+\begin{keyidea}[本章要回答的問題清單]
+\begin{enumerate}
+  \item[\textbf{Q1}] \textbf{為什麼一定是 $\cos$？}參考圓給出了\textbf{一個}滿足規則的運動。
+        會不會還有別的、不是餘弦的運動也滿足 $a = -\omega_0^2 x$？（\S\ref{sec:c1-ode}：解的唯一性。）
+  \item[\textbf{Q2}] \textbf{「谷底像拋物線」能不能算得準？}冊B 第 11 章只用放大鏡作直觀說明，
+        等效彈簧常數用 $\frac{2\,\Delta U}{d^2}$ 粗略估計。有沒有一條\textbf{準確}的公式？多小才算「小振幅」？（\S\ref{sec:c1-well}）
+  \item[\textbf{Q3}] \textbf{振幅和相位怎樣由起點決定？}冊B 第 11 章的例子多數是「靜止放手」（$\phi = 0$）。
+        如果一開始就給振子一個速度呢？（\S\ref{sec:c1-phase}）
+  \item[\textbf{Q4}] \textbf{有沒有一種工具，能把「微積分」變成「代數」？}處理阻尼、受迫、波動時，
+        方程會越來越複雜。複數與相量正是這樣的工具。（\S\ref{sec:c1-phasor}）
+  \item[\textbf{Q5}] \textbf{能量怎樣分配？}平均來說，動能和位能各佔多少？振動的「狀態」可以怎樣一目了然地畫出來？（\S\ref{sec:c1-energy}）
+  \item[\textbf{Q6}] \textbf{沒有彈簧、甚至沒有「質量」的振子怎樣處理？}轉動的物體、電路、分子。（\S\ref{sec:c1-zoo}）
+  \item[\textbf{Q7}] \textbf{兩個振動加在一起會怎樣？}（\S\ref{sec:c1-superpos}）
+\end{enumerate}
+\end{keyidea}
+
+\subsection{一個具體的警號：大角度的單擺}
+
+先看一個例子，說明「小振幅」這三個字背後藏着真正的物理，而不只是一句客套話。
+
+\begin{example}[大角度單擺的週期]
+一個擺長 \SI{1.00}{m} 的單擺，分別從 $10^\circ$、$60^\circ$ 和 $90^\circ$ 靜止放手。
+已知（用超出本冊範圍的數學算出，這裡直接引用）準確週期與小角度公式 $T_0 = 2\pi\sqrt{\frac{L}{g}}$ 之比分別是 1.0019、1.0732、1.1803。
+求三種情況的準確週期，並說明冊B 第 11 章的「週期與振幅無關」在什麼範圍內成立。
+\begin{solution}
+小角度週期：$T_0 = 2\pi\sqrt{\frac{1.00}{9.8}}\ \si{s} = 2\pi \times 0.3194\ \si{s} \approx \SI{2.007}{s}$。三種情況：
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+最大擺角 & 比值 $\frac{T}{T_0}$ & 準確週期 $T$ & 與 $T_0$ 相差 \\
+\midrule
+$10^\circ$ & 1.0019 & \SI{2.011}{s} & 0.19\% \\
+$60^\circ$ & 1.0732 & \SI{2.154}{s} & 7.3\% \\
+$90^\circ$ & 1.1803 & \SI{2.369}{s} & 18\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{symlist}
+  T_0 & 小角度公式給出的週期（\si{s}） \\[3pt]
+  \frac{T}{T_0} & 準確週期與小角度週期之比（無單位） \\[3pt]
+  T & 準確週期 $= T_0 \times$ 比值（\si{s}）
+\end{symlist}
+擺角 $10^\circ$ 時，一天（\SI{86400}{s}）累積的誤差約 $86400 \times 0.0019 \approx \SI{164}{s}$——對擺鐘來說已經不能忽略！
+$60^\circ$ 時差 7\%，已經是\textbf{完全不同}的週期。
+所以「週期與振幅無關」只對\textbf{嚴格的}簡諧振動成立；單擺只是\textbf{近似}簡諧，擺角越大偏差越大。
+\S\ref{sec:c1-well} 會用泰勒展開說清楚：偏差來自位能曲線中比拋物線更高次的項。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=7.2cm,
+  axis lines=left,
+  xlabel={最大擺角 $\theta_0$（度）}, ylabel={$\frac{T}{T_0}$},
+  ylabel style={rotate=-90},
+  xmin=0, xmax=180, ymin=0.95, ymax=3.0,
+  xtick={0,30,60,90,120,150,180}, ytick={1,1.5,2,2.5,3},
+  grid=major, grid style={qmgray!20},
+  clip=false]
+  \addplot[qmblue, very thick, smooth] coordinates {
+    (0,1.0) (10,1.0019) (20,1.0077) (30,1.0174) (40,1.0313) (50,1.0498) (60,1.0732) (70,1.1021)
+    (80,1.1375) (90,1.1803) (100,1.2322) (110,1.2953) (120,1.3729) (130,1.4698) (140,1.5944)
+    (150,1.7622) (160,2.0075) (170,2.4394) (175,2.8777)};
+  \addplot[qmred, thick, dashed, domain=0:180] {1};
+  \node[qmred, anchor=south west, font=\small] at (axis cs:95,1.0) {小角度公式 $T = T_0$};
+  \fill[qmgreen] (axis cs:10,1.0019) circle (2pt);
+  \node[qmgreen!60!black, anchor=south, font=\small] at (axis cs:10,1.12) {\ding{172}};
+  \fill[qmorange] (axis cs:60,1.0732) circle (2pt);
+  \node[qmorange, anchor=south east, font=\small] at (axis cs:58,1.12) {\ding{173}};
+  \fill[qmpurple] (axis cs:170,2.4394) circle (2pt);
+  \node[qmpurple, anchor=east, font=\small] at (axis cs:166,2.45) {\ding{174}};
+\end{axis}
+\end{tikzpicture}
+\caption{單擺的準確週期 $T$ 與小角度公式 $T_0 = 2\pi\sqrt{\frac{L}{g}}$ 之比，隨最大擺角 $\theta_0$ 的變化。
+\ding{172} $\theta_0 \lesssim 15^\circ$：曲線緊貼紅色虛線，小角度公式很準；
+\ding{173} $\theta_0 = 60^\circ$：週期長了 7\%；
+\ding{174} 接近 $180^\circ$（擺錘幾乎倒立在最高點）時，週期趨向無限長。}
+\label{fig:c1-large-angle}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c1-large-angle}：
+\begin{itemize}
+  \item \ding{172} 小角度區：藍色曲線和紅色虛線幾乎重合。這就是冊B 第 11 章「週期與振幅無關」成立的範圍。
+  \item \ding{173} 中等角度：曲線慢慢向上彎。擺得越高，回復力 $mg\sin\theta$ 比「理想」的 $mg\theta$ 小得越多，擺錘被拉回得不夠快，週期變長。
+  \item \ding{174} 接近倒立：擺錘在最高點附近幾乎平衡（不穩定平衡，冊B 第 6 章），會在那裡「猶豫」很久才掉下來，所以週期趨向無限。
+\end{itemize}
+冊B 第 11 章的公式只描述了這條曲線最左邊那一小段。本章\S\ref{sec:c1-well}會告訴我們，這一小段有多長由什麼決定；
+\S\ref{sec:c1-energy} 的相空間圖則會讓我們「看見」大角度時運動形狀的改變。
+
+\conceptcard{加速度規則（運動方程）}{equation of motion}
+{把牛頓第二定律 $ma = F_{\text{合}}$ 寫成「加速度等於某個由位置、速度、時間算出來的量」，
+ 例如 $a = -\omega_0^2 x$。它是一條\textbf{規則}：告訴你每一刻速度怎樣改變。有了規則和起點，運動就完全決定了。}
+{彈簧振子：$a = -\omega_0^2 x$；自由落體：$a = -g$（與位置無關）；有阻力的振子：$a = -\omega_0^2 x - \frac{b}{m}v$；
+ 大角度單擺：$a = -\frac{g}{L}\,L\sin\frac{s}{L}$，即 $-g\sin\frac{s}{L}$（$s$ 是弧長）。}
+{工程師寫下橋樑、汽車懸掛、飛機機翼的運動方程，再交給電腦一步一步算出運動（數值模擬）；
+ 天氣預報、衛星軌道預測，全部是「規則 $+$ 起點 $\Rightarrow$ 未來」。}
+{\textbf{棋局規則}：知道棋子怎樣走（規則）和開局的擺法（起點），整盤棋每一步都確定了。
+ 參考圓方法就像「我認得這盤棋，它和某盤名局一模一樣」；本章要學的，是不靠認得名局、自己一步步推演的方法。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「參考圓已經給出正確答案，學微分方程是多此一舉」]
+\textbf{不是。}參考圓對無阻力、無外力的單一振子確實給出正確答案，但它依賴「剛好認識一個遵守同一規則的運動」。
+圖~\ref{fig:c1-new-problems} 的三種情況都沒有這樣的運動可以借用。微分方程的方法（加上\S\ref{sec:c1-phasor}的複數技巧）
+不需要事先猜到答案，可以一直用到阻尼、共振、耦合振子、波動，甚至量子力學的薛丁格方程（冊E 第 4 章）。
+參考圓不會被拋棄：\S\ref{sec:c1-phasor} 會把它升級為「複數平面上旋轉的相量」，成為新方法的核心。
+\end{think}
+
+\begin{think}[常見誤解二：「有少許摩擦時，週期公式仍然完全準確」]
+\textbf{只是近似。}第 2 章會證明，有黏滯阻力時振動的角頻率變成 $\omega_{\mathrm{d}} = \sqrt{\omega_0^2 - \frac{\gamma^2}{4}}$
+（$\gamma = \frac{b}{m}$ 是阻尼率），比 $\omega_0$ 略小。阻力小時差別極小（例如 $\gamma = 0.1\,\omega_0$ 時只差約 0.1\%），
+所以冊B 第 11 章的公式在日常情況下仍然很好用；但阻力大時（汽車避震器），「週期」這個概念本身都會失去意義。
+\end{think}
+
+\begin{physmeaning}[物理意義：從「認出答案」到「解出答案」]
+\textbf{1. 物理定律通常以「規則」的形式出現。}
+牛頓第二定律並不直接告訴我們 $x(t)$；它告訴我們的是加速度規則。從規則求出運動，就是「解微分方程」。
+這是整個物理學的基本模式：電磁學的馬克士威方程（冊D）、量子力學的薛丁格方程（冊E）都是這種規則。
+
+\textbf{2. 簡諧振子是「可以完全解出」的最重要例子。}
+大部分微分方程沒有簡單的公式解；簡諧振動方程卻有，而且解法可以推廣到阻尼、受迫、耦合和波動。
+所以學會這一條方程，等於拿到了整本冊B2 的鑰匙。
+
+\textbf{接近理想的例子：}小擺角的鐘擺、音叉、石英晶體、分子的小振動。
+\textbf{偏離的例子：}大角度的鞦韆（圖~\ref{fig:c1-large-angle}）、有明顯摩擦的滑車、被週期性推動的橋樑。
+\end{physmeaning}
+
+\begin{simplebox}
+冊B 第 11 章靠「認出」彈簧振子和旋轉小球的影子一模一樣，就得到了答案。這一招很聰明，但只能用在「剛好有影子可以對照」的情況。
+一旦有摩擦、有人推、有幾個東西連在一起，就沒有現成的影子了。所以本章要學一套「不用先猜答案」的方法：
+把牛頓定律寫成一條方程，再一步一步把它解出來。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 冊B 第 11 章的結果：$x = A\cos(\omega_0 t + \phi)$，$\omega_0 = \sqrt{\frac{k}{m}}$，$T = \frac{2\pi}{\omega_0}$，$E = \frac{1}{2}kA^2$。
+  \item 參考圓方法需要一個「加速度規則相同」的已知運動；阻尼、受迫、耦合的情況都找不到。
+  \item 「小振幅」有真實的物理意義：單擺擺角 $60^\circ$ 時週期已長 7\%。
+  \item 本章用泰勒展開、微分方程、複數相量、相空間四件新工具，回答 Q1--Q7。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{為什麼振動無處不在：位能井的底部都是拋物線}
+\label{sec:c1-well}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節的問題 Q2：冊B 第 11 章用「放大鏡看谷底」直觀地說明了平滑的位能谷底都像拋物線，
+並用 $k_{\text{效}} \approx \frac{2\,\Delta U}{d^2}$ 粗略估計等效彈簧常數。本節用冊A 第 6 章的\textbf{泰勒展開}把這個直觀變成一條準確的公式：
+$k_{\text{eff}} = U''(x_0)$，並回答「多小才算小振幅」。
+\end{bridge}
+
+\subsection{動機：只要知道位能曲線，就能算出振動頻率}
+
+冊B 第 6 章告訴我們：保守力可以由位能曲線 $U(x)$ 求出，力等於位能曲線斜率的負值。
+冊B 第 11 章又告訴我們：位能曲線是拋物線 $\frac{1}{2}kx^2$ 時，運動就是簡諧振動。
+那麼，給你\textbf{任何}一條位能曲線——分子之間的、擺的、浮體的、晶體表面原子的——能不能\textbf{直接}讀出小振動的頻率？
+能，而且只需要做一件事：量出谷底的「彎曲程度」。要準確地說「彎曲程度」，我們需要導數。
+
+\begin{mathnote}[數學小提醒（一）：導數就是斜率（冊A 第 4、5 章）]
+\textbf{1. 導數。}函數 $U(x)$ 在某點的\kw{導數}{derivative}，就是曲線在那一點的\textbf{切線斜率}：
+$x$ 增加一點點 $\Delta x$，$U$ 增加 $\Delta U$，比值 $\frac{\Delta U}{\Delta x}$ 在 $\Delta x$ 越來越小時趨向的數。記作
+\[ U'(x) = \dv{U}{x} . \]
+\begin{symlist}
+  U'(x) & 讀作「$U$ 撇」，是 $U$ 在 $x$ 處的斜率；單位是 $U$ 的單位除以 $x$ 的單位（例如 \si{\joule\per\metre} $=$ \si{N}） \\[3pt]
+  \dv{U}{x} & 同一件事的另一種寫法（萊布尼茲記號）；$\dd$ 表示「極小的改變」
+\end{symlist}
+本章只需要下面幾條規則（冊A 第 5 章有證明；這裡用「代數字試試看」就可以相信它們）：
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}lll@{}}
+\toprule
+函數 & 導數 & 用數字檢查（在 $x = 1$，取 $\Delta x = 0.001$） \\
+\midrule
+常數 $c$ & $0$ & 常數不變，斜率為零 \\
+$x^n$ & $n x^{n-1}$ & $x^2$：$\frac{1.001^2 - 1^2}{0.001} = 2.001 \approx 2$ \\
+$\cos(ax)$ & $-a\sin(ax)$ & （$x$ 用弧度） \\
+$\sin(ax)$ & $a\cos(ax)$ & $\sin x$：$\frac{\sin 1.001 - \sin 1}{0.001} \approx 0.5399 \approx \cos 1 = 0.5403$ \\
+$\ee^{ax}$ & $a\,\ee^{ax}$ & 指數函數的斜率與它自己成正比 \\
+$c\,f(x) + g(x)$ & $c\,f'(x) + g'(x)$ & 常數倍和加法可以分開算 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{2. 二階導數。}把導數 $U'(x)$ 本身再求一次導數，得到\kw{二階導數}{second derivative} $U''(x) = \frac{\dd^2 U}{\dd x^2}$。
+它量度的是「斜率改變得多快」，也就是曲線\textbf{彎得多厲害}（\kw{曲率}{curvature}的主要部分）：
+$U'' > 0$ 表示曲線向上彎（像碗），$U'' < 0$ 表示向下彎（像山頂），$U''$ 越大，彎得越急。
+例如 $U = 3x^2$：$U' = 6x$，$U'' = 6$，處處向上彎，彎曲程度處處一樣——拋物線的特點就是二階導數是常數。
+\end{mathnote}
+
+\begin{mathnote}[數學小提醒（二）：泰勒展開——用拋物線近似曲線（冊A 第 6 章）]
+想在某點 $x_0$ 附近，用一條簡單的曲線「冒充」複雜的函數 $U(x)$。最好的冒充者應該在 $x_0$ 處與 $U$ 有：
+\ding{172} 相同的\textbf{高度}；\ding{173} 相同的\textbf{斜率}；\ding{174} 相同的\textbf{彎曲程度}。
+滿足這三個條件的二次函數是
+\begin{equation}
+  U(x) \approx U(x_0) + U'(x_0)\,(x - x_0) + \frac{1}{2}\,U''(x_0)\,(x - x_0)^2 .
+  \label{eq:c1-taylor}
+\end{equation}
+\begin{symlist}
+  U(x_0) & 第 \ding{172} 項：在 $x_0$ 處的高度（常數） \\[3pt]
+  U'(x_0)\,(x - x_0) & 第 \ding{173} 項：沿切線上升或下降的部分；它令斜率吻合 \\[3pt]
+  \frac{1}{2}U''(x_0)(x - x_0)^2 & 第 \ding{174} 項：彎曲的部分。它的二階導數是 $U''(x_0)$，所以彎曲程度吻合；
+      $\frac{1}{2}$ 是為了抵消 $(x - x_0)^2$ 求兩次導數時出來的 2 \\[3pt]
+  \approx & 離 $x_0$ 越近越準；誤差大約與 $(x - x_0)^3$ 成正比
+\end{symlist}
+這叫做 $U$ 在 $x_0$ 附近的\kw{泰勒展開}{Taylor expansion}（到二次項為止）。還可以繼續加上 $\frac{1}{6}U'''(x_0)(x - x_0)^3$ 等更高次的項，令近似更準。
+
+\textbf{檢查一個例子：}$\cos\theta$ 在 $\theta_0 = 0$ 附近。$\cos 0 = 1$；導數 $-\sin\theta$ 在 0 處是 0；二階導數 $-\cos\theta$ 在 0 處是 $-1$。代入：
+\[ \cos\theta \approx 1 + 0 \cdot \theta + \frac{1}{2}(-1)\theta^2 = 1 - \frac{\theta^2}{2} . \]
+取 $\theta = 0.5$：準確值 $\cos 0.5 = 0.87758$，近似值 $1 - 0.125 = 0.87500$，只差 0.3\%。冊B 第 11 章用過的 $1 - \cos\theta \approx \frac{\theta^2}{2}$ 正是這條式子。
+\end{mathnote}
+
+\subsection{谷底的泰勒展開}
+
+現在把泰勒展開用在位能曲線的\textbf{谷底}。設 $x_0$ 是一個平衡位置。平衡位置的合力為零，
+而力 $F = -U'(x)$（冊B 第 6 章：力是位能斜率的負值），所以
+\begin{equation}
+  U'(x_0) = 0 \qquad \text{（平衡條件：谷底的切線是水平的）} .
+  \label{eq:c1-eq-cond}
+\end{equation}
+\begin{symlist}
+  U'(x_0) & 位能曲線在 $x_0$ 處的斜率（單位：\si{\joule\per\metre} $=$ \si{N}）；它的負值就是那裡的力，平衡時必須是零
+\end{symlist}
+於是式~\eqref{eq:c1-taylor} 的第 \ding{173} 項消失，只剩下
+\begin{equation}
+  U(x) \approx U(x_0) + \frac{1}{2}\,U''(x_0)\,(x - x_0)^2 .
+  \label{eq:c1-well-parabola}
+\end{equation}
+\begin{symlist}
+  U(x_0) & 谷底的位能（常數，單位：\si{J}）；常數不產生力，對振動沒有影響 \\[3pt]
+  U''(x_0) & 谷底的彎曲程度（單位：\si{\joule\per\square\metre} $=$ \si{\newton\per\metre}，正是彈簧常數的單位！） \\[3pt]
+  x - x_0 & 離開平衡位置的位移（單位：\si{m}）
+\end{symlist}
+把它和彈簧的位能 $\frac{1}{2}kx^2$ 比較：兩者形狀完全一樣，只是原點移到了 $x_0$，而「彈簧常數」的位置上坐着 $U''(x_0)$。
+對式~\eqref{eq:c1-well-parabola} 求導數再加負號，得到谷底附近的力：
+\begin{equation}
+  F = -\dv{U}{x} \approx -U''(x_0)\,(x - x_0) .
+  \label{eq:c1-well-force}
+\end{equation}
+\begin{symlist}
+  F & 物體在位置 $x$ 所受的力（單位：\si{N}） \\[3pt]
+  -U''(x_0)(x - x_0) & 由 $\frac{1}{2}U''(x_0)(x - x_0)^2$ 求導數得 $U''(x_0)(x - x_0)$（用了 $x^2$ 的導數 $2x$），再加負號
+\end{symlist}
+這正是冊B 第 11 章回復力判斷法中的形式「$F = -(\text{常數}) \times \text{位移}$」。所以：
+
+\begin{keyidea}[有效彈簧常數]
+在任何平滑位能曲線的谷底 $x_0$ 附近，小振動都是簡諧振動，\kw{有效彈簧常數}{effective spring constant}和固有角頻率是
+\begin{equation}
+  k_{\text{eff}} = U''(x_0), \qquad \omega_0 = \sqrt{\frac{k_{\text{eff}}}{m}} = \sqrt{\frac{U''(x_0)}{m}} .
+  \label{eq:c1-keff}
+\end{equation}
+\begin{symlist}
+  k_{\text{eff}} & 有效彈簧常數（\si{\newton\per\metre}）：谷底的二階導數，即谷底「彎得多急」 \\[3pt]
+  m & 振動物體的質量（\si{kg}）；兩個原子互相振動時要用\S\ref{sec:c1-zoo}的約化質量 \\[3pt]
+  \omega_0 & 小振動的固有角頻率（\si{\radian\per\second}）
+\end{symlist}
+冊B 第 11 章的估計 $k_{\text{效}} \approx \frac{2\,\Delta U}{d^2}$ 正是由式~\eqref{eq:c1-well-parabola} 得到：$\Delta U \approx \frac{1}{2}U''d^2$。
+\end{keyidea}
+
+\paragraph{三種平衡。}二階導數的正負號，還告訴我們平衡是否穩定：
+\begin{itemize}
+  \item $U''(x_0) > 0$：谷底，\textbf{穩定平衡}。$F \approx -k_{\text{eff}}(x - x_0)$ 把物體推回來，出現振動。
+  \item $U''(x_0) < 0$：山頂，\textbf{不穩定平衡}。$F \approx +|U''|\,(x - x_0)$ 把物體推得更遠。
+        \S\ref{sec:c1-ode} 的常見誤解三會看到，這時運動方程的解不是 $\cos$，而是指數增長 $\ee^{+\sqrt{\frac{|U''|}{m}}\,t}$（例如倒立的擺倒下）。
+  \item $U''(x_0) = 0$：「平底」。泰勒展開要看更高次的項（例如 $U \propto x^4$），小振動\textbf{不是}簡諧振動，週期會隨振幅改變。
+\end{itemize}
+
+\subsection{判斷方法：二階導數法}
+
+\begin{keyidea}[二階導數法]
+給你一條位能曲線 $U(x)$，依次做四件事：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{找平衡點}：解 $U'(x) = 0$，得到候選的 $x_0$。
+  \item[\ding{173}] \textbf{算彎曲}：求 $U''(x)$，代入 $x_0$。
+  \item[\ding{174}] \textbf{判斷穩定}：$U''(x_0) > 0$ 才是谷底；取 $k_{\text{eff}} = U''(x_0)$。
+  \item[\ding{175}] \textbf{算頻率}：$\omega_0 = \sqrt{\frac{k_{\text{eff}}}{m}}$，$T = \frac{2\pi}{\omega_0}$。
+\end{enumerate}
+口訣：\textbf{斜率為零找谷底，彎得多急定頻率。}
+\end{keyidea}
+
+下面用三個由淺入深的例子套用這個方法（圖~\ref{fig:c1-wells}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  % panel 1: pendulum
+  \begin{axis}[name=p1, width=5.5cm, height=5.0cm, axis lines=middle,
+    xmin=-3.3, xmax=3.3, ymin=-0.15, ymax=2.6, xtick=\empty, ytick=\empty,
+    xlabel={$s$}, ylabel={$U$}, xlabel style={anchor=west}, ylabel style={anchor=south},
+    title={\textbf{例一：單擺}}, title style={font=\small, yshift=10pt}]
+    \addplot[qmgray, thick, dashed, domain=-2.2:2.2, samples=60, smooth] {x^2/2};
+    \addplot[qmblue, very thick, domain=-3.14:3.14, samples=80, smooth] {1-cos(deg(x))};
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(p1.south)+(0,-0.1)$) {
+    $U = mgL\left(1 - \cos\frac{s}{L}\right)$\\ $U''(0) = \frac{mg}{L}$\\[2pt]
+    $\Rightarrow$ \textcolor{qmgreen}{\textbf{$T = 2\pi\sqrt{\frac{L}{g}}$}}};
+  % panel 2: double well
+  \begin{axis}[name=p2, at={($(p1.east)+(0.8cm,0)$)}, anchor=west, width=5.5cm, height=5.0cm, axis lines=middle,
+    xmin=-1.7, xmax=1.7, ymin=-0.15, ymax=1.6, xtick=\empty, ytick=\empty,
+    xlabel={$x$}, ylabel={$U$}, xlabel style={anchor=west}, ylabel style={anchor=south},
+    title={\textbf{例二：雙井位能}}, title style={font=\small, yshift=10pt}]
+    \addplot[qmgray, thick, dashed, domain=0.62:1.38, samples=40, smooth] {4*(x-1)^2};
+    \addplot[qmgray, thick, dashed, domain=-1.38:-0.62, samples=40, smooth] {4*(x+1)^2};
+    \addplot[qmred, thick, dashed, domain=-0.5:0.5, samples=40, smooth] {1-2*x^2};
+    \addplot[qmteal, very thick, domain=-1.5:1.5, samples=100, smooth] {(x^2-1)^2};
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(p2.south)+(0,-0.1)$) {
+    $U = U_0\left(\frac{x^2}{d^2} - 1\right)^2$\\ $U''(\pm d) = \frac{8U_0}{d^2}$，$U''(0) < 0$\\[2pt]
+    $\Rightarrow$ \textcolor{qmorange}{\textbf{兩個谷，一個山頂}}};
+  % panel 3: LJ
+  \begin{axis}[name=p3, at={($(p2.east)+(0.8cm,0)$)}, anchor=west, width=5.5cm, height=5.0cm, axis lines=middle,
+    xmin=0.8, xmax=2.6, ymin=-1.25, ymax=1.2, xtick=\empty, ytick=\empty,
+    xlabel={$r$}, ylabel={$U$}, xlabel style={anchor=west}, ylabel style={anchor=south},
+    title={\textbf{例三：氬分子}}, title style={font=\small, yshift=10pt}]
+    \addplot[qmgray, thick, dashed, domain=0.98:1.3, samples=40, smooth] {-1+0.5*57.15*(x-1.1225)^2};
+    \addplot[qmpurple, very thick, domain=0.97:2.5, samples=150, smooth] {4*((1/x)^12-(1/x)^6)};
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(p3.south)+(0,-0.1)$) {
+    $U = 4\varepsilon\left[\left(\frac{\sigma}{r}\right)^{12} - \left(\frac{\sigma}{r}\right)^{6}\right]$\\ $U''(r_0) \approx 57.1\,\frac{\varepsilon}{\sigma^2}$\\[2pt]
+    $\Rightarrow$ \textcolor{qmpurple}{\textbf{$f \approx \SI{8e11}{Hz}$}}};
+\end{tikzpicture}
+\caption{二階導數法的三個例子。實線是真實位能，灰色虛線是在谷底的泰勒展開（拋物線）。
+例一（單擺）的曲線左右對稱，拋物線在頗大範圍內都很準；例二有兩個谷底和一個山頂（紅色虛線是山頂處向下彎的拋物線，$U'' < 0$）；
+例三（倫納德-瓊斯位能）左陡右緩，拋物線只在谷底很小的範圍內準確。}
+\label{fig:c1-wells}
+\end{figure}
+
+\paragraph{例一：單擺（檢查新方法是否給出舊答案）。}
+沿圓弧量度的位移是 $s = L\theta$。擺錘比最低點高 $L(1 - \cos\theta)$（冊B 第 11 章），所以位能是
+$U(s) = mgL\left(1 - \cos\frac{s}{L}\right)$。
+\begin{itemize}
+  \item \ding{172} $U'(s) = mgL \cdot \frac{1}{L}\sin\frac{s}{L} = mg\sin\frac{s}{L}$（用了「$\cos(ax)$ 的導數是 $-a\sin(ax)$」，$a = \frac{1}{L}$）。
+        $U' = 0$ 在 $s = 0$（最低點）。
+  \item \ding{173} $U''(s) = \frac{mg}{L}\cos\frac{s}{L}$，在 $s = 0$ 處等於 $\frac{mg}{L}$。
+  \item \ding{174} $\frac{mg}{L} > 0$，是谷底；$k_{\text{eff}} = \frac{mg}{L}$。
+  \item \ding{175} $\omega_0 = \sqrt{\frac{mg}{L} \div m} = \sqrt{\frac{g}{L}}$，$T = 2\pi\sqrt{\frac{L}{g}}$。
+\end{itemize}
+\textbf{與冊B 第 11 章完全一致}，但這次我們沒有用 $\sin\theta \approx \theta$，也沒有分解力：只對位能求了兩次導數。
+另外，$U'(s) = mg\sin\frac{s}{L}$ 還有一個零點 $s = \pi L$（擺錘在正上方），那裡 $U'' = -\frac{mg}{L} < 0$，是不穩定平衡——
+正是圖~\ref{fig:c1-large-angle} 中週期趨向無限的位置。
+
+\paragraph{例二：雙井位能。}
+有些系統有兩個穩定狀態：被兩端壓彎的鋼尺可以向上拱，也可以向下拱；氨分子（NH$_3$）中的氮原子可以在氫原子平面的上方，也可以在下方。
+最簡單的模型是 $U(x) = U_0\left(\frac{x^2}{d^2} - 1\right)^2$，其中 $U_0$ 是中間「山頂」的高度，$\pm d$ 是兩個谷底的位置。
+\begin{itemize}
+  \item \ding{172} 展開括號：$U = U_0\left(\frac{x^4}{d^4} - \frac{2x^2}{d^2} + 1\right)$，所以 $U' = U_0\left(\frac{4x^3}{d^4} - \frac{4x}{d^2}\right) = \frac{4U_0 x}{d^2}\left(\frac{x^2}{d^2} - 1\right)$。
+        $U' = 0$ 有三個解：$x = 0$、$x = d$、$x = -d$。
+  \item \ding{173} $U'' = U_0\left(\frac{12x^2}{d^4} - \frac{4}{d^2}\right)$。在 $x = \pm d$：$U'' = U_0\left(\frac{12}{d^2} - \frac{4}{d^2}\right) = \frac{8U_0}{d^2}$；在 $x = 0$：$U'' = -\frac{4U_0}{d^2}$。
+  \item \ding{174} $x = \pm d$ 是谷底，$k_{\text{eff}} = \frac{8U_0}{d^2}$；$x = 0$ 是山頂（不穩定）。
+  \item \ding{175} 取 $m = \SI{0.10}{kg}$、$U_0 = \SI{0.50}{J}$、$d = \SI{0.20}{m}$：$k_{\text{eff}} = \frac{8 \times 0.50}{0.040} = \SI{100}{\newton\per\metre}$，
+        $\omega_0 = \sqrt{\frac{100}{0.10}} \approx \SI{31.6}{\radian\per\second}$，$T \approx \SI{0.199}{s}$。
+\end{itemize}
+物體在任一個谷裏小幅振動，都是簡諧振動；如果能量大於 $U_0$，它就能越過山頂，在兩個谷之間來回——那時運動\textbf{完全不是}簡諧振動。
+
+\paragraph{例三：兩個氬原子（倫納德-瓊斯位能）。}
+兩個惰性氣體原子之間的位能，常用\kw{倫納德-瓊斯位能}{Lennard-Jones potential}描述：
+\begin{equation}
+  U(r) = 4\varepsilon\left[\left(\frac{\sigma}{r}\right)^{12} - \left(\frac{\sigma}{r}\right)^{6}\right] .
+  \label{eq:c1-LJ}
+\end{equation}
+\begin{symlist}
+  r & 兩個原子中心的距離（\si{m}） \\[3pt]
+  \varepsilon & 位能井的深度（\si{J}）；氬約 \SI{1.65e-21}{J}（約 \SI{0.0103}{eV}） \\[3pt]
+  \sigma & 位能為零時的距離，大約是原子的「直徑」（\si{m}）；氬約 \SI{0.340}{nm} \\[3pt]
+  \left(\frac{\sigma}{r}\right)^{12} & 排斥項：原子靠得太近時電子雲互相擠壓，位能急升 \\[3pt]
+  -\left(\frac{\sigma}{r}\right)^{6} & 吸引項：原子之間微弱的吸引（范德瓦耳斯力，冊D 會解釋來源）
+\end{symlist}
+\begin{itemize}
+  \item \ding{172} 用 $r^{-n}$ 的導數 $-n\,r^{-n-1}$：$U' = 4\varepsilon\left[-12\frac{\sigma^{12}}{r^{13}} + 6\frac{\sigma^6}{r^7}\right]$。令它為零：
+        $12\frac{\sigma^{12}}{r^{13}} = 6\frac{\sigma^6}{r^7}$，即 $r^6 = 2\sigma^6$，$r_0 = 2^{\frac{1}{6}}\sigma \approx 1.122\sigma \approx \SI{0.382}{nm}$。
+  \item \ding{173} 再求一次導數：$U'' = 4\varepsilon\left[156\frac{\sigma^{12}}{r^{14}} - 42\frac{\sigma^6}{r^8}\right]$。在 $r_0$ 處 $\frac{\sigma^6}{r_0^6} = \frac{1}{2}$、$\frac{\sigma^{12}}{r_0^{12}} = \frac{1}{4}$，所以
+        $U''(r_0) = \frac{4\varepsilon}{r_0^2}\left[\frac{156}{4} - \frac{42}{2}\right] = \frac{72\varepsilon}{r_0^2} = \frac{72\varepsilon}{2^{\frac{1}{3}}\sigma^2} \approx 57.1\,\frac{\varepsilon}{\sigma^2}$。
+  \item \ding{174} 代入數字：$k_{\text{eff}} \approx 57.1 \times \frac{\num{1.65e-21}}{(\num{0.340e-9})^2}\ \si{\newton\per\metre} \approx \SI{0.816}{\newton\per\metre}$。
+  \item \ding{175} 兩個原子互相振動，要用\S\ref{sec:c1-zoo}的約化質量 $\mu = \frac{m_{\text{Ar}}}{2} \approx \SI{3.32e-26}{kg}$：
+        $\omega_0 = \sqrt{\frac{0.816}{\num{3.32e-26}}} \approx \SI{4.96e12}{\radian\per\second}$，$f_0 \approx \SI{7.9e11}{Hz}$。
+\end{itemize}
+和氯化氫的化學鍵（$k \approx \SI{516}{\newton\per\metre}$，冊B 第 11 章）比較，兩個氬原子之間的「彈簧」軟了六百多倍！
+這正是惰性氣體「不成鍵」的原因：它們之間只有極弱的吸引，兩個氬原子只在很低溫（幾十開爾文）時才能鬆鬆地「黏」在一起。
+（實驗測得的氬雙原子分子振動頻率與這個估計同一數量級，相差不到兩成：倫納德-瓊斯位能只是一個近似模型。）
+
+\textbf{連回前面的結果：}例一重新得到了冊B 第 11 章的單擺公式；例三的形狀正是冊B 第 11 章圖中「左陡右緩」的分子位能曲線，
+這次我們真正算出了它的 $k_{\text{eff}}$。
+
+\textbf{生活類比：}二階導數法就像\textbf{量一個碗有多「深口」還是「淺口」}：
+不用管整個碗是什麼形狀，只要用手指摸一摸碗底，感受它「彎得多急」。碗底越急彎，彈珠在裏面來回得越快。
+
+\subsection{多小才算「小振幅」？——非諧性}
+
+泰勒展開不只告訴我們拋物線是什麼，還告訴我們它\textbf{錯在哪裡}。在式~\eqref{eq:c1-well-parabola} 後面再加一項：
+\begin{equation}
+  U(x) \approx U(x_0) + \frac{1}{2}U''(x_0)\,y^2 + \frac{1}{6}U'''(x_0)\,y^3 + \frac{1}{24}U''''(x_0)\,y^4, \qquad y = x - x_0 .
+  \label{eq:c1-anharm}
+\end{equation}
+\begin{symlist}
+  y & 離開谷底的位移（\si{m}） \\[3pt]
+  U'''(x_0) & 三階導數：谷的\textbf{不對稱}程度（左陡右緩時不為零） \\[3pt]
+  U''''(x_0) & 四階導數：谷比拋物線更「開口」還是更「收窄」 \\[3pt]
+  \frac{1}{6},\ \frac{1}{24} & 分別是 $\frac{1}{3!}$、$\frac{1}{4!}$（$n!$ 讀作「$n$ 階乘」，$3! = 3 \times 2 \times 1 = 6$，$4! = 24$），理由與 $\frac{1}{2}$ 相同（冊A 第 6 章）
+\end{symlist}
+二次項以外的項統稱\kw{非諧項}{anharmonic terms}，它們令振動偏離簡諧，這叫\kw{非諧性}{anharmonicity}。
+「小振幅」的準確意思是：\textbf{非諧項比二次項小得多}。以三次項為例：
+\[ \frac{\left|\frac{1}{6}U'''y^3\right|}{\frac{1}{2}U''y^2} = \frac{|U'''|\,|y|}{3U''} \ll 1 \quad\Longleftrightarrow\quad |y| \ll \frac{3U''}{|U'''|} . \]
+\begin{symlist}
+  \frac{3U''}{|U'''|} & 一個長度（\si{m}）：谷底「像拋物線」的範圍有多寬
+\end{symlist}
+
+\paragraph{單擺的情況（選讀）。}單擺的位能左右對稱，$U''' = 0$，第一個非諧項是四次項。$1 - \cos\theta \approx \frac{\theta^2}{2} - \frac{\theta^4}{24}$，
+四次項與二次項之比是 $\frac{\theta^2}{12}$。擺角 $60^\circ$（$\theta = 1.047$）時，比值約 $0.091$，即位能比拋物線低了約 9\%。
+更仔細的計算（冊A 第 6 章的方法）給出週期的修正 $T \approx T_0\left(1 + \frac{\theta_0^2}{16}\right)$：
+$\theta_0 = 60^\circ$ 時 $\frac{T}{T_0} \approx 1 + \frac{1.047^2}{16} \approx 1.069$，與準確值 1.0732（例題 1.2）相差不到 0.5\%。
+跳過這一段不影響後文。
+
+下一個例題要對「函數裏面再套一個函數」求導數，例如 $\left(1 - \ee^{-ay}\right)^2$。這時要用\kw{連鎖律}{chain rule}：
+若 $U$ 隨 $u$ 變、$u$ 又隨 $y$ 變，則 $\dv{U}{y} = \dv{U}{u} \times \dv{u}{y}$（兩個變化率相乘；\S\ref{sec:c1-energy} 的數學小提醒（七）會再詳細解釋）。
+例如 $(1 - u)^2$ 對 $u$ 的導數是 $-2(1 - u)$；$u^2$ 對 $y$ 的導數是 $2u\dv{u}{y}$。
+
+\begin{example}[氯化氫：拋物線近似有多準？]
+氯化氫（HCl）分子的位能可用\kw{摩斯位能}{Morse potential}描述：
+\[ U(r) = D\left(1 - \ee^{-a(r - r_0)}\right)^2, \]
+其中 $D \approx \SI{4.62}{eV}$（把分子拆開需要的能量，$\SI{1}{eV} = \SI{1.602e-19}{J}$），$a \approx \SI{1.87e10}{\per\metre}$，$r_0 \approx \SI{0.127}{nm}$。
+(a) 用二階導數法求 $k_{\text{eff}}$；(b) 在 $y = r - r_0 = \pm\SI{0.005}{nm}$ 和 $\pm\SI{0.010}{nm}$ 處，比較準確位能與拋物線；
+(c) 求「像拋物線的範圍」$\frac{3U''}{|U'''|}$。
+\begin{solution}
+設 $y = r - r_0$，$u = \ee^{-ay}$，則 $U = D(1 - u)^2$。由指數函數的導數規則，$\dv{u}{y} = -a u$。
+\begin{itemize}
+  \item \textbf{(a)} $U' = 2D(1 - u)(-\dv{u}{y}) = 2Da\,u(1 - u)$，在 $y = 0$（$u = 1$）處為零，確認 $r_0$ 是谷底。
+        再求導：$U'' = 2Da\left(\dv{u}{y} - 2u\dv{u}{y}\right) = 2Da^2 u(2u - 1)$，在 $u = 1$ 處 $U''(r_0) = 2Da^2$。
+        \[ k_{\text{eff}} = 2Da^2 = 2 \times (4.62 \times \num{1.602e-19}) \times (\num{1.87e10})^2\ \si{\newton\per\metre} \approx \SI{517}{\newton\per\metre}. \]
+  \item \textbf{(b)} 拋物線是 $\frac{1}{2}k_{\text{eff}}y^2 = Da^2y^2$。以 $D$ 為單位（$ay$ 無單位）：
+\end{itemize}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$y$（nm） & $ay$ & 摩斯 $\frac{U}{D}$ & 拋物線 $\frac{U}{D}$ & 摩斯 $\div$ 拋物線 \\
+\midrule
+$+0.005$ & $+0.0935$ & 0.00797 & 0.00874 & 0.91 \\
+$-0.005$ & $-0.0935$ & 0.00961 & 0.00874 & 1.10 \\
+$+0.010$ & $+0.187$ & 0.02909 & 0.03497 & 0.83 \\
+$-0.010$ & $-0.187$ & 0.04228 & 0.03497 & 1.21 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \textbf{(c)} 再求一次導數得 $U''' = 2Da^3u(1 - 4u)$，在 $u = 1$ 處 $U''' = -6Da^3$。所以
+        $\frac{3U''}{|U'''|} = \frac{3 \times 2Da^2}{6Da^3} = \frac{1}{a} \approx \frac{1}{\num{1.87e10}}\ \si{m} \approx \SI{0.053}{nm}$。
+\end{itemize}
+\textbf{意義：}位移只要 \SI{0.01}{nm}（鍵長的 8\%），拋物線已經差了約兩成，而且壓縮（$y < 0$）時真實位能\textbf{更高}、拉長時\textbf{更低}——
+這就是「左陡右緩」。冊E 會說明，量子力學中的 HCl 即使在最低能量狀態，振動幅度也約有 \SI{0.01}{nm}，
+所以分子光譜中非諧性清楚可見：各條譜線的間隔會越來越窄。
+(a) 的 $k_{\text{eff}} \approx \SI{517}{\newton\per\metre}$ 與冊B 第 11 章引用的實驗值 \SI{516}{\newton\per\metre} 一致（差別來自數據的捨入）。
+\end{solution}
+\end{example}
+
+\begin{example}[晶體表面上的原子：「搓衣板」位能]
+一個銅原子（質量 \SI{1.055e-25}{kg}）吸附在晶體表面上。沿表面方向，它感受到週期性的位能
+$U(x) = U_0\left[1 - \cos\left(\frac{2\pi x}{a}\right)\right]$，其中 $U_0 = \SI{0.10}{eV}$，晶格間距 $a = \SI{0.25}{nm}$。
+求原子在谷底附近小振動的頻率。
+\begin{solution}
+\ding{172} $U' = U_0 \cdot \frac{2\pi}{a}\sin\frac{2\pi x}{a}$，在 $x = 0, a, 2a, \ldots$ 處為零（谷底），在 $\frac{a}{2}, \frac{3a}{2}, \ldots$ 處也為零（山頂）。
+
+\ding{173} $U'' = U_0\left(\frac{2\pi}{a}\right)^2\cos\frac{2\pi x}{a}$，在 $x = 0$ 處等於 $U_0\left(\frac{2\pi}{a}\right)^2$。
+
+\ding{174} 代入數字（$U_0 = 0.10 \times \num{1.602e-19} = \SI{1.602e-20}{J}$，$\frac{2\pi}{a} = \frac{2\pi}{\num{0.25e-9}} \approx \SI{2.513e10}{\per\metre}$）：
+\[ k_{\text{eff}} = \num{1.602e-20} \times (\num{2.513e10})^2\ \si{\newton\per\metre} \approx \SI{10.1}{\newton\per\metre} . \]
+\ding{175} $\omega_0 = \sqrt{\frac{10.1}{\num{1.055e-25}}}\ \si{\radian\per\second} \approx \SI{9.8e12}{\radian\per\second}$，$f_0 = \frac{\omega_0}{2\pi} \approx \SI{1.6e12}{Hz}$。
+\begin{symlist}
+  U_0 & 相鄰谷底之間山頂的一半高度差（$U$ 在山頂等於 $2U_0$） \\[3pt]
+  \frac{2\pi}{a} & 位能每隔 $a$ 重複一次；它在求導時被「拉」出來 \\[3pt]
+  f_0 & 原子在一個谷裏每秒來回約 $\num{1.6e12}$ 次
+\end{symlist}
+\textbf{意義：}原子在谷裏每秒嘗試「翻過山頂」約一萬億次；溫度越高，成功翻過的機會越大，原子就在表面上「跳」來跳去——
+這叫表面擴散，是晶體生長和催化反應的基本過程（冊C 會討論溫度怎樣決定成功的機會）。
+\end{solution}
+\end{example}
+
+\conceptcard{有效彈簧常數}{effective spring constant}
+{任何平滑位能曲線在谷底 $x_0$ 附近都近似拋物線 $U(x_0) + \frac{1}{2}U''(x_0)(x - x_0)^2$；
+ 二階導數 $k_{\text{eff}} = U''(x_0)$ 扮演彈簧常數的角色，小振動的角頻率是 $\sqrt{\frac{k_{\text{eff}}}{m}}$。}
+{單擺 $k_{\text{eff}} = \frac{mg}{L}$；氯化氫化學鍵約 \SI{516}{\newton\per\metre}；兩個氬原子之間約 \SI{0.82}{\newton\per\metre}；
+ 晶體表面的銅原子約 \SI{10}{\newton\per\metre}；雙井位能 $\frac{8U_0}{d^2}$。}
+{紅外光譜由分子振動頻率反推化學鍵的硬度；材料科學由原子間位能算出晶體的彈性和聲速（第 4 章）；
+ 微機電系統（MEMS）設計雙穩態開關；化學反應速率理論（反應物在谷底振動、翻過山頂成為產物）。}
+{\textbf{摸碗底}：閉上眼睛用手指摸碗底，不用知道碗有多大、邊緣是什麼形狀，只要感受碗底彎得多急，
+ 就知道彈珠在碗底來回得多快。$U''$ 就是「手指感受到的彎曲」。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「谷越深，振動越快」]
+\textbf{不一定。}決定頻率的是谷底的\textbf{彎曲程度} $U''(x_0)$，不是谷的深度。一個又深又寬的谷（例如 $\varepsilon$ 大但 $\sigma$ 也大），
+谷底可以彎得很緩，振動反而慢。倫納德-瓊斯位能中 $k_{\text{eff}} \approx 57.1\frac{\varepsilon}{\sigma^2}$：深度 $\varepsilon$ 和寬度 $\sigma$ 都有份。
+谷的深度決定的是另一件事：要多少能量才能「逃出」這個谷（例如把分子拆開）。
+\end{think}
+
+\begin{think}[常見誤解二：「平衡點就是位能最低的點」]
+\textbf{不完全對。}平衡點是\textbf{斜率}為零的點（$U' = 0$），包括谷底、山頂和平台。只有谷底（$U'' > 0$）是穩定平衡，
+而且谷底不一定是\textbf{全局}最低點：雙井位能如果兩邊不一樣深，較淺的谷也是穩定平衡（叫\textbf{亞穩}狀態），物體在那裏同樣會做簡諧振動。
+\end{think}
+
+\begin{think}[常見誤解三：「二次項以後的項太小，可以永遠忽略」]
+\textbf{要看振幅。}非諧項與二次項之比大約是 $\frac{|y|}{\text{像拋物線的範圍}}$。振幅小時可以忽略；振幅大時（大擺角的鐘擺、被加熱的分子）就會出現週期改變、
+不對稱振動等新現象。固體的熱脹冷縮正是由三次項（谷的不對稱）造成的：振動越激烈，原子在「右緩」一邊停留越久，平均距離變大。
+\end{think}
+
+\begin{physmeaning}[物理意義：為什麼簡諧振子是物理學的「萬能模型」]
+\textbf{1. 泰勒展開保證了普遍性。}只要位能曲線是平滑的、谷底是穩定的，小振動就\textbf{必然}是簡諧振動。
+這不是巧合，而是數學的必然：在一點附近，平滑曲線的「第一個有意義的形狀」就是拋物線。
+所以物理學家面對任何新系統，第一步幾乎都是：「平衡點在哪？$U''$ 是多少？」
+
+\textbf{2. 偏離也有規律。}非諧項告訴我們簡諧近似何時失效、怎樣失效：週期隨振幅變長（單擺）、振動不對稱（分子）、熱膨脹（固體）。
+
+\textbf{接近理想的例子：}小擺角的單擺、晶體中原子的小振動、低溫下分子的振動。
+\textbf{違背的例子：}V 形槽中的彈珠（谷底有尖角，不平滑，泰勒展開不能用）；$U \propto x^4$ 的「平底」位能（$U'' = 0$）；
+越過山頂的雙井運動。
+
+\textbf{科技應用：}紅外光譜、分子模擬（電腦用 $U''$ 算出蛋白質的振動）、微機電感應器、晶體中聲子的理論（第 3 章）、
+量子力學中把複雜系統近似成諧振子（冊E 第 8 章）。
+\end{physmeaning}
+
+\begin{simplebox}
+任何平滑的山谷，只看谷底附近一小段，都像一個拋物線形的碗。碗底「彎得多急」可以用數學準確量出來，叫做二階導數 $U''$；
+它就是這個碗的「彈簧常數」。所以只要知道位能曲線，就能算出任何東西在谷底的振動頻率：$\omega_0 = \sqrt{\frac{U''}{m}}$。
+但如果振得太大，走出了「像碗」的範圍，就不再是簡諧振動了。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 泰勒展開：$U(x) \approx U(x_0) + U'(x_0)(x - x_0) + \frac{1}{2}U''(x_0)(x - x_0)^2$；平衡時 $U'(x_0) = 0$。
+  \item 有效彈簧常數 $k_{\text{eff}} = U''(x_0)$，小振動 $\omega_0 = \sqrt{\frac{U''(x_0)}{m}}$；$U'' > 0$ 穩定，$U'' < 0$ 不穩定。
+  \item 二階導數法：斜率為零找谷底，彎得多急定頻率。
+  \item 「小振幅」的意思是非諧項（三次、四次項）比二次項小得多：$|y| \ll \frac{3U''}{|U'''|}$。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{簡諧振動方程和它的解}
+\label{sec:c1-ode}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節證明了：任何平滑谷底附近，回復力都是 $F \approx -k_{\text{eff}}(x - x_0)$。但「力是多少」只是故事的一半；
+我們真正想知道的是「物體每一刻在哪裡」。冊B 第 11 章靠參考圓「認出」了答案；本節要用一個不必先猜到答案的方法：
+把牛頓第二定律寫成一條\textbf{微分方程}，然後把它\textbf{解}出來。這也將回答 Q1：為什麼答案\textbf{一定}是餘弦。
+\end{bridge}
+
+\subsection{從牛頓第二定律到微分方程}
+
+冊B 第 2 章說過：速度是位置的變化率，加速度是速度的變化率。用上一節的導數語言，
+\begin{equation}
+  v = \dv{x}{t} = \dot{x}, \qquad a = \dv{v}{t} = \frac{\dd^2 x}{\dd t^2} = \ddot{x} .
+  \label{eq:c1-va}
+\end{equation}
+\begin{symlist}
+  \dv{x}{t} & 位置對時間的導數，即 $x$--$t$ 圖的斜率＝速度（\si{\metre\per\second}） \\[3pt]
+  \frac{\dd^2 x}{\dd t^2} & 位置對時間的\textbf{二階}導數：速度的變化率＝加速度（\si{\metre\per\second\squared}） \\[3pt]
+  \dot{x},\ \ddot{x} & 牛頓發明的簡寫：上面一點表示「對時間求一次導數」，兩點表示「求兩次」
+\end{symlist}
+把 $a = \ddot{x}$ 和回復力 $F = -kx$ 代入 $ma = F$：
+\[ m\ddot{x} = -kx . \]
+兩邊除以 $m$，並記 $\omega_0^2 = \frac{k}{m}$，得到本冊最重要的一條方程：
+\begin{equation}
+  \boxed{\ \frac{\dd^2 x}{\dd t^2} = -\omega_0^2\,x\ } \qquad\text{或寫成}\qquad \ddot{x} + \omega_0^2 x = 0 .
+  \label{eq:c1-shm}
+\end{equation}
+\begin{symlist}
+  x(t) & 振子離開平衡位置的位移（\si{m}）；它是\textbf{時間的函數}，是這條方程的\textbf{未知數} \\[3pt]
+  \ddot{x} & $x(t)$ 的二階導數，即加速度（\si{\metre\per\second\squared}） \\[3pt]
+  \omega_0^2 & 正的常數 $\frac{k}{m}$（\si{\per\second\squared}）；對其他振子是 $\frac{k_{\text{eff}}}{m}$（\S\ref{sec:c1-well}） \\[3pt]
+  - & 加速度與位移方向相反：回復
+\end{symlist}
+這條方程叫\kw{簡諧振動方程}{simple harmonic oscillator equation}。它是一條\kw{常微分方程}{ordinary differential equation}：
+方程中出現了未知函數的導數。「常」表示只有一個自變數（時間 $t$）；第 4 章的波動方程有兩個自變數（位置和時間），叫偏微分方程。
+
+\begin{mathnote}[數學小提醒（三）：「方程的解是一個函數」是什麼意思？（冊A 第 12 章）]
+中學學過的方程，例如 $2y + 3 = 7$，未知數是一個\textbf{數}。「解」就是找出一個數，代進去令兩邊相等：$y = 2$。
+
+\kw{微分方程}{differential equation}的未知數是一整個\textbf{函數} $x(t)$——即一條完整的 $x$--$t$ 曲線。
+「解」就是找出一個函數，代進去之後，\textbf{對每一個時刻 $t$} 兩邊都相等。檢查的方法和中學一樣：代入試試看。
+
+\textbf{例子：}候選函數 $x(t) = 5\cos 3t$ 是不是方程 $\ddot{x} = -9x$ 的解？
+\begin{itemize}
+  \item 求一次導數（「$\cos(at)$ 的導數是 $-a\sin(at)$」）：$\dot{x} = -15\sin 3t$。
+  \item 再求一次（「$\sin(at)$ 的導數是 $a\cos(at)$」）：$\ddot{x} = -45\cos 3t$。
+  \item 右邊：$-9x = -9 \times 5\cos 3t = -45\cos 3t$。
+\end{itemize}
+兩邊對每個 $t$ 都相等，所以 $x = 5\cos 3t$ \textbf{是}解。反過來，$x = 5\cos 2t$ 代入後左邊是 $-20\cos 2t$、右邊是 $-45\cos 2t$，
+除了 $\cos 2t = 0$ 的個別時刻外兩邊不等，所以\textbf{不是}解——「只在某些時刻成立」不算數。
+\end{mathnote}
+
+\subsection{判斷方法：猜測代入法}
+
+怎樣找出微分方程的解？對簡諧振動方程這類簡單的方程，最實用的方法其實就是\textbf{有根據地猜}：
+
+\begin{keyidea}[猜測代入法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{猜一族函數}：根據物理直覺，猜一個帶有可調常數的函數，例如 $x = Ct^2$、$x = C\ee^{st}$、$x = C\cos(ct)$。
+  \item[\ding{173}] \textbf{求導數}：算出 $\dot{x}$、$\ddot{x}$。
+  \item[\ding{174}] \textbf{代入方程}：把 $x$、$\ddot{x}$ 代入 $\ddot{x} = -\omega_0^2 x$。
+  \item[\ding{175}] \textbf{看能否對所有 $t$ 成立}：如果能選到常數令兩邊\textbf{恆等}，就找到了解；如果無論怎樣選都不行，就換一族再猜。
+\end{enumerate}
+口訣：\textbf{大膽猜、代進去、看恆等。}
+\end{keyidea}
+
+下面用三個由淺入深的猜測套用這個方法（圖~\ref{fig:c1-guess}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \begin{axis}[name=g1, width=5.5cm, height=4.6cm, axis lines=middle,
+    xmin=0, xmax=2.2, ymin=-1.3, ymax=1.5, xtick=\empty, ytick=\empty,
+    xlabel={$t$}, ylabel={$x$}, xlabel style={anchor=west}, ylabel style={anchor=south},
+    title={\textbf{猜一：$x = Ct^2$}}, title style={font=\small, yshift=8pt}]
+    \addplot[qmred, very thick, domain=0:1.2, samples=40] {x^2};
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(g1.south)+(0,-0.1)$) {
+    $\ddot{x} = 2C$，右邊 $-\omega_0^2Ct^2$\\ 左邊是常數，右邊隨 $t$ 變\\[2pt]
+    $\Rightarrow$ \textcolor{qmred}{\textbf{失敗}}};
+  \begin{axis}[name=g2, at={($(g1.east)+(0.8cm,0)$)}, anchor=west, width=5.5cm, height=4.6cm, axis lines=middle,
+    xmin=0, xmax=2.2, ymin=-1.3, ymax=1.5, xtick=\empty, ytick=\empty,
+    xlabel={$t$}, ylabel={$x$}, xlabel style={anchor=west}, ylabel style={anchor=south},
+    title={\textbf{猜二：$x = C\ee^{st}$（$s$ 為實數）}}, title style={font=\small, yshift=8pt}]
+    \addplot[qmorange, very thick, domain=0:2.1, samples=40] {exp(-1.2*x)};
+    \addplot[qmorange, very thick, dashed, domain=0:0.95, samples=40] {0.35*exp(1.4*x)};
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(g2.south)+(0,-0.1)$) {
+    $\ddot{x} = s^2x$，需要 $s^2 = -\omega_0^2$\\ 實數的平方不會是負數\\[2pt]
+    $\Rightarrow$ \textcolor{qmorange}{\textbf{失敗（但留意！）}}};
+  \begin{axis}[name=g3, at={($(g2.east)+(0.8cm,0)$)}, anchor=west, width=5.5cm, height=4.6cm, axis lines=middle,
+    xmin=0, xmax=2.2, ymin=-1.3, ymax=1.5, xtick=\empty, ytick=\empty,
+    xlabel={$t$}, ylabel={$x$}, xlabel style={anchor=west}, ylabel style={anchor=south},
+    title={\textbf{猜三：$x = C\cos(ct)$}}, title style={font=\small, yshift=8pt}]
+    \addplot[qmgreen, very thick, domain=0:2.1, samples=80, smooth] {cos(deg(2*pi*x))};
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(g3.south)+(0,-0.1)$) {
+    $\ddot{x} = -c^2x$，取 $c = \omega_0$\\ 對所有 $t$ 恆等\\[2pt]
+    $\Rightarrow$ \textcolor{qmgreen}{\textbf{成功}}};
+\end{tikzpicture}
+\caption{猜測代入法的三次嘗試。猜一（拋物線）的加速度是常數，不可能與位移成正比；
+猜二（實指數函數，實線衰減、虛線增長）的加速度與位移\textbf{同號}，只會一去不回；猜三（餘弦）的加速度與位移成正比、方向相反，成功。}
+\label{fig:c1-guess}
+\end{figure}
+
+\paragraph{猜一：$x = Ct^2$（冊B 第 2 章的等加速運動）。}
+\ding{173} $\dot{x} = 2Ct$，$\ddot{x} = 2C$。\ding{174} 代入：$2C = -\omega_0^2 C t^2$。
+\ding{175} 左邊是常數，右邊隨 $t$ 改變；除非 $C = 0$（根本不動），不可能對所有 $t$ 成立。\textbf{失敗。}
+物理原因：等加速運動的加速度不隨位置改變，而簡諧振動的加速度必須跟着位置變。
+
+\paragraph{猜二：$x = C\ee^{st}$（$s$ 是實數）。}
+\ding{173} 由「$\ee^{at}$ 的導數是 $a\,\ee^{at}$」，$\dot{x} = sC\ee^{st}$，$\ddot{x} = s^2C\ee^{st} = s^2 x$。
+\ding{174} 代入：$s^2 x = -\omega_0^2 x$，需要 $s^2 = -\omega_0^2$。
+\ding{175} 實數的平方永遠不是負數，找不到這樣的實數 $s$。\textbf{失敗。}
+物理原因：指數函數的加速度與位移\textbf{同號}（$s^2 > 0$），物體只會越走越遠或單調地爬回來，不會來回。
+\textbf{但請留意這次失敗}：如果容許 $s$ 是「平方等於負數」的數，這一猜就會成功。\S\ref{sec:c1-phasor} 將證明，那種數（虛數）正是解決阻尼和受迫振動的鑰匙。
+
+\paragraph{猜三：$x = C\cos(ct)$。}
+\ding{173} $\dot{x} = -cC\sin(ct)$，$\ddot{x} = -c^2C\cos(ct) = -c^2 x$。
+\ding{174} 代入：$-c^2 x = -\omega_0^2 x$。
+\ding{175} 只要取 $c = \omega_0$，兩邊對所有 $t$ 恆等。\textbf{成功！}而且 $C$ 可以是任何數：振幅不受方程限制。
+同樣的計算對 $x = C\sin(\omega_0 t)$ 也成立（請自己代入試試看）。
+
+\textbf{連回前面的結果：}猜三正是冊B 第 11 章由參考圓得到的 $x = A\cos(\omega t + \phi)$（$\phi = 0$ 的情況），
+而且「$c$ 必須等於 $\omega_0 = \sqrt{\frac{k}{m}}$」自動從方程中跑出來——不用參考圓，也得到了 $\omega = \sqrt{\frac{k}{m}}$。
+
+\textbf{生活類比：}猜測代入法像\textbf{試鑰匙開鎖}：手上有一串鑰匙（各族函數），一條一條插進鎖孔（代入方程），
+轉得動（恆等）就是對的。有經驗的鎖匠一看鎖的形狀就知道先試哪一條——物理學家看見「加速度與位移成正比、方向相反」，就知道先試 $\cos$ 和 $\sin$。
+
+\subsection{線性與疊加：通解}
+
+我們找到了兩個解：$\cos\omega_0 t$ 和 $\sin\omega_0 t$。還有沒有其他的？下面這個性質讓我們一次過找到全部。
+
+\begin{definition}[線性方程與疊加原理]
+如果一條微分方程中，未知函數 $x$ 和它的各階導數都只以「一次方」出現（不出現 $x^2$、$x\dot{x}$、$\sin x$ 等），
+而且沒有不含 $x$ 的項，就叫\kw{線性齊次方程}{linear homogeneous equation}。簡諧振動方程 $\ddot{x} + \omega_0^2 x = 0$ 就是一例。
+線性齊次方程有以下性質，叫\kw{疊加原理}{superposition principle}：
+\begin{center}
+若 $x_1(t)$ 和 $x_2(t)$ 都是解，則對任何常數 $C_1$、$C_2$，$C_1x_1(t) + C_2x_2(t)$ 也是解。
+\end{center}
+\end{definition}
+
+\textbf{證明（一行）：}設 $x = C_1x_1 + C_2x_2$。由「常數倍和加法可以分開求導」，$\ddot{x} = C_1\ddot{x}_1 + C_2\ddot{x}_2$。因為 $x_1$、$x_2$ 都是解，
+$\ddot{x}_1 = -\omega_0^2x_1$、$\ddot{x}_2 = -\omega_0^2x_2$，所以
+\[ \ddot{x} = C_1(-\omega_0^2x_1) + C_2(-\omega_0^2x_2) = -\omega_0^2(C_1x_1 + C_2x_2) = -\omega_0^2 x . \qquad\checkmark \]
+\begin{symlist}
+  C_1,\ C_2 & 任意常數（單位與 $x$ 相同，\si{m}） \\[3pt]
+  x_1,\ x_2 & 兩個已知的解（無單位的函數，例如 $\cos\omega_0 t$、$\sin\omega_0 t$）
+\end{symlist}
+於是 $\cos\omega_0 t$ 和 $\sin\omega_0 t$ 的任何組合都是解：
+\begin{equation}
+  x(t) = C_1\cos\omega_0 t + C_2\sin\omega_0 t .
+  \label{eq:c1-general}
+\end{equation}
+\begin{symlist}
+  x(t) & 振子的位置（\si{m}） \\[3pt]
+  C_1 & $\cos$ 部分的大小（\si{m}）；$t = 0$ 時 $\sin 0 = 0$、$\cos 0 = 1$，所以 $C_1 = x(0)$ \\[3pt]
+  C_2 & $\sin$ 部分的大小（\si{m}）；由 $\dot{x}(0) = \omega_0 C_2$ 得 $C_2 = \frac{v(0)}{\omega_0}$ \\[3pt]
+  \omega_0 & 固有角頻率（\si{\radian\per\second}），由方程決定，不能隨意選
+\end{symlist}
+含有全部可調常數、能描述所有可能運動的解，叫\kw{通解}{general solution}；把常數定為具體數值後得到的某一個解，叫\kw{特解}{particular solution}。
+下一小節會說明式~\eqref{eq:c1-general} 確實是通解：\textbf{所有}的解都是這個形式。
+
+\begin{think}[疊加原理什麼時候失效？]
+疊加原理只對\textbf{線性}方程成立。大角度單擺的方程是 $\ddot{\theta} = -\frac{g}{L}\sin\theta$，其中 $\sin\theta$ 不是一次方。
+若 $\theta_1(t)$ 是解，$2\theta_1(t)$ 代入後左邊是 $2\ddot{\theta}_1 = -\frac{2g}{L}\sin\theta_1$，右邊卻是 $-\frac{g}{L}\sin(2\theta_1)$；
+因為 $\sin 2\theta_1 \neq 2\sin\theta_1$（除非角度很小），$2\theta_1$ \textbf{不是}解。
+這就是大角度時週期會隨振幅改變的數學原因（圖~\ref{fig:c1-large-angle}）：振幅加倍，運動形狀就不再是原來的放大版。
+第 5 章會看到，疊加原理也是波可以互相穿過、互不干擾的原因。
+\end{think}
+
+\subsection{解的唯一性：兩個初始條件決定一切}
+
+通解有\textbf{兩個}常數 $C_1$、$C_2$，由起始位置 $x(0)$ 和起始速度 $v(0)$ 決定。這兩個條件叫\kw{初始條件}{initial conditions}。
+關鍵問題（Q1）是：\textbf{同樣的初始條件，會不會有兩個不同的解？}如果會，那麼除了餘弦之外可能還有別的運動，而我們猜到的答案未必是振子真正的運動。
+
+\paragraph{方法一：逐格推演（電腦就是這樣做的）。}
+冊B 第 11 章的「逐格推演」論證可以直接變成計算。把時間切成很小的一格 $\Delta t$，每格做兩件事：
+\begin{equation}
+  v_{\text{新}} = v_{\text{舊}} + a\,\Delta t = v_{\text{舊}} - \omega_0^2 x_{\text{舊}}\,\Delta t, \qquad
+  x_{\text{新}} = x_{\text{舊}} + v_{\text{新}}\,\Delta t .
+  \label{eq:c1-euler}
+\end{equation}
+\begin{symlist}
+  \Delta t & 每一格的時間（\si{s}），越小越準 \\[3pt]
+  v_{\text{舊}},\ x_{\text{舊}} & 這一格開始時的速度和位置 \\[3pt]
+  -\omega_0^2x_{\text{舊}} & 由方程~\eqref{eq:c1-shm} 算出的加速度：方程在這裡的角色就是「每一格怎樣更新速度」 \\[3pt]
+  v_{\text{新}},\ x_{\text{新}} & 下一格的速度和位置；先更新速度、再用新速度更新位置，叫\kw{歐拉-克羅默法}{Euler--Cromer method}
+\end{symlist}
+每一步都是\textbf{完全確定}的：同樣的 $x$、$v$，下一格一定得到同樣的 $x$、$v$。所以同樣的起點只能推出同一條軌跡。
+下表用 $\omega_0 = \SI{2}{\radian\per\second}$、$x(0) = \SI{1}{m}$、$v(0) = 0$、$\Delta t = \SI{0.1}{s}$ 推演幾格，並和 $x = \cos 2t$ 比較：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+格數 & $t$（s） & 推演的 $x$（m） & 推演的 $v$（\si{\metre\per\second}） & $\cos 2t$ & $-2\sin 2t$ \\
+\midrule
+0 & 0.0 & 1.0000 & 0.0000 & 1.0000 & 0.0000 \\
+1 & 0.1 & 0.9600 & $-0.4000$ & 0.9801 & $-0.3973$ \\
+2 & 0.2 & 0.8816 & $-0.7840$ & 0.9211 & $-0.7788$ \\
+3 & 0.3 & 0.7679 & $-1.1366$ & 0.8253 & $-1.1293$ \\
+5 & 0.5 & 0.4542 & $-1.6932$ & 0.5403 & $-1.6829$ \\
+7 & 0.7 & 0.0686 & $-1.9816$ & 0.1700 & $-1.9709$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+推演值和餘弦有少許差距，那是 $\Delta t$ 不夠小造成的：在 $t = \SI{0.7}{s}$，$\Delta t = \SI{0.1}{s}$ 時誤差約 0.10，
+$\Delta t = \SI{0.01}{s}$ 時約 0.010，$\Delta t = \SI{0.001}{s}$ 時約 0.001——格子每細十倍，誤差就小十倍，趨向\textbf{唯一}的極限：$\cos 2t$（圖~\ref{fig:c1-euler}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=13cm, height=6.4cm,
+  axis lines=middle,
+  xlabel={$t$（s）}, ylabel={$x$（m）},
+  xlabel style={anchor=west}, ylabel style={anchor=south},
+  xmin=0, xmax=6.6, ymin=-1.35, ymax=1.5,
+  xtick={1,2,3,4,5,6}, ytick={-1,-0.5,0.5,1},
+  grid=major, grid style={qmgray!20},
+  legend style={at={(0.5,1.08)}, anchor=south, legend columns=2, font=\small, draw=none, /tikz/every even column/.append style={column sep=1.2em}},
+  clip=false]
+  \addplot[qmblue, very thick, domain=0:6.3, samples=200, smooth] {cos(deg(2*x))};
+  \addlegendentry{準確解 $x = \cos 2t$}
+  \addplot[only marks, mark=*, mark size=1.6pt, qmorange] coordinates {
+   (0.0,1.000) (0.2,0.882) (0.4,0.624) (0.6,0.267) (0.8,-0.132) (1.0,-0.510) (1.2,-0.808) (1.4,-0.977) (1.6,-0.992) (1.8,-0.849) (2.0,-0.572) (2.2,-0.204) (2.4,0.196) (2.6,0.565) (2.8,0.844) (3.0,0.990) (3.2,0.979) (3.4,0.813) (3.6,0.518) (3.8,0.141) (4.0,-0.258) (4.2,-0.616) (4.4,-0.877) (4.6,-0.999) (4.8,-0.963) (5.0,-0.774) (5.2,-0.462) (5.4,-0.078) (5.6,0.319) (5.8,0.666) (6.0,0.907)};
+  \addlegendentry{逐格推演（$\Delta t = \SI{0.1}{s}$，每隔一格畫一點）}
+  \node[qmorange!80!black, font=\small, anchor=north] at (axis cs:1.6,-1.02) {\ding{172} 點略為落後於曲線};
+  \node[qmblue, font=\small, anchor=north] at (axis cs:4.35,-1.02) {\ding{173} 仍然來回振動，振幅不變};
+\end{axis}
+\end{tikzpicture}
+\caption{用式~\eqref{eq:c1-euler} 逐格推演 $\ddot{x} = -4x$（橙點），與準確解 $x = \cos 2t$（藍線）比較。
+\ding{172} $\Delta t = \SI{0.1}{s}$ 時點略為落後，這是格子太粗造成的，$\Delta t$ 越小差距越小；
+\ding{173} 推演出來的運動仍是振幅不變的來回振動：方程本身「知道」要振動，我們不必告訴它答案是餘弦。}
+\label{fig:c1-euler}
+\end{figure}
+
+\paragraph{方法二：用能量證明（選讀）。}
+設 $x_1(t)$ 和 $x_2(t)$ 是兩個解，而且初始條件相同：$x_1(0) = x_2(0)$、$\dot{x}_1(0) = \dot{x}_2(0)$。
+考慮它們的差 $d(t) = x_1(t) - x_2(t)$。由疊加原理（取 $C_1 = 1$、$C_2 = -1$），$d$ 也是解：$\ddot{d} = -\omega_0^2 d$；而且 $d(0) = 0$、$\dot{d}(0) = 0$。
+定義一個「類能量」的量 $W(t) = \frac{1}{2}\dot{d}^2 + \frac{1}{2}\omega_0^2 d^2$，它永遠 $\geq 0$。求它對時間的導數（用\S\ref{sec:c1-well} 例題 1.3 之前介紹過的連鎖律：$d^2$ 對時間的導數是 $2d\,\dot{d}$，詳見\S\ref{sec:c1-energy} 的數學小提醒（七））：
+\[ \dot{W} = \dot{d}\,\ddot{d} + \omega_0^2 d\,\dot{d} = \dot{d}\left(\ddot{d} + \omega_0^2 d\right) = \dot{d} \times 0 = 0 . \]
+\begin{symlist}
+  W & 除以質量後的「能量」（\si{\metre\squared\per\second\squared}）：$\frac{1}{2}\dot{d}^2$ 像動能，$\frac{1}{2}\omega_0^2d^2$ 像位能 \\[3pt]
+  \dot{W} = 0 & $W$ 不隨時間改變
+\end{symlist}
+所以 $W(t) = W(0) = 0$ 對所有 $t$ 成立。兩個平方項相加等於零，每一項都必須是零，所以 $d(t) = 0$，即 $x_1(t) = x_2(t)$。證畢。
+這個證明說的正是物理直覺：「兩個解之差」的能量一開始是零，能量守恆，所以永遠是零。跳過這一段不影響後文。
+
+\begin{keyidea}[解的唯一性：回答 Q1]
+簡諧振動方程 $\ddot{x} = -\omega_0^2 x$ 在給定\textbf{起始位置 $x(0)$ 和起始速度 $v(0)$} 後，只有\textbf{一個}解。
+而通解 $C_1\cos\omega_0 t + C_2\sin\omega_0 t$ 可以配合任何初始條件（取 $C_1 = x(0)$、$C_2 = \frac{v(0)}{\omega_0}$），
+所以它包含了\textbf{所有}可能的運動。答案一定是餘弦（或餘弦與正弦的組合），不可能是別的。
+這也說明了為什麼「猜」是合法的方法：只要猜中的函數滿足方程和初始條件，它就是\textbf{唯一的}答案。
+\end{keyidea}
+
+\subsection{判斷方法：方程辨識法}
+
+學會了解簡諧振動方程，以後遇到任何振子，只要把它的運動方程整理成標準形式，就能直接讀出答案：
+
+\begin{keyidea}[方程辨識法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{寫出運動方程}，把所有含未知函數的項搬到左邊。
+  \item[\ding{173}] \textbf{除以 $\ddot{x}$ 的係數}，整理成 $\ddot{x} + (\text{某常數})\,x = (\text{某常數})$。
+  \item[\ding{174}] \textbf{檢查}：$x$ 前面的常數是\textbf{正}數嗎？是的話它就是 $\omega_0^2$；右邊的常數只是把平衡位置移到 $\frac{\text{右邊}}{\omega_0^2}$。
+  \item[\ding{175}] \textbf{寫答案}：$x = x_{\text{平衡}} + C_1\cos\omega_0 t + C_2\sin\omega_0 t$。
+\end{enumerate}
+若 $x$ 前面的常數是負數（$\ddot{x} - s^2x = 0$），不是振動，而是指數增長或衰減（不穩定平衡）。
+\end{keyidea}
+
+\begin{example}[驗證一個解並讀出初始條件]
+證明 $x(t) = 3\cos 2t + 4\sin 2t$（$x$ 以 cm、$t$ 以 s 計）是 $\ddot{x} = -4x$ 的解，並求 $t = 0$ 時的位置和速度。
+\begin{solution}
+逐項求導（常數倍和加法可以分開算）：
+\begin{gather*}
+  \dot{x} = -6\sin 2t + 8\cos 2t, \\
+  \ddot{x} = -12\cos 2t - 16\sin 2t = -4(3\cos 2t + 4\sin 2t) = -4x . \qquad\checkmark
+\end{gather*}
+\begin{symlist}
+  \dot{x} & 速度（\si{\centi\metre\per\second}）：$3\cos 2t$ 的導數是 $-6\sin 2t$，$4\sin 2t$ 的導數是 $8\cos 2t$ \\[3pt]
+  \ddot{x} & 加速度（\si{\centi\metre\per\second\squared}），恰好是 $-4x$
+\end{symlist}
+所以它是解，$\omega_0 = \SI{2}{\radian\per\second}$。$t = 0$ 時：$x(0) = 3\cos 0 + 4\sin 0 = \SI{3}{cm}$，
+$v(0) = \dot{x}(0) = -6 \times 0 + 8 \times 1 = \SI{8}{\centi\metre\per\second}$。
+檢查：$C_1 = x(0) = 3$ $\checkmark$；$C_2 = \frac{v(0)}{\omega_0} = \frac{8}{2} = 4$ $\checkmark$，與式~\eqref{eq:c1-general} 下的說明一致。
+下一節會看到，這個振動其實就是振幅 \SI{5}{cm} 的單一餘弦（$\sqrt{3^2 + 4^2} = 5$）。
+\end{solution}
+\end{example}
+
+\begin{example}[由方程讀出答案：豎直彈簧]
+一個 \SI{0.50}{kg} 的物體掛在 $k = \SI{72}{\newton\per\metre}$ 的豎直彈簧下。取彈簧自然長度時物體的位置為原點、向下為正，
+運動方程是 $0.50\,\ddot{x} = -72x + 0.50 \times 9.8$。用方程辨識法求平衡位置、$\omega_0$ 和週期。
+\begin{solution}
+\ding{172}\ding{173} 除以 0.50：$\ddot{x} + 144x = 9.8$。
+
+\ding{174} $x$ 前面的常數 144 是正數，所以 $\omega_0^2 = \SI{144}{\per\second\squared}$，$\omega_0 = \SI{12}{\radian\per\second}$。
+右邊的常數把平衡位置移到 $x_{\text{平衡}} = \frac{9.8}{144}\ \si{m} \approx \SI{0.068}{m}$。
+（驗證：令 $x = x_{\text{平衡}} + y$，則 $\ddot{y} + 144y + 144x_{\text{平衡}} = 9.8$，最後兩項抵消，剩下 $\ddot{y} + 144y = 0$。）
+
+\ding{175} $x = 0.068 + C_1\cos 12t + C_2\sin 12t$（\si{m}），週期 $T = \frac{2\pi}{12} \approx \SI{0.524}{s}$。
+\begin{symlist}
+  x_{\text{平衡}} & 彈簧的靜態伸長 $\frac{mg}{k}$，與冊B 第 11 章的 $d$ 相同 \\[3pt]
+  y & 離開新平衡位置的位移；它滿足沒有常數項的簡諧振動方程
+\end{symlist}
+\textbf{意義：}方程中的常數項（這裡是重力）只移動平衡位置，不改變 $\omega_0$——這是冊B 第 11 章「豎直彈簧」結論的方程版本，而且一眼就看得出來。
+\end{solution}
+\end{example}
+
+\begin{example}[有摩擦的滑車：一段一段的簡諧振動]
+一個 \SI{0.50}{kg} 的滑車連在 $k = \SI{50}{\newton\per\metre}$ 的水平彈簧上，與桌面的動摩擦係數 $\mu_{\mathrm{k}} = 0.10$。
+把滑車拉到 $x = \SI{10.0}{cm}$ 靜止放手。求每次掉頭的位置、滑車最終停在哪裡、何時停下。（假設靜摩擦足以令它在最後停住。）
+\begin{solution}
+動摩擦力大小 $\mu_{\mathrm{k}}mg = 0.10 \times 0.50 \times 9.8 = \SI{0.49}{N}$，方向永遠與速度相反。
+\textbf{向左運動時}摩擦力向右，方程是 $m\ddot{x} = -kx + 0.49$；\textbf{向右運動時}是 $m\ddot{x} = -kx - 0.49$。
+用方程辨識法：兩者的 $\omega_0 = \sqrt{\frac{50}{0.50}} = \SI{10}{\radian\per\second}$ 相同，只是平衡位置不同：
+\[ x_{\text{平衡}} = \pm\frac{0.49}{50}\ \si{m} = \pm\SI{0.0098}{m} = \pm\SI{0.98}{cm} \qquad(\text{向左走時取} +，\text{向右走時取} -) . \]
+所以每半個週期（$\frac{\pi}{\omega_0} \approx \SI{0.314}{s}$）是一段以 $\pm\SI{0.98}{cm}$ 為中心的簡諧振動：
+\begin{itemize}
+  \item 第 1 段（向左，中心 $+0.98$）：由 $10.00$ 出發，離中心 9.02，掉頭於 $0.98 - 9.02 = \SI{-8.04}{cm}$。
+  \item 第 2 段（向右，中心 $-0.98$）：離中心 7.06，掉頭於 $-0.98 + 7.06 = \SI{6.08}{cm}$。
+  \item 第 3、4、5 段：同理掉頭於 $\SI{-4.12}{cm}$、$\SI{2.16}{cm}$、$\SI{-0.20}{cm}$。
+\end{itemize}
+在 $x = \SI{-0.20}{cm}$ 處彈簧力只有 $50 \times 0.0020 = \SI{0.10}{N}$，小於摩擦力 \SI{0.49}{N}，滑車停住。
+共經過 5 段，停下時刻 $5 \times 0.314 \approx \SI{1.57}{s}$。
+\begin{symlist}
+  \pm\SI{0.98}{cm} & 摩擦力把平衡位置向「來的方向」移動的距離 $\frac{\mu_{\mathrm{k}}mg}{k}$ \\[3pt]
+  \SI{1.96}{cm} & 每半個週期振幅減少 $2 \times 0.98$：振幅\textbf{按等差}減少
+\end{symlist}
+\textbf{意義：}乾摩擦令振幅每半週期減少固定的量（直線式衰減），而且每段的週期仍然是 $\frac{2\pi}{\omega_0}$。
+第 2 章的黏滯阻力 $-bv$ 則令振幅按\textbf{固定比例}減少（指數式衰減）。兩種衰減的包絡線形狀不同，可以用來分辨阻力的種類。
+（本例的數字已用電腦逐格推演驗證。）
+\end{solution}
+\end{example}
+
+\conceptcard{微分方程與它的解}{differential equation and its solution}
+{未知數是一個函數的方程，例如 $\ddot{x} = -\omega_0^2 x$。它的解是一條完整的 $x$--$t$ 曲線，代入後對每個時刻都令兩邊相等。
+ 簡諧振動方程的通解是 $C_1\cos\omega_0 t + C_2\sin\omega_0 t$，兩個常數由初始位置和初始速度唯一決定。}
+{$x = 5\cos 3t$ 是 $\ddot{x} = -9x$ 的解；$x = 3\cos 2t + 4\sin 2t$ 是 $\ddot{x} = -4x$ 的解，對應 $x(0) = \SI{3}{cm}$、$v(0) = \SI{8}{\centi\metre\per\second}$；
+ 豎直彈簧 $\ddot{x} + 144x = 9.8$ 的解是 $0.068 + C_1\cos 12t + C_2\sin 12t$。}
+{所有工程模擬（橋樑、飛機、電路）都是解微分方程；衛星軌道、天氣預報、傳染病模型、放射性衰變、電容充電，
+ 全部由微分方程描述。本冊的阻尼振動、共振、波動方程都是它的延伸。}
+{\textbf{導航指令}：「每一刻都朝着離你出發點的反方向加速」是一條規則（方程）；告訴你出發地點和起始速度（初始條件），
+ 你的整條路線（解）就完全確定了。規則本身不告訴你路線，你要一步一步把它「走」出來。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「微分方程的解是一個數」]
+\textbf{不是。}解是一個\textbf{函數}，即一整條曲線。$\ddot{x} = -\omega_0^2 x$ 並不是要你求「$x$ 等於多少」，
+而是求「$x$ 怎樣隨時間變」。代入檢查時，要對\textbf{每一個} $t$ 都成立；只在某些時刻成立的函數不是解。
+\end{think}
+
+\begin{think}[常見誤解二：「猜出來的答案不夠嚴格」]
+\textbf{猜測在數學上完全合法。}唯一性保證了：只要一個函數滿足方程和初始條件，它就是\textbf{唯一的}答案，不管它是怎樣找到的。
+這和中學解方程一樣：你用「試數字」找到 $y = 2$ 滿足 $2y + 3 = 7$，這個答案和用移項法得到的一樣正確。
+\end{think}
+
+\begin{think}[常見誤解三：「$\ddot{x} = +\omega^2 x$ 也會振動，只是方向不同」]
+\textbf{不會。}正號表示加速度與位移\textbf{同向}：離開得越遠，被推得越遠。解是 $\ee^{\omega t}$ 和 $\ee^{-\omega t}$ 的組合，
+一般會指數式跑掉（倒立的鉛筆倒下、雙井位能的山頂）。一個正負號的分別，就是「振動」和「崩潰」的分別。
+\end{think}
+
+\begin{physmeaning}[物理意義：決定論與線性]
+\textbf{1. 決定論。}唯一性定理說：知道現在的位置和速度，未來（和過去）就完全確定了。這是牛頓力學的核心精神。
+十九世紀的拉普拉斯甚至設想：若知道宇宙所有粒子的位置和速度，就能算出整個未來。
+（量子力學會修改這個圖像：冊E 中，確定演化的是波函數，而不是粒子的位置。）
+
+\textbf{2. 線性帶來疊加。}因為簡諧振動方程是線性的，兩個解相加仍是解。這個看似簡單的性質是本冊的支柱：
+\S\ref{sec:c1-superpos} 的振動疊加、第 3 章的正則模、第 5 章的駐波與傅立葉分析、第 6 章的干涉，全部建立在疊加原理之上。
+
+\textbf{3. 兩個初始條件，因為方程是二階的。}方程中最高是二階導數（加速度），所以需要知道兩件事（位置和速度）。
+這就是為什麼牛頓力學中「狀態」由位置和速度（或動量）一起描述——\S\ref{sec:c1-energy} 的相空間正是把這兩者畫在一起。
+
+\textbf{接近理想的例子：}無摩擦的彈簧振子、小擺角單擺。\textbf{違背的例子：}大角度單擺（非線性，疊加失效）、有乾摩擦的滑車（方程隨運動方向改變）。
+\end{physmeaning}
+
+\begin{simplebox}
+牛頓定律給我們一條「規則」：加速度等於 $-\omega_0^2$ 乘以位置。這條規則就是一條微分方程，它的答案不是一個數，而是一整條「位置隨時間變化」的曲線。
+找答案的方法很簡單：猜一個函數，代進去看看行不行。$\cos\omega_0 t$ 和 $\sin\omega_0 t$ 都行，它們的任何組合也行。
+只要再知道一開始在哪裡、有多快，答案就唯一確定了——所以簡諧振子的運動\textbf{只可能}是餘弦形狀。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 簡諧振動方程 $\ddot{x} = -\omega_0^2 x$，$\omega_0^2 = \frac{k}{m}$（或 $\frac{k_{\text{eff}}}{m}$）；未知數是函數 $x(t)$。
+  \item 猜測代入法：大膽猜、代進去、看恆等。$\cos\omega_0 t$、$\sin\omega_0 t$ 成功；實指數函數失敗（需要「平方為負的數」）。
+  \item 線性 $\Rightarrow$ 疊加：通解 $x = C_1\cos\omega_0 t + C_2\sin\omega_0 t$，$C_1 = x(0)$，$C_2 = \frac{v(0)}{\omega_0}$。
+  \item 唯一性：兩個初始條件決定唯一的解。方程辨識法：整理成 $\ddot{x} + \omega_0^2 x = \text{常數}$，常數項只移動平衡位置。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{振幅、相位與初始條件}
+\label{sec:c1-phase}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節得到了通解 $x = C_1\cos\omega_0 t + C_2\sin\omega_0 t$，並知道 $C_1$、$C_2$ 由起始位置和速度決定。
+但冊B 第 11 章的寫法是 $x = A\cos(\omega_0 t + \phi)$，用的是振幅 $A$ 和相位常數 $\phi$。兩種寫法是同一件事嗎？
+本節回答 Q3：怎樣在兩者之間互換，怎樣由起點求出 $A$ 和 $\phi$，以及怎樣比較兩個振動的「步調」。
+\end{bridge}
+
+\subsection{兩種寫法其實是同一件事}
+
+\begin{mathnote}[數學小提醒（四）：和角公式（冊A 第 2 章）]
+對任何角度 $\alpha$、$\beta$（弧度）：
+\begin{equation}
+  \cos(\alpha + \beta) = \cos\alpha\cos\beta - \sin\alpha\sin\beta, \qquad
+  \sin(\alpha + \beta) = \sin\alpha\cos\beta + \cos\alpha\sin\beta .
+  \label{eq:c1-addition}
+\end{equation}
+\begin{symlist}
+  \alpha,\ \beta & 任何兩個角度（弧度） \\[3pt]
+  - & $\cos$ 的公式中間是\textbf{減號}，$\sin$ 的是\textbf{加號}；這是最常記錯的地方
+\end{symlist}
+\textbf{用數字檢查：}$\alpha = \frac{\pi}{3}$、$\beta = \frac{\pi}{6}$，則 $\alpha + \beta = \frac{\pi}{2}$，$\cos\frac{\pi}{2} = 0$。
+右邊：$\cos\frac{\pi}{3}\cos\frac{\pi}{6} - \sin\frac{\pi}{3}\sin\frac{\pi}{6} = \frac{1}{2} \cdot \frac{\sqrt{3}}{2} - \frac{\sqrt{3}}{2} \cdot \frac{1}{2} = 0$。$\checkmark$
+（\S\ref{sec:c1-phasor} 會看到，用複數可以不必背這兩條公式，一步推出它們。）
+\end{mathnote}
+
+用和角公式展開冊B 第 11 章的寫法（$\alpha = \omega_0 t$，$\beta = \phi$）：
+\[ A\cos(\omega_0 t + \phi) = A\cos\phi\,\cos\omega_0 t - A\sin\phi\,\sin\omega_0 t . \]
+和 $C_1\cos\omega_0 t + C_2\sin\omega_0 t$ 逐項比較（$\cos\omega_0 t$ 的係數要相等，$\sin\omega_0 t$ 的係數也要相等）：
+\begin{equation}
+  C_1 = A\cos\phi, \qquad C_2 = -A\sin\phi .
+  \label{eq:c1-C-from-A}
+\end{equation}
+\begin{symlist}
+  C_1,\ C_2 & $\cos$、$\sin$ 兩部分的大小（\si{m}） \\[3pt]
+  A & \kw{振幅}{amplitude}：最大位移（\si{m}），永遠取正數 \\[3pt]
+  \phi & \kw{相位常數}{phase constant}（也叫初相位，單位：弧度） \\[3pt]
+  - & $C_2$ 前的負號來自 $\cos(\alpha + \beta)$ 公式中間的減號
+\end{symlist}
+反過來，由 $C_1$、$C_2$ 求 $A$ 和 $\phi$：把式~\eqref{eq:c1-C-from-A} 兩式平方相加，用 $\cos^2\phi + \sin^2\phi = 1$：
+\begin{equation}
+  A = \sqrt{C_1^2 + C_2^2}, \qquad \cos\phi = \frac{C_1}{A}, \qquad \sin\phi = -\frac{C_2}{A} .
+  \label{eq:c1-A-from-C}
+\end{equation}
+\begin{symlist}
+  A & 振幅：$\cos$ 部分與 $\sin$ 部分「按畢氏定理」合成（\si{m}） \\[3pt]
+  \cos\phi,\ \sin\phi & 兩個條件\textbf{一起}決定 $\phi$ 落在哪一個象限
+\end{symlist}
+所以兩種寫法描述的是\textbf{完全相同}的運動，只是用了不同的兩個常數：一種是「$\cos$ 部分和 $\sin$ 部分各多少」（$C_1$、$C_2$），
+另一種是「多大、從哪裡開始」（$A$、$\phi$）。例如上一節的 $3\cos 2t + 4\sin 2t$：$A = \sqrt{9 + 16} = 5$，
+$\cos\phi = \frac{3}{5}$，$\sin\phi = -\frac{4}{5}$，$\phi \approx \SI{-0.927}{rad}$（$-53.1^\circ$），即 $5\cos(2t - 0.927)$。
+
+\begin{think}[小心：不要只用 $\tan\phi$]
+由式~\eqref{eq:c1-A-from-C}，$\tan\phi = \frac{\sin\phi}{\cos\phi} = -\frac{C_2}{C_1}$。很多人只用這條式子和計算機的 $\tan^{-1}$ 求 $\phi$，
+但 $\tan$ 每 $\pi$ 就重複一次：$\tan\phi = 1$ 可以是 $\phi = \frac{\pi}{4}$，也可以是 $\phi = \frac{5\pi}{4}$，而兩者代表\textbf{方向相反}的振動！
+計算機的 $\tan^{-1}$ 只會給出 $-\frac{\pi}{2}$ 到 $\frac{\pi}{2}$ 之間的答案。所以一定要同時檢查 $\cos\phi$ 和 $\sin\phi$ 的正負號，決定象限。
+下面的「參考圓定位法」把這件事變得一目了然。
+\end{think}
+
+\subsection{判斷方法：參考圓定位法}
+
+由初始條件：$C_1 = x_0$、$C_2 = \frac{v_0}{\omega_0}$（\S\ref{sec:c1-ode}）。代入式~\eqref{eq:c1-A-from-C}：
+\begin{equation}
+  A = \sqrt{x_0^2 + \left(\frac{v_0}{\omega_0}\right)^2}, \qquad \cos\phi = \frac{x_0}{A}, \qquad \sin\phi = -\frac{v_0}{\omega_0 A} .
+  \label{eq:c1-A-phi-from-x0v0}
+\end{equation}
+\begin{symlist}
+  x_0 & 起始位置 $x(0)$（\si{m}） \\[3pt]
+  v_0 & 起始速度 $v(0)$（\si{\metre\per\second}） \\[3pt]
+  \frac{v_0}{\omega_0} & 把速度換算成長度（\si{m}）：它是「如果全部動能都變成位能，還能再走多遠」的量度 \\[3pt]
+  A & 振幅（\si{m}）：比 $|x_0|$ 大，因為起始速度還會把振子帶得更遠
+\end{symlist}
+這組公式有一個很好的幾何圖像。冊B 第 11 章的參考圓上，$t = 0$ 時小球在角度 $\phi$ 處，座標是 $(A\cos\phi,\ A\sin\phi)$。
+由式~\eqref{eq:c1-A-phi-from-x0v0}，這個點就是 $\left(x_0,\ -\frac{v_0}{\omega_0}\right)$！於是：
+
+\begin{keyidea}[參考圓定位法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{換算}：把起始速度換成長度 $\frac{v_0}{\omega_0}$。
+  \item[\ding{173}] \textbf{描點}：在平面上畫出點 $P_0 = \left(x_0,\ -\frac{v_0}{\omega_0}\right)$。注意縱座標有\textbf{負號}：向右運動（$v_0 > 0$）的點在橫軸\textbf{下方}。
+  \item[\ding{174}] \textbf{讀數}：$P_0$ 到原點的距離就是振幅 $A$；由正 $x$ 軸\textbf{逆時針}量到 $P_0$ 的角度就是 $\phi$（順時針量則是負角）。
+\end{enumerate}
+為什麼縱座標要加負號？因為參考圓逆時針轉，在\textbf{下}半圓的小球正向\textbf{右}走，它的影子速度是正的。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=7.4cm},
+  lab/.style={align=center, anchor=north, text width=4.6cm}]
+  \foreach \i/\title/\px/\py/\ang/\col in {
+      0/{例一：靜止放手}/1.3/0/0/qmblue,
+      1/{例二：由中間向右推}/0/-1.3/-90/qmorange,
+      2/{例三：左邊、向右跑}/-0.65/-1.1258/-120/qmteal} {
+    \begin{scope}[xshift=\i*5.3cm]
+      \node[panel] at (2.45,0.3) {};
+      \node[font=\small\bfseries] at (2.45,3.8) {\title};
+      \begin{scope}[shift={(2.45,1.45)}]
+        \draw[qmgray!60] (0,0) circle (1.3);
+        \draw[->] (-1.7,0) -- (1.8,0) node[right, font=\scriptsize] {$x$};
+        \draw[->] (0,-1.55) -- (0,1.55) node[right, font=\scriptsize] {$-\frac{v}{\omega_0}$};
+        \draw[\col, thick] (0,0) -- (\px,\py);
+        \fill[\col] (\px,\py) circle (0.09);
+        \ifnum\i=0 \node[\col, anchor=south west, font=\scriptsize] at (\px,\py) {$P_0$}; \fi
+        \ifnum\i=1 \node[\col, anchor=west, font=\scriptsize] at (\px,\py) {\ $P_0$};
+                   \draw[\col, ->] (0.5,0) arc (0:-90:0.5); \node[\col, font=\scriptsize] at (0.62,-0.55) {$\phi$}; \fi
+        \ifnum\i=2 \node[\col, anchor=north east, font=\scriptsize] at (\px,\py) {$P_0$};
+                   \draw[\col, ->] (0.45,0) arc (0:-120:0.45); \node[\col, font=\scriptsize] at (0.55,-0.5) {$\phi$}; \fi
+      \end{scope}
+    \end{scope}}
+  \node[lab] at (2.45,-0.35) {$x_0 = \SI{0.10}{m}$，$v_0 = 0$\\[2pt] $P_0 = (0.10,\ 0)$\\[2pt]
+    $\Rightarrow$ \textcolor{qmblue}{$A = \SI{0.10}{m}$，$\phi = 0$}};
+  \node[lab] at (7.75,-0.35) {$x_0 = 0$，$v_0 = \SI{0.50}{\metre\per\second}$，\\ $\omega_0 = \SI{5}{\radian\per\second}$；$P_0 = (0,\ -0.10)$\\[2pt]
+    $\Rightarrow$ \textcolor{qmorange}{$A = \SI{0.10}{m}$，$\phi = -\frac{\pi}{2}$}};
+  \node[lab] at (13.05,-0.35) {$x_0 = \SI{-0.050}{m}$，$v_0 = \SI{0.866}{\metre\per\second}$，\\ $\omega_0 = \SI{10}{\radian\per\second}$；$P_0 = (-0.050,\ -0.0866)$\\[2pt]
+    $\Rightarrow$ \textcolor{qmteal}{$A = \SI{0.10}{m}$，$\phi = -\frac{2\pi}{3}$}};
+\end{tikzpicture}
+\caption{參考圓定位法的三個例子。每個小圖的橫軸是位置 $x$，縱軸是 $-\frac{v}{\omega_0}$（注意負號）。
+起始點 $P_0$ 到原點的距離是振幅 $A$，由正 $x$ 軸量到 $P_0$ 的角度是相位常數 $\phi$（順時針為負）。}
+\label{fig:c1-phase-locate}
+\end{figure}
+
+\paragraph{例一：拉到 \SI{10}{cm} 靜止放手。}\ding{172} $v_0 = 0$，$\frac{v_0}{\omega_0} = 0$。\ding{173} $P_0 = (0.10,\ 0)$，在正 $x$ 軸上。
+\ding{174} $A = \SI{0.10}{m}$，$\phi = 0$。於是 $x = 0.10\cos\omega_0 t$——冊B 第 11 章最常見的情況。
+
+\paragraph{例二：在平衡位置向右推一下。}$\omega_0 = \SI{5}{\radian\per\second}$，$x_0 = 0$，$v_0 = \SI{0.50}{\metre\per\second}$。
+\ding{172} $\frac{v_0}{\omega_0} = \SI{0.10}{m}$。\ding{173} $P_0 = (0,\ -0.10)$，在負縱軸上。
+\ding{174} $A = \SI{0.10}{m}$；由正 $x$ 軸\textbf{順時針}轉 $90^\circ$ 到達 $P_0$，所以 $\phi = -\frac{\pi}{2}$。
+於是 $x = 0.10\cos\left(5t - \frac{\pi}{2}\right) = 0.10\sin 5t$：由中間出發、先向右，正是正弦曲線。
+振幅 \SI{10}{cm} 由速度決定：$\frac{1}{2}mv_0^2 = \frac{1}{2}kA^2$ 給出 $A = \frac{v_0}{\omega_0}$，與能量守恆一致。
+
+\paragraph{例三：在左邊、正向右跑。}$\omega_0 = \SI{10}{\radian\per\second}$，$x_0 = \SI{-0.050}{m}$，$v_0 = \SI{0.866}{\metre\per\second}$。
+\ding{172} $\frac{v_0}{\omega_0} = \SI{0.0866}{m}$。\ding{173} $P_0 = (-0.050,\ -0.0866)$，在第三象限。
+\ding{174} $A = \sqrt{0.050^2 + 0.0866^2} = \sqrt{0.0025 + 0.0075} = \SI{0.10}{m}$。$\cos\phi = -0.5$、$\sin\phi = -0.866$，
+第三象限中符合的角是 $\phi = -\frac{2\pi}{3}$（$-120^\circ$）。若只用 $\tan\phi = \frac{-0.0866}{-0.050} = 1.732$ 和計算機，會得到 $\frac{\pi}{3}$——
+那是第一象限，代表「在右邊、向左跑」，完全錯了。
+
+\textbf{連回前面的結果：}例二的 $\phi = -\frac{\pi}{2}$ 與冊B 第 11 章概念卡「由 $x = 0$ 向右出發的振子，$\phi = -\frac{\pi}{2}$」一致；
+三個例子的 $A$ 都滿足能量關係 $\frac{1}{2}kA^2 = \frac{1}{2}kx_0^2 + \frac{1}{2}mv_0^2$（兩邊除以 $\frac{1}{2}k$ 就是式~\eqref{eq:c1-A-phi-from-x0v0} 的第一式）。
+
+\textbf{生活類比：}參考圓定位法像\textbf{看鐘面判斷時間}：只看時針在左邊還是右邊（位置）不夠，還要知道它正向上還是向下走（速度），才知道是幾點。
+把「位置」和「速度」畫成平面上的一個點，就像把鐘面上指針的位置讀成一個角度——那個角度就是相位。
+
+\subsection{相位與相位差}
+
+$x = A\cos(\omega_0 t + \phi)$ 中，括號內的整個量
+\begin{equation}
+  \Phi(t) = \omega_0 t + \phi
+  \label{eq:c1-phase}
+\end{equation}
+\begin{symlist}
+  \Phi(t) & \kw{相位}{phase}（弧度）：參考圓上小球此刻的角度；它告訴我們振動「進行到一個週期中的哪一步」 \\[3pt]
+  \omega_0 t & 由 $t = 0$ 起轉過的角度，每秒增加 $\omega_0$ 弧度 \\[3pt]
+  \phi & $t = 0$ 時的相位，即相位常數
+\end{symlist}
+相位每增加 $2\pi$，振動就完成一個週期、回到同一個狀態。所以 $\phi$ 和 $\phi + 2\pi$ 描述同一個振動；習慣上把 $\phi$ 取在 $-\pi$ 到 $\pi$ 之間。
+
+兩個\textbf{頻率相同}的振動 $x_1 = A_1\cos(\omega_0 t + \phi_1)$、$x_2 = A_2\cos(\omega_0 t + \phi_2)$，相位之差
+\begin{equation}
+  \Delta\phi = \Phi_2 - \Phi_1 = \phi_2 - \phi_1
+  \label{eq:c1-dphi}
+\end{equation}
+\begin{symlist}
+  \Delta\phi & \kw{相位差}{phase difference}（弧度）；因為兩者頻率相同，$\omega_0 t$ 互相抵消，相位差不隨時間改變 \\[3pt]
+  \phi_1,\ \phi_2 & 兩個振動各自的相位常數
+\end{symlist}
+是一個常數。它有以下幾種特別情況（圖~\ref{fig:c1-phase-diff}）：
+\begin{itemize}
+  \item $\Delta\phi = 0$：\kw{同相}{in phase}。兩者同時到達最高點、同時經過中間，步調完全一致。
+  \item $\Delta\phi = \pi$：\kw{反相}{antiphase}（也叫 out of phase）。一個在最高點時另一個在最低點。
+  \item $\Delta\phi = \pm\frac{\pi}{2}$：相差四分之一週期，一個在最高點時另一個正經過中間。
+  \item $0 < \Delta\phi < \pi$：振動 2 \kw{超前}{lead}振動 1；$-\pi < \Delta\phi < 0$：振動 2 \kw{落後}{lag}振動 1。
+\end{itemize}
+
+\paragraph{相位差與時間差。}「超前 $\Delta\phi$」的意思是：振動 2 做的每件事（例如到達最高點），都比振動 1 \textbf{早}
+\begin{equation}
+  \Delta t = \frac{\Delta\phi}{\omega_0} = \frac{\Delta\phi}{2\pi}\,T .
+  \label{eq:c1-dt}
+\end{equation}
+\begin{symlist}
+  \Delta t & 兩個振動做同一件事的時間差（\si{s}） \\[3pt]
+  \frac{\Delta\phi}{2\pi} & 相位差佔一整圈的幾分之幾；乘以週期 $T$ 就是時間差
+\end{symlist}
+例如 $\Delta\phi = \frac{\pi}{2}$ 就是早了 $\frac{T}{4}$。因為 $\cos\left(\omega_0 t + \frac{\pi}{2}\right) = \cos\left(\omega_0\left(t + \frac{T}{4}\right)\right)$：
+振動 2 在時刻 $t$ 的狀態，是振動 1 在\textbf{稍後}時刻 $t + \frac{T}{4}$ 才會到達的狀態。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=13.5cm, height=6.6cm,
+  axis lines=middle,
+  xlabel={$t$}, ylabel={$x$},
+  xlabel style={anchor=west}, ylabel style={anchor=south},
+  xmin=-0.05, xmax=1.62, ymin=-1.5, ymax=1.75,
+  xtick={0.25,0.5,0.75,1,1.25,1.5},
+  xticklabels={$\frac{T}{4}$,$\frac{T}{2}$,$\frac{3T}{4}$,$T$,$\frac{5T}{4}$,$\frac{3T}{2}$},
+  ytick={-1,1}, yticklabels={$-A$,$A$},
+  xticklabel style={font=\scriptsize, yshift=-2pt, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt}, axis on top,
+  grid=major, grid style={qmgray!20},
+  legend style={at={(0.5,1.13)}, anchor=south, font=\scriptsize, draw=none, legend columns=3},
+  clip=false]
+  \addplot[qmblue, very thick, domain=0:1.55, samples=200, smooth] {cos(deg(2*pi*x))};
+  \addlegendentry{$x_1 = A\cos\omega_0 t$}
+  \addplot[qmorange, very thick, domain=0:1.55, samples=200, smooth] {cos(deg(2*pi*x) + 90)};
+  \addlegendentry{$x_2 = A\cos\left(\omega_0 t + \frac{\pi}{2}\right)$（超前）}
+  \addplot[qmgreen, thick, dashed, domain=0:1.55, samples=200, smooth] {cos(deg(2*pi*x) + 180)};
+  \addlegendentry{$x_3 = A\cos(\omega_0 t + \pi)$（反相）}
+  % peaks
+  \fill[qmorange] (axis cs:0.75,1) circle (1.8pt);
+  \fill[qmblue] (axis cs:1,1) circle (1.8pt);
+  \draw[<->, >=Stealth, qmred, thick] (axis cs:0.75,1.3) -- (axis cs:1,1.3);
+  \node[qmred, anchor=south, font=\small] at (axis cs:0.875,1.33) {\ding{172} $\Delta t = \frac{T}{4}$};
+  \fill[qmgreen] (axis cs:0.5,1) circle (1.8pt);
+  \node[qmgreen!60!black, anchor=south, font=\small] at (axis cs:0.5,1.08) {\ding{173}};
+  \fill[qmgreen] (axis cs:1,-1) circle (1.8pt);
+  \node[qmgreen!60!black, anchor=north, font=\small] at (axis cs:1,-1.08) {\ding{174}};
+\end{axis}
+\end{tikzpicture}
+\caption{相位差。\ding{172} 橙色曲線的波峰（$t = \frac{3T}{4}$）比藍色曲線的波峰（$t = T$）早 $\frac{T}{4}$，所以橙色\textbf{超前} $\frac{\pi}{2}$；
+\ding{173}\ding{174} 綠色虛線與藍色反相：\ding{173} 在 $\frac{T}{2}$ 綠色在最高點時，藍色在最低點；\ding{174} 在 $T$ 藍色在最高點時，綠色在最低點。}
+\label{fig:c1-phase-diff}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c1-phase-diff}：
+\begin{itemize}
+  \item \ding{172} 找同一件事（例如波峰）在兩條曲線上的時刻。\textbf{先}發生的那條超前。橙色在 $\frac{3T}{4}$ 到達波峰，藍色要等到 $T$，所以橙色超前 $\frac{T}{4}$，即 $\frac{\pi}{2}$。
+        在公式中「超前」表現為相位常數\textbf{較大}（$+\frac{\pi}{2}$），曲線在圖上\textbf{向左}移了。
+  \item \ding{173}\ding{174} 綠色與藍色永遠方向相反。反相的兩個振動加在一起（如果振幅相同）會完全抵消——這是降噪耳機的原理（\S\ref{sec:c1-superpos}）。
+  \item 注意：「超前 $\frac{\pi}{2}$」和「落後 $\frac{3\pi}{2}$」是同一件事（相差 $2\pi$）。所以通常把相位差取在 $-\pi$ 到 $\pi$ 之間，較小的那個說法才有意義。
+\end{itemize}
+
+\subsection{位移、速度、加速度的相位關係}
+
+對 $x = A\cos(\omega_0 t + \phi)$ 求導數：
+\begin{align}
+  v &= \dot{x} = -A\omega_0\sin(\omega_0 t + \phi) = A\omega_0\cos\left(\omega_0 t + \phi + \frac{\pi}{2}\right), \label{eq:c1-v-phase}\\
+  a &= \ddot{x} = -A\omega_0^2\cos(\omega_0 t + \phi) = A\omega_0^2\cos(\omega_0 t + \phi + \pi) . \label{eq:c1-a-phase}
+\end{align}
+\begin{symlist}
+  \frac{\pi}{2} & 用了 $-\sin\theta = \cos\left(\theta + \frac{\pi}{2}\right)$；由和角公式驗證：$\cos\left(\theta + \frac{\pi}{2}\right) = \cos\theta \cdot 0 - \sin\theta \cdot 1$ \\[3pt]
+  \pi & 用了 $-\cos\theta = \cos(\theta + \pi)$（同理可驗證） \\[3pt]
+  A\omega_0,\ A\omega_0^2 & 速度和加速度的「振幅」（最大值），與冊B 第 11 章的 $v_{\max}$、$a_{\max}$ 相同
+\end{symlist}
+所以：\textbf{速度比位移超前 $\frac{\pi}{2}$，加速度比位移超前 $\pi$（即與位移反相）。}
+物理上很好理解：振子經過中間時最快（速度的「高峰」），然後才到達最遠處（位移的高峰），速度的高峰\textbf{早}四分之一週期出現；
+加速度永遠與位移方向相反（回復），所以反相。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=13.5cm, height=6.4cm,
+  axis lines=middle,
+  xlabel={$t$}, ylabel={},
+  xlabel style={anchor=west},
+  xmin=-0.05, xmax=1.3, ymin=-1.45, ymax=1.7,
+  xtick={0.25,0.5,0.75,1}, xticklabels={$\frac{T}{4}$,$\frac{T}{2}$,$\frac{3T}{4}$,$T$},
+  ytick=\empty,
+  xticklabel style={font=\scriptsize, yshift=-2pt, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt}, axis on top,
+  grid=major, grid style={qmgray!20},
+  legend style={at={(0.5,1.02)}, anchor=south, legend columns=3, font=\small, draw=none},
+  clip=false]
+  \addplot[qmblue, very thick, domain=0:1.25, samples=150, smooth] {cos(deg(2*pi*x))};
+  \addlegendentry{位移 $\frac{x}{A}$}
+  \addplot[qmorange, very thick, domain=0:1.25, samples=150, smooth] {-sin(deg(2*pi*x))};
+  \addlegendentry{速度 $\frac{v}{A\omega_0}$}
+  \addplot[qmpurple, very thick, dashed, domain=0:1.25, samples=150, smooth] {-cos(deg(2*pi*x))};
+  \addlegendentry{加速度 $\frac{a}{A\omega_0^2}$}
+  \fill[qmorange] (axis cs:0.75,1) circle (1.8pt);
+  \node[qmorange!80!black, anchor=south, font=\small] at (axis cs:0.75,1.04) {\ding{172}};
+  \fill[qmblue] (axis cs:1,1) circle (1.8pt);
+  \node[qmblue, anchor=south, font=\small] at (axis cs:1,1.04) {\ding{173}};
+  \fill[qmpurple] (axis cs:0.5,1) circle (1.8pt);
+  \node[qmpurple, anchor=south, font=\small] at (axis cs:0.5,1.04) {\ding{174}};
+\end{axis}
+\end{tikzpicture}
+\caption{位移、速度、加速度（各自除以最大值）。\ding{174} 加速度在 $\frac{T}{2}$ 到達高峰，
+\ding{172} 速度在 $\frac{3T}{4}$ 到達高峰，\ding{173} 位移在 $T$ 才到達高峰。每一個都比下一個超前 $\frac{T}{4}$（$\frac{\pi}{2}$）：
+加速度帶動速度，速度帶動位移。}
+\label{fig:c1-xva}
+\end{figure}
+
+\begin{example}[由初始條件寫出運動]
+一個振子的 $\omega_0 = \SI{20}{\radian\per\second}$，在 $t = 0$ 時位於 $x_0 = \SI{3.0}{cm}$，速度 $v_0 = \SI{-0.80}{\metre\per\second}$（向左）。
+(a) 寫出 $x(t)$ 的兩種形式；(b) 何時第一次經過平衡位置？(c) 何時第一次到達最左端？
+\begin{solution}
+\textbf{(a)} 單位先統一成米：$x_0 = \SI{0.030}{m}$，$\frac{v_0}{\omega_0} = \frac{-0.80}{20} = \SI{-0.040}{m}$。
+第一種形式：$C_1 = 0.030$，$C_2 = -0.040$，$x = 0.030\cos 20t - 0.040\sin 20t$（\si{m}）。
+
+第二種形式（參考圓定位法）：$P_0 = (0.030,\ +0.040)$，在第一象限。$A = \sqrt{0.030^2 + 0.040^2} = \SI{0.050}{m}$；
+$\cos\phi = \frac{0.030}{0.050} = 0.6$，$\sin\phi = \frac{0.040}{0.050} = 0.8$，$\phi \approx \SI{0.927}{rad}$（$53.1^\circ$）。所以
+\[ x = 0.050\cos(20t + 0.927)\ \ \si{m} . \]
+\begin{symlist}
+  P_0 & 縱座標 $-\frac{v_0}{\omega_0} = +0.040$：向左運動的點在橫軸\textbf{上方} \\[3pt]
+  \phi & 正角：由正 $x$ 軸逆時針轉 $53.1^\circ$
+\end{symlist}
+檢查：$x(0) = 0.050 \times 0.6 = \SI{0.030}{m}$ $\checkmark$；$v(0) = -0.050 \times 20 \times \sin 0.927 = -1.0 \times 0.8 = \SI{-0.80}{\metre\per\second}$ $\checkmark$。
+
+\textbf{(b)} 經過平衡位置時 $\cos\Phi = 0$。相位由 0.927 開始增加，第一個令 $\cos\Phi = 0$ 的相位是 $\frac{\pi}{2} \approx 1.571$：
+$20t + 0.927 = 1.571$，$t = \frac{0.644}{20} \approx \SI{0.032}{s}$。
+
+\textbf{(c)} 最左端 $x = -A$ 時 $\Phi = \pi$：$20t = 3.1416 - 0.927$，$t \approx \SI{0.111}{s}$。
+
+\textbf{意義：}振子一開始已經向左跑，所以很快（\SI{0.032}{s}）就經過中間，然後在 \SI{0.111}{s} 到達最左端。
+振幅 \SI{5.0}{cm} 比起始位置 \SI{3.0}{cm} 大：起始速度帶來的動能令它能走得更遠。
+\end{solution}
+\end{example}
+
+\begin{example}[兩個單擺的相位差]
+兩個相同的單擺，週期都是 \SI{2.0}{s}，都拉到同一角度 $\theta_{\max}$ 靜止放手；擺 A 在 $t = 0$ 放手，擺 B 在 $t = \SI{0.25}{s}$ 才放手。
+(a) 兩者的相位差是多少？誰超前？(b) 在 $t = \SI{1.0}{s}$ 時，兩擺的角度各是多少？
+\begin{solution}
+$\omega_0 = \frac{2\pi}{2.0} = \pi\ \si{\radian\per\second}$。擺 A：$\theta_A = \theta_{\max}\cos\pi t$。
+擺 B 的運動與 A 完全一樣，只是晚了 \SI{0.25}{s}：$\theta_B = \theta_{\max}\cos\pi(t - 0.25) = \theta_{\max}\cos\left(\pi t - \frac{\pi}{4}\right)$。
+
+\textbf{(a)} $\Delta\phi = \phi_B - \phi_A = -\frac{\pi}{4}$，擺 B \textbf{落後} $\frac{\pi}{4}$（$45^\circ$）。
+驗證：由式~\eqref{eq:c1-dt}，時間差 $\frac{\pi}{4} \div \pi = \SI{0.25}{s}$，正是晚放手的時間。$\checkmark$
+
+\textbf{(b)} $\theta_A = \theta_{\max}\cos\pi = -\theta_{\max}$（剛好擺到另一邊的最高點）；
+$\theta_B = \theta_{\max}\cos\frac{3\pi}{4} \approx -0.707\,\theta_{\max}$（還在途中，未到另一邊的最高點）。
+\begin{symlist}
+  \theta_{\max} & 最大擺角（小角度，弧度） \\[3pt]
+  -\frac{\pi}{4} & 負號表示落後：$\phi_B < \phi_A$
+\end{symlist}
+\textbf{意義：}「晚放手」＝「落後」＝「相位常數較小」＝「曲線在圖上向右移」。四種說法是同一件事。
+\end{solution}
+\end{example}
+
+\begin{example}[由圖讀出相位常數]
+一個振子的 $x$--$t$ 圖在 $t = 0$ 時位於 $x = -\frac{A}{2}$，並且正在\textbf{向上}（$x$ 增加）。求 $\phi$，並求它第一次到達 $x = +A$ 的時刻（以週期 $T$ 表示）。
+\begin{solution}
+\ding{172} $x_0 = -\frac{A}{2}$：$\cos\phi = -\frac{1}{2}$，所以 $\phi = \pm\frac{2\pi}{3}$。
+\ding{173} $x$ 增加表示 $v_0 > 0$，所以 $\sin\phi = -\frac{v_0}{\omega_0 A} < 0$，$\phi$ 在下半平面：$\phi = -\frac{2\pi}{3}$。
+（這正是圖~\ref{fig:c1-phase-locate} 例三的情況。）
+
+到達 $x = +A$ 時 $\Phi = 0$（或 $2\pi$ 的倍數）。相位由 $-\frac{2\pi}{3}$ 開始增加，第一次到達 0 需要增加 $\frac{2\pi}{3}$，
+即 $\frac{2\pi}{3} \div 2\pi = \frac{1}{3}$ 個週期：$t = \frac{T}{3}$。
+
+\textbf{檢查：}由 $-\frac{A}{2}$ 向右走到 $+A$：先由 $-\frac{A}{2}$ 走到 0（相位由 $-\frac{2\pi}{3}$ 到 $-\frac{\pi}{2}$，用了 $\frac{T}{12}$），再由 0 走到 $A$（$\frac{T}{4}$）。
+$\frac{T}{12} + \frac{T}{4} = \frac{T}{3}$。$\checkmark$
+\end{solution}
+\end{example}
+
+\conceptcard{相位與相位差}{phase and phase difference}
+{相位 $\Phi = \omega_0 t + \phi$ 是參考圓上小球此刻的角度，表示振動進行到週期中的哪一步。
+ 兩個同頻率振動的相位差 $\Delta\phi = \phi_2 - \phi_1$ 不隨時間改變；$\Delta\phi > 0$ 表示振動 2 超前，時間差 $\frac{\Delta\phi}{\omega_0}$。}
+{速度比位移超前 $\frac{\pi}{2}$，加速度與位移反相；晚 \SI{0.25}{s} 放手的 \SI{2.0}{s} 擺落後 $\frac{\pi}{4}$；
+ 交流電網的三相電各差 $\frac{2\pi}{3}$；立體聲的兩個喇叭若接反了線，發出的聲音反相。}
+{降噪耳機產生與噪音反相的聲波；雷達與超聲波由回波的相位差量度距離；電力公司監察各發電機的相位，確保同步；
+ 第 6 章的干涉完全由相位差決定。}
+{\textbf{兩隊跑同一條環形跑道、速度相同的跑手}：兩人之間的距離（沿跑道的角度差）永遠不變，那就是相位差；
+ 前面那位「超前」。同相是並肩跑，反相是剛好在跑道兩端。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「振幅就是起始位置」]
+\textbf{只有靜止放手時才對。}若起始時有速度，振幅 $A = \sqrt{x_0^2 + \left(\frac{v_0}{\omega_0}\right)^2}$ 比 $|x_0|$ 大。
+例如由平衡位置推出（例二），$x_0 = 0$，但振幅是 $\frac{v_0}{\omega_0}$，一點也不是零。
+\end{think}
+
+\begin{think}[常見誤解二：「相位常數是負數，表示振動倒退」]
+\textbf{不是。}相位永遠隨時間\textbf{增加}（$\omega_0 t$ 越來越大）。$\phi < 0$ 只表示 $t = 0$ 那一刻，振動比「在 $+A$ 靜止」這個參考狀態落後了一點，
+例如由中間向右出發（$\phi = -\frac{\pi}{2}$）還要等四分之一週期才到達 $+A$。
+\end{think}
+
+\begin{think}[常見誤解三：「$\phi = \tan^{-1}\left(-\frac{C_2}{C_1}\right)$，按計算機就行」]
+\textbf{會錯一半的情況。}$\tan$ 每 $\pi$ 重複，計算機只給出第一或第四象限的角。當 $C_1 < 0$（起始位置在左邊）時，正確的 $\phi$ 要加或減 $\pi$。
+永遠用參考圓定位法畫一畫點 $P_0$，確認象限。
+\end{think}
+
+\begin{physmeaning}[物理意義：兩個常數，兩種看法]
+\textbf{1. 「起點」有兩個自由度。}二階方程需要兩個初始條件，所以解有兩個常數。$(C_1, C_2)$ 與 $(A, \phi)$ 是同一個平面上點的
+「直角座標」和「極座標」：前者說「向右多少、向上多少」，後者說「多遠、什麼方向」。下一節會看到，這個平面就是\textbf{複數平面}。
+
+\textbf{2. 相位是比較振動的語言。}絕對相位（$\phi$ 本身）取決於我們何時按下計時器，沒有物理意義；
+\textbf{相位差}才是物理的：它決定兩個振動加起來是增強還是抵消，決定能量怎樣在兩者之間轉移（第 2 章受迫振動的功率、第 3 章耦合振子）。
+
+\textbf{科技應用：}鎖相迴路（手機、電腦時鐘把自己的振盪器鎖定在參考訊號的相位上）；GPS 接收器比較衛星訊號的相位；
+相控陣天線（5G 基地台、雷達）調整各天線的相位差來控制發射方向。
+\end{physmeaning}
+
+\begin{simplebox}
+同一個振動可以寫成「$\cos$ 部分加 $\sin$ 部分」，也可以寫成「振幅 $A$、起始角度 $\phi$ 的一個 $\cos$」。
+由一開始的位置和速度求 $A$ 和 $\phi$ 最容易的方法，是把點 $\left(x_0,\ -\frac{v_0}{\omega_0}\right)$ 畫出來：它離原點多遠就是振幅，在什麼角度就是 $\phi$。
+兩個同樣快的振動，相位差告訴你誰走在前面、早多少。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item $A\cos(\omega_0 t + \phi) = C_1\cos\omega_0 t + C_2\sin\omega_0 t$，$C_1 = A\cos\phi$，$C_2 = -A\sin\phi$。
+  \item 由初始條件：$A = \sqrt{x_0^2 + \left(\frac{v_0}{\omega_0}\right)^2}$；$\phi$ 是點 $\left(x_0,\ -\frac{v_0}{\omega_0}\right)$ 的角度（參考圓定位法）。
+  \item 相位差 $\Delta\phi$ 不隨時間變；超前 $\Delta\phi$ 即早 $\frac{\Delta\phi}{\omega_0}$；同相、反相、相差 $\frac{\pi}{2}$。
+  \item 速度超前位移 $\frac{\pi}{2}$，加速度與位移反相。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{相量與複數表示}
+\label{sec:c1-phasor}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節看到，$(C_1, C_2)$ 與 $(A, \phi)$ 是同一個平面上的點的兩種座標；\S\ref{sec:c1-ode} 的猜測代入法中，指數函數 $\ee^{st}$ 只差「平方等於負數」就能成功。
+這兩條線索指向同一個工具：\textbf{複數}。本節回答 Q4：把冊B 第 11 章的參考圓升級為複數平面上旋轉的\textbf{相量}，
+讓「對時間微分」變成「乘以 $\ii\omega$」，把微分方程變成代數方程。這是第 2 章以後處理阻尼、共振和波動的主要工具。
+\end{bridge}
+
+\subsection{複數：從零開始}
+
+\begin{mathnote}[數學小提醒（五）：複數與複數平面（冊A 第 11 章）]
+\textbf{1. 虛數單位。}沒有實數的平方是負數。數學家「發明」了一個新的數 $\ii$，規定
+\[ \ii^2 = -1 . \]
+它叫\kw{虛數單位}{imaginary unit}（工程書常寫作 $j$）。形如 $z = a + b\,\ii$（$a$、$b$ 是實數）的數叫\kw{複數}{complex number}；
+$a$ 叫\kw{實部}{real part}，記作 $\mathrm{Re}\,z$；$b$ 叫\kw{虛部}{imaginary part}，記作 $\mathrm{Im}\,z$。例如 $z = 3 - 4\ii$：$\mathrm{Re}\,z = 3$，$\mathrm{Im}\,z = -4$。
+
+\textbf{2. 複數平面。}把 $a + b\,\ii$ 畫成平面上的點 $(a, b)$：橫軸是實部，縱軸是虛部。這個平面叫\kw{複數平面}{complex plane}。
+每個複數就是一支由原點出發的箭頭。
+
+\textbf{3. 加法}就是箭頭相加（冊A 第 3 章的向量加法）：$(1 + 2\ii) + (3 - \ii) = 4 + \ii$。
+
+\textbf{4. 乘法}按普通代數展開，遇到 $\ii^2$ 就換成 $-1$：
+\[ (1 + 2\ii)(3 - \ii) = 3 - \ii + 6\ii - 2\ii^2 = 3 + 5\ii + 2 = 5 + 5\ii . \]
+
+\textbf{5. 乘以 $\ii$ ＝ 逆時針轉 $90^\circ$。}$\ii(a + b\,\ii) = a\,\ii + b\,\ii^2 = -b + a\,\ii$：點 $(a, b)$ 變成 $(-b, a)$，正是逆時針轉了 $90^\circ$。
+例如 $3 + 2\ii \to -2 + 3\ii \to -3 - 2\ii \to 2 - 3\ii \to 3 + 2\ii$：乘四次 $\ii$ 轉一整圈回到原處。乘兩次（$\ii^2 = -1$）是轉 $180^\circ$，即變號。
+\textbf{「$\ii^2 = -1$」的幾何意思就是「轉兩次 $90^\circ$ 等於掉頭」。}
+
+\textbf{6. 模與輻角。}箭頭的長度叫\kw{模}{modulus}，$|z| = \sqrt{a^2 + b^2}$；箭頭與正實軸的夾角叫\kw{輻角}{argument}，$\arg z$。
+於是 $a = |z|\cos\theta$、$b = |z|\sin\theta$，即
+\[ z = |z|\,(\cos\theta + \ii\sin\theta), \qquad \theta = \arg z . \]
+\textbf{7. 共軛。}$z = a + b\,\ii$ 的\kw{共軛複數}{complex conjugate}是 $z^* = a - b\,\ii$（對實軸作鏡像）。$z\,z^* = a^2 + b^2 = |z|^2$，永遠是非負實數。
+\end{mathnote}
+
+\subsection{歐拉公式：旋轉的箭頭}
+
+\begin{mathnote}[數學小提醒（六）：歐拉公式（冊A 第 11 章）]
+複數中最重要的一條公式是\kw{歐拉公式}{Euler's formula}：
+\begin{equation}
+  \ee^{\ii\theta} = \cos\theta + \ii\sin\theta .
+  \label{eq:c1-euler-formula}
+\end{equation}
+\begin{symlist}
+  \ee & 自然常數 $2.71828\ldots$（冊A 第 2 章） \\[3pt]
+  \theta & 任何實數（弧度） \\[3pt]
+  \ee^{\ii\theta} & 模為 1、輻角為 $\theta$ 的複數：單位圓上角度為 $\theta$ 的點
+\end{symlist}
+為什麼可以把「$\ee$ 的虛數次方」定義成這樣？有三個互相呼應的理由：
+\begin{itemize}
+  \item \textbf{斜率性質相同。}實指數函數的特點是「$\ee^{a\theta}$ 的導數是 $a\,\ee^{a\theta}$」。檢查右邊：
+        $\dv{}{\theta}(\cos\theta + \ii\sin\theta) = -\sin\theta + \ii\cos\theta = \ii(\cos\theta + \ii\sin\theta)$（因為 $\ii \cdot \ii\sin\theta = -\sin\theta$）。
+        導數等於「$\ii$ 乘以自己」，正是 $a = \ii$ 的指數函數應有的性質。
+  \item \textbf{乘法性質相同。}實指數有 $\ee^{\alpha}\ee^{\beta} = \ee^{\alpha + \beta}$。右邊的兩個單位複數相乘，模仍是 1，輻角 $\alpha$ 與 $\beta$ \textbf{相加}（見下面）。
+  \item \textbf{泰勒展開相同（選讀）。}把 $\ee^x = 1 + x + \frac{x^2}{2} + \frac{x^3}{6} + \cdots$ 中的 $x$ 換成 $\ii\theta$，
+        實數項正好組成 $\cos\theta = 1 - \frac{\theta^2}{2} + \cdots$，虛數項組成 $\sin\theta = \theta - \frac{\theta^3}{6} + \cdots$（冊A 第 6、11 章）。
+\end{itemize}
+\textbf{輻角相加 $=$ 和角公式。}把 $\ee^{\ii\alpha}\ee^{\ii\beta} = \ee^{\ii(\alpha + \beta)}$ 兩邊展開：
+\begin{align*}
+&(\cos\alpha + \ii\sin\alpha)(\cos\beta + \ii\sin\beta) \\
+&\quad= \cos\alpha\cos\beta + \ii^2\sin\alpha\sin\beta + \ii(\sin\alpha\cos\beta + \cos\alpha\sin\beta) \\
+&\quad= (\cos\alpha\cos\beta - \sin\alpha\sin\beta) + \ii(\sin\alpha\cos\beta + \cos\alpha\sin\beta) .
+\end{align*}
+右邊必須等於 $\cos(\alpha + \beta) + \ii\sin(\alpha + \beta)$：實部相等就是 $\cos$ 的和角公式，虛部相等就是 $\sin$ 的和角公式（式~\eqref{eq:c1-addition}）。
+\textbf{兩條要背的公式，濃縮成一條不用背的 $\ee^{\ii\alpha}\ee^{\ii\beta} = \ee^{\ii(\alpha + \beta)}$。}
+
+幾個特別值：$\ee^{\ii 0} = 1$，$\ee^{\ii\frac{\pi}{2}} = \ii$，$\ee^{\ii\pi} = -1$，$\ee^{\ii 2\pi} = 1$。
+所以任何複數都可以寫成\textbf{極式} $z = |z|\,\ee^{\ii\theta}$；乘以 $\ii = \ee^{\ii\frac{\pi}{2}}$ 就是輻角加 $\frac{\pi}{2}$，與第 5 點一致。
+\end{mathnote}
+
+現在讓輻角隨時間均勻增加：$\theta = \omega_0 t + \phi$。複數
+\begin{equation}
+  z(t) = A\,\ee^{\ii(\omega_0 t + \phi)} = A\cos(\omega_0 t + \phi) + \ii\,A\sin(\omega_0 t + \phi)
+  \label{eq:c1-rotating}
+\end{equation}
+\begin{symlist}
+  z(t) & 複數平面上的一點（單位與 $A$ 相同，\si{m}） \\[3pt]
+  A & 模：箭頭長度，即參考圓的半徑（\si{m}） \\[3pt]
+  \omega_0 t + \phi & 輻角：箭頭的方向，每秒增加 $\omega_0$ 弧度（\si{\radian\per\second}） \\[3pt]
+  \mathrm{Re}\,z & $A\cos(\omega_0 t + \phi)$：箭頭尖端在實軸上的影子——正是振子的位置！
+\end{symlist}
+是一支長度 $A$、以角速度 $\omega_0$ 逆時針旋轉的箭頭。它的尖端走的就是冊B 第 11 章的\textbf{參考圓}，
+而它的實部就是參考圓在橫軸上的\textbf{影子}。這支旋轉的箭頭叫\kw{相量}{phasor}（圖~\ref{fig:c1-phasor}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \def\R{1.9}
+  \def\ph{50}
+  % complex plane
+  \draw[qmgray!60, thick] (0,0) circle (\R);
+  \draw[->, thick] (-2.6,0) -- (2.8,0) node[right] {$\mathrm{Re}$};
+  \draw[->, thick] (0,-2.4) -- (0,2.6) node[above] {$\mathrm{Im}$};
+  \coordinate (P) at ({\R*cos(\ph)},{\R*sin(\ph)});
+  \draw[->, qmblue, very thick] (0,0) -- (P);
+  \node[qmblue, anchor=south west, xshift=3pt] at (P) {\ding{172} $\tilde{x} = A\,\ee^{\ii(\omega_0 t + \phi)}$};
+  \draw[qmorange, thick, ->] (0.7,0) arc (0:\ph:0.7);
+  \node[qmorange, font=\scriptsize, anchor=north] at (0.45,-0.08) {$\omega_0 t + \phi$};
+  \draw[->, qmteal, thick] (1.45,1.75) arc (50:80:2.3);
+  \node[qmteal, font=\scriptsize, anchor=east] at (-0.15,2.2) {逆時針轉，角速度 $\omega_0$};
+  \draw[dashed, qmgray] (P) -- ({\R*cos(\ph)},0);
+  \fill[qmred] ({\R*cos(\ph)},0) circle (0.08);
+  \node[qmred, anchor=north west, font=\scriptsize] at ({\R*cos(\ph)},-0.05) {\ding{173} 實部 $= x$};
+  % time axis downward
+  \draw[->, thick] (-2.6,-3.0) -- (2.8,-3.0) node[right] {$x$};
+  \draw[->, thick] (0,-3.0) -- (0,-9.2) node[below] {$t$（向下增加）};
+  \draw[qmred, very thick, domain=0:6.0, samples=120, smooth, variable=\t]
+    plot ({\R*cos(\ph+60*\t)}, {-3.0-\t});
+  \draw[dashed, qmgray] ({\R*cos(\ph)},-0.1) -- ({\R*cos(\ph)},-3.0);
+  \fill[qmred] ({\R*cos(\ph)},-3.0) circle (0.07);
+  \node[qmred, anchor=west, font=\small, align=left] at (2.3,-5.6) {\ding{174} 實部隨時間的變化：\\$x = A\cos(\omega_0 t + \phi)$};
+  \draw[<->, qmgray] (-\R,-9.0) -- (\R,-9.0);
+  \node[qmgray, font=\scriptsize, anchor=north] at (-1.65,-9.05) {$2A$};
+\end{tikzpicture}
+\caption{相量：參考圓的升級版。\ding{172} 複數 $\tilde{x}$ 是一支長度 $A$、在複數平面上逆時針旋轉的箭頭；
+\ding{173} 它的實部（箭頭尖端在實軸上的影子）就是振子的位置；
+\ding{174} 把實部隨時間的變化向下畫出來（時間軸向下），得到餘弦曲線。}
+\label{fig:c1-phasor}
+\end{figure}
+
+\subsection{複振幅：一個複數裝下振幅和相位}
+
+把式~\eqref{eq:c1-rotating} 拆成兩個因子（用 $\ee^{\alpha + \beta} = \ee^{\alpha}\ee^{\beta}$）：
+\begin{equation}
+  \tilde{x}(t) = \tilde{A}\,\ee^{\ii\omega_0 t}, \qquad \tilde{A} = A\,\ee^{\ii\phi}, \qquad x(t) = \mathrm{Re}\,\tilde{x}(t) .
+  \label{eq:c1-complex-rep}
+\end{equation}
+\begin{symlist}
+  \tilde{x}(t) & 複數位移（\si{m}）；上面的波浪號 $\sim$ 提醒我們「這是複數」 \\[3pt]
+  \tilde{A} & \kw{複振幅}{complex amplitude}（\si{m}）：一個不隨時間改變的複數。它的模是振幅，$|\tilde{A}| = A$；它的輻角是相位常數，$\arg\tilde{A} = \phi$ \\[3pt]
+  \ee^{\ii\omega_0 t} & 單位長度、以 $\omega_0$ 旋轉的箭頭：「時鐘」部分，對所有同頻率的振動都一樣 \\[3pt]
+  x(t) & 真實的位移（實數，\si{m}）：取實部
+\end{symlist}
+複振幅 $\tilde{A}$ 用\textbf{一個}複數同時記錄了\textbf{兩個}實數：振幅和相位。它還有一個直角座標寫法：
+$\tilde{A} = A\cos\phi + \ii A\sin\phi$。與式~\eqref{eq:c1-C-from-A} 比較（$C_1 = A\cos\phi$，$C_2 = -A\sin\phi$）：
+\begin{equation}
+  \tilde{A} = C_1 - \ii\,C_2 = x_0 - \ii\,\frac{v_0}{\omega_0} .
+  \label{eq:c1-A-tilde-init}
+\end{equation}
+\begin{symlist}
+  x_0 & 起始位置（\si{m}），$\tilde{A}$ 的實部 \\[3pt]
+  -\frac{v_0}{\omega_0} & 起始速度換算成的長度（\si{m}），$\tilde{A}$ 的虛部
+\end{symlist}
+\textbf{這正是上一節參考圓定位法中的點 $P_0 = \left(x_0,\ -\frac{v_0}{\omega_0}\right)$！}那個平面原來就是複數平面，$P_0$ 就是複振幅。
+
+\subsection{關鍵性質：微分變成乘以 \texorpdfstring{$\ii\omega$}{iω}}
+
+對 $\tilde{x} = \tilde{A}\,\ee^{\ii\omega t}$ 求時間導數。由「$\ee^{at}$ 的導數是 $a\,\ee^{at}$」（$a = \ii\omega$ 時同樣成立，見歐拉公式框的第一個理由）：
+\begin{equation}
+  \dv{\tilde{x}}{t} = \ii\omega\,\tilde{A}\,\ee^{\ii\omega t} = \ii\omega\,\tilde{x}, \qquad
+  \frac{\dd^2\tilde{x}}{\dd t^2} = (\ii\omega)^2\,\tilde{x} = -\omega^2\,\tilde{x} .
+  \label{eq:c1-deriv-iw}
+\end{equation}
+\begin{symlist}
+  \ii\omega & 每求一次導數，就乘以 $\ii\omega$（\si{\per\second}） \\[3pt]
+  (\ii\omega)^2 & $= \ii^2\omega^2 = -\omega^2$：求兩次導數就是乘以 $-\omega^2$ \\[3pt]
+  \omega & 振動的角頻率；本章 $\omega = \omega_0$，第 2 章受迫振動時 $\omega$ 是外力的角頻率
+\end{symlist}
+\textbf{微分——這個讓人頭痛的微積分運算——變成了乘法。}這就是複數表示的威力。
+
+它還有一個漂亮的幾何意義。$\ii\omega = \omega\,\ee^{\ii\frac{\pi}{2}}$，所以「乘以 $\ii\omega$」就是「長度乘以 $\omega$、再逆時針轉 $90^\circ$」。
+複數速度 $\tilde{v} = \ii\omega\tilde{x}$ 的箭頭比 $\tilde{x}$ 長 $\omega$ 倍、方向超前 $90^\circ$；複數加速度 $\tilde{a} = -\omega^2\tilde{x}$ 再轉 $90^\circ$，與 $\tilde{x}$ 反方向。
+三支箭頭一起旋轉（圖~\ref{fig:c1-xva-phasor}）——這正是上一節「速度超前 $\frac{\pi}{2}$、加速度反相」的結論，一眼就看出來。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \def\ang{25}
+  \draw[->, thick] (-3.6,0) -- (3.8,0) node[right] {$\mathrm{Re}$};
+  \draw[->, thick] (0,-2.4) -- (0,3.2) node[above] {$\mathrm{Im}$};
+  \draw[->, qmblue, very thick] (0,0) -- ({1.4*cos(\ang)},{1.4*sin(\ang)});
+  \node[qmblue, anchor=west] at ({1.4*cos(\ang)+0.05},{1.4*sin(\ang)}) {\ding{172} $\tilde{x}$（長 $A$）};
+  \draw[->, qmorange, very thick] (0,0) -- ({2.4*cos(\ang+90)},{2.4*sin(\ang+90)});
+  \node[qmorange!80!black, anchor=south east] at ({2.4*cos(\ang+90)},{2.4*sin(\ang+90)}) {\ding{173} $\tilde{v} = \ii\omega\tilde{x}$（長 $A\omega$）};
+  \draw[->, qmpurple, very thick] (0,0) -- ({3.2*cos(\ang+180)},{3.2*sin(\ang+180)});
+  \node[qmpurple, anchor=north, align=center] at ({3.2*cos(\ang+180)+0.5},{3.2*sin(\ang+180)-0.1}) {\ding{174} $\tilde{a} = -\omega^2\tilde{x}$\\（長 $A\omega^2$）};
+  \draw[qmgray, ->] ({0.5*cos(\ang)},{0.5*sin(\ang)}) arc (\ang:{\ang+90}:0.5);
+  \node[qmgray, font=\scriptsize] at ({0.85*cos(\ang+45)},{0.85*sin(\ang+45)}) {$90^\circ$};
+  \draw[qmgray, ->] ({0.5*cos(\ang+90)},{0.5*sin(\ang+90)}) arc ({\ang+90}:{\ang+180}:0.5);
+  \node[qmgray, font=\scriptsize] at ({0.85*cos(\ang+135)},{0.85*sin(\ang+135)}) {$90^\circ$};
+\end{tikzpicture}
+\caption{位移、速度、加速度的相量圖（此刻的快照；三支箭頭一起以 $\omega$ 逆時針旋轉）。
+\ding{172} 位移相量；\ding{173} 速度相量＝位移相量乘以 $\ii\omega$：長 $\omega$ 倍、超前 $90^\circ$；
+\ding{174} 加速度相量再超前 $90^\circ$，與位移相量方向相反。三者的實部就是真實的 $x$、$v$、$a$。}
+\label{fig:c1-xva-phasor}
+\end{figure}
+
+\subsection{為什麼可以「最後才取實部」？}
+
+複數表示的做法是：用 $\tilde{x}$ 代替 $x$ 去計算，最後取實部。這樣做合法，是因為運動方程是\textbf{線性}而且係數是\textbf{實數}：
+設 $\tilde{x} = x_{\mathrm{R}} + \ii\,x_{\mathrm{I}}$ 滿足 $\ddot{\tilde{x}} + \omega_0^2\tilde{x} = 0$，則
+\[ (\ddot{x}_{\mathrm{R}} + \omega_0^2 x_{\mathrm{R}}) + \ii\,(\ddot{x}_{\mathrm{I}} + \omega_0^2 x_{\mathrm{I}}) = 0 . \]
+\begin{symlist}
+  x_{\mathrm{R}},\ x_{\mathrm{I}} & $\tilde{x}$ 的實部和虛部，都是實函數（\si{m}） \\[3pt]
+  = 0 & 一個複數等於零，實部和虛部必須\textbf{分別}等於零
+\end{symlist}
+所以實部 $x_{\mathrm{R}}$ 自己就滿足方程——它是一個真正的物理解。虛部也滿足方程，但我們不需要它；它只是陪着實部一起轉的「影子伙伴」。
+
+\begin{think}[重要限制：非線性的量要先取實部]
+「最後才取實部」只對\textbf{線性}運算（加法、乘以實數、求導數）成立。遇到\textbf{兩個振動量相乘}（例如動能 $\frac{1}{2}mv^2$、功率 $Fv$）時，
+必須先取實部再相乘，因為 $\mathrm{Re}(\tilde{a})\,\mathrm{Re}(\tilde{b}) \neq \mathrm{Re}(\tilde{a}\,\tilde{b})$。
+例：$\tilde{x} = \ee^{\ii\omega t}$，$[\mathrm{Re}\,\tilde{x}]^2 = \cos^2\omega t$（永遠 $\geq 0$），但 $\mathrm{Re}(\tilde{x}^2) = \cos 2\omega t$（會變成負數）——完全不同！
+第 2 章計算吸收功率時會再遇到這一點（習題 1.18 也會探討）。
+\end{think}
+
+\subsection{判斷方法：複數三步法}
+
+\begin{keyidea}[複數三步法]
+面對一條\textbf{線性、係數為實數}的振動方程：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{換成複數}：把未知的 $x$ 換成 $\tilde{x} = \tilde{A}\,\ee^{st}$（或 $\tilde{A}\,\ee^{\ii\omega t}$），外力 $F_0\cos\omega t$ 換成 $F_0\,\ee^{\ii\omega t}$。
+  \item[\ding{173}] \textbf{微分變乘法}：每個 $\dv{}{t}$ 換成乘以 $s$（或 $\ii\omega$）。方程變成\textbf{代數方程}，約去共同的指數因子。
+  \item[\ding{174}] \textbf{解代數、取實部}：解出 $s$ 或 $\tilde{A}$，最後 $x = \mathrm{Re}\,\tilde{x}$。
+\end{enumerate}
+口訣：\textbf{換複數、微分變乘、解完取實。}
+\end{keyidea}
+
+下面用三個由淺入深的方程套用這個方法（圖~\ref{fig:c1-three-step}）。第二、三個例子是第 2 章的主角，這裡先讓你看看複數怎樣一步把它們變簡單。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=6.8cm},
+  lab/.style={align=center, anchor=north, text width=4.6cm}]
+  % panel 1
+  \node[panel] at (2.45,0.4) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {例一：簡諧振動};
+  \begin{scope}[shift={(2.45,2.0)}]
+    \draw[->] (-1.5,0) -- (1.6,0) node[right, font=\scriptsize] {Re};
+    \draw[->] (0,-1.2) -- (0,1.2) node[above, font=\scriptsize] {Im};
+    \fill[qmblue] (0,0.85) circle (0.07) node[right, font=\scriptsize] {$+\ii\omega_0$};
+    \fill[qmblue] (0,-0.85) circle (0.07) node[right, font=\scriptsize] {$-\ii\omega_0$};
+  \end{scope}
+  \node[lab] at (2.45,0.6) {$\ddot{x} + \omega_0^2x = 0$\\[2pt] $s^2 + \omega_0^2 = 0$\\[2pt] $s = \pm\ii\omega_0$\\[2pt]
+    $\Rightarrow$ \textcolor{qmblue}{\textbf{純振動}}};
+  % panel 2
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,0.4) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {例二：加上阻尼（第 2 章）};
+  \begin{scope}[shift={(2.45,2.0)}]
+    \draw[->] (-1.5,0) -- (1.6,0) node[right, font=\scriptsize] {Re};
+    \draw[->] (0,-1.2) -- (0,1.2) node[above, font=\scriptsize] {Im};
+    \fill[qmorange] (-0.45,0.8) circle (0.07);
+    \fill[qmorange] (-0.45,-0.8) circle (0.07);
+    \node[font=\scriptsize, qmorange!80!black, anchor=east] at (-0.5,0.8) {$-\frac{\gamma}{2} + \ii\omega_{\mathrm{d}}$};
+    \draw[dashed, qmgray] (-0.45,-1.0) -- (-0.45,1.0);
+  \end{scope}
+  \node[lab] at (2.45,0.6) {$\ddot{x} + \gamma\dot{x} + \omega_0^2x = 0$\\[2pt] $s^2 + \gamma s + \omega_0^2 = 0$\\[2pt] $s = -\frac{\gamma}{2} \pm \ii\omega_{\mathrm{d}}$\\[2pt]
+    $\Rightarrow$ \textcolor{qmorange}{\textbf{邊振動邊衰減}}};
+  \end{scope}
+  % panel 3
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,0.4) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {例三：加上推動（第 2 章）};
+  \begin{scope}[shift={(2.45,2.0)}]
+    \draw[->] (-1.5,0) -- (1.6,0) node[right, font=\scriptsize] {Re};
+    \draw[->] (0,-1.2) -- (0,1.2) node[above, font=\scriptsize] {Im};
+    \draw[->, qmteal, very thick] (0,0) -- (1.1,0) node[above, font=\scriptsize] {$\tilde{A}$};
+  \end{scope}
+  \node[lab] at (2.45,0.6) {$\ddot{x} + \omega_0^2x = \frac{F_0}{m}\cos\omega t$\\[2pt] $(\omega_0^2 - \omega^2)\tilde{A} = \frac{F_0}{m}$\\[2pt] $\tilde{A} = \frac{F_0}{m(\omega_0^2 - \omega^2)}$\\[2pt]
+    $\Rightarrow$ \textcolor{qmteal}{\textbf{跟着外力振動}}};
+  \end{scope}
+\end{tikzpicture}
+\caption{複數三步法的三個例子。例一、例二的小圖畫出 $s$ 在複數平面上的位置：純虛數表示純振動；實部為負表示衰減。
+例三畫出複振幅 $\tilde{A}$（沒有阻尼、$\omega < \omega_0$ 時是正實數，表示與外力同相）。}
+\label{fig:c1-three-step}
+\end{figure}
+
+\paragraph{例一：簡諧振動方程 $\ddot{x} + \omega_0^2 x = 0$。}
+\ding{172} 試 $\tilde{x} = \tilde{A}\,\ee^{st}$。\ding{173} $\ddot{\tilde{x}} = s^2\tilde{x}$，代入得 $(s^2 + \omega_0^2)\tilde{A}\,\ee^{st} = 0$；$\tilde{A}\,\ee^{st}$ 不是零，約去：
+\[ s^2 + \omega_0^2 = 0 . \]
+\ding{174} $s^2 = -\omega_0^2$，所以 $s = \pm\ii\omega_0$（檢查：$(\ii\omega_0)^2 = \ii^2\omega_0^2 = -\omega_0^2$ $\checkmark$）。
+取 $s = +\ii\omega_0$：$\tilde{x} = \tilde{A}\,\ee^{\ii\omega_0 t}$，$x = \mathrm{Re}(A\,\ee^{\ii\phi}\ee^{\ii\omega_0 t}) = A\cos(\omega_0 t + \phi)$。
+\textbf{\S\ref{sec:c1-ode} 的猜二（指數函數）失敗，是因為 $s$ 必須是虛數；容許複數後，同一個猜測就成功了。}
+這條「令約去指數後剩下的代數方程」叫\kw{特徵方程}{characteristic equation}。
+
+\paragraph{例二：有阻尼 $\ddot{x} + \gamma\dot{x} + \omega_0^2 x = 0$（預告第 2 章）。}
+\ding{172}\ding{173} 同樣試 $\tilde{A}\,\ee^{st}$，$\dot{x} \to s$、$\ddot{x} \to s^2$：特徵方程 $s^2 + \gamma s + \omega_0^2 = 0$。
+\ding{174} 用中學的二次方程公式：
+\[ s = \frac{-\gamma \pm \sqrt{\gamma^2 - 4\omega_0^2}}{2} = -\frac{\gamma}{2} \pm \ii\sqrt{\omega_0^2 - \frac{\gamma^2}{4}} = -\frac{\gamma}{2} \pm \ii\,\omega_{\mathrm{d}} \quad(\text{阻尼小時}) . \]
+\begin{symlist}
+  \gamma & 阻尼率 $\frac{b}{m}$（\si{\per\second}），$b$ 是阻力係數 \\[3pt]
+  \sqrt{\gamma^2 - 4\omega_0^2} & 阻尼小時根號內是負數，$\sqrt{-c} = \ii\sqrt{c}$ \\[3pt]
+  \omega_{\mathrm{d}} & $\sqrt{\omega_0^2 - \frac{\gamma^2}{4}}$：有阻尼時的振動角頻率（\si{\radian\per\second}）
+\end{symlist}
+於是 $\tilde{x} = \tilde{A}\,\ee^{-\frac{\gamma t}{2}}\ee^{\ii\omega_{\mathrm{d}} t}$，取實部：$x = A_0\,\ee^{-\frac{\gamma t}{2}}\cos(\omega_{\mathrm{d}} t + \phi)$。
+$s$ 的\textbf{實部}控制衰減，\textbf{虛部}控制振動。第 2 章會詳細討論這個結果。
+
+\paragraph{例三：有外力推動 $\ddot{x} + \omega_0^2 x = \frac{F_0}{m}\cos\omega t$（預告第 2 章）。}
+\ding{172} 外力換成 $\frac{F_0}{m}\ee^{\ii\omega t}$，並猜振子以外力的頻率振動：$\tilde{x} = \tilde{A}\,\ee^{\ii\omega t}$。
+\ding{173} $\ddot{\tilde{x}} = -\omega^2\tilde{x}$，代入後約去 $\ee^{\ii\omega t}$：$(-\omega^2 + \omega_0^2)\tilde{A} = \frac{F_0}{m}$。
+\ding{174} $\tilde{A} = \frac{F_0}{m(\omega_0^2 - \omega^2)}$。當外力頻率 $\omega$ 接近 $\omega_0$ 時，分母趨向零，振幅變得極大——這就是\textbf{共振}的雛型。
+
+\textbf{連回前面的結果：}例一重新得到了 $\omega_0 = \sqrt{\frac{k}{m}}$ 和冊B 第 11 章的全部結果；三個例子用的是同一套三步，難度卻由「簡諧」一路升到「共振」——
+參考圓做不到的事（圖~\ref{fig:c1-new-problems}），複數輕鬆做到。
+
+\textbf{生活類比：}複數三步法像\textbf{用計算機的「對數表」做乘法}：古時的人把難做的乘法先「換成」對數（加法），做完再「換回來」。
+我們把難做的微分先換成複數世界的乘法，在那裡做簡單的代數，最後取實部換回真實世界。
+
+\begin{example}[把一個振動寫成複數]
+把 $x = 3\cos\omega t + 4\sin\omega t$（cm）寫成 $\mathrm{Re}(\tilde{A}\,\ee^{\ii\omega t})$，求 $\tilde{A}$、振幅和相位常數。
+\begin{solution}
+由式~\eqref{eq:c1-A-tilde-init}，$\tilde{A} = C_1 - \ii C_2 = 3 - 4\ii$（cm）。驗算：
+\[ (3 - 4\ii)(\cos\omega t + \ii\sin\omega t) = 3\cos\omega t + 3\ii\sin\omega t - 4\ii\cos\omega t - 4\ii^2\sin\omega t . \]
+實部是 $3\cos\omega t + 4\sin\omega t$（最後一項 $-4\ii^2 = +4$）。$\checkmark$
+
+振幅 $A = |\tilde{A}| = \sqrt{3^2 + 4^2} = \SI{5}{cm}$；相位常數 $\phi = \arg\tilde{A}$：點 $(3, -4)$ 在第四象限，$\phi = -\tan^{-1}\frac{4}{3} \approx \SI{-0.927}{rad}$（$-53.1^\circ$）。
+所以 $x = 5\cos(\omega t - 0.927)$ cm。
+\begin{symlist}
+  \tilde{A} & 複數平面上的點 $(3, -4)$：實部 3 是 $\cos$ 部分，虛部 $-4$ 是 $\sin$ 部分的\textbf{負數} \\[3pt]
+  |\tilde{A}| & 箭頭長度＝振幅 \\[3pt]
+  \arg\tilde{A} & 箭頭角度＝相位常數（負：落後）
+\end{symlist}
+\end{solution}
+\end{example}
+
+\begin{example}[用複振幅處理初始條件]
+一個振子 $\omega_0 = \SI{15}{\radian\per\second}$，在 $t = 0$ 時 $x_0 = \SI{2.0}{cm}$、$v_0 = \SI{0.30}{\metre\per\second}$。
+用複振幅求 $A$、$\phi$，並求 $t = \SI{0.10}{s}$ 時的位置和速度。
+\begin{solution}
+$\frac{v_0}{\omega_0} = \frac{0.30}{15} = \SI{0.020}{m}$。由式~\eqref{eq:c1-A-tilde-init}：$\tilde{A} = 0.020 - 0.020\,\ii$（m）。
+極式：$|\tilde{A}| = 0.020\sqrt{2} \approx \SI{0.0283}{m}$，點 $(0.020, -0.020)$ 在第四象限、與實軸成 $45^\circ$，所以 $\phi = -\frac{\pi}{4}$。
+$\tilde{A} = 0.0283\,\ee^{-\ii\frac{\pi}{4}}$。
+
+$t = \SI{0.10}{s}$：$\tilde{x} = 0.0283\,\ee^{\ii(1.5 - 0.785)} = 0.0283\,\ee^{0.715\ii}$。
+\[ x = 0.0283\cos 0.715 \approx 0.0283 \times 0.755 \approx \SI{0.0214}{m}, \]
+速度用「乘以 $\ii\omega_0$」：$\tilde{v} = \ii\omega_0\tilde{x} = 15 \times 0.0283\,\ee^{\ii(0.715 + \frac{\pi}{2})}$，
+\[ v = \mathrm{Re}\,\tilde{v} = 0.424\cos(2.286) \approx 0.424 \times (-0.655) \approx \SI{-0.278}{\metre\per\second}. \]
+\begin{symlist}
+  0.715 & 此刻的相位 $\omega_0 t + \phi = 1.5 - 0.785$（弧度） \\[3pt]
+  0.424 & 速度的振幅 $A\omega_0 = 0.0283 \times 15$（\si{\metre\per\second}） \\[3pt]
+  2.286 & 速度相位＝位移相位 $+ \frac{\pi}{2}$
+\end{symlist}
+\textbf{檢查：}能量關係 $x^2 + \left(\frac{v}{\omega_0}\right)^2 = 0.0214^2 + 0.0185^2 \approx 0.000800 = A^2$ $\checkmark$。
+振子已過了最右端（相位由負變正），正在向左回來，所以 $v < 0$，合理。
+\end{solution}
+\end{example}
+
+\begin{example}[預告第 2 章：一條有阻尼的方程]
+一個振子的運動方程是 $\ddot{x} + 0.4\,\dot{x} + 25x = 0$（SI 單位）。用複數三步法求 $s$，並回答：振動的角頻率是多少？振幅每經過多少時間減半？
+\begin{solution}
+特徵方程 $s^2 + 0.4s + 25 = 0$。二次方程公式：
+\[ s = \frac{-0.4 \pm \sqrt{0.16 - 100}}{2} = \frac{-0.4 \pm \sqrt{-99.84}}{2} = -0.2 \pm \ii\,\frac{9.992}{2} = -0.2 \pm 4.996\,\ii . \]
+\begin{symlist}
+  -0.2 & 實部 $= -\frac{\gamma}{2}$（\si{\per\second}），這裡 $\gamma = \SI{0.4}{\per\second}$ \\[3pt]
+  4.996 & 虛部 $= \omega_{\mathrm{d}} = \sqrt{25 - 0.04}$（\si{\radian\per\second}），只比 $\omega_0 = 5$ 小 0.08\%
+\end{symlist}
+所以 $x = A_0\,\ee^{-0.2t}\cos(4.996t + \phi)$。振幅按 $\ee^{-0.2t}$ 衰減；減半時 $\ee^{-0.2t} = \frac{1}{2}$，
+兩邊取自然對數（$\ln$ 是以 $\ee$ 為底的對數，$\ln\ee^{c} = c$，冊A 第 2 章）：$-0.2t = \ln\frac{1}{2} = -\ln 2$，$t = \frac{0.693}{0.2} \approx \SI{3.47}{s}$。在這段時間內振子來回了 $\frac{3.47 \times 4.996}{2\pi} \approx 2.8$ 次。
+\textbf{意義：}我們沒有學過任何新的微積分，只解了一條二次方程，就得到了阻尼振動的全部特徵。第 2 章會系統地發展這個方法。
+\end{solution}
+\end{example}
+
+\conceptcard{相量與複振幅}{phasor and complex amplitude}
+{相量是複數平面上以角速度 $\omega$ 旋轉的箭頭 $\tilde{x} = \tilde{A}\,\ee^{\ii\omega t}$，它的實部就是真實的振動。
+ 複振幅 $\tilde{A} = A\,\ee^{\ii\phi}$ 的長度是振幅、角度是相位常數。對時間求導數就是乘以 $\ii\omega$（放大 $\omega$ 倍、超前 $90^\circ$）。}
+{$3\cos\omega t + 4\sin\omega t$ 的複振幅是 $3 - 4\ii$；$x_0 = \SI{2}{cm}$、$\frac{v_0}{\omega_0} = \SI{2}{cm}$ 時 $\tilde{A} = 0.02 - 0.02\ii$ m；
+ $\ddot{x} + 0.4\dot{x} + 25x = 0$ 的 $s = -0.2 \pm 4.996\ii$。}
+{電機工程用相量分析所有交流電路（冊D）；訊號處理、通訊（手機的 4G／5G 把資料編碼在訊號的振幅和相位上，即複振幅）；
+ 第 2 章的共振曲線、第 4 章的行波 $\ee^{\ii(kx - \omega t)}$、第 6 章的干涉；冊E 的量子波函數本身就是複數。}
+{\textbf{旋轉木馬與它的影子}的升級版：冊B 第 11 章只看影子（實部）；現在我們看整個旋轉木馬（複數），
+ 需要答案時才看影子。記錄一個振動，只要記下木馬在 $t = 0$ 時的位置（複振幅），它以後怎樣轉都知道。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「振子的位置有一個虛數部分」]
+\textbf{沒有。}振子的真實位置永遠是實數 $x = \mathrm{Re}\,\tilde{x}$。虛部是我們為了計算方便而加上的「陪跑者」，
+就像冊B 第 11 章參考圓上小球的 $y$ 座標：影子（振子）並沒有 $y$ 座標，但想像中的小球有，而它令計算變得簡單。
+\end{think}
+
+\begin{think}[常見誤解二：「虛數是虛構的，所以用它算出來的物理不可信」]
+\textbf{「虛」只是歷史上的名稱。}複數和負數一樣，是為了令某些運算永遠有答案而引入的數；它有完全嚴格的定義（平面上的點、加上旋轉的乘法）。
+在振動中，$\ii$ 的意思很具體：「轉 $90^\circ$」。在量子力學中（冊E 第 2 章），複數更不只是工具——波函數\textbf{必須}是複數。
+\end{think}
+
+\begin{think}[常見誤解三：「相量轉得越快，振幅越大」]
+\textbf{不是。}相量的\textbf{長度}是振幅，\textbf{轉速}是角頻率，兩者互不相干。一支短箭頭可以轉得很快（高頻小振幅的蚊子叫聲），
+一支長箭頭可以轉得很慢（低頻大振幅的鞦韆）。
+\end{think}
+
+\begin{physmeaning}[物理意義：為什麼複數是振動和波的自然語言]
+\textbf{1. 旋轉 $=$ 振動。}簡諧振動是均速圓周運動的影子；複數的乘法天生就是旋轉。所以用複數描述振動，是讓數學的結構與物理的結構吻合。
+
+\textbf{2. $\ee^{\ii\omega t}$ 是「微分」的特殊函數。}大部分函數求導數後形狀會變（$t^2 \to 2t$）；$\ee^{\ii\omega t}$ 求導數後只是乘以一個常數 $\ii\omega$。
+數學上稱它為微分運算的「本徵函數」（冊A 第 15 章）。任何線性振動方程，代入它都變成代數方程——這就是複數三步法永遠有效的原因。
+
+\textbf{3. 一個數裝兩個資訊。}振幅和相位本來是兩個實數；複振幅把它們合成一個數，令加法（\S\ref{sec:c1-superpos} 的疊加）和乘法（第 2 章的共振響應）都變成一步運算。
+
+\textbf{接近理想的例子：}所有線性振動：彈簧、LC 電路、小振幅的波。
+\textbf{違背的例子：}非線性系統（大角度單擺、大振幅的非諧分子）：取實部的技巧失效，因為方程中有 $x^2$ 或 $\sin x$ 等非線性項。
+\end{physmeaning}
+
+\begin{simplebox}
+複數就是平面上的點，乘以 $\ii$ 就是轉 $90^\circ$。一支在這個平面上旋轉的箭頭（相量），它在橫軸上的影子就是振動——這正是冊B 第 11 章的參考圓。
+用複數的好處是：求導數變成「乘以 $\ii\omega$」，所以難解的微分方程變成簡單的代數方程。算完之後取實部，就回到真實的振動。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item $\ii^2 = -1$；乘以 $\ii$ ＝ 逆時針轉 $90^\circ$；歐拉公式 $\ee^{\ii\theta} = \cos\theta + \ii\sin\theta$。
+  \item 相量 $\tilde{x} = \tilde{A}\,\ee^{\ii\omega t}$，$x = \mathrm{Re}\,\tilde{x}$；複振幅 $\tilde{A} = A\,\ee^{\ii\phi} = x_0 - \ii\frac{v_0}{\omega_0}$。
+  \item $\dv{}{t} \to \ii\omega$，$\frac{\dd^2}{\dd t^2} \to -\omega^2$：微分方程變代數方程（複數三步法）。
+  \item 只對線性運算可以「最後取實部」；相乘的量（能量、功率）要先取實部。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{能量與相空間圖}
+\label{sec:c1-energy}
+% ------------------------------------------------------------
+
+\begin{bridge}
+前兩節都在描述「位置怎樣隨時間變」。但一個振子在某一刻的\textbf{狀態}需要兩個數：位置和速度（\S\ref{sec:c1-ode} 的兩個初始條件）。
+本節回答 Q5：把位置和速度\textbf{同時}畫在一張圖上——相空間圖——會看到什麼？能量怎樣在圖上表現？平均來說動能和位能各佔多少？
+我們還會從相空間圖的\textbf{面積}，第一次瞥見量子力學的能階。
+\end{bridge}
+
+\subsection{由運動方程證明能量守恆}
+
+冊B 第 6、11 章用「彈力是保守力」直接說明了 $E = \frac{1}{2}mv^2 + \frac{1}{2}kx^2$ 不變。現在我們有了運動方程，可以\textbf{由方程推出}能量守恆。
+
+\begin{mathnote}[數學小提醒（七）：連鎖律（冊A 第 5 章）]
+若 $x$ 隨時間變，$x^2$ 也隨時間變。它的變化率是
+\[ \dv{}{t}\left(x^2\right) = 2x\,\dv{x}{t} = 2x\dot{x} . \]
+\begin{symlist}
+  2x & 「$x^2$ 對 $x$ 的斜率」（冪次規則） \\[3pt]
+  \dot{x} & 「$x$ 對 $t$ 的變化率」：兩個變化率相乘，這就是\textbf{連鎖律}（chain rule）
+\end{symlist}
+直觀理解：$x$ 每秒改變 $\dot{x}$；$x$ 每改變一點點，$x^2$ 就改變 $2x$ 倍那麼多。所以 $x^2$ 每秒改變 $2x\dot{x}$。
+同理 $\dv{}{t}(\dot{x}^2) = 2\dot{x}\ddot{x}$。
+\end{mathnote}
+
+把運動方程 $m\ddot{x} + kx = 0$ 兩邊乘以 $\dot{x}$：
+\[ m\dot{x}\ddot{x} + kx\dot{x} = 0 . \]
+由連鎖律，$\dot{x}\ddot{x} = \frac{1}{2}\dv{}{t}(\dot{x}^2)$、$x\dot{x} = \frac{1}{2}\dv{}{t}(x^2)$，所以
+\begin{equation}
+  \dv{}{t}\left(\frac{1}{2}m\dot{x}^2 + \frac{1}{2}kx^2\right) = 0 \quad\Longrightarrow\quad
+  E = \frac{1}{2}mv^2 + \frac{1}{2}kx^2 = \text{常數} = \frac{1}{2}kA^2 = \frac{1}{2}m\omega_0^2A^2 .
+  \label{eq:c1-energy}
+\end{equation}
+\begin{symlist}
+  E & 總機械能（\si{J}） \\[3pt]
+  \frac{1}{2}m\dot{x}^2 & 動能 $K$（\si{J}），$\dot{x} = v$ \\[3pt]
+  \frac{1}{2}kx^2 & 彈性位能 $U$（\si{J}） \\[3pt]
+  \frac{1}{2}kA^2 & 在轉折點全是位能；因為 $k = m\omega_0^2$，也等於 $\frac{1}{2}m\omega_0^2A^2$
+\end{symlist}
+「乘以 $\dot{x}$ 再認出一個導數」這個技巧，在\S\ref{sec:c1-ode} 的唯一性證明中已經用過；它說明能量守恆\textbf{藏在}運動方程之中。
+如果方程中有阻力項 $b\dot{x}$，同樣的步驟給出 $\dv{E}{t} = -b\dot{x}^2 \leq 0$：能量只減不增——這是第 2 章的起點。
+
+\subsection{相空間：把狀態畫成一個點}
+
+\begin{definition}[相空間與相軌跡]
+以位置 $x$ 為橫軸、速度 $v$（或動量 $p = mv$）為縱軸的平面，叫\kw{相空間}{phase space}（這裡是二維，所以也叫相平面）。
+振子在每一刻的\textbf{狀態} $(x, v)$ 是相空間中的一個點；隨着時間，這個點畫出一條曲線，叫\kw{相軌跡}{phase trajectory}。
+把許多條相軌跡畫在一起的圖叫\kw{相圖}{phase portrait}。
+\end{definition}
+
+簡諧振子的相軌跡是什麼形狀？把能量守恆式~\eqref{eq:c1-energy} 兩邊除以 $E = \frac{1}{2}kA^2$，並用 $\frac{m}{k} = \frac{1}{\omega_0^2}$：
+\begin{equation}
+  \frac{x^2}{A^2} + \frac{v^2}{(A\omega_0)^2} = 1 .
+  \label{eq:c1-ellipse}
+\end{equation}
+\begin{symlist}
+  A & 橢圓在 $x$ 方向的半軸（\si{m}）：振幅 \\[3pt]
+  A\omega_0 & 橢圓在 $v$ 方向的半軸（\si{\metre\per\second}）：最大速率 \\[3pt]
+  = 1 & 這是一個\textbf{橢圓}的方程（冊A 第 2 章）；若把縱軸改為 $\frac{v}{\omega_0}$，兩個半軸都是 $A$，就是一個圓
+\end{symlist}
+所以簡諧振子的相軌跡是一個\textbf{橢圓}（圖~\ref{fig:c1-phase-ellipse}）。也可以直接由 $x = A\cos\Phi$、$v = -A\omega_0\sin\Phi$ 驗證：
+$\frac{x^2}{A^2} + \frac{v^2}{A^2\omega_0^2} = \cos^2\Phi + \sin^2\Phi = 1$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12cm, height=8.6cm,
+  axis lines=middle,
+  xlabel={$x$}, ylabel={$v$},
+  xlabel style={anchor=west}, ylabel style={anchor=south},
+  xmin=-2.7, xmax=2.9, ymin=-2.1, ymax=2.2,
+  xtick={-2,-1,1,2}, xticklabels={}, ytick={-1.6,-0.8,0.8,1.6}, yticklabels={},
+  clip=false]
+  \begin{scope}[every node/.style={font=\scriptsize, inner sep=1.5pt}]
+    \node[anchor=north east] at (axis cs:-2,0) {$-2A$};
+    \node[anchor=north east] at (axis cs:-1,0) {$-A$};
+    \node[anchor=north west] at (axis cs:1,0) {$A$};
+    \node[anchor=north west] at (axis cs:2,0) {$2A$};
+    \node[anchor=south east] at (axis cs:0,0.8) {$A\omega_0$};
+    \node[anchor=south east] at (axis cs:0,1.6) {$2A\omega_0$};
+    \node[anchor=north east] at (axis cs:0,-0.8) {$-A\omega_0$};
+    \node[anchor=north east] at (axis cs:0,-1.6) {$-2A\omega_0$};
+  \end{scope}
+  \addplot[qmblue, very thick, domain=0:360, samples=100, smooth] ({cos(x)},{0.8*sin(x)});
+  \addplot[qmorange, very thick, domain=0:360, samples=100, smooth] ({2*cos(x)},{1.6*sin(x)});
+  % direction arrows (clockwise)
+  \draw[->, >=Stealth, qmblue, very thick] (axis cs:0.72,0.555) -- (axis cs:0.78,0.50);
+  \draw[->, >=Stealth, qmblue, very thick] (axis cs:-0.72,-0.555) -- (axis cs:-0.78,-0.50);
+  \draw[->, >=Stealth, qmorange, very thick] (axis cs:1.42,1.126) -- (axis cs:1.5,1.058);
+  \draw[->, >=Stealth, qmorange, very thick] (axis cs:-1.42,-1.126) -- (axis cs:-1.5,-1.058);
+  % labelled points on inner ellipse
+  \fill[qmred] (axis cs:1,0) circle (2.2pt);
+  \node[qmred, anchor=south west, font=\small] at (axis cs:1.02,0.05) {\ding{172}};
+  \fill[qmred] (axis cs:0,-0.8) circle (2.2pt);
+  \node[qmred, anchor=north west, font=\small] at (axis cs:0.03,-0.83) {\ding{173}};
+  \fill[qmred] (axis cs:-1,0) circle (2.2pt);
+  \node[qmred, anchor=south east, font=\small] at (axis cs:-1.02,0.05) {\ding{174}};
+  \fill[qmred] (axis cs:0,0.8) circle (2.2pt);
+  \node[qmred, anchor=south west, font=\small] at (axis cs:0.03,0.83) {\ding{175}};
+  \node[qmblue, font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:2.05,-0.5) {能量 $E$};
+  \node[qmorange!80!black, font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:2.05,1.3) {能量 $4E$};
+\end{axis}
+\end{tikzpicture}
+\caption{簡諧振子的相圖（$x$--$v$ 平面）。藍色橢圓：振幅 $A$、能量 $E$；橙色橢圓：振幅 $2A$、能量 $4E$。
+狀態點沿橢圓\textbf{順時針}移動，轉一圈用一個週期。\ding{172} 右端轉折點（$x = A$，$v = 0$）；
+\ding{173} 向左經過中間（速度最大、負）；\ding{174} 左端轉折點；\ding{175} 向右經過中間。}
+\label{fig:c1-phase-ellipse}
+\end{figure}
+
+\subsection{判斷方法：相空間讀圖法}
+
+\begin{keyidea}[相空間讀圖法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{點 $=$ 狀態}：橫座標讀位置，縱座標讀速度。同一個 $x$ 可以有兩個點（向右經過、向左經過）。
+  \item[\ding{173}] \textbf{方向}：上半平面 $v > 0$，點必然向右移；下半平面向左移。所以軌跡永遠\textbf{順時針}繞行。
+  \item[\ding{174}] \textbf{大小 $=$ 能量}：軌跡越大，能量越大；對簡諧振子，每條橢圓就是一條「等能量線」。
+  \item[\ding{175}] \textbf{形狀 $=$ 力的性質}：橢圓表示簡諧；向內的螺旋表示有阻尼；不是橢圓的閉合曲線表示非諧；不閉合、一直向同一方向走的曲線表示不再振動。
+\end{enumerate}
+\end{keyidea}
+
+下面用三個由淺入深的系統套用這個方法（圖~\ref{fig:c1-phase-three}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \begin{axis}[name=q1, width=5.6cm, height=5.2cm, axis lines=middle,
+    xmin=-1.5, xmax=1.6, ymin=-1.4, ymax=1.5, xtick=\empty, ytick=\empty,
+    xlabel={$x$}, ylabel={$v$}, xlabel style={anchor=west}, ylabel style={anchor=south},
+    title={\textbf{例一：簡諧振子}}, title style={font=\small, yshift=10pt}]
+    \addplot[qmblue, thick, domain=0:360, samples=60, smooth] ({0.4*cos(x)},{0.4*sin(x)});
+    \addplot[qmblue, thick, domain=0:360, samples=60, smooth] ({0.8*cos(x)},{0.8*sin(x)});
+    \addplot[qmblue, thick, domain=0:360, samples=60, smooth] ({1.2*cos(x)},{1.2*sin(x)});
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(q1.south)+(0,-0.1)$) {
+    $\frac{x^2}{A^2} + \frac{v^2}{A^2\omega_0^2} = 1$\\ 一族同心橢圓\\[2pt]
+    $\Rightarrow$ \textcolor{qmblue}{\textbf{能量守恆、週期相同}}};
+  \begin{axis}[name=q2, at={($(q1.east)+(0.7cm,0)$)}, anchor=west, width=5.6cm, height=5.2cm, axis lines=middle,
+    xmin=-1.5, xmax=1.6, ymin=-1.4, ymax=1.5, xtick=\empty, ytick=\empty,
+    xlabel={$x$}, ylabel={$v$}, xlabel style={anchor=west}, ylabel style={anchor=south},
+    title={\textbf{例二：有阻尼（第 2 章）}}, title style={font=\small, yshift=10pt}]
+    \addplot[qmorange, thick, domain=0:1080, samples=300, smooth]
+      ({1.25*exp(-0.0012*x)*cos(x)},{-1.25*exp(-0.0012*x)*(sin(x)+0.06*cos(x))});
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(q2.south)+(0,-0.1)$) {
+    $\dv{E}{t} = -bv^2 < 0$\\ 向內的螺旋\\[2pt]
+    $\Rightarrow$ \textcolor{qmorange}{\textbf{能量漸失，停在原點}}};
+  \begin{axis}[name=q3, at={($(q2.east)+(0.7cm,0)$)}, anchor=west, width=5.6cm, height=5.2cm, axis lines=middle,
+    xmin=-3.5, xmax=3.7, ymin=-2.9, ymax=2.9, xtick=\empty, ytick=\empty,
+    xlabel={$\theta$}, ylabel={$\dot{\theta}$}, xlabel style={anchor=west}, ylabel style={anchor=south},
+    title={\textbf{例三：大角度單擺}}, title style={font=\small, yshift=10pt},
+    unbounded coords=jump]
+    \foreach \E/\m in {0.3/0.7954, 1.0/1.5708, 1.7/2.3462} {
+      \addplot[qmteal, thick, domain=-\m:\m, samples=120] {sqrt(max(0,2*(\E-1+cos(deg(x)))))};
+      \addplot[qmteal, thick, domain=-\m:\m, samples=120] {-sqrt(max(0,2*(\E-1+cos(deg(x)))))};
+    }
+    \addplot[qmred, thick, dashed, domain=-3.1416:3.1416, samples=80] {2*cos(deg(x/2))};
+    \addplot[qmred, thick, dashed, domain=-3.1416:3.1416, samples=80] {-2*cos(deg(x/2))};
+    \addplot[qmpurple, thick, domain=-3.1416:3.1416, samples=80] {sqrt(2*(2.6-1+cos(deg(x))))};
+  \end{axis}
+  \node[align=center, text width=4.6cm, anchor=north, font=\small] at ($(q3.south)+(0,-0.1)$) {
+    小能量：近似橢圓；大能量：變形\\ 紅虛線：分界線；紫線：翻圈\\[2pt]
+    $\Rightarrow$ \textcolor{qmteal}{\textbf{非諧，形狀隨能量改變}}};
+\end{tikzpicture}
+\caption{相空間讀圖法的三個例子。例一（縱軸取 $\frac{v}{\omega_0}$）是一族同心圓；例二向內旋，最後停在原點；
+例三是單擺的準確相圖：擺得小時近似橢圓，擺得大時變成「檸檬形」，紅色虛線（擺錘剛好能到達正上方）以外，擺錘不再來回，而是一直翻圈（紫線）。}
+\label{fig:c1-phase-three}
+\end{figure}
+
+\paragraph{例一：簡諧振子。}\ding{172}\ding{173} 每個點順時針沿橢圓走。\ding{174} 大橢圓能量大。\ding{175} 全部是同形狀的橢圓（縱軸取 $\frac{v}{\omega_0}$ 時是圓）。
+而且每條都用\textbf{同樣}的時間轉一圈（週期與振幅無關）——大圈上的點走的路長，但跑得也快。
+
+\paragraph{例二：有阻尼的振子（預告第 2 章）。}上一小節末說過，有阻力時 $\dv{E}{t} = -bv^2 \leq 0$：能量只減不增。
+在相圖上，狀態點每轉一圈就落到一條\textbf{更小}的橢圓上，畫出一條向內的螺旋，最後停在原點 $(0, 0)$——平衡位置、靜止。
+
+\paragraph{例三：大角度單擺。}能量守恆（除以 $mL^2$）寫成 $\frac{1}{2}\dot{\theta}^2 + \frac{g}{L}(1 - \cos\theta) = \frac{E}{mL^2}$，每個能量給出一條曲線（圖中取 $\frac{g}{L} = 1$）。
+\begin{itemize}
+  \item 能量小（擺角小）：$1 - \cos\theta \approx \frac{\theta^2}{2}$，曲線近似橢圓——就是例一。
+  \item 能量中等：曲線在左右兩端變「尖」，像檸檬。這是非諧性的樣子：大擺角時，擺錘在兩端附近慢吞吞，週期變長（圖~\ref{fig:c1-large-angle}）。
+  \item 能量剛好令擺錘到達正上方（紅色虛線）：這條曲線叫\kw{分界線}{separatrix}，擺錘要用無限長的時間才爬到頂點。
+  \item 能量更大（紫線）：擺錘翻過頂點一直轉圈，$\dot{\theta}$ 永遠不變號，軌跡不再閉合——這不是振動，而是轉動。
+\end{itemize}
+
+\textbf{連回前面的結果：}例一的「同一週期」就是冊B 第 11 章的「週期與振幅無關」；例三的變形正是圖~\ref{fig:c1-large-angle} 中週期隨擺角變長的原因；
+分界線對應\S\ref{sec:c1-well} 中 $s = \pi L$ 的不穩定平衡點。
+
+\textbf{生活類比：}相空間像\textbf{運動員的「狀態圖」}：只知道跑手在哪裡（位置）不夠，還要知道他跑多快（速度），才能預測下一刻。
+把「在哪」和「多快」合成一個點，一張圖就記下了他的全部狀態；整場比賽就是這個點畫出的一條曲線。
+
+\subsection{相空間的面積與量子力學的預告}
+
+把縱軸換成動量 $p = mv$，橢圓的兩個半軸是 $A$ 和 $p_{\max} = mA\omega_0$。橢圓的面積是 $\pi \times (\text{半軸}) \times (\text{半軸})$（冊A 第 10 章），所以
+\begin{equation}
+  \text{面積} = \pi A \cdot mA\omega_0 = \pi m\omega_0 A^2 = \frac{2\pi E}{\omega_0} = \frac{E}{f_0}
+  \quad\Longleftrightarrow\quad E = f_0 \times (\text{面積}) .
+  \label{eq:c1-area}
+\end{equation}
+\begin{symlist}
+  \text{面積} & $x$--$p$ 相空間中橢圓圍住的面積（單位：$\si{m} \times \si{\kilogram\metre\per\second} = \si{\joule\second}$，能量乘以時間） \\[3pt]
+  E & 總能量 $\frac{1}{2}m\omega_0^2A^2$（\si{J}）；由它得 $\pi m\omega_0 A^2 = \frac{2\pi E}{\omega_0}$ \\[3pt]
+  f_0 & 固有頻率 $\frac{\omega_0}{2\pi}$（\si{Hz}）
+\end{symlist}
+面積的單位是「焦耳秒」，和量子力學的\kw{普朗克常數}{Planck constant} $h = \SI{6.626e-34}{\joule\second}$ 一樣！
+1913 至 1916 年間，玻爾和索末菲提出一個大膽的猜想：\textbf{相空間的面積只能是 $h$ 的整數倍}。代入式~\eqref{eq:c1-area}，就得到能量只能是 $E = nhf_0$。
+完整的量子力學（冊E 第 8 章）把這個結果修正為
+\begin{equation}
+  E_n = \left(n + \frac{1}{2}\right)hf_0, \qquad n = 0, 1, 2, \ldots
+  \label{eq:c1-quantum}
+\end{equation}
+\begin{symlist}
+  E_n & 量子諧振子的第 $n$ 個能階（\si{J}） \\[3pt]
+  h & 普朗克常數 \SI{6.626e-34}{\joule\second} \\[3pt]
+  n & 量子數：只能是 0、1、2……這就是「量子化」 \\[3pt]
+  \frac{1}{2}hf_0 & $n = 0$ 時的最低能量，叫\kw{零點能}{zero-point energy}：量子振子永遠不能完全靜止
+\end{symlist}
+相鄰能階相差 $hf_0$，而且間隔\textbf{相等}——這是諧振子獨有的特點，正是因為古典相軌跡是\textbf{形狀相同}的橢圓。
+對日常的振子，$hf_0$ 微小得無法察覺（例題 1.16），所以能量看起來可以取任何值。
+
+\subsection{時間平均：動能與位能各佔一半}
+
+\begin{mathnote}[數學小提醒（八）：時間平均]
+一個隨時間變化的量 $Q(t)$ 在一個週期內的\kw{時間平均}{time average}，記作 $\langle Q\rangle$，是「若 $Q$ 保持不變、要在同一段時間內累積同樣的總量，它應該是多少」。
+在 $Q$--$t$ 圖上，就是把曲線下的面積（冊A 第 7 章的積分）攤平成一個長方形的高度。
+
+\textbf{最重要的例子：}$\langle\cos^2\omega t\rangle = \langle\sin^2\omega t\rangle = \frac{1}{2}$。理由（不用積分）：
+\begin{itemize}
+  \item $\cos^2$ 和 $\sin^2$ 的圖形完全一樣，只是錯開了四分之一週期，所以在一整個週期內的平均值必然相等。
+  \item 兩者之和處處等於 1（$\cos^2 + \sin^2 = 1$），所以平均值之和是 1。
+  \item 相等而且和為 1，所以各是 $\frac{1}{2}$。
+\end{itemize}
+也可用恆等式 $\cos^2\theta = \frac{1}{2} + \frac{1}{2}\cos 2\theta$ 看：$\cos 2\theta$ 的正負部分互相抵消，平均是 0，剩下 $\frac{1}{2}$。
+\end{mathnote}
+
+由 $x = A\cos\Phi$、$v = -A\omega_0\sin\Phi$：
+\begin{equation}
+  \langle U\rangle = \frac{1}{2}kA^2\langle\cos^2\Phi\rangle = \frac{E}{2}, \qquad
+  \langle K\rangle = \frac{1}{2}mA^2\omega_0^2\langle\sin^2\Phi\rangle = \frac{E}{2} .
+  \label{eq:c1-average}
+\end{equation}
+\begin{symlist}
+  \langle U\rangle & 一個週期內位能的平均值（\si{J}） \\[3pt]
+  \langle K\rangle & 一個週期內動能的平均值（\si{J}） \\[3pt]
+  \frac{E}{2} & 兩者相等，各佔總能量的一半
+\end{symlist}
+\textbf{平均來說，動能等於位能。}這個「各佔一半」是簡諧振子的特點（位能是 $x^2$ 的形式才成立）。
+冊C 的能量均分定理會說：在一定溫度的熱平衡中，每個平方項平均分到同樣多的能量——振子有兩個平方項（$\frac{1}{2}mv^2$ 和 $\frac{1}{2}kx^2$），正好對應這裡的「各佔一半」。
+
+\paragraph{時間平均與位置分佈（選讀）。}振子在哪裡停留得最久？速度慢的地方。在位置 $x$ 附近長 $\Delta x$ 的小段中停留的時間約 $\frac{\Delta x}{|v|}$，
+而 $|v| = \omega_0\sqrt{A^2 - x^2}$。所以在兩端（$|v| \to 0$）停留最久，在中間最短（圖~\ref{fig:c1-classical-prob}）。
+如果在隨機時刻拍一張照片，發現振子在 $x$ 附近的機會（每單位長度）是
+\begin{equation}
+  P(x) = \frac{1}{\pi\sqrt{A^2 - x^2}}, \qquad -A < x < A .
+  \label{eq:c1-prob}
+\end{equation}
+\begin{symlist}
+  P(x) & 找到振子的\textbf{機率密度}（\si{\per\metre}）：$P(x)\Delta x$ 是在 $x$ 到 $x + \Delta x$ 之間找到它的機率 \\[3pt]
+  \frac{1}{\pi} & 令總機率為 1 的常數（冊A 第 19 章）
+\end{symlist}
+冊E 第 8 章會把這條古典曲線和量子諧振子的機率分佈比較：能階越高，量子結果越接近這條 U 形曲線。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=11.5cm, height=6.4cm,
+  axis lines=left,
+  xlabel={$\frac{x}{A}$}, ylabel={$A\,P(x)$},
+  xmin=-1.15, xmax=1.15, ymin=0, ymax=1.6,
+  xtick={-1,-0.5,0,0.5,1}, ytick={0,0.5,1,1.5},
+  grid=major, grid style={qmgray!20},
+  clip=false]
+  \addplot[ybar interval, fill=qmteal!25, draw=qmteal!60] coordinates {
+    (-1,1.0242) (-0.8,0.4517) (-0.6,0.3692) (-0.4,0.3345) (-0.2,0.3205) (0,0.3205) (0.2,0.3345) (0.4,0.3692) (0.6,0.4517) (0.8,1.0242) (1.0,0)};
+  \addplot[qmblue, very thick, domain=-0.985:0.985, samples=120, smooth] {1/(pi*sqrt(1-x^2))};
+  \node[qmblue, anchor=west, font=\small] at (axis cs:0.5,1.35) {\ding{172} 兩端最高};
+  \node[qmteal!70!black, anchor=south, font=\small] at (axis cs:0,0.45) {\ding{173} 中間最低 $\frac{1}{\pi}$};
+\end{axis}
+\end{tikzpicture}
+\caption{簡諧振子的古典位置分佈（藍線）及其分段平均（綠色柱，每柱寬 $0.2A$）。\ding{172} 振子在轉折點附近速度慢，停留時間長，曲線在兩端急升；
+\ding{173} 經過中間時最快，停留最短。最外兩柱（$|x| > 0.8A$）佔去了約 41\% 的時間，雖然它們只佔全程的 20\%。}
+\label{fig:c1-classical-prob}
+\end{figure}
+
+\begin{example}[相空間橢圓與面積]
+一個 \SI{0.40}{kg} 的物體連在 $k = \SI{160}{\newton\per\metre}$ 的彈簧上，振幅 \SI{5.0}{cm}。
+(a) 求 $x$--$v$ 相軌跡橢圓的兩個半軸；(b) 求 $x$--$p$ 相空間中橢圓的面積，並驗證面積 $= \frac{E}{f_0}$。
+\begin{solution}
+$\omega_0 = \sqrt{\frac{160}{0.40}} = \SI{20}{\radian\per\second}$，$f_0 = \frac{20}{2\pi} \approx \SI{3.18}{Hz}$。
+
+\textbf{(a)} $x$ 方向半軸 $A = \SI{0.050}{m}$；$v$ 方向半軸 $A\omega_0 = 0.050 \times 20 = \SI{1.0}{\metre\per\second}$。
+
+\textbf{(b)} $p$ 方向半軸 $p_{\max} = m A\omega_0 = 0.40 \times 1.0 = \SI{0.40}{\kilogram\metre\per\second}$。面積 $= \pi \times 0.050 \times 0.40 \approx \SI{0.0628}{\joule\second}$。
+總能量 $E = \frac{1}{2} \times 160 \times 0.050^2 = \SI{0.20}{J}$，$\frac{E}{f_0} = \frac{0.20}{3.18} \approx \SI{0.0628}{\joule\second}$。$\checkmark$
+\begin{symlist}
+  p_{\max} & 最大動量（\si{\kilogram\metre\per\second}），在平衡位置 \\[3pt]
+  \SI{0.0628}{\joule\second} & 面積；是普朗克常數的約 $\num{9.5e31}$ 倍
+\end{symlist}
+\textbf{意義：}若玻爾-索末菲的規則適用，這個振子處於第 $n \approx \num{9.5e31}$ 個能階——量子化在日常尺度完全看不見。
+\end{solution}
+\end{example}
+
+\begin{example}[振子有多少時間在「外半段」？]
+一個簡諧振子振幅為 $A$。在一個週期中，它有多少比例的時間處於 $|x| > \frac{A}{2}$？這段時間內的平均動能佔 $E$ 的幾成？
+\begin{solution}
+$|x| > \frac{A}{2}$ 即 $|\cos\Phi| > \frac{1}{2}$。在一圈（$2\pi$）中，這發生在 $\Phi$ 離 0 或 $\pi$ 不到 $\frac{\pi}{3}$ 的範圍內，
+共 $4 \times \frac{\pi}{3} = \frac{4\pi}{3}$，佔一圈的 $\frac{4\pi}{3} \div 2\pi = \frac{2}{3}$。
+所以振子有\textbf{三分之二}的時間在外半段（雖然外半段只佔全程長度的一半）。
+
+在外半段，$U = E\cos^2\Phi$ 在 $\frac{1}{4}E$ 與 $E$ 之間，動能相應在 $\frac{3}{4}E$ 與 0 之間。
+用數值平均（把外半段的相位分成許多小份逐份平均，或用冊A 第 7 章的積分）得 $\langle K\rangle_{\text{外}} \approx 0.29E$；
+再由「整體平均 $\frac{E}{2}$ $=$ 外半段佔 $\frac{2}{3}$ 的平均 $+$ 內半段佔 $\frac{1}{3}$ 的平均」，內半段的平均動能約 $0.91E$。
+\begin{symlist}
+  \frac{2}{3} & 時間比例：振子在兩端附近慢，停留久 \\[3pt]
+  0.29E,\ 0.91E & 外、內半段的平均動能；$\frac{2}{3} \times 0.29 + \frac{1}{3} \times 0.91 \approx 0.50$ $\checkmark$
+\end{symlist}
+\textbf{意義：}這與圖~\ref{fig:c1-classical-prob} 一致：振子大部分時間在兩端「磨蹭」，只是很快地「衝」過中間。
+\end{solution}
+\end{example}
+
+\begin{example}[量子化看得見嗎？]
+(a) 氯化氫分子振動 $f_0 = \SI{8.97e13}{Hz}$。求相鄰能階的間隔 $hf_0$ 和零點能（以 eV 表示，$\SI{1}{eV} = \SI{1.602e-19}{J}$）。
+(b) 一個 \SI{1.0}{kg}、擺長 \SI{1.0}{m} 的單擺以弧長振幅 \SI{0.10}{m} 擺動。求它的能量相當於多少個 $hf_0$。
+\begin{solution}
+\textbf{(a)} $hf_0 = \num{6.626e-34} \times \num{8.97e13} \approx \SI{5.94e-20}{J} \approx \SI{0.371}{eV}$；零點能 $\frac{1}{2}hf_0 \approx \SI{0.185}{eV}$。
+室溫下分子熱運動的典型能量只有約 \SI{0.026}{eV}（冊C），遠小於 \SI{0.371}{eV}，所以室溫的 HCl 分子幾乎全部停在 $n = 0$：
+它們的振動\textbf{不能}用古典的「任何能量」描述，量子效應非常明顯。
+
+\textbf{(b)} $\omega_0 = \sqrt{\frac{9.8}{1.0}} \approx \SI{3.13}{\radian\per\second}$，$f_0 \approx \SI{0.498}{Hz}$。
+$E = \frac{1}{2}m\omega_0^2A^2 = \frac{1}{2} \times 1.0 \times 9.8 \times 0.10^2 = \SI{0.049}{J}$。$hf_0 = \num{6.626e-34} \times 0.498 \approx \SI{3.30e-34}{J}$。
+\[ n \approx \frac{E}{hf_0} = \frac{0.049}{\num{3.30e-34}} \approx \num{1.5e32} . \]
+\textbf{意義：}單擺的能階間隔只是它能量的 $10^{-32}$，比任何儀器能分辨的都小得多——能量看起來連續。
+量子效應只在 $hf_0$ 與振子的能量可比時才顯現：分子、晶格、電路中的超導量子位元。
+\end{solution}
+\end{example}
+
+\conceptcard{相空間}{phase space}
+{以位置為橫軸、速度（或動量）為縱軸的平面。振子每一刻的狀態是一個點，運動是點畫出的曲線。
+ 簡諧振子的相軌跡是順時針的橢圓，大小代表能量；在 $x$--$p$ 平面中，面積 $= \frac{E}{f_0}$。}
+{$m = \SI{0.40}{kg}$、$k = \SI{160}{\newton\per\metre}$、$A = \SI{5}{cm}$：半軸 \SI{0.05}{m} 和 \SI{1.0}{\metre\per\second}，面積 \SI{0.0628}{\joule\second}；
+ 阻尼振子的螺旋；大角度單擺的檸檬形軌跡和分界線。}
+{工程師用相圖分析電路和控制系統是否穩定；混沌理論（天氣、三體問題）靠相空間發現「奇異吸引子」；
+ 統計力學（冊C）在相空間中「數狀態」；量子力學（冊E）的能階來自相空間面積的量子化。}
+{\textbf{儀表板上的兩個錶}：車速錶和里程位置合在一起才是汽車的完整「狀態」。把兩個讀數畫成一個點，
+ 在圓形跑道上來回開的車，就會在這張圖上不停地畫同一個圈。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「相空間的橢圓是振子真正走的路線」]
+\textbf{不是。}振子只在一條直線上來回（一維運動）。橢圓是在一張「位置對速度」的\textbf{抽象}圖上畫出的，縱軸根本不是空間方向。
+正如冊B 第 11 章的參考圓不是真實存在的圓。
+\end{think}
+
+\begin{think}[常見誤解二：「平均位能就是振子在中間位置時的位能」]
+\textbf{不是。}振子在中間位置的位能是 0，但平均位能是 $\frac{E}{2}$。原因是振子大部分時間待在兩端附近（圖~\ref{fig:c1-classical-prob}），那裡位能大。
+另外，若對\textbf{位置}均勻平均（每個 $x$ 算一次），得到的是 $\frac{E}{3}$，不是 $\frac{E}{2}$——時間平均和位置平均是兩回事（習題 1.9）。
+\end{think}
+
+\begin{think}[常見誤解三：「兩條相軌跡可以相交」]
+\textbf{不能。}如果兩條軌跡相交，交點代表同一個狀態 $(x, v)$，但往後的運動卻有兩種——違反了\S\ref{sec:c1-ode} 的唯一性。
+所以相圖中的曲線永不相交（單擺的分界線在頂點「相接」，是因為那一點是平衡點，狀態點永遠到不了）。
+\end{think}
+
+\begin{physmeaning}[物理意義：狀態、能量與量子的橋樑]
+\textbf{1. 狀態需要兩個數。}相空間把「位置」和「速度」放在平等的地位，令「決定論」變得直觀：每個點有唯一的未來，軌跡永不相交。
+
+\textbf{2. 能量是相空間中的「地形」。}能量守恆令狀態點被困在一條等能量線上；阻尼令它向低能量處滑落。
+這個看法可以推廣到任何力學系統，是分析非線性振動和混沌的起點。
+
+\textbf{3. 面積是量子力學的入口。}相空間面積的單位是 \si{\joule\second}，與普朗克常數相同。量子諧振子的等距能階
+$\left(n + \frac{1}{2}\right)hf_0$ 可以理解為「每一格面積 $h$ 裝一個狀態」。分子振動光譜、固體的比熱（冊C）、光子（電磁場的諧振子，冊D、冊E）都由此而來。
+
+\textbf{接近理想的例子：}彈簧振子、小振幅單擺（同心橢圓）。\textbf{偏離的例子：}阻尼振子（螺旋）、大角度單擺（檸檬形）、翻圈的擺（開放曲線）。
+\end{physmeaning}
+
+\begin{simplebox}
+振子的「狀態」要用兩個數描述：在哪裡、跑多快。把這兩個數當成座標畫一個點，振動時這個點就繞着一個橢圓轉圈，順時針，一個週期一圈。
+橢圓越大，能量越大。平均來說，振子的能量一半是動能、一半是位能。
+橢圓的面積等於能量除以頻率；量子力學說這個面積只能一格一格地增加，所以振子的能量是一級一級的。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 由方程推出能量守恆：乘以 $\dot{x}$，$\dv{}{t}\left(\frac{1}{2}m\dot{x}^2 + \frac{1}{2}kx^2\right) = 0$。
+  \item 相空間 $(x, v)$：簡諧振子的軌跡是順時針橢圓 $\frac{x^2}{A^2} + \frac{v^2}{A^2\omega_0^2} = 1$；阻尼 $\to$ 螺旋；非諧 $\to$ 變形。
+  \item $x$--$p$ 面積 $= \frac{E}{f_0}$；量子：$E_n = \left(n + \frac{1}{2}\right)hf_0$，零點能 $\frac{1}{2}hf_0$。
+  \item 時間平均 $\langle K\rangle = \langle U\rangle = \frac{E}{2}$；振子大部分時間在兩端附近。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{各種振子：同一條方程，不同的「慣性」與「硬度」}
+\label{sec:c1-zoo}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節由方程推出了能量守恆 $\frac{1}{2}m\dot{x}^2 + \frac{1}{2}kx^2 = E$，也看到能量的寫法可以直接告訴我們運動的樣子。
+本節回答 Q6：把這個想法反過來用——\textbf{先寫出能量，再從能量讀出頻率}。這樣，轉動的物體、浮在水上的船、電路中的電荷、分子中的原子，
+全部可以用同一個方法處理，即使它們根本沒有彈簧，甚至「振動」的東西根本不是位置。
+\end{bridge}
+
+\subsection{判斷方法：慣性與硬度法}
+
+回顧：彈簧振子的能量是 $E = \frac{1}{2}m\dot{x}^2 + \frac{1}{2}kx^2$，而 $\omega_0 = \sqrt{\frac{k}{m}}$。
+假設另一個系統，用某個量 $q$（角度、高度、電荷……）描述它離開平衡的程度，而它的能量可以寫成
+\begin{equation}
+  E = \frac{1}{2}\,\mathcal{M}\,\dot{q}^2 + \frac{1}{2}\,\mathcal{K}\,q^2 .
+  \label{eq:c1-general-energy}
+\end{equation}
+\begin{symlist}
+  q & 描述系統狀態的\kw{廣義座標}{generalized coordinate}：可以是位移、角度、電荷等 \\[3pt]
+  \dot{q} & $q$ 的變化率（例如角速度、電流） \\[3pt]
+  \mathcal{M} & 「慣性」係數：動能中 $\dot{q}^2$ 前面的數（質量、轉動慣量、電感……） \\[3pt]
+  \mathcal{K} & 「硬度」係數：位能中 $q^2$ 前面的數（彈簧常數、扭轉常數、$\frac{1}{C}$……）
+\end{symlist}
+由能量守恆 $\dv{E}{t} = 0$ 和連鎖律：$\mathcal{M}\dot{q}\ddot{q} + \mathcal{K}q\dot{q} = 0$，約去 $\dot{q}$ 得 $\mathcal{M}\ddot{q} = -\mathcal{K}q$——\textbf{與彈簧振子完全同一條方程}，只是換了符號。所以
+
+\begin{keyidea}[慣性與硬度法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{選座標}：選一個量 $q$ 描述系統離開平衡的程度，平衡時 $q = 0$。
+  \item[\ding{173}] \textbf{寫動能}：把動能寫成 $\frac{1}{2}\mathcal{M}\dot{q}^2$，讀出「慣性」$\mathcal{M}$。
+  \item[\ding{174}] \textbf{寫位能}：把位能在平衡點附近寫成 $\frac{1}{2}\mathcal{K}q^2$（需要時用\S\ref{sec:c1-well} 的泰勒展開），讀出「硬度」$\mathcal{K}$。
+  \item[\ding{175}] \textbf{讀頻率}：$\omega_0 = \sqrt{\frac{\mathcal{K}}{\mathcal{M}}}$。
+\end{enumerate}
+口訣：\textbf{硬度除以慣性，開方就是角頻率。}
+\end{keyidea}
+
+下面用三個由淺入深的例子套用這個方法（圖~\ref{fig:c1-zoo-three}），然後再逐一詳細討論各種振子。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=7.4cm},
+  lab/.style={align=center, anchor=north, text width=4.6cm}]
+  % ---- 物理擺 ----
+  \node[panel] at (2.45,0.1) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {例一：物理擺};
+  \fill[pattern=north east lines, pattern color=qmgray] (1.85,3.0) rectangle (3.05,3.2);
+  \draw[thick] (1.85,3.0) -- (3.05,3.0);
+  \begin{scope}[shift={(2.45,2.85)}, rotate=18]
+    \draw[fill=qmblue!25, draw=qmblue, thick] (-0.12,0.1) rectangle (0.12,-2.2);
+    \fill (0,0) circle (0.05);
+    \fill[qmred] (0,-1.05) circle (0.07);
+  \end{scope}
+  \draw[dashed, qmgray] (2.45,2.85) -- (2.45,0.75);
+  \node[qmred, font=\scriptsize] at (3.3,1.95) {質心};
+  \draw[qmorange, thick] (2.45,2.25) arc (270:288:0.6);
+  \node[qmorange, font=\scriptsize, anchor=east] at (2.4,2.15) {$\theta$};
+  \node[lab] at (2.45,0.55) {$K = \frac{1}{2}I\dot{\theta}^2$，$U \approx \frac{1}{2}mgd\,\theta^2$\\[2pt]
+     $\mathcal{M} = I$，$\mathcal{K} = mgd$\\[2pt] $\Rightarrow$ \textcolor{qmblue}{$\omega_0 = \sqrt{\frac{mgd}{I}}$}};
+  % ---- 扭擺 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,0.1) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {例二：扭擺};
+  \fill[pattern=north east lines, pattern color=qmgray] (1.85,3.0) rectangle (3.05,3.2);
+  \draw[thick] (1.85,3.0) -- (3.05,3.0);
+  \draw[qmgray!70!black, thick] (2.45,3.0) -- (2.45,1.55);
+  \draw[fill=qmteal!25, draw=qmteal, thick] (2.45,1.35) ellipse (1.2 and 0.35);
+  \draw[fill=qmteal!40, draw=qmteal, thick] (1.25,1.35) -- (1.25,1.15) arc (180:360:1.2 and 0.35) -- (3.65,1.35);
+  \draw[->, qmorange, thick] (1.6,1.75) arc (160:40:0.95 and 0.3);
+  \node[qmorange, font=\scriptsize] at (3.35,1.95) {$\theta$};
+  \node[font=\scriptsize, anchor=west] at (2.5,2.5) {金屬絲 $\kappa$};
+  \node[lab] at (2.45,0.55) {$K = \frac{1}{2}I\dot{\theta}^2$，$U = \frac{1}{2}\kappa\,\theta^2$\\[2pt]
+     $\mathcal{M} = I$，$\mathcal{K} = \kappa$\\[2pt] $\Rightarrow$ \textcolor{qmteal}{$\omega_0 = \sqrt{\frac{\kappa}{I}}$}};
+  \end{scope}
+  % ---- LC ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,0.1) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {例三：LC 電路};
+  \draw[thick] (1.2,1.1) rectangle (3.7,2.9);
+  \fill[white] (1.0,1.8) rectangle (1.4,2.2);
+  \draw[very thick] (0.95,1.9) -- (1.45,1.9);
+  \draw[very thick] (0.95,2.1) -- (1.45,2.1);
+  \node[font=\scriptsize, anchor=east] at (0.95,2.0) {$C$};
+  \fill[white] (3.5,1.45) rectangle (3.9,2.55);
+  \draw[thick, qmorange, decorate, decoration={coil, aspect=0.6, segment length=1.6mm, amplitude=0.18cm}] (3.7,1.45) -- (3.7,2.55);
+  \node[font=\scriptsize, anchor=west] at (3.95,2.0) {$L$};
+  \draw[->, qmred, thick] (2.0,2.9) -- (2.8,2.9);
+  \node[qmred, font=\scriptsize, anchor=north] at (2.45,2.85) {$I = \dot{q}$};
+  \node[font=\scriptsize] at (1.75,2.4) {$+q$};
+  \node[font=\scriptsize] at (1.75,1.6) {$-q$};
+  \node[lab] at (2.45,0.55) {$E = \frac{1}{2}L\dot{q}^2 + \frac{1}{2}\frac{q^2}{C}$\\[2pt]
+     $\mathcal{M} = L$，$\mathcal{K} = \frac{1}{C}$\\[2pt] $\Rightarrow$ \textcolor{qmorange}{$\omega_0 = \frac{1}{\sqrt{LC}}$}};
+  \end{scope}
+\end{tikzpicture}
+\caption{慣性與硬度法的三個例子。例一：繞固定軸擺動的剛體（紅點是質心，距轉軸 $d$）；例二：掛在金屬絲下扭來扭去的圓盤；
+例三：電容 $C$ 與電感 $L$ 組成的電路，電荷 $q$ 在電容兩板之間來回流動。三者的「振動量」分別是角度、角度和電荷。}
+\label{fig:c1-zoo-three}
+\end{figure}
+
+\paragraph{例一：物理擺。}\ding{172} $q = \theta$（與豎直線的夾角）。\ding{173} 剛體繞固定軸轉動的動能是 $\frac{1}{2}I\dot{\theta}^2$（冊B 第 8 章），$\mathcal{M} = I$。
+\ding{174} 質心比最低點高 $d(1 - \cos\theta) \approx \frac{d\theta^2}{2}$，位能 $\approx \frac{1}{2}mgd\,\theta^2$，$\mathcal{K} = mgd$。\ding{175} $\omega_0 = \sqrt{\frac{mgd}{I}}$。
+
+\paragraph{例二：扭擺。}\ding{172} $q = \theta$（圓盤轉過的角度）。\ding{173} $\mathcal{M} = I$。\ding{174} 金屬絲被扭轉 $\theta$ 時產生回復力矩 $-\kappa\theta$，
+位能 $\frac{1}{2}\kappa\theta^2$（與彈簧同理：「力矩 $\times$ 角度」圖下的三角形面積），$\mathcal{K} = \kappa$。\ding{175} $\omega_0 = \sqrt{\frac{\kappa}{I}}$。
+
+\paragraph{例三：LC 電路。}\ding{172} $q =$ 電容上的電荷。\ding{173} 電流 $I = \dot{q}$ 流過電感時，電感儲存磁場能量 $\frac{1}{2}LI^2 = \frac{1}{2}L\dot{q}^2$，$\mathcal{M} = L$。
+\ding{174} 電容儲存電場能量 $\frac{1}{2}\frac{q^2}{C}$，$\mathcal{K} = \frac{1}{C}$。\ding{175} $\omega_0 = \sqrt{\frac{1}{LC}} = \frac{1}{\sqrt{LC}}$。
+
+\textbf{連回前面的結果：}例一中把剛體縮成一個點（$I = md^2$），得 $\omega_0 = \sqrt{\frac{g}{d}}$，就是冊B 第 11 章的單擺；例三沒有任何東西在「擺動」，
+但它的方程和彈簧振子一模一樣——\S\ref{sec:c1-ode} 的全部結果（通解、相位、複數）都可以原封不動搬過去。
+
+\textbf{生活類比：}慣性與硬度法像\textbf{換算貨幣}：不同國家（系統）用不同的貨幣（米、弧度、庫侖），但「買一個振動」的價格公式都一樣——
+硬度除以慣性再開方。你只要認出哪個是「慣性」、哪個是「硬度」。
+
+\subsection{物理擺}
+
+\begin{definition}[物理擺]
+任何繞一條固定水平軸擺動的剛體，叫\kw{物理擺}{physical pendulum}（也叫複擺）。設剛體質量 $m$、繞轉軸的轉動慣量 $I$、質心到轉軸的距離 $d$。
+\end{definition}
+由慣性與硬度法，小角度時
+\begin{equation}
+  \omega_0 = \sqrt{\frac{mgd}{I}}, \qquad T = 2\pi\sqrt{\frac{I}{mgd}} = 2\pi\sqrt{\frac{L_{\text{eq}}}{g}}, \qquad L_{\text{eq}} = \frac{I}{md} .
+  \label{eq:c1-physpend}
+\end{equation}
+\begin{symlist}
+  I & 剛體繞\textbf{轉軸}（不是質心）的轉動慣量（\si{\kilogram\square\metre}），冊B 第 8 章 \\[3pt]
+  d & 質心到轉軸的距離（\si{m}） \\[3pt]
+  mgd & 「硬度」：每轉 1 弧度，重力產生多少回復力矩（\si{\newton\metre\per\radian}） \\[3pt]
+  L_{\text{eq}} & \kw{等效擺長}{equivalent length}（\si{m}）：週期相同的單擺的長度
+\end{symlist}
+由\kw{平行軸定理}{parallel-axis theorem}（冊B 第 8 章）$I = I_{\text{cm}} + md^2$，等效擺長 $L_{\text{eq}} = d + \frac{I_{\text{cm}}}{md}$ 永遠比 $d$ 長：
+物理擺比「把全部質量集中在質心」的單擺擺得慢，因為剛體中離轉軸較遠的部分令慣性增加得比回復力矩多。
+
+\paragraph{均勻細棒。}長 $L$、繞一端轉動：$I = \frac{1}{3}mL^2$，$d = \frac{L}{2}$，所以 $L_{\text{eq}} = \frac{\frac{1}{3}mL^2}{\frac{1}{2}mL} = \frac{2}{3}L$，$T = 2\pi\sqrt{\frac{2L}{3g}}$。
+\SI{1.00}{m} 長的棒：$T = 2\pi\sqrt{\frac{2}{29.4}}\ \si{s} \approx \SI{1.64}{s}$，比 \SI{1.00}{m} 單擺的 \SI{2.01}{s} 快。
+
+\paragraph{走路的腿。}人走路時，腿大致像一個繞髖關節自由擺動的物理擺。把 \SI{0.90}{m} 長的腿當作均勻細棒：$T \approx 2\pi\sqrt{\frac{2 \times 0.90}{3 \times 9.8}}\ \si{s} \approx \SI{1.55}{s}$，
+每一步（半個週期）約 \SI{0.78}{s}。真實的腿質量集中在上半部，$L_{\text{eq}}$ 較短，所以自然步速更快一些。
+這解釋了為什麼長腿的人（和動物）自然步頻較慢，也解釋了為什麼刻意走得比「擺動頻率」快或慢都比較累：腿不再順着自己的節奏擺。
+
+\begin{example}[米尺擺：轉軸放在哪裡週期最短？]
+一把均勻的米尺（長 \SI{1.00}{m}）上鑽了幾個小孔，可以掛在釘子上擺動。轉軸離中心 $d$。
+(a) 求週期 $T(d)$ 的公式；(b) 計算 $d = \SI{0.10}{m}$、\SI{0.25}{m}、\SI{0.50}{m} 的週期；(c) 哪個 $d$ 週期最短？
+\begin{solution}
+\textbf{(a)} 繞中心：$I_{\text{cm}} = \frac{1}{12}mL^2 = \frac{m}{12}$（$L = \SI{1}{m}$）。平行軸定理：$I = m\left(\frac{1}{12} + d^2\right)$。代入式~\eqref{eq:c1-physpend}：
+\[ T(d) = 2\pi\sqrt{\frac{\frac{1}{12} + d^2}{g\,d}}\ \ (\text{$d$ 以米計}). \]
+\textbf{(b)} 例如 $d = 0.25$：$\frac{0.0833 + 0.0625}{9.8 \times 0.25} = \frac{0.1458}{2.45} = 0.05952$，$T = 2\pi \times 0.2440 \approx \SI{1.53}{s}$。其餘見下表：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$d$（m） & 0.05 & 0.10 & 0.20 & 0.289 & 0.40 & 0.50 \\
+\midrule
+$T$（s） & 2.63 & 1.94 & 1.58 & 1.525 & 1.57 & 1.64 \\
+$L_{\text{eq}}$（m） & 1.72 & 0.93 & 0.62 & 0.577 & 0.61 & 0.67 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{(c)} $L_{\text{eq}} = d + \frac{1}{12d}$。兩項一增一減；它們的乘積固定為 $\frac{1}{12}$，和在兩項相等時最小（冊A 第 5 章可用導數證明）：
+$d = \frac{1}{12d}$，$d = \frac{1}{\sqrt{12}} \approx \SI{0.289}{m}$，此時 $L_{\text{eq}} = 2d \approx \SI{0.577}{m}$，$T_{\min} = 2\pi\sqrt{\frac{0.577}{9.8}} \approx \SI{1.525}{s}$。
+\begin{symlist}
+  \frac{1}{12d} & 由 $\frac{I_{\text{cm}}}{md}$ 而來：轉軸越靠近中心，這一項越大 \\[3pt]
+  d = \frac{L}{\sqrt{12}} & 最短週期的轉軸位置；此時週期對 $d$ 的小改變最不敏感
+\end{symlist}
+\textbf{意義：}轉軸太靠近中心（$d \to 0$），回復力矩 $mgd$ 趨向零，週期趨向無限；轉軸在末端，慣性大。中間有一個最佳點（圖~\ref{fig:c1-meterstick}）。
+在最佳點附近，轉軸位置稍有誤差週期也幾乎不變——用擺做精密計時或測量時，這是一個很有用的性質。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=11.5cm, height=6.4cm,
+  axis lines=left,
+  xlabel={轉軸離中心的距離 $d$（m）}, ylabel={週期 $T$（s）},
+  xmin=0, xmax=0.55, ymin=1.3, ymax=2.8,
+  xtick={0,0.1,0.2,0.3,0.4,0.5}, ytick={1.4,1.6,1.8,2.0,2.2,2.4,2.6},
+  grid=major, grid style={qmgray!20},
+  clip=false]
+  \addplot[qmblue, very thick, domain=0.045:0.5, samples=100, smooth] {2*pi*sqrt((1/12+x^2)/(9.8*x))};
+  \fill[qmred] (axis cs:0.2887,1.525) circle (2pt);
+  \node[qmred, anchor=north, font=\small] at (axis cs:0.2887,1.49) {\ding{172} 最短 \SI{1.525}{s}};
+  \node[qmblue, anchor=west, font=\small] at (axis cs:0.075,2.45) {\ding{173} 轉軸近中心：回復力矩小};
+  \fill[qmorange] (axis cs:0.5,1.639) circle (2pt);
+  \node[qmorange!80!black, anchor=south east, font=\small] at (axis cs:0.49,1.68) {\ding{174} 掛在末端};
+\end{axis}
+\end{tikzpicture}
+\caption{米尺擺的週期與轉軸位置的關係。\ding{172} $d = \frac{L}{\sqrt{12}} \approx \SI{0.289}{m}$ 時週期最短，曲線在那裡是平的；
+\ding{173} 轉軸靠近中心時，重力幾乎不產生力矩，週期急升；\ding{174} 掛在末端（$d = \SI{0.5}{m}$）時 $T \approx \SI{1.64}{s}$。}
+\label{fig:c1-meterstick}
+\end{figure}
+
+\subsection{扭擺與機械錶的擺輪}
+
+\begin{definition}[扭擺]
+一個剛體被彈性的金屬絲或螺旋彈簧連着，轉過角度 $\theta$ 時受到回復力矩 $\tau = -\kappa\theta$，這個系統叫\kw{扭擺}{torsion pendulum}。
+\end{definition}
+由慣性與硬度法（$\mathcal{M} = I$，$\mathcal{K} = \kappa$）：
+\begin{equation}
+  \omega_0 = \sqrt{\frac{\kappa}{I}}, \qquad T = 2\pi\sqrt{\frac{I}{\kappa}} .
+  \label{eq:c1-torsion}
+\end{equation}
+\begin{symlist}
+  \kappa & \kw{扭轉常數}{torsion constant}（\si{\newton\metre\per\radian}）：每扭轉 1 弧度產生多少回復力矩；這是「轉動版」的彈簧常數 \\[3pt]
+  I & 剛體繞轉軸的轉動慣量（\si{\kilogram\square\metre}） \\[3pt]
+  \tau & 回復力矩（\si{\newton\metre}），冊B 第 8 章
+\end{symlist}
+與單擺和物理擺不同，扭擺的回復力矩 $-\kappa\theta$ 在相當大的角度內都準確地與角度成正比（只要金屬絲沒有被扭過彈性限度），而且\textbf{與重力無關}。
+所以扭擺可以做大角度的簡諧振動，在任何方向、甚至在太空中都能工作。
+
+機械錶的心臟是\kw{擺輪}{balance wheel}：一個小金屬輪連着一條極細的螺旋彈簧，叫\kw{游絲}{hairspring}。擺輪每秒來回若干次，
+每來回半次就讓齒輪前進一格——那就是機械錶「滴答」聲的來源。
+
+\begin{example}[機械錶的擺輪]
+一個現代機械錶的擺輪轉動慣量約 $I = \SI{1.0e-9}{\kilogram\square\metre}$（即 10 毫克平方厘米），每小時「滴答」\num{28800} 次（每來回一次滴答兩次）。
+(a) 擺輪的頻率是多少？(b) 游絲的扭轉常數是多少？(c) 天氣熱時游絲的 $\kappa$ 減少了 0.01\%，錶每天慢多少秒？
+\begin{solution}
+\textbf{(a)} 每小時 \num{28800} 次滴答 $=$ \num{14400} 次來回，$f_0 = \frac{14400}{3600} = \SI{4.0}{Hz}$。
+
+\textbf{(b)} 由式~\eqref{eq:c1-torsion}，$\kappa = I\omega_0^2 = I(2\pi f_0)^2 = \num{1.0e-9} \times (8\pi)^2 \approx \SI{6.3e-7}{\newton\metre\per\radian}$。
+\begin{symlist}
+  (2\pi f_0)^2 & $= (8\pi)^2 \approx 632$（\si{\per\second\squared}） \\[3pt]
+  \kappa & 極小：扭轉一整個弧度只需要約百萬分之零點六牛頓米的力矩
+\end{symlist}
+\textbf{(c)} $f_0 \propto \sqrt{\kappa}$。$\kappa$ 變為 $0.9999$ 倍，$f_0$ 變為 $\sqrt{0.9999} \approx 0.99995$ 倍，即慢了 0.005\%。
+一天 \SI{86400}{s} 中慢 $86400 \times 0.00005 \approx \SI{4.3}{s}$。
+
+\textbf{意義：}游絲的彈性只要隨溫度改變萬分之一，錶每天就差四秒多。二十世紀初發明的特殊合金（例如彈性幾乎不隨溫度改變的「恆彈性合金」）
+和今天的矽游絲，就是為了解決這個問題。石英錶用石英晶體（\SI{32768}{Hz}，冊B 第 11 章）代替擺輪，準確度一般再提高十倍以上。
+\end{solution}
+\end{example}
+
+\subsection{浮體與 U 形管}
+
+\paragraph{浮體。}冊B 第 11 章已用回復力判斷法分析過浮在水面的木塊。用慣性與硬度法看：設浮體截面積 $S$（側面垂直）、質量 $m$，
+比平衡時多沉下 $y$，就多排開 $\rho Sy$ 體積的水，浮力增加 $\rho gSy$。位能（重力位能與浮力的淨效應）是 $\frac{1}{2}\rho gS\,y^2$，所以 $\mathcal{K} = \rho gS$、$\mathcal{M} = m$：
+\begin{equation}
+  T = 2\pi\sqrt{\frac{m}{\rho gS}} = 2\pi\sqrt{\frac{h}{g}} .
+  \label{eq:c1-float}
+\end{equation}
+\begin{symlist}
+  \rho & 液體的密度（\si{\kilogram\per\cubic\metre}），水約 1000，海水約 1025 \\[3pt]
+  S & 浮體在水線處的截面積（\si{\square\metre}） \\[3pt]
+  h & 平衡時浸在水中的深度（\si{m}）；由浮力 $=$ 重力，$\rho gSh = mg$，所以 $\frac{m}{\rho S} = h$
+\end{symlist}
+例如密度 \SI{600}{\kilogram\per\cubic\metre}、高 \SI{0.20}{m} 的木塊浮在水中，浸入 $0.60 \times 0.20 = \SI{0.12}{m}$，$T = 2\pi\sqrt{\frac{0.12}{9.8}} \approx \SI{0.70}{s}$。
+有趣的是：週期與擺長為 $h$ 的單擺一樣，就像冊B 第 11 章的豎直彈簧（$T = 2\pi\sqrt{\frac{d}{g}}$）。船舶工程師把這種上下起伏叫「垂盪」，
+並設計船的吃水深度，令垂盪週期避開海浪的常見週期（第 2 章：共振）。
+
+\paragraph{U 形管（推廣）。}冊B 第 11 章算過兩臂豎直的 U 形管：$T = 2\pi\sqrt{\frac{\ell}{2g}}$（$\ell$ 是水柱總長）。
+若兩臂分別與水平成 $\alpha_1$、$\alpha_2$ 角，水柱沿管移動 $y$ 時，兩邊水面的高度改變 $y\sin\alpha_1$ 和 $y\sin\alpha_2$。重複同樣的論證得
+$\mathcal{K} = \rho gS(\sin\alpha_1 + \sin\alpha_2)$，$\mathcal{M} = \rho S\ell$：
+\[ T = 2\pi\sqrt{\frac{\ell}{g(\sin\alpha_1 + \sin\alpha_2)}} . \]
+\begin{symlist}
+  \sin\alpha_1 + \sin\alpha_2 & 兩臂豎直時等於 2，回到冊B 第 11 章的結果；臂越平，回復越弱，週期越長
+\end{symlist}
+
+\subsection{LC 電路：沒有東西在擺動的振子}
+
+冊D 會詳細介紹電路；這裡只需要三件事：
+\begin{itemize}
+  \item \kw{電容器}{capacitor}：兩塊靠近的金屬板，可以一板帶 $+q$、另一板帶 $-q$ 的電荷。它儲存的能量是 $\frac{1}{2}\frac{q^2}{C}$，
+        $C$ 叫\kw{電容}{capacitance}（單位：法拉，F）。電容越大，同樣電荷儲存的能量越少（越「軟」）。
+  \item \kw{電感器}{inductor}：一個線圈。電流 $I$ 流過時，它儲存磁場能量 $\frac{1}{2}LI^2$，$L$ 叫\kw{電感}{inductance}（單位：亨利，H）。
+        電感令電流「不願意」突然改變，就像質量令速度不願意突然改變。
+  \item 電流就是電荷的流動速率：$I = \dot{q}$。
+\end{itemize}
+把充了電的電容器接上電感，電荷流過線圈（電場能量變成磁場能量）；電容放完電後，線圈中的電流不肯停，繼續流，把電容反方向充電；然後又流回來……
+這就是\kw{LC 振盪}{LC oscillation}。總能量
+\begin{equation}
+  E = \frac{1}{2}L\dot{q}^2 + \frac{1}{2}\frac{q^2}{C}, \qquad \omega_0 = \frac{1}{\sqrt{LC}} .
+  \label{eq:c1-LC}
+\end{equation}
+\begin{symlist}
+  q & 電容器上的電荷（庫侖，C）：扮演位移 $x$ \\[3pt]
+  \dot{q} = I & 電流（安培，A）：扮演速度 $v$ \\[3pt]
+  L & 電感（H）：扮演質量 $m$ \\[3pt]
+  \frac{1}{C} & 電容的倒數（\si{\per\farad}）：扮演彈簧常數 $k$ \\[3pt]
+  \omega_0 & $\sqrt{\frac{\mathcal{K}}{\mathcal{M}}} = \sqrt{\frac{1}{LC}}$（\si{\radian\per\second}）
+\end{symlist}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}lll@{}}
+\toprule
+彈簧振子 & LC 電路 & 意義 \\
+\midrule
+位移 $x$ & 電荷 $q$ & 離開平衡的程度 \\
+速度 $v = \dot{x}$ & 電流 $I = \dot{q}$ & 變化率 \\
+質量 $m$ & 電感 $L$ & 慣性：抗拒變化 \\
+彈簧常數 $k$ & $\frac{1}{C}$ & 硬度：偏離時的「推回」 \\
+動能 $\frac{1}{2}mv^2$ & 磁場能量 $\frac{1}{2}LI^2$ & 與變化率有關的能量 \\
+彈性位能 $\frac{1}{2}kx^2$ & 電場能量 $\frac{1}{2}\frac{q^2}{C}$ & 與偏離有關的能量 \\
+$\omega_0 = \sqrt{\frac{k}{m}}$ & $\omega_0 = \frac{1}{\sqrt{LC}}$ & 固有角頻率 \\
+阻力 $-bv$（第 2 章） & 電阻 $-RI$（冊D） & 把能量變成熱 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{example}[收音機選台]
+一部 FM 收音機的調諧電路用一個 $L = \SI{0.10}{\micro\henry}$ 的線圈和一個可變電容。FM 廣播的頻率範圍是 \SI{88}{MHz} 至 \SI{108}{MHz}。
+可變電容要能在什麼範圍內調節？
+\begin{solution}
+由 $f_0 = \frac{1}{2\pi\sqrt{LC}}$ 解出 $C$：兩邊平方，$f_0^2 = \frac{1}{4\pi^2LC}$，所以 $C = \frac{1}{4\pi^2f_0^2L} = \frac{1}{(2\pi f_0)^2L}$。
+\begin{itemize}
+  \item $f_0 = \SI{88}{MHz}$：$(2\pi \times \num{88e6})^2 \approx \num{3.057e17}$，$C = \frac{1}{\num{3.057e17} \times \num{1.0e-7}}\ \si{F} \approx \SI{3.27e-11}{F} = \SI{32.7}{pF}$。
+  \item $f_0 = \SI{108}{MHz}$：$(2\pi \times \num{108e6})^2 \approx \num{4.605e17}$，$C \approx \SI{21.7}{pF}$。
+\end{itemize}
+\begin{symlist}
+  \si{\micro\henry} & 微亨利，$\SI{1}{\micro\henry} = \SI{1e-6}{H}$ \\[3pt]
+  \si{pF} & 皮法拉，$\SI{1}{pF} = \SI{1e-12}{F}$
+\end{symlist}
+\textbf{答案：}約 \SI{22}{pF} 至 \SI{33}{pF}。頻率高的電台對應較小的電容（$f_0 \propto \frac{1}{\sqrt{C}}$，就像彈簧越硬頻率越高）。
+
+\textbf{意義：}轉動收音機的調諧旋鈕，就是改變 $C$，令電路的固有頻率等於你想聽的電台頻率。電路只對頻率接近 $f_0$ 的訊號有強烈反應——
+這是第 2 章\textbf{共振}的應用，那時我們會解釋為什麼它能從幾十個電台中「挑出」一個。
+\end{solution}
+\end{example}
+
+\subsection{分子振動：約化質量與同位素效應}
+
+冊B 第 11 章估計氯化氫的振動頻率時，只讓很輕的氫原子振動，把氯原子當作不動。其實兩個原子都在動，只是氯動得少。怎樣準確處理？
+
+設兩個原子質量 $m_1$、$m_2$，位置 $x_1$、$x_2$，中間的「化學鍵彈簧」常數 $k$，自然長度 $r_0$。定義鍵的伸長 $y = (x_2 - x_1) - r_0$。
+彈簧拉原子 1 向右 $+ky$、拉原子 2 向左 $-ky$：
+\[ m_1\ddot{x}_1 = +ky, \qquad m_2\ddot{x}_2 = -ky . \]
+兩式分別除以 $m_1$、$m_2$ 再相減（第二式減第一式），因為 $\ddot{y} = \ddot{x}_2 - \ddot{x}_1$：
+\begin{equation}
+  \ddot{y} = -ky\left(\frac{1}{m_1} + \frac{1}{m_2}\right) = -\frac{k}{\mu}\,y, \qquad
+  \mu = \frac{1}{\frac{1}{m_1} + \frac{1}{m_2}} = \frac{m_1m_2}{m_1 + m_2} .
+  \label{eq:c1-reduced}
+\end{equation}
+\begin{symlist}
+  y & 鍵長偏離平衡鍵長的量（\si{m}） \\[3pt]
+  \mu & \kw{約化質量}{reduced mass}（\si{kg}）：兩體問題化為一體問題時的等效質量 \\[3pt]
+  \frac{1}{m_1} + \frac{1}{m_2} & 「兩個原子都容易被推動」的程度相加：一邊越輕，鍵越容易伸縮
+\end{symlist}
+所以兩原子振動就像一個質量為 $\mu$ 的物體接在彈簧上，$\omega_0 = \sqrt{\frac{k}{\mu}}$。約化質量比兩個質量中\textbf{較小}的那個還要小；
+若一個遠重於另一個（$m_2 \gg m_1$），$\mu \approx m_1$，回到「只有輕原子振動」的近似。
+
+\paragraph{氯化氫的真實數據。}H 的質量 1.00783 u，$^{35}$Cl 的質量 34.96885 u（$\SI{1}{u} = \SI{1.66054e-27}{kg}$）：
+$\mu = \frac{1.00783 \times 34.96885}{35.97668}\ \text{u} \approx 0.97960\ \text{u} \approx \SI{1.6267e-27}{kg}$，只比氫原子輕約 3\%。
+光譜學測得 HCl 的振動頻率 $f_0 \approx \SI{8.97e13}{Hz}$，反推 $k = \mu\omega_0^2 \approx \SI{516}{\newton\per\metre}$——冊B 第 11 章引用的正是這個值。
+
+\begin{think}[光譜學的「波數」]
+化學家和光譜學家不用 Hz，而用 $\tilde{\nu} = \frac{f}{c}$（即 $\frac{1}{\lambda}$）描述分子振動，單位 \si{\per\centi\metre}，也叫「波數」。
+HCl 的 $\tilde{\nu} \approx \frac{\num{8.97e13}}{\num{3.00e10}} \approx \SI{2990}{\per\centi\metre}$（光速以 \si{\centi\metre\per\second} 計；更精確的光譜數據是 \SI{2991}{\per\centi\metre}，下面採用這個值）。
+\textbf{注意：}這與第 4 章波的「波數」$k = \frac{2\pi}{\lambda}$ 相差一個 $2\pi$，是兩個不同的量。本書提到分子光譜時用 $\tilde{\nu}$，講波時用 $k$。
+\end{think}
+
+\begin{example}[同位素效應：HCl 與 DCl]
+把 HCl 的氫換成它的同位素氘（D，質量 2.01410 u）。化學鍵由電子決定，與原子核的質量無關，所以 $k$ 不變。
+(a) 求 DCl 的約化質量和振動波數；(b) 天然氯中有約 24\% 是 $^{37}$Cl（質量 36.96590 u）。H$^{35}$Cl 和 H$^{37}$Cl 的振動波數相差多少？
+\begin{solution}
+$\tilde{\nu} \propto f_0 \propto \frac{1}{\sqrt{\mu}}$（$k$ 相同），所以只要比較約化質量。
+
+\textbf{(a)} $\mu_{\text{DCl}} = \frac{2.01410 \times 34.96885}{36.98295}\ \text{u} \approx 1.9044\ \text{u}$。
+\[ \tilde{\nu}_{\text{DCl}} = \tilde{\nu}_{\text{HCl}}\sqrt{\frac{\mu_{\text{HCl}}}{\mu_{\text{DCl}}}} = 2991 \times \sqrt{\frac{0.97960}{1.9044}}\ \si{\per\centi\metre} \approx 2991 \times 0.7172 \approx \SI{2145}{\per\centi\metre}. \]
+\textbf{(b)} $\mu_{\text{H}^{37}\text{Cl}} = \frac{1.00783 \times 36.96590}{37.97373}\ \text{u} \approx 0.98108\ \text{u}$。
+\[ \Delta\tilde{\nu} = 2991 \times \left(1 - \sqrt{\frac{0.97960}{0.98108}}\right)\ \si{\per\centi\metre} \approx 2991 \times 0.00076 \approx \SI{2.3}{\per\centi\metre}. \]
+\begin{symlist}
+  \mu & 約化質量（u）：DCl 約是 HCl 的 1.94 倍 \\[3pt]
+  \sqrt{\frac{\mu_{\text{HCl}}}{\mu_{\text{DCl}}}} & 頻率之比：約化質量大，振動慢
+\end{symlist}
+\textbf{意義：}(a) 的預測與實驗值（約 \SI{2145}{\per\centi\metre}）幾乎完全吻合——這是「化學鍵像彈簧、原子像質點」這個模型的漂亮驗證。
+(b) HCl 的紅外吸收光譜中，每條譜線都分裂成兩條相距約 \SI{2}{\per\centi\metre}、強度比約 3 比 1 的線，正是兩種氯同位素的「指紋」。
+天文學家用同樣的方法，由星際分子的光譜量出遙遠星雲中同位素的比例。
+\end{solution}
+\end{example}
+
+\conceptcard{慣性與硬度}{inertia and stiffness}
+{任何能量可以寫成 $\frac{1}{2}\mathcal{M}\dot{q}^2 + \frac{1}{2}\mathcal{K}q^2$ 的系統都是簡諧振子，$\omega_0 = \sqrt{\frac{\mathcal{K}}{\mathcal{M}}}$。
+ $\mathcal{M}$ 可以是質量、轉動慣量、電感、約化質量；$\mathcal{K}$ 可以是彈簧常數、$mgd$、扭轉常數、$\frac{1}{C}$、$\rho gS$。}
+{米尺擺最短週期 \SI{1.525}{s}；機械錶擺輪 \SI{4}{Hz}、$\kappa \approx \SI{6.3e-7}{\newton\metre\per\radian}$；FM 收音機 $L = \SI{0.10}{\micro\henry}$、$C = \SI{22}{pF} 至 \SI{33}{pF}$；
+ HCl 的 $\mu \approx 0.98$ u、$k \approx \SI{516}{\newton\per\metre}$、DCl 振動慢 28\%。}
+{鐘錶、收音機與手機的振盪電路、分子光譜分析（辨認分子、同位素）、船舶設計、步態研究、地震儀（用長週期的擺感應地面運動）。}
+{\textbf{同一首歌的不同樂器版本}：旋律（方程 $\mathcal{M}\ddot{q} = -\mathcal{K}q$）完全相同，只是樂器（質量、轉動慣量、電感）不同。
+ 學會了一種樂器的樂譜，換一種樂器只要認出音符對應的按鍵。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「物理擺的擺長就是轉軸到質心的距離」]
+\textbf{不是。}等效擺長 $L_{\text{eq}} = \frac{I}{md} = d + \frac{I_{\text{cm}}}{md}$，永遠比 $d$ 長。例如均勻細棒掛在一端，質心在 $\frac{L}{2}$，等效擺長卻是 $\frac{2L}{3}$。
+只有全部質量集中在一點（單擺）時兩者才相等。
+\end{think}
+
+\begin{think}[常見誤解二：「換成重的同位素，化學鍵會變弱」]
+\textbf{不會。}化學鍵的「硬度」$k$ 由電子決定，原子核重一點不影響電子的分佈（近似地說）。頻率變低，是因為\textbf{慣性}（約化質量）變大，不是因為彈簧變軟。
+這和「換一個重的擺錘，彈簧振子變慢」是同一個道理。
+\end{think}
+
+\begin{think}[常見誤解三：「LC 電路中電荷繞着電路一直轉圈」]
+\textbf{不是。}電荷在電容兩板之間\textbf{來回}流動：一時順時針、一時逆時針，就像彈簧上的物體來回。電流本身在振動，平均值是零。
+\end{think}
+
+\begin{physmeaning}[物理意義：類比的力量]
+\textbf{1. 物理是關於「結構」而不是「材料」。}彈簧、剛體、液體、電路、分子，材料千差萬別，但能量的\textbf{結構}（兩個平方項）一樣，運動就一樣。
+二十世紀的工程師曾用電路來模擬機械系統（「類比電腦」），正是利用了這種對應。
+
+\textbf{2. 慣性與硬度的比賽。}$\omega_0 = \sqrt{\frac{\mathcal{K}}{\mathcal{M}}}$ 這個結構在全書不斷出現：第 4 章的波速 $\sqrt{\frac{F_{\mathrm{T}}}{\mu}}$（張力與線密度）、
+第 7 章的聲速（彈性與密度），都是「硬度除以慣性」的平方根。
+
+\textbf{接近理想的例子：}扭擺（大角度仍線性）、LC 電路（電阻很小時）、低溫下的分子振動。
+\textbf{偏離的例子：}大擺角的物理擺（非諧）、電阻大的電路（阻尼，第 2 章）、高能量的分子振動（摩斯位能，\S\ref{sec:c1-well}）。
+
+\textbf{科技應用：}機械錶、石英錶、手機與電腦中的振盪電路、收音機與電視的調諧器、紅外光譜儀、同位素分析、心臟起搏器的計時電路。
+\end{physmeaning}
+
+\begin{simplebox}
+不管振動的是什麼——擺動的尺、扭動的圓盤、上下浮沉的木塊、在電路中來回流動的電荷、化學鍵兩端的原子——只要把能量寫成「$\frac{1}{2} \times$ 慣性 $\times$（變化率）$^2$ $+$ $\frac{1}{2} \times$ 硬度 $\times$（偏離）$^2$」，
+頻率就是 $\sqrt{\text{硬度} \div \text{慣性}}$。同一條方程，換了不同的「演員」而已。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 慣性與硬度法：$E = \frac{1}{2}\mathcal{M}\dot{q}^2 + \frac{1}{2}\mathcal{K}q^2$ $\Rightarrow$ $\omega_0 = \sqrt{\frac{\mathcal{K}}{\mathcal{M}}}$。
+  \item 物理擺 $\omega_0 = \sqrt{\frac{mgd}{I}}$，$L_{\text{eq}} = \frac{I}{md}$；扭擺 $\omega_0 = \sqrt{\frac{\kappa}{I}}$；浮體 $T = 2\pi\sqrt{\frac{h}{g}}$。
+  \item LC 電路 $\omega_0 = \frac{1}{\sqrt{LC}}$：$L \leftrightarrow m$，$\frac{1}{C} \leftrightarrow k$，$q \leftrightarrow x$，$I \leftrightarrow v$。
+  \item 雙原子分子用約化質量 $\mu = \frac{m_1m_2}{m_1 + m_2}$；同位素改變 $\mu$、不改變 $k$。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{振動的疊加：相量相加、拍與利薩如圖形}
+\label{sec:c1-superpos}
+% ------------------------------------------------------------
+
+\begin{bridge}
+\S\ref{sec:c1-ode} 證明了疊加原理：線性方程的兩個解相加仍是解；\S\ref{sec:c1-phasor} 把每個振動變成一支旋轉的箭頭。
+本節回答 Q7：兩個振動加在一起會怎樣？答案取決於兩件事——頻率是否相同、方向是否相同。
+我們會看到三種結果：同頻率同方向時得到另一個簡諧振動（相量相加）；頻率相近時得到忽強忽弱的\textbf{拍}；方向互相垂直時得到\textbf{利薩如圖形}。
+\end{bridge}
+
+\subsection{同方向、同頻率：相量相加}
+
+一個物體同時受兩個同頻率振動的推動（例如一個喇叭同時播兩個聲源、一塊地板同時被兩部機器搖動），位移是兩者之和：
+\[ x = A_1\cos(\omega t + \phi_1) + A_2\cos(\omega t + \phi_2) . \]
+用複數表示，每一項是一支旋轉的箭頭：$x = \mathrm{Re}\left[(\tilde{A}_1 + \tilde{A}_2)\,\ee^{\ii\omega t}\right]$。兩支箭頭以\textbf{同樣}的角速度旋轉，
+它們的和也是一支以同樣角速度旋轉、形狀不變的箭頭。所以\textbf{結果仍是同頻率的簡諧振動}，複振幅就是兩個複振幅之和：
+\begin{equation}
+  \tilde{A} = \tilde{A}_1 + \tilde{A}_2, \qquad
+  A^2 = A_1^2 + A_2^2 + 2A_1A_2\cos(\phi_2 - \phi_1) .
+  \label{eq:c1-phasor-add}
+\end{equation}
+\begin{symlist}
+  \tilde{A}_1,\ \tilde{A}_2 & 兩個振動的複振幅（\si{m}）：長度 $A_1$、$A_2$，角度 $\phi_1$、$\phi_2$ \\[3pt]
+  \tilde{A} & 合振動的複振幅（\si{m}）：兩支箭頭首尾相接（向量加法） \\[3pt]
+  A & 合振幅（\si{m}）；第二式由餘弦定理得到（冊A 第 2 章），也可以由 $|\tilde{A}|^2 = \tilde{A}\tilde{A}^*$ 展開 \\[3pt]
+  \phi_2 - \phi_1 & 相位差；它決定兩支箭頭的夾角
+\end{symlist}
+合振動的相位常數 $\phi$ 是箭頭 $\tilde{A}$ 的角度。用分量計算最穩妥：
+\begin{equation}
+  \mathrm{Re}\,\tilde{A} = A_1\cos\phi_1 + A_2\cos\phi_2, \qquad \mathrm{Im}\,\tilde{A} = A_1\sin\phi_1 + A_2\sin\phi_2 .
+  \label{eq:c1-phasor-components}
+\end{equation}
+\begin{symlist}
+  \mathrm{Re}\,\tilde{A},\ \mathrm{Im}\,\tilde{A} & 合箭頭的橫、縱分量（\si{m}）：各箭頭的分量相加；由它們讀出 $A$ 和 $\phi$（注意象限）
+\end{symlist}
+
+\subsection{判斷方法：相量加法法}
+
+\begin{keyidea}[相量加法法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{畫箭頭}：把每個振動畫成長度 $A_j$、角度 $\phi_j$ 的箭頭（只要頻率相同，畫 $t = 0$ 的快照即可）。
+  \item[\ding{173}] \textbf{首尾相接}：把箭頭像向量一樣相加（或把分量相加）。
+  \item[\ding{174}] \textbf{讀結果}：合箭頭的長度是合振幅，角度是合相位。
+\end{enumerate}
+特別情況：同相 $\Rightarrow A = A_1 + A_2$；反相 $\Rightarrow A = |A_1 - A_2|$；相差 $\frac{\pi}{2}$ $\Rightarrow A = \sqrt{A_1^2 + A_2^2}$。
+\end{keyidea}
+
+下面用三個由淺入深的例子套用這個方法（圖~\ref{fig:c1-phasor-sum}），兩個振動都是 $A_1 = \SI{4}{cm}$、$A_2 = \SI{3}{cm}$，只是相位差不同。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=4.6cm},
+  lab/.style={align=center, anchor=north, text width=4.6cm}]
+  \def\s{0.5}
+  % panel 1: in phase
+  \node[panel] at (2.45,1.5) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {例一：同相（$\Delta\phi = 0$）};
+  \begin{scope}[shift={(0.6,1.7)}]
+    \draw[->, qmgray] (-0.2,0) -- (3.9,0);
+    \draw[->, qmblue, very thick] (0,0.15) -- (4*\s,0.15);
+    \draw[->, qmorange, very thick] (4*\s,0.15) -- (7*\s,0.15);
+    \draw[->, qmred, very thick] (0,-0.2) -- (7*\s,-0.2);
+    \node[qmblue, font=\scriptsize, anchor=south] at (2*\s,0.2) {$\tilde{A}_1$};
+    \node[qmorange, font=\scriptsize, anchor=south] at (5.5*\s,0.2) {$\tilde{A}_2$};
+    \node[qmred, font=\scriptsize, anchor=north] at (3.5*\s,-0.25) {$\tilde{A}$};
+  \end{scope}
+  \node[lab] at (2.45,0.55) {$A = 4 + 3$\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{$A = \SI{7}{cm}$，最大}}};
+  % panel 2: quadrature
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,1.5) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {例二：相差 $\frac{\pi}{2}$};
+  \begin{scope}[shift={(1.2,1.2)}]
+    \draw[->, qmgray] (-0.2,0) -- (2.6,0);
+    \draw[->, qmblue, very thick] (0,0) -- (4*\s,0);
+    \draw[->, qmorange, very thick] (4*\s,0) -- (4*\s,3*\s);
+    \draw[->, qmred, very thick] (0,0) -- (4*\s,3*\s);
+    \node[qmblue, font=\scriptsize, anchor=north] at (2*\s,0) {$\tilde{A}_1$};
+    \node[qmorange, font=\scriptsize, anchor=west] at (4*\s,1.5*\s) {$\tilde{A}_2$};
+    \node[qmred, font=\scriptsize, anchor=south east] at (2*\s,1.5*\s) {$\tilde{A}$};
+  \end{scope}
+  \node[lab] at (2.45,0.55) {$A = \sqrt{4^2 + 3^2}$\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{$A = \SI{5}{cm}$}}，$\phi \approx 36.9^\circ$};
+  \end{scope}
+  % panel 3: 60 deg
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,1.5) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {例三：相差 $\frac{\pi}{3}$};
+  \begin{scope}[shift={(0.9,1.2)}]
+    \draw[->, qmgray] (-0.2,0) -- (3.3,0);
+    \draw[->, qmblue, very thick] (0,0) -- (4*\s,0);
+    \draw[->, qmorange, very thick] (4*\s,0) -- ({4*\s+3*\s*cos(60)},{3*\s*sin(60)});
+    \draw[->, qmred, very thick] (0,0) -- ({4*\s+3*\s*cos(60)},{3*\s*sin(60)});
+    \node[qmblue, font=\scriptsize, anchor=north] at (2*\s,0) {$\tilde{A}_1$};
+    \node[qmorange, font=\scriptsize, anchor=west] at ({4*\s+1.6*\s*cos(60)+0.05},{1.5*\s*sin(60)}) {$\tilde{A}_2$};
+    \node[qmred, font=\scriptsize, anchor=south east] at ({2.6*\s},{1.3*\s}) {$\tilde{A}$};
+  \end{scope}
+  \node[lab] at (2.45,0.55) {$A^2 = 16 + 9 + 24\cos 60^\circ$\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{$A \approx \SI{6.08}{cm}$}}，$\phi \approx 25.3^\circ$};
+  \end{scope}
+\end{tikzpicture}
+\caption{相量加法法的三個例子。藍色箭頭 $\tilde{A}_1$（長 \SI{4}{cm}）與橙色箭頭 $\tilde{A}_2$（長 \SI{3}{cm}）首尾相接，紅色箭頭是合振動。
+兩者夾角（相位差）越小，合振幅越大；反相時（沒有畫出）合振幅只有 \SI{1}{cm}。}
+\label{fig:c1-phasor-sum}
+\end{figure}
+
+\paragraph{例一：同相。}兩支箭頭同一方向，首尾相接成一條直線，$A = \SI{7}{cm}$，$\phi = 0$。兩個振動步調一致，互相加強。
+\paragraph{例二：相差 $\frac{\pi}{2}$。}箭頭互相垂直，合箭頭是直角三角形的斜邊：$A = \sqrt{16 + 9} = \SI{5}{cm}$，$\phi = \tan^{-1}\frac{3}{4} \approx 36.9^\circ$。
+這正是\S\ref{sec:c1-ode} 例題 1.5 的 $3\cos 2t + 4\sin 2t$ 的另一個例子（$\sin$ 就是落後 $\frac{\pi}{2}$ 的 $\cos$）。
+\paragraph{例三：相差 $\frac{\pi}{3}$。}分量：$\mathrm{Re} = 4 + 3\cos 60^\circ = 5.5$，$\mathrm{Im} = 3\sin 60^\circ \approx 2.598$；
+$A = \sqrt{5.5^2 + 2.598^2} = \sqrt{37} \approx \SI{6.08}{cm}$，$\phi = \tan^{-1}\frac{2.598}{5.5} \approx 0.441$ 弧度（$25.3^\circ$）。
+用式~\eqref{eq:c1-phasor-add} 檢查：$A^2 = 16 + 9 + 2 \times 4 \times 3 \times 0.5 = 37$。$\checkmark$
+
+\textbf{連回前面的結果：}「$\cos$ 部分加 $\sin$ 部分」（\S\ref{sec:c1-phase}）正是例二這種「相差 $\frac{\pi}{2}$ 的疊加」；
+三個例子的合振幅都介於 $|A_1 - A_2| = \SI{1}{cm}$ 與 $A_1 + A_2 = \SI{7}{cm}$ 之間。
+
+\textbf{生活類比：}相量加法像\textbf{兩個人一起拉一輛車}：同方向拉（同相），力量全部加起來；互相垂直地拉，合力是斜邊；
+反方向拉（反相），互相抵消，只剩兩者之差。
+
+\paragraph{能量去了哪裡？}兩個振幅相同（$A_1 = A_2 = A_0$）的振動，同相時合振幅 $2A_0$、能量是單一振動的 \textbf{4 倍}（不是 2 倍）；反相時合振幅為零，能量為零。
+能量守恆沒有被違反：兩個振動源要在「同一個物體上」疊加，它們必然互相推拉、交換能量。第 6 章的干涉會看到，在空間中能量只是被\textbf{重新分配}：某些地方加強，某些地方抵消，總量不變。
+
+\subsection{同方向、不同頻率：拍}
+
+如果兩個振動的頻率稍有不同呢？兩支箭頭以\textbf{不同}的角速度旋轉，夾角不斷改變：時而同向（互相加強），時而反向（互相抵消）。
+合振動的強度因此忽大忽小，這叫\kw{拍}{beats}。
+
+設兩個振幅相同的振動 $x = A\cos\omega_1 t + A\cos\omega_2 t$。用複數最快：定義平均角頻率 $\bar{\omega} = \frac{\omega_1 + \omega_2}{2}$ 和差 $\Delta\omega = \omega_1 - \omega_2$，
+則 $\omega_1 = \bar{\omega} + \frac{\Delta\omega}{2}$、$\omega_2 = \bar{\omega} - \frac{\Delta\omega}{2}$，於是
+\[ \ee^{\ii\omega_1 t} + \ee^{\ii\omega_2 t} = \ee^{\ii\bar{\omega}t}\left(\ee^{\ii\frac{\Delta\omega}{2}t} + \ee^{-\ii\frac{\Delta\omega}{2}t}\right) = 2\cos\left(\frac{\Delta\omega}{2}t\right)\ee^{\ii\bar{\omega}t} . \]
+\begin{symlist}
+  \ee^{\ii\theta} + \ee^{-\ii\theta} & $= (\cos\theta + \ii\sin\theta) + (\cos\theta - \ii\sin\theta) = 2\cos\theta$（虛部抵消） \\[3pt]
+  \bar{\omega} & 平均角頻率（\si{\radian\per\second}） \\[3pt]
+  \Delta\omega & 角頻率之差（\si{\radian\per\second}）
+\end{symlist}
+取實部：
+\begin{equation}
+  x = \underbrace{2A\cos\left(\frac{\Delta\omega}{2}t\right)}_{\text{慢慢變化的「振幅」}}\ \underbrace{\cos(\bar{\omega}t)}_{\text{快速振動}} .
+  \label{eq:c1-beats}
+\end{equation}
+\begin{symlist}
+  \cos(\bar{\omega}t) & 以平均頻率快速振動（我們聽到的「音高」） \\[3pt]
+  2A\cos\left(\frac{\Delta\omega}{2}t\right) & 緩慢變化的包絡（\kw{包絡線}{envelope}）：在 $+2A$ 與 $-2A$ 之間緩慢起伏
+\end{symlist}
+（這也是三角學的「和化積」公式；用複數推導，不必背公式。）
+
+包絡的\textbf{絕對值} $\left|2A\cos\frac{\Delta\omega}{2}t\right|$ 每 $\frac{2\pi}{\Delta\omega}$ 秒達到一次最大值（$\cos$ 的正峰和負峰都算，因為振動強度只看大小）。所以強弱變化的頻率是
+\begin{equation}
+  f_{\text{拍}} = \frac{\Delta\omega}{2\pi} = |f_1 - f_2| .
+  \label{eq:c1-fbeat}
+\end{equation}
+\begin{symlist}
+  f_{\text{拍}} & \kw{拍頻}{beat frequency}（\si{Hz}）：每秒「響—弱—響」的次數 \\[3pt]
+  f_1,\ f_2 & 兩個振動的頻率（\si{Hz}）
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=14cm, height=6.6cm,
+  axis lines=left,
+  xlabel={$t$（s）}, ylabel={$x$},
+  xmin=0, xmax=1.05, ymin=-2.6, ymax=2.9,
+  xtick={0.25,0.5,0.75,1.0}, ytick={-2,2}, yticklabels={$-2A$,$2A$},
+  grid=major, grid style={qmgray!20},
+  clip=false]
+  \addplot[qmblue, thin, domain=0:1, samples=1200] {cos(deg(2*pi*20*x)) + cos(deg(2*pi*18*x))};
+  \addplot[qmred, thick, dashed, domain=0:1, samples=200, smooth] {2*abs(cos(deg(2*pi*1*x)))};
+  \addplot[qmred, thick, dashed, domain=0:1, samples=200, smooth] {-2*abs(cos(deg(2*pi*1*x)))};
+  \draw[<->, >=Stealth, qmorange, thick] (axis cs:0,2.45) -- (axis cs:0.5,2.45);
+  \node[qmorange!80!black, anchor=south, font=\small] at (axis cs:0.25,2.47) {\ding{172} 拍的週期 $\frac{1}{f_{\text{拍}}} = \SI{0.5}{s}$};
+  \node[qmred, anchor=west, font=\small, fill=white, inner sep=1pt] at (axis cs:0.53,-2.35) {\ding{173} 包絡線};
+  \fill[qmgreen] (axis cs:0.25,0) circle (2pt);
+  \node[qmgreen!60!black, anchor=north, font=\small] at (axis cs:0.25,-0.25) {\ding{174}};
+\end{axis}
+\end{tikzpicture}
+\caption{拍：$f_1 = \SI{20}{Hz}$ 與 $f_2 = \SI{18}{Hz}$ 兩個等振幅振動之和（藍線）。\ding{172} 強度每 \SI{0.5}{s} 重複一次，即拍頻 $\SI{20}{Hz} - \SI{18}{Hz} = \SI{2}{Hz}$；
+\ding{173} 紅色虛線是包絡 $\pm\left|2A\cos\frac{\Delta\omega}{2}t\right|$；\ding{174} 在 $t = \SI{0.25}{s}$，兩個振動反相，完全抵消。
+為了看得清楚，這裡用了很低的頻率；真實的音叉是幾百赫茲。}
+\label{fig:c1-beats}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c1-beats}：
+\begin{itemize}
+  \item 藍線快速上下振動（平均頻率 \SI{19}{Hz}），但振動的\textbf{幅度}被紅色包絡線限制，緩慢地變大、變小。
+  \item \ding{172} 在 $t = 0$，兩支相量同向（同相），合振幅 $2A$；它們的夾角以 $\Delta\omega$ 的速率增加，
+        在 \ding{174} $t = \SI{0.25}{s}$ 時夾角是 $\pi$（反相），合振幅為零；在 $t = \SI{0.5}{s}$ 夾角 $2\pi$，又同相。
+  \item 如果兩個振幅不等，包絡在 $A_1 + A_2$ 與 $|A_1 - A_2|$ 之間起伏，不會降到零，但拍頻仍是 $|f_1 - f_2|$。
+\end{itemize}
+耳朵聽到的是一個音高（平均頻率）的聲音，響度以 $f_{\text{拍}}$ 忽強忽弱：「嗚—哇—嗚—哇」。第 7 章會詳細討論拍在樂器調音中的應用。
+
+\subsection{互相垂直的振動：利薩如圖形}
+
+最後一種情況：一個物體（或示波器上的光點）同時在 $x$ 方向和 $y$ 方向振動：
+\begin{equation}
+  x = A\cos(\omega_x t), \qquad y = B\cos(\omega_y t + \delta) .
+  \label{eq:c1-lissajous}
+\end{equation}
+\begin{symlist}
+  A,\ B & 兩個方向的振幅（\si{m}） \\[3pt]
+  \omega_x,\ \omega_y & 兩個方向的角頻率（\si{\radian\per\second}） \\[3pt]
+  \delta & $y$ 振動相對於 $x$ 振動的相位差（弧度）
+\end{symlist}
+兩個方向互不干擾（互相垂直的分量可以分開處理，冊B 第 3 章），物體描出的路徑叫\kw{利薩如圖形}{Lissajous figure}，
+由法國物理學家利薩如在 1857 年用反射鏡和音叉首先系統地展示。
+
+\paragraph{同頻率（$\omega_x = \omega_y$）。}路徑是一個橢圓，形狀由 $\delta$ 決定：
+\begin{itemize}
+  \item $\delta = 0$：$\frac{y}{B} = \frac{x}{A}$，一條向右上斜的直線。
+  \item $\delta = \pi$：$\frac{y}{B} = -\frac{x}{A}$，向右下斜的直線。
+  \item $\delta = \pm\frac{\pi}{2}$：$\frac{x^2}{A^2} + \frac{y^2}{B^2} = 1$，正放的橢圓；若 $A = B$ 就是\textbf{圓}。
+  \item 其他 $\delta$：斜放的橢圓。在 $x = 0$ 時 $|y| = B|\sin\delta|$，由此可量出相位差（例題 1.24）。
+\end{itemize}
+$A = B$、$\delta = -\frac{\pi}{2}$ 時：$x = A\cos\omega t$、$y = A\cos\left(\omega t - \frac{\pi}{2}\right) = A\sin\omega t$——\textbf{這正是均速圓周運動！}
+冊B 第 11 章說「簡諧振動是圓周運動的影子」；反過來，\textbf{圓周運動是兩個相差 $\frac{\pi}{2}$、互相垂直的簡諧振動之和}。參考圓的故事在這裡完成了一個循環。
+（冊D 會看到，光的\textbf{圓偏振}正是這樣：兩個互相垂直、相差 $\frac{\pi}{2}$ 的電場振動。）
+
+\paragraph{不同頻率。}如果 $\frac{\omega_y}{\omega_x}$ 是兩個整數之比（例如 $\frac{2}{1}$、$\frac{3}{2}$），圖形是一條\textbf{封閉}的曲線，形狀複雜而美麗（圖~\ref{fig:c1-lissajous}）；
+如果比值不是整數之比（例如 $\sqrt{2}$），曲線永不封閉，最後會把整個長方形塗滿。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \foreach \row/\p/\q/\rl in {0/1/1/{$1:1$}, 1/1/2/{$1:2$}, 2/2/3/{$2:3$}} {
+    \foreach \col/\d/\dl in {0/0/{$\delta = 0$}, 1/45/{$\delta = \frac{\pi}{4}$}, 2/90/{$\delta = \frac{\pi}{2}$}} {
+      \begin{scope}[shift={(\col*3.6,-\row*3.2)}]
+        \draw[qmgray!40] (-1.25,-1.25) rectangle (1.25,1.25);
+        \draw[qmblue, thick, domain=0:360, samples=300, smooth, variable=\t]
+          plot ({1.15*cos(\p*\t)}, {1.15*cos(\q*\t + \d)});
+        \ifnum\row=0 \node[font=\small] at (0,1.6) {\dl}; \fi
+      \end{scope}
+    }
+    \node[font=\small, anchor=east, align=right] at (-1.5,-\row*3.2) {$f_x : f_y$\\ \rl};
+  }
+\end{tikzpicture}
+\caption{利薩如圖形：$x = \cos(2\pi f_x t)$，$y = \cos(2\pi f_y t + \delta)$。每行是一個頻率比，每列是一個相位差。
+第一行（同頻率）是直線、斜橢圓和正放的圓；第二、三行的形狀更複雜，都是封閉曲線（$\delta = 0$ 的兩幅是退化情況：光點沿同一條開口曲線來回走）。
+數一數曲線碰到上邊框和右邊框的次數：第二行分別是 2 次和 1 次，第三行是 3 次和 2 次——正是 $f_y : f_x$。}
+\label{fig:c1-lissajous}
+\end{figure}
+
+\paragraph{示波器與「數切點」法則。}\kw{示波器}{oscilloscope}可以把兩個電壓訊號分別接到光點的水平和豎直偏轉上，直接畫出利薩如圖形。
+在數字頻率計普及以前，這是比較兩個頻率常用而精確的方法。規則是：
+\begin{equation}
+  \frac{f_y}{f_x} = \frac{\text{曲線碰到上（或下）邊框的次數}\ n_{\text{上}}}{\text{曲線碰到右（或左）邊框的次數}\ n_{\text{右}}} .
+  \label{eq:c1-lissajous-rule}
+\end{equation}
+\begin{symlist}
+  n_{\text{上}} & 在一個完整循環中 $y$ 到達最大值的次數，與 $f_y$ 成正比 \\[3pt]
+  n_{\text{右}} & 在同一循環中 $x$ 到達最大值的次數，與 $f_x$ 成正比
+\end{symlist}
+理由：圖形重複一次所需的時間內，$y$ 振動了 $n_{\text{上}}$ 次，$x$ 振動了 $n_{\text{右}}$ 次，所以頻率之比就是次數之比。
+
+\begin{example}[相量相加]
+一塊地板同時受兩部機器搖動：$x_1 = 4.0\cos\omega t$（mm），$x_2 = 3.0\cos\left(\omega t + \frac{\pi}{3}\right)$（mm）。
+(a) 求合振動的振幅和相位常數；(b) 若第二部機器的相位可以調整，怎樣調才能令地板振動最小？最小是多少？
+\begin{solution}
+\textbf{(a)} 這就是圖~\ref{fig:c1-phasor-sum} 例三：$\tilde{A} = 4.0 + 3.0\,\ee^{\ii\frac{\pi}{3}} = (4.0 + 1.5) + 2.598\,\ii = 5.5 + 2.598\,\ii$（mm）。
+\begin{gather*}
+  A = \sqrt{5.5^2 + 2.598^2} = \sqrt{30.25 + 6.75} = \sqrt{37.0} \approx \SI{6.08}{mm}, \\
+  \phi = \tan^{-1}\frac{2.598}{5.5} \approx \SI{0.441}{rad} .
+\end{gather*}
+（$\tilde{A}$ 在第一象限，$\tan^{-1}$ 直接給出正確象限。）所以 $x = 6.08\cos(\omega t + 0.441)$ mm。
+
+\textbf{(b)} 由式~\eqref{eq:c1-phasor-add}，$A^2 = 25 + 24\cos\Delta\phi$，在 $\cos\Delta\phi = -1$（反相，$\Delta\phi = \pi$）時最小：$A_{\min} = |4.0 - 3.0| = \SI{1.0}{mm}$。
+所以要把第二部機器調到與第一部\textbf{反相}。
+\begin{symlist}
+  \Delta\phi & 兩部機器的相位差；由 $\frac{\pi}{3}$ 調到 $\pi$，即延遲 $\frac{2\pi}{3}$，相當於三分之一週期
+\end{symlist}
+\textbf{意義：}工廠中常把幾部同頻率的機器調成互相抵消的相位，減少廠房的振動——這是「主動減振」最簡單的形式，
+降噪耳機用的是同一個原理（產生與噪音反相的聲音）。
+\end{solution}
+\end{example}
+
+\begin{example}[用拍找出音叉的頻率]
+一支未知頻率的音叉 X 與一支 \SI{440}{Hz} 的標準音叉一起敲響，聽到每秒 4 次拍。在 X 的叉臂上黏一小塊膠泥後再試，拍變成每秒 6 次。X 原來的頻率是多少？
+\begin{solution}
+由式~\eqref{eq:c1-fbeat}，$|f_X - 440| = 4$，所以 $f_X = \SI{444}{Hz}$ 或 \SI{436}{Hz}。
+
+黏上膠泥，叉臂的質量增加，頻率\textbf{降低}（\S\ref{sec:c1-zoo}：慣性變大）。
+\begin{itemize}
+  \item 若原來是 \SI{444}{Hz}：稍降低後更接近 440，拍應該\textbf{變慢}（少於 4 次）。與觀察不符。
+  \item 若原來是 \SI{436}{Hz}：稍降低後離 440 更遠，拍應該\textbf{變快}。與觀察（6 次）相符。
+\end{itemize}
+所以 $f_X = \SI{436}{Hz}$，黏上膠泥後變成 \SI{434}{Hz}。
+
+\textbf{意義：}拍頻只告訴我們頻率\textbf{差}的大小，不告訴我們誰高誰低；要稍為改變其中一個，看拍變快還是變慢。調音師調鋼琴時正是這樣做（第 7 章）。
+\end{solution}
+\end{example}
+
+\begin{example}[用利薩如圖形量頻率]
+示波器的水平輸入接上 \SI{300}{Hz} 的標準訊號，豎直輸入接上未知訊號，屏幕上出現一個穩定的圖形，它碰到上邊框 2 次、右邊框 3 次。未知訊號的頻率是多少？
+\begin{solution}
+由式~\eqref{eq:c1-lissajous-rule}：$\frac{f_y}{300} = \frac{2}{3}$，所以 $f_y = \SI{200}{Hz}$。
+檢查：圖形重複一次需要的時間，是 $x$ 振動 3 次的時間 $\frac{3}{300} = \SI{0.01}{s}$；在這 \SI{0.01}{s} 內 $y$ 振動 $200 \times 0.01 = 2$ 次，與「碰上邊框 2 次」一致。$\checkmark$
+（若圖形慢慢\textbf{轉動}而不是靜止，表示頻率比不是剛好 $2:3$，兩者的相位差在慢慢漂移——相當於利薩如版本的「拍」。）
+\end{solution}
+\end{example}
+
+\begin{example}[由橢圓量相位差]
+兩個同頻率訊號接到示波器的水平和豎直輸入，得到一個斜的橢圓。橢圓的長軸向右上傾斜；它與 $y$ 軸的交點是 $y = \pm 0.50B$（$B$ 是 $y$ 方向最大值）。求兩個訊號的相位差。
+\begin{solution}
+在 $x = 0$ 時，$\cos\omega t = 0$，即 $\omega t = \pm\frac{\pi}{2}$。代入 $y = B\cos(\omega t + \delta)$：$y = B\cos\left(\pm\frac{\pi}{2} + \delta\right) = \mp B\sin\delta$。
+所以 $|y| = B|\sin\delta| = 0.50B$，$|\sin\delta| = 0.50$，$\delta = \pm 30^\circ$ 或 $\pm 150^\circ$。
+
+長軸向右上傾斜，表示 $x$ 大時 $y$ 也大，兩者接近同相，所以 $|\delta| < 90^\circ$：$|\delta| = 30^\circ = \frac{\pi}{6}$。
+（若長軸向右下傾斜，則是 $150^\circ$。至於是 $+30^\circ$ 還是 $-30^\circ$，要看光點沿橢圓順時針還是逆時針移動。）
+\begin{symlist}
+  B|\sin\delta| & 橢圓與 $y$ 軸交點的高度：相位差越接近 $\frac{\pi}{2}$，橢圓越「胖」
+\end{symlist}
+\textbf{意義：}這是電子工程中測量相位差的經典方法，例如檢查一個放大器的輸出比輸入落後多少。
+\end{solution}
+\end{example}
+
+\conceptcard{拍}{beats}
+{兩個頻率相近的振動疊加時，兩支相量的夾角緩慢改變，時而同相加強、時而反相抵消，合振動的強度以 $f_{\text{拍}} = |f_1 - f_2|$ 的頻率忽強忽弱。
+ 合振動 $= 2A\cos\frac{\Delta\omega t}{2}\cos\bar{\omega}t$：快速振動被緩慢的包絡調制。}
+{\SI{440}{Hz} 與 \SI{444}{Hz} 的音叉每秒 4 拍；\SI{20}{Hz} 與 \SI{18}{Hz} 每秒 2 拍；雙引擎飛機兩個螺旋槳轉速稍有不同時發出的「嗡—嗡」聲。}
+{樂器調音（調到拍消失）；飛機駕駛員把兩個引擎調到沒有拍，令它們同步；無線電的「外差」接收（把高頻訊號與本地振盪混合，得到容易處理的差頻，冊D）；
+ 第 3 章耦合擺的能量來回轉移本質上也是拍。}
+{\textbf{兩個步幅稍有不同的人並肩走路}：一時腳步一致（同相），走一段後完全錯開（反相），再走一段又一致。步調「一致—錯開—一致」的頻率就是拍頻，
+ 等於兩人每秒步數之差。}
+
+\conceptcard{利薩如圖形}{Lissajous figure}
+{兩個互相垂直的簡諧振動 $x = A\cos\omega_xt$、$y = B\cos(\omega_yt + \delta)$ 合成的路徑。同頻率時是橢圓（包括直線和圓）；
+ 頻率比為整數比時是封閉曲線；否則永不封閉。碰上邊框與右邊框的次數之比等於 $f_y : f_x$。}
+{同頻率、$\delta = \frac{\pi}{2}$、$A = B$：圓（均速圓周運動）；$\delta = 0$：直線；$f_y : f_x = 3 : 2$：碰上邊框 3 次、右邊框 2 次的曲線。}
+{示波器比較頻率和量相位差；光的偏振（直線、橢圓、圓偏振，冊D）；鐘擺在兩個方向的小振動（例如傅科擺，冊B 第 12 章）；早期的電視台標誌和科學電影的片頭動畫。}
+{\textbf{沙擺}：一個底部漏沙的漏斗，用 Y 形的繩掛起，令它在兩個方向的擺長不同。它擺動時漏下的沙在地上畫出利薩如圖形——十九世紀的科學展覽常見這個表演。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「兩個振動疊加，振幅一定是兩者之和」]
+\textbf{只有同相時才是。}合振幅由相量相加決定，可以是 $A_1 + A_2$ 到 $|A_1 - A_2|$ 之間的任何值，取決於相位差。
+兩個相同的揚聲器播同一個聲音，站在某些位置反而幾乎聽不見（第 6 章）。
+\end{think}
+
+\begin{think}[常見誤解二：「拍頻是 $\frac{f_1 - f_2}{2}$，因為包絡是 $\cos\frac{\Delta\omega}{2}t$」]
+\textbf{不是。}包絡函數 $\cos\frac{\Delta\omega}{2}t$ 的頻率確實是 $\frac{|f_1 - f_2|}{2}$，但我們聽到的「響」只看振動的\textbf{大小}：包絡的正峰和負峰都是「響」，
+所以每個包絡週期有兩次響。拍頻是 $|f_1 - f_2|$。在相量圖中看最清楚：兩支箭頭每 $\frac{1}{|f_1 - f_2|}$ 秒同向一次。
+\end{think}
+
+\begin{think}[常見誤解三：「不同頻率的振動也可以用相量相加得到一個新的簡諧振動」]
+\textbf{不可以。}不同頻率的兩支箭頭夾角不斷改變，合箭頭的長度也跟着變，結果\textbf{不是}簡諧振動（拍就是例子）。
+相量相加得到單一簡諧振動，只對\textbf{同頻率}成立。第 5 章的傅立葉分析會反過來說：任何振動都可以拆成許多不同頻率的簡諧振動之和。
+\end{think}
+
+\begin{physmeaning}[物理意義：疊加是波動物理的核心]
+\textbf{1. 線性 $\Rightarrow$ 可以疊加。}本節的一切都建立在\S\ref{sec:c1-ode} 的疊加原理上。相量令疊加變成箭頭相加：同頻率時，相位差決定一切。
+
+\textbf{2. 同一個數學，三種現象。}相量相加（加強與抵消）將成為第 6 章的\textbf{干涉}；拍將成為第 7 章的樂器調音和第 8 章的\textbf{波包}（許多頻率疊加成一個局部的脈衝）；
+互相垂直的振動將成為冊D 的\textbf{偏振}。
+
+\textbf{3. 頻率差可以用「聽」的。}拍把兩個高頻（數百赫茲）之間的微小差別，轉換成一個低頻（每秒幾次）的強弱變化，令人耳能分辨 \SI{0.1}{Hz} 的差別。
+這種「用差頻放大微小差別」的想法，在原子鐘和引力波探測器中也用上了。
+
+\textbf{接近理想的例子：}音叉、純音訊號、示波器上的電子訊號。\textbf{偏離的例子：}非線性系統（大振幅時疊加失效，會產生新頻率，例如擴音器失真）。
+\end{physmeaning}
+
+\begin{simplebox}
+兩個同頻率的振動加起來，把它們畫成兩支箭頭首尾相接，合箭頭就是答案：同步時加強，相反時抵消。
+兩個頻率稍有不同的振動加起來，箭頭時而同向、時而相反，聲音就忽大忽小，每秒變化的次數等於兩個頻率之差——這就是拍。
+一個方向一個振動、另一個方向另一個振動，合起來畫出漂亮的利薩如圖形；其中兩個相差四分之一週期、大小相同的振動，合起來就是圓周運動。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 同方向同頻率：$\tilde{A} = \tilde{A}_1 + \tilde{A}_2$，$A^2 = A_1^2 + A_2^2 + 2A_1A_2\cos(\phi_2 - \phi_1)$。
+  \item 同方向、頻率相近：拍 $x = 2A\cos\frac{\Delta\omega t}{2}\cos\bar{\omega}t$，$f_{\text{拍}} = |f_1 - f_2|$。
+  \item 互相垂直：同頻率 $\to$ 橢圓（$\delta = \pm\frac{\pi}{2}$、$A = B$ 時是圓周運動）；整數頻率比 $\to$ 封閉的利薩如圖形，$\frac{f_y}{f_x} = \frac{n_{\text{上}}}{n_{\text{右}}}$。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c1-summary}
+% ------------------------------------------------------------
+
+本章把冊B 第 11 章的簡諧振動入門，升級成一套可以一直用到波動和量子力學的工具。下表按本章開頭的問題清單 Q1--Q7 整理：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+問題 & 概念 & 關鍵公式／方法 & 要記住的重點 \\
+\midrule
+Q2 為什麼到處都有振動？ & 泰勒展開、有效彈簧常數 & $k_{\text{eff}} = U''(x_0)$；二階導數法 & 平滑谷底都是拋物線；非諧項決定「多小才算小」 \\
+Q1 運動怎樣求？答案唯一嗎？ & 微分方程、通解、唯一性 & $\ddot{x} = -\omega_0^2x$；$x = C_1\cos\omega_0t + C_2\sin\omega_0t$ & 猜測代入法；兩個初始條件決定一切 \\
+Q3 振幅和相位由什麼決定？ & 初始條件、相位差 & $A = \sqrt{x_0^2 + \left(\frac{v_0}{\omega_0}\right)^2}$；參考圓定位法 & 速度超前 $\frac{\pi}{2}$，加速度反相 \\
+Q4 怎樣把微積分變代數？ & 複數、相量、複振幅 & $\tilde{x} = \tilde{A}\,\ee^{\ii\omega t}$，$\dv{}{t} \to \ii\omega$ & 複數三步法；相乘前先取實部 \\
+Q5 能量怎樣分配？ & 相空間、時間平均 & $\frac{x^2}{A^2} + \frac{v^2}{A^2\omega_0^2} = 1$；$\langle K\rangle = \langle U\rangle = \frac{E}{2}$ & 面積 $= \frac{E}{f_0}$；量子能階 $\left(n + \frac{1}{2}\right)hf_0$ \\
+Q6 沒有彈簧的振子？ & 慣性與硬度 & $\omega_0 = \sqrt{\frac{\mathcal{K}}{\mathcal{M}}}$；$\mu = \frac{m_1m_2}{m_1 + m_2}$ & 物理擺、扭擺、浮體、LC、分子：同一條方程 \\
+Q7 兩個振動加起來？ & 疊加、拍、利薩如圖形 & $\tilde{A} = \tilde{A}_1 + \tilde{A}_2$；$f_{\text{拍}} = |f_1 - f_2|$ & 同頻率：相量相加；垂直：橢圓與利薩如圖形 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{6.6cm} >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+谷底的泰勒展開 & $U(x) \approx U(x_0) + \frac{1}{2}U''(x_0)(x - x_0)^2$ & 式~\eqref{eq:c1-well-parabola} \\
+有效彈簧常數 & $k_{\text{eff}} = U''(x_0)$，$\omega_0 = \sqrt{\frac{k_{\text{eff}}}{m}}$ & 式~\eqref{eq:c1-keff} \\
+簡諧振動方程 & $\ddot{x} + \omega_0^2x = 0$ & 式~\eqref{eq:c1-shm} \\
+通解 & $x = C_1\cos\omega_0t + C_2\sin\omega_0t = A\cos(\omega_0t + \phi)$ & 式~\eqref{eq:c1-general} \\
+兩種寫法互換 & $C_1 = A\cos\phi$，$C_2 = -A\sin\phi$ & 式~\eqref{eq:c1-C-from-A} \\
+由初始條件求振幅 & $A = \sqrt{x_0^2 + \left(\frac{v_0}{\omega_0}\right)^2}$ & 式~\eqref{eq:c1-A-phi-from-x0v0} \\
+相位差與時間差 & $\Delta t = \frac{\Delta\phi}{\omega_0}$ & 式~\eqref{eq:c1-dt} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{6.6cm} >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+歐拉公式 & $\ee^{\ii\theta} = \cos\theta + \ii\sin\theta$ & 式~\eqref{eq:c1-euler-formula} \\
+複數表示 & $x = \mathrm{Re}(\tilde{A}\,\ee^{\ii\omega t})$，$\tilde{A} = A\,\ee^{\ii\phi} = x_0 - \ii\frac{v_0}{\omega_0}$ & 式~\eqref{eq:c1-complex-rep}、\eqref{eq:c1-A-tilde-init} \\
+微分變乘法 & $\dv{\tilde{x}}{t} = \ii\omega\tilde{x}$，$\frac{\dd^2\tilde{x}}{\dd t^2} = -\omega^2\tilde{x}$ & 式~\eqref{eq:c1-deriv-iw} \\
+能量 & $E = \frac{1}{2}mv^2 + \frac{1}{2}kx^2 = \frac{1}{2}m\omega_0^2A^2$ & 式~\eqref{eq:c1-energy} \\
+相空間面積 & 面積 $= \frac{E}{f_0}$ & 式~\eqref{eq:c1-area} \\
+量子諧振子（預告） & $E_n = \left(n + \frac{1}{2}\right)hf_0$ & 式~\eqref{eq:c1-quantum} \\
+慣性與硬度 & $E = \frac{1}{2}\mathcal{M}\dot{q}^2 + \frac{1}{2}\mathcal{K}q^2 \Rightarrow \omega_0 = \sqrt{\frac{\mathcal{K}}{\mathcal{M}}}$ & 式~\eqref{eq:c1-general-energy} \\
+物理擺 & $\omega_0 = \sqrt{\frac{mgd}{I}}$，$L_{\text{eq}} = \frac{I}{md}$ & 式~\eqref{eq:c1-physpend} \\
+扭擺、LC 電路 & $\omega_0 = \sqrt{\frac{\kappa}{I}}$；$\omega_0 = \frac{1}{\sqrt{LC}}$ & 式~\eqref{eq:c1-torsion}、\eqref{eq:c1-LC} \\
+約化質量 & $\mu = \frac{m_1m_2}{m_1 + m_2}$ & 式~\eqref{eq:c1-reduced} \\
+相量相加 & $A^2 = A_1^2 + A_2^2 + 2A_1A_2\cos(\phi_2 - \phi_1)$ & 式~\eqref{eq:c1-phasor-add} \\
+拍 & $x = 2A\cos\frac{\Delta\omega t}{2}\cos\bar{\omega}t$，$f_{\text{拍}} = |f_1 - f_2|$ & 式~\eqref{eq:c1-beats}、\eqref{eq:c1-fbeat} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要常數與數據}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.2cm} >{\raggedright\arraybackslash}p{7.8cm}@{}}
+\toprule
+名稱 & 數值 \\
+\midrule
+重力加速度 $g$ & \SI{9.8}{\metre\per\second\squared} \\
+普朗克常數 $h$ & \SI{6.626e-34}{\joule\second} \\
+原子質量單位 u & \SI{1.66054e-27}{kg} \\
+電子伏特 eV & \SI{1.602e-19}{J} \\
+單擺大角度修正 & $10^\circ$：$+0.19\%$；$60^\circ$：$+7.3\%$；$90^\circ$：$+18\%$；近似式 $T \approx T_0\left(1 + \frac{\theta_0^2}{16}\right)$ \\
+氯化氫 H$^{35}$Cl & $k \approx \SI{516}{\newton\per\metre}$，$\mu \approx 0.980$ u，$f_0 \approx \SI{8.97e13}{Hz}$（$\tilde{\nu} \approx \SI{2991}{\per\centi\metre}$），零點能約 \SI{0.185}{eV} \\
+摩斯位能（HCl） & $D \approx \SI{4.62}{eV}$，$a \approx \SI{1.87e10}{\per\metre}$，$r_0 \approx \SI{0.127}{nm}$ \\
+DCl 振動波數 & 約 \SI{2145}{\per\centi\metre}（同位素效應） \\
+氬的倫納德-瓊斯參數 & $\varepsilon \approx \SI{1.65e-21}{J}$，$\sigma \approx \SI{0.340}{nm}$；$k_{\text{eff}} \approx \SI{0.82}{\newton\per\metre}$ \\
+米尺擺最短週期 & $d = \frac{L}{\sqrt{12}} \approx \SI{0.289}{m}$ 時 $T \approx \SI{1.525}{s}$ \\
+機械錶擺輪 & \SI{4}{Hz}（每小時 \num{28800} 次滴答） \\
+FM 廣播頻率 & \SI{88}{MHz} 至 \SI{108}{MHz} \\
+換算 & $\omega = 2\pi f$；$\ii^2 = -1$；$\ee^{\ii\pi} = -1$；$\langle\cos^2\rangle = \frac{1}{2}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+固有角頻率（natural angular frequency）・導數（derivative）・二階導數（second derivative）・曲率（curvature）・
+泰勒展開（Taylor expansion）・有效彈簧常數（effective spring constant）・倫納德-瓊斯位能（Lennard-Jones potential）・
+摩斯位能（Morse potential）・非諧項（anharmonic terms）・非諧性（anharmonicity）・
+微分方程（differential equation）・常微分方程（ordinary differential equation）・簡諧振動方程（simple harmonic oscillator equation）・
+線性齊次方程（linear homogeneous equation）・疊加原理（superposition principle）・通解（general solution）・特解（particular solution）・
+初始條件（initial conditions）・歐拉-克羅默法（Euler--Cromer method）・振幅（amplitude）・相位常數（phase constant）・
+相位（phase）・相位差（phase difference）・同相（in phase）・反相（antiphase）・超前（lead）・落後（lag）・
+複數（complex number）・虛數單位（imaginary unit）・實部（real part）・虛部（imaginary part）・複數平面（complex plane）・
+模（modulus）・輻角（argument）・共軛複數（complex conjugate）・歐拉公式（Euler's formula）・相量（phasor）・
+複振幅（complex amplitude）・特徵方程（characteristic equation）・連鎖律（chain rule）・相空間（phase space）・
+相軌跡（phase trajectory）・相圖（phase portrait）・分界線（separatrix）・普朗克常數（Planck constant）・
+零點能（zero-point energy）・時間平均（time average）・廣義座標（generalized coordinate）・物理擺（physical pendulum）・
+等效擺長（equivalent length）・平行軸定理（parallel-axis theorem）・扭擺（torsion pendulum）・扭轉常數（torsion constant）・
+擺輪（balance wheel）・游絲（hairspring）・LC 電路（LC circuit）・電容器（capacitor）・電容（capacitance）・
+電感器（inductor）・電感（inductance）・LC 振盪（LC oscillation）・約化質量（reduced mass）・拍（beats）・
+拍頻（beat frequency）・包絡線（envelope）・利薩如圖形（Lissajous figure）・示波器（oscilloscope）
+\par}
+
+\begin{keyidea}[通往後續各章與各冊]
+\begin{itemize}
+  \item \textbf{第 2 章：阻尼、受迫振動與共振。}\S\ref{sec:c1-phasor} 的例二、例三已經預告：加上阻力 $-bv$，特徵方程的根有負實部，振動衰減；
+        加上外力，複振幅 $\tilde{A} = \frac{F_0}{m(\omega_0^2 - \omega^2)}$ 在 $\omega \to \omega_0$ 時變大——共振。
+  \item \textbf{第 3 章：耦合振子。}幾個振子互相牽連時，運動是幾個\textbf{正則模}的疊加；兩個模的拍令能量來回轉移（\S\ref{sec:c1-superpos}）。
+  \item \textbf{第 4 章以後：波。}無數個振子連成一排，振動會傳播出去；複數表示 $\ee^{\ii(kx - \omega t)}$ 描述行波。
+  \item \textbf{冊D：}LC 電路、交流電的相量分析、光的偏振（互相垂直的振動）。
+  \item \textbf{冊E 第 8 章：}量子諧振子 $E_n = \left(n + \frac{1}{2}\right)hf_0$、零點能、古典機率分佈與量子機率分佈的比較。
+\end{itemize}
+\end{keyidea}
+
+\begin{keyidea}[下一章預告]
+本章所有的振子都\textbf{永遠}振動下去：能量守恆，相空間中的橢圓永遠轉圈。但真實世界中，鞦韆沒人推就會停，音叉響幾十秒就靜下來，
+汽車過了坑窿只彈一兩下。第 2 章《阻尼、受迫振動與共振》加入阻力 $-bv$，用本章的複數三步法解出三種阻尼（欠阻尼、臨界阻尼、過阻尼），
+引入\textbf{品質因數} $Q$；再週期性地推動振子，找出為什麼推的節奏對了，小小的力也能造出巨大的振幅——
+從盪鞦韆、收音機選台，到橋樑的倒塌與 MRI。
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c1-problems}
+% ------------------------------------------------------------
+
+除特別說明外，取 $g = \SI{9.8}{\metre\per\second\squared}$，忽略摩擦與空氣阻力。標有「證明」的題目要一步一步推導；標有「概念」的題目要用文字完整回答，並附一個類比。
+
+\begin{enumerate}[label=\textbf{1.\arabic*}, leftmargin=3.2em]
+  \item \textbf{（二階導數法）}一個 \SI{0.050}{kg} 的小珠沿直線運動，位能是 $U(x) = -\frac{U_0a^2}{x^2 + a^2}$，其中 $U_0 = \SI{0.20}{J}$、$a = \SI{0.10}{m}$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 找出平衡點，並判斷它是否穩定。
+      \item 求 $k_{\text{eff}}$、小振動的角頻率和週期。
+      \item 用泰勒展開的下一項，估計振幅要比什麼長度小得多，小振動近似才準確。
+    \end{enumerate}
+  \item \textbf{（碗中滾動的球）}一個半徑 $r = \SI{1.0}{cm}$ 的實心球在半徑 $R = \SI{50}{cm}$ 的球形碗底附近\textbf{無滑動地滾動}（實心球繞質心的轉動慣量 $\frac{2}{5}mr^2$，冊B 第 8 章）。
+    \begin{enumerate}[label=(\alph*)]
+      \item 用慣性與硬度法求小振動的週期。
+      \item 若碗面完全光滑，球只滑不滾，週期是多少？兩者之比是多少？為什麼滾動較慢？
+    \end{enumerate}
+  \item \textbf{（拉緊的弦上的小珠）}一條長 $L = \SI{1.0}{m}$ 的輕弦兩端固定，張力 $F_{\mathrm{T}} = \SI{50}{N}$。一顆 \SI{10}{g} 的小珠固定在弦的中點。把小珠橫向推開一小段距離 $y$（令張力幾乎不變）再放手。
+    \begin{enumerate}[label=(\alph*)]
+      \item 證明小珠做簡諧振動，求等效彈簧常數和頻率。
+      \item 若小珠改為固定在離一端 \SI{0.25}{m} 處，頻率變成多少？
+    \end{enumerate}
+    （這是第 3、4 章「串珠弦」和弦上波動的起點。）
+  \item \textbf{（由初始條件求運動）}一個振子 $\omega_0 = \SI{4.0}{\radian\per\second}$，$t = 0$ 時 $x_0 = \SI{-0.10}{m}$、$v_0 = \SI{-0.40}{\metre\per\second}$。
+    求 (a) $C_1$、$C_2$；(b) $A$ 和 $\phi$（用參考圓定位法，說明象限）；(c) 它第一次經過平衡位置的時刻；(d) $t = \SI{1.0}{s}$ 時的位置和速度。
+  \item \textbf{（證明：兩種寫法與線性）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 用和角公式證明 $A\cos(\omega t + \phi) = C_1\cos\omega t + C_2\sin\omega t$，並由此導出 $A = \sqrt{C_1^2 + C_2^2}$。
+      \item 證明：若 $x_1(t)$、$x_2(t)$ 都滿足 $\ddot{x} = -\omega_0^2 x$，則 $3x_1 - 2x_2$ 也滿足。
+      \item 考慮非線性方程 $\ddot{x} = -\beta x^3$（$\beta > 0$）。證明：若 $x_1(t)$ 是解，則 $2x_1(t)$ \textbf{不是}解。這對「週期與振幅無關」有什麼含意？
+    \end{enumerate}
+  \item \textbf{（證明：能量）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 由 $m\ddot{x} = -kx$ 證明 $E = \frac{1}{2}m\dot{x}^2 + \frac{1}{2}kx^2$ 不隨時間改變。
+      \item 若方程是 $m\ddot{x} = -kx - b\dot{x}$（$b > 0$），證明 $\dv{E}{t} = -b\dot{x}^2$，並解釋它的物理意義。
+      \item 證明：若 $x(t)$ 是 $\ddot{x} = -\omega_0^2x$ 的解，則對任何常數 $t_0$，$x(t - t_0)$ 也是解。它和改變相位常數 $\phi$ 有什麼關係？
+    \end{enumerate}
+  \item \textbf{（複數表示）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 把 $x = 2\cos 5t - 2\sqrt{3}\sin 5t$（cm）寫成 $\mathrm{Re}(\tilde{A}\,\ee^{5\ii t})$，求 $\tilde{A}$、$A$、$\phi$。
+      \item 用「乘以 $\ii\omega$」求速度和加速度的複振幅，並寫出 $v(t)$；用直接求導驗證 $v(0)$。
+      \item 用極式計算 $(1 + \ii)^8$，並說明「乘以 $\ii$ 四次回到原處」與這個結果的關係。
+    \end{enumerate}
+  \item \textbf{（相空間）}一個 \SI{0.50}{kg} 振子的 $x$--$v$ 相軌跡是一個橢圓，兩個半軸分別是 \SI{0.20}{m} 和 \SI{1.2}{\metre\per\second}。
+    求 (a) $\omega_0$ 和週期；(b) 彈簧常數和總能量；(c) 振子在 $x = \SI{0.10}{m}$ 時的速率；(d) 狀態點沿橢圓哪個方向轉？為什麼？
+  \item \textbf{（時間平均與位置平均）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 證明簡諧振子的時間平均位能 $\langle U\rangle = \frac{E}{2}$。
+      \item 若在 $-A$ 到 $A$ 之間\textbf{均勻地}取很多個位置，算它們位能的平均，結果是 $\frac{E}{3}$。用把 $[-A, A]$ 分成 10 等份、取每份中點的方法，數值驗證這一點。
+      \item 為什麼兩者不同？振子在 $|x| > 0.8A$ 的範圍中停留了多少比例的時間？
+    \end{enumerate}
+  \item \textbf{（掛在釘上的圓環）}一個半徑 $R = \SI{20}{cm}$ 的細圓環掛在牆上的一根釘上，在牆面內小幅擺動。
+    （細圓環繞中心的轉動慣量 $mR^2$。）求週期和等效擺長，並與擺長 $R$ 的單擺比較。
+  \item \textbf{（用扭擺量轉動慣量）}一個圓盤掛在金屬絲下做扭轉振動，週期 \SI{2.0}{s}。把一個轉動慣量為 \SI{5.0e-3}{\kilogram\square\metre} 的圓環同心地放在圓盤上，週期變成 \SI{3.0}{s}。
+    求圓盤的轉動慣量和金屬絲的扭轉常數。
+  \item \textbf{（浮標）}一個質量 \SI{400}{kg}、半徑 \SI{0.30}{m} 的豎直圓柱形浮標浮在海中（海水密度 \SI{1025}{\kilogram\per\cubic\metre}）。
+    求 (a) 浸入深度；(b) 上下起伏的週期；(c) 加裝 \SI{100}{kg} 儀器後的週期。若海浪的週期約 \SI{2.4}{s}，哪一種情況較令人擔心？
+  \item \textbf{（LC 電路）}一個 $L = \SI{10}{mH}$ 的電感與 $C = \SI{1.0}{\micro\farad}$ 的電容組成 LC 電路，電容最初帶電 $q_0 = \SI{5.0}{\micro\coulomb}$，然後接通電路。
+    求 (a) 角頻率、頻率和週期；(b) 總能量；(c) 最大電流；(d) 第一次電場能量等於磁場能量的時刻。並用彈簧振子的類比解釋每一步。
+  \item \textbf{（一氧化碳分子）}$^{12}$C$^{16}$O 的振動波數是 \SI{2143}{\per\centi\metre}（原子質量 12.000 u 和 15.995 u）。
+    求 (a) 約化質量；(b) 振動頻率和化學鍵的 $k$；(c) $^{13}$C$^{16}$O（$^{13}$C 質量 13.003 u）的振動波數。
+  \item \textbf{（相量相加；概念）}兩個振幅都是 \SI{5.0}{mm}、頻率相同的振動疊加。
+    \begin{enumerate}[label=(\alph*)]
+      \item 相位差為 $\frac{2\pi}{3}$ 時，合振幅是多少？
+      \item 相位差多少時，合振幅是 \SI{8.0}{mm}？
+      \item （概念）降噪耳機要產生一個與噪音等幅、反相的聲波。若相位誤差 $10^\circ$，剩下的噪音振幅是原來的幾成？用類比說明為什麼降噪耳機對低頻噪音效果最好。
+    \end{enumerate}
+  \item \textbf{（拍與調音）}鋼琴調音師用 \SI{440}{Hz} 的音叉調一條弦，聽到每秒 3 次拍。他把弦稍為扭緊（頻率升高），拍變成每秒 5 次。
+    (a) 弦原來的頻率是多少？(b) 要調準，應該扭緊還是放鬆？(c) 已知弦的頻率與張力的平方根成正比（第 5 章），原來的張力要改變百分之幾？
+  \item \textbf{（利薩如圖形）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 示波器水平輸入 \SI{200}{Hz}，圖形碰到上邊框 3 次、右邊框 4 次。豎直輸入的頻率是多少？
+      \item 兩個同頻率訊號形成的橢圓，長軸向\textbf{左上}傾斜，與 $y$ 軸交於 $y = \pm 0.87B$。求相位差。
+      \item 若 $f_x = \SI{100.0}{Hz}$、$f_y = \SI{100.5}{Hz}$，屏幕上會看到什麼？圖形每隔多久重複一次原來的形狀？
+    \end{enumerate}
+  \item \textbf{（概念：什麼時候不能「最後才取實部」）}力 $F = F_0\cos\omega t$ 推動一個速度為 $v = V_0\cos(\omega t + \alpha)$ 的物體，功率是 $P = Fv$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 用三角恆等式求一個週期內的平均功率 $\langle P\rangle$。
+      \item 某學生寫 $\tilde{F} = F_0\ee^{\ii\omega t}$、$\tilde{v} = V_0\ee^{\ii(\omega t + \alpha)}$，然後計算 $\mathrm{Re}(\tilde{F}\tilde{v})$ 的平均。他得到什麼？錯在哪裡？
+      \item 證明正確的平均功率可以寫成 $\frac{1}{2}\mathrm{Re}(\tilde{F}\tilde{v}^*)$。取 $F_0 = \SI{2.0}{N}$、$V_0 = \SI{0.50}{\metre\per\second}$、$\alpha = \frac{\pi}{3}$ 計算。
+    \end{enumerate}
+\end{enumerate}
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c1-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成以下部分：
+\textbf{題目}（重述）、\textbf{思路}（這題在考什麼、該用哪個方法、為什麼）、
+\textbf{步驟}（完整計算，並說明每一步在做什麼）、\textbf{答案}、
+\textbf{檢查與意義}（答案合不合理、它告訴我們什麼）、\textbf{常見錯誤}。概念題另附\textbf{類比}。
+建議先自己做，卡住時只看「思路」，再試一次，最後才看完整步驟。
+
+% ---------- 1.1 ----------
+\begin{solbox}{1.1}{二階導數法}
+\sollabel{題目}$U(x) = -\frac{U_0a^2}{x^2 + a^2}$，$m = \SI{0.050}{kg}$，$U_0 = \SI{0.20}{J}$，$a = \SI{0.10}{m}$。(a) 平衡點與穩定性；(b) $k_{\text{eff}}$、$\omega_0$、$T$；(c) 小振動的適用範圍。
+
+\sollabel{思路}\S\ref{sec:c1-well} 的二階導數法：$U' = 0$ 找平衡點，$U''$ 的正負判斷穩定，$k_{\text{eff}} = U''(x_0)$。(c) 用泰勒展開的下一個非零項與二次項比較。
+
+\sollabel{步驟}
+\textbf{(a)} 把 $U$ 寫成 $-U_0a^2(x^2 + a^2)^{-1}$。用連鎖律（「$u^{-1}$ 的導數是 $-u^{-2}$」乘以「$x^2 + a^2$ 的導數 $2x$」）：
+\[ U'(x) = -U_0a^2 \cdot (-1)(x^2 + a^2)^{-2} \cdot 2x = \frac{2U_0a^2x}{(x^2 + a^2)^2} . \]
+$U' = 0$ 只在 $x = 0$。在 $x = 0$ 附近，$x > 0$ 時 $U' > 0$（右邊上坡）、$x < 0$ 時 $U' < 0$（左邊也上坡），所以 $x = 0$ 是谷底，穩定。
+
+\textbf{(b)} 在 $x = 0$ 附近，分母 $(x^2 + a^2)^2 \approx a^4$，$U' \approx \frac{2U_0}{a^2}x$，所以 $U''(0) = \frac{2U_0}{a^2}$。
+\begin{gather*}
+ k_{\text{eff}} = \frac{2 \times 0.20}{0.10^2}\ \si{\newton\per\metre} = \SI{40}{\newton\per\metre}, \\
+ \omega_0 = \sqrt{\frac{40}{0.050}} \approx \SI{28.3}{\radian\per\second}, \qquad T = \frac{2\pi}{28.3} \approx \SI{0.222}{s}.
+\end{gather*}
+
+\textbf{(c)} 在 $x = 0$ 附近展開。$u$ 很小時 $\frac{1}{1 + u} \approx 1 - u + u^2$（可以這樣驗證：$(1 + u)(1 - u + u^2) = 1 + u^3$，而 $u^3$ 極小；例如 $u = 0.1$ 時 $\frac{1}{1.1} = 0.90909$，近似值 $0.91$）。取 $u = \frac{x^2}{a^2}$：
+$U \approx -U_0\left(1 - \frac{x^2}{a^2} + \frac{x^4}{a^4}\right)$。四次項與二次項之比是 $\frac{x^2}{a^2}$（位能對稱，三次項為零），所以要 $|x| \ll a = \SI{0.10}{m}$。
+
+\sollabel{答案}(a) $x = 0$，穩定；(b) $k_{\text{eff}} = \SI{40}{\newton\per\metre}$，$\omega_0 \approx \SI{28.3}{\radian\per\second}$，$T \approx \SI{0.222}{s}$；(c) 振幅遠小於 \SI{10}{cm}（例如 \SI{1}{cm} 時誤差約 1\%）。
+
+\sollabel{檢查與意義}單位：$\frac{U_0}{a^2}$ 是 \si{\joule\per\square\metre} $=$ \si{\newton\per\metre}，正確。這個位能井深 $U_0$、寬約 $a$；$k_{\text{eff}} \sim \frac{\text{深度}}{\text{寬度}^2}$ 是一般規律（比較倫納德-瓊斯的 $57.1\frac{\varepsilon}{\sigma^2}$）。
+
+\sollabel{常見錯誤}求導時漏了連鎖律的 $2x$；或把 $U(0) = -U_0$（井的深度）當成 $k_{\text{eff}}$。決定頻率的是彎曲程度，不是深度。
+\end{solbox}
+
+% ---------- 1.2 ----------
+\begin{solbox}{1.2}{碗中滾動的球}
+\sollabel{題目}實心球（$r = \SI{1.0}{cm}$）在半徑 $R = \SI{50}{cm}$ 的碗中無滑動地滾動；(a) 小振動週期；(b) 光滑碗中只滑不滾的週期，兩者之比。
+
+\sollabel{思路}慣性與硬度法（\S\ref{sec:c1-zoo}）：以球心與碗心連線偏離豎直線的角度 $\theta$ 為座標。球心走半徑 $R - r$ 的圓弧。滾動時動能包括平移和轉動兩部分，「慣性」較大。
+
+\sollabel{步驟}
+\textbf{硬度：}球心比最低處高 $(R - r)(1 - \cos\theta) \approx \frac{(R - r)\theta^2}{2}$，$U \approx \frac{1}{2}mg(R - r)\theta^2$，所以 $\mathcal{K} = mg(R - r)$。
+
+\textbf{慣性（滾動）：}球心速率 $v = (R - r)\dot{\theta}$；無滑動時自轉角速度 $\frac{v}{r}$（冊B 第 8 章）。
+\[ K = \frac{1}{2}mv^2 + \frac{1}{2}\left(\frac{2}{5}mr^2\right)\frac{v^2}{r^2} = \frac{7}{10}mv^2 = \frac{1}{2}\left[\frac{7}{5}m(R - r)^2\right]\dot{\theta}^2, \quad \mathcal{M} = \frac{7}{5}m(R - r)^2 . \]
+\textbf{(a)} $\omega_0^2 = \frac{\mathcal{K}}{\mathcal{M}} = \frac{5g}{7(R - r)}$，$T = 2\pi\sqrt{\frac{7(R - r)}{5g}} = 2\pi\sqrt{\frac{7 \times 0.49}{5 \times 9.8}}\ \si{s} = 2\pi\sqrt{0.070}\ \si{s} \approx \SI{1.66}{s}$。
+
+\textbf{(b)} 只滑不滾：沒有轉動動能，$\mathcal{M} = m(R - r)^2$，$T = 2\pi\sqrt{\frac{R - r}{g}} = 2\pi\sqrt{\frac{0.49}{9.8}}\ \si{s} \approx \SI{1.40}{s}$。比值 $\sqrt{\frac{7}{5}} \approx 1.18$。
+
+\sollabel{答案}(a) 約 \SI{1.66}{s}；(b) 約 \SI{1.40}{s}，滾動的週期長約 18\%。
+
+\sollabel{檢查與意義}滾動時，同樣的位能要同時「餵」給平移和自轉，平移分得的只有 $\frac{5}{7}$，所以跑得慢。這正是慣性與硬度法的威力：只要把所有動能加起來，讀出 $\mathcal{M}$ 即可。
+(b) 的結果與擺長 $R - r$ 的單擺相同，合理。
+
+\sollabel{常見錯誤}用 $R$ 而不是 $R - r$（球心走的圓半徑）；或忘記轉動動能，得到 (b) 的答案。
+\end{solbox}
+
+% ---------- 1.3 ----------
+\begin{solbox}{1.3}{拉緊的弦上的小珠}
+\sollabel{題目}$L = \SI{1.0}{m}$，$F_{\mathrm{T}} = \SI{50}{N}$，小珠 \SI{10}{g}。(a) 小珠在中點時，證明簡諧、求 $k_{\text{eff}}$ 和頻率；(b) 小珠在離一端 \SI{0.25}{m} 處的頻率。
+
+\sollabel{思路}回復力判斷法：兩段弦的張力各有一個橫向分量指回平衡位置。小角度時，分量 $= F_{\mathrm{T}} \times \frac{y}{\text{段長}}$（$\sin\theta \approx \tan\theta = \frac{y}{\text{段長}}$）。
+
+\sollabel{步驟}
+\textbf{(a)} 兩段各長 $\frac{L}{2} = \SI{0.50}{m}$，每段張力的橫向分量 $F_{\mathrm{T}}\frac{y}{0.50}$，都指向平衡位置：
+\[ F = -2F_{\mathrm{T}}\frac{y}{\frac{L}{2}} = -\frac{4F_{\mathrm{T}}}{L}y = -\frac{4 \times 50}{1.0}y = -(\SI{200}{\newton\per\metre})\,y . \]
+符合 $F = -(\text{常數})\,y$，是簡諧振動，$k_{\text{eff}} = \SI{200}{\newton\per\metre}$。
+$f_0 = \frac{1}{2\pi}\sqrt{\frac{200}{0.010}} = \frac{141.4}{2\pi} \approx \SI{22.5}{Hz}$。
+
+\textbf{(b)} 兩段長 \SI{0.25}{m} 和 \SI{0.75}{m}：$k_{\text{eff}} = \frac{50}{0.25} + \frac{50}{0.75} = 200 + 66.7 \approx \SI{267}{\newton\per\metre}$，
+$f_0 = \frac{1}{2\pi}\sqrt{\frac{267}{0.010}} \approx \SI{26.0}{Hz}$。
+
+\sollabel{答案}(a) $k_{\text{eff}} = \SI{200}{\newton\per\metre}$，$f_0 \approx \SI{22.5}{Hz}$；(b) 約 \SI{26.0}{Hz}。
+
+\sollabel{檢查與意義}短的那一段像一條較硬的彈簧（$\frac{F_{\mathrm{T}}}{\text{長度}}$ 大），兩段像兩條並聯的彈簧，硬度相加。
+$k_{\text{eff}} \propto F_{\mathrm{T}}$、$\omega_0 \propto \sqrt{\frac{F_{\mathrm{T}}}{m}}$：這是「張力除以質量」的結構，第 4 章的弦波速 $\sqrt{\frac{F_{\mathrm{T}}}{\mu}}$ 就從這裡長出來。
+
+\sollabel{常見錯誤}只算一段弦的分量（漏了因子 2）；或以為小珠在正中時頻率最高——其實離中點越遠，短的一段越「硬」，頻率越高。
+\end{solbox}
+
+% ---------- 1.4 ----------
+\begin{solbox}{1.4}{由初始條件求運動}
+\sollabel{題目}$\omega_0 = \SI{4.0}{\radian\per\second}$，$x_0 = \SI{-0.10}{m}$，$v_0 = \SI{-0.40}{\metre\per\second}$。求 $C_1$、$C_2$；$A$、$\phi$；第一次經過平衡位置的時刻；$t = \SI{1.0}{s}$ 時的 $x$、$v$。
+
+\sollabel{思路}$C_1 = x_0$、$C_2 = \frac{v_0}{\omega_0}$（\S\ref{sec:c1-ode}）；參考圓定位法（\S\ref{sec:c1-phase}）：點 $P_0 = \left(x_0,\ -\frac{v_0}{\omega_0}\right)$。
+
+\sollabel{步驟}
+\textbf{(a)} $C_1 = \SI{-0.10}{m}$，$C_2 = \frac{-0.40}{4.0} = \SI{-0.10}{m}$。
+
+\textbf{(b)} $P_0 = (-0.10,\ +0.10)$，在\textbf{第二象限}（在左邊、正向左跑）。$A = \sqrt{0.10^2 + 0.10^2} \approx \SI{0.141}{m}$；
+$\cos\phi = -0.707$、$\sin\phi = +0.707$，所以 $\phi = \frac{3\pi}{4} \approx \SI{2.36}{rad}$（$135^\circ$）。
+
+\textbf{(c)} 經過平衡位置時相位是 $\frac{\pi}{2}$ 的奇數倍。相位由 $\frac{3\pi}{4}$ 增加，下一個是 $\frac{3\pi}{2}$：$4t = \frac{3\pi}{2} - \frac{3\pi}{4} = \frac{3\pi}{4}$，$t \approx \SI{0.589}{s}$。
+
+\textbf{(d)} 相位 $4.0 + 2.356 = 6.356$ 弧度，減去 $2\pi$ 得 0.073 弧度。$x = 0.141\cos 0.073 \approx \SI{0.141}{m}$；
+$v = -A\omega_0\sin 0.073 \approx -0.566 \times 0.073 \approx \SI{-0.041}{\metre\per\second}$。
+
+\sollabel{答案}(a) $C_1 = C_2 = \SI{-0.10}{m}$；(b) $A \approx \SI{0.141}{m}$，$\phi = \frac{3\pi}{4}$；(c) 約 \SI{0.589}{s}；(d) $x \approx \SI{0.141}{m}$，$v \approx \SI{-0.041}{\metre\per\second}$。
+
+\sollabel{檢查與意義}振子先向左跑到 $-A$（相位 $\pi$，$t \approx \SI{0.196}{s}$），再掉頭，在 \SI{0.589}{s} 經過中間。到 $t = \SI{1.0}{s}$，剛過了右端（相位剛超過 $2\pi$），所以在 $+A$ 附近、開始向左走——$v$ 小而負，合理。
+
+\sollabel{常見錯誤}用 $\tan\phi = -\frac{C_2}{C_1} = -1$ 按計算機得 $\phi = -\frac{\pi}{4}$（第四象限，錯了 $\pi$）；或把 $t = 0.589$ 誤當成「由出發到 $-A$」的時間。
+\end{solbox}
+
+% ---------- 1.5 ----------
+\begin{solbox}{1.5}{證明：兩種寫法與線性}
+\sollabel{題目}(a) 證明 $A\cos(\omega t + \phi) = C_1\cos\omega t + C_2\sin\omega t$ 並導出 $A = \sqrt{C_1^2 + C_2^2}$；(b) 證明 $3x_1 - 2x_2$ 是解；(c) 證明 $\ddot{x} = -\beta x^3$ 中 $2x_1$ 不是解，並討論含意。
+
+\sollabel{思路}(a) 和角公式後逐項比較係數；(b) 疊加原理的證明（\S\ref{sec:c1-ode}）；(c) 直接代入，看兩邊是否相等。
+
+\sollabel{步驟}
+\textbf{(a)} $A\cos(\omega t + \phi) = A\cos\phi\cos\omega t - A\sin\phi\sin\omega t$。令 $C_1 = A\cos\phi$、$C_2 = -A\sin\phi$ 即得右邊。
+兩式平方相加：$C_1^2 + C_2^2 = A^2(\cos^2\phi + \sin^2\phi) = A^2$，$A = \sqrt{C_1^2 + C_2^2}$（$A$ 取正）。
+
+\textbf{(b)} 設 $x = 3x_1 - 2x_2$。$\ddot{x} = 3\ddot{x}_1 - 2\ddot{x}_2 = 3(-\omega_0^2x_1) - 2(-\omega_0^2x_2) = -\omega_0^2(3x_1 - 2x_2) = -\omega_0^2x$。$\checkmark$
+
+\textbf{(c)} 設 $x_1$ 滿足 $\ddot{x}_1 = -\beta x_1^3$。代入 $x = 2x_1$：左邊 $\ddot{x} = 2\ddot{x}_1 = -2\beta x_1^3$；右邊 $-\beta(2x_1)^3 = -8\beta x_1^3$。
+兩者相差 4 倍（除非 $x_1 = 0$），所以 $2x_1$ 不是解。
+
+\textbf{含意：}對線性方程，振幅加倍只是把整條曲線放大，時間軸不變，所以週期與振幅無關。對 $\ddot{x} = -\beta x^3$，把振幅加倍後，回復力變成 8 倍而不是 2 倍，運動變快；
+可以證明，若 $x_1(t)$ 是解，則 $2x_1(2t)$ 才是解——振幅加倍，時間壓縮一半，\textbf{週期減半}。週期與振幅成反比。
+
+\sollabel{答案}(a)(b) 見上；(c) $2x_1$ 代入後左右相差 4 倍，不是解；這種振子振幅越大週期越短。
+
+\sollabel{檢查與意義}驗證 $2x_1(2t)$：它的二階導數是 $2 \times 4\ddot{x}_1(2t) = -8\beta x_1^3(2t)$，右邊 $-\beta(2x_1(2t))^3 = -8\beta x_1^3(2t)$，相等。$\checkmark$
+$U \propto x^4$ 正是\S\ref{sec:c1-well} 中「$U'' = 0$ 的平底谷」的例子：沒有拋物線部分，就沒有簡諧振動。
+
+\sollabel{常見錯誤}(a) 把 $\cos(\alpha + \beta)$ 展開成 $\cos\alpha\cos\beta + \sin\alpha\sin\beta$（符號錯）；(c) 以為「任何方程都能疊加」。
+\end{solbox}
+
+% ---------- 1.6 ----------
+\begin{solbox}{1.6}{證明：能量}
+\sollabel{題目}(a) 由 $m\ddot{x} = -kx$ 證明 $E$ 不變；(b) 有阻力時證明 $\dv{E}{t} = -b\dot{x}^2$；(c) 證明 $x(t - t_0)$ 也是解，並說明與相位的關係。
+
+\sollabel{思路}對 $E$ 求時間導數，用連鎖律 $\dv{}{t}(\dot{x}^2) = 2\dot{x}\ddot{x}$、$\dv{}{t}(x^2) = 2x\dot{x}$，再用運動方程替換 $\ddot{x}$（\S\ref{sec:c1-energy}）。
+
+\sollabel{步驟}
+\textbf{(a)} $\dv{E}{t} = \frac{1}{2}m \cdot 2\dot{x}\ddot{x} + \frac{1}{2}k \cdot 2x\dot{x} = \dot{x}(m\ddot{x} + kx) = \dot{x} \times 0 = 0$。
+
+\textbf{(b)} 同樣 $\dv{E}{t} = \dot{x}(m\ddot{x} + kx)$。現在 $m\ddot{x} + kx = -b\dot{x}$，所以 $\dv{E}{t} = -b\dot{x}^2$。
+因為 $b > 0$、$\dot{x}^2 \geq 0$，$\dv{E}{t} \leq 0$：阻力每時每刻都在拿走能量，速度越大拿得越快（$-b\dot{x}^2$ 正是阻力 $-b\dot{x}$ 的功率 $Fv$）；只在轉折點（$\dot{x} = 0$）瞬間不損失。
+
+\textbf{(c)} 令 $y(t) = x(t - t_0)$。把時間平移不改變變化率的形狀：$\ddot{y}(t) = \ddot{x}(t - t_0) = -\omega_0^2x(t - t_0) = -\omega_0^2y(t)$。$\checkmark$
+若 $x = A\cos(\omega_0t + \phi)$，則 $y = A\cos(\omega_0t + \phi - \omega_0t_0)$：\textbf{時間延遲 $t_0$ 等於相位常數減少 $\omega_0t_0$}，與式~\eqref{eq:c1-dt} 一致。
+
+\sollabel{答案}見上。(b) 能量以 $b\dot{x}^2$ 的速率變成熱；(c) 延遲 $t_0$ ＝ 落後 $\omega_0t_0$ 的相位。
+
+\sollabel{檢查與意義}(b) 在相空間中，狀態點每一刻都向能量更低的橢圓移動，形成向內的螺旋（圖~\ref{fig:c1-phase-three} 例二）——第 2 章的起點。
+(c) 說明方程「不在乎我們何時按下計時器」：物理定律不隨時間改變，這正是能量守恆背後的深層原因（冊B 第 6 章提過的諾特定理）。
+
+\sollabel{常見錯誤}(a) 對 $x^2$ 求導寫成 $2x$ 而漏了 $\dot{x}$；(b) 寫成 $\dv{E}{t} = -b\dot{x}$（漏了一個 $\dot{x}$，單位也不對）。
+\end{solbox}
+
+% ---------- 1.7 ----------
+\begin{solbox}{1.7}{複數表示}
+\sollabel{題目}(a) $x = 2\cos 5t - 2\sqrt{3}\sin 5t$（cm）寫成 $\mathrm{Re}(\tilde{A}\,\ee^{5\ii t})$；(b) 速度、加速度的複振幅與 $v(t)$；(c) $(1 + \ii)^8$。
+
+\sollabel{思路}$\tilde{A} = C_1 - \ii C_2$（式~\eqref{eq:c1-A-tilde-init}）；求導 $=$ 乘以 $\ii\omega$；極式中乘法 $=$ 模相乘、輻角相加。
+
+\sollabel{步驟}
+\textbf{(a)} $C_1 = 2$，$C_2 = -2\sqrt{3}$，所以 $\tilde{A} = 2 + 2\sqrt{3}\,\ii$（cm）。$A = \sqrt{4 + 12} = \SI{4}{cm}$；點 $(2, 3.46)$ 在第一象限，$\cos\phi = \frac{1}{2}$，$\phi = \frac{\pi}{3}$。即 $x = 4\cos\left(5t + \frac{\pi}{3}\right)$ cm。
+
+\textbf{(b)} $\tilde{V} = \ii\omega\tilde{A} = 5\ii \times 4\,\ee^{\ii\frac{\pi}{3}} = 20\,\ee^{\ii\left(\frac{\pi}{3} + \frac{\pi}{2}\right)} = 20\,\ee^{\ii\frac{5\pi}{6}}$（\si{\centi\metre\per\second}），
+所以 $v = 20\cos\left(5t + \frac{5\pi}{6}\right)$，$v(0) = 20\cos 150^\circ \approx \SI{-17.3}{\centi\metre\per\second}$。
+$\tilde{a}$ 的複振幅 $= -\omega^2\tilde{A} = 100\,\ee^{\ii\frac{4\pi}{3}}$（\si{\centi\metre\per\second\squared}）。
+直接求導驗證：$v = -10\sin 5t - 10\sqrt{3}\cos 5t$，$v(0) = -10\sqrt{3} \approx -17.3$。$\checkmark$
+
+\textbf{(c)} $1 + \ii = \sqrt{2}\,\ee^{\ii\frac{\pi}{4}}$。$(1 + \ii)^8 = (\sqrt{2})^8\,\ee^{\ii\frac{8\pi}{4}} = 16\,\ee^{2\pi\ii} = 16$。
+每乘一次 $1 + \ii$ 就轉 $45^\circ$，乘 8 次轉 $360^\circ$ 回到正實軸；同理乘 $\ii$（轉 $90^\circ$）四次也回到原處。
+
+\sollabel{答案}(a) $\tilde{A} = 2 + 2\sqrt{3}\ii$，$A = \SI{4}{cm}$，$\phi = \frac{\pi}{3}$；(b) $\tilde{V} = 20\,\ee^{\ii\frac{5\pi}{6}}$，$v(0) \approx \SI{-17.3}{\centi\metre\per\second}$；加速度複振幅 $100\,\ee^{\ii\frac{4\pi}{3}}$；(c) 16。
+
+\sollabel{檢查與意義}$v_{\max} = A\omega = 4 \times 5 = 20$ $\checkmark$。複數令「求導」變成「轉 $90^\circ$ 再放大」，連三角恆等式都不用。
+
+\sollabel{常見錯誤}寫 $\tilde{A} = C_1 + \ii C_2 = 2 - 2\sqrt{3}\ii$（虛部符號錯，得 $\phi = -\frac{\pi}{3}$）；(c) 直接展開八次方，耗時又易錯。
+\end{solbox}
+
+% ---------- 1.8 ----------
+\begin{solbox}{1.8}{相空間}
+\sollabel{題目}$m = \SI{0.50}{kg}$，相軌跡橢圓半軸 \SI{0.20}{m} 和 \SI{1.2}{\metre\per\second}。求 $\omega_0$、$T$；$k$、$E$；$x = \SI{0.10}{m}$ 時的速率；旋轉方向。
+
+\sollabel{思路}橢圓 $\frac{x^2}{A^2} + \frac{v^2}{(A\omega_0)^2} = 1$ 的兩個半軸是 $A$ 和 $A\omega_0$（式~\eqref{eq:c1-ellipse}），相除得 $\omega_0$。
+
+\sollabel{步驟}
+\textbf{(a)} $\omega_0 = \frac{1.2}{0.20} = \SI{6.0}{\radian\per\second}$，$T = \frac{2\pi}{6.0} \approx \SI{1.05}{s}$。
+
+\textbf{(b)} $k = m\omega_0^2 = 0.50 \times 36 = \SI{18}{\newton\per\metre}$；$E = \frac{1}{2}kA^2 = \frac{1}{2} \times 18 \times 0.040 = \SI{0.36}{J}$
+（驗算：$\frac{1}{2}mv_{\max}^2 = \frac{1}{2} \times 0.50 \times 1.44 = \SI{0.36}{J}$ $\checkmark$）。
+
+\textbf{(c)} $|v| = \omega_0\sqrt{A^2 - x^2} = 6.0\sqrt{0.040 - 0.010} = 6.0 \times 0.173 \approx \SI{1.04}{\metre\per\second}$。
+
+\textbf{(d)} 順時針：上半平面 $v > 0$，$x$ 增加，點向右走；下半平面向左走。
+
+\sollabel{答案}(a) \SI{6.0}{\radian\per\second}，約 \SI{1.05}{s}；(b) \SI{18}{\newton\per\metre}，\SI{0.36}{J}；(c) 約 \SI{1.04}{\metre\per\second}；(d) 順時針。
+
+\sollabel{檢查與意義}(c) 在半振幅處速率已是最大值的 $\frac{\sqrt{3}}{2} \approx 87\%$，與冊B 第 11 章的結論一致。
+
+\sollabel{常見錯誤}以為相空間中是逆時針（把參考圓的方向照搬過來）；參考圓的縱軸是 $-\frac{v}{\omega_0}$，相空間的縱軸是 $+v$，方向剛好相反。
+\end{solbox}
+
+% ---------- 1.9 ----------
+\begin{solbox}{1.9}{時間平均與位置平均}
+\sollabel{題目}(a) 證明 $\langle U\rangle = \frac{E}{2}$；(b) 用 10 等份數值驗證位置平均 $= \frac{E}{3}$；(c) 解釋差別，並求 $|x| > 0.8A$ 的時間比例。
+
+\sollabel{思路}(a) $U = E\cos^2\Phi$，用 $\langle\cos^2\rangle = \frac{1}{2}$；(b) 位置平均只需平均 $\frac{x^2}{A^2}$；(c) 停留時間與速率成反比（\S\ref{sec:c1-energy} 的機率分佈）。
+
+\sollabel{步驟}
+\textbf{(a)} $U = \frac{1}{2}kA^2\cos^2\Phi = E\cos^2\Phi$，$\langle U\rangle = E\langle\cos^2\Phi\rangle = \frac{E}{2}$。
+
+\textbf{(b)} 位置平均 $= E \times \left\langle\frac{x^2}{A^2}\right\rangle_{\text{位置}}$。取 $\frac{x}{A} = \pm 0.1, \pm 0.3, \pm 0.5, \pm 0.7, \pm 0.9$ 各一次（10 份的中點）：
+\[ \frac{0.01 + 0.09 + 0.25 + 0.49 + 0.81}{5} = \frac{1.65}{5} = 0.330 \approx \frac{1}{3} . \]
+分得越細越接近 $\frac{1}{3}$（冊A 第 7 章的積分給出準確值 $\frac{1}{3}$）。所以位置平均 $\approx \frac{E}{3}$。
+
+\textbf{(c)} 時間平均按「停留多久」加權：振子在兩端（$U$ 大）慢、停留久，所以時間平均較大。
+由 $|x| > 0.8A$ 即 $|\cos\Phi| > 0.8$：每半圈中 $\Phi$ 離 0（或 $\pi$）不到 $\cos^{-1}0.8 \approx \SI{0.6435}{rad}$，時間比例 $= \frac{4 \times 0.6435}{2\pi} \approx 0.41$。
+
+\sollabel{答案}(a) $\frac{E}{2}$；(b) 0.330，約 $\frac{E}{3}$；(c) 約 41\% 的時間在外面 20\% 的範圍內。
+
+\sollabel{檢查與意義}與圖~\ref{fig:c1-classical-prob} 一致。冊E 會把這條古典分佈與量子諧振子比較：量子基態反而在中間最可能出現——古典與量子最大的分別之一。
+
+\sollabel{常見錯誤}以為「平均」只有一種；時間平均與位置平均問的是不同的問題。
+\end{solbox}
+% ---------- 1.10 ----------
+\begin{solbox}{1.10}{掛在釘上的圓環}
+\sollabel{題目}半徑 $R = \SI{20}{cm}$ 的細圓環掛在釘上擺動。求週期、等效擺長，並與擺長 $R$ 的單擺比較。
+
+\sollabel{思路}物理擺公式 $T = 2\pi\sqrt{\frac{I}{mgd}}$（式~\eqref{eq:c1-physpend}）。轉軸在環上，質心在環心，$d = R$；轉動慣量用平行軸定理。
+
+\sollabel{步驟}
+$I = I_{\text{cm}} + md^2 = mR^2 + mR^2 = 2mR^2$。等效擺長 $L_{\text{eq}} = \frac{I}{md} = \frac{2mR^2}{mR} = 2R = \SI{0.40}{m}$。
+\[ T = 2\pi\sqrt{\frac{2R}{g}} = 2\pi\sqrt{\frac{0.40}{9.8}}\ \si{s} \approx \SI{1.27}{s} . \]
+擺長 $R = \SI{0.20}{m}$ 的單擺：$T = 2\pi\sqrt{\frac{0.20}{9.8}} \approx \SI{0.90}{s}$。
+
+\sollabel{答案}$T \approx \SI{1.27}{s}$，$L_{\text{eq}} = 2R = \SI{0.40}{m}$；比擺長 $R$ 的單擺慢 $\sqrt{2}$ 倍。
+
+\sollabel{檢查與意義}圓環的全部質量都離環心 $R$，繞釘轉動時，環的遠端離釘達 $2R$，慣性大；而重力力矩只由質心（距釘 $R$）決定。
+有趣的是：週期與「擺長 $2R$」（釘到環最低點的距離）的單擺一樣——掛在釘上的呼拉圈，擺動節奏就像一條與它等高的單擺。
+
+\sollabel{常見錯誤}用 $I = mR^2$（繞環心，而不是繞釘）；或把 $d$ 取為 $2R$。
+\end{solbox}
+
+% ---------- 1.11 ----------
+\begin{solbox}{1.11}{用扭擺量轉動慣量}
+\sollabel{題目}圓盤扭擺週期 \SI{2.0}{s}；加上 $I_{\mathrm{r}} = \SI{5.0e-3}{\kilogram\square\metre}$ 的圓環後週期 \SI{3.0}{s}。求圓盤的 $I_{\mathrm{d}}$ 和 $\kappa$。
+
+\sollabel{思路}$T = 2\pi\sqrt{\frac{I}{\kappa}}$，即 $T^2 \propto I$（$\kappa$ 不變）。兩個週期之比給出兩個轉動慣量之比，不必知道 $\kappa$。
+
+\sollabel{步驟}
+\[ \frac{T_2^2}{T_1^2} = \frac{I_{\mathrm{d}} + I_{\mathrm{r}}}{I_{\mathrm{d}}} \quad\Rightarrow\quad \frac{9.0}{4.0} = 1 + \frac{I_{\mathrm{r}}}{I_{\mathrm{d}}} \quad\Rightarrow\quad I_{\mathrm{d}} = \frac{I_{\mathrm{r}}}{1.25} = \frac{4}{5}I_{\mathrm{r}} = \SI{4.0e-3}{\kilogram\square\metre}. \]
+由 $\kappa = I_{\mathrm{d}}\left(\frac{2\pi}{T_1}\right)^2 = \num{4.0e-3} \times \pi^2\ \si{\newton\metre\per\radian} \approx \SI{0.0395}{\newton\metre\per\radian}$。
+
+\sollabel{答案}$I_{\mathrm{d}} = \SI{4.0e-3}{\kilogram\square\metre}$，$\kappa \approx \SI{0.039}{\newton\metre\per\radian}$。
+
+\sollabel{檢查與意義}驗算：$2\pi\sqrt{\frac{0.0090}{0.0395}} \approx 2\pi \times 0.477 \approx \SI{3.0}{s}$ $\checkmark$。
+這是實驗室量度不規則物體（例如飛機零件、人造衛星）轉動慣量的標準方法：先用已知物體校準金屬絲，再量未知物體。
+
+\sollabel{常見錯誤}以為週期之比等於轉動慣量之比（忘記平方）；或把加上圓環後的 $I$ 誤當成 $I_{\mathrm{r}}$ 而不是 $I_{\mathrm{d}} + I_{\mathrm{r}}$。
+\end{solbox}
+
+% ---------- 1.12 ----------
+\begin{solbox}{1.12}{浮標}
+\sollabel{題目}圓柱浮標 \SI{400}{kg}、半徑 \SI{0.30}{m}，海水密度 \SI{1025}{\kilogram\per\cubic\metre}。求浸入深度、起伏週期；加 \SI{100}{kg} 後的週期；與海浪週期 \SI{2.4}{s} 比較。
+
+\sollabel{思路}浮力 $=$ 重力定出浸入深度 $h$；$T = 2\pi\sqrt{\frac{h}{g}}$（式~\eqref{eq:c1-float}）。
+
+\sollabel{步驟}
+\textbf{(a)} $S = \pi \times 0.30^2 \approx \SI{0.283}{\square\metre}$。$\rho Sh = m$：$h = \frac{400}{1025 \times 0.283} \approx \SI{1.38}{m}$。
+
+\textbf{(b)} $T = 2\pi\sqrt{\frac{1.38}{9.8}} \approx 2\pi \times 0.375 \approx \SI{2.36}{s}$。
+
+\textbf{(c)} $m = \SI{500}{kg}$：$h \approx \SI{1.73}{m}$，$T = 2\pi\sqrt{\frac{1.73}{9.8}} \approx \SI{2.64}{s}$（或用比例：$\sqrt{\frac{500}{400}} \times 2.36$）。
+
+\sollabel{答案}(a) 約 \SI{1.38}{m}；(b) 約 \SI{2.36}{s}；(c) 約 \SI{2.64}{s}。原設計（\SI{2.36}{s}）與海浪週期 \SI{2.4}{s} 幾乎相同，較令人擔心。
+
+\sollabel{檢查與意義}浮標的固有週期接近海浪週期時，每個浪都在「對的時機」推它，振幅會越來越大——第 2 章的\textbf{共振}。
+所以海洋工程師會刻意讓浮標或船的垂盪週期避開當地常見的浪週期（例如加重、改變截面）。這裡加重後週期離開了 \SI{2.4}{s}。
+
+\sollabel{常見錯誤}把浮標的高度當成 $h$；$h$ 是\textbf{浸在水中}的深度。或用淡水密度 1000 代替海水的 1025（本題相差約 1\%）。
+\end{solbox}
+
+% ---------- 1.13 ----------
+\begin{solbox}{1.13}{LC 電路}
+\sollabel{題目}$L = \SI{10}{mH}$，$C = \SI{1.0}{\micro\farad}$，$q_0 = \SI{5.0}{\micro\coulomb}$。求 $\omega_0$、$f_0$、$T$；總能量；最大電流；第一次電場能量等於磁場能量的時刻。
+
+\sollabel{思路}類比表（\S\ref{sec:c1-zoo}）：$q \leftrightarrow x$，$I \leftrightarrow v$，$L \leftrightarrow m$，$\frac{1}{C} \leftrightarrow k$。電容最初帶電、電流為零，就像把彈簧拉到 $A = q_0$ 靜止放手。
+
+\sollabel{步驟}
+\textbf{(a)} $LC = \num{1.0e-2} \times \num{1.0e-6} = \SI{1.0e-8}{\second\squared}$，$\omega_0 = \frac{1}{\sqrt{LC}} = \SI{1.0e4}{\radian\per\second}$，$f_0 = \frac{\omega_0}{2\pi} \approx \SI{1590}{Hz}$，$T \approx \SI{0.63}{ms}$。
+
+\textbf{(b)} 類比 $E = \frac{1}{2}kA^2$：$E = \frac{q_0^2}{2C} = \frac{(\num{5.0e-6})^2}{2 \times \num{1.0e-6}}\ \si{J} = \SI{1.25e-5}{J}$。
+
+\textbf{(c)} 類比 $v_{\max} = A\omega_0$：$I_{\max} = q_0\omega_0 = \num{5.0e-6} \times \num{1.0e4} = \SI{0.050}{A}$。驗算：$\frac{1}{2}LI_{\max}^2 = \frac{1}{2} \times 0.010 \times 0.0025 = \SI{1.25e-5}{J}$ $\checkmark$。
+
+\textbf{(d)} $q = q_0\cos\omega_0t$，電場能量 $= E\cos^2\omega_0t$。兩者相等時 $\cos^2\omega_0t = \frac{1}{2}$，第一次在 $\omega_0t = \frac{\pi}{4}$：$t = \frac{T}{8} \approx \SI{79}{\micro\second}$。
+
+\sollabel{答案}(a) $\SI{1.0e4}{\radian\per\second}$，約 \SI{1.6}{kHz}，約 \SI{0.63}{ms}；(b) \SI{1.25e-5}{J}；(c) \SI{50}{mA}；(d) 約 \SI{79}{\micro\second}。
+
+\sollabel{檢查與意義}\SI{1.6}{kHz} 在人耳可聽範圍內：把這個電路接上擴音器，會聽到一個音調。早期的一些電子樂器就是用 LC 電路產生音調。
+
+\sollabel{常見錯誤}把 mH、\si{\micro\farad} 的詞頭漏掉；(d) 以為能量平分在 $\frac{T}{4}$（那時電荷為零、能量全在電感）。
+\end{solbox}
+
+% ---------- 1.14 ----------
+\begin{solbox}{1.14}{一氧化碳分子}
+\sollabel{題目}$^{12}$C$^{16}$O，$\tilde{\nu} = \SI{2143}{\per\centi\metre}$，質量 12.000 u、15.995 u。求 (a) 約化質量；(b) $f_0$、$k$；(c) $^{13}$C$^{16}$O 的波數。
+
+\sollabel{思路}式~\eqref{eq:c1-reduced} 求 $\mu$；$f_0 = c\tilde{\nu}$（$c$ 以 \si{\centi\metre\per\second} 計）；$k = \mu(2\pi f_0)^2$；同位素只改 $\mu$，$\tilde{\nu} \propto \frac{1}{\sqrt{\mu}}$。
+
+\sollabel{步驟}
+\textbf{(a)} $\mu = \frac{12.000 \times 15.995}{27.995}\ \text{u} \approx 6.856\ \text{u} = 6.856 \times \num{1.66054e-27}\ \si{kg} \approx \SI{1.1385e-26}{kg}$。
+
+\textbf{(b)} $f_0 = \num{2.998e10}\ \si{\centi\metre\per\second} \times \SI{2143}{\per\centi\metre} \approx \SI{6.42e13}{Hz}$。
+$k = \mu(2\pi f_0)^2 = \num{1.1385e-26} \times (\num{4.037e14})^2\ \si{\newton\per\metre} \approx \SI{1.86e3}{\newton\per\metre}$。
+
+\textbf{(c)} $\mu' = \frac{13.003 \times 15.995}{28.998}\ \text{u} \approx 7.172\ \text{u}$，$\tilde{\nu}' = 2143\sqrt{\frac{6.856}{7.172}} \approx 2143 \times 0.9777 \approx \SI{2095}{\per\centi\metre}$。
+
+\sollabel{答案}(a) 約 6.856 u（\SI{1.14e-26}{kg}）；(b) $f_0 \approx \SI{6.42e13}{Hz}$，$k \approx \SI{1860}{\newton\per\metre}$；(c) 約 \SI{2095}{\per\centi\metre}。
+
+\sollabel{檢查與意義}CO 的 $k$ 約是 HCl（\SI{516}{\newton\per\metre}）的 3.6 倍：CO 是\textbf{三鍵}，HCl 是單鍵，鍵越多越「硬」。
+(c) 的預測與實測（約 \SI{2096}{\per\centi\metre}）幾乎一致。大氣科學家用這種同位素位移分辨 $^{12}$CO 和 $^{13}$CO，追蹤碳的來源。
+
+\sollabel{常見錯誤}用 $m_{\text{C}}$ 或 $m_{\text{O}}$ 代替約化質量；或把 $\tilde{\nu}$ 當成 Hz（差了 $c$ 倍）；或以為 $^{13}$C 令鍵變硬（其實 $k$ 不變）。
+\end{solbox}
+
+% ---------- 1.15 ----------
+\begin{solbox}{1.15}{相量相加（概念）}
+\sollabel{題目}兩個 \SI{5.0}{mm} 的同頻率振動。(a) 相位差 $\frac{2\pi}{3}$ 的合振幅；(b) 合振幅 \SI{8.0}{mm} 時的相位差；(c) 降噪耳機相位誤差 $10^\circ$ 時剩下多少；為什麼對低頻最有效。
+
+\sollabel{思路}式~\eqref{eq:c1-phasor-add}：$A^2 = A_1^2 + A_2^2 + 2A_1A_2\cos\Delta\phi$；等幅時 $A = 2A_0\left|\cos\frac{\Delta\phi}{2}\right|$。
+
+\sollabel{步驟}
+\textbf{(a)} $A^2 = 25 + 25 + 50\cos 120^\circ = 50 - 25 = 25$，$A = \SI{5.0}{mm}$。（三支等長箭頭組成等邊三角形。）
+
+\textbf{(b)} $64 = 50 + 50\cos\Delta\phi$，$\cos\Delta\phi = 0.28$，$\Delta\phi \approx \SI{1.29}{rad}$（$73.7^\circ$）。
+
+\textbf{(c)} 反相時 $\Delta\phi = 180^\circ$；誤差 $10^\circ$ 即 $\Delta\phi = 170^\circ$：$A = 2A_0\cos 85^\circ \approx 0.174A_0$，剩下約 17\% 的振幅（能量約 3\%）。
+同樣的\textbf{時間}誤差（例如電路反應慢了 \SI{0.1}{ms}）造成的相位誤差是 $\omega\Delta t$，頻率越高、相位誤差越大。\SI{100}{Hz} 時 \SI{0.1}{ms} 只是 $3.6^\circ$，\SI{2000}{Hz} 時已是 $72^\circ$，幾乎抵消不了。
+
+\sollabel{答案}(a) \SI{5.0}{mm}；(b) 約 $74^\circ$；(c) 約 17\% 的振幅；低頻時同樣的延遲只造成很小的相位誤差。
+
+\sollabel{類比}兩個人推一扇旋轉門：同時從兩邊推（反相）門就不動；如果其中一人慢了半拍，門就開始轉。慢一點點對慢轉的大門（低頻）影響不大，對飛快的小風扇（高頻）卻令抵消完全失效。
+
+\sollabel{檢查與意義}(a) 合振幅介於 0 與 \SI{10}{mm} 之間 $\checkmark$。這解釋了為什麼降噪耳機對飛機引擎的低沉嗡聲很有效，對人聲、高頻的碰撞聲卻效果有限（那部分靠耳罩的物理隔音）。
+
+\sollabel{常見錯誤}把兩個振幅直接相加（\SI{10}{mm}），忽略相位；(c) 以為「差一點點反相」剩下的也只有一點點——$10^\circ$ 就剩 17\%。
+\end{solbox}
+
+% ---------- 1.16 ----------
+\begin{solbox}{1.16}{拍與調音}
+\sollabel{題目}弦與 \SI{440}{Hz} 音叉每秒 3 拍；扭緊（頻率升高）後每秒 5 拍。(a) 原頻率；(b) 扭緊還是放鬆；(c) 張力要改變多少。
+
+\sollabel{思路}$f_{\text{拍}} = |f_1 - f_2|$ 只給出差的大小；看改變後拍變快或變慢，決定誰高（例題 1.22 的方法）。
+
+\sollabel{步驟}
+\textbf{(a)} 原頻率 \SI{437}{Hz} 或 \SI{443}{Hz}。扭緊後頻率升高、拍變快（3 $\to$ 5），表示離 440 更遠，所以原來已經\textbf{高於} 440：$f = \SI{443}{Hz}$（扭緊後約 \SI{445}{Hz}）。
+
+\textbf{(b)} 要由 443 降到 440，應該\textbf{放鬆}。
+
+\textbf{(c)} $f \propto \sqrt{F_{\mathrm{T}}}$，所以 $F_{\mathrm{T}} \propto f^2$：$\frac{F_{\mathrm{T}}'}{F_{\mathrm{T}}} = \left(\frac{440}{443}\right)^2 \approx 0.9865$，即減少約 1.35\%（相對於原來 443 Hz 時的張力）。
+
+\sollabel{答案}(a) \SI{443}{Hz}；(b) 放鬆；(c) 張力減少約 1.4\%。
+
+\sollabel{檢查與意義}每秒 3 拍即每 $\frac{1}{3}$ 秒一次強弱，人耳很容易數出來。調音師一邊放鬆一邊聽，拍越來越慢，直到完全消失：那時兩個頻率相同。
+頻率差 0.7\%，張力差 1.4\%：平方關係令張力的調整比頻率敏感一倍。
+
+\sollabel{常見錯誤}以為扭緊後拍變快就表示原來偏低（方向弄反）；(c) 忘記平方，只改變 0.7\%。
+\end{solbox}
+
+% ---------- 1.17 ----------
+\begin{solbox}{1.17}{利薩如圖形}
+\sollabel{題目}(a) $f_x = \SI{200}{Hz}$，碰上邊框 3 次、右邊框 4 次，求 $f_y$；(b) 同頻率橢圓長軸向左上、$y$ 截距 $\pm 0.87B$，求相位差；(c) $f_x = 100.0$、$f_y = \SI{100.5}{Hz}$ 時看到什麼。
+
+\sollabel{思路}(a) 式~\eqref{eq:c1-lissajous-rule}；(b) $x = 0$ 時 $|y| = B|\sin\delta|$（例題 1.24）；(c) 頻率稍不同 $\Rightarrow$ 相位差 $\delta$ 隨時間慢慢漂移。
+
+\sollabel{步驟}
+\textbf{(a)} $\frac{f_y}{f_x} = \frac{3}{4}$，$f_y = \SI{150}{Hz}$。
+
+\textbf{(b)} $|\sin\delta| = 0.87$，$|\delta| = 60^\circ$ 或 $120^\circ$。長軸向左上（$x$ 大時 $y$ 小），兩者接近反相，所以 $|\delta| = 120^\circ = \frac{2\pi}{3}$。
+
+\textbf{(c)} 可以看成同頻率、但相位差 $\delta(t) = 2\pi(f_y - f_x)t = 2\pi \times 0.5\,t$ 慢慢增加。圖形依次變成：向右上的直線 $\to$ 斜橢圓 $\to$ 圓（或正橢圓）$\to$ 斜橢圓 $\to$ 向右下的直線 $\to \cdots$，
+$\delta$ 每 $\frac{1}{0.5} = \SI{2}{s}$ 增加 $2\pi$，所以每 \SI{2}{s} 回到原來的形狀。
+
+\sollabel{答案}(a) \SI{150}{Hz}；(b) $120^\circ$；(c) 圖形緩慢「翻動」，每 \SI{2}{s} 循環一次。
+
+\sollabel{檢查與意義}(c) 正是「利薩如版本的拍」：兩個頻率之差（\SI{0.5}{Hz}）變成肉眼可見的慢變化。在沒有數字頻率計的年代，工程師就是這樣把兩個頻率調到完全相同：調到圖形靜止為止。
+
+\sollabel{常見錯誤}(a) 把比例倒轉，得 $f_y = \SI{267}{Hz}$：碰\textbf{上}邊框的次數對應 $y$ 的頻率。(b) 只用 $\sin^{-1}$ 得 $60^\circ$，忽略長軸的傾斜方向。
+\end{solbox}
+
+% ---------- 1.18 ----------
+\begin{solbox}{1.18}{概念：什麼時候不能「最後才取實部」}
+\sollabel{題目}$F = F_0\cos\omega t$，$v = V_0\cos(\omega t + \alpha)$。(a) 求 $\langle P\rangle$；(b) 學生用 $\mathrm{Re}(\tilde{F}\tilde{v})$ 錯在哪；(c) 證明 $\langle P\rangle = \frac{1}{2}\mathrm{Re}(\tilde{F}\tilde{v}^*)$ 並計算。
+
+\sollabel{思路}功率是兩個振動量的\textbf{乘積}，是非線性運算；必須先取實部再相乘（\S\ref{sec:c1-phasor}）。用積化和差：$\cos a\cos b = \frac{1}{2}[\cos(a - b) + \cos(a + b)]$。
+
+\sollabel{步驟}
+\textbf{(a)} $P = F_0V_0\cos\omega t\cos(\omega t + \alpha) = \frac{1}{2}F_0V_0[\cos\alpha + \cos(2\omega t + \alpha)]$。第二項在一個週期內平均為零，所以 $\langle P\rangle = \frac{1}{2}F_0V_0\cos\alpha$。
+
+\textbf{(b)} $\tilde{F}\tilde{v} = F_0V_0\,\ee^{\ii(2\omega t + \alpha)}$，實部 $F_0V_0\cos(2\omega t + \alpha)$，平均為\textbf{零}——完全錯了。原因：$\mathrm{Re}(\tilde{F})\,\mathrm{Re}(\tilde{v}) \neq \mathrm{Re}(\tilde{F}\tilde{v})$；
+複數相乘時，兩個虛部的乘積 $\ii^2 = -1$ 混進了實部。
+
+\textbf{(c)} $\tilde{F}\tilde{v}^* = F_0\,\ee^{\ii\omega t}V_0\,\ee^{-\ii(\omega t + \alpha)} = F_0V_0\,\ee^{-\ii\alpha}$，時間因子抵消了。$\frac{1}{2}\mathrm{Re}(\tilde{F}\tilde{v}^*) = \frac{1}{2}F_0V_0\cos\alpha$，與 (a) 相同。$\checkmark$
+數值：$\frac{1}{2} \times 2.0 \times 0.50 \times \cos 60^\circ = \SI{0.25}{W}$。
+
+\sollabel{答案}(a) $\frac{1}{2}F_0V_0\cos\alpha$；(b) 得零，錯在對乘積取實部；(c) \SI{0.25}{W}。
+
+\sollabel{類比}複數表示像一個人帶着「影子伙伴」一起走路：做加法時，影子和人各自相加，最後只看人就行；但做乘法時，兩個影子相乘（$\ii \times \ii = -1$）會「變成真人」混進答案，所以要先把影子甩掉（取實部）再相乘。
+
+\sollabel{檢查與意義}$\cos\alpha$ 說明：力與速度同相時做功最多，相差 $90^\circ$ 時平均不做功（一時推一時拉）。第 2 章會看到，共振時外力正好與速度同相，吸收的功率最大。
+
+\sollabel{常見錯誤}對 $\tilde{F}\tilde{v}$ 取實部；或忘記 $\frac{1}{2}$（它來自 $\langle\cos^2\rangle = \frac{1}{2}$）。
+\end{solbox}

@@ -1,0 +1,2303 @@
+% ============================================================
+%  第七章  多變數函數與偏微分
+% ============================================================
+\chapter{多變數函數與偏微分}
+\label{ch:partial}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說明什麼是\textbf{多變數函數}，並舉出物理中的例子（溫度地圖 $T(x,y)$、理想氣體 $P(V,T)$）；
+  \item 讀懂\textbf{等高線圖}和三維曲面圖，並在兩者之間轉換；
+  \item 計算\textbf{偏導數}，並解釋它是「只讓一個變數改變、其他變數固定」時的變化率；
+  \item 計算高階偏導數，並知道混合偏導數與求導次序無關；
+  \item 用\textbf{全微分} $\dd f = \frac{\partial f}{\partial x}\dd x + \frac{\partial f}{\partial y}\dd y$ 做線性近似和估計誤差；
+  \item 使用多變數的\textbf{連鎖律}，處理「變數本身也在變」的情況；
+  \item 計算\textbf{梯度}和\textbf{方向導數}，並解釋為什麼梯度指向最陡的上坡、而且和等高線垂直；
+  \item 找出多變數函數的極大、極小和\textbf{鞍點}；
+  \item 讀懂熱力學中的記法 $\left(\frac{\partial P}{\partial T}\right)_V$，並明白下標為什麼重要。
+\end{enumerate}
+第 4 章到第 8 章處理的都是只有一個輸入的函數。本章把微分推廣到\textbf{多個輸入}——這是熱力學、電磁學和量子力學的共同語言。
+
+\medskip
+\textbf{本章的故事線：}本章想回答一個問題——
+\textbf{「當一個量同時依賴好幾個變數時，怎樣描述它的變化？」}
+我們先認識這類函數（\S9.1），學會用等高線圖和曲面把它「畫出來」（\S9.2）。
+要談變化率，最簡單的辦法是一次只動一個變數——這就是\textbf{偏導數}（\S9.3）；偏導數還可以再求導數（\S9.4）。
+但真實世界裡，幾個變數往往同時在變：全微分告訴我們總變化是各部分之和（\S9.5），
+連鎖律處理變數本身隨時間改變的情況（\S9.6）。
+把各個方向的偏導數合成一個向量，就得到\textbf{梯度}——它指向最陡的上坡（\S9.7）；
+梯度為零的地方可能是山頂、谷底，或者一個馬鞍形的「鞍點」（\S9.8）。
+最後，我們看看熱力學家怎樣用「保持某量不變」的記法，避免偏導數的歧義（\S9.9）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=1.0cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=5.4cm, align=center,
+              font=\small, minimum height=1.0cm},
+  q/.style={font=\scriptsize, text=qmred, align=left, right, xshift=2mm, text width=6.8cm},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S9.1 多變數函數\\\textbf{$T(x,y)$、$P(V,T)$}};
+  \node[sec, below=of s1] (s2) {\S9.2 等高線圖與曲面\\\textbf{把兩個輸入畫出來}};
+  \node[sec, below=of s2] (s3) {\S9.3 偏導數\\\textbf{一次只動一個變數}};
+  \node[sec, below=of s3] (s4) {\S9.4 高階偏導數\\\textbf{混合偏導數相等}};
+  \node[sec, below=of s4] (s5) {\S9.5 全微分\\\textbf{$\dd f = f_x\,\dd x + f_y\,\dd y$}};
+  \node[sec, below=of s5] (s6) {\S9.6 多變數連鎖律\\\textbf{變數本身也在變}};
+  \node[sec, below=of s6] (s7) {\S9.7 梯度與方向導數\\\textbf{最陡的上坡}};
+  \node[sec, below=of s7] (s8) {\S9.8 多變數極值\\\textbf{山頂、谷底、鞍點}};
+  \node[sec, below=of s8, draw=qmred, fill=qmred!6] (s9) {\S9.9 熱力學的偏導數\\\textbf{$\left(\frac{\partial P}{\partial T}\right)_V$}};
+  \draw (s1) -- node[q] {兩個輸入、一個輸出——怎樣把它畫在紙上？} (s2);
+  \draw (s2) -- node[q] {在地圖上，山有多陡？「變化率」要怎樣定義？} (s3);
+  \draw (s3) -- node[q] {偏導數也是函數，它本身又怎樣變？} (s4);
+  \draw (s4) -- node[q] {如果 $x$ 和 $y$ 同時改變一點點，$f$ 總共變多少？} (s5);
+  \draw (s5) -- node[q] {如果 $x$、$y$ 本身隨時間改變，$f$ 隨時間怎樣變？} (s6);
+  \draw (s6) -- node[q] {往哪一個方向走，$f$ 增加得最快？} (s7);
+  \draw (s7) -- node[q] {梯度為零的地方，一定是山頂或谷底嗎？} (s8);
+  \draw (s8) -- node[q] {變數有好幾種選法時，「保持不變」的是哪一個？} (s9);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭旁的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:ch7-map}
+\end{figure}
+% ------------------------------------------------------------
+\clearpage
+\section{多變數函數}
+\label{sec:ch7-multivar}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  第 2 章說：函數是一部「輸入一個數、輸出一個數」的機器；第 4 至 8 章對這種函數求導數和積分。
+  但看看天文台的天氣圖：同一時刻，香港不同地方的氣溫不同——氣溫依賴\textbf{位置}，而位置要用\textbf{兩個}數（東西、南北）才能描述。
+  這一節回答：\textbf{一個量同時依賴幾個變數時，怎樣用函數描述它？}
+\end{bridge}
+
+\subsection{動機：一個輸入不夠用}
+
+以下這些量，都不能只用一個變數描述：
+\begin{itemize}
+  \item \textbf{氣溫}：隨地點（東西位置 $x$、南北位置 $y$）改變，也隨時間 $t$ 改變。天文台的溫度地圖畫的就是 $T(x, y)$。
+  \item \textbf{氣體的壓力}：一個充了氣的密封容器，壓力既和容器的\textbf{體積}有關（壓縮它，壓力上升），也和\textbf{溫度}有關（加熱它，壓力上升）。
+  \item \textbf{圓柱體的體積}：$V = \pi r^2 h$，同時依賴半徑 $r$ 和高度 $h$。
+  \item \textbf{重力}：兩個物體之間的引力 $F = \frac{G m_1 m_2}{r^2}$，依賴兩個質量和距離，共三個變數。
+  \item \textbf{山的高度}：地圖上每一點 $(x, y)$ 有一個海拔 $h(x, y)$。
+\end{itemize}
+
+\subsection{定義}
+
+\begin{definition}[多變數函數]
+  一個\kw{二元函數}{function of two variables} $f$ 把每一對數 $(x, y)$ 對應到一個數 $z$：
+  \begin{equation}
+    z = f(x, y)
+    \label{eq:ch7-f2}
+  \end{equation}
+  所有可以輸入的 $(x, y)$ 組成的集合，稱為 $f$ 的\kw{定義域}{domain}。
+  同樣可以有三元函數 $f(x, y, z)$，或者 $n$ 元函數。它們統稱\kw{多變數函數}{multivariable function}。
+\end{definition}
+
+\begin{symlist}
+  x,\ y & \kw{自變數}{independent variables}：可以自由選擇的輸入，例如地圖上的東西位置和南北位置（單位 km），或者氣體的體積和溫度。 \\
+  z & \kw{應變數}{dependent variable}：由 $x$ 和 $y$ 決定的輸出，例如氣溫（°C）或壓力（Pa）。 \\
+  f & 函數本身：「由 $(x,y)$ 算出 $z$ 的規則」。 \\
+  (x, y) & 一個\textbf{有序數對}：次序重要，$(2, 3)$ 和 $(3, 2)$ 是不同的輸入（地圖上的不同地點）。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, thick]
+  \node[draw=qmblue, fill=qmblue!8, rounded corners, minimum width=3.2cm, minimum height=1.8cm, align=center, font=\small] (m) at (0,0)
+    {函數 $f$\\（規則）};
+  \node[font=\small, anchor=east] (x) at (-3.4,0.5) {① 輸入 $x$};
+  \node[font=\small, anchor=east] (y) at (-3.4,-0.5) {② 輸入 $y$};
+  \node[font=\small, anchor=west] (z) at (3.3,0) {③ 輸出 $z = f(x, y)$};
+  \draw[->, qmteal] (x.east) -- (m.west |- 0,0.5);
+  \draw[->, qmteal] (y.east) -- (m.west |- 0,-0.5);
+  \draw[->, qmorange] (m.east) -- (z.west);
+  \begin{scope}[yshift=-2.6cm]
+    \node[draw=qmblue, fill=qmblue!8, rounded corners, minimum width=3.2cm, minimum height=1.8cm, align=center, font=\small] (m2) at (0,0)
+      {理想氣體\\$P = \frac{nRT}{V}$};
+    \node[font=\small, anchor=east] (V) at (-3.4,0.5) {體積 $V = 0.0246\ \mathrm{m}^3$};
+    \node[font=\small, anchor=east] (T) at (-3.4,-0.5) {溫度 $T = 300\ \mathrm{K}$};
+    \node[font=\small, anchor=west] (P) at (3.3,0) {壓力 $P \approx 1.01 \times 10^{5}\ \mathrm{Pa}$};
+    \draw[->, qmteal] (V.east) -- (m2.west |- 0,0.5);
+    \draw[->, qmteal] (T.east) -- (m2.west |- 0,-0.5);
+    \draw[->, qmorange] (m2.east) -- (P.west);
+  \end{scope}
+\end{tikzpicture}
+\caption{多變數函數是一部有\textbf{多個入口}的機器。上：① ② 兩個輸入，③ 一個輸出。
+下：一個具體例子——1 mol 理想氣體，輸入體積和溫度，輸出壓力（約 1 個大氣壓）。}
+\label{fig:ch7-machine}
+\end{figure}
+
+\conceptcard{多變數函數}{multivariable function}
+{一條規則，把幾個輸入的數（例如位置 $x$、$y$，或體積和溫度）對應到一個輸出的數。}
+{圓柱體積 $V(r, h) = \pi r^2 h$：$V(5\ \mathrm{cm}, 10\ \mathrm{cm}) \approx 785\ \mathrm{cm}^3$（一罐大裝汽水的大小）；
+ 天文台某日下午 2 時的氣溫地圖：市區約 33 °C，大帽山頂約 27 °C。}
+{天氣預報（氣溫、氣壓、濕度都是位置和時間的函數）；工程設計（強度依賴材料的長、寬、厚）；
+ 熱力學（壓力、內能依賴體積和溫度，冊C）；電磁學（電場依賴三維位置，冊D）；量子力學（波函數 $\psi(x, y, z, t)$，冊E）。}
+{多變數函數像\textbf{計程車收費表}：車資同時依賴行駛的距離和等候的時間。只知道其中一個，無法算出車資。}
+
+\subsection{理想氣體：物理中最重要的二元函數之一}
+
+在冊C 你會學到，在壓力不太高、溫度不太低時，氣體遵守\kw{理想氣體定律}{ideal gas law}：
+\begin{equation}
+  P(V, T) = \frac{nRT}{V}
+  \label{eq:ch7-idealgas}
+\end{equation}
+
+\begin{symlist}
+  P & 氣體的\kw{壓力}{pressure}：氣體分子撞擊容器壁，每平方公尺受到的力，單位 Pa（$= \si{\newton\per\metre\squared}$）。
+      海平面的大氣壓約 $1.013 \times 10^{5}\ \mathrm{Pa}$。 \\
+  V & 氣體的體積，單位 $\mathrm{m}^3$（$1\ \mathrm{m}^3 = 1000\ \mathrm{L}$）。 \\
+  T & 絕對溫度，單位 K（第 1 章：$T = t + 273.15$）。 \\
+  n & 氣體的\textbf{物質的量}，單位 mol（1 mol 約 $6.02 \times 10^{23}$ 個分子，第 1 章）。這裡當作固定的常數（容器密封，氣體不進不出）。 \\
+  R & \kw{氣體常數}{gas constant}，$8.314\ \si{\joule\per\mole\per\kelvin}$，實驗決定的常數。
+\end{symlist}
+
+$P$ 有兩個輸入：$V$ 和 $T$。同一個 $P$ 值可以由很多不同的 $(V, T)$ 組合產生。表 \ref{tab:ch7-pvt} 列出 1 mol 氣體在不同體積和溫度下的壓力。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+ & $T = 250\ \mathrm{K}$ & $T = 300\ \mathrm{K}$ & $T = 350\ \mathrm{K}$ & $T = 400\ \mathrm{K}$ \\
+\midrule
+$V = 10\ \mathrm{L}$ & 208 & 249 & 291 & 333 \\
+$V = 20\ \mathrm{L}$ & 104 & 125 & 145 & 166 \\
+$V = 30\ \mathrm{L}$ & 69 & 83 & 97 & 111 \\
+$V = 40\ \mathrm{L}$ & 52 & 62 & 73 & 83 \\
+\bottomrule
+\end{tabular}
+\caption{1 mol 理想氣體的壓力 $P$（單位 kPa，$1\ \mathrm{kPa} = 1000\ \mathrm{Pa}$）。
+每一\textbf{橫排}固定體積、改變溫度；每一\textbf{直欄}固定溫度、改變體積。這種「固定一個、改變另一個」的看法，正是 \S9.3 偏導數的想法。}
+\label{tab:ch7-pvt}
+\end{table}
+
+讀表的兩種方式：
+\begin{itemize}
+  \item \textbf{橫著讀}（固定 $V$）：溫度每升高 50 K，壓力增加一個固定的量（例如 $V = 10\ \mathrm{L}$ 時約 42 kPa）——$P$ 和 $T$ 成正比。
+  \item \textbf{直著讀}（固定 $T$）：體積加倍（10 L \ensuremath{\rightarrow} 20 L），壓力減半——$P$ 和 $V$ 成反比。
+\end{itemize}
+一張二維表格，兩個方向有兩種完全不同的規律。這是多變數函數最基本的特徵。
+
+\begin{mathnote}[怎樣「看」一個二元函數？]
+  一元函數 $y = f(x)$ 可以畫在平面上：一個輸入軸、一個輸出軸。
+  二元函數 $z = f(x, y)$ 需要\textbf{三}條軸（兩個輸入、一個輸出），圖像是三維空間中的一張\textbf{曲面}。
+  紙是平的，所以我們需要一些技巧把它畫出來——這就是下一節的等高線圖。
+  三元函數 $f(x, y, z)$ 需要四維，已經無法直接畫出，只能畫它的「切片」。
+\end{mathnote}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理世界是三維的，還有時間。幾乎所有「場」——溫度場、壓力場、重力場、電場——都是位置 $(x, y, z)$ 和時間 $t$ 的函數。
+熱力學的狀態量（壓力、內能、熵）都是幾個狀態變數（體積、溫度……）的函數。
+學會處理多變數函數，才能描述真實世界。
+
+\medskip
+\textbf{接近單變數的例子：}在一條直線上的運動（位置只是時間的函數）；一條細長的金屬棒上的溫度（只依賴沿棒的位置）。
+
+\textbf{必須用多變數的例子：}天氣、海浪（海面高度依賴位置和時間）、一塊金屬板上的溫度分布、手機訊號強度的分布。
+
+\textbf{科技應用：}天文台的數值天氣預報把大氣切成數以百萬計的格子，每一格的溫度、氣壓、風速都是位置和時間的函數；
+醫學的 CT 掃描重建人體每一點的密度 $\rho(x, y, z)$。
+\end{physmeaning}
+
+\begin{simplebox}
+  有些量要知道幾件事才能決定：氣溫要知道「在哪裡、什麼時候」，氣壓要知道「多大的容器、多熱」。
+  多變數函數就是這樣一條規則：給它幾個數，它還你一個數。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$f(x, y)$ 是兩個函數，一個關於 $x$、一個關於 $y$。」]
+  不是。$f(x, y)$ 是\textbf{一個}函數，只是需要兩個輸入。$x$ 和 $y$ 的影響通常\textbf{糾纏}在一起：
+  例如 $P = \frac{nRT}{V}$，溫度升高 1 K 使壓力增加多少，要看體積是多少——不能把它拆成「$T$ 的部分」加「$V$ 的部分」。
+\end{think}
+
+\begin{think}[常見誤解：「$f(2, 3)$ 和 $f(3, 2)$ 一樣。」]
+  一般不一樣。例如 $f(x, y) = x^2 y$，$f(2, 3) = 12$，$f(3, 2) = 18$。輸入的\textbf{次序}有意義：
+  地圖上「東 2 北 3」和「東 3 北 2」是兩個不同的地點。
+\end{think}
+
+\begin{example}[計算函數值]
+  (a) 圓柱 $V(r, h) = \pi r^2 h$。求 $V(5, 10)$ 和 $V(10, 5)$（單位 cm）。
+  (b) 1 mol 理想氣體在 $V = 24.6\ \mathrm{L}$、$T = 300\ \mathrm{K}$ 時的壓力是多少？
+\end{example}
+\begin{solution}
+  (a) $V(5, 10) = \pi \times 25 \times 10 \approx 785\ \mathrm{cm}^3$；$V(10, 5) = \pi \times 100 \times 5 \approx 1571\ \mathrm{cm}^3$。
+  半徑和高度互換，體積變成兩倍：半徑以\textbf{平方}的方式影響體積，比高度「重要」。
+
+  (b) 先換單位：$V = 24.6\ \mathrm{L} = 0.0246\ \mathrm{m}^3$。代入式 \eqref{eq:ch7-idealgas}：
+  \[
+    P = \frac{1 \times 8.314 \times 300}{0.0246}\ \mathrm{Pa} \approx 1.014 \times 10^{5}\ \mathrm{Pa},
+  \]
+  約 1 個大氣壓。所以在室溫、一個大氣壓下，1 mol 氣體約佔 24.6 公升（化學中的「莫耳體積」）。
+\end{solution}
+
+\begin{example}[定義域]
+  求 $f(x, y) = \sqrt{9 - x^2 - y^2}$ 的定義域，並描述它的樣子。
+\end{example}
+\begin{solution}
+  平方根內不可以是負數：$9 - x^2 - y^2 \ge 0$，即 $x^2 + y^2 \le 9$。
+  這是平面上以原點為圓心、半徑 3 的\textbf{圓盤}（包括圓周）。圓盤外的點不能輸入。
+  （$z = f(x, y)$ 的圖像是半徑 3 的半球面。）
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{等高線圖與三維曲面}
+\label{sec:ch7-contour}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節說：二元函數 $z = f(x, y)$ 有兩個輸入、一個輸出，它的圖像需要三條軸。
+  可是紙和螢幕都是平的。這一節回答：\textbf{怎樣把一個二元函數畫在平面上，並且一眼讀出它的形狀？}
+  行山人士和天文台早就有答案：等高線圖。
+\end{bridge}
+
+\subsection{三維曲面}
+
+把 $x$、$y$ 放在「地面」上，把輸出 $z = f(x, y)$ 當作「高度」，每一點 $(x, y)$ 上方高 $z$ 的地方打一個點，
+所有點合起來就是一張\kw{曲面}{surface}。對於地形來說，這張曲面就是山的形狀本身。
+
+本章用一座簡化的「模型山丘」貫穿各節：
+\begin{equation}
+  h(x, y) = 400 - 50x^2 - 100y^2
+  \label{eq:ch7-hill}
+\end{equation}
+
+\begin{symlist}
+  h & 海拔高度，單位 m。 \\
+  x & 向東的水平距離（由山頂正下方量起），單位 km。 \\
+  y & 向北的水平距離，單位 km。 \\
+  400 & 山頂的高度（$x = y = 0$ 時），單位 m。 \\
+  50,\ 100 & 係數，單位 $\si{\metre\per\kilo\metre\squared}$。$y$ 的係數較大，表示山在南北方向比東西方向陡。
+\end{symlist}
+
+它在 $h \ge 0$ 的範圍內，像一個倒轉的碗（圖 \ref{fig:ch7-surface}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=8.4cm,
+    view={-35}{28},
+    xlabel={$x$（東，km）}, ylabel={$y$（北，km）}, zlabel={$h$ (m)},
+    xmin=-3.2, xmax=3.2, ymin=-2.4, ymax=2.4, zmin=0, zmax=460,
+    xtick={-2,0,2}, ytick={-2,0,2}, ztick={0,100,200,300,400},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    colormap={hill}{color(0)=(qmgreen!35) color(1)=(qmorange!55) color(2)=(qmred!60)},
+    clip=false]
+  \addplot3[surf, shader=faceted interp, faceted color=black!25, samples=16, samples y=28,
+      domain=0:1, y domain=0:360, opacity=0.9]
+      ({2.828*x*cos(y)}, {2*x*sin(y)}, {400*(1-x^2)});
+  % 等高線投影到地面
+  \foreach \c/\a/\b in {0/2.828/2, 100/2.449/1.732, 200/2/1.414, 300/1.414/1} {
+    \edef\temp{\noexpand\addplot3[qmblue, thick, domain=0:360, samples=60, samples y=1]
+        ({\a*cos(x)}, {\b*sin(x)}, {0});}
+    \temp
+  }
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.4,0,445) {① 山頂 400 m};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north] at (axis cs:2.2,-2.3,0) {② 地面上的等高線};
+\end{axis}
+\end{tikzpicture}
+\caption{模型山丘 $h(x, y) = 400 - 50x^2 - 100y^2$ 的三維曲面。① 山頂在 $(0, 0)$，高 400 m；
+② 在地面（$h = 0$ 的平面）上畫出的藍色橢圓，是高度 0、100、200、300 m 的等高線——把曲面在這些高度「橫切」後，垂直投影到地面。}
+\label{fig:ch7-surface}
+\end{figure}
+
+三維圖很直觀，但有缺點：一部分會被前面擋住，而且很難準確讀出某一點的數值。所以實際上更常用的是等高線圖。
+
+\subsection{等高線圖}
+
+\begin{definition}[等高線]
+  函數 $f(x, y)$ 的一條\kw{等高線}{contour line}（又稱\kw{等值線}{level curve}），是平面上所有使 $f$ 等於同一個常數 $c$ 的點：
+  \begin{equation}
+    f(x, y) = c
+    \label{eq:ch7-level}
+  \end{equation}
+  取一系列等距的 $c$（例如每 100 m 一條），把等高線全部畫在同一張 $xy$ 平面上，就得到\kw{等高線圖}{contour map}。
+\end{definition}
+
+\begin{symlist}
+  c & 一個固定的輸出值（例如高度 200 m、氣溫 30 °C、壓力 1000 hPa）。每一個 $c$ 對應一條（或幾條）曲線。 \\
+  f(x,y) = c & 這是一條關於 $x$ 和 $y$ 的方程，它的解是平面上的一條曲線。
+\end{symlist}
+
+對模型山丘，$h = c$ 即 $50x^2 + 100y^2 = 400 - c$，是一個橢圓，東西半軸 $\sqrt{\frac{400 - c}{50}}$、南北半軸 $\sqrt{\frac{400 - c}{100}}$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11cm, height=8.4cm, axis equal image,
+    xmin=-3.3, xmax=3.3, ymin=-2.4, ymax=2.4,
+    xlabel={$x$（東，km）}, ylabel={$y$（北，km）},
+    xtick={-3,-2,-1,0,1,2,3}, ytick={-2,-1,0,1,2},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \foreach \c/\a/\b in {0/2.828/2, 100/2.449/1.732, 200/2/1.414, 300/1.414/1, 350/1/0.7071} {
+    \edef\temp{\noexpand\addplot[qmblue, thick, domain=0:360, samples=80] ({\a*cos(x)}, {\b*sin(x)});}
+    \temp
+  }
+  \node[font=\scriptsize, fill=white, inner sep=1pt, text=qmblue] at (axis cs:2.828,0) {0};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, text=qmblue] at (axis cs:2.449,0) {100};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, text=qmblue] at (axis cs:2,0) {200};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, text=qmblue] at (axis cs:1.414,0) {300};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, text=qmblue] at (axis cs:1,0) {350};
+  \addplot[only marks, mark=triangle*, mark size=3pt, qmred] coordinates {(0,0)};
+  \node[font=\scriptsize, anchor=south, text=qmred] at (axis cs:0,0.08) {① 山頂};
+  % 陡與緩
+  \draw[<->, qmorange, thick] (axis cs:0,1) -- (axis cs:0,2);
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt, align=left] at (axis cs:-1.9,2.2) {② 北坡：等高線較密 \ensuremath{\rightarrow} 較陡};
+  \draw[<->, qmteal, thick] (axis cs:-1.414,0) -- (axis cs:-2.828,0);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:-3.2,-2.2) {③ 西坡（綠色箭頭）：較疏 \ensuremath{\rightarrow} 較緩};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt, align=left] at (axis cs:1.7,-1.9) {④ 越往外，等高線越密};
+\end{axis}
+\end{tikzpicture}
+\caption{模型山丘的等高線圖（每條線旁的數字是高度，單位 m）。① 山頂在最內圈的中間。
+② 由 300 m 到 0 m，向北只走了 1 km（橙色箭頭），③ 向西卻要走 1.4 km（綠色箭頭）：北坡比西坡陡。
+④ 愈往外等高線愈密：這座山愈往下愈陡（像一個倒轉的碗），山頂附近最平緩。}
+\label{fig:ch7-contour}
+\end{figure}
+
+\begin{keyidea}[讀等高線圖的四條規則]
+\begin{enumerate}
+  \item \textbf{同一條線上}，函數值處處相等：沿著等高線走，既不上坡也不下坡。
+  \item \textbf{線越密，坡越陡}：相鄰兩條線的高度差固定，水平距離越短，斜率越大。
+  \item \textbf{一圈一圈向內增加}的封閉曲線，中間是山頂（極大值）；向內減少則是谷底（極小值）。
+  \item \textbf{等高線不會相交}（除了特殊點，見 \S9.8 的鞍點）：同一點不可能同時有兩個高度。
+\end{enumerate}
+\end{keyidea}
+
+\conceptcard{等高線圖}{contour map}
+{把多變數函數「值相同的點」連成曲線，畫在輸入的平面上。它把三維曲面壓成二維的圖，高度用線和數字表示。}
+{香港的郊野公園地圖每 20 m 一條等高線，大帽山頂約 957 m；天文台天氣圖上的\kw{等壓線}{isobar}每 2 hPa 或 4 hPa 一條，颱風中心是一圈圈向內\textbf{減少}的等壓線。}
+{行山路線規劃（避開等高線密集的陡坡）；天氣預報（等壓線越密，風越大）；電磁學的\textbf{等電位線}（冊D）；
+ 熱力學相圖；醫學的 MRI 影像分析。}
+{等高線圖像\textbf{疊起來的薄餅}：把一座山切成一片片等厚的薄片，從正上方往下看，每一片的邊緣就是一條等高線。}
+
+\subsection{另一種切法：垂直切片}
+
+等高線是用「水平」的平面切曲面。另一種有用的切法，是用「垂直」的平面切：固定 $y$（例如 $y = 0$），只看 $z$ 隨 $x$ 怎樣變。
+這樣得到的是一條普通的一元函數曲線，例如 $h(x, 0) = 400 - 50x^2$。
+理想氣體的情形，冊C 最常用的正是這種切片：固定溫度 $T$，畫 $P$ 對 $V$ 的曲線，稱為\kw{等溫線}{isotherm}（圖 \ref{fig:ch7-isotherm}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=10cm, height=7cm,
+    xmin=0, xmax=46, ymin=0, ymax=360,
+    axis lines=left, xlabel={體積 $V$ (L)}, ylabel={壓力 $P$ (kPa)},
+    xtick={0,10,20,30,40}, ytick={0,100,200,300},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false,
+    legend style={font=\scriptsize, at={(1.03,0.5)}, anchor=west}]
+  \addplot[qmteal, very thick, domain=6.11:42, samples=80] {8.314*250/x};
+  \addlegendentry{$T = 250$ K}
+  \addplot[qmblue, very thick, domain=7.34:42, samples=80] {8.314*300/x};
+  \addlegendentry{$T = 300$ K}
+  \addplot[qmpurple, very thick, domain=8.56:42, samples=80] {8.314*350/x};
+  \addlegendentry{$T = 350$ K}
+  \addplot[qmred, very thick, domain=9.78:42, samples=80] {8.314*400/x};
+  \addlegendentry{$T = 400$ K}
+  \addplot[only marks, mark=*, mark size=2pt, black] coordinates {(20,124.7) (20,166.3)};
+  \draw[->, thick, qmorange] (axis cs:21,127) -- (axis cs:21,162);
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:22,145) {① 固定 $V$，加熱：$P$ 上升};
+  \addplot[only marks, mark=*, mark size=2pt, black] coordinates {(10,249.4)};
+  \draw[->, thick, qmgreen] (axis cs:11,245) -- (axis cs:19,132);
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:17,265) {② 固定 $T$，膨脹：$P$ 下降};
+\end{axis}
+\end{tikzpicture}
+\caption{1 mol 理想氣體的等溫線（$T = 250$、300、350、400 K）。每條曲線是 $P(V, T)$ 在固定 $T$ 時的「切片」，形狀是反比例曲線 $P \propto \frac{1}{V}$。
+① 在同一個體積上由下一條曲線跳到上一條，是固定體積加熱；② 沿著同一條曲線向右移動，是固定溫度膨脹。
+兩種變化的「變化率」完全不同——下一節的偏導數就是描述它們的工具。}
+\label{fig:ch7-isotherm}
+\end{figure}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}等高線圖讓我們用「讀地圖」的直覺去理解多變數函數。這種直覺在物理中隨處可用：
+電場的等電位線、磁場線、熱力學的等溫線和絕熱線、量子力學中電子雲的機率等值面（冊E）。
+等高線的疏密，直接告訴我們函數變化得有多快——這將在 \S9.7 的梯度中變成精確的數學。
+
+\medskip
+\textbf{接近的例子：}真實地圖的等高線、天氣圖的等壓線和等溫線。
+
+\textbf{等高線不夠用的情況：}三元函數 $f(x, y, z)$ 的「等值」是曲\textbf{面}而不是曲線（例如點電荷周圍的等電位面是一個個同心球面），要用三維圖或切片表示。
+
+\textbf{科技應用：}天文台的颱風路徑預測以等壓線圖為基礎；工程師用有限元素軟件畫出機件內部應力的彩色「等值圖」，找出最容易斷裂的地方；
+醫學影像把人體密度的等值面重建成三維模型。
+\end{physmeaning}
+
+\begin{simplebox}
+  把一座山切成一層層等厚的薄片，從上面往下看，每片的邊緣就是一條等高線。
+  線圍成圈，中間是山頂；線很密的地方很陡，線很疏的地方很平。同一個想法可以用在任何「兩個輸入、一個輸出」的函數上。
+\end{simplebox}
+
+\begin{think}[常見誤解：「等高線密的地方，高度比較高。」]
+  等高線的\textbf{疏密}表示\textbf{陡峭程度}，不是高度。一座矮山的陡峭懸崖，等高線可以很密；
+  一座高原的平坦頂部，雖然很高，等高線卻很疏。要知道高度，要看線旁邊標的數字。
+\end{think}
+
+\begin{think}[常見誤解：「天氣圖上的等壓線是風吹的路線。」]
+  等壓線連接的是氣壓相同的地點。風大致\textbf{沿著}等壓線吹（在北半球，背風而立時低壓在左邊，這是地球自轉造成的效應，冊B），
+  但等壓線本身不是風的路徑。等壓線越密，氣壓變化越急，風越大——這又是「疏密＝變化率」的規則。
+\end{think}
+
+\begin{example}[由函數畫等高線]
+  畫出 $f(x, y) = x^2 + y^2$ 在 $c = 1, 4, 9$ 的等高線。它的曲面是什麼形狀？
+\end{example}
+\begin{solution}
+  $x^2 + y^2 = c$ 是以原點為圓心、半徑 $\sqrt{c}$ 的圓：半徑分別是 1、2、3。
+  注意高度每增加相同的「步」（1、4、9 不是等距的！），若改用等距的 $c = 1, 2, 3, 4$，半徑是 $1, 1.41, 1.73, 2$，越往外越密。
+  曲面是一個開口向上的碗，稱為\kw{拋物面}{paraboloid}（在任何包含 $z$ 軸的垂直平面上切，截痕都是拋物線）。
+  衛星天線和手電筒的反射鏡就是這個形狀。
+\end{solution}
+
+\begin{example}[讀等高線圖]
+  在圖 \ref{fig:ch7-contour} 上，由山頂出發，(a) 向正北走到 200 m 的等高線要走多遠？(b) 向正東呢？
+  (c) 平均坡度各是多少？
+\end{example}
+\begin{solution}
+  (a) 200 m 等高線的南北半軸是 $\sqrt{\frac{200}{100}} = 1.41\ \mathrm{km}$。
+  (b) 東西半軸是 $\sqrt{\frac{200}{50}} = 2\ \mathrm{km}$。
+  (c) 兩者都下降了 200 m。向北：$\frac{200\ \mathrm{m}}{1414\ \mathrm{m}} \approx 0.14$（約 8°）；向東：$\frac{200\ \mathrm{m}}{2000\ \mathrm{m}} = 0.10$（約 6°）。
+  同一座山，不同方向的坡度不同——「坡度」必須說明\textbf{方向}。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{偏導數：一次只動一個變數}
+\label{sec:ch7-partial}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節在等高線圖上看到：同一座山，向北比向東陡；在等溫線圖上看到：加熱和膨脹對壓力的影響完全不同。
+  「變化率」在多變數的世界裡要說明\textbf{是哪一個變數在變}。
+  這一節回答：\textbf{怎樣定義和計算多變數函數的變化率？}最簡單的辦法是：一次只讓一個變數改變，其他全部固定。
+\end{bridge}
+
+\subsection{動機：實驗物理學家的做法}
+
+想知道溫度怎樣影響氣體的壓力，實驗物理學家會怎樣做？他會把氣體封在一個\textbf{堅硬、體積不變}的容器裡，
+只改變溫度，量度壓力的變化。然後再做另一個實驗：保持溫度不變（把容器泡在一大盆水裡），只改變體積。
+這種「控制變數」的做法，正是偏導數的精神：\textbf{每次只改變一個因素，看它單獨的效果}。
+
+\subsection{定義}
+
+\begin{definition}[偏導數]
+  $f(x, y)$ 對 $x$ 的\kw{偏導數}{partial derivative}，是把 $y$ 當作常數、只讓 $x$ 改變時 $f$ 的變化率：
+  \begin{equation}
+    \frac{\partial f}{\partial x}(x, y) = \lim_{h \to 0}\frac{f(x + h,\ y) - f(x,\ y)}{h}
+    \label{eq:ch7-fx}
+  \end{equation}
+  同樣，對 $y$ 的偏導數把 $x$ 當作常數：
+  \begin{equation}
+    \frac{\partial f}{\partial y}(x, y) = \lim_{h \to 0}\frac{f(x,\ y + h) - f(x,\ y)}{h}
+    \label{eq:ch7-fy}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  \partial & 「偏」微分符號，是一個捲曲的 d，讀作 ``partial''（或「偏」）。它提醒我們：還有其他變數被固定住了。 \\
+  \frac{\partial f}{\partial x} & $f$ 對 $x$ 的偏導數，讀作「偏 $f$ 偏 $x$」。也寫作 $f_x$ 或 $\partial_x f$。
+      單位是 $f$ 的單位除以 $x$ 的單位。 \\
+  h & $x$（或 $y$）的一個小增量。注意分子中\textbf{只有一個}變數加了 $h$，另一個保持原樣。 \\
+  (x, y) & 計算偏導數的那一點。偏導數本身也是 $x$ 和 $y$ 的函數。
+\end{symlist}
+
+和第 4、5 章的導數定義比較：唯一的分別是「其他變數固定」。所以\textbf{計算偏導數時，把其他變數當作常數，用普通的微分規則就可以了}。
+
+\begin{keyidea}[計算偏導數的方法]
+  求 $\frac{\partial f}{\partial x}$：把 $y$（以及其他所有不是 $x$ 的變數）看成一個數字，例如 5，然後對 $x$ 做普通的微分。
+  求 $\frac{\partial f}{\partial y}$：反過來，把 $x$ 看成數字。
+\end{keyidea}
+
+\subsection{幾何意義：切片的斜率}
+
+固定 $y = y_0$，就是用一個垂直於 $y$ 軸的平面切曲面，得到一條曲線 $z = f(x, y_0)$。
+$\frac{\partial f}{\partial x}$ 就是這條曲線的切線斜率（圖 \ref{fig:ch7-slice}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=8.4cm,
+    view={-30}{25},
+    xlabel={$x$（東，km）}, ylabel={$y$（北，km）}, zlabel={$h$ (m)},
+    xmin=-2.2, xmax=2.2, ymin=-1.5, ymax=1.5, zmin=0, zmax=460,
+    xtick={-2,-1,0,1,2}, ytick={-1,0,1}, ztick={0,200,400},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false,
+    legend style={font=\scriptsize, at={(0.02,0.98)}, anchor=north west}]
+  \addplot3[mesh, draw=qmgray!45, forget plot, samples=15, samples y=11, domain=-2:2, y domain=-1.4:1.4]
+      {max(400-50*x^2-100*y^2,0)};
+  % 切片 y = 0.5
+  \addplot3[qmblue, ultra thick, domain=-2:2, samples=40, samples y=1] ({x}, {0.5}, {375-50*x^2});
+  \addlegendentry{① 平面 $y = 0.5$ 切出的曲線}
+  % 切點 (1, 0.5)
+  \addplot3[only marks, mark=*, mark size=2.5pt, qmred, forget plot] coordinates {(1,0.5,325)};
+  % 切線：斜率 \ensuremath{-}100
+  \addplot3[qmred, very thick, domain=0.3:1.7, samples=2, samples y=1] ({x}, {0.5}, {325-100*(x-1)});
+  \addlegendentry{② 在 $(1, 0.5)$ 的切線：斜率 $\frac{\partial h}{\partial x} = -100$}
+\end{axis}
+\end{tikzpicture}
+\caption{偏導數是切片的斜率。灰色網格是模型山丘。① 固定 $y = 0.5\ \mathrm{km}$，沿東西方向切出一條拋物線（藍色）；
+② 在 $x = 1\ \mathrm{km}$ 處，這條曲線的切線（紅色）斜率是 $\frac{\partial h}{\partial x} = -100\ \si{\metre\per\kilo\metre}$：向東每走 1 km，高度約下降 100 m。}
+\label{fig:ch7-slice}
+\end{figure}
+
+\conceptcard{偏導數}{partial derivative}
+{多變數函數在「只讓一個變數改變、其他變數固定」時的變化率。幾何上是曲面沿某一座標方向切片的切線斜率。}
+{模型山丘在 $(1, 0.5)$：$\frac{\partial h}{\partial x} = -100\ \si{\metre\per\kilo\metre}$（向東下坡），$\frac{\partial h}{\partial y} = -100\ \si{\metre\per\kilo\metre}$（向北下坡）。
+ 1 mol 空氣在 300 K、24.6 L：體積固定時，每升溫 1 K，壓力增加約 338 Pa。}
+{熱力學的比熱、熱膨脹係數、壓縮率都是偏導數（冊C、\S9.9）；波動方程、熱傳導方程、薛丁格方程都用偏導數寫成（第 18 章）；
+ 經濟學的「邊際成本」；工程的靈敏度分析（哪個參數對結果影響最大）。}
+{偏導數像\textbf{調校音響}：音響有低音、高音兩個旋鈕。只轉低音旋鈕、高音不動，聲音的變化就是「對低音的偏導數」。
+ 想知道每個旋鈕單獨的作用，就一次只轉一個。}
+
+\subsection{例題}
+
+\begin{example}[基本計算]
+  $f(x, y) = x^2 y^3 + 5x - 2y$。求 $\frac{\partial f}{\partial x}$ 和 $\frac{\partial f}{\partial y}$，並求它們在 $(2, 1)$ 的值。
+\end{example}
+\begin{solution}
+  \textbf{對 $x$：}把 $y$ 看成常數。$x^2 y^3$ 中 $y^3$ 是常數係數，導數 $2x\,y^3$；$5x$ 的導數 5；$-2y$ 是常數，導數 0。
+  \[
+    \frac{\partial f}{\partial x} = 2x\,y^3 + 5 .
+  \]
+  \textbf{對 $y$：}把 $x$ 看成常數。$x^2 y^3$ 中 $x^2$ 是常數係數，導數 $3x^2 y^2$；$5x$ 是常數，導數 0；$-2y$ 的導數 $-2$。
+  \[
+    \frac{\partial f}{\partial y} = 3x^2 y^2 - 2 .
+  \]
+  在 $(2, 1)$：$\frac{\partial f}{\partial x} = 2(2)(1) + 5 = 9$，$\frac{\partial f}{\partial y} = 3(4)(1) - 2 = 10$。
+\end{solution}
+
+\begin{example}[模型山丘]
+  求模型山丘 $h = 400 - 50x^2 - 100y^2$ 的兩個偏導數，並解釋在 $(1, 0.5)$ 和 $(-1, 0)$ 的意義。
+\end{example}
+\begin{solution}
+  $\frac{\partial h}{\partial x} = -100x$，$\frac{\partial h}{\partial y} = -200y$（單位 $\si{\metre\per\kilo\metre}$）。
+  \begin{itemize}
+    \item 在 $(1, 0.5)$：$\frac{\partial h}{\partial x} = -100$，$\frac{\partial h}{\partial y} = -100$。向東或向北走都是下坡，每公里下降約 100 m。
+    \item 在 $(-1, 0)$：$\frac{\partial h}{\partial x} = +100$，$\frac{\partial h}{\partial y} = 0$。
+          這點在山的西邊，向東走是\textbf{上坡}（朝山頂）；向北走暫時是平的（剛好在南北方向的最高點上）。
+  \end{itemize}
+\end{solution}
+
+\begin{example}[理想氣體]
+  1 mol 理想氣體 $P = \frac{nRT}{V}$。求 $\frac{\partial P}{\partial T}$ 和 $\frac{\partial P}{\partial V}$，並在 $T = 300\ \mathrm{K}$、$V = 0.0246\ \mathrm{m}^3$ 算出數值。
+\end{example}
+\begin{solution}
+  \textbf{對 $T$（$V$ 固定）：}$\frac{nR}{V}$ 是常數，$\frac{\partial P}{\partial T} = \frac{nR}{V} = \frac{8.314}{0.0246} \approx 338\ \si{\pascal\per\kelvin}$。
+
+  \textbf{對 $V$（$T$ 固定）：}$P = nRT \cdot V^{-1}$，$\frac{\partial P}{\partial V} = -\frac{nRT}{V^2} = -\frac{8.314 \times 300}{0.0246^2} \approx -4.12 \times 10^{6}\ \si{\pascal\per\metre\cubed}$。
+
+  換成較直觀的單位：體積每增加 1 L（$10^{-3}\ \mathrm{m}^3$），壓力約\textbf{下降} 4.1 kPa（約 4\%）；
+  溫度每升高 1 K，壓力約上升 0.34 kPa（約 0.3\%）。負號表示膨脹時壓力下降。
+\end{solution}
+
+\begin{example}[由數據估計偏導數]
+  只用表 \ref{tab:ch7-pvt}，估計 $V = 20\ \mathrm{L}$、$T = 300\ \mathrm{K}$ 附近的 $\frac{\partial P}{\partial T}$，並和公式比較。
+\end{example}
+\begin{solution}
+  固定 $V = 20\ \mathrm{L}$（表中同一橫排），用前後兩格做「中央差分」：
+  \[
+    \frac{\partial P}{\partial T} \approx \frac{P(20, 350) - P(20, 250)}{350 - 250} = \frac{145 - 104}{100}\ \si{\kilo\pascal\per\kelvin} = 0.41\ \si{\kilo\pascal\per\kelvin}.
+  \]
+  公式：$\frac{nR}{V} = \frac{8.314}{0.020} \approx 416\ \si{\pascal\per\kelvin} = 0.416\ \si{\kilo\pascal\per\kelvin}$，非常接近。
+  這就是實驗室裡由數據求偏導數的方法：\textbf{只在一個方向上取差}，另一個變數保持不變。
+\end{solution}
+
+\begin{example}[萬有引力]
+  兩物體之間的引力 $F(m_1, m_2, r) = \frac{G m_1 m_2}{r^2}$。求 $\frac{\partial F}{\partial r}$ 和 $\frac{\partial F}{\partial m_1}$，並用 $F$ 本身表示。
+\end{example}
+\begin{solution}
+  $\frac{\partial F}{\partial r} = G m_1 m_2 \cdot (-2) r^{-3} = -\frac{2F}{r}$；$\frac{\partial F}{\partial m_1} = \frac{G m_2}{r^2} = \frac{F}{m_1}$。
+  意思是：距離增加 1\%，引力約減少 2\%；質量增加 1\%，引力增加 1\%。
+  這種「相對變化」的寫法，在 \S9.5 誤差傳遞時非常有用。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}偏導數是「控制變數實驗」的數學版本。自然界的規律常常涉及很多變數，
+偏導數讓我們把每一個變數的影響分開研究。更重要的是，物理學的基本方程幾乎都是\textbf{偏微分方程}：
+弦的振動 $\frac{\partial^2 y}{\partial t^2} = v^2\frac{\partial^2 y}{\partial x^2}$（第 18 章）、
+熱的擴散、電磁波（冊D）、薛丁格方程（冊E）。沒有偏導數，就無法寫下這些定律。
+
+\medskip
+\textbf{接近「只有一個變數在變」的例子：}密封的高壓鍋加熱（體積固定）；在恆溫水浴中緩慢壓縮活塞（溫度固定）。
+
+\textbf{不是單獨一個變數在變的例子：}用打氣筒快速打氣——體積縮小的同時溫度也上升（打氣筒會變熱），兩個變數同時變，要用 \S9.5 的全微分。
+
+\textbf{科技應用：}工程師做「靈敏度分析」：改變設計中的一個參數（例如橋樑鋼纜的直徑），其他不變，看結構強度改變多少，找出最關鍵的參數。
+\end{physmeaning}
+
+\begin{simplebox}
+  多個旋鈕同時控制一個結果時，偏導數就是「只轉其中一個旋鈕，結果變得多快」。
+  計算時，把其他變數當作普通的數字，照第 5 章的方法微分就行。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$\frac{\partial f}{\partial x}$ 只和 $x$ 有關。」]
+  偏導數本身通常仍然是 $x$ \textbf{和} $y$ 的函數。例如 $f = x^2 y^3$，$\frac{\partial f}{\partial x} = 2x\,y^3$ 依賴 $y$：
+  在山的不同「緯度」，向東的坡度不同。「把 $y$ 當作常數」只是在\textbf{求導的過程}中暫時固定它，求完之後 $y$ 可以是任何值。
+\end{think}
+
+\begin{think}[容易混淆：$\dd$ 和 $\partial$]
+  $\frac{\dd f}{\dd x}$ 用於只有一個變數的函數（或者 $f$ 經由所有途徑對 $x$ 的總變化，見 \S9.6）；
+  $\frac{\partial f}{\partial x}$ 用於多變數函數，表示「其他變數固定」。
+  對單變數函數兩者相同，但在多變數的情況下，混用兩者會導致錯誤（\S9.6 和 \S9.9 會看到具體例子）。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{高階偏導數與混合偏導數}
+\label{sec:ch7-higher}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節求得的偏導數，本身也是 $x$ 和 $y$ 的函數（例如山坡的斜率 $-100x$ 隨位置改變）。
+  第 5 章說過：導數可以再求導數，得到二階導數（加速度、曲線的彎曲程度）。
+  這一節回答：\textbf{偏導數再求偏導數會得到什麼？先對 $x$ 再對 $y$，和先對 $y$ 再對 $x$，結果一樣嗎？}
+\end{bridge}
+
+\subsection{四個二階偏導數}
+
+一個二元函數 $f(x, y)$ 有兩個一階偏導數 $f_x$、$f_y$。每一個又可以對 $x$ 或 $y$ 求偏導數，所以有\textbf{四個}\kw{二階偏導數}{second-order partial derivatives}：
+\begin{equation}
+  f_{xx} = \frac{\partial^2 f}{\partial x^2},\quad
+  f_{yy} = \frac{\partial^2 f}{\partial y^2},\quad
+  f_{xy} = \frac{\partial}{\partial y}\left(\frac{\partial f}{\partial x}\right) = \frac{\partial^2 f}{\partial y\,\partial x},\quad
+  f_{yx} = \frac{\partial}{\partial x}\left(\frac{\partial f}{\partial y}\right) = \frac{\partial^2 f}{\partial x\,\partial y}
+  \label{eq:ch7-second}
+\end{equation}
+
+\begin{symlist}
+  f_{xx} & 對 $x$ 求兩次：沿東西方向的切片「彎得多厲害」（第 5 章的凹向）。 \\
+  f_{yy} & 對 $y$ 求兩次：沿南北方向切片的彎曲。 \\
+  f_{xy},\ f_{yx} & \kw{混合偏導數}{mixed partial derivatives}：一次對 $x$、一次對 $y$。
+      $f_{xy}$ 的意思是「$x$ 方向的斜率，沿 $y$ 方向改變得多快」。 \\
+  \partial^2 & 「二階偏導」。$\frac{\partial^2 f}{\partial x^2}$ 的寫法和第 5 章 $\frac{\dd^2 y}{\dd x^2}$ 相同。
+\end{symlist}
+
+\begin{think}[記號的次序]
+  下標記法 $f_{xy}$ 由\textbf{左到右}讀：先 $x$ 後 $y$。分數記法 $\frac{\partial^2 f}{\partial y\,\partial x}$ 由\textbf{右到左}讀：先 $\partial x$ 後 $\partial y$（離 $f$ 最近的先做）。
+  兩種寫法的次序剛好相反，容易混淆。幸好，下面的定理告訴我們：對物理中遇到的函數，次序根本不重要。
+\end{think}
+
+\subsection{混合偏導數相等}
+
+\begin{example}[計算四個二階偏導數]
+  $f(x, y) = x^2 y^3 + \sin(xy)$。求全部二階偏導數。
+\end{example}
+\begin{solution}
+  \textbf{一階：}$f_x = 2x\,y^3 + y\cos(xy)$，$f_y = 3x^2 y^2 + x\cos(xy)$（連鎖律：$\sin(xy)$ 對 $x$ 的導數是 $\cos(xy) \cdot y$）。
+
+  \textbf{二階：}
+  \begin{itemize}
+    \item $f_{xx} = 2y^3 - y^2\sin(xy)$；
+    \item $f_{yy} = 6x^2 y - x^2\sin(xy)$；
+    \item $f_{xy} = \frac{\partial}{\partial y}\big[2x\,y^3 + y\cos(xy)\big] = 6x\,y^2 + \cos(xy) - xy\sin(xy)$（第二項用乘積法則）；
+    \item $f_{yx} = \frac{\partial}{\partial x}\big[3x^2 y^2 + x\cos(xy)\big] = 6x\,y^2 + \cos(xy) - xy\sin(xy)$。
+  \end{itemize}
+  兩個混合偏導數\textbf{完全相同}。這不是巧合。
+\end{solution}
+
+\begin{keyidea}[混合偏導數相等（克萊洛定理／施瓦茨定理）]
+  若 $f_{xy}$ 和 $f_{yx}$ 在某區域內都存在並且連續，則在該區域內
+  \begin{equation}
+    \frac{\partial^2 f}{\partial x\,\partial y} = \frac{\partial^2 f}{\partial y\,\partial x}
+    \label{eq:ch7-clairaut}
+  \end{equation}
+  \textbf{求偏導數的次序可以交換。}
+\end{keyidea}
+
+\begin{symlist}
+  \frac{\partial^2 f}{\partial x\,\partial y} & 先對 $y$、再對 $x$ 求偏導數（即 $f_{yx}$）。 \\
+  \frac{\partial^2 f}{\partial y\,\partial x} & 先對 $x$、再對 $y$ 求偏導數（即 $f_{xy}$）。 \\
+  \text{連續} & 圖像沒有斷裂或跳躍。物理中遇到的函數幾乎都滿足這個條件。
+\end{symlist}
+
+\subsection{為什麼會相等？（選讀）}
+
+用第 5 章「差商」的想法，在一個小方格的四個角上取函數值（圖 \ref{fig:ch7-mixed}）。跳過這一小節不影響後文。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.2]
+  \draw[qmgray!40, step=1] (-0.4,-0.4) grid (5.6,3.4);
+  \coordinate (A) at (1.6,0.8); \coordinate (B) at (4.6,0.8);
+  \coordinate (C) at (1.6,2.6); \coordinate (D) at (4.6,2.6);
+  \draw[thick, qmblue] (A) rectangle (D);
+  \foreach \p/\lab/\pos in {A/{$f(x, y)$}/below left, B/{$f(x+h, y)$}/below right, C/{$f(x, y+k)$}/above left, D/{$f(x+h, y+k)$}/above right} {
+    \fill[qmred] (\p) circle (2.2pt);
+    \node[font=\small, \pos, fill=white, inner sep=1pt] at (\p) {\lab};
+  }
+  \node[font=\scriptsize, text=qmblue, fill=white, inner sep=1pt] at (3.1,0.45) {① $x$ 方向差（底邊）};
+  \node[font=\scriptsize, text=qmblue, fill=white, inner sep=1pt] at (3.1,2.95) {② $x$ 方向差（頂邊）};
+  \node[font=\small, text=qmteal, fill=white, inner sep=1pt] at (1.3,1.7) {③};
+  \node[font=\small, text=qmteal, fill=white, inner sep=1pt] at (4.9,1.7) {④};
+  \draw[->, thick] (-0.4,-0.4) -- (5.8,-0.4) node[right, font=\small] {$x$};
+  \draw[->, thick] (-0.4,-0.4) -- (-0.4,3.6) node[above, font=\small] {$y$};
+\end{tikzpicture}
+\caption{混合偏導數相等的原因。在一個寬 $h$、高 $k$ 的小長方形四角取函數值。
+先算 $x$ 方向的差（① 和 ②），再把兩者在 $y$ 方向相減，得到「②$-$①」；
+先算 $y$ 方向的差（③ 左邊和 ④ 右邊），再在 $x$ 方向相減，得到「④$-$③」。
+兩種做法最後都是同一個組合：右上 $-$ 左上 $-$ 右下 $+$ 左下。}
+\label{fig:ch7-mixed}
+\end{figure}
+
+兩種次序給出的都是
+\[
+  \frac{f(x+h, y+k) - f(x, y+k) - f(x+h, y) + f(x, y)}{h\,k} .
+\]
+先除以 $h$ 再除以 $k$，或先除以 $k$ 再除以 $h$，只是把同一個式子分組的方式不同。
+取極限 $h, k \to 0$ 時，前者趨近 $f_{xy}$，後者趨近 $f_{yx}$。在函數夠「平滑」時，兩個極限相等。
+
+\conceptcard{二階偏導數}{second-order partial derivative}
+{偏導數再求一次偏導數。$f_{xx}$、$f_{yy}$ 描述沿座標方向的彎曲；混合偏導數 $f_{xy} = f_{yx}$ 描述「一個方向的斜率沿另一個方向怎樣改變」。}
+{模型山丘：$h_{xx} = -100$、$h_{yy} = -200\ \si{\metre\per\kilo\metre\squared}$，兩個方向都向下彎（山頂），南北方向彎得更厲害；$h_{xy} = 0$。}
+{波動方程 $\frac{\partial^2 y}{\partial t^2} = v^2\frac{\partial^2 y}{\partial x^2}$（弦、聲音、光，第 18 章）；
+ 熱傳導方程；拉普拉斯方程 $\frac{\partial^2 V}{\partial x^2} + \frac{\partial^2 V}{\partial y^2} = 0$（無電荷區域的電位，冊D）；
+ \S9.8 用二階偏導數判斷山頂、谷底和鞍點；熱力學的馬克士威關係式（冊C）正是由混合偏導數相等推出。}
+{二階偏導數像\textbf{路面的彎曲}：$f_{xx}$ 是沿路方向的起伏（上坡轉下坡），$f_{yy}$ 是橫跨路面的弧度（路中間高、兩邊低以便排水），
+ $f_{xy}$ 則描述路面是否「扭曲」——像一條螺旋彎道。}
+
+\subsection{物理中的二階偏導數：一瞥}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=L, width=6.8cm, height=5cm,
+    xmin=0, xmax=6.5, ymin=-1.5, ymax=1.5,
+    axis lines=left, xlabel={$x$}, ylabel={$y$},
+    xtick=\empty, ytick={-1,0,1},
+    title={\small 弦在某一刻 $t$ 的形狀}, tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \draw[qmgray!60] (axis cs:0,0) -- (axis cs:6.28,0);
+  \addplot[qmblue, very thick, domain=0:6.28, samples=80] {sin(deg(x))};
+  \addplot[only marks, mark=*, mark size=2pt, qmred] coordinates {(1.5708,1) (4.7124,-1)};
+  \draw[->, qmred, thick] (axis cs:1.5708,0.9) -- (axis cs:1.5708,0.35);
+  \draw[->, qmred, thick] (axis cs:4.7124,-0.9) -- (axis cs:4.7124,-0.35);
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:1.8,1.25) {① 向下彎：$\frac{\partial^2 y}{\partial x^2} < 0$，加速向下};
+  \node[font=\scriptsize, anchor=east, fill=white, inner sep=1pt] at (axis cs:6.4,-1.3) {② 向上彎：加速向上};
+\end{axis}
+\begin{axis}[
+    at={(L.east)}, anchor=west, xshift=1.2cm,
+    width=6.8cm, height=5cm,
+    xmin=0, xmax=6.5, ymin=-1.5, ymax=1.5,
+    axis lines=left, xlabel={$t$}, ylabel={$y$},
+    xtick=\empty, ytick={-1,0,1},
+    title={\small 弦上一點 $x = \frac{\pi}{2}$ 的運動}, tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \draw[qmgray!60] (axis cs:0,0) -- (axis cs:6.28,0);
+  \addplot[qmorange, very thick, domain=0:6.28, samples=80] {cos(deg(x))};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.3,1.3) {③ 上下振動};
+\end{axis}
+\end{tikzpicture}
+\caption{波動方程 $\frac{\partial^2 y}{\partial t^2} = v^2\frac{\partial^2 y}{\partial x^2}$ 的直覺（第 18 章會詳細推導）。
+左：固定時間 $t$，弦的形狀。① 弦向下彎的地方（$\frac{\partial^2 y}{\partial x^2} < 0$），張力把那一小段往下拉，所以它的加速度 $\frac{\partial^2 y}{\partial t^2} < 0$；
+② 向上彎的地方被往上拉。右：③ 固定位置 $x$，那一點隨時間上下振動。
+同一個函數 $y(x, t)$，兩個變數的二階偏導數被一條方程連在一起。}
+\label{fig:ch7-wave}
+\end{figure}
+
+\begin{example}[驗證波動方程的解]
+  證明 $y(x, t) = \sin(x - vt)$（$v$ 是常數）滿足 $\frac{\partial^2 y}{\partial t^2} = v^2\frac{\partial^2 y}{\partial x^2}$。
+\end{example}
+\begin{solution}
+  \textbf{對 $x$ 兩次：}$\frac{\partial y}{\partial x} = \cos(x - vt)$，$\frac{\partial^2 y}{\partial x^2} = -\sin(x - vt)$。
+
+  \textbf{對 $t$ 兩次：}連鎖律帶出 $-v$：$\frac{\partial y}{\partial t} = -v\cos(x - vt)$，$\frac{\partial^2 y}{\partial t^2} = -v^2\sin(x - vt)$。
+
+  \textbf{比較：}$\frac{\partial^2 y}{\partial t^2} = -v^2\sin(x - vt) = v^2\left(-\sin(x - vt)\right) = v^2\frac{\partial^2 y}{\partial x^2}$ \ensuremath{\checkmark}。
+  $\sin(x - vt)$ 是一個以速度 $v$ 向右移動的正弦波——波動方程的名字由此而來。
+\end{solution}
+
+\begin{example}[拉普拉斯方程]
+  驗證 $V(x, y) = x^2 - y^2$ 和 $V(x, y) = \ee^{-x}\sin y$ 都滿足 $\frac{\partial^2 V}{\partial x^2} + \frac{\partial^2 V}{\partial y^2} = 0$。
+\end{example}
+\begin{solution}
+  (1) $V_{xx} = 2$，$V_{yy} = -2$，和為 0 \ensuremath{\checkmark}。
+
+  (2) $V_{xx} = \ee^{-x}\sin y$（對 $x$ 微分兩次，每次帶出 $-1$，兩次得 $+1$）；$V_{yy} = -\ee^{-x}\sin y$。和為 0 \ensuremath{\checkmark}。
+
+  滿足這條方程的函數稱為\kw{調和函數}{harmonic function}。沒有電荷的區域中，電位就是調和函數（冊D）；
+  注意 $V_{xx}$ 和 $V_{yy}$ 必須一正一負（或都為零），所以調和函數在區域內部不會有「各方向都向下彎」的山頂或「各方向都向上彎」的谷底——這是電磁學中一個重要結論（第 16 章的\textbf{極大值原理}：最高、最低值只出現在邊界上）的直覺來源；嚴格的證明要用第 16 章的平均值性質。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}自然界最基本的定律，大多是關於\textbf{二階}偏導數的方程：
+牛頓第二定律涉及加速度（位置對時間的二階導數），把它用在連續的弦、空氣、電磁場上，就得到含 $\frac{\partial^2}{\partial t^2}$ 和 $\frac{\partial^2}{\partial x^2}$ 的波動方程。
+混合偏導數相等看似只是一個數學技巧，但在熱力學中，它直接推導出好幾條可以用實驗驗證的關係式（冊C 的馬克士威關係式）。
+
+\medskip
+\textbf{接近的例子：}吉他弦、鼓面、池塘上的水波——都遵守近似的波動方程。
+
+\textbf{混合偏導數不相等的（病態）例子：}數學家構造過一些特殊函數（例如在原點附近劇烈扭曲的函數），它們的二階偏導數在原點不連續，兩個混合偏導數不相等。物理中幾乎不會遇到。
+
+\textbf{科技應用：}影像處理中的「邊緣偵測」用二階偏導數（拉普拉斯運算）找出圖片中亮度急劇變化的地方；
+地震學用波動方程由地震波的到達時間推算地球內部結構。
+\end{physmeaning}
+
+\begin{simplebox}
+  偏導數再求一次偏導數，就是二階偏導數：它告訴你曲面在某個方向上彎得多厲害。
+  先對 $x$ 再對 $y$，或先對 $y$ 再對 $x$，結果一樣——就像先向東走 1 步再向北走 1 步，和先向北再向東，到達同一個地方。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$f_{xy}$ 是 $f_x$ 乘 $f_y$。」]
+  不是。$f_{xy}$ 是「$f_x$ 再對 $y$ 求偏導數」，是求導的\textbf{連續兩步}，不是乘法。
+  例如 $f = xy$：$f_x = y$，$f_y = x$，$f_x f_y = xy$，但 $f_{xy} = \frac{\partial}{\partial y}(y) = 1$。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{全微分：幾個變數同時改變}
+\label{sec:ch7-total}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  偏導數回答了「只動一個變數」的問題。可是 \S9.3 的物理意義框提到：用打氣筒打氣時，體積縮小的\textbf{同時}溫度上升。
+  兩個變數同時改變一點點，函數總共改變多少？這一節回答這個問題，並由此得到一個非常實用的工具：
+  \textbf{由各個測量值的誤差，估計計算結果的誤差}。
+\end{bridge}
+
+\subsection{回顧：一元函數的微分近似}
+
+第 5 章說：$x$ 改變一點點 $\Delta x$ 時，$f$ 的改變約為
+\[
+  \Delta f \approx f'(x)\,\Delta x .
+\]
+意思是在很小的範圍內，曲線可以用切線代替。現在把它推廣到兩個變數。
+
+\subsection{推導：分兩步走}
+
+設 $x$ 改變 $\Delta x$、$y$ 改變 $\Delta y$。想像由 $(x, y)$ 走到 $(x + \Delta x, y + \Delta y)$，我們可以\textbf{分兩步}走（圖 \ref{fig:ch7-twostep}）：
+\begin{enumerate}
+  \item \textbf{先沿 $x$ 方向走}，由 $(x, y)$ 到 $(x + \Delta x, y)$。這一步 $y$ 不變，所以是偏導數的情況：
+        \[ \Delta f_1 \approx \frac{\partial f}{\partial x}\,\Delta x . \]
+  \item \textbf{再沿 $y$ 方向走}，由 $(x + \Delta x, y)$ 到 $(x + \Delta x, y + \Delta y)$。這一步 $x$ 不變：
+        \[ \Delta f_2 \approx \frac{\partial f}{\partial y}\,\Delta y . \]
+        （嚴格來說，這裡的 $\frac{\partial f}{\partial y}$ 是在 $(x + \Delta x, y)$ 計算的，但 $\Delta x$ 很小時，它和在 $(x, y)$ 的值幾乎一樣。）
+  \item \textbf{兩步加起來：}$\Delta f = \Delta f_1 + \Delta f_2$。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.5]
+  \foreach \a/\b in {1.414/1, 2/1.414, 2.449/1.732} {
+    \draw[qmblue!40, thick] ({\a*1.6},0) arc[start angle=0, end angle=90, x radius={\a*1.6}, y radius={\b*1.6}];
+  }
+  \coordinate (P) at (1.0,0.9);
+  \coordinate (Q) at (2.6,0.9);
+  \coordinate (R) at (2.6,2.0);
+  \fill[qmred] (P) circle (2pt) node[left, font=\small] {$(x, y)$};
+  \fill[qmred] (R) circle (2pt) node[above right, font=\small] {$(x + \Delta x,\ y + \Delta y)$};
+  \fill[qmgray] (Q) circle (1.6pt);
+  \draw[->, very thick, qmorange] (P) -- node[below=2pt, font=\scriptsize, fill=white, inner sep=1pt] {① $\Delta f_1 \approx f_x\,\Delta x$} (Q);
+  \draw[->, very thick, qmteal] (Q) -- node[right, font=\scriptsize, fill=white, inner sep=1pt] {② $\Delta f_2 \approx f_y\,\Delta y$} (R);
+  \draw[->, thick, dashed, qmpurple] (P) -- node[above left, font=\scriptsize, fill=white, inner sep=1pt] {③ 直接走} (R);
+  \draw[->, thick] (-0.3,0) -- (5,0) node[right, font=\small] {$x$};
+  \draw[->, thick] (0,-0.3) -- (0,3.4) node[above, font=\small] {$y$};
+\end{tikzpicture}
+\caption{全微分的推導。由 $(x, y)$ 到 $(x + \Delta x, y + \Delta y)$，
+① 先沿 $x$ 方向走，函數改變約 $f_x\,\Delta x$；② 再沿 $y$ 方向走，改變約 $f_y\,\Delta y$。
+③ 無論怎樣走，終點相同，$f$ 的總改變也相同，所以 $\Delta f \approx f_x\,\Delta x + f_y\,\Delta y$。背景淡藍色曲線是等高線。}
+\label{fig:ch7-twostep}
+\end{figure}
+
+\begin{definition}[全微分]
+  二元函數 $f(x, y)$ 的\kw{全微分}{total differential}是
+  \begin{equation}
+    \dd f = \frac{\partial f}{\partial x}\,\dd x + \frac{\partial f}{\partial y}\,\dd y
+    \label{eq:ch7-total}
+  \end{equation}
+  對有限但很小的改變，$\Delta f \approx \frac{\partial f}{\partial x}\,\Delta x + \frac{\partial f}{\partial y}\,\Delta y$（\kw{線性近似}{linear approximation}）。
+  三個變數時，多加一項 $\frac{\partial f}{\partial z}\,\dd z$，如此類推。
+\end{definition}
+
+\begin{symlist}
+  \dd f & $f$ 的（無限小）總改變。「全」字表示所有變數的貢獻都計算在內。 \\
+  \dd x,\ \dd y & $x$、$y$ 的無限小改變（實際計算時用小的有限值 $\Delta x$、$\Delta y$）。 \\
+  \frac{\partial f}{\partial x}\,\dd x & 只由 $x$ 的改變所造成的部分：「每單位 $x$ 的影響」×「$x$ 改變了多少」。 \\
+  \frac{\partial f}{\partial y}\,\dd y & 只由 $y$ 的改變所造成的部分。
+\end{symlist}
+
+\begin{keyidea}
+  \textbf{總改變＝各變數單獨造成的改變之和。}每一項都是「靈敏度（偏導數）× 改變量」。
+  這是一個\textbf{線性}近似：在很小的範圍內，曲面可以用它在該點的\kw{切平面}{tangent plane}代替，正如曲線可以用切線代替。
+\end{keyidea}
+
+\subsection{最簡單的圖像：長方形的面積}
+
+長方形面積 $A = x\,y$。偏導數 $\frac{\partial A}{\partial x} = y$，$\frac{\partial A}{\partial y} = x$，所以
+$\dd A = y\,\dd x + x\,\dd y$。圖 \ref{fig:ch7-rect} 顯示每一項是什麼。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \fill[qmblue!12] (0,0) rectangle (5,3);
+  \fill[qmorange!35] (5,0) rectangle (5.7,3);
+  \fill[qmteal!35] (0,3) rectangle (5,3.5);
+  \fill[qmred!45] (5,3) rectangle (5.7,3.5);
+  \draw[thick] (0,0) rectangle (5.7,3.5);
+  \draw (5,0) -- (5,3.5); \draw (0,3) -- (5.7,3);
+  \node[font=\small] at (2.5,1.5) {原面積 $A = x\,y$};
+  \node[font=\scriptsize, rotate=90] at (5.35,1.5) {① $y\,\dd x$};
+  \node[font=\scriptsize] at (2.5,3.25) {② $x\,\dd y$};
+  \draw[->, qmred] (6.4,3.9) node[right, font=\scriptsize, text=black] {③ $\dd x\,\dd y$（極小，可忽略）} -- (5.5,3.35);
+  \draw[<->, qmgray] (0,-0.35) -- node[below, font=\small] {$x$} (5,-0.35);
+  \draw[<->, qmgray] (5,-0.35) -- node[below, font=\small] {$\dd x$} (5.7,-0.35);
+  \draw[<->, qmgray] (-0.35,0) -- node[left, font=\small] {$y$} (-0.35,3);
+  \draw[<->, qmgray] (-0.35,3) -- node[left, font=\small] {$\dd y$} (-0.35,3.5);
+\end{tikzpicture}
+\caption{長方形的邊長各增加一點點，面積增加了三塊：① 右邊的長條 $y\,\dd x$；② 上面的長條 $x\,\dd y$；
+③ 右上角的小方塊 $\dd x\,\dd y$。當 $\dd x$、$\dd y$ 很小時，③ 是「小 × 小」，比 ① ② 小得多，可以忽略。
+所以 $\dd A = y\,\dd x + x\,\dd y$——正是全微分。}
+\label{fig:ch7-rect}
+\end{figure}
+
+\conceptcard{全微分}{total differential}
+{多變數函數在所有變數都改變一點點時的總改變：$\dd f = f_x\,\dd x + f_y\,\dd y + \cdots$，即各變數「靈敏度 × 改變量」之和。}
+{$f = x^2 y$ 由 $(2, 3)$ 移到 $(2.01, 2.98)$：$\Delta f \approx 12(0.01) + 4(-0.02) = 0.04$，真值 $12.0395 - 12 = 0.0395$。}
+{誤差傳遞（下面和第 19 章）；工程公差分析（每個零件差一點點，整部機器差多少）；
+ 熱力學第一定律 $\dd U = \delta Q - \delta W$ 的寫法（冊C）；GPS 定位誤差分析。}
+{全微分像\textbf{計算加薪後的總收入變化}：月薪加了一點、工作月數也多了一點，總收入的增加約等於「月薪的增加 × 月數」加上「月薪 × 多出的月數」。
+ 兩個「一點點」相乘的那部分太小，可以不理。}
+
+\begin{example}[線性近似]
+  用全微分估計 $f(x, y) = x^2 y$ 在 $(2.01, 2.98)$ 的值。
+\end{example}
+\begin{solution}
+  \textbf{基準點：}$(2, 3)$，$f(2, 3) = 12$。
+  \textbf{偏導數：}$f_x = 2xy = 12$，$f_y = x^2 = 4$。
+  \textbf{改變量：}$\Delta x = 0.01$，$\Delta y = -0.02$。
+  \[
+    f(2.01, 2.98) \approx 12 + 12(0.01) + 4(-0.02) = 12 + 0.12 - 0.08 = 12.04 .
+  \]
+  真值 $2.01^2 \times 2.98 = 12.0395$，誤差只有 $0.0005$。注意 $x$ 的改變使 $f$ 增加，$y$ 的改變使 $f$ 減少，兩者部分抵消。
+\end{solution}
+
+\begin{example}[打氣筒：體積和溫度同時改變]
+  1 mol 空氣原本 $T = 300\ \mathrm{K}$、$V = 24.6\ \mathrm{L}$。被快速壓縮後，體積減少 $0.5\ \mathrm{L}$，溫度同時升高 $3\ \mathrm{K}$。
+  用全微分估計壓力的改變。
+\end{example}
+\begin{solution}
+  由 \S9.3 的例題，$\frac{\partial P}{\partial T} \approx 338\ \si{\pascal\per\kelvin}$，$\frac{\partial P}{\partial V} \approx -4.12 \times 10^{6}\ \si{\pascal\per\metre\cubed}$。
+  $\Delta T = +3\ \mathrm{K}$，$\Delta V = -0.5\ \mathrm{L} = -5 \times 10^{-4}\ \mathrm{m}^3$。
+  \[
+    \Delta P \approx 338 \times 3 + (-4.12 \times 10^{6}) \times (-5 \times 10^{-4}) \approx 1014 + 2060 \approx 3.1 \times 10^{3}\ \mathrm{Pa}.
+  \]
+  約增加 3.1 kPa（約 3\%）：壓縮貢獻了約三分之二，升溫貢獻了約三分之一。
+  直接代公式計算得 $3.14\ \mathrm{kPa}$，線性近似相當準確。全微分的好處是能看出\textbf{每一個原因各貢獻多少}。
+\end{solution}
+
+\subsection{相對誤差的簡便形式}
+
+物理公式常常是乘積和次方的形式：$f = C\,x^a\,y^b$。這時全微分有一個特別漂亮的形式。
+因為 $\frac{\partial f}{\partial x} = a\,C\,x^{a-1}y^b = \frac{a f}{x}$，$\frac{\partial f}{\partial y} = \frac{b f}{y}$，代入式 \eqref{eq:ch7-total} 再兩邊除以 $f$：
+\begin{equation}
+  \frac{\dd f}{f} = a\,\frac{\dd x}{x} + b\,\frac{\dd y}{y}
+  \label{eq:ch7-relative}
+\end{equation}
+
+\begin{symlist}
+  \frac{\dd f}{f} & $f$ 的\kw{相對改變}{relative change}（例如 0.02 表示改變了 2\%）。它沒有單位。 \\
+  \frac{\dd x}{x},\ \frac{\dd y}{y} & $x$、$y$ 的相對改變。 \\
+  a,\ b & $x$、$y$ 在公式中的次方。次方越大，那個變數的相對誤差被「放大」得越多。 \\
+  C & 常數，在相對改變中消失。
+\end{symlist}
+
+\begin{keyidea}[相對改變的規則]
+  乘積 $f = C\,x^a y^b$ 的相對改變 ＝ 各因子的相對改變乘上各自的次方，再相加。
+  \textbf{次方就是「放大倍數」}：半徑的誤差在體積 $V = \pi r^2 h$ 中被放大兩倍。
+\end{keyidea}
+
+\subsection{誤差傳遞的預告}
+
+測量永遠有誤差（第 1 章）。如果一個結果是由幾個測量值\textbf{計算}出來的，它的誤差有多大？
+全微分給出答案：把 $\dd x$、$\dd y$ 理解為測量誤差，$\dd f$ 就是結果的誤差。
+
+\begin{example}[量汽水罐的容量]
+  用尺量得一個圓柱形汽水罐的半徑 $r = 5.0 \pm 0.1\ \mathrm{cm}$、高 $h = 10.0 \pm 0.1\ \mathrm{cm}$。體積的誤差大約是多少？
+\end{example}
+\begin{solution}
+  $V = \pi r^2 h \approx 785\ \mathrm{cm}^3$。\textbf{方法一：全微分。}
+  \[
+    \dd V = \frac{\partial V}{\partial r}\dd r + \frac{\partial V}{\partial h}\dd h = 2\pi r h\,\dd r + \pi r^2\,\dd h
+    = 2\pi(5)(10)(0.1) + \pi(25)(0.1) \approx 31.4 + 7.9 = 39.3\ \mathrm{cm}^3 .
+  \]
+  \textbf{方法二：相對誤差。}由式 \eqref{eq:ch7-relative}，$\frac{\dd V}{V} = 2\frac{\dd r}{r} + \frac{\dd h}{h} = 2(2\%) + 1\% = 5\%$，
+  $5\% \times 785 \approx 39\ \mathrm{cm}^3$。兩種方法一致。
+  \textbf{結論：}$V = 785 \pm 39\ \mathrm{cm}^3$（最壞情況）。半徑的誤差貢獻了 80\%——要改善測量，應該先把半徑量得更準（例如用游標尺量直徑）。
+\end{solution}
+
+\begin{example}[用單擺量重力加速度]
+  由單擺週期公式 $P = 2\pi\sqrt{\frac{\ell}{g}}$（第 1 章）得 $g = \frac{4\pi^2\ell}{P^2}$。
+  量得 $\ell = 1.000 \pm 0.005\ \mathrm{m}$、$P = 2.007 \pm 0.010\ \mathrm{s}$。求 $g$ 及其誤差。
+\end{example}
+\begin{solution}
+  $g = \frac{4\pi^2 \times 1.000}{2.007^2} \approx 9.80\ \si{\metre\per\second\squared}$。
+  $g = 4\pi^2\,\ell^{1}P^{-2}$，由式 \eqref{eq:ch7-relative}：
+  \[
+    \frac{\dd g}{g} = 1\cdot\frac{\dd\ell}{\ell} - 2\cdot\frac{\dd P}{P} .
+  \]
+  誤差可正可負，最壞情況是兩項同號相加：$\frac{0.005}{1.000} + 2 \times \frac{0.010}{2.007} \approx 0.5\% + 1.0\% = 1.5\%$。
+  所以 $g = 9.80 \pm 0.15\ \si{\metre\per\second\squared}$（最壞情況）。週期的誤差被平方放大，是主要來源；
+  實際上會量 20 次擺動的總時間再除以 20，把 $\dd P$ 減小 20 倍。
+\end{solution}
+
+\begin{mathnote}[最壞情況與「平方和開方」]
+  上面的例子把各項誤差的\textbf{絕對值}相加，得到「最壞情況」。但如果各個誤差是隨機而且互不相關的，
+  它們不太可能同時偏向最壞的方向，部分會互相抵消。統計學給出更合理的估計：
+  $\frac{\Delta g}{g} = \sqrt{(0.5\%)^2 + (1.0\%)^2} \approx 1.1\%$。
+  這種「平方和開方」的誤差傳遞公式，以及它為什麼成立，會在第 19 章詳細介紹——它正是本節全微分的延伸。
+\end{mathnote}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}全微分告訴我們：\textbf{複雜的變化，在小範圍內可以拆成簡單的部分相加}。
+這種「局部線性」的想法是物理學最有力的工具之一：它讓我們由每個原因的「靈敏度」預測總效果，
+也讓實驗物理學家知道自己的結果有多可靠。熱力學的基本方程（例如 $\dd U = T\,\dd S - P\,\dd V$，冊C）都寫成全微分的形式。
+
+\medskip
+\textbf{線性近似好的例子：}改變量很小時（誤差幾個百分比、溫度改變幾度）。
+
+\textbf{線性近似差的例子：}改變量很大時，被忽略的「小 × 小」項變得重要。例如長方形兩邊都加倍，面積變成 4 倍，
+但 $\dd A = y\,\dd x + x\,\dd y$ 只給出 3 倍（漏了角上那塊和原面積一樣大的方塊）。
+
+\textbf{科技應用：}工程的公差設計（每個零件允許誤差多少，才能保證整機性能）；GPS 接收器由各衛星訊號時間的誤差估計定位誤差；
+藥物劑量由體重和濃度的誤差估計劑量誤差。
+\end{physmeaning}
+
+\begin{simplebox}
+  幾個原因同時改變一點點時，總的改變約等於「每個原因單獨造成的改變」加起來。
+  每個原因的影響 ＝ 它有多重要（偏導數）× 它改變了多少。
+  用在測量上，就能由每一個量的誤差，算出最後結果的誤差。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$\dd f$ 就是 $\frac{\partial f}{\partial x} + \frac{\partial f}{\partial y}$。」]
+  少了 $\dd x$ 和 $\dd y$！偏導數只是「靈敏度」，要乘上各變數的改變量才是實際的改變。
+  而且兩個偏導數的單位通常不同（例如 $\si{\pascal\per\kelvin}$ 和 $\si{\pascal\per\metre\cubed}$），根本不能直接相加。
+\end{think}
+
+\begin{think}[常見誤解：「誤差有正有負，所以加起來會抵消，結果更準。」]
+  只有當你\textbf{知道}誤差的方向時才會抵消。測量誤差通常方向未知，所以估計時要考慮最壞情況（或第 19 章的統計方法），
+  最壞情況的估計，至少和各項貢獻（「次方 × 相對誤差」）中最大的一項一樣大，不會因為「正負抵消」而變小。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{多變數連鎖律}
+\label{sec:ch7-chain}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的全微分 $\dd f = f_x\,\dd x + f_y\,\dd y$ 告訴我們：$x$、$y$ 同時改變一點點時 $f$ 的改變。
+  但在物理中，$x$ 和 $y$ 往往不是「隨便改變」，而是\textbf{隨時間按某種規律改變}：行山人士沿山徑走、汽車穿過不同溫度的地區、氣體一邊被壓縮一邊被加熱。
+  這一節回答：\textbf{當 $x$ 和 $y$ 本身是時間的函數時，$f$ 隨時間變化得多快？}
+\end{bridge}
+
+\subsection{動機：行山人士感覺到的上坡}
+
+一位行山人士在模型山丘上沿一條直線山徑走向山頂。她的位置 $(x(t), y(t))$ 隨時間改變，
+所以她所在的高度 $h\big(x(t), y(t)\big)$ 也隨時間改變。她每小時爬升多少米？
+
+這個「爬升率」$\frac{\dd h}{\dd t}$ 由兩件事決定：
+\textbf{山有多陡}（偏導數 $h_x$、$h_y$，是山的性質），以及\textbf{她往哪裡走、走多快}（$\frac{\dd x}{\dd t}$、$\frac{\dd y}{\dd t}$，是她的選擇）。
+
+\subsection{推導}
+
+由全微分（式 \eqref{eq:ch7-total}），在一段很短的時間 $\dd t$ 內：
+\[
+  \dd h = \frac{\partial h}{\partial x}\,\dd x + \frac{\partial h}{\partial y}\,\dd y .
+\]
+兩邊除以 $\dd t$（形式上的操作，和第 5 章萊布尼茲記號的用法一樣）：
+
+\begin{keyidea}[多變數連鎖律（一個參數）]
+  若 $z = f(x, y)$，而 $x = x(t)$、$y = y(t)$，則
+  \begin{equation}
+    \frac{\dd z}{\dd t} = \frac{\partial f}{\partial x}\,\frac{\dd x}{\dd t} + \frac{\partial f}{\partial y}\,\frac{\dd y}{\dd t}
+    \label{eq:ch7-chain1}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  \frac{\dd z}{\dd t} & $z$ 隨時間的\textbf{總}變化率。用直立的 $\dd$，因為經過代入後 $z$ 只是 $t$ 一個變數的函數。 \\
+  \frac{\partial f}{\partial x},\ \frac{\partial f}{\partial y} & $f$ 的偏導數：函數本身在該點沿座標方向的「陡度」。 \\
+  \frac{\dd x}{\dd t},\ \frac{\dd y}{\dd t} & $x$、$y$ 隨時間的變化率：例如行山人士向東、向北的速度。 \\
+  t & 共同的\kw{參數}{parameter}：通常是時間。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=1.6cm and 1.4cm, >=Stealth,
+  var/.style={draw=qmblue, fill=qmblue!8, circle, minimum size=0.9cm, font=\small},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1pt}]
+  \node[var] (z) at (0,0) {$z$};
+  \node[var] (x) at (-2.2,-2.0) {$x$};
+  \node[var] (y) at (2.2,-2.0) {$y$};
+  \node[var] (t1) at (-2.2,-4.2) {$t$};
+  \node[var] (t2) at (2.2,-4.2) {$t$};
+  \draw[->, thick, qmorange] (z) -- node[lab, left=3pt] {① $\frac{\partial z}{\partial x}$} (x);
+  \draw[->, thick, qmteal] (z) -- node[lab, right=3pt] {③ $\frac{\partial z}{\partial y}$} (y);
+  \draw[->, thick, qmorange] (x) -- node[lab, left=3pt] {② $\frac{\dd x}{\dd t}$} (t1);
+  \draw[->, thick, qmteal] (y) -- node[lab, right=3pt] {④ $\frac{\dd y}{\dd t}$} (t2);
+  \node[font=\small, align=left, anchor=west, draw=qmgray, rounded corners, inner sep=5pt] at (4.6,-2.0)
+    {⑤ $\frac{\dd z}{\dd t} = $ ①×② $+$ ③×④\\[2pt]
+     \scriptsize 每條由 $z$ 到 $t$ 的路徑：\\ \scriptsize 沿路把導數\textbf{相乘}；\\ \scriptsize 不同路徑的結果\textbf{相加}。};
+\end{tikzpicture}
+\caption{連鎖律的「樹狀圖」。由頂端的 $z$ 到底部的 $t$ 有兩條路徑：經過 $x$（橙色）和經過 $y$（綠色）。
+① ② 沿橙色路徑相乘得到 $\frac{\partial z}{\partial x}\frac{\dd x}{\dd t}$；③ ④ 沿綠色路徑相乘；⑤ 兩條路徑相加。
+變數更多時，只要畫出所有路徑，按同一規則計算。}
+\label{fig:ch7-tree}
+\end{figure}
+
+\conceptcard{多變數連鎖律}{multivariable chain rule}
+{當 $f$ 的每個輸入都依賴另一個變數（例如時間）時，$f$ 對該變數的總變化率＝每條依賴路徑上的導數乘積之和。}
+{行山人士向山頂走：$\frac{\dd h}{\dd t} = h_x\frac{\dd x}{\dd t} + h_y\frac{\dd y}{\dd t} = 150\ \si{\metre\per\hour}$（見例題）。}
+{計算移動中的感測器量到的變化（氣象氣球、飛機上的溫度計）；流體力學的「隨流導數」；
+ 座標變換（直角座標 \ensuremath{\leftrightarrow} 極座標，第 10 章）；熱力學中換變數（\S9.9）；相對論的座標變換（冊I）。}
+{連鎖律像\textbf{匯率換算的多條路線}：你的收入同時有美元和日圓兩部分，兩種貨幣對港元的匯率各自在變。
+ 港元收入的總變化 ＝「美元收入 × 美元匯率的變化」加上「日圓收入 × 日圓匯率的變化」——每條路線各自相乘，再加起來。}
+
+\subsection{例題}
+
+\begin{example}[行山]
+  模型山丘 $h = 400 - 50x^2 - 100y^2$。行山人士沿直線 $x(t) = 2 - 0.5t$、$y(t) = 1 - 0.25t$（$x$、$y$ 以 km 計，$t$ 以小時計）走向山頂。
+  求出發時（$t = 0$）她的爬升率，並用直接代入驗證。
+\end{example}
+\begin{solution}
+  \textbf{偏導數：}$h_x = -100x$，$h_y = -200y$。在 $t = 0$，$(x, y) = (2, 1)$：$h_x = -200$，$h_y = -200$（$\si{\metre\per\kilo\metre}$）。
+
+  \textbf{速度：}$\frac{\dd x}{\dd t} = -0.5$，$\frac{\dd y}{\dd t} = -0.25$（$\si{\kilo\metre\per\hour}$，向西、向南走）。
+
+  \textbf{連鎖律：}
+  \[
+    \frac{\dd h}{\dd t} = (-200)(-0.5) + (-200)(-0.25) = 100 + 50 = 150\ \si{\metre\per\hour}.
+  \]
+  \textbf{直接驗證：}代入 $h(t) = 400 - 50(2 - 0.5t)^2 - 100(1 - 0.25t)^2$，展開得 $h(t) = 100 + 150t - 18.75t^2$，
+  $h'(0) = 150$ \ensuremath{\checkmark}。兩個負號相乘得正：她向「下坡的反方向」走，所以是上坡。
+  注意她在 $t = 4$ 到達山頂 $(0, 0)$，那時 $h'(4) = 150 - 150 = 0$——在山頂，爬升率為零。
+\end{solution}
+
+\begin{example}[氣體同時被壓縮和加熱]
+  1 mol 理想氣體在 $T = 300\ \mathrm{K}$、$V = 0.0246\ \mathrm{m}^3$ 時，溫度以 $2\ \si{\kelvin\per\second}$ 上升，體積以 $1.0 \times 10^{-4}\ \si{\metre\cubed\per\second}$ 增加。壓力變化得多快？
+\end{example}
+\begin{solution}
+  由連鎖律，$\frac{\dd P}{\dd t} = \frac{\partial P}{\partial T}\frac{\dd T}{\dd t} + \frac{\partial P}{\partial V}\frac{\dd V}{\dd t}$。用 \S9.3 的偏導數：
+  \[
+    \frac{\dd P}{\dd t} \approx 338 \times 2 + (-4.12 \times 10^{6}) \times (1.0 \times 10^{-4}) \approx 676 - 412 = 264\ \si{\pascal\per\second}.
+  \]
+  加熱使壓力上升，膨脹使壓力下降，兩者部分抵消，淨效果是每秒上升約 0.26 kPa。
+\end{solution}
+
+\subsection{移動的觀察者：隨流導數}
+
+天文台說：「今晚市區氣溫每小時下降 1 °C。」你同時由市區（較暖）駕車往新界（較涼）。你車上的溫度計每小時下降多少？
+設氣溫 $T(x, t)$ 依賴位置 $x$（沿公路的距離）和時間 $t$，而你的位置 $x(t)$ 也在變。用連鎖律（$t$ 自己也是一個「路徑」，$\frac{\dd t}{\dd t} = 1$）：
+\begin{equation}
+  \frac{\dd T}{\dd t} = \frac{\partial T}{\partial t} + \frac{\partial T}{\partial x}\,\frac{\dd x}{\dd t}
+  \label{eq:ch7-material}
+\end{equation}
+
+\begin{symlist}
+  \frac{\dd T}{\dd t} & 移動中的溫度計讀數變化率：你\textbf{親身感受}到的變化，單位 $\si{\kelvin\per\hour}$（或 °C 每小時）。 \\
+  \frac{\partial T}{\partial t} & 固定地點的溫度變化率：天文台某一個測站看到的變化（例如 $-1$ °C 每小時）。 \\
+  \frac{\partial T}{\partial x} & 某一刻沿公路的溫度梯度（例如每公里 $-0.05$ °C）。 \\
+  \frac{\dd x}{\dd t} & 你的車速（例如 $60\ \si{\kilo\metre\per\hour}$）。
+\end{symlist}
+
+代入例子的數字：$\frac{\dd T}{\dd t} = -1 + (-0.05)(60) = -1 - 3 = -4$ °C 每小時。
+你感覺到的降溫，比天文台報告的快四倍，因為你同時「駛進」了較涼的地區。
+這個 $\frac{\dd}{\dd t} = \frac{\partial}{\partial t} + v\frac{\partial}{\partial x}$ 的組合，在流體力學和氣象學中稱為\kw{隨流導數}{material derivative}：
+一小團空氣（或海水）隨風移動時所經歷的變化。
+
+\begin{think}[容易混淆：$\frac{\dd T}{\dd t}$ 和 $\frac{\partial T}{\partial t}$]
+  上面的例子中，$\frac{\partial T}{\partial t} = -1$，$\frac{\dd T}{\dd t} = -4$，兩者\textbf{不相等}。
+  $\partial$ 表示「位置固定」；$\dd$ 表示「跟著某個指定的路徑走，所有變化都算在內」。
+  如果你停車不動（$\frac{\dd x}{\dd t} = 0$），兩者才相等。這就是 \S9.3 提醒過的：在多變數的情況下，$\dd$ 和 $\partial$ 不可以混用。
+\end{think}
+
+\subsection{兩個參數的連鎖律：座標變換}
+
+有時 $x$、$y$ 依賴\textbf{兩個}新變數，例如極座標 $x = r\cos\theta$、$y = r\sin\theta$（第 3 章已初步介紹，第 10 章詳細討論）。
+這時用同樣的樹狀圖，只是底部有兩個變數 $r$、$\theta$，對每一個分別求偏導數：
+\begin{align}
+  \frac{\partial z}{\partial r} &= \frac{\partial f}{\partial x}\frac{\partial x}{\partial r} + \frac{\partial f}{\partial y}\frac{\partial y}{\partial r} \label{eq:ch7-chain-r}\\
+  \frac{\partial z}{\partial \theta} &= \frac{\partial f}{\partial x}\frac{\partial x}{\partial \theta} + \frac{\partial f}{\partial y}\frac{\partial y}{\partial \theta} \label{eq:ch7-chain-th}
+\end{align}
+
+\begin{symlist}
+  r,\ \theta & 極座標：$r$ 是到原點的距離，$\theta$ 是由正 $x$ 軸量起的角度（弧度）。 \\
+  \frac{\partial x}{\partial r} = \cos\theta & $\theta$ 固定、$r$ 增加時 $x$ 的變化率；同理 $\frac{\partial y}{\partial r} = \sin\theta$。 \\
+  \frac{\partial x}{\partial \theta} = -r\sin\theta & $r$ 固定、$\theta$ 增加時 $x$ 的變化率；同理 $\frac{\partial y}{\partial \theta} = r\cos\theta$。 \\
+  \frac{\partial z}{\partial r},\ \frac{\partial z}{\partial \theta} & $z$ 沿徑向、沿轉動方向的變化率。
+\end{symlist}
+
+\begin{example}[極座標中的碗]
+  $f(x, y) = x^2 + y^2$。用連鎖律求 $\frac{\partial f}{\partial r}$ 和 $\frac{\partial f}{\partial \theta}$，並解釋結果。
+\end{example}
+\begin{solution}
+  $f_x = 2x$，$f_y = 2y$。由式 \eqref{eq:ch7-chain-r}：
+  \[
+    \frac{\partial f}{\partial r} = 2x\cos\theta + 2y\sin\theta = 2r\cos^2\theta + 2r\sin^2\theta = 2r .
+  \]
+  由式 \eqref{eq:ch7-chain-th}：
+  \[
+    \frac{\partial f}{\partial \theta} = 2x(-r\sin\theta) + 2y(r\cos\theta) = -2r^2\cos\theta\sin\theta + 2r^2\sin\theta\cos\theta = 0 .
+  \]
+  \textbf{意義：}在極座標中 $f = r^2$，本來就只依賴 $r$，所以對 $\theta$ 的偏導數為零——繞著碗的中心轉圈，高度不變（等高線是圓）。
+  選對座標系，函數會變得簡單：這是第 10 章「按對稱性選座標」的核心想法。
+\end{solution}
+
+\subsection{隱函數微分（選讀）}
+
+第 5 章的隱函數微分，用多變數連鎖律可以一步完成。若 $y$ 由方程 $F(x, y) = 0$ 決定（例如圓 $x^2 + y^2 - 25 = 0$），
+沿著這條曲線 $F$ 恆為零，所以 $\frac{\dd F}{\dd x} = F_x + F_y\frac{\dd y}{\dd x} = 0$，即
+\[
+  \frac{\dd y}{\dd x} = -\frac{F_x}{F_y} .
+\]
+對圓：$\frac{\dd y}{\dd x} = -\frac{2x}{2y} = -\frac{x}{y}$。在 $(3, 4)$ 斜率是 $-\frac{3}{4}$，和第 5 章的結果一致。
+這個公式在 \S9.9 推導熱力學的「循環關係」時會再用到。跳過這一小節不影響後文。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理中的量常常經過好幾層依賴：壓力依賴溫度和體積，溫度和體積又依賴時間；
+電場依賴位置，帶電粒子的位置又依賴時間。連鎖律把這些依賴一層層串起來。
+移動觀察者的公式 \eqref{eq:ch7-material} 更是流體力學（冊B）和電磁學中「運動的電荷感受到的場」的基礎。
+
+\medskip
+\textbf{接近的例子：}氣象氣球、飛機、在溫度不均勻的房間裡走動的人——都量到「自己移動」加上「環境本身改變」兩部分。
+
+\textbf{容易出錯的情況：}只考慮一條路徑，漏了其他路徑（例如只算溫度隨時間的變化，忘了觀察者在移動）。
+
+\textbf{科技應用：}氣象學分析飛機和探空氣球的觀測數據時，要把量到的變化分成「大氣本身隨時間改變」和「儀器移動到別處」兩部分（正是隨流導數）；機械人手臂的關節角度和末端位置之間的換算（機械人學的「雅可比矩陣」；\textbf{矩陣}是把數字排成長方形的表格，第 13 章才正式介紹，這裡只需知道它是一張「每個變數影響多少」的偏導數表）就是多變數連鎖律。
+\end{physmeaning}
+
+\begin{simplebox}
+  如果一個量依賴好幾個東西，而這些東西又都在隨時間改變，那麼這個量的總變化率，
+  就是「它對每個東西有多敏感 × 那個東西變得多快」，全部加起來。畫一棵樹，每條路徑相乘，路徑之間相加。
+\end{simplebox}
+
+\begin{think}[常見誤解：「$\frac{\dd z}{\dd t} = \frac{\partial z}{\partial x}\frac{\dd x}{\dd t}$ 就夠了。」]
+  這只算了一條路徑。若 $y$ 也隨 $t$ 改變，必須加上 $\frac{\partial z}{\partial y}\frac{\dd y}{\dd t}$。
+  單變數的連鎖律（第 5 章）只有一條路徑；多變數的連鎖律要把\textbf{所有}路徑加起來。
+\end{think}
+
+\begin{think}[常見誤解：「$\frac{\partial z}{\partial x}\frac{\partial x}{\partial r}$ 中的 $\partial x$ 可以約掉。」]
+  在單變數的連鎖律中，$\frac{\dd z}{\dd x}\frac{\dd x}{\dd t}$「約掉」$\dd x$ 是一個好用的記憶法。
+  但在多變數中這樣做會出錯：式 \eqref{eq:ch7-chain-r} 有\textbf{兩}項，若每項都「約分」，會得到 $\frac{\partial z}{\partial r} = 2\frac{\partial z}{\partial r}$，荒謬。
+  偏導數的分數記號\textbf{不是}真的分數。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{梯度與方向導數：最陡的上坡}
+\label{sec:ch7-gradient}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  到目前為止，偏導數只告訴我們沿東西（$x$）或南北（$y$）方向的坡度。
+  但行山人士可以向\textbf{任何}方向走，而水往下流時，總是選最陡的方向。
+  這一節回答：\textbf{沿任意方向，函數變化得多快？哪一個方向變化最快？}答案是一個向量——梯度。
+\end{bridge}
+
+\subsection{方向導數}
+
+站在點 $(x_0, y_0)$，朝一個方向走。用第 3 章的\textbf{單位向量} $\hat{u} = (u_1, u_2)$（長度為 1，$u_1^2 + u_2^2 = 1$）表示方向。
+走了距離 $s$ 後，位置是 $x = x_0 + u_1 s$，$y = y_0 + u_2 s$。沿這條路徑，$f$ 隨 $s$ 變化的速率，由上一節的連鎖律：
+\[
+  \frac{\dd f}{\dd s} = \frac{\partial f}{\partial x}\frac{\dd x}{\dd s} + \frac{\partial f}{\partial y}\frac{\dd y}{\dd s}
+  = \frac{\partial f}{\partial x}\,u_1 + \frac{\partial f}{\partial y}\,u_2 .
+\]
+
+\begin{definition}[方向導數]
+  $f$ 在點 $(x_0, y_0)$ 沿單位向量 $\hat{u} = (u_1, u_2)$ 方向的\kw{方向導數}{directional derivative}是
+  \begin{equation}
+    D_{\hat{u}} f = \frac{\partial f}{\partial x}\,u_1 + \frac{\partial f}{\partial y}\,u_2
+    \label{eq:ch7-dirderiv}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  D_{\hat{u}} f & 沿 $\hat{u}$ 方向每走單位距離，$f$ 的變化率。例如行山人士朝東北走時的坡度（單位 $\si{\metre\per\kilo\metre}$）。 \\
+  \hat{u} & 方向的單位向量（第 3 章）。必須是\textbf{單位}向量，否則「每單位距離」的意思就錯了。 \\
+  u_1,\ u_2 & $\hat{u}$ 的 $x$、$y$ 分量。例如朝東北：$u_1 = u_2 = \frac{1}{\sqrt{2}}$。 \\
+  \frac{\partial f}{\partial x},\ \frac{\partial f}{\partial y} & 在 $(x_0, y_0)$ 的偏導數。
+\end{symlist}
+
+特例：$\hat{u} = \hat{x} = (1, 0)$（朝東）時，$D_{\hat{u}} f = \frac{\partial f}{\partial x}$；$\hat{u} = \hat{y}$（朝北）時是 $\frac{\partial f}{\partial y}$。
+所以偏導數只是方向導數的兩個特例。
+
+\subsection{梯度}
+
+仔細看式 \eqref{eq:ch7-dirderiv}：它是兩對數的「乘了再加」——正是第 3 章的\textbf{點積}！把偏導數組成一個向量：
+
+\begin{definition}[梯度]
+  $f(x, y)$ 的\kw{梯度}{gradient}是由偏導數組成的向量：
+  \begin{equation}
+    \nabla f = \left(\frac{\partial f}{\partial x},\ \frac{\partial f}{\partial y}\right) = \frac{\partial f}{\partial x}\,\hat{x} + \frac{\partial f}{\partial y}\,\hat{y}
+    \label{eq:ch7-grad}
+  \end{equation}
+  於是方向導數可以寫成
+  \begin{equation}
+    D_{\hat{u}} f = \nabla f \cdot \hat{u} = |\nabla f|\cos\theta
+    \label{eq:ch7-dir-dot}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  \nabla & 「nabla」算符（也讀作 del），一個倒轉的三角形。$\nabla f$ 讀作「$f$ 的梯度」或 ``grad $f$''。 \\
+  \nabla f & 梯度向量：每一點都有一個（所以它本身是一個向量場，第 16 章）。單位是 $f$ 的單位除以長度。 \\
+  \hat{x},\ \hat{y} & $x$、$y$ 方向的單位向量（第 3 章）。 \\
+  \cdot & 點積：$\vec{a}\cdot\vec{b} = a_1 b_1 + a_2 b_2 = |\vec{a}|\,|\vec{b}|\cos\theta$（第 3 章）。 \\
+  |\nabla f| & 梯度的長度：$\sqrt{f_x^2 + f_y^2}$。 \\
+  \theta & 梯度 $\nabla f$ 和行走方向 $\hat{u}$ 之間的夾角。
+\end{symlist}
+
+\subsection{梯度的三個性質}
+
+式 \eqref{eq:ch7-dir-dot} 中，$|\nabla f|$ 固定，只有 $\cos\theta$ 隨方向改變，而 $-1 \le \cos\theta \le 1$。立刻得到：
+
+\begin{keyidea}[梯度的幾何意義]
+\begin{enumerate}
+  \item \textbf{方向}：$\theta = 0$ 時 $\cos\theta = 1$ 最大。所以\textbf{梯度指向 $f$ 增加最快的方向}（最陡的上坡）。
+  \item \textbf{長度}：沿梯度方向的變化率是 $|\nabla f|$。所以\textbf{梯度的長度就是最陡的坡度}。反方向 $-\nabla f$ 是最陡的下坡。
+  \item \textbf{與等高線垂直}：$\theta = 90^\circ$ 時 $\cos\theta = 0$，$f$ 不變——這正是沿著等高線走的方向。
+        所以\textbf{梯度永遠垂直於等高線}。
+\end{enumerate}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11.5cm, height=8.4cm, axis equal image,
+    xmin=-3.3, xmax=3.3, ymin=-2.3, ymax=2.3,
+    xlabel={$x$（東，km）}, ylabel={$y$（北，km）},
+    xtick={-3,-2,-1,0,1,2,3}, ytick={-2,-1,0,1,2},
+    title={\scriptsize ① 紅色箭頭：梯度 $\nabla h$ \qquad ② 綠色虛線：$(1.41, 1)$ 處等高線的切線},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmblue!60, thick, domain=0:360, samples=80] ({2.828*cos(x)}, {2*sin(x)});
+  \addplot[qmblue!60, thick, domain=0:360, samples=80] ({2.449*cos(x)}, {1.732*sin(x)});
+  \addplot[qmblue!60, thick, domain=0:360, samples=80] ({2*cos(x)}, {1.414*sin(x)});
+  \addplot[qmblue!60, thick, domain=0:360, samples=80] ({1.414*cos(x)}, {1*sin(x)});
+  \addplot[qmblue!60, thick, domain=0:360, samples=80] ({1*cos(x)}, {0.7071*sin(x)});
+  \draw[->, >=Stealth, very thick, qmred] (axis cs:2.828,0.000) -- (axis cs:2.121,0.000);
+  \fill[qmred] (axis cs:2.828,0.000) circle (1.5pt);
+  \draw[->, >=Stealth, very thick, qmred] (axis cs:0.000,2.000) -- (axis cs:0.000,1.000);
+  \fill[qmred] (axis cs:0.000,2.000) circle (1.5pt);
+  \draw[->, >=Stealth, very thick, qmred] (axis cs:-2.828,0.000) -- (axis cs:-2.121,0.000);
+  \fill[qmred] (axis cs:-2.828,0.000) circle (1.5pt);
+  \draw[->, >=Stealth, very thick, qmred] (axis cs:0.000,-2.000) -- (axis cs:0.000,-1.000);
+  \fill[qmred] (axis cs:0.000,-2.000) circle (1.5pt);
+  \draw[->, >=Stealth, very thick, qmred] (axis cs:1.414,1.000) -- (axis cs:1.061,0.500);
+  \fill[qmred] (axis cs:1.414,1.000) circle (1.5pt);
+  \draw[->, >=Stealth, very thick, qmred] (axis cs:-1.414,1.000) -- (axis cs:-1.061,0.500);
+  \fill[qmred] (axis cs:-1.414,1.000) circle (1.5pt);
+  \draw[->, >=Stealth, very thick, qmred] (axis cs:-1.414,-1.000) -- (axis cs:-1.061,-0.500);
+  \fill[qmred] (axis cs:-1.414,-1.000) circle (1.5pt);
+  \draw[->, >=Stealth, very thick, qmred] (axis cs:1.414,-1.000) -- (axis cs:1.061,-0.500);
+  \fill[qmred] (axis cs:1.414,-1.000) circle (1.5pt);
+  \draw[->, >=Stealth, very thick, qmred] (axis cs:1.414,0.000) -- (axis cs:1.060,0.000);
+  \fill[qmred] (axis cs:1.414,0.000) circle (1.5pt);
+  \draw[->, >=Stealth, very thick, qmred] (axis cs:0.000,1.000) -- (axis cs:0.000,0.500);
+  \fill[qmred] (axis cs:0.000,1.000) circle (1.5pt);
+  \draw[->, >=Stealth, very thick, qmred] (axis cs:-1.414,0.000) -- (axis cs:-1.060,0.000);
+  \fill[qmred] (axis cs:-1.414,0.000) circle (1.5pt);
+  \draw[->, >=Stealth, very thick, qmred] (axis cs:0.000,-1.000) -- (axis cs:0.000,-0.500);
+  \fill[qmred] (axis cs:0.000,-1.000) circle (1.5pt);
+  % 等高線的切線
+  \draw[dashed, ultra thick, qmgreen!80!black] (axis cs:0.603,1.577) -- (axis cs:2.225,0.423);
+  \addplot[only marks, mark=triangle*, mark size=3pt, black] coordinates {(0,0)};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt, align=left] at (axis cs:-3.25,-2.2) {③ 越往外，等高線越密，箭頭越長（坡越陡）};
+\end{axis}
+\end{tikzpicture}
+\caption{模型山丘的梯度場。① 每一點的紅色箭頭是 $\nabla h = (-100x,\ -200y)$（按比例縮小），指向最陡的上坡，
+並且與經過該點的等高線\textbf{垂直}（② 綠色虛線是 $(1.41, 1)$ 處等高線的切線，箭頭和它成直角）。
+③ 等高線越密的地方，箭頭越長。注意箭頭不一定直指山頂：在東北方的點，箭頭偏向南北方向，因為南北方向較陡。}
+\label{fig:ch7-gradfield}
+\end{figure}
+
+\conceptcard{梯度}{gradient}
+{由所有偏導數組成的向量 $\nabla f$。它指向函數增加最快的方向，長度是那個方向的變化率，並且處處垂直於等高線。}
+{模型山丘在 $(1, 1)$：$\nabla h = (-100, -200)\ \si{\metre\per\kilo\metre}$，長度約 224：最陡的坡每公里升 224 m（約 12.6°），方向指向西南偏南。}
+{熱由高溫流向低溫，沿 $-\nabla T$ 方向（\kw{傅立葉熱傳導定律}{Fourier's law of heat conduction}，冊C）；
+ 力是位能梯度的負值 $\vec{F} = -\nabla U$（冊B）；電場 $\vec{E} = -\nabla V$（冊D）；
+ 機器學習中的「梯度下降法」沿 $-\nabla$ 走，一步步找出誤差最小的參數。}
+{梯度像\textbf{山坡上放的一個球}：放手後，球沿最陡的下坡滾（$-\nabla h$ 方向）。梯度就是這個方向的反方向，箭頭的長短表示坡有多陡。
+ 又像一個\textbf{指南針}，只是它指的不是北方，而是「上坡最陡的方向」。}
+
+\subsection{例題}
+
+\begin{example}[各方向的坡度]
+  模型山丘在點 $(1, 1)$。求 (a) 梯度及其長度；(b) 朝東走的坡度；(c) 朝山頂（西南）走的坡度；
+  (d) 哪一個方向坡度為零？
+\end{example}
+\begin{solution}
+  (a) $\nabla h = (-100x, -200y) = (-100, -200)$，$|\nabla h| = \sqrt{100^2 + 200^2} \approx 224\ \si{\metre\per\kilo\metre}$。
+
+  (b) 朝東 $\hat{u} = (1, 0)$：$D = -100$。朝東是下坡，每公里降 100 m。
+
+  (c) 朝山頂：由 $(1,1)$ 指向 $(0,0)$ 的方向是 $(-1, -1)$，化為單位向量 $\hat{u} = \left(-\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}\right)$：
+  \[
+    D = (-100)\left(-\frac{1}{\sqrt{2}}\right) + (-200)\left(-\frac{1}{\sqrt{2}}\right) = \frac{300}{\sqrt{2}} \approx 212\ \si{\metre\per\kilo\metre}.
+  \]
+  朝山頂是上坡，但\textbf{不是}最陡的上坡（212 < 224）：最陡的方向是 $\frac{\nabla h}{|\nabla h|} = \frac{(-1, -2)}{\sqrt{5}}$，比「直指山頂」更偏南。
+
+  (d) 坡度為零的方向和 $\nabla h$ 垂直：$(-100)u_1 + (-200)u_2 = 0$，即 $u_1 = -2u_2$，例如 $\hat{u} = \frac{(2, -1)}{\sqrt{5}}$ 或它的反方向。
+  這正是等高線在 $(1, 1)$ 的切線方向。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=10.5cm, height=5.6cm,
+    xmin=0, xmax=360, ymin=-300, ymax=290,
+    axis lines=left, xlabel={方向 $\hat{u}$ 與 $\nabla h$ 的夾角 $\theta$（度）}, ylabel={$D_{\hat{u}}h$ ($\si{\metre\per\kilo\metre}$)},
+    xtick={0,90,180,270,360}, ytick={-224,0,224},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \draw[qmgray!60] (axis cs:0,0) -- (axis cs:360,0);
+  \addplot[qmblue, very thick, domain=0:360, samples=100] {224*cos(x)};
+  \addplot[only marks, mark=*, mark size=2pt, qmred] coordinates {(0,224) (180,-224) (90,0) (270,0)};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:12,262) {① $\theta = 0$：最陡上坡 $|\nabla h|$};
+  \node[font=\scriptsize, anchor=north, fill=white, inner sep=1pt] at (axis cs:180,-236) {② $\theta = 180^\circ$：最陡下坡};
+  \node[font=\scriptsize, anchor=south west, fill=white, inner sep=1pt] at (axis cs:95,12) {③ $\theta = 90^\circ$：沿等高線，坡度 0};
+\end{axis}
+\end{tikzpicture}
+\caption{在 $(1, 1)$ 處，坡度隨行走方向的變化：$D_{\hat{u}}h = |\nabla h|\cos\theta$。
+① 沿梯度方向坡度最大（224）；② 反方向最陡的下坡（$-224$）；③ 和梯度垂直的兩個方向（沿等高線）坡度為零。
+任何方向的坡度都不會超過 $|\nabla h|$。}
+\label{fig:ch7-dircos}
+\end{figure}
+
+\begin{example}[熱往哪裡流？]
+  一塊金屬板上的溫度 $T(x, y) = 80 - 3x^2 - y^2$（°C，$x$、$y$ 以 cm 計）。在點 $(1, 2)$，熱往哪個方向流得最快？沿這個方向，每公分溫度下降多少？
+\end{example}
+\begin{solution}
+  $\nabla T = (-6x, -2y) = (-6, -4)$ °C 每 cm。熱由熱流向冷，沿溫度\textbf{下降}最快的方向，即 $-\nabla T = (6, 4)$，
+  單位向量 $\frac{(6, 4)}{\sqrt{52}} \approx (0.83, 0.55)$：大致朝東北偏東。沿這個方向，溫度每公分下降 $|\nabla T| = \sqrt{52} \approx 7.2$ °C。
+  冊C 會學到：熱流的強弱和 $|\nabla T|$ 成正比。
+\end{solution}
+
+\subsection{三維的梯度}
+
+對三元函數 $f(x, y, z)$（例如房間裡的溫度），梯度多一個分量：
+\[
+  \nabla f = \frac{\partial f}{\partial x}\,\hat{x} + \frac{\partial f}{\partial y}\,\hat{y} + \frac{\partial f}{\partial z}\,\hat{z} .
+\]
+三個性質完全相同，只是「等高線」變成\kw{等值面}{level surface}：梯度垂直於等值面。
+例如點電荷的電位 $V \propto \frac{1}{r}$，等值面是同心球面，梯度（和電場）沿徑向。第 16 章會把 $\nabla$ 當作一個獨立的「算符」，定義散度和旋度。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}大自然很多過程都「沿梯度走」：水沿最陡的下坡流，熱沿溫度梯度由熱流向冷，
+物質由高濃度擴散到低濃度，正電荷沿電位下降的方向被推動。梯度把「哪裡變化最快」變成一個可以計算的向量。
+力和位能的關係 $\vec{F} = -\nabla U$ 是整個力學和電磁學的基礎（冊B、冊D）。
+
+\medskip
+\textbf{接近的例子：}雨水在山坡上沿垂直於等高線的方向流下（河流的走向大致垂直於等高線）；
+天氣圖上風由高壓吹向低壓（受地球自轉影響會偏轉）。
+
+\textbf{不沿梯度的例子：}颱風的風主要\textbf{繞著}低壓中心轉，大致平行於等壓線，而不是直接吹進中心——
+這是因為地球自轉的效應（科里奧利力，冊B）。
+
+\textbf{科技應用：}機器學習用「梯度下降」訓練模型；工程最佳化軟件沿梯度尋找最佳設計；
+地質學家由重力或磁場的梯度探測地下礦藏。
+\end{physmeaning}
+
+\begin{simplebox}
+  站在山坡上，梯度就是一枝箭：它指著最陡的上坡，箭越長坡越陡。
+  沿箭的方向走，爬得最快；沿垂直於箭的方向走，高度不變（就是沿著等高線走）。
+  往其他方向走，坡度是「最陡坡度 × 夾角的餘弦」。
+\end{simplebox}
+
+\begin{think}[常見誤解：「梯度一定指向山頂。」]
+  梯度指向\textbf{當地}最陡的上坡，不一定直指山頂。在上面的例題中，由 $(1, 1)$ 直指山頂的方向坡度是 212，而梯度方向是 224，兩者方向不同。
+  只有等高線是圓形（各方向一樣陡）時，梯度才直指中心。沿梯度一直走，走出的路徑會彎曲（稱為最陡上升路徑），最後才到山頂。
+\end{think}
+
+\begin{think}[常見誤解：「梯度是一個數。」]
+  梯度是一個\textbf{向量}，有方向也有長度。「坡度」是一個數，但它依賴方向；梯度把所有方向的坡度資訊濃縮在一個向量裡。
+  在等高線圖上，梯度是畫在\textbf{地面}（$xy$ 平面）上的箭頭，不是指向天空的箭頭。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{多變數極值：山頂、谷底與鞍點}
+\label{sec:ch7-extrema}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節說：梯度指向最陡的上坡。那麼在山頂，還有「上坡」嗎？沒有——山頂上各個方向都不再上升，梯度是零。
+  第 5 章用「導數等於零」找一元函數的極大、極小值。這一節回答：
+  \textbf{多變數函數的極大、極小值怎樣找？梯度為零的地方一定是山頂或谷底嗎？}
+  答案是：不一定——還有一種奇妙的「鞍點」。
+\end{bridge}
+
+\subsection{臨界點}
+
+如果 $(x_0, y_0)$ 是一個局部極大（在附近最高）或局部極小（在附近最低），那麼沿\textbf{任何}方向，函數都不能一開始就上升（或下降）。
+特別是沿 $x$ 方向和 $y$ 方向，所以兩個偏導數都必須是零。
+
+\begin{definition}[臨界點]
+  使梯度為零的點，
+  \begin{equation}
+    \nabla f = \vec{0}, \quad\text{即}\quad \frac{\partial f}{\partial x} = 0 \ \text{且}\ \frac{\partial f}{\partial y} = 0
+    \label{eq:ch7-critical}
+  \end{equation}
+  稱為 $f$ 的\kw{臨界點}{critical point}（又稱\kw{駐點}{stationary point}）。
+\end{definition}
+
+\begin{symlist}
+  \nabla f = \vec{0} & 梯度是零向量：兩個分量都是零。站在這一點，沒有任何方向是「一開始就上坡」或「一開始就下坡」。 \\
+  \frac{\partial f}{\partial x} = 0,\ \frac{\partial f}{\partial y} = 0 & 兩條方程，兩個未知數 $x$、$y$：解出來就是臨界點的位置。
+\end{symlist}
+
+極大值和極小值一定發生在臨界點（假設函數平滑、而且點不在區域的邊界上）。但反過來，臨界點\textbf{不一定}是極值。
+
+\subsection{鞍點}
+
+考慮 $f(x, y) = x^2 - y^2$。$f_x = 2x$，$f_y = -2y$，唯一的臨界點是 $(0, 0)$。但：
+\begin{itemize}
+  \item 沿 $x$ 軸（$y = 0$）：$f = x^2$，原點是\textbf{最低點}；
+  \item 沿 $y$ 軸（$x = 0$）：$f = -y^2$，原點是\textbf{最高點}。
+\end{itemize}
+原點既不是極大也不是極小。它的形狀像一個馬鞍（圖 \ref{fig:ch7-saddle}）：前後方向上翹，左右方向下垂。
+
+\begin{definition}[鞍點]
+  一個臨界點，如果沿某些方向是極小、沿另一些方向是極大，就稱為\kw{鞍點}{saddle point}。
+\end{definition}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11cm, height=8.2cm,
+    view={-40}{30},
+    xlabel={$x$}, ylabel={$y$}, zlabel={$z$},
+    xmin=-1.6, xmax=1.6, ymin=-1.6, ymax=1.6, zmin=-2.2, zmax=2.2,
+    xtick={-1,0,1}, ytick={-1,0,1}, ztick={-2,0,2},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    colormap={sad}{color(0)=(qmblue!55) color(1)=(white) color(2)=(qmorange!65)},
+    clip=false, legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south}]
+  \addplot3[surf, shader=faceted interp, faceted color=black!20, samples=21, domain=-1.4:1.4, y domain=-1.4:1.4, opacity=0.85, forget plot]
+      {x^2 - y^2};
+  \addplot3[qmred, ultra thick, domain=-1.4:1.4, samples=30, samples y=1] ({x}, {0}, {x^2});
+  \addlegendentry{① 沿 $x$ 軸：$z = x^2$，原點最低}
+  \addplot3[qmteal, ultra thick, domain=-1.4:1.4, samples=30, samples y=1] ({0}, {x}, {-x^2});
+  \addlegendentry{② 沿 $y$ 軸：$z = -y^2$，原點最高}
+  \addplot3[only marks, mark=*, mark size=2.5pt, black, forget plot] coordinates {(0,0,0)};
+\end{axis}
+\end{tikzpicture}
+\caption{鞍點：$z = x^2 - y^2$ 的曲面。黑點是原點，那裡梯度為零。
+① 紅色曲線（沿 $x$ 方向切）是開口向上的拋物線，原點是它的最低點；
+② 綠色曲線（沿 $y$ 方向切）是開口向下的拋物線，原點是它的最高點。
+所以原點既不是山頂也不是谷底，而是「馬鞍的中心」。}
+\label{fig:ch7-saddle}
+\end{figure}
+
+\conceptcard{鞍點}{saddle point}
+{梯度為零、但沿某些方向是最低點、沿另一些方向是最高點的點。形狀像馬鞍或山坳。}
+{$z = x^2 - y^2$ 的原點；兩座山峰之間的\textbf{山坳}（例如行山路線中兩個山頭之間最低的地方）；一片「品客」薯片的中心。}
+{化學反應的\textbf{過渡態}是分子位能曲面上的鞍點（反應要「翻過山坳」）；
+ 天體力學中太陽—地球系統的拉格朗日點 L1、L2、L3 是有效位能的鞍點（太空望遠鏡常放在 L2 附近）；
+ 機器學習中，訓練常常卡在鞍點附近。}
+{鞍點像\textbf{兩座山之間的山坳}：沿著山脊（由一座山頂走到另一座山頂）走，山坳是最低點；
+ 沿著越過山脊的行山徑（由一邊山谷走到另一邊山谷）走，山坳卻是最高點。}
+
+\subsection{在等高線圖上辨認}
+
+圖 \ref{fig:ch7-three} 把三種臨界點的等高線圖並排。
+極大和極小都是一圈圈封閉的曲線（要看數字判斷是向內增加還是減少）；
+鞍點的等高線是兩組\textbf{雙曲線}，中間有兩條直線（$f = 0$ 的等高線 $y = \pm x$）在鞍點\textbf{交叉}——
+這是 \S9.2 說「等高線不會相交」的唯一例外：在鞍點（梯度為零）處，等高線可以相交。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{tri/.style={width=5.2cm, height=5.2cm, axis equal image,
+    xmin=-2, xmax=2, ymin=-2, ymax=2, xtick=\empty, ytick=\empty, clip=true}}
+\begin{axis}[tri, name=A, title={\small ① 極小：$x^2 + y^2$}]
+  \addplot[qmblue, thick, domain=0:360, samples=60] ({0.5*cos(x)}, {0.5*sin(x)});
+  \addplot[qmblue, thick, domain=0:360, samples=60] ({1.0*cos(x)}, {1.0*sin(x)});
+  \addplot[qmblue, thick, domain=0:360, samples=60] ({1.5*cos(x)}, {1.5*sin(x)});
+  \addplot[only marks, mark=*, qmred] coordinates {(0,0)};
+  \draw[->, >=Stealth, thick, qmred] (axis cs:0.35,0.35) -- (axis cs:0.9,0.9);
+  \draw[->, >=Stealth, thick, qmred] (axis cs:-0.35,-0.35) -- (axis cs:-0.9,-0.9);
+\end{axis}
+\begin{axis}[tri, name=B, at={(A.east)}, anchor=west, xshift=0.5cm, title={\small ② 極大：$-(x^2 + y^2)$}]
+  \addplot[qmblue, thick, domain=0:360, samples=60] ({0.5*cos(x)}, {0.5*sin(x)});
+  \addplot[qmblue, thick, domain=0:360, samples=60] ({1.0*cos(x)}, {1.0*sin(x)});
+  \addplot[qmblue, thick, domain=0:360, samples=60] ({1.5*cos(x)}, {1.5*sin(x)});
+  \addplot[only marks, mark=*, qmred] coordinates {(0,0)};
+  \draw[->, >=Stealth, thick, qmred] (axis cs:0.9,0.9) -- (axis cs:0.35,0.35);
+  \draw[->, >=Stealth, thick, qmred] (axis cs:-0.9,-0.9) -- (axis cs:-0.35,-0.35);
+\end{axis}
+\begin{axis}[tri, name=C, at={(B.east)}, anchor=west, xshift=0.5cm, title={\small ③ 鞍點：$x^2 - y^2$}]
+  \foreach \c in {0.5,1.5} {
+    \addplot[qmorange, thick, domain=-1.5:1.5, samples=40] ({sqrt(\c)*cosh(x)}, {sqrt(\c)*sinh(x)});
+    \addplot[qmorange, thick, domain=-1.5:1.5, samples=40] ({-sqrt(\c)*cosh(x)}, {sqrt(\c)*sinh(x)});
+    \addplot[qmteal, thick, domain=-1.5:1.5, samples=40] ({sqrt(\c)*sinh(x)}, {sqrt(\c)*cosh(x)});
+    \addplot[qmteal, thick, domain=-1.5:1.5, samples=40] ({sqrt(\c)*sinh(x)}, {-sqrt(\c)*cosh(x)});
+  }
+  \addplot[qmgray, thick, dashed, domain=-2:2] {x};
+  \addplot[qmgray, thick, dashed, domain=-2:2] {-x};
+  \addplot[only marks, mark=*, qmred] coordinates {(0,0)};
+\end{axis}
+\end{tikzpicture}
+\caption{三種臨界點（紅點）的等高線圖。① 極小：同心圓，梯度（紅色箭頭）向外指（離開谷底就上坡）；
+② 極大：同心圓，梯度向內指（朝山頂）；
+③ 鞍點：左右的橙色曲線是 $f > 0$（較高），上下的綠色曲線是 $f < 0$（較低），灰色虛線 $f = 0$ 在鞍點交叉。
+只看等高線的形狀，① 和 ② 無法區分，要看高度的數字或梯度的方向。}
+\label{fig:ch7-three}
+\end{figure}
+
+\subsection{二階導數判別法}
+
+第 5 章用二階導數的正負判斷極大或極小。二元函數有三個二階偏導數，判別法要把它們組合起來。
+
+\begin{keyidea}[二階偏導數判別法]
+  設 $(x_0, y_0)$ 是臨界點。計算
+  \begin{equation}
+    D = f_{xx}\,f_{yy} - \left(f_{xy}\right)^2
+    \label{eq:ch7-D}
+  \end{equation}
+  （所有導數都在 $(x_0, y_0)$ 取值），則：
+  \begin{itemize}
+    \item $D > 0$ 且 $f_{xx} > 0$：\textbf{局部極小}（像碗）；
+    \item $D > 0$ 且 $f_{xx} < 0$：\textbf{局部極大}（像倒轉的碗）；
+    \item $D < 0$：\textbf{鞍點}；
+    \item $D = 0$：判別法無法判斷，要用其他方法。
+  \end{itemize}
+\end{keyidea}
+
+\begin{symlist}
+  D & \kw{判別式}{discriminant}：衡量曲面在各方向的彎曲是否「一致」。 \\
+  f_{xx},\ f_{yy} & 沿 $x$、$y$ 方向的彎曲（\S9.4）。 \\
+  f_{xy} & 混合偏導數：描述曲面的「扭曲」。有扭曲時，最彎和最平的方向不一定是 $x$、$y$ 軸方向。 \\
+  (f_{xy})^2 & 扭曲的貢獻，永遠不是負數；它把 $D$ 往「鞍點」的方向推。
+\end{symlist}
+
+\textbf{直覺：}$D > 0$ 表示 $f_{xx}$ 和 $f_{yy}$ \textbf{同號}而且扭曲不太大——各方向都一樣向上彎（碗）或一樣向下彎（倒轉的碗）。
+$D < 0$ 表示某些方向向上彎、某些方向向下彎——鞍點。
+對 $x^2 - y^2$：$f_{xx} = 2$，$f_{yy} = -2$，$f_{xy} = 0$，$D = -4 < 0$，鞍點 \ensuremath{\checkmark}。
+
+\begin{mathnote}[判別法從哪裡來？（選讀）]
+  第 6 章只講了一個變數的泰勒展開，這裡簡短說明怎樣把它用在兩個變數上。
+  由 $(x_0, y_0)$ 沿直線走向 $(x_0 + h, y_0 + k)$：令 $g(s) = f(x_0 + sh,\ y_0 + sk)$，$s$ 由 0 走到 1。
+  $g$ 是只有一個變數 $s$ 的函數，可以用第 6 章的二階近似 $g(1) \approx g(0) + g'(0) + \frac{1}{2}g''(0)$。
+  由 \S9.6 的連鎖律（$\frac{\dd x}{\dd s} = h$，$\frac{\dd y}{\dd s} = k$），$g'(0) = f_x h + f_y k$；
+  再用一次連鎖律，並用 $f_{xy} = f_{yx}$（\S9.4），得 $g''(0) = f_{xx}h^2 + 2f_{xy}hk + f_{yy}k^2$。
+  在臨界點 $f_x = f_y = 0$，一階項消失：
+  \[
+    f(x_0 + h, y_0 + k) \approx f(x_0, y_0) + \frac{1}{2}\left(f_{xx}h^2 + 2f_{xy}hk + f_{yy}k^2\right).
+  \]
+  括號是 $h$、$k$ 的二次式。配方可得：當 $f_{xx} f_{yy} - f_{xy}^2 > 0$ 時，這個二次式對所有 $(h, k) \ne (0,0)$ 同號（和 $f_{xx}$ 同號）；
+  當它 $< 0$ 時，二次式對某些方向為正、某些方向為負。第 15 章學了特徵值後，會看到 $D$ 就是一個矩陣（一張排成長方形的數字表，第 13 章介紹）的行列式（由這張表算出的一個數，也在第 13 章介紹），而「碗」或「鞍」由它的特徵值的正負決定。
+\end{mathnote}
+
+\subsection{例題}
+
+\begin{example}[找出並分類所有臨界點]
+  $f(x, y) = x^3 - 3x + y^2$。
+\end{example}
+\begin{solution}
+  \textbf{第一步：臨界點。}$f_x = 3x^2 - 3 = 0 \Rightarrow x = \pm 1$；$f_y = 2y = 0 \Rightarrow y = 0$。臨界點：$(1, 0)$ 和 $(-1, 0)$。
+
+  \textbf{第二步：二階偏導數。}$f_{xx} = 6x$，$f_{yy} = 2$，$f_{xy} = 0$。
+
+  \textbf{第三步：判別。}
+  \begin{itemize}
+    \item $(1, 0)$：$D = 6 \times 2 - 0 = 12 > 0$，$f_{xx} = 6 > 0$ \ensuremath{\rightarrow} \textbf{局部極小}，$f(1, 0) = -2$。
+    \item $(-1, 0)$：$D = (-6)(2) - 0 = -12 < 0$ \ensuremath{\rightarrow} \textbf{鞍點}，$f(-1, 0) = 2$。
+  \end{itemize}
+  注意 $(1, 0)$ 只是\textbf{局部}極小：$x \to -\infty$ 時 $x^3 \to -\infty$，$f$ 沒有整體最小值。
+\end{solution}
+
+\begin{example}[最省材料的無蓋箱]
+  要造一個容量 $32\ \mathrm{L}$（$= 32\ \mathrm{dm}^3$）的無蓋長方體箱子。長、寬、高各多少時，用料（表面積）最少？
+\end{example}
+\begin{solution}
+  設底面長 $x$、寬 $y$、高 $z$（單位 dm）。表面積（底 + 四邊）$S = xy + 2xz + 2yz$，限制 $xyz = 32$。
+  用限制消去 $z = \frac{32}{xy}$，得到二元函數
+  \[
+    S(x, y) = xy + \frac{64}{y} + \frac{64}{x} .
+  \]
+  \textbf{臨界點：}$S_x = y - \frac{64}{x^2} = 0$，$S_y = x - \frac{64}{y^2} = 0$。第一式得 $y = \frac{64}{x^2}$，代入第二式：
+  $x = \frac{64 x^4}{64^2}$，即 $x^3 = 64$，$x = 4$，於是 $y = 4$，$z = \frac{32}{16} = 2$。
+
+  \textbf{判別：}$S_{xx} = \frac{128}{x^3} = 2$，$S_{yy} = \frac{128}{y^3} = 2$，$S_{xy} = 1$。$D = 2 \times 2 - 1 = 3 > 0$，$S_{xx} > 0$，是極小 \ensuremath{\checkmark}。
+
+  \textbf{答案：}底面 $4 \times 4\ \mathrm{dm}$、高 $2\ \mathrm{dm}$，表面積 $16 + 16 + 16 = 48\ \mathrm{dm}^2$。高是邊長的一半——因為沒有蓋，側面「便宜」一些。
+\end{solution}
+
+\subsection{物理中的臨界點：平衡}
+
+冊B 會學到：一個物體在\textbf{位能} $U(x, y)$ 中所受的力是 $\vec{F} = -\nabla U$（上一節）。
+所以\textbf{臨界點就是力為零的點——平衡位置}。三種臨界點對應三種平衡：
+\begin{itemize}
+  \item \textbf{位能極小}：\kw{穩定平衡}{stable equilibrium}。稍為推開，力會把它拉回來（碗底的彈珠）。
+  \item \textbf{位能極大}：\kw{不穩定平衡}{unstable equilibrium}。稍為推開，它就滾走（倒放的碗頂上的彈珠）。
+  \item \textbf{鞍點}：沿某些方向穩定、沿另一些方向不穩定——整體而言仍是不穩定的（馬鞍上的彈珠會從兩側滾下）。
+\end{itemize}
+第 6 章說過，位能極小附近可以用二次函數近似，所以物體會做簡諧振動；在二維，這要用 \S9.4 的二階偏導數描述——第 15 章的「耦合振動」正是這個問題。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}自然界偏愛極值：物體停在位能最低處，光走的路徑使所需時間取極值（通常是最短，冊D 的費馬原理），
+系統的平衡態使某個熱力學量最小（冊C）。找極值就是找平衡、找最佳。鞍點則是「兩個穩定狀態之間的通道」：
+化學反應、相變、甚至蛋白質摺疊，都要越過位能曲面上的鞍點。
+
+\medskip
+\textbf{接近的例子：}碗底的彈珠（極小）；兩座山之間的山坳（鞍點）；分子的平衡結構（位能極小）。
+
+\textbf{判別法失效的例子：}$f = x^4 + y^4$ 在原點是極小，但所有二階偏導數都是零，$D = 0$，判別法無法判斷。
+
+\textbf{科技應用：}工程最佳化（最省材料、最低成本）；第 19 章的最小平方法擬合直線，就是求「誤差平方和」這個二元函數的極小值；
+計算化學用電腦尋找反應路徑上的鞍點，預測反應速率。
+\end{physmeaning}
+
+\begin{simplebox}
+  山頂、谷底和山坳都是「平」的地方（梯度為零）。要分辨它們，看曲面怎樣彎：
+  各方向都向上彎是谷底，各方向都向下彎是山頂，有的向上、有的向下就是山坳（鞍點）。
+  $D = f_{xx}f_{yy} - f_{xy}^2$ 就是檢查「各方向是否一致」的工具。
+\end{simplebox}
+
+\begin{think}[常見誤解：「梯度為零的地方一定是極大或極小。」]
+  鞍點的梯度也是零，但它不是極值。在一元函數中也有類似情況：$y = x^3$ 在 $x = 0$ 導數為零，卻不是極值。
+  所以找到臨界點之後，一定要用判別法（或直接檢查）分類。
+\end{think}
+
+\begin{think}[常見誤解：「$f_{xx} > 0$ 且 $f_{yy} > 0$，就一定是極小。」]
+  不一定！還要看扭曲 $f_{xy}$。例如 $f = x^2 + 3xy + y^2$：$f_{xx} = f_{yy} = 2 > 0$，但 $f_{xy} = 3$，$D = 4 - 9 = -5 < 0$，是鞍點。
+  沿 $y = -x$ 方向，$f = x^2 - 3x^2 + x^2 = -x^2$，向下彎。只檢查兩個座標方向是不夠的。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{熱力學中的偏導數：保持什麼不變？}
+\label{sec:ch7-thermo}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  到目前為止，「對 $x$ 求偏導數」的意思很清楚：其他變數（$y$）保持不變。
+  可是在熱力學中，壓力 $P$、體積 $V$、溫度 $T$ 由狀態方程連在一起，\textbf{任何兩個}都可以當作自變數。
+  說「$U$ 對 $P$ 的偏導數」時，保持不變的是 $V$ 還是 $T$？答案不同！
+  這一節回答：\textbf{變數有多種選法時，怎樣清楚地寫出偏導數？}這個記法是冊C 熱力學的日常語言。
+\end{bridge}
+
+\subsection{問題：同一個偏導數，兩個答案}
+
+先看一個純數學的例子。$f(x, y) = x + y$，所以 $\frac{\partial f}{\partial x} = 1$。
+
+現在改用另一對變數：$x$ 和 $u = x + y$。用新變數表示，$f = u$，所以「$f$ 對 $x$ 的偏導數」是 $0$！
+
+矛盾嗎？不矛盾。兩次計算中，「$x$ 改變」的方式不同：
+第一次讓 $x$ 改變時保持 $y$ 不變；第二次保持 $u$ 不變（所以 $y$ 必須同時減少）。
+在 $xy$ 平面上，這是兩個\textbf{不同的方向}（圖 \ref{fig:ch7-hold}），方向導數當然可以不同。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=9.5cm, height=7.5cm, axis equal image,
+    xmin=-0.3, xmax=4.3, ymin=-0.3, ymax=3.3,
+    axis lines=left, xlabel={$x$}, ylabel={$y$},
+    xtick={0,1,2,3,4}, ytick={0,1,2,3},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=true, clip mode=individual]
+  \foreach \c in {1,2,3,4,5,6} {
+    \addplot[qmblue!40, thick, domain=-0.3:4.3] {\c - x};
+  }
+  \node[font=\scriptsize, text=qmblue, fill=white, inner sep=1pt] at (axis cs:3.9,2.1) {$f = 6$};
+  \node[font=\scriptsize, text=qmblue, fill=white, inner sep=1pt] at (axis cs:3.9,0.1) {$f = 4$};
+  \addplot[only marks, mark=*, mark size=2.5pt, qmred] coordinates {(1.5,1.5)};
+  \draw[->, >=Stealth, ultra thick, qmorange] (axis cs:1.5,1.5) -- (axis cs:2.5,1.5);
+  \draw[->, >=Stealth, ultra thick, qmteal] (axis cs:1.5,1.5) -- (axis cs:2.5,0.5);
+  \node[font=\scriptsize, anchor=south west, fill=white, inner sep=1pt, align=left] at (axis cs:2.3,1.6) {① 保持 $y$ 不變：\\跨過等高線，$\left(\frac{\partial f}{\partial x}\right)_y = 1$};
+  \node[font=\scriptsize, anchor=north east, fill=white, inner sep=1pt, align=right] at (axis cs:1.95,0.95) {② 保持 $u = x + y$ 不變：\\沿著等高線，$\left(\frac{\partial f}{\partial x}\right)_u = 0$};
+\end{axis}
+\end{tikzpicture}
+\caption{「對 $x$ 求偏導數」有兩種意思。淡藍色直線是 $f = x + y$ 的等高線（$f = 1, 2, \ldots, 6$）。
+由紅點出發讓 $x$ 增加 1：① 若保持 $y$ 不變（橙色箭頭），要跨過一條等高線，$f$ 增加 1；
+② 若保持 $u = x + y$ 不變（綠色箭頭，$y$ 同時減少 1），剛好沿著等高線走，$f$ 不變。
+兩個「$\frac{\partial f}{\partial x}$」其實是兩個不同方向的方向導數。}
+\label{fig:ch7-hold}
+\end{figure}
+
+\subsection{記法}
+
+\begin{definition}[標明保持不變的量]
+  \begin{equation}
+    \left(\frac{\partial f}{\partial x}\right)_y
+    \label{eq:ch7-subscript}
+  \end{equation}
+  表示「把 $f$ 看作 $x$ 和 $y$ 的函數，對 $x$ 求偏導數，同時保持 $y$ 不變」。
+\end{definition}
+
+\begin{symlist}
+  f & 被微分的量（例如內能 $U$、壓力 $P$）。 \\
+  x & 讓它改變的變數（分母）。 \\
+  y & 下標：保持不變的變數。它同時告訴我們，$f$ 被看作哪一對自變數 $(x, y)$ 的函數。 \\
+  (\ \cdot\ )_y & 括號加下標，是熱力學的標準記法，讀作「在 $y$ 固定下」。
+\end{symlist}
+
+在一般數學裡，自變數是誰通常很清楚，下標可以省略。但在熱力學中，$P$、$V$、$T$、內能 $U$、熵 $S$……之間有很多關係，
+「自變數」可以任意選兩個，所以\textbf{下標不可省略}。
+
+\conceptcard{保持變數固定的偏導數}{partial derivative at constant ...}
+{$\left(\frac{\partial f}{\partial x}\right)_y$：在指定 $y$ 保持不變的條件下，$f$ 對 $x$ 的變化率。下標決定了在變數空間中沿哪一個方向微分。}
+{理想氣體：$\left(\frac{\partial P}{\partial T}\right)_V = \frac{nR}{V}$（密封堅硬容器加熱）；
+ $\left(\frac{\partial V}{\partial T}\right)_P = \frac{nR}{P}$（活塞可自由移動、壓力保持大氣壓時加熱）。}
+{定容比熱 $C_V = \left(\frac{\partial U}{\partial T}\right)_V$ 和定壓比熱 $C_P$ 是兩個不同的量（冊C）；
+ 材料的熱膨脹係數、壓縮率（見下文）；化學中的反應熱在定壓或定容下不同。}
+{像\textbf{比較兩種加薪方案}：「工資每小時加 10 元，保持工時不變」和「工資每小時加 10 元，保持月薪不變」（工時要相應減少），
+ 對「收入」的影響完全不同。只說「加薪 10 元」而不說保持什麼不變，問題就沒有答案。}
+
+\subsection{理想氣體的三個偏導數}
+
+由 $PV = nRT$，任何一個量都可以寫成另外兩個的函數：
+$P = \frac{nRT}{V}$，$V = \frac{nRT}{P}$，$T = \frac{PV}{nR}$。於是
+\begin{equation}
+  \left(\frac{\partial P}{\partial T}\right)_V = \frac{nR}{V},\qquad
+  \left(\frac{\partial V}{\partial T}\right)_P = \frac{nR}{P},\qquad
+  \left(\frac{\partial P}{\partial V}\right)_T = -\frac{nRT}{V^2}
+  \label{eq:ch7-ig-partials}
+\end{equation}
+
+\begin{symlist}
+  \left(\frac{\partial P}{\partial T}\right)_V & 容器堅硬、體積固定時，每升溫 1 K 壓力增加多少（單位 $\si{\pascal\per\kelvin}$）。 \\
+  \left(\frac{\partial V}{\partial T}\right)_P & 壓力固定（例如活塞上只有大氣壓）時，每升溫 1 K 體積增加多少（單位 $\si{\metre\cubed\per\kelvin}$）。 \\
+  \left(\frac{\partial P}{\partial V}\right)_T & 溫度固定時，體積增加 1 單位壓力改變多少（負數：膨脹則壓力下降）。 \\
+  n,\ R,\ P,\ V,\ T & 同式 \eqref{eq:ch7-idealgas}。
+\end{symlist}
+
+圖 \ref{fig:ch7-isochore} 在 $P$--$T$ 平面上畫出幾條「定容線」（$V$ 固定），$\left(\frac{\partial P}{\partial T}\right)_V$ 就是它們的斜率。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=10.5cm, height=6.6cm,
+    xmin=0, xmax=460, ymin=0, ymax=420,
+    axis lines=left, xlabel={溫度 $T$ (K)}, ylabel={壓力 $P$ (kPa)},
+    xtick={0,100,200,300,400}, ytick={0,100,200,300,400},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmred, very thick, domain=0:400] {8.314*x/10};
+  \addplot[qmblue, very thick, domain=0:400] {8.314*x/20};
+  \addplot[qmteal, very thick, domain=0:400] {8.314*x/40};
+  \node[font=\scriptsize, anchor=west, text=qmred] at (axis cs:405,332.6) {$V = 10$ L};
+  \node[font=\scriptsize, anchor=west, text=qmblue] at (axis cs:405,166.3) {$V = 20$ L};
+  \node[font=\scriptsize, anchor=west, text=qmteal] at (axis cs:405,83.1) {$V = 40$ L};
+  \draw[qmgray, thick] (axis cs:250,103.9) -- (axis cs:350,103.9) -- (axis cs:350,145.5);
+  \node[font=\scriptsize, anchor=north, fill=white, inner sep=1pt] at (axis cs:300,100) {① $\Delta T = 100$ K};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:355,124) {② $\Delta P \approx 41.6$ kPa};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt, align=left] at (axis cs:20,380) {③ 斜率 $= \left(\frac{\partial P}{\partial T}\right)_V = \frac{nR}{V}$：\\\phantom{③ }容器越小，斜率越大};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:230,22) {④ 延長線都通過 $T = 0$（絕對零度）};
+\end{axis}
+\end{tikzpicture}
+\caption{1 mol 理想氣體的定容線（$V = 10$、20、40 L）。每條直線是保持 $V$ 不變時 $P$ 隨 $T$ 的變化。
+① ② 在 $V = 20$ L 的線上，溫度升高 100 K，壓力增加約 41.6 kPa，斜率約 $0.416\ \si{\kilo\pascal\per\kelvin}$；
+③ 斜率 $\frac{nR}{V}$：體積越小，加熱時壓力升得越快（所以密封的小罐加熱很危險）；
+④ 直線都指向絕對零度——歷史上這正是推算出絕對零度的方法之一。}
+\label{fig:ch7-isochore}
+\end{figure}
+
+\subsection{一個物理例子：同一個內能，不同的偏導數}
+
+單原子理想氣體（例如氦氣）的內能是 $U = \frac{3}{2}nRT$（冊C 會由分子運動推導）。
+\begin{itemize}
+  \item 看作 $U(T, V)$：$\left(\frac{\partial U}{\partial T}\right)_V = \frac{3}{2}nR$，這就是\textbf{定容熱容量}。
+  \item 用 $PV = nRT$ 改寫成 $U(P, V) = \frac{3}{2}PV$：$\left(\frac{\partial U}{\partial P}\right)_V = \frac{3}{2}V \ne 0$。
+  \item 看作 $U(P, T) = \frac{3}{2}nRT$：$\left(\frac{\partial U}{\partial P}\right)_T = 0$。
+\end{itemize}
+同一個「$U$ 對 $P$ 的偏導數」，一個是 $\frac{3}{2}V$，一個是 $0$！物理意義：
+固定體積增加壓力（必須加熱），內能增加；固定溫度增加壓力（壓縮但保持溫度），理想氣體的內能不變。
+沒有下標，$\frac{\partial U}{\partial P}$ 這個寫法根本沒有意義。
+
+\subsection{循環關係與倒數關係}
+
+三個變數 $x$、$y$、$z$ 之間若有一條關係（例如狀態方程 $PV = nRT$），則有兩條普遍成立的規則：
+\begin{align}
+  \left(\frac{\partial x}{\partial y}\right)_z &= \frac{1}{\left(\frac{\partial y}{\partial x}\right)_z} \label{eq:ch7-reciprocal}\\
+  \left(\frac{\partial x}{\partial y}\right)_z\left(\frac{\partial y}{\partial z}\right)_x\left(\frac{\partial z}{\partial x}\right)_y &= -1 \label{eq:ch7-cyclic}
+\end{align}
+
+\begin{symlist}
+  x,\ y,\ z & 三個由一條方程連在一起的量（例如 $P$、$V$、$T$）。只有兩個是獨立的。 \\
+  \text{式 (\ref{eq:ch7-reciprocal})} & \kw{倒數關係}{reciprocal relation}：保持同一個量不變時，偏導數可以「倒過來」。 \\
+  \text{式 (\ref{eq:ch7-cyclic})} & \kw{循環關係}{cyclic relation}（又稱三重積規則）：三個變數輪流出現。注意右邊是 $-1$，不是 $+1$！
+\end{symlist}
+
+\textbf{用理想氣體驗證式 \eqref{eq:ch7-cyclic}}：取 $x = P$、$y = V$、$z = T$。
+\[
+  \left(\frac{\partial P}{\partial V}\right)_T\left(\frac{\partial V}{\partial T}\right)_P\left(\frac{\partial T}{\partial P}\right)_V
+  = \left(-\frac{nRT}{V^2}\right)\left(\frac{nR}{P}\right)\left(\frac{V}{nR}\right) = -\frac{nRT}{PV} = -1 \ \checkmark
+\]
+（最後一步用了 $PV = nRT$。）
+
+\textbf{推導（選讀）：}把 $z$ 看作 $x$、$y$ 的函數，全微分 $\dd z = \left(\frac{\partial z}{\partial x}\right)_y\dd x + \left(\frac{\partial z}{\partial y}\right)_x\dd y$。
+沿著 $z$ 不變的方向，$\dd z = 0$，於是 $\frac{\dd x}{\dd y} = \left(\frac{\partial x}{\partial y}\right)_z = -\frac{\left(\frac{\partial z}{\partial y}\right)_x}{\left(\frac{\partial z}{\partial x}\right)_y}$
+（這正是 \S9.6 的隱函數公式）。再用倒數關係整理，就得到式 \eqref{eq:ch7-cyclic}。負號來自「$\dd z = 0$」時兩項必須互相抵消。
+
+\begin{think}[為什麼不是 $+1$？]
+  如果把偏導數當作普通分數，「$\partial x$ 約 $\partial x$、$\partial y$ 約 $\partial y$、$\partial z$ 約 $\partial z$」會得到 $+1$。
+  這又一次說明（見 \S9.6）：\textbf{偏導數不是分數}。每一個因子保持的變數不同，它們描述的是三個不同方向上的變化，不能隨便約分。
+\end{think}
+
+\subsection{應用：把密封的水加熱}
+
+工程上常用兩個容易量度的材料係數：
+\begin{equation}
+  \beta = \frac{1}{V}\left(\frac{\partial V}{\partial T}\right)_P, \qquad
+  \kappa_T = -\frac{1}{V}\left(\frac{\partial V}{\partial P}\right)_T
+  \label{eq:ch7-beta-kappa}
+\end{equation}
+
+\begin{symlist}
+  \beta & \kw{體膨脹係數}{volume expansion coefficient}：壓力不變時，每升溫 1 K，體積增加的比例。單位 $\si{\per\kelvin}$。 \\
+  \kappa_T & \kw{等溫壓縮率}{isothermal compressibility}：溫度不變時，每增加 1 Pa 壓力，體積減少的比例。單位 $\si{\per\pascal}$。負號使它成為正數。 \\
+  \frac{1}{V} & 除以體積，把「體積的改變」變成「體積改變的比例」，使係數與物體大小無關。
+\end{symlist}
+
+對理想氣體：$\beta = \frac{1}{V}\cdot\frac{nR}{P} = \frac{1}{T}$，室溫（293 K）時約 $3.4 \times 10^{-3}\ \si{\per\kelvin}$；$\kappa_T = \frac{1}{P}$，一個大氣壓時約 $9.9 \times 10^{-6}\ \si{\per\pascal}$。
+
+\begin{example}[把密封的水加熱]
+  20 °C 的水：$\beta \approx 2.1 \times 10^{-4}\ \si{\per\kelvin}$，$\kappa_T \approx 4.6 \times 10^{-10}\ \si{\per\pascal}$。
+  把水完全密封在一個堅硬的容器裡（體積不變），加熱 1 K，壓力增加多少？
+\end{example}
+\begin{solution}
+  要求的是 $\left(\frac{\partial P}{\partial T}\right)_V$，但它很難直接量度。用循環關係（$x = P$，$y = T$，$z = V$）：
+  \[
+    \left(\frac{\partial P}{\partial T}\right)_V\left(\frac{\partial T}{\partial V}\right)_P\left(\frac{\partial V}{\partial P}\right)_T = -1
+    \ \Longrightarrow\
+    \left(\frac{\partial P}{\partial T}\right)_V = -\frac{\left(\frac{\partial V}{\partial T}\right)_P}{\left(\frac{\partial V}{\partial P}\right)_T} = \frac{\beta V}{\kappa_T V} = \frac{\beta}{\kappa_T} .
+  \]
+  （中間用了倒數關係 $\left(\frac{\partial T}{\partial V}\right)_P = \frac{1}{\left(\frac{\partial V}{\partial T}\right)_P}$。）代入數字：
+  \[
+    \left(\frac{\partial P}{\partial T}\right)_V \approx \frac{2.1 \times 10^{-4}}{4.6 \times 10^{-10}}\ \si{\pascal\per\kelvin} \approx 4.5 \times 10^{5}\ \si{\pascal\per\kelvin},
+  \]
+  約\textbf{每升溫 1 °C，壓力增加 4.5 個大氣壓}！所以熱水系統必須有膨脹水箱或安全閥；密封的水管在太陽下曝曬也可能爆裂。
+  （冬天水管爆裂是另一個原因：水結冰時體積膨脹約 9\%。）
+  這個例子顯示了循環關係的威力：用兩個容易量的係數，算出一個難以直接量的量。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}熱力學處理的是有很多變數、卻只有少數獨立的系統。同一個量在不同條件下（定壓、定容、等溫、絕熱）變化方式不同，
+而實驗只能在某些條件下做。偏導數的下標記法，加上倒數關係、循環關係和混合偏導數相等（\S9.4），
+讓物理學家把「難量的量」換成「易量的量」——這就是冊C 中馬克士威關係式的精神。
+
+\medskip
+\textbf{接近的例子：}高壓鍋（定容加熱）、單車胎在陽光下曬（近似定容）、熱氣球（定壓加熱，體積膨脹）。
+
+\textbf{混淆下標導致錯誤的例子：}把定壓比熱 $C_P$ 和定容比熱 $C_V$ 混用。對空氣，$C_P$ 比 $C_V$ 大約 40\%，用錯會使聲速等計算出現明顯誤差。
+
+\textbf{科技應用：}鍋爐、熱水爐、液壓系統的安全設計；汽車引擎的熱力學循環分析；
+氣象學中空氣團上升時的絕熱冷卻（每上升 1 km 約降溫 10 °C，乾空氣）。
+\end{physmeaning}
+
+\begin{simplebox}
+  在熱力學裡，壓力、體積、溫度是綁在一起的：改變一個，至少還有另一個會跟著變。
+  所以說「$P$ 隨 $T$ 怎樣變」時，一定要講明\textbf{誰保持不變}——體積不變時和壓力不變時，答案完全不同。
+  括號外的小下標就是用來寫明這件事的。
+\end{simplebox}
+
+\begin{think}[常見誤解：「下標只是裝飾，老師愛寫就寫。」]
+  下標改變了偏導數的\textbf{數值}，不只是形式。上面的例子中，$\left(\frac{\partial U}{\partial P}\right)_V = \frac{3}{2}V$ 而 $\left(\frac{\partial U}{\partial P}\right)_T = 0$。
+  漏寫下標，等於問「加薪多少？」而不說明保持工時還是保持月薪不變。
+\end{think}
+
+\begin{think}[常見誤解：「$\left(\frac{\partial x}{\partial y}\right)_z\left(\frac{\partial y}{\partial z}\right)_x\left(\frac{\partial z}{\partial x}\right)_y = 1$，因為可以約分。」]
+  答案是 $-1$。三個因子保持不變的量都不同，不能當作分數約分。用理想氣體驗證一次，就不會再記錯。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section*{本章小結}
+\addcontentsline{toc}{section}{本章小結}\markright{本章小結}
+% ------------------------------------------------------------
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+節 & 核心概念 & 關鍵式子／規則 \\
+\midrule
+\S9.1 多變數函數 & 多個輸入、一個輸出；輸入的次序有意義 & $z = f(x, y)$；$P = \frac{nRT}{V}$ \\
+\S9.2 等高線與曲面 & 等高線 $f = c$；線越密坡越陡；垂直切片 & 等溫線、等壓線 \\
+\S9.3 偏導數 & 其他變數固定時的變化率；切片的斜率 & $\frac{\partial f}{\partial x} = \lim\frac{f(x+h, y) - f(x, y)}{h}$ \\
+\S9.4 高階偏導數 & 四個二階偏導數；混合偏導數相等 & $f_{xy} = f_{yx}$；波動方程、拉普拉斯方程 \\
+\S9.5 全微分 & 總改變＝各部分之和；線性近似；誤差傳遞 & $\dd f = f_x\,\dd x + f_y\,\dd y$；$\frac{\dd f}{f} = a\frac{\dd x}{x} + b\frac{\dd y}{y}$ \\
+\S9.6 連鎖律 & 每條路徑相乘、路徑之間相加；隨流導數 & $\frac{\dd z}{\dd t} = f_x\frac{\dd x}{\dd t} + f_y\frac{\dd y}{\dd t}$ \\
+\S9.7 梯度 & 指向最陡上坡、長度＝最大坡度、垂直於等高線 & $\nabla f = (f_x, f_y)$；$D_{\hat{u}} f = \nabla f\cdot\hat{u}$ \\
+\S9.8 極值 & 臨界點 $\nabla f = \vec{0}$：極大、極小、鞍點；平衡 & $D = f_{xx}f_{yy} - f_{xy}^2$ \\
+\S9.9 熱力學記法 & 標明保持不變的量；倒數與循環關係 & $\left(\frac{\partial P}{\partial T}\right)_V$；三重積 $= -1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{重要公式與常數}
+\addcontentsline{toc}{section}{重要公式與常數}\markright{重要公式與常數}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+名稱 & 公式或數值 & 備註 \\
+\midrule
+全微分 & $\dd f = \frac{\partial f}{\partial x}\dd x + \frac{\partial f}{\partial y}\dd y$ & 線性近似、誤差傳遞 \\
+相對誤差（最壞情況） & $\left|\frac{\Delta f}{f}\right| \le |a|\left|\frac{\Delta x}{x}\right| + |b|\left|\frac{\Delta y}{y}\right|$ & $f = C x^a y^b$；統計版見第 19 章 \\
+連鎖律 & $\frac{\dd z}{\dd t} = \frac{\partial f}{\partial x}\frac{\dd x}{\dd t} + \frac{\partial f}{\partial y}\frac{\dd y}{\dd t}$ & \\
+隨流導數 & $\frac{\dd T}{\dd t} = \frac{\partial T}{\partial t} + v\frac{\partial T}{\partial x}$ & 移動的觀察者 \\
+梯度、方向導數 & $\nabla f = f_x\hat{x} + f_y\hat{y}$，$D_{\hat{u}}f = |\nabla f|\cos\theta$ & \\
+二階判別式 & $D = f_{xx}f_{yy} - f_{xy}^2$ & $D < 0$：鞍點 \\
+理想氣體 & $PV = nRT$，$R = 8.314\ \si{\joule\per\mole\per\kelvin}$ & 1 mol、300 K、1 atm 約 24.6 L \\
+理想氣體偏導數 & $\left(\frac{\partial P}{\partial T}\right)_V = \frac{nR}{V}$，$\left(\frac{\partial P}{\partial V}\right)_T = -\frac{nRT}{V^2}$ & \\
+循環關係 & $\left(\frac{\partial x}{\partial y}\right)_z\left(\frac{\partial y}{\partial z}\right)_x\left(\frac{\partial z}{\partial x}\right)_y = -1$ & \\
+膨脹係數、壓縮率 & $\beta = \frac{1}{V}\left(\frac{\partial V}{\partial T}\right)_P$，$\kappa_T = -\frac{1}{V}\left(\frac{\partial V}{\partial P}\right)_T$ & 理想氣體 $\beta = \frac{1}{T}$，$\kappa_T = \frac{1}{P}$ \\
+水（20 °C） & $\beta \approx 2.1 \times 10^{-4}\ \si{\per\kelvin}$，$\kappa_T \approx 4.6 \times 10^{-10}\ \si{\per\pascal}$ & $\left(\frac{\partial P}{\partial T}\right)_V \approx 4.5\ \mathrm{atm}$ 每 K \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section*{中英關鍵字}
+\addcontentsline{toc}{section}{中英關鍵字}\markright{中英關鍵字}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l @{\quad} l l@{}}
+\toprule
+中文 & English & 中文 & English \\
+\midrule
+多變數函數 & multivariable function & 參數 & parameter \\
+二元函數 & function of two variables & 隨流導數 & material derivative \\
+自變數、應變數 & (in)dependent variable & 方向導數 & directional derivative \\
+定義域 & domain & 梯度 & gradient \\
+理想氣體定律 & ideal gas law & 等值面 & level surface \\
+壓力 & pressure & 臨界點（駐點） & critical (stationary) point \\
+氣體常數 & gas constant & 鞍點 & saddle point \\
+曲面 & surface & 判別式 & discriminant \\
+等高線（等值線） & contour line (level curve) & 穩定平衡 & stable equilibrium \\
+等高線圖 & contour map & 不穩定平衡 & unstable equilibrium \\
+等壓線、等溫線 & isobar, isotherm & 倒數關係 & reciprocal relation \\
+拋物面 & paraboloid & 循環關係 & cyclic relation \\
+偏導數 & partial derivative & 體膨脹係數 & volume expansivity \\
+二階偏導數 & second partial derivative & 等溫壓縮率 & isothermal compressibility \\
+混合偏導數 & mixed partial derivative & 傅立葉熱傳導定律 & Fourier's law \\
+調和函數 & harmonic function & 相對改變 & relative change \\
+全微分 & total differential & 切平面 & tangent plane \\
+線性近似 & linear approximation & 多變數連鎖律 & multivariable chain rule \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題}
+\addcontentsline{toc}{section}{習題}\markright{習題}
+% ------------------------------------------------------------
+
+\textbf{基礎題}
+\begin{enumerate}[label=\textbf{9.\arabic*}]
+  \item $f(x, y) = 3x^2 y - 2y^3 + 4$。求 $f_x$、$f_y$，以及它們在 $(1, 2)$ 的值。
+  \item 畫出 $f(x, y) = y - x^2$ 在 $c = -1, 0, 1$ 的等高線。沿哪個方向走，$f$ 保持不變？
+  \item 圓柱 $V = \pi r^2 h$。在 $r = 3\ \mathrm{cm}$、$h = 10\ \mathrm{cm}$ 時，求 $\frac{\partial V}{\partial r}$ 和 $\frac{\partial V}{\partial h}$，並解釋哪一個尺寸對體積較「敏感」。
+  \item 求 $f(x, y) = \ee^{2x}\sin(3y)$ 的四個二階偏導數，並驗證 $f_{xy} = f_{yx}$。
+  \item 用線性近似估計 $\sqrt{3.02^2 + 3.97^2}$，並與計算機結果比較。
+\end{enumerate}
+
+\textbf{進階題}
+\begin{enumerate}[label=\textbf{9.\arabic*}, resume]
+  \item $z = x^2 y$，$x = \cos t$，$y = \sin t$。用連鎖律求 $t = \frac{\pi}{4}$ 時的 $\frac{\dd z}{\dd t}$，再用直接代入驗證。
+  \item $f(x, y) = x^2 + xy + y^2$。在 $(1, 2)$ 求梯度、最大坡度，以及沿 $\hat{u} = \left(\frac{3}{5}, \frac{4}{5}\right)$ 方向的方向導數。
+  \item 找出並分類臨界點：(a) $f = x^2 + y^2 - 2x + 6y + 3$；(b) $g = xy - x - y$。
+  \item 證明 $f(x, y) = \ln(x^2 + y^2)$（$(x,y) \ne (0,0)$）滿足拉普拉斯方程 $f_{xx} + f_{yy} = 0$。
+\end{enumerate}
+
+\textbf{物理應用題}
+\begin{enumerate}[label=\textbf{9.\arabic*}, resume]
+  \item 物體的動能 $K = \frac{1}{2}mv^2$。量得 $m = 2.00 \pm 0.02\ \mathrm{kg}$，$v = 3.0 \pm 0.1\ \si{\metre\per\second}$。求 $K$ 及其最壞情況誤差。哪一個測量是主要誤差來源？
+  \item 2 mol 理想氣體在 $V = 0.050\ \mathrm{m}^3$、$T = 300\ \mathrm{K}$。若溫度升高 5 K、體積同時增加 $0.001\ \mathrm{m}^3$，用全微分估計壓力的改變，並和直接計算比較。
+  \item 氣象氣球以 $5\ \si{\metre\per\second}$ 上升。大氣溫度 $T(z, t) = 30 - 6.5z - 0.5t$（°C，$z$ 為高度，以 km 計；$t$ 以小時計）。氣球上的溫度計讀數每小時下降多少？
+  \item 金屬板溫度 $T(x, y) = 60 - x^2 - 2y^2$（°C，$x$、$y$ 以 cm 計）。在 $(2, 1)$，熱往哪個方向流得最快？溫度沿哪個方向不變？
+  \item 對理想氣體，用 $\beta = \frac{1}{T}$、$\kappa_T = \frac{1}{P}$ 和循環關係，求 $\left(\frac{\partial P}{\partial T}\right)_V$，並在 $0$ °C、2 atm 下算出數值。驗證它等於 $\frac{P}{T}$。
+\end{enumerate}
+
+\textbf{思考題}
+\begin{enumerate}[label=\textbf{9.\arabic*}, resume]
+  \item 為什麼兩條不同高度的等高線不能相交？在鞍點處，為什麼\textbf{同一}高度的等高線可以交叉？
+  \item 一位行山人士每一步都沿梯度方向走（最陡的上坡）。她走出的路徑是直線嗎？她一定會到達最高的山頂嗎？
+  \item 某同學寫：「單原子理想氣體 $U = \frac{3}{2}PV$，所以 $\frac{\partial U}{\partial P} = \frac{3}{2}V$。」另一位同學寫：「$U = \frac{3}{2}nRT$ 不含 $P$，所以 $\frac{\partial U}{\partial P} = 0$。」誰對？
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題詳解}
+\addcontentsline{toc}{section}{習題詳解}\markright{習題詳解}
+% ------------------------------------------------------------
+
+\begin{solbox}{9.1}{偏導數的計算}
+\textbf{題目：}$f(x, y) = 3x^2 y - 2y^3 + 4$。求 $f_x$、$f_y$，以及它們在 $(1, 2)$ 的值。
+\sollabel{思路}求 $f_x$ 時把 $y$ 當常數，求 $f_y$ 時把 $x$ 當常數（\S9.3）。
+\sollabel{步驟}$f_x = 6xy$；$f_y = 3x^2 - 6y^2$。在 $(1, 2)$：$f_x = 12$，$f_y = 3 - 24 = -21$。
+\sollabel{答案}$f_x(1,2) = 12$，$f_y(1,2) = -21$。
+\sollabel{檢查與意義}常數 4 在兩個偏導數中都消失；$-2y^3$ 對 $x$ 求導為零，因為它不含 $x$。
+\sollabel{常見錯誤}求 $f_x$ 時把 $-2y^3$ 也微分成 $-6y^2$。
+\end{solbox}
+
+\begin{solbox}{9.2}{拋物線等高線}
+\textbf{題目：}畫出 $f(x, y) = y - x^2$ 在 $c = -1, 0, 1$ 的等高線。沿哪個方向走，$f$ 保持不變？
+\sollabel{思路}等高線是 $f(x, y) = c$ 的解（\S9.2）。
+\sollabel{步驟}$y - x^2 = c$，即 $y = x^2 + c$：三條開口向上、互相上下平移的拋物線（頂點在 $(0, -1)$、$(0, 0)$、$(0, 1)$）。
+\sollabel{答案}沿著這些拋物線走，$f$ 不變。在點 $(x, y)$，這個方向的斜率是 $\frac{\dd y}{\dd x} = 2x$。
+\sollabel{檢查與意義}$\nabla f = (-2x, 1)$，和切線方向 $(1, 2x)$ 的點積 $= -2x + 2x = 0$，垂直 \ensuremath{\checkmark}（\S9.7）。
+\sollabel{常見錯誤}把等高線畫成直線；忘記 $c$ 要等距才能從疏密看出陡峭程度。
+\end{solbox}
+
+\begin{solbox}{9.3}{圓柱體積的靈敏度}
+\textbf{題目：}圓柱 $V = \pi r^2 h$。在 $r = 3\ \mathrm{cm}$、$h = 10\ \mathrm{cm}$ 時，求 $\frac{\partial V}{\partial r}$ 和 $\frac{\partial V}{\partial h}$，並解釋哪一個尺寸對體積較「敏感」。
+\sollabel{思路}分別對 $r$、$h$ 求偏導數。
+\sollabel{步驟}$\frac{\partial V}{\partial r} = 2\pi rh = 2\pi(3)(10) \approx 188.5\ \si{\centi\metre\squared}$；$\frac{\partial V}{\partial h} = \pi r^2 = 9\pi \approx 28.3\ \si{\centi\metre\squared}$。
+\sollabel{答案}半徑增加 1 mm，體積約增加 $18.8\ \mathrm{cm}^3$；高度增加 1 mm，約增加 $2.8\ \mathrm{cm}^3$。半徑敏感得多。
+\sollabel{檢查與意義}單位：$\mathrm{cm}^3$ 除以 cm ＝ $\mathrm{cm}^2$ \ensuremath{\checkmark}。相對靈敏度：半徑 2 倍、高度 1 倍（次方）。
+\sollabel{常見錯誤}把 $\frac{\partial V}{\partial r}$ 寫成 $2\pi r$（漏了 $h$）。
+\end{solbox}
+
+\begin{solbox}{9.4}{二階偏導數}
+\textbf{題目：}求 $f(x, y) = \ee^{2x}\sin(3y)$ 的四個二階偏導數，並驗證 $f_{xy} = f_{yx}$。
+\sollabel{思路}逐次求偏導數；$\ee^{2x}$ 和 $\sin 3y$ 對對方而言是常數。
+\sollabel{步驟}$f_x = 2\ee^{2x}\sin 3y$，$f_y = 3\ee^{2x}\cos 3y$。
+$f_{xx} = 4\ee^{2x}\sin 3y$；$f_{yy} = -9\ee^{2x}\sin 3y$；$f_{xy} = 6\ee^{2x}\cos 3y$；$f_{yx} = 6\ee^{2x}\cos 3y$。
+\sollabel{答案}$f_{xy} = f_{yx} = 6\ee^{2x}\cos 3y$ \ensuremath{\checkmark}。
+\sollabel{檢查與意義}$f_{xx} + f_{yy} = -5\ee^{2x}\sin 3y \ne 0$，所以它不是調和函數。
+\sollabel{常見錯誤}連鎖律漏了 2 或 3 的因子。
+\end{solbox}
+
+\begin{solbox}{9.5}{線性近似}
+\textbf{題目：}用線性近似估計 $\sqrt{3.02^2 + 3.97^2}$，並與計算機結果比較。
+\sollabel{思路}在附近一個好算的點 $(3, 4)$ 展開（\S9.5）。
+\sollabel{步驟}$f(3,4) = 5$；$f_x = \frac{x}{\sqrt{x^2+y^2}} = \frac{3}{5}$，$f_y = \frac{4}{5}$。$\Delta x = 0.02$，$\Delta y = -0.03$。
+$f \approx 5 + 0.6(0.02) + 0.8(-0.03) = 5 + 0.012 - 0.024$。
+\sollabel{答案}$\approx 4.988$；計算機得 $4.98812$。
+\sollabel{檢查與意義}誤差約 $10^{-4}$，是被忽略的二階項的大小。幾何意義：由原點到 $(x, y)$ 的距離，沿徑向（$\frac{3}{5}, \frac{4}{5}$）的改變才影響距離。
+\sollabel{常見錯誤}把 $\Delta y$ 的符號弄錯：$3.97$ 比 $4$ 小，$\Delta y = -0.03$。
+\end{solbox}
+
+\begin{solbox}{9.6}{連鎖律}
+\textbf{題目：}$z = x^2 y$，$x = \cos t$，$y = \sin t$。用連鎖律求 $t = \frac{\pi}{4}$ 時的 $\frac{\dd z}{\dd t}$，再用直接代入驗證。
+\sollabel{思路}兩條路徑：經 $x$ 和經 $y$（\S9.6）。
+\sollabel{步驟}$z_x = 2xy$，$z_y = x^2$，$\frac{\dd x}{\dd t} = -\sin t$，$\frac{\dd y}{\dd t} = \cos t$。在 $t = \frac{\pi}{4}$，$x = y = \frac{1}{\sqrt{2}}$：
+$\frac{\dd z}{\dd t} = 2\cdot\frac{1}{2}\cdot\left(-\frac{1}{\sqrt{2}}\right) + \frac{1}{2}\cdot\frac{1}{\sqrt{2}} = -\frac{1}{2\sqrt{2}}$。
+直接：$z = \cos^2 t\sin t$，$z' = -2\cos t\sin^2 t + \cos^3 t$，代入得同一結果。
+\sollabel{答案}$-\frac{1}{2\sqrt{2}} \approx -0.354$。
+\sollabel{檢查與意義}兩種方法一致；連鎖律的好處是不必先代入。
+\sollabel{常見錯誤}只算一條路徑。
+\end{solbox}
+
+\begin{solbox}{9.7}{梯度與方向導數}
+\textbf{題目：}$f(x, y) = x^2 + xy + y^2$。在 $(1, 2)$ 求梯度、最大坡度，以及沿 $\hat{u} = \left(\frac{3}{5}, \frac{4}{5}\right)$ 方向的方向導數。
+\sollabel{思路}$\nabla f = (f_x, f_y)$，$D_{\hat{u}}f = \nabla f\cdot\hat{u}$（\S9.7）。
+\sollabel{步驟}$\nabla f = (2x + y,\ x + 2y) = (4, 5)$；$|\nabla f| = \sqrt{41} \approx 6.40$。
+$D_{\hat{u}}f = 4 \times \frac{3}{5} + 5 \times \frac{4}{5} = \frac{32}{5} = 6.4$。
+\sollabel{答案}梯度 $(4, 5)$；最大坡度 $\approx 6.403$；方向導數 $6.40$。
+\sollabel{檢查與意義}$6.40 < 6.403$：$(3, 4)$ 和 $(4, 5)$ 方向很接近（夾角約 $2^\circ$），所以幾乎是最陡方向。
+\sollabel{常見錯誤}用非單位向量 $(3, 4)$ 直接點積，得到 32。
+\end{solbox}
+
+\begin{solbox}{9.8}{臨界點分類}
+\textbf{題目：}找出並分類臨界點：(a) $f = x^2 + y^2 - 2x + 6y + 3$；(b) $g = xy - x - y$。
+\sollabel{思路}解 $\nabla f = \vec{0}$，再用 $D$ 判別（\S9.8）。
+\sollabel{步驟}(a) $f_x = 2x - 2$，$f_y = 2y + 6$，臨界點 $(1, -3)$；$f_{xx} = f_{yy} = 2$，$f_{xy} = 0$，$D = 4 > 0$。
+(b) $g_x = y - 1$，$g_y = x - 1$，臨界點 $(1, 1)$；$g_{xx} = g_{yy} = 0$，$g_{xy} = 1$，$D = -1 < 0$。
+\sollabel{答案}(a) $(1, -3)$ 是極小，$f = -7$；(b) $(1, 1)$ 是鞍點，$g = -1$。
+\sollabel{檢查與意義}(a) 配方：$f = (x-1)^2 + (y+3)^2 - 7$，明顯最小值 $-7$ \ensuremath{\checkmark}。(b) 令 $X = x - 1$、$Y = y - 1$，$g = XY - 1$，是轉了 $45^\circ$ 的馬鞍。
+\sollabel{常見錯誤}(b) 看到 $g_{xx} = g_{yy} = 0$ 就說「無法判斷」——但 $D = -1 \ne 0$，可以判斷。
+\end{solbox}
+
+\begin{solbox}{9.9}{拉普拉斯方程}
+\textbf{題目：}證明 $f(x, y) = \ln(x^2 + y^2)$（$(x,y) \ne (0,0)$）滿足拉普拉斯方程 $f_{xx} + f_{yy} = 0$。
+\sollabel{思路}計算兩個二階偏導數並相加。
+\sollabel{步驟}$f_x = \frac{2x}{x^2+y^2}$；用商法則 $f_{xx} = \frac{2(x^2+y^2) - 2x \cdot 2x}{(x^2+y^2)^2} = \frac{2y^2 - 2x^2}{(x^2+y^2)^2}$。
+同理 $f_{yy} = \frac{2x^2 - 2y^2}{(x^2+y^2)^2}$。
+\sollabel{答案}$f_{xx} + f_{yy} = 0$ \ensuremath{\checkmark}。
+\sollabel{檢查與意義}$\ln(x^2+y^2) = 2\ln r$，是一條無限長帶電直線周圍的電位的形式（冊D）。
+\sollabel{常見錯誤}商法則分子次序顛倒，得到相反的符號。
+\end{solbox}
+
+\begin{solbox}{9.10}{動能的誤差}
+\textbf{題目：}物體的動能 $K = \frac{1}{2}mv^2$。量得 $m = 2.00 \pm 0.02\ \mathrm{kg}$，$v = 3.0 \pm 0.1\ \si{\metre\per\second}$。求 $K$ 及其最壞情況誤差。哪一個測量是主要誤差來源？
+\sollabel{思路}$K = \frac{1}{2}m^1 v^2$，用相對誤差規則（式 \eqref{eq:ch7-relative}）。
+\sollabel{步驟}$K = \frac{1}{2}(2.00)(3.0)^2 = 9.0\ \mathrm{J}$。$\frac{\Delta K}{K} = \frac{0.02}{2.00} + 2 \times \frac{0.1}{3.0} = 1\% + 6.7\% = 7.7\%$。
+\sollabel{答案}$K = 9.0 \pm 0.7\ \mathrm{J}$（最壞情況）；速度是主要誤差來源。
+\sollabel{檢查與意義}速度的相對誤差本來就較大（3.3\%），又被平方放大兩倍。改善實驗應先改善測速。
+\sollabel{常見錯誤}把速度的誤差只算一次（忘了次方 2）。
+\end{solbox}
+
+\begin{solbox}{9.11}{氣體壓力的改變}
+\textbf{題目：}2 mol 理想氣體在 $V = 0.050\ \mathrm{m}^3$、$T = 300\ \mathrm{K}$。若溫度升高 5 K、體積同時增加 $0.001\ \mathrm{m}^3$，用全微分估計壓力的改變，並和直接計算比較。
+\sollabel{思路}$\Delta P \approx \left(\frac{\partial P}{\partial T}\right)_V\Delta T + \left(\frac{\partial P}{\partial V}\right)_T\Delta V$。
+\sollabel{步驟}$P = \frac{2 \times 8.314 \times 300}{0.050} \approx 99.8\ \mathrm{kPa}$。
+$\frac{nR}{V} \approx 332.6\ \si{\pascal\per\kelvin}$，$\frac{nRT}{V^2} \approx 2.00 \times 10^{6}\ \si{\pascal\per\metre\cubed}$。
+$\Delta P \approx 332.6 \times 5 - 2.00 \times 10^{6} \times 0.001 \approx 1663 - 1995$。
+\sollabel{答案}約 $-330\ \mathrm{Pa}$（壓力略為下降）。直接計算得 $-326\ \mathrm{Pa}$。
+\sollabel{檢查與意義}體積增加 2\% 的效果（$-2\%$）略大於溫度增加 1.7\% 的效果（$+1.7\%$），淨結果約 $-0.3\%$ \ensuremath{\checkmark}。
+\sollabel{常見錯誤}忘記 $\left(\frac{\partial P}{\partial V}\right)_T$ 是負的。
+\end{solbox}
+
+\begin{solbox}{9.12}{上升的氣象氣球}
+\textbf{題目：}氣象氣球以 $5\ \si{\metre\per\second}$ 上升。大氣溫度 $T(z, t) = 30 - 6.5z - 0.5t$（°C，$z$ 為高度，以 km 計；$t$ 以小時計）。氣球上的溫度計讀數每小時下降多少？
+\sollabel{思路}隨流導數：$\frac{\dd T}{\dd t} = \frac{\partial T}{\partial t} + \frac{\partial T}{\partial z}\frac{\dd z}{\dd t}$（式 \eqref{eq:ch7-material}）。
+\sollabel{步驟}上升速度 $5\ \si{\metre\per\second} = 18\ \si{\kilo\metre\per\hour}$。$\frac{\partial T}{\partial t} = -0.5$，$\frac{\partial T}{\partial z} = -6.5$。
+$\frac{\dd T}{\dd t} = -0.5 + (-6.5)(18) = -0.5 - 117$。
+\sollabel{答案}每小時約下降 118 °C（即每分鐘約 2 °C）。
+\sollabel{檢查與意義}幾乎全部來自「上升進入較冷的高空」，大氣本身的變化可以忽略。6.5 °C 每公里是標準大氣的平均遞減率。
+\sollabel{常見錯誤}忘記換算速度的單位（$\si{\metre\per\second}$ \ensuremath{\rightarrow} $\si{\kilo\metre\per\hour}$），或只算 $\frac{\partial T}{\partial t}$。
+\end{solbox}
+
+\begin{solbox}{9.13}{熱流方向}
+\textbf{題目：}金屬板溫度 $T(x, y) = 60 - x^2 - 2y^2$（°C，$x$、$y$ 以 cm 計）。在 $(2, 1)$，熱往哪個方向流得最快？溫度沿哪個方向不變？
+\sollabel{思路}熱沿 $-\nabla T$ 流；等溫方向垂直於 $\nabla T$（\S9.7）。
+\sollabel{步驟}$\nabla T = (-2x, -4y) = (-4, -4)$。$-\nabla T = (4, 4)$，單位向量 $\frac{(1, 1)}{\sqrt{2}}$。$|\nabla T| = 4\sqrt{2} \approx 5.66$。
+\sollabel{答案}熱向東北流，溫度每公分下降約 5.7 °C；沿 $\frac{(1, -1)}{\sqrt{2}}$（東南或西北）方向溫度不變。
+\sollabel{檢查與意義}$(1, -1)\cdot(-4, -4) = 0$，垂直 \ensuremath{\checkmark}。熱流離開中心的高溫區，合理。
+\sollabel{常見錯誤}以為熱沿 $+\nabla T$ 流（那是溫度\textbf{上升}最快的方向）。
+\end{solbox}
+
+\begin{solbox}{9.14}{理想氣體的循環關係}
+\textbf{題目：}對理想氣體，用 $\beta = \frac{1}{T}$、$\kappa_T = \frac{1}{P}$ 和循環關係，求 $\left(\frac{\partial P}{\partial T}\right)_V$，並在 $0$ °C、2 atm 下算出數值。驗證它等於 $\frac{P}{T}$。
+\sollabel{思路}由循環關係 $\left(\frac{\partial P}{\partial T}\right)_V = \frac{\beta}{\kappa_T}$（\S9.9 例題）。
+\sollabel{步驟}$\frac{\beta}{\kappa_T} = \frac{1}{T} \div \frac{1}{P} = \frac{1}{T}\cdot P = \frac{P}{T}$。
+數值：$P = 2 \times 101\,325 = 202\,650\ \mathrm{Pa}$，$T = 273.15\ \mathrm{K}$：$\frac{P}{T} \approx 742\ \si{\pascal\per\kelvin}$。
+\sollabel{答案}約 $742\ \si{\pascal\per\kelvin}$，等於 $\frac{nR}{V} = \frac{P}{T}$ \ensuremath{\checkmark}。
+\sollabel{檢查與意義}和水的 $4.5 \times 10^{5}\ \si{\pascal\per\kelvin}$ 比較，氣體小了約 600 倍：氣體容易壓縮，所以加熱時壓力升得慢得多。
+\sollabel{常見錯誤}把循環關係的 $-1$ 當作 $+1$，得到負的答案。
+\end{solbox}
+
+\begin{solbox}{9.15}{等高線為什麼不相交}
+\textbf{題目：}為什麼兩條不同高度的等高線不能相交？在鞍點處，為什麼\textbf{同一}高度的等高線可以交叉？
+\sollabel{思路}函數在每一點只有一個值；交叉處梯度的情況。
+\sollabel{步驟}不同高度的等高線若相交，交點會同時有兩個高度，不可能。同一高度的等高線交叉時，交點處有兩個不同的「沿等高線方向」，梯度必須同時垂直於兩者——只有零向量能做到，所以交叉只能發生在臨界點（例如鞍點）。
+\sollabel{答案}不同高度的等高線不能相交，因為函數在每一點只有一個值；同一高度的等高線只能在梯度為零的點（臨界點，例如鞍點）交叉，因為只有零向量能同時垂直於兩個不同的方向。
+\sollabel{檢查與意義}$x^2 - y^2 = 0$ 的等高線是 $y = \pm x$，在原點（鞍點）交叉 \ensuremath{\checkmark}。
+\sollabel{常見錯誤}以為地圖上等高線「重疊」（懸崖）是相交——那是垂直峭壁，函數在那裡不平滑。\textbf{類比}：一條路上的每一點只有一個門牌號碼，兩個號碼不會落在同一點。
+\end{solbox}
+
+\begin{solbox}{9.16}{沿梯度走}
+\textbf{題目：}一位行山人士每一步都沿梯度方向走（最陡的上坡）。她走出的路徑是直線嗎？她一定會到達最高的山頂嗎？
+\sollabel{思路}梯度是\textbf{局部}最陡的方向，會隨位置改變。
+\sollabel{步驟}在模型山丘上，$\nabla h = (-100x, -200y)$ 不指向山頂（除非在軸上），所以路徑會彎曲：先較快地減少 $|y|$（南北較陡），最後沿 $x$ 軸進入山頂。
+若地形有幾個山峰，她會到達「由出發點往上爬所屬的那一座」，不一定是最高的。
+\sollabel{答案}一般不是直線；只保證到達一個局部極大（或卡在鞍點附近），不一定是最高峰。
+\sollabel{檢查與意義}這正是機器學習的「梯度法」會卡在局部最佳解的原因。
+\sollabel{常見錯誤}以為最陡的路一定是最短的路。\textbf{類比}：在霧中爬山，只看腳下哪邊最斜，最後可能登上一個小山丘，而看不到旁邊更高的主峰。
+\end{solbox}
+
+\begin{solbox}{9.17}{誰對？}
+\textbf{題目：}某同學寫：「單原子理想氣體 $U = \frac{3}{2}PV$，所以 $\frac{\partial U}{\partial P} = \frac{3}{2}V$。」另一位同學寫：「$U = \frac{3}{2}nRT$ 不含 $P$，所以 $\frac{\partial U}{\partial P} = 0$。」誰對？
+\sollabel{思路}偏導數必須說明保持什麼不變（\S9.9）。
+\sollabel{步驟}第一位同學把 $U$ 看作 $U(P, V)$，算的是 $\left(\frac{\partial U}{\partial P}\right)_V = \frac{3}{2}V$；第二位把 $U$ 看作 $U(P, T)$，算的是 $\left(\frac{\partial U}{\partial P}\right)_T = 0$。
+\sollabel{答案}兩人都對，但問的是不同的問題；不寫下標的 $\frac{\partial U}{\partial P}$ 沒有明確意義。
+\sollabel{檢查與意義}物理上：體積固定下增加壓力要加熱，內能增加；溫度固定下增加壓力（等溫壓縮），理想氣體內能不變。
+\sollabel{常見錯誤}以為其中一人算錯。\textbf{類比}：「加薪 10 元，收入變多少？」保持工時不變與保持月薪不變，答案不同，兩個答案都「對」。
+\end{solbox}
+
+% ------------------------------------------------------------
+\section*{下一章預告}
+\addcontentsline{toc}{section}{下一章預告}\markright{下一章預告}
+% ------------------------------------------------------------
+
+\begin{bridge}[下一章]
+  本章學會了對多變數函數\textbf{微分}。自然的下一步是\textbf{積分}：一塊密度不均勻的金屬板有多重？一個球體的轉動慣量是多少？
+  第 7、8 章的「切碎再加起來」要推廣到二維和三維——這就是\textbf{二重積分}和\textbf{三重積分}。
+  本章 \S9.6 看到，換成極座標後 $x^2 + y^2$ 變成簡單的 $r^2$；\textbf{第 10 章「多重積分與座標系」}會說明，
+  在積分時換座標要付出什麼「代價」（面積元 $r\,\dd r\,\dd\theta$），並用它算出著名的高斯積分 $\int_{-\infty}^{\infty}\ee^{-x^2}\,\dd x = \sqrt{\pi}$——兌現第 8 章留下的承諾。
+\end{bridge}

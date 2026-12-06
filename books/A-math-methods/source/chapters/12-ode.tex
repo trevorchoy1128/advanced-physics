@@ -1,0 +1,2976 @@
+% ============================================================
+%  第十章  常微分方程
+% ============================================================
+\chapter{常微分方程}
+\label{ch:ode}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說明什麼是\textbf{微分方程}，以及為什麼幾乎所有物理定律（由牛頓第二定律開始）都寫成微分方程；
+  \item 判斷一條微分方程的\textbf{階}、是否\textbf{線性}、是否\textbf{齊次}，並明白為什麼需要\textbf{初始條件}；
+  \item 用\textbf{分離變數法}解一階方程，處理放射性衰變、牛頓冷卻定律、RC 電路和終端速度；
+  \item 畫出和讀懂\textbf{方向場}，在不解方程的情況下看出解的樣子，找出平衡點並判斷它是否穩定；
+  \item 用\textbf{特徵方程}（配合第 11 章的複數）解二階常係數線性方程，得到簡諧振動；
+  \item 分辨\textbf{欠阻尼、臨界阻尼、過阻尼}三種情況，並知道汽車避震器為什麼要接近臨界阻尼；
+  \item 解受迫振動，畫出\textbf{共振曲線}，並正確說明塔科馬海峽大橋倒塌的真正原因；
+  \item 用\textbf{疊加原理}把複雜的問題拆成簡單的問題；
+  \item 用\textbf{歐拉法}在電腦上一步一步「走」出一條微分方程的數值解。
+\end{enumerate}
+本章會用到前面幾乎所有的工具：導數（第 5 章）、泰勒近似（第 6 章）、積分（第 8 章）和複數（第 11 章）。
+它是全書的一個轉捩點——從這一章開始，數學工具不再只是「計算技巧」，而是直接變成\textbf{描述大自然如何隨時間演變的語言}。
+
+\medskip
+\textbf{本章的故事線：}本章想回答一個問題——
+\textbf{「如果我們只知道一個東西『怎樣變化』，能不能推算出它『將來會怎樣』？」}
+物理定律通常只告訴我們變化率（例如力決定加速度），所以物理定律天生就是微分方程（\S\ref{sec:ch10-what}）。
+最簡單的一類方程可以把變數「分開」再積分（\S\ref{sec:ch10-separable}）；
+解不出來的方程，也可以用方向場「看」出解的樣子（\S\ref{sec:ch10-field}）。
+彈簧和單擺帶來二階方程，特徵方程和複數把它們變成簡諧振動（\S\ref{sec:ch10-second}）；
+加上摩擦就是阻尼振動（\S\ref{sec:ch10-damped}）；
+再加上外力推動，就出現了共振（\S\ref{sec:ch10-forced}）；
+最後，當方程怎樣都解不出來時，我們讓電腦一步一步把答案「走」出來（\S\ref{sec:ch10-euler}）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=1.15cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=5.4cm, align=center,
+              font=\small, minimum height=1.05cm},
+  q/.style={font=\scriptsize, text=qmred, align=left, right, xshift=2mm, text width=6.8cm},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S12.1 什麼是微分方程\\\textbf{$F = m\ddot{x}$：定律只給變化率}};
+  \node[sec, below=of s1] (s2) {\S12.2 分離變數法\\\textbf{衰變、冷卻、RC 電路、終端速度}};
+  \node[sec, below=of s2] (s3) {\S12.3 方向場與平衡\\\textbf{不解方程也看得見解}};
+  \node[sec, below=of s3] (s4) {\S12.4 二階線性方程\\\textbf{特徵方程、疊加、簡諧振動}};
+  \node[sec, below=of s4] (s5) {\S12.5 阻尼振動\\\textbf{欠阻尼、臨界、過阻尼}};
+  \node[sec, below=of s5] (s6) {\S12.6 受迫振動與共振\\\textbf{共振曲線、塔科馬大橋}};
+  \node[sec, below=of s6, draw=qmred, fill=qmred!6] (s7) {\S12.7 數值解：歐拉法\\\textbf{讓電腦一步一步走}};
+  \draw (s1) -- node[q] {怎樣由「變化率」反推出函數本身？最簡單的情況怎樣解？} (s2);
+  \draw (s2) -- node[q] {變數分不開、積分算不出時，還能知道解大概的樣子嗎？} (s3);
+  \draw (s3) -- node[q] {彈簧的方程含二階導數，不能直接分離變數——怎麼辦？} (s4);
+  \draw (s4) -- node[q] {真實的彈簧會慢慢停下來：摩擦怎樣改變解？} (s5);
+  \draw (s5) -- node[q] {如果不斷從外面推它（盪鞦韆），會發生什麼？} (s6);
+  \draw (s6) -- node[q] {大部分真實的方程根本沒有公式解——那怎麼辦？} (s7);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭旁的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:ch10-map}
+\end{figure}
+% ------------------------------------------------------------
+\clearpage
+\section{什麼是微分方程？}
+\label{sec:ch10-what}
+% ------------------------------------------------------------
+
+\begin{bridge}[動機]
+  前面十一章，我們學會了描述函數（第 2 章）、求它的變化率（第 4、5 章）、把變化率累加回來（第 7、8 章）。
+  但物理學最常遇到的情況剛好\textbf{反過來}：大自然告訴我們的，往往不是「位置是多少」，
+  而是「位置\textbf{怎樣變}」。這一節回答：\textbf{一條只講「變化率」的定律，怎樣變成一條可以求解的方程？
+  它的「答案」又是什麼樣的東西？}
+\end{bridge}
+
+\subsection{問題：天文台怎樣「預測」明天？}
+
+香港天文台每天發布未來九天的天氣預報。它不是靠翻看「去年今日」，而是靠一套描述空氣怎樣流動、
+溫度怎樣改變的方程：知道\textbf{現在}的氣壓、溫度、風速，再加上「這些量每一刻\textbf{怎樣變化}」的規則，
+就能一步一步推算\textbf{將來}。
+
+同樣，太空總署計算火箭的軌道、工程師計算大橋在颱風中會晃多少、醫生估計藥物在血液中多久會被代謝掉，
+用的都是同一種數學：\textbf{已知變化的規則，求變化的結果}。這種數學叫做\textbf{微分方程}。
+
+\subsection{物理定律只說「變化率」}
+
+最重要的例子是牛頓第二定律。一個質量為 $m$ 的物體受到力 $F$，它的加速度 $a$ 滿足 $F = ma$。
+第 5 章說過，加速度是速度的變化率，速度是位置的變化率：
+\[
+  v = \frac{\dd x}{\dd t}, \qquad a = \frac{\dd v}{\dd t} = \frac{\dd^2 x}{\dd t^2}.
+\]
+所以牛頓第二定律其實是
+\begin{equation}
+  m\,\frac{\dd^2 x}{\dd t^2} = F
+  \label{eq:ch10-newton}
+\end{equation}
+
+\begin{symlist}
+  m & 物體的\kw{質量}{mass}，單位 kg。它量度物體有多「難推動」。 \\
+  x(t) & 物體在時間 $t$ 的位置（沿一條直線量度），單位 m。這是我們\textbf{要求的未知函數}。 \\
+  \frac{\dd^2 x}{\dd t^2} & 位置對時間的二階導數，也就是\kw{加速度}{acceleration}，單位 $\si{\metre\per\second\squared}$（第 5 章）。 \\
+  F & 物體受到的總\kw{力}{force}，單位牛頓（N），$1\ \mathrm{N} = 1\ \si{\kilogram\metre\per\second\squared}$（\S\ref{sec:SI}）。它可以隨位置 $x$、速度或時間改變。
+\end{symlist}
+
+式 \eqref{eq:ch10-newton} 最特別的地方是：\textbf{未知的東西不是一個數，而是一個函數 $x(t)$}；
+而且方程裡出現的是這個函數的\textbf{導數}。如果力 $F$ 本身又和 $x$ 有關（例如彈簧的力），
+那麼方程就把「$x$ 的變化率」和「$x$ 本身」綁在一起。
+
+\begin{mathnote}[牛頓的點記法]
+  物理學常用「點」表示對\textbf{時間}的導數：
+  \[
+    \dot{x} = \frac{\dd x}{\dd t}, \qquad \ddot{x} = \frac{\dd^2 x}{\dd t^2}.
+  \]
+  $\dot{x}$ 讀作「$x$ 點」，$\ddot{x}$ 讀作「$x$ 雙點」。這是牛頓自己用的記法。
+  注意：點\textbf{只}用於對時間的導數；對位置 $x$ 的導數仍然寫成 $\frac{\dd y}{\dd x}$ 或 $y'$。
+  本章兩種寫法都會用：$y' = \frac{\dd y}{\dd x}$ 或 $\frac{\dd y}{\dd t}$，視乎自變數是什麼。
+\end{mathnote}
+
+\subsection{代數方程與微分方程的分別}
+
+我們在中學解過\kw{代數方程}{algebraic equation}，例如 $x^2 - 5x + 6 = 0$，答案是\textbf{數}：$x = 2$ 或 $x = 3$。
+微分方程不同：
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+ & 代數方程 & 微分方程 \\
+\midrule
+例子 & $x^2 - 5x + 6 = 0$ & $\frac{\dd y}{\dd t} = -2y$ \\
+未知的是 & 一個（或幾個）\textbf{數} & 一個\textbf{函數} $y(t)$ \\
+答案 & $x = 2$ 或 $x = 3$ & $y(t) = C\,\ee^{-2t}$（$C$ 是任意常數） \\
+怎樣檢查答案 & 代回去，看等號是否成立 & 代回去，看等號是否\textbf{對所有 $t$} 都成立 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{definition}[微分方程]
+  含有未知函數及其導數的方程，稱為\kw{微分方程}{differential equation}。
+  如果未知函數只有\textbf{一個自變數}（例如只依賴時間 $t$），稱為\kw{常微分方程}{ordinary differential equation}，
+  簡稱 ODE；如果未知函數依賴\textbf{多個}自變數（例如同時依賴位置和時間），方程裡就會出現第 9 章的偏導數，
+  稱為\kw{偏微分方程}{partial differential equation}，簡稱 PDE（第 18 章）。
+  本章只討論常微分方程。
+\end{definition}
+
+\conceptcard{微分方程}{differential equation}
+{一條把「未知函數」和「它的導數（變化率）」連在一起的方程。解它，就是找出一個函數，使方程在每一刻都成立。}
+{放射性原子的數目 $N(t)$ 滿足 $\frac{\dd N}{\dd t} = -\lambda N$（每秒衰變的數目和現有的數目成正比）；
+ 彈簧上的物體滿足 $m\ddot{x} = -kx$。前者的解是指數衰減，後者的解是正弦振動。}
+{天氣預報、火箭軌道、藥物在體內的濃度、傳染病的擴散模型、股票期權定價、電路設計、人口預測……
+ 凡是「根據現在推算將來」的問題，背後幾乎都有微分方程。}
+{微分方程像一份\textbf{導航指示}：「每一刻都朝着這個方向、用這個速度走」。
+ 它不直接告訴你目的地，但只要知道出發點，一步一步照着走，就能到達唯一確定的終點。}
+
+\subsection{微分方程的分類：階、線性、齊次}
+
+為了知道該用哪一種方法解，我們先把微分方程分類。
+
+\begin{definition}[階]
+  方程中出現的\textbf{最高}階導數的階數，稱為微分方程的\kw{階}{order}。
+\end{definition}
+
+例如 $\frac{\dd N}{\dd t} = -\lambda N$ 只有一階導數，是\textbf{一階}方程；
+$m\ddot{x} = -kx$ 有二階導數，是\textbf{二階}方程。牛頓第二定律一般是二階方程，因為加速度是位置的二階導數。
+
+\begin{definition}[線性]
+  如果未知函數 $y$ 和它的各階導數在方程中都只以\textbf{一次方}出現，而且彼此\textbf{不相乘}，
+  也不出現在 $\sin y$、$\ee^{y}$ 這類函數裡面，這條方程就是\kw{線性}{linear}的。一般的二階線性方程可以寫成
+  \begin{equation}
+    a(t)\,\ddot{y} + b(t)\,\dot{y} + c(t)\,y = f(t)
+    \label{eq:ch10-linear-general}
+  \end{equation}
+  若右邊 $f(t) = 0$，稱為\kw{齊次}{homogeneous}方程；否則稱為\kw{非齊次}{inhomogeneous}方程。
+\end{definition}
+
+\begin{symlist}
+  y(t) & 未知函數。 \\
+  a(t),\ b(t),\ c(t) & \textbf{係數}：可以是常數，也可以只依賴自變數 $t$，但\textbf{不可以}依賴 $y$。如果它們都是常數，就稱為\kw{常係數}{constant coefficients}方程（\S\ref{sec:ch10-second}）。 \\
+  f(t) & 不含 $y$ 的一項，物理上通常代表\textbf{外加的推動}（外力、電池、熱源），稱為\kw{驅動項}{driving term}或「源項」。 \\
+  \text{齊次} & 「每一項都含有 $y$ 或它的導數」。$y = 0$ 永遠是齊次方程的一個解（對應「什麼都沒發生」）。
+\end{symlist}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}l c c c >{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+方程 & 階 & 線性？ & 齊次？ & 物理情境 \\
+\midrule
+$\frac{\dd N}{\dd t} = -\lambda N$ & 1 & 是 & 是 & 放射性衰變（\S\ref{sec:ch10-separable}） \\
+$\frac{\dd T}{\dd t} = -k\,(T - T_{\text{環}})$ & 1 & 是 & 否 & 牛頓冷卻定律 \\
+$m\frac{\dd v}{\dd t} = mg - c\,v^2$ & 1 & \textbf{否}（有 $v^2$） & — & 跳傘者的空氣阻力 \\
+$m\ddot{x} + kx = 0$ & 2 & 是 & 是 & 彈簧振動（\S\ref{sec:ch10-second}） \\
+$m\ddot{x} + b\dot{x} + kx = F_0\cos\omega t$ & 2 & 是 & 否 & 受迫阻尼振動（\S\ref{sec:ch10-forced}） \\
+$\ddot{\theta} = -\frac{g}{\ell}\sin\theta$ & 2 & \textbf{否}（有 $\sin\theta$） & — & 大角度單擺 \\
+\bottomrule
+\end{tabular}
+\caption{幾條常見微分方程的分類。「否」的方程稱為\kw{非線性}{nonlinear}方程，一般很難求出公式解；
+「齊次」只對線性方程有意義，所以非線性方程那一欄寫「—」。}
+\label{tab:ch10-classify}
+\end{table}
+
+\begin{think}[常見誤解：「線性」是指解是一條直線。]
+  不是。「線性」是指方程對未知函數 $y$ 是「一次」的，和解的圖像是否直線無關。
+  $m\ddot{x} + kx = 0$ 是線性方程，它的解卻是彎彎曲曲的正弦波。
+  「線性」這個名字來自下面這個性質：如果 $y_1$ 和 $y_2$ 是齊次線性方程的解，那麼 $y_1 + y_2$ 和 $3y_1$
+  也是解——解可以像向量一樣相加和伸縮（這就是\S\ref{sec:ch10-second} 的\textbf{疊加原理}，第 14 章的線性代數會把這種結構推廣）。
+\end{think}
+
+\subsection{「解」是什麼？怎樣驗證？}
+
+\begin{definition}[解]
+  如果把一個函數 $y(t)$ 代入微分方程後，等號在我們關心的整個時間範圍內\textbf{對每一個 $t$ 都成立}，
+  這個函數就是微分方程的一個\kw{解}{solution}。
+\end{definition}
+
+驗證一個解很容易：只要求導數、代進去、看兩邊是否相等。這一點很重要——\textbf{不論解是怎樣找來的}
+（公式、猜測、查表、朋友告訴你），只要代回去成立，它就是解。
+
+\begin{example}[驗證一個解]
+  驗證 $x(t) = 3\cos(2t)$ 是 $\ddot{x} = -4x$ 的解。$x(t) = 3\cos(2t) + 1$ 也是解嗎？
+\end{example}
+\begin{solution}
+  用連鎖律（第 5 章）求導數：
+  \[
+    \dot{x} = 3 \times \bigl(-\sin(2t)\bigr) \times 2 = -6\sin(2t), \qquad
+    \ddot{x} = -6 \times \cos(2t) \times 2 = -12\cos(2t).
+  \]
+  而 $-4x = -4 \times 3\cos(2t) = -12\cos(2t)$。兩邊相等，而且對所有 $t$ 都成立，所以是解。
+
+  第二個函數：$\ddot{x}$ 仍然是 $-12\cos(2t)$（常數 1 的導數是 0），但 $-4x = -12\cos(2t) - 4$。
+  兩邊差了 4，所以\textbf{不是}解。加一個常數看似無害，卻破壞了方程。
+\end{solution}
+
+\subsection{通解、任意常數與初始條件}
+
+最簡單的微分方程是右邊不含未知函數的：例如自由落體的速度滿足
+\begin{equation}
+  \frac{\dd v}{\dd t} = g
+  \label{eq:ch10-freefall}
+\end{equation}
+
+\begin{symlist}
+  v(t) & 物體向下的速度，單位 $\si{\metre\per\second}$。 \\
+  g & 重力加速度，常數，約 $9.8\ \si{\metre\per\second\squared}$（實驗量）。這裡忽略空氣阻力。
+\end{symlist}
+
+這其實只是一個積分問題（第 7、8 章）：兩邊對 $t$ 積分，得到 $v(t) = gt + C$。
+\textbf{積分常數 $C$ 可以是任何數}——每一個 $C$ 都給出一個解。所以微分方程通常有\textbf{無限多個解}，
+合起來稱為\kw{通解}{general solution}。
+
+要從無限多個解中挑出\textbf{我們這個物體}的那一個，需要額外的資料：物體在某一刻的狀態，
+稱為\kw{初始條件}{initial condition}。例如「$t = 0$ 時由靜止放手」就是 $v(0) = 0$，代入得 $C = 0$，
+於是 $v(t) = gt$。這個由初始條件選出來的解，稱為\kw{特解}{particular solution}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11cm, height=7cm,
+    xlabel={時間 $t$}, ylabel={$y$},
+    xmin=0, xmax=3.2, ymin=-2.2, ymax=2.6,
+    axis lines=left,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \foreach \c in {-2,-1.5,-1,-0.5,0.5,1,1.5,2.5} {
+    \addplot[qmgray!60, domain=0:3.2, samples=60] {\c*exp(-x)};
+  }
+  \addplot[qmgray!60, domain=0:3.2, samples=2] {0};
+  \addplot[qmblue, very thick, domain=0:3.2, samples=60] {2*exp(-x)};
+  \addplot[only marks, mark=*, mark size=2.2pt, qmorange] coordinates {(0,2)};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.9,2.3) {① 初始條件 $y(0) = 2$};
+  \draw[->, thin] (axis cs:0.88,2.28) -- (axis cs:0.05,2.02);
+  \node[font=\small, anchor=west, text=qmblue, fill=white, inner sep=1pt] at (axis cs:1.0,1.35) {② 特解 $y = 2\ee^{-t}$};
+  \node[font=\small, anchor=west, text=qmgray!80!black, fill=white, inner sep=1pt] at (axis cs:1.75,-1.35) {③ 通解中的其他成員 $y = C\ee^{-t}$};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:2.3,0.55) {④ $C = 0$};
+\end{axis}
+\end{tikzpicture}
+\caption{方程 $\frac{\dd y}{\dd t} = -y$ 的通解是一整「族」曲線 $y = C\,\ee^{-t}$（灰色），每一個 $C$ 一條。
+① 規定 $t = 0$ 時 $y = 2$，等於在圖上點一個點；② 只有一條曲線通過這個點，它就是特解（藍色）；
+③ 其他曲線也滿足同一條方程，只是起點不同；④ $C = 0$ 給出 $y = 0$，一條平躺的直線，也是解。
+注意：這些曲線\textbf{互不相交}——如果兩條相交，從交點出發就有兩個不同的將來，這在物理上不會發生。}
+\label{fig:ch10-family}
+\end{figure}
+
+\begin{keyidea}[任意常數的數目＝方程的階]
+  一般來說，\textbf{$n$ 階}微分方程的通解含有 \textbf{$n$ 個}任意常數，所以需要 \textbf{$n$ 個}初始條件才能確定一個特解。
+  \begin{itemize}
+    \item 一階方程（例如衰變）：只需要知道開始時的數量 $N(0)$。
+    \item 二階方程（例如牛頓第二定律）：需要知道開始時的\textbf{位置} $x(0)$ \textbf{和速度} $\dot{x}(0)$。
+  \end{itemize}
+  直覺：每積分一次，就多一個積分常數；二階方程要「積分兩次」才回到 $x$，所以有兩個常數。
+\end{keyidea}
+
+\begin{example}[從高處放下一個球]
+  在 45 m 高的大廈頂由靜止放下一個球（忽略空氣阻力）。多久到達地面？著地時速度多少？
+\end{example}
+\begin{solution}
+  取向下為正，$x$ 是下落的距離。牛頓第二定律（重力 $F = mg$）給出 $m\ddot{x} = mg$，即 $\ddot{x} = g$。
+  這是二階方程，需要兩個初始條件：$x(0) = 0$（由頂部開始量），$\dot{x}(0) = 0$（由靜止放下）。
+
+  \textbf{第一次積分：}$\dot{x} = gt + C_1$。代入 $\dot{x}(0) = 0$，得 $C_1 = 0$。
+
+  \textbf{第二次積分：}$x = \frac{1}{2}gt^2 + C_2$。代入 $x(0) = 0$，得 $C_2 = 0$。
+
+  所以 $x(t) = \frac{1}{2}gt^2$。著地時 $x = 45\ \mathrm{m}$：
+  \[
+    t = \sqrt{\frac{2 \times 45\ \mathrm{m}}{9.8\ \si{\metre\per\second\squared}}} \approx 3.0\ \mathrm{s},
+    \qquad
+    v = gt \approx 9.8 \times 3.03\ \si{\metre\per\second} \approx 30\ \si{\metre\per\second}.
+  \]
+  約每小時 107 公里——所以高空擲物非常危險。兩個積分常數恰好需要兩個初始條件，一個不多，一個不少。
+\end{solution}
+
+\conceptcard{初始條件}{initial condition}
+{在某一刻（通常是 $t = 0$）指定未知函數（和它的導數）的值，用來從通解的無限多個解中選出唯一的一個。}
+{單擺由 $10^\circ$ 靜止放手：$\theta(0) = 10^\circ$，$\dot{\theta}(0) = 0$。電容開始時充滿 $9\ \mathrm{V}$：$V(0) = 9\ \mathrm{V}$。}
+{發射火箭時，軌道計算需要準確的起飛位置和速度；天氣預報每天要用氣象站、衛星、探空氣球量得的\textbf{現時}數據作初始條件。
+ 初始數據越準，預報越準。}
+{微分方程是\textbf{遊戲規則}，初始條件是\textbf{開局}。同一套象棋規則，不同開局下出來的棋局完全不同；
+ 但只要規則和開局都確定，（在完全確定的遊戲裡）結局就確定了。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}「微分方程＋初始條件＝唯一的將來」是古典物理的核心信念，稱為\kw{決定論}{determinism}。
+十九世紀初，拉普拉斯想像：一個知道宇宙中所有粒子現時位置和速度的「智者」，可以算出整個未來。
+圖 \ref{fig:ch10-family} 中解曲線互不相交，就是這種信念的數學表現。
+
+\medskip
+\textbf{接近這個理想的例子：}行星運動。天文學家可以提前幾百年準確預測日食和月食的時間。
+
+\textbf{違反（或挑戰）這個理想的例子：}（1）\textbf{混沌}：天氣、三個以上天體的運動等系統，
+初始條件稍微不同，結果就會相差極遠，實際上無法長期預測——天文台只發九天預報，原因就在這裡。
+（2）\textbf{量子力學}（冊E）：微觀粒子的測量結果本質上是隨機的，雖然描述它的薛丁格方程本身仍然是確定的微分方程。
+
+\textbf{科技應用：}飛行模擬器、汽車碰撞模擬、電路模擬軟體、藥物動力學，全部是「給定初始條件，數值求解微分方程」。
+\end{physmeaning}
+
+\begin{simplebox}
+  普通方程問「哪個\textbf{數}滿足條件？」；微分方程問「哪個\textbf{函數}的變化方式滿足條件？」。
+  物理定律只告訴你「每一刻怎樣變」，所以它是微分方程。再告訴你「一開始在哪裡」，就能算出整個故事。
+\end{simplebox}
+
+\begin{think}[常見誤解：「微分方程的答案是一個數字。」]
+  不是。答案是一整個\textbf{函數}——它描述了整段時間裡發生的事。
+  當題目問「3 秒後在哪裡」時，我們是先解出函數 $x(t)$，再把 $t = 3\ \mathrm{s}$ 代進去。
+\end{think}
+
+\begin{think}[常見誤解：「只要知道開始的位置，就能算出物體將來的運動。」]
+  對二階方程（例如牛頓第二定律）來說不夠。同樣在地面的兩個球，一個靜止、一個以 $20\ \si{\metre\per\second}$ 向上拋，
+  將來的運動完全不同。二階方程需要\textbf{位置和速度}兩個初始條件。
+  這也是為什麼物理學把「位置＋速度」合稱為一個系統的\textbf{狀態}。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{一階方程：分離變數法}
+\label{sec:ch10-separable}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的自由落體 $\frac{\dd v}{\dd t} = g$ 很容易：右邊不含 $v$，直接積分就行。
+  但大部分物理問題的變化率\textbf{依賴未知函數本身}——例如放射性原子越多，每秒衰變的越多：
+  $\frac{\dd N}{\dd t} = -\lambda N$。右邊有 $N$，而 $N$ 正是我們不知道的東西，不能直接積分。
+  這一節回答：\textbf{變化率依賴自己時，怎樣解？}
+\end{bridge}
+
+\subsection{問題：為什麼不能直接積分？}
+
+試試把 $\frac{\dd N}{\dd t} = -\lambda N$ 兩邊對 $t$ 積分：
+\[
+  N(t) = -\lambda \int N(t)\,\dd t.
+\]
+右邊的積分需要知道 $N(t)$——但 $N(t)$ 正是要求的答案。我們繞了一個圈回到原點。
+需要一個新想法。
+
+\subsection{新想法：把同一個變數放到同一邊}
+
+如果方程可以寫成「$y$ 的部分」乘「$t$ 的部分」：
+\begin{equation}
+  \frac{\dd y}{\dd t} = g(t)\,h(y)
+  \label{eq:ch10-separable}
+\end{equation}
+
+\begin{symlist}
+  y(t) & 未知函數。 \\
+  g(t) & 只含自變數 $t$ 的函數（可以是常數）。 \\
+  h(y) & 只含未知函數 $y$ 的函數。 \\
+  \text{可分離} & 右邊能拆成「只有 $t$」×「只有 $y$」的方程，稱為\kw{可分離方程}{separable equation}。
+\end{symlist}
+
+就可以把含 $y$ 的東西搬到左邊、含 $t$ 的東西搬到右邊，然後\textbf{兩邊各自積分}：
+\begin{equation}
+  \int \frac{\dd y}{h(y)} = \int g(t)\,\dd t
+  \label{eq:ch10-sep-integral}
+\end{equation}
+
+\begin{symlist}
+  \frac{\dd y}{h(y)} & 左邊只含 $y$，對 $y$ 積分。 \\
+  g(t)\,\dd t & 右邊只含 $t$，對 $t$ 積分。 \\
+  \int & 不定積分（第 8 章）。兩邊各有一個積分常數，可以合併成一個 $C$，寫在右邊。
+\end{symlist}
+
+\begin{keyidea}[分離變數法的四個步驟]
+\begin{enumerate}
+  \item \textbf{分離}：把方程寫成 $\frac{\dd y}{h(y)} = g(t)\,\dd t$，$y$ 全在左邊，$t$ 全在右邊。
+  \item \textbf{積分}：兩邊各自積分，右邊加上一個積分常數 $C$。
+  \item \textbf{解出 $y$}：把結果整理成 $y = \ldots$ 的形式（如果做得到）。
+  \item \textbf{代入初始條件}：求出 $C$，並把答案代回原方程檢查。
+\end{enumerate}
+\end{keyidea}
+
+\begin{mathnote}[把 $\frac{\dd y}{\dd t}$ 當成分數，可以嗎？（選讀）]
+  步驟 1 看起來像把 $\dd t$「乘過去」，好像 $\frac{\dd y}{\dd t}$ 是一個分數。嚴格來說它不是分數，但這樣做的結果是對的，理由如下。
+  由 $\frac{1}{h(y)}\frac{\dd y}{\dd t} = g(t)$ 出發，兩邊對 $t$ 積分：
+  \[
+    \int \frac{1}{h(y(t))}\,\frac{\dd y}{\dd t}\,\dd t = \int g(t)\,\dd t.
+  \]
+  左邊正是第 8 章的\textbf{換元積分}：令 $u = y(t)$，則 $\dd u = \frac{\dd y}{\dd t}\dd t$，左邊變成 $\int \frac{\dd u}{h(u)}$。
+  所以「把 $\dd t$ 乘過去」只是換元積分的簡寫。萊布尼茲的 $\dd$ 記號設計得好，正在於這類「看似不嚴格」的操作都會給出正確結果。
+  跳過這段不影響後文。
+\end{mathnote}
+
+\subsection{例一：放射性衰變}
+
+\kw{放射性}{radioactivity}原子核會自發地\kw{衰變}{decay}成別的原子核。每一顆原子核在下一秒衰變的機會是固定的，
+和它「年紀多大」無關。所以在一大堆原子核中，每秒衰變的數目和現有的數目 $N$ 成正比：
+\begin{equation}
+  \frac{\dd N}{\dd t} = -\lambda N
+  \label{eq:ch10-decay}
+\end{equation}
+
+\begin{symlist}
+  N(t) & 時間 $t$ 時還未衰變的原子核數目（純數字；數目極大，可以當成連續變化）。 \\
+  \frac{\dd N}{\dd t} & 原子核數目的變化率，單位 $\si{\per\second}$ 或 $\text{年}^{-1}$（每年）。負號表示數目在\textbf{減少}。 \\
+  \lambda & \kw{衰變常數}{decay constant}，希臘字母 lambda。每一顆原子核在單位時間內衰變的機率，單位 $\si{\per\second}$ 或 $\text{年}^{-1}$（每年）。由實驗量得，每種原子核各不相同。
+\end{symlist}
+
+\textbf{解：}
+\begin{enumerate}
+  \item 分離：$\frac{\dd N}{N} = -\lambda\,\dd t$。
+  \item 積分：$\int \frac{\dd N}{N} = \int (-\lambda)\,\dd t$，即 $\ln N = -\lambda t + C$。
+        （$\frac{1}{N}$ 的積分是 $\ln N$，第 8 章；$N > 0$ 所以不用絕對值。）
+  \item 解出 $N$：兩邊取指數，$N = \ee^{-\lambda t + C} = \ee^{C}\,\ee^{-\lambda t}$。$\ee^{C}$ 只是另一個常數，記作 $A$。
+  \item 初始條件：$t = 0$ 時 $N = N_0$，所以 $A = \ee^{0} \times A = N_0$。
+\end{enumerate}
+\begin{equation}
+  N(t) = N_0\,\ee^{-\lambda t}
+  \label{eq:ch10-decay-sol}
+\end{equation}
+
+\begin{symlist}
+  N_0 & 開始時（$t = 0$）的原子核數目，由初始條件決定。 \\
+  \ee^{-\lambda t} & 經過時間 $t$ 後還「倖存」的比例，由 1 開始，越來越小，但永遠不等於 0。 \\
+  \lambda t & 無量綱的組合：$\lambda$ 的單位是「每單位時間」，乘上時間後單位抵消——指數裡的東西必須無量綱（\S\ref{sec:dimension}）。
+\end{symlist}
+
+\textbf{檢查：}$\frac{\dd}{\dd t}\bigl(N_0\ee^{-\lambda t}\bigr) = N_0 \times (-\lambda)\,\ee^{-\lambda t} = -\lambda N$ \ensuremath{\checkmark}。
+
+\medskip
+\textbf{半衰期。}數目減半所需的時間稱為\kw{半衰期}{half-life}，記作 $t_{\frac{1}{2}}$。令 $N = \frac{1}{2}N_0$：
+\[
+  \frac{1}{2}N_0 = N_0\,\ee^{-\lambda t_{\frac{1}{2}}}
+  \;\Longrightarrow\; \ee^{\lambda t_{\frac{1}{2}}} = 2
+  \;\Longrightarrow\;
+\]
+\begin{equation}
+  t_{\frac{1}{2}} = \frac{\ln 2}{\lambda} \approx \frac{0.693}{\lambda}
+  \label{eq:ch10-halflife}
+\end{equation}
+
+\begin{symlist}
+  t_{\frac{1}{2}} & 半衰期：任何時候開始計，數目都在這段時間內減半。它和 $N_0$ 無關。 \\
+  \ln 2 & 2 的自然對數，約 $0.693$。來自「減半」這個要求。 \\
+  \lambda & 衰變常數，同上。半衰期和衰變常數成反比：衰變得越快，半衰期越短。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11.5cm, height=6.8cm,
+    xlabel={時間（以半衰期為單位）}, ylabel={剩下的比例 $\frac{N}{N_0}$},
+    xmin=0, xmax=5.3, ymin=0, ymax=1.12,
+    xtick={0,1,2,3,4,5}, ytick={0,0.25,0.5,1},
+    yticklabels={0,$\frac{1}{4}$,$\frac{1}{2}$,1},
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmblue, very thick, domain=0:5.3, samples=100] {2^(-x)};
+  \foreach \n/\v in {1/0.5, 2/0.25, 3/0.125} {
+    \addplot[qmorange, dashed] coordinates {(\n,0) (\n,\v) (0,\v)};
+    \addplot[only marks, mark=*, mark size=2pt, qmorange] coordinates {(\n,\v)};
+  }
+  \node[font=\small, anchor=south west, fill=white, inner sep=1pt] at (axis cs:1.08,0.52) {① 1 個半衰期：剩 $\frac{1}{2}$};
+  \node[font=\small, anchor=south west, fill=white, inner sep=1pt] at (axis cs:2.08,0.27) {② 2 個半衰期：剩 $\frac{1}{4}$};
+  \node[font=\small, anchor=south west, fill=white, inner sep=1pt] at (axis cs:3.08,0.14) {③ 3 個：剩 $\frac{1}{8}$};
+  \node[font=\small, anchor=west, text=qmblue, fill=white, inner sep=1pt] at (axis cs:2.5,0.8) {④ $\frac{N}{N_0} = \ee^{-\lambda t} = \left(\frac{1}{2}\right)^{\frac{t}{t_{\frac{1}{2}}}}$};
+\end{axis}
+\end{tikzpicture}
+\caption{指數衰減。橫軸以半衰期為單位。① 每經過一個半衰期，剩下的數目都減半；② 兩個半衰期剩四分之一；
+③ 三個半衰期剩八分之一；④ 曲線的公式。不論從哪一點開始計，「再減半」都要同樣長的時間——這是指數函數獨有的性質。}
+\label{fig:ch10-decay}
+\end{figure}
+
+\begin{example}[碳-14 定年]
+  碳-14 的半衰期約 5730 年。考古學家發現一件木器，其中的碳-14 只剩下活樹的 60\%。這件木器大約有多少年歷史？
+\end{example}
+\begin{solution}
+  \textbf{第一步：求 $\lambda$。}由式 \eqref{eq:ch10-halflife}：
+  $\lambda = \frac{\ln 2}{5730\ \text{年}} \approx 1.21 \times 10^{-4}\ \text{年}^{-1}$。
+
+  \textbf{第二步：解 $t$。}由式 \eqref{eq:ch10-decay-sol}，$0.60 = \ee^{-\lambda t}$。兩邊取自然對數：
+  $\ln 0.60 = -\lambda t$，所以
+  \[
+    t = \frac{-\ln 0.60}{\lambda} = \frac{0.511}{1.21 \times 10^{-4}\ \text{年}^{-1}} \approx 4.2 \times 10^{3}\ \text{年}.
+  \]
+  \textbf{檢查：}60\% 介於 100\%（0 年）和 50\%（5730 年）之間，答案約 4200 年，合理。
+  樹木死後就不再從空氣吸收碳，體內的碳-14 開始按式 \eqref{eq:ch10-decay-sol} 減少——這就是碳-14 定年法的原理。
+\end{solution}
+
+\conceptcard{指數衰減}{exponential decay}
+{一個量的減少速率和它自己的大小成正比（$\frac{\dd y}{\dd t} = -ky$），結果是 $y = y_0\,\ee^{-kt}$：每經過固定時間，都減少同一個\textbf{比例}。}
+{碳-14 半衰期約 5730 年；碘-131（核事故中值得關注的物質）半衰期約 8 天；咖啡因在成人體內的半衰期約 5 小時（因人而異）。}
+{考古定年、核醫學（放射性藥物的劑量計算）、藥物劑量間隔、核廢料的儲存年限。}
+{像一個每天都\textbf{吃掉剩下一半}蛋糕的人：第一天吃半個，第二天吃四分之一個……每天吃的份量越來越少，
+ 因為剩下的越來越少；蛋糕永遠吃不完，但很快就只剩碎屑。}
+
+\subsection{例二：牛頓冷卻定律}
+
+一杯熱咖啡放在室內，會慢慢變涼。咖啡和室溫相差越多，散熱越快；相差越少，冷得越慢。
+牛頓提出的經驗規律是：
+\begin{equation}
+  \frac{\dd T}{\dd t} = -k\,(T - T_{\text{環}})
+  \label{eq:ch10-cooling}
+\end{equation}
+
+\begin{symlist}
+  T(t) & 物體（咖啡）在時間 $t$ 的溫度，單位 °C 或 K。未知函數。 \\
+  T_{\text{環}} & 環境溫度（室溫），假設不變，例如 $25\ ^\circ\mathrm{C}$。 \\
+  T - T_{\text{環}} & 物體比環境熱多少，稱為\textbf{溫差}。 \\
+  k & 冷卻常數，單位 $\si{\per\minute}$（每分鐘）或 $\si{\per\second}$。取決於杯子的形狀、材料、有沒有蓋、有沒有風。由實驗量得。 \\
+  \text{負號} & 物體比環境熱（$T > T_{\text{環}}$）時，溫度下降；比環境冷時，溫度上升（冰水會「變暖」）。
+\end{symlist}
+
+\textbf{解：}令溫差 $u = T - T_{\text{環}}$。因為 $T_{\text{環}}$ 是常數，$\frac{\dd u}{\dd t} = \frac{\dd T}{\dd t}$，所以方程變成
+$\frac{\dd u}{\dd t} = -ku$——和衰變方程\textbf{一模一樣}！直接借用式 \eqref{eq:ch10-decay-sol}：$u = u_0\,\ee^{-kt}$，即
+\begin{equation}
+  T(t) = T_{\text{環}} + (T_0 - T_{\text{環}})\,\ee^{-kt}
+  \label{eq:ch10-cooling-sol}
+\end{equation}
+
+\begin{symlist}
+  T_0 & 開始時的溫度（初始條件）。 \\
+  T_0 - T_{\text{環}} & 開始時的溫差，按指數衰減到 0。 \\
+  \ee^{-kt} & 溫差「剩下」的比例。 \\
+  T_{\text{環}} & 最後的溫度：$t \to \infty$ 時 $\ee^{-kt} \to 0$，$T \to T_{\text{環}}$。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11.5cm, height=6.8cm,
+    xlabel={時間 $t$（分鐘）}, ylabel={溫度 $T$（°C）},
+    xmin=0, xmax=60, ymin=0, ymax=100,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmred, very thick, domain=0:60, samples=80] {25+65*exp(-0.07354*x)};
+  \addplot[qmorange, thick, domain=0:60, samples=80] {25+45*exp(-0.07354*x)};
+  \addplot[qmteal, thick, domain=0:60, samples=80] {25-20*exp(-0.07354*x)};
+  \addplot[qmgray, dashed, domain=0:60, samples=2] {25};
+  \addplot[only marks, mark=*, mark size=2pt, qmred] coordinates {(5,70) (12.99,50)};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:6.5,76) {① 由 90 °C，5 分鐘後 70 °C};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:14.5,55) {② 約 13 分鐘降到 50 °C};
+  \node[font=\small, anchor=west, text=qmteal, fill=white, inner sep=1pt] at (axis cs:8,11) {③ 5 °C 的冷飲慢慢「升溫」};
+  \node[font=\small, anchor=west, text=qmgray!80!black] at (axis cs:61,25) {④ 室溫 $T_{\text{環}} = 25$ °C};
+\end{axis}
+\end{tikzpicture}
+\caption{牛頓冷卻定律（$k \approx \SI{0.0735}{\per\minute}$）。① 紅線：90 °C 的咖啡；② 它約 13 分鐘後降到 50 °C；
+橙線是 70 °C 開始的另一杯；③ 綠線：5 °C 的冷飲放在室內，溫度\textbf{上升}；④ 所有曲線都趨向室溫，而且越接近室溫變化越慢。}
+\label{fig:ch10-cooling}
+\end{figure}
+
+\begin{example}[咖啡多久可以入口？]
+  室溫 25 °C。一杯 90 °C 的咖啡 5 分鐘後降到 70 °C。它什麼時候降到 50 °C？
+\end{example}
+\begin{solution}
+  \textbf{第一步：用已知數據求 $k$。}開始溫差 $90 - 25 = 65$ °C，5 分鐘後溫差 $70 - 25 = 45$ °C：
+  \[
+    45 = 65\,\ee^{-5k} \;\Longrightarrow\; k = \frac{1}{5}\ln\frac{65}{45} \approx \frac{0.368}{5} \approx \SI{0.0735}{\per\minute}.
+  \]
+  \textbf{第二步：求降到 50 °C 的時間。}溫差要變成 $25$ °C：
+  \[
+    25 = 65\,\ee^{-kt} \;\Longrightarrow\; t = \frac{1}{k}\ln\frac{65}{25} \approx \frac{0.956}{0.0735} \approx 13\ \text{分鐘}.
+  \]
+  注意：頭 5 分鐘降了 20 °C，接着的 8 分鐘只再降 20 °C……越來越慢。法醫用同樣的原理，由屍體溫度估計死亡時間。
+\end{solution}
+
+\subsection{例三：RC 電路}
+
+這個例子要先介紹幾個電學概念（冊D 會詳細講）。
+\begin{itemize}
+  \item \kw{電荷}{charge} $Q$：電的「份量」，單位庫侖（C）。
+  \item \kw{電流}{current} $I$：每秒流過導線某一截面的電荷，$I = \frac{\dd Q}{\dd t}$，單位安培（A）$= \si{\coulomb\per\second}$。
+  \item \kw{電壓}{voltage} $V$：推動電荷流動的「電的壓力」，單位伏特（V）。一粒 AA 電池約 1.5 V。
+  \item \kw{電阻}{resistor} $R$：阻礙電流的元件。電壓 $V$ 加在它兩端時，電流 $I = \frac{V}{R}$（\textbf{歐姆定律}），單位歐姆（$\Omega$）。
+  \item \kw{電容}{capacitor} $C$：兩塊互相靠近、中間隔開的金屬板，可以\textbf{儲存}電荷。儲存的電荷和兩板間的電壓成正比：$Q = CV$，
+        單位法拉（F）。手機、相機閃光燈、電腦主機板上都有大量電容。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, thick]
+  % 電路圖
+  \draw (0,0) -- (0,1.1);
+  \draw (-0.35,1.1) -- (0.35,1.1);   % 電池長板
+  \draw (-0.2,1.3) -- (0.2,1.3);     % 電池短板
+  \draw (0,1.3) -- (0,2.6) -- (1.2,2.6);
+  % 開關
+  \fill (1.2,2.6) circle (0.05); \fill (2.0,2.6) circle (0.05);
+  \draw (1.2,2.6) -- (1.9,2.95);
+  \draw (2.0,2.6) -- (2.5,2.6);
+  % 電阻（鋸齒）
+  \draw (2.5,2.6) -- (2.7,2.6) -- (2.8,2.85) -- (3.0,2.35) -- (3.2,2.85) -- (3.4,2.35) -- (3.6,2.85) -- (3.8,2.35) -- (3.9,2.6) -- (4.6,2.6);
+  \draw (4.6,2.6) -- (4.6,1.45);
+  \draw (4.1,1.45) -- (5.1,1.45); \draw (4.1,1.15) -- (5.1,1.15);  % 電容
+  \draw (4.6,1.15) -- (4.6,0) -- (0,0);
+  \node[font=\small, left] at (-0.4,1.2) {① 電池 $\mathcal{E}$};
+  \node[font=\small, above] at (3.2,2.9) {② 電阻 $R$};
+  \node[font=\small, left] at (4.0,1.3) {③ 電容 $C$};
+  \node[font=\small, above] at (1.6,3.0) {開關};
+  \draw[->, qmblue] (1.0,-0.35) -- node[below, font=\small, text=qmblue] {電流 $I = \frac{\dd Q}{\dd t}$} (3.6,-0.35);
+  % 曲線
+  \begin{scope}[xshift=7.9cm, yshift=-0.6cm]
+  \begin{axis}[
+      width=7.4cm, height=5.2cm,
+      xlabel={$\frac{t}{RC}$}, ylabel={$\frac{Q}{C\mathcal{E}}$},
+      xmin=0, xmax=5, ymin=0, ymax=1.15,
+      xtick={0,1,2,3,4,5}, ytick={0,0.37,0.63,1},
+      grid=major, grid style={qmgray!20},
+      tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+    \addplot[qmblue, very thick, domain=0:5, samples=80] {1-exp(-x)};
+    \addplot[qmorange, very thick, domain=0:5, samples=80] {exp(-x)};
+    \node[font=\scriptsize, anchor=west, text=qmblue, fill=white, inner sep=1pt] at (axis cs:2.1,0.78) {④ 充電 $1 - \ee^{-\frac{t}{RC}}$};
+    \node[font=\scriptsize, anchor=west, text=qmorange!80!black, fill=white, inner sep=1pt] at (axis cs:2.1,0.38) {⑤ 放電 $\ee^{-\frac{t}{RC}}$};
+  \end{axis}
+  \end{scope}
+\end{tikzpicture}
+\caption{左：RC 電路。① 電池提供電壓 $\mathcal{E}$；② 電阻限制電流；③ 電容儲存電荷。
+右：電容上的電荷隨時間變化，橫軸以時間常數 $RC$ 為單位。④ 充電時，經過一個 $RC$ 充到 63\%；
+⑤ 放電時（拿走電池、把兩端接通），經過一個 $RC$ 剩下 37\%。兩條曲線互為鏡像。}
+\label{fig:ch10-rc}
+\end{figure}
+
+\textbf{放電。}先把電容充到電荷 $Q_0$，然後拿走電池，把電容直接經電阻接通。
+電容的電壓 $\frac{Q}{C}$ 推動電流通過電阻：$I = \frac{V}{R} = \frac{Q}{RC}$。電流令電容上的電荷\textbf{減少}，
+所以 $\frac{\dd Q}{\dd t} = -I$：
+\begin{equation}
+  \frac{\dd Q}{\dd t} = -\frac{Q}{RC}
+  \label{eq:ch10-rc-discharge}
+\end{equation}
+
+\begin{symlist}
+  Q(t) & 電容上的電荷，單位 C。未知函數。 \\
+  R & 電阻，單位 $\Omega$（歐姆）。由元件決定。 \\
+  C & 電容，單位 F（法拉）。由元件決定。注意：\textbf{斜體 $C$ 是電容}，正體 $\mathrm{C}$ 是單位庫侖，積分常數我們在這一小節改用 $A$，以免三者混淆。 \\
+  RC & 電阻乘電容。可以驗證它的單位是秒：$\Omega \cdot \mathrm{F} = \mathrm{V\,A^{-1}} \cdot \mathrm{C\,V^{-1}} = \mathrm{C\,A^{-1}} = \mathrm{s}$。
+\end{symlist}
+
+這又是衰變方程，$\lambda$ 換成 $\frac{1}{RC}$：$Q(t) = Q_0\,\ee^{-\frac{t}{RC}}$。
+$\tau = RC$ 稱為\kw{時間常數}{time constant}：每經過一個 $\tau$，電荷剩下 $\frac{1}{\ee} \approx 37\%$。
+
+\textbf{充電。}電池（電壓 $\mathcal{E}$）經電阻向原本不帶電的電容充電。電阻兩端的電壓是 $\mathcal{E} - \frac{Q}{C}$
+（電池的「推力」減去電容的「反推」），所以
+\[
+  \frac{\dd Q}{\dd t} = \frac{1}{R}\left(\mathcal{E} - \frac{Q}{C}\right) = -\frac{1}{RC}\,(Q - C\mathcal{E}).
+\]
+這和牛頓冷卻定律的形式\textbf{完全相同}（$T \leftrightarrow Q$，$T_{\text{環}} \leftrightarrow C\mathcal{E}$，$k \leftrightarrow \frac{1}{RC}$）。
+由式 \eqref{eq:ch10-cooling-sol}，初始條件 $Q(0) = 0$：
+\begin{equation}
+  Q(t) = C\mathcal{E}\left(1 - \ee^{-\frac{t}{RC}}\right)
+  \label{eq:ch10-rc-charge}
+\end{equation}
+
+\begin{symlist}
+  \mathcal{E} & 電池的電壓（花體 E，讀作 E），單位 V。常數。 \\
+  C\mathcal{E} & 充滿時的電荷：$Q = CV$，最後電容的電壓等於電池電壓。 \\
+  1 - \ee^{-\frac{t}{RC}} & 已充入的比例，由 0 升向 1。$t = RC$ 時約 63\%，$t = 5RC$ 時超過 99\%。
+\end{symlist}
+
+\begin{example}[相機閃光燈與時間常數]
+  一個 \SI{100}{\micro\farad} 的電容充到 9 V，經 \SI{10}{\kilo\ohm} 的電阻放電。(a) 時間常數是多少？
+  (b) 2 秒後電容的電壓是多少？(c) 如果改為充電，多久能充到 95\%？
+\end{example}
+\begin{solution}
+  (a) $\tau = RC = (10 \times 10^{3}\ \Omega) \times (100 \times 10^{-6}\ \mathrm{F}) = 1.0\ \mathrm{s}$。
+
+  (b) 電壓 $V = \frac{Q}{C}$ 和電荷成正比，所以也按同樣的指數衰減：
+  $V = 9\ \mathrm{V} \times \ee^{-\frac{2}{1}} \approx 9 \times 0.135\ \mathrm{V} \approx 1.2\ \mathrm{V}$。
+
+  (c) 要 $1 - \ee^{-\frac{t}{\tau}} = 0.95$，即 $\ee^{-\frac{t}{\tau}} = 0.05$，$t = \tau\ln 20 \approx 3.0\ \mathrm{s}$。
+  工程師的經驗法則：「3 個時間常數充到 95\%，5 個時間常數當作充滿」。
+  相機閃光燈要等幾秒才能再閃，就是在等電容充電。
+\end{solution}
+
+\subsection{例四：終端速度}
+
+雨點由幾千公尺高的雲層落下，如果沒有空氣阻力，著地時速度會超過每秒一百多公尺，打在身上會很痛。
+實際上雨點的速度只有每秒幾公尺，因為\kw{空氣阻力}{air resistance}（也稱拖曳力）隨速度增加，最後和重力抵消。
+
+\textbf{線性阻力（細小物體，例如霧滴、塵粒）。}阻力和速度成正比，$F_{\text{阻}} = -bv$。取向下為正，牛頓第二定律給出
+\begin{equation}
+  m\frac{\dd v}{\dd t} = mg - bv
+  \label{eq:ch10-drag-linear}
+\end{equation}
+
+\begin{symlist}
+  v(t) & 向下的速度，單位 $\si{\metre\per\second}$。 \\
+  mg & 重力（向下），單位 N。 \\
+  b & 阻力係數，單位 $\si{\kilogram\per\second}$。取決於物體大小、形狀和空氣的黏滯程度。 \\
+  -bv & 阻力：方向和運動相反，大小和速度成正比。
+\end{symlist}
+
+改寫成 $\frac{\dd v}{\dd t} = -\frac{b}{m}\left(v - \frac{mg}{b}\right)$，又是「冷卻定律」的形式！由靜止開始（$v(0) = 0$）：
+\begin{equation}
+  v(t) = v_{\text{t}}\left(1 - \ee^{-\frac{t}{\tau}}\right), \qquad v_{\text{t}} = \frac{mg}{b}, \quad \tau = \frac{m}{b}
+  \label{eq:ch10-vterm}
+\end{equation}
+
+\begin{symlist}
+  v_{\text{t}} & \kw{終端速度}{terminal velocity}：阻力等於重力（$bv = mg$）時的速度。此後合力為零，速度不再改變。 \\
+  \tau & 時間常數：大約多久接近終端速度。 \\
+  1 - \ee^{-\frac{t}{\tau}} & 和 RC 充電曲線（式 \eqref{eq:ch10-rc-charge}）完全相同的形狀。
+\end{symlist}
+
+\textbf{平方阻力（較大、較快的物體，例如跳傘者）。}空氣阻力其實更接近和速度\textbf{平方}成正比，$F_{\text{阻}} = -cv^2$：
+\[
+  m\frac{\dd v}{\dd t} = mg - cv^2.
+\]
+這是\textbf{非線性}方程，但仍然可以分離變數（見下面的選讀）。終端速度由 $cv^2 = mg$ 給出：$v_{\text{t}} = \sqrt{\frac{mg}{c}}$。
+結果是
+\begin{equation}
+  v(t) = v_{\text{t}} \tanh\left(\frac{gt}{v_{\text{t}}}\right)
+  \label{eq:ch10-vterm-quad}
+\end{equation}
+
+\begin{symlist}
+  \tanh & \kw{雙曲正切}{hyperbolic tangent}函數，$\tanh u = \frac{\ee^{u} - \ee^{-u}}{\ee^{u} + \ee^{-u}}$（第 2 章選讀）。
+          它由 0 開始，$u$ 小時約等於 $u$，$u$ 大時趨向 1。 \\
+  \frac{gt}{v_{\text{t}}} & 無量綱的組合：$gt$ 是「沒有阻力時」的速度，除以 $v_{\text{t}}$。 \\
+  c & 平方阻力係數，單位 $\si{\kilogram\per\metre}$，約為「空氣密度 × 迎風面積」的一半左右（冊B）。
+\end{symlist}
+
+\begin{mathnote}[式 \eqref{eq:ch10-vterm-quad} 的推導（選讀）]
+  分離：$\frac{\dd v}{g\left(1 - \frac{v^2}{v_{\text{t}}^2}\right)} = \dd t$。令 $u = \frac{v}{v_{\text{t}}}$，得
+  $\frac{v_{\text{t}}}{g}\,\frac{\dd u}{1 - u^2} = \dd t$。用部分分式 $\frac{1}{1 - u^2} = \frac{1}{2}\left(\frac{1}{1-u} + \frac{1}{1+u}\right)$，
+  積分得 $\frac{v_{\text{t}}}{2g}\ln\frac{1+u}{1-u} = t$（$v(0) = 0$ 使常數為 0）。
+  令 $s = \frac{gt}{v_{\text{t}}}$，則 $\frac{1+u}{1-u} = \ee^{2s}$，解出 $u = \frac{\ee^{2s} - 1}{\ee^{2s} + 1} = \tanh s$。跳過不影響後文。
+\end{mathnote}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11.5cm, height=6.8cm,
+    xlabel={時間 $t$（s）}, ylabel={速度 $v$（$\si{\metre\per\second}$）},
+    xmin=0, xmax=20, ymin=0, ymax=80,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmgray, thick, dashed, domain=0:8.1, samples=2] {9.8*x};
+  \addplot[qmblue, very thick, domain=0:20, samples=100] {55*tanh(9.8*x/55)};
+  \addplot[qmgray, dashed, domain=0:20, samples=2] {55};
+  \addplot[only marks, mark=*, mark size=2pt, qmorange] coordinates {(8.26,49.5)};
+  \node[font=\small, anchor=east, fill=white, inner sep=1pt] at (axis cs:5.6,62) {① 沒有阻力：$v = gt$};
+  \node[font=\small, anchor=north west, fill=white, inner sep=1pt] at (axis cs:8.6,48) {② 約 8.3 s 達到終端速度的 90\%};
+  \node[font=\small, anchor=south east, text=qmgray!80!black, fill=white, inner sep=1pt] at (axis cs:19.6,56.5) {③ 終端速度 $v_{\text{t}} \approx 55\ \si{\metre\per\second}$};
+  \node[font=\small, anchor=west, text=qmblue, fill=white, inner sep=1pt] at (axis cs:1.2,14) {④ 起初和自由落體幾乎一樣};
+\end{axis}
+\end{tikzpicture}
+\caption{跳傘者（未開傘）的速度，平方阻力模型，$v_{\text{t}} = 55\ \si{\metre\per\second}$。
+① 灰色虛線是沒有空氣阻力時的速度；④ 開始時速度小、阻力小，藍線和自由落體幾乎重合；
+② 速度越大阻力越大，加速越來越慢，約 8.3 s 後已達終端速度的 90\%；③ 最後速度趨向終端速度，不再增加。}
+\label{fig:ch10-terminal}
+\end{figure}
+
+\begin{example}[跳傘者多快達到終端速度？]
+  跳傘者未開傘時的終端速度約 $55\ \si{\metre\per\second}$（約每小時 200 公里）。取 $g = 9.8\ \si{\metre\per\second\squared}$，
+  用式 \eqref{eq:ch10-vterm-quad} 求：(a) 5 s 後的速度；(b) 多久達到終端速度的 90\%。
+\end{example}
+\begin{solution}
+  (a) $\frac{gt}{v_{\text{t}}} = \frac{9.8 \times 5}{55} \approx 0.891$，$\tanh 0.891 \approx 0.712$，
+  所以 $v \approx 0.712 \times 55 \approx 39\ \si{\metre\per\second}$。（若沒有阻力會是 $49\ \si{\metre\per\second}$。）
+
+  (b) 要 $\tanh\left(\frac{gt}{v_{\text{t}}}\right) = 0.9$。反雙曲正切 $\tanh^{-1}(0.9) = \frac{1}{2}\ln\frac{1.9}{0.1} \approx 1.472$，所以
+  \[
+    t = \frac{v_{\text{t}}}{g} \times 1.472 \approx \frac{55}{9.8} \times 1.472\ \mathrm{s} \approx 8.3\ \mathrm{s}.
+  \]
+  跳傘者常說「大約 10 秒後速度就不再增加」，和這個結果一致。
+\end{solution}
+
+\conceptcard{分離變數法}{separation of variables}
+{把一階方程 $\frac{\dd y}{\dd t} = g(t)h(y)$ 中含 $y$ 和含 $t$ 的部分分到等號兩邊，再各自積分。}
+{本節四個例子：$\frac{\dd N}{\dd t} = -\lambda N$、$\frac{\dd T}{\dd t} = -k(T - T_{\text{環}})$、RC 電路、終端速度。
+ 前三者（和線性阻力）其實是\textbf{同一條方程} $\frac{\dd y}{\dd t} = -k(y - y_\infty)$ 的不同化身。}
+{藥物動力學（藥物濃度按指數下降，決定每隔幾小時服一次藥）、化學反應速率、人口模型；第 18 章偏微分方程也有一個同名的方法，思想相似（把多變數的問題拆成幾個單變數的問題）。}
+{像\textbf{整理衣櫃}：先把上衣和褲子分開放在兩邊（分離），每一邊各自摺好（積分），整個衣櫃就整理好了。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}本節揭示了物理學一個反覆出現的主題：\textbf{完全不同的現象，可以由同一條方程描述}。
+原子核衰變、咖啡冷卻、電容放電、微粒下沉，背後都是「偏離平衡的量，以和偏離程度成正比的速度回到平衡」。
+學會一條方程，就同時學會了四種現象；這也是物理學家喜歡「類比」的原因。
+
+\medskip
+\textbf{接近這個模型的例子：}放射性衰變（非常準確地符合指數規律）；RC 電路（電子工程的基本元件）。
+
+\textbf{偏離這個模型的例子：}熱咖啡在最初幾分鐘，除了傳導，還有強烈的蒸發，冷得比牛頓冷卻定律預測快；
+溫差很大時（例如熔爐），輻射散熱不再和溫差成正比，牛頓冷卻定律只是近似。
+
+\textbf{科技應用：}電子電路中的「延時」（例如樓梯燈開着一段時間後自動熄滅）、濾波器、手機觸控螢幕的感應電路，都靠 RC 時間常數。
+\end{physmeaning}
+
+\begin{simplebox}
+  「東西越多，減少得越快」\ensuremath{\rightarrow} 指數衰減。「離目標越遠，靠近得越快」\ensuremath{\rightarrow} 指數式地接近目標。
+  分離變數法就是把 $y$ 和 $t$ 分家，各自積分。
+\end{simplebox}
+
+\begin{think}[常見誤解：「一個半衰期減一半，兩個半衰期就全部沒有了。」]
+  不對。第二個半衰期是把\textbf{剩下的}再減一半，所以剩 $\frac{1}{4}$，不是 0。
+  指數衰減永遠不會真正到達 0。這和「每天吃剩下一半的蛋糕」一樣。
+\end{think}
+
+\begin{think}[常見誤解：「達到終端速度，就表示沒有受力。」]
+  不是沒有受力，而是\textbf{合力}為零：重力仍然存在，只是被同樣大小的空氣阻力抵消了。
+  沒有合力，就沒有加速度，速度保持不變——這正是牛頓第一定律。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{方向場、平衡與穩定性}
+\label{sec:ch10-field}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的四個例子都能「分離、積分、解出」，得到漂亮的公式。但這是運氣好：
+  很多方程的積分算不出來，或者積分後解不出 $y$。這一節回答：
+  \textbf{沒有公式解時，我們還能知道解大概長什麼樣子嗎？系統最後會停在哪裡？}
+\end{bridge}
+
+\subsection{問題：解不出來的方程}
+
+考慮 $\frac{\dd y}{\dd t} = t - y^2$。它不能分離變數（右邊不是「只有 $t$」乘「只有 $y$」），
+而且數學家已經證明：它的解不能用有限個初等函數（多項式、指數、三角、對數……）寫出來。
+這種情況在物理中是常態，不是例外。難道我們就束手無策？
+
+\subsection{新想法：方程本身就是一張「斜率地圖」}
+
+回想第 4 章：$\frac{\dd y}{\dd t}$ 是曲線 $y(t)$ 在某一點的\textbf{斜率}。一階方程
+\begin{equation}
+  \frac{\dd y}{\dd t} = f(t, y)
+  \label{eq:ch10-first-order}
+\end{equation}
+
+\begin{symlist}
+  f(t, y) & 一個兩變數的函數（第 9 章），給出在時間 $t$、位置 $y$ 時解曲線的斜率。 \\
+  \frac{\dd y}{\dd t} & 解曲線的斜率（第 4 章）。
+\end{symlist}
+
+說的就是：\textbf{任何一條解曲線，經過點 $(t, y)$ 時，斜率必須是 $f(t, y)$。}
+所以我們不用先知道解，也能在平面上每一點畫一條短短的線段，標出「經過這裡的解曲線應該朝哪個方向走」。
+所有這些小線段合起來，稱為\kw{方向場}{direction field}（也稱\kw{斜率場}{slope field}）。
+
+\begin{definition}[方向場]
+  在 $t$–$y$ 平面上選取許多點，在每一點 $(t, y)$ 畫一條斜率為 $f(t, y)$ 的短線段，得到的圖稱為
+  微分方程 $\frac{\dd y}{\dd t} = f(t, y)$ 的方向場。解曲線就是\textbf{處處與這些小線段相切}的曲線。
+\end{definition}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=7.5cm,
+    xlabel={時間 $t$（s）}, ylabel={速度 $v$（$\si{\metre\per\second}$）},
+    xmin=0, xmax=10, ymin=0, ymax=36,
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  % 方向場
+  \addplot[qmgray!70, thin, unbounded coords=jump] coordinates {(0.174,0.810) (0.326,2.190) (nan,nan) (0.164,3.850) (0.336,5.150) (nan,nan) (0.152,6.910) (0.348,8.090) (nan,nan) (0.139,9.996) (0.361,11.004) (nan,nan) (0.126,13.121) (0.374,13.879) (nan,nan) (0.115,16.290) (0.385,16.710) (nan,nan) (0.110,19.493) (0.390,19.507) (nan,nan) (0.114,22.697) (0.386,22.303) (nan,nan) (0.125,25.869) (0.375,25.131) (nan,nan) (0.138,28.997) (0.362,28.003) (nan,nan) (0.152,32.086) (0.348,30.914) (nan,nan) (0.163,35.146) (0.337,33.854) (nan,nan) (0.674,0.810) (0.826,2.190) (nan,nan) (0.664,3.850) (0.836,5.150) (nan,nan) (0.652,6.910) (0.848,8.090) (nan,nan) (0.639,9.996) (0.861,11.004) (nan,nan) (0.626,13.121) (0.874,13.879) (nan,nan) (0.615,16.290) (0.885,16.710) (nan,nan) (0.610,19.493) (0.890,19.507) (nan,nan) (0.614,22.697) (0.886,22.303) (nan,nan) (0.625,25.869) (0.875,25.131) (nan,nan) (0.638,28.997) (0.862,28.003) (nan,nan) (0.652,32.086) (0.848,30.914) (nan,nan) (0.663,35.146) (0.837,33.854) (nan,nan) (1.174,0.810) (1.326,2.190) (nan,nan) (1.164,3.850) (1.336,5.150) (nan,nan) (1.152,6.910) (1.348,8.090) (nan,nan) (1.139,9.996) (1.361,11.004) (nan,nan) (1.126,13.121) (1.374,13.879) (nan,nan) (1.115,16.290) (1.385,16.710) (nan,nan) (1.110,19.493) (1.390,19.507) (nan,nan) (1.114,22.697) (1.386,22.303) (nan,nan) (1.125,25.869) (1.375,25.131) (nan,nan) (1.138,28.997) (1.362,28.003) (nan,nan) (1.152,32.086) (1.348,30.914) (nan,nan) (1.163,35.146) (1.337,33.854) (nan,nan) (1.674,0.810) (1.826,2.190) (nan,nan) (1.664,3.850) (1.836,5.150) (nan,nan) (1.652,6.910) (1.848,8.090) (nan,nan) (1.639,9.996) (1.861,11.004) (nan,nan) (1.626,13.121) (1.874,13.879) (nan,nan) (1.615,16.290) (1.885,16.710) (nan,nan) (1.610,19.493) (1.890,19.507) (nan,nan) (1.614,22.697) (1.886,22.303) (nan,nan) (1.625,25.869) (1.875,25.131) (nan,nan) (1.638,28.997) (1.862,28.003) (nan,nan) (1.652,32.086) (1.848,30.914) (nan,nan) (1.663,35.146) (1.837,33.854) (nan,nan) (2.174,0.810) (2.326,2.190) (nan,nan) (2.164,3.850) (2.336,5.150) (nan,nan) (2.152,6.910) (2.348,8.090) (nan,nan) (2.139,9.996) (2.361,11.004) (nan,nan) (2.126,13.121) (2.374,13.879) (nan,nan) (2.115,16.290) (2.385,16.710) (nan,nan) (2.110,19.493) (2.390,19.507) (nan,nan) (2.114,22.697) (2.386,22.303) (nan,nan) (2.125,25.869) (2.375,25.131) (nan,nan) (2.138,28.997) (2.362,28.003) (nan,nan) (2.152,32.086) (2.348,30.914) (nan,nan) (2.163,35.146) (2.337,33.854) (nan,nan) (2.674,0.810) (2.826,2.190) (nan,nan) (2.664,3.850) (2.836,5.150) (nan,nan) (2.652,6.910) (2.848,8.090) (nan,nan) (2.639,9.996) (2.861,11.004) (nan,nan) (2.626,13.121) (2.874,13.879) (nan,nan) (2.615,16.290) (2.885,16.710) (nan,nan) (2.610,19.493) (2.890,19.507) (nan,nan) (2.614,22.697) (2.886,22.303) (nan,nan) (2.625,25.869) (2.875,25.131) (nan,nan) (2.638,28.997) (2.862,28.003) (nan,nan) (2.652,32.086) (2.848,30.914) (nan,nan) (2.663,35.146) (2.837,33.854) (nan,nan) (3.174,0.810) (3.326,2.190) (nan,nan) (3.164,3.850) (3.336,5.150) (nan,nan) (3.152,6.910) (3.348,8.090) (nan,nan) (3.139,9.996) (3.361,11.004) (nan,nan) (3.126,13.121) (3.374,13.879) (nan,nan) (3.115,16.290) (3.385,16.710) (nan,nan) (3.110,19.493) (3.390,19.507) (nan,nan) (3.114,22.697) (3.386,22.303) (nan,nan) (3.125,25.869) (3.375,25.131) (nan,nan) (3.138,28.997) (3.362,28.003) (nan,nan) (3.152,32.086) (3.348,30.914) (nan,nan) (3.163,35.146) (3.337,33.854) (nan,nan) (3.674,0.810) (3.826,2.190) (nan,nan) (3.664,3.850) (3.836,5.150) (nan,nan) (3.652,6.910) (3.848,8.090) (nan,nan) (3.639,9.996) (3.861,11.004) (nan,nan) (3.626,13.121) (3.874,13.879) (nan,nan) (3.615,16.290) (3.885,16.710) (nan,nan) (3.610,19.493) (3.890,19.507) (nan,nan) (3.614,22.697) (3.886,22.303) (nan,nan) (3.625,25.869) (3.875,25.131) (nan,nan) (3.638,28.997) (3.862,28.003) (nan,nan) (3.652,32.086) (3.848,30.914) (nan,nan) (3.663,35.146) (3.837,33.854) (nan,nan) (4.174,0.810) (4.326,2.190) (nan,nan) (4.164,3.850) (4.336,5.150) (nan,nan) (4.152,6.910) (4.348,8.090) (nan,nan) (4.139,9.996) (4.361,11.004) (nan,nan) (4.126,13.121) (4.374,13.879) (nan,nan) (4.115,16.290) (4.385,16.710) (nan,nan) (4.110,19.493) (4.390,19.507) (nan,nan) (4.114,22.697) (4.386,22.303) (nan,nan) (4.125,25.869) (4.375,25.131) (nan,nan) (4.138,28.997) (4.362,28.003) (nan,nan) (4.152,32.086) (4.348,30.914) (nan,nan) (4.163,35.146) (4.337,33.854) (nan,nan) (4.674,0.810) (4.826,2.190) (nan,nan) (4.664,3.850) (4.836,5.150) (nan,nan) (4.652,6.910) (4.848,8.090) (nan,nan) (4.639,9.996) (4.861,11.004) (nan,nan) (4.626,13.121) (4.874,13.879) (nan,nan) (4.615,16.290) (4.885,16.710) (nan,nan) (4.610,19.493) (4.890,19.507) (nan,nan) (4.614,22.697) (4.886,22.303) (nan,nan) (4.625,25.869) (4.875,25.131) (nan,nan) (4.638,28.997) (4.862,28.003) (nan,nan) (4.652,32.086) (4.848,30.914) (nan,nan) (4.663,35.146) (4.837,33.854) (nan,nan) (5.174,0.810) (5.326,2.190) (nan,nan) (5.164,3.850) (5.336,5.150) (nan,nan) (5.152,6.910) (5.348,8.090) (nan,nan) (5.139,9.996) (5.361,11.004) (nan,nan) (5.126,13.121) (5.374,13.879) (nan,nan) (5.115,16.290) (5.385,16.710) (nan,nan) (5.110,19.493) (5.390,19.507) (nan,nan) (5.114,22.697) (5.386,22.303) (nan,nan) (5.125,25.869) (5.375,25.131) (nan,nan) (5.138,28.997) (5.362,28.003) (nan,nan) (5.152,32.086) (5.348,30.914) (nan,nan) (5.163,35.146) (5.337,33.854) (nan,nan) (5.674,0.810) (5.826,2.190) (nan,nan) (5.664,3.850) (5.836,5.150) (nan,nan) (5.652,6.910) (5.848,8.090) (nan,nan) (5.639,9.996) (5.861,11.004) (nan,nan) (5.626,13.121) (5.874,13.879) (nan,nan) (5.615,16.290) (5.885,16.710) (nan,nan) (5.610,19.493) (5.890,19.507) (nan,nan) (5.614,22.697) (5.886,22.303) (nan,nan) (5.625,25.869) (5.875,25.131) (nan,nan) (5.638,28.997) (5.862,28.003) (nan,nan) (5.652,32.086) (5.848,30.914) (nan,nan) (5.663,35.146) (5.837,33.854) (nan,nan) (6.174,0.810) (6.326,2.190) (nan,nan) (6.164,3.850) (6.336,5.150) (nan,nan) (6.152,6.910) (6.348,8.090) (nan,nan) (6.139,9.996) (6.361,11.004) (nan,nan) (6.126,13.121) (6.374,13.879) (nan,nan) (6.115,16.290) (6.385,16.710) (nan,nan) (6.110,19.493) (6.390,19.507) (nan,nan) (6.114,22.697) (6.386,22.303) (nan,nan) (6.125,25.869) (6.375,25.131) (nan,nan) (6.138,28.997) (6.362,28.003) (nan,nan) (6.152,32.086) (6.348,30.914) (nan,nan) (6.163,35.146) (6.337,33.854) (nan,nan) (6.674,0.810) (6.826,2.190) (nan,nan) (6.664,3.850) (6.836,5.150) (nan,nan) (6.652,6.910) (6.848,8.090) (nan,nan) (6.639,9.996) (6.861,11.004) (nan,nan) (6.626,13.121) (6.874,13.879) (nan,nan) (6.615,16.290) (6.885,16.710) (nan,nan) (6.610,19.493) (6.890,19.507) (nan,nan) (6.614,22.697) (6.886,22.303) (nan,nan) (6.625,25.869) (6.875,25.131) (nan,nan) (6.638,28.997) (6.862,28.003) (nan,nan) (6.652,32.086) (6.848,30.914) (nan,nan) (6.663,35.146) (6.837,33.854) (nan,nan) (7.174,0.810) (7.326,2.190) (nan,nan) (7.164,3.850) (7.336,5.150) (nan,nan) (7.152,6.910) (7.348,8.090) (nan,nan) (7.139,9.996) (7.361,11.004) (nan,nan) (7.126,13.121) (7.374,13.879) (nan,nan) (7.115,16.290) (7.385,16.710) (nan,nan) (7.110,19.493) (7.390,19.507) (nan,nan) (7.114,22.697) (7.386,22.303) (nan,nan) (7.125,25.869) (7.375,25.131) (nan,nan) (7.138,28.997) (7.362,28.003) (nan,nan) (7.152,32.086) (7.348,30.914) (nan,nan) (7.163,35.146) (7.337,33.854) (nan,nan) (7.674,0.810) (7.826,2.190) (nan,nan) (7.664,3.850) (7.836,5.150) (nan,nan) (7.652,6.910) (7.848,8.090) (nan,nan) (7.639,9.996) (7.861,11.004) (nan,nan) (7.626,13.121) (7.874,13.879) (nan,nan) (7.615,16.290) (7.885,16.710) (nan,nan) (7.610,19.493) (7.890,19.507) (nan,nan) (7.614,22.697) (7.886,22.303) (nan,nan) (7.625,25.869) (7.875,25.131) (nan,nan) (7.638,28.997) (7.862,28.003) (nan,nan) (7.652,32.086) (7.848,30.914) (nan,nan) (7.663,35.146) (7.837,33.854) (nan,nan) (8.174,0.810) (8.326,2.190) (nan,nan) (8.164,3.850) (8.336,5.150) (nan,nan) (8.152,6.910) (8.348,8.090) (nan,nan) (8.139,9.996) (8.361,11.004) (nan,nan) (8.126,13.121) (8.374,13.879) (nan,nan) (8.115,16.290) (8.385,16.710) (nan,nan) (8.110,19.493) (8.390,19.507) (nan,nan) (8.114,22.697) (8.386,22.303) (nan,nan) (8.125,25.869) (8.375,25.131) (nan,nan) (8.138,28.997) (8.362,28.003) (nan,nan) (8.152,32.086) (8.348,30.914) (nan,nan) (8.163,35.146) (8.337,33.854) (nan,nan) (8.674,0.810) (8.826,2.190) (nan,nan) (8.664,3.850) (8.836,5.150) (nan,nan) (8.652,6.910) (8.848,8.090) (nan,nan) (8.639,9.996) (8.861,11.004) (nan,nan) (8.626,13.121) (8.874,13.879) (nan,nan) (8.615,16.290) (8.885,16.710) (nan,nan) (8.610,19.493) (8.890,19.507) (nan,nan) (8.614,22.697) (8.886,22.303) (nan,nan) (8.625,25.869) (8.875,25.131) (nan,nan) (8.638,28.997) (8.862,28.003) (nan,nan) (8.652,32.086) (8.848,30.914) (nan,nan) (8.663,35.146) (8.837,33.854) (nan,nan) (9.174,0.810) (9.326,2.190) (nan,nan) (9.164,3.850) (9.336,5.150) (nan,nan) (9.152,6.910) (9.348,8.090) (nan,nan) (9.139,9.996) (9.361,11.004) (nan,nan) (9.126,13.121) (9.374,13.879) (nan,nan) (9.115,16.290) (9.385,16.710) (nan,nan) (9.110,19.493) (9.390,19.507) (nan,nan) (9.114,22.697) (9.386,22.303) (nan,nan) (9.125,25.869) (9.375,25.131) (nan,nan) (9.138,28.997) (9.362,28.003) (nan,nan) (9.152,32.086) (9.348,30.914) (nan,nan) (9.163,35.146) (9.337,33.854) (nan,nan) (9.674,0.810) (9.826,2.190) (nan,nan) (9.664,3.850) (9.836,5.150) (nan,nan) (9.652,6.910) (9.848,8.090) (nan,nan) (9.639,9.996) (9.861,11.004) (nan,nan) (9.626,13.121) (9.874,13.879) (nan,nan) (9.615,16.290) (9.885,16.710) (nan,nan) (9.610,19.493) (9.890,19.507) (nan,nan) (9.614,22.697) (9.886,22.303) (nan,nan) (9.625,25.869) (9.875,25.131) (nan,nan) (9.638,28.997) (9.862,28.003) (nan,nan) (9.652,32.086) (9.848,30.914) (nan,nan) (9.663,35.146) (9.837,33.854) (nan,nan)};
+  \addplot[qmteal, dashed, thick, domain=0:10, samples=2] {19.6};
+  \addplot[qmblue, very thick, domain=0:10, samples=80] {19.6*(1-exp(-0.5*x))};
+  \addplot[qmorange, very thick, domain=0:10, samples=80] {19.6+(32-19.6)*exp(-0.5*x)};
+  \addplot[qmpurple, very thick, domain=0:10, samples=80] {19.6+(8-19.6)*exp(-0.5*x)};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:10.2,19.6) {① $v_{\text{t}} = 19.6$};
+  \node[font=\small, anchor=west, text=qmblue, fill=white, inner sep=1pt] at (axis cs:10.2,11) {② 由靜止};
+  \node[font=\small, anchor=west, text=qmorange!80!black, fill=white, inner sep=1pt] at (axis cs:10.2,30) {③ 向下擲出};
+  \node[font=\small, anchor=west, text=qmpurple, fill=white, inner sep=1pt] at (axis cs:10.2,5) {④ $v(0) = 8$};
+\end{axis}
+\end{tikzpicture}
+\caption{線性阻力下落 $\frac{\dd v}{\dd t} = 9.8 - 0.5\,v$ 的方向場（灰色短線）。
+① 在 $v = 19.6\ \si{\metre\per\second}$ 那一行，所有小線段都是水平的：這是終端速度；
+② 由靜止開始（藍）、③ 以 $32\ \si{\metre\per\second}$ 向下擲出（橙）、④ 以 $8\ \si{\metre\per\second}$ 開始（紫），
+三條解曲線都順着小線段走，最後都匯到 ①。比 $v_{\text{t}}$ 快的物體會\textbf{減速}——方向場在上半部向下傾斜。}
+\label{fig:ch10-field-drag}
+\end{figure}
+
+\textbf{怎樣讀圖 \ref{fig:ch10-field-drag}：}
+\begin{enumerate}
+  \item 先看小線段的\textbf{傾斜方向}：在 $v < 19.6$ 的區域，線段向右上傾斜（速度增加）；在 $v > 19.6$ 的區域，向右下傾斜（速度減少）。
+  \item 再看\textbf{傾斜程度}：離 $v = 19.6$ 越遠，線段越陡——偏離越大，回復得越快。
+  \item 最後把「一條路」畫出來：從任何一點出發，像\textbf{順着水流漂的樹葉}一樣沿着小線段走，就得到解曲線。
+\end{enumerate}
+注意：同一行（同一個 $v$）上的線段都互相平行。這是因為這條方程的右邊不含 $t$——
+規則不隨時間改變，這種方程稱為\kw{自治方程}{autonomous equation}。
+
+\conceptcard{方向場}{direction field}
+{把方程 $\frac{\dd y}{\dd t} = f(t, y)$ 在平面上每一點規定的斜率畫成小線段；解曲線是處處與小線段相切的曲線。}
+{圖 \ref{fig:ch10-field-drag}：不用解方程，也能看出所有下落物體最後都以 $19.6\ \si{\metre\per\second}$ 下落。}
+{天氣圖上的風向箭頭、洋流圖、磁鐵周圍鐵粉排成的「磁力線」，都是方向場的親戚（第 16 章的\textbf{向量場}）。
+ 工程師常先畫方向場，判斷系統會不會「失控」，再決定是否需要精確計算。}
+{像一張\textbf{畫滿風向箭頭的地圖}：你不知道一個氣球具體會怎樣飄，但看着箭頭，就能畫出它大概的路線，也知道它最後會被吹到哪裡。}
+
+\subsection{平衡解}
+
+圖 \ref{fig:ch10-field-drag} 中那條水平的線 $v = 19.6$ 很特別：如果一開始就以這個速度下落，速度\textbf{永遠不變}。
+
+\begin{definition}[平衡解]
+  對自治方程 $\frac{\dd y}{\dd t} = f(y)$，若某個常數 $y^{*}$ 使 $f(y^{*}) = 0$，
+  則 $y(t) = y^{*}$（一條水平線）是一個解，稱為\kw{平衡解}{equilibrium solution}，$y^{*}$ 稱為\kw{平衡點}{equilibrium point}。
+\end{definition}
+
+找平衡點很容易：令右邊等於 0，解一條\textbf{代數方程}。例如 $9.8 - 0.5\,v = 0$ 給出 $v^{*} = 19.6$。
+
+\subsection{穩定與不穩定}
+
+平衡點有兩種。把一顆小球放在碗底，輕輕推一下，它會滾回碗底：這是\kw{穩定平衡}{stable equilibrium}。
+把一枝鉛筆豎立在筆尖上，理論上可以平衡，但最輕微的擾動就會令它倒下：這是\kw{不穩定平衡}{unstable equilibrium}。
+
+對一階自治方程，判斷穩定性有一個簡單的圖示方法，稱為\kw{相線}{phase line}：
+在一條直線（代表 $y$）上標出平衡點，然後在每一段區間看 $f(y)$ 的正負號——
+正號畫向上的箭頭（$y$ 會增加），負號畫向下的箭頭（$y$ 會減少）。
+兩邊箭頭都指向它的平衡點是穩定的；兩邊箭頭都背離它的是不穩定的。
+
+\subsection{例子：人口的邏輯斯諦模型}
+
+一個池塘裡的魚：魚少的時候，數目按比例增長（像複利）；魚多了，食物不夠，增長減慢；
+超過池塘能養活的數目，數目反而會減少。最簡單的模型是
+\begin{equation}
+  \frac{\dd P}{\dd t} = rP\left(1 - \frac{P}{K}\right)
+  \label{eq:ch10-logistic}
+\end{equation}
+
+\begin{symlist}
+  P(t) & 族群的數目（例如魚的數目）。 \\
+  r & 內在增長率，單位 $\text{年}^{-1}$（每年）：魚很少、食物充足時，每條魚每年「帶來」多少條新魚。 \\
+  K & \kw{環境承載量}{carrying capacity}：環境能長期養活的最大數目。 \\
+  1 - \frac{P}{K} & 「擁擠修正」：$P$ 遠小於 $K$ 時約為 1（自由增長）；$P = K$ 時為 0（停止增長）；$P > K$ 時為負（數目下降）。
+\end{symlist}
+
+這條方程稱為\kw{邏輯斯諦方程}{logistic equation}。它是非線性的（展開後有 $P^2$），但仍可分離變數；
+不過我們不求公式，而是用方向場和相線看它。
+
+平衡點：令 $rP\left(1 - \frac{P}{K}\right) = 0$，得 $P^{*} = 0$ 和 $P^{*} = K$。
+\begin{itemize}
+  \item $0 < P < K$：右邊為正，$P$ 增加（箭頭向上）。
+  \item $P > K$：右邊為負，$P$ 減少（箭頭向下）。
+\end{itemize}
+所以 $P^{*} = K$ 上下兩邊的箭頭都指向它——穩定；$P^{*} = 0$ 上方的箭頭背離它——不穩定
+（只要有幾條魚，數目就會增長離開 0）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  % 相線
+  \begin{scope}[>=Stealth]
+    \draw[thick, ->] (0,-0.3) -- (0,5.6) node[above, font=\small] {$P$};
+    \fill[qmteal] (0,4) circle (0.1);
+    \draw[qmred, thick, fill=white] (0,0.5) circle (0.1);
+    \node[font=\small, left] at (-0.2,4) {$K$};
+    \node[font=\small, left] at (-0.2,0.5) {$0$};
+    \draw[->, very thick, qmblue] (0.45,1.2) -- (0.45,3.5);
+    \draw[->, very thick, qmblue] (0.45,5.4) -- (0.45,4.5);
+    \node[font=\small, right, align=left] at (0.7,4.0) {① 穩定：\\兩邊都指向它};
+    \node[font=\small, right, align=left] at (0.7,0.5) {② 不穩定：\\箭頭離開它};
+    \node[font=\small, right] at (0.7,2.35) {$f > 0$，上升};
+    \node[font=\small, right] at (0.7,5.1) {$f < 0$，下降};
+    \node[font=\small] at (1.0,-0.9) {相線};
+  \end{scope}
+  % 方向場與解
+  \begin{scope}[xshift=5.2cm, yshift=-0.55cm]
+  \begin{axis}[
+      width=9.4cm, height=7.2cm,
+      xlabel={時間 $t$（年）}, ylabel={$\frac{P}{K}$},
+      xmin=0, xmax=8, ymin=0, ymax=1.5,
+      tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmgray!70, thin, unbounded coords=jump] coordinates {(0.118,0.066) (0.382,0.084) (nan,nan) (0.137,0.205) (0.363,0.245) (nan,nan) (0.149,0.351) (0.351,0.399) (nan,nan) (0.152,0.501) (0.348,0.549) (nan,nan) (0.146,0.652) (0.354,0.698) (nan,nan) (0.131,0.808) (0.369,0.842) (nan,nan) (0.114,0.972) (0.386,0.978) (nan,nan) (0.130,1.142) (0.370,1.108) (nan,nan) (0.169,1.303) (0.331,1.247) (nan,nan) (0.197,1.457) (0.303,1.393) (nan,nan) (0.618,0.066) (0.882,0.084) (nan,nan) (0.637,0.205) (0.863,0.245) (nan,nan) (0.649,0.351) (0.851,0.399) (nan,nan) (0.652,0.501) (0.848,0.549) (nan,nan) (0.646,0.652) (0.854,0.698) (nan,nan) (0.631,0.808) (0.869,0.842) (nan,nan) (0.614,0.972) (0.886,0.978) (nan,nan) (0.630,1.142) (0.870,1.108) (nan,nan) (0.669,1.303) (0.831,1.247) (nan,nan) (0.697,1.457) (0.803,1.393) (nan,nan) (1.118,0.066) (1.382,0.084) (nan,nan) (1.137,0.205) (1.363,0.245) (nan,nan) (1.149,0.351) (1.351,0.399) (nan,nan) (1.152,0.501) (1.348,0.549) (nan,nan) (1.146,0.652) (1.354,0.698) (nan,nan) (1.131,0.808) (1.369,0.842) (nan,nan) (1.114,0.972) (1.386,0.978) (nan,nan) (1.130,1.142) (1.370,1.108) (nan,nan) (1.169,1.303) (1.331,1.247) (nan,nan) (1.197,1.457) (1.303,1.393) (nan,nan) (1.618,0.066) (1.882,0.084) (nan,nan) (1.637,0.205) (1.863,0.245) (nan,nan) (1.649,0.351) (1.851,0.399) (nan,nan) (1.652,0.501) (1.848,0.549) (nan,nan) (1.646,0.652) (1.854,0.698) (nan,nan) (1.631,0.808) (1.869,0.842) (nan,nan) (1.614,0.972) (1.886,0.978) (nan,nan) (1.630,1.142) (1.870,1.108) (nan,nan) (1.669,1.303) (1.831,1.247) (nan,nan) (1.697,1.457) (1.803,1.393) (nan,nan) (2.118,0.066) (2.382,0.084) (nan,nan) (2.137,0.205) (2.363,0.245) (nan,nan) (2.149,0.351) (2.351,0.399) (nan,nan) (2.152,0.501) (2.348,0.549) (nan,nan) (2.146,0.652) (2.354,0.698) (nan,nan) (2.131,0.808) (2.369,0.842) (nan,nan) (2.114,0.972) (2.386,0.978) (nan,nan) (2.130,1.142) (2.370,1.108) (nan,nan) (2.169,1.303) (2.331,1.247) (nan,nan) (2.197,1.457) (2.303,1.393) (nan,nan) (2.618,0.066) (2.882,0.084) (nan,nan) (2.637,0.205) (2.863,0.245) (nan,nan) (2.649,0.351) (2.851,0.399) (nan,nan) (2.652,0.501) (2.848,0.549) (nan,nan) (2.646,0.652) (2.854,0.698) (nan,nan) (2.631,0.808) (2.869,0.842) (nan,nan) (2.614,0.972) (2.886,0.978) (nan,nan) (2.630,1.142) (2.870,1.108) (nan,nan) (2.669,1.303) (2.831,1.247) (nan,nan) (2.697,1.457) (2.803,1.393) (nan,nan) (3.118,0.066) (3.382,0.084) (nan,nan) (3.137,0.205) (3.363,0.245) (nan,nan) (3.149,0.351) (3.351,0.399) (nan,nan) (3.152,0.501) (3.348,0.549) (nan,nan) (3.146,0.652) (3.354,0.698) (nan,nan) (3.131,0.808) (3.369,0.842) (nan,nan) (3.114,0.972) (3.386,0.978) (nan,nan) (3.130,1.142) (3.370,1.108) (nan,nan) (3.169,1.303) (3.331,1.247) (nan,nan) (3.197,1.457) (3.303,1.393) (nan,nan) (3.618,0.066) (3.882,0.084) (nan,nan) (3.637,0.205) (3.863,0.245) (nan,nan) (3.649,0.351) (3.851,0.399) (nan,nan) (3.652,0.501) (3.848,0.549) (nan,nan) (3.646,0.652) (3.854,0.698) (nan,nan) (3.631,0.808) (3.869,0.842) (nan,nan) (3.614,0.972) (3.886,0.978) (nan,nan) (3.630,1.142) (3.870,1.108) (nan,nan) (3.669,1.303) (3.831,1.247) (nan,nan) (3.697,1.457) (3.803,1.393) (nan,nan) (4.118,0.066) (4.382,0.084) (nan,nan) (4.137,0.205) (4.363,0.245) (nan,nan) (4.149,0.351) (4.351,0.399) (nan,nan) (4.152,0.501) (4.348,0.549) (nan,nan) (4.146,0.652) (4.354,0.698) (nan,nan) (4.131,0.808) (4.369,0.842) (nan,nan) (4.114,0.972) (4.386,0.978) (nan,nan) (4.130,1.142) (4.370,1.108) (nan,nan) (4.169,1.303) (4.331,1.247) (nan,nan) (4.197,1.457) (4.303,1.393) (nan,nan) (4.618,0.066) (4.882,0.084) (nan,nan) (4.637,0.205) (4.863,0.245) (nan,nan) (4.649,0.351) (4.851,0.399) (nan,nan) (4.652,0.501) (4.848,0.549) (nan,nan) (4.646,0.652) (4.854,0.698) (nan,nan) (4.631,0.808) (4.869,0.842) (nan,nan) (4.614,0.972) (4.886,0.978) (nan,nan) (4.630,1.142) (4.870,1.108) (nan,nan) (4.669,1.303) (4.831,1.247) (nan,nan) (4.697,1.457) (4.803,1.393) (nan,nan) (5.118,0.066) (5.382,0.084) (nan,nan) (5.137,0.205) (5.363,0.245) (nan,nan) (5.149,0.351) (5.351,0.399) (nan,nan) (5.152,0.501) (5.348,0.549) (nan,nan) (5.146,0.652) (5.354,0.698) (nan,nan) (5.131,0.808) (5.369,0.842) (nan,nan) (5.114,0.972) (5.386,0.978) (nan,nan) (5.130,1.142) (5.370,1.108) (nan,nan) (5.169,1.303) (5.331,1.247) (nan,nan) (5.197,1.457) (5.303,1.393) (nan,nan) (5.618,0.066) (5.882,0.084) (nan,nan) (5.637,0.205) (5.863,0.245) (nan,nan) (5.649,0.351) (5.851,0.399) (nan,nan) (5.652,0.501) (5.848,0.549) (nan,nan) (5.646,0.652) (5.854,0.698) (nan,nan) (5.631,0.808) (5.869,0.842) (nan,nan) (5.614,0.972) (5.886,0.978) (nan,nan) (5.630,1.142) (5.870,1.108) (nan,nan) (5.669,1.303) (5.831,1.247) (nan,nan) (5.697,1.457) (5.803,1.393) (nan,nan) (6.118,0.066) (6.382,0.084) (nan,nan) (6.137,0.205) (6.363,0.245) (nan,nan) (6.149,0.351) (6.351,0.399) (nan,nan) (6.152,0.501) (6.348,0.549) (nan,nan) (6.146,0.652) (6.354,0.698) (nan,nan) (6.131,0.808) (6.369,0.842) (nan,nan) (6.114,0.972) (6.386,0.978) (nan,nan) (6.130,1.142) (6.370,1.108) (nan,nan) (6.169,1.303) (6.331,1.247) (nan,nan) (6.197,1.457) (6.303,1.393) (nan,nan) (6.618,0.066) (6.882,0.084) (nan,nan) (6.637,0.205) (6.863,0.245) (nan,nan) (6.649,0.351) (6.851,0.399) (nan,nan) (6.652,0.501) (6.848,0.549) (nan,nan) (6.646,0.652) (6.854,0.698) (nan,nan) (6.631,0.808) (6.869,0.842) (nan,nan) (6.614,0.972) (6.886,0.978) (nan,nan) (6.630,1.142) (6.870,1.108) (nan,nan) (6.669,1.303) (6.831,1.247) (nan,nan) (6.697,1.457) (6.803,1.393) (nan,nan) (7.118,0.066) (7.382,0.084) (nan,nan) (7.137,0.205) (7.363,0.245) (nan,nan) (7.149,0.351) (7.351,0.399) (nan,nan) (7.152,0.501) (7.348,0.549) (nan,nan) (7.146,0.652) (7.354,0.698) (nan,nan) (7.131,0.808) (7.369,0.842) (nan,nan) (7.114,0.972) (7.386,0.978) (nan,nan) (7.130,1.142) (7.370,1.108) (nan,nan) (7.169,1.303) (7.331,1.247) (nan,nan) (7.197,1.457) (7.303,1.393) (nan,nan) (7.618,0.066) (7.882,0.084) (nan,nan) (7.637,0.205) (7.863,0.245) (nan,nan) (7.649,0.351) (7.851,0.399) (nan,nan) (7.652,0.501) (7.848,0.549) (nan,nan) (7.646,0.652) (7.854,0.698) (nan,nan) (7.631,0.808) (7.869,0.842) (nan,nan) (7.614,0.972) (7.886,0.978) (nan,nan) (7.630,1.142) (7.870,1.108) (nan,nan) (7.669,1.303) (7.831,1.247) (nan,nan) (7.697,1.457) (7.803,1.393) (nan,nan)};
+    \addplot[qmteal, dashed, thick, domain=0:8, samples=2] {1};
+    \foreach \p in {0.03, 0.2, 1.4} {
+      \addplot[qmblue, very thick, domain=0:8, samples=80] {1/(1+(1/\p-1)*exp(-x))};
+    }
+    \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:8.15,1.0) {③ $P = K$};
+    \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:4.6,0.3) {④ S 形增長};
+    \node[font=\small, anchor=south west, fill=white, inner sep=1pt] at (axis cs:1.5,1.26) {⑤ 過多，回落};
+  \end{axis}
+  \end{scope}
+\end{tikzpicture}
+\caption{邏輯斯諦方程（$r = 1\ \text{年}^{-1}$）。左：相線。① $P = K$ 是穩定平衡（實心點）；② $P = 0$ 是不穩定平衡（空心點）。
+右：方向場與三條解曲線。③ 所有正的起點最後都趨向環境承載量 $K$；④ 由很少的數目開始，先慢、後快、再慢，形成 S 形曲線；
+⑤ 超過 $K$ 的族群數目會回落。}
+\label{fig:ch10-logistic}
+\end{figure}
+
+\subsection{穩定性的判別法：再次用到泰勒近似}
+
+為什麼穩定平衡附近的解會「指數式地」靠近平衡點？設 $y^{*}$ 是平衡點，$f(y^{*}) = 0$。
+在它附近，用第 6 章的一階泰勒近似：
+\[
+  f(y) \approx f(y^{*}) + f'(y^{*})\,(y - y^{*}) = f'(y^{*})\,(y - y^{*}).
+\]
+令偏離量 $u = y - y^{*}$，方程變成 $\frac{\dd u}{\dd t} \approx f'(y^{*})\,u$——這正是\S\ref{sec:ch10-separable} 的指數方程！所以
+\begin{equation}
+  u(t) \approx u_0\,\ee^{f'(y^{*})\,t}
+  \label{eq:ch10-linearize}
+\end{equation}
+
+\begin{symlist}
+  u = y - y^{*} & 解偏離平衡點的量。 \\
+  f'(y^{*}) & 右邊函數在平衡點的導數（斜率）。它決定偏離量是增長還是衰減。 \\
+  u_0 & 開始時的偏離量（很小）。
+\end{symlist}
+
+\begin{keyidea}[穩定性判別]
+  \begin{itemize}
+    \item $f'(y^{*}) < 0$：偏離量按指數\textbf{衰減}，平衡點\textbf{穩定}。
+    \item $f'(y^{*}) > 0$：偏離量按指數\textbf{增長}，平衡點\textbf{不穩定}。
+    \item $f'(y^{*}) = 0$：一階近似不夠，要看更高階的項。
+  \end{itemize}
+  這種「在平衡點附近用直線近似非線性方程」的方法，稱為\kw{線性化}{linearization}，是物理學最常用的技巧之一。
+\end{keyidea}
+
+\begin{example}[邏輯斯諦方程的穩定性]
+  用判別法驗證：$f(P) = rP\left(1 - \frac{P}{K}\right)$ 的平衡點 $0$ 不穩定、$K$ 穩定。若 $r = 0.5\ \text{年}^{-1}$，
+  族群比 $K$ 少了 10\%，大約多久後只少 1\%？
+\end{example}
+\begin{solution}
+  展開 $f(P) = rP - \frac{r}{K}P^2$，求導：$f'(P) = r - \frac{2r}{K}P$。
+  \begin{itemize}
+    \item $P^{*} = 0$：$f'(0) = r > 0$，不穩定。
+    \item $P^{*} = K$：$f'(K) = r - 2r = -r < 0$，穩定。
+  \end{itemize}
+  在 $K$ 附近，偏離量 $u \approx u_0\,\ee^{-rt}$。要由 10\% 減到 1\%，需要 $\ee^{-rt} = 0.1$：
+  \[
+    t = \frac{\ln 10}{r} = \frac{2.303}{0.5\ \text{年}^{-1}} \approx 4.6\ \text{年}.
+  \]
+  注意：這個答案用了線性化，只在偏離量「小」時準確；10\% 已經算小，所以誤差不大。
+\end{solution}
+
+\begin{example}[跳傘者的平衡速度]
+  平方阻力下落 $\frac{\dd v}{\dd t} = g - \frac{c}{m}v^2$（取向下為正）有哪些平衡點？哪個穩定？
+\end{example}
+\begin{solution}
+  令右邊為 0：$v^2 = \frac{mg}{c}$，$v^{*} = \pm\sqrt{\frac{mg}{c}} = \pm v_{\text{t}}$。
+  求導：$f'(v) = -\frac{2c}{m}v$。
+  \begin{itemize}
+    \item $v^{*} = +v_{\text{t}}$：$f' < 0$，穩定——這就是終端速度。
+    \item $v^{*} = -v_{\text{t}}$：$f' > 0$，不穩定。但要小心：這個平衡點其實\textbf{沒有物理意義}。
+          $-cv^2$ 這個寫法假設物體向下運動；物體向上時阻力應該向下，正確的寫法是 $-c\,v|v|$。
+          數學模型只在它的假設成立的範圍內可信——這是一個很好的提醒。
+  \end{itemize}
+\end{solution}
+
+\conceptcard{穩定平衡}{stable equilibrium}
+{一個令變化率為零的狀態，而且稍為偏離後，系統會自己回到這個狀態。}
+{碗底的小球；終端速度；室溫下的咖啡（無論熱或冷，最後都回到室溫）；池塘魚數回到 $K$。}
+{恆溫器、自動駕駛的定速系統、人體體溫調節（約 37 °C）、電網頻率（香港為 50 Hz）都要設計成穩定平衡；
+ 工程師最怕的就是「本來以為穩定，其實不穩定」的設計。}
+{像\textbf{不倒翁}：推它一下，它搖幾搖就回到直立。鉛筆立在筆尖則是不穩定平衡——理論上能站，但一碰就倒。}
+
+\subsection{解曲線為什麼不相交？}
+
+圖 \ref{fig:ch10-field-drag} 和圖 \ref{fig:ch10-logistic} 中，解曲線互相靠近，卻從不交叉。
+這不是巧合。數學上有一條\kw{存在唯一性定理}{existence and uniqueness theorem}：
+只要 $f(t, y)$ 和 $\frac{\partial f}{\partial y}$ 夠「平滑」（連續），通過每一點\textbf{恰好有一條}解曲線。
+如果兩條相交，交點就有兩個不同的「將來」，違反唯一性。
+
+一個重要的推論：\textbf{解曲線不能穿過平衡解}。例如在邏輯斯諦方程裡，起點在 $0 < P < K$ 的族群，
+會越來越接近 $K$，但在有限時間內永遠不會「到達」或「超過」$K$。
+
+\subsection{一階線性方程與積分因子（選讀）}
+
+一階\textbf{線性}方程的一般形式是 $\frac{\dd y}{\dd t} + p(t)\,y = q(t)$。當 $p$ 和 $q$ 依賴 $t$ 時，一般不能分離變數，
+但有一個巧妙的技巧：兩邊乘上\kw{積分因子}{integrating factor} $\mu(t) = \ee^{\int p\,\dd t}$。
+因為 $\frac{\dd \mu}{\dd t} = p\,\mu$，由乘積法則，左邊正好變成一個乘積的導數：
+\[
+  \mu\frac{\dd y}{\dd t} + p\,\mu\,y = \frac{\dd}{\dd t}(\mu\,y).
+\]
+於是 $\frac{\dd}{\dd t}(\mu y) = \mu q$，兩邊積分就行了。
+
+\textbf{例子：}$\frac{\dd y}{\dd t} + y = t$。這裡 $p = 1$，$\mu = \ee^{t}$。
+$\frac{\dd}{\dd t}(\ee^{t}y) = t\,\ee^{t}$，用分部積分（第 8 章）得 $\ee^{t}y = (t - 1)\ee^{t} + C$，所以
+\[
+  y = \underbrace{(t - 1)}_{\text{跟隨外來推動}} + \underbrace{C\,\ee^{-t}}_{\text{逐漸消失}}.
+\]
+注意解的結構：一部分「跟隨」右邊的驅動項，另一部分是齊次方程 $\frac{\dd y}{\dd t} + y = 0$ 的解，會隨時間消失。
+這個結構在\S\ref{sec:ch10-forced} 的受迫振動中會再出現。跳過本小節不影響後文。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}我們身邊能長久存在的東西，幾乎都處於\textbf{穩定平衡}：原子、行星軌道、生態系統、體溫。
+不穩定的狀態不會持久——就算一開始處於不穩定平衡，隨機的微小擾動也會令它離開。所以找平衡點和判斷穩定性，
+往往比求出完整的解更有用。方向場和相線讓我們\textbf{不解方程}就得到這些資訊。
+
+\medskip
+\textbf{接近穩定平衡的例子：}終端速度、室溫下的物體、單擺靜止時垂直向下。
+
+\textbf{不穩定的例子：}單擺倒立向上、鉛筆立在筆尖、雪崩前的積雪、核子連鎖反應（中子數目按指數增長，$f' > 0$）。
+
+\textbf{科技應用：}控制工程（自動駕駛、火箭姿態控制、無人機懸停）的核心工作，就是把本來不穩定的平衡「變成」穩定的：
+用感測器量度偏離，再用馬達把它推回去——相當於人為地把 $f'$ 變成負數。
+\end{physmeaning}
+
+\begin{simplebox}
+  方向場＝在地圖上每一點畫一支「往這邊走」的小箭頭。順着箭頭走，就是解。
+  箭頭指向的「終點」是穩定平衡，箭頭逃離的點是不穩定平衡。
+  判斷方法：在平衡點附近，右邊的斜率 $f'$ 是負的就穩定，正的就不穩定。
+\end{simplebox}
+
+\begin{think}[常見誤解：「平衡點就是沒有受力的地方，一定很穩。」]
+  平衡只說明「在這一點，變化率為零」，不說明「偏離後會回來」。
+  豎立的鉛筆、山頂上的球都處於平衡，但都不穩定。判斷穩定性要看平衡點\textbf{附近}的變化率（$f'$ 的正負號），不能只看平衡點本身。
+\end{think}
+
+\begin{think}
+  在圖 \ref{fig:ch10-logistic} 中，由 $P = 0.03K$ 開始的曲線，在什麼時候增長得最快？
+  （提示：$f(P) = rP\left(1 - \frac{P}{K}\right)$ 是 $P$ 的二次函數，頂點在 $P = \frac{K}{2}$。所以族群達到承載量一半時增長最快，
+  這正是 S 形曲線最陡的地方。漁業管理中「最大可持續捕撈量」的概念就來自這裡。）
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{二階常係數線性方程與簡諧振動}
+\label{sec:ch10-second}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  前兩節處理的都是\textbf{一階}方程：知道現在的值，就知道下一刻怎樣變。
+  但牛頓第二定律給出的是\textbf{加速度}，是二階方程。最重要的例子是彈簧：它把物體拉回原位，
+  物體卻因為有速度而「衝過頭」，於是來回振動。這一節回答：\textbf{含二階導數的方程不能直接分離變數，怎樣解？
+  為什麼答案會是正弦波？}
+\end{bridge}
+
+\subsection{問題：彈簧上的物體}
+
+把一個質量 $m$ 的物體接在彈簧上，放在光滑的桌面（圖 \ref{fig:ch10-spring}）。
+彈簧不伸不縮時，物體所在的位置稱為\kw{平衡位置}{equilibrium position}，取為 $x = 0$。
+把物體拉到 $x$，彈簧會把它拉回去，力的大小和拉開的距離成正比：
+\begin{equation}
+  F = -kx
+  \label{eq:ch10-hooke}
+\end{equation}
+
+\begin{symlist}
+  F & 彈簧對物體的力，單位 N。 \\
+  x & 物體離開平衡位置的位移，單位 m。拉長時 $x > 0$，壓縮時 $x < 0$。 \\
+  k & \kw{彈性常數}{spring constant}，單位 $\si{\newton\per\metre}$：拉長 1 m 需要多少牛頓的力。越硬的彈簧 $k$ 越大。由實驗量得。 \\
+  \text{負號} & 力永遠指向平衡位置：拉長時向回拉，壓縮時向外推。這種力稱為\kw{回復力}{restoring force}。
+\end{symlist}
+
+這條規律稱為\kw{胡克定律}{Hooke\textquotesingle s law}（十七世紀英國科學家胡克提出）。代入牛頓第二定律 $m\ddot{x} = F$：
+\begin{equation}
+  m\ddot{x} + kx = 0 \qquad\text{或}\qquad \ddot{x} = -\omega_0^2\,x,\quad \omega_0 = \sqrt{\frac{k}{m}}
+  \label{eq:ch10-sho}
+\end{equation}
+
+\begin{symlist}
+  \ddot{x} & 加速度 $\frac{\dd^2 x}{\dd t^2}$。 \\
+  \omega_0 & 一個由 $k$ 和 $m$ 組成的常數，單位 $\si{\per\second}$（驗證：$\mathrm{N\,m^{-1}\,kg^{-1}} = \mathrm{(kg\,m\,s^{-2})\,m^{-1}\,kg^{-1}} = \mathrm{s^{-2}}$，開方後是 $\si{\per\second}$）。下面會看到它就是振動的\textbf{角頻率}（第 2 章）。 \\
+  \text{這條方程} & 二階、線性、常係數、齊次。它稱為\kw{簡諧振子}{simple harmonic oscillator}方程，是整個物理學中最重要的一條方程。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, thick]
+  \foreach \y/\xm/\lab/\note in {3.2/3.0/{① 平衡位置 $x = 0$}/{彈簧不受力}, 1.6/4.0/{② 拉長：$x > 0$}/{力向左 $F = -kx$}, 0/2.2/{③ 壓縮：$x < 0$}/{力向右}} {
+    \fill[pattern=north east lines, pattern color=qmgray] (-0.3,\y-0.4) rectangle (0,\y+0.4);
+    \draw (0,\y-0.4) -- (0,\y+0.4);
+    \draw[decorate, decoration={coil, aspect=0.4, segment length=2.2mm, amplitude=2.2mm}] (0,\y) -- (\xm,\y);
+    \draw[fill=qmorange!40] (\xm,\y-0.35) rectangle (\xm+0.7,\y+0.35);
+    \node[font=\small] at (\xm+0.35,\y) {$m$};
+    \draw (-0.3,\y-0.4) -- (6.2,\y-0.4);
+    \node[font=\small, anchor=west] at (6.5,\y+0.1) {\lab};
+    \node[font=\scriptsize, anchor=west, text=qmgray!80!black] at (6.5,\y-0.3) {\note};
+  }
+  \draw[qmgray, dashed, thin] (3.35,-0.6) -- (3.35,3.8);
+  \node[font=\scriptsize, qmgray, above] at (3.35,3.8) {$x = 0$};
+  \draw[->, qmred, very thick] (4.2,2.05) -- (3.4,2.05);
+  \draw[->, qmred, very thick] (2.4,0.45) -- (3.2,0.45);
+  \draw[<->, qmblue, thin] (3.35,1.05) -- node[below, font=\scriptsize] {$x$} (4.35,1.05);
+\end{tikzpicture}
+\caption{彈簧振子。① 平衡位置：彈簧不伸不縮，物體不受力；② 拉長 $x$，彈簧的力（紅箭頭）向左，指向平衡位置；
+③ 壓縮時，力向右，仍然指向平衡位置。回復力永遠把物體拉回 $x = 0$。}
+\label{fig:ch10-spring}
+\end{figure}
+
+\subsection{舊方法為什麼不夠？}
+
+方程 $\ddot{x} = -\omega_0^2 x$ 說：「$x$ 的二階導數是 $x$ 本身乘上一個負數。」
+我們不能像\S\ref{sec:ch10-separable} 那樣把 $\dd x$ 和 $\dd t$ 分開，因為這裡有 $\dd t^2$。
+但這句話本身是一個很好的提示：\textbf{哪些函數微分兩次會變回自己（乘一個負數）？}
+第 5 章的答案：$\frac{\dd^2}{\dd t^2}\cos(\omega_0 t) = -\omega_0^2\cos(\omega_0 t)$，$\sin$ 也一樣。
+所以 $\cos(\omega_0 t)$ 和 $\sin(\omega_0 t)$ 都是解。
+
+這次我們「猜中」了。但如果方程多了一項，例如 $\ddot{x} + 3\dot{x} + 2x = 0$，就不容易猜。
+我們需要一個\textbf{系統化}的方法。
+
+\subsection{新想法：猜 $\ee^{rt}$，得到特徵方程}
+
+考慮一般的\textbf{二階常係數線性齊次方程}：
+\begin{equation}
+  a\,\ddot{x} + b\,\dot{x} + c\,x = 0
+  \label{eq:ch10-2nd-hom}
+\end{equation}
+
+\begin{symlist}
+  a,\ b,\ c & 常數（$a \neq 0$）。在彈簧問題裡，$a = m$（質量），$b$ 是阻尼（\S\ref{sec:ch10-damped}），$c = k$（彈性常數）。 \\
+  x(t) & 未知函數。
+\end{symlist}
+
+方程要求：$x$、$\dot{x}$、$\ddot{x}$ 乘上常數後加起來等於 0，而且對每一個 $t$ 都成立。
+如果三者的「形狀」不同，很難互相抵消。有沒有一種函數，微分後形狀不變？有：\textbf{指數函數}。
+$\frac{\dd}{\dd t}\ee^{rt} = r\,\ee^{rt}$，$\frac{\dd^2}{\dd t^2}\ee^{rt} = r^2\,\ee^{rt}$——每次微分只是多乘一個 $r$。
+
+\textbf{第一步：猜 $x = \ee^{rt}$ 並代入。}
+\[
+  a\,r^2\ee^{rt} + b\,r\,\ee^{rt} + c\,\ee^{rt} = 0
+  \;\Longrightarrow\;
+  \ee^{rt}\,(a r^2 + b r + c) = 0.
+\]
+\textbf{第二步：}$\ee^{rt}$ 永遠不等於 0，所以括號必須等於 0：
+\begin{equation}
+  a r^2 + b r + c = 0
+  \label{eq:ch10-char}
+\end{equation}
+
+\begin{symlist}
+  r & 待求的常數，可以是實數或複數。 \\
+  a r^2 + b r + c & 把原方程的 $\ddot{x}$ 換成 $r^2$、$\dot{x}$ 換成 $r$、$x$ 換成 1 得到的多項式，稱為\kw{特徵多項式}{characteristic polynomial}。 \\
+  \text{這條方程} & 稱為\kw{特徵方程}{characteristic equation}。它把一個\textbf{微分方程}變成了一個中學就會解的\textbf{二次方程}！
+\end{symlist}
+
+\textbf{第三步：}用二次公式求根：
+\begin{equation}
+  r_{1,2} = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+  \label{eq:ch10-roots}
+\end{equation}
+
+\begin{symlist}
+  r_1,\ r_2 & 兩個根（取 $+$ 號和 $-$ 號）。每個根給出一個解 $\ee^{r_1 t}$、$\ee^{r_2 t}$。 \\
+  b^2 - 4ac & \kw{判別式}{discriminant}。它的正負號決定根是兩個實數、一個重根，還是一對複數——對應三種完全不同的物理行為。
+\end{symlist}
+
+\subsection{疊加原理：兩個解加起來還是解}
+
+我們得到兩個解 $\ee^{r_1 t}$ 和 $\ee^{r_2 t}$。怎樣得到\textbf{所有}的解？關鍵是線性方程的一個性質。
+
+\begin{keyidea}[疊加原理]
+  若 $x_1(t)$ 和 $x_2(t)$ 都是\textbf{線性齊次}方程 $a\ddot{x} + b\dot{x} + cx = 0$ 的解，那麼對任何常數 $C_1$、$C_2$，
+  \begin{equation}
+    x(t) = C_1\,x_1(t) + C_2\,x_2(t)
+    \label{eq:ch10-superposition}
+  \end{equation}
+  也是解。這稱為\kw{疊加原理}{superposition principle}。
+\end{keyidea}
+
+\begin{symlist}
+  x_1,\ x_2 & 兩個已知的解。 \\
+  C_1,\ C_2 & 任意常數（可以是複數）。 \\
+  C_1 x_1 + C_2 x_2 & 兩個解的\kw{線性組合}{linear combination}（第 14 章會詳細介紹這個概念）。
+\end{symlist}
+
+\textbf{證明：}把 $x = C_1 x_1 + C_2 x_2$ 代入左邊。因為導數對加法和常數倍是「線性」的
+（$\frac{\dd}{\dd t}(C_1 x_1 + C_2 x_2) = C_1\dot{x}_1 + C_2\dot{x}_2$），
+\[
+  a\ddot{x} + b\dot{x} + cx
+  = C_1\underbrace{(a\ddot{x}_1 + b\dot{x}_1 + cx_1)}_{= 0}
+  + C_2\underbrace{(a\ddot{x}_2 + b\dot{x}_2 + cx_2)}_{= 0} = 0.
+\]
+證畢。注意每一步都依賴方程是\textbf{線性}的：如果方程有 $x^2$，$(C_1x_1 + C_2x_2)^2$ 會產生交叉項 $2C_1C_2x_1x_2$，證明就失敗了。
+
+進一步可以證明（這裡不證）：只要 $x_1$ 和 $x_2$ 不是彼此的常數倍，式 \eqref{eq:ch10-superposition} 就包含了\textbf{所有}的解，
+即它是\textbf{通解}。它有兩個任意常數，正好配合二階方程的兩個初始條件（\S\ref{sec:ch10-what}）。
+
+\conceptcard{疊加原理}{superposition principle}
+{線性齊次方程的任意兩個解，乘上常數再相加，仍然是解。}
+{兩個音叉同時響，空氣中的聲波就是兩個波相加；湖面上兩塊石頭激起的水波，相遇後各自穿過對方繼續前進。}
+{降噪耳機：產生一個和噪音相反的聲波，兩者相加等於零；電路分析中把複雜的電源拆成幾個簡單的電源分別計算再相加；
+ 第 17 章的傅立葉分析把任何週期訊號拆成正弦波之和，完全建基於疊加原理；量子力學的「疊加態」（冊E）也是它。}
+{像\textbf{調色盤上的顏色}（在光的三原色意義上）：紅光加綠光得到黃光，每種光各自的貢獻互不干擾，只是簡單相加。
+ 非線性系統則像\textbf{化學反應}：把兩種東西混在一起，會產生全新的東西。}
+
+\subsection{三種情況}
+
+根據判別式的正負號，特徵方程的根有三種情況（表 \ref{tab:ch10-roots}）。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+判別式 & 根 & 通解 & 行為 \\
+\midrule
+$b^2 - 4ac > 0$ & 兩個不同實根 $r_1,\ r_2$ & $x = C_1\ee^{r_1 t} + C_2\ee^{r_2 t}$ & 指數增長或衰減，不振動 \\
+$b^2 - 4ac = 0$ & 一個重根 $r$ & $x = (C_1 + C_2 t)\,\ee^{rt}$ & 指數增長或衰減，不振動 \\
+$b^2 - 4ac < 0$ & 一對複數根 $\alpha \pm i\beta$ & $x = \ee^{\alpha t}(A\cos\beta t + B\sin\beta t)$ & \textbf{振動}，振幅按 $\ee^{\alpha t}$ 變化 \\
+\bottomrule
+\end{tabular}
+\caption{二階常係數線性齊次方程 $a\ddot{x} + b\dot{x} + cx = 0$ 的三種情況。}
+\label{tab:ch10-roots}
+\end{table}
+
+\textbf{情況一：兩個不同實根。}直接用疊加原理：$x = C_1\ee^{r_1 t} + C_2\ee^{r_2 t}$。
+
+\textbf{情況二：重根。}只得到一個解 $\ee^{rt}$，還缺一個。可以驗證 $t\,\ee^{rt}$ 也是解
+（重根時 $r = -\frac{b}{2a}$，代入後各項剛好抵消，見習題）。所以通解是 $(C_1 + C_2 t)\,\ee^{rt}$。
+
+\textbf{情況三：複數根——振動從這裡來。}判別式為負時，平方根裡是負數，這正是第 11 章引入複數的原因。
+令 $\alpha = -\frac{b}{2a}$，$\beta = \frac{\sqrt{4ac - b^2}}{2a}$，兩個根是 $r = \alpha \pm i\beta$。用第 11 章的歐拉公式：
+\[
+  \ee^{(\alpha + i\beta)t} = \ee^{\alpha t}\,\ee^{i\beta t} = \ee^{\alpha t}\,(\cos\beta t + i\sin\beta t).
+\]
+另一個根給出 $\ee^{\alpha t}(\cos\beta t - i\sin\beta t)$。由疊加原理，這兩個複數解的\textbf{和的一半}、\textbf{差除以 $2i$} 也是解：
+\[
+  \frac{\ee^{(\alpha+i\beta)t} + \ee^{(\alpha-i\beta)t}}{2} = \ee^{\alpha t}\cos\beta t,
+  \qquad
+  \frac{\ee^{(\alpha+i\beta)t} - \ee^{(\alpha-i\beta)t}}{2i} = \ee^{\alpha t}\sin\beta t.
+\]
+兩個都是\textbf{實數}函數！所以實數通解是 $x = \ee^{\alpha t}(A\cos\beta t + B\sin\beta t)$。
+複數只是中途的工具，最後的物理答案是實數——就像過河用的船，上岸後就不用帶着走。
+
+\subsection{簡諧振動}
+
+對簡諧振子 $m\ddot{x} + kx = 0$：$a = m$，$b = 0$，$c = k$。特徵方程 $mr^2 + k = 0$，
+$r^2 = -\frac{k}{m} = -\omega_0^2$，所以 $r = \pm i\omega_0$（$\alpha = 0$，$\beta = \omega_0$）。通解：
+\begin{equation}
+  x(t) = A\cos\omega_0 t + B\sin\omega_0 t
+  \label{eq:ch10-sho-sol}
+\end{equation}
+
+\begin{symlist}
+  \omega_0 & $\sqrt{\frac{k}{m}}$，\kw{固有角頻率}{natural angular frequency}：系統「自己」振動時的角頻率，單位 $\si{\radian\per\second}$（即 $\si{\per\second}$）。 \\
+  A,\ B & 兩個任意常數，由初始條件決定：$t = 0$ 代入得 $A = x(0)$；求導後代入得 $B\omega_0 = \dot{x}(0)$。 \\
+  \cos,\ \sin & 因為 $\alpha = 0$，沒有 $\ee^{\alpha t}$ 因子：振幅既不增長也不衰減，永遠振下去（沒有摩擦的理想情況）。
+\end{symlist}
+
+用和角公式（第 2 章），兩項可以合併成一個餘弦：
+\begin{equation}
+  x(t) = X\cos(\omega_0 t - \phi), \qquad X = \sqrt{A^2 + B^2}, \qquad \tan\phi = \frac{B}{A}
+  \label{eq:ch10-sho-amp}
+\end{equation}
+
+\begin{symlist}
+  X & \kw{振幅}{amplitude}：最大位移，單位 m。 \\
+  \phi & \kw{相位常數}{phase constant}（希臘字母 phi），單位弧度：決定振動在 $t = 0$ 時進行到哪個階段。$\phi$ 的象限要由 $A$、$B$ 的正負號判斷。 \\
+  \omega_0 t - \phi & 整個括號稱為\kw{相位}{phase}，每增加 $2\pi$，振動重複一次。
+\end{symlist}
+
+\textbf{推導：}展開 $X\cos(\omega_0 t - \phi) = X\cos\phi\cos\omega_0 t + X\sin\phi\sin\omega_0 t$，
+和式 \eqref{eq:ch10-sho-sol} 比較，得 $A = X\cos\phi$，$B = X\sin\phi$。平方相加得 $X^2 = A^2 + B^2$，相除得 $\tan\phi = \frac{B}{A}$。
+
+振動的週期和頻率：
+\begin{equation}
+  T = \frac{2\pi}{\omega_0} = 2\pi\sqrt{\frac{m}{k}}, \qquad f = \frac{1}{T} = \frac{\omega_0}{2\pi}
+  \label{eq:ch10-period}
+\end{equation}
+
+\begin{symlist}
+  T & \kw{週期}{period}：振動一次所需的時間，單位 s。注意這裡的 $T$ 是週期，不是\S\ref{sec:ch10-separable} 的溫度。 \\
+  f & \kw{頻率}{frequency}：每秒振動的次數，單位 Hz。 \\
+  2\pi & 因為相位增加 $2\pi$ 才完成一次振動。
+\end{symlist}
+
+\begin{keyidea}[週期和振幅無關]
+  式 \eqref{eq:ch10-period} 中沒有振幅 $X$：\textbf{不論拉開多遠，振動一次的時間都一樣}。
+  拉得遠，回復力大，跑得快，剛好補回多走的路。這個性質稱為\kw{等時性}{isochronism}，是擺鐘和石英錶能夠準確計時的原因。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12.5cm, height=6.8cm,
+    xlabel={時間 $t$（s）}, ylabel={位移 $x$（m）},
+    xmin=0, xmax=0.72, ymin=-0.1, ymax=0.108,
+    xtick={0,0.1,0.2,0.3,0.4,0.5,0.6,0.7},
+    ytick={-0.0707,0,0.05,0.0707},
+    yticklabels={$-0.071$,0,0.05,0.071},
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false,
+    scaled x ticks=false, scaled y ticks=false]
+  \addplot[qmgray, thick, dashed, domain=0:0.72, samples=150] {0.05*cos(deg(20*x))};
+  \addplot[qmblue, very thick, domain=0:0.72, samples=150] {0.0707*cos(deg(20*x-pi/4))};
+  \addplot[only marks, mark=*, mark size=2pt, qmorange] coordinates {(0,0.05)};
+  \draw[<->, qmred, thick] (axis cs:0.0393,-0.085) -- node[below, font=\small, fill=white, inner sep=1pt] {① 週期 $T \approx 0.314$ s} (axis cs:0.3535,-0.085);
+  \draw[<->, qmteal, thick] (axis cs:0.3535,0) -- (axis cs:0.3535,0.0707);
+  \node[font=\small, anchor=south, text=qmteal, fill=white, inner sep=1pt] at (axis cs:0.3535,0.084) {② 振幅 $X \approx 0.071$ m};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.02,0.092) {③ 起點 $x(0) = 0.05$};
+  \draw[->, thin] (axis cs:0.03,0.086) -- (axis cs:0.004,0.053);
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt, text=qmgray!80!black] at (axis cs:0.73,0.05) {④ 由靜止放手};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt, text=qmblue] at (axis cs:0.73,0.0) {⑤ 初速 $1\ \si{\metre\per\second}$};
+\end{axis}
+\end{tikzpicture}
+\caption{彈簧振子 $m = 0.5$ kg、$k = 200\ \si{\newton\per\metre}$ 的振動（見下面的例題「彈簧振子」）。
+① 相鄰兩個波峰相隔一個週期 $T = \frac{2\pi}{20} \approx 0.314$ s；② 藍線的振幅約 0.071 m；
+③ 兩條曲線都由 $x = 0.05$ m 出發；④ 灰色虛線：由靜止放手，振幅就是 0.05 m；⑤ 藍線：開始時還有向右 $1\ \si{\metre\per\second}$ 的速度，
+所以先繼續向外衝，振幅較大，波峰也\textbf{延遲}了（相位常數 $\phi = \frac{\pi}{4}$）。兩條曲線的\textbf{週期完全相同}。}
+\label{fig:ch10-sho}
+\end{figure}
+
+\begin{example}[彈簧振子]
+  質量 $0.5$ kg 的物體接在 $k = 200\ \si{\newton\per\metre}$ 的彈簧上。在 $t = 0$ 時，它位於 $x = 0.05$ m，並以 $1\ \si{\metre\per\second}$ 向外運動。
+  求 (a) 角頻率、週期和頻率；(b) $x(t)$；(c) 最大速度。
+\end{example}
+\begin{solution}
+  (a) $\omega_0 = \sqrt{\frac{200}{0.5}} = \sqrt{400} = 20\ \si{\radian\per\second}$；
+  $T = \frac{2\pi}{20} \approx 0.314$ s；$f = \frac{1}{T} \approx 3.18$ Hz。每秒振動約 3 次。
+
+  (b) 初始條件給出 $A = x(0) = 0.05$ m，$B = \frac{\dot{x}(0)}{\omega_0} = \frac{1}{20} = 0.05$ m。所以
+  \[
+    x(t) = 0.05\cos 20t + 0.05\sin 20t = 0.0707\cos\left(20t - \frac{\pi}{4}\right)\ \mathrm{m},
+  \]
+  其中 $X = \sqrt{0.05^2 + 0.05^2} \approx 0.0707$ m，$\tan\phi = 1$，$A$、$B$ 都是正數，所以 $\phi = \frac{\pi}{4}$（$45^\circ$）。
+
+  (c) $\dot{x} = -X\omega_0\sin(\omega_0 t - \phi)$，最大值 $X\omega_0 = 0.0707 \times 20 \approx 1.41\ \si{\metre\per\second}$，
+  出現在物體經過平衡位置的時候。
+\end{solution}
+
+\subsection{能量守恆：另一個角度看振動}
+
+把簡諧振子方程 $m\ddot{x} + kx = 0$ 兩邊乘上 $\dot{x}$：
+\[
+  m\dot{x}\ddot{x} + kx\dot{x} = 0
+  \;\Longrightarrow\;
+  \frac{\dd}{\dd t}\left(\frac{1}{2}m\dot{x}^2 + \frac{1}{2}kx^2\right) = 0.
+\]
+（用連鎖律檢查：$\frac{\dd}{\dd t}\frac{1}{2}m\dot{x}^2 = m\dot{x}\ddot{x}$，$\frac{\dd}{\dd t}\frac{1}{2}kx^2 = kx\dot{x}$。）
+所以括號內的量不隨時間改變：
+\begin{equation}
+  E = \frac{1}{2}m\dot{x}^2 + \frac{1}{2}kx^2 = \text{常數}
+  \label{eq:ch10-energy}
+\end{equation}
+
+\begin{symlist}
+  \frac{1}{2}m\dot{x}^2 & \kw{動能}{kinetic energy}：運動的能量，單位 J。 \\
+  \frac{1}{2}kx^2 & 彈簧的\kw{位能}{potential energy}：拉長或壓縮彈簧所儲存的能量，單位 J（第 8 章：彈簧做的功）。 \\
+  E & 總能量。沒有摩擦時保持不變：動能和位能不斷互相轉換。
+\end{symlist}
+
+上面的彈簧振子例題中，$E = \frac{1}{2} \times 200 \times 0.0707^2 \approx 0.50$ J（在最遠點全是位能），
+等於 $\frac{1}{2} \times 0.5 \times 1.41^2 \approx 0.50$ J（在平衡位置全是動能）。
+
+\subsection{單擺：從非線性方程到簡諧振子}
+
+第 1 章用量綱分析得到單擺週期 $P = k\sqrt{\frac{\ell}{g}}$，但無法求出純數字 $k$；第 6 章用小角度近似得到 $k = 2\pi$。
+現在用本節的語言（方程的分類、特徵方程）把這個推導重看一次，看清楚每一步在做什麼。
+單擺擺錘沿圓弧運動，弧長 $s = \ell\theta$。重力沿圓弧方向的分量是 $-mg\sin\theta$（負號：指向最低點）。牛頓第二定律：
+\[
+  m\ell\ddot{\theta} = -mg\sin\theta
+  \;\Longrightarrow\;
+  \ddot{\theta} = -\frac{g}{\ell}\sin\theta.
+\]
+這是\textbf{非線性}方程（表 \ref{tab:ch10-classify}）。但第 6 章說：角度小時 $\sin\theta \approx \theta$。於是
+\begin{equation}
+  \ddot{\theta} \approx -\frac{g}{\ell}\,\theta
+  \qquad\Longrightarrow\qquad
+  \omega_0 = \sqrt{\frac{g}{\ell}}, \quad P = 2\pi\sqrt{\frac{\ell}{g}}
+  \label{eq:ch10-pendulum}
+\end{equation}
+
+\begin{symlist}
+  \theta & 擺繩偏離垂直方向的角度，單位弧度（必須用弧度，$\sin\theta \approx \theta$ 才成立）。 \\
+  \ell & 擺長，單位 m。 \\
+  g & 重力加速度，約 $9.8\ \si{\metre\per\second\squared}$。 \\
+  P & 週期（沿用第 1 章的符號）。量綱分析求不出的純數字 $2\pi$，來自「相位增加 $2\pi$ 完成一次振動」。
+\end{symlist}
+
+$\ell = 1$ m 時，$P = 2\pi\sqrt{\frac{1}{9.8}} \approx 2.01$ s，和第 1 章圖中的實驗數據吻合。
+這個例子顯示了物理學的典型路線：\textbf{非線性方程 \ensuremath{\rightarrow}（小振幅）線性化 \ensuremath{\rightarrow} 簡諧振子 \ensuremath{\rightarrow} 正弦解}。
+
+\subsection{兩個實根：倒立的單擺}
+
+如果把單擺倒過來（像雜技演員在手指上豎一根竹竿），$\theta$ 由\textbf{正上方}量起，重力會把它推離，而不是拉回。小角度時
+\[
+  \ddot{\theta} = +\frac{g}{\ell}\,\theta.
+\]
+特徵方程 $r^2 = \frac{g}{\ell}$，兩個\textbf{實}根 $r = \pm\sqrt{\frac{g}{\ell}}$。令 $\kappa = \sqrt{\frac{g}{\ell}}$（希臘字母 kappa），通解 $\theta = C_1\ee^{\kappa t} + C_2\ee^{-\kappa t}$
+中的第一項會按指數增長——竹竿倒下。
+
+\begin{example}[竹竿多快倒下？]
+  長 1 m 的竹竿（當作倒立單擺）由靜止開始，只偏離垂直 0.01 rad（約 $0.6^\circ$）。約多久偏到 0.5 rad？
+\end{example}
+\begin{solution}
+  $\sqrt{\frac{g}{\ell}} = \sqrt{9.8} \approx 3.13\ \si{\per\second}$。初始條件 $\theta(0) = 0.01$、$\dot{\theta}(0) = 0$ 給出
+  $C_1 = C_2 = 0.005$，即 $\theta = 0.01\cosh(3.13\,t)$（$\cosh u = \frac{\ee^{u} + \ee^{-u}}{2}$，第 2 章選讀）。
+  令 $\theta = 0.5$：$\cosh(3.13\,t) = 50$，$3.13\,t \approx 4.61$，$t \approx 1.5$ s。
+  （0.5 rad 已不算很小，這只是估計。）只要一秒多，微小的偏差就放大了 50 倍——這就是為什麼平衡竹竿需要不停調整手的位置。
+  這和\S\ref{sec:ch10-field} 的「不穩定平衡」完全一致：特徵方程有一個正實根，就是不穩定。
+\end{solution}
+
+\conceptcard{簡諧振動}{simple harmonic motion}
+{受到和位移成正比的回復力（$F = -kx$）時的運動，解是正弦波 $x = X\cos(\omega_0 t - \phi)$，週期和振幅無關。}
+{0.5 kg 物體接在 $200\ \si{\newton\per\metre}$ 的彈簧上：每秒振動約 3.2 次；1 m 長的單擺週期約 2.0 s；
+ 石英錶的石英晶體每秒振動 $32\,768$ 次（$2^{15}$，方便電子電路分頻成每秒一次）。}
+{鐘錶計時；汽車避震；樂器的音高；手機裡的振動馬達；原子在固體中的熱振動（冊C）；LC 電路的電磁振盪是收音機選台的基礎（冊D）；
+ 量子力學中的量子諧振子（冊E）。}
+{像\textbf{盪鞦韆}（擺幅小時）：到最高點時停一停（速度 0、位能最大），到最低點時最快（動能最大），來來回回，每次所需時間都一樣。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}第 6 章說過：任何系統在\textbf{穩定平衡點附近}，位能都可以近似成拋物線 $\frac{1}{2}kx^2$，
+回復力近似成 $-kx$。所以\textbf{幾乎所有穩定系統的小振動都是簡諧振動}——分子中原子的振動、橋樑的晃動、
+地震時大廈的搖擺、電路中的電流振盪、光的電磁場振盪。學會一條 $\ddot{x} = -\omega_0^2 x$，就掌握了物理學一半的振動現象。
+
+\medskip
+\textbf{接近理想的例子：}音叉、石英晶體、小角度單擺——摩擦很小，振動維持很久，週期非常穩定。
+
+\textbf{偏離理想的例子：}大角度單擺（$\sin\theta \approx \theta$ 不成立，週期隨振幅變長）；
+拉得太遠的彈簧（超出胡克定律範圍，甚至永久變形）；所有真實的振動最終都會因摩擦停下來（下一節）。
+
+\textbf{科技應用：}石英錶、原子鐘（用原子內部的「振動」計時，\S\ref{sec:SI} 的秒的定義）、
+MEMS 加速度計（手機偵測翻轉的元件，本質是一個微型彈簧振子）。
+\end{physmeaning}
+
+\begin{simplebox}
+  彈簧的規則是「離開越遠，拉回越大」。這條規則的解就是正弦波。
+  解的方法：猜 $\ee^{rt}$，把微分方程變成二次方程；根是虛數，用歐拉公式變回 $\cos$ 和 $\sin$。
+  兩個解加起來還是解（疊加原理），兩個常數由開始的位置和速度決定。
+\end{simplebox}
+
+\begin{think}[常見誤解：「拉得越遠，振動得越慢（週期越長）。」]
+  對理想彈簧和小角度單擺，週期和振幅\textbf{完全無關}（等時性）。拉得遠，路程長，但回復力也大、速度也快，剛好抵消。
+  只有在大振幅、胡克定律或 $\sin\theta \approx \theta$ 不再成立時，週期才會隨振幅改變。
+\end{think}
+
+\begin{think}[常見誤解：「解中出現了 $i$，所以振動是『虛』的。」]
+  複數根只是計算的中間步驟。把兩個互為共軛的複數解適當組合，得到的 $\cos\omega_0 t$ 和 $\sin\omega_0 t$ 都是實數函數，
+  由實數的初始條件決定的解也一定是實數。虛數部分 $\omega_0$ 告訴我們振動有多快，實數部分 $\alpha$ 告訴我們振幅怎樣變。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{阻尼振動}
+\label{sec:ch10-damped}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的簡諧振子會永遠振下去。但現實中，推一下鞦韆，它擺幾下就停了；撥一下結他弦，聲音幾秒後就消失。
+  總有摩擦、空氣阻力或其他機制把振動的能量「吃掉」。這一節回答：\textbf{加上阻力後，方程和解會怎樣改變？
+  為什麼汽車的避震器要設計成「剛好不振動」？}
+\end{bridge}
+
+\subsection{阻尼力與方程}
+
+在很多情況下（例如物體在油或空氣中慢速運動、汽車避震器裡的液壓油），阻力的大小和速度成正比、方向和速度相反：
+$F_{\text{阻}} = -b\dot{x}$。這種阻力稱為\kw{黏滯阻尼}{viscous damping}。加入牛頓第二定律：
+\begin{equation}
+  m\ddot{x} + b\dot{x} + kx = 0
+  \label{eq:ch10-damped}
+\end{equation}
+
+\begin{symlist}
+  m & 質量，單位 kg。 \\
+  b & \kw{阻尼係數}{damping coefficient}，單位 $\si{\newton\second\per\metre}$（即 $\si{\kilogram\per\second}$）。$b$ 越大，阻力越強。由實驗量得。 \\
+  b\dot{x} & 阻力項（移到了左邊，所以是正號）。它和速度有關，所以方程第一次出現了一階導數。 \\
+  k & 彈性常數，單位 $\si{\newton\per\metre}$。
+\end{symlist}
+
+為了讓公式簡潔，除以 $m$ 並引入兩個符號：
+\begin{equation}
+  \ddot{x} + 2\gamma\dot{x} + \omega_0^2 x = 0, \qquad \gamma = \frac{b}{2m}, \quad \omega_0 = \sqrt{\frac{k}{m}}
+  \label{eq:ch10-damped-std}
+\end{equation}
+
+\begin{symlist}
+  \gamma & \kw{阻尼率}{damping rate}（希臘字母 gamma），單位 $\si{\per\second}$。取 $\frac{b}{2m}$（而不是 $\frac{b}{m}$）是為了讓下面的根的公式更整齊。 \\
+  \omega_0 & 沒有阻尼時的固有角頻率（上一節）。 \\
+  2\gamma,\ \omega_0^2 & 單位分別是 $\si{\per\second}$ 和 $\si{\per\second\squared}$，和 $\ddot{x}$、$\dot{x}$、$x$ 配合後，每一項的量綱都是加速度。
+\end{symlist}
+
+\subsection{特徵方程與三種情況}
+
+代入 $x = \ee^{rt}$：$r^2 + 2\gamma r + \omega_0^2 = 0$，
+\begin{equation}
+  r = -\gamma \pm \sqrt{\gamma^2 - \omega_0^2}
+  \label{eq:ch10-damped-roots}
+\end{equation}
+
+\begin{symlist}
+  -\gamma & 兩個根的「中心」，總是負數：阻尼總是令振動衰減。 \\
+  \sqrt{\gamma^2 - \omega_0^2} & 決定根是實數還是複數：比較\textbf{阻尼率} $\gamma$ 和\textbf{固有角頻率} $\omega_0$ 哪個大。
+\end{symlist}
+
+\textbf{（1）欠阻尼：$\gamma < \omega_0$（阻尼弱）。}平方根內是負數，根是一對複數 $-\gamma \pm i\omega_{\text{d}}$，其中
+\begin{equation}
+  x(t) = X\,\ee^{-\gamma t}\cos(\omega_{\text{d}}t - \phi), \qquad \omega_{\text{d}} = \sqrt{\omega_0^2 - \gamma^2}
+  \label{eq:ch10-underdamped}
+\end{equation}
+
+\begin{symlist}
+  \omega_{\text{d}} & \kw{阻尼角頻率}{damped angular frequency}：有阻尼時實際振動的角頻率，比 $\omega_0$ 略小。 \\
+  X\ee^{-\gamma t} & 隨時間按指數衰減的「振幅」，稱為\kw{包絡線}{envelope}。 \\
+  X,\ \phi & 由初始條件決定的兩個常數。
+\end{symlist}
+
+物體仍然來回振動，但振幅越來越小，稱為\kw{欠阻尼}{underdamped}。
+
+\textbf{（2）臨界阻尼：$\gamma = \omega_0$。}重根 $r = -\gamma$，由表 \ref{tab:ch10-roots}：
+\begin{equation}
+  x(t) = (C_1 + C_2 t)\,\ee^{-\gamma t}
+  \label{eq:ch10-critical}
+\end{equation}
+
+\begin{symlist}
+  C_1,\ C_2 & 由初始條件決定：$C_1 = x(0)$，$C_2 = \dot{x}(0) + \gamma x(0)$。 \\
+  t\,\ee^{-\gamma t} & 重根帶來的第二個解。$t$ 增長得比 $\ee^{-\gamma t}$ 衰減得慢，所以乘積最終仍然趨向 0。
+\end{symlist}
+
+\kw{臨界阻尼}{critically damped}的物體\textbf{不振動}，而且是「不振動」的情況中回到平衡位置\textbf{最快}的。
+
+\textbf{（3）過阻尼：$\gamma > \omega_0$（阻尼強）。}兩個不同的負實根 $r_{1,2} = -\gamma \pm \sqrt{\gamma^2 - \omega_0^2}$：
+\begin{equation}
+  x(t) = C_1\ee^{r_1 t} + C_2\ee^{r_2 t}
+  \label{eq:ch10-overdamped}
+\end{equation}
+
+\begin{symlist}
+  r_1 = -\gamma + \sqrt{\gamma^2 - \omega_0^2} & 絕對值較小的根，對應\textbf{慢}的衰減；它主導了長時間的行為。 \\
+  r_2 = -\gamma - \sqrt{\gamma^2 - \omega_0^2} & 絕對值較大的根，對應很快就消失的部分。
+\end{symlist}
+
+\kw{過阻尼}{overdamped}的物體也不振動，但因為阻力太大，它像在蜜糖裡移動一樣，慢慢「爬」回平衡位置。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12.5cm, height=7.2cm,
+    xlabel={時間 $t$（s）}, ylabel={位移 $x$（m）},
+    xmin=0, xmax=2, ymin=-0.1, ymax=0.115,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false,
+    scaled y ticks=false, yticklabel style={/pgf/number format/fixed}]
+  \addplot[qmblue, thick, domain=0:2, samples=400] {exp(-x)*(0.1*cos(deg(9.95*x))+0.01005*sin(deg(9.95*x)))};
+  \addplot[qmblue!50, dashed, domain=0:2, samples=60] {0.1005*exp(-x)};
+  \addplot[qmblue!50, dashed, domain=0:2, samples=60] {-0.1005*exp(-x)};
+  \addplot[qmred, very thick, domain=0:2, samples=200] {(0.1+x)*exp(-10*x)};
+  \addplot[qmteal, very thick, domain=0:2, samples=200] {0.10455*exp(-2.0871*x)-0.004554*exp(-47.913*x)};
+  \node[font=\small, anchor=west, text=qmblue, fill=white, inner sep=1pt] at (axis cs:2.03,-0.02) {① 欠阻尼 $b = 2$};
+  \node[font=\small, anchor=west, text=qmblue!70, fill=white, inner sep=1pt] at (axis cs:0.62,0.075) {② 包絡線 $\pm X\ee^{-\gamma t}$};
+  \node[font=\small, anchor=west, text=qmred, fill=white, inner sep=1pt] at (axis cs:0.75,-0.08) {③ 臨界阻尼 $b = 20$（紅線）：最快回到 0};
+  \node[font=\small, anchor=west, text=qmteal, fill=white, inner sep=1pt] at (axis cs:2.03,0.02) {④ 過阻尼 $b = 50$};
+\end{axis}
+\end{tikzpicture}
+\caption{$m = 1$ kg、$k = 100\ \si{\newton\per\metre}$（$\omega_0 = 10\ \si{\per\second}$），由 $x = 0.1$ m 靜止放手，三種阻尼的比較
+（$b$ 的單位是 $\si{\kilogram\per\second}$）。① 欠阻尼（$\gamma = 1$）：來回振動，振幅逐漸縮小；
+② 振動被夾在兩條指數包絡線之間；③ 臨界阻尼（$\gamma = 10 = \omega_0$）：不越過 0，而且最快回到平衡；
+④ 過阻尼（$\gamma = 25$）：也不越過 0，但慢慢爬回，比臨界阻尼慢得多。}
+\label{fig:ch10-damped}
+\end{figure}
+
+\textbf{怎樣讀圖 \ref{fig:ch10-damped}：}比較三條曲線「多快回到 0 附近」。以「位移小於初始值的 1\%」為標準，
+臨界阻尼約 0.66 s 就達到，過阻尼要約 2.2 s，欠阻尼雖然很快就第一次經過 0，卻要來回振約 4.5 s 才安定下來（超出了圖的範圍）。
+
+\begin{example}[三種阻尼的計算]
+  $m = 1$ kg，$k = 100\ \si{\newton\per\metre}$，由 $x(0) = 0.1$ m 靜止放手。分別就 $b = 2$、$20$、$50\ \si{\kilogram\per\second}$ 求 $x(t)$。
+\end{example}
+\begin{solution}
+  $\omega_0 = \sqrt{\frac{100}{1}} = 10\ \si{\per\second}$，$\gamma = \frac{b}{2m} = \frac{b}{2}$。
+
+  \textbf{$b = 2$：}$\gamma = 1 < 10$，欠阻尼。$\omega_{\text{d}} = \sqrt{100 - 1} \approx 9.95\ \si{\per\second}$。
+  寫成 $x = \ee^{-t}(A\cos 9.95t + B\sin 9.95t)$。$x(0) = A = 0.1$；
+  $\dot{x}(0) = -A + 9.95B = 0$，得 $B \approx 0.0101$。
+  振動週期 $\frac{2\pi}{9.95} \approx 0.63$ s，只比沒有阻尼時（0.628 s）長一點點。
+
+  \textbf{$b = 20$：}$\gamma = 10 = \omega_0$，臨界阻尼。$C_1 = 0.1$，$C_2 = 0 + 10 \times 0.1 = 1$：
+  $x = (0.1 + t)\,\ee^{-10t}$ m。
+
+  \textbf{$b = 50$：}$\gamma = 25 > 10$，過阻尼。$r = -25 \pm \sqrt{625 - 100} = -25 \pm 22.9$，
+  即 $r_1 \approx -2.09$，$r_2 \approx -47.9\ \si{\per\second}$。由 $C_1 + C_2 = 0.1$ 和 $r_1C_1 + r_2C_2 = 0$，
+  解得 $C_1 \approx 0.1046$，$C_2 \approx -0.0046$ m。長時間後 $x \approx 0.105\,\ee^{-2.09t}$：時間常數約 $\frac{1}{2.09} \approx 0.48$ s。
+\end{solution}
+
+\subsection{根在複數平面上的旅程}
+
+式 \eqref{eq:ch10-damped-roots} 的兩個根，隨着 $b$ 由 0 增加，在第 11 章的複數平面上走一條很漂亮的路線（圖 \ref{fig:ch10-rootlocus}）。
+欠阻尼時，$|r|^2 = \gamma^2 + \omega_{\text{d}}^2 = \omega_0^2$，所以兩個根在\textbf{半徑 $\omega_0$ 的圓}上移動；
+臨界時兩根在實軸上相遇；過阻尼時分開，沿實軸一左一右。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+  \draw[->] (-7.2,0) -- (1.2,0) node[right, font=\small] {實部};
+  \draw[->] (0,-3.4) -- (0,3.6) node[above, font=\small] {虛部};
+  \draw[qmgray!60, dashed] (0,3) arc (90:270:3);
+  \draw[qmblue, very thick, ->] (0,3) arc (90:135:3);
+  \draw[qmblue, very thick] (0,3) arc (90:180:3);
+  \draw[qmblue, very thick, ->] (0,-3) arc (270:225:3);
+  \draw[qmblue, very thick] (0,-3) arc (270:180:3);
+  \fill[qmblue] (0,3) circle (0.09); \fill[qmblue] (0,-3) circle (0.09);
+  \node[font=\small, anchor=west] at (0.15,3.05) {① $b = 0$：$\pm i\omega_0$};
+  \fill[qmred] (-3,0) circle (0.1);
+  \node[font=\small, anchor=north, fill=white, inner sep=1pt] at (-3,-0.2) {② 臨界 $-\omega_0$};
+  \draw[qmteal, very thick, ->] (-3,0.06) -- (-6.9,0.06);
+  \draw[qmteal, very thick, ->] (-3,0.06) -- (-0.6,0.06);
+  \node[font=\small, text=qmteal, anchor=south] at (-5.4,0.15) {③ $r_2$ 向左};
+  \node[font=\small, text=qmteal, anchor=south] at (-1.5,0.15) {④ $r_1$ 向右};
+  \node[font=\small, text=qmblue, anchor=east] at (-2.2,2.4) {欠阻尼};
+  \draw[qmgray, <->] (0,0) -- node[right, font=\scriptsize, pos=0.6] {$\omega_0$} (-2.121,2.121);
+\end{tikzpicture}
+\caption{阻尼增加時，特徵方程兩個根的軌跡。① 沒有阻尼時，根在虛軸上 $\pm i\omega_0$（純振動）；
+阻尼增加，兩根沿半徑 $\omega_0$ 的圓弧向左移動（實部 $-\gamma$ 越來越負：衰減越來越快；虛部 $\omega_{\text{d}}$ 越來越小：振動越來越慢）；
+② 臨界阻尼時兩根在 $-\omega_0$ 相遇；③④ 過阻尼時分開，一個向左、一個向右靠近 0。
+靠近 0 的 $r_1$ 衰減很慢——這就是過阻尼比臨界阻尼\textbf{慢}的原因。}
+\label{fig:ch10-rootlocus}
+\end{figure}
+
+\begin{keyidea}[讀根的位置]
+  特徵方程的根 $r = \alpha + i\beta$ 的位置告訴我們一切：
+  \begin{itemize}
+    \item \textbf{實部 $\alpha$}：負\ensuremath{\rightarrow}衰減（穩定），正\ensuremath{\rightarrow}增長（不穩定），零\ensuremath{\rightarrow}不增不減。
+    \item \textbf{虛部 $\beta$}：零\ensuremath{\rightarrow}不振動，非零\ensuremath{\rightarrow}以角頻率 $|\beta|$ 振動。
+  \end{itemize}
+  所以「根在左半平面＝系統穩定」。工程師設計控制系統時，最關心的就是所有根是否都在左半平面。
+\end{keyidea}
+
+\subsection{品質因數：振動能持續多久？}
+
+欠阻尼時，振幅按 $\ee^{-\gamma t}$ 衰減；能量和振幅平方成正比（式 \eqref{eq:ch10-energy}），所以按 $\ee^{-2\gamma t}$ 衰減。
+衡量「阻尼有多弱」的常用指標是
+\begin{equation}
+  Q = \frac{\omega_0}{2\gamma} = \frac{m\,\omega_0}{b}
+  \label{eq:ch10-Q}
+\end{equation}
+
+\begin{symlist}
+  Q & \kw{品質因數}{quality factor}，無量綱。$Q$ 越大，阻尼越弱，振動維持越久。 \\
+  \omega_0 & 固有角頻率。 \\
+  2\gamma & 能量的衰減率，單位 $\si{\per\second}$（能量 $\propto \ee^{-2\gamma t}$）。$Q$ 就是「振動有多快」和「能量散失有多快」的比值。
+\end{symlist}
+
+\textbf{直觀意義：}經過 $Q$ 次振動（時間約 $Q \times \frac{2\pi}{\omega_0} = \frac{\pi}{\gamma}$），振幅降到 $\ee^{-\pi} \approx 4\%$。
+所以 \textbf{$Q$ 約等於「振動停下來之前能振多少次」}。臨界阻尼對應 $Q = \frac{1}{2}$。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+系統 & $Q$ 的數量級 & 說明 \\
+\midrule
+汽車避震 & 約 $0.5$--$1$ & 接近臨界阻尼，壓過坑洞後不會上下彈跳多次 \\
+圖 \ref{fig:ch10-damped} 的欠阻尼例子 & $5$ & 振約 5 次就幾乎停了 \\
+結他弦 & $10^{3}$ 左右 & 聲音持續幾秒 \\
+石英晶體振盪器 & $10^{4}$--$10^{6}$ & 振動極穩定，所以能準確計時 \\
+\bottomrule
+\end{tabular}
+\caption{一些振動系統的品質因數（數量級）。}
+\label{tab:ch10-Q}
+\end{table}
+
+\begin{example}[結他弦的 $Q$]
+  一條結他弦以 440 Hz 振動，錄音顯示聲音的振幅每 1.0 s 減半。估算它的 $Q$。
+\end{example}
+\begin{solution}
+  振幅 $\propto \ee^{-\gamma t}$，每 1.0 s 減半：$\ee^{-\gamma \times 1.0} = \frac{1}{2}$，所以 $\gamma = \ln 2 \approx 0.693\ \si{\per\second}$。
+  $\omega_0 = 2\pi \times 440 \approx 2765\ \si{\per\second}$。
+  \[
+    Q = \frac{\omega_0}{2\gamma} = \frac{2765}{2 \times 0.693} \approx 2.0 \times 10^{3}.
+  \]
+  弦振動約兩千次才明顯停下來。阻尼這麼弱，所以 $\omega_{\text{d}}$ 和 $\omega_0$ 幾乎完全一樣：音高不受阻尼影響。
+\end{solution}
+
+\begin{example}[汽車避震器]
+  一輛車每個車輪分擔約 300 kg，懸吊彈簧的 $k = 3.0 \times 10^{4}\ \si{\newton\per\metre}$。
+  避震器的阻尼係數要多大才達到臨界阻尼？
+\end{example}
+\begin{solution}
+  臨界條件 $\gamma = \omega_0$，即 $\frac{b}{2m} = \sqrt{\frac{k}{m}}$，所以
+  \[
+    b_{\text{臨界}} = 2\sqrt{mk} = 2\sqrt{300 \times 3.0 \times 10^{4}}\ \si{\kilogram\per\second} = 2 \times 3000 = 6.0 \times 10^{3}\ \si{\kilogram\per\second}.
+  \]
+  固有角頻率 $\omega_0 = \sqrt{\frac{3.0 \times 10^{4}}{300}} = 10\ \si{\per\second}$，約 1.6 Hz。
+  實際的汽車通常設計成比臨界稍弱（$Q$ 略大於 $\frac{1}{2}$），在舒適和穩定之間取平衡。
+  避震器老化、阻尼變小時，車子壓過坑洞後會上下彈好幾次——這就是欠阻尼。
+\end{solution}
+
+\conceptcard{阻尼振動}{damped oscillation}
+{有阻力時的振動，方程 $m\ddot{x} + b\dot{x} + kx = 0$。按阻尼率 $\gamma$ 和固有角頻率 $\omega_0$ 的大小分成欠阻尼（振動漸弱）、臨界阻尼（最快回到平衡而不越過）、過阻尼（慢慢爬回）。}
+{$m = 1$ kg、$k = 100\ \si{\newton\per\metre}$ 的振子：$b = 2$ 振約 5 次才停；$b = 20$ 約 0.66 s 就安定；$b = 50$ 要約 2.2 s。}
+{汽車避震器、自動關門器（門慢慢關上而不會「砰」一聲）、指針式電錶（指針要迅速停在讀數上而不來回擺動）、
+ 高樓的\kw{調諧質量阻尼器}{tuned mass damper}（台北 101 大樓內懸掛的大鋼球就是著名例子）、RLC 電路（冊D）。}
+{像\textbf{把門推開後放手}：沒有關門器的彈簧門會來回擺動好幾次（欠阻尼）；
+ 裝了好的關門器，門平穩地一次關上（臨界阻尼）；關門器太「緊」，門要很久才慢慢合上（過阻尼）。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}阻尼決定了「振動的記憶」有多長。任何真實的振子都在把能量散失成熱（冊C），
+所以不受推動的振動終會停止。工程上，阻尼有時是敵人（想要樂器、時鐘振得久，要高 $Q$），
+有時是朋友（想要建築物、車輛、儀器迅速安定，要接近臨界阻尼）。
+
+\medskip
+\textbf{接近臨界阻尼的例子：}汽車避震器、關門器、指針式儀表、硬碟讀寫頭的定位系統。
+
+\textbf{刻意避免阻尼的例子：}音叉、教堂的大鐘、石英錶——它們希望 $Q$ 越高越好。
+
+\textbf{科技應用：}高樓的調諧質量阻尼器在颱風或地震時吸收大樓的振動能量；
+地震儀需要適當的阻尼，才能準確記錄地面運動而不是記錄自己的振動。
+\end{physmeaning}
+
+\begin{simplebox}
+  加上阻力，特徵方程的根就「向左移」。阻力小：仍然振動，但越振越弱。阻力剛好：不振動，最快回到原位。
+  阻力太大：不振動，但慢吞吞地爬回原位。
+\end{simplebox}
+
+\begin{think}[常見誤解：「阻尼越大，停得越快。」]
+  不對！過阻尼反而比臨界阻尼慢（圖 \ref{fig:ch10-damped}）。阻尼大到一定程度後，阻力會「拖住」物體，
+  令它回到平衡的速度也變慢——就像在蜜糖裡走路。「最快停下而不越過平衡」的是臨界阻尼。
+\end{think}
+
+\begin{think}[常見誤解：「有阻尼後，振動的頻率會大大減慢。」]
+  $\omega_{\text{d}} = \sqrt{\omega_0^2 - \gamma^2}$。只要阻尼不太強（$\gamma$ 遠小於 $\omega_0$），$\omega_{\text{d}}$ 和 $\omega_0$ 幾乎相同。
+  例如 $\gamma = 1$、$\omega_0 = 10$ 時，$\omega_{\text{d}} \approx 9.95$，只慢了 0.5\%。阻尼主要影響的是\textbf{振幅}，不是頻率。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{非齊次方程、受迫振動與共振}
+\label{sec:ch10-forced}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的振動都是「放手不管」的：沒有外來推動，阻尼終會令振動停下。但盪鞦韆時，有人在後面\textbf{不斷地推}；
+  收音機的天線不斷受到電台訊號推動；大廈在颱風和地震中不斷受到外力。這一節回答：
+  \textbf{有外力週期性地推動時，振子最後會怎樣動？為什麼以某個特定的節奏推，振幅會變得特別大？}
+\end{bridge}
+
+\subsection{受迫振動的方程}
+
+設外力是一個週期性的推動 $F_0\cos\omega t$，加進上一節的方程：
+\begin{equation}
+  m\ddot{x} + b\dot{x} + kx = F_0\cos\omega t
+  \label{eq:ch10-forced}
+\end{equation}
+
+\begin{symlist}
+  F_0 & 外力的最大值（振幅），單位 N。 \\
+  \omega & \kw{驅動角頻率}{driving angular frequency}：外力推動的節奏，單位 $\si{\per\second}$。它由外面決定（推鞦韆的人、電台），\textbf{和振子本身的 $\omega_0$ 是兩回事}——這是本節最重要的區分。 \\
+  m,\ b,\ k & 質量、阻尼係數、彈性常數，同上一節。 \\
+  \text{這條方程} & 二階、線性、常係數、\textbf{非齊次}（右邊的外力不含 $x$）。
+\end{symlist}
+
+\subsection{非齊次線性方程的解的結構}
+
+我們已經會解齊次方程（右邊為 0）。非齊次方程的解和它有什麼關係？
+
+\begin{keyidea}[通解＝齊次通解＋一個特解]
+  如果 $x_p(t)$ 是非齊次方程 \eqref{eq:ch10-forced} 的\textbf{任何一個}解，那麼它的通解是
+  \begin{equation}
+    x(t) = x_h(t) + x_p(t)
+    \label{eq:ch10-general-inhom}
+  \end{equation}
+  其中 $x_h$ 是對應齊次方程 $m\ddot{x} + b\dot{x} + kx = 0$ 的通解（含兩個任意常數）。
+\end{keyidea}
+
+\begin{symlist}
+  x_h(t) & \kw{齊次解}{homogeneous solution}：上一節的阻尼振動，含兩個由初始條件決定的常數。 \\
+  x_p(t) & \kw{特解}{particular solution}：非齊次方程的某一個解（不含任意常數）。
+\end{symlist}
+
+\textbf{證明：}（1）把 $x_h + x_p$ 代入左邊，因為線性，左邊 $=$ （$x_h$ 的結果）$+$（$x_p$ 的結果）$= 0 + F_0\cos\omega t$ \ensuremath{\checkmark}。
+（2）反過來，若 $x$ 是任何一個解，那麼 $x - x_p$ 代入左邊得 $F_0\cos\omega t - F_0\cos\omega t = 0$，
+所以 $x - x_p$ 是齊次方程的解，即 $x = x_h + x_p$ 的形式。證畢。
+
+\textbf{物理意義：}上一節說過，有阻尼時齊次解按 $\ee^{-\gamma t}$ 衰減。所以
+\begin{itemize}
+  \item $x_h$ 稱為\kw{暫態}{transient}：它記住了初始條件，但過一段時間就消失了；
+  \item $x_p$ 稱為\kw{穩態}{steady state}：它由外力決定，只要外力還在就一直存在。
+\end{itemize}
+過了足夠長的時間，\textbf{振子會「忘記」它是怎樣開始的，只跟着外力的節奏振動。}
+
+\subsection{用複數求穩態解}
+
+猜穩態解是以\textbf{驅動頻率 $\omega$} 振動的正弦波。最簡潔的方法是第 11 章的「複數技巧」：
+$\cos\omega t = \mathrm{Re}\left(\ee^{i\omega t}\right)$。我們先解\textbf{複數}方程
+\[
+  m\ddot{z} + b\dot{z} + kz = F_0\,\ee^{i\omega t},
+\]
+最後取實部。因為方程的係數都是實數，取實部和解方程的次序可以交換（「實部的解＝解的實部」）。
+
+\textbf{第一步：猜 $z = Z\ee^{i\omega t}$}（$Z$ 是一個待求的複數常數）。$\dot{z} = i\omega Z\ee^{i\omega t}$，$\ddot{z} = -\omega^2 Z\ee^{i\omega t}$。代入：
+\[
+  \left(-m\omega^2 + i b\omega + k\right) Z\,\ee^{i\omega t} = F_0\,\ee^{i\omega t}.
+\]
+\textbf{第二步：}約掉 $\ee^{i\omega t}$，用 $k = m\omega_0^2$、$b = 2m\gamma$ 整理：
+\begin{equation}
+  Z = \frac{F_0}{m} \cdot \frac{1}{(\omega_0^2 - \omega^2) + 2i\gamma\omega}
+  \label{eq:ch10-Z}
+\end{equation}
+
+\begin{symlist}
+  Z & 複數振幅：它的\textbf{絕對值}是振動的振幅，它的\textbf{輻角}（第 11 章）告訴我們相位。 \\
+  \omega_0^2 - \omega^2 & 分母的實部：驅動頻率和固有頻率的「差距」。 \\
+  2\gamma\omega & 分母的虛部：來自阻尼。 \\
+  \frac{F_0}{m} & 每單位質量受到的最大外力，單位 $\si{\metre\per\second\squared}$。
+\end{symlist}
+
+\textbf{第三步：}把分母寫成極式 $\rho\,\ee^{i\delta}$，其中 $\rho = \sqrt{(\omega_0^2 - \omega^2)^2 + (2\gamma\omega)^2}$，$\tan\delta = \frac{2\gamma\omega}{\omega_0^2 - \omega^2}$。
+於是 $Z = \frac{F_0}{m\rho}\,\ee^{-i\delta}$，$z = \frac{F_0}{m\rho}\,\ee^{i(\omega t - \delta)}$，取實部：
+\begin{equation}
+  x_p(t) = A(\omega)\cos(\omega t - \delta), \qquad
+  A(\omega) = \frac{\dfrac{F_0}{m}}{\sqrt{(\omega_0^2 - \omega^2)^2 + (2\gamma\omega)^2}}
+  \label{eq:ch10-amp}
+\end{equation}
+
+\begin{symlist}
+  A(\omega) & 穩態振幅，單位 m。它是驅動頻率 $\omega$ 的函數——這個函數的圖像就是\kw{共振曲線}{resonance curve}。 \\
+  \delta & 位移\textbf{落後}外力的相位，由 $0$ 到 $\pi$（$0^\circ$ 到 $180^\circ$）。 \\
+  \omega t - \delta & 振子以\textbf{外力的頻率} $\omega$ 振動，而不是自己的 $\omega_0$。
+\end{symlist}
+
+\subsection{讀懂共振曲線}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11.5cm, height=8cm,
+    xlabel={驅動頻率與固有頻率之比 $\frac{\omega}{\omega_0}$}, ylabel={振幅放大倍數 $\frac{A}{A_{\text{靜}}}$},
+    xmin=0, xmax=2.5, ymin=0, ymax=11.5,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmred, very thick, domain=0:2.5, samples=400] {1/sqrt((1-x^2)^2+(x/10)^2)};
+  \addplot[qmorange, very thick, domain=0:2.5, samples=300] {1/sqrt((1-x^2)^2+(x/5)^2)};
+  \addplot[qmblue, very thick, domain=0:2.5, samples=200] {1/sqrt((1-x^2)^2+(x/2)^2)};
+  \addplot[qmteal, very thick, domain=0:2.5, samples=200] {1/sqrt((1-x^2)^2+(x/0.5)^2)};
+  \addplot[qmgray, dashed] coordinates {(1,0) (1,11.5)};
+  \node[font=\small, anchor=west, text=qmred, fill=white, inner sep=1pt] at (axis cs:1.08,10.2) {① $Q = 10$：又高又窄};
+  \node[font=\small, anchor=west, text=qmorange!80!black, fill=white, inner sep=1pt] at (axis cs:1.12,5.2) {② $Q = 5$};
+  \node[font=\small, anchor=west, text=qmblue, fill=white, inner sep=1pt] at (axis cs:1.35,2.6) {③ $Q = 2$};
+  \node[font=\small, anchor=west, text=qmteal] at (axis cs:2.53,0.2) {④ $Q = 0.5$：沒有峰};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.05,2.1) {⑤ 慢推：$A \approx A_{\text{靜}}$};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:1.75,1.2) {⑥ 快推：$A \to 0$};
+\end{axis}
+\end{tikzpicture}
+\caption{共振曲線：穩態振幅（以靜態位移 $A_{\text{靜}} = \frac{F_0}{k}$ 為單位）對驅動頻率。
+① 阻尼越小（$Q$ 越大），共振峰越高越窄，峰高約等於 $Q$；②③ $Q$ 較小，峰較矮較寬；④ 臨界阻尼（$Q = \frac{1}{2}$）時根本沒有峰；
+⑤ 推得很慢，振子「跟得上」外力，位移約等於靜態位移；⑥ 推得很快，振子來不及反應，振幅趨向 0。
+灰色虛線標示 $\omega = \omega_0$。}
+\label{fig:ch10-resonance}
+\end{figure}
+
+把式 \eqref{eq:ch10-amp} 分三個區域看（圖 \ref{fig:ch10-resonance}）：
+\begin{enumerate}
+  \item \textbf{慢推（$\omega$ 遠小於 $\omega_0$）：}分母約為 $\omega_0^2$，$A \approx \frac{F_0}{m\omega_0^2} = \frac{F_0}{k}$——這就是用力 $F_0$ \textbf{靜止地}拉彈簧的伸長量，
+        記作 $A_{\text{靜}}$。$\delta \approx 0$：振子和外力同步。
+  \item \textbf{共振（$\omega \approx \omega_0$）：}分母的實部消失，只剩阻尼項 $2\gamma\omega_0$：
+        \[
+          A(\omega_0) = \frac{F_0}{2m\gamma\omega_0} = \frac{F_0}{k} \cdot \frac{\omega_0}{2\gamma} = Q\,A_{\text{靜}}.
+        \]
+        振幅是靜態位移的 $Q$ 倍！$\delta = 90^\circ$：位移落後外力四分之一週期，此時外力和\textbf{速度}同步——
+        外力總是順着運動方向推，每一下都在做正功、送入能量。
+  \item \textbf{快推（$\omega$ 遠大於 $\omega_0$）：}分母約為 $\omega^2$，$A \approx \frac{F_0}{m\omega^2} \to 0$；$\delta \approx 180^\circ$：振子和外力反相。
+\end{enumerate}
+
+\begin{definition}[共振]
+  當驅動頻率接近系統的固有頻率時，穩態振幅變得特別大的現象，稱為\kw{共振}{resonance}。
+  準確地說，振幅在 $\omega_{\text{r}} = \sqrt{\omega_0^2 - 2\gamma^2}$ 最大（由 $\frac{\dd A}{\dd\omega} = 0$ 求得，見習題）；
+  阻尼弱時 $\omega_{\text{r}} \approx \omega_0$。共振峰的寬度約為 $2\gamma$：
+  振幅在 $\omega_0 \pm \gamma$ 附近降到峰值的約 $\frac{1}{\sqrt{2}}$。
+\end{definition}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11.5cm, height=6.2cm,
+    xlabel={$\frac{\omega}{\omega_0}$}, ylabel={相位落後 $\delta$（度）},
+    xmin=0, xmax=2.5, ymin=0, ymax=190,
+    ytick={0,45,90,135,180},
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmteal, very thick] coordinates {(0.0000,0.00) (0.0208,2.39) (0.0417,4.77) (0.0625,7.15) (0.0833,9.53) (0.1042,11.89) (0.1250,14.25) (0.1458,16.59) (0.1667,18.92) (0.1875,21.24) (0.2083,23.54) (0.2292,25.81) (0.2500,28.07) (0.2708,30.31) (0.2917,32.52) (0.3125,34.71) (0.3333,36.87) (0.3542,39.00) (0.3750,41.11) (0.3958,43.19) (0.4167,45.24) (0.4375,47.26) (0.4583,49.25) (0.4792,51.20) (0.5000,53.13) (0.5208,55.02) (0.5417,56.89) (0.5625,58.72) (0.5833,60.51) (0.6042,62.28) (0.6250,64.01) (0.6458,65.71) (0.6667,67.38) (0.6875,69.02) (0.7083,70.62) (0.7292,72.20) (0.7500,73.74) (0.7708,75.25) (0.7917,76.73) (0.8125,78.19) (0.8333,79.61) (0.8542,81.01) (0.8750,82.37) (0.8958,83.71) (0.9167,85.02) (0.9375,86.30) (0.9583,87.56) (0.9792,88.79) (1.0000,90.00) (1.0208,91.18) (1.0417,92.34) (1.0625,93.47) (1.0833,94.58) (1.1042,95.67) (1.1250,96.73) (1.1458,97.78) (1.1667,98.80) (1.1875,99.80) (1.2083,100.78) (1.2292,101.74) (1.2500,102.68) (1.2708,103.60) (1.2917,104.51) (1.3125,105.39) (1.3333,106.26) (1.3542,107.11) (1.3750,107.95) (1.3958,108.76) (1.4167,109.56) (1.4375,110.35) (1.4583,111.12) (1.4792,111.88) (1.5000,112.62) (1.5208,113.35) (1.5417,114.06) (1.5625,114.76) (1.5833,115.45) (1.6042,116.12) (1.6250,116.78) (1.6458,117.43) (1.6667,118.07) (1.6875,118.70) (1.7083,119.31) (1.7292,119.92) (1.7500,120.51) (1.7708,121.09) (1.7917,121.66) (1.8125,122.23) (1.8333,122.78) (1.8542,123.32) (1.8750,123.86) (1.8958,124.38) (1.9167,124.89) (1.9375,125.40) (1.9583,125.90) (1.9792,126.39) (2.0000,126.87) (2.0208,127.34) (2.0417,127.81) (2.0625,128.27) (2.0833,128.72) (2.1042,129.16) (2.1250,129.60) (2.1458,130.03) (2.1667,130.45) (2.1875,130.87) (2.2083,131.28) (2.2292,131.68) (2.2500,132.08) (2.2708,132.47) (2.2917,132.85) (2.3125,133.23) (2.3333,133.60) (2.3542,133.97) (2.3750,134.33) (2.3958,134.69) (2.4167,135.04) (2.4375,135.39) (2.4583,135.73) (2.4792,136.07) (2.5000,136.40)};
+  \addplot[qmblue, very thick] coordinates {(0.0000,0.00) (0.0208,0.60) (0.0417,1.20) (0.0625,1.80) (0.0833,2.40) (0.1042,3.01) (0.1250,3.63) (0.1458,4.26) (0.1667,4.90) (0.1875,5.55) (0.2083,6.21) (0.2292,6.90) (0.2500,7.59) (0.2708,8.31) (0.2917,9.06) (0.3125,9.82) (0.3333,10.62) (0.3542,11.45) (0.3750,12.31) (0.3958,13.21) (0.4167,14.15) (0.4375,15.14) (0.4583,16.18) (0.4792,17.27) (0.5000,18.43) (0.5208,19.66) (0.5417,20.97) (0.5625,22.36) (0.5833,23.85) (0.6042,25.44) (0.6250,27.15) (0.6458,28.99) (0.6667,30.96) (0.6875,33.10) (0.7083,35.41) (0.7292,37.90) (0.7500,40.60) (0.7708,43.52) (0.7917,46.68) (0.8125,50.09) (0.8333,53.75) (0.8542,57.66) (0.8750,61.82) (0.8958,66.21) (0.9167,70.79) (0.9375,75.52) (0.9583,80.34) (0.9792,85.19) (1.0000,90.00) (1.0208,94.72) (1.0417,99.28) (1.0625,103.64) (1.0833,107.77) (1.1042,111.65) (1.1250,115.28) (1.1458,118.64) (1.1667,121.76) (1.1875,124.64) (1.2083,127.29) (1.2292,129.73) (1.2500,131.99) (1.2708,134.07) (1.2917,135.98) (1.3125,137.76) (1.3333,139.40) (1.3542,140.92) (1.3750,142.33) (1.3958,143.65) (1.4167,144.88) (1.4375,146.02) (1.4583,147.09) (1.4792,148.09) (1.5000,149.04) (1.5208,149.92) (1.5417,150.76) (1.5625,151.54) (1.5833,152.29) (1.6042,152.99) (1.6250,153.65) (1.6458,154.29) (1.6667,154.89) (1.6875,155.46) (1.7083,156.00) (1.7292,156.52) (1.7500,157.01) (1.7708,157.48) (1.7917,157.94) (1.8125,158.37) (1.8333,158.78) (1.8542,159.18) (1.8750,159.56) (1.8958,159.93) (1.9167,160.28) (1.9375,160.62) (1.9583,160.95) (1.9792,161.26) (2.0000,161.57) (2.0208,161.86) (2.0417,162.14) (2.0625,162.42) (2.0833,162.68) (2.1042,162.94) (2.1250,163.18) (2.1458,163.42) (2.1667,163.66) (2.1875,163.88) (2.2083,164.10) (2.2292,164.31) (2.2500,164.52) (2.2708,164.72) (2.2917,164.92) (2.3125,165.11) (2.3333,165.29) (2.3542,165.47) (2.3750,165.65) (2.3958,165.82) (2.4167,165.98) (2.4375,166.15) (2.4583,166.30) (2.4792,166.46) (2.5000,166.61)};
+  \addplot[qmred, very thick] coordinates {(0.0000,0.00) (0.0208,0.12) (0.0417,0.24) (0.0625,0.36) (0.0833,0.48) (0.1042,0.60) (0.1250,0.73) (0.1458,0.85) (0.1667,0.98) (0.1875,1.11) (0.2083,1.25) (0.2292,1.39) (0.2500,1.53) (0.2708,1.67) (0.2917,1.83) (0.3125,1.98) (0.3333,2.15) (0.3542,2.32) (0.3750,2.50) (0.3958,2.69) (0.4167,2.89) (0.4375,3.10) (0.4583,3.32) (0.4792,3.56) (0.5000,3.81) (0.5208,4.09) (0.5417,4.38) (0.5625,4.70) (0.5833,5.05) (0.6042,5.44) (0.6250,5.86) (0.6458,6.32) (0.6667,6.84) (0.6875,7.43) (0.7083,8.09) (0.7292,8.85) (0.7500,9.73) (0.7708,10.76) (0.7917,11.97) (0.8125,13.45) (0.8333,15.26) (0.8542,17.53) (0.8750,20.47) (0.8958,24.40) (0.9167,29.85) (0.9375,37.75) (0.9583,49.59) (0.9792,67.16) (1.0000,90.00) (1.0208,112.41) (1.0417,129.24) (1.0625,140.50) (1.0833,148.04) (1.1042,153.26) (1.1250,157.05) (1.1458,159.89) (1.1667,162.10) (1.1875,163.85) (1.2083,165.28) (1.2292,166.47) (1.2500,167.47) (1.2708,168.33) (1.2917,169.06) (1.3125,169.71) (1.3333,170.27) (1.3542,170.77) (1.3750,171.22) (1.3958,171.63) (1.4167,171.99) (1.4375,172.32) (1.4583,172.63) (1.4792,172.90) (1.5000,173.16) (1.5208,173.39) (1.5417,173.61) (1.5625,173.81) (1.5833,174.00) (1.6042,174.18) (1.6250,174.34) (1.6458,174.50) (1.6667,174.64) (1.6875,174.78) (1.7083,174.91) (1.7292,175.03) (1.7500,175.15) (1.7708,175.26) (1.7917,175.37) (1.8125,175.47) (1.8333,175.56) (1.8542,175.65) (1.8750,175.74) (1.8958,175.82) (1.9167,175.90) (1.9375,175.98) (1.9583,176.05) (1.9792,176.12) (2.0000,176.19) (2.0208,176.25) (2.0417,176.31) (2.0625,176.37) (2.0833,176.43) (2.1042,176.49) (2.1250,176.54) (2.1458,176.59) (2.1667,176.64) (2.1875,176.69) (2.2083,176.74) (2.2292,176.79) (2.2500,176.83) (2.2708,176.87) (2.2917,176.91) (2.3125,176.96) (2.3333,176.99) (2.3542,177.03) (2.3750,177.07) (2.3958,177.11) (2.4167,177.14) (2.4375,177.18) (2.4583,177.21) (2.4792,177.24) (2.5000,177.27)};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.03,168) {① 慢推：同步（左下角 $\delta \approx 0$）};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:1.1,68) {② 共振：落後 $90^\circ$};
+  \node[font=\small, anchor=west] at (axis cs:2.53,178) {③ 快推：反相};
+  \node[font=\small, anchor=west, text=qmred, fill=white, inner sep=1pt] at (axis cs:0.55,120) {$Q = 10$：急轉};
+  \node[font=\small, anchor=west, text=qmteal, fill=white, inner sep=1pt] at (axis cs:1.45,94) {$Q = 0.5$：緩變};
+\end{axis}
+\end{tikzpicture}
+\caption{位移落後外力的相位 $\delta$。① $\omega$ 小時 $\delta \approx 0$；② 不論阻尼大小，$\omega = \omega_0$ 時 $\delta$ 都剛好是 $90^\circ$；
+③ $\omega$ 大時 $\delta \to 180^\circ$。阻尼越小（紅線），相位在 $\omega_0$ 附近的轉變越急。}
+\label{fig:ch10-phase}
+\end{figure}
+
+\begin{example}[共振的數字]
+  $m = 1$ kg，$k = 100\ \si{\newton\per\metre}$，$b = 1\ \si{\kilogram\per\second}$，外力振幅 $F_0 = 1$ N。
+  求驅動角頻率 $\omega = 0$（極慢）、$5$、$10$、$20\ \si{\per\second}$ 時的穩態振幅。
+\end{example}
+\begin{solution}
+  $\omega_0 = 10\ \si{\per\second}$，$\gamma = \frac{1}{2} = 0.5\ \si{\per\second}$，$Q = \frac{10}{1} = 10$，$\frac{F_0}{m} = 1\ \si{\metre\per\second\squared}$。代入式 \eqref{eq:ch10-amp}：
+  \begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.9}
+  \begin{tabular}{@{}c c c@{}}
+  \toprule
+  $\omega$（$\si{\per\second}$） & 分母 $\sqrt{(100 - \omega^2)^2 + (\omega)^2}$ & 振幅 $A$ \\
+  \midrule
+  0 & 100 & 0.010 m（靜態） \\
+  5 & $\sqrt{75^2 + 5^2} \approx 75.2$ & 0.013 m \\
+  10 & $\sqrt{0 + 10^2} = 10$ & \textbf{0.10 m} \\
+  20 & $\sqrt{300^2 + 20^2} \approx 300.7$ & 0.0033 m \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  同樣 1 N 的外力，以固有頻率推動時，振幅是靜態時的 10 倍（$= Q$）；推得太快時，振幅只有靜態的三分之一。
+  （這裡 $2\gamma\omega = \omega$，因為 $2\gamma = 1$。）
+\end{solution}
+
+\subsection{暫態與穩態}
+
+圖 \ref{fig:ch10-transient} 顯示同一個振子（$Q = 10$）由靜止開始，受到 $\omega = 6\ \si{\per\second}$ 的外力推動時的完整運動 $x = x_h + x_p$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12.5cm, height=6.5cm,
+    xlabel={時間 $t$（s）}, ylabel={$x$（cm）},
+    xmin=0, xmax=12, ymin=-3.8, ymax=3.8,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmgray, dashed, domain=0:12, samples=400] {1.5557*cos(deg(6*x-0.09348))};
+  \addplot[qmblue, thick, domain=0:12, samples=900]
+    {1.5557*cos(deg(6*x-0.09348)) + exp(-0.5*x)*(-1.54889*cos(deg(9.9875*x)) - 0.16478*sin(deg(9.9875*x)))};
+  \draw[decorate, decoration={brace, amplitude=5pt}, qmred, thick] (axis cs:0.1,3.35) -- (axis cs:5.9,3.35)
+    node[midway, above=5pt, font=\small, text=qmred] {① 暫態：兩個頻率混在一起（拍）};
+  \draw[decorate, decoration={brace, amplitude=5pt}, qmteal, thick] (axis cs:7.5,2.3) -- (axis cs:11.9,2.3)
+    node[midway, above=5pt, font=\small, text=qmteal] {② 穩態：只剩外力的頻率};
+  \node[font=\small, anchor=north west, fill=white, inner sep=1pt, text=qmgray!80!black] at (axis cs:6.3,-2.3) {③ 灰色虛線：穩態解 $x_p$};
+\end{axis}
+\end{tikzpicture}
+\caption{受迫振動的完整解（$\omega_0 = 10$、$\gamma = 0.5$、$\omega = 6\ \si{\per\second}$，由靜止開始）。
+① 開始的幾秒，齊次解（以 $\omega_{\text{d}} \approx 10$ 振動）和穩態解（以 $\omega = 6$ 振動）疊加，振幅忽大忽小，稱為\textbf{拍}；
+② 齊次解按 $\ee^{-0.5t}$ 衰減，約 8 秒後幾乎消失，振子只以外力的頻率振動；③ 灰色虛線是穩態解，藍線最後和它重合。}
+\label{fig:ch10-transient}
+\end{figure}
+
+\subsection{沒有阻尼時的共振（選讀）}
+
+如果 $\gamma = 0$ 而且剛好 $\omega = \omega_0$，式 \eqref{eq:ch10-amp} 的分母為 0，振幅「無限大」。這是什麼意思？
+此時猜 $Z\ee^{i\omega t}$ 失敗了（因為 $\ee^{i\omega_0 t}$ 本身就是齊次解），要改猜 $t$ 乘上它。可以驗證
+\[
+  x_p(t) = \frac{F_0}{2m\omega_0}\,t\sin\omega_0 t
+\]
+是 $m\ddot{x} + kx = F_0\cos\omega_0 t$ 的解（代入即可驗證，見習題）。振幅隨時間\textbf{線性增長}，而不是一瞬間變成無限大。
+真實系統總有一點阻尼，振幅最終停在 $Q$ 倍附近；或者在那之前，彈簧已被拉斷、橋樑已經損壞。跳過本小節不影響後文。
+
+\conceptcard{共振}{resonance}
+{以接近系統固有頻率的頻率推動它時，振幅變得特別大（約為靜態時的 $Q$ 倍）的現象。}
+{推鞦韆：每擺一次推一下（驅動頻率＝鞦韆的固有頻率），小小的力就能盪得很高；
+ 上面的例題：同樣 1 N，共振時振幅是靜態的 10 倍。}
+{收音機選台：調整電路的固有頻率，使它只和某一個電台的頻率共振（冊D）；
+ 核磁共振和醫院的 MRI 掃描：原子核在磁場中有固有頻率，用同頻率的無線電波推動它們（冊E）；
+ 樂器的琴身和共鳴箱把弦的振動放大；石英錶利用石英的尖銳共振穩定頻率。}
+{像\textbf{推鞦韆}：節奏對了，每一下都「加油」；節奏不對，有時順推、有時逆推，互相抵消，鞦韆盪不起來。}
+
+\subsection{共振的真實故事——以及一個流傳甚廣的錯誤}
+
+\begin{history}[士兵過橋要「亂步」]
+  部隊整齊地踏步過橋，腳步的節奏可能接近橋的固有頻率。1831 年英國曼徹斯特附近的布勞頓吊橋，
+  就在一隊士兵齊步走過時倒塌。此後英國軍隊有一條規定：過橋時要解散步伐（\textit{break step}）。
+  （這座橋的倒塌，一般認為也和結構本身的問題有關；齊步的週期性外力是誘因。）
+\end{history}
+
+\begin{history}[倫敦千禧橋（2000 年）]
+  倫敦的千禧橋在 2000 年 6 月開放，第一天就出現明顯的\textbf{左右}搖晃，兩天後關閉，加裝阻尼器後於 2002 年重開。
+  原因很有趣：橋輕微左右晃動時，行人會不自覺地調整步伐去保持平衡，腳步因此和橋的晃動\textbf{同步}，
+  反過來把橋推得更厲害——外力的節奏不是預先給定的，而是被橋的運動「拉」成了共振節奏。
+\end{history}
+
+\begin{history}[塔科馬海峽大橋（1940 年）：不是簡單的共振]
+  美國華盛頓州的塔科馬海峽大橋於 1940 年 7 月通車，同年 11 月 7 日在每小時約 60 多公里的風中劇烈扭轉，最終斷裂墜入海中
+  （沒有人死亡）。倒塌過程被拍成影片，常常被教科書當作「共振」的例子，說風的某個頻率剛好等於橋的固有頻率。
+
+  \medskip
+  \textbf{這個說法並不正確。}當天的風大致是\textbf{穩定}的，並沒有一個週期性的推動去「對準」橋的頻率。
+  工程界的主流解釋是\kw{氣動彈性顫振}{aeroelastic flutter}：橋面的\textbf{扭轉}改變了氣流，氣流產生的力又\textbf{隨着橋的運動}而變化，
+  結果風不斷把能量送進扭轉振動裡。1991 年，比拉（K.\,Y.\ Billah）和斯坎倫（R.\,H.\ Scanlan）
+  在《美國物理學期刊》發表論文，專門指出大學物理教科書把它說成簡單共振的錯誤。
+\end{history}
+
+用本章的語言，顫振和共振的分別非常清楚：
+\begin{itemize}
+  \item \textbf{共振}：方程是 $m\ddot{x} + b\dot{x} + kx = F_0\cos\omega t$，右邊有一個\textbf{外加的、預先給定的}週期力；阻尼 $b > 0$，振幅有上限（約 $Q A_{\text{靜}}$）。
+  \item \textbf{顫振}：沒有外加的週期力。風產生的力和橋的\textbf{速度}有關，可以寫成 $+b_{\text{風}}\dot{x}$（$b_{\text{風}} > 0$：力\textbf{順着}運動方向推，和阻尼力 $-b\dot{x}$ 相反，所以稱為「負阻尼」），
+        $b_{\text{風}}$ 隨風速增加。方程變成 $m\ddot{x} + (b - b_{\text{風}})\dot{x} + kx = 0$——一條\textbf{齊次}方程！
+        當風速超過某個臨界值，$b_{\text{風}} > b$，總阻尼 $b - b_{\text{風}} < 0$，特徵方程的根跑到複數平面的\textbf{右半平面}（圖 \ref{fig:ch10-rootlocus} 反方向走），
+        解變成 $\ee^{+|\gamma| t}\cos\omega_{\text{d}}t$：振幅按\textbf{指數}增長，直到結構損壞。
+\end{itemize}
+這種「系統自己把外來的穩定能量轉成振動」的現象稱為\kw{自激振動}{self-excited oscillation}。
+小提琴的弓拉弦（弓是穩定地拉，弦卻振動）、風吹電線發出的「嗚嗚」聲，也屬於這一類。
+今天的橋樑設計都要在風洞中測試，確保在最大可能的風速下，總阻尼仍然是正的。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}共振是「小力產生大效果」的機制：只要節奏對，微弱的推動也能累積成巨大的振幅。
+它既是科技的利器（選台、MRI、雷射、樂器），也是工程的大敵（橋樑、機械、建築）。
+受迫振動的解還告訴我們一個普遍的道理：\textbf{線性系統被週期力推動，最後會以推動的頻率回應}，
+只是振幅和相位由系統本身決定——這個「頻率進、頻率出」的性質，是第 17 章傅立葉分析在工程上如此有用的原因。
+
+\medskip
+\textbf{接近理想的例子：}音叉被同頻率的聲波推動而發聲；收音機的調諧電路。
+
+\textbf{不是簡單共振的例子：}塔科馬海峽大橋（顫振，自激振動）；千禧橋（行人和橋互相同步，外力依賴於橋的運動）。
+
+\textbf{科技應用：}建築物避免固有頻率落在地震或風的主要頻率範圍；洗衣機脫水時的「搖晃」在經過共振轉速時最明顯，
+所以會盡快加速越過那個轉速；微波爐的轉盤是為了讓食物均勻受熱，和共振無關。
+\end{physmeaning}
+
+\begin{simplebox}
+  用外力推一個振子：一開始它有點「亂」（自己的振動和外力的振動混在一起），過一陣子只剩下跟着外力的振動。
+  推的節奏越接近它自己喜歡的節奏，它振得越大；阻尼越小，這個「喜歡」越挑剔（峰越高越窄）。
+\end{simplebox}
+
+\begin{think}[常見誤解：「塔科馬大橋倒塌，是因為風的頻率剛好等於橋的固有頻率。」]
+  這是教科書中流傳多年的錯誤。風大致穩定，並沒有一個「頻率」去對準橋。
+  真正的機制是顫振：橋的扭轉令風力變成\textbf{負阻尼}，振動自己越來越大。
+  數學上，共振是\textbf{非齊次}方程在 $\omega \approx \omega_0$ 時的大振幅，顫振是\textbf{齊次}方程的根跑到右半平面。
+\end{think}
+
+\begin{think}[常見誤解：「微波爐用的頻率是水分子的共振頻率。」]
+  家用微波爐的頻率約 2.45 GHz，\textbf{不是}水分子的某個尖銳共振頻率。水吸收微波的機制是：水分子帶有正負兩端，
+  會被快速變化的電場來回扭動，和周圍分子「摩擦」而產生熱。選用 2.45 GHz 主要是因為這個頻段被分配給工業、科學和醫療用途，
+  而且微波能穿入食物幾公分深。
+\end{think}
+
+\begin{think}[常見誤解：「共振時振幅會變成無限大。」]
+  只有在完全沒有阻尼的理想情況下，振幅才會無限增長（而且是隨時間線性增長，不是一瞬間）。真實系統總有阻尼，
+  共振振幅約為靜態位移的 $Q$ 倍。$Q$ 可以很大（例如 1000），所以共振仍然可以非常危險。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{數值解：歐拉法}
+\label{sec:ch10-euler}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  前幾節的方程都有漂亮的公式解。但\S\ref{sec:ch10-field} 已經提醒過：這是例外，不是常態。
+  大角度的單擺、三個天體互相吸引、大氣的流動……都沒有公式解。方向場讓我們「看」到解的樣子，但看不到準確的數字。
+  這一節回答：\textbf{沒有公式時，怎樣算出解的具體數值？}答案出奇地簡單：\textbf{照着方向場一步一步走。}
+\end{bridge}
+
+\subsection{動機：大角度的單擺}
+
+\S\ref{sec:ch10-second} 用 $\sin\theta \approx \theta$ 得到單擺週期 $2\pi\sqrt{\frac{\ell}{g}}$。但如果把單擺拉到 $90^\circ$ 才放手呢？
+方程 $\ddot{\theta} = -\frac{g}{\ell}\sin\theta$ 是非線性的，週期不能用初等函數寫出。
+用本節的方法在電腦上計算，得到的結果（以小角度週期 $P_0$ 為單位）如下：
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+振幅 $\theta_0$ & $10^\circ$ & $30^\circ$ & $60^\circ$ & $90^\circ$ & $150^\circ$ \\
+\midrule
+週期 $\frac{P}{P_0}$ & 1.002 & 1.017 & 1.073 & 1.180 & 1.762 \\
+\bottomrule
+\end{tabular}
+\end{center}
+$10^\circ$ 時誤差只有 0.2\%，所以小角度近似很好用；但 $90^\circ$ 時週期長了 18\%——擺鐘必須小幅度擺動才準確。
+這些數字是怎樣算出來的？
+
+\subsection{新想法：沿着切線走一小步}
+
+第 5 章的微分近似說：$\Delta y \approx \frac{\dd y}{\dd t}\,\Delta t$。對方程 $\frac{\dd y}{\dd t} = f(t, y)$，
+如果現在（時間 $t_n$）的值是 $y_n$，那麼過了一小段時間 $h$ 之後：
+
+\begin{definition}[歐拉法]
+  選一個小的\kw{步長}{step size} $h$，由初始值 $y_0 = y(t_0)$ 開始，反覆計算
+  \begin{equation}
+    t_{n+1} = t_n + h, \qquad y_{n+1} = y_n + h\,f(t_n, y_n)
+    \label{eq:ch10-euler}
+  \end{equation}
+  這個方法稱為\kw{歐拉法}{Euler method}（歐拉在 1768 年左右提出）。
+\end{definition}
+
+\begin{symlist}
+  h & 步長：每一步前進的時間，單位和 $t$ 相同。越小越準，但步數越多。 \\
+  t_n,\ y_n & 第 $n$ 步的時間和\textbf{近似}值（$y_n$ 只是 $y(t_n)$ 的估計，不是準確值）。 \\
+  f(t_n, y_n) & 方程給出的斜率：在這一點，解曲線朝哪個方向走（\S\ref{sec:ch10-field} 方向場的小線段）。 \\
+  h\,f(t_n, y_n) & 沿着切線走一步，$y$ 的改變量。
+\end{symlist}
+
+幾何上，歐拉法就是：在方向場中，從起點沿着那裡的小線段走一段距離 $h$，到了新的點，再看那裡的小線段，再走一段……
+像一個人在黑暗中每走一步都看一眼指南針（圖 \ref{fig:ch10-euler}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=7cm,
+    xlabel={$t$}, ylabel={$y$},
+    xmin=0, xmax=2.1, ymin=0, ymax=1.08,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmblue, very thick, domain=0:2.1, samples=100] {exp(-x)};
+  \addplot[qmred, thick, mark=*, mark size=2pt] coordinates {(0,1) (0.5,0.5) (1,0.25) (1.5,0.125) (2,0.0625)};
+  \addplot[qmteal, thick, mark=square*, mark size=1.6pt] coordinates {(0,1) (0.2,0.8) (0.4,0.64) (0.6,0.512) (0.8,0.4096) (1,0.32768) (1.2,0.262144) (1.4,0.209715) (1.6,0.167772) (1.8,0.134218) (2,0.107374)};
+  \node[font=\small, anchor=west, text=qmblue, fill=white, inner sep=1pt] at (axis cs:0.62,0.72) {① 準確解 $y = \ee^{-t}$};
+  \node[font=\small, anchor=north east, text=qmred, fill=white, inner sep=1pt] at (axis cs:0.48,0.45) {② $h = 0.5$};
+  \node[font=\small, anchor=west, text=qmteal, fill=white, inner sep=1pt] at (axis cs:1.5,0.36) {③ $h = 0.2$};
+  \draw[<->, qmgray, thick] (axis cs:1.02,0.25) -- (axis cs:1.02,0.3679);
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:1.2,0.62) {④ $h = 0.5$ 在 $t = 1$ 的誤差};
+  \draw[->, thin] (axis cs:1.3,0.58) -- (axis cs:1.04,0.32);
+\end{axis}
+\end{tikzpicture}
+\caption{用歐拉法解 $\frac{\dd y}{\dd t} = -y$，$y(0) = 1$。① 藍線是準確解；② 紅點：步長 0.5，每一步都沿着起點的切線走，
+因為曲線向上彎，切線總是「走過頭」，近似值偏低；③ 綠點：步長 0.2，誤差小得多；④ 在 $t = 1$，$h = 0.5$ 的誤差約 0.12。}
+\label{fig:ch10-euler}
+\end{figure}
+
+\begin{example}[手算歐拉法]
+  用歐拉法、步長 $h = 0.2$，由 $y(0) = 1$ 計算 $\frac{\dd y}{\dd t} = -y$ 在 $t = 1$ 的值，並和準確值比較。
+\end{example}
+\begin{solution}
+  這裡 $f(t, y) = -y$，所以 $y_{n+1} = y_n + 0.2 \times (-y_n) = 0.8\,y_n$。逐步計算：
+  \begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{@{}c c c c c@{}}
+  \toprule
+  $n$ & $t_n$ & 歐拉近似 $y_n$ & 準確值 $\ee^{-t_n}$ & 誤差 \\
+  \midrule
+  0 & 0.0 & 1.0000 & 1.0000 & 0 \\
+  1 & 0.2 & 0.8000 & 0.8187 & 0.0187 \\
+  2 & 0.4 & 0.6400 & 0.6703 & 0.0303 \\
+  3 & 0.6 & 0.5120 & 0.5488 & 0.0368 \\
+  4 & 0.8 & 0.4096 & 0.4493 & 0.0397 \\
+  5 & 1.0 & 0.3277 & 0.3679 & 0.0402 \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  在 $t = 1$，近似值 0.3277，準確值 0.3679，誤差約 11\%。誤差在每一步都累積起來。
+\end{solution}
+
+\subsection{誤差和步長的關係}
+
+把步長縮小，誤差怎樣變？對同一個問題，在 $t = 1$ 比較：
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}c c c c@{}}
+\toprule
+步長 $h$ & 步數 & 歐拉近似 $(1 - h)^{\frac{1}{h}}$ & 誤差 \\
+\midrule
+0.5 & 2 & 0.2500 & 0.118 \\
+0.2 & 5 & 0.3277 & 0.040 \\
+0.1 & 10 & 0.3487 & 0.019 \\
+0.01 & 100 & 0.3660 & 0.0018 \\
+\bottomrule
+\end{tabular}
+\end{center}
+步長縮小 10 倍（0.1 \ensuremath{\rightarrow} 0.01），誤差也大約縮小 10 倍（0.019 \ensuremath{\rightarrow} 0.0018）：\textbf{誤差和步長成正比}。
+這樣的方法稱為\kw{一階方法}{first-order method}。要多一位準確數字，就要多 10 倍的計算量——這是歐拉法的弱點。
+
+\begin{mathnote}[為什麼誤差和 $h$ 成正比？（選讀）]
+  由第 6 章的泰勒展開，$y(t + h) = y(t) + h\,y'(t) + \frac{1}{2}h^2\,y''(t) + \cdots$。
+  歐拉法只保留了前兩項，所以每一步的誤差約為 $\frac{1}{2}h^2\,y''$。走到固定的時間 $t$ 需要 $\frac{t}{h}$ 步，
+  總誤差約為 $\frac{t}{h} \times h^2 \propto h$。順帶一提，表中的 $(1 - h)^{\frac{1}{h}}$ 在 $h \to 0$ 時趨向 $\ee^{-1}$——
+  這和第 2 章 $\ee$ 的定義 $\left(1 + \frac{1}{n}\right)^{n} \to \ee$ 是同一回事。跳過不影響後文。
+\end{mathnote}
+
+\subsection{二階方程：拆成兩條一階方程}
+
+歐拉法處理的是一階方程。二階方程怎麼辦？技巧是把速度當作\textbf{另一個未知函數}。例如簡諧振子 $\ddot{x} = -\omega_0^2 x$ 可以寫成
+\begin{equation}
+  \frac{\dd x}{\dd t} = v, \qquad \frac{\dd v}{\dd t} = -\omega_0^2\,x
+  \label{eq:ch10-system}
+\end{equation}
+
+\begin{symlist}
+  x(t) & 位置。 \\
+  v(t) & 速度。現在它和 $x$ 地位相同，都是未知函數。 \\
+  \text{兩條方程} & 一個\kw{一階方程組}{system of first-order equations}。任何 $n$ 階方程都可以這樣拆成 $n$ 條一階方程。
+\end{symlist}
+
+於是歐拉法變成同時更新兩個量：
+\[
+  x_{n+1} = x_n + h\,v_n, \qquad v_{n+1} = v_n - h\,\omega_0^2\,x_n.
+\]
+這也說明了為什麼二階方程需要兩個初始條件：要開始第一步，必須同時知道 $x_0$ 和 $v_0$。
+
+\subsection{一個警告：能量會「憑空」增加}
+
+把歐拉法用在簡諧振子上，會發生一件奇怪的事。取 $\omega_0 = 1$，計算 $E_n = \frac{1}{2}(v_n^2 + x_n^2)$（每單位質量的能量，$k = m$ 時）：
+\[
+  x_{n+1}^2 + v_{n+1}^2 = (x_n + hv_n)^2 + (v_n - hx_n)^2 = (1 + h^2)(x_n^2 + v_n^2).
+\]
+（展開後，交叉項 $2hx_nv_n$ 和 $-2hx_nv_n$ 剛好抵消。）所以\textbf{每一步能量都乘上 $1 + h^2$}，永遠在增加！
+$h = 0.1$ 時，振動一週（約 63 步）後能量變成 $(1.01)^{63} \approx 1.87$ 倍。圖 \ref{fig:ch10-phase-euler} 用\kw{相空間}{phase space}
+（橫軸位置、縱軸速度）顯示這個問題：準確解是一個圓，歐拉法的軌跡卻向外螺旋。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=9.5cm, height=9.5cm, axis equal image,
+    xlabel={位置 $x$}, ylabel={速度 $v$},
+    xmin=-2.1, xmax=2.1, ymin=-2.1, ymax=2.1,
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmred, thick] coordinates {(1.0000,0.0000) (1.0000,-0.1000) (0.9900,-0.2000) (0.9700,-0.2990) (0.9401,-0.3960) (0.9005,-0.4900) (0.8515,-0.5801) (0.7935,-0.6652) (0.7270,-0.7446) (0.6525,-0.8173) (0.5708,-0.8825) (0.4825,-0.9396) (0.3886,-0.9878) (0.2898,-1.0267) (0.1871,-1.0557) (0.0816,-1.0744) (-0.0259,-1.0825) (-0.1341,-1.0800) (-0.2421,-1.0665) (-0.3488,-1.0423) (-0.4530,-1.0075) (-0.5538,-0.9622) (-0.6500,-0.9068) (-0.7407,-0.8418) (-0.8248,-0.7677) (-0.9016,-0.6852) (-0.9701,-0.5951) (-1.0296,-0.4981) (-1.0794,-0.3951) (-1.1190,-0.2871) (-1.1477,-0.1753) (-1.1652,-0.0605) (-1.1712,0.0560) (-1.1656,0.1732) (-1.1483,0.2897) (-1.1193,0.4046) (-1.0789,0.5165) (-1.0272,0.6244) (-0.9648,0.7271) (-0.8921,0.8236) (-0.8097,0.9128) (-0.7185,0.9938) (-0.6191,1.0656) (-0.5125,1.1275) (-0.3998,1.1788) (-0.2819,1.2187) (-0.1600,1.2469) (-0.0353,1.2629) (0.0910,1.2665) (0.2176,1.2574) (0.3434,1.2356) (0.4669,1.2013) (0.5870,1.1546) (0.7025,1.0959) (0.8121,1.0256) (0.9147,0.9444) (1.0091,0.8530) (1.0944,0.7520) (1.1696,0.6426) (1.2339,0.5256) (1.2864,0.4023) (1.3266,0.2736) (1.3540,0.1410) (1.3681,0.0056) (1.3687,-0.1313) (1.3555,-0.2681) (1.3287,-0.4037) (1.2884,-0.5365) (1.2347,-0.6654) (1.1682,-0.7889) (1.0893,-0.9057) (0.9987,-1.0146) (0.8973,-1.1145) (0.7858,-1.2042) (0.6654,-1.2828) (0.5371,-1.3493) (0.4022,-1.4030) (0.2619,-1.4432) (0.1175,-1.4694) (-0.0294,-1.4812) (-0.1775,-1.4782) (-0.3253,-1.4605) (-0.4714,-1.4280) (-0.6142,-1.3808) (-0.7523,-1.3194) (-0.8842,-1.2442) (-1.0086,-1.1558) (-1.1242,-1.0549) (-1.2297,-0.9425) (-1.3239,-0.8195) (-1.4059,-0.6871) (-1.4746,-0.5465) (-1.5292,-0.3991) (-1.5692,-0.2461) (-1.5938,-0.0892) (-1.6027,0.0702) (-1.5957,0.2304) (-1.5726,0.3900) (-1.5336,0.5473) (-1.4789,0.7006) (-1.4088,0.8485) (-1.3240,0.9894) (-1.2251,1.1218) (-1.1129,1.2443) (-0.9884,1.3556) (-0.8529,1.4544) (-0.7074,1.5397) (-0.5535,1.6105) (-0.3924,1.6658) (-0.2258,1.7051) (-0.0553,1.7276) (0.1174,1.7332) (0.2907,1.7214) (0.4629,1.6924) (0.6321,1.6461) (0.7967,1.5829) (0.9550,1.5032) (1.1053,1.4077) (1.2461,1.2972) (1.3758,1.1725) (1.4931,1.0350) (1.5966,0.8857) (1.6851,0.7260) (1.7577,0.5575) (1.8135,0.3817) (1.8516,0.2004) (1.8717,0.0152)};
+  \addplot[qmteal, very thick, dashed] coordinates {(1.0000,0.0000) (0.9900,-0.1000) (0.9701,-0.1990) (0.9405,-0.2960) (0.9015,-0.3901) (0.8535,-0.4802) (0.7969,-0.5656) (0.7324,-0.6452) (0.6605,-0.7185) (0.5821,-0.7845) (0.4978,-0.8428) (0.4086,-0.8925) (0.3152,-0.9334) (0.2187,-0.9649) (0.1201,-0.9868) (0.0202,-0.9988) (-0.0799,-1.0008) (-0.1792,-0.9928) (-0.2767,-0.9749) (-0.3714,-0.9472) (-0.4624,-0.9101) (-0.5488,-0.8638) (-0.6297,-0.8090) (-0.7043,-0.7460) (-0.7718,-0.6756) (-0.8317,-0.5984) (-0.8832,-0.5152) (-0.9259,-0.4269) (-0.9593,-0.3343) (-0.9832,-0.2384) (-0.9972,-0.1401) (-1.0012,-0.0403) (-0.9952,0.0598) (-0.9793,0.1593) (-0.9536,0.2572) (-0.9183,0.3526) (-0.8739,0.4444) (-0.8207,0.5318) (-0.7593,0.6139) (-0.6903,0.6898) (-0.6144,0.7588) (-0.5324,0.8203) (-0.4451,0.8735) (-0.3533,0.9180) (-0.2579,0.9534) (-0.1600,0.9791) (-0.0605,0.9951) (0.0396,1.0012) (0.1394,0.9972) (0.2377,0.9833) (0.3336,0.9595) (0.4263,0.9262) (0.5146,0.8835) (0.5978,0.8321) (0.6750,0.7723) (0.7455,0.7048) (0.8086,0.6302) (0.8635,0.5494) (0.9098,0.4630) (0.9470,0.3721) (0.9747,0.2774) (0.9927,0.1799) (1.0008,0.0806) (0.9988,-0.0195) (0.9869,-0.1193) (0.9651,-0.2180) (0.9336,-0.3145) (0.8929,-0.4079) (0.8431,-0.4972) (0.7850,-0.5815) (0.7190,-0.6600) (0.6458,-0.7319) (0.5661,-0.7965) (0.4808,-0.8531) (0.3907,-0.9012) (0.2967,-0.9403) (0.1997,-0.9699) (0.1007,-0.9899) (0.0007,-1.0000) (-0.0993,-1.0000) (-0.1983,-0.9901) (-0.2953,-0.9703) (-0.3894,-0.9407) (-0.4796,-0.9018) (-0.5650,-0.8538) (-0.6447,-0.7973) (-0.7180,-0.7329) (-0.7841,-0.6611) (-0.8424,-0.5827) (-0.8922,-0.4984) (-0.9331,-0.4092) (-0.9647,-0.3159) (-0.9867,-0.2194) (-0.9987,-0.1208) (-1.0008,-0.0209) (-0.9929,0.0792) (-0.9751,0.1785) (-0.9475,0.2760) (-0.9104,0.3707) (-0.8642,0.4618) (-0.8094,0.5482) (-0.7465,0.6291) (-0.6761,0.7038) (-0.5990,0.7714) (-0.5158,0.8313) (-0.4275,0.8829) (-0.3350,0.9256) (-0.2391,0.9591) (-0.1408,0.9830) (-0.0410,0.9971) (0.0591,1.0012) (0.1586,0.9953) (0.2565,0.9794) (0.3519,0.9538) (0.4438,0.9186) (0.5312,0.8742) (0.6133,0.8211) (0.6893,0.7598) (0.7584,0.6908) (0.8199,0.6150) (0.8732,0.5330) (0.9177,0.4457) (0.9531,0.3539) (0.9790,0.2586) (0.9951,0.1607) (1.0012,0.0612) (0.9973,-0.0389)};
+  \addplot[qmblue, thick, domain=0:360, samples=100] ({cos(x)},{sin(x)});
+  \addplot[only marks, mark=*, mark size=2.2pt] coordinates {(1,0)};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:1.02,0.18) {① 起點};
+  \node[font=\small, anchor=south, text=qmblue, fill=white, inner sep=1pt] at (axis cs:0,0.3) {② 準確解：圓};
+  \node[font=\small, anchor=south, text=qmred] at (axis cs:1.2,2.12) {③ 歐拉法：向外螺旋};
+  \node[font=\small, anchor=north, text=qmteal, fill=white, inner sep=1pt] at (axis cs:0,-0.3) {④ 改良的歐拉法};
+\end{axis}
+\end{tikzpicture}
+\caption{簡諧振子（$\omega_0 = 1$）在相空間中的軌跡，步長 $h = 0.1$，計算兩個週期。
+① 由 $x = 1$、$v = 0$ 開始；② 準確解 $x = \cos t$、$v = -\sin t$ 是一個圓（能量守恆）；
+③ 歐拉法每一步能量乘上 1.01，軌跡向外螺旋，兩週後振幅約 1.87 倍；
+④ 只改一個細節的「半隱式歐拉法」（先更新 $v$，再用\textbf{新的} $v$ 更新 $x$），軌跡幾乎和圓重合，長時間也不會跑掉。}
+\label{fig:ch10-phase-euler}
+\end{figure}
+
+這個例子教訓深刻：\textbf{數值方法可能違反物理定律}（這裡是能量守恆），而且誤差不會自己消失，只會一週一週累積。
+所以計算行星軌道或分子運動這類長時間模擬時，科學家會選用特別設計、能保持能量的方法；
+一般用途則常用更準確的\kw{龍格—庫塔法}{Runge--Kutta method}（最常見的「四階」版本，誤差和 $h^4$ 成正比：
+步長縮小 10 倍，誤差縮小一萬倍）。
+
+\begin{mathnote}[把歐拉法寫成程式]
+  歐拉法只需要幾行程式。以簡諧振子為例（任何程式語言都類似）：
+  \begin{center}
+  \begin{tabular}{@{}l@{}}
+  \texttt{x = 1.0;\ \ v = 0.0;\ \ h = 0.1;\ \ w = 1.0} \\
+  \texttt{重複 N 次：} \\
+  \texttt{\ \ \ \ a = -w*w*x \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \# 由方程算出加速度} \\
+  \texttt{\ \ \ \ x, v = x + h*v, v + h*a \ \ \ \ \ \ \# 同時更新位置和速度} \\
+  \end{tabular}
+  \end{center}
+  把計算 \texttt{a} 那一行的右邊換成 \texttt{-w*w*sin(x)}，就得到大角度單擺；換成萬有引力，就得到行星軌道。
+  \textbf{方程的形式不再重要}——這是數值方法最大的威力。
+\end{mathnote}
+
+\conceptcard{歐拉法}{Euler method}
+{最簡單的數值解法：由初始值出發，每一步沿着方程給出的斜率走一小段 $h$：$y_{n+1} = y_n + h\,f(t_n, y_n)$。}
+{解 $\frac{\dd y}{\dd t} = -y$：$h = 0.2$ 時 $t = 1$ 的誤差約 0.04，$h = 0.01$ 時約 0.002。
+ 大角度單擺週期表（本節開頭）也是用數值方法算出的。}
+{天氣預報（香港天文台等氣象機構用數值天氣預報模式，把大氣分成網格，一步一步向前推算）、
+ 太空船軌道、汽車碰撞模擬、電子遊戲中的物理引擎、流行病傳播模型——幾乎所有現代科學計算的核心都是「一步一步積分微分方程」，
+ 只是用的方法比歐拉法更精巧。}
+{像\textbf{在濃霧中用指南針走路}：看不見目的地，但每走一步都看一次指南針，調整方向。
+ 步子越小，越不會偏離正確路線；但步子太小，要走很久。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}公式解只存在於少數「好」的方程；真實世界的問題幾乎都要靠數值解。
+有了電腦，物理學家可以研究以前無法處理的系統：湍流、星系的形成、蛋白質的摺疊、全球氣候。
+但數值方法不是魔法——它有誤差，而且誤差可能違反物理（例如能量不守恆）。
+懂得本章的公式解，才能用它們去\textbf{測試}數值程式：先用程式解一條有公式解的方程，答案對了，才相信它對其他方程的結果。
+
+\medskip
+\textbf{接近理想的例子：}短時間、平滑的問題，步長足夠小時，歐拉法已經足夠準確。
+
+\textbf{失敗的例子：}長時間的振動或軌道（能量漂移，圖 \ref{fig:ch10-phase-euler}）；變化極快的「剛性」問題（步長稍大就會發散）；
+混沌系統（\S\ref{sec:ch10-what}）：任何微小的數值誤差都會被指數放大。
+
+\textbf{科技應用：}數值天氣預報、航天器導航、工程結構分析（有限元素法）、電子遊戲和電影特效中的物理模擬。
+\end{physmeaning}
+
+\begin{simplebox}
+  沒有公式？沒關係。從起點出發，用方程算出「現在往哪裡走、走多快」，走一小步；到了新位置再算一次，再走一小步。
+  步子越小越準。這就是歐拉法，也是所有電腦模擬的基本想法。
+\end{simplebox}
+
+\begin{think}[常見誤解：「電腦算出來的答案一定準確。」]
+  電腦只是忠實地執行你給的方法。歐拉法用步長 0.5 算出的 $\ee^{-1}$ 是 0.25，錯了三分之一；
+  用在振子上，能量會憑空增加。數值結果必須檢查：縮小步長看答案是否穩定、和已知的公式解比較、檢查守恆量是否守恆。
+\end{think}
+
+\begin{think}
+  用歐拉法解 $\frac{\dd y}{\dd t} = -y$ 時，如果步長 $h = 2$，會發生什麼？$h = 3$ 呢？
+  （提示：$y_{n+1} = (1 - h)\,y_n$。$h = 2$ 時 $y_n$ 在 $1$ 和 $-1$ 之間跳來跳去，永不衰減；$h = 3$ 時 $y_n = (-2)^n$，越來越大——
+  本來穩定的方程，被太大的步長算成了不穩定！這稱為\textbf{數值不穩定}。）
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section*{本章小結}
+\addcontentsline{toc}{section}{本章小結}\markright{本章小結}
+% ------------------------------------------------------------
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{5.8cm}@{}}
+\toprule
+節 & 核心概念 & 關鍵式子／規則 \\
+\midrule
+\S12.1 微分方程 & 未知的是函數；物理定律給出變化率；$n$ 階方程要 $n$ 個初始條件 & $m\ddot{x} = F$；通解含任意常數，初始條件選出特解 \\
+\S12.2 分離變數法 & $y$ 和 $t$ 分到兩邊各自積分；指數衰減與「趨近平衡」 & $N = N_0\ee^{-\lambda t}$；$t_{\frac{1}{2}} = \frac{\ln 2}{\lambda}$；$T = T_{\text{環}} + (T_0 - T_{\text{環}})\ee^{-kt}$；$\tau = RC$ \\
+\S12.3 方向場與平衡 & 斜率地圖；平衡點 $f(y^{*}) = 0$；穩定性看 $f'(y^{*})$ 的正負號 & $f'(y^{*}) < 0$ 穩定，$f'(y^{*}) > 0$ 不穩定 \\
+\S12.4 二階線性方程 & 猜 $\ee^{rt}$ 得特徵方程；疊加原理；複數根\ensuremath{\rightarrow}振動 & $ar^2 + br + c = 0$；$x = X\cos(\omega_0 t - \phi)$；$\omega_0 = \sqrt{\frac{k}{m}}$ \\
+\S12.5 阻尼振動 & 欠阻尼、臨界阻尼、過阻尼；品質因數 & $r = -\gamma \pm \sqrt{\gamma^2 - \omega_0^2}$；$Q = \frac{\omega_0}{2\gamma}$ \\
+\S12.6 受迫振動 & 通解＝暫態＋穩態；共振峰高約 $Q$ 倍；顫振\ensuremath{\neq}共振 & $A = \frac{\frac{F_0}{m}}{\sqrt{(\omega_0^2 - \omega^2)^2 + (2\gamma\omega)^2}}$ \\
+\S12.7 歐拉法 & 沿切線一步一步走；誤差 $\propto h$；可能違反守恆律 & $y_{n+1} = y_n + h\,f(t_n, y_n)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{重要公式}
+\addcontentsline{toc}{section}{重要公式}\markright{重要公式}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.1}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+名稱 & 方程 & 解 \\
+\midrule
+指數衰減 & $\frac{\dd y}{\dd t} = -ky$ & $y = y_0\,\ee^{-kt}$ \\
+趨近平衡 & $\frac{\dd y}{\dd t} = -k(y - y_\infty)$ & $y = y_\infty + (y_0 - y_\infty)\ee^{-kt}$ \\
+半衰期、時間常數 & — & $t_{\frac{1}{2}} = \frac{\ln 2}{k}$，$\tau = \frac{1}{k}$（RC 電路：$\tau = RC$） \\
+簡諧振子 & $\ddot{x} + \omega_0^2 x = 0$ & $x = A\cos\omega_0 t + B\sin\omega_0 t$，$T = \frac{2\pi}{\omega_0}$ \\
+單擺（小角度） & $\ddot{\theta} + \frac{g}{\ell}\theta = 0$ & $P = 2\pi\sqrt{\frac{\ell}{g}}$ \\
+阻尼振子 & $\ddot{x} + 2\gamma\dot{x} + \omega_0^2 x = 0$ & 欠阻尼 $x = X\ee^{-\gamma t}\cos(\omega_{\text{d}}t - \phi)$，$\omega_{\text{d}} = \sqrt{\omega_0^2 - \gamma^2}$ \\
+臨界阻尼 & $\gamma = \omega_0$，即 $b = 2\sqrt{mk}$ & $x = (C_1 + C_2 t)\ee^{-\gamma t}$ \\
+受迫振子（穩態） & $\ddot{x} + 2\gamma\dot{x} + \omega_0^2 x = \frac{F_0}{m}\cos\omega t$ & $x = A(\omega)\cos(\omega t - \delta)$，$\tan\delta = \frac{2\gamma\omega}{\omega_0^2 - \omega^2}$ \\
+歐拉法 & $\frac{\dd y}{\dd t} = f(t, y)$ & $y_{n+1} = y_n + h\,f(t_n, y_n)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section*{中英關鍵字}
+\addcontentsline{toc}{section}{中英關鍵字}\markright{中英關鍵字}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l @{\quad} l l@{}}
+\toprule
+中文 & English & 中文 & English \\
+\midrule
+微分方程 & differential equation & 胡克定律 & Hooke\textquotesingle s law \\
+常微分方程 & ordinary differential equation & 簡諧振子 & simple harmonic oscillator \\
+偏微分方程 & partial differential equation & 特徵方程 & characteristic equation \\
+階 & order & 疊加原理 & superposition principle \\
+線性／非線性 & linear／nonlinear & 固有角頻率 & natural angular frequency \\
+齊次／非齊次 & (in)homogeneous & 振幅 & amplitude \\
+通解 & general solution & 相位 & phase \\
+特解 & particular solution & 阻尼係數 & damping coefficient \\
+初始條件 & initial condition & 欠阻尼 & underdamped \\
+可分離方程 & separable equation & 臨界阻尼 & critically damped \\
+分離變數法 & separation of variables & 過阻尼 & overdamped \\
+衰變常數 & decay constant & 品質因數 & quality factor \\
+半衰期 & half-life & 暫態／穩態 & transient／steady state \\
+時間常數 & time constant & 共振 & resonance \\
+終端速度 & terminal velocity & 共振曲線 & resonance curve \\
+方向場（斜率場） & direction (slope) field & 氣動彈性顫振 & aeroelastic flutter \\
+自治方程 & autonomous equation & 自激振動 & self-excited oscillation \\
+平衡解 & equilibrium solution & 歐拉法 & Euler method \\
+穩定／不穩定平衡 & stable／unstable equilibrium & 步長 & step size \\
+邏輯斯諦方程 & logistic equation & 相空間 & phase space \\
+線性化 & linearization & 龍格—庫塔法 & Runge--Kutta method \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題}
+\addcontentsline{toc}{section}{習題}\markright{習題}
+% ------------------------------------------------------------
+
+\textbf{基礎題}
+\begin{enumerate}[label=\textbf{12.\arabic*}]
+  \item 判斷下列方程的階，是否線性；若是線性，是否齊次：
+        (a) $\ddot{y} + 3\dot{y} = \sin t$；(b) $\frac{\dd y}{\dd t} = y^2$；(c) $t\,\frac{\dd y}{\dd t} + y = 0$；(d) $\ddot{x} + x^3 = 0$。
+  \item 驗證 $y = C\,\ee^{3t}$ 是 $\frac{\dd y}{\dd t} = 3y$ 的通解，並求滿足 $y(0) = 5$ 的特解。
+  \item 碘-131 的半衰期約 8.0 天。一批碘-131 經過 30 天後剩下多少百分比？
+  \item 一個 \SI{470}{\micro\farad} 的電容經 \SI{2.0}{\kilo\ohm} 的電阻放電。求時間常數，以及電壓降到初始值 10\% 所需的時間。
+  \item 解 $\ddot{x} + 5\dot{x} + 6x = 0$，$x(0) = 1$，$\dot{x}(0) = 0$。這是欠阻尼、臨界阻尼還是過阻尼？
+  \item 質量 $0.2$ kg 的物體接在 $k = 80\ \si{\newton\per\metre}$ 的彈簧上。求固有角頻率、頻率和週期。
+\end{enumerate}
+
+\textbf{進階題}
+\begin{enumerate}[label=\textbf{12.\arabic*}, resume]
+  \item 設 $a r^2 + b r + c = 0$ 有重根 $r = -\frac{b}{2a}$（即 $b^2 = 4ac$）。證明 $x = t\,\ee^{rt}$ 是 $a\ddot{x} + b\dot{x} + cx = 0$ 的解。
+  \item （法醫的計算）室溫 20 °C。發現屍體時體溫 30 °C，一小時後 28 °C。假設死亡時體溫 37 °C，並遵守牛頓冷卻定律，死亡大約發生在發現前多久？
+  \item $m = 2$ kg、$k = 50\ \si{\newton\per\metre}$。(a) 臨界阻尼的 $b$ 是多少？(b) 若 $b = 4\ \si{\kilogram\per\second}$，求 $\omega_{\text{d}}$ 和 $Q$。
+  \item 證明受迫振動的振幅 \eqref{eq:ch10-amp} 在 $\omega_{\text{r}} = \sqrt{\omega_0^2 - 2\gamma^2}$ 時最大。（提示：使分母平方 $D = (\omega_0^2 - u)^2 + 4\gamma^2 u$ 最小，其中 $u = \omega^2$。）
+  \item 驗證 $x = \frac{F_0}{2m\omega_0}\,t\sin\omega_0 t$ 是 $m\ddot{x} + kx = F_0\cos\omega_0 t$（其中 $\omega_0^2 = \frac{k}{m}$）的解。
+\end{enumerate}
+
+\textbf{物理應用題}
+\begin{enumerate}[label=\textbf{12.\arabic*}, resume]
+  \item 跳傘者未開傘時終端速度約 $55\ \si{\metre\per\second}$。降落傘打開後，希望終端速度降到約 $5.5\ \si{\metre\per\second}$。
+        按平方阻力模型 $v_{\text{t}} = \sqrt{\frac{mg}{c}}$，阻力係數 $c$ 要增大多少倍？
+  \item 一座大廈的固有振動週期為 1.0 s，$Q \approx 20$。若地面以 1.0 Hz 和 0.5 Hz 搖動，大廈的振幅放大倍數（相對於靜態位移）分別約是多少？
+  \item 用歐拉法、步長 $h = 0.25$，由 $y(0) = 1$ 計算 $\frac{\dd y}{\dd t} = y$ 在 $t = 1$ 的值，並和準確值 $\ee$ 比較。
+  \item 擺長 25 cm 的單擺，在地球（$g = 9.8\ \si{\metre\per\second\squared}$）和月球（$g = 1.62\ \si{\metre\per\second\squared}$）上的小角度週期各是多少？
+\end{enumerate}
+
+\textbf{思考題}
+\begin{enumerate}[label=\textbf{12.\arabic*}, resume]
+  \item 為什麼牛頓第二定律需要\textbf{兩個}初始條件？舉一個例子說明只知道初始位置是不夠的。
+  \item 一位同學說：「塔科馬海峽大橋倒塌，證明了風的頻率等於橋的固有頻率。」用本章的數學說明這句話錯在哪裡。
+  \item 在邏輯斯諦模型中加入固定的捕撈量 $H$（每年捕撈的魚數）：$\frac{\dd P}{\dd t} = rP\left(1 - \frac{P}{K}\right) - H$。
+        $H$ 最大可以是多少，族群才仍然有平衡點？超過這個值會怎樣？
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題詳解}
+\addcontentsline{toc}{section}{習題詳解}\markright{習題詳解}
+% ------------------------------------------------------------
+
+\begin{solbox}{12.1}{方程的分類}
+\textbf{題目：}判斷下列方程的階，是否線性；若是線性，是否齊次：
+(a) $\ddot{y} + 3\dot{y} = \sin t$；(b) $\frac{\dd y}{\dd t} = y^2$；(c) $t\,\frac{\dd y}{\dd t} + y = 0$；(d) $\ddot{x} + x^3 = 0$。
+\sollabel{思路}用 \S\ref{sec:ch10-what} 的三個定義：
+\textbf{階}＝出現的最高階導數；
+\textbf{線性}＝未知函數和它的導數都只以一次方出現、彼此不相乘，係數只可以依賴自變數 $t$（式 \eqref{eq:ch10-linear-general}）；
+\textbf{齊次}＝把所有含未知函數的項移到左邊後，右邊的「驅動項」為 0。
+\sollabel{步驟}
+(a) 最高是 $\ddot{y}$，二階。$\ddot{y}$ 和 $\dot{y}$ 都是一次方，係數 $1$、$3$ 是常數，所以線性。右邊 $\sin t$ 不含 $y$，是驅動項，所以非齊次。
+
+(b) 只有 $\frac{\dd y}{\dd t}$，一階。右邊 $y^2$ 是 $y$ 的二次方，所以非線性（「齊次」一詞只對線性方程有意義）。
+
+(c) 一階。$\frac{\dd y}{\dd t}$ 前的係數是 $t$——它只依賴自變數，不依賴 $y$，所以\textbf{仍然是線性}。沒有不含 $y$ 的項，所以齊次。
+
+(d) 二階。$x^3$ 是三次方，所以非線性。
+\sollabel{答案}(a) 二階、線性、非齊次；(b) 一階、非線性；(c) 一階、線性、齊次；(d) 二階、非線性。
+\sollabel{檢查與意義}線性齊次方程有一個簡單的檢驗：$y = 0$ 一定是解。(c) 中 $y = 0$ 代入得 $0 = 0$ \ensuremath{\checkmark}；(a) 中代入得 $0 = \sin t$，不成立，所以非齊次 \ensuremath{\checkmark}。
+分類的意義在於\textbf{選方法}：線性方程滿足疊加原理，可以用 $\ee^{rt}$ 等方法系統地解；
+(d) 是「非線性彈簧」（回復力 $\propto x^3$），它的振動週期會隨振幅改變，沒有簡單的公式解，通常要用數值方法（\S\ref{sec:ch10-euler}）。
+\sollabel{常見錯誤}
+① 看見 (c) 的係數 $t$ 就說「非線性」——線性與否只看\textbf{未知函數} $y$ 怎樣出現，自變數 $t$ 可以任意出現；
+② 把 (a) 的 $\sin t$ 和 $\sin y$ 混淆——$\sin y$ 才會令方程非線性；
+③ 以「最高次方」而不是「最高階導數」判斷階，把 (d) 說成三階。
+\end{solbox}
+
+\begin{solbox}{12.2}{驗證通解並求特解}
+\textbf{題目：}驗證 $y = C\,\ee^{3t}$ 是 $\frac{\dd y}{\dd t} = 3y$ 的通解，並求滿足 $y(0) = 5$ 的特解。
+\sollabel{思路}「驗證是解」＝代入兩邊，看是否相等。
+「通解」＝包含所有解；一階方程的通解含一個任意常數。再用初始條件定出這個常數（\S\ref{sec:ch10-what}）。
+\sollabel{步驟}
+\textbf{第一步：代入。}左邊 $\frac{\dd}{\dd t}\left(C\,\ee^{3t}\right) = 3C\,\ee^{3t}$（連鎖律，內層 $3t$ 的導數是 3）；右邊 $3y = 3C\,\ee^{3t}$。
+兩邊相等，而且對任何常數 $C$ 都成立。
+
+\textbf{第二步：為什麼是「全部」解。}用分離變數法（\S\ref{sec:ch10-separable}）：$\frac{\dd y}{y} = 3\,\dd t$，積分得 $\ln|y| = 3t + c$，即 $y = \pm\ee^{c}\,\ee^{3t}$；
+再加上 $y = 0$ 這個解，所有解都可以寫成 $C\,\ee^{3t}$（$C$ 為任何實數）。
+
+\textbf{第三步：初始條件。}$y(0) = C\,\ee^{0} = C = 5$。
+\sollabel{答案}$y = C\,\ee^{3t}$ 是通解；特解 $y = 5\,\ee^{3t}$。
+\sollabel{檢查與意義}$y(0) = 5$ \ensuremath{\checkmark}；$\frac{\dd y}{\dd t}\big|_{t = 0} = 15 = 3 \times 5$ \ensuremath{\checkmark}。
+這是「變化率正比於自身」的增長方程（和放射性衰變同一類，只是正負號相反），描述細菌繁殖、連續複利等。
+增長率 3（每單位時間）表示每過 $\frac{\ln 2}{3} \approx 0.23$ 個單位時間就加倍。
+\sollabel{常見錯誤}
+① 把特解寫成 $y = \ee^{3t} + 5$（初始條件應定出\textbf{乘法}常數，不是加法常數）；
+② 驗算時把 $\ee^{3t}$ 的導數寫成 $\ee^{3t}$，漏了連鎖律的因子 3。
+\end{solbox}
+
+\begin{solbox}{12.3}{碘-131 的衰變}
+\textbf{題目：}碘-131 的半衰期約 8.0 天。一批碘-131 經過 30 天後剩下多少百分比？
+\sollabel{思路}衰變方程 $\frac{\dd N}{\dd t} = -\lambda N$ 的解是 $N = N_0\,\ee^{-\lambda t}$（式 \eqref{eq:ch10-decay-sol}），
+配合半衰期 $t_{\frac{1}{2}} = \frac{\ln 2}{\lambda}$（式 \eqref{eq:ch10-halflife}），可以寫成更方便的形式
+\[
+  \frac{N}{N_0} = \left(\frac{1}{2}\right)^{\frac{t}{t_{\frac{1}{2}}}}
+\]
+——經過了多少個半衰期，就乘多少次 $\frac{1}{2}$。
+\sollabel{步驟}
+\textbf{第一步：}經過的半衰期數目 $\frac{t}{t_{\frac{1}{2}}} = \frac{\SI{30}{\day}}{\SI{8.0}{\day}} = 3.75$（單位相同，相除後無量綱，不用換算成秒）。
+
+\textbf{第二步：}$\frac{N}{N_0} = \left(\frac{1}{2}\right)^{3.75} = 2^{-3.75} \approx 0.0743$。
+
+\textbf{另一方法（用 $\lambda$）：}$\lambda = \frac{\ln 2}{\SI{8.0}{\day}} \approx \SI{0.0866}{\per\day}$，
+$\ee^{-0.0866 \times 30} = \ee^{-2.599} \approx 0.0743$，相同。
+\sollabel{答案}約剩下 $7.4\%$。
+\sollabel{檢查與意義}30 天介乎 3 個半衰期（剩 $\frac{1}{8} = 12.5\%$）和 4 個半衰期（剩 $\frac{1}{16} \approx 6.3\%$）之間，而且較接近 4 個，答案 $7.4\%$ 合理。
+碘-131 用於治療甲狀腺疾病；半衰期只有 8 天，所以約 64 天（8 個半衰期）後只剩 $\frac{1}{256}$，病人體內的放射性很快就降到很低。
+1986 年切爾諾貝爾事故後，碘-131 是最初幾星期最主要的健康威脅，也是因為它衰變得快、放射性強。
+\sollabel{常見錯誤}
+① 用線性思維：「每 8 天減少 50\%，30 天減少 $\frac{30}{8} \times 50\% = 187.5\%$」——衰變是按比例減少，不是按固定量減少；
+② 寫成 $0.5 \times 3.75$ 而不是 $0.5^{3.75}$。
+\end{solbox}
+
+\begin{solbox}{12.4}{RC 電路放電}
+\textbf{題目：}一個 \SI{470}{\micro\farad} 的電容經 \SI{2.0}{\kilo\ohm} 的電阻放電。求時間常數，以及電壓降到初始值 10\% 所需的時間。
+\sollabel{思路}放電時 $V(t) = V_0\,\ee^{-\frac{t}{\tau}}$，$\tau = RC$（式 \eqref{eq:ch10-rc-discharge}）。
+要求的是 $\frac{V}{V_0} = 0.1$ 時的 $t$：兩邊取自然對數把 $t$ 從指數中「拿下來」。
+\sollabel{步驟}
+\textbf{第一步：換成 SI 單位。}$R = \SI{2.0}{\kilo\ohm} = \SI{2.0e3}{\ohm}$；$C = \SI{470}{\micro\farad} = \SI{470e-6}{\farad}$。
+
+\textbf{第二步：時間常數。}$\tau = RC = \SI{2.0e3}{\ohm} \times \SI{470e-6}{\farad} = \SI{0.94}{\second}$
+（$\si{\ohm} \times \si{\farad} = \si{\volt\per\ampere} \times \si{\coulomb\per\volt} = \si{\coulomb\per\ampere} = \si{\second}$）。
+
+\textbf{第三步：}$\ee^{-\frac{t}{\tau}} = 0.1$。取自然對數：$-\frac{t}{\tau} = \ln 0.1 = -\ln 10$，所以 $t = \tau\ln 10$。
+
+\textbf{第四步：}$t = \SI{0.94}{\second} \times 2.303 \approx \SI{2.16}{\second}$。
+\sollabel{答案}$\tau = \SI{0.94}{\second}$；降到 10\% 約需 $\SI{2.2}{\second}$。
+\sollabel{檢查與意義}每過一個 $\tau$ 電壓剩 $\ee^{-1} \approx 37\%$，兩個 $\tau$ 剩約 $13.5\%$，三個 $\tau$ 剩約 $5\%$；10\% 應在 2 到 3 個 $\tau$ 之間，$\frac{2.16}{0.94} \approx 2.3$ 個 $\tau$ \ensuremath{\checkmark}。
+常用的經驗法則是「$5\tau$ 後基本放完」，這裡 $5\tau = \SI{4.7}{\second}$。相機閃光燈、心臟除顫器的充放電時間，都是用 $RC$ 來設計的。
+\sollabel{常見錯誤}
+① 忘了 $\si{\kilo\ohm}$ 和 $\si{\micro\farad}$ 的詞頭換算，得到 $\tau = 2.0 \times 470 = 940$ 秒；
+② 用常用對數 $\log_{10}$ 代替 $\ln$，得到 $t = 0.94 \times 1 = 0.94$ 秒；
+③ 以為「降到 10\%」要 $0.9\tau$。
+\end{solbox}
+
+\begin{solbox}{12.5}{二階方程的初值問題}
+\textbf{題目：}解 $\ddot{x} + 5\dot{x} + 6x = 0$，$x(0) = 1$，$\dot{x}(0) = 0$。這是欠阻尼、臨界阻尼還是過阻尼？
+\sollabel{思路}常係數齊次方程：猜 $x = \ee^{rt}$ 得特徵方程（式 \eqref{eq:ch10-char}），由根寫出通解，再用兩個初始條件定出兩個常數。
+阻尼類型看根：兩個不同負實根 \ensuremath{\rightarrow} 過阻尼；重根 \ensuremath{\rightarrow} 臨界；複數根 \ensuremath{\rightarrow} 欠阻尼（\S\ref{sec:ch10-damped}）。
+\sollabel{步驟}
+\textbf{第一步：特徵方程。}代入 $x = \ee^{rt}$，約去 $\ee^{rt}$（它永不為 0）：$r^2 + 5r + 6 = 0$，因式分解 $(r + 2)(r + 3) = 0$，$r = -2$ 或 $-3$。
+
+\textbf{第二步：通解。}$x = C_1\,\ee^{-2t} + C_2\,\ee^{-3t}$，$\dot{x} = -2C_1\,\ee^{-2t} - 3C_2\,\ee^{-3t}$。
+
+\textbf{第三步：初始條件。}$x(0) = C_1 + C_2 = 1$；$\dot{x}(0) = -2C_1 - 3C_2 = 0$。
+由第二式 $C_1 = -\frac{3}{2}C_2$，代入第一式：$-\frac{1}{2}C_2 = 1$，$C_2 = -2$，$C_1 = 3$。
+
+\textbf{第四步：分類。}和標準形 $\ddot{x} + 2\gamma\dot{x} + \omega_0^2 x = 0$ 比較：$2\gamma = 5$，$\gamma = 2.5$；$\omega_0 = \sqrt{6} \approx 2.449$。$\gamma > \omega_0$。
+\sollabel{答案}$x(t) = 3\,\ee^{-2t} - 2\,\ee^{-3t}$；過阻尼（兩個不同的負實根，$\gamma = 2.5 > \omega_0 \approx 2.45$）。
+\sollabel{檢查與意義}$x(0) = 3 - 2 = 1$ \ensuremath{\checkmark}；$\dot{x}(0) = -6 + 6 = 0$ \ensuremath{\checkmark}。
+數值：$x(0.5) \approx 0.657$，$x(1) \approx 0.306$，$x(2) \approx 0.050$：單調地回到 0，不會越過平衡點，符合過阻尼的圖像。
+$\gamma$ 只比 $\omega_0$ 大一點，所以它接近臨界阻尼，回得相當快；長遠而言由衰減較慢的 $\ee^{-2t}$ 主導。
+\sollabel{常見錯誤}
+① 只用 $x(0) = 1$ 一個條件，寫成 $C_1 = C_2 = \frac{1}{2}$；
+② 把 $\dot{x}(0) = 0$ 誤用為 $C_1 + C_2 = 0$（忘了先對 $t$ 微分）；
+③ 分類時用 $5$ 和 $6$ 直接比較，而不是比較 $\gamma = \frac{5}{2}$ 和 $\omega_0 = \sqrt{6}$（等價的判斷法是判別式 $25 - 24 > 0$）。
+\end{solbox}
+
+\begin{solbox}{12.6}{彈簧振子的頻率}
+\textbf{題目：}質量 $0.2$ kg 的物體接在 $k = 80\ \si{\newton\per\metre}$ 的彈簧上。求固有角頻率、頻率和週期。
+\sollabel{思路}簡諧振子 $m\ddot{x} = -kx$ 的解以 $\omega_0 = \sqrt{\frac{k}{m}}$ 振動（式 \eqref{eq:ch10-sho}）。
+三個量的關係：$f = \frac{\omega_0}{2\pi}$（每秒幾圈）、$T = \frac{1}{f} = \frac{2\pi}{\omega_0}$（每圈幾秒，式 \eqref{eq:ch10-period}）。
+\sollabel{步驟}
+\textbf{第一步：}$\omega_0 = \sqrt{\frac{80}{0.2}}\ \si{\per\second} = \sqrt{400}\ \si{\per\second} = \SI{20}{\radian\per\second}$。
+單位：$\SI{1}{\newton} = \SI{1}{\kilogram\metre\per\second\squared}$，所以 $\frac{k}{m}$ 的單位是 $\si{\newton\per\metre}$ 除以 $\si{\kilogram}$，即 $\si{\per\second\squared}$，開方後是 $\si{\per\second}$（習慣寫成 $\si{\radian\per\second}$）。
+
+\textbf{第二步：}$f = \frac{20}{2\pi}\ \si{\hertz} \approx \SI{3.18}{\hertz}$。
+
+\textbf{第三步：}$T = \frac{1}{f} = \frac{2\pi}{20}\ \si{\second} = \frac{\pi}{10}\ \si{\second} \approx \SI{0.314}{\second}$。
+\sollabel{答案}$\omega_0 = \SI{20}{\radian\per\second}$；$f \approx \SI{3.18}{\hertz}$；$T \approx \SI{0.314}{\second}$。
+\sollabel{檢查與意義}每秒約振動 3 次，和手上拿着一個小砝碼加中等硬度彈簧的經驗相符。
+注意週期和振幅無關：無論拉開 1 cm 還是 5 cm，都是 0.314 s——這就是彈簧秤、鐘擺可以計時的原因。
+若質量增至 4 倍，$\omega_0$ 減半，週期加倍：重的物體振得慢。
+\sollabel{常見錯誤}
+① 把 $\omega_0$ 當成頻率 $f$，說「每秒振動 20 次」——$\omega_0$ 是「每秒轉多少弧度」，要除以 $2\pi$；
+② 寫成 $\sqrt{\frac{m}{k}}$（倒過來了），得到 $0.05$。
+\end{solbox}
+
+\begin{solbox}{12.7}{重根時的第二個解}
+\textbf{題目：}設 $a r^2 + b r + c = 0$ 有重根 $r = -\frac{b}{2a}$（即 $b^2 = 4ac$）。證明 $x = t\,\ee^{rt}$ 是 $a\ddot{x} + b\dot{x} + cx = 0$ 的解。
+\sollabel{思路}重根時只得到一個 $\ee^{rt}$，但二階方程需要兩個獨立的解。直接把 $t\,\ee^{rt}$ 代入方程，用乘積法則求導，再利用 ① $r$ 是特徵方程的根、② 重根的條件 $r = -\frac{b}{2a}$。
+\sollabel{步驟}
+\textbf{第一步：一階導數（乘積法則）。}$\dot{x} = 1 \cdot \ee^{rt} + t \cdot r\,\ee^{rt} = (1 + rt)\,\ee^{rt}$。
+
+\textbf{第二步：二階導數。}$\ddot{x} = r\,\ee^{rt} + (1 + rt)\,r\,\ee^{rt} = (2r + r^2 t)\,\ee^{rt}$。
+
+\textbf{第三步：代入左邊，提出 $\ee^{rt}$。}
+\[
+  a\ddot{x} + b\dot{x} + cx = \ee^{rt}\left[a(2r + r^2 t) + b(1 + rt) + ct\right]
+  = \ee^{rt}\left[t\,(ar^2 + br + c) + (2ar + b)\right].
+\]
+\textbf{第四步：}$r$ 是特徵方程的根，所以 $ar^2 + br + c = 0$；
+而 $2ar + b = 2a\left(-\frac{b}{2a}\right) + b = -b + b = 0$。兩個括號都是 0，所以整個左邊等於 0。 \hfill $\blacksquare$
+\sollabel{答案}$t\,\ee^{rt}$ 滿足方程，是重根時的第二個解；通解 $x = (C_1 + C_2 t)\,\ee^{rt}$（式 \eqref{eq:ch10-critical}）。
+\sollabel{檢查與意義}具體例子：$\ddot{x} + 2\dot{x} + x = 0$（$r = -1$ 重根），$x = t\,\ee^{-t}$：$\dot{x} = (1 - t)\ee^{-t}$，$\ddot{x} = (t - 2)\ee^{-t}$，
+相加 $(t - 2) + 2(1 - t) + t = 0$ \ensuremath{\checkmark}。
+注意第四步用了\textbf{重根}：$2ar + b$ 就是特徵多項式的導數，它在重根處為 0。若不是重根，$t\,\ee^{rt}$ 就不是解。
+物理上這正是臨界阻尼：汽車避震器設計成接近臨界阻尼，被壓下後以最快的速度回到原位而不來回彈跳。
+\sollabel{常見錯誤}
+① 求 $\ddot{x}$ 時漏了一個 $r\,\ee^{rt}$，得到 $(r + r^2 t)\ee^{rt}$，最後不能化為 0；
+② 只證明了 $ar^2 + br + c = 0$ 就說「完成」，沒有處理 $2ar + b$ 那一項。
+\end{solbox}
+
+\begin{solbox}{12.8}{法醫估計死亡時間}
+\textbf{題目：}（法醫的計算）室溫 20 °C。發現屍體時體溫 30 °C，一小時後 28 °C。假設死亡時體溫 37 °C，並遵守牛頓冷卻定律，死亡大約發生在發現前多久？
+\sollabel{思路}牛頓冷卻定律的解：溫差 $u = T - T_{\text{環}}$ 按 $u = u_0\,\ee^{-kt}$ 衰減（式 \eqref{eq:ch10-cooling-sol}）。
+兩步：① 用「發現時」和「一小時後」兩個數據求出 $k$；② 再用 $k$ 倒推溫差由 17 °C 變成 10 °C 要多久。
+\sollabel{步驟}
+\textbf{第一步：換成溫差。}死亡時 $37 - 20 = \SI{17}{\degreeCelsius}$；發現時 $30 - 20 = \SI{10}{\degreeCelsius}$；一小時後 $28 - 20 = \SI{8}{\degreeCelsius}$。
+
+\textbf{第二步：求 $k$。}$8 = 10\,\ee^{-k \times 1}$，所以 $\ee^{-k} = 0.8$，$k = \ln\frac{10}{8} = \ln 1.25 \approx \SI{0.223}{\per\hour}$。
+
+\textbf{第三步：倒推。}設死亡到發現經過時間 $t$：$10 = 17\,\ee^{-kt}$，$\ee^{-kt} = \frac{10}{17}$，
+\[
+  t = \frac{1}{k}\ln\frac{17}{10} = \frac{\ln 1.7}{\ln 1.25}\ \si{\hour} = \frac{0.531}{0.223}\ \si{\hour} \approx \SI{2.38}{\hour}.
+\]
+\sollabel{答案}死亡約發生在發現前 $2.4$ 小時（約 2 小時 23 分鐘）。
+\sollabel{檢查與意義}代回：$17\,\ee^{-0.223 \times 2.38} = 17 \times 0.588 = 10.0$ \ensuremath{\checkmark}。
+合理性：第一小時內溫差由 10 降到 8，降了 2 °C；越早期溫差越大、冷得越快（由 17 降到 10 共 7 °C），約 2.4 小時，數量級合理。
+真實的法醫工作要考慮衣物、體型、濕度、屍體剛死時體溫會維持一段「平台期」等因素，所以只把這個計算當作粗略估計；但「用兩次量度求出衰減常數再外推」的思路，和碳-14 定年、藥物代謝的分析完全相同。
+\sollabel{常見錯誤}
+① 直接用溫度而不是溫差：$\frac{28}{30}$、$\frac{30}{37}$——牛頓冷卻定律中按指數衰減的是\textbf{溫差}；
+② 線性外推：「每小時降 2 °C，由 37 降到 30 要 3.5 小時」——冷卻不是等速的；
+③ 算出的是「由死亡到一小時後」的時間（3.38 小時），忘了減去那一小時或弄錯起點。
+\end{solbox}
+
+\begin{solbox}{12.9}{臨界阻尼與品質因數}
+\textbf{題目：}$m = 2$ kg、$k = 50\ \si{\newton\per\metre}$。(a) 臨界阻尼的 $b$ 是多少？(b) 若 $b = 4\ \si{\kilogram\per\second}$，求 $\omega_{\text{d}}$ 和 $Q$。
+\sollabel{思路}標準形 $\ddot{x} + 2\gamma\dot{x} + \omega_0^2 x = 0$，$\gamma = \frac{b}{2m}$，$\omega_0 = \sqrt{\frac{k}{m}}$（式 \eqref{eq:ch10-damped-std}）。
+臨界阻尼：$\gamma = \omega_0$，即 $b = 2m\omega_0 = 2\sqrt{mk}$。
+欠阻尼時 $\omega_{\text{d}} = \sqrt{\omega_0^2 - \gamma^2}$（式 \eqref{eq:ch10-underdamped}），$Q = \frac{\omega_0}{2\gamma}$（式 \eqref{eq:ch10-Q}）。
+\sollabel{步驟}
+\textbf{第一步：}$\omega_0 = \sqrt{\frac{50}{2}}\ \si{\per\second} = \SI{5}{\per\second}$。
+
+(a) $b_{\text{臨}} = 2m\omega_0 = 2 \times \SI{2}{\kilogram} \times \SI{5}{\per\second} = \SI{20}{\kilogram\per\second}$（也等於 $2\sqrt{mk} = 2\sqrt{100}$）。
+
+(b) $\gamma = \frac{b}{2m} = \frac{4}{2 \times 2}\ \si{\per\second} = \SI{1}{\per\second}$。$\gamma < \omega_0$，是欠阻尼。
+$\omega_{\text{d}} = \sqrt{25 - 1}\ \si{\per\second} = \sqrt{24}\ \si{\per\second} \approx \SI{4.90}{\radian\per\second}$。
+$Q = \frac{\omega_0}{2\gamma} = \frac{5}{2} = 2.5$。
+\sollabel{答案}(a) $b = \SI{20}{\kilogram\per\second}$；(b) $\omega_{\text{d}} \approx \SI{4.90}{\radian\per\second}$，$Q = 2.5$。
+\sollabel{檢查與意義}$b = 4$ 只是臨界值的五分之一，阻尼頗弱，所以 $\omega_{\text{d}}$ 只比 $\omega_0$ 小 2\%，合理。
+$Q = 2.5$ 表示振幅在 $\frac{1}{\gamma} = \SI{1}{\second}$ 內（約 $\frac{Q}{\pi} \approx 0.8$ 個週期）就降到 $\frac{1}{\ee}$，振動只能維持兩三下就明顯變小——像一扇裝了氣壓閉門器的門輕輕晃幾下。
+（對比：結他弦的 $Q$ 約數百至上千，所以餘音可持續幾秒。）
+\sollabel{常見錯誤}
+① 把 $\gamma$ 算成 $\frac{b}{m} = 2$（漏了因子 2），得到 $\omega_{\text{d}} = \sqrt{21}$、$Q = 1.25$；
+② 寫 $\omega_{\text{d}} = \omega_0 - \gamma = 4$（不是相減，要用平方相減再開方）；
+③ 臨界阻尼寫成 $b = \sqrt{mk} = 10$。
+\end{solbox}
+
+\begin{solbox}{12.10}{共振峰的位置}
+\textbf{題目：}證明受迫振動的振幅 \eqref{eq:ch10-amp} 在 $\omega_{\text{r}} = \sqrt{\omega_0^2 - 2\gamma^2}$ 時最大。（提示：使分母平方 $D = (\omega_0^2 - u)^2 + 4\gamma^2 u$ 最小，其中 $u = \omega^2$。）
+\sollabel{思路}式 \eqref{eq:ch10-amp} 可以寫成
+\[
+  A(\omega) = \frac{\dfrac{F_0}{m}}{\sqrt{D}},
+\]
+分子是常數，所以 $A$ 最大 $\iff$ $\sqrt{D}$ 最小 $\iff$ $D$ 最小（平方根是遞增函數）。
+用 $u = \omega^2$ 作變數，$D$ 變成 $u$ 的二次函數，用第 5 章的方法（導數為 0）求極小。
+\sollabel{步驟}
+\textbf{第一步：寫出 $D$。}$(2\gamma\omega)^2 = 4\gamma^2\omega^2 = 4\gamma^2 u$，所以 $D(u) = (\omega_0^2 - u)^2 + 4\gamma^2 u$。
+
+\textbf{第二步：對 $u$ 求導。}連鎖律：$\frac{\dd}{\dd u}(\omega_0^2 - u)^2 = 2(\omega_0^2 - u) \cdot (-1)$，所以
+$\frac{\dd D}{\dd u} = -2(\omega_0^2 - u) + 4\gamma^2$。
+
+\textbf{第三步：令導數為 0。}$-2\omega_0^2 + 2u + 4\gamma^2 = 0$，$u = \omega_0^2 - 2\gamma^2$。
+
+\textbf{第四步：確認是極小。}$\frac{\dd^2 D}{\dd u^2} = 2 > 0$（$D$ 是開口向上的拋物線），所以是極小值。
+
+\textbf{第五步：}$\omega_{\text{r}} = \sqrt{u} = \sqrt{\omega_0^2 - 2\gamma^2}$。這要求 $\omega_0^2 > 2\gamma^2$，否則 $u < 0$ 不是真實的頻率。 \hfill $\blacksquare$
+\sollabel{答案}振幅在 $\omega_{\text{r}} = \sqrt{\omega_0^2 - 2\gamma^2}$ 時最大（條件 $\omega_0^2 > 2\gamma^2$，即 $Q > \frac{1}{\sqrt{2}}$）。
+\sollabel{檢查與意義}① $\gamma \to 0$ 時 $\omega_{\text{r}} \to \omega_0$ \ensuremath{\checkmark}：沒有阻尼時峰正好在固有頻率。
+② 有阻尼時 $\omega_{\text{r}} < \omega_{\text{d}} < \omega_0$：三個頻率略有不同，但 $Q$ 大時差別極小（例如 $Q = 20$ 時 $\omega_{\text{r}} \approx 0.9994\,\omega_0$），所以實用上常說「共振在 $\omega_0$」。
+③ 若 $Q < \frac{1}{\sqrt{2}}$（阻尼很大），$D$ 在 $u \ge 0$ 範圍內一直遞增，振幅在 $\omega = 0$ 最大，共振曲線沒有峰——強阻尼的系統不會共振，這是防震設計加阻尼器的原理。
+\sollabel{常見錯誤}
+① 對 $A$ 而不是 $D$ 求導，算式繁複且容易出錯；
+② 以為峰值在 $\omega_{\text{d}} = \sqrt{\omega_0^2 - \gamma^2}$（自由振動的頻率），混淆了「自由振動頻率」和「受迫振幅最大的驅動頻率」；
+③ 求導時漏了連鎖律的 $-1$，得到 $u = \omega_0^2 + 2\gamma^2$。
+\end{solbox}
+
+\begin{solbox}{12.11}{正好共振時振幅線性增長}
+\textbf{題目：}驗證 $x = \frac{F_0}{2m\omega_0}\,t\sin\omega_0 t$ 是 $m\ddot{x} + kx = F_0\cos\omega_0 t$（其中 $\omega_0^2 = \frac{k}{m}$）的解。
+\sollabel{思路}沒有阻尼、而且驅動頻率\textbf{正好}等於固有頻率時，式 \eqref{eq:ch10-amp} 的分母為 0，公式失效。
+題目給出了另一種形式的解，只需代入驗證：求 $\dot{x}$、$\ddot{x}$（乘積法則），代入左邊，看是否等於右邊。
+\sollabel{步驟}
+\textbf{第一步：}令常數 $c = \frac{F_0}{2m\omega_0}$，$x = c\,t\sin\omega_0 t$。
+
+\textbf{第二步：}$\dot{x} = c\left(\sin\omega_0 t + \omega_0 t\cos\omega_0 t\right)$。
+
+\textbf{第三步：}再微分，第一項給 $\omega_0\cos\omega_0 t$，第二項用乘積法則給 $\omega_0\cos\omega_0 t - \omega_0^2 t\sin\omega_0 t$：
+$\ddot{x} = c\left(2\omega_0\cos\omega_0 t - \omega_0^2 t\sin\omega_0 t\right)$。
+
+\textbf{第四步：代入，並用 $k = m\omega_0^2$。}
+\[
+  m\ddot{x} + kx = mc\left(2\omega_0\cos\omega_0 t - \omega_0^2 t\sin\omega_0 t\right) + m\omega_0^2\,c\,t\sin\omega_0 t
+  = 2mc\,\omega_0\cos\omega_0 t .
+\]
+\textbf{第五步：}$2mc\,\omega_0 = 2m\omega_0 \cdot \frac{F_0}{2m\omega_0} = F_0$，所以左邊 $= F_0\cos\omega_0 t$ ＝ 右邊。 \hfill $\blacksquare$
+\sollabel{答案}驗證完成：$x = \frac{F_0}{2m\omega_0}\,t\sin\omega_0 t$ 是解。
+\sollabel{檢查與意義}量綱：$\frac{F_0}{m}$ 的單位是 $\si{\metre\per\second\squared}$（加速度），除以 $\omega_0$（單位 $\si{\per\second}$）得 $\si{\metre\per\second}$，再乘以 $t$ 得 $\si{\metre}$ \ensuremath{\checkmark}。
+這個解的振幅 $\frac{F_0}{2m\omega_0}\,t$ \textbf{隨時間線性增長}：每一次推動都在正確的時刻加入能量，沒有阻尼把能量帶走，振幅就無限制地變大。
+真實系統總有阻尼，振幅最終會停在約 $Q$ 倍靜態位移；但在阻尼生效之前，振幅確實會先這樣直線上升——士兵過橋要「亂步走」就是為了避免這種累積。
+另外，$\sin\omega_0 t$ 比外力 $\cos\omega_0 t$ 落後 $90^\circ$，正符合共振時 $\delta = 90^\circ$。
+\sollabel{常見錯誤}
+① 求 $\ddot{x}$ 時只把 $\sin$ 微分兩次而忘了 $t$ 也要微分，得到 $-c\,\omega_0^2 t\sin\omega_0 t$，結果左邊變成 0；
+② 忘了用 $k = m\omega_0^2$，以致 $t\sin\omega_0 t$ 項消不掉。
+\end{solbox}
+
+\begin{solbox}{12.12}{降落傘要多大的阻力}
+\textbf{題目：}跳傘者未開傘時終端速度約 $55\ \si{\metre\per\second}$。降落傘打開後，希望終端速度降到約 $5.5\ \si{\metre\per\second}$。
+按平方阻力模型 $v_{\text{t}} = \sqrt{\frac{mg}{c}}$，阻力係數 $c$ 要增大多少倍？
+\sollabel{思路}終端速度是阻力與重力平衡時的速度（$cv^2 = mg$，\S\ref{sec:ch10-separable}）。
+$m$ 和 $g$ 不變，只有 $c$ 改變，所以用\textbf{比例}計算：$v_{\text{t}} \propto \frac{1}{\sqrt{c}}$，即 $c \propto \frac{1}{v_{\text{t}}^2}$。
+\sollabel{步驟}
+\textbf{第一步：}由 $v_{\text{t}}^2 = \frac{mg}{c}$ 得 $c = \frac{mg}{v_{\text{t}}^2}$。
+
+\textbf{第二步：}開傘後與開傘前之比：
+\[
+  \frac{c_{\text{後}}}{c_{\text{前}}} = \frac{\frac{mg}{v_{\text{後}}^2}}{\frac{mg}{v_{\text{前}}^2}} = \left(\frac{v_{\text{前}}}{v_{\text{後}}}\right)^2 = \left(\frac{55}{5.5}\right)^2 = 10^2 = 100 .
+\]
+\sollabel{答案}$c$ 要增大約 $100$ 倍。
+\sollabel{檢查與意義}$c$ 大約和迎風面積成正比。張開手腳的人體迎風面積約 $\SI{0.7}{\metre\squared}$，而常見的圓形降落傘直徑約 $7$ 至 $\SI{8}{\metre}$，面積約 $\SI{40}{\metre\squared}$ 以上，加上傘形的阻力係數比人體大，增大 100 倍的量級合理。
+$\SI{5.5}{\metre\per\second}$ 著地，相當於由約 $\frac{v^2}{2g} = \frac{5.5^2}{2 \times 9.8}\ \si{\metre} \approx \SI{1.5}{\metre}$ 高處跳下，受過訓練的人可以安全着陸。
+\sollabel{常見錯誤}
+① 以為速度減到十分之一，$c$ 只需增大 10 倍——忽略了平方關係；
+② 以為要知道 $m$ 才能計算——用比例時 $m$、$g$ 都約掉了。
+\end{solbox}
+
+\begin{solbox}{12.13}{大廈在地震中的放大倍數}
+\textbf{題目：}一座大廈的固有振動週期為 1.0 s，$Q \approx 20$。若地面以 1.0 Hz 和 0.5 Hz 搖動，大廈的振幅放大倍數（相對於靜態位移）分別約是多少？
+\sollabel{思路}由式 \eqref{eq:ch10-amp}，以靜態位移 $A_{\text{靜}} = \frac{F_0}{k} = \frac{F_0}{m\omega_0^2}$ 為單位，並用 $\gamma = \frac{\omega_0}{2Q}$：
+\[
+  \frac{A}{A_{\text{靜}}} = \frac{\omega_0^2}{\sqrt{(\omega_0^2 - \omega^2)^2 + (2\gamma\omega)^2}}
+  = \frac{1}{\sqrt{\left(1 - \rho^2\right)^2 + \left(\frac{\rho}{Q}\right)^2}}, \qquad \rho = \frac{\omega}{\omega_0}.
+\]
+（分子分母同除以 $\omega_0^2$，並用 $\frac{2\gamma\omega}{\omega_0^2} = \frac{\omega}{Q\,\omega_0}$。）只需要頻率比 $\rho$ 和 $Q$。
+\sollabel{步驟}
+\textbf{第一步：}固有頻率 $f_0 = \frac{1}{T} = \frac{1}{\SI{1.0}{\second}} = \SI{1.0}{\hertz}$。
+
+\textbf{第二步：$f = \SI{1.0}{\hertz}$。}$\rho = 1$：$\frac{A}{A_{\text{靜}}} = \frac{1}{\sqrt{0 + \left(\frac{1}{20}\right)^2}} = 20$。
+
+\textbf{第三步：$f = \SI{0.5}{\hertz}$。}$\rho = 0.5$，$\rho^2 = 0.25$，$\frac{\rho}{Q} = 0.025$：
+\[
+  \frac{A}{A_{\text{靜}}} = \frac{1}{\sqrt{0.75^2 + 0.025^2}} = \frac{1}{\sqrt{0.5625 + 0.000625}} \approx 1.33 .
+\]
+\sollabel{答案}1.0 Hz 時約放大 $20$ 倍（正好共振，$= Q$）；0.5 Hz 時約 $1.33$ 倍。
+\sollabel{檢查與意義}遠離共振時阻尼項 $0.025^2$ 微不足道，答案幾乎就是 $\frac{1}{1 - 0.25} = \frac{4}{3}$ \ensuremath{\checkmark}；
+在共振處則完全由阻尼決定，等於 $Q$ \ensuremath{\checkmark}（\S\ref{sec:ch10-forced} 的結論）。
+同樣的地震，頻率對不對，差別是 15 倍！所以建築設計要讓大廈的固有頻率避開當地地震波的主要頻率，並加上阻尼器降低 $Q$
+（例如台北 101 的調諧質量阻尼器）。粗略經驗：大廈的固有週期約為「層數 × 0.1 秒」，所以約 10 層的樓宇最怕週期約 1 秒的地面搖動。
+\sollabel{常見錯誤}
+① 把頻率比直接代入而不平方：用 $1 - 0.5$ 代替 $1 - 0.25$，得到 $2$；
+② 在非共振頻率也答「$Q$ 倍」；
+③ 把阻尼項寫成 $\frac{\rho}{2Q}$（$\gamma$ 與 $Q$ 的換算錯了一個因子 2）。
+\end{solbox}
+
+\begin{solbox}{12.14}{歐拉法的一個手算例子}
+\textbf{題目：}用歐拉法、步長 $h = 0.25$，由 $y(0) = 1$ 計算 $\frac{\dd y}{\dd t} = y$ 在 $t = 1$ 的值，並和準確值 $\ee$ 比較。
+\sollabel{思路}歐拉法（式 \eqref{eq:ch10-euler}）：$y_{n+1} = y_n + h\,f(t_n, y_n)$，即沿着目前的切線走一小步。
+這裡 $f = y$，所以 $y_{n+1} = y_n + 0.25\,y_n = 1.25\,y_n$。由 $t = 0$ 走到 $t = 1$ 需要 $\frac{1}{0.25} = 4$ 步。
+\sollabel{步驟}
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}c c c c@{}}
+\toprule
+步 $n$ & $t_n$ & $y_n$（歐拉法） & 準確值 $\ee^{t_n}$ \\
+\midrule
+0 & 0 & 1 & 1 \\
+1 & 0.25 & 1.25 & 1.284 \\
+2 & 0.50 & 1.5625 & 1.649 \\
+3 & 0.75 & 1.953 & 2.117 \\
+4 & 1.00 & 2.441 & 2.718 \\
+\bottomrule
+\end{tabular}
+\end{center}
+每一步都乘以 1.25，所以 $y_4 = 1.25^4 = 2.44140625$。
+\sollabel{答案}歐拉法得 $y(1) \approx 2.441$；準確值 $\ee \approx 2.718$；誤差約 $0.277$（約 $10\%$，低估）。
+\sollabel{檢查與意義}為什麼總是低估？$y = \ee^{t}$ 向上彎，切線永遠在曲線下方，每一步都「走少了」，誤差不斷累積。
+$y_4 = \left(1 + \frac{1}{4}\right)^4$，正是第 2 章 $\ee$ 的定義 $\left(1 + \frac{1}{n}\right)^n$ 在 $n = 4$ 的值！
+步長減半（$n = 8$）得 $1.125^8 \approx 2.566$，誤差約減半——這就是「歐拉法誤差 $\propto h$」。
+實用的數值計算（例如天氣預報、衛星軌道）會改用龍格—庫塔法，誤差 $\propto h^4$，同樣的計算量準確得多。
+\sollabel{常見錯誤}
+① 每一步用準確值 $\ee^{t_n}$ 作為下一步的起點——歐拉法只能用上一步\textbf{算出來的} $y_n$；
+② 用終點的斜率而不是起點的斜率；
+③ 只算一步 $y = 1 + 1 \times 1 = 2$（步長用了 1）。
+\end{solbox}
+
+\begin{solbox}{12.15}{地球和月球上的單擺}
+\textbf{題目：}擺長 25 cm 的單擺，在地球（$g = 9.8\ \si{\metre\per\second\squared}$）和月球（$g = 1.62\ \si{\metre\per\second\squared}$）上的小角度週期各是多少？
+\sollabel{思路}小角度時 $\sin\theta \approx \theta$，單擺方程變成簡諧振子 $\ddot{\theta} + \frac{g}{\ell}\theta = 0$（式 \eqref{eq:ch10-pendulum}），
+$\omega_0 = \sqrt{\frac{g}{\ell}}$，週期 $P = 2\pi\sqrt{\frac{\ell}{g}}$。
+\sollabel{步驟}
+\textbf{第一步：換單位。}$\ell = \SI{25}{\centi\metre} = \SI{0.25}{\metre}$。
+
+\textbf{第二步：地球。}$P = 2\pi\sqrt{\frac{0.25}{9.8}}\ \si{\second} = 2\pi\sqrt{0.02551}\ \si{\second} = 2\pi \times \SI{0.1597}{\second} \approx \SI{1.00}{\second}$
+（單位：$\si{\metre}$ 除以 $\si{\metre\per\second\squared}$ 得 $\si{\second\squared}$，開方得 $\si{\second}$）。
+
+\textbf{第三步：月球。}$P = 2\pi\sqrt{\frac{0.25}{1.62}}\ \si{\second} = 2\pi \times \SI{0.3928}{\second} \approx \SI{2.47}{\second}$。
+\sollabel{答案}地球上約 $\SI{1.00}{\second}$；月球上約 $\SI{2.47}{\second}$。
+\sollabel{檢查與意義}比值 $\frac{2.47}{1.00} \approx 2.46 = \sqrt{\frac{9.8}{1.62}}$ \ensuremath{\checkmark}：重力弱約 6 倍，週期長 $\sqrt{6} \approx 2.5$ 倍。
+25 cm 擺長在地球上的週期剛好約 1 秒，是一個好記的數字（週期 2 秒的「秒擺」擺長約 1 m）。
+週期與質量無關：鉛球和木球一樣。這個公式也是反過來量度 $g$ 的經典方法——量出擺長和週期，就能算出當地的重力加速度。
+\sollabel{常見錯誤}
+① 用 $\ell = 25$（cm 未換成 m），得到 $P \approx 10$ 秒；
+② 以為月球上重力小，擺會擺得\textbf{快}——其實回復力小，擺得慢；
+③ 忘了 $2\pi$，給出 $\sqrt{\frac{\ell}{g}} \approx 0.16$ 秒。
+\end{solbox}
+
+\begin{solbox}{12.16}{為什麼需要兩個初始條件}
+\textbf{題目：}為什麼牛頓第二定律需要\textbf{兩個}初始條件？舉一個例子說明只知道初始位置是不夠的。
+\sollabel{思路}概念題。關鍵是\textbf{階}：牛頓第二定律 $m\ddot{x} = F$ 給出的是加速度（位置的二階導數），要積分兩次才能回到位置，每次積分產生一個任意常數（\S\ref{sec:ch10-what}）。
+\sollabel{步驟}
+\textbf{第一步：數學上。}以自由落體為例，$\ddot{x} = -g$（向上為正）。
+積分一次：$\dot{x} = -gt + C_1$；再積分：$x = -\frac{1}{2}gt^2 + C_1 t + C_2$。
+兩個常數 $C_1 = v_0$（初速度）、$C_2 = x_0$（初位置），各需要一個條件才能定出。
+
+\textbf{第二步：例子。}兩個球都在地面（$x_0 = 0$）。
+甲球靜止（$v_0 = 0$）：一直停在地面。
+乙球以 $v_0 = \SI{20}{\metre\per\second}$ 向上拋：$x = 20t - 4.9t^2$，約 $\frac{2v_0}{g} = \SI{4.1}{\second}$ 後才落回地面，最高升到 $\frac{v_0^2}{2g} \approx \SI{20.4}{\metre}$。
+兩者初始位置完全相同，將來卻完全不同。
+
+\textbf{第三步：物理上。}力只決定「速度怎樣\textbf{改變}」，不決定速度本身。所以此刻的速度是額外的、獨立的資訊。
+\sollabel{答案}牛頓第二定律是二階微分方程，通解含兩個任意常數，需要初位置和初速度兩個條件才能確定唯一的運動。
+只知道初位置不夠：同一地點靜止的球和向上拋的球，位置相同而未來完全不同。
+類比：只知道一輛車現在在哪裡，不知道它開多快、往哪個方向，無法預測它一分鐘後的位置。
+\sollabel{檢查與意義}這就是為什麼物理學描述一個粒子的「狀態」要用位置和速度（或動量）兩樣東西——本章 \S\ref{sec:ch10-euler} 把二階方程拆成 $x$、$v$ 兩個一階方程，正是這個意思，它們構成「相空間」。
+在量子力學中，狀態改由波函數描述，而薛丁格方程對時間是\textbf{一階}的，所以只需要一個初始條件（初始的波函數）——這是量子力學和牛頓力學結構上的一個重要分別（冊E）。
+\sollabel{常見錯誤}
+① 以為「知道初位置和力就夠了」；
+② 以為兩個條件必須是「初位置和末位置」——那是另一類問題（邊界值問題），不是初值問題；
+③ 以為初加速度可以代替初速度——加速度已由力決定，不是獨立資訊。
+\end{solbox}
+
+\begin{solbox}{12.17}{塔科馬海峽大橋：共振還是顫振？}
+\textbf{題目：}一位同學說：「塔科馬海峽大橋倒塌，證明了風的頻率等於橋的固有頻率。」用本章的數學說明這句話錯在哪裡。
+\sollabel{思路}概念題。比較兩種方程（\S\ref{sec:ch10-forced}）：
+共振是\textbf{非齊次}方程 $m\ddot{x} + b\dot{x} + kx = F_0\cos\omega t$ 在 $\omega \approx \omega_0$ 時的大振幅；
+顫振是\textbf{齊次}方程中等效阻尼變成負數，特徵根的實部變正，振幅自己按指數增長。
+\sollabel{步驟}
+\textbf{第一步：共振需要什麼？}要有一個由外界預先給定、\textbf{有固定頻率}的週期力 $F_0\cos\omega t$，而且 $\omega$ 接近 $\omega_0$。
+當天的風大致是穩定的（每小時約 60 多公里），並沒有一個「頻率」剛好等於橋的扭轉頻率。
+
+\textbf{第二步：顫振是什麼？}橋面扭轉改變了氣流，氣流的力又跟隨橋的運動（特別是\textbf{速度}）變化。
+把這個力寫成 $+b_{\text{風}}\dot{x}$（$b_{\text{風}} > 0$：力\textbf{順着}速度的方向推，和阻尼力 $-b\dot{x}$ 剛好相反），移到左邊後方程變成 $m\ddot{x} + (b - b_{\text{風}})\dot{x} + kx = 0$。
+當風速超過某個臨界值，$b_{\text{風}} > b$，等效阻尼係數為負，$\gamma_{\text{效}} < 0$。
+
+\textbf{第三步：看特徵根。}$r = -\gamma_{\text{效}} \pm i\omega_{\text{d}}$，實部 $-\gamma_{\text{效}} > 0$，
+解 $x \propto \ee^{|\gamma_{\text{效}}|t}\cos(\omega_{\text{d}}t)$ 振幅按指數增長——不需要任何週期性的外力。
+
+\textbf{第四步：頻率從哪裡來？}顫振的振動頻率由\textbf{橋本身}的結構決定（$\omega_{\text{d}}$），風只是提供能量。所以「橋以固有頻率振動」是對的，但這不是因為「風的頻率」等於它。
+\sollabel{答案}這句話錯在把顫振當成共振。共振要一個頻率等於 $\omega_0$ 的外加週期力（非齊次方程）；
+塔科馬大橋的情況是穩定的風令等效阻尼變成負數（齊次方程的根跑到右半平面），振動從風中不斷吸取能量而自己增長，這叫氣動彈性顫振，是一種自激振動。
+類比：共振像有人按着鞦韆的節奏推它；顫振像鞦韆自己學會了在穩定的風中「偷」能量，越盪越高。
+\sollabel{檢查與意義}兩者的防治方法也不同：防共振要改變固有頻率或加阻尼；防顫振要改變橋面的\textbf{氣動外形}（例如用通透的桁架或流線型箱梁），令 $b_{\text{風}}$ 不會超過 $b$。
+現代大跨度吊橋（包括香港的青馬大橋）都做風洞測試，正是為了避免顫振。
+同類的自激振動還有：小提琴弓拉弦、風吹電線的「舞動」、機翼顫振。
+\sollabel{常見錯誤}
+① 以為「振幅很大」就一定是共振；
+② 以為因為橋以自己的固有頻率振動，所以外力的頻率也一定是這個頻率——自激振動的頻率來自系統本身，外界的能量來源可以完全沒有週期性。
+\end{solbox}
+
+\begin{solbox}{12.18}{邏輯斯諦模型加入捕撈}
+\textbf{題目：}在邏輯斯諦模型中加入固定的捕撈量 $H$（每年捕撈的魚數）：$\frac{\dd P}{\dd t} = rP\left(1 - \frac{P}{K}\right) - H$。
+$H$ 最大可以是多少，族群才仍然有平衡點？超過這個值會怎樣？
+\sollabel{思路}平衡點（\S\ref{sec:ch10-field}）：$\frac{\dd P}{\dd t} = 0$，即「自然增長 ＝ 捕撈量」。
+把自然增長 $g(P) = rP\left(1 - \frac{P}{K}\right)$ 看成一條曲線，平衡點就是它和水平線 $H$ 的交點。有沒有交點，取決於 $H$ 是否超過 $g(P)$ 的最大值。
+\sollabel{步驟}
+\textbf{第一步：}$g(P) = rP - \frac{r}{K}P^2$ 是開口向下的拋物線，在 $P = 0$ 和 $P = K$ 時為 0。
+
+\textbf{第二步：求最大值。}$g'(P) = r - \frac{2r}{K}P = 0$，$P = \frac{K}{2}$；$g\left(\frac{K}{2}\right) = r \cdot \frac{K}{2} \cdot \frac{1}{2} = \frac{rK}{4}$。
+
+\textbf{第三步：比較。}
+$H < \frac{rK}{4}$：水平線和拋物線有兩個交點（兩個平衡點）；
+$H = \frac{rK}{4}$：剛好相切，只有一個平衡點 $P = \frac{K}{2}$；
+$H > \frac{rK}{4}$：沒有交點，對所有 $P$ 都有 $\frac{\dd P}{\dd t} = g(P) - H < 0$。
+
+\textbf{第四步：穩定性。}$H < \frac{rK}{4}$ 時，右邊較大的平衡點在它附近 $g'(P) < 0$，是穩定的；左邊較小的一個不穩定——族群一旦跌到它以下，就會一直下降。
+\sollabel{答案}$H$ 最大為 $\frac{rK}{4}$（稱為\textbf{最大可持續捕撈量}，此時族群維持在 $\frac{K}{2}$）。
+若 $H > \frac{rK}{4}$，沒有平衡點，$\frac{\dd P}{\dd t}$ 永遠為負，族群數目不斷下降直到滅絕。
+\sollabel{檢查與意義}量綱：$r$ 的單位是 $\text{年}^{-1}$，$K$ 是魚的數目，$\frac{rK}{4}$ 的單位是 $\text{條}\,\text{年}^{-1}$，和 $H$ 一致 \ensuremath{\checkmark}。
+例子：$r = 0.4\ \text{年}^{-1}$、$K = 10000$ 條，則最多每年可捕 $1000$ 條。
+重要的教訓：當 $H$ 略小於 $\frac{rK}{4}$ 時，兩個平衡點靠得很近，穩定的那個離「懸崖」（不穩定點）很近，一次壞年景就可能令族群跌過臨界點而崩潰——
+1990 年代初紐芬蘭外海鱈魚漁業的崩潰，就是過度捕撈造成的真實例子。所以實際漁業管理會把配額定得比 $\frac{rK}{4}$ 低不少，留安全餘量。
+類比：一個銀行戶口的「利息」最多只有某個數目，每年提取超過最大利息，本金就會不斷減少直到用光。
+\sollabel{常見錯誤}
+① 以為捕撈上限是 $rK$ 或 $K$（混淆了族群數目和增長率）；
+② 以為在 $P = K$（族群最多）時可以捕最多——在 $P = K$ 時自然增長為 0，反而一條也不能捕；最大增長發生在 $P = \frac{K}{2}$；
+③ 只找平衡點而不看穩定性，忽略了較小的那個平衡點是不穩定的。
+\end{solbox}
+
+% ------------------------------------------------------------
+\section*{下一章預告}
+\addcontentsline{toc}{section}{下一章預告}\markright{下一章預告}
+% ------------------------------------------------------------
+
+\begin{bridge}[下一章]
+  本章多次遇到一種「線性」的結構：線性方程的解可以相加、可以乘上常數（疊加原理），
+  通解是兩個基本解的「線性組合」$C_1x_1 + C_2x_2$；二階方程可以拆成 $x$ 和 $v$ 兩個未知量的方程組。
+  要有系統地處理「很多個量同時互相牽連」的問題，我們需要一種新的數學工具：\textbf{矩陣}。
+  \textbf{第 13 章「矩陣入門：數字排成的表格」}會從零開始，介紹這種排成長方形的數字表：
+  怎樣相加、怎樣「乘上一個向量」（其實就是購物時的「數量 × 單價再加起來」）、怎樣相乘（以及為什麼次序不能交換），
+  怎樣把中學的聯立方程寫成一條 $A\vec{x} = \vec{b}$ 並一步一步解出來，$2 \times 2$ 的行列式為什麼等於面積，
+  以及矩陣怎樣把平面上的圖形旋轉、拉長和翻轉。
+  有了這些基本功，第 14、15 章的線性代數就能把本章的振動方法推廣到\textbf{耦合振動}（幾個互相牽連的振子），一次過把它們拆成獨立的簡諧振動。
+\end{bridge}

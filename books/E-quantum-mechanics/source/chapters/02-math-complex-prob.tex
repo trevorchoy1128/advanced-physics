@@ -1,0 +1,3703 @@
+% ============================================================
+%  第二章  數學工具箱 I：複數與機率
+% ============================================================
+\chapter{數學工具箱 I：複數與機率}
+\label{ch:c2}
+
+% 本章專用巨集（加上 cTwo 前綴，避免與其他章衝突）
+\providecommand{\cTwoRe}{\mathrm{Re}}
+\providecommand{\cTwoIm}{\mathrm{Im}}
+\providecommand{\cTwoArg}{\mathrm{arg}}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說明為什麼量子力學需要「能互相抵消、又能連續改變方向」的數，也就是\textbf{複數}；
+  \item 熟練複數的加、減、乘、除，以及共軛 $z^*$、絕對值 $|z|$ 與 $|z|^2 = zz^*$ 的計算；
+  \item 把複數畫在\textbf{複數平面}上，並在「直角座標形式」$a + b\ii$ 與「極座標形式」$r(\cos\theta + \ii\sin\theta)$ 之間互相轉換；
+  \item 用\textbf{泰勒級數}理解\textbf{歐拉公式} $\ee^{\ii\theta} = \cos\theta + \ii\sin\theta$，並明白「乘上 $\ee^{\ii\theta}$ ＝ 旋轉」；
+  \item 用 $A\ee^{\ii(kx - \omega t)}$ 描述波，並說出波數 $k$、角頻率 $\omega$、相位的意義；
+  \item 用複數算出干涉公式 $|\psi_1 + \psi_2|^2 = |\psi_1|^2 + |\psi_2|^2 + 2\,\cTwoRe(\psi_1^*\psi_2)$；
+  \item 計算離散與連續機率分布的\textbf{期望值}、\textbf{變異數}與\textbf{標準差}，並處理\textbf{機率密度}與\textbf{歸一化}；
+  \item 認識均勻分布與\textbf{高斯分布}（鐘形曲線），會用高斯積分。
+\end{enumerate}
+本章是純數學章，但每一個工具都是為了後面的物理而準備的；每學一樣東西，我們都會說明它在量子力學裡會用在哪裡。
+
+\medskip
+\textbf{本章的故事線：}第 1 章結尾的雙縫實驗留下一條奇怪的規則：
+\textbf{先把兩條路徑的「振幅」相加，再取「大小的平方」，才得到機率。}
+為了讓這條規則能產生暗紋，振幅必須能互相抵消；為了讓亮暗之間能平滑過渡，振幅還必須像箭頭一樣能轉到\textbf{任何}方向。
+本章要回答兩個問題：
+（1）什麼樣的「數」能做到這件事？答案是\textbf{複數}，而描述「旋轉的箭頭」最好用的工具是\textbf{歐拉公式}。
+（2）「機率」到底要怎麼用數學描述？答案是\textbf{機率分布}與\textbf{機率密度}。
+章末我們把兩者接起來：一個複數值的函數 $\psi(x)$，它的「大小平方」$|\psi(x)|^2$ 就是機率密度——這就是下一章的\textbf{波函數}。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.2cm, align=center, font=\small, minimum height=1.3cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) at (0,0) {\S2.1 動機\\\textbf{能互相抵消的振幅}};
+  \node[sec] (s2) at (5.4,0) {\S2.2 虛數\\\textbf{$\ii^2 = -1$}};
+  \node[sec] (s3) at (10.8,0) {\S2.3 複數的代數\\\textbf{加減乘除、$z^*$、$|z|$}};
+  \node[sec] (s4) at (10.8,-2.9) {\S2.4 複數平面\\\textbf{箭頭與極座標}};
+  \node[sec] (s5) at (5.4,-2.9) {\S2.5 歐拉公式\\\textbf{$\ee^{\ii\theta} = \cos\theta + \ii\sin\theta$}};
+  \node[sec] (s6) at (0,-2.9) {\S2.6 複數描述波\\\textbf{$A\ee^{\ii(kx-\omega t)}$}};
+  \node[sec] (s7) at (0,-5.8) {\S2.7 複數描述干涉\\\textbf{$|\psi_1+\psi_2|^2$}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s8) at (5.4,-5.8) {\S2.8 離散機率\\\textbf{期望值、標準差}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s9) at (10.8,-5.8) {\S2.9 連續機率\\\textbf{機率密度、高斯}};
+  \node[sec, draw=qmred, fill=qmred!6] (s10) at (5.4,-8.7) {\S2.10 展望\\\textbf{複數振幅＋機率密度}\\＝波函數};
+  \draw (s1) -- node[above, q] {哪種數能} node[below, q] {互相抵消？} (s2);
+  \draw (s2) -- node[above, q] {這種新數} node[below, q] {怎麼計算？} (s3);
+  \draw (s3) -- node[left, q, pos=0.5] {能不能\\畫出來？} (s4);
+  \draw (s4) -- node[above, q] {乘法為何} node[below, q] {是旋轉？} (s5);
+  \draw (s5) -- node[above, q] {旋轉箭頭} node[below, q] {＝波？} (s6);
+  \draw (s6) -- node[right, q, pos=0.5] {兩道波相加\\會怎樣？} (s7);
+  \draw (s7) -- node[above, q] {$|\psi|^2$ 是機率，} node[below, q] {機率是什麼？} (s8);
+  \draw (s8) -- node[above, q] {位置是連續的} node[below, q] {怎麼辦？} (s9);
+  \draw (s7) |- node[below, q, pos=0.75] {振幅} (s10);
+  \draw (s9) |- node[below, q, pos=0.75] {機率密度} (s10);
+\end{tikzpicture}
+\caption{本章地圖。藍框是複數線，綠框是機率線，兩條線在 \S2.10 會合成「波函數」。箭頭上的紅字是推動下一節的問題。}
+\label{fig:c2-map}
+\end{figure}
+
+\begin{bridge}[承接第 1 章]
+第 1 章 \S1.7 的雙縫實驗告訴我們：電子一個一個打到屏幕上，每個落點是隨機的，但累積起來卻排出干涉條紋。
+量子力學用「機率振幅」$\psi$ 來描述這件事：兩條無法分辨的路徑，要先把振幅相加再平方，$P_{12} = |\psi_1 + \psi_2|^2$。
+第 1 章末尾我們用「箭頭」比喻振幅，並預告：\textbf{有方向的箭頭，在數學上最方便的表示就是複數。}
+本章就來兌現這個承諾，同時把「機率」這個概念講清楚。
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{為什麼需要「能互相抵消」的數？}
+\label{sec:c2-motivation}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一章：雙縫實驗的規則是「振幅先相加、再平方」。\\
+本節：\textbf{這個「振幅」必須是什麼樣的數？}我們會試著用熟悉的數（正數、負數）來當振幅，
+看看它們在哪裡失敗，然後推論出振幅需要具備的性質——而這些性質剛好就是複數的性質。
+\end{bridge}
+
+\subsection{回顧：雙縫實驗的規則}
+
+先把第 1 章的規則寫清楚。電子從電子槍出發、穿過雙縫、打到屏幕上位置 $x$ 附近的機率，記作 $P_{12}(x)$。
+量子力學說：
+\begin{equation}\label{eq:c2-rule}
+  P_{12}(x) = \bigl|\psi_1(x) + \psi_2(x)\bigr|^2 .
+\end{equation}
+\begin{symlist}
+x & 屏幕上的位置（從屏幕中央量起），單位 m \\
+\psi_1(x) & 經由\textbf{縫 1} 到達位置 $x$ 的\kw{機率振幅}{probability amplitude}；$\psi$ 是希臘字母，讀作 psi（「普賽」） \\
+\psi_2(x) & 經由\textbf{縫 2} 到達位置 $x$ 的機率振幅 \\
+|\ \cdot\ | & 「大小」的記號。對實數而言就是絕對值；本章 \S\ref{sec:c2-algebra} 會把它推廣到複數 \\
+P_{12}(x) & 兩縫都打開時，電子落在 $x$ 附近的機率 \\
+\end{symlist}
+如果只開縫 1，機率是 $P_1(x) = |\psi_1(x)|^2$；只開縫 2，機率是 $P_2(x) = |\psi_2(x)|^2$。
+
+實驗事實是：在屏幕上某些位置（暗紋），$P_{12}$ 幾乎是 0，\textbf{即使 $P_1$ 和 $P_2$ 在那裡都不是 0}。
+也就是說：多開一條縫，反而讓電子到不了某些地方。
+
+\begin{keyidea}[振幅必須做到的三件事]
+\begin{enumerate}
+  \item \textbf{可以相加}：兩條路徑的振幅要能加起來。
+  \item \textbf{可以互相抵消}：兩個「大小」都不是 0 的振幅，加起來可以變成 0（暗紋）。
+  \item \textbf{可以部分抵消，而且連續變化}：在亮紋與暗紋之間，機率是\textbf{平滑}地由大變小，所以振幅要能「抵消一部分」，而且抵消的程度要能連續調整。
+\end{enumerate}
+\end{keyidea}
+
+下面我們試三種候選的「數」，看看哪一種能同時做到這三件事。
+
+\subsection{嘗試一：只用正數}
+
+假設振幅都是正數。取一個具體的例子：在屏幕某一點，只開縫 1 時機率 $P_1 = 0.04$，只開縫 2 時 $P_2 = 0.04$。
+那麼 $\psi_1 = \psi_2 = \sqrt{0.04} = 0.2$，兩縫都開時
+\[
+  P_{12} = (0.2 + 0.2)^2 = 0.16 .
+\]
+\begin{symlist}
+0.2 & 由 $|\psi_1|^2 = 0.04$ 開根號得到的振幅（取正值） \\
+P_{12} & 兩縫都開時的機率，這裡是 0.16，是單縫機率的 4 倍 \\
+\end{symlist}
+正數加正數永遠更大，$P_{12}$ 永遠 $\ge P_1$ 也 $\ge P_2$。\textbf{不可能出現暗紋。}失敗。
+
+\subsection{嘗試二：正數與負數（實數）}
+
+允許振幅是負數。若 $\psi_1 = +0.2$、$\psi_2 = -0.2$，則
+\[
+  P_{12} = \bigl(0.2 + (-0.2)\bigr)^2 = 0^2 = 0 .
+\]
+\begin{symlist}
++0.2,\ -0.2 & 兩條路徑的振幅，大小相同、正負相反 \\
+\end{symlist}
+完美抵消，暗紋出現了！看起來負數已經夠用。但請仔細想想屏幕上\textbf{從亮紋走到暗紋}的過程：
+
+\begin{itemize}
+  \item 在亮紋中央，兩個振幅同號：$\psi_1 = +0.2$、$\psi_2 = +0.2$；
+  \item 在暗紋中央，兩個振幅異號：$\psi_1 = +0.2$、$\psi_2 = -0.2$；
+  \item 從亮紋移到暗紋，位置是\textbf{連續}改變的，所以 $\psi_2$ 必須從 $+0.2$ \textbf{連續地}變到 $-0.2$。
+\end{itemize}
+
+問題來了：一個實數要從正數連續地變成負數，\textbf{中途一定會經過 0}（想像溫度從 $+5\,^\circ$C 降到 $-5\,^\circ$C，一定會在某個時刻剛好是 $0\,^\circ$C）。
+但 $\psi_2 = 0$ 的意思是「只開縫 2 時，電子到不了這一點」，也就是 $P_2 = 0$。
+實驗上，單縫的圖樣是一個平滑的大鼓包，在亮紋與暗紋之間的那些點上 $P_2$ \textbf{明明不是 0}。
+所以實數振幅\textbf{做不到}「大小固定、又能連續地從同號轉到異號」。失敗。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 左圖：實數線上只能左右
+  \begin{scope}
+    \draw[->, thick] (-2.4,0) -- (2.6,0) node[right, font=\small] {實數線};
+    \foreach \x in {-2,-1,0,1,2} \draw (\x,0.08) -- (\x,-0.08);
+    \node[below, font=\scriptsize] at (0,-0.1) {0};
+    \draw[->, very thick, qmblue] (0,0.45) -- (1.6,0.45);
+    \node[qmblue, font=\small, above] at (0.8,0.5) {$+0.2$};
+    \draw[->, very thick, qmorange] (0,-0.55) -- (-1.6,-0.55);
+    \node[qmorange, font=\small, below] at (-0.8,-0.6) {$-0.2$};
+    \node[font=\small, align=center, anchor=north] at (0.1,-1.4) {實數只有「向右」與「向左」兩個方向，\\要從右轉到左，長度必須先縮成 0};
+  \end{scope}
+  % 右圖：平面上可以轉
+  \begin{scope}[xshift=8.2cm]
+    \draw[->, thick] (-2.2,0) -- (2.4,0);
+    \draw[->, thick] (0,-1.3) -- (0,2.0);
+    \draw[dashed, gray] (0,0) circle (1.6);
+    \foreach \a/\o in {0/100, 30/85, 60/70, 90/60, 120/50, 150/40, 180/30} {
+      \draw[->, very thick, qmteal!\o] (0,0) -- (\a:1.6);
+    }
+    \node[font=\small, qmteal!80!black, anchor=west] at (1.65,0.25) {$+0.2$};
+    \node[font=\small, qmteal!60!black, anchor=east] at (-1.65,0.25) {$-0.2$};
+    \node[font=\small, align=center, anchor=north] at (0.1,-1.4) {若振幅是平面上的箭頭，\\可以\textbf{長度不變}地從右邊轉到左邊};
+  \end{scope}
+\end{tikzpicture}
+\caption{實數（左）與平面上的箭頭（右）的差別。實數只能沿著一條線伸縮，要改變正負號就必須經過 0；
+平面上的箭頭可以保持長度、只改變方向，平滑地轉到相反方向。}
+\label{fig:c2-real-vs-arrow}
+\end{figure}
+
+\subsection{嘗試三：平面上的箭頭}
+
+如果振幅是平面上的\textbf{箭頭}，就沒有這個問題了。箭頭有兩個性質：
+\begin{itemize}
+  \item \textbf{長度}：決定「大小」，也就是單獨一條路徑的機率 $P = (\text{長度})^2$；
+  \item \textbf{方向}：可以是 $0^\circ$ 到 $360^\circ$ 之間的\textbf{任何}角度。
+\end{itemize}
+兩支箭頭相加的規則是「頭尾相接」（和力學裡的力相加一樣）。
+設兩支箭頭長度都是 0.2，夾角為 $\Delta\phi$（$\phi$ 讀作 phi「斐」，$\Delta$ 讀作 delta，表示「差」）：
+\begin{itemize}
+  \item $\Delta\phi = 0^\circ$：同方向，相加後長度 0.4，機率 0.16（亮紋）；
+  \item $\Delta\phi = 90^\circ$：互相垂直，相加後長度 $0.2\sqrt{2} \approx 0.283$，機率 0.08（中等亮度）；
+  \item $\Delta\phi = 180^\circ$：方向相反，相加後長度 0，機率 0（暗紋）。
+\end{itemize}
+中間的角度給出中間的亮度，\textbf{而且兩支箭頭的長度自始至終都是 0.2}——單縫機率完全不受影響。
+三個要求全部滿足！圖~\ref{fig:c2-arrow-sum} 把這個過程畫了出來。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, thick]
+  \foreach \i/\ang/\lab in {0/0/{$0^\circ$}, 1/60/{$60^\circ$}, 2/90/{$90^\circ$}, 3/135/{$135^\circ$}, 4/180/{$180^\circ$}} {
+    \begin{scope}[xshift=\i*3.1cm]
+      \draw[->, qmblue] (0,0) -- (1.1,0);
+      \draw[->, qmteal] (1.1,0) -- ++(\ang:1.1);
+      \draw[->, qmorange, very thick] (0,0) -- ($(1.1,0)+(\ang:1.1)$);
+      \node[font=\small, anchor=north] at (1.1,-0.75) {夾角 \lab};
+    \end{scope}
+  }
+  \fill[qmorange] (12.4,0) circle (0.07);
+\end{tikzpicture}
+
+\vspace{0.3cm}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.66\textwidth, height=5.6cm,
+  xlabel={兩支箭頭的夾角 $\Delta\phi$（度）},
+  ylabel={$P_{12}$},
+  xmin=0, xmax=360, ymin=0, ymax=0.19,
+  xtick={0,90,180,270,360},
+  ytick={0,0.04,0.08,0.12,0.16},
+  yticklabel style={/pgf/number format/fixed},
+  axis lines=left, samples=120, domain=0:360,
+  clip=false,
+]
+\addplot[qmorange, very thick] {0.08 + 0.08*cos(x)};
+\addplot[qmgray, dashed, thick] {0.08};
+\node[font=\small, qmgray, anchor=west, align=left] at (axis cs:368,0.08) {$P_1 + P_2 = 0.08$\\（子彈的答案）};
+\node[font=\small, qmorange, anchor=west] at (axis cs:22,0.176) {亮紋：$0.16$};
+\node[font=\small, qmorange, anchor=south] at (axis cs:180,0.004) {暗紋：$0$};
+\end{axis}
+\end{tikzpicture}
+\caption{上：兩支長度都是 0.2 的箭頭（藍、綠）頭尾相接，結果（橙色）的長度隨夾角改變；夾角 $180^\circ$ 時完全抵消，只剩一個點。
+下：機率 $P_{12} = (\text{橙色箭頭長度})^2$ 隨夾角\textbf{平滑}地在 0.16 與 0 之間變化。灰色虛線是「沒有干涉」時的答案 $P_1 + P_2$。}
+\label{fig:c2-arrow-sum}
+\end{figure}
+
+\paragraph{夾角從哪裡來？}在雙縫實驗中，從縫 1 和縫 2 到屏幕上同一點的\textbf{路程不一樣長}。
+路程差越大，兩支箭頭「轉過」的角度差得越多。屏幕上的位置改變時，路程差連續改變，夾角也就連續改變，
+於是亮度平滑地在亮與暗之間來回——這就是干涉條紋。\S\ref{sec:c2-interference} 會把這件事算得清清楚楚。
+
+\subsection{為什麼不直接用「向量」？}
+
+你也許會問：高中學過向量，平面上的箭頭不就是二維向量嗎？為什麼要發明一種新的「數」？
+原因是：量子力學不只需要把箭頭\textbf{相加}，還需要把箭頭\textbf{相乘}。
+\begin{itemize}
+  \item 第 4 章會看到，一個能量確定的量子態隨時間演化時，它的振幅要「乘上一個會旋轉的箭頭」；
+  \item 兩件事情接連發生時，總振幅是各段振幅的\textbf{乘積}（例如「先穿過縫 1、再從縫 1 走到屏幕」）。
+\end{itemize}
+高中的向量可以相加，也有「內積」，但沒有一個自然的乘法能讓「箭頭 × 箭頭 = 箭頭」並且可以除法。
+\textbf{複數}正好是「可以加、減、乘、除的平面箭頭」——它把向量的幾何直覺和數的計算能力結合在一起。
+
+\begin{simplebox}[白話版：為什麼需要複數？]
+想像你和朋友一起推一台車。
+\begin{itemize}
+  \item 如果你們只能往「前」推（正數），力氣只會加大，永遠不會互相抵消。
+  \item 如果可以往「前」或往「後」推（正負數），可以完全抵消，但沒辦法「抵消一半」而兩人又都用同樣的力氣。
+  \item 如果你們可以往\textbf{任何方向}推（平面上的箭頭），那麼同樣的力氣，隨著兩人推的方向夾角不同，
+        合力可以從「兩倍」平滑地變到「零」。
+\end{itemize}
+量子力學的振幅就是第三種情況。而描述「往任意方向推」、又能做乘法的最好工具，就是\textbf{複數}。
+\end{simplebox}
+
+\begin{think}
+在上面的例子中，如果 $P_1 = 0.04$，$P_2 = 0.01$（兩縫不一樣寬），用箭頭圖想一想：
+$P_{12}$ 的最大值和最小值各是多少？暗紋還會是完全黑的嗎？
+（答案：箭頭長 0.2 與 0.1，最大 $(0.3)^2 = 0.09$，最小 $(0.1)^2 = 0.01$，暗紋不再全黑。）
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{為什麼需要虛數？數系擴張的故事}
+\label{sec:c2-imaginary}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節：量子力學的振幅必須像「可以相乘的平面箭頭」。\\
+本節：這種數在數學史上是怎麼出現的？我們會看到，數學家並不是為了物理才發明它，
+而是在解方程時\textbf{被逼著}接受了一個平方等於 $-1$ 的數 $\ii$。
+理解這段歷史，可以讓你明白「虛數」一點也不「虛」——它和負數、分數一樣，是為了讓計算不卡住而自然長出來的。
+\end{bridge}
+
+\subsection{數系是一步一步長大的}
+
+我們今天熟悉的「數」，並不是一開始就全部存在的。每當人們遇到一個「用現有的數解不出來」的方程，
+就會擴充數的範圍。先看這個模式，再看虛數時就會覺得很自然。
+
+\begin{enumerate}
+  \item \kw{自然數}{natural numbers}：$1, 2, 3, \ldots$，用來數東西。
+        方程 $x + 3 = 5$ 有解 $x = 2$。但 $x + 5 = 3$ 呢？在自然數中沒有答案。
+  \item \kw{整數}{integers}：加入 0 與負數 $\ldots, -2, -1, 0, 1, 2, \ldots$。$x + 5 = 3$ 的解是 $x = -2$。
+        負數可以理解為「欠債」或「反方向」。但 $2x = 3$ 呢？整數中沒有答案。
+  \item \kw{有理數}{rational numbers}：加入分數，例如 $x = \frac{3}{2}$。
+        但 $x^2 = 2$ 呢？古希臘人已經證明 $\sqrt{2}$ 不能寫成兩個整數的比。
+  \item \kw{實數}{real numbers}：加入 $\sqrt{2}$、$\pi$ 這類\kw{無理數}{irrational numbers}，填滿整條數線。
+        但 $x^2 = -1$ 呢？任何實數的平方都 $\ge 0$，實數中沒有答案。
+  \item \kw{複數}{complex numbers}：加入 $\ii$，規定 $\ii^2 = -1$。從此以後，\textbf{任何}多項式方程都有解
+        （這個事實稱為\kw{代數基本定理}{fundamental theorem of algebra}）。數系的擴張到此「完工」。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \draw[rounded corners=10pt, fill=qmpurple!6, draw=qmpurple, thick] (0,0) rectangle (14.4,7.1);
+  \draw[rounded corners=9pt, fill=qmblue!6, draw=qmblue, thick] (0.3,0.3) rectangle (10.9,6.0);
+  \draw[rounded corners=8pt, fill=qmteal!7, draw=qmteal, thick] (0.6,0.6) rectangle (8.1,4.9);
+  \draw[rounded corners=7pt, fill=qmgreen!8, draw=qmgreen, thick] (0.9,0.9) rectangle (5.4,3.8);
+  \draw[rounded corners=6pt, fill=qmorange!10, draw=qmorange, thick] (1.2,1.2) rectangle (3.0,2.7);
+  \node[anchor=north west, align=left] at (1.3,2.62) {\textbf{自然數}\\$1,2,3$};
+  \node[anchor=north west, align=left] at (3.1,3.72) {\textbf{整數}\\$0,\,-2$\\$x+5=3$};
+  \node[anchor=north west, align=left] at (5.5,4.82) {\textbf{有理數}\\$\frac{3}{2},\,-\frac{1}{7}$\\$2x=3$};
+  \node[anchor=north west, align=left] at (8.2,5.92) {\textbf{實數}\\$\sqrt{2},\,\pi$\\$x^2=2$};
+  \node[anchor=north west, align=left] at (11.0,7.02) {\textbf{複數}\\$\ii,\,3-2\ii$\\$x^2=-1$};
+\end{tikzpicture}
+\caption{數系一層一層擴大。每一層框的右上角寫著一個「在內層解不出來、逼迫我們擴充」的方程。
+每一次擴充都保留了原來的數與運算規則，只是讓更多方程有解。}
+\label{fig:c2-number-sets}
+\end{figure}
+
+\begin{history}[每一種「新數」都曾被懷疑]
+負數在歐洲很長一段時間被視為可疑的東西：16 世紀有數學家稱它們為「荒謬的數」，
+因為「比什麼都沒有還少」聽起來不合理。今天我們每天看銀行帳戶的負數餘額、零下的氣溫，一點也不覺得奇怪。
+虛數的遭遇一模一樣：\kw{笛卡兒}{René Descartes}在 1637 年帶點貶意地稱它們為「想像的」（imaginary）數，
+這就是「虛數」這個名稱的由來。名字留了下來，但今天它和負數一樣「真實」而且有用。
+\end{history}
+
+\subsection{$x^2 = -1$：實數的死胡同}
+
+為什麼實數解不了 $x^2 = -1$？因為任何實數的平方都不是負數：
+\begin{itemize}
+  \item 正數乘正數是正數：$3^2 = 9$；
+  \item 負數乘負數也是正數：$(-3)^2 = 9$；
+  \item $0^2 = 0$。
+\end{itemize}
+在圖形上，拋物線 $y = x^2$ 整條都在 $x$ 軸上方或碰到 $x$ 軸，永遠碰不到水平線 $y = -1$（圖~\ref{fig:c2-parabola}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.62\textwidth, height=6.2cm,
+  xlabel={$x$}, ylabel={$y$},
+  xmin=-2.6, xmax=2.6, ymin=-1.8, ymax=4.6,
+  axis lines=middle, samples=100,
+  xtick={-2,-1,1,2}, ytick={1,2,3,4},
+  clip=false,
+]
+\addplot[qmblue, very thick, domain=-2.1:2.1] {x^2};
+\addplot[qmorange, very thick, dashed, domain=-2.6:2.6] {-1};
+\node[qmblue, font=\small, anchor=west] at (axis cs:1.2,3.6) {$y = x^2$};
+\node[qmorange, font=\small, anchor=north] at (axis cs:1.5,-1.12) {$y = -1$};
+\node[font=\small, align=center, anchor=north] at (axis cs:-1.5,-1.12) {永遠碰不到};
+\end{axis}
+\end{tikzpicture}
+\caption{拋物線 $y = x^2$ 與水平線 $y = -1$ 沒有交點，所以 $x^2 = -1$ 在實數中無解。}
+\label{fig:c2-parabola}
+\end{figure}
+
+在二次方程中，這種情況常常出現。例如解 $x^2 + 2x + 5 = 0$，用高中學過的\kw{公式解}{quadratic formula}：
+\begin{equation}\label{eq:c2-quadratic}
+  x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a} .
+\end{equation}
+\begin{symlist}
+a,\ b,\ c & 二次方程 $ax^2 + bx + c = 0$ 的三個係數（已知的數）；本例 $a = 1$、$b = 2$、$c = 5$ \\
+\pm & 「加或減」，表示有兩個解 \\
+b^2 - 4ac & \kw{判別式}{discriminant}，決定根號裡是正是負 \\
+\end{symlist}
+代入得到 $x = \dfrac{-2 \pm \sqrt{4 - 20}}{2} = \dfrac{-2 \pm \sqrt{-16}}{2}$。
+根號裡出現了負數。以前高中老師會說「無實數解」，就此打住。
+可是這個方程的圖形 $y = x^2 + 2x + 5$ 是一條完全在 $x$ 軸上方的拋物線，說它「沒有解」似乎也很合理——
+因此在很長一段時間裡，數學家並不覺得有必要理會 $\sqrt{-16}$ 這種東西。
+
+真正\textbf{逼}數學家接受虛數的，不是二次方程，而是三次方程。
+
+\subsection{三次方程：虛數無法迴避}
+
+16 世紀的義大利，數學家們競相尋找三次方程的公式解。1545 年，\kw{卡爾達諾}{Gerolamo Cardano}
+在著作《大術》中發表了一類三次方程 $x^3 = px + q$ 的公式（選讀，不需記憶）：
+\begin{equation}\label{eq:c2-cardano}
+  x = \sqrt[3]{\frac{q}{2} + \sqrt{\frac{q^2}{4} - \frac{p^3}{27}}}
+    + \sqrt[3]{\frac{q}{2} - \sqrt{\frac{q^2}{4} - \frac{p^3}{27}}} .
+\end{equation}
+\begin{symlist}
+p,\ q & 三次方程 $x^3 = px + q$ 中的兩個已知係數 \\
+\sqrt[3]{\ \ } & 立方根：$\sqrt[3]{8} = 2$，因為 $2^3 = 8$ \\
+x & 方程的一個解 \\
+\end{symlist}
+
+1572 年，\kw{邦貝利}{Rafael Bombelli}把這條公式用在一個很簡單的方程上：
+\[
+  x^3 = 15x + 4 .
+\]
+\begin{symlist}
+p = 15,\ q = 4 & 本例的兩個係數 \\
+\end{symlist}
+這個方程有一個一眼就看得出來的解 $x = 4$：左邊 $4^3 = 64$，右邊 $15 \times 4 + 4 = 64$。
+事實上它有\textbf{三個實數解}：$x = 4$、$x = -2 + \sqrt{3} \approx -0.268$、$x = -2 - \sqrt{3} \approx -3.732$（圖~\ref{fig:c2-cubic}）。
+可是把 $p = 15$、$q = 4$ 代入卡爾達諾公式：
+\[
+  \frac{q^2}{4} - \frac{p^3}{27} = \frac{16}{4} - \frac{3375}{27} = 4 - 125 = -121 ,
+\]
+\begin{symlist}
+-121 & 公式中內層根號裡面的數，是負數 \\
+\end{symlist}
+於是
+\[
+  x = \sqrt[3]{2 + \sqrt{-121}} + \sqrt[3]{2 - \sqrt{-121}} .
+\]
+\begin{symlist}
+\sqrt{-121} & 一個平方等於 $-121$ 的「數」，在實數中不存在 \\
+\end{symlist}
+\textbf{一個明明有三個實數解的方程，公式卻要求我們計算負數的平方根！}這時候就不能說「無解，打住」了，因為答案明明存在。
+
+邦貝利大膽地假設：就把 $\sqrt{-1}$ 當成一個數（今天記作 $\ii$），照常計算。
+於是 $\sqrt{-121} = 11\ii$，而且他發現（下一節學會乘法後你可以自己驗證）
+\[
+  (2 + \ii)^3 = 2 + 11\ii, \qquad (2 - \ii)^3 = 2 - 11\ii .
+\]
+\begin{symlist}
+\ii & 平方等於 $-1$ 的數，$\ii^2 = -1$ \\
+\end{symlist}
+所以 $\sqrt[3]{2 + 11\ii} = 2 + \ii$、$\sqrt[3]{2 - 11\ii} = 2 - \ii$，相加得
+\[
+  x = (2 + \ii) + (2 - \ii) = 4 .
+\]
+\begin{symlist}
+x = 4 & 最後得到的實數解，虛數部分 $+\ii$ 與 $-\ii$ 互相抵消 \\
+\end{symlist}
+\textbf{虛數在中途出現、在最後消失，留下正確的實數答案。}
+這是歷史上第一次清楚地看到：把 $\ii$ 當成一個正常的數來運算，不但不會出錯，而且\textbf{非用不可}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.72\textwidth, height=6.2cm,
+  xlabel={$x$}, ylabel={$y$},
+  xmin=-5, xmax=5.2, ymin=-40, ymax=40,
+  axis lines=middle, samples=150,
+  xtick={-2,2}, ytick={-30,-20,-10,10,20,30},
+  clip=false,
+]
+\addplot[qmblue, very thick, domain=-4.6:4.75] {x^3 - 15*x - 4};
+\addplot[only marks, mark=*, mark size=2.5pt, qmorange] coordinates {(4,0) (-0.268,0) (-3.732,0)};
+\node[font=\small, qmorange, anchor=north west] at (axis cs:4.1,-1.5) {$4$};
+\node[font=\small, qmorange, anchor=south west] at (axis cs:0.15,1.5) {$-0.268$};
+\node[font=\small, qmorange, anchor=south east] at (axis cs:-3.8,1.5) {$-3.732$};
+\node[font=\small, qmblue, anchor=west] at (axis cs:-4.8,32) {$y = x^3 - 15x - 4$};
+\end{axis}
+\end{tikzpicture}
+\caption{$y = x^3 - 15x - 4$ 與 $x$ 軸有三個交點，所以 $x^3 = 15x + 4$ 有三個實數解。
+然而卡爾達諾公式在計算過程中一定會碰到 $\sqrt{-121}$——虛數是通往這些實數答案的必經之路。}
+\label{fig:c2-cubic}
+\end{figure}
+
+\subsection{虛數單位 $\ii$ 的定義}
+
+\begin{definition}[虛數單位]
+\kw{虛數單位}{imaginary unit} $\ii$ 是一個滿足
+\begin{equation}\label{eq:c2-i-def}
+  \ii^2 = -1
+\end{equation}
+\begin{symlist}
+\ii & 虛數單位（本講義用正體 $\ii$；有些書用斜體 $i$，電機工程常用 $j$，因為 $i$ 已被拿來代表電流） \\
+-1 & 負一，實數 \\
+\end{symlist}
+的「數」。我們規定它和實數一起遵守所有熟悉的運算規則：交換律（$ab = ba$）、結合律、分配律（$a(b+c) = ab + ac$）。
+形如 $b\ii$（$b$ 是實數）的數稱為\kw{純虛數}{purely imaginary number}，例如 $3\ii$、$-0.5\ii$。
+\end{definition}
+
+有了 $\ii$，負數的平方根就有了意義。對正數 $a$：
+\begin{equation}\label{eq:c2-sqrt-neg}
+  \sqrt{-a} = \ii\sqrt{a} .
+\end{equation}
+\begin{symlist}
+a & 任意正實數 \\
+\sqrt{a} & $a$ 的（正）平方根，是實數 \\
+\end{symlist}
+驗證：$(\ii\sqrt{a})^2 = \ii^2 (\sqrt{a})^2 = (-1)(a) = -a$。 $\checkmark$
+
+\begin{example}[負數的平方根]
+計算 $\sqrt{-16}$、$\sqrt{-2}$，並完成上面 $x^2 + 2x + 5 = 0$ 的解。
+\begin{solution}
+$\sqrt{-16} = \ii\sqrt{16} = 4\ii$；檢查：$(4\ii)^2 = 16\ii^2 = -16$。 $\checkmark$\par
+$\sqrt{-2} = \ii\sqrt{2} \approx 1.414\ii$。\par
+於是 $x = \dfrac{-2 \pm 4\ii}{2} = -1 \pm 2\ii$。檢查 $x = -1 + 2\ii$：
+\[
+  x^2 = (-1)^2 + 2(-1)(2\ii) + (2\ii)^2 = 1 - 4\ii - 4 = -3 - 4\ii ,
+\]
+\begin{symlist}
+x & 待檢查的解 $-1 + 2\ii$ \\
+\end{symlist}
+所以 $x^2 + 2x + 5 = (-3 - 4\ii) + (-2 + 4\ii) + 5 = 0$。 $\checkmark$
+（展開時用的是熟悉的 $(a+b)^2 = a^2 + 2ab + b^2$，只是最後把 $\ii^2$ 換成 $-1$。）
+\end{solution}
+\end{example}
+
+\begin{keyidea}[小心一個常見的誤解：$\sqrt{a}\sqrt{b} = \sqrt{ab}$ 對負數不成立]
+對正數，$\sqrt{4}\sqrt{9} = 2 \times 3 = 6 = \sqrt{36}$，完全沒問題。但如果 $a$、$b$ 都是負數：
+\[
+  \sqrt{-1}\,\sqrt{-1} = \ii \cdot \ii = -1, \qquad\text{但}\qquad \sqrt{(-1)(-1)} = \sqrt{1} = 1 .
+\]
+\begin{symlist}
+\sqrt{-1} & 依式~\eqref{eq:c2-sqrt-neg} 定義為 $\ii$ \\
+\end{symlist}
+兩者不相等！錯誤的「證明」$-1 = \ii^2 = \sqrt{-1}\sqrt{-1} = \sqrt{1} = 1$ 就是栽在這裡。
+\textbf{安全的做法：}遇到負數開根號，\textbf{先}用 $\sqrt{-a} = \ii\sqrt{a}$ 把 $\ii$ 提出來，再做其他運算。
+\end{keyidea}
+
+\subsection{$\ii$ 的次方：每四次一循環}
+
+用 $\ii^2 = -1$ 可以算出 $\ii$ 的所有次方：
+\[
+\begin{aligned}
+  \ii^0 &= 1, & \ii^1 &= \ii, & \ii^2 &= -1, & \ii^3 &= \ii^2 \cdot \ii = -\ii, \\
+  \ii^4 &= \ii^2 \cdot \ii^2 = (-1)(-1) = 1, & \ii^5 &= \ii^4 \cdot \ii = \ii, & \ii^6 &= -1, & \ii^7 &= -\ii, \ \ldots
+\end{aligned}
+\]
+\begin{symlist}
+\ii^n & $n$ 個 $\ii$ 相乘；$\ii^0 = 1$ 與「任何非零數的 0 次方是 1」的規則一致 \\
+\end{symlist}
+結果是 $1, \ii, -1, -\ii$ 四個值不斷循環。所以要算 $\ii^n$，只要看 $n$ 除以 4 的餘數。
+例如 $\ii^{23}$：$23 = 4 \times 5 + 3$，餘數 3，所以 $\ii^{23} = \ii^3 = -\ii$。
+
+這個「四次一循環」有一個美麗的幾何意義，我們在 \S\ref{sec:c2-plane} 會看到：
+\textbf{乘上 $\ii$ 就是逆時針旋轉 $90^\circ$}，轉四次剛好轉一圈回到原點（圖~\ref{fig:c2-i-rotation}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.1]
+  \draw[->, thick] (-2.6,0) -- (2.8,0) node[right, font=\small] {實數方向};
+  \draw[->, thick] (0,-2.4) -- (0,2.6) node[above, font=\small] {$\ii$ 的方向};
+  \draw[dashed, gray] (0,0) circle (1.8);
+  \draw[->, very thick, qmblue] (0,0) -- (1.8,0);
+  \draw[->, very thick, qmteal] (0,0) -- (0,1.8);
+  \draw[->, very thick, qmorange] (0,0) -- (-1.8,0);
+  \draw[->, very thick, qmpurple] (0,0) -- (0,-1.8);
+  \node[qmblue, font=\small, anchor=north west] at (1.85,-0.05) {$1 = \ii^0 = \ii^4$};
+  \node[qmteal, font=\small, anchor=south west] at (0.08,1.85) {$\ii = \ii^1 = \ii^5$};
+  \node[qmorange, font=\small, anchor=north east] at (-1.85,-0.05) {$-1 = \ii^2$};
+  \node[qmpurple, font=\small, anchor=north west] at (0.08,-1.85) {$-\ii = \ii^3$};
+  \draw[->, qmred, thick] (20:1.25) arc (20:70:1.25);
+  \draw[->, qmred, thick] (110:1.25) arc (110:160:1.25);
+  \draw[->, qmred, thick] (200:1.25) arc (200:250:1.25);
+  \draw[->, qmred, thick] (290:1.25) arc (290:340:1.25);
+  \node[qmred, font=\scriptsize] at (45:0.8) {$\times\ii$};
+  \node[qmred, font=\scriptsize] at (135:0.8) {$\times\ii$};
+  \node[qmred, font=\scriptsize] at (225:0.8) {$\times\ii$};
+  \node[qmred, font=\scriptsize] at (315:0.8) {$\times\ii$};
+\end{tikzpicture}
+\caption{把 $1, \ii, -1, -\ii$ 畫成箭頭：每乘一次 $\ii$，箭頭逆時針轉 $90^\circ$，乘四次回到原位。
+這張圖預告了 \S\ref{sec:c2-plane} 的「複數平面」。}
+\label{fig:c2-i-rotation}
+\end{figure}
+
+\subsection{「虛數」並不虛}
+
+\begin{simplebox}[白話版：$\ii$ 其實是「轉 $90^\circ$」]
+負數剛出現時，人們問：「比零還少的東西怎麼可能存在？」後來大家接受了一個解釋：
+\textbf{$-1$ 代表「轉向相反方向」}。乘上 $-1$ 一次，向右變向左；乘兩次，又回到向右。所以 $(-1)^2 = 1$。
+
+那麼有沒有一個操作，做\textbf{兩次}等於「轉向相反方向」？有！\textbf{轉 $90^\circ$}。
+轉一次 $90^\circ$，向右變向上；再轉一次，向上變向左——正好是「反向」。
+所以 $\ii$ 就是「轉 $90^\circ$」，而 $\ii^2 = -1$ 的意思就是「轉兩次 $90^\circ$ 等於轉 $180^\circ$」。
+這個理解一點都不神秘：它只是說，數不一定只能活在一條直線上，也可以活在一個平面上。
+\end{simplebox}
+
+\conceptcard{虛數單位}{imaginary unit}
+{一個規定平方等於 $-1$ 的數，記作 $\ii$。它和實數一起遵守所有熟悉的運算規則。
+ 幾何上，乘以 $\ii$ 代表把箭頭逆時針旋轉 $90^\circ$。}
+{$\sqrt{-9} = 3\ii$；$(3\ii)^2 = -9$；$\ii^{10} = \ii^2 = -1$；
+ 方程 $x^2 + 4 = 0$ 的解是 $x = \pm 2\ii$；邦貝利用 $(2 + \ii)^3 = 2 + 11\ii$ 解出了 $x^3 = 15x + 4$ 的實數解 $x = 4$。}
+{\textbf{交流電}：台灣家用電是 \SI{60}{Hz}、\SI{110}{V} 的交流電（香港是 \SI{50}{Hz}、\SI{220}{V}），
+ 電機工程師用複數（他們寫成 $j$）來計算電阻、電容、電感組成的電路，稱為「相量法」，把微分方程變成代數。
+ \textbf{訊號處理}：手機、Wi-Fi、音樂壓縮（MP3）、醫學影像（MRI）都用複數做傅立葉分析。
+ \textbf{量子力學}：薛丁格方程本身就含有 $\ii$，波函數本質上是複數。}
+{數線像一條單行道，只能往前（正）或往後（負）。$\ii$ 給了你一個「向左轉」的指令，
+ 從此你可以在整個平面上行走，而不再被困在一條路上。}
+
+\begin{physmeaning}[物理意義：為什麼物理學需要虛數？]
+\textbf{1. 它讓「旋轉」和「振動」變成簡單的乘法。}
+自然界中到處是週期性的東西：擺錘、交流電、聲波、光波、行星軌道。
+用複數描述它們，旋轉就是乘上一個固定的複數，微分就是乘上一個常數（\S\ref{sec:c2-waves} 會看到）。
+許多原本要用三角恆等式硬算的東西，變成幾行代數。
+
+\textbf{2. 在古典物理中，複數是「方便的工具」；在量子力學中，複數是「必需品」。}
+\begin{itemize}
+  \item \textbf{古典物理（可以不用複數）}：水波、聲波、交流電路都可以只用實數的 $\cos$、$\sin$ 描述，
+        複數只是讓計算變短的技巧，最後取實部就好。
+  \item \textbf{量子力學（不能不用複數）}：第 4 章的薛丁格方程裡明明白白地寫著 $\ii$，
+        它的解（波函數）一般是複數，而且實部和虛部\textbf{都有物理意義}，不能隨便丟掉其中一個。
+        上一節的論證也說明了原因：振幅需要「大小固定、方向可變」。
+\end{itemize}
+
+\textbf{3. 現實應用}：電力公司計算輸電網路、工程師設計濾波器與天線、醫院的 MRI 從收到的訊號重建影像，
+背後都是複數運算。你手機裡的晶片每秒鐘做數十億次複數乘法。
+\end{physmeaning}
+
+\begin{think}
+計算 $\ii^{2026}$ 和 $\ii^{-1}$（提示：$\ii^{-1}$ 是「乘上它會得到 1」的數，試試 $-\ii$）。\\
+（答案：$2026 = 4 \times 506 + 2$，所以 $\ii^{2026} = -1$；$\ii \times (-\ii) = -\ii^2 = 1$，所以 $\ii^{-1} = -\ii$。）
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{複數的代數：加、減、乘、除}
+\label{sec:c2-algebra}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節：我們接受了一個新的數 $\ii$，$\ii^2 = -1$。\\
+本節：把 $\ii$ 和實數混在一起，會得到什麼樣的數？這些數要怎麼加、減、乘、除？
+尤其要學會兩個量子力學天天用到的操作：\textbf{共軛} $z^*$ 與\textbf{絕對值平方} $|z|^2 = zz^*$。
+本節只用代數（像處理多項式一樣），下一節再把它們畫成圖。
+\end{bridge}
+
+\subsection{複數是什麼？}
+
+\begin{definition}[複數]
+形如
+\begin{equation}\label{eq:c2-z-def}
+  z = a + b\ii
+\end{equation}
+\begin{symlist}
+z & 一個複數（習慣上用 $z$、$w$ 代表複數，就像用 $x$、$y$ 代表實數） \\
+a & 一個實數，稱為 $z$ 的\kw{實部}{real part}，記作 $\cTwoRe(z) = a$ 或 $\cTwoRe\,z$ \\
+b & 一個實數，稱為 $z$ 的\kw{虛部}{imaginary part}，記作 $\cTwoIm(z) = b$ 或 $\cTwoIm\,z$ \\
+\ii & 虛數單位，$\ii^2 = -1$（式~\eqref{eq:c2-i-def}） \\
+\end{symlist}
+的數稱為\kw{複數}{complex number}。所有複數組成的集合記作 $\mathbb{C}$（所有實數的集合記作 $\mathbb{R}$）。
+\end{definition}
+
+一個複數就是\textbf{一對實數} $(a, b)$ 打包在一起：一個放在「實數的格子」，一個放在「$\ii$ 的格子」。
+「複」字的意思就是「由兩部分組成」。幾個例子：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+複數 $z$ & 實部 $\cTwoRe\,z$ & 虛部 $\cTwoIm\,z$ & 說明 \\
+\midrule
+$3 + 4\ii$ & $3$ & $4$ & 一般的複數 \\
+$-2 + 0.5\ii$ & $-2$ & $0.5$ & 實部、虛部都可以是負數或小數 \\
+$1 - \sqrt{3}\,\ii$ & $1$ & $-\sqrt{3}$ & 注意虛部是 $-\sqrt{3}$，連同負號 \\
+$5$ & $5$ & $0$ & 虛部為 0：就是普通的實數 \\
+$-3\ii$ & $0$ & $-3$ & 實部為 0：純虛數 \\
+$0$ & $0$ & $0$ & 零也是複數 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{實數是複數的特例}（虛部為 0 的複數），就像整數是分數的特例（分母為 1 的分數）。所以我們並沒有丟掉任何東西，只是把數的世界擴大了。
+
+\begin{keyidea}[小心一個常見的誤解：虛部是 $b$，不是 $b\ii$]
+$z = 3 + 4\ii$ 的虛部是 $\cTwoIm\,z = 4$，\textbf{不是} $4\ii$。
+實部和虛部\textbf{都是實數}；$\ii$ 只是一個「標籤」，告訴我們 4 是放在哪一個格子裡。
+這很像地址「3 樓 4 號」：樓層是 3、門牌是 4，「樓」和「號」只是說明哪個數字代表什麼。
+\end{keyidea}
+
+\paragraph{兩個複數什麼時候相等？}$a + b\ii = c + d\ii$ 若且唯若 $a = c$ \textbf{而且} $b = d$。
+實部對實部、虛部對虛部，兩個都要相等。所以\textbf{一條複數方程其實等於兩條實數方程}。
+例如若 $x + y\ii = 2 - 7\ii$（$x$、$y$ 是實數），立刻知道 $x = 2$、$y = -7$。
+這個技巧在物理中常用：一條複數等式可以一次「打包」兩個實數的資訊。
+
+\subsection{加法與減法}
+
+加減法就是「實部和實部相加、虛部和虛部相加」，就像合併同類項：
+\begin{equation}\label{eq:c2-add}
+  (a + b\ii) + (c + d\ii) = (a + c) + (b + d)\ii ,
+\end{equation}
+\begin{symlist}
+a,\ b & 第一個複數的實部與虛部 \\
+c,\ d & 第二個複數的實部與虛部 \\
+a + c & 和的實部 \\
+b + d & 和的虛部 \\
+\end{symlist}
+\begin{equation}\label{eq:c2-sub}
+  (a + b\ii) - (c + d\ii) = (a - c) + (b - d)\ii .
+\end{equation}
+\begin{symlist}
+a - c,\ b - d & 差的實部與虛部；其餘符號同上 \\
+\end{symlist}
+
+\begin{example}[加減法]
+設 $z_1 = 3 + 4\ii$，$z_2 = 1 - 2\ii$。求 $z_1 + z_2$、$z_1 - z_2$、$2z_1 - 3z_2$。
+\begin{solution}
+$z_1 + z_2 = (3 + 1) + (4 + (-2))\ii = 4 + 2\ii$。\par
+$z_1 - z_2 = (3 - 1) + (4 - (-2))\ii = 2 + 6\ii$（小心：減掉 $-2\ii$ 等於加上 $2\ii$）。\par
+$2z_1 = 6 + 8\ii$（實數乘複數：兩個部分各乘一次），$3z_2 = 3 - 6\ii$，所以
+$2z_1 - 3z_2 = (6 - 3) + (8 - (-6))\ii = 3 + 14\ii$。
+\end{solution}
+\end{example}
+
+\begin{simplebox}[白話版：加減法就像水果籃]
+把複數想成一個籃子，裡面有「蘋果」（實部）和「橘子」（虛部）。
+$3 + 4\ii$ 就是「3 顆蘋果、4 顆橘子」。兩個籃子倒在一起，蘋果和蘋果合併、橘子和橘子合併；
+蘋果永遠不會變成橘子。所以 $(3 + 4\ii) + (1 - 2\ii) = 4 + 2\ii$：4 顆蘋果、2 顆橘子。
+\end{simplebox}
+
+\subsection{乘法}
+
+乘法用分配律把每一項乘開（高中學過的「乘開」，英文常說 FOIL），然後把 $\ii^2$ 換成 $-1$：
+\[
+\begin{aligned}
+  (a + b\ii)(c + d\ii) &= a\cdot c + a\cdot d\ii + b\ii\cdot c + b\ii \cdot d\ii \\
+                     &= ac + ad\,\ii + bc\,\ii + bd\,\ii^2 \\
+                     &= ac + ad\,\ii + bc\,\ii - bd .
+\end{aligned}
+\]
+\begin{symlist}
+a,\ b,\ c,\ d & 兩個因數的實部與虛部（同上） \\
+bd\,\ii^2 & 兩個虛部相乘會產生 $\ii^2 = -1$，變成\textbf{實數} $-bd$ \\
+\end{symlist}
+最後把實數項和 $\ii$ 項各自收集起來：
+\begin{equation}\label{eq:c2-mult}
+  (a + b\ii)(c + d\ii) = (ac - bd) + (ad + bc)\ii .
+\end{equation}
+\begin{symlist}
+ac - bd & 積的實部：「實 × 實」減去「虛 × 虛」 \\
+ad + bc & 積的虛部：兩個「實 × 虛」的交叉項相加 \\
+\end{symlist}
+不需要背這條公式——只要記得「乘開、$\ii^2 = -1$、整理」三步即可。
+圖~\ref{fig:c2-foil} 把四個乘積排成一張表，方便檢查有沒有漏項。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \draw[thick] (0,0) rectangle (6,3);
+  \draw[thick] (3,0) -- (3,3);
+  \draw[thick] (0,1.5) -- (6,1.5);
+  \node at (1.5,3.4) {$c$};
+  \node at (4.5,3.4) {$d\ii$};
+  \node at (-0.45,2.25) {$a$};
+  \node at (-0.45,0.75) {$b\ii$};
+  \fill[qmblue!12] (0.03,1.53) rectangle (2.97,2.97);
+  \fill[qmteal!12] (3.03,1.53) rectangle (5.97,2.97);
+  \fill[qmteal!12] (0.03,0.03) rectangle (2.97,1.47);
+  \fill[qmorange!15] (3.03,0.03) rectangle (5.97,1.47);
+  \node at (1.5,2.25) {$ac$};
+  \node at (4.5,2.25) {$ad\,\ii$};
+  \node at (1.5,0.75) {$bc\,\ii$};
+  \node at (4.5,0.75) {$bd\,\ii^2 = -bd$};
+  \node[anchor=west, align=left, text width=5.6cm] at (6.6,2.25) {\textcolor{qmblue}{藍}：實 × 實 → 積的實部 $+ac$};
+  \node[anchor=west, align=left, text width=5.6cm] at (6.6,1.5) {\textcolor{qmteal}{綠}：實 × 虛 → 積的虛部 $(ad + bc)\ii$};
+  \node[anchor=west, align=left, text width=5.6cm] at (6.6,0.75) {\textcolor{qmorange}{橙}：虛 × 虛 → 因為 $\ii^2 = -1$，\\\phantom{\textcolor{qmorange}{橙}：}變成積的實部 $-bd$};
+\end{tikzpicture}
+\caption{複數乘法的「四格表」。左邊一列是第一個複數的兩部分，上方一行是第二個複數的兩部分，
+每一格是它們的乘積。關鍵在右下角：虛部乘虛部「跳」回實數，而且帶著負號。}
+\label{fig:c2-foil}
+\end{figure}
+
+\begin{example}[乘法練習]
+計算：(a) $(2 + 3\ii)(4 - \ii)$；(b) $(1 + \ii)^2$；(c) $\ii(3 + 4\ii)$；(d) 驗證邦貝利的 $(2 + \ii)^3 = 2 + 11\ii$。
+\begin{solution}
+\textbf{(a)}乘開四項：$2 \cdot 4 = 8$，$2 \cdot (-\ii) = -2\ii$，$3\ii \cdot 4 = 12\ii$，$3\ii \cdot (-\ii) = -3\ii^2 = +3$。
+加起來：$(8 + 3) + (-2 + 12)\ii = 11 + 10\ii$。\par
+\textbf{(b)}$(1 + \ii)^2 = 1 + 2\ii + \ii^2 = 1 + 2\ii - 1 = 2\ii$。一個「有實部也有虛部」的數，平方後變成純虛數！\par
+\textbf{(c)}$\ii(3 + 4\ii) = 3\ii + 4\ii^2 = -4 + 3\ii$。注意 $(3, 4)$ 變成了 $(-4, 3)$，下一節會看到這正是「逆時針轉 $90^\circ$」。\par
+\textbf{(d)}先算平方：$(2 + \ii)^2 = 4 + 4\ii + \ii^2 = 3 + 4\ii$。再乘一次：
+\[
+  (3 + 4\ii)(2 + \ii) = 6 + 3\ii + 8\ii + 4\ii^2 = (6 - 4) + (3 + 8)\ii = 2 + 11\ii . \quad \checkmark
+\]
+\begin{symlist}
+3 + 4\ii & 上一步得到的 $(2 + \ii)^2$ \\
+\end{symlist}
+這正是上一節邦貝利需要的結果。
+\end{solution}
+\end{example}
+
+\subsection{共軛複數}
+
+\begin{definition}[共軛複數]
+複數 $z = a + b\ii$ 的\kw{共軛複數}{complex conjugate}定義為把虛部變號：
+\begin{equation}\label{eq:c2-conj}
+  z^* = a - b\ii .
+\end{equation}
+\begin{symlist}
+z^* & $z$ 的共軛，讀作「$z$ 星」（z star）。數學書常寫成 $\bar{z}$（$z$ bar）；\textbf{物理書幾乎都用 $z^*$} \\
+a & 實部不變 \\
+-b & 虛部變號 \\
+\end{symlist}
+實用口訣：\textbf{把每一個 $\ii$ 換成 $-\ii$}。
+\end{definition}
+
+例子：$(3 + 4\ii)^* = 3 - 4\ii$；$(-2 - 5\ii)^* = -2 + 5\ii$；$(7)^* = 7$（實數的共軛是自己）；$(6\ii)^* = -6\ii$。
+
+共軛有幾個很有用的性質（設 $z = a + b\ii$，$w$ 是另一個複數）：
+\begin{enumerate}
+  \item \textbf{共軛兩次回到原來}：$(z^*)^* = z$。
+  \item \textbf{取出實部和虛部}：$z + z^* = (a + b\ii) + (a - b\ii) = 2a$，$z - z^* = 2b\ii$，所以
+  \begin{equation}\label{eq:c2-re-im}
+    \cTwoRe\,z = \frac{z + z^*}{2}, \qquad \cTwoIm\,z = \frac{z - z^*}{2\ii} .
+  \end{equation}
+  \begin{symlist}
+  \cTwoRe\,z,\ \cTwoIm\,z & $z$ 的實部 $a$ 與虛部 $b$ \\
+  z^* & $z$ 的共軛 \\
+  \end{symlist}
+  這兩條在 \S\ref{sec:c2-interference} 推導干涉公式時會用到。
+  \item \textbf{實數的判準}：$z$ 是實數 $\Longleftrightarrow$ $z^* = z$（虛部變號後不變，表示虛部是 0）。
+  \item \textbf{和與積的共軛}：$(z + w)^* = z^* + w^*$，$(zw)^* = z^* w^*$。
+        也就是說，先算再共軛，或先共軛再算，結果相同——整個算式裡每個 $\ii$ 都換成 $-\ii$ 就對了。
+\end{enumerate}
+
+\begin{example}[驗證 $(zw)^* = z^* w^*$]
+取 $z = 2 + 3\ii$、$w = 4 - \ii$。
+\begin{solution}
+由上一個例題，$zw = 11 + 10\ii$，所以 $(zw)^* = 11 - 10\ii$。
+另一方面，$z^* w^* = (2 - 3\ii)(4 + \ii) = 8 + 2\ii - 12\ii - 3\ii^2 = (8 + 3) + (2 - 12)\ii = 11 - 10\ii$。兩者相同。 $\checkmark$
+\end{solution}
+\end{example}
+
+\subsection{絕對值與 $|z|^2 = zz^*$}
+
+\begin{definition}[複數的絕對值（模）]
+複數 $z = a + b\ii$ 的\kw{絕對值}{absolute value}，也稱為\kw{模}{modulus}，定義為
+\begin{equation}\label{eq:c2-abs}
+  |z| = \sqrt{a^2 + b^2} .
+\end{equation}
+\begin{symlist}
+|z| & $z$ 的絕對值，是一個\textbf{大於或等於 0 的實數}，代表 $z$ 的「大小」 \\
+a,\ b & $z$ 的實部與虛部 \\
+\end{symlist}
+下一節會看到，它就是複數平面上箭頭的\textbf{長度}（畢氏定理）。
+當 $z$ 是實數（$b = 0$）時，$|z| = \sqrt{a^2}$ 就是熟悉的絕對值，例如 $|-3| = 3$。
+\end{definition}
+
+例如 $|3 + 4\ii| = \sqrt{9 + 16} = \sqrt{25} = 5$；$|1 - \ii| = \sqrt{1 + 1} = \sqrt{2}$；$|{-2\ii}| = \sqrt{0 + 4} = 2$。
+
+現在是本節最重要的一條公式。把 $z$ 乘上它自己的共軛：
+\[
+  zz^* = (a + b\ii)(a - b\ii) = a^2 - ab\ii + ab\ii - b^2\ii^2 = a^2 + b^2 .
+\]
+\begin{symlist}
+-ab\ii + ab\ii & 兩個交叉項剛好抵消，所以\textbf{沒有虛部} \\
+-b^2\ii^2 & $= -b^2(-1) = +b^2$ \\
+\end{symlist}
+結果恰好是 $|z|^2$！
+
+\begin{keyidea}[絕對值平方＝乘上共軛]
+\begin{equation}\label{eq:c2-abs2}
+  |z|^2 = zz^* = z^* z = a^2 + b^2 .
+\end{equation}
+\begin{symlist}
+|z|^2 & $z$ 的絕對值的平方，是\textbf{非負實數} \\
+zz^* & $z$ 乘上自己的共軛（乘法可交換，所以 $z^*z$ 也一樣） \\
+a^2 + b^2 & 實部平方加虛部平方 \\
+\end{symlist}
+不論 $z$ 是什麼複數，$zz^*$ 永遠是一個 $\ge 0$ 的\textbf{實數}，而且只有 $z = 0$ 時才等於 0。
+\end{keyidea}
+
+\begin{keyidea}[小心一個常見的誤解：$|z|^2 \ne z^2$]
+對實數，$|x|^2 = x^2$。但對複數，兩者完全不同！以 $z = 3 + 4\ii$ 為例：
+\[
+  z^2 = (3 + 4\ii)^2 = 9 + 24\ii + 16\ii^2 = -7 + 24\ii, \qquad |z|^2 = zz^* = 9 + 16 = 25 .
+\]
+\begin{symlist}
+z^2 & $z$ 乘自己：一個複數，甚至可以有負的實部 \\
+|z|^2 & $z$ 乘自己的\textbf{共軛}：一個正實數 \\
+\end{symlist}
+量子力學的機率是 $|\psi|^2 = \psi^*\psi$，\textbf{不是} $\psi^2$。忘記取共軛，是初學者最常犯的錯誤之一——
+算出來的「機率」會是複數甚至負數，這在物理上毫無意義。
+\end{keyidea}
+
+絕對值還有一個漂亮的性質：\textbf{積的絕對值等於絕對值的積}，
+\begin{equation}\label{eq:c2-abs-prod}
+  |zw| = |z|\,|w| .
+\end{equation}
+\begin{symlist}
+z,\ w & 任意兩個複數 \\
+|zw| & 兩數乘積的絕對值 \\
+\end{symlist}
+證明只要一行：$|zw|^2 = (zw)(zw)^* = zw z^* w^* = (zz^*)(ww^*) = |z|^2|w|^2$，再開根號。
+數值檢查：$|2 + 3\ii| = \sqrt{13}$，$|4 - \ii| = \sqrt{17}$，乘積 $11 + 10\ii$ 的絕對值是 $\sqrt{121 + 100} = \sqrt{221} = \sqrt{13 \times 17}$。 $\checkmark$
+（注意：\textbf{和}沒有這個性質，一般 $|z + w| \ne |z| + |w|$——這正是干涉的來源！）
+
+\conceptcard{共軛與絕對值平方}{complex conjugate and modulus squared}
+{共軛 $z^*$ 是把 $z$ 中每個 $\ii$ 換成 $-\ii$；$z$ 乘上它的共軛，得到一個非負實數 $|z|^2 = zz^*$，代表 $z$ 的「大小的平方」。}
+{$z = 0.6 + 0.8\ii$：$z^* = 0.6 - 0.8\ii$，$|z|^2 = 0.36 + 0.64 = 1$。
+ $z = 1 + \ii$：$|z|^2 = 2$，$|z| = \sqrt{2} \approx 1.414$。}
+{\textbf{量子力學的機率}：粒子在某處被找到的機率正比於 $|\psi|^2 = \psi^*\psi$（第 3 章的玻恩規則）。
+ \textbf{電機工程}：交流電路中的平均功率用 $\frac{1}{2}\cTwoRe(VI^*)$ 計算；訊號的「功率頻譜」是 $|\text{傅立葉係數}|^2$。}
+{把複數想成一支有方向的箭頭。共軛是它在鏡子（實數軸）裡的倒影；
+ 箭頭和它的倒影「相乘」，方向剛好互相抵消，只剩下「長度的平方」——一個純粹的大小，沒有方向。}
+
+\begin{physmeaning}[物理意義：為什麼 $|z|^2 = zz^*$ 是量子力學的核心？]
+\textbf{1. 機率必須是非負的實數。}擲出六點的機率是 $\frac{1}{6}$，不可能是 $-0.3$，更不可能是 $0.2 + 0.1\ii$。
+量子力學的振幅 $\psi$ 是複數，但我們在實驗中量到的只有\textbf{機率}（屏幕上點的多寡）。
+$\psi^*\psi$ 這個組合保證了：不管 $\psi$ 是什麼複數，得到的永遠是非負實數。這就是它被選來當機率的原因。
+
+\textbf{2. 它把「方向」資訊丟掉，只留下「大小」。}
+乘以一個長度為 1 的複數（例如 $\ii$、$-1$、$0.6 + 0.8\ii$），$|z|^2$ 不變：$|\ii z|^2 = |\ii|^2|z|^2 = |z|^2$。
+所以單獨一個振幅的「方向」（稱為\kw{相位}{phase}，\S\ref{sec:c2-plane} 定義）\textbf{量不到}。
+可是兩個振幅\textbf{相加}時，它們的相對方向就會影響 $|\psi_1 + \psi_2|^2$——干涉只看「相對」相位。
+
+\textbf{3. 反例：若用 $z^2$ 當機率會怎樣？}$z = \ii$ 時 $z^2 = -1$，機率變成負的，荒謬。
+這說明「平方」這個動作在複數世界裡必須被換成「乘共軛」。
+\end{physmeaning}
+
+\subsection{除法}
+
+除法的技巧是：\textbf{分子、分母同乘以分母的共軛}，讓分母變成實數。原理正是式~\eqref{eq:c2-abs2}：
+$ww^* = |w|^2$ 是實數。
+
+\begin{equation}\label{eq:c2-div}
+  \frac{a + b\ii}{c + d\ii} = \frac{(a + b\ii)(c - d\ii)}{(c + d\ii)(c - d\ii)}
+  = \frac{(ac + bd) + (bc - ad)\ii}{c^2 + d^2} .
+\end{equation}
+\begin{symlist}
+a + b\ii & 被除數（分子） \\
+c + d\ii & 除數（分母），不可為 0 \\
+c - d\ii & 分母的共軛，分子分母同乘它等於乘以 1，不改變值 \\
+c^2 + d^2 & 新的分母，$= |c + d\ii|^2$，是正實數 \\
+\end{symlist}
+一樣不必背公式，記住「乘共軛」這個動作就好。
+
+特別地，$z$ 的倒數是
+\begin{equation}\label{eq:c2-inverse}
+  \frac{1}{z} = \frac{z^*}{|z|^2} .
+\end{equation}
+\begin{symlist}
+\frac{1}{z} & $z$ 的倒數，滿足 $z \cdot \frac{1}{z} = 1$ \\
+z^*,\ |z|^2 & $z$ 的共軛與絕對值平方 \\
+\end{symlist}
+
+\begin{example}[除法]
+計算：(a) $\dfrac{1}{\ii}$；(b) $\dfrac{1 + 2\ii}{3 - 4\ii}$；(c) $\dfrac{1}{0.6 + 0.8\ii}$。
+\begin{solution}
+\textbf{(a)}分母 $\ii$ 的共軛是 $-\ii$：$\dfrac{1}{\ii} = \dfrac{1 \cdot (-\ii)}{\ii \cdot (-\ii)} = \dfrac{-\ii}{-\ii^2} = \dfrac{-\ii}{1} = -\ii$。
+這和 \S\ref{sec:c2-imaginary} 末尾「想一想」的答案一致：$\ii^{-1} = -\ii$。\par
+\textbf{(b)}分母的共軛是 $3 + 4\ii$：
+\[
+  \frac{1 + 2\ii}{3 - 4\ii} = \frac{(1 + 2\ii)(3 + 4\ii)}{(3 - 4\ii)(3 + 4\ii)}
+  = \frac{3 + 4\ii + 6\ii + 8\ii^2}{9 + 16} = \frac{-5 + 10\ii}{25} = -\frac{1}{5} + \frac{2}{5}\ii .
+\]
+\begin{symlist}
+3 + 4\ii & 分母 $3 - 4\ii$ 的共軛 \\
+25 & $= 3^2 + 4^2 = |3 - 4\ii|^2$ \\
+\end{symlist}
+\textbf{檢查}：把答案乘回分母，$\left(-\frac{1}{5} + \frac{2}{5}\ii\right)(3 - 4\ii) = -\frac{3}{5} + \frac{4}{5}\ii + \frac{6}{5}\ii - \frac{8}{5}\ii^2$，
+整理得 $\left(-\frac{3}{5} + \frac{8}{5}\right) + \frac{10}{5}\ii = 1 + 2\ii$，正是原來的分子。 $\checkmark$\par
+\textbf{(c)}$|0.6 + 0.8\ii|^2 = 0.36 + 0.64 = 1$，所以 $\dfrac{1}{0.6 + 0.8\ii} = \dfrac{0.6 - 0.8\ii}{1} = 0.6 - 0.8\ii$。
+\textbf{絕對值為 1 的複數，倒數就是它的共軛。}這個性質在量子力學中會一再出現。
+\end{solution}
+\end{example}
+
+\subsection{運算規則總整理}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{5.4cm} >{\raggedright\arraybackslash}p{6.0cm}@{}}
+\toprule
+運算 & 規則（$z = a + b\ii$，$w = c + d\ii$） & 例子（$z = 3 + 4\ii$，$w = 1 - 2\ii$） \\
+\midrule
+加法 & $(a + c) + (b + d)\ii$ & $z + w = 4 + 2\ii$ \\
+減法 & $(a - c) + (b - d)\ii$ & $z - w = 2 + 6\ii$ \\
+乘法 & $(ac - bd) + (ad + bc)\ii$ & $zw = (3 + 8) + (-6 + 4)\ii = 11 - 2\ii$ \\
+共軛 & $z^* = a - b\ii$ & $z^* = 3 - 4\ii$ \\
+絕對值 & $|z| = \sqrt{a^2 + b^2}$ & $|z| = 5$ \\
+絕對值平方 & $|z|^2 = zz^* = a^2 + b^2$ & $|z|^2 = 25$ \\
+除法 & 分子分母同乘 $w^*$ & $\dfrac{z}{w} = \dfrac{(3 + 4\ii)(1 + 2\ii)}{5} = -1 + 2\ii$ \\
+倒數 & $\dfrac{1}{z} = \dfrac{z^*}{|z|^2}$ & $\dfrac{1}{z} = \dfrac{3 - 4\ii}{25} = 0.12 - 0.16\ii$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{think}
+(1) 若 $|z| = 1$，證明 $z^* = \dfrac{1}{z}$。\quad
+(2) 計算 $|(1 + \ii)^{10}|$，不要把 $(1 + \ii)^{10}$ 展開。\\
+（提示：(1) 由式~\eqref{eq:c2-inverse}，分母 $|z|^2 = 1$。(2) 用式~\eqref{eq:c2-abs-prod}：$|(1 + \ii)^{10}| = |1 + \ii|^{10} = (\sqrt{2})^{10} = 32$。）
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{複數平面：把複數畫成箭頭}
+\label{sec:c2-plane}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節：我們學會了複數的四則運算，但都是在紙上「推符號」。\\
+本節：複數能不能\textbf{畫出來}？答案是可以——每個複數就是平面上的一個點，或者說一支從原點出發的箭頭。
+這樣一來，\S\ref{sec:c2-motivation} 說的「振幅是箭頭」就有了精確的數學意義。我們還會發現一個驚人的事實：
+\textbf{複數乘法＝箭頭長度相乘、角度相加}，也就是「旋轉加伸縮」。
+\end{bridge}
+
+\subsection{複數平面}
+
+一個複數 $z = a + b\ii$ 由兩個實數 $a$、$b$ 決定，而平面上的一個點也由兩個實數（座標）決定。
+所以很自然地，把 $z = a + b\ii$ 畫成平面上座標為 $(a, b)$ 的點：
+\begin{itemize}
+  \item 橫軸稱為\kw{實軸}{real axis}，量實部 $a$；
+  \item 縱軸稱為\kw{虛軸}{imaginary axis}，量虛部 $b$。
+\end{itemize}
+這個平面稱為\kw{複數平面}{complex plane}，也叫\kw{阿根圖}{Argand diagram}。
+我們也常把 $z$ 畫成\textbf{從原點指向 $(a, b)$ 的箭頭}——這支箭頭就是費曼比喻中的「振幅箭頭」。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \draw[step=1, gray!25] (-4.4,-3.4) grid (4.4,3.4);
+  \draw[->, thick] (-4.6,0) -- (4.8,0) node[right, font=\small] {實軸 $\cTwoRe$};
+  \draw[->, thick] (0,-3.6) -- (0,3.8) node[above, font=\small] {虛軸 $\cTwoIm$};
+  \foreach \x in {-4,-3,-2,-1,1,2,3,4} \node[font=\scriptsize, anchor=north] at (\x,-0.05) {$\x$};
+  \foreach \y in {-3,-2,-1,1,2,3} \node[font=\scriptsize, anchor=east] at (-0.05,\y) {$\y\ii$};
+  % 點與箭頭
+  \draw[->, very thick, qmblue] (0,0) -- (3,2);
+  \fill[qmblue] (3,2) circle (2.2pt);
+  \node[qmblue, font=\small, anchor=south west] at (3.05,2.05) {$3 + 2\ii$};
+  \draw[->, very thick, qmteal] (0,0) -- (-2,1);
+  \fill[qmteal] (-2,1) circle (2.2pt);
+  \node[qmteal, font=\small, anchor=south east] at (-2.05,1.05) {$-2 + \ii$};
+  \draw[->, very thick, qmorange] (0,0) -- (-1,-2);
+  \fill[qmorange] (-1,-2) circle (2.2pt);
+  \node[qmorange, font=\small, anchor=north east] at (-1.05,-2.05) {$-1 - 2\ii$};
+  \draw[->, very thick, qmpurple] (0,0) -- (2.5,-1.5);
+  \fill[qmpurple] (2.5,-1.5) circle (2.2pt);
+  \node[qmpurple, font=\small, anchor=north west] at (2.55,-1.55) {$2.5 - 1.5\ii$};
+  \fill[qmred] (0,3) circle (2.2pt);
+  \node[qmred, font=\small, anchor=west] at (0.1,3.15) {$3\ii$（純虛數）};
+  \fill[qmred] (-3.5,0) circle (2.2pt);
+  \node[qmred, font=\small, anchor=south] at (-3.5,0.1) {$-3.5$（實數）};
+  % 虛線座標
+  \draw[dashed, qmblue] (3,0) -- (3,2);
+  \draw[dashed, qmblue] (0,2) -- (3,2);
+\end{tikzpicture}
+\caption{複數平面。每個複數 $a + b\ii$ 對應座標 $(a, b)$ 的點，也可以看成從原點出發的箭頭。
+實數都落在實軸上，純虛數都落在虛軸上。藍色虛線示範如何讀出 $3 + 2\ii$ 的實部 3 與虛部 2。}
+\label{fig:c2-plane}
+\end{figure}
+
+\begin{history}[複數平面的出現]
+16 世紀以後，數學家雖然會用 $\ii$ 計算，卻一直說不清它「是什麼」。
+18 世紀末到 19 世紀初，挪威—丹麥的測量員\kw{韋塞爾}{Caspar Wessel}（1799 年發表）、
+瑞士的業餘數學家\kw{阿根}{Jean-Robert Argand}（1806 年）以及德國的\kw{高斯}{Carl Friedrich Gauss}
+各自提出把複數畫在平面上的想法。一旦能「看見」複數，它的神秘感就消失了，數學家也終於普遍接受了它。
+\end{history}
+
+\subsection{加法＝箭頭頭尾相接}
+
+複數加法是「實部加實部、虛部加虛部」，這和平面向量的加法\textbf{一模一樣}：
+把第二支箭頭的尾巴接在第一支箭頭的頭上，從起點到終點的箭頭就是和。
+等價地，兩支箭頭圍成一個平行四邊形，對角線就是和（圖~\ref{fig:c2-add}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.05]
+  \begin{scope}
+    \draw[step=1, gray!20] (-0.4,-0.4) grid (4.6,3.6);
+    \draw[->, thick] (-0.5,0) -- (4.8,0) node[right, font=\small] {$\cTwoRe$};
+    \draw[->, thick] (0,-0.5) -- (0,3.8) node[above, font=\small] {$\cTwoIm$};
+    \draw[->, very thick, qmblue] (0,0) -- (3,1) node[pos=0.55, below right, font=\small] {$z_1 = 3 + \ii$};
+    \draw[->, very thick, qmteal] (3,1) -- (4,3);
+    \node[qmteal, font=\small, anchor=west] at (3.55,1.9) {$z_2$};
+    \draw[->, very thick, qmteal!50, dashed] (0,0) -- (1,2);
+    \node[qmteal, font=\small, anchor=east] at (0.45,1.3) {$z_2 = 1 + 2\ii$};
+    \draw[very thick, qmblue!50, dashed] (1,2) -- (4,3);
+    \draw[->, very thick, qmorange] (0,0) -- (4,3);
+    \node[qmorange, font=\small, anchor=south east] at (3.9,3.1) {$z_1 + z_2 = 4 + 3\ii$};
+    \node[font=\small, anchor=north] at (2.2,-0.6) {(a) 加法：頭尾相接（平行四邊形）};
+  \end{scope}
+  \begin{scope}[xshift=7.6cm]
+    \draw[step=1, gray!20] (-0.4,-0.4) grid (4.6,3.6);
+    \draw[->, thick] (-0.5,0) -- (4.8,0) node[right, font=\small] {$\cTwoRe$};
+    \draw[->, thick] (0,-0.5) -- (0,3.8) node[above, font=\small] {$\cTwoIm$};
+    \draw[->, very thick, qmblue] (0,0) -- (3,1);
+    \node[qmblue, font=\small, anchor=north] at (3.1,0.9) {$z_1$};
+    \draw[->, very thick, qmteal] (0,0) -- (1,2);
+    \node[qmteal, font=\small, anchor=east] at (0.95,2.1) {$z_2$};
+    \draw[->, very thick, qmorange] (1,2) -- (3,1);
+    \node[qmorange, font=\small, anchor=south west, align=left] at (2.1,1.55) {$z_1 - z_2$\\$= 2 - \ii$};
+    \node[font=\small, anchor=north] at (2.2,-0.6) {(b) 減法：從 $z_2$ 指向 $z_1$ 的箭頭};
+  \end{scope}
+\end{tikzpicture}
+\caption{(a) 複數加法就是箭頭頭尾相接：$z_1 = 3 + \ii$ 接上 $z_2 = 1 + 2\ii$，得到 $4 + 3\ii$。
+(b) 減法 $z_1 - z_2$ 是從 $z_2$ 的端點指向 $z_1$ 的端點的箭頭；它的長度 $|z_1 - z_2|$ 就是兩點之間的距離。}
+\label{fig:c2-add}
+\end{figure}
+
+這正是第 1 章費曼的規則：「兩條無法分辨的路徑，把箭頭頭尾相接」。現在我們知道，這個動作的數學名字就是\textbf{複數加法}。
+
+減法 $z_1 - z_2$ 可以看成 $z_1 + (-z_2)$；圖上它是從 $z_2$ 指向 $z_1$ 的箭頭，所以
+\begin{equation}\label{eq:c2-distance}
+  (\text{$z_1$ 與 $z_2$ 兩點的距離}) = |z_1 - z_2| .
+\end{equation}
+\begin{symlist}
+z_1,\ z_2 & 複數平面上的兩個點 \\
+|z_1 - z_2| & 兩者之差的絕對值 \\
+\end{symlist}
+例：$3 + \ii$ 與 $1 + 2\ii$ 的距離是 $|2 - \ii| = \sqrt{4 + 1} = \sqrt{5} \approx 2.24$。
+
+\subsection{共軛＝對實軸的鏡像；絕對值＝箭頭長度}
+
+\begin{itemize}
+  \item \textbf{共軛} $z^* = a - b\ii$ 對應點 $(a, -b)$：把 $z$ 對\textbf{實軸}翻過去，像照鏡子一樣。
+  \item \textbf{負號} $-z = -a - b\ii$ 對應點 $(-a, -b)$：箭頭轉了 $180^\circ$，指向相反方向。
+  \item \textbf{絕對值} $|z| = \sqrt{a^2 + b^2}$：由畢氏定理，這就是箭頭的\textbf{長度}，也就是點到原點的距離。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.92]
+  \begin{scope}
+    \draw[->, thick] (-3.4,0) -- (3.6,0) node[right, font=\small] {$\cTwoRe$};
+    \draw[->, thick] (0,-2.8) -- (0,2.9) node[above, font=\small] {$\cTwoIm$};
+    \draw[->, very thick, qmblue] (0,0) -- (3,2);
+    \node[qmblue, font=\small, anchor=west] at (3.05,2.0) {$z = 3 + 2\ii$};
+    \draw[->, very thick, qmteal] (0,0) -- (3,-2);
+    \node[qmteal, font=\small, anchor=west] at (3.05,-2.0) {$z^* = 3 - 2\ii$};
+    \draw[->, very thick, qmorange] (0,0) -- (-3,-2);
+    \node[qmorange, font=\small, anchor=south east] at (-2.3,-1.6) {$-z$};
+    \draw[dashed, gray, <->] (3.25,1.7) -- (3.25,-1.7);
+    \node[font=\scriptsize, gray, anchor=west, align=left] at (1.45,0.35) {對實軸\\鏡像};
+    \node[font=\small, anchor=north] at (0,-3.1) {(a) 共軛與負號};
+  \end{scope}
+  \begin{scope}[xshift=7.9cm]
+    \draw[->, thick] (-0.6,0) -- (4.2,0) node[right, font=\small] {$\cTwoRe$};
+    \draw[->, thick] (0,-0.6) -- (0,3.6) node[above, font=\small] {$\cTwoIm$};
+    \fill[qmteal!10] (0,0) -- (3,0) -- (3,2) -- cycle;
+    \draw[->, very thick, qmblue] (0,0) -- (3,2);
+    \draw[thick, qmteal] (0,0) -- (3,0) node[midway, below, font=\small] {$a = 3$};
+    \draw[thick, qmteal] (3,0) -- (3,2) node[midway, right, font=\small] {$b = 2$};
+    \draw (2.75,0) -- (2.75,0.25) -- (3,0.25);
+    \node[qmblue, font=\small, rotate=33.7, anchor=south] at (1.45,1.0) {$|z| = \sqrt{3^2 + 2^2} = \sqrt{13}$};
+    \node[font=\small, anchor=north] at (1.8,-1.1) {(b) 絕對值 = 箭頭長度（畢氏定理）};
+  \end{scope}
+\end{tikzpicture}
+\caption{(a) 共軛 $z^*$ 是 $z$ 對實軸的鏡像；$-z$ 是 $z$ 轉 $180^\circ$。
+(b) 實部、虛部與箭頭圍成直角三角形，箭頭長度 $|z| = \sqrt{a^2 + b^2}$。}
+\label{fig:c2-conj-abs}
+\end{figure}
+
+\subsection{極座標：用「長度」與「角度」描述複數}
+
+描述平面上的一個點有兩種方式：
+\begin{itemize}
+  \item \kw{直角座標}{Cartesian coordinates}：往右走多少（$a$）、往上走多少（$b$）；
+  \item \kw{極座標}{polar coordinates}：離原點多遠（$r$）、朝哪個方向（$\theta$）。
+\end{itemize}
+就像告訴朋友「往東 3 公里、往北 4 公里」和「往東偏北 53° 走 5 公里」，說的是同一個地方。
+在描述振幅時，極座標特別自然：\textbf{長度}決定機率，\textbf{角度}決定干涉。
+
+在使用角度之前，先複習一個工具：弧度。
+
+\begin{mathnote}[數學小提醒：弧度]
+日常生活用「度」量角度，一圈是 $360^\circ$。物理和數學比較常用\kw{弧度}{radian}（單位 rad）：
+\begin{center}
+\textbf{角度（弧度）}＝\textbf{這個角在圓上截出的弧長 ÷ 半徑}，即 $\theta = \dfrac{s}{r}$。
+\end{center}
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \draw[gray] (0,0) circle (1.8);
+  \draw[thick] (0,0) -- (1.8,0) node[midway, below, font=\small] {$r$};
+  \draw[thick] (0,0) -- (50:1.8);
+  \draw[very thick, qmorange] (0:1.8) arc (0:50:1.8);
+  \node[qmorange, font=\small, anchor=west] at (25:1.9) {弧長 $s$};
+  \draw[qmblue, thick] (0:0.5) arc (0:50:0.5);
+  \node[qmblue, font=\small] at (25:0.8) {$\theta$};
+  \node[font=\small, anchor=west, align=left] at (2.9,0.3) {$\theta = \dfrac{s}{r}$ \quad（弧長與半徑都是長度，\\相除後沒有單位，所以「rad」其實是無因次的）};
+\end{tikzpicture}
+\end{center}
+繞一整圈，弧長是圓周 $2\pi r$，所以一整圈 $= \dfrac{2\pi r}{r} = 2\pi$ 弧度，也就是
+\[
+  360^\circ = 2\pi\ \text{rad}, \qquad 180^\circ = \pi\ \text{rad}, \qquad 1\ \text{rad} = \frac{180^\circ}{\pi} \approx 57.3^\circ .
+\]
+\begin{symlist}
+\pi & 圓周率，約 3.14159 \\
+\text{rad} & 弧度 \\
+\end{symlist}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+度 & $0^\circ$ & $30^\circ$ & $45^\circ$ & $60^\circ$ & $90^\circ$ & $180^\circ$ & $360^\circ$ \\
+弧度 & $0$ & $\frac{\pi}{6}$ & $\frac{\pi}{4}$ & $\frac{\pi}{3}$ & $\frac{\pi}{2}$ & $\pi$ & $2\pi$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{為什麼要用弧度？}因為微積分的公式在弧度下最簡單：$\dv{}{\theta}\sin\theta = \cos\theta$ \textbf{只在 $\theta$ 用弧度時成立}
+（用度的話會多出一個討厭的 $\frac{\pi}{180}$）。下一節的泰勒級數與歐拉公式都要求用弧度。
+\textbf{本章從此以後，角度一律用弧度，除非特別寫上「$^\circ$」。}
+\end{mathnote}
+
+\begin{definition}[模與輻角]
+複數 $z = a + b\ii$ 對應的箭頭：
+\begin{itemize}
+  \item 長度 $r = |z| = \sqrt{a^2 + b^2}$，稱為 $z$ 的\kw{模}{modulus}；
+  \item 從\textbf{正實軸}出發、\textbf{逆時針}量到箭頭的角度 $\theta$，稱為 $z$ 的\kw{輻角}{argument}，記作 $\cTwoArg\,z$。
+        物理學中也常叫它\kw{相位}{phase}。順時針量的角度記為負值。
+\end{itemize}
+\end{definition}
+
+由圖~\ref{fig:c2-polar} 的直角三角形，用三角函數的定義（$\cos\theta = \frac{\text{鄰邊}}{\text{斜邊}}$，$\sin\theta = \frac{\text{對邊}}{\text{斜邊}}$）：
+\begin{equation}\label{eq:c2-polar-ab}
+  a = r\cos\theta, \qquad b = r\sin\theta .
+\end{equation}
+\begin{symlist}
+a,\ b & 實部與虛部（直角座標） \\
+r & 模，箭頭長度，$r \ge 0$ \\
+\theta & 輻角，單位 rad \\
+\end{symlist}
+代回 $z = a + b\ii$，得到\kw{極座標形式}{polar form}：
+
+\begin{keyidea}[複數的極座標形式]
+\begin{equation}\label{eq:c2-polar}
+  z = r(\cos\theta + \ii\sin\theta) .
+\end{equation}
+\begin{symlist}
+r & 模 $|z|$ \\
+\theta & 輻角（相位） \\
+\cos\theta + \ii\sin\theta & 一個長度為 1、方向為 $\theta$ 的複數（稱為「單位複數」） \\
+\end{symlist}
+意思是：「$z$ ＝ 長度 $r$ × 指向 $\theta$ 方向的單位箭頭」。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.25]
+  \draw[->, thick] (-0.6,0) -- (4.6,0) node[right, font=\small] {$\cTwoRe$};
+  \draw[->, thick] (0,-0.6) -- (0,3.4) node[above, font=\small] {$\cTwoIm$};
+  \draw[dashed, gray] (0,0) circle (3.2);
+  \draw[very thick, ->, qmblue] (0,0) -- (40:3.2);
+  \fill[qmblue] (40:3.2) circle (1.8pt);
+  \node[qmblue, font=\small, anchor=south west] at (40:3.25) {$z = a + b\ii = r(\cos\theta + \ii\sin\theta)$};
+  \draw[dashed, qmteal, thick] ({3.2*cos(40)},0) -- (40:3.2);
+  \draw[qmteal, thick] (0,0) -- ({3.2*cos(40)},0);
+  \node[qmteal, font=\small, anchor=north] at ({1.6*cos(40)},-0.05) {$a = r\cos\theta$};
+  \node[qmteal, font=\small, anchor=west] at ({3.2*cos(40)+0.05},{1.0}) {$b = r\sin\theta$};
+  \draw[qmorange, thick, ->] (0.75,0) arc (0:40:0.75);
+  \node[qmorange, font=\small] at (20:1.05) {$\theta$};
+  \node[qmblue, font=\small, rotate=40, anchor=south] at (40:1.9) {$r = |z|$};
+\end{tikzpicture}
+\caption{極座標形式。箭頭長度 $r$、與正實軸夾角 $\theta$（逆時針為正）。
+它的「影子」在實軸上的長度是 $r\cos\theta$（實部），在虛軸上的高度是 $r\sin\theta$（虛部）。}
+\label{fig:c2-polar}
+\end{figure}
+
+\subsection{直角座標與極座標的互換}
+
+\paragraph{極座標 → 直角座標（簡單）}直接用式~\eqref{eq:c2-polar-ab}。
+例：$r = 2$、$\theta = \frac{\pi}{6}$（$30^\circ$）：$a = 2\cos\frac{\pi}{6} = 2 \cdot \frac{\sqrt{3}}{2} = \sqrt{3}$，$b = 2\sin\frac{\pi}{6} = 2 \cdot \frac{1}{2} = 1$，所以 $z = \sqrt{3} + \ii$。
+
+\paragraph{直角座標 → 極座標（要小心）}模很簡單：$r = \sqrt{a^2 + b^2}$。
+角度則由 $\tan\theta = \frac{b}{a}$ 決定，但\textbf{要注意象限}。
+
+\begin{mathnote}[數學小提醒：反正切與象限陷阱]
+$\tan\theta = \dfrac{\sin\theta}{\cos\theta}$，所以由式~\eqref{eq:c2-polar-ab}，$\tan\theta = \dfrac{r\sin\theta}{r\cos\theta} = \dfrac{b}{a}$。
+「已知 $\tan\theta$ 的值，求 $\theta$」的函數稱為\kw{反正切}{arctangent}，記作 $\arctan$ 或計算機上的 $\tan^{-1}$。
+例如 $\tan\frac{\pi}{4} = 1$，所以 $\arctan 1 = \frac{\pi}{4}$。
+
+\textbf{陷阱：}計算機的 $\arctan$ 只會給出 $-\frac{\pi}{2}$ 到 $\frac{\pi}{2}$（$-90^\circ$ 到 $90^\circ$）之間的角度，
+也就是只會指向\textbf{右半平面}。但 $1 + \ii$ 與 $-1 - \ii$ 的 $\frac{b}{a}$ 都是 1，一個在第一象限（$45^\circ$），
+一個在第三象限（$225^\circ$）！所以：
+\begin{itemize}
+  \item 若 $a > 0$（右半平面）：$\theta = \arctan\dfrac{b}{a}$；
+  \item 若 $a < 0$（左半平面）：$\theta = \arctan\dfrac{b}{a} + \pi$（加半圈把箭頭翻到左邊）；
+  \item 若 $a = 0$：$b > 0$ 時 $\theta = \frac{\pi}{2}$，$b < 0$ 時 $\theta = -\frac{\pi}{2}$。
+\end{itemize}
+\textbf{最保險的做法：先畫圖，看點在哪個象限，再決定角度。}
+\end{mathnote}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \draw[->, thick] (-4.2,0) -- (4.4,0) node[right, font=\small] {$\cTwoRe$};
+  \draw[->, thick] (0,-3.3) -- (0,3.4) node[above, font=\small] {$\cTwoIm$};
+  \node[gray, font=\small] at (3.6,3.0) {第一象限};
+  \node[gray, font=\small] at (-3.6,3.0) {第二象限};
+  \node[gray, font=\small] at (-3.6,-3.0) {第三象限};
+  \node[gray, font=\small] at (3.6,-3.0) {第四象限};
+  % 1+i
+  \draw[->, very thick, qmblue] (0,0) -- (1.5,1.5);
+  \node[qmblue, font=\small, anchor=west] at (1.55,1.55) {$1 + \ii$};
+  \draw[qmblue, ->] (0.5,0) arc (0:45:0.5);
+  % -1+sqrt3 i
+  \draw[->, very thick, qmteal] (0,0) -- (-1.2,2.08);
+  \node[qmteal, font=\small, anchor=south east] at (-1.2,2.08) {$-1 + \sqrt{3}\,\ii$};
+  \draw[qmteal, ->] (0.85,0) arc (0:120:0.85);
+  % -3-4i scaled 0.5
+  \draw[->, very thick, qmorange] (0,0) -- (-1.5,-2.0);
+  \node[qmorange, font=\small, anchor=north east] at (-1.5,-2.0) {$-3 - 4\ii$（縮小畫）};
+  \draw[qmorange, ->] (1.2,0) arc (0:233.1:1.2);
+  % 2-2i
+  \draw[->, very thick, qmpurple] (0,0) -- (1.6,-1.6);
+  \node[qmpurple, font=\small, anchor=north west] at (1.6,-1.6) {$2 - 2\ii$};
+  \draw[qmpurple, ->] (0.35,0) arc (0:-45:0.35);
+\end{tikzpicture}
+\caption{四個象限中的四個複數與它們的輻角（弧形箭頭，逆時針為正；紫色順時針所以為負）。
+$-3 - 4\ii$ 的長度是 5，為了放進圖中按比例縮小畫出。}
+\label{fig:c2-quadrants}
+\end{figure}
+
+\begin{example}[直角座標化為極座標]
+把下列複數寫成 $r(\cos\theta + \ii\sin\theta)$：(a) $1 + \ii$；(b) $-1 + \sqrt{3}\,\ii$；(c) $-3 - 4\ii$；(d) $2 - 2\ii$。
+\begin{solution}
+\textbf{(a)}$r = \sqrt{1 + 1} = \sqrt{2}$。在第一象限，$\theta = \arctan 1 = \frac{\pi}{4}$（$45^\circ$）。
+所以 $1 + \ii = \sqrt{2}\left(\cos\frac{\pi}{4} + \ii\sin\frac{\pi}{4}\right)$。\par
+\textbf{(b)}$r = \sqrt{1 + 3} = 2$。$a = -1 < 0$，在第二象限：$\arctan\frac{\sqrt{3}}{-1} = \arctan(-\sqrt{3}) = -\frac{\pi}{3}$，
+加上 $\pi$ 得 $\theta = \frac{2\pi}{3}$（$120^\circ$）。檢查：$2\cos\frac{2\pi}{3} = 2 \cdot \left(-\frac{1}{2}\right) = -1$ \checkmark，$2\sin\frac{2\pi}{3} = 2 \cdot \frac{\sqrt{3}}{2} = \sqrt{3}$ \checkmark。\par
+\textbf{(c)}$r = \sqrt{9 + 16} = 5$。$a = -3 < 0$，在第三象限：$\arctan\frac{-4}{-3} = \arctan\frac{4}{3} \approx 0.927$，
+加上 $\pi$ 得 $\theta \approx 4.069$ rad（約 $233.1^\circ$）。也可以寫成 $4.069 - 2\pi \approx -2.214$ rad（約 $-126.9^\circ$），兩者指向同一個方向。\par
+\textbf{(d)}$r = \sqrt{4 + 4} = 2\sqrt{2}$。在第四象限：$\theta = \arctan(-1) = -\frac{\pi}{4}$（$-45^\circ$，順時針 $45^\circ$）。
+\end{solution}
+\end{example}
+
+\paragraph{輻角不是唯一的。}轉一整圈（$2\pi$）回到原位，所以 $\theta$、$\theta + 2\pi$、$\theta - 2\pi$、$\theta + 4\pi$……都描述同一個複數。
+例如 $\ii$ 的輻角可以說是 $\frac{\pi}{2}$，也可以說是 $\frac{5\pi}{2}$ 或 $-\frac{3\pi}{2}$。
+這就像時鐘指針：指向 3 點，不管它已經轉了幾圈，看起來都一樣。
+
+\subsection{乘法＝長度相乘、角度相加}
+
+極座標真正的威力在乘法。先複習兩條三角恆等式。
+
+\begin{mathnote}[數學小提醒：和角公式]
+\begin{equation}\label{eq:c2-angle-sum}
+  \cos(\alpha + \beta) = \cos\alpha\cos\beta - \sin\alpha\sin\beta, \qquad
+  \sin(\alpha + \beta) = \sin\alpha\cos\beta + \cos\alpha\sin\beta .
+\end{equation}
+\begin{symlist}
+\alpha,\ \beta & 任意兩個角（$\alpha$ 讀作 alpha，$\beta$ 讀作 beta） \\
+\end{symlist}
+例：$\cos(30^\circ + 60^\circ) = \frac{\sqrt{3}}{2}\cdot\frac{1}{2} - \frac{1}{2}\cdot\frac{\sqrt{3}}{2} = 0 = \cos 90^\circ$。 $\checkmark$
+這兩條公式高中背得很辛苦；下一節學了歐拉公式後，你會發現可以\textbf{一行推出來}，再也不用背。
+\end{mathnote}
+
+設 $z_1 = r_1(\cos\theta_1 + \ii\sin\theta_1)$，$z_2 = r_2(\cos\theta_2 + \ii\sin\theta_2)$。用式~\eqref{eq:c2-mult} 乘開：
+\[
+\begin{aligned}
+  z_1 z_2 &= r_1 r_2 \bigl[(\cos\theta_1\cos\theta_2 - \sin\theta_1\sin\theta_2) + \ii(\sin\theta_1\cos\theta_2 + \cos\theta_1\sin\theta_2)\bigr] \\
+          &= r_1 r_2 \bigl[\cos(\theta_1 + \theta_2) + \ii\sin(\theta_1 + \theta_2)\bigr] .
+\end{aligned}
+\]
+\begin{symlist}
+r_1,\ r_2 & 兩個複數的模 \\
+\theta_1,\ \theta_2 & 兩個複數的輻角 \\
+\text{第一行} & 用「實 × 實 − 虛 × 虛」得實部、「交叉項相加」得虛部 \\
+\text{第二行} & 方括號中的兩組正好是和角公式~\eqref{eq:c2-angle-sum} \\
+\end{symlist}
+
+\begin{keyidea}[複數乘法的幾何意義]
+\begin{equation}\label{eq:c2-mult-polar}
+  z_1 z_2 = r_1 r_2 \bigl[\cos(\theta_1 + \theta_2) + \ii\sin(\theta_1 + \theta_2)\bigr] .
+\end{equation}
+\begin{symlist}
+r_1 r_2 & 積的模：\textbf{長度相乘} \\
+\theta_1 + \theta_2 & 積的輻角：\textbf{角度相加} \\
+\end{symlist}
+所以「乘上 $z_2$」＝ 把箭頭\textbf{伸縮} $r_2$ 倍，再\textbf{逆時針旋轉} $\theta_2$。
+同理，除法是長度相除、角度相減：$\dfrac{z_1}{z_2} = \dfrac{r_1}{r_2}\bigl[\cos(\theta_1 - \theta_2) + \ii\sin(\theta_1 - \theta_2)\bigr]$。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.15]
+  \draw[->, thick] (-0.6,0) -- (4.2,0) node[right, font=\small] {$\cTwoRe$};
+  \draw[->, thick] (0,-0.4) -- (0,3.6) node[above, font=\small] {$\cTwoIm$};
+  \draw[->, very thick, qmblue] (0,0) -- (30:2);
+  \node[qmblue, font=\small, anchor=west] at (30:2.05) {$z_1$：長 2、角 $30^\circ$};
+  \draw[->, very thick, qmteal] (0,0) -- (45:1.5);
+  \node[qmteal, font=\small, anchor=east] (z2l) at (-0.3,1.6) {$z_2$：長 1.5、角 $45^\circ$};
+  \draw[qmteal, thin] (z2l.east) -- (45:1.2);
+  \draw[->, very thick, qmorange] (0,0) -- (75:3);
+  \node[qmorange, font=\small, anchor=south west] at (75:3.0) {$z_1z_2$：長 $2 \times 1.5 = 3$、角 $30^\circ + 45^\circ = 75^\circ$};
+  \draw[qmblue, ->] (0.55,0) arc (0:30:0.55);
+  \draw[qmorange, ->, thick] (30:2.35) arc (30:75:2.35);
+  \node[qmorange, font=\scriptsize, anchor=west] at (52:2.4) {再轉 $45^\circ$};
+\end{tikzpicture}
+\caption{乘法的幾何意義：$z_1$（藍）乘上 $z_2$（綠）＝ 把 $z_1$ 拉長 1.5 倍並逆時針再轉 $45^\circ$，得到 $z_1z_2$（橙）。}
+\label{fig:c2-mult-rotate}
+\end{figure}
+
+\paragraph{應用 1：乘以 $\ii$ 就是轉 $90^\circ$。}$\ii = 1 \cdot \left(\cos\frac{\pi}{2} + \ii\sin\frac{\pi}{2}\right)$：模 1、輻角 $\frac{\pi}{2}$。
+所以乘以 $\ii$ 不改變長度，只把箭頭逆時針轉 $90^\circ$。這就是 \S\ref{sec:c2-imaginary} 圖~\ref{fig:c2-i-rotation} 的數學證明，
+也解釋了例題中 $\ii(3 + 4\ii) = -4 + 3\ii$：點 $(3, 4)$ 轉 $90^\circ$ 到了 $(-4, 3)$。
+
+\paragraph{應用 2：$|z|^2 = zz^*$ 的幾何解釋。}$z^*$ 是 $z$ 的鏡像，長度相同、角度相反（$-\theta$）。
+相乘：長度 $r \cdot r = r^2$，角度 $\theta + (-\theta) = 0$。角度為 0 表示指向正實軸，所以 $zz^* = r^2$ 是正實數。
+這就是 \S\ref{sec:c2-algebra} 那個代數結果的圖像：\textbf{共軛把方向「轉回來」，只留下長度。}
+
+\paragraph{應用 3：次方（棣美弗公式）。}把同一個 $z$ 乘 $n$ 次，長度乘 $n$ 次、角度加 $n$ 次：
+\begin{equation}\label{eq:c2-demoivre}
+  \bigl[r(\cos\theta + \ii\sin\theta)\bigr]^n = r^n(\cos n\theta + \ii\sin n\theta) .
+\end{equation}
+\begin{symlist}
+n & 正整數，次方數 \\
+r^n & 模的 $n$ 次方 \\
+n\theta & 輻角的 $n$ 倍 \\
+\end{symlist}
+這稱為\kw{棣美弗公式}{de Moivre's formula}。
+
+\begin{example}[用極座標算次方]
+計算 $(1 + \ii)^8$，並用極座標驗證邦貝利的 $|(2 + \ii)^3| = |2 + 11\ii|$。
+\begin{solution}
+$1 + \ii$ 的 $r = \sqrt{2}$、$\theta = \frac{\pi}{4}$。由棣美弗公式：
+\[
+  (1 + \ii)^8 = (\sqrt{2})^8\left(\cos\frac{8\pi}{4} + \ii\sin\frac{8\pi}{4}\right) = 16(\cos 2\pi + \ii\sin 2\pi) = 16(1 + 0) = 16 .
+\]
+\begin{symlist}
+(\sqrt{2})^8 & $= 2^4 = 16$ \\
+2\pi & 轉了 $8 \times 45^\circ = 360^\circ$，剛好一圈，回到正實軸 \\
+\end{symlist}
+若用直角座標一次一次乘開要乘 7 次，極座標只要一步。\par
+邦貝利：$|2 + \ii| = \sqrt{5}$，所以 $|(2 + \ii)^3| = (\sqrt{5})^3 = 5\sqrt{5} \approx 11.18$；
+而 $|2 + 11\ii| = \sqrt{4 + 121} = \sqrt{125} = 5\sqrt{5}$。長度吻合。 $\checkmark$
+\end{solution}
+\end{example}
+
+\conceptcard{複數平面與極座標}{complex plane and polar form}
+{把複數 $a + b\ii$ 畫成平面上的點 $(a, b)$ 或從原點出發的箭頭。箭頭長度 $r = |z|$ 稱為模，
+ 與正實軸的夾角 $\theta$ 稱為輻角或相位，$z = r(\cos\theta + \ii\sin\theta)$。
+ 加法是箭頭頭尾相接；乘法是長度相乘、角度相加。}
+{$-1 + \sqrt{3}\,\ii$：$r = 2$、$\theta = 120^\circ$。乘以 $\ii$ 後變成 $-\sqrt{3} - \ii$：$r = 2$、$\theta = 210^\circ$，恰好多轉了 $90^\circ$。}
+{\textbf{交流電路的「相量圖」}：電壓、電流畫成旋轉的箭頭，箭頭的夾角就是兩者的「相位差」，決定電器的功率因數；
+ \textbf{雷達與 GPS}：接收機比較訊號的相位（箭頭的角度）來測量距離與方向；
+ \textbf{量子力學}：振幅的長度決定機率，角度決定干涉。}
+{像用「距離＋方位角」導航的船長：「往北偏東 $30^\circ$ 航行 5 海里」。
+ 複數乘法就像一個指令：「把航線再往左轉 $45^\circ$，並把距離變成 1.5 倍」。}
+
+\begin{simplebox}[白話版：複數平面教會我們什麼？]
+\begin{itemize}
+  \item 每個複數都是一支箭頭，有\textbf{長度}和\textbf{方向}。
+  \item \textbf{加法}：箭頭頭尾相接——方向相同就變長，方向相反就抵消。這就是干涉。
+  \item \textbf{乘法}：長度相乘、方向相加——也就是「轉一轉、拉一拉」。這就是量子態隨時間演化時發生的事。
+  \item \textbf{共軛}：照鏡子，方向變成相反。箭頭乘上它的鏡像，方向抵消，只剩長度平方——這就是機率。
+\end{itemize}
+\end{simplebox}
+
+\begin{physmeaning}[物理意義：「長度」與「方向」各代表什麼？]
+在量子力學中，一個振幅 $\psi = r(\cos\theta + \ii\sin\theta)$ 的兩個部分扮演完全不同的角色：
+\begin{itemize}
+  \item \textbf{長度 $r$}：決定機率 $|\psi|^2 = r^2$。它是實驗中\textbf{直接}看得到的東西（屏幕上點的多寡）。
+  \item \textbf{方向 $\theta$}（相位）：單獨一個振幅的相位\textbf{量不到}（整支箭頭一起轉，長度不變）；
+        但兩個振幅相加時，\textbf{相位差}決定了是加強還是抵消。干涉條紋就是相位差的「照片」。
+\end{itemize}
+\textbf{古典類比}：兩個完全一樣的揚聲器播放同一個音。單獨一個揚聲器，你聽不出它的聲波「現在是波峰還是波谷」（相位）；
+但兩個一起播放時，在某些位置聲音特別大，某些位置幾乎聽不見——那是兩者相位差造成的。
+\textbf{應用}：抗噪耳機、相位陣列雷達、5G 基地台的「波束成形」都是在精確控制訊號的相位，讓它們在想要的方向加強、在其他方向抵消。
+\end{physmeaning}
+
+% ------------------------------------------------------------
+\clearpage
+\section{泰勒級數與歐拉公式}
+\label{sec:c2-euler}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節：複數乘法＝長度相乘、角度相加。「相乘變成相加」——這句話你應該在哪裡見過：指數！$\ee^{a}\ee^{b} = \ee^{a+b}$。\\
+本節：角度的相加，是不是某種「指數」的相乘？答案是肯定的，這就是\textbf{歐拉公式} $\ee^{\ii\theta} = \cos\theta + \ii\sin\theta$。
+為了看懂它，我們先學一個強大的工具——\textbf{泰勒級數}：用多項式來逼近任何平滑的函數。
+\end{bridge}
+
+\subsection{泰勒級數：用多項式逼近函數}
+
+\paragraph{問題。}計算機只會做加、減、乘、除，那它怎麼算出 $\sin 0.5$ 或 $\ee^{0.3}$？
+答案是：把這些函數換成\textbf{多項式}（只含加減乘的式子），而多項式計算機會算。
+關鍵問題是：怎麼找到一個多項式，在 $x = 0$ 附近和函數 $f(x)$「長得幾乎一樣」？
+
+\paragraph{想法：一階一階地對齊。}
+\begin{enumerate}
+  \item \textbf{零階（常數）}：讓多項式在 $x = 0$ 的\textbf{值}與 $f$ 相同：$p_0(x) = f(0)$。這是一條水平線。
+  \item \textbf{一階（直線）}：再讓\textbf{斜率}也相同：$p_1(x) = f(0) + f'(0)\,x$。這就是 $x = 0$ 處的切線。
+  \item \textbf{二階（拋物線）}：再讓\textbf{彎曲程度}（二階導數）也相同：$p_2(x) = f(0) + f'(0)\,x + \frac{f''(0)}{2}\,x^2$。
+  \item 如此繼續：對齊的導數越多，多項式和函數貼合的範圍就越大。
+\end{enumerate}
+為什麼第二項要除以 2？因為 $\frac{\dd^2}{\dd x^2}\left(\frac{x^2}{2}\right) = 1$，除以 2 才能讓 $p_2''(0)$ 剛好等於 $f''(0)$。
+同理，$x^n$ 微分 $n$ 次會得到 $n \times (n-1) \times \cdots \times 2 \times 1$，所以第 $n$ 項要除以這個數。
+
+\begin{mathnote}[數學小提醒：階乘 $n!$]
+$n!$（讀作「$n$ 階乘」，factorial）定義為 $1$ 到 $n$ 所有正整數的乘積：
+\[
+  n! = n \times (n-1) \times \cdots \times 2 \times 1, \qquad 0! = 1 .
+\]
+\begin{symlist}
+n! & $n$ 的階乘；$0! = 1$ 是為了讓公式整齊而規定的 \\
+\end{symlist}
+例：$1! = 1$，$2! = 2$，$3! = 6$，$4! = 24$，$5! = 120$，$6! = 720$，$10! = 3\,628\,800$。階乘長得\textbf{極快}，比任何 $x^n$ 都快，
+這正是下面的級數會收斂（加到後來每一項都幾乎是 0）的原因。
+\end{mathnote}
+
+\begin{definition}[泰勒級數（在 $x = 0$ 展開）]
+一個可以無限次微分的平滑函數 $f(x)$，在 $x = 0$ 附近可以寫成
+\begin{equation}\label{eq:c2-taylor}
+  f(x) = f(0) + f'(0)\,x + \frac{f''(0)}{2!}\,x^2 + \frac{f'''(0)}{3!}\,x^3 + \cdots
+       = \sum_{n=0}^{\infty} \frac{f^{(n)}(0)}{n!}\,x^n .
+\end{equation}
+\begin{symlist}
+f^{(n)}(0) & $f$ 的第 $n$ 階導數在 $x = 0$ 的值；$f^{(0)} = f$ 本身 \\
+n! & $n$ 的階乘 \\
+\sum_{n=0}^{\infty} & 求和符號：把 $n = 0, 1, 2, \ldots$ 一直到無限大的每一項加起來 \\
+\cdots & 「以此類推，後面還有無限多項」 \\
+\end{symlist}
+這稱為\kw{泰勒級數}{Taylor series}（在 $x = 0$ 展開時也叫麥克勞林級數）。只取前幾項，就得到一個好用的\textbf{近似}。
+\end{definition}
+
+\subsection{三個最重要的泰勒級數}
+
+\paragraph{(1) 指數函數 $\ee^x$。}$\ee^x$ 的導數還是 $\ee^x$，所以每一階導數在 0 的值都是 $\ee^0 = 1$：
+\begin{equation}\label{eq:c2-exp-series}
+  \ee^x = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \frac{x^4}{4!} + \cdots
+\end{equation}
+\begin{symlist}
+\ee & 自然對數的底，$\ee \approx 2.71828$ \\
+x & 任意實數（稍後我們會把虛數也放進來） \\
+\end{symlist}
+數值檢查（$x = 1$）：部分和依序為 $1,\ 2,\ 2.5,\ 2.6667,\ 2.7083,\ 2.7167,\ 2.7181,\ 2.71825, \ldots$，很快逼近 $\ee = 2.71828\ldots$。
+
+\paragraph{(2) 餘弦 $\cos x$。}導數依序為 $\cos \to -\sin \to -\cos \to \sin \to \cos$（四次一循環），在 0 的值依序為 $1, 0, -1, 0, 1, \ldots$。
+所以只有偶數次方的項留下來，而且正負交替：
+\begin{equation}\label{eq:c2-cos-series}
+  \cos x = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \frac{x^6}{6!} + \cdots
+\end{equation}
+\begin{symlist}
+x & 角度，\textbf{必須以弧度}為單位（微分公式 $(\sin x)' = \cos x$ 只在弧度下成立） \\
+\end{symlist}
+
+\paragraph{(3) 正弦 $\sin x$。}導數在 0 的值依序為 $0, 1, 0, -1, 0, \ldots$，只有奇數次方留下：
+\begin{equation}\label{eq:c2-sin-series}
+  \sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \frac{x^7}{7!} + \cdots
+\end{equation}
+\begin{symlist}
+x & 角度（弧度） \\
+\end{symlist}
+數值檢查（$x = 1$）：$\cos 1 \approx 1 - 0.5 + 0.041667 - 0.001389 = 0.540278$，真實值 $0.540302$；
+$\sin 1 \approx 1 - 0.166667 + 0.008333 = 0.841667$，真實值 $0.841471$。只用三、四項就準到小數第三位。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth, height=7cm,
+  xlabel={$x$（弧度）}, ylabel={$y$},
+  xmin=-6.3, xmax=6.3, ymin=-2.2, ymax=2.2,
+  axis lines=left, samples=200, domain=-6.3:6.3,
+  xtick={-6,-4,-2,0,2,4,6}, ytick={-2,-1,0,1,2},
+  legend style={at={(0.5,-0.2)}, anchor=north, legend columns=5, font=\small, draw=none},
+  restrict y to domain=-3:3,
+]
+\addplot[black, ultra thick] {cos(deg(x))};
+\addlegendentry{$\cos x$}
+\addplot[qmblue, thick] {1 - x^2/2};
+\addlegendentry{2 階}
+\addplot[qmteal, thick] {1 - x^2/2 + x^4/24};
+\addlegendentry{4 階}
+\addplot[qmorange, thick] {1 - x^2/2 + x^4/24 - x^6/720};
+\addlegendentry{6 階}
+\addplot[qmpurple, thick] {1 - x^2/2 + x^4/24 - x^6/720 + x^8/40320};
+\addlegendentry{8 階}
+\end{axis}
+\end{tikzpicture}
+\caption{用泰勒多項式逼近 $\cos x$（黑色粗線）。只取到 $x^2$ 的拋物線（藍）只在 $x = 0$ 附近準確；
+每多加一項，貼合的範圍就向外擴大一些。取無限多項時，在所有 $x$ 都完全相等。}
+\label{fig:c2-taylor-cos}
+\end{figure}
+
+\paragraph{實際用途。}
+\begin{itemize}
+  \item \textbf{小角度近似}：$x$ 很小時只留第一項，$\sin x \approx x$、$\cos x \approx 1 - \frac{x^2}{2}$。例如 $x = 0.1$ 弧度（約 $5.7^\circ$），
+        $\sin 0.1 = 0.09983$，與 $0.1$ 只差 0.2\%。單擺週期公式 $T = 2\pi\sqrt{\frac{L}{g}}$ 就是用這個近似推出來的。
+  \item \textbf{任何位能的極小值附近都像拋物線}：把位能 $V(x)$ 在極小值附近做泰勒展開，最重要的一項是 $x^2$ 項——
+        這就是第 8 章要說明的「為什麼諧振子無所不在」。
+  \item \textbf{計算機與電腦}內部計算 $\sin$、$\ee^x$ 的方法，本質上就是泰勒級數（加上一些加速技巧）。
+\end{itemize}
+
+\subsection{歐拉公式}
+
+指數函數的級數~\eqref{eq:c2-exp-series} 只用到加法、乘法和除以整數——這些運算對複數也完全有定義。
+所以我們可以\textbf{大膽地}把 $x$ 換成純虛數 $\ii\theta$（$\theta$ 是實數），用這個級數來\textbf{定義}「$\ee$ 的虛數次方」是什麼：
+\[
+  \ee^{\ii\theta} = 1 + (\ii\theta) + \frac{(\ii\theta)^2}{2!} + \frac{(\ii\theta)^3}{3!} + \frac{(\ii\theta)^4}{4!} + \frac{(\ii\theta)^5}{5!} + \cdots
+\]
+\begin{symlist}
+\theta & 一個實數（角度，弧度） \\
+\ii\theta & 純虛數，代替式~\eqref{eq:c2-exp-series} 中的 $x$ \\
+\end{symlist}
+用 $\ii$ 的次方四次一循環（$\ii^2 = -1$、$\ii^3 = -\ii$、$\ii^4 = 1$、$\ii^5 = \ii$……）一項一項化簡：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+項 & 化簡後 & 屬於實部 & 屬於虛部 \\
+\midrule
+$1$ & $1$ & $1$ & \\
+$\ii\theta$ & $\ii\theta$ & & $\theta$ \\
+$\dfrac{(\ii\theta)^2}{2!}$ & $-\dfrac{\theta^2}{2!}$ & $-\dfrac{\theta^2}{2!}$ & \\
+$\dfrac{(\ii\theta)^3}{3!}$ & $-\ii\dfrac{\theta^3}{3!}$ & & $-\dfrac{\theta^3}{3!}$ \\
+$\dfrac{(\ii\theta)^4}{4!}$ & $+\dfrac{\theta^4}{4!}$ & $+\dfrac{\theta^4}{4!}$ & \\
+$\dfrac{(\ii\theta)^5}{5!}$ & $+\ii\dfrac{\theta^5}{5!}$ & & $+\dfrac{\theta^5}{5!}$ \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+\midrule
+\textbf{合計} & & $1 - \dfrac{\theta^2}{2!} + \dfrac{\theta^4}{4!} - \cdots$ & $\theta - \dfrac{\theta^3}{3!} + \dfrac{\theta^5}{5!} - \cdots$ \\
+ & & $= \cos\theta$（式~\eqref{eq:c2-cos-series}） & $= \sin\theta$（式~\eqref{eq:c2-sin-series}） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+偶數次項全部變成實數，而且正負交替——這正是 $\cos\theta$ 的級數；奇數次項全部帶著 $\ii$，正負交替——這正是 $\sin\theta$ 的級數。於是：
+
+\begin{keyidea}[歐拉公式]
+\begin{equation}\label{eq:c2-euler}
+  \ee^{\ii\theta} = \cos\theta + \ii\sin\theta .
+\end{equation}
+\begin{symlist}
+\ee^{\ii\theta} & 「$\ee$ 的 $\ii\theta$ 次方」，由指數級數定義，是一個複數 \\
+\theta & 實數，角度（弧度） \\
+\cos\theta & $\ee^{\ii\theta}$ 的實部 \\
+\sin\theta & $\ee^{\ii\theta}$ 的虛部 \\
+\end{symlist}
+這條由\kw{歐拉}{Leonhard Euler}在 18 世紀發表的公式稱為\kw{歐拉公式}{Euler's formula}。
+它把三個看似無關的東西——指數函數、三角函數、虛數——連在一起。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=2.1]
+  \draw[->, thick] (-1.5,0) -- (1.8,0) node[right, font=\small] {$\cTwoRe$};
+  \draw[->, thick] (0,-0.5) -- (0,2.55) node[above, font=\small] {$\cTwoIm$};
+  \draw[dashed, gray] (0,0) circle (1);
+  \foreach \x in {-1,1} \draw (\x,0.03) -- (\x,-0.03) node[below, font=\scriptsize] {$\x$};
+  \draw[very thick, ->, qmblue] (0,0) -- (1,0);
+  \draw[very thick, ->, qmteal] (1,0) -- (1,2);
+  \draw[very thick, ->, qmorange] (1,2) -- (-1,2);
+  \draw[very thick, ->, qmpurple] (-1,2) -- (-1,0.6667);
+  \draw[very thick, ->, qmred] (-1,0.6667) -- (-0.3333,0.6667);
+  \draw[thick, ->, qmblue] (-0.3333,0.6667) -- (-0.3333,0.9333);
+  \draw[thick, ->, qmteal] (-0.3333,0.9333) -- (-0.4222,0.9333);
+  \draw[thick, ->, qmorange] (-0.4222,0.9333) -- (-0.4222,0.9079);
+  \fill[black] ({cos(deg(2))},{sin(deg(2))}) circle (0.7pt);
+  \draw[dotted, thick] (0,0) -- ({cos(deg(2))},{sin(deg(2))});
+  \node[font=\scriptsize, qmblue, anchor=south] at (0.5,0.02) {$1$};
+  \node[font=\scriptsize, qmteal, anchor=west] at (1.03,1.0) {$+\ii\theta = 2\ii$};
+  \node[font=\scriptsize, qmorange, anchor=south] at (-0.5,2.03) {$+\frac{(\ii\theta)^2}{2!} = -2$};
+  \node[font=\scriptsize, qmpurple, anchor=east] at (-1.03,1.35) {$+\frac{(\ii\theta)^3}{3!} = -1.33\ii$};
+  \node[font=\scriptsize, qmred, anchor=south] at (-0.8,0.69) {$+0.67$};
+  \node[font=\scriptsize, anchor=east, align=right] (end) at (-1.3,0.3) {終點 $\approx -0.416 + 0.909\ii$\\$= \cos 2 + \ii\sin 2$};
+  \draw[thin, gray] (end.east) -- (-0.43,0.9);
+\end{tikzpicture}
+\caption{用級數一項一項加出 $\ee^{2\ii}$（$\theta = 2$）。每一項都是前一項轉 $90^\circ$ 並乘上 $\frac{\theta}{n}$ 的箭頭，
+所以路徑是一條不斷左轉、越來越短的折線，最後停在單位圓（虛線）上角度為 2 弧度（約 $114.6^\circ$）的點。}
+\label{fig:c2-euler-spiral}
+\end{figure}
+
+\paragraph{數值檢查。}取 $\theta = 2$，一項一項累加（圖~\ref{fig:c2-euler-spiral}）：
+部分和依序為 $1$、$1 + 2\ii$、$-1 + 2\ii$、$-1 + 0.667\ii$、$-0.333 + 0.667\ii$、$-0.333 + 0.933\ii$、$-0.422 + 0.933\ii$、$-0.422 + 0.908\ii$、$-0.416 + 0.908\ii$……
+而 $\cos 2 = -0.4161$、$\sin 2 = 0.9093$。吻合。
+
+\subsection{單位圓上的箭頭}
+
+$\ee^{\ii\theta}$ 的實部是 $\cos\theta$、虛部是 $\sin\theta$，所以它的模是
+\[
+  |\ee^{\ii\theta}| = \sqrt{\cos^2\theta + \sin^2\theta} = 1 ,
+\]
+\begin{symlist}
+|\ee^{\ii\theta}| & $\ee^{\ii\theta}$ 的模（箭頭長度） \\
+\cos^2\theta + \sin^2\theta = 1 & 畢氏定理的三角形式 \\
+\end{symlist}
+輻角正好是 $\theta$。也就是說：\textbf{$\ee^{\ii\theta}$ 是一支長度為 1、指向角度 $\theta$ 的箭頭}，它的端點落在半徑為 1 的\kw{單位圓}{unit circle}上。
+$\theta$ 從 0 增加到 $2\pi$，箭頭逆時針轉一整圈（圖~\ref{fig:c2-unit-circle}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \begin{scope}
+    \draw[->, thick] (-2.4,0) -- (2.6,0) node[right, font=\small] {$\cTwoRe$};
+    \draw[->, thick] (0,-2.4) -- (0,2.6) node[above, font=\small] {$\cTwoIm$};
+    \draw[gray] (0,0) circle (2);
+    \foreach \a in {0,90,180,270} \fill[qmgray] (\a:2) circle (1.6pt);
+    \node[font=\scriptsize, anchor=north west] at (2.02,-0.02) {$\ee^{\ii 0} = 1$};
+    \node[font=\scriptsize, anchor=south west] at (0.05,2.02) {$\ee^{\ii\frac{\pi}{2}} = \ii$};
+    \node[font=\scriptsize, anchor=south east] at (-2.02,0.02) {$\ee^{\ii\pi} = -1$};
+    \node[font=\scriptsize, anchor=north west] at (0.05,-2.02) {$\ee^{\ii\frac{3\pi}{2}} = -\ii$};
+    \draw[very thick, ->, qmblue] (0,0) -- (50:2);
+    \node[qmblue, font=\small, anchor=south west] at (50:2.02) {$\ee^{\ii\theta}$};
+    \draw[dashed, qmteal] ({2*cos(50)},0) -- (50:2);
+    \draw[very thick, qmteal] (0,0) -- ({2*cos(50)},0);
+    \draw[very thick, qmorange] ({2*cos(50)},0) -- (50:2);
+    \node[qmteal, font=\scriptsize, anchor=north] at ({cos(50)},-0.02) {$\cos\theta$};
+    \node[qmorange, font=\scriptsize, anchor=west] at ({2*cos(50)+0.03},0.75) {$\sin\theta$};
+    \draw[->, qmred] (0.5,0) arc (0:50:0.5);
+    \node[qmred, font=\scriptsize] at (25:0.75) {$\theta$};
+    \draw[->, qmred, thick] (125:2.3) arc (125:165:2.3);
+    \node[qmred, font=\scriptsize, anchor=south east, align=right] at (140:2.4) {$\theta$ 增加\\$\Rightarrow$ 逆時針轉};
+  \end{scope}
+  \begin{scope}[xshift=7.8cm]
+    \begin{axis}[
+      width=7.2cm, height=5.2cm, at={(-1.2cm,-2.4cm)},
+      xlabel={$\theta$}, xmin=0, xmax=6.5, ymin=-1.2, ymax=1.2,
+      axis lines=left, samples=120, domain=0:6.2832,
+      xtick={1.5708,3.1416,4.7124,6.2832}, xticklabels={$\frac{\pi}{2}$,$\pi$,$\frac{3\pi}{2}$,$2\pi$},
+      ytick={-1,1},
+      legend style={at={(0.5,1.02)}, anchor=south, legend columns=2, font=\scriptsize, draw=none},
+    ]
+      \addplot[qmteal, very thick] {cos(deg(x))};
+      \addlegendentry{實部 $\cos\theta$}
+      \addplot[qmorange, very thick] {sin(deg(x))};
+      \addlegendentry{虛部 $\sin\theta$}
+    \end{axis}
+  \end{scope}
+\end{tikzpicture}
+\caption{左：$\ee^{\ii\theta}$ 是單位圓上的一支箭頭，實部是它在實軸上的影子 $\cos\theta$，虛部是它的高度 $\sin\theta$。
+右：箭頭轉動時，實部與虛部分別畫出餘弦與正弦曲線。\textbf{旋轉的箭頭＝兩條相差 $\frac{\pi}{2}$ 的波。}}
+\label{fig:c2-unit-circle}
+\end{figure}
+
+有了歐拉公式，上一節的極座標形式可以寫得非常簡潔：
+\begin{equation}\label{eq:c2-polar-exp}
+  z = r(\cos\theta + \ii\sin\theta) = r\ee^{\ii\theta} .
+\end{equation}
+\begin{symlist}
+r & 模（長度） \\
+\ee^{\ii\theta} & 長度為 1、方向為 $\theta$ 的單位箭頭 \\
+\end{symlist}
+例：$1 + \ii = \sqrt{2}\,\ee^{\ii\frac{\pi}{4}}$；$-1 + \sqrt{3}\,\ii = 2\ee^{\ii\frac{2\pi}{3}}$；$\ii = \ee^{\ii\frac{\pi}{2}}$；$-3 = 3\ee^{\ii\pi}$。
+反過來，$2\ee^{\ii\frac{\pi}{3}} = 2\left(\frac{1}{2} + \ii\frac{\sqrt{3}}{2}\right) = 1 + \sqrt{3}\,\ii$。
+
+\subsection{乘法＝旋轉＋伸縮（用指數一眼看穿）}
+
+因為指數的規則 $\ee^{a}\ee^{b} = \ee^{a+b}$ 對複數也成立（這可以用級數證明，這裡直接使用），
+\begin{equation}\label{eq:c2-exp-mult}
+  \bigl(r_1\ee^{\ii\theta_1}\bigr)\bigl(r_2\ee^{\ii\theta_2}\bigr) = r_1r_2\,\ee^{\ii(\theta_1 + \theta_2)} .
+\end{equation}
+\begin{symlist}
+r_1,\ r_2 & 兩數的模：乘起來 \\
+\theta_1,\ \theta_2 & 兩數的輻角：出現在指數裡，所以相加 \\
+\end{symlist}
+上一節花了半頁、用和角公式才證明的「長度相乘、角度相加」，現在一行就看出來了。
+而且可以\textbf{反過來}推出和角公式：比較 $\ee^{\ii(\alpha+\beta)} = \ee^{\ii\alpha}\ee^{\ii\beta}$ 的兩邊，
+\[
+\begin{aligned}
+  \cos(\alpha+\beta) + \ii\sin(\alpha+\beta) &= (\cos\alpha + \ii\sin\alpha)(\cos\beta + \ii\sin\beta) \\
+  &= (\cos\alpha\cos\beta - \sin\alpha\sin\beta) + \ii(\sin\alpha\cos\beta + \cos\alpha\sin\beta) .
+\end{aligned}
+\]
+\begin{symlist}
+\alpha,\ \beta & 任意兩個角 \\
+\end{symlist}
+實部對實部、虛部對虛部（\S\ref{sec:c2-algebra}「兩個複數相等」），立刻得到式~\eqref{eq:c2-angle-sum} 的兩條和角公式。\textbf{再也不用背了。}
+
+其他有用的性質（都可以由歐拉公式直接驗證）：
+\begin{equation}\label{eq:c2-exp-props}
+  \bigl(\ee^{\ii\theta}\bigr)^* = \ee^{-\ii\theta}, \qquad \frac{1}{\ee^{\ii\theta}} = \ee^{-\ii\theta}, \qquad
+  \bigl|r\ee^{\ii\theta}\bigr|^2 = r\ee^{\ii\theta} \cdot r\ee^{-\ii\theta} = r^2 .
+\end{equation}
+\begin{symlist}
+\ee^{-\ii\theta} & $= \cos\theta - \ii\sin\theta$，箭頭轉 $-\theta$（順時針） \\
+r & 模，實數 \\
+\end{symlist}
+把 $\ee^{\ii\theta}$ 與 $\ee^{-\ii\theta}$ 相加或相減，還可以把 $\cos$、$\sin$ 寫成指數：
+\begin{equation}\label{eq:c2-cos-sin-exp}
+  \cos\theta = \frac{\ee^{\ii\theta} + \ee^{-\ii\theta}}{2}, \qquad \sin\theta = \frac{\ee^{\ii\theta} - \ee^{-\ii\theta}}{2\ii} .
+\end{equation}
+\begin{symlist}
+\cos\theta,\ \sin\theta & 兩支反向旋轉的箭頭的平均：虛部抵消剩 $\cos$；實部抵消剩 $\sin$ \\
+\end{symlist}
+這兩條在後面的章節會一再用到：一個「駐波」$\sin kx$ 其實是兩個相反方向前進的波的疊加。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.05]
+  \draw[->, thick] (-2.3,0) -- (3.2,0) node[right, font=\small] {$\cTwoRe$};
+  \draw[->, thick] (0,-2.3) -- (0,1.7) node[above, font=\small] {$\cTwoIm$};
+  \draw[gray, dashed] (0,0) circle (1);
+  \draw[qmblue, thick, smooth] plot coordinates {(1.0,0.0) (0.935,0.54) (0.583,1.01) (0.0,1.26) (-0.68,1.178) (-1.272,0.735) (-1.587,0.0) (-1.484,-0.857) (-0.925,-1.603) (0.0,-1.999) (1.079,-1.87) (2.019,-1.166) (2.518,0.0)};
+  \foreach \x/\y/\n in {1.0/0.0/0, 0.935/0.54/1, 0.583/1.01/2, 0.0/1.26/3, -0.68/1.178/4, -1.272/0.735/5, -1.587/0.0/6, -1.484/-0.857/7, -0.925/-1.603/8, 0.0/-1.999/9, 1.079/-1.87/10, 2.019/-1.166/11, 2.518/0.0/12} {
+    \fill[qmorange] (\x,\y) circle (1.6pt);
+  }
+  \node[font=\scriptsize, anchor=north west] at (1.02,-0.02) {$z_0 = 1$};
+  \node[font=\scriptsize, anchor=west] at (0.97,0.56) {$z_1$};
+  \node[font=\scriptsize, anchor=south west] at (0.6,1.02) {$z_2$};
+  \node[font=\scriptsize, anchor=south east] at (-1.6,0.02) {$z_6$};
+  \node[font=\scriptsize, anchor=north west] at (0.05,-2.02) {$z_9$};
+  \node[font=\scriptsize, anchor=north west] at (2.55,-0.05) {$z_{12}$};
+  \node[font=\small, align=left, anchor=west] at (3.6,0.9) {每一步都乘上 $w = 1.08\,\ee^{\ii\frac{\pi}{6}}$：\\
+    \textbullet\ 逆時針轉 $\frac{\pi}{6} = 30^\circ$；\\
+    \textbullet\ 長度變成 1.08 倍。\\[3pt]
+    $z_n = w^n = 1.08^n\,\ee^{\ii\frac{n\pi}{6}}$\\
+    12 步後轉一圈，長度 $1.08^{12} \approx 2.52$。\\[3pt]
+    若 $|w| = 1$，點會永遠停在單位圓上\\（純旋轉，長度不變）。};
+\end{tikzpicture}
+\caption{反覆乘上同一個複數 $w$，點沿著一條螺線前進：轉角由 $w$ 的輻角決定，每步放大的倍數由 $|w|$ 決定。
+量子力學中，定態隨時間演化時乘上的因子長度剛好是 1，所以是\textbf{純旋轉}（第 4 章）。}
+\label{fig:c2-spiral}
+\end{figure}
+
+\subsection{最美的公式：$\ee^{\ii\pi} + 1 = 0$}
+
+在歐拉公式中令 $\theta = \pi$：$\ee^{\ii\pi} = \cos\pi + \ii\sin\pi = -1 + 0\ii = -1$，也就是
+\begin{equation}\label{eq:c2-euler-identity}
+  \ee^{\ii\pi} + 1 = 0 .
+\end{equation}
+\begin{symlist}
+\ee & 自然對數的底（微積分） \\
+\ii & 虛數單位（代數） \\
+\pi & 圓周率（幾何） \\
+1,\ 0 & 乘法與加法的單位元素（算術） \\
+\end{symlist}
+這條\kw{歐拉恆等式}{Euler's identity}用一個等號把數學中最基本的五個常數連在一起，常被票選為「最美的數學公式」。
+它的幾何意思其實很樸素：\textbf{單位箭頭轉 $\pi$ 弧度（半圈），指向 $-1$。}同理，$\ee^{\ii\frac{\pi}{2}} = \ii$（轉四分之一圈）、$\ee^{2\pi\ii} = 1$（轉一整圈）。
+
+\begin{example}[用指數形式計算]
+計算：(a) $(1 + \ii)^{20}$；(b) $\ee^{\ii\frac{\pi}{4}} \cdot \ee^{\ii\frac{\pi}{4}}$；(c) $\bigl|3\ee^{\ii 0.7}\bigr|^2$；(d) 驗證 $\ii^{\ii}$ 是實數（趣味題）。
+\begin{solution}
+\textbf{(a)}$1 + \ii = \sqrt{2}\,\ee^{\ii\frac{\pi}{4}}$，所以 $(1 + \ii)^{20} = (\sqrt{2})^{20}\ee^{\ii\frac{20\pi}{4}} = 2^{10}\ee^{5\pi\ii} = 1024 \cdot (-1) = -1024$。
+（$5\pi$ 是兩圈半，指向 $-1$。）\par
+\textbf{(b)}$\ee^{\ii(\frac{\pi}{4} + \frac{\pi}{4})} = \ee^{\ii\frac{\pi}{2}} = \ii$。兩次轉 $45^\circ$ 等於轉 $90^\circ$。
+直角座標檢查：$\left(\frac{\sqrt{2}}{2} + \ii\frac{\sqrt{2}}{2}\right)^2 = \frac{1}{2} + \ii - \frac{1}{2} = \ii$。 $\checkmark$\par
+\textbf{(c)}$\bigl|3\ee^{\ii 0.7}\bigr|^2 = 3^2 \cdot |\ee^{\ii 0.7}|^2 = 9$。相位 0.7 對絕對值平方沒有任何影響。\par
+\textbf{(d)}$\ii = \ee^{\ii\frac{\pi}{2}}$，所以 $\ii^{\ii} = \left(\ee^{\ii\frac{\pi}{2}}\right)^{\ii} = \ee^{\ii \cdot \ii\frac{\pi}{2}} = \ee^{-\frac{\pi}{2}} \approx 0.2079$，是實數！
+（嚴格說，因為輻角可以加 $2\pi$ 的整數倍，$\ii^{\ii}$ 有無限多個值，這裡取的是最常用的一個。）
+\end{solution}
+\end{example}
+
+\conceptcard{歐拉公式}{Euler's formula}
+{$\ee^{\ii\theta} = \cos\theta + \ii\sin\theta$：「$\ee$ 的虛數次方」是單位圓上角度為 $\theta$ 的點。
+ 任何複數都能寫成 $r\ee^{\ii\theta}$，乘法就是模相乘、指數（角度）相加。}
+{$\ee^{\ii\frac{\pi}{3}} = 0.5 + 0.866\ii$；$\ee^{\ii\pi} = -1$；$\ee^{2\ii} \approx -0.416 + 0.909\ii$；$\ee^{\ii\theta}\ee^{-\ii\theta} = 1$。}
+{\textbf{電機}：交流電壓 $V_0\cos\omega t$ 寫成 $\cTwoRe(V_0\ee^{\ii\omega t})$，微分方程變成代數；
+ \textbf{訊號處理}：傅立葉轉換的核心就是 $\ee^{-\ii\omega t}$，手機、Wi-Fi 的 OFDM 調變、音樂 MP3 壓縮都靠它；
+ \textbf{量子力學}：平面波 $\ee^{\ii(kx - \omega t)}$、定態的時間因子 $\ee^{-\ii\frac{Et}{\hbar}}$，全都是歐拉公式。}
+{遊樂園的摩天輪：車廂在圓上轉（$\ee^{\ii\theta}$），你從正前方看，只看得到它上上下下（$\sin\theta$）；
+ 從正上方看，只看得到它前前後後（$\cos\theta$）。歐拉公式說：圓周運動＝兩個互相垂直、相差四分之一週期的振動。}
+
+\begin{physmeaning}[物理意義：為什麼歐拉公式是量子力學的「母語」？]
+\textbf{1. 它把「振動」變成「旋轉」，把「旋轉」變成「乘法」。}
+凡是週期性的現象（波、振動、交流電），都可以用一支勻速旋轉的箭頭 $\ee^{\ii\omega t}$ 描述。
+旋轉很好處理：轉多少就乘多少，不必和三角恆等式搏鬥。
+
+\textbf{2. 量子態的時間演化就是旋轉。}第 4 章會看到：能量為 $E$ 的定態，波函數隨時間乘上 $\ee^{-\ii\frac{Et}{\hbar}}$。
+這個因子的長度是 1，所以機率 $|\psi|^2$ 完全不隨時間改變（這就是「定態」的意思），只有相位在轉。
+能量越大，轉得越快——能量就是相位旋轉的「轉速」。
+
+\textbf{3. 反例：如果只用實數會怎樣？}用 $\cos\frac{Et}{\hbar}$ 代替 $\ee^{-\ii\frac{Et}{\hbar}}$，
+機率會變成 $\cos^2\frac{Et}{\hbar}$，在某些時刻變成 0——粒子會週期性地「消失」，這與實驗不符。
+旋轉的箭頭長度固定，振動的實數卻會經過 0；這正是 \S\ref{sec:c2-motivation} 的論證換了一個場景重演。
+\end{physmeaning}
+
+\begin{simplebox}[白話版：歐拉公式在說什麼？]
+\begin{itemize}
+  \item $\ee^{\ii\theta}$ 就是「朝 $\theta$ 方向、長度為 1 的箭頭」。
+  \item 乘上 $\ee^{\ii\theta}$ ＝ 把箭頭轉 $\theta$ 角。乘上 $r\ee^{\ii\theta}$ ＝ 轉 $\theta$ 角並拉長 $r$ 倍。
+  \item 箭頭勻速旋轉時，影子在實軸上畫出 $\cos$ 波、在虛軸上畫出 $\sin$ 波。
+\end{itemize}
+一句話：\textbf{指數的虛數次方＝旋轉}。這就是為什麼描述波和量子態時，到處都是 $\ee^{\ii(\cdots)}$。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{用複數描述波}
+\label{sec:c2-waves}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節：勻速旋轉的箭頭 $\ee^{\ii\theta}$，它的影子畫出餘弦波與正弦波。\\
+本節：反過來，一道在空間中前進的波，能不能寫成「旋轉的箭頭」？我們先把第 1 章 \S1.1 描述波的語言（波長、頻率、振幅）
+升級成更好用的\textbf{波數} $k$、\textbf{角頻率} $\omega$ 與\textbf{相位}，然後寫出複數波 $A\ee^{\ii(kx - \omega t)}$，
+並說明它為什麼讓計算變簡單。這正是第 3、4 章描述自由粒子的語言。
+\end{bridge}
+
+\subsection{一道正弦波：$A\cos(kx - \omega t)$}
+
+想像一條很長的繩子，一端被手規律地上下抖動，產生一道往右傳的波。繩子上位置 $x$ 的點、在時刻 $t$ 的高度記作 $y(x, t)$。
+「$y(x, t)$」表示高度\textbf{同時}依賴兩個變數：在哪裡（$x$）和什麼時候（$t$）。
+一道最簡單的正弦波可以寫成
+\begin{equation}\label{eq:c2-wave-real}
+  y(x, t) = A\cos(kx - \omega t) .
+\end{equation}
+\begin{symlist}
+y(x,t) & 位置 $x$、時刻 $t$ 時繩子偏離平衡位置的高度，單位 m \\
+A & \kw{振幅}{amplitude}：最大偏離量，單位 m（第 1 章 \S1.1 已介紹） \\
+x & 沿繩子的位置，單位 m \\
+t & 時間，單位 s \\
+k & \kw{波數}{wave number}，單位 \si{rad.m^{-1}}（下面解釋） \\
+\omega & \kw{角頻率}{angular frequency}，希臘字母 omega，單位 \si{rad.s^{-1}}（下面解釋） \\
+kx - \omega t & 餘弦函數裡面的整個角度，稱為這個波的\kw{相位}{phase}，單位 rad \\
+\end{symlist}
+下面一個一個看 $k$ 和 $\omega$ 是什麼。
+
+\paragraph{波數 $k$：空間上多快轉一圈。}把時間凍結在 $t = 0$（像拍一張照片），波形是 $y = A\cos(kx)$。
+餘弦函數每當角度增加 $2\pi$ 就重複一次。所以當 $x$ 增加一個波長 $\lambda$，角度 $kx$ 必須剛好增加 $2\pi$：$k\lambda = 2\pi$，即
+\begin{equation}\label{eq:c2-k}
+  k = \frac{2\pi}{\lambda} .
+\end{equation}
+\begin{symlist}
+k & 波數：每前進 1 公尺，相位轉過多少弧度 \\
+\lambda & 波長，相鄰兩個波峰的距離，單位 m \\
+2\pi & 一整圈的弧度 \\
+\end{symlist}
+波長越短，$k$ 越大（在同樣的距離內擠了更多個波）。$k$ 可以理解為「每 $2\pi$ 公尺裡有幾個波長」，是「空間的頻率」。
+
+\paragraph{角頻率 $\omega$：時間上多快轉一圈。}反過來，站在固定的位置（例如 $x = 0$）看繩子上下擺動：$y = A\cos(-\omega t) = A\cos(\omega t)$。
+經過一個\kw{週期}{period} $T$（完整上下一次所需的時間），角度 $\omega t$ 必須剛好增加 $2\pi$：$\omega T = 2\pi$。
+又因為頻率 $f = \frac{1}{T}$（每秒幾次；第 1 章記作 $\nu$），所以
+\begin{equation}\label{eq:c2-omega}
+  \omega = \frac{2\pi}{T} = 2\pi f .
+\end{equation}
+\begin{symlist}
+\omega & 角頻率：每 1 秒相位轉過多少弧度 \\
+T & 週期，單位 s \\
+f & 頻率（第 1 章寫作 $\nu$），單位 Hz $= \si{s^{-1}}$ \\
+\end{symlist}
+「頻率」數的是每秒幾\textbf{圈}，「角頻率」數的是每秒幾\textbf{弧度}；一圈 $= 2\pi$ 弧度，所以兩者差一個 $2\pi$。
+物理學家偏愛 $k$ 和 $\omega$，因為它們直接出現在 $\cos$ 或 $\ee^{\ii(\cdots)}$ 裡面，公式裡就不會到處都是 $2\pi$。
+
+\begin{keyidea}[小心一個常見的誤解：$\omega$ 和 $f$ 不是同一個東西]
+家用電「60 赫茲」指的是 $f = \SI{60}{Hz}$，對應的角頻率是 $\omega = 2\pi \times 60 \approx \SI{377}{rad.s^{-1}}$。
+把 $f$ 直接代入需要 $\omega$ 的公式，答案會錯 $2\pi \approx 6.28$ 倍。同理，$k$ 不是 $\frac{1}{\lambda}$，而是 $\frac{2\pi}{\lambda}$。
+\end{keyidea}
+
+\paragraph{波往哪裡走、走多快？}看一個波峰：$\cos$ 的最大值出現在角度為 0 的地方，也就是 $kx - \omega t = 0$，即 $x = \frac{\omega}{k}t$。
+這個波峰的位置隨時間\textbf{增加}，所以波往 $+x$ 方向（右）前進，速度為
+\begin{equation}\label{eq:c2-phase-velocity}
+  v = \frac{\omega}{k} = \frac{2\pi f}{\frac{2\pi}{\lambda}} = \lambda f .
+\end{equation}
+\begin{symlist}
+v & 波速（波峰前進的速度，稱為\kw{相速度}{phase velocity}），單位 \si{m.s^{-1}} \\
+\end{symlist}
+這正是第 1 章的 $v = \lambda\nu$，只是換了一套符號。若寫成 $\cos(kx + \omega t)$，波峰在 $x = -\frac{\omega}{k}t$，波就往左走。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=5.8cm,
+  xlabel={位置 $x$（以波長 $\lambda$ 為單位）}, ylabel={$y$},
+  xmin=0, xmax=2.2, ymin=-1.35, ymax=1.75,
+  axis lines=left, samples=200, domain=0:2.2,
+  xtick={0,0.5,1,1.5,2}, ytick={-1,0,1}, yticklabels={$-A$,$0$,$A$},
+  legend style={at={(0.5,1.02)}, anchor=south, legend columns=3, font=\small, draw=none},
+  clip=false,
+]
+\addplot[qmblue, very thick] {cos(deg(2*pi*x))};
+\addlegendentry{$t = 0$}
+\addplot[qmteal, very thick, dashed] {cos(deg(2*pi*x - pi/2))};
+\addlegendentry{$t = \frac{T}{4}$}
+\addplot[qmorange, very thick, dotted] {cos(deg(2*pi*x - pi))};
+\addlegendentry{$t = \frac{T}{2}$}
+\fill[qmblue] (axis cs:1,1) circle (2pt);
+\fill[qmteal] (axis cs:1.25,1) circle (2pt);
+\fill[qmorange] (axis cs:1.5,1) circle (2pt);
+\draw[->, thick, qmred] (axis cs:1.0,1.25) -- (axis cs:1.5,1.25);
+\node[font=\small, qmred, anchor=south] at (axis cs:1.25,1.27) {波峰往右移};
+\draw[<->, thick] (axis cs:0,-1.2) -- (axis cs:1,-1.2) node[midway, fill=white, font=\small] {$\lambda = \frac{2\pi}{k}$};
+\end{axis}
+\end{tikzpicture}
+\caption{$y = A\cos(kx - \omega t)$ 在三個時刻的「照片」。每經過四分之一週期，整個波形往右移動四分之一個波長；
+同一個波峰（圓點）的位置以速度 $v = \frac{\omega}{k}$ 向右前進。}
+\label{fig:c2-wave-snapshots}
+\end{figure}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+波 & 波長 $\lambda$ & 波數 $k = \frac{2\pi}{\lambda}$ & 頻率 $f$ & 角頻率 $\omega = 2\pi f$ \\
+\midrule
+鋼琴中央 A 音（空氣中） & \SI{0.78}{m} & \SI{8.06}{rad.m^{-1}} & \SI{440}{Hz} & \SI{2.76e3}{rad.s^{-1}} \\
+FM 廣播 & \SI{3.0}{m} & \SI{2.1}{rad.m^{-1}} & \SI{100}{MHz} & \SI{6.3e8}{rad.s^{-1}} \\
+紅光 & \SI{650}{nm} & \SI{9.67e6}{rad.m^{-1}} & \SI{4.61e14}{Hz} & \SI{2.90e15}{rad.s^{-1}} \\
+電子顯微鏡中的電子（物質波） & \SI{0.10}{nm} & \SI{6.28e10}{rad.m^{-1}} & —— & —— \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{相位：波「走到哪一步」}
+
+餘弦裡面的角度 $\phi = kx - \omega t$ 稱為\textbf{相位}。它告訴我們：在這個位置、這個時刻，波正處於一個循環的「哪個階段」。
+\begin{itemize}
+  \item $\phi = 0, 2\pi, 4\pi, \ldots$：波峰；
+  \item $\phi = \pi, 3\pi, \ldots$：波谷；
+  \item $\phi = \frac{\pi}{2}, \frac{3\pi}{2}, \ldots$：正在經過平衡位置。
+\end{itemize}
+更一般的波可以有一個\kw{初相位}{initial phase} $\phi_0$：$y = A\cos(kx - \omega t + \phi_0)$。它把整個波形往左（$\phi_0 > 0$）或往右平移。
+兩道頻率相同的波，重要的是它們的\kw{相位差}{phase difference} $\Delta\phi$：
+相位差 0 表示「步調一致」（波峰對波峰），相位差 $\pi$ 表示「步調相反」（波峰對波谷）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=5.2cm,
+  xlabel={$kx$（弧度）}, ylabel={$y$},
+  xmin=0, xmax=12.8, ymin=-1.3, ymax=1.3,
+  axis lines=left, samples=200, domain=0:12.57,
+  xtick={0,3.1416,6.2832,9.4248,12.566}, xticklabels={$0$,$\pi$,$2\pi$,$3\pi$,$4\pi$},
+  ytick={-1,0,1}, yticklabels={$-A$,$0$,$A$},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\small, draw=none},
+]
+\addplot[qmblue, very thick] {cos(deg(x))};
+\addlegendentry{$\phi_0 = 0$}
+\addplot[qmteal, very thick, dashed] {cos(deg(x + pi/2))};
+\addlegendentry{$\phi_0 = \frac{\pi}{2}$（差四分之一圈）}
+\addplot[qmorange, very thick, dotted] {cos(deg(x + pi))};
+\addlegendentry{$\phi_0 = \pi$（步調完全相反）}
+\end{axis}
+\end{tikzpicture}
+\caption{同一道波（固定 $t = 0$）配上不同的初相位 $\phi_0$。相位差 $\pi$ 的兩道波（藍與橙）處處相反，相加會完全抵消。}
+\label{fig:c2-phase-shift}
+\end{figure}
+
+\conceptcard{相位}{phase}
+{波函數（或振動）中三角函數或 $\ee^{\ii(\cdots)}$ 裡面的那個角度，例如 $kx - \omega t + \phi_0$。
+ 它標示波在循環中「走到哪一步」；兩道波的\textbf{相位差}決定它們相遇時是加強還是抵消。}
+{兩個喇叭播放同一個 \SI{343}{Hz} 的音（波長 \SI{1}{m}）。你離兩喇叭的距離差 \SI{0.5}{m} 時，
+ 相位差 $= k \times 0.5 = \frac{2\pi}{1} \times 0.5 = \pi$，聲音互相抵消，幾乎聽不到。}
+{\textbf{降噪耳機}產生相位差 $\pi$ 的反向聲波；\textbf{相位陣列雷達}與 5G 天線調整每個小天線的相位，讓電波往特定方向集中；
+ \textbf{干涉儀}（LIGO）量測兩道雷射的相位差，偵測到比質子直徑小上千倍的長度變化。}
+{操場上跑步的人：「相位」就是他在跑道上跑到第幾圈的哪個位置。
+ 兩個人速度一樣，但一個比另一個領先半圈（相位差 $\pi$），他們就永遠在跑道的兩對面。}
+
+\subsection{複數波：$A\ee^{\ii(kx - \omega t)}$}
+
+現在把歐拉公式用在相位上。令 $\theta = kx - \omega t$：
+\begin{equation}\label{eq:c2-wave-complex}
+  \psi(x, t) = A\ee^{\ii(kx - \omega t)} = A\cos(kx - \omega t) + \ii A\sin(kx - \omega t) .
+\end{equation}
+\begin{symlist}
+\psi(x,t) & 複數波（這裡先當作數學工具；第 3 章它會變成波函數） \\
+A & 振幅，實數（也可以是複數，見下文） \\
+k,\ \omega & 波數與角頻率（同上） \\
+\cTwoRe\,\psi & $= A\cos(kx - \omega t)$，正是式~\eqref{eq:c2-wave-real} 的實數波 \\
+\end{symlist}
+\textbf{實部就是原來的實數波。}在古典物理中（繩子、聲波、交流電），真正的物理量是實部；我們用複數計算，最後取實部。
+
+\paragraph{圖像：一排旋轉的箭頭。}在每個位置 $x$，$\psi$ 是一支長度為 $A$ 的箭頭，角度是 $kx - \omega t$：
+\begin{itemize}
+  \item \textbf{固定時間、沿 $x$ 看}：往右每走 1 公尺，箭頭逆時針多轉 $k$ 弧度；走一個波長剛好轉一圈。
+  \item \textbf{固定位置、隨時間看}：角度是 $-\omega t + (\text{常數})$，箭頭以每秒 $\omega$ 弧度\textbf{順時針}旋轉。
+  \item 所有箭頭長度都是 $A$：$|\psi|^2 = A^2$，處處相同、時時相同。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \draw[->, thick] (-0.3,0) -- (13.4,0) node[right, font=\small] {$x$};
+  \foreach \i in {0,...,12} {
+    \pgfmathsetmacro{\ang}{30*\i}
+    \pgfmathsetmacro{\xx}{\i*1.0}
+    \draw[gray!50] (\xx,0) circle (0.42);
+    \draw[->, very thick, qmblue] (\xx,0) -- ++(\ang:0.42);
+  }
+  \draw[qmorange, very thick, domain=0:12, samples=150, smooth] plot (\x, {-1.6+0.42*cos(30*\x)});
+  \draw[gray, thin] (-0.3,-1.6) -- (12.4,-1.6);
+  \node[font=\small, qmorange, anchor=west] at (12.3,-1.6) {$\cTwoRe\,\psi$};
+  \foreach \i in {0,...,12} \draw[gray!60, dotted] (\i,-0.45) -- (\i,{-1.6+0.42*cos(30*\i)});
+  \draw[<->, thick] (0,0.75) -- (12,0.75) node[midway, fill=white, font=\small] {一個波長 $\lambda$：箭頭轉一整圈（$2\pi$）};
+  \node[font=\small, anchor=north, align=center] at (6,-2.25) {每個位置上的箭頭比左邊一個多轉 $30^\circ$；它們的\textbf{實部}（橙色）連起來就是餘弦波。\\
+    隨著時間經過，所有箭頭一起順時針轉，橙色的波形就往右移動。};
+\end{tikzpicture}
+\caption{複數平面波 $A\ee^{\ii(kx - \omega t)}$ 的圖像（$t = 0$）。每一點的「振幅箭頭」長度都相同，只有方向（相位）隨位置規律地轉動。}
+\label{fig:c2-phasor-wave}
+\end{figure}
+
+\paragraph{複數振幅吸收初相位。}若波有初相位 $\phi_0$，
+$A\ee^{\ii(kx - \omega t + \phi_0)} = \bigl(A\ee^{\ii\phi_0}\bigr)\ee^{\ii(kx - \omega t)}$。
+我們可以把 $\tilde{A} = A\ee^{\ii\phi_0}$ 看成一個\kw{複數振幅}{complex amplitude}：它的\textbf{模}是振幅大小，\textbf{輻角}是初相位。
+一個複數同時裝下兩個資訊——這就是複數的優點。
+
+\subsection{為什麼複數讓計算更簡單？}
+
+\paragraph{理由一：微分只是乘上一個常數。}先把 $t$ 當成固定的常數，只看 $\psi$ 隨 $x$ 的變化（這種「固定其他變數、只對一個變數微分」的做法稱為\textbf{偏微分}，第 4 章會正式介紹）。
+對實數波：
+\[
+  \frac{\dd}{\dd x}\cos(kx - \omega t) = -k\sin(kx - \omega t) .
+\]
+\begin{symlist}
+\frac{\dd}{\dd x} & 對 $x$ 微分（$t$ 視為常數），用連鎖律：外層 $\cos$ 的導數是 $-\sin$，內層 $kx - \omega t$ 對 $x$ 的導數是 $k$ \\
+\end{symlist}
+$\cos$ 變成了 $\sin$——函數的「種類」改變了，再微分一次又變回 $\cos$，很難追蹤。
+對複數波，用歐拉公式逐項微分：
+\[
+\begin{aligned}
+  \frac{\dd}{\dd x}\ee^{\ii(kx - \omega t)} &= \frac{\dd}{\dd x}\bigl[\cos(kx - \omega t) + \ii\sin(kx - \omega t)\bigr]
+    = -k\sin(kx - \omega t) + \ii k\cos(kx - \omega t) \\
+  &= \ii k\bigl[\cos(kx - \omega t) + \ii\sin(kx - \omega t)\bigr] = \ii k\,\ee^{\ii(kx - \omega t)} .
+\end{aligned}
+\]
+\begin{symlist}
+\ii k & 微分後多出來的常數因子 \\
+\text{第二行} & 把 $\ii k$ 提出來：$\ii k \cdot \ii\sin = -k\sin$，$\ii k \cdot \cos = \ii k\cos$，正好還原第一行 \\
+\end{symlist}
+
+\begin{keyidea}[複數波的微分規則]
+\begin{equation}\label{eq:c2-derivative}
+  \frac{\dd}{\dd x}\ee^{\ii(kx - \omega t)} = \ii k\,\ee^{\ii(kx - \omega t)}, \qquad
+  \frac{\dd}{\dd t}\ee^{\ii(kx - \omega t)} = -\ii\omega\,\ee^{\ii(kx - \omega t)} .
+\end{equation}
+\begin{symlist}
+\frac{\dd}{\dd t} & 對時間微分（$x$ 視為常數） \\
+\ii k,\ -\ii\omega & 分別是 $\ee^{\ii(kx - \omega t)}$ 指數中 $x$ 與 $t$ 的係數 \\
+\end{symlist}
+這和實數的 $\frac{\dd}{\dd x}\ee^{ax} = a\ee^{ax}$ 完全一樣：\textbf{微分＝乘上指數裡的係數}，函數本身不變。
+第 3 章會看到，量子力學的「動量」就是從 $\frac{\dd}{\dd x}$ 取出 $k$ 的這個動作而來（$p = \hbar k$）；第 4 章的「能量」則來自 $\frac{\dd}{\dd t}$ 取出 $\omega$（$E = \hbar\omega$）。
+\end{keyidea}
+
+\paragraph{理由二：相加同頻率的波＝箭頭相加。}兩道頻率相同、相位不同的振動 $A_1\cos(\omega t + \phi_1) + A_2\cos(\omega t + \phi_2)$，
+用三角恆等式硬算很麻煩。用複數：它等於
+\[
+  \cTwoRe\Bigl[\bigl(A_1\ee^{\ii\phi_1} + A_2\ee^{\ii\phi_2}\bigr)\ee^{\ii\omega t}\Bigr] .
+\]
+\begin{symlist}
+A_1\ee^{\ii\phi_1},\ A_2\ee^{\ii\phi_2} & 兩道振動的複數振幅（箭頭） \\
+\ee^{\ii\omega t} & 共同的旋轉因子，兩者一樣 \\
+\end{symlist}
+只要把兩支\textbf{靜止的箭頭}相加，得到新的複數振幅，整個問題就解決了：合成的振動頻率不變，振幅是合成箭頭的長度，初相位是它的角度。
+工程師稱這些箭頭為\kw{相量}{phasor}。
+
+\begin{example}[用相量相加兩個振動]
+求 $\cos\omega t + \cos\!\left(\omega t + \frac{\pi}{2}\right)$ 的振幅與初相位。
+\begin{solution}
+複數振幅分別是 $1 \cdot \ee^{\ii 0} = 1$ 與 $1 \cdot \ee^{\ii\frac{\pi}{2}} = \ii$。相加：$1 + \ii = \sqrt{2}\,\ee^{\ii\frac{\pi}{4}}$。
+所以
+\[
+  \cos\omega t + \cos\!\left(\omega t + \frac{\pi}{2}\right) = \cTwoRe\bigl[\sqrt{2}\,\ee^{\ii\frac{\pi}{4}}\ee^{\ii\omega t}\bigr] = \sqrt{2}\cos\!\left(\omega t + \frac{\pi}{4}\right) .
+\]
+\begin{symlist}
+\sqrt{2} & 合成振幅：兩支互相垂直、長度為 1 的箭頭相加 \\
+\frac{\pi}{4} & 合成初相位：兩者的中間方向 \\
+\end{symlist}
+\textbf{檢查}（$t = 0$）：左邊 $= \cos 0 + \cos\frac{\pi}{2} = 1 + 0 = 1$；右邊 $= \sqrt{2}\cos\frac{\pi}{4} = \sqrt{2} \cdot \frac{\sqrt{2}}{2} = 1$。 $\checkmark$
+合成振幅 $\sqrt{2} \approx 1.41$，介於「完全加強」的 2 與「完全抵消」的 0 之間——正是 \S\ref{sec:c2-motivation} 箭頭圖中夾角 $90^\circ$ 的情形。
+\end{solution}
+\end{example}
+
+\paragraph{理由三：平移相位＝乘上 $\ee^{\ii\phi}$。}要讓一道波延遲相位 $\phi$，只要乘上 $\ee^{-\ii\phi}$；不用改寫函數內部。
+一道波經過一段距離 $L$ 會累積相位 $kL$，也就是乘上 $\ee^{\ii kL}$——下一節計算雙縫干涉時就會用到。
+
+\begin{physmeaning}[物理意義：古典的複數波與量子的複數波，差在哪裡？]
+\textbf{古典波}（繩波、聲波、電磁波）：真正存在的是實數的起伏，複數只是計算工具，最後\textbf{一定要取實部}。
+實部與虛部相差 $\frac{\pi}{2}$，丟掉虛部不會損失任何物理。
+
+\textbf{量子波}（第 3 章起）：自由粒子的波函數就是 $\psi = A\ee^{\ii(kx - \omega t)}$，
+而且\textbf{不能取實部}。原因之一正是上面的觀察：$|\psi|^2 = A^2$ 處處相同，
+表示一個動量確定的粒子出現在任何地方的機率都一樣——若只取實部，$\cos^2(kx - \omega t)$ 會在某些位置為 0，
+粒子會「不能」出現在那些點，這與實驗和理論都矛盾。
+
+\textbf{應用}：同樣的複數波數學，被用在光纖通訊（光的相位調變）、雷達、MRI 影像重建、以及半導體中電子的能帶計算。
+\end{physmeaning}
+
+\begin{simplebox}[白話版：複數波是什麼？]
+想像操場上排成一列的人，每個人手上拿一支會轉的指針。
+\begin{itemize}
+  \item 相鄰兩人的指針角度差一點點（由 $k$ 決定）；
+  \item 所有指針以同樣的速度一起轉（由 $\omega$ 決定）；
+  \item 從旁邊看，指針的「影子」高高低低，排成一道往前跑的波。
+\end{itemize}
+「複數波」就是記錄每支指針的完整方向；「實數波」只記錄它的影子。
+記錄完整方向的好處是：微分、相加、延遲，全都變成簡單的乘法與箭頭相加。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{用複數描述干涉}
+\label{sec:c2-interference}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節：波可以寫成 $A\ee^{\ii(kx - \omega t)}$，走過距離 $L$ 就累積相位 $kL$。\\
+本節：回到本章的起點——雙縫實驗。兩個複數振幅相加後取絕對值平方，到底會得到什麼？
+我們會推出干涉的一般公式 $|\psi_1 + \psi_2|^2 = |\psi_1|^2 + |\psi_2|^2 + 2\,\cTwoRe(\psi_1^*\psi_2)$，
+並用它算出雙縫條紋的位置，與第 1 章的結果和費曼的箭頭圖逐一對照。
+\end{bridge}
+
+\subsection{干涉公式的推導}
+
+設兩條路徑的振幅是複數 $\psi_1$、$\psi_2$。利用 $|z|^2 = zz^*$（式~\eqref{eq:c2-abs2}）以及「和的共軛＝共軛的和」：
+\[
+\begin{aligned}
+  |\psi_1 + \psi_2|^2 &= (\psi_1 + \psi_2)(\psi_1 + \psi_2)^* = (\psi_1 + \psi_2)(\psi_1^* + \psi_2^*) \\
+  &= \psi_1\psi_1^* + \psi_2\psi_2^* + \psi_1^*\psi_2 + \psi_1\psi_2^* \\
+  &= |\psi_1|^2 + |\psi_2|^2 + \bigl[\psi_1^*\psi_2 + (\psi_1^*\psi_2)^*\bigr] .
+\end{aligned}
+\]
+\begin{symlist}
+\psi_1,\ \psi_2 & 兩條路徑的複數振幅 \\
+\text{第一行} & 把絕對值平方寫成「自己乘自己的共軛」，再把共軛分配進括號 \\
+\text{第二行} & 乘開成四項（像 $(a+b)(c+d)$ 一樣） \\
+\text{第三行} & 最後一項用了 $(zw)^* = z^*w^*$：$\psi_1\psi_2^* = (\psi_1^*\psi_2)^*$ \\
+\end{symlist}
+方括號裡是「一個複數加上它自己的共軛」，由式~\eqref{eq:c2-re-im}，$w + w^* = 2\,\cTwoRe\,w$。所以：
+
+\begin{keyidea}[干涉公式]
+\begin{equation}\label{eq:c2-interference}
+  |\psi_1 + \psi_2|^2 = |\psi_1|^2 + |\psi_2|^2 + 2\,\cTwoRe\bigl(\psi_1^*\psi_2\bigr) .
+\end{equation}
+\begin{symlist}
+|\psi_1|^2,\ |\psi_2|^2 & 只開縫 1、只開縫 2 時的機率 $P_1$、$P_2$ \\
+2\,\cTwoRe(\psi_1^*\psi_2) & \kw{干涉項}{interference term}（交叉項）：可正可負，是干涉的全部來源 \\
+\cTwoRe & 取實部 \\
+\end{symlist}
+「子彈」的答案 $P_1 + P_2$ 只是前兩項；量子力學多了第三項。
+\end{keyidea}
+
+\paragraph{用極座標看干涉項。}把振幅寫成 $\psi_1 = r_1\ee^{\ii\phi_1}$、$\psi_2 = r_2\ee^{\ii\phi_2}$，則
+$\psi_1^*\psi_2 = r_1\ee^{-\ii\phi_1} \cdot r_2\ee^{\ii\phi_2} = r_1r_2\,\ee^{\ii(\phi_2 - \phi_1)}$，它的實部是 $r_1r_2\cos(\phi_2 - \phi_1)$。於是
+\begin{equation}\label{eq:c2-interference-polar}
+  P_{12} = r_1^2 + r_2^2 + 2r_1r_2\cos\Delta\phi = P_1 + P_2 + 2\sqrt{P_1P_2}\,\cos\Delta\phi .
+\end{equation}
+\begin{symlist}
+r_1,\ r_2 & 兩振幅的模；$r_1 = \sqrt{P_1}$、$r_2 = \sqrt{P_2}$ \\
+\phi_1,\ \phi_2 & 兩振幅的相位 \\
+\Delta\phi & $= \phi_2 - \phi_1$，\textbf{相位差} \\
+P_{12} & 兩路徑都開時的機率 \\
+\end{symlist}
+\textbf{只有相位差 $\Delta\phi$ 出現在公式中}，個別的相位 $\phi_1$、$\phi_2$ 並不重要。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\small
+\begin{tabular}{@{}lccl@{}}
+\toprule
+相位差 $\Delta\phi$ & $\cos\Delta\phi$ & $P_{12}$ & 箭頭圖 \\
+\midrule
+$0, 2\pi, 4\pi, \ldots$ & $+1$ & $(r_1 + r_2)^2$（最大） & 同方向，頭尾相接成一直線：\textbf{相長干涉} \\
+$\frac{\pi}{2}, \frac{3\pi}{2}, \ldots$ & $0$ & $r_1^2 + r_2^2 = P_1 + P_2$ & 互相垂直：看起來「沒有干涉」 \\
+$\pi, 3\pi, \ldots$ & $-1$ & $(r_1 - r_2)^2$（最小） & 方向相反，互相抵消：\textbf{相消干涉} \\
+\bottomrule
+\end{tabular}
+\end{center}
+若 $r_1 = r_2$，最小值是 0：完全黑暗的暗紋。這就是第 1 章「開兩條縫，有些地方反而更少電子」的數學。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, thick]
+  \begin{scope}[scale=1.3]
+    \draw[->, qmblue, very thick] (0,0) -- (2.4,0);
+    \node[qmblue, font=\small, anchor=north] at (1.2,-0.08) {$\psi_1$（長 $r_1$）};
+    \draw[->, qmteal, very thick] (2.4,0) -- ++(55:1.8);
+    \node[qmteal, font=\small, anchor=west] at ($(2.4,0)+(55:1.1)$) {$\psi_2$（長 $r_2$）};
+    \draw[->, qmorange, very thick] (0,0) -- ($(2.4,0)+(55:1.8)$);
+    \node[qmorange, font=\small, anchor=south east] at ($(1.2,0)+(33:1.2)$) {$\psi_1 + \psi_2$};
+    \draw[dashed, gray] (2.4,0) -- (4.0,0);
+    \draw[qmred] (3.0,0) arc (0:55:0.6);
+    \node[qmred, font=\small, anchor=west] at (3.08,0.22) {$\Delta\phi$};
+  \end{scope}
+  \node[font=\small, anchor=west, align=left, text width=7.4cm] at (6.2,1.4) {
+    橙色箭頭長度的平方，由\textbf{餘弦定理}：\\[2pt]
+    $|\psi_1 + \psi_2|^2 = r_1^2 + r_2^2 + 2r_1r_2\cos\Delta\phi$。\\[2pt]
+    （三角形中與橙色邊相對的內角是 $\pi - \Delta\phi$，\\ 而 $\cos(\pi - \Delta\phi) = -\cos\Delta\phi$，所以是「$+$」號。）\\[2pt]
+    干涉公式就是高中的餘弦定理，換成複數的語言。};
+\end{tikzpicture}
+\caption{干涉公式的幾何意義。兩支振幅箭頭頭尾相接，相位差 $\Delta\phi$ 就是第二支箭頭相對於第一支轉過的角度。}
+\label{fig:c2-law-of-cosines}
+\end{figure}
+
+\begin{example}[計算干涉後的機率]
+在屏幕某點，$\psi_1 = 0.3$，$\psi_2 = 0.2\,\ee^{\ii\frac{2\pi}{3}}$。求 $P_1$、$P_2$、$P_{12}$，並直接相加驗證。
+\begin{solution}
+$P_1 = 0.3^2 = 0.09$，$P_2 = 0.2^2 = 0.04$。相位差 $\Delta\phi = \frac{2\pi}{3}$（$120^\circ$），$\cos\frac{2\pi}{3} = -\frac{1}{2}$。由式~\eqref{eq:c2-interference-polar}：
+\[
+  P_{12} = 0.09 + 0.04 + 2(0.3)(0.2)\left(-\frac{1}{2}\right) = 0.13 - 0.06 = 0.07 .
+\]
+\begin{symlist}
+0.13 & $P_1 + P_2$ \\
+-0.06 & 干涉項，這裡是負的（部分抵消） \\
+\end{symlist}
+\textbf{直接相加驗證}：$\psi_2 = 0.2\left(\cos\frac{2\pi}{3} + \ii\sin\frac{2\pi}{3}\right) = 0.2(-0.5 + 0.866\ii) = -0.1 + 0.1732\ii$。
+$\psi_1 + \psi_2 = 0.2 + 0.1732\ii$，$|\psi_1 + \psi_2|^2 = 0.04 + 0.03 = 0.07$。 $\checkmark$\par
+兩條縫都開時，機率 0.07 竟然\textbf{小於}只開縫 1 的 0.09——多開一條路，反而更少粒子到達這一點。
+\end{solution}
+\end{example}
+
+\subsection{雙縫條紋的位置}
+
+現在計算雙縫實驗中相位差從哪裡來。上一節說過：波走過距離 $L$，相位增加 $kL$，也就是振幅乘上 $\ee^{\ii kL}$。
+假設兩條縫完全相同，粒子從兩縫出發時振幅一樣。到達屏幕上某一點時：
+\[
+  \psi_1 \propto \ee^{\ii kL_1}, \qquad \psi_2 \propto \ee^{\ii kL_2}, \qquad \Delta\phi = k(L_2 - L_1) = \frac{2\pi}{\lambda}\,\Delta L .
+\]
+\begin{symlist}
+\propto & 「正比於」：前面還乘著一個兩者相同的常數 \\
+L_1,\ L_2 & 從縫 1、縫 2 到屏幕上該點的距離 \\
+\Delta L & $= L_2 - L_1$，\kw{路程差}{path difference} \\
+k & $= \frac{2\pi}{\lambda}$，波數 \\
+\end{symlist}
+\textbf{每多走一個波長，箭頭就多轉一整圈。}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  % 雙縫牆
+  \fill[black!70] (0,-2.4) rectangle (0.15,-0.75);
+  \fill[black!70] (0,-0.45) rectangle (0.15,0.45);
+  \fill[black!70] (0,0.75) rectangle (0.15,2.4);
+  \node[font=\small, anchor=east] at (-0.1,0.6) {縫 1};
+  \node[font=\small, anchor=east] at (-0.1,-0.6) {縫 2};
+  % 屏幕
+  \draw[very thick] (9,-2.4) -- (9,2.6);
+  \node[font=\small, anchor=south] at (9,2.6) {屏幕};
+  % 點 P
+  \fill[qmred] (9,1.8) circle (2.2pt);
+  \node[font=\small, qmred, anchor=west] at (9.1,1.8) {點 $P$（高度 $y$）};
+  % 兩條路徑
+  \draw[qmblue, thick] (0.15,0.6) -- (9,1.8) node[pos=0.55, above, font=\small] {$L_1$};
+  \draw[qmteal, thick] (0.15,-0.6) -- (9,1.8) node[pos=0.55, below right, font=\small] {$L_2$};
+  % 中線
+  \draw[dashed, gray] (0.15,0) -- (9,0);
+  \node[font=\small, anchor=west] at (9.1,0) {$y = 0$};
+  \draw[qmorange] (1.6,0) arc (0:11.3:1.45);
+  \node[font=\small, qmorange] at (1.95,0.17) {$\theta$};
+  % 路程差小三角形
+  \draw[qmorange, ultra thick] (0.15,-0.6) -- ($(0.15,-0.6)!0.0343!(9,1.8)$);
+  \draw[thin, gray] (0.15,0.6) -- ($(0.15,-0.6)!0.0343!(9,1.8)$);
+  \draw[->, qmorange, thin] (1.2,-0.85) -- (0.35,-0.52);
+  % d
+  \draw[<->] (-1.3,0.6) -- (-1.3,-0.6) node[midway, left, font=\small] {$d$};
+  \draw[<->] (0.15,-2.75) -- (9,-2.75) node[midway, fill=white, font=\small] {$D$（雙縫到屏幕的距離，$D \gg d$）};
+  \node[font=\small, qmorange, anchor=north west, align=left] at (1.1,-0.75) {路程差 $\Delta L \approx d\sin\theta$};
+\end{tikzpicture}
+\caption{雙縫幾何。屏幕很遠時，兩條路徑幾乎平行，路程差 $\Delta L$ 就是縫 2 那條線多出來的一小段（橙色），約為 $d\sin\theta$。
+（為了避免與「長度 $L$」混淆，這裡把雙縫到屏幕的距離記作 $D$；第 1 章的式子中它寫作 $L$。）}
+\label{fig:c2-double-slit-geometry}
+\end{figure}
+
+由圖~\ref{fig:c2-double-slit-geometry}，當屏幕距離 $D$ 遠大於縫距 $d$ 時，路程差 $\Delta L \approx d\sin\theta$；
+而且角度很小時 $\sin\theta \approx \tan\theta = \frac{y}{D}$（小角度近似，\S\ref{sec:c2-euler}）。所以
+\begin{equation}\label{eq:c2-slit-phase}
+  \Delta\phi = \frac{2\pi}{\lambda}\,\Delta L \approx \frac{2\pi d}{\lambda D}\,y .
+\end{equation}
+\begin{symlist}
+d & 兩縫之間的距離 \\
+D & 雙縫到屏幕的距離 \\
+y & 屏幕上的位置（從中央量起） \\
+\theta & 從雙縫中點看點 $P$ 的角度 \\
+\lambda & 波長（對電子是德布羅意波長） \\
+\end{symlist}
+相位差隨 $y$ \textbf{線性}增加。代入干涉公式（取 $P_1 = P_2 = P_0$，兩縫相同）：
+\begin{equation}\label{eq:c2-fringes}
+  P_{12}(y) = 2P_0\bigl[1 + \cos\Delta\phi\bigr] = 4P_0\cos^2\!\left(\frac{\pi d}{\lambda D}\,y\right) .
+\end{equation}
+\begin{symlist}
+P_0 & 只開一條縫時在屏幕中央附近的機率（假設兩縫相同，且在觀察範圍內近似不變） \\
+4P_0 & 亮紋中央的機率：振幅加倍、機率變成 4 倍 \\
+\end{symlist}
+（第二個等號用了半角公式 $1 + \cos\alpha = 2\cos^2\frac{\alpha}{2}$。）
+亮紋出現在 $\Delta\phi = 2\pi m$（$m = 0, \pm 1, \pm 2, \ldots$），也就是
+\begin{equation}\label{eq:c2-bright}
+  y_m = m\,\frac{\lambda D}{d}, \qquad \text{相鄰亮紋間距}\ \Delta y = \frac{\lambda D}{d} .
+\end{equation}
+\begin{symlist}
+m & 整數，亮紋的編號（中央亮紋 $m = 0$） \\
+y_m & 第 $m$ 條亮紋的位置 \\
+\Delta y & 相鄰兩條亮紋的距離 \\
+\end{symlist}
+這正是第 1 章 \S1.7 的條紋間距公式——現在我們真正從「複數振幅相加」推導出來了。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.84\textwidth, height=6.6cm,
+  xlabel={屏幕位置 $y$（以條紋間距 $\frac{\lambda D}{d}$ 為單位）}, ylabel={$\frac{P_{12}}{P_0}$},
+  xmin=-1.6, xmax=1.6, ymin=0, ymax=6.6,
+  axis lines=left, samples=300, domain=-1.6:1.6,
+  xtick={-1.5,-1,-0.5,0,0.5,1,1.5}, ytick={0,2,4},
+  clip=false,
+]
+\addplot[qmorange, very thick] {4*cos(deg(pi*x))^2};
+\addplot[qmgray, dashed, thick] {2};
+\node[font=\small, qmgray, anchor=west] at (axis cs:1.63,2) {$P_1 + P_2$};
+% 箭頭小圖
+\draw[->, qmblue, very thick] (axis cs:-0.1,5.3) -- (axis cs:0,5.3);
+\draw[->, qmteal, very thick] (axis cs:0,5.3) -- ++(0:0.35cm);
+\draw[->, qmblue, very thick] (axis cs:0.15,5.3) -- (axis cs:0.25,5.3);
+\draw[->, qmteal, very thick] (axis cs:0.25,5.3) -- ++(90:0.35cm);
+\draw[->, qmblue, very thick] (axis cs:0.4,5.3) -- (axis cs:0.5,5.3);
+\draw[->, qmteal, very thick] (axis cs:0.5,5.4) -- ++(180:0.35cm);
+\draw[->, qmblue, very thick] (axis cs:0.9,5.3) -- (axis cs:1,5.3);
+\draw[->, qmteal, very thick] (axis cs:1,5.3) -- ++(0:0.35cm);
+\node[font=\scriptsize, anchor=north] at (axis cs:0,5.05) {$\Delta\phi = 0$};
+\node[font=\scriptsize, anchor=north] at (axis cs:0.25,5.05) {$\frac{\pi}{2}$};
+\node[font=\scriptsize, anchor=north] at (axis cs:0.5,5.05) {$\pi$};
+\node[font=\scriptsize, anchor=north] at (axis cs:1,5.05) {$2\pi$};
+\node[font=\small, anchor=west, align=left] at (axis cs:-1.55,5.6) {兩支振幅箭頭（藍、綠）\\在不同位置的相對方向：};
+\end{axis}
+\end{tikzpicture}
+\caption{雙縫干涉圖樣 $P_{12}(y) = 4P_0\cos^2\left(\frac{\pi d}{\lambda D}y\right)$（橙色）。上方的小箭頭顯示：
+中央兩支箭頭同方向（亮）；走到四分之一個條紋間距時互相垂直（機率等於 $P_1 + P_2$，灰色虛線）；
+走到半個間距時方向相反（暗）；走到一個間距時第二支箭頭多轉了一整圈，又同方向（亮）。}
+\label{fig:c2-fringe-arrows}
+\end{figure}
+
+\begin{example}[雷射雙縫實驗]
+用波長 \SI{600}{nm} 的橙紅色雷射照射縫距 $d = \SI{0.20}{mm}$ 的雙縫，屏幕在 $D = \SI{1.0}{m}$ 外。
+(a) 求條紋間距；(b) 在 $y = \SI{0.75}{mm}$ 處，兩道光的相位差是多少？該處亮度是中央亮紋的幾倍？
+\begin{solution}
+\textbf{(a)}全部換成公尺：$\lambda = \SI{6.0e-7}{m}$，$d = \SI{2.0e-4}{m}$。
+\[
+  \Delta y = \frac{\lambda D}{d} = \frac{(\num{6.0e-7})(1.0)}{\num{2.0e-4}}\ \text{m} = \SI{3.0e-3}{m} = \SI{3.0}{mm} .
+\]
+\begin{symlist}
+\Delta y & 條紋間距 \\
+\end{symlist}
+\textbf{(b)}由式~\eqref{eq:c2-slit-phase}：
+\[
+  \Delta\phi = \frac{2\pi d}{\lambda D}\,y = 2\pi\,\frac{y}{\Delta y} = 2\pi \times \frac{0.75}{3.0} = \frac{\pi}{2} .
+\]
+\begin{symlist}
+\frac{y}{\Delta y} & 點 $P$ 位於第幾個條紋間距處，這裡是四分之一 \\
+\end{symlist}
+亮度比 $= \dfrac{4P_0\cos^2\frac{\pi}{4}}{4P_0} = \cos^2\frac{\pi}{4} = \frac{1}{2}$，是中央亮紋的一半。
+\end{solution}
+\end{example}
+
+\subsection{整體相位量不到，相對相位才重要}
+
+把兩個振幅\textbf{同時}乘上同一個 $\ee^{\ii\alpha}$（所有箭頭一起轉 $\alpha$ 角）：
+\[
+  \bigl|\ee^{\ii\alpha}\psi_1 + \ee^{\ii\alpha}\psi_2\bigr|^2 = |\ee^{\ii\alpha}|^2\,|\psi_1 + \psi_2|^2 = |\psi_1 + \psi_2|^2 .
+\]
+\begin{symlist}
+\alpha & 任意實數，一個「整體」相位 \\
+|\ee^{\ii\alpha}|^2 & $= 1$ \\
+\end{symlist}
+機率完全不變。所以\textbf{整體相位}（所有振幅共同的相位）在物理上\textbf{無法觀測}；
+能被觀測的只有振幅之間的\textbf{相對相位}，而且只在它們相加時才顯現。
+這個觀念在量子力學中非常重要：波函數乘上 $\ee^{\ii\alpha}$ 代表同一個物理狀態。
+
+\subsection{偷看路徑會怎樣？}
+
+若在縫旁放偵測器記錄粒子走哪條縫，量子力學的規則（第 1 章 \S1.7）說：此時路徑可以分辨，要\textbf{先平方再相加}：
+$P = |\psi_1|^2 + |\psi_2|^2$，干涉項 $2\,\cTwoRe(\psi_1^*\psi_2)$ 消失，條紋不見了。
+從式~\eqref{eq:c2-interference} 看，「干涉」與「不干涉」的差別\textbf{就是那一項交叉項}。
+第 7 章會更深入地說明為什麼「取得路徑資訊」會讓交叉項消失。
+
+\begin{physmeaning}[物理意義：干涉項告訴我們什麼？]
+\textbf{1. 機率不能直接相加，振幅才能。}古典機率的規則是「互斥事件的機率相加」（下一節會正式介紹）。
+量子力學打破了這條規則：無法分辨的路徑，相加的是振幅。多出來的干涉項 $2\,\cTwoRe(\psi_1^*\psi_2)$ 可正可負，
+正是量子世界與古典世界最根本的差別之一。
+
+\textbf{2. 接近的例子與反例。}
+\begin{itemize}
+  \item \textbf{有干涉}：光的雙縫、肥皂泡的彩色、電子繞射、中子干涉儀、甚至含 2000 個原子的大分子（2019 年的實驗）都觀察到干涉。
+  \item \textbf{沒有干涉}：兩盞\textbf{獨立}的燈泡照在同一面牆上，亮度只是相加——因為兩者的相對相位每秒隨機變化無數次，
+        $\cos\Delta\phi$ 平均為 0，干涉項被平均掉了。這稱為「不同調」。雷射之所以能做干涉實驗，正是因為它的相位穩定（「同調」）。
+\end{itemize}
+
+\textbf{3. 應用}：干涉儀是人類最精密的量尺——LIGO 的重力波偵測、光纖陀螺儀（飛機導航）、半導體晶圓的厚度量測、
+天文學的「甚長基線干涉」（2019 年第一張黑洞照片），全都是在量相位差。
+\end{physmeaning}
+
+\begin{simplebox}[白話版：干涉公式在說什麼？]
+兩支箭頭相加後的長度平方，等於「各自長度平方的和」再加上一個修正：
+\begin{itemize}
+  \item 兩支箭頭方向越接近，修正越正（更亮）；
+  \item 方向越相反，修正越負（更暗）；
+  \item 互相垂直時修正為 0。
+\end{itemize}
+在雙縫實驗中，屏幕上每個位置的「方向差」由兩條路徑的長度差決定：每差一個波長，方向差就轉一整圈。
+所以沿著屏幕走，亮、暗、亮、暗……規律地交替。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{離散機率：期望值與標準差}
+\label{sec:c2-discrete}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節：$|\psi_1 + \psi_2|^2$ 給出電子落在屏幕某處的\textbf{機率}。複數的部分我們已經準備好了。\\
+本節：「機率」到底是什麼？怎麼用幾個數字概括一整個機率分布——「平均會落在哪裡」「分散得多開」？
+這就是\textbf{期望值}與\textbf{標準差}。第 3 章的 $\ev{x}$ 與不確定度 $\sigma_x$、第 3 章末的不確定性原理，全都建立在本節的概念上。
+我們先從最簡單的情況——結果只有有限幾種（例如骰子）——開始。
+\end{bridge}
+
+\subsection{機率是什麼？}
+
+擲一顆公正的骰子，結果可能是 1、2、3、4、5、6。擲之前無法知道會出現哪一個，但我們知道「每一面出現的機會相同」。
+\begin{itemize}
+  \item 一次可以重複進行、結果無法事先確定的過程，稱為\kw{隨機試驗}{random experiment}。
+  \item 所有可能結果組成的集合稱為\kw{樣本空間}{sample space}，常記作 $\Omega$（大寫 omega）。擲骰子的樣本空間是 $\{1, 2, 3, 4, 5, 6\}$。
+  \item 樣本空間的一部分稱為一個\kw{事件}{event}，例如「擲出偶數」$= \{2, 4, 6\}$。
+\end{itemize}
+
+\begin{definition}[機率（頻率的觀點）]
+把同一個隨機試驗重複 $N$ 次，事件 $A$ 發生了 $N_A$ 次。當 $N$ 越來越大時，比例 $\frac{N_A}{N}$ 會穩定在某個數值附近，這個數值稱為事件 $A$ 的\kw{機率}{probability}：
+\begin{equation}\label{eq:c2-prob-freq}
+  P(A) = \lim_{N \to \infty}\frac{N_A}{N} .
+\end{equation}
+\begin{symlist}
+P(A) & 事件 $A$ 的機率，是 0 到 1 之間的數，沒有單位 \\
+N & 試驗的總次數 \\
+N_A & 其中事件 $A$ 發生的次數 \\
+\lim_{N \to \infty} & 「當 $N$ 趨近無限大時的極限」（微積分中的極限） \\
+\end{symlist}
+若所有結果「機會均等」（例如公正的骰子），也可以直接算：$P(A) = \dfrac{A \text{ 包含的結果數}}{\text{全部結果數}}$。
+\end{definition}
+
+例如公正骰子「擲出偶數」的機率 $= \frac{3}{6} = \frac{1}{2}$。圖~\ref{fig:c2-dice-freq} 用電腦模擬擲骰子：
+擲 60 次時，各面出現的比例參差不齊（從 0.10 到 0.27）；擲 6000 次時，每一面都非常接近 $\frac{1}{6} \approx 0.167$。
+\textbf{機率描述的是大量重複後的比例，而不是單一次的結果。}這一點和雙縫實驗一模一樣：單一電子落點無法預測，大量累積後出現穩定的條紋。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=5.6cm,
+  ybar, bar width=10pt,
+  xlabel={骰子點數}, ylabel={出現比例},
+  xtick={1,2,3,4,5,6}, xmin=0.4, xmax=6.6,
+  ymin=0, ymax=0.32, ytick={0,0.1,0.2,0.3},
+  yticklabel style={/pgf/number format/fixed},
+  axis lines=left,
+  legend style={at={(0.5,1.02)}, anchor=south, legend columns=2, font=\small, draw=none},
+  enlarge x limits=false,
+]
+\addplot[fill=qmorange!60, draw=qmorange] coordinates {(1,0.167) (2,0.183) (3,0.267) (4,0.133) (5,0.15) (6,0.1)};
+\addlegendentry{擲 60 次}
+\addplot[fill=qmblue!60, draw=qmblue] coordinates {(1,0.163) (2,0.169) (3,0.17) (4,0.161) (5,0.172) (6,0.166)};
+\addlegendentry{擲 6000 次}
+\draw[qmred, dashed, thick] (axis cs:0.4,0.1667) -- (axis cs:6.6,0.1667);
+\end{axis}
+\end{tikzpicture}
+\caption{電腦模擬擲公正骰子。次數少時比例起伏很大；次數越多，比例越接近理論機率 $\frac{1}{6}$（紅色虛線）。
+這稱為\kw{大數法則}{law of large numbers}。}
+\label{fig:c2-dice-freq}
+\end{figure}
+
+\paragraph{機率的基本規則。}
+\begin{enumerate}
+  \item \textbf{範圍}：$0 \le P(A) \le 1$。0 表示不可能發生，1 表示一定發生。
+  \item \textbf{歸一化}：所有可能結果的機率加起來等於 1——「總會發生某一個結果」。例如骰子：$6 \times \frac{1}{6} = 1$。
+        這個條件稱為\kw{歸一化}{normalization}，在量子力學中非常重要（第 3 章）。
+  \item \textbf{互斥事件相加}：若 $A$、$B$ 不可能同時發生（\kw{互斥}{mutually exclusive}），$P(A \text{ 或 } B) = P(A) + P(B)$。
+        例：擲出 1 或 2 的機率 $= \frac{1}{6} + \frac{1}{6} = \frac{1}{3}$。
+  \item \textbf{獨立事件相乘}：若 $A$、$B$ 互不影響（\kw{獨立}{independent}），$P(A \text{ 且 } B) = P(A)\,P(B)$。
+        例：擲兩顆骰子都是 6 的機率 $= \frac{1}{6} \times \frac{1}{6} = \frac{1}{36}$。
+\end{enumerate}
+（規則 3 正是上一節說量子力學「打破」的那條：無法分辨的路徑，不是機率相加，而是振幅相加。）
+
+\subsection{隨機變數與機率分布}
+
+很多時候，試驗的結果是一個\textbf{數值}：骰子的點數、考試的分數、電子在屏幕上的位置。
+這種「值由隨機試驗決定的量」稱為\kw{隨機變數}{random variable}，記作 $x$。
+若 $x$ 只能取有限個（或可以一一列出的）值 $x_1, x_2, \ldots$，稱為\textbf{離散}隨機變數。
+把每個值和它的機率 $P_j = P(x = x_j)$ 列出來，就是\kw{機率分布}{probability distribution}。
+
+\begin{example}[兩顆骰子的點數和]
+擲兩顆公正骰子，$x$ = 兩顆點數的和。求 $x$ 的機率分布。
+\begin{solution}
+兩顆骰子共有 $6 \times 6 = 36$ 種同樣可能的組合。數一數每個和有幾種組合：
+和為 2 只有 (1,1) 一種；和為 3 有 (1,2)、(2,1) 兩種；……；和為 7 有 (1,6)、(2,5)、(3,4)、(4,3)、(5,2)、(6,1) 六種；之後遞減。
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{@{}l*{11}{c}@{}}
+\toprule
+和 $x_j$ & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\
+組合數 & 1 & 2 & 3 & 4 & 5 & 6 & 5 & 4 & 3 & 2 & 1 \\
+機率 $P_j$ & $\frac{1}{36}$ & $\frac{2}{36}$ & $\frac{3}{36}$ & $\frac{4}{36}$ & $\frac{5}{36}$ & $\frac{6}{36}$ & $\frac{5}{36}$ & $\frac{4}{36}$ & $\frac{3}{36}$ & $\frac{2}{36}$ & $\frac{1}{36}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+檢查歸一化：$\frac{1 + 2 + 3 + 4 + 5 + 6 + 5 + 4 + 3 + 2 + 1}{36} = \frac{36}{36} = 1$。 $\checkmark$
+和為 7 最常見（$\frac{1}{6}$），2 和 12 最少見（$\frac{1}{36}$）。分布像一座三角形的山（圖~\ref{fig:c2-two-dice}）。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=5.4cm,
+  ybar, bar width=16pt,
+  xlabel={兩顆骰子點數和 $x$}, ylabel={機率 $P(x)$},
+  xtick={2,...,12}, xmin=1.3, xmax=12.7,
+  ymin=0, ymax=0.22, ytick={0,0.05,0.1,0.15},
+  yticklabel style={/pgf/number format/fixed},
+  axis lines=left, clip=false,
+]
+\addplot[fill=qmteal!55, draw=qmteal] coordinates {(2,0.02778) (3,0.05556) (4,0.08333) (5,0.1111) (6,0.1389) (7,0.1667) (8,0.1389) (9,0.1111) (10,0.08333) (11,0.05556) (12,0.02778)};
+\draw[qmred, very thick] (axis cs:7,0) -- (axis cs:7,0.195);
+\node[qmred, font=\small, anchor=south] at (axis cs:7,0.195) {期望值 $\ev{x} = 7$};
+\draw[<->, qmorange, very thick] (axis cs:4.585,0.178) -- (axis cs:9.415,0.178);
+\node[qmorange, font=\small, anchor=west] at (axis cs:9.5,0.178) {$\ev{x} \pm \sigma$，$\sigma \approx 2.42$};
+\end{axis}
+\end{tikzpicture}
+\caption{兩顆骰子點數和的機率分布。紅線是期望值 7（分布的「重心」）；橙色箭頭標出期望值左右各一個標準差的範圍（見下文）。}
+\label{fig:c2-two-dice}
+\end{figure}
+
+\subsection{期望值：分布的「重心」}
+
+擲一顆骰子很多次，平均每次擲出幾點？假設擲了 $N$ 次，點數 $j$ 大約出現 $NP_j$ 次，所以總點數約為 $\sum_j x_j NP_j$，除以 $N$ 就是平均。
+
+\begin{definition}[期望值]
+離散隨機變數 $x$ 的\kw{期望值}{expectation value}（也稱為平均值）定義為
+\begin{equation}\label{eq:c2-expect-discrete}
+  \ev{x} = \sum_j x_j P_j .
+\end{equation}
+\begin{symlist}
+\ev{x} & $x$ 的期望值，讀作「$x$ 的期望值」；物理學習慣用角括號 $\langle\ \rangle$，數學書常寫作 $E[x]$ 或 $\bar{x}$ \\
+x_j & $x$ 的第 $j$ 個可能值 \\
+P_j & 取到 $x_j$ 的機率 \\
+\sum_j & 對所有可能值求和 \\
+\end{symlist}
+意思是：每個可能值乘上它的機率（「權重」），再全部加起來——這是一種\kw{加權平均}{weighted average}。
+\end{definition}
+
+\textbf{骰子}：$\ev{x} = 1 \cdot \frac{1}{6} + 2 \cdot \frac{1}{6} + \cdots + 6 \cdot \frac{1}{6} = \frac{21}{6} = 3.5$。
+
+\begin{keyidea}[小心一個常見的誤解：期望值不一定是「會出現」的值]
+骰子的期望值是 3.5，但沒有任何一次會擲出 3.5 點！期望值是「\textbf{大量重複}之後的平均」，不是「最可能出現的值」，
+也不是「單次試驗會得到的值」。量子力學中的 $\ev{x}$、$\ev{E}$ 也是一樣：
+它是對\textbf{大量相同狀態}的系統分別測量後取的平均，單次測量的結果可能根本不等於它。這在第 3 章會再次強調。
+\end{keyidea}
+
+\paragraph{函數的期望值。}同樣的方法可以算任何 $x$ 的函數 $f(x)$ 的平均：
+\begin{equation}\label{eq:c2-expect-f}
+  \ev{f(x)} = \sum_j f(x_j)\,P_j .
+\end{equation}
+\begin{symlist}
+f(x) & $x$ 的任意函數，例如 $x^2$ \\
+f(x_j) & 在第 $j$ 個可能值上的函數值 \\
+\end{symlist}
+例：骰子的 $\ev{x^2} = \frac{1^2 + 2^2 + 3^2 + 4^2 + 5^2 + 6^2}{6} = \frac{91}{6} \approx 15.17$。
+注意 $\ev{x^2} \ne \ev{x}^2$：$\ev{x}^2 = 3.5^2 = 12.25$。兩者的差距，正是下面要講的「分散程度」。
+
+\subsection{變異數與標準差：分布有多「散」}
+
+期望值只告訴我們分布的中心，但兩個分布可以中心相同、分散程度卻差很多。
+
+\begin{example}[兩個班級的考試成績]
+甲班與乙班各有 5 位學生（或把每種分數想成各佔 20\%）：
+甲班：60、65、70、75、80；乙班：40、55、70、85、100。比較兩班的平均與分散程度。
+\begin{solution}
+兩班平均都是 70：甲班 $\frac{60 + 65 + 70 + 75 + 80}{5} = 70$，乙班 $\frac{40 + 55 + 70 + 85 + 100}{5} = 70$。
+但顯然乙班的成績分散得多（圖~\ref{fig:c2-two-classes}）。下面用標準差量化：甲班 $\sigma \approx 7.1$ 分，乙班 $\sigma \approx 21.2$ 分。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=A, width=0.5\textwidth, height=4.6cm,
+  ybar, bar width=9pt, title={甲班（$\sigma \approx 7.1$）}, title style={font=\small},
+  xlabel={分數}, ylabel={比例},
+  xmin=30, xmax=110, ymin=0, ymax=0.28, ytick={0,0.1,0.2},
+  yticklabel style={/pgf/number format/fixed},
+  axis lines=left,
+]
+\addplot[fill=qmblue!55, draw=qmblue] coordinates {(60,0.2) (65,0.2) (70,0.2) (75,0.2) (80,0.2)};
+\draw[qmred, very thick] (axis cs:70,0) -- (axis cs:70,0.26);
+\end{axis}
+\begin{axis}[
+  at={(A.east)}, anchor=west, xshift=1.2cm,
+  width=0.5\textwidth, height=4.6cm,
+  ybar, bar width=9pt, title={乙班（$\sigma \approx 21.2$）}, title style={font=\small},
+  xlabel={分數},
+  xmin=30, xmax=110, ymin=0, ymax=0.28, ytick={0,0.1,0.2},
+  yticklabel style={/pgf/number format/fixed},
+  axis lines=left,
+]
+\addplot[fill=qmorange!55, draw=qmorange] coordinates {(40,0.2) (55,0.2) (70,0.2) (85,0.2) (100,0.2)};
+\draw[qmred, very thick] (axis cs:70,0) -- (axis cs:70,0.26);
+\end{axis}
+\end{tikzpicture}
+\caption{兩班的平均（紅線）同樣是 70 分，但乙班的成績分散得多。標準差 $\sigma$ 就是量化「分散程度」的數字。}
+\label{fig:c2-two-classes}
+\end{figure}
+
+\paragraph{怎麼量化「分散」？}自然的想法是看每個值離平均有多遠：\kw{偏差}{deviation} $\Delta x_j = x_j - \ev{x}$。
+但偏差有正有負，它的平均\textbf{永遠是 0}：
+\[
+  \ev{x - \ev{x}} = \sum_j (x_j - \ev{x})P_j = \sum_j x_jP_j - \ev{x}\sum_j P_j = \ev{x} - \ev{x} \cdot 1 = 0 .
+\]
+\begin{symlist}
+\ev{x} & 期望值，是一個固定的數，所以可以提到求和外面 \\
+\sum_j P_j = 1 & 歸一化 \\
+\end{symlist}
+正負偏差互相抵消了。解決方法是先\textbf{平方}（讓每一項都是正的）再平均：
+
+\begin{definition}[變異數與標準差]
+\begin{equation}\label{eq:c2-variance}
+  \sigma^2 = \ev{(x - \ev{x})^2} = \sum_j (x_j - \ev{x})^2 P_j, \qquad \sigma = \sqrt{\sigma^2} .
+\end{equation}
+\begin{symlist}
+\sigma^2 & \kw{變異數}{variance}：偏差平方的平均，單位是 $x$ 的單位的平方 \\
+\sigma & \kw{標準差}{standard deviation}（希臘字母 sigma）：變異數開根號，\textbf{單位與 $x$ 相同}，代表「典型的偏離量」 \\
+\end{symlist}
+\end{definition}
+
+\paragraph{更好算的公式。}把平方展開（記 $\mu = \ev{x}$，它是常數）：
+\[
+\begin{aligned}
+  \sigma^2 &= \sum_j (x_j^2 - 2\mu x_j + \mu^2)P_j
+            = \sum_j x_j^2P_j - 2\mu\sum_j x_jP_j + \mu^2\sum_j P_j \\
+           &= \ev{x^2} - 2\mu \cdot \mu + \mu^2 \cdot 1 = \ev{x^2} - \mu^2 .
+\end{aligned}
+\]
+\begin{symlist}
+\mu & 希臘字母 mu，這裡代表期望值 $\ev{x}$ \\
+\text{第一行} & 展開 $(x_j - \mu)^2$，再把求和拆成三項，常數提出 \\
+\text{第二行} & 三個和分別是 $\ev{x^2}$、$\ev{x} = \mu$、歸一化的 1 \\
+\end{symlist}
+
+\begin{keyidea}[變異數的計算公式]
+\begin{equation}\label{eq:c2-variance-short}
+  \sigma^2 = \ev{x^2} - \ev{x}^2 .
+\end{equation}
+\begin{symlist}
+\ev{x^2} & $x^2$ 的期望值（先平方再平均） \\
+\ev{x}^2 & 期望值的平方（先平均再平方） \\
+\end{symlist}
+「平方的平均」減去「平均的平方」。因為 $\sigma^2 \ge 0$，必然有 $\ev{x^2} \ge \ev{x}^2$，只有在 $x$ 完全沒有分散（永遠取同一個值）時才相等。
+第 3 章計算位置的不確定度 $\sigma_x$ 時，用的就是這一條。
+\end{keyidea}
+
+\textbf{骰子}：$\sigma^2 = \frac{91}{6} - \left(\frac{7}{2}\right)^2 = \frac{182 - 147}{12} = \frac{35}{12} \approx 2.92$，$\sigma \approx 1.71$ 點。\par
+\textbf{甲班}：$\ev{x^2} = \frac{3600 + 4225 + 4900 + 5625 + 6400}{5} = 4950$，$\sigma^2 = 4950 - 4900 = 50$，$\sigma \approx 7.1$ 分。\par
+\textbf{乙班}：$\ev{x^2} = \frac{1600 + 3025 + 4900 + 7225 + 10000}{5} = 5350$，$\sigma^2 = 450$，$\sigma \approx 21.2$ 分。\par
+\textbf{兩顆骰子的和}：$\ev{x} = 7$，$\ev{x^2} = \frac{1974}{36} \approx 54.83$，$\sigma^2 \approx 5.83$，$\sigma \approx 2.42$（圖~\ref{fig:c2-two-dice} 的橙色箭頭）。
+
+\conceptcard{期望值與標準差}{expectation value and standard deviation}
+{期望值 $\ev{x} = \sum x_jP_j$ 是分布的加權平均（重心）；標準差 $\sigma = \sqrt{\ev{x^2} - \ev{x}^2}$ 是典型的偏離量，描述分布有多寬。}
+{公正骰子：$\ev{x} = 3.5$，$\sigma \approx 1.71$。兩班考試平均都是 70，但標準差分別是 7.1 與 21.2 分。}
+{\textbf{品質管制}：工廠要求零件尺寸的標準差小於某個值；\textbf{金融}：股票報酬的標準差稱為「波動率」，代表風險；
+ \textbf{實驗物理}：量測結果寫成「平均值 $\pm$ 標準差」；\textbf{量子力學}：位置的標準差 $\sigma_x$ 就是「位置的不確定度」，
+ 海森堡不確定性原理 $\sigma_x\sigma_p \ge \frac{\hbar}{2}$ 說的就是兩個標準差的乘積（第 3 章）。}
+{期望值像蹺蹺板的\textbf{支點}：把每個可能值當成放在數線上、重量等於機率的砝碼，支點放在期望值處剛好平衡。
+ 標準差則描述這些砝碼\textbf{離支點多遠}——砝碼擠在一起，$\sigma$ 小；散得很開，$\sigma$ 大。}
+
+\begin{physmeaning}[物理意義：為什麼量子力學需要期望值與標準差？]
+\textbf{1. 量子力學只預測機率分布。}它無法告訴我們下一個電子會落在哪裡，但能精確預測落點的分布——
+因此描述結果最自然的方式就是「中心在哪（$\ev{x}$）」和「多寬（$\sigma_x$）」。
+
+\textbf{2. 標準差就是「不確定度」。}若 $\sigma_x = 0$，粒子位置完全確定；$\sigma_x$ 越大，位置越「模糊」。
+量子力學最著名的結論之一就是：位置與動量的標準差\textbf{不能同時為 0}。
+
+\textbf{3. 例子與反例。}擲骰子的隨機性原則上來自「資訊不足」（若精確知道手的動作與空氣流動，原則上可以預測）；
+放射性原子何時衰變、電子落在屏幕何處，則被認為是\textbf{本質上}的隨機——即使知道一切也無法預測單一事件。
+兩者用同樣的數學（機率分布、期望值、標準差）描述，但物理本質不同。
+\end{physmeaning}
+
+\begin{simplebox}[白話版：期望值與標準差]
+\begin{itemize}
+  \item \textbf{期望值}：如果這件事重複做一萬次，平均會得到多少。
+  \item \textbf{標準差}：每一次的結果，大概會離這個平均差多少。
+\end{itemize}
+「公車平均 10 分鐘一班，標準差 1 分鐘」表示很準時；「標準差 8 分鐘」則表示可能等 2 分鐘，也可能等 20 分鐘。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{連續機率：機率密度與高斯分布}
+\label{sec:c2-continuous}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節：結果只有有限幾種時，用 $P_j$ 列出每個結果的機率，再算 $\ev{x}$ 與 $\sigma$。\\
+本節：電子在屏幕上的位置 $x$ 是\textbf{連續}的，可以是 $0.1$、$0.11$、$0.1103\ldots$ 無限多個值。
+這時「電子剛好落在 $x = 0.1$ 的機率」是多少？答案出人意料：是 0。我們需要一個新的概念——\textbf{機率密度}，
+並把求和 $\sum$ 換成積分 $\int$。本節最後介紹物理中最重要的分布：\textbf{高斯分布}（鐘形曲線）。
+\end{bridge}
+
+\subsection{為什麼需要「機率密度」？}
+
+隨機抽一位成年男性量身高。問「身高\textbf{剛好}是 $172.000000\ldots$ 公分的機率」沒有意義——
+在無限多個可能值中剛好命中一個，機率是 0（就像第 1 章問「剛好 500.000\ldots nm 的光有多少能量」）。
+有意義的問題是：\textbf{身高落在某個範圍內}（例如 170 到 174 公分）的機率是多少？
+
+把人按身高分組、畫長條圖。若縱軸畫「該組佔的比例 ÷ 組的寬度」（每公分佔多少比例），
+那麼\textbf{長條的面積}（高 × 寬）就是該組的比例。組分得越細，長條圖就越接近一條平滑的曲線（圖~\ref{fig:c2-histogram-to-density}）。
+這條曲線就是\textbf{機率密度}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=L, width=0.5\textwidth, height=5.2cm,
+  title={每組寬 6 cm}, title style={font=\small},
+  xlabel={身高 $x$ (cm)}, ylabel={$\frac{\text{比例}}{\text{組寬}}$，單位 \si{cm^{-1}}},
+  xmin=154, xmax=190, ymin=0, ymax=0.075,
+  xtick={154,160,...,190}, ytick={0,0.02,0.04,0.06},
+  scaled y ticks=false, yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+  axis lines=left, x tick label style={font=\scriptsize},
+]
+\addplot[ybar interval, fill=qmteal!45, draw=qmteal] coordinates {(154,0.0036) (160,0.0227) (166,0.0569) (172,0.0569) (178,0.0227) (184,0.0036) (190,0.0036)};
+\addplot[qmred, very thick, domain=154:190, samples=100] {exp(-(x-172)^2/72)/(6*sqrt(2*pi))};
+\end{axis}
+\begin{axis}[
+  at={(L.east)}, anchor=west, xshift=1.0cm,
+  width=0.5\textwidth, height=5.2cm,
+  title={每組寬 2 cm}, title style={font=\small},
+  xlabel={身高 $x$ (cm)},
+  xmin=154, xmax=190, ymin=0, ymax=0.075,
+  xtick={154,160,...,190}, ytick={0,0.02,0.04,0.06},
+  scaled y ticks=false, yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+  axis lines=left, x tick label style={font=\scriptsize},
+]
+\addplot[ybar interval, fill=qmblue!40, draw=qmblue] coordinates {(154,0.0012) (156,0.0030) (158,0.0065) (160,0.0125) (162,0.0217) (164,0.0337) (166,0.0469) (168,0.0585) (170,0.0653) (172,0.0653) (174,0.0585) (176,0.0469) (178,0.0337) (180,0.0217) (182,0.0125) (184,0.0065) (186,0.0030) (188,0.0012) (190,0.0012)};
+\addplot[qmred, very thick, domain=154:190, samples=100] {exp(-(x-172)^2/72)/(6*sqrt(2*pi))};
+\end{axis}
+\end{tikzpicture}
+\caption{從長條圖到機率密度（以平均 172 cm、標準差 6 cm 的假想身高分布為例）。縱軸是「每公分佔的比例」，所以\textbf{長條面積＝該組的比例}。
+組越窄，長條圖越貼近紅色的平滑曲線 $\rho(x)$。例如左圖中 172--178 cm 那一組：面積 $= 0.0569 \times 6 \approx 0.34$，即約 34\% 的人。}
+\label{fig:c2-histogram-to-density}
+\end{figure}
+
+\begin{definition}[機率密度]
+連續隨機變數 $x$ 的\kw{機率密度}{probability density} $\rho(x)$ 是一個函數，使得 $x$ 落在 $a$ 與 $b$ 之間的機率等於曲線下的面積：
+\begin{equation}\label{eq:c2-density}
+  P(a \le x \le b) = \int_a^b \rho(x)\,\dd x .
+\end{equation}
+\begin{symlist}
+\rho(x) & 機率密度（希臘字母 rho），單位是 $(x \text{ 的單位})^{-1}$；若 $x$ 是位置，單位為 \si{m^{-1}} \\
+a,\ b & 區間的兩端 \\
+\int_a^b \cdots \dd x & 從 $a$ 到 $b$ 的定積分，即曲線 $\rho(x)$ 在 $a$、$b$ 之間與 $x$ 軸圍成的面積 \\
+\end{symlist}
+特別地，對一個很窄的區間（寬度 $\dd x$），機率近似為「高 × 寬」：
+\begin{equation}\label{eq:c2-density-small}
+  P(x \le \text{結果} \le x + \dd x) \approx \rho(x)\,\dd x .
+\end{equation}
+\begin{symlist}
+\dd x & 很小的寬度 \\
+\rho(x)\,\dd x & 一條細長條的面積，就是落在這條細縫中的機率 \\
+\end{symlist}
+\end{definition}
+
+「密度」這個詞和「質量密度」是一樣的意思：鐵的密度 \SI{7.9}{g.cm^{-3}} 本身不是質量，乘上體積才是質量；
+$\rho(x)$ 本身不是機率，\textbf{乘上寬度（或積分）才是機率}。
+
+\begin{keyidea}[小心一個常見的誤解：機率密度可以大於 1]
+機率一定 $\le 1$，但機率密度\textbf{可以大於 1}。例如一個均勻分布在 0 到 \SI{0.5}{mm} 之間的量，$\rho = \frac{1}{0.5\ \text{mm}} = \SI{2}{mm^{-1}}$。
+只要它乘上寬度、積分後不超過 1 就沒問題。另外，$\rho(x)$ 有單位，機率沒有；把 $\rho(x)$ 直接當成機率是單位上的錯誤。
+\end{keyidea}
+
+\paragraph{歸一化。}$x$ 一定落在\textbf{某處}，所以對所有可能值積分必須等於 1：
+\begin{equation}\label{eq:c2-normalization}
+  \int_{-\infty}^{\infty} \rho(x)\,\dd x = 1 .
+\end{equation}
+\begin{symlist}
+\int_{-\infty}^{\infty} & 對整條實數線積分（若 $x$ 只能在某範圍內，就只積那個範圍） \\
+\end{symlist}
+這是離散情形 $\sum_j P_j = 1$ 的連續版本。第 3 章的「波函數歸一化」$\int|\Psi|^2\,\dd x = 1$ 就是這一條。
+
+\paragraph{期望值與標準差。}把離散公式中的「$P_j$」換成「$\rho(x)\,\dd x$」、「$\sum$」換成「$\int$」即可：
+\begin{equation}\label{eq:c2-expect-cont}
+  \ev{x} = \int_{-\infty}^{\infty} x\,\rho(x)\,\dd x, \qquad
+  \ev{f(x)} = \int_{-\infty}^{\infty} f(x)\,\rho(x)\,\dd x, \qquad
+  \sigma^2 = \ev{x^2} - \ev{x}^2 .
+\end{equation}
+\begin{symlist}
+x\,\rho(x)\,\dd x & 「這個值 × 落在這附近的機率」，對應離散的 $x_jP_j$ \\
+f(x) & 任意函數，例如 $x^2$ \\
+\sigma^2 & 變異數，公式與離散情形完全相同 \\
+\end{symlist}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & 離散（骰子） & 連續（位置、身高） \\
+\midrule
+描述分布 & 機率 $P_j$ & 機率密度 $\rho(x)$ \\
+單一結果的機率 & $P_j$ & 0（只有區間才有機率） \\
+區間的機率 & $\sum_{j \in \text{區間}} P_j$ & $\int_a^b \rho(x)\,\dd x$ \\
+歸一化 & $\sum_j P_j = 1$ & $\int_{-\infty}^{\infty}\rho(x)\,\dd x = 1$ \\
+期望值 & $\ev{x} = \sum_j x_jP_j$ & $\ev{x} = \int x\,\rho(x)\,\dd x$ \\
+變異數 & \multicolumn{2}{c}{$\sigma^2 = \ev{x^2} - \ev{x}^2$（兩者相同）} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{均勻分布：盒子裡來回彈跳的球}
+
+一顆球在長度為 $L$ 的盒子裡以固定速率左右彈跳（沒有摩擦）。在一個隨機時刻拍照，球在哪裡？
+因為速率固定，球在盒子每一段花的時間都一樣，所以出現在每個位置的機會相同：
+\begin{equation}\label{eq:c2-uniform}
+  \rho(x) = \begin{cases} \dfrac{1}{L}, & 0 \le x \le L \\[6pt] 0, & \text{其他} \end{cases}
+\end{equation}
+\begin{symlist}
+L & 盒子長度，單位 m \\
+\frac{1}{L} & 常數密度；由歸一化決定：$\int_0^L \frac{1}{L}\,\dd x = \frac{1}{L} \cdot L = 1$ \\
+\end{symlist}
+這稱為\kw{均勻分布}{uniform distribution}。計算它的期望值與標準差：
+\[
+  \ev{x} = \int_0^L x \cdot \frac{1}{L}\,\dd x = \frac{1}{L}\left[\frac{x^2}{2}\right]_0^L = \frac{L}{2}, \qquad
+  \ev{x^2} = \int_0^L x^2 \cdot \frac{1}{L}\,\dd x = \frac{1}{L}\left[\frac{x^3}{3}\right]_0^L = \frac{L^2}{3} .
+\]
+\begin{symlist}
+\left[\ \cdot\ \right]_0^L & 反導數在上限 $L$ 的值減去在下限 0 的值 \\
+\end{symlist}
+\[
+  \sigma^2 = \frac{L^2}{3} - \frac{L^2}{4} = \frac{L^2}{12}, \qquad \sigma = \frac{L}{2\sqrt{3}} \approx 0.289\,L .
+\]
+\begin{symlist}
+\sigma & 位置的標準差，約為盒長的 29\% \\
+\end{symlist}
+期望值在正中間（合理：左右對稱）。球出現在左邊四分之一段 $0 \le x \le \frac{L}{4}$ 的機率 $= \frac{1}{L} \cdot \frac{L}{4} = \frac{1}{4}$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\textwidth, height=5.4cm,
+  xlabel={位置 $x$}, ylabel={$\rho(x)$},
+  xmin=-0.15, xmax=1.2, ymin=0, ymax=1.95,
+  xtick={0,0.25,0.5,1}, xticklabels={$0$,$\frac{L}{4}$,$\frac{L}{2}$,$L$},
+  ytick={1,1.5}, yticklabels={$\frac{1}{L}$,$\frac{3}{2L}$},
+  axis lines=left, samples=100, clip=false,
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, font=\small, draw=none},
+]
+\fill[qmblue!20] (axis cs:0,0) rectangle (axis cs:0.25,1);
+\addplot[qmblue, very thick] coordinates {(-0.15,0) (0,0) (0,1) (1,1) (1,0) (1.2,0)};
+\addlegendentry{均勻：$\frac{1}{L}$（古典的彈跳球）}
+\addplot[qmorange, very thick, domain=0:1] {6*x*(1-x)};
+\addlegendentry{拋物線：$\frac{6x(L-x)}{L^3}$（例題）}
+\node[font=\small, qmblue] at (axis cs:0.17,0.14) {面積 $\frac{1}{4}$};
+\end{axis}
+\end{tikzpicture}
+\caption{兩個定義在 $0 \le x \le L$ 上、都已歸一化（曲線下總面積為 1）的機率密度。藍色陰影是球在左邊四分之一段的機率。
+橙色曲線中間高、兩端為 0，所以它的標準差比均勻分布小。}
+\label{fig:c2-uniform}
+\end{figure}
+
+\begin{example}[歸一化一個拋物線形的機率密度]
+設 $\rho(x) = Cx(L - x)$，$0 \le x \le L$（其他地方為 0）。(a) 求使它歸一化的常數 $C$；(b) 求 $\ev{x}$、$\sigma$。
+（第 5 章會看到，無限位能井中粒子的基態機率密度 $\frac{2}{L}\sin^2\frac{\pi x}{L}$ 形狀與它很像。）
+\begin{solution}
+\textbf{(a)}歸一化要求
+\[
+  1 = \int_0^L Cx(L - x)\,\dd x = C\left[\frac{Lx^2}{2} - \frac{x^3}{3}\right]_0^L = C\left(\frac{L^3}{2} - \frac{L^3}{3}\right) = \frac{CL^3}{6},
+\]
+\begin{symlist}
+C & 待求的歸一化常數 \\
+\end{symlist}
+所以 $C = \dfrac{6}{L^3}$。\par
+\textbf{(b)}曲線左右對稱於 $\frac{L}{2}$，所以 $\ev{x} = \frac{L}{2}$。再算
+\[
+  \ev{x^2} = \frac{6}{L^3}\int_0^L (Lx^3 - x^4)\,\dd x = \frac{6}{L^3}\left(\frac{L^5}{4} - \frac{L^5}{5}\right) = \frac{6}{L^3}\cdot\frac{L^5}{20} = \frac{3L^2}{10} .
+\]
+\begin{symlist}
+Lx^3 - x^4 & $x^2 \cdot x(L - x)$ 展開 \\
+\end{symlist}
+$\sigma^2 = \frac{3L^2}{10} - \frac{L^2}{4} = \frac{6L^2 - 5L^2}{20} = \frac{L^2}{20}$，$\sigma = \frac{L}{\sqrt{20}} \approx 0.224\,L$。
+比均勻分布的 $0.289\,L$ 小：機率集中在中間，分布較「窄」。
+\end{solution}
+\end{example}
+
+\subsection{高斯分布：鐘形曲線}
+
+\begin{definition}[高斯分布]
+平均為 $\mu$、標準差為 $\sigma$ 的\kw{高斯分布}{Gaussian distribution}（也稱\kw{常態分布}{normal distribution}）的機率密度為
+\begin{equation}\label{eq:c2-gaussian}
+  \rho(x) = \frac{1}{\sigma\sqrt{2\pi}}\,\ee^{-\frac{(x - \mu)^2}{2\sigma^2}} .
+\end{equation}
+\begin{symlist}
+\mu & 分布的中心（期望值），單位與 $x$ 相同 \\
+\sigma & 標準差，決定鐘形的寬度 \\
+(x - \mu)^2 & 離中心距離的平方：離中心越遠，指數越負，$\rho$ 越小 \\
+2\sigma^2 & 把距離「以 $\sigma$ 為單位」衡量；$\sigma$ 越大，曲線越寬 \\
+\frac{1}{\sigma\sqrt{2\pi}} & 歸一化因子，確保曲線下總面積為 1（證明見 \S\ref{sec:c2-continuous} 末的選讀） \\
+\end{symlist}
+\end{definition}
+
+\paragraph{拆解這個公式。}
+\begin{itemize}
+  \item 核心是 $\ee^{-u^2}$ 這個形狀：$u = 0$ 時最大（值為 1），$u$ 往兩邊增加時迅速下降，而且左右對稱。這就是「鐘形」。
+  \item $u = \frac{x - \mu}{\sqrt{2}\sigma}$：把中心移到 $\mu$，把寬度拉成與 $\sigma$ 成正比。
+  \item 前面的係數：寬度變大時，高度必須等比例變矮，面積才能保持為 1。所以峰高 $= \frac{1}{\sigma\sqrt{2\pi}} \approx \frac{0.399}{\sigma}$。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=G1, width=0.5\textwidth, height=5.4cm,
+  xlabel={$x$}, ylabel={$\rho(x)$}, title={不同寬度（$\mu = 0$）}, title style={font=\small},
+  xmin=-4.5, xmax=4.5, ymin=0, ymax=0.9,
+  axis lines=left, samples=150, domain=-4.5:4.5, ytick={0,0.4,0.8},
+  legend style={at={(1.0,1.0)}, anchor=north east, font=\scriptsize, draw=none, fill=white},
+]
+\addplot[qmred, very thick] {exp(-x^2/(2*0.25))/(0.5*sqrt(2*pi))};
+\addlegendentry{$\sigma = 0.5$}
+\addplot[qmblue, very thick] {exp(-x^2/2)/sqrt(2*pi)};
+\addlegendentry{$\sigma = 1$}
+\addplot[qmteal, very thick] {exp(-x^2/8)/(2*sqrt(2*pi))};
+\addlegendentry{$\sigma = 2$}
+\end{axis}
+\begin{axis}[
+  at={(G1.east)}, anchor=west, xshift=1.1cm,
+  width=0.5\textwidth, height=5.4cm,
+  xlabel={$x$（以 $\sigma$ 為單位，$\mu = 0$）}, title={68--95--99.7 規則}, title style={font=\small},
+  xmin=-3.8, xmax=3.8, ymin=0, ymax=0.56,
+  axis lines=left, samples=150, domain=-3.8:3.8, ytick={0,0.2,0.4},
+  xtick={-3,-2,-1,0,1,2,3}, xticklabels={$-3$,$-2$,$-1$,$0$,$1$,$2$,$3$}, clip=false,
+]
+\addplot[fill=qmblue!10, draw=none, domain=-3:3] {exp(-x^2/2)/sqrt(2*pi)} \closedcycle;
+\addplot[fill=qmblue!22, draw=none, domain=-2:2] {exp(-x^2/2)/sqrt(2*pi)} \closedcycle;
+\addplot[fill=qmblue!40, draw=none, domain=-1:1] {exp(-x^2/2)/sqrt(2*pi)} \closedcycle;
+\addplot[qmblue, very thick] {exp(-x^2/2)/sqrt(2*pi)};
+\node[font=\scriptsize] at (axis cs:0,0.14) {68.3\%};
+\draw[<->] (axis cs:-2,0.455) -- (axis cs:2,0.455) node[midway, fill=white, font=\scriptsize] {95.4\%};
+\draw[<->] (axis cs:-3,0.525) -- (axis cs:3,0.525);
+\node[font=\scriptsize, fill=white] at (axis cs:0,0.525) {99.7\%};
+\end{axis}
+\end{tikzpicture}
+\caption{左：$\sigma$ 越小，鐘形越高越窄；三條曲線下的面積都是 1。
+右：落在平均值 $\pm 1\sigma$ 內的機率約 68.3\%，$\pm 2\sigma$ 內約 95.4\%，$\pm 3\sigma$ 內約 99.7\%。}
+\label{fig:c2-gaussian}
+\end{figure}
+
+\begin{example}[身高分布]
+假設某地成年男性身高呈高斯分布，$\mu = \SI{172}{cm}$，$\sigma = \SI{6}{cm}$（假想的整齊數字）。
+(a) 身高在 166 到 178 cm 之間的比例？(b) 高於 184 cm 的比例？(c) 在 172 cm 處的機率密度是多少？172.0 到 172.5 cm 之間約有多少比例？
+\begin{solution}
+\textbf{(a)}166 到 178 正好是 $\mu \pm 1\sigma$，約 68\%。\par
+\textbf{(b)}$184 = \mu + 2\sigma$。$\pm 2\sigma$ 以內佔 95.4\%，外面佔 4.6\%，由對稱性一半在上方：約 2.3\%。\par
+\textbf{(c)}峰值 $\rho(\mu) = \dfrac{1}{\sigma\sqrt{2\pi}} = \dfrac{1}{6 \times 2.507}\ \si{cm^{-1}} \approx \SI{0.0665}{cm^{-1}}$。
+寬度 \SI{0.5}{cm} 的細條，機率 $\approx \rho\,\dd x = 0.0665 \times 0.5 \approx 0.033$，約 3.3\%。
+\end{solution}
+\end{example}
+
+\paragraph{為什麼高斯分布到處都是？}數學上有一個\kw{中央極限定理}{central limit theorem}：
+\textbf{許多個獨立的小隨機效應相加，結果幾乎總是接近高斯分布}，不管每個小效應本身是什麼分布。
+身高受許多基因和環境因素共同影響；測量誤差來自許多微小干擾；氣體分子的速度分量來自無數次碰撞——所以它們都近似高斯分布。
+連圖~\ref{fig:c2-two-dice} 的「兩顆骰子之和」已經有點像鐘形了；十顆骰子之和就非常接近高斯分布。
+
+\conceptcard{高斯分布（常態分布）}{Gaussian (normal) distribution}
+{機率密度為 $\frac{1}{\sigma\sqrt{2\pi}}\ee^{-\frac{(x-\mu)^2}{2\sigma^2}}$ 的鐘形分布，只由中心 $\mu$ 與寬度 $\sigma$ 兩個數決定。}
+{$\pm 1\sigma$、$\pm 2\sigma$、$\pm 3\sigma$ 內的機率分別約為 68\%、95\%、99.7\%。粒子物理宣布「發現」新粒子要求 $5\sigma$，
+ 即純屬巧合的機率小於約三百萬分之一（2012 年希格斯玻色子的發現就達到了這個標準）。}
+{\textbf{工業}：「六標準差」品質管理；\textbf{醫學}：血液檢驗的「正常範圍」通常是健康人群的 $\mu \pm 2\sigma$；
+ \textbf{物理}：實驗誤差分析、氣體分子速度（馬克士威分布）；\textbf{量子力學}：諧振子的基態（第 8 章）、高斯波包（第 3 章）。}
+{把一把沙從高處慢慢倒在同一點，沙堆自然形成中間高、兩邊低的小山——每粒沙落下時受到很多小碰撞隨機偏移，累積起來就是鐘形。}
+
+\subsection{高斯積分（選讀）}
+
+高斯分布的歸一化需要一個著名的積分。\textbf{這一小節是選讀，跳過不影響後面的閱讀}，只要記住結果即可：
+
+\begin{keyidea}[高斯積分]
+\begin{equation}\label{eq:c2-gauss-integral}
+  \int_{-\infty}^{\infty}\ee^{-ax^2}\,\dd x = \sqrt{\frac{\pi}{a}}, \qquad
+  \int_{-\infty}^{\infty}x^2\,\ee^{-ax^2}\,\dd x = \frac{1}{2a}\sqrt{\frac{\pi}{a}} .
+\end{equation}
+\begin{symlist}
+a & 正的常數，決定鐘形的寬窄 \\
+\pi & 圓周率——在一個看似和圓無關的積分裡出現了！ \\
+\end{symlist}
+\end{keyidea}
+
+\paragraph{推導 $I = \int_{-\infty}^{\infty}\ee^{-x^2}\,\dd x = \sqrt{\pi}$。}$\ee^{-x^2}$ 沒有用基本函數表示的反導數，所以要用一個巧妙的方法。
+\begin{enumerate}
+  \item \textbf{平方}：把 $I$ 乘上它自己，第二個積分的變數改叫 $y$（積分變數叫什麼都一樣）：
+  \[
+    I^2 = \int_{-\infty}^{\infty}\ee^{-x^2}\,\dd x\int_{-\infty}^{\infty}\ee^{-y^2}\,\dd y = \iint \ee^{-(x^2 + y^2)}\,\dd x\,\dd y .
+  \]
+  \begin{symlist}
+  \iint & 二重積分：對整個 $xy$ 平面積分，可理解為曲面 $\ee^{-(x^2+y^2)}$ 底下的「體積」 \\
+  \end{symlist}
+  \item \textbf{換成極座標}：被積函數只和 $r^2 = x^2 + y^2$ 有關，很適合用 $(r, \theta)$。
+        平面上一小塊面積，在極座標中是「徑向寬 $\dd r$」乘「弧長 $r\,\dd\theta$」（圖~\ref{fig:c2-polar-area}），所以 $\dd x\,\dd y \to r\,\dd r\,\dd\theta$：
+  \[
+    I^2 = \int_0^{2\pi}\dd\theta\int_0^{\infty}\ee^{-r^2}\,r\,\dd r .
+  \]
+  \begin{symlist}
+  r,\ \theta & 平面上的極座標：離原點距離與角度 \\
+  r\,\dd r\,\dd\theta & 極座標的面積元素 \\
+  \end{symlist}
+  \item \textbf{多出來的 $r$ 讓積分變簡單}：因為 $\frac{\dd}{\dd r}\left(-\frac{1}{2}\ee^{-r^2}\right) = r\ee^{-r^2}$，
+  \[
+    \int_0^{\infty}r\ee^{-r^2}\,\dd r = \left[-\frac{1}{2}\ee^{-r^2}\right]_0^{\infty} = 0 - \left(-\frac{1}{2}\right) = \frac{1}{2} .
+  \]
+  \begin{symlist}
+  \ee^{-r^2} & 在 $r \to \infty$ 時趨近 0，在 $r = 0$ 時等於 1 \\
+  \end{symlist}
+  \item \textbf{角度積分}：$\int_0^{2\pi}\dd\theta = 2\pi$。所以 $I^2 = 2\pi \cdot \frac{1}{2} = \pi$，$I = \sqrt{\pi}$。
+\end{enumerate}
+對一般的 $a$，令 $u = \sqrt{a}\,x$（$\dd x = \frac{\dd u}{\sqrt{a}}$），得到 $\int\ee^{-ax^2}\,\dd x = \frac{1}{\sqrt{a}}\sqrt{\pi}$，即式~\eqref{eq:c2-gauss-integral} 的第一條。
+第二條可以用分部積分得到（本章習題 2.14）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.1]
+  \draw[->, thick] (-0.3,0) -- (4.6,0) node[right, font=\small] {$x$};
+  \draw[->, thick] (0,-0.3) -- (0,3.8) node[above, font=\small] {$y$};
+  \draw[gray!60] (0,0) circle (2.5);
+  \draw[gray!60] (0,0) circle (3.1);
+  \draw[gray!50] (0,0) -- (30:3.9);
+  \draw[gray!50] (0,0) -- (42:3.9);
+  \fill[qmorange!50] (30:2.5) arc (30:42:2.5) -- (42:3.1) arc (42:30:3.1) -- cycle;
+  \draw[<->, qmblue] (22:2.5) -- (22:3.1);
+  \node[qmblue, font=\small, anchor=north west] at (22:2.75) {$\dd r$};
+  \node[qmteal, font=\small, anchor=south east] at (36:2.45) {$r\,\dd\theta$};
+  \draw[qmred] (0.8,0) arc (0:30:0.8);
+  \node[qmred, font=\small] at (15:1.05) {$\theta$};
+  \draw[qmred] (30:1.5) arc (30:42:1.5);
+  \node[qmred, font=\small, anchor=south west] at (40:1.5) {$\dd\theta$};
+  \node[font=\small, anchor=west, align=left] at (4.9,2.2) {小塊面積 $\approx$（徑向寬 $\dd r$）$\times$（弧長 $r\,\dd\theta$）\\$= r\,\dd r\,\dd\theta$\\[3pt]離原點越遠，同樣的 $\dd\theta$ 張出的弧越長，\\所以面積元素多一個因子 $r$。};
+\end{tikzpicture}
+\caption{極座標中的面積元素。弧長 $= $ 半徑 $\times$ 角度（弧度的定義，\S\ref{sec:c2-plane}），所以小塊的面積是 $r\,\dd r\,\dd\theta$。}
+\label{fig:c2-polar-area}
+\end{figure}
+
+\paragraph{應用：確認高斯分布已歸一化，且 $\sigma$ 確實是標準差。}取 $\mu = 0$，令 $a = \frac{1}{2\sigma^2}$：
+\[
+  \int\rho\,\dd x = \frac{1}{\sigma\sqrt{2\pi}}\sqrt{\frac{\pi}{a}} = \frac{1}{\sigma\sqrt{2\pi}}\sqrt{2\pi\sigma^2} = 1, \qquad
+  \ev{x^2} = \frac{1}{\sigma\sqrt{2\pi}}\cdot\frac{1}{2a}\sqrt{\frac{\pi}{a}} = \frac{1}{\sigma\sqrt{2\pi}}\cdot\sigma^2\sqrt{2\pi\sigma^2} = \sigma^2 .
+\]
+\begin{symlist}
+a & $= \frac{1}{2\sigma^2}$，所以 $\frac{\pi}{a} = 2\pi\sigma^2$、$\frac{1}{2a} = \sigma^2$ \\
+\ev{x} & $= 0$（被積函數 $x\rho(x)$ 左右反對稱，正負面積抵消） \\
+\end{symlist}
+所以 $\sigma^2 = \ev{x^2} - \ev{x}^2 = \sigma^2$。 $\checkmark$ 公式中的 $\sigma$ 確實就是標準差。
+
+\begin{physmeaning}[物理意義：機率密度在量子力學中的角色]
+\textbf{1. 位置是連續的，所以量子力學說的是機率密度。}第 3 章的玻恩規則說：$|\Psi(x,t)|^2$ 是\textbf{機率密度}，
+$|\Psi|^2\,\dd x$ 才是在 $x$ 附近 $\dd x$ 範圍內找到粒子的機率。$|\Psi|^2$ 的單位因此是 \si{m^{-1}}。
+
+\textbf{2. 古典與量子的對比。}本節的「彈跳球」是古典粒子：均勻分布在盒中。第 5 章會看到，量子的「盒中粒子」基態分布卻是中間多、兩端為 0，
+很像本節例題的拋物線——兩者在能量很高時才會趨於一致（對應原理）。
+
+\textbf{3. 應用}：機率密度的語言遍及科學：天氣預報的降雨機率、醫學檢驗的正常值範圍、半導體中電子的能量分布（費米—狄拉克分布）、
+恆星大氣中原子速度的分布（決定光譜線的寬度）。
+\end{physmeaning}
+
+\begin{simplebox}[白話版：機率密度]
+「機率密度」就像地圖上的\textbf{人口密度}：台北市中心每平方公里住很多人，山區很少。
+人口密度本身不是人數，要乘上面積才是人數；同樣地，$\rho(x)$ 要乘上寬度（或積分）才是機率。
+「歸一化」只是說：把整張地圖的人口全部加起來，要等於總人口（100\%）。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{展望：複數振幅＋機率密度＝波函數}
+\label{sec:c2-outlook}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+前面兩條線各自完成了：複數線告訴我們振幅是會旋轉、會干涉的箭頭；機率線告訴我們連續的位置要用機率密度描述。\\
+本節：把兩者接起來。如果在\textbf{每一個位置} $x$ 都放一支複數箭頭 $\psi(x)$，那麼 $|\psi(x)|^2$ 會是什麼？
+答案就是下一章的主角——\textbf{波函數}與它的機率詮釋。
+\end{bridge}
+
+\subsection{複數值的函數}
+
+到目前為止，函數 $f(x)$ 的值都是實數。現在允許函數的值是複數：對每個實數 $x$，$\psi(x)$ 是一個複數，
+可以寫成 $\psi(x) = \cTwoRe\,\psi(x) + \ii\,\cTwoIm\,\psi(x)$，或 $\psi(x) = |\psi(x)|\,\ee^{\ii\phi(x)}$。
+想像沿著 $x$ 軸每一點都插著一支箭頭（就像圖~\ref{fig:c2-phasor-wave}），箭頭的長度和方向都可以隨 $x$ 改變。
+
+這樣的函數有一個非常自然的「實數影子」：
+\begin{equation}\label{eq:c2-born-preview}
+  \rho(x) = |\psi(x)|^2 = \psi^*(x)\,\psi(x) .
+\end{equation}
+\begin{symlist}
+\psi(x) & 複數值函數，每一點的值是一支箭頭 \\
+\psi^*(x) & 它的共軛（每一點都取共軛） \\
+\rho(x) & 每一點箭頭長度的平方：一個\textbf{非負實數}函數 \\
+\end{symlist}
+由 \S\ref{sec:c2-algebra}，$|\psi(x)|^2$ 永遠 $\ge 0$——正好符合機率密度的要求。若再要求 $\int_{-\infty}^{\infty}|\psi(x)|^2\,\dd x = 1$（歸一化），
+它就是一個合格的機率密度。\textbf{這正是量子力學的做法}：第 3 章的\textbf{玻恩規則}說，粒子的狀態由一個複數值的\kw{波函數}{wave function} $\psi(x)$ 描述，
+而 $|\psi(x)|^2$ 是在 $x$ 附近找到粒子的機率密度。
+
+\subsection{一個具體的例子：高斯波包}
+
+考慮
+\begin{equation}\label{eq:c2-wavepacket}
+  \psi(x) = \frac{1}{(2\pi\sigma^2)^{\frac{1}{4}}}\,\ee^{-\frac{x^2}{4\sigma^2}}\,\ee^{\ii k_0x} .
+\end{equation}
+\begin{symlist}
+\sigma & 正的常數，控制波包的寬度（單位 m） \\
+k_0 & 常數，波數（單位 \si{rad.m^{-1}}） \\
+\ee^{-\frac{x^2}{4\sigma^2}} & 鐘形的「包絡」，決定箭頭\textbf{長度}如何隨 $x$ 變化 \\
+\ee^{\ii k_0x} & 相位因子：箭頭\textbf{方向}隨 $x$ 規律旋轉，每走 $\frac{2\pi}{k_0}$ 轉一圈 \\
+\frac{1}{(2\pi\sigma^2)^{\frac{1}{4}}} & 歸一化常數（下面驗證） \\
+\end{symlist}
+計算它的絕對值平方。三個因子分別取絕對值平方再相乘（式~\eqref{eq:c2-abs-prod}）：
+\[
+  |\psi(x)|^2 = \frac{1}{(2\pi\sigma^2)^{\frac{1}{2}}}\cdot\ee^{-\frac{2x^2}{4\sigma^2}}\cdot|\ee^{\ii k_0x}|^2
+             = \frac{1}{\sigma\sqrt{2\pi}}\,\ee^{-\frac{x^2}{2\sigma^2}}\cdot 1 .
+\]
+\begin{symlist}
+(2\pi\sigma^2)^{\frac{1}{2}} & $= \sigma\sqrt{2\pi}$ \\
+|\ee^{\ii k_0x}|^2 & $= 1$：相位因子對機率密度\textbf{沒有任何影響} \\
+\end{symlist}
+結果正是 \S\ref{sec:c2-continuous} 的\textbf{高斯分布}，中心 $\mu = 0$、標準差 $\sigma$！
+所以它已經歸一化，而且粒子位置的期望值 $\ev{x} = 0$、不確定度 $\sigma_x = \sigma$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=W1, width=0.52\textwidth, height=5.6cm,
+  xlabel={$\frac{x}{\sigma}$}, title={$\psi(x)$ 的實部、虛部與包絡}, title style={font=\small},
+  xmin=-3.5, xmax=3.5, ymin=-0.8, ymax=0.8, ytick={-0.5,0,0.5},
+  axis lines=left, samples=300, domain=-3.5:3.5,
+  legend style={at={(0.5,-0.32)}, anchor=north, legend columns=2, font=\scriptsize, draw=none},
+]
+\addplot[qmblue, thick] {0.6316*exp(-x^2/4)*cos(deg(5*x))};
+\addlegendentry{$\cTwoRe\,\psi$}
+\addplot[qmteal, thick, dashed] {0.6316*exp(-x^2/4)*sin(deg(5*x))};
+\addlegendentry{$\cTwoIm\,\psi$}
+\addplot[qmgray, thick] {0.6316*exp(-x^2/4)};
+\addlegendentry{$\pm|\psi|$（包絡）}
+\addplot[qmgray, thick, forget plot] {-0.6316*exp(-x^2/4)};
+\end{axis}
+\begin{axis}[
+  at={(W1.east)}, anchor=west, xshift=1.2cm,
+  width=0.46\textwidth, height=5.6cm,
+  xlabel={$\frac{x}{\sigma}$}, title={機率密度 $|\psi(x)|^2$}, title style={font=\small},
+  xmin=-3.5, xmax=3.5, ymin=0, ymax=0.48, ytick={0,0.2,0.4},
+  axis lines=left, samples=200, domain=-3.5:3.5,
+  legend style={at={(0.5,-0.32)}, anchor=north, font=\scriptsize, draw=none},
+]
+\addplot[qmorange, very thick, fill=qmorange!15] {0.3989*exp(-x^2/2)} \closedcycle;
+\addlegendentry{高斯分布，標準差 $\sigma$}
+\end{axis}
+\end{tikzpicture}
+\caption{高斯波包（取 $\sigma = 1$、$k_0 = 5$）。左：實部與虛部快速振盪（箭頭在旋轉），但箭頭長度 $|\psi|$ 是平滑的鐘形。
+右：$|\psi|^2$ 完全看不到振盪，只剩一個高斯分布。相位資訊「藏」了起來——它記錄的是粒子的\textbf{動量}（第 3 章）。}
+\label{fig:c2-wavepacket}
+\end{figure}
+
+\paragraph{相位藏著什麼？}既然 $\ee^{\ii k_0x}$ 對 $|\psi|^2$ 毫無影響，它還有什麼用？
+\begin{itemize}
+  \item 第 3 章會看到，$k_0$ 決定粒子的\textbf{動量} $p = \hbar k_0$（這就是第 1 章德布羅意關係 $p = \frac{h}{\lambda}$ 用 $k = \frac{2\pi}{\lambda}$ 改寫的結果）。
+        同樣的位置分布，$k_0 = 5$ 和 $k_0 = -5$ 分別代表往右跑和往左跑的粒子。
+  \item 兩個波包重疊時，它們的\textbf{相對相位}決定干涉圖樣（\S\ref{sec:c2-interference}）。
+\end{itemize}
+所以：\textbf{$|\psi|$ 告訴我們粒子「在哪裡」，相位告訴我們粒子「往哪裡跑」以及「如何干涉」。}兩者缺一不可——這就是為什麼波函數必須是複數。
+
+\subsection{本章工具在後面的用途}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{9.0cm}@{}}
+\toprule
+本章工具 & 後面在哪裡用 \\
+\midrule
+$|z|^2 = zz^*$ & 玻恩規則：機率密度 $|\Psi|^2 = \Psi^*\Psi$（第 3 章） \\
+歐拉公式 $\ee^{\ii\theta}$ & 平面波 $\ee^{\ii(kx - \omega t)}$（第 3 章）；定態的時間因子 $\ee^{-\ii\frac{Et}{\hbar}}$（第 4 章） \\
+微分＝乘上 $\ii k$ & 動量算符 $\hat{p} = -\ii\hbar\frac{\partial}{\partial x}$ 的由來（第 3 章） \\
+干涉公式 & 疊加態的機率密度隨時間振盪（第 4 章）；雙縫與波包干涉 \\
+歸一化 $\int\rho\,\dd x = 1$ & 波函數的歸一化條件（第 3 章起每一章） \\
+期望值、標準差 & $\ev{x}$、$\ev{p}$、$\sigma_x$、$\sigma_p$ 與不確定性原理（第 3、7 章） \\
+高斯函數與高斯積分 & 高斯波包（第 3 章）；諧振子基態（第 8 章）；變分法（第 12 章） \\
+泰勒級數 & 位能在極小值附近近似為拋物線 → 諧振子（第 8 章）；微擾理論（第 12 章） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{keyidea}[本章最重要的一句話]
+量子力學的基本物件是一個\textbf{複數值的函數} $\psi(x)$。它的\textbf{大小平方} $|\psi(x)|^2$ 是機率密度（可以用期望值、標準差描述），
+它的\textbf{相位}在相加時產生干涉。本章學的所有數學，都是為了能讀懂這一句話。
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c2-summary}
+% ------------------------------------------------------------
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{5.8cm}@{}}
+\toprule
+主題 & 關鍵公式 & 核心觀念 \\
+\midrule
+振幅的需求（\S2.1） & $P_{12} = |\psi_1 + \psi_2|^2$ & 振幅要能抵消且方向連續可調 → 平面上的箭頭 \\
+虛數（\S2.2） & $\ii^2 = -1$ & 為了解方程而自然出現；乘 $\ii$ ＝ 轉 $90^\circ$ \\
+複數代數（\S2.3） & $z = a + b\ii$，$z^* = a - b\ii$，$|z|^2 = zz^*$ & 實部、虛部都是實數；$|z|^2$ 是非負實數 \\
+複數平面（\S2.4） & $z = r(\cos\theta + \ii\sin\theta)$ & 加法＝箭頭相接；乘法＝長度相乘、角度相加 \\
+歐拉公式（\S2.5） & $\ee^{\ii\theta} = \cos\theta + \ii\sin\theta$ & 由泰勒級數得到；虛數次方＝旋轉；$\ee^{\ii\pi} = -1$ \\
+複數波（\S2.6） & $A\ee^{\ii(kx - \omega t)}$，$k = \frac{2\pi}{\lambda}$，$\omega = 2\pi f$ & 相位；微分＝乘上 $\ii k$ 或 $-\ii\omega$ \\
+干涉（\S2.7） & $|\psi_1 + \psi_2|^2 = |\psi_1|^2 + |\psi_2|^2 + 2\cTwoRe(\psi_1^*\psi_2)$ & 只有相對相位可觀測；條紋間距 $\frac{\lambda D}{d}$ \\
+離散機率（\S2.8） & $\ev{x} = \sum x_jP_j$，$\sigma^2 = \ev{x^2} - \ev{x}^2$ & 期望值＝重心；標準差＝寬度 \\
+連續機率（\S2.9） & $P = \int_a^b\rho\,\dd x$，$\int\rho\,\dd x = 1$ & 機率密度；高斯分布；高斯積分 \\
+展望（\S2.10） & $\rho(x) = |\psi(x)|^2$ & 複數振幅＋機率密度＝波函數 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vfill
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{7.2cm} >{\raggedright\arraybackslash}p{2.4cm}@{}}
+\toprule
+名稱 & 公式 & 出處 \\
+\midrule
+虛數單位 & $\ii^2 = -1$ & 式~\eqref{eq:c2-i-def} \\
+乘法 & $(a + b\ii)(c + d\ii) = (ac - bd) + (ad + bc)\ii$ & 式~\eqref{eq:c2-mult} \\
+共軛 & $z^* = a - b\ii$ & 式~\eqref{eq:c2-conj} \\
+絕對值平方 & $|z|^2 = zz^* = a^2 + b^2$ & 式~\eqref{eq:c2-abs2} \\
+倒數 & $\frac{1}{z} = \frac{z^*}{|z|^2}$ & 式~\eqref{eq:c2-inverse} \\
+極座標 & $a = r\cos\theta$，$b = r\sin\theta$，$r = \sqrt{a^2 + b^2}$ & 式~\eqref{eq:c2-polar-ab} \\
+泰勒級數 & $f(x) = \sum_{n=0}^{\infty}\frac{f^{(n)}(0)}{n!}x^n$ & 式~\eqref{eq:c2-taylor} \\
+歐拉公式 & $\ee^{\ii\theta} = \cos\theta + \ii\sin\theta$ & 式~\eqref{eq:c2-euler} \\
+指數形式 & $z = r\ee^{\ii\theta}$；$(r_1\ee^{\ii\theta_1})(r_2\ee^{\ii\theta_2}) = r_1r_2\ee^{\ii(\theta_1 + \theta_2)}$ & 式~\eqref{eq:c2-exp-mult} \\
+$\cos$、$\sin$ 的指數形式 & $\cos\theta = \frac{\ee^{\ii\theta} + \ee^{-\ii\theta}}{2}$，$\sin\theta = \frac{\ee^{\ii\theta} - \ee^{-\ii\theta}}{2\ii}$ & 式~\eqref{eq:c2-cos-sin-exp} \\
+波數與角頻率 & $k = \frac{2\pi}{\lambda}$，$\omega = 2\pi f$，$v = \frac{\omega}{k}$ & 式~\eqref{eq:c2-k}--\eqref{eq:c2-phase-velocity} \\
+複數波的微分 & $\frac{\dd}{\dd x}\ee^{\ii(kx - \omega t)} = \ii k\,\ee^{\ii(kx - \omega t)}$ & 式~\eqref{eq:c2-derivative} \\
+干涉公式 & $P_{12} = P_1 + P_2 + 2\sqrt{P_1P_2}\cos\Delta\phi$ & 式~\eqref{eq:c2-interference-polar} \\
+雙縫條紋間距 & $\Delta y = \frac{\lambda D}{d}$ & 式~\eqref{eq:c2-bright} \\
+期望值 & $\ev{x} = \sum_j x_jP_j$；$\ev{x} = \int x\rho(x)\,\dd x$ & 式~\eqref{eq:c2-expect-discrete}、\eqref{eq:c2-expect-cont} \\
+變異數 & $\sigma^2 = \ev{x^2} - \ev{x}^2$ & 式~\eqref{eq:c2-variance-short} \\
+高斯分布 & $\rho(x) = \frac{1}{\sigma\sqrt{2\pi}}\ee^{-\frac{(x - \mu)^2}{2\sigma^2}}$ & 式~\eqref{eq:c2-gaussian} \\
+高斯積分 & $\int_{-\infty}^{\infty}\ee^{-ax^2}\,\dd x = \sqrt{\frac{\pi}{a}}$ & 式~\eqref{eq:c2-gauss-integral} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+機率振幅（probability amplitude）・虛數單位（imaginary unit）・純虛數（purely imaginary number）・複數（complex number）・
+實部（real part）・虛部（imaginary part）・共軛複數（complex conjugate）・絕對值、模（absolute value, modulus）・
+代數基本定理（fundamental theorem of algebra）・複數平面（complex plane）・阿根圖（Argand diagram）・實軸（real axis）・虛軸（imaginary axis）・
+極座標（polar coordinates）・弧度（radian）・輻角（argument）・相位（phase）・棣美弗公式（de Moivre's formula）・
+泰勒級數（Taylor series）・階乘（factorial）・歐拉公式（Euler's formula）・歐拉恆等式（Euler's identity）・單位圓（unit circle）・
+波數（wave number）・角頻率（angular frequency）・週期（period）・相速度（phase velocity）・初相位（initial phase）・相位差（phase difference）・
+複數振幅（complex amplitude）・相量（phasor）・干涉項（interference term）・路程差（path difference）・
+隨機試驗（random experiment）・樣本空間（sample space）・事件（event）・機率（probability）・大數法則（law of large numbers）・
+歸一化（normalization）・互斥（mutually exclusive）・獨立（independent）・隨機變數（random variable）・機率分布（probability distribution）・
+期望值（expectation value）・加權平均（weighted average）・偏差（deviation）・變異數（variance）・標準差（standard deviation）・
+機率密度（probability density）・均勻分布（uniform distribution）・高斯分布、常態分布（Gaussian distribution, normal distribution）・
+中央極限定理（central limit theorem）・波函數（wave function）
+\par}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c2-exercises}
+% ------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{2.\arabic*}, leftmargin=2.8em]
+  \item \textbf{（複數四則運算）}設 $z_1 = 2 - 3\ii$，$z_2 = -1 + 4\ii$。求 $z_1 + z_2$、$z_1z_2$、$z_1^*$、$|z_2|$ 與 $\dfrac{z_1}{z_2}$。
+  \item \textbf{（虛數與方程）}(a) 解 $x^2 - 4x + 13 = 0$，並把其中一個解代回驗證。(b) 求 $\ii^{99}$。
+  \item \textbf{（極座標）}(a) 把 $-2 + 2\ii$ 與 $-\sqrt{3} - \ii$ 寫成 $r\ee^{\ii\theta}$；(b) 把 $4\ee^{-\ii\frac{\pi}{3}}$ 寫成 $a + b\ii$。
+  \item \textbf{（歐拉公式計算）}(a) 求 $(1 - \ii)^{10}$；(b) 求 $\ee^{\ii\frac{\pi}{3}}\,\ee^{\ii\frac{\pi}{6}}$，並用幾何說明結果。
+  \item \textbf{（證明題：倍角公式）}用歐拉公式證明：
+    (a) $\cos 2\theta = \cos^2\theta - \sin^2\theta$ 與 $\sin 2\theta = 2\sin\theta\cos\theta$；
+    (b) $\cos^2\theta = \dfrac{1 + \cos 2\theta}{2}$。
+  \item \textbf{（泰勒級數）}寫出 $\ee^{-x}$ 的泰勒級數前四項，用它估計 $\ee^{-0.1}$，並與真實值 $0.9048374$ 比較。
+  \item \textbf{（波的參數）}一道繩波為 $y(x,t) = 0.020\cos(15.7x - 628t)$（SI 單位）。求振幅、波長、頻率、週期、波速與傳播方向。
+  \item \textbf{（複數波的微分）}(a) 證明 $\dfrac{\dd^2}{\dd x^2}\ee^{\ii kx} = -k^2\ee^{\ii kx}$。(b) 對 $\psi = A\ee^{\ii(kx - \omega t)}$（$A$ 為實數），求 $|\psi|^2$。它和 $x$、$t$ 有關嗎？
+  \item \textbf{（干涉）}在屏幕某點，$\psi_1 = 0.4$，$\psi_2 = 0.3\,\ee^{\ii\phi}$。
+    (a) 求 $P_1$、$P_2$；(b) $P_{12}$ 的最大值與最小值各是多少、發生在什麼 $\phi$？
+    (c) 什麼 $\phi$ 使 $P_{12} = P_1 + P_2$？(d) 求 $\phi = \frac{\pi}{3}$ 時的 $P_{12}$。
+  \item \textbf{（雙縫條紋）}波長 \SI{532}{nm} 的綠色雷射照射縫距 $d = \SI{0.10}{mm}$ 的雙縫，屏幕距離 $D = \SI{2.0}{m}$。
+    (a) 求亮紋間距；(b) 第一條暗紋離中央多遠？(c) 在 $y = \frac{1}{3}\Delta y$ 處，亮度是中央的幾倍？
+  \item \textbf{（離散機率）}同時擲兩枚公正硬幣，$x$ 代表出現正面的個數。求：(a) $x$ 的機率分布；(b) 期望值 $\ev{x}$ 與 $\ev{x^2}$；(c) 標準差 $\sigma$；(d)「至少一個正面」的機率。
+  \item \textbf{（連續機率：指數分布）}放射性原子核「還要多久才衰變」的等待時間 $t$ 的機率密度為 $\rho(t) = C\ee^{-\frac{t}{\tau}}$（$t \ge 0$），$\tau$ 為常數。
+    (a) 求 $C$；(b) 證明 $\ev{t} = \tau$；(c) 求在 $t \le \tau$ 之內衰變的機率。
+  \item \textbf{（概念題）}(a) 為什麼量子力學的機率是 $|\psi|^2 = \psi^*\psi$，而不是 $\psi^2$？
+    (b) 把波函數乘上 $\ee^{\ii\alpha}$（$\alpha$ 為實數常數）會改變任何可觀測的機率嗎？那麼相位是不是完全沒有意義？
+  \item \textbf{（證明題：高斯積分）}已知 $\int_{-\infty}^{\infty}\ee^{-ax^2}\,\dd x = \sqrt{\frac{\pi}{a}}$，用分部積分證明
+    $\int_{-\infty}^{\infty}x^2\ee^{-ax^2}\,\dd x = \dfrac{1}{2a}\sqrt{\dfrac{\pi}{a}}$。
+  \item \textbf{（概念題）}用自己的話解釋：為什麼「振幅只能是實數（正或負）」無法解釋雙縫實驗中亮暗之間\textbf{平滑}變化的條紋？複數是怎麼解決這個問題的？
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c2-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成：\textbf{思路}、\textbf{步驟}、\textbf{答案}、\textbf{檢查與意義}、\textbf{常見錯誤}；概念題則是\textbf{完整回答}、\textbf{類比}與\textbf{意義}。
+建議先自己做，卡住時只看「思路」，再試一次。
+
+% ---------- 2.1 ----------
+\begin{solbox}{2.1}{複數四則運算}
+\sollabel{題目}設 $z_1 = 2 - 3\ii$，$z_2 = -1 + 4\ii$。求 $z_1 + z_2$、$z_1z_2$、$z_1^*$、$|z_2|$ 與 $\frac{z_1}{z_2}$。
+
+\sollabel{思路}加法：實部、虛部分開加（式~\eqref{eq:c2-add}）；乘法：乘開後 $\ii^2 = -1$（式~\eqref{eq:c2-mult}）；
+共軛：虛部變號；絕對值：$\sqrt{a^2 + b^2}$；除法：分子分母同乘分母的共軛（式~\eqref{eq:c2-div}）。
+
+\sollabel{步驟}
+\textbf{和}：$(2 + (-1)) + (-3 + 4)\ii = 1 + \ii$。\par
+\textbf{積}：$(2 - 3\ii)(-1 + 4\ii) = -2 + 8\ii + 3\ii - 12\ii^2 = -2 + 11\ii + 12 = 10 + 11\ii$。\par
+\textbf{共軛}：$z_1^* = 2 + 3\ii$。\quad \textbf{絕對值}：$|z_2| = \sqrt{(-1)^2 + 4^2} = \sqrt{17} \approx 4.12$。\par
+\textbf{商}：分母共軛為 $-1 - 4\ii$，$|z_2|^2 = 17$：
+\[
+  \frac{z_1}{z_2} = \frac{(2 - 3\ii)(-1 - 4\ii)}{17} = \frac{-2 - 8\ii + 3\ii + 12\ii^2}{17} = \frac{-14 - 5\ii}{17} \approx -0.824 - 0.294\ii .
+\]
+
+\sollabel{答案}$1 + \ii$；$10 + 11\ii$；$2 + 3\ii$；$\sqrt{17}$；$-\frac{14}{17} - \frac{5}{17}\ii$。
+
+\sollabel{檢查與意義}把商乘回 $z_2$：$\frac{(-14 - 5\ii)(-1 + 4\ii)}{17} = \frac{14 - 56\ii + 5\ii - 20\ii^2}{17} = \frac{34 - 51\ii}{17} = 2 - 3\ii = z_1$。 $\checkmark$
+也可檢查 $|z_1z_2| = |z_1||z_2|$：$\sqrt{100 + 121} = \sqrt{221} = \sqrt{13}\sqrt{17}$。 $\checkmark$
+
+\sollabel{常見錯誤}乘法時忘記 $-3\ii \cdot 4\ii = -12\ii^2 = +12$ 會變號；除法時只把分母乘上共軛卻忘了分子。
+\end{solbox}
+
+% ---------- 2.2 ----------
+\begin{solbox}{2.2}{虛數與方程}
+\sollabel{題目}(a) 解 $x^2 - 4x + 13 = 0$ 並驗證。(b) 求 $\ii^{99}$。
+
+\sollabel{思路}(a) 用公式解，判別式為負時用 $\sqrt{-a} = \ii\sqrt{a}$（式~\eqref{eq:c2-sqrt-neg}）。(b) $\ii$ 的次方四次一循環，看餘數。
+
+\sollabel{步驟}
+\textbf{(a)}$a = 1$、$b = -4$、$c = 13$：$b^2 - 4ac = 16 - 52 = -36$，$\sqrt{-36} = 6\ii$。
+$x = \frac{4 \pm 6\ii}{2} = 2 \pm 3\ii$。\par
+驗證 $x = 2 + 3\ii$：$x^2 = 4 + 12\ii + 9\ii^2 = -5 + 12\ii$；$-4x = -8 - 12\ii$；
+$x^2 - 4x + 13 = (-5 - 8 + 13) + (12 - 12)\ii = 0$。 $\checkmark$\par
+\textbf{(b)}$99 = 4 \times 24 + 3$，餘數 3，所以 $\ii^{99} = \ii^3 = -\ii$。
+
+\sollabel{答案}(a) $x = 2 \pm 3\ii$；(b) $-\ii$。
+
+\sollabel{檢查與意義}實係數二次方程的兩個複數根一定互為共軛（$2 + 3\ii$ 與 $2 - 3\ii$）：兩根之和 $= 4$（$= -\frac{b}{a}$），兩根之積 $= |2 + 3\ii|^2 = 13$（$= \frac{c}{a}$），都是實數。 $\checkmark$
+
+\sollabel{常見錯誤}把 $\sqrt{-36}$ 寫成 $-6$；或 (b) 用除以 4 的\textbf{商}而不是\textbf{餘數}。
+\end{solbox}
+
+% ---------- 2.3 ----------
+\begin{solbox}{2.3}{極座標}
+\sollabel{題目}(a) 把 $-2 + 2\ii$ 與 $-\sqrt{3} - \ii$ 寫成 $r\ee^{\ii\theta}$；(b) 把 $4\ee^{-\ii\frac{\pi}{3}}$ 寫成 $a + b\ii$。
+
+\sollabel{思路}$r = \sqrt{a^2 + b^2}$；角度先畫圖判斷象限，再用 $\arctan\frac{b}{a}$（左半平面要加 $\pi$）。反方向用 $a = r\cos\theta$、$b = r\sin\theta$。
+
+\sollabel{步驟}
+\textbf{(a)}$-2 + 2\ii$：$r = \sqrt{8} = 2\sqrt{2}$；點在第二象限，$\arctan\frac{2}{-2} = -\frac{\pi}{4}$，加 $\pi$ 得 $\theta = \frac{3\pi}{4}$（$135^\circ$）。所以 $-2 + 2\ii = 2\sqrt{2}\,\ee^{\ii\frac{3\pi}{4}}$。\par
+$-\sqrt{3} - \ii$：$r = \sqrt{3 + 1} = 2$；第三象限，$\arctan\frac{-1}{-\sqrt{3}} = \frac{\pi}{6}$，加 $\pi$ 得 $\theta = \frac{7\pi}{6}$（$210^\circ$，也可寫 $-\frac{5\pi}{6}$）。所以 $-\sqrt{3} - \ii = 2\ee^{\ii\frac{7\pi}{6}}$。\par
+\textbf{(b)}$4\left[\cos\left(-\frac{\pi}{3}\right) + \ii\sin\left(-\frac{\pi}{3}\right)\right] = 4\left(\frac{1}{2} - \ii\frac{\sqrt{3}}{2}\right) = 2 - 2\sqrt{3}\,\ii \approx 2 - 3.46\ii$。
+
+\sollabel{答案}(a) $2\sqrt{2}\,\ee^{\ii\frac{3\pi}{4}}$；$2\ee^{\ii\frac{7\pi}{6}}$。(b) $2 - 2\sqrt{3}\,\ii$。
+
+\sollabel{檢查與意義}代回：$2\sqrt{2}\cos\frac{3\pi}{4} = 2\sqrt{2}\cdot\left(-\frac{\sqrt{2}}{2}\right) = -2$ \checkmark；$2\cos\frac{7\pi}{6} = -\sqrt{3}$ \checkmark。
+負的輻角代表順時針，(b) 的點在第四象限，符合 $a > 0$、$b < 0$。
+
+\sollabel{常見錯誤}直接用計算機的 $\arctan$ 得到 $-\frac{\pi}{4}$ 或 $\frac{\pi}{6}$，忘記點在左半平面要加 $\pi$——結果箭頭指向完全相反的方向。
+\end{solbox}
+
+% ---------- 2.4 ----------
+\begin{solbox}{2.4}{歐拉公式計算}
+\sollabel{題目}(a) 求 $(1 - \ii)^{10}$；(b) 求 $\ee^{\ii\frac{\pi}{3}}\ee^{\ii\frac{\pi}{6}}$ 並用幾何說明。
+
+\sollabel{思路}高次方用指數形式最快：長度取次方、角度乘次數（式~\eqref{eq:c2-exp-mult}）。
+
+\sollabel{步驟}
+\textbf{(a)}$1 - \ii$：$r = \sqrt{2}$，第四象限，$\theta = -\frac{\pi}{4}$。
+$(1 - \ii)^{10} = (\sqrt{2})^{10}\ee^{-\ii\frac{10\pi}{4}} = 32\,\ee^{-\ii\frac{5\pi}{2}}$。
+因為 $-\frac{5\pi}{2} = -2\pi - \frac{\pi}{2}$，多轉的一整圈不影響方向，$\ee^{-\ii\frac{5\pi}{2}} = \ee^{-\ii\frac{\pi}{2}} = -\ii$。所以結果是 $-32\ii$。\par
+\textbf{(b)}$\ee^{\ii(\frac{\pi}{3} + \frac{\pi}{6})} = \ee^{\ii\frac{\pi}{2}} = \ii$。
+
+\sollabel{答案}(a) $-32\ii$；(b) $\ii$。
+
+\sollabel{檢查與意義}(a) 用直角座標驗證：$(1 - \ii)^2 = 1 - 2\ii + \ii^2 = -2\ii$，所以 $(1 - \ii)^{10} = (-2\ii)^5 = -32\ii^5 = -32\ii$。 $\checkmark$
+(b) 幾何：兩支單位箭頭分別轉 $60^\circ$ 和 $30^\circ$，相乘等於一共轉 $90^\circ$，指向正虛軸——長度仍是 1。
+
+\sollabel{常見錯誤}把 $(\sqrt{2})^{10}$ 算成 $2^{10}$；或以為角度要「相乘」而不是「相加」。
+\end{solbox}
+
+% ---------- 2.5 ----------
+\begin{solbox}{2.5}{證明題：倍角公式}
+\sollabel{題目}用歐拉公式證明 (a) $\cos 2\theta = \cos^2\theta - \sin^2\theta$、$\sin 2\theta = 2\sin\theta\cos\theta$；(b) $\cos^2\theta = \frac{1 + \cos 2\theta}{2}$。
+
+\sollabel{思路}(a) $\ee^{2\ii\theta}$ 可以用兩種方法算：直接套歐拉公式，或寫成 $(\ee^{\ii\theta})^2$ 再展開；兩者實部、虛部分別相等。
+(b) 用 $\cos\theta = \frac{\ee^{\ii\theta} + \ee^{-\ii\theta}}{2}$（式~\eqref{eq:c2-cos-sin-exp}）平方。
+
+\sollabel{步驟}
+\textbf{(a)}一方面，$\ee^{\ii(2\theta)} = \cos 2\theta + \ii\sin 2\theta$。另一方面，
+\[
+\begin{aligned}
+  \bigl(\ee^{\ii\theta}\bigr)^2 &= (\cos\theta + \ii\sin\theta)^2 = \cos^2\theta + 2\ii\sin\theta\cos\theta + \ii^2\sin^2\theta \\
+  &= (\cos^2\theta - \sin^2\theta) + \ii(2\sin\theta\cos\theta) .
+\end{aligned}
+\]
+兩者相等，實部對實部、虛部對虛部，即得兩條公式。\par
+\textbf{(b)}
+\[
+\begin{aligned}
+  \cos^2\theta &= \left(\frac{\ee^{\ii\theta} + \ee^{-\ii\theta}}{2}\right)^2 = \frac{\ee^{2\ii\theta} + 2\ee^{\ii\theta}\ee^{-\ii\theta} + \ee^{-2\ii\theta}}{4} \\
+  &= \frac{(\ee^{2\ii\theta} + \ee^{-2\ii\theta}) + 2}{4} = \frac{2\cos 2\theta + 2}{4} = \frac{1 + \cos 2\theta}{2} .
+\end{aligned}
+\]
+（用了 $\ee^{\ii\theta}\ee^{-\ii\theta} = \ee^0 = 1$，以及 $\ee^{2\ii\theta} + \ee^{-2\ii\theta} = 2\cos 2\theta$。）證畢。
+
+\sollabel{答案}如上。
+
+\sollabel{檢查與意義}取 $\theta = \frac{\pi}{3}$：$\cos\frac{2\pi}{3} = -\frac{1}{2}$，而 $\cos^2\frac{\pi}{3} - \sin^2\frac{\pi}{3} = \frac{1}{4} - \frac{3}{4} = -\frac{1}{2}$ \checkmark；
+$\cos^2\frac{\pi}{3} = \frac{1}{4}$，$\frac{1 + \cos\frac{2\pi}{3}}{2} = \frac{1 - \frac{1}{2}}{2} = \frac{1}{4}$ \checkmark。
+(b) 的公式在上一節推導雙縫干涉 $1 + \cos\Delta\phi = 2\cos^2\frac{\Delta\phi}{2}$ 時用過，也是第 5 章計算 $\int\sin^2$ 時的關鍵。
+
+\sollabel{常見錯誤}展開 $(\cos\theta + \ii\sin\theta)^2$ 時忘了 $\ii^2 = -1$，得到 $\cos^2\theta + \sin^2\theta$（那是 1，不是 $\cos 2\theta$）。
+\end{solbox}
+
+% ---------- 2.6 ----------
+\begin{solbox}{2.6}{泰勒級數估計 $\ee^{-0.1}$}
+\sollabel{題目}寫出 $\ee^{-x}$ 的泰勒級數前四項，估計 $\ee^{-0.1}$，並與 $0.9048374$ 比較。
+
+\sollabel{思路}在 $\ee^x$ 的級數（式~\eqref{eq:c2-exp-series}）中把 $x$ 換成 $-x$ 即可，奇數次方項變成負號。
+
+\sollabel{步驟}
+$\ee^{-x} = 1 - x + \frac{x^2}{2!} - \frac{x^3}{3!} + \cdots$。代入 $x = 0.1$：
+\[
+  1 - 0.1 + \frac{0.01}{2} - \frac{0.001}{6} = 1 - 0.1 + 0.005 - 0.0001667 = 0.9048333 .
+\]
+
+\sollabel{答案}$\ee^{-0.1} \approx 0.904833$，與真實值差約 $4.1 \times 10^{-6}$。
+
+\sollabel{檢查與意義}誤差大約就是下一項 $\frac{x^4}{4!} = \frac{0.0001}{24} \approx 4.2 \times 10^{-6}$，完全吻合：
+對小的 $x$，截斷後的誤差由第一個被丟掉的項決定。這也說明物理中常用的近似 $\ee^{-x} \approx 1 - x$（$x \ll 1$）有多準——只差 $\frac{x^2}{2}$。
+
+\sollabel{常見錯誤}忘記正負號交替，把所有項都加起來得到 $1.1052$（那是 $\ee^{+0.1}$）。
+\end{solbox}
+
+% ---------- 2.7 ----------
+\begin{solbox}{2.7}{波的參數}
+\sollabel{題目}$y(x,t) = 0.020\cos(15.7x - 628t)$（SI 單位）。求振幅、波長、頻率、週期、波速與方向。
+
+\sollabel{思路}與標準形式 $A\cos(kx - \omega t)$（式~\eqref{eq:c2-wave-real}）逐項比對，讀出 $A$、$k$、$\omega$，再用 $\lambda = \frac{2\pi}{k}$、$f = \frac{\omega}{2\pi}$、$v = \frac{\omega}{k}$。
+
+\sollabel{步驟}
+$A = \SI{0.020}{m}$，$k = \SI{15.7}{rad.m^{-1}}$，$\omega = \SI{628}{rad.s^{-1}}$。
+\[
+  \lambda = \frac{2\pi}{15.7}\ \text{m} \approx \SI{0.40}{m}, \quad
+  f = \frac{628}{2\pi}\ \text{Hz} \approx \SI{100}{Hz}, \quad
+  T = \frac{1}{f} \approx \SI{0.010}{s},
+\]
+\[
+  v = \frac{\omega}{k} = \frac{628}{15.7}\ \si{m.s^{-1}} = \SI{40}{m.s^{-1}} .
+\]
+相位是 $kx - \omega t$（兩項異號），波往 $+x$ 方向前進。
+
+\sollabel{答案}$A = \SI{2.0}{cm}$，$\lambda \approx \SI{0.40}{m}$，$f \approx \SI{100}{Hz}$，$T \approx \SI{0.01}{s}$，$v = \SI{40}{m.s^{-1}}$，往 $+x$ 方向。
+
+\sollabel{檢查與意義}$\lambda f = 0.40 \times 100 = 40$，與 $\frac{\omega}{k}$ 一致。 $\checkmark$
+（$15.7 \approx 5\pi$、$628 \approx 200\pi$，出題者故意讓數字漂亮。）
+
+\sollabel{常見錯誤}把 $628$ 直接當成頻率（忘了除以 $2\pi$），或把 $15.7$ 當成波長。
+\end{solbox}
+
+% ---------- 2.8 ----------
+\begin{solbox}{2.8}{複數波的微分}
+\sollabel{題目}(a) 證明 $\frac{\dd^2}{\dd x^2}\ee^{\ii kx} = -k^2\ee^{\ii kx}$。(b) 對 $\psi = A\ee^{\ii(kx - \omega t)}$ 求 $|\psi|^2$。
+
+\sollabel{思路}(a) 用兩次「微分＝乘上 $\ii k$」（式~\eqref{eq:c2-derivative}）。(b) 用 $|z|^2 = zz^*$ 或 $|r\ee^{\ii\theta}|^2 = r^2$。
+
+\sollabel{步驟}
+\textbf{(a)}$\frac{\dd}{\dd x}\ee^{\ii kx} = \ii k\,\ee^{\ii kx}$；再微一次：$\frac{\dd}{\dd x}\left(\ii k\,\ee^{\ii kx}\right) = \ii k \cdot \ii k\,\ee^{\ii kx} = \ii^2k^2\ee^{\ii kx} = -k^2\ee^{\ii kx}$。證畢。\par
+\textbf{(b)}$|\psi|^2 = \psi^*\psi = A\ee^{-\ii(kx - \omega t)} \cdot A\ee^{\ii(kx - \omega t)} = A^2\ee^0 = A^2$。
+
+\sollabel{答案}(a) 如上；(b) $|\psi|^2 = A^2$，與 $x$、$t$ 都無關。
+
+\sollabel{檢查與意義}(a) 取實部：$\frac{\dd^2}{\dd x^2}\cos kx = -k^2\cos kx$，和直接微分 $\cos$ 兩次的結果一致。 $\checkmark$
+「二階導數＝$-k^2$ 倍的自己」正是第 4 章薛丁格方程中動能項的核心：$-\frac{\hbar^2}{2m}\frac{\dd^2}{\dd x^2}\ee^{\ii kx} = \frac{\hbar^2k^2}{2m}\ee^{\ii kx}$。
+(b) 說明一個純平面波在各處被找到的機率都相同——第 3 章會看到這代表動量完全確定、位置完全不確定。
+
+\sollabel{常見錯誤}(b) 算成 $\psi^2 = A^2\ee^{2\ii(kx - \omega t)}$，這是複數，不是機率。
+\end{solbox}
+
+% ---------- 2.9 ----------
+\begin{solbox}{2.9}{干涉}
+\sollabel{題目}$\psi_1 = 0.4$，$\psi_2 = 0.3\,\ee^{\ii\phi}$。求 (a) $P_1$、$P_2$；(b) $P_{12}$ 的最大、最小值；(c) 使 $P_{12} = P_1 + P_2$ 的 $\phi$；(d) $\phi = \frac{\pi}{3}$ 時的 $P_{12}$。
+
+\sollabel{思路}用干涉公式 $P_{12} = P_1 + P_2 + 2\sqrt{P_1P_2}\cos\Delta\phi$（式~\eqref{eq:c2-interference-polar}），這裡 $\Delta\phi = \phi$。
+
+\sollabel{步驟}
+\textbf{(a)}$P_1 = 0.16$，$P_2 = |0.3\ee^{\ii\phi}|^2 = 0.09$。\par
+\textbf{(b)}$P_{12} = 0.25 + 2(0.4)(0.3)\cos\phi = 0.25 + 0.24\cos\phi$。
+最大 $0.25 + 0.24 = 0.49 = (0.4 + 0.3)^2$，在 $\phi = 0$（或 $2\pi$ 的整數倍）；最小 $0.25 - 0.24 = 0.01 = (0.4 - 0.3)^2$，在 $\phi = \pi$。\par
+\textbf{(c)}$\cos\phi = 0$：$\phi = \frac{\pi}{2}$ 或 $\frac{3\pi}{2}$。\par
+\textbf{(d)}$\cos\frac{\pi}{3} = \frac{1}{2}$：$P_{12} = 0.25 + 0.12 = 0.37$。
+
+\sollabel{答案}(a) 0.16、0.09；(b) 最大 0.49（$\phi = 0$）、最小 0.01（$\phi = \pi$）；(c) $\phi = \frac{\pi}{2}, \frac{3\pi}{2}$；(d) 0.37。
+
+\sollabel{檢查與意義}(d) 直接相加：$\psi_2 = 0.3(0.5 + 0.866\ii) = 0.15 + 0.260\ii$，$\psi_1 + \psi_2 = 0.55 + 0.260\ii$，$|\cdot|^2 = 0.3025 + 0.0675 = 0.37$。 $\checkmark$
+兩振幅大小不同時，暗紋不會全黑（最小 0.01）；條紋的「對比度」取決於兩振幅是否接近。
+
+\sollabel{常見錯誤}以為最大值是 $P_1 + P_2 = 0.25$ 的兩倍，或把 $P_{12}$ 的最大值寫成 $0.4 + 0.3 = 0.7$（忘了平方）。
+\end{solbox}
+
+% ---------- 2.10 ----------
+\begin{solbox}{2.10}{雙縫條紋}
+\sollabel{題目}$\lambda = \SI{532}{nm}$，$d = \SI{0.10}{mm}$，$D = \SI{2.0}{m}$。(a) 亮紋間距；(b) 第一條暗紋位置；(c) $y = \frac{1}{3}\Delta y$ 處的相對亮度。
+
+\sollabel{思路}(a) $\Delta y = \frac{\lambda D}{d}$（式~\eqref{eq:c2-bright}）。(b) 暗紋在 $\Delta\phi = \pi$，即 $y = \frac{1}{2}\Delta y$。(c) $\Delta\phi = 2\pi\frac{y}{\Delta y}$，亮度 $\propto\cos^2\frac{\Delta\phi}{2}$（式~\eqref{eq:c2-fringes}）。
+
+\sollabel{步驟}
+\textbf{(a)}$\Delta y = \frac{(\num{532e-9})(2.0)}{\num{1.0e-4}}\ \text{m} = \SI{1.06e-2}{m} \approx \SI{10.6}{mm}$。\par
+\textbf{(b)}$y = \frac{1}{2}\Delta y \approx \SI{5.3}{mm}$。\par
+\textbf{(c)}$\Delta\phi = 2\pi \times \frac{1}{3} = \frac{2\pi}{3}$，相對亮度 $= \cos^2\frac{\pi}{3} = \frac{1}{4}$。
+
+\sollabel{答案}(a) 約 \SI{10.6}{mm}；(b) 約 \SI{5.3}{mm}；(c) 中央亮度的 $\frac{1}{4}$。
+
+\sollabel{檢查與意義}公分等級的條紋肉眼就看得清楚，這是課堂上常見的雷射雙縫示範。(c) 也可以用箭頭圖想：兩支等長箭頭夾 $120^\circ$，
+相加後長度等於單支箭頭（正三角形），機率是單縫的 1 倍、是中央（單縫的 4 倍）的 $\frac{1}{4}$。 $\checkmark$
+
+\sollabel{常見錯誤}忘記把 nm、mm 換成 m；或把 (c) 的亮度算成 $\cos^2\frac{2\pi}{3}$（忘了半角）——恰好也是 $\frac{1}{4}$，但在其他位置就會錯。
+\end{solbox}
+
+% ---------- 2.11 ----------
+\begin{solbox}{2.11}{兩枚硬幣}
+\sollabel{題目}擲兩枚公正硬幣，$x$ 為正面個數。求分布、$\ev{x}$、$\ev{x^2}$、$\sigma$，以及至少一個正面的機率。
+
+\sollabel{思路}列出 4 種同樣可能的結果（正正、正反、反正、反反），數出每個 $x$ 值的機率，再套式~\eqref{eq:c2-expect-discrete}、\eqref{eq:c2-variance-short}。
+
+\sollabel{步驟}
+$P(0) = \frac{1}{4}$（反反），$P(1) = \frac{2}{4} = \frac{1}{2}$（正反、反正），$P(2) = \frac{1}{4}$（正正）；總和為 1。\par
+$\ev{x} = 0 \cdot \frac{1}{4} + 1 \cdot \frac{1}{2} + 2 \cdot \frac{1}{4} = 1$；
+$\ev{x^2} = 0 + 1 \cdot \frac{1}{2} + 4 \cdot \frac{1}{4} = 1.5$；
+$\sigma^2 = 1.5 - 1^2 = 0.5$，$\sigma = \sqrt{0.5} \approx 0.71$。\par
+至少一個正面 $= 1 - P(0) = \frac{3}{4}$。
+
+\sollabel{答案}分布 $\left(\frac{1}{4}, \frac{1}{2}, \frac{1}{4}\right)$；$\ev{x} = 1$；$\ev{x^2} = 1.5$；$\sigma \approx 0.71$；$\frac{3}{4}$。
+
+\sollabel{檢查與意義}期望值 1 符合直覺（每枚硬幣平均 0.5 個正面）。「至少一個」用「1 減去一個都沒有」算最快——這是利用歸一化的常見技巧。
+
+\sollabel{常見錯誤}把 (正反) 與 (反正) 當成同一種結果，得到 $P(1) = \frac{1}{3}$——三種「結果」並不是同樣可能的。
+\end{solbox}
+
+% ---------- 2.12 ----------
+\begin{solbox}{2.12}{指數分布}
+\sollabel{題目}$\rho(t) = C\ee^{-\frac{t}{\tau}}$（$t \ge 0$）。(a) 求 $C$；(b) 證明 $\ev{t} = \tau$；(c) 求 $t \le \tau$ 的機率。
+
+\sollabel{思路}(a) 歸一化 $\int_0^{\infty}\rho\,\dd t = 1$。(b) $\ev{t} = \int_0^\infty t\rho\,\dd t$，用分部積分 $\int u\,\dd v = uv - \int v\,\dd u$。(c) $\int_0^{\tau}\rho\,\dd t$。
+
+\sollabel{步驟}
+\textbf{(a)}$\int_0^{\infty}C\ee^{-\frac{t}{\tau}}\,\dd t = C\left[-\tau\ee^{-\frac{t}{\tau}}\right]_0^{\infty} = C(0 + \tau) = C\tau = 1$，所以 $C = \frac{1}{\tau}$。\par
+\textbf{(b)}取 $u = t$、$\dd v = \ee^{-\frac{t}{\tau}}\dd t$，則 $\dd u = \dd t$、$v = -\tau\ee^{-\frac{t}{\tau}}$：
+\[
+  \int_0^{\infty}t\,\ee^{-\frac{t}{\tau}}\,\dd t = \left[-\tau t\,\ee^{-\frac{t}{\tau}}\right]_0^{\infty} + \tau\int_0^{\infty}\ee^{-\frac{t}{\tau}}\,\dd t = 0 + \tau \cdot \tau = \tau^2 .
+\]
+（第一項在 $t = 0$ 為 0；$t \to \infty$ 時指數衰減比 $t$ 增長快得多，也趨近 0。）所以 $\ev{t} = \frac{1}{\tau}\cdot\tau^2 = \tau$。\par
+\textbf{(c)}$\int_0^{\tau}\frac{1}{\tau}\ee^{-\frac{t}{\tau}}\,\dd t = \left[-\ee^{-\frac{t}{\tau}}\right]_0^{\tau} = 1 - \ee^{-1} \approx 0.632$。
+
+\sollabel{答案}(a) $C = \frac{1}{\tau}$；(b) $\ev{t} = \tau$；(c) 約 63.2\%。
+
+\sollabel{檢查與意義}$\tau$ 稱為\kw{平均壽命}{mean lifetime}。例如自由中子的平均壽命約 880 秒（約 15 分鐘）：
+一群自由中子中，約 63\% 會在 15 分鐘內衰變。注意平均壽命不是半衰期；半衰期是 $\tau\ln 2 \approx 0.693\tau$（使機率等於 $\frac{1}{2}$ 的時間）。
+
+\sollabel{常見錯誤}以為「平均壽命內」會衰變一半——那是半衰期的定義，兩者差 $\ln 2$ 倍。
+\end{solbox}
+
+% ---------- 2.13 ----------
+\begin{solbox}{2.13}{概念題：為什麼是 $\psi^*\psi$？相位有意義嗎？}
+\sollabel{題目}(a) 為什麼機率是 $|\psi|^2 = \psi^*\psi$ 而不是 $\psi^2$？(b) 乘上 $\ee^{\ii\alpha}$ 會改變機率嗎？相位是否毫無意義？
+
+\sollabel{思路}考的是 \S\ref{sec:c2-algebra} 的「$|z|^2 \ne z^2$」與 \S\ref{sec:c2-interference} 的「整體相位與相對相位」。
+
+\sollabel{完整回答}
+\begin{enumerate}
+  \item 機率必須是 0 到 1 之間的\textbf{實數}。$\psi^2$ 一般是複數：例如 $\psi = 0.5\ii$ 時 $\psi^2 = -0.25$，是負的；$\psi = 0.3 + 0.4\ii$ 時 $\psi^2 = -0.07 + 0.24\ii$，根本不是實數。
+        而 $\psi^*\psi = (\cTwoRe\,\psi)^2 + (\cTwoIm\,\psi)^2$ 永遠是非負實數。幾何上，$\psi^*$ 是鏡像，相乘時方向抵消只留下長度平方。
+  \item 乘上 $\ee^{\ii\alpha}$：$|\ee^{\ii\alpha}\psi|^2 = |\ee^{\ii\alpha}|^2|\psi|^2 = |\psi|^2$，機率不變。所以\textbf{整體}相位量不到。
+  \item 但相位不是毫無意義：兩個振幅相加時，\textbf{相對}相位 $\Delta\phi$ 決定干涉項 $2\sqrt{P_1P_2}\cos\Delta\phi$，干涉條紋就是相對相位的直接證據。
+        此外，波函數中「隨位置變化的相位」（如 $\ee^{\ii k_0x}$）記錄了粒子的動量（\S\ref{sec:c2-outlook}）。
+\end{enumerate}
+
+\sollabel{類比}整體相位像把整張地圖旋轉一個角度：所有城市之間的距離和相對方向都不變，任何旅行都不受影響。
+但如果只轉動其中一座城市（相對相位改變），它和其他城市的距離就變了——這才看得出來。
+
+\sollabel{意義}量子力學中「$\psi$ 與 $\ee^{\ii\alpha}\psi$ 代表同一個物理狀態」是基本原則；而相對相位是量子干涉、量子計算的核心資源。
+\end{solbox}
+
+% ---------- 2.14 ----------
+\begin{solbox}{2.14}{證明題：$\int x^2\ee^{-ax^2}\,\dd x$}
+\sollabel{題目}已知 $\int_{-\infty}^{\infty}\ee^{-ax^2}\,\dd x = \sqrt{\frac{\pi}{a}}$，證明 $\int_{-\infty}^{\infty}x^2\ee^{-ax^2}\,\dd x = \frac{1}{2a}\sqrt{\frac{\pi}{a}}$。
+
+\sollabel{思路}把 $x^2\ee^{-ax^2}$ 拆成 $x \cdot \left(x\ee^{-ax^2}\right)$。後者有簡單的反導數 $-\frac{1}{2a}\ee^{-ax^2}$（連鎖律），所以適合分部積分。
+
+\sollabel{步驟}
+令 $u = x$、$\dd v = x\ee^{-ax^2}\,\dd x$。則 $\dd u = \dd x$，$v = -\frac{1}{2a}\ee^{-ax^2}$（檢查：$\frac{\dd}{\dd x}\left(-\frac{1}{2a}\ee^{-ax^2}\right) = -\frac{1}{2a}\cdot(-2ax)\ee^{-ax^2} = x\ee^{-ax^2}$ \checkmark）。
+\[
+  \int_{-\infty}^{\infty}x^2\ee^{-ax^2}\,\dd x = \left[-\frac{x}{2a}\ee^{-ax^2}\right]_{-\infty}^{\infty} + \frac{1}{2a}\int_{-\infty}^{\infty}\ee^{-ax^2}\,\dd x
+  = 0 + \frac{1}{2a}\sqrt{\frac{\pi}{a}} .
+\]
+第一項為 0，因為 $x \to \pm\infty$ 時 $\ee^{-ax^2}$ 比 $x$ 增長快得多地趨近 0。證畢。
+
+\sollabel{答案}$\int_{-\infty}^{\infty}x^2\ee^{-ax^2}\,\dd x = \frac{1}{2a}\sqrt{\frac{\pi}{a}}$。
+
+\sollabel{檢查與意義}取 $a = \frac{1}{2\sigma^2}$ 並除以歸一化常數，可得高斯分布的 $\ev{x^2} = \sigma^2$（\S\ref{sec:c2-continuous} 末），確認公式中的 $\sigma$ 就是標準差。
+第 3 章計算高斯波包的 $\sigma_x$、第 8 章計算諧振子基態的 $\ev{x^2}$ 都會直接用到這個結果。
+
+\sollabel{常見錯誤}選 $u = x^2$、$\dd v = \ee^{-ax^2}\dd x$——但 $\ee^{-ax^2}$ 沒有基本函數的反導數，這條路走不通。
+\end{solbox}
+
+% ---------- 2.15 ----------
+\begin{solbox}{2.15}{概念題：為什麼實數振幅不夠？}
+\sollabel{題目}為什麼實數振幅無法解釋平滑變化的干涉條紋？複數如何解決？
+
+\sollabel{思路}回到 \S\ref{sec:c2-motivation} 的三個要求：可相加、可抵消、可\textbf{連續地}部分抵消。
+
+\sollabel{完整回答}
+\begin{enumerate}
+  \item 單縫機率 $P_2 = |\psi_2|^2$ 在屏幕上平滑且處處不為 0，所以 $|\psi_2|$ 處處不為 0。
+  \item 亮紋處 $\psi_1$、$\psi_2$ 同號，暗紋處異號；從亮紋走到暗紋，$\psi_2$ 必須連續地改變正負號。
+  \item 實數連續地改變正負號，中途一定經過 0，與第 1 點矛盾。所以實數振幅不可能。
+  \item 複數振幅是平面上的箭頭：長度 $|\psi_2|$ 可以保持不變，只讓方向（相位）連續轉動。相位差 $\Delta\phi$ 從 0 平滑變到 $\pi$，
+        機率 $P_1 + P_2 + 2\sqrt{P_1P_2}\cos\Delta\phi$ 也平滑地從最大變到最小。
+\end{enumerate}
+
+\sollabel{類比}實數像一台只能前進或倒車的車，要從前進變成倒車，一定要先停下來（速度為 0）；
+複數像一艘船，可以保持同樣的速率，慢慢把船頭轉到相反方向。
+
+\sollabel{意義}量子力學使用複數不是數學上的偏好，而是實驗（連續的干涉條紋）逼出來的。
+\end{solbox}
+
+\begin{keyidea}[下一章預告]
+本章準備好了兩件工具：\textbf{複數}（振幅是會轉動、會干涉的箭頭，$|\psi|^2 = \psi^*\psi$）與\textbf{機率密度}（$\rho(x)$、歸一化、$\ev{x}$、$\sigma$）。
+第 3 章將把它們結合成量子力學的核心物件——\kw{波函數}{wave function} $\Psi(x,t)$：
+玻恩的機率詮釋、歸一化、$\ev{x}$ 與 $\sigma_x$、平面波與動量 $p = \hbar k$、波包，
+最後是海森堡的\textbf{不確定性原理} $\sigma_x\sigma_p \ge \frac{\hbar}{2}$。
+\end{keyidea}

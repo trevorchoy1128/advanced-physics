@@ -1,0 +1,4188 @@
+% ============================================================
+%  第十二章  近似方法與展望
+% ============================================================
+\chapter{近似方法與展望}
+\label{ch:c12}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說明為什麼真實世界中絕大多數量子問題（氦原子、分子、固體）\textbf{沒有精確解}，以及物理學家如何面對它；
+  \item 一步一步推導\textbf{定態微擾理論}的一階與二階能量修正，並用它計算「無限位能井加一個小台階」與「非諧振子」；
+  \item 用 $2\times 2$ 矩陣處理\textbf{簡併微擾}，解釋斯塔克效應與塞曼效應；
+  \item 證明\textbf{變分原理}，並用它估計無限位能井、諧振子、氫原子與\textbf{氦原子}的基態能量（$-77.5$ eV，實驗值 $-79.0$ eV）；
+  \item 描述光與原子交換能量的三種方式（吸收、受激發射、自發發射），理解選擇定則與\textbf{雷射}的原理；
+  \item 用 \textbf{WKB 近似}重新理解量子穿隧；
+  \item 用一個簡單而正確的論證說明\textbf{貝爾不等式}，以及實驗為什麼排除了「局域隱變數」；
+  \item 認識\textbf{量子位元}、布洛赫球、量子計算與量子密碼，並分辨其中的事實與誇大；
+  \item 回顧整冊的故事線，知道第二冊、第三冊要往哪裡走。
+\end{enumerate}
+\end{keyidea}
+\begin{keyidea}[本章目標（續）]
+
+\medskip
+\textbf{本章的故事線：}到第 11 章為止，我們已經擁有量子力學的全部「規則」：
+波函數、薛丁格方程、算符與測量、角動量、自旋與包立原理。
+但一個尷尬的事實是：用這套規則能\textbf{精確}解出來的問題，只有少數幾個（無限位能井、諧振子、氫原子……）。
+連只多了一個電子的\textbf{氦原子}都解不出來。
+本章前半部回答：\textbf{「解不出來」的時候怎麼辦？}答案是一組強大的\textbf{近似方法}——
+微擾理論（「差一點點」就是可解問題）、變分法（「猜」一個波函數再改進）、含時微擾（光如何讓原子跳躍）、WKB（波長慢慢變化時）。
+本章後半部則往另一個方向走：把第 1 章雙縫實驗中的「機率振幅」與第 11 章的「兩個自旋」結合起來，
+得到\textbf{量子糾纏}——一種古典世界完全沒有的關聯。貝爾不等式讓我們能用實驗檢驗它，
+而量子電腦與量子密碼正在把它變成科技。最後，我們回頭看整冊走過的路，並展望後面兩冊。
+閱讀時請一直問自己：\textbf{這個方法（或現象）利用的是量子力學的哪一條基本規則？}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=2.9cm, align=center, font=\small, minimum height=1.35cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  % 第一列
+  \node[sec] (s1) at (0,0) {\S\ref{sec:c12-why} 為什麼需要近似\\\textbf{氦原子解不出來}};
+  \node[sec] (s2) at (5.6,0) {\S\ref{sec:c12-pert} 微擾理論\\\textbf{差一點點的問題}\\$E_n^{(1)} = \matel{n}{\op{H}'}{n}$};
+  \node[sec] (s3) at (11.2,0) {\S\ref{sec:c12-degen} 簡併微擾\\\textbf{斯塔克、塞曼效應}};
+  % 第二列
+  \node[sec] (s4) at (11.2,-3.1) {\S\ref{sec:c12-var} 變分法\\\textbf{猜波函數}\\$\ev{H} \ge E_0$};
+  \node[sec] (s5) at (5.6,-3.1) {\S\ref{sec:c12-td} 含時微擾\\\textbf{吸收與發射光}};
+  \node[sec] (s6) at (0,-3.1) {\S\ref{sec:c12-laser} 雷射\\\textbf{受激發射的放大}};
+  % 第三列
+  \node[sec] (s7) at (0,-6.2) {\S\ref{sec:c12-wkb} WKB 近似\\\textbf{再看穿隧}};
+  \node[sec, draw=qmred, fill=qmred!6] (s8) at (5.6,-6.2) {\S\ref{sec:c12-bell} 量子糾纏\\\textbf{貝爾不等式}};
+  \node[sec, draw=qmred, fill=qmred!6] (s9) at (11.2,-6.2) {\S\ref{sec:c12-qinfo} 量子資訊\\\textbf{量子位元、計算、密碼}};
+  \draw (s1) -- node[above, q] {只差一個} node[below, q] {小項？} (s2);
+  \draw (s2) -- node[above, q] {能階重疊} node[below, q] {怎麼辦？} (s3);
+  \draw (s3) -- node[left, q, pos=0.45] {氦原子的修正\\不算小怎麼辦？} (s4);
+  \draw (s4) -- node[above, q] {位能隨} node[below, q] {時間變？} (s5);
+  \draw (s5) -- node[above, q] {讓發射} node[below, q] {自我放大} (s6);
+  \draw (s6) -- node[right, q, pos=0.45] {還有別的近似？\\波長慢慢變時} (s7);
+  \draw (s7) -- node[above, q] {量子只是} node[below, q] {近似古典？} (s8);
+  \draw (s8) -- node[above, q] {糾纏能} node[below, q] {做什麼？} (s9);
+\end{tikzpicture}
+\caption{本章地圖。藍框是「近似方法」（怎麼算），紅框是「量子特有的現象與應用」（算出來的東西多奇妙）。
+每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:c12-map}
+\end{figure}
+
+\begin{bridge}[承接第 11 章]
+第 11 章我們學會了自旋、全同粒子與包立不相容原理，並用「電子一個一個往上填」的圖像解釋了週期表。
+但那個圖像有一個沒有說出口的假設：\textbf{每個電子各自待在類似氫原子的軌域裡，彼此不太干擾。}
+這其實只是一個近似——電子之間有很強的庫侖排斥力。
+這個排斥力到底有多重要？我們能不能把它算出來？本章就從這個問題出發。
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{為什麼需要近似方法}
+\label{sec:c12-why}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+前面各章解出了幾個漂亮的精確解。但真實世界的原子、分子幾乎都比那些問題複雜。
+本節要回答：\textbf{有哪些問題能精確解？為什麼只多一個電子的氦原子就解不出來？解不出來時有哪些策略？}
+\end{bridge}
+
+\subsection{精確可解的問題其實非常少}
+
+回顧一下到目前為止我們\textbf{精確}解出薛丁格方程的問題。
+「精確解」的意思是：能量與波函數都可以寫成一條明確的公式，不需要任何近似或電腦數值計算。
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+問題 & 能量公式 & 在哪裡學過、用途 \\
+\midrule
+無限位能井 & $E_n = \dfrac{n^2\pi^2\hbar^2}{2mL^2}$ & 第 5 章；量子點、共軛染料分子的顏色 \\
+量子諧振子 & $E_n = \left(n+\dfrac{1}{2}\right)\hbar\omega$ & 第 8 章；分子振動、聲子、光子 \\
+氫原子（類氫離子） & $E_n = -\dfrac{Z^2 \times \SI{13.6}{eV}}{n^2}$ & 第 10 章；原子光譜、化學的基礎 \\
+自由粒子 & $E = \dfrac{\hbar^2 k^2}{2m}$（連續） & 第 3、5 章；波包 \\
+自旋在均勻磁場中 & $E = \mp\dfrac{\gamma\hbar B}{2}$ & 第 11 章；核磁共振、MRI \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+表中 $\hbar = \frac{h}{2\pi}$ 是約化普朗克常數，$m$ 是粒子質量，$L$ 是井寬，$\omega$ 是諧振子的角頻率，
+$Z$ 是原子核的電荷數（氫 $Z=1$，氦離子 He$^+$ 的 $Z=2$），$k$ 是波數，$\gamma$ 是旋磁比、$B$ 是磁場。
+這些符號在前面各章都已定義，這裡只是把它們集中在一起。
+
+這張表看起來不短，但請注意兩件事：
+\begin{enumerate}
+  \item 每一個都只有\textbf{一個粒子}（氫原子是兩個粒子，但用約化質量可以化成一個粒子的問題，見第 10 章）；
+  \item 每一個的位能都有特別的\textbf{對稱性}或特別簡單的形狀（盒子、拋物線、$\frac{1}{r}$）。
+\end{enumerate}
+現實中的系統幾乎都不滿足這兩個條件。週期表上除了氫以外的每一個原子、每一個分子、每一塊固體，
+都有\textbf{兩個以上互相作用的電子}。
+
+\subsection{最簡單的「解不出來」的例子：氦原子}
+
+氦原子有一個電荷為 $+2e$ 的原子核，和兩個電子。
+原子核比電子重約 7300 倍，我們可以把它當作固定在原點不動（這本身也是一種近似，但誤差只有萬分之一的量級）。
+兩個電子的位置分別記作 $\vec{r}_1$ 與 $\vec{r}_2$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 原子核
+  \shade[ball color=qmred] (0,0) circle (0.28);
+  \node[white, font=\scriptsize\bfseries] at (0,0) {$+2e$};
+  % 電子
+  \shade[ball color=qmblue] (-3.2,1.6) circle (0.18);
+  \shade[ball color=qmblue] (3.0,1.9) circle (0.18);
+  \node[font=\small, qmblue, above left] at (-3.3,1.7) {電子 1（$-e$）};
+  \node[font=\small, qmblue, above right] at (3.1,2.0) {電子 2（$-e$）};
+  % 向量
+  \draw[->, thick, qmteal] (-0.25,0.12) -- (-3.02,1.52) node[midway, below left, font=\small] {$\vec{r}_1$};
+  \draw[->, thick, qmteal] (0.25,0.15) -- (2.84,1.8) node[midway, below right, font=\small] {$\vec{r}_2$};
+  \draw[<->, thick, qmorange, dashed] (-3.0,1.68) -- (2.8,1.95) node[midway, above, font=\small] {$r_{12} = |\vec{r}_1 - \vec{r}_2|$};
+  % 力的說明
+  \node[font=\small, align=center, anchor=north] at (-3.6,-0.2) {吸引：原子核拉電子 1\\$-\dfrac{2e^2}{4\pi\varepsilon_0 r_1}$};
+  \node[font=\small, align=center, anchor=north] at (3.6,-0.2) {吸引：原子核拉電子 2\\$-\dfrac{2e^2}{4\pi\varepsilon_0 r_2}$};
+  \node[font=\small, align=center, anchor=south, qmorange] at (0,2.55) {排斥：兩個電子互推 \quad $+\dfrac{e^2}{4\pi\varepsilon_0 r_{12}}$};
+  \node[font=\small, anchor=north] at (0,-0.45) {原子核};
+\end{tikzpicture}
+\caption{氦原子。兩個電子各自被原子核吸引（綠色向量表示位置），同時彼此排斥（橙色虛線）。
+正是這個「互相排斥」的項讓問題無法精確求解。}
+\label{fig:c12-helium}
+\end{figure}
+
+氦原子的哈密頓算符（總能量算符，第 4 章）是
+\begin{equation}\label{eq:c12-HHe}
+  \op{H}_{\text{He}} =
+  \underbrace{-\frac{\hbar^2}{2m_e}\nabla_1^2 - \frac{2e^2}{4\pi\varepsilon_0 r_1}}_{\text{電子 1 的類氫哈密頓}}
+  \;\underbrace{-\frac{\hbar^2}{2m_e}\nabla_2^2 - \frac{2e^2}{4\pi\varepsilon_0 r_2}}_{\text{電子 2 的類氫哈密頓}}
+  \;+\; \underbrace{\frac{e^2}{4\pi\varepsilon_0 r_{12}}}_{\text{電子間排斥}} .
+\end{equation}
+\begin{symlist}
+\op{H}_{\text{He}} & 氦原子的哈密頓算符：作用在兩電子波函數 $\psi(\vec{r}_1,\vec{r}_2)$ 上，代表總能量 \\
+m_e & 電子質量，$\SI{9.109e-31}{kg}$ \\
+\nabla_1^2 & 對電子 1 座標 $(x_1,y_1,z_1)$ 的拉普拉斯算符 $\pdvsq{}{x_1}+\pdvsq{}{y_1}+\pdvsq{}{z_1}$（第 9 章），與 $-\frac{\hbar^2}{2m_e}$ 一起代表電子 1 的動能 \\
+\nabla_2^2 & 同上，但對電子 2 的座標 \\
+e & 基本電荷，$\SI{1.602e-19}{C}$ \\
+\varepsilon_0 & 真空電容率，$\SI{8.854e-12}{F.m^{-1}}$；$\frac{1}{4\pi\varepsilon_0}$ 就是庫侖定律中的常數 $k \approx \SI{8.99e9}{N.m^2.C^{-2}}$ \\
+r_1,\ r_2 & 電子 1、電子 2 到原子核的距離，單位 m \\
+r_{12} & 兩個電子之間的距離 $|\vec{r}_1-\vec{r}_2|$，單位 m \\
+2e^2 & 原子核電荷 $2e$ 乘以電子電荷大小 $e$；前面的負號表示吸引（位能為負） \\
+\end{symlist}
+
+\paragraph{為什麼解不出來？}
+如果沒有最後一項，$\op{H}$ 就是「兩個互不相干的類氫離子」之和。
+這時可以用第 4 章學過的\textbf{分離變數}：猜 $\psi(\vec{r}_1,\vec{r}_2) = \phi_a(\vec{r}_1)\,\phi_b(\vec{r}_2)$，
+方程會拆成兩條各自獨立、都已經在第 10 章解過的類氫方程。
+但最後一項 $\frac{e^2}{4\pi\varepsilon_0 r_{12}}$ 同時依賴 $\vec{r}_1$ 和 $\vec{r}_2$，
+而且是以「兩者之差」的形式出現，\textbf{無法拆成「只含電子 1 的部分」加上「只含電子 2 的部分」}。
+分離變數失效，數學家也證明了找不到像氫原子那樣的封閉公式解。
+
+\begin{history}[三體問題：古典物理也解不出來]
+這不是量子力學特有的困難。在古典力學中，兩個天體互相繞轉（例如地球繞太陽）有精確解——橢圓軌道；
+但三個天體互相吸引的\kw{三體問題}{three-body problem}，一般情形下沒有封閉公式解。
+19 世紀末，法國數學家龐加萊\en{Henri Poincaré}深入研究了這個問題，發現它的運動可以極其複雜。
+氦原子（一個原子核加兩個電子）正是三體問題的量子版本。
+天文學家並沒有因此放棄：他們用\textbf{微擾}的方法，把「太陽對行星的吸引」當作主角，把「其他行星的吸引」當作小修正，
+算出了極精確的行星軌道。1846 年，勒維耶\en{Urbain Le Verrier}正是分析天王星軌道的微小偏差（「微擾」），
+預測了一顆未知行星的位置，天文學家隨即在預測位置附近找到了海王星。本章的量子微擾理論，就是同一個想法。
+\end{history}
+
+\subsection{先粗略估計：完全忽略電子間排斥}
+
+既然最後一項是麻煩的來源，最天真的做法就是先把它丟掉。這時兩個電子各自是一個 $Z=2$ 的類氫離子。
+第 10 章的類氫離子公式告訴我們，基態（$n=1$）能量是
+\begin{equation}\label{eq:c12-hydrogenic}
+  E_1(Z) = -Z^2 \times \SI{13.6}{eV}.
+\end{equation}
+\begin{symlist}
+E_1(Z) & 原子核電荷數為 $Z$ 的類氫離子（只有一個電子）的基態能量 \\
+Z & 原子核的電荷數（質子數）；氦為 2 \\
+\SI{13.6}{eV} & 氫原子基態的束縛能，稱為\kw{芮得柏能量}{Rydberg energy}；eV（電子伏特）$= \SI{1.602e-19}{J}$ \\
+\end{symlist}
+$Z=2$ 時每個電子的能量是 $-4\times 13.6 = \SI{-54.4}{eV}$。兩個電子都在基態（自旋一上一下，包立原理允許），總能量是
+\begin{equation}\label{eq:c12-He0}
+  E^{(0)}_{\text{He}} = 2 \times (-\SI{54.4}{eV}) = \SI{-108.8}{eV}.
+\end{equation}
+\begin{symlist}
+E^{(0)}_{\text{He}} & 忽略電子間排斥時的氦原子基態能量；上標 $(0)$ 表示「零階近似」，也就是還沒做任何修正 \\
+\end{symlist}
+
+實驗上，把氦原子的兩個電子全部拔掉需要 \SI{24.6}{eV}（第一個）加 \SI{54.4}{eV}（第二個）$= \SI{79.0}{eV}$，
+所以氦原子基態能量的實驗值是
+\begin{equation}\label{eq:c12-Heexp}
+  E_{\text{He}}^{\text{實驗}} = \SI{-79.0}{eV}.
+\end{equation}
+\begin{symlist}
+E_{\text{He}}^{\text{實驗}} & 由兩次游離能相加得到的氦基態能量（以「原子核與兩個電子相距無限遠且靜止」為能量零點） \\
+\end{symlist}
+
+\begin{keyidea}[小心一個常見的誤解]
+「電子間的排斥力比原子核的吸引力小，所以可以忽略」——這是錯的。
+零階估計 $-108.8$ eV 與實驗 $-79.0$ eV 差了 \SI{29.8}{eV}，誤差約 38\%。
+兩個電子之間的平均距離和它們到原子核的距離差不多，所以排斥能與吸引能是\textbf{同一個數量級}的。
+我們需要更好的方法把排斥「加回來」。本章會先用微擾理論（\S\ref{sec:c12-pert}）得到 $-74.8$ eV，
+再用變分法（\S\ref{sec:c12-var}）得到 $-77.5$ eV，一步一步逼近 $-79.0$ eV。
+\end{keyidea}
+
+\subsection{暴力數值計算為什麼也不行？}
+
+你也許會想：現在電腦這麼強，直接用電腦解薛丁格方程不就好了？
+對一個粒子、一維的問題確實可以：把 $x$ 軸切成很多小格，每格記錄一個 $\psi$ 值，微分就變成相鄰格子的差，
+薛丁格方程就變成一個大矩陣的本徵值問題（第 6 章），電腦很擅長。本章很多「精確值」就是這樣算出來作比較的。
+
+問題出在\textbf{粒子數}。一個電子在三維空間中，如果每個方向切 10 格，就需要 $10^3$ 個數字記錄波函數。
+但 $N$ 個電子的波函數 $\psi(\vec{r}_1, \vec{r}_2, \ldots, \vec{r}_N)$ 是 $3N$ 個變數的函數，
+因為它要回答的是「電子 1 在這裡、\textbf{同時}電子 2 在那裡、\ldots\ 的機率振幅是多少」——每一種\textbf{組合}都要一個數字：
+\begin{equation}\label{eq:c12-grid}
+  \text{需要記錄的數字個數} = \left(10^{3}\right)^{N} = 10^{3N}.
+\end{equation}
+\begin{symlist}
+N & 系統中的電子數目 \\
+10^3 & 一個電子在三維空間中所需的格點數（每個方向 10 格，非常粗糙） \\
+10^{3N} & $N$ 個電子所有位置組合的數目，也就是波函數需要的數值個數 \\
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=7.2cm,
+  xlabel={電子數目 $N$},
+  ylabel={需要記錄的數字個數（以 10 為底的指數）},
+  xmin=0, xmax=44, ymin=0, ymax=135,
+  axis lines=left, grid=major, grid style={gray!20},
+  xtick={1,2,6,10,20,30,42},
+  ytick={0,20,40,60,80,100,120},
+  clip=false,
+]
+\addplot[qmblue, very thick, domain=0:43] {3*x};
+\addplot[qmred, dashed, thick, domain=0:43] {80};
+\node[qmred, font=\small, anchor=south west, fill=white, inner sep=1pt] at (axis cs:1,82) {可觀測宇宙中原子總數約 $10^{80}$};
+\addplot[qmgray, dashed, thick, domain=0:43] {15};
+\node[qmgray, font=\small, anchor=north east, fill=white, inner sep=1pt] at (axis cs:43,13) {超級電腦的記憶體約 $10^{15}$--$10^{17}$ 個數字};
+\addplot[only marks, mark=*, mark size=2pt, qmblue] coordinates {(1,3) (2,6) (6,18) (10,30)};
+\node[font=\small, anchor=west] at (axis cs:7,4) {氦（$N=2$）：$10^6$};
+\node[font=\small, anchor=north west] at (axis cs:11,29) {水分子（$N=10$）：$10^{30}$};
+\fill[qmblue] (axis cs:42,126) circle (2pt);
+\node[font=\small, anchor=east] at (axis cs:41,126) {苯（$N=42$）：$10^{126}$};
+\end{axis}
+\end{tikzpicture}
+\caption{直接把多電子波函數存進電腦所需的數字個數（每個方向只切 10 格的極粗糙網格）。
+縱軸是指數：縱軸 30 代表 $10^{30}$ 個數字。電子數每多一個，需求就乘上 1000 倍，
+10 個電子左右就超過任何電腦的能力。這種「指數爆炸」是量子多體問題的核心困難。}
+\label{fig:c12-explosion}
+\end{figure}
+
+氦原子（$N=2$）需要 $10^6$ 個數字，今天的電腦還應付得來（事實上氦原子的能量已被數值計算到十幾位有效數字）。
+但一個水分子有 10 個電子，就需要 $10^{30}$ 個數字，而一個苯分子（42 個電子）需要 $10^{126}$ 個——
+比可觀測宇宙中的原子總數還多 $10^{46}$ 倍。\textbf{暴力法注定失敗}，我們必須聰明地近似。
+
+\begin{simplebox}[白話版：為什麼多一個粒子就難這麼多？]
+想像你要記錄一個班級座位表的「所有可能坐法」。
+一個學生、100 個位子：100 種可能。兩個學生：$100\times 100 = 10^4$ 種。十個學生：$100^{10} = 10^{20}$ 種。
+量子力學的波函數，偏偏就是要為\textbf{每一種坐法}都給出一個機率振幅（複數），
+因為粒子之間的關聯（誰坐在誰旁邊）也是物理的一部分。
+古典物理只需要記下「每個學生現在坐在哪裡」（$N$ 個數字），量子力學卻要記下「所有坐法各自的振幅」。
+這個差別也正是 \S\ref{sec:c12-qinfo} 量子電腦威力的來源。
+\end{simplebox}
+
+\subsection{物理學家的四種策略}
+
+面對解不出來的問題，物理學家發展出幾種互補的策略。本章會一一介紹：
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=qmblue, fill=qmblue!5, rounded corners, text width=3.2cm, align=center, font=\small, minimum height=2.5cm, anchor=north},
+  ask/.style={draw=qmgray, fill=qmgray!8, rounded corners, text width=4.2cm, align=center, font=\small, minimum height=1.0cm},
+  >=Stealth, thick]
+  \node[ask] (q) at (0,0) {薛丁格方程解不出來！\\問：我的問題長什麼樣子？};
+  \node[box] (a) at (-5.75,-2.1) {\textbf{微擾理論}\\（\S\ref{sec:c12-pert}--\ref{sec:c12-degen}）\\接近某個可解問題，\\只差一個小項};
+  \node[box] (b) at (-1.92,-2.1) {\textbf{變分法}\\（\S\ref{sec:c12-var}）\\只想要基態能量，\\可以猜波函數的樣子};
+  \node[box] (c) at (1.92,-2.1) {\textbf{含時微擾}\\（\S\ref{sec:c12-td}）\\位能隨時間變化，\\例如光照射原子};
+  \node[box] (d) at (5.75,-2.1) {\textbf{WKB 近似}\\（\S\ref{sec:c12-wkb}）\\位能變化很慢，\\比波長平緩得多};
+  \draw[->] (q.south) -- ++(0,-0.6) -| (a.north);
+  \draw[->] (q.south) -- ++(0,-0.6) -| (b.north);
+  \draw[->] (q.south) -- ++(0,-0.6) -| (c.north);
+  \draw[->] (q.south) -- ++(0,-0.6) -| (d.north);
+  \node[font=\small, text=qmred, align=center, anchor=north] at (0,-4.95) {另外還有：直接數值計算（小系統）、平均場與密度泛函理論（化學、材料）、蒙地卡羅法……\\都建立在這四種基本想法之上};
+\end{tikzpicture}
+\caption{近似方法的選擇。實際研究中常常組合使用：例如先用變分法得到好的起點，再用微擾理論修正。}
+\label{fig:c12-strategies}
+\end{figure}
+
+\conceptcard{近似方法}{approximation method}
+{當薛丁格方程無法精確求解時，用一個「可以算、而且誤差可以估計」的程序去逼近真正的能量與波函數。
+ 好的近似方法有三個特徵：（1）有明確的適用條件；（2）可以一步一步改進；（3）能估計誤差大小。}
+{氦原子基態：零階近似 $-108.8$ eV（誤差 38\%），一階微擾 $-74.8$ eV（誤差 5\%），
+ 變分法 $-77.5$ eV（誤差 2\%），更精密的變分計算與實驗 $-79.0$ eV 吻合到小數點後很多位。}
+{幾乎所有實際的量子計算都是近似計算：藥物設計中的分子模擬、半導體與電池材料的設計、
+ 天文學家分析恆星光譜、原子鐘的精密修正，都靠本章的方法（及其後代）。}
+{就像估算買菜的總價：先把每樣東西四捨五入到整數元算出大概（零階），
+ 再把被捨掉的零頭加回來修正（一階、二階）。如果每次修正都比前一次小很多，你就知道答案越來越準了。}
+
+\begin{physmeaning}[物理意義：「近似」不是次等的物理]
+\textbf{1. 物理學本來就是近似的藝術。}
+即使在古典力學中，「無摩擦的斜面」「質點」「理想氣體」都是近似。
+重要的不是「有沒有近似」，而是\textbf{知不知道自己忽略了什麼、忽略的東西有多大}。
+本章的每一種方法都會告訴我們：在什麼條件下它可靠、誤差大約多少。
+
+\textbf{2. 近似往往揭露物理。}
+微擾理論把問題拆成「主角 + 小修正」，這個拆法本身就告訴我們哪些效應重要。
+例如氫原子光譜的\textbf{精細結構}（第 10 章簡介過）就是一個大小約為主能階 $10^{-4}$ 倍的微擾，
+它的存在揭露了電子自旋與相對論效應。
+
+\textbf{3. 接近與違背的例子。}
+\begin{itemize}
+  \item 微擾很好用：原子放在實驗室常見強度的電場、磁場中（外加場的能量比原子內部的能量小上萬倍）；
+  \item 微擾不好用：氦原子的電子排斥（修正量是主能量的 30\% 以上），此時要改用變分法等方法；
+  \item 所有近似都失效：高溫超導體等「強關聯」材料，至今仍是物理學的前沿難題。
+\end{itemize}
+
+\textbf{4. 應用。}量子化學軟體每年在全世界的超級電腦上消耗大量計算時間，
+用來預測分子結構、反應速率、光譜與材料性質；它們的核心正是變分法與微擾理論的延伸。
+\end{physmeaning}
+
+\begin{think}
+在\ \eqref{eq:c12-grid} 中我們每個方向只切了 10 格，這已經粗糙得不像話了。
+如果改成每個方向切 100 格，氦原子需要多少個數字？每個數字用 16 位元組（一個複數）儲存，需要多少記憶體？
+（答：$(100^3)^2 = 10^{12}$ 個數字，約 $\SI{1.6e13}{B}$，也就是 16 TB——已經很吃力了。）
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{非簡併定態微擾理論}
+\label{sec:c12-pert}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節看到：氦原子「只差一項」就是兩個可解的類氫離子。很多問題都是這樣——
+一個我們會解的問題，加上一個「小小的」額外項。
+本節要回答：\textbf{如果已經知道簡單問題的全部答案，能不能有系統地算出「加上小項之後」的能量？}
+答案就是\kw{微擾理論}{perturbation theory}。
+\end{bridge}
+
+\subsection{基本想法：大問題 = 會解的問題 + 小修正}
+
+假設我們想解的哈密頓算符 $\op{H}$ 可以拆成兩部分：
+\begin{equation}\label{eq:c12-split}
+  \op{H} = \op{H}^{(0)} + \lambda\,\op{H}' .
+\end{equation}
+\begin{symlist}
+\op{H} & 真正想解的哈密頓算符（總能量算符），但我們不會精確解它 \\
+\op{H}^{(0)} & \kw{未微擾哈密頓算符}{unperturbed Hamiltonian}：一個我們\textbf{已經完全解出}的問題，例如無限位能井、諧振子、氫原子 \\
+\op{H}' & \kw{微擾}{perturbation}：額外多出來的那一項，例如一個小台階、一個外加電場、電子間的排斥；讀作「H prime」 \\
+\lambda & 一個人為加上的「調節旋鈕」，是 0 到 1 之間的純數字（沒有單位）；$\lambda = 0$ 時回到會解的問題，$\lambda = 1$ 時就是真正的問題 \\
+\end{symlist}
+
+\paragraph{為什麼要加一個 $\lambda$？}$\lambda$ 不是物理量，而是一個\textbf{記帳工具}。
+想像把微擾從 0 慢慢「調大」到真正的大小：$\lambda$ 從 0 轉到 1。
+在這個過程中，能量和波函數會連續地改變。如果微擾很小，改變也很小，我們就可以把答案寫成 $\lambda$ 的冪級數
+（$\lambda^0$、$\lambda^1$、$\lambda^2$……），一階一階地算。算完之後再令 $\lambda = 1$。
+$\lambda$ 的冪次讓我們清楚地知道每一項是「幾階小量」。
+
+\conceptcard{微擾}{perturbation}
+{在一個已經會解的系統上，額外加上的一個「小」的作用。「小」的意思是：
+ 它造成的能量變化，遠小於原系統相鄰能階之間的間隔。}
+{氫原子放在 $\SI{e5}{V.m^{-1}}$ 的電場中：電場造成的能量變化約 $10^{-5}$ eV，而氫原子能階間隔約 10 eV，相差約一百萬倍——非常小的微擾。
+ 反例：氦原子的電子排斥能約 30 eV，和能階本身差不多大，\textbf{不是}小微擾。}
+{計算原子在電場、磁場中的光譜變化（斯塔克效應、塞曼效應）；計算分子振動的非諧修正；
+ 原子鐘必須用微擾理論修正周圍環境（溫度輻射、磁場）造成的極小頻率偏移。}
+{一把吉他弦的音高由長度與張力決定（會解的問題）。在弦上貼一小片膠帶（微擾），
+ 音高會稍微改變一點點。我們不必重新解整條弦的振動，只要算「膠帶讓音高變了多少」。}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.82\textwidth, height=7.4cm,
+  xlabel={台階高度 $V_0$（eV）},
+  ylabel={能量（eV）},
+  xmin=0, xmax=1.0, ymin=0.2, ymax=2.35,
+  axis lines=left, grid=major, grid style={gray!20},
+  legend style={at={(0.5,1.03)}, anchor=south, font=\small, draw=gray!50, fill=white, legend columns=2, /tikz/every even column/.append style={column sep=0.6cm}},
+  clip=false,
+]
+\addplot[qmblue, very thick, mark=*, mark size=1.3pt] coordinates {(0,0.3761) (0.1,0.4244) (0.2,0.4695) (0.3,0.5113) (0.4,0.55) (0.5,0.5858) (0.6,0.6188) (0.8,0.6772) (1.0,0.7269)};
+\addlegendentry{精確值（電腦數值解）}
+\addplot[qmorange, thick, dashed, domain=0:1] {0.3761+x/2};
+\addlegendentry{一階微擾 $E_n^{(0)} + \frac{V_0}{2}$}
+\addplot[qmblue, very thick, mark=*, mark size=1.3pt, forget plot] coordinates {(0,1.5044) (0.1,1.5557) (0.2,1.6094) (0.3,1.6655) (0.4,1.7238) (0.5,1.7842) (0.6,1.8465) (0.8,1.9759) (1.0,2.1102)};
+\addplot[qmorange, thick, dashed, domain=0:1, forget plot] {1.5044+x/2};
+\node[font=\small, anchor=west] at (axis cs:1.02,2.03) {$n=2$};
+\node[font=\small, anchor=west] at (axis cs:1.02,0.80) {$n=1$};
+\node[font=\small, text=qmred, align=left, anchor=west] (a1) at (axis cs:0.03,1.2) {\ding{172} $V_0$ 小時，虛線與實線\\\phantom{\ding{172} }幾乎重合：一階微擾很準};
+\draw[->, qmred, thick] (a1.south) -- (axis cs:0.12,0.45);
+\node[font=\small, text=qmred, align=left, anchor=west] (a2) at (axis cs:0.58,1.2) {\ding{173} $V_0$ 大時兩者分開：\\\phantom{\ding{173} }需要更高階修正};
+\draw[->, qmred, thick] (a2.south) -- (axis cs:0.9,0.73);
+\end{axis}
+\end{tikzpicture}
+\caption{無限位能井（寬 1 nm，電子）底部左半邊加一個高度 $V_0$ 的台階時，前兩個能階如何隨 $V_0$ 改變。
+實線是電腦數值精確解，虛線是本節即將推導的一階微擾公式。這張圖就是「把旋鈕 $\lambda$ 慢慢轉大」的樣子。}
+\label{fig:c12-step-vs-V0}
+\end{figure}
+
+\paragraph{怎麼讀圖~\ref{fig:c12-step-vs-V0}？}橫軸是微擾的大小，縱軸是能量。
+\ding{172}~台階很低時（例如 $V_0 = \SI{0.1}{eV}$，比能階間隔 \SI{1.13}{eV} 小十倍以上），
+一階微擾的直線與精確值幾乎分不出來；\ding{173}~台階變高後，精確值開始\textbf{向下彎}，偏離直線，
+這時需要二階甚至更高階的修正。本節的任務就是推導出那條虛線（一階），以及讓它彎下來的修正（二階）。
+
+\subsection{準備工作：我們已經知道什麼}
+
+微擾理論的出發點是：$\op{H}^{(0)}$ 的\textbf{所有}本徵態與本徵值都已經知道：
+\begin{equation}\label{eq:c12-H0}
+  \op{H}^{(0)}\ket{n} = E_n^{(0)}\ket{n}, \qquad n = 1, 2, 3, \ldots
+\end{equation}
+\begin{symlist}
+\ket{n} & 未微擾系統的第 $n$ 個本徵態（狄拉克符號，第 7 章）；在位置表象下就是波函數 $\psi_n^{(0)}(x) = \braket{x}{n}$ \\
+E_n^{(0)} & 對應的能量本徵值；上標 $(0)$ 表示「零階」，也就是還沒有微擾時的能量 \\
+n & 標記能階的整數（量子數）；有些系統從 0 開始數（例如諧振子） \\
+\end{symlist}
+
+這些本徵態具有第 6、7 章學過的兩個重要性質：
+\begin{enumerate}
+  \item \textbf{正交歸一}：
+  \begin{equation}\label{eq:c12-ortho}
+    \braket{m}{n} = \delta_{mn} =
+    \begin{cases} 1, & m = n \\ 0, & m \ne n \end{cases}
+  \end{equation}
+  \begin{symlist}
+  \braket{m}{n} & 態 $\ket{m}$ 與 $\ket{n}$ 的內積，在位置表象下是 $\int \psi_m^{(0)*}(x)\,\psi_n^{(0)}(x)\,\dd x$ \\
+  \delta_{mn} & \kw{克羅內克 δ}{Kronecker delta}：兩個下標相同時等於 1，不同時等於 0。它只是「是不是同一個態」的簡寫 \\
+  \end{symlist}
+  \item \textbf{完備}：任何態都可以寫成這些本徵態的線性組合（就像任何向量都可以用基底展開）。
+\end{enumerate}
+
+我們還需要一個記號。微擾在兩個未微擾態之間的「夾心」稱為\kw{矩陣元素}{matrix element}：
+\begin{equation}\label{eq:c12-Hmn}
+  H'_{mn} \equiv \matel{m}{\op{H}'}{n} = \int \psi_m^{(0)*}(x)\,\op{H}'\,\psi_n^{(0)}(x)\,\dd x .
+\end{equation}
+\begin{symlist}
+H'_{mn} & 微擾算符在態 $m$ 與態 $n$ 之間的矩陣元素，單位是能量（J 或 eV）；可以把它想成矩陣 $H'$ 第 $m$ 列第 $n$ 行的數字 \\
+\equiv & 「定義為」 \\
+\psi_m^{(0)*} & 第 $m$ 個未微擾波函數的複數共軛（第 2 章）；共軛是為了讓 $\int|\psi|^2\,\dd x$ 為正 \\
+\end{symlist}
+因為 $\op{H}'$ 是可觀測量（能量的一部分），它是厄米算符（第 7 章），所以 $H'_{nm} = (H'_{mn})^*$，
+對角元素 $H'_{nn}$ 一定是實數。
+
+\subsection{把答案展開成 $\lambda$ 的冪級數}
+
+我們要解的是完整的本徵值方程
+\begin{equation}\label{eq:c12-full}
+  \left(\op{H}^{(0)} + \lambda\op{H}'\right)\ket{\psi_n} = E_n\ket{\psi_n}.
+\end{equation}
+\begin{symlist}
+\ket{\psi_n} & 完整（有微擾）系統的第 $n$ 個本徵態，是我們要找的東西 \\
+E_n & 它的能量，也是我們要找的東西 \\
+\end{symlist}
+當 $\lambda \to 0$ 時，$\ket{\psi_n} \to \ket{n}$、$E_n \to E_n^{(0)}$。
+所以很自然地把它們寫成「零階答案 + 一階小修正 + 二階更小的修正 + \ldots」：
+\begin{align}
+  E_n &= E_n^{(0)} + \lambda E_n^{(1)} + \lambda^2 E_n^{(2)} + \cdots \label{eq:c12-Eseries}\\
+  \ket{\psi_n} &= \ket{n} + \lambda\ket{\psi_n^{(1)}} + \lambda^2\ket{\psi_n^{(2)}} + \cdots \label{eq:c12-psiseries}
+\end{align}
+\begin{symlist}
+E_n^{(1)},\ E_n^{(2)} & 能量的\kw{一階修正}{first-order correction}、\kw{二階修正}{second-order correction}；是我們要求的未知數 \\
+\ket{\psi_n^{(1)}},\ \ket{\psi_n^{(2)}} & 態的一階、二階修正 \\
+\cdots & 更高階的項（$\lambda^3$、$\lambda^4$……），微擾小時越來越小 \\
+\end{symlist}
+
+\begin{mathnote}[冪級數與「逐項比較係數」]
+\textbf{冪級數}就是「常數 + 一次項 + 二次項 + \ldots」形式的式子，例如 $a_0 + a_1\lambda + a_2\lambda^2 + \cdots$
+（第 2 章的泰勒級數就是一種冪級數）。
+
+我們需要一個關鍵事實：\textbf{如果兩個冪級數對所有（夠小的）$\lambda$ 都相等，那麼同次項的係數必須逐一相等。}
+\[
+  \begin{aligned}
+  &a_0 + a_1\lambda + a_2\lambda^2 + \cdots = b_0 + b_1\lambda + b_2\lambda^2 + \cdots \quad\text{（對所有 $\lambda$）}\\
+  &\Longrightarrow\quad a_0 = b_0,\quad a_1 = b_1,\quad a_2 = b_2,\quad \ldots
+  \end{aligned}
+\]
+\begin{symlist}
+a_k,\ b_k & 兩個冪級數中 $\lambda^k$ 項的係數，與 $\lambda$ 無關 \\
+\end{symlist}
+\textbf{為什麼？}令 $\lambda = 0$，得 $a_0 = b_0$；把它們消掉後兩邊除以 $\lambda$，再令 $\lambda = 0$，得 $a_1 = b_1$；依此類推。
+這讓我們可以把一條複雜的方程拆成「$\lambda^0$ 的方程」「$\lambda^1$ 的方程」「$\lambda^2$ 的方程」……分別求解。
+
+\textbf{類比：}若「3 張百元鈔 + 5 枚十元硬幣」和「$a$ 張百元鈔 + $b$ 枚十元硬幣」總是等值，
+而且你可以任意改變「百元」與「十元」的換算比例，那就只能是 $a = 3$、$b = 5$。
+\end{mathnote}
+
+\subsection{代入並按 $\lambda$ 的次方整理}
+
+把\ \eqref{eq:c12-Eseries} 與\ \eqref{eq:c12-psiseries} 代入\ \eqref{eq:c12-full}。
+\textbf{左邊}是
+\[
+  \left(\op{H}^{(0)} + \lambda\op{H}'\right)\left(\ket{n} + \lambda\ket{\psi_n^{(1)}} + \lambda^2\ket{\psi_n^{(2)}} + \cdots\right).
+\]
+\begin{symlist}
+\op{H}^{(0)},\ \op{H}',\ \lambda & 同上：未微擾哈密頓、微擾、記帳用的旋鈕 \\
+\end{symlist}
+像乘開 $(a + \lambda b)(c + \lambda d + \lambda^2 e)$ 一樣逐項相乘，並把同樣 $\lambda$ 次方的項放在一起：
+\[
+  \underbrace{\op{H}^{(0)}\ket{n}}_{\lambda^0}
+  + \lambda\underbrace{\left(\op{H}^{(0)}\ket{\psi_n^{(1)}} + \op{H}'\ket{n}\right)}_{\lambda^1}
+  + \lambda^2\underbrace{\left(\op{H}^{(0)}\ket{\psi_n^{(2)}} + \op{H}'\ket{\psi_n^{(1)}}\right)}_{\lambda^2}
+  + \cdots
+\]
+\begin{symlist}
+\lambda^0,\ \lambda^1,\ \lambda^2 & 標出每一組括號是 $\lambda$ 的幾次方的係數 \\
+\end{symlist}
+\textbf{右邊}是 $\left(E_n^{(0)} + \lambda E_n^{(1)} + \lambda^2 E_n^{(2)}\right)\left(\ket{n} + \lambda\ket{\psi_n^{(1)}} + \lambda^2\ket{\psi_n^{(2)}}\right)$，同樣乘開：
+\[
+  \underbrace{E_n^{(0)}\ket{n}}_{\lambda^0}
+  + \lambda\underbrace{\left(E_n^{(0)}\ket{\psi_n^{(1)}} + E_n^{(1)}\ket{n}\right)}_{\lambda^1}
+  + \lambda^2\underbrace{\left(E_n^{(0)}\ket{\psi_n^{(2)}} + E_n^{(1)}\ket{\psi_n^{(1)}} + E_n^{(2)}\ket{n}\right)}_{\lambda^2}
+  + \cdots
+\]
+\begin{symlist}
+E_n^{(0)},\ E_n^{(1)},\ E_n^{(2)} & 同上：零階能量與一階、二階修正（都是數字，不是算符） \\
+\end{symlist}
+依照數學小提醒，兩邊 $\lambda$ 的同次方係數必須相等，得到一串方程：
+\begin{align}
+  \lambda^0:&\quad \op{H}^{(0)}\ket{n} = E_n^{(0)}\ket{n}, \label{eq:c12-order0}\\
+  \lambda^1:&\quad \op{H}^{(0)}\ket{\psi_n^{(1)}} + \op{H}'\ket{n} = E_n^{(0)}\ket{\psi_n^{(1)}} + E_n^{(1)}\ket{n}, \label{eq:c12-order1}\\
+  \lambda^2:&\quad \op{H}^{(0)}\ket{\psi_n^{(2)}} + \op{H}'\ket{\psi_n^{(1)}} = E_n^{(0)}\ket{\psi_n^{(2)}} + E_n^{(1)}\ket{\psi_n^{(1)}} + E_n^{(2)}\ket{n}. \label{eq:c12-order2}
+\end{align}
+\begin{symlist}
+\text{式 (0)} & 零階方程就是\ \eqref{eq:c12-H0}，本來就成立，沒有新資訊——這是好的檢查 \\
+\text{式 (1)(2)} & 一階、二階方程，裡面的未知數是 $E_n^{(1)}$、$\ket{\psi_n^{(1)}}$、$E_n^{(2)}$ \\
+\end{symlist}
+
+\subsection{一階能量修正：最重要的一條公式}
+
+\paragraph{技巧：用 $\bra{n}$ 從左邊「投影」。}
+方程\ \eqref{eq:c12-order1} 是「態」的等式（向量等式）。我們只想要其中的一個數字 $E_n^{(1)}$，
+方法是把兩邊都和 $\bra{n}$ 做內積——就像要取出一個向量的 $x$ 分量，就和 $\hat{x}$ 方向做內積：
+\begin{equation}\label{eq:c12-proj1}
+  \matel{n}{\op{H}^{(0)}}{\psi_n^{(1)}} + \matel{n}{\op{H}'}{n}
+  = E_n^{(0)}\braket{n}{\psi_n^{(1)}} + E_n^{(1)}\braket{n}{n}.
+\end{equation}
+\begin{symlist}
+\bra{n} & $\ket{n}$ 的 bra（共軛轉置），「和它做內積」的意思 \\
+\braket{n}{\psi_n^{(1)}} & 一階修正態在 $\ket{n}$ 方向上的分量（一個數字） \\
+\braket{n}{n} & 等於 1（歸一化，式~\eqref{eq:c12-ortho}） \\
+\end{symlist}
+
+\paragraph{關鍵一步：讓 $\op{H}^{(0)}$ 向左作用。}
+因為 $\op{H}^{(0)}$ 是厄米算符，它可以「向左」作用在 bra 上，而 $\bra{n}\op{H}^{(0)} = E_n^{(0)}\bra{n}$
+（這是\ \eqref{eq:c12-H0} 取共軛轉置，並用到能量是實數）。所以
+\begin{equation}\label{eq:c12-herm-trick}
+  \matel{n}{\op{H}^{(0)}}{\psi_n^{(1)}} = E_n^{(0)}\braket{n}{\psi_n^{(1)}} .
+\end{equation}
+\begin{symlist}
+\op{H}^{(0)} & 厄米算符：$\matel{a}{\op{H}^{(0)}}{b} = \matel{b}{\op{H}^{(0)}}{a}^*$，本徵值為實數（第 6、7 章） \\
+\end{symlist}
+於是\ \eqref{eq:c12-proj1} 左邊第一項與右邊第一項\textbf{完全相同}，互相消去！再用 $\braket{n}{n} = 1$，剩下：
+
+\begin{keyidea}[一階能量修正]
+\begin{equation}\label{eq:c12-E1}
+  E_n^{(1)} = \matel{n}{\op{H}'}{n} = H'_{nn} = \int \psi_n^{(0)*}(x)\,\op{H}'\,\psi_n^{(0)}(x)\,\dd x .
+\end{equation}
+\begin{symlist}
+E_n^{(1)} & 第 $n$ 個能階的一階能量修正（令 $\lambda = 1$ 後，就是能量的第一個修正量） \\
+H'_{nn} & 微擾的對角矩陣元素：微擾在\textbf{未微擾態} $\ket{n}$ 中的\textbf{期望值}（第 7 章：$\ev{A} = \matel{\psi}{\op{A}}{\psi}$） \\
+\psi_n^{(0)}(x) & 未微擾的第 $n$ 個波函數 \\
+\end{symlist}
+\textbf{一階能量修正 = 微擾在「原本的」波函數中的平均值。}
+\end{keyidea}
+
+\begin{simplebox}[白話版：一階修正就是「照舊分布，算平均」]
+粒子原本在態 $\ket{n}$ 中，以機率密度 $|\psi_n^{(0)}(x)|^2$ 分布在各處。
+現在多了一個額外的位能 $V'(x)$。一階近似的想法是：\textbf{假裝粒子的分布還沒來得及改變}，
+那麼它「感受到」的額外能量，就是 $V'(x)$ 依照原本機率分布的加權平均：
+\[
+  E_n^{(1)} = \int |\psi_n^{(0)}(x)|^2\, V'(x)\,\dd x .
+\]
+\begin{symlist}
+V'(x) & 微擾是一個位能函數時的寫法（此時 $\op{H}' = V'(x)$，只是乘上一個函數） \\
+|\psi_n^{(0)}(x)|^2 & 未微擾的機率密度，當作「權重」 \\
+\end{symlist}
+\textbf{類比：}一家公司原本的員工分布在各樓層。大樓宣布每層樓的冷氣費不同（微擾），
+公司的「平均冷氣費」一階近似就是：用\textbf{原本的}員工分布，對各樓層冷氣費做加權平均。
+當然，員工之後可能會搬到便宜的樓層（波函數改變），那是二階效應，會讓總費用再\textbf{降低}一點——
+這正是下面會看到的「基態二階修正一定是負的」。
+\end{simplebox}
+
+\subsection{一階修正的波函數}
+
+要算二階能量，需要先知道 $\ket{\psi_n^{(1)}}$。因為 $\{\ket{m}\}$ 是完備基底，可以把它展開：
+\begin{equation}\label{eq:c12-psi1-expand}
+  \ket{\psi_n^{(1)}} = \sum_{m \ne n} c_m^{(n)}\ket{m}.
+\end{equation}
+\begin{symlist}
+\sum_{m\ne n} & 對所有 $m$ 求和，但跳過 $m = n$ 這一項 \\
+c_m^{(n)} & 展開係數：一階修正中「混入了多少個態 $m$」；上標 $(n)$ 提醒它屬於第 $n$ 個能階的修正 \\
+\end{symlist}
+\paragraph{為什麼可以跳過 $m=n$？}$\ket{\psi_n^{(1)}}$ 中沿 $\ket{n}$ 方向的分量只會讓整個態「乘上一個接近 1 的數」，
+相當於改變歸一化或整體相位，不影響任何物理結果。習慣上選擇讓它為零：$\braket{n}{\psi_n^{(1)}} = 0$。
+
+現在把\ \eqref{eq:c12-order1} 和 $\bra{m}$（$m \ne n$）做內積，同樣讓 $\op{H}^{(0)}$ 向左作用得到 $E_m^{(0)}$：
+\begin{equation}\label{eq:c12-projm}
+  E_m^{(0)}\braket{m}{\psi_n^{(1)}} + H'_{mn} = E_n^{(0)}\braket{m}{\psi_n^{(1)}} + E_n^{(1)}\underbrace{\braket{m}{n}}_{=0} .
+\end{equation}
+\begin{symlist}
+\braket{m}{\psi_n^{(1)}} & 由\ \eqref{eq:c12-psi1-expand} 與正交性，它正好等於 $c_m^{(n)}$ \\
+\braket{m}{n} & $m \ne n$ 時為 0（正交） \\
+E_m^{(0)} & 第 $m$ 個未微擾能量 \\
+\end{symlist}
+把含 $c_m^{(n)}$ 的項移到同一邊：$\left(E_n^{(0)} - E_m^{(0)}\right)c_m^{(n)} = H'_{mn}$，所以
+\begin{equation}\label{eq:c12-psi1}
+  \ket{\psi_n^{(1)}} = \sum_{m\ne n} \frac{H'_{mn}}{E_n^{(0)} - E_m^{(0)}}\ket{m} .
+\end{equation}
+\begin{symlist}
+H'_{mn} & 微擾把態 $n$「連接」到態 $m$ 的強度 \\
+E_n^{(0)} - E_m^{(0)} & 兩個未微擾能階的\textbf{能量差}，出現在分母 \\
+\end{symlist}
+
+\begin{physmeaning}[物理意義：波函數會「混入」鄰近的能階]
+式~\eqref{eq:c12-psi1} 說：微擾讓原本純粹的態 $\ket{n}$ 混入了其他態 $\ket{m}$，混入的比例是
+「連接強度 $\div$ 能量差」。
+\begin{itemize}
+  \item \textbf{能量越接近的態，混得越多}（分母小）；能量差很大的態幾乎不混入。
+  \item \textbf{微擾「連接不到」的態不會混入}（$H'_{mn} = 0$）。例如對稱的微擾不會把偶函數態和奇函數態混在一起。
+  \item \textbf{危險訊號：}如果有另一個態 $m$ 的能量\textbf{和 $n$ 相同}（簡併），分母變成 0，公式爆掉！
+        這就是本節標題「非簡併」的原因。簡併的情形留到 \S\ref{sec:c12-degen} 處理。
+\end{itemize}
+\textbf{現實例子：}分子在電場中會\kw{極化}{polarize}——電子雲往一邊偏。在量子力學裡，「偏向一邊」正是
+基態（對稱的）混入了一點點激發態（不對稱的）。混入的量越多，分子越容易被極化。
+\end{physmeaning}
+
+\subsection{二階能量修正}
+
+現在把二階方程\ \eqref{eq:c12-order2} 和 $\bra{n}$ 做內積。和一階時一樣：
+\begin{itemize}
+  \item $\matel{n}{\op{H}^{(0)}}{\psi_n^{(2)}} = E_n^{(0)}\braket{n}{\psi_n^{(2)}}$，與右邊第一項消去；
+  \item $\braket{n}{\psi_n^{(1)}} = 0$（上面的選擇），所以右邊 $E_n^{(1)}\braket{n}{\psi_n^{(1)}}$ 這一項也消失；
+  \item $\braket{n}{n} = 1$。
+\end{itemize}
+剩下
+\begin{equation}\label{eq:c12-E2-step}
+  E_n^{(2)} = \matel{n}{\op{H}'}{\psi_n^{(1)}} .
+\end{equation}
+\begin{symlist}
+E_n^{(2)} & 二階能量修正 \\
+\ket{\psi_n^{(1)}} & 一階修正的態，已由\ \eqref{eq:c12-psi1} 求出 \\
+\end{symlist}
+把\ \eqref{eq:c12-psi1} 代入，並用 $\matel{n}{\op{H}'}{m} = H'_{nm} = (H'_{mn})^*$，所以 $H'_{nm}H'_{mn} = |H'_{mn}|^2$：
+
+\begin{keyidea}[二階能量修正]
+\begin{equation}\label{eq:c12-E2}
+  E_n^{(2)} = \sum_{m\ne n} \frac{\left|H'_{mn}\right|^2}{E_n^{(0)} - E_m^{(0)}} .
+\end{equation}
+\begin{symlist}
+|H'_{mn}|^2 & 連接強度的絕對值平方，一定 $\ge 0$ \\
+E_n^{(0)} - E_m^{(0)} & 能量差；若 $m$ 在 $n$ 上方（$E_m^{(0)} > E_n^{(0)}$），這一項為負 \\
+\end{symlist}
+\end{keyidea}
+
+\paragraph{三個重要推論。}
+\begin{enumerate}
+  \item \textbf{基態的二階修正一定是負的（或零）。}基態 $n = 0$ 以下沒有別的態，所有分母 $E_0^{(0)} - E_m^{(0)}$ 都是負的，
+        分子都是正的，所以每一項都 $\le 0$。這就是白話版中「員工會搬到便宜樓層，讓總費用降低」。
+  \item \textbf{能階互相排斥。}對兩個能階 $a$（下）與 $b$（上）而言，$b$ 對 $a$ 的二階貢獻是
+        $\frac{|H'_{ab}|^2}{E_a - E_b} < 0$（把 $a$ 往下推），$a$ 對 $b$ 的貢獻是 $\frac{|H'_{ab}|^2}{E_b - E_a} > 0$（把 $b$ 往上推）。
+        兩個被微擾連接的能階會\textbf{互相推開}，稱為\kw{能階排斥}{level repulsion}（圖~\ref{fig:c12-repulsion}）。
+  \item \textbf{近的能階影響大。}分母是能量差，所以最靠近的能階貢獻最大。實際計算時常常只取最近的幾項就夠了。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 左：未微擾
+  \draw[very thick, qmblue] (0,0) -- (2.2,0);
+  \draw[very thick, qmblue] (0,2.0) -- (2.2,2.0);
+  \node[font=\small, anchor=east] at (-0.1,0) {$E_a^{(0)}$};
+  \node[font=\small, anchor=east] at (-0.1,2.0) {$E_b^{(0)}$};
+  \node[font=\small, anchor=north, align=center] at (1.1,-0.7) {未微擾\\（沒有連接）};
+  % 右：微擾後
+  \draw[very thick, qmorange] (6,-0.6) -- (8.2,-0.6);
+  \draw[very thick, qmorange] (6,2.6) -- (8.2,2.6);
+  \node[font=\small, anchor=west] at (8.3,-0.6) {$E_a \approx E_a^{(0)} - \dfrac{|H'_{ab}|^2}{E_b^{(0)} - E_a^{(0)}}$};
+  \node[font=\small, anchor=west] at (8.3,2.6) {$E_b \approx E_b^{(0)} + \dfrac{|H'_{ab}|^2}{E_b^{(0)} - E_a^{(0)}}$};
+  \node[font=\small, anchor=north, align=center] at (7.1,-1.1) {微擾把 $a$、$b$ 連接起來\\（$H'_{ab} \ne 0$）};
+  % 虛線連接
+  \draw[dashed, gray] (2.2,0) -- (6,-0.6);
+  \draw[dashed, gray] (2.2,2.0) -- (6,2.6);
+  % 箭頭
+  \draw[->, thick, qmred] (5.6,0.0) -- (5.6,-0.55);
+  \draw[->, thick, qmred] (5.6,2.0) -- (5.6,2.55);
+  \node[font=\small, text=qmred, align=center] at (4.1,1.0) {互相推開\\（能階排斥）};
+\end{tikzpicture}
+\caption{二階微擾造成的能階排斥：兩個被微擾連接的能階，下面的被往下推、上面的被往上推，推的量相同。}
+\label{fig:c12-repulsion}
+\end{figure}
+
+\begin{keyidea}[微擾理論何時可靠？]
+一階波函數修正中出現了比值 $\frac{H'_{mn}}{E_n^{(0)} - E_m^{(0)}}$。微擾理論要可靠，這個比值必須很小：
+\begin{equation}\label{eq:c12-validity}
+  \left|H'_{mn}\right| \ll \left|E_n^{(0)} - E_m^{(0)}\right| \qquad (m \ne n).
+\end{equation}
+\begin{symlist}
+\ll & 「遠小於」，一般指小十倍以上 \\
+H'_{mn},\ E_n^{(0)} - E_m^{(0)} & 同上：微擾的連接強度、未微擾能量差 \\
+\end{symlist}
+白話：\textbf{微擾造成的「混合」必須遠小於能階之間的間隔。}
+如果這個條件不成立，級數的每一項不會越來越小，甚至可能發散（本節最後的非諧振子例子會看到）。
+\end{keyidea}
+
+\subsection{例一：無限位能井底部加一個小台階}
+
+\begin{example}[半邊有台階的無限位能井]
+一個電子在寬 $L = \SI{1.00}{nm}$ 的無限位能井中（$0 < x < L$）。
+現在在井底的左半邊（$0 < x < \frac{L}{2}$）加上一個高度 $V_0 = \SI{0.050}{eV}$ 的台階（圖~\ref{fig:c12-step-well}）。
+(a) 用一階微擾求所有能階的修正；(b) 求基態的二階修正；(c) 與電腦精確解比較。
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\textwidth, height=6.6cm,
+  xlabel={位置 $x$}, ylabel={},
+  xmin=-0.12, xmax=1.12, ymin=0, ymax=3.3,
+  axis lines=none, clip=false,
+]
+% 井壁
+\fill[qmgray!45] (axis cs:-0.08,0) rectangle (axis cs:0,3.1);
+\fill[qmgray!45] (axis cs:1,0) rectangle (axis cs:1.08,3.1);
+\draw[thick] (axis cs:0,3.1) -- (axis cs:0,0) -- (axis cs:1,0) -- (axis cs:1,3.1);
+% 台階
+\fill[qmorange!35] (axis cs:0,0) rectangle (axis cs:0.5,0.25);
+\draw[thick, qmorange] (axis cs:0,0.25) -- (axis cs:0.5,0.25) -- (axis cs:0.5,0);
+\node[font=\small, text=qmorange!80!black, anchor=south] at (axis cs:0.25,0.27) {台階 $V_0$};
+% 能階
+\draw[qmblue, dashed] (axis cs:0,0.8) -- (axis cs:1,0.8);
+\draw[qmblue, dashed] (axis cs:0,2.2) -- (axis cs:1,2.2);
+% 機率密度
+\addplot[qmblue, very thick, domain=0:1, samples=100] {0.8 + 0.9*sin(deg(pi*x))^2};
+\addplot[qmteal, very thick, domain=0:1, samples=150] {2.2 + 0.9*sin(deg(2*pi*x))^2};
+\node[font=\small, anchor=west] at (axis cs:1.1,0.8) {$n=1$：$|\psi_1|^2$};
+\node[font=\small, anchor=west] at (axis cs:1.1,2.2) {$n=2$：$|\psi_2|^2$};
+% 座標標示
+\node[font=\small, anchor=north] at (axis cs:0,-0.02) {$0$};
+\node[font=\small, anchor=north] at (axis cs:0.5,-0.02) {$\frac{L}{2}$};
+\node[font=\small, anchor=north] at (axis cs:1,-0.02) {$L$};
+\node[font=\small, text=qmred, align=center, anchor=south] at (axis cs:0.5,3.12) {每個 $|\psi_n|^2$ 都左右對稱 $\Rightarrow$ 恰好一半的機率在台階上};
+\end{axis}
+\end{tikzpicture}
+\caption{左半邊加了台階的無限位能井。虛線是未微擾能階的位置（示意，未按比例），
+上面畫的是對應的機率密度 $|\psi_n^{(0)}|^2$。因為每個機率密度都對井中央左右對稱，粒子有 50\% 的機率在台階上。}
+\label{fig:c12-step-well}
+\end{figure}
+
+\begin{solution}
+\textbf{(a) 一階修正。}未微擾的波函數（第 5 章）是
+\[
+  \psi_n^{(0)}(x) = \sqrt{\frac{2}{L}}\sin\left(\frac{n\pi x}{L}\right), \qquad E_n^{(0)} = \frac{n^2\pi^2\hbar^2}{2m_eL^2}.
+\]
+\begin{symlist}
+\sqrt{\frac{2}{L}} & 歸一化常數，讓 $\int_0^L|\psi_n|^2\,\dd x = 1$ \\
+n & 量子數 $1, 2, 3, \ldots$ \\
+\end{symlist}
+微擾是 $V'(x) = V_0$（當 $0 < x < \frac{L}{2}$），其他地方為 0。由\ \eqref{eq:c12-E1}：
+\[
+  E_n^{(1)} = \int_0^{\frac{L}{2}} V_0\,\frac{2}{L}\sin^2\left(\frac{n\pi x}{L}\right)\dd x
+  = V_0 \times \underbrace{\frac{2}{L}\int_0^{\frac{L}{2}} \sin^2\left(\frac{n\pi x}{L}\right)\dd x}_{\text{粒子在左半邊的機率}} .
+\]
+\begin{symlist}
+V_0 & 台階高度，在積分範圍內是常數，可以提出積分號外 \\
+\int_0^{\frac{L}{2}} & 只對左半邊積分，因為右半邊的 $V' = 0$ \\
+\end{symlist}
+最後那個積分就是「粒子在左半邊的機率」。因為 $\sin^2$ 對井的中央 $x = \frac{L}{2}$ 左右對稱，這個機率正好是 $\frac{1}{2}$。
+也可以直接算：用 $\sin^2\theta = \frac{1 - \cos 2\theta}{2}$，
+\[
+  \frac{2}{L}\int_0^{\frac{L}{2}} \frac{1 - \cos\left(\frac{2n\pi x}{L}\right)}{2}\,\dd x
+  = \frac{2}{L}\left[\frac{x}{2} - \frac{L}{4n\pi}\sin\left(\frac{2n\pi x}{L}\right)\right]_0^{\frac{L}{2}}
+  = \frac{2}{L}\left(\frac{L}{4} - 0\right) = \frac{1}{2},
+\]
+\begin{symlist}
+\sin(n\pi) & 對任何整數 $n$ 都等於 0，所以第二項在上下限都消失 \\
+\end{symlist}
+所以
+\[
+  \boxed{E_n^{(1)} = \frac{V_0}{2} = \SI{0.025}{eV}\quad\text{（對所有 $n$ 都一樣）}}
+\]
+\begin{symlist}
+E_n^{(1)} & 第 $n$ 能階的一階修正；與 $n$ 無關 \\
+\end{symlist}
+
+\textbf{(b) 基態的二階修正。}需要非對角矩陣元素 $H'_{m1}$。對 $m \ne 1$，
+\[
+  H'_{m1} = V_0\,\frac{2}{L}\int_0^{\frac{L}{2}}\sin\left(\frac{m\pi x}{L}\right)\sin\left(\frac{\pi x}{L}\right)\dd x .
+\]
+\begin{symlist}
+H'_{m1} & 台階把基態 $n=1$ 連接到態 $m$ 的強度 \\
+\end{symlist}
+用積化和差 $\sin A\sin B = \frac{1}{2}[\cos(A-B) - \cos(A+B)]$ 積分後（留作習題），得
+\[
+  H'_{m1} = \frac{V_0}{\pi}\left[\frac{\sin\frac{(m-1)\pi}{2}}{m-1} - \frac{\sin\frac{(m+1)\pi}{2}}{m+1}\right].
+\]
+\begin{symlist}
+m & 被混入的態的量子數，$m = 2, 3, 4, \ldots$ \\
+\end{symlist}
+代入數值：$m = 2$ 時 $H'_{21} = \frac{V_0}{\pi}\left(1 + \frac{1}{3}\right) = \frac{4V_0}{3\pi} \approx 0.424\,V_0$；
+$m = 3$ 時兩個正弦都是 0，$H'_{31} = 0$（奇偶對稱性相同的態不被這個台階的「反對稱部分」連接）；
+$m = 4$ 時 $H'_{41} \approx -0.170\,V_0$；$m = 6$ 時 $\approx 0.109\,V_0$……越來越小。
+
+未微擾能量：$E_1^{(0)} = \SI{0.376}{eV}$，$E_m^{(0)} = m^2 E_1^{(0)}$。最大的一項是 $m = 2$：
+\[
+  \frac{|H'_{21}|^2}{E_1^{(0)} - E_2^{(0)}} = \frac{(0.424 \times 0.050)^2}{0.376 - 1.504}\ \text{eV}
+  = \frac{\num{4.50e-4}}{-1.128}\ \text{eV} \approx \SI{-3.99e-4}{eV}.
+\]
+\begin{symlist}
+0.424 \times 0.050 & $H'_{21}$ 的數值，單位 eV \\
+0.376 - 1.504 & $E_1^{(0)} - E_2^{(0)}$，單位 eV，為負 \\
+\end{symlist}
+把 $m = 4, 6, \ldots$ 也加進去（用 python 算到 $m = 2000$），總和 $E_1^{(2)} \approx \SI{-4.15e-4}{eV}$；
+可見 $m=2$ 一項就貢獻了 96\%。
+
+\textbf{(c) 比較。}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & 基態能量 (eV) & 與精確值之差 (eV) & 相對誤差 \\
+\midrule
+零階（沒有台階） & 0.37611 & $-0.02458$ & 6\% \\
+一階 & 0.40111 & $+0.00042$ & 0.1\% \\
+一階 $+$ 二階 & 0.40069 & $< 0.00001$ & $< 0.003\%$ \\
+精確（電腦數值解） & 0.40069 & — & — \\
+\bottomrule
+\end{tabular}
+\end{center}
+一階就把誤差從 6\% 降到 0.1\%，加上二階後幾乎完全吻合。
+\end{solution}
+
+\begin{think}
+為什麼所有能階的一階修正都一樣是 $\frac{V_0}{2}$？如果把台階改成放在\textbf{中央}（$\frac{L}{4} < x < \frac{3L}{4}$），
+各能階的一階修正還會一樣嗎？（提示：畫出 $|\psi_1|^2$ 和 $|\psi_2|^2$，看看它們在中央區域的機率各是多少。
+答案見習題 12.2。）
+\end{think}
+
+\subsection{例二：非諧振子}
+
+第 8 章說過：任何位能在最低點附近都像一條拋物線，所以諧振子無所不在。
+但這只是泰勒展開的\textbf{第一項}。真實的分子鍵在拉長較多時，位能會偏離拋物線；這種偏離稱為\kw{非諧性}{anharmonicity}，它讓能階不再等距。
+最簡單的非諧振子模型是在諧振子位能上加一個四次方項：
+\begin{equation}\label{eq:c12-anharm}
+  V(x) = \underbrace{\frac{1}{2}m\omega^2x^2}_{\op{H}^{(0)}\text{ 的位能}} + \underbrace{\beta x^4}_{\op{H}'}.
+\end{equation}
+\begin{symlist}
+m & 振子的質量，單位 kg \\
+\omega & 未微擾諧振子的角頻率，單位 $\si{rad.s^{-1}}$（即 $\si{s^{-1}}$） \\
+x & 偏離平衡位置的位移，單位 m \\
+\beta & 非諧係數，單位 $\si{J.m^{-4}}$；$\beta > 0$ 表示位能在遠處比拋物線更陡 \\
+\end{symlist}
+（這裡用 $\beta$ 表示四次項的係數，以免和記帳用的 $\lambda$ 混淆。）
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\textwidth, height=6.8cm,
+  xlabel={位移 $x$（以 $\sqrt{\frac{\hbar}{m\omega}}$ 為單位）}, ylabel={位能（以 $\hbar\omega$ 為單位）},
+  xmin=-3.2, xmax=3.2, ymin=0, ymax=4.2,
+  axis lines=left, samples=150,
+  legend style={at={(0.5,1.03)}, anchor=south, font=\small, draw=gray!50, fill=white, legend columns=2, /tikz/every even column/.append style={column sep=0.6cm}},
+]
+\addplot[qmblue, very thick, domain=-3.2:3.2] {0.5*x^2};
+\addlegendentry{諧振子 $\frac{1}{2}m\omega^2x^2$}
+\addplot[qmorange, very thick, domain=-2.45:2.45] {0.5*x^2+0.1*x^4};
+\addlegendentry{加上 $\beta x^4$（圖中 $\beta' = 0.1$）}
+\draw[qmblue, dashed] (axis cs:-1,0.5) -- (axis cs:1,0.5);
+\draw[qmorange, thick] (axis cs:-0.97,0.559) -- (axis cs:0.97,0.559);
+\draw[qmblue, dashed] (axis cs:-1.73,1.5) -- (axis cs:1.73,1.5);
+\draw[qmorange, thick] (axis cs:-1.6,1.769) -- (axis cs:1.6,1.769);
+\draw[qmblue, dashed] (axis cs:-2.236,2.5) -- (axis cs:2.236,2.5);
+\draw[qmorange, thick] (axis cs:-1.95,3.139) -- (axis cs:1.95,3.139);
+\end{axis}
+\end{tikzpicture}
+\caption{諧振子（藍）與非諧振子（橙）的位能與前三個能階。藍虛線是 $\left(n + \frac{1}{2}\right)\hbar\omega$，
+橙實線是加上 $\beta x^4$ 後的精確能階（$\beta' = 0.1$ 時，三個能階分別由 0.5、1.5、2.5 變為 0.559、1.769、3.139，單位 $\hbar\omega$）。四次項讓位能變陡，能階往上移，而且越高的能階移得越多。}
+\label{fig:c12-anharm-pot}
+\end{figure}
+
+\paragraph{無因次化。}為了讓數字乾淨，用第 8 章的自然單位：長度以 $\sqrt{\frac{\hbar}{m\omega}}$ 為單位、能量以 $\hbar\omega$ 為單位，
+並定義無因次的非諧強度
+\begin{equation}\label{eq:c12-betaprime}
+  \beta' \equiv \frac{\beta\hbar}{m^2\omega^3}.
+\end{equation}
+\begin{symlist}
+\beta' & 無因次的非諧強度（純數字），代表「四次項在典型振動幅度下的能量」與 $\hbar\omega$ 的比值 \\
+\sqrt{\frac{\hbar}{m\omega}} & 諧振子基態的特徵寬度（第 8 章），例如 HCl 分子約 \SI{0.01}{nm} \\
+\end{symlist}
+
+\paragraph{一階修正。}基態波函數（第 8 章）是高斯函數
+\[
+  \psi_0(x) = \left(\frac{m\omega}{\pi\hbar}\right)^{\frac{1}{4}}\ee^{-\frac{m\omega x^2}{2\hbar}},
+  \qquad |\psi_0(x)|^2 = \sqrt{\frac{a}{\pi}}\,\ee^{-ax^2},\quad a \equiv \frac{m\omega}{\hbar}.
+\]
+\begin{symlist}
+\psi_0(x) & 諧振子基態波函數 \\
+a & 為了書寫方便定義的常數 $\frac{m\omega}{\hbar}$，單位 $\si{m^{-2}}$ \\
+\sqrt{\frac{a}{\pi}} & 讓 $\int |\psi_0|^2\,\dd x = 1$ 的歸一化常數（用高斯積分 $\int \ee^{-ax^2}\,\dd x = \sqrt{\frac{\pi}{a}}$） \\
+\end{symlist}
+一階修正是 $E_0^{(1)} = \beta\ev{x^4}$，需要積分 $\int x^4 \ee^{-ax^2}\,\dd x$。
+
+\begin{mathnote}[用「對參數微分」算 $\int x^4 \ee^{-ax^2}\,\dd x$]
+從高斯積分出發：$I(a) = \int_{-\infty}^{\infty}\ee^{-ax^2}\,\dd x = \sqrt{\pi}\,a^{-\frac{1}{2}}$。
+把兩邊對 $a$ 微分（$x$ 是積分變數，當作常數）：$\dv{}{a}\ee^{-ax^2} = -x^2\ee^{-ax^2}$，所以
+\[
+  \int x^2\ee^{-ax^2}\,\dd x = -\dv{I}{a} = \frac{\sqrt{\pi}}{2}\,a^{-\frac{3}{2}} .
+\]
+\begin{symlist}
+I(a) & 高斯積分，看成參數 $a$ 的函數 \\
+\dv{I}{a} & $I$ 對 $a$ 的導數：$\sqrt{\pi}\times\left(-\frac{1}{2}\right)a^{-\frac{3}{2}}$ \\
+\end{symlist}
+再微分一次：
+\[
+  \int x^4\ee^{-ax^2}\,\dd x = \frac{\dd^2 I}{\dd a^2} = \frac{3\sqrt{\pi}}{4}\,a^{-\frac{5}{2}} .
+\]
+\begin{symlist}
+\frac{3\sqrt\pi}{4}a^{-\frac52} & $\sqrt\pi \times \left(-\frac12\right)\times\left(-\frac32\right) a^{-\frac52}$ \\
+\end{symlist}
+\end{mathnote}
+
+於是
+\[
+  \ev{x^4} = \sqrt{\frac{a}{\pi}} \times \frac{3\sqrt{\pi}}{4}\,a^{-\frac{5}{2}} = \frac{3}{4a^2} = 3\left(\frac{\hbar}{2m\omega}\right)^2 ,
+\]
+\begin{symlist}
+\ev{x^4} & $x^4$ 在諧振子基態中的期望值，單位 $\si{m^4}$ \\
+\end{symlist}
+\begin{equation}\label{eq:c12-anharm-E1}
+  E_0 \approx \frac{1}{2}\hbar\omega + 3\beta\left(\frac{\hbar}{2m\omega}\right)^2
+  = \hbar\omega\left(\frac{1}{2} + \frac{3}{4}\beta'\right).
+\end{equation}
+\begin{symlist}
+E_0 & 非諧振子的基態能量（到一階） \\
+\frac{1}{2}\hbar\omega & 未微擾的零點能（第 8 章） \\
+\frac{3}{4}\beta' & 一階修正（以 $\hbar\omega$ 為單位） \\
+\end{symlist}
+對第 $n$ 個能階做同樣的計算（需要第 8 章的階梯算符，這裡只引用結果）得到
+$E_n^{(1)} = \frac{3}{4}\beta'\left(2n^2 + 2n + 1\right)\hbar\omega$——\textbf{越高的能階修正越大}，
+因為越高能階的波函數伸得越遠，越能「感覺到」遠處的 $x^4$。
+更進一步的二階計算（較長，只引用結果）給出基態 $E_0^{(2)} = -\frac{21}{8}\beta'^2\hbar\omega$，正如推論 1 所說是負的。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.82\textwidth, height=7cm,
+  xlabel={非諧強度 $\beta'$}, ylabel={基態能量 $E_0$（以 $\hbar\omega$ 為單位）},
+  xmin=0, xmax=0.3, ymin=0.42, ymax=0.78,
+  axis lines=left, grid=major, grid style={gray!20},
+  legend style={at={(0.5,1.03)}, anchor=south, font=\small, draw=gray!50, fill=white, legend columns=1},
+  xticklabel style={/pgf/number format/fixed},
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+]
+\addplot[black, very thick, mark=*, mark size=1.3pt] coordinates {(0,0.5) (0.02,0.51409) (0.04,0.52673) (0.06,0.53832) (0.08,0.54907) (0.1,0.55914) (0.15,0.58202) (0.2,0.6024) (0.25,0.62092) (0.3,0.63799)};
+\addlegendentry{精確值（數值解）}
+\addplot[qmorange, thick, dashed, domain=0:0.3] {0.5+0.75*x};
+\addlegendentry{一階：$\frac{1}{2} + \frac{3}{4}\beta'$}
+\addplot[qmblue, thick, dash dot, domain=0:0.3, samples=60] {0.5+0.75*x-21/8*x^2};
+\addlegendentry{二階：$\frac{1}{2} + \frac{3}{4}\beta' - \frac{21}{8}\beta'^2$}
+\node[font=\small, text=qmred, align=left, anchor=north west] (n1) at (axis cs:0.005,0.76) {\ding{172} $\beta' \lesssim 0.05$：\\\phantom{\ding{172} }三條線幾乎重合};
+\draw[->, thick, qmred] (n1.south) -- (axis cs:0.035,0.535);
+\node[font=\small, text=qmred, align=left, anchor=west] (n2) at (axis cs:0.20,0.73) {\ding{173} 一階高估};
+\draw[->, thick, qmred] (n2.south) -- (axis cs:0.25,0.69);
+\node[font=\small, text=qmred, align=left, anchor=west] (n3) at (axis cs:0.13,0.455) {\ding{174} 二階反而低估更多};
+\draw[->, thick, qmred] (n3.north) -- (axis cs:0.22,0.535);
+\end{axis}
+\end{tikzpicture}
+\caption{非諧振子基態能量：精確值（黑）與微擾理論（虛線）的比較。
+$\beta'$ 小時，加上二階比只有一階更準；$\beta'$ 大時，加上二階反而更糟——這是微擾級數失效的訊號。}
+\label{fig:c12-anharm-compare}
+\end{figure}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$\beta'$ & 精確值 & 一階 & 一階 $+$ 二階 & 評語 \\
+\midrule
+0.01 & 0.50726 & 0.50750 & 0.50724 & 二階讓誤差縮小十倍 \\
+0.05 & 0.53264 & 0.53750 & 0.53094 & 兩者誤差已相當 \\
+0.10 & 0.55915 & 0.57500 & 0.54875 & 二階比一階還差 \\
+0.50 & 0.69617 & 0.87500 & 0.21875 & 完全失效 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{keyidea}[小心一個常見的誤解]
+「微擾理論算到越高階越準」——\textbf{不一定}。微擾級數只有在微擾夠小時才會收斂。
+對 $x^4$ 非諧振子，數學家已證明它的微擾級數對\textbf{任何} $\beta' > 0$ 最終都會發散：
+前幾項越來越準，但算到很高階以後反而越來越差。
+這類級數稱為\kw{漸近級數}{asymptotic series}。實用上的規則是：\textbf{當下一項不再比前一項小很多時，就停下來。}
+\end{keyidea}
+
+\begin{physmeaning}[物理意義：非諧性在真實分子中的證據]
+\textbf{1. 泛音不是基頻的兩倍。}在純諧振子中，能階等距，所以從 $n=0$ 跳到 $n=2$（\kw{泛音}{overtone}）的能量正好是跳到 $n=1$（基頻）的兩倍。
+HCl 分子的紅外光譜中，基頻吸收在 \SI{2886}{cm^{-1}}，泛音卻在 \SI{5668}{cm^{-1}}，比 $2 \times 2886 = 5772$ 小了約 2\%。
+這是非諧性的直接證據（真實分子鍵的主要非諧項是 $x^3$，使高能階間隔\textbf{變小}；
+$x^3$ 項的一階修正因為對稱性為零，要到二階才出現）。
+\textbf{單位說明：}$\si{cm^{-1}}$（波數）是光譜學的常用能量單位，意思是「每公分含幾個波長」，$\SI{1}{cm^{-1}} \approx \SI{1.24e-4}{eV}$。
+
+\textbf{2. 熱膨脹。}若分子鍵是完美的諧振子，位能左右對稱，溫度升高時振幅變大但平均位置不變，物體不會熱膨脹。
+真實位能在拉長方向較平緩，振動得越劇烈，平均鍵長越長——這就是\textbf{熱膨脹}的微觀原因。
+鐵軌之間要留伸縮縫，最終可以追溯到位能的非諧性。
+
+\textbf{3. 分子會斷裂。}諧振子的能階無限多、永遠不會「斷」；真實分子的位能在很遠處趨於平坦，
+能階越來越密，最後在\kw{解離能}{dissociation energy}處結束——分子被拉斷。
+\end{physmeaning}
+
+\subsection{例三：用一階微擾估計氦原子}
+
+回到 \S\ref{sec:c12-why} 的氦原子。把兩個類氫離子當作 $\op{H}^{(0)}$，電子排斥 $\frac{e^2}{4\pi\varepsilon_0 r_{12}}$ 當作 $\op{H}'$。
+未微擾基態是兩個電子都在 $Z = 2$ 的 1s 軌域：
+\begin{equation}\label{eq:c12-He-psi0}
+  \psi^{(0)}(\vec{r}_1,\vec{r}_2) = \psi_{100}(\vec{r}_1)\,\psi_{100}(\vec{r}_2),
+  \qquad \psi_{100}(\vec{r}) = \sqrt{\frac{Z^3}{\pi a_0^3}}\,\ee^{-\frac{Zr}{a_0}} .
+\end{equation}
+\begin{symlist}
+\psi_{100} & 類氫離子的 1s 波函數（$n=1$、$l=0$、$m=0$，第 10 章），$Z = 2$ \\
+a_0 & 玻爾半徑，$\SI{0.0529}{nm}$ \\
+\sqrt{\frac{Z^3}{\pi a_0^3}} & 三維歸一化常數 \\
+\end{symlist}
+（兩個電子自旋相反、組成單重態，第 11 章。空間部分對交換兩電子是對稱的，符合費米子的總反對稱要求。）
+
+一階修正就是電子排斥能在這個態中的平均：
+\begin{equation}\label{eq:c12-He-E1}
+  \begin{aligned}
+  E^{(1)} &= \ev{\frac{e^2}{4\pi\varepsilon_0 r_{12}}}\\
+  &= \iint |\psi_{100}(\vec{r}_1)|^2\,|\psi_{100}(\vec{r}_2)|^2\,\frac{e^2}{4\pi\varepsilon_0 |\vec{r}_1 - \vec{r}_2|}\,\dd^3r_1\,\dd^3r_2
+  = \frac{5}{4}Z \times \SI{13.6}{eV}.
+  \end{aligned}
+\end{equation}
+\begin{symlist}
+\iint & 對兩個電子的所有位置積分（共六個變數） \\
+\dd^3r_1 & 電子 1 的體積元素 $\dd x_1\,\dd y_1\,\dd z_1$ \\
+|\psi_{100}(\vec{r}_1)|^2\,|\psi_{100}(\vec{r}_2)|^2 & 「電子 1 在 $\vec{r}_1$、同時電子 2 在 $\vec{r}_2$」的機率密度 \\
+\frac{5}{4}Z & 積分的結果（見下方選讀說明） \\
+\end{symlist}
+
+\begin{mathnote}[（選讀）這個六維積分的物理圖像]
+這個積分可以用高中就學過的\textbf{靜電學}理解：把電子 1 的機率雲 $-e|\psi_{100}(\vec{r}_1)|^2$ 想成一團球對稱的電荷雲，
+電子 2 的機率雲也一樣。積分算的就是\textbf{兩團電荷雲之間的靜電位能}。
+利用「球殼定理」（均勻帶電球殼在殼外的電場如同電荷集中在球心、在殼內的電場為零），
+可以先算出電子 1 的電荷雲在距離 $r_2$ 處產生的電位，再對電子 2 的分布積分。
+計算只涉及指數函數與多項式的積分，但相當冗長，結果是 $\frac{5Z}{8}\cdot\frac{e^2}{4\pi\varepsilon_0 a_0}$。
+再用 $\frac{e^2}{4\pi\varepsilon_0 a_0} = 2 \times \SI{13.6}{eV} = \SI{27.2}{eV}$，就得到 $\frac{5}{4}Z \times \SI{13.6}{eV}$。
+跳過這段不影響後面的閱讀。
+\end{mathnote}
+
+代入 $Z = 2$：$E^{(1)} = \frac{5}{4} \times 2 \times 13.6 = \SI{34.0}{eV}$。所以
+\begin{equation}\label{eq:c12-He-pert}
+  E_{\text{He}} \approx E^{(0)} + E^{(1)} = -108.8 + 34.0 = \SI{-74.8}{eV}.
+\end{equation}
+\begin{symlist}
+E^{(0)} & 零階能量 $\SI{-108.8}{eV}$（式~\eqref{eq:c12-He0}） \\
+E^{(1)} & 電子排斥的一階修正 $\SI{+34.0}{eV}$ \\
+\end{symlist}
+與實驗值 $\SI{-79.0}{eV}$ 比較，誤差從 38\% 降到約 5\%。進步很大，但還不夠好。
+問題在於：這個「微擾」有 34 eV，一點也不小，違反了可靠性條件\ \eqref{eq:c12-validity}。
+我們需要一個不要求「微擾很小」的方法——這就是 \S\ref{sec:c12-var} 的變分法。
+（想一想：根據推論 1，二階修正會讓 $-74.8$ eV 下降；物理上，兩個電子會互相躲開以降低排斥能，而零階波函數完全沒有描述這一點。）
+
+
+
+% ------------------------------------------------------------
+\clearpage
+\section{簡併微擾理論：斯塔克效應與塞曼效應}
+\label{sec:c12-degen}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節的公式\ \eqref{eq:c12-psi1}、\eqref{eq:c12-E2} 分母是能量差 $E_n^{(0)} - E_m^{(0)}$。
+可是氫原子、三維盒子等許多系統都有\textbf{簡併}：好幾個不同的態擁有相同能量（第 9、10 章）。
+這時分母為零，公式爆掉。本節要回答：\textbf{簡併時怎麼辦？這在實驗上對應什麼現象？}
+\end{bridge}
+
+\subsection{問題出在哪裡：簡併態「沒有決定好方向」}
+
+回憶\kw{簡併}{degeneracy}的意思（第 9 章）：兩個或更多個線性獨立的態 $\ket{a}$、$\ket{b}$ 有相同的能量 $E^{(0)}$。
+這時它們的任何線性組合
+\begin{equation}\label{eq:c12-degen-comb}
+  \ket{\phi} = \alpha\ket{a} + \beta\ket{b}
+\end{equation}
+\begin{symlist}
+\ket{a},\ \ket{b} & 兩個簡併的未微擾態，彼此正交、各自歸一化 \\
+\alpha,\ \beta & 任意複數係數，滿足 $|\alpha|^2 + |\beta|^2 = 1$ 以保持歸一化 \\
+\ket{\phi} & 簡併子空間中的任意一個態 \\
+\end{symlist}
+也都是 $\op{H}^{(0)}$ 的本徵態，能量同樣是 $E^{(0)}$（因為 $\op{H}^{(0)}\ket{\phi} = \alpha E^{(0)}\ket{a} + \beta E^{(0)}\ket{b} = E^{(0)}\ket{\phi}$）。
+沒有微擾時，選哪一組當「基底」都可以，就像一個完美的圓沒有特別的方向。
+
+但加上微擾後，情況就不同了：微擾通常會\textbf{挑出}某些特定的組合，讓它們的能量往上、另一些往下。
+如果我們一開始選的 $\ket{a}$、$\ket{b}$ 不是微擾「喜歡」的那一組，
+那麼微擾一開啟，態就要劇烈地轉到正確的組合上——這不是「小修正」，所以普通微擾公式失效。
+
+\begin{simplebox}[白話版：圓桌與壞掉的桌腳]
+想像一張完美的圓桌，上面放一顆彈珠。因為完全對稱，彈珠往哪個方向滾都一樣（簡併）。
+現在有一隻桌腳稍微短了一點點（微擾）。不管短多少，彈珠都\textbf{會}朝那隻桌腳的方向滾——
+方向被微擾「選定」了。即使微擾極小，它決定的\textbf{方向}也不是小事。
+簡併微擾理論的第一步，就是先找出微擾選定的那些「方向」（稱為\kw{好的態}{good states}），
+之後才能在這些方向上安心地做普通微擾。
+\end{simplebox}
+
+\subsection{二重簡併：化成 $2\times 2$ 矩陣的本徵值問題}
+
+設 $\ket{a}$、$\ket{b}$ 二重簡併。我們要找的零階態是某個組合 $\alpha\ket{a} + \beta\ket{b}$（係數待定）。
+把它代入一階方程\ \eqref{eq:c12-order1}（把其中的 $\ket{n}$ 換成這個組合）：
+\begin{equation}\label{eq:c12-degen-order1}
+  \left(\op{H}^{(0)} - E^{(0)}\right)\ket{\psi^{(1)}} = \left(E^{(1)} - \op{H}'\right)\left(\alpha\ket{a} + \beta\ket{b}\right).
+\end{equation}
+\begin{symlist}
+E^{(0)} & 簡併能階的共同能量 \\
+E^{(1)} & 一階修正，待求 \\
+\ket{\psi^{(1)}} & 一階修正態 \\
+\end{symlist}
+和 $\bra{a}$ 做內積。左邊：$\bra{a}\op{H}^{(0)} = E^{(0)}\bra{a}$，所以 $\bra{a}(\op{H}^{(0)} - E^{(0)}) = 0$，左邊整個為零！
+右邊用正交歸一 $\braket{a}{a} = 1$、$\braket{a}{b} = 0$：
+\[
+  0 = \alpha E^{(1)} - \alpha W_{aa} - \beta W_{ab},
+  \qquad W_{ij} \equiv \matel{i}{\op{H}'}{j}.
+\]
+\begin{symlist}
+W_{ij} & 微擾在簡併子空間中的矩陣元素（$i, j$ 各為 $a$ 或 $b$）；用 $W$ 表示以強調它只是簡併態之間的那一小塊 \\
+\end{symlist}
+同樣地和 $\bra{b}$ 做內積得到 $0 = \beta E^{(1)} - \alpha W_{ba} - \beta W_{bb}$。把兩條方程排成矩陣：
+\begin{equation}\label{eq:c12-W-eig}
+  \begin{pmatrix} W_{aa} & W_{ab} \\ W_{ba} & W_{bb} \end{pmatrix}
+  \begin{pmatrix} \alpha \\ \beta \end{pmatrix}
+  = E^{(1)} \begin{pmatrix} \alpha \\ \beta \end{pmatrix}.
+\end{equation}
+\begin{symlist}
+W & 由 $W_{ij}$ 組成的 $2\times 2$ 厄米矩陣（$W_{ba} = W_{ab}^*$） \\
+(\alpha,\ \beta) & 「好的態」在 $\ket{a}$、$\ket{b}$ 基底中的分量 \\
+\end{symlist}
+這正是第 6 章的\textbf{本徵值問題}！一階能量修正是矩陣 $W$ 的本徵值，好的態是它的本徵向量。
+用特徵方程 $\det(W - E^{(1)}I) = 0$：
+\[
+  (W_{aa} - E^{(1)})(W_{bb} - E^{(1)}) - |W_{ab}|^2 = 0 ,
+\]
+\begin{symlist}
+\det & 行列式；$2\times 2$ 矩陣 $\begin{pmatrix}p&q\\r&s\end{pmatrix}$ 的行列式是 $ps - qr$ \\
+I & 單位矩陣 \\
+|W_{ab}|^2 & $W_{ab}W_{ba} = W_{ab}W_{ab}^*$ \\
+\end{symlist}
+這是 $E^{(1)}$ 的二次方程，用公式解：
+
+\begin{keyidea}[二重簡併的一階能量修正]
+\begin{equation}\label{eq:c12-degen-E1}
+  E^{(1)}_{\pm} = \frac{W_{aa} + W_{bb}}{2} \pm \sqrt{\left(\frac{W_{aa} - W_{bb}}{2}\right)^2 + |W_{ab}|^2} .
+\end{equation}
+\begin{symlist}
+E^{(1)}_{\pm} & 兩個一階修正；原本簡併的能階\textbf{分裂}成兩個 \\
+\frac{W_{aa}+W_{bb}}{2} & 兩個修正的平均值（分裂的「中心」位移） \\
+\sqrt{\cdots} & 分裂大小的一半；只要 $W_{ab} \ne 0$ 或 $W_{aa} \ne W_{bb}$，兩個能量就不同 \\
+\end{symlist}
+\textbf{微擾常常會「解除簡併」}：原本一條能階變成兩條（或更多條）。
+\end{keyidea}
+
+特別簡單的情形：若 $W_{aa} = W_{bb} = 0$，則 $E^{(1)}_{\pm} = \pm|W_{ab}|$，
+好的態是 $\frac{1}{\sqrt{2}}\left(\ket{a} \pm \ket{b}\right)$（若 $W_{ab}$ 為實數）——對稱與反對稱組合。
+下面的斯塔克效應正是這種情形。
+
+\paragraph{如果一開始就選對了基底？}若 $W_{ab} = 0$（矩陣已經是對角的），那麼 $\ket{a}$、$\ket{b}$ 本身就是好的態，
+$E^{(1)} = W_{aa}$ 與 $W_{bb}$，和非簡併公式一樣。
+實用技巧：\textbf{找一個同時和 $\op{H}^{(0)}$、$\op{H}'$ 都可對易的算符}（第 7 章：可對易的算符有共同本徵態），
+用它的本徵態當基底，$W$ 自動是對角的。下面的塞曼效應就是這樣。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \draw[very thick, qmblue] (0,1.5) -- (2.4,1.5);
+  \node[font=\small, anchor=east] at (-0.1,1.5) {$E^{(0)}$};
+  \node[font=\small, anchor=north, align=center] at (1.2,0.3) {未微擾：\\兩個態共用一個能量};
+  \draw[very thick, qmorange] (6,2.6) -- (8.4,2.6);
+  \draw[very thick, qmorange] (6,0.4) -- (8.4,0.4);
+  \draw[dashed, gray] (2.4,1.5) -- (6,2.6);
+  \draw[dashed, gray] (2.4,1.5) -- (6,0.4);
+  \node[font=\small, anchor=west] at (8.5,2.6) {$E^{(0)} + E^{(1)}_+$，態 $\frac{1}{\sqrt2}(\ket{a} + \ket{b})$};
+  \node[font=\small, anchor=west] at (8.5,0.4) {$E^{(0)} + E^{(1)}_-$，態 $\frac{1}{\sqrt2}(\ket{a} - \ket{b})$};
+  \draw[<->, thick, qmred] (5.6,0.4) -- (5.6,2.6) node[midway, left, font=\small, text=qmred, align=right] {分裂\\$2|W_{ab}|$};
+  \node[font=\small, anchor=north, align=center] at (7.2,0.0) {加上微擾：\\簡併被解除};
+\end{tikzpicture}
+\caption{簡併的解除（以 $W_{aa} = W_{bb} = 0$、$W_{ab}$ 為正實數為例）。微擾「選出」對稱與反對稱兩個組合，並把它們的能量分開。}
+\label{fig:c12-degen-split}
+\end{figure}
+
+\subsection{斯塔克效應：原子在電場中}
+
+\kw{斯塔克效應}{Stark effect}是原子光譜在外加電場中的分裂或移動，由德國物理學家斯塔克\en{Johannes Stark}於 1913 年發現。
+
+\paragraph{微擾是什麼？}把氫原子放在沿 $z$ 方向、大小為 $\mathcal{E}$ 的均勻電場中。
+電子（電荷 $-e$）在電場中的位能是「電荷 $\times$ 電位」，而均勻電場的電位是 $-\mathcal{E}z$，所以
+\begin{equation}\label{eq:c12-stark-H}
+  \op{H}' = (-e)(-\mathcal{E}z) = e\mathcal{E}z .
+\end{equation}
+\begin{symlist}
+\mathcal{E} & 外加電場的大小，單位 $\si{V.m^{-1}}$；用花體 $\mathcal{E}$ 是為了和能量 $E$ 區分 \\
+z & 電子相對於原子核的 $z$ 座標，單位 m \\
+e & 基本電荷 $\SI{1.602e-19}{C}$ \\
+-\mathcal{E}z & 均勻電場的電位（沿電場方向電位下降），單位 V \\
+\end{symlist}
+
+\paragraph{基態：沒有一階效應。}基態 1s 不簡併。一階修正 $\matel{1s}{e\mathcal{E}z}{1s} = e\mathcal{E}\ev{z}$。
+1s 軌域是球對稱的，電子在 $+z$ 與 $-z$ 的機率相同，所以 $\ev{z} = 0$，\textbf{一階修正為零}。
+能量變化從二階才開始，與 $\mathcal{E}^2$ 成正比，稱為\kw{二次斯塔克效應}{quadratic Stark effect}；
+物理圖像是：電場先把電子雲拉偏（混入 2p 等態），被拉偏的電子雲再和電場作用。
+
+\paragraph{第一激發態：線性斯塔克效應。}$n = 2$ 有四個簡併態：2s、$2p_{m=0}$、$2p_{m=+1}$、$2p_{m=-1}$。
+需要 $4\times 4$ 的矩陣 $W$，但大部分元素都是零，理由是：
+\begin{itemize}
+  \item \textbf{對角元素全為零}：每個態的機率分布都對 $z \to -z$ 對稱，$\ev{z} = 0$。
+  \item \textbf{$m$ 不同的態不連接}：$z$ 不改變角動量的 $z$ 分量（$z$ 與 $\op{L}_z$ 可對易），所以 $m = \pm 1$ 的兩個態與其他態都不連接。
+  \item \textbf{唯一不為零的是 $W_{2s,2p_0}$}：用第 10 章的波函數積分（見習題 12.5 的提示）得 $\matel{2s}{z}{2p_0} = -3a_0$。
+\end{itemize}
+所以只剩一個 $2\times 2$ 的問題：
+\begin{equation}\label{eq:c12-stark-W}
+  W = \begin{pmatrix} 0 & -3e\mathcal{E}a_0 \\ -3e\mathcal{E}a_0 & 0 \end{pmatrix}
+  \quad\Longrightarrow\quad E^{(1)} = \pm 3e\mathcal{E}a_0 .
+\end{equation}
+\begin{symlist}
+W & 在 $\{\ket{2s}, \ket{2p_0}\}$ 基底中的微擾矩陣 \\
+a_0 & 玻爾半徑 $\SI{0.0529}{nm}$ \\
+\pm 3e\mathcal{E}a_0 & 本徵值（由\ \eqref{eq:c12-degen-E1}，$W_{aa} = W_{bb} = 0$） \\
+\end{symlist}
+好的態是 $\frac{1}{\sqrt2}(\ket{2s} \mp \ket{2p_0})$：2s 與 2p 的\textbf{混成}，電子雲偏向一邊，
+形成一個固定的電偶極，與電場平行的那個能量降低、反平行的升高。
+$2p_{\pm1}$ 兩個態不受影響。於是 $n=2$ 能階分裂成\textbf{三條}（圖~\ref{fig:c12-stark}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 左
+  \draw[very thick, qmblue] (0,2) -- (2.6,2);
+  \node[font=\small, anchor=east, align=right] at (-0.1,2) {$n=2$\\（4 個態）};
+  \draw[very thick, qmblue] (0,-1.2) -- (2.6,-1.2);
+  \node[font=\small, anchor=east] at (-0.1,-1.2) {$n=1$};
+  \node[font=\small, anchor=north] at (1.3,-1.5) {$\mathcal{E} = 0$};
+  % 右
+  \draw[very thick, qmorange] (6,3.1) -- (8.6,3.1);
+  \draw[very thick, qmorange] (6,2.0) -- (8.6,2.0);
+  \draw[very thick, qmorange] (6,0.9) -- (8.6,0.9);
+  \draw[very thick, qmorange] (6,-1.25) -- (8.6,-1.25);
+  \node[font=\small, anchor=west] at (8.7,3.1) {$+3e\mathcal{E}a_0$：$\frac{1}{\sqrt2}(2s - 2p_0)$};
+  \node[font=\small, anchor=west] at (8.7,2.0) {$0$：$2p_{+1}$、$2p_{-1}$（仍簡併）};
+  \node[font=\small, anchor=west] at (8.7,0.9) {$-3e\mathcal{E}a_0$：$\frac{1}{\sqrt2}(2s + 2p_0)$};
+  \node[font=\small, anchor=west] at (8.7,-1.25) {1s：只有微小的二次位移};
+  \node[font=\small, anchor=north] at (7.3,-1.55) {$\mathcal{E} \ne 0$};
+  \draw[dashed, gray] (2.6,2) -- (6,3.1);
+  \draw[dashed, gray] (2.6,2) -- (6,2.0);
+  \draw[dashed, gray] (2.6,2) -- (6,0.9);
+  \draw[dashed, gray] (2.6,-1.2) -- (6,-1.25);
+  \end{tikzpicture}
+\caption{氫原子的線性斯塔克效應（未按比例；分裂相對於能階間隔其實極小）。
+$n=2$ 的四重簡併分裂成三條能階，上下兩條的位移與電場 $\mathcal{E}$ 成正比；基態沒有一階位移。}
+\label{fig:c12-stark}
+\end{figure}
+
+\begin{example}[斯塔克分裂有多大？]
+在 $\mathcal{E} = \SI{1.0e6}{V.m^{-1}}$（即 \SI{10}{kV.cm^{-1}}，實驗室中已算相當強的電場）中，氫原子 $n=2$ 能階的分裂量是多少？和萊曼 α 線（$n = 2 \to 1$）的光子能量 \SI{10.2}{eV} 比較。
+\end{example}
+\begin{solution}
+上下兩條能階的位移是 $\pm 3e\mathcal{E}a_0$。以 eV 為單位時，「$e \times$ 電位差（伏特）」的數值就等於電位差的伏特數，所以
+\[
+  3e\mathcal{E}a_0 = 3 \times (\SI{1.0e6}{V.m^{-1}}) \times (\SI{5.29e-11}{m}) \times e = \SI{1.59e-4}{eV}.
+\]
+\begin{symlist}
+\mathcal{E}a_0 & 電場乘以玻爾半徑，單位 V：電場在一個原子大小的距離上造成的電位差，約 \SI{5.3e-5}{V} \\
+\end{symlist}
+最高與最低能階相差 $6e\mathcal{E}a_0 \approx \SI{3.2e-4}{eV}$，只有 10.2 eV 的三萬分之一。
+這說明兩件事：（1）即使實驗室的強電場，對原子而言也是極小的微擾，微擾理論非常可靠；
+（2）原子內部的電場非常強：$\frac{e}{4\pi\varepsilon_0 a_0^2} \approx \SI{5e11}{V.m^{-1}}$，比外加電場大五十萬倍。
+\end{solution}
+
+\conceptcard{斯塔克效應}{Stark effect}
+{外加電場使原子（或分子）的能階移動或分裂，因而使光譜線移動或分裂的現象。
+ 非簡併能階（如氫原子基態）只有與 $\mathcal{E}^2$ 成正比的二次效應；有簡併的能階（如氫原子 $n=2$）可以有與 $\mathcal{E}$ 成正比的線性效應。}
+{氫原子 $n=2$ 在 $\SI{e6}{V.m^{-1}}$ 中分裂約 $\SI{3e-4}{eV}$；星體大氣或電漿中的強電場讓氫譜線變寬，天文學家由此推估電漿密度。}
+{\textbf{電吸收調變器}：光纖通訊中用半導體量子井的斯塔克效應（量子侷限斯塔克效應），以電壓快速控制材料吸收光的多寡，把電訊號「寫」到雷射光上。
+ 分子的斯塔克位移也被用來以電場操控、減速分子束。}
+{一個彈簧上的小球（電子雲）本來對稱地待在中央。有人從一邊推它（電場），它就偏向一邊，能量也隨之改變；
+ 如果系統本來就有兩個一樣好的姿勢（簡併），電場會直接決定「選哪一個」，效應就大得多（線性）。}
+
+\subsection{塞曼效應：原子在磁場中}
+
+\kw{塞曼效應}{Zeeman effect}是光譜線在外加磁場中分裂的現象，由荷蘭物理學家塞曼\en{Pieter Zeeman}於 1896 年發現（1902 年諾貝爾獎）。
+
+\paragraph{微擾是什麼？}繞著原子核轉的電子像一個小電流環，具有磁矩（第 11 章）。
+對軌道運動，磁矩與角動量的關係是 $\vec{\mu} = -\frac{e}{2m_e}\vec{L}$。
+磁矩在磁場中的能量是 $-\vec{\mu}\cdot\vec{B}$。取磁場沿 $z$ 方向，只看軌道部分：
+\begin{equation}\label{eq:c12-zeeman-H}
+  \op{H}' = -\vec{\mu}\cdot\vec{B} = \frac{e B}{2m_e}\op{L}_z = \frac{\mu_B B}{\hbar}\op{L}_z .
+\end{equation}
+\begin{symlist}
+\vec{\mu} & 電子軌道運動的磁矩，單位 $\si{J.T^{-1}}$ \\
+\vec{B} & 外加磁場，沿 $z$ 方向，大小 $B$，單位 T（特斯拉） \\
+\op{L}_z & 軌道角動量的 $z$ 分量算符（第 9 章），本徵值 $m\hbar$ \\
+\mu_B & \kw{玻爾磁元}{Bohr magneton}，$\mu_B = \frac{e\hbar}{2m_e} \approx \SI{9.274e-24}{J.T^{-1}} = \SI{5.788e-5}{eV.T^{-1}}$ \\
+\end{symlist}
+（這裡暫時忽略電子自旋的磁矩；加入自旋後的情形見下面的「異常塞曼效應」。）
+
+\paragraph{好的態已經選好了。}$\op{H}'$ 正比於 $\op{L}_z$，而氫原子的態 $\ket{n\,l\,m}$ 本來就是 $\op{L}_z$ 的本徵態。
+所以矩陣 $W$ 在這個基底中\textbf{已經是對角的}，一階修正直接是
+\begin{equation}\label{eq:c12-zeeman-E}
+  E^{(1)} = \matel{n\,l\,m}{\frac{\mu_B B}{\hbar}\op{L}_z}{n\,l\,m} = m\,\mu_B B, \qquad m = -l, \ldots, +l .
+\end{equation}
+\begin{symlist}
+m & 磁量子數（第 9、10 章），也就是「角動量在磁場方向的分量是 $\hbar$ 的幾倍」；這正是它被稱為「磁」量子數的原因 \\
+m\mu_B B & 能量位移，與 $m$ 成正比：$2l + 1$ 個簡併態分裂成等間距的 $2l+1$ 條 \\
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % B=0
+  \draw[very thick, qmblue] (0,3) -- (2.2,3);
+  \draw[very thick, qmblue] (0,0) -- (2.2,0);
+  \node[font=\small, anchor=east] at (-0.1,3) {$l=1$（p）};
+  \node[font=\small, anchor=east] at (-0.1,0) {$l=0$（s）};
+  \draw[->, thick, qmpurple, decorate, decoration={snake, amplitude=1.5pt, segment length=6pt, post length=2mm}] (1.1,2.95) -- (1.1,0.05);
+  \node[font=\small, anchor=north] at (1.1,-0.35) {$B = 0$：一條譜線};
+  % B != 0
+  \draw[very thick, qmorange] (5.5,3.7) -- (8.6,3.7);
+  \draw[very thick, qmorange] (5.5,3.0) -- (8.6,3.0);
+  \draw[very thick, qmorange] (5.5,2.3) -- (8.6,2.3);
+  \draw[very thick, qmorange] (5.5,0) -- (8.6,0);
+  \node[font=\small, anchor=west] at (8.7,3.7) {$m = +1$：$+\mu_B B$};
+  \node[font=\small, anchor=west] at (8.7,3.0) {$m = 0$};
+  \node[font=\small, anchor=west] at (8.7,2.3) {$m = -1$：$-\mu_B B$};
+  \node[font=\small, anchor=west] at (8.7,0) {$m = 0$（不分裂）};
+  \draw[dashed, gray] (2.2,3) -- (5.5,3.7);
+  \draw[dashed, gray] (2.2,3) -- (5.5,3.0);
+  \draw[dashed, gray] (2.2,3) -- (5.5,2.3);
+  \draw[dashed, gray] (2.2,0) -- (5.5,0);
+  \foreach \x/\y in {6.2/3.7, 7.05/3.0, 7.9/2.3} {
+    \draw[->, thick, qmpurple, decorate, decoration={snake, amplitude=1.5pt, segment length=6pt, post length=2mm}] (\x,\y-0.05) -- (\x,0.05);
+  }
+  \node[font=\small, anchor=north] at (7.05,-0.35) {$B \ne 0$：三條譜線（間隔 $\mu_B B$）};
+\end{tikzpicture}
+\caption{正常塞曼效應：p 能階分裂成三條，s 能階不分裂；原本一條的譜線變成三條。
+波浪箭頭代表放出的光子（向下的躍遷）。}
+\label{fig:c12-zeeman}
+\end{figure}
+
+\begin{example}[塞曼分裂有多大？]
+在 $B = \SI{1.0}{T}$ 的磁場中（醫院 MRI 的量級），相鄰塞曼子能階的能量差是多少？
+對應的光頻率差是多少？對紅色的 \SI{656.3}{nm} 譜線，波長差是多少？
+\end{example}
+\begin{solution}
+能量差：$\Delta E = \mu_B B = \SI{5.788e-5}{eV.T^{-1}} \times \SI{1.0}{T} = \SI{5.79e-5}{eV}$。
+
+頻率差：$\Delta\nu = \frac{\Delta E}{h} = \frac{\num{5.79e-5} \times \SI{1.602e-19}{J}}{\SI{6.626e-34}{J.s}} \approx \SI{1.40e10}{Hz} = \SI{14}{GHz}$。
+
+波長差：由 $E = \frac{hc}{\lambda}$，小變化時 $|\Delta\lambda| = \frac{\lambda^2}{hc}\Delta E$（對 $E = \frac{hc}{\lambda}$ 取微分）：
+\[
+  |\Delta\lambda| = \frac{(\SI{656.3}{nm})^2}{\SI{1240}{eV.nm}} \times \SI{5.79e-5}{eV} \approx \SI{0.020}{nm}.
+\]
+\begin{symlist}
+\Delta\lambda & 相鄰兩條分裂譜線的波長差 \\
+\lambda & 原本譜線的波長 656.3 nm \\
+hc & 1240 eV$\cdot$nm（第 1 章的方便組合） \\
+\end{symlist}
+0.02 nm 只有譜線波長的三萬分之一，需要高解析度的光譜儀才看得出來——這也是為什麼塞曼要到 1896 年才發現它。
+\end{solution}
+
+\begin{physmeaning}[物理意義：用光譜「測量」遙遠的磁場]
+\textbf{1. 太陽黑子的磁場。}1908 年，美國天文學家海爾\en{George Ellery Hale}觀測到太陽黑子中的譜線有塞曼分裂，
+第一次證明了地球以外的天體有磁場。由分裂的大小可以反推磁場：黑子的磁場約 0.1--0.4 T，是地球磁場的上千倍。
+今天的太陽觀測衛星仍用這個方法繪製太陽表面的磁場圖。
+
+\textbf{2. 發現電子自旋的線索。}實驗上很多原子的塞曼分裂\textbf{不是}等間距的三條，而是更複雜的圖樣，稱為\kw{異常塞曼效應}{anomalous Zeeman effect}。
+它無法只用軌道角動量解釋，是 1925 年烏倫貝克與古德斯密特提出\textbf{電子自旋}的重要動機（第 11 章）。
+自旋的磁矩比軌道多一倍（$g \approx 2$），使能階分裂的間隔依態而不同。
+
+\textbf{3. 應用。}原子鐘必須把原子放在嚴格控制的弱磁場中，並選用 $m = 0$ 的能階（一階塞曼位移為零）；
+核磁共振與 MRI 利用的是\textbf{原子核}的塞曼能階（第 11 章）；雷射冷卻中的「磁光陷阱」利用塞曼位移，讓原子在空間中被推回中心。
+
+\textbf{4. 反例。}s 能階（$l = 0$）只有 $m = 0$，軌道塞曼效應為零；氦原子基態總角動量為零，也沒有一階塞曼位移。
+\end{physmeaning}
+
+\begin{think}
+斯塔克效應中，微擾 $z$ 會連接 $l$ 不同的態（2s 與 2p）；塞曼效應中，微擾 $\op{L}_z$ 不改變任何量子數。
+你能從「微擾算符和哪些算符可對易」的角度，說明為什麼塞曼效應不需要解 $2\times 2$ 矩陣嗎？
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{變分法}
+\label{sec:c12-var}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+微擾理論要求微擾「很小」。但氦原子的電子排斥有 34 eV，一點也不小，一階微擾只得到 $-74.8$ eV（誤差 5\%）。
+本節要回答：\textbf{有沒有一種方法，不需要任何「小參數」，也能可靠地估計基態能量，而且還知道誤差的方向？}
+答案是\kw{變分法}{variational method}：它只需要一個「猜得還不錯」的波函數。
+\end{bridge}
+
+\subsection{變分原理：隨便猜，能量都不會低於基態}
+
+\begin{definition}[變分原理]
+設 $E_0$ 是哈密頓算符 $\op{H}$ 的\textbf{基態能量}（最低能量）。對\textbf{任何}歸一化的波函數 $\psi$（稱為\kw{試探函數}{trial function}），
+\begin{equation}\label{eq:c12-varprinciple}
+  \ev{H}_\psi \equiv \matel{\psi}{\op{H}}{\psi} \ge E_0 .
+\end{equation}
+\begin{symlist}
+\ev{H}_\psi & 在態 $\psi$ 中量測能量的期望值（第 7 章），下標提醒它依賴我們選的 $\psi$ \\
+\psi & 任何滿足邊界條件、可以歸一化的函數，不必是本徵態 \\
+E_0 & 真正的基態能量（我們不知道它的值） \\
+\end{symlist}
+等號只在 $\psi$ 恰好是基態波函數時成立。
+\end{definition}
+
+\paragraph{證明（一步一步）。}
+\textbf{第一步：展開。}雖然我們不知道 $\op{H}$ 的本徵態 $\ket{n}$（能量 $E_0 \le E_1 \le E_2 \le \cdots$）長什麼樣子，但它們一定存在，而且構成完備的正交歸一基底（第 7 章）。
+所以任何 $\ket{\psi}$ 都可以展開成
+\begin{equation}\label{eq:c12-var-expand}
+  \ket{\psi} = \sum_n c_n\ket{n}, \qquad \sum_n |c_n|^2 = 1 .
+\end{equation}
+\begin{symlist}
+\ket{n} & $\op{H}$ 的第 $n$ 個本徵態（未知，但存在），$\op{H}\ket{n} = E_n\ket{n}$ \\
+c_n & 展開係數 $\braket{n}{\psi}$；$|c_n|^2$ 是在 $\psi$ 中測得能量 $E_n$ 的機率（第 7 章的測量公設） \\
+\sum_n|c_n|^2 = 1 & 歸一化：所有機率加起來是 1 \\
+\end{symlist}
+
+\textbf{第二步：算期望值。}
+\begin{equation}\label{eq:c12-var-H}
+  \ev{H}_\psi = \sum_m\sum_n c_m^* c_n \matel{m}{\op{H}}{n} = \sum_m\sum_n c_m^*c_n E_n\delta_{mn} = \sum_n |c_n|^2 E_n .
+\end{equation}
+\begin{symlist}
+c_m^* & 來自 bra $\bra{\psi} = \sum_m c_m^*\bra{m}$ 的共軛係數 \\
+\matel{m}{\op{H}}{n} & $= E_n\braket{m}{n} = E_n\delta_{mn}$：$\op{H}$ 作用在本徵態上，再用正交歸一 \\
+\sum_n|c_n|^2E_n & 各能量以其機率加權的平均——這就是「期望值」的原始意義 \\
+\end{symlist}
+
+\textbf{第三步：每個 $E_n$ 都 $\ge E_0$。}因為 $E_0$ 是最小的能量，把每個 $E_n$ 換成 $E_0$ 只會讓和變小（或不變）：
+\begin{equation}\label{eq:c12-var-proof}
+  \ev{H}_\psi = \sum_n |c_n|^2 E_n \ \ge\ \sum_n |c_n|^2 E_0 = E_0\sum_n|c_n|^2 = E_0 .
+\end{equation}
+\begin{symlist}
+|c_n|^2 \ge 0 & 機率不會是負的，這是不等號方向能夠保持的關鍵 \\
+\end{symlist}
+證畢。等號成立若且唯若所有 $c_n$（$n \ne 0$）都為零，也就是 $\psi$ 就是基態。$\blacksquare$
+
+\begin{simplebox}[白話版：平均成績不會低於最低分]
+一個班級考試，最低分是 $E_0$。不管你怎麼挑選學生、給他們什麼權重（$|c_n|^2$，加起來是 1），
+算出來的加權平均\textbf{一定不會低於最低分}。平均剛好等於最低分，只有一種可能：你只挑了考最低分的那些人。
+
+試探函數就是一種「挑選學生的方式」：任何波函數都是各本徵態的混合，而它的能量期望值就是加權平均。
+所以\textbf{隨便猜一個波函數算出來的能量，一定是基態能量的「上界」}。猜得越像基態，上界越低、越接近真實答案。
+\end{simplebox}
+
+\paragraph{如果試探函數沒有歸一化？}實際計算時，先歸一化常常很麻煩。這時用
+\begin{equation}\label{eq:c12-var-ratio}
+  \ev{H}_\psi = \frac{\matel{\psi}{\op{H}}{\psi}}{\braket{\psi}{\psi}} \ge E_0 .
+\end{equation}
+\begin{symlist}
+\braket{\psi}{\psi} & $\int|\psi|^2\,\dd x$；除以它就等於先把 $\psi$ 歸一化 \\
+\end{symlist}
+
+\subsection{變分法的步驟}
+
+變分原理本身只給出一個上界。把它變成一個實用的計算方法，關鍵是讓試探函數含有\textbf{可調的參數}：
+\begin{enumerate}
+  \item \textbf{猜函數形式}：根據物理直覺（對稱性、邊界條件、在遠處應該衰減……），選一族含參數 $\alpha$ 的試探函數 $\psi_\alpha$。
+  \item \textbf{算能量}：計算 $E(\alpha) \equiv \ev{H}_{\psi_\alpha}$，得到一個以 $\alpha$ 為變數的普通函數。
+  \item \textbf{求最小值}：解 $\dv{E}{\alpha} = 0$，找出最佳參數 $\alpha^*$。
+  \item \textbf{得到上界}：$E(\alpha^*)$ 是這一族函數所能給出的最佳（最低）上界，也是 $E_0$ 的估計值。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\textwidth, height=6.8cm,
+  xlabel={試探函數的參數 $\alpha$}, ylabel={能量},
+  xmin=0.15, xmax=3.2, ymin=-1.3, ymax=0.9,
+  axis lines=left, ytick=\empty, xtick=\empty, samples=100, clip=false,
+]
+\addplot[qmblue, very thick, domain=0.2:3.1] {0.45*(x-1.4)^2 - 0.55};
+\addplot[qmred, thick, dashed, domain=0.15:3.2] {-1.1};
+\node[font=\small, text=qmred, anchor=north east] at (axis cs:3.15,-1.12) {真正的基態能量 $E_0$（未知）};
+\fill[qmorange] (axis cs:1.4,-0.55) circle (2.5pt);
+\draw[qmorange, thick, dashed] (axis cs:1.4,-0.55) -- (axis cs:1.4,-1.3);
+\node[font=\small, anchor=north] at (axis cs:1.4,-1.31) {$\alpha^*$};
+\node[font=\small, text=qmorange!80!black, align=left, anchor=west] (m) at (axis cs:1.9,-0.72) {\ding{173} 最低點 $E(\alpha^*)$：\\\phantom{\ding{173} }最佳估計（仍在 $E_0$ 之上）};
+\draw[->, thick, qmorange!80!black] (m.west) -- (axis cs:1.47,-0.57);
+\node[font=\small, text=qmblue, anchor=west] (c) at (axis cs:1.5,0.55) {\ding{172} 曲線 $E(\alpha) = \ev{H}_{\psi_\alpha}$};
+\draw[->, thick, qmblue] (c.south) -- (axis cs:2.3,-0.19);
+\draw[<->, thick, qmgray] (axis cs:0.45,-0.55) -- (axis cs:0.45,-1.1);
+\node[font=\small, text=qmgray, align=left, anchor=west] at (axis cs:0.48,-0.83) {\ding{174} 誤差\\（永遠 $\ge 0$）};
+\draw[qmgray, dotted] (axis cs:0.45,-0.55) -- (axis cs:1.4,-0.55);
+\end{axis}
+\end{tikzpicture}
+\caption{變分法的圖像。\ding{172}~每個參數值 $\alpha$ 對應一個試探函數與一個能量期望值；
+\ding{173}~找曲線的最低點；\ding{174}~不管怎麼選，整條曲線都在真正的基態能量之上。}
+\label{fig:c12-var-idea}
+\end{figure}
+
+\conceptcard{變分法}{variational method}
+{用一族含參數的試探函數計算能量期望值，再調整參數使它最小，得到基態能量的\textbf{上界}估計。
+ 它不需要「小參數」，而且保證誤差只會在一個方向（估計值偏高）。}
+{氦原子：用「有效核電荷」一個參數，得到 $-77.5$ eV（實驗 $-79.0$ eV，誤差 2\%）；
+ 用含數千個參數的試探函數，今天的計算可以和實驗吻合到十位以上的有效數字。}
+{\textbf{量子化學}的主力方法：哈特里—福克法\en{Hartree--Fock}、組態交互作用法、以及許多現代算法都是變分法。
+ 另一個主力方法\textbf{密度泛函理論}也包含類似的「最小化能量」精神（1998 年諾貝爾化學獎頒給了孔恩\en{Walter Kohn}與波普\en{John Pople}的相關工作）。
+ 製藥公司用這些計算篩選藥物分子，材料學家用它設計電池與太陽能電池材料。}
+{在一座被霧籠罩的山谷裡找谷底：你看不見谷底在哪裡，但你知道\textbf{不管站在哪裡，海拔都不會低於谷底}。
+ 於是你四處走動（調整參數），記下目前最低的位置。你永遠不會「低估」谷底的深度，只會越來越接近它。}
+
+\subsection{例一：無限位能井——用拋物線猜正弦}
+
+先用一個我們已經知道答案的問題來測試方法。寬 $L$ 的無限位能井，真正的基態是 $\sin\left(\frac{\pi x}{L}\right)$，
+能量 $E_1 = \frac{\pi^2\hbar^2}{2mL^2}$。假裝我們不知道，只知道波函數在 $x = 0$ 與 $x = L$ 必須是零（邊界條件），
+中間應該是一個沒有節點的「鼓包」。最簡單滿足這些條件的多項式是拋物線：
+\begin{equation}\label{eq:c12-var-parab}
+  \psi(x) = x(L - x), \qquad 0 \le x \le L .
+\end{equation}
+\begin{symlist}
+\psi(x) & 試探函數（尚未歸一化），在兩端為零、中央最大 \\
+L & 井寬 \\
+\end{symlist}
+
+\textbf{分母}（歸一化積分）：展開 $x^2(L-x)^2 = L^2x^2 - 2Lx^3 + x^4$，逐項積分：
+\[
+  \braket{\psi}{\psi} = \int_0^L \left(L^2x^2 - 2Lx^3 + x^4\right)\dd x
+  = \frac{L^5}{3} - \frac{2L^5}{4} + \frac{L^5}{5} = \frac{L^5}{30}.
+\]
+\begin{symlist}
+\frac{L^5}{3},\ \frac{2L^5}{4},\ \frac{L^5}{5} & 分別是三項的積分值：$\int_0^L x^k\,\dd x = \frac{L^{k+1}}{k+1}$ \\
+\end{symlist}
+\textbf{分子}：井內 $V = 0$，$\op{H} = -\frac{\hbar^2}{2m}\dv{^2}{x^2}$。$\psi = Lx - x^2$ 的二階導數是 $-2$，所以
+\[
+  \matel{\psi}{\op{H}}{\psi} = \int_0^L x(L-x)\left(-\frac{\hbar^2}{2m}\right)(-2)\,\dd x
+  = \frac{\hbar^2}{m}\int_0^L (Lx - x^2)\,\dd x = \frac{\hbar^2}{m}\left(\frac{L^3}{2} - \frac{L^3}{3}\right) = \frac{\hbar^2L^3}{6m}.
+\]
+\begin{symlist}
+\dv{^2\psi}{x^2} & $\psi$ 的二階導數（曲率），這裡是常數 $-2$ \\
+m & 粒子質量 \\
+\end{symlist}
+\textbf{相除}：
+\begin{equation}\label{eq:c12-var-parab-E}
+  \ev{H} = \frac{\hbar^2L^3}{6m} \times \frac{30}{L^5} = \frac{5\hbar^2}{mL^2} = \frac{10}{\pi^2}\cdot\frac{\pi^2\hbar^2}{2mL^2} \approx 1.0132\,E_1 .
+\end{equation}
+\begin{symlist}
+\ev{H} & 拋物線試探函數的能量期望值 \\
+E_1 & 真正的基態能量 $\frac{\pi^2\hbar^2}{2mL^2}$ \\
+\frac{10}{\pi^2} & $\approx 1.0132$：估計值只比真實值高 1.3\% \\
+\end{symlist}
+一個連參數都沒有的粗糙猜測，誤差只有 1.3\%，而且正如變分原理保證的，是\textbf{偏高}的。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\textwidth, height=6.2cm,
+  xlabel={$\frac{x}{L}$}, ylabel={歸一化的波函數 $\sqrt{L}\,\psi$},
+  xmin=0, xmax=1, ymin=0, ymax=1.8,
+  axis lines=left, samples=100,
+  legend style={at={(0.5,0.03)}, anchor=south, font=\small, draw=gray!50, fill=white},
+]
+\addplot[qmblue, very thick, domain=0:1] {sqrt(2)*sin(deg(pi*x))};
+\addlegendentry{真正的基態 $\sqrt{2}\sin(\pi x)$}
+\addplot[qmorange, very thick, dashed, domain=0:1] {sqrt(30)*x*(1-x)};
+\addlegendentry{試探函數 $\sqrt{30}\,x(1-x)$}
+\end{axis}
+\end{tikzpicture}
+\caption{無限位能井：真正的基態（藍）與歸一化的拋物線試探函數（橙虛線）。兩者幾乎重合，所以能量只差 1.3\%。}
+\label{fig:c12-var-parab}
+\end{figure}
+
+\begin{keyidea}[變分法的一個美妙性質：能量比波函數準]
+波函數有一點誤差，能量的誤差卻是那個誤差的\textbf{平方}量級。
+原因是：若 $\psi = \ket{0} + \epsilon\ket{\text{其他}}$（$\epsilon$ 是小的混入比例），式~\eqref{eq:c12-var-H} 中激發態的權重是 $|c_n|^2 \sim \epsilon^2$。
+例如波函數有 10\% 的「錯誤成分」，能量只差約 1\% 的量級。這就是為什麼粗糙的猜測也能得到不錯的能量。
+\end{keyidea}
+
+\subsection{例二：諧振子——高斯試探函數}
+
+對諧振子 $\op{H} = -\frac{\hbar^2}{2m}\dv{^2}{x^2} + \frac{1}{2}m\omega^2x^2$，猜一個含參數 $\alpha$ 的高斯函數：
+\begin{equation}\label{eq:c12-var-gauss}
+  \psi_\alpha(x) = \ee^{-\alpha x^2}, \qquad \alpha > 0 .
+\end{equation}
+\begin{symlist}
+\alpha & 可調參數，單位 $\si{m^{-2}}$；$\alpha$ 大則函數窄，$\alpha$ 小則函數寬 \\
+\end{symlist}
+（選高斯是因為它對稱、在遠處快速衰減、沒有節點——基態應有的樣子。）
+
+\begin{mathnote}[動能的另一種算法：$\ev{T} = \frac{\hbar^2}{2m}\int |\psi'|^2\,\dd x$]
+動能期望值 $\int \psi^*\left(-\frac{\hbar^2}{2m}\psi''\right)\dd x$ 可以用\kw{分部積分}{integration by parts}
+$\int u\,v'\,\dd x = [uv] - \int u'\,v\,\dd x$ 改寫。取 $u = \psi^*$、$v = \psi'$：
+\[
+  -\frac{\hbar^2}{2m}\int_{-\infty}^{\infty}\psi^*\psi''\,\dd x
+  = -\frac{\hbar^2}{2m}\Big[\psi^*\psi'\Big]_{-\infty}^{\infty} + \frac{\hbar^2}{2m}\int_{-\infty}^{\infty}|\psi'|^2\,\dd x
+  = \frac{\hbar^2}{2m}\int_{-\infty}^{\infty}|\psi'|^2\,\dd x .
+\]
+\begin{symlist}
+\psi' ,\ \psi'' & $\psi$ 對 $x$ 的一階、二階導數 \\
+{[\psi^*\psi']} & 邊界項；可歸一化的波函數在 $\pm\infty$ 為零，所以這項消失 \\
+|\psi'|^2 & 斜率的平方：\textbf{波函數變化越劇烈（越陡），動能越大} \\
+\end{symlist}
+這個形式明顯是正的，而且只需要一階導數，常常比較好算。
+\end{mathnote}
+
+需要的三個積分（令 $a = 2\alpha$，用上一節數學小提醒的高斯積分結果）：
+\[
+  \int \ee^{-2\alpha x^2}\dd x = \sqrt{\frac{\pi}{2\alpha}},\qquad
+  \int x^2\ee^{-2\alpha x^2}\dd x = \frac{1}{4\alpha}\sqrt{\frac{\pi}{2\alpha}} .
+\]
+\begin{symlist}
+\int & 積分範圍都是 $-\infty$ 到 $\infty$ \\
+\frac{1}{4\alpha}\sqrt{\frac{\pi}{2\alpha}} & 由 $\frac{\sqrt\pi}{2}a^{-\frac32}$ 代入 $a = 2\alpha$ 化簡而得 \\
+\end{symlist}
+\textbf{動能：}$\psi' = -2\alpha x\,\ee^{-\alpha x^2}$，$|\psi'|^2 = 4\alpha^2x^2\ee^{-2\alpha x^2}$，
+\[
+  \ev{T} = \frac{\frac{\hbar^2}{2m}\cdot 4\alpha^2\cdot\frac{1}{4\alpha}\sqrt{\frac{\pi}{2\alpha}}}{\sqrt{\frac{\pi}{2\alpha}}} = \frac{\hbar^2\alpha}{2m}.
+\]
+\begin{symlist}
+\ev{T} & 動能期望值：函數越窄（$\alpha$ 越大），動能越大 \\
+\end{symlist}
+\textbf{位能：}
+\[
+  \ev{V} = \frac{\frac{1}{2}m\omega^2\cdot\frac{1}{4\alpha}\sqrt{\frac{\pi}{2\alpha}}}{\sqrt{\frac{\pi}{2\alpha}}} = \frac{m\omega^2}{8\alpha}.
+\]
+\begin{symlist}
+\ev{V} & 位能期望值：函數越寬（$\alpha$ 越小），粒子越常跑到高位能處，位能越大 \\
+\end{symlist}
+\textbf{總能量與最小化：}
+\begin{equation}\label{eq:c12-var-ho-E}
+  E(\alpha) = \frac{\hbar^2\alpha}{2m} + \frac{m\omega^2}{8\alpha},\qquad
+  \dv{E}{\alpha} = \frac{\hbar^2}{2m} - \frac{m\omega^2}{8\alpha^2} = 0
+  \ \Longrightarrow\ \alpha^* = \frac{m\omega}{2\hbar}.
+\end{equation}
+\begin{symlist}
+E(\alpha) & 能量作為參數的函數：第一項隨 $\alpha$ 增加，第二項隨 $\alpha$ 減少，兩者競爭 \\
+\alpha^* & 最佳參數 \\
+\end{symlist}
+代回：$E(\alpha^*) = \frac{\hbar^2}{2m}\cdot\frac{m\omega}{2\hbar} + \frac{m\omega^2}{8}\cdot\frac{2\hbar}{m\omega} = \frac{\hbar\omega}{4} + \frac{\hbar\omega}{4} = \frac{1}{2}\hbar\omega$。
+
+\textbf{完全正確！}原因是真正的基態 $\ee^{-\frac{m\omega x^2}{2\hbar}}$ 本來就是高斯函數，正好包含在我們的試探函數族裡（$\alpha = \frac{m\omega}{2\hbar}$）。
+變分法找到了它。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\textwidth, height=6.6cm,
+  xlabel={$\alpha$（以 $\frac{m\omega}{\hbar}$ 為單位）}, ylabel={能量（以 $\hbar\omega$ 為單位）},
+  xmin=0, xmax=2.2, ymin=0, ymax=1.6,
+  axis lines=left, samples=120,
+  legend style={at={(0.5,1.03)}, anchor=south, font=\small, draw=gray!50, fill=white, legend columns=3, /tikz/every even column/.append style={column sep=0.4cm}},
+]
+\addplot[qmblue, very thick, domain=0.1:2.2] {x/2 + 1/(8*x)};
+\addlegendentry{$E(\alpha)$}
+\addplot[qmteal, thick, dashed, domain=0:2.2] {x/2};
+\addlegendentry{動能 $\ev{T}$}
+\addplot[qmorange, thick, dashed, domain=0.08:2.2] {1/(8*x)};
+\addlegendentry{位能 $\ev{V}$}
+\fill[qmred] (axis cs:0.5,0.5) circle (2.5pt);
+\node[font=\small, text=qmred, anchor=west] (mn) at (axis cs:1.2,0.25) {最低點 $\alpha^* = \frac{1}{2}$，$E = \frac{1}{2}\hbar\omega$};
+\draw[->, thick, qmred] (mn.west) -- (axis cs:0.53,0.48);
+\node[font=\small, text=qmteal, anchor=west] at (axis cs:1.45,0.45) {太窄：動能大};
+\node[font=\small, text=qmorange!80!black, anchor=west] at (axis cs:0.12,1.45) {太寬：位能大};
+\end{axis}
+\end{tikzpicture}
+\caption{諧振子的變分計算。動能（綠）喜歡寬的波函數，位能（橙）喜歡窄的波函數；
+兩者的和（藍）在中間有最小值。這個「拉鋸」正是第 3 章不確定性原理估計基態能量的精神。}
+\label{fig:c12-var-ho}
+\end{figure}
+
+\subsection{例三：氫原子——用錯誤的形狀也能得到合理的答案}
+
+這次故意用一個形狀「不對」的試探函數：氫原子真正的基態是指數 $\ee^{-\frac{r}{a_0}}$（在原點有尖角），我們卻用高斯函數
+\begin{equation}\label{eq:c12-var-Hgauss}
+  \psi_\alpha(r) = \ee^{-\alpha r^2}.
+\end{equation}
+\begin{symlist}
+r & 電子到原子核的距離 \\
+\alpha & 可調參數，單位 $\si{m^{-2}}$ \\
+\end{symlist}
+（為什麼要這樣做？因為在量子化學中，高斯函數的多中心積分非常容易計算，實際的分子計算大量使用高斯函數，儘管它們形狀不完美。）
+
+\paragraph{三維球對稱的積分。}對只依賴 $r$ 的函數，三維積分可以寫成「一層層球殼」相加（第 9、10 章）：
+$\int f(r)\,\dd^3 r = \int_0^\infty f(r)\,4\pi r^2\,\dd r$，其中 $4\pi r^2\,\dd r$ 是半徑 $r$、厚度 $\dd r$ 的球殼體積。
+需要的積分（仍來自高斯積分，只取正半邊所以除以 2）：
+\[
+  \int_0^\infty r^2\ee^{-2\alpha r^2}\dd r = \frac{1}{8\alpha}\sqrt{\frac{\pi}{2\alpha}},\quad
+  \int_0^\infty r^4\ee^{-2\alpha r^2}\dd r = \frac{3}{32\alpha^2}\sqrt{\frac{\pi}{2\alpha}},\quad
+  \int_0^\infty r\,\ee^{-2\alpha r^2}\dd r = \frac{1}{4\alpha}.
+\]
+\begin{symlist}
+\text{前兩式} & 由 $\int_{-\infty}^{\infty} x^2\ee^{-ax^2} = \frac{\sqrt\pi}{2}a^{-\frac32}$、$\int_{-\infty}^\infty x^4\ee^{-ax^2} = \frac{3\sqrt\pi}{4}a^{-\frac52}$ 取一半、代入 $a = 2\alpha$ \\
+\text{第三式} & 用代換 $u = r^2$：$\dd u = 2r\,\dd r$，$\int_0^\infty \frac{1}{2}\ee^{-2\alpha u}\dd u = \frac{1}{4\alpha}$ \\
+\end{symlist}
+
+\paragraph{計算結果。}用這些積分（習題 12.7 要你一步步做完），得到
+\begin{equation}\label{eq:c12-var-H-E}
+  E(\alpha) = \underbrace{\frac{3\hbar^2\alpha}{2m_e}}_{\ev{T}} \ \underbrace{-\ \frac{e^2}{4\pi\varepsilon_0}\cdot 2\sqrt{\frac{2\alpha}{\pi}}}_{\ev{V}} .
+\end{equation}
+\begin{symlist}
+\ev{T} & 動能期望值，$\frac{\hbar^2}{2m_e}\int|\nabla\psi|^2\,\dd^3r$ 除以歸一化積分 \\
+\ev{V} & 庫侖位能 $-\frac{e^2}{4\pi\varepsilon_0 r}$ 的期望值；負號表示吸引 \\
+\end{symlist}
+令 $\dv{E}{\alpha} = 0$：$\frac{3\hbar^2}{2m_e} = \frac{e^2}{4\pi\varepsilon_0}\sqrt{\frac{2}{\pi\alpha}}$，解得
+$\alpha^* = \frac{8}{9\pi a_0^2}$（其中 $a_0 = \frac{4\pi\varepsilon_0\hbar^2}{m_ee^2}$ 是玻爾半徑）。代回：
+\begin{equation}\label{eq:c12-var-H-result}
+  E(\alpha^*) = -\frac{8}{3\pi}\times\SI{13.6}{eV} \approx -0.849\times\SI{13.6}{eV} = \SI{-11.5}{eV}.
+\end{equation}
+\begin{symlist}
+\frac{8}{3\pi} & $\approx 0.849$，純數字 \\
+\SI{13.6}{eV} & 氫原子基態束縛能（精確值 $E_1 = \SI{-13.6}{eV}$） \\
+\end{symlist}
+與精確值 $-13.6$ eV 相比高了 15\%。形狀不對，誤差就比較大，但仍然是合理的估計，而且\textbf{確實在真實值之上}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\textwidth, height=6.4cm,
+  xlabel={$\frac{r}{a_0}$}, ylabel={徑向機率密度 $4\pi r^2|\psi|^2$（任意單位）},
+  xmin=0, xmax=5, ymin=0, ymax=0.75,
+  axis lines=left, samples=150,
+  legend style={at={(0.97,0.97)}, anchor=north east, font=\small, draw=gray!50, fill=white},
+  yticklabel style={/pgf/number format/fixed},
+]
+\addplot[qmblue, very thick, domain=0:5] {4*x^2*exp(-2*x)};
+\addlegendentry{精確：$\ee^{-\frac{r}{a_0}}$}
+\addplot[qmorange, very thick, dashed, domain=0:5] {4*3.14159*x^2*(2*0.28294/3.14159)^1.5*exp(-2*0.28294*x^2)};
+\addlegendentry{最佳高斯：$\ee^{-\alpha^* r^2}$}
+\end{axis}
+\end{tikzpicture}
+\caption{氫原子基態的徑向機率分布：精確解（藍）與最佳高斯試探函數（橙虛線）。
+高斯函數在原點附近太平、在遠處衰減太快，所以能量誤差約 15\%——但整體位置與寬度已經抓對了。}
+\label{fig:c12-var-Hgauss}
+\end{figure}
+
+\subsection{例四：氦原子——有效核電荷}
+
+終於回到氦原子。一階微擾用的零階波函數，是兩個「感受到完整 $Z = 2$ 核電荷」的 1s 軌域。
+但物理上想：每個電子都有一部分時間被另一個電子「擋住」原子核——另一個電子的負電荷雲部分抵消了核的正電荷。
+這種效應稱為\kw{屏蔽}{screening}。所以每個電子實際感受到的核電荷應該\textbf{小於 2}。
+
+\paragraph{試探函數。}保留 1s 的形狀，但讓核電荷變成可調參數 $Z'$：
+\begin{equation}\label{eq:c12-He-trial}
+  \psi_{Z'}(\vec{r}_1, \vec{r}_2) = \frac{Z'^3}{\pi a_0^3}\,\ee^{-\frac{Z'(r_1 + r_2)}{a_0}} .
+\end{equation}
+\begin{symlist}
+Z' & \kw{有效核電荷}{effective nuclear charge}，變分參數（純數字）；$Z' = 2$ 就回到微擾理論的零階波函數 \\
+\frac{Z'^3}{\pi a_0^3} & 兩個 1s 歸一化常數 $\sqrt{\frac{Z'^3}{\pi a_0^3}}$ 相乘 \\
+\end{symlist}
+注意：試探函數用的是 $Z'$，但哈密頓算符\ \eqref{eq:c12-HHe} 裡的核電荷仍然是真正的 $Z = 2$。
+
+\paragraph{算能量期望值（一項一項來）。}用 $R \equiv \SI{13.6}{eV}$ 當能量單位，並利用第 10 章類氫離子的結果（以 $Z'$ 代入）：
+\begin{enumerate}
+  \item \textbf{動能}：每個電子在 $Z'$ 的 1s 軌域中動能為 $Z'^2 R$（第 10 章：類氫基態的動能等於束縛能的大小）。兩個電子：$2Z'^2R$。
+  \item \textbf{核的吸引}：每個電子在 $Z'$ 的 1s 軌域中 $\ev{\frac{1}{r}} = \frac{Z'}{a_0}$，但吸引它的是真正的電荷 $Ze$，
+        所以位能 $= -\frac{Ze^2}{4\pi\varepsilon_0}\cdot\frac{Z'}{a_0} = -2ZZ'R$（用了 $\frac{e^2}{4\pi\varepsilon_0 a_0} = 2R$）。兩個電子：$-4ZZ'R$。
+  \item \textbf{電子排斥}：和式~\eqref{eq:c12-He-E1} 相同的積分，只是 $Z$ 換成 $Z'$：$\frac{5}{4}Z'R$。
+\end{enumerate}
+加起來：
+\begin{equation}\label{eq:c12-He-EZ}
+  E(Z') = \left(2Z'^2 - 4ZZ' + \frac{5}{4}Z'\right)R .
+\end{equation}
+\begin{symlist}
+E(Z') & 試探函數的能量期望值，是 $Z'$ 的二次函數（拋物線） \\
+R & $\SI{13.6}{eV}$ \\
+Z & 真正的核電荷，氦為 2 \\
+\end{symlist}
+\textbf{檢查：}$Z' = Z = 2$ 時，$E = (8 - 16 + 2.5)R = -5.5R = \SI{-74.8}{eV}$，正好是一階微擾的結果。很合理：變分法在 $Z' = 2$ 這一點就等於微擾理論，
+而現在我們可以調整 $Z'$ 找到更低的值。
+
+\paragraph{最小化。}
+\begin{equation}\label{eq:c12-He-Zstar}
+  \dv{E}{Z'} = \left(4Z' - 4Z + \frac{5}{4}\right)R = 0 \quad\Longrightarrow\quad Z'^* = Z - \frac{5}{16} = 2 - 0.3125 = 1.6875 .
+\end{equation}
+\begin{symlist}
+Z'^* & 最佳有效核電荷 \\
+\frac{5}{16} & 屏蔽量：每個電子擋掉了約 $\frac{5}{16}$ 個質子的電荷 \\
+\end{symlist}
+代回\ \eqref{eq:c12-He-EZ}（把 $\frac{5}{4} = 4Z - 4Z'^*$ 代入可化簡為 $-2Z'^{*2}R$）：
+\begin{equation}\label{eq:c12-He-var}
+  E_{\text{變分}} = -2\left(Z - \frac{5}{16}\right)^2 R = -2 \times (1.6875)^2 \times \SI{13.6}{eV} = \SI{-77.5}{eV}.
+\end{equation}
+\begin{symlist}
+E_{\text{變分}} & 氦原子基態能量的變分估計 \\
+(1.6875)^2 & $= 2.848$ \\
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.82\textwidth, height=7cm,
+  xlabel={有效核電荷 $Z'$}, ylabel={$E(Z')$（eV）},
+  xmin=1.2, xmax=2.2, ymin=-80.5, ymax=-68,
+  axis lines=left, samples=100, grid=major, grid style={gray!20},
+  clip=false,
+]
+\addplot[qmblue, very thick, domain=1.2:2.2] {13.6057*(2*x^2 - 6.75*x)};
+\addplot[qmred, thick, dashed, domain=1.2:2.2] {-78.98};
+\node[font=\small, text=qmred, anchor=north east] at (axis cs:2.2,-79.1) {實驗值 $-79.0$ eV};
+\fill[qmorange] (axis cs:1.6875,-77.49) circle (2.5pt);
+\node[font=\small, text=qmorange!80!black, align=center, anchor=south] at (axis cs:1.6875,-76.5) {變分最佳值\\$Z' = 1.69$，$-77.5$ eV};
+\fill[qmteal] (axis cs:2,-74.83) circle (2.5pt);
+\node[font=\small, text=qmteal, align=right, anchor=south east] at (axis cs:1.98,-74.5) {$Z' = 2$：一階微擾\\$-74.8$ eV};
+\draw[<->, thick, qmgray] (axis cs:1.45,-77.49) -- (axis cs:1.45,-78.98) node[midway, left, font=\small, text=qmgray] {1.5 eV};
+\draw[qmgray, dotted] (axis cs:1.45,-77.49) -- (axis cs:1.6875,-77.49);
+\end{axis}
+\end{tikzpicture}
+\caption{氦原子的變分能量 $E(Z')$。拋物線的最低點在 $Z' = 1.69$，給出 $-77.5$ eV，
+比一階微擾（$Z'=2$）低了 2.7 eV，距實驗值只差 1.5 eV（2\%），而且如變分原理保證的，仍在實驗值之上。}
+\label{fig:c12-He-var}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.82\textwidth, height=6.4cm,
+  xmin=-115, xmax=0,
+  symbolic y coords={實驗值, 海勒勞斯（1929，6 參數）, 變分法（有效核電荷）, 一階微擾, 零階（忽略排斥）},
+  ytick=data, y dir=reverse,
+  xlabel={氦原子基態能量（eV）},
+  nodes near coords, nodes near coords align={horizontal},
+  every node near coord/.append style={font=\small, anchor=west, xshift=2pt, text=white},
+  bar width=13pt, axis lines*=left, enlarge y limits=0.15,
+  yticklabel style={font=\small},
+]
+\addplot[fill=qmblue!75, draw=qmblue] coordinates {(-108.8,零階（忽略排斥）) (-74.8,一階微擾) (-77.5,變分法（有效核電荷）) (-79.0,海勒勞斯（1929，6 參數）) (-79.0,實驗值)};
+\end{axis}
+\end{tikzpicture}
+\caption{各種方法得到的氦原子基態能量。長條越長代表能量越低（越負）。
+從零階的 $-108.8$ eV 到變分法的 $-77.5$ eV，再到含電子間距離 $r_{12}$ 的精密試探函數，一步步逼近實驗值。}
+\label{fig:c12-He-bars}
+\end{figure}
+
+\begin{history}[海勒勞斯與氦原子]
+1929 年，挪威物理學家海勒勞斯\en{Egil Hylleraas}想到在試探函數中直接放入兩電子間的距離 $r_{12}$，
+讓波函數能夠描述「兩個電子會互相躲開」的效應（這稱為\kw{電子關聯}{electron correlation}）。
+他只用 6 個參數，就把誤差降到約 0.01 eV。這個結果在當時極具意義：
+它證明了薛丁格方程不只適用於氫原子這種「一個電子」的特例，對多電子原子也給出正確答案。
+今天用數千個參數的計算，氦原子能量的理論值已經精確到十幾位有效數字，是檢驗量子力學（加上相對論與量子電動力學修正）最精密的測試之一。
+\end{history}
+
+\begin{physmeaning}[物理意義：有效核電荷與化學]
+\textbf{1. 屏蔽是真實的。}$Z'^* = 1.69 < 2$ 告訴我們：每個電子確實只「看到」約 1.69 個質子的電荷。
+這個概念推廣到所有原子：外層電子被內層電子屏蔽，感受到的有效核電荷遠小於原子序。
+例如鈉原子（11 個質子）最外層的 3s 電子，感受到的有效核電荷只有約 2.2--2.5，
+所以它很容易被拿走（游離能只有 5.1 eV）——這就是鈉如此活潑、容易形成 Na$^+$ 的原因。
+
+\textbf{2. 週期表的趨勢。}有效核電荷解釋了原子半徑、游離能、電負度在週期表上的規律：
+同一週期由左到右，有效核電荷增加，原子變小、電子被抓得更緊。第 11 章的殼層填充圖像，正是建立在這種「平均屏蔽」的近似之上。
+
+\textbf{3. 變分法的限制。}它只保證給出基態能量的\textbf{上界}，本身不告訴你離真實值還有多遠；
+而且對激發態，需要額外要求試探函數與較低的態正交。能量準，不代表其他性質（例如電子在遠處的分布）也同樣準。
+\end{physmeaning}
+
+\begin{think}
+用變分法估計的氦原子第一游離能是多少？（提示：游離能 $= E(\text{He}^+) - E(\text{He})$，而 He$^+$ 是類氫離子，能量精確為 $-54.4$ eV。）
+和實驗值 24.6 eV 比較，誤差大約多少？為什麼游離能的\textbf{相對誤差}比總能量的相對誤差大得多？
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{含時微擾理論：光如何讓原子躍遷}
+\label{sec:c12-td}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+前面的微擾都是「靜止的」：台階、固定的電場與磁場。它們只讓能階\textbf{移動}。
+但第 1 章玻爾模型留下了一個大問題：原子吸收或放出光子時，電子會從一個能階「跳」到另一個能階——\textbf{這個跳躍是怎麼發生的？多快？為什麼有些躍遷從來看不到？}
+光是一個隨時間振盪的電磁場，對原子而言就是一個\textbf{隨時間變化的微擾}。本節要學會處理它。
+\end{bridge}
+
+\subsection{設定：兩能階原子與一個隨時間變化的微擾}
+
+為了看清楚物理，只考慮原子的兩個能階（第 7 章的二能階系統）：
+下能階 $\ket{a}$（能量 $E_a$）與上能階 $\ket{b}$（能量 $E_b$），兩者的能量差對應一個角頻率
+\begin{equation}\label{eq:c12-omega0}
+  \omega_0 \equiv \frac{E_b - E_a}{\hbar} .
+\end{equation}
+\begin{symlist}
+\omega_0 & 兩能階之間的\kw{躍遷頻率}{transition frequency}（角頻率，單位 $\si{rad.s^{-1}}$）；它對應的光子能量 $\hbar\omega_0$ 正好是能量差 \\
+E_a,\ E_b & 下、上能階的能量（未微擾），$E_b > E_a$ \\
+\end{symlist}
+沒有微擾時，第 4 章告訴我們一般解是兩個定態的疊加，每個定態帶著自己的「時鐘」$\ee^{-\frac{\ii E t}{\hbar}}$：
+\begin{equation}\label{eq:c12-td-ansatz}
+  \ket{\Psi(t)} = c_a(t)\,\ee^{-\frac{\ii E_a t}{\hbar}}\ket{a} + c_b(t)\,\ee^{-\frac{\ii E_b t}{\hbar}}\ket{b} .
+\end{equation}
+\begin{symlist}
+c_a(t),\ c_b(t) & 係數；沒有微擾時是常數，有微擾時會隨時間慢慢改變 \\
+|c_b(t)|^2 & 在時間 $t$ 測量能量、得到 $E_b$ 的機率（第 7 章的測量公設），也就是「原子已經跳上去」的機率 \\
+\ee^{-\frac{\ii E t}{\hbar}} & 定態的相位因子：以角頻率 $\frac{E}{\hbar}$ 在複數平面上旋轉的單位箭頭（第 2 章歐拉公式） \\
+\end{symlist}
+把快速轉動的相位因子先寫出來，是為了讓 $c_a$、$c_b$ 只反映\textbf{微擾造成的}變化（這個技巧稱為\kw{交互作用繪景}{interaction picture}）。
+
+\subsection{推導係數的方程}
+
+把\ \eqref{eq:c12-td-ansatz} 代入含時薛丁格方程 $\ii\hbar\pdv{}{t}\ket{\Psi} = \left(\op{H}^{(0)} + \op{H}'(t)\right)\ket{\Psi}$。
+
+\textbf{左邊}：對時間微分時，每一項都是「係數 $\times$ 相位因子」的乘積，要用乘積法則 $(fg)' = f'g + fg'$。例如第一項：
+\[
+  \ii\hbar\pdv{}{t}\left(c_a\ee^{-\frac{\ii E_a t}{\hbar}}\right) = \ii\hbar\dot{c}_a\ee^{-\frac{\ii E_a t}{\hbar}} + E_a c_a\ee^{-\frac{\ii E_a t}{\hbar}} .
+\]
+\begin{symlist}
+\dot{c}_a & $c_a$ 對時間的導數 $\dv{c_a}{t}$（上面一點是物理學常用的「對時間微分」記號） \\
+E_ac_a\ee^{\cdots} & 來自 $\ii\hbar\times\left(-\frac{\ii E_a}{\hbar}\right) = E_a$ \\
+\end{symlist}
+\textbf{右邊}：$\op{H}^{(0)}$ 作用在 $\ket{a}$ 上得 $E_a\ket{a}$，所以 $\op{H}^{(0)}$ 產生的項正好是 $E_ac_a\ee^{\cdots}\ket{a} + E_bc_b\ee^{\cdots}\ket{b}$——
+和左邊的第二項\textbf{完全相同，互相消去}。這正是我們把相位因子先寫出來的好處。剩下：
+\begin{equation}\label{eq:c12-td-reduced}
+  \ii\hbar\left(\dot{c}_a\ee^{-\frac{\ii E_a t}{\hbar}}\ket{a} + \dot{c}_b\ee^{-\frac{\ii E_b t}{\hbar}}\ket{b}\right)
+  = c_a\ee^{-\frac{\ii E_a t}{\hbar}}\op{H}'\ket{a} + c_b\ee^{-\frac{\ii E_b t}{\hbar}}\op{H}'\ket{b} .
+\end{equation}
+\begin{symlist}
+\op{H}'(t) & 隨時間變化的微擾，例如光的電場造成的位能 \\
+\end{symlist}
+和 $\bra{b}$ 做內積（$\braket{b}{a} = 0$、$\braket{b}{b} = 1$），並假設 $H'_{bb} = 0$（對光的電場而言通常成立，理由同斯塔克效應中的 $\ev{z} = 0$），
+兩邊再乘上 $\ee^{\frac{\ii E_b t}{\hbar}}$：
+\begin{equation}\label{eq:c12-cb-dot}
+  \dot{c}_b = -\frac{\ii}{\hbar}\,H'_{ba}(t)\,\ee^{\ii\omega_0 t}\,c_a .
+\end{equation}
+\begin{symlist}
+H'_{ba}(t) & $\matel{b}{\op{H}'(t)}{a}$，微擾把 $a$ 連接到 $b$ 的矩陣元素，會隨時間變化 \\
+\ee^{\ii\omega_0 t} & 由 $\ee^{\frac{\ii E_b t}{\hbar}}\ee^{-\frac{\ii E_a t}{\hbar}} = \ee^{\frac{\ii(E_b - E_a)t}{\hbar}}$ 而來 \\
+\end{symlist}
+這是\textbf{精確的}（對二能階系統）。現在做近似。
+
+\paragraph{一階近似。}假設一開始（$t = 0$）原子在下能階：$c_a(0) = 1$、$c_b(0) = 0$。
+如果微擾很弱，在我們關心的時間內原子幾乎還待在 $a$，所以右邊的 $c_a$ 可以近似成 1。兩邊從 0 積分到 $t$：
+\begin{keyidea}[一階含時微擾：躍遷振幅]
+\begin{equation}\label{eq:c12-cb-first}
+  c_b(t) \approx -\frac{\ii}{\hbar}\int_0^t H'_{ba}(t')\,\ee^{\ii\omega_0 t'}\,\dd t' .
+\end{equation}
+\begin{symlist}
+c_b(t) & 在時間 $t$ 時「已躍遷到 $b$」的機率振幅；躍遷機率是 $P_{a\to b} = |c_b(t)|^2$ \\
+t' & 積分用的「啞變數」，代表 0 到 $t$ 之間的每一個時刻 \\
+\end{symlist}
+\textbf{白話：}躍遷振幅是「每個時刻的微擾 $\times$ 以頻率 $\omega_0$ 旋轉的箭頭」的累加。
+如果微擾本身也以 $\omega_0$ 振盪，兩者同步，箭頭一路朝同一方向累加，振幅越來越大（共振）；
+如果不同步，箭頭轉來轉去互相抵消——這正是第 1 章雙縫實驗「振幅相加」的原理，只是這次是\textbf{在時間上}相加。
+\end{keyidea}
+
+\subsection{正弦微擾與共振}
+
+光的電場在原子的尺度（約 0.1 nm）上幾乎是均勻的（可見光波長約 500 nm，遠大於原子），所以可以寫成 $\vec{\mathcal{E}}(t) = \mathcal{E}_0\cos(\omega t)\hat{z}$。
+和斯塔克效應一樣，電子的位能是
+\begin{equation}\label{eq:c12-light-H}
+  \op{H}'(t) = e\mathcal{E}_0 z\cos(\omega t) \quad\Longrightarrow\quad H'_{ba}(t) = V_{ba}\cos(\omega t),\quad V_{ba} \equiv e\mathcal{E}_0\matel{b}{z}{a}.
+\end{equation}
+\begin{symlist}
+\mathcal{E}_0 & 光的電場振幅，單位 $\si{V.m^{-1}}$ \\
+\omega & 光的角頻率（不一定等於 $\omega_0$） \\
+\matel{b}{z}{a} & 位置 $z$ 在兩態之間的矩陣元素，單位 m；$e\matel{b}{z}{a}$ 稱為\kw{躍遷偶極矩}{transition dipole moment} \\
+V_{ba} & 微擾矩陣元素的振幅，單位 J \\
+\end{symlist}
+（這個「光的波長遠大於原子」的近似稱為\kw{電偶極近似}{electric dipole approximation}。）
+
+用歐拉公式 $\cos(\omega t) = \frac{\ee^{\ii\omega t} + \ee^{-\ii\omega t}}{2}$（第 2 章），\eqref{eq:c12-cb-first} 的積分變成兩項：
+\[
+  c_b(t) \approx -\frac{\ii V_{ba}}{2\hbar}\int_0^t\left[\ee^{\ii(\omega_0 + \omega)t'} + \ee^{\ii(\omega_0 - \omega)t'}\right]\dd t' .
+\]
+\begin{symlist}
+\omega_0 + \omega & 「和頻」：兩個都很大，約 $10^{15}\ \si{s^{-1}}$，這一項的箭頭轉得極快，積分幾乎為零 \\
+\omega_0 - \omega & \kw{失諧}{detuning}：光頻率與原子頻率的差；接近共振時很小，這一項會累積 \\
+\end{symlist}
+在共振附近只保留第二項（這稱為\kw{旋轉波近似}{rotating wave approximation}）。記 $\Delta \equiv \omega_0 - \omega$，
+用 $\int_0^t\ee^{\ii\Delta t'}\dd t' = \frac{\ee^{\ii\Delta t} - 1}{\ii\Delta}$，再用恆等式
+$\left|\ee^{\ii\theta} - 1\right|^2 = (\cos\theta - 1)^2 + \sin^2\theta = 2 - 2\cos\theta = 4\sin^2\frac{\theta}{2}$：
+
+\begin{keyidea}[正弦微擾下的躍遷機率]
+\begin{equation}\label{eq:c12-Pab}
+  P_{a\to b}(t) = |c_b(t)|^2 \approx \frac{|V_{ba}|^2}{\hbar^2}\cdot\frac{\sin^2\left(\frac{\Delta t}{2}\right)}{\Delta^2},
+  \qquad \Delta = \omega_0 - \omega .
+\end{equation}
+\begin{symlist}
+P_{a\to b}(t) & 經過時間 $t$ 後原子從 $a$ 躍遷到 $b$ 的機率（一階近似，只在 $P \ll 1$ 時可靠） \\
+|V_{ba}|^2 & 耦合強度的平方：與光的電場平方、也就是\textbf{光強度}成正比 \\
+\Delta & 失諧，單位 $\si{rad.s^{-1}}$ \\
+\end{symlist}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.85\textwidth, height=6.8cm,
+  xlabel={失諧 $\Delta = \omega_0 - \omega$（以 $\frac{2\pi}{t}$ 為單位）},
+  ylabel={$P_{a\to b}$（以共振峰值為 1）},
+  xmin=-3.2, xmax=3.2, ymin=0, ymax=1.22,
+  axis lines=left, samples=400, domain=-3.2:3.2,
+  xtick={-3,-2,-1,0,1,2,3}, clip=false,
+]
+\addplot[qmblue, very thick] {(abs(x)<0.001) ? 1 : (sin(deg(pi*x)))^2/(pi*x)^2};
+\draw[<->, thick, qmred] (axis cs:-1,0.08) -- (axis cs:1,0.08);
+\node[font=\small, text=qmred, anchor=south] at (axis cs:0,0.09) {寬度 $\sim \frac{4\pi}{t}$};
+\node[font=\small, text=qmred, align=left, anchor=west] (p1) at (axis cs:0.6,1.08) {\ding{172} 共振（$\omega = \omega_0$）時最大：\\\phantom{\ding{172} }$P = \frac{|V_{ba}|^2t^2}{4\hbar^2}$};
+\draw[->, thick, qmred] (p1.west) -- (axis cs:0.06,1.0);
+\node[font=\small, text=qmred, align=left, anchor=west] (p2) at (axis cs:1.5,0.45) {\ding{173} 第一個零點在 $\Delta = \pm\frac{2\pi}{t}$};
+\draw[->, thick, qmred] (p2.south west) -- (axis cs:1.02,0.02);
+\node[font=\small, text=qmred, align=left, anchor=east] (p3) at (axis cs:-1.4,0.45) {\ding{174} 遠離共振：\\幾乎不躍遷};
+\draw[->, thick, qmred] (p3.south) -- (axis cs:-2.4,0.04);
+\end{axis}
+\end{tikzpicture}
+\caption{躍遷機率與失諧的關係（固定照射時間 $t$）。只有頻率接近 $\omega_0$ 的光能有效地讓原子躍遷。
+照射時間越長，峰越高（$\propto t^2$）、越窄（$\propto \frac{1}{t}$）。}
+\label{fig:c12-resonance}
+\end{figure}
+
+\paragraph{怎麼讀圖~\ref{fig:c12-resonance}？}
+\ding{172}~共振時，$\sin^2\left(\frac{\Delta t}{2}\right) \approx \left(\frac{\Delta t}{2}\right)^2$，機率 $\approx \frac{|V_{ba}|^2t^2}{4\hbar^2}$，隨時間平方增長。
+\ding{173}~峰的寬度約為 $\frac{4\pi}{t}$：照射時間 $t$ 越長，原子對頻率越「挑剔」。
+把寬度換成能量：$\hbar\Delta\omega \cdot t \sim 4\pi\hbar \sim h$——這就是第 7 章\textbf{能量—時間不確定關係}的一個具體例子。
+\ding{174}~頻率差很多的光，幾乎不能讓原子躍遷。這解釋了第 1 章的\textbf{線狀光譜}：原子只吸收能量「剛好」等於能階差的光子。
+
+\begin{keyidea}[小心一個常見的誤解]
+「機率 $\propto t^2$，所以照久一點機率會超過 1」——不會。式~\eqref{eq:c12-Pab} 是一階近似，只在 $P \ll 1$ 時可靠。
+在共振時，精確解（二能階系統可以精確解，見第 7 章的拉比振盪）是 $P = \sin^2\left(\frac{|V_{ba}|t}{2\hbar}\right)$：
+機率在 0 與 1 之間來回振盪。短時間時 $\sin x \approx x$，就回到一階近似的 $t^2$。
+\end{keyidea}
+
+\subsection{（選讀）費米黃金定則}
+
+在真實情況中，躍遷的末態往往不是一個單一能階，而是一大群能量連續分布的態（例如光電效應中電子被打到自由態，
+或原子被\textbf{頻率範圍很寬}的光照射）。這時要把式~\eqref{eq:c12-Pab} 對所有末態加起來。
+
+\paragraph{想法。}圖~\ref{fig:c12-resonance} 的曲線高度 $\propto t^2$、寬度 $\propto \frac{1}{t}$，所以\textbf{曲線下的面積 $\propto t$}。
+用積分公式 $\int_{-\infty}^{\infty}\frac{\sin^2\left(\frac{\Delta t}{2}\right)}{\Delta^2}\,\dd\Delta = \frac{\pi t}{2}$，
+當末態密密麻麻地分布在共振峰附近時，總躍遷機率與時間成正比——也就是說，有一個固定的\textbf{躍遷速率}（每秒的躍遷機率）。
+仔細計算的結果稱為\kw{費米黃金定則}{Fermi's golden rule}：
+\begin{equation}\label{eq:c12-golden}
+  \Gamma_{i\to f} = \frac{2\pi}{\hbar}\,\left|V_{fi}\right|^2\,\rho(E_f) .
+\end{equation}
+\begin{symlist}
+\Gamma_{i\to f} & 從初態 $i$ 到末態的躍遷速率，單位 $\si{s^{-1}}$（每秒發生躍遷的機率） \\
+V_{fi} & 微擾在初、末態之間的矩陣元素（對正弦微擾，常取 $\frac{V}{2}$ 的形式；細節依問題而定） \\
+\rho(E_f) & \kw{末態密度}{density of final states}：在末態能量 $E_f$ 附近，每單位能量有多少個態，單位 $\si{J^{-1}}$ \\
+\frac{2\pi}{\hbar} & 來自上面的積分 $\frac{\pi t}{2}$ 與其他常數 \\
+\end{symlist}
+\textbf{白話：}躍遷速率 = （連接強度）$^2$ $\times$ （有多少個「目的地」可去）。
+這條公式是費米在 1950 年代的講義中取的名字，因為它在核物理、固態物理、化學反應中都極為好用——
+放射性 β 衰變的速率、半導體中光的吸收、電子在材料中的散射，都用它計算。
+跳過這一小節不影響後面的閱讀。
+
+\subsection{光與原子的三種交換方式}
+
+1917 年，愛因斯坦在量子力學完整建立之前，就用熱平衡的論證指出：光與原子之間必須有三種過程（圖~\ref{fig:c12-three-processes}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \foreach \xs/\title in {0/{\ding{172} 吸收}, 5.2/{\ding{173} 自發發射}, 10.4/{\ding{174} 受激發射}} {
+    \begin{scope}[xshift=\xs cm]
+      \node[font=\small\bfseries, anchor=south] at (1.5,3.3) {\title};
+      \draw[very thick] (0.4,2.4) -- (2.6,2.4);
+      \draw[very thick] (0.4,0.4) -- (2.6,0.4);
+      \node[font=\scriptsize, anchor=east] at (0.35,2.4) {$E_b$};
+      \node[font=\scriptsize, anchor=east] at (0.35,0.4) {$E_a$};
+    \end{scope}
+  }
+  % 吸收
+  \draw[->, thick, qmorange, decorate, decoration={snake, amplitude=1.8pt, segment length=6pt, post length=2mm}] (-0.9,1.4) -- (0.9,1.4);
+  \node[font=\scriptsize, text=qmorange, anchor=south] at (-0.1,1.55) {$h\nu$};
+  \shade[ball color=qmblue!30] (1.5,0.55) circle (0.12);
+  \shade[ball color=qmblue] (1.5,2.55) circle (0.12);
+  \draw[->, thick, qmblue, dashed] (1.5,0.72) -- (1.5,2.36);
+  % 自發
+  \shade[ball color=qmblue!30] (6.7,2.55) circle (0.12);
+  \shade[ball color=qmblue] (6.7,0.55) circle (0.12);
+  \draw[->, thick, qmblue, dashed] (6.7,2.38) -- (6.7,0.72);
+  \draw[->, thick, qmorange, decorate, decoration={snake, amplitude=1.8pt, segment length=6pt, post length=2mm}] (7.0,1.4) -- (8.3,2.2);
+  \node[font=\scriptsize, text=qmorange, anchor=west] at (8.3,2.2) {隨機方向};
+  % 受激
+  \draw[->, thick, qmorange, decorate, decoration={snake, amplitude=1.8pt, segment length=6pt, post length=2mm}] (9.3,1.4) -- (11.1,1.4);
+  \shade[ball color=qmblue!30] (11.9,2.55) circle (0.12);
+  \shade[ball color=qmblue] (11.9,0.55) circle (0.12);
+  \draw[->, thick, qmblue, dashed] (11.9,2.38) -- (11.9,0.72);
+  \draw[->, thick, qmorange, decorate, decoration={snake, amplitude=1.8pt, segment length=6pt, post length=2mm}] (12.3,1.65) -- (13.9,1.65);
+  \draw[->, thick, qmorange, decorate, decoration={snake, amplitude=1.8pt, segment length=6pt, post length=2mm}] (12.3,1.15) -- (13.9,1.15);
+  % 說明
+  \node[font=\small, align=center, anchor=north] at (1.5,-0.1) {吸收一個光子\\電子往上跳};
+  \node[font=\small, align=center, anchor=north] at (6.7,-0.1) {沒有外來光也會發生\\放出一個光子};
+  \node[font=\small, align=center, anchor=north] at (11.9,-0.1) {外來光子「催促」\\放出一個\textbf{一模一樣}的光子};
+\end{tikzpicture}
+\caption{光與原子交換能量的三種方式。圓點代表電子所在的能階（淡色：之前；深色：之後），波浪箭頭是光子。
+受激發射放出的光子與入射光子的頻率、方向、相位、偏振完全相同——這是雷射的基礎。}
+\label{fig:c12-three-processes}
+\end{figure}
+
+\begin{enumerate}
+  \item \kw{吸收}{absorption}：原子在 $a$，吸收一個能量 $h\nu \approx E_b - E_a$ 的光子，跳到 $b$。速率與入射光強度成正比。
+  \item \kw{受激發射}{stimulated emission}：原子在 $b$，一個能量相同的光子經過，「催促」原子跳回 $a$，並放出\textbf{第二個}光子。
+        式~\eqref{eq:c12-Pab} 對 $a \leftrightarrow b$ 對稱（$|V_{ab}| = |V_{ba}|$），所以\textbf{同一道光讓一個原子從下往上跳的機率，等於讓一個原子從上往下跳的機率}。
+        受激發射的速率同樣與光強度成正比。
+  \item \kw{自發發射}{spontaneous emission}：原子在 $b$，即使完全沒有外來的光，過一段時間也會自己跳回 $a$ 並放出光子，方向與時間都是隨機的。
+\end{enumerate}
+
+\begin{keyidea}[小心一個常見的誤解：自發發射「從哪裡來」？]
+依照本書目前的理論，一個處在定態 $\ket{b}$ 的原子，如果沒有任何微擾，應該\textbf{永遠}待在那裡（定態的機率分布不隨時間改變，第 4 章）。
+那為什麼激發態會自己衰變？答案是：電磁場本身也必須量子化（第 8 章說過，電磁場的每個模式都是一個諧振子）。
+即使沒有光子，每個模式仍有零點能 $\frac{1}{2}\hbar\omega$，這種\kw{真空漲落}{vacuum fluctuations}扮演了「永遠存在的微擾」，引發自發發射。
+完整的推導需要\textbf{量子電動力學}（第三冊）。愛因斯坦在 1917 年沒有這套理論，卻用熱平衡的論證「逼」出了自發發射必須存在，並算出它與受激發射的比例。
+\end{keyidea}
+
+\paragraph{壽命與自然線寬。}自發發射的速率記作 $A$（\kw{愛因斯坦 A 係數}{Einstein A coefficient}），單位 $\si{s^{-1}}$。
+一群處在 $b$ 的原子，數目會按 $N_b(t) = N_b(0)\,\ee^{-At}$ 衰減（和第 4 章放射性衰變的方程一樣），
+平均停留時間稱為\kw{壽命}{lifetime}：
+\begin{equation}\label{eq:c12-lifetime}
+  \tau = \frac{1}{A} .
+\end{equation}
+\begin{symlist}
+\tau & 激發態的平均壽命，單位 s \\
+A & 自發發射速率（每秒自發衰變的機率），單位 $\si{s^{-1}}$ \\
+\end{symlist}
+
+\begin{example}[氫原子 2p 態的壽命與自然線寬]
+氫原子 2p 態自發躍遷到 1s（放出萊曼 α 光子，121.6 nm）的速率 $A \approx \SI{6.27e8}{s^{-1}}$。
+求它的壽命，以及由能量—時間不確定關係估計的譜線能量寬度。
+\end{example}
+\begin{solution}
+壽命 $\tau = \frac{1}{A} = \frac{1}{\SI{6.27e8}{s^{-1}}} \approx \SI{1.6e-9}{s} = \SI{1.6}{ns}$。
+
+能量寬度：激發態只存在約 $\tau$ 這麼久，它的能量不可能比 $\frac{\hbar}{\tau}$ 更精確（第 7 章的能量—時間關係）：
+\[
+  \Delta E \approx \frac{\hbar}{\tau} = \frac{\SI{6.58e-16}{eV.s}}{\SI{1.6e-9}{s}} \approx \SI{4.1e-7}{eV}.
+\]
+\begin{symlist}
+\hbar & 以 eV 表示時為 $\SI{6.58e-16}{eV.s}$ \\
+\Delta E & 譜線的\kw{自然線寬}{natural linewidth}（能量單位） \\
+\end{symlist}
+與光子能量 10.2 eV 相比只有約兩千五百萬分之一，所以原子譜線非常「尖銳」。
+換成頻率約 100 MHz，這正是實驗上測得的萊曼 α 自然線寬。
+\end{solution}
+
+\subsection{選擇定則：為什麼有些躍遷看不到}
+
+式~\eqref{eq:c12-Pab} 中，躍遷機率正比於 $|\matel{b}{z}{a}|^2$。如果這個矩陣元素為零，一階躍遷就\textbf{不會發生}，稱為\kw{禁制躍遷}{forbidden transition}；
+不為零的稱為\kw{允許躍遷}{allowed transition}。決定哪些躍遷允許的規則稱為\kw{選擇定則}{selection rules}。
+
+\paragraph{宇稱的論證（一維版）。}若位能左右對稱，本徵函數不是偶函數就是奇函數（第 5 章）。
+$z$ 是奇函數。「偶 $\times$ 奇 $\times$ 偶」是奇函數，對稱區間的積分為零。所以：
+\textbf{宇稱（奇偶性）相同的兩個態之間，電偶極躍遷是禁制的}；只有奇偶性相反的態之間才能躍遷。
+
+\paragraph{氫原子的選擇定則。}把同樣的道理用在三維的角動量上（需要球諧函數的積分，這裡只給結果），電偶極躍遷必須滿足
+\begin{equation}\label{eq:c12-selection}
+  \Delta l = \pm 1, \qquad \Delta m = 0, \pm 1 .
+\end{equation}
+\begin{symlist}
+\Delta l & 躍遷前後軌道角動量量子數的變化 \\
+\Delta m & 磁量子數的變化 \\
+\end{symlist}
+\textbf{物理原因}：光子本身帶有一個單位的角動量 $\hbar$（光子是自旋為 1 的玻色子，第 11 章）。
+角動量守恆要求原子的角動量改變一個單位，就像 1 + 1 可以是 0、1、2，但原子的宇稱還必須改變，排除了 $\Delta l = 0$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 欄標題
+  \foreach \x/\l in {0/{$l=0$（s）}, 3.5/{$l=1$（p）}, 7/{$l=2$（d）}} {
+    \node[font=\small, anchor=south] at (\x,6.1) {\l};
+  }
+  % 能階
+  \draw[very thick] (-0.7,0) -- (0.7,0) node[right, font=\small] {1s};
+  \draw[very thick] (-0.7,4) -- (0.7,4);
+  \node[font=\small, anchor=east] at (-0.75,4) {2s};
+  \draw[very thick] (2.8,4) -- (4.2,4) node[right, font=\small] {2p};
+  \draw[very thick] (-0.7,5.6) -- (0.7,5.6);
+  \node[font=\small, anchor=east] at (-0.75,5.6) {3s};
+  \draw[very thick] (2.8,5.6) -- (4.2,5.6) node[right, font=\small] {3p};
+  \draw[very thick] (6.3,5.6) -- (7.7,5.6) node[right, font=\small] {3d};
+  % 允許躍遷
+  \draw[->, thick, qmblue] (3.0,3.95) -- (0.6,0.06);
+  \node[font=\small, text=qmblue, anchor=west, align=left] at (2.2,1.5) {萊曼 α（2p $\to$ 1s）\\121.6 nm};
+  \draw[->, thick, qmteal] (0.5,5.55) -- (3.3,4.06);
+  \draw[->, thick, qmteal] (3.1,5.55) -- (0.3,4.06);
+  \draw[->, thick, qmteal] (6.5,5.55) -- (3.9,4.06);
+  \node[font=\small, text=qmteal, anchor=north west, align=left] at (5.4,4.9) {巴耳末 α（$n = 3 \to 2$）\\656 nm};
+  % 禁制
+  \draw[->, thick, qmred, dashed] (-0.3,3.94) -- (-0.3,0.08);
+  \node[font=\Large, text=qmred] at (-0.3,2.0) {$\times$};
+  \node[font=\small, text=qmred, anchor=east, align=right] at (-0.6,2.0) {2s $\to$ 1s：\\$\Delta l = 0$，禁制\\（亞穩態）};
+\end{tikzpicture}
+\caption{氫原子的部分能階（依 $l$ 分欄，未按比例）與電偶極躍遷。實線箭頭是允許躍遷（$\Delta l = \pm 1$），
+紅色虛線是禁制躍遷。2s 無法以電偶極躍遷回到 1s，所以它的壽命特別長。}
+\label{fig:c12-grotrian}
+\end{figure}
+
+\begin{physmeaning}[物理意義：「禁制」不是「絕對不可能」]
+\textbf{1. 禁制只是「一階電偶極」為零。}還有更弱的途徑：磁偶極躍遷、電四極躍遷、同時放出兩個光子……
+它們的速率比允許躍遷小很多個數量級，所以禁制態的壽命特別長，稱為\kw{亞穩態}{metastable state}。
+氫原子 2s 態主要靠同時放出兩個光子衰變，壽命約 0.12 s，比 2p 的 1.6 ns 長了約一億倍。
+
+\textbf{2. 極端的例子：21 公分線。}氫原子基態中電子與質子自旋的翻轉（第 10 章簡介的超精細結構）是極度禁制的躍遷，
+單一原子平均要等約一千萬年才自發發射一次。但宇宙中氫原子多得驚人，所以這條譜線依然明亮，是電波天文學描繪銀河系旋臂的主要工具。
+
+\textbf{3. 日常例子：夜光貼紙。}夜光材料被光激發後，電子落入一個「禁制」的能階（常與自旋有關），要很久才能回到基態，
+於是關燈後還能慢慢發光好幾分鐘到幾小時，稱為\kw{磷光}{phosphorescence}。相對地，\kw{螢光}{fluorescence}來自允許躍遷，壽命約奈秒，一關燈就熄滅。
+
+\textbf{4. 應用。}原子鐘選用極窄（壽命極長）的禁制躍遷，譜線越窄，頻率越精準；
+下一節的雷射也需要一個「儲存能量」的長壽命能階。
+\end{physmeaning}
+
+\begin{think}
+在式~\eqref{eq:c12-Pab} 中，受激發射與吸收的機率公式完全相同。那麼，把一群原子照光很久，
+能不能讓「在上能階的原子」比「在下能階的原子」多？（先猜猜看，下一節會回答。）
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{雷射：受激發射的放大}
+\label{sec:c12-laser}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節看到受激發射會放出與入射光子「一模一樣」的光子。如果一個光子變兩個、兩個變四個……就能把光放大。
+本節要回答：\textbf{為什麼平常的物質不會把光放大？要怎麼做才能讓放大發生？}答案就是雷射。
+\end{bridge}
+
+\subsection{名字與基本想法}
+
+\kw{雷射}{laser} 是英文 \textit{Light Amplification by Stimulated Emission of Radiation} 的縮寫，意思是「利用輻射的受激發射來放大光」。
+它的核心就是上一節的受激發射：一個光子經過一個激發態原子，產生第二個完全相同的光子；
+這兩個光子再各自催生更多光子……形成連鎖反應，所有光子都有相同的頻率、方向與相位。
+
+\begin{simplebox}[白話版：雷射光和燈泡的光有什麼不同？]
+燈泡（或太陽）裡的原子各自\textbf{自發}發光：時間隨機、方向隨機、相位隨機，像一大群人各自亂哼不同的歌。
+雷射裡的光子幾乎都來自\textbf{受激}發射：每個新光子都「複製」已有的光子，像一整個合唱團跟著同一個指揮，
+唱同一個音、同一個節拍、朝同一個方向。所以雷射光：
+\begin{itemize}
+  \item \textbf{單色}：幾乎只有一個波長；
+  \item \textbf{方向性極好}：發散角極小，幾公里外還是一個小點；
+  \item \textbf{相干}：波峰波谷排列整齊，可以產生清晰的干涉（第 1 章）。
+\end{itemize}
+注意：雷射光子的能量並\textbf{沒有}比較大（紅色雷射筆的光子，和紅色燈光的光子能量一樣是約 1.9 eV）。
+它的特別之處是「整齊」，而不是「單個光子更強」。
+\end{simplebox}
+
+\subsection{為什麼平常不會放大：熱平衡中下能階總是比較多}
+
+光通過一群原子時，吸收會\textbf{減少}光子，受激發射會\textbf{增加}光子，兩者對每個原子的機率相同。
+所以光是被放大還是被減弱，取決於哪一群原子比較多：
+\begin{equation}\label{eq:c12-gain}
+  \text{光子淨增加的速率} \propto (N_b - N_a) \times \text{光的強度} .
+\end{equation}
+\begin{symlist}
+N_b & 處在上能階 $b$ 的原子數 \\
+N_a & 處在下能階 $a$ 的原子數 \\
+\end{symlist}
+在溫度 $T$ 的熱平衡中，兩能階的原子數比例由\kw{波茲曼分布}{Boltzmann distribution}決定（第 1 章黑體輻射中出現過 $k_BT$）：
+\begin{equation}\label{eq:c12-boltzmann}
+  \frac{N_b}{N_a} = \ee^{-\frac{E_b - E_a}{k_BT}} .
+\end{equation}
+\begin{symlist}
+k_B & 波茲曼常數，$\SI{8.617e-5}{eV.K^{-1}}$ \\
+T & 絕對溫度，單位 K \\
+k_BT & 「熱能的典型大小」：室溫 300 K 時約 $\SI{0.0259}{eV}$ \\
+\end{symlist}
+例如可見光躍遷（$E_b - E_a \approx \SI{2}{eV}$）在室溫下：$\frac{N_b}{N_a} = \ee^{-\frac{2}{0.0259}} = \ee^{-77} \approx 10^{-34}$。
+上能階幾乎是空的！光只會被吸收。即使加熱到 30000 K 以上，比例也只能趨近 $\frac{1}{2}$，永遠不會超過 1。
+\textbf{熱平衡中，$N_b < N_a$ 永遠成立。}
+
+\begin{definition}[粒子數反轉]
+若上能階的原子數多於下能階（$N_b > N_a$），稱為\kw{粒子數反轉}{population inversion}。
+它不是熱平衡狀態，必須持續用外部能量（稱為\kw{激發}{pumping}，又稱泵浦）來維持。有了粒子數反轉，光通過時才會被放大。
+\end{definition}
+
+\paragraph{兩能階系統做不到。}回答上一節的「想一想」：用光去激發一個二能階系統，吸收與受激發射的機率相同，
+當 $N_b$ 增加到接近 $N_a$ 時，往上跳和往下跳一樣多，最多只能做到 $N_b = N_a$（稱為「飽和」），無法反轉。
+解決辦法是用\textbf{三個或四個能階}。
+
+\subsection{三能階與四能階雷射}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 三能階
+  \begin{scope}
+    \node[font=\small\bfseries, anchor=south] at (1.6,4.8) {三能階（例：紅寶石雷射）};
+    \draw[very thick] (0,0) -- (3.2,0) node[right, font=\small] {1（基態）};
+    \draw[very thick] (0,2.8) -- (3.2,2.8) node[right, font=\small] {2（亞穩態）};
+    \draw[very thick] (0,4.0) -- (3.2,4.0) node[right, font=\small] {3};
+    \draw[->, very thick, qmpurple] (0.5,0.05) -- (0.5,3.95);
+    \node[font=\small, text=qmpurple, anchor=east, align=right] at (0.45,1.8) {激發\\（強光）};
+    \draw[->, thick, qmgray, dashed] (1.4,3.95) -- (1.9,2.85);
+    \node[font=\scriptsize, text=qmgray, anchor=west] at (1.75,3.55) {快速、不發光};
+    \draw[->, very thick, qmred, decorate, decoration={snake, amplitude=1.5pt, segment length=6pt, post length=2mm}] (2.6,2.75) -- (2.6,0.05);
+    \node[font=\small, text=qmred, anchor=west, align=left] at (2.7,1.4) {雷射光\\694 nm};
+  \end{scope}
+  % 四能階
+  \begin{scope}[xshift=8.2cm]
+    \node[font=\small\bfseries, anchor=south] at (1.6,4.8) {四能階（例：Nd:YAG、氦氖）};
+    \draw[very thick] (0,0) -- (3.2,0) node[right, font=\small] {1（基態）};
+    \draw[very thick] (0,0.9) -- (3.2,0.9) node[right, font=\small] {2（幾乎空的）};
+    \draw[very thick] (0,2.8) -- (3.2,2.8) node[right, font=\small] {3（亞穩態）};
+    \draw[very thick] (0,4.0) -- (3.2,4.0) node[right, font=\small] {4};
+    \draw[->, very thick, qmpurple] (0.5,0.05) -- (0.5,3.95);
+    \node[font=\small, text=qmpurple, anchor=east, align=right] at (0.45,1.8) {激發};
+    \draw[->, thick, qmgray, dashed] (1.4,3.95) -- (1.9,2.85);
+    \draw[->, very thick, qmred, decorate, decoration={snake, amplitude=1.5pt, segment length=6pt, post length=2mm}] (2.6,2.75) -- (2.6,0.95);
+    \node[font=\small, text=qmred, anchor=west] at (2.7,1.9) {雷射光};
+    \draw[->, thick, qmgray, dashed] (1.9,0.85) -- (1.4,0.05);
+  \end{scope}
+\end{tikzpicture}
+\caption{三能階與四能階雷射。紫色：外部激發把原子送到高能階；灰色虛線：快速的不發光躍遷；
+紅色：雷射躍遷。關鍵是雷射躍遷的\textbf{上能階壽命長}（能儲存原子），下能階則很快被清空。}
+\label{fig:c12-laser-levels}
+\end{figure}
+
+\paragraph{三能階。}強光把原子從 1 激發到 3，原子很快（不發光地）掉到長壽命的亞穩態 2，在那裡「排隊」。
+只要激發得夠猛，把\textbf{超過一半}的原子從基態搬走，就能讓 $N_2 > N_1$，形成反轉，2 $\to$ 1 的光就被放大。
+缺點是必須搬走一半以上的原子，很耗能。1960 年梅曼\en{Theodore Maiman}做出的第一台雷射——紅寶石雷射（波長 694 nm）——就是三能階雷射。
+
+\paragraph{四能階。}雷射躍遷的下能階 2 不是基態，而是一個本來幾乎沒有原子、而且會很快清空的能階。
+這樣只要能階 3 有一點點原子，就已經 $N_3 > N_2$，反轉非常容易達成。今天大多數雷射都是四能階型，例如
+Nd:YAG 雷射（1064 nm，工業切割、醫療）與氦氖雷射（632.8 nm，早期超市條碼掃描器與實驗室）。
+
+\subsection{共振腔：讓光來回放大}
+
+只有增益物質還不夠：光走一趟被放大的倍數有限。所以把增益物質放在兩面鏡子之間，稱為\kw{光學共振腔}{optical cavity}（圖~\ref{fig:c12-laser-cavity}）。
+光在鏡子之間來回許多次，每次通過都被放大；其中一面鏡子讓一小部分（例如 1\%）光透出去，就是雷射輸出。
+共振腔還有一個作用：只有沿著腔軸來回的光能被反覆放大，所以輸出的光方向性極好；
+而且只有能在腔中形成駐波（第 1 章）的波長才能存活，進一步讓頻率變得極純。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 增益介質
+  \fill[qmteal!15] (1.2,-0.7) rectangle (8.8,0.7);
+  \draw[qmteal, thick] (1.2,-0.7) rectangle (8.8,0.7);
+  \node[font=\small, text=qmteal!70!black, anchor=north] at (5,-0.75) {增益介質（有粒子數反轉的原子）};
+  % 原子
+  \foreach \x/\y in {1.8/0.35, 2.7/-0.3, 3.5/0.4, 4.3/-0.4, 5.3/0.3, 6.2/-0.35, 7.0/0.45, 7.9/-0.2, 8.4/0.3} {
+    \shade[ball color=qmblue] (\x,\y) circle (0.09);
+  }
+  % 鏡子
+  \fill[qmgray] (0.45,-1.1) rectangle (0.75,1.1);
+  \fill[qmgray!55] (9.25,-1.1) rectangle (9.5,1.1);
+  \node[font=\small, anchor=south, align=center] at (0.6,1.15) {全反射鏡\\（反射 100\%）};
+  \node[font=\small, anchor=south, align=center] at (9.4,1.15) {部分反射鏡\\（反射約 99\%）};
+  % 光束
+  \draw[->, very thick, qmred] (0.9,0.12) -- (9.1,0.12);
+  \draw[<-, very thick, qmred!60] (0.9,-0.12) -- (9.1,-0.12);
+  \draw[->, line width=2.2pt, qmred] (9.6,0) -- (12.2,0);
+  \node[font=\small, text=qmred, anchor=south] at (10.9,0.1) {雷射輸出};
+  % 激發
+  \foreach \x in {2.5,4.5,6.5} {
+    \draw[->, thick, qmpurple] (\x,-2.2) -- (\x,-1.3);
+  }
+  \node[font=\small, text=qmpurple, anchor=north] at (4.5,-2.25) {激發能量（放電、閃光燈、另一台雷射、電流）};
+\end{tikzpicture}
+\caption{雷射的三個基本元件：增益介質（提供受激發射）、激發源（維持粒子數反轉）、光學共振腔（讓光來回放大並選出方向與頻率）。}
+\label{fig:c12-laser-cavity}
+\end{figure}
+
+\begin{example}[雷射每秒發出多少光子？]
+一支輸出功率 \SI{5.0}{mW} 的氦氖雷射（\SI{632.8}{nm}），每秒發出多少個光子？
+\end{example}
+\begin{solution}
+每個光子的能量 $E = \frac{hc}{\lambda} = \frac{\SI{1240}{eV.nm}}{\SI{632.8}{nm}} = \SI{1.96}{eV} = 1.96 \times \SI{1.602e-19}{J} = \SI{3.14e-19}{J}$。
+每秒光子數 $= \frac{\text{功率}}{\text{每個光子的能量}} = \frac{\SI{5.0e-3}{J.s^{-1}}}{\SI{3.14e-19}{J}} \approx \SI{1.6e16}{s^{-1}}$。
+一億億個光子，全都「步調一致」——這正是受激發射連鎖放大的結果。
+\end{solution}
+
+\conceptcard{雷射}{laser}
+{利用粒子數反轉的物質中的受激發射來放大光，並用光學共振腔選出特定方向與頻率，產生單色、方向性極好、相干的光。}
+{雷射筆（650 nm 或 532 nm，幾 mW）、氦氖雷射（632.8 nm）、光纖通訊雷射（約 1550 nm）、藍光光碟（405 nm）、
+ 工業用二氧化碳雷射（\SI{10.6}{\micro m}，數千瓦，可切割鋼板）。}
+{條碼掃描、光纖網路（網際網路的骨幹）、光碟讀寫、眼科雷射手術、雷射切割與焊接、雷射測距與自駕車的光達、
+ 重力波偵測器 LIGO（用雷射干涉量出比質子還小一萬倍的長度變化）、原子冷卻與原子鐘。}
+{一排骨牌：推倒第一張，後面全部依序倒下，而且都朝同一方向。粒子數反轉就是「先把骨牌全部立起來」——
+ 這需要花力氣（激發）；如果大部分骨牌本來就是倒的（熱平衡），推一下也不會有連鎖反應。}
+
+\begin{history}[從氨分子到雷射]
+1917 年愛因斯坦預言了受激發射。1954 年，美國的湯斯\en{Charles Townes}等人利用\textbf{氨分子}的二能階系統（第 7 章），
+做出了放大微波的\kw{邁射}{maser}（microwave 版的雷射）；蘇聯的巴索夫與普羅霍羅夫也獨立發展了相關理論，三人共獲 1964 年諾貝爾物理學獎。
+1960 年，梅曼做出第一台可見光雷射。當時有人戲稱雷射是「一個在找問題的解答」——今天它已無所不在。
+\end{history}
+
+\begin{physmeaning}[物理意義：雷射把量子力學變成日常工具]
+\textbf{1. 雷射是純粹的量子效應。}受激發射、能階、粒子數反轉，每一個概念都來自量子力學。
+從愛因斯坦的論文到梅曼的紅寶石，花了 43 年；從那之後，雷射成為最重要的量子科技之一。
+
+\textbf{2. 接近與違背的例子。}
+\begin{itemize}
+  \item 接近雷射：半導體雷射二極體（DVD 讀取頭、雷射筆），它的「原子能階」其實是半導體的能帶；
+  \item 不是雷射：LED 也是半導體發光，但它靠自發發射，光的方向與相位雜亂，只是顏色較純；
+  \item 天然的「雷射」：宇宙中某些分子雲在特定條件下形成天然的邁射（例如水分子邁射），天文學家用它們測量星系的距離。
+\end{itemize}
+\end{physmeaning}
+
+% ------------------------------------------------------------
+\clearpage
+\section{WKB 近似：波長慢慢變化時}
+\label{sec:c12-wkb}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+第 5 章學過量子穿隧，但只算了\textbf{矩形}障壁：$T \approx \ee^{-2\kappa a}$。真實的障壁（例如原子核的庫侖障壁）形狀是彎的。
+本節要回答：\textbf{位能不是常數、而是慢慢變化時，波函數長什麼樣子？穿隧機率怎麼算？}
+答案是以三位物理學家（溫采爾、克拉莫斯、布里淵）命名的 \kw{WKB 近似}{WKB approximation}。
+\end{bridge}
+
+\subsection{基本想法：局部波長}
+
+先回憶位能為常數 $V_0$ 時（且 $E > V_0$）的解：$\psi = A\ee^{\pm\ii kx}$，其中 $\hbar k = p = \sqrt{2m(E - V_0)}$ 是動量。
+波長 $\lambda = \frac{h}{p}$ 處處相同。
+
+如果位能 $V(x)$ 會變，但變得\textbf{很慢}——在一個波長的距離內幾乎不變——那麼在每個小區域裡，
+波看起來仍然像一個平面波，只是波長依位置而不同。定義\kw{局部動量}{local momentum}與局部波長：
+\begin{equation}\label{eq:c12-local-p}
+  p(x) = \sqrt{2m\left(E - V(x)\right)}, \qquad \lambda(x) = \frac{h}{p(x)} .
+\end{equation}
+\begin{symlist}
+p(x) & 在位置 $x$ 的「古典」動量大小：由能量守恆 $\frac{p^2}{2m} + V = E$ 得到，單位 $\si{kg.m.s^{-1}}$ \\
+\lambda(x) & 局部德布羅意波長（第 1 章 $\lambda = \frac{h}{p}$ 的局部版本） \\
+E & 粒子的總能量（定值） \\
+V(x) & 隨位置變化的位能 \\
+\end{symlist}
+動能越大（$V$ 越低），動量越大、波長越短；動能越小，波長越長。
+
+\paragraph{WKB 波函數。}在古典允許區（$E > V$），WKB 近似的波函數是
+\begin{equation}\label{eq:c12-wkb-psi}
+  \psi(x) \approx \frac{C}{\sqrt{p(x)}}\,\exp\left(\pm\frac{\ii}{\hbar}\int^x p(x')\,\dd x'\right) .
+\end{equation}
+\begin{symlist}
+C & 常數（由歸一化或邊界條件決定） \\
+\frac{1}{\sqrt{p(x)}} & 振幅因子：動量越小的地方，波函數越大 \\
+\int^x p(x')\,\dd x' & 從某個參考點積分到 $x$；除以 $\hbar$ 就是波累積的\textbf{相位}（把 $kx$ 推廣成 $\int k\,\dd x$） \\
+\exp(\cdots) & 就是 $\ee^{(\cdots)}$，括號裡太長時的寫法 \\
+\end{symlist}
+
+\paragraph{兩個部分各有直覺意義。}
+\begin{enumerate}
+  \item \textbf{相位 $\frac{1}{\hbar}\int p\,\dd x$}：常數位能時是 $kx$。位能變化時，每一小段 $\dd x$ 貢獻 $k(x)\,\dd x$ 的相位，
+        總相位就是把它們加起來——波在動量大的地方「轉得快」、波長短。
+  \item \textbf{振幅 $\frac{1}{\sqrt{p}}$}：機率密度 $|\psi|^2 \propto \frac{1}{p} \propto \frac{1}{v}$。
+        古典粒子在速度慢的地方停留得久，所以在那裡被找到的機率大——這正是第 8 章比較諧振子量子與古典機率分布時看到的古典分布！
+\end{enumerate}
+（推導的方法是把 $\psi = \ee^{\frac{\ii S(x)}{\hbar}}$ 代入薛丁格方程，把 $S$ 按 $\hbar$ 的冪次展開，保留前兩項；較長，這裡省略。）
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=6.6cm,
+  xlabel={位置 $x$}, ylabel={},
+  xmin=0, xmax=10, ymin=-2.9, ymax=3.4,
+  axis lines=left, ytick=\empty, xtick=\empty, samples=600, clip=false,
+]
+\addplot[qmgray, very thick, domain=0:10] {0.25*x};
+\node[font=\small, text=qmgray, anchor=north west] at (axis cs:7.3,1.72) {位能 $V(x)$};
+\addplot[qmorange, thick, dashed, domain=0:10] {2.9};
+\node[font=\small, text=qmorange!80!black, anchor=south west] at (axis cs:0,2.92) {總能量 $E$};
+\addplot[qmblue, thick, domain=0:9.6] {0.9*(2.9/(2.9-0.25*x))^(0.25)*cos(deg( (2/0.75)*4*( (2.9)^(1.5) - (2.9-0.25*x)^(1.5) ) ))};
+\node[font=\small, text=qmblue, align=center, anchor=north] at (axis cs:1.6,-1.55) {左邊：動能大\\波長短、振幅小};
+\node[font=\small, text=qmblue, align=center, anchor=north] at (axis cs:8.2,-1.6) {右邊：動能小\\波長長、振幅大};
+\draw[<->, thick, qmred] (axis cs:10.3,0) -- (axis cs:10.3,2.9) node[midway, right, font=\small, text=qmred, align=left] {$E - V$\\（動能）};
+\end{axis}
+\end{tikzpicture}
+\caption{WKB 波函數的樣子（示意）：粒子向右走進越來越高的位能，動能變小，於是局部波長變長、振幅變大。
+這就像海浪游到淺灘時會變慢、變高。}
+\label{fig:c12-wkb-wave}
+\end{figure}
+
+\paragraph{什麼時候可靠？}「位能在一個波長內幾乎不變」可以寫成：局部波長在一個波長的距離內變化很小，
+$\left|\dv{\lambda}{x}\right| \ll 1$。
+這個條件在\kw{轉折點}{turning point}（$E = V$ 的地方，古典粒子在此停下並折返）附近\textbf{一定失效}：那裡 $p \to 0$，波長 $\to \infty$，
+$\frac{1}{\sqrt{p}}$ 發散。處理轉折點需要特別的「連接公式」，屬於進階內容（第二冊）。
+
+\subsection{WKB 穿隧公式}
+
+在古典禁區（$E < V$），$p(x)$ 變成虛數。仿照第 5 章，定義實數的衰減率
+\begin{equation}\label{eq:c12-kappa-x}
+  \kappa(x) = \frac{\sqrt{2m\left(V(x) - E\right)}}{\hbar} .
+\end{equation}
+\begin{symlist}
+\kappa(x) & 位置 $x$ 的局部衰減率，單位 $\si{m^{-1}}$；位能比能量高越多，衰減越快 \\
+\end{symlist}
+這時波函數不再振盪，而是 $\psi \propto \exp\left(\pm\int\kappa\,\dd x\right)$：把第 5 章的 $\ee^{-\kappa x}$ 推廣成「每一小段各自以當地的 $\kappa$ 衰減」。
+穿過整個障壁（從 $x_1$ 到 $x_2$，兩端都是轉折點）後，振幅縮小為原來的 $\exp\left(-\int_{x_1}^{x_2}\kappa\,\dd x\right)$ 倍，
+穿透機率是振幅平方：
+
+\begin{keyidea}[WKB 穿隧機率]
+\begin{equation}\label{eq:c12-wkb-T}
+  T \approx \exp\left(-2\int_{x_1}^{x_2}\kappa(x)\,\dd x\right)
+  = \exp\left(-\frac{2}{\hbar}\int_{x_1}^{x_2}\sqrt{2m\left(V(x) - E\right)}\,\dd x\right) .
+\end{equation}
+\begin{symlist}
+T & 穿透機率（0 到 1 之間） \\
+x_1,\ x_2 & 障壁左右兩個轉折點，$V(x_1) = V(x_2) = E$ \\
+\int_{x_1}^{x_2}\kappa\,\dd x & 障壁的「厚度 $\times$ 高度」的綜合量度（純數字） \\
+\end{symlist}
+\textbf{檢查：}矩形障壁（高 $V_0$、寬 $a$）的 $\kappa$ 是常數，積分等於 $\kappa a$，就回到第 5 章的 $T \approx \ee^{-2\kappa a}$。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=6.8cm,
+  xlabel={到原子核中心的距離 $r$}, ylabel={α 粒子的位能},
+  xmin=0, xmax=10, ymin=-2.5, ymax=5.2,
+  axis lines=left, ytick=\empty, xtick=\empty, samples=200, clip=false,
+]
+% 核內位能井
+\addplot[qmgray, very thick] coordinates {(0,-1.2) (1.2,-1.2) (1.2,4.6)};
+% 庫侖障壁
+\addplot[qmgray, very thick, domain=1.2:10] {5.52/x};
+% 能量線
+\addplot[qmblue, thick, dashed, domain=0:10] {1.1};
+\node[font=\small, text=qmblue, anchor=south east] at (axis cs:10,1.12) {鈾 238：$E_\alpha \approx \SI{4.3}{MeV}$};
+\addplot[qmred, thick, dashed, domain=0:10] {2.2};
+\node[font=\small, text=qmred, anchor=south east] at (axis cs:10,2.22) {釙 212：$E_\alpha \approx \SI{8.8}{MeV}$};
+% 障壁寬度
+\draw[<->, thick, qmblue] (axis cs:1.2,0.75) -- (axis cs:5.02,0.75);
+\node[font=\small, text=qmblue, anchor=north] at (axis cs:3.1,0.72) {寬障壁 $\Rightarrow$ 半衰期 45 億年};
+\draw[<->, thick, qmred] (axis cs:1.2,2.0) -- (axis cs:2.51,2.0);
+\node[font=\small, text=qmred, anchor=west, align=left] at (axis cs:3.6,2.95) {窄障壁 $\Rightarrow$\\半衰期 0.3 微秒};
+\node[font=\small, align=center] at (axis cs:0.6,-0.5) {核內\\井};
+\node[font=\small, align=left, anchor=west] at (axis cs:4.3,4.4) {庫侖障壁 $\propto \frac{1}{r}$\\（α 粒子與原子核的電排斥）};
+\end{axis}
+\end{tikzpicture}
+\caption{α 衰變的穿隧圖像（示意，未按比例）。α 粒子在原子核內被強作用力束縛，外面是庫侖排斥形成的障壁。
+能量較高的 α 粒子面對的障壁較窄、較矮，穿隧機率大得多。左下角的「核內井」代表強作用力造成的束縛。}
+\label{fig:c12-alpha}
+\end{figure}
+
+\begin{physmeaning}[物理意義：指數讓微小的差別變成天文數字]
+\textbf{1. α 衰變的半衰期之謎。}1928 年，蓋莫夫\en{George Gamow}（以及格尼與康登）用類似 WKB 的計算解釋了 α 衰變：
+α 粒子在原子核內來回碰撞障壁，每次都有極小的機率 $T$ 穿隧出去。
+鈾 238 放出的 α 粒子能量約 4.3 MeV，半衰期約 45 億年；釙 212 的約 8.8 MeV，半衰期只有約 0.3 微秒。
+能量只差兩倍，半衰期卻差了約 $10^{24}$ 倍！原因就在式~\eqref{eq:c12-wkb-T} 的指數：
+積分中的障壁寬度與高度稍有改變，指數裡的數字改變幾十，$T$ 就改變十的幾十次方倍。這個規律早在 1911 年就被實驗發現（蓋革—努塔耳定律），WKB 給了它解釋。
+
+\textbf{2. 太陽為什麼會發光。}太陽核心約 1500 萬 K，質子的平均熱動能只有約 1 keV，遠低於兩個質子之間的庫侖障壁（約 1 MeV）。
+古典上核融合根本不可能發生；靠著穿隧，極少數質子能融合，但太陽的質子多到足以持續發光數十億年。
+
+\textbf{3. 科技應用。}場發射（強電場把電子從金屬尖端「拉」出來，用於電子顯微鏡的電子源）、
+快閃記憶體的寫入與抹除（電子穿過薄氧化層），都用 WKB 型的穿隧公式估算。
+\end{physmeaning}
+
+\conceptcard{WKB 近似}{WKB approximation}
+{當位能在一個德布羅意波長的距離內變化很小時，把波函數寫成「振幅 $\frac{1}{\sqrt{p}}$ $\times$ 相位 $\ee^{\frac{\ii}{\hbar}\int p\,\dd x}$」的近似方法；
+ 在禁區則變成指數衰減 $\ee^{-\int\kappa\,\dd x}$。它是連接古典力學（軌跡、動量）與量子力學（波）的橋樑。}
+{α 衰變半衰期的計算；諧振子的 WKB 能階恰好精確（見下面的例題）；氫原子的高激發態（$n$ 很大的\kw{芮得柏原子}{Rydberg atom}）用 WKB 就很準。}
+{核物理（α 衰變、核融合反應率）、半導體元件的穿隧電流、化學反應中氫原子的穿隧、場發射電子源。}
+{開車過一段慢慢起伏的山路：每一小段路都幾乎是平的，你可以用「當地的坡度」決定當下的車速，不必考慮整條路的形狀。
+ 但在山頂（轉折點）車速降到零、要掉頭的地方，這種「局部」的想法就不管用了。}
+
+\subsection{WKB 量子化條件：回到玻爾}
+
+WKB 也能用來估計束縛態的能量。在兩個轉折點 $x_1$、$x_2$ 之間，波函數必須形成「駐波」；仔細處理轉折點（相位各損失 $\frac{\pi}{2}$）後得到：
+\begin{equation}\label{eq:c12-wkb-quant}
+  \int_{x_1}^{x_2} p(x)\,\dd x = \left(n + \frac{1}{2}\right)\pi\hbar, \qquad n = 0, 1, 2, \ldots
+\end{equation}
+\begin{symlist}
+x_1,\ x_2 & 束縛態的兩個轉折點（古典粒子折返的位置） \\
+n & 整數，就是節點數目 \\
+\frac{1}{2} & 來自兩個轉折點的相位修正；若兩端是無限高的硬牆，則沒有這個 $\frac12$，而是 $n\pi\hbar$（$n = 1, 2, \ldots$） \\
+\end{symlist}
+\textbf{白話：}從一個轉折點走到另一個，累積的相位必須「剛好」讓波在兩端銜接起來——這是第 1 章「駐波」與德布羅意「軌道周長是波長整數倍」的推廣。
+事實上，它和 1913--1916 年的舊量子論（玻爾—索末菲量子化條件）幾乎相同，只多了那個 $\frac{1}{2}$。
+
+\begin{example}[用 WKB 量子化求諧振子能階]
+對 $V = \frac{1}{2}m\omega^2x^2$，用式~\eqref{eq:c12-wkb-quant} 求能階。
+\end{example}
+\begin{solution}
+轉折點：$\frac{1}{2}m\omega^2x^2 = E \Rightarrow x = \pm x_0$，$x_0 = \sqrt{\frac{2E}{m\omega^2}}$。
+積分 $\int_{-x_0}^{x_0}\sqrt{2m\left(E - \frac{1}{2}m\omega^2x^2\right)}\,\dd x$ 有一個幾何意義：
+在「位置—動量」平面上，能量為 $E$ 的古典軌跡 $\frac{p^2}{2m} + \frac{1}{2}m\omega^2x^2 = E$ 是一個橢圓，
+半軸分別是 $x_0$ 與 $p_0 = \sqrt{2mE}$。我們的積分正好是\textbf{上半個橢圓的面積}：
+\[
+  \int_{-x_0}^{x_0}p\,\dd x = \frac{1}{2}\pi x_0 p_0 = \frac{\pi}{2}\sqrt{\frac{2E}{m\omega^2}}\sqrt{2mE} = \frac{\pi E}{\omega} .
+\]
+\begin{symlist}
+\pi x_0p_0 & 半軸為 $x_0$、$p_0$ 的橢圓面積（圓的面積 $\pi r^2$ 的推廣） \\
+p_0 & 粒子在中央 $x = 0$ 的最大動量 \\
+\end{symlist}
+令它等於 $\left(n + \frac{1}{2}\right)\pi\hbar$：$\frac{\pi E}{\omega} = \left(n + \frac{1}{2}\right)\pi\hbar \Rightarrow E_n = \left(n + \frac{1}{2}\right)\hbar\omega$。
+\textbf{和第 8 章的精確結果完全相同！}（這對諧振子是巧合般的幸運；一般位能中 WKB 只對大的 $n$ 準確。）
+\end{solution}
+
+
+% ------------------------------------------------------------
+\clearpage
+\section{量子糾纏與貝爾不等式}
+\label{sec:c12-bell}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+WKB 近似告訴我們：當波長很短時，量子力學看起來越來越像古典力學。這讓人不禁要問：
+量子力學的「機率」會不會只是因為我們\textbf{不知道}某些更深層的古典細節（就像擲硬幣看似隨機，其實由力道決定）？
+愛因斯坦正是這麼認為的。本節要回答：\textbf{這個問題能不能用實驗判定？}令人驚訝的答案是：可以——而且實驗站在量子力學這一邊。
+關鍵的概念是\kw{量子糾纏}{quantum entanglement}。
+\end{bridge}
+
+\subsection{兩個粒子的態：可分離態與糾纏態}
+
+第 11 章學過兩個自旋 $\frac{1}{2}$ 粒子的態。兩個粒子各有「上」「下」兩種可能，所以兩粒子系統有四個基底態
+$\ket{\uparrow\uparrow}$、$\ket{\uparrow\downarrow}$、$\ket{\downarrow\uparrow}$、$\ket{\downarrow\downarrow}$
+（第一個箭頭是粒子 A，第二個是粒子 B）。
+
+\paragraph{可分離態。}如果 A 在態 $a\ket{\uparrow} + b\ket{\downarrow}$、B 在態 $c\ket{\uparrow} + d\ket{\downarrow}$，而且彼此無關，
+兩粒子的態就是兩者的「乘積」：
+\begin{equation}\label{eq:c12-product}
+  \left(a\ket{\uparrow} + b\ket{\downarrow}\right)\left(c\ket{\uparrow} + d\ket{\downarrow}\right)
+  = ac\ket{\uparrow\uparrow} + ad\ket{\uparrow\downarrow} + bc\ket{\downarrow\uparrow} + bd\ket{\downarrow\downarrow} .
+\end{equation}
+\begin{symlist}
+a,\ b & 粒子 A 自己的振幅（複數），$|a|^2 + |b|^2 = 1$ \\
+c,\ d & 粒子 B 自己的振幅，$|c|^2 + |d|^2 = 1$ \\
+\ket{\uparrow\downarrow} & 「A 自旋向上、\textbf{同時} B 自旋向下」的態 \\
+\end{symlist}
+這種能寫成「A 的態 $\times$ B 的態」的，稱為\kw{可分離態}{separable state}：每個粒子各有自己明確的態。
+
+\paragraph{糾纏態。}第 11 章的\textbf{單重態}（總自旋為零）是
+\begin{equation}\label{eq:c12-singlet}
+  \ket{S} = \frac{1}{\sqrt{2}}\left(\ket{\uparrow\downarrow} - \ket{\downarrow\uparrow}\right).
+\end{equation}
+\begin{symlist}
+\ket{S} & 單重態：兩個自旋的總自旋為 0 \\
+\frac{1}{\sqrt{2}} & 歸一化常數，使兩項的機率各為 $\frac{1}{2}$ \\
+\end{symlist}
+它能不能寫成\ \eqref{eq:c12-product} 的形式？比較係數，需要 $ac = 0$、$bd = 0$、$ad = \frac{1}{\sqrt2}$、$bc = -\frac{1}{\sqrt2}$。
+由 $ad \ne 0$ 知 $a \ne 0$ 且 $d \ne 0$；由 $bc \ne 0$ 知 $b \ne 0$ 且 $c \ne 0$。但這樣 $ac \ne 0$，矛盾！
+所以\textbf{單重態不能寫成兩個粒子各自狀態的乘積}。
+
+\begin{definition}[量子糾纏]
+不能寫成各部分狀態乘積的多粒子量子態，稱為\kw{糾纏態}{entangled state}。
+在糾纏態中，\textbf{單一粒子沒有屬於自己的確定狀態}；只有「兩個粒子合在一起」的態是確定的。
+\end{definition}
+
+\conceptcard{量子糾纏}{quantum entanglement}
+{兩個（或更多）粒子處於一個不能拆成「各自狀態之積」的共同量子態。對它們分別測量，結果之間有強烈的關聯，
+ 而且這種關聯的強度\textbf{超過任何「各自事先帶著答案」的古典模型所能達到的上限}（這就是本節要證明的貝爾不等式）。}
+{單重態的兩個電子；原子依序放出的兩個光子（偏振糾纏）；用非線性晶體把一個紫外光子「分裂」成兩個偏振糾纏的紅外光子（今天實驗室最常用的糾纏光源）。
+ 2017 年，中國的墨子號衛星把糾纏光子對分送到相距約 1200 公里的兩個地面站，關聯依然存在。}
+{量子密碼（以糾纏為基礎的金鑰分發）、量子電腦（糾纏是運算威力的必要成分）、量子隱形傳態、超精密量測（用糾纏原子提升原子鐘的精度）。}
+{一對「共用一份答案卷」的雙胞胎：個別看，每人的答案都像擲硬幣一樣隨機；但兩份答案放在一起比對，就有驚人的規律。
+ （不過請留意：這個類比最後會\textbf{失效}——下面會看到，量子糾纏比「事先約定好答案」的雙胞胎還要更強。）}
+
+\subsection{完美反關聯}
+
+對單重態的兩個粒子都沿 $z$ 方向測量自旋：
+\begin{itemize}
+  \item 以機率 $\left|\frac{1}{\sqrt2}\right|^2 = \frac{1}{2}$ 得到「A 上、B 下」；以機率 $\frac12$ 得到「A 下、B 上」；
+  \item \textbf{永遠不會}兩個都上或兩個都下。
+\end{itemize}
+個別看，A 的結果完全隨機（上、下各半）；但只要知道 A 的結果，就能百分之百確定 B 的結果。
+
+\paragraph{換一個方向也一樣。}改沿 $x$ 方向測量兩個粒子。第 11 章學過 $x$ 方向的本徵態
+$\ket{\pm x} = \frac{1}{\sqrt2}\left(\ket{\uparrow} \pm \ket{\downarrow}\right)$，反過來寫就是
+$\ket{\uparrow} = \frac{1}{\sqrt2}\left(\ket{+x} + \ket{-x}\right)$、$\ket{\downarrow} = \frac{1}{\sqrt2}\left(\ket{+x} - \ket{-x}\right)$。
+代入\ \eqref{eq:c12-singlet} 並展開（每個乘積有四項，簡寫 $\ket{+-} \equiv \ket{+x}_A\ket{-x}_B$ 等）：
+\[
+  \ket{\uparrow\downarrow} = \frac{1}{2}\left(\ket{++} - \ket{+-} + \ket{-+} - \ket{--}\right),\qquad
+  \ket{\downarrow\uparrow} = \frac{1}{2}\left(\ket{++} + \ket{+-} - \ket{-+} - \ket{--}\right),
+\]
+\begin{symlist}
+\ket{+-} & A 沿 $+x$、B 沿 $-x$ 的態 \\
+\end{symlist}
+相減後 $\ket{++}$ 與 $\ket{--}$ 抵消，只剩：
+\begin{equation}\label{eq:c12-singlet-x}
+  \ket{S} = \frac{1}{\sqrt{2}}\left(\ket{-x,+x} - \ket{+x,-x}\right).
+\end{equation}
+\begin{symlist}
+\ket{-x,+x} & A 在 $-x$、B 在 $+x$ \\
+\end{symlist}
+形式完全一樣！沿 $x$ 測量，兩者同樣完美反關聯。事實上，單重態沿\textbf{任何}共同方向測量都完美反關聯——
+這是總自旋為零的直接結果（第 11 章：單重態在旋轉下不變）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 源
+  \shade[ball color=qmpurple!60] (0,0) circle (0.35);
+  \node[font=\small, anchor=north, align=center] at (0,-0.45) {糾纏源\\（單重態）};
+  % 粒子
+  \draw[->, very thick, qmblue, dashed] (-0.45,0) -- (-4.2,0);
+  \draw[->, very thick, qmblue, dashed] (0.45,0) -- (4.2,0);
+  \shade[ball color=qmblue] (-2.4,0) circle (0.15);
+  \shade[ball color=qmblue] (2.4,0) circle (0.15);
+  \node[font=\small, anchor=south] at (-2.4,0.2) {粒子 A};
+  \node[font=\small, anchor=south] at (2.4,0.2) {粒子 B};
+  % 偵測器
+  \draw[thick, fill=qmgray!20] (-5.6,-0.8) rectangle (-4.3,0.8);
+  \draw[thick, fill=qmgray!20] (4.3,-0.8) rectangle (5.6,0.8);
+  \draw[->, thick, qmred] (-4.95,-0.55) -- (-4.95,0.55);
+  \draw[->, thick, qmred] (4.95,-0.5) -- (5.35,0.5);
+  \node[font=\small, anchor=north, align=center] at (-4.95,-0.9) {愛麗絲\\選方向 $\vec{a}$\\得到 $\pm 1$};
+  \node[font=\small, anchor=north, align=center] at (4.95,-0.9) {鮑伯\\選方向 $\vec{b}$\\得到 $\pm 1$};
+  \draw[<->, thin, qmgray] (-4.95,1.3) -- (4.95,1.3) node[midway, fill=white, font=\small, text=qmgray] {可以相距很遠（實驗中達上千公里）};
+\end{tikzpicture}
+\caption{EPR—貝爾實驗的基本架構。糾纏源送出一對粒子，愛麗絲與鮑伯各自選一個方向測量自旋（或光子偏振），
+記錄結果 $+1$（沿該方向向上）或 $-1$（向下）。紅色箭頭代表各自選擇的測量方向。}
+\label{fig:c12-epr-setup}
+\end{figure}
+
+\subsection{EPR 論證：量子力學完備嗎？}
+
+1935 年，愛因斯坦、波多斯基\en{Boris Podolsky}與羅森\en{Nathan Rosen}（合稱 EPR）發表了一篇著名論文。
+用上面的單重態（這是後來玻姆\en{David Bohm}改寫的更簡潔版本），他們的論證是：
+\begin{enumerate}
+  \item \textbf{局域性}：愛麗絲和鮑伯相距很遠，愛麗絲的測量不可能瞬間影響鮑伯那邊的粒子（任何影響最快以光速傳遞）。
+  \item 愛麗絲沿 $z$ 測量得到「上」，就能百分之百預言鮑伯沿 $z$ 會得到「下」，而且\textbf{完全沒有碰到}鮑伯的粒子。
+        EPR 認為：能不受干擾地、確定地預言一個物理量，那個量就對應一個「實在的要素」——B 的 $z$ 自旋\textbf{事先就已經決定好了}。
+  \item 愛麗絲也可以改沿 $x$ 測量，同樣能確定地預言 B 的 $x$ 自旋。所以 B 的 $x$ 自旋也是事先決定好的。
+  \item 但量子力學說 $\op{S}_x$ 與 $\op{S}_z$ 不可對易（第 11 章），不能同時有確定值。量子力學的波函數沒有描述這些「事先決定好的值」。
+  \item 結論：\textbf{量子力學是不完備的}。應該存在更深層的變數（稱為\kw{隱變數}{hidden variables}），決定了每次測量的結果；
+        量子力學的機率只是因為我們不知道這些變數。
+\end{enumerate}
+玻爾隨即回應，認為「實在的要素」這個概念不能脫離整個測量安排來談。這場辯論持續了將近三十年，被許多人當作純粹的哲學問題——
+直到 1964 年，北愛爾蘭物理學家貝爾\en{John Stewart Bell}發現：兩種觀點其實會給出\textbf{可以用實驗區分}的不同預測。
+
+\subsection{局域隱變數：「事先帶著答案卷」}
+
+把 EPR 的想法講清楚。假設每一對粒子在糾纏源產生時，就各自帶著一張「答案卷」：
+「若被沿方向 $\vec{a}$ 測量，就回答 $A(\vec{a}) = +1$ 或 $-1$；沿 $\vec{a}'$ 就回答 $A(\vec{a}')$……」鮑伯的粒子也帶著自己的答案卷 $B(\vec{b})$、$B(\vec{b}')$……
+每一對粒子的答案卷可以不同（由某種隨機過程產生，這就是「隱變數」），但必須滿足：
+\begin{itemize}
+  \item \textbf{實在性}：每個方向的答案都事先寫好了，不論有沒有被測量；
+  \item \textbf{局域性}：A 的答案只依賴愛麗絲選的方向，不依賴鮑伯選了什麼方向（反之亦然）。
+\end{itemize}
+這種理論稱為\kw{局域隱變數理論}{local hidden-variable theory}，也常稱為\kw{局域實在論}{local realism}。
+它能輕易解釋「同一方向完美反關聯」：只要每對粒子的答案卷在每個方向上都相反即可。
+
+\begin{simplebox}[白話版：手套的比喻]
+把一雙手套分別裝進兩個盒子，一個寄給台北的愛麗絲，一個寄給倫敦的鮑伯。
+愛麗絲打開盒子看到左手手套，立刻知道鮑伯拿到的是右手手套。這沒有什麼神秘的：手套在寄出時就已經決定好了，
+打開盒子只是「發現」答案，並沒有影響遠方的另一個盒子。
+EPR 認為量子糾纏就是這樣。貝爾的偉大之處，是找到一個實驗可以回答：\textbf{量子糾纏到底是不是「手套」？}
+\end{simplebox}
+
+\subsection{貝爾不等式（CHSH 版本）的證明}
+
+我們用 1969 年克勞澤\en{John Clauser}、霍恩、希莫尼、霍爾特提出的版本（取四人姓氏縮寫稱為 \kw{CHSH 不等式}{CHSH inequality}），
+它最容易證明，也是實驗最常檢驗的形式。
+
+\paragraph{實驗規則。}愛麗絲每次隨機從兩個方向 $\vec{a}$、$\vec{a}'$ 中選一個測量；鮑伯隨機從 $\vec{b}$、$\vec{b}'$ 中選一個。
+結果都記為 $+1$ 或 $-1$。重複許多次後，對每一組方向計算\kw{關聯函數}{correlation function}：
+\begin{equation}\label{eq:c12-corr}
+  E(\vec{a},\vec{b}) = \text{（兩人結果的乘積 $A \times B$）的平均值} .
+\end{equation}
+\begin{symlist}
+E(\vec{a},\vec{b}) & 愛麗絲沿 $\vec{a}$、鮑伯沿 $\vec{b}$ 測量時的關聯函數，介於 $-1$ 與 $+1$ 之間（不要和能量 $E$ 混淆） \\
+A \times B & 每一次的乘積：兩人結果相同時為 $+1$，相反時為 $-1$ \\
+\end{symlist}
+$E = +1$ 表示結果總是相同，$E = -1$ 表示總是相反，$E = 0$ 表示毫無關聯。定義組合量
+\begin{equation}\label{eq:c12-S}
+  S = E(\vec{a},\vec{b}) + E(\vec{a},\vec{b}') + E(\vec{a}',\vec{b}) - E(\vec{a}',\vec{b}') .
+\end{equation}
+\begin{symlist}
+S & 四個關聯函數的組合（三個加、一個減），純數字 \\
+\end{symlist}
+
+\paragraph{證明：局域隱變數理論一定滿足 $|S| \le 2$。}
+\textbf{第一步：看一對粒子。}在局域隱變數理論中，每對粒子都帶著四個事先寫好的答案 $A \equiv A(\vec{a})$、$A' \equiv A(\vec{a}')$、$B \equiv B(\vec{b})$、$B' \equiv B(\vec{b}')$，
+每個都是 $+1$ 或 $-1$。（局域性保證 $A$ 不會因為鮑伯選 $\vec{b}$ 還是 $\vec{b}'$ 而改變。）考慮這個組合：
+\begin{equation}\label{eq:c12-chsh-single}
+  s \equiv AB + AB' + A'B - A'B' = A\,(B + B') + A'\,(B - B') .
+\end{equation}
+\begin{symlist}
+s & 對「這一對粒子」算出的組合（雖然實際上每對粒子只會被測量其中一組方向，但答案卷上四個值都存在） \\
+A,\ A',\ B,\ B' & 答案卷上的四個值，各為 $\pm 1$ \\
+\end{symlist}
+\textbf{第二步：關鍵觀察。}$B$ 與 $B'$ 各為 $\pm 1$，只有兩種情形：
+\begin{itemize}
+  \item 若 $B = B'$：則 $B + B' = \pm 2$、$B - B' = 0$，所以 $s = A \times (\pm 2) = \pm 2$；
+  \item 若 $B = -B'$：則 $B + B' = 0$、$B - B' = \pm 2$，所以 $s = A' \times (\pm 2) = \pm 2$。
+\end{itemize}
+不論哪種情形，\textbf{每一對粒子的 $s$ 都恰好是 $+2$ 或 $-2$}。
+
+\textbf{第三步：取平均。}$S$ 是許多對粒子的平均：$S = \ev{s}$。一堆不是 $+2$ 就是 $-2$ 的數字，平均值一定介於 $-2$ 與 $+2$ 之間：
+\begin{keyidea}[貝爾—CHSH 不等式]
+\begin{equation}\label{eq:c12-chsh}
+  |S| = \left|E(\vec{a},\vec{b}) + E(\vec{a},\vec{b}') + E(\vec{a}',\vec{b}) - E(\vec{a}',\vec{b}')\right| \le 2 .
+\end{equation}
+\begin{symlist}
+|S| & $S$ 的絕對值 \\
+2 & 任何局域隱變數理論（「事先帶著答案卷」、而且答案不受遠方選擇影響）的上限 \\
+\end{symlist}
+這個證明只用到「每個答案是 $\pm 1$」「答案事先存在」「局域性」這三點，\textbf{完全沒有用到量子力學}。
+\end{keyidea}
+
+\paragraph{第三步的一個細節。}實際上每對粒子只量了一組方向，我們是用不同的粒子對分別估計四個 $E$。
+這要求「粒子對的答案卷分布」與「兩人選哪個方向」無關——也就是愛麗絲和鮑伯的選擇是真正隨機、不受源頭影響的。
+這個假設稱為\kw{測量獨立性}{measurement independence}，也是實驗設計時要特別保證的地方。
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}cccc|ccc|c@{}}
+\toprule
+$A$ & $A'$ & $B$ & $B'$ & $B + B'$ & $B - B'$ & 哪一項存活 & $s$ \\
+\midrule
+$+1$ & $+1$ & $+1$ & $+1$ & $+2$ & 0 & $A(B+B')$ & $+2$ \\
+$+1$ & $-1$ & $+1$ & $-1$ & 0 & $+2$ & $A'(B-B')$ & $-2$ \\
+$-1$ & $+1$ & $-1$ & $+1$ & 0 & $-2$ & $A'(B-B')$ & $-2$ \\
+$-1$ & $-1$ & $+1$ & $+1$ & $+2$ & 0 & $A(B+B')$ & $-2$ \\
+$+1$ & $+1$ & $-1$ & $+1$ & 0 & $-2$ & $A'(B-B')$ & $-2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent 表中列出幾張可能的答案卷。不論怎麼填，$s$ 永遠是 $\pm 2$，不會出現 $\pm 3$ 或 $\pm 4$。
+
+\subsection{量子力學的預測：$|S|$ 可以達到 $2\sqrt{2}$}
+
+\paragraph{第一步：算單重態的關聯函數。}讓愛麗絲沿 $z$ 軸（$\theta = 0$）測量，鮑伯沿 $xz$ 平面中與 $z$ 軸夾角 $\theta$ 的方向 $\hat{n}$ 測量。
+第 11 章學過，沿 $\hat{n}$ 自旋向上、向下的態是
+\begin{equation}\label{eq:c12-spin-n}
+  \ket{+n} = \cos\frac{\theta}{2}\ket{\uparrow} + \sin\frac{\theta}{2}\ket{\downarrow},\qquad
+  \ket{-n} = -\sin\frac{\theta}{2}\ket{\uparrow} + \cos\frac{\theta}{2}\ket{\downarrow}.
+\end{equation}
+\begin{symlist}
+\theta & 測量方向 $\hat{n}$ 與 $z$ 軸的夾角 \\
+\frac{\theta}{2} & 自旋 $\frac12$ 的特色：空間中轉 $\theta$，態向量中只出現 $\frac{\theta}{2}$ \\
+\end{symlist}
+「愛麗絲得到上、鮑伯得到 $+n$」的機率振幅是單重態在 $\ket{\uparrow}_A\ket{+n}_B$ 上的投影：
+\[
+  \left(\bra{\uparrow}\bra{+n}\right)\ket{S} = \frac{1}{\sqrt2}\left(\braket{\uparrow}{\uparrow}\braket{+n}{\downarrow} - \braket{\uparrow}{\downarrow}\braket{+n}{\uparrow}\right)
+  = \frac{1}{\sqrt2}\sin\frac{\theta}{2}.
+\]
+\begin{symlist}
+\braket{+n}{\downarrow} & 由\ \eqref{eq:c12-spin-n}，等於 $\sin\frac{\theta}{2}$（振幅為實數） \\
+\braket{\uparrow}{\downarrow} & 0（正交） \\
+\end{symlist}
+所以 $P(\uparrow, +n) = \frac{1}{2}\sin^2\frac{\theta}{2}$。同理 $P(\downarrow, -n) = \frac12\sin^2\frac{\theta}{2}$，
+$P(\uparrow, -n) = P(\downarrow, +n) = \frac12\cos^2\frac{\theta}{2}$。四個機率加起來是 1。「結果相同」的總機率是 $\sin^2\frac{\theta}{2}$，「結果相反」是 $\cos^2\frac{\theta}{2}$，於是
+\begin{equation}\label{eq:c12-EQM}
+  E_{\text{QM}}(\theta) = P_{\text{相同}} - P_{\text{相反}} = \sin^2\frac{\theta}{2} - \cos^2\frac{\theta}{2} = -\cos\theta .
+\end{equation}
+\begin{symlist}
+E_{\text{QM}}(\theta) & 量子力學預測的關聯函數，只依賴兩個測量方向的夾角 $\theta$ \\
+-\cos\theta & 用了倍角公式 $\cos^2\frac{\theta}{2} - \sin^2\frac{\theta}{2} = \cos\theta$ \\
+\end{symlist}
+檢查：$\theta = 0$（同方向）時 $E = -1$，完美反關聯，與前面一致。
+
+\paragraph{第二步：選方向。}取四個方向都在同一平面上：$\vec{a}$ 在 $0^\circ$，$\vec{a}'$ 在 $90^\circ$，$\vec{b}$ 在 $45^\circ$，$\vec{b}'$ 在 $-45^\circ$
+（圖~\ref{fig:c12-chsh-angles}）。四組方向的夾角分別是
+\begin{equation}\label{eq:c12-chsh-anglepairs}
+  \theta_{ab} = 45^\circ,\qquad \theta_{ab'} = 45^\circ,\qquad \theta_{a'b} = 45^\circ,\qquad \theta_{a'b'} = 135^\circ .
+\end{equation}
+\begin{symlist}
+\theta_{ab} & 愛麗絲的方向 $\vec{a}$ 與鮑伯的方向 $\vec{b}$ 之間的夾角，其餘類推 \\
+\end{symlist}
+
+\paragraph{第三步：代入。}
+\begin{equation}\label{eq:c12-SQM}
+  S_{\text{QM}} = -\cos 45^\circ - \cos 45^\circ - \cos 45^\circ + \cos 135^\circ
+  = -3\cdot\frac{\sqrt2}{2} - \frac{\sqrt2}{2} = -2\sqrt{2} \approx -2.83 .
+\end{equation}
+\begin{symlist}
+\cos 45^\circ & $= \frac{\sqrt2}{2} \approx 0.707$ \\
+\cos 135^\circ & $= -\frac{\sqrt2}{2}$；前面有減號，所以貢獻 $-\left(-\cos 135^\circ\right)$，見式~\eqref{eq:c12-S} \\
+S_{\text{QM}} & 量子力學的預測：$|S| = 2\sqrt2 \approx 2.83$ \\
+\end{symlist}
+$|S_{\text{QM}}| = 2.83 > 2$！\textbf{量子力學的預測違反了貝爾不等式。}
+（數學上可以證明 $2\sqrt2$ 是量子力學所能達到的最大值，稱為\kw{齊雷爾森界限}{Tsirelson bound}。）
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \begin{scope}
+    \draw[gray!40] (0,0) circle (1.9);
+    \draw[->, very thick, qmblue] (0,0) -- (90:1.9) node[above, font=\small] {$\vec{a}$（$0^\circ$）};
+    \draw[->, very thick, qmblue] (0,0) -- (0:1.9) node[right, font=\small] {$\vec{a}'$（$90^\circ$）};
+    \draw[->, very thick, qmred] (0,0) -- (45:1.9) node[above right, font=\small] {$\vec{b}$（$45^\circ$）};
+    \draw[->, very thick, qmred] (0,0) -- (135:1.9) node[above left, font=\small] {$\vec{b}'$（$-45^\circ$）};
+    \draw[qmgray, thick] (90:0.7) arc (90:45:0.7);
+    \node[font=\scriptsize, text=qmgray] at (67.5:0.95) {$45^\circ$};
+    \node[font=\small, align=center, anchor=north] at (0,-2.1) {藍：愛麗絲的兩個方向\\紅：鮑伯的兩個方向};
+  \end{scope}
+\end{tikzpicture}
+\hspace{0.8cm}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.52\textwidth, height=6.2cm,
+  xlabel={兩個測量方向的夾角 $\theta$（度）}, ylabel={關聯函數 $E(\theta)$},
+  xmin=0, xmax=180, ymin=-1.1, ymax=1.1,
+  xtick={0,45,90,135,180}, ytick={-1,-0.5,0,0.5,1},
+  axis lines=left, grid=major, grid style={gray!20}, samples=100,
+  legend style={at={(0.5,1.03)}, anchor=south, font=\scriptsize, draw=gray!50, fill=white, legend columns=1},
+]
+\addplot[qmblue, very thick, domain=0:180] {-cos(x)};
+\addlegendentry{量子力學 $-\cos\theta$}
+\addplot[qmorange, thick, dashed, domain=0:180] {-1 + 2*x/180};
+\addlegendentry{一個簡單的局域隱變數模型}
+\fill[qmred] (axis cs:45,-0.707) circle (2pt);
+\fill[qmred] (axis cs:135,0.707) circle (2pt);
+\end{axis}
+\end{tikzpicture}
+\caption{左：CHSH 實驗中四個測量方向的一種最佳選擇（這裡用「以 $\vec{a}$ 為基準的角度」標示；$\vec{b}'$ 在 $\vec{a}$ 的另一側 $45^\circ$）。
+右：量子力學的關聯函數 $-\cos\theta$（藍）與一個典型局域隱變數模型的直線（橙虛線）。
+在 $45^\circ$ 與 $135^\circ$（紅點），量子的關聯比直線「更強」，四項加起來就超過了 2。}
+\label{fig:c12-chsh-angles}
+\end{figure}
+
+\begin{simplebox}[白話版：貝爾不等式到底說了什麼？]
+想像一個遊戲：每一輪，裁判給愛麗絲和鮑伯各一個隨機問題（各有兩種可能），兩人不能溝通，各自回答 $+1$ 或 $-1$。
+遊戲規則設計成：答案相同得分的情形有三種、答案相反得分的情形有一種（就是 $S$ 的三加一減）。
+\begin{itemize}
+  \item 如果兩人只能\textbf{事先商量好策略}（答案卷），不論策略多聰明，平均得分率最多 75\%（對應 $|S| \le 2$）；
+  \item 如果兩人共用一對糾纏粒子，每輪各自依問題選測量方向、以結果作答，得分率可達約 85\%（對應 $|S| = 2\sqrt2$）。
+\end{itemize}
+糾纏粒子讓他們做到了「事先約定」做不到的事，而且\textbf{沒有互相傳遞任何訊息}。
+（得分率 $p$ 與 $S$ 的關係是 $|S| = 8p - 4$：$p = 0.75$ 對應 2，$p \approx 0.854$ 對應 $2\sqrt2$。）
+\end{simplebox}
+
+\subsection{實驗：大自然的裁決}
+
+\begin{history}[從 1972 到 2022：五十年的實驗]
+\begin{itemize}
+  \item \textbf{1972 年}：克勞澤與弗里德曼用鈣原子放出的一對光子（偏振糾纏）做了第一個貝爾實驗，結果違反貝爾不等式、符合量子力學。
+  \item \textbf{1982 年}：法國的阿斯佩\en{Alain Aspect}團隊在光子飛行途中\textbf{快速切換}測量方向，排除「偵測器事先互相通知」的可能；
+        測得 $S \approx 2.70$，與量子力學預測吻合，遠超過 2。
+  \item \textbf{1990--2010 年代}：奧地利的蔡林格\en{Anton Zeilinger}團隊用真正隨機的方向選擇、相距更遠的實驗站做了一系列更嚴格的實驗，
+        並實現了\kw{量子隱形傳態}{quantum teleportation}（1997 年）等量子資訊的關鍵實驗。
+  \item \textbf{2015 年}：荷蘭台夫特、維也納、美國國家標準與技術研究院（NIST）等團隊完成了同時堵住主要「漏洞」
+        （測量方向的選擇夠快、偵測效率夠高）的「無漏洞」貝爾實驗，依然違反貝爾不等式。
+  \item \textbf{2022 年}：阿斯佩、克勞澤、蔡林格三人獲得諾貝爾物理學獎，
+        獎勵他們「以糾纏光子進行實驗，確立了貝爾不等式的違反，並開創了量子資訊科學」。
+\end{itemize}
+\end{history}
+
+\paragraph{光子版本的一個細節。}實驗常用光子的\textbf{偏振}代替電子自旋。光子偏振的關聯函數是 $\pm\cos 2\theta$。原因是偏振方向轉 $180^\circ$ 就回到原狀（而不是 $360^\circ$），
+所以最佳角度要\textbf{減半}：
+\begin{equation}\label{eq:c12-photon-angles}
+  \vec{a} = 0^\circ,\qquad \vec{a}' = 45^\circ,\qquad \vec{b} = 22.5^\circ,\qquad \vec{b}' = -22.5^\circ .
+\end{equation}
+\begin{symlist}
+\vec{a},\ \vec{b},\ \ldots & 這裡指偏振片的方向角；夾角 $22.5^\circ$ 的光子對，與夾角 $45^\circ$ 的自旋對有相同的關聯 \\
+\end{symlist}
+
+\begin{keyidea}[小心常見的誤解：貝爾實驗證明了什麼，沒證明什麼]
+\textbf{證明了：}自然界\textbf{不能}用任何「局域隱變數」理論描述。「粒子事先帶著所有答案、而且不受遠方影響」這個圖像被實驗排除了。
+量子力學的機率不是「我們知道得不夠多」造成的——第 1 章雙縫實驗旁的那句話（「隨機性是根本的」），在這裡得到了嚴格的檢驗。
+
+\textbf{沒有證明：}
+\begin{enumerate}
+  \item \textbf{糾纏不能用來傳送訊息，更不能超光速通訊。}不論鮑伯選什麼方向，愛麗絲自己看到的結果永遠是 50\% 上、50\% 下
+        （見習題 12.11）。關聯只有在兩人事後\textbf{用普通方式（不超過光速）}比對紀錄時才看得出來。
+        這稱為\kw{不可通訊定理}{no-communication theorem}，所以糾纏與相對論並不衝突。
+  \item \textbf{不是「測量 A 的瞬間，有個訊號飛到 B 把它改掉」。}量子力學只預測兩邊結果的\textbf{聯合}機率，它不需要、也不允許這樣的訊號。
+  \item \textbf{沒有決定哪一種詮釋是對的。}放棄「局域性」的非局域隱變數理論（例如玻姆力學）仍然與實驗相容；
+        哥本哈根、多世界等詮釋也都與實驗相容（第 3 章）。貝爾實驗排除的是「局域 + 實在」這個\textbf{組合}。
+\end{enumerate}
+\end{keyidea}
+
+\begin{physmeaning}[物理意義：糾纏是「整體大於部分之和」]
+\textbf{1. 世界的新性質。}在古典物理中，一個系統的完整描述，就是各部分的完整描述加起來。
+糾纏說：對兩個粒子的系統知道得「最完整」（純態），卻可能對每個粒子本身知道得「最少」（各自完全隨機）。
+資訊藏在\textbf{關聯}裡，而不在部分裡。
+
+\textbf{2. 為什麼日常生活看不到？}糾纏非常脆弱：粒子只要和環境（空氣分子、熱輻射）發生作用，糾纏就會擴散到環境中而無法追蹤，
+稱為\kw{退相干}{decoherence}。巨觀物體每秒和環境碰撞無數次，所以我們看不到貓的疊加態或糾纏。
+
+\textbf{3. 從哲學到科技。}貝爾不等式把一場哲學辯論變成了一個實驗數字，而這個數字今天被用來\textbf{認證}量子設備：
+例如「與設備無關的量子密碼」，只要測得 $|S| > 2$，就能保證金鑰沒有被竊聽者事先知道，即使設備是別人造的。
+\end{physmeaning}
+
+% ------------------------------------------------------------
+\clearpage
+\section{量子資訊：量子位元、量子計算與量子密碼}
+\label{sec:c12-qinfo}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節看到，糾纏帶來了古典世界不可能有的關聯；第 1 章的雙縫實驗也告訴我們，振幅可以互相抵消，而「偷看」會破壞干涉。
+本節要回答：\textbf{能不能把這些「怪異」的性質拿來處理資訊？}這就是\kw{量子資訊科學}{quantum information science}：
+量子電腦利用疊加、干涉與糾纏來計算，量子密碼利用「偷看必然留下痕跡」來保密。
+\end{bridge}
+
+\subsection{量子位元}
+
+古典電腦的基本單位是\kw{位元}{bit}：一個只能是 0 或 1 的開關。量子版本是
+\begin{definition}[量子位元]
+一個二能階量子系統稱為\kw{量子位元}{qubit}。取兩個正交歸一的基底態，記作 $\ket{0}$ 與 $\ket{1}$（稱為\kw{計算基底}{computational basis}），
+量子位元的一般狀態是
+\begin{equation}\label{eq:c12-qubit}
+  \ket{\psi} = \alpha\ket{0} + \beta\ket{1}, \qquad |\alpha|^2 + |\beta|^2 = 1 .
+\end{equation}
+\begin{symlist}
+\ket{0},\ \ket{1} & 兩個基底態：可以是電子自旋的 $\ket{\uparrow}$、$\ket{\downarrow}$，光子的水平、鉛直偏振，原子的兩個能階，超導電路的兩個狀態…… \\
+\alpha,\ \beta & 複數振幅 \\
+|\alpha|^2,\ |\beta|^2 & 在計算基底中測量時，得到 0、1 的機率（第 7 章的測量公設） \\
+\end{symlist}
+\end{definition}
+這其實就是第 7 章的二能階系統、第 11 章的自旋 $\frac12$——只是換了一個名字，強調它是用來\textbf{存放資訊}的。
+
+\begin{keyidea}[小心一個常見的誤解：一個量子位元能存「無限多」資訊嗎？]
+$\alpha$、$\beta$ 是連續的複數，看起來一個量子位元可以存無限多位數。但\textbf{讀不出來}：
+測量一次只會得到 0 或 1，然後態就塌縮了（第 7 章），$\alpha$、$\beta$ 的細節一去不返。
+可以證明（霍列沃定理）：一個量子位元最多只能可靠地傳遞\textbf{一個}古典位元的資訊。
+量子位元的力量不在「存得多」，而在於運算過程中振幅可以\textbf{干涉}、多個量子位元可以\textbf{糾纏}。
+\end{keyidea}
+
+\subsection{布洛赫球：量子位元的地圖}
+
+振幅 $\alpha$、$\beta$ 共有四個實數，但有兩個限制：
+\begin{enumerate}
+  \item 歸一化 $|\alpha|^2 + |\beta|^2 = 1$；
+  \item \textbf{整體相位}無法觀測：$\ket{\psi}$ 與 $\ee^{\ii\gamma}\ket{\psi}$ 給出完全相同的所有機率（因為 $|\ee^{\ii\gamma}|^2 = 1$），代表同一個物理狀態。
+\end{enumerate}
+扣掉這兩個，只剩兩個實數。所以任何量子位元狀態都可以寫成
+\begin{equation}\label{eq:c12-bloch}
+  \ket{\psi} = \cos\frac{\theta}{2}\ket{0} + \ee^{\ii\phi}\sin\frac{\theta}{2}\ket{1},
+  \qquad 0 \le \theta \le \pi,\quad 0 \le \phi < 2\pi .
+\end{equation}
+\begin{symlist}
+\theta & 極角：決定 0 與 1 的「比例」；$\theta = 0$ 是 $\ket{0}$，$\theta = \pi$ 是 $\ket{1}$ \\
+\phi & 方位角：兩個振幅之間的\kw{相對相位}{relative phase}，可以被干涉實驗測到 \\
+\cos\frac{\theta}{2},\ \sin\frac{\theta}{2} & 用半角是為了讓 $\theta$ 從 0 到 $\pi$ 時，態從 $\ket{0}$ 走到 $\ket{1}$ \\
+\end{symlist}
+$(\theta, \phi)$ 正好是球面上一點的球座標（第 9 章）。所以每個量子位元狀態對應單位球面上的一個點，這個球稱為\kw{布洛赫球}{Bloch sphere}。
+對自旋 $\frac{1}{2}$ 而言，這個點的方向就是「自旋指向的方向」——與式~\eqref{eq:c12-spin-n} 完全一致（$\phi = 0$ 時）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.15]
+  % 球
+  \shade[ball color=qmblue!8, opacity=0.6] (0,0) circle (2);
+  \draw[thick, qmblue!60] (0,0) circle (2);
+  \draw[qmblue!50, dashed] (2,0) arc (0:180:2 and 0.55);
+  \draw[qmblue!60] (-2,0) arc (180:360:2 and 0.55);
+  % 軸
+  \draw[->, thick] (0,0) -- (0,2.6) node[above, font=\small] {$z$};
+  \draw[->, thick] (0,0) -- (-1.35,-1.2) node[below left, font=\small] {$x$};
+  \draw[->, thick] (0,0) -- (2.7,0) node[right, font=\small] {$y$};
+  \draw[thick, dashed, gray] (0,0) -- (0,-2);
+  % 極點
+  \fill[qmred] (0,2) circle (2pt);
+  \node[font=\small, text=qmred, anchor=south west] at (0.08,2.02) {$\ket{0}$};
+  \fill[qmred] (0,-2) circle (2pt);
+  \node[font=\small, text=qmred, anchor=north west] at (0.08,-2.02) {$\ket{1}$};
+  % 赤道上的點
+  \fill[qmteal] (-1.05,-0.93) circle (2pt);
+  \node[font=\small, text=qmteal, anchor=east] at (-1.5,-0.85) {$\ket{+} = \frac{\ket{0} + \ket{1}}{\sqrt2}$};
+  \fill[qmteal] (2,0) circle (2pt);
+  \node[font=\small, text=qmteal, anchor=north west] at (2.05,-0.15) {$\frac{\ket{0} + \ii\ket{1}}{\sqrt2}$};
+  % 態向量
+  \coordinate (P) at (0.95,1.45);
+  \draw[->, very thick, qmorange] (0,0) -- (P);
+  \fill[qmorange] (P) circle (2pt);
+  \node[font=\small, text=qmorange!80!black, anchor=south west] at (P) {$\ket{\psi}$};
+  \draw[dashed, qmorange] (P) -- (0.95,-0.35);
+  \draw[dashed, qmorange] (0,0) -- (0.95,-0.35);
+  % 角度
+  \draw[qmorange!80!black] (0,0.75) arc (90:57:0.75);
+  \node[font=\small, text=qmorange!80!black] at (0.28,1.0) {$\theta$};
+  \draw[qmorange!80!black] (-0.42,-0.37) arc (221:340:0.52 and 0.25);
+  \node[font=\small, text=qmorange!80!black] at (0.12,-0.5) {$\phi$};
+\end{tikzpicture}
+\caption{布洛赫球。北極是 $\ket{0}$、南極是 $\ket{1}$；赤道上是 0 與 1 各半的「等量疊加」，不同的經度代表不同的相對相位。
+任何量子位元狀態都是球面上的一點（橙色箭頭）。量子邏輯閘就是讓這個點在球面上\textbf{旋轉}。}
+\label{fig:c12-bloch}
+\end{figure}
+
+\conceptcard{量子位元}{qubit}
+{一個可以處在 $\ket{0}$ 與 $\ket{1}$ 任意疊加的二能階量子系統；它的狀態可以用布洛赫球面上的一點表示。測量時只會得到 0 或 1。}
+{電子或原子核的自旋（第 11 章）；光子的偏振；離子阱中單個離子的兩個能階；超導電路中電流的兩個量子態（目前多數商用量子電腦採用）；
+ 半導體量子點中的單個電子。}
+{量子計算與量子模擬的基本單位；量子密碼中傳送的就是單個光子的量子位元；核磁共振（MRI 的原理）其實就是在操控大量原子核自旋這種「量子位元」。}
+{古典位元像一個只能指向北或南的指南針；量子位元像一個可以指向地球儀上\textbf{任何}方向的指南針——
+ 但每次「讀取」時，它都會被強迫跳到北或南，而跳到哪一邊的機率由它原本的指向決定（越靠北，越可能讀到北）。}
+
+\subsection{量子邏輯閘與干涉：雙縫實驗的再現}
+
+古典電腦用邏輯閘（NOT、AND……）處理位元；量子電腦用\kw{量子邏輯閘}{quantum gate}處理量子位元。
+因為量子力學的時間演化保持機率總和為 1，量子邏輯閘都是 $2\times 2$ 的\kw{么正矩陣}{unitary matrix}
+（滿足 $U^\dagger U = I$ 的矩陣；$U^\dagger$ 是共軛轉置，第 6 章）。三個最重要的單一量子位元閘：
+\begin{equation}\label{eq:c12-gates}
+  X = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix},\qquad
+  Z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix},\qquad
+  H = \frac{1}{\sqrt2}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}.
+\end{equation}
+\begin{symlist}
+X & 量子 NOT 閘：$\ket{0} \leftrightarrow \ket{1}$；就是第 11 章的泡利矩陣 $\sigma_x$ \\
+Z & 相位翻轉閘：$\ket{1} \to -\ket{1}$；就是泡利矩陣 $\sigma_z$ \\
+H & \kw{阿達瑪閘}{Hadamard gate}：把 $\ket{0}$ 變成等量疊加 \\
+\end{symlist}
+（矩陣作用在行向量 $\begin{pmatrix}\alpha\\\beta\end{pmatrix}$ 上，其中 $\alpha$ 是 $\ket{0}$ 的振幅、$\beta$ 是 $\ket{1}$ 的振幅。）
+
+\paragraph{用 $H$ 閘重做雙縫實驗。}從 $\ket{0}$ 出發，連續作用兩次 $H$：
+\begin{equation}\label{eq:c12-HH}
+  \ket{0} \xrightarrow{\ H\ } \frac{1}{\sqrt2}\left(\ket{0} + \ket{1}\right)
+  \xrightarrow{\ H\ } \frac{1}{\sqrt2}\left[\frac{\ket{0} + \ket{1}}{\sqrt2} + \frac{\ket{0} - \ket{1}}{\sqrt2}\right]
+  = \frac{1}{2}\left(2\ket{0} + 0\ket{1}\right) = \ket{0}.
+\end{equation}
+\begin{symlist}
+H\ket{0} & $= \frac{1}{\sqrt2}(\ket{0} + \ket{1})$：矩陣 $H$ 乘上 $\begin{pmatrix}1\\0\end{pmatrix}$ \\
+H\ket{1} & $= \frac{1}{\sqrt2}(\ket{0} - \ket{1})$：矩陣 $H$ 乘上 $\begin{pmatrix}0\\1\end{pmatrix}$，注意負號 \\
+\end{symlist}
+第一次 $H$ 之後，量子位元是 0 與 1 的等量疊加——如果這時測量，一半機會得到 1。
+但第二次 $H$ 之後，通往 $\ket{1}$ 的\textbf{兩條途徑振幅是 $+\frac12$ 與 $-\frac12$，互相抵消}；通往 $\ket{0}$ 的兩條途徑振幅都是 $+\frac12$，互相加強。
+結果百分之百回到 $\ket{0}$。這和第 1 章雙縫實驗的「暗紋」是同一件事：\textbf{兩條無法分辨的途徑，振幅先相加再平方}。
+如果在兩個 $H$ 之間「偷看」（測量），疊加被破壞，最後得到 0 或 1 各半——干涉消失，正如偷看電子走哪一條縫。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \node[font=\small] (s) at (0,0) {$\ket{0}$};
+  \node[font=\small, draw=qmblue, fill=qmblue!8, minimum size=0.8cm] (h1) at (1.8,0) {$H$};
+  \node[font=\small] (m0) at (4.5,1.2) {$\ket{0}$};
+  \node[font=\small] (m1) at (4.5,-1.2) {$\ket{1}$};
+  \node[font=\small, draw=qmblue, fill=qmblue!8, minimum size=0.8cm] (h2a) at (6.6,1.2) {$H$};
+  \node[font=\small, draw=qmblue, fill=qmblue!8, minimum size=0.8cm] (h2b) at (6.6,-1.2) {$H$};
+  \node[font=\small] (f0) at (10.2,1.2) {$\ket{0}$};
+  \node[font=\small] (f1) at (10.2,-1.2) {$\ket{1}$};
+  \draw[->, thick] (s) -- (h1);
+  \draw[->, thick, qmteal] (h1) -- node[above left, font=\scriptsize] {$+\frac{1}{\sqrt2}$} (m0);
+  \draw[->, thick, qmteal] (h1) -- node[below left, font=\scriptsize] {$+\frac{1}{\sqrt2}$} (m1);
+  \draw[->, thick] (m0) -- (h2a);
+  \draw[->, thick] (m1) -- (h2b);
+  \draw[->, thick, qmteal] (h2a) -- node[above, font=\scriptsize, pos=0.45] {$+\frac{1}{\sqrt2}$} (f0);
+  \draw[->, thick, qmteal] (h2b) -- node[below, font=\scriptsize, pos=0.45] {$-\frac{1}{\sqrt2}$} (f1);
+  \draw[->, thick, qmorange] (h2a) -- node[pos=0.3, below left, font=\scriptsize] {$+\frac{1}{\sqrt2}$} (f1);
+  \draw[->, thick, qmorange] (h2b) -- node[pos=0.3, above left, font=\scriptsize] {$+\frac{1}{\sqrt2}$} (f0);
+  \node[font=\small, text=qmteal!70!black, anchor=west, align=left] at (10.7,1.2) {$\frac12 + \frac12 = 1$\\（相長）};
+  \node[font=\small, text=qmred, anchor=west, align=left] at (10.7,-1.2) {$\frac12 - \frac12 = 0$\\（相消）};
+\end{tikzpicture}
+\caption{兩次阿達瑪閘的「路徑圖」。每條路徑的總振幅是沿途各段振幅的乘積；到達 $\ket{1}$ 的兩條路徑振幅為 $+\frac12$ 與 $-\frac12$，互相抵消。
+這就是量子計算的核心技巧：\textbf{安排干涉，讓錯誤答案的振幅互相抵消、正確答案的振幅互相加強}。}
+\label{fig:c12-hadamard-paths}
+\end{figure}
+
+\subsection{多個量子位元：指數大的空間與糾纏}
+
+兩個量子位元的一般狀態是 $\alpha_{00}\ket{00} + \alpha_{01}\ket{01} + \alpha_{10}\ket{10} + \alpha_{11}\ket{11}$，需要 4 個振幅；
+$n$ 個量子位元需要 $2^n$ 個振幅。這正是 \S\ref{sec:c12-why} 中「多粒子波函數需要指數多的數字」——在那裡它是計算的\textbf{障礙}，
+在這裡它成了計算的\textbf{資源}。
+例如 50 個量子位元有 $2^{50} \approx 10^{15}$ 個振幅，用古典電腦儲存（每個複數 16 位元組）約需 18 PB 的記憶體。
+
+\paragraph{製造糾纏：CNOT 閘。}\kw{受控 NOT 閘}{controlled-NOT gate}（CNOT）作用在兩個量子位元上：
+若第一個（控制位元）是 1，就把第二個（目標位元）翻轉；若是 0，就不動。
+從 $\ket{00}$ 出發，先對第一個量子位元作用 $H$，再作用 CNOT：
+\begin{equation}\label{eq:c12-bell-state}
+  \ket{00} \xrightarrow{\ H \text{ 作用於第 1 個}\ } \frac{1}{\sqrt2}\left(\ket{00} + \ket{10}\right)
+  \xrightarrow{\ \text{CNOT}\ } \frac{1}{\sqrt2}\left(\ket{00} + \ket{11}\right).
+\end{equation}
+\begin{symlist}
+\ket{10} & 第一個量子位元為 1、第二個為 0 \\
+\text{CNOT} & 把 $\ket{10}$ 變成 $\ket{11}$，$\ket{00}$ 不變 \\
+\frac{1}{\sqrt2}(\ket{00}+\ket{11}) & 一個\kw{貝爾態}{Bell state}：最大糾纏態，和單重態一樣不能寫成乘積 \\
+\end{symlist}
+兩個簡單的閘就造出了上一節的糾纏態。
+
+\subsection{量子電腦為什麼（可能）更快——以及為什麼不是萬能}
+
+\begin{keyidea}[小心一個常見的誤解：「量子電腦同時嘗試所有答案」]
+常聽到的說法是：「$n$ 個量子位元可以同時處在 $2^n$ 個狀態，所以量子電腦能同時計算所有可能，一次得到答案。」
+這是\textbf{誤導}的。確實可以做出所有輸入的疊加，並「同時」算出所有結果的疊加，
+但最後\textbf{測量只會隨機得到其中一個}——這和隨便猜一個沒有兩樣。
+真正的量子加速來自巧妙設計的\textbf{干涉}（如圖~\ref{fig:c12-hadamard-paths}）：讓錯誤答案的振幅互相抵消、正確答案的振幅互相加強，
+使得測量時以高機率得到正確答案。只有具備特殊數學結構的問題，才能設計出這樣的干涉。
+\end{keyidea}
+
+目前已知有明確量子優勢的主要例子：
+\begin{enumerate}
+  \item \textbf{量子模擬}（費曼 1982 年的原始構想）：用受控的量子系統模擬分子與材料。
+        這正好直接對付 \S\ref{sec:c12-why} 的指數爆炸問題，被普遍認為是最自然、可能最早實用的應用（藥物、催化劑、電池材料）。
+  \item \textbf{秀爾演算法}\en{Shor's algorithm}（1994）：分解大整數的質因數。對已知最好的古典演算法有極大的加速。
+        今天網路上廣泛使用的 RSA 加密，安全性建立在「大數分解很難」上，所以一台夠大的量子電腦將威脅這類加密。
+  \item \textbf{格羅弗演算法}\en{Grover's algorithm}（1996）：在 $N$ 個未排序的項目中找目標，古典平均要查約 $\frac{N}{2}$ 次，
+        量子只需約 $\frac{\pi}{4}\sqrt{N}$ 次。例如 $N = 10^{12}$ 時，約 $8\times 10^5$ 次對 $5\times 10^{11}$ 次。
+        這是「平方根」加速，不是指數加速。
+\end{enumerate}
+
+\begin{physmeaning}[物理意義：量子計算的真實現況（避免誇大）]
+\textbf{1. 最大的敵人是退相干。}量子位元必須與環境隔離，否則疊加與糾纏會迅速消失（上一節的退相干）。
+今天的量子位元（超導電路、離子阱、中性原子等）每次操作都有一定機率出錯。
+
+\textbf{2. 需要量子糾錯。}量子力學禁止複製未知的量子態（下面的不可複製定理），所以不能像古典電腦那樣「多存幾份」來糾錯。
+量子糾錯碼用許多個物理量子位元的糾纏來保護一個「邏輯量子位元」，代價是需要大量的額外量子位元。
+
+\textbf{3. 現況（2020 年代中期）。}已有擁有數十到上千個物理量子位元的原型機，也已經演示了多種量子演算法與初步的糾錯；
+但要用秀爾演算法破解今天實用的 RSA 金鑰，估計需要約百萬量級的物理量子位元與長時間穩定運作，仍遠超出現有能力。
+量子電腦不會取代一般電腦；它是針對特定問題的專用加速器。
+
+\textbf{4. 對密碼學的回應。}即使量子電腦還沒成熟，密碼學界已開始改用被認為能抵抗量子攻擊的新演算法（\kw{後量子密碼學}{post-quantum cryptography}），
+這些是在一般電腦上執行的\textbf{古典}演算法；另一條路則是下面的量子密碼。
+\end{physmeaning}
+
+\subsection{不可複製定理}
+
+\begin{keyidea}[不可複製定理]
+不存在一種量子操作，能把\textbf{任意未知}的量子態 $\ket{\psi}$ 完美地複製成兩份 $\ket{\psi}\ket{\psi}$。
+\end{keyidea}
+
+\paragraph{證明（只用到線性）。}假設有一台複製機 $U$，對任何態都能做到 $U\ket{\psi}\ket{0} = \ket{\psi}\ket{\psi}$（第二個 $\ket{0}$ 是「空白紙」）。那麼它對 $\ket{0}$、$\ket{1}$ 要做到
+\[
+  U\ket{0}\ket{0} = \ket{0}\ket{0},\qquad U\ket{1}\ket{0} = \ket{1}\ket{1} .
+\]
+\begin{symlist}
+U & 假想的複製操作；量子力學的一切時間演化都是\textbf{線性}的（薛丁格方程是線性方程，第 4 章） \\
+\end{symlist}
+現在輸入 $\ket{+} = \frac{1}{\sqrt2}(\ket{0} + \ket{1})$。\textbf{由線性}，$U$ 分別作用在兩項上：
+\[
+  U\ket{+}\ket{0} = \frac{1}{\sqrt2}\left(U\ket{0}\ket{0} + U\ket{1}\ket{0}\right) = \frac{1}{\sqrt2}\left(\ket{00} + \ket{11}\right).
+\]
+\begin{symlist}
+\ket{+}\ket{0} & 待複製的態 $\ket{+}$ 加上空白的第二個量子位元 \\
+\end{symlist}
+但完美複製的結果應該是 $\ket{+}\ket{+} = \frac{1}{2}\left(\ket{00} + \ket{01} + \ket{10} + \ket{11}\right)$。兩者不同（前者甚至是糾纏態），矛盾。$\blacksquare$
+
+\textbf{意義：}竊聽者無法「複製一份量子訊號留著慢慢研究，再把原件送出去」。這正是量子密碼安全性的根源。
+
+\subsection{量子密碼：BB84 協定}
+
+\kw{量子金鑰分發}{quantum key distribution}（QKD）讓兩個人建立一串只有彼此知道的隨機位元（\kw{金鑰}{key}），用來加密訊息。
+最早、最有名的協定是 1984 年貝內特\en{Charles Bennett}與布拉薩\en{Gilles Brassard}提出的 \kw{BB84 協定}{BB84 protocol}。
+
+\paragraph{兩組基底。}愛麗絲用單個光子的偏振傳送位元，但她可以選兩種「編碼方式」（基底）之一：
+\begin{itemize}
+  \item \textbf{直線基底} $+$：水平偏振 $\ket{\leftrightarrow}$ 代表 0，鉛直偏振 $\ket{\updownarrow}$ 代表 1（相當於 $\ket{0}$、$\ket{1}$）；
+  \item \textbf{對角基底} $\times$：$45^\circ$ 偏振 $\ket{\nearrow}$ 代表 0，$135^\circ$ 偏振 $\ket{\nwarrow}$ 代表 1（相當於 $\ket{+}$、$\ket{-}$）。
+\end{itemize}
+關鍵性質：若用\textbf{錯的}基底測量（例如用直線基底去量一個 $45^\circ$ 的光子），結果是 0 或 1 各 50\%，完全隨機，而且原本的偏振被破壞。
+
+\paragraph{步驟。}
+\begin{enumerate}
+  \item 愛麗絲對每個光子隨機選一個位元（0 或 1）與一個基底（$+$ 或 $\times$），依此準備偏振並送出。
+  \item 鮑伯對每個光子\textbf{隨機}選一個基底測量，記下結果。
+  \item 兩人透過公開頻道（可以被聽到）公布\textbf{各自用了哪個基底}，但\textbf{不公布}位元值。
+  \item 基底相同的那些光子（平均一半），鮑伯的結果必定等於愛麗絲的位元，保留下來；基底不同的丟掉。這一步稱為\kw{篩選}{sifting}。
+  \item 從保留的位元中隨機公開一部分來比對。若錯誤率很低，就用剩下的當金鑰；若錯誤率異常高，表示有人竊聽，放棄這批金鑰。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+光子編號 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+\midrule
+愛麗絲的位元 & 0 & 1 & 1 & 0 & 1 & 0 & 0 & 1 \\
+愛麗絲的基底 & $+$ & $\times$ & $+$ & $+$ & $\times$ & $\times$ & $+$ & $\times$ \\
+送出的偏振 & $\leftrightarrow$ & $\nwarrow$ & $\updownarrow$ & $\leftrightarrow$ & $\nwarrow$ & $\nearrow$ & $\leftrightarrow$ & $\nwarrow$ \\
+鮑伯的基底 & $+$ & $+$ & $+$ & $\times$ & $\times$ & $+$ & $+$ & $\times$ \\
+鮑伯的結果 & 0 & 隨機 & 1 & 隨機 & 1 & 隨機 & 0 & 1 \\
+基底相同？ & \ding{51} & & \ding{51} & & \ding{51} & & \ding{51} & \ding{51} \\
+\midrule
+\textbf{金鑰} & \textbf{0} & & \textbf{1} & & \textbf{1} & & \textbf{0} & \textbf{1} \\
+\bottomrule
+\end{tabular}
+\caption{BB84 協定的一個例子。只有基底相同的光子（打勾）被保留，得到共同的金鑰 01101。
+基底不同的光子，鮑伯的結果是隨機的，直接丟棄。}
+\label{fig:c12-bb84}
+\end{figure}
+
+\paragraph{為什麼竊聽會被發現？}假設竊聽者伊芙攔下每個光子，量完再送一個新的給鮑伯（\kw{攔截—重送攻擊}{intercept--resend attack}）。
+她不知道愛麗絲用了哪個基底，只能猜：
+\begin{itemize}
+  \item 一半的機會猜對基底：她得到正確位元，重送的光子也正確，不留痕跡；
+  \item 一半的機會猜錯：她的結果隨機，而且她重送的光子偏振是\textbf{錯的基底}。
+        之後鮑伯用正確的基底（與愛麗絲相同）去量這個光子，有一半的機會得到錯誤的位元。
+\end{itemize}
+所以在篩選後的位元中，錯誤率是
+\begin{equation}\label{eq:c12-bb84-err}
+  P_{\text{錯}} = \underbrace{\frac{1}{2}}_{\text{伊芙猜錯基底}} \times \underbrace{\frac{1}{2}}_{\text{鮑伯因此量錯}} = \frac{1}{4} = 25\% .
+\end{equation}
+\begin{symlist}
+P_{\text{錯}} & 篩選後的金鑰中，愛麗絲與鮑伯位元不一致的比例 \\
+\end{symlist}
+沒有竊聽時錯誤率只來自設備雜訊（通常幾個百分比）；25\% 的錯誤率一比對就會發現。
+更一般地，量子力學保證：\textbf{任何}想取得資訊的竊聽都必然擾動量子態、提高錯誤率——這正是第 1 章「偷看會破壞干涉」的實用版。
+伊芙也無法先複製光子再慢慢研究，因為有不可複製定理。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \node[draw=qmblue, fill=qmblue!8, rounded corners, minimum width=2.4cm, minimum height=1.2cm, align=center, font=\small] (A) at (0,0) {愛麗絲\\隨機位元 + 隨機基底};
+  \node[draw=qmblue, fill=qmblue!8, rounded corners, minimum width=2.4cm, minimum height=1.2cm, align=center, font=\small] (B) at (10,0) {鮑伯\\隨機基底測量};
+  \node[draw=qmred, fill=qmred!8, rounded corners, minimum width=2.2cm, minimum height=1.0cm, align=center, font=\small] (E) at (5,-2.2) {伊芙（竊聽者）\\量了就會留下痕跡};
+  \draw[->, very thick, qmorange, decorate, decoration={snake, amplitude=1.5pt, segment length=7pt, post length=2mm}] (A.east) -- node[above, font=\small, text=qmorange!80!black] {量子頻道：單個光子} (B.west);
+  \draw[<->, thick, qmgray, dashed] (A.north) -- ++(0,0.9) -| node[pos=0.25, above, font=\small, text=qmgray] {公開頻道：只公布「用了哪個基底」與部分位元} (B.north);
+  \draw[->, thick, qmred, dotted] (5,-0.1) -- (E.north);
+  \node[font=\small, text=qmred, anchor=west] at (5.1,-0.9) {攔截};
+\end{tikzpicture}
+\caption{BB84 量子金鑰分發的架構。量子頻道傳送單個光子；公開頻道（可以被聽到但不能被竄改）用來比對基底與檢查錯誤率。}
+\label{fig:c12-bb84-setup}
+\end{figure}
+
+\begin{physmeaning}[物理意義：安全性來自物理定律，而非數學難題]
+\textbf{1. 與傳統密碼的差別。}今天的網路加密依賴「某些數學問題很難算」（例如大數分解），若有人找到快速解法（或造出量子電腦），就可能被破解。
+量子金鑰分發的安全性則建立在量子力學的基本定律（測量擾動、不可複製）之上。
+
+\textbf{2. 實際進展。}量子金鑰分發已有商用設備與城市光纖網路；2017 年，墨子號衛星實現了跨越歐亞的洲際量子金鑰分發。
+
+\textbf{3. 誠實的限制。}理論上的安全不等於實作上的安全：早期的商用系統曾被研究者利用\textbf{偵測器的缺陷}攻破（這是設備問題，不是量子力學的問題）。
+此外，光子在光纖中會被吸收，傳送距離有限，長距離需要中繼站或衛星。量子密碼也只解決「分發金鑰」，而不是整套資訊安全。
+\end{physmeaning}
+
+\begin{simplebox}[白話版：第 1 章的雙縫實驗，怎麼變成了今天的科技？]
+回頭看第 1 章 \S1.7 的「核心規則」：
+\begin{enumerate}
+  \item 事件對應複數振幅，機率是振幅的平方——\textbf{量子位元的狀態}；
+  \item 無法分辨的途徑，振幅先相加（可以互相抵消）——\textbf{量子計算的干涉}；
+  \item 一旦偷看（取得路徑資訊），干涉就消失——\textbf{量子密碼抓竊聽者}；
+  \item 再加上第 11 章的兩個自旋——\textbf{糾纏與貝爾不等式}。
+\end{enumerate}
+一百年前讓物理學家困惑不已的「怪異」規則，今天正是量子科技的設計原理。
+\end{simplebox}
+
+\begin{think}
+在 BB84 中，如果伊芙每次都用直線基底 $+$ 攔截（而不是隨機選），篩選後的錯誤率是多少？
+她能得到多少比例的正確金鑰？（提示：分成愛麗絲用 $+$ 與用 $\times$ 兩種情形討論。答案見習題 12.13。）
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c12-summary}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+本章走了很長的路：前半部是一組「算不出來時怎麼算」的工具，後半部是量子力學最獨特的現象與它帶來的科技。
+本節把它們整理成表，方便複習與查閱。
+\end{bridge}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{6.4cm}@{}}
+\toprule
+主題 & 關鍵公式 & 核心觀念與例子 \\
+\midrule
+為什麼要近似 & $\op{H}_{\text{He}}$ 中的 $\frac{e^2}{4\pi\varepsilon_0 r_{12}}$ & 多粒子問題無法分離變數；波函數所需數字隨粒子數指數增長 \\
+非簡併微擾 & $E_n^{(1)} = H'_{nn}$ \newline $E_n^{(2)} = \sum\limits_{m\ne n}\frac{|H'_{mn}|^2}{E_n^{(0)} - E_m^{(0)}}$ & 一階 = 微擾在原波函數中的平均；基態二階修正必為負；能階互斥。例：半邊台階 $\frac{V_0}{2}$、非諧振子、氦 $-74.8$ eV \\
+簡併微擾 & $W\vec{c} = E^{(1)}\vec{c}$ & 在簡併子空間中對角化 $W$；微擾選出「好的態」並解除簡併 \\
+斯塔克效應 & $E^{(1)} = \pm 3e\mathcal{E}a_0$（氫 $n=2$） & 電場使能階分裂；基態只有二次效應 \\
+塞曼效應 & $E^{(1)} = m\mu_B B$ & 磁場使能階等距分裂；太陽黑子磁場、發現自旋的線索 \\
+變分法 & $\ev{H}_\psi \ge E_0$ & 任何試探函數給出基態能量上界；氦 $Z' = 1.69$，$-77.5$ eV（實驗 $-79.0$ eV） \\
+含時微擾 & $P_{a\to b} = \frac{|V_{ba}|^2}{\hbar^2}\frac{\sin^2\frac{\Delta t}{2}}{\Delta^2}$ & 共振吸收；線狀光譜；能量—時間關係 \\
+費米黃金定則 & $\Gamma = \frac{2\pi}{\hbar}|V_{fi}|^2\rho(E_f)$ & 躍遷速率 =（連接強度）$^2$ $\times$ 末態密度 \\
+選擇定則 & $\Delta l = \pm 1$，$\Delta m = 0, \pm 1$ & 光子帶一個單位角動量；禁制躍遷 → 亞穩態、磷光、21 公分線 \\
+雷射 & $\frac{N_b}{N_a} = \ee^{-\frac{\Delta E}{k_BT}} < 1$（熱平衡） & 需要粒子數反轉（三或四能階）＋共振腔 \\
+WKB & $T \approx \ee^{-2\int\kappa\,\dd x}$ \newline $\int p\,\dd x = \left(n + \frac{1}{2}\right)\pi\hbar$ & 局部波長；α 衰變半衰期、核融合；諧振子能階恰好精確 \\
+糾纏與貝爾 & $|S| \le 2$（局域隱變數） \newline $|S_{\text{QM}}| = 2\sqrt2$ & 單重態不能寫成乘積；實驗違反貝爾不等式；不能超光速通訊 \\
+量子資訊 & $\ket{\psi} = \cos\frac{\theta}{2}\ket{0} + \ee^{\ii\phi}\sin\frac{\theta}{2}\ket{1}$ & 布洛赫球；干涉是量子加速的來源；不可複製；BB84 竊聽造成 25\% 錯誤 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{keyidea}[本章一句話]
+真實世界的量子問題幾乎都要近似，而好的近似方法（微擾、變分、含時微擾、WKB）都建立在我們已經理解的精確解之上；
+同時，量子力學最「不古典」的部分——疊加、干涉、糾纏——經過貝爾不等式的實驗檢驗，已經從哲學問題變成了科技的原料。
+\end{keyidea}
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm} >{\centering\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+名稱 & 公式 & 備註 \\
+\midrule
+一階能量修正 & $E_n^{(1)} = \matel{n}{\op{H}'}{n}$ & 式~\eqref{eq:c12-E1} \\
+一階態修正 & $\ket{\psi_n^{(1)}} = \sum\limits_{m\ne n}\frac{H'_{mn}}{E_n^{(0)} - E_m^{(0)}}\ket{m}$ & 式~\eqref{eq:c12-psi1}；非簡併才可用 \\
+二階能量修正 & $E_n^{(2)} = \sum\limits_{m\ne n}\frac{|H'_{mn}|^2}{E_n^{(0)} - E_m^{(0)}}$ & 式~\eqref{eq:c12-E2} \\
+二重簡併修正 & $E^{(1)}_\pm = \frac{W_{aa} + W_{bb}}{2} \pm \sqrt{\left(\frac{W_{aa} - W_{bb}}{2}\right)^2 + |W_{ab}|^2}$ & 式~\eqref{eq:c12-degen-E1} \\
+變分原理 & $\frac{\matel{\psi}{\op{H}}{\psi}}{\braket{\psi}{\psi}} \ge E_0$ & 式~\eqref{eq:c12-var-ratio} \\
+動能的另一種算法 & $\ev{T} = \frac{\hbar^2}{2m}\int|\psi'|^2\,\dd x$ & 歸一化的 $\psi$ \\
+氦原子變分結果 & $E = -2\left(Z - \frac{5}{16}\right)^2 \times \SI{13.6}{eV}$ & 式~\eqref{eq:c12-He-var} \\
+躍遷振幅 & $c_b(t) \approx -\frac{\ii}{\hbar}\int_0^t H'_{ba}(t')\ee^{\ii\omega_0 t'}\,\dd t'$ & 式~\eqref{eq:c12-cb-first} \\
+壽命 & $\tau = \frac{1}{A}$，$\Delta E \approx \frac{\hbar}{\tau}$ & 自然線寬 \\
+波茲曼分布 & $\frac{N_b}{N_a} = \ee^{-\frac{E_b - E_a}{k_BT}}$ & 式~\eqref{eq:c12-boltzmann} \\
+WKB 穿隧 & $T \approx \exp\left(-\frac{2}{\hbar}\int_{x_1}^{x_2}\sqrt{2m(V - E)}\,\dd x\right)$ & 式~\eqref{eq:c12-wkb-T} \\
+WKB 量子化 & $\int_{x_1}^{x_2}p\,\dd x = \left(n + \frac12\right)\pi\hbar$ & 式~\eqref{eq:c12-wkb-quant} \\
+單重態關聯 & $E(\theta) = -\cos\theta$ & 式~\eqref{eq:c12-EQM} \\
+CHSH 不等式 & $|E(a,b) + E(a,b') + E(a',b) - E(a',b')| \le 2$ & 式~\eqref{eq:c12-chsh} \\
+布洛赫球 & $\ket{\psi} = \cos\frac{\theta}{2}\ket{0} + \ee^{\ii\phi}\sin\frac{\theta}{2}\ket{1}$ & 式~\eqref{eq:c12-bloch} \\
+BB84 攔截錯誤率 & $P_{\text{錯}} = \frac{1}{4}$ & 式~\eqref{eq:c12-bb84-err} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章用到的常數與數值}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+名稱 & 符號 & 數值 \\
+\midrule
+芮得柏能量（氫基態束縛能） & $R$ & \SI{13.6}{eV} \\
+玻爾半徑 & $a_0$ & \SI{0.0529}{nm} \\
+玻爾磁元 & $\mu_B$ & $\SI{9.274e-24}{J.T^{-1}} = \SI{5.788e-5}{eV.T^{-1}}$ \\
+波茲曼常數 & $k_B$ & $\SI{8.617e-5}{eV.K^{-1}}$；室溫 $k_BT \approx \SI{0.0259}{eV}$ \\
+約化普朗克常數 & $\hbar$ & $\SI{1.055e-34}{J.s} = \SI{6.58e-16}{eV.s}$ \\
+氦原子基態能量（實驗） & $E_{\text{He}}$ & \SI{-79.0}{eV} \\
+氫 2p 態壽命 & $\tau_{2p}$ & \SI{1.6}{ns} \\
+量子力學的 CHSH 上限 & $2\sqrt2$ & $\approx 2.83$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\footnotesize
+\noindent
+近似方法（approximation method）・三體問題（three-body problem）・微擾理論（perturbation theory）・
+微擾（perturbation）・未微擾哈密頓算符（unperturbed Hamiltonian）・矩陣元素（matrix element）・
+克羅內克 δ（Kronecker delta）・一階修正（first-order correction）・二階修正（second-order correction）・
+能階排斥（level repulsion）・非諧性（anharmonicity）・泛音（overtone）・漸近級數（asymptotic series）・
+簡併（degeneracy）・好的態（good states）・斯塔克效應（Stark effect）・塞曼效應（Zeeman effect）・
+玻爾磁元（Bohr magneton）・異常塞曼效應（anomalous Zeeman effect）・
+變分法（variational method）・試探函數（trial function）・有效核電荷（effective nuclear charge）・
+屏蔽（screening）・電子關聯（electron correlation）・
+含時微擾理論（time-dependent perturbation theory）・躍遷頻率（transition frequency）・失諧（detuning）・
+電偶極近似（electric dipole approximation）・旋轉波近似（rotating wave approximation）・
+費米黃金定則（Fermi's golden rule）・末態密度（density of final states）・
+吸收（absorption）・受激發射（stimulated emission）・自發發射（spontaneous emission）・
+真空漲落（vacuum fluctuations）・壽命（lifetime）・自然線寬（natural linewidth）・
+選擇定則（selection rules）・禁制躍遷（forbidden transition）・亞穩態（metastable state）・
+磷光（phosphorescence）・螢光（fluorescence）・
+雷射（laser）・波茲曼分布（Boltzmann distribution）・粒子數反轉（population inversion）・
+激發（pumping）・光學共振腔（optical cavity）・邁射（maser）・
+WKB 近似（WKB approximation）・局部動量（local momentum）・轉折點（turning point）・
+量子糾纏（quantum entanglement）・可分離態（separable state）・糾纏態（entangled state）・
+隱變數（hidden variables）・局域實在論（local realism）・CHSH 不等式（CHSH inequality）・
+關聯函數（correlation function）・齊雷爾森界限（Tsirelson bound）・不可通訊定理（no-communication theorem）・
+退相干（decoherence）・量子隱形傳態（quantum teleportation）・
+量子資訊科學（quantum information science）・量子位元（qubit）・布洛赫球（Bloch sphere）・
+量子邏輯閘（quantum gate）・么正矩陣（unitary matrix）・阿達瑪閘（Hadamard gate）・
+受控 NOT 閘（controlled-NOT gate）・貝爾態（Bell state）・不可複製定理（no-cloning theorem）・
+量子金鑰分發（quantum key distribution）・BB84 協定（BB84 protocol）・後量子密碼學（post-quantum cryptography）
+\par}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c12-problems}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+讀懂和會用是兩回事。以下 15 題涵蓋本章每一節，包含計算題、證明題與概念題。
+建議先獨立作答，卡住時再看下一節詳解中的「思路」。
+\end{bridge}
+
+\begin{enumerate}[label=\textbf{12.\arabic*}, leftmargin=3.2em]
+  \item \textbf{（一階微擾：傾斜的井底）}寬 $L$ 的無限位能井（$0 < x < L$）中，加上一個隨位置線性增加的微擾 $V'(x) = V_0\frac{x}{L}$
+        （例如沿 $x$ 方向的均勻電場）。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求所有能階的一階能量修正。
+      \item 若是寬 \SI{1.00}{nm} 井中的電子、$V_0 = \SI{0.100}{eV}$，基態能量變成多少？（未微擾 $E_1^{(0)} = \SI{0.376}{eV}$。）
+      \item 不必計算，判斷基態的二階修正是正還是負，並說明理由。
+    \end{enumerate}
+  \item \textbf{（中央的台階）}同一個無限位能井，改在中央 $\frac{L}{4} < x < \frac{3L}{4}$ 加上高度 $V_0$ 的台階。
+        求 $n = 1, 2, 3$ 的一階能量修正，並解釋為什麼它們不再相同。
+  \item \textbf{（證明題：奇次方微擾的一階修正）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 證明：若位能 $V(x)$ 左右對稱（$V(-x) = V(x)$），且 $\psi_n$ 是非簡併的束縛態，則 $\ev{x^k} = 0$ 對所有奇數 $k$ 成立。
+      \item 由此說明：諧振子加上三次方微擾 $\gamma x^3$ 時，一階能量修正為零。二階修正對基態而言是正還是負？
+    \end{enumerate}
+  \item \textbf{（二重簡併）}兩個簡併態 $\ket{a}$、$\ket{b}$ 的未微擾能量都是 $E^{(0)}$。微擾在它們之間的矩陣為
+        $W = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix} \times 10^{-5}\ \mathrm{eV}$。求一階能量修正與好的態。
+  \item \textbf{（斯塔克效應的矩陣元素）}
+    \begin{enumerate}[label=(\alph*)]
+      \item （證明題）已知氫原子的兩個波函數（第 10 章）
+            \[
+              \psi_{200} = \frac{1}{\sqrt{4\pi}}\cdot\frac{1}{\sqrt2}\,a_0^{-\frac32}\left(1 - \frac{r}{2a_0}\right)\ee^{-\frac{r}{2a_0}},\qquad
+              \psi_{210} = \sqrt{\frac{3}{4\pi}}\cos\theta\cdot\frac{1}{\sqrt{24}}\,a_0^{-\frac32}\,\frac{r}{a_0}\,\ee^{-\frac{r}{2a_0}},
+            \]
+            \begin{symlist}
+            \psi_{200},\ \psi_{210} & 即 $\ket{2s}$ 與 $\ket{2p_0}$ 的波函數；前面的因子是角度部分（球諧函數），後面是徑向部分 $R_{20}$、$R_{21}$ \\
+            r,\ \theta & 球座標的半徑與極角 \\
+            \end{symlist}
+            以及 $z = r\cos\theta$，證明 $\matel{2s}{z}{2p_0} = -3a_0$。
+            提示：$\int_0^\infty u^n\ee^{-u}\,\dd u = n!$；球面積分 $\int\cos^2\theta\,\dd\Omega = \frac{4\pi}{3}$。
+      \item 在 $\mathcal{E} = \SI{5.0e5}{V.m^{-1}}$ 的電場中，氫原子 $n = 2$ 最高與最低能階相差多少 eV？對應多少 GHz？
+    \end{enumerate}
+  \item \textbf{（塞曼效應）}某條波長 \SI{500.0}{nm} 的譜線來自 $l = 1 \to l = 0$ 的躍遷（只考慮軌道磁矩）。放在 $B = \SI{2.0}{T}$ 的磁場中，
+        譜線分裂成幾條？相鄰兩條的能量差、頻率差與波長差各是多少？
+  \item \textbf{（證明題：氫原子的高斯試探函數）}以 $\psi = \ee^{-\alpha r^2}$ 為試探函數，
+    \begin{enumerate}[label=(\alph*)]
+      \item 計算 $\braket{\psi}{\psi}$、$\ev{T} = \frac{\hbar^2}{2m_e}\frac{\int|\nabla\psi|^2\,\dd^3r}{\braket{\psi}{\psi}}$ 與 $\ev{V} = -\frac{e^2}{4\pi\varepsilon_0}\ev{\frac{1}{r}}$，得到式~\eqref{eq:c12-var-H-E}；
+      \item 求最佳 $\alpha$ 並證明 $E_{\min} = -\frac{8}{3\pi}\times\SI{13.6}{eV}$。
+    \end{enumerate}
+        （對只依賴 $r$ 的函數，$|\nabla\psi| = \left|\dv{\psi}{r}\right|$。）
+  \item \textbf{（諧振子的指數試探函數）}用 $\psi(x) = \ee^{-b|x|}$（$b > 0$）估計諧振子的基態能量，並與精確值 $\frac12\hbar\omega$ 比較。
+        為什麼這個試探函數比高斯差？
+  \item \textbf{（鋰離子 Li$^+$）}Li$^+$ 有 $Z = 3$ 的原子核與兩個電子（和氦原子一樣是「類氦」系統）。
+        用 \S\ref{sec:c12-var} 的有效核電荷方法，求最佳 $Z'$ 與基態能量估計；並與零階、一階微擾以及實驗值 \SI{-198.1}{eV} 比較。
+  \item \textbf{（紅寶石雷射）}紅寶石雷射的波長是 \SI{694.3}{nm}。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求一個光子的能量（eV）。
+      \item 室溫 \SI{300}{K} 熱平衡時，雷射上能階與基態的原子數比 $\frac{N_2}{N_1}$ 約為多少？
+      \item 一個能量 \SI{1.0}{J} 的雷射脈衝包含多少個光子？
+    \end{enumerate}
+  \item \textbf{（證明題：不可通訊）}愛麗絲與鮑伯共有一對單重態粒子。愛麗絲沿 $z$ 測量，鮑伯沿與 $z$ 夾角 $\theta$ 的方向測量。
+        證明：不論鮑伯選什麼 $\theta$（甚至不論他測不測量），愛麗絲得到「上」的機率都是 $\frac12$。這為什麼代表糾纏不能用來傳訊？
+  \item \textbf{（CHSH 的其他角度）}對單重態，
+    \begin{enumerate}[label=(\alph*)]
+      \item 取 $\vec{a} = 0^\circ$、$\vec{a}' = 90^\circ$、$\vec{b} = 30^\circ$、$\vec{b}' = -30^\circ$，計算 $S$。是否違反貝爾不等式？
+      \item 若四個方向完全相同，$S$ 是多少？是否違反？這說明了什麼？
+    \end{enumerate}
+  \item \textbf{（BB84：固定基底的竊聽者）}伊芙對每個光子都用直線基底 $+$ 攔截、測量，再依她的結果用 $+$ 基底重送。
+        求篩選後金鑰的錯誤率，以及伊芙猜對的金鑰位元比例。
+  \item \textbf{（WKB：場發射）}金屬中的電子被一個功函數 $\phi = \SI{4.5}{eV}$ 的「台階」擋住。
+        加上強電場 $\mathcal{E}$ 後，金屬外的位能變成斜坡，障壁變成三角形：在 $0 < x < \frac{\phi}{e\mathcal{E}}$ 間 $V - E = \phi - e\mathcal{E}x$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 用 WKB 證明 $T \approx \exp\left(-\frac{4\sqrt{2m_e}\,\phi^{\frac32}}{3\hbar e\mathcal{E}}\right)$。
+      \item 分別求 $\mathcal{E} = \SI{5}{V.nm^{-1}}$ 與 \SI{3}{V.nm^{-1}} 時的 $T$。
+    \end{enumerate}
+  \item \textbf{（概念題：評論兩個說法）}有人說：「貝爾實驗證明了訊息可以超光速傳遞；而且因為量子位元可以同時是 0 和 1，
+        量子電腦能同時計算所有可能的答案，所以能在一瞬間解決任何問題。」請逐句指出其中的正確與錯誤之處。
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c12-solutions}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+每一題的詳解都分成：\textbf{思路}（考什麼、用哪條公式、為什麼）、\textbf{步驟}（完整計算）、\textbf{答案}、
+\textbf{檢查與意義}、\textbf{常見錯誤}。概念題則是\textbf{完整回答}、\textbf{類比}與\textbf{意義}。
+建議先自己做，卡住時只看「思路」，再試一次。
+\end{bridge}
+
+% ---------- 12.1 ----------
+\begin{solbox}{12.1}{傾斜的井底}
+\sollabel{題目}寬 $L$ 的無限位能井加上 $V'(x) = V_0\frac{x}{L}$。(a) 求所有能階的一階修正；(b) 電子、$L = \SI{1.00}{nm}$、$V_0 = \SI{0.100}{eV}$ 時的基態能量；(c) 判斷基態二階修正的正負。
+
+\sollabel{思路}一階修正就是微擾在\textbf{未微擾}波函數中的平均值（式~\eqref{eq:c12-E1}）：$E_n^{(1)} = \frac{V_0}{L}\ev{x}_n$。
+所以問題變成「無限井第 $n$ 個態的 $\ev{x}$ 是多少」。與其硬算積分，不如利用對稱性。
+
+\sollabel{步驟}
+\textbf{(a) 第一步：寫出積分。}
+\[
+  E_n^{(1)} = \int_0^L \frac{2}{L}\sin^2\left(\frac{n\pi x}{L}\right)\cdot V_0\frac{x}{L}\,\dd x = \frac{V_0}{L}\ev{x}_n .
+\]
+\textbf{第二步：用對稱性求 $\ev{x}_n$。}機率密度 $|\psi_n|^2 = \frac{2}{L}\sin^2\left(\frac{n\pi x}{L}\right)$ 對井的中點 $\frac{L}{2}$ 左右對稱：
+把 $x$ 換成 $L - x$，$\sin\left(n\pi - \frac{n\pi x}{L}\right) = \pm\sin\left(\frac{n\pi x}{L}\right)$，平方後相同。
+一個對 $\frac{L}{2}$ 對稱的分布，平均位置就在 $\frac{L}{2}$（就像對稱的蹺蹺板，平衡點在正中央）。所以 $\ev{x}_n = \frac{L}{2}$。
+
+\textbf{第三步：}$E_n^{(1)} = \frac{V_0}{L}\cdot\frac{L}{2} = \frac{V_0}{2}$，對所有 $n$ 都一樣。
+
+\textbf{(b)}$E_1 \approx E_1^{(0)} + \frac{V_0}{2} = 0.376 + 0.050 = \SI{0.426}{eV}$。
+
+\textbf{(c)}基態的二階修正 $E_1^{(2)} = \sum_{m \ne 1}\frac{|H'_{m1}|^2}{E_1^{(0)} - E_m^{(0)}}$：分子 $\ge 0$，分母全為負（基態最低），所以\textbf{為負}（除非所有 $H'_{m1}$ 都是零，而這裡 $H'_{21} \ne 0$）。
+
+\sollabel{答案}(a) $E_n^{(1)} = \frac{V_0}{2}$；(b) 約 \SI{0.426}{eV}；(c) 負。
+
+\sollabel{檢查與意義}微擾在井內從 0 線性增加到 $V_0$，平均值恰好是 $\frac{V_0}{2}$，與粒子「平均待在中央」一致。
+二階修正為負的物理意義：電子會稍微往低位能的左邊偏移（波函數混入 $n = 2$），使能量比「照舊分布」再低一點——這正是量子點在電場中的斯塔克效應。
+
+\sollabel{常見錯誤}(1) 把 $\ev{x}$ 誤當成 0（那是對稱於原點的井才成立）；(2) 忘記一階修正要用\textbf{未微擾}的波函數，而去猜「新的」波函數。
+\end{solbox}
+
+% ---------- 12.2 ----------
+\begin{solbox}{12.2}{中央的台階}
+\sollabel{題目}台階 $V_0$ 在 $\frac{L}{4} < x < \frac{3L}{4}$，求 $n = 1, 2, 3$ 的一階修正並解釋差異。
+
+\sollabel{思路}$E_n^{(1)} = V_0 \times$（粒子在中央一半區域的機率）。這個機率依 $n$ 而不同，因為不同態的機率密度在中央的「份量」不同。
+
+\sollabel{步驟}
+\textbf{第一步：積分。}用 $\sin^2\theta = \frac{1 - \cos 2\theta}{2}$：
+\[
+  \begin{aligned}
+  P_n &= \frac{2}{L}\int_{\frac{L}{4}}^{\frac{3L}{4}}\sin^2\left(\frac{n\pi x}{L}\right)\dd x
+       = \frac{2}{L}\left[\frac{x}{2} - \frac{L}{4n\pi}\sin\left(\frac{2n\pi x}{L}\right)\right]_{\frac{L}{4}}^{\frac{3L}{4}}\\
+      &= \frac{1}{2} - \frac{1}{2n\pi}\left[\sin\frac{3n\pi}{2} - \sin\frac{n\pi}{2}\right].
+  \end{aligned}
+\]
+\textbf{第二步：代入。}
+\begin{itemize}
+  \item $n = 1$：$\sin\frac{3\pi}{2} - \sin\frac{\pi}{2} = -1 - 1 = -2$，$P_1 = \frac12 + \frac{1}{\pi} \approx 0.818$；
+  \item $n = 2$：$\sin 3\pi - \sin\pi = 0$，$P_2 = \frac12$；
+  \item $n = 3$：$\sin\frac{9\pi}{2} - \sin\frac{3\pi}{2} = 1 - (-1) = 2$，$P_3 = \frac12 - \frac{1}{3\pi} \approx 0.394$。
+\end{itemize}
+\textbf{第三步：}$E_n^{(1)} = P_nV_0$。
+
+\sollabel{答案}$E_1^{(1)} \approx 0.818V_0$，$E_2^{(1)} = 0.500V_0$，$E_3^{(1)} \approx 0.394V_0$。
+
+\sollabel{檢查與意義}$n = 1$ 的機率密度在中央最大（一個鼓包），所以受台階影響最多；$n = 2$ 在中央正好有一個節點，兩個鼓包各有一半在台階上；
+$n = 3$ 有三個鼓包，中間那個在台階上，但兩側的兩個大部分在台階外。所有 $P_n$ 都在 0 與 1 之間，而且 $n \to \infty$ 時趨近 $\frac12$（機率分布越來越均勻，趨向古典結果）——這是第 8 章對應原理的另一個例子。
+
+\sollabel{常見錯誤}把上下限寫錯（例如用 0 到 $\frac{L}{2}$）；或直接假設「一半區域 $\Rightarrow$ 機率一半」，忽略了機率密度並不均勻。
+\end{solbox}
+
+% ---------- 12.3 ----------
+\begin{solbox}{12.3}{證明題：奇次方微擾的一階修正}
+\sollabel{題目}(a) 對稱位能中的非簡併束縛態，證明 $\ev{x^k} = 0$（$k$ 為奇數）。(b) 說明諧振子加 $\gamma x^3$ 的一階修正為零，並判斷基態二階修正的正負。
+
+\sollabel{思路}利用「對稱位能 $\Rightarrow$ 非簡併本徵函數有確定的奇偶性」，再用「奇函數在對稱區間的積分為零」。
+
+\sollabel{步驟}
+\textbf{(a) 第一步：$\psi_n(-x)$ 也是解。}時間無關薛丁格方程是 $-\frac{\hbar^2}{2m}\psi''(x) + V(x)\psi(x) = E\psi(x)$。
+把 $x$ 換成 $-x$：定義 $\phi(x) \equiv \psi(-x)$，由連鎖律 $\phi''(x) = \psi''(-x)$，而 $V(-x) = V(x)$，所以 $\phi$ 滿足同一條方程、同一個 $E$。
+
+\textbf{第二步：非簡併 $\Rightarrow$ 只差一個常數。}能量 $E$ 只對應一個獨立的解，所以 $\phi(x) = c\,\psi(x)$，即 $\psi(-x) = c\,\psi(x)$。
+再做一次：$\psi(x) = c\,\psi(-x) = c^2\psi(x)$，所以 $c^2 = 1$，$c = \pm 1$：$\psi$ 不是偶函數就是奇函數。
+
+\textbf{第三步：}不論哪種，$|\psi(x)|^2$ 都是偶函數。$x^k$（$k$ 奇數）是奇函數。偶 $\times$ 奇 = 奇，而奇函數 $f(-x) = -f(x)$ 在 $(-\infty, \infty)$ 上的積分，左右兩半剛好抵消：
+\[
+  \ev{x^k} = \int_{-\infty}^{\infty}x^k|\psi(x)|^2\,\dd x = 0 .
+\]
+
+\textbf{(b)}諧振子位能對稱、能階不簡併，所以 $E_n^{(1)} = \gamma\ev{x^3}_n = 0$。
+二階修正對基態而言，由式~\eqref{eq:c12-E2} 的推論 1，一定 $\le 0$；而 $x^3$ 會連接基態與 $n = 1, 3$（奇函數把偶態變成奇態），矩陣元素不為零，所以\textbf{嚴格為負}。
+
+\sollabel{答案}(a) 證畢；(b) 一階修正為 0，基態二階修正為負。
+
+\sollabel{檢查與意義}物理上：$\gamma x^3$ 讓位能一邊變陡、一邊變平，一邊加、一邊減，平均起來是零（一階）；
+但粒子會往較平緩（位能較低）的一邊偏，使能量降低（二階）。這正是真實分子鍵的情形，也是熱膨脹的原因（\S\ref{sec:c12-pert} 的物理意義框）。
+
+\sollabel{常見錯誤}(1) 忘記「非簡併」這個條件：若有簡併，對稱位能的本徵函數可以不具確定奇偶性；(2) 誤以為一階為零就代表微擾「沒有效果」。
+\end{solbox}
+
+% ---------- 12.4 ----------
+\begin{solbox}{12.4}{二重簡併}
+\sollabel{題目}$W = \begin{pmatrix}1&2\\2&1\end{pmatrix} \times 10^{-5}$ eV，求一階修正與好的態。
+
+\sollabel{思路}簡併微擾的一階修正是矩陣 $W$ 的本徵值，好的態是本徵向量（式~\eqref{eq:c12-W-eig}）。用第 6 章的特徵方程。
+
+\sollabel{步驟}
+\textbf{第一步：特徵方程}（以 $10^{-5}$ eV 為單位）：$\det\begin{pmatrix}1-\epsilon & 2\\ 2 & 1-\epsilon\end{pmatrix} = (1-\epsilon)^2 - 4 = 0$，
+所以 $1 - \epsilon = \pm 2$，$\epsilon = -1$ 或 $3$。（用式~\eqref{eq:c12-degen-E1} 也一樣：$\frac{1+1}{2} \pm \sqrt{0 + 4} = 1 \pm 2$。）
+
+\textbf{第二步：本徵向量。}$\epsilon = 3$：$(1-3)\alpha + 2\beta = 0 \Rightarrow \beta = \alpha$，歸一化得 $\frac{1}{\sqrt2}(1, 1)$。
+$\epsilon = -1$：$2\alpha + 2\beta = 0 \Rightarrow \beta = -\alpha$，得 $\frac{1}{\sqrt2}(1, -1)$。
+
+\textbf{第三步：驗算。}$W\begin{pmatrix}1\\1\end{pmatrix} = \begin{pmatrix}3\\3\end{pmatrix} = 3\begin{pmatrix}1\\1\end{pmatrix}$，正確。
+
+\sollabel{答案}$E^{(1)} = +3\times 10^{-5}$ eV，好的態 $\frac{1}{\sqrt2}(\ket{a} + \ket{b})$；
+$E^{(1)} = -1\times 10^{-5}$ eV，好的態 $\frac{1}{\sqrt2}(\ket{a} - \ket{b})$。
+
+\sollabel{檢查與意義}兩個本徵值之和 $3 + (-1) = 2$ 等於矩陣對角元素之和（跡）$1 + 1$，這是一般規律，可以用來檢查。
+簡併被解除，分裂量 $4 \times 10^{-5}$ eV $= 2|W_{ab}|$。原本的 $\ket{a}$、$\ket{b}$ 本身都不是好的態。
+
+\sollabel{常見錯誤}直接把對角元素 $W_{aa} = W_{bb} = 1$ 當成答案（那是非簡併公式的誤用），得到「兩個能階都上移 $10^{-5}$ eV、仍然簡併」的錯誤結論。
+\end{solbox}
+
+% ---------- 12.5 ----------
+\begin{solbox}{12.5}{斯塔克效應的矩陣元素}
+\sollabel{題目}(a) 證明 $\matel{2s}{z}{2p_0} = -3a_0$；(b) $\mathcal{E} = \SI{5.0e5}{V.m^{-1}}$ 時，$n=2$ 最高與最低能階之差。
+
+\sollabel{思路}三維積分在球座標中拆成「角度部分 $\times$ 徑向部分」。角度部分用題目給的 $\int\cos^2\theta\,\dd\Omega$，徑向部分代換 $u = \frac{r}{a_0}$ 後用 $\int u^n\ee^{-u}\dd u = n!$。
+
+\sollabel{步驟}
+\textbf{(a) 第一步：拆開。}體積元素 $\dd^3r = r^2\,\dd r\,\dd\Omega$（$\dd\Omega$ 是立體角元素，第 9 章），$z = r\cos\theta$：
+\[
+  \matel{2s}{z}{2p_0} = \underbrace{\int\frac{1}{\sqrt{4\pi}}\sqrt{\frac{3}{4\pi}}\cos^2\theta\,\dd\Omega}_{\text{角度}}
+  \times \underbrace{\int_0^\infty R_{20}(r)\,R_{21}(r)\,r^3\,\dd r}_{\text{徑向}} .
+\]
+（$r^3$ 來自 $z$ 的一個 $r$ 與體積元素的 $r^2$。）
+
+\textbf{第二步：角度部分}$= \frac{\sqrt3}{4\pi}\cdot\frac{4\pi}{3} = \frac{1}{\sqrt3}$。
+
+\textbf{第三步：徑向部分。}$R_{20}R_{21} = \frac{1}{\sqrt2}\cdot\frac{1}{\sqrt{24}}a_0^{-3}\left(1 - \frac{r}{2a_0}\right)\frac{r}{a_0}\ee^{-\frac{r}{a_0}}$，
+而 $\frac{1}{\sqrt2}\cdot\frac{1}{\sqrt{24}} = \frac{1}{\sqrt{48}} = \frac{1}{4\sqrt3}$。令 $u = \frac{r}{a_0}$（$r = a_0u$，$\dd r = a_0\,\dd u$）：
+\[
+  \begin{aligned}
+  \int_0^\infty \frac{1}{4\sqrt3}a_0^{-3}\left(1 - \frac{u}{2}\right)u\,(a_0u)^3\ee^{-u}\,a_0\,\dd u
+  &= \frac{a_0}{4\sqrt3}\int_0^\infty\left(u^4 - \frac{u^5}{2}\right)\ee^{-u}\dd u\\
+  &= \frac{a_0}{4\sqrt3}\left(4! - \frac{5!}{2}\right) = \frac{a_0}{4\sqrt3}(24 - 60) = -\frac{9a_0}{\sqrt3}.
+  \end{aligned}
+\]
+\textbf{第四步：相乘。}$\frac{1}{\sqrt3}\times\left(-\frac{9a_0}{\sqrt3}\right) = -\frac{9a_0}{3} = -3a_0$。證畢。
+
+\textbf{(b)}最高與最低能階相差 $2 \times 3e\mathcal{E}a_0 = 6 \times (\SI{5.0e5}{V.m^{-1}})(\SI{5.29e-11}{m})\,e = \SI{1.59e-4}{eV}$。
+頻率 $\nu = \frac{\Delta E}{h} = \frac{\num{1.59e-4} \times \SI{1.602e-19}{J}}{\SI{6.626e-34}{J.s}} \approx \SI{3.8e10}{Hz} = \SI{38}{GHz}$。
+
+\sollabel{答案}(a) $-3a_0$；(b) 約 $\SI{1.6e-4}{eV}$，約 38 GHz（微波）。
+
+\sollabel{檢查與意義}$|{-3a_0}|$ 與 $n = 2$ 軌域的大小（約 $4a_0$--$5a_0$）同數量級，合理。負號只影響哪個組合在上、哪個在下，不影響分裂量。
+38 GHz 落在微波範圍，這類分裂可以用微波光譜精確量測。
+
+\sollabel{常見錯誤}(1) 漏掉 $z$ 的那個 $r$，只用 $r^2$；(2) 忘記 $\dd r = a_0\,\dd u$ 的 $a_0$，導致單位不對（答案應該有長度單位）。
+\end{solbox}
+
+% ---------- 12.6 ----------
+\begin{solbox}{12.6}{塞曼效應}
+\sollabel{題目}\SI{500.0}{nm} 譜線（$l = 1 \to 0$），$B = \SI{2.0}{T}$。幾條？能量差、頻率差、波長差？
+
+\sollabel{思路}上能階 $l = 1$ 分裂成 $m = +1, 0, -1$ 三條，間隔 $\mu_BB$；下能階 $l = 0$ 不分裂。所以譜線分成三條，間隔同為 $\mu_BB$。
+
+\sollabel{步驟}
+能量差：$\Delta E = \mu_BB = \SI{5.788e-5}{eV.T^{-1}} \times \SI{2.0}{T} = \SI{1.16e-4}{eV}$。
+
+頻率差：$\Delta\nu = \frac{\Delta E}{h} = \frac{\num{1.16e-4} \times \SI{1.602e-19}{J}}{\SI{6.626e-34}{J.s}} \approx \SI{2.8e10}{Hz} = \SI{28}{GHz}$。
+
+波長差：$|\Delta\lambda| = \frac{\lambda^2}{hc}\Delta E = \frac{(\SI{500.0}{nm})^2}{\SI{1240}{eV.nm}} \times \SI{1.16e-4}{eV} \approx \SI{0.023}{nm}$。
+
+\sollabel{答案}三條；$\Delta E \approx \SI{1.16e-4}{eV}$，$\Delta\nu \approx \SI{28}{GHz}$，$\Delta\lambda \approx \SI{0.023}{nm}$。
+
+\sollabel{檢查與意義}與 \S\ref{sec:c12-degen} 例題（1 T、656 nm）比較：磁場加倍，能量差加倍；波長較短，$\lambda^2$ 較小，所以 $\Delta\lambda$ 只比 0.020 nm 略大。
+$\frac{\Delta\lambda}{\lambda} \approx \num{5e-5}$，需要高解析度光譜儀才能分辨。
+
+\sollabel{常見錯誤}(1) 以為下能階也分裂而得出九條線（$l = 0$ 只有 $m = 0$；且選擇定則 $\Delta m = 0, \pm 1$ 也限制了組合）；
+(2) 由 $\Delta E$ 求 $\Delta\lambda$ 時用 $\frac{hc}{\Delta E}$——那是「能量為 $\Delta E$ 的光子的波長」，不是波長的\textbf{差}。
+\end{solbox}
+
+% ---------- 12.7 ----------
+\begin{solbox}{12.7}{證明題：氫原子的高斯試探函數}
+\sollabel{題目}以 $\psi = \ee^{-\alpha r^2}$ 求 $\braket{\psi}{\psi}$、$\ev{T}$、$\ev{V}$，並求最小能量 $-\frac{8}{3\pi}\times\SI{13.6}{eV}$。
+
+\sollabel{思路}所有積分都是球對稱的，用 $\int f(r)\,\dd^3r = \int_0^\infty 4\pi r^2 f(r)\,\dd r$，再套用 \S\ref{sec:c12-var} 列出的三個高斯型積分。最後用 $a_0$ 的定義化簡常數。
+
+\sollabel{步驟}
+\textbf{第一步：歸一化積分。}
+\[
+  \braket{\psi}{\psi} = 4\pi\int_0^\infty r^2\ee^{-2\alpha r^2}\dd r = 4\pi\cdot\frac{1}{8\alpha}\sqrt{\frac{\pi}{2\alpha}} = \left(\frac{\pi}{2\alpha}\right)^{\frac32}.
+\]
+\textbf{第二步：動能。}$\dv{\psi}{r} = -2\alpha r\,\ee^{-\alpha r^2}$，$|\nabla\psi|^2 = 4\alpha^2r^2\ee^{-2\alpha r^2}$：
+\[
+  \int|\nabla\psi|^2\,\dd^3r = 4\pi\cdot 4\alpha^2\int_0^\infty r^4\ee^{-2\alpha r^2}\dd r = 16\pi\alpha^2\cdot\frac{3}{32\alpha^2}\sqrt{\frac{\pi}{2\alpha}} = \frac{3\pi}{2}\sqrt{\frac{\pi}{2\alpha}} .
+\]
+除以 $\braket{\psi}{\psi} = \frac{\pi}{2\alpha}\sqrt{\frac{\pi}{2\alpha}}$ 得 $3\alpha$，所以 $\ev{T} = \frac{\hbar^2}{2m_e}\cdot 3\alpha = \frac{3\hbar^2\alpha}{2m_e}$。
+
+\textbf{第三步：位能。}
+\[
+  \int\frac{1}{r}|\psi|^2\,\dd^3r = 4\pi\int_0^\infty r\,\ee^{-2\alpha r^2}\dd r = \frac{4\pi}{4\alpha} = \frac{\pi}{\alpha},\qquad
+  \ev{\frac1r} = \frac{\frac{\pi}{\alpha}}{\left(\frac{\pi}{2\alpha}\right)^{\frac32}} = \frac{\pi}{\alpha}\cdot\frac{2\alpha}{\pi}\sqrt{\frac{2\alpha}{\pi}} = 2\sqrt{\frac{2\alpha}{\pi}} .
+\]
+所以 $\ev{V} = -\frac{e^2}{4\pi\varepsilon_0}\cdot 2\sqrt{\frac{2\alpha}{\pi}}$，與式~\eqref{eq:c12-var-H-E} 相同。
+
+\textbf{第四步：最小化。}
+$\dv{E}{\alpha} = \frac{3\hbar^2}{2m_e} - \frac{e^2}{4\pi\varepsilon_0}\sqrt{\frac{2}{\pi}}\cdot\frac{1}{\sqrt\alpha} = 0$，
+得 $\sqrt{\alpha} = \frac{2}{3}\sqrt{\frac{2}{\pi}}\cdot\frac{m_ee^2}{4\pi\varepsilon_0\hbar^2} = \frac{2}{3a_0}\sqrt{\frac{2}{\pi}}$，即 $\alpha^* = \frac{8}{9\pi a_0^2}$。
+
+\textbf{第五步：代回。}利用 $\frac{\hbar^2}{m_ea_0^2} = \frac{e^2}{4\pi\varepsilon_0a_0} = \SI{27.2}{eV} = 2 \times \SI{13.6}{eV}$（由 $a_0 = \frac{4\pi\varepsilon_0\hbar^2}{m_ee^2}$ 直接得到）：
+\[
+  \ev{T} = \frac{3}{2}\cdot\frac{8}{9\pi}\cdot\SI{27.2}{eV} = \frac{4}{3\pi}\cdot\SI{27.2}{eV},\qquad
+  \ev{V} = -2\sqrt{\frac{16}{9\pi^2}}\cdot\SI{27.2}{eV} = -\frac{8}{3\pi}\cdot\SI{27.2}{eV} .
+\]
+$E_{\min} = \left(\frac{4}{3\pi} - \frac{8}{3\pi}\right)\SI{27.2}{eV} = -\frac{4}{3\pi}\cdot\SI{27.2}{eV} = -\frac{8}{3\pi}\cdot\SI{13.6}{eV} \approx \SI{-11.5}{eV}$。證畢。
+\end{solbox}
+\begin{solbox}{12.7}{證明題：氫原子的高斯試探函數（續）}
+\sollabel{答案}$\alpha^* = \frac{8}{9\pi a_0^2}$，$E_{\min} = -\frac{8}{3\pi}\times\SI{13.6}{eV} \approx \SI{-11.5}{eV}$。
+
+\sollabel{檢查與意義}(1) 高於精確值 $-13.6$ eV，符合變分原理；(2) 在最佳點 $\ev{V} = -2\ev{T}$，這正是庫侖位能的\kw{均功定理}{virial theorem}（精確解也滿足），是檢查計算的好方法；
+(3) 最佳高斯的寬度 $\frac{1}{\sqrt{\alpha^*}} \approx 1.9a_0$，與真實的原子大小同數量級。
+
+\sollabel{常見錯誤}(1) 歸一化積分漏掉 $4\pi r^2$；(2) 把 $\ev{\frac{1}{r}}$ 寫成 $\frac{1}{\ev{r}}$（兩者不相等）；(3) 最小化時對 $\alpha$ 微分 $\sqrt\alpha$ 出錯：$\dv{\sqrt\alpha}{\alpha} = \frac{1}{2\sqrt\alpha}$。
+\end{solbox}
+
+% ---------- 12.8 ----------
+\begin{solbox}{12.8}{諧振子的指數試探函數}
+\sollabel{題目}以 $\psi = \ee^{-b|x|}$ 估計諧振子基態能量，並解釋為何比高斯差。
+
+\sollabel{思路}用 $\ev{T} = \frac{\hbar^2}{2m}\frac{\int|\psi'|^2\dd x}{\int|\psi|^2\dd x}$（避開 $|x|$ 在原點的尖角造成的二階導數麻煩），$\ev{V} = \frac12m\omega^2\ev{x^2}$，再對 $b$ 最小化。
+
+\sollabel{步驟}
+\textbf{第一步：歸一化。}函數左右對稱，算右半再乘 2：$\int|\psi|^2\dd x = 2\int_0^\infty\ee^{-2bx}\dd x = 2\cdot\frac{1}{2b} = \frac{1}{b}$。
+
+\textbf{第二步：動能。}$x > 0$ 時 $\psi' = -b\,\ee^{-bx}$，$|\psi'|^2 = b^2\ee^{-2bx}$（左半相同）。$\int|\psi'|^2\dd x = b^2\cdot\frac{1}{b} = b$。
+所以 $\ev{T} = \frac{\hbar^2}{2m}\cdot\frac{b}{\frac1b} = \frac{\hbar^2b^2}{2m}$。
+
+\textbf{第三步：位能。}$\int x^2\ee^{-2b|x|}\dd x = 2\int_0^\infty x^2\ee^{-2bx}\dd x = 2\cdot\frac{2!}{(2b)^3} = \frac{1}{2b^3}$
+（用 $\int_0^\infty x^n\ee^{-cx}\dd x = \frac{n!}{c^{n+1}}$）。$\ev{x^2} = \frac{\frac{1}{2b^3}}{\frac1b} = \frac{1}{2b^2}$，$\ev{V} = \frac{m\omega^2}{4b^2}$。
+
+\textbf{第四步：最小化。}$E(b) = \frac{\hbar^2}{2m}b^2 + \frac{m\omega^2}{4}\cdot\frac{1}{b^2}$。形如 $Pb^2 + \frac{Q}{b^2}$，
+$\dv{E}{b} = 2Pb - \frac{2Q}{b^3} = 0 \Rightarrow b^2 = \sqrt{\frac{Q}{P}}$，代回得 $E_{\min} = 2\sqrt{PQ}$：
+\[
+  E_{\min} = 2\sqrt{\frac{\hbar^2}{2m}\cdot\frac{m\omega^2}{4}} = 2\cdot\frac{\hbar\omega}{2\sqrt2} = \frac{\hbar\omega}{\sqrt2} \approx 0.707\,\hbar\omega .
+\]
+
+\sollabel{答案}$E_{\min} = \frac{\hbar\omega}{\sqrt2} \approx 0.707\hbar\omega$，比精確值 $0.5\hbar\omega$ 高約 41\%。
+
+\sollabel{檢查與意義}結果高於 $\frac12\hbar\omega$，符合變分原理。這個試探函數差在兩處：
+(1) 在 $x = 0$ 有尖角，斜率突然從 $+b$ 跳到 $-b$，使動能偏高；(2) 在遠處以 $\ee^{-b|x|}$ 衰減，比真實的 $\ee^{-\frac{m\omega x^2}{2\hbar}}$ 慢太多，粒子太常跑到高位能區。
+這和 \S\ref{sec:c12-var} 用高斯猜氫原子正好相反：\textbf{試探函數的形狀越接近真實，結果越好}。
+
+\sollabel{常見錯誤}直接對 $\ee^{-b|x|}$ 求二階導數而忽略原點的尖角（尖角處二階導數有一個「δ 函數」的貢獻），會得到錯誤甚至負的動能。用 $|\psi'|^2$ 的形式可以避開這個陷阱。
+\end{solbox}
+
+% ---------- 12.9 ----------
+\begin{solbox}{12.9}{鋰離子 Li$^+$}
+\sollabel{題目}$Z = 3$ 的類氦離子，求最佳 $Z'$ 與能量，並與零階、一階、實驗值 \SI{-198.1}{eV} 比較。
+
+\sollabel{思路}式~\eqref{eq:c12-He-EZ} 與\ \eqref{eq:c12-He-Zstar} 對任何 $Z$ 都成立，只要把 $Z = 3$ 代入。
+
+\sollabel{步驟}
+零階（忽略排斥）：$-2Z^2R = -18 \times 13.6 = \SI{-244.9}{eV}$。
+
+一階微擾（$Z' = Z$）：$\left(-2Z^2 + \frac54 Z\right)R = (-18 + 3.75) \times 13.6 = \SI{-193.9}{eV}$。
+
+變分：$Z'^* = Z - \frac{5}{16} = 2.6875$，$E = -2(2.6875)^2 \times 13.6 = -2 \times 7.223 \times 13.6 = \SI{-196.5}{eV}$。
+
+\sollabel{答案}$Z'^* = 2.69$，$E \approx \SI{-196.5}{eV}$（實驗 \SI{-198.1}{eV}，誤差約 0.8\%）。
+
+\sollabel{檢查與意義}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & 零階 & 一階微擾 & 變分 \\
+\midrule
+He（$Z = 2$）相對誤差 & 38\% & 5.3\% & 1.9\% \\
+Li$^+$（$Z = 3$）相對誤差 & 24\% & 2.1\% & 0.8\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+$Z$ 越大，所有近似都越準。原因：核吸引能 $\propto Z^2$，電子排斥能只 $\propto Z$，排斥相對越來越「小」，越像真正的微擾。屏蔽量 $\frac{5}{16}$ 與 $Z$ 無關。
+
+\sollabel{常見錯誤}把試探函數中的 $Z'$ 與哈密頓中的 $Z$ 混為一談——$-4ZZ'$ 這一項的 $Z$ 必須用真正的 3。
+\end{solbox}
+
+% ---------- 12.10 ----------
+\begin{solbox}{12.10}{紅寶石雷射}
+\sollabel{題目}\SI{694.3}{nm}：(a) 光子能量；(b) 300 K 時 $\frac{N_2}{N_1}$；(c) \SI{1.0}{J} 脈衝的光子數。
+
+\sollabel{思路}(a) $E = \frac{hc}{\lambda}$；(b) 波茲曼分布\ \eqref{eq:c12-boltzmann}；(c) 總能量除以單一光子能量。
+
+\sollabel{步驟}
+(a) $E = \frac{\SI{1240}{eV.nm}}{\SI{694.3}{nm}} = \SI{1.786}{eV}$。
+
+(b) $k_BT = \SI{8.617e-5}{eV.K^{-1}} \times \SI{300}{K} = \SI{0.02585}{eV}$，$\frac{E}{k_BT} = \frac{1.786}{0.02585} = 69.1$，
+$\frac{N_2}{N_1} = \ee^{-69.1} \approx \num{1.0e-30}$。
+
+(c) 單一光子 $1.786 \times \SI{1.602e-19}{J} = \SI{2.86e-19}{J}$；光子數 $= \frac{\SI{1.0}{J}}{\SI{2.86e-19}{J}} \approx \num{3.5e18}$。
+
+\sollabel{答案}(a) \SI{1.79}{eV}；(b) 約 $10^{-30}$；(c) 約 $\num{3.5e18}$ 個。
+
+\sollabel{檢查與意義}(b) 說明在熱平衡中上能階幾乎完全是空的——要讓它超過基態（三能階雷射需要超過一半的原子被搬上去），
+必須用強光猛烈激發，這就是紅寶石雷射要用閃光燈、而且效率低的原因。(c) 一焦耳就有數百京個光子，全部相位一致。
+
+\sollabel{常見錯誤}把 $k_BT$ 用 J 而 $E$ 用 eV，單位不一致導致指數差了 $10^{19}$ 倍。
+\end{solbox}
+
+% ---------- 12.11 ----------
+\begin{solbox}{12.11}{證明題：不可通訊}
+\sollabel{題目}證明愛麗絲得到「上」的機率恆為 $\frac12$，與鮑伯的選擇無關，並說明其意義。
+
+\sollabel{思路}愛麗絲看到的機率，是把鮑伯所有可能結果的聯合機率加起來（\kw{邊際機率}{marginal probability}）。用 \S\ref{sec:c12-bell} 算過的四個聯合機率。
+
+\sollabel{步驟}
+\textbf{第一步：鮑伯沿 $\theta$ 測量時。}由 \S\ref{sec:c12-bell}：$P(\uparrow, +n) = \frac12\sin^2\frac\theta2$、$P(\uparrow, -n) = \frac12\cos^2\frac\theta2$。所以
+\[
+  P_A(\uparrow) = P(\uparrow, +n) + P(\uparrow, -n) = \frac12\left(\sin^2\frac\theta2 + \cos^2\frac\theta2\right) = \frac12 ,
+\]
+與 $\theta$ 無關。
+
+\textbf{第二步：鮑伯不測量時。}直接由單重態：愛麗絲得到上，對應 $\ket{\uparrow\downarrow}$ 這一項，機率 $\left|\frac{1}{\sqrt2}\right|^2 = \frac12$。
+
+\textbf{第三步：結論。}愛麗絲手上的統計完全不受鮑伯做了什麼影響。
+
+\sollabel{答案}$P_A(\uparrow) = \frac12$，恆成立。
+
+\sollabel{檢查與意義}若鮑伯想用「選 $0^\circ$ 代表 0、選 $90^\circ$ 代表 1」傳訊給愛麗絲，愛麗絲看到的永遠是一串 50/50 的隨機結果，讀不出任何訊息。
+關聯只有在兩人把紀錄放在一起（以普通、不超過光速的方式傳遞）時才顯現。這就是不可通訊定理：量子糾纏與相對論的「沒有超光速訊號」和平共存。
+
+\sollabel{常見錯誤}只看 $P(\uparrow, +n)$ 隨 $\theta$ 改變，就以為愛麗絲能「感覺到」鮑伯的選擇——忘了愛麗絲看不到鮑伯的結果，只能看到加總後的邊際機率。
+\end{solbox}
+
+% ---------- 12.12 ----------
+\begin{solbox}{12.12}{CHSH 的其他角度}
+\sollabel{題目}(a) $0^\circ$、$90^\circ$、$30^\circ$、$-30^\circ$ 時的 $S$；(b) 四個方向相同時的 $S$。
+
+\sollabel{思路}用 $E(\theta) = -\cos\theta$（式~\eqref{eq:c12-EQM}）與 $S$ 的定義\ \eqref{eq:c12-S}，先算出四組夾角。
+
+\sollabel{步驟}
+\textbf{(a)}夾角：$(\vec a, \vec b) = 30^\circ$，$(\vec a, \vec b') = 30^\circ$，$(\vec a', \vec b) = 60^\circ$，$(\vec a', \vec b') = 120^\circ$。
+\[
+  S = -\cos 30^\circ - \cos 30^\circ - \cos 60^\circ + \cos 120^\circ = -0.866 - 0.866 - 0.5 - 0.5 = -2.73 .
+\]
+$|S| = 2.73 > 2$，違反貝爾不等式（但沒有達到最大值 2.83）。
+
+\textbf{(b)}所有夾角為 0，$E = -1$：$S = -1 - 1 - 1 - (-1) = -2$，$|S| = 2$，\textbf{沒有}違反。
+
+\sollabel{答案}(a) $|S| \approx 2.73$，違反；(b) $|S| = 2$，不違反。
+
+\sollabel{檢查與意義}(b) 說明：只在同一個方向上測量，完美反關聯可以被「手套」模型（答案卷每個方向都相反）完全解釋。
+貝爾不等式的威力來自\textbf{使用互不相容的方向}（不可對易的可觀測量）——這正是 EPR 論證中 $\op{S}_x$ 與 $\op{S}_z$ 的角色。
+
+\sollabel{常見錯誤}$S$ 的最後一項前面是減號，代入 $E(120^\circ) = -\cos 120^\circ = +0.5$ 後再減，得到 $-0.5$；符號很容易弄錯。
+\end{solbox}
+
+% ---------- 12.13 ----------
+\begin{solbox}{12.13}{BB84：固定基底的竊聽者}
+\sollabel{題目}伊芙總是用 $+$ 基底攔截並重送。求篩選後錯誤率與伊芙猜對的比例。
+
+\sollabel{思路}只看篩選後的位元（愛麗絲與鮑伯基底相同）。分成愛麗絲用 $+$、用 $\times$ 兩種情形，各佔一半。
+
+\sollabel{步驟}
+\textbf{情形一：愛麗絲用 $+$（機率 $\frac12$）。}伊芙基底正確，得到正確位元並重送正確的光子；鮑伯（也用 $+$）得到正確結果。錯誤率 0，伊芙知道位元。
+
+\textbf{情形二：愛麗絲用 $\times$（機率 $\frac12$）。}伊芙用錯基底，得到隨機結果（猜對機率 $\frac12$），重送的是 $+$ 基底的光子；
+鮑伯用 $\times$ 測量這個光子，結果隨機，錯誤機率 $\frac12$。
+
+\textbf{合計：}錯誤率 $= \frac12 \times 0 + \frac12 \times \frac12 = \frac14$；伊芙猜對 $= \frac12 \times 1 + \frac12 \times \frac12 = \frac34$。
+
+\sollabel{答案}錯誤率 25\%；伊芙猜對 75\% 的金鑰位元。
+
+\sollabel{檢查與意義}與隨機選基底的攔截—重送攻擊結果相同。要點是：伊芙得到的資訊越多（75\%），造成的錯誤就越明顯（25\%）——
+「取得資訊」與「造成擾動」在量子力學中綁在一起。愛麗絲和鮑伯只要公開比對幾百個位元，就能以極高的信心發現她。
+
+\sollabel{常見錯誤}把「伊芙猜錯基底」和「鮑伯量錯」的機率當成相加（$\frac12 + \frac12$）而不是相乘；或忘記只考慮篩選後的位元。
+\end{solbox}
+
+% ---------- 12.14 ----------
+\begin{solbox}{12.14}{WKB：場發射}
+\sollabel{題目}(a) 證明三角形障壁的 $T \approx \exp\left(-\frac{4\sqrt{2m_e}\phi^{\frac32}}{3\hbar e\mathcal{E}}\right)$；(b) 求 $\mathcal{E} = 5$ 與 \SI{3}{V.nm^{-1}} 的 $T$。
+
+\sollabel{思路}直接套 WKB 穿隧公式\ \eqref{eq:c12-wkb-T}，積分 $\int\sqrt{\phi - e\mathcal{E}x}\,\dd x$ 用代換。數值計算時用一個方便的組合常數。
+
+\sollabel{步驟}
+\textbf{(a) 第一步：轉折點。}$x_1 = 0$；$x_2$ 滿足 $\phi - e\mathcal{E}x_2 = 0$，即 $x_2 = \frac{\phi}{e\mathcal{E}}$。
+
+\textbf{第二步：積分。}令 $u = \phi - e\mathcal{E}x$，$\dd u = -e\mathcal{E}\,\dd x$；$x$ 從 0 到 $x_2$ 時 $u$ 從 $\phi$ 到 0：
+\[
+  \int_0^{x_2}\sqrt{\phi - e\mathcal{E}x}\,\dd x = \frac{1}{e\mathcal{E}}\int_0^{\phi}\sqrt{u}\,\dd u = \frac{1}{e\mathcal{E}}\cdot\frac{2}{3}\phi^{\frac32}.
+\]
+\textbf{第三步：}$T \approx \exp\left(-\frac{2\sqrt{2m_e}}{\hbar}\cdot\frac{2\phi^{\frac32}}{3e\mathcal{E}}\right) = \exp\left(-\frac{4\sqrt{2m_e}\,\phi^{\frac32}}{3\hbar e\mathcal{E}}\right)$。證畢。
+
+\textbf{(b) 方便的常數。}$\frac{\sqrt{2m_e \times \SI{1}{eV}}}{\hbar} = \frac{\sqrt{2 \times \num{9.109e-31} \times \num{1.602e-19}}}{\num{1.055e-34}}\ \si{m^{-1}} = \SI{5.12}{nm^{-1}}$。
+把 $\phi$ 以 eV、$e\mathcal{E}$ 以 \si{eV.nm^{-1}} 表示，指數 $= \frac{4}{3}\times 5.12 \times \frac{\phi^{\frac32}}{e\mathcal{E}}$。
+$\phi^{\frac32} = 4.5^{1.5} = 9.55$。
+\begin{itemize}
+  \item $\mathcal{E} = \SI{5}{V.nm^{-1}}$（$e\mathcal{E} = \SI{5}{eV.nm^{-1}}$）：指數 $= \frac43 \times 5.12 \times \frac{9.55}{5} = 13.0$，$T \approx \ee^{-13.0} \approx \num{2.2e-6}$；
+  \item $\mathcal{E} = \SI{3}{V.nm^{-1}}$：指數 $= 21.7$，$T \approx \num{3.6e-10}$。
+\end{itemize}
+
+\sollabel{答案}(b) 約 $\num{2e-6}$ 與 $\num{4e-10}$。
+
+\sollabel{檢查與意義}電場只減少 40\%，穿隧機率卻降低約 6000 倍——又是指數的威力。這就是\kw{福勒—諾德海姆穿隧}{Fowler--Nordheim tunneling}（1928），
+場發射電子槍與快閃記憶體寫入都靠它。所需電場（每奈米數伏特）極強，所以場發射都用極尖的針尖來集中電場。
+
+\sollabel{常見錯誤}(1) 積分上限用成障壁的某個固定寬度，而不是隨電場改變的 $\frac{\phi}{e\mathcal{E}}$；(2) 忘記 WKB 公式指數前的 2。
+\end{solbox}
+
+% ---------- 12.15 ----------
+\begin{solbox}{12.15}{概念題：評論兩個說法}
+\sollabel{題目}「貝爾實驗證明了訊息可以超光速傳遞；而且因為量子位元可以同時是 0 和 1，量子電腦能同時計算所有可能的答案，所以能在一瞬間解決任何問題。」
+
+\sollabel{思路}分別對照 \S\ref{sec:c12-bell} 的「證明了什麼、沒證明什麼」與 \S\ref{sec:c12-qinfo} 的「量子加速的來源」。
+
+\sollabel{完整回答}
+\begin{enumerate}
+  \item \textbf{「貝爾實驗證明了訊息可以超光速傳遞」——錯。}貝爾實驗證明的是：兩地測量結果之間的關聯，無法用「局域隱變數」解釋。
+        但不可通訊定理（習題 12.11）保證任一方看到的統計都與對方的選擇無關，所以不能用來傳送訊息。
+        比較正確的說法是：「自然界不滿足局域實在論」。
+  \item \textbf{「量子位元可以同時是 0 和 1」——需要修正。}量子位元可以處在 0 與 1 的疊加，但這不是「既是 0 又是 1 的兩個答案都拿得到」：
+        測量只得到一個結果，而且疊加中的相對相位（布洛赫球的經度）同樣是物理的一部分。
+  \item \textbf{「量子電腦能同時計算所有答案」——誤導。}可以對所有輸入的疊加做運算，但最後測量只隨機得到一個結果。
+        量子加速必須靠巧妙的\textbf{干涉}讓錯誤答案的振幅抵消。
+  \item \textbf{「在一瞬間解決任何問題」——錯。}只有少數具有特殊結構的問題（如大數分解、量子系統模擬）有已知的大幅加速；
+        格羅弗搜尋只有平方根加速；許多問題沒有已知的量子加速。而且實際機器受退相干與錯誤率限制，需要量子糾錯。
+\end{enumerate}
+
+\sollabel{類比}量子電腦不是「同時走遍迷宮所有路徑再告訴你出口」的魔法，而更像一位精通音響的工程師：
+他把許多聲波安排得在錯誤的位置互相抵消、在正確的位置互相加強，讓你站在對的地方才聽得到聲音——但這種安排只對某些特殊的「房間」（問題）做得到。
+
+\sollabel{意義}科普報導常把量子力學的怪異之處誇大成「超能力」。真正的量子優勢來自本冊一路學到的具體規則：振幅相加（干涉）、測量塌縮、糾纏的關聯。
+理解這些規則，就能自己判斷一則新聞是突破還是誇大。
+\end{solbox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{全書回顧與下一步}
+\label{sec:c12-outlook}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+這是第一冊的最後一節。我們從 1900 年普朗克的「絕望之舉」出發，一路走到 2022 年的諾貝爾獎與今天的量子電腦。
+本節要回答兩個問題：\textbf{這十二章串起來，講了一個什麼樣的故事？接下來還有哪些重要的量子物理，是第二冊、第三冊要學的？}
+\end{bridge}
+
+\subsection{第一冊的故事線}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  ch/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=2.75cm, align=center, font=\small, minimum height=1.55cm},
+  math/.style={draw=qmpurple, fill=qmpurple!6, rounded corners, text width=2.75cm, align=center, font=\small, minimum height=1.55cm},
+  last/.style={draw=qmred, fill=qmred!6, rounded corners, text width=2.75cm, align=center, font=\small, minimum height=1.55cm},
+  ->, >=Stealth, thick]
+  % 第一列：問題
+  \node[ch]   (c1) at (0,0)     {第 1 章\\古典物理的危機\\\textbf{世界是一份一份的}};
+  \node[math] (c2) at (3.8,0)   {第 2 章\\複數與機率\\\textbf{振幅的語言}};
+  \node[ch]   (c3) at (7.6,0)   {第 3 章\\波函數\\\textbf{$|\Psi|^2$ 是機率}};
+  \node[ch]   (c4) at (11.4,0)  {第 4 章\\薛丁格方程\\\textbf{振幅如何演化}};
+  % 第二列：工具與例子
+  \node[ch]   (c5) at (11.4,-2.6) {第 5 章\\一維問題\\\textbf{量子化、穿隧}};
+  \node[math] (c6) at (7.6,-2.6)  {第 6 章\\線性代數\\\textbf{態是向量}};
+  \node[ch]   (c7) at (3.8,-2.6)  {第 7 章\\形式體系\\\textbf{公設與測量}};
+  \node[ch]   (c8) at (0,-2.6)    {第 8 章\\諧振子\\\textbf{無所不在的拋物線}};
+  % 第三列：真實原子與展望
+  \node[ch]   (c9) at (0,-5.2)    {第 9 章\\角動量\\\textbf{三維與轉動}};
+  \node[ch]   (c10) at (3.8,-5.2) {第 10 章\\氫原子\\\textbf{化學的起點}};
+  \node[ch]   (c11) at (7.6,-5.2) {第 11 章\\自旋與全同粒子\\\textbf{週期表}};
+  \node[last] (c12) at (11.4,-5.2) {第 12 章\\近似與展望\\\textbf{真實世界、糾纏}};
+  \draw (c1) -- (c2); \draw (c2) -- (c3); \draw (c3) -- (c4);
+  \draw (c4) -- (c5); \draw (c5) -- (c6); \draw (c6) -- (c7); \draw (c7) -- (c8);
+  \draw (c8) -- (c9); \draw (c9) -- (c10); \draw (c10) -- (c11); \draw (c11) -- (c12);
+  \node[font=\small, text=qmgray, anchor=east] at (-1.65,0) {問題};
+  \node[font=\small, text=qmgray, anchor=east] at (-1.65,-2.6) {工具};
+  \node[font=\small, text=qmgray, anchor=east] at (-1.65,-5.2) {應用};
+\end{tikzpicture}
+\caption{第一冊的十二章。藍框是物理，紫框是「臨時需要的數學」，紅框是本章。
+第一列提出問題並建立語言，第二列發展工具並在簡單系統上練習，第三列把工具用在真實的原子上，最後走向前沿。}
+\label{fig:c12-book-map}
+\end{figure}
+
+用幾句話回顧這趟旅程：
+\begin{enumerate}
+  \item \textbf{第 1 章：}黑體輻射、光電效應、康普頓散射、原子光譜與電子繞射，一道道裂縫告訴我們：\textbf{能量與動量是一份一份的，光和電子都既像波又像粒子}。
+        雙縫實驗把這一切濃縮成一條規則：\textbf{機率 = 振幅相加後的平方}。
+  \item \textbf{第 2 章：}為了讓振幅能夠互相抵消，我們學了複數與歐拉公式；為了談「機率」，學了期望值與標準差。
+  \item \textbf{第 3 章：}把兩者結合，得到波函數 $\Psi(x,t)$ 與玻恩規則；波包與不確定性原理告訴我們位置與動量不能同時確定。
+  \item \textbf{第 4 章：}薛丁格方程說明振幅如何隨時間演化；分離變數帶出定態與能量本徵值。
+  \item \textbf{第 5 章：}在位能井中，「波必須兩端都衰減」自然地產生了\textbf{能量量子化}；在障壁前，波可以\textbf{穿隧}。
+  \item \textbf{第 6、7 章：}線性代數讓我們看清量子力學的骨架——\textbf{態是向量、可觀測量是厄米算符、測量值是本徵值、機率是投影的平方}；
+        不可對易的算符帶來不確定性，二能階系統是最簡單的完整例子。
+  \item \textbf{第 8 章：}諧振子——分子振動、聲子、光子——以及零點能。
+  \item \textbf{第 9、10 章：}三維與角動量，最後\textbf{完整解出氫原子}：能階、軌域形狀、光譜，玻爾模型的成功與不足都得到解釋。
+  \item \textbf{第 11 章：}自旋、全同粒子與包立原理，解釋了\textbf{週期表}、白矮星與雷射的基礎。
+  \item \textbf{第 12 章：}真實世界需要近似方法（微擾、變分、含時微擾、WKB），它們讓我們算出氦原子、理解光譜的分裂、雷射與 α 衰變；
+        而糾纏與貝爾不等式證明了量子力學的「怪異」是真實的，並正在變成量子科技。
+\end{enumerate}
+
+\begin{keyidea}[第一冊的核心：量子力學的五條規則]
+整冊書其實只在反覆使用五條規則（第 7 章的公設）：
+\begin{enumerate}
+  \item \textbf{態}：系統的狀態是一個（複數）向量 $\ket{\psi}$，所有能知道的資訊都在裡面。
+  \item \textbf{可觀測量}：每個可測量的物理量對應一個厄米算符；可能的測量結果是它的本徵值。
+  \item \textbf{機率}：測得本徵值 $a_n$ 的機率是 $|\braket{a_n}{\psi}|^2$——振幅的平方（第 1 章雙縫實驗的規則）。
+  \item \textbf{塌縮}：測量後，態變成對應的本徵態。
+  \item \textbf{演化}：不測量時，態依照薛丁格方程 $\ii\hbar\pdv{}{t}\ket{\psi} = \op{H}\ket{\psi}$ 連續地、決定論地演化。
+\end{enumerate}
+再加上第 11 章的一條：\textbf{全同粒子的態對交換必須對稱（玻色子）或反對稱（費米子）}。
+本章的近似方法、糾纏、量子計算，全都只是這幾條規則的應用。
+\end{keyidea}
+（上面的「五條規則」中，第 5 條的方程請對照第 4 章的式子，其中每個符號的意義已在該章詳細說明：$\ii$ 是虛數單位，$\hbar$ 是約化普朗克常數，$\op{H}$ 是哈密頓算符。）
+
+\subsection{第一冊還沒有處理的問題}
+
+誠實地說，第一冊留下了許多重要的問題：
+\begin{itemize}
+  \item 原子之間怎麼結合成\textbf{分子}？為什麼水分子是彎的？（化學鍵的量子理論）
+  \item 固體中為什麼有導體、半導體與絕緣體？（能帶理論）
+  \item 粒子撞擊時會往哪個方向散開？加速器實驗與拉塞福散射的量子版本是什麼？（散射理論）
+  \item 當粒子速度接近光速時怎麼辦？自旋和反物質從哪裡來？（相對論量子力學）
+  \item 自發發射到底是怎麼發生的？粒子數目為什麼可以改變（例如光子被創造和吸收）？（量子場論）
+  \item 測量問題與詮釋：波函數塌縮到底是什麼？
+\end{itemize}
+
+\subsection{第二冊：量子力學的進階工具與應用（規劃）}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  v1/.style={draw=qmblue, fill=qmblue!8, rounded corners, text width=3.5cm, align=left, font=\small, inner sep=5pt},
+  v2/.style={draw=qmteal, fill=qmteal!8, rounded corners, text width=4.5cm, align=left, font=\small, inner sep=5pt},
+  v3/.style={draw=qmorange, fill=qmorange!8, rounded corners, text width=4.5cm, align=left, font=\small, inner sep=5pt},
+  hd/.style={font=\bfseries\small, anchor=south},
+  ->, >=Stealth, thick]
+  \node[hd, text=qmblue] at (0,4.3) {第一冊（本書）};
+  \node[hd, text=qmteal] at (4.75,4.3) {第二冊};
+  \node[hd, text=qmorange] at (9.95,4.3) {第三冊};
+  \node[v1, anchor=north] (b1) at (0,4.2) {
+    $\bullet$ 量子化的實驗基礎\\
+    $\bullet$ 波函數、薛丁格方程\\
+    $\bullet$ 一維問題、諧振子\\
+    $\bullet$ 狄拉克符號與公設\\
+    $\bullet$ 角動量、氫原子\\
+    $\bullet$ 自旋、全同粒子\\
+    $\bullet$ 近似方法入門\\
+    $\bullet$ 糾纏、量子資訊入門};
+  \node[v2, anchor=north] (b2) at (4.75,4.2) {
+    $\bullet$ 角動量相加（完整版）\\
+    $\bullet$ 對稱性與守恆律\\
+    $\bullet$ 多電子原子、化學鍵\\
+    $\bullet$ 固體與能帶理論\\
+    $\bullet$ 散射理論\\
+    $\bullet$ 含時微擾、絕熱近似\\
+    $\bullet$ 密度矩陣、退相干\\
+    $\bullet$ 路徑積分\\
+    $\bullet$ 量子資訊進階};
+  \node[v3, anchor=north] (b3) at (9.95,4.2) {
+    $\bullet$ 特殊相對論複習\\
+    $\bullet$ 克萊因—戈登方程\\
+    $\bullet$ 狄拉克方程與反物質\\
+    $\bullet$ 二次量子化\\
+    $\bullet$ 量子場論入門\\
+    $\bullet$ 量子電動力學（QED）\\
+    $\bullet$ 標準模型概觀\\
+    $\bullet$ 量子光學、凝聚態場論};
+  \draw (b1.east) -- (b2.west);
+  \draw (b2.east) -- (b3.west);
+\end{tikzpicture}
+\caption{三冊的學習地圖（第二、三冊為規劃中的內容，順序可能調整）。每一冊都建立在前一冊的五條規則之上，只是把它們用在更複雜的系統或更高的能量上。}
+\label{fig:c12-roadmap}
+\end{figure}
+
+第二冊的主題是：\textbf{把第一冊的規則用到更多粒子、更複雜的系統上}。預計包含：
+\begin{itemize}
+  \item \textbf{角動量相加與對稱性}：第 11 章只做了兩個自旋 $\frac12$；一般情形需要克來布希—高登係數。對稱性（平移、轉動、宇稱、時間反演）如何對應守恆量與選擇定則。
+  \item \textbf{多電子原子與分子}：哈特里—福克法（本章變分法的延伸）、氫分子離子 H$_2^+$ 與共價鍵、分子軌域、混成軌域（本章斯塔克效應中 2s 與 2p 的混合就是一個小預告）。
+  \item \textbf{固體}：週期位能中的電子（布洛赫定理）、能帶與能隙，解釋導體、半導體、絕緣體，進而理解電晶體與 LED。
+  \item \textbf{散射理論}：截面、玻恩近似、分波分析——從拉塞福實驗到粒子加速器，這是我們「看見」微觀世界的主要方式。
+  \item \textbf{更深的形式體系}：密度矩陣（描述我們「不完全知道」的系統）、退相干、路徑積分（費曼的「對所有路徑求和」，正是第 1 章箭頭比喻的完整版）。
+\end{itemize}
+
+\subsection{第三冊：相對論量子力學與量子場論（規劃）}
+
+第三冊要處理本章多次「借用」卻沒有證明的東西：自發發射、光子的產生與吸收、電子自旋的來源。
+\begin{itemize}
+  \item \textbf{相對論量子力學}：把薛丁格方程與狹義相對論結合，得到狄拉克方程。它「自動」產生了自旋 $\frac12$ 與 $g = 2$，並預言了反物質（正電子，1932 年發現）。
+  \item \textbf{量子場論}：粒子數可以改變，所以「波函數」要升級為「場」；每個場的模式都是一個諧振子（第 8 章），激發的份數就是粒子數——這正是第 1 章普朗克 $E = nh\nu$ 的最終形式。
+  \item \textbf{量子電動力學}：最精確的物理理論之一，電子磁矩的理論與實驗吻合到十位以上有效數字；蘭姆位移（第 10 章簡介過）在這裡得到解釋。
+  \item \textbf{標準模型概觀}：夸克、輕子、規範玻色子與希格斯粒子。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 座標軸
+  \draw[->, thick] (0,0) -- (10.6,0) node[below left, font=\small, align=right] {速度 $\to$ 光速};
+  \draw[->, thick] (0,0) -- (0,6.4) node[above, font=\small] {尺度變小（$h$ 變重要）};
+  % 區域
+  \fill[qmblue!10] (0.05,0.05) rectangle (5.2,3.1);
+  \fill[qmorange!12] (5.3,0.05) rectangle (10.4,3.1);
+  \fill[qmteal!12] (0.05,3.2) rectangle (5.2,6.2);
+  \fill[qmred!10] (5.3,3.2) rectangle (10.4,6.2);
+  \node[font=\small, align=center] at (2.6,1.55) {\textbf{古典力學}\\（牛頓）\\行星、棒球、橋樑};
+  \node[font=\small, align=center] at (7.85,1.55) {\textbf{狹義相對論}\\（愛因斯坦）\\GPS、粒子加速器的軌道};
+  \node[font=\small, align=center] at (2.6,4.7) {\textbf{量子力學}\\（第一、二冊）\\原子、分子、固體、雷射};
+  \node[font=\small, align=center] at (7.85,4.7) {\textbf{量子場論}\\（第三冊）\\粒子物理、QED、反物質};
+  % 箭頭
+  \draw[->, very thick, qmgray] (2.6,2.55) -- (2.6,3.75);
+  \node[font=\scriptsize, text=qmgray, anchor=west] at (2.7,3.05) {加入 $h$};
+  \draw[->, very thick, qmgray] (4.45,4.7) -- (6.35,4.7);
+  \node[font=\scriptsize, text=qmgray, anchor=south] at (5.35,4.9) {加入 $c$};
+\end{tikzpicture}
+\caption{物理理論的「地圖」。橫軸是速度（越右越接近光速，常數 $c$ 變重要），縱軸是尺度（越上越小，普朗克常數 $h$ 變重要）。
+本書位於左上角；每一個理論在自己的區域外都成為更完整理論的近似——這也是「近似」這個主題最宏觀的版本。}
+\label{fig:c12-theory-map}
+\end{figure}
+
+\subsection{給讀者的學習建議}
+
+\begin{enumerate}
+  \item \textbf{數學準備}：第二冊會更常用到偏微分方程、特殊函數、更多的線性代數（無限維空間、張量積）；第三冊需要狹義相對論與一點群論。
+        和第一冊一樣，需要時我們會從頭講，但提前熟悉會輕鬆很多。
+  \item \textbf{反覆做習題}：本冊每章的習題都有完整詳解。物理是「做」會的，不是「看」會的。
+  \item \textbf{回到雙縫實驗}：遇到任何新的量子現象，都問自己：「振幅是什麼？哪些途徑無法分辨？有沒有人『偷看』？」
+        本章的量子計算、量子密碼、貝爾不等式，最後都回到這三個問題。
+  \item \textbf{保持懷疑與好奇}：量子力學的預測極其精確，但它的「意義」至今仍有爭論（第 3 章的詮釋之爭）。
+        能夠分辨「實驗確定的事實」「理論的預測」與「詮釋上的選擇」，是學習量子力學最重要的收穫之一。
+\end{enumerate}
+
+\begin{physmeaning}[物理意義：為什麼要學量子力學？]
+\textbf{1. 它是整個現代科學的地基。}化學（週期表、化學鍵）、材料科學（半導體、超導）、生物學（光合作用中的電子轉移、DNA 突變的穿隧）、天文學（恆星的核融合、白矮星、21 公分線）都建立在量子力學上。
+
+\textbf{2. 它是現代科技的引擎。}電晶體、雷射、LED、MRI、原子鐘與 GPS、快閃記憶體、太陽能電池——今天整個電子與資訊產業，幾乎都建立在量子力學之上。
+下一波的量子電腦、量子感測與量子通訊，則正在發生。
+
+\textbf{3. 它改變了我們對「實在」的理解。}世界在最基本的層次上是機率的、非局域關聯的，而「觀察」是一個會改變系統的物理過程。
+這些結論不是哲學家的臆測，而是被一百年來最精密的實驗反覆驗證的事實。
+\end{physmeaning}
+
+\begin{keyidea}[結語]
+1900 年，普朗克為了讓一條曲線符合實驗，不情願地假設能量是一份一份的；
+2022 年，諾貝爾獎頒給了證明糾纏真實存在、並把它變成資訊科技的實驗。
+這一百多年間，量子力學從一個「權宜之計」變成了人類最精確、最成功的物理理論。
+
+你已經走完了第一冊：你能解薛丁格方程、理解氫原子與週期表、用近似方法處理真實的原子，
+也能用自己的話解釋為什麼貝爾不等式重要、為什麼量子電腦不是魔法。
+這些都是繼續前進的堅實基礎。第二冊見。
+\end{keyidea}

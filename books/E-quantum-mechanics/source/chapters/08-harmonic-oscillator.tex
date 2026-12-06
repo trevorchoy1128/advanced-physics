@@ -1,0 +1,3592 @@
+% ============================================================
+%  第八章  量子諧振子
+% ============================================================
+\chapter{量子諧振子}
+\label{ch:c8}
+\raggedbottom % 本章採用不對齊底部，避免段落間被拉開大片空白；章末恢復
+
+% 本章專用的函數（歸一化的諧振子波函數，變數為無因次位置 ξ）
+\pgfplotsset{
+  cEightfuncs/.style={
+    declare function={
+      pz(\t)=exp(-\t*\t/2)/1.33134;
+      pa(\t)=1.41421*\t*pz(\t);
+      pb(\t)=(2*\t*\t-1)/1.41421*pz(\t);
+      pc(\t)=(2*\t*\t*\t-3*\t)/1.73205*pz(\t);
+      pd(\t)=(4*\t*\t*\t*\t-12*\t*\t+3)/4.89898*pz(\t);
+      pe(\t)=(4*\t*\t*\t*\t*\t-20*\t*\t*\t+15*\t)/7.74597*pz(\t);
+    }
+  }
+}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說明什麼是古典\textbf{簡諧運動}，以及為什麼「任何位能的谷底附近都像拋物線」使諧振子在物理中無所不在；
+  \item 寫出量子諧振子的薛丁格方程，並用\textbf{無因次化}看出它的天然長度與天然能量；
+  \item 一步一步用\textbf{階梯算符} $\op{a}$、$\op{a}^\dagger$ 推出能階 $E_n = \left(n + \frac{1}{2}\right)\hbar\omega$，並求出基態波函數；
+  \item 畫出並解讀前幾個波函數 $\psi_n(x)$ 與機率密度 $\abs{\psi_n}^2$，把它們和古典的機率分布比較（對應原理）；
+  \item 解釋\textbf{零點能} $\frac{1}{2}\hbar\omega$ 為什麼不能是零，並用它說明液態氦為什麼在常壓下不會凝固；
+  \item 用諧振子模型計算 HCl 的振動光譜、理解 CO$_2$ 的溫室效應、固體中的\textbf{聲子}，
+        並看出\textbf{電磁場的每一個模式就是一個諧振子}——光子就是它的能階。
+\end{enumerate}
+本章會用到前面幾章的工具：薛丁格方程與定態（第 4 章）、無限位能井（第 5 章）、
+本徵值與矩陣（第 6 章）、狄拉克符號與對易子 $\comm{\op{x}}{\op{p}} = \ii\hbar$（第 7 章）。
+每個工具第一次出現時，都會先用一兩句話提醒它的意思。
+
+\medskip
+\textbf{本章的故事線：}第 1 章一開頭，普朗克為了解釋黑體輻射，\textbf{假設}空腔中每個振動模式的能量只能是 $E = nh\nu$，
+像一座每階高度都是 $h\nu$ 的樓梯。當時這只是一個「讓曲線對上實驗」的猜測。
+本章要做的，是用前七章建立起來的完整量子力學，\textbf{親手把這座樓梯推導出來}：
+我們會發現，只要一個東西在「拋物線形的位能谷」裡來回振動，量子力學就\textbf{逼}它的能量排成等間距的階梯，
+而且最下面一階還不是零，而是半階 $\frac{1}{2}h\nu$。
+一路上我們會學到物理學家最喜愛的計算工具之一——\textbf{階梯算符}，
+並看到同一個數學結構同時描述了分子的振動、晶體的熱、以及光本身。
+閱讀時請一直問自己：\textbf{這座樓梯為什麼是等間距的？最底下那半階是從哪裡來的？}
+\end{keyidea}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+  node distance=0.9cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.5cm, align=center, font=\small, minimum height=1.3cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S8.1 古典諧振子\\\textbf{拋物線位能無所不在}\\$V = \frac{1}{2}m\omega^2x^2$};
+  \node[sec, right=3.0cm of s1] (s2) {\S8.2 薛丁格方程\\\textbf{天然長度與天然能量}\\$x_0 = \sqrt{\frac{\hbar}{m\omega}}$};
+  \node[sec, below=1.5cm of s2] (s3) {\S8.3 階梯算符\\\textbf{能量是等間距的樓梯}\\$E_n = \left(n+\frac{1}{2}\right)\hbar\omega$};
+  \node[sec, below=1.5cm of s1] (s4) {\S8.4 波函數\\\textbf{厄米多項式與古典極限}\\$\psi_n(x)$};
+  \node[sec, below=1.5cm of s4] (s5) {\S8.5 零點能\\\textbf{最低能量不是 0}\\$E_0 = \frac{1}{2}\hbar\omega$};
+  \node[sec, right=3.0cm of s5, draw=qmred, fill=qmred!6] (s6) {\S8.6--8.9 應用\\\textbf{分子、晶體、光子}\\回到普朗克 $nh\nu$};
+  \draw (s1) -- node[above, q] {量子版的振子} node[below, q] {長什麼樣？} (s2);
+  \draw (s2) -- node[right, q, text width=2.8cm] {方程不好直接解，\\有沒有聰明的方法？} (s3);
+  \draw (s3) -- node[above, q, sloped] {能量知道了，} node[below, q, sloped] {粒子在哪裡？} (s4);
+  \draw (s4) -- node[left, q, text width=2.6cm] {最低一階為什麼\\不能是 0？} (s5);
+  \draw (s5) -- node[above, q] {這套理論} node[below, q] {在哪裡用得到？} (s6);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:c8-map}
+\end{figure}
+
+\begin{bridge}[承上啟下：從形式體系回到一個真實的系統]
+第 7 章我們建立了量子力學的完整「語言」：態是向量 $\ket{\psi}$，可觀測量是厄米算符，
+測量的結果是本徵值，而位置與動量滿足對易關係 $\comm{\op{x}}{\op{p}} = \ii\hbar$。
+第 5 章我們解過幾個一維位能井，但那些位能（無限深井、方形井）都有「突然的牆」，現實中並不存在。
+
+本章要把這套語言用在\textbf{物理學中最重要的一個模型}上：\textbf{拋物線形位能}中的粒子，也就是\kw{量子諧振子}{quantum harmonic oscillator}。
+它重要到什麼程度？諾貝爾獎得主柯爾曼\en{Sidney Coleman}曾開玩笑說：
+「一個理論物理學家的職業生涯，就是用越來越抽象的方式，一次又一次地研究諧振子。」
+讀完本章，你會明白這句話並不誇張。
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{古典諧振子回顧}
+\label{sec:c8-classical}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+在學量子版之前，先把古典版徹底弄懂：\textbf{一個掛在彈簧上的物體怎麼動？它的能量怎麼分配？
+如果隨機拍一張照片，它最可能出現在哪裡？}以及最重要的：\textbf{為什麼一根彈簧的模型，能描述分子、晶體、甚至光？}
+這些答案在後面每一節都會回來和量子結果比較。
+\end{bridge}
+
+\subsection{虎克定律與簡諧運動}
+
+把一個質量為 $m$ 的物體接在一根彈簧上，放在無摩擦的水平桌面。
+彈簧不伸長也不壓縮時，物體停在某個位置，稱為\kw{平衡位置}{equilibrium position}，我們把它定為 $x = 0$。
+把物體拉到 $x$（向右拉 $x > 0$，向左推 $x < 0$），彈簧會施一個力把它拉回平衡位置。
+17 世紀的英國科學家\kw{虎克}{Robert Hooke}發現，只要拉得不太多，這個力與位移成正比：
+
+\begin{equation}\label{eq:c8-hooke}
+  F = -kx .
+\end{equation}
+\begin{symlist}
+F & 彈簧對物體施的力，單位 N（牛頓）。正值代表向右、負值代表向左 \\
+x & 物體離開平衡位置的位移，單位 m \\
+k & \kw{彈力常數}{spring constant}（彈簧的「硬度」），單位 $\si{N.m^{-1}}$：拉長 1 m 需要多少牛頓的力。由彈簧本身決定 \\
+- & 負號表示力的方向永遠與位移\textbf{相反}：拉向右，力向左；推向左，力向右。所以這種力叫\kw{恢復力}{restoring force} \\
+\end{symlist}
+
+這條式子稱為\kw{虎克定律}{Hooke's law}。注意這裡的 $k$ 是彈力常數，
+和第 1 章的波茲曼常數 $k_B$、第 3 章的波數 $k$ 是\textbf{不同的東西}——物理學的字母不夠用，同一個字母常被借用。
+本章中，單獨的 $k$ 一律指彈力常數。
+
+\paragraph{運動方程。}把虎克定律代入牛頓第二定律 $F = ma$，而加速度 $a$ 是位置對時間的二階導數 $a = \frac{\dd^2 x}{\dd t^2}$：
+\begin{equation}\label{eq:c8-newton}
+  m\,\frac{\dd^2 x}{\dd t^2} = -kx
+  \qquad\Longleftrightarrow\qquad
+  \frac{\dd^2 x}{\dd t^2} = -\frac{k}{m}\,x .
+\end{equation}
+\begin{symlist}
+m & 物體的質量，單位 kg \\
+\frac{\dd^2 x}{\dd t^2} & 位置 $x(t)$ 對時間 $t$ 微分兩次，就是加速度，單位 $\si{m.s^{-2}}$ \\
+t & 時間，單位 s \\
+k,\ x & 同上：彈力常數與位移 \\
+\end{symlist}
+
+第 4 章說過，這種「方程中含有未知函數的導數」的式子稱為\kw{微分方程}{differential equation}。
+式~\eqref{eq:c8-newton} 用白話說是：\textbf{「找一個函數 $x(t)$，把它微分兩次，會變回它自己乘上一個負數。」}
+你知道哪些函數有這個性質嗎？$\cos$ 和 $\sin$ 就是：
+$\frac{\dd}{\dd t}\cos t = -\sin t$，再微分一次 $\frac{\dd}{\dd t}(-\sin t) = -\cos t$，繞一圈回到自己，還多了一個負號。
+
+\paragraph{猜答案，再驗證。}我們猜 $x(t) = A\cos(\omega t + \varphi)$，其中 $A$、$\omega$、$\varphi$ 是待定的常數。
+一步一步微分（每一步都用\kw{連鎖律}{chain rule}：$\cos(\omega t + \varphi)$ 對 $t$ 微分，要多乘一個 $\omega$）：
+\begin{align}
+  x(t) &= A\cos(\omega t + \varphi), \notag\\
+  \frac{\dd x}{\dd t} &= -A\omega\sin(\omega t + \varphi), \label{eq:c8-velocity}\\
+  \frac{\dd^2 x}{\dd t^2} &= -A\omega^2\cos(\omega t + \varphi) = -\omega^2\,x(t). \notag
+\end{align}
+\begin{symlist}
+A & \kw{振幅}{amplitude}：物體離開平衡位置的最大距離，單位 m \\
+\omega & \kw{角頻率}{angular frequency}，單位 $\si{rad.s^{-1}}$（每秒轉過幾弧度） \\
+\varphi & \kw{初相位}{initial phase}，單位 rad：決定 $t = 0$ 時物體在振動的哪個階段 \\
+\frac{\dd x}{\dd t} & 速度 $v(t)$，單位 $\si{m.s^{-1}}$ \\
+\end{symlist}
+最後一行說：微分兩次會得到「$-\omega^2$ 乘上自己」。和式~\eqref{eq:c8-newton} 比較，只要
+\begin{equation}\label{eq:c8-omega}
+  \omega^2 = \frac{k}{m}
+  \qquad\Longleftrightarrow\qquad
+  \omega = \sqrt{\frac{k}{m}}
+\end{equation}
+\begin{symlist}
+\omega & 角頻率，由彈簧硬度 $k$ 與質量 $m$ \textbf{完全決定} \\
+k,\ m & 同上 \\
+\end{symlist}
+猜測就是正確答案。這種運動稱為\kw{簡諧運動}{simple harmonic motion}，做簡諧運動的系統稱為\kw{諧振子}{harmonic oscillator}。
+
+\paragraph{三種「頻率」不要混淆。}
+\begin{itemize}
+  \item \textbf{角頻率} $\omega$（單位 $\si{rad.s^{-1}}$）：出現在 $\cos(\omega t)$ 裡的那個數。
+  \item \textbf{頻率} $\nu$（希臘字母 nu，單位 Hz $=$ 每秒幾次）：每秒完整來回幾次。一次完整來回等於轉過 $2\pi$ 弧度，所以 $\nu = \frac{\omega}{2\pi}$。
+  \item \textbf{週期} $T$（單位 s）：來回一次要多久，$T = \frac{1}{\nu} = \frac{2\pi}{\omega}$。
+\end{itemize}
+第 1 章普朗克的公式用的是 $\nu$（$E = nh\nu$）；本章的量子公式習慣用 $\omega$，搭配 $\hbar = \frac{h}{2\pi}$（約化普朗克常數）。
+因為 $\hbar\omega = \frac{h}{2\pi}\cdot 2\pi\nu = h\nu$，\textbf{兩種寫法的能量完全相同}，只是記號不同。這一點在 \S\ref{sec:c8-photons} 會用到。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 彈簧與木塊（三個時刻）
+  \foreach \yy/\xb/\lab in {0/1.4/{$x=-A$：最左端，速度 0}, -1.3/2.6/{$x=0$：平衡位置，速度最大}, -2.6/3.8/{$x=+A$：最右端，速度 0}} {
+    \begin{scope}[yshift=\yy cm]
+      \fill[qmgray] (-0.25,-0.45) rectangle (0,0.45);
+      \draw[decorate, decoration={coil, aspect=0.5, segment length=4pt, amplitude=5pt}, thick] (0,0) -- (\xb,0);
+      \fill[qmblue!70] (\xb,-0.35) rectangle (\xb+0.7,0.35);
+      \node[anchor=west] at (5.3,0) {\lab};
+    \end{scope}
+  }
+  \draw[dashed, qmred] (2.95,0.6) -- (2.95,-3.1);
+  \node[qmred, anchor=north] at (2.95,-3.1) {平衡位置 $x=0$};
+  \draw[qmgray] (-0.3,-3.05) -- (4.8,-3.05);
+\end{tikzpicture}
+
+\vspace{0.6em}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=5.4cm,
+  xlabel={時間 $t$}, ylabel={位移 $x(t)$},
+  xmin=0, xmax=13.5, ymin=-1.55, ymax=1.55,
+  axis lines=middle, xtick=\empty, ytick={-1,1}, yticklabels={$-A$,$A$},
+  x label style={at={(axis description cs:1,0.5)}, anchor=north east},
+  y label style={at={(axis description cs:0,1)}, anchor=south west},
+  samples=200, domain=0:13.5, clip=false,
+]
+\addplot[qmblue, very thick] {cos(deg(x))};
+\addplot[qmorange, thick, dashed] {-sin(deg(x))};
+\draw[<->, qmteal, thick] (axis cs:0,1.3) -- (axis cs:6.283,1.3) node[midway, above, font=\small] {週期 $T = \frac{2\pi}{\omega}$};
+\draw[dotted] (axis cs:6.283,1) -- (axis cs:6.283,1.3);
+\node[qmblue, font=\small, anchor=west] at (axis cs:9.6,1.2) {位置 $x = A\cos\omega t$};
+\node[qmorange, font=\small, anchor=west] at (axis cs:9.6,-1.3) {速度（縮放後）$\propto -\sin\omega t$};
+\end{axis}
+\end{tikzpicture}
+\caption{上：彈簧振子在三個時刻的位置。下：位移隨時間的變化是一條餘弦曲線（這裡取 $\varphi = 0$）。
+橘色虛線是速度：物體在兩端（$x = \pm A$）時速度為零，經過平衡位置時速度最大。}
+\label{fig:c8-spring}
+\end{figure}
+
+\conceptcard{簡諧運動}{simple harmonic motion}
+{恢復力與位移成正比（$F = -kx$）時所產生的來回振動。位置隨時間是正弦或餘弦曲線，
+ 角頻率 $\omega = \sqrt{\frac{k}{m}}$ 只由系統本身決定，\textbf{與振幅無關}。}
+{質量 \SI{1}{kg} 的物體接在 $k = \SI{100}{N.m^{-1}}$ 的彈簧上：$\omega = \sqrt{\frac{100}{1}} = \SI{10}{rad.s^{-1}}$，
+ 頻率 $\nu = \frac{10}{2\pi} \approx \SI{1.6}{Hz}$，週期約 \SI{0.63}{s}。
+ 標準音叉每秒振動 440 次（$\nu = \SI{440}{Hz}$，音名 A），石英錶中的石英晶體每秒振動 32768 次。}
+{石英錶與電腦的時脈都靠石英晶體的簡諧振動計時——因為頻率與振幅無關，它非常穩定；
+ 汽車的避震器、高樓的阻尼器（台北 101 的巨大鋼球）都是依簡諧運動設計的。}
+{盪鞦韆：只要擺動不太大，不論推得高或低，來回一次的時間幾乎一樣。
+ 伽利略據說就是看著教堂吊燈的擺動，發現了這個性質。}
+
+\begin{keyidea}[小心一個常見的誤解：拉得越遠，會振得越快嗎？]
+直覺上可能以為「拉得越遠、彈回來越猛，所以來回越快」。確實拉得越遠，最大速度越大；
+但它要走的路也越長。兩個效應剛好抵消：\textbf{簡諧振子的週期與振幅完全無關。}
+這個「頻率只由 $k$ 和 $m$ 決定」的性質，在量子版裡會變成「能階間距 $\hbar\omega$ 只由 $k$ 和 $m$ 決定」。
+\end{keyidea}
+
+\subsection{能量：動能與位能來回交換}
+
+彈簧被拉長 $x$ 時儲存的\kw{彈性位能}{elastic potential energy}是 $\frac{1}{2}kx^2$
+（它等於把彈簧從 0 拉到 $x$ 所做的功 $\int_0^x kx'\,\dd x'$）。物體的動能是 $\frac{1}{2}mv^2$。總能量：
+\begin{equation}\label{eq:c8-classical-energy}
+  E = \underbrace{\frac{1}{2}mv^2}_{\text{動能}} + \underbrace{\frac{1}{2}kx^2}_{\text{位能 } V(x)}
+    = \frac{p^2}{2m} + \frac{1}{2}m\omega^2 x^2 .
+\end{equation}
+\begin{symlist}
+E & 總能量，單位 J \\
+v & 速度，單位 $\si{m.s^{-1}}$ \\
+p & 動量 $p = mv$，單位 $\si{kg.m.s^{-1}}$。用 $v = \frac{p}{m}$ 代入動能，得到 $\frac{1}{2}m\left(\frac{p}{m}\right)^2 = \frac{p^2}{2m}$ \\
+V(x) & 位能，是位置的函數。利用 $k = m\omega^2$（式~\eqref{eq:c8-omega}）改寫成 $\frac{1}{2}m\omega^2x^2$ \\
+\end{symlist}
+第二種寫法（用 $p$ 與 $\omega$）看起來比較彆扭，但它是量子力學最喜歡的形式：
+第 4 章的哈密頓算符 $\op{H}$ 就是把這裡的 $p$ 與 $x$ 換成算符得到的。
+把 $k$ 寫成 $m\omega^2$ 的好處是：之後所有公式都用\textbf{可以直接測量}的振動頻率 $\omega$ 表示，而不必知道彈簧的 $k$。
+
+代入 $x(t)$ 和 $v(t)$ 可以驗證能量守恆：
+$\frac{1}{2}m A^2\omega^2\sin^2(\omega t+\varphi) + \frac{1}{2}m\omega^2A^2\cos^2(\omega t+\varphi) = \frac{1}{2}m\omega^2A^2(\sin^2 + \cos^2) = \frac{1}{2}m\omega^2A^2$，
+與時間無關。所以
+\begin{equation}\label{eq:c8-EA}
+  E = \frac{1}{2}m\omega^2 A^2 = \frac{1}{2}kA^2 .
+\end{equation}
+\begin{symlist}
+A & 振幅 \\
+E,\ m,\ \omega,\ k & 同上 \\
+\end{symlist}
+\textbf{在古典物理中，振幅 $A$ 可以是任何正數，所以能量 $E$ 可以取 0 以上的任何值，而且可以連續地變化。}
+請記住這句話，它正是量子力學要推翻的地方。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\textwidth, height=7cm,
+  xlabel={位置 $x$}, ylabel={能量},
+  xmin=-1.75, xmax=1.75, ymin=0, ymax=1.45,
+  axis lines=left, xtick={-1,0,1}, xticklabels={$-A$,$0$,$A$}, ytick=\empty,
+  samples=100, domain=-1.65:1.65, clip=false,
+]
+\addplot[qmblue, very thick] {0.5*x^2*1.6};
+\draw[qmorange, very thick] (axis cs:-1.65,0.8) -- (axis cs:1.65,0.8);
+\node[qmorange, font=\small, anchor=west] at (axis cs:1.67,0.8) {總能量 $E$};
+\node[qmblue, font=\small, anchor=west] at (axis cs:1.28,1.38) {$V(x) = \frac{1}{2}m\omega^2x^2$};
+% 在 x=0.5 處分解
+\draw[qmgreen, line width=3pt] (axis cs:0.5,0) -- (axis cs:0.5,0.2);
+\draw[qmred, line width=3pt] (axis cs:0.5,0.2) -- (axis cs:0.5,0.8);
+\node[qmgreen!70!black, font=\small, anchor=west] at (axis cs:0.55,0.1) {位能};
+\node[qmred, font=\small, anchor=west] at (axis cs:0.55,0.5) {動能 $= E - V(x)$};
+\draw[dashed] (axis cs:-1,0) -- (axis cs:-1,0.8);
+\draw[dashed] (axis cs:1,0) -- (axis cs:1,0.8);
+\fill[qmgray!40] (axis cs:-1.75,0) rectangle (axis cs:-1,0.06);
+\fill[qmgray!40] (axis cs:1,0) rectangle (axis cs:1.75,0.06);
+\node[font=\small, align=center, anchor=north] at (axis cs:-1.38,-0.08) {古典禁區};
+\node[font=\small, align=center, anchor=north] at (axis cs:1.38,-0.08) {古典禁區};
+\node[font=\small, align=center, anchor=south] at (axis cs:-1,0.82) {轉折點};
+\node[font=\small, align=center, anchor=south] at (axis cs:1,0.82) {轉折點};
+\end{axis}
+\end{tikzpicture}
+\caption{諧振子的位能曲線是一條拋物線。總能量 $E$ 是一條水平線；在任何位置，
+橘線與藍線的差距就是動能。兩條線相交處（$x = \pm A$）動能為零，物體在那裡掉頭，稱為\kw{轉折點}{turning point}。
+$\abs{x} > A$ 的區域動能會變成負的，古典物體不可能到達，稱為\textbf{古典禁區}。}
+\label{fig:c8-classical-energy}
+\end{figure}
+
+\paragraph{讀圖。}圖~\ref{fig:c8-classical-energy} 的讀法和第 5 章的位能井圖一樣：
+橫軸是位置，縱軸是能量，碗狀的藍線是位能 $V(x)$。
+物體的總能量是固定的（水平橘線），在某個位置 $x$ 時，扣掉位能後剩下的就是動能。
+在谷底（$x = 0$），位能為零，能量全部是動能，所以速度最快；
+越往兩旁爬，位能越大、動能越小；到了轉折點，動能用完，物體停下來、開始往回走。
+能量就這樣在「動能帳戶」與「位能帳戶」之間來回轉移——這正是第 1 章所說「彈簧振子有兩種儲存能量的方式」。
+
+\subsection{如果隨機拍一張照片：古典的機率分布}
+
+量子力學只能告訴我們「在某處找到粒子的機率」。為了日後比較，我們先問古典物理一個類似的問題：
+\textbf{在一個隨機的時刻拍照，振子出現在 $x$ 附近的機率是多少？}
+
+古典振子的位置在任何時刻都是確定的，這裡的「機率」來自我們\textbf{不知道拍照的時刻}。
+直覺上：物體在兩端速度慢、停留時間長，在中間速度快、一閃而過，所以照片中它比較常出現在兩端。
+
+\paragraph{一步一步算。}
+\begin{enumerate}
+  \item 物體從 $-A$ 走到 $+A$ 花半個週期 $\frac{T}{2}$，然後走回來，又花 $\frac{T}{2}$。兩段對稱，只看其中一段即可。
+  \item 在這半個週期中，物體經過 $x$ 到 $x + \dd x$ 這一小段，所花的時間是「距離 $\div$ 速率」：$\dd t = \frac{\dd x}{\abs{v(x)}}$。
+  \item 隨機拍照時落在這一小段的機率 $=$ 花在這一小段的時間佔總時間的比例：
+        $P(x)\,\dd x = \frac{\dd t}{\frac{T}{2}} = \frac{2\,\dd x}{T\abs{v(x)}}$。
+  \item 用能量守恆求速率：$\frac{1}{2}mv^2 + \frac{1}{2}m\omega^2x^2 = \frac{1}{2}m\omega^2A^2$，
+        兩邊除以 $\frac{1}{2}m$ 再開根號，得 $\abs{v} = \omega\sqrt{A^2 - x^2}$。
+  \item 代入 $T = \frac{2\pi}{\omega}$：$P(x) = \frac{2}{\frac{2\pi}{\omega}\cdot\omega\sqrt{A^2 - x^2}}$，$\omega$ 消掉。
+\end{enumerate}
+結果是
+\begin{equation}\label{eq:c8-classical-prob}
+  P_{\text{古典}}(x) = \frac{1}{\pi\sqrt{A^2 - x^2}}, \qquad -A < x < A .
+\end{equation}
+\begin{symlist}
+P_{\text{古典}}(x) & 古典的\kw{機率密度}{probability density}：隨機拍照時，在 $x$ 附近每單位長度找到物體的機率，單位 $\si{m^{-1}}$。
+                  （第 2、3 章學過：機率密度乘上一小段長度 $\dd x$ 才是機率） \\
+A & 振幅 \\
+\pi & 圓周率，來自 $T = \frac{2\pi}{\omega}$ \\
+\end{symlist}
+在 $\abs{x} > A$ 的地方，$P_{\text{古典}} = 0$（到不了）。
+
+\begin{mathnote}[檢查歸一化：總機率是 1 嗎？]
+第 2 章說過，機率密度在全部範圍的積分必須等於 1。這裡要用一個積分公式：
+$\int \frac{\dd x}{\sqrt{A^2 - x^2}} = \arcsin\frac{x}{A}$（$\arcsin$ 是 $\sin$ 的反函數：$\arcsin y$ 就是「正弦值為 $y$ 的那個角」）。於是
+\[
+  \int_{-A}^{A} \frac{\dd x}{\pi\sqrt{A^2 - x^2}}
+  = \frac{1}{\pi}\left[\arcsin\frac{x}{A}\right]_{-A}^{A}
+  = \frac{1}{\pi}\left(\frac{\pi}{2} - \left(-\frac{\pi}{2}\right)\right) = 1 .
+\]
+\begin{symlist}
+\arcsin & 反正弦函數；$\arcsin 1 = \frac{\pi}{2}$（因為 $\sin\frac{\pi}{2} = 1$），$\arcsin(-1) = -\frac{\pi}{2}$ \\
+\left[\,\cdot\,\right]_{-A}^{A} & 上限代入減下限代入 \\
+\end{symlist}
+總機率確實是 1。雖然 $P$ 在 $x \to \pm A$ 時趨向無限大，但曲線下的面積仍然有限，這沒有矛盾。
+\end{mathnote}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\textwidth, height=6.2cm,
+  xlabel={位置 $x$}, ylabel={$P_{\text{古典}}(x)$（以 $\frac{1}{A}$ 為單位）},
+  xmin=-1.3, xmax=1.3, ymin=0, ymax=1.6,
+  axis lines=left, xtick={-1,0,1}, xticklabels={$-A$,$0$,$A$},
+  samples=300, domain=-0.995:0.995,
+]
+\addplot[qmred, very thick, fill=qmred!10] {1/(pi*sqrt(1-x^2))} \closedcycle;
+\draw[dashed] (axis cs:-1,0) -- (axis cs:-1,1.6);
+\draw[dashed] (axis cs:1,0) -- (axis cs:1,1.6);
+\node[font=\small, align=center] at (axis cs:0,0.72) {中間速度最快，\\停留時間最短};
+\draw[->, thick, qmblue] (axis cs:0,0.55) -- (axis cs:0,0.35);
+\node[font=\small, align=center, anchor=west] at (axis cs:0.35,1.35) {兩端速度趨近零，\\停留最久};
+\draw[->, thick, qmblue] (axis cs:0.62,1.18) -- (axis cs:0.9,0.85);
+\end{axis}
+\end{tikzpicture}
+\caption{古典諧振子的機率密度（式~\eqref{eq:c8-classical-prob}）：像一個「U」字，中間最低、兩端最高。
+這條曲線會在 \S\ref{sec:c8-wavefunctions} 與量子的 $\abs{\psi_n}^2$ 比較。}
+\label{fig:c8-classical-prob}
+\end{figure}
+
+\begin{simplebox}[白話版：盪鞦韆的照片]
+在公園裡隨手拍一個盪鞦韆的小孩，拍一百張。你會發現大部分照片中，小孩都在最高點附近——
+因為鞦韆在最高點幾乎停住，然後才往回盪；經過最低點時一閃而過，很少被拍到。
+這就是 U 字形分布：\textbf{越慢的地方，越容易被「逮到」。}
+\end{simplebox}
+
+\subsection{為什麼諧振子無所不在？}
+
+真實世界的彈簧很少，為什麼物理學家這麼重視諧振子？答案藏在一個數學事實裡：
+\textbf{任何位能曲線，只要有一個谷底（極小值），在谷底附近放大來看，都長得像一條拋物線。}
+
+\begin{mathnote}[泰勒展開（第 2 章學過，這裡提醒）]
+一個平滑的函數 $V(x)$，在某一點 $x_0$ 附近可以用多項式逼近：
+\[
+  V(x) \approx V(x_0) + V'(x_0)\,(x - x_0) + \frac{1}{2}V''(x_0)\,(x - x_0)^2 + \frac{1}{6}V'''(x_0)\,(x - x_0)^3 + \cdots
+\]
+\begin{symlist}
+x_0 & 展開的中心點，這裡選在位能的最低點 \\
+V'(x_0) & $V$ 在 $x_0$ 的一階導數（斜率） \\
+V''(x_0) & $V$ 在 $x_0$ 的二階導數（彎曲程度，第 4 章說過二階導數代表曲率） \\
+V'''(x_0) & 三階導數 \\
+\cdots & 更高次的項；離 $x_0$ 越近，它們越小 \\
+\end{symlist}
+意思是：先用一個常數逼近（第一項），再用一條直線修正（第二項），再用一條拋物線修正（第三項）……
+離中心越近，後面的項越不重要，因為 $(x - x_0)^3$ 比 $(x - x_0)^2$ 小得多（例如 $0.1^3 = 0.001$ 而 $0.1^2 = 0.01$）。
+\end{mathnote}
+
+現在把 $x_0$ 選在\textbf{位能的最低點}（谷底）：
+\begin{enumerate}
+  \item 第一項 $V(x_0)$ 是常數。能量的零點可以任意選（只有能量\textbf{差}有物理意義），所以我們把它設為零。
+  \item 第二項中的 $V'(x_0) = 0$，因為谷底的切線是水平的（這是「極小值」的定義）。這一項消失了！
+  \item 第三項 $\frac{1}{2}V''(x_0)(x - x_0)^2$ 是拋物線。谷底向上彎，所以 $V''(x_0) > 0$。
+  \item 後面的項在谷底附近很小，先忽略。
+\end{enumerate}
+所以在谷底附近：
+\begin{equation}\label{eq:c8-taylor}
+  V(x) \approx \frac{1}{2}V''(x_0)\,(x - x_0)^2
+  \qquad\Longrightarrow\qquad
+  k_{\text{等效}} = V''(x_0), \quad \omega = \sqrt{\frac{V''(x_0)}{m}} .
+\end{equation}
+\begin{symlist}
+k_{\text{等效}} & \kw{等效彈力常數}{effective spring constant}：與虎克定律比較，二階導數扮演了彈力常數的角色，單位 $\si{N.m^{-1}}$ \\
+x - x_0 & 離開谷底的位移，對應彈簧的 $x$ \\
+\omega & 在谷底附近做微小振動的角頻率 \\
+m & 振動物體的質量 \\
+\end{symlist}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\textwidth, height=7.2cm,
+  xlabel={兩個原子核之間的距離 $r$ (nm)}, ylabel={位能 $V(r)$ (eV)},
+  xmin=0.06, xmax=0.42, ymin=-4.9, ymax=2.3,
+  axis lines=left, samples=250,
+  legend style={at={(0.98,0.98)}, anchor=north east, font=\small, draw=gray!50, fill=white},
+]
+% Morse: D=4.62 eV, a=18.7 /nm, r0=0.1275 nm
+\addplot[qmblue, very thick, domain=0.075:0.42] {4.62*(1-exp(-18.7*(x-0.1275)))^2 - 4.62};
+\addlegendentry{真實的分子位能（莫爾斯位能）}
+\addplot[qmorange, very thick, dashed, domain=0.075:0.18] {4.62*18.7^2*(x-0.1275)^2 - 4.62};
+\addlegendentry{谷底附近的拋物線近似}
+\draw[gray, dashed] (axis cs:0.06,0) -- (axis cs:0.42,0);
+\node[font=\small, anchor=south east] at (axis cs:0.418,0.03) {兩原子分開（$V = 0$）};
+\node[font=\small, text=qmred, align=left, anchor=west] at (axis cs:0.19,-3.45) {\ding{172} 谷底附近兩條曲線\\\phantom{\ding{172} }幾乎重合};
+\draw[->, thick, qmred] (axis cs:0.19,-3.55) -- (axis cs:0.137,-4.4);
+\node[font=\small, text=qmred, align=left, anchor=west] at (axis cs:0.21,-2.05) {\ding{173} 離谷底遠時，真實位能變平\\\phantom{\ding{173} }（分子會斷開）};
+\draw[->, thick, qmred] (axis cs:0.30,-1.75) -- (axis cs:0.30,-0.42);
+\node[font=\small, text=qmred, align=left, anchor=south west] at (axis cs:0.098,0.55) {\ding{174} 太近時，原子核互斥，\\\phantom{\ding{174} }位能陡升};
+\draw[->, thick, qmred] (axis cs:0.099,0.58) -- (axis cs:0.0905,0.2);
+\draw[<->, qmteal, thick] (axis cs:0.41,-4.62) -- (axis cs:0.41,0);
+\node[qmteal, font=\small, anchor=east] at (axis cs:0.405,-2.95) {$D \approx \SI{4.6}{eV}$};
+\draw[qmteal, dotted] (axis cs:0.1275,-4.62) -- (axis cs:0.415,-4.62);
+\end{axis}
+\end{tikzpicture}
+\caption{HCl 分子中，氫原子核與氯原子核之間的位能（以莫爾斯位能模擬）。
+在谷底（鍵長約 \SI{0.127}{nm}）附近，真實曲線與拋物線幾乎一模一樣；
+所以分子的\textbf{小振動}就是諧振子。$D$ 是把分子拆開需要的能量（解離能）。}
+\label{fig:c8-morse}
+\end{figure}
+
+\paragraph{讀圖。}圖~\ref{fig:c8-morse} 是一個真實分子的例子。兩個原子靠化學鍵結合，
+它們之間的位能曲線在\ding{174}太近時因原子核互相排斥而陡升，在\ding{173}太遠時趨於平坦（鍵斷了，原子各自飛走），
+中間有一個谷底，對應分子的平衡鍵長。\ding{172}在谷底附近，橘色的拋物線與真實曲線幾乎重合。
+只要分子振動的幅度不大（通常只有鍵長的百分之幾），諧振子就是非常好的近似。
+
+\begin{example}[單擺也是諧振子]
+一個長度 $L$ 的單擺，擺錘質量 $m$。以擺角 $\theta$ 描述位置，重力位能為 $V(\theta) = mgL(1 - \cos\theta)$
+（擺錘比最低點高出 $L - L\cos\theta$）。求小角度擺動的角頻率。
+
+\begin{solution}
+\textbf{第一步：找谷底。}$V(\theta)$ 在 $\theta = 0$ 最小（擺錘在最低點），$V(0) = 0$。
+
+\textbf{第二步：泰勒展開 $\cos\theta$。}$\cos\theta \approx 1 - \frac{\theta^2}{2} + \frac{\theta^4}{24} - \cdots$，所以
+\[
+  V(\theta) = mgL\left(1 - 1 + \frac{\theta^2}{2} - \cdots\right) \approx \frac{1}{2}mgL\,\theta^2 .
+\]
+\begin{symlist}
+g & 重力加速度，約 $\SI{9.8}{m.s^{-2}}$ \\
+L & 擺長，單位 m \\
+\theta & 擺角，單位 rad（小角度） \\
+\end{symlist}
+\textbf{第三步：對照。}擺錘沿圓弧走的距離是 $s = L\theta$，所以 $\theta = \frac{s}{L}$，
+$V \approx \frac{1}{2}\frac{mg}{L}s^2$。和 $\frac{1}{2}k s^2$ 比較，等效彈力常數 $k_{\text{等效}} = \frac{mg}{L}$，於是
+\[
+  \omega = \sqrt{\frac{k_{\text{等效}}}{m}} = \sqrt{\frac{g}{L}} .
+\]
+\begin{symlist}
+s & 擺錘沿圓弧離開最低點的距離（弧長），單位 m \\
+k_{\text{等效}} & 等效彈力常數 $\frac{mg}{L}$ \\
+\end{symlist}
+例如 $L = \SI{1}{m}$：$\omega = \sqrt{9.8} \approx \SI{3.13}{rad.s^{-1}}$，週期 $T = \frac{2\pi}{\omega} \approx \SI{2.0}{s}$。
+這就是老式落地鐘「一秒擺一邊」的擺長約為 1 公尺的原因。
+\end{solution}
+\end{example}
+
+\begin{example}[HCl 化學鍵的「彈力常數」]
+圖~\ref{fig:c8-morse} 的莫爾斯位能是 $V(r) = D\left(1 - \ee^{-a(r - r_0)}\right)^2 - D$，
+其中 HCl 的 $D \approx \SI{4.62}{eV}$、$a \approx \SI{18.7}{nm^{-1}}$、$r_0 \approx \SI{0.1275}{nm}$。求谷底的等效彈力常數。
+
+\begin{solution}
+令 $u = r - r_0$，並記 $y = \ee^{-au}$。對 $u$ 微分（連鎖律：$\frac{\dd y}{\dd u} = -a y$）：
+\[
+  V' = 2D(1 - y)\cdot(a y), \qquad
+  V'' = 2Da\left[(-\frac{\dd y}{\dd u})\,y + (1 - y)\frac{\dd y}{\dd u}\right] = 2Da\left[a y^2 - a y(1 - y)\right].
+\]
+\begin{symlist}
+u & 離開平衡鍵長的距離 $r - r_0$ \\
+y & 簡寫 $\ee^{-au}$；在谷底 $u = 0$，所以 $y = 1$ \\
+D,\ a & 莫爾斯位能的兩個參數：井深與「井寬的倒數」 \\
+\end{symlist}
+在谷底 $y = 1$：$V' = 0$（確實是谷底），$V''(r_0) = 2Da^2$。代入數字（1 eV $= \SI{1.602e-19}{J}$，$\SI{18.7}{nm^{-1}} = \SI{1.87e10}{m^{-1}}$）：
+\[
+  k_{\text{等效}} = 2Da^2 = 2 \times (4.62 \times \num{1.602e-19}) \times (\num{1.87e10})^2 \approx \SI{518}{N.m^{-1}}.
+\]
+\begin{symlist}
+k_{\text{等效}} & HCl 鍵的等效彈力常數 \\
+\end{symlist}
+這相當於一根很硬的彈簧：掛上 50 kg 的重物（約 490 N），它只會伸長約 1 m。
+在 \S\ref{sec:c8-molecules} 我們會從 HCl 的紅外光譜\textbf{反推}這個數字，得到約 \SI{480}{N.m^{-1}}，兩者相差不到一成
+（差別來自谷底以外的非拋物線部分）。
+\end{solution}
+\end{example}
+
+\begin{physmeaning}[物理意義：為什麼諧振子是物理學最重要的模型？]
+\textbf{1. 穩定就代表有谷底，谷底就代表諧振子。}
+任何處於\textbf{穩定平衡}的系統——被輕推一下會回到原位的東西——都位在某個位能的谷底。
+輕推之後的小振動，自動就是簡諧運動。所以「小振動 $=$ 諧振子」幾乎是一條普遍定律。
+
+\textbf{2. 現實中接近諧振子的例子}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}p{4.8cm}@{}}
+\toprule
+系統 & 「位移」是什麼 & 「彈簧」是什麼 \\
+\midrule
+單擺、鞦韆 & 擺角 & 重力 \\
+雙原子分子（HCl、CO） & 鍵長的變化 & 化學鍵 \\
+晶體中的原子 & 原子偏離格點的距離 & 與鄰近原子間的作用力 \\
+LC 電路 & 電容上的電荷 & 電容的電場能 \\
+空腔中的電磁波模式 & 電場的振幅 & 電場與磁場間的能量交換 \\
+石英晶體、音叉 & 材料的形變 & 材料的彈性 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{3. 與它相違背的例子}
+\begin{itemize}
+  \item \textbf{大幅度的振動}：單擺擺到接近水平時，週期會明顯變長；分子振動得太劇烈就會斷鍵（圖~\ref{fig:c8-morse} 的\ding{173}）。這時高次項不能忽略，稱為\kw{非諧性}{anharmonicity}。
+  \item \textbf{沒有谷底的位能}：自由粒子、斜坡上的球，都不會振動。
+  \item \textbf{有摩擦的振動}：汽車避震器故意加入阻尼，讓振動很快停下。
+\end{itemize}
+
+\textbf{4. 應用}：從石英錶、手機裡的振盪器、建築物抗震設計，到本章後面的紅外光譜、聲子、光子，全都建立在諧振子上。
+\end{physmeaning}
+
+\begin{simplebox}[白話版：任何碗底放大來看都是拋物線]
+拿一個飯碗、一個湯匙、一個山谷的地形圖，它們的形狀都不一樣。
+但如果你拿放大鏡只看\textbf{最底部}一小塊，每一個都像一個規規矩矩的「U」形拋物線。
+一顆彈珠在碗底輕輕晃動時，只「感覺」得到最底部那一小塊的形狀，所以不管碗長什麼樣子，
+彈珠的小晃動都是同一種運動——簡諧運動。
+這就是為什麼學會一個諧振子，等於學會了一大堆物理系統的小振動。
+\end{simplebox}
+
+\begin{think}
+地球上的海浪、心臟的跳動、月亮繞地球轉，這三種「週期性運動」中，哪些可以近似成諧振子？
+（提示：問自己「有沒有一個穩定的平衡位置，偏離後有與偏離量成正比的恢復力？」）
+\end{think}
+
+\begin{bridge}[承上啟下：古典諧振子留下的問題]
+古典諧振子的能量 $E = \frac{1}{2}m\omega^2A^2$ 可以是任何值，機率分布是 U 字形，在轉折點以外的地方絕對找不到物體。
+但第 1 章的普朗克告訴我們，電磁波模式（也是振子！）的能量只能是 $nh\nu$。
+那麼一個量子的諧振子，能量是否真的是一階一階的？波函數會不會「漏」進古典禁區？
+下一節，我們把諧振子的位能放進薛丁格方程。
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{量子諧振子的薛丁格方程}
+\label{sec:c8-schrodinger}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節：古典振子的能量可以連續變化，而且絕不會跑到轉折點外面。\\
+本節：\textbf{把拋物線位能放進薛丁格方程，方程長什麼樣子？}它有沒有一個「天然的」長度與能量尺度？
+我們會先不靠任何技巧，只用「猜」的方法找到最低能量的解，並用數值實驗看出：\textbf{只有特定的能量才行得通。}
+\end{bridge}
+
+\subsection{寫下方程}
+
+先回顧第 4 章的\kw{時間無關薛丁格方程}{time-independent Schrödinger equation}。
+它說：一個能量確定的狀態（稱為\kw{定態}{stationary state}），其波函數 $\psi(x)$ 必須滿足
+\begin{equation}\label{eq:c8-tise-general}
+  \op{H}\psi(x) = E\,\psi(x),
+  \qquad
+  \op{H} = \frac{\op{p}^2}{2m} + V(\op{x}) .
+\end{equation}
+\begin{symlist}
+\psi(x) & 波函數。第 3 章學過：$\abs{\psi(x)}^2\,\dd x$ 是在 $x$ 到 $x + \dd x$ 之間找到粒子的機率 \\
+\op{H} & \kw{哈密頓算符}{Hamiltonian}：總能量（動能＋位能）的算符。「算符」是把一個函數變成另一個函數的操作（第 7 章） \\
+E & 這個定態的能量，是一個數字（單位 J）。用第 6、7 章的話說，$E$ 是 $\op{H}$ 的\textbf{本徵值}，$\psi$ 是對應的\textbf{本徵函數} \\
+\op{p} & 動量算符，作用在波函數上的規則是 $\op{p}\,\psi = -\ii\hbar\,\frac{\dd\psi}{\dd x}$（第 3 章） \\
+\op{x} & 位置算符，作用規則是「乘上 $x$」：$\op{x}\,\psi = x\,\psi(x)$ \\
+V & 位能函數 \\
+\end{symlist}
+
+把諧振子的位能 $V(x) = \frac{1}{2}m\omega^2x^2$ 代進去。動能項要算 $\op{p}^2\psi = \op{p}(\op{p}\psi)$，也就是做兩次「$-\ii\hbar\frac{\dd}{\dd x}$」：
+$\op{p}^2\psi = (-\ii\hbar)^2\frac{\dd^2\psi}{\dd x^2} = -\hbar^2\frac{\dd^2\psi}{\dd x^2}$（因為 $\ii^2 = -1$）。於是得到
+\begin{equation}\label{eq:c8-tise}
+  -\frac{\hbar^2}{2m}\,\frac{\dd^2\psi}{\dd x^2} + \frac{1}{2}m\omega^2x^2\,\psi = E\,\psi .
+\end{equation}
+\begin{symlist}
+-\frac{\hbar^2}{2m}\frac{\dd^2\psi}{\dd x^2} & 動能項：與波函數的\textbf{彎曲程度}（二階導數）有關。波函數彎得越厲害，動能越大 \\
+\frac{1}{2}m\omega^2x^2\psi & 位能項：位能函數乘上波函數 \\
+\hbar & 約化普朗克常數 $\frac{h}{2\pi} \approx \SI{1.055e-34}{J.s}$ \\
+m,\ \omega & 振子的質量與古典角頻率 \\
+E & 待求的能量 \\
+\end{symlist}
+這是本章要解的方程。和第 5 章的無限位能井相比，最大的差別是：位能不再是「井內 0、井外無限大」，
+而是\textbf{處處都在變}的 $x^2$。因此方程的係數會隨 $x$ 改變，不能再直接套 $\sin$ 或 $\cos$。
+
+\paragraph{邊界條件。}第 4 章說過，要成為合法的波函數，$\psi$ 必須能\kw{歸一化}{normalizable}，也就是在整條 $x$ 軸上找到粒子的總機率 $\int_{-\infty}^{\infty}\abs{\psi}^2\,\dd x$ 必須等於 1。
+這要求 $\psi(x)$ 在 $x \to \pm\infty$ 時趨向 0（而且要夠快）。
+就像無限井中「波函數在牆上必須為 0」一樣，\textbf{正是這個條件會挑出特定的能量。}
+
+\subsection{天然的長度與天然的能量}
+
+方程~\eqref{eq:c8-tise} 裡有三個常數：$\hbar$、$m$、$\omega$。一個很有用的想法是：
+\textbf{用這三個常數能湊出什麼樣的長度和能量？}這就像在陌生城市先找出「一條街有多長、一碗麵多少錢」，
+之後所有東西都用這些單位來衡量，數字就會很好讀。
+
+\paragraph{湊出能量。}$\hbar$ 的單位是 J$\cdot$s，$\omega$ 的單位是 $\si{s^{-1}}$，相乘得 J：
+能量尺度就是 $\hbar\omega$。
+
+\paragraph{湊出長度。}我們想找 $\hbar^a m^b \omega^c$ 的單位是 m。更直接的想法是：\textbf{在哪個距離上，位能剛好等於這個能量尺度？}
+令 $\frac{1}{2}m\omega^2x^2 \sim \hbar\omega$（「$\sim$」表示「數量級相同」，不在乎 2 之類的係數），解出 $x^2 \sim \frac{\hbar}{m\omega}$。定義
+\begin{equation}\label{eq:c8-x0}
+  x_0 = \sqrt{\frac{\hbar}{m\omega}} .
+\end{equation}
+\begin{symlist}
+x_0 & 諧振子的\kw{特徵長度}{characteristic length}（也叫振子長度），單位 m。之後會看到，它就是基態波函數的寬度 \\
+\hbar,\ m,\ \omega & 同上 \\
+\end{symlist}
+\textbf{單位檢查：}$\frac{\hbar}{m\omega}$ 的單位是 $\mathrm{J\,s} \times \mathrm{kg^{-1}} \times (\mathrm{s^{-1}})^{-1} = \mathrm{J\,s^2\,kg^{-1}}$，
+而 $\mathrm{J} = \mathrm{kg\,m^2\,s^{-2}}$，代入得 $\mathrm{m^2}$。開根號得 m。$\checkmark$
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}ccc@{}}
+\toprule
+系統 & 特徵長度 $x_0$ & 能量尺度 $\hbar\omega$ & 與什麼比較 \\
+\midrule
+\SI{1}{kg} 物體接 $k = \SI{100}{N.m^{-1}}$ 彈簧（$\omega = \SI{10}{rad.s^{-1}}$） & \SI{3.2e-18}{m} & \SI{6.6e-15}{eV} & 振幅約 \SI{0.1}{m} \\
+被雷射捕捉的鈣離子（$\nu = \SI{1}{MHz}$） & \SI{16}{nm} & \SI{4.1e-9}{eV} & 冷卻到約 \SI{0.05}{mK} 才看得到量子 \\
+HCl 分子的振動（$\nu \approx \SI{8.65e13}{Hz}$） & \SI{0.011}{nm} & \SI{0.36}{eV} & 鍵長 \SI{0.127}{nm}；室溫 $k_BT = \SI{0.026}{eV}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{讀表。}日常的彈簧，$x_0$ 比質子（約 \SI{1e-15}{m}）還小幾百倍，而它的振幅是 \SI{0.1}{m}：
+兩者差了 $10^{16}$ 倍以上，量子效應完全看不見。
+分子的 $x_0$ 則大約是鍵長的十分之一，能量尺度 $\hbar\omega$ 比室溫熱能大十幾倍——量子效應主導一切。
+這正是第 1 章普朗克教我們的判斷法：拿 $\hbar\omega$（$= h\nu$，一階的高度）和 $k_BT$ 比較。
+
+\paragraph{換成無因次的變數。}\kw{無因次}{dimensionless}的意思是「沒有單位的純數字」。
+我們用天然單位來量長度和能量：
+\begin{equation}\label{eq:c8-dimensionless}
+  \xi = \frac{x}{x_0}, \qquad \varepsilon = \frac{2E}{\hbar\omega} .
+\end{equation}
+\begin{symlist}
+\xi & 希臘字母 xi（讀作「克賽」），無因次位置：「$x$ 是 $x_0$ 的幾倍」。例如 $\xi = 2$ 代表離中心兩個特徵長度 \\
+\varepsilon & 希臘字母 epsilon，無因次能量：「$E$ 是 $\frac{1}{2}\hbar\omega$ 的幾倍」。取 2 倍是為了讓等一下的方程最乾淨 \\
+\end{symlist}
+
+\paragraph{一步一步代換。}
+\begin{enumerate}
+  \item \textbf{導數怎麼換？}因為 $x = x_0\xi$，所以 $\dd x = x_0\,\dd\xi$，一階導數 $\frac{\dd\psi}{\dd x} = \frac{1}{x_0}\frac{\dd\psi}{\dd\xi}$；
+        再微一次又多一個 $\frac{1}{x_0}$：$\frac{\dd^2\psi}{\dd x^2} = \frac{1}{x_0^2}\frac{\dd^2\psi}{\dd\xi^2}$。
+  \item \textbf{動能項}：$-\frac{\hbar^2}{2m}\cdot\frac{1}{x_0^2}\frac{\dd^2\psi}{\dd\xi^2}$。
+        代入 $x_0^2 = \frac{\hbar}{m\omega}$：$\frac{\hbar^2}{2m}\cdot\frac{m\omega}{\hbar} = \frac{\hbar\omega}{2}$。所以動能項 $= -\frac{\hbar\omega}{2}\frac{\dd^2\psi}{\dd\xi^2}$。
+  \item \textbf{位能項}：$\frac{1}{2}m\omega^2 x_0^2\xi^2\psi = \frac{1}{2}m\omega^2\cdot\frac{\hbar}{m\omega}\,\xi^2\psi = \frac{\hbar\omega}{2}\xi^2\psi$。
+  \item \textbf{右邊}：$E\psi = \frac{\hbar\omega}{2}\varepsilon\,\psi$（由 $\varepsilon$ 的定義）。
+  \item 三項都有共同因子 $\frac{\hbar\omega}{2}$，全部除掉。
+\end{enumerate}
+結果非常乾淨：
+\begin{equation}\label{eq:c8-dimless-eq}
+  \frac{\dd^2\psi}{\dd\xi^2} = \left(\xi^2 - \varepsilon\right)\psi .
+\end{equation}
+\begin{symlist}
+\frac{\dd^2\psi}{\dd\xi^2} & 波函數對無因次位置 $\xi$ 的二階導數（彎曲程度） \\
+\xi,\ \varepsilon & 無因次位置與無因次能量（式~\eqref{eq:c8-dimensionless}） \\
+\end{symlist}
+所有的 $\hbar$、$m$、$\omega$ 都消失了！這告訴我們一個重要的事實：
+\textbf{所有的諧振子——不論是分子、離子還是彈簧——在天然單位下都是同一個方程，有完全相同的解。}
+分子和彈簧的差別，只在於 $x_0$ 和 $\hbar\omega$ 這兩把「尺」的刻度不同。
+
+\begin{simplebox}[白話版：無因次化就是「換一把合適的尺」]
+描述螞蟻用公釐，描述城市用公里，描述星系用光年。換尺不會改變物理，但會讓數字好讀。
+無因次化就是替每一個諧振子找一把「量身訂做的尺」：長度用 $x_0$ 量，能量用 $\frac{1}{2}\hbar\omega$ 量。
+用這把尺量，全世界的諧振子看起來一模一樣——就像同一張地圖用不同比例尺印出來。
+\end{simplebox}
+
+\subsection{讀懂方程：波函數怎麼彎？}
+
+式~\eqref{eq:c8-dimless-eq} 雖然短，卻藏著所有的物理。第 4 章說過，二階導數代表曲線的彎曲方向：
+\begin{itemize}
+  \item 若 $\frac{\dd^2\psi}{\dd\xi^2}$ 與 $\psi$ \textbf{異號}（$\xi^2 < \varepsilon$，也就是古典允許區）：
+        $\psi > 0$ 時曲線向下彎、$\psi < 0$ 時向上彎——曲線總是\textbf{彎回橫軸}，形成振盪（像 $\sin$、$\cos$）。
+  \item 若 $\frac{\dd^2\psi}{\dd\xi^2}$ 與 $\psi$ \textbf{同號}（$\xi^2 > \varepsilon$，古典禁區）：
+        曲線總是\textbf{彎離橫軸}，要嘛指數衰減到 0，要嘛指數爆炸到無限大。
+\end{itemize}
+古典的轉折點在 $\xi^2 = \varepsilon$，也就是 $\frac{1}{2}m\omega^2x^2 = E$ 的地方——和圖~\ref{fig:c8-classical-energy} 一致。
+
+\paragraph{很遠的地方：高斯尾巴。}當 $\abs{\xi}$ 很大時，$\xi^2$ 遠大於任何固定的 $\varepsilon$，方程近似為 $\frac{\dd^2\psi}{\dd\xi^2} \approx \xi^2\psi$。
+試試看 $\psi = \ee^{-\frac{\xi^2}{2}}$（\kw{高斯函數}{Gaussian function}，第 2 章的「鐘形曲線」）：
+\begin{align}
+  \frac{\dd\psi}{\dd\xi} &= -\xi\,\ee^{-\frac{\xi^2}{2}}, \notag\\
+  \frac{\dd^2\psi}{\dd\xi^2} &= -\ee^{-\frac{\xi^2}{2}} + (-\xi)(-\xi)\,\ee^{-\frac{\xi^2}{2}} = \left(\xi^2 - 1\right)\ee^{-\frac{\xi^2}{2}} . \label{eq:c8-gauss-deriv}
+\end{align}
+\begin{symlist}
+\ee^{-\frac{\xi^2}{2}} & 高斯函數：在 $\xi = 0$ 等於 1，往兩邊快速衰減 \\
+\text{第一行} & 連鎖律：$\ee^{u}$ 對 $\xi$ 微分 $= \ee^{u}\cdot\frac{\dd u}{\dd\xi}$，其中 $u = -\frac{\xi^2}{2}$，$\frac{\dd u}{\dd\xi} = -\xi$ \\
+\text{第二行} & 乘積法則：$(fg)' = f'g + fg'$，其中 $f = -\xi$、$g = \ee^{-\frac{\xi^2}{2}}$ \\
+\end{symlist}
+$\xi$ 很大時 $\xi^2 - 1 \approx \xi^2$，所以高斯函數確實滿足遠處的方程。
+（另一個候選 $\ee^{+\frac{\xi^2}{2}}$ 也滿足，但它會爆炸到無限大、無法歸一化，必須丟掉。）
+
+\subsection{幸運的一猜：基態}
+
+仔細看式~\eqref{eq:c8-gauss-deriv}：$\frac{\dd^2\psi}{\dd\xi^2} = (\xi^2 - 1)\psi$ 不只在遠處近似成立，而是\textbf{處處精確成立}。
+和方程~\eqref{eq:c8-dimless-eq} 逐項比較，只要取 $\varepsilon = 1$，高斯函數就是一個精確解！換回原來的單位：
+\begin{equation}\label{eq:c8-ground-guess}
+  \varepsilon = 1 \;\Longrightarrow\; E = \frac{\varepsilon\hbar\omega}{2} = \frac{1}{2}\hbar\omega,
+  \qquad
+  \psi(x) \propto \ee^{-\frac{\xi^2}{2}} = \ee^{-\frac{m\omega x^2}{2\hbar}} .
+\end{equation}
+\begin{symlist}
+\propto & 「正比於」：還差一個常數倍（歸一化常數），\S\ref{sec:c8-ladder} 會算出來 \\
+\frac{\xi^2}{2} & 代入 $\xi = \frac{x}{x_0}$ 與 $x_0^2 = \frac{\hbar}{m\omega}$：$\frac{x^2}{2x_0^2} = \frac{m\omega x^2}{2\hbar}$ \\
+E & 這個解的能量，恰好是 $\frac{1}{2}\hbar\omega$ \\
+\end{symlist}
+這個高斯形的波函數是能量最低的狀態，稱為\kw{基態}{ground state}。它沒有任何節點（不穿過零），
+而且它的能量\textbf{不是零}，而是 $\frac{1}{2}\hbar\omega$。這個「半階」將在 \S\ref{sec:c8-zeropoint} 詳細討論。
+
+\subsection{數值實驗：只有特定能量行得通}
+
+如果 $\varepsilon$ 不是 1 會怎樣？式~\eqref{eq:c8-dimless-eq} 對任何 $\varepsilon$ 都有解，但那些解大多在遠處爆炸。
+我們可以用電腦「一步一步走」來看：從中心出發，給定 $\psi(0) = 1$、斜率 $\psi'(0) = 0$，
+然後根據方程告訴我們的彎曲程度，一小步一小步往外畫出曲線。這種數值方法稱為\kw{打靶法}{shooting method}：
+就像調整砲口的角度，看砲彈會不會剛好落在靶上。
+
+\begin{figure}[!htb]
+\centering
+\pgfplotsset{cEightshoot/.style={
+  width=0.5\textwidth, height=6.4cm,
+  xmin=-3.8, xmax=3.8, ymin=-1.7, ymax=1.7,
+  axis lines=middle, xlabel={$\xi$}, ylabel={$\psi$},
+  x label style={at={(axis description cs:1,0.5)}, anchor=north east},
+  y label style={at={(axis description cs:0.5,1)}, anchor=south west},
+  xtick={-3,-2,-1,1,2,3}, ytick={-1,1}, tick label style={font=\scriptsize},
+  title style={yshift=7pt},
+  legend style={at={(0.5,-0.06)}, anchor=north, legend columns=3, font=\scriptsize, draw=none, /tikz/every even column/.append style={column sep=6pt}}}}
+\begin{tikzpicture}
+\begin{axis}[cEightshoot, title={\small (a) 偶函數解：$\varepsilon$ 在 1 附近}]
+\addplot[qmorange, thick] coordinates {(-3.800,9.0000) (-3.760,9.0000) (-3.720,9.0000) (-3.680,9.0000) (-3.640,9.0000) (-3.600,9.0000) (-3.560,9.0000) (-3.520,9.0000) (-3.480,9.0000) (-3.440,9.0000) (-3.400,9.0000) (-3.360,9.0000) (-3.320,8.0013) (-3.280,7.0988) (-3.240,6.3096) (-3.200,5.6185) (-3.160,5.0125) (-3.120,4.4802) (-3.080,4.0121) (-3.040,3.5999) (-3.000,3.2363) (-2.960,2.9153) (-2.920,2.6315) (-2.880,2.3803) (-2.840,2.1576) (-2.800,1.9601) (-2.760,1.7847) (-2.720,1.6287) (-2.680,1.4900) (-2.640,1.3666) (-2.600,1.2566) (-2.560,1.1587) (-2.520,1.0714) (-2.480,0.9936) (-2.440,0.9244) (-2.400,0.8628) (-2.360,0.8080) (-2.320,0.7595) (-2.280,0.7165) (-2.240,0.6785) (-2.200,0.6452) (-2.160,0.6160) (-2.120,0.5906) (-2.080,0.5687) (-2.040,0.5500) (-2.000,0.5343) (-1.960,0.5213) (-1.920,0.5109) (-1.880,0.5028) (-1.840,0.4969) (-1.800,0.4931) (-1.760,0.4912) (-1.720,0.4911) (-1.680,0.4927) (-1.640,0.4959) (-1.600,0.5006) (-1.560,0.5067) (-1.520,0.5142) (-1.480,0.5228) (-1.440,0.5327) (-1.400,0.5436) (-1.360,0.5556) (-1.320,0.5684) (-1.280,0.5822) (-1.240,0.5967) (-1.200,0.6119) (-1.160,0.6277) (-1.120,0.6441) (-1.080,0.6610) (-1.040,0.6782) (-1.000,0.6957) (-0.960,0.7135) (-0.920,0.7314) (-0.880,0.7494) (-0.840,0.7673) (-0.800,0.7851) (-0.760,0.8028) (-0.720,0.8201) (-0.680,0.8370) (-0.640,0.8536) (-0.600,0.8695) (-0.560,0.8849) (-0.520,0.8996) (-0.480,0.9135) (-0.440,0.9266) (-0.400,0.9388) (-0.360,0.9500) (-0.320,0.9602) (-0.280,0.9693) (-0.240,0.9773) (-0.200,0.9842) (-0.160,0.9898) (-0.120,0.9943) (-0.080,0.9974) (-0.040,0.9994) (-0.000,1.0000) (0.040,0.9994) (0.080,0.9974) (0.120,0.9943) (0.160,0.9898) (0.200,0.9842) (0.240,0.9773) (0.280,0.9693) (0.320,0.9602) (0.360,0.9500) (0.400,0.9388) (0.440,0.9266) (0.480,0.9135) (0.520,0.8996) (0.560,0.8849) (0.600,0.8695) (0.640,0.8536) (0.680,0.8370) (0.720,0.8201) (0.760,0.8028) (0.800,0.7851) (0.840,0.7673) (0.880,0.7494) (0.920,0.7314) (0.960,0.7135) (1.000,0.6957) (1.040,0.6782) (1.080,0.6610) (1.120,0.6441) (1.160,0.6277) (1.200,0.6119) (1.240,0.5967) (1.280,0.5822) (1.320,0.5684) (1.360,0.5556) (1.400,0.5436) (1.440,0.5327) (1.480,0.5228) (1.520,0.5142) (1.560,0.5067) (1.600,0.5006) (1.640,0.4959) (1.680,0.4927) (1.720,0.4911) (1.760,0.4912) (1.800,0.4931) (1.840,0.4969) (1.880,0.5028) (1.920,0.5109) (1.960,0.5213) (2.000,0.5343) (2.040,0.5500) (2.080,0.5687) (2.120,0.5906) (2.160,0.6160) (2.200,0.6452) (2.240,0.6785) (2.280,0.7165) (2.320,0.7595) (2.360,0.8080) (2.400,0.8628) (2.440,0.9244) (2.480,0.9936) (2.520,1.0714) (2.560,1.1587) (2.600,1.2566) (2.640,1.3666) (2.680,1.4900) (2.720,1.6287) (2.760,1.7847) (2.800,1.9601) (2.840,2.1576) (2.880,2.3803) (2.920,2.6315) (2.960,2.9153) (3.000,3.2363) (3.040,3.5999) (3.080,4.0121) (3.120,4.4802) (3.160,5.0125) (3.200,5.6185) (3.240,6.3096) (3.280,7.0988) (3.320,8.0013) (3.360,9.0000) (3.400,9.0000) (3.440,9.0000) (3.480,9.0000) (3.520,9.0000) (3.560,9.0000) (3.600,9.0000) (3.640,9.0000) (3.680,9.0000) (3.720,9.0000) (3.760,9.0000) (3.800,9.0000)};;
+\addplot[qmblue, very thick] coordinates {(-3.800,0.0007) (-3.760,0.0009) (-3.720,0.0010) (-3.680,0.0011) (-3.640,0.0013) (-3.600,0.0015) (-3.560,0.0018) (-3.520,0.0020) (-3.480,0.0023) (-3.440,0.0027) (-3.400,0.0031) (-3.360,0.0035) (-3.320,0.0040) (-3.280,0.0046) (-3.240,0.0053) (-3.200,0.0060) (-3.160,0.0068) (-3.120,0.0077) (-3.080,0.0087) (-3.040,0.0098) (-3.000,0.0111) (-2.960,0.0125) (-2.920,0.0141) (-2.880,0.0158) (-2.840,0.0177) (-2.800,0.0198) (-2.760,0.0222) (-2.720,0.0247) (-2.680,0.0276) (-2.640,0.0307) (-2.600,0.0340) (-2.560,0.0377) (-2.520,0.0418) (-2.480,0.0462) (-2.440,0.0510) (-2.400,0.0561) (-2.360,0.0617) (-2.320,0.0678) (-2.280,0.0743) (-2.240,0.0814) (-2.200,0.0889) (-2.160,0.0970) (-2.120,0.1057) (-2.080,0.1150) (-2.040,0.1248) (-2.000,0.1353) (-1.960,0.1465) (-1.920,0.1583) (-1.880,0.1708) (-1.840,0.1840) (-1.800,0.1979) (-1.760,0.2125) (-1.720,0.2278) (-1.680,0.2439) (-1.640,0.2606) (-1.600,0.2780) (-1.560,0.2962) (-1.520,0.3150) (-1.480,0.3345) (-1.440,0.3546) (-1.400,0.3753) (-1.360,0.3966) (-1.320,0.4184) (-1.280,0.4408) (-1.240,0.4636) (-1.200,0.4868) (-1.160,0.5103) (-1.120,0.5341) (-1.080,0.5581) (-1.040,0.5823) (-1.000,0.6065) (-0.960,0.6308) (-0.920,0.6549) (-0.880,0.6790) (-0.840,0.7027) (-0.800,0.7261) (-0.760,0.7492) (-0.720,0.7717) (-0.680,0.7936) (-0.640,0.8148) (-0.600,0.8353) (-0.560,0.8549) (-0.520,0.8735) (-0.480,0.8912) (-0.440,0.9077) (-0.400,0.9231) (-0.360,0.9373) (-0.320,0.9501) (-0.280,0.9616) (-0.240,0.9716) (-0.200,0.9802) (-0.160,0.9873) (-0.120,0.9928) (-0.080,0.9968) (-0.040,0.9992) (-0.000,1.0000) (0.040,0.9992) (0.080,0.9968) (0.120,0.9928) (0.160,0.9873) (0.200,0.9802) (0.240,0.9716) (0.280,0.9616) (0.320,0.9501) (0.360,0.9373) (0.400,0.9231) (0.440,0.9077) (0.480,0.8912) (0.520,0.8735) (0.560,0.8549) (0.600,0.8353) (0.640,0.8148) (0.680,0.7936) (0.720,0.7717) (0.760,0.7492) (0.800,0.7261) (0.840,0.7027) (0.880,0.6790) (0.920,0.6549) (0.960,0.6308) (1.000,0.6065) (1.040,0.5823) (1.080,0.5581) (1.120,0.5341) (1.160,0.5103) (1.200,0.4868) (1.240,0.4636) (1.280,0.4408) (1.320,0.4184) (1.360,0.3966) (1.400,0.3753) (1.440,0.3546) (1.480,0.3345) (1.520,0.3150) (1.560,0.2962) (1.600,0.2780) (1.640,0.2606) (1.680,0.2439) (1.720,0.2278) (1.760,0.2125) (1.800,0.1979) (1.840,0.1840) (1.880,0.1708) (1.920,0.1583) (1.960,0.1465) (2.000,0.1353) (2.040,0.1248) (2.080,0.1150) (2.120,0.1057) (2.160,0.0970) (2.200,0.0889) (2.240,0.0814) (2.280,0.0743) (2.320,0.0678) (2.360,0.0617) (2.400,0.0561) (2.440,0.0510) (2.480,0.0462) (2.520,0.0418) (2.560,0.0377) (2.600,0.0340) (2.640,0.0307) (2.680,0.0276) (2.720,0.0247) (2.760,0.0222) (2.800,0.0198) (2.840,0.0177) (2.880,0.0158) (2.920,0.0141) (2.960,0.0125) (3.000,0.0111) (3.040,0.0098) (3.080,0.0087) (3.120,0.0077) (3.160,0.0068) (3.200,0.0060) (3.240,0.0053) (3.280,0.0046) (3.320,0.0040) (3.360,0.0035) (3.400,0.0031) (3.440,0.0027) (3.480,0.0023) (3.520,0.0020) (3.560,0.0018) (3.600,0.0015) (3.640,0.0013) (3.680,0.0011) (3.720,0.0010) (3.760,0.0009) (3.800,0.0007)};;
+\addplot[qmgreen, thick] coordinates {(-3.800,-9.0000) (-3.760,-9.0000) (-3.720,-9.0000) (-3.680,-9.0000) (-3.640,-9.0000) (-3.600,-9.0000) (-3.560,-9.0000) (-3.520,-9.0000) (-3.480,-9.0000) (-3.440,-8.6630) (-3.400,-7.6645) (-3.360,-6.7932) (-3.320,-6.0318) (-3.280,-5.3654) (-3.240,-4.7812) (-3.200,-4.2683) (-3.160,-3.8172) (-3.120,-3.4198) (-3.080,-3.0692) (-3.040,-2.7594) (-3.000,-2.4852) (-2.960,-2.2420) (-2.920,-2.0259) (-2.880,-1.8337) (-2.840,-1.6623) (-2.800,-1.5092) (-2.760,-1.3722) (-2.720,-1.2492) (-2.680,-1.1387) (-2.640,-1.0391) (-2.600,-0.9491) (-2.560,-0.8675) (-2.520,-0.7934) (-2.480,-0.7258) (-2.440,-0.6640) (-2.400,-0.6073) (-2.360,-0.5549) (-2.320,-0.5065) (-2.280,-0.4615) (-2.240,-0.4194) (-2.200,-0.3799) (-2.160,-0.3426) (-2.120,-0.3072) (-2.080,-0.2734) (-2.040,-0.2410) (-2.000,-0.2097) (-1.960,-0.1794) (-1.920,-0.1498) (-1.880,-0.1208) (-1.840,-0.0923) (-1.800,-0.0641) (-1.760,-0.0361) (-1.720,-0.0083) (-1.680,0.0196) (-1.640,0.0475) (-1.600,0.0755) (-1.560,0.1036) (-1.520,0.1320) (-1.480,0.1606) (-1.440,0.1895) (-1.400,0.2186) (-1.360,0.2480) (-1.320,0.2777) (-1.280,0.3075) (-1.240,0.3377) (-1.200,0.3679) (-1.160,0.3984) (-1.120,0.4289) (-1.080,0.4594) (-1.040,0.4900) (-1.000,0.5204) (-0.960,0.5507) (-0.920,0.5807) (-0.880,0.6104) (-0.840,0.6397) (-0.800,0.6685) (-0.760,0.6966) (-0.720,0.7241) (-0.680,0.7508) (-0.640,0.7766) (-0.600,0.8014) (-0.560,0.8252) (-0.520,0.8477) (-0.480,0.8691) (-0.440,0.8890) (-0.400,0.9076) (-0.360,0.9246) (-0.320,0.9400) (-0.280,0.9538) (-0.240,0.9659) (-0.200,0.9762) (-0.160,0.9847) (-0.120,0.9914) (-0.080,0.9962) (-0.040,0.9990) (-0.000,1.0000) (0.040,0.9990) (0.080,0.9962) (0.120,0.9914) (0.160,0.9847) (0.200,0.9762) (0.240,0.9659) (0.280,0.9538) (0.320,0.9400) (0.360,0.9246) (0.400,0.9076) (0.440,0.8890) (0.480,0.8691) (0.520,0.8477) (0.560,0.8252) (0.600,0.8014) (0.640,0.7766) (0.680,0.7508) (0.720,0.7241) (0.760,0.6966) (0.800,0.6685) (0.840,0.6397) (0.880,0.6104) (0.920,0.5807) (0.960,0.5507) (1.000,0.5204) (1.040,0.4900) (1.080,0.4594) (1.120,0.4289) (1.160,0.3984) (1.200,0.3679) (1.240,0.3377) (1.280,0.3075) (1.320,0.2777) (1.360,0.2480) (1.400,0.2186) (1.440,0.1895) (1.480,0.1606) (1.520,0.1320) (1.560,0.1036) (1.600,0.0755) (1.640,0.0475) (1.680,0.0196) (1.720,-0.0083) (1.760,-0.0361) (1.800,-0.0641) (1.840,-0.0923) (1.880,-0.1208) (1.920,-0.1498) (1.960,-0.1794) (2.000,-0.2097) (2.040,-0.2410) (2.080,-0.2734) (2.120,-0.3072) (2.160,-0.3426) (2.200,-0.3799) (2.240,-0.4194) (2.280,-0.4615) (2.320,-0.5065) (2.360,-0.5549) (2.400,-0.6073) (2.440,-0.6640) (2.480,-0.7258) (2.520,-0.7934) (2.560,-0.8675) (2.600,-0.9491) (2.640,-1.0391) (2.680,-1.1387) (2.720,-1.2492) (2.760,-1.3722) (2.800,-1.5092) (2.840,-1.6623) (2.880,-1.8337) (2.920,-2.0259) (2.960,-2.2420) (3.000,-2.4852) (3.040,-2.7594) (3.080,-3.0692) (3.120,-3.4198) (3.160,-3.8172) (3.200,-4.2683) (3.240,-4.7812) (3.280,-5.3654) (3.320,-6.0318) (3.360,-6.7932) (3.400,-7.6645) (3.440,-8.6630) (3.480,-9.0000) (3.520,-9.0000) (3.560,-9.0000) (3.600,-9.0000) (3.640,-9.0000) (3.680,-9.0000) (3.720,-9.0000) (3.760,-9.0000) (3.800,-9.0000)};;
+\legend{$\varepsilon=0.8$, $\varepsilon=1$, $\varepsilon=1.2$}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[cEightshoot, title={\small (b) 奇函數解：$\varepsilon$ 在 3 附近}]
+\addplot[qmorange, thick] coordinates {(-3.800,-8.1621) (-3.760,-7.1807) (-3.720,-6.3298) (-3.680,-5.5909) (-3.640,-4.9483) (-3.600,-4.3886) (-3.560,-3.9003) (-3.520,-3.4738) (-3.480,-3.1007) (-3.440,-2.7739) (-3.400,-2.4873) (-3.360,-2.2356) (-3.320,-2.0142) (-3.280,-1.8195) (-3.240,-1.6479) (-3.200,-1.4967) (-3.160,-1.3633) (-3.120,-1.2456) (-3.080,-1.1418) (-3.040,-1.0502) (-3.000,-0.9694) (-2.960,-0.8982) (-2.920,-0.8357) (-2.880,-0.7808) (-2.840,-0.7328) (-2.800,-0.6909) (-2.760,-0.6546) (-2.720,-0.6234) (-2.680,-0.5968) (-2.640,-0.5744) (-2.600,-0.5558) (-2.560,-0.5407) (-2.520,-0.5289) (-2.480,-0.5201) (-2.440,-0.5140) (-2.400,-0.5106) (-2.360,-0.5096) (-2.320,-0.5108) (-2.280,-0.5142) (-2.240,-0.5195) (-2.200,-0.5267) (-2.160,-0.5356) (-2.120,-0.5461) (-2.080,-0.5580) (-2.040,-0.5714) (-2.000,-0.5860) (-1.960,-0.6017) (-1.920,-0.6184) (-1.880,-0.6359) (-1.840,-0.6543) (-1.800,-0.6732) (-1.760,-0.6926) (-1.720,-0.7124) (-1.680,-0.7323) (-1.640,-0.7523) (-1.600,-0.7721) (-1.560,-0.7916) (-1.520,-0.8107) (-1.480,-0.8291) (-1.440,-0.8467) (-1.400,-0.8633) (-1.360,-0.8788) (-1.320,-0.8929) (-1.280,-0.9055) (-1.240,-0.9165) (-1.200,-0.9256) (-1.160,-0.9326) (-1.120,-0.9376) (-1.080,-0.9401) (-1.040,-0.9403) (-1.000,-0.9378) (-0.960,-0.9327) (-0.920,-0.9247) (-0.880,-0.9139) (-0.840,-0.9001) (-0.800,-0.8832) (-0.760,-0.8634) (-0.720,-0.8404) (-0.680,-0.8144) (-0.640,-0.7854) (-0.600,-0.7533) (-0.560,-0.7183) (-0.520,-0.6805) (-0.480,-0.6399) (-0.440,-0.5967) (-0.400,-0.5510) (-0.360,-0.5029) (-0.320,-0.4527) (-0.280,-0.4006) (-0.240,-0.3467) (-0.200,-0.2913) (-0.160,-0.2346) (-0.120,-0.1769) (-0.080,-0.1184) (-0.040,-0.0593) (-0.000,-0.0000) (0.040,0.0593) (0.080,0.1184) (0.120,0.1769) (0.160,0.2346) (0.200,0.2913) (0.240,0.3467) (0.280,0.4006) (0.320,0.4527) (0.360,0.5029) (0.400,0.5510) (0.440,0.5967) (0.480,0.6399) (0.520,0.6805) (0.560,0.7183) (0.600,0.7533) (0.640,0.7854) (0.680,0.8144) (0.720,0.8404) (0.760,0.8634) (0.800,0.8832) (0.840,0.9001) (0.880,0.9139) (0.920,0.9247) (0.960,0.9327) (1.000,0.9378) (1.040,0.9403) (1.080,0.9401) (1.120,0.9376) (1.160,0.9326) (1.200,0.9256) (1.240,0.9165) (1.280,0.9055) (1.320,0.8929) (1.360,0.8788) (1.400,0.8633) (1.440,0.8467) (1.480,0.8291) (1.520,0.8107) (1.560,0.7916) (1.600,0.7721) (1.640,0.7523) (1.680,0.7323) (1.720,0.7124) (1.760,0.6926) (1.800,0.6732) (1.840,0.6543) (1.880,0.6359) (1.920,0.6184) (1.960,0.6017) (2.000,0.5860) (2.040,0.5714) (2.080,0.5580) (2.120,0.5461) (2.160,0.5356) (2.200,0.5267) (2.240,0.5195) (2.280,0.5142) (2.320,0.5108) (2.360,0.5096) (2.400,0.5106) (2.440,0.5140) (2.480,0.5201) (2.520,0.5289) (2.560,0.5407) (2.600,0.5558) (2.640,0.5744) (2.680,0.5968) (2.720,0.6234) (2.760,0.6546) (2.800,0.6909) (2.840,0.7328) (2.880,0.7808) (2.920,0.8357) (2.960,0.8982) (3.000,0.9694) (3.040,1.0502) (3.080,1.1418) (3.120,1.2456) (3.160,1.3633) (3.200,1.4967) (3.240,1.6479) (3.280,1.8195) (3.320,2.0142) (3.360,2.2356) (3.400,2.4873) (3.440,2.7739) (3.480,3.1007) (3.520,3.4738) (3.560,3.9003) (3.600,4.3886) (3.640,4.9483) (3.680,5.5909) (3.720,6.3298) (3.760,7.1807) (3.800,8.1621)};;
+\addplot[qmblue, very thick] coordinates {(-3.800,-0.0041) (-3.760,-0.0047) (-3.720,-0.0055) (-3.680,-0.0063) (-3.640,-0.0072) (-3.600,-0.0082) (-3.560,-0.0094) (-3.520,-0.0107) (-3.480,-0.0121) (-3.440,-0.0138) (-3.400,-0.0156) (-3.360,-0.0176) (-3.320,-0.0199) (-3.280,-0.0224) (-3.240,-0.0253) (-3.200,-0.0284) (-3.160,-0.0318) (-3.120,-0.0356) (-3.080,-0.0398) (-3.040,-0.0444) (-3.000,-0.0495) (-2.960,-0.0550) (-2.920,-0.0610) (-2.880,-0.0676) (-2.840,-0.0747) (-2.800,-0.0824) (-2.760,-0.0908) (-2.720,-0.0999) (-2.680,-0.1096) (-2.640,-0.1201) (-2.600,-0.1314) (-2.560,-0.1434) (-2.520,-0.1563) (-2.480,-0.1699) (-2.440,-0.1845) (-2.400,-0.1999) (-2.360,-0.2162) (-2.320,-0.2334) (-2.280,-0.2515) (-2.240,-0.2705) (-2.200,-0.2903) (-2.160,-0.3110) (-2.120,-0.3325) (-2.080,-0.3548) (-2.040,-0.3779) (-2.000,-0.4017) (-1.960,-0.4261) (-1.920,-0.4510) (-1.880,-0.4765) (-1.840,-0.5024) (-1.800,-0.5286) (-1.760,-0.5550) (-1.720,-0.5815) (-1.680,-0.6079) (-1.640,-0.6342) (-1.600,-0.6601) (-1.560,-0.6856) (-1.520,-0.7105) (-1.480,-0.7346) (-1.440,-0.7577) (-1.400,-0.7797) (-1.360,-0.8004) (-1.320,-0.8196) (-1.280,-0.8372) (-1.240,-0.8530) (-1.200,-0.8668) (-1.160,-0.8784) (-1.120,-0.8876) (-1.080,-0.8944) (-1.040,-0.8986) (-1.000,-0.9000) (-0.960,-0.8986) (-0.920,-0.8941) (-0.880,-0.8866) (-0.840,-0.8759) (-0.800,-0.8620) (-0.760,-0.8449) (-0.720,-0.8245) (-0.680,-0.8008) (-0.640,-0.7738) (-0.600,-0.7437) (-0.560,-0.7104) (-0.520,-0.6741) (-0.480,-0.6348) (-0.440,-0.5927) (-0.400,-0.5479) (-0.360,-0.5007) (-0.320,-0.4512) (-0.280,-0.3995) (-0.240,-0.3460) (-0.200,-0.2909) (-0.160,-0.2344) (-0.120,-0.1768) (-0.080,-0.1183) (-0.040,-0.0593) (-0.000,-0.0000) (0.040,0.0593) (0.080,0.1183) (0.120,0.1768) (0.160,0.2344) (0.200,0.2909) (0.240,0.3460) (0.280,0.3995) (0.320,0.4512) (0.360,0.5007) (0.400,0.5479) (0.440,0.5927) (0.480,0.6348) (0.520,0.6741) (0.560,0.7104) (0.600,0.7437) (0.640,0.7738) (0.680,0.8008) (0.720,0.8245) (0.760,0.8449) (0.800,0.8620) (0.840,0.8759) (0.880,0.8866) (0.920,0.8941) (0.960,0.8986) (1.000,0.9000) (1.040,0.8986) (1.080,0.8944) (1.120,0.8876) (1.160,0.8784) (1.200,0.8668) (1.240,0.8530) (1.280,0.8372) (1.320,0.8196) (1.360,0.8004) (1.400,0.7797) (1.440,0.7577) (1.480,0.7346) (1.520,0.7105) (1.560,0.6856) (1.600,0.6601) (1.640,0.6342) (1.680,0.6079) (1.720,0.5815) (1.760,0.5550) (1.800,0.5286) (1.840,0.5024) (1.880,0.4765) (1.920,0.4510) (1.960,0.4261) (2.000,0.4017) (2.040,0.3779) (2.080,0.3548) (2.120,0.3325) (2.160,0.3110) (2.200,0.2903) (2.240,0.2705) (2.280,0.2515) (2.320,0.2334) (2.360,0.2162) (2.400,0.1999) (2.440,0.1845) (2.480,0.1699) (2.520,0.1563) (2.560,0.1434) (2.600,0.1314) (2.640,0.1201) (2.680,0.1096) (2.720,0.0999) (2.760,0.0908) (2.800,0.0824) (2.840,0.0747) (2.880,0.0676) (2.920,0.0610) (2.960,0.0550) (3.000,0.0495) (3.040,0.0444) (3.080,0.0398) (3.120,0.0356) (3.160,0.0318) (3.200,0.0284) (3.240,0.0253) (3.280,0.0224) (3.320,0.0199) (3.360,0.0176) (3.400,0.0156) (3.440,0.0138) (3.480,0.0121) (3.520,0.0107) (3.560,0.0094) (3.600,0.0082) (3.640,0.0072) (3.680,0.0063) (3.720,0.0055) (3.760,0.0047) (3.800,0.0041)};;
+\addplot[qmgreen, thick] coordinates {(-3.800,6.0195) (-3.760,5.3082) (-3.720,4.6900) (-3.680,4.1518) (-3.640,3.6824) (-3.600,3.2723) (-3.560,2.9135) (-3.520,2.5989) (-3.480,2.3225) (-3.440,2.0794) (-3.400,1.8650) (-3.360,1.6756) (-3.320,1.5079) (-3.280,1.3592) (-3.240,1.2269) (-3.200,1.1089) (-3.160,1.0035) (-3.120,0.9089) (-3.080,0.8239) (-3.040,0.7472) (-3.000,0.6778) (-2.960,0.6146) (-2.920,0.5569) (-2.880,0.5039) (-2.840,0.4551) (-2.800,0.4098) (-2.760,0.3676) (-2.720,0.3279) (-2.680,0.2905) (-2.640,0.2549) (-2.600,0.2209) (-2.560,0.1881) (-2.520,0.1563) (-2.480,0.1254) (-2.440,0.0950) (-2.400,0.0650) (-2.360,0.0353) (-2.320,0.0058) (-2.280,-0.0237) (-2.240,-0.0534) (-2.200,-0.0831) (-2.160,-0.1131) (-2.120,-0.1433) (-2.080,-0.1739) (-2.040,-0.2047) (-2.000,-0.2359) (-1.960,-0.2674) (-1.920,-0.2991) (-1.880,-0.3311) (-1.840,-0.3632) (-1.800,-0.3955) (-1.760,-0.4277) (-1.720,-0.4599) (-1.680,-0.4920) (-1.640,-0.5237) (-1.600,-0.5550) (-1.560,-0.5857) (-1.520,-0.6157) (-1.480,-0.6449) (-1.440,-0.6730) (-1.400,-0.6998) (-1.360,-0.7253) (-1.320,-0.7493) (-1.280,-0.7714) (-1.240,-0.7917) (-1.200,-0.8098) (-1.160,-0.8257) (-1.120,-0.8391) (-1.080,-0.8499) (-1.040,-0.8580) (-1.000,-0.8631) (-0.960,-0.8652) (-0.920,-0.8641) (-0.880,-0.8598) (-0.840,-0.8522) (-0.800,-0.8411) (-0.760,-0.8266) (-0.720,-0.8087) (-0.680,-0.7872) (-0.640,-0.7624) (-0.600,-0.7341) (-0.560,-0.7025) (-0.520,-0.6677) (-0.480,-0.6297) (-0.440,-0.5887) (-0.400,-0.5449) (-0.360,-0.4985) (-0.320,-0.4496) (-0.280,-0.3985) (-0.240,-0.3454) (-0.200,-0.2905) (-0.160,-0.2342) (-0.120,-0.1767) (-0.080,-0.1183) (-0.040,-0.0593) (-0.000,-0.0000) (0.040,0.0593) (0.080,0.1183) (0.120,0.1767) (0.160,0.2342) (0.200,0.2905) (0.240,0.3454) (0.280,0.3985) (0.320,0.4496) (0.360,0.4985) (0.400,0.5449) (0.440,0.5887) (0.480,0.6297) (0.520,0.6677) (0.560,0.7025) (0.600,0.7341) (0.640,0.7624) (0.680,0.7872) (0.720,0.8087) (0.760,0.8266) (0.800,0.8411) (0.840,0.8522) (0.880,0.8598) (0.920,0.8641) (0.960,0.8652) (1.000,0.8631) (1.040,0.8580) (1.080,0.8499) (1.120,0.8391) (1.160,0.8257) (1.200,0.8098) (1.240,0.7917) (1.280,0.7714) (1.320,0.7493) (1.360,0.7253) (1.400,0.6998) (1.440,0.6730) (1.480,0.6449) (1.520,0.6157) (1.560,0.5857) (1.600,0.5550) (1.640,0.5237) (1.680,0.4920) (1.720,0.4599) (1.760,0.4277) (1.800,0.3955) (1.840,0.3632) (1.880,0.3311) (1.920,0.2991) (1.960,0.2674) (2.000,0.2359) (2.040,0.2047) (2.080,0.1739) (2.120,0.1433) (2.160,0.1131) (2.200,0.0831) (2.240,0.0534) (2.280,0.0237) (2.320,-0.0058) (2.360,-0.0353) (2.400,-0.0650) (2.440,-0.0950) (2.480,-0.1254) (2.520,-0.1563) (2.560,-0.1881) (2.600,-0.2209) (2.640,-0.2549) (2.680,-0.2905) (2.720,-0.3279) (2.760,-0.3676) (2.800,-0.4098) (2.840,-0.4551) (2.880,-0.5039) (2.920,-0.5569) (2.960,-0.6146) (3.000,-0.6778) (3.040,-0.7472) (3.080,-0.8239) (3.120,-0.9089) (3.160,-1.0035) (3.200,-1.1089) (3.240,-1.2269) (3.280,-1.3592) (3.320,-1.5079) (3.360,-1.6756) (3.400,-1.8650) (3.440,-2.0794) (3.480,-2.3225) (3.520,-2.5989) (3.560,-2.9135) (3.600,-3.2723) (3.640,-3.6824) (3.680,-4.1518) (3.720,-4.6900) (3.760,-5.3082) (3.800,-6.0195)};;
+\legend{$\varepsilon=2.8$, $\varepsilon=3$, $\varepsilon=3.2$}
+\end{axis}
+\end{tikzpicture}
+\caption{打靶法的數值結果。(a) 從中心出發、斜率為 0 的解：$\varepsilon$ 稍微小於 1，尾巴向上爆炸；稍微大於 1，尾巴向下爆炸；
+只有 $\varepsilon = 1$ 恰好平穩地衰減到 0。(b) 從中心出發、數值為 0 的奇函數解：只有 $\varepsilon = 3$ 能歸一化。
+繼續試下去會發現允許的值是 $\varepsilon = 1, 3, 5, 7, \ldots$。}
+\label{fig:c8-shooting}
+\end{figure}
+
+\paragraph{讀圖。}圖~\ref{fig:c8-shooting}(a) 中三條曲線在中間幾乎重疊，差別全在尾巴：
+\begin{itemize}
+  \item $\varepsilon = 0.8$（能量太小）：波函數在中間彎得不夠，還沒回到 0 就進入古典禁區，被「彎離橫軸」的規則甩向 $+\infty$。
+  \item $\varepsilon = 1.2$（能量太大）：在中間彎得太多，衝過了 0，進入禁區後被甩向 $-\infty$。
+  \item $\varepsilon = 1$（恰好）：剛好在「往上爆」與「往下爆」之間，平穩地貼近 0——這是唯一能歸一化的選擇。
+\end{itemize}
+圖 (b) 對奇函數（中心為 0、左右反號）做同樣的實驗，找到的是 $\varepsilon = 3$。
+把這個實驗做下去，會發現\textbf{允許的 $\varepsilon$ 恰好是所有正奇數}：$\varepsilon = 2n + 1$，$n = 0, 1, 2, \ldots$ 換回能量：
+\begin{equation}\label{eq:c8-energy-preview}
+  E = \frac{\varepsilon\hbar\omega}{2} = \frac{(2n+1)\hbar\omega}{2} = \left(n + \frac{1}{2}\right)\hbar\omega .
+\end{equation}
+\begin{symlist}
+n & 非負整數 $0, 1, 2, \ldots$，稱為能階的\kw{量子數}{quantum number} \\
+E & 允許的能量，只能是這些分立值 \\
+\end{symlist}
+這正是本章最重要的結果。但「電腦試出來」不是證明——下一節我們會用一個漂亮的代數方法，\textbf{嚴格證明}它。
+
+\begin{simplebox}[白話版：為什麼只有特定能量行得通？]
+想像你在一條兩端向上翹的滑板道（拋物線）上丟一顆球，要求球最後\textbf{剛好停在很遠的地方的地面上}——
+不能飛上天，也不能鑽到地底下。
+丟得太輕（能量太小）或太重（能量太大），球都會「越界」；只有某些特定的力道剛剛好。
+波函數在遠處「不能爆炸」就是這樣的要求，它像一個嚴格的考官，只讓特定的能量通過。
+這和第 5 章有限位能井中「只有特定能量能讓兩邊都衰減」的道理完全相同。
+\end{simplebox}
+
+\begin{physmeaning}[物理意義：量子化來自「邊界條件」]
+\textbf{1. 量子化不是額外的假設。}普朗克在 1900 年必須「假設」能量是一份一份的；
+而在薛丁格方程中，只要要求波函數能歸一化（粒子不能跑到無限遠），能量量子化就\textbf{自動出現}。
+這是量子力學比舊量子論深刻的地方。
+
+\textbf{2. 束縛才會量子化。}被位能「關住」的粒子（束縛態）能量量子化；
+沒被關住的自由粒子（第 5 章）能量可以連續變化。諧振子的拋物線位能無限升高，粒子永遠被關住，所以\textbf{所有}能階都是分立的。
+真實分子的位能在遠處會變平（圖~\ref{fig:c8-morse}），所以只有有限個束縛振動能階，更高的能量就是分子解離。
+
+\textbf{3. 應用：}打靶法是實際的計算工具，計算化學與半導體設計軟體常用類似的數值方法，求任意形狀位能中的能階。
+\end{physmeaning}
+
+\begin{bridge}[承上啟下：需要一個更聰明的方法]
+我們已經知道：基態是高斯函數，能量 $\frac{1}{2}\hbar\omega$；數值實驗顯示能階是 $\left(n + \frac{1}{2}\right)\hbar\omega$。
+但我們還不知道\textbf{為什麼}能階恰好等間距，也還沒找出激發態的波函數。
+直接解微分方程可以做到（\S\ref{sec:c8-wavefunctions} 的選讀），但很繁瑣。
+狄拉克找到了一個幾乎不用解微分方程的方法：把哈密頓算符「因式分解」。這就是下一節的階梯算符。
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{階梯算符法}
+\label{sec:c8-ladder}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節用數值實驗「看到」能階是 $\left(n + \frac{1}{2}\right)\hbar\omega$，但沒有證明。\\
+本節：\textbf{能不能不解微分方程，只用對易關係 $\comm{\op{x}}{\op{p}} = \ii\hbar$，就推出全部的能階？}
+答案是可以。這個方法叫\kw{階梯算符法}{ladder operator method}，也叫代數法。
+它是本章的核心，請慢慢讀：每一行計算，我們都會說明用了什麼規則。
+\end{bridge}
+
+\subsection{工具回顧：算符、對易子與「順序很重要」}
+
+在開始之前，先把第 7 章的三個工具複習一遍，因為接下來的每一步都會用到。
+
+\paragraph{(1) 算符的乘積是「先後做兩件事」。}$\op{A}\op{B}\,\psi$ 的意思是：先把 $\op{B}$ 作用在 $\psi$ 上，再把 $\op{A}$ 作用在結果上（\textbf{從右往左讀}）。
+和第 6 章的矩陣一樣，\textbf{算符的乘積一般不能交換順序}：$\op{A}\op{B} \neq \op{B}\op{A}$。
+
+\paragraph{(2) 對易子衡量「交換順序差多少」。}
+\begin{equation}\label{eq:c8-commutator-def}
+  \comm{\op{A}}{\op{B}} = \op{A}\op{B} - \op{B}\op{A} .
+\end{equation}
+\begin{symlist}
+\comm{\op{A}}{\op{B}} & $\op{A}$ 與 $\op{B}$ 的\kw{對易子}{commutator}。若它等於 0，稱兩者\textbf{可對易}（順序無所謂）\\
+\op{A},\ \op{B} & 任意兩個算符 \\
+\end{symlist}
+一個馬上會用到的改寫：由定義移項，$\op{A}\op{B} = \op{B}\op{A} + \comm{\op{A}}{\op{B}}$。
+也就是說，\textbf{交換兩個算符的順序時，要補上一個對易子作為「修正項」。}
+
+\paragraph{(3) 位置與動量不可對易。}第 7 章推導過：
+\begin{equation}\label{eq:c8-xp}
+  \comm{\op{x}}{\op{p}} = \ii\hbar .
+\end{equation}
+\begin{symlist}
+\op{x} & 位置算符：乘上 $x$ \\
+\op{p} & 動量算符：$-\ii\hbar\frac{\dd}{\dd x}$ \\
+\ii\hbar & 虛數單位 $\ii$（$\ii^2 = -1$，第 2 章）乘上約化普朗克常數 \\
+\end{symlist}
+\textbf{快速驗證}（作用在任意函數 $f(x)$ 上）：
+\begin{itemize}
+  \item $\op{x}\op{p}f = x\left(-\ii\hbar f'\right)$（先微分，再乘 $x$）；
+  \item $\op{p}\op{x}f = -\ii\hbar\frac{\dd}{\dd x}(xf) = -\ii\hbar\left(f + xf'\right)$（先乘 $x$，再微分；用乘積法則）；
+  \item 相減：$\op{x}\op{p}f - \op{p}\op{x}f = -\ii\hbar xf' + \ii\hbar f + \ii\hbar xf' = \ii\hbar f$。
+\end{itemize}
+對任何 $f$ 都成立，所以 $\comm{\op{x}}{\op{p}} = \ii\hbar$。
+這個小小的「$\ii\hbar$」就是量子力學與古典力學的全部差別，本節會看到它如何變成零點能。
+
+\subsection{靈感：把 $a^2 + b^2$ 因式分解}
+
+第 2 章學複數時有一個恆等式：對任何\textbf{數字} $a$、$b$，
+\begin{equation}\label{eq:c8-factor-numbers}
+  (a - \ii b)(a + \ii b) = a^2 + \ii ab - \ii ba - \ii^2 b^2 = a^2 + b^2 .
+\end{equation}
+\begin{symlist}
+a,\ b & 任意實數 \\
+\ii ab - \ii ba & 對數字而言 $ab = ba$，所以這兩項互相抵消 \\
+-\ii^2b^2 & 因為 $\ii^2 = -1$，所以 $-\ii^2b^2 = +b^2$ \\
+\end{symlist}
+「平方和」可以拆成兩個因式的乘積。而諧振子的哈密頓量正好是一個平方和：「$p^2$ ＋ $x^2$」（各帶一些常數）。
+狄拉克的想法是：\textbf{能不能把 $\op{H}$ 也拆成兩個因式？}困難在於 $\op{x}$ 與 $\op{p}$ 不可對易，中間兩項不會抵消。
+我們就來看看，那兩項到底剩下什麼。
+
+\paragraph{第一步：用天然單位寫 $\op{H}$。}沿用上一節的特徵長度 $x_0 = \sqrt{\frac{\hbar}{m\omega}}$，定義無因次的位置與動量算符：
+\begin{equation}\label{eq:c8-XP}
+  \op{X} = \frac{\op{x}}{x_0}, \qquad \op{P} = \frac{x_0}{\hbar}\,\op{p} .
+\end{equation}
+\begin{symlist}
+\op{X} & 無因次位置算符（「以 $x_0$ 為單位的位置」） \\
+\op{P} & 無因次動量算符：動量以 $\frac{\hbar}{x_0}$ 為單位。$\frac{\hbar}{x_0}$ 的單位是 $\mathrm{J\,s\,m^{-1}} = \si{kg.m.s^{-1}}$，確實是動量單位 \\
+\end{symlist}
+驗算 $\op{H}$ 的兩項（利用 $x_0^2 = \frac{\hbar}{m\omega}$）：
+\begin{itemize}
+  \item 動能：$\op{p} = \frac{\hbar}{x_0}\op{P}$，所以 $\frac{\op{p}^2}{2m} = \frac{\hbar^2}{2mx_0^2}\op{P}^2 = \frac{\hbar^2}{2m}\cdot\frac{m\omega}{\hbar}\op{P}^2 = \frac{\hbar\omega}{2}\op{P}^2$；
+  \item 位能：$\op{x} = x_0\op{X}$，所以 $\frac{1}{2}m\omega^2\op{x}^2 = \frac{1}{2}m\omega^2\cdot\frac{\hbar}{m\omega}\op{X}^2 = \frac{\hbar\omega}{2}\op{X}^2$。
+\end{itemize}
+於是
+\begin{equation}\label{eq:c8-H-XP}
+  \op{H} = \frac{\hbar\omega}{2}\left(\op{X}^2 + \op{P}^2\right),
+  \qquad
+  \comm{\op{X}}{\op{P}} = \frac{x_0}{x_0\hbar}\comm{\op{x}}{\op{p}} = \frac{\ii\hbar}{\hbar} = \ii .
+\end{equation}
+\begin{symlist}
+\op{H} & 哈密頓算符，寫成「無因次平方和」乘上能量尺度 $\frac{\hbar\omega}{2}$ \\
+\comm{\op{X}}{\op{P}} & 常數可以提出對易子外面：$\comm{c_1\op{x}}{c_2\op{p}} = c_1c_2\comm{\op{x}}{\op{p}}$，這裡 $c_1 = \frac{1}{x_0}$、$c_2 = \frac{x_0}{\hbar}$ \\
+\end{symlist}
+在天然單位下，連 $\hbar$ 都消失了：$\comm{\op{X}}{\op{P}} = \ii$。
+
+\subsection{定義階梯算符}
+
+仿照 $(a - \ii b)(a + \ii b)$，定義兩個新算符：
+\begin{definition}[階梯算符（升算符與降算符）]
+\begin{equation}\label{eq:c8-a-def}
+  \op{a} = \frac{1}{\sqrt{2}}\left(\op{X} + \ii\op{P}\right),
+  \qquad
+  \op{a}^\dagger = \frac{1}{\sqrt{2}}\left(\op{X} - \ii\op{P}\right).
+\end{equation}
+\begin{symlist}
+\op{a} & \kw{降算符}{lowering operator}，也稱\kw{湮滅算符}{annihilation operator}，讀作「a」（名稱的由來見下文） \\
+\op{a}^\dagger & \kw{升算符}{raising operator}，也稱\kw{產生算符}{creation operator}，讀作「a dagger」（dagger 是「匕首」，指 $\dagger$ 這個符號） \\
+\frac{1}{\sqrt{2}} & 為了讓後面的式子最整齊而加上的常數 \\
+\op{X},\ \op{P} & 無因次位置與動量算符（式~\eqref{eq:c8-XP}） \\
+\end{symlist}
+兩者合稱\kw{階梯算符}{ladder operators}。
+\end{definition}
+
+\paragraph{$\dagger$ 是什麼？}第 6、7 章學過：一個矩陣的\kw{厄米共軛}{Hermitian conjugate}（記作 $\dagger$）是「轉置再取複數共軛」；
+算符也有同樣的運算。對我們最重要的兩條規則是：
+\begin{itemize}
+  \item 可觀測量（例如 $\op{X}$、$\op{P}$）是厄米算符，所以 $\op{X}^\dagger = \op{X}$、$\op{P}^\dagger = \op{P}$；
+  \item 數字取共軛：$(c\,\op{A})^\dagger = c^*\op{A}^\dagger$，其中 $\ii^* = -\ii$。
+\end{itemize}
+所以 $\left(\op{X} + \ii\op{P}\right)^\dagger = \op{X} - \ii\op{P}$：$\op{a}^\dagger$ 確實是 $\op{a}$ 的厄米共軛，這就是符號的由來。
+注意 $\op{a} \neq \op{a}^\dagger$，所以 $\op{a}$ \textbf{不是}厄米算符，它本身不是一個可觀測量——它是一個「工具」，不是一個「測量」。
+
+\paragraph{反過來寫。}把式~\eqref{eq:c8-a-def} 的兩式相加、相減，可以解出 $\op{X}$ 與 $\op{P}$：
+\begin{equation}\label{eq:c8-XP-from-a}
+  \op{X} = \frac{1}{\sqrt{2}}\left(\op{a} + \op{a}^\dagger\right),
+  \qquad
+  \op{P} = \frac{1}{\ii\sqrt{2}}\left(\op{a} - \op{a}^\dagger\right) = \frac{\ii}{\sqrt{2}}\left(\op{a}^\dagger - \op{a}\right).
+\end{equation}
+\begin{symlist}
+\text{相加} & $\op{a} + \op{a}^\dagger = \frac{1}{\sqrt{2}}(2\op{X})$，兩邊乘 $\frac{\sqrt{2}}{2} = \frac{1}{\sqrt{2}}$ 得 $\op{X}$ \\
+\text{相減} & $\op{a} - \op{a}^\dagger = \frac{1}{\sqrt{2}}(2\ii\op{P})$，得 $\op{P} = \frac{\op{a} - \op{a}^\dagger}{\ii\sqrt{2}}$；再用 $\frac{1}{\ii} = -\ii$ 改寫 \\
+\end{symlist}
+這兩條式子之後計算 $\ev{x}$、$\ev{x^2}$ 時非常好用。
+
+\subsection{關鍵計算：$\op{a}^\dagger\op{a}$ 等於什麼？}
+
+現在做「因式分解」的核心計算。\textbf{每一步都要保持算符的先後順序}，不可以隨意交換 $\op{X}$ 與 $\op{P}$。
+
+\begin{align}
+  \op{a}^\dagger\op{a}
+  &= \frac{1}{\sqrt{2}}\left(\op{X} - \ii\op{P}\right)\cdot\frac{1}{\sqrt{2}}\left(\op{X} + \ii\op{P}\right) \label{eq:c8-ada-1}\\
+  &= \frac{1}{2}\left(\op{X}\op{X} + \ii\op{X}\op{P} - \ii\op{P}\op{X} - \ii^2\op{P}\op{P}\right) \label{eq:c8-ada-2}\\
+  &= \frac{1}{2}\left(\op{X}^2 + \op{P}^2 + \ii\left(\op{X}\op{P} - \op{P}\op{X}\right)\right) \label{eq:c8-ada-3}\\
+  &= \frac{1}{2}\left(\op{X}^2 + \op{P}^2 + \ii\,\comm{\op{X}}{\op{P}}\right) \label{eq:c8-ada-4}\\
+  &= \frac{1}{2}\left(\op{X}^2 + \op{P}^2 + \ii\cdot\ii\right)
+   = \frac{1}{2}\left(\op{X}^2 + \op{P}^2\right) - \frac{1}{2} . \label{eq:c8-ada-5}
+\end{align}
+\begin{symlist}
+\eqref{eq:c8-ada-1} & 代入定義~\eqref{eq:c8-a-def}；兩個 $\frac{1}{\sqrt{2}}$ 相乘得 $\frac{1}{2}$ \\
+\eqref{eq:c8-ada-2} & 分配律展開成四項。\textbf{注意順序}：左邊因式的項永遠寫在左邊，所以第三項是 $\op{P}\op{X}$ 而不是 $\op{X}\op{P}$ \\
+\eqref{eq:c8-ada-3} & $-\ii^2 = +1$，所以第四項是 $+\op{P}^2$；把第二、三項的 $\ii$ 提出來 \\
+\eqref{eq:c8-ada-4} & 括號裡正是對易子的定義~\eqref{eq:c8-commutator-def} \\
+\eqref{eq:c8-ada-5} & 代入 $\comm{\op{X}}{\op{P}} = \ii$（式~\eqref{eq:c8-H-XP}），而 $\ii\cdot\ii = -1$ \\
+\end{symlist}
+
+如果 $\op{X}$、$\op{P}$ 是普通數字，式~\eqref{eq:c8-ada-3} 的括號會等於零，結果就是乾淨的 $\frac{1}{2}(X^2 + P^2)$，和式~\eqref{eq:c8-factor-numbers} 一樣。
+\textbf{正因為它們不可對易，多出了一個 $-\frac{1}{2}$。}移項得 $\op{X}^2 + \op{P}^2 = 2\op{a}^\dagger\op{a} + 1$，代回式~\eqref{eq:c8-H-XP}：
+\begin{equation}\label{eq:c8-H-a}
+  \boxed{\;\op{H} = \hbar\omega\left(\op{a}^\dagger\op{a} + \frac{1}{2}\right)\;}
+\end{equation}
+\begin{symlist}
+\op{H} & 諧振子的哈密頓算符 \\
+\op{a}^\dagger\op{a} & 先降再升（從右往左讀：先作用 $\op{a}$，再作用 $\op{a}^\dagger$） \\
+\frac{1}{2} & 來自 $\comm{\op{x}}{\op{p}} = \ii\hbar$ 的「修正項」；它就是零點能的來源 \\
+\end{symlist}
+
+用同樣的方法算反過來的順序（留給你練習，只有第三項的符號不同）：
+\begin{equation}\label{eq:c8-aad}
+  \op{a}\op{a}^\dagger = \frac{1}{2}\left(\op{X}^2 + \op{P}^2\right) + \frac{1}{2} .
+\end{equation}
+\begin{symlist}
+\op{a}\op{a}^\dagger & 先升再降；展開時中間兩項變成 $-\ii\op{X}\op{P} + \ii\op{P}\op{X} = -\ii\comm{\op{X}}{\op{P}} = -\ii\cdot\ii = +1$，乘上 $\frac{1}{2}$ 得 $+\frac{1}{2}$ \\
+\end{symlist}
+把式~\eqref{eq:c8-aad} 減去式~\eqref{eq:c8-ada-5}，$\op{X}^2 + \op{P}^2$ 消掉：
+\begin{equation}\label{eq:c8-a-comm}
+  \boxed{\;\comm{\op{a}}{\op{a}^\dagger} = \op{a}\op{a}^\dagger - \op{a}^\dagger\op{a} = 1\;}
+\end{equation}
+\begin{symlist}
+\comm{\op{a}}{\op{a}^\dagger} & 階梯算符的對易子；「$=1$」的意思是它等於「乘以 1」這個算符（什麼都不改變） \\
+\end{symlist}
+這是階梯算符最重要的性質。從現在起，\textbf{我們只需要式~\eqref{eq:c8-H-a} 和式~\eqref{eq:c8-a-comm}}，
+再也不用回頭看 $\op{x}$、$\op{p}$ 或任何微分。
+
+\begin{keyidea}[零點能的真正來源]
+比較「數字」和「算符」兩種世界：
+\begin{itemize}
+  \item 若 $x$ 與 $p$ 可以交換（古典物理），$\op{H} = \hbar\omega\,\op{a}^\dagger\op{a}$，最低能量可以是 0；
+  \item 因為 $\comm{\op{x}}{\op{p}} = \ii\hbar \neq 0$（量子力學），$\op{H} = \hbar\omega\left(\op{a}^\dagger\op{a} + \frac{1}{2}\right)$，多了 $\frac{1}{2}\hbar\omega$。
+\end{itemize}
+\textbf{零點能 $\frac{1}{2}\hbar\omega$ 不是額外的假設，而是「位置與動量不可對易」的直接後果。}
+\end{keyidea}
+
+\subsection{數目算符}
+
+給 $\op{a}^\dagger\op{a}$ 一個名字：
+\begin{equation}\label{eq:c8-N}
+  \op{N} = \op{a}^\dagger\op{a}, \qquad \op{H} = \hbar\omega\left(\op{N} + \frac{1}{2}\right).
+\end{equation}
+\begin{symlist}
+\op{N} & \kw{數目算符}{number operator}。它是厄米算符：$\left(\op{a}^\dagger\op{a}\right)^\dagger = \op{a}^\dagger\left(\op{a}^\dagger\right)^\dagger = \op{a}^\dagger\op{a}$（乘積取 $\dagger$ 時順序要顛倒，且 $\dagger$ 兩次回到原樣） \\
+\end{symlist}
+因為 $\op{H}$ 只是 $\op{N}$ 乘上常數再加常數，\textbf{$\op{H}$ 的本徵態就是 $\op{N}$ 的本徵態}。
+若 $\op{N}\ket{\nu} = \nu\ket{\nu}$（$\nu$ 是某個還不知道的數），則
+\begin{equation}\label{eq:c8-E-nu}
+  \op{H}\ket{\nu} = \hbar\omega\left(\nu + \frac{1}{2}\right)\ket{\nu} .
+\end{equation}
+\begin{symlist}
+\ket{\nu} & $\op{N}$ 的本徵態（狄拉克符號，第 7 章），以它的本徵值 $\nu$ 作標籤 \\
+\nu & $\op{N}$ 的本徵值（希臘字母 nu；這裡暫時用它，因為還不知道它是不是整數） \\
+\end{symlist}
+所以\textbf{求能階 $=$ 求 $\op{N}$ 可能有哪些本徵值}。接下來三小節就要回答這個問題。
+
+\subsection{升與降：為什麼叫「階梯」}
+
+先算兩個對易子。只用到 $\op{N} = \op{a}^\dagger\op{a}$ 與 $\comm{\op{a}}{\op{a}^\dagger} = 1$：
+\begin{align}
+  \comm{\op{N}}{\op{a}}
+  &= \op{a}^\dagger\op{a}\,\op{a} - \op{a}\,\op{a}^\dagger\op{a}
+   = \left(\op{a}^\dagger\op{a} - \op{a}\op{a}^\dagger\right)\op{a}
+   = -\comm{\op{a}}{\op{a}^\dagger}\op{a} = -\op{a}, \label{eq:c8-Na}\\
+  \comm{\op{N}}{\op{a}^\dagger}
+  &= \op{a}^\dagger\op{a}\,\op{a}^\dagger - \op{a}^\dagger\,\op{a}^\dagger\op{a}
+   = \op{a}^\dagger\left(\op{a}\op{a}^\dagger - \op{a}^\dagger\op{a}\right)
+   = \op{a}^\dagger\comm{\op{a}}{\op{a}^\dagger} = \op{a}^\dagger . \label{eq:c8-Nad}
+\end{align}
+\begin{symlist}
+\text{第一行} & 由對易子定義寫出兩項；兩項的\textbf{最右邊}都是 $\op{a}$，把它提到括號右邊（只能往同一邊提，不能換位置）；括號是 $-\comm{\op{a}}{\op{a}^\dagger} = -1$ \\
+\text{第二行} & 兩項的\textbf{最左邊}都是 $\op{a}^\dagger$，把它提到括號左邊；括號是 $\comm{\op{a}}{\op{a}^\dagger} = 1$ \\
+\end{symlist}
+
+\paragraph{$\op{a}^\dagger$ 把本徵值加 1。}設 $\op{N}\ket{\nu} = \nu\ket{\nu}$，考慮新的態 $\op{a}^\dagger\ket{\nu}$（先把 $\op{a}^\dagger$ 作用在 $\ket{\nu}$ 上）。
+用 $\op{N}$ 作用在它上面：
+\begin{align}
+  \op{N}\left(\op{a}^\dagger\ket{\nu}\right)
+  &= \left(\op{a}^\dagger\op{N} + \comm{\op{N}}{\op{a}^\dagger}\right)\ket{\nu} \label{eq:c8-raise-1}\\
+  &= \left(\op{a}^\dagger\op{N} + \op{a}^\dagger\right)\ket{\nu}
+   = \op{a}^\dagger\left(\nu + 1\right)\ket{\nu}
+   = (\nu + 1)\left(\op{a}^\dagger\ket{\nu}\right). \label{eq:c8-raise-2}
+\end{align}
+\begin{symlist}
+\eqref{eq:c8-raise-1} & 用「交換順序要補對易子」：$\op{N}\op{a}^\dagger = \op{a}^\dagger\op{N} + \comm{\op{N}}{\op{a}^\dagger}$ \\
+\eqref{eq:c8-raise-2} & 代入式~\eqref{eq:c8-Nad}；再用 $\op{N}\ket{\nu} = \nu\ket{\nu}$，最後數字 $(\nu+1)$ 可以移到最前面 \\
+\end{symlist}
+結論：\textbf{$\op{a}^\dagger\ket{\nu}$ 也是 $\op{N}$ 的本徵態，本徵值是 $\nu + 1$。}
+代入式~\eqref{eq:c8-E-nu}，能量多了恰好 $\hbar\omega$。
+
+\paragraph{$\op{a}$ 把本徵值減 1。}完全相同的步驟，用式~\eqref{eq:c8-Na}：
+\begin{equation}\label{eq:c8-lower}
+  \op{N}\left(\op{a}\ket{\nu}\right) = \left(\op{a}\op{N} - \op{a}\right)\ket{\nu} = (\nu - 1)\left(\op{a}\ket{\nu}\right).
+\end{equation}
+\begin{symlist}
+\op{a}\ket{\nu} & 降算符作用後的新態；它是本徵值 $\nu - 1$ 的本徵態，能量少了 $\hbar\omega$ \\
+\end{symlist}
+
+這就是「階梯」的意思：從任何一個能階出發，$\op{a}^\dagger$ 帶你往上爬一階，$\op{a}$ 帶你往下走一階，每一階的高度\textbf{都是} $\hbar\omega$。
+\textbf{這回答了本章開頭的問題：能階之所以等間距，是因為 $\comm{\op{N}}{\op{a}^\dagger} = \op{a}^\dagger$——升算符每次恰好加 1。}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 能量軸
+  \draw[->, thick] (0,-0.2) -- (0,7.3) node[above] {能量 $E$};
+  \draw[thick] (-0.12,0) -- (0.12,0) node[left=4pt] {$0$};
+  \draw[qmgray, dotted] (0.12,0) -- (6.2,0);
+  \begin{scope}[xshift=1cm]
+  % 能階
+  \foreach \n in {0,...,5} {
+    \pgfmathsetmacro{\y}{1.1*(\n+0.5)}
+    \draw[qmblue, very thick] (1.2,\y) -- (5.2,\y);
+    \node[anchor=west] at (5.35,\y) {$\ket{\n}$：$E_{\n} = \left(\n+\frac{1}{2}\right)\hbar\omega$};
+  }
+  \node[qmblue] at (3.2,6.55) {$\vdots$};
+  % 升算符箭頭
+  \foreach \n in {0,...,4} {
+    \pgfmathsetmacro{\ya}{1.1*(\n+0.5)+0.08}
+    \pgfmathsetmacro{\yb}{1.1*(\n+1.5)-0.08}
+    \draw[->, qmgreen, thick] (1.6,\ya) -- (1.6,\yb);
+  }
+  \node[qmgreen!70!black, anchor=east, align=right] at (1.1,4.4) {$\op{a}^\dagger$\\往上一階};
+  % 降算符箭頭
+  \foreach \n in {1,...,5} {
+    \pgfmathsetmacro{\ya}{1.1*(\n+0.5)-0.08}
+    \pgfmathsetmacro{\yb}{1.1*(\n-0.5)+0.08}
+    \draw[->, qmorange, thick] (4.6,\ya) -- (4.6,\yb);
+  }
+  \node[qmorange, anchor=east, align=right] at (4.45,2.2) {$\op{a}$\\往下一階};
+  % 底部
+  \draw[->, qmred, thick] (4.6,0.47) -- (4.6,0.05);
+  \node[qmred, font=\Large] at (4.6,-0.05) {$\times$};
+  \node[qmred, anchor=north, align=center] at (4.6,-0.3) {$\op{a}\ket{0} = 0$：\\梯子到底了};
+  % 間距標示
+  \draw[<->, qmteal, thick] (3.0,1.1*3.5+0.06) -- (3.0,1.1*4.5-0.06) node[midway, right] {$\hbar\omega$};
+  \draw[<->, qmteal, thick] (0.6,0.04) -- (0.6,0.55-0.04) node[midway, right] {$\frac{1}{2}\hbar\omega$};
+  \end{scope}
+\end{tikzpicture}
+\caption{諧振子的能階梯子。升算符 $\op{a}^\dagger$ 讓態往上爬一階、能量增加 $\hbar\omega$；降算符 $\op{a}$ 讓態往下走一階。
+梯子的每一階都一樣高。最底下一階是 $\ket{0}$，能量 $\frac{1}{2}\hbar\omega$；對它再用 $\op{a}$ 會得到零向量（不是一個態），梯子到此為止。}
+\label{fig:c8-ladder}
+\end{figure}
+
+\subsection{梯子的底：為什麼 $n$ 必須是非負整數}
+
+梯子可以無限往上爬，但能不能無限往下走？不行。我們來證明 $\nu$ 永遠不會是負的。
+
+\paragraph{第一步：$\nu \geq 0$。}取一個歸一化的本徵態 $\ket{\nu}$（$\braket{\nu}{\nu} = 1$），計算 $\op{N}$ 的期望值：
+\begin{equation}\label{eq:c8-nu-positive}
+  \nu = \nu\braket{\nu}{\nu} = \matel{\nu}{\op{N}}{\nu} = \matel{\nu}{\op{a}^\dagger\op{a}}{\nu} = \left\|\,\op{a}\ket{\nu}\,\right\|^2 \geq 0 .
+\end{equation}
+\begin{symlist}
+\braket{\nu}{\nu} & 態與自己的內積（第 7 章），歸一化時等於 1 \\
+\matel{\nu}{\op{N}}{\nu} & 把 $\op{N}$ 夾在 bra 與 ket 之間；因為 $\op{N}\ket{\nu} = \nu\ket{\nu}$，它等於 $\nu\braket{\nu}{\nu}$ \\
+\left\|\,\cdot\,\right\|^2 & 向量長度的平方。關鍵規則（第 7 章）：態 $\op{a}\ket{\nu}$ 對應的 bra 是 $\bra{\nu}\op{a}^\dagger$，所以 $\bra{\nu}\op{a}^\dagger\,\op{a}\ket{\nu}$ 就是 $\op{a}\ket{\nu}$ 與自己的內積 \\
+\end{symlist}
+任何向量的長度平方都不可能是負的，所以 $\nu \geq 0$；而且 $\nu = 0$ 若且唯若 $\op{a}\ket{\nu}$ 是零向量。
+
+\paragraph{第二步：梯子必須剛好停在 0。}假設有一個 $\nu = 2.3$ 的態。反覆用 $\op{a}$ 往下走：$2.3 \to 1.3 \to 0.3 \to -0.7$……
+走到 $-0.7$ 就違反了第一步！唯一的逃生口是：在走到負數之前，$\op{a}$ 作用的結果剛好變成\textbf{零向量}（零向量不是一個物理態，梯子就斷了）。
+但由第一步，$\op{a}\ket{\nu} = 0$ 只在 $\nu = 0$ 時發生。所以往下走的過程\textbf{必須剛好落在 $\nu = 0$}，
+這要求起點 $\nu$ 本身是整數。$\nu = 2.3$ 的態不可能存在。
+
+\paragraph{第三步：$\nu = 0$ 的態確實存在。}我們在上一節已經找到它（高斯函數），下一小節會再用 $\op{a}\ket{0} = 0$ 直接求出來。
+
+把三步合起來，改用 $n$ 表示整數：
+\begin{keyidea}[量子諧振子的能階]
+\begin{equation}\label{eq:c8-En}
+  E_n = \left(n + \frac{1}{2}\right)\hbar\omega = \left(n + \frac{1}{2}\right)h\nu, \qquad n = 0, 1, 2, 3, \ldots
+\end{equation}
+\begin{symlist}
+E_n & 第 $n$ 個能階的能量，單位 J 或 eV \\
+n & 量子數：$\op{N}$ 的本徵值，只能是非負整數；物理意義是「振子裝了幾份能量 $\hbar\omega$」 \\
+\hbar\omega & 相鄰兩階的間距，也是振子吸收或放出的一份能量；$\hbar\omega = h\nu$（$\nu$ 在這裡是古典振動頻率） \\
+\frac{1}{2}\hbar\omega & 最低能量（$n = 0$），稱為\kw{零點能}{zero-point energy} \\
+\end{symlist}
+\begin{itemize}
+  \item 能階\textbf{等間距}，間距 $\hbar\omega$ 恰好等於「古典振動頻率 $\times$ 普朗克常數」；
+  \item 最低能量\textbf{不是 0}，而是 $\frac{1}{2}\hbar\omega$。
+\end{itemize}
+\end{keyidea}
+
+請注意第二種寫法中的 $\nu$ 是頻率，與前面暫用的本徵值 $\nu$ 無關——從這裡起，本徵值一律改用整數 $n$。
+
+\begin{simplebox}[白話版：一座只能一階一階走的樓梯]
+把諧振子的能量想成一座樓梯：
+\begin{itemize}
+  \item $\op{a}^\dagger$ 是「上樓一階」的指令，$\op{a}$ 是「下樓一階」的指令；
+  \item 每一階都一樣高（$\hbar\omega$），因為兩個指令每次都只改變「1」；
+  \item 樓梯有地下室的地板：走到最底層 $\ket{0}$ 後，再按「下樓」就什麼都不會發生（結果是零）；
+  \item 但這個最底層並不在地面（能量 0），而是\textbf{墊高了半階}——因為量子世界的位置和動量不能同時為零（\S\ref{sec:c8-zeropoint}）。
+\end{itemize}
+第 1 章普朗克畫的「能量樓梯」（每階 $h\nu$），現在終於從量子力學\textbf{推導}出來了，只是整座樓梯被墊高了半階。
+\end{simplebox}
+
+\subsection{精確的升降公式與 $\ket{n}$ 的建構}
+
+$\op{a}^\dagger\ket{n}$ 是本徵值 $n + 1$ 的態，但它可能還差一個常數倍才是歸一化的 $\ket{n+1}$。寫成 $\op{a}^\dagger\ket{n} = c\ket{n+1}$，求 $c$：
+\begin{equation}\label{eq:c8-cn}
+  \abs{c}^2 = \left\|\,\op{a}^\dagger\ket{n}\,\right\|^2 = \matel{n}{\op{a}\op{a}^\dagger}{n}
+  = \matel{n}{\op{a}^\dagger\op{a} + 1}{n} = n + 1 .
+\end{equation}
+\begin{symlist}
+c & 待求的常數；習慣上取正實數 \\
+\text{第二個等號} & $\op{a}^\dagger\ket{n}$ 的 bra 是 $\bra{n}\left(\op{a}^\dagger\right)^\dagger = \bra{n}\op{a}$ \\
+\text{第三個等號} & 用式~\eqref{eq:c8-a-comm} 移項：$\op{a}\op{a}^\dagger = \op{a}^\dagger\op{a} + 1$ \\
+\text{最後} & $\op{a}^\dagger\op{a} = \op{N}$，而 $\op{N}\ket{n} = n\ket{n}$，$\braket{n}{n} = 1$ \\
+\end{symlist}
+同理 $\left\|\,\op{a}\ket{n}\,\right\|^2 = \matel{n}{\op{a}^\dagger\op{a}}{n} = n$。所以
+\begin{equation}\label{eq:c8-ladder-action}
+  \boxed{\;\op{a}^\dagger\ket{n} = \sqrt{n+1}\,\ket{n+1}, \qquad \op{a}\ket{n} = \sqrt{n}\,\ket{n-1}\;}
+\end{equation}
+\begin{symlist}
+\sqrt{n+1} & 升一階時乘上的係數 \\
+\sqrt{n} & 降一階時乘上的係數；$n = 0$ 時為 0，正好是「$\op{a}\ket{0} = 0$」 \\
+\end{symlist}
+
+\paragraph{從基態建出所有的態。}反覆使用升算符：
+$\op{a}^\dagger\ket{0} = \sqrt{1}\ket{1}$，
+$\left(\op{a}^\dagger\right)^2\ket{0} = \op{a}^\dagger\ket{1} = \sqrt{2}\ket{2}$，
+$\left(\op{a}^\dagger\right)^3\ket{0} = \sqrt{2}\,\op{a}^\dagger\ket{2} = \sqrt{2}\sqrt{3}\ket{3}$……規律是
+\begin{equation}\label{eq:c8-n-from-0}
+  \ket{n} = \frac{1}{\sqrt{n!}}\left(\op{a}^\dagger\right)^n\ket{0} .
+\end{equation}
+\begin{symlist}
+n! & $n$ 的階乘 $1 \times 2 \times \cdots \times n$（規定 $0! = 1$）；$\sqrt{1}\sqrt{2}\cdots\sqrt{n} = \sqrt{n!}$ \\
+\left(\op{a}^\dagger\right)^n & 連續作用 $n$ 次升算符 \\
+\end{symlist}
+\textbf{只要知道基態，就能用 $\op{a}^\dagger$ 一階一階造出所有激發態。}
+
+\begin{example}[升降算符的練習]
+計算 (a) $\op{a}^\dagger\op{a}\ket{3}$；(b) $\op{a}\op{a}^\dagger\ket{3}$；(c) $\op{a}^2\ket{2}$；(d) $\matel{2}{\op{a}^\dagger}{1}$。
+
+\begin{solution}
+每一步都用式~\eqref{eq:c8-ladder-action}，並記住\textbf{從右往左}作用。
+\begin{enumerate}[label=(\alph*)]
+  \item 先降：$\op{a}\ket{3} = \sqrt{3}\ket{2}$；再升：$\op{a}^\dagger\left(\sqrt{3}\ket{2}\right) = \sqrt{3}\sqrt{3}\ket{3} = 3\ket{3}$。
+        這正是 $\op{N}\ket{3} = 3\ket{3}$：數目算符「數出」這個態在第 3 階。
+  \item 先升：$\op{a}^\dagger\ket{3} = \sqrt{4}\ket{4} = 2\ket{4}$；再降：$\op{a}\left(2\ket{4}\right) = 2\sqrt{4}\ket{3} = 4\ket{3}$。
+        比 (a) 多了 1，和 $\comm{\op{a}}{\op{a}^\dagger} = 1$ 一致。
+  \item $\op{a}\ket{2} = \sqrt{2}\ket{1}$，再一次 $\op{a}\left(\sqrt{2}\ket{1}\right) = \sqrt{2}\sqrt{1}\ket{0} = \sqrt{2}\ket{0}$。
+  \item $\op{a}^\dagger\ket{1} = \sqrt{2}\ket{2}$，所以 $\matel{2}{\op{a}^\dagger}{1} = \sqrt{2}\braket{2}{2} = \sqrt{2}$。
+\end{enumerate}
+\end{solution}
+\end{example}
+
+\subsection{矩陣的樣子（連接第 6 章）}
+
+第 6、7 章說過：選定一組基底後，每個算符都可以寫成一個矩陣，第 $m$ 列第 $n$ 行的元素是 $\matel{m}{\op{A}}{n}$。
+用 $\ket{0}, \ket{1}, \ket{2}, \ldots$ 當基底（它們彼此正交、長度為 1），由式~\eqref{eq:c8-ladder-action}，
+$\matel{m}{\op{a}}{n} = \sqrt{n}\,\braket{m}{n-1}$，只有 $m = n - 1$ 時不為零。寫出左上角 $4 \times 4$ 的部分（列、行編號都從 0 開始）：
+\begin{equation}\label{eq:c8-a-matrix}
+  \op{a} \to
+  \begin{pmatrix}
+    0 & \sqrt{1} & 0 & 0 \\
+    0 & 0 & \sqrt{2} & 0 \\
+    0 & 0 & 0 & \sqrt{3} \\
+    0 & 0 & 0 & 0
+  \end{pmatrix},
+  \qquad
+  \op{a}^\dagger \to
+  \begin{pmatrix}
+    0 & 0 & 0 & 0 \\
+    \sqrt{1} & 0 & 0 & 0 \\
+    0 & \sqrt{2} & 0 & 0 \\
+    0 & 0 & \sqrt{3} & 0
+  \end{pmatrix}.
+\end{equation}
+\begin{symlist}
+\to & 「在這組基底下表示成」 \\
+\sqrt{n} & 出現在 $\op{a}$ 主對角線\textbf{上方}一格：第 $n-1$ 列、第 $n$ 行 \\
+\op{a}^\dagger & 是 $\op{a}$ 的轉置（元素都是實數，共軛不改變任何東西），數字在主對角線\textbf{下方}一格 \\
+\end{symlist}
+（真正的矩陣是無限大的，這裡只寫出左上角。）
+用第 6 章的矩陣乘法可以驗證 $\op{a}^\dagger\op{a}$ 是對角矩陣 $\mathrm{diag}(0, 1, 2, 3)$：
+例如 $(\op{a}^\dagger\op{a})$ 的第 1 列第 1 行 $=$（$\op{a}^\dagger$ 的第 1 列）$\cdot$（$\op{a}$ 的第 1 行）$= (\sqrt{1}, 0, 0, 0)\cdot(\sqrt{1}, 0, 0, 0) = 1$。於是
+\begin{equation}\label{eq:c8-H-matrix}
+  \op{H} \to \hbar\omega
+  \begin{pmatrix}
+    \frac{1}{2} & 0 & 0 & 0 \\
+    0 & \frac{3}{2} & 0 & 0 \\
+    0 & 0 & \frac{5}{2} & 0 \\
+    0 & 0 & 0 & \frac{7}{2}
+  \end{pmatrix}.
+\end{equation}
+\begin{symlist}
+\op{H} & 在自己的本徵態基底下是對角矩陣，對角元素就是能階 $E_n$（第 6 章：本徵向量基底下，矩陣是對角的） \\
+\end{symlist}
+\textbf{歷史註記}：這正是量子力學最早的形式——1925 年海森堡、玻恩、約旦的\kw{矩陣力學}{matrix mechanics}，
+就是用這樣的無限矩陣處理振子，並得到了 $\frac{1}{2}h\nu$ 的零點能。
+
+\subsection{基態波函數：從 $\op{a}\ket{0} = 0$ 直接求出}
+
+梯子的底滿足 $\op{a}\ket{0} = 0$。把它翻譯成\textbf{位置表象}（第 7 章：$\psi_0(x) = \braket{x}{0}$，也就是一般的波函數）。
+在無因次變數 $\xi = \frac{x}{x_0}$ 下：
+$\op{X}$ 是「乘上 $\xi$」，
+$\op{P} = \frac{x_0}{\hbar}\op{p} = \frac{x_0}{\hbar}\left(-\ii\hbar\frac{\dd}{\dd x}\right) = -\ii x_0\cdot\frac{1}{x_0}\frac{\dd}{\dd\xi} = -\ii\frac{\dd}{\dd\xi}$。
+所以
+\begin{equation}\label{eq:c8-a-diff}
+  \op{a} = \frac{1}{\sqrt{2}}\left(\xi + \ii\left(-\ii\frac{\dd}{\dd\xi}\right)\right) = \frac{1}{\sqrt{2}}\left(\xi + \frac{\dd}{\dd\xi}\right),
+  \qquad
+  \op{a}^\dagger = \frac{1}{\sqrt{2}}\left(\xi - \frac{\dd}{\dd\xi}\right).
+\end{equation}
+\begin{symlist}
+\ii\cdot(-\ii) & $= -\ii^2 = 1$，所以 $\ii\op{P} = \frac{\dd}{\dd\xi}$ \\
+\xi & 無因次位置 \\
+\frac{\dd}{\dd\xi} & 「對 $\xi$ 微分」這個動作 \\
+\end{symlist}
+
+\paragraph{解一階微分方程。}$\op{a}\psi_0 = 0$ 變成
+\begin{equation}\label{eq:c8-ground-ode}
+  \frac{\dd\psi_0}{\dd\xi} = -\xi\,\psi_0 .
+\end{equation}
+\begin{symlist}
+\psi_0(\xi) & 基態波函數 \\
+\text{來源} & $\frac{1}{\sqrt{2}}\left(\xi\psi_0 + \frac{\dd\psi_0}{\dd\xi}\right) = 0$，乘以 $\sqrt{2}$ 後移項 \\
+\end{symlist}
+這只是\textbf{一階}微分方程，比原本的二階薛丁格方程簡單得多。用\kw{分離變數}{separation of variables}（第 4 章用過）：
+把含 $\psi_0$ 的放一邊、含 $\xi$ 的放另一邊，$\frac{\dd\psi_0}{\psi_0} = -\xi\,\dd\xi$，兩邊積分：
+\begin{equation}\label{eq:c8-ground-integrate}
+  \ln\psi_0 = -\frac{\xi^2}{2} + C
+  \quad\Longrightarrow\quad
+  \psi_0 = \ee^{C}\,\ee^{-\frac{\xi^2}{2}} = A\,\ee^{-\frac{\xi^2}{2}} .
+\end{equation}
+\begin{symlist}
+\ln & 自然對數；$\int\frac{\dd\psi}{\psi} = \ln\psi$ \\
+C & 積分常數 \\
+A & $= \ee^C$，歸一化常數，待定 \\
+\end{symlist}
+和上一節「猜」到的高斯函數完全一樣！這次是\textbf{推導}出來的，而且證明了基態只有這一個（一階方程的解只差一個常數倍）。
+
+\paragraph{歸一化。}要求 $\int_{-\infty}^{\infty}\abs{\psi_0}^2\,\dd x = 1$。回到 $x$：$\abs{\psi_0}^2 = A^2\ee^{-\xi^2} = A^2\ee^{-\frac{x^2}{x_0^2}}$。
+需要第 2 章的\kw{高斯積分}{Gaussian integral}：
+\begin{equation}\label{eq:c8-gauss-integral}
+  \int_{-\infty}^{\infty}\ee^{-\alpha x^2}\,\dd x = \sqrt{\frac{\pi}{\alpha}} .
+\end{equation}
+\begin{symlist}
+\alpha & 任意正數；這裡 $\alpha = \frac{1}{x_0^2}$ \\
+\end{symlist}
+於是 $A^2\sqrt{\pi x_0^2} = A^2\sqrt{\pi}\,x_0 = 1$，$A = \left(\frac{1}{\pi x_0^2}\right)^{\frac{1}{4}} = \left(\frac{m\omega}{\pi\hbar}\right)^{\frac{1}{4}}$。最後：
+\begin{keyidea}[諧振子的基態波函數]
+\begin{equation}\label{eq:c8-psi0}
+  \psi_0(x) = \left(\frac{m\omega}{\pi\hbar}\right)^{\frac{1}{4}}\ee^{-\frac{m\omega x^2}{2\hbar}}
+            = \frac{1}{\pi^{\frac{1}{4}}\sqrt{x_0}}\,\ee^{-\frac{x^2}{2x_0^2}},
+  \qquad E_0 = \frac{1}{2}\hbar\omega .
+\end{equation}
+\begin{symlist}
+\psi_0(x) & 基態波函數，單位 $\mathrm{m}^{-\frac{1}{2}}$（使 $\abs{\psi_0}^2\,\dd x$ 無單位，是機率） \\
+\left(\frac{m\omega}{\pi\hbar}\right)^{\frac{1}{4}} & 歸一化常數，由高斯積分得到 \\
+x_0 & 特徵長度 $\sqrt{\frac{\hbar}{m\omega}}$；它設定了高斯函數的寬度 \\
+\end{symlist}
+\end{keyidea}
+
+\begin{example}[用升算符造出第一激發態]
+由 $\psi_0 \propto \ee^{-\frac{\xi^2}{2}}$，求 $\psi_1 = \op{a}^\dagger\psi_0$。
+
+\begin{solution}
+用式~\eqref{eq:c8-a-diff} 的 $\op{a}^\dagger = \frac{1}{\sqrt{2}}\left(\xi - \frac{\dd}{\dd\xi}\right)$，並記 $\psi_0 = A\,\ee^{-\frac{\xi^2}{2}}$：
+\[
+  \op{a}^\dagger\psi_0 = \frac{1}{\sqrt{2}}\left(\xi\psi_0 - \frac{\dd\psi_0}{\dd\xi}\right)
+  = \frac{1}{\sqrt{2}}\left(\xi\psi_0 - (-\xi\psi_0)\right) = \sqrt{2}\,\xi\,\psi_0 .
+\]
+\begin{symlist}
+\frac{\dd\psi_0}{\dd\xi} & $= -\xi\psi_0$（式~\eqref{eq:c8-ground-ode}） \\
+\frac{2}{\sqrt{2}} & $= \sqrt{2}$ \\
+\end{symlist}
+所以 $\psi_1(\xi) = \sqrt{2}A\,\xi\,\ee^{-\frac{\xi^2}{2}}$：高斯函數乘上 $\xi$。它在 $\xi = 0$ 處為零（一個節點），左右反號（奇函數）。
+而且由式~\eqref{eq:c8-ladder-action}，$\op{a}^\dagger\ket{0} = \sqrt{1}\ket{1}$，所以這個結果\textbf{已經自動歸一化}了。
+這和圖~\ref{fig:c8-shooting}(b) 中 $\varepsilon = 3$（即 $n = 1$）的曲線形狀一致。
+\end{solution}
+\end{example}
+
+\begin{physmeaning}[物理意義：為什麼叫「產生」與「湮滅」？]
+\textbf{1. 一份一份地增減能量。}$\op{a}^\dagger$ 把振子的能量增加恰好一份 $\hbar\omega$；$\op{a}$ 拿走一份。
+如果把每一份能量看成一個「粒子」（在電磁場中它叫\textbf{光子}，在晶體中叫\textbf{聲子}），
+那麼 $\op{a}^\dagger$ 就是「產生一個粒子」，$\op{a}$ 就是「消滅一個粒子」，$\op{N}$ 則「數」有幾個粒子——這就是名字的由來，
+\S\ref{sec:c8-phonons} 與 \S\ref{sec:c8-photons} 會把這個觀點說得更清楚。
+
+\textbf{2. 一套可以一直重複使用的方法。}只要一個系統的 $\op{H}$ 能寫成 $\hbar\omega\left(\op{a}^\dagger\op{a} + \frac{1}{2}\right)$、且 $\comm{\op{a}}{\op{a}^\dagger} = 1$，
+本節的所有結果就自動成立，不需要重做一次。第 9 章的角動量會用到非常類似的升降算符。
+
+\textbf{3. 現實中的應用}：量子光學、雷射理論、超導量子電腦中的「微波共振腔」、以及描述所有基本粒子的\kw{量子場論}{quantum field theory}，
+都以產生與湮滅算符為基本語言。
+
+\textbf{4. 反例}：不是所有系統都有等間距的梯子。第 5 章的無限位能井能階是 $E_n \propto n^2$，間距越來越大；
+氫原子（第 10 章）的能階 $\propto -\frac{1}{n^2}$，間距越來越小。等間距是拋物線位能獨有的性質。
+\end{physmeaning}
+
+\begin{bridge}[承上啟下：能量有了，粒子在哪裡？]
+我們已經完全知道能階，也求出了基態與第一激發態的波函數。
+但這些波函數長什麼樣子？在哪裡最可能找到粒子？它和古典的 U 字形分布有什麼關係？
+下一節我們把所有的 $\psi_n(x)$ 畫出來。
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{波函數：厄米多項式與古典極限}
+\label{sec:c8-wavefunctions}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節用代數求出了全部能階和基態波函數。\\
+本節：\textbf{激發態的波函數長什麼樣子？粒子最可能在哪裡？它會不會跑進古典禁區？}
+以及：\textbf{當 $n$ 很大時，量子的機率分布會不會變回古典的 U 字形？}
+\end{bridge}
+
+\subsection{用升算符一階一階造出波函數}
+
+由式~\eqref{eq:c8-n-from-0}，$\psi_n = \frac{1}{\sqrt{n!}}\left(\op{a}^\dagger\right)^n\psi_0$，而在位置表象中 $\op{a}^\dagger = \frac{1}{\sqrt{2}}\left(\xi - \frac{\dd}{\dd\xi}\right)$。
+上一節已經得到 $\psi_1 = \sqrt{2}\,\xi\,\psi_0$。再做一次，求 $\psi_2 = \frac{1}{\sqrt{2}}\op{a}^\dagger\psi_1$（因為 $\op{a}^\dagger\ket{1} = \sqrt{2}\ket{2}$）：
+
+\begin{align}
+  \op{a}^\dagger\left(\xi\psi_0\right)
+  &= \frac{1}{\sqrt{2}}\left(\xi\cdot\xi\psi_0 - \frac{\dd}{\dd\xi}\left(\xi\psi_0\right)\right) \label{eq:c8-psi2-1}\\
+  &= \frac{1}{\sqrt{2}}\left(\xi^2\psi_0 - \psi_0 - \xi\frac{\dd\psi_0}{\dd\xi}\right)
+   = \frac{1}{\sqrt{2}}\left(\xi^2\psi_0 - \psi_0 + \xi^2\psi_0\right)
+   = \frac{1}{\sqrt{2}}\left(2\xi^2 - 1\right)\psi_0 . \label{eq:c8-psi2-2}
+\end{align}
+\begin{symlist}
+\eqref{eq:c8-psi2-1} & 代入 $\op{a}^\dagger$ 的微分形式 \\
+\eqref{eq:c8-psi2-2} & 乘積法則 $\frac{\dd}{\dd\xi}(\xi\psi_0) = \psi_0 + \xi\frac{\dd\psi_0}{\dd\xi}$；再用 $\frac{\dd\psi_0}{\dd\xi} = -\xi\psi_0$（式~\eqref{eq:c8-ground-ode}） \\
+\end{symlist}
+所以 $\op{a}^\dagger\psi_1 = \sqrt{2}\cdot\frac{1}{\sqrt{2}}(2\xi^2 - 1)\psi_0 = (2\xi^2 - 1)\psi_0$，於是
+\begin{equation}\label{eq:c8-psi2}
+  \psi_2 = \frac{1}{\sqrt{2}}\left(2\xi^2 - 1\right)\psi_0 .
+\end{equation}
+\begin{symlist}
+\psi_2 & 第二激發態（$n = 2$）的波函數：高斯函數乘上一個二次多項式 \\
+2\xi^2 - 1 & 在 $\xi = \pm\frac{1}{\sqrt{2}}$ 處為零，所以 $\psi_2$ 有兩個節點 \\
+\end{symlist}
+
+規律很明顯：每作用一次 $\op{a}^\dagger$，多項式的次數就加 1。一般結果是
+\begin{keyidea}[諧振子的定態波函數]
+\begin{equation}\label{eq:c8-psin}
+  \psi_n(x) = \frac{1}{\sqrt{2^n\,n!}}\left(\frac{m\omega}{\pi\hbar}\right)^{\frac{1}{4}} H_n(\xi)\,\ee^{-\frac{\xi^2}{2}},
+  \qquad \xi = \frac{x}{x_0} = \sqrt{\frac{m\omega}{\hbar}}\,x .
+\end{equation}
+\begin{symlist}
+\psi_n(x) & 第 $n$ 個定態的波函數，能量 $E_n = \left(n + \frac{1}{2}\right)\hbar\omega$ \\
+H_n(\xi) & 第 $n$ 個\kw{厄米多項式}{Hermite polynomial}，是 $\xi$ 的 $n$ 次多項式（見下表） \\
+\frac{1}{\sqrt{2^n\,n!}} & 讓 $\psi_n$ 歸一化的係數 \\
+\ee^{-\frac{\xi^2}{2}} & 所有態共同的高斯「包絡」，保證遠處衰減到 0 \\
+\end{symlist}
+\end{keyidea}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}clcl@{}}
+\toprule
+$n$ & 厄米多項式 $H_n(\xi)$ & 節點數 & 奇偶性 \\
+\midrule
+0 & $1$ & 0 & 偶 \\
+1 & $2\xi$ & 1 & 奇 \\
+2 & $4\xi^2 - 2$ & 2 & 偶 \\
+3 & $8\xi^3 - 12\xi$ & 3 & 奇 \\
+4 & $16\xi^4 - 48\xi^2 + 12$ & 4 & 偶 \\
+5 & $32\xi^5 - 160\xi^3 + 120\xi$ & 5 & 奇 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{讀表。}$H_n$ 的最高次項永遠是 $(2\xi)^n$；偶數 $n$ 只含偶次方，奇數 $n$ 只含奇次方。
+你可以驗證 $\psi_1 = \sqrt{2}\xi\psi_0 = \frac{1}{\sqrt{2}}H_1\psi_0$、$\psi_2 = \frac{1}{\sqrt{2}}(2\xi^2 - 1)\psi_0 = \frac{1}{\sqrt{8}}H_2\psi_0$，
+與式~\eqref{eq:c8-psin} 的係數 $\frac{1}{\sqrt{2^1 1!}}$、$\frac{1}{\sqrt{2^2 2!}}$ 一致。
+表中的多項式可以用\kw{遞迴關係}{recurrence relation}一個接一個算出來：
+\begin{equation}\label{eq:c8-hermite-recursion}
+  H_{n+1}(\xi) = 2\xi\,H_n(\xi) - 2n\,H_{n-1}(\xi) .
+\end{equation}
+\begin{symlist}
+H_{n+1},\ H_n,\ H_{n-1} & 相鄰的三個厄米多項式 \\
+\text{例} & $H_2 = 2\xi\cdot 2\xi - 2\cdot 1\cdot 1 = 4\xi^2 - 2$；$H_3 = 2\xi(4\xi^2 - 2) - 2\cdot 2\cdot 2\xi = 8\xi^3 - 12\xi$ \\
+\end{symlist}
+
+\conceptcard{厄米多項式}{Hermite polynomials}
+{一族以法國數學家厄米\en{Charles Hermite}命名的多項式 $H_0, H_1, H_2, \ldots$；
+ $H_n$ 是 $n$ 次多項式，恰有 $n$ 個實數根。乘上高斯函數後，就是諧振子的波函數。}
+{$H_3(\xi) = 8\xi^3 - 12\xi = 4\xi(2\xi^2 - 3)$，根在 $\xi = 0$ 與 $\xi = \pm\sqrt{1.5} \approx \pm 1.22$，
+ 所以 $\psi_3$ 在這三個位置為零。}
+{除了量子力學，厄米多項式也出現在機率論（常態分布的修正）、訊號處理、以及光纖中雷射光束的橫向模式（「厄米—高斯光束」）。
+ 雷射光點有時呈現兩瓣、三瓣的形狀，數學上就是 $H_1$、$H_2$ 乘上高斯函數。}
+{像一組「越來越多波浪」的尺規：$H_0$ 是平的，$H_1$ 是一個坡，$H_2$ 是一個碗，
+ 每多一階就多一道「彎」，就像吉他弦的第 1、2、3……個泛音。}
+
+\subsection{畫出來：波函數與機率密度}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cEightfuncs,
+  width=0.92\textwidth, height=9cm,
+  xmin=-4.6, xmax=4.6, ymin=0, ymax=5.45,
+  axis lines=left, xlabel={位置 $\xi = \frac{x}{x_0}$}, ylabel={能量（以 $\hbar\omega$ 為單位）},
+  xtick={-4,-3,-2,-1,0,1,2,3,4}, ytick={0.5,1.5,2.5,3.5,4.5},
+  yticklabels={$\frac{1}{2}$,$\frac{3}{2}$,$\frac{5}{2}$,$\frac{7}{2}$,$\frac{9}{2}$},
+  samples=161, domain=-4.4:4.4, clip=false,
+]
+\addplot[qmgray, very thick, domain=-3.25:3.25] {0.5*x*x};
+\foreach \n in {0,...,4} {
+  \edef\temp{\noexpand\draw[qmgray!60, dashed] (axis cs:-4.4,\n+0.5) -- (axis cs:4.4,\n+0.5);}
+  \temp
+}
+\addplot[qmblue, very thick] {0.5+0.5*pz(x)};
+\addplot[qmorange, very thick] {1.5+0.5*pa(x)};
+\addplot[qmgreen, very thick] {2.5+0.5*pb(x)};
+\addplot[qmpurple, very thick] {3.5+0.5*pc(x)};
+\addplot[qmred, very thick] {4.5+0.5*pd(x)};
+% 轉折點
+\foreach \n/\c in {0/qmblue,1/qmorange,2/qmgreen,3/qmpurple,4/qmred} {
+  \pgfmathsetmacro{\tp}{sqrt(2*\n+1)}
+  \edef\temp{\noexpand\fill[\c] (axis cs:\tp,\n+0.5) circle (1.8pt); \noexpand\fill[\c] (axis cs:-\tp,\n+0.5) circle (1.8pt);}
+  \temp
+}
+\node[qmblue, font=\small, anchor=west] at (axis cs:4.45,0.5) {$\psi_0$};
+\node[qmorange, font=\small, anchor=west] at (axis cs:4.45,1.5) {$\psi_1$};
+\node[qmgreen!70!black, font=\small, anchor=west] at (axis cs:4.45,2.5) {$\psi_2$};
+\node[qmpurple, font=\small, anchor=west] at (axis cs:4.45,3.5) {$\psi_3$};
+\node[qmred, font=\small, anchor=west] at (axis cs:4.45,4.5) {$\psi_4$};
+\node[qmgray, font=\small, anchor=south] at (axis cs:-3.25,5.3) {$V = \frac{1}{2}\xi^2$};
+\end{axis}
+\end{tikzpicture}
+\caption{諧振子的位能（灰色拋物線）、前五個能階（虛線）以及對應的波函數 $\psi_n$（畫在各自的能階高度上；縱向大小僅示意）。
+小圓點標出每個能階的古典轉折點 $\xi = \pm\sqrt{2n+1}$。注意：(1) $\psi_n$ 有 $n$ 個節點；(2) 偶、奇函數交替出現；
+(3) 每個波函數都會越過轉折點，延伸到拋物線外面一點點。}
+\label{fig:c8-psi}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cEightfuncs,
+  width=0.92\textwidth, height=9cm,
+  xmin=-4.6, xmax=4.6, ymin=0, ymax=5.45,
+  axis lines=left, xlabel={位置 $\xi = \frac{x}{x_0}$}, ylabel={能量（以 $\hbar\omega$ 為單位）},
+  xtick={-4,-3,-2,-1,0,1,2,3,4}, ytick={0.5,1.5,2.5,3.5,4.5},
+  yticklabels={$\frac{1}{2}$,$\frac{3}{2}$,$\frac{5}{2}$,$\frac{7}{2}$,$\frac{9}{2}$},
+  samples=161, domain=-4.4:4.4, clip=false,
+]
+\addplot[qmgray, very thick, domain=-3.25:3.25] {0.5*x*x};
+\addplot[qmblue, very thick, fill=qmblue!15] {0.5+1.1*pz(x)^2} -| (axis cs:-4.4,0.5) -- cycle;
+\addplot[qmorange, very thick, fill=qmorange!15] {1.5+1.1*pa(x)^2} -| (axis cs:-4.4,1.5) -- cycle;
+\addplot[qmgreen, very thick, fill=qmgreen!15] {2.5+1.1*pb(x)^2} -| (axis cs:-4.4,2.5) -- cycle;
+\addplot[qmpurple, very thick, fill=qmpurple!15] {3.5+1.1*pc(x)^2} -| (axis cs:-4.4,3.5) -- cycle;
+\addplot[qmred, very thick, fill=qmred!15] {4.5+1.1*pd(x)^2} -| (axis cs:-4.4,4.5) -- cycle;
+\foreach \n in {0,...,4} {
+  \pgfmathsetmacro{\tp}{sqrt(2*\n+1)}
+  \edef\temp{\noexpand\draw[black, thick] (axis cs:\tp,\n+0.35) -- (axis cs:\tp,\n+0.95); \noexpand\draw[black, thick] (axis cs:-\tp,\n+0.35) -- (axis cs:-\tp,\n+0.95);}
+  \temp
+}
+\node[qmblue, font=\small, anchor=west] at (axis cs:4.45,0.5) {$\abs{\psi_0}^2$};
+\node[qmorange, font=\small, anchor=west] at (axis cs:4.45,1.5) {$\abs{\psi_1}^2$};
+\node[qmgreen!70!black, font=\small, anchor=west] at (axis cs:4.45,2.5) {$\abs{\psi_2}^2$};
+\node[qmpurple, font=\small, anchor=west] at (axis cs:4.45,3.5) {$\abs{\psi_3}^2$};
+\node[qmred, font=\small, anchor=west] at (axis cs:4.45,4.5) {$\abs{\psi_4}^2$};
+\end{axis}
+\end{tikzpicture}
+\caption{機率密度 $\abs{\psi_n}^2$，同樣畫在各自的能階高度上。黑色短線是古典轉折點。
+基態的機率集中在中間；$n$ 越大，機率峰越往兩側的轉折點靠攏，中間則出現 $n$ 個「找不到粒子」的節點。}
+\label{fig:c8-psi2}
+\end{figure}
+
+\paragraph{怎麼讀這兩張圖？}圖~\ref{fig:c8-psi} 與圖~\ref{fig:c8-psi2} 採用物理書的慣例：
+把每個波函數「掛」在它的能階高度上，讓你同時看到能量與形狀。縱向的大小只是示意（波函數的單位不是能量）。
+逐一看五個重點：
+\begin{enumerate}
+  \item \textbf{節點數 $= n$。}$\psi_0$ 沒有節點，$\psi_1$ 有 1 個，$\psi_2$ 有 2 個……和第 5 章無限位能井完全一樣：
+        能量越高，波函數彎得越多、振盪越多次。第 4 章說過，動能與波函數的彎曲程度有關——彎得越多，動能越大。
+  \item \textbf{奇偶交替。}因為位能左右對稱（$V(-x) = V(x)$），每個定態不是偶函數（$\psi(-x) = \psi(x)$）就是奇函數（$\psi(-x) = -\psi(x)$）。
+        $n$ 為偶數時是偶函數，$n$ 為奇數時是奇函數。這個性質稱為\kw{宇稱}{parity}。
+  \item \textbf{每個能階都等間距。}與無限位能井的 $n^2$ 越拉越開不同，諧振子的梯子每階一樣高。
+  \item \textbf{越過轉折點。}每條曲線在小圓點（轉折點）之外並沒有立刻變成 0，而是以高斯尾巴慢慢衰減。
+        粒子有一定機率出現在古典物理「絕對不可能」的地方——下一小節會計算這個機率。
+  \item \textbf{波長在兩端變長。}以 $\psi_4$ 為例，中間的振盪比較密、靠近兩端比較疏。
+        這是因為中間位能低、動能大，德布羅意波長 $\lambda = \frac{h}{p}$ 短；越靠近轉折點動能越小，波長越長。
+\end{enumerate}
+
+\begin{keyidea}[小心一個常見的誤解：節點處的粒子怎麼「穿過去」？]
+看到 $\psi_1$ 在 $x = 0$ 處機率為零，很多人會問：粒子在左半邊和右半邊都可能出現，卻永遠不會在中間被找到，那它怎麼從左邊跑到右邊？
+這個問題預設了粒子有一條「軌跡」，會像小球一樣連續地走過每一點。量子力學中\textbf{定態粒子並沒有軌跡}：
+$\abs{\psi_1}^2$ 只告訴我們「如果現在測量位置，在各處找到它的機率」，並沒有說粒子在兩次測量之間「在哪裡、怎麼走」。
+就像吉他弦的第二泛音，弦的中點始終不動，但左右兩半仍是同一條弦的同一個振動——節點是整體振動形態的一部分，而不是粒子要跨越的障礙。
+\end{keyidea}
+
+\subsection{跑進古典禁區的機率}
+
+以基態為例。能量 $E_0 = \frac{1}{2}\hbar\omega$，也就是 $\varepsilon = 1$；古典轉折點在 $\xi^2 = \varepsilon = 1$，即 $\xi = \pm 1$（$x = \pm x_0$）。
+古典物理說：粒子絕對不可能出現在 $\abs{\xi} > 1$。量子力學說：在那裡找到粒子的機率是
+\begin{equation}\label{eq:c8-forbidden}
+  P_{\text{禁區}} = 2\int_{1}^{\infty}\abs{\psi_0}^2\,\dd\xi = \frac{2}{\sqrt{\pi}}\int_{1}^{\infty}\ee^{-\xi^2}\,\dd\xi \approx 0.157 .
+\end{equation}
+\begin{symlist}
+P_{\text{禁區}} & 在古典禁區（左右兩側）找到粒子的總機率 \\
+2 & 左右兩側對稱，只算右邊再乘 2 \\
+\abs{\psi_0}^2 & 以 $\xi$ 為變數時，歸一化的 $\abs{\psi_0}^2 = \frac{1}{\sqrt{\pi}}\ee^{-\xi^2}$（因為 $\int\ee^{-\xi^2}\dd\xi = \sqrt{\pi}$） \\
+0.157 & 這個積分沒有初等函數的答案，需查表或用電腦計算。它等於一個叫\kw{互補誤差函數}{complementary error function}的值 $\mathrm{erfc}(1)$ \\
+\end{symlist}
+\textbf{將近 16\%！}基態的粒子大約每六次測量就有一次出現在古典禁區中。
+這和第 5 章有限位能井中「波函數滲入井壁」是同一個現象，也是量子穿隧的根源。
+用電腦對其他能階做同樣的計算：$n = 1$ 約 11\%，$n = 2$ 約 9.5\%，$n = 5$ 約 7.4\%——
+$n$ 越大，跑出去的比例越小，越接近古典的「0」。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cEightfuncs,
+  width=0.82\textwidth, height=6.4cm,
+  xmin=-3.2, xmax=3.2, ymin=0, ymax=0.72,
+  axis lines=left, xlabel={$\xi = \frac{x}{x_0}$}, ylabel={$\abs{\psi_0(\xi)}^2$},
+  samples=161, domain=-3.2:3.2,
+]
+\addplot[draw=none, fill=qmred!35, domain=1:3.2] {pz(x)^2} \closedcycle;
+\addplot[draw=none, fill=qmred!35, domain=-3.2:-1] {pz(x)^2} \closedcycle;
+\addplot[draw=none, fill=qmblue!12, domain=-1:1] {pz(x)^2} \closedcycle;
+\addplot[qmblue, very thick] {pz(x)^2};
+\draw[dashed] (axis cs:-1,0) -- (axis cs:-1,0.66);
+\draw[dashed] (axis cs:1,0) -- (axis cs:1,0.66);
+\node[font=\small, anchor=south] at (axis cs:-1,0.66) {轉折點};
+\node[font=\small, anchor=south] at (axis cs:1,0.66) {轉折點};
+\node[font=\small, align=center] at (axis cs:0,0.25) {古典允許區\\機率約 84\%};
+\node[font=\small, align=center, text=qmred, anchor=south] at (axis cs:2.2,0.14) {古典禁區\\右側約 7.9\%};
+\node[font=\small, align=center, text=qmred, anchor=south] at (axis cs:-2.2,0.14) {古典禁區\\左側約 7.9\%};
+\draw[->, qmred, thick] (axis cs:2.2,0.14) -- (axis cs:1.35,0.06);
+\draw[->, qmred, thick] (axis cs:-2.2,0.14) -- (axis cs:-1.35,0.06);
+\end{axis}
+\end{tikzpicture}
+\caption{基態的機率密度。紅色區域在古典轉折點之外，古典物理認為粒子絕不可能出現在那裡，但量子力學給出約 15.7\% 的機率。}
+\label{fig:c8-forbidden}
+\end{figure}
+
+\subsection{正交性}
+
+第 6 章說過：\textbf{厄米算符屬於不同本徵值的本徵向量互相正交}。$\op{H}$ 是厄米算符，所以不同能階的波函數互相正交：
+\begin{equation}\label{eq:c8-orthonormal}
+  \braket{m}{n} = \int_{-\infty}^{\infty}\psi_m^*(x)\,\psi_n(x)\,\dd x = \delta_{mn} .
+\end{equation}
+\begin{symlist}
+\psi_m^* & $\psi_m$ 的複數共軛（第 2 章）；這裡的 $\psi_n$ 都是實函數，共軛不改變它 \\
+\delta_{mn} & \kw{克羅內克 δ}{Kronecker delta}：$m = n$ 時等於 1（歸一化），$m \neq n$ 時等於 0（正交） \\
+\end{symlist}
+
+\begin{example}[驗證 $\psi_0$ 與 $\psi_1$、$\psi_2$ 正交]
+用無因次變數計算（$\psi_0 = \pi^{-\frac{1}{4}}\ee^{-\frac{\xi^2}{2}}$，積分變數 $\xi$）。
+
+\begin{solution}
+\textbf{(1) $\braket{0}{1}$：}被積函數是 $\psi_0\psi_1 = \sqrt{2}\,\xi\,\psi_0^2$。$\psi_0^2$ 是偶函數，$\xi$ 是奇函數，乘積是奇函數。
+奇函數在對稱區間 $(-\infty, \infty)$ 上的積分，左右兩半剛好抵消，等於 0。
+
+\textbf{(2) $\braket{0}{2}$：}被積函數是 $\frac{1}{\sqrt{2}}(2\xi^2 - 1)\psi_0^2 = \frac{1}{\sqrt{2\pi}}(2\xi^2 - 1)\ee^{-\xi^2}$。需要兩個高斯積分：
+\[
+  \int_{-\infty}^{\infty}\ee^{-\xi^2}\,\dd\xi = \sqrt{\pi}, \qquad
+  \int_{-\infty}^{\infty}\xi^2\,\ee^{-\xi^2}\,\dd\xi = \frac{\sqrt{\pi}}{2} .
+\]
+\begin{symlist}
+\sqrt{\pi} & 式~\eqref{eq:c8-gauss-integral} 取 $\alpha = 1$ \\
+\frac{\sqrt{\pi}}{2} & 第 2 章的高斯積分變化形（可用分部積分由第一式得到） \\
+\end{symlist}
+於是 $\braket{0}{2} = \frac{1}{\sqrt{2\pi}}\left(2\cdot\frac{\sqrt{\pi}}{2} - \sqrt{\pi}\right) = \frac{1}{\sqrt{2\pi}}\cdot 0 = 0$。
+兩個都是 0，確實正交。$\psi_2$ 雖然也是偶函數，但它有正有負的部分剛好和 $\psi_0$「對消」。
+\end{solution}
+\end{example}
+
+\subsection{期望值與不確定度：階梯算符大顯身手}
+
+要算 $\ev{x^2}$，直接積分 $\int x^2\abs{\psi_n}^2\dd x$ 非常麻煩（每個 $n$ 都要重算）。用階梯算符只要幾行。
+由式~\eqref{eq:c8-XP-from-a}，$\op{x} = x_0\op{X} = \frac{x_0}{\sqrt{2}}\left(\op{a} + \op{a}^\dagger\right)$，$\op{p} = \frac{\hbar}{x_0}\op{P} = \frac{\ii\hbar}{\sqrt{2}x_0}\left(\op{a}^\dagger - \op{a}\right)$。
+
+\paragraph{(1) $\ev{x} = 0$。}$\matel{n}{\op{x}}{n} = \frac{x_0}{\sqrt{2}}\left(\matel{n}{\op{a}}{n} + \matel{n}{\op{a}^\dagger}{n}\right)$。
+而 $\op{a}\ket{n} \propto \ket{n-1}$、$\op{a}^\dagger\ket{n} \propto \ket{n+1}$ 都和 $\ket{n}$ 正交，所以兩項都是 0。
+同理 $\ev{p} = 0$。這很合理：粒子在中心左右對稱地出現，平均位置在中心，平均動量為零。
+
+\paragraph{(2) $\ev{x^2}$。}先把 $\left(\op{a} + \op{a}^\dagger\right)^2$ 展開（保持順序）：
+\begin{equation}\label{eq:c8-x2-expand}
+  \left(\op{a} + \op{a}^\dagger\right)^2 = \op{a}\op{a} + \op{a}\op{a}^\dagger + \op{a}^\dagger\op{a} + \op{a}^\dagger\op{a}^\dagger .
+\end{equation}
+\begin{symlist}
+\op{a}\op{a} & 降兩階：$\ket{n} \to \ket{n-2}$，與 $\ket{n}$ 正交，期望值為 0 \\
+\op{a}^\dagger\op{a}^\dagger & 升兩階：$\ket{n} \to \ket{n+2}$，期望值也是 0 \\
+\op{a}\op{a}^\dagger,\ \op{a}^\dagger\op{a} & 一升一降，回到 $\ket{n}$，期望值不為零 \\
+\end{symlist}
+只剩中間兩項：$\matel{n}{\op{a}^\dagger\op{a}}{n} = n$，$\matel{n}{\op{a}\op{a}^\dagger}{n} = n + 1$（例題 8.3 的 (a)(b)）。所以
+\begin{equation}\label{eq:c8-x2}
+  \ev{x^2}_n = \frac{x_0^2}{2}\left(n + (n + 1)\right) = \left(n + \frac{1}{2}\right)x_0^2 = \left(n + \frac{1}{2}\right)\frac{\hbar}{m\omega} .
+\end{equation}
+\begin{symlist}
+\ev{x^2}_n & 在第 $n$ 個定態中，位置平方的期望值（第 3 章） \\
+x_0^2 & $= \frac{\hbar}{m\omega}$ \\
+\end{symlist}
+\paragraph{(3) $\ev{p^2}$。}完全相同的步驟：$\left(\op{a}^\dagger - \op{a}\right)^2$ 的中間兩項是 $-\op{a}^\dagger\op{a} - \op{a}\op{a}^\dagger$，
+再乘上 $\left(\frac{\ii\hbar}{\sqrt{2}x_0}\right)^2 = -\frac{\hbar^2}{2x_0^2}$，兩個負號相消：
+\begin{equation}\label{eq:c8-p2}
+  \ev{p^2}_n = \frac{\hbar^2}{2x_0^2}(2n + 1) = \left(n + \frac{1}{2}\right)\frac{\hbar^2}{x_0^2} = \left(n + \frac{1}{2}\right)m\hbar\omega .
+\end{equation}
+\begin{symlist}
+\ev{p^2}_n & 動量平方的期望值 \\
+\frac{\hbar^2}{x_0^2} & $= \hbar^2\cdot\frac{m\omega}{\hbar} = m\hbar\omega$ \\
+\end{symlist}
+
+\paragraph{(4) 能量怎麼分配？}平均位能與平均動能：
+\begin{equation}\label{eq:c8-virial}
+  \ev{V} = \frac{1}{2}m\omega^2\ev{x^2} = \frac{1}{2}\left(n + \frac{1}{2}\right)\hbar\omega = \frac{E_n}{2},
+  \qquad
+  \ev{K} = \frac{\ev{p^2}}{2m} = \frac{E_n}{2} .
+\end{equation}
+\begin{symlist}
+\ev{V} & 平均位能 \\
+\ev{K} & 平均動能 \\
+E_n & 第 $n$ 個能階 \\
+\end{symlist}
+\textbf{動能和位能各佔一半。}這和古典諧振子一模一樣：古典振子在一個週期內，動能與位能的時間平均也各是 $\frac{E}{2}$
+（因為 $\sin^2$ 與 $\cos^2$ 的平均都是 $\frac{1}{2}$）。這個「各佔一半」的性質稱為諧振子的\kw{均功定理}{virial theorem}。
+
+\paragraph{(5) 不確定度。}因為 $\ev{x} = \ev{p} = 0$，標準差就是 $\sigma_x = \sqrt{\ev{x^2}}$、$\sigma_p = \sqrt{\ev{p^2}}$（第 3 章：$\sigma^2 = \ev{x^2} - \ev{x}^2$）：
+\begin{equation}\label{eq:c8-uncertainty-n}
+  \sigma_x\sigma_p = \sqrt{\left(n + \frac{1}{2}\right)\frac{\hbar}{m\omega}\cdot\left(n + \frac{1}{2}\right)m\hbar\omega} = \left(n + \frac{1}{2}\right)\hbar .
+\end{equation}
+\begin{symlist}
+\sigma_x,\ \sigma_p & 位置與動量的標準差（不確定度） \\
+\left(n + \frac{1}{2}\right)\hbar & $m$、$\omega$ 全部消掉 \\
+\end{symlist}
+第 3、7 章的不確定性原理說 $\sigma_x\sigma_p \geq \frac{\hbar}{2}$。
+基態（$n = 0$）\textbf{剛好等於}這個下限：它是「最不模糊」的狀態，稱為\kw{最小不確定態}{minimum-uncertainty state}。
+激發態的乘積更大。這個事實在 \S\ref{sec:c8-zeropoint} 會用來解釋零點能。
+
+\subsection{與古典機率分布比較：對應原理}
+
+現在可以回答 \S\ref{sec:c8-classical} 留下的問題：量子的 $\abs{\psi_n}^2$ 和古典的 U 字形分布有什麼關係？
+比較時要公平：讓古典振子的能量等於 $E_n$，也就是振幅滿足 $\frac{1}{2}m\omega^2A^2 = \left(n + \frac{1}{2}\right)\hbar\omega$，
+在無因次單位中 $A = \sqrt{2n + 1}$（剛好是轉折點）。古典分布（式~\eqref{eq:c8-classical-prob}）寫成 $P_{\text{古典}}(\xi) = \frac{1}{\pi\sqrt{2n + 1 - \xi^2}}$。
+
+\pgfplotsset{cEightcmp/.style={cEightfuncs,
+  width=0.5\textwidth, height=5.6cm, axis lines=left,
+  xlabel={$\xi$}, tick label style={font=\scriptsize}, samples=201,
+  legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,1.02)}, anchor=south, legend columns=2}}}
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cEightcmp, xmin=-2.6, xmax=2.6, ymin=0, ymax=0.8, domain=-2.6:2.6]
+\addplot[qmblue, very thick] {pz(x)^2};
+\addplot[qmred, thick, dashed, domain=-0.995:0.995] {1/(pi*sqrt(1-x*x))};
+\legend{量子 $\abs{\psi_0}^2$, 古典（同能量）}
+\node[font=\small] at (axis cs:1.9,0.55) {$n = 0$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[cEightcmp, xmin=-3.2, xmax=3.2, ymin=0, ymax=0.8, domain=-3.2:3.2]
+\addplot[qmblue, very thick] {pa(x)^2};
+\addplot[qmred, thick, dashed, domain=-1.728:1.728] {1/(pi*sqrt(3-x*x))};
+\legend{量子 $\abs{\psi_1}^2$, 古典（同能量）}
+\node[font=\small] at (axis cs:2.5,0.55) {$n = 1$};
+\end{axis}
+\end{tikzpicture}
+
+\vspace{0.4em}
+\begin{tikzpicture}
+\begin{axis}[cEightcmp, xmin=-3.6, xmax=3.6, ymin=0, ymax=0.8, domain=-3.6:3.6]
+\addplot[qmblue, very thick] {pd(x)^2};
+\addplot[qmred, thick, dashed, domain=-2.996:2.996] {1/(pi*sqrt(9-x*x))};
+\legend{量子 $\abs{\psi_4}^2$, 古典（同能量）}
+\node[font=\small, fill=white, inner sep=1pt] at (axis cs:0,0.7) {$n = 4$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[cEightcmp, xmin=-7.6, xmax=7.6, ymin=0, ymax=0.3]
+\addplot[qmblue, thick] coordinates {(-7.600,0.00006) (-7.567,0.00008) (-7.534,0.00011) (-7.501,0.00014) (-7.468,0.00018) (-7.435,0.00024) (-7.402,0.00031) (-7.369,0.00041) (-7.336,0.00052) (-7.303,0.00067) (-7.270,0.00086) (-7.237,0.00110) (-7.203,0.00139) (-7.170,0.00176) (-7.137,0.00222) (-7.104,0.00278) (-7.071,0.00347) (-7.038,0.00431) (-7.005,0.00534) (-6.972,0.00657) (-6.939,0.00805) (-6.906,0.00983) (-6.873,0.01193) (-6.840,0.01442) (-6.807,0.01735) (-6.774,0.02076) (-6.741,0.02473) (-6.708,0.02929) (-6.675,0.03452) (-6.642,0.04048) (-6.609,0.04719) (-6.576,0.05472) (-6.543,0.06310) (-6.510,0.07234) (-6.477,0.08243) (-6.443,0.09337) (-6.410,0.10510) (-6.377,0.11754) (-6.344,0.13059) (-6.311,0.14411) (-6.278,0.15790) (-6.245,0.17175) (-6.212,0.18540) (-6.179,0.19857) (-6.146,0.21092) (-6.113,0.22212) (-6.080,0.23180) (-6.047,0.23962) (-6.014,0.24520) (-5.981,0.24825) (-5.948,0.24847) (-5.915,0.24565) (-5.882,0.23965) (-5.849,0.23042) (-5.816,0.21805) (-5.783,0.20271) (-5.750,0.18472) (-5.717,0.16453) (-5.683,0.14272) (-5.650,0.11997) (-5.617,0.09704) (-5.584,0.07477) (-5.551,0.05404) (-5.518,0.03568) (-5.485,0.02050) (-5.452,0.00916) (-5.419,0.00222) (-5.386,0.00000) (-5.353,0.00263) (-5.320,0.00995) (-5.287,0.02156) (-5.254,0.03680) (-5.221,0.05477) (-5.188,0.07438) (-5.155,0.09438) (-5.122,0.11349) (-5.089,0.13040) (-5.056,0.14395) (-5.023,0.15312) (-4.990,0.15719) (-4.957,0.15577) (-4.923,0.14885) (-4.890,0.13683) (-4.857,0.12048) (-4.824,0.10094) (-4.791,0.07963) (-4.758,0.05814) (-4.725,0.03812) (-4.692,0.02113) (-4.659,0.00856) (-4.626,0.00142) (-4.593,0.00032) (-4.560,0.00535) (-4.527,0.01607) (-4.494,0.03151) (-4.461,0.05029) (-4.428,0.07068) (-4.395,0.09074) (-4.362,0.10857) (-4.329,0.12241) (-4.296,0.13087) (-4.263,0.13304) (-4.230,0.12865) (-4.197,0.11804) (-4.163,0.10221) (-4.130,0.08272) (-4.097,0.06150) (-4.064,0.04075) (-4.031,0.02260) (-3.998,0.00898) (-3.965,0.00134) (-3.932,0.00051) (-3.899,0.00657) (-3.866,0.01886) (-3.833,0.03598) (-3.800,0.05597) (-3.767,0.07654) (-3.734,0.09526) (-3.701,0.10991) (-3.668,0.11871) (-3.635,0.12057) (-3.602,0.11520) (-3.569,0.10319) (-3.536,0.08595) (-3.503,0.06554) (-3.470,0.04445) (-3.437,0.02528) (-3.403,0.01043) (-3.370,0.00176) (-3.337,0.00038) (-3.304,0.00646) (-3.271,0.01921) (-3.238,0.03695) (-3.205,0.05736) (-3.172,0.07770) (-3.139,0.09523) (-3.106,0.10758) (-3.073,0.11302) (-3.040,0.11078) (-3.007,0.10110) (-2.974,0.08529) (-2.941,0.06548) (-2.908,0.04441) (-2.875,0.02500) (-2.842,0.00997) (-2.809,0.00145) (-2.776,0.00063) (-2.743,0.00765) (-2.710,0.02148) (-2.677,0.04011) (-2.643,0.06083) (-2.610,0.08057) (-2.577,0.09641) (-2.544,0.10598) (-2.511,0.10781) (-2.478,0.10160) (-2.445,0.08825) (-2.412,0.06973) (-2.379,0.04881) (-2.346,0.02867) (-2.313,0.01236) (-2.280,0.00237) (-2.247,0.00025) (-2.214,0.00630) (-2.181,0.01961) (-2.148,0.03808) (-2.115,0.05881) (-2.082,0.07853) (-2.049,0.09412) (-2.016,0.10307) (-1.983,0.10395) (-1.950,0.09657) (-1.917,0.08210) (-1.883,0.06284) (-1.850,0.04186) (-1.817,0.02254) (-1.784,0.00802) (-1.751,0.00064) (-1.718,0.00160) (-1.685,0.01076) (-1.652,0.02660) (-1.619,0.04651) (-1.586,0.06719) (-1.553,0.08521) (-1.520,0.09757) (-1.487,0.10218) (-1.454,0.09826) (-1.421,0.08645) (-1.388,0.06869) (-1.355,0.04797) (-1.322,0.02777) (-1.289,0.01147) (-1.256,0.00185) (-1.223,0.00053) (-1.190,0.00772) (-1.157,0.02221) (-1.123,0.04153) (-1.090,0.06235) (-1.057,0.08112) (-1.024,0.09460) (-0.991,0.10046) (-0.958,0.09768) (-0.925,0.08673) (-0.892,0.06948) (-0.859,0.04892) (-0.826,0.02858) (-0.793,0.01199) (-0.760,0.00204) (-0.727,0.00045) (-0.694,0.00749) (-0.661,0.02194) (-0.628,0.04128) (-0.595,0.06212) (-0.562,0.08082) (-0.529,0.09410) (-0.496,0.09962) (-0.463,0.09642) (-0.430,0.08504) (-0.397,0.06749) (-0.363,0.04683) (-0.330,0.02670) (-0.297,0.01064) (-0.264,0.00146) (-0.231,0.00080) (-0.198,0.00876) (-0.165,0.02394) (-0.132,0.04367) (-0.099,0.06446) (-0.066,0.08265) (-0.033,0.09502) (0.000,0.09941) (0.033,0.09502) (0.066,0.08265) (0.099,0.06446) (0.132,0.04367) (0.165,0.02394) (0.198,0.00876) (0.231,0.00080) (0.264,0.00146) (0.297,0.01064) (0.330,0.02670) (0.363,0.04683) (0.397,0.06749) (0.430,0.08504) (0.463,0.09642) (0.496,0.09962) (0.529,0.09410) (0.562,0.08082) (0.595,0.06212) (0.628,0.04128) (0.661,0.02194) (0.694,0.00749) (0.727,0.00045) (0.760,0.00204) (0.793,0.01199) (0.826,0.02858) (0.859,0.04892) (0.892,0.06948) (0.925,0.08673) (0.958,0.09768) (0.991,0.10046) (1.024,0.09460) (1.057,0.08112) (1.090,0.06235) (1.123,0.04153) (1.157,0.02221) (1.190,0.00772) (1.223,0.00053) (1.256,0.00185) (1.289,0.01147) (1.322,0.02777) (1.355,0.04797) (1.388,0.06869) (1.421,0.08645) (1.454,0.09826) (1.487,0.10218) (1.520,0.09757) (1.553,0.08521) (1.586,0.06719) (1.619,0.04651) (1.652,0.02660) (1.685,0.01076) (1.718,0.00160) (1.751,0.00064) (1.784,0.00802) (1.817,0.02254) (1.850,0.04186) (1.883,0.06284) (1.917,0.08210) (1.950,0.09657) (1.983,0.10395) (2.016,0.10307) (2.049,0.09412) (2.082,0.07853) (2.115,0.05881) (2.148,0.03808) (2.181,0.01961) (2.214,0.00630) (2.247,0.00025) (2.280,0.00237) (2.313,0.01236) (2.346,0.02867) (2.379,0.04881) (2.412,0.06973) (2.445,0.08825) (2.478,0.10160) (2.511,0.10781) (2.544,0.10598) (2.577,0.09641) (2.610,0.08057) (2.643,0.06083) (2.677,0.04011) (2.710,0.02148) (2.743,0.00765) (2.776,0.00063) (2.809,0.00145) (2.842,0.00997) (2.875,0.02500) (2.908,0.04441) (2.941,0.06548) (2.974,0.08529) (3.007,0.10110) (3.040,0.11078) (3.073,0.11302) (3.106,0.10758) (3.139,0.09523) (3.172,0.07770) (3.205,0.05736) (3.238,0.03695) (3.271,0.01921) (3.304,0.00646) (3.337,0.00038) (3.370,0.00176) (3.403,0.01043) (3.437,0.02528) (3.470,0.04445) (3.503,0.06554) (3.536,0.08595) (3.569,0.10319) (3.602,0.11520) (3.635,0.12057) (3.668,0.11871) (3.701,0.10991) (3.734,0.09526) (3.767,0.07654) (3.800,0.05597) (3.833,0.03598) (3.866,0.01886) (3.899,0.00657) (3.932,0.00051) (3.965,0.00134) (3.998,0.00898) (4.031,0.02260) (4.064,0.04075) (4.097,0.06150) (4.130,0.08272) (4.163,0.10221) (4.197,0.11804) (4.230,0.12865) (4.263,0.13304) (4.296,0.13087) (4.329,0.12241) (4.362,0.10857) (4.395,0.09074) (4.428,0.07068) (4.461,0.05029) (4.494,0.03151) (4.527,0.01607) (4.560,0.00535) (4.593,0.00032) (4.626,0.00142) (4.659,0.00856) (4.692,0.02113) (4.725,0.03812) (4.758,0.05814) (4.791,0.07963) (4.824,0.10094) (4.857,0.12048) (4.890,0.13683) (4.923,0.14885) (4.957,0.15577) (4.990,0.15719) (5.023,0.15312) (5.056,0.14395) (5.089,0.13040) (5.122,0.11349) (5.155,0.09438) (5.188,0.07438) (5.221,0.05477) (5.254,0.03680) (5.287,0.02156) (5.320,0.00995) (5.353,0.00263) (5.386,0.00000) (5.419,0.00222) (5.452,0.00916) (5.485,0.02050) (5.518,0.03568) (5.551,0.05404) (5.584,0.07477) (5.617,0.09704) (5.650,0.11997) (5.683,0.14272) (5.717,0.16453) (5.750,0.18472) (5.783,0.20271) (5.816,0.21805) (5.849,0.23042) (5.882,0.23965) (5.915,0.24565) (5.948,0.24847) (5.981,0.24825) (6.014,0.24520) (6.047,0.23962) (6.080,0.23180) (6.113,0.22212) (6.146,0.21092) (6.179,0.19857) (6.212,0.18540) (6.245,0.17175) (6.278,0.15790) (6.311,0.14411) (6.344,0.13059) (6.377,0.11754) (6.410,0.10510) (6.443,0.09337) (6.477,0.08243) (6.510,0.07234) (6.543,0.06310) (6.576,0.05472) (6.609,0.04719) (6.642,0.04048) (6.675,0.03452) (6.708,0.02929) (6.741,0.02473) (6.774,0.02076) (6.807,0.01735) (6.840,0.01442) (6.873,0.01193) (6.906,0.00983) (6.939,0.00805) (6.972,0.00657) (7.005,0.00534) (7.038,0.00431) (7.071,0.00347) (7.104,0.00278) (7.137,0.00222) (7.170,0.00176) (7.203,0.00139) (7.237,0.00110) (7.270,0.00086) (7.303,0.00067) (7.336,0.00052) (7.369,0.00041) (7.402,0.00031) (7.435,0.00024) (7.468,0.00018) (7.501,0.00014) (7.534,0.00011) (7.567,0.00008) (7.600,0.00006)};
+\addplot[qmred, very thick, dashed, domain=-6.39:6.39, samples=301] {1/(pi*sqrt(41-x*x))};
+\legend{量子 $\abs{\psi_{20}}^2$, 古典（同能量）}
+\node[font=\small, fill=white, inner sep=1pt] at (axis cs:0,0.27) {$n = 20$};
+\end{axis}
+\end{tikzpicture}
+\caption{量子機率密度（藍色實線）與同能量的古典機率密度（紅色虛線）比較。
+$n = 0$ 時兩者完全不像：量子的在中間最高，古典的在中間最低。
+隨著 $n$ 增大，量子曲線的峰越來越往兩端靠攏；到了 $n = 20$，把快速的上下振盪「平均」掉之後，量子分布幾乎就是古典的 U 字形。}
+\label{fig:c8-correspondence}
+\end{figure}
+
+\paragraph{讀圖。}
+\begin{itemize}
+  \item \textbf{$n = 0$}：量子粒子最可能在中心，古典粒子最不可能在中心。兩者截然不同——低能量時，量子效應主導一切。
+  \item \textbf{$n = 1$、$n = 4$}：量子分布開始出現「兩端高、中間低」的趨勢，最高的峰都在轉折點附近。
+  \item \textbf{$n = 20$}：量子曲線有 21 個小峰，振盪得很快；但如果把它「平滑化」（取局部平均），就得到紅色的 U 字形。
+        而且跑到轉折點外面的部分越來越少。
+\end{itemize}
+
+\begin{definition}[對應原理]
+當量子數很大時，量子力學的預測會趨近古典物理的預測。這稱為\kw{對應原理}{correspondence principle}，由玻爾在 1920 年前後提出。
+\end{definition}
+
+對於諧振子，$n$ 大代表什麼？以一個 \SI{1}{kg}、以 $\omega = \SI{10}{rad.s^{-1}}$、振幅 \SI{0.1}{m} 振動的彈簧振子為例：
+能量 $E = \frac{1}{2}m\omega^2A^2 = \frac{1}{2}(1)(100)(0.01) = \SI{0.5}{J}$，每一階的高度 $\hbar\omega \approx \SI{1.05e-33}{J}$，所以
+\[
+  n \approx \frac{E}{\hbar\omega} = \frac{0.5}{\num{1.05e-33}} \approx \num{5e32} .
+\]
+\begin{symlist}
+n & 日常彈簧振子所在的能階編號：大約 $5 \times 10^{32}$ \\
+\end{symlist}
+在這麼大的 $n$ 下，$\abs{\psi_n}^2$ 的振盪間距小到比原子核還小幾千億倍，任何儀器都只能看到平均後的 U 字形；
+相鄰兩階的能量差佔總能量的 $\frac{1}{n} \approx 10^{-33}$，完全感覺不到「一階一階」。\textbf{古典物理就這樣從量子物理中浮現出來。}
+
+\begin{simplebox}[白話版：遠看是斜坡，近看是樓梯]
+第 1 章用過一個比喻：量子化的能量像樓梯，古典的能量像斜坡。對應原理說的是：
+當你站在第 $5 \times 10^{32}$ 階往下看，每一階的高度相對於你所在的高度根本微不足道，樓梯看起來就是一個平滑的斜坡。
+同樣地，$\abs{\psi_n}^2$ 的細密波紋就像電視螢幕的像素——靠得夠近才看得到，退後一步就只看到平滑的畫面（古典分布）。
+\end{simplebox}
+
+\subsection{（選讀）另一條路：直接解微分方程的級數法}
+
+\begin{mathnote}[（選讀）級數解法概述]
+這一小節說明「不用階梯算符、直接解方程」的做法。它證明了 $\varepsilon$ 必須是奇數，但計算比較長；跳過不影響後面的閱讀。
+
+\textbf{第一步：把高斯尾巴拆出來。}令 $\psi(\xi) = h(\xi)\,\ee^{-\frac{\xi^2}{2}}$，代入式~\eqref{eq:c8-dimless-eq}。用乘積法則算兩次導數並整理，得到 $h$ 滿足的\kw{厄米方程}{Hermite equation}：
+\[
+  \frac{\dd^2h}{\dd\xi^2} - 2\xi\frac{\dd h}{\dd\xi} + (\varepsilon - 1)\,h = 0 .
+\]
+\begin{symlist}
+h(\xi) & 拆掉高斯函數後剩下的部分，待求 \\
+\varepsilon & 無因次能量 \\
+\end{symlist}
+
+\textbf{第二步：假設 $h$ 是冪級數。}令 $h = c_0 + c_1\xi + c_2\xi^2 + \cdots = \sum_j c_j\xi^j$，代入後比較 $\xi^j$ 的係數，得到
+\[
+  c_{j+2} = \frac{2j + 1 - \varepsilon}{(j+1)(j+2)}\,c_j .
+\]
+\begin{symlist}
+c_j & 級數中 $\xi^j$ 的係數 \\
+j & 次方，$0, 1, 2, \ldots$ \\
+\end{symlist}
+這是一條遞迴公式：給定 $c_0$（偶函數部分）或 $c_1$（奇函數部分），就能一路算出所有係數。
+
+\textbf{第三步：級數必須「斷掉」。}當 $j$ 很大時，$c_{j+2} \approx \frac{2}{j}c_j$，這和 $\ee^{\xi^2} = \sum\frac{\xi^{2k}}{k!}$ 的係數比例相同。
+所以如果級數無限延續下去，$h$ 大約像 $\ee^{\xi^2}$，乘上 $\ee^{-\frac{\xi^2}{2}}$ 後仍然像 $\ee^{+\frac{\xi^2}{2}}$，在遠處爆炸（這就是圖~\ref{fig:c8-shooting} 中爆掉的曲線）。
+唯一的辦法是讓級數在某一項\textbf{停下來}：若 $2n + 1 - \varepsilon = 0$，則 $c_{n+2} = 0$，之後全部為 0，$h$ 變成 $n$ 次多項式。
+這就要求
+\[
+  \varepsilon = 2n + 1 \quad\Longrightarrow\quad E = \left(n + \frac{1}{2}\right)\hbar\omega .
+\]
+\begin{symlist}
+n & 級數停止的位置，也就是多項式的次數 \\
+\end{symlist}
+得到的多項式（適當選擇 $c_0$ 或 $c_1$ 後）正是厄米多項式。兩條完全不同的路，得到完全相同的答案。
+\end{mathnote}
+
+\subsection{時間演化：疊加態會「來回擺動」}
+
+第 4 章說過，定態 $\Psi_n(x, t) = \psi_n(x)\,\ee^{-\frac{\ii E_n t}{\hbar}}$ 的機率密度 $\abs{\Psi_n}^2 = \abs{\psi_n}^2$ 不隨時間變化——
+定態中的振子\textbf{一點都不「振」}。那麼古典的來回振動從哪裡來？答案是：\textbf{來自不同能階的疊加。}
+
+考慮最簡單的疊加 $\Psi = \frac{1}{\sqrt{2}}\left(\psi_0\,\ee^{-\frac{\ii E_0 t}{\hbar}} + \psi_1\,\ee^{-\frac{\ii E_1 t}{\hbar}}\right)$。它的機率密度是
+\begin{equation}\label{eq:c8-superposition}
+  \abs{\Psi(x, t)}^2 = \frac{1}{2}\left(\psi_0^2 + \psi_1^2 + 2\psi_0\psi_1\cos\left(\frac{(E_1 - E_0)\,t}{\hbar}\right)\right)
+  = \frac{1}{2}\left(\psi_0^2 + \psi_1^2 + 2\psi_0\psi_1\cos\omega t\right).
+\end{equation}
+\begin{symlist}
+\Psi(x,t) & 含時的波函數（兩個定態的疊加，各自乘上自己的時間因子） \\
+\psi_0,\ \psi_1 & 基態與第一激發態（實函數） \\
+\cos\omega t & 來自第 2 章的 $\abs{z_1 + z_2}^2 = \abs{z_1}^2 + \abs{z_2}^2 + 2\,\mathrm{Re}(z_1^*z_2)$；兩個相位差 $\frac{(E_1 - E_0)t}{\hbar}$ 取餘弦 \\
+E_1 - E_0 & $= \hbar\omega$，所以餘弦的角頻率恰好是 $\omega$ \\
+\end{symlist}
+交叉項 $2\psi_0\psi_1\cos\omega t$ 讓機率密度隨時間變化。$\psi_0\psi_1$ 在右邊為正、左邊為負，
+所以 $\cos\omega t = 1$ 時機率偏向右邊，$\cos\omega t = -1$ 時偏向左邊。計算平均位置：
+\begin{equation}\label{eq:c8-x-t}
+  \ev{x}(t) = \frac{x_0}{\sqrt{2}}\cos\omega t .
+\end{equation}
+\begin{symlist}
+\ev{x}(t) & 位置期望值隨時間的變化 \\
+\frac{x_0}{\sqrt{2}} & 振幅：$\int x\,\psi_0\psi_1\,\dd x = \matel{0}{\op{x}}{1} = \frac{x_0}{\sqrt{2}}\matel{0}{\op{a}}{1} = \frac{x_0}{\sqrt{2}}$ \\
+\end{symlist}
+平均位置以\textbf{古典頻率 $\omega$} 來回振動！這就是第 7 章\kw{埃倫費斯特定理}{Ehrenfest theorem}的一個具體例子：期望值遵守古典的運動方程。
+
+\begin{figure}[!htb]
+\centering
+\pgfplotsset{cEighttime/.style={cEightfuncs,
+  width=0.37\textwidth, height=5.2cm, axis lines=left, xmin=-3.2, xmax=3.2, ymin=0, ymax=0.97,
+  xlabel={$\xi$}, ytick=\empty, tick label style={font=\scriptsize}, samples=161, domain=-3.2:3.2,
+  title style={font=\small}}}
+\begin{tikzpicture}
+\begin{axis}[cEighttime, title={$\omega t = 0$}]
+\addplot[qmblue, very thick, fill=qmblue!15] {0.5*(pz(x)^2+pa(x)^2+2*pz(x)*pa(x))} \closedcycle;
+\draw[dashed] (axis cs:0,0) -- (axis cs:0,0.95);
+\draw[->, qmred, very thick] (axis cs:0,0.86) -- (axis cs:0.707,0.86);
+\end{axis}
+\end{tikzpicture}\hspace{-0.8em}
+\begin{tikzpicture}
+\begin{axis}[cEighttime, title={$\omega t = \frac{\pi}{2}$}]
+\addplot[qmblue, very thick, fill=qmblue!15] {0.5*(pz(x)^2+pa(x)^2)} \closedcycle;
+\draw[dashed] (axis cs:0,0) -- (axis cs:0,0.95);
+\fill[qmred] (axis cs:0,0.86) circle (2pt);
+\end{axis}
+\end{tikzpicture}\hspace{-0.8em}
+\begin{tikzpicture}
+\begin{axis}[cEighttime, title={$\omega t = \pi$}]
+\addplot[qmblue, very thick, fill=qmblue!15] {0.5*(pz(x)^2+pa(x)^2-2*pz(x)*pa(x))} \closedcycle;
+\draw[dashed] (axis cs:0,0) -- (axis cs:0,0.95);
+\draw[->, qmred, very thick] (axis cs:0,0.86) -- (axis cs:-0.707,0.86);
+\end{axis}
+\end{tikzpicture}
+\caption{疊加態 $\frac{1}{\sqrt{2}}(\psi_0 + \psi_1)$ 的機率密度在三個時刻的樣子。紅色箭頭是平均位置 $\ev{x}$（以 $x_0$ 為單位）。
+機率「團塊」以古典角頻率 $\omega$ 在左右之間來回擺盪，就像古典振子一樣。}
+\label{fig:c8-time}
+\end{figure}
+
+\begin{physmeaning}[物理意義：振動與發光的頻率從哪裡來？]
+\textbf{1. 定態不振動，疊加態才振動。}單一能階的定態是「靜止」的機率雲；只有兩個能階疊加時，機率雲才會以頻率 $\frac{E_1 - E_0}{\hbar}$ 擺動。
+這個頻率恰好等於古典頻率 $\omega$，因為諧振子的能階間距剛好是 $\hbar\omega$。
+
+\textbf{2. 振動的電荷會發出電磁波。}如果振子帶電（例如分子中的原子帶有部分電荷），擺動的電荷雲就像一根小天線，
+發出頻率 $\omega$ 的電磁波——量子的說法是：從 $n = 1$ 跳到 $n = 0$，放出一個能量 $\hbar\omega$ 的光子。
+兩種說法給出\textbf{相同的頻率}，這是對應原理的另一個面向，\S\ref{sec:c8-molecules} 的紅外光譜就建立在這上面。
+
+\textbf{3. 對照反例：}第 5 章的無限位能井中，$E_2 - E_1$ 與 $E_3 - E_2$ 不同，疊加態的擺動頻率取決於是哪兩個能階，
+沒有單一的「古典頻率」；只有諧振子這種等間距的梯子，所有相鄰躍遷都給出同一個頻率。
+\end{physmeaning}
+
+\begin{bridge}[承上啟下：最底下那半階]
+我們已經看到基態是一團寬度約 $x_0$ 的高斯機率雲，能量 $\frac{1}{2}\hbar\omega$，而且它是最小不確定態。
+這半階的能量無法被拿走——即使冷卻到絕對零度。下一節要問：\textbf{這個零點能在物理上是真的嗎？能不能量到它的效應？}
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{零點能：最低能量為什麼不是零}
+\label{sec:c8-zeropoint}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+前兩節得到：諧振子的最低能量是 $E_0 = \frac{1}{2}\hbar\omega$，而不是古典的 0。\\
+本節：\textbf{為什麼振子不能「完全靜止」？這半階能量在實驗上看得到嗎？}
+我們會用不確定性原理給出一個直觀的解釋，再看三個真實的證據：氫分子的同位素效應、化學反應速率、以及在常壓下永遠不會凝固的液態氦。
+\end{bridge}
+
+\subsection{古典的最低點與量子的最低點}
+
+古典振子的能量 $E = \frac{p^2}{2m} + \frac{1}{2}m\omega^2x^2$ 是兩個平方的和，最小值出現在 $x = 0$ \textbf{而且} $p = 0$：
+物體靜止在谷底，能量為 0。這個狀態需要\textbf{同時}確定位置（恰好在 0）與動量（恰好是 0）。
+
+第 3、7 章的不確定性原理說這不可能：
+\begin{equation}\label{eq:c8-HUP}
+  \sigma_x\,\sigma_p \geq \frac{\hbar}{2} .
+\end{equation}
+\begin{symlist}
+\sigma_x & 位置的不確定度（標準差），單位 m \\
+\sigma_p & 動量的不確定度，單位 $\si{kg.m.s^{-1}}$ \\
+\frac{\hbar}{2} & 下限，約 $\SI{5.3e-35}{J.s}$ \\
+\end{symlist}
+如果把粒子「擠」到谷底（$\sigma_x$ 很小），動量就會很不確定（$\sigma_p$ 很大），動能變大；
+如果讓動量很確定（$\sigma_p$ 很小），位置就會散得很開，爬上拋物線的兩側，位能變大。
+\textbf{兩者不能同時為零，於是總能量有一個大於零的最小值。}
+
+\subsection{用不確定性原理「算出」零點能}
+
+這個論證可以做得很定量。對一個中心在 $x = 0$、平均動量為 0 的態，$\ev{x^2} = \sigma_x^2$、$\ev{p^2} = \sigma_p^2$。平均能量是
+\begin{equation}\label{eq:c8-E-sigma-1}
+  \ev{E} = \frac{\sigma_p^2}{2m} + \frac{1}{2}m\omega^2\sigma_x^2
+  \;\geq\; \frac{\hbar^2}{8m\sigma_x^2} + \frac{1}{2}m\omega^2\sigma_x^2 .
+\end{equation}
+\begin{symlist}
+\ev{E} & 能量的期望值 \\
+\text{不等號} & 由式~\eqref{eq:c8-HUP}，$\sigma_p \geq \frac{\hbar}{2\sigma_x}$，所以 $\sigma_p^2 \geq \frac{\hbar^2}{4\sigma_x^2}$；除以 $2m$ 得第一項 \\
+\end{symlist}
+右邊只剩一個變數 $\sigma_x$（記作 $\sigma$）。第一項隨 $\sigma$ 變小而變大（擠壓的代價），第二項隨 $\sigma$ 變大而變大（散開的代價）。
+找最小值：對 $\sigma$ 微分並令它為 0（微積分找極值的標準方法）：
+\begin{equation}\label{eq:c8-E-sigma-2}
+  \frac{\dd}{\dd\sigma}\left(\frac{\hbar^2}{8m\sigma^2} + \frac{1}{2}m\omega^2\sigma^2\right)
+  = -\frac{\hbar^2}{4m\sigma^3} + m\omega^2\sigma = 0
+  \quad\Longrightarrow\quad
+  \sigma^4 = \frac{\hbar^2}{4m^2\omega^2}, \quad \sigma^2 = \frac{\hbar}{2m\omega} .
+\end{equation}
+\begin{symlist}
+\sigma & 位置不確定度 $\sigma_x$ 的簡寫 \\
+\frac{\dd}{\dd\sigma}\sigma^{-2} & $= -2\sigma^{-3}$（冪次法則），所以第一項微分得 $-\frac{2\hbar^2}{8m\sigma^3} = -\frac{\hbar^2}{4m\sigma^3}$ \\
+\sigma^4 & 把方程兩邊乘上 $\frac{\sigma^3}{m\omega^2}$ 整理得到 \\
+\end{symlist}
+代回去：
+\begin{equation}\label{eq:c8-E-sigma-3}
+  E_{\min} = \frac{\hbar^2}{8m}\cdot\frac{2m\omega}{\hbar} + \frac{1}{2}m\omega^2\cdot\frac{\hbar}{2m\omega}
+  = \frac{\hbar\omega}{4} + \frac{\hbar\omega}{4} = \frac{1}{2}\hbar\omega .
+\end{equation}
+\begin{symlist}
+E_{\min} & 不確定性原理所允許的最低平均能量 \\
+\frac{\hbar\omega}{4} & 動能與位能各佔一半（與式~\eqref{eq:c8-virial} 一致） \\
+\end{symlist}
+\textbf{恰好就是 $\frac{1}{2}\hbar\omega$！}而且最佳寬度 $\sigma^2 = \frac{\hbar}{2m\omega} = \frac{x_0^2}{2}$，正是基態的 $\ev{x^2}$（式~\eqref{eq:c8-x2} 取 $n = 0$）。
+一般來說，這種不確定性估計只能給出數量級；諧振子是少數「剛好算對」的例子，因為它的基態恰好是最小不確定態（高斯函數）。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.82\textwidth, height=7cm,
+  xmin=0, xmax=1.6, ymin=0, ymax=2.1,
+  axis lines=left,
+  xlabel={位置的不確定度 $\sigma$（以 $x_0$ 為單位）},
+  ylabel={能量（以 $\hbar\omega$ 為單位）},
+  samples=200, domain=0.24:1.6,
+  legend style={at={(0.98,0.98)}, anchor=north east, font=\small, draw=gray!50, fill=white},
+]
+\addplot[qmorange, thick, dashed] {1/(8*x^2)};
+\addlegendentry{動能下限 $\frac{\hbar^2}{8m\sigma^2}$（擠壓的代價）}
+\addplot[qmgreen, thick, dashed] {x^2/2};
+\addlegendentry{位能 $\frac{1}{2}m\omega^2\sigma^2$（散開的代價）}
+\addplot[qmblue, very thick] {1/(8*x^2)+x^2/2};
+\addlegendentry{總能量下限}
+\fill[qmred] (axis cs:0.7071,0.5) circle (2.5pt);
+\draw[dotted, thick] (axis cs:0.7071,0) -- (axis cs:0.7071,0.5);
+\draw[dotted, thick] (axis cs:0,0.5) -- (axis cs:0.7071,0.5);
+\node[qmred, font=\small, align=left, anchor=west] (m) at (axis cs:0.98,0.3) {最低點：$\sigma = \frac{x_0}{\sqrt{2}}$，\\$E_{\min} = \frac{1}{2}\hbar\omega$};
+\draw[->, qmred, thick] (m.west) -- (axis cs:0.74,0.47);
+\end{axis}
+\end{tikzpicture}
+\caption{不確定性原理下的能量權衡。把粒子擠得越緊（$\sigma$ 越小），動能越大；讓它散得越開，位能越大。
+兩者之和（藍線）的最低點恰好在 $E = \frac{1}{2}\hbar\omega$——這就是零點能。}
+\label{fig:c8-zpe-tradeoff}
+\end{figure}
+
+\conceptcard{零點能}{zero-point energy}
+{量子系統在最低能量狀態（基態）仍然具有的能量。對諧振子是 $E_0 = \frac{1}{2}\hbar\omega$。
+ 即使溫度降到絕對零度、所有熱能都被拿走，這份能量仍然存在，因為它不是熱運動，而是不確定性原理的要求。}
+{HCl 分子的振動零點能約 \SI{0.18}{eV}，是室溫熱能 $k_BT \approx \SI{0.026}{eV}$ 的 7 倍；
+ H$_2$ 分子約 \SI{0.27}{eV}；一個 \SI{1}{kg}、$\omega = \SI{10}{rad.s^{-1}}$ 的彈簧振子只有約 \SI{5e-34}{J}，完全測不到。}
+{解釋化學反應的同位素效應（下文）、預測分子的鍵能、設計含氘的藥物；在低溫物理中，它讓氦在常壓下永遠不凝固。}
+{像一個永遠不會完全靜止的陀螺：你可以讓它轉得越來越慢，但物理定律規定它最少還要保留一點點晃動。
+ 或者像一個被兩面牆夾住的氣球：牆（位能）想把它壓扁，但氣球越扁、裡面的壓力（動能）越大，最後停在一個不為零的平衡點。}
+
+\begin{simplebox}[白話版：為什麼不能完全靜止？]
+「完全靜止在谷底」需要兩個條件同時成立：\textbf{位置剛好在中心}、\textbf{速度剛好是零}。
+量子力學說這兩件事不能同時百分之百確定。
+你越想把它按在中心，它就越「躁動」；你越想讓它安靜，它就越「飄忽」。
+大自然的妥協是：位置模糊一點點、速度也模糊一點點，總能量停在 $\frac{1}{2}\hbar\omega$。
+這份能量不是「熱」，也拿不走——它是量子世界的「最低消費」。
+\end{simplebox}
+
+\begin{keyidea}[小心一個常見的誤解：零點能可以拿來發電嗎？]
+不行。能量要能「用」，必須能從高處流到低處。零點能已經是\textbf{最低}的狀態，沒有更低的狀態可以讓它流過去，
+所以不能從單一系統的零點能中取出任何功。市面上宣稱利用「零點能」或「真空能」發電的裝置，都違反了這個基本原理。
+零點能的效應是真實的（下文），但它表現為「能階被墊高」「鍵能變小」「某些東西不凝固」這類\textbf{能量差}的改變。
+\end{keyidea}
+
+\subsection{證據一：氫與氘的鍵能差}
+
+氫分子 H$_2$ 由兩個質子和兩個電子組成；把兩個質子換成\kw{氘}{deuterium}核（一個質子加一個中子，質量約為質子的 2 倍），就得到 D$_2$。
+化學鍵是由電子決定的，而電子只「看到」原子核的\textbf{電荷}，不在乎它有多重。所以 H$_2$ 與 D$_2$ 的位能曲線\textbf{完全相同}，井深都是 $D_e \approx \SI{4.75}{eV}$。
+
+但原子核的質量會影響振動頻率 $\omega = \sqrt{\frac{k}{\mu}}$（$\mu$ 是兩個原子核的\kw{約化質量}{reduced mass}，見 \S\ref{sec:c8-molecules}；D$_2$ 的 $\mu$ 是 H$_2$ 的 2 倍）。
+頻率不同，零點能就不同，實際「把分子拆開需要的能量」也就不同：
+\begin{equation}\label{eq:c8-D0}
+  D_0 = D_e - \frac{1}{2}\hbar\omega .
+\end{equation}
+\begin{symlist}
+D_0 & 實際量到的\kw{解離能}{dissociation energy}：從\textbf{基態}（振動的最低能階）把分子拆成兩個原子所需的能量 \\
+D_e & 位能井的深度：從位能曲線的\textbf{谷底}算起 \\
+\frac{1}{2}\hbar\omega & 振動零點能：基態比谷底高出的部分 \\
+\end{symlist}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+分子 & 振動頻率 $\frac{\omega}{2\pi c}$ & 零點能 $\frac{1}{2}\hbar\omega$ & 井深 $D_e$ & 預測 $D_0$ & 實驗 $D_0$ \\
+\midrule
+H$_2$ & \SI{4401}{cm^{-1}} & \SI{0.273}{eV} & \SI{4.75}{eV} & \SI{4.48}{eV} & \SI{4.478}{eV} \\
+D$_2$ & \SI{3116}{cm^{-1}} & \SI{0.193}{eV} & \SI{4.75}{eV} & \SI{4.56}{eV} & \SI{4.556}{eV} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{讀表。}第二欄是光譜學家常用的\kw{波數}{wavenumber}單位 $\si{cm^{-1}}$：「每公分有幾個波長」，與頻率成正比（\S\ref{sec:c8-molecules} 會詳細說明）。
+D$_2$ 的頻率是 H$_2$ 的 $\frac{1}{\sqrt{2}} \approx 0.708$ 倍，零點能也小了同樣的比例。
+結果：\textbf{D$_2$ 比 H$_2$ 難拆開約 \SI{0.08}{eV}}，而且預測值與實驗值吻合到小數點後兩位。
+若沒有零點能，兩者的解離能應該完全相同——這個差異是零點能真實存在的直接證據。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\textwidth, height=7cm,
+  xmin=0.03, xmax=0.26, ymin=-4.95, ymax=0.6,
+  xtick={0.05,0.1,0.15,0.2,0.25}, xticklabels={0.05,0.10,0.15,0.20,0.25},
+  axis lines=left, xlabel={兩原子核的距離 $r$ (nm)}, ylabel={能量 (eV)},
+  samples=200, clip=false,
+]
+% Morse for H2: De=4.75, a=19.4 /nm, r0=0.0741
+\addplot[qmgray, very thick, domain=0.045:0.26] {4.75*(1-exp(-19.4*(x-0.0741)))^2-4.75};
+\draw[gray, dashed] (axis cs:0.03,0) -- (axis cs:0.26,0);
+\draw[qmblue, very thick] (axis cs:0.0625,-4.477) -- (axis cs:0.0885,-4.477);
+\draw[qmorange, very thick] (axis cs:0.0645,-4.557) -- (axis cs:0.0860,-4.557);
+\draw[dotted] (axis cs:0.0741,-4.75) -- (axis cs:0.155,-4.75);
+\node[qmblue, font=\small, anchor=west] (h) at (axis cs:0.125,-3.55) {H$_2$ 基態（高出谷底 \SI{0.27}{eV}）};
+\draw[->, qmblue, thick] (h.west) -- (axis cs:0.089,-4.45);
+\node[qmorange, font=\small, anchor=west] (d) at (axis cs:0.125,-4.15) {D$_2$ 基態（高出谷底 \SI{0.19}{eV}）};
+\draw[->, qmorange, thick] (d.west) -- (axis cs:0.0865,-4.56);
+\draw[<->, qmblue, thick] (axis cs:0.215,-4.477) -- (axis cs:0.215,0) node[pos=0.42, left, font=\small] {$D_0(\text{H}_2)$};
+\draw[<->, qmorange, thick] (axis cs:0.235,-4.557) -- (axis cs:0.235,0) node[pos=0.58, right, font=\small] {$D_0(\text{D}_2)$};
+\draw[qmblue, dotted] (axis cs:0.0885,-4.477) -- (axis cs:0.215,-4.477);
+\draw[qmorange, dotted] (axis cs:0.086,-4.557) -- (axis cs:0.235,-4.557);
+\end{axis}
+\end{tikzpicture}
+\caption{H$_2$ 與 D$_2$ 共用同一條位能曲線，但因為零點能不同，基態高度不同。
+從基態到分子拆開（$E = 0$）的距離就是解離能 $D_0$：D$_2$ 的基態比較低，所以比較難拆開。黑色點線是兩者共同的位能谷底。（能階高度依實際比例；曲線形狀為示意。）}
+\label{fig:c8-isotope}
+\end{figure}
+
+\paragraph{應用：動力學同位素效應與「氘代藥物」。}同樣的道理，碳—氫鍵（C--H）的零點能比碳—氘鍵（C--D）大，
+所以 C--H 鍵比較容易被打斷。許多化學反應的關鍵一步是斷開 C--H 鍵，把 H 換成 D 後，反應會明顯變慢（常見變慢數倍），
+這稱為\kw{動力學同位素效應}{kinetic isotope effect}。化學家用它來判斷反應機制；製藥界則利用它設計\textbf{氘代藥物}：
+把藥物分子中容易被肝臟代謝斷開的 C--H 換成 C--D，藥物在體內停留得更久。
+美國食品藥物管理局在 2017 年核准的氘丁苯那嗪\en{deutetrabenazine}就是第一個上市的例子。
+
+\subsection{證據二：常壓下永遠不凝固的液態氦}
+
+幾乎所有物質在夠低的溫度下都會凝固成固體：水在 \SI{0}{\celsius}，氮在 \SI{63}{K}，氖在 \SI{25}{K}。
+氦是唯一的例外：在一大氣壓下，\textbf{不論冷到多接近絕對零度，氦都保持液態}。要讓它凝固，必須加壓到大約 25 大氣壓。
+
+\paragraph{為什麼？}液體要變成固體，每個原子必須被鄰居「關」在一個固定的格點上，像一個三維的諧振子。
+被關住的原子一定有零點能（本節開頭的論證）：籠子越小、原子越輕，零點能越大。
+而把原子固定在格點上的力量，是原子之間微弱的吸引力。對氦來說有兩個不利條件：
+\begin{enumerate}
+  \item \textbf{氦原子非常輕}（4 u，只比氫重），$x_0 = \sqrt{\frac{\hbar}{m\omega}}$ 大、零點能 $\frac{\hbar^2}{8m\sigma^2}$ 大；
+  \item \textbf{氦原子之間的吸引力極弱}：氦是惰性氣體，電子殼層是滿的，兩個氦原子間的吸引位能井深只有約 \SI{0.9}{meV}（相當於約 \SI{11}{K} 的 $k_BT$）。
+\end{enumerate}
+中子散射實驗測得，液態氦中每個原子的零點動能約為 \SI{14}{K}（以 $\frac{E}{k_B}$ 表示），已經和把它們聚在一起的吸引位能同一個數量級。
+零點振動的幅度大到約為原子間距的三分之一，原子根本無法安穩地待在格點上——它們一直「晃」出自己的位置，於是晶體無法形成。
+只有加上 25 大氣壓的外壓把原子擠在一起，固態才會勝出。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\textwidth, height=7cm,
+  xmin=0, xmax=6, ymin=0.01, ymax=100, ymode=log,
+  axis lines=left, xlabel={溫度 $T$ (K)}, ylabel={壓力（大氣壓，對數刻度）},
+  xtick={0,1,2,3,4,5,6}, ytick={0.01,0.1,1,10,100}, yticklabels={0.01,0.1,1,10,100},
+]
+% 熔化曲線（示意）
+\addplot[qmblue, very thick, smooth] coordinates {(0,25) (1.0,25.1) (1.5,26.3) (1.76,29.7) (2.0,33) (2.5,44) (3.0,58)};
+% 蒸氣曲線（示意）至臨界點
+\addplot[qmorange, very thick, smooth] coordinates {(1.7,0.011) (2.17,0.05) (3,0.24) (4.22,1.0) (5.2,2.25)};
+\fill[qmorange] (axis cs:5.2,2.25) circle (2pt);
+\node[qmorange, font=\scriptsize, anchor=west] at (axis cs:5.25,2.25) {臨界點};
+% lambda 線（示意）
+\addplot[qmpurple, thick, dashed, smooth] coordinates {(2.17,0.05) (2.16,1) (2.12,5) (2.02,15) (1.9,24) (1.76,29.7)};
+\node[font=\small] at (axis cs:0.8,55) {固態};
+\node[font=\small, align=center] at (axis cs:0.9,0.09) {液態 He II\\（超流體）};
+\node[font=\small] at (axis cs:4.3,4) {液態 He I};
+\node[font=\small] at (axis cs:3.6,0.03) {氣態};
+\draw[qmred, thick, dashed] (axis cs:0,1) -- (axis cs:6,1);
+\node[qmred, font=\small, anchor=north west] at (axis cs:4.3,0.95) {1 大氣壓};
+\node[qmblue, font=\small, align=left, anchor=west] (s) at (axis cs:3.2,14) {低於約 25 大氣壓，\\降到 0 K 也不會凝固};
+\draw[->, qmblue, thick] (s.west) -- (axis cs:1.2,23.5);
+\end{axis}
+\end{tikzpicture}
+\caption{氦-4 的相圖（示意）。紅色虛線是一大氣壓：沿著它從高溫往低溫走，氦在 \SI{4.2}{K} 液化，
+在 \SI{2.17}{K} 變成超流體，但一路到 0 K 都碰不到藍色的「固態」邊界。零點能讓氦在常壓下永遠是液體。}
+\label{fig:c8-helium}
+\end{figure}
+
+\paragraph{讀圖。}圖~\ref{fig:c8-helium} 的橫軸是溫度，縱軸是壓力。藍線以上是固態，
+橘線是液體與氣體的分界（液態氦在一大氣壓下的沸點是 \SI{4.22}{K}），紫色虛線以左是會「無摩擦流動」的\kw{超流體}{superfluid}（第 11 章會再提到）。
+沿著一大氣壓的紅色虛線往左走到 0 K，始終停留在液態區——固態區的底部在約 25 大氣壓，永遠在紅線上方。
+
+\begin{physmeaning}[物理意義：零點能告訴我們什麼？]
+\textbf{1. 絕對零度不是「完全靜止」。}在古典物理中，絕對零度就是一切運動停止。量子力學修正了這個圖像：
+到了絕對零度，所有\textbf{熱}運動停止，但\textbf{零點運動}仍然存在。X 射線繞射實驗顯示，即使在極低溫下，晶體中的原子仍在格點附近「模糊」一片，其寬度與零點振動的預測一致。
+
+\textbf{2. 越輕、越鬆，量子效應越明顯。}零點能 $\frac{1}{2}\hbar\omega = \frac{1}{2}\hbar\sqrt{\frac{k}{m}}$：質量越小、束縛越弱（但仍被關住），零點振動相對於束縛能就越重要。
+所以量子效應最明顯的物質是最輕的：氫、氦，以及固體中的電子。
+
+\textbf{3. 現實中接近與違背的例子}
+\begin{itemize}
+  \item \textbf{零點能很重要}：液態氦、固態氫（\SI{14}{K} 才凝固，而且是「量子固體」）、有機化學中的 C--H 鍵、同位素分離；
+  \item \textbf{零點能可忽略}：鐘擺、彈簧、橋樑、建築——$\hbar\omega$ 小到只有 $10^{-33}$ J 的量級，完全被熱運動和噪音淹沒。
+\end{itemize}
+
+\textbf{4. 應用}：同位素效應用來研究反應機制、設計藥物、分離同位素；液態氦是 MRI 超導磁鐵與量子電腦的冷卻劑——它能在常壓下保持液態到極低溫，正是零點能的「功勞」。
+\end{physmeaning}
+
+\begin{think}
+氖原子（20 u）比氦重 5 倍，而且原子間的吸引力大約強 4 倍。用 $\frac{1}{2}\hbar\omega \propto \frac{1}{\sqrt{m}}$ 的趨勢，
+說明為什麼氖在常壓下會在 \SI{25}{K} 左右凝固，而氦不會。
+\end{think}
+
+\begin{bridge}[承上啟下：從原理到應用]
+到這裡，量子諧振子的理論已經完整了：等間距的能階、厄米多項式的波函數、零點能。
+接下來三節，我們把這套理論用在真實世界的三個舞台：\textbf{分子}（紅外光譜與溫室效應）、\textbf{晶體}（聲子與固體的熱容量）、
+以及\textbf{光本身}（電磁場的模式——普朗克故事的結局）。先從分子開始。
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{應用一：分子振動與紅外光譜}
+\label{sec:c8-molecules}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節看到，零點能讓 H$_2$ 與 D$_2$ 的鍵能不同。\\
+本節：\textbf{分子的振動能階能不能直接「看」到？}答案是可以——用紅外光。
+我們會從 HCl 的真實光譜反推化學鍵的硬度，並用同樣的物理理解二氧化碳為什麼是溫室氣體。
+\end{bridge}
+
+\subsection{雙原子分子：兩顆球、一根彈簧}
+
+一個雙原子分子（例如 HCl）可以想成兩顆球（原子核，電子雲跟著走）用一根彈簧（化學鍵）連在一起。
+振動時兩顆球\textbf{同時}在動：一個往左，另一個就往右，質心不動。好在這個兩體問題可以化成單一振子：
+
+\begin{definition}[約化質量]
+兩個質量 $m_1$、$m_2$ 以彈力常數 $k$ 的彈簧相連，它們的相對振動與一個質量為
+\begin{equation}\label{eq:c8-reduced-mass}
+  \mu = \frac{m_1 m_2}{m_1 + m_2}
+\end{equation}
+\begin{symlist}
+\mu & \kw{約化質量}{reduced mass}，單位 kg（或原子質量單位 u，$\SI{1}{u} \approx \SI{1.661e-27}{kg}$） \\
+m_1,\ m_2 & 兩個原子的質量 \\
+\end{symlist}
+的單一物體接在同一根彈簧上完全相同，振動角頻率為 $\omega = \sqrt{\frac{k}{\mu}}$。
+\end{definition}
+
+\paragraph{為什麼是這個組合？}設兩原子位置為 $x_1$、$x_2$，鍵長的變化是 $u = x_2 - x_1 - r_0$。
+彈簧對兩者的力大小相同、方向相反：$m_1\ddot{x}_1 = +ku$、$m_2\ddot{x}_2 = -ku$（$\ddot{x}$ 表示對時間微分兩次，即加速度）。
+把第二式除以 $m_2$、第一式除以 $m_1$ 再相減：$\ddot{u} = \ddot{x}_2 - \ddot{x}_1 = -ku\left(\frac{1}{m_1} + \frac{1}{m_2}\right) = -\frac{k}{\mu}u$。
+這正是式~\eqref{eq:c8-newton} 的形式，只是 $m$ 換成 $\mu$。（$\frac{1}{m_1} + \frac{1}{m_2} = \frac{m_1 + m_2}{m_1m_2} = \frac{1}{\mu}$。）
+
+\paragraph{兩個極端。}若 $m_2 \gg m_1$（一輕一重），$\mu \approx m_1$：重的原子幾乎不動，像一面牆，只有輕的在振動。
+HCl 就是如此：$\mu = \frac{1.008 \times 34.97}{1.008 + 34.97}\,\mathrm{u} \approx \SI{0.980}{u}$，幾乎等於氫原子的質量。
+若 $m_1 = m_2 = m$（例如 H$_2$），$\mu = \frac{m}{2}$。
+
+\subsection{紅外光如何「看見」振動能階}
+
+分子的振動能階是 $E_n = \left(n + \frac{1}{2}\right)\hbar\omega$。分子要從 $n = 0$ 跳到 $n = 1$，需要吸收恰好 $\hbar\omega$ 的能量。
+如果照射一束光，只有光子能量 $h\nu_{\text{光}}$ 恰好等於 $\hbar\omega$ 的那個頻率會被吸收——在光譜上留下一條暗線。
+典型分子振動的 $\hbar\omega$ 約 0.1--0.5 eV，對應波長 2.5--12 μm，落在\textbf{紅外線}範圍。
+這就是\kw{紅外光譜學}{infrared spectroscopy}的原理。
+
+\paragraph{單位小提醒：波數。}光譜學家習慣用\kw{波數}{wavenumber} $\tilde{\nu}$ 描述紅外光：
+\begin{equation}\label{eq:c8-wavenumber}
+  \tilde{\nu} = \frac{1}{\lambda} = \frac{\nu}{c}, \qquad
+  E = h\nu = hc\,\tilde{\nu} \approx \left(\num{1.240e-4}\ \mathrm{eV\cdot cm}\right)\times\tilde{\nu} .
+\end{equation}
+\begin{symlist}
+\tilde{\nu} & 波數，讀作「nu tilde」：每 1 公分長度中有幾個波長，單位 $\si{cm^{-1}}$ \\
+\lambda & 波長（以 cm 為單位時，$\tilde{\nu} = \frac{1}{\lambda}$） \\
+c & 光速 $\approx \SI{3.00e10}{cm.s^{-1}}$ \\
+hc & $\approx \SI{1240}{eV.nm} = \SI{1.240e-4}{eV.cm}$（第 1 章的組合常數，換成公分） \\
+\end{symlist}
+波數與頻率、能量都成正比，所以常被直接當作「能量」的單位。例如 \SI{1000}{cm^{-1}} 對應波長 \SI{10}{\micro m}、能量 \SI{0.124}{eV}。
+
+\paragraph{選擇定則：一次只能跳一階。}光要被吸收，分子必須有一個隨振動而變化的\kw{電偶極矩}{electric dipole moment}
+（正負電荷中心的分離），讓光的電場「抓得住」它。偶極矩的變化正比於鍵長的變化 $x$，所以躍遷的強弱取決於 $\matel{m}{\op{x}}{n}$。用階梯算符：
+\begin{equation}\label{eq:c8-selection}
+  \matel{m}{\op{x}}{n} = \frac{x_0}{\sqrt{2}}\left(\sqrt{n}\,\braket{m}{n-1} + \sqrt{n+1}\,\braket{m}{n+1}\right) .
+\end{equation}
+\begin{symlist}
+\matel{m}{\op{x}}{n} & 位置算符在第 $m$ 與第 $n$ 態之間的\kw{矩陣元}{matrix element}；它不為零，$n \to m$ 的躍遷才會發生 \\
+\braket{m}{n\pm 1} & 由正交性，只有 $m = n \pm 1$ 時等於 1，其他都是 0 \\
+\end{symlist}
+所以諧振子只允許 $\Delta n = \pm 1$ 的躍遷，這稱為\kw{選擇定則}{selection rule}。
+因為所有相鄰能階的間距都一樣，\textbf{一個理想的諧振子只會吸收一個頻率}：$\omega$。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 左：能階與吸收
+  \begin{scope}
+    \foreach \n in {0,...,3} {
+      \draw[qmblue, very thick] (0,1.2*\n+0.6) -- (3.2,1.2*\n+0.6);
+      \node[anchor=west] at (3.3,1.2*\n+0.6) {$n = \n$};
+    }
+    \draw[->, qmred, very thick] (1.0,0.65) -- (1.0,1.75);
+    \draw[qmred, decorate, decoration={snake, amplitude=2pt, segment length=6pt}] (-1.6,1.2) -- (0.95,1.2);
+    \node[qmred, anchor=south, align=center] at (-0.8,1.3) {紅外光子\\$h\nu = \hbar\omega$};
+    \draw[->, qmgray, thick, dashed] (2.0,0.65) -- (2.0,2.95);
+    \node[qmgray, font=\Large] at (2.0,1.8) {$\times$};
+    \node[qmgray, align=center, anchor=north] at (2.0,0.4) {$\Delta n = 2$\\（理想諧振子不允許）};
+    \node[align=center, anchor=north] at (1.2,-1.1) {(a) 吸收一個光子 $=$ 往上跳一階};
+  \end{scope}
+  % 右：光譜示意
+  \begin{scope}[xshift=7.2cm]
+    \draw[->] (0,0) -- (6.2,0);
+    \node[anchor=north east] at (6.2,-0.45) {波數 $\tilde{\nu}$ ($\si{cm^{-1}}$)};
+    \draw[->] (0,0) -- (0,3.6) node[above] {穿透率};
+    \draw[qmblue, very thick] (0,3.0) -- (2.3,3.0) .. controls (2.5,3.0) and (2.55,0.6) .. (2.6,0.6) .. controls (2.65,0.6) and (2.7,3.0) .. (2.9,3.0)
+      -- (4.95,3.0) .. controls (5.05,3.0) and (5.1,2.6) .. (5.12,2.6) .. controls (5.14,2.6) and (5.19,3.0) .. (5.29,3.0) -- (6.0,3.0);
+    \draw (2.6,0.08) -- (2.6,-0.08) node[below] {2886};
+    \draw (5.12,0.08) -- (5.12,-0.08) node[below] {5668};
+    \node[align=center, anchor=south] at (2.6,3.1) {基頻\\$0 \to 1$};
+    \node[align=center, anchor=south] at (5.12,3.1) {泛頻（很弱）\\$0 \to 2$};
+    \node[align=center, anchor=north] at (3.0,-1.1) {(b) HCl 的紅外吸收光譜（示意）};
+  \end{scope}
+\end{tikzpicture}
+\caption{(a) 振動能階與紅外光的吸收：光子能量恰好等於一階的高度時被吸收。
+(b) HCl 的吸收光譜示意：主要的吸收在 \SI{2886}{cm^{-1}}（基頻）；在接近兩倍的位置有一條很弱的泛頻，
+它的存在說明真實的分子不是理想的諧振子（見 \S\ref{sec:c8-molecules} 的「非諧性」）。}
+\label{fig:c8-ir}
+\end{figure}
+
+\begin{example}[從 HCl 光譜反推化學鍵]
+實驗測得 H$^{35}$Cl 最強的紅外吸收在 $\tilde{\nu} = \SI{2886}{cm^{-1}}$。求 (a) 光的波長與振動頻率；(b) 振動能階間距（eV）；
+(c) 鍵的彈力常數 $k$；(d) 零點能與基態的振動幅度 $x_0$；(e) 室溫下處於 $n = 1$ 的分子比例。
+
+\begin{solution}
+\textbf{(a)}$\lambda = \frac{1}{\tilde{\nu}} = \frac{1}{2886}\ \mathrm{cm} = \SI{3.465e-4}{cm} = \SI{3.47}{\micro m}$（紅外線）。
+頻率 $\nu = c\tilde{\nu} = (\SI{2.998e10}{cm.s^{-1}})(\SI{2886}{cm^{-1}}) = \SI{8.65e13}{Hz}$，角頻率 $\omega = 2\pi\nu = \SI{5.44e14}{rad.s^{-1}}$。
+
+\textbf{(b)}$\hbar\omega = h\nu = hc\tilde{\nu} = (\num{1.240e-4})(2886)\ \mathrm{eV} = \SI{0.358}{eV}$。
+
+\textbf{(c)}約化質量 $\mu = \SI{0.980}{u} = 0.980 \times \SI{1.661e-27}{kg} = \SI{1.627e-27}{kg}$。由 $\omega = \sqrt{\frac{k}{\mu}}$：
+\[
+  k = \mu\omega^2 = (\num{1.627e-27})(\num{5.44e14})^2\ \si{N.m^{-1}} \approx \SI{481}{N.m^{-1}} .
+\]
+\begin{symlist}
+k & HCl 化學鍵的彈力常數 \\
+\mu,\ \omega & 約化質量與振動角頻率 \\
+\end{symlist}
+與 \S\ref{sec:c8-classical} 例題中由莫爾斯位能算出的 \SI{518}{N.m^{-1}} 相差約 7\%（差別來自非諧性）。
+
+\textbf{(d)}零點能 $\frac{1}{2}\hbar\omega = \SI{0.179}{eV}$。特徵長度
+\[
+  x_0 = \sqrt{\frac{\hbar}{\mu\omega}} = \sqrt{\frac{\num{1.055e-34}}{(\num{1.627e-27})(\num{5.44e14})}}\ \mathrm{m} \approx \SI{1.09e-11}{m} = \SI{0.011}{nm} .
+\]
+\begin{symlist}
+x_0 & 基態振動的「寬度」 \\
+\end{symlist}
+HCl 的鍵長是 \SI{0.127}{nm}，所以即使在絕對零度，鍵長也有約 $\frac{0.011}{0.127} \approx 9\%$ 的量子「模糊」。
+
+\textbf{(e)}熱平衡時，處於能量較高狀態的比例由第 1 章的波茲曼因子決定：$\frac{N_1}{N_0} = \ee^{-\frac{\hbar\omega}{k_BT}}$。
+室溫 $k_BT = \SI{0.0259}{eV}$，$\frac{\hbar\omega}{k_BT} = \frac{0.358}{0.0259} \approx 13.8$，所以 $\frac{N_1}{N_0} = \ee^{-13.8} \approx 1 \times 10^{-6}$。
+\textbf{一百萬個 HCl 分子中，只有約 1 個處於振動激發態}，其餘全部待在基態。
+\end{solution}
+\end{example}
+
+\paragraph{這個例題的意義。}(e) 的結果非常重要：分子振動的「台階」比室溫熱能高十幾倍，所以振動在室溫下幾乎完全「凍結」在基態——
+正是第 1 章普朗克的「高頻模式分不到能量」。這也解釋了古典物理的一個老問題：
+按照能量均分定理，氣體分子的振動應該貢獻熱容量，但實驗上室溫的 H$_2$、N$_2$、HCl 的熱容量都「少了」振動的份。
+量子諧振子給出了答案：振動的台階太高，熱運動爬不上去。
+
+\begin{example}[同位素位移：DCl 的吸收在哪裡？]
+把 HCl 的氫換成氘（質量 \SI{2.014}{u}），化學鍵不變（$k$ 相同）。預測 D$^{35}$Cl 的振動吸收波數。
+
+\begin{solution}
+$k$ 不變，$\omega = \sqrt{\frac{k}{\mu}} \propto \frac{1}{\sqrt{\mu}}$。新的約化質量 $\mu_D = \frac{2.014 \times 34.97}{2.014 + 34.97}\,\mathrm{u} = \SI{1.904}{u}$。所以
+\[
+  \tilde{\nu}_{\text{DCl}} = \tilde{\nu}_{\text{HCl}}\sqrt{\frac{\mu_H}{\mu_D}} = 2886 \times \sqrt{\frac{0.980}{1.904}} \approx \SI{2070}{cm^{-1}} .
+\]
+\begin{symlist}
+\mu_H,\ \mu_D & HCl 與 DCl 的約化質量 \\
+\sqrt{\frac{\mu_H}{\mu_D}} & $\approx 0.717$：氘比較重，振動比較慢 \\
+\end{symlist}
+實驗值約 \SI{2091}{cm^{-1}}，預測只差 1\%（剩下的差異同樣來自非諧性）。
+這種\kw{同位素位移}{isotope shift}是光譜學家辨認譜線屬於哪個原子振動的利器。
+\end{solution}
+\end{example}
+
+\subsection{真實分子不是完美的諧振子：非諧性}
+
+圖~\ref{fig:c8-morse} 已經顯示，真實分子的位能只在谷底附近像拋物線；往上走，位能曲線變得比拋物線平緩。
+在比較寬的井裡，能階會靠得比較近。所以真實分子的振動能階\textbf{越往上間距越小}，最後在解離能處匯聚。
+同時，選擇定則 $\Delta n = \pm 1$ 也不再嚴格成立，出現了 $\Delta n = 2, 3, \ldots$ 的弱吸收，稱為\kw{泛頻}{overtone}。
+HCl 的第一泛頻（$0 \to 2$）在 \SI{5668}{cm^{-1}}，比基頻的兩倍（5772）少了約 \SI{104}{cm^{-1}}，就是非諧性造成的。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=7.2cm,
+  xmin=-0.9, xmax=2.6, ymin=0, ymax=1.18,
+  axis lines=left, xtick=\empty, ytick=\empty,
+  xlabel={鍵長的變化}, ylabel={能量（相對於井深 $D_e$）},
+  samples=200, clip=false,
+]
+% Morse with a=1, D=1 in these units: V=(1-exp(-a u))^2 ; choose a=1.5
+\addplot[qmblue, very thick, domain=-0.42:2.6] {(1-exp(-1.5*x))^2};
+\addplot[qmorange, thick, dashed, domain=-0.72:0.72] {2.25*x^2};
+\draw[gray, dashed] (axis cs:-0.9,1) -- (axis cs:2.6,1);
+\node[font=\small, anchor=south east] at (axis cs:2.6,1.0) {解離（分子斷開）};
+% Morse levels: E_n = w(n+1/2) - w^2/4 (n+1/2)^2 with w = 2a sqrt(D/(2 m))... choose w=0.16 (in D units)
+\foreach \n in {0,...,11} {
+  \pgfmathsetmacro{\E}{0.16*(\n+0.5)-0.0064*(\n+0.5)^2}
+  \pgfmathsetmacro{\ul}{-ln(1+sqrt(\E))/1.5}
+  \pgfmathsetmacro{\ur}{min(-ln(1-sqrt(\E))/1.5,2.6)}
+  \edef\temp{\noexpand\draw[qmblue!70] (axis cs:\ul,\E) -- (axis cs:\ur,\E);}
+  \temp
+}
+\foreach \n in {0,...,5} {
+  \pgfmathsetmacro{\E}{0.16*(\n+0.5)}
+  \pgfmathsetmacro{\uh}{sqrt(\E/2.25)}
+  \edef\temp{\noexpand\draw[qmorange, thick] (axis cs:-\uh-0.02,\E) -- (axis cs:-\uh+0.12,\E);}
+  \temp
+}
+\node[qmblue, font=\small, align=left, anchor=west] (a) at (axis cs:1.35,0.52) {真實分子（藍）：\\能階越往上越密，\\在解離能處匯聚};
+\node[qmorange, font=\small, align=left, anchor=west] (b) at (axis cs:0.85,0.2) {理想諧振子（橘）：\\永遠等間距};
+\end{axis}
+\end{tikzpicture}
+\caption{非諧性。藍色曲線是真實分子的位能（莫爾斯位能），藍色水平線是它的振動能階；橘色虛線是谷底的拋物線近似，
+橘色短線（畫在左側）是對應的理想諧振子能階。最低幾個能階兩者幾乎一樣；越往上，真實能階越密。}
+\label{fig:c8-anharmonic}
+\end{figure}
+
+\subsection{多原子分子與溫室效應}
+
+含 $N$ 個原子的分子有更多種振動方式，稱為\kw{正則振動模式}{normal modes of vibration}。
+每個正則模式都是一個獨立的諧振子，有自己的頻率——這和第 1 章的「空腔中每個模式都是一個振子」是同一個想法。
+
+\paragraph{二氧化碳的振動。}CO$_2$ 是直線形分子 O=C=O，有四個振動模式（其中兩個彎曲模式只是方向不同，頻率相同）：
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \tikzset{atomO/.style={circle, fill=qmred!70, minimum size=0.62cm, inner sep=0pt, text=white},
+           atomC/.style={circle, fill=qmgray!80, minimum size=0.5cm, inner sep=0pt, text=white}}
+  % 對稱伸縮
+  \begin{scope}
+    \node[atomO] at (0,0) {O}; \node[atomC] at (1.2,0) {C}; \node[atomO] at (2.4,0) {O};
+    \draw[->, very thick, qmblue] (-0.4,0) -- (-1.0,0);
+    \draw[->, very thick, qmblue] (2.8,0) -- (3.4,0);
+    \node[align=center, anchor=north] at (1.2,-1.05) {(a) 對稱伸縮\\\SI{1388}{cm^{-1}}（\SI{7.2}{\micro m}）\\偶極矩不變\\\textbf{不吸收紅外線}};
+  \end{scope}
+  % 不對稱伸縮
+  \begin{scope}[xshift=5.2cm]
+    \node[atomO] at (0,0) {O}; \node[atomC] at (1.2,0) {C}; \node[atomO] at (2.4,0) {O};
+    \draw[->, very thick, qmblue] (0.2,0.45) -- (-0.4,0.45);
+    \draw[->, very thick, qmblue] (1.0,0.45) -- (1.6,0.45);
+    \draw[->, very thick, qmblue] (2.6,0.45) -- (2.0,0.45);
+    \node[align=center, anchor=north] at (1.2,-1.05) {(b) 不對稱伸縮\\\SI{2349}{cm^{-1}}（\SI{4.26}{\micro m}）\\偶極矩改變\\\textbf{強烈吸收}};
+  \end{scope}
+  % 彎曲
+  \begin{scope}[xshift=10.4cm]
+    \node[atomO] at (0,0) {O}; \node[atomC] at (1.2,0) {C}; \node[atomO] at (2.4,0) {O};
+    \draw[->, very thick, qmblue] (0,0.35) -- (0,0.95);
+    \draw[->, very thick, qmblue] (1.2,-0.3) -- (1.2,-0.9);
+    \draw[->, very thick, qmblue] (2.4,0.35) -- (2.4,0.95);
+    \node[align=center, anchor=north] at (1.2,-1.05) {(c) 彎曲（兩個方向）\\\SI{667}{cm^{-1}}（\SI{15.0}{\micro m}）\\偶極矩改變\\\textbf{強烈吸收}};
+  \end{scope}
+\end{tikzpicture}
+\caption{CO$_2$ 的正則振動模式。藍色箭頭表示某一瞬間各原子的運動方向（半個週期後全部反向）。
+只有讓正負電荷中心分開（偶極矩改變）的模式能吸收紅外光。}
+\label{fig:c8-co2}
+\end{figure}
+
+\paragraph{為什麼 CO$_2$ 是溫室氣體，N$_2$ 和 O$_2$ 卻不是？}
+\begin{enumerate}
+  \item \textbf{地球放出的是紅外線。}地表平均溫度約 \SI{288}{K}。由第 1 章的維恩位移定律，地球熱輻射的峰值在
+        $\lambda_{\max} = \frac{\SI{2898}{\micro m.K}}{\SI{288}{K}} \approx \SI{10}{\micro m}$，主要分布在 5--40 μm。
+  \item \textbf{CO$_2$ 的彎曲模式正好在 15 μm。}這個波長落在地球輻射最強的區域附近，CO$_2$ 吸收這些正要逃向太空的紅外線，
+        再朝各個方向（包括向下）重新放出，使地表保留更多熱量。
+  \item \textbf{N$_2$、O$_2$ 對紅外線幾乎透明。}它們是由兩個相同原子組成的分子，振動時兩端完全對稱，偶極矩始終為零（選擇定則中「偶極矩必須改變」不成立），
+        所以即使佔了大氣的 99\%，也幾乎不吸收地球的紅外輻射。
+  \item \textbf{陽光可以進來。}太陽輻射的峰值約在 0.5 μm（可見光），光子能量 2--3 eV，遠大於任何振動能階間距，也不對應 CO$_2$ 的振動吸收，所以陽光大致能直接穿過。
+\end{enumerate}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=6.8cm,
+  xmin=2, xmax=40, ymin=0, ymax=1.3,
+  axis lines=left, xlabel={波長 $\lambda$ (\si{\micro m})}, ylabel={地球熱輻射（相對強度）},
+  ytick=\empty, samples=200, domain=2.5:40, clip=false,
+]
+\fill[qmred!18] (axis cs:13.5,0) rectangle (axis cs:17,1.12);
+\fill[qmred!18] (axis cs:4.15,0) rectangle (axis cs:4.4,1.12);
+\fill[qmgreen!12] (axis cs:8,0) rectangle (axis cs:13,1.12);
+\addplot[qmblue, very thick] {(1/x^5/(exp(14388/(x*288))-1))/6.8128e-8};
+\node[qmred, font=\small, align=left, anchor=south west] at (axis cs:13.6,1.13) {CO$_2$ 彎曲\\15 μm};
+\node[qmred, font=\small, align=center, anchor=south] at (axis cs:4.3,1.13) {CO$_2$\\4.3 μm};
+\node[qmgreen!60!black, font=\small, align=center, anchor=south] at (axis cs:10,1.13) {「大氣窗口」\\8--13 μm};
+\node[qmblue, font=\small, anchor=west] at (axis cs:22,0.62) {\SI{288}{K} 黑體輻射（普朗克定律）};
+\draw[dashed] (axis cs:10.06,0) -- (axis cs:10.06,1.0);
+\node[font=\small, anchor=north] at (axis cs:10.06,-0.12) {峰值 10 μm};
+\end{axis}
+\end{tikzpicture}
+\caption{地表溫度（288 K）的黑體輻射光譜（藍線，第 1 章的普朗克定律）與 CO$_2$ 的主要吸收帶（紅色區域，寬度為示意）。
+15 μm 的彎曲模式吸收帶正好位於地球熱輻射很強的區域；綠色的 8--13 μm 區域大部分氣體都不太吸收，稱為「大氣窗口」。
+（真實大氣中水蒸氣也有很多吸收帶，此圖只標出 CO$_2$。）}
+\label{fig:c8-greenhouse}
+\end{figure}
+
+\conceptcard{紅外光譜學}{infrared spectroscopy}
+{用紅外光照射樣品，看哪些波長被吸收。每個吸收峰對應一個分子振動模式的 $\Delta n = 1$ 躍遷，
+ 位置由化學鍵的硬度 $k$ 與原子的質量 $\mu$ 決定（$\omega = \sqrt{\frac{k}{\mu}}$）。}
+{C--H 伸縮約 \SI{2950}{cm^{-1}}（3.4 μm）；O--H 伸縮約 \SI{3400}{cm^{-1}}；C=O 雙鍵約 \SI{1700}{cm^{-1}}；
+ HCl \SI{2886}{cm^{-1}}；CO$_2$ \SI{2349}{cm^{-1}} 與 \SI{667}{cm^{-1}}。}
+{酒測器用 3.4 μm 附近的 C--H 吸收測量呼氣中的乙醇；室內空氣品質偵測器用 4.26 μm 吸收測 CO$_2$ 濃度；
+ 化學與鑑識實驗室用紅外光譜儀辨認未知物質（每種分子都有獨特的「指紋」吸收圖）；氣象衛星用紅外波段測量大氣溫度與水氣。}
+{就像敲一排不同的鈴鐺：每個鈴鐺（化學鍵）只在自己的音高（頻率）共鳴。
+ 聽一段聲音裡「少了哪些音」，就知道房間裡有哪些鈴鐺——紅外光譜就是「聽」分子的共鳴頻率。}
+
+\begin{physmeaning}[物理意義：分子是一組量子化的彈簧]
+\textbf{1. 化學鍵的硬度可以「量」出來。}只要測到吸收波數，就能用 $k = \mu\omega^2$ 算出鍵的彈力常數。
+雙鍵、三鍵比單鍵硬，所以 C$\equiv$O 三鍵（約 \SI{2143}{cm^{-1}}）的頻率比 C--O 單鍵（約 \SI{1000}{cm^{-1}}）高得多。
+
+\textbf{2. 量子化決定了哪些光被吸收。}若振動能量是連續的（古典），分子應該能吸收一大片頻率的紅外光；
+實驗看到的是一條條清楚的吸收線（高解析度下還能看到轉動造成的細紋，見第 9 章），這是振動能階量子化的直接證據。
+
+\textbf{3. 與地球氣候的連結。}一個分子能不能吸收紅外線，取決於它的振動是否改變偶極矩——
+這個微觀的量子規則，決定了哪些氣體是溫室氣體（CO$_2$、H$_2$O、CH$_4$、N$_2$O），哪些不是（N$_2$、O$_2$、Ar）。
+
+\textbf{4. 與理想諧振子的差別}：真實分子有非諧性（能階越來越密、會斷鍵、有泛頻），但最低幾個能階的諧振子近似通常準到百分之幾。
+\end{physmeaning}
+
+\begin{bridge}[承上啟下：從一個分子到 $10^{23}$ 個原子]
+一個分子有幾個振動模式，每個都是量子諧振子。那麼一塊由 $10^{23}$ 個原子組成、彼此用「彈簧」相連的晶體呢？
+它的振動模式多到數不清，但每一個仍然是諧振子——下一節，我們會看到這些振動的「量子」如何變成一種新的「粒子」：聲子。
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{應用二：固體中的聲子}
+\label{sec:c8-phonons}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節：一個分子的每個振動模式都是一個量子諧振子。\\
+本節：\textbf{一整塊晶體呢？}晶體中 $10^{23}$ 個原子彼此相連，它們的集體振動可以拆成一個個獨立的模式，每個模式都是量子諧振子，
+其能量的「一份」稱為\textbf{聲子}。我們會用它解決一個 20 世紀初的難題：\textbf{為什麼鑽石在室溫下「吸熱」的能力比古典預測少了四分之三？}
+\end{bridge}
+
+\subsection{晶體：一張由彈簧連成的網}
+
+晶體中的原子排成整齊的格子，每個原子待在自己的平衡位置附近，被鄰居的作用力拉住。
+由 \S\ref{sec:c8-classical} 的論證，任何穩定平衡附近的小振動都像彈簧，所以晶體可以看成「一大堆球用彈簧連成的網」。
+
+\paragraph{耦合的振子。}和單一振子不同，這些彈簧把原子\textbf{連在一起}：推動一個原子，它會拉動鄰居，鄰居再拉動鄰居的鄰居……
+振動會像波一樣在晶體中傳開——這就是\textbf{聲音}在固體中傳播的方式。
+好在數學上可以證明：$N$ 個互相耦合的振子，總可以重新組合成 $N$ 個\textbf{互不影響}的集體振動模式（第 1 章的「正則模式」），
+每個模式裡所有原子都以同一個頻率一起振動。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[font=\small]
+  \foreach \m/\yy in {1/0, 2/-1.9, 3/-3.8} {
+    \begin{scope}[yshift=\yy cm]
+      \fill[qmgray] (-0.25,-0.7) rectangle (0,0.7);
+      \fill[qmgray] (9.0,-0.7) rectangle (9.25,0.7);
+      \draw[qmblue!35, thick, dashed, domain=0:9, samples=100, smooth] plot (\x, {0.6*sin(\m*180*\x/9)});
+      \foreach \j in {1,...,8} {
+        \pgfmathsetmacro{\yj}{0.6*sin(\m*180*\j/9)}
+        \pgfmathsetmacro{\yprev}{0.6*sin(\m*180*(\j-1)/9)}
+        \draw[qmgray, thick] ({\j-1},\yprev) -- (\j,\yj);
+        \shade[ball color=qmblue] (\j,\yj) circle (0.16);
+      }
+      \pgfmathsetmacro{\ylast}{0.6*sin(\m*180*8/9)}
+      \draw[qmgray, thick] (8,\ylast) -- (9,0);
+      \node[anchor=west] at (9.5,0) {模式 $\m$：頻率 $\omega_{\m}$};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{一條由 8 個原子（藍球）與彈簧（灰線）組成的鏈，兩端固定。畫出前三個正則模式在某一瞬間的形狀（位移放大畫在垂直方向）。
+每個模式中所有原子都以同一個頻率振動，形狀就像第 1 章吉他弦的駐波；8 個原子共有 8 個這樣的模式，每個都是一個獨立的諧振子。}
+\label{fig:c8-chain}
+\end{figure}
+
+\subsection{聲子：振動的「一份」}
+
+既然每個正則模式都是一個獨立的諧振子，量子力學就告訴我們：第 $j$ 個模式的能量只能是 $\left(n_j + \frac{1}{2}\right)\hbar\omega_j$。
+整塊晶體的振動能量是所有模式的總和：
+\begin{equation}\label{eq:c8-phonon-energy}
+  E_{\text{晶格}} = \sum_{j}\left(n_j + \frac{1}{2}\right)\hbar\omega_j .
+\end{equation}
+\begin{symlist}
+E_{\text{晶格}} & 晶體中所有原子振動的總能量 \\
+j & 模式編號（一塊三維晶體若有 $N$ 個原子，共有 $3N$ 個模式） \\
+\omega_j & 第 $j$ 個模式的角頻率 \\
+n_j & 第 $j$ 個模式「裝了幾份能量」：非負整數 \\
+\end{symlist}
+與其說「第 $j$ 個模式處於第 $n_j$ 個能階」，物理學家更喜歡說「第 $j$ 個模式中有 $n_j$ 個\textbf{聲子}」。
+
+\conceptcard{聲子}{phonon}
+{晶體振動模式的能量量子。一個頻率 $\omega$ 的模式，每增加一個聲子，能量就增加 $\hbar\omega$。
+ 聲子不是真正的「顆粒」，而是整個晶格集體振動的一份能量——就像光子是電磁場模式的一份能量。
+ 產生、消滅聲子的算符，正是本章的 $\op{a}^\dagger$ 與 $\op{a}$。}
+{矽晶體中頻率最高的聲子能量約 \SI{64}{meV}（頻率約 \SI{15.6}{THz}）；
+ 用雷射照射矽，散射光的波數會偏移 \SI{520}{cm^{-1}}，就是產生了一個這樣的聲子（這種方法稱為拉曼光譜）。
+ 可聽見的聲音頻率只有幾千 Hz，一個「聲子」的能量約 $10^{-11}$ eV，小到完全看不出顆粒性。}
+{半導體晶片的散熱設計（熱主要靠聲子傳導）；熱電材料（希望聲子傳熱差、電子導電好）；
+ 半導體工業用拉曼光譜檢查矽晶片的應力；超導現象中，電子之間的吸引力正是透過交換聲子產生的。}
+{體育場中的「人浪」：每個觀眾只是站起來又坐下（在原位振動），但一道波浪卻繞場傳遞。
+ 聲子就是這種「集體波浪」的最小一份——你不能只有半道人浪。}
+
+\subsection{固體的熱容量：古典物理的又一次失敗}
+
+\paragraph{熱容量是什麼？}\kw{莫耳熱容量}{molar heat capacity} $C$ 是「讓 1 莫耳的物質升高 1 K 所需的熱量」，單位 $\si{J.mol^{-1}.K^{-1}}$。
+它衡量物質「儲存熱能」的能力：$C$ 越大，同樣的熱量只能讓它升溫一點點。
+
+\paragraph{古典預測：杜隆—珀蒂定律。}每個原子在三個方向上都是一個振子，每個方向有動能、位能兩種儲存能量的方式。
+由第 1 章的能量均分定理，每種方式分到 $\frac{1}{2}k_BT$，所以每個原子平均有 $3 \times 2 \times \frac{1}{2}k_BT = 3k_BT$ 的能量。1 莫耳有 $N_A$ 個原子：
+\begin{equation}\label{eq:c8-dulong-petit}
+  U = 3N_Ak_BT = 3RT
+  \quad\Longrightarrow\quad
+  C = \frac{\dd U}{\dd T} = 3R \approx \SI{24.9}{J.mol^{-1}.K^{-1}} .
+\end{equation}
+\begin{symlist}
+U & 1 莫耳固體的振動總能量（內能），單位 J \\
+N_A & 亞佛加厥數 $\approx \num{6.022e23}$ \\
+R & 氣體常數 $= N_Ak_B \approx \SI{8.314}{J.mol^{-1}.K^{-1}}$（第 1 章） \\
+C & 莫耳熱容量：內能對溫度的變化率 \\
+\end{symlist}
+這稱為\kw{杜隆—珀蒂定律}{Dulong--Petit law}（1819 年由實驗發現）。它預測\textbf{所有}固體的莫耳熱容量都一樣，而且與溫度無關。
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+固體 & 室溫莫耳熱容量 & 特徵溫度（約） & 與 $3R = 24.9$ 比較 \\
+\midrule
+鉛 Pb & \SI{26.4}{J.mol^{-1}.K^{-1}} & \SI{105}{K} & 符合 \\
+銅 Cu & \SI{24.4}{J.mol^{-1}.K^{-1}} & \SI{343}{K} & 大致符合 \\
+矽 Si & \SI{20.0}{J.mol^{-1}.K^{-1}} & \SI{645}{K} & 偏低 \\
+鑽石 C & \SI{6.1}{J.mol^{-1}.K^{-1}} & \SI{2230}{K} & 只有四分之一！ \\
+\bottomrule
+\end{tabular}
+\end{center}
+（表中「特徵溫度」是下文的德拜溫度，代表晶格振動的典型 $\frac{\hbar\omega}{k_B}$。）
+而且實驗發現，\textbf{所有固體在低溫下熱容量都趨近於零}。古典物理完全無法解釋。
+
+\subsection{愛因斯坦的解答（1907）}
+
+1907 年，愛因斯坦把普朗克的想法用到固體上：假設每個原子都是一個頻率為 $\omega_E$ 的\textbf{量子}諧振子。
+它在溫度 $T$ 時的平均能量，不再是古典的 $k_BT$，而是（推導見 \S\ref{sec:c8-photons}）
+\begin{equation}\label{eq:c8-mean-energy}
+  \ev{E} = \frac{1}{2}\hbar\omega_E + \frac{\hbar\omega_E}{\ee^{\frac{\hbar\omega_E}{k_BT}} - 1} .
+\end{equation}
+\begin{symlist}
+\ev{E} & 一個方向上一個量子振子的平均能量 \\
+\frac{1}{2}\hbar\omega_E & 零點能，與溫度無關 \\
+\frac{\hbar\omega_E}{\ee^{\frac{\hbar\omega_E}{k_BT}} - 1} & 熱激發的部分——正是第 1 章普朗克的「每個模式的平均能量」 \\
+\omega_E & 愛因斯坦假設的原子振動角頻率 \\
+\end{symlist}
+定義\kw{愛因斯坦溫度}{Einstein temperature} $\theta_E = \frac{\hbar\omega_E}{k_B}$（把一階的高度換算成溫度），並令 $x = \frac{\theta_E}{T}$。
+1 莫耳、三個方向：$U = 3N_A\ev{E}$。對 $T$ 微分（零點能是常數，微分後消失）：
+\begin{equation}\label{eq:c8-einstein-C}
+  C = 3R\,\frac{x^2\,\ee^{x}}{\left(\ee^{x} - 1\right)^2}, \qquad x = \frac{\theta_E}{T} .
+\end{equation}
+\begin{symlist}
+C & 愛因斯坦模型的莫耳熱容量 \\
+x & 「一階的高度」與「熱能」之比 $\frac{\hbar\omega_E}{k_BT}$ \\
+\theta_E & 愛因斯坦溫度，單位 K \\
+\end{symlist}
+
+\begin{mathnote}[式~\eqref{eq:c8-einstein-C} 的微分步驟]
+令 $f(T) = \frac{\hbar\omega}{\ee^{x} - 1}$，$x = \frac{\hbar\omega}{k_BT}$。連鎖律：$\frac{\dd f}{\dd T} = \frac{\dd f}{\dd x}\cdot\frac{\dd x}{\dd T}$。
+\begin{itemize}
+  \item $\frac{\dd f}{\dd x} = \hbar\omega\cdot\frac{-\ee^{x}}{(\ee^{x} - 1)^2}$（$\frac{1}{g}$ 的導數是 $-\frac{g'}{g^2}$）；
+  \item $\frac{\dd x}{\dd T} = -\frac{\hbar\omega}{k_BT^2} = -\frac{x}{T}$；
+  \item 相乘：$\frac{\dd f}{\dd T} = \frac{\hbar\omega\,x\,\ee^{x}}{T(\ee^{x} - 1)^2} = k_B\,\frac{x^2\,\ee^{x}}{(\ee^{x} - 1)^2}$（用 $\frac{\hbar\omega}{T} = k_Bx$）。
+\end{itemize}
+乘上 $3N_A$，並用 $N_Ak_B = R$，就得到式~\eqref{eq:c8-einstein-C}。
+\end{mathnote}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.85\textwidth, height=7cm,
+  xmin=0, xmax=1.5, ymin=0, ymax=1.18,
+  axis lines=left, xlabel={溫度 $\frac{T}{\theta_E}$}, ylabel={$\frac{C}{3R}$},
+  samples=200, domain=0.04:1.5,
+  legend style={at={(0.98,0.45)}, anchor=north east, font=\small, draw=gray!50, fill=white},
+]
+\addplot[qmorange, very thick, dashed, domain=0:1.5] {1};
+\addlegendentry{古典（杜隆—珀蒂）}
+\addplot[qmblue, very thick] {(1/x)^2*exp(1/x)/(exp(1/x)-1)^2};
+\addlegendentry{愛因斯坦模型（量子）}
+\fill[qmred] (axis cs:0.227,0.244) circle (2.5pt);
+\node[qmred, font=\small, align=left, anchor=west] (d) at (axis cs:0.33,0.16) {鑽石在室溫（$\theta_E \approx \SI{1320}{K}$）：\\預測 \SI{6.1}{J.mol^{-1}.K^{-1}}，實驗約 6.1};
+\draw[->, qmred, thick] (d.west) -- (axis cs:0.24,0.235);
+\node[font=\small, anchor=east] at (axis cs:1.48,1.1) {高溫：趨近古典 $\rightarrow$};
+\node[font=\small, anchor=west] at (axis cs:0.02,1.1) {$\leftarrow$ 低溫：振動被凍結};
+\end{axis}
+\end{tikzpicture}
+\caption{固體的莫耳熱容量隨溫度的變化。古典理論（橘色虛線）預測永遠是 $3R$；愛因斯坦的量子模型（藍線）在高溫時趨近 $3R$，
+在低溫時降到零。紅點是鑽石在室溫的位置：它的「一階」很高，所以室溫對它而言還是「低溫」。}
+\label{fig:c8-einstein}
+\end{figure}
+
+\paragraph{讀圖。}橫軸是「溫度相對於一階高度」的比值。
+\begin{itemize}
+  \item $T \gg \theta_E$（右邊）：熱能遠大於一階的高度，能量階梯細得像斜坡，回到古典的 $3R$。鉛的特徵溫度只有約 \SI{105}{K}，室溫下已經在這一區，所以符合杜隆—珀蒂定律。
+  \item $T \ll \theta_E$（左邊）：熱能爬不上第一階，振動被「凍結」在基態，吸收熱量的能力趨近於零。
+  \item 鑽石的碳原子很輕、鍵很硬（$\omega = \sqrt{\frac{k}{m}}$ 很大），一階很高，所以室溫對鑽石而言是「低溫」，熱容量只有古典值的四分之一。
+\end{itemize}
+這和第 1 章黑體輻射中「高頻模式被凍結」、上一節「HCl 振動在室溫被凍結」是\textbf{同一件事}。
+
+\begin{history}[從愛因斯坦到德拜]
+愛因斯坦 1907 年的模型假設所有原子都用同一個頻率振動，定性上完全正確，但在極低溫時熱容量掉得太快（指數衰減）。
+1912 年，荷蘭物理學家德拜\en{Peter Debye}改進了模型：晶體中有許多不同頻率的聲子模式（從很低頻的聲波到很高頻的振動），
+每個都是量子諧振子。德拜模型預測低溫時 $C \propto T^3$，與實驗完美吻合。表中的「特徵溫度」就是德拜模型中的\kw{德拜溫度}{Debye temperature}。
+愛因斯坦的熱容量論文，是量子理論第一次被用在光以外的物質上，說明「量子化」是自然界的普遍規律，而不只是光的特性。
+\end{history}
+
+\begin{physmeaning}[物理意義：聲子——固體中的「準粒子」]
+\textbf{1. 把振動當成粒子。}一旦承認每個模式是量子諧振子，晶格振動就可以看成一群「聲子」的氣體：
+它們可以被產生、被消滅、彼此碰撞、攜帶能量在晶體中移動。這種「集體激發表現得像粒子」的東西稱為\kw{準粒子}{quasiparticle}。
+
+\textbf{2. 聲子決定了許多材料性質}
+\begin{itemize}
+  \item \textbf{導熱}：絕緣體中熱靠聲子傳遞。鑽石的原子輕、鍵硬，聲子跑得快、不容易被散射，所以鑽石是室溫下導熱最好的天然材料（約銅的五倍），被用作高功率雷射與晶片的散熱片。
+  \item \textbf{熱膨脹}：若晶格振動是完美的諧振子，平均位置不會隨振幅改變，固體就不會熱脹冷縮。熱膨脹正是非諧性（\S\ref{sec:c8-molecules}）的效應。
+  \item \textbf{超導}：在某些金屬中，電子透過交換聲子而互相吸引、成對流動而沒有電阻。
+        證據之一是 1950 年發現的\textbf{同位素效應}：用較重的同位素做成的汞，超導轉變溫度較低，大致正比於 $\frac{1}{\sqrt{M}}$——正是聲子頻率 $\omega \propto \frac{1}{\sqrt{M}}$ 的指紋。
+\end{itemize}
+
+\textbf{3. 現實中接近與違背的例子}：低溫、小振幅的晶體非常接近「理想聲子氣體」；
+接近熔點時振動很大、非諧性強，聲子的圖像逐漸失效；液體與玻璃沒有規則的格子，聲子的概念只能部分適用。
+\end{physmeaning}
+
+\begin{simplebox}[白話版：熱就是一群聲子]
+把一塊晶體想成一張由無數彈簧連成的彈簧床。加熱它，就是讓彈簧床上的各種波浪動起來。
+量子力學說：每一種波浪的強弱不能連續調整，只能一份一份地增加，每一份叫做一個聲子。
+溫度越高，彈簧床上的聲子越多；溫度很低時，只剩下「最便宜」（最低頻）的幾種波浪還有聲子，其他全部凍結——所以低溫時固體幾乎不吸熱。
+\end{simplebox}
+
+\begin{bridge}[承上啟下：最後一個振子——光]
+分子振動、晶格振動都是\textbf{物質}的振動。但第 1 章故事的起點是\textbf{光}：空腔中電磁波的模式。
+下一節要證明，電磁場的每一個模式在數學上也\textbf{恰好}是一個諧振子——於是普朗克的 $E = nh\nu$ 終於有了完整的解釋。
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{應用三：電磁場的模式就是諧振子——回到普朗克}
+\label{sec:c8-photons}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+第 1 章，普朗克\textbf{假設}空腔中每個電磁波模式的能量只能是 $E = nh\nu$，並由此推出黑體輻射公式；愛因斯坦則把每一份 $h\nu$ 解釋成一個光子。
+但他們都沒有說明\textbf{為什麼}。\\
+本節：\textbf{證明電磁場的每個模式就是一個量子諧振子，於是 $nh\nu$ 與光子都是本章結果的直接推論。}
+我們還會看到，這個觀點預言了一個普朗克沒有想到的東西：\textbf{真空也有零點能}。
+\end{bridge}
+
+\subsection{一個電磁波模式的能量}
+
+回憶第 1 章的空腔：兩面牆之間的電磁波只能以駐波形式存在，每個駐波稱為一個\textbf{模式}，以模式編號 $m$ 標記（有幾個「圈」）。
+在一個模式中，電場與磁場都是固定的空間形狀乘上一個隨時間振盪的振幅：
+\begin{itemize}
+  \item 電場 $\propto Q(t)\sin(k_mz)$，磁場 $\propto P(t)\cos(k_mz)$；
+  \item 當電場最強時，磁場為零；四分之一週期後，電場為零、磁場最強——能量在兩者之間來回轉移。
+\end{itemize}
+電磁場的能量密度是 $\frac{\varepsilon_0}{2}\mathcal{E}^2 + \frac{1}{2\mu_0}B^2$（電場能量＋磁場能量，$\mathcal{E}$ 表示電場，以免和能量 $E$ 混淆）。
+把它對整個空腔積分，並適當選擇 $Q$、$P$ 的比例常數，可以證明（推導需要馬克士威方程，這裡省略）這個模式的總能量是
+\begin{equation}\label{eq:c8-mode-energy}
+  E_{\text{模式}} = \frac{1}{2}P^2 + \frac{1}{2}\omega_m^2Q^2 .
+\end{equation}
+\begin{symlist}
+E_{\text{模式}} & 空腔中第 $m$ 個模式的電磁能量 \\
+Q & 與\textbf{電場}振幅成正比的變數，扮演「位置」的角色 \\
+P & 與\textbf{磁場}振幅成正比的變數，扮演「動量」的角色（且 $P = \frac{\dd Q}{\dd t}$） \\
+\omega_m & 這個模式的角頻率 $2\pi\nu_m$，由空腔大小與模式編號 $m$ 決定 \\
+\end{symlist}
+和諧振子的能量 $\frac{p^2}{2m} + \frac{1}{2}m\omega^2x^2$ 比較：只要令「質量」$= 1$，\textbf{兩者一模一樣}。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 左：彈簧振子
+  \begin{scope}
+    \node[font=\bfseries] at (2,3.3) {彈簧振子};
+    \fill[qmgray] (-0.25,1.5) rectangle (0,2.5);
+    \draw[decorate, decoration={coil, aspect=0.5, segment length=4pt, amplitude=5pt}, thick] (0,2) -- (2.4,2);
+    \fill[qmblue!70] (2.4,1.65) rectangle (3.1,2.35);
+    \node[align=left, anchor=north west] at (-0.3,1.2) {位置 $x$\\動量 $p$\\位能 $\frac{1}{2}m\omega^2x^2$（彈簧）\\動能 $\frac{p^2}{2m}$（運動）};
+  \end{scope}
+  \draw[<->, very thick, qmred] (4.4,1.2) -- (6.3,1.2);
+  \node[qmred, align=center] at (5.35,1.75) {數學上\\完全相同};
+  % 右：電磁模式
+  \begin{scope}[xshift=7.2cm]
+    \node[font=\bfseries] at (2.6,3.3) {空腔中的一個電磁模式};
+    \draw[qmgray, line width=2pt] (0,1.3) -- (0,2.7);
+    \draw[qmgray, line width=2pt] (5.2,1.3) -- (5.2,2.7);
+    \draw[qmblue, very thick, domain=0:5.2, samples=80, smooth] plot (\x, {2+0.55*sin(2*180*\x/5.2)});
+    \draw[qmred, very thick, dashed, domain=0:5.2, samples=80, smooth] plot (\x, {2+0.55*cos(2*180*\x/5.2)});
+    \node[align=left, anchor=north west] at (-0.3,1.2) {電場振幅 $Q$（藍）\\磁場振幅 $P$（紅，虛線）\\電場能量 $\frac{1}{2}\omega^2Q^2$\\磁場能量 $\frac{1}{2}P^2$};
+  \end{scope}
+\end{tikzpicture}
+\caption{彈簧振子與空腔電磁模式的對應。兩者的能量都是「一個變數的平方＋另一個變數的平方」，
+能量都在兩種形式之間來回轉移。在數學上它們是同一個系統，所以量子化的結果也相同。}
+\label{fig:c8-mode-oscillator}
+\end{figure}
+
+\subsection{把模式量子化：光子的誕生}
+
+既然一個電磁模式在數學上就是諧振子，把 $Q$、$P$ 當成算符、要求 $\comm{\op{Q}}{\op{P}} = \ii\hbar$，
+\S\ref{sec:c8-ladder} 的全部推導就可以\textbf{原封不動}地照搬。立刻得到：
+\begin{keyidea}[電磁場模式的量子化]
+\begin{equation}\label{eq:c8-photon-ladder}
+  E_{\text{模式}} = \left(n + \frac{1}{2}\right)\hbar\omega_m = \left(n + \frac{1}{2}\right)h\nu_m, \qquad n = 0, 1, 2, \ldots
+\end{equation}
+\begin{symlist}
+n & 這個模式中的\textbf{光子數目} \\
+h\nu_m & 一個光子的能量，也是能階間距 \\
+\frac{1}{2}h\nu_m & 這個模式的零點能（沒有光子時仍然存在） \\
+\end{symlist}
+\end{keyidea}
+
+逐一對照第 1 章：
+\begin{enumerate}
+  \item \textbf{普朗克的 $nh\nu$。}能階間距恰好是 $h\nu$，和普朗克的假設相同。唯一的差別是整座梯子被墊高了 $\frac{1}{2}h\nu$。
+        而光的吸收與發射只涉及\textbf{能量差}（從第 $n$ 階跳到第 $n \pm 1$ 階），墊高的部分在相減時消掉了，所以普朗克的黑體公式完全不受影響。
+  \item \textbf{愛因斯坦的光子。}模式能量每增加 $h\nu$，就是「多了一個光子」。$\op{a}^\dagger$ 產生一個光子，$\op{a}$ 消滅一個光子，
+        $\op{N} = \op{a}^\dagger\op{a}$ 數光子——這就是「產生算符」「湮滅算符」名字的真正來源。
+  \item \textbf{兩個整數的區別。}第 1 章特別提醒過：模式編號 $m$（「哪一個琴鍵」，決定頻率）與能量份數 $n$（「按得多大力」）是不同的東西。
+        現在我們知道了 $n$ 的真正身分：\textbf{第 $m$ 個模式的諧振子處在第 $n$ 個能階}，也就是「這個模式裡有 $n$ 個光子」。
+\end{enumerate}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \m/\xs/\h in {1/0/0.45, 2/4.2/0.9, 3/8.4/1.35} {
+    \begin{scope}[xshift=\xs cm]
+      % 模式形狀
+      \draw[qmgray, line width=1.5pt] (0,4.9) -- (0,5.9);
+      \draw[qmgray, line width=1.5pt] (3,4.9) -- (3,5.9);
+      \draw[qmblue, thick, domain=0:3, samples=80, smooth] plot (\x, {5.4+0.4*sin(\m*180*\x/3)});
+      \node[anchor=south] at (1.5,6.0) {模式 $m = \m$};
+      % 能階梯子
+      \pgfmathsetmacro{\zp}{0.5*\h}
+      \draw[->] (0.3,0) -- (0.3,4.5) node[above] {$E$};
+      \foreach \n in {0,1,2,3,4,5,6,7,8,9} {
+        \pgfmathsetmacro{\yy}{\zp+\n*\h}
+        \pgfmathparse{\yy<4.3 ? 1 : 0}
+        \ifnum\pgfmathresult=1
+          \draw[qmteal, thick] (0.6,\yy) -- (2.6,\yy);
+        \fi
+      }
+      \draw[qmgray, dotted] (0.3,0) -- (2.8,0);
+      \draw[<->, qmorange, thick] (2.8,\zp) -- (2.8,{\zp+\h}) node[midway, right] {$h\nu_{\m}$};
+    \end{scope}
+  }
+  % 光子數標示（模式 1 在 n=3, 模式 2 在 n=1, 模式 3 在 n=0）
+  \shade[ball color=qmred] (1.6,{0.225+3*0.45}) circle (0.12);
+  \shade[ball color=qmred] (5.8,{0.45+1*0.9}) circle (0.12);
+  \shade[ball color=qmred] (10.0,{0.675}) circle (0.12);
+  \node[align=center, anchor=north] at (1.6,-0.2) {$n = 3$：3 個光子};
+  \node[align=center, anchor=north] at (5.8,-0.2) {$n = 1$：1 個光子};
+  \node[align=center, anchor=north] at (10.0,-0.2) {$n = 0$：沒有光子\\（仍有零點能）};
+\end{tikzpicture}
+\caption{空腔中的每個模式（上排，以模式編號 $m$ 區分）都有一座自己的能量梯子（下排），階高 $h\nu_m$ 隨 $m$ 增加；
+每座梯子的最低一階都墊高半階。紅球標出每個模式此刻所在的能階：能階編號 $n$ 就是這個模式中的光子數。}
+\label{fig:c8-mode-ladders}
+\end{figure}
+
+\subsection{重新推導普朗克的平均能量}
+
+第 1 章的選讀框曾經給出一個模式的平均能量 $\frac{h\nu}{\ee^{\frac{h\nu}{k_BT}} - 1}$。現在用完整的量子諧振子能階重新算一次，看看零點能會不會改變答案。
+
+令 $x = \frac{h\nu}{k_BT}$。熱平衡時，模式處於第 $n$ 階的機率正比於波茲曼因子 $\ee^{-\frac{E_n}{k_BT}} = \ee^{-\left(n + \frac{1}{2}\right)x}$。平均能量是加權平均：
+\begin{equation}\label{eq:c8-planck-avg-1}
+  \ev{E} = \frac{\sum_{n=0}^{\infty}\left(n + \frac{1}{2}\right)h\nu\;\ee^{-\left(n + \frac{1}{2}\right)x}}{\sum_{n=0}^{\infty}\ee^{-\left(n + \frac{1}{2}\right)x}}
+         = \frac{1}{2}h\nu + h\nu\,\frac{\sum_{n}n\,\ee^{-nx}}{\sum_{n}\ee^{-nx}} .
+\end{equation}
+\begin{symlist}
+\ev{E} & 溫度 $T$ 時一個模式的平均能量 \\
+\ee^{-\left(n + \frac{1}{2}\right)x} & 第 $n$ 階的相對機率（波茲曼因子，第 1 章） \\
+\text{第二個等號} & 分子分母的共同因子 $\ee^{-\frac{x}{2}}$ 約掉；$\left(n + \frac{1}{2}\right)$ 拆成 $n$ 與 $\frac{1}{2}$ 兩部分，$\frac{1}{2}$ 那部分的分子分母相同，比值為 1 \\
+\end{symlist}
+剩下的比值用等比級數算。記 $r = \ee^{-x}$（$0 < r < 1$）：
+\begin{equation}\label{eq:c8-planck-avg-2}
+  \sum_{n=0}^{\infty}r^n = \frac{1}{1 - r}, \qquad
+  \sum_{n=0}^{\infty}n\,r^n = \frac{r}{(1 - r)^2}
+  \quad\Longrightarrow\quad
+  \frac{\sum n\,r^n}{\sum r^n} = \frac{r}{1 - r} = \frac{1}{\ee^{x} - 1} .
+\end{equation}
+\begin{symlist}
+r & 公比 $\ee^{-x}$ \\
+\sum n\,r^n & 把第一式對 $r$ 微分得 $\sum n\,r^{n-1} = \frac{1}{(1 - r)^2}$，再乘上 $r$ \\
+\frac{r}{1-r} & 分子分母同乘 $\ee^{x}$：$\frac{\ee^{-x}}{1 - \ee^{-x}} = \frac{1}{\ee^{x} - 1}$ \\
+\end{symlist}
+所以
+\begin{equation}\label{eq:c8-planck-avg-3}
+  \ev{E} = \underbrace{\frac{1}{2}h\nu}_{\text{零點能}} + \underbrace{\frac{h\nu}{\ee^{\frac{h\nu}{k_BT}} - 1}}_{\text{普朗克的結果}},
+  \qquad
+  \ev{n} = \frac{1}{\ee^{\frac{h\nu}{k_BT}} - 1} .
+\end{equation}
+\begin{symlist}
+\ev{n} & 平均光子數，稱為\kw{玻色—愛因斯坦分布}{Bose--Einstein distribution}（第 11 章會再遇到） \\
+\end{symlist}
+第二項與第 1 章普朗克的結果完全相同；第一項是與溫度無關的常數，不會隨溫度改變、不會被輻射出去，所以對黑體光譜沒有貢獻。
+上一節愛因斯坦熱容量用的式~\eqref{eq:c8-mean-energy}，也是從這裡來的。
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+室溫（\SI{300}{K}）下的模式 & $x = \frac{h\nu}{k_BT}$ & 平均光子數 $\ev{n}$ & 行為 \\
+\midrule
+微波爐頻率 \SI{2.45}{GHz} & \num{3.9e-4} & 約 2550 & 古典（熱能遠大於一階） \\
+紅外線 \SI{10}{\micro m} & 4.8 & 約 0.008 & 過渡 \\
+可見光 \SI{2.5}{eV} & 97 & 約 $10^{-42}$ & 完全凍結在 $n = 0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+表中的最後一列就是「室溫物體不發出可見光」的量子解釋（第 1 章 \S1.2 的物理意義框）。
+
+\subsection{真空不是空的：零點漲落}
+
+式~\eqref{eq:c8-photon-ladder} 有一個驚人的推論：即使空腔中\textbf{一個光子都沒有}（所有模式都在 $n = 0$），
+每個模式仍然有 $\frac{1}{2}h\nu$ 的零點能，電場的平方平均值 $\ev{\mathcal{E}^2}$ 也不為零（就像基態振子的 $\ev{x^2} \neq 0$）。
+量子力學中的「真空」，是所有電磁場模式都處在基態的狀態——它仍然在「微微振動」，稱為\kw{真空漲落}{vacuum fluctuations}。
+
+\paragraph{這有可觀測的效應嗎？}有，而且是透過\textbf{能量差}表現出來的：
+\begin{itemize}
+  \item \textbf{卡西米爾效應。}在真空中平行放置兩片不帶電的金屬板，板間距離 $d$。板子之間只能容納「剛好塞得下」的模式（像第 1 章的駐波），
+        板外則沒有限制。板內、板外零點能的\textbf{差}，產生一股把兩片板推在一起的壓力：
+        \begin{equation}\label{eq:c8-casimir}
+          \frac{F}{A} = \frac{\pi^2\hbar c}{240\,d^4} .
+        \end{equation}
+        \begin{symlist}
+        \frac{F}{A} & 每單位面積的吸引力（壓力），單位 Pa \\
+        d & 兩板的距離，單位 m \\
+        c & 光速 \\
+        240 & 把所有模式的零點能差加總後得到的純數字（推導超出本書範圍） \\
+        \end{symlist}
+        $d = \SI{1}{\micro m}$ 時壓力約 \SI{1.3e-3}{Pa}（極小）；$d = \SI{10}{nm}$ 時約 \SI{1.3e5}{Pa}，大約一大氣壓！
+        1990 年代末以來的精密實驗已證實這個力，它是微機電元件（MEMS）中的零件互相「黏住」的原因之一。
+  \item \textbf{自發輻射與蘭姆位移。}處於激發態的原子即使沒有外來的光，也會自己放出光子回到基態；
+        一種常見的物理圖像是：真空漲落的電場不斷「搖晃」原子。真空漲落也讓氫原子的能階產生微小的移動（蘭姆位移，第 10 章會提到）。
+\end{itemize}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \fill[qmgray!70] (0,0) rectangle (0.3,3.6);
+  \fill[qmgray!70] (2.3,0) rectangle (2.6,3.6);
+  % 板內：少數模式
+  \foreach \m/\y in {1/2.8, 2/1.8, 3/0.8} {
+    \draw[qmblue, thick, domain=0.3:2.3, samples=60, smooth] plot (\x, {\y+0.3*sin(\m*180*(\x-0.3)/2)});
+  }
+  % 板外：許多模式
+  \foreach \y/\k in {3.2/5, 2.6/7, 2.0/3.5, 1.4/9, 0.8/6, 0.3/4.3} {
+    \draw[qmorange, thick, domain=-2.6:-0.1, samples=80, smooth] plot (\x, {\y+0.15*sin(\k*80*\x)});
+    \draw[qmorange, thick, domain=2.7:5.2, samples=80, smooth] plot (\x, {\y+0.15*sin(\k*80*\x)});
+  }
+  \draw[->, very thick, qmred] (-0.9,4.1) -- (-0.1,4.1);
+  \draw[->, very thick, qmred] (3.5,4.1) -- (2.7,4.1);
+  \node[qmred, anchor=south] at (1.3,4.2) {兩板被推向彼此};
+  \node[anchor=north, align=center] at (1.3,-0.2) {板內：只容納\\特定的模式};
+  \node[anchor=north, align=center] at (-1.35,-0.2) {板外：所有模式};
+  \node[anchor=north, align=center] at (3.95,-0.2) {板外：所有模式};
+  \draw[<->] (0.3,3.75) -- (2.3,3.75) node[midway, fill=white, inner sep=1pt] {$d$};
+\end{tikzpicture}
+\caption{卡西米爾效應示意。兩片金屬板之間只能存在「剛好塞得下」的電磁模式，板外則有所有模式。
+板外模式較多，零點能造成的「壓力」較大，淨效果是兩片板互相吸引。}
+\label{fig:c8-casimir}
+\end{figure}
+
+\begin{history}[狄拉克與光的量子理論]
+1927 年，英國物理學家\kw{狄拉克}{Paul Dirac}發表〈輻射的發射與吸收的量子理論〉，第一次把電磁場的每個模式當成量子諧振子來處理，
+用產生、湮滅算符描述光子的發射與吸收，並推出了愛因斯坦在 1917 年唯象引入的自發輻射係數。
+這篇論文是\textbf{量子電動力學}（描述光與電子交互作用的理論）的起點。
+普朗克 1900 年那個「絕望的假設」，在 27 年後變成了一個嚴格的定理。
+\end{history}
+
+\begin{physmeaning}[物理意義：光子是什麼？]
+\textbf{1. 光子不是「小彈珠」，而是場的激發。}在這個圖像中，基本的物理實體是電磁\textbf{場}；每個模式是一個諧振子；
+「一個光子」就是某個模式往上爬了一階。說「光子在哪裡」，要看它屬於哪個模式——這也是單一光子在雙縫實驗中仍能產生干涉的深層原因：一個模式的空間形狀本來就可以同時遍布兩條縫。
+
+\textbf{2. 同一套數學，三個舞台。}分子振動（\S\ref{sec:c8-molecules}）、聲子（\S\ref{sec:c8-phonons}）、光子（本節），
+都是「一個振動模式 $=$ 一個量子諧振子，一份能量 $=$ 一個粒子」。現代物理把這個想法推到所有基本粒子：
+電子、夸克……都被看成某種場的激發，這就是\textbf{量子場論}。本章的階梯算符，就是它的第一塊基石。
+
+\textbf{3. 應用}：雷射、單光子光源、量子密碼、量子光學實驗，都直接使用「每個模式是量子諧振子」的描述；
+卡西米爾力是奈米機械設計必須考慮的效應。
+
+\textbf{4. 界限}：零點能雖然造成可測的\textbf{差異}，但把所有模式的零點能加總會得到無限大（或極大的數值），它的絕對大小與重力、宇宙學的關係至今仍是未解之謎。
+\end{physmeaning}
+
+\begin{simplebox}[白話版：普朗克的樓梯，終於找到了建築師]
+第 1 章，普朗克說「每個模式的能量像樓梯」，但他不知道樓梯是誰蓋的。
+現在我們知道了：每個電磁波模式本身就是一個彈簧振子，而量子力學讓每個彈簧振子的能量都變成等間距的樓梯。
+光子，就是在某一座樓梯上多爬的一階。
+唯一的新發現是：每座樓梯的第一階都墊高了半階——所以即使空無一物的「真空」，也在輕輕地顫動。
+\end{simplebox}
+
+\begin{bridge}[承上啟下：最像古典的量子態]
+到目前為止，我們看到的都是能量確定的定態 $\ket{n}$：光子數確定，但電場的「振盪」卻看不到（$\ev{\mathcal{E}} = 0$，就像 $\ev{x} = 0$）。
+可是雷射光、無線電波明明是「振盪的電場」。什麼樣的量子態，才會像一個古典的、來回振動的波？下一節（選讀）的\textbf{相干態}回答這個問題。
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{（選讀）相干態：最像古典的量子態}
+\label{sec:c8-coherent}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+定態 $\ket{n}$ 的機率分布不隨時間改變，平均位置永遠是 0——它們一點都不像來回擺動的古典振子。
+\S\ref{sec:c8-wavefunctions} 看到，兩個能階的疊加會擺動。\\
+本節：\textbf{有沒有一種疊加態，擺動起來「完全像古典振子」——一團形狀不變的波包，沿著古典軌跡來回移動？}
+有，它叫\textbf{相干態}，而雷射光正是處在這種狀態。本節為選讀，跳過不影響後面的閱讀。
+\end{bridge}
+
+\subsection{定義：降算符的本徵態}
+
+\begin{definition}[相干態]
+降算符 $\op{a}$ 的本徵態稱為\kw{相干態}{coherent state}：
+\begin{equation}\label{eq:c8-coherent-def}
+  \op{a}\ket{\alpha} = \alpha\ket{\alpha} .
+\end{equation}
+\begin{symlist}
+\ket{\alpha} & 相干態，以它的本徵值 $\alpha$ 作標籤 \\
+\alpha & 一個\textbf{複數}（第 2 章）；因為 $\op{a}$ 不是厄米算符，它的本徵值不必是實數。$\abs{\alpha}$ 代表振動的「大小」，$\alpha$ 的輻角代表振動的相位 \\
+\end{symlist}
+\end{definition}
+
+\paragraph{用 $\ket{n}$ 展開。}把 $\ket{\alpha}$ 寫成能量本徵態的疊加 $\ket{\alpha} = \sum_n c_n\ket{n}$（第 6、7 章：任何態都可以用一組完備基底展開）。
+用 $\op{a}\ket{n} = \sqrt{n}\ket{n-1}$ 作用：
+\begin{equation}\label{eq:c8-coherent-rec}
+  \op{a}\ket{\alpha} = \sum_{n=1}^{\infty}c_n\sqrt{n}\,\ket{n-1} = \sum_{n=0}^{\infty}c_{n+1}\sqrt{n+1}\,\ket{n}
+  \stackrel{!}{=} \alpha\sum_{n=0}^{\infty}c_n\ket{n} .
+\end{equation}
+\begin{symlist}
+c_n & 相干態在 $\ket{n}$ 上的振幅（複數） \\
+\text{第二個等號} & 把求和的編號平移一格（令新的 $n$ 為舊的 $n - 1$），讓兩邊都寫成 $\ket{n}$ 的組合 \\
+\stackrel{!}{=} & 「要求相等」：這是定義~\eqref{eq:c8-coherent-def} \\
+\end{symlist}
+比較 $\ket{n}$ 前面的係數：$c_{n+1}\sqrt{n+1} = \alpha c_n$，即 $c_{n+1} = \frac{\alpha}{\sqrt{n+1}}c_n$。一路往回推：
+$c_1 = \alpha c_0$，$c_2 = \frac{\alpha^2}{\sqrt{2}}c_0$，$c_3 = \frac{\alpha^3}{\sqrt{2}\sqrt{3}}c_0$，……規律是 $c_n = \frac{\alpha^n}{\sqrt{n!}}c_0$。
+最後用歸一化 $\sum\abs{c_n}^2 = 1$ 決定 $c_0$：$\abs{c_0}^2\sum\frac{\abs{\alpha}^{2n}}{n!} = \abs{c_0}^2\ee^{\abs{\alpha}^2} = 1$（用到 $\ee^y = \sum\frac{y^n}{n!}$，第 2 章的泰勒級數）。所以
+\begin{equation}\label{eq:c8-coherent}
+  \ket{\alpha} = \ee^{-\frac{\abs{\alpha}^2}{2}}\sum_{n=0}^{\infty}\frac{\alpha^n}{\sqrt{n!}}\ket{n} .
+\end{equation}
+\begin{symlist}
+\ee^{-\frac{\abs{\alpha}^2}{2}} & 歸一化常數 $c_0$ \\
+\frac{\alpha^n}{\sqrt{n!}} & 各能階的相對振幅 \\
+\end{symlist}
+
+\subsection{光子數的分布：卜瓦松分布}
+
+測量相干態的能量（或光子數），得到 $n$ 的機率是 $\abs{c_n}^2$（第 7 章的測量公設）：
+\begin{equation}\label{eq:c8-poisson}
+  P(n) = \ee^{-\bar{n}}\,\frac{\bar{n}^n}{n!}, \qquad \bar{n} = \abs{\alpha}^2 .
+\end{equation}
+\begin{symlist}
+P(n) & 測到 $n$ 個光子（或第 $n$ 個能階）的機率 \\
+\bar{n} & 平均光子數，等於 $\abs{\alpha}^2$（可用 $\matel{\alpha}{\op{N}}{\alpha} = \matel{\alpha}{\op{a}^\dagger\op{a}}{\alpha} = \alpha^*\alpha$ 驗證） \\
+\end{symlist}
+這是機率論中著名的\kw{卜瓦松分布}{Poisson distribution}，描述「大量獨立的稀有事件」發生的次數（例如一小時內收到幾封電子郵件）。
+它的標準差是 $\sqrt{\bar{n}}$，所以\textbf{相對起伏} $\frac{\sqrt{\bar{n}}}{\bar{n}} = \frac{1}{\sqrt{\bar{n}}}$ 隨平均值增加而變小。
+
+\pgfplotsset{cEightpois/.style={
+  width=0.5\textwidth, height=4.8cm, ybar, bar width=4pt, axis lines=left,
+  xlabel={光子數 $n$}, ylabel={$P(n)$}, ymin=0, tick label style={font=\scriptsize},
+  title style={font=\small}}}
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cEightpois, xmin=-0.8, xmax=12.8, ymax=0.25, title={$\bar{n} = 4$}]
+\addplot[fill=qmblue!60, draw=qmblue] coordinates {(0,0.0183) (1,0.0733) (2,0.1465) (3,0.1954) (4,0.1954) (5,0.1563) (6,0.1042) (7,0.0595) (8,0.0298) (9,0.0132) (10,0.0053) (11,0.0019) (12,0.0006)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[cEightpois, xmin=-0.8, xmax=22.8, ymax=0.25, bar width=3pt, title={$\bar{n} = 10$}]
+\addplot[fill=qmorange!60, draw=qmorange] coordinates {(0,0.0000) (1,0.0005) (2,0.0023) (3,0.0076) (4,0.0189) (5,0.0378) (6,0.0631) (7,0.0901) (8,0.1126) (9,0.1251) (10,0.1251) (11,0.1137) (12,0.0948) (13,0.0729) (14,0.0521) (15,0.0347) (16,0.0217) (17,0.0128) (18,0.0071) (19,0.0037) (20,0.0019) (21,0.0009) (22,0.0004)};
+\end{axis}
+\end{tikzpicture}
+\caption{相干態中光子數的機率分布（卜瓦松分布）。平均值越大，分布越寬（標準差 $\sqrt{\bar{n}}$），但相對寬度越窄。}
+\label{fig:c8-poisson}
+\end{figure}
+
+\subsection{時間演化：沿古典軌跡來回的波包}
+
+每個 $\ket{n}$ 隨時間乘上 $\ee^{-\frac{\ii E_nt}{\hbar}} = \ee^{-\frac{\ii\omega t}{2}}\ee^{-\ii n\omega t}$。代入式~\eqref{eq:c8-coherent}，第 $n$ 項變成
+$\frac{\alpha^n\ee^{-\ii n\omega t}}{\sqrt{n!}} = \frac{\left(\alpha\ee^{-\ii\omega t}\right)^n}{\sqrt{n!}}$。所以
+\begin{equation}\label{eq:c8-coherent-t}
+  \ket{\alpha}\ \xrightarrow{\ \text{經過時間 } t\ }\ \ee^{-\frac{\ii\omega t}{2}}\,\ket{\alpha\,\ee^{-\ii\omega t}} .
+\end{equation}
+\begin{symlist}
+\alpha\,\ee^{-\ii\omega t} & 標籤 $\alpha$ 在複數平面上以角速度 $\omega$ 旋轉（第 2 章：乘上 $\ee^{-\ii\theta}$ 就是旋轉） \\
+\ee^{-\frac{\ii\omega t}{2}} & 整體相位（零點能造成），不影響任何機率 \\
+\end{symlist}
+\textbf{相干態永遠保持是相干態}，只是標籤在轉圈。由 $\op{x} = \frac{x_0}{\sqrt{2}}(\op{a} + \op{a}^\dagger)$，若 $\alpha = \abs{\alpha}\ee^{\ii\varphi}$：
+\begin{equation}\label{eq:c8-coherent-x}
+  \ev{x}(t) = \frac{x_0}{\sqrt{2}}\left(\alpha\ee^{-\ii\omega t} + \alpha^*\ee^{\ii\omega t}\right) = \sqrt{2}\,x_0\abs{\alpha}\cos(\omega t - \varphi) .
+\end{equation}
+\begin{symlist}
+\ev{x}(t) & 位置期望值：振幅 $\sqrt{2}x_0\abs{\alpha}$、角頻率 $\omega$ 的餘弦振動——正是古典的 $A\cos(\omega t - \varphi)$ \\
+\alpha^* & $\alpha$ 的共軛；$\matel{\alpha}{\op{a}^\dagger}{\alpha} = \alpha^*$ \\
+z + z^* & $= 2\,\mathrm{Re}(z)$（第 2 章），這裡 $\mathrm{Re}\left(\abs{\alpha}\ee^{\ii(\varphi - \omega t)}\right) = \abs{\alpha}\cos(\omega t - \varphi)$ \\
+\end{symlist}
+而且可以證明：相干態的波函數永遠是一個\textbf{形狀與基態完全相同}的高斯函數，只是中心位置沿著古典軌跡移動；
+它的 $\sigma_x\sigma_p$ 始終等於最小值 $\frac{\hbar}{2}$。它不會像第 5 章的自由波包那樣越來越寬。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.85\textwidth, height=7.2cm,
+  xmin=-4.6, xmax=4.6, ymin=-0.3, ymax=7.4,
+  axis lines=left, xlabel={位置 $\xi = \frac{x}{x_0}$}, ylabel={時間（$\omega t$，每格 $\frac{\pi}{4}$）},
+  ytick={0,0.8,1.6,2.4,3.2,4.0,4.8,5.6,6.4}, yticklabels={$0$,,$\frac{\pi}{2}$,,$\pi$,,$\frac{3\pi}{2}$,,$2\pi$},
+  samples=121, domain=-4.4:4.4, clip=false,
+]
+\addplot[qmred, thick, dashed, domain=0:6.4, samples=100, variable=\t] ({2.83*cos(\t*45/0.8)}, {\t});
+\pgfplotsinvokeforeach{0,...,8}{
+  \addplot[qmblue, thick, fill=qmblue!18] {#1*0.8+0.62*exp(-(x-2.83*cos(#1*45))^2)} -| (axis cs:-4.4,#1*0.8) -- cycle;
+}
+\node[qmred, font=\small, anchor=west, align=left] at (axis cs:-4.4,6.95) {紅色虛線：古典軌跡 $\sqrt{2}\abs{\alpha}\cos\omega t$};
+\end{axis}
+\end{tikzpicture}
+\caption{相干態（$\abs{\alpha} = 2$）的機率密度隨時間（由下往上）的變化：與基態同形狀的高斯團塊沿古典軌跡來回移動，形狀不變。}
+\label{fig:c8-coherent}
+\end{figure}
+
+\begin{physmeaning}[物理意義：雷射與古典極限]
+\textbf{1. 雷射光是相干態。}一台理想的單模雷射，其光場模式處在相干態：電場像古典波一樣整齊地振盪，
+但光子數不是確定的，而是卜瓦松分布。例如一支 1 mW 的紅光雷射筆，每奈秒約發出 $\num{3.3e6}$ 個光子，
+相對起伏 $\frac{1}{\sqrt{\bar{n}}} \approx 0.06\%$，所以光看起來非常穩定；但在極弱的光（每次只有幾個光子）時，這種起伏會變成可測量的\kw{散粒雜訊}{shot noise}。
+
+\textbf{2. 古典波是量子場的相干態。}無線電波、微波的 $\abs{\alpha}$ 極大，相對起伏小到無法察覺——這就是古典電磁學成立的原因。
+
+\textbf{3. 超越相干態：壓縮態。}相干態在 $x$、$p$ 兩個方向的不確定度相等。科學家可以製造 $x$ 方向更窄、$p$ 方向更寬的\kw{壓縮態}{squeezed state}，
+在某個方向突破散粒雜訊的極限。重力波偵測器 LIGO 自 2019 年起使用壓縮光來提高靈敏度。
+
+\textbf{4. 與定態的對比}：定態 $\ket{n}$ 能量確定但「不振動」；相干態能量不確定但「振動得像古典」——能量—時間不確定性關係（第 7 章）的具體例子。
+\end{physmeaning}
+
+\begin{bridge}[承上啟下：總結的時候到了]
+從古典彈簧一路走到分子、晶體、光與雷射。下一節把本章重點整理成表，再用習題檢驗理解。
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c8-summary}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+這一章走了很長的路。本節把各節的核心結論、公式與名詞整理在一起，方便複習與查閱。
+\end{bridge}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{6.1cm}@{}}
+\toprule
+節 & 關鍵結果 & 帶來的新觀念 \\
+\midrule
+\S8.1 古典諧振子 & $x = A\cos(\omega t + \varphi)$，$\omega = \sqrt{\frac{k}{m}}$ & 任何位能谷底附近都是拋物線，所以小振動都是諧振子；古典機率分布是 U 字形 \\
+\S8.2 薛丁格方程 & $x_0 = \sqrt{\frac{\hbar}{m\omega}}$，$\frac{\dd^2\psi}{\dd\xi^2} = (\xi^2 - \varepsilon)\psi$ & 所有諧振子在天然單位下是同一個方程；歸一化條件挑出特定能量 \\
+\S8.3 階梯算符 & $\op{H} = \hbar\omega\left(\op{a}^\dagger\op{a} + \frac{1}{2}\right)$，$\comm{\op{a}}{\op{a}^\dagger} = 1$，$E_n = \left(n + \frac{1}{2}\right)\hbar\omega$ & 能階等間距是因為升算符每次加 1；零點能來自 $\comm{\op{x}}{\op{p}} = \ii\hbar$ \\
+\S8.4 波函數 & $\psi_n \propto H_n(\xi)\,\ee^{-\frac{\xi^2}{2}}$ & $n$ 個節點、奇偶交替、滲入古典禁區；$n$ 大時回到古典分布（對應原理） \\
+\S8.5 零點能 & $E_0 = \frac{1}{2}\hbar\omega$，$\sigma_x\sigma_p = \frac{\hbar}{2}$ & 不確定性原理不允許完全靜止；同位素效應、液態氦不凝固 \\
+\S8.6 分子振動 & $\omega = \sqrt{\frac{k}{\mu}}$，$\Delta n = \pm 1$ & 紅外光譜「看見」振動能階；偶極矩改變才吸收，決定哪些是溫室氣體 \\
+\S8.7 聲子 & $C = 3R\frac{x^2\ee^x}{(\ee^x - 1)^2}$ & 晶格振動的量子是聲子；低溫時振動被凍結 \\
+\S8.8 光子 & $E = \left(n + \frac{1}{2}\right)h\nu$ & 電磁場模式就是諧振子，光子數就是能階 $n$；真空有零點漲落 \\
+\S8.9 相干態 & $\op{a}\ket{\alpha} = \alpha\ket{\alpha}$，$P(n)$ 為卜瓦松分布 & 形狀不變、沿古典軌跡擺動的波包；雷射光 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+整章可以濃縮成一句話：\textbf{拋物線位能 $+$ 不可對易的 $x$ 與 $p$ $=$ 等間距、墊高半階的能量梯子。}
+普朗克在第 1 章憑直覺畫下的樓梯，現在是量子力學的一個定理。
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{5.8cm} >{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+名稱 & 公式 & 出處 \\
+\midrule
+古典角頻率 & $\omega = \sqrt{\frac{k}{m}}$ & 式~\eqref{eq:c8-omega} \\
+諧振子位能 & $V(x) = \frac{1}{2}m\omega^2x^2$ & 式~\eqref{eq:c8-classical-energy} \\
+古典機率密度 & $P(x) = \frac{1}{\pi\sqrt{A^2 - x^2}}$ & 式~\eqref{eq:c8-classical-prob} \\
+特徵長度 & $x_0 = \sqrt{\frac{\hbar}{m\omega}}$ & 式~\eqref{eq:c8-x0} \\
+階梯算符 & $\op{a} = \frac{1}{\sqrt{2}}\left(\frac{\op{x}}{x_0} + \ii\frac{x_0\op{p}}{\hbar}\right)$ & 式~\eqref{eq:c8-a-def} \\
+對易關係 & $\comm{\op{a}}{\op{a}^\dagger} = 1$ & 式~\eqref{eq:c8-a-comm} \\
+哈密頓算符 & $\op{H} = \hbar\omega\left(\op{a}^\dagger\op{a} + \frac{1}{2}\right)$ & 式~\eqref{eq:c8-H-a} \\
+升降規則 & $\op{a}^\dagger\ket{n} = \sqrt{n+1}\ket{n+1}$，$\op{a}\ket{n} = \sqrt{n}\ket{n-1}$ & 式~\eqref{eq:c8-ladder-action} \\
+能階 & $E_n = \left(n + \frac{1}{2}\right)\hbar\omega$ & 式~\eqref{eq:c8-En} \\
+基態波函數 & $\psi_0 = \left(\frac{m\omega}{\pi\hbar}\right)^{\frac{1}{4}}\ee^{-\frac{m\omega x^2}{2\hbar}}$ & 式~\eqref{eq:c8-psi0} \\
+一般波函數 & $\psi_n = \frac{1}{\sqrt{2^nn!}}\left(\frac{m\omega}{\pi\hbar}\right)^{\frac{1}{4}}H_n(\xi)\,\ee^{-\frac{\xi^2}{2}}$ & 式~\eqref{eq:c8-psin} \\
+期望值 & $\ev{x^2}_n = \left(n + \frac{1}{2}\right)\frac{\hbar}{m\omega}$，$\ev{p^2}_n = \left(n + \frac{1}{2}\right)m\hbar\omega$ & 式~\eqref{eq:c8-x2}、\eqref{eq:c8-p2} \\
+不確定度 & $\sigma_x\sigma_p = \left(n + \frac{1}{2}\right)\hbar$ & 式~\eqref{eq:c8-uncertainty-n} \\
+約化質量 & $\mu = \frac{m_1m_2}{m_1 + m_2}$ & 式~\eqref{eq:c8-reduced-mass} \\
+波數 & $\tilde{\nu} = \frac{1}{\lambda}$，$E = hc\tilde{\nu}$ & 式~\eqref{eq:c8-wavenumber} \\
+熱平均能量 & $\ev{E} = \frac{1}{2}\hbar\omega + \frac{\hbar\omega}{\ee^{\frac{\hbar\omega}{k_BT}} - 1}$ & 式~\eqref{eq:c8-planck-avg-3} \\
+愛因斯坦熱容量 & $C = 3R\frac{x^2\ee^x}{(\ee^x - 1)^2}$，$x = \frac{\theta_E}{T}$ & 式~\eqref{eq:c8-einstein-C} \\
+相干態 & $\ket{\alpha} = \ee^{-\frac{\abs{\alpha}^2}{2}}\sum\frac{\alpha^n}{\sqrt{n!}}\ket{n}$ & 式~\eqref{eq:c8-coherent} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要常數與數值}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+名稱 & 符號 & 數值 \\
+\midrule
+約化普朗克常數 & $\hbar$ & \SI{1.055e-34}{J.s} $= \SI{6.582e-16}{eV.s}$ \\
+原子質量單位 & u & \SI{1.661e-27}{kg} \\
+波數與能量換算 & $hc$ & $\SI{1.240e-4}{eV.cm}$（$\SI{1}{cm^{-1}} \leftrightarrow \SI{0.124}{meV}$） \\
+HCl 振動（基頻） & $\tilde{\nu}$ & \SI{2886}{cm^{-1}}，$\hbar\omega = \SI{0.358}{eV}$，$k \approx \SI{480}{N.m^{-1}}$ \\
+CO$_2$ 彎曲模式 & $\tilde{\nu}$ & \SI{667}{cm^{-1}}（\SI{15}{\micro m}） \\
+氦-4 凝固壓力（$T \to 0$） & & 約 25 大氣壓 \\
+杜隆—珀蒂值 & $3R$ & \SI{24.9}{J.mol^{-1}.K^{-1}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+平衡位置（equilibrium position）・虎克定律（Hooke's law）・恢復力（restoring force）・彈力常數（spring constant）・
+簡諧運動（simple harmonic motion）・諧振子（harmonic oscillator）・角頻率（angular frequency）・轉折點（turning point）・
+等效彈力常數（effective spring constant）・非諧性（anharmonicity）・特徵長度（characteristic length）・無因次（dimensionless）・
+高斯函數（Gaussian function）・基態（ground state）・打靶法（shooting method）・量子數（quantum number）・
+階梯算符（ladder operators）・升算符／產生算符（raising／creation operator）・降算符／湮滅算符（lowering／annihilation operator）・
+厄米共軛（Hermitian conjugate）・數目算符（number operator）・零點能（zero-point energy）・矩陣力學（matrix mechanics）・
+厄米多項式（Hermite polynomial）・遞迴關係（recurrence relation）・宇稱（parity）・克羅內克 δ（Kronecker delta）・
+均功定理（virial theorem）・最小不確定態（minimum-uncertainty state）・對應原理（correspondence principle）・
+埃倫費斯特定理（Ehrenfest theorem）・解離能（dissociation energy）・動力學同位素效應（kinetic isotope effect）・
+超流體（superfluid）・約化質量（reduced mass）・紅外光譜學（infrared spectroscopy）・波數（wavenumber）・
+電偶極矩（electric dipole moment）・選擇定則（selection rule）・泛頻（overtone）・同位素位移（isotope shift）・
+正則振動模式（normal modes）・聲子（phonon）・準粒子（quasiparticle）・杜隆—珀蒂定律（Dulong--Petit law）・
+愛因斯坦溫度（Einstein temperature）・德拜溫度（Debye temperature）・玻色—愛因斯坦分布（Bose--Einstein distribution）・
+真空漲落（vacuum fluctuations）・卡西米爾效應（Casimir effect）・相干態（coherent state）・卜瓦松分布（Poisson distribution）・
+散粒雜訊（shot noise）・壓縮態（squeezed state）
+\par}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c8-problems}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+你真的掌握本章了嗎？以下 14 題（計算、概念、證明）由淺到深，括號標出主要考的內容；詳解在下一節。
+\end{bridge}
+
+
+\begin{enumerate}[label=\textbf{8.\arabic*}, leftmargin=2.8em, itemsep=0.1em]
+  \item \textbf{（古典諧振子與量子數）}一個 \SI{0.20}{kg} 的物體接在 $k = \SI{80}{N.m^{-1}}$ 的彈簧上，以振幅 \SI{5.0}{cm} 振動。
+        (a) 求角頻率、週期、最大速率與總能量。(b) 視為量子諧振子，它約在第幾個能階？相鄰能階差多少？
+  \item \textbf{（天然尺度）}電子被困在能階間距 $\hbar\omega = \SI{0.10}{eV}$ 的拋物線位能中（$m_e = \SI{9.11e-31}{kg}$），求 (a) $\omega$；(b) 特徵長度 $x_0$；(c) 零點能；(d) 從 $n = 1$ 躍遷到 $n = 0$ 放出的光子波長。
+  \item \textbf{（階梯算符的代數）}只用 $\comm{\op{a}}{\op{a}^\dagger} = 1$，
+        (a) 證明 $\comm{\op{a}}{\left(\op{a}^\dagger\right)^2} = 2\op{a}^\dagger$；
+        (b) 利用 (a) 與 $\ket{2} = \frac{1}{\sqrt{2}}\left(\op{a}^\dagger\right)^2\ket{0}$，驗證 $\op{a}\ket{2} = \sqrt{2}\ket{1}$。
+  \item \textbf{（證明題：第一激發態）}令 $\psi_1(x) = A_1\,\xi\,\ee^{-\frac{\xi^2}{2}}$，$\xi = \frac{x}{x_0}$。
+        (a) 直接代入無因次薛丁格方程~\eqref{eq:c8-dimless-eq}，證明它是一個解，並求出它的能量；
+        (b) 求歸一化常數 $A_1$（用 $x_0$ 表示）。可用 $\int_{-\infty}^{\infty}\xi^2\ee^{-\xi^2}\,\dd\xi = \frac{\sqrt{\pi}}{2}$。
+  \item \textbf{（期望值）}對 $n = 3$ 的定態，用階梯算符求 $\ev{x^2}$、$\ev{p^2}$、平均位能、平均動能，以及 $\sigma_x\sigma_p$。答案以 $x_0$、$\hbar$、$\omega$、$m$ 表示。
+  \item \textbf{（疊加態）}一個諧振子處於 $\Psi(x, 0) = \frac{1}{\sqrt{2}}\left(\psi_0(x) + \psi_1(x)\right)$。
+        (a) 測量能量，可能得到哪些值？機率各是多少？(b) 能量的期望值是多少？(c) $\ev{x}(t)$ 的振幅與週期是多少？
+  \item \textbf{（HBr 的紅外光譜）}H$^{79}$Br 的基頻吸收在 \SI{2559}{cm^{-1}}（$m_{\text{H}} = \SI{1.008}{u}$，$m_{\text{Br}} = \SI{78.92}{u}$）。
+        求 (a) 吸收光的波長與光子能量；(b) 約化質量；(c) 鍵的彈力常數，並與 HCl（約 \SI{480}{N.m^{-1}}）比較。
+  \item \textbf{（振動的凍結）}CO 分子的振動吸收在 \SI{2143}{cm^{-1}}。
+        (a) 求能階間距與零點能（eV）。(b) 求 \SI{300}{K} 與 \SI{1000}{K} 時，處於 $n = 1$ 與 $n = 0$ 的分子數之比。
+  \item \textbf{（愛因斯坦熱容量）}以愛因斯坦模型（$\theta_E = \SI{1320}{K}$）估計鑽石在 \SI{100}{K} 與 \SI{1000}{K} 的莫耳熱容量，並與杜隆—珀蒂值比較。
+  \item \textbf{（宇宙微波背景中的光子）}宇宙微波背景輻射的溫度是 \SI{2.725}{K}。對頻率 \SI{160}{GHz} 的一個電磁模式，
+        求 (a) 一個光子的能量（eV）與該模式的零點能；(b) 熱平衡時的平均光子數 $\ev{n}$。
+  \item \textbf{（概念題：零點能）}為什麼諧振子的最低能量不能是 0？如果基態波函數是一個集中在 $x = 0$ 的無限窄尖峰，會發生什麼事？
+  \item \textbf{（概念題：溫室氣體）}N$_2$、O$_2$ 佔大氣約 99\% 卻不是溫室氣體，只佔約 0.04\% 的 CO$_2$ 卻是，為什麼？CO$_2$ 的對稱伸縮為何不吸收紅外線？
+  \item \textbf{（概念題：對應原理）}為什麼日常的彈簧、鐘擺看不到能量「一階一階」變化，也看不到它們跑出轉折點？用習題 8.1 的數字說明。
+  \item \textbf{（選讀：相干態）}一個相干態的 $\alpha = 3$。求 (a) 平均光子數 $\bar{n}$ 與標準差；(b) 測得恰好 9 個光子、以及 0 個光子的機率；
+        (c) $\ev{x}(t)$ 的振幅（以 $x_0$ 為單位）。
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c8-solutions}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+每一題的詳解都分成：\textbf{思路}（考什麼、用哪條公式、為什麼）、\textbf{步驟}（完整計算）、\textbf{答案}、
+\textbf{檢查與意義}、\textbf{常見錯誤}；概念題則是\textbf{完整回答}、\textbf{類比}與\textbf{意義}。
+建議先只看「思路」，自己再試一次，最後才看完整步驟。
+\end{bridge}
+
+% ---------- 8.1 ----------
+\begin{solbox}{8.1}{古典諧振子與量子數}
+\sollabel{題目}\SI{0.20}{kg} 的物體接在 $k = \SI{80}{N.m^{-1}}$ 的彈簧上，振幅 \SI{5.0}{cm}。(a) 求 $\omega$、週期、最大速率、總能量；(b) 它大約在第幾個能階？相鄰能階差多少？
+
+\sollabel{思路}(a) 全部是古典公式：$\omega = \sqrt{\frac{k}{m}}$（式~\eqref{eq:c8-omega}）、$T = \frac{2\pi}{\omega}$、
+最大速率出現在平衡位置 $v_{\max} = A\omega$（由式~\eqref{eq:c8-velocity}，$\abs{\sin}$ 最大為 1）、總能量 $E = \frac{1}{2}kA^2$（式~\eqref{eq:c8-EA}）。
+(b) 量子能階 $E_n = \left(n + \frac{1}{2}\right)\hbar\omega$，$n$ 很大時 $n \approx \frac{E}{\hbar\omega}$。
+
+\sollabel{步驟}
+\textbf{(a)}$\omega = \sqrt{\frac{80}{0.20}} = \sqrt{400} = \SI{20}{rad.s^{-1}}$；$T = \frac{2\pi}{20} \approx \SI{0.314}{s}$；
+$v_{\max} = A\omega = (0.050)(20) = \SI{1.0}{m.s^{-1}}$（振幅必須換成公尺）；
+$E = \frac{1}{2}(80)(0.050)^2 = \SI{0.10}{J}$。
+
+\textbf{(b)}一階的高度 $\hbar\omega = (\num{1.055e-34})(20) = \SI{2.1e-33}{J}$。能階編號
+$n \approx \frac{E}{\hbar\omega} = \frac{0.10}{\num{2.1e-33}} \approx \num{4.7e31}$。
+
+\sollabel{答案}(a) $\omega = \SI{20}{rad.s^{-1}}$，$T \approx \SI{0.31}{s}$，$v_{\max} = \SI{1.0}{m.s^{-1}}$，$E = \SI{0.10}{J}$；
+(b) $n \approx \num{5e31}$，相鄰能階差 \SI{2.1e-33}{J}（約 \SI{1.3e-14}{eV}）。
+
+\sollabel{檢查與意義}相鄰能階差只佔總能量的 $\frac{1}{n} \approx 2 \times 10^{-32}$。任何儀器都不可能分辨這麼小的「台階」，
+所以日常的彈簧看起來能量連續——這就是對應原理（習題 8.13 會再討論）。
+
+\sollabel{常見錯誤}振幅用 5.0 而不是 0.050 代入，能量錯了 $10^4$ 倍；或把 $\omega$（$\si{rad.s^{-1}}$）當成頻率 $\nu$（Hz），週期錯了 $2\pi$ 倍。
+\end{solbox}
+
+% ---------- 8.2 ----------
+\begin{solbox}{8.2}{電子的天然尺度}
+\sollabel{題目}電子在 $\hbar\omega = \SI{0.10}{eV}$ 的拋物線位能中。求 $\omega$、$x_0$、零點能、$1 \to 0$ 躍遷光子的波長。
+
+\sollabel{思路}能量尺度已給定，先換成 $\omega$；再用特徵長度 $x_0 = \sqrt{\frac{\hbar}{m\omega}}$（式~\eqref{eq:c8-x0}）；
+零點能是 $\frac{1}{2}\hbar\omega$；$1 \to 0$ 放出的光子能量等於一階的高度，再用 $\lambda = \frac{hc}{E}$ 換成波長。
+
+\sollabel{步驟}
+\textbf{(a)}先把能量換成焦耳：$\SI{0.10}{eV} = 0.10 \times \num{1.602e-19} = \SI{1.602e-20}{J}$。
+$\omega = \frac{\num{1.602e-20}}{\num{1.055e-34}} \approx \SI{1.52e14}{rad.s^{-1}}$。
+
+\textbf{(b)}$x_0 = \sqrt{\frac{\num{1.055e-34}}{(\num{9.11e-31})(\num{1.52e14})}} = \sqrt{\num{7.6e-19}}\ \mathrm{m} \approx \SI{8.7e-10}{m} = \SI{0.87}{nm}$。
+
+\textbf{(c)}$E_0 = \frac{1}{2}\hbar\omega = \SI{0.050}{eV}$。
+
+\textbf{(d)}$E_1 - E_0 = \hbar\omega = \SI{0.10}{eV}$，$\lambda = \frac{\SI{1240}{eV.nm}}{\SI{0.10}{eV}} = \SI{12400}{nm} = \SI{12.4}{\micro m}$。
+
+\sollabel{答案}(a) \SI{1.5e14}{rad.s^{-1}}；(b) 約 \SI{0.87}{nm}；(c) \SI{0.050}{eV}；(d) 約 \SI{12}{\micro m}（紅外線）。
+
+\sollabel{檢查與意義}$x_0 \approx \SI{0.9}{nm}$ 大約是幾個原子的寬度，和真實量子點的尺寸（數奈米）同一個數量級，合理。
+發出的光在紅外線區：改變量子點的大小就能改變 $\hbar\omega$，進而「調整」發光顏色——這正是量子點技術的原理。
+（真實半導體中電子的「有效質量」比 $m_e$ 小，這裡只做數量級估計。）
+
+\sollabel{常見錯誤}把 eV 直接代入含 $\hbar$（J$\cdot$s）的式子而不換算；或把零點能和能階間距搞混——零點能只有間距的一半。
+\end{solbox}
+
+% ---------- 8.3 ----------
+\begin{solbox}{8.3}{階梯算符的代數}
+\sollabel{題目}(a) 證明 $\comm{\op{a}}{\left(\op{a}^\dagger\right)^2} = 2\op{a}^\dagger$；(b) 驗證 $\op{a}\ket{2} = \sqrt{2}\ket{1}$。
+
+\sollabel{思路}(a) 反覆使用「交換順序要補對易子」：$\op{a}\op{a}^\dagger = \op{a}^\dagger\op{a} + 1$，把 $\op{a}$ 一步步往右推。
+(b) 把 (a) 改寫成 $\op{a}\left(\op{a}^\dagger\right)^2 = \left(\op{a}^\dagger\right)^2\op{a} + 2\op{a}^\dagger$，作用在 $\ket{0}$ 上，並用 $\op{a}\ket{0} = 0$。
+
+\sollabel{步驟}
+\textbf{(a)}
+\[
+  \op{a}\op{a}^\dagger\op{a}^\dagger
+  = \left(\op{a}^\dagger\op{a} + 1\right)\op{a}^\dagger
+  = \op{a}^\dagger\left(\op{a}\op{a}^\dagger\right) + \op{a}^\dagger
+  = \op{a}^\dagger\left(\op{a}^\dagger\op{a} + 1\right) + \op{a}^\dagger
+  = \left(\op{a}^\dagger\right)^2\op{a} + 2\op{a}^\dagger .
+\]
+\begin{symlist}
+\text{第 1 步} & 前兩個因子 $\op{a}\op{a}^\dagger$ 換成 $\op{a}^\dagger\op{a} + 1$ \\
+\text{第 2 步} & 展開；第一項中的 $\op{a}\op{a}^\dagger$ 再換一次 \\
+\text{最後} & 展開整理，兩個 $\op{a}^\dagger$ 相加 \\
+\end{symlist}
+移項：$\op{a}\left(\op{a}^\dagger\right)^2 - \left(\op{a}^\dagger\right)^2\op{a} = 2\op{a}^\dagger$，這就是 $\comm{\op{a}}{\left(\op{a}^\dagger\right)^2} = 2\op{a}^\dagger$。證畢。
+
+\textbf{(b)}$\op{a}\ket{2} = \frac{1}{\sqrt{2}}\op{a}\left(\op{a}^\dagger\right)^2\ket{0} = \frac{1}{\sqrt{2}}\left(\left(\op{a}^\dagger\right)^2\op{a}\ket{0} + 2\op{a}^\dagger\ket{0}\right)$。
+第一項因為 $\op{a}\ket{0} = 0$ 而消失；第二項 $\op{a}^\dagger\ket{0} = \ket{1}$。所以 $\op{a}\ket{2} = \frac{2}{\sqrt{2}}\ket{1} = \sqrt{2}\ket{1}$。
+
+\sollabel{答案}(a) 得證；(b) $\op{a}\ket{2} = \sqrt{2}\ket{1}$，與式~\eqref{eq:c8-ladder-action} 的 $\sqrt{n}\ket{n-1}$（$n = 2$）一致。
+
+\sollabel{檢查與意義}一般地可以證明 $\comm{\op{a}}{\left(\op{a}^\dagger\right)^n} = n\left(\op{a}^\dagger\right)^{n-1}$——$\op{a}$ 對 $\op{a}^\dagger$ 的作用很像「對 $\op{a}^\dagger$ 微分」。
+整個計算從頭到尾沒有用到任何波函數或積分，這就是代數法的威力。
+
+\sollabel{常見錯誤}把 $\op{a}\op{a}^\dagger$ 直接寫成 $\op{a}^\dagger\op{a}$（忘記補 1），得到 $\comm{\op{a}}{\left(\op{a}^\dagger\right)^2} = 0$ 的錯誤結論。
+\end{solbox}
+
+% ---------- 8.4 ----------
+\begin{solbox}{8.4}{證明題：第一激發態}
+\sollabel{題目}令 $\psi_1 = A_1\,\xi\,\ee^{-\frac{\xi^2}{2}}$。(a) 證明它滿足 $\frac{\dd^2\psi}{\dd\xi^2} = (\xi^2 - \varepsilon)\psi$ 並求能量；(b) 求 $A_1$。
+
+\sollabel{思路}(a) 直接微分兩次，看結果是不是「$(\xi^2 - \text{常數}) \times \psi_1$」的形式；常數就是 $\varepsilon$，再用 $E = \frac{\varepsilon\hbar\omega}{2}$ 換成能量。
+(b) 歸一化 $\int\abs{\psi_1}^2\,\dd x = 1$，注意積分變數是 $x = x_0\xi$，所以 $\dd x = x_0\,\dd\xi$。
+
+\sollabel{步驟}
+\textbf{(a)}記 $g = \ee^{-\frac{\xi^2}{2}}$，$g' = -\xi g$。
+\begin{itemize}
+  \item 一階導數（乘積法則）：$\frac{\dd}{\dd\xi}(\xi g) = g + \xi g' = g - \xi^2 g = (1 - \xi^2)g$；
+  \item 二階導數：$\frac{\dd}{\dd\xi}\left((1 - \xi^2)g\right) = -2\xi g + (1 - \xi^2)(-\xi g) = (-2\xi - \xi + \xi^3)g = (\xi^3 - 3\xi)g$；
+  \item 整理：$(\xi^3 - 3\xi)g = (\xi^2 - 3)\,\xi g$。
+\end{itemize}
+所以 $\frac{\dd^2\psi_1}{\dd\xi^2} = (\xi^2 - 3)\psi_1$：確實是方程的解，$\varepsilon = 3$，$E = \frac{3\hbar\omega}{2} = \left(1 + \frac{1}{2}\right)\hbar\omega$。
+
+\textbf{(b)}
+\[
+  1 = \int_{-\infty}^{\infty}\abs{\psi_1}^2\,\dd x = A_1^2\,x_0\int_{-\infty}^{\infty}\xi^2\ee^{-\xi^2}\,\dd\xi = A_1^2\,x_0\,\frac{\sqrt{\pi}}{2}
+  \quad\Longrightarrow\quad
+  A_1 = \sqrt{\frac{2}{\sqrt{\pi}\,x_0}} = \frac{\sqrt{2}}{\pi^{\frac{1}{4}}\sqrt{x_0}} .
+\]
+\begin{symlist}
+A_1 & 歸一化常數，單位 $\mathrm{m}^{-\frac{1}{2}}$ \\
+x_0 & 特徵長度 $\sqrt{\frac{\hbar}{m\omega}}$；來自 $\dd x = x_0\,\dd\xi$ \\
+\end{symlist}
+
+\sollabel{答案}(a) 是解，$E_1 = \frac{3}{2}\hbar\omega$；(b) $A_1 = \frac{\sqrt{2}}{\pi^{\frac{1}{4}}\sqrt{x_0}} = \sqrt{2}\left(\frac{m\omega}{\pi\hbar}\right)^{\frac{1}{4}}$。
+
+\sollabel{檢查與意義}與正文中用升算符得到的 $\psi_1 = \sqrt{2}\,\xi\,\psi_0$、$\psi_0 = \frac{1}{\pi^{\frac{1}{4}}\sqrt{x_0}}\ee^{-\frac{\xi^2}{2}}$ 完全一致：
+兩種方法（直接代入、階梯算符）給出同一個結果。能量正好比基態高一階 $\hbar\omega$。
+
+\sollabel{常見錯誤}歸一化時忘記 $\dd x = x_0\,\dd\xi$，漏掉 $x_0$，使得 $A_1$ 的單位不對；二階導數時漏掉乘積法則的其中一項。
+\end{solbox}
+
+% ---------- 8.5 ----------
+\begin{solbox}{8.5}{$n = 3$ 的期望值}
+\sollabel{題目}對 $n = 3$，求 $\ev{x^2}$、$\ev{p^2}$、$\ev{V}$、$\ev{K}$、$\sigma_x\sigma_p$。
+
+\sollabel{思路}直接套用正文用階梯算符推出的一般公式：式~\eqref{eq:c8-x2}、\eqref{eq:c8-p2}、\eqref{eq:c8-virial}、\eqref{eq:c8-uncertainty-n}，代入 $n = 3$。
+也可以從 $\matel{3}{\op{a}\op{a}^\dagger + \op{a}^\dagger\op{a}}{3} = 4 + 3 = 7$ 出發，自己再推一次。
+
+\sollabel{步驟}
+$\ev{x^2} = \frac{x_0^2}{2}(4 + 3) = \frac{7}{2}x_0^2 = \frac{7\hbar}{2m\omega}$；
+$\ev{p^2} = \frac{\hbar^2}{2x_0^2}(7) = \frac{7}{2}m\hbar\omega$；
+$\ev{V} = \frac{1}{2}m\omega^2\cdot\frac{7\hbar}{2m\omega} = \frac{7}{4}\hbar\omega$；
+$\ev{K} = \frac{\ev{p^2}}{2m} = \frac{7}{4}\hbar\omega$；
+$\ev{x} = \ev{p} = 0$，所以 $\sigma_x\sigma_p = \sqrt{\ev{x^2}\ev{p^2}} = \sqrt{\frac{7\hbar}{2m\omega}\cdot\frac{7m\hbar\omega}{2}} = \frac{7}{2}\hbar$。
+
+\sollabel{答案}$\ev{x^2} = 3.5\,x_0^2$，$\ev{p^2} = 3.5\,m\hbar\omega$，$\ev{V} = \ev{K} = 1.75\,\hbar\omega$，$\sigma_x\sigma_p = 3.5\,\hbar$。
+
+\sollabel{檢查與意義}$\ev{V} + \ev{K} = 3.5\hbar\omega = E_3$，正確；動能、位能各佔一半（均功定理）。
+$\sigma_x\sigma_p = 3.5\hbar$ 遠大於下限 $0.5\hbar$：激發態比基態「模糊」。
+
+\sollabel{常見錯誤}以為 $\ev{x} = 0$ 就代表 $\ev{x^2} = 0$。平均位置為零只說明左右對稱，粒子並不是待在原點；
+另一個錯誤是把 $\matel{n}{\op{a}\op{a}^\dagger}{n}$ 寫成 $n$（應為 $n + 1$）。
+\end{solbox}
+
+% ---------- 8.6 ----------
+\begin{solbox}{8.6}{疊加態}
+\sollabel{題目}$\Psi(x, 0) = \frac{1}{\sqrt{2}}(\psi_0 + \psi_1)$。(a) 能量測量的可能結果與機率；(b) $\ev{E}$；(c) $\ev{x}(t)$ 的振幅與週期。
+
+\sollabel{思路}第 7 章的測量公設：態寫成能量本徵態的疊加 $\sum c_n\psi_n$，測到 $E_n$ 的機率是 $\abs{c_n}^2$。
+(c) 用正文式~\eqref{eq:c8-x-t}。
+
+\sollabel{步驟}
+\textbf{(a)}$c_0 = c_1 = \frac{1}{\sqrt{2}}$，所以測到 $E_0 = \frac{1}{2}\hbar\omega$ 與 $E_1 = \frac{3}{2}\hbar\omega$ 的機率各是 $\left(\frac{1}{\sqrt{2}}\right)^2 = \frac{1}{2}$。
+其他能量的機率為 0。
+
+\textbf{(b)}$\ev{E} = \frac{1}{2}\cdot\frac{1}{2}\hbar\omega + \frac{1}{2}\cdot\frac{3}{2}\hbar\omega = \hbar\omega$。
+
+\textbf{(c)}由式~\eqref{eq:c8-x-t}，$\ev{x}(t) = \frac{x_0}{\sqrt{2}}\cos\omega t$：振幅 $\frac{x_0}{\sqrt{2}} \approx 0.71x_0$，週期 $T = \frac{2\pi}{\omega}$。
+
+\sollabel{答案}(a) $\frac{1}{2}\hbar\omega$、$\frac{3}{2}\hbar\omega$，各 50\%；(b) $\hbar\omega$；(c) 振幅 $\frac{x_0}{\sqrt{2}}$，週期 $\frac{2\pi}{\omega}$（與古典振子相同）。
+
+\sollabel{檢查與意義}期望值 $\hbar\omega$ 並\textbf{不是}任何一次測量可能得到的值——它是大量測量的平均（第 3 章強調過的觀念）。
+擺動週期與古典相同，是埃倫費斯特定理的體現。
+
+\sollabel{常見錯誤}以為會測到 $\ev{E} = \hbar\omega$；或把機率寫成振幅 $\frac{1}{\sqrt{2}}$ 而忘記平方。
+\end{solbox}
+
+% ---------- 8.7 ----------
+\begin{solbox}{8.7}{HBr 的紅外光譜}
+\sollabel{題目}H$^{79}$Br 基頻 \SI{2559}{cm^{-1}}。求波長與光子能量、約化質量、彈力常數，並與 HCl 比較。
+
+\sollabel{思路}與正文 HCl 例題完全相同的流程：波數 $\to$ 波長（$\lambda = \frac{1}{\tilde{\nu}}$）、能量（$E = hc\tilde{\nu}$）；
+約化質量用式~\eqref{eq:c8-reduced-mass}；最後 $k = \mu\omega^2$，其中 $\omega = 2\pi c\tilde{\nu}$。
+
+\sollabel{步驟}
+\textbf{(a)}$\lambda = \frac{1}{2559}\ \mathrm{cm} = \SI{3.91e-4}{cm} = \SI{3.91}{\micro m}$；$E = (\num{1.240e-4})(2559) \approx \SI{0.317}{eV}$。
+
+\textbf{(b)}$\mu = \frac{1.008 \times 78.92}{1.008 + 78.92}\ \mathrm{u} = \frac{79.55}{79.93}\ \mathrm{u} \approx \SI{0.995}{u} = \SI{1.653e-27}{kg}$。
+
+\textbf{(c)}$\omega = 2\pi c\tilde{\nu} = 2\pi(\SI{2.998e10}{cm.s^{-1}})(\SI{2559}{cm^{-1}}) \approx \SI{4.82e14}{rad.s^{-1}}$，
+$k = \mu\omega^2 = (\num{1.653e-27})(\num{4.82e14})^2 \approx \SI{384}{N.m^{-1}}$。
+
+\sollabel{答案}(a) \SI{3.91}{\micro m}，\SI{0.317}{eV}；(b) \SI{0.995}{u}；(c) 約 \SI{380}{N.m^{-1}}，比 HCl（約 \SI{480}{N.m^{-1}}）小約 20\%。
+
+\sollabel{檢查與意義}兩者的 $\mu$ 幾乎一樣（都約等於氫原子質量，因為另一端很重），所以頻率較低完全是因為 HBr 的鍵比較「軟」。
+這和化學事實一致：Br 原子比 Cl 大，H--Br 鍵較長、較弱（HBr 也比 HCl 更容易解離，是更強的酸）。
+
+\sollabel{常見錯誤}把波數當成頻率直接代入 $\omega = 2\pi\nu$（漏乘光速 $c$）；或使用 $c = \SI{3e8}{m.s^{-1}}$ 卻把波數保留為 $\si{cm^{-1}}$，單位不一致，答案錯 100 倍。
+\end{solbox}
+
+% ---------- 8.8 ----------
+\begin{solbox}{8.8}{CO 振動的凍結}
+\sollabel{題目}CO 的振動吸收 \SI{2143}{cm^{-1}}。(a) 能階間距與零點能；(b) \SI{300}{K} 與 \SI{1000}{K} 時 $\frac{N_1}{N_0}$。
+
+\sollabel{思路}(a) $\hbar\omega = hc\tilde{\nu}$。(b) 熱平衡下兩能階的數目比是波茲曼因子 $\ee^{-\frac{E_1 - E_0}{k_BT}}$（第 1 章）；零點能在相減時消掉。
+
+\sollabel{步驟}
+\textbf{(a)}$\hbar\omega = (\num{1.240e-4})(2143)\ \mathrm{eV} \approx \SI{0.266}{eV}$，零點能 $\frac{1}{2}\hbar\omega \approx \SI{0.133}{eV}$。
+
+\textbf{(b)}$k_BT$ 在 \SI{300}{K} 為 \SI{0.0259}{eV}，在 \SI{1000}{K} 為 \SI{0.0862}{eV}。
+\SI{300}{K}：$\frac{0.266}{0.0259} \approx 10.3$，$\ee^{-10.3} \approx \num{3.4e-5}$。
+\SI{1000}{K}：$\frac{0.266}{0.0862} \approx 3.08$，$\ee^{-3.08} \approx 0.046$。
+
+\sollabel{答案}(a) \SI{0.266}{eV}，\SI{0.133}{eV}；(b) 室溫約 $3 \times 10^{-5}$（十萬個中約 3 個），\SI{1000}{K} 約 4.6\%。
+
+\sollabel{檢查與意義}室溫下 CO 的振動幾乎完全凍結；到了汽車引擎或火焰的溫度，才有可觀比例的分子被熱激發。
+這也是高溫氣體的熱容量會隨溫度上升的原因：振動「解凍」，開始分享熱能。
+
+\sollabel{常見錯誤}把 $E_1$ 本身（$\frac{3}{2}\hbar\omega$）而不是能量差代入波茲曼因子；或忘記 $k_BT$ 要換成 eV 與 $\hbar\omega$ 單位一致。
+\end{solbox}
+
+% ---------- 8.9 ----------
+\begin{solbox}{8.9}{鑽石的愛因斯坦熱容量}
+\sollabel{題目}$\theta_E = \SI{1320}{K}$，求鑽石在 \SI{100}{K} 與 \SI{1000}{K} 的莫耳熱容量，與 $3R$ 比較。
+
+\sollabel{思路}直接代入式~\eqref{eq:c8-einstein-C}：先算 $x = \frac{\theta_E}{T}$，再算 $\frac{x^2\ee^x}{(\ee^x - 1)^2}$，最後乘上 $3R = \SI{24.9}{J.mol^{-1}.K^{-1}}$。
+
+\sollabel{步驟}
+\textbf{\SI{100}{K}：}$x = 13.2$。$\ee^{13.2} \approx \num{5.4e5}$，遠大於 1，所以 $\frac{x^2\ee^x}{(\ee^x - 1)^2} \approx x^2\ee^{-x} = 174 \times \num{1.85e-6} \approx \num{3.2e-4}$。
+$C \approx 24.9 \times \num{3.2e-4} \approx \SI{0.008}{J.mol^{-1}.K^{-1}}$。
+
+\textbf{\SI{1000}{K}：}$x = 1.32$，$\ee^{1.32} \approx 3.74$。$\frac{(1.32)^2(3.74)}{(2.74)^2} = \frac{1.742 \times 3.74}{7.51} \approx 0.867$。
+$C \approx 24.9 \times 0.867 \approx \SI{21.6}{J.mol^{-1}.K^{-1}}$。
+
+\sollabel{答案}\SI{100}{K}：約 \SI{0.008}{J.mol^{-1}.K^{-1}}（幾乎為零）；\SI{1000}{K}：約 \SI{21.6}{J.mol^{-1}.K^{-1}}（杜隆—珀蒂值的 87\%）。
+
+\sollabel{檢查與意義}溫度從 100 K 升到 1000 K，熱容量增加了兩千多倍：振動從完全凍結到幾乎完全解凍。
+不過在這麼低的溫度，愛因斯坦模型低估了熱容量：真實晶體還有許多低頻聲子不會被凍結。考慮這些低頻聲子的德拜模型（$\theta_D \approx \SI{2230}{K}$）給出約 \SI{0.18}{J.mol^{-1}.K^{-1}}，比愛因斯坦模型大二十倍以上，也更接近實驗——這正是正文歷史框中所說的修正。
+
+\sollabel{常見錯誤}把 $x$ 算成 $\frac{T}{\theta_E}$（倒過來）；或在 $x$ 很大時直接用計算機算 $\ee^x$ 溢位——此時用近似 $x^2\ee^{-x}$ 即可。
+\end{solbox}
+
+% ---------- 8.10 ----------
+\begin{solbox}{8.10}{宇宙微波背景中的光子}
+\sollabel{題目}$T = \SI{2.725}{K}$，模式頻率 \SI{160}{GHz}。求 (a) 光子能量與零點能；(b) 平均光子數。
+
+\sollabel{思路}(a) $E = h\nu$，零點能 $\frac{1}{2}h\nu$。(b) 用玻色—愛因斯坦分布 $\ev{n} = \frac{1}{\ee^{x} - 1}$，$x = \frac{h\nu}{k_BT}$（式~\eqref{eq:c8-planck-avg-3}）。
+
+\sollabel{步驟}
+\textbf{(a)}$h\nu = (\num{6.626e-34})(\num{1.60e11}) = \SI{1.06e-22}{J} = \frac{\num{1.06e-22}}{\num{1.602e-19}}\ \mathrm{eV} \approx \SI{6.6e-4}{eV}$；零點能 $\approx \SI{3.3e-4}{eV}$。
+
+\textbf{(b)}$k_BT = (\num{1.381e-23})(2.725) = \SI{3.76e-23}{J}$，$x = \frac{\num{1.06e-22}}{\num{3.76e-23}} \approx 2.82$，
+$\ev{n} = \frac{1}{\ee^{2.82} - 1} = \frac{1}{16.7 - 1} \approx 0.064$。
+
+\sollabel{答案}(a) 約 \SI{6.6e-4}{eV}，零點能約 \SI{3.3e-4}{eV}；(b) 約 0.064。
+
+\sollabel{檢查與意義}160 GHz（波長約 1.9 mm）接近宇宙微波背景光譜的峰值附近。平均光子數只有 0.06：
+大部分時候這個模式是空的，偶爾有一個光子。這說明即使在「最亮」的頻率附近，宇宙背景的每個模式也遠不到古典的 $k_BT$，
+這條光譜必須用普朗克（量子）公式描述，而且它是目前測得最完美的黑體光譜（第 1 章）。
+
+\sollabel{常見錯誤}把 GHz 當成 $10^6$ Hz（應為 $10^9$）；或把零點能算進「可被偵測的輻射」——零點能不隨溫度改變，也不會以輻射形式被偵測到。
+\end{solbox}
+
+% ---------- 8.11 ----------
+\begin{solbox}{8.11}{概念題：零點能}
+\sollabel{題目}為什麼諧振子的最低能量不能是 0？如果基態是集中在 $x = 0$ 的無限窄尖峰，會怎樣？
+
+\sollabel{思路}能量 $=$ 動能 $+$ 位能，兩者都 $\geq 0$。能量為 0 需要兩者同時為 0，也就是位置與動量同時確定——這違反不確定性原理。
+
+\sollabel{完整回答}
+\begin{enumerate}
+  \item 位能 $\frac{1}{2}m\omega^2\ev{x^2}$ 為零，需要粒子\textbf{確定}在 $x = 0$，即 $\sigma_x = 0$。
+  \item 動能 $\frac{\ev{p^2}}{2m}$ 為零，需要動量\textbf{確定}為 0，即 $\sigma_p = 0$。
+  \item 不確定性原理 $\sigma_x\sigma_p \geq \frac{\hbar}{2}$ 不允許兩者同時為零。
+  \item 若硬要把波函數壓成無限窄的尖峰（$\sigma_x \to 0$），則 $\sigma_p \geq \frac{\hbar}{2\sigma_x} \to \infty$，動能變成無限大，能量反而最大，而不是最小。
+        （從波的角度看：無限窄的尖峰彎曲程度無限大，而第 4 章說過動能正比於波函數的彎曲程度。）
+  \item 最佳的妥協點在 $\sigma_x = \frac{x_0}{\sqrt{2}}$，能量 $\frac{1}{2}\hbar\omega$（\S\ref{sec:c8-zeropoint} 的計算）。
+\end{enumerate}
+
+\sollabel{類比}像擠牙膏：你越用力把牙膏擠向中間（位置確定），它越往兩端「爆」出去（動量不確定）。
+你永遠找不到一種擠法讓牙膏既完全集中、又完全不動。
+
+\sollabel{意義}零點能不是理論的小瑕疵，而是可以量到的效應：H$_2$ 與 D$_2$ 的鍵能差、液態氦在常壓下不凝固、卡西米爾力，都直接來自它。
+\end{solbox}
+
+% ---------- 8.12 ----------
+\begin{solbox}{8.12}{概念題：溫室氣體}
+\sollabel{題目}為什麼 N$_2$、O$_2$ 不是溫室氣體而 CO$_2$ 是？CO$_2$ 的對稱伸縮為什麼不吸收紅外線？
+
+\sollabel{思路}溫室效應 $=$ 吸收地球放出的紅外線（約 5--40 μm）。吸收紅外線需要兩個條件：
+振動頻率落在這個範圍，而且振動時\textbf{電偶極矩要改變}（選擇定則）。
+
+\sollabel{完整回答}
+\begin{enumerate}
+  \item \textbf{N$_2$、O$_2$}：兩端是相同的原子，電荷分布左右完全對稱。不論鍵怎麼伸縮，正負電荷中心都重合，偶極矩始終為零。
+        光的電場「抓不住」這種振動，所以它們對紅外線幾乎透明，含量再多也不造成溫室效應。
+  \item \textbf{CO$_2$ 的彎曲與不對稱伸縮}：振動時分子不再對稱（O=C=O 彎成 V 形，或碳原子偏向一側），產生隨時間變化的偶極矩，可以吸收紅外光。
+        其中彎曲模式在 15 μm，正好落在地球熱輻射很強的波段，所以 CO$_2$ 即使只佔約萬分之四，也能吸收可觀的地球輻射。
+  \item \textbf{CO$_2$ 的對稱伸縮}：兩個氧原子同時向外、同時向內，分子始終左右對稱，偶極矩始終為零，所以不吸收紅外線（它可以用拉曼光譜看到）。
+\end{enumerate}
+
+\sollabel{類比}想像用一根磁鐵去推一個鞦韆：鞦韆上若綁著一塊鐵（有偶極矩），磁鐵可以一推一拉讓它越盪越高；
+若鞦韆上什麼都沒綁（沒有偶極矩），磁鐵再怎麼晃也推不動它。光的電場就是那塊磁鐵。
+
+\sollabel{意義}一個看似抽象的量子規則（矩陣元 $\matel{m}{\op{x}}{n}$ 與偶極矩），決定了地球的能量收支。
+同樣的原理也說明了 H$_2$O、CH$_4$、N$_2$O 為什麼是溫室氣體。
+\end{solbox}
+
+% ---------- 8.13 ----------
+\begin{solbox}{8.13}{概念題：對應原理}
+\sollabel{題目}為什麼日常的彈簧、鐘擺看不到能量量子化，也看不到粒子跑出轉折點？用習題 8.1 的數字說明。
+
+\sollabel{思路}比較兩個比例：(1) 一階的高度與總能量之比 $\frac{\hbar\omega}{E} \approx \frac{1}{n}$；(2) 量子「模糊」的長度 $x_0$ 與振幅 $A$ 之比。
+
+\sollabel{完整回答}
+\begin{enumerate}
+  \item \textbf{能量台階太小。}習題 8.1 中 $n \approx 5 \times 10^{31}$，相鄰能階只差總能量的 $2 \times 10^{-32}$。
+        即使最精密的儀器也無法分辨，能量看起來就是連續的。
+  \item \textbf{量子模糊太小。}該振子的 $x_0 = \sqrt{\frac{\hbar}{m\omega}} = \sqrt{\frac{\num{1.055e-34}}{(0.20)(20)}} \approx \SI{5e-18}{m}$，
+        比質子還小幾百倍；振幅卻是 \SI{0.05}{m}。波函數在轉折點外滲出的距離大約只有 $x_0$ 的量級（對高 $n$ 更小），完全無法觀察。
+  \item \textbf{機率分布的細紋被平均掉。}$\abs{\psi_n}^2$ 有 $n$ 個節點，相鄰節點的距離約 $\frac{A}{n} \sim 10^{-33}$ m，
+        任何測量都只能看到平均後的古典 U 字形分布（圖~\ref{fig:c8-correspondence} 的極限）。
+  \item 此外，真實的鐘擺不斷與空氣分子碰撞，處在大量能階的混合中，也讓量子特徵迅速消失。
+\end{enumerate}
+
+\sollabel{類比}一張高解析度的數位照片由幾百萬個像素組成，但你站在正常距離看，只看到平滑的畫面。
+量子化的能階與 $\abs{\psi_n}^2$ 的細紋就是「像素」，日常物體的像素小到無法想像。
+
+\sollabel{意義}古典物理不是「錯」的，而是量子物理在 $n$ 很大、$\hbar$ 相對很小時的極限。
+要看到量子效應，必須讓 $\hbar\omega$ 與 $k_BT$ 可以比較、$x_0$ 與系統尺寸可以比較——例如分子、原子、極低溫的微小元件。
+\end{solbox}
+
+% ---------- 8.14 ----------
+\begin{solbox}{8.14}{選讀：相干態}
+\sollabel{題目}$\alpha = 3$ 的相干態。求 (a) $\bar{n}$ 與標準差；(b) $P(9)$、$P(0)$；(c) $\ev{x}(t)$ 的振幅。
+
+\sollabel{思路}光子數服從卜瓦松分布（式~\eqref{eq:c8-poisson}），$\bar{n} = \abs{\alpha}^2$、標準差 $\sqrt{\bar{n}}$；
+振幅由式~\eqref{eq:c8-coherent-x} 得 $\sqrt{2}x_0\abs{\alpha}$。
+
+\sollabel{步驟}
+\textbf{(a)}$\bar{n} = 3^2 = 9$，標準差 $\sqrt{9} = 3$。
+
+\textbf{(b)}$P(9) = \ee^{-9}\frac{9^9}{9!} = \frac{(\num{1.234e-4})(\num{3.874e8})}{362880} \approx 0.132$；
+$P(0) = \ee^{-9} \approx \num{1.2e-4}$。
+
+\textbf{(c)}振幅 $= \sqrt{2}\times 3\,x_0 \approx 4.24\,x_0$。
+
+\sollabel{答案}(a) $\bar{n} = 9$，標準差 3；(b) $P(9) \approx 13\%$，$P(0) \approx 0.012\%$；(c) 約 $4.2x_0$。
+
+\sollabel{檢查與意義}即使平均有 9 個光子，恰好量到 9 個的機率也只有 13\%——相干態的光子數本來就不確定。
+振幅 $4.2x_0$ 對應古典能量 $\frac{1}{2}m\omega^2(4.24x_0)^2 = 9\hbar\omega$，與平均光子數 9 一致（再加上零點能）。
+
+\sollabel{常見錯誤}把 $\bar{n}$ 寫成 $\abs{\alpha} = 3$（應為平方）；或以為相干態是某個確定的 $\ket{n}$。
+\end{solbox}
+
+\begin{keyidea}[下一章預告]
+本章所有問題都發生在\textbf{一維}：粒子只能沿一條直線振動。真實的原子、分子生活在三維空間中。
+第 9 章我們將把薛丁格方程推廣到三維，認識\kw{角動量}{angular momentum}——它描述物體「繞著轉」的程度，
+並且和位置、動量一樣是量子化的。你會發現，求角動量本徵值時，本章的\textbf{升降算符}技巧會以 $\op{L}_\pm$ 的形式再次登場；
+而分子的轉動光譜，將和本章的振動光譜合在一起，構成分子光譜學的完整圖像。
+\end{keyidea}
+% (全書已統一使用 raggedbottom)

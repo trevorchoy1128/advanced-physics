@@ -1,0 +1,3738 @@
+% ============================================================
+%  冊C  第十章  熵與時間之箭
+%  全書最後一章：由卡諾循環的 Q/T 出發定義熵，學會計算熵變，
+%  用「數微觀狀態」看懂熵的意義，再談時間之箭、第三定律、
+%  自由能與資訊，最後回顧全冊。
+% ============================================================
+\chapter{熵與時間之箭}
+\label{ch:c10}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說出為什麼「能量守恆」不足以決定一件事會不會發生，並分辨\kw{可逆過程}{reversible process}與\kw{不可逆過程}{irreversible process}；
+  \item 由第 9 章卡諾循環的 $\frac{\Qh}{\Th} = \frac{\Qc}{\Tc}$ 出發，一步一步得到\kw{熵}{entropy}的定義
+        $\Delta S = \sum\frac{\delta Q_{\mathrm{rev}}}{T}$，並明白熵為什麼是\kw{狀態函數}{state function}；
+  \item 用「\textbf{可逆替代路徑法}」計算各種過程的熵變：等溫吸熱 $\frac{Q}{T}$、加熱 $mc\ln\frac{T_2}{T_1}$、相變 $\frac{mL_{\mathrm f}}{T}$、
+        理想氣體 $n\Cv\ln\frac{T_2}{T_1} + nR\ln\frac{V_2}{V_1}$，以及沒有吸熱的自由膨脹；
+  \item 用「\textbf{總熵帳本法}」判斷一個過程可不可能發生，並由熵增加原理重新推出第 9 章的卡諾效率上限；
+  \item 用「\textbf{數微觀狀態}」理解熵的微觀意義 $S = \kB\ln\Omega$，並用它重新算出自由膨脹的 $\Delta S = nR\ln 2$；
+  \item 用機率解釋\kw{時間之箭}{arrow of time}：為什麼倒播的影片「一看就知道是假的」；
+  \item 陳述\kw{熱力學第三定律}{third law of thermodynamics}，說明為什麼絕對零度無法到達，並認識現代的極低溫技術；
+  \item 用\kw{自由能}{free energy} $F = U - TS$ 看懂「能量與熵的拔河」，並用\kw{蘭道爾原理}{Landauer's principle}
+        算出抹掉一個位元最少要付出的能量 $\kB T\ln 2$。
+\end{enumerate}
+本章新用到的數學只有一樣：自然對數 $\ln$。它會在 \texttt{數學小提醒} 框中\textbf{從零}講起；
+我們\textbf{不用積分}，而是用「切成很多小步、每步相加」的方法得到所有熵的公式。標「（選讀）」的內容可以跳過。
+\end{keyidea}
+
+\begin{keyidea}[本章的故事線]
+雞蛋打破了不會復原，熱咖啡會自己變涼卻不會自己變熱，墨水滴進清水會散開卻不會自己聚回一點。
+這些事情都遵守能量守恆，它們的「倒播版本」\textbf{也}遵守能量守恆——那麼，是什麼規定了它們只能向一個方向發生（\S\ref{sec:c10-question}）？
+十九世紀中葉，克勞修斯在第 9 章的卡諾循環中發現了一個奇妙的量：熱除以溫度，$\frac{Q}{T}$。它繞一圈回來總和為零，
+所以是一個只由狀態決定的量——他把它命名為熵（\S\ref{sec:c10-clausius}）。
+學會定義之後，我們用「可逆替代路徑法」計算各種過程的熵變（\S\ref{sec:c10-calc}），
+並發現一條簡潔得驚人的定律：孤立系統的總熵永不減少（\S\ref{sec:c10-increase}）。
+但熵\textbf{到底是什麼}？波茲曼的答案是：數一數有多少種微觀排列方式，取對數，再乘以 $\kB$（\S\ref{sec:c10-micro}）。
+有了這個答案，「單向性」就變成了「機率壓倒性」——時間之箭由此而來（\S\ref{sec:c10-arrow}）。
+接着我們走到溫度的盡頭：絕對零度與第三定律（\S\ref{sec:c10-third}）；再看能量和熵怎樣「拔河」，
+以及熵與資訊之間驚人的聯繫（\S\ref{sec:c10-free-info}）。最後，用一節回顧整本冊C，並指向之後各冊（\S\ref{sec:c10-outlook}）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.3cm, align=center, font=\small, minimum height=1.35cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) at (0,0) {\S10.1 單向的世界\\\textbf{能量守恆不夠用}};
+  \node[sec] (s2) at (5.8,0) {\S10.2 克勞修斯的熵\\\textbf{$\Delta S = \sum\frac{\delta Q_{\mathrm{rev}}}{T}$}};
+  \node[sec] (s3) at (11.6,0) {\S10.3 計算熵變\\\textbf{可逆替代路徑法}};
+  \node[sec] (s4) at (11.6,-3.5) {\S10.4 熵增加原理\\\textbf{$\Delta S_{\text{總}} \geq 0$}};
+  \node[sec, draw=qmred, fill=qmred!6] (s5) at (5.8,-3.5) {\S10.5 數微觀狀態\\\textbf{$S = \kB\ln\Omega$}};
+  \node[sec] (s6) at (0,-3.5) {\S10.6 時間之箭\\\textbf{機率壓倒性}};
+  \node[sec] (s7) at (0,-7.0) {\S10.7 第三定律\\\textbf{$T \to 0$，$S \to 0$}};
+  \node[sec] (s8) at (5.8,-7.0) {\S10.8 自由能與資訊\\\textbf{$F = U - TS$}\\\textbf{$\kB T\ln 2$}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s9) at (11.6,-7.0) {\S10.9 全書回顧\\\textbf{通往冊G、冊E、冊D}};
+  \draw (s1) -- node[above, q] {單向性由\\什麼決定？} (s2);
+  \draw (s2) -- node[above, q] {定義有了，\\怎樣計算？} (s3);
+  \draw (s3) -- node[left, q] {熵變有正有負，\\總量呢？} (s4);
+  \draw (s4) -- node[above, q] {熵到底\\是什麼？} (s5);
+  \draw (s5) -- node[above, q] {所以時間\\為何有方向？} (s6);
+  \draw (s6) -- node[right, q] {熵的最低點\\在哪裡？} (s7);
+  \draw (s7) -- node[above, q] {能量與熵\\誰說了算？} (s8);
+  \draw (s8) -- node[above, q] {整本書\\學了什麼？} (s9);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。紅框的 \S10.5（數微觀狀態）是全章的核心：
+它把 \S10.2--\S10.4 的「熱除以溫度」和 \S10.6 以後的「機率」連在一起。右下角的綠框是全冊回顧與展望。}
+\label{fig:c10-map}
+\end{figure}
+
+\begin{think}[本章用到的數學：一張清單]
+本章只有\textbf{一樣}新數學，其餘都是舊工具：
+\begin{itemize}
+  \item \textbf{自然對數 $\ln$}（新；冊A 第 7、8 章）：$\ln x$ 是「$\ee$ 要升多少次方才等於 $x$」。
+        我們只需要三條性質：$\ln(ab) = \ln a + \ln b$；$\ln\frac{a}{b} = \ln a - \ln b$；$x$ 很小時 $\ln(1 + x) \approx x$。
+        \S\ref{sec:c10-calc} 的 \texttt{數學小提醒} 會從零講起。
+  \item \textbf{「切成小步再相加」}（第 8 章 \S8.2 用過）：氣體做的功 $W = \sum p\,\Delta V$，等於 $pV$ 圖曲線下的面積。
+        本章把同一招用在 $\sum\frac{\delta Q}{T}$ 上。符號 $\int$ 只是「很多很多小步相加」的簡寫，我們不需要任何積分技巧。
+  \item \textbf{組合數} $\binom{N}{k}$（冊A 第 19 章）：從 $N$ 件東西中選 $k$ 件的方法數。\S\ref{sec:c10-micro} 數硬幣時會重溫。
+  \item \textbf{科學記數法與對數估算}：本章會遇到 $10^{-30}$、甚至 $10^{-10^{23}}$ 這種數字；
+        處理它們的方法是「只看指數」，\S\ref{sec:c10-arrow} 會示範。
+  \item \textbf{舊結果}：第 7 章的波茲曼因子 $\ee^{-\frac{E}{\kB T}}$；第 8 章的第一定律 $\Delta U = Q - W$ 和等溫功 $W = nRT\ln\frac{V_2}{V_1}$；
+        第 9 章的卡諾關係 $\frac{\Qc}{\Qh} = \frac{\Tc}{\Th}$ 和第二定律的兩種表述。
+\end{itemize}
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{問題：為什麼有些事只會單向發生？}
+\label{sec:c10-question}
+% ------------------------------------------------------------
+
+\begin{bridge}
+第 8 章的\kw{熱力學第一定律}{first law of thermodynamics} $\Delta U = Q - W$ 告訴我們：能量不會憑空產生，也不會憑空消失。第 9 章的第二定律則說：
+熱不會自己由冷流向熱，也不能把一個熱庫的熱全部變成功。這兩條定律都是「禁止令」。
+本節先用日常例子把問題問清楚：\textbf{能量守恆允許、但現實中從不發生}的事情多得很——是什麼在禁止它們？
+\end{bridge}
+
+\subsection{倒播影片測驗}
+
+拿出手機，拍下以下四段短片，然後\textbf{倒過來}播放給朋友看（圖~\ref{fig:c10-rewind}）：
+\begin{itemize}
+  \item \ding{172} 一隻雞蛋從桌上掉到地上，打碎了；
+  \item \ding{173} 一杯 \SI{80}{\degreeCelsius} 的熱奶茶放在茶餐廳的枱面上，半小時後變成室溫；
+  \item \ding{174} 一滴墨水滴進一杯清水，慢慢散開，最後整杯水變成淡藍色；
+  \item \ding{175} 一個波子（玻璃彈珠）從桌面高度落下，彈了幾下，最後靜止在地上。
+\end{itemize}
+你的朋友幾乎\textbf{一眼}就能說出「這是倒播的」。倒播的版本裏：碎蛋殼從地上飛起來、自己拼好、蛋液流回殼內，然後整隻蛋跳上桌；
+室溫的奶茶自己慢慢熱起來，而周圍的空氣卻變冷了一點點；淡藍色的水中，墨水分子自己聚集成一滴；
+靜止的波子忽然自己跳起來，越跳越高，最後停在桌面高度。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=3.65cm, minimum height=5.2cm}]
+  % ---- 1 雞蛋 ----
+  \node[panel] at (1.8,0) {};
+  \node[font=\small\bfseries] at (1.8,2.25) {\ding{172} 雞蛋};
+  \draw[qmgray, thick] (0.3,1.1) -- (1.4,1.1);
+  \draw[fill=yellow!10, draw=qmorange!80!black, thick] (0.85,1.45) ellipse (0.22 and 0.3);
+  \draw[->, thick, qmblue] (1.6,1.3) -- (2.3,0.4);
+  \draw[qmgray, thick] (1.6,-0.4) -- (3.3,-0.4);
+  \fill[yellow!60!orange, opacity=0.7] (2.45,-0.4) ellipse (0.55 and 0.08);
+  \draw[qmorange!80!black, thick] (2.1,-0.35) -- (2.2,-0.2) -- (2.3,-0.36);
+  \draw[qmorange!80!black, thick] (2.6,-0.36) -- (2.72,-0.18) -- (2.85,-0.35);
+  \node[align=center, font=\scriptsize] at (1.8,-1.55) {正播：整隻 $\to$ 碎開\\倒播：碎片自己拼好\\\textcolor{qmred}{一看就知是假的}};
+  % ---- 2 奶茶 ----
+  \begin{scope}[xshift=3.95cm]
+  \node[panel] at (1.8,0) {};
+  \node[font=\small\bfseries] at (1.8,2.25) {\ding{173} 熱奶茶};
+  \draw[thick, fill=orange!35] (0.4,0.4) -- (0.5,1.4) -- (1.2,1.4) -- (1.3,0.4) -- cycle;
+  \draw[qmred, thick, decorate, decoration={snake, amplitude=1pt, segment length=4pt}] (0.7,1.5) -- (0.7,1.9);
+  \draw[qmred, thick, decorate, decoration={snake, amplitude=1pt, segment length=4pt}] (1.0,1.5) -- (1.0,1.9);
+  \node[font=\scriptsize] at (0.85,0.15) {\SI{80}{\degreeCelsius}};
+  \draw[->, thick, qmblue] (1.45,0.9) -- (2.2,0.9);
+  \draw[thick, fill=orange!20] (2.3,0.4) -- (2.4,1.4) -- (3.1,1.4) -- (3.2,0.4) -- cycle;
+  \node[font=\scriptsize] at (2.75,0.15) {\SI{25}{\degreeCelsius}};
+  \node[align=center, font=\scriptsize] at (1.8,-1.55) {正播：熱 $\to$ 室溫\\倒播：自己變熱，\\空氣反而變冷\\\textcolor{qmred}{從未見過}};
+  \end{scope}
+  % ---- 3 墨水 ----
+  \begin{scope}[xshift=7.9cm]
+  \node[panel] at (1.8,0) {};
+  \node[font=\small\bfseries] at (1.8,2.25) {\ding{174} 墨水};
+  \draw[thick] (0.35,0.3) rectangle (1.35,1.5);
+  \fill[qmblue] (0.85,1.2) circle (0.1);
+  \draw[->, thick, qmblue] (1.45,0.9) -- (2.2,0.9);
+  \draw[thick, fill=qmblue!15] (2.3,0.3) rectangle (3.3,1.5);
+  \foreach \x/\y in {2.45/0.5,2.7/1.2,2.95/0.8,3.15/1.35,2.55/0.95,3.1/0.45,2.8/0.4,2.4/1.3,3.0/1.1,2.65/0.7}
+    \fill[qmblue] (\x,\y) circle (0.025);
+  \node[align=center, font=\scriptsize] at (1.8,-1.55) {正播：一滴 $\to$ 散開\\倒播：分子自己\\聚回一滴\\\textcolor{qmred}{從未見過}};
+  \end{scope}
+  % ---- 4 波子 ----
+  \begin{scope}[xshift=11.85cm]
+  \node[panel] at (1.8,0) {};
+  \node[font=\small\bfseries] at (1.8,2.25) {\ding{175} 彈跳的波子};
+  \draw[qmgray, thick] (0.2,-0.4) -- (3.4,-0.4);
+  \draw[qmblue, thick, domain=0:1, samples=30, smooth] plot ({0.4+0.9*\x}, {-0.3+1.9*(1-\x*\x)});
+  \draw[qmblue, thick, domain=-1:1, samples=30, smooth] plot ({1.75+0.45*\x}, {-0.3+1.0*(1-\x*\x)});
+  \draw[qmblue, thick, domain=-1:1, samples=30, smooth] plot ({2.5+0.3*\x}, {-0.3+0.5*(1-\x*\x)});
+  \draw[qmblue, thick, domain=-1:1, samples=30, smooth] plot ({2.95+0.15*\x}, {-0.3+0.2*(1-\x*\x)});
+  \shade[ball color=qmteal] (0.4,1.6) circle (0.1);
+  \shade[ball color=qmteal] (3.2,-0.3) circle (0.1);
+  \node[align=center, font=\scriptsize] at (1.8,-1.55) {正播：越彈越低\\倒播：越彈越高\\\textcolor{qmred}{從未見過}};
+  \end{scope}
+\end{tikzpicture}
+\caption{倒播影片測驗。四段短片的正播版本天天都見到；倒播版本\textbf{每一段都遵守能量守恆}，卻從來沒有人見過。
+本章的任務，就是找出「一看就知是假的」背後那條定律。}
+\label{fig:c10-rewind}
+\end{figure}
+
+有趣的是：如果你拍的是\textbf{一個}擺得很好的鐘擺，或者一顆在太空中繞地球轉的衛星，倒播的片段看起來\textbf{完全正常}——
+鐘擺反過來擺，衛星反過來轉，都是合理的運動。冊B 的牛頓定律具有\kw{時間反演對稱}{time-reversal symmetry}：把時間倒過來（$t \to -t$），
+速度反號，但加速度 $a = \frac{\Delta v}{\Delta t}$ 不變（分子和分母都反號），$F = ma$ 仍然成立。
+那麼，為什麼圖~\ref{fig:c10-rewind} 的四段片段卻不對稱？
+
+\subsection{能量守恆不禁止它們}
+
+先確認一件事：倒播版本真的沒有違反能量守恆。我們用一個例子計算。
+
+\begin{example}[熱奶茶的能量帳]
+一杯 \SI{0.25}{kg} 的奶茶（當作水，$c = \SI{4186}{\joule\per\kilogram\per\kelvin}$）由 \SI{80}{\degreeCelsius} 冷卻到室溫 \SI{25}{\degreeCelsius}。
+(a) 奶茶放出多少熱？(b) 這些熱到了哪裏？(c)「倒播版本」需要多少能量？能量守恆禁止它嗎？
+\begin{solution}
+(a) 用第 2 章的 $Q = mc\Delta T$：
+\[ Q = 0.25 \times 4186 \times (80 - 25)\ \si{J} = 0.25 \times 4186 \times 55\ \si{J} \approx \SI{5.76e4}{J} . \]
+\begin{symlist}
+  m & 奶茶的質量 \SI{0.25}{kg} \\[3pt]
+  c & 水的比熱容 \SI{4186}{\joule\per\kilogram\per\kelvin}（本書取值） \\[3pt]
+  \Delta T & 溫度下降了 \SI{55}{K}（溫差用 K 或 °C 都一樣，第 1 章）
+\end{symlist}
+(b) 這 \SI{5.76e4}{J} 經傳導、對流、輻射和蒸發（第 3 章）進入了茶餐廳的空氣和枱面。空氣和枱面的質量大得多，所以它們的溫度只升了極少。
+
+(c) 倒播版本：空氣和枱面\textbf{交出} \SI{5.76e4}{J}，奶茶\textbf{收回} \SI{5.76e4}{J}，重新升到 \SI{80}{\degreeCelsius}。
+能量帳一分不差：一方減少多少，另一方增加多少。所以\textbf{第一定律完全不禁止倒播版本}。
+禁止它的，是第 9 章的克勞修斯表述：熱不會自己由冷的物體流向熱的物體。
+\end{solution}
+\end{example}
+
+同樣的分析適用於其他三段片段：
+\begin{itemize}
+  \item \textbf{雞蛋：}蛋落地時的動能（約 $mgh = 0.060 \times 9.8 \times 0.80 \approx \SI{0.47}{J}$）變成了碎殼的動能、聲音，最後變成地板和蛋的內能（溫度升了極少）。
+        倒播版本要把這 \SI{0.47}{J} 內能\textbf{收集起來}，全部變回動能，把蛋拋回桌上。能量守恆不反對。
+  \item \textbf{墨水：}擴散時幾乎沒有能量變化。倒播版本連能量都不需要搬動——但它依然不會發生。
+  \item \textbf{波子：}每次撞地，一部分動能變成波子和地板的內能。倒播版本要地板把內能交回給波子，令它越彈越高。
+\end{itemize}
+
+\begin{keyidea}
+第一定律是一本\textbf{帳簿}：它只檢查收支平衡，不理會交易的方向。
+圖~\ref{fig:c10-rewind} 中所有倒播片段的帳目都是平衡的。所以，我們需要\textbf{另一條定律}——一條能分辨「正播」與「倒播」的定律。
+\end{keyidea}
+
+\subsection{可逆與不可逆}
+
+\conceptcard{可逆過程}{reversible process}
+{一個過程，如果能夠\textbf{只作無限小的改變}就令它反向進行，而且反向走完後系統\textbf{和環境}都完全回到原狀，就叫可逆過程。
+ 它必須無限緩慢（\kw{準靜態過程}{quasi-static process}，第 8 章 \S8.1），沒有摩擦，傳熱時溫差無限小。}
+{氣缸中的氣體被活塞極慢地壓縮，活塞與缸壁沒有摩擦；
+ 冰與水在剛好 \SI{0}{\degreeCelsius}（1 atm）時共存：溫度稍高一點點就融化，稍低一點點就結冰。}
+{可逆過程是理想化的「極限」，用來計算效率上限（第 9 章卡諾循環全部由可逆過程組成）和熵變（本章 \S\ref{sec:c10-calc}）。}
+{像一條\textbf{沒有摩擦的斜坡}：球可以往上滾，也可以往下滾，輕輕一推就改變方向。
+ 現實中的斜坡總有摩擦，球滾下來時總有一點能量變成熱，永遠滾不回原來的高度。}
+
+\conceptcard{不可逆過程}{irreversible process}
+{不能只靠無限小的改變令它反向走、並令系統和環境都完全復原的過程。\textbf{所有}真實的自然過程都是不可逆的，只是程度不同。}
+{熱由熱奶茶流向冷空氣（有限溫差下傳熱）；摩擦生熱；氣體衝進真空（自由膨脹）；墨水擴散；雞蛋打碎；燃燒。}
+{工程師找出引擎、冷氣機中不可逆的地方（摩擦、有限溫差傳熱、湍流），就知道能量在哪裏「浪費」了，從而改良設計。}
+{像\textbf{把一包鹽撒進一池沙}：撒下去一秒鐘，要撿回來卻幾乎不可能。
+ 「不可逆」不是說物理定律禁止撿回來，而是實際上做不到——\S\ref{sec:c10-arrow} 會把這句話說得很精確。}
+
+「可逆」這兩個字常被誤解。一個過程可以\textbf{被人為逆轉}（例如用雪櫃（冰箱）把室溫的水重新冷卻成冰），並不代表它是可逆過程：
+逆轉時要付出代價（雪櫃要用電，並把更多的熱排到廚房），\textbf{環境}沒有回到原狀。可逆的定義要求系統\textbf{和}環境\textbf{都}復原。
+
+\subsection{重溫第 9 章：第二定律的兩種表述}
+
+第 9 章 \S9.4 已經把「單向性」寫成了兩條等價的定律。這裏簡短重溫：
+
+\begin{keyidea}[第二定律（第 9 章的兩種表述）]
+\begin{itemize}
+  \item \kw{克勞修斯表述}{Clausius statement}：熱不可能\textbf{自發地}由低溫物體流向高溫物體。（要令熱由冷到熱，必須付出功，例如冷氣機。）
+  \item \kw{開爾文—普朗克表述}{Kelvin--Planck statement}：不可能製造一部循環運作的機器，只從\textbf{一個}熱庫吸熱，並把它\textbf{全部}變成功。
+        （熱機一定要把一部分熱排到較冷的熱庫。）
+\end{itemize}
+第 9 章用「組合機器」證明了兩者等價：違反其中一條，就能造出違反另一條的機器。
+\end{keyidea}
+
+這兩條表述都很有用，但它們有兩個不足：
+\begin{enumerate}
+  \item \textbf{它們是文字，不是數字。}「熱不會自己由冷流向熱」能判斷奶茶，卻很難直接判斷墨水擴散——墨水擴散根本沒有熱流！
+        我們想要一個\textbf{可以計算的量}，像能量一樣，對每個狀態有一個數值，過程前後一比較，就知道能不能發生。
+  \item \textbf{它們沒有說「為什麼」。}為什麼熱只會由熱流向冷？是自然界的一條基本規則，還是有更深的原因？
+\end{enumerate}
+本章的\S\ref{sec:c10-clausius}--\S\ref{sec:c10-increase} 解決第一個不足（找到那個「可以計算的量」：熵），
+\S\ref{sec:c10-micro}--\S\ref{sec:c10-arrow} 解決第二個不足（熵的微觀意義，以及單向性的真正原因）。
+
+\begin{history}[歷史小故事：「熱之死」的恐懼]
+1850 年代，開爾文和克勞修斯把第二定律推到極端：如果熱永遠由熱流向冷，而機械能不斷經摩擦變成熱，
+那麼宇宙最終會變成\textbf{溫度處處相同}的一團，再沒有溫差可以推動任何熱機，也再沒有任何「事情」可以發生。
+他們稱之為宇宙的\kw{熱寂}{heat death}。1865 年，克勞修斯用一句話總結熱力學：
+「宇宙的能量是常數；宇宙的熵趨向最大值。」這句話的前半句是第一定律，後半句就是本章的主角。
+\end{history}
+
+\begin{example}[彈跳波子的能量去了哪裏]
+一個 \SI{20}{g} 的波子由 \SI{0.80}{m} 高處靜止落下，彈了若干次後停在地上。
+(a) 最後有多少機械能變成了內能？(b) 若這些能量全部留在波子內（玻璃 $c = \SI{840}{\joule\per\kilogram\per\kelvin}$），波子升溫多少？
+(c) 倒播版本中，波子要冷卻多少才能「自己」跳回 \SI{0.80}{m}？
+\begin{solution}
+(a) 機械能損失 $= mgh = 0.020 \times 9.8 \times 0.80\ \si{J} \approx \SI{0.157}{J}$。
+
+(b) $\Delta T = \frac{Q}{mc} = \frac{0.157}{0.020 \times 840}\ \si{K} \approx \SI{0.0093}{K}$。（實際上大部分熱進了地板，波子升溫更少。）
+\begin{symlist}
+  m & 波子的質量 \SI{0.020}{kg}；$h = \SI{0.80}{m}$ 是落下的高度 \\[3pt]
+  c & 玻璃的比熱容 \SI{840}{\joule\per\kilogram\per\kelvin}（本書取值） \\[3pt]
+  \Delta T & 假設全部內能留在波子中時的升溫（\si{K}）
+\end{symlist}
+
+(c) 倒播版本要波子\textbf{冷卻}約 \SI{0.0093}{K}，把這 \SI{0.157}{J} 內能全部變回向上的動能。能量守恆允許；
+但這等於「從單一熱庫（波子本身）吸熱並全部變成功」——正是開爾文—普朗克表述禁止的事。
+\end{solution}
+\end{example}
+
+
+\subsection{本章要回答的問題}
+
+\begin{keyidea}[本章要回答的問題清單]
+\begin{enumerate}
+  \item[\textbf{Q1}] 有沒有一個可以\textbf{計算}的量，能告訴我們一個過程會不會自發發生？（\S\ref{sec:c10-clausius}、\S\ref{sec:c10-calc}）
+  \item[\textbf{Q2}] 沒有熱流的過程（墨水擴散、氣體衝進真空）怎樣用同一個量判斷？（\S\ref{sec:c10-calc}）
+  \item[\textbf{Q3}] 第 9 章的兩種表述和卡諾效率上限，能否從一條更簡單的定律推出？（\S\ref{sec:c10-increase}）
+  \item[\textbf{Q4}] 這個量的微觀意義是什麼？（\S\ref{sec:c10-micro}）
+  \item[\textbf{Q5}] 既然牛頓定律對時間對稱，時間的方向從哪裏來？（\S\ref{sec:c10-arrow}）
+  \item[\textbf{Q6}] 溫度的下限在哪裏？能不能到達？（\S\ref{sec:c10-third}）
+  \item[\textbf{Q7}] 能量與這個量相衝突時（例如冰要不要融化），誰說了算？資訊與熱有沒有關係？（\S\ref{sec:c10-free-info}）
+\end{enumerate}
+\end{keyidea}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「事情只會單向發生，是因為能量會『用完』」]
+\textbf{不是。}能量永遠守恆，不會用完。例題 10.1 中，奶茶放出的 \SI{5.76e4}{J} 一焦耳都沒有少，只是分散到了空氣和枱面。
+改變的不是能量的\textbf{多少}，而是能量的\textbf{分佈方式}：由集中在一杯奶茶裏，變成分散在整間茶餐廳的無數空氣分子中。
+本章的「熵」正是量度這種分佈方式的量。
+\end{think}
+
+\begin{think}[常見誤解二：「可以被逆轉的過程，就是可逆過程」]
+\textbf{不是。}把融化的冰重新放進雪櫃，確實能令水再結冰；但雪櫃要消耗電能，並把更多熱排進廚房，環境沒有復原。
+可逆過程要求系統\textbf{和}環境都能經無限小的改變完全回到原狀，這只在「無限慢、無摩擦、無有限溫差」的理想極限才成立。
+\end{think}
+
+\begin{think}[常見誤解三：「微觀定律一定也有時間方向，否則宏觀不會有」]
+\textbf{不必。}碰撞、萬有引力、電磁力的基本定律（除了粒子物理中極微弱的例外）都對時間對稱：兩個分子碰撞的影片倒播，同樣合理。
+時間的方向出現在\textbf{大量}粒子的集體行為中。這聽起來很奇怪，\S\ref{sec:c10-arrow} 會解釋：它來自機率，而不是來自某條新的力學定律。
+\end{think}
+
+\begin{physmeaning}[物理意義：第一定律是帳簿，第二定律是方向盤]
+\textbf{1. 為什麼重要。}能量守恆說「可以」，還不夠；自然界還要問「會不會」。第二定律（以及本章的熵）決定了熱機效率的上限、
+化學反應的方向、生命怎樣維持、宇宙怎樣演化。
+
+\textbf{2. 接近可逆的例子：}極慢地壓縮的氣體、在 \SI{0}{\degreeCelsius} 共存的冰水、超導環中的電流、太空中的行星軌道。
+
+\textbf{3. 明顯不可逆的例子：}爆炸、燃燒、打碎玻璃、熱水與冷水混合、自由膨脹、墨水擴散、剎車。
+
+\textbf{4. 科技應用：}發電廠工程師用「熵產生」找出能量浪費的地方；化學工程用它預測反應能否進行；
+電腦晶片設計者開始關心資訊處理的最低能耗（\S\ref{sec:c10-free-info}）。
+\end{physmeaning}
+
+\begin{simplebox}
+雞蛋會打碎、奶茶會變涼、墨水會散開，但反過來的事從來不發生——雖然反過來的事\textbf{一樣}遵守能量守恆。
+所以，除了「能量守恆」這本帳簿，大自然還有一個「方向盤」。第 9 章用文字說出了這個方向盤（熱只由熱流向冷）；
+本章要把它變成一個可以計算的數字，叫做「熵」，並找出它為什麼只會增加。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 倒播影片中的事件遵守能量守恆，卻從不發生：第一定律不能決定過程的方向。
+  \item 可逆過程是無限慢、無摩擦、無有限溫差的理想極限；所有真實過程都不可逆。
+  \item 第 9 章的兩種表述是文字；本章要找一個可以計算的量（熵）來表達單向性，並解釋它的來源。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{克勞修斯的熵：熱除以溫度}
+\label{sec:c10-clausius}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節的問題 Q1：有沒有一個\textbf{可以計算}的量，能表達「單向性」？克勞修斯在 1850--1865 年間找到了答案，
+線索就藏在第 9 章的卡諾循環中。本節一步一步重走他的路：由 $\frac{\Qh}{\Th} = \frac{\Qc}{\Tc}$ 出發，
+發現「熱除以溫度」繞一圈總和為零，由此得到一個新的狀態函數——熵。
+\end{bridge}
+
+\subsection{重溫第 9 章：卡諾循環的關鍵關係}
+
+第 9 章 \S9.5 的\kw{卡諾循環}{Carnot cycle}由四段可逆過程組成（圖~\ref{fig:c10-carnot-pv}）：
+\begin{enumerate}
+  \item a $\to$ b：在高溫 $\Th$ 下等溫膨脹，由高溫熱庫吸熱 $\Qh$；
+  \item b $\to$ c：絕熱膨脹，溫度由 $\Th$ 降到 $\Tc$；
+  \item c $\to$ d：在低溫 $\Tc$ 下等溫壓縮，向低溫熱庫放熱 $\Qc$；
+  \item d $\to$ a：絕熱壓縮，溫度由 $\Tc$ 升回 $\Th$。
+\end{enumerate}
+第 9 章用第 8 章的兩個結果——等溫過程 $Q = nRT\ln\frac{V_2}{V_1}$、絕熱過程 $TV^{\gamma - 1}$ = 常數——證明了兩段等溫過程的體積比相同
+（$\frac{V_{\mathrm b}}{V_{\mathrm a}} = \frac{V_{\mathrm c}}{V_{\mathrm d}}$），於是
+\begin{equation}
+  \frac{\Qc}{\Qh} = \frac{nR\Tc\ln\frac{V_{\mathrm c}}{V_{\mathrm d}}}{nR\Th\ln\frac{V_{\mathrm b}}{V_{\mathrm a}}} = \frac{\Tc}{\Th}
+  \qquad\Longleftrightarrow\qquad
+  \frac{\Qh}{\Th} = \frac{\Qc}{\Tc} .
+  \label{eq:c10-carnot-ratio}
+\end{equation}
+\begin{symlist}
+  \Qh & 等溫膨脹時由高溫熱庫吸收的熱（\si{J}，取正值；第 9 章） \\[3pt]
+  \Qc & 等溫壓縮時排到低溫熱庫的熱（\si{J}，取正值） \\[3pt]
+  \Th,\ \Tc & 高溫、低溫熱庫的溫度（\si{K}，必須用開爾文） \\[3pt]
+  V_{\mathrm a}, \ldots, V_{\mathrm d} & 四個角的體積（\si{\cubic\metre}）；兩個體積比相同，所以 $\ln$ 互相抵消
+\end{symlist}
+第 9 章用這條式子得到卡諾效率 $\eta_{\mathrm C} = 1 - \frac{\Tc}{\Th}$。克勞修斯看的卻是右邊那個寫法：
+\textbf{高溫段的「熱除以溫度」，剛好等於低溫段的「熱除以溫度」。}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=11cm, height=8cm, axis lines=left,
+  xlabel={體積 $V$（相對單位）}, ylabel={壓強 $p$（相對單位）},
+  xmin=0, xmax=5.6, ymin=0, ymax=560, xtick={0,1,...,5}, ytick=\empty,
+  clip=false]
+  \addplot[qmred!40, dashed, domain=2:5.4, samples=60] {500/x};
+  \addplot[qmblue!40, dashed, domain=4.3:5.4, samples=30] {300/x};
+  \addplot[qmred, very thick, domain=1:2, samples=40] {500/x};
+  \addplot[qmblue, very thick, domain=2.152:4.304, samples=40] {300/x};
+  \addplot[qmgray, very thick, domain=2:4.304, samples=40] {250*(2/x)^(5/3)};
+  \addplot[qmgray, very thick, domain=1:2.152, samples=40] {500*(1/x)^(5/3)};
+  \fill (axis cs:1,500) circle (2pt) node[left] {a};
+  \fill (axis cs:2,250) circle (2pt) node[above right] {b};
+  \fill (axis cs:4.304,69.7) circle (2pt) node[below right] {c};
+  \fill (axis cs:2.152,139.4) circle (2pt) node[below left] {d};
+  \node[qmred, anchor=west] at (axis cs:1.75,390) {\ding{172} 吸熱 $\Qh$，溫度 $\Th$};
+  \node[qmgray!80!black, anchor=west] at (axis cs:3.2,190) {\ding{173} 絕熱膨脹};
+  \node[qmblue, anchor=center] at (axis cs:3.35,32) {\ding{174} 放熱 $\Qc$，溫度 $\Tc$};
+  \node[qmgray!80!black, anchor=east] at (axis cs:1.75,170) {\ding{175} 絕熱壓縮};
+\end{axis}
+\end{tikzpicture}
+\caption{卡諾循環的 $pV$ 圖（第 9 章 \S9.5；這裏取 $\Th = 500$、$\Tc = 300$ 的相對單位，單原子氣體 $\gamma = \frac{5}{3}$）。
+\ding{172} 在 $\Th$ 等溫膨脹吸熱；\ding{173} 絕熱膨脹，降溫到 $\Tc$；\ding{174} 在 $\Tc$ 等溫壓縮放熱；\ding{175} 絕熱壓縮，升溫回 $\Th$。
+淺色虛線是兩條等溫線的延長。只有 \ding{172} 和 \ding{174} 兩段有熱進出。}
+\label{fig:c10-carnot-pv}
+\end{figure}
+
+\begin{example}[卡諾循環的 $\frac{Q}{T}$ 帳]
+一部卡諾熱機在 $\Th = \SI{500}{K}$ 和 $\Tc = \SI{300}{K}$ 之間運作，每個循環吸熱 $\Qh = \SI{1000}{J}$。
+(a) 求 $\Qc$、$W$ 和效率。(b) 分別計算 $\frac{\Qh}{\Th}$ 和 $\frac{\Qc}{\Tc}$。(c) 一個循環中，熱 $Q$ 的總和是零嗎？$\frac{Q}{T}$ 的總和呢？
+\begin{solution}
+(a) 由式~\eqref{eq:c10-carnot-ratio}：$\Qc = \Qh\frac{\Tc}{\Th} = 1000 \times \frac{300}{500}\ \si{J} = \SI{600}{J}$。
+一個循環 $\Delta U = 0$，由第一定律 $W = \Qh - \Qc = \SI{400}{J}$，效率 $\eta = \frac{400}{1000} = 40\%$（$= 1 - \frac{300}{500}$，一致）。
+
+(b) $\frac{\Qh}{\Th} = \frac{1000}{500} = \SI{2.00}{\joule\per\kelvin}$；$\frac{\Qc}{\Tc} = \frac{600}{300} = \SI{2.00}{\joule\per\kelvin}$。兩者相等。
+\begin{symlist}
+  \frac{\Qh}{\Th} & 高溫段「熱除以溫度」（\si{\joule\per\kelvin}） \\[3pt]
+  \frac{\Qc}{\Tc} & 低溫段「熱除以溫度」；兩者相等正是式~\eqref{eq:c10-carnot-ratio}
+\end{symlist}
+
+(c) 用「吸熱為正、放熱為負」（全冊的符號慣例）：熱的總和 $= (+1000) + (-600) = \SI{+400}{J} \neq 0$，剛好等於對外做的功。
+「熱除以溫度」的總和 $= \frac{+1000}{500} + \frac{-600}{300} = 2.00 - 2.00 = 0$。
+\textbf{熱繞一圈不歸零，熱除以溫度繞一圈卻歸零。}
+\end{solution}
+\end{example}
+
+\subsection{帶符號的寫法：\texorpdfstring{$\frac{Q}{T}$}{Q/T} 繞一圈總和為零}
+
+例題 10.3 的 (c) 就是克勞修斯的關鍵觀察。為了把它寫成一條通用的式子，我們放棄第 9 章「$\Qh$、$\Qc$ 都取正值」的寫法，
+改用全冊的\kw{符號慣例}{sign convention}：$Q$ 是系統\textbf{吸收}的熱，吸熱為正、放熱為負。把高溫段吸收的熱記作 $Q_1 = +\Qh$，低溫段吸收的熱記作 $Q_2 = -\Qc$，
+溫度分別是 $T_1 = \Th$、$T_2 = \Tc$。式~\eqref{eq:c10-carnot-ratio} 變成
+\begin{equation}
+  \frac{Q_1}{T_1} + \frac{Q_2}{T_2} = 0 \qquad\text{（可逆的卡諾循環）}.
+  \label{eq:c10-carnot-sum}
+\end{equation}
+\begin{symlist}
+  Q_1 & 高溫段系統吸收的熱，$= +\Qh$（正） \\[3pt]
+  Q_2 & 低溫段系統吸收的熱，$= -\Qc$（負，因為實際上是放熱） \\[3pt]
+  T_1,\ T_2 & 吸收 $Q_1$、$Q_2$ 時系統的溫度（\si{K}）；可逆過程中它等於熱庫的溫度
+\end{symlist}
+逐步檢查它和式~\eqref{eq:c10-carnot-ratio} 是同一件事：代入 $Q_1 = \Qh$、$Q_2 = -\Qc$，得 $\frac{\Qh}{\Th} - \frac{\Qc}{\Tc} = 0$，即 $\frac{\Qh}{\Th} = \frac{\Qc}{\Tc}$。$\checkmark$
+
+絕熱的兩段沒有熱進出（$Q = 0$），對總和沒有貢獻。所以式~\eqref{eq:c10-carnot-sum} 的意思是：
+\begin{center}
+\textbf{沿可逆的卡諾循環走一圈，把每一段的「吸收的熱 $\div$ 當時的溫度」加起來，總和是零。}
+\end{center}
+
+\subsection{任何可逆循環：切成許多細小的卡諾循環}
+
+卡諾循環只是一種很特別的循環。對\textbf{任何形狀}的可逆循環，$\frac{Q}{T}$ 的總和還是零嗎？克勞修斯用了一個漂亮的「切片」論證。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=1.0]
+  % 左：任意循環
+  \begin{scope}
+    \draw[->] (0,0) -- (6.0,0) node[below] {$V$};
+    \draw[->] (0,0) -- (0,4.6) node[left] {$p$};
+    \draw[qmblue, very thick] (3.0,2.3) ellipse (2.1 and 1.35);
+    \draw[->, qmblue, very thick] (3.05,3.65) -- (3.2,3.64);
+    \node[qmblue] at (3.0,0.55) {任意形狀的可逆循環};
+  \end{scope}
+  % 右：切成細條
+  \begin{scope}[xshift=7.6cm]
+    \draw[->] (0,0) -- (6.0,0) node[below] {$V$};
+    \draw[->] (0,0) -- (0,4.6) node[left] {$p$};
+    \draw[qmblue!35, thick] (3.0,2.3) ellipse (2.1 and 1.35);
+    \begin{scope}
+      \clip (3.0,2.3) ellipse (2.1 and 1.35);
+      \foreach \x in {0.6,1.1,1.6,2.1,2.6,3.1,3.6,4.1,4.6,5.1} {
+        \draw[qmgray, thin] (\x+0.55,4.0) -- (\x-0.55,0.6);
+      }
+    \end{scope}
+    % 一條被強調的細條
+    \fill[qmorange!30] (3.037,3.65) -- (3.523,3.607) -- (2.669,0.967) -- (2.196,1.053) -- cycle;
+    \draw[qmred, very thick] (3.037,3.65) -- (3.523,3.607);
+    \draw[qmblue, very thick] (2.196,1.053) -- (2.669,0.967);
+    \draw[qmgray!70!black, thick] (3.523,3.607) -- (2.669,0.967);
+    \draw[qmgray!70!black, thick] (3.037,3.65) -- (2.196,1.053);
+    \node[qmred, font=\scriptsize, anchor=south] at (3.3,3.75) {吸 $\delta Q_1$，溫度 $T_1$};
+    \node[qmblue, font=\scriptsize, anchor=north] at (2.45,0.85) {放熱，溫度 $T_2$};
+    \node[font=\scriptsize, align=left, anchor=west] at (4.6,4.1) {灰線：絕熱線\\（很陡）};
+    \node[qmorange!80!black, font=\scriptsize, align=center] at (3.0,-0.55) {橙色細條 $=$ 一個細小的卡諾循環};
+  \end{scope}
+\end{tikzpicture}
+\caption{克勞修斯的切片論證。左：任意形狀的可逆循環。右：用很多條絕熱線（灰色）把它切成細條；
+每一細條的頂和底用一小段等溫線封口，就成了一個細小的卡諾循環（橙色）。
+相鄰兩條細條\textbf{共用}的那段絕熱線，一次向上走、一次向下走，效果互相抵消，所以所有細條合起來就等於原來的循環。}
+\label{fig:c10-slice}
+\end{figure}
+
+論證分四步（圖~\ref{fig:c10-slice}）：
+\begin{enumerate}
+  \item \textbf{切片。}用許多條很密的絕熱線，把循環所圍的區域切成許多細條。
+  \item \textbf{封口。}每一細條的頂端和底端，原來是循環邊界上的一小段曲線；把它換成一小段\textbf{等溫線}。
+        細條越窄，這小段等溫線與原來的邊界越接近（就像把一條曲線換成很多級很細的樓梯）。
+        於是每一細條都是一個細小的卡諾循環：頂端在溫度 $T_1$ 吸熱 $\delta Q_1$，底端在溫度 $T_2$ 吸熱 $\delta Q_2$（負值）。
+  \item \textbf{每個小卡諾循環都滿足式~\eqref{eq:c10-carnot-sum}：}$\frac{\delta Q_1}{T_1} + \frac{\delta Q_2}{T_2} = 0$。
+  \item \textbf{全部相加。}相鄰兩條細條共用的那段絕熱線，在一條細條中向上走、在另一條中向下走，兩者抵消（而且絕熱線本來就沒有熱）。
+        所以把所有細小卡諾循環加起來，剩下的只有外圍邊界——正是原來的循環。每條細條的 $\frac{\delta Q}{T}$ 和都是零，總和也是零。
+\end{enumerate}
+「$\delta Q$」是第 8 章 \S8.2 引入的記號：一小步中吸收的少量熱（用 $\delta$ 而不用 $\dd$，是因為熱不是狀態函數）。
+於是得到\kw{克勞修斯等式}{Clausius equality}：
+\begin{equation}
+  \oint \frac{\delta Q_{\mathrm{rev}}}{T} = 0 \qquad\text{（任何可逆循環）}.
+  \label{eq:c10-clausius-eq}
+\end{equation}
+\begin{symlist}
+  \oint & 「沿一個封閉循環走一圈，把每一小步的量加起來」；圓圈表示起點和終點相同 \\[3pt]
+  \delta Q_{\mathrm{rev}} & 沿\textbf{可逆}路徑每一小步中系統吸收的熱（\si{J}）；下標 rev 是 reversible（可逆）的縮寫 \\[3pt]
+  T & 吸收這一小份熱時系統的溫度（\si{K}）
+\end{symlist}
+
+\begin{mathnote}[數學小提醒：$\int$ 和 $\oint$ 只是「很多小步相加」]
+第 8 章 \S8.2 已經見過：壓強變化時，氣體做的功是把過程切成許多小步，每步 $p\,\Delta V$，全部加起來：
+$W = \sum p\,\Delta V$。步數越多、每步越小，結果越準；「無限多、無限小的步」的極限寫成 $W = \int p\,\dd V$，讀作「$p\,\dd V$ 的\kw{積分}{integral}」，
+它等於 $pV$ 圖中曲線下的面積（冊A 第 7 章）。
+
+本章的 $\int\frac{\delta Q}{T}$ 是完全相同的意思：
+\begin{center}
+\textbf{把過程切成很多小步 $\to$ 每一步算「這步吸的熱 $\div$ 這步的溫度」$\to$ 全部加起來。}
+\end{center}
+$\oint$ 多了一個圓圈，只是提醒你：這條路徑是一個封閉的循環，終點就是起點。
+在本章中，我們\textbf{永遠}用「切小步、再相加」的方法計算，不需要任何積分技巧；你可以把每一個 $\int$ 都讀成「很多小步的 $\sum$」。
+\end{mathnote}
+
+\subsection{判斷方法：繞圈測試——狀態函數還是路徑量？}
+
+克勞修斯等式本身還不是熵。下一步，是用它證明「$\frac{\delta Q_{\mathrm{rev}}}{T}$ 的總和只由起點和終點決定」。
+這要用到一個在第 8 章 \S8.3 已經見過的判斷方法（第 8 章叫它「回到起點測試」）。
+
+\begin{keyidea}[判斷方法：繞圈測試]
+想知道某個量 $X$ 是不是\textbf{狀態函數}（只由狀態決定，與怎樣到達無關），做以下測試：
+\begin{enumerate}
+  \item 讓系統沿\textbf{任意}一條封閉路徑走一圈，回到起點；
+  \item 把沿途 $X$ 的所有小變化加起來；
+  \item 若對\textbf{每一條}封閉路徑，總和都是零 $\Rightarrow$ $X$ 是狀態函數；只要有一條路徑的總和不是零 $\Rightarrow$ $X$ 是路徑量。
+\end{enumerate}
+\end{keyidea}
+
+為什麼「繞圈為零」就等於「與路徑無關」？看圖~\ref{fig:c10-two-paths}：由狀態 A 到狀態 B 有兩條可逆路徑 I 和 II。
+沿 I 由 A 走到 B，再沿 II \textbf{倒過來}由 B 走回 A，就是一個封閉循環。可逆路徑倒過來走時，每一步的熱反號（吸熱變放熱），溫度不變，
+所以 $\frac{\delta Q}{T}$ 每一項都反號。由克勞修斯等式：
+\[ \sum_{\text{I：A}\to\text{B}}\frac{\delta Q}{T} + \sum_{\text{II：B}\to\text{A}}\frac{\delta Q}{T} = 0
+   \quad\Longrightarrow\quad
+   \sum_{\text{I：A}\to\text{B}}\frac{\delta Q}{T} = -\sum_{\text{II：B}\to\text{A}}\frac{\delta Q}{T} = \sum_{\text{II：A}\to\text{B}}\frac{\delta Q}{T} . \]
+\begin{symlist}
+  \sum_{\text{I：A}\to\text{B}} & 沿路徑 I 由 A 走到 B，把每一小步的 $\frac{\delta Q}{T}$ 加起來 \\[3pt]
+  \sum_{\text{II：B}\to\text{A}} & 沿路徑 II \textbf{倒過來}由 B 走回 A；每一項與正向走時反號
+\end{symlist}
+兩條路徑給出\textbf{相同}的答案。I 和 II 是任意選的，所以\textbf{所有}可逆路徑都給出相同的答案。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[->] (0,0) -- (7,0) node[below] {$V$};
+  \draw[->] (0,0) -- (0,4.5) node[left] {$p$};
+  \fill (1.2,3.5) circle (2.2pt) node[above left] {A};
+  \fill (5.8,1.0) circle (2.2pt) node[below right] {B};
+  \draw[qmred, very thick, ->] (1.2,3.5) .. controls (3.5,4.4) and (5.6,3.0) .. (5.8,1.0);
+  \draw[qmblue, very thick, ->] (1.2,3.5) .. controls (1.5,1.0) and (3.5,0.6) .. (5.8,1.0);
+  \node[qmred] at (4.7,3.7) {路徑 I};
+  \node[qmblue] at (2.1,1.0) {路徑 II};
+  \node[align=left, font=\small, anchor=west] at (7.4,3.2) {沿 I 去、沿 II 回 $=$ 一個循環\\[3pt]
+     循環中 $\sum\frac{\delta Q}{T} = 0$\\[3pt]
+     $\Rightarrow$ $\sum_{\text{I}}\frac{\delta Q}{T} = \sum_{\text{II}}\frac{\delta Q}{T}$\\[3pt]
+     $\Rightarrow$ 只由 A、B 決定};
+  \node[align=left, font=\small, anchor=west, qmgray!80!black] at (7.4,0.9) {對比：$\sum\delta Q$ 沿 I 和 II 不同\\（兩者之差 $=$ 循環圍住的面積）};
+\end{tikzpicture}
+\caption{由 A 到 B 的兩條可逆路徑。沿 I 去、沿 II 倒回來，組成一個循環。克勞修斯等式令兩條路徑的 $\sum\frac{\delta Q}{T}$ 相等。
+相反，熱 $\sum\delta Q$ 沿兩條路徑一般不同（第 8 章 \S8.3）。}
+\label{fig:c10-two-paths}
+\end{figure}
+
+下表把全冊見過的量都做一次繞圈測試：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+量 & 繞一圈的總和 & 結論 \\
+\midrule
+$p$、$V$、$T$ & 零（回到原來的狀態） & 狀態函數 \\
+內能 $U$ & 零（第 8 章：循環 $\Delta U = 0$） & 狀態函數 \\
+功 $W$ & 循環圍住的面積，一般不是零 & 路徑量（寫 $\delta W$） \\
+熱 $Q$ & 等於 $W$，一般不是零 & 路徑量（寫 $\delta Q$） \\
+$\frac{\delta Q_{\mathrm{rev}}}{T}$ & \textbf{零}（克勞修斯等式） & \textbf{狀態函數：熵} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+這是一件令人驚訝的事：熱 $Q$ 本身是路徑量，但把每一小份熱\textbf{除以當時的溫度}之後，總和竟然變成了狀態函數。（熱和功這類與路徑有關的量，第 8 章 \S8.3 叫做\kw{路徑量}{path-dependent quantity}。）
+溫度 $T$ 就像一個神奇的「換算率」，把路徑量換算成狀態量。
+
+\subsection{熵的定義}
+
+既然 $\sum\frac{\delta Q_{\mathrm{rev}}}{T}$ 只由起點和終點決定，我們可以為每一個狀態定一個數值 $S$，令兩個狀態的差等於這個總和。
+
+\begin{definition}[熵（克勞修斯，1865）]
+系統由狀態 A 變到狀態 B 時，\kw{熵變}{entropy change}定義為沿\textbf{任何一條連接 A 和 B 的可逆路徑}，
+把每一小步吸收的熱除以當時的溫度，再全部加起來：
+\begin{equation}
+  \Delta S = S_{\mathrm B} - S_{\mathrm A} = \sum_{\text{可逆路徑}}\frac{\delta Q_{\mathrm{rev}}}{T} = \int_{\mathrm A}^{\mathrm B}\frac{\delta Q_{\mathrm{rev}}}{T} .
+  \label{eq:c10-S-def}
+\end{equation}
+熵的單位是 \si{\joule\per\kelvin}。
+\end{definition}
+\begin{symlist}
+  S & 熵（\si{\joule\per\kelvin}）：狀態函數，只由系統的狀態（例如 $p$、$V$、$T$）決定 \\[3pt]
+  S_{\mathrm A},\ S_{\mathrm B} & 起點、終點的熵；定義只給出\textbf{差}，零點由第三定律（\S\ref{sec:c10-third}）決定 \\[3pt]
+  \delta Q_{\mathrm{rev}} & 沿可逆路徑每一小步吸收的熱（吸熱為正） \\[3pt]
+  T & 那一小步中系統的溫度（\si{K}） \\[3pt]
+  \int_{\mathrm A}^{\mathrm B} & 「由 A 到 B，很多小步相加」；與 $\sum$ 同義
+\end{symlist}
+
+三個重點，每一個都會在下一節反覆用到：
+\begin{enumerate}
+  \item \textbf{一定要沿可逆路徑計算。}如果真實過程是不可逆的（例如自由膨脹），不能直接用真實過程的 $Q$；
+        要另找一條連接同樣起點和終點的\textbf{可逆}路徑來計算（\S\ref{sec:c10-calc} 的「可逆替代路徑法」）。
+  \item \textbf{熵是狀態函數，所以 $\Delta S$ 與真實過程無關。}只要起點和終點相同，可逆也好、不可逆也好，系統的 $\Delta S$ 都一樣。
+  \item \textbf{小變化寫作 $\dd S$，不是 $\delta S$。}熵是狀態函數，它的小變化用直立的 $\dd$：$\dd S = \frac{\delta Q_{\mathrm{rev}}}{T}$。
+        左邊是 $\dd$、右邊是 $\delta$，這條式子本身就在說：「除以 $T$」把一個路徑量變成了一個狀態量的變化。
+\end{enumerate}
+
+最簡單的情況是\textbf{溫度不變}：整個過程中 $T$ 都一樣，每一步都除以同一個 $T$，可以把 $T$ 提到外面：
+\begin{equation}
+  \Delta S = \frac{1}{T}\sum\delta Q_{\mathrm{rev}} = \frac{Q_{\mathrm{rev}}}{T} \qquad\text{（等溫）}.
+  \label{eq:c10-S-iso}
+\end{equation}
+\begin{symlist}
+  Q_{\mathrm{rev}} & 等溫可逆過程中吸收的總熱量（\si{J}） \\[3pt]
+  T & 固定的溫度（\si{K}）
+\end{symlist}
+
+\subsection{熱庫的熵變}
+
+第 9 章的\kw{熱庫}{heat reservoir}是一個大得不得了的物體（例如大海、大氣），吸熱或放熱後溫度幾乎不變。
+計算熱庫的熵變非常方便：熱庫溫度固定為 $T_{\mathrm R}$，而且熱庫內部的變化極小、極慢，可以當作可逆。所以
+\begin{equation}
+  \Delta S_{\text{熱庫}} = \frac{Q_{\text{熱庫}}}{T_{\mathrm R}} .
+  \label{eq:c10-S-reservoir}
+\end{equation}
+\begin{symlist}
+  Q_{\text{熱庫}} & \textbf{熱庫}吸收的熱（\si{J}）；熱庫放熱時為負 \\[3pt]
+  T_{\mathrm R} & 熱庫的（固定）溫度（\si{K}）
+\end{symlist}
+注意：這條式子對熱庫\textbf{永遠}成立，即使熱庫的另一邊是一個不可逆的過程（例如熱奶茶在冷卻）。
+不可逆的是奶茶和空氣之間有限溫差的傳熱，而不是空氣內部的變化。這一點在 \S\ref{sec:c10-increase} 計算總熵時非常重要。
+
+\begin{example}[熱庫的熵變]
+(a) 香港夏天，維多利亞港的海水（當作 \SI{300}{K} 的熱庫）由一部冷氣機的散熱系統吸收了 \SI{3.6e6}{J}（約 1 度電的能量）。求海水的熵變。
+(b) 同樣的熱，如果由 \SI{250}{K} 的冬季北極海吸收，熵變是多少？(c) 比較兩者，說明「同樣的熱，在低溫時熵變較大」。
+\begin{solution}
+(a) 由式~\eqref{eq:c10-S-reservoir}：$\Delta S = \frac{\num{3.6e6}}{300}\ \si{\joule\per\kelvin} = \SI{1.2e4}{\joule\per\kelvin}$。
+\begin{symlist}
+  Q_{\text{熱庫}} & 海水吸收的熱 \SI{3.6e6}{J}（$= \SI{1}{\kilo\watt}\times\SI{1}{h}$，即 1 度電） \\[3pt]
+  T_{\mathrm R} & 熱庫溫度：(a) \SI{300}{K}，(b) \SI{250}{K}
+\end{symlist}
+
+(b) $\Delta S = \frac{\num{3.6e6}}{250}\ \si{\joule\per\kelvin} = \SI{1.44e4}{\joule\per\kelvin}$。
+
+(c) 同樣 \SI{3.6e6}{J}，溫度低 17\%，熵變就大 20\%（$\frac{300}{250} = 1.2$）。熵變與溫度成\textbf{反比}：
+把熱交給一個冷的物體，比交給一個熱的物體「影響更大」。\S\ref{sec:c10-increase} 會看到，這正是熱只由熱流向冷的原因。
+\end{solution}
+\end{example}
+
+\begin{example}[卡諾循環的四段熵變]
+例題 10.3 的卡諾熱機（$\Th = \SI{500}{K}$，$\Tc = \SI{300}{K}$，$\Qh = \SI{1000}{J}$）中，工作氣體在四段的熵變各是多少？
+兩個熱庫的熵變呢？把整個世界（氣體＋兩個熱庫）的熵變加起來。
+\begin{solution}
+\textbf{工作氣體：}
+\begin{itemize}
+  \item a $\to$ b（等溫吸熱）：$\Delta S = \frac{+1000}{500} = \SI{+2.00}{\joule\per\kelvin}$；
+  \item b $\to$ c（可逆絕熱）：$\Delta S = 0$；
+  \item c $\to$ d（等溫放熱）：$\Delta S = \frac{-600}{300} = \SI{-2.00}{\joule\per\kelvin}$；
+  \item d $\to$ a（可逆絕熱）：$\Delta S = 0$。
+\end{itemize}
+一圈合計 $0$，符合「熵是狀態函數」。
+
+\textbf{熱庫：}高溫熱庫放出 \SI{1000}{J}，$\Delta S = \frac{-1000}{500} = \SI{-2.00}{\joule\per\kelvin}$；
+低溫熱庫吸收 \SI{600}{J}，$\Delta S = \frac{+600}{300} = \SI{+2.00}{\joule\per\kelvin}$。
+
+\textbf{整個世界：}$0 + (-2.00) + (+2.00) = 0$。可逆循環中，世界的總熵\textbf{不變}。
+\S\ref{sec:c10-increase} 會看到：任何\textbf{不可逆}的熱機，世界的總熵都會增加。
+\end{solution}
+\end{example}
+
+\subsection{\texorpdfstring{$T$--$S$}{T-S} 圖：熱是曲線下的面積}
+
+第 8 章的 $pV$ 圖有一個好性質：曲線下的面積是功。熵給了我們另一種圖：縱軸是溫度 $T$，橫軸是熵 $S$，叫做 \kw{$T$--$S$ 圖}{temperature--entropy diagram}。
+由 $\dd S = \frac{\delta Q_{\mathrm{rev}}}{T}$，每一小步吸收的熱是 $\delta Q_{\mathrm{rev}} = T\,\dd S$——一條高 $T$、寬 $\dd S$ 的細長方形的面積。
+所以在 $T$--$S$ 圖上，\textbf{可逆過程曲線下的面積等於吸收的熱}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[->] (0,0) -- (7.2,0) node[below] {熵 $S$};
+  \draw[->] (0,0) -- (0,4.8) node[left] {溫度 $T$};
+  \fill[qmorange!25] (1.5,1.5) rectangle (5.5,3.8);
+  \fill[qmblue!12] (1.5,0) rectangle (5.5,1.5);
+  \draw[qmred, very thick, ->] (1.5,3.8) -- (5.5,3.8);
+  \draw[qmgray!80!black, very thick, ->] (5.5,3.8) -- (5.5,1.5);
+  \draw[qmblue, very thick, ->] (5.5,1.5) -- (1.5,1.5);
+  \draw[qmgray!80!black, very thick, ->] (1.5,1.5) -- (1.5,3.8);
+  \node[above left] at (1.5,3.8) {a};
+  \node[above right] at (5.5,3.8) {b};
+  \node[below right] at (5.5,1.5) {c};
+  \node[below left] at (1.5,1.5) {d};
+  \draw[dashed] (0,3.8) node[left] {$\Th$} -- (1.5,3.8);
+  \draw[dashed] (0,1.5) node[left] {$\Tc$} -- (1.5,1.5);
+  \node[align=center] at (3.5,2.65) {淨功 $W$\\$= (\Th - \Tc)\,\Delta S$};
+  \node[align=center, qmblue] at (3.5,0.75) {排出的熱 $\Qc = \Tc\,\Delta S$};
+  \node[qmred, anchor=south] at (3.5,4.02) {\ding{172} 等溫吸熱 $\Qh = \Th\,\Delta S$};
+  \node[qmgray!80!black, anchor=west, align=left, font=\scriptsize] at (5.6,2.65) {\ding{173} 絕熱：\\$Q = 0$，$S$ 不變};
+  \node[qmgray!80!black, anchor=east, align=right, font=\scriptsize] at (1.4,2.65) {\ding{175} 絕熱：\\$S$ 不變};
+  \draw[<->] (1.5,-0.35) -- node[below] {$\Delta S = \frac{\Qh}{\Th}$} (5.5,-0.35);
+\end{tikzpicture}
+\caption{卡諾循環的 $T$--$S$ 圖是一個長方形。\ding{172} 等溫吸熱：水平向右，面積（橙＋藍）$= \Qh$；
+\ding{173}\ding{175} 可逆絕熱：沒有熱，熵不變，是豎直線；\ding{174} 等溫放熱：水平向左，下面的藍色面積 $= \Qc$。
+圍住的橙色面積就是淨功 $W = \Qh - \Qc$。}
+\label{fig:c10-TS-carnot}
+\end{figure}
+
+在 $T$--$S$ 圖上，卡諾循環變成一個簡單得驚人的長方形（圖~\ref{fig:c10-TS-carnot}）：
+\begin{itemize}
+  \item \ding{172} 等溫吸熱：$T = \Th$ 不變，熵增加 $\Delta S = \frac{\Qh}{\Th}$，所以是向右的水平線；
+  \item \ding{173} 可逆絕熱膨脹：$\delta Q = 0$，所以 $\dd S = 0$，熵不變，是豎直向下的線。可逆絕熱過程又叫\kw{等熵過程}{isentropic process}；
+  \item \ding{174} 等溫放熱：$T = \Tc$，熵減少同樣的 $\Delta S$（因為熵是狀態函數，繞一圈必須回到原值）；
+  \item \ding{175} 可逆絕熱壓縮：豎直向上，回到起點。
+\end{itemize}
+由長方形的面積立即讀出：$\Qh = \Th\,\Delta S$，$\Qc = \Tc\,\Delta S$，所以 $\frac{\Qc}{\Qh} = \frac{\Tc}{\Th}$，效率 $1 - \frac{\Tc}{\Th}$。
+第 9 章要花一整頁推導的卡諾效率，在 $T$--$S$ 圖上\textbf{一眼}就看出來。工程師設計蒸汽發電廠時，最常用的正是 $T$--$S$ 圖。
+
+
+\begin{history}[歷史小故事：克勞修斯怎樣為熵命名]
+德國物理學家克勞修斯（Rudolf Clausius，1822--1888）在 1854 年已經研究 $\frac{Q}{T}$ 這個量，稱之為「轉變的等價值」。
+1865 年，他決定給它一個正式的名字。他取希臘文 \textit{tropē}（轉變）造了 \textit{Entropie} 一字，並刻意令它「在發音上盡量接近能量（\textit{Energie}）」，
+因為「這兩個量在物理上關係密切」。中文的「熵」字由物理學家胡剛復在 1923 年所造：$\frac{Q}{T}$ 是「熱」除以「溫度」的\textbf{商}，
+所以取「商」加上「火」字旁。
+\end{history}
+
+\conceptcard{熵（克勞修斯的定義）}{entropy}
+{一個狀態函數 $S$，由可逆過程中「每一小步吸收的熱除以當時溫度」的總和定義：$\Delta S = \sum\frac{\delta Q_{\mathrm{rev}}}{T}$。單位 \si{\joule\per\kelvin}。}
+{\SI{300}{K} 的大海吸收 \SI{3.6e6}{J}，熵增加 \SI{1.2e4}{\joule\per\kelvin}；
+ 卡諾熱機的工作氣體在 \SI{500}{K} 吸熱 \SI{1000}{J}，熵增加 \SI{2.00}{\joule\per\kelvin}。}
+{判斷過程能否自發發生（\S\ref{sec:c10-increase}）；計算熱機、冷氣機的效率上限；
+ 發電廠用 $T$--$S$ 圖設計蒸汽循環；化學家用熵預測反應方向。}
+{\textbf{匯率換算}：同樣是 100 元，在物價低的地方能買的東西多，在物價高的地方能買的少。
+ 同樣的熱 $Q$，交給冷的物體（$T$ 小）「值」較多的熵，交給熱的物體「值」較少。溫度就是那個匯率。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「熵變就是真實過程的 $\frac{Q}{T}$」]
+\textbf{只有可逆過程才是。}定義中的 $Q$ 必須是沿\textbf{可逆}路徑的熱。一個反例：氣體衝進真空（自由膨脹）時 $Q = 0$，
+但下一節會算出它的熵增加了 $nR\ln 2$。真實過程不可逆時，要另找一條可逆路徑來計算。
+\end{think}
+
+\begin{think}[常見誤解二：「熵變與過程怎樣進行有關」]
+\textbf{系統的熵變無關。}熵是狀態函數，只要起點和終點相同，系統的 $\Delta S$ 就相同，不論真實過程快或慢、可逆或不可逆。
+有關的是\textbf{環境}的熵變：不可逆過程令環境的熵變不同，於是總熵也不同（\S\ref{sec:c10-increase}）。
+\end{think}
+
+\begin{think}[常見誤解三：「熵和熱容的單位都是 \si{\joule\per\kelvin}，所以是同一種東西」]
+\textbf{不是。}熱容 $C = \frac{Q}{\Delta T}$ 是「升高 \SI{1}{K} 要多少熱」，描述物體的\textbf{性質}；
+熵 $S$ 是\textbf{狀態函數}，描述物體現在的\textbf{狀態}。單位相同只是巧合（兩者都是能量除以溫度），
+就像力矩和能量的單位都是 \si{\newton\metre}，卻是完全不同的量（冊B）。
+\end{think}
+
+\begin{physmeaning}[物理意義：溫度是熱與熵之間的匯率]
+\textbf{1. 為什麼重要。}熵是第一個由「熱」構造出來的\textbf{狀態函數}。熱本身與路徑有關，無法為每個狀態定一個值；
+除以溫度之後，它變成了像內能一樣可以列表、可以查、可以比較的量。
+
+\textbf{2. 接近它的例子：}極慢的等溫膨脹（熵增加 $\frac{Q}{T}$）；極慢的絕熱壓縮（熵不變）；卡諾循環（一圈熵變為零）。
+
+\textbf{3. 違反它的例子：}快速的、有摩擦或有限溫差的過程——這時真實的 $\frac{Q}{T}$ 不等於熵變，必須另找可逆路徑。
+
+\textbf{4. 科技應用：}蒸汽表（steam table）列出水在各種溫度和壓強下的熵，發電廠和冷氣機工程師天天查用；
+$T$--$S$ 圖是熱機設計的標準工具。
+\end{physmeaning}
+
+\begin{simplebox}
+克勞修斯發現：在卡諾循環中，「吸的熱除以溫度」和「放的熱除以溫度」剛好相等。
+把任何可逆循環切成很多小卡諾循環，就知道「熱除以溫度」繞一圈總和都是零。
+繞一圈是零，就表示它只由起點和終點決定——於是可以為每個狀態定一個數值，這就是熵。
+計算熵變的秘訣是：沿一條\textbf{可逆}的路走，每一步把吸的熱除以當時的溫度，全部加起來。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 卡諾循環：$\frac{\Qh}{\Th} = \frac{\Qc}{\Tc}$，帶符號寫成 $\frac{Q_1}{T_1} + \frac{Q_2}{T_2} = 0$。
+  \item 切片論證 $\Rightarrow$ 克勞修斯等式 $\oint\frac{\delta Q_{\mathrm{rev}}}{T} = 0$ $\Rightarrow$ 繞圈測試通過 $\Rightarrow$ 狀態函數。
+  \item 熵的定義：$\Delta S = \int\frac{\delta Q_{\mathrm{rev}}}{T}$；等溫時 $\Delta S = \frac{Q}{T}$；熱庫 $\Delta S = \frac{Q_{\text{熱庫}}}{T_{\mathrm R}}$。
+  \item $T$--$S$ 圖：曲線下面積 $=$ 熱；卡諾循環是長方形。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{計算熵變}
+\label{sec:c10-calc}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節得到了熵的定義 $\Delta S = \sum\frac{\delta Q_{\mathrm{rev}}}{T}$，但只算過最簡單的情況：溫度不變。
+真實的過程中，溫度通常會變（煲水），有時甚至沒有熱進出（氣體衝進真空）。本節先給出一個通用的判斷方法——\textbf{可逆替代路徑法}，
+然後用「切成很多小步」的辦法，從零推出加熱、相變和理想氣體的熵變公式。途中我們會認識一個新朋友：自然對數 $\ln$。
+\end{bridge}
+
+\subsection{判斷方法：可逆替代路徑法}
+
+熵是狀態函數，這個性質給了我們一個極其方便的計算策略：\textbf{真實過程怎樣走都沒關係，只要起點和終點相同，就可以找一條最容易計算的可逆路徑來代替。}
+
+\begin{keyidea}[判斷方法：可逆替代路徑法]
+\begin{enumerate}
+  \item \textbf{寫下起點和終點。}列出系統開始和最後的狀態（溫度、體積、相……）。真實過程的細節可以忽略。
+  \item \textbf{設計一條可逆路徑。}找一條連接同樣起點和終點的可逆路徑，最好由幾段「標準過程」組成：
+        等溫（$T$ 不變）、等容加熱（$V$ 不變）、定壓加熱、在相變溫度下的相變、可逆絕熱（$\Delta S = 0$）。
+  \item \textbf{逐段計算 $\sum\frac{\delta Q_{\mathrm{rev}}}{T}$。}每種標準過程都有現成的公式（本節推導，見本節末的總表）。
+  \item \textbf{相加。}各段熵變之和就是系統的 $\Delta S$。它與真實過程是否可逆\textbf{無關}。
+\end{enumerate}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[->] (0,0) -- (7.2,0) node[below] {$V$};
+  \draw[->] (0,0) -- (0,4.4) node[left] {$p$};
+  \fill (1.2,3.6) circle (2.2pt) node[above right] {起點 A};
+  \fill (6.0,0.9) circle (2.2pt) node[below right] {終點 B};
+  \draw[qmred, very thick, decorate, decoration={snake, amplitude=2.2pt, segment length=9pt}] (1.25,3.55) .. controls (3.2,3.5) and (4.8,1.6) .. (5.95,0.95);
+  \node[qmred, align=left, anchor=west] at (4.3,3.7) {真實過程（不可逆）：\\中間狀態未必有\\確定的 $p$、$T$};
+  \draw[qmblue, very thick, ->] (1.2,3.6) -- (1.2,0.9) node[midway, left, align=right] {\ding{172}\\等容};
+  \draw[qmblue, very thick, ->] (1.2,0.9) -- (6.0,0.9) node[midway, below] {\ding{173} 等壓};
+  \node[qmblue, align=left, anchor=west] at (8.1,1.9) {替代路徑（可逆）：\\[2pt]
+    每一段都是標準過程，\\有現成公式\\[4pt]
+    $\Delta S_{\text{系統}} = \Delta S_{\text{\ding{172}}} + \Delta S_{\text{\ding{173}}}$\\[2pt]
+    與紅色真實過程的 $\Delta S$ \textbf{相同}};
+\end{tikzpicture}
+\caption{可逆替代路徑法。紅色波浪線是真實過程：可能很快、有湍流，中間狀態甚至沒有確定的溫度，無法直接計算 $\sum\frac{\delta Q}{T}$。
+藍色是一條連接同樣起點和終點的可逆路徑（這裏選了等容再等壓；也可以選其他路徑）。熵是狀態函數，兩者的 $\Delta S$ 相同。}
+\label{fig:c10-substitute}
+\end{figure}
+
+這個方法的重點在於第 1 步的「忽略細節」：
+真實過程可能是爆炸、攪拌、衝進真空，中間的狀態亂七八糟，但我們\textbf{只需要知道頭和尾}。
+下面逐一推導各種標準過程的熵變公式。
+
+\subsection{相變：溫度不變的吸熱}
+
+冰在 \SI{0}{\degreeCelsius}（1 atm）融化時，吸收熱但溫度不變（第 2 章 \S2.6）。如果吸熱極慢，冰和水一直處於平衡，這就是可逆的等溫過程，
+可以直接用式~\eqref{eq:c10-S-iso}：
+\begin{equation}
+  \Delta S = \frac{mL}{T} ,\qquad\text{例如熔化 } \Delta S = \frac{mL_{\mathrm f}}{T_{\mathrm m}},\quad\text{汽化 } \Delta S = \frac{mL_{\mathrm v}}{T_{\mathrm b}} .
+  \label{eq:c10-S-phase}
+\end{equation}
+\begin{symlist}
+  m & 發生相變的質量（\si{kg}） \\[3pt]
+  L_{\mathrm f},\ L_{\mathrm v} & 熔化潛熱、汽化潛熱（\si{\joule\per\kilogram}，第 2 章）；$L$ 泛指某種潛熱 \\[3pt]
+  T_{\mathrm m},\ T_{\mathrm b} & 熔點、沸點（\si{K}） \\[3pt]
+  \Delta S & 系統的熵變；融化、汽化時為正，凝固、凝結時為負
+\end{symlist}
+
+\begin{example}[融冰與煲水的熵變]
+求以下過程的熵變：(a) \SI{1.0}{kg} 冰在 \SI{0}{\degreeCelsius} 融化；(b) \SI{1.0}{kg} 水在 \SI{100}{\degreeCelsius} 完全汽化。
+(c) 換算成每莫耳（水的莫耳質量 \SI{0.018}{\kilogram\per\mole}），並解釋為什麼 (b) 比 (a) 大得多。
+\begin{solution}
+(a) $\Delta S = \frac{1.0 \times \num{3.34e5}}{273.15}\ \si{\joule\per\kelvin} \approx \SI{1220}{\joule\per\kelvin}$。
+\begin{symlist}
+  L_{\mathrm f},\ L_{\mathrm v} & 熔化潛熱 \SI{3.34e5}{\joule\per\kilogram}、汽化潛熱 \SI{2.26e6}{\joule\per\kilogram}（本書取值） \\[3pt]
+  273.15,\ 373.15 & 冰的熔點、水的沸點（\si{K}，1 atm）
+\end{symlist}
+
+(b) $\Delta S = \frac{1.0 \times \num{2.26e6}}{373.15}\ \si{\joule\per\kelvin} \approx \SI{6060}{\joule\per\kelvin}$。
+
+(c) \SI{1.0}{kg} 水是 $\frac{1.0}{0.018} \approx 55.6$ mol。每莫耳：熔化約 \SI{22.0}{\joule\per\mole\per\kelvin}，汽化約 \SI{109}{\joule\per\mole\per\kelvin}，後者約是前者的 5 倍。
+
+融化時，分子由固定的晶格位置變成可以在液體中滑來滑去，但彼此仍然緊貼；汽化時，分子由緊貼變成在大約 1600 倍的體積中自由飛行。
+「能去的地方」增加得多得多，熵也增加得多得多——\S\ref{sec:c10-micro} 會把這句話變成一條公式。
+\end{solution}
+\end{example}
+
+\subsection{加熱：切成很多小步}
+
+煲水時溫度一直在變，不能用一個 $T$ 去除。我們回到熵的定義：切成很多小步，每步用那一步的溫度去除，再相加。
+先用一個具體的數字例子，看看這個方法怎樣運作。
+
+\textbf{問題：}\SI{1.0}{kg} 水由 \SI{20}{\degreeCelsius}（\SI{293.15}{K}）極慢地加熱到 \SI{80}{\degreeCelsius}（\SI{353.15}{K}），熵變是多少？
+
+\textbf{第一次嘗試：只切一步。}總共吸熱 $Q = mc\Delta T = 1.0 \times 4186 \times 60 = \SI{251160}{J}$。用開始的溫度去除：
+$\frac{251160}{293.15} \approx \SI{857}{\joule\per\kelvin}$；用最後的溫度去除：$\frac{251160}{353.15} \approx \SI{711}{\joule\per\kelvin}$。
+兩個答案差很遠。真正的答案在兩者之間——因為加熱過程中溫度由 293.15 慢慢升到 353.15，
+\begin{symlist}
+  Q = mc\Delta T & 由 \SI{20}{\degreeCelsius} 到 \SI{80}{\degreeCelsius} 總共吸收的熱 \SI{251160}{J} \\[3pt]
+  293.15,\ 353.15 & 開始、最後的溫度（\si{K}）；除以哪一個，結果差很遠
+\end{symlist}
+用最低的溫度去除會高估，用最高的溫度去除會低估。
+
+\textbf{切成六步。}每步升溫 \SI{10}{K}，吸熱 $mc \times 10 = \SI{41860}{J}$。每一步分別用「這一步開始時的溫度」和「這一步結束時的溫度」去除：
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+步 & 溫度範圍（K） & 用開始溫度：$\frac{41860}{T_{\text{始}}}$（\si{\joule\per\kelvin}） & 用結束溫度：$\frac{41860}{T_{\text{終}}}$（\si{\joule\per\kelvin}） \\
+\midrule
+1 & 293.15--303.15 & 142.79 & 138.08 \\
+2 & 303.15--313.15 & 138.08 & 133.67 \\
+3 & 313.15--323.15 & 133.67 & 129.54 \\
+4 & 323.15--333.15 & 129.54 & 125.65 \\
+5 & 333.15--343.15 & 125.65 & 121.99 \\
+6 & 343.15--353.15 & 121.99 & 118.53 \\
+\midrule
+ & 總和 & 791.73 & 767.46 \\
+\bottomrule
+\end{tabular}
+\end{center}
+兩個估計的差距由 146 縮小到 24。再切細一點（用 Python 計算）：
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+步數 & 上限估計（用開始溫度） & 下限估計（用結束溫度） & 差距 \\
+\midrule
+1 & 856.76 & 711.20 & 145.56 \\
+6 & 791.73 & 767.46 & 24.27 \\
+60 & 780.68 & 778.26 & 2.42 \\
+600 & 779.59 & 779.35 & 0.24 \\
+無限多 & \multicolumn{2}{c}{$\longrightarrow$\quad \textbf{779.47}\quad $\longleftarrow$} & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+步數每增加 10 倍，差距就縮小約 10 倍，上下兩個估計把答案夾在中間，最後都趨向 \SI{779.47}{\joule\per\kelvin}。這就是熵變的準確值。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=11.5cm, height=6.8cm, axis lines=left,
+  xlabel={溫度 $T$（\si{K}）}, ylabel={$\frac{mc}{T}$（\si{\joule\per\kelvin\squared}）},
+  xmin=285, xmax=362, ymin=10, ymax=15.2,
+  xtick={293.15,303.15,313.15,323.15,333.15,343.15,353.15},
+  xticklabels={293,303,313,323,333,343,353},
+  ytick={11,12,13,14,15}, clip=false]
+  \foreach \k in {0,...,5} {
+    \pgfmathsetmacro{\a}{293.15+10*\k}
+    \pgfmathsetmacro{\b}{\a+10}
+    \pgfmathsetmacro{\h}{4186/\a}
+    \edef\temp{\noexpand\fill[qmorange!25] (axis cs:\a,10) rectangle (axis cs:\b,\h);
+               \noexpand\draw[qmorange] (axis cs:\a,10) rectangle (axis cs:\b,\h);}
+    \temp
+  }
+  \addplot[qmblue, very thick, domain=289:358, samples=60] {4186/x};
+  \node[qmblue, anchor=west] at (axis cs:354,11.7) {$\frac{mc}{T}$};
+  \node[qmorange!80!black, align=center, anchor=south] at (axis cs:323,14.3) {每個長方形的面積 $= \frac{mc\,\Delta T}{T_{\text{始}}}$\\（上限估計）};
+\end{axis}
+\end{tikzpicture}
+\caption{加熱的熵變是 $\frac{mc}{T}$ 曲線下的面積（$m = \SI{1.0}{kg}$ 的水，由 \SI{293.15}{K} 到 \SI{353.15}{K}；縱軸由 10 開始，只畫出頂部）。
+每一個橙色長方形寬 $\Delta T = \SI{10}{K}$、高 $\frac{mc}{T_{\text{始}}}$，面積就是那一步的 $\frac{\delta Q}{T}$。
+長方形比曲線略高，所以總和是上限估計；切得越細，長方形越貼近曲線。}
+\label{fig:c10-heating-area}
+\end{figure}
+
+圖~\ref{fig:c10-heating-area} 把這個計算畫出來：每一小步的 $\frac{mc\,\Delta T}{T}$ 是一個細長方形的面積，
+所以熵變就是 $\frac{mc}{T}$ 這條曲線下、由 $T_1$ 到 $T_2$ 的面積——和第 8 章「功是 $p$--$V$ 曲線下的面積」完全同一個道理。
+
+我們當然不想每次都切 600 步。有沒有一條公式直接給出 779.47？有，但要先認識一個新的函數。
+
+\begin{mathnote}[數學小提醒：自然對數 $\ln$（從零開始）]
+\textbf{(a) 數字 $\ee$。}有一個特別的數，$\ee \approx 2.71828$（冊A 第 2 章），在第 3 章的牛頓冷卻定律 $\ee^{-\frac{t}{\tau}}$ 和第 7 章的波茲曼因子 $\ee^{-\frac{E}{\kB T}}$ 中都見過。
+
+\textbf{(b) $\ln$ 的定義。}$\ln x$（讀作「\kw{自然對數}{natural logarithm} $x$」）的意思是：\textbf{$\ee$ 要升多少次方，才等於 $x$？}
+\[ \ln x = y \quad\Longleftrightarrow\quad \ee^{y} = x . \]
+例子：$\ln 1 = 0$（因為 $\ee^0 = 1$）；$\ln\ee = 1$；$\ln 2 \approx 0.693$（因為 $\ee^{0.693} \approx 2$）；$\ln 10 \approx 2.303$。
+$x$ 大於 1 時 $\ln x$ 為正，$x$ 小於 1 時 $\ln x$ 為負（例如 $\ln 0.5 \approx -0.693$）。計算機上的按鈕是 \texttt{ln}（不是 \texttt{log}，後者是以 10 為底）。
+
+\textbf{(c) 三條性質（本章只用這三條）。}
+\begin{itemize}
+  \item \textbf{乘變加：}$\ln(ab) = \ln a + \ln b$。原因：$\ee^{p}\,\ee^{q} = \ee^{p + q}$，次方相乘時指數相加。
+  \item \textbf{除變減：}$\ln\frac{a}{b} = \ln a - \ln b$；特別地 $\ln\frac{b}{a} = -\ln\frac{a}{b}$，以及 $\ln a^n = n\ln a$。
+  \item \textbf{小數近似：}$x$ 很小時，$\ln(1 + x) \approx x$。
+\end{itemize}
+第三條可以用計算機驗證：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+$x$ & $\ln(1 + x)$ & 相對誤差 \\
+\midrule
+0.2 & 0.1823 & 9.7\% \\
+0.1 & 0.0953 & 4.9\% \\
+0.01 & 0.00995 & 0.50\% \\
+0.001 & 0.0009995 & 0.050\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+$x$ 每小 10 倍，誤差就小 10 倍。（冊A 第 6 章的泰勒展開說明了原因：$\ln(1 + x) = x - \frac{x^2}{2} + \cdots$，誤差大約是 $\frac{x^2}{2}$。）
+\end{mathnote}
+
+\subsection{由小步相加到 \texorpdfstring{$mc\ln\frac{T_2}{T_1}$}{mc ln(T2/T1)}}
+
+現在把三條性質用在加熱的計算上。考慮其中一小步：溫度由 $T$ 升到 $T + \Delta T$，吸熱 $mc\,\Delta T$，熵變
+\[ \frac{mc\,\Delta T}{T} = mc \times \frac{\Delta T}{T} . \]
+\textbf{第 1 步：用小數近似。}步很小時，$x = \frac{\Delta T}{T}$ 很小（例如 600 步時 $\frac{0.1}{300} \approx 0.0003$），所以
+\[ \frac{\Delta T}{T} \approx \ln\left(1 + \frac{\Delta T}{T}\right) = \ln\frac{T + \Delta T}{T} . \]
+\textbf{第 2 步：用除變減。}$\ln\frac{T + \Delta T}{T} = \ln(T + \Delta T) - \ln T$。也就是說：
+\begin{center}
+\textbf{每一小步的 $\frac{\Delta T}{T}$，差不多等於「這一步結束時的 $\ln T$」減去「這一步開始時的 $\ln T$」。}
+\end{center}
+\textbf{第 3 步：相加，中間項全部抵消。}把所有步加起來：
+\[ \sum\frac{\Delta T}{T} \approx \bigl(\ln T_{(1)} - \ln T_1\bigr) + \bigl(\ln T_{(2)} - \ln T_{(1)}\bigr) + \cdots + \bigl(\ln T_2 - \ln T_{(N-1)}\bigr) = \ln T_2 - \ln T_1 . \]
+\begin{symlist}
+  T_{(1)}, T_{(2)}, \ldots & 中間各步結束時的溫度 \\[3pt]
+  N & 步數；步數越多，每步的 $\frac{\Delta T}{T}$ 越小，近似越準
+\end{symlist}
+（$T_{(1)}, T_{(2)}, \ldots$ 是中間各步的溫度。每個中間的 $\ln T_{(i)}$ 出現兩次，一正一負，像伸縮望遠鏡一樣收起來，只剩頭尾。）
+
+\textbf{第 4 步：用除變減收回來。}$\ln T_2 - \ln T_1 = \ln\frac{T_2}{T_1}$。步數越多，第 1 步的近似越準，最後變成等號：
+\begin{equation}
+  \Delta S = mc\ln\frac{T_2}{T_1} \qquad\text{（比熱容 $c$ 不變的加熱或冷卻）}.
+  \label{eq:c10-S-heat}
+\end{equation}
+\begin{symlist}
+  m & 物體的質量（\si{kg}） \\[3pt]
+  c & 比熱容（\si{\joule\per\kilogram\per\kelvin}），假設在溫度範圍內不變 \\[3pt]
+  T_1,\ T_2 & 開始、最後的溫度（\si{K}，\textbf{必須}用開爾文：$\ln$ 裏面是\textbf{比值}，攝氏度的比值沒有意義） \\[3pt]
+  \Delta S & 熵變（\si{\joule\per\kelvin}）；加熱（$T_2 > T_1$）為正，冷卻為負
+\end{symlist}
+驗證：$4186 \times \ln\frac{353.15}{293.15} = 4186 \times \ln 1.2047 = 4186 \times 0.18621 \approx \SI{779.47}{\joule\per\kelvin}$，和 600 步的數值結果完全吻合。$\checkmark$
+
+對熟悉冊A 第 7、8 章的讀者：以上四步就是在證明 $\int_{T_1}^{T_2}\frac{\dd T}{T} = \ln\frac{T_2}{T_1}$——「$\frac{1}{T}$ 曲線下的面積是 $\ln$」。
+第 8 章 \S8.6 的等溫功 $W = nRT\ln\frac{V_2}{V_1}$ 是同一件事（$\frac{1}{V}$ 曲線下的面積）。
+
+用同樣的方法，把 $mc$ 換成其他熱容，就得到一系列公式：
+\begin{itemize}
+  \item 熱容 $C$ 的物體：$\Delta S = C\ln\frac{T_2}{T_1}$；
+  \item $n$ 莫耳理想氣體\textbf{等容}加熱（每步吸熱 $n\Cv\,\Delta T$，第 8 章 \S8.5）：$\Delta S = n\Cv\ln\frac{T_2}{T_1}$；
+  \item $n$ 莫耳理想氣體\textbf{等壓}加熱（每步吸熱 $n\Cp\,\Delta T$）：$\Delta S = n\Cp\ln\frac{T_2}{T_1}$。
+\end{itemize}
+
+\begin{example}[煲一壺水]
+一個電熱水壺把 \SI{1.5}{kg} 水由 \SI{20}{\degreeCelsius} 加熱到 \SI{100}{\degreeCelsius}（未沸騰）。
+(a) 求水的熵變。(b) 某同學用「平均溫度」\SI{60}{\degreeCelsius} 計算 $\frac{Q}{T_{\text{平均}}}$，誤差多大？(c) 若再把其中 \SI{0.10}{kg} 煮乾，熵再增加多少？
+\begin{solution}
+(a) $T_1 = \SI{293.15}{K}$，$T_2 = \SI{373.15}{K}$，比值 $1.2729$，$\ln 1.2729 \approx 0.2413$：
+\[ \Delta S = 1.5 \times 4186 \times 0.2413\ \si{\joule\per\kelvin} \approx \SI{1515}{\joule\per\kelvin} . \]
+\begin{symlist}
+  1.5 & 水的質量（\si{kg}） \\[3pt]
+  0.2413 & $\ln\frac{373.15}{293.15}$：溫度比值的自然對數 \\[3pt]
+  T_{\text{平均}} & (b) 中某同學用的平均溫度 \SI{333.15}{K}
+\end{symlist}
+(b) $Q = 1.5 \times 4186 \times 80 = \SI{5.02e5}{J}$，$\frac{Q}{333.15} \approx \SI{1508}{\joule\per\kelvin}$，只比準確值小約 0.5\%。
+溫度變化不大（最高與最低溫度之比只有 1.27）時，「平均溫度」是不錯的近似；但比值很大時（例如由 \SI{10}{K} 加熱到 \SI{300}{K}）就完全不行。
+
+(c) $\Delta S = \frac{0.10 \times \num{2.26e6}}{373.15} \approx \SI{606}{\joule\per\kelvin}$。只煮乾 \SI{0.10}{kg}，熵的增加已是加熱 \SI{1.5}{kg} 水的 40\%。
+\end{solution}
+\end{example}
+
+\begin{example}[由冰塊到凍檸檬茶]
+一粒 \SI{0.10}{kg}、\SI{-10}{\degreeCelsius} 的冰塊（冰的 $c = \SI{2100}{\joule\per\kilogram\per\kelvin}$），最終變成 \SI{20}{\degreeCelsius} 的水。
+用可逆替代路徑法求它的熵變。
+\begin{solution}
+\textbf{第 1 步：起點和終點。}起點：\SI{0.10}{kg} 冰，\SI{263.15}{K}；終點：\SI{0.10}{kg} 水，\SI{293.15}{K}。
+
+\textbf{第 2 步：設計可逆路徑。}三段：\ding{172} 冰由 263.15 K 加熱到 273.15 K；\ding{173} 在 273.15 K 融化；\ding{174} 水由 273.15 K 加熱到 293.15 K。
+
+\textbf{第 3 步：逐段計算。}
+\begin{align*}
+  \text{\ding{172}}\quad \Delta S_1 &= 0.10 \times 2100 \times \ln\frac{273.15}{263.15} = 210 \times 0.0373 \approx \SI{7.8}{\joule\per\kelvin}, \\
+  \text{\ding{173}}\quad \Delta S_2 &= \frac{0.10 \times \num{3.34e5}}{273.15} \approx \SI{122.3}{\joule\per\kelvin}, \\
+  \text{\ding{174}}\quad \Delta S_3 &= 0.10 \times 4186 \times \ln\frac{293.15}{273.15} = 418.6 \times 0.0707 \approx \SI{29.6}{\joule\per\kelvin}.
+\end{align*}
+\textbf{第 4 步：相加。}$\Delta S \approx 7.8 + 122.3 + 29.6 \approx \SI{160}{\joule\per\kelvin}$。
+\begin{symlist}
+  \Delta S_1 & 冰由 \SI{263.15}{K} 升到 \SI{273.15}{K}，用冰的 $c = 2100$ \\[3pt]
+  \Delta S_2 & 在 \SI{273.15}{K} 融化，$\frac{mL_{\mathrm f}}{T}$ \\[3pt]
+  \Delta S_3 & 水由 \SI{273.15}{K} 升到 \SI{293.15}{K}，用水的 $c = 4186$
+\end{symlist}
+
+融化一段佔了四分之三：相變是「重新安排分子」的大事，熵的變化遠大於幾度的升溫。
+實際上冰塊是放在檸檬茶中融化的（不可逆的有限溫差傳熱），但冰塊本身的熵變與此\textbf{相同}：熵是狀態函數。
+\end{solution}
+\end{example}
+
+\subsection{理想氣體的熵變}
+
+理想氣體的狀態由兩個量決定（例如 $T$ 和 $V$）。由 $(T_1, V_1)$ 變到 $(T_2, V_2)$，我們設計一條兩段的可逆路徑（圖~\ref{fig:c10-gas-path}）：
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[->] (0,0) -- (10.2,0) node[below] {體積 $V$};
+  \draw[->] (0,0) -- (0,5.0) node[left] {溫度 $T$};
+  \draw[dashed, qmgray] (0,1.2) node[left, text=black] {$T_1$} -- (3.0,1.2);
+  \draw[dashed, qmgray] (0,3.6) node[left, text=black] {$T_2$} -- (3.0,3.6);
+  \draw[dashed, qmgray] (3.0,0) node[below, text=black] {$V_1$} -- (3.0,1.2);
+  \draw[dashed, qmgray] (8.4,0) node[below, text=black] {$V_2$} -- (8.4,3.6);
+  \draw[qmblue, very thick, ->] (3.0,1.2) -- (3.0,3.6);
+  \draw[qmred, very thick, ->] (3.0,3.6) -- (8.4,3.6);
+  \fill (3.0,1.2) circle (2.2pt) node[below right] {起點 $(T_1, V_1)$};
+  \fill (3.0,3.6) circle (2.2pt);
+  \fill (8.4,3.6) circle (2.2pt) node[above right] {終點 $(T_2, V_2)$};
+  \node[qmblue, anchor=east, align=right] at (2.7,2.4) {\ding{172} 等容加熱（$V$ 不變）\\$\Delta S_1 = n\Cv\ln\frac{T_2}{T_1}$};
+  \node[qmred, anchor=south, align=center] at (5.7,3.7) {\ding{173} 等溫膨脹（$T$ 不變）\\$\Delta S_2 = nR\ln\frac{V_2}{V_1}$};
+  \draw[qmgray!70, thick, decorate, decoration={snake, amplitude=2pt, segment length=8pt}] (3.1,1.25) .. controls (6.2,1.3) and (8.0,2.4) .. (8.35,3.5);
+  \node[qmgray!80!black, anchor=north west, font=\scriptsize] at (6.9,1.4) {真實過程（任何路徑）};
+\end{tikzpicture}
+\caption{在 $T$--$V$ 圖上畫出計算理想氣體熵變的替代路徑：\ding{172} 體積不變，溫度由 $T_1$ 升到 $T_2$（豎直線）；
+\ding{173} 溫度保持 $T_2$，體積由 $V_1$ 變到 $V_2$（水平線）。灰色波浪線代表真實過程，不論怎樣走，熵變都一樣。
+若先等溫、後等容，會得到同樣的結果（習題 10.6）。}
+\label{fig:c10-gas-path}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{\ding{172} 等容加熱：}體積不變，氣體不做功，每一小步吸熱 $n\Cv\,\Delta T$（第 8 章 \S8.5）。與加熱水完全同理：$\Delta S_1 = n\Cv\ln\frac{T_2}{T_1}$。
+  \item \textbf{\ding{173} 等溫膨脹：}溫度保持 $T_2$。第 8 章 \S8.6 已經算出：等溫時 $\Delta U = 0$，吸收的熱等於做的功，$Q = nRT_2\ln\frac{V_2}{V_1}$。
+        溫度不變，所以 $\Delta S_2 = \frac{Q}{T_2} = nR\ln\frac{V_2}{V_1}$——$T_2$ 剛好約掉。
+\end{itemize}
+兩段相加：
+\begin{equation}
+  \Delta S = n\Cv\ln\frac{T_2}{T_1} + nR\ln\frac{V_2}{V_1} \qquad\text{（理想氣體）}.
+  \label{eq:c10-S-gas}
+\end{equation}
+\begin{symlist}
+  n & 氣體的莫耳數（\si{mol}） \\[3pt]
+  \Cv & 定容莫耳熱容（\si{\joule\per\mole\per\kelvin}）；單原子 $\frac{3}{2}R$，雙原子（室溫）$\frac{5}{2}R$（第 6 章） \\[3pt]
+  R & 氣體常數 \SI{8.314}{\joule\per\mole\per\kelvin} \\[3pt]
+  T_1, T_2;\ V_1, V_2 & 開始和最後的溫度（\si{K}）、體積（任何單位皆可，因為只用比值）
+\end{symlist}
+這條式子有清楚的物理意義：熵有兩個「來源」——\textbf{溫度升高}（分子跑得更快，速度的選擇更多）和\textbf{體積增大}（分子能去的地方更多）。
+\S\ref{sec:c10-micro} 會用數微觀狀態把第二項重新推出來。
+
+\textbf{檢查：可逆絕熱過程的熵變應該是零。}第 8 章 \S8.7 證明了可逆絕熱過程中 $TV^{\gamma - 1}$ = 常數，即 $\frac{V_2}{V_1} = \left(\frac{T_1}{T_2}\right)^{\frac{1}{\gamma - 1}}$。代入第二項：
+\[ nR\ln\frac{V_2}{V_1} = \frac{nR}{\gamma - 1}\ln\frac{T_1}{T_2} = -\frac{nR}{\gamma - 1}\ln\frac{T_2}{T_1} . \]
+由絕熱指數 $\gamma = \frac{\Cp}{\Cv}$ 和 $\Cp - \Cv = R$（第 8 章 \S8.5）：$\gamma - 1 = \frac{\Cp - \Cv}{\Cv} = \frac{R}{\Cv}$，所以 $\frac{R}{\gamma - 1} = \Cv$。於是第二項 $= -n\Cv\ln\frac{T_2}{T_1}$，
+與第一項剛好抵消，$\Delta S = 0$。$\checkmark$ 可逆絕熱確實是等熵過程，與圖~\ref{fig:c10-TS-carnot} 的豎直線一致。
+
+\begin{example}[加熱並膨脹的氮氣]
+\SI{1.0}{mol} 氮氣（$\Cv = \frac{5}{2}R$）由 \SI{300}{K}、\SI{10}{L} 變到 \SI{400}{K}、\SI{20}{L}。求熵變，並指出哪一個來源的貢獻較大。
+\begin{solution}
+$\Cv = 2.5 \times 8.314 = \SI{20.79}{\joule\per\mole\per\kelvin}$。
+\begin{align*}
+  \text{溫度項：}\quad & n\Cv\ln\frac{T_2}{T_1} = 1.0 \times 20.79 \times \ln\frac{400}{300} = 20.79 \times 0.2877 \approx \SI{5.98}{\joule\per\kelvin}, \\
+  \text{體積項：}\quad & nR\ln\frac{V_2}{V_1} = 1.0 \times 8.314 \times \ln 2 = 8.314 \times 0.6931 \approx \SI{5.76}{\joule\per\kelvin}.
+\end{align*}
+總熵變 $\Delta S \approx \SI{11.7}{\joule\per\kelvin}$。兩項差不多大：溫度升三分之一，與體積加倍的效果相若。
+\begin{symlist}
+  n\Cv\ln\frac{T_2}{T_1} & 溫度項：分子跑得更快 \\[3pt]
+  nR\ln\frac{V_2}{V_1} & 體積項：分子能去的地方更多；體積單位 L 在比值中約掉
+\end{symlist}
+\end{solution}
+\end{example}
+
+\subsection{自由膨脹：沒有吸熱，熵卻增加}
+
+現在處理本章開頭的問題 Q2：沒有熱流的不可逆過程。最經典的例子是第 8 章 \S8.4 的\kw{自由膨脹}{free expansion}（又叫\kw{焦耳膨脹}{Joule expansion}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 前
+  \begin{scope}
+    \draw[very thick] (0,0) rectangle (5,2.2);
+    \draw[very thick, qmred] (2.5,0) -- (2.5,2.2);
+    \fill[qmblue!12] (0.05,0.05) rectangle (2.45,2.15);
+    \foreach \x/\y in {0.4/0.4,0.9/1.5,1.5/0.8,2.1/1.8,0.6/1.1,1.2/0.3,1.9/0.5,2.2/1.2,0.3/1.9,1.4/1.3,1.7/1.9,0.8/0.7}
+      \fill[qmblue] (\x,\y) circle (0.06);
+    \node at (3.75,1.1) {真空};
+    \node[qmred, font=\scriptsize] at (2.5,2.45) {隔板};
+    \node[align=center] at (2.5,-0.6) {前：氣體在左半，體積 $V$，溫度 $T$};
+  \end{scope}
+  \draw[->, very thick, qmgray] (5.4,1.1) -- (6.4,1.1) node[midway, above, font=\scriptsize] {抽走隔板};
+  % 後
+  \begin{scope}[xshift=6.8cm]
+    \draw[very thick] (0,0) rectangle (5,2.2);
+    \fill[qmblue!7] (0.05,0.05) rectangle (4.95,2.15);
+    \foreach \x/\y in {0.4/0.4,1.3/1.6,2.0/0.7,3.3/1.8,0.7/1.2,4.5/0.3,2.8/0.4,4.2/1.3,0.3/1.9,3.6/0.9,2.4/1.5,4.6/1.9}
+      \fill[qmblue] (\x,\y) circle (0.06);
+    \node[align=center] at (2.5,-0.6) {後：充滿整個容器，體積 $2V$，溫度仍是 $T$};
+  \end{scope}
+  \node[align=center, font=\small] at (5.9,-1.55) {整個容器絕熱、剛性：$Q = 0$，$W = 0$ $\Rightarrow$ $\Delta U = 0$ $\Rightarrow$ 理想氣體溫度不變（第 8 章 \S8.4）};
+\end{tikzpicture}
+\caption{自由膨脹。氣體衝進真空，沒有推動任何東西（$W = 0$），容器絕熱（$Q = 0$）。這是典型的不可逆過程：你永遠不會看見氣體自己縮回左半邊。}
+\label{fig:c10-free-exp}
+\end{figure}
+
+\textbf{真實過程：}$Q = 0$。如果天真地用 $\frac{Q}{T}$，會得到 $\Delta S = 0$。但這是\textbf{錯的}：自由膨脹不是可逆過程，不能直接用它的 $Q$。
+
+\textbf{用可逆替代路徑法：}
+\begin{enumerate}
+  \item \textbf{起點和終點：}起點 $(T, V)$；終點 $(T, 2V)$。溫度相同，體積加倍。
+  \item \textbf{可逆路徑：}把氣體放進一個有活塞的氣缸，接觸溫度 $T$ 的熱庫，讓活塞極慢地向外移，氣體由 $V$ 等溫膨脹到 $2V$。
+        這條路徑的起點和終點與自由膨脹完全相同。
+  \item \textbf{計算：}等溫，$Q_{\mathrm{rev}} = nRT\ln\frac{2V}{V} = nRT\ln 2$（氣體對活塞做功，同時由熱庫吸收等量的熱），所以
+\end{enumerate}
+\begin{equation}
+  \Delta S_{\text{自由膨脹}} = \frac{Q_{\mathrm{rev}}}{T} = nR\ln 2 \approx (\SI{5.76}{\joule\per\kelvin}) \times n\,[\si{mol}] .
+  \label{eq:c10-S-free}
+\end{equation}
+\begin{symlist}
+  n & 氣體的莫耳數（\si{mol}） \\[3pt]
+  nR\ln 2 & 體積加倍的熵變；一般地，體積由 $V_1$ 變成 $V_2$ 時是 $nR\ln\frac{V_2}{V_1}$（式~\eqref{eq:c10-S-gas} 中 $T_2 = T_1$ 的特例） \\[3pt]
+  \SI{5.76}{\joule\per\kelvin} & $8.314 \times 0.6931$：\SI{1}{mol} 氣體體積加倍的熵變
+\end{symlist}
+
+\begin{keyidea}[自由膨脹的教訓]
+自由膨脹中\textbf{沒有任何熱進出}，系統的熵卻增加了 $nR\ln 2$。熵\textbf{不只}是「熱流的記錄」。
+那麼，自由膨脹中到底是什麼東西增加了？氣體的能量沒變，溫度沒變——變的只是分子\textbf{可以去的地方}多了一倍。
+這是一個重要的線索，\S\ref{sec:c10-micro} 會由此出發，找到熵的微觀意義。
+\end{keyidea}
+
+\begin{example}[氣體衝進真空]
+\SI{0.50}{mol} 氦氣原本在一個 \SI{10}{L} 的絕熱容器中，旁邊連着一個 \SI{15}{L} 的真空容器。打開兩者之間的閥門後，氦氣充滿兩個容器。
+(a) 最後的溫度有沒有改變？(b) 求氦氣的熵變。(c) 環境的熵變是多少？
+\begin{solution}
+(a) 絕熱（$Q = 0$），衝進真空不推動任何東西（$W = 0$），所以 $\Delta U = 0$。理想氣體的 $U$ 只與 $T$ 有關，溫度不變。
+
+(b) 終點體積 $10 + 15 = \SI{25}{L}$。用等溫替代路徑：
+$\Delta S = nR\ln\frac{V_2}{V_1} = 0.50 \times 8.314 \times \ln 2.5 = 4.157 \times 0.9163 \approx \SI{3.81}{\joule\per\kelvin}$。
+\begin{symlist}
+  V_2 & 兩個容器合共 \SI{25}{L}；$\frac{V_2}{V_1} = 2.5$ \\[3pt]
+  n & 氦氣 \SI{0.50}{mol}
+\end{symlist}
+
+(c) 環境沒有和氦氣交換任何熱或功，環境的狀態完全沒變：$\Delta S_{\text{環境}} = 0$。
+所以\textbf{總熵}增加了 \SI{3.81}{\joule\per\kelvin}。注意：替代路徑中的熱庫只是計算工具，不是真實的環境；真實的環境什麼都沒發生。
+\end{solution}
+\end{example}
+
+\subsection{熱水與冷水混合}
+
+最後一個例子把所有工具合起來，也為下一節作準備。
+
+\begin{example}[混合一壺熱水和一壺冷水]
+在一個絕熱的保溫瓶中，把 \SI{1.0}{kg}、\SI{80}{\degreeCelsius} 的熱水與 \SI{1.0}{kg}、\SI{20}{\degreeCelsius} 的冷水混合。
+(a) 最後溫度是多少？(b) 熱水和冷水的熵變各是多少？(c) 總熵變是多少？
+\begin{solution}
+(a) 質量相同、比熱容相同，由第 2 章的「放出＝吸收」：最後溫度是平均值 \SI{50}{\degreeCelsius}（\SI{323.15}{K}）。
+
+(b) 用可逆替代路徑：想像熱水慢慢冷卻、冷水慢慢加熱，各自由開始溫度變到 \SI{323.15}{K}。
+\begin{align*}
+  \text{熱水：}\quad \Delta S_{\text{熱}} &= 1.0 \times 4186 \times \ln\frac{323.15}{353.15} = 4186 \times (-0.08878) \approx \SI{-371.6}{\joule\per\kelvin}, \\
+  \text{冷水：}\quad \Delta S_{\text{冷}} &= 1.0 \times 4186 \times \ln\frac{323.15}{293.15} = 4186 \times 0.09743 \approx \SI{+407.9}{\joule\per\kelvin}.
+\end{align*}
+(c) $\Delta S_{\text{總}} \approx -371.6 + 407.9 = \SI{+36.2}{\joule\per\kelvin}$。
+\begin{symlist}
+  \Delta S_{\text{熱}} & 熱水由 \SI{353.15}{K} 冷卻到 \SI{323.15}{K}：負值 \\[3pt]
+  \Delta S_{\text{冷}} & 冷水由 \SI{293.15}{K} 加熱到 \SI{323.15}{K}：正值，而且數值較大 \\[3pt]
+  \Delta S_{\text{總}} & 保溫瓶絕熱，兩壺水就是整個孤立系統
+\end{symlist}
+
+熱水放出的熱和冷水吸收的熱\textbf{完全相同}（都是 $4186 \times 30 = \SI{125580}{J}$），但冷水的熵增加比熱水的熵減少\textbf{多}。
+原因就是例題 10.4 的「匯率」：冷水在較低的溫度收下這些熱，每焦耳「值」更多的熵。總熵增加了——而且，無論怎樣混合，它都只會增加，
+你永遠不會看見 \SI{50}{\degreeCelsius} 的溫水自己分開成一半熱、一半冷。
+\end{solution}
+\end{example}
+
+下表總結本節所有公式：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+過程 & 熵變 $\Delta S$ & 說明 \\
+\midrule
+等溫吸熱（含熱庫） & $\frac{Q}{T}$ & 式~\eqref{eq:c10-S-iso}、\eqref{eq:c10-S-reservoir} \\
+相變 & $\frac{mL}{T}$ & 在相變溫度下；式~\eqref{eq:c10-S-phase} \\
+加熱或冷卻 & $mc\ln\frac{T_2}{T_1}$ & $c$ 不變；式~\eqref{eq:c10-S-heat} \\
+理想氣體 & $n\Cv\ln\frac{T_2}{T_1} + nR\ln\frac{V_2}{V_1}$ & 任何過程，只看頭尾；式~\eqref{eq:c10-S-gas} \\
+可逆絕熱 & $0$ & 等熵過程 \\
+自由膨脹（體積加倍） & $nR\ln 2$ & $Q = 0$ 但 $\Delta S > 0$；式~\eqref{eq:c10-S-free} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「$Q = 0$，所以 $\Delta S = 0$」]
+\textbf{只對可逆過程成立。}可逆絕熱過程確實 $\Delta S = 0$；但自由膨脹也是 $Q = 0$，熵卻增加 $nR\ln 2$。
+判斷的關鍵是「過程是否可逆」：不可逆時，要用可逆替代路徑計算，不可用真實的 $Q$。
+\end{think}
+
+\begin{think}[常見誤解二：「$\ln\frac{T_2}{T_1}$ 中可以代入攝氏溫度」]
+\textbf{不可以。}例如由 \SI{20}{\degreeCelsius} 到 \SI{80}{\degreeCelsius}，攝氏的比值是 4，$\ln 4 = 1.39$；開爾文的比值是 1.2047，$\ln 1.2047 = 0.186$，相差 7 倍多。
+原因：熵的定義是除以 $T$，而 $\frac{1}{T}$ 中的 $T$ 必須是絕對溫度（第 9 章卡諾關係也是如此）。攝氏零度只是水的冰點，不是真正的零。
+\end{think}
+
+\begin{think}[常見誤解三：「熱水放出的熵等於冷水吸收的熵」]
+\textbf{不是。}放出和吸收的\textbf{熱}相等（能量守恆），但\textbf{熵}不相等：同樣的熱，在較低溫度下帶來較大的熵變。
+例題 10.11 中冷水多得了 \SI{36.2}{\joule\per\kelvin}。熵不守恆——這正是下一節的主題。
+\end{think}
+
+\begin{physmeaning}[物理意義：熵變只看頭尾，但要走可逆的路去算]
+\textbf{1. 為什麼重要。}可逆替代路徑法把一個看似無從入手的問題（不可逆過程中間狀態混亂）變成了簡單的代數：只需要頭尾，再拼湊幾段標準過程。
+
+\textbf{2. 熵的兩個來源。}理想氣體公式清楚地顯示：溫度升高和體積增大都令熵增加。相變的熵變特別大，因為分子的「自由度」發生了劇變。
+
+\textbf{3. 違反直覺的例子：}自由膨脹（沒有熱，熵卻增加）；混合熱水與冷水（熱守恆，熵卻不守恆）。
+
+\textbf{4. 科技應用：}化學工程和材料科學的熱力學數據表列出物質的熵（例如水在 \SI{25}{\degreeCelsius} 的莫耳熵約 \SI{70}{\joule\per\mole\per\kelvin}）；
+冷凍空調工程用熵計算壓縮機的最低耗電；氣象學家用「位溫」（與乾空氣的熵一一對應）追蹤氣團。
+\end{physmeaning}
+
+\begin{simplebox}
+算熵變的秘訣：不管真實的過程多混亂，只看開始和最後的狀態，然後想像一條「慢慢來」的路把兩者連起來，沿這條路把每一步的「熱除以溫度」加起來。
+溫度變化時，切成很多小步相加，答案是 $mc\ln\frac{T_2}{T_1}$。一個驚人的例子是氣體衝進真空：沒有吸熱，熵卻增加了——
+熵不只是熱的帳目，它還在記錄別的東西。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 可逆替代路徑法：頭尾 $\to$ 可逆路徑 $\to$ 逐段 $\sum\frac{\delta Q}{T}$ $\to$ 相加。
+  \item 加熱：切成小步，$\frac{\Delta T}{T} \approx \ln(T + \Delta T) - \ln T$，相加得 $\Delta S = mc\ln\frac{T_2}{T_1}$（溫度必須用 K）。
+  \item 相變 $\frac{mL}{T}$；理想氣體 $n\Cv\ln\frac{T_2}{T_1} + nR\ln\frac{V_2}{V_1}$；可逆絕熱 $\Delta S = 0$。
+  \item 自由膨脹：$Q = 0$，$\Delta S = nR\ln 2 > 0$；混合熱水冷水：總熵增加。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{熵增加原理}
+\label{sec:c10-increase}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節的計算留下了一個規律：自由膨脹的總熵增加了，熱水和冷水混合的總熵也增加了；而可逆的卡諾循環中，總熵不變（例題 10.5）。
+這是巧合嗎？本節要說明：這是一條普遍的定律——\textbf{孤立系統的總熵永不減少}。它把第 9 章的兩種表述、卡諾效率上限，
+全部濃縮成一條不等式，並回答本章的問題 Q3。
+\end{bridge}
+
+\subsection{熱由熱流向冷：熵的帳}
+
+先看最基本的不可逆過程：一小份熱 $Q$ 直接由溫度 $\Th$ 的物體流到溫度 $\Tc$ 的物體（$\Th > \Tc$），例如經過一條金屬棒傳導（第 3 章）。
+假設兩個物體都很大（當作熱庫），溫度不變。用式~\eqref{eq:c10-S-reservoir}：
+\begin{equation}
+  \Delta S_{\text{總}} = \underbrace{\frac{-Q}{\Th}}_{\text{熱的一方失熱}} + \underbrace{\frac{+Q}{\Tc}}_{\text{冷的一方得熱}}
+  = Q\left(\frac{1}{\Tc} - \frac{1}{\Th}\right) = \frac{Q(\Th - \Tc)}{\Th\Tc} .
+  \label{eq:c10-S-flow}
+\end{equation}
+\begin{symlist}
+  Q & 由熱物體流向冷物體的熱（\si{J}，正值） \\[3pt]
+  \Th,\ \Tc & 熱、冷物體的溫度（\si{K}） \\[3pt]
+  \Delta S_{\text{總}} & 兩個物體熵變之和（\si{\joule\per\kelvin}）；金屬棒本身的狀態不變，不計
+\end{symlist}
+看符號：$Q > 0$，而 $\Th > \Tc$ 時 $\Th - \Tc > 0$，所以 $\Delta S_{\text{總}} > 0$。
+\textbf{熱由熱流向冷，總熵增加；如果熱由冷流向熱（$Q$ 的方向反過來），總熵就會減少。}
+第 9 章的克勞修斯表述說後者不會自發發生——換句話說，它說的就是「總熵不會自發減少」。
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 熱庫
+  \node[draw=qmred, fill=qmred!10, thick, minimum width=2.6cm, minimum height=1.1cm, align=center] (H) at (0,0) {熱物體\\$\Th = \SI{400}{K}$};
+  \node[draw=qmblue, fill=qmblue!10, thick, minimum width=2.6cm, minimum height=1.1cm, align=center] (C) at (5.6,0) {冷物體\\$\Tc = \SI{300}{K}$};
+  \draw[->, line width=2.2pt, qmorange] (H) -- node[above] {$Q = \SI{1000}{J}$} (C);
+  % 熵的長條（每 1 J/K 高 0.4 cm）
+  \begin{scope}[yshift=-2.75cm]
+    \draw[qmgray] (-1.6,0) -- (7.8,0);
+    \fill[qmred!60] (-0.4,0) rectangle (0.4,-1.0);
+    \node[anchor=north] at (0,-1.02) {$-2.50$};
+    \fill[qmblue!60] (5.2,0) rectangle (6.0,1.333);
+    \node[anchor=west] at (6.0,1.1) {$+3.33$};
+    \fill[qmgreen!70] (9.0,0) rectangle (9.8,0.333);
+    \node[anchor=south] at (9.4,0.35) {$+0.83$};
+    \draw[qmgray] (8.6,0) -- (10.2,0);
+    \node[align=center, font=\scriptsize] at (0,0.3) {熱物體的 $\Delta S$};
+    \node[align=center, font=\scriptsize] at (5.6,-0.3) {冷物體的 $\Delta S$};
+    \node[align=center, font=\scriptsize] at (9.4,-0.3) {總和};
+    \node[font=\scriptsize, qmgray] at (2.8,-0.6) {（單位：\si{\joule\per\kelvin}）};
+  \end{scope}
+\end{tikzpicture}
+\caption{\SI{1000}{J} 由 \SI{400}{K} 流到 \SI{300}{K}：熱物體的熵減少 2.50，冷物體的熵增加 3.33，總熵增加 \SI{0.83}{\joule\per\kelvin}。同樣的熱在低溫處「值」更多的熵。}
+\label{fig:c10-flow-bars}
+\end{figure}
+
+\begin{example}[熱流的熵帳]
+(a) \SI{1000}{J} 熱由 \SI{400}{K} 的物體傳到 \SI{300}{K} 的物體，總熵變是多少？(b) 若兩者的溫度改為 \SI{301}{K} 和 \SI{300}{K} 呢？
+(c) 由 (a)(b) 說明為什麼「溫差無限小的傳熱」是可逆的。
+\begin{solution}
+(a) $\Delta S_{\text{總}} = -\frac{1000}{400} + \frac{1000}{300} = -2.500 + 3.333 = \SI{+0.833}{\joule\per\kelvin}$。
+\begin{symlist}
+  -\frac{1000}{400} & 熱物體（\SI{400}{K}）失去 \SI{1000}{J} 的熵變 \\[3pt]
+  +\frac{1000}{300} & 冷物體（\SI{300}{K}）得到 \SI{1000}{J} 的熵變
+\end{symlist}
+
+(b) $\Delta S_{\text{總}} = -\frac{1000}{301} + \frac{1000}{300} = -3.3223 + 3.3333 \approx \SI{+0.011}{\joule\per\kelvin}$。
+
+(c) 由式~\eqref{eq:c10-S-flow}，$\Delta S_{\text{總}} \approx \frac{Q\,\Delta T}{T^2}$，與溫差 $\Delta T$ 成正比。溫差趨向零，總熵變也趨向零。
+總熵不變，就可以反向進行（只要把溫差稍為反過來），這正是可逆過程。卡諾循環在等溫段要求工作氣體與熱庫「幾乎同溫」，原因就在這裏。
+代價是：溫差越小，傳熱越慢（第 3 章傅立葉定律 $P \propto \Delta T$），可逆的機器要無限慢。
+\end{solution}
+\end{example}
+
+\subsection{熵增加原理：第二定律的熵表述}
+
+例題 10.11（混合）、10.10（自由膨脹）、10.12（熱流）都顯示總熵增加；可逆的卡諾循環（例題 10.5）總熵不變。
+把這些歸納起來，就是第二定律最簡潔、最通用的形式。
+
+\begin{definition}[熵增加原理（第二定律的熵表述）]
+一個\kw{孤立系統}{isolated system}（與外界沒有任何熱、功或物質交換）的總熵永不減少：
+\begin{equation}
+  \Delta S_{\text{孤立}} \geq 0 .
+  \label{eq:c10-increase}
+\end{equation}
+等號只對可逆過程成立；所有真實（不可逆）過程都令孤立系統的總熵增加。
+\end{definition}
+\begin{symlist}
+  \Delta S_{\text{孤立}} & 孤立系統的熵變（\si{\joule\per\kelvin}）。若系統不是孤立的，就把它和與它交換能量的環境一起算：$\Delta S_{\text{總}} = \Delta S_{\text{系統}} + \Delta S_{\text{環境}} \geq 0$ \\[3pt]
+  = & 可逆（理想極限，例如卡諾循環） \\[3pt]
+  > & 不可逆（所有真實過程）
+\end{symlist}
+
+注意這條定律的措辭：\textbf{孤立系統的總熵}。一個\textbf{非孤立}系統的熵完全可以減少——冰在雪櫃中結冰時熵減少（例題 10.15），
+你的身體每天都在維持體內高度有序的結構。熵增加原理只限制\textbf{總和}：系統的熵減少多少，環境的熵就必須增加至少那麼多。
+
+\begin{keyidea}[三種表述，同一條定律]
+\begin{itemize}
+  \item \textbf{克勞修斯表述：}熱不會自發由冷流向熱。$\Leftarrow$ 若熱 $Q$ 由 $\Tc$ 流到 $\Th$，式~\eqref{eq:c10-S-flow} 反號，$\Delta S_{\text{總}} < 0$，違反熵增加原理。
+  \item \textbf{開爾文—普朗克表述：}不能從單一熱庫吸熱全部變成功。$\Leftarrow$ 若一部機器從溫度 $T$ 的熱庫吸熱 $Q$，全部變成功（機器本身循環運作，熵不變；功不帶熵），
+        總熵變 $= -\frac{Q}{T} < 0$，違反熵增加原理。
+  \item \textbf{熵表述：}$\Delta S_{\text{孤立}} \geq 0$。它是三者中最通用的：連墨水擴散、自由膨脹這些沒有熱機、沒有熱流的過程，也能判斷。
+\end{itemize}
+\end{keyidea}
+
+\begin{think}[想一想：「功不帶熵」是什麼意思？]
+上面用了一個事實：做功時，能量轉移了，熵卻沒有隨之轉移。例如一個舉重物的活塞，活塞與重物的運動是整齊的、只有一個方向，
+不牽涉「熱除以溫度」。所以在熵帳中，功那一欄永遠是零；只有\textbf{熱}的進出才改變熵（加上不可逆過程\textbf{自己產生}的熵）。
+這就是為什麼「熱變功」受到限制，「功變熱」（摩擦生熱）卻沒有限制：後者令熵增加，前者會令熵減少。
+\end{think}
+
+\subsection{判斷方法：總熵帳本法}
+
+熵增加原理給了我們一個像第 2 章「熱量帳本」一樣的判斷工具。
+
+\begin{keyidea}[判斷方法：總熵帳本法]
+\begin{enumerate}
+  \item \textbf{劃定一個孤立的「世界」：}把系統和所有與它交換熱的熱庫、物體都包括在內。
+  \item \textbf{逐項列出熵變：}熱庫用 $\frac{Q}{T}$（$Q$ 是\textbf{熱庫}吸收的熱）；物體用上一節的公式；循環運作的機器本身 $\Delta S = 0$；功不帶熵。
+  \item \textbf{加總，看符號：}
+    \begin{itemize}
+      \item $\Delta S_{\text{總}} > 0$：可以發生（不可逆）；
+      \item $\Delta S_{\text{總}} = 0$：理想的可逆極限；
+      \item $\Delta S_{\text{總}} < 0$：\textbf{不可能}發生——有人在吹牛，或者漏算了什麼。
+    \end{itemize}
+\end{enumerate}
+\end{keyidea}
+
+\begin{example}[審核一份發明專利]
+一位發明家聲稱他的熱機在 \SI{600}{K} 和 \SI{300}{K} 兩個熱庫之間運作，每個循環吸熱 \SI{1000}{J}、做功 \SI{600}{J}。
+(a) 用總熵帳本法判斷是否可能。(b) 若他改稱做功 \SI{450}{J} 呢？(c) 最多能做多少功？
+\begin{solution}
+(a) 循環 $\Delta U = 0$，所以排出的熱 $\Qc = 1000 - 600 = \SI{400}{J}$。帳本：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+項目 & 吸收的熱（\si{J}） & 熵變（\si{\joule\per\kelvin}） \\
+\midrule
+高溫熱庫（\SI{600}{K}） & $-1000$ & $-1.667$ \\
+低溫熱庫（\SI{300}{K}） & $+400$ & $+1.333$ \\
+熱機本身（循環） & --- & $0$ \\
+\midrule
+總和 & & $\mathbf{-0.333}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+總熵減少，\textbf{不可能}。
+
+(b) $\Qc = \SI{550}{J}$：$\Delta S_{\text{總}} = -1.667 + \frac{550}{300} = -1.667 + 1.833 = \SI{+0.167}{\joule\per\kelvin} > 0$，可能（但不是理想的）。
+
+(c) 最多的功對應 $\Delta S_{\text{總}} = 0$：$\frac{\Qc}{300} = \frac{1000}{600}$，$\Qc = \SI{500}{J}$，$W_{\max} = \SI{500}{J}$，效率 50\%——正是卡諾效率 $1 - \frac{300}{600}$。
+\end{solution}
+\end{example}
+
+例題 10.13 (c) 的做法可以一般化。一部熱機在 $\Th$ 吸熱 $\Qh$、在 $\Tc$ 排熱 $\Qc$，熵帳本要求
+\[ -\frac{\Qh}{\Th} + \frac{\Qc}{\Tc} \geq 0 \quad\Longrightarrow\quad \Qc \geq \Qh\frac{\Tc}{\Th} . \]
+做功 $W = \Qh - \Qc \leq \Qh - \Qh\frac{\Tc}{\Th}$，所以
+\begin{equation}
+  \eta = \frac{W}{\Qh} \leq 1 - \frac{\Tc}{\Th} = \eta_{\mathrm C} .
+  \label{eq:c10-carnot-from-S}
+\end{equation}
+\begin{symlist}
+  \eta & 任何熱機的效率（第 9 章 \S9.1） \\[3pt]
+  \eta_{\mathrm C} & 卡諾效率（第 9 章 \S9.5）；等號只對可逆熱機成立
+\end{symlist}
+第 9 章要用「兩部機器背靠背」的巧妙論證才得到卡諾定理；在熵的語言中，它只是兩行代數。
+
+\begin{example}[雪櫃的最低耗電]
+雪櫃（冰箱）內部 \SI{5}{\degreeCelsius}（\SI{278}{K}），廚房 \SI{30}{\degreeCelsius}（\SI{303}{K}）。
+(a) 一部真實雪櫃每從內部抽走 \SI{1000}{J} 熱，耗電 \SI{250}{J}。檢查總熵。(b) 抽走 \SI{1000}{J} 最少要耗電多少？最大性能係數是多少？
+\begin{solution}
+(a) 排到廚房的熱 $= 1000 + 250 = \SI{1250}{J}$。
+$\Delta S_{\text{總}} = \underbrace{-\frac{1000}{278}}_{\text{雪櫃內部}} + \underbrace{\frac{1250}{303}}_{\text{廚房}} = -3.597 + 4.125 \approx \SI{+0.53}{\joule\per\kelvin} > 0$，可以。
+
+(b) 最少耗電對應 $\Delta S_{\text{總}} = 0$：排出的熱 $\Qh = 1000 \times \frac{303}{278} \approx \SI{1089.9}{J}$，$W_{\min} \approx \SI{89.9}{J}$。
+最大性能係數 $K_{\max} = \frac{1000}{89.9} \approx 11.1$（$= \frac{\Tc}{\Th - \Tc} = \frac{278}{25}$，與第 9 章 \S9.6 一致）。真實雪櫃的 $K = 4$，約是上限的 36\%。
+\begin{symlist}
+  K & 雪櫃的性能係數 $\frac{\Qc}{W}$（第 9 章 \S9.6） \\[3pt]
+  W_{\min} & 令 $\Delta S_{\text{總}} = 0$ 的最少耗電（\si{J}）
+\end{symlist}
+\end{solution}
+\end{example}
+
+\subsection{熵產生與浪費掉的功}
+
+總熵增加了，有什麼實際的後果？看一個對比：\SI{1000}{J} 熱由 \SI{400}{K} 的熱庫直接傳到 \SI{300}{K} 的熱庫，總熵增加 \SI{0.833}{\joule\per\kelvin}（例題 10.12）。
+如果不讓它直接傳導，而是在中間放一部卡諾熱機，就可以得到 $W = 1000 \times \left(1 - \frac{300}{400}\right) = \SI{250}{J}$ 的功，而總熵不變。
+直接傳導\textbf{白白浪費}了這 \SI{250}{J} 做功的機會。有趣的是：
+\[ T_0\,\Delta S_{\text{總}} = 300 \times 0.833\ \si{J} = \SI{250}{J} . \]
+這不是巧合。一般地（證明從略），若環境的溫度是 $T_0$，一個不可逆過程\kw{浪費掉的功}{lost work}等於
+\begin{equation}
+  W_{\text{浪費}} = T_0\,\Delta S_{\text{總}} .
+  \label{eq:c10-lost-work}
+\end{equation}
+\begin{symlist}
+  W_{\text{浪費}} & 如果過程以可逆方式進行，本來可以多得到的功（\si{J}） \\[3pt]
+  T_0 & 最終接收廢熱的環境溫度（\si{K}） \\[3pt]
+  \Delta S_{\text{總}} & 過程產生的熵，又叫\kw{熵產生}{entropy production}（\si{\joule\per\kelvin}）
+\end{symlist}
+這就是為什麼工程師說「熵產生就是浪費」：發電廠、冷氣機中每一處摩擦、每一次有限溫差傳熱、每一次湍流，都產生熵，
+每產生 \SI{1}{\joule\per\kelvin} 的熵，在 \SI{300}{K} 的環境中就少了 \SI{300}{J} 可用的功。能量沒有消失，但能量的「質素」下降了。
+
+\subsection{雪櫃與生命：局部減少，總量增加}
+
+熵增加原理常被誤讀為「任何東西的熵都不會減少」，由此引出「生命違反第二定律」之類的說法。我們用帳本法逐一檢查。
+
+\begin{example}[在雪櫃中結冰]
+\SI{1.0}{kg} 水在雪櫃冰格中於 \SI{0}{\degreeCelsius} 結冰。雪櫃的性能係數為 3，廚房 \SI{30}{\degreeCelsius}（\SI{303}{K}）。
+(a) 水的熵變？(b) 廚房的熵變？(c) 總熵變？（為簡化，假設冰格溫度剛好 \SI{0}{\degreeCelsius}。）
+\begin{solution}
+(a) 結冰放熱 $mL_{\mathrm f} = \SI{3.34e5}{J}$：$\Delta S_{\text{水}} = -\frac{\num{3.34e5}}{273.15} \approx \SI{-1223}{\joule\per\kelvin}$。水的熵\textbf{減少}了。
+
+(b) 雪櫃耗電 $W = \frac{\num{3.34e5}}{3} \approx \SI{1.11e5}{J}$，排到廚房的熱 $= \num{3.34e5} + \num{1.11e5} \approx \SI{4.45e5}{J}$：
+$\Delta S_{\text{廚房}} = \frac{\num{4.45e5}}{303} \approx \SI{+1470}{\joule\per\kelvin}$。
+
+(c) $\Delta S_{\text{總}} \approx -1223 + 1470 \approx \SI{+247}{\joule\per\kelvin} > 0$。
+\begin{symlist}
+  \Delta S_{\text{水}} & 水結冰，放熱 $mL_{\mathrm f}$，熵減少 \\[3pt]
+  \Delta S_{\text{廚房}} & 廚房（\SI{303}{K}）收到結冰放出的熱加上壓縮機的功
+\end{symlist}
+水變得更「有序」（晶體），但付出的代價是廚房的熵增加得更多。雪櫃是一部「熵泵」：把熵由冰格搬到廚房，而且搬的時候還要多製造一些。
+\end{solution}
+\end{example}
+
+生命也是一樣。一個人每天吃下約 2000 大卡（約 \SI{8.4e6}{J}）的食物，這些能量最後幾乎全部以熱的形式排到環境中——平均約 \SI{100}{W}。
+在 \SI{298}{K} 的環境中，這相當於每秒向環境排出約 $\frac{100}{298} \approx \SI{0.34}{\joule\per\kelvin}$ 的熵。
+食物中的化學能是高度「有序」的（能量集中在少數化學鍵中），排出的熱是高度「無序」的（能量分散在無數空氣分子中）。
+身體正是利用這個差距，維持體內的有序結構：細胞、蛋白質、DNA 的排列。生物的熵可以減少（例如一粒種子長成一棵樹），
+但它與環境的總熵一定增加。薛丁格在 1944 年的小書《生命是什麼？》中形容：生物以「\kw{負熵}{negentropy}」為食。
+
+\subsection{地球：吸收低熵的陽光，放出高熵的紅外線}
+
+把帳本擴大到整個地球。第 3 章 \S3.8 用能量平衡算出地球的有效溫度約 \SI{255}{K}。用同樣的數據，地球吸收的太陽功率約
+$1361 \times (1 - 0.30) \times \pi R_{\oplus}^2 \approx \SI{1.2e17}{W}$（地球半徑 $R_{\oplus} \approx \SI{6.37e6}{m}$），並以大致相同的功率向太空輻射紅外線（否則地球會不斷升溫）。
+\textbf{能量上收支平衡}，地球並沒有「用掉」任何太陽能。那麼地球從陽光得到了什麼？答案是\textbf{低熵}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \shade[inner color=yellow!80, outer color=qmorange] (0,0) circle (1.1);
+  \node[align=center, font=\small\bfseries] at (0,0) {太陽\\\SI{5800}{K}};
+  \shade[inner color=qmteal!30, outer color=qmblue!70] (7.2,0) circle (1.0);
+  \node[align=center, font=\small\bfseries, white] at (7.2,0) {地球\\約 \SI{255}{K}};
+  % 少數高能光子
+  \foreach \y in {-0.5,0,0.5} {
+    \draw[->, qmorange, very thick, decorate, decoration={snake, amplitude=2pt, segment length=5pt, post length=2mm}] (1.3,\y) -- (6.0,\y);
+  }
+  \node[qmorange!80!black, align=center, anchor=south] at (3.65,0.75) {可見光：光子\textbf{少}而能量\textbf{大}\\熵流入 $\approx \frac{P}{\SI{5800}{K}}$};
+  % 大量低能光子
+  \foreach \a in {20,40,...,140,220,240,...,340} {
+    \draw[->, qmred!70, thick, decorate, decoration={snake, amplitude=1pt, segment length=3pt, post length=1mm}] ($(7.2,0)+(\a:1.1)$) -- ($(7.2,0)+(\a:1.9)$);
+  }
+  \node[qmred!80!black, align=center, anchor=north] at (7.2,-2.05) {紅外線：光子\textbf{多}而能量\textbf{小}\\熵流出 $\approx \frac{P}{\SI{255}{K}}$，約大 23 倍};
+\end{tikzpicture}
+\caption{地球的熵帳。進來和出去的能量功率 $P$ 幾乎相等，但進來的是約 \SI{5800}{K} 的陽光，出去的是約 \SI{255}{K} 的紅外線。
+每吸收一個可見光光子，地球大約放出二十多個紅外線光子。地球每秒向太空輸出大量的熵，
+正是這個「熵的出超」推動了天氣、洋流和整個生物圈。}
+\label{fig:c10-earth}
+\end{figure}
+
+把陽光和紅外線粗略當作「在發出者溫度下的熱」（對黑體輻射作嚴格計算，輻射帶走的熵流是 $\frac{4}{3}\cdot\frac{P}{T}$，多了一個因子 $\frac{4}{3}$；進出兩邊都乘同一個因子，不影響比例）：
+\begin{align*}
+  \text{熵流入} &\approx \frac{P}{T_{\text{太陽}}} = \frac{\num{1.2e17}}{5800}\ \si{\watt\per\kelvin} \approx \SI{2.1e13}{\watt\per\kelvin}, \\
+  \text{熵流出} &\approx \frac{P}{T_{\text{地球}}} = \frac{\num{1.2e17}}{255}\ \si{\watt\per\kelvin} \approx \SI{4.7e14}{\watt\per\kelvin}.
+\end{align*}
+流出的熵是流入的約 $\frac{5800}{255} \approx 23$ 倍。地球每秒向太空淨輸出約 \SI{4.5e14}{\joule\per\kelvin} 的熵。
+\begin{symlist}
+  P & 地球吸收（也放出）的功率，約 \SI{1.2e17}{W} \\[3pt]
+  T_{\text{太陽}} & 太陽表面溫度約 \SI{5800}{K} \\[3pt]
+  T_{\text{地球}} & 地球的有效輻射溫度約 \SI{255}{K}（第 3 章 \S3.8）
+\end{symlist}
+這個巨大的「熵出超」就是地球上一切「有序」活動的來源：水循環、颱風、光合作用、動物、人類文明。
+如果太陽的光以 \SI{255}{K} 的紅外線形式到達（同樣的能量），地球就無法維持任何生命——能量足夠，熵卻太高。
+
+\conceptcard{熵增加原理}{principle of entropy increase}
+{孤立系統的總熵永不減少：$\Delta S_{\text{孤立}} \geq 0$。可逆時取等號，不可逆時嚴格增加。它是第二定律最通用的表述。}
+{熱由 \SI{400}{K} 流到 \SI{300}{K}，每 \SI{1000}{J} 產生 \SI{0.83}{\joule\per\kelvin} 的熵；熱水冷水混合（各 \SI{1}{kg}，80 與 \SI{20}{\degreeCelsius}）產生 \SI{36}{\joule\per\kelvin}；
+ 雪櫃結冰：水減少 1223，廚房增加 1470，總和 $+247$（\si{\joule\per\kelvin}）。}
+{審核「永動機」和能源技術的宣稱；計算任何熱機、冷氣機、熱泵的效率上限；工程上用熵產生找出浪費。}
+{\textbf{單向的閘門}：地鐵站的出閘機只讓人出不讓人入。熵就像通過閘門的人數：總數只會增加（或在理想情況下不變），不會自己減少。
+ 某一區的人可以減少（有人走到別處），但全站的累計通過人數只增不減。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「任何東西的熵都只會增加」]
+\textbf{不是。}熵增加原理只限制\textbf{孤立系統}（或系統＋環境）的\textbf{總}熵。個別物體的熵可以減少：
+熱水冷卻、水結冰、生物生長時，它們的熵都減少，只要環境的熵增加得更多。
+\end{think}
+
+\begin{think}[常見誤解二：「生命與進化違反第二定律」]
+\textbf{不違反。}地球不是孤立系統：它吸收低熵的陽光，放出高熵的紅外線，每秒淨輸出約 \SI{4.5e14}{\joule\per\kelvin} 的熵。
+生物圈的有序結構只佔這個熵流中極小的一部分。把太陽、地球和太空一起算，總熵一直增加。
+\end{think}
+
+\begin{think}[常見誤解三：「冷氣機令房間的熵減少，所以違反第二定律」]
+\textbf{不違反。}冷氣機把熱由房間搬到室外，房間的熵減少；但室外得到的熱多於房間失去的熱（多了壓縮機的功），而且室外溫度較高——
+總熵帳本一算，總和是正的（例題 10.14 的雪櫃是同一件事）。第 9 章的克勞修斯表述說的是「\textbf{自發}」：付了功，熱就可以由冷流向熱。
+\end{think}
+
+\begin{physmeaning}[物理意義：熵增加原理是自然界的「方向盤」]
+\textbf{1. 為什麼重要。}一條不等式 $\Delta S_{\text{孤立}} \geq 0$ 就包含了第 9 章的兩種表述、卡諾定理、冰箱的性能極限，
+還能判斷沒有熱機、沒有熱流的過程（擴散、自由膨脹、化學反應）。這就是 \S\ref{sec:c10-question} 所要找的「方向盤」。
+
+\textbf{2. 接近「等號」的例子：}卡諾循環、極慢的等溫壓縮、溫差極小的傳熱——都是理想化的極限。
+
+\textbf{3. 「大於號」的例子：}一切真實過程。熵產生越多，浪費越多：$W_{\text{浪費}} = T_0\,\Delta S_{\text{總}}$。
+
+\textbf{4. 科技應用：}審核永動機（專利局的標準做法）；發電廠、數據中心冷卻的效率分析；地球氣候與生態的能量—熵分析。
+\end{physmeaning}
+
+\begin{simplebox}
+把所有有關的東西（系統＋熱庫＋環境）都算進去，熵的總數只會增加，最多不變。熱由熱流向冷時，冷的一方得到的熵比熱的一方失去的多，所以總數增加。
+倒過來的事（熱自己由冷流向熱、熱全部變成功）會令總熵減少，所以不會發生。雪櫃、生物、地球都可以令自己的熵減少，
+但它們一定把更多的熵排到外面去。地球從太陽得到的不是能量（能量一收一支，剛好平衡），而是「低熵」。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 熱由熱流向冷：$\Delta S_{\text{總}} = \frac{Q(\Th - \Tc)}{\Th\Tc} > 0$。
+  \item 熵增加原理：$\Delta S_{\text{孤立}} \geq 0$，它包含克勞修斯和開爾文—普朗克兩種表述。
+  \item 總熵帳本法：熱庫 $\frac{Q}{T}$，循環機器 0，功不帶熵；總和為負即不可能。由此得 $\eta \leq 1 - \frac{\Tc}{\Th}$。
+  \item 熵產生 $=$ 浪費：$W_{\text{浪費}} = T_0\,\Delta S_{\text{總}}$。雪櫃、生命、地球：局部減少，總量增加。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{熵的微觀意義：數微觀狀態}
+\label{sec:c10-micro}
+% ------------------------------------------------------------
+
+\begin{bridge}
+到目前為止，熵都是由「熱除以溫度」定義的，是一個宏觀的量。可是 \S\ref{sec:c10-calc} 的自由膨脹留下了一條線索：
+沒有熱、沒有能量變化，熵卻增加了 $nR\ln 2$——唯一改變的，是每個分子\textbf{可以去的地方}多了一倍。
+本節回答問題 Q4：熵的微觀意義是什麼？答案是奧地利物理學家波茲曼在 1870 年代找到的：\textbf{熵是在數「有多少種微觀排列方式」}。
+這是全章最重要的一節。
+\end{bridge}
+
+\subsection{宏觀態與微觀態}
+
+描述一杯水，有兩種完全不同的層次：
+\begin{itemize}
+  \item \textbf{宏觀的描述：}溫度 \SI{25}{\degreeCelsius}、壓強 1 atm、體積 \SI{250}{mL}。幾個數字就夠了。
+  \item \textbf{微觀的描述：}約 $\num{8.4e24}$ 個水分子，每一個的位置和速度。要寫下來，需要的紙比全世界的圖書館加起來還多。
+\end{itemize}
+同一個宏觀描述，對應着\textbf{天文數字}那麼多種不同的微觀描述：分子甲和分子乙交換位置，溫度計讀數完全不會變。
+
+\conceptcard{宏觀態}{macrostate}
+{只用少數幾個可以量度的大量（溫度、壓強、體積、「有幾枚硬幣正面向上」……）描述的狀態，不理會每個粒子各自的細節。}
+{「一杯 \SI{25}{\degreeCelsius}、\SI{250}{mL} 的水」；「4 枚硬幣中 2 枚正面」；「容器中的氣體全部在左半邊」。}
+{熱力學的一切量（$p$、$V$、$T$、$U$、$S$）都是宏觀態的性質；實驗儀器量到的都是宏觀態。}
+{\textbf{考試的總分}：「這個學生考了 70 分」是宏觀態，不理會他哪幾題對、哪幾題錯。}
+
+\conceptcard{微觀態}{microstate}
+{把\textbf{每一個}粒子的狀態都指明的完整描述：哪個分子在哪裏、跑多快；哪一枚硬幣正、哪一枚反。}
+{4 枚硬幣「正反正反」是一個微觀態，「正正反反」是另一個微觀態——兩者屬於同一個宏觀態「2 正 2 反」。}
+{統計力學（冊G）的出發點：由微觀態的數目推出宏觀的性質（熵、溫度、壓強）。}
+{\textbf{考卷上每一題的對錯}：同樣考 70 分，可以有許多種不同的對錯組合。每一種組合是一個微觀態。}
+
+一個宏觀態對應的微觀態數目，記作 $\Omega$（希臘字母，讀作 omega），叫做這個宏觀態的\kw{多重性}{multiplicity}。
+要把它與宏觀的機率連起來，我們需要一個基本假設：
+
+\begin{keyidea}[等機率原理]
+一個孤立系統在平衡時，它可以取的\textbf{每一個微觀態}出現的機率都相同。
+\end{keyidea}
+
+這個\kw{等機率原理}{principle of equal a priori probabilities}是統計力學的基本假設，就像擲一顆公平的骰子，每一面的機率都是 $\frac{1}{6}$。
+分子不斷碰撞，把系統在所有可以取的微觀態之間「洗來洗去」，沒有理由偏愛任何一個。
+由它立即得到：\textbf{一個宏觀態的機率，與它的微觀態數目 $\Omega$ 成正比。}
+
+最簡單的例子是擲兩顆骰子。「點數和為 7」有 6 種方式（1+6、2+5、3+4、4+3、5+2、6+1），「點數和為 2」只有 1 種（1+1）。
+36 種組合（微觀態）機率相同，所以「和為 7」的機率是 $\frac{6}{36}$，「和為 2」只是 $\frac{1}{36}$。
+玩過大富翁的人都知道：擲出 7 遠比擲出 2 常見。
+
+
+\subsection{判斷方法：數微觀狀態}
+
+現在正式介紹本節的主角——一個把抽象的「熵」變成\textbf{可以數的東西}的方法。
+
+\begin{keyidea}[判斷方法：數微觀狀態]
+\begin{enumerate}
+  \item \textbf{寫下宏觀描述：}你關心的是哪一個宏觀態？（例如「4 枚中 2 枚正面」、「分子全部在左半邊」、「3 份能量分給 3 個振子」。）
+  \item \textbf{列出每個粒子的選擇：}每個粒子可以處於哪些狀態？（硬幣：正或反；分子：左或右；能量：每個振子拿 0、1、2……份。）
+  \item \textbf{數出符合宏觀描述的排法數 $\Omega$：}少的時候逐一列出；多的時候用組合數。
+  \item \textbf{比較與換算：}$\Omega$ 越大的宏觀態越可能出現；熵 $S = \kB\ln\Omega$（下文解釋為什麼是這條式子）。
+\end{enumerate}
+\end{keyidea}
+
+\begin{mathnote}[數學小提醒：組合數 $\binom{N}{k}$（冊A 第 19 章）]
+\textbf{問題：}有 $N$ 枚硬幣，其中 $k$ 枚正面，有多少種不同的排法？
+
+\textbf{(a) 階乘。}$N! = N \times (N - 1) \times \cdots \times 2 \times 1$，讀作「$N$ 的\kw{階乘}{factorial}」，是把 $N$ 件不同的東西排成一行的方法數。
+例如 $3! = 6$（ABC、ACB、BAC、BCA、CAB、CBA）。約定 $0! = 1$。
+
+\textbf{(b) \kw{組合數}{binomial coefficient}。}從 $N$ 個位置中選出 $k$ 個放正面，方法數是
+\[ \binom{N}{k} = \frac{N!}{k!\,(N - k)!} . \]
+\begin{symlist}
+  N & 硬幣（或分子）的總數 \\[3pt]
+  k & 正面（或在左邊）的數目 \\[3pt]
+  N! & $N$ 的階乘
+\end{symlist}
+理由：先把 $N$ 枚硬幣當作全部不同，有 $N!$ 種排法；但 $k$ 枚正面之間互換（$k!$ 種）、$N - k$ 枚反面之間互換（$(N - k)!$ 種）都不產生新的圖案，所以要除掉。
+
+\textbf{(c) 例子。}$\binom{4}{2} = \frac{24}{2 \times 2} = 6$；$\binom{4}{0} = \binom{4}{4} = 1$；$\binom{4}{1} = 4$；
+$\binom{100}{50} \approx \num{1.01e29}$（用計算機或 Python 的 \texttt{math.comb(100, 50)}）。
+
+\textbf{(d) 總數。}每枚硬幣有 2 種可能，$N$ 枚合共 $2^N$ 種；所有 $k$ 的 $\binom{N}{k}$ 加起來也等於 $2^N$。
+\end{mathnote}
+
+下面用三個由淺入深的例子套用這個方法（圖~\ref{fig:c10-count-three}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.95cm, minimum height=9.0cm},
+  H/.style={circle, draw=qmorange!80!black, fill=qmorange!60, minimum size=3.2mm, inner sep=0pt},
+  T/.style={circle, draw=qmgray, fill=white, minimum size=3.2mm, inner sep=0pt}]
+  % ---------------- (a) 硬幣 ----------------
+  \node[panel] at (2.45,0) {};
+  \node[font=\small\bfseries] at (2.45,4.1) {(a) 4 枚硬幣};
+  \node[font=\scriptsize] at (2.45,3.55) {宏觀態：2 正 2 反};
+  \foreach \row/\p in {0/{1,1,0,0},1/{1,0,1,0},2/{1,0,0,1},3/{0,1,1,0},4/{0,1,0,1},5/{0,0,1,1}} {
+    \foreach \v [count=\i] in \p {
+      \ifnum\v=1 \node[H] at (1.35+0.5*\i, 3.0-0.42*\row) {};
+      \else \node[T] at (1.35+0.5*\i, 3.0-0.42*\row) {}; \fi
+    }
+  }
+  \node[font=\scriptsize, align=center] at (2.45,0.2) {\textcolor{qmorange!80!black}{$\bullet$} 正\quad $\circ$ 反};
+  \node[align=center, font=\scriptsize] at (2.45,-1.3) {每枚：正或反\\[3pt]$\Omega = \binom{4}{2} = 6$\\[3pt]（全部正面：$\Omega = 1$）};
+  \node[align=center, font=\scriptsize, text width=4.5cm] at (2.45,-3.3) {\textbf{結論：}「兩正兩反」出現的機會\\是「全部正面」的 6 倍};
+  % ---------------- (b) 分子 ----------------
+  \begin{scope}[xshift=5.25cm]
+  \node[panel] at (2.45,0) {};
+  \node[font=\small\bfseries] at (2.45,4.1) {(b) 4 個氣體分子};
+  \node[font=\scriptsize] at (2.45,3.55) {盒子分左右兩半};
+  % 全在左
+  \draw[thick] (0.75,2.2) rectangle (4.15,3.2); \draw[dashed, qmgray] (2.45,2.2) -- (2.45,3.2);
+  \foreach \x/\y/\n in {1.1/2.5/1,1.6/2.9/2,2.05/2.45/3,1.45/2.45/4}
+    \node[circle, fill=qmblue!70, text=white, inner sep=0.6pt, font=\tiny] at (\x,\y) {\n};
+  \node[font=\scriptsize, anchor=north] at (2.45,2.15) {全在左：$\Omega = 1$};
+  % 2-2
+  \draw[thick] (0.75,0.35) rectangle (4.15,1.35); \draw[dashed, qmgray] (2.45,0.35) -- (2.45,1.35);
+  \foreach \x/\y/\n in {1.2/0.65/1,1.9/1.05/3,2.9/0.95/2,3.7/0.6/4}
+    \node[circle, fill=qmblue!70, text=white, inner sep=0.6pt, font=\tiny] at (\x,\y) {\n};
+  \node[font=\scriptsize, anchor=north, align=center] at (2.45,0.3) {左 2 右 2：$\Omega = \binom{4}{2} = 6$\\（12$|$34、13$|$24、14$|$23、\\23$|$14、24$|$13、34$|$12）};
+  \node[align=center, font=\scriptsize] at (2.45,-1.75) {每個分子：左或右\\[3pt]$\Omega_{\text{2-2}} : \Omega_{\text{全左}} = 6 : 1$};
+  \node[align=center, font=\scriptsize, text width=4.5cm] at (2.45,-3.3) {\textbf{結論：}與 (a) 同一條算式！\\分子「散開」比「擠在一邊」\\多得多的排法};
+  \end{scope}
+  % ---------------- (c) 能量 ----------------
+  \begin{scope}[xshift=10.5cm]
+  \node[panel] at (2.45,0) {};
+  \node[font=\small\bfseries] at (2.45,4.1) {(c) 3 份能量分給 3 個振子};
+  \node[font=\scriptsize] at (2.45,3.55) {宏觀態：總能量 $= 3$ 份};
+  \foreach \k/\a/\b/\c in {0/3/0/0, 1/2/1/0, 2/1/1/1} {
+    \begin{scope}[yshift=-1.1*\k cm]
+      \foreach \j in {1,2,3} { \draw[qmgray] (0.4+0.9*\j,2.2) -- (1.0+0.9*\j,2.2); }
+      \foreach \j/\n in {1/\a,2/\b,3/\c} {
+        \ifnum\n>0 \foreach \d in {1,...,\n} { \fill[qmred] (0.7+0.9*\j, 2.2+0.22*\d) circle (0.07); } \fi
+      }
+      \node[font=\scriptsize, anchor=west] at (0.1,2.55) {(\a,\b,\c)};
+    \end{scope}
+  }
+  \node[font=\scriptsize, anchor=west] at (3.85,2.55) {$\times 3$};
+  \node[font=\scriptsize, anchor=west] at (3.85,1.45) {$\times 6$};
+  \node[font=\scriptsize, anchor=west] at (3.85,0.35) {$\times 1$};
+  \node[align=center, font=\scriptsize] at (2.45,-1.4) {每個振子：拿 0、1、2、3 份\\[3pt]$\Omega = 3 + 6 + 1 = 10$};
+  \node[align=center, font=\scriptsize, text width=4.5cm] at (2.45,-3.3) {\textbf{結論：}能量也會「散開」：\\分給兩三個振子的排法（7 種）\\比「一人獨得」（3 種）多};
+  \end{scope}
+\end{tikzpicture}
+\caption{數微觀狀態的三個例子，由淺入深。(a) 硬幣：每枚兩個選擇，「2 正 2 反」有 6 種排法。
+(b) 氣體分子：把「正／反」換成「左／右」，算式完全相同——分子平均分佈在兩邊的排法，遠多於擠在一邊。
+(c) 能量子：3 份不可分割的能量（紅點）分給 3 個振子，有 10 種分法；其中「每人一份」只有 1 種，但「有人多、有人少」的各種分法合起來更多。}
+\label{fig:c10-count-three}
+\end{figure}
+
+逐一說明每個例子：
+\begin{enumerate}
+  \item \textbf{(a) 4 枚硬幣。}宏觀描述是「正面的數目」，只有 5 種可能（0 到 4）；微觀描述是每一枚的正反，共 $2^4 = 16$ 種。
+        按正面數目分組：
+        \begin{center}
+        \renewcommand{\arraystretch}{1.3}
+        \begin{tabular}{@{}lccccc|c@{}}
+        \toprule
+        正面數目 $k$ & 0 & 1 & 2 & 3 & 4 & 合計 \\
+        \midrule
+        微觀態數 $\Omega = \binom{4}{k}$ & 1 & 4 & 6 & 4 & 1 & 16 \\
+        機率 $\frac{\Omega}{16}$ & 6.25\% & 25\% & 37.5\% & 25\% & 6.25\% & 100\% \\
+        \bottomrule
+        \end{tabular}
+        \end{center}
+        $\Omega$ 是「正面數目為 $k$」這個宏觀態的微觀態數。等機率原理說 16 種排法機率相同，所以「2 正 2 反」最可能（37.5\%），「全部正面」只有 6.25\%。
+  \item \textbf{(b) 4 個氣體分子。}把硬幣換成分子，把「正／反」換成「在左半／在右半」。算式一字不改：「4 個全在左」$\Omega = 1$，「左 2 右 2」$\Omega = 6$。
+        圖中分子編了號（1--4），只是為了讓我們數得清楚；「12$|$34」表示分子 1、2 在左，3、4 在右。
+        這個例子說明：\textbf{硬幣的數學就是氣體的物理}。氣體分子不斷亂跑，就像硬幣不斷被重新拋擲。
+  \item \textbf{(c) 能量分給振子。}第 6 章 \S6.8 提過，量子力學中振子的能量只能是一份一份的（每份 $h\nu$，叫做一個\kw{能量子}{quantum of energy}）。
+        設有 3 個振子（例如固體中 3 個原子的振動）共有 3 份能量。每個振子可以拿 0、1、2 或 3 份，只要總數是 3。
+        「(3,0,0)」型（一個振子全拿）有 3 種（誰拿）；「(2,1,0)」型有 $3! = 6$ 種（誰拿 2、誰拿 1、誰拿 0）；「(1,1,1)」只有 1 種。合計 $\Omega = 10$。
+        這個例子把「數排法」由\textbf{位置}推廣到\textbf{能量}：不只分子會散開，能量也會散開到各個振子。
+\end{enumerate}
+
+三個例子傳達同一個訊息：\textbf{「散開」、「平均」的宏觀態，對應的微觀排法遠多於「集中」、「整齊」的宏觀態。}
+而當粒子數目增加時，這個差距會變得驚人地大。
+
+\subsection{由 4 枚到 100 枚：最可能的宏觀態壓倒一切}
+
+把硬幣數目增加到 100 枚。總共有 $2^{100} \approx \num{1.27e30}$ 種排法。「正面剛好 50 枚」有 $\binom{100}{50} \approx \num{1.01e29}$ 種，機率約 8.0\%；
+「全部正面」只有 1 種，機率 $2^{-100} \approx \num{7.9e-31}$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=13cm, height=6.8cm, axis lines=left, scaled y ticks=false,
+  xlabel={正面數目 $k$}, ylabel={機率 $\frac{1}{2^{100}}\binom{100}{k}$},
+  xmin=24, xmax=76, ymin=0, ymax=0.095,
+  xtick={25,30,...,75}, ytick={0,0.02,0.04,0.06,0.08},
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+  ybar, bar width=4.2pt, clip=false]
+  \addplot[fill=qmblue!55, draw=qmblue] coordinates {
+  (25,0.00000) (26,0.00000) (27,0.00000) (28,0.00000) (29,0.00001) (30,0.00002) (31,0.00005) (32,0.00011) (33,0.00023) (34,0.00046) (35,0.00086) (36,0.00156) (37,0.00270) (38,0.00447) (39,0.00711) (40,0.01084) (41,0.01587) (42,0.02229) (43,0.03007) (44,0.03895) (45,0.04847) (46,0.05796) (47,0.06659) (48,0.07353) (49,0.07803) (50,0.07959) (51,0.07803) (52,0.07353) (53,0.06659) (54,0.05796) (55,0.04847) (56,0.03895) (57,0.03007) (58,0.02229) (59,0.01587) (60,0.01084) (61,0.00711) (62,0.00447) (63,0.00270) (64,0.00156) (65,0.00086) (66,0.00046) (67,0.00023) (68,0.00011) (69,0.00005) (70,0.00002) (71,0.00001) (72,0.00000) (73,0.00000) (74,0.00000) (75,0.00000)};
+  \draw[qmred, thick, <->] (axis cs:44.6,0.088) -- (axis cs:55.4,0.088);
+  \node[qmred, anchor=south] at (axis cs:50,0.088) {\ding{172} 45--55：72.9\%};
+  \draw[qmorange, thick, <->] (axis cs:39.6,0.018) -- (axis cs:60.4,0.018);
+  \node[qmorange!80!black, anchor=south, fill=white, inner sep=1pt] at (axis cs:33.5,0.020) {\ding{173} 40--60：96.5\%};
+  \node[qmpurple, anchor=west, align=left] at (axis cs:64,0.045) {\ding{174} $k = 100$（全部正面）：\\機率 $\num{7.9e-31}$，\\在圖中完全看不見};
+\end{axis}
+\end{tikzpicture}
+\caption{擲 100 枚硬幣，正面數目 $k$ 的機率。\ding{172} 正面在 45 到 55 枚之間的機率約 73\%；
+\ding{173} 在 40 到 60 枚之間約 96.5\%；\ding{174} 遠離中間的宏觀態（例如全部正面）機率小得無法畫出來。}
+\label{fig:c10-binom100}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c10-binom100}：
+\begin{itemize}
+  \item \ding{172} 機率集中在中間。雖然「剛好 50 枚」只有 8\%，但「50 枚左右」（45--55）已佔了四分之三。
+  \item \ding{173} 離開中間 10 枚以上（少於 40 或多於 60）的機會只有 3.5\%。
+  \item \ding{174} 在尾巴上，機率急劇下降。全部正面的機率 $\num{7.9e-31}$：即使全世界 80 億人每人每秒擲一次 100 枚硬幣，
+        平均要擲約 $\frac{1}{\num{7.9e-31} \times \num{8e9}} \approx \num{1.6e20}$ 秒，即約五萬億年——宇宙年齡的三百多倍——才出現一次。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \begin{axis}[name=a1, width=5.6cm, height=4.6cm, axis lines=left, ybar, bar width=9pt,
+    xmin=-0.1, xmax=1.1, ymin=0, ymax=0.42, xtick={0,0.5,1}, ytick={0,0.2,0.4},
+    xlabel={正面比例 $\frac{k}{N}$}, title={$N = 4$},
+    scaled y ticks=false, yticklabel style={/pgf/number format/fixed}]
+    \addplot[fill=qmteal!55, draw=qmteal] coordinates {(0.00,0.0625) (0.25,0.2500) (0.50,0.3750) (0.75,0.2500) (1.00,0.0625)};
+  \end{axis}
+  \begin{axis}[at={(a1.east)}, anchor=west, xshift=0.9cm, name=a2, width=5.6cm, height=4.6cm, axis lines=left, ybar, bar width=2.6pt,
+    xmin=-0.05, xmax=1.05, ymin=0, ymax=0.2, xtick={0,0.5,1}, ytick={0,0.1,0.2},
+    xlabel={正面比例 $\frac{k}{N}$}, title={$N = 20$},
+    scaled y ticks=false, yticklabel style={/pgf/number format/fixed}]
+    \addplot[fill=qmblue!55, draw=qmblue] coordinates {(0.00,0.0000) (0.05,0.0000) (0.10,0.0002) (0.15,0.0011) (0.20,0.0046) (0.25,0.0148) (0.30,0.0370) (0.35,0.0739) (0.40,0.1201) (0.45,0.1602) (0.50,0.1762) (0.55,0.1602) (0.60,0.1201) (0.65,0.0739) (0.70,0.0370) (0.75,0.0148) (0.80,0.0046) (0.85,0.0011) (0.90,0.0002) (0.95,0.0000) (1.00,0.0000)};
+  \end{axis}
+  \begin{axis}[at={(a2.east)}, anchor=west, xshift=0.9cm, width=5.6cm, height=4.6cm, axis lines=left, ybar, bar width=0.5pt,
+    xmin=-0.05, xmax=1.05, ymin=0, ymax=0.09, xtick={0,0.5,1}, ytick={0,0.04,0.08},
+    xlabel={正面比例 $\frac{k}{N}$}, title={$N = 100$},
+    scaled y ticks=false, yticklabel style={/pgf/number format/fixed}]
+    \addplot[fill=qmred!60, draw=qmred] coordinates {(0.30,0.00002) (0.31,0.00005) (0.32,0.00011) (0.33,0.00023) (0.34,0.00046) (0.35,0.00086) (0.36,0.00156) (0.37,0.00270) (0.38,0.00447) (0.39,0.00711) (0.40,0.01084) (0.41,0.01587) (0.42,0.02229) (0.43,0.03007) (0.44,0.03895) (0.45,0.04847) (0.46,0.05796) (0.47,0.06659) (0.48,0.07353) (0.49,0.07803) (0.50,0.07959) (0.51,0.07803) (0.52,0.07353) (0.53,0.06659) (0.54,0.05796) (0.55,0.04847) (0.56,0.03895) (0.57,0.03007) (0.58,0.02229) (0.59,0.01587) (0.60,0.01084) (0.61,0.00711) (0.62,0.00447) (0.63,0.00270) (0.64,0.00156) (0.65,0.00086) (0.66,0.00046) (0.67,0.00023) (0.68,0.00011) (0.69,0.00005) (0.70,0.00002)};
+  \end{axis}
+\end{tikzpicture}
+\caption{硬幣越多，分佈越「尖」。橫軸都是正面的\textbf{比例} $\frac{k}{N}$。$N = 4$ 時，全部正面（比例 1）還有 6\% 的機會；
+$N = 20$ 時，比例在 0.3--0.7 以外已很罕見；$N = 100$ 時，幾乎所有機率都擠在 0.4--0.6 之間。
+對 $N \sim 10^{23}$ 的氣體，這個尖峰窄得無法想像。}
+\label{fig:c10-sharpen}
+\end{figure}
+
+圖~\ref{fig:c10-sharpen} 顯示一個普遍規律（冊A 第 19 章）：分佈的寬度（以比例計）大約是 $\frac{1}{2\sqrt{N}}$。
+$N = 100$ 時約 0.05（即 5\%），$N = 10^{6}$ 時約 0.05\%，而一莫耳氣體 $N \approx \num{6e23}$ 時約 $\num{6e-13}$——
+比例偏離一半超過十億分之一（約一千五百個「寬度」）的機會，已經小到可以完全忽略。這就是為什麼宏觀物體的溫度、壓強、密度看起來是\textbf{確定}的數字，而不是在亂跳：
+對大 $N$ 而言，「最可能的宏觀態」不只是最可能，而是\textbf{壓倒性地}最可能。
+
+\subsection{波茲曼公式：\texorpdfstring{$S = \kB\ln\Omega$}{S = k ln Ω}}
+
+我們已經看到：宏觀系統會自發地走向 $\Omega$ 最大的宏觀態，而熵也會自發地增加。波茲曼的大膽猜想是：\textbf{兩者是同一件事。}熵就是 $\Omega$ 的某種量度。
+但為什麼是 $\ln\Omega$，而不是 $\Omega$ 本身？
+
+\textbf{理由：熵要能夠相加。}把兩個獨立的系統放在一起（例如兩杯水、兩盒氣體）。系統 1 有 $\Omega_1$ 種微觀態，系統 2 有 $\Omega_2$ 種；
+合起來的系統，每一個「系統 1 的微觀態」都可以配上每一個「系統 2 的微觀態」，所以總數是\textbf{乘積}：
+\[ \Omega_{\text{合}} = \Omega_1 \times \Omega_2 . \]
+\begin{symlist}
+  \Omega_1,\ \Omega_2 & 兩個獨立系統各自的微觀態數目 \\[3pt]
+  \Omega_{\text{合}} & 合起來的微觀態數目：每一對組合都是一個新的微觀態
+\end{symlist}
+（兩顆骰子：$6 \times 6 = 36$ 種。）但熵像能量、質量一樣，應該是\textbf{相加}的：兩杯同樣的水，熵是一杯的兩倍（\S\ref{sec:c10-calc} 的所有公式都與質量或莫耳數成正比）。
+我們需要一個函數把乘法變成加法——這正是 $\ln$ 的「乘變加」性質：
+\[ \ln\Omega_{\text{合}} = \ln(\Omega_1\Omega_2) = \ln\Omega_1 + \ln\Omega_2 . \]
+於是得到全物理學最著名的公式之一：
+
+\begin{definition}[波茲曼的熵公式]
+\begin{equation}
+  S = \kB\ln\Omega .
+  \label{eq:c10-boltzmann}
+\end{equation}
+\end{definition}
+\begin{symlist}
+  S & 熵（\si{\joule\per\kelvin}） \\[3pt]
+  \kB & 波茲曼常數 \SI{1.38e-23}{\joule\per\kelvin}（第 4、5 章）；它把「純數字」$\ln\Omega$ 換算成熱力學的單位 \\[3pt]
+  \Omega & 這個宏觀態對應的微觀態數目（多重性），是一個純數字 \\[3pt]
+  \ln & 自然對數（\S\ref{sec:c10-calc} 的數學小提醒）；它令兩個系統的熵可以相加
+\end{symlist}
+
+為什麼前面的常數剛好是 $\kB$？因為要令它與克勞修斯的熱力學定義\textbf{一致}。下一小節用自由膨脹驗證：只有取 $\kB$，兩者才吻合。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \fill[qmgray!25] (-2.5,-0.3) rectangle (2.5,0);
+  \draw[thick, fill=qmgray!12] (-2.0,0) -- (-2.0,3.0) arc (180:0:2.0) -- (2.0,0) -- cycle;
+  \node[font=\bfseries] at (0,3.75) {BOLTZMANN};
+  \node[font=\small] at (0,3.3) {LUDWIG};
+  \node[font=\small] at (0,2.9) {1844--1906};
+  \draw[thick] (-1.65,0.85) rectangle (1.65,2.05);
+  \node[font=\large] at (0,1.45) {$S = k\,\log W$};
+  \node[text width=7.2cm, anchor=west, align=left] at (3.2,2.0) {維也納中央墳場的波茲曼墓碑上，刻着這條公式。
+    碑上寫的 $\log$ 就是本書的 $\ln$，$W$ 就是本書的 $\Omega$（德文 \textit{Wahrscheinlichkeit}，機率），$k$ 就是 $\kB$。\\[4pt]
+    有趣的是，寫成這個形式、並第一次算出 $k$ 的數值的，其實是普朗克（1900 年，冊E 第 1 章）。};
+\end{tikzpicture}
+\caption{波茲曼的墓碑（示意圖）。$S = k\log W$ 被許多物理學家視為十九世紀物理學最深刻的公式之一：它把宏觀的熵與微觀的「數排法」連在一起。}
+\label{fig:c10-tomb}
+\end{figure}
+
+\begin{history}[歷史小故事：波茲曼與原子之爭]
+波茲曼（Ludwig Boltzmann）在 1870 年代提出熵的統計解釋時，原子的存在還未被普遍接受。
+奧地利的馬赫認為科學只應討論可以直接觀察的量，德國的奧斯特瓦爾德等「唯能論」學者則主張一切都用能量描述；他們都認為原子只是一種虛構。
+波茲曼一生都在為原子論辯護，晚年抑鬱，1906 年去世。諷刺的是，就在前一年（1905），愛因斯坦發表了布朗運動的理論；
+不久之後，佩蘭的實驗（第 5 章 \S5.8）令原子的存在再無疑問。
+\end{history}
+
+\subsection{連回 \texorpdfstring{\S\ref{sec:c10-calc}}{§10.3}：用數微觀狀態重新算出自由膨脹}
+
+現在做最關鍵的驗證：用 $S = \kB\ln\Omega$ 計算自由膨脹，看看是否得到 \S\ref{sec:c10-calc} 的 $nR\ln 2$。
+
+\textbf{第 1 步：每個分子的選擇。}膨脹前，每個分子只能在左半邊。膨脹後，同樣的能量，每個分子\textbf{多了一個選擇}：可以在左半，也可以在右半。
+更精確地說：把容器想像成許多同樣大小的小格子，每個分子的位置就是「在哪一格」。體積加倍，格子數也加倍，每個分子可以去的格子數加倍。
+
+\textbf{第 2 步：$\Omega$ 變了多少倍。}每個分子的選擇加倍，$N$ 個分子各自獨立，所以微觀態數乘以 $2 \times 2 \times \cdots \times 2 = 2^N$：
+\[ \Omega_{\text{後}} = 2^N\,\Omega_{\text{前}} . \]
+（分子的速度分佈不變，因為溫度不變；速度部分的微觀態數前後相同，在比值中約掉。）
+
+\textbf{第 3 步：熵變。}用 $\ln$ 的「乘變加」：
+\[ \Delta S = \kB\ln\Omega_{\text{後}} - \kB\ln\Omega_{\text{前}} = \kB\ln\frac{\Omega_{\text{後}}}{\Omega_{\text{前}}} = \kB\ln 2^N = N\kB\ln 2 . \]
+
+\textbf{第 4 步：與熱力學比較。}由第 4 章，$N\kB = nR$（因為 $N = n\NA$、$\kB\NA = R$）。所以
+\begin{equation}
+  \Delta S = N\kB\ln 2 = nR\ln 2 .
+  \label{eq:c10-free-micro}
+\end{equation}
+\begin{symlist}
+  N & 分子數目；$\Omega$ 增加 $2^N$ 倍 \\[3pt]
+  N\kB = nR & 第 4 章 \S4.5：$\kB = \frac{R}{\NA}$ \\[3pt]
+  nR\ln 2 & 與式~\eqref{eq:c10-S-free} 完全相同
+\end{symlist}
+\textbf{與 \S\ref{sec:c10-calc} 用「可逆替代路徑 $+ \frac{Q}{T}$」算出的結果一字不差！}
+兩條完全不同的路——一條用熱、溫度和卡諾循環，一條用數排法——得到同一個答案。這就是為什麼我們相信 $S = \kB\ln\Omega$ 說的是真的，
+也說明了公式中的常數必須是 $\kB$：如果換成別的常數，兩個答案就對不上了。
+
+同樣的推理，把「體積加倍」換成「體積變成 $\frac{V_2}{V_1}$ 倍」，每個分子可以去的格子數變成 $\frac{V_2}{V_1}$ 倍，$\Delta S = N\kB\ln\frac{V_2}{V_1} = nR\ln\frac{V_2}{V_1}$——
+正是式~\eqref{eq:c10-S-gas} 的體積項。溫度項 $n\Cv\ln\frac{T_2}{T_1}$ 也可以用同樣的方法推出（溫度越高，分子可以取的速度範圍越大），留到冊G。
+
+\begin{example}[一莫耳氣體的 $\Omega$ 有多大]
+\SI{25}{\degreeCelsius}、1 atm 下，一莫耳氦氣的熵約為 \SI{126}{\joule\per\mole\per\kelvin}（由第三定律（\S\ref{sec:c10-third}）量得的「絕對熵」）。
+(a) 求 $\ln\Omega$。(b) $\Omega$ 是 10 的多少次方？(c) 若氦氣自由膨脹到兩倍體積，$\Omega$ 增加多少倍？
+\begin{solution}
+(a) $\ln\Omega = \frac{S}{\kB} = \frac{126}{\num{1.38e-23}} \approx \num{9.1e24}$。
+
+(b) 用 $\Omega = \ee^{\ln\Omega} = 10^{\frac{\ln\Omega}{\ln 10}}$：$\frac{\num{9.1e24}}{2.303} \approx \num{4.0e24}$，所以 $\Omega \approx 10^{\num{4.0e24}}$。
+\begin{symlist}
+  \ln\Omega & $\frac{S}{\kB}$，一個純數字 \\[3pt]
+  \ln 10 & 約 2.303，把以 $\ee$ 為底換成以 10 為底
+\end{symlist}
+這個數字寫出來，是 1 後面跟着 $\num{4e24}$ 個零；即使每秒寫一個零，也要寫約 $\num{1.3e17}$ 年，是宇宙年齡的一千萬倍左右。
+
+(c) 增加 $2^{\NA} = 2^{\num{6.022e23}} = 10^{0.301 \times \num{6.022e23}} \approx 10^{\num{1.8e23}}$ 倍。熵只增加 $nR\ln 2 = \SI{5.76}{\joule\per\kelvin}$（約 4.6\%），$\Omega$ 卻乘以一個大得無法想像的數。
+這就是 $\ln$ 的作用：把天文數字「壓縮」成我們能處理的大小。
+\end{solution}
+\end{example}
+
+\subsection{生活類比：洗牌與執房}
+
+\begin{simplebox}[白話版：熵就是「亂法」的數目]
+一副新買的撲克牌是按花色和點數排好的——這是一種「整齊」的排法，只有 1 種。洗一次牌之後，它變成 $52! \approx \num{8.1e67}$ 種排法中的某一種。
+「看起來亂」的排法幾乎佔了全部，「看起來整齊」（按順序、按花色分好）的排法少得可憐。所以\textbf{洗牌只會把牌洗亂，不會把牌洗整齊}——
+不是因為有什麼定律禁止洗出整齊的牌，而是整齊的排法太少，隨機洗到的機會近乎零。
+
+房間也一樣：書架上的書、衣櫃裏的衫，「放好」的方式只有少數幾種，「亂放」的方式多不勝數。你不去執，房間自然越來越亂；要令它整齊，你必須花力氣（做功），
+而你的身體在執房時又向環境排出了熱（熵）。
+
+把規則用類比重述一次：\textbf{宏觀態}是「房間看起來整齊還是亂」，\textbf{微觀態}是「每件東西實際放在哪裏」，$\Omega$ 是「看起來一樣的放法有幾多種」。
+熵大 $=$ 放法多 $=$ 隨便一放就大概是這個樣子。
+\end{simplebox}
+
+\begin{example}[洗牌的熵與融冰的熵]
+(a) 一副洗亂的撲克牌（$\Omega = 52!$），相對於排好的新牌（$\Omega = 1$），熵增加多少？
+(b) 與融化 \SI{1}{g} 冰的熵變比較。(c) 這告訴我們，熱力學的熵主要來自哪裏？
+\begin{solution}
+(a) $\ln 52! \approx 156.4$（用 Python：\texttt{math.lgamma(53)}），$\Delta S = \kB \times 156.4 \approx \SI{2.2e-21}{\joule\per\kelvin}$。
+
+(b) 融化 \SI{1}{g} 冰：$\frac{0.001 \times \num{3.34e5}}{273.15} \approx \SI{1.22}{\joule\per\kelvin}$，是洗牌的約 $\num{5.6e20}$ 倍。
+\begin{symlist}
+  \ln 52! & 約 156.4：洗亂的牌有 $52!$ 種排法 \\[3pt]
+  \kB & \SI{1.38e-23}{\joule\per\kelvin}，把 $\ln\Omega$ 換算成 \si{\joule\per\kelvin}
+\end{symlist}
+
+(c) 撲克牌只有 52 件東西；一克冰有 $\num{3.3e22}$ 個分子，每個分子都有位置、速度、轉動等許多選擇。
+熱力學的熵來自\textbf{分子層次}的排法，數量級遠遠超過任何我們肉眼能看見的「亂」。說「熵就是混亂」只是一個粗略的比喻：
+一副牌亂不亂，對熱力學而言幾乎毫無分別。
+\end{solution}
+\end{example}
+
+\subsection{熱為什麼由熱流向冷：數排法的解釋（選讀）}
+
+最後，用數微觀狀態解釋全章最基本的現象：熱由熱流向冷。我們用圖~\ref{fig:c10-count-three}(c) 的「能量子」模型。
+
+設物體 A 和 B 各由 3 個振子組成，合共有 6 份能量。一開始 A 有全部 6 份（A 熱，B 冷），然後讓兩者接觸，能量可以一份一份地在它們之間交換。
+用與圖~\ref{fig:c10-count-three}(c) 相同的方法（或組合數學的「隔板法」公式 $\Omega = \binom{q + N - 1}{q}$，$q$ 份能量分給 $N$ 個振子）數出每種分配的微觀態數：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccccccc|c@{}}
+\toprule
+A 的能量份數 $q_{\mathrm A}$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 合計 \\
+\midrule
+$\Omega_{\mathrm A}$ & 1 & 3 & 6 & 10 & 15 & 21 & 28 & \\
+$\Omega_{\mathrm B}$（B 有 $6 - q_{\mathrm A}$ 份） & 28 & 21 & 15 & 10 & 6 & 3 & 1 & \\
+$\Omega_{\text{合}} = \Omega_{\mathrm A}\Omega_{\mathrm B}$ & 28 & 63 & 90 & \textbf{100} & 90 & 63 & 28 & 462 \\
+機率 & 6\% & 14\% & 19\% & \textbf{22\%} & 19\% & 14\% & 6\% & 100\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+一開始 A 有 6 份，$\Omega_{\text{合}} = 28$；最可能的是平分（3 與 3），$\Omega_{\text{合}} = 100$。能量隨機交換一段時間後，系統多半會在中間附近：
+\textbf{能量由 A（熱）流向了 B（冷）}。只有 6 份能量、6 個振子時，偶然回到「A 有 6 份」的機會還有 6\%；
+但換成 A、B 各 100 個振子、合共 100 份能量，「A 獨得全部」的機率只有約 $\num{1.6e-23}$，而最可能的平分附近（A 有 40--60 份）已佔 91\%。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12cm, height=7cm, axis lines=left,
+  xlabel={A 的能量份數 $q_{\mathrm A}$（總數 100）}, ylabel={$\ln\Omega$},
+  xmin=0, xmax=100, ymin=0, ymax=215, xtick={0,20,...,100}, ytick={0,50,100,150,200}, clip=false,
+  legend style={at={(0.5,-0.3)}, anchor=north, legend columns=3, font=\small, draw=qmgray!40, fill=white, /tikz/every even column/.append style={column sep=0.4cm}}]
+  \addplot[qmred, very thick, mark=none] coordinates {(0,0.0) (5,18.3) (10,31.4) (15,42.2) (20,51.6) (25,59.9) (30,67.5) (35,74.4) (40,80.8) (45,86.8) (50,92.4) (55,97.7) (60,102.6) (65,107.4) (70,111.9) (75,116.1) (80,120.2) (85,124.2) (90,127.9) (95,131.6) (100,135.1)};
+  \addplot[qmblue, very thick, mark=none] coordinates {(0,135.1) (5,131.6) (10,127.9) (15,124.2) (20,120.2) (25,116.1) (30,111.9) (35,107.4) (40,102.6) (45,97.7) (50,92.4) (55,86.8) (60,80.8) (65,74.4) (70,67.5) (75,59.9) (80,51.6) (85,42.2) (90,31.4) (95,18.3) (100,0.0)};
+  \addplot[qmpurple, ultra thick, mark=none] coordinates {(0,135.1) (5,149.9) (10,159.3) (15,166.4) (20,171.8) (25,176.1) (30,179.3) (35,181.8) (40,183.5) (45,184.5) (50,184.8) (55,184.5) (60,183.5) (65,181.8) (70,179.3) (75,176.1) (80,171.8) (85,166.4) (90,159.3) (95,149.9) (100,135.1)};
+  \legend{$\ln\Omega_{\mathrm A}$, $\ln\Omega_{\mathrm B}$, $\ln\Omega_{\text{合}} = \ln\Omega_{\mathrm A} + \ln\Omega_{\mathrm B}$}
+  \fill[qmpurple] (axis cs:50,184.8) circle (2.5pt);
+  \node[qmpurple, anchor=north, align=center] at (axis cs:50,178) {\ding{172} 最高點：\\兩條斜率相等};
+  \fill[qmorange] (axis cs:100,135.1) circle (2.5pt);
+  \node[qmorange!80!black, anchor=west, align=left] at (axis cs:101,135.1) {\ding{173} 起點：\\A 獨得全部};
+  \draw[->, qmorange, thick] (axis cs:96,141) -- (axis cs:74,168);
+  \node[qmorange!80!black, anchor=north, font=\scriptsize] at (axis cs:82,152) {\ding{174} 能量流向 B};
+\end{axis}
+\end{tikzpicture}
+\caption{A、B 各 100 個振子，共享 100 份能量。紅線：A 的 $\ln\Omega$；藍線：B 的 $\ln\Omega$；紫線：兩者之和，即總熵除以 $\kB$。
+\ding{172} 總熵在平分處最大，那裏紅線與藍線的斜率大小相等；\ding{173} 若一開始 A 有全部能量，\ding{174} 能量會流向 B，令總熵沿紫線上升，直到最高點。}
+\label{fig:c10-einstein-solid}
+\end{figure}
+
+圖~\ref{fig:c10-einstein-solid} 還告訴我們\textbf{溫度}的微觀意義。能量流動的方向，是令總熵增加的方向：
+如果把一份能量由 A 移到 B，A 的熵減少「A 曲線的斜率」，B 的熵增加「B 曲線的斜率」。只要 B 的斜率較大，能量就會流向 B。
+當兩條曲線的斜率相等時，能量不再有淨流動——這就是熱平衡。所以，\textbf{熱平衡時相等的那個量，就是「熵對能量的斜率」}。
+第 1 章說熱平衡時相等的量叫溫度，於是（取倒數，令熱的物體斜率較小）：
+\begin{equation}
+  \frac{1}{T} = \frac{\Delta S}{\Delta U} \qquad\text{（體積不變時，加入少量能量 $\Delta U$，熵增加 $\Delta S$）}.
+  \label{eq:c10-T-micro}
+\end{equation}
+\begin{symlist}
+  \Delta U & 加入系統的少量能量（體積不變，所以全部是熱：$\Delta U = \delta Q$） \\[3pt]
+  \Delta S & 因此增加的熵 \\[3pt]
+  T & 溫度：熵對能量的斜率的倒數。冷的物體斜率大，收到一點能量，熵就增加很多
+\end{symlist}
+這條式子其實就是克勞修斯的 $\Delta S = \frac{\delta Q}{T}$ 倒過來寫。繞了一大圈，微觀的「數排法」與宏觀的「熱除以溫度」完美地接上了。
+這也解釋了例題 10.4 的「匯率」：冷的物體（$T$ 小）$\frac{\Delta S}{\Delta U}$ 大，同一份能量在那裏「值」更多的熵。
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「熵就是混亂程度」]
+\textbf{只是粗略的比喻。}更準確的說法是：熵量度「與宏觀描述相符的微觀排法有多少」（的對數）。
+「混亂」這個詞容易令人想到肉眼可見的亂（亂房、洗亂的牌），但例題 10.17 顯示，這種「亂」對熱力學熵的貢獻微不足道。
+而且有些看起來「整齊」的東西熵反而較大：例如某些條件下，硬球系統排成晶體比無序的液體有更多的活動空間（冊G）。
+\end{think}
+
+\begin{think}[常見誤解二：「每個微觀態機率相同，所以每個宏觀態機率也相同」]
+\textbf{不是。}等機率的是\textbf{微觀態}。不同的宏觀態包含的微觀態數目不同，所以機率不同。擲兩顆骰子，36 種組合機率相同，但「和為 7」的機率是「和為 2」的 6 倍。
+\end{think}
+
+\begin{think}[常見誤解三：「自由膨脹之後，分子『知道』要平均分佈」]
+\textbf{分子什麼都不知道。}每個分子只是按照牛頓定律亂碰亂撞。平均分佈之所以出現，純粹是因為「大約平均」的排法佔了幾乎全部。
+就像拋 100 枚硬幣得到約 50 枚正面，硬幣並不「知道」要平均。
+\end{think}
+
+\begin{physmeaning}[物理意義：熵是對「看不見的細節」的計數]
+\textbf{1. 為什麼重要。}$S = \kB\ln\Omega$ 把熱力學（熱、溫度、效率）和原子的世界（位置、速度、能量子）連在一起。
+它解釋了熵\textbf{為什麼}會增加：系統在所有微觀態之間隨機遊走，自然會走進佔絕大多數的那一類宏觀態。
+
+\textbf{2. 接近它的例子：}氣體擴散、墨水散開、熱由熱流向冷——都是「走向 $\Omega$ 最大」。
+
+\textbf{3. 「違反」它的例子：}在極少數粒子的系統中（例如 4 個分子），「全部擠在一邊」的機會是 $\frac{1}{16}$，經常發生。
+熵增加原理是一條\textbf{統計定律}，粒子越多越準確，對宏觀物體而言準確到無法察覺例外。
+
+\textbf{4. 科技應用：}統計力學（冊G）由 $\Omega$ 計算材料的一切熱性質；資訊科學的「資訊熵」（\S\ref{sec:c10-free-info}）用的是同一條公式；
+生物物理用它理解蛋白質摺疊與橡皮筋的彈性。
+\end{physmeaning}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 宏觀態（少數大量）vs 微觀態（每個粒子的細節）；多重性 $\Omega$；等機率原理：宏觀態的機率 $\propto \Omega$。
+  \item 數微觀狀態：宏觀描述 $\to$ 每個粒子的選擇 $\to$ 數 $\Omega$ $\to$ 比較，$S = \kB\ln\Omega$。
+  \item 粒子越多，最可能的宏觀態越壓倒性（相對寬度 $\sim \frac{1}{2\sqrt{N}}$）。
+  \item 用 $\ln$ 是因為 $\Omega$ 相乘而熵相加；自由膨脹 $\Omega \times 2^N$ $\Rightarrow$ $\Delta S = N\kB\ln 2 = nR\ln 2$，與 \S\ref{sec:c10-calc} 一致。
+  \item 熱平衡時兩物體的 $\frac{\Delta S}{\Delta U}$ 相等，$\frac{1}{T} = \frac{\Delta S}{\Delta U}$。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{時間之箭}
+\label{sec:c10-arrow}
+% ------------------------------------------------------------
+
+\begin{bridge}
+\S\ref{sec:c10-micro} 告訴我們：熵增加，是因為系統自然地走進微觀態最多的宏觀態。現在可以回到本章開頭的倒播影片（圖~\ref{fig:c10-rewind}），
+回答問題 Q5：既然牛頓定律對時間對稱，為什麼雞蛋只會打碎、不會復原？答案只有一句話——\textbf{不是不可能，而是機率小得壓倒一切}。
+本節把這句話變成數字，並簡單談談它背後更深的問題：宇宙為什麼從低熵開始。
+\end{bridge}
+
+\subsection{不可逆就是「機率壓倒性」}
+
+想像你拍下一滴墨水在清水中散開的影片，然後做一件在現實中做不到、但在想像中可以的事：
+在影片最後一格的那一瞬間，把\textbf{每一個}分子的速度都準確地反過來。按照牛頓定律（它們對時間對稱），每個分子都會沿原路倒退回去，
+墨水會重新聚成一滴——正是倒播的影片。所以，「墨水自己聚回一滴」的微觀態\textbf{確實存在}，它並不違反任何力學定律。
+
+問題是：這樣的微觀態有多少？在所有「看起來是一杯淡藍色的水」的微觀態中，只有極少極少數，它們的速度剛好經過精確的安排，會令墨水聚回一滴；
+其餘絕大多數，都只會令墨水繼續保持均勻。\S\ref{sec:c10-micro} 的語言：「均勻」這個宏觀態的 $\Omega$，比「聚成一滴」的 $\Omega$ 大得無法想像。
+隨便抽一個微觀態，抽中後者的機會實際上是零。
+
+\begin{keyidea}[時間之箭的統計解釋]
+一個宏觀過程「只會單向發生」，意思是：反方向的過程需要系統由 $\Omega$ 大的宏觀態自發地走到 $\Omega$ 小的宏觀態，
+其機率大約是 $\frac{\Omega_{\text{小}}}{\Omega_{\text{大}}} = \ee^{-\frac{\Delta S}{\kB}}$。對宏觀物體，$\frac{\Delta S}{\kB}$ 是 $10^{20}$ 以上的數，
+這個機率小到在宇宙的整個歷史中都不會發生一次。這就是\kw{時間之箭}{arrow of time}：熵增加的方向，就是我們稱為「未來」的方向。
+\end{keyidea}
+
+上面的 $\ee^{-\frac{\Delta S}{\kB}}$ 只是把 $S = \kB\ln\Omega$ 倒過來寫：$\Omega = \ee^{\frac{S}{\kB}}$，所以 $\frac{\Omega_{\text{小}}}{\Omega_{\text{大}}} = \ee^{\frac{S_{\text{小}} - S_{\text{大}}}{\kB}}$。
+\begin{symlist}
+  \Omega_{\text{大}},\ \Omega_{\text{小}} & 正向終點、反向終點宏觀態的微觀態數目 \\[3pt]
+  \Delta S & 正向過程的熵增加 $S_{\text{大}} - S_{\text{小}}$（\si{\joule\per\kelvin}） \\[3pt]
+  \frac{\Delta S}{\kB} & 純數字；宏觀過程通常大於 $10^{20}$
+\end{symlist}
+它和第 7 章的波茲曼因子 $\ee^{-\frac{E}{\kB T}}$ 長得很像，這不是巧合（冊G 會說明兩者的關係）。
+
+\begin{history}[歷史小故事：馬克士威的一杯水]
+1870 年，馬克士威在一封信中這樣形容第二定律：「熱力學第二定律的真確程度，就和這句話一樣：
+如果你把一杯水倒進大海，你不能再把同一杯水取回來。」這句話說得非常準確：取回同一杯水\textbf{不是}被任何定律禁止的，只是做不到。
+1876 年，洛施密特向波茲曼提出「\kw{可逆性悖論}{reversibility paradox}」：既然力學定律可逆，熵怎能只增不減？波茲曼的回答（據說）是：「那你去把它們倒轉過來吧！」
+\end{history}
+
+\subsection{判斷方法：\texorpdfstring{$2^{-N}$}{2 to the -N} 估算法}
+
+要感受「機率小得壓倒一切」有多小，最簡單的例子是 \S\ref{sec:c10-micro} 的氣體：$N$ 個分子隨機分佈在盒子兩半，\textbf{全部}碰巧回到左半的機率是多少？
+
+\begin{keyidea}[判斷方法：$2^{-N}$ 估算法]
+\begin{enumerate}
+  \item \textbf{數出「獨立的選擇」：}$N$ 個分子，每個有 2 種選擇（左或右）。
+  \item \textbf{寫出機率：}全部在左的機率 $= \frac{1}{2^N} = 2^{-N}$。
+  \item \textbf{換成 10 的次方：}$2 = 10^{0.301}$，所以 $2^{-N} = 10^{-0.301N}$。只需要把 $N$ 乘以 0.3，就知道小數點後有幾個零。
+  \item \textbf{與「機會的總數」比較：}估算在可用的時間內能「試」多少次；若試的次數遠少於 $10^{0.301N}$，這件事實際上不會發生。
+\end{enumerate}
+\end{keyidea}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+分子數 $N$ & 全部在左的機率 $2^{-N}$ & 感覺 \\
+\midrule
+4 & $\frac{1}{16} \approx 0.06$ & 經常發生 \\
+10 & $\num{9.8e-4}$（約千分之一） & 偶然發生 \\
+100 & $\num{7.9e-31}$ & 宇宙歷史中也等不到（見例題 10.18） \\
+1000 & $\num{9.3e-302}$ & 小數點後 301 個零 \\
+$\num{6.0e23}$（1 mol） & $10^{-\num{1.8e23}}$ & 小數點後 $\num{1.8e23}$ 個零 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{example}[宇宙的年齡夠不夠等？]
+假設一個盒子中的分子每秒「重新洗牌」$10^{10}$ 次（大約是空氣分子的碰撞頻率，第 5 章 \S5.7），宇宙的年齡約 \SI{4.35e17}{s}（138 億年）。
+(a) 從宇宙誕生至今，一共能「試」多少次？(b) 分子數目 $N$ 最多是多少，才有希望在這段時間內看見「全部回到左半」一次？
+(c) 一個 \SI{1}{L} 的盒子（約 $\num{2.5e22}$ 個空氣分子）呢？
+\begin{solution}
+(a) 試的次數 $\approx \num{4.35e17} \times 10^{10} = \num{4.35e27}$ 次。
+
+(b) 需要 $2^N \lesssim \num{4.35e27}$。兩邊取以 2 為底的指數：$N \lesssim \frac{\log_{10}(\num{4.35e27})}{0.301} = \frac{27.64}{0.301} \approx 92$。
+\begin{symlist}
+  2^N & $N$ 個分子的排法總數，其中只有 1 種是「全在左」 \\[3pt]
+  \num{4.35e27} & 宇宙年齡內可以「試」的次數 \\[3pt]
+  0.301 & $\log_{10}2$
+\end{symlist}
+即使從宇宙大爆炸一直等到今天，也只能期望看見\textbf{不到一百個}分子自己擠回一邊。
+
+(c) $2^{-\num{2.5e22}} = 10^{-\num{7.5e21}}$，而我們只有 $\num{4.35e27} \approx 10^{27.6}$ 次機會。兩者相差 $10^{\num{7.5e21}}$ 倍——「永遠不會發生」是最準確的形容。
+\begin{symlist}
+  \num{2.5e22} & \SI{1}{L} 空氣中的分子數（第 4 章：$\frac{pV}{\kB T}$） \\[3pt]
+  10^{27.6} & 例題 (a) 的「試」的次數
+\end{symlist}
+\end{solution}
+\end{example}
+
+\begin{example}[墨水聚回一滴的機率]
+把 \SI{0.05}{mL} 的一滴墨水（約含 $10^{17}$ 個染料分子，只取數量級）滴進 \SI{250}{mL} 清水，均勻散開後，所有染料分子\textbf{同時}碰巧回到原來那一滴的體積內，機率大約是多少？
+\begin{solution}
+每個染料分子在水中隨機分佈，落在原來那一滴體積內的機率是體積比 $\frac{0.05}{250} = \num{2e-4}$。$10^{17}$ 個分子獨立，所以機率
+\[ (\num{2e-4})^{10^{17}} = 10^{10^{17} \times \log_{10}(\num{2e-4})} = 10^{-3.7 \times 10^{17}} . \]
+這是 $2^{-N}$ 估算法的推廣：把「2 個選擇」換成「每個分子落在指定區域的機率 $p$」，機率就是 $p^N$。
+\begin{symlist}
+  p & 每個分子剛好落在指定區域的機率（這裏是體積比 $\num{2e-4}$） \\[3pt]
+  N & 分子數目，約 $10^{17}$ \\[3pt]
+  p^N & 所有分子同時落在該區域的機率
+\end{symlist}
+與例題 10.18 的 $10^{27.6}$ 次機會相比，完全不可能。所以倒播的墨水影片「一看就知是假的」。
+\end{solution}
+\end{example}
+
+\subsection{看着熵增加：艾倫費斯特模型}
+
+1907 年，艾倫費斯特夫婦（Paul 與 Tatyana Ehrenfest）提出一個簡單得像遊戲的模型，令人可以「看見」熵的增加和漲落。
+
+\textbf{規則：}盒子分左右兩半，$N$ 個分子一開始全部在左邊。每一步，隨機選一個分子（每個機會均等），把它搬到另一邊。重複很多步。
+
+這個\kw{艾倫費斯特模型}{Ehrenfest model}的每一步都是可逆的：搬過去的分子，下一步也可能被搬回來。規則中沒有任何「偏向右邊」的東西。
+圖~\ref{fig:c10-ehrenfest} 是用電腦模擬的結果（橫軸是「平均每個分子被選中的次數」，即步數除以 $N$）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=13.4cm, height=7.4cm, axis lines=left,
+  xlabel={步數 $\div N$（平均每個分子被搬動的次數）}, ylabel={左邊分子的比例},
+  xmin=0, xmax=6.2, ymin=0, ymax=1.08, xtick={0,1,...,6}, ytick={0,0.25,0.5,0.75,1},
+  clip=false,
+  legend style={at={(0.5,0.99)}, anchor=north, legend columns=3, font=\small, draw=qmgray!40, /tikz/every even column/.append style={column sep=0.3cm}}]
+  \addplot[qmorange, thick, const plot] coordinates {(0.000,1.000) (0.100,0.900) (0.200,0.800) (0.300,0.700) (0.400,0.600) (0.500,0.500) (0.600,0.400) (0.700,0.300) (0.800,0.400) (0.900,0.300) (1.000,0.400) (1.100,0.300) (1.200,0.200) (1.300,0.300) (1.400,0.400) (1.500,0.300) (1.600,0.200) (1.700,0.300) (1.800,0.400) (1.900,0.500) (2.000,0.400) (2.100,0.500) (2.200,0.400) (2.300,0.500) (2.400,0.400) (2.500,0.300) (2.600,0.200) (2.700,0.300) (2.800,0.400) (2.900,0.300) (3.000,0.400) (3.100,0.500) (3.200,0.400) (3.300,0.500) (3.400,0.400) (3.500,0.300) (3.600,0.200) (3.700,0.300) (3.800,0.400) (3.900,0.300) (4.000,0.400) (4.100,0.500) (4.200,0.400) (4.300,0.500) (4.400,0.600) (4.500,0.500) (4.600,0.600) (4.700,0.500) (4.800,0.600) (4.900,0.700) (5.000,0.600) (5.100,0.700) (5.200,0.600) (5.300,0.500) (5.400,0.600) (5.500,0.500) (5.600,0.400) (5.700,0.300) (5.800,0.400) (5.900,0.500) (6.000,0.600)};
+  \addplot[qmblue, thick] coordinates {(0.000,1.000) (0.050,0.950) (0.100,0.920) (0.150,0.890) (0.200,0.840) (0.250,0.790) (0.300,0.760) (0.350,0.770) (0.400,0.760) (0.450,0.710) (0.500,0.680) (0.550,0.670) (0.600,0.700) (0.650,0.650) (0.700,0.600) (0.750,0.570) (0.800,0.540) (0.850,0.530) (0.900,0.500) (0.950,0.490) (1.000,0.520) (1.050,0.510) (1.100,0.520) (1.150,0.570) (1.200,0.520) (1.250,0.510) (1.300,0.520) (1.350,0.510) (1.400,0.520) (1.450,0.550) (1.500,0.560) (1.550,0.550) (1.600,0.540) (1.650,0.550) (1.700,0.540) (1.750,0.550) (1.800,0.520) (1.850,0.490) (1.900,0.500) (1.950,0.490) (2.000,0.480) (2.050,0.510) (2.100,0.500) (2.150,0.530) (2.200,0.520) (2.250,0.550) (2.300,0.580) (2.350,0.530) (2.400,0.540) (2.450,0.570) (2.500,0.560) (2.550,0.530) (2.600,0.520) (2.650,0.510) (2.700,0.520) (2.750,0.490) (2.800,0.480) (2.850,0.490) (2.900,0.500) (2.950,0.510) (3.000,0.500) (3.050,0.470) (3.100,0.440) (3.150,0.410) (3.200,0.400) (3.250,0.430) (3.300,0.460) (3.350,0.490) (3.400,0.440) (3.450,0.430) (3.500,0.420) (3.550,0.430) (3.600,0.440) (3.650,0.430) (3.700,0.400) (3.750,0.350) (3.800,0.400) (3.850,0.390) (3.900,0.420) (3.950,0.450) (4.000,0.500) (4.050,0.510) (4.100,0.500) (4.150,0.510) (4.200,0.540) (4.250,0.510) (4.300,0.520) (4.350,0.530) (4.400,0.520) (4.450,0.490) (4.500,0.520) (4.550,0.490) (4.600,0.500) (4.650,0.490) (4.700,0.500) (4.750,0.530) (4.800,0.500) (4.850,0.450) (4.900,0.460) (4.950,0.470) (5.000,0.460) (5.050,0.430) (5.100,0.420) (5.150,0.430) (5.200,0.480) (5.250,0.490) (5.300,0.480) (5.350,0.470) (5.400,0.460) (5.450,0.450) (5.500,0.440) (5.550,0.390) (5.600,0.420) (5.650,0.390) (5.700,0.420) (5.750,0.410) (5.800,0.420) (5.850,0.450) (5.900,0.480) (5.950,0.470) (6.000,0.500)};
+  \addplot[qmred, very thick] coordinates {(0.000,1.000) (0.050,0.952) (0.100,0.918) (0.150,0.882) (0.200,0.848) (0.250,0.812) (0.300,0.790) (0.350,0.760) (0.400,0.742) (0.450,0.708) (0.500,0.694) (0.550,0.684) (0.600,0.664) (0.650,0.648) (0.700,0.632) (0.750,0.620) (0.800,0.612) (0.850,0.606) (0.900,0.604) (0.950,0.590) (1.000,0.594) (1.050,0.596) (1.100,0.580) (1.150,0.576) (1.200,0.564) (1.250,0.552) (1.300,0.544) (1.350,0.542) (1.400,0.526) (1.450,0.528) (1.500,0.532) (1.550,0.528) (1.600,0.518) (1.650,0.508) (1.700,0.498) (1.750,0.500) (1.800,0.488) (1.850,0.492) (1.900,0.492) (1.950,0.488) (2.000,0.496) (2.050,0.496) (2.100,0.488) (2.150,0.488) (2.200,0.486) (2.250,0.488) (2.300,0.484) (2.350,0.484) (2.400,0.494) (2.450,0.482) (2.500,0.488) (2.550,0.488) (2.600,0.488) (2.650,0.490) (2.700,0.484) (2.750,0.490) (2.800,0.504) (2.850,0.502) (2.900,0.514) (2.950,0.508) (3.000,0.516) (3.050,0.518) (3.100,0.518) (3.150,0.514) (3.200,0.512) (3.250,0.514) (3.300,0.522) (3.350,0.526) (3.400,0.524) (3.450,0.502) (3.500,0.502) (3.550,0.494) (3.600,0.500) (3.650,0.498) (3.700,0.490) (3.750,0.492) (3.800,0.484) (3.850,0.476) (3.900,0.488) (3.950,0.484) (4.000,0.494) (4.050,0.488) (4.100,0.486) (4.150,0.482) (4.200,0.484) (4.250,0.494) (4.300,0.492) (4.350,0.496) (4.400,0.506) (4.450,0.504) (4.500,0.494) (4.550,0.496) (4.600,0.502) (4.650,0.500) (4.700,0.492) (4.750,0.486) (4.800,0.488) (4.850,0.494) (4.900,0.492) (4.950,0.494) (5.000,0.484) (5.050,0.480) (5.100,0.466) (5.150,0.472) (5.200,0.478) (5.250,0.478) (5.300,0.482) (5.350,0.490) (5.400,0.500) (5.450,0.508) (5.500,0.500) (5.550,0.504) (5.600,0.496) (5.650,0.500) (5.700,0.496) (5.750,0.494) (5.800,0.500) (5.850,0.498) (5.900,0.502) (5.950,0.498) (6.000,0.490)};
+  \addplot[qmgray, dashed, domain=0:6] {0.5};
+  \legend{$N = 10$, $N = 100$, $N = 1000$}
+  \node[qmorange!80!black, anchor=south, font=\small] at (axis cs:4.95,0.74) {\ding{172}};
+  \node[qmblue, anchor=north, font=\small] at (axis cs:4.3,0.34) {\ding{173}};
+  \node[qmred, anchor=south, font=\small] at (axis cs:1.45,0.62) {\ding{174}};
+\end{axis}
+\end{tikzpicture}
+\caption{艾倫費斯特模型的電腦模擬：$N$ 個分子一開始全在左邊，每一步隨機把一個分子搬到另一邊。
+\ding{172} $N = 10$：比例在 0.2 到 0.7 之間劇烈跳動，偶然回到很「不平均」的狀態；
+\ding{173} $N = 100$：很快趨向 0.5，之後的漲落約 $\pm 0.05$；
+\ding{174} $N = 1000$：平滑地衰減到 0.5，漲落只有約 $\pm 0.02$，幾乎看不見。}
+\label{fig:c10-ehrenfest}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c10-ehrenfest}：
+\begin{itemize}
+  \item \ding{172} \textbf{$N = 10$：}漲落很大。比例常常偏離 0.5 達 0.2；如果讓它一直跑下去，偶然還會回到「全部在左」（機率約千分之一，每隔約一千步就有機會）。
+        對這麼少的分子，「時間之箭」是模糊的：把這段影片倒播，你分辨不出正反。
+  \item \ding{173} \textbf{$N = 100$：}大約在步數 $\div N \approx 1$ 到 2 之間到達一半，之後在 0.5 附近小幅擺動（\S\ref{sec:c10-micro} 的寬度 $\frac{1}{2\sqrt{N}} = 0.05$）。
+  \item \ding{174} \textbf{$N = 1000$：}曲線幾乎是一條平滑的指數衰減，之後緊貼 0.5（寬度 $\frac{1}{2\sqrt{1000}} \approx 0.016$）。
+        它看起來就像一條「定律」：比例由 1 單調地降到 0.5，永不回頭。
+\end{itemize}
+對 $N \sim 10^{23}$，漲落小到任何儀器都量不出來，曲線\textbf{就是}熱力學的預測。熱力學第二定律，就是大數目的統計在我們眼中的樣子。
+同樣的規則、同樣可逆的每一步，粒子少時看不出方向，粒子多時方向清晰得像鐵律——時間之箭是\kw{湧現}{emergence}出來的。
+
+\conceptcard{時間之箭}{arrow of time}
+{時間有一個明確的方向：由過去到未來。在熱力學中，這個方向就是孤立系統的熵增加的方向；它不是來自某條不對稱的微觀定律，而是來自大量粒子的統計，以及低熵的起點。}
+{雞蛋打碎、奶茶變涼、墨水散開、香水味在房間中擴散、人會變老——全部都是熵增加的過程，倒播時一眼看出是假的。}
+{偵探與法醫由「熵留下的痕跡」（屍體冷卻、咖啡漬擴散）推斷過去；地質學家、考古學家讀取岩層和化石的紀錄；電腦記憶體寫入資料也是一個不可逆過程。}
+{\textbf{沙灘上的腳印}：走過沙灘會留下腳印（有序的紀錄），浪來了把它們抹平（熵增加）；你從未見過浪把平滑的沙面「抹」出一行腳印。
+ 腳印永遠記錄過去，而不是預告未來。}
+
+\subsection{更深的問題：為什麼過去的熵比較低？}
+
+統計解釋回答了「為什麼熵會增加」，卻留下一個更深的謎。細想一下：統計論證本身對時間是\textbf{對稱}的。
+如果你現在看見一杯半融的冰水，按照同樣的機率推理，它在未來很可能變成完全融化的水（熵增加）；
+可是，同樣的推理也會說：它在\textbf{過去}更可能是……完全融化的水，只是剛好漲落出一塊冰（因為高熵的過去有多得多的微觀態）！
+這當然是荒謬的：我們知道，五分鐘前有人把冰塊放進了水裏。
+
+要避免這個荒謬的結論，必須加上一個額外的事實：\textbf{過去的熵比現在低}。我們的記憶、照片、化石、打碎的雞蛋，全部都是「過去」的紀錄，
+因為它們都是由一個熵更低的過去演變而來。追溯下去，整個可觀測宇宙在大約 138 億年前的熵非常低——物理學家稱之為\kw{過去假說}{past hypothesis}。
+
+宇宙早期的物質分佈極其均勻（今天量到的\kw{宇宙微波背景輻射}{cosmic microwave background}，各方向的溫度相差只有約十萬分之一）。
+對一般的氣體，均勻是高熵；但在萬有引力主導的情況下，物質會自發地聚集成星系、恆星和行星，所以均勻反而是\textbf{低熵}的狀態。
+宇宙由這個低熵的起點出發，一直在「下坡」：恆星燃燒、發光，地球吸收低熵的陽光（\S\ref{sec:c10-increase}），生命由此而生。
+\textbf{為什麼}宇宙從這樣一個低熵的狀態開始，是今天宇宙學最深的未解問題之一。本書點到即止。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{10.5cm}@{}}
+\toprule
+「箭」 & 內容 \\
+\midrule
+熱力學之箭 & 孤立系統的熵增加（本章） \\
+心理之箭 & 我們記得過去、不記得未來：記憶的形成需要產生熵（\S\ref{sec:c10-free-info} 的蘭道爾原理） \\
+輻射之箭 & 電台發出的電磁波向外擴散，而不是由四方八面匯聚到天線（冊D） \\
+宇宙學之箭 & 宇宙在膨脹，而不是收縮 \\
+\bottomrule
+\end{tabular}
+\end{center}
+多數物理學家相信，前三支箭最終都源於熱力學之箭，而熱力學之箭又源於宇宙早期的低熵起點。
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「第二定律是絕對的，熵在任何時刻都不會減少」]
+\textbf{它是統計定律。}對很少粒子的系統、很短的時間，熵偶然減少是會發生的：例如圖~\ref{fig:c10-ehrenfest} 中 $N = 10$ 的漲落。
+2002 年，澳洲的實驗者用光鉗拖動水中一粒微米大小的小珠，在約兩秒以內的時間尺度上直接觀察到了「短暫違反第二定律」的事件，
+而且它們出現的頻率與統計理論的預測吻合。對宏觀物體，這種漲落的機率是 $10^{-10^{20}}$ 之類的數字，實際上永遠不會出現。
+\end{think}
+
+\begin{think}[常見誤解二：「時間之箭來自某條尚未發現的、不對稱的基本定律」]
+\textbf{不需要。}艾倫費斯特模型的每一步都是對稱的，時間之箭卻清楚地湧現出來。需要的只是兩樣東西：\textbf{大量}粒子，以及\textbf{低熵的起點}。
+（粒子物理的弱相互作用中確實有極微小的時間不對稱，但它與日常的時間之箭無關。）
+\end{think}
+
+\begin{think}[常見誤解三：「熵增加令時間流逝；如果熵減少，時間就會倒流」]
+\textbf{不是。}熵的增加\textbf{定義}了時間的方向（我們把熵較低的一方稱為「過去」），但它不是推動時間的「引擎」。
+雪櫃裏的冰塊熵減少了，雪櫃裏的時間並沒有倒流——因為廚房的熵增加得更多，總熵仍在增加。
+\end{think}
+
+\begin{physmeaning}[物理意義：時間之箭是大數目的統計]
+\textbf{1. 為什麼重要。}它解決了一個困擾物理學家百多年的矛盾：可逆的微觀定律怎樣產生不可逆的宏觀世界？答案是機率，而不是新的力。
+
+\textbf{2. 接近「可逆」的例子：}極少粒子的系統（幾個分子、一粒布朗運動的微粒）：漲落大，時間方向模糊。
+
+\textbf{3. 強烈「不可逆」的例子：}一切宏觀現象：$\frac{\Delta S}{\kB} \sim 10^{20}$ 以上，反向過程的機率 $\ee^{-10^{20}}$。
+
+\textbf{4. 科技應用：}微機械和分子馬達（例如細胞中的驅動蛋白）在漲落顯著的尺度下工作，工程師要用「\kw{漲落定理}{fluctuation theorem}」設計它們；
+納米科技、單分子生物物理實驗都直接量度熵的漲落。
+\end{physmeaning}
+
+\begin{simplebox}
+雞蛋打碎之後，「碎」的排法比「完整」的排法多了天文數字那麼多倍。打碎的蛋自己復原，並沒有違反任何物理定律，只是機率小到即使等待整個宇宙的年齡也不會發生一次。
+粒子少的時候（例如 10 個），「倒過來」的事情時有發生，時間看不出方向；粒子多的時候，方向就清晰得像鐵律。至於宇宙為什麼一開始處於熵很低的狀態，那是另一個仍未解開的謎。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 倒轉的微觀態存在，但佔的比例約 $\ee^{-\frac{\Delta S}{\kB}}$，對宏觀物體等於零：不可逆 $=$ 機率壓倒性。
+  \item $2^{-N}$ 估算法：$2^{-N} = 10^{-0.301N}$；宇宙年齡內最多只能等到約 90 個分子自己擠回一邊。
+  \item 艾倫費斯特模型：每步可逆，粒子多時方向清晰，漲落 $\sim \frac{1}{2\sqrt{N}}$。
+  \item 時間之箭需要低熵的起點（過去假說）；宇宙早期的低熵來源仍是未解之謎。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{熱力學第三定律與絕對零度}
+\label{sec:c10-third}
+% ------------------------------------------------------------
+
+\begin{bridge}
+克勞修斯的定義只給出熵的\textbf{差} $\Delta S$；波茲曼的公式 $S = \kB\ln\Omega$ 卻好像給出了熵的\textbf{絕對值}。兩者怎樣接上？熵的「零點」在哪裏？
+本節回答問題 Q6：走到溫度的盡頭——絕對零度，熵會怎樣？絕對零度能否到達？途中我們會重遇第 6 章「凍結」的自由度，
+並參觀人類製造過的最冷的地方。
+\end{bridge}
+
+\subsection{熵的零點}
+
+溫度越低，系統的能量越少，能取的微觀態也越少。一直降溫，系統最終會落到能量最低的狀態——\kw{基態}{ground state}。
+對一塊\textbf{完美的晶體}（每個原子都在正確的位置，沒有缺陷、沒有雜質），基態只有\textbf{一種}排法：$\Omega = 1$。於是
+\[ S = \kB\ln 1 = 0 . \]
+
+\begin{definition}[熱力學第三定律]
+當溫度趨向絕對零度時，完美晶體的熵趨向零：
+\begin{equation}
+  \lim_{T \to 0} S = 0 \qquad\text{（完美晶體）}.
+  \label{eq:c10-third-law}
+\end{equation}
+\end{definition}
+\begin{symlist}
+  \lim_{T \to 0} & 「$T$ 越來越接近 0 時，趨向的值」（冊A 第 4 章的極限） \\[3pt]
+  S & 熵（\si{\joule\per\kelvin}）；第三定律為熵提供了絕對的零點，於是可以談「一塊銅的熵是多少」，而不只是熵變
+\end{symlist}
+
+\kw{熱力學第三定律}{third law of thermodynamics}最早由德國化學家能斯特在 1906 年以另一種形式提出（稱為\kw{能斯特熱定理}{Nernst heat theorem}：
+溫度趨向零時，任何等溫過程的熵變趨向零），1911 年普朗克把它改寫成「熵趨向零」。能斯特因此獲得 1920 年諾貝爾化學獎。
+
+有了零點，我們可以量度物質的\kw{絕對熵}{absolute entropy}：由接近 \SI{0}{K} 開始，一步一步加熱，每一步量熱容 $C$，用 \S\ref{sec:c10-calc} 的方法把 $\frac{C\,\Delta T}{T}$ 全部加起來，
+遇到相變再加 $\frac{mL}{T}$。化學手冊中列出的「標準莫耳熵」就是這樣量出來的（\SI{25}{\degreeCelsius}、1 bar；單位 \si{\joule\per\mole\per\kelvin}）：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lc|lc@{}}
+\toprule
+物質 & 莫耳熵 & 物質 & 莫耳熵 \\
+\midrule
+鑽石 & 2.4 & 液態水 & 70 \\
+石墨 & 5.7 & 氦氣 & 126 \\
+銅 & 33 & 水蒸氣（理想氣體） & 189 \\
+鐵 & 27 & 氮氣 & 192 \\
+\bottomrule
+\end{tabular}
+\end{center}
+規律一目了然：硬而有序的晶體（鑽石）熵最小，軟一點的固體（銅）大一些，液體再大，氣體最大；複雜的分子（氮氣可以轉動）比簡單的原子（氦）大。
+鑽石的熵比石墨小，因為鑽石的鍵更硬，原子振動得更少（第 6 章 \S6.6：鑽石的低溫比熱特別小）。
+
+\conceptcard{絕對零度}{absolute zero}
+{熱力學溫標的零點 \SI{0}{K}（$= \SI{-273.15}{\degreeCelsius}$）。在這個極限中，系統處於能量最低的基態；對完美晶體 $\Omega = 1$、$S = 0$。它可以無限接近，卻永遠到不了。}
+{太空深處的宇宙微波背景約 \SI{2.7}{K}；實驗室中的稀釋冰箱約 \SI{10}{mK}；原子氣體的紀錄約 \SI{38}{pK}。}
+{定義開爾文溫標（第 1 章）；計算物質的絕對熵；極低溫下出現超導、超流體、玻色—愛因斯坦凝聚等量子現象，是量子電腦和精密量度的基礎。}
+{\textbf{樓梯的最底層}：每走一級，只能走剩下高度的一半（或三分之一），走多少級都還差一點點。你可以離地面近到無法量度，但永遠不能踏上地面。}
+
+\subsection{後果一：熱容必須趨向零}
+
+第三定律有一個可以直接用實驗檢驗的後果。假設某物質的比熱容一直到 \SI{0}{K} 都保持常數 $c$。
+把它由很低的溫度 $T_0$ 加熱到 \SI{300}{K}，熵變是 $mc\ln\frac{300}{T_0}$（式~\eqref{eq:c10-S-heat}）。看看 $T_0$ 越來越小時會怎樣：
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$T_0$ & \SI{1}{K} & \SI{1}{mK} & \SI{1}{nK} \\
+\midrule
+$\ln\frac{300}{T_0}$ & 5.7 & 12.6 & 26.4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+$T_0$ 每小 1000 倍，$\ln$ 就多 6.9，永無止境。如果 $c$ 真的是常數，由 \SI{0}{K} 到 \SI{300}{K} 的熵變就是無限大——那麼 \SI{300}{K} 時的熵也是無限大，這不合理。
+所以，\textbf{溫度趨向零時，熱容必須趨向零}，而且要降得夠快，令 $\frac{C}{T}$ 曲線下的面積（圖~\ref{fig:c10-heating-area} 的方法）保持有限。
+
+這正是第 6 章 \S6.6 看到的現象：低溫時，自由度一個接一個「凍結」，熱容降向零。實驗發現，絕緣晶體在極低溫時 $C \propto T^3$（\kw{德拜定律}{Debye law}，冊G），
+金屬中還多了一項 $\propto T$（來自電子，冊E 第 11 章）。古典的能量均分定理（每個平方項 $\frac{1}{2}\kB T$，熱容不隨溫度變）在低溫必然失敗——
+第三定律從另一個角度，再次說明古典物理不夠用，需要量子力學。
+
+\subsection{殘餘熵：不完美的晶體}
+
+第三定律說的是\textbf{完美}晶體。有些物質冷卻時「來不及」排整齊，在 \SI{0}{K} 附近仍然保留一些排法上的自由，留下\kw{殘餘熵}{residual entropy}。
+這為「$S = \kB\ln\Omega$」提供了一個漂亮的實驗檢驗。
+
+\begin{example}[一氧化碳晶體的殘餘熵]
+一氧化碳分子 CO 的兩端（C 和 O）很相似，結晶時每個分子可以「C 在左」或「O 在左」，而兩種方向的能量差極小。
+晶體在高溫形成時兩種方向隨機混雜，冷卻後分子被「凍住」，不能再轉身。
+(a) 一莫耳 CO 晶體在 \SI{0}{K} 附近有多少種排法？(b) 預測殘餘熵。(c) 實驗量得約 \SI{4.6}{\joule\per\mole\per\kelvin}，比較並解釋。
+\begin{solution}
+(a) $\NA$ 個分子，每個 2 種方向：$\Omega = 2^{\NA}$。
+
+(b) $S = \kB\ln 2^{\NA} = \NA\kB\ln 2 = R\ln 2 = 8.314 \times 0.693 \approx \SI{5.76}{\joule\per\mole\per\kelvin}$。
+\begin{symlist}
+  \Omega = 2^{\NA} & 每個分子 2 種方向，$\NA$ 個分子 \\[3pt]
+  \NA\kB = R & 第 4 章 \S4.5
+\end{symlist}
+（和一莫耳氣體自由膨脹的熵變完全一樣——都是「每個粒子 2 個選擇」。）
+
+(c) 實驗值約 \SI{4.6}{\joule\per\mole\per\kelvin}，是預測的 80\%。說明分子並非\textbf{完全}隨機：結晶時已有部分分子按能量稍低的方式排好。
+預測與實驗在數量級上吻合，有力地支持了「熵就是數排法」。
+\end{solution}
+\end{example}
+
+冰也有殘餘熵。每個水分子的氫原子有好幾種擺法，都符合「每個氧原子旁邊有兩個近的氫」的規則。1935 年，鮑林用數排法估計冰的殘餘熵是 $R\ln\frac{3}{2} \approx \SI{3.37}{\joule\per\mole\per\kelvin}$，
+與實驗值 \SI{3.4}{\joule\per\mole\per\kelvin} 幾乎完全一致。玻璃（非晶體）則有大得多的殘餘熵，因為它根本是一團「凍住了的液體」。
+
+\subsection{後果二：絕對零度不可到達}
+
+第三定律的另一個著名後果是：\textbf{不可能用有限的步驟把任何物體冷卻到絕對零度}。這叫\kw{不可到達原理}{unattainability principle}。
+
+用一個具體的降溫方法說明：\kw{絕熱去磁}{adiabatic demagnetization}。某些鹽類含有許多小磁針（原子的磁矩），在磁場中會排整齊，熵較低；沒有磁場時亂指，熵較高。
+降溫分兩步，反覆進行（圖~\ref{fig:c10-demag}）：
+\begin{enumerate}
+  \item \textbf{等溫磁化（豎直向下）：}在與冷源接觸下加上強磁場，小磁針排整齊，熵下降；放出的熱由冷源帶走，溫度不變。
+  \item \textbf{絕熱去磁（水平向左）：}與冷源隔開（絕熱），慢慢撤走磁場。過程可逆絕熱，熵不變；小磁針要重新變亂，需要能量，只能從晶格振動中取，所以溫度下降。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=11.5cm, height=7.2cm, axis lines=left,
+  xlabel={溫度 $T$（相對單位）}, ylabel={熵 $S$（相對單位）},
+  xmin=0, xmax=1.12, ymin=0, ymax=1.6, xtick={0,0.25,0.5,0.75,1}, ytick=\empty, clip=false]
+  \addplot[qmblue, very thick, domain=0:1.1, samples=80] {2*x/(x+0.5)};
+  \addplot[qmred, very thick, domain=0:1.1, samples=80] {2*x/(x+1.5)};
+  \node[qmblue, anchor=south east] at (axis cs:1.08,1.38) {無磁場};
+  \node[qmred, anchor=north west] at (axis cs:0.82,0.66) {有磁場};
+  \draw[qmgreen!70!black, thick, -{Stealth}] (axis cs:1.0,1.3333) -- (axis cs:1.0,0.8);
+  \draw[qmorange, thick, -{Stealth}] (axis cs:1.0,0.8) -- (axis cs:0.3333,0.8);
+  \draw[qmgreen!70!black, thick, -{Stealth}] (axis cs:0.3333,0.8) -- (axis cs:0.3333,0.3636);
+  \draw[qmorange, thick, -{Stealth}] (axis cs:0.3333,0.3636) -- (axis cs:0.1111,0.3636);
+  \draw[qmgreen!70!black, thick, -{Stealth}] (axis cs:0.1111,0.3636) -- (axis cs:0.1111,0.1379);
+  \draw[qmorange, thick, -{Stealth}] (axis cs:0.1111,0.1379) -- (axis cs:0.0370,0.1379);
+  \node[qmgreen!70!black, anchor=west, font=\scriptsize] at (axis cs:1.01,1.07) {\ding{172} 等溫磁化};
+  \node[qmorange, anchor=south, font=\scriptsize] at (axis cs:0.62,0.81) {\ding{173} 絕熱去磁：降溫};
+  \node[font=\scriptsize, anchor=north] at (axis cs:1.0,-0.02) {};
+  \node[qmpurple, align=left, anchor=north west, font=\scriptsize] at (axis cs:0.01,1.58) {\ding{174} 兩條曲線在 $T = 0$ 相交（第三定律），\\每一步降溫的幅度越來越小：\\$1 \to \frac{1}{3} \to \frac{1}{9} \to \frac{1}{27} \to \cdots$，永遠到不了 0};
+\end{axis}
+\end{tikzpicture}
+\caption{用絕熱去磁一步一步降溫的 $S$--$T$ 圖（示意）。藍線：無磁場時的熵；紅線：有磁場時的熵。
+\ding{172} 綠色豎直線：等溫加磁場，熵下降；\ding{173} 橙色水平線：絕熱撤去磁場，熵不變，溫度下降。
+\ding{174} 因為兩條曲線都在 $T = 0$ 時趨向 $S = 0$，越接近零，兩條線越靠近，每一步能降的溫度越少。}
+\label{fig:c10-demag}
+\end{figure}
+
+關鍵在於第三定律：兩條曲線（有磁場、無磁場）在 $T \to 0$ 時\textbf{都}趨向 $S = 0$，所以越接近零度，兩者越靠近，每一個「階梯」越來越小。
+在圖中的例子，每一步把溫度降到原來的 $\frac{1}{3}$：$1 \to 0.33 \to 0.11 \to 0.037 \to \cdots$，$n$ 步之後是 $3^{-n}$——無論 $n$ 多大都不是零。
+如果兩條曲線在 $T = 0$ 時的熵不同，就可以用有限的步驟「跳」到零度；第三定律正好禁止了這一點。
+
+\subsection{通往極低溫的階梯}
+
+絕對零度到不了，但可以無限地接近。二十世紀以來，人類不斷刷新低溫紀錄，每一級都靠一種新的物理：
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  % 對數溫度軸：y = log10(T)
+  \draw[->, thick] (0,-11.8) -- (0,3.2) node[above] {溫度（對數尺度）};
+  \foreach \y/\lab in {2/100 K, 0/1 K, -3/1 mK, -6/1 \textmu K, -9/1 nK, -11/10 pK} {
+    \draw (-0.12,\y*0.8+1.0) -- (0.12,\y*0.8+1.0);
+    \node[anchor=east] at (-0.2,\y*0.8+1.0) {\lab};
+  }
+  \foreach \y/\txt/\c in {
+     2.48/{室溫 \SI{300}{K}}/qmgray,
+     1.89/{液態氮 \SI{77}{K}（第 1 章）}/qmblue,
+     0.62/{液態氦-4 沸點 \SI{4.2}{K}；抽氣降壓可到約 \SI{1}{K}（蒸發冷卻，第 2 章）}/qmblue,
+     -0.52/{液態氦-3 抽氣：約 \SI{0.3}{K}}/qmblue,
+     -2.0/{稀釋冰箱：約 \SI{10}{mK}（超導量子電腦在此運作）}/qmteal,
+     -3.6/{雷射冷卻（都卜勒極限）：鈉原子約 \SI{240}{\micro K}}/qmorange,
+     -6.77/{原子氣體蒸發冷卻：1995 年首個玻色—愛因斯坦凝聚約 \SI{170}{nK}}/qmred,
+     -10.42/{2021 年紀錄：原子氣體約 \SI{38}{pK}}/qmpurple} {
+    \fill[\c] (0,\y*0.8+1.0) circle (2.6pt);
+    \node[anchor=west, text=\c!80!black] at (0.4,\y*0.8+1.0) {\txt};
+  }
+  \draw[qmgray, dashed] (-0.5,-11.4) -- (11,-11.4);
+  \node[anchor=west, qmgray] at (0.4,-11.1) {絕對零度在這條軸的「無限遠」下方};
+\end{tikzpicture}
+\caption{通往絕對零度的階梯（對數溫度尺度：每一格是 10 倍）。每一級都需要新的物理：
+液化氣體、蒸發冷卻、氦-3 與氦-4 的混合（稀釋冰箱）、雷射冷卻、原子氣體的蒸發冷卻。在對數尺度上，絕對零度在無限遠處——這是「不可到達」的另一種看法。}
+\label{fig:c10-cold-ladder}
+\end{figure}
+
+幾種方法的要點：
+\begin{itemize}
+  \item \kw{蒸發冷卻}{evaporative cooling}：第 2 章 \S2.8 和第 7 章 \S7.4 的原理——跑得快的分子先走，留下的平均動能較低。抽走液氦上方的蒸氣，液氦就不斷冷卻。
+        同一原理用在被磁場或雷射「困住」的原子氣體上：降低「牆」的高度，讓最快的原子逃走，剩下的越來越冷，最終到達 nK 甚至 pK。
+  \item \kw{稀釋冰箱}{dilution refrigerator}：把氦-3 溶進氦-4 超流體中，氦-3 由濃相「蒸發」到稀相時吸熱。可以連續運作在約 \SI{10}{mK}，
+        是今天超導量子電腦、極低溫物理實驗的標準設備。
+  \item \kw{雷射冷卻}{laser cooling}：原子迎着雷射跑時，由於都卜勒效應（冊B2）更容易吸收光子，每吸收一個光子就被「迎頭」推一下，減速。
+        1997 年朱棣文等三人因此獲諾貝爾物理學獎。
+  \item \kw{玻色—愛因斯坦凝聚}{Bose--Einstein condensate}：1995 年，科羅拉多的康奈爾和威曼把約兩千個銣原子冷卻到約 \SI{170}{nK}，它們「塌縮」到同一個量子態——冊E 第 11 章的主角。
+\end{itemize}
+
+\begin{example}[雷射冷卻需要「踢」多少下？]
+一個鈉原子（質量 $23 \times \SI{1.661e-27}{kg} \approx \SI{3.82e-26}{kg}$）在 \SI{600}{K} 的原子爐中出來，速率約為 $\vrms$。
+每吸收一個波長 \SI{589}{nm} 的黃光光子，原子的動量改變 $\frac{h}{\lambda}$（冊E 第 1 章）。
+(a) 求 $\vrms$。(b) 每一「踢」令速率改變多少？(c) 大約要多少「踢」才能把原子停下來？
+\begin{solution}
+(a) 第 5 章：$\vrms = \sqrt{\frac{3\kB T}{m}} = \sqrt{\frac{3 \times \num{1.38e-23} \times 600}{\num{3.82e-26}}}\ \si{\metre\per\second} \approx \SI{806}{\metre\per\second}$。
+
+(b) $\Delta v = \frac{h}{m\lambda} = \frac{\num{6.626e-34}}{\num{3.82e-26} \times \num{589e-9}}\ \si{\metre\per\second} \approx \SI{0.0294}{\metre\per\second}$，約 \SI{3}{\centi\metre\per\second}。
+\begin{symlist}
+  h & 普朗克常數 \SI{6.626e-34}{\joule\second} \\[3pt]
+  \lambda & 鈉黃光波長 \SI{589}{nm} \\[3pt]
+  m & 鈉原子質量 \SI{3.82e-26}{kg}
+\end{symlist}
+
+(c) 次數 $\approx \frac{806}{0.0294} \approx \num{2.7e4}$。每次吸收再放出光子最快大約需要 \SI{32}{ns}（鈉激發態壽命約 \SI{16}{ns} 的兩倍），所以約 $\num{2.7e4} \times \num{32e-9} \approx \SI{0.9}{ms}$ 就能把原子停下來。
+一個原子以比音速還快的速度衝出來，大約一毫秒就被光「剎停」——這就是雷射冷卻的威力。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「絕對零度時，一切運動都停止」]
+\textbf{不是。}量子力學（冊E 第 8 章）說，即使在基態，粒子仍有\kw{零點運動}{zero-point motion}：諧振子的最低能量是 $\frac{1}{2}h\nu$，不是零。
+絕對零度的意思是系統處於基態（$\Omega = 1$，$S = 0$），而不是「完全靜止」。液態氦就是因為零點運動太大，即使在絕對零度附近、常壓下也不會結冰。
+\end{think}
+
+\begin{think}[常見誤解二：「第三定律說所有物質在 \SI{0}{K} 的熵都是零」]
+\textbf{只限完美晶體。}CO、冰、玻璃等在 \SI{0}{K} 附近都有殘餘熵，因為它們「凍住」在一些排法不唯一的狀態中，來不及到達真正的基態。
+\end{think}
+
+\begin{think}[常見誤解三：「只要冰箱夠好，總可以到達絕對零度」]
+\textbf{不可能。}不可到達原理是第三定律的直接後果，與技術無關：越接近零度，每一步能降的溫度越少（圖~\ref{fig:c10-demag}）。
+紀錄可以由 nK 推進到 pK，但永遠是一個正數。
+\end{think}
+
+\begin{physmeaning}[物理意義：第三定律為熵定下零點]
+\textbf{1. 為什麼重要。}它令熵成為一個有絕對數值的量，於是化學家可以列表查熵、預測反應；它也說明低溫時熱容必須趨向零，古典物理必然失敗。
+
+\textbf{2. 接近它的例子：}完美晶體（鑽石、純銅）在極低溫時熵極小；氦-4 在 \SI{1}{K} 以下的超流體熵幾乎為零。
+
+\textbf{3. 「例外」的例子：}CO、冰、玻璃的殘餘熵——它們並不違反第三定律，只是沒有到達真正的平衡態。
+
+\textbf{4. 科技應用：}稀釋冰箱令超導量子電腦得以運作；雷射冷卻與原子鐘（今天最準確的原子鐘每一百億年誤差不到一秒）；
+玻色—愛因斯坦凝聚用於精密量度；MRI 的超導磁體要用液氦冷卻。
+\end{physmeaning}
+
+\begin{simplebox}
+溫度越低，東西能擺的方式越少；到了絕對零度，一塊完美的晶體只剩下一種擺法，熵等於零——這就是第三定律。
+它帶來兩個後果：一、熱容在低溫必須趨向零；二、絕對零度永遠到不了，因為越接近零，每一步能降的溫度越少，像一個人每一步只走剩下距離的一半，永遠走不到終點。
+今天人類已經把原子冷卻到約一千億分之四度，但仍然不是零。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 第三定律：$T \to 0$ 時完美晶體 $S \to 0$（$\Omega = 1$）；由此可量度絕對熵。
+  \item 後果：熱容 $C \to 0$（否則 $\ln\frac{300}{T_0}$ 發散）；絕對零度不可用有限步驟到達。
+  \item 殘餘熵：CO 的預測 $R\ln 2 = \SI{5.76}{\joule\per\mole\per\kelvin}$，冰 $R\ln\frac{3}{2}$；支持 $S = \kB\ln\Omega$。
+  \item 極低溫技術：蒸發冷卻、稀釋冰箱、絕熱去磁、雷射冷卻；紀錄約 \SI{38}{pK}。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{自由能與資訊}
+\label{sec:c10-free-info}
+% ------------------------------------------------------------
+
+\begin{bridge}
+熵增加原理說的是\textbf{孤立}系統。可是日常的東西幾乎都不是孤立的：一杯冰水放在 \SI{25}{\degreeCelsius} 的房間中，不斷與空氣交換熱。
+這時該怎樣判斷？冰「想」降低能量（結冰放熱），又「想」增加熵（融化）——誰說了算？本節引入\textbf{自由能} $F = U - TS$ 來回答問題 Q7 的前半；
+然後講一個跨越一百五十年的故事：馬克士威妖，以及它揭示的「資訊也是物理」——抹掉一個位元，最少要付出 $\kB T\ln 2$ 的能量。
+\end{bridge}
+
+\subsection{能量與熵的拔河}
+
+考慮一個系統，放在溫度 $T$ 的大環境中（環境就是一個熱庫），體積保持不變。系統發生某種變化（例如冰融化、化學反應），內能改變 $\Delta U$、熵改變 $\Delta S$。
+這個變化會不會自發發生？用\S\ref{sec:c10-increase} 的總熵帳本法，一步一步來：
+\begin{enumerate}
+  \item \textbf{系統吸收的熱。}體積不變，系統不做功，由第一定律 $\Delta U = Q - W = Q$：系統吸熱 $Q = \Delta U$。
+  \item \textbf{環境的熵變。}環境是溫度 $T$ 的熱庫，它\textbf{放出}了 $\Delta U$ 的熱，所以 $\Delta S_{\text{環境}} = -\frac{\Delta U}{T}$（式~\eqref{eq:c10-S-reservoir}）。
+  \item \textbf{總熵變。}$\Delta S_{\text{總}} = \Delta S + \Delta S_{\text{環境}} = \Delta S - \frac{\Delta U}{T} = -\frac{\Delta U - T\Delta S}{T}$。
+  \item \textbf{熵增加原理。}要求 $\Delta S_{\text{總}} \geq 0$，即 $\Delta U - T\Delta S \leq 0$。
+\end{enumerate}
+第 4 步中的組合 $U - TS$ 值得一個名字：
+
+\begin{definition}[（亥姆霍茲）自由能]
+\begin{equation}
+  F = U - TS .
+  \label{eq:c10-F}
+\end{equation}
+在溫度 $T$ 和體積固定的環境中，一個過程能自發發生的條件是自由能減少：
+\begin{equation}
+  \Delta F = \Delta U - T\Delta S \leq 0 .
+  \label{eq:c10-dF}
+\end{equation}
+\end{definition}
+\begin{symlist}
+  F & \kw{亥姆霍茲自由能}{Helmholtz free energy}（\si{J}），常簡稱\kw{自由能}{free energy} \\[3pt]
+  U & 系統的內能（\si{J}） \\[3pt]
+  T & 環境（也是系統開始和最後）的溫度（\si{K}） \\[3pt]
+  S & 系統的熵（\si{\joule\per\kelvin}） \\[3pt]
+  \Delta F \leq 0 & 等價於 $\Delta S_{\text{總}} = -\frac{\Delta F}{T} \geq 0$：自由能減少多少，宇宙的熵就增加 $\frac{|\Delta F|}{T}$
+\end{symlist}
+（化學家更常用壓強固定時的\kw{吉布斯自由能}{Gibbs free energy} $G = U + pV - TS$，道理完全一樣，只是把對外做的 $p\,\Delta V$ 也計入。對固體和液體，兩者的差別通常很小。）
+
+式~\eqref{eq:c10-dF} 清楚地顯示了兩股力量的拔河：
+\begin{itemize}
+  \item \textbf{能量項 $\Delta U$：}系統傾向於\textbf{降低}能量（放熱給環境，令環境的熵增加）。這股力量偏好有序、結合緊密的狀態：晶體、化學鍵、液滴。
+  \item \textbf{熵項 $-T\Delta S$：}系統傾向於\textbf{增加}自己的熵。這股力量偏好無序、分散的狀態：液體、氣體、溶液。
+  \item \textbf{溫度 $T$ 是裁判：}它決定熵項的「份量」。低溫時 $T\Delta S$ 小，能量說了算——東西結晶、凝固；高溫時 $T\Delta S$ 大，熵說了算——東西融化、蒸發、分解。
+\end{itemize}
+
+\subsection{判斷方法：自由能比較法}
+
+\begin{keyidea}[判斷方法：自由能比較法]
+\begin{enumerate}
+  \item \textbf{寫出變化的 $\Delta U$ 和 $\Delta S$：}例如相變用 $\Delta U \approx mL$、$\Delta S = \frac{mL}{T_{\text{相變}}}$。
+  \item \textbf{算 $\Delta F = \Delta U - T\Delta S$：}代入環境溫度 $T$。
+  \item \textbf{看符號：}$\Delta F < 0$，自發發生；$\Delta F > 0$，反方向自發發生；$\Delta F = 0$，兩者平衡共存。
+  \item \textbf{找轉折溫度：}$\Delta F = 0$ 時 $T^{*} = \frac{\Delta U}{\Delta S}$。高於 $T^{*}$ 熵贏，低於 $T^{*}$ 能量贏。
+\end{enumerate}
+\end{keyidea}
+
+\begin{example}[冰為什麼在 \SI{0}{\degreeCelsius} 以上融化]
+\SI{1.0}{kg} 冰融化成水：$\Delta U \approx mL_{\mathrm f} = \SI{3.34e5}{J}$（體積變化很小，忽略做功），$\Delta S = \frac{mL_{\mathrm f}}{273.15} \approx \SI{1223}{\joule\per\kelvin}$
+（為簡化，假設 $\Delta U$、$\Delta S$ 在 \SI{0}{\degreeCelsius} 附近幾度內不變）。求環境溫度分別為 \SI{-10}{\degreeCelsius} 和 \SI{+10}{\degreeCelsius} 時融化的 $\Delta F$，並求轉折溫度。
+\begin{solution}
+\textbf{\SI{-10}{\degreeCelsius}（\SI{263.15}{K}）：}
+$\Delta F = \num{3.34e5} - 263.15 \times 1223 \approx \num{3.34e5} - \num{3.218e5} \approx \SI{+1.22e4}{J} > 0$。融化\textbf{不會}自發發生；反方向（結冰）會。
+
+\textbf{\SI{+10}{\degreeCelsius}（\SI{283.15}{K}）：}
+$\Delta F \approx \num{3.34e5} - \num{3.463e5} \approx \SI{-1.22e4}{J} < 0$。融化自發發生。
+
+\textbf{轉折溫度：}$T^{*} = \frac{\Delta U}{\Delta S} = \frac{mL_{\mathrm f}}{\frac{mL_{\mathrm f}}{273.15}} = \SI{273.15}{K}$，正是熔點。
+\begin{symlist}
+  \Delta U & 融化吸收的能量 $mL_{\mathrm f} = \SI{3.34e5}{J}$ \\[3pt]
+  \Delta S & 融化的熵增加 $\frac{mL_{\mathrm f}}{273.15} \approx \SI{1223}{\joule\per\kelvin}$ \\[3pt]
+  T^{*} & 轉折溫度：$\Delta F = 0$ 的溫度
+\end{symlist}
+低於熔點，融化要「付」的能量 $mL_{\mathrm f}$ 大於熵帶來的「收益」$T\Delta S$；高於熔點則相反。熔點就是能量與熵打成平手的溫度。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=11.5cm, height=6.6cm, axis lines=left,
+  xlabel={環境溫度 $T$（\si{K}）}, ylabel={融化的 $\Delta F$（\si{\kilo\joule}）},
+  xmin=250, xmax=296, ymin=-32, ymax=32, xtick={253.15,263.15,273.15,283.15,293.15},
+  xticklabels={253,263,273,283,293}, ytick={-30,-20,-10,0,10,20,30}, clip=false]
+  \fill[qmblue!10] (axis cs:250,0) rectangle (axis cs:273.15,32);
+  \fill[qmred!8] (axis cs:273.15,-32) rectangle (axis cs:296,0);
+  \draw[qmgray] (axis cs:250,0) -- (axis cs:296,0);
+  \addplot[qmpurple, very thick, domain=250:296] {334 - 1.2228*x};
+  \fill (axis cs:273.15,0) circle (2.2pt);
+  \node[qmblue, align=center, font=\small] at (axis cs:268,21) {\ding{172} $\Delta F > 0$\\冰穩定\\（能量贏）};
+  \node[qmred, align=center, font=\small] at (axis cs:282,-23) {\ding{173} $\Delta F < 0$\\水穩定（熵贏）};
+  \node[anchor=south west, align=left, font=\small] at (axis cs:274,1.5) {\ding{174} $T^{*} = \SI{273.15}{K}$\\打成平手};
+\end{axis}
+\end{tikzpicture}
+\caption{\SI{1}{kg} 冰融化的自由能變化 $\Delta F = mL_{\mathrm f} - T\frac{mL_{\mathrm f}}{273.15}$ 隨環境溫度的變化。
+\ding{172} 低於 \SI{273.15}{K}，$\Delta F > 0$，冰不會融化；\ding{173} 高於 \SI{273.15}{K}，$\Delta F < 0$，冰自發融化；
+\ding{174} 在熔點，$\Delta F = 0$，冰水共存。直線的斜率 $-\Delta S$ 就是熵的「份量」。}
+\label{fig:c10-ice-F}
+\end{figure}
+
+同樣的道理解釋了水在 \SI{100}{\degreeCelsius}（1 atm）沸騰（汽化的 $\Delta S$ 大得多，但 $\Delta U$ 也大得多）、鹽在水中溶解（能量上稍為吃虧，熵上大賺）、
+高溫下分子分解成原子（打斷化學鍵要能量，但分成兩半令熵大增）。第 7 章阿瑞尼斯方程處理的是反應「有多快」；自由能處理的是反應「會不會」。
+
+\begin{think}[想一想：橡皮筋——一條「熵的彈簧」]
+找一條粗橡皮筋，迅速拉長，立即貼在嘴唇上：你會感到它\textbf{變暖}了。放鬆一會兒，再迅速放手讓它縮回：它\textbf{變涼}了。
+橡皮由很長的高分子鏈組成。鬆弛時，每條鏈可以捲成無數種形狀（$\Omega$ 大）；拉直後，可取的形狀少得多（$\Omega$ 小，熵低）。
+橡皮筋的拉力主要\textbf{不是}來自能量（原子間的鍵幾乎沒有被拉長），而是來自熵：鏈「想」回到形狀最多的捲曲狀態。
+迅速拉長時近似絕熱，形狀的熵減少了，熵只能「轉移」到分子的熱運動中，所以溫度升高。這種\kw{熵力}{entropic force}在生物中無處不在：DNA 和蛋白質的彈性、細胞膜的形狀，都有它的份。
+\end{think}
+
+\subsection{馬克士威妖}
+
+1867 年，馬克士威構想了一個思想實驗，向第二定律挑戰（圖~\ref{fig:c10-demon}）。一個充滿氣體的盒子被隔板分成兩半，隔板上有一道小門。
+一個極其靈巧、能看見每個分子的小生物守着門：看見\textbf{快}的分子由左邊飛來，就開門讓它到右邊；看見\textbf{慢}的分子由右邊飛來，就開門讓它到左邊；其他時候關門。
+門極輕，開關幾乎不用功。一段時間後，右邊的分子平均較快（熱），左邊的較慢（冷）——\textbf{沒有做功，熱就由冷的一邊「流」到了熱的一邊}，總熵減少了！
+開爾文後來把這個小生物稱為\kw{馬克士威妖}{Maxwell's demon}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \draw[very thick] (0,0) rectangle (9,3.6);
+  \draw[very thick] (4.5,0) -- (4.5,1.4);
+  \draw[very thick] (4.5,2.2) -- (4.5,3.6);
+  \draw[thick, qmgray] (4.5,2.2) -- (4.9,1.95);
+  \fill[qmblue!8] (0.05,0.05) rectangle (4.45,3.55);
+  \fill[qmred!8] (4.55,0.05) rectangle (8.95,3.55);
+  % 妖
+  \fill[qmpurple!70] (4.5,2.95) circle (0.22);
+  \fill[white] (4.43,3.0) circle (0.05); \fill[white] (4.57,3.0) circle (0.05);
+  \draw[qmpurple!70, thick] (4.35,3.14) -- (4.28,3.35); \draw[qmpurple!70, thick] (4.65,3.14) -- (4.72,3.35);
+  % 慢分子（藍）
+  \foreach \x/\y/\a in {0.8/0.7/30, 1.6/2.4/-60, 2.6/1.2/120, 3.3/2.9/200, 1.2/1.6/80, 3.7/0.6/10} {
+    \fill[qmblue] (\x,\y) circle (0.08);
+    \draw[->, qmblue] (\x,\y) -- ++(\a:0.35);
+  }
+  % 快分子（紅）
+  \foreach \x/\y/\a in {5.4/0.8/40, 6.3/2.5/-30, 7.4/1.4/150, 8.2/2.9/220, 6.9/0.5/100, 5.6/2.9/-120} {
+    \fill[qmred] (\x,\y) circle (0.08);
+    \draw[->, qmred, thick] (\x,\y) -- ++(\a:0.8);
+  }
+  \fill[qmred] (3.7,1.8) circle (0.08); \draw[->, qmred, thick] (3.7,1.8) -- (4.4,1.8);
+  \node[qmred!80!black, font=\scriptsize, anchor=south] at (3.7,1.9) {快：放行};
+  \node[align=center] at (2.25,-0.5) {左：越來越冷};
+  \node[align=center] at (6.75,-0.5) {右：越來越熱};
+  \node[qmpurple, anchor=west, font=\scriptsize] at (9.2,3.1) {妖：看每個分子的速率，};
+  \node[qmpurple, anchor=west, font=\scriptsize] at (9.2,2.7) {決定開不開門};
+\end{tikzpicture}
+\caption{馬克士威妖。一個守門的小生物只讓快的分子（紅）由左到右、慢的分子（藍）由右到左通過。
+不做功，兩邊就出現溫差，似乎違反了克勞修斯表述。破解的關鍵在於：妖要\textbf{記住}每個分子的速率，而記憶最終必須被抹掉。}
+\label{fig:c10-demon}
+\end{figure}
+
+這個挑戰困擾了物理學家超過一百年。為了把問題弄清楚，1929 年，匈牙利物理學家西拉德把它簡化到極致——只有\textbf{一個}分子。
+
+\subsection{西拉德引擎：一個分子、一個位元}
+
+\kw{西拉德引擎}{Szilard engine}的循環分四步（圖~\ref{fig:c10-szilard}），整個裝置接觸溫度 $T$ 的熱庫：
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth,
+  box/.style={draw, very thick, minimum width=2.6cm, minimum height=1.6cm}]
+  \foreach \i/\t in {0/{\ding{172} 一個分子在盒中}, 1/{\ding{173} 插入隔板}, 2/{\ding{174} 量度：在左邊}, 3/{\ding{175} 隔板當活塞，等溫膨脹}} {
+    \node[font=\scriptsize\bfseries, align=center] at (1.3+3.7*\i,2.15) {\t};
+    \draw[very thick] (3.7*\i,0) rectangle (2.6+3.7*\i,1.6);
+  }
+  % 1
+  \fill[qmblue] (1.7,0.9) circle (0.1); \draw[->, qmblue] (1.7,0.9) -- (2.1,1.2);
+  % 2
+  \draw[very thick, qmred] (3.7+1.3,0) -- (3.7+1.3,1.6);
+  \fill[qmblue] (3.7+0.6,0.7) circle (0.1);
+  % 3
+  \draw[very thick, qmred] (7.4+1.3,0) -- (7.4+1.3,1.6);
+  \fill[qmblue] (7.4+0.6,0.7) circle (0.1);
+  \node[qmpurple, font=\scriptsize, align=center] at (7.4+1.3,-0.45) {記憶體：「L」\\（1 個位元）};
+  % 4
+  \draw[very thick, qmred] (11.1+2.1,0) -- (11.1+2.1,1.6);
+  \draw[->, qmred, thick] (11.1+1.4,0.8) -- (11.1+2.0,0.8);
+  \fill[qmblue] (11.1+0.7,1.0) circle (0.1);
+  \draw[->, qmorange, very thick] (11.1+1.3,-0.9) -- (11.1+1.3,-0.05);
+  \node[qmorange!80!black, font=\scriptsize, align=center] at (11.1+1.3,-1.2) {由熱庫吸熱 $\kB T\ln 2$};
+  \node[qmred!80!black, font=\scriptsize, align=center] at (11.1+1.3,2.65) {對外做功 $\kB T\ln 2$};
+  \foreach \i in {0,1,2} { \draw[->, thick, qmgray] (2.75+3.7*\i,0.8) -- (3.55+3.7*\i,0.8); }
+\end{tikzpicture}
+\caption{西拉德引擎。\ding{172} 盒中只有一個分子；\ding{173} 在正中插入隔板（幾乎不用功）；\ding{174} 看一看分子在哪一邊，記下 1 個位元的資訊；
+\ding{175} 把隔板當作活塞（接在正確的一邊），讓「一個分子的氣體」由 $\frac{V}{2}$ 等溫膨脹到 $V$，由熱庫吸熱並全部變成功。然後回到 \ding{172}。}
+\label{fig:c10-szilard}
+\end{figure}
+
+第 \ding{175} 步是「一個分子」的等溫膨脹。第 8 章 \S8.6 的等溫功 $W = nRT\ln\frac{V_2}{V_1}$ 中，$nR = N\kB$，一個分子 $N = 1$，所以
+\begin{equation}
+  W = \kB T\ln\frac{V}{\frac{V}{2}} = \kB T\ln 2 .
+  \label{eq:c10-szilard}
+\end{equation}
+\begin{symlist}
+  W & 每個循環對外做的功（\si{J}），等於由熱庫吸收的熱 \\[3pt]
+  \kB T & 熱運動的「零錢單位」（第 5 章 \S5.4）；\SI{300}{K} 時約 \SI{4.14e-21}{J} \\[3pt]
+  \ln 2 & 來自體積加倍；也就是「兩個選擇中知道了是哪一個」——1 個位元
+\end{symlist}
+每個循環，引擎從\textbf{單一}熱庫吸熱 $\kB T\ln 2$，全部變成功，熱庫的熵減少 $\kB\ln 2$。如果這就是全部，開爾文—普朗克表述就被打破了。漏算了什麼？
+
+\subsection{蘭道爾原理：抹掉資訊要付出代價}
+
+答案在第 \ding{174} 步。妖（或者一部量度儀器）必須把「分子在左邊」這個資訊\textbf{記下來}，才知道把活塞接在哪一邊。
+要重複循環，記憶體必須回到原來的狀態——舊的資訊必須被\textbf{抹掉}。1961 年，IBM 的物理學家蘭道爾指出：抹掉資訊是一個有熱力學代價的物理過程。
+1982 年，他的同事貝內特用這個原理徹底破解了馬克士威妖。
+
+用數微觀狀態來理解：一個 1 位元的記憶體，抹掉前可能是「L」或「R」兩種狀態之一（$\Omega = 2$）；抹掉後統一變成一個標準狀態（例如「L」，$\Omega = 1$）。
+記憶體的熵減少了 $\kB\ln 2 - \kB\ln 1 = \kB\ln 2$。熵增加原理要求環境的熵至少增加同樣多，即至少向溫度 $T$ 的環境放出 $T \times \kB\ln 2$ 的熱：
+
+\begin{definition}[蘭道爾原理]
+在溫度 $T$ 的環境中，抹掉 1 個位元的資訊，至少要向環境放出熱
+\begin{equation}
+  Q_{\min} = \kB T\ln 2 .
+  \label{eq:c10-landauer}
+\end{equation}
+\end{definition}
+\begin{symlist}
+  Q_{\min} & 抹掉 1 個位元時必須放出的最少熱（\si{J}）；\SI{300}{K} 時約 \SI{2.87e-21}{J}，即約 \SI{0.018}{eV} \\[3pt]
+  \kB\ln 2 & 1 個位元對應的熵，約 \SI{9.57e-24}{\joule\per\kelvin}
+\end{symlist}
+
+西拉德引擎一個循環賺到的功（$\kB T\ln 2$），剛好被抹掉記憶所需的代價（至少 $\kB T\ln 2$）抵消，第二定律安然無恙。
+\kw{蘭道爾原理}{Landauer's principle}把「資訊」和「熵」變成了同一種東西：資訊是物理的，1 個位元 $\leftrightarrow$ $\kB\ln 2$ 的熵。
+2012 年，法國的實驗者用雷射光鉗困住一粒玻璃小珠當作 1 位元記憶體，直接量到抹掉資訊時放出的熱，確實趨向 $\kB T\ln 2$。
+
+\conceptcard{資訊熵}{information entropy}
+{一個有 $\Omega$ 種同樣可能的狀態的系統，要知道它處於哪一個狀態，需要 $\log_2\Omega$ 個位元的資訊。對應的熱力學熵是 $\kB\ln\Omega$：每個位元 $\kB\ln 2$。
+ 1948 年香農為通訊理論定義的「資訊熵」，與波茲曼的熵是同一條公式。}
+{擲一枚硬幣的結果是 1 個位元；擲一顆骰子是 $\log_2 6 \approx 2.58$ 個位元；一副洗亂的撲克牌是 $\log_2 52! \approx 226$ 個位元。}
+{資料壓縮（ZIP、MP3）的極限由資訊熵決定；密碼的強度用位元量度；電腦能耗的物理下限（蘭道爾極限）。}
+{\textbf{二十個問題遊戲}：對方心裏想一樣東西，你只可以問「是或不是」的問題。每個問題最多得到 1 個位元。
+ 可能的答案越多（$\Omega$ 越大），你需要問的問題就越多——熵就是「你還不知道多少」。}
+
+\begin{example}[電腦能耗的物理下限]
+(a) 在 \SI{300}{K} 下，抹掉 1 個位元最少要放出多少熱？用 eV 表示。
+(b) 把一個 1 TB（$\num{8e12}$ 位元）的硬碟全部抹掉，最少要放出多少熱？
+(c) 今天的電腦晶片每做一次邏輯運算，大約消耗 $10^{-15}$ J 數量級的能量（視乎工藝）。它與蘭道爾極限相差多少倍？
+\begin{solution}
+(a) $Q_{\min} = \kB T\ln 2 = \num{1.38e-23} \times 300 \times 0.693\ \si{J} \approx \SI{2.87e-21}{J}$；$\frac{\num{2.87e-21}}{\num{1.602e-19}} \approx \SI{0.018}{eV}$。
+
+(b) $\num{8e12} \times \num{2.87e-21}\ \si{J} \approx \SI{2.3e-8}{J}$——大約等於把一粒米（約 \SI{25}{mg}）舉高 \SI{0.1}{mm} 所需的能量。
+
+(c) $\frac{10^{-15}}{\num{2.87e-21}} \approx \num{3.5e5}$，相差約三十多萬倍。今天電腦的耗電主要來自電路中電容的充放電與漏電，遠未碰到熱力學的極限。
+\begin{symlist}
+  \kB T\ln 2 & 蘭道爾極限：\SI{300}{K} 時每位元 \SI{2.87e-21}{J} \\[3pt]
+  \num{8e12} & 1 TB $= 10^{12}$ 位元組 $\times$ 8 位元 \\[3pt]
+  10^{-15}\ \si{J} & 今天晶片每次邏輯運算能耗的數量級
+\end{symlist}
+但隨着晶片不斷縮小，蘭道爾極限已成為工程師討論「計算的最終能耗」時的基準線。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「自由能是『免費』的能量」]
+\textbf{不是。}「自由」的意思是「可以自由地拿出來做功」：在溫度 $T$ 下，系統最多能對外做的功等於它自由能的減少 $-\Delta F$，而不是內能的減少 $-\Delta U$。
+其餘的 $T\Delta S$ 必須以熱的形式與環境交換，不能變成功。所以自由能是「能量中\textbf{可用}的部分」，這正是 \S\ref{sec:c10-increase} 的「能量的質素」。
+\end{think}
+
+\begin{think}[常見誤解二：「馬克士威妖證明第二定律可以被打破」]
+\textbf{不能。}妖要量度、記錄、最終抹掉資訊；把記憶體也算進總熵帳本，抹掉記憶產生的熵至少抵消妖所減少的熵。第二定律對「系統＋妖＋記憶體＋環境」整體仍然成立。
+\end{think}
+
+\begin{think}[常見誤解三：「任何計算都至少耗 $\kB T\ln 2$」]
+\textbf{不準確。}蘭道爾原理的代價來自\textbf{抹掉}資訊（不可逆的邏輯操作，例如把兩個輸入變成一個輸出）。原則上，可逆的計算（不丟失任何資訊）可以不付這個代價。
+這是「\kw{可逆計算}{reversible computing}」和量子計算研究的一個出發點（冊E）。
+\end{think}
+
+\begin{physmeaning}[物理意義：自由能是拔河的比分，資訊是物理的]
+\textbf{1. 為什麼重要。}$F = U - TS$ 把「能量低」與「熵高」兩種傾向放在同一把尺上比較，溫度決定誰勝。它是化學、材料科學、生物物理的基本工具。
+蘭道爾原理則把熱力學延伸到了資訊：記憶、計算、量度都是物理過程，受第二定律約束。
+
+\textbf{2. 接近它的例子：}熔點、沸點（$\Delta F = 0$）；西拉德引擎加上記憶抹除（整體可逆的極限）。
+
+\textbf{3. 「看似違反」的例子：}馬克士威妖、只看系統本身熵減少的過程（結晶、生物生長）——算上環境或記憶體就不違反。
+
+\textbf{4. 科技應用：}預測化學反應和相變（電池、燃料電池的最大電功由 $\Delta G$ 決定）；藥物設計（分子結合的自由能）；
+低能耗計算與量子電腦的基本限制。
+\end{physmeaning}
+
+\begin{simplebox}
+放在房間中的東西，要同時照顧兩件事：能量低一點（像石頭想滾到山腳），以及熵高一點（像房間想變亂）。
+自由能 $F = U - TS$ 就是這場拔河的比分，溫度是裁判：天冷時能量說了算，水結成冰；天熱時熵說了算，冰融成水。
+馬克士威妖想靠「看清楚」每個分子來打破第二定律，但它的記憶最終要被抹掉，而抹掉每一個位元，至少要放出 $\kB T\ln 2$ 的熱——資訊也要付「熵稅」。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 等溫、等容時：$\Delta S_{\text{總}} = -\frac{\Delta F}{T}$，自發條件 $\Delta F = \Delta U - T\Delta S \leq 0$。
+  \item 自由能比較法：低溫能量贏，高溫熵贏；轉折溫度 $T^{*} = \frac{\Delta U}{\Delta S}$（冰：\SI{273.15}{K}）。
+  \item 馬克士威妖、西拉德引擎：一個分子、一個位元，$W = \kB T\ln 2$。
+  \item 蘭道爾原理：抹掉 1 位元至少放熱 $\kB T\ln 2$（\SI{300}{K} 時 \SI{2.87e-21}{J}）；資訊熵 $=$ 熱力學熵。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{全書回顧與展望}
+\label{sec:c10-outlook}
+% ------------------------------------------------------------
+
+\begin{bridge}
+這是冊C 的最後一節。我們由第 1 章「摸起來冷熱靠不住」出發，走到了熵、時間之箭和資訊。本節先用一頁地圖把十章串起來，
+再看看這些工具在之後各冊中怎樣繼續發揮作用：冊G 的統計力學、冊E 第 11 章的量子統計、冊D 的電學與電子學。
+\end{bridge}
+
+\subsection{全冊一頁地圖}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  ch/.style={draw=qmblue, fill=qmblue!5, rounded corners, text width=3.9cm, align=center, minimum height=1.25cm},
+  strand/.style={font=\small\bfseries, align=center}]
+  \node[strand, qmteal] at (0,5.4) {宏觀的熱現象};
+  \node[strand, qmorange!80!black] at (5.0,5.4) {微觀的分子圖像};
+  \node[strand, qmred] at (10.0,5.4) {熱力學定律};
+  \node[ch] (c1) at (0,4.2) {第 1 章 溫度\\熱平衡、第零定律};
+  \node[ch] (c2) at (0,2.2) {第 2 章 熱與相變\\$Q = mc\Delta T$，$Q = mL$};
+  \node[ch] (c3) at (0,0.2) {第 3 章 熱的傳遞\\傳導、對流、輻射};
+  \node[ch] (c4) at (5.0,4.2) {第 4 章 理想氣體\\$pV = nRT = N\kB T$};
+  \node[ch] (c5) at (5.0,2.2) {第 5 章 分子運動論\\$\ev{K} = \frac{3}{2}\kB T$};
+  \node[ch] (c6) at (5.0,0.2) {第 6 章 能量均分\\每個平方項 $\frac{1}{2}\kB T$};
+  \node[ch] (c7) at (5.0,-1.8) {第 7 章 分佈\\波茲曼因子 $\ee^{-\frac{E}{\kB T}}$};
+  \node[ch] (c8) at (10.0,4.2) {第 8 章 第一定律\\$\Delta U = Q - W$};
+  \node[ch] (c9) at (10.0,2.2) {第 9 章 第二定律\\$\eta \leq 1 - \frac{\Tc}{\Th}$};
+  \node[ch, draw=qmred, fill=qmred!6] (c10) at (10.0,0.2) {第 10 章 熵\\$S = \kB\ln\Omega$};
+  \node[ch, draw=qmteal, fill=qmteal!6] (G) at (10.0,-1.8) {冊G 統計物理\\$Z = \sum\ee^{-\frac{E_i}{\kB T}}$};
+  \draw[->, thick] (c1) -- (c2); \draw[->, thick] (c2) -- (c3);
+  \draw[->, thick] (c4) -- (c5); \draw[->, thick] (c5) -- (c6); \draw[->, thick] (c6) -- (c7);
+  \draw[->, thick] (c8) -- (c9); \draw[->, thick] (c9) -- (c10); \draw[->, thick, qmteal] (c10) -- (G);
+  \draw[->, thick, qmgray] (c1) -- (c4);
+  \draw[->, thick, qmgray] (c4) -- (c8);
+  \draw[->, thick, qmgray] (c7.east) -- (G.west);
+  \draw[->, thick, qmgray] (c2.east) -- ++(0.35,0) |- (c5.west);
+  \draw[->, thick, qmpurple, dashed] (c5.east) -- (c9.west);
+  \draw[->, thick, qmpurple, dashed] (c6.east) -- (c10.west);
+\end{tikzpicture}
+\caption{冊C 全書地圖。左欄：日常可見的熱現象（溫度、熱、傳熱）；中欄：用分子解釋它們（氣體、分子運動、能量均分、分佈）；
+右欄：熱力學的三條定律，最後由熵把宏觀與微觀接在一起，通往冊G 的統計力學。紫色虛線表示分子圖像為定律提供的解釋：第 5 章給出 $\kB T$ 的意義，第 6 章的「數平方項」演變成本章的「數排法」。}
+\label{fig:c10-book-map}
+\end{figure}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{5.4cm} >{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+章 & 核心問題 & 核心答案 \\
+\midrule
+1 溫度 & 溫度是什麼？怎樣量？ & 熱平衡時相等的量；開爾文溫標；第零定律 \\
+2 熱與相變 & 熱是什麼？ & 轉移中的能量；$Q = mc\Delta T$、$Q = mL$ \\
+3 傳熱 & 熱怎樣由一處到另一處？ & 傳導 $P = \kappa A\frac{\Delta T}{L}$、對流、輻射 $\varepsilon\sigma AT^4$ \\
+4 理想氣體 & 氣體的 $p$、$V$、$T$ 有什麼關係？ & $pV = nRT = N\kB T$ \\
+5 分子運動論 & 溫度的微觀意義？ & $\ev{K} = \frac{3}{2}\kB T$；$\vrms = \sqrt{\frac{3\kB T}{m}}$ \\
+6 能量均分 & 為什麼不同氣體熱容不同？ & 每個平方項 $\frac{1}{2}\kB T$；低溫凍結 $\to$ 量子 \\
+7 分佈 & 分子速率怎樣分佈？ & 馬克士威分佈；波茲曼因子 $\ee^{-\frac{E}{\kB T}}$ \\
+8 第一定律 & 熱與功怎樣記帳？ & $\Delta U = Q - W$；四種過程 \\
+9 第二定律 & 熱能變多少功？ & $\eta \leq 1 - \frac{\Tc}{\Th}$；兩種表述 \\
+10 熵 & 為什麼有些事只會單向發生？ & $\Delta S = \int\frac{\delta Q_{\mathrm{rev}}}{T}$；$S = \kB\ln\Omega$；$\Delta S_{\text{孤立}} \geq 0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+整本冊C 有一條貫穿的主線：\textbf{$\kB T$}。它在第 4 章只是 $\frac{R}{\NA}$；第 5 章成為分子動能的尺度；第 6 章是每個平方項分得的能量；
+第 7 章出現在波茲曼因子的分母；本章則以 $\kB\ln\Omega$ 和 $\kB T\ln 2$ 的形式出現。學會把任何能量除以 $\kB T$，是熱學給你的最實用的一件工具。
+
+\subsection{通往冊G：配分函數}
+
+第 7 章的波茲曼因子說：溫度 $T$ 時，系統處於能量 $E_i$ 的某個微觀態的機率正比於 $\ee^{-\frac{E_i}{\kB T}}$。
+要把「正比於」變成真正的機率，要除以所有微觀態的波茲曼因子之和。這個和在統計力學中有一個專門的名字——\kw{配分函數}{partition function}：
+\begin{equation}
+  Z = \sum_i \ee^{-\frac{E_i}{\kB T}}, \qquad P_i = \frac{\ee^{-\frac{E_i}{\kB T}}}{Z} .
+  \label{eq:c10-Z}
+\end{equation}
+\begin{symlist}
+  Z & 配分函數（無單位）：把所有微觀態的波茲曼因子加起來 \\[3pt]
+  E_i & 第 $i$ 個微觀態的能量（\si{J}） \\[3pt]
+  P_i & 系統處於第 $i$ 個微觀態的機率；所有 $P_i$ 之和為 1
+\end{symlist}
+例如一個只有兩個能階（$0$ 和 $\Delta$）的系統，若 $\Delta = \kB T$，則 $Z = 1 + \ee^{-1} \approx 1.368$，兩個能階的機率分別約是 73\% 和 27\%——
+\begin{symlist}
+  \Delta & 兩個能階的能量差（\si{J}）；這裏取 $\Delta = \kB T$ \\[3pt]
+  P_0 = \frac{1}{Z} & 在低能階的機率，約 0.73 \\[3pt]
+  P_1 = \frac{\ee^{-1}}{Z} & 在高能階的機率，約 0.27
+\end{symlist}
+這正是第 7 章 \S7.6 兩能階系統的計算，只是現在給分母起了名字。
+
+$Z$ 的威力在於：一旦算出它，\textbf{一切}熱力學量都可以由它推出。例如，冊G 會證明自由能就是 $F = -\kB T\ln Z$，由此可得熵、內能、壓強、熱容……
+本章的 $S = \kB\ln\Omega$ 是「能量固定」時的特例（所有微觀態能量相同，$Z$ 就只是在數 $\Omega$）。
+冊G 會用配分函數重新推出第 4 章的 $pV = nRT$、第 6 章的能量均分與它在低溫的失敗、第 7 章的馬克士威分佈——整本冊C 的微觀部分，都可以由一條 $Z$ 推出來。
+
+\subsection{通往冊E 第 11 章：全同粒子怎樣數？}
+
+本章的「數微觀狀態」有一個隱藏的假設：粒子可以\textbf{分辨}（分子 1、分子 2……）。可是量子力學說，兩個電子（或兩個光子）是\textbf{完全相同}的，
+連「編號」都不可能。這令「數排法」出現了根本的改變。用最簡單的例子說明：兩個粒子、兩個狀態（盒子 A 和 B）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,
+  cell/.style={draw, thick, minimum width=0.75cm, minimum height=0.6cm},
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=5.6cm}]
+  \foreach \px/\title/\n/\res in {0/{古典（可分辨）}/4/{$\Omega = 4$}, 5.25/{玻色子（不可分辨）}/3/{$\Omega = 3$}, 10.5/{費米子（不可分辨、}/1/{$\Omega = 1$}} {
+    \node[panel] at (\px+2.45,0.4) {};
+  }
+  \node[font=\small\bfseries] at (2.45,2.85) {(a) 古典（可分辨）};
+  \node[font=\small\bfseries] at (7.7,2.85) {(b) 玻色子};
+  \node[font=\small\bfseries, align=center] at (12.95,2.85) {(c) 費米子};
+  % 古典：4 種
+  \foreach \row/\a/\b in {0/{1 2}/{}, 1/{}/{1 2}, 2/{1}/{2}, 3/{2}/{1}} {
+    \node[cell] at (1.9,2.2-0.62*\row) {\scriptsize \a};
+    \node[cell] at (2.65,2.2-0.62*\row) {\scriptsize \b};
+  }
+  % 玻色子：3 種
+  \foreach \row/\a/\b in {0/{$\bullet\bullet$}/{}, 1/{}/{$\bullet\bullet$}, 2/{$\bullet$}/{$\bullet$}} {
+    \node[cell] at (7.15,2.2-0.62*\row) {\scriptsize \a};
+    \node[cell] at (7.9,2.2-0.62*\row) {\scriptsize \b};
+  }
+  % 費米子：1 種
+  \node[cell] at (12.4,2.2) {\scriptsize $\bullet$};
+  \node[cell] at (13.15,2.2) {\scriptsize $\bullet$};
+  \foreach \x in {1.9,7.15,12.4} \node[font=\scriptsize] at (\x,2.75-0.25) {};
+  \node[font=\scriptsize] at (1.9,-0.25) {A}; \node[font=\scriptsize] at (2.65,-0.25) {B};
+  \node[font=\scriptsize] at (7.15,0.35) {A}; \node[font=\scriptsize] at (7.9,0.35) {B};
+  \node[font=\scriptsize] at (12.4,1.6) {A}; \node[font=\scriptsize] at (13.15,1.6) {B};
+  \node[align=center, font=\scriptsize] at (2.45,-1.3) {$\Omega = 4$\\同一格的機率 $\frac{2}{4} = 50\%$};
+  \node[align=center, font=\scriptsize] at (7.7,-1.3) {$\Omega = 3$\\同一格的機率 $\frac{2}{3} \approx 67\%$\\（喜歡擠在一起）};
+  \node[align=center, font=\scriptsize] at (12.95,-1.3) {$\Omega = 1$\\同一格的機率 $0$\\（泡利不相容原理）};
+\end{tikzpicture}
+\caption{兩個粒子分到兩個狀態 A、B 的數法。(a) 古典粒子可以編號：「1 在 A、2 在 B」與「2 在 A、1 在 B」是兩種，共 4 種。
+(b) 玻色子（例如光子、氦-4 原子）不可分辨：只看每格有幾個，共 3 種，擠在同一格的比例較高。
+(c) 費米子（例如電子）不可分辨，而且一格最多一個：只有 1 種。}
+\label{fig:c10-quantum-count}
+\end{figure}
+
+三種數法帶來三種完全不同的物理：
+\begin{itemize}
+  \item \kw{玻色子}{boson}「喜歡」擠在同一個狀態：低溫時大量擠進最低能態，就是 \S\ref{sec:c10-third} 的玻色—愛因斯坦凝聚；光子的這種統計則給出普朗克的黑體輻射公式（冊E 第 1 章、本冊第 3 章）。
+  \item \kw{費米子}{fermion}互相「排斥」：電子一格一個地由低到高填滿能階，這就是原子的殼層結構、金屬中電子的行為、白矮星不塌縮的原因。
+  \item \textbf{古典數法}是兩者在高溫、低密度時的共同極限（粒子很少會擠在同一格，區別消失）——本冊的一切都在這個極限中。
+\end{itemize}
+冊E 第 11 章會詳細推導玻色—愛因斯坦分佈與費米—狄拉克分佈。它們的出發點，正是本章的「數微觀狀態」。
+
+\subsection{通往冊D：電路中的 \texorpdfstring{$\kB T$}{kT}}
+
+電學中處處有熱學的影子：
+\begin{itemize}
+  \item \textbf{電阻的雜訊：}任何電阻中的電子都在做熱運動，在兩端產生微小的隨機電壓（\kw{熱雜訊}{thermal noise}，又叫強生雜訊）。例如 \SI{1}{\mega\ohm} 的電阻在 \SI{300}{K}、\SI{10}{kHz} 頻寬下，雜訊電壓約 \SI{13}{\micro V}。
+        它與能量均分定理直接相關，是收音機、射電望遠鏡靈敏度的最終極限——所以射電望遠鏡的接收器要冷卻到幾 K。
+  \item \textbf{半導體：}矽晶片中能導電的電子數目正比於波茲曼因子 $\ee^{-\frac{E_{\mathrm g}}{2\kB T}}$（第 7 章），所以晶片的性能對溫度非常敏感。
+  \item \textbf{熱電效應：}溫差可以直接產生電壓（熱電偶，第 1 章），電流也可以直接搬運熱（半導體製冷片）；兩者都受卡諾效率限制。
+\end{itemize}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「熱學是十九世紀的舊物理，已經沒有新東西」]
+\textbf{完全不是。}本章提到的漲落定理（2002 年的實驗）、蘭道爾原理的實驗驗證（2012 年）、\SI{38}{pK} 的低溫紀錄（2021 年）都是最近二十多年的事。
+黑洞的熵、量子資訊的熱力學、生命系統的非平衡熱力學，都是今天活躍的研究前沿。
+\end{think}
+
+\begin{think}[常見誤解二：「熵和統計只適用於氣體」]
+\textbf{不是。}同一套想法適用於固體（熱容、殘餘熵）、液體（相變）、橡皮筋（熵力）、光（黑體輻射）、電子（半導體、金屬）、資訊（位元）、
+甚至黑洞（霍金和貝肯斯坦證明黑洞有熵，正比於視界的面積）。熵是物理學中最「通用」的概念之一。
+\end{think}
+
+\begin{simplebox}[白話版：冊C 一段話總結]
+溫度是熱平衡時相等的量；熱是轉移中的能量。氣體的壓強和溫度，來自無數分子的碰撞和亂跑，熱運動的「零錢單位」是 $\kB T$。
+能量守恆（第一定律）是帳簿；熱只由熱流向冷、熱不能全部變功（第二定律）是方向盤。方向盤背後是熵：它既是「熱除以溫度」，也是「數排法」。
+孤立系統的熵只增不減，因為高熵的排法多得壓倒一切——這就是時間的方向。
+\end{simplebox}
+
+\begin{keyidea}[全冊的最後一句話]
+回到本章開頭、也是第 1 章講熱平衡時用過的那杯熱奶茶：它為什麼會變涼？第一個答案是「熱由熱流向冷」（第 1--3 章）。更深一層的答案是「分子碰撞時把能量分給了冷的一方」（第 5--7 章）。
+最深一層的答案，是本章的波茲曼公式：能量散開的排法，比集中的排法多得多。一杯變涼的奶茶，就是宇宙中熵增加、時間向前流逝的一個小小見證。
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c10-summary}
+% ------------------------------------------------------------
+
+本章由一個簡單的問題出發——為什麼倒播的影片一看就知是假的——找到了熵，並用它把第 9 章的第二定律、卡諾效率、分子的統計和時間的方向串在一起。
+下表按本章開頭的問題清單 Q1--Q7 整理：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{4.9cm} >{\raggedright\arraybackslash}p{4.1cm}@{}}
+\toprule
+問題 & 概念 & 關鍵公式／方法 & 要記住的重點 \\
+\midrule
+Q1 有沒有可以計算的「方向」量？ & 熵、狀態函數 & $\Delta S = \int\frac{\delta Q_{\mathrm{rev}}}{T}$；繞圈測試 & 熱除以溫度，繞一圈為零 \\
+Q2 沒有熱流的過程怎麼辦？ & 可逆替代路徑 & $mc\ln\frac{T_2}{T_1}$、$\frac{mL}{T}$、\newline $n\Cv\ln\frac{T_2}{T_1} + nR\ln\frac{V_2}{V_1}$ & 只看頭尾；自由膨脹 $Q = 0$ 但 $\Delta S = nR\ln 2$ \\
+Q3 能否由一條定律推出第 9 章？ & 熵增加原理 & $\Delta S_{\text{孤立}} \geq 0$；總熵帳本法 & 包含兩種表述與卡諾效率；熵產生 $=$ 浪費 \\
+Q4 熵的微觀意義？ & 宏觀態、微觀態、多重性 & $S = \kB\ln\Omega$；數微觀狀態 & 自由膨脹 $\Omega \times 2^N$ $\Rightarrow$ $nR\ln 2$ \\
+Q5 時間的方向從何而來？ & 時間之箭、漲落 & 反向機率 $\ee^{-\frac{\Delta S}{\kB}}$；$2^{-N} = 10^{-0.301N}$ & 機率壓倒性；需要低熵的起點 \\
+Q6 溫度的下限？ & 第三定律 & $T \to 0$，$S \to 0$ & 熱容趨向零；絕對零度不可到達 \\
+Q7 能量與熵誰說了算？資訊呢？ & 自由能、蘭道爾原理 & $\Delta F = \Delta U - T\Delta S \leq 0$；$\kB T\ln 2$ & 溫度是裁判；資訊是物理的 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}p{6.3cm} >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+卡諾關係 & $\frac{\Qh}{\Th} = \frac{\Qc}{\Tc}$，即 $\frac{Q_1}{T_1} + \frac{Q_2}{T_2} = 0$ & 式~\eqref{eq:c10-carnot-ratio}、\eqref{eq:c10-carnot-sum} \\
+克勞修斯等式 & $\oint\frac{\delta Q_{\mathrm{rev}}}{T} = 0$ & 式~\eqref{eq:c10-clausius-eq} \\
+熵的定義 & $\Delta S = \int_{\mathrm A}^{\mathrm B}\frac{\delta Q_{\mathrm{rev}}}{T}$；$\dd S = \frac{\delta Q_{\mathrm{rev}}}{T}$ & 式~\eqref{eq:c10-S-def} \\
+等溫、熱庫 & $\Delta S = \frac{Q}{T}$ & 式~\eqref{eq:c10-S-iso}、\eqref{eq:c10-S-reservoir} \\
+相變 & $\Delta S = \frac{mL}{T}$ & 式~\eqref{eq:c10-S-phase} \\
+加熱或冷卻 & $\Delta S = mc\ln\frac{T_2}{T_1}$ & 式~\eqref{eq:c10-S-heat} \\
+理想氣體 & $\Delta S = n\Cv\ln\frac{T_2}{T_1} + nR\ln\frac{V_2}{V_1}$ & 式~\eqref{eq:c10-S-gas} \\
+自由膨脹（體積加倍） & $\Delta S = nR\ln 2$ & 式~\eqref{eq:c10-S-free} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}p{6.3cm} >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+熱由熱流向冷 & $\Delta S_{\text{總}} = \frac{Q(\Th - \Tc)}{\Th\Tc} > 0$ & 式~\eqref{eq:c10-S-flow} \\
+熵增加原理 & $\Delta S_{\text{孤立}} \geq 0$ & 式~\eqref{eq:c10-increase} \\
+由熵得卡諾上限 & $\eta \leq 1 - \frac{\Tc}{\Th}$ & 式~\eqref{eq:c10-carnot-from-S} \\
+浪費掉的功 & $W_{\text{浪費}} = T_0\,\Delta S_{\text{總}}$ & 式~\eqref{eq:c10-lost-work} \\
+波茲曼公式 & $S = \kB\ln\Omega$ & 式~\eqref{eq:c10-boltzmann} \\
+自由膨脹（微觀） & $\Omega \times 2^N$，$\Delta S = N\kB\ln 2 = nR\ln 2$ & 式~\eqref{eq:c10-free-micro} \\
+溫度的微觀意義 & $\frac{1}{T} = \frac{\Delta S}{\Delta U}$ & 式~\eqref{eq:c10-T-micro} \\
+第三定律 & $\lim_{T \to 0}S = 0$（完美晶體） & 式~\eqref{eq:c10-third-law} \\
+自由能 & $F = U - TS$；自發條件 $\Delta F \leq 0$ & 式~\eqref{eq:c10-F}、\eqref{eq:c10-dF} \\
+西拉德引擎、蘭道爾原理 & $W = \kB T\ln 2$；$Q_{\min} = \kB T\ln 2$ & 式~\eqref{eq:c10-szilard}、\eqref{eq:c10-landauer} \\
+配分函數（預告） & $Z = \sum_i\ee^{-\frac{E_i}{\kB T}}$，$P_i = \frac{1}{Z}\ee^{-\frac{E_i}{\kB T}}$ & 式~\eqref{eq:c10-Z} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要常數與數據}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{9.4cm}@{}}
+\toprule
+名稱 & 數值 \\
+\midrule
+波茲曼常數 $\kB$；氣體常數 $R$ & \SI{1.38e-23}{\joule\per\kelvin}；\SI{8.314}{\joule\per\mole\per\kelvin}（$R = \NA\kB$） \\
+$\ln 2$；$\ln 10$；$\log_{10}2$ & 0.693；2.303；0.301 \\
+1 mol 氣體體積加倍 & $\Delta S = R\ln 2 = \SI{5.76}{\joule\per\mole\per\kelvin}$ \\
+1 個位元的熵；蘭道爾極限（\SI{300}{K}） & $\kB\ln 2 = \SI{9.57e-24}{\joule\per\kelvin}$；$\kB T\ln 2 = \SI{2.87e-21}{J} = \SI{0.018}{eV}$ \\
+\SI{1}{kg} 冰融化；\SI{1}{kg} 水汽化 & \SI{1223}{\joule\per\kelvin}；\SI{6057}{\joule\per\kelvin}（每莫耳 22 與 109） \\
+\SI{1}{kg} 水由 \SI{20}{\degreeCelsius} 加熱到 \SI{80}{\degreeCelsius} & \SI{779}{\joule\per\kelvin} \\
+標準莫耳熵（\SI{25}{\degreeCelsius}） & 鑽石 2.4、銅 33、液態水 70、氦 126、水蒸氣 189、氮 192（\si{\joule\per\mole\per\kelvin}） \\
+殘餘熵 & CO：預測 $R\ln 2 = 5.76$，實驗約 4.6；冰：$R\ln\frac{3}{2} = 3.37$，實驗約 3.4（\si{\joule\per\mole\per\kelvin}） \\
+100 枚硬幣 & $\binom{100}{50} \approx \num{1.01e29}$；$2^{100} \approx \num{1.27e30}$；45--55 枚正面約 73\% \\
+一副撲克牌 & $52! \approx \num{8.1e67}$；$\ln 52! \approx 156$ \\
+地球的熵輸出 & 吸收約 \SI{1.2e17}{W}；淨輸出約 \SI{4.5e14}{\watt\per\kelvin}；流出／流入約 23 倍 \\
+極低溫 & 稀釋冰箱約 \SI{10}{mK}；首個 BEC（1995）約 \SI{170}{nK}；紀錄約 \SI{38}{pK}（2021） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+可逆過程（reversible process）・不可逆過程（irreversible process）・熱力學第一定律（first law of thermodynamics）・時間反演對稱（time-reversal symmetry）・
+準靜態過程（quasi-static process）・克勞修斯表述（Clausius statement）・開爾文—普朗克表述（Kelvin--Planck statement）・熱寂（heat death）・
+卡諾循環（Carnot cycle）・符號慣例（sign convention）・克勞修斯等式（Clausius equality）・積分（integral）・狀態函數（state function）・路徑量（path-dependent quantity）・
+熵（entropy）・熵變（entropy change）・熱庫（heat reservoir）・$T$--$S$ 圖（temperature--entropy diagram）・等熵過程（isentropic process）・
+自然對數（natural logarithm）・自由膨脹（free expansion）・焦耳膨脹（Joule expansion）・孤立系統（isolated system）・熵增加原理（principle of entropy increase）・
+熵產生（entropy production）・浪費掉的功（lost work）・負熵（negentropy）・宏觀態（macrostate）・微觀態（microstate）・多重性（multiplicity）・
+等機率原理（principle of equal a priori probabilities）・階乘（factorial）・組合數（binomial coefficient）・能量子（quantum of energy）・
+波茲曼熵公式（Boltzmann entropy formula）・時間之箭（arrow of time）・可逆性悖論（reversibility paradox）・艾倫費斯特模型（Ehrenfest model）・
+湧現（emergence）・過去假說（past hypothesis）・宇宙微波背景輻射（cosmic microwave background）・漲落定理（fluctuation theorem）・
+熱力學第三定律（third law of thermodynamics）・基態（ground state）・能斯特熱定理（Nernst heat theorem）・絕對熵（absolute entropy）・絕對零度（absolute zero）・
+德拜定律（Debye law）・殘餘熵（residual entropy）・不可到達原理（unattainability principle）・絕熱去磁（adiabatic demagnetization）・
+蒸發冷卻（evaporative cooling）・稀釋冰箱（dilution refrigerator）・雷射冷卻（laser cooling）・玻色—愛因斯坦凝聚（Bose--Einstein condensate）・
+零點運動（zero-point motion）・自由能（free energy）・亥姆霍茲自由能（Helmholtz free energy）・吉布斯自由能（Gibbs free energy）・熵力（entropic force）・
+馬克士威妖（Maxwell's demon）・西拉德引擎（Szilard engine）・蘭道爾原理（Landauer's principle）・資訊熵（information entropy）・可逆計算（reversible computing）・
+配分函數（partition function）・玻色子（boson）・費米子（fermion）・熱雜訊（thermal noise）
+\par}
+
+\begin{keyidea}[通往後續各章與各冊]
+\begin{itemize}
+  \item \textbf{冊G《熱力學與統計物理》：}由 $S = \kB\ln\Omega$ 和配分函數 $Z = \sum\ee^{-\frac{E_i}{\kB T}}$ 出發，重新推出本冊的理想氣體定律、能量均分、馬克士威分佈；
+        解釋德拜 $T^3$ 定律、相變與臨界現象；把本章的「數微觀狀態」變成一套完整的計算工具。
+  \item \textbf{冊E 第 11 章：}全同粒子的量子數法（圖~\ref{fig:c10-quantum-count}）給出玻色—愛因斯坦與費米—狄拉克分佈：雷射、超流體、金屬、白矮星。
+  \item \textbf{冊E 第 8 章：}量子諧振子的零點能——絕對零度時仍存在的運動；第 6 章能量「凍結」的真正原因。
+  \item \textbf{冊D：}電阻的熱雜訊、半導體中的波茲曼因子、熱電效應；資訊與計算的物理極限。
+  \item \textbf{冊A 第 7、8、19 章：}本章用「小步相加」代替的積分，以及組合數、二項分佈，都可以在那裏找到完整的數學。
+\end{itemize}
+\end{keyidea}
+
+\begin{keyidea}[下一章預告]
+本章是冊C 的最後一章，所以這裏預告的是\textbf{下一冊}。冊C 在很多地方都說「留到冊G」：為什麼能量均分在低溫失效？怎樣由 $\Omega$ 真正算出一塊固體的熵和熱容？
+兩個粒子「不可分辨」時要怎樣數？冊G《熱力學與統計物理》會用本章建立的兩件工具——$S = \kB\ln\Omega$ 和波茲曼因子——
+加上一個新工具「配分函數」，一次過回答這些問題。如果你想先看量子統計的故事，可以直接讀冊E 第 11 章；
+想看熱學怎樣進入電路和電子學，則可以讀冊D。無論走哪一條路，你都已經帶着熱學最重要的一句話：\textbf{把能量除以 $\kB T$，再數一數有多少種排法。}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c10-problems}
+% ------------------------------------------------------------
+
+除特別說明外，使用本書取值：$\kB = \SI{1.38e-23}{\joule\per\kelvin}$，$R = \SI{8.314}{\joule\per\mole\per\kelvin}$，水 $c = \SI{4186}{\joule\per\kilogram\per\kelvin}$，
+$L_{\mathrm f} = \SI{3.34e5}{\joule\per\kilogram}$，$L_{\mathrm v} = \SI{2.26e6}{\joule\per\kilogram}$，\SI{0}{\degreeCelsius} $= \SI{273.15}{K}$。
+標有「證明」的題目要一步一步推導；標有「概念」的題目要用文字完整回答，並附一個類比。
+
+\begin{enumerate}[label=\textbf{10.\arabic*}, leftmargin=3.4em]
+  \item \textbf{（熱庫的熵變）}
+    \begin{enumerate}[label=(\alph*)]
+      \item \SI{500}{J} 的熱分別被 \SI{250}{K} 和 \SI{500}{K} 的熱庫吸收，兩者的熵變各是多少？
+      \item 冬天，一部 \SI{2000}{W} 的電暖爐在房間中開了 1 小時。把房間的空氣當作 \SI{20}{\degreeCelsius} 的熱庫，求房間的熵變。電暖爐的發熱線（穩定運作，狀態不變）的熵變是多少？
+      \item 這個過程可逆嗎？用一句話說明。
+    \end{enumerate}
+  \item \textbf{（卡諾循環的熵帳與 $T$--$S$ 圖）}一部可逆的卡諾熱機在 \SI{800}{K} 和 \SI{300}{K} 之間運作，每個循環吸熱 \SI{2000}{J}。
+    (a) 求 $\Qc$、$W$ 和效率；(b) 求工作氣體在四段中的熵變；(c) 畫出 $T$--$S$ 圖，並用長方形的面積驗證 $W$。
+  \item \textbf{（相變的熵）}(a) \SI{0.50}{kg} 水蒸氣在 \SI{100}{\degreeCelsius} 凝結成水，熵變是多少？(b) \SI{0.50}{kg} 水在 \SI{0}{\degreeCelsius} 結冰呢？
+    (c) 兩者的熵都減少了，這違反熵增加原理嗎？(d) 換算成每莫耳，並用「分子能去的地方」解釋為什麼 (a) 的數值大得多。
+  \item \textbf{（切成小步）}\SI{2.0}{kg} 鋁塊（$c = \SI{900}{\joule\per\kilogram\per\kelvin}$）由 \SI{20}{\degreeCelsius} 加熱到 \SI{220}{\degreeCelsius}。
+    \begin{enumerate}[label=(\alph*)]
+      \item 只切一步，分別用開始和最後的溫度去除，給出熵變的上限和下限估計。
+      \item 切成四步（每步 \SI{50}{K}），重做 (a)。
+      \item 用 $mc\ln\frac{T_2}{T_1}$ 求準確值，確認它在 (b) 的上下限之間。
+    \end{enumerate}
+  \item \textbf{（冰塊放進熱奶茶）}在一個隔熱杯中，把一粒 \SI{0.050}{kg}、\SI{0}{\degreeCelsius} 的冰塊放進 \SI{0.30}{kg}、\SI{80}{\degreeCelsius} 的奶茶（當作水）。
+    (a) 求最後溫度；(b) 求冰（及它融成的水）的熵變；(c) 求奶茶的熵變；(d) 求總熵變，並說明其符號的意義。
+  \item \textbf{（證明：熵變與路徑無關）}理想氣體由 $(T_1, V_1)$ 變到 $(T_2, V_2)$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 改用「先在 $T_1$ 等溫膨脹到 $V_2$，再等容加熱到 $T_2$」的路徑，證明得到的 $\Delta S$ 與式~\eqref{eq:c10-S-gas} 相同。
+      \item 以 \SI{1.0}{mol} 單原子理想氣體由 \SI{300}{K}、\SI{10}{L} 變到 \SI{600}{K}、\SI{20}{L} 為例，用兩條路徑各算一次數值。
+    \end{enumerate}
+  \item \textbf{（自由膨脹之後再壓回去）}\SI{2.0}{mol} 理想氣體在 \SI{300}{K} 下由 \SI{5.0}{L} 自由膨脹到 \SI{20}{L}。
+    (a) 求氣體、環境和總熵變；(b) 然後把氣體接觸 \SI{300}{K} 熱庫，可逆等溫壓縮回 \SI{5.0}{L}。求外界做的功、熱庫吸收的熱，以及這一步的氣體、熱庫和總熵變；
+    (c) 兩步合起來，氣體回到原狀，世界有什麼改變？
+  \item \textbf{（審核熱泵廣告）}一家公司聲稱它的熱泵在室外 \SI{5}{\degreeCelsius}、室內 \SI{22}{\degreeCelsius} 時，只用 \SI{200}{J} 電能就能向室內送出 \SI{5000}{J} 熱。
+    (a) 用總熵帳本法判斷是否可能；(b) 送出 \SI{5000}{J} 最少要多少電能？最大 $K_{\mathrm{HP}}$ 是多少？
+  \item \textbf{（熱傳導的熵產生）}一條銅棒兩端分別接觸 \SI{100}{\degreeCelsius} 的沸水和 \SI{0}{\degreeCelsius} 的冰水，穩定地傳導 \SI{50}{W}。
+    (a) 求每秒產生的熵；(b) 一小時產生多少熵？(c) 若環境溫度取 \SI{0}{\degreeCelsius}，每秒浪費了多少可用的功？與一部在同樣兩個溫度間運作的卡諾熱機比較。
+  \item \textbf{（香港的冷氣機）}夏天室內 \SI{25}{\degreeCelsius}、室外 \SI{33}{\degreeCelsius}。一部 COP（$K$）為 3.5 的冷氣機從室內抽走 \SI{3.6e6}{J} 的熱。
+    (a) 它耗電多少？排到室外的熱是多少？(b) 求總熵變；(c) 求最大 COP 和最少耗電；(d) 用式~\eqref{eq:c10-lost-work} 求浪費掉的功，並與 (a)、(c) 的耗電差比較。
+  \item \textbf{（數微觀狀態：6 枚硬幣）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 列出 6 枚硬幣正面數目 $k = 0, 1, \ldots, 6$ 的 $\Omega$，並檢查總和是 $2^6$。
+      \item 「3 正 3 反」的機率是多少？
+      \item 以 $\kB$ 為單位，「3 正 3 反」與「6 枚全正」的熵相差多少？
+      \item 6 個氣體分子全部在盒子左半的機率是多少？與 (a) 有什麼關係？
+    \end{enumerate}
+  \item \textbf{（能量子的數法）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 3 份能量分給 4 個振子，有多少種分法？（先按「(3,0,0,0) 型」「(2,1,0,0) 型」「(1,1,1,0) 型」分類逐一數，再用 $\binom{q + N - 1}{q}$ 驗證。）
+      \item 物體 A、B 各有 2 個振子，共有 4 份能量。列表求 A 有 $q_{\mathrm A} = 0, 1, \ldots, 4$ 份時的 $\Omega_{\mathrm A}$、$\Omega_{\mathrm B}$ 和 $\Omega_{\mathrm A}\Omega_{\mathrm B}$。
+      \item 若一開始 A 有全部 4 份能量，最可能的最終分配是什麼？這說明了什麼？
+    \end{enumerate}
+  \item \textbf{（證明：為什麼是 $\ln$）}假設熵是 $\Omega$ 的某個函數 $S = f(\Omega)$，而且兩個獨立系統合起來時熵要相加。
+    (a) 寫出 $f$ 必須滿足的條件；(b) 證明 $f(\Omega) = \Omega$ 不滿足，而 $f(\Omega) = k\ln\Omega$ 滿足；
+    (c) 若改用以 10 為底的 $\log_{10}$，公式要怎樣改才能得到同樣的熵？
+  \item \textbf{（$2^{-N}$ 估算法）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 50 個分子全部碰巧在盒子左邊\textbf{三分之一}的機率是多少？寫成 10 的次方。
+      \item \SI{1}{\cubic\centi\metre} 空氣約有 $\num{2.5e19}$ 個分子。它們全部碰巧離開某個佔 1\% 體積的小區域（令那裏變成真空）的機率大約是多少？
+      \item （概念）解釋為什麼一個密封良好的單車輪胎，不會因為「分子碰巧全部擠到一邊」而突然變扁。
+    \end{enumerate}
+  \item \textbf{（第三定律）}銅在極低溫的莫耳熱容近似為 $C = aT^3$，$a \approx \SI{4.8e-5}{\joule\per\mole\per\kelvin\tothe{4}}$。
+    (a) 若銅的熱容一直保持常數，由 \SI{1}{mK} 加熱到 \SI{300}{K} 時 $\ln\frac{T_2}{T_1}$ 是多少？說明為什麼第三定律要求 $C \to 0$。
+    (b) 把 \SI{0}{K} 到 \SI{10}{K} 切成 10 步（每步 \SI{1}{K}，用每步中點的溫度），估計一莫耳銅在 \SI{10}{K} 時的熵。
+    (c) 與準確值 $\frac{aT^3}{3}$ 比較。
+  \item \textbf{（自由能比較法）}
+    \begin{enumerate}[label=(\alph*)]
+      \item \SI{1.0}{kg} 過冷水在 \SI{-5}{\degreeCelsius} 結冰。估計結冰的 $\Delta F$（假設 $\Delta U \approx -mL_{\mathrm f}$、$\Delta S \approx -\frac{mL_{\mathrm f}}{273.15}$），判斷它會不會自發結冰。
+      \item 某種蛋白質由摺疊狀態打開（「變性」），每莫耳 $\Delta U \approx \SI{2.0e5}{J}$、$\Delta S \approx \SI{600}{\joule\per\kelvin}$（假設值）。求轉折溫度，並判斷在體溫 \SI{37}{\degreeCelsius} 和 \SI{70}{\degreeCelsius} 時它是否會變性。這與煮蛋有什麼關係？
+    \end{enumerate}
+  \item \textbf{（西拉德引擎與蘭道爾原理）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 西拉德引擎在液氦溫度 \SI{4.2}{K} 下運作，每個循環最多做多少功？
+      \item 在 \SI{300}{K} 下抹掉 1 GB（取 $\num{8e9}$ 位元）資料，最少放出多少熱？
+      \item 一個馬克士威妖把 \SI{1}{mol} 氣體的每個分子都量度一次（每次記下 1 個位元）。在 \SI{300}{K} 下，把這些記錄全部抹掉最少要放出多少熱？把答案寫成 $RT\ln 2$，並與 \SI{1}{mol} 氣體等溫壓縮到一半體積所需的功比較。
+    \end{enumerate}
+  \item \textbf{（概念：時間之箭與生命）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 在真空中擺動的鐘擺，錄像倒播看不出破綻；在空氣中擺動、慢慢停下的鐘擺，倒播卻一眼看穿。用熵解釋兩者的分別。
+      \item 一位朋友說：「一粒種子長成大樹，變得越來越有序，所以生命違反熱力學第二定律。」用本章的數據（例如地球的熵帳）反駁他。
+      \item 用一個類比說明「熵增加是統計定律，不是絕對禁令」。
+    \end{enumerate}
+\end{enumerate}
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c10-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成以下部分：
+\textbf{題目}（重述）、\textbf{思路}（這題在考什麼、該用哪個方法、為什麼）、
+\textbf{步驟}（完整計算，並說明每一步在做什麼）、\textbf{答案}、
+\textbf{檢查與意義}（答案合不合理、它告訴我們什麼）、\textbf{常見錯誤}。概念題另附\textbf{類比}。
+建議先自己做，卡住時只看「思路」，再試一次，最後才看完整步驟。
+
+% ---------- 10.1 ----------
+\begin{solbox}{10.1}{熱庫的熵變}
+\sollabel{題目}(a) \SI{500}{J} 被 \SI{250}{K}、\SI{500}{K} 的熱庫吸收的熵變；(b) \SI{2000}{W} 電暖爐開 1 小時，\SI{20}{\degreeCelsius} 房間與發熱線的熵變；(c) 是否可逆。
+
+\sollabel{思路}熱庫溫度不變，直接用式~\eqref{eq:c10-S-reservoir}：$\Delta S = \frac{Q}{T_{\mathrm R}}$（$Q$ 是熱庫\textbf{吸收}的熱）。穩定運作的機件狀態不變，熵變為零。
+
+\sollabel{步驟}
+\textbf{(a)} $\frac{500}{250} = \SI{2.0}{\joule\per\kelvin}$；$\frac{500}{500} = \SI{1.0}{\joule\per\kelvin}$。
+
+\textbf{(b)} 電能全部變成熱：$Q = 2000 \times 3600 = \SI{7.2e6}{J}$。房間：$\Delta S = \frac{\num{7.2e6}}{293.15} \approx \SI{2.46e4}{\joule\per\kelvin}$。
+發熱線溫度和狀態都不變（進來的電能等於放出的熱），$\Delta S_{\text{發熱線}} = 0$。電能是「功」，不帶熵。
+
+\textbf{(c)} 總熵增加 \SI{2.46e4}{\joule\per\kelvin} $> 0$，不可逆：房間的熱不會自己變回電能。
+
+\sollabel{答案}(a) \SI{2.0}{\joule\per\kelvin}、\SI{1.0}{\joule\per\kelvin}；(b) 房間 $+\SI{2.46e4}{\joule\per\kelvin}$，發熱線 0；(c) 不可逆。
+
+\sollabel{檢查與意義}同樣的熱，在低溫熱庫產生的熵較多（匯率 $\frac{1}{T}$）。(b) 是「功 $\to$ 熱」的典型例子：功不帶熵，變成熱之後熵憑空增加，所以這個方向是自由的，反方向（熱 $\to$ 功）才受限制。
+與熱泵（第 9 章 \S9.6）比較：熱泵用同樣的電能，可以送出幾倍的熱。
+
+\sollabel{常見錯誤}把發熱線（幾百度高溫）當作吸熱的熱庫計算熵變；它只是一個狀態不變的中介，真正收熱的是房間。或把 \SI{20}{\degreeCelsius} 直接代入分母。
+\end{solbox}
+
+% ---------- 10.2 ----------
+\begin{solbox}{10.2}{卡諾循環的熵帳與 $T$--$S$ 圖}
+\sollabel{題目}可逆卡諾熱機，$\Th = \SI{800}{K}$、$\Tc = \SI{300}{K}$、$\Qh = \SI{2000}{J}$。求 $\Qc$、$W$、$\eta$；四段熵變；$T$--$S$ 圖驗證 $W$。
+
+\sollabel{思路}卡諾關係 $\frac{\Qc}{\Qh} = \frac{\Tc}{\Th}$（式~\eqref{eq:c10-carnot-ratio}）；等溫段 $\Delta S = \frac{Q}{T}$，絕熱段 $\Delta S = 0$；$T$--$S$ 圖是長方形，面積 $= (\Th - \Tc)\Delta S$（圖~\ref{fig:c10-TS-carnot}）。
+
+\sollabel{步驟}
+\textbf{(a)} $\Qc = 2000 \times \frac{300}{800} = \SI{750}{J}$；$W = 2000 - 750 = \SI{1250}{J}$；$\eta = \frac{1250}{2000} = 62.5\%$（$= 1 - \frac{300}{800}$）。
+
+\textbf{(b)} 等溫吸熱：$\frac{+2000}{800} = \SI{+2.5}{\joule\per\kelvin}$；絕熱膨脹：0；等溫放熱：$\frac{-750}{300} = \SI{-2.5}{\joule\per\kelvin}$；絕熱壓縮：0。合計 0。
+
+\textbf{(c)} 長方形：寬 $\Delta S = \SI{2.5}{\joule\per\kelvin}$，高由 300 到 \SI{800}{K}。
+圍住的面積 $= (800 - 300) \times 2.5 = \SI{1250}{J} = W$ $\checkmark$；上邊之下的面積 $800 \times 2.5 = 2000 = \Qh$ $\checkmark$；下邊之下 $300 \times 2.5 = 750 = \Qc$ $\checkmark$。
+
+\sollabel{答案}(a) \SI{750}{J}、\SI{1250}{J}、62.5\%；(b) $+2.5$、0、$-2.5$、0（\si{\joule\per\kelvin}）；(c) 面積 \SI{1250}{J}，與 $W$ 一致。
+
+\sollabel{檢查與意義}熵是狀態函數，一圈必須回到原值，(b) 的合計為零是自我檢查。$T$--$S$ 圖把「熱」和「功」都變成面積：這就是工程師喜歡它的原因。
+
+\sollabel{常見錯誤}在 $T$--$S$ 圖上把絕熱段畫成斜線（可逆絕熱是等熵，必須是豎直線）；或把效率算成 $\frac{\Tc}{\Th}$。
+\end{solbox}
+
+% ---------- 10.3 ----------
+\begin{solbox}{10.3}{相變的熵}
+\sollabel{題目}(a) \SI{0.50}{kg} 水蒸氣在 \SI{100}{\degreeCelsius} 凝結；(b) \SI{0.50}{kg} 水在 \SI{0}{\degreeCelsius} 結冰；(c) 熵減少是否違反熵增加原理；(d) 每莫耳的比較與解釋。
+
+\sollabel{思路}相變在固定溫度下進行，$\Delta S = \frac{mL}{T}$（式~\eqref{eq:c10-S-phase}），放熱時取負號。熵增加原理只限制\textbf{孤立系統}的總熵。
+
+\sollabel{步驟}
+\textbf{(a)} $\Delta S = -\frac{0.50 \times \num{2.26e6}}{373.15} \approx \SI{-3030}{\joule\per\kelvin}$。
+
+\textbf{(b)} $\Delta S = -\frac{0.50 \times \num{3.34e5}}{273.15} \approx \SI{-611}{\joule\per\kelvin}$。
+
+\textbf{(c)} 不違反。凝結放出的 \SI{1.13e6}{J} 熱流入較冷的環境（例如 \SI{25}{\degreeCelsius} 的空氣），環境的熵增加 $\frac{\num{1.13e6}}{298.15} \approx \SI{3790}{\joule\per\kelvin}$，多於水蒸氣減少的 3030。只有當環境溫度也是 \SI{100}{\degreeCelsius} 時總熵才不變（可逆極限）。
+
+\textbf{(d)} \SI{0.50}{kg} 是 27.8 mol。汽化每莫耳 $\frac{\num{2.26e6} \times 0.018}{373.15} \approx \SI{109}{\joule\per\mole\per\kelvin}$，熔化約 \SI{22}{\joule\per\mole\per\kelvin}。
+由液態變成氣態時，每個分子可以去的體積增加了約 1600 倍；由固態變成液態時，分子只是由固定位置變成可以滑動，仍然緊貼。可以去的地方多得多，熵增加也大得多。
+
+\sollabel{答案}(a) 約 \SI{-3030}{\joule\per\kelvin}；(b) 約 \SI{-611}{\joule\per\kelvin}；(c) 不違反；(d) 109 與 \SI{22}{\joule\per\mole\per\kelvin}。
+
+\sollabel{檢查與意義}用 \S\ref{sec:c10-micro} 粗略檢查：體積增加 1600 倍，理想氣體公式給出 $R\ln 1600 \approx \SI{61}{\joule\per\mole\per\kelvin}$；其餘部分來自液體中分子間吸引造成的額外「束縛」。數量級一致。
+
+\sollabel{常見錯誤}忘記負號（凝結、結冰是放熱）；或用 \SI{100}{\degreeCelsius} 代替 \SI{373.15}{K}。
+\end{solbox}
+
+% ---------- 10.4 ----------
+\begin{solbox}{10.4}{切成小步}
+\sollabel{題目}\SI{2.0}{kg} 鋁（$c = 900$）由 \SI{20}{\degreeCelsius} 加熱到 \SI{220}{\degreeCelsius}：(a) 一步的上下限；(b) 四步的上下限；(c) 準確值。
+
+\sollabel{思路}\S\ref{sec:c10-calc} 的「切成小步」：每步的熱 $mc\,\Delta T$ 除以該步的溫度。用開始溫度去除得上限（分母偏小），用結束溫度去除得下限。
+
+\sollabel{步驟}
+$mc = 2.0 \times 900 = \SI{1800}{\joule\per\kelvin}$；$T_1 = \SI{293.15}{K}$，$T_2 = \SI{493.15}{K}$。
+
+\textbf{(a)} $Q = 1800 \times 200 = \SI{3.6e5}{J}$。上限 $\frac{\num{3.6e5}}{293.15} \approx 1228$；下限 $\frac{\num{3.6e5}}{493.15} \approx 730$（\si{\joule\per\kelvin}）。
+
+\textbf{(b)} 每步 $mc \times 50 = \SI{90000}{J}$，四步的溫度邊界是 293.15、343.15、393.15、443.15、493.15 K。
+上限：$\frac{90000}{293.15} + \frac{90000}{343.15} + \frac{90000}{393.15} + \frac{90000}{443.15} = 307.0 + 262.3 + 228.9 + 203.1 \approx 1001$；
+下限：$262.3 + 228.9 + 203.1 + 182.5 \approx 877$（\si{\joule\per\kelvin}）。
+
+\textbf{(c)} $\Delta S = 1800 \ln\frac{493.15}{293.15} = 1800 \times 0.5201 \approx \SI{936}{\joule\per\kelvin}$，在 877 與 1001 之間 $\checkmark$。
+
+\sollabel{答案}(a) 730 至 1228；(b) 877 至 1001；(c) \SI{936}{\joule\per\kelvin}。
+
+\sollabel{檢查與意義}由一步到四步，上下限的差距由 498 縮到 124，剛好縮小 4 倍：差距與步數成反比，和 \S\ref{sec:c10-calc} 的水的例子相同。
+這裏溫度比值 1.68 比煲水大，所以「一步」的估計非常差。
+
+\sollabel{常見錯誤}用攝氏溫度去除（得到 $\frac{\num{3.6e5}}{20}$ 之類的荒謬數字）；或把上下限弄反。
+\end{solbox}
+
+% ---------- 10.5 ----------
+\begin{solbox}{10.5}{冰塊放進熱奶茶}
+\sollabel{題目}\SI{0.050}{kg} 冰（\SI{0}{\degreeCelsius}）放進 \SI{0.30}{kg}、\SI{80}{\degreeCelsius} 的奶茶，隔熱。求最後溫度、冰的熵變、奶茶的熵變、總熵變。
+
+\sollabel{思路}先用第 2 章的熱量帳本求最後溫度（先確認冰能全部融化）；再用可逆替代路徑：冰 $=$ 融化 $+$ 加熱；奶茶 $=$ 冷卻。
+
+\sollabel{步驟}
+\textbf{(a)} 奶茶冷到 \SI{0}{\degreeCelsius} 可放出 $0.30 \times 4186 \times 80 = \SI{100464}{J}$，融冰只需 $0.050 \times \num{3.34e5} = \SI{16700}{J}$，所以冰全融。
+設最後溫度 $\theta$（°C）：放出 $=$ 吸收，$0.30 \times 4186 \times (80 - \theta) = 16700 + 0.050 \times 4186 \times \theta$，解得
+$\theta = \frac{100464 - 16700}{0.35 \times 4186} \approx \SI{57.2}{\degreeCelsius}$（\SI{330.32}{K}）。
+
+\textbf{(b)} 冰：$\frac{16700}{273.15} + 0.050 \times 4186 \times \ln\frac{330.32}{273.15} = 61.1 + 209.3 \times 0.1900 \approx 61.1 + 39.8 = \SI{100.9}{\joule\per\kelvin}$。
+
+\textbf{(c)} 奶茶：$0.30 \times 4186 \times \ln\frac{330.32}{353.15} = 1255.8 \times (-0.0668) \approx \SI{-83.9}{\joule\per\kelvin}$。
+
+\textbf{(d)} 總和 $\approx 100.9 - 83.9 = \SI{+17.0}{\joule\per\kelvin} > 0$。
+
+\sollabel{答案}(a) 約 \SI{57}{\degreeCelsius}；(b) $+\SI{101}{\joule\per\kelvin}$；(c) $-\SI{84}{\joule\per\kelvin}$；(d) $+\SI{17}{\joule\per\kelvin}$，不可逆。
+
+\sollabel{檢查與意義}冰得到的熱（$16700 + 0.050 \times 4186 \times 57.2 \approx \SI{28670}{J}$）等於奶茶失去的熱（$1255.8 \times 22.8 \approx \SI{28630}{J}$，差別來自捨入）$\checkmark$。
+熱量守恆，但冰在低溫（\SI{273}{K} 起）收熱，所以熵的收益大於奶茶的損失。
+
+\sollabel{常見錯誤}忘記融化那一段（只算升溫）；或在 $\ln$ 中用攝氏度；或假設最後溫度是兩者的平均。
+\end{solbox}
+
+% ---------- 10.6 ----------
+\begin{solbox}{10.6}{證明：熵變與路徑無關}
+\sollabel{題目}(a) 用「先等溫、後等容」的路徑重新推導理想氣體的 $\Delta S$；(b) \SI{1.0}{mol} 單原子氣體 \SI{300}{K}、\SI{10}{L} $\to$ \SI{600}{K}、\SI{20}{L}，兩條路徑各算一次。
+
+\sollabel{思路}每段用標準公式：等溫 $\Delta S = \frac{Q}{T} = nR\ln\frac{V_2}{V_1}$；等容 $\Delta S = n\Cv\ln\frac{T_2}{T_1}$。
+
+\sollabel{步驟}
+\textbf{(a)} 第一段：在 $T_1$ 由 $V_1$ 等溫膨脹到 $V_2$。第 8 章 \S8.6：$Q = nRT_1\ln\frac{V_2}{V_1}$，所以 $\Delta S_1 = \frac{Q}{T_1} = nR\ln\frac{V_2}{V_1}$（$T_1$ 約掉）。
+第二段：在 $V_2$ 由 $T_1$ 等容加熱到 $T_2$：$\Delta S_2 = n\Cv\ln\frac{T_2}{T_1}$。
+相加：$\Delta S = n\Cv\ln\frac{T_2}{T_1} + nR\ln\frac{V_2}{V_1}$，與式~\eqref{eq:c10-S-gas} 相同。兩條路徑中等溫段的\textbf{溫度}不同（$T_1$ 或 $T_2$），但它在 $\frac{Q}{T}$ 中約掉了，所以結果一樣。
+
+\textbf{(b)} $\Cv = \frac{3}{2}R = \SI{12.47}{\joule\per\mole\per\kelvin}$，$\ln 2 = 0.6931$。
+原路徑：$12.47 \times \ln 2 + 8.314 \times \ln 2 = 8.64 + 5.76 = \SI{14.41}{\joule\per\kelvin}$。
+新路徑：先等溫（$T = \SI{300}{K}$）$8.314 \ln 2 = 5.76$，再等容 $12.47\ln 2 = 8.64$，合計 \SI{14.41}{\joule\per\kelvin}。
+
+\sollabel{答案}(a) 見上；(b) 兩條路徑都是 \SI{14.4}{\joule\per\kelvin}。
+
+\sollabel{檢查與意義}再比較熱：原路徑的等溫段在 \SI{600}{K} 吸熱 $600 \times 5.76 = \SI{3458}{J}$，新路徑在 \SI{300}{K} 只吸熱 \SI{1729}{J}；等容段吸熱相同（\SI{3741}{J}）。
+兩條路徑的\textbf{熱}不同（路徑量），\textbf{熵變}相同（狀態函數）——繞圈測試的具體例子。
+
+\sollabel{常見錯誤}以為等溫段的熵變與溫度有關（$\frac{Q}{T}$ 中的 $T$ 其實約掉了）；或對單原子氣體用 $\frac{5}{2}R$。
+\end{solbox}
+
+% ---------- 10.7 ----------
+\begin{solbox}{10.7}{自由膨脹之後再壓回去}
+\sollabel{題目}\SI{2.0}{mol}、\SI{300}{K}，由 \SI{5.0}{L} 自由膨脹到 \SI{20}{L}；再在 \SI{300}{K} 可逆等溫壓回 \SI{5.0}{L}。求各步的熵變，及整體的改變。
+
+\sollabel{思路}自由膨脹：用可逆替代路徑（等溫），$\Delta S_{\text{氣}} = nR\ln\frac{V_2}{V_1}$，環境不變。等溫壓縮：外界做功 $= nRT\ln\frac{V_2}{V_1}$，等量的熱流入熱庫。
+
+\sollabel{步驟}
+\textbf{(a)} $\Delta S_{\text{氣}} = 2.0 \times 8.314 \times \ln 4 = 16.63 \times 1.386 \approx \SI{23.1}{\joule\per\kelvin}$；$\Delta S_{\text{環境}} = 0$；總熵 $+\SI{23.1}{\joule\per\kelvin}$。
+
+\textbf{(b)} 外界做功 $W_{\text{外}} = nRT\ln 4 = 2.0 \times 8.314 \times 300 \times 1.386 \approx \SI{6.92e3}{J}$。溫度不變，$\Delta U = 0$，氣體放出等量的熱，熱庫吸收 \SI{6.92e3}{J}。
+氣體：$\Delta S = -\SI{23.1}{\joule\per\kelvin}$；熱庫：$\frac{6920}{300} = \SI{+23.1}{\joule\per\kelvin}$；這一步總熵 0（可逆）。
+
+\textbf{(c)} 氣體回到原狀（熵變 0），但世界改變了：外界付出了 \SI{6.92e3}{J} 的功，熱庫多了 \SI{6.92e3}{J} 的熱，熵增加 \SI{23.1}{\joule\per\kelvin}——正是第一步產生的熵，現在「寄存」在熱庫裏。
+
+\sollabel{答案}(a) 氣體 $+23.1$、環境 0、總 $+23.1$（\si{\joule\per\kelvin}）；(b) 功 \SI{6.92e3}{J}，熱庫吸熱 \SI{6.92e3}{J}，熵變 $-23.1$、$+23.1$、總 0；(c) 功變成了熱，世界的熵增加 \SI{23.1}{\joule\per\kelvin}。
+
+\sollabel{檢查與意義}式~\eqref{eq:c10-lost-work}：$T_0\Delta S_{\text{總}} = 300 \times 23.1 = \SI{6.92e3}{J}$，正是「浪費掉的功」。如果第一步不是自由膨脹而是可逆等溫膨脹，氣體本來可以對外做這麼多功。
+自由膨脹的不可逆性，表現為要花功才能恢復原狀。
+
+\sollabel{常見錯誤}以為「氣體回到原狀，所以什麼都沒發生」：要看\textbf{整個世界}的帳。或以為自由膨脹 $Q = 0$ 所以 $\Delta S = 0$。
+\end{solbox}
+
+% ---------- 10.8 ----------
+\begin{solbox}{10.8}{審核熱泵廣告}
+\sollabel{題目}室外 \SI{5}{\degreeCelsius}、室內 \SI{22}{\degreeCelsius}，聲稱用 \SI{200}{J} 電能送出 \SI{5000}{J} 熱。(a) 是否可能；(b) 最少電能與最大 $K_{\mathrm{HP}}$。
+
+\sollabel{思路}總熵帳本法（\S\ref{sec:c10-increase}）：熱泵從室外吸熱 $\Qc = \Qh - W$，向室內送出 $\Qh$；機器循環運作熵不變；電能是功，不帶熵。
+
+\sollabel{步驟}
+\textbf{(a)} $\Qc = 5000 - 200 = \SI{4800}{J}$。室外（\SI{278.15}{K}）：$-\frac{4800}{278.15} = -17.26$；室內（\SI{295.15}{K}）：$+\frac{5000}{295.15} = +16.94$。
+總和 $\approx \SI{-0.32}{\joule\per\kelvin} < 0$，\textbf{不可能}。
+
+\textbf{(b)} 令總和 $= 0$：$\frac{\Qc}{278.15} = \frac{5000}{295.15}$，$\Qc = 5000 \times \frac{278.15}{295.15} \approx \SI{4712}{J}$，$W_{\min} \approx \SI{288}{J}$。
+$K_{\mathrm{HP,max}} = \frac{5000}{288} \approx 17.4$（$= \frac{\Th}{\Th - \Tc} = \frac{295.15}{17}$）。廣告聲稱的 $K_{\mathrm{HP}} = 25$ 超過了物理極限。
+
+\sollabel{答案}(a) 總熵減少 \SI{0.32}{\joule\per\kelvin}，不可能；(b) 最少約 \SI{288}{J}，最大 $K_{\mathrm{HP}} \approx 17.4$。
+
+\sollabel{檢查與意義}真實的冷暖兩用冷氣機在這樣的條件下 $K_{\mathrm{HP}}$ 約 3--5，是上限的兩三成。熵帳本法不需要知道機器的內部構造，就能判斷廣告是否可信——這正是它的威力。
+
+\sollabel{常見錯誤}用攝氏度計算上限（$\frac{22}{17} \approx 1.3$，錯）；或忘記室外吸入的熱是 $\Qh - W$ 而不是 $\Qh$。
+\end{solbox}
+
+% ---------- 10.9 ----------
+\begin{solbox}{10.9}{熱傳導的熵產生}
+\sollabel{題目}銅棒在 \SI{100}{\degreeCelsius} 與 \SI{0}{\degreeCelsius} 之間穩定傳導 \SI{50}{W}。求每秒產生的熵、一小時的熵、每秒浪費的功，並與卡諾熱機比較。
+
+\sollabel{思路}穩定態下銅棒本身不變，只看兩個熱庫：式~\eqref{eq:c10-S-flow} 每秒版本；浪費的功 $= T_0\Delta S_{\text{總}}$（式~\eqref{eq:c10-lost-work}）。
+
+\sollabel{步驟}
+\textbf{(a)} 每秒：$-\frac{50}{373.15} + \frac{50}{273.15} = -0.1340 + 0.1830 \approx \SI{0.0491}{\watt\per\kelvin}$（即每秒 \SI{0.0491}{\joule\per\kelvin}）。
+
+\textbf{(b)} $0.0491 \times 3600 \approx \SI{177}{\joule\per\kelvin}$。
+
+\textbf{(c)} 每秒浪費 $273.15 \times 0.0491 \approx \SI{13.4}{W}$。卡諾熱機在同樣兩個溫度間，每秒吸熱 \SI{50}{J} 可做功 $50 \times \left(1 - \frac{273.15}{373.15}\right) \approx \SI{13.4}{W}$。兩者相同。
+
+\sollabel{答案}(a) 約 \SI{0.049}{\watt\per\kelvin}；(b) 約 \SI{177}{\joule\per\kelvin}；(c) 約 \SI{13.4}{W}，正好等於卡諾熱機可以輸出的功率。
+
+\sollabel{檢查與意義}熱直接傳導，是「放棄了用卡諾熱機發電的機會」；浪費掉的剛好是卡諾熱機能做的功。這就是為什麼發電廠要盡量避免熱在高溫處「白白」流走（例如鍋爐的散熱損失）。
+
+\sollabel{常見錯誤}把銅棒本身的熵變也計算在內（穩定態下它不變）；或選 \SI{100}{\degreeCelsius} 作為 $T_0$。
+\end{solbox}
+
+% ---------- 10.10 ----------
+\begin{solbox}{10.10}{香港的冷氣機}
+\sollabel{題目}室內 \SI{25}{\degreeCelsius}、室外 \SI{33}{\degreeCelsius}，$K = 3.5$，從室內抽走 \SI{3.6e6}{J}。(a) 耗電與排熱；(b) 總熵變；(c) 最大 COP 與最少耗電；(d) 浪費的功。
+
+\sollabel{思路}$K = \frac{\Qc}{W}$（第 9 章 \S9.6）；總熵帳本法；$W_{\text{浪費}} = T_0\Delta S_{\text{總}}$，這裏最終接收廢熱的環境是室外，$T_0 = \SI{306.15}{K}$。
+
+\sollabel{步驟}
+\textbf{(a)} $W = \frac{\num{3.6e6}}{3.5} \approx \SI{1.03e6}{J}$（約 0.29 度電）；排熱 $\Qh = \num{3.6e6} + \num{1.03e6} \approx \SI{4.63e6}{J}$。
+
+\textbf{(b)} 室內（\SI{298.15}{K}）：$-\frac{\num{3.6e6}}{298.15} \approx -12075$；室外（\SI{306.15}{K}）：$+\frac{\num{4.63e6}}{306.15} \approx +15119$。總和 $\approx \SI{+3.04e3}{\joule\per\kelvin}$。
+
+\textbf{(c)} $K_{\max} = \frac{\Tc}{\Th - \Tc} = \frac{298.15}{8} \approx 37.3$；$W_{\min} = \frac{\num{3.6e6}}{37.3} \approx \SI{9.66e4}{J}$。
+
+\textbf{(d)} $W_{\text{浪費}} = 306.15 \times 3044 \approx \SI{9.32e5}{J}$。耗電差 $W - W_{\min} = \num{1.029e6} - \num{0.097e6} \approx \SI{9.32e5}{J}$，兩者相同 $\checkmark$。
+
+\sollabel{答案}(a) 約 \SI{1.03e6}{J}、\SI{4.63e6}{J}；(b) 約 $+\SI{3.0e3}{\joule\per\kelvin}$；(c) 約 37、\SI{9.7e4}{J}；(d) 約 \SI{9.3e5}{J}，等於實際耗電與最少耗電之差。
+
+\sollabel{檢查與意義}室內外只差 \SI{8}{K}，理論上 COP 可高達 37；真實冷氣機只有 3--5，因為室內機和室外機的換熱器需要比室內更冷、比室外更熱十多度才能有效傳熱（有限溫差 $\Rightarrow$ 熵產生）。
+這也是為什麼冷氣機設定在 \SI{25}{\degreeCelsius} 比 \SI{22}{\degreeCelsius} 省電得多：溫差越小，理論上限越高。
+
+\sollabel{常見錯誤}把 $T_0$ 取為室內溫度；或用 $K = \frac{\Qh}{W}$（那是熱泵的定義）。
+\end{solbox}
+
+% ---------- 10.11 ----------
+\begin{solbox}{10.11}{數微觀狀態：6 枚硬幣}
+\sollabel{題目}(a) 6 枚硬幣各 $k$ 的 $\Omega$；(b)「3 正 3 反」的機率；(c)「3 正 3 反」與「全正」的熵差（以 $\kB$ 為單位）；(d) 6 個分子全在左半的機率。
+
+\sollabel{思路}數微觀狀態：$\Omega = \binom{6}{k}$；等機率原理：機率 $= \frac{\Omega}{2^6}$；$S = \kB\ln\Omega$。
+
+\sollabel{步驟}
+\textbf{(a)} $\binom{6}{k}$：$k = 0$ 到 6 依次為 1、6、15、20、15、6、1，合計 64 $= 2^6$ $\checkmark$。（例如 $\binom{6}{3} = \frac{720}{6 \times 6} = 20$。）
+
+\textbf{(b)} $\frac{20}{64} = 0.3125$，約 31\%。
+
+\textbf{(c)} $\Delta S = \kB\ln 20 - \kB\ln 1 = \kB\ln 20 \approx 3.00\,\kB$（約 \SI{4.1e-23}{\joule\per\kelvin}）。
+
+\textbf{(d)} 每個分子「左／右」相當於硬幣「正／反」，全在左 $\leftrightarrow$ 全正：$\frac{1}{64} \approx 1.6\%$。
+
+\sollabel{答案}(a) 1、6、15、20、15、6、1；(b) 31\%；(c) $\kB\ln 20 \approx 3.0\,\kB$；(d) $\frac{1}{64}$。
+
+\sollabel{檢查與意義}與 4 枚硬幣比較：「剛好一半」的機率由 37.5\% 降到 31\%。粒子越多，「剛好一半」越罕見；但「正面比例落在 0.3--0.7 之間」的機率越來越高：4 枚時只有 $k = 2$ 符合（37.5\%），6 枚時 $k = 2, 3, 4$ 符合（$\frac{50}{64} \approx 78\%$），100 枚時超過 99.99\%。以比例計的寬度 $\sim \frac{1}{2\sqrt{N}}$ 不斷縮小。
+
+\sollabel{常見錯誤}以為 7 個宏觀態各佔 $\frac{1}{7}$（把宏觀態當成等機率）；或把 $\binom{6}{3}$ 算成 $6 \times 5 \times 4 = 120$（忘記除以 $3!$）。
+\end{solbox}
+
+% ---------- 10.12 ----------
+\begin{solbox}{10.12}{能量子的數法}
+\sollabel{題目}(a) 3 份能量分給 4 個振子；(b) A、B 各 2 個振子共 4 份能量的分配表；(c) A 起初獨得 4 份時最可能的結果。
+
+\sollabel{思路}與圖~\ref{fig:c10-count-three}(c) 相同：按「型」分類，每型數「誰拿多少」的排列；再用 $\binom{q + N - 1}{q}$ 驗證。2 個振子分 $q$ 份有 $q + 1$ 種分法（第一個拿 0 到 $q$ 份）。
+
+\sollabel{步驟}
+\textbf{(a)} (3,0,0,0) 型：4 種（誰拿 3 份）；(2,1,0,0) 型：$4 \times 3 = 12$ 種（誰拿 2、誰拿 1）；(1,1,1,0) 型：4 種（誰沒有）。合計 20。
+驗證：$\binom{3 + 4 - 1}{3} = \binom{6}{3} = 20$ $\checkmark$。
+
+\textbf{(b)}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lccccc|c@{}}
+\toprule
+$q_{\mathrm A}$ & 0 & 1 & 2 & 3 & 4 & 合計 \\
+\midrule
+$\Omega_{\mathrm A} = q_{\mathrm A} + 1$ & 1 & 2 & 3 & 4 & 5 & \\
+$\Omega_{\mathrm B} = 5 - q_{\mathrm A}$ & 5 & 4 & 3 & 2 & 1 & \\
+$\Omega_{\mathrm A}\Omega_{\mathrm B}$ & 5 & 8 & \textbf{9} & 8 & 5 & 35 \\
+\bottomrule
+\end{tabular}
+\end{center}
+驗證：4 個振子分 4 份，$\binom{7}{4} = 35$ $\checkmark$。
+
+\textbf{(c)} 最可能是平分（2 與 2），機率 $\frac{9}{35} \approx 26\%$；A 仍獨得 4 份的機率 $\frac{5}{35} \approx 14\%$。
+
+\sollabel{答案}(a) 20；(b) 見表；(c) 最可能各 2 份：能量傾向由「熱」的 A 流向 B。
+
+\sollabel{檢查與意義}振子這麼少時，「熱流」的傾向很弱（26\% 對 14\%），經常會倒流；圖~\ref{fig:c10-einstein-solid} 的 100 個振子版本，傾向已經壓倒性。這正是「熱由熱流向冷」的統計本質。
+
+\sollabel{常見錯誤}把能量子當作可以分辨（例如把「振子 1 拿第一份、振子 2 拿第二份」和相反的情況算成兩種）；能量子是不可分辨的，只看每個振子拿了幾份。
+\end{solbox}
+
+% ---------- 10.13 ----------
+\begin{solbox}{10.13}{證明：為什麼是 $\ln$}
+\sollabel{題目}$S = f(\Omega)$，兩個獨立系統的熵要相加。(a) $f$ 的條件；(b) $f(\Omega) = \Omega$ 不行、$k\ln\Omega$ 可以；(c) 改用 $\log_{10}$ 時的公式。
+
+\sollabel{思路}獨立系統：$\Omega_{\text{合}} = \Omega_1\Omega_2$；熵相加：$S_{\text{合}} = S_1 + S_2$。
+
+\sollabel{步驟}
+\textbf{(a)} 必須對任何 $\Omega_1$、$\Omega_2$ 都有 $f(\Omega_1\Omega_2) = f(\Omega_1) + f(\Omega_2)$。
+
+\textbf{(b)} $f(\Omega) = \Omega$：左邊 $\Omega_1\Omega_2$，右邊 $\Omega_1 + \Omega_2$。反例：$\Omega_1 = \Omega_2 = 6$（兩顆骰子），左邊 36，右邊 12，不相等。
+$f(\Omega) = k\ln\Omega$：左邊 $k\ln(\Omega_1\Omega_2) = k\ln\Omega_1 + k\ln\Omega_2$ $=$ 右邊（「乘變加」），對任何 $\Omega_1$、$\Omega_2$ 都成立 $\checkmark$。
+
+\textbf{(c)} $\log_{10}$ 也滿足「乘變加」，而 $\ln x = \ln 10 \times \log_{10}x \approx 2.303\log_{10}x$。所以 $S = \kB\ln\Omega = (2.303\,\kB)\log_{10}\Omega$：常數要乘以 2.303。
+
+\sollabel{答案}(a) $f(\Omega_1\Omega_2) = f(\Omega_1) + f(\Omega_2)$；(b) 見上；(c) $S = 2.303\,\kB\log_{10}\Omega$。
+
+\sollabel{檢查與意義}數學上可以證明，滿足 (a) 的連續函數只有「某個常數 $\times$ 對數」一種，選哪個底只影響前面的常數。$\kB$ 是配合 $\ln$ 的選擇，令它與克勞修斯的熵一致（\S\ref{sec:c10-micro}）。
+資訊科學用 $\log_2$：1 個位元 $= \kB\ln 2 \approx \SI{9.57e-24}{\joule\per\kelvin}$。
+
+\sollabel{類比}「位數」：一個數乘以另一個數，位數（大約）相加——$100 \times 1000$ 有 3 $+$ 3 個零。對數就是在數「位數」，所以把乘法變成加法。熵是在數「排法數目的位數」。
+
+\sollabel{常見錯誤}以為 $\ln(\Omega_1 + \Omega_2)$ 等於 $\ln\Omega_1 + \ln\Omega_2$（兩個系統合起來是乘，不是加）。
+\end{solbox}
+
+% ---------- 10.14 ----------
+\begin{solbox}{10.14}{$2^{-N}$ 估算法}
+\sollabel{題目}(a) 50 個分子全在左邊三分之一的機率；(b) $\num{2.5e19}$ 個分子全部離開 1\% 體積的機率；(c) 輪胎為什麼不會突然變扁。
+
+\sollabel{思路}$2^{-N}$ 估算法的推廣：每個分子落在指定區域的機率 $p$，$N$ 個獨立分子的機率 $p^N = 10^{N\log_{10}p}$。
+
+\sollabel{步驟}
+\textbf{(a)} $p = \frac{1}{3}$，$\log_{10}\frac{1}{3} = -0.477$：$\left(\frac{1}{3}\right)^{50} = 10^{-23.9} \approx \num{1.4e-24}$。
+
+\textbf{(b)} 每個分子\textbf{不}在那 1\% 內的機率 $p = 0.99$，$\log_{10}0.99 \approx -0.00436$：機率 $\approx 10^{\num{2.5e19} \times (-0.00436)} = 10^{-\num{1.1e17}}$。
+
+\textbf{(c)} 輪胎內約有 $10^{24}$ 個分子。「碰巧全部擠到一邊」令某處失去支撐的機率是 $10^{-10^{23}}$ 這一類的數字。即使每秒試 $10^{10}$ 次、試遍宇宙的年齡（約 $10^{27.6}$ 次），也遠遠不夠。
+
+\sollabel{答案}(a) 約 $\num{1.4e-24}$；(b) 約 $10^{-\num{1.1e17}}$；(c) 機率小到在宇宙歷史中都不會發生。
+
+\sollabel{類比}中六合彩頭獎的機率約是一千四百萬分之一；(b) 的機率，相當於\textbf{連續}中頭獎大約 $\num{1.5e16}$ 次。
+
+\sollabel{檢查與意義}(b) 只要求 1\% 的體積變成真空——一個看似「很小」的偏離——機率已經是 $10^{-10^{17}}$。宏觀物體的密度、壓強均勻，並不需要任何特別的力去維持：純粹是機率。
+
+\sollabel{常見錯誤}把 $p^N$ 算成 $N \times p$；或把 $10^{-\num{1.1e17}}$ 誤寫成 $\num{1e-17}$（前者小得多得多：小數點後有 $10^{17}$ 個零）。
+\end{solbox}
+
+% ---------- 10.15 ----------
+\begin{solbox}{10.15}{第三定律}
+\sollabel{題目}銅的低溫熱容 $C = aT^3$，$a \approx \SI{4.8e-5}{\joule\per\mole\per\kelvin\tothe{4}}$。(a) 若 $C$ 不變，由 \SI{1}{mK} 到 \SI{300}{K} 的 $\ln$；(b) 切 10 步估計 \SI{10}{K} 時的熵；(c) 與 $\frac{aT^3}{3}$ 比較。
+
+\sollabel{思路}(a) 看 $\ln\frac{T_2}{T_1}$ 隨 $T_1 \to 0$ 發散；(b) 每步 $\frac{C\,\Delta T}{T} = \frac{aT^3\,\Delta T}{T} = aT^2\,\Delta T$，用中點溫度；第三定律給出 $S(0) = 0$，所以加起來就是絕對熵。
+
+\sollabel{步驟}
+\textbf{(a)} $\ln\frac{300}{0.001} = \ln(\num{3e5}) \approx 12.6$；若由 \SI{1}{nK} 開始是 26.4，由 $10^{-100}$ K 開始是 236……永無止境。$C$ 若是常數，$S(\SI{300}{K}) - S(0)$ 就是無限大，與 $S(0) = 0$、$S(\SI{300}{K})$ 有限矛盾，所以 $C$ 必須隨 $T \to 0$ 而趨向零。
+
+\textbf{(b)} 10 步的中點 $T = 0.5, 1.5, \ldots, 9.5$ K，$\Delta T = \SI{1}{K}$：
+\begin{gather*} S \approx a\sum T_{\text{中}}^2 \times 1 = a(0.25 + 2.25 + 6.25 + \cdots + 90.25) = a \times 332.5 , \\ S \approx \num{4.8e-5} \times 332.5 \approx \SI{0.0160}{\joule\per\mole\per\kelvin} . \end{gather*}
+
+\textbf{(c)} $\frac{aT^3}{3} = \frac{\num{4.8e-5} \times 1000}{3} = \SI{0.0160}{\joule\per\mole\per\kelvin}$。差別只有 0.25\%（$332.5$ 對 $333.3$）。
+
+\sollabel{答案}(a) 約 12.6，且隨 $T_1 \to 0$ 無限增大；(b) 約 \SI{0.0160}{\joule\per\mole\per\kelvin}；(c) 準確值 0.0160，吻合。
+
+\sollabel{檢查與意義}\SI{10}{K} 時銅的熵只有室溫值（約 \SI{33}{\joule\per\mole\per\kelvin}）的兩千分之一：低溫時幾乎所有自由度都「凍結」了。
+$\frac{aT^3}{3}$ 就是「拋物線 $aT^2$ 下的面積」（冊A 第 7 章），小步相加再次代替了積分。
+
+\sollabel{常見錯誤}每步用 $\frac{C\,\Delta T}{T}$ 時忘記 $C$ 本身隨 $T$ 變；或以為第三定律只是「約定」，沒有可檢驗的後果。
+\end{solbox}
+
+% ---------- 10.16 ----------
+\begin{solbox}{10.16}{自由能比較法}
+\sollabel{題目}(a) \SI{1.0}{kg} 過冷水在 \SI{-5}{\degreeCelsius} 結冰的 $\Delta F$；(b) 蛋白質變性 $\Delta U = \SI{2.0e5}{\joule\per\mole}$、$\Delta S = \SI{600}{\joule\per\mole\per\kelvin}$，求轉折溫度，判斷 \SI{37}{\degreeCelsius}、\SI{70}{\degreeCelsius} 時是否變性。
+
+\sollabel{思路}自由能比較法（\S\ref{sec:c10-free-info}）：$\Delta F = \Delta U - T\Delta S$，負則自發；$T^{*} = \frac{\Delta U}{\Delta S}$。
+
+\sollabel{步驟}
+\textbf{(a)} $T = \SI{268.15}{K}$。$\Delta F = -\num{3.34e5} - 268.15 \times (-1222.8) = -\num{3.34e5} + \num{3.279e5} \approx \SI{-6.1e3}{J} < 0$：會自發結冰。
+
+\textbf{(b)} $T^{*} = \frac{\num{2.0e5}}{600} \approx \SI{333}{K}$（約 \SI{60}{\degreeCelsius}）。
+\SI{37}{\degreeCelsius}（\SI{310.15}{K}）：$\Delta F = \num{2.0e5} - 600 \times 310.15 \approx \SI{+1.4e4}{J} > 0$，保持摺疊；
+\SI{70}{\degreeCelsius}（\SI{343.15}{K}）：$\Delta F \approx \num{2.0e5} - \num{2.059e5} \approx \SI{-5.9e3}{J} < 0$，變性。
+
+\sollabel{答案}(a) 約 \SI{-6.1e3}{J}，會結冰；(b) $T^{*} \approx \SI{60}{\degreeCelsius}$；體溫時不變性，\SI{70}{\degreeCelsius} 時變性。
+
+\sollabel{檢查與意義}(a) 過冷水確實不穩定：輕輕一震或放入一粒冰晶，就會迅速結冰（$\Delta F < 0$ 說「會」，但沒有說「多快」——這要看成核的難易）。
+(b) 蛋白質摺疊時能量低（許多氫鍵），打開後熵大（長鏈可以擺成無數形狀）。低溫時能量贏，高溫時熵贏——這就是煮蛋：蛋白在約 60--\SI{70}{\degreeCelsius} 開始凝固變白。
+
+\sollabel{常見錯誤}在 (a) 中把 $\Delta U$、$\Delta S$ 的符號弄錯（結冰是放熱、熵減少，兩者都是負）；或用攝氏度計算 $T\Delta S$。
+\end{solbox}
+
+% ---------- 10.17 ----------
+\begin{solbox}{10.17}{西拉德引擎與蘭道爾原理}
+\sollabel{題目}(a) \SI{4.2}{K} 下西拉德引擎每循環的功；(b) \SI{300}{K} 下抹掉 $\num{8e9}$ 位元的最少放熱；(c) 抹掉 1 mol 分子的量度記錄的最少放熱，與等溫壓縮功比較。
+
+\sollabel{思路}$W = \kB T\ln 2$（式~\eqref{eq:c10-szilard}）；$Q_{\min} = \kB T\ln 2$ 每位元（式~\eqref{eq:c10-landauer}）；$\NA\kB = R$。
+
+\sollabel{步驟}
+\textbf{(a)} $W = \num{1.38e-23} \times 4.2 \times 0.693 \approx \SI{4.0e-23}{J}$。
+
+\textbf{(b)} $\num{8e9} \times \num{1.38e-23} \times 300 \times 0.693 \approx \SI{2.3e-11}{J}$。
+
+\textbf{(c)} $\NA$ 個位元：$Q_{\min} = \NA\kB T\ln 2 = RT\ln 2 = 8.314 \times 300 \times 0.693 \approx \SI{1.73e3}{J}$。
+1 mol 氣體在 \SI{300}{K} 等溫壓縮到一半體積所需的功（第 8 章 \S8.6）：$nRT\ln 2 = \SI{1.73e3}{J}$——完全相同。
+
+\sollabel{答案}(a) 約 \SI{4.0e-23}{J}；(b) 約 \SI{2.3e-11}{J}；(c) $RT\ln 2 \approx \SI{1.73e3}{J}$，等於把氣體等溫壓縮到一半的功。
+
+\sollabel{檢查與意義}(c) 揭示了馬克士威妖的真相：妖把分子全部「分到左邊」，效果等於把氣體壓縮到一半（熵減少 $R\ln 2$）；而抹掉它的記錄至少要付出同樣的代價。
+「知道每個分子在哪一邊」的資訊，在熱力學上和「把分子壓到一邊」是等價的。
+
+\sollabel{常見錯誤}(b) 把 GB 當作 $10^9$ 位元（1 GB $= \num{8e9}$ 位元）；以為量度本身一定要付出能量（原則上量度可以可逆；必須付代價的是\textbf{抹掉}）。
+\end{solbox}
+
+% ---------- 10.18 ----------
+\begin{solbox}{10.18}{概念：時間之箭與生命}
+\sollabel{題目}(a) 真空中與空氣中的鐘擺，倒播時為何一個看不穿、一個看得穿；(b) 反駁「生命違反第二定律」；(c) 類比說明「熵增加是統計定律」。
+
+\sollabel{思路}看每個過程的總熵是否改變（\S\ref{sec:c10-increase}）；用 \S\ref{sec:c10-arrow} 的統計解釋。
+
+\sollabel{步驟}
+\textbf{(a)} 真空中沒有摩擦，擺的機械能守恆，熵不變：過程可逆，正播與倒播都遵守同樣的定律，也同樣「可能」。
+在空氣中，擺每擺一次都把少許機械能經空氣阻力變成空氣分子的熱運動，熵增加。倒播版本要求無數空氣分子「合作」地把能量交回給擺，令它越擺越高——
+那需要一個熵減少的過程，機率約 $\ee^{-\frac{\Delta S}{\kB}}$，實際上不會發生，所以一眼看穿。
+
+\textbf{(b)} 地球不是孤立系統。它以約 \SI{1.2e17}{W} 的功率吸收低熵陽光（\SI{5800}{K}），放出同樣功率的高熵紅外線（約 \SI{255}{K}），
+淨輸出約 \SI{4.5e14}{\watt\per\kelvin} 的熵。一棵樹一生的熵減少，與這個熵流相比微不足道；樹在生長時還通過呼吸、蒸騰向環境排出大量熱與熵。
+把太陽、地球、太空一起算，總熵一直增加。
+
+\textbf{(c)} 見類比。
+
+\sollabel{答案}(a) 前者熵不變（可逆），後者熵增加（不可逆）；(b) 生命是局部熵減少、總熵增加；(c) 見類比。
+
+\sollabel{類比}\textbf{洗牌}：一副牌洗一次，理論上\textbf{有可能}洗回全新的順序——並沒有任何規則禁止；但機率是 $\frac{1}{52!} \approx 10^{-68}$。
+對 52 張牌，這已經是「永遠不會」；對 $10^{23}$ 個分子，「永遠不會」的程度還要誇張無數倍。熵增加原理就像「洗牌不會洗出新牌順序」：不是法律，而是統計；但這個統計比任何法律都可靠。
+
+\sollabel{檢查與意義}(a) 說明時間之箭需要「大量自由度」加上「能量由少數自由度散到大量自由度」。(b) 說明熵增加原理的適用範圍是\textbf{孤立系統}；生命、雪櫃、冷氣機都是「用環境的熵增加換取局部的有序」。
+
+\sollabel{常見錯誤}(a) 以為真空中的鐘擺「也會慢慢停下」（理想情況下不會）；(b) 只看生物本身的熵，忘記環境；(c) 把「機率極小」說成「絕對不可能」，或反過來以為「有可能」就代表「會發生」。
+\end{solbox}

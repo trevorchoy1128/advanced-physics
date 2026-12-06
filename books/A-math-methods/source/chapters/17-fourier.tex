@@ -1,0 +1,2984 @@
+% ============================================================
+%  第 17 章  傅立葉分析
+% ============================================================
+\chapter{傅立葉分析}
+\label{ch:fourier}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說明為什麼「任何週期函數都可以拆成一堆正弦波的和」，並用它解釋樂器的\textbf{音色}；
+  \item 把函數看成「無限多維的向量」，用\textbf{內積}和\textbf{正交性}找出每個正弦波的份量（傅立葉係數）；
+  \item 計算方波、鋸齒波、三角波的傅立葉級數，畫出部分和逼近的過程，並解釋\textbf{吉布斯現象}；
+  \item 用複數 $\ee^{inx}$ 把傅立葉級數寫成更簡潔的形式，並讀懂一張\textbf{頻譜圖}；
+  \item 由傅立葉級數過渡到\textbf{傅立葉轉換}，處理不重複的訊號（一次拍手、一個脈衝）；
+  \item 證明「訊號越短，頻寬越寬」，並說明它就是量子力學\textbf{不確定性原理}的數學根源；
+  \item 了解電腦怎樣用\textbf{離散傅立葉轉換}和\textbf{快速傅立葉轉換（FFT）}處理聲音、影像和醫學掃描。
+\end{enumerate}
+本章會用到第 2 章的三角函數、第 7、8 章的積分、第 11 章的複數與歐拉公式，以及第 14 章「向量的內積」。
+遇到它們時會先重溫一次。
+
+\medskip
+\textbf{本章的故事線：}本章想回答一個問題——
+\textbf{「一個複雜的波形，可以拆成什麼簡單的東西？」}
+我們先從聲音出發，看到樂器的聲音是很多個正弦波疊在一起（\S\ref{sec:ch14-sound}）；
+要找出「每個正弦波有多少」，需要一個像量角器一樣的工具——函數的內積與正交性（\S\ref{sec:ch14-orth}）；
+有了它，就能寫出傅立葉級數，並看到它怎樣一步一步逼近方波，連同一個奇怪的「過衝」（\S\ref{sec:ch14-series}、\S\ref{sec:ch14-conv}）；
+改用複數，公式變得更整齊，還得到「頻譜」這個觀念（\S\ref{sec:ch14-complex}）；
+把週期拉到無限長，級數就變成傅立葉轉換，可以處理任何訊號（\S\ref{sec:ch14-transform}）；
+轉換告訴我們一個深刻的限制：短的訊號不可能有窄的頻率（\S\ref{sec:ch14-uncertainty}）；
+最後，看電腦怎樣實際做這些計算，以及它們在 MP3、MRI 和光譜分析中的應用（\S\ref{sec:ch14-dft}、\S\ref{sec:ch14-apps}）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=1.0cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=5.4cm, align=center,
+              font=\small, minimum height=1.0cm},
+  q/.style={font=\scriptsize, text=qmred, align=left, right, xshift=2mm, text width=6.8cm},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S17.1 聲音與疊加\\\textbf{複雜的波＝正弦波的和}};
+  \node[sec, below=of s1] (s2) {\S17.2 函數的內積與正交性\\\textbf{函數也是向量}};
+  \node[sec, below=of s2] (s3) {\S17.3 傅立葉級數\\\textbf{係數公式、方波、鋸齒波}};
+  \node[sec, below=of s3] (s4) {\S17.4 收斂與吉布斯現象\\\textbf{部分和、過衝 9\%}};
+  \node[sec, below=of s4] (s5) {\S17.5 複數形式與頻譜\\\textbf{$c_n\,\ee^{inx}$、能量分配}};
+  \node[sec, below=of s5] (s6) {\S17.6 傅立葉轉換\\\textbf{非週期訊號、高斯\ensuremath{\rightarrow}高斯}};
+  \node[sec, below=of s6] (s7) {\S17.7 寬度互成反比\\\textbf{不確定性原理的數學根源}};
+  \node[sec, below=of s7] (s8) {\S17.8 離散傅立葉轉換與 FFT\\\textbf{取樣、混疊、快速演算法}};
+  \node[sec, below=of s8, draw=qmred, fill=qmred!6] (s9) {\S17.9 應用\\\textbf{濾波、MP3、MRI、光譜}};
+  \draw (s1) -- node[q] {怎樣知道一個聲音裡「每個正弦波各有多少」？} (s2);
+  \draw (s2) -- node[q] {有了「量角器」，能不能寫出一般的係數公式？} (s3);
+  \draw (s3) -- node[q] {無限多項加起來，真的等於原函數嗎？跳躍處會怎樣？} (s4);
+  \draw (s4) -- node[q] {正弦、餘弦分開寫太麻煩——能不能合成一條公式？} (s5);
+  \draw (s5) -- node[q]{不重複的訊號（一次拍手）沒有週期，怎麼辦？} (s6);
+  \draw (s6) -- node[q] {訊號的「寬度」和頻譜的「寬度」有什麼關係？} (s7);
+  \draw (s7) -- node[q] {電腦只能處理有限個數字，怎樣實際計算？} (s8);
+  \draw (s8) -- node[q] {這些工具在日常科技中怎樣使用？} (s9);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭旁的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:ch14-map}
+\end{figure}
+% ------------------------------------------------------------
+\clearpage
+\section{聲音與疊加：複雜的波是正弦波的和}
+\label{sec:ch14-sound}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  到目前為止，我們認識的「波」和「振動」幾乎都是最簡單的一種：正弦波 $A\sin(\omega t + \phi)$（第 2 章），
+  也就是彈簧上的簡諧振子給出的運動（第 12 章）。但現實中的聲音、心電圖、股票走勢、海浪，
+  形狀都比正弦波複雜得多。本章第一節要問：\textbf{這些複雜的形狀，和簡單的正弦波有什麼關係？}
+\end{bridge}
+
+\subsection{問題：同一個音，為什麼鋼琴和小提琴聽起來不一樣？}
+
+在鋼琴上彈中央 C 上面的 A（樂團調音用的「A4」），再用小提琴拉同一個音。
+兩者的\textbf{音高}相同——它們每秒振動的次數都是 440 次，也就是頻率 $440\ \mathrm{Hz}$。
+可是你閉上眼睛，一聽就分得出哪個是鋼琴、哪個是小提琴。
+兩個聲音的\textbf{響度}可以調成一樣，\textbf{音高}也一樣，那麼差別在哪裡？
+
+如果用咪高峰（麥克風）把聲音的\textbf{氣壓變化}記錄下來，畫成「壓力對時間」的圖，答案就出現了：
+兩個聲音都每隔 $\frac{1}{440}\ \mathrm{s} \approx 2.27\ \mathrm{ms}$ 重複一次，但\textbf{每一次重複的形狀}不同。
+音叉發出的聲音幾乎是完美的正弦波；小提琴的波形像鋸齒；單簧管的波形接近方形。
+這個「重複單元的形狀」，就是我們耳朵聽到的\kw{音色}{timbre}。
+
+\subsection{週期函數}
+
+「每隔一段時間就重複一次」的函數，在數學上有一個名字。
+
+\begin{definition}[週期函數]
+  如果存在一個正數 $T$，使得對所有 $t$ 都有
+  \begin{equation}
+    f(t + T) = f(t),
+    \label{eq:ch14-periodic}
+  \end{equation}
+  就說 $f$ 是\kw{週期函數}{periodic function}，$T$ 是它的一個\kw{週期}{period}。
+  最小的那個 $T$ 稱為\kw{基本週期}{fundamental period}。
+\end{definition}
+
+\begin{symlist}
+  f(t) & 描述某個量隨時間變化的函數，例如咪高峰量到的氣壓變化（單位 Pa）或弦上一點的位移（單位 m）。 \\
+  t & 時間，單位 s。 \\
+  T & 週期，單位 s。函數每經過時間 $T$ 就重複同樣的形狀。 \\
+  f(t+T) & 「晚 $T$ 秒之後」函數的值。式子說它與「現在」的值相同。
+\end{symlist}
+
+例如 $\sin t$ 的週期是 $2\pi$（因為 $\sin(t+2\pi) = \sin t$）。
+注意：如果 $T$ 是週期，那麼 $2T$、$3T$ 也是週期（重複兩次當然也回到原樣），
+所以我們通常說的「週期」指最小的那個。
+週期的倒數 $f_0 = \frac{1}{T}$ 是每秒重複幾次，稱為\kw{基頻}{fundamental frequency}；
+角頻率 $\omega_0 = \frac{2\pi}{T} = 2\pi f_0$（第 2 章）。
+
+\conceptcard{週期函數}{periodic function}
+{每隔固定時間（或固定距離）就完全重複的函數。那個固定間隔叫週期。}
+{正弦波 $\sin t$（週期 $2\pi$）；A4 音叉的聲壓（週期約 $2.27\ \mathrm{ms}$）；
+ 香港電網的交流電壓（頻率 $50\ \mathrm{Hz}$，週期 $20\ \mathrm{ms}$；台灣是 $60\ \mathrm{Hz}$）；
+ 地球自轉造成的日夜（週期約 24 小時）。}
+{所有「重複」的現象：交流電、樂音、心跳、潮汐、晶體中原子的排列（在空間上重複）。
+ 傅立葉分析的第一步，就是把一個週期函數拆開。}
+{週期函數像\textbf{印花布}：只要知道一小塊圖案（一個週期），整匹布的花紋就全部確定了。}
+
+\subsection{新想法：把正弦波疊起來}
+
+先做一個實驗：把幾個正弦波加起來，看看會得到什麼形狀。取三個頻率成\textbf{整數倍}的正弦波：
+\begin{equation}
+  y(t) = \underbrace{\sin(\omega_0 t)}_{\text{基音}}
+       + \underbrace{\frac{1}{2}\sin(2\omega_0 t)}_{\text{第 2 諧波}}
+       + \underbrace{\frac{1}{3}\sin(3\omega_0 t)}_{\text{第 3 諧波}}
+  \label{eq:ch14-three-sines}
+\end{equation}
+
+\begin{symlist}
+  y(t) & 三個正弦波疊加後的總訊號（無單位，可以想成聲壓除以某個參考值）。 \\
+  \omega_0 & 基本角頻率，單位 $\si{\radian\per\second}$。例如 A4 的 $\omega_0 = 2\pi \times 440 \approx 2765\ \si{\radian\per\second}$。 \\
+  \sin(n\omega_0 t) & 頻率為基頻 $n$ 倍的正弦波，$n = 1, 2, 3$。 \\
+  1,\ \frac{1}{2},\ \frac{1}{3} & 各正弦波的\textbf{振幅}（純數字），是我們自己選的，表示每個成分「有多少」。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=13cm, height=6.4cm,
+    xmin=0, xmax=2, ymin=-2.1, ymax=2.6,
+    xlabel={時間 $t$（以週期 $T$ 為單位）}, ylabel={訊號},
+    xtick={0,0.5,1,1.5,2},
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=4, draw=none},
+    clip=false]
+  \addplot[qmblue!60, thick, domain=0:2, samples=200] {sin(360*x)};
+  \addplot[qmteal!70, thick, domain=0:2, samples=200] {0.5*sin(720*x)};
+  \addplot[qmgreen!70, thick, domain=0:2, samples=200] {sin(1080*x)/3};
+  \addplot[qmorange, very thick, domain=0:2, samples=300] {sin(360*x)+0.5*sin(720*x)+sin(1080*x)/3};
+  \legend{① $\sin\omega_0 t$, ② $\frac{1}{2}\sin 2\omega_0 t$, ③ $\frac{1}{3}\sin 3\omega_0 t$, ④ 三者之和}
+  \draw[<->, qmgray, thick] (axis cs:0,2.25) -- node[fill=white, inner sep=1pt, font=\scriptsize] {⑤ 一個週期 $T$} (axis cs:1,2.25);
+\end{axis}
+\end{tikzpicture}
+\caption{三個正弦波的疊加。① 基音、② 第 2 諧波（頻率兩倍、振幅一半）、③ 第 3 諧波（頻率三倍、振幅三分之一）；
+④ 橙色粗線是它們的和，形狀已經不再是正弦波，而是一個向右傾斜、開始有點像「鋸齒」的波；
+⑤ 但它仍然每隔 $T$ 重複一次——因為三個成分在 $T$ 之後都剛好回到起點（第 2 諧波跑了 2 圈，第 3 諧波跑了 3 圈）。}
+\label{fig:ch14-three-sines}
+\end{figure}
+
+讀圖 \ref{fig:ch14-three-sines}：
+\begin{itemize}
+  \item 三條細線（①②③）各自是正弦波。它們的頻率分別是基頻的 1、2、3 倍，所以在一個週期 $T$ 內分別完成 1、2、3 次振動。
+  \item 橙色粗線 ④ 是把三條線在每個時刻的高度\textbf{相加}。它的形狀比任何一個正弦波都複雜。
+  \item 最重要的觀察 ⑤：和的\textbf{週期仍然是 $T$}。原因是 $2\omega_0$ 和 $3\omega_0$ 都是 $\omega_0$ 的整數倍，
+        每經過 $T$，每個成分都剛好轉完整數圈，同時回到原位。
+\end{itemize}
+
+如果繼續加上 $\frac{1}{4}\sin 4\omega_0 t$、$\frac{1}{5}\sin 5\omega_0 t$……，波形會越來越像一把鋸子
+（\S\ref{sec:ch14-series} 會證明它真的收斂到鋸齒波）。反過來問，才是本章真正的問題：
+
+\begin{keyidea}[傅立葉的大膽主張]
+  \textbf{（幾乎）任何}週期為 $T$ 的函數，都可以寫成頻率為 $f_0 = \frac{1}{T}$ 整數倍的正弦波和餘弦波之和：
+  \[
+    f(t) = a_0 + \sum_{n=1}^{\infty}\big[a_n\cos(n\omega_0 t) + b_n\sin(n\omega_0 t)\big].
+  \]
+  只要知道每個成分的振幅 $a_n$、$b_n$，就完全知道了這個函數。
+\end{keyidea}
+
+這條式子叫\kw{傅立葉級數}{Fourier series}，\S\ref{sec:ch14-series} 會正式介紹，並給出計算 $a_n$、$b_n$ 的公式。
+這裡的 $\sum$（讀作 sigma）是「求和」符號：$\sum_{n=1}^{\infty}$ 表示把 $n = 1, 2, 3, \ldots$ 的每一項全部加起來（第 6、7 章）。
+為什麼要同時有 $\cos$ 和 $\sin$？因為只用 $\sin$ 的話，每個成分在 $t = 0$ 時都是 0，
+無法描述「$t = 0$ 時不是 0」的函數；加上 $\cos$ 就能調整每個成分的\textbf{相位}（見本節最後的數學小提醒）。
+
+\begin{history}[傅立葉與熱]
+  法國數學家兼物理學家\textbf{傅立葉}（Joseph Fourier，1768--1830）並不是在研究聲音，而是在研究\textbf{熱怎樣在金屬中傳導}。
+  他在 1807 年向巴黎科學院提交論文，主張任何函數都可以展開成三角函數的級數，
+  當時的大數學家拉格朗日等人強烈懷疑這個說法——一堆光滑的正弦波，怎麼可能加出一個有「尖角」甚至「跳躍」的函數？
+  傅立葉的主要著作《熱的解析理論》在 1822 年出版。後來的數學家花了一百多年，
+  才把「什麼函數可以展開」「在什麼意義下收斂」弄清楚；這些問題直接推動了現代分析學的誕生。
+  第 18 章我們會回到傅立葉原本的問題：熱傳導方程。
+\end{history}
+
+\subsection{諧波與頻譜的第一印象}
+
+在式 \eqref{eq:ch14-three-sines} 中，頻率為基頻 $n$ 倍的成分稱為第 $n$ \kw{諧波}{harmonic}，
+在音樂上又叫\kw{泛音}{overtone}（第 1 諧波就是基音本身，第 2 諧波是「第一泛音」）。
+A4 的諧波頻率是 $440,\ 880,\ 1320,\ 1760,\ \ldots\ \mathrm{Hz}$。
+
+一個聲音「每個諧波有多少」可以畫成一張長條圖：橫軸是頻率，縱軸是該頻率的振幅。
+這張圖稱為\kw{頻譜}{spectrum}（\S\ref{sec:ch14-complex} 會更仔細定義）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{specax/.style={
+    width=5.2cm, height=4.6cm,
+    ymin=0, ymax=1.15, xmin=0.3, xmax=8.7,
+    xtick={1,2,3,4,5,6,7,8},
+    ybar, bar width=4pt,
+    tick label style={font=\scriptsize}, label style={font=\scriptsize},
+    title style={font=\small},
+    xlabel={諧波編號 $n$}}}
+\begin{axis}[specax, title={① 音叉（近似）}, ylabel={振幅（相對值）}]
+    \addplot[fill=qmblue!60, draw=qmblue] coordinates {(1,1) (2,0.03) (3,0.01)};
+\end{axis}
+\begin{axis}[specax, xshift=5.0cm, title={② 鋸齒形（弓弦樂器）}]
+    \addplot[fill=qmorange!60, draw=qmorange] coordinates {(1,1) (2,0.5) (3,0.333) (4,0.25) (5,0.2) (6,0.167) (7,0.143) (8,0.125)};
+\end{axis}
+\begin{axis}[specax, xshift=10.0cm, title={③ 方形（單簧管）}]
+    \addplot[fill=qmteal!60, draw=qmteal] coordinates {(1,1) (3,0.333) (5,0.2) (7,0.143)};
+\end{axis}
+\end{tikzpicture}
+\caption{三種理想化聲音的頻譜（示意圖，真實樂器的頻譜更複雜，而且會隨音高、演奏方式改變）。
+① 音叉幾乎只有基音；② 鋸齒形的波（弓拉的小提琴接近這種波形）含有\textbf{所有}諧波，第 $n$ 諧波的振幅約為 $\frac{1}{n}$；
+③ 方形的波（單簧管的低音區接近這種波形）只含\textbf{奇數}諧波。同樣的音高、不同的頻譜——這就是音色的差別。}
+\label{fig:ch14-timbre}
+\end{figure}
+
+讀圖 \ref{fig:ch14-timbre}：三張圖的第 1 根柱子都在同一個位置，所以三個聲音的\textbf{音高}相同；
+但從第 2 根柱子開始就不同了。耳朵內的耳蝸其實就像一部「頻譜分析儀」：
+不同位置的毛細胞對不同頻率敏感，大腦收到的是類似這張長條圖的資訊。
+所以我們說：\textbf{音高由基頻決定，音色由諧波的比例決定。}
+
+\begin{mathnote}[$a\cos\theta + b\sin\theta$ 就是一個有相位的正弦波]
+  由第 2 章的和角公式 $\sin(\theta + \phi) = \sin\theta\cos\phi + \cos\theta\sin\phi$，
+  \[
+    A\sin(\theta + \phi) = \underbrace{(A\sin\phi)}_{a}\cos\theta + \underbrace{(A\cos\phi)}_{b}\sin\theta .
+  \]
+  所以「一個振幅 $A$、相位 $\phi$ 的正弦波」和「$a\cos\theta + b\sin\theta$」是同一件事，
+  其中 $A = \sqrt{a^2 + b^2}$，$\tan\phi = \frac{a}{b}$。
+  傅立葉級數用 $a_n\cos + b_n\sin$ 的寫法，好處是 $a_n$、$b_n$ 都可以用\textbf{線性}的積分算出來（\S\ref{sec:ch14-series}）。
+\end{mathnote}
+
+\subsection{疊加原理：為什麼「拆開」是有用的？}
+
+把一個複雜的波拆成正弦波，不只是數學遊戲。它有用，是因為物理世界中很多系統滿足\kw{疊加原理}{superposition principle}（第 12 章）：
+
+\begin{keyidea}[疊加原理]
+  如果一個系統對輸入 $f_1$ 的反應是 $y_1$，對輸入 $f_2$ 的反應是 $y_2$，
+  那麼對輸入 $c_1 f_1 + c_2 f_2$ 的反應就是 $c_1 y_1 + c_2 y_2$。滿足這個性質的系統稱為\textbf{線性系統}。
+\end{keyidea}
+
+對線性系統來說，「分而治之」的策略是：
+\begin{enumerate}
+  \item 把複雜的輸入拆成許多正弦波（傅立葉分析）；
+  \item 分別計算系統對\textbf{每一個正弦波}的反應——這通常很容易，因為正弦波輸入給出同頻率的正弦波輸出（第 12 章的受迫振動）；
+  \item 把所有反應加起來（傅立葉合成）。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=qmblue, fill=qmblue!6, rounded corners, align=center, font=\small, minimum height=1.0cm, text width=2.9cm},
+  ->, >=Stealth, thick]
+  \node[box] (in) at (0,0) {複雜輸入\\$f(t)$};
+  \node[box] (sp) at (5.8,0) {許多正弦波\\$\sum b_n\sin n\omega_0 t$};
+  \node[box] (res) at (5.8,-2.6) {每個正弦波的反應\\（容易計算）};
+  \node[box] (out) at (0,-2.6) {總輸出\\$y(t)$};
+  \draw (in) -- node[above, font=\scriptsize] {① 分析} (sp);
+  \draw (sp) -- node[right, font=\scriptsize] {② 逐個處理} (res);
+  \draw (res) -- node[below, font=\scriptsize] {③ 合成（相加）} (out);
+  \draw[dashed, qmred] (in) -- node[left, font=\scriptsize, text=qmred, align=right] {④ 直接計算\\（通常很難）} (out);
+\end{tikzpicture}
+\caption{傅立葉分析「分而治之」的策略。① 把輸入拆成正弦波；② 每個正弦波的反應都容易求；③ 把反應加起來。
+④ 紅色虛線是直接計算的路，對複雜輸入往往非常困難。這個策略\textbf{只對線性系統成立}。}
+\label{fig:ch14-divide}
+\end{figure}
+
+\conceptcard{疊加原理}{superposition principle}
+{線性系統對「輸入之和」的反應，等於對各個輸入的反應之和。}
+{兩部喇叭同時播放，某一點的氣壓變化等於兩部喇叭各自造成的變化之和（聲音不太大時）；
+ 兩個電荷在某點的電場，等於各自電場的向量和（冊D）；彈簧的伸長量與所掛重物成正比，掛兩個重物的伸長等於分別掛時的伸長之和。}
+{音響的等化器（EQ）、電路分析、橋樑的振動分析、量子力學的疊加態（冊E），都靠這個原理把問題拆開。}
+{疊加原理像\textbf{計算購物總價}：一籃東西的總價，等於每件東西的價錢加起來。
+ 如果商店有「買三送一」之類的非線性優惠，就不能這樣簡單相加了。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}傅立葉分析之所以在物理中無處不在，是因為大自然在「小幅度」時幾乎都是線性的：
+小振幅的弦、小聲的聲音、弱的電磁波、量子力學的波函數……
+對這些系統，只要知道它們怎樣回應\textbf{一個頻率}，就知道它們怎樣回應\textbf{任何}輸入。
+
+\medskip
+\textbf{接近理想的例子：}空氣中一般音量的聲音、真空中的光、音響系統在正常音量下運作。
+
+\textbf{違反的例子：}結他（吉他）的失真效果器故意讓放大器「過載」，輸出不再與輸入成正比，
+一個純音會產生原本沒有的新頻率；海嘯接近岸邊時變得非常高，波與波之間不能簡單相加。
+
+\textbf{科技應用：}所有音響、通訊系統的設計都先做頻率分析：
+「這個喇叭對 $100\ \mathrm{Hz}$ 放大多少？對 $10\ \mathrm{kHz}$ 呢？」一張「頻率響應圖」就描述了整部機器。
+\end{physmeaning}
+
+\begin{simplebox}
+  再複雜的聲音，也只是很多個「純音」同時響起。純音的高低（頻率）是固定的一串：基頻、兩倍、三倍……
+  不同樂器的差別，只在於每個純音「放了多少」。傅立葉分析就是把「放了多少」找出來的方法。
+\end{simplebox}
+
+\begin{think}[常見誤解：「音色不同，是因為頻率不同。」]
+  不準確。鋼琴和小提琴演奏同一個音時，\textbf{基頻}相同，而且兩者的諧波都在同樣的頻率上（$440, 880, 1320, \ldots\ \mathrm{Hz}$）。
+  不同的是各諧波的\textbf{振幅比例}（以及聲音開始和結束時的變化方式）。
+  頻率的「位置」相同，「高度」不同。
+\end{think}
+
+\begin{think}[常見誤解：「把正弦波加起來，只能得到平滑的曲線。」]
+  每一個正弦波都很光滑，有限個加起來也很光滑。但\textbf{無限多個}加起來，極限可以有尖角（三角波）甚至跳躍（方波）。
+  這正是 1807 年大家懷疑傅立葉的原因，也是 \S\ref{sec:ch14-conv} 吉布斯現象的根源。
+\end{think}
+
+\begin{example}[判斷週期]
+  (a) $g(t) = \sin(2t) + \cos(3t)$ 的週期是多少？
+  (b) $h(t) = \sin t + \sin(\sqrt{2}\,t)$ 是週期函數嗎？
+\end{example}
+\begin{solution}
+  (a) $\sin 2t$ 的週期是 $\frac{2\pi}{2} = \pi$，$\cos 3t$ 的週期是 $\frac{2\pi}{3}$。
+  和的週期必須同時是兩者的整數倍：要找最小的 $T$ 使 $T = m\pi = k\cdot\frac{2\pi}{3}$（$m$、$k$ 為正整數）。
+  $m = 2$、$k = 3$ 時 $T = 2\pi$。檢查：在 $2\pi$ 內 $\sin 2t$ 轉 2 圈、$\cos 3t$ 轉 3 圈，都回到原位。所以週期是 $2\pi$。
+  用傅立葉的語言：基本角頻率 $\omega_0 = 1$，這兩項分別是第 2、第 3 諧波。
+
+  (b) 兩個週期是 $2\pi$ 和 $\frac{2\pi}{\sqrt{2}}$，比值是 $\sqrt{2}$，是\textbf{無理數}，
+  不可能寫成兩個整數之比。所以找不到共同的週期，$h$ \textbf{不是}週期函數——它的形狀永遠不會完全重複。
+  這說明傅立葉級數要求各成分的頻率是基頻的\textbf{整數倍}，不是隨便什麼頻率都行。
+\end{solution}
+
+\begin{example}[A4 的諧波]
+  A4 的基頻是 $440\ \mathrm{Hz}$。人耳大約能聽到 $20\ \mathrm{Hz}$ 到 $20\ \mathrm{kHz}$ 的聲音。
+  A4 的諧波中，人耳最多能聽到第幾諧波？
+\end{example}
+\begin{solution}
+  第 $n$ 諧波的頻率是 $440n\ \mathrm{Hz}$。要求 $440n \le 20\,000$：
+  \[
+    n \le \frac{20\,000}{440} \approx 45.5 .
+  \]
+  所以最多到第 45 諧波（$19\,800\ \mathrm{Hz}$）。實際上高次諧波的振幅通常很小，而且年紀越大，
+  能聽到的最高頻率越低（成年人常只到 $15\ \mathrm{kHz}$ 左右），所以真正起作用的諧波少得多。
+  這也說明：錄音時只要保存到 $20\ \mathrm{kHz}$ 左右，就保存了人耳能分辨的全部音色資訊（\S\ref{sec:ch14-dft} 的取樣定理）。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{函數的內積與正交性：函數也是向量}
+\label{sec:ch14-orth}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節相信了傅立葉的主張：週期函數＝各個諧波的和。但留下一個實際問題：
+  給你一個波形（例如一段錄音），\textbf{怎樣算出每個諧波的振幅 $a_n$、$b_n$？}
+  這一節會發現，答案早在第 3 章和第 14 章就學過了——只要把函數看成\textbf{向量}。
+\end{bridge}
+
+\subsection{動機：向量的分量怎樣求？}
+
+先回到熟悉的箭頭向量。三維空間中任何向量都可以寫成
+\[
+  \vec{v} = v_x\,\hat{x} + v_y\,\hat{y} + v_z\,\hat{z}.
+\]
+已知 $\vec{v}$，怎樣求出 $v_x$？第 3 章教過：\textbf{和 $\hat{x}$ 做點積}。
+\[
+  \vec{v}\cdot\hat{x} = v_x\,(\hat{x}\cdot\hat{x}) + v_y\,(\hat{y}\cdot\hat{x}) + v_z\,(\hat{z}\cdot\hat{x})
+  = v_x \cdot 1 + v_y \cdot 0 + v_z \cdot 0 = v_x .
+\]
+這一招成功的關鍵是：三個基底向量\textbf{互相垂直}（$\hat{y}\cdot\hat{x} = 0$、$\hat{z}\cdot\hat{x} = 0$），
+所以點積時「別人的貢獻」全部變成零，只剩下我們想要的那一個。
+第 14 章把這種基底稱為\kw{正交基}{orthogonal basis}。
+
+\begin{keyidea}[類比的藍圖]
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+ & 箭頭向量（第 3、14 章） & 週期函數（本章） \\
+\midrule
+「向量」 & $\vec{v}$ & $f(x)$ \\
+基底 & $\hat{x},\ \hat{y},\ \hat{z}$ & $1,\ \cos x,\ \sin x,\ \cos 2x,\ \sin 2x,\ \ldots$ \\
+分量 & $v_x,\ v_y,\ v_z$ & $a_0,\ a_1,\ b_1,\ a_2,\ b_2,\ \ldots$ \\
+求分量的方法 & 和基底做點積 & 和基底做「內積」（本節定義） \\
+關鍵性質 & 基底互相垂直 & 基底互相「正交」（本節證明） \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{keyidea}
+
+要讓這個類比成立，我們需要兩樣東西：(1) 函數的「點積」是什麼？(2) 正弦和餘弦在這個意義下真的「互相垂直」嗎？
+
+\subsection{新想法：函數是有無限多個分量的向量}
+
+一個三維向量有 3 個分量；第 14 章的 $n$ 維向量有 $n$ 個分量 $(v_1, v_2, \ldots, v_n)$。
+一個函數 $f(x)$ 呢？在每一個 $x$ 都有一個值 $f(x)$——可以把「$x$」看成分量的\textbf{編號}，
+把 $f(x)$ 看成第「$x$」個分量。只是這個編號是連續的，所以有\textbf{無限多個}分量。
+
+具體一點：在區間 $[-\pi, \pi]$ 上取 $N$ 個等距的點 $x_1, x_2, \ldots, x_N$，間距 $\Delta x = \frac{2\pi}{N}$。
+把函數在這些點的值排成一列，就得到一個 $N$ 維向量
+\[
+  \vec{f} = \big(f(x_1),\ f(x_2),\ \ldots,\ f(x_N)\big).
+\]
+這其實就是電腦儲存一段聲音的方法（\S\ref{sec:ch14-dft}）：CD 每秒記錄 44\,100 個數字。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12.5cm, height=5.6cm,
+    xmin=-3.3, xmax=3.3, ymin=-1.6, ymax=1.75,
+    xlabel={$x$},
+    xtick={-3.1416,0,3.1416}, xticklabels={$-\pi$,$0$,$\pi$},
+    axis lines=middle,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot[qmblue, thick, domain=-3.1416:3.1416, samples=200] {sin(deg(x))+0.4*cos(2*deg(x))};
+  \addplot[ycomb, qmorange, thick, mark=*, mark size=1.5pt, samples=17, domain=-2.9452:2.9452] {sin(deg(x))+0.4*cos(2*deg(x))};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south] at (axis cs:-1.6,1.35) {① 藍線：函數 $f(x)$，每個 $x$ 都有一個值};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.45,-1.25) {② 橙色：取 $N$ 個點，得到一個 $N$ 維向量};
+  \draw[<->, qmgray] (axis cs:0.3927,-0.35) -- node[below, font=\scriptsize, fill=white, inner sep=1pt] {③ $\Delta x$} (axis cs:0.7854,-0.35);
+\end{axis}
+\end{tikzpicture}
+\caption{把函數看成向量。① 藍線是函數本身；② 在 $N$ 個點上取值（橙色豎線），得到一個有 $N$ 個分量的向量——每根豎線的高度就是一個分量；
+③ 相鄰兩點的間距 $\Delta x$。點取得越密（$N$ 越大），這個向量就越接近原來的函數。}
+\label{fig:ch14-sampled}
+\end{figure}
+
+\subsection{函數的內積}
+
+兩個 $N$ 維向量的點積（第 14 章）是「對應分量相乘再相加」：
+\[
+  \vec{f}\cdot\vec{g} = \sum_{j=1}^{N} f(x_j)\,g(x_j).
+\]
+當 $N \to \infty$ 時，這個和會變成無限大（項數越來越多），所以我們先乘上間距 $\Delta x$ 再取極限。
+「$\sum(\text{高度})\times\Delta x$」正是第 7 章黎曼和的形式，極限就是積分：
+\[
+  \sum_{j=1}^{N} f(x_j)\,g(x_j)\,\Delta x \ \xrightarrow{\ N\to\infty\ }\ \int_{-\pi}^{\pi} f(x)\,g(x)\,\dd x .
+\]
+
+\begin{definition}[函數的內積]
+  兩個定義在 $[-\pi, \pi]$ 上的實函數 $f$ 和 $g$ 的\kw{內積}{inner product}定義為
+  \begin{equation}
+    \langle f, g\rangle = \int_{-\pi}^{\pi} f(x)\,g(x)\,\dd x .
+    \label{eq:ch14-inner}
+  \end{equation}
+  如果 $\langle f, g\rangle = 0$，就說 $f$ 和 $g$ \kw{正交}{orthogonal}。
+  $\sqrt{\langle f, f\rangle}$ 稱為 $f$ 的\kw{範數}{norm}，相當於向量的長度。
+\end{definition}
+
+\begin{symlist}
+  \langle f, g\rangle & 讀作「$f$ 和 $g$ 的內積」。尖括號是數學家常用的記號，和第 14 章的點積 $\vec{u}\cdot\vec{v}$ 是同一個觀念。結果是一個\textbf{數}。 \\
+  f(x),\ g(x) & 兩個要比較的函數，例如 $\sin x$ 和 $\sin 2x$。 \\
+  f(x)\,g(x) & 在每個 $x$ 把兩個函數的值相乘，相當於「對應分量相乘」。 \\
+  \int_{-\pi}^{\pi} \cdots \dd x & 在一個週期上積分，相當於「把所有分量的乘積加起來」。 \\
+  -\pi,\ \pi & 積分的上下限。我們先處理週期為 $2\pi$ 的函數，一般週期在 \S\ref{sec:ch14-series} 處理。
+\end{symlist}
+
+\conceptcard{函數的內積}{inner product of functions}
+{把兩個函數逐點相乘再積分，得到一個數，量度兩個函數「有多相似」或「同方向的程度」。}
+{$\langle \sin x, \sin x\rangle = \int_{-\pi}^{\pi}\sin^2 x\,\dd x = \pi$；
+ $\langle \sin x, \cos x\rangle = 0$；$\langle 1, 1\rangle = 2\pi$。}
+{找出傅立葉係數（本章）；量子力學用內積算「一個狀態有多少機率處於另一個狀態」（冊E）；
+ 訊號處理用它做「相關分析」，例如 GPS 接收器把收到的訊號和已知的衛星碼做內積，找出哪一顆衛星在說話。}
+{內積像兩個人\textbf{步調的配合程度}：兩人每一刻都同時向前（同號），乘積加起來很大；
+ 一個向前時另一個有一半時間向前、一半時間向後，加起來就互相抵消成零——這就是「正交」。}
+
+\subsection{正弦與餘弦的正交性}
+
+現在檢查：$\sin x,\ \sin 2x,\ \sin 3x,\ \ldots$ 和 $1,\ \cos x,\ \cos 2x,\ \ldots$ 是否互相正交？
+先用圖來看一個例子。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{prodax/.style={
+    width=7.4cm, height=5.2cm,
+    xmin=-3.1416, xmax=3.1416, ymin=-1.3, ymax=1.8,
+    xtick={-3.1416,0,3.1416}, xticklabels={$-\pi$,$0$,$\pi$},
+    axis lines=middle,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    title style={font=\small}, clip=false}}
+\begin{axis}[prodax, title={(a) $\sin x \cdot \sin 2x$}]
+  \addplot[qmgray!60, dashed, domain=-3.1416:3.1416, samples=120] {sin(deg(x))};
+  \addplot[qmgray!60, dotted, thick, domain=-3.1416:3.1416, samples=120] {sin(2*deg(x))};
+  \addplot[qmblue, thick, fill=qmblue!25, domain=-3.1416:3.1416, samples=160] {sin(deg(x))*sin(2*deg(x))} \closedcycle;
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (axis cs:1.6,1.6) {① 正的面積};
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (axis cs:-1.6,1.6) {① 正的面積};
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (axis cs:-2.2,-1.42) {② 負};
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (axis cs:2.2,-1.42) {② 負};
+\end{axis}
+\begin{axis}[prodax, xshift=7.9cm, title={(b) $\sin x \cdot \sin x = \sin^2 x$}]
+  \addplot[qmorange, thick, fill=qmorange!25, domain=-3.1416:3.1416, samples=160] {sin(deg(x))^2} \closedcycle;
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.25,1.6) {③ 處處 $\ge 0$，面積 $= \pi$};
+\end{axis}
+\end{tikzpicture}
+\caption{正交性的圖像。(a) 把 $\sin x$（虛線）和 $\sin 2x$（點線）逐點相乘，得到藍色曲線。
+① 藍色在 $x$ 軸上方的面積與 ② 下方的面積\textbf{剛好一樣大}，所以積分（內積）等於 0：兩者正交。
+(b) 一個函數和自己相乘，得到 $\sin^2 x$，③ 處處不小於 0，面積不會抵消，等於 $\pi$。}
+\label{fig:ch14-orth-product}
+\end{figure}
+
+讀圖 \ref{fig:ch14-orth-product}：左圖中，$\sin x$ 和 $\sin 2x$ 有時同號（乘積為正）、有時異號（乘積為負），
+正負兩部分的面積恰好抵消。右圖中，函數和自己相乘永遠是非負的，面積不可能抵消。
+這和箭頭向量完全一樣：不同的基底向量點積為 0，同一個向量和自己點積等於長度的平方。
+
+要一般地證明，需要把「兩個三角函數的乘積」改寫成「和」。
+
+\begin{mathnote}[積化和差公式]
+  由第 2 章的和角公式：
+  \[
+    \cos(A - B) = \cos A\cos B + \sin A\sin B,\qquad
+    \cos(A + B) = \cos A\cos B - \sin A\sin B.
+  \]
+  兩式\textbf{相減}，$\cos A\cos B$ 消去：$\cos(A-B) - \cos(A+B) = 2\sin A\sin B$，所以
+  \[
+    \sin A\sin B = \frac{1}{2}\big[\cos(A-B) - \cos(A+B)\big].
+  \]
+  兩式\textbf{相加}得 $\cos A\cos B = \frac{1}{2}\big[\cos(A-B) + \cos(A+B)\big]$。
+  同理由 $\sin(A \pm B)$ 的和角公式得 $\sin A\cos B = \frac{1}{2}\big[\sin(A+B) + \sin(A-B)\big]$。
+\end{mathnote}
+
+\textbf{證明 $\sin mx$ 和 $\sin nx$ 正交（$m \ne n$，都是正整數）。}
+
+\emph{第一步：積化和差。}取 $A = mx$、$B = nx$：
+\[
+  \int_{-\pi}^{\pi}\sin mx\,\sin nx\,\dd x
+  = \frac{1}{2}\int_{-\pi}^{\pi}\cos\big((m-n)x\big)\,\dd x - \frac{1}{2}\int_{-\pi}^{\pi}\cos\big((m+n)x\big)\,\dd x .
+\]
+\emph{第二步：積分一個整數倍頻率的餘弦。}對任何\textbf{非零整數} $k$，
+\[
+  \int_{-\pi}^{\pi}\cos kx\,\dd x = \left[\frac{\sin kx}{k}\right]_{-\pi}^{\pi} = \frac{\sin k\pi - \sin(-k\pi)}{k} = 0,
+\]
+因為 $k$ 是整數時 $\sin k\pi = 0$。直觀地說：$\cos kx$ 在 $[-\pi,\pi]$ 內剛好跑完 $|k|$ 個完整週期，正負面積抵消。
+
+\emph{第三步：代回。}因為 $m \ne n$，$m - n$ 和 $m + n$ 都是非零整數，所以兩個積分都是 0。證畢。
+
+\textbf{同一個函數的內積（$m = n$）。}這時 $m - n = 0$，$\cos 0 = 1$，第一個積分變成 $\int_{-\pi}^{\pi} 1\,\dd x = 2\pi$：
+\[
+  \int_{-\pi}^{\pi}\sin^2 nx\,\dd x = \frac{1}{2}\cdot 2\pi - 0 = \pi .
+\]
+同樣的方法處理 $\cos\cdot\cos$ 和 $\sin\cdot\cos$，就得到全部的正交關係：
+
+\begin{keyidea}[三角函數的正交關係]
+對正整數 $m$、$n$：
+\begin{align}
+  \int_{-\pi}^{\pi}\sin mx\,\sin nx\,\dd x &= \begin{cases} \pi, & m = n \\ 0, & m \ne n \end{cases} \label{eq:ch14-orth-ss}\\
+  \int_{-\pi}^{\pi}\cos mx\,\cos nx\,\dd x &= \begin{cases} \pi, & m = n \\ 0, & m \ne n \end{cases} \label{eq:ch14-orth-cc}\\
+  \int_{-\pi}^{\pi}\sin mx\,\cos nx\,\dd x &= 0 \quad\text{（任何 $m$、$n$）} \label{eq:ch14-orth-sc}\\
+  \int_{-\pi}^{\pi} 1\cdot\cos nx\,\dd x &= \int_{-\pi}^{\pi} 1\cdot\sin nx\,\dd x = 0,\qquad \int_{-\pi}^{\pi} 1\cdot 1\,\dd x = 2\pi \label{eq:ch14-orth-1}
+\end{align}
+\end{keyidea}
+
+\begin{symlist}
+  m,\ n & 正整數，表示諧波的編號。$m = n$ 表示「同一個函數和自己做內積」。 \\
+  \pi & 每個 $\sin nx$、$\cos nx$ 的「長度平方」$\langle\sin nx, \sin nx\rangle$。注意它\textbf{不是} 1，所以這組基底是「正交」但不是「單位長度」的（第 14 章稱單位長度的正交基為\textbf{正交歸一基底}）。 \\
+  2\pi & 常數函數 1 和自己的內積，也就是區間 $[-\pi,\pi]$ 的長度。 \\
+  0 & 不同基底函數之間的內積，表示它們「互相垂直」。
+\end{symlist}
+
+式 \eqref{eq:ch14-orth-sc} 為什麼對 $m = n$ 也成立？因為 $\sin nx\cos nx = \frac{1}{2}\sin 2nx$，
+正弦在一個週期上的積分是 0。也可以用對稱性理解：$\sin mx\cos nx$ 是\textbf{奇函數}（$x$ 換成 $-x$ 會變號），
+奇函數在對稱區間 $[-\pi,\pi]$ 上的積分，左右兩半互相抵消。
+
+\begin{mathnote}[奇函數與偶函數]
+  如果 $g(-x) = g(x)$，$g$ 稱為\kw{偶函數}{even function}（圖像左右對稱，例如 $\cos x$、$x^2$）；
+  如果 $g(-x) = -g(x)$，$g$ 稱為\kw{奇函數}{odd function}（圖像對原點對稱，例如 $\sin x$、$x^3$）。
+  \begin{itemize}
+    \item 奇 × 奇 ＝ 偶；偶 × 偶 ＝ 偶；奇 × 偶 ＝ 奇（和正負號相乘的規則一樣：奇像「負」，偶像「正」）。
+    \item 奇函數在 $[-a, a]$ 上的積分等於 0；偶函數在 $[-a, a]$ 上的積分等於 $2\int_0^a$。
+  \end{itemize}
+  這兩條規則在計算傅立葉係數時可以省下一半功夫（\S\ref{sec:ch14-series}）。
+\end{mathnote}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}正交性是傅立葉分析能夠「拆開」的根本原因。
+因為不同頻率的正弦波互相正交，一段混合的訊號裡，每個頻率的成分可以\textbf{獨立地}被找出來，互不干擾。
+這也是物理中「模式」這個觀念的數學基礎：弦的每一個振動模式、原子的每一個能階（冊E）都互相正交。
+
+\medskip
+\textbf{接近的例子：}收音機調台。空中同時有幾十個電台的訊號，收音機只要和「某個頻率」做類似內積的運算，
+其他電台的貢獻平均起來就是零。
+
+\textbf{違反的例子：}如果積分區間\textbf{不是}完整的週期，例如只在 $[0, 1]$ 上積分，$\sin x$ 和 $\sin 2x$ 就不再正交——
+這正是\S\ref{sec:ch14-dft} 中「頻譜洩漏」問題的來源。
+
+\textbf{科技應用：}手機的 4G、5G 和 Wi-Fi 使用\textbf{正交分頻多工}（OFDM）：
+把資料放在許多頻率間隔精確設計、互相正交的「子載波」上同時傳送，接收端再用正交性把它們分開。
+\end{physmeaning}
+
+\begin{simplebox}
+  兩個不同頻率的正弦波相乘，有時同號、有時異號，在一個完整週期上正好一半一半，加起來是零。
+  這就像兩把指向不同方向的箭頭，互相「看不見」對方。所以要知道一個訊號裡有多少 $\sin 3x$，
+  只要拿 $\sin 3x$ 去「照」一下它——其他頻率的成分都會自動消失。
+\end{simplebox}
+
+\begin{think}[常見誤解：「正交就是兩個函數的圖像互相垂直。」]
+  不是。函數的「正交」是一個比喻：它的意思是內積為零，和圖像在紙上的交角完全無關。
+  $\sin x$ 和 $\sin 2x$ 的圖像在很多點相交，交角各不相同，但它們在 $[-\pi,\pi]$ 上正交。
+  正交是「整體」的性質（需要整個區間的積分），不是某一點的性質。
+\end{think}
+
+\begin{think}[常見誤解：「任何兩個不同的函數都正交。」]
+  不對。例如 $\langle x, \sin x\rangle = \int_{-\pi}^{\pi} x\sin x\,\dd x = 2\pi \ne 0$（見本節最後的例題）。
+  正交是很特別的性質，三角函數族剛好擁有它，所以才能拿來做基底。
+\end{think}
+
+\begin{example}[驗證一個正交關係]
+  直接計算 $\int_{-\pi}^{\pi}\cos 2x\,\cos 3x\,\dd x$。
+\end{example}
+\begin{solution}
+  用 $\cos A\cos B = \frac{1}{2}[\cos(A-B) + \cos(A+B)]$，取 $A = 3x$、$B = 2x$：
+  \[
+    \int_{-\pi}^{\pi}\cos 2x\cos 3x\,\dd x = \frac{1}{2}\int_{-\pi}^{\pi}(\cos x + \cos 5x)\,\dd x
+    = \frac{1}{2}\left[\sin x + \frac{\sin 5x}{5}\right]_{-\pi}^{\pi} = 0 .
+  \]
+  每一項都是「整數倍頻率的正弦在 $\pm\pi$ 的值」，全部是 0。和式 \eqref{eq:ch14-orth-cc} 一致。
+\end{solution}
+
+\begin{example}[$x$ 與 $\sin x$ 的內積]
+  計算 $\langle x, \sin x\rangle = \int_{-\pi}^{\pi} x\sin x\,\dd x$。
+\end{example}
+\begin{solution}
+  $x$ 是奇函數，$\sin x$ 是奇函數，乘積是偶函數，所以積分 $= 2\int_0^{\pi} x\sin x\,\dd x$。
+  用分部積分（第 8 章）：取 $u = x$、$\dd v = \sin x\,\dd x$，則 $\dd u = \dd x$、$v = -\cos x$：
+  \[
+    \int_0^{\pi} x\sin x\,\dd x = \big[-x\cos x\big]_0^{\pi} + \int_0^{\pi}\cos x\,\dd x
+    = (-\pi\cos\pi + 0) + \big[\sin x\big]_0^{\pi} = \pi + 0 = \pi .
+  \]
+  所以 $\langle x, \sin x\rangle = 2\pi$。它不是 0：函數 $f(x) = x$ 裡「含有」$\sin x$ 的成分。
+  下一節會看到，這個內積除以 $\langle\sin x,\sin x\rangle = \pi$，得到 $2$，正是 $x$ 的傅立葉展開中 $\sin x$ 的係數。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{傅立葉級數：係數公式與三個經典例子}
+\label{sec:ch14-series}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節找到了「量角器」：函數的內積，以及三角函數互相正交的性質。
+  這一節把兩者結合，寫出計算傅立葉係數的一般公式，然後親手把方波、鋸齒波、三角波拆成正弦波。
+  問題是：\textbf{有了正交性，每個係數 $a_n$、$b_n$ 等於什麼？}
+\end{bridge}
+
+\subsection{推導係數公式}
+
+設週期為 $2\pi$ 的函數 $f(x)$ 可以寫成
+\begin{equation}
+  f(x) = a_0 + \sum_{n=1}^{\infty}\big(a_n\cos nx + b_n\sin nx\big).
+  \label{eq:ch14-fs-2pi}
+\end{equation}
+
+\begin{symlist}
+  f(x) & 要展開的函數，週期 $2\pi$：$f(x + 2\pi) = f(x)$。這裡的 $x$ 可以是時間乘上角頻率，也可以是空間位置，後面會換成一般的週期。 \\
+  a_0 & 常數項，稱為\textbf{直流成分}（\textit{DC component}），單位與 $f$ 相同。下面會證明它就是 $f$ 的平均值。 \\
+  a_n,\ b_n & 第 $n$ 諧波中餘弦和正弦的振幅，稱為\kw{傅立葉係數}{Fourier coefficients}，單位與 $f$ 相同。它們是待求的未知數。 \\
+  n & 諧波編號，正整數 $1, 2, 3, \ldots$。$\cos nx$、$\sin nx$ 在一個週期內振動 $n$ 次。 \\
+  \sum_{n=1}^{\infty} & 把所有諧波加起來（無限多項）。
+\end{symlist}
+
+\textbf{求 $b_m$（某個固定的 $m$）。}照「和基底做點積」的做法：式 \eqref{eq:ch14-fs-2pi} 兩邊乘上 $\sin mx$，再從 $-\pi$ 積到 $\pi$。
+\begin{multline*}
+  \int_{-\pi}^{\pi} f(x)\sin mx\,\dd x
+  = a_0\underbrace{\int_{-\pi}^{\pi}\sin mx\,\dd x}_{=0} \\
+  + \sum_{n=1}^{\infty}\Big[a_n\underbrace{\int_{-\pi}^{\pi}\cos nx\sin mx\,\dd x}_{=0}
+  + b_n\underbrace{\int_{-\pi}^{\pi}\sin nx\sin mx\,\dd x}_{=\pi \text{ 只有當 } n = m}\Big].
+\end{multline*}
+每一步的理由：第一個積分由式 \eqref{eq:ch14-orth-1} 是 0；中間的積分由式 \eqref{eq:ch14-orth-sc} 永遠是 0；
+最後的積分由式 \eqref{eq:ch14-orth-ss}，只有 $n = m$ 那一項是 $\pi$，其他都是 0。
+（這裡把「積分」和「無限求和」交換了次序，對本書遇到的函數都是容許的。）
+無限多項中只剩下一項：
+\[
+  \int_{-\pi}^{\pi} f(x)\sin mx\,\dd x = b_m\,\pi
+  \quad\Longrightarrow\quad
+  b_m = \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\sin mx\,\dd x .
+\]
+\textbf{求 $a_m$}：同樣的做法，改乘 $\cos mx$。\textbf{求 $a_0$}：直接積分兩邊（相當於乘上常數函數 1），
+右邊只剩 $a_0\cdot 2\pi$。把 $m$ 改回 $n$，得到本章最重要的一組公式：
+
+\begin{definition}[傅立葉係數（週期 $2\pi$）]
+  \begin{align}
+    a_0 &= \frac{1}{2\pi}\int_{-\pi}^{\pi} f(x)\,\dd x \label{eq:ch14-a0}\\
+    a_n &= \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\cos nx\,\dd x \label{eq:ch14-an}\\
+    b_n &= \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\sin nx\,\dd x \label{eq:ch14-bn}
+  \end{align}
+\end{definition}
+
+\begin{symlist}
+  \frac{1}{2\pi}\int_{-\pi}^{\pi} f\,\dd x & 「總面積 ÷ 區間長度」，就是 $f$ 在一個週期內的\textbf{平均值}（第 8 章）。所以 $a_0$ ＝ 平均值。 \\
+  \frac{1}{\pi} & 來自正交關係中的 $\langle\cos nx, \cos nx\rangle = \pi$：內積除以基底長度的平方，就是分量。 \\
+  \int f\cos nx\,\dd x & $f$ 與第 $n$ 個餘弦基底的內積：$f$ 「有多像」$\cos nx$。 \\
+  \int f\sin nx\,\dd x & $f$ 與第 $n$ 個正弦基底的內積。
+\end{symlist}
+
+\begin{keyidea}[公式的結構：分量 ＝ 內積 ÷ 長度平方]
+  和箭頭向量對照：若基底 $\vec{e}_n$ 互相正交但長度不是 1，則 $\vec{v}$ 的第 $n$ 個分量是
+  $\frac{\vec{v}\cdot\vec{e}_n}{\vec{e}_n\cdot\vec{e}_n}$。
+  傅立葉係數正是這個公式：$b_n = \frac{\langle f, \sin nx\rangle}{\langle \sin nx, \sin nx\rangle} = \frac{\langle f, \sin nx\rangle}{\pi}$。
+  $a_0$ 的分母是 $2\pi$，因為 $\langle 1, 1\rangle = 2\pi$。
+\end{keyidea}
+
+\begin{think}[符號提醒：$a_0$ 的寫法有兩種]
+  很多教科書把級數寫成 $\frac{a_0}{2} + \sum(\ldots)$，這時 $a_0 = \frac{1}{\pi}\int f\,\dd x$（和 $a_n$ 的公式統一）。
+  本書採用 $a_0 + \sum(\ldots)$，$a_0$ 直接就是平均值。兩種寫法內容相同，
+  但讀別的書時要先看清楚它用哪一種，否則常數項會差 2 倍。
+\end{think}
+
+\conceptcard{傅立葉級數}{Fourier series}
+{把週期函數寫成「常數 ＋ 各整數倍頻率的餘弦和正弦」的無限級數；係數由內積公式 \eqref{eq:ch14-a0}--\eqref{eq:ch14-bn} 決定。}
+{方波 $= \frac{4}{\pi}\big(\sin x + \frac{1}{3}\sin 3x + \frac{1}{5}\sin 5x + \cdots\big)$（本節例題）；
+ 交流電經全波整流後的 $|\sin t|$，平均值（直流成分）是 $\frac{2}{\pi} \approx 0.637$ 倍峰值。}
+{分析樂器音色、電源中的雜訊諧波、心電圖和腦電波的節律；解熱傳導和弦振動的方程（第 18 章）；
+ 晶體中原子排列的週期結構（X 光繞射，冊D 與固態物理專題）。}
+{傅立葉級數像\textbf{調色盤上的配方}：任何顏色都可以由幾種顏料按比例混出來，
+ 係數就是「每種顏料放多少」。不同的是，這裡的「顏料」是無限多個不同頻率的正弦波。}
+
+\subsection{捷徑：奇函數與偶函數}
+
+在計算之前，先用對稱性省工夫（見上一節的數學小提醒）：
+\begin{itemize}
+  \item 若 $f$ 是\textbf{奇函數}：$f\cos nx$ 是奇 × 偶 ＝ 奇，積分為 0，所以\textbf{所有 $a_n = 0$}（包括 $a_0$）。只剩正弦項，稱為\kw{正弦級數}{sine series}。
+  \item 若 $f$ 是\textbf{偶函數}：$f\sin nx$ 是偶 × 奇 ＝ 奇，積分為 0，所以\textbf{所有 $b_n = 0$}。只剩常數和餘弦項，稱為\kw{餘弦級數}{cosine series}。
+\end{itemize}
+這很合理：奇函數對原點對稱，只能由同樣是奇函數的 $\sin nx$ 組成；偶函數則只能由 $\cos nx$ 組成。
+
+\subsection{例一：方波}
+
+\kw{方波}{square wave}在半個週期內等於 $+1$，另外半個週期等於 $-1$：
+\[
+  f(x) = \begin{cases} -1, & -\pi < x < 0 \\ +1, & 0 < x < \pi \end{cases},
+  \qquad f(x + 2\pi) = f(x).
+\]
+數碼電路中的時鐘訊號、開關電源、單簧管的聲音都接近方波。
+
+\textbf{第一步：看對稱性。}$f(-x) = -f(x)$，是奇函數，所以 $a_n = 0$、$a_0 = 0$（平均值顯然是 0）。只需計算 $b_n$。
+
+\textbf{第二步：計算 $b_n$。}被積函數 $f\sin nx$ 是奇 × 奇 ＝ 偶，所以可以只算右半邊再乘 2；右半邊 $f = 1$：
+\[
+  b_n = \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\sin nx\,\dd x = \frac{2}{\pi}\int_0^{\pi}\sin nx\,\dd x
+  = \frac{2}{\pi}\left[-\frac{\cos nx}{n}\right]_0^{\pi} = \frac{2}{n\pi}\big(1 - \cos n\pi\big).
+\]
+\textbf{第三步：化簡 $\cos n\pi$。}$\cos\pi = -1$、$\cos 2\pi = 1$、$\cos 3\pi = -1$……所以 $\cos n\pi = (-1)^n$。
+\[
+  1 - \cos n\pi = 1 - (-1)^n = \begin{cases} 2, & n \text{ 為奇數} \\ 0, & n \text{ 為偶數} \end{cases}
+  \quad\Longrightarrow\quad
+  b_n = \begin{cases} \dfrac{4}{n\pi}, & n = 1, 3, 5, \ldots \\[1ex] 0, & n = 2, 4, 6, \ldots \end{cases}
+\]
+\textbf{第四步：寫出級數。}
+\begin{equation}
+  f_{\text{方}}(x) = \frac{4}{\pi}\left(\sin x + \frac{\sin 3x}{3} + \frac{\sin 5x}{5} + \frac{\sin 7x}{7} + \cdots\right)
+  = \frac{4}{\pi}\sum_{k=1}^{\infty}\frac{\sin\big((2k-1)x\big)}{2k-1}
+  \label{eq:ch14-square}
+\end{equation}
+
+\begin{symlist}
+  f_{\text{方}}(x) & 振幅為 1（在 $\pm 1$ 之間跳動）、週期 $2\pi$ 的方波。 \\
+  \frac{4}{\pi} & 約 1.273。注意基音的振幅\textbf{比方波本身還大}：單一個正弦波要「撐起」方波的平頂，峰值必須超過 1。 \\
+  2k - 1 & 當 $k = 1, 2, 3, \ldots$ 時，$2k - 1 = 1, 3, 5, \ldots$，只取奇數。這是方波「只有奇數諧波」的數學寫法。 \\
+  \frac{1}{2k-1} & 第 $(2k-1)$ 諧波的相對振幅，像 $\frac{1}{n}$ 一樣慢慢變小。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=13.5cm, height=6.6cm,
+    xmin=-3.1416, xmax=6.2832, ymin=-1.55, ymax=1.75,
+    xlabel={$x$},
+    xtick={-3.1416,0,3.1416,6.2832}, xticklabels={$-\pi$,$0$,$\pi$,$2\pi$},
+    ytick={-1,0,1},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, legend columns=4, draw=none},
+    clip=false]
+  \addplot[qmgray!50, forget plot] coordinates {(-3.1416,0) (6.2832,0)};
+  \addplot[black, thick, const plot] coordinates {(-3.1416,-1) (0,1) (3.1416,-1) (6.2832,-1)};
+  \addplot[qmteal, thick, domain=-3.1416:6.2832, samples=200] {4/pi*(sin(1*deg(x))/1)};
+  \addplot[qmblue, thick, domain=-3.1416:6.2832, samples=250] {4/pi*(sin(1*deg(x))/1+sin(3*deg(x))/3)};
+  \addplot[qmorange, very thick, domain=-3.1416:6.2832, samples=400] {4/pi*(sin(1*deg(x))/1+sin(3*deg(x))/3+sin(5*deg(x))/5+sin(7*deg(x))/7+sin(9*deg(x))/9)};
+  \legend{方波, ① 1 項, ② 2 項, ③ 5 項}
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:1.7,1.52) {④ 峰值 $\frac{4}{\pi} \approx 1.27$};
+  \draw[->, qmteal] (axis cs:1.7,1.52) -- (axis cs:1.62,1.3);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north] at (axis cs:4.7,-1.3) {⑤ 越多項，越平、越陡};
+\end{axis}
+\end{tikzpicture}
+\caption{方波（黑線）與它的傅立葉部分和。① 只取第一項 $\frac{4}{\pi}\sin x$，已經抓住了「上半週期正、下半週期負」的大致形狀，
+④ 但峰值約 1.27，高於方波；② 加上 $\frac{4}{3\pi}\sin 3x$ 後，頂部開始變平；③ 取 5 項（到 $\sin 9x$），頂部只剩小小的波紋，
+⑤ 在 $x = 0$、$\pi$ 的跳躍處也變得很陡。}
+\label{fig:ch14-square-partial}
+\end{figure}
+
+讀圖 \ref{fig:ch14-square-partial}：每多加一項，曲線就多一些「細節」——高頻的正弦波負責把尖角和平頂修得更好。
+這給了一個重要的直覺：\textbf{低頻成分描述大致形狀，高頻成分描述銳利的細節。}
+這個直覺在影像壓縮（\S\ref{sec:ch14-apps}）和不確定性原理（\S\ref{sec:ch14-uncertainty}）都會再出現。
+
+\begin{example}[從方波得到一個著名的級數]
+  把 $x = \frac{\pi}{2}$ 代入式 \eqref{eq:ch14-square}，能得到什麼？
+\end{example}
+\begin{solution}
+  $f(\frac{\pi}{2}) = 1$。右邊：$\sin\frac{\pi}{2} = 1$、$\sin\frac{3\pi}{2} = -1$、$\sin\frac{5\pi}{2} = 1$……正負交替：
+  \[
+    1 = \frac{4}{\pi}\left(1 - \frac{1}{3} + \frac{1}{5} - \frac{1}{7} + \cdots\right)
+    \quad\Longrightarrow\quad
+    1 - \frac{1}{3} + \frac{1}{5} - \frac{1}{7} + \cdots = \frac{\pi}{4}.
+  \]
+  這是\textbf{萊布尼茲級數}，一條由奇數倒數算出 $\pi$ 的公式。用 python 驗算：前 1000 項之和乘 4 約為 $3.1406$，
+  前一百萬項約為 $3.141\,591\,65$——收斂得很慢，每多一位準確數字大約要多十倍的項數。
+  傅立葉級數在這裡順便成了一個計算 $\pi$ 的工具。
+\end{solution}
+
+\subsection{例二：鋸齒波}
+
+\kw{鋸齒波}{sawtooth wave}在一個週期內像直線一樣上升，然後突然跌回起點：
+\[
+  f(x) = x, \qquad -\pi < x < \pi, \qquad f(x + 2\pi) = f(x).
+\]
+舊式電視的電子束掃描、小提琴弓拉弦時弦對琴橋的作用力、合成器的基本音色，都用到或接近鋸齒波。
+
+\textbf{第一步：對稱性。}$f(x) = x$ 是奇函數，所以所有 $a_n = 0$。
+
+\textbf{第二步：計算 $b_n$。}被積函數 $x\sin nx$ 是偶函數：
+\[
+  b_n = \frac{2}{\pi}\int_0^{\pi} x\sin nx\,\dd x .
+\]
+分部積分：$u = x$、$\dd v = \sin nx\,\dd x$，所以 $\dd u = \dd x$、$v = -\frac{\cos nx}{n}$：
+\[
+  \int_0^{\pi} x\sin nx\,\dd x = \left[-\frac{x\cos nx}{n}\right]_0^{\pi} + \frac{1}{n}\int_0^{\pi}\cos nx\,\dd x
+  = -\frac{\pi\cos n\pi}{n} + \frac{1}{n}\underbrace{\left[\frac{\sin nx}{n}\right]_0^{\pi}}_{=0}
+  = -\frac{\pi(-1)^n}{n}.
+\]
+\textbf{第三步：}$b_n = \frac{2}{\pi}\cdot\left(-\frac{\pi(-1)^n}{n}\right) = \frac{2(-1)^{n+1}}{n}$。
+（$n = 1$ 時等於 $2$，和上一節最後一個例題的結果一致。）
+\begin{equation}
+  f_{\text{鋸}}(x) = 2\left(\sin x - \frac{\sin 2x}{2} + \frac{\sin 3x}{3} - \frac{\sin 4x}{4} + \cdots\right)
+  = 2\sum_{n=1}^{\infty}\frac{(-1)^{n+1}}{n}\sin nx
+  \label{eq:ch14-sawtooth}
+\end{equation}
+
+\begin{symlist}
+  f_{\text{鋸}}(x) & 在 $(-\pi,\pi)$ 內等於 $x$ 的鋸齒波，在 $x = \pm\pi$ 處由 $+\pi$ 跌到 $-\pi$。 \\
+  (-1)^{n+1} & 正負號交替：$n = 1$ 時 $+$，$n = 2$ 時 $-$……它決定各諧波的相位。 \\
+  \frac{2}{n} & 第 $n$ 諧波的振幅，和圖 \ref{fig:ch14-timbre} ② 的 $\frac{1}{n}$ 規律相同。鋸齒波\textbf{所有}整數諧波都有。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=13.5cm, height=6.6cm,
+    xmin=-3.1416, xmax=9.4248, ymin=-4.2, ymax=4.3,
+    xlabel={$x$},
+    xtick={-3.1416,0,3.1416,6.2832,9.4248}, xticklabels={$-\pi$,$0$,$\pi$,$2\pi$,$3\pi$},
+    ytick={-3.1416,0,3.1416}, yticklabels={$-\pi$,$0$,$\pi$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, legend columns=4, draw=none},
+    clip=false]
+  \addplot[qmgray!50, forget plot] coordinates {(-3.1416,0) (9.4248,0)};
+  \addplot[black, thick] coordinates {(-3.1416,-3.1416) (3.1416,3.1416)};
+  \addplot[black, thick, forget plot] coordinates {(3.1416,-3.1416) (9.4248,3.1416)};
+  \addplot[black, dashed, forget plot] coordinates {(3.1416,3.1416) (3.1416,-3.1416)};
+  \addplot[qmteal, thick, domain=-3.1416:9.4248, samples=200] {2*(sin(1*deg(x))/1)};
+  \addplot[qmblue, thick, domain=-3.1416:9.4248, samples=300] {2*(sin(1*deg(x))/1-sin(2*deg(x))/2+sin(3*deg(x))/3)};
+  \addplot[qmorange, very thick, domain=-3.1416:9.4248, samples=500] {2*(sin(1*deg(x))/1-sin(2*deg(x))/2+sin(3*deg(x))/3-sin(4*deg(x))/4+sin(5*deg(x))/5-sin(6*deg(x))/6+sin(7*deg(x))/7-sin(8*deg(x))/8+sin(9*deg(x))/9-sin(10*deg(x))/10)};
+  \legend{鋸齒波, ① 1 項, ② 3 項, ③ 10 項}
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:3.5,3.7) {④ 跳躍處：級數取中點 0};
+  \draw[->, qmgray] (axis cs:3.5,3.7) -- (axis cs:3.2,0.25);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:4.5,-3.8) {⑤ 跳躍附近的「耳朵」};
+  \draw[->, qmgray] (axis cs:4.5,-3.8) -- (axis cs:3.6,-3.45);
+\end{axis}
+\end{tikzpicture}
+\caption{鋸齒波（黑線）與部分和。① 一項只是一個正弦波；② 三項已經看得出上升的斜線；③ 十項相當接近鋸齒波，
+但 ④ 在跳躍點 $x = \pi$，級數的值是 $0$——正好是跳躍前（$\pi$）和跳躍後（$-\pi$）的\textbf{中點}；
+⑤ 在跳躍的兩側，部分和會「衝過頭」形成小耳朵，這就是下一節的吉布斯現象。}
+\label{fig:ch14-sawtooth}
+\end{figure}
+
+\begin{example}[巴塞爾問題的預告]
+  在式 \eqref{eq:ch14-sawtooth} 中代入 $x = \frac{\pi}{2}$，得到什麼級數？
+\end{example}
+\begin{solution}
+  左邊 $f(\frac{\pi}{2}) = \frac{\pi}{2}$。右邊：$\sin\frac{n\pi}{2}$ 在 $n = 1, 2, 3, 4, 5, \ldots$ 時為 $1, 0, -1, 0, 1, \ldots$，
+  偶數項消失：
+  \[
+    \frac{\pi}{2} = 2\left(1 - \frac{1}{3} + \frac{1}{5} - \cdots\right)
+    \quad\Longrightarrow\quad 1 - \frac{1}{3} + \frac{1}{5} - \cdots = \frac{\pi}{4}.
+  \]
+  又一次得到萊布尼茲級數——兩個不同的波形給出一致的答案，是很好的檢查。
+  \S\ref{sec:ch14-complex} 會用鋸齒波的\textbf{能量}算出更漂亮的 $1 + \frac{1}{4} + \frac{1}{9} + \cdots = \frac{\pi^2}{6}$。
+\end{solution}
+
+\subsection{例三：三角波}
+
+\kw{三角波}{triangle wave} $f(x) = |x|$（$-\pi < x < \pi$，然後週期重複）。它處處\textbf{連續}，只在頂點和谷底有尖角。
+
+\textbf{對稱性：}$|x|$ 是偶函數，所以 $b_n = 0$。
+
+\textbf{平均值：}$a_0 = \frac{1}{2\pi}\int_{-\pi}^{\pi}|x|\,\dd x = \frac{1}{2\pi}\cdot 2\cdot\frac{\pi^2}{2} = \frac{\pi}{2}$
+（圖像是兩個三角形，總面積 $\pi^2$）。
+
+\textbf{餘弦係數：}$a_n = \frac{2}{\pi}\int_0^{\pi} x\cos nx\,\dd x$。分部積分（$u = x$，$v = \frac{\sin nx}{n}$）：
+\[
+  \int_0^{\pi} x\cos nx\,\dd x = \underbrace{\left[\frac{x\sin nx}{n}\right]_0^{\pi}}_{=0} - \frac{1}{n}\int_0^{\pi}\sin nx\,\dd x
+  = -\frac{1}{n}\cdot\frac{1 - \cos n\pi}{n} = -\frac{1 - (-1)^n}{n^2}.
+\]
+所以奇數 $n$ 時 $a_n = -\frac{4}{\pi n^2}$，偶數 $n$ 時 $a_n = 0$：
+\begin{equation}
+  |x| = \frac{\pi}{2} - \frac{4}{\pi}\left(\cos x + \frac{\cos 3x}{9} + \frac{\cos 5x}{25} + \cdots\right)
+  = \frac{\pi}{2} - \frac{4}{\pi}\sum_{k=1}^{\infty}\frac{\cos\big((2k-1)x\big)}{(2k-1)^2}
+  \label{eq:ch14-triangle}
+\end{equation}
+
+\begin{symlist}
+  |x| & $x$ 的絕對值；在 $[-\pi,\pi]$ 外按週期 $2\pi$ 重複，形成三角波。 \\
+  \frac{\pi}{2} & 直流成分 $a_0$，即三角波的平均高度（在 0 和 $\pi$ 的正中間）。 \\
+  \frac{1}{(2k-1)^2} & 係數像 $\frac{1}{n^2}$ 一樣下降，比方波的 $\frac{1}{n}$ \textbf{快得多}。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=5.8cm,
+    xmin=-3.1416, xmax=6.2832, ymin=-0.3, ymax=3.9,
+    xlabel={$x$},
+    xtick={-3.1416,0,3.1416,6.2832}, xticklabels={$-\pi$,$0$,$\pi$,$2\pi$},
+    ytick={0,1.5708,3.1416}, yticklabels={$0$,$\frac{\pi}{2}$,$\pi$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, legend columns=4, draw=none},
+    clip=false]
+  \addplot[black, thick] coordinates {(-3.1416,3.1416) (0,0) (3.1416,3.1416) (6.2832,0)};
+  \addplot[qmgray, dashed, domain=-3.1416:6.2832, samples=2] {pi/2};
+  \addplot[qmteal, thick, domain=-3.1416:6.2832, samples=200] {pi/2-4/pi*(cos(1*deg(x))/1)};
+  \addplot[qmorange, very thick, domain=-3.1416:6.2832, samples=300] {pi/2-4/pi*(cos(1*deg(x))/1+cos(3*deg(x))/9+cos(5*deg(x))/25)};
+  \legend{三角波, ① 平均值 $\frac{\pi}{2}$, ② 到 $\cos x$, ③ 到 $\cos 5x$}
+\end{axis}
+\end{tikzpicture}
+\caption{三角波（黑線）與部分和。① 虛線是直流成分 $a_0 = \frac{\pi}{2}$；② 加上一個餘弦後已經相當像；
+③ 只到 $\cos 5x$（三個非零諧波），部分和和三角波在圖上幾乎分不出來，只在尖角處稍微圓了一點。
+比較圖 \ref{fig:ch14-square-partial}：方波用 5 項仍有明顯波紋。}
+\label{fig:ch14-triangle}
+\end{figure}
+
+\begin{keyidea}[越光滑，係數降得越快]
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+函數 & 光滑程度 & 係數大小 \\
+\midrule
+方波、鋸齒波 & 函數本身有\textbf{跳躍} & $\propto \frac{1}{n}$ \\
+三角波 & 連續，但斜率有跳躍（尖角） & $\propto \frac{1}{n^2}$ \\
+$\sin x$ 本身 & 無限光滑 & 只有一項 \\
+\bottomrule
+\end{tabular}
+\end{center}
+直覺：要造出一個銳利的跳躍，需要大量的高頻成分；一個圓滑的函數則幾乎只要低頻就夠了。
+\end{keyidea}
+
+\subsection{一般的週期 $T$}
+
+真實的訊號週期不一定是 $2\pi$。對週期為 $T$ 的函數 $f(t)$，只要把「一個週期」重新縮放：
+令 $x = \omega_0 t$，其中 $\omega_0 = \frac{2\pi}{T}$。當 $t$ 走過一個週期 $T$，$x$ 剛好走過 $2\pi$。
+代入前面的公式（積分變數換成 $t$，$\dd x = \omega_0\,\dd t$，並把區間移到 $[0, T]$——對週期函數，
+任何一段長度為一個週期的區間，積分結果都相同）：
+
+\begin{definition}[週期 $T$ 的傅立葉級數]
+  \begin{align}
+    f(t) &= a_0 + \sum_{n=1}^{\infty}\big[a_n\cos(n\omega_0 t) + b_n\sin(n\omega_0 t)\big],\qquad \omega_0 = \frac{2\pi}{T} \label{eq:ch14-fs-T}\\
+    a_0 &= \frac{1}{T}\int_0^{T} f(t)\,\dd t,\quad
+    a_n = \frac{2}{T}\int_0^{T} f(t)\cos(n\omega_0 t)\,\dd t,\quad
+    b_n = \frac{2}{T}\int_0^{T} f(t)\sin(n\omega_0 t)\,\dd t \label{eq:ch14-coef-T}
+  \end{align}
+\end{definition}
+
+\begin{symlist}
+  T & 週期，單位 s（若 $f$ 是空間的函數，則單位 m，並把 $t$ 換成位置 $x$）。 \\
+  \omega_0 & 基本角頻率，單位 $\si{\radian\per\second}$。第 $n$ 諧波的角頻率是 $n\omega_0$。 \\
+  \frac{1}{T},\ \frac{2}{T} & 由 $\frac{1}{2\pi}$、$\frac{1}{\pi}$ 換過來：$\frac{1}{2\pi}\,\dd x = \frac{1}{2\pi}\cdot\frac{2\pi}{T}\,\dd t = \frac{1}{T}\,\dd t$。 \\
+  \int_0^{T} & 在任意一個完整週期上積分（寫 $\int_{-\frac{T}{2}}^{\frac{T}{2}}$ 也一樣）。
+\end{symlist}
+
+\begin{example}[全波整流：手機充電器裡的傅立葉分析]
+  香港電網的電壓是 $50\ \mathrm{Hz}$ 的正弦波。充電器先用「全波整流」把負半週翻正，得到 $V(t) = V_0|\sin(\omega t)|$，
+  其中 $\omega = 2\pi\times 50\ \si{\radian\per\second}$。
+  (a) $V(t)$ 的週期是多少？(b) 求它的直流成分 $a_0$。(c) 最大的交流成分頻率是多少、振幅多大？
+\end{example}
+\begin{solution}
+  (a) $|\sin\omega t|$ 每半個原週期就重複一次，所以週期 $T = \frac{1}{2}\cdot\frac{1}{50}\ \mathrm{s} = 10\ \mathrm{ms}$，
+  基頻 $100\ \mathrm{Hz}$，$\omega_0 = 2\omega$。
+
+  (b) 用 $\theta = \omega t$ 做變數，一個週期是 $0 \le \theta \le \pi$，其中 $\sin\theta \ge 0$：
+  \[
+    a_0 = \frac{1}{\pi}\int_0^{\pi} V_0\sin\theta\,\dd\theta = \frac{V_0}{\pi}\big[-\cos\theta\big]_0^{\pi} = \frac{2V_0}{\pi} \approx 0.637\,V_0 .
+  \]
+  (c) $|\sin\theta|$ 是偶函數，只有餘弦項。第一個交流成分是 $\cos 2\theta$（頻率 $100\ \mathrm{Hz}$）：
+  \[
+    a = \frac{2}{\pi}\int_0^{\pi}\sin\theta\cos 2\theta\,\dd\theta
+      = \frac{1}{\pi}\int_0^{\pi}\big[\sin 3\theta - \sin\theta\big]\,\dd\theta
+      = \frac{1}{\pi}\left(\frac{2}{3} - 2\right) = -\frac{4}{3\pi} \approx -0.424 .
+  \]
+  （用了積化和差 $\sin A\cos B = \frac{1}{2}[\sin(A+B) + \sin(A-B)]$，以及 $\int_0^{\pi}\sin k\theta\,\dd\theta = \frac{2}{k}$（$k$ 奇數）。）
+  所以 $V(t) \approx V_0\left(0.637 - 0.424\cos 2\omega t - 0.085\cos 4\omega t - \cdots\right)$。
+  充電器要的是直流 $0.637\,V_0$；$100\ \mathrm{Hz}$ 的「漣波」振幅高達直流的三分之二，
+  所以後面必須加上電容器把它濾掉（\S\ref{sec:ch14-apps} 的濾波）。python 數值積分驗證：$a_0 = 0.6366\,V_0$，$100\ \mathrm{Hz}$ 項 $-0.4244\,V_0$，$200\ \mathrm{Hz}$ 項 $-0.0849\,V_0$。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}傅立葉級數把「形狀」翻譯成「頻率成分的清單」。物理上很多問題在頻率的語言裡特別簡單：
+弦、空氣柱、電路對每個頻率的反應各自不同，只要逐個頻率處理就好。
+它也告訴我們一件關於世界的事：\textbf{任何重複的現象，都只能包含基頻的整數倍}——這就是樂器泛音頻率是基頻整數倍的原因。
+
+\medskip
+\textbf{接近的例子：}電子合成器用幾個振盪器產生鋸齒波、方波，再用濾波器去掉部分諧波，模仿各種樂器。
+
+\textbf{違反的例子：}不重複的訊號（一聲爆炸、一次閃電）沒有週期，不能用傅立葉級數描述——
+要用 \S\ref{sec:ch14-transform} 的傅立葉轉換。
+
+\textbf{科技應用：}電力公司量度電網的「總諧波失真」（THD）：電腦、LED 燈這些非線性負載會令電流含有 $150\ \mathrm{Hz}$、$250\ \mathrm{Hz}$ 等諧波，
+過多的諧波會令變壓器過熱。
+\end{physmeaning}
+
+\begin{simplebox}
+  求傅立葉係數的秘訣只有一句：\textbf{想知道有多少 $\sin nx$，就把函數乘上 $\sin nx$ 再積分}，
+  然後除以 $\pi$（週期 $2\pi$ 時）。其他頻率乘出來的東西，積分後全部是零。
+\end{simplebox}
+
+\begin{think}[常見誤解：「係數 $b_n$ 是函數在某一點的值。」]
+  不是。$b_n$ 是一個\textbf{積分}，由函數在整個週期的形狀共同決定。改變 $f$ 在任何一小段的值，
+  所有的 $a_n$、$b_n$ 都可能跟著改變。這和第 6 章的泰勒級數很不同：泰勒係數只由\textbf{一點}的導數決定。
+\end{think}
+
+\begin{think}[常見誤解：「方波只有奇數諧波，所以偶數諧波的係數沒有算。」]
+  偶數諧波的係數是\textbf{算出來等於零}的，不是忽略了。原因是方波有一種額外的對稱：
+  把它平移半個週期再上下翻轉，會得到自己（$f(x + \pi) = -f(x)$）。
+  有這種「半波對稱」的函數，偶數諧波一定是零。三角波扣除平均值 $\frac{\pi}{2}$ 之後也有這種對稱（$|x| - \frac{\pi}{2}$ 平移 $\pi$ 後剛好變號），所以除了常數項，也只有奇數諧波。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{收斂與吉布斯現象}
+\label{sec:ch14-conv}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節把方波、鋸齒波寫成了無限多個正弦波的和，圖上看起來項數越多就越接近。
+  但「看起來接近」不是證明。而且在鋸齒波的跳躍處，我們看到級數取了一個奇怪的中間值，旁邊還有小「耳朵」。
+  這一節要問：\textbf{無限多項加起來，真的等於原來的函數嗎？在跳躍處會發生什麼？}
+\end{bridge}
+
+\subsection{部分和}
+
+電腦（和人）永遠只能加有限多項。只加到第 $N$ 諧波的和稱為\kw{部分和}{partial sum}：
+\begin{equation}
+  S_N(x) = a_0 + \sum_{n=1}^{N}\big(a_n\cos nx + b_n\sin nx\big)
+  \label{eq:ch14-partial}
+\end{equation}
+
+\begin{symlist}
+  S_N(x) & 傅立葉級數的前 $N$ 個諧波之和，是一個普通的（有限項）三角多項式，處處光滑。 \\
+  N & 保留的最高諧波編號。$N$ 越大，保留的細節越多。 \\
+  a_n,\ b_n & 由式 \eqref{eq:ch14-a0}--\eqref{eq:ch14-bn} 算出的係數，與 $N$ 無關（增加 $N$ 不會改變前面已算好的係數——這是正交性帶來的另一個好處）。
+\end{symlist}
+
+「級數收斂到 $f(x)$」的意思是：當 $N \to \infty$ 時，$S_N(x) \to f(x)$。問題是，這對每個 $x$ 都成立嗎？
+
+\subsection{狄利克雷定理：在哪裡收斂、收斂到什麼}
+
+德國數學家\textbf{狄利克雷}（Dirichlet）在 1829 年給出了第一個嚴格的答案。
+我們只敘述結果（證明超出本書範圍）：
+
+\begin{keyidea}[狄利克雷收斂定理（簡化版）]
+  若週期函數 $f$ 在一個週期內只有有限個跳躍、有限個極大極小，而且是有界的（物理上的訊號幾乎都滿足這些條件），那麼它的傅立葉級數
+  \begin{itemize}
+    \item 在 $f$ \textbf{連續}的點，收斂到 $f(x)$；
+    \item 在 $f$ \textbf{跳躍}的點，收斂到跳躍前後兩個值的\textbf{平均}：$\frac{1}{2}\big[f(x^-) + f(x^+)\big]$。
+  \end{itemize}
+\end{keyidea}
+這裡 $f(x^-)$ 表示「從左邊逼近 $x$ 時 $f$ 的極限」，$f(x^+)$ 表示從右邊逼近的極限。
+
+為什麼在跳躍點會取平均？因為每一個 $\sin nx$ 都是連續的，而且在方波的跳躍點 $x = 0$ 處全部等於 0。
+所以不論加多少項，$S_N(0) = 0$，正好是 $-1$ 和 $+1$ 的中點。
+從對稱性看也合理：級數「不知道」該偏向哪一邊，只好不偏不倚。
+
+\subsection{吉布斯現象}
+
+圖 \ref{fig:ch14-square-partial} 中，方波的部分和在跳躍附近總有一個比 1 高的尖峰。
+直覺會說：項數越多，這個尖峰應該越小，最後消失。實際上\textbf{並非如此}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=13cm, height=7cm,
+    xmin=0, xmax=0.9, ymin=0, ymax=1.32,
+    xlabel={$x$（跳躍點 $x = 0$ 附近放大）}, ylabel={$S_N(x)$},
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, at={(0.98,0.03)}, anchor=south east, fill=white},
+    clip=false]
+  \addplot[black, thick] coordinates {(0,1) (0.9,1)};
+  \addplot[qmteal, thick] coordinates {(0.0000,0.0000) (0.0076,0.0481) (0.0151,0.0962) (0.0227,0.1440) (0.0303,0.1916) (0.0378,0.2389) (0.0454,0.2856) (0.0529,0.3319) (0.0605,0.3775) (0.0681,0.4224) (0.0756,0.4666) (0.0832,0.5099) (0.0908,0.5522) (0.0983,0.5936) (0.1059,0.6338) (0.1134,0.6730) (0.1210,0.7109) (0.1286,0.7476) (0.1361,0.7830) (0.1437,0.8170) (0.1513,0.8496) (0.1588,0.8808) (0.1664,0.9105) (0.1739,0.9387) (0.1815,0.9653) (0.1891,0.9904) (0.1966,1.0139) (0.2042,1.0359) (0.2118,1.0562) (0.2193,1.0750) (0.2269,1.0922) (0.2345,1.1078) (0.2420,1.1219) (0.2496,1.1344) (0.2571,1.1453) (0.2647,1.1548) (0.2723,1.1628) (0.2798,1.1694) (0.2874,1.1746) (0.2950,1.1784) (0.3025,1.1809) (0.3101,1.1822) (0.3176,1.1822) (0.3252,1.1811) (0.3328,1.1789) (0.3403,1.1757) (0.3479,1.1715) (0.3555,1.1663) (0.3630,1.1604) (0.3706,1.1536) (0.3782,1.1462) (0.3857,1.1381) (0.3933,1.1294) (0.4008,1.1202) (0.4084,1.1106) (0.4160,1.1006) (0.4235,1.0904) (0.4311,1.0798) (0.4387,1.0692) (0.4462,1.0584) (0.4538,1.0476) (0.4613,1.0368) (0.4689,1.0261) (0.4765,1.0155) (0.4840,1.0051) (0.4916,0.9950) (0.4992,0.9851) (0.5067,0.9757) (0.5143,0.9666) (0.5218,0.9579) (0.5294,0.9497) (0.5370,0.9420) (0.5445,0.9348) (0.5521,0.9282) (0.5597,0.9221) (0.5672,0.9167) (0.5748,0.9118) (0.5824,0.9076) (0.5899,0.9041) (0.5975,0.9011) (0.6050,0.8989) (0.6126,0.8972) (0.6202,0.8963) (0.6277,0.8959) (0.6353,0.8962) (0.6429,0.8970) (0.6504,0.8985) (0.6580,0.9005) (0.6655,0.9031) (0.6731,0.9062) (0.6807,0.9097) (0.6882,0.9138) (0.6958,0.9183) (0.7034,0.9232) (0.7109,0.9284) (0.7185,0.9340) (0.7261,0.9399) (0.7336,0.9460) (0.7412,0.9524) (0.7487,0.9589) (0.7563,0.9656) (0.7639,0.9723) (0.7714,0.9792) (0.7790,0.9860) (0.7866,0.9928) (0.7941,0.9996) (0.8017,1.0063) (0.8092,1.0128) (0.8168,1.0192) (0.8244,1.0253) (0.8319,1.0313) (0.8395,1.0370) (0.8471,1.0424) (0.8546,1.0475) (0.8622,1.0522) (0.8697,1.0566) (0.8773,1.0606) (0.8849,1.0642) (0.8924,1.0673) (0.9000,1.0701)};
+  \addplot[qmblue, thick] coordinates {(0.0000,0.0000) (0.0045,0.1150) (0.0090,0.2287) (0.0136,0.3399) (0.0181,0.4475) (0.0226,0.5503) (0.0271,0.6474) (0.0317,0.7378) (0.0362,0.8207) (0.0407,0.8955) (0.0452,0.9618) (0.0497,1.0192) (0.0543,1.0676) (0.0588,1.1069) (0.0633,1.1373) (0.0678,1.1590) (0.0724,1.1727) (0.0769,1.1787) (0.0814,1.1779) (0.0859,1.1709) (0.0905,1.1586) (0.0950,1.1420) (0.0995,1.1218) (0.1040,1.0992) (0.1085,1.0749) (0.1131,1.0499) (0.1176,1.0251) (0.1221,1.0011) (0.1266,0.9787) (0.1312,0.9585) (0.1357,0.9409) (0.1402,0.9264) (0.1447,0.9153) (0.1492,0.9075) (0.1538,0.9033) (0.1583,0.9025) (0.1628,0.9050) (0.1673,0.9105) (0.1719,0.9187) (0.1764,0.9291) (0.1809,0.9414) (0.1854,0.9551) (0.1899,0.9695) (0.1945,0.9844) (0.1990,0.9991) (0.2035,1.0132) (0.2080,1.0263) (0.2126,1.0380) (0.2171,1.0480) (0.2216,1.0560) (0.2261,1.0618) (0.2307,1.0655) (0.2352,1.0668) (0.2397,1.0659) (0.2442,1.0629) (0.2487,1.0580) (0.2533,1.0513) (0.2578,1.0431) (0.2623,1.0339) (0.2668,1.0238) (0.2714,1.0133) (0.2759,1.0027) (0.2804,0.9923) (0.2849,0.9825) (0.2894,0.9735) (0.2940,0.9657) (0.2985,0.9592) (0.3030,0.9542) (0.3075,0.9509) (0.3121,0.9493) (0.3166,0.9493) (0.3211,0.9510) (0.3256,0.9543) (0.3302,0.9590) (0.3347,0.9648) (0.3392,0.9717) (0.3437,0.9793) (0.3482,0.9874) (0.3528,0.9957) (0.3573,1.0040) (0.3618,1.0119) (0.3663,1.0193) (0.3709,1.0258) (0.3754,1.0314) (0.3799,1.0358) (0.3844,1.0390) (0.3889,1.0408) (0.3935,1.0413) (0.3980,1.0404) (0.4025,1.0382) (0.4070,1.0348) (0.4116,1.0303) (0.4161,1.0250) (0.4206,1.0189) (0.4251,1.0124) (0.4296,1.0056) (0.4342,0.9987) (0.4387,0.9920) (0.4432,0.9857) (0.4477,0.9800) (0.4523,0.9750) (0.4568,0.9709) (0.4613,0.9679) (0.4658,0.9660) (0.4704,0.9651) (0.4749,0.9655) (0.4794,0.9670) (0.4839,0.9695) (0.4884,0.9729) (0.4930,0.9772) (0.4975,0.9822) (0.5020,0.9876) (0.5065,0.9934) (0.5111,0.9993) (0.5156,1.0051) (0.5201,1.0107) (0.5246,1.0158) (0.5291,1.0203) (0.5337,1.0241) (0.5382,1.0271) (0.5427,1.0291) (0.5472,1.0302) (0.5518,1.0302) (0.5563,1.0293) (0.5608,1.0275) (0.5653,1.0247) (0.5698,1.0212) (0.5744,1.0171) (0.5789,1.0125) (0.5834,1.0075) (0.5879,1.0023) (0.5925,0.9972) (0.5970,0.9922) (0.6015,0.9875) (0.6060,0.9833) (0.6106,0.9797) (0.6151,0.9768) (0.6196,0.9746) (0.6241,0.9734) (0.6286,0.9730) (0.6332,0.9735) (0.6377,0.9749) (0.6422,0.9770) (0.6467,0.9799) (0.6513,0.9834) (0.6558,0.9874) (0.6603,0.9918) (0.6648,0.9964) (0.6693,1.0010) (0.6739,1.0056) (0.6784,1.0099) (0.6829,1.0138) (0.6874,1.0173) (0.6920,1.0202) (0.6965,1.0224) (0.7010,1.0238) (0.7055,1.0244) (0.7101,1.0243) (0.7146,1.0233) (0.7191,1.0216) (0.7236,1.0192) (0.7281,1.0162) (0.7327,1.0127) (0.7372,1.0089) (0.7417,1.0048) (0.7462,1.0005) (0.7508,0.9963) (0.7553,0.9923) (0.7598,0.9885) (0.7643,0.9852) (0.7688,0.9823) (0.7734,0.9801) (0.7779,0.9785) (0.7824,0.9777) (0.7869,0.9776) (0.7915,0.9782) (0.7960,0.9795) (0.8005,0.9815) (0.8050,0.9840) (0.8095,0.9871) (0.8141,0.9905) (0.8186,0.9943) (0.8231,0.9982) (0.8276,1.0021) (0.8322,1.0059) (0.8367,1.0095) (0.8412,1.0127) (0.8457,1.0155) (0.8503,1.0178) (0.8548,1.0195) (0.8593,1.0205) (0.8638,1.0209) (0.8683,1.0206) (0.8729,1.0196) (0.8774,1.0180) (0.8819,1.0158) (0.8864,1.0131) (0.8910,1.0100) (0.8955,1.0066) (0.9000,1.0030)};
+  \addplot[qmorange, very thick] coordinates {(0.0000,0.0000) (0.0023,0.2281) (0.0045,0.4464) (0.0068,0.6459) (0.0090,0.8191) (0.0113,0.9602) (0.0135,1.0661) (0.0158,1.1362) (0.0180,1.1721) (0.0203,1.1779) (0.0226,1.1592) (0.0248,1.1229) (0.0271,1.0764) (0.0293,1.0267) (0.0316,0.9804) (0.0338,0.9424) (0.0361,0.9164) (0.0383,0.9039) (0.0406,0.9050) (0.0429,0.9181) (0.0451,0.9403) (0.0474,0.9681) (0.0496,0.9974) (0.0519,1.0246) (0.0541,1.0464) (0.0564,1.0607) (0.0586,1.0662) (0.0609,1.0629) (0.0632,1.0519) (0.0654,1.0350) (0.0677,1.0148) (0.0699,0.9940) (0.0722,0.9753) (0.0744,0.9608) (0.0767,0.9521) (0.0789,0.9500) (0.0812,0.9543) (0.0835,0.9642) (0.0857,0.9781) (0.0880,0.9941) (0.0902,1.0100) (0.0925,1.0239) (0.0947,1.0341) (0.0970,1.0395) (0.0992,1.0397) (0.1015,1.0348) (0.1038,1.0257) (0.1060,1.0137) (0.1083,1.0004) (0.1105,0.9877) (0.1128,0.9770) (0.1150,0.9697) (0.1173,0.9664) (0.1195,0.9676) (0.1218,0.9729) (0.1241,0.9814) (0.1263,0.9920) (0.1286,1.0032) (0.1308,1.0136) (0.1331,1.0220) (0.1353,1.0273) (0.1376,1.0289) (0.1398,1.0268) (0.1421,1.0214) (0.1444,1.0134) (0.1466,1.0039) (0.1489,0.9943) (0.1511,0.9856) (0.1534,0.9790) (0.1556,0.9753) (0.1579,0.9749) (0.1602,0.9776) (0.1624,0.9831) (0.1647,0.9907) (0.1669,0.9992) (0.1692,1.0076) (0.1714,1.0148) (0.1737,1.0199) (0.1759,1.0224) (0.1782,1.0219) (0.1805,1.0187) (0.1827,1.0132) (0.1850,1.0061) (0.1872,0.9984) (0.1895,0.9911) (0.1917,0.9851) (0.1940,0.9811) (0.1962,0.9796) (0.1985,0.9808) (0.2008,0.9844) (0.2030,0.9899) (0.2053,0.9966) (0.2075,1.0036) (0.2098,1.0099) (0.2120,1.0149) (0.2143,1.0179) (0.2165,1.0185) (0.2188,1.0167) (0.2211,1.0128) (0.2233,1.0074) (0.2256,1.0012) (0.2278,0.9949) (0.2301,0.9894) (0.2323,0.9853) (0.2346,0.9832) (0.2368,0.9833) (0.2391,0.9855) (0.2414,0.9896) (0.2436,0.9949) (0.2459,1.0007) (0.2481,1.0064) (0.2504,1.0111) (0.2526,1.0144) (0.2549,1.0157) (0.2571,1.0150) (0.2594,1.0124) (0.2617,1.0083) (0.2639,1.0032) (0.2662,0.9977) (0.2684,0.9926) (0.2707,0.9886) (0.2729,0.9861) (0.2752,0.9854) (0.2774,0.9866) (0.2797,0.9894) (0.2820,0.9936) (0.2842,0.9986) (0.2865,1.0036) (0.2887,1.0081) (0.2910,1.0115) (0.2932,1.0134) (0.2955,1.0135) (0.2977,1.0119) (0.3000,1.0088) (0.3023,1.0046) (0.3045,0.9999) (0.3068,0.9953) (0.3090,0.9913) (0.3113,0.9885) (0.3135,0.9872) (0.3158,0.9876) (0.3180,0.9895) (0.3203,0.9928) (0.3226,0.9969) (0.3248,1.0014) (0.3271,1.0057) (0.3293,1.0091) (0.3316,1.0114) (0.3338,1.0121) (0.3361,1.0113) (0.3383,1.0091) (0.3406,1.0057) (0.3429,1.0016) (0.3451,0.9974) (0.3474,0.9936) (0.3496,0.9906) (0.3519,0.9889) (0.3541,0.9886) (0.3564,0.9898) (0.3586,0.9923) (0.3609,0.9957) (0.3632,0.9997) (0.3654,1.0036) (0.3677,1.0071) (0.3699,1.0096) (0.3722,1.0108) (0.3744,1.0106) (0.3767,1.0091) (0.3789,1.0065) (0.3812,1.0030) (0.3835,0.9992) (0.3857,0.9955) (0.3880,0.9925) (0.3902,0.9904) (0.3925,0.9896) (0.3947,0.9902) (0.3970,0.9920) (0.3992,0.9948) (0.4015,0.9982) (0.4038,1.0019) (0.4060,1.0052) (0.4083,1.0079) (0.4105,1.0095) (0.4128,1.0099) (0.4150,1.0090) (0.4173,1.0070) (0.4195,1.0041) (0.4218,1.0007) (0.4241,0.9972) (0.4263,0.9942) (0.4286,0.9919) (0.4308,0.9907) (0.4331,0.9907) (0.4353,0.9918) (0.4376,0.9941) (0.4398,0.9970) (0.4421,1.0004) (0.4444,1.0036) (0.4466,1.0063) (0.4489,1.0083) (0.4511,1.0091) (0.4534,1.0087) (0.4556,1.0073) (0.4579,1.0049) (0.4602,1.0019) (0.4624,0.9987) (0.4647,0.9957) (0.4669,0.9933) (0.4692,0.9917) (0.4714,0.9912) (0.4737,0.9919) (0.4759,0.9936) (0.4782,0.9961) (0.4805,0.9991) (0.4827,1.0021) (0.4850,1.0049) (0.4872,1.0070) (0.4895,1.0082) (0.4917,1.0084) (0.4940,1.0074) (0.4962,1.0055) (0.4985,1.0030) (0.5008,1.0000) (0.5030,0.9971) (0.5053,0.9946) (0.5075,0.9928) (0.5098,0.9919) (0.5120,0.9921) (0.5143,0.9933) (0.5165,0.9953) (0.5188,0.9980) (0.5211,1.0008) (0.5233,1.0036) (0.5256,1.0058) (0.5278,1.0073) (0.5301,1.0079) (0.5323,1.0074) (0.5346,1.0060) (0.5368,1.0038) (0.5391,1.0011) (0.5414,0.9984) (0.5436,0.9958) (0.5459,0.9938) (0.5481,0.9927) (0.5504,0.9924) (0.5526,0.9932) (0.5549,0.9948) (0.5571,0.9971) (0.5594,0.9997) (0.5617,1.0023) (0.5639,1.0047) (0.5662,1.0064) (0.5684,1.0073) (0.5707,1.0072) (0.5729,1.0062) (0.5752,1.0045) (0.5774,1.0021) (0.5797,0.9995) (0.5820,0.9970) (0.5842,0.9949) (0.5865,0.9934) (0.5887,0.9928) (0.5910,0.9932) (0.5932,0.9944) (0.5955,0.9963) (0.5977,0.9987) (0.6000,1.0012) (0.6023,1.0036) (0.6045,1.0055) (0.6068,1.0066) (0.6090,1.0069) (0.6113,1.0064) (0.6135,1.0050) (0.6158,1.0030) (0.6180,1.0006) (0.6203,0.9981) (0.6226,0.9959) (0.6248,0.9943) (0.6271,0.9934) (0.6293,0.9933) (0.6316,0.9941) (0.6338,0.9957) (0.6361,0.9978) (0.6383,1.0002) (0.6406,1.0025) (0.6429,1.0045) (0.6451,1.0059) (0.6474,1.0066) (0.6496,1.0064) (0.6519,1.0053) (0.6541,1.0036) (0.6564,1.0015) (0.6586,0.9991) (0.6609,0.9969) (0.6632,0.9951) (0.6654,0.9940) (0.6677,0.9936) (0.6699,0.9940) (0.6722,0.9952) (0.6744,0.9970) (0.6767,0.9992) (0.6789,1.0015) (0.6812,1.0036) (0.6835,1.0052) (0.6857,1.0061) (0.6880,1.0062) (0.6902,1.0056) (0.6925,1.0042) (0.6947,1.0023) (0.6970,1.0001) (0.6992,0.9979) (0.7015,0.9960) (0.7038,0.9946) (0.7060,0.9939) (0.7083,0.9940) (0.7105,0.9949) (0.7128,0.9964) (0.7150,0.9984) (0.7173,1.0006) (0.7195,1.0026) (0.7218,1.0044) (0.7241,1.0055) (0.7263,1.0060) (0.7286,1.0057) (0.7308,1.0046) (0.7331,1.0030) (0.7353,1.0010) (0.7376,0.9988) (0.7398,0.9969) (0.7421,0.9953) (0.7444,0.9944) (0.7466,0.9942) (0.7489,0.9947) (0.7511,0.9959) (0.7534,0.9976) (0.7556,0.9997) (0.7579,1.0017) (0.7602,1.0036) (0.7624,1.0049) (0.7647,1.0057) (0.7669,1.0056) (0.7692,1.0049) (0.7714,1.0035) (0.7737,1.0017) (0.7759,0.9997) (0.7782,0.9977) (0.7805,0.9961) (0.7827,0.9949) (0.7850,0.9944) (0.7872,0.9946) (0.7895,0.9955) (0.7917,0.9970) (0.7940,0.9989) (0.7962,1.0009) (0.7985,1.0028) (0.8008,1.0043) (0.8030,1.0052) (0.8053,1.0055) (0.8075,1.0051) (0.8098,1.0040) (0.8120,1.0024) (0.8143,1.0005) (0.8165,0.9986) (0.8188,0.9968) (0.8211,0.9955) (0.8233,0.9947) (0.8256,0.9946) (0.8278,0.9953) (0.8301,0.9965) (0.8323,0.9982) (0.8346,1.0001) (0.8368,1.0019) (0.8391,1.0036) (0.8414,1.0047) (0.8436,1.0053) (0.8459,1.0052) (0.8481,1.0044) (0.8504,1.0030) (0.8526,1.0013) (0.8549,0.9994) (0.8571,0.9976) (0.8594,0.9961) (0.8617,0.9951) (0.8639,0.9948) (0.8662,0.9951) (0.8684,0.9961) (0.8707,0.9975) (0.8729,0.9993) (0.8752,1.0012) (0.8774,1.0029) (0.8797,1.0042) (0.8820,1.0050) (0.8842,1.0051) (0.8865,1.0046) (0.8887,1.0035) (0.8910,1.0020) (0.8932,1.0002) (0.8955,0.9983) (0.8977,0.9968) (0.9000,0.9956)};
+  \addplot[qmred, dashed, forget plot] coordinates {(0,1.179) (0.9,1.179)};
+  \legend{方波的值 1, ① 到 $\sin 9x$（5 項）, ② 到 $\sin 39x$（20 項）, ③ 到 $\sin 159x$（80 項）}
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.45,1.25) {④ 過衝的高度都約為 1.179};
+  \draw[->, qmred] (axis cs:0.45,1.25) -- (axis cs:0.33,1.19);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.3,0.7) {⑤ 尖峰越來越靠近跳躍點、越來越窄};
+\end{axis}
+\end{tikzpicture}
+\caption{吉布斯現象：方波在跳躍點 $x = 0$ 附近的部分和（只畫右邊，左邊對稱）。
+① 5 項、② 20 項、③ 80 項的部分和都在跳躍後「衝過頭」；
+④ 紅色虛線標出 1.179：無論項數多少，第一個尖峰的高度都停在這附近，不會降低；
+⑤ 項數增加時，尖峰被擠到越來越靠近 $x = 0$ 的地方，寬度也越來越窄（位置約在 $x = \frac{\pi}{2N}$）。}
+\label{fig:ch14-gibbs}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}c c c c@{}}
+\toprule
+項數 $N$ & 最高諧波 & $S_N$ 的最大值 & 最大值的位置 $x$ \\
+\midrule
+5 & $\sin 9x$ & 1.1823 & $0.3142 = \frac{\pi}{10}$ \\
+10 & $\sin 19x$ & 1.1798 & $0.1571 = \frac{\pi}{20}$ \\
+20 & $\sin 39x$ & 1.1792 & $0.0785 = \frac{\pi}{40}$ \\
+100 & $\sin 199x$ & 1.1790 & $0.0157 = \frac{\pi}{200}$ \\
+1000 & $\sin 1999x$ & 1.1790 & $0.00157 = \frac{\pi}{2000}$ \\
+\bottomrule
+\end{tabular}
+\caption{方波部分和的最大值（用 python 在 40 萬個點上計算）。最大值趨向一個固定的數 $1.1790$，不會趨向 1；
+但它的位置 $\frac{\pi}{2N}$ 不斷向跳躍點靠攏。}
+\label{tab:ch14-gibbs}
+\end{table}
+
+\begin{definition}[吉布斯現象]
+  在函數的跳躍點附近，傅立葉部分和會「衝過頭」，形成一個尖峰。
+  當項數 $N \to \infty$，尖峰越來越窄，但它的高度\textbf{不會}趨向零，而是趨向跳躍量的約 $8.95\%$：
+  \begin{equation}
+    \text{過衝} \approx 0.0895 \times \text{跳躍量}
+    \label{eq:ch14-gibbs}
+  \end{equation}
+  這稱為\kw{吉布斯現象}{Gibbs phenomenon}。
+\end{definition}
+
+\begin{symlist}
+  \text{過衝} & 部分和的最大值超出函數本身的量。方波由 $-1$ 跳到 $+1$，最大值 $1.179$，過衝 $0.179$。 \\
+  \text{跳躍量} & 函數在跳躍點前後的差。方波是 $1 - (-1) = 2$，所以 $0.0895 \times 2 = 0.179$ \ensuremath{\checkmark}。 \\
+  0.0895 & 一個純數字，由積分 $\frac{1}{\pi}\int_0^{\pi}\frac{\sin t}{t}\,\dd t - \frac{1}{2} \approx 0.0895$ 決定（見下面的選讀推導），和函數的細節無關。
+\end{symlist}
+
+\begin{history}[邁克生的機器與吉布斯的解釋]
+  1898 年，美國物理學家\textbf{邁克生}（Albert Michelson，1907 年因精密光學儀器與相關量度獲得諾貝爾獎）造了一部機械式的「諧波分析儀」，
+  用 80 個齒輪與彈簧把 80 個正弦波疊加起來。他用它合成方波時，發現跳躍處總有一個去不掉的尖峰，
+  起初以為是機器的缺陷。耶魯大學的\textbf{吉布斯}（J.\,Willard Gibbs）在 1898--1899 年於《自然》期刊的通信中解釋：
+  這不是機器的問題，而是傅立葉級數本身的性質。後來人們發現，英國數學家威爾布拉漢（Henry Wilbraham）早在 1848 年已經注意到這個現象。
+\end{history}
+
+\subsection{為什麼過衝不會消失？（選讀）}
+
+\textit{這一小節用到較多積分技巧，跳過不影響後文。}
+
+方波部分和的導數可以直接算：$S_N(x) = \frac{4}{\pi}\sum_{k=1}^{N}\frac{\sin(2k-1)x}{2k-1}$，
+逐項微分得
+\[
+  S_N'(x) = \frac{4}{\pi}\sum_{k=1}^{N}\cos\big((2k-1)x\big) = \frac{2}{\pi}\cdot\frac{\sin 2Nx}{\sin x}.
+\]
+（最後一步是一個三角恆等式，可以把兩邊同乘 $\sin x$ 並用積化和差驗證：$2\sin x\cos(2k-1)x = \sin 2kx - \sin(2k-2)x$，
+相加時中間各項兩兩抵消，只剩 $\sin 2Nx$。）
+
+導數第一次等於零，是 $\sin 2Nx = 0$ 的第一個正根 $x = \frac{\pi}{2N}$——這就是表 \ref{tab:ch14-gibbs} 裡最大值的位置。
+最大值是 $S_N$ 由 0 積到那裡：
+\[
+  S_N\!\left(\frac{\pi}{2N}\right) = \int_0^{\frac{\pi}{2N}} \frac{2}{\pi}\cdot\frac{\sin 2Nx}{\sin x}\,\dd x .
+\]
+$N$ 很大時，積分範圍很窄，$x$ 很小，所以 $\sin x \approx x$（第 6 章的小角度近似）。再換元 $t = 2Nx$
+（$\dd x = \frac{\dd t}{2N}$，上限變成 $\pi$）：
+\[
+  S_N\!\left(\frac{\pi}{2N}\right) \approx \frac{2}{\pi}\int_0^{\pi}\frac{\sin t}{\frac{t}{2N}}\cdot\frac{\dd t}{2N}
+  = \frac{2}{\pi}\int_0^{\pi}\frac{\sin t}{t}\,\dd t \approx \frac{2}{\pi}\times 1.8519 \approx 1.1790 .
+\]
+關鍵在於：換元之後，\textbf{$N$ 完全消失了}！所以不論 $N$ 多大，尖峰的高度都趨向同一個數。
+積分 $\int_0^{\pi}\frac{\sin t}{t}\,\dd t \approx 1.8519$ 沒有初等函數的答案，要用數值計算（python 驗算：$1.851\,937$）。
+
+\subsection{另一種收斂：平均意義下的收斂}
+
+吉布斯現象說明，在跳躍附近，$S_N$ 和 $f$ 的\textbf{最大}誤差不會趨向零。
+但如果問的是「整體平均」的誤差，答案就不同了。定義平均平方誤差
+\[
+  E_N = \frac{1}{2\pi}\int_{-\pi}^{\pi}\big[f(x) - S_N(x)\big]^2\,\dd x .
+\]
+對方波，python 算出 $E_1 \approx 0.189$、$E_5 \approx 0.040$、$E_{20} \approx 0.010$、$E_{100} \approx 0.002$：
+它穩定地趨向零（大約和 $\frac{1}{N}$ 成正比）。尖峰雖然高度不變，但寬度越來越窄，它佔的「面積」越來越小。
+這種收斂稱為\kw{均方收斂}{mean-square convergence}，是物理上最自然的收斂方式——
+因為「平方的平均」通常對應\textbf{能量}（\S\ref{sec:ch14-complex}），而能量的誤差趨向零，
+代表部分和與原函數在物理上已經分不出來。
+
+\conceptcard{吉布斯現象}{Gibbs phenomenon}
+{用有限個正弦波逼近一個有跳躍的函數時，在跳躍處兩側會出現約為跳躍量 9\% 的過衝和振盪「漣漪」，增加項數只會令漣漪變窄，不會令它變矮。}
+{方波（跳躍量 2）的部分和最高達 1.179；鋸齒波（跳躍量 $2\pi$）在跳躍前最高約 $\pi + 0.0895\times 2\pi \approx 3.70$（圖 \ref{fig:ch14-sawtooth} ⑤）。}
+{JPEG 圖片在銳利邊緣（例如黑字白底）旁邊出現的「光暈」和雜點、音訊中把高頻突然切掉時出現的「振鈴」、
+ MRI 影像中組織邊界旁的條紋偽影，都是吉布斯現象的表現。工程師會用「平滑地」降低高頻（稱為「加窗」）來減輕它。}
+{吉布斯現象像用\textbf{彈性很好的布}去包一個有直角的箱子：布在角落處總會鼓起一點，
+ 拉得再緊（加更多項），鼓起的範圍變小，但鼓起的高度不變。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}吉布斯現象告訴我們：\textbf{用有限的頻率範圍，不可能完美地描述一個突變。}
+任何只能傳送有限頻率的系統（喇叭、電纜、光學儀器、人眼），遇到銳利的邊緣都會產生漣漪。
+這是「頻寬有限」的物理代價，和 \S\ref{sec:ch14-uncertainty} 的不確定性原理是同一個根源。
+
+\medskip
+\textbf{接近的例子：}示波器上看數碼訊號的方波，在每次跳變後都有一小段振盪（稱為「振鈴」）。
+
+\textbf{不出現的例子：}光滑的函數（例如三角波）沒有跳躍，部分和一致地逼近它，沒有持續的過衝。
+
+\textbf{科技應用：}音訊和影像的數碼濾波器設計，核心問題之一就是在「銳利的頻率截斷」和「振鈴」之間取捨。
+\end{physmeaning}
+
+\begin{simplebox}
+  用正弦波去拼一個「突然跳起」的形狀，拼到最後總會在跳起的地方多衝一點點（約 9\%）。
+  加更多正弦波，只能令這個尖角更瘦、更貼近跳躍點，卻壓不低它。不過因為它越來越瘦，整體的誤差仍然會趨向零。
+\end{simplebox}
+
+\begin{think}[常見誤解：「吉布斯現象說明傅立葉級數在跳躍附近不收斂。」]
+  不對。在任何\textbf{固定}的點 $x \ne 0$，只要 $N$ 足夠大，尖峰就會移到 $x$ 的左邊，$S_N(x)$ 仍然趨向 $f(x)$。
+  吉布斯現象說的是：尖峰「跟著跳躍點走」，所以\textbf{最大誤差}不趨向零。
+  逐點收斂和「最大誤差趨向零」（稱為一致收斂）是兩件不同的事。
+\end{think}
+
+\begin{think}[常見誤解：「只要電腦夠快，加一百萬項就能消除過衝。」]
+  表 \ref{tab:ch14-gibbs} 顯示，由 5 項到 1000 項，最大值只由 1.1823 降到 1.1790，然後就停住了。
+  加項數是無效的。實務上的做法是改變係數：把高頻係數逐漸乘上一個由 1 平滑降到 0 的因子
+  （例如「費耶平均」或各種「窗函數」），代價是跳躍會變得稍為平緩。
+\end{think}
+
+\begin{example}[鋸齒波在跳躍點的值]
+  式 \eqref{eq:ch14-sawtooth} 的鋸齒波級數在 $x = \pi$ 處等於多少？和狄利克雷定理比較。
+\end{example}
+\begin{solution}
+  代入 $x = \pi$：每一項都有 $\sin n\pi = 0$，所以級數的值是 0。
+  由狄利克雷定理，鋸齒波在 $x = \pi$ 左邊的極限是 $\pi$，右邊（下一個週期開始）的極限是 $-\pi$，平均是 $\frac{\pi + (-\pi)}{2} = 0$ \ensuremath{\checkmark}。
+  兩者一致。注意級數在這點的值（0）既不是 $\pi$ 也不是 $-\pi$。
+\end{solution}
+
+\begin{example}[估算 JPEG 光暈的大小]
+  一張灰階圖片中，一條邊界由亮度 50 突然跳到亮度 200（0 是黑、255 是白）。
+  若壓縮時把高頻成分截斷，邊界旁的亮度最高大約會到多少？
+\end{example}
+\begin{solution}
+  跳躍量 $= 200 - 50 = 150$。由式 \eqref{eq:ch14-gibbs}，過衝 $\approx 0.0895 \times 150 \approx 13$。
+  所以亮的一側最高約 $200 + 13 = 213$，暗的一側最低約 $50 - 13 = 37$。
+  邊界兩旁出現一圈比原來更亮和更暗的條紋——這就是放大低質量 JPEG 圖片時，文字周圍那些「蚊子雜訊」的來源之一。
+  （實際的 JPEG 是在 $8\times 8$ 的小方塊上做餘弦轉換並把高頻\textbf{量化}，情況更複雜，但原理相同。）
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{複數形式與頻譜}
+\label{sec:ch14-complex}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  到目前為止，傅立葉級數要分開處理 $\cos$ 和 $\sin$，有三條係數公式（$a_0$、$a_n$、$b_n$）。
+  第 11 章的歐拉公式告訴我們，$\cos$ 和 $\sin$ 其實是同一個複數指數 $\ee^{i\theta}$ 的實部和虛部。
+  這一節問：\textbf{能不能把三條公式合成一條？合成之後，「頻譜」和「能量」會變成什麼樣子？}
+\end{bridge}
+
+\subsection{重溫歐拉公式}
+
+第 11 章證明了\kw{歐拉公式}{Euler's formula}：
+\[
+  \ee^{i\theta} = \cos\theta + i\sin\theta, \qquad \ee^{-i\theta} = \cos\theta - i\sin\theta .
+\]
+在複數平面上，$\ee^{i\theta}$ 是單位圓上角度為 $\theta$ 的點；$\theta$ 增加時，它沿逆時針方向轉動。
+把兩式相加、相減再除以 2 或 $2i$，就能把 $\cos$、$\sin$ 反過來用指數表示：
+\begin{equation}
+  \cos\theta = \frac{\ee^{i\theta} + \ee^{-i\theta}}{2},\qquad
+  \sin\theta = \frac{\ee^{i\theta} - \ee^{-i\theta}}{2i}
+  \label{eq:ch14-euler-inv}
+\end{equation}
+
+\begin{symlist}
+  \ee^{i\theta} & 模為 1、輻角為 $\theta$ 的複數，在複數平面上沿逆時針轉動的「指針」。 \\
+  \ee^{-i\theta} & 它的共軛複數，沿\textbf{順時針}轉動。 \\
+  i & 虛數單位，$i^2 = -1$（第 11 章）。 \\
+  \frac{1}{2},\ \frac{1}{2i} & 兩個反向轉動的指針相加，虛部互相抵消，剩下 $2\cos\theta$，所以要除以 2；相減則實部抵消，剩下 $2i\sin\theta$。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.5]
+  \draw[->, qmgray] (-1.6,0) -- (2.3,0) node[right, font=\small] {實部};
+  \draw[->, qmgray] (0,-1.5) -- (0,1.6) node[above, font=\small] {虛部};
+  \draw[qmgray!50] (0,0) circle (1);
+  \draw[->, very thick, qmblue] (0,0) -- (35:1) node[above right, font=\small] {① $\ee^{i\theta}$};
+  \draw[->, very thick, qmteal] (0,0) -- (-35:1) node[below right, font=\small] {② $\ee^{-i\theta}$};
+  \draw[dashed, qmblue!60] (35:1) -- ({2*cos(35)},0);
+  \draw[dashed, qmteal!60] (-35:1) -- ({2*cos(35)},0);
+  \draw[->, very thick, qmorange] (0,0) -- ({2*cos(35)-0.03},0);
+  \fill[qmorange] ({2*cos(35)},0) circle (0.04);
+  \node[font=\small, text=qmorange, below] at ({2*cos(35)+0.05},-0.08) {③ $2\cos\theta$};
+  \draw[->, qmblue] (0.45,0) arc (0:35:0.45);
+  \node[font=\scriptsize, qmblue] at (0.62,0.17) {$\theta$};
+  \draw[->, qmteal] (0.4,0) arc (0:-35:0.4);
+  \draw[->, qmblue, thick] (140:1.25) arc (140:165:1.25);
+  \node[font=\scriptsize, text=qmblue, anchor=east] at (150:1.3) {④ 逆時針轉};
+  \draw[->, qmteal, thick] (-140:1.25) arc (-140:-165:1.25);
+  \node[font=\scriptsize, text=qmteal, anchor=east] at (-150:1.3) {⑤ 順時針轉};
+\end{tikzpicture}
+\caption{兩個反向轉動的指針合成一個餘弦。① $\ee^{i\theta}$ 和 ② $\ee^{-i\theta}$ 對實軸對稱；③ 兩者相加（平行四邊形法則），
+虛部抵消，只剩實軸上的 $2\cos\theta$。④ 當 $\theta$ 增加時，一個逆時針轉、⑤ 一個順時針轉，但它們的和永遠在實軸上來回擺動。
+所以一個「實數的振動」可以看成兩個「反向旋轉」的疊加——這就是\textbf{負頻率}的來源。}
+\label{fig:ch14-phasors}
+\end{figure}
+
+\subsection{複數形式的傅立葉級數}
+
+把式 \eqref{eq:ch14-euler-inv} 代入第 $n$ 諧波：
+\[
+  a_n\cos nx + b_n\sin nx
+  = a_n\,\frac{\ee^{inx} + \ee^{-inx}}{2} + b_n\,\frac{\ee^{inx} - \ee^{-inx}}{2i}
+  = \underbrace{\frac{a_n - i b_n}{2}}_{c_n}\,\ee^{inx} + \underbrace{\frac{a_n + i b_n}{2}}_{c_{-n}}\,\ee^{-inx}.
+\]
+（第二步用了 $\frac{1}{i} = -i$，因為 $i\cdot(-i) = -i^2 = 1$。）
+再令 $c_0 = a_0$，整個級數就可以寫成\textbf{一個}由 $n = -\infty$ 加到 $+\infty$ 的和：
+
+\begin{definition}[複數形式的傅立葉級數]
+  \begin{equation}
+    f(x) = \sum_{n=-\infty}^{\infty} c_n\,\ee^{inx},
+    \qquad
+    c_n = \frac{1}{2\pi}\int_{-\pi}^{\pi} f(x)\,\ee^{-inx}\,\dd x
+    \label{eq:ch14-complex-fs}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  c_n & 第 $n$ 個\textbf{複數}傅立葉係數，$n$ 可以是任何整數（包括負數和 0）。一般是複數，單位與 $f$ 相同。 \\
+  \ee^{inx} & 基底函數：頻率為 $n$ 的「旋轉指針」。$n > 0$ 逆時針轉，$n < 0$ 順時針轉，$n = 0$ 是常數 1。 \\
+  \ee^{-inx} & 在係數公式裡出現的是\textbf{負號}：它是 $\ee^{inx}$ 的共軛，下面會解釋原因。 \\
+  \frac{1}{2\pi} & 一條公式適用於所有 $n$，包括 $c_0 = \frac{1}{2\pi}\int f\,\dd x = a_0$（平均值）。 \\
+  c_n,\ c_{-n} & 與實數係數的關係：$c_n = \frac{a_n - ib_n}{2}$，$c_{-n} = \frac{a_n + ib_n}{2}$。對實函數 $f$，$c_{-n}$ 等於 $c_n$ 的共軛複數。
+\end{symlist}
+
+\textbf{係數公式怎樣來？}照舊用正交性。對複數函數，內積要取其中一個的\textbf{共軛}（第 14 章的複數向量也是這樣）：
+$\langle g, h\rangle = \int_{-\pi}^{\pi}\overline{g(x)}\,h(x)\,\dd x$。
+這樣一個函數和自己的內積 $\int|g|^2\,\dd x$ 才會是正實數（像長度的平方）。在這個內積下，
+\[
+  \int_{-\pi}^{\pi}\overline{\ee^{imx}}\,\ee^{inx}\,\dd x = \int_{-\pi}^{\pi}\ee^{i(n-m)x}\,\dd x
+  = \begin{cases} 2\pi, & n = m \\[0.5ex] \left[\dfrac{\ee^{i(n-m)x}}{i(n-m)}\right]_{-\pi}^{\pi} = 0, & n \ne m \end{cases}
+\]
+$n \ne m$ 時等於 0，因為 $\ee^{ik\pi} = \ee^{-ik\pi} = (-1)^k$（$k$ 為整數），上下限的值相同。
+所以把式 \eqref{eq:ch14-complex-fs} 兩邊乘上 $\ee^{-imx}$ 再積分，右邊只剩 $c_m\cdot 2\pi$，得到係數公式。
+比起三條實數公式，這一條公式更短，推導也只需要一個正交關係。
+
+\begin{keyidea}[為什麼物理學家偏愛複數形式？]
+\begin{enumerate}
+  \item \textbf{一條公式}取代三條；
+  \item 微分變成乘法：$\frac{\dd}{\dd x}\ee^{inx} = in\,\ee^{inx}$，所以微分方程在傅立葉的語言裡變成代數方程（第 18 章會大量使用）；
+  \item 量子力學的波函數本來就是複數（冊E），平面波就寫成 $\ee^{i(kx - \omega t)}$。
+\end{enumerate}
+\end{keyidea}
+
+\begin{example}[方波的複數係數]
+  求 \S\ref{sec:ch14-series} 的方波（$-\pi < x < 0$ 時 $-1$，$0 < x < \pi$ 時 $+1$）的 $c_n$，並與 $b_n$ 比較。
+\end{example}
+\begin{solution}
+  分成兩段積分：
+  \[
+    c_n = \frac{1}{2\pi}\left[\int_{-\pi}^{0}(-1)\,\ee^{-inx}\,\dd x + \int_0^{\pi}\ee^{-inx}\,\dd x\right].
+  \]
+  $n \ne 0$ 時，$\int\ee^{-inx}\,\dd x = \frac{\ee^{-inx}}{-in}$。代入上下限：
+  \[
+    \int_0^{\pi}\ee^{-inx}\,\dd x = \frac{\ee^{-in\pi} - 1}{-in} = \frac{1 - (-1)^n}{in},\qquad
+    \int_{-\pi}^{0}\ee^{-inx}\,\dd x = \frac{1 - \ee^{in\pi}}{-in} = -\frac{1 - (-1)^n}{in}.
+  \]
+  所以 $c_n = \frac{1}{2\pi}\cdot 2\cdot\frac{1 - (-1)^n}{in} = \frac{1 - (-1)^n}{i\pi n}$：
+  奇數 $n$ 時 $c_n = \frac{2}{i\pi n} = -\frac{2i}{\pi n}$，偶數 $n$ 時 $c_n = 0$。$c_0 = 0$（平均值）。
+
+  檢查：由 $c_n = \frac{a_n - ib_n}{2}$ 且 $a_n = 0$，得 $b_n = 2i\,c_n = 2i\cdot\left(-\frac{2i}{\pi n}\right) = \frac{4}{\pi n}$ \ensuremath{\checkmark}，
+  和 \S\ref{sec:ch14-series} 的結果相同。$c_n$ 是純虛數，反映方波是奇函數（只含正弦）。
+\end{solution}
+
+\subsection{頻譜：把函數畫在「頻率空間」裡}
+
+一個週期函數完全由它的係數 $\{c_n\}$ 決定。把 $|c_n|$ 對 $n$ 畫成長條圖，就得到它的\kw{振幅頻譜}{amplitude spectrum}；
+$c_n$ 的輻角（第 11 章）則構成\kw{相位頻譜}{phase spectrum}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=13cm, height=5.8cm,
+    xmin=-10.5, xmax=10.5, ymin=0, ymax=0.8,
+    xlabel={諧波編號 $n$（頻率 $= n f_0$）}, ylabel={$|c_n|$},
+    xtick={-9,-7,-5,-3,-1,0,1,3,5,7,9},
+    ybar, bar width=5pt, bar shift=0pt,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot[fill=qmblue!60, draw=qmblue] coordinates {(1,0.6366) (3,0.2122) (5,0.1273) (7,0.0909) (9,0.0707)};
+  \addplot[fill=qmteal!40, draw=qmteal] coordinates {(-1,0.6366) (-3,0.2122) (-5,0.1273) (-7,0.0909) (-9,0.0707)};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:1.8,0.62) {① $|c_{\pm 1}| = \frac{2}{\pi} \approx 0.64$};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:4.2,0.3) {② 奇數 $n$：$|c_n| = \frac{2}{\pi |n|}$};
+  \node[font=\scriptsize, anchor=south, fill=white, inner sep=1pt] at (axis cs:0,0.67) {③ $c_0 = 0$};
+  \node[font=\scriptsize, anchor=east, fill=white, inner sep=1pt] at (axis cs:-3.5,0.45) {④ 負頻率：左右對稱};
+\end{axis}
+\end{tikzpicture}
+\caption{方波的雙邊振幅頻譜。① 最高的兩根柱在 $n = \pm 1$（基頻）；② 其他柱只出現在奇數 $n$，高度按 $\frac{1}{|n|}$ 下降；
+③ $n = 0$ 沒有柱，因為方波的平均值是零；④ 左半邊（負頻率，淺色）與右半邊是鏡像：對實函數，$|c_{-n}| = |c_n|$，負頻率不帶來新資訊。}
+\label{fig:ch14-square-spectrum}
+\end{figure}
+
+讀圖 \ref{fig:ch14-square-spectrum}：同一個方波，可以在「時間的世界」裡畫成 $\pm 1$ 跳動的圖（圖 \ref{fig:ch14-square-partial}），
+也可以在「頻率的世界」裡畫成一排柱子。兩張圖包含\textbf{完全相同}的資訊，只是用不同的「基底」描述——
+就像同一個向量可以用不同的座標系表示（第 14 章）。
+
+\conceptcard{頻譜}{spectrum}
+{把一個訊號拆成各個頻率成分後，「每個頻率有多少」的清單或圖。橫軸是頻率，縱軸是該頻率成分的振幅（或能量）。}
+{方波的頻譜只在奇數倍頻率有值，高度 $\propto\frac{1}{n}$；音叉的頻譜幾乎只有一根柱；
+ 太陽光經三稜鏡分成彩虹，是\textbf{光}的頻譜（冊D）；天文台的氣象雷達、手機訊號都用頻譜分析。}
+{音響的頻譜顯示器、醫院的超聲波都卜勒分析、化學實驗室的紅外光譜儀、天文學由星光的頻譜判斷恆星成分和速度。}
+{頻譜像一張\textbf{收據}：原本的訊號是一籃混在一起的貨物，頻譜把它列成「頻率 1：多少；頻率 2：多少……」的明細。
+ 收據和貨物是同一樣東西的兩種描述。}
+
+\subsection{帕塞瓦爾定理：能量的分配}
+
+很多物理量和訊號的\textbf{平方}成正比：電阻上的功率 $\propto V^2$，聲音的強度 $\propto$ 壓力變化的平方，
+弦的振動能量 $\propto$ 位移的平方。所以「$f^2$ 的平均值」常常就代表訊號的平均功率。
+
+\begin{keyidea}[帕塞瓦爾定理]
+  \begin{equation}
+    \underbrace{\frac{1}{2\pi}\int_{-\pi}^{\pi}|f(x)|^2\,\dd x}_{\text{時間世界的平均功率}}
+    = \underbrace{\sum_{n=-\infty}^{\infty}|c_n|^2}_{\text{頻率世界的功率總和}}
+    = a_0^2 + \frac{1}{2}\sum_{n=1}^{\infty}\big(a_n^2 + b_n^2\big)
+    \label{eq:ch14-parseval}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  |f(x)|^2 & 訊號的平方（對實函數就是 $f^2$），和瞬時功率成正比。 \\
+  \frac{1}{2\pi}\int_{-\pi}^{\pi} & 在一個週期上取平均。 \\
+  |c_n|^2 & 第 $n$ 個頻率成分所帶的功率。 \\
+  \frac{1}{2}(a_n^2 + b_n^2) & 同一個諧波用實數係數表示的功率。「$\frac{1}{2}$」是因為 $\sin^2$ 和 $\cos^2$ 在一個週期的平均都是 $\frac{1}{2}$；它等於 $|c_n|^2 + |c_{-n}|^2$。
+\end{symlist}
+
+\textbf{為什麼成立？}它就是\textbf{畢氏定理}的無限維版本。三維向量的長度平方等於各分量平方之和
+（$|\vec{v}|^2 = v_x^2 + v_y^2 + v_z^2$），因為交叉項 $\hat{x}\cdot\hat{y}$ 等都是 0。
+把 $|f|^2 = f\cdot\bar{f} = \sum_m\sum_n \bar{c}_m c_n\,\ee^{i(n-m)x}$ 積分，由正交性，只有 $m = n$ 的項留下來，每項貢獻 $2\pi|c_n|^2$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=5.6cm,
+    xmin=0, xmax=14, ymin=0, ymax=1.12,
+    xlabel={保留到第 $n$ 諧波}, ylabel={累積功率比例},
+    xtick={1,3,5,7,9,11,13},
+    ytick={0,0.2,0.4,0.6,0.8,1},
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot[qmgray, dashed, domain=0:14, samples=2] {1};
+  \addplot[qmorange, very thick, mark=*, mark size=2pt] coordinates {(1,0.8106) (3,0.9006) (5,0.9331) (7,0.9496) (9,0.9596) (11,0.9663) (13,0.9711)};
+  \node[font=\scriptsize, anchor=north west, fill=white, inner sep=1pt] at (axis cs:1.2,0.78) {① 單是基音已佔 81\%};
+  \node[font=\scriptsize, anchor=north, fill=white, inner sep=1pt] at (axis cs:7,0.88) {② 到第 7 諧波約 95\%};
+  \node[font=\scriptsize, anchor=south, fill=white, inner sep=1pt] at (axis cs:10,1.01) {③ 總功率 $= 1$（方波的 $f^2$ 處處是 1）};
+\end{axis}
+\end{tikzpicture}
+\caption{方波的功率怎樣分配到各個諧波。由帕塞瓦爾定理，方波的平均功率是 1。
+① 第 1 諧波的功率是 $\frac{1}{2}\left(\frac{4}{\pi}\right)^2 = \frac{8}{\pi^2} \approx 0.81$；
+② 保留到第 7 諧波，已經有約 95\% 的功率；③ 剩下的 5\% 分散在無限多個高頻諧波中——它們負責把跳躍修得銳利。}
+\label{fig:ch14-energy}
+\end{figure}
+
+\begin{example}[用鋸齒波算出 $\frac{\pi^2}{6}$]
+  用帕塞瓦爾定理和鋸齒波 $f(x) = x$ 的係數 $b_n = \frac{2(-1)^{n+1}}{n}$，求 $1 + \frac{1}{4} + \frac{1}{9} + \frac{1}{16} + \cdots$。
+\end{example}
+\begin{solution}
+  左邊（平均功率）：$\frac{1}{2\pi}\int_{-\pi}^{\pi}x^2\,\dd x = \frac{1}{2\pi}\cdot\frac{2\pi^3}{3} = \frac{\pi^2}{3}$。
+
+  右邊：$a_0 = 0$、$a_n = 0$，$b_n^2 = \frac{4}{n^2}$，所以 $\frac{1}{2}\sum b_n^2 = 2\sum_{n=1}^{\infty}\frac{1}{n^2}$。
+
+  兩邊相等：$2\sum\frac{1}{n^2} = \frac{\pi^2}{3}$，即
+  \[
+    1 + \frac{1}{4} + \frac{1}{9} + \frac{1}{16} + \cdots = \frac{\pi^2}{6} \approx 1.6449 .
+  \]
+  這是著名的\textbf{巴塞爾問題}，歐拉在 1734 年左右首先解出。python 驗算：前一百萬項之和約 $1.644\,933$，$\frac{\pi^2}{6} = 1.644\,934$ \ensuremath{\checkmark}。
+  一個關於「聲音能量」的式子，竟然給出了整數平方倒數之和——這就是傅立葉分析的威力。
+\end{solution}
+
+\begin{example}[香港插座的電壓]
+  香港的市電標稱 $220\ \mathrm{V}$、$50\ \mathrm{Hz}$。這個「220 V」指的是\kw{方均根}{root mean square, RMS}值：
+  $V_{\text{rms}} = \sqrt{\overline{V^2}}$（平方的平均再開方）。(a) 正弦電壓的峰值是多少？
+  (b) 如果把一個峰值同為 $V_0$ 的方波接到同一個電熱水壺，發熱功率是正弦波的幾倍？
+\end{example}
+\begin{solution}
+  (a) $V = V_0\sin\omega t$ 只有一個諧波，$b_1 = V_0$。由式 \eqref{eq:ch14-parseval}，$\overline{V^2} = \frac{1}{2}V_0^2$，
+  所以 $V_{\text{rms}} = \frac{V_0}{\sqrt{2}}$，峰值 $V_0 = \sqrt{2}\times 220\ \mathrm{V} \approx 311\ \mathrm{V}$。
+  （台灣是 $110\ \mathrm{V}$、$60\ \mathrm{Hz}$，峰值約 $156\ \mathrm{V}$。）
+
+  (b) 方波的 $V^2$ 處處等於 $V_0^2$，所以 $\overline{V^2} = V_0^2$，是正弦波的 2 倍。
+  電阻的功率 $P = \frac{V^2}{R}$，所以發熱功率也是 2 倍。從頻譜看：方波的基音功率就已經是 $0.81 V_0^2$，比正弦波的 $0.5 V_0^2$ 還多，
+  再加上高次諧波的 $0.19 V_0^2$，合共 $V_0^2$。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}頻譜和帕塞瓦爾定理說明：\textbf{同一個物理訊號，可以在時間中描述，也可以在頻率中描述，而能量在兩種描述中守恆。}
+物理學家經常在兩個世界之間切換：哪一邊的問題簡單，就在哪一邊計算。
+在量子力學中，「位置的世界」和「動量的世界」正是這樣的一對（\S\ref{sec:ch14-uncertainty}）。
+
+\medskip
+\textbf{接近的例子：}頻譜分析儀直接把收音機天線收到的訊號顯示成頻譜，工程師一眼就能看到哪個頻率有干擾。
+
+\textbf{違反的例子：}頻譜只記錄「每個頻率有多少」，如果只看振幅 $|c_n|$ 而丟掉相位，一般無法還原原訊號——
+不同形狀的波可以有相同的振幅頻譜。
+
+\textbf{科技應用：}電力公司的諧波監測、無線電頻譜的分配（每個電台、每家電訊商分到一段頻率）、
+醫學上把腦電波分成 $\delta$、$\theta$、$\alpha$、$\beta$ 等頻段來判斷睡眠階段。
+\end{physmeaning}
+
+\begin{simplebox}
+  複數形式把「$\cos$ 加 $\sin$」合併成「順時針轉加逆時針轉」，公式由三條變成一條。
+  頻譜就是「每個頻率的份量表」；帕塞瓦爾定理說，把每個頻率的能量加起來，正好等於訊號的總能量，一點不多、一點不少。
+\end{simplebox}
+
+\begin{think}[常見誤解：「負頻率沒有物理意義，是數學上的錯誤。」]
+  負頻率不是錯誤，而是「旋轉方向」的標記：$\ee^{inx}$ 逆時針轉，$\ee^{-inx}$ 順時針轉（圖 \ref{fig:ch14-phasors}）。
+  一個實數的振動（例如弦的上下擺動）必須由等量的正、負頻率組成，虛部才會抵消。
+  在某些物理情境中，旋轉方向確實可以分辨：例如圓偏振光（冊D）的左旋和右旋、MRI 中質子自旋進動的方向。
+\end{think}
+
+\begin{think}[常見誤解：「振幅頻譜相同，波形就相同。」]
+  不對。例如 $\sin x + \sin 3x$ 和 $\sin x - \sin 3x$ 的振幅頻譜完全一樣（兩根高度為 1 的柱），但波形不同：前者的最大值約 1.54，後者的最大值是 2（在 $x = \frac{\pi}{2}$，兩項同時達到峰值）。
+  有趣的是，人耳對\textbf{相位}大致不敏感，所以這兩個聲音聽起來幾乎一樣——音色主要由振幅頻譜決定。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{傅立葉轉換：處理不重複的訊號}
+\label{sec:ch14-transform}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  傅立葉級數只適用於\textbf{週期}函數。但很多重要的訊號只出現一次：一下拍手、一次閃電、一個雷射脈衝、
+  一個被困在某處的粒子的波函數。這一節問：\textbf{沒有週期的函數，能不能也拆成正弦波？}
+  答案是可以——代價是「整數倍的頻率」要換成「連續的所有頻率」，求和要換成積分。
+\end{bridge}
+
+\subsection{動機：把週期拉到無限長}
+
+想像一串脈衝：每個脈衝寬 $\tau$，每隔週期 $T$ 出現一次。這是週期函數，可以用傅立葉級數。
+現在把 $T$ 越拉越長，脈衝之間的空白越來越多。當 $T \to \infty$，就只剩下\textbf{一個}孤立的脈衝——一個不重複的訊號。
+在這個過程中，頻譜發生了什麼？
+
+複數傅立葉級數中，第 $n$ 個成分的角頻率是 $\omega_n = n\omega_0 = \frac{2\pi n}{T}$，相鄰兩條譜線相距
+\[
+  \Delta\omega = \omega_{n+1} - \omega_n = \frac{2\pi}{T}.
+\]
+$T$ 越大，譜線越密；$T \to \infty$ 時，譜線間距趨向 0，離散的譜線變成\textbf{連續}的曲線。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{ftax/.style={
+    width=13cm, height=4.6cm,
+    xmin=-19.5, xmax=19.5, ymin=-0.35, ymax=1.3,
+    xtick={-18.85,-12.566,-6.283,0,6.283,12.566,18.85},
+    xticklabels={$-6\pi$,$-4\pi$,$-2\pi$,$0$,$2\pi$,$4\pi$,$6\pi$},
+    ytick={0,0.5,1},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false}}
+\begin{axis}[ftax, ylabel={$T\,c_n$}, title style={font=\small}, title={(a) 週期 $T = 2\tau$：譜線間距 $\Delta\omega = \pi$}]
+  \addplot[qmgray, dashed, domain=-19.5:19.5, samples=300] {x==0 ? 1 : 2*sin(deg(x/2))/x};
+  \addplot[ycomb, qmblue, very thick, mark=*, mark size=1.5pt, samples at={-18.85,-15.708,-12.566,-9.425,-6.283,-3.1416,0.0001,3.1416,6.283,9.425,12.566,15.708,18.85}] {2*sin(deg(x/2))/x};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:4,0.95) {① 譜線稀疏，只在 $\omega = n\pi$};
+\end{axis}
+\begin{axis}[ftax, yshift=-5.3cm, xlabel={角頻率 $\omega$（取 $\tau = 1$）}, ylabel={$T\,c_n$}, title style={font=\small}, title={(b) 週期 $T = 8\tau$：譜線間距 $\Delta\omega = \frac{\pi}{4}$}]
+  \addplot[qmgray, dashed, domain=-19.5:19.5, samples=300] {x==0 ? 1 : 2*sin(deg(x/2))/x};
+  \addplot[ycomb, qmorange, thick, mark=*, mark size=1pt, samples=49, domain=-18.8496:18.8496] {abs(x)<0.001 ? 1 : 2*sin(deg(x/2))/x};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:4,0.95) {② 譜線密得像一條曲線};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:-18.5,0.95) {③ 虛線：$F(\omega)$};
+\end{axis}
+\end{tikzpicture}
+\caption{把週期拉長，離散譜線變成連續曲線。兩圖都是寬度 $\tau = 1$ 的矩形脈衝串，縱軸畫的是 $T\,c_n$（乘上 $T$ 是為了讓高度不隨 $T$ 變小）。
+① 週期 $T = 2\tau$ 時，譜線只在 $\omega = 0, \pm\pi, \pm 2\pi, \ldots$；② 週期 $T = 8\tau$ 時，譜線密了 4 倍；
+③ 兩者的頂端都落在同一條虛線上。$T \to \infty$ 時，譜線填滿整條虛線——這條虛線就是單一脈衝的\textbf{傅立葉轉換} $F(\omega)$。}
+\label{fig:ch14-limit}
+\end{figure}
+
+\subsection{推導：由級數到積分}
+
+\textbf{第一步：寫出週期 $T$ 的複數級數。}照 \S\ref{sec:ch14-series} 的換元法，式 \eqref{eq:ch14-complex-fs} 變成
+\[
+  f(t) = \sum_{n=-\infty}^{\infty} c_n\,\ee^{i\omega_n t},\qquad c_n = \frac{1}{T}\int_{-\frac{T}{2}}^{\frac{T}{2}} f(t)\,\ee^{-i\omega_n t}\,\dd t,\qquad \omega_n = \frac{2\pi n}{T}.
+\]
+\textbf{第二步：定義一個不會隨 $T$ 縮小的量。}當 $T$ 很大，$c_n$ 前面的 $\frac{1}{T}$ 令它趨向 0。所以改看 $T c_n$，並把它記作一個頻率的函數：
+\[
+  F(\omega_n) = T\,c_n = \int_{-\frac{T}{2}}^{\frac{T}{2}} f(t)\,\ee^{-i\omega_n t}\,\dd t .
+\]
+\textbf{第三步：把級數改寫成黎曼和。}代入 $c_n = \frac{F(\omega_n)}{T}$，並用 $\frac{1}{T} = \frac{\Delta\omega}{2\pi}$：
+\[
+  f(t) = \sum_{n} \frac{F(\omega_n)}{T}\,\ee^{i\omega_n t} = \frac{1}{2\pi}\sum_{n} F(\omega_n)\,\ee^{i\omega_n t}\,\Delta\omega .
+\]
+\textbf{第四步：取極限。}$T \to \infty$ 時 $\Delta\omega \to 0$，「$\sum(\cdots)\,\Delta\omega$」變成積分（第 7 章），$\omega_n$ 變成連續變數 $\omega$，
+積分區間 $[-\frac{T}{2}, \frac{T}{2}]$ 變成整條實數線。
+
+\begin{definition}[傅立葉轉換]
+  函數 $f(t)$ 的\kw{傅立葉轉換}{Fourier transform}及其\kw{逆轉換}{inverse Fourier transform}為
+  \begin{align}
+    F(\omega) &= \int_{-\infty}^{\infty} f(t)\,\ee^{-i\omega t}\,\dd t \label{eq:ch14-ft}\\
+    f(t) &= \frac{1}{2\pi}\int_{-\infty}^{\infty} F(\omega)\,\ee^{i\omega t}\,\dd\omega \label{eq:ch14-ift}
+  \end{align}
+\end{definition}
+
+\begin{symlist}
+  f(t) & 時間的函數（訊號），例如聲壓、電場。單位記作 $[f]$。 \\
+  F(\omega) & 頻率的函數，稱為 $f$ 的\textbf{頻譜}或\textbf{轉換}。一般是複數。單位是 $[f]\times\mathrm{s}$（因為對 $\dd t$ 積分）。 \\
+  \omega & 角頻率，單位 $\si{\radian\per\second}$，可取任何實數（正、負、0），不再限於整數倍。 \\
+  \ee^{-i\omega t} & 「探測器」：和 $f$ 相乘再積分，量出 $f$ 裡有多少頻率為 $\omega$ 的成分——與係數公式 $c_n$ 的角色相同。 \\
+  \ee^{i\omega t} & 逆轉換中的基底：把所有頻率的成分按 $F(\omega)$ 的比例「加」回去。 \\
+  \frac{1}{2\pi} & 由 $\frac{1}{T} = \frac{\Delta\omega}{2\pi}$ 而來。
+\end{symlist}
+
+\begin{keyidea}[級數與轉換的對照]
+\begin{center}
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+ & 傅立葉級數（週期函數） & 傅立葉轉換（非週期函數） \\
+\midrule
+頻率 & 離散：$\omega_n = n\omega_0$ & 連續：所有實數 $\omega$ \\
+分析 & $c_n = \frac{1}{T}\int_{\text{一週期}} f\,\ee^{-i\omega_n t}\,\dd t$ & $F(\omega) = \int_{-\infty}^{\infty} f\,\ee^{-i\omega t}\,\dd t$ \\
+合成 & $f = \sum_n c_n\,\ee^{i\omega_n t}$ & $f = \frac{1}{2\pi}\int F\,\ee^{i\omega t}\,\dd\omega$ \\
+頻譜的樣子 & 一排柱（線譜） & 一條連續曲線 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{keyidea}
+
+\begin{think}[符號提醒：不同的書有不同的慣例]
+  $\frac{1}{2\pi}$ 放在哪裡、指數用 $+i$ 還是 $-i$、用 $\omega$ 還是頻率 $f$（$\omega = 2\pi f$），各書不同。
+  有些書把 $\frac{1}{\sqrt{2\pi}}$ 平均分給兩條式；量子力學常用這種對稱的寫法（冊E）。
+  物理內容完全一樣，但混用不同慣例的公式會差一個 $2\pi$ 的因子。讀任何資料時，先確認它的定義。
+\end{think}
+
+\conceptcard{傅立葉轉換}{Fourier transform}
+{把一個（不一定重複的）訊號 $f(t)$ 轉成連續的頻譜 $F(\omega)$；逆轉換再由頻譜把訊號合成回來。它是傅立葉級數在週期無限長時的極限。}
+{寬 $1\ \mathrm{ms}$ 的矩形脈衝，頻譜的主要部分在 $|\omega| < 2\pi\times 1000\ \si{\radian\per\second}$，即約 $1\ \mathrm{kHz}$ 以內（下面的例題）；
+ 高斯脈衝的轉換仍是高斯。}
+{光譜學（由原子發光的頻譜判斷元素）、雷達、地震波分析、X 光晶體學、MRI 成像、量子力學中位置和動量波函數的轉換。}
+{傅立葉轉換像\textbf{把一道菜送去化驗}：菜（訊號）端上來時各種味道混在一起，化驗報告（頻譜）列出每種成分的含量；
+ 知道配方，也可以按比例重新煮出同一道菜（逆轉換）。}
+
+\subsection{例一：矩形脈衝}
+
+\begin{example}[矩形脈衝的頻譜]
+  $f(t) = 1$（當 $|t| < \frac{\tau}{2}$），其他時間 $f(t) = 0$。求 $F(\omega)$，並找出 $F$ 第一次等於 0 的頻率。
+\end{example}
+\begin{solution}
+  $f$ 只在 $[-\frac{\tau}{2}, \frac{\tau}{2}]$ 內不為零，所以積分範圍縮到那裡（$\omega \ne 0$）：
+  \[
+    F(\omega) = \int_{-\frac{\tau}{2}}^{\frac{\tau}{2}}\ee^{-i\omega t}\,\dd t
+    = \left[\frac{\ee^{-i\omega t}}{-i\omega}\right]_{-\frac{\tau}{2}}^{\frac{\tau}{2}}
+    = \frac{\ee^{i\frac{\omega\tau}{2}} - \ee^{-i\frac{\omega\tau}{2}}}{i\omega}
+    = \frac{2\sin\frac{\omega\tau}{2}}{\omega}.
+  \]
+  最後一步用了式 \eqref{eq:ch14-euler-inv}：$\ee^{i\theta} - \ee^{-i\theta} = 2i\sin\theta$。
+  $\omega = 0$ 時直接積分得 $F(0) = \tau$（脈衝的面積），也等於 $\omega \to 0$ 的極限（因為 $\sin\theta \approx \theta$）。
+
+  $F$ 第一次為 0 是在 $\frac{\omega\tau}{2} = \pi$，即 $\omega = \frac{2\pi}{\tau}$（頻率 $f = \frac{1}{\tau}$）。
+  所以 $1\ \mathrm{ms}$ 的脈衝，頻譜的「主峰」延伸到約 $1\ \mathrm{kHz}$；$1\ \mu\mathrm{s}$ 的脈衝則延伸到約 $1\ \mathrm{MHz}$。
+  \textbf{脈衝越短，頻譜越寬。}這是下一節的主題。
+\end{solution}
+
+函數 $\frac{\sin x}{x}$ 在物理和工程中非常常見，稱為\kw{辛克函數}{sinc function}。圖 \ref{fig:ch14-limit} 的虛線就是它。
+它在單縫繞射（冊D）中也會出現：光通過一條狹縫，屏幕上的振幅分布正是狹縫形狀的傅立葉轉換。
+
+\subsection{例二：高斯函數——轉換後還是高斯}
+
+\kw{高斯函數}{Gaussian function} $f(t) = \ee^{-\frac{t^2}{2\sigma^2}}$ 是一個鐘形曲線，$\sigma$ 描述它的寬度（第 10 章、第 19 章）。
+
+\begin{example}[高斯函數的傅立葉轉換]
+  證明 $f(t) = \ee^{-\frac{t^2}{2\sigma^2}}$ 的轉換是 $F(\omega) = \sigma\sqrt{2\pi}\,\ee^{-\frac{\sigma^2\omega^2}{2}}$。
+\end{example}
+\begin{solution}
+  \textbf{第一步：寫出積分，合併指數。}
+  \[
+    F(\omega) = \int_{-\infty}^{\infty}\ee^{-\frac{t^2}{2\sigma^2}}\,\ee^{-i\omega t}\,\dd t
+    = \int_{-\infty}^{\infty}\ee^{-\frac{1}{2\sigma^2}\left(t^2 + 2i\sigma^2\omega t\right)}\,\dd t .
+  \]
+  \textbf{第二步：配方。}括號裡 $t^2 + 2i\sigma^2\omega t = (t + i\sigma^2\omega)^2 - (i\sigma^2\omega)^2 = (t + i\sigma^2\omega)^2 + \sigma^4\omega^2$
+  （因為 $i^2 = -1$）。所以
+  \[
+    F(\omega) = \ee^{-\frac{\sigma^2\omega^2}{2}}\int_{-\infty}^{\infty}\ee^{-\frac{(t + i\sigma^2\omega)^2}{2\sigma^2}}\,\dd t .
+  \]
+  \textbf{第三步：處理剩下的積分。}令 $u = t + i\sigma^2\omega$。這是把積分路徑在複數平面上平移了一個虛數量；
+  一個需要複變函數的定理（第 20 章簡介）保證這樣平移不改變積分值（\textit{這一步的嚴格證明屬選讀內容，接受它不影響後文}）。
+  於是剩下實數的高斯積分。再令 $s = \frac{u}{\sqrt{2}\sigma}$，用第 10 章的 $\int_{-\infty}^{\infty}\ee^{-s^2}\,\dd s = \sqrt{\pi}$：
+  \[
+    \int_{-\infty}^{\infty}\ee^{-\frac{u^2}{2\sigma^2}}\,\dd u = \sqrt{2}\,\sigma\int_{-\infty}^{\infty}\ee^{-s^2}\,\dd s = \sigma\sqrt{2\pi}.
+  \]
+  \textbf{第四步：合起來。}$F(\omega) = \sigma\sqrt{2\pi}\,\ee^{-\frac{\sigma^2\omega^2}{2}}$。python 數值積分驗算（$\sigma = 0.7$、$\omega = 1.3$）：兩邊都是 $1.159\,76$ \ensuremath{\checkmark}。
+\end{solution}
+
+\begin{keyidea}[高斯 \ensuremath{\rightarrow} 高斯，寬度倒過來]
+  時間中寬度為 $\sigma$ 的高斯，轉換成頻率中寬度為 $\frac{1}{\sigma}$ 的高斯：
+  \begin{equation}
+    \ee^{-\frac{t^2}{2\sigma^2}}
+    \ \xrightarrow{\ \text{傅立葉轉換}\ }\
+    \sigma\sqrt{2\pi}\;\ee^{-\frac{\omega^2}{2\left(\frac{1}{\sigma}\right)^2}}
+    \label{eq:ch14-gauss-ft}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  \sigma & 時間中的寬度參數（單位 s），高斯在 $t = \pm\sigma$ 處降到峰值的 $\ee^{-\frac{1}{2}} \approx 0.61$ 倍。 \\
+  \frac{1}{\sigma} & 頻率中的寬度參數（單位 $\si{\radian\per\second}$）。把指數寫成 $-\frac{\omega^2}{2(\frac{1}{\sigma})^2}$，就看得出它和時間中的高斯形式一樣，只是寬度換成 $\frac{1}{\sigma}$。 \\
+  \sigma\sqrt{2\pi} & 頻譜的峰值 $F(0)$，等於高斯曲線下的總面積（因為 $F(0) = \int f\,\dd t$）。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{gax/.style={
+    width=7.4cm, height=5.2cm, ymin=0, ymax=1.4,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    title style={font=\small}, clip=false}}
+\begin{axis}[gax, xmin=-5, xmax=5, xlabel={時間 $t$}, ylabel={$f(t)$}, title={(a) 時間世界}]
+  \addplot[qmblue, very thick, domain=-5:5, samples=150] {exp(-x^2/(2*0.5^2))};
+  \addplot[qmorange, very thick, domain=-5:5, samples=150] {exp(-x^2/(2*2^2))};
+  \node[font=\scriptsize, text=qmblue, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.4,1.28) {① 窄：$\sigma = 0.5$};
+  \node[font=\scriptsize, text=qmorange, anchor=west, fill=white, inner sep=1pt] at (axis cs:-4.8,1.28) {② 寬：$\sigma = 2$};
+\end{axis}
+\begin{axis}[gax, xshift=7.9cm, xmin=-5, xmax=5, xlabel={角頻率 $\omega$}, ylabel={$\frac{F(\omega)}{F(0)}$}, title={(b) 頻率世界}]
+  \addplot[qmblue, very thick, domain=-5:5, samples=150] {exp(-0.5^2*x^2/2)};
+  \addplot[qmorange, very thick, domain=-5:5, samples=150] {exp(-2^2*x^2/2)};
+  \node[font=\scriptsize, text=qmblue, anchor=west, fill=white, inner sep=1pt] at (axis cs:-4.8,1.28) {③ 寬：$\frac{1}{\sigma} = 2$};
+  \node[font=\scriptsize, text=qmorange, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.4,1.28) {④ 窄：$\frac{1}{\sigma} = 0.5$};
+\end{axis}
+\end{tikzpicture}
+\caption{高斯函數與它的傅立葉轉換（右圖把峰值都縮放成 1 以便比較形狀）。
+① 時間中很窄的高斯（藍），在 ③ 頻率中變得很寬；② 時間中很寬的高斯（橙），在 ④ 頻率中變得很窄。
+形狀不變（仍是鐘形），但寬度互相倒過來：時間寬度 × 頻率寬度 $= \sigma \times \frac{1}{\sigma} = 1$。}
+\label{fig:ch14-gauss}
+\end{figure}
+
+\subsection{例三：衰減的振動與譜線寬度}
+
+\begin{example}[會「響」多久，決定頻率有多純]
+  一個被敲了一下的音叉（或一顆被激發的原子）發出衰減的振動：$t \ge 0$ 時 $f(t) = \ee^{-\frac{t}{\tau_d}}\cos(\omega_0 t)$，$t < 0$ 時為 0。
+  其中 $\tau_d$ 是衰減時間。它的頻譜在 $\omega_0$ 附近是什麼形狀？寬度多少？
+\end{example}
+\begin{solution}
+  用 $\cos\omega_0 t = \frac{1}{2}(\ee^{i\omega_0 t} + \ee^{-i\omega_0 t})$，只看正頻率那一半（它在 $\omega \approx \omega_0$ 附近起主要作用）：
+  \[
+    F(\omega) \approx \frac{1}{2}\int_0^{\infty}\ee^{-\frac{t}{\tau_d}}\,\ee^{i\omega_0 t}\,\ee^{-i\omega t}\,\dd t
+    = \frac{1}{2}\int_0^{\infty}\ee^{-\left[\frac{1}{\tau_d} + i(\omega - \omega_0)\right]t}\,\dd t
+    = \frac{1}{2}\cdot\frac{1}{\frac{1}{\tau_d} + i(\omega - \omega_0)}.
+  \]
+  （指數的實部是負的，所以 $t \to \infty$ 時被積函數趨向 0，上限的貢獻是 0。）功率頻譜是它的絕對值平方：
+  \[
+    |F(\omega)|^2 = \frac{1}{4}\cdot\frac{1}{\frac{1}{\tau_d^2} + (\omega - \omega_0)^2}.
+  \]
+  這是一個以 $\omega_0$ 為中心的尖峰，稱為\kw{勞侖茲線型}{Lorentzian}。它在 $\omega - \omega_0 = \pm\frac{1}{\tau_d}$ 處降到峰值的一半，
+  所以\textbf{半高全寬} $= \frac{2}{\tau_d}$。振動持續越久（$\tau_d$ 越大），頻譜的尖峰越窄，頻率越「純」。
+
+  數字：一個音叉響約 $10\ \mathrm{s}$，譜線寬度只有 $\frac{2}{10}\ \si{\radian\per\second}$，約 $0.03\ \mathrm{Hz}$——所以音叉的音極純。
+  一顆原子的激發態通常只維持約 $10^{-8}\ \mathrm{s}$，它發出的光的譜線寬度約 $\frac{2}{10^{-8}}\ \si{\radian\per\second}$，即約 $3\times 10^{7}\ \mathrm{Hz}$，
+  稱為\textbf{自然線寬}（冊E）。這和第 12 章受迫振動的共振曲線是同一個形狀：阻尼越小，共振峰越尖。
+\end{solution}
+
+\subsection{傅立葉轉換的幾個重要性質}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l l l >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+性質 & 時間世界 & 頻率世界 & 意思 \\
+\midrule
+線性 & $a f(t) + b g(t)$ & $a F(\omega) + b G(\omega)$ & 疊加原理；轉換是「線性變換」（第 14 章） \\
+平移 & $f(t - t_0)$ & $\ee^{-i\omega t_0}F(\omega)$ & 延遲只改變相位，不改變振幅頻譜 \\
+伸縮 & $f(a t)$ & $\frac{1}{|a|}F\!\left(\frac{\omega}{a}\right)$ & 時間壓縮 $a$ 倍，頻譜拉寬 $a$ 倍（錄音快轉，音調變高） \\
+微分 & $\frac{\dd f}{\dd t}$ & $i\omega\,F(\omega)$ & 微分變成乘以 $i\omega$；微分方程變代數方程 \\
+帕塞瓦爾 & $\int|f|^2\,\dd t$ & $\frac{1}{2\pi}\int|F|^2\,\dd\omega$ & 能量在兩個世界中相同 \\
+\bottomrule
+\end{tabular}
+\caption{傅立葉轉換的常用性質（$a$、$b$、$t_0$ 是常數，$a \ne 0$）。}
+\label{tab:ch14-ft-props}
+\end{table}
+
+「微分」一行的證明很短：對逆轉換 \eqref{eq:ch14-ift} 兩邊對 $t$ 微分，$\ee^{i\omega t}$ 的導數是 $i\omega\,\ee^{i\omega t}$，
+所以 $\frac{\dd f}{\dd t}$ 的頻譜是 $i\omega F(\omega)$。這一行正是第 18 章用傅立葉方法解偏微分方程的鑰匙。
+
+「伸縮」一行解釋了日常經驗：把錄音以 2 倍速播放（$a = 2$），所有頻率變成 2 倍，人聲變成「花栗鼠」一樣的高音。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}傅立葉轉換把「任何訊號」和「它的頻率成分」一一對應起來。
+它揭示了兩個深刻的事實：(1) \textbf{短暫的事件必然包含很寬的頻率}（矩形脈衝、高斯）；
+(2) \textbf{持續越久的振動，頻率越純}（衰減振動的線寬 $\propto\frac{1}{\tau_d}$）。
+這兩個事實在光學、無線電和量子力學中處處出現。
+
+\medskip
+\textbf{接近的例子：}一下響亮的拍手聲幾乎包含所有可聽頻率，所以錄音室用拍手來測試房間的回音特性。
+
+\textbf{違反的例子：}一個永遠持續、振幅不變的純正弦波在現實中不存在——它需要無限長的時間，頻譜才會是一根無限細的線。
+
+\textbf{科技應用：}傅立葉轉換紅外光譜儀（FTIR）先量度干涉訊號對時間（光程差）的函數，再做傅立葉轉換得到光譜，
+比傳統逐個波長掃描快得多、靈敏得多，廣泛用於化學分析和藥物鑑定。
+\end{physmeaning}
+
+\begin{simplebox}
+  傅立葉級數用「一排」頻率描述重複的訊號；傅立葉轉換用「連續一大片」頻率描述只出現一次的訊號。
+  做法完全一樣：拿每一個頻率的正弦波去「照」一下訊號，看看照到多少。
+\end{simplebox}
+
+\begin{think}[常見誤解：「一個只持續一瞬間的『嗶』聲，只有一個頻率。」]
+  如果「嗶」聲是一段 $1\ \mathrm{kHz}$ 的正弦波，持續 $10\ \mathrm{ms}$，它的頻譜是以 $1\ \mathrm{kHz}$ 為中心、寬約 $\frac{1}{10\ \mathrm{ms}} = 100\ \mathrm{Hz}$ 的一個峰，
+  不是一根細線。只有持續無限長的正弦波才只有一個頻率。聲音越短促，音高越難分辨——一個極短的「喀」聲根本聽不出音高。
+\end{think}
+
+\begin{think}[常見誤解：「$F(\omega)$ 是 $f$ 在某個時刻的頻率。」]
+  $F(\omega)$ 是由\textbf{整個}訊號（所有時間）積分出來的，它不含「何時」的資訊（那些資訊藏在相位裡）。
+  想知道「什麼時候出現什麼頻率」（例如樂譜），要用把訊號切成短段再逐段轉換的方法，稱為\textbf{短時傅立葉轉換}，
+  它畫出來的圖叫\textbf{聲譜圖}——語音辨識和鳥鳴研究都用它。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{寬度互成反比：不確定性原理的數學根源}
+\label{sec:ch14-uncertainty}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節三個例子都指向同一個規律：矩形脈衝越短，頻譜主峰越寬；高斯越窄，轉換越寬；振動響得越短，譜線越寬。
+  這一節把它說清楚：\textbf{訊號的「寬度」和頻譜的「寬度」之間，到底有什麼精確的關係？}
+  我們會看到，這個純數學的關係，正是量子力學中海森堡不確定性原理的根源。
+\end{bridge}
+
+\subsection{怎樣量度「寬度」？}
+
+「寬度」有很多種定義（半高全寬、第一個零點……）。最適合做理論的是借用第 19 章\textbf{標準差}的觀念：
+把 $|f(t)|^2$ 看成「能量在時間上的分布」，量度這個分布散開得多廣。
+
+\begin{definition}[時間寬度與頻率寬度]
+  設訊號集中在 $t = 0$ 附近、頻譜集中在 $\omega = 0$ 附近。定義
+  \begin{equation}
+    (\Delta t)^2 = \frac{\int_{-\infty}^{\infty} t^2\,|f(t)|^2\,\dd t}{\int_{-\infty}^{\infty}|f(t)|^2\,\dd t},
+    \qquad
+    (\Delta\omega)^2 = \frac{\int_{-\infty}^{\infty}\omega^2\,|F(\omega)|^2\,\dd\omega}{\int_{-\infty}^{\infty}|F(\omega)|^2\,\dd\omega}
+    \label{eq:ch14-widths}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  \Delta t & 訊號在時間上的寬度（單位 s），是 $|f|^2$ 這個分布的標準差。 \\
+  \Delta\omega & 頻譜的寬度（單位 $\si{\radian\per\second}$），是 $|F|^2$ 的標準差。 \\
+  |f(t)|^2 & 在時刻 $t$ 的「能量密度」。除以總能量 $\int|f|^2\,\dd t$，就成了一個總和為 1 的「權重」。 \\
+  t^2 & 距離中心的平方。$t^2$ 以 $|f|^2$ 加權平均，再開方，就是「典型的距離」——標準差。
+\end{symlist}
+
+\textbf{計算高斯的寬度。}對 $f(t) = \ee^{-\frac{t^2}{2\sigma^2}}$，$|f|^2 = \ee^{-\frac{t^2}{\sigma^2}}$。
+第 19 章的常態分布會用到這個事實：形如 $\ee^{-\frac{t^2}{2s^2}}$ 的分布，標準差就是 $s$。這裡 $2s^2 = \sigma^2$，所以 $\Delta t = \frac{\sigma}{\sqrt{2}}$。
+同理 $|F|^2 \propto \ee^{-\sigma^2\omega^2}$，$\Delta\omega = \frac{1}{\sqrt{2}\,\sigma}$。相乘：
+\[
+  \Delta t\,\Delta\omega = \frac{\sigma}{\sqrt{2}}\cdot\frac{1}{\sqrt{2}\,\sigma} = \frac{1}{2}.
+\]
+$\sigma$ 完全消掉了！不管高斯多寬多窄，乘積永遠是 $\frac{1}{2}$。（python 數值驗算：$\sigma = 1.3$ 時 $\Delta t = 0.9192 = \frac{1.3}{\sqrt{2}}$ \ensuremath{\checkmark}。）
+
+\subsection{不等式：乘積有下限}
+
+\begin{keyidea}[時間–頻率不確定關係]
+  對\textbf{任何}（足夠好的）函數 $f$，
+  \begin{equation}
+    \Delta t\;\Delta\omega \ \ge\ \frac{1}{2}
+    \label{eq:ch14-uncertainty}
+  \end{equation}
+  等號只在 $f$ 是高斯函數時成立。
+\end{keyidea}
+
+\begin{symlist}
+  \Delta t,\ \Delta\omega & 由式 \eqref{eq:ch14-widths} 定義的時間寬度和頻率寬度。 \\
+  \frac{1}{2} & 下限，一個純數字。它的值取決於寬度的定義方式；用其他寬度定義（例如半高全寬），下限會變成另一個常數，但「乘積有下限」的結論不變。 \\
+  \ge & 大於或等於：兩個寬度\textbf{不能同時}任意小。
+\end{symlist}
+
+這條式子的意思是：\textbf{一個訊號不可能在時間上很集中，同時在頻率上也很集中。}
+想要極短的脈衝，就必須接受極寬的頻譜；想要極純的頻率，就必須接受極長的持續時間。
+
+\textbf{為什麼成立？（選讀，跳過不影響後文）}證明用到兩件事：帕塞瓦爾定理（把 $\int\omega^2|F|^2\,\dd\omega$ 換成 $2\pi\int|f'|^2\,\dd t$，
+因為 $f'$ 的轉換是 $i\omega F$），以及第 14 章向量的\textbf{柯西–施瓦茨不等式} $|\vec{u}\cdot\vec{v}|^2 \le |\vec{u}|^2|\vec{v}|^2$，
+把它用在「向量」$t f(t)$ 和 $f'(t)$ 上，再用分部積分算出 $\int t f f'\,\dd t = -\frac{1}{2}\int f^2\,\dd t$（對實函數），就得到式 \eqref{eq:ch14-uncertainty}。
+等號成立要求兩個「向量」平行：$f' \propto t f$，這個微分方程的解正是高斯函數（第 12 章的分離變數法）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{wpax/.style={
+    width=7.4cm, height=4.4cm,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    title style={font=\small}, clip=false}}
+\begin{axis}[wpax, xmin=-8, xmax=8, ymin=-1.2, ymax=1.5, ytick={-1,0,1}, title={(a) 窄的波包：$\sigma = 1$}]
+  \addplot[qmgray!60, dashed, domain=-8:8, samples=120] {exp(-x^2/2)};
+  \addplot[qmblue, thick, domain=-8:8, samples=400] {exp(-x^2/2)*cos(deg(6*x))};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:1.8,1.2) {① 位置集中};
+\end{axis}
+\begin{axis}[wpax, xshift=7.9cm, xmin=0, xmax=12, ymin=0, ymax=1.35, ytick={0,1}, title={(b) 它的波數分布}]
+  \addplot[qmblue, very thick, domain=0:12, samples=150, fill=qmblue!15] {exp(-(x-6)^2/2)} \closedcycle;
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:8.2,0.8) {② 波數很分散};
+\end{axis}
+\begin{axis}[wpax, yshift=-4.9cm, xmin=-8, xmax=8, ymin=-1.2, ymax=1.5, ytick={-1,0,1}, xlabel={位置 $x$}, title={(c) 寬的波包：$\sigma = 3$}]
+  \addplot[qmgray!60, dashed, domain=-8:8, samples=120] {exp(-x^2/18)};
+  \addplot[qmorange, thick, domain=-8:8, samples=400] {exp(-x^2/18)*cos(deg(6*x))};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:2.2,1.28) {③ 位置分散};
+\end{axis}
+\begin{axis}[wpax, xshift=7.9cm, yshift=-4.9cm, xmin=0, xmax=12, ymin=0, ymax=1.35, ytick={0,1}, xlabel={波數 $k$}, title={(d) 它的波數分布}]
+  \addplot[qmorange, very thick, domain=0:12, samples=200, fill=qmorange!15] {exp(-9*(x-6)^2/2)} \closedcycle;
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:7.2,0.8) {④ 波數集中};
+\end{axis}
+\end{tikzpicture}
+\caption{波包的寬度與波數分布的寬度互成反比。(a) 一個波數約為 $k_0 = 6$ 的波，被高斯包絡（虛線）限制在很窄的範圍內，① 位置很確定；
+(b) 但要「砌」出這麼窄的波包，需要 ② 很寬範圍的波數。(c) 包絡較寬的波包，③ 位置較不確定；(d) 但 ④ 波數很集中，接近單一波長。
+兩種情形中，位置寬度 × 波數寬度都是同一個常數。}
+\label{fig:ch14-wavepacket}
+\end{figure}
+
+\subsection{空間版本：位置與波數}
+
+所有結論對\textbf{空間}的函數同樣成立，只要把時間 $t$ 換成位置 $x$，角頻率 $\omega$ 換成\kw{波數}{wave number} $k$：
+\begin{equation}
+  \Delta x\;\Delta k \ \ge\ \frac{1}{2}
+  \label{eq:ch14-xk}
+\end{equation}
+
+\begin{symlist}
+  \Delta x & 波在空間中分布的寬度（單位 m）。 \\
+  k & 波數，$k = \frac{2\pi}{\lambda}$，單位 $\si{\radian\per\metre}$：每公尺有多少弧度的相位變化，相當於「空間的角頻率」（第 2 章的 $\omega = \frac{2\pi}{T}$ 在空間中的對應）。 \\
+  \Delta k & 組成這個波的各個波數散開的寬度（單位 $\si{\radian\per\metre}$）。
+\end{symlist}
+
+讀圖 \ref{fig:ch14-wavepacket}：一個「局部」的波（\kw{波包}{wave packet}）必須由許多不同波長的正弦波疊加而成——
+它們在中心處同相、互相加強，在遠處相位錯開、互相抵消。波包越窄，需要的波長範圍越廣。
+反過來，一個只有單一波長的波（$\Delta k = 0$）必定是無限長的正弦波，完全不知道它「在哪裡」（$\Delta x = \infty$）。
+
+\subsection{到量子力學：海森堡不確定性原理}
+
+1920 年代，物理學家發現電子等微觀粒子具有波的性質。\textbf{德布羅意關係}（冊E）說：一個粒子的動量 $p$ 和它的波數 $k$ 成正比，
+\[
+  p = \hbar k,\qquad \hbar = \frac{h}{2\pi} \approx 1.055\times 10^{-34}\ \mathrm{J\cdot s}.
+\]
+把它代入式 \eqref{eq:ch14-xk}，兩邊乘上 $\hbar$：
+\begin{equation}
+  \Delta x\;\Delta p \ \ge\ \frac{\hbar}{2}
+  \label{eq:ch14-heisenberg}
+\end{equation}
+
+\begin{symlist}
+  \Delta x & 粒子位置的不確定度（單位 m），即它的波函數在空間中的寬度。 \\
+  \Delta p & 粒子動量的不確定度（單位 $\si{\kilogram\metre\per\second}$）。 \\
+  \hbar & 約化普朗克常數（讀作「h-bar」），$\hbar = \frac{h}{2\pi}$。$h$ 是第 1 章表中的普朗克常數。 \\
+  \frac{\hbar}{2} & 約 $5.27\times 10^{-35}\ \mathrm{J\cdot s}$，極小，所以在日常尺度下完全感覺不到。
+\end{symlist}
+
+這就是\kw{海森堡不確定性原理}{Heisenberg uncertainty principle}（1927 年）。從本章的角度看，它\textbf{不是}一條神秘的新定律，
+而是「粒子是波」加上「傅立葉分析的寬度定理」的直接結果。
+
+\conceptcard{不確定關係（時間–頻率、位置–動量）}{uncertainty relation}
+{一個函數和它的傅立葉轉換不能同時很窄：寬度的乘積有一個最小值（$\Delta t\,\Delta\omega \ge \frac{1}{2}$，$\Delta x\,\Delta p \ge \frac{\hbar}{2}$）。}
+{一個 $10\ \mathrm{fs}$（$10^{-14}\ \mathrm{s}$）的雷射脈衝，頻寬至少約 $44\ \mathrm{THz}$（例題）；
+ 被限制在 $0.1\ \mathrm{nm}$ 內（約一個原子大小）的電子，速度的不確定度至少約 $6\times 10^{5}\ \si{\metre\per\second}$（例題）。}
+{設計超快雷射和光纖通訊（脈衝越短、資料越快，但需要越寬的頻帶）；解釋原子為什麼不會塌縮、原子的大小（冊E）；
+ 雷達的距離解析度與頻寬的關係。}
+{像\textbf{用相機拍攝移動中的車}：快門時間很短，車的位置很清楚但看不出它有多快；
+ 快門時間很長，拖出的影子顯示了速度，但位置變得模糊。兩者無法同時清楚。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}不確定關係告訴我們：「位置」和「動量」（或「時刻」和「頻率」）是同一個波的兩種描述，
+它們由傅立葉轉換聯繫，所以不可能同時精確。這不是儀器不夠好，而是\textbf{波的本性}。
+它解釋了原子為什麼有穩定的大小：電子若被擠得太靠近原子核，動量的不確定度（因而動能）就會變得很大。
+
+\medskip
+\textbf{接近下限的例子：}高斯形狀的雷射脈衝、雷射腔中的「相干態」光，乘積幾乎等於下限。
+
+\textbf{遠離下限的例子：}日光燈的光由無數原子隨機發出，時間上很長、頻譜也很寬，乘積遠大於下限——下限只是「不能更小」，不是「一定等於」。
+
+\textbf{科技應用：}光纖通訊中，每個位元是一個光脈衝。脈衝越短、每秒能傳的位元越多，但頻譜越寬，
+不同頻率在光纖中的速度略有不同（色散），脈衝會被拉長——工程師必須在這個取捨中設計系統。
+\end{physmeaning}
+
+\begin{simplebox}
+  想知道一個聲音的音高準不準，你必須聽它一段時間；只聽一瞬間，根本分不出音高。
+  反過來，一個很短的聲音一定「含糊」地包含很多頻率。這不是耳朵的問題，是波本身的性質。
+  量子力學說粒子也是波，所以粒子的「位置」和「動量」也有同樣的限制。
+\end{simplebox}
+
+\begin{think}[常見誤解：「不確定性原理是因為量度時儀器擾動了粒子。」]
+  這是一個流傳很廣、但不準確的說法（海森堡本人早期也用過「顯微鏡」的比喻）。
+  本節的推導完全沒有提到任何量度或儀器：只要一個東西用波描述，它的位置寬度和波數寬度就必然滿足 $\Delta x\,\Delta k \ge \frac{1}{2}$。
+  不確定性是\textbf{狀態本身}的性質，不是量度的副作用。
+\end{think}
+
+\begin{think}[常見誤解：「只要頻譜分析儀夠精密，就能量出一個短脈衝的『準確』頻率。」]
+  一個 $1\ \mu\mathrm{s}$ 的脈衝本身就\textbf{沒有}比約 $1\ \mathrm{MHz}$ 更精確的頻率——它的頻譜本來就那麼寬。
+  更精密的儀器只會更準確地量出這個寬頻譜，而不會把它變窄。
+\end{think}
+
+\begin{example}[超短雷射脈衝的頻寬]
+  一個波長 $800\ \mathrm{nm}$ 的鈦藍寶石雷射發出持續時間 $10\ \mathrm{fs}$ 的高斯脈衝。
+  對高斯脈衝，以「半高全寬」量度時有 $\Delta\nu_{\text{FWHM}}\,\Delta t_{\text{FWHM}} \approx 0.441$（$\nu$ 是頻率，單位 Hz）。
+  它的頻寬至少多少？對應的波長範圍多寬？
+\end{example}
+\begin{solution}
+  頻寬：$\Delta\nu \approx \frac{0.441}{10\times 10^{-15}\ \mathrm{s}} = 4.41\times 10^{13}\ \mathrm{Hz} = 44\ \mathrm{THz}$。
+
+  換成波長：由 $\lambda = \frac{c}{\nu}$，微分近似（第 5 章）$|\Delta\lambda| \approx \frac{c}{\nu^2}\Delta\nu = \frac{\lambda^2}{c}\Delta\nu$：
+  \[
+    \Delta\lambda \approx \frac{(800\times 10^{-9}\ \mathrm{m})^2}{3.00\times 10^{8}\ \si{\metre\per\second}}\times 4.41\times 10^{13}\ \mathrm{Hz}
+    \approx 9.4\times 10^{-8}\ \mathrm{m} = 94\ \mathrm{nm}.
+  \]
+  這個「單色」雷射的光其實橫跨約 $750$--$850\ \mathrm{nm}$（主要在肉眼幾乎看不見的近紅外區），頻譜很寬。
+  要造出越短的脈衝，就必須用頻譜越寬的雷射介質——這是超快雷射科學的基本限制。
+  （單位檢查：$\frac{\mathrm{m}^2}{\si{\metre\per\second}}\cdot\si{\per\second} = \mathrm{m}$ \ensuremath{\checkmark}。）
+\end{solution}
+
+\begin{example}[被關在原子裡的電子]
+  一個電子被限制在 $\Delta x = 0.1\ \mathrm{nm}$ 的範圍內（約一個氫原子的大小）。它的速度不確定度至少是多少？電子質量 $m_e = 9.11\times 10^{-31}\ \mathrm{kg}$。
+\end{example}
+\begin{solution}
+  由式 \eqref{eq:ch14-heisenberg}：
+  \[
+    \Delta p \ge \frac{\hbar}{2\Delta x} = \frac{1.055\times 10^{-34}\ \mathrm{J\cdot s}}{2\times 1.0\times 10^{-10}\ \mathrm{m}} \approx 5.3\times 10^{-25}\ \si{\kilogram\metre\per\second}.
+  \]
+  速度 $\Delta v = \frac{\Delta p}{m_e} \approx \frac{5.3\times 10^{-25}}{9.11\times 10^{-31}}\ \si{\metre\per\second} \approx 5.8\times 10^{5}\ \si{\metre\per\second}$。
+  約每秒 580 公里！被限制在原子裡的電子不可能「靜止」，這就是原子中電子具有可觀動能的原因。
+  相比之下，一粒 $1\ \mathrm{g}$ 的沙被限制在 $1\ \mu\mathrm{m}$ 內，$\Delta v$ 只有約 $5\times 10^{-26}\ \si{\metre\per\second}$，完全察覺不到。
+\end{solution}
+
+\begin{example}[調音：要聽多久才分得出兩個音？]
+  兩個音叉頻率分別是 $440\ \mathrm{Hz}$ 和 $441\ \mathrm{Hz}$。要分辨它們，大約需要聽多久？
+\end{example}
+\begin{solution}
+  要分辨頻率差 $\Delta f = 1\ \mathrm{Hz}$，頻率解析度必須至少這麼好。由不確定關係（以頻率 $f$ 和粗略的寬度量度，$\Delta t\,\Delta f \sim 1$），
+  需要 $\Delta t \sim \frac{1}{\Delta f} = 1\ \mathrm{s}$。
+  實際上，兩個音同時響時會出現每秒一次的「拍」（音量忽大忽小，用第 2 章的和角公式可以證明），
+  要聽到至少一次拍，也正好要約 1 秒。調音師就是靠聽拍來調音的：拍越慢，兩個音越接近。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{離散傅立葉轉換與快速傅立葉轉換}
+\label{sec:ch14-dft}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  到目前為止，傅立葉轉換是一個對\textbf{連續}函數的\textbf{積分}。但電腦裡沒有連續函數，只有一串有限多個數字：
+  一段錄音是每秒 44\,100 個數字，一張相片是幾百萬個像素。這一節問：
+  \textbf{怎樣把傅立葉分析搬到電腦上？取樣要多密才不會出錯？計算要多快？}
+\end{bridge}
+
+\subsection{取樣：把連續訊號變成一串數字}
+
+\kw{取樣}{sampling}就是每隔固定時間 $\Delta t$ 記錄一次訊號的值：$x_j = f(j\,\Delta t)$，$j = 0, 1, 2, \ldots$
+每秒取樣的次數 $f_s = \frac{1}{\Delta t}$ 稱為\kw{取樣率}{sampling rate}。
+
+\conceptcard{取樣}{sampling}
+{每隔固定時間量度一次連續訊號，把它變成一串數字。}
+{CD 的取樣率是 $44.1\ \mathrm{kHz}$（每秒 44\,100 個數字，每個 16 位元，兩個聲道）；電話語音約 $8\ \mathrm{kHz}$；
+ 電影每秒 24 格，也是對影像的「時間取樣」；天文台每分鐘記錄一次氣溫，則是取樣率 $\frac{1}{60}\ \mathrm{Hz}$。}
+{所有數碼化的東西：數碼錄音、數碼相機（在空間中取樣）、醫學影像、心電圖機、地震儀。}
+{取樣像\textbf{用連環圖描述一段動作}：每隔一段時間畫一格。格子畫得夠密，看的人就能想像出連續的動作；
+ 畫得太疏，就會漏掉甚至誤會動作。}
+
+\subsection{混疊：取樣太疏會發生什麼？}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=13cm, height=5.8cm,
+    xmin=0, xmax=1, ymin=-1.35, ymax=1.7,
+    xlabel={時間 $t$（s）}, ylabel={訊號},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, legend columns=3, draw=none},
+    clip=false]
+  \addplot[qmblue!70, thin, domain=0:1, samples=400] {cos(deg(2*pi*9*x))};
+  \addplot[qmorange, very thick, dashed, domain=0:1, samples=100] {cos(deg(2*pi*x))};
+  \addplot[only marks, mark=*, mark size=2.4pt, qmred, samples at={0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0}] {cos(deg(2*pi*9*x))};
+  \legend{① 真實訊號 $9\ \mathrm{Hz}$, ② 看起來像 $1\ \mathrm{Hz}$, ③ 取樣點（$10\ \mathrm{Hz}$）}
+\end{axis}
+\end{tikzpicture}
+\caption{混疊。① 藍色細線是一個 $9\ \mathrm{Hz}$ 的餘弦；③ 以每秒 10 次取樣（紅點）；② 只看紅點，
+最自然的解讀是橙色虛線——一個慢得多的 $1\ \mathrm{Hz}$ 波。取樣率不夠高時，高頻訊號會「冒充」低頻訊號，而且事後無法分辨。}
+\label{fig:ch14-aliasing}
+\end{figure}
+
+讀圖 \ref{fig:ch14-aliasing}：取樣點 $t_j = \frac{j}{10}$ 上，
+\[
+  \cos(2\pi\cdot 9\,t_j) = \cos\!\left(2\pi j - \frac{2\pi j}{10}\right) = \cos\!\left(\frac{2\pi j}{10}\right) = \cos(2\pi\cdot 1\cdot t_j),
+\]
+因為 $\cos$ 的週期是 $2\pi$，減去整數個 $2\pi j$ 不改變值。所以 $9\ \mathrm{Hz}$ 和 $1\ \mathrm{Hz}$ 在這些點上\textbf{完全相同}。
+這個現象稱為\kw{混疊}{aliasing}（alias 是「化名」的意思：高頻訊號用了低頻的化名）。
+
+\begin{keyidea}[取樣定理（奈奎斯特–夏農）]
+  如果一個訊號所含的最高頻率是 $f_{\max}$，只要取樣率
+  \begin{equation}
+    f_s > 2 f_{\max},
+    \label{eq:ch14-nyquist}
+  \end{equation}
+  就能由取樣點\textbf{完全}還原原訊號。$\frac{f_s}{2}$ 稱為\kw{奈奎斯特頻率}{Nyquist frequency}。
+\end{keyidea}
+
+\begin{symlist}
+  f_s & 取樣率，單位 Hz（每秒取樣的次數）。 \\
+  f_{\max} & 訊號中最高的頻率成分，單位 Hz。 \\
+  2 & 每個週期至少要取樣兩次以上，才能分辨出「上」和「下」。 \\
+  \frac{f_s}{2} & 奈奎斯特頻率：這個取樣率能忠實記錄的最高頻率。高於它的成分會混疊成低頻。
+\end{symlist}
+
+\begin{example}[CD 為什麼選 44.1 kHz？]
+  人耳能聽到的最高頻率約 $20\ \mathrm{kHz}$。CD 的取樣率是否足夠？每秒要儲存多少位元？
+\end{example}
+\begin{solution}
+  奈奎斯特頻率 $= \frac{44.1}{2}\ \mathrm{kHz} = 22.05\ \mathrm{kHz} > 20\ \mathrm{kHz}$ \ensuremath{\checkmark}。
+  多出的約 $2\ \mathrm{kHz}$ 是留給錄音時的「抗混疊濾波器」：取樣前必須先把 $20\ \mathrm{kHz}$ 以上的聲音濾掉，
+  否則它們會混疊成可聽的雜音，而濾波器不可能在一點上垂直截斷（吉布斯現象的另一面！），需要一段過渡頻帶。
+
+  資料量：$44\,100\ \si{\per\second}\times 16\ \text{位元}\times 2\ \text{聲道} = 1\,411\,200$ 位元每秒，約 $1411\ \mathrm{kbps}$。
+  一首 4 分鐘的歌約 $1.4\times 10^{6}\times 240 \div 8 \approx 4.2\times 10^{7}$ 位元組，約 $42\ \mathrm{MB}$。
+\end{solution}
+
+\begin{think}[想一想：電影裡倒轉的車輪]
+  電影每秒拍 24 格。一個有 8 根輻條的車輪，如果每秒轉 2.9 圈，在電影中看起來怎樣？
+  （提示：每格之間輪子轉了 $\frac{2.9}{24}$ 圈，而輻條每隔 $\frac{1}{8}$ 圈就「看起來一樣」。$\frac{2.9}{24} \approx 0.121$，比 $\frac{1}{8} = 0.125$ 略少，
+  所以每格看起來輻條\textbf{往後}退了一點點——車輪好像在慢慢倒轉。這就是時間上的混疊。）
+\end{think}
+
+\subsection{離散傅立葉轉換（DFT）}
+
+有了 $N$ 個取樣值 $x_0, x_1, \ldots, x_{N-1}$，把傅立葉轉換的積分換成求和（第 7 章：積分是和的極限，反過來就是用和逼近積分），
+並把這 $N$ 個點當作一個週期：
+
+\begin{definition}[離散傅立葉轉換]
+  \begin{equation}
+    X_k = \sum_{j=0}^{N-1} x_j\,\ee^{-\frac{2\pi i\,jk}{N}},\qquad
+    x_j = \frac{1}{N}\sum_{k=0}^{N-1} X_k\,\ee^{\frac{2\pi i\,jk}{N}},\qquad k,\ j = 0, 1, \ldots, N-1
+    \label{eq:ch14-dft}
+  \end{equation}
+  稱為\kw{離散傅立葉轉換}{discrete Fourier transform, DFT}及其逆轉換。
+\end{definition}
+
+\begin{symlist}
+  x_j & 第 $j$ 個取樣值（時間 $t = j\,\Delta t$），$j$ 由 0 數到 $N-1$。 \\
+  X_k & 第 $k$ 個頻率成分（一般是複數），對應頻率 $f_k = \frac{k}{N\,\Delta t} = \frac{k f_s}{N}$。 \\
+  N & 取樣點的總數。 \\
+  \ee^{-\frac{2\pi i\,jk}{N}} & 對應連續轉換中的 $\ee^{-i\omega t}$：把 $\omega = 2\pi f_k$、$t = j\Delta t$ 代入即得。它是複數平面上單位圓的第 $jk$ 個「$N$ 等分點」（第 11 章的單位根）。 \\
+  \frac{1}{N} & 逆轉換的歸一化因子，相當於連續情形中的 $\frac{1}{2\pi}$。
+\end{symlist}
+
+\textbf{頻率解析度。}相鄰兩個頻率之間的距離是
+\[
+  \Delta f = \frac{f_s}{N} = \frac{1}{N\,\Delta t} = \frac{1}{\text{總記錄時間}}.
+\]
+這又是不確定關係：想分辨越接近的頻率，就必須記錄越長的時間。
+
+DFT 其實就是第 13 章的\textbf{矩陣乘向量}：$\vec{X} = W\vec{x}$，其中 $W$ 是一個 $N \times N$ 的矩陣，第 $k$ 行第 $j$ 列是 $\ee^{-\frac{2\pi i\,jk}{N}}$。
+它的各行互相正交（離散版本的正交性），所以逆矩陣很容易寫出來——正是 $\frac{1}{N}$ 乘上共軛。
+
+\begin{example}[手算一個 4 點 DFT]
+  求 $\vec{x} = (1, 0, -1, 0)$ 的 DFT。它代表什麼訊號？
+\end{example}
+\begin{solution}
+  $N = 4$，$\ee^{-\frac{2\pi i}{4}} = \ee^{-\frac{i\pi}{2}} = -i$。所以 $\ee^{-\frac{2\pi i\,jk}{4}} = (-i)^{jk}$。
+  只有 $x_0 = 1$、$x_2 = -1$ 不為零：
+  \[
+    X_k = 1\cdot(-i)^{0} + (-1)\cdot(-i)^{2k} = 1 - (-1)^k .
+  \]
+  （因為 $(-i)^2 = -1$。）所以 $X_0 = 0$，$X_1 = 2$，$X_2 = 0$，$X_3 = 2$。
+
+  解讀：$(1, 0, -1, 0)$ 正是 $\cos\!\left(\frac{2\pi j}{4}\right)$ 在 $j = 0, 1, 2, 3$ 的值——一個每 4 點重複一次的餘弦。
+  頻譜只在 $k = 1$ 和 $k = 3$ 有值。$k = 3$ 是什麼？由混疊，$k = 3$ 等同於 $k = 3 - 4 = -1$，即\textbf{負頻率}。
+  一個實數餘弦由 $\pm$ 頻率各一半組成（圖 \ref{fig:ch14-phasors}），這裡兩者各為 2，合起來除以 $N = 4$ 得到振幅 1 \ensuremath{\checkmark}。
+  python 的 \texttt{numpy.fft.fft([1,0,-1,0])} 給出 \texttt{[0, 2, 0, 2]}，一致。
+\end{solution}
+
+\subsection{快速傅立葉轉換（FFT）}
+
+直接按式 \eqref{eq:ch14-dft} 計算，每個 $X_k$ 要做 $N$ 次乘法，共 $N$ 個 $X_k$，所以需要約 $N^2$ 次運算。
+一段 24 秒的 CD 錄音約有 $N \approx 10^{6}$ 個點，$N^2 = 10^{12}$ 次運算，一部每秒 $10^{9}$ 次運算的電腦要算十幾分鐘。
+
+1965 年，庫利（James Cooley）和圖基（John Tukey）發表了一種聰明的演算法，稱為\kw{快速傅立葉轉換}{fast Fourier transform, FFT}，
+只需要約 $N\log_2 N$ 次運算。（後來人們發現，高斯在 1805 年左右的未發表手稿中已經用過類似的方法。）
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}r r r r@{}}
+\toprule
+點數 $N$ & 直接計算 $N^2$ & FFT $N\log_2 N$ & 快多少倍 \\
+\midrule
+8 & 64 & 24 & 約 3 \\
+1\,024 & $1.05\times 10^{6}$ & $1.02\times 10^{4}$ & 約 100 \\
+$2^{20} \approx 10^{6}$ & $1.1\times 10^{12}$ & $2.1\times 10^{7}$ & 約 50\,000 \\
+\bottomrule
+\end{tabular}
+\caption{DFT 的運算量。以每秒 $10^{9}$ 次運算計，$N = 2^{20}$ 時直接計算約需 18 分鐘，FFT 只需約 0.02 秒。}
+\label{tab:ch14-fft}
+\end{table}
+
+\textbf{FFT 的想法（選讀，跳過不影響後文）。}設 $N$ 是偶數。把求和分成偶數項（$j = 2m$）和奇數項（$j = 2m + 1$）：
+\[
+  X_k = \underbrace{\sum_{m=0}^{\frac{N}{2}-1} x_{2m}\,\ee^{-\frac{2\pi i\,mk}{\frac{N}{2}}}}_{E_k:\ \text{偶數點的 DFT}}
+  + \ee^{-\frac{2\pi i\,k}{N}}\underbrace{\sum_{m=0}^{\frac{N}{2}-1} x_{2m+1}\,\ee^{-\frac{2\pi i\,mk}{\frac{N}{2}}}}_{O_k:\ \text{奇數點的 DFT}} .
+\]
+一個 $N$ 點的 DFT 變成兩個 $\frac{N}{2}$ 點的 DFT，再加上 $N$ 次乘法把它們合起來。
+若 $N = 2^{p}$，可以一直對半分，分 $p = \log_2 N$ 層，每層約 $N$ 次運算，總共約 $N\log_2 N$ 次。
+這種「分而治之」的思路，和本章開頭把訊號拆成正弦波的精神是一樣的。
+
+\conceptcard{快速傅立葉轉換}{fast Fourier transform, FFT}
+{計算離散傅立葉轉換的高效演算法，把運算量由約 $N^2$ 降到約 $N\log_2 N$。它算出的結果和直接計算完全相同，只是快得多。}
+{$N = 1024$ 時快約 100 倍；$N \approx 10^{6}$ 時快約 5 萬倍（表 \ref{tab:ch14-fft}）。}
+{手機的音樂播放與通話（4G、5G、Wi-Fi 的 OFDM 每秒做數以萬計次 FFT）、MRI 影像重建、數碼相機的影像處理、天文學的電波望遠鏡、
+ 物理模擬（第 18 章的數值方法）。它常被列為二十世紀最重要的演算法之一。}
+{FFT 像\textbf{查字典}：逐頁翻找要翻很多頁（$N$ 次）；每次把字典對半翻開、判斷在前半還是後半，只要約 $\log_2 N$ 次就找到。
+ 同樣是「對半分」帶來巨大的節省。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}傅立葉分析在十九世紀已經成熟，但直到 FFT 出現，它才真正走進日常生活。
+一個數學上完全等價的「計算方法」，可以決定一項理論是否實用。
+
+\medskip
+\textbf{接近的例子：}手機上的結他調音 app：用咪高峰錄一小段聲音，做 FFT，找出最高的峰，顯示音高——整個過程在幾十毫秒內完成。
+
+\textbf{違反的例子（DFT 的陷阱）：}如果記錄的時間不是訊號週期的整數倍，DFT 會把一個純音的能量「漏」到附近的頻率上，稱為\kw{頻譜洩漏}{spectral leakage}。
+這正是 \S\ref{sec:ch14-orth} 說過的：積分區間不是完整週期時，正交性就失效了。實務上用「窗函數」減輕它。
+
+\textbf{科技應用：}地震學家用 FFT 分析地震波的頻率成分，判斷震源的性質；天文學家用它在脈衝星的無線電訊號中找出極規律的週期。
+\end{physmeaning}
+
+\begin{simplebox}
+  電腦只能處理一串數字，所以先「取樣」：取樣率要高於最高頻率的兩倍，否則高音會冒充低音。
+  然後用「離散」版本的傅立葉轉換把這串數字變成頻譜，FFT 則是做這件事的超快捷徑。
+\end{simplebox}
+
+\begin{think}[常見誤解：「取樣率越高越好，所以 $192\ \mathrm{kHz}$ 的錄音一定比 CD 好聽得多。」]
+  由取樣定理，只要取樣率高於 $2 f_{\max}$，就能完全還原 $f_{\max}$ 以下的訊號。人耳聽不到 $20\ \mathrm{kHz}$ 以上的聲音，
+  $44.1\ \mathrm{kHz}$ 已經足夠還原所有可聽的內容。更高的取樣率對錄音室的後期處理有些好處，但對一般聆聽，雙盲測試中大多聽不出分別。
+\end{think}
+
+\begin{example}[手機調音器的解析度]
+  一個調音 app 以 $f_s = 44\,100\ \mathrm{Hz}$ 取樣，每次做 $N = 4096$ 點的 FFT。
+  (a) 每次分析了多長的聲音？(b) 頻率解析度 $\Delta f$ 是多少？(c) 能否直接分辨 $440\ \mathrm{Hz}$ 和 $441\ \mathrm{Hz}$？
+\end{example}
+\begin{solution}
+  (a) $N\,\Delta t = \frac{N}{f_s} = \frac{4096}{44\,100}\ \mathrm{s} \approx 0.093\ \mathrm{s}$，約 93 毫秒。
+
+  (b) $\Delta f = \frac{f_s}{N} = \frac{44\,100}{4096}\ \mathrm{Hz} \approx 10.8\ \mathrm{Hz}$。
+
+  (c) 不能直接分辨：$1\ \mathrm{Hz}$ 的差遠小於 $10.8\ \mathrm{Hz}$ 的格距。要直接分辨，需要約 $1\ \mathrm{s}$ 的錄音（和上一節的例題一致）。
+  實際的調音 app 會在最高的峰附近做內插（例如用相鄰三個點擬合一條拋物線），或比較相位的變化，
+  在只有一個音的情況下把音高估算得比 $\Delta f$ 準確得多。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{應用：濾波、MP3、MRI 與光譜分析}
+\label{sec:ch14-apps}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  我們已經有了完整的工具：傅立葉級數、傅立葉轉換、取樣定理和 FFT。
+  這最後一節看看它們在科技中怎樣使用。問題是：\textbf{「在頻率的世界裡處理訊號」，實際上能做到什麼在時間的世界裡很難做到的事？}
+\end{bridge}
+
+\subsection{濾波：在頻率世界裡「剪掉」不要的東西}
+
+錄音中混入了電源的 $50\ \mathrm{Hz}$ 嗡嗡聲；心電圖上疊著肌肉的高頻雜訊；收音機要從天線收到的所有電台中只留下一個。
+在時間的世界裡，這些雜訊和訊號糾纏在一起，很難分開。但在頻率的世界裡，它們往往\textbf{佔據不同的頻率}，
+只要把某些頻率的成分乘上 0（或一個小數），再做逆轉換，就能把它們去掉。這就是\kw{濾波}{filtering}。
+
+\begin{definition}[線性濾波器]
+  一個線性濾波器把輸入的每個頻率成分乘上一個由頻率決定的因子：
+  \begin{equation}
+    Y(\omega) = H(\omega)\,X(\omega)
+    \label{eq:ch14-filter}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  X(\omega) & 輸入訊號 $x(t)$ 的傅立葉轉換。 \\
+  Y(\omega) & 輸出訊號 $y(t)$ 的傅立葉轉換。 \\
+  H(\omega) & 濾波器的\kw{頻率響應}{frequency response}：它對頻率 $\omega$ 的「放大倍數」（一般是複數，絕對值是振幅的倍數，輻角是相位的延遲）。由濾波器的構造（電路、軟件）決定。
+\end{symlist}
+
+這正是 \S\ref{sec:ch14-sound} 圖 \ref{fig:ch14-divide} 的「分而治之」：線性系統對每個頻率各自作出反應。
+在時間的世界裡，同一個運算是一個叫做\textbf{摺積}的積分，複雜得多；在頻率的世界裡，它只是\textbf{乘法}。
+
+\conceptcard{濾波}{filtering}
+{按頻率有選擇地保留或削弱訊號的成分：在頻率世界裡，把每個頻率的成分乘上濾波器的頻率響應 $H(\omega)$。}
+{去除錄音中 $50\ \mathrm{Hz}$ 的電源嗡嗡聲；充電器的電容把 $100\ \mathrm{Hz}$ 漣波削弱到約 1\%（下面的例題）；收音機調諧電路只讓一個電台的頻率通過。}
+{音響等化器、降噪耳機、醫療儀器（心電圖、腦電圖）的訊號清理、手機通訊的頻道分隔、影像的銳化與柔化。}
+{濾波像\textbf{篩米}：篩孔大小決定哪些顆粒能通過。低通濾波器是讓「慢」的（低頻）通過、把「快」的（高頻）擋下的篩子。}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=7.3cm, height=5.2cm,
+    xmin=0, xmax=0.4, ymin=-1.9, ymax=2.3,
+    xlabel={時間 $t$（s）}, ylabel={訊號},
+    xtick={0,0.1,0.2,0.3,0.4},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    title style={font=\small}, title={(a) 時間世界},
+    clip=false]
+  \addplot[qmgray, thin, domain=0:0.4, samples=500] {sin(deg(2*pi*5*x))+0.4*sin(deg(2*pi*50*x))};
+  \addplot[qmblue, very thick, domain=0:0.4, samples=150] {sin(deg(2*pi*5*x))};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.01,1.95) {① 灰：原訊號（有嗡嗡聲）};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt, text=qmblue] at (axis cs:0.01,-1.65) {④ 藍：濾波後};
+\end{axis}
+\begin{axis}[
+    xshift=7.9cm,
+    width=7.3cm, height=5.2cm,
+    xmin=0, xmax=70, ymin=0, ymax=1.4,
+    xlabel={頻率 $f$（Hz）}, ylabel={振幅},
+    xtick={0,5,20,50,70},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    title style={font=\small}, title={(b) 頻率世界},
+    clip=false]
+  \addplot[ycomb, qmblue, line width=3pt] coordinates {(5,1)};
+  \addplot[ycomb, qmred, line width=3pt] coordinates {(50,0.4)};
+  \addplot[qmorange, very thick, dashed, const plot] coordinates {(0,1.15) (20,0) (70,0)};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:6.5,1.0) {② $5\ \mathrm{Hz}$ 的訊號};
+  \node[font=\scriptsize, anchor=south, fill=white, inner sep=1pt] at (axis cs:50,0.45) {③ $50\ \mathrm{Hz}$ 雜訊};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt, text=qmorange] at (axis cs:21,1.15) {⑤ 濾波器 $H$};
+\end{axis}
+\end{tikzpicture}
+\caption{低通濾波。(a) ① 灰線是一個 $5\ \mathrm{Hz}$ 訊號加上 $50\ \mathrm{Hz}$ 的電源雜訊，看起來「毛毛的」；
+(b) 在頻率世界裡，② 訊號和 ③ 雜訊是兩根分得很開的柱。⑤ 橙色虛線是一個理想的低通濾波器：$20\ \mathrm{Hz}$ 以下乘 1，以上乘 0。
+④ 相乘後做逆轉換，就得到 (a) 中乾淨的藍線。}
+\label{fig:ch14-filter}
+\end{figure}
+
+\begin{example}[手機充電器的濾波電容]
+  回到 \S\ref{sec:ch14-series} 全波整流例題的電壓：直流 $0.637\,V_0$，加上 $100\ \mathrm{Hz}$、振幅 $0.424\,V_0$ 的漣波。
+  最簡單的濾波器是一個電阻 $R$ 和電容 $C$ 組成的「RC 低通濾波器」，它的振幅響應是
+  $|H(f)| = \frac{1}{\sqrt{1 + \left(\frac{f}{f_c}\right)^2}}$，其中 $f_c = \frac{1}{2\pi RC}$（冊D 會推導）。
+  若 $R = 1\ \mathrm{k}\Omega$、$C = 100\ \mu\mathrm{F}$，濾波後的直流和漣波各是多少？
+\end{example}
+\begin{solution}
+  截止頻率 $f_c = \frac{1}{2\pi\times 10^{3}\times 10^{-4}}\ \mathrm{Hz} \approx 1.59\ \mathrm{Hz}$。
+
+  直流（$f = 0$）：$|H(0)| = 1$，直流完全保留，仍是 $0.637\,V_0$。
+
+  $100\ \mathrm{Hz}$ 漣波：$|H| = \frac{1}{\sqrt{1 + (\frac{100}{1.59})^2}} \approx \frac{1}{62.8} \approx 0.016$，
+  漣波振幅變成 $0.424\,V_0\times 0.016 \approx 0.0067\,V_0$，只有直流的約 1\%。
+  更高的諧波（$200\ \mathrm{Hz}$、$300\ \mathrm{Hz}$……）衰減得更多。
+  沒有傅立葉分析，我們很難說清楚「一個電容怎樣把起伏的電壓變平」；有了它，答案就是「逐個頻率乘上 $H$」。
+  （真實的充電器用更有效率的開關式電路，但分析方法相同。）
+\end{solution}
+
+\subsection{MP3 與 JPEG：只保留重要的頻率}
+
+一首 CD 音質的歌每秒要 $1411\ \mathrm{kbps}$；同一首歌的 MP3 通常只用 $128\ \mathrm{kbps}$，約小 11 倍，大多數人卻聽不出分別。
+怎樣做到的？
+
+\begin{enumerate}
+  \item \textbf{切段轉換。}把聲音切成約 20 多毫秒的短段，每段用一種傅立葉轉換的變體（修正離散餘弦轉換，MDCT）變成頻譜。
+  \item \textbf{心理聲學模型。}人耳有一個特性叫\kw{遮蔽效應}{masking}：一個響亮的聲音附近的較弱頻率，耳朵根本聽不到（圖 \ref{fig:ch14-masking}）。
+        另外，太高或太低的頻率本身就不太敏感。
+  \item \textbf{捨棄與粗略記錄。}被遮蔽的頻率成分直接丟掉；聽得到但不太重要的成分用較少位元（較粗略的數值）記錄。
+  \item \textbf{播放時逆轉換。}用保留下來的頻譜做逆轉換，還原出聲音。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12.5cm, height=6cm,
+    xmin=0, xmax=10, ymin=0, ymax=1.25,
+    xlabel={頻率（示意）}, ylabel={響度（示意）},
+    xtick=\empty, ytick=\empty,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot[qmgray, thick, domain=0:10, samples=150] {0.12+0.02*(x-4)^2/4};
+  \addplot[qmorange, very thick, dashed, domain=2.5:7.5, samples=150] {max(0.12+0.02*(x-4)^2/4, 0.75*exp(-(x-4.5)^2/0.9))};
+  \addplot[ycomb, qmblue, line width=3pt] coordinates {(4.5,0.95)};
+  \addplot[ycomb, qmred!70, line width=3pt] coordinates {(5.2,0.35)};
+  \addplot[ycomb, qmgreen, line width=3pt] coordinates {(8.2,0.32)};
+  \node[font=\scriptsize, anchor=south, fill=white, inner sep=1pt] at (axis cs:4.5,0.97) {① 響亮的音};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:5.4,0.64) {② 被遮蔽：聽不到，可以刪掉};
+  \node[font=\scriptsize, anchor=south, fill=white, inner sep=1pt] at (axis cs:8.2,0.36) {③ 高於門檻：要保留};
+  \node[font=\scriptsize, anchor=north west, fill=white, inner sep=1pt, text=qmgray] at (axis cs:0.2,0.1) {④ 灰線：安靜時的聽覺門檻};
+  \node[font=\scriptsize, anchor=east, fill=white, inner sep=1pt, text=qmorange] at (axis cs:3.2,0.62) {⑤ 遮蔽後的門檻};
+\end{axis}
+\end{tikzpicture}
+\caption{遮蔽效應（示意圖）。④ 灰線是安靜環境下剛好聽得見的響度；① 出現一個響亮的音後，⑤ 它附近的門檻被抬高（橙色虛線）；
+② 紅色的弱音雖然比安靜時的門檻高，卻低於被抬高的門檻，所以聽不到，MP3 可以直接把它刪掉；③ 離得較遠的綠色弱音仍然聽得見，必須保留。
+只有在\textbf{頻率的世界}裡，才能這樣逐個成分決定取捨。}
+\label{fig:ch14-masking}
+\end{figure}
+
+JPEG 圖片壓縮的原理相同，只是在\textbf{空間}中做：把圖片切成 $8\times 8$ 的小方塊，每塊做二維的離散餘弦轉換（傅立葉轉換只用餘弦的版本），
+然後把人眼不敏感的高頻細節（空間中快速變化的紋理）記錄得很粗略。壓縮得太厲害時，邊緣附近會出現 \S\ref{sec:ch14-conv} 說過的漣漪。
+
+\subsection{MRI：用頻率標記位置}
+
+醫院的\kw{磁力共振成像}{magnetic resonance imaging, MRI}能拍出身體內部的清晰切面，完全不用 X 光。它的核心是一條傅立葉分析的妙計。
+
+\begin{enumerate}
+  \item \textbf{質子會「唱歌」。}身體裡的水含大量氫原子核（質子）。在強磁場 $B$ 中被無線電波「敲一下」後，
+        每個質子會以一個特定頻率發出微弱的無線電訊號，頻率和磁場成正比：$f = \gamma B$，其中 $\gamma \approx 42.58\ \si{\mega\hertz\per\tesla}$（冊E）。
+        在 $1.5\ \mathrm{T}$ 的機器中，$f \approx 63.9\ \mathrm{MHz}$。
+  \item \textbf{用梯度把位置變成頻率。}再加一個沿 $x$ 方向逐漸增強的磁場（\textbf{梯度磁場}）。於是不同位置的質子，唱出\textbf{不同的頻率}：
+        位置越右，頻率越高。
+  \item \textbf{傅立葉轉換把位置找回來。}線圈收到的是所有質子的「大合唱」——一個複雜的時間訊號。
+        對它做傅立葉轉換，得到頻譜：每個頻率上的強度，就是\textbf{那個位置}的含水量。
+\end{enumerate}
+
+\conceptcard{磁力共振成像}{magnetic resonance imaging, MRI}
+{利用質子在磁場中發出的無線電訊號成像：用梯度磁場令不同位置的質子發出不同頻率，再用傅立葉轉換把頻率還原成位置。}
+{香港醫院常用 $1.5\ \mathrm{T}$ 或 $3\ \mathrm{T}$ 的機器，質子頻率約 $64\ \mathrm{MHz}$ 或 $128\ \mathrm{MHz}$；一次掃描要做很多次讀取，每次約數毫秒（下面的例題）。}
+{腦部、關節、脊椎、心臟等軟組織的診斷；功能性 MRI 研究大腦活動；沒有電離輻射，適合需要重複檢查的病人。}
+{MRI 像一個\textbf{合唱團}：每個位置的歌手被安排唱不同的音高；只聽整體合唱錄音，再做頻譜分析，就知道每個位置有多少歌手。}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 梯度磁場
+  \foreach \i in {0,...,9} {
+    \pgfmathsetmacro{\h}{0.4+0.12*\i}
+    \draw[->, qmteal!70, thick] ({0.6*\i},0) -- ({0.6*\i},\h);
+  }
+  \node[font=\scriptsize, anchor=south, text=qmteal] at (2.7,1.6) {① 磁場向右增強};
+  \draw[->, thick] (-0.3,-0.3) -- (6.3,-0.3) node[right, font=\small] {位置 $x$};
+  % 兩塊組織
+  \fill[qmblue!40] (1.1,-1.4) rectangle (1.9,-0.7);
+  \fill[qmblue!40] (3.9,-1.6) rectangle (4.7,-0.5);
+  \fill[qmblue!40] (3.9,-0.5) rectangle (4.3,-0.2);
+  \node[font=\scriptsize, anchor=north] at (1.5,-1.5) {② 組織 A（少水）};
+  \node[font=\scriptsize, anchor=north] at (4.3,-1.7) {③ 組織 B（多水）};
+  % 頻譜
+  \begin{scope}[xshift=8.6cm, yshift=-1.7cm]
+    \draw[->, thick] (0,0) -- (5.2,0) node[right, font=\small] {頻率 $f$};
+    \draw[->, thick] (0,0) -- (0,2.6) node[above, font=\small] {訊號強度};
+    \fill[qmorange!60] (1.0,0) rectangle (1.6,1.0);
+    \fill[qmorange!60] (3.2,0) rectangle (3.9,2.0);
+    \node[font=\scriptsize, anchor=north] at (1.3,-0.05) {$f_A$};
+    \node[font=\scriptsize, anchor=north] at (3.55,-0.05) {$f_B$};
+    \node[font=\scriptsize, anchor=south, align=center] at (2.4,2.25) {④ 傅立葉轉換後的頻譜};
+  \end{scope}
+  \draw[->, qmred, thick, dashed] (5.6,-1.0) -- node[above, font=\scriptsize, text=qmred] {⑤ 頻率 \ensuremath{\leftrightarrow} 位置} (8.3,-1.0);
+\end{tikzpicture}
+\caption{MRI 的基本原理（一維示意）。① 梯度磁場令磁場強度隨位置增加；② 左邊的組織 A 處磁場較弱，質子的頻率 $f_A$ 較低；
+③ 右邊的組織 B 處磁場較強，頻率 $f_B$ 較高，而且含水較多、訊號較強。④ 對收到的總訊號做傅立葉轉換，頻譜上兩個峰的\textbf{位置}告訴我們組織在哪裡，
+\textbf{高度}告訴我們含水多少。⑤ 頻率軸就是位置軸。真實的 MRI 在兩個或三個方向重複這個技巧，並用二維或三維的 FFT 重建影像。}
+\label{fig:ch14-mri}
+\end{figure}
+
+\begin{example}[MRI 的空間解析度]
+  梯度磁場的強度是 $10\ \si{\milli\tesla\per\metre}$（每公尺磁場增加 $0.01\ \mathrm{T}$）。相距 $1\ \mathrm{mm}$ 的兩點，質子頻率相差多少？
+  要分辨它們，至少要記錄多久的訊號？
+\end{example}
+\begin{solution}
+  磁場差 $\Delta B = 0.01\ \si{\tesla\per\metre}\times 0.001\ \mathrm{m} = 10^{-5}\ \mathrm{T}$。
+  頻率差 $\Delta f = \gamma\,\Delta B = 42.58\times 10^{6}\ \si{\hertz\per\tesla}\times 10^{-5}\ \mathrm{T} \approx 426\ \mathrm{Hz}$。
+
+  由 \S\ref{sec:ch14-dft} 的頻率解析度 「$\Delta f$ ＝ 1 ÷ 記錄時間」，要分辨 $426\ \mathrm{Hz}$ 的差，至少要記錄
+  $\frac{1}{426}\ \mathrm{s} \approx 2.3\ \mathrm{ms}$。這正是 MRI 每次「讀取」訊號的典型時間量級。
+  想要更高的解析度，就要更強的梯度或更長的讀取時間——又一次是不確定關係在起作用。
+\end{solution}
+
+\subsection{光譜分析：由光的頻率認出物質}
+
+每一種原子和分子只會吸收或發出某些特定頻率的光（冊E 會用量子力學解釋為什麼）。所以光的頻譜就像物質的「指紋」：
+\begin{itemize}
+  \item \textbf{天文學}：十九世紀，天文學家在太陽光譜中發現了一些暗線，後來由此認出了太陽的化學成分；
+        氦元素最早就是在太陽光譜中發現的，後來才在地球上找到。遙遠星系的譜線向低頻移動（紅移），告訴我們宇宙在膨脹。
+  \item \textbf{化學與醫藥}：傅立葉轉換紅外光譜儀（FTIR）量度分子振動的頻率，用來鑑定藥物、檢驗食品、分析污染物。
+  \item \textbf{環境監測}：量度空氣吸收特定頻率光的程度，可以測出二氧化碳、臭氧等氣體的濃度。
+\end{itemize}
+這裡「傅立葉」出現了兩次：光本身被分解成頻率（稜鏡或光柵在做「類比」的傅立葉分析），
+FTIR 則直接量度時間（光程差）上的干涉訊號，再用 FFT 算出頻譜。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}本節的所有應用都基於同一個觀察：\textbf{很多問題在頻率的世界裡比在時間的世界裡簡單。}
+雜訊和訊號在時間上混在一起，在頻率上卻分得開；人耳和人眼對不同頻率的敏感度不同；
+MRI 把「位置」編碼成「頻率」；物質用「頻率」表明身份。傅立葉分析就是在兩個世界之間來回的橋樑。
+
+\medskip
+\textbf{接近的例子：}降噪耳機先分析環境噪音（主要是低頻的引擎聲），再產生相反的聲波抵消它。
+
+\textbf{不適用的例子：}非線性系統（例如嚴重失真的擴音器）會把一個頻率變成很多頻率，
+「每個頻率各自乘上 $H$」的簡單圖像不再成立，需要更複雜的方法。
+
+\textbf{科技應用：}除了本節提到的，還有 5G 通訊、雷達、聲納、地震勘探、X 光晶體學（DNA 雙螺旋結構就是由 X 光繞射圖樣——一種空間的傅立葉轉換——推斷出來的）。
+\end{physmeaning}
+
+\begin{simplebox}
+  把訊號變到頻率的世界，就像把一堆混在一起的彩色珠子按顏色分類。分好類之後，
+  要丟掉某種顏色（濾波）、只留下最重要的顏色（壓縮）、數一數每種顏色有多少（光譜、MRI），都變得很容易。
+\end{simplebox}
+
+\begin{think}[常見誤解：「MP3 壓縮只是把聲音『變小聲』或降低音質。」]
+  MP3 並不是均勻地降低所有頻率的精度，而是根據人耳的特性，\textbf{有選擇地}丟掉聽不到的成分。
+  這就是為什麼一個 $128\ \mathrm{kbps}$ 的 MP3 可以比一個同樣大小、但只是簡單降低取樣率的檔案好聽得多。
+\end{think}
+
+\begin{think}[常見誤解：「MRI 用的是 X 光或放射性物質。」]
+  MRI 只用強磁場和無線電波，沒有電離輻射。它能「看見」身體，是因為質子在磁場中發出的無線電訊號頻率帶有位置資訊，
+  再由傅立葉轉換解讀出來。（有金屬植入物的人要小心，是因為強磁場，而不是輻射。）
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section*{本章小結}
+\addcontentsline{toc}{section}{本章小結}\markright{本章小結}
+% ------------------------------------------------------------
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{5.8cm}@{}}
+\toprule
+節 & 核心概念 & 關鍵式子／規則 \\
+\midrule
+\S17.1 聲音與疊加 & 週期函數＝基頻整數倍的正弦波之和；音高由基頻、音色由諧波比例決定；疊加原理 & $f(t + T) = f(t)$；$\omega_0 = \frac{2\pi}{T}$ \\
+\S17.2 內積與正交 & 函數是無限維向量；三角函數互相正交 & $\langle f, g\rangle = \int_{-\pi}^{\pi} f g\,\dd x$；$\int\sin mx\sin nx\,\dd x = \pi\,\delta_{mn}$ \\
+\S17.3 傅立葉級數 & 係數＝內積 ÷ 長度平方；奇函數只有 $\sin$，偶函數只有 $\cos$ & $a_0 = \frac{1}{2\pi}\int f$，$a_n = \frac{1}{\pi}\int f\cos nx$，$b_n = \frac{1}{\pi}\int f\sin nx$ \\
+\S17.4 收斂與吉布斯 & 跳躍處收斂到中點；過衝約為跳躍量的 9\%，不隨項數消失；均方誤差趨向零 & 過衝 $\approx 0.0895\times$ 跳躍量 \\
+\S17.5 複數形式與頻譜 & $\cos$、$\sin$ 合成 $\ee^{inx}$；頻譜；帕塞瓦爾：能量守恆 & $c_n = \frac{1}{2\pi}\int f\,\ee^{-inx}\,\dd x$；$\overline{|f|^2} = \sum|c_n|^2$ \\
+\S17.6 傅立葉轉換 & 週期 $\to\infty$，級數變積分；高斯 \ensuremath{\rightarrow} 高斯；衰減越慢譜線越窄 & $F(\omega) = \int f\,\ee^{-i\omega t}\,\dd t$；$f = \frac{1}{2\pi}\int F\,\ee^{i\omega t}\,\dd\omega$ \\
+\S17.7 不確定關係 & 函數與其轉換的寬度互成反比；量子力學的不確定性原理 & $\Delta t\,\Delta\omega \ge \frac{1}{2}$；$\Delta x\,\Delta p \ge \frac{\hbar}{2}$ \\
+\S17.8 DFT 與 FFT & 取樣率要高於最高頻率兩倍，否則混疊；FFT 把 $N^2$ 降到 $N\log_2 N$ & $f_s > 2 f_{\max}$；$\Delta f = \frac{f_s}{N}$ \\
+\S17.9 應用 & 濾波＝在頻率世界裡相乘；MP3 刪去聽不到的頻率；MRI 用頻率標記位置 & $Y(\omega) = H(\omega)X(\omega)$；$f = \gamma B$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+（表中 $\delta_{mn}$ 表示「$m = n$ 時為 1，否則為 0」，是一個方便的縮寫，稱為克羅內克符號。）
+
+\section*{重要公式與常數}
+\addcontentsline{toc}{section}{重要公式與常數}\markright{重要公式與常數}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l l@{}}
+\toprule
+名稱 & 公式或數值 \\
+\midrule
+方波（$\pm 1$）& $\frac{4}{\pi}\left(\sin x + \frac{\sin 3x}{3} + \frac{\sin 5x}{5} + \cdots\right)$ \\
+鋸齒波（$x$，$|x| < \pi$）& $2\left(\sin x - \frac{\sin 2x}{2} + \frac{\sin 3x}{3} - \cdots\right)$ \\
+三角波（$|x|$）& $\frac{\pi}{2} - \frac{4}{\pi}\left(\cos x + \frac{\cos 3x}{9} + \frac{\cos 5x}{25} + \cdots\right)$ \\
+矩形脈衝（寬 $\tau$）的轉換 & $F(\omega) = \frac{2\sin\frac{\omega\tau}{2}}{\omega}$，第一個零點 $\omega = \frac{2\pi}{\tau}$ \\
+高斯的轉換 & $\ee^{-\frac{t^2}{2\sigma^2}} \to \sigma\sqrt{2\pi}\,\ee^{-\frac{\sigma^2\omega^2}{2}}$ \\
+吉布斯過衝 & 約 $8.95\%$ 的跳躍量（方波最大值 $1.179$） \\
+巴塞爾級數 & $\sum_{n=1}^{\infty}\frac{1}{n^2} = \frac{\pi^2}{6} \approx 1.645$ \\
+萊布尼茲級數 & $1 - \frac{1}{3} + \frac{1}{5} - \cdots = \frac{\pi}{4}$ \\
+約化普朗克常數 $\hbar$ & $1.055\times 10^{-34}\ \mathrm{J\cdot s}$ \\
+CD 取樣率 & $44.1\ \mathrm{kHz}$（奈奎斯特頻率 $22.05\ \mathrm{kHz}$） \\
+質子的旋磁比 $\gamma$（MRI）& $42.58\ \si{\mega\hertz\per\tesla}$ \\
+香港／台灣電網 & $220\ \mathrm{V}$、$50\ \mathrm{Hz}$ ／ $110\ \mathrm{V}$、$60\ \mathrm{Hz}$（方均根值） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{中英關鍵字}
+\addcontentsline{toc}{section}{中英關鍵字}\markright{中英關鍵字}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l @{\quad} l l@{}}
+\toprule
+中文 & English & 中文 & English \\
+\midrule
+音色 & timbre & 吉布斯現象 & Gibbs phenomenon \\
+週期函數 & periodic function & 均方收斂 & mean-square convergence \\
+基頻 & fundamental frequency & 振幅頻譜 & amplitude spectrum \\
+諧波、泛音 & harmonic, overtone & 帕塞瓦爾定理 & Parseval's theorem \\
+頻譜 & spectrum & 方均根 & root mean square (RMS) \\
+疊加原理 & superposition principle & 傅立葉轉換 & Fourier transform \\
+內積 & inner product & 辛克函數 & sinc function \\
+正交 & orthogonal & 勞侖茲線型 & Lorentzian \\
+範數 & norm & 波包 & wave packet \\
+奇函數、偶函數 & odd, even function & 波數 & wave number \\
+傅立葉級數 & Fourier series & 不確定性原理 & uncertainty principle \\
+傅立葉係數 & Fourier coefficients & 取樣、取樣率 & sampling, sampling rate \\
+直流成分 & DC component & 混疊 & aliasing \\
+方波、鋸齒波 & square, sawtooth wave & 奈奎斯特頻率 & Nyquist frequency \\
+正弦級數 & sine series & 離散傅立葉轉換 & DFT \\
+部分和 & partial sum & 快速傅立葉轉換 & FFT \\
+頻率響應 & frequency response & 頻譜洩漏 & spectral leakage \\
+遮蔽效應 & masking & 磁力共振成像 & MRI \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題}
+\addcontentsline{toc}{section}{習題}\markright{習題}
+% ------------------------------------------------------------
+
+\textbf{基礎題}
+\begin{enumerate}[label=\textbf{17.\arabic*}]
+  \item 求下列函數的（最小）週期：(a) $\sin 3t + \cos 4t$；(b) $\cos^2 t$；(c) $\sin(\pi t) + \sin(2\pi t)$。
+  \item 直接計算：(a) $\int_{-\pi}^{\pi}\sin 3x\,\sin 5x\,\dd x$；(b) $\int_{-\pi}^{\pi}\sin^2 4x\,\dd x$；(c) $\int_{-\pi}^{\pi}\cos 2x\,\sin 7x\,\dd x$。
+  \item 判斷下列週期 $2\pi$ 的函數的傅立葉級數中，哪些係數一定是零（$a_n$ 或 $b_n$）：
+        (a) $|\sin x|$；(b) $x\cos x$（$|x| < \pi$）；(c) $x^3$（$|x| < \pi$）。
+  \item 不用積分，寫出 $\sin^2 x$ 和 $\cos^3 x$ 的傅立葉級數。（提示：$\cos 3x = 4\cos^3 x - 3\cos x$。）
+  \item 求週期 $2\pi$ 的「矩形脈衝」$f(x) = 1$（$|x| < \frac{\pi}{2}$）、$f(x) = 0$（$\frac{\pi}{2} < |x| < \pi$）的傅立葉級數。
+  \item 寫出 $\cos 3x$ 和 $\sin 3x$ 的複數傅立葉係數 $c_n$。
+\end{enumerate}
+
+\textbf{進階題}
+\begin{enumerate}[label=\textbf{17.\arabic*}, resume]
+  \item 求 $f(x) = x^2$（$|x| < \pi$，週期 $2\pi$）的傅立葉級數。代入 $x = \pi$，證明 $\sum_{n=1}^{\infty}\frac{1}{n^2} = \frac{\pi^2}{6}$。
+  \item 對方波（$\pm 1$）用帕塞瓦爾定理，求 $1 + \frac{1}{9} + \frac{1}{25} + \frac{1}{49} + \cdots$。
+  \item 求 $f(t) = \ee^{-a|t|}$（$a > 0$）的傅立葉轉換。它的頻譜是什麼形狀？$a$ 增大時，$f$ 和 $F$ 的寬度怎樣改變？
+  \item 若 $f(t)$ 的傅立葉轉換是 $F(\omega)$，證明 $f\!\left(\frac{t}{2}\right)$ 的轉換是 $2F(2\omega)$。用錄音「半速播放」解釋這個結果。
+  \item 鋸齒波 $f(x) = x$（$|x| < \pi$）在跳躍點附近的過衝約為多少？部分和的最大值趨向多少？
+\end{enumerate}
+
+\textbf{物理應用題}
+\begin{enumerate}[label=\textbf{17.\arabic*}, resume]
+  \item 傳統電話線路的取樣率是 $8\ \mathrm{kHz}$。一段 A4（$440\ \mathrm{Hz}$）的鋼琴聲經電話傳送，最多能保留到第幾諧波？為什麼電話裡的音樂聽起來「悶」？
+  \item 一個電子被限制在大小約 $1\ \mathrm{nm}$ 的「量子點」中。它的速度不確定度至少是多少？
+  \item 一個 $800\ \mathrm{nm}$ 雷射發出 $100\ \mathrm{fs}$ 的高斯脈衝。用 $\Delta\nu\,\Delta t \approx 0.441$ 求頻寬和波長範圍，並和正文 $10\ \mathrm{fs}$ 的例題比較。
+  \item 一部 $3\ \mathrm{T}$ 的 MRI：(a) 質子的頻率是多少？(b) 若梯度為 $40\ \si{\milli\tesla\per\metre}$，相距 $0.5\ \mathrm{mm}$ 的兩點頻率差多少？
+  \item 一段有 $N = 2^{16} = 65\,536$ 個取樣點的訊號。直接計算 DFT 和用 FFT 各需要約多少次運算？FFT 快多少倍？
+\end{enumerate}
+
+\textbf{思考題}
+\begin{enumerate}[label=\textbf{17.\arabic*}, resume]
+  \item 一條電纜只能傳送 $100\ \mathrm{MHz}$ 以下的頻率。能不能用它傳送一個上升時間只有 $0.1\ \mathrm{ns}$ 的「完美」方波？用本章的觀念解釋。
+  \item 為什麼混疊一旦發生，就\textbf{不能}在取樣之後用軟件去除？錄音設備應該怎樣避免它？
+  \item 把一段小提琴錄音通過一個只保留 $1\ \mathrm{kHz}$ 以下頻率的低通濾波器，然後播放 A4。音高會改變嗎？音色會怎樣改變？
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題詳解}
+\addcontentsline{toc}{section}{習題詳解}\markright{習題詳解}
+% ------------------------------------------------------------
+
+\begin{solbox}{17.1}{求週期}
+\textbf{題目：}求下列函數的（最小）週期：(a) $\sin 3t + \cos 4t$；(b) $\cos^2 t$；(c) $\sin(\pi t) + \sin(2\pi t)$。
+\sollabel{思路}$\sin(kt)$、$\cos(kt)$ 的週期是 $\frac{2\pi}{k}$。幾個波相加後的週期，是能同時被各個週期整除的\textbf{最小}時間（最小公倍數）：
+每個成分都剛好轉完整數圈，整體才會重複。平方之類的運算要先用恆等式化成單一的三角函數。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item (a) $\sin 3t$ 的週期 $\frac{2\pi}{3}$，$\cos 4t$ 的週期 $\frac{2\pi}{4} = \frac{\pi}{2}$。要 $T = k\cdot\frac{2\pi}{3} = m\cdot\frac{\pi}{2}$（$k$、$m$ 為正整數），即 $4k = 3m$；
+        最小的解是 $k = 3$、$m = 4$，$T = 2\pi$（$\sin 3t$ 轉 3 圈、$\cos 4t$ 轉 4 圈）。
+  \item (b) 用倍角公式：$\cos^2 t = \frac{1 + \cos 2t}{2}$。常數項不影響週期，$\cos 2t$ 的週期是 $\frac{2\pi}{2} = \pi$。
+  \item (c) $\sin(\pi t)$ 的週期 $\frac{2\pi}{\pi} = 2$，$\sin(2\pi t)$ 的週期 1；最小公倍數是 2。
+\end{enumerate}
+\sollabel{答案}(a) $2\pi$；(b) $\pi$；(c) $2$。
+\sollabel{檢查與意義}python 在 $0 \le t \le 10$ 上檢查：$f(t + T) - f(t)$ 的最大值都在 $10^{-14}$ 量級（即相等），而 $f\!\left(t + \frac{T}{2}\right) - f(t)$ 可達 1 至 2，確認沒有更小的週期 \ensuremath{\checkmark}。
+(b) 很直觀：平方把負半週翻成正的，所以圖形重複得快一倍。
+(a) 中 3 和 4 都是「基頻 $\omega_0 = 1$」的整數倍（諧波），所以合成波以基頻的週期 $2\pi$ 重複——這正是樂音由諧波組成、仍然有確定音高的原因。
+\sollabel{常見錯誤}(1) (b) 答 $2\pi$，以為平方不改變週期；(2) (a) 取較長的一個週期 $\frac{2\pi}{3}$，或把兩個週期相乘。
+\end{solbox}
+
+\begin{solbox}{17.2}{正交關係}
+\textbf{題目：}直接計算：(a) $\int_{-\pi}^{\pi}\sin 3x\,\sin 5x\,\dd x$；(b) $\int_{-\pi}^{\pi}\sin^2 4x\,\dd x$；(c) $\int_{-\pi}^{\pi}\cos 2x\,\sin 7x\,\dd x$。
+\sollabel{思路}這些就是正交關係（式 \eqref{eq:ch14-orth-ss}–\eqref{eq:ch14-orth-sc}）的例子。「直接計算」的方法是用積化和差，把乘積變成單一三角函數之和；
+任何 $\cos kx$、$\sin kx$（$k$ 為非零整數）在一個完整週期上的積分都是 0。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item (a) $\sin A\sin B = \frac{1}{2}[\cos(A - B) - \cos(A + B)]$，所以 $\sin 3x\sin 5x = \frac{1}{2}(\cos 2x - \cos 8x)$。兩項在 $[-\pi, \pi]$ 上積分都是 0，結果為 0。
+  \item (b) $\sin^2 4x = \frac{1}{2}(1 - \cos 8x)$。積分：$\frac{1}{2}\cdot 2\pi - 0 = \pi$。
+  \item (c) $\cos A\sin B = \frac{1}{2}[\sin(B + A) + \sin(B - A)]$，所以 $\cos 2x\sin 7x = \frac{1}{2}(\sin 9x + \sin 5x)$，積分為 0。
+        另一個看法：$\cos 2x$ 是偶函數、$\sin 7x$ 是奇函數，乘積是奇函數，在對稱區間上積分必為 0。
+\end{enumerate}
+\sollabel{答案}(a) 0；(b) $\pi$；(c) 0。
+\sollabel{檢查與意義}python 數值積分：(a) $-1.5\times 10^{-16}$（即 0）、(b) $3.14159$、(c) $0$ \ensuremath{\checkmark}。
+(b) 的 $\pi$ 等於區間長度 $2\pi$ 的一半，因為 $\sin^2$ 的平均值是 $\frac{1}{2}$。這些結果說明不同頻率的正弦波像三維空間中互相垂直的 $\hat{x}$、$\hat{y}$、$\hat{z}$：
+「內積」為零，所以可以用內積把每個分量單獨抽出來（第 14 章）。
+\sollabel{常見錯誤}(1) 以為 (b) 也是 0——正交只對\textbf{不同}的 $m$、$n$ 成立，同一個函數和自己的內積是它的「長度平方」；(2) 積化和差公式的正負號記錯。
+\end{solbox}
+
+\begin{solbox}{17.3}{用對稱性判斷零係數}
+\textbf{題目：}判斷下列週期 $2\pi$ 的函數的傅立葉級數中，哪些係數一定是零：(a) $|\sin x|$；(b) $x\cos x$（$|x| < \pi$）；(c) $x^3$（$|x| < \pi$）。
+\sollabel{思路}係數公式（式 \eqref{eq:ch14-a0}–\eqref{eq:ch14-bn}）中，$a_n$ 積分 $f\cos nx$，$b_n$ 積分 $f\sin nx$。
+奇函數在對稱區間 $[-\pi, \pi]$ 上的積分是 0。所以：偶函數 × $\sin$ 是奇函數 \ensuremath{\rightarrow} $b_n = 0$；奇函數 × $\cos$ 是奇函數 \ensuremath{\rightarrow} $a_n = 0$（包括 $a_0$）。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item (a) $|\sin(-x)| = |-\sin x| = |\sin x|$，是偶函數，所以所有 $b_n = 0$，只剩餘弦項和常數項。
+  \item (b) $(-x)\cos(-x) = -x\cos x$，是奇函數（奇 × 偶 ＝ 奇），所以所有 $a_n = 0$（包括 $a_0$），只剩正弦項。
+  \item (c) $(-x)^3 = -x^3$，是奇函數，所以所有 $a_n = 0$。
+\end{enumerate}
+\sollabel{答案}(a) 所有 $b_n = 0$；(b) 所有 $a_n = 0$（含 $a_0$）；(c) 所有 $a_n = 0$（含 $a_0$）。
+\sollabel{檢查與意義}python 算出各係數：(a) $b_n$ 全為 0，$a_0 = \frac{2}{\pi} \approx 0.637$；(b)(c) $a_n$ 全為 0 \ensuremath{\checkmark}。
+(a) 還有額外的零：$|\sin x|$ 其實以 $\pi$ 為週期，所以奇數 $n$ 的 $a_n$ 也是 0（python：$a_1 = a_3 = 0$，$a_2 \approx -0.424$）——這是全波整流後的電壓，只含 2 倍、4 倍……電源頻率的成分。
+先看對稱性，可以省去一半計算，也能檢查算出來的答案。
+\sollabel{常見錯誤}(1) 以為 $x\cos x$ 含 $\cos$ 就是偶函數——要看整個乘積；(2) 忘了 $a_0$ 也是一個「$a$ 係數」，奇函數的平均值一定是 0。
+\end{solbox}
+
+\begin{solbox}{17.4}{不用積分的傅立葉級數}
+\textbf{題目：}不用積分，寫出 $\sin^2 x$ 和 $\cos^3 x$ 的傅立葉級數。（提示：$\cos 3x = 4\cos^3 x - 3\cos x$。）
+\sollabel{思路}傅立葉級數是\textbf{唯一}的：一個函數若已經寫成 $\cos nx$、$\sin nx$ 的有限和，那就是它的傅立葉級數，係數公式算出來也必然一樣。
+所以只需用三角恆等式把函數改寫。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 由倍角公式 $\cos 2x = 1 - 2\sin^2 x$，解出 $\sin^2 x = \frac{1}{2} - \frac{1}{2}\cos 2x$。
+  \item 由提示，$4\cos^3 x = \cos 3x + 3\cos x$，兩邊除以 4：$\cos^3 x = \frac{3}{4}\cos x + \frac{1}{4}\cos 3x$。
+\end{enumerate}
+\sollabel{答案}$\sin^2 x = \frac{1}{2} - \frac{1}{2}\cos 2x$（$a_0 = \frac{1}{2}$，$a_2 = -\frac{1}{2}$，其餘為 0）；
+$\cos^3 x = \frac{3}{4}\cos x + \frac{1}{4}\cos 3x$（$a_1 = \frac{3}{4}$，$a_3 = \frac{1}{4}$，其餘為 0）。
+\sollabel{檢查與意義}python 用積分公式計算，得 $a_0 = 0.5$、$a_2 = -0.5$ 和 $a_1 = 0.75$、$a_3 = 0.25$，其他係數為 0 \ensuremath{\checkmark}。代入 $x = 0$：$\frac{1}{2} - \frac{1}{2} = 0 = \sin^2 0$；$\frac{3}{4} + \frac{1}{4} = 1 = \cos^3 0$ \ensuremath{\checkmark}。
+物理意義：把純音 $\cos x$ 送進一個「非線性」的元件（例如輸出正比於輸入立方的擴音器），就會產生原來沒有的 3 倍頻率——這就是失真產生諧波的原因。
+\sollabel{常見錯誤}(1) 以為 $\sin^2 x$ 的頻率和 $\sin x$ 相同，寫成含 $\sin x$ 的級數；(2) 忘了 $\sin^2 x$ 有常數項 $\frac{1}{2}$（它的平均值不是 0）。
+\end{solbox}
+
+\begin{solbox}{17.5}{矩形脈衝}
+\textbf{題目：}求週期 $2\pi$ 的矩形脈衝 $f(x) = 1$（$|x| < \frac{\pi}{2}$）、$f(x) = 0$（$\frac{\pi}{2} < |x| < \pi$）的傅立葉級數。
+\sollabel{思路}先看對稱性：$f$ 是偶函數，所以 $b_n = 0$。再用係數公式（式 \eqref{eq:ch14-a0}、\eqref{eq:ch14-an}）；$f$ 只在 $|x| < \frac{\pi}{2}$ 不為零，積分範圍縮小。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item $a_0 = \frac{1}{2\pi}\int_{-\frac{\pi}{2}}^{\frac{\pi}{2}}1\,\dd x = \frac{1}{2\pi}\cdot\pi = \frac{1}{2}$（函數有一半時間是 1，平均值 $\frac{1}{2}$）。
+  \item $a_n = \frac{1}{\pi}\int_{-\frac{\pi}{2}}^{\frac{\pi}{2}}\cos nx\,\dd x = \frac{1}{\pi}\left[\frac{\sin nx}{n}\right]_{-\frac{\pi}{2}}^{\frac{\pi}{2}} = \frac{2}{n\pi}\sin\frac{n\pi}{2}$。
+  \item $\sin\frac{n\pi}{2}$：$n = 1, 2, 3, 4, 5, \ldots$ 時依次為 $1, 0, -1, 0, 1, \ldots$。所以偶數項為零，奇數項正負交替：
+        $a_1 = \frac{2}{\pi}$，$a_3 = -\frac{2}{3\pi}$，$a_5 = \frac{2}{5\pi}$……
+\end{enumerate}
+\sollabel{答案}$f(x) = \frac{1}{2} + \frac{2}{\pi}\left(\cos x - \frac{\cos 3x}{3} + \frac{\cos 5x}{5} - \cdots\right)$。
+\sollabel{檢查與意義}python 算出 $a_1 = 0.6366$、$a_3 = -0.2122$、$a_5 = 0.1273$，與 $\frac{2}{\pi}$、$-\frac{2}{3\pi}$、$\frac{2}{5\pi}$ 相同 \ensuremath{\checkmark}。
+代入 $x = 0$：$\frac{1}{2} + \frac{2}{\pi}\left(1 - \frac{1}{3} + \frac{1}{5} - \cdots\right) = \frac{1}{2} + \frac{2}{\pi}\cdot\frac{\pi}{4} = 1$ \ensuremath{\checkmark}（萊布尼茲級數）；
+代入跳躍點 $x = \frac{\pi}{2}$：所有 $\cos\frac{n\pi}{2}$（$n$ 奇數）都是 0，級數等於 $\frac{1}{2}$，正是跳躍前後的中點 \ensuremath{\checkmark}。
+它其實是 $\frac{1}{2}(1 + \text{方波})$ 平移了 $\frac{\pi}{2}$，所以係數同樣按 $\frac{1}{n}$ 下降——有跳躍的函數都是這樣。
+\sollabel{常見錯誤}(1) $a_0$ 用了 $\frac{1}{\pi}$ 而不是 $\frac{1}{2\pi}$，得到 1；(2) 忘了 $\sin\frac{n\pi}{2}$ 的正負交替，把所有奇數項都寫成正號。
+\end{solbox}
+
+\begin{solbox}{17.6}{複數傅立葉係數}
+\textbf{題目：}寫出 $\cos 3x$ 和 $\sin 3x$ 的複數傅立葉係數 $c_n$。
+\sollabel{思路}複數級數是 $f = \sum c_n\ee^{inx}$（式 \eqref{eq:ch14-complex-fs}）。用式 \eqref{eq:ch14-euler-inv} 把 $\cos$、$\sin$ 寫成指數，係數就能直接讀出，不用積分。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item $\cos 3x = \frac{\ee^{3ix} + \ee^{-3ix}}{2} = \frac{1}{2}\ee^{3ix} + \frac{1}{2}\ee^{-3ix}$，所以 $c_3 = c_{-3} = \frac{1}{2}$，其餘 $c_n = 0$。
+  \item $\sin 3x = \frac{\ee^{3ix} - \ee^{-3ix}}{2i} = \frac{1}{2i}\ee^{3ix} - \frac{1}{2i}\ee^{-3ix}$。
+  \item 化簡 $\frac{1}{2i}$：分子分母同乘 $i$，$\frac{i}{2i^2} = -\frac{i}{2}$。所以 $c_3 = -\frac{i}{2}$，$c_{-3} = +\frac{i}{2}$，其餘為 0。
+\end{enumerate}
+\sollabel{答案}$\cos 3x$：$c_{\pm 3} = \frac{1}{2}$。$\sin 3x$：$c_3 = -\frac{i}{2}$，$c_{-3} = \frac{i}{2}$。其他 $c_n$ 都是 0。
+\sollabel{檢查與意義}python 用 $c_n = \frac{1}{2\pi}\int f\ee^{-inx}\,\dd x$ 數值積分，得到相同結果 \ensuremath{\checkmark}。
+兩者都滿足 $c_{-n} = \overline{c_n}$（實函數必有的性質）；$|c_{\pm 3}|$ 都是 $\frac{1}{2}$，所以兩者的\textbf{頻譜}（振幅）相同，只差在\textbf{相位}：$\sin$ 就是延遲了四分之一週期的 $\cos$。
+帕塞瓦爾檢查：$|c_3|^2 + |c_{-3}|^2 = \frac{1}{2}$，正是 $\cos^2 3x$ 的平均值 \ensuremath{\checkmark}。
+\sollabel{常見錯誤}(1) 以為複數係數只有 $n = 3$ 一項，漏了負頻率 $n = -3$；(2) 把 $\frac{1}{2i}$ 寫成 $\frac{i}{2}$，符號錯了。
+\end{solbox}
+
+\begin{solbox}{17.7}{$x^2$ 的級數與 $\sum\frac{1}{n^2}$}
+\textbf{題目：}求 $f(x) = x^2$（$|x| < \pi$，週期 $2\pi$）的傅立葉級數。代入 $x = \pi$，證明 $\sum_{n=1}^{\infty}\frac{1}{n^2} = \frac{\pi^2}{6}$。
+\sollabel{思路}$x^2$ 是偶函數，$b_n = 0$。$a_n$ 要用兩次分部積分（第 8 章）把 $x^2$ 降次。最後選一個讓 $\cos nx$ 變得簡單的點代入。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item $a_0 = \frac{1}{2\pi}\int_{-\pi}^{\pi}x^2\,\dd x = \frac{1}{2\pi}\cdot\frac{2\pi^3}{3} = \frac{\pi^2}{3}$。
+  \item 偶函數可以只積一半再乘 2：$a_n = \frac{2}{\pi}\int_0^{\pi}x^2\cos nx\,\dd x$。
+  \item 第一次分部積分（$u = x^2$，$\dd v = \cos nx\,\dd x$）：$\int_0^{\pi}x^2\cos nx\,\dd x = \left[\frac{x^2\sin nx}{n}\right]_0^{\pi} - \frac{2}{n}\int_0^{\pi}x\sin nx\,\dd x$。
+        因為 $\sin n\pi = 0$，方括號是 0。
+  \item 第二次（$u = x$，$\dd v = \sin nx\,\dd x$）：$\int_0^{\pi}x\sin nx\,\dd x = \left[-\frac{x\cos nx}{n}\right]_0^{\pi} + \frac{1}{n}\int_0^{\pi}\cos nx\,\dd x = -\frac{\pi(-1)^n}{n} + 0$。
+  \item 合起來：$\int_0^{\pi}x^2\cos nx\,\dd x = -\frac{2}{n}\cdot\left(-\frac{\pi(-1)^n}{n}\right) = \frac{2\pi(-1)^n}{n^2}$，所以 $a_n = \frac{2}{\pi}\cdot\frac{2\pi(-1)^n}{n^2} = \frac{4(-1)^n}{n^2}$。
+  \item 級數：$x^2 = \frac{\pi^2}{3} + 4\sum_{n=1}^{\infty}\frac{(-1)^n}{n^2}\cos nx$。
+  \item $x^2$ 的週期延拓在 $x = \pm\pi$ 兩邊都是 $\pi^2$，沒有跳躍，所以級數在 $x = \pi$ 收斂到 $\pi^2$。又 $\cos n\pi = (-1)^n$，$(-1)^n(-1)^n = 1$：
+        $\pi^2 = \frac{\pi^2}{3} + 4\sum\frac{1}{n^2}$。
+  \item 移項：$4\sum\frac{1}{n^2} = \pi^2 - \frac{\pi^2}{3} = \frac{2\pi^2}{3}$，所以 $\sum\frac{1}{n^2} = \frac{\pi^2}{6}$。
+\end{enumerate}
+\sollabel{答案}$x^2 = \frac{\pi^2}{3} + 4\left(-\cos x + \frac{\cos 2x}{4} - \frac{\cos 3x}{9} + \cdots\right)$；$\sum_{n=1}^{\infty}\frac{1}{n^2} = \frac{\pi^2}{6} \approx 1.6449$。
+\sollabel{檢查與意義}python：$a_1 = -4$、$a_2 = 1$、$a_3 = -0.444$、$a_4 = 0.25$ 與公式一致；前 200\,000 項之和 $1.644929$，趨向 $\frac{\pi^2}{6} = 1.644934$ \ensuremath{\checkmark}。
+改代入 $x = 0$ 還能得到 $1 - \frac{1}{4} + \frac{1}{9} - \cdots = \frac{\pi^2}{12}$。
+這個和是著名的「巴塞爾問題」，歐拉在 18 世紀首先解出；傅立葉級數給了一個非常簡潔的證明。係數按 $\frac{1}{n^2}$ 下降（比方波的 $\frac{1}{n}$ 快），因為 $x^2$ 的延拓是連續的，只有尖角沒有跳躍。
+\sollabel{常見錯誤}(1) 忘了 $a_0$ 是\textbf{平均值}（除以 $2\pi$），寫成 $\frac{2\pi^2}{3}$；(2) 分部積分時漏掉 $(-1)^n$，或忘了 $\cos n\pi = (-1)^n$ 與係數中的 $(-1)^n$ 相乘得 1。
+\end{solbox}
+
+\begin{solbox}{17.8}{帕塞瓦爾定理求級數和}
+\textbf{題目：}對方波（$\pm 1$）用帕塞瓦爾定理，求 $1 + \frac{1}{9} + \frac{1}{25} + \frac{1}{49} + \cdots$。
+\sollabel{思路}帕塞瓦爾定理（式 \eqref{eq:ch14-parseval}）：$\frac{1}{2\pi}\int|f|^2\,\dd x = a_0^2 + \frac{1}{2}\sum(a_n^2 + b_n^2)$。
+左邊很容易算（方波的平方處處是 1），右邊用方波的係數（式 \eqref{eq:ch14-square}）$b_n = \frac{4}{n\pi}$（$n$ 奇數），就能得到一個級數的和。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 左邊：$f^2 = 1$ 處處成立，平均值 $= 1$。
+  \item 右邊：$a_0 = 0$，$a_n = 0$；$b_n^2 = \frac{16}{n^2\pi^2}$（$n$ 奇數）。所以右邊 $= \frac{1}{2}\cdot\frac{16}{\pi^2}\left(1 + \frac{1}{9} + \frac{1}{25} + \cdots\right) = \frac{8}{\pi^2}S$。
+  \item $1 = \frac{8}{\pi^2}S$，所以 $S = \frac{\pi^2}{8}$。
+\end{enumerate}
+\sollabel{答案}$1 + \frac{1}{9} + \frac{1}{25} + \frac{1}{49} + \cdots = \frac{\pi^2}{8} \approx 1.2337$。
+\sollabel{檢查與意義}python 加到 $n = 399\,999$：$1.233699$，趨向 $\frac{\pi^2}{8} = 1.233701$ \ensuremath{\checkmark}。
+和上一題對照：全部 $\frac{1}{n^2}$ ＝ 奇數項 ＋ 偶數項，而偶數項 $\sum\frac{1}{(2k)^2} = \frac{1}{4}\cdot\frac{\pi^2}{6}$，所以奇數項 $= \frac{\pi^2}{6} - \frac{\pi^2}{24} = \frac{\pi^2}{8}$ \ensuremath{\checkmark}。
+物理意義：方波的功率分配到各諧波，基音佔 $\frac{8}{\pi^2} \approx 81\%$，其餘由高次諧波分擔，總和一點不差地是 $100\%$。
+\sollabel{常見錯誤}(1) 漏了 $\frac{1}{2}$（$\sin^2$ 的平均值）；(2) 把所有 $n$ 都算進去，忘了方波只有奇數諧波。
+\end{solbox}
+
+\begin{solbox}{17.9}{雙邊指數的傅立葉轉換}
+\textbf{題目：}求 $f(t) = \ee^{-a|t|}$（$a > 0$）的傅立葉轉換。它的頻譜是什麼形狀？$a$ 增大時，$f$ 和 $F$ 的寬度怎樣改變？
+\sollabel{思路}用定義 $F(\omega) = \int_{-\infty}^{\infty}f(t)\ee^{-i\omega t}\,\dd t$（式 \eqref{eq:ch14-ft}）。絕對值要把積分分成 $t < 0$ 和 $t > 0$ 兩段；每段都是指數函數的積分。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item $t > 0$：$\int_0^{\infty}\ee^{-at}\ee^{-i\omega t}\,\dd t = \int_0^{\infty}\ee^{-(a + i\omega)t}\,\dd t = \left[\frac{-\ee^{-(a + i\omega)t}}{a + i\omega}\right]_0^{\infty} = \frac{1}{a + i\omega}$
+        （上限處 $|\ee^{-(a + i\omega)t}| = \ee^{-at} \to 0$）。
+  \item $t < 0$：$|t| = -t$，$\int_{-\infty}^{0}\ee^{at}\ee^{-i\omega t}\,\dd t = \int_{-\infty}^{0}\ee^{(a - i\omega)t}\,\dd t = \frac{1}{a - i\omega}$。
+  \item 相加並通分：$F(\omega) = \frac{(a - i\omega) + (a + i\omega)}{(a + i\omega)(a - i\omega)} = \frac{2a}{a^2 + \omega^2}$。
+  \item 寬度：$f$ 在 $|t| = \frac{\ln 2}{a}$ 降到一半，半高全寬 $\frac{2\ln 2}{a}$；$F$ 的峰值 $F(0) = \frac{2}{a}$，在 $\omega = \pm a$ 降到一半，半高全寬 $2a$。
+\end{enumerate}
+\sollabel{答案}$F(\omega) = \frac{2a}{a^2 + \omega^2}$，是一個實數、偶函數的鐘形曲線，稱為\textbf{勞侖茲線型}。
+$a$ 增大時，$f$ 變窄（寬度 $\propto\frac{1}{a}$），$F$ 變寬（寬度 $\propto a$）；兩個寬度的乘積 $\frac{2\ln 2}{a}\cdot 2a = 4\ln 2 \approx 2.77$ 與 $a$ 無關。
+\sollabel{檢查與意義}python 取 $a = 1.5$、$\omega = 0.8$ 數值積分得 $1.03806$，公式 $\frac{3}{2.89} = 1.03806$ \ensuremath{\checkmark}。
+$F$ 是實數，因為 $f$ 是實的偶函數。再用反轉換檢查 $f(0)$：$\frac{1}{2\pi}\int\frac{2a}{a^2 + \omega^2}\,\dd\omega = \frac{1}{2\pi}\cdot 2\pi = 1 = f(0)$ \ensuremath{\checkmark}。
+勞侖茲線型在物理中很常見：一個按指數衰減的振動（例如受激原子發光、有阻尼的共振），頻譜就是這種形狀，衰減越快，譜線越寬。
+\sollabel{常見錯誤}(1) 直接用 $\ee^{-at}$ 積整條實軸（在 $t \to -\infty$ 會發散）；(2) 通分時把分母寫成 $a^2 - \omega^2$——$(a + i\omega)(a - i\omega) = a^2 - i^2\omega^2 = a^2 + \omega^2$。
+\end{solbox}
+
+\begin{solbox}{17.10}{伸縮性質：半速播放}
+\textbf{題目：}若 $f(t)$ 的傅立葉轉換是 $F(\omega)$，證明 $f\!\left(\frac{t}{2}\right)$ 的轉換是 $2F(2\omega)$。用錄音「半速播放」解釋。
+\sollabel{思路}直接寫出新函數的轉換，用換元積分（第 8 章）把它變回 $F$ 的定義。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 新函數的轉換：$G(\omega) = \int_{-\infty}^{\infty}f\!\left(\frac{t}{2}\right)\ee^{-i\omega t}\,\dd t$。
+  \item 令 $u = \frac{t}{2}$，則 $t = 2u$，$\dd t = 2\,\dd u$；$t$ 由 $-\infty$ 到 $\infty$ 時，$u$ 也一樣。
+  \item 代入：$G(\omega) = \int_{-\infty}^{\infty}f(u)\ee^{-i\omega(2u)}\,2\,\dd u = 2\int_{-\infty}^{\infty}f(u)\ee^{-i(2\omega)u}\,\dd u$。
+  \item 最後的積分正是 $F$ 在「$2\omega$」處的值，所以 $G(\omega) = 2F(2\omega)$。
+\end{enumerate}
+\sollabel{答案}$f\!\left(\frac{t}{2}\right) \longleftrightarrow 2F(2\omega)$。半速播放把聲音在時間上拉長 2 倍，所有頻率減半，音調降低一個八度。
+\sollabel{檢查與意義}和表 \ref{tab:ch14-ft-props} 的伸縮性質一致（$a = \frac{1}{2}$：$\frac{1}{|a|}F\!\left(\frac{\omega}{a}\right) = 2F(2\omega)$）。
+python 用 $f = \ee^{-t^2}$、$\omega = 0.7$ 驗算，兩邊都是 $2.17170$ \ensuremath{\checkmark}。
+為什麼頻率減半？原錄音中 $\SI{440}{\hertz}$ 的成分是 $F$ 在 $\omega_0 = 2\pi\times 440$ 的峰；$G(\omega) = 2F(2\omega)$ 在 $2\omega = \omega_0$ 即 $\omega = \frac{\omega_0}{2}$ 處出現同一個峰，對應 $\SI{220}{\hertz}$。
+前面的因子 2 也合理：訊號長了一倍，總能量（帕塞瓦爾）也多了一倍。
+\sollabel{常見錯誤}(1) 換元時漏了 $\dd t = 2\,\dd u$ 的因子 2；(2) 寫成 $F\!\left(\frac{\omega}{2}\right)$，把頻率的方向弄反——時間拉長，頻譜是\textbf{壓窄}。
+\end{solbox}
+
+\begin{solbox}{17.11}{鋸齒波的吉布斯過衝}
+\textbf{題目：}鋸齒波 $f(x) = x$（$|x| < \pi$）在跳躍點附近的過衝約為多少？部分和的最大值趨向多少？
+\sollabel{思路}吉布斯現象（式 \eqref{eq:ch14-gibbs}）：部分和在跳躍點旁的過衝約為\textbf{跳躍量}的 $8.95\%$，不隨項數消失。所以先找跳躍量。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 鋸齒波在 $x = \pi$ 由左邊的 $\pi$ 跳到右邊（下一個週期）的 $-\pi$，跳躍量 $= \pi - (-\pi) = 2\pi$。
+  \item 過衝 $\approx 0.0895\times 2\pi \approx 0.562$。
+  \item 部分和在跳躍點左邊的最大值趨向 $\pi + 0.562 \approx 3.70$。
+\end{enumerate}
+\sollabel{答案}過衝約 $0.56$；部分和的最大值趨向約 $3.70$（比函數的最大值 $\pi$ 高約 $18\%$）。
+\sollabel{檢查與意義}python 直接計算式 \eqref{eq:ch14-sawtooth} 的部分和：$N = 50$ 時最大值 $3.642$，$N = 200$ 時 $3.688$，慢慢趨向極限 $2\int_0^{\pi}\frac{\sin t}{t}\,\dd t \approx 3.704$ \ensuremath{\checkmark}
+（因為 $0.0895$ 本身就是 $\frac{1}{\pi}\int_0^{\pi}\frac{\sin t}{t}\,\dd t - \frac{1}{2}$）。
+項數增加時，過衝的尖峰越來越窄、越來越靠近跳躍點，但高度不變——這是用有限個光滑的正弦波去模仿一個突然的跳躍所必須付出的代價。
+\sollabel{常見錯誤}(1) 以為跳躍量是 $\pi$（函數的最大值），而不是 $2\pi$；(2) 以為項數夠多，過衝就會消失。
+\end{solbox}
+
+\begin{solbox}{17.12}{電話中的鋼琴聲}
+\textbf{題目：}傳統電話線路的取樣率是 $\SI{8}{\kilo\hertz}$。一段 A4（$\SI{440}{\hertz}$）的鋼琴聲經電話傳送，最多能保留到第幾諧波？為什麼電話裡的音樂聽起來「悶」？
+\sollabel{思路}取樣定理（式 \eqref{eq:ch14-nyquist}）：取樣率 $f_s$ 只能忠實記錄低於奈奎斯特頻率 $\frac{f_s}{2}$ 的成分。第 $n$ 諧波的頻率是 $440n\ \si{\hertz}$。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 奈奎斯特頻率：$\frac{f_s}{2} = \frac{\SI{8000}{\hertz}}{2} = \SI{4000}{\hertz}$。
+  \item 要求 $440n < 4000$，即 $n < \frac{4000}{440} \approx 9.09$，所以 $n \le 9$。
+  \item 第 9 諧波 $= \SI{3960}{\hertz}$，保留；第 10 諧波 $= \SI{4400}{\hertz}$，超出。
+\end{enumerate}
+\sollabel{答案}理論上最多保留到第 9 諧波（$\SI{3960}{\hertz}$）。實際電話系統只傳送約 $\SI{300}{\hertz}$ 至 $\SI{3.4}{\kilo\hertz}$，只能保留到第 7 諧波（$\SI{3080}{\hertz}$）。
+\sollabel{檢查與意義}音高由基頻 $\SI{440}{\hertz}$ 決定，仍然保留，所以聽得出是 A4；但鋼琴音色中的「明亮感」來自數 kHz 以上的高次諧波和敲擊瞬間的寬頻成分，全被刪去，
+所以聲音變「悶」。電話的設計只求聽清楚語音（語音的主要成分在 $\SI{3.4}{\kilo\hertz}$ 以下），CD 則用 $\SI{44.1}{\kilo\hertz}$ 取樣，保留到約 $\SI{20}{\kilo\hertz}$，即人耳的上限。
+\sollabel{常見錯誤}(1) 用 $\SI{8}{\kilo\hertz}$ 而不是它的一半 $\SI{4}{\kilo\hertz}$ 作上限，得出第 18 諧波；(2) 以為取樣率不夠會令音高改變——基頻仍在範圍內，改變的只是音色。
+\end{solbox}
+
+\begin{solbox}{17.13}{量子點中的電子}
+\textbf{題目：}一個電子被限制在大小約 $\SI{1}{\nano\metre}$ 的量子點中。它的速度不確定度至少是多少？
+\sollabel{思路}海森堡不確定性原理 $\Delta x\,\Delta p \ge \frac{\hbar}{2}$（式 \eqref{eq:ch14-heisenberg}），是傅立葉寬度定理加上 $p = \hbar k$ 的結果。
+取 $\Delta x \approx \SI{1}{\nano\metre}$，求 $\Delta p$ 的下限，再除以電子質量得 $\Delta v$。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 單位換算：$\Delta x = \SI{1}{\nano\metre} = \SI{1e-9}{\metre}$。
+  \item $\Delta p \ge \frac{\hbar}{2\Delta x} = \frac{\SI{1.055e-34}{\joule\second}}{2\times\SI{1e-9}{\metre}} \approx \SI{5.27e-26}{\kilogram\metre\per\second}$。
+  \item $\Delta v = \frac{\Delta p}{m_e} \ge \frac{5.27\times 10^{-26}}{9.11\times 10^{-31}}\ \si{\metre\per\second} \approx \SI{5.8e4}{\metre\per\second}$。
+  \item 單位：$\si{\joule\second} = \si{\kilogram\metre\squared\per\second}$，除以 $\si{\kilogram\metre}$ 得 $\si{\metre\per\second}$ \ensuremath{\checkmark}。
+\end{enumerate}
+\sollabel{答案}$\Delta v \gtrsim \SI{5.8e4}{\metre\per\second}$（約每秒 58 公里）。
+\sollabel{檢查與意義}python 得 $\SI{5.79e4}{\metre\per\second}$ \ensuremath{\checkmark}。和正文 $\SI{0.1}{\nano\metre}$ 的例題比較：$\Delta x$ 大 10 倍，$\Delta v$ 小 10 倍（正文約 $\SI{5.8e5}{\metre\per\second}$），符合 $\Delta v \propto\frac{1}{\Delta x}$。
+即使只是關在一個 nm 的「小盒」中，電子也不可能靜止——這種「關起來」的動能隨盒子變小而增大，所以量子點的大小決定它發出的光的顏色（越小越偏藍），
+這是 QLED 顯示器的原理（冊E）。
+\sollabel{常見錯誤}(1) 用 $h$ 代替 $\hbar = \frac{h}{2\pi}$，答案大了 $2\pi$ 倍；(2) nm 換成 m 時用錯次方（$10^{-9}$，不是 $10^{-6}$）。
+\end{solbox}
+
+\begin{solbox}{17.14}{$100$ fs 雷射脈衝}
+\textbf{題目：}一個 $\SI{800}{\nano\metre}$ 雷射發出 $\SI{100}{\femto\second}$ 的高斯脈衝。用 $\Delta\nu\,\Delta t \approx 0.441$ 求頻寬和波長範圍，並和正文 $\SI{10}{\femto\second}$ 的例題比較。
+\sollabel{思路}時間—頻率的不確定關係：脈衝越短，頻寬越寬。先求 $\Delta\nu$，再用微分近似 $|\Delta\lambda| \approx \frac{\lambda^2}{c}\Delta\nu$（由 $\lambda = \frac{c}{\nu}$ 微分得來）換成波長範圍。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 單位換算：$\Delta t = \SI{100}{\femto\second} = \SI{1e-13}{\second}$（$1\ \mathrm{fs} = 10^{-15}\ \mathrm{s}$）。
+  \item $\Delta\nu \approx \frac{0.441}{\SI{1e-13}{\second}} = \SI{4.41e12}{\hertz} = \SI{4.41}{\tera\hertz}$。
+  \item $\Delta\lambda \approx \frac{(\SI{8.00e-7}{\metre})^2}{\SI{3.00e8}{\metre\per\second}}\times\SI{4.41e12}{\hertz} \approx \SI{9.4e-9}{\metre} = \SI{9.4}{\nano\metre}$。
+\end{enumerate}
+\sollabel{答案}頻寬約 $\SI{4.4}{\tera\hertz}$，波長範圍約 $\SI{9.4}{\nano\metre}$（約 $795$--$\SI{805}{\nano\metre}$）。脈衝比正文長 10 倍，頻寬和波長範圍都窄 10 倍（正文是 $\SI{44}{\tera\hertz}$、$\SI{94}{\nano\metre}$）。
+\sollabel{檢查與意義}python 得 $\Delta\lambda = \SI{9.41e-9}{\metre}$ \ensuremath{\checkmark}。相對寬度一致性檢查：中心頻率 $\nu = \frac{c}{\lambda} \approx \SI{3.75e14}{\hertz}$，$\frac{\Delta\nu}{\nu} \approx 1.2\%$，
+而 $\frac{\Delta\lambda}{\lambda} = \frac{9.4}{800} \approx 1.2\%$ \ensuremath{\checkmark}。$\Delta\nu\propto\frac{1}{\Delta t}$ 是傅立葉分析的直接結果：要造出更短的脈衝，雷射介質必須能提供更寬的頻譜。
+\sollabel{常見錯誤}(1) fs 換算錯（$10^{-15}$，不是 $10^{-12}$）；(2) 用 $\Delta\lambda \approx \frac{c}{\Delta\nu}$，得出一個荒謬的 $\SI{68}{\micro\metre}$——波長範圍要用微分近似，不是直接換算。
+\end{solbox}
+
+\begin{solbox}{17.15}{MRI 的頻率}
+\textbf{題目：}一部 $\SI{3}{\tesla}$ 的 MRI：(a) 質子的頻率是多少？(b) 若梯度為 $\SI{40}{\milli\tesla\per\metre}$，相距 $\SI{0.5}{\milli\metre}$ 的兩點頻率差多少？
+\sollabel{思路}質子的頻率與磁場成正比，$f = \gamma B$，$\gamma \approx \SI{42.58}{\mega\hertz\per\tesla}$。梯度磁場令不同位置的 $B$ 不同，頻率差 $\Delta f = \gamma\,\Delta B$，所以頻率可以標記位置。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item (a) $f = \SI{42.58}{\mega\hertz\per\tesla}\times\SI{3}{\tesla} \approx \SI{127.7}{\mega\hertz}$。
+  \item (b) 單位換算：$\SI{40}{\milli\tesla\per\metre} = \SI{0.04}{\tesla\per\metre}$，$\SI{0.5}{\milli\metre} = \SI{5e-4}{\metre}$。
+  \item 磁場差：$\Delta B = \SI{0.04}{\tesla\per\metre}\times\SI{5e-4}{\metre} = \SI{2e-5}{\tesla}$。
+  \item 頻率差：$\Delta f = \SI{42.58e6}{\hertz\per\tesla}\times\SI{2e-5}{\tesla} \approx \SI{852}{\hertz}$。
+\end{enumerate}
+\sollabel{答案}(a) 約 $\SI{128}{\mega\hertz}$；(b) 約 $\SI{852}{\hertz}$。
+\sollabel{檢查與意義}python 得 $\SI{127.7}{\mega\hertz}$ 和 $\SI{851.6}{\hertz}$ \ensuremath{\checkmark}。和正文例題（$\SI{10}{\milli\tesla\per\metre}$、$\SI{1}{\milli\metre}$、$\SI{426}{\hertz}$）比較：梯度 4 倍、距離一半，頻率差 2 倍 \ensuremath{\checkmark}。
+由頻率解析度 $\Delta f = \frac{1}{\text{記錄時間}}$，要分辨這兩點至少要記錄約 $\frac{1}{852}\ \si{\second} \approx \SI{1.2}{\milli\second}$。
+$\SI{128}{\mega\hertz}$ 屬於無線電頻段（接近 FM 電台的頻率），所以 MRI 室要用金屬網屏蔽外面的無線電訊號。
+\sollabel{常見錯誤}(1) mT 和 mm 的換算弄錯；(2) 把 MHz 當成 Hz，得出 $\SI{8.5e-4}{\hertz}$ 之類的荒謬數字。
+\end{solbox}
+
+\begin{solbox}{17.16}{FFT 快多少}
+\textbf{題目：}一段有 $N = 2^{16} = 65\,536$ 個取樣點的訊號。直接計算 DFT 和用 FFT 各需要約多少次運算？FFT 快多少倍？
+\sollabel{思路}直接計算 DFT：$N$ 個輸出，每個要 $N$ 項相加，約 $N^2$ 次運算。FFT 把問題對半分 $\log_2 N$ 層，每層約 $N$ 次，約 $N\log_2 N$ 次（表 \ref{tab:ch14-fft}）。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 直接：$N^2 = (2^{16})^2 = 2^{32} \approx 4.29\times 10^{9}$。
+  \item FFT：$\log_2 N = 16$，$N\log_2 N = 65\,536\times 16 = 1\,048\,576 \approx 1.05\times 10^{6}$。
+  \item 倍數：$\frac{N^2}{N\log_2 N} = \frac{N}{\log_2 N} = \frac{65\,536}{16} = 4096$。
+\end{enumerate}
+\sollabel{答案}直接計算約 $4.3\times 10^{9}$ 次，FFT 約 $1.05\times 10^{6}$ 次；FFT 快約 4096 倍。
+\sollabel{檢查與意義}以每秒 $10^{9}$ 次運算計，直接計算約 $\SI{4.3}{\second}$，FFT 約 $\SI{1}{\milli\second}$。
+$2^{16}$ 個點在 $\SI{44.1}{\kilo\hertz}$ 取樣下約是 1.5 秒的音樂；手機要即時分析聲音，4 秒的延遲不可接受，1 毫秒則完全沒問題——這就是 FFT 令數碼訊號處理變得實用的原因。
+\sollabel{常見錯誤}(1) 用 $\log_{10}$ 代替 $\log_2$（得 $N\log_{10}N \approx 3.2\times 10^{5}$）；(2) 以為 FFT 是一種「近似」——它算出的結果和直接計算完全一樣。
+\end{solbox}
+
+\begin{solbox}{17.17}{頻寬有限的電纜}
+\textbf{題目：}一條電纜只能傳送 $\SI{100}{\mega\hertz}$ 以下的頻率。能不能用它傳送一個上升時間只有 $\SI{0.1}{\nano\second}$ 的「完美」方波？用本章的觀念解釋。
+\sollabel{思路}時間寬度和頻率寬度互成反比（\S\ref{sec:ch14-uncertainty}）：一個在時間 $\Delta t$ 內完成的急變，需要約 $\frac{1}{\Delta t}$ 量級的頻率成分。拿需要的頻率和電纜的頻寬比較。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 上升時間 $\SI{0.1}{\nano\second} = \SI{1e-10}{\second}$ 所需的頻率：約 $\frac{1}{\SI{1e-10}{\second}} = \SI{10}{\giga\hertz}$ 量級
+        （工程上常用的經驗公式「頻寬 $\approx\frac{0.35}{\text{上升時間}}$」給出約 $\SI{3.5}{\giga\hertz}$，同樣是 GHz 量級）。
+  \item 電纜只有 $\SI{0.1}{\giga\hertz}$，比需要的少了數十倍。
+  \item 反過來，$\SI{100}{\mega\hertz}$ 的頻寬能支持的最短上升時間約 $\frac{0.35}{\SI{1e8}{\hertz}} = \SI{3.5}{\nano\second}$。
+\end{enumerate}
+\sollabel{答案}不能。邊緣所需的 GHz 頻率成分被電纜濾掉，輸出方波的邊緣會變緩（上升時間約數 ns，慢數十倍）；若截止很陡，跳變後還會出現吉布斯現象造成的「振鈴」。
+\sollabel{檢查與意義}這就是網絡線、HDMI 線要標明頻寬（例如 Cat 6 線約 $\SI{250}{\mega\hertz}$）的原因：資料率越高，每個位元的邊緣越陡，需要的頻寬越大。
+這是不確定關係在工程上的直接應用，和量子力學中 $\Delta x\,\Delta p \ge\frac{\hbar}{2}$ 是同一條數學定理。
+類比：用粗毛筆寫不出細線——筆尖（頻寬）越粗，能畫出的最細筆畫（最快的變化）就越寬。
+\sollabel{常見錯誤}以為方波的「頻率」只是它的重複頻率（例如 $\SI{10}{\mega\hertz}$ 的方波就只需要 $\SI{10}{\mega\hertz}$）。決定所需頻寬的是\textbf{邊緣有多陡}，而不是方波重複得多快。
+\end{solbox}
+
+\begin{solbox}{17.18}{混疊為什麼不能事後去除}
+\textbf{題目：}為什麼混疊一旦發生，就\textbf{不能}在取樣之後用軟件去除？錄音設備應該怎樣避免它？
+\sollabel{思路}混疊（圖 \ref{fig:ch14-aliasing}）的本質是：兩個不同的訊號在取樣點上給出\textbf{完全相同}的數字。軟件只能看到這些數字，所以無從分辨。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item 以 $f_s = \SI{10}{\hertz}$ 取樣，取樣時刻 $t_j = \frac{j}{10}$。$\cos(2\pi\cdot 9\,t_j) = \cos\!\left(2\pi j - \frac{2\pi j}{10}\right) = \cos\!\left(\frac{2\pi j}{10}\right) = \cos(2\pi\cdot 1\cdot t_j)$。
+  \item 所以 $\SI{9}{\hertz}$ 和 $\SI{1}{\hertz}$ 的取樣序列一模一樣（python 逐點相減，差值都在 $10^{-16}$ 量級）。
+  \item 取樣是一個「多對一」的過程：很多不同的連續訊號對應同一串數字。從這串數字無法知道原來是哪一個——資訊已經丟失，任何演算法都不能無中生有。
+  \item 唯一的辦法是在取樣\textbf{之前}，用類比的\textbf{抗混疊濾波器}（低通濾波器）把奈奎斯特頻率 $\frac{f_s}{2}$ 以上的成分去掉，然後才取樣。
+\end{enumerate}
+\sollabel{答案}因為混疊後，高頻成分和某個低頻成分的取樣值完全相同，原來的資訊已不存在。錄音設備必須在類比—數碼轉換之前加低通濾波器，並選擇足夠高的取樣率（大於 2 倍最高頻率）。
+\sollabel{檢查與意義}CD 用 $\SI{44.1}{\kilo\hertz}$ 取樣，奈奎斯特頻率 $\SI{22.05}{\kilo\hertz}$，略高於人耳上限約 $\SI{20}{\kilo\hertz}$，中間的約 $\SI{2}{\kilo\hertz}$ 留給濾波器由「通過」過渡到「阻隔」。
+電影中車輪看似倒轉，也是混疊（每秒 24 格的時間取樣太疏）。
+類比：照片拍糊了，事後再怎樣修圖也無法還原失去的細節；要清晰，必須在按快門\textbf{之前}對好焦。
+\sollabel{常見錯誤}以為先用高取樣率錄音、再用數碼濾波器「濾走」混疊就可以——若取樣時已經混疊，混疊成分和真實的低頻成分落在同一個頻率上，數碼濾波器無法只濾走其中一個。
+（先以足夠高的取樣率\textbf{避免}混疊，再數碼降頻，則是正確的「過取樣」做法。）
+\end{solbox}
+
+\begin{solbox}{17.19}{低通濾波後的小提琴}
+\textbf{題目：}把一段小提琴錄音通過一個只保留 $\SI{1}{\kilo\hertz}$ 以下頻率的低通濾波器，然後播放 A4。音高會改變嗎？音色會怎樣改變？
+\sollabel{思路}音高由基頻決定，音色由諧波的組成決定（\S\ref{sec:ch14-sound}）。列出 A4 的各個諧波，看哪些能通過濾波器。
+\sollabel{步驟}
+\begin{enumerate}[label=\arabic*.,topsep=2pt,itemsep=3pt,parsep=0pt,leftmargin=*]
+  \item A4 的諧波：$\SI{440}{\hertz}$、$\SI{880}{\hertz}$、$\SI{1320}{\hertz}$、$\SI{1760}{\hertz}$……
+  \item 低於 $\SI{1}{\kilo\hertz}$ 的只有第 1、2 諧波；第 3 諧波以上全被刪去。
+  \item 基頻 $\SI{440}{\hertz}$ 仍在，所以音高不變。
+  \item 小提琴的弓弦振動接近鋸齒波，諧波振幅約按 $\frac{1}{n}$ 下降；保留兩項的功率比例約 $\left(1 + \frac{1}{4}\right)\div\frac{\pi^2}{6} \approx \frac{1.25}{1.645} \approx 76\%$，
+        但負責「明亮、帶鋸齒感」的高次諧波全部失去。
+\end{enumerate}
+\sollabel{答案}音高不變（仍是 A4）；音色變得圓潤、暗淡，失去小提琴特有的明亮和「沙沙」感，聽起來接近長笛或口哨。
+\sollabel{檢查與意義}雖然約四分之三的功率仍在，但人耳分辨音色靠的正是那些較弱的高次諧波；頻譜由一排按 $\frac{1}{n}$ 下降的柱變成只有兩根柱，波形由鋸齒變成接近正弦。
+若播放更高的音，例如 E5（約 $\SI{659}{\hertz}$），連第 2 諧波也被刪去，只剩一個純正弦，聽起來就像音叉。這正好示範了「音高看基頻、音色看諧波」。
+類比：把一幅彩色畫只保留最大的色塊、去掉所有細節筆觸——仍認得出畫的是甚麼（音高），但失去了畫家的風格（音色）。
+\sollabel{常見錯誤}以為把高頻刪去會令音調「變低」。濾波器不會移動頻率，只會刪去某些頻率；只要基頻保留，音高就不變。
+\end{solbox}
+
+% ------------------------------------------------------------
+\section*{下一章預告}
+\addcontentsline{toc}{section}{下一章預告}\markright{下一章預告}
+% ------------------------------------------------------------
+
+\begin{bridge}[下一章]
+  傅立葉發明他的級數，本來是為了解一條方程——描述熱怎樣在金屬中擴散的\textbf{熱傳導方程}。
+  這條方程和描述弦振動的\textbf{波動方程}、描述靜電場和穩定溫度的\textbf{拉普拉斯方程}一樣，
+  牽涉到一個量對\textbf{時間和空間}兩個變數的變化，稱為\textbf{偏微分方程}。
+  \textbf{第 18 章「偏微分方程」}會推導這三大方程，並用「分離變數法」把它們拆成一個個簡單的模式——
+  你會看到，本章的傅立葉級數正是把這些模式重新組合起來的工具；樂器的泛音、熱的衰減、量子力學的薛丁格方程，都由同一套數學描述。
+\end{bridge}

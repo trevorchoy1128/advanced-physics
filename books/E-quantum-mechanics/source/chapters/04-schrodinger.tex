@@ -1,0 +1,3475 @@
+% ============================================================
+%  第四章  薛丁格方程
+% ============================================================
+\chapter{薛丁格方程}
+\label{ch:c4}
+\raggedbottom % 本章內使用不對齊頁底，章末恢復
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說明什麼是\textbf{偏微分}、什麼是\textbf{二階導數（曲率）}、什麼是\textbf{微分方程}，並會解最簡單的兩種微分方程（指數衰減與簡諧振動）；
+  \item 從平面波、$E = \hbar\omega$、$p = \hbar k$ 與能量守恆出發，一步一步「湊出」薛丁格方程，並說明它為什麼只能算是一個\textbf{假設}；
+  \item 說出薛丁格方程中每一項的物理意義，認識\textbf{哈密頓算符} $\op{H}$，並能從位能圖 $V(x)$ 讀出粒子的「地形」；
+  \item 證明薛丁格方程會讓總機率永遠保持為 1；
+  \item 用\textbf{分離變數法}把薛丁格方程化為時間無關的形式 $\op{H}\psi = E\psi$，並說明\textbf{定態}的三個特性；
+  \item 寫出一般解 $\Psi = \sum c_n \psi_n \ee^{-\frac{\ii E_n t}{\hbar}}$，並解釋為什麼疊加態的機率分布會隨時間「晃動」；
+  \item 說明波函數必須滿足的條件，以及\textbf{能量量子化}到底從哪裡來。
+\end{enumerate}
+本章會用到偏微分與微分方程，但我們會從零開始講，只假設你會一般的微分與積分。
+
+\medskip
+\textbf{本章的故事線：}第 3 章告訴我們，一個粒子的一切資訊都寫在波函數 $\Psi(x,t)$ 裡；
+但它沒有回答一個最基本的問題——\textbf{波函數會怎麼隨時間改變？}
+在牛頓力學裡，回答「東西怎麼動」的是 $F = ma$；在量子力學裡，扮演這個角色的就是\textbf{薛丁格方程}。
+本章的前三節先準備數學（偏微分、曲率、微分方程）；接著「猜」出方程、逐項理解它、確認它不會讓機率憑空消失；
+然後學會把它拆成「空間部分」和「時間部分」，發現一類特別簡單的解——定態；
+最後我們會看到：\textbf{能量之所以一階一階（量子化），是因為波函數被關在位能井裡時，只有特定能量能讓它「兩端都乖乖收斂」。}
+第 1 章玻爾「硬塞」進去的量子化規則，在這一章終於有了真正的來源。
+\end{keyidea}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[
+  node distance=1.15cm and 3.3cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.9cm, align=center, font=\small, minimum height=1.2cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec, draw=qmpurple, fill=qmpurple!6] (a) {\S4.1--4.3 數學準備\\偏微分、曲率、微分方程};
+  \node[sec, right=of a] (b) {\S4.4 「推導」\\\textbf{薛丁格方程}};
+  \node[sec, below=of b] (c) {\S4.5 每一項的意義\\$\op{H} = $ 動能 $+$ 位能};
+  \node[sec, below=of a] (d) {\S4.6 機率守恆\\總機率永遠是 1};
+  \node[sec, below=of d] (e) {\S4.7 分離變數法\\$\op{H}\psi = E\psi$};
+  \node[sec, right=of e] (f) {\S4.8 定態\\$|\Psi|^2$ 不隨時間變};
+  \node[sec, below=of f] (g) {\S4.9 一般解\\定態的疊加};
+  \node[sec, below=of e] (h) {\S4.10 波函數的條件\\連續、可歸一化};
+  \node[sec, below=of h, draw=qmred, fill=qmred!6] (i) {\S4.11 量子化的來源\\束縛態 $\Rightarrow$ 能階};
+  \node[sec, right=of i] (j) {\S4.12 應用與意義\\化學、材料、半導體};
+  \draw (a) -- node[above, q] {工具有了，} node[below, q] {方程長什麼樣？} (b);
+  \draw (b) -- node[left, q] {每一項\\代表什麼？} (c);
+  \draw (c) -- node[above, q] {機率會不會} node[below, q] {跑掉？} (d);
+  \draw (d) -- node[right, q] {怎麼真正\\解它？} (e);
+  \draw (e) -- node[above, q] {這種解} node[below, q] {有何特別？} (f);
+  \draw (f) -- node[left, q] {不是定態\\的情況？} (g);
+  \draw (g) -- node[above, q] {哪些解} node[below, q] {才合格？} (h);
+  \draw (h) -- node[right, q] {條件如何\\挑出能量？} (i);
+  \draw (i) -- node[above, q] {這一切} node[below, q] {有什麼用？} (j);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:c4-map}
+\end{figure}
+
+\begin{bridge}[承接第 3 章]
+第 3 章建立了量子力學的「靜態」圖像：
+\begin{itemize}
+  \item 粒子的狀態由一個\textbf{複數值}的\kw{波函數}{wave function} $\Psi(x,t)$ 描述；
+  \item 依照\kw{玻恩規則}{Born rule}，$|\Psi(x,t)|^2\,\dd x$ 是在時刻 $t$、於 $x$ 到 $x + \dd x$ 之間找到粒子的機率；
+  \item 波函數必須\textbf{歸一化}：$\displaystyle\int_{-\infty}^{\infty} |\Psi|^2\,\dd x = 1$（粒子一定在某處）；
+  \item 平面波 $\ee^{\ii(kx - \omega t)}$ 代表動量確定為 $p = \hbar k$、能量確定為 $E = \hbar\omega$ 的狀態；
+  \item 動量可以用\textbf{算符} $\op{p} = -\ii\hbar\pdv{}{x}$ 來計算。
+\end{itemize}
+但第 3 章的波函數都是我們\textbf{直接寫下來}的。現實中，我們只知道某一刻的 $\Psi$，想預測它\textbf{之後}會變成什麼樣子。
+這需要一條「運動方程」——這正是本章的主角。
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{數學準備 I：偏微分}
+\label{sec:c4-partial}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+波函數 $\Psi(x,t)$ 同時依賴\textbf{兩個}變數：位置 $x$ 與時間 $t$。
+你學過的微分 $\frac{\dd f}{\dd x}$ 只處理「一個變數」的函數。\textbf{兩個變數的函數要怎麼微分？}
+這一節介紹的\textbf{偏微分}，是讀懂薛丁格方程的第一把鑰匙。
+\end{bridge}
+
+\subsection{兩個變數的函數}
+
+到目前為止你遇過的函數，大多是「輸入一個數字、輸出一個數字」，例如 $f(x) = x^2$：給它 $x = 3$，它回答 $9$。
+但物理世界裡，許多量同時依賴\textbf{好幾個}變數。例如：
+
+\begin{itemize}
+  \item 一根一端被加熱的金屬棒，棒上各點的溫度 $T$ 既和\textbf{位置} $x$（離熱源多遠）有關，也和\textbf{時間} $t$（加熱了多久）有關，所以寫成 $T(x,t)$；
+  \item 一條被撥動的吉他弦，弦上各點離開平衡位置的高度 $y$，同樣依賴位置與時間：$y(x,t)$；
+  \item 台灣的氣溫地圖：溫度依賴經度、緯度、時間三個變數。
+\end{itemize}
+
+\begin{definition}[多變數函數]
+一個\kw{多變數函數}{function of several variables}是「輸入好幾個數字、輸出一個數字」的規則。
+兩個變數的函數寫成 $f(x,t)$：給定一組 $(x,t)$，它回答一個數值。
+\end{definition}
+
+\paragraph{怎麼畫兩個變數的函數？}單變數函數 $f(x)$ 畫在平面上，是一條\textbf{曲線}。
+兩個變數的函數 $f(x,t)$ 需要三個方向：一個放 $x$、一個放 $t$、第三個（高度）放函數值。
+所以它畫出來是一片\textbf{曲面}，像一片起伏的地形（圖~\ref{fig:c4-surface}）。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\textwidth, height=6.8cm,
+  view={-35}{38},
+  xlabel={位置 $x$}, ylabel={時間 $t$}, zlabel={$f(x,t)$},
+  xmin=0, xmax=6.3, ymin=0, ymax=3, zmin=-1.3, zmax=1.3,
+  xtick={0,2,4,6}, ytick={0,1,2,3}, ztick={-1,0,1},
+  colormap={qm}{color=(qmblue!70) color=(white) color=(qmorange!80)},
+  label style={font=\small}, tick label style={font=\scriptsize},
+  clip=false,
+]
+\addplot3[surf, shader=faceted interp, opacity=0.75, domain=0:6.3, y domain=0:3, samples=26, samples y=13, faceted color=gray!40]
+  {sin(deg(x - 1.5*y))};
+% 固定 t = 1 的切片
+\addplot3[qmred, ultra thick, domain=0:6.3, samples=60, samples y=1] (x, 1, {sin(deg(x - 1.5))});
+% 固定 x = 4 的切片
+\addplot3[qmgreen!70!black, ultra thick, domain=0:3, samples=40, samples y=1] (4, x, {sin(deg(4 - 1.5*x))});
+\end{axis}
+\end{tikzpicture}
+\caption{兩個變數的函數 $f(x,t) = \sin(x - 1.5t)$ 畫成一片曲面（這其實是一個往右跑的波）。
+紅線：\textbf{固定} $t = 1$，只讓 $x$ 變——這是某一瞬間拍下的「照片」。
+綠線：\textbf{固定} $x = 4$，只讓 $t$ 變——這是站在某一點上看到的「高度隨時間的變化」。}
+\label{fig:c4-surface}
+\end{figure}
+
+圖~\ref{fig:c4-surface} 中有兩條特別的線，它們是理解偏微分的關鍵：
+\begin{itemize}
+  \item \textbf{紅線}是用一把刀沿著 $t = 1$ 把曲面切開得到的截面。沿著紅線，$t$ 不變，只有 $x$ 在變，
+        所以它就是一個普通的\textbf{單變數函數}（$x$ 的函數）。物理上，它是在 $t = 1$ 那一瞬間拍下的「波形照片」。
+  \item \textbf{綠線}是沿著 $x = 4$ 切開的截面。沿著綠線，$x$ 不變、只有 $t$ 在變，它也是一個單變數函數（$t$ 的函數）。
+        物理上，它是「站在 $x = 4$ 這個位置，看著那裡的高度隨時間上下起伏」。
+\end{itemize}
+既然每一條切片都是單變數函數，而單變數函數你已經會微分了——偏微分的想法就呼之欲出了。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{c4half/.style={width=0.47\textwidth, height=5.2cm, axis lines=middle,
+  ymin=-1.5, ymax=1.7, samples=100,
+  label style={font=\small}, tick label style={font=\scriptsize},
+  every axis x label/.style={at={(ticklabel* cs:1.02)}, anchor=west},
+  every axis y label/.style={at={(ticklabel* cs:1.02)}, anchor=south}}}
+\begin{axis}[c4half, name=L, xlabel={$x$}, ylabel={$f$}, xmin=0, xmax=7, xtick={2,4,6}, ytick={-1,1},
+  legend style={at={(0.5,-0.12)}, anchor=north, font=\scriptsize, draw=none, legend columns=3}]
+\addplot[qmblue!50, thick, domain=0:6.3] {sin(deg(x))}; \addlegendentry{$t=0$}
+\addplot[qmred, very thick, domain=0:6.3] {sin(deg(x-1.5))}; \addlegendentry{$t=1$}
+\addplot[qmorange, thick, dashed, domain=0:6.3] {sin(deg(x-3))}; \addlegendentry{$t=2$}
+\end{axis}
+\begin{axis}[c4half, name=R, at={($(L.east)+(1.8cm,0)$)}, anchor=west,
+  xlabel={$t$}, ylabel={$f$}, xmin=0, xmax=3.3, xtick={1,2,3}, ytick={-1,1}]
+\addplot[qmgreen!70!black, very thick, domain=0:3] {sin(deg(4-1.5*x))};
+\end{axis}
+\node[font=\small, align=center, anchor=north] at ([yshift=-0.9cm]L.south) {(a) 固定 $t$：三張不同時刻的「照片」\\波形整體往右移動};
+\node[font=\small, align=center, anchor=north] at ([yshift=-0.9cm]R.south) {(b) 固定 $x = 4$：\\該點的高度隨時間上下振盪};
+\end{tikzpicture}
+\caption{把圖~\ref{fig:c4-surface} 的曲面切成單變數函數的兩種方式。}
+\label{fig:c4-slices}
+\end{figure}
+
+\subsection{偏微分的定義}
+
+\begin{definition}[偏微分]
+設 $f(x,t)$ 是兩個變數的函數。
+\begin{itemize}
+  \item 把 $t$ \textbf{當成常數固定住}，只對 $x$ 微分，得到的結果稱為 $f$ 對 $x$ 的\kw{偏導數}{partial derivative}，寫成
+  \begin{equation}\label{eq:c4-partial-x}
+    \pdv{f}{x} = \lim_{\Delta x \to 0} \frac{f(x + \Delta x, t) - f(x,t)}{\Delta x}.
+  \end{equation}
+\begin{symlist}
+\pdv{f}{x} & 讀作「$f$ 對 $x$ 的偏導數」或「偏 $f$ 偏 $x$」：固定 $t$ 時，$f$ 隨 $x$ 變化的快慢（切片的斜率） \\
+\partial & 「偏微分」的符號，是一個捲曲的 d，讀作 partial（或「偏」） \\
+\Delta x & $x$ 的一小段改變量；取極限 $\Delta x \to 0$ 就是一般微分的定義方式 \\
+f(x+\Delta x, t) & 注意第二個輸入仍然是 $t$：時間沒有動，只有位置移動了一點點 \\
+\end{symlist}
+  \item 同理，把 $x$ 固定、只對 $t$ 微分，得到 $f$ 對 $t$ 的偏導數：
+  \begin{equation}\label{eq:c4-partial-t}
+    \pdv{f}{t} = \lim_{\Delta t \to 0} \frac{f(x, t + \Delta t) - f(x,t)}{\Delta t}.
+  \end{equation}
+\begin{symlist}
+\pdv{f}{t} & 固定位置 $x$ 時，$f$ 隨時間變化的快慢（圖~\ref{fig:c4-slices}(b) 綠線的斜率） \\
+\Delta t & 時間的一小段改變量 \\
+\end{symlist}
+\end{itemize}
+\end{definition}
+
+為什麼要換一個符號 $\partial$，而不繼續寫 $\dd$？因為要\textbf{提醒讀者}：這個函數還有別的變數，而那些變數在微分時被固定住了。
+$\frac{\dd f}{\dd x}$ 暗示「$f$ 只有 $x$ 一個變數」，$\pdv{f}{x}$ 則是說「$f$ 還有其他變數，但我現在只看 $x$ 方向的變化」。
+
+\begin{keyidea}[偏微分的操作口訣]
+\textbf{對誰偏微分，就只把誰當變數；其他所有變數，一律當成常數（就像它們是 $3$、$7$ 這種普通數字）。}
+然後照你學過的一般微分規則計算即可。偏微分\textbf{沒有任何新的微分規則}，新的只是「把誰當常數」這個觀念。
+\end{keyidea}
+
+\subsection{動手算：幾個例子}
+
+\begin{example}[多項式]
+設 $f(x,t) = 3x^2 t + t^3$。求 $\pdv{f}{x}$ 與 $\pdv{f}{t}$，並算出它們在 $(x,t) = (1,2)$ 的值。
+
+\begin{solution}
+\textbf{(1) 對 $x$ 偏微分：}把 $t$ 當成常數。
+\begin{itemize}
+  \item 第一項 $3x^2 t$：$3t$ 是常數係數（就像 $3 \times 2 = 6$ 這種數字），$x^2$ 微分得 $2x$，所以這一項給出 $3t \cdot 2x = 6xt$；
+  \item 第二項 $t^3$：完全不含 $x$，對 $x$ 而言它是常數，常數的導數是 $0$。
+\end{itemize}
+\[
+  \pdv{f}{x} = 6xt + 0 = 6xt .
+\]
+\begin{symlist}
+\pdv{f}{x} & 固定 $t$ 時 $f$ 隨 $x$ 的變化率 \\
+\end{symlist}
+\textbf{(2) 對 $t$ 偏微分：}把 $x$ 當成常數。
+\begin{itemize}
+  \item 第一項 $3x^2 t$：$3x^2$ 是常數係數，$t$ 微分得 $1$，所以給出 $3x^2$；
+  \item 第二項 $t^3$：微分得 $3t^2$。
+\end{itemize}
+\[
+  \pdv{f}{t} = 3x^2 + 3t^2 .
+\]
+\begin{symlist}
+\pdv{f}{t} & 固定 $x$ 時 $f$ 隨 $t$ 的變化率 \\
+\end{symlist}
+\textbf{(3) 代入 $(1,2)$：}$\pdv{f}{x} = 6 \times 1 \times 2 = 12$，$\pdv{f}{t} = 3 \times 1 + 3 \times 4 = 15$。
+
+意思是：站在 $(1,2)$ 這一點，往 $x$ 方向走一小步 $0.01$，$f$ 大約增加 $12 \times 0.01 = 0.12$；
+若改成時間往後推 $0.01$，$f$ 大約增加 $15 \times 0.01 = 0.15$。兩個方向的「坡度」不一樣。
+\end{solution}
+\end{example}
+
+\begin{example}[冷卻中的金屬棒]
+一根金屬棒的一端被加熱後移開熱源。假設棒上離加熱端 $x$ 公尺處、在移開熱源 $t$ 秒後的溫度（單位 \si{\celsius}）為
+\[
+  T(x,t) = 20 + 80\,\ee^{-x}\,\ee^{-0.1t}.
+\]
+\begin{symlist}
+T(x,t) & 位置 $x$、時刻 $t$ 的溫度，單位 \si{\celsius} \\
+20 & 室溫（\si{\celsius}）：時間很久以後或離熱源很遠處，溫度回到室溫 \\
+80 & 剛移開熱源時，加熱端比室溫高出的溫度（\si{\celsius}） \\
+\ee^{-x} & 描述「離熱源越遠越涼」，每遠 1 公尺，溫差乘上 $\frac{1}{\ee} \approx 0.37$ \\
+\ee^{-0.1t} & 描述「時間越久越涼」，每過 10 秒，溫差乘上 $\frac{1}{\ee}$ \\
+\end{symlist}
+求在 $x = 1$、$t = 0$ 時的 $\pdv{T}{x}$ 與 $\pdv{T}{t}$，並解釋它們的物理意思。
+
+\begin{solution}
+\textbf{對 $x$ 偏微分}（$t$ 當常數，所以 $80\,\ee^{-0.1t}$ 整個是常數係數）：
+利用 $\frac{\dd}{\dd x}\ee^{-x} = -\ee^{-x}$，
+\[
+  \pdv{T}{x} = 0 + 80\,\ee^{-0.1t} \cdot (-\ee^{-x}) = -80\,\ee^{-x}\ee^{-0.1t}.
+\]
+\begin{symlist}
+\pdv{T}{x} & 同一時刻，沿著棒子每走 1 公尺，溫度改變多少（\si{\celsius\per\metre}）：溫度沿棒子的「坡度」 \\
+\end{symlist}
+\textbf{對 $t$ 偏微分}（$x$ 當常數）：利用 $\frac{\dd}{\dd t}\ee^{-0.1t} = -0.1\,\ee^{-0.1t}$（連鎖律），
+\[
+  \pdv{T}{t} = 80\,\ee^{-x} \cdot (-0.1\,\ee^{-0.1t}) = -8\,\ee^{-x}\ee^{-0.1t}.
+\]
+\begin{symlist}
+\pdv{T}{t} & 固定在棒上某一點，溫度每秒改變多少（\si{\celsius\per\second}）：該點「降溫的速率」 \\
+\end{symlist}
+代入 $x = 1$、$t = 0$（$\ee^{-1} \approx 0.368$，$\ee^{0} = 1$）：
+\[
+  \pdv{T}{x} \approx -80 \times 0.368 \approx \SI{-29.4}{\celsius\per\metre}, \qquad
+  \pdv{T}{t} \approx -8 \times 0.368 \approx \SI{-2.94}{\celsius\per\second}.
+\]
+\begin{symlist}
+\ee^{-1} & 自然指數 $\ee \approx 2.718$ 的倒數，約 $0.368$ \\
+\end{symlist}
+\textbf{意思：}在那一瞬間，沿棒子往遠處每走 1 公尺，溫度低 \SI{29.4}{\celsius}（空間的坡度）；
+而站在 $x = 1$ 那一點不動，溫度正以每秒 \SI{2.94}{\celsius} 的速度下降（時間的變化率）。
+這是同一個函數的\textbf{兩種完全不同的問題}，答案也完全不同。
+\end{solution}
+\end{example}
+
+\conceptcard{偏微分}{partial differentiation}
+{一個依賴多個變數的函數，只讓其中一個變數改變、其他變數固定時的變化率。幾何上就是曲面沿某個方向切片後，那條截線的斜率。}
+{金屬棒溫度 $T(x,t)$：$\pdv{T}{x} \approx \SI{-29.4}{\celsius\per\metre}$ 是溫度沿棒的坡度，
+ $\pdv{T}{t} \approx \SI{-2.94}{\celsius\per\second}$ 是某點的降溫速率。}
+{天氣預報的電腦模型、飛機機翼的氣流計算、晶片散熱設計、股票選擇權定價（布萊克—休斯方程）都建立在偏微分之上；
+ 物理中幾乎所有基本方程（波動方程、熱傳導方程、馬克士威方程、薛丁格方程）都是用偏微分寫成的。}
+{站在一座山上：往東走一步高度變多少，和往北走一步高度變多少，是兩個不同的「坡度」。
+ 偏微分就是「只往一個方向走」時量到的坡度。}
+
+\subsection{二階偏導數}
+
+偏導數本身仍然是 $x$ 和 $t$ 的函數，所以可以\textbf{再微分一次}。
+對 $x$ 連續偏微分兩次，寫成
+\begin{equation}\label{eq:c4-second-partial}
+  \pdvsq{f}{x} = \pdv{}{x}\!\left(\pdv{f}{x}\right).
+\end{equation}
+\begin{symlist}
+\pdvsq{f}{x} & $f$ 對 $x$ 的\kw{二階偏導數}{second partial derivative}：固定 $t$，把 $f$ 對 $x$ 微分兩次 \\
+\partial^2 & 分子上的「2」表示微分了兩次；分母的 $\partial x^2$ 是「對 $x$ 兩次」的縮寫，\textbf{不是} $x$ 的平方被微分 \\
+\end{symlist}
+例如前面的 $f = 3x^2 t + t^3$：$\pdv{f}{x} = 6xt$，再對 $x$ 偏微分一次得 $\pdvsq{f}{x} = 6t$。
+薛丁格方程中會出現的正是\textbf{對位置的二階偏導數}與\textbf{對時間的一階偏導數}。
+
+\begin{mathnote}[選讀：混合偏導數]
+也可以先對 $x$ 再對 $t$ 微分，寫成 $\frac{\partial^2 f}{\partial t\,\partial x}$。
+以 $f = 3x^2t + t^3$ 為例：$\pdv{f}{x} = 6xt$，再對 $t$ 得 $6x$；反過來 $\pdv{f}{t} = 3x^2 + 3t^2$，再對 $x$ 也得 $6x$。
+對物理中常見的「平滑」函數，微分的先後順序不影響結果。本章用不到這個性質，跳過不影響閱讀。
+\end{mathnote}
+
+\subsection{對複數函數做偏微分}
+
+波函數是複數值的（第 2 章學過：複數 $z = a + \ii b$，其中 $\ii^2 = -1$）。
+對複數函數微分時，$\ii$ 就像一個普通的常數，和 $3$、$\pi$ 一樣可以提到前面。
+最重要的一個例子是第 3 章的平面波 $\ee^{\ii(kx - \omega t)}$（$k$ 是波數、$\omega$ 是角頻率，都是常數）。
+回想指數函數的微分規則 $\frac{\dd}{\dd x}\ee^{ax} = a\,\ee^{ax}$，即使 $a$ 是複數也成立：
+\begin{equation}\label{eq:c4-pw-derivs}
+  \pdv{}{x}\ee^{\ii(kx - \omega t)} = \ii k\,\ee^{\ii(kx - \omega t)}, \qquad
+  \pdv{}{t}\ee^{\ii(kx - \omega t)} = -\ii\omega\,\ee^{\ii(kx - \omega t)}.
+\end{equation}
+\begin{symlist}
+\ee^{\ii(kx-\omega t)} & 平面波（第 3 章）：由歐拉公式 $= \cos(kx - \omega t) + \ii\sin(kx - \omega t)$ \\
+k & 波數，單位 $\si{m^{-1}}$，$k = \frac{2\pi}{\lambda}$（$\lambda$ 是波長） \\
+\omega & 角頻率，單位 $\si{\radian\per\second}$，$\omega = 2\pi\nu$（$\nu$ 是頻率） \\
+\ii k & 對 $x$ 偏微分時，指數中 $x$ 前面的係數 $\ii k$ 被「拉下來」（$t$ 當常數） \\
+-\ii\omega & 對 $t$ 偏微分時，指數中 $t$ 前面的係數 $-\ii\omega$ 被拉下來（$x$ 當常數） \\
+\end{symlist}
+這兩條結果非常重要，第 \ref{sec:c4-derive} 節「猜」薛丁格方程時會直接用到。
+
+\begin{think}
+設 $g(x,t) = x\,\ee^{-t} + \sin(2x)$。不看答案，先自己算 $\pdv{g}{x}$、$\pdv{g}{t}$ 與 $\pdvsq{g}{x}$。
+
+\smallskip
+\textit{答案：}$\pdv{g}{x} = \ee^{-t} + 2\cos(2x)$；$\pdv{g}{t} = -x\,\ee^{-t}$（$\sin(2x)$ 不含 $t$，導數為 0）；
+$\pdvsq{g}{x} = -4\sin(2x)$（$\ee^{-t}$ 對 $x$ 而言是常數，導數為 0）。
+\end{think}
+
+\begin{simplebox}[白話版：偏微分]
+一個東西同時跟「地點」和「時間」有關時，我們可以問兩種「變多快」的問題：
+「\textbf{同一時刻}，換個地點差多少？」和「\textbf{同一地點}，過一會兒差多少？」
+偏微分就是把這兩個問題分開來問。算法和一般微分一模一樣，只要記得：\textbf{沒被問到的變數，就當它是普通數字。}
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{數學準備 II：二階導數就是曲率}
+\label{sec:c4-curvature}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節學會了偏微分。薛丁格方程裡最關鍵的一項是\textbf{對位置的二階導數} $\pdvsq{\Psi}{x}$。
+一階導數是「斜率」，這你很熟悉；但\textbf{二階導數在圖形上代表什麼？}
+這一節要建立一個會用到整章（甚至整本講義）的直覺：\textbf{二階導數就是曲線的彎曲程度與彎曲方向。}
+\end{bridge}
+
+\subsection{從斜率的變化看彎曲}
+
+一階導數 $f'(x)$ 是曲線在 $x$ 處切線的\textbf{斜率}。二階導數 $f''(x)$ 是「斜率的導數」，也就是\textbf{斜率變化得多快}。
+\begin{itemize}
+  \item 若 $f''(x) > 0$：往右走時斜率越來越大（例如從 $-2$ 變成 $-1$、$0$、$+1$），曲線\textbf{向上彎}，像一個微笑（或一個碗）。
+  \item 若 $f''(x) < 0$：往右走時斜率越來越小，曲線\textbf{向下彎}，像一個皺眉（或一座山丘）。
+  \item 若 $f''(x) = 0$：斜率暫時不變，曲線在這裡\textbf{不彎}（像一條直線）。曲線由向上彎轉成向下彎的點稱為\kw{反曲點}{inflection point}。
+\end{itemize}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=5.7cm, axis lines=middle,
+  xmin=-2.6, xmax=2.9, ymin=-3.2, ymax=3.6,
+  xtick=\empty, ytick=\empty, xlabel={$x$}, ylabel={$f(x)$},
+  every axis x label/.style={at={(ticklabel* cs:1.0)}, anchor=west},
+  every axis y label/.style={at={(ticklabel* cs:1.0)}, anchor=south},
+  samples=120, clip=false,
+]
+\fill[qmblue!8] (axis cs:-2.6,-3.2) rectangle (axis cs:0,3.6);
+\fill[qmorange!8] (axis cs:0,-3.2) rectangle (axis cs:2.6,3.6);
+\addplot[black, very thick, domain=-2.1:2.1] {x^3 - 3*x};
+% 切線（斜率）：x=-1.5 (slope 3.75), x=-1 (0), x=0 (-3), x=1 (0), x=1.5 (3.75)
+\addplot[qmgreen!70!black, thick, domain=-2.0:-1.0] {(-1.5)^3-3*(-1.5) + 3.75*(x+1.5)};
+\addplot[qmgreen!70!black, thick, domain=-0.45:0.45] {-3*x};
+\addplot[qmgreen!70!black, thick, domain=1.0:2.0] {(1.5)^3-3*1.5 + 3.75*(x-1.5)};
+\fill[qmred] (axis cs:0,0) circle (2.2pt);
+\node[font=\small, text=qmblue, align=center, anchor=north] at (axis cs:-0.95,-1.0) {$f'' < 0$：向下彎\\（像山丘 $\frown$）};
+\node[font=\small, text=qmorange!90!black, align=center, anchor=south] at (axis cs:0.95,1.3) {$f'' > 0$：向上彎\\（像碗 $\smile$）};
+\node[font=\small, text=qmred, anchor=north east] at (axis cs:-0.15,-0.15) {反曲點 $f''=0$};
+\node[font=\scriptsize, text=qmgreen!60!black, anchor=east] at (axis cs:-2.05,1.8) {斜率 $+3.75$};
+\node[font=\scriptsize, text=qmgreen!60!black, anchor=west] at (axis cs:2.05,-0.4) {斜率 $+3.75$};
+\end{axis}
+\end{tikzpicture}
+\caption{函數 $f(x) = x^3 - 3x$ 與其彎曲方向。$f''(x) = 6x$：左半邊 $x < 0$ 時 $f'' < 0$（藍底，向下彎），
+右半邊 $x > 0$ 時 $f'' > 0$（橘底，向上彎），$x = 0$ 是反曲點。綠色短線是幾個位置的切線。}
+\label{fig:c4-concavity}
+\end{figure}
+
+以圖~\ref{fig:c4-concavity} 的 $f(x) = x^3 - 3x$ 為例：$f'(x) = 3x^2 - 3$，$f''(x) = 6x$。
+在 $x = -1.5$，$f' = 3.75$；到 $x = 0$，$f' = -3$；斜率由正變負、一路減少，所以左半邊向下彎，與 $f'' = 6x < 0$ 一致。
+右半邊的斜率由 $-3$ 一路增加到 $3.75$，向上彎，與 $f'' > 0$ 一致。
+
+\begin{simplebox}[白話版：二階導數]
+一階導數問「這條路現在是上坡還是下坡？」；二階導數問「這條路正在\textbf{變陡}還是\textbf{變緩}？」
+開車時，一階導數像是路的坡度，二階導數像是你感覺到「路面正在把車頭往上抬還是往下壓」。
+碗底（向上彎）的二階導數是正的，山頂（向下彎）的二階導數是負的。
+\end{simplebox}
+
+
+\subsection{二階導數 = 和「鄰居平均」的差距}
+
+還有一個更有物理味道的方式理解二階導數。用很小的間隔 $h$，二階導數可以近似為
+\begin{equation}\label{eq:c4-fd}
+  f''(x) \approx \frac{f(x+h) - 2f(x) + f(x-h)}{h^2}
+  = \frac{2}{h^2}\left[\frac{f(x+h) + f(x-h)}{2} - f(x)\right].
+\end{equation}
+\begin{symlist}
+f''(x) & $f$ 在 $x$ 處的二階導數 \\
+h & 一個很小的間隔；$h$ 越小，近似越準 \\
+f(x \pm h) & $x$ 左右兩個「鄰居」的函數值 \\
+\frac{f(x+h)+f(x-h)}{2} & 左右兩個鄰居的平均值 \\
+\end{symlist}
+\textbf{為什麼成立？}$f(x+h) - f(x)$ 除以 $h$ 是右邊的斜率，$f(x) - f(x-h)$ 除以 $h$ 是左邊的斜率；
+兩個斜率相減再除以 $h$，就是「斜率的變化率」，整理後就得到上式。
+
+這條式子的意思很漂亮：\textbf{二階導數衡量「鄰居的平均」比「自己」高出多少。}
+\begin{itemize}
+  \item $f'' > 0$：鄰居平均比自己高 $\Rightarrow$ 自己在一個「凹谷」裡（向上彎）；
+  \item $f'' < 0$：鄰居平均比自己低 $\Rightarrow$ 自己在一個「山頂」上（向下彎）。
+\end{itemize}
+
+\begin{example}[用數字驗證]
+用 $h = 0.1$ 估計 $f(x) = \sin x$ 在 $x = \frac{\pi}{2} \approx 1.5708$ 的二階導數，並與正確答案比較。
+
+\begin{solution}
+鄰居：$\sin(1.6708) \approx 0.995004$，$\sin(1.4708) \approx 0.995004$；自己：$\sin(1.5708) = 1$。代入式~\eqref{eq:c4-fd}：
+\[
+  f''\!\left(\tfrac{\pi}{2}\right) \approx \frac{0.995004 - 2 \times 1 + 0.995004}{0.1^2}
+  = \frac{-0.009992}{0.01} \approx -0.9992 .
+\]
+\begin{symlist}
+0.1^2 & $h^2 = 0.01$ \\
+\end{symlist}
+正確答案：$(\sin x)'' = -\sin x$，在 $\frac{\pi}{2}$ 等於 $-1$。近似值 $-0.9992$ 非常接近。
+在山頂（$\sin$ 的最高點），鄰居都比自己低，所以二階導數是負的——曲線向下彎。
+\end{solution}
+\end{example}
+
+\begin{physmeaning}[物理意義：為什麼大自然到處都是二階導數？]
+「和鄰居的差距」是許多物理過程的推動力：
+\begin{itemize}
+  \item \textbf{拉緊的弦：}弦上一小段如果比兩旁鄰居高（向下彎，$y'' < 0$），張力會把它往下拉；比鄰居低就往上拉。
+        所以弦的加速度正比於 $\pdvsq{y}{x}$——這就是\kw{波動方程}{wave equation}的來源。
+  \item \textbf{熱傳導：}一點的溫度若比鄰居平均低（$T'' > 0$），熱會從鄰居流進來使它升溫。所以 $\pdv{T}{t} \propto \pdvsq{T}{x}$，
+        這是\kw{熱傳導方程}{heat equation}。
+  \item \textbf{量子力學：}下一節會看到，波函數的二階導數對應\textbf{動能}。
+        波函數彎得越厲害，粒子的動能越大。
+\end{itemize}
+\textbf{反例：}勻速直線運動的位置 $x(t) = x_0 + vt$ 是直線，二階導數（加速度）為零——沒有任何東西在「推」它。
+
+\textbf{應用：}電腦用式~\eqref{eq:c4-fd} 把曲線切成一格格來計算，稱為\kw{有限差分法}{finite difference method}，天氣預報、晶片設計、動畫模擬都用它。
+\end{physmeaning}
+
+\subsection{兩種最重要的「彎曲規則」}
+
+下面兩種情況會在第 \ref{sec:c4-quantization} 節扮演決定性的角色：粒子在「能量夠」的區域屬於情況 A，在「能量不夠」的區域屬於情況 B。
+
+\paragraph{情況 A：$f'' = -k^2 f$（永遠彎向橫軸）。}
+設 $k$ 是正的常數。當 $f > 0$（在橫軸上方），$f'' < 0$，曲線向下彎——\textbf{彎回橫軸}；
+當 $f < 0$（在橫軸下方），$f'' > 0$，曲線向上彎——\textbf{也彎回橫軸}。曲線不論跑到哪一邊，都被「拉」回來，結果就是來回\textbf{振盪}。確實，$\sin(kx)$ 和 $\cos(kx)$ 都滿足這條規則：
+$(\sin kx)'' = -k^2\sin kx$。$k$ 越大，彎得越厲害，振盪越密（波長 $\lambda = \frac{2\pi}{k}$ 越短）。
+
+\paragraph{情況 B：$f'' = +\kappa^2 f$（永遠彎離橫軸）。}
+設 $\kappa$（希臘字母，讀作 kappa）是正的常數。這次當 $f > 0$，$f'' > 0$，曲線向上彎——\textbf{越彎越遠離橫軸}；
+當 $f < 0$，$f'' < 0$，向下彎——同樣遠離橫軸。曲線會被「推」離橫軸，典型的解是指數函數 $\ee^{\kappa x}$（一路暴增）和 $\ee^{-\kappa x}$（一路衰減到 0）：
+$(\ee^{\pm\kappa x})'' = \kappa^2 \ee^{\pm\kappa x}$。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{c4rule/.style={width=0.48\textwidth, height=4.1cm, axis lines=middle,
+  xtick=\empty, ytick=\empty, samples=150, label style={font=\small},
+  every axis x label/.style={at={(ticklabel* cs:1.0)}, anchor=west},
+  every axis y label/.style={at={(ticklabel* cs:1.0)}, anchor=south}}}
+\begin{axis}[c4rule, name=L, xmin=0, xmax=7.3, ymin=-1.6, ymax=1.6, xlabel={$x$}, ylabel={$f$}]
+\addplot[qmblue, very thick, domain=0:7] {sin(deg(1.5*x))};
+\draw[->, qmred, thick] (axis cs:1.05,1.25) -- (axis cs:1.05,0.75);
+\draw[->, qmred, thick] (axis cs:3.14,-1.25) -- (axis cs:3.14,-0.75);
+\draw[->, qmred, thick] (axis cs:5.24,1.25) -- (axis cs:5.24,0.75);
+\end{axis}
+\begin{axis}[c4rule, name=R, at={($(L.east)+(1.6cm,0)$)}, anchor=west,
+  xmin=-2.2, xmax=2.5, ymin=-0.2, ymax=6, xlabel={$x$}, ylabel={$f$},
+  legend style={at={(0.03,0.97)}, anchor=north west, font=\scriptsize, draw=gray!40}]
+\addplot[qmorange, very thick, domain=-2:1.75] {exp(x)}; \addlegendentry{$\ee^{\kappa x}$}
+\addplot[qmteal, very thick, dashed, domain=-1.75:2] {exp(-x)}; \addlegendentry{$\ee^{-\kappa x}$}
+\end{axis}
+\node[font=\small, align=center, anchor=north] at ([yshift=-0.3cm]L.south) {(a) 情況 A：$f'' = -k^2 f$\\紅箭頭：彎曲方向永遠指向橫軸 $\Rightarrow$ 振盪};
+\node[font=\small, align=center, anchor=north] at ([yshift=-0.3cm]R.south) {(b) 情況 B：$f'' = +\kappa^2 f$\\彎離橫軸 $\Rightarrow$ 指數增長或衰減};
+\end{tikzpicture}
+\caption{兩種彎曲規則。這兩張圖是本章最後解釋「能量為什麼量子化」的關鍵。}
+\label{fig:c4-two-rules}
+\end{figure}
+
+
+
+% ------------------------------------------------------------
+\clearpage
+\section{數學準備 III：什麼是微分方程？}
+\label{sec:c4-ode}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+有了偏微分與曲率的觀念，還差最後一塊拼圖：薛丁格方程是一個\textbf{微分方程}。
+你在中學解過的方程，答案都是一個\textbf{數字}（例如 $x^2 = 4$ 的答案是 $x = \pm 2$）。
+\textbf{如果方程的答案是一個「函數」，那是什麼意思？要怎麼解？解出來又代表什麼？}
+\end{bridge}
+
+\subsection{答案是「函數」的方程}
+
+\begin{definition}[微分方程]
+一個\kw{微分方程}{differential equation}是一條\textbf{把未知函數與它的導數連在一起}的方程。
+解微分方程，就是找出\textbf{哪些函數}代進去之後，能讓等號兩邊永遠相等（對所有的變數值都成立）。
+\end{definition}
+
+先比較兩種方程：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+ & 代數方程 & 微分方程 \\
+\midrule
+例子 & $x^2 = 4$ & $\dv{y}{t} = 2y$ \\
+未知的是 & 一個數字 $x$ & 一整個函數 $y(t)$ \\
+答案 & $x = 2$ 或 $x = -2$ & $y(t) = C\ee^{2t}$（$C$ 為任意常數） \\
+怎麼檢查 & 代入：$2^2 = 4$ \checkmark & 代入：左邊 $\dv{}{t}(C\ee^{2t}) = 2C\ee^{2t}$，右邊 $2y = 2C\ee^{2t}$ \checkmark \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{微分方程在說什麼？}以 $\dv{y}{t} = 2y$ 為例，它說：「在任何時刻，$y$ 增加的速度都等於 $y$ 當時大小的 2 倍。」
+它\textbf{沒有直接告訴你 $y$ 是多少}，只告訴你 $y$ \textbf{怎麼變化}。解方程，就是從「變化的規則」反推出「整個函數」。
+這正是物理學最常見的情況：\textbf{自然定律通常告訴我們「東西怎麼變」，而不是直接告訴我們「東西在哪裡」。}
+
+\begin{keyidea}[檢查一個函數是不是解：永遠是「代進去」]
+解微分方程可能很難，但\textbf{檢查}一個候選函數是不是解，永遠很簡單：把它和它的導數代進方程，看等號兩邊是否對所有 $t$ 都相等。
+本章大部分的「解」，都是先猜、再代進去檢查——這是物理學家的標準做法，一點都不丟臉。
+\end{keyidea}
+
+\subsection{例一：放射性衰變}
+
+放射性原子核（例如碳-14）會隨機地衰變成別的原子核。對\textbf{一大群}原子核而言，實驗發現：
+\textbf{每單位時間衰變掉的數目，正比於當時還剩下的數目。}剩得越多，衰變得越多。寫成方程就是
+\begin{equation}\label{eq:c4-decay}
+  \dv{N}{t} = -\lambda N .
+\end{equation}
+\begin{symlist}
+N(t) & 時刻 $t$ 時還沒衰變的原子核數目（未知函數） \\
+\dv{N}{t} & $N$ 隨時間的變化率，單位「個 $\div$ 秒」（或個 $\div$ 年）；負值代表 $N$ 在減少 \\
+\lambda & \kw{衰變常數}{decay constant}，單位 $\si{s^{-1}}$（或 $\si{yr^{-1}}$）；每種同位素不同，由實驗測定 \\
+- & 負號表示「減少」 \\
+\end{symlist}
+
+\paragraph{猜一個解。}我們要找一個函數，它的導數等於「它自己乘上 $-\lambda$」。
+你學過的函數中，只有指數函數有這種「微分後還是自己」的性質：$\dv{}{t}\ee^{at} = a\,\ee^{at}$。
+取 $a = -\lambda$，猜 $N(t) = C\ee^{-\lambda t}$。
+
+\paragraph{代進去檢查。}左邊 $\dv{N}{t} = C \cdot (-\lambda)\ee^{-\lambda t} = -\lambda \cdot C\ee^{-\lambda t}$；右邊 $-\lambda N = -\lambda \cdot C\ee^{-\lambda t}$。兩邊相等 \checkmark。
+
+\paragraph{決定常數 $C$。}注意 $C$ 可以是\textbf{任何}數字，方程都成立。要決定 $C$，需要額外的資訊：一開始（$t = 0$）有多少原子核。
+設 $N(0) = N_0$，代入得 $C\ee^{0} = C = N_0$。所以
+\begin{equation}\label{eq:c4-decay-sol}
+  N(t) = N_0\,\ee^{-\lambda t}.
+\end{equation}
+\begin{symlist}
+N_0 & 開始時（$t = 0$）的原子核數目，稱為\kw{初始條件}{initial condition} \\
+\ee^{-\lambda t} & 指數衰減因子，從 1 逐漸減少到 0 \\
+\end{symlist}
+
+\paragraph{半衰期。}數目減到一半所需的時間稱為\kw{半衰期}{half-life}，本講義記作 $t_{\text{半}}$（許多教科書把下標寫成「二分之一」）。
+令 $N_0\ee^{-\lambda t_{\text{半}}} = \frac{N_0}{2}$，兩邊消去 $N_0$、取自然對數：$-\lambda t_{\text{半}} = \ln\frac{1}{2} = -\ln 2$，所以
+\begin{equation}\label{eq:c4-halflife}
+  t_{\text{半}} = \frac{\ln 2}{\lambda} \approx \frac{0.693}{\lambda}.
+\end{equation}
+\begin{symlist}
+t_{\text{半}} & 半衰期：剩下一半所需的時間 \\
+\ln 2 & 2 的自然對數，約 0.693 \\
+\end{symlist}
+
+\begin{example}[碳-14 定年]
+碳-14 的半衰期約 5730 年。(a) 求衰變常數 $\lambda$。(b) 一塊木頭中的碳-14 經過 1000 年後剩下原本的百分之幾？
+(c) 若只剩 25\%，木頭有多老？
+
+\begin{solution}
+(a) 由式~\eqref{eq:c4-halflife}：$\lambda = \dfrac{0.693}{5730\ \text{年}} \approx \SI{1.21e-4}{yr^{-1}}$，
+也就是每年約有萬分之 1.21 的碳-14 衰變。
+
+(b) $\dfrac{N}{N_0} = \ee^{-\lambda t} = \ee^{-1.21\times10^{-4}\times 1000} = \ee^{-0.121} \approx 0.886$，剩約 88.6\%。
+
+(c) 25\% $= \frac{1}{4} = \left(\frac{1}{2}\right)^2$，恰好是兩個半衰期：$2 \times 5730 = 11460$ 年。
+\end{solution}
+\end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=L, width=0.52\textwidth, height=6cm, axis lines=left,
+  xlabel={時間（千年）}, ylabel={剩下的比例 $\frac{N}{N_0}$},
+  xmin=0, xmax=24, ymin=0, ymax=1.12, xtick={0,5.73,11.46,17.19,22.92},
+  xticklabels={0,5.73,11.46,17.19,22.92},
+  ytick={0,0.125,0.25,0.5,1}, yticklabels={0,$\frac18$,$\frac14$,$\frac12$,1},
+  tick label style={font=\scriptsize}, label style={font=\small}, samples=100,
+]
+\addplot[qmblue, very thick, domain=0:24] {exp(-0.121*x)};
+\foreach \t/\v in {5.73/0.5, 11.46/0.25, 17.19/0.125} {
+  \edef\tmp{\noexpand\draw[qmgray, dashed] (axis cs:\t,0) -- (axis cs:\t,\v) -- (axis cs:0,\v);}\tmp
+  \edef\tmp{\noexpand\fill[qmred] (axis cs:\t,\v) circle (2pt);}\tmp
+}
+\node[font=\small, qmred, anchor=west, align=left] at (axis cs:7,0.62) {每過一個半衰期\\（5730 年）剩一半};
+\end{axis}
+\begin{axis}[
+  name=R, at={($(L.east)+(1.5cm,0)$)}, anchor=west,
+  width=0.46\textwidth, height=6cm, axis lines=left,
+  xlabel={時間 $t$}, ylabel={$N(t)$},
+  xmin=0, xmax=3.3, ymin=0, ymax=3.4, xtick=\empty, ytick={1,2,3}, yticklabels={$N_0=1$,$N_0=2$,$N_0=3$},
+  tick label style={font=\scriptsize}, label style={font=\small}, samples=80,
+]
+\addplot[qmteal!50, thick, domain=0:3.2] {1*exp(-x)};
+\addplot[qmteal, very thick, domain=0:3.2] {2*exp(-x)};
+\addplot[qmteal!50, thick, domain=0:3.2] {3*exp(-x)};
+\addplot[qmteal!30, thick, domain=0:3.2] {0.5*exp(-x)};
+\addplot[qmteal!30, thick, domain=0:3.2] {2.5*exp(-x)};
+\node[font=\small, align=left, anchor=west] at (axis cs:1.1,2.5) {同一條方程的\\一整族解 $C\ee^{-\lambda t}$；\\初始條件選出其中一條};
+\end{axis}
+\node[font=\small, anchor=north] at ([yshift=-1.25cm]L.south) {(a) 碳-14 的衰變曲線};
+\node[font=\small, anchor=north] at ([yshift=-1.25cm]R.south) {(b) 不同初始值的解};
+\end{tikzpicture}
+\caption{放射性衰變方程 $\dv{N}{t} = -\lambda N$ 的解。(a) 碳-14：每 5730 年減半。
+(b) 方程本身只決定曲線的「形狀規則」，要知道是哪一條，還需要初始條件 $N(0)$。}
+\label{fig:c4-decay}
+\end{figure}
+
+\begin{keyidea}[微分方程 + 初始條件 = 完整預測]
+圖~\ref{fig:c4-decay}(b) 說明了一個一般原則：微分方程本身有\textbf{無限多個解}（一整族曲線），
+它只規定了「怎麼變」。再給定「一開始在哪裡」（初始條件），才能選出唯一的一條，從而\textbf{預測未來}。
+\end{keyidea}
+
+\subsection{例二：彈簧振動（二階微分方程）}
+
+一個質量 $m$ 的物體掛在彈性係數為 $k_s$ 的彈簧上（在光滑水平面上），偏離平衡位置 $x$ 時，彈簧施加的力是 $F = -k_s x$
+（\kw{虎克定律}{Hooke's law}：拉得越遠，拉回來的力越大；負號表示力總是指向平衡位置）。
+由牛頓第二定律 $F = ma$，而加速度是位置對時間的二階導數 $a = \dv{^2x}{t^2}$：
+\begin{equation}\label{eq:c4-spring}
+  m\dv{^2x}{t^2} = -k_s x
+  \quad\Longleftrightarrow\quad
+  \dv{^2x}{t^2} = -\omega^2 x, \qquad \omega = \sqrt{\frac{k_s}{m}} .
+\end{equation}
+\begin{symlist}
+x(t) & 物體離開平衡位置的位移，單位 m（未知函數） \\
+\dv{^2x}{t^2} & 位移對時間的二階導數，就是加速度，單位 $\si{\metre\per\second\squared}$ \\
+m & 物體質量，單位 kg \\
+k_s & 彈簧的彈性係數，單位 $\si{\newton\per\metre}$（下標 s 是 spring，用來和波數 $k$ 區分） \\
+\omega & 振動的角頻率，單位 $\si{\radian\per\second}$；這裡只是把 $\frac{k_s}{m}$ 取個簡短的名字 \\
+\end{symlist}
+這正是上一節的\textbf{情況 A}：「二階導數 $= -(\text{正數}) \times$ 自己」，所以解會振盪。
+
+\paragraph{猜解並檢查。}試 $x(t) = A\cos(\omega t)$：一次微分 $-A\omega\sin(\omega t)$，再微分 $-A\omega^2\cos(\omega t) = -\omega^2 x$ \checkmark。
+同理 $B\sin(\omega t)$ 也是解。事實上，最一般的解是兩者之和：
+\begin{equation}\label{eq:c4-spring-sol}
+  x(t) = A\cos(\omega t) + B\sin(\omega t).
+\end{equation}
+\begin{symlist}
+A, B & 兩個任意常數，由初始條件決定 \\
+\end{symlist}
+這次有\textbf{兩個}常數，需要\textbf{兩個}初始條件：一開始的\textbf{位置} $x(0)$ 和一開始的\textbf{速度} $\dv{x}{t}(0)$。
+代入 $t = 0$：$x(0) = A$；速度 $\dv{x}{t} = -A\omega\sin\omega t + B\omega\cos\omega t$，所以 $\dv{x}{t}(0) = B\omega$。
+
+\begin{example}[彈簧振子的數字]
+$m = \SI{0.5}{kg}$、$k_s = \SI{200}{\newton\per\metre}$。把物體拉到 $x = \SI{3}{cm}$ 處由靜止放開。求 $\omega$、週期與 $x(t)$。
+
+\begin{solution}
+$\omega = \sqrt{\frac{200}{0.5}} = \sqrt{400} = \SI{20}{\radian\per\second}$；週期 $T = \frac{2\pi}{\omega} = \frac{2\pi}{20} \approx \SI{0.314}{s}$（每秒約振動 3.2 次）。
+初始條件：$x(0) = \SI{0.03}{m} \Rightarrow A = 0.03$；由靜止放開 $\Rightarrow$ 初速 0 $\Rightarrow B = 0$。
+所以 $x(t) = 0.03\cos(20t)$（單位 m，$t$ 以秒計）。
+\end{solution}
+\end{example}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=5.6cm, axis lines=left,
+  xlabel={$t$ (s)}, ylabel={$x$ (cm)},
+  xmin=0, xmax=0.72, ymin=-4.0, ymax=5.2, xtick={0.157,0.314,0.471,0.628}, xticklabels={0.157,0.314,0.471,0.628},
+  ytick={-3,3}, tick label style={font=\scriptsize}, samples=200, clip=false,
+  legend style={at={(0.5,-0.3)}, anchor=north, font=\small, draw=none, legend columns=1},
+]
+\addplot[qmgray, dashed, domain=0:0.72, forget plot] {0};
+\addplot[qmblue, very thick, domain=0:0.68] {3*cos(deg(20*x))}; \addlegendentry{由 3 cm 靜止放開：$x = 3\cos 20t$}
+\addplot[qmorange, very thick, dashed, domain=0:0.68] {2*sin(deg(20*x))}; \addlegendentry{在原點給初速 \SI{40}{cm.s^{-1}}：$x = 2\sin 20t$}
+\draw[<->, qmred, thick] (axis cs:0,4.3) -- node[above, font=\small] {週期 $T \approx \SI{0.314}{s}$} (axis cs:0.314,4.3);
+\end{axis}
+\end{tikzpicture}
+\caption{彈簧方程 $\dv{^2x}{t^2} = -\omega^2 x$ 的兩個解（$\omega = \SI{20}{\radian\per\second}$）。兩者振盪的週期相同（由方程決定），
+振幅與起點不同（由初始條件決定）。}
+\label{fig:c4-spring}
+\end{figure}
+
+\subsection{幾個名詞：階數、常微分與偏微分方程}
+
+\begin{itemize}
+  \item \textbf{階數}\en{order}：方程中出現的最高導數。衰變方程只有一階導數，是\kw{一階微分方程}{first-order}；
+        彈簧方程有二階導數，是\kw{二階微分方程}{second-order}。\textbf{幾階，通常就需要幾個初始條件。}
+  \item 未知函數只有一個變數（例如只依賴 $t$）時，稱為\kw{常微分方程}{ordinary differential equation, ODE}。
+  \item 未知函數有兩個以上變數、方程裡出現偏導數時，稱為\kw{偏微分方程}{partial differential equation, PDE}。
+        例如弦的波動方程 $\pdvsq{y}{t} = v^2\pdvsq{y}{x}$、熱傳導方程 $\pdv{T}{t} = D\pdvsq{T}{x}$。
+\end{itemize}
+下一節會看到：薛丁格方程是一個\textbf{偏微分方程}，對時間是\textbf{一階}、對位置是\textbf{二階}。
+
+\subsection{線性與疊加：量子力學最重要的數學性質}
+
+\begin{definition}[線性微分方程]
+如果一個微分方程中，未知函數及其導數都只以「\textbf{一次方}」出現（沒有平方、沒有互相相乘、沒有放進 $\sin$ 之類的函數裡），
+也沒有不含未知函數的額外項，就稱為\kw{線性}{linear}（更精確地說是「齊次線性」）方程。
+\end{definition}
+衰變方程、彈簧方程、波動方程都是線性的。反例：$\dv{y}{t} = y^2$（出現平方）、單擺的精確方程 $\dv{^2\theta}{t^2} = -\frac{g}{\ell}\sin\theta$（未知函數放進了 $\sin$）都\textbf{不是}線性的。
+
+線性方程有一個神奇的性質：
+\begin{keyidea}[疊加原理]
+若 $f_1$ 和 $f_2$ 都是某個線性方程的解，則對任意常數 $a$、$b$（可以是複數），
+\[
+  a f_1 + b f_2
+\]
+\begin{symlist}
+a f_1 + b f_2 & 兩個解的線性組合（$a$、$b$ 為常數），同樣是解 \\
+\end{symlist}
+也是解。這稱為\kw{疊加原理}{superposition principle}。
+\begin{symlist}
+f_1, f_2 & 同一條線性方程的兩個解 \\
+a, b & 任意常數（在量子力學中通常是複數） \\
+\end{symlist}
+\end{keyidea}
+\textbf{為什麼？}以彈簧方程為例：若 $f_1'' = -\omega^2 f_1$ 且 $f_2'' = -\omega^2 f_2$，則
+$(af_1 + bf_2)'' = af_1'' + bf_2'' = a(-\omega^2 f_1) + b(-\omega^2 f_2) = -\omega^2(af_1 + bf_2)$ \checkmark。
+關鍵只在於「導數的和 = 和的導數」「常數可以提出來」，而這正是線性的意思。
+式~\eqref{eq:c4-spring-sol} 的一般解 $A\cos\omega t + B\sin\omega t$，就是兩個解的疊加。
+
+第 3 章說過，量子力學需要\textbf{疊加}：波包是許多平面波的疊加，雙縫實驗的干涉來自兩個振幅的疊加。
+所以我們在下一節尋找的方程，\textbf{一定必須是線性的}。
+
+\conceptcard{微分方程}{differential equation}
+{描述一個未知函數「怎麼變化」的方程：它把函數與其導數連起來。解是一個（或一族）函數，再由初始條件選出唯一的一個。}
+{衰變 $\dv{N}{t} = -\lambda N$ 的解是 $N_0\ee^{-\lambda t}$，碳-14 每 5730 年減半；
+ 彈簧 $\dv{^2x}{t^2} = -\omega^2 x$ 的解是 $A\cos\omega t + B\sin\omega t$，$m = \SI{0.5}{kg}$、$k_s = \SI{200}{\newton\per\metre}$ 時週期 \SI{0.314}{s}。}
+{幾乎所有物理定律都是微分方程：牛頓第二定律、電路（RC 充放電）、人口成長、傳染病模型（SIR）、藥物在血液中的代謝、
+ 天氣與氣候模型、火箭軌道計算。}
+{微分方程就像一份「導航指示」：它不告訴你目的地在哪，只告訴你「在每個位置該往哪走、走多快」。
+ 只要知道起點（初始條件），照著指示一步步走，就能畫出整條路線。}
+
+\begin{physmeaning}[物理意義：決定論的數學形式]
+第 1 章提到古典物理的\textbf{決定論}：知道現在，就能預測未來。它的數學形式就是「微分方程 + 初始條件」。
+\begin{itemize}
+  \item \textbf{牛頓力學}：方程對時間是二階，所以需要「現在的位置」和「現在的速度」兩個初始條件。
+  \item \textbf{量子力學}：下一節會看到，薛丁格方程對時間是\textbf{一階}，所以只需要「現在的波函數 $\Psi(x,0)$」，就能決定所有未來的 $\Psi(x,t)$。
+\end{itemize}
+所以，量子力學在「波函數的演化」這個層次上，\textbf{仍然是決定論的}；不確定性只出現在「測量」時（第 3 章的玻恩規則與塌縮）。
+這是一個常被誤解的重點：量子力學並不是「什麼都隨機」。
+\end{physmeaning}
+
+\begin{simplebox}[白話版：微分方程]
+普通方程問：「哪個\textbf{數字}符合條件？」微分方程問：「哪個\textbf{函數（整條曲線）}符合條件？」
+條件的形式是「在每一點，曲線變化的方式要如何如何」。解的方法經常就是\textbf{猜}一個函數，再代進去檢查。
+方程只給出規則，起點要另外告訴它。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{「推導」薛丁格方程}
+\label{sec:c4-derive}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+數學工具已經備齊。現在要回答本章最核心的問題：\textbf{波函數 $\Psi(x,t)$ 隨時間變化，遵守什麼方程？}
+我們會像 1925 年底的薛丁格一樣，用已知的實驗事實當線索，一步一步把這條方程「湊」出來。
+\end{bridge}
+
+\subsection{我們要找的方程必須滿足哪些條件？}
+
+在動手之前，先列出「合格的方程」必須具備的性質。這些都是前幾章建立的實驗事實：
+\begin{enumerate}
+  \item \textbf{德布羅意與愛因斯坦的關係}（第 1、3 章）：自由粒子的平面波 $\ee^{\ii(kx - \omega t)}$ 必須是解，而且它的
+        動量 $p = \hbar k$、能量 $E = \hbar\omega$。
+        （提醒：$\hbar = \frac{h}{2\pi} \approx \SI{1.055e-34}{J.s}$ 稱為\kw{約化普朗克常數}{reduced Planck constant}；
+        $k = \frac{2\pi}{\lambda}$ 是波數，$\omega = 2\pi\nu$ 是角頻率。）
+  \item \textbf{能量守恆}：粒子的總能量 $=$ 動能 $+$ 位能。對一般（遠慢於光速）的粒子，動能 $K = \frac12 mv^2 = \frac{p^2}{2m}$，所以
+        \begin{equation}\label{eq:c4-energy}
+          E = \frac{p^2}{2m} + V .
+        \end{equation}
+\begin{symlist}
+E & 粒子的總能量，單位 J \\
+p & 粒子的動量，單位 $\si{\kilogram\metre\per\second}$ \\
+m & 粒子質量，單位 kg \\
+\frac{p^2}{2m} & 動能：由 $K = \frac12 mv^2$ 與 $p = mv$ 消去 $v$ 得到 \\
+V & 位能，單位 J；一般會隨位置改變，寫成 $V(x)$ \\
+\end{symlist}
+  \item \textbf{線性}：必須允許疊加，才能描述波包與干涉（上一節）。
+  \item \textbf{對時間是一階}：這樣只要知道現在的 $\Psi$ 就能預測未來。（第 3 章說過，波函數包含了粒子的\textbf{一切}資訊；
+        如果還需要額外知道 $\pdv{\Psi}{t}$，那 $\Psi$ 就不是「一切」了。）
+\end{enumerate}
+
+\subsection{第一步：自由粒子}
+
+先考慮最簡單的情況：沒有受力的\kw{自由粒子}{free particle}，位能 $V = 0$，能量只有動能 $E = \frac{p^2}{2m}$。
+它的波函數是平面波
+\begin{equation}\label{eq:c4-pw}
+  \Psi(x,t) = A\,\ee^{\ii(kx - \omega t)} .
+\end{equation}
+\begin{symlist}
+A & 振幅（一個常數，可以是複數） \\
+k & 波數，與動量的關係 $p = \hbar k$ \\
+\omega & 角頻率，與能量的關係 $E = \hbar\omega$ \\
+\end{symlist}
+
+我們的策略是：\textbf{找出「什麼樣的微分運算」能把 $E$ 和 $p$ 從 $\Psi$ 裡「拉出來」}，然後把 $E = \frac{p^2}{2m}$ 翻譯成一條關於 $\Psi$ 的方程。
+
+\paragraph{(a) 對時間微分，拉出能量。}由式~\eqref{eq:c4-pw-derivs}：
+\[
+  \pdv{\Psi}{t} = -\ii\omega\,\Psi .
+\]
+\begin{symlist}
+\pdv{\Psi}{t} & 波函數對時間的偏導數（$x$ 固定） \\
+\end{symlist}
+我們想得到 $E\Psi = \hbar\omega\Psi$。右邊多了一個 $-\ii$，少了一個 $\hbar$。兩邊同乘 $\ii\hbar$，利用 $\ii \cdot (-\ii) = -\ii^2 = 1$：
+\begin{equation}\label{eq:c4-step-E}
+  \ii\hbar\pdv{\Psi}{t} = \ii\hbar \cdot (-\ii\omega)\Psi = \hbar\omega\,\Psi = E\,\Psi .
+\end{equation}
+\begin{symlist}
+\ii\hbar\pdv{}{t} & 「對時間微分再乘 $\ii\hbar$」這個操作，作用在平面波上會得到「能量 $\times$ 平面波」 \\
+\ii & 虛數單位，$\ii^2 = -1$ \\
+\end{symlist}
+
+\paragraph{(b) 對位置微分，拉出動量。}同樣由式~\eqref{eq:c4-pw-derivs}：$\pdv{\Psi}{x} = \ii k\Psi$。乘上 $-\ii\hbar$：
+\[
+  -\ii\hbar\pdv{\Psi}{x} = -\ii\hbar \cdot \ii k\,\Psi = \hbar k\,\Psi = p\,\Psi .
+\]
+\begin{symlist}
+-\ii\hbar\pdv{}{x} & 這正是第 3 章的\kw{動量算符}{momentum operator} $\op{p}$ \\
+\end{symlist}
+我們需要的是 $p^2$，所以\textbf{做兩次}：再對 $x$ 微分一次，
+\begin{equation}\label{eq:c4-step-p2}
+  \pdvsq{\Psi}{x} = (\ii k)^2\Psi = -k^2\Psi
+  \quad\Longrightarrow\quad
+  -\hbar^2\pdvsq{\Psi}{x} = \hbar^2k^2\,\Psi = p^2\,\Psi .
+\end{equation}
+\begin{symlist}
+\pdvsq{\Psi}{x} & 波函數對位置的二階偏導數（$t$ 固定） \\
+(\ii k)^2 & $= \ii^2k^2 = -k^2$ \\
+-\hbar^2 & 乘上它是為了把 $-k^2$ 變成 $\hbar^2k^2 = p^2$ \\
+\end{symlist}
+兩邊除以 $2m$，就得到動能：
+\[
+  -\frac{\hbar^2}{2m}\pdvsq{\Psi}{x} = \frac{p^2}{2m}\,\Psi .
+\]
+\begin{symlist}
+-\frac{\hbar^2}{2m}\pdvsq{}{x} & 「動能的操作」：作用在平面波上得到「動能 $\times$ 平面波」 \\
+\end{symlist}
+
+\paragraph{(c) 用能量關係把兩邊接起來。}對自由粒子 $E = \frac{p^2}{2m}$，所以 $E\Psi = \frac{p^2}{2m}\Psi$。把 (a) 與 (b) 的結果代入兩邊：
+\begin{equation}\label{eq:c4-free-se}
+  \boxed{\ \ii\hbar\pdv{\Psi}{t} = -\frac{\hbar^2}{2m}\pdvsq{\Psi}{x}\ }
+\end{equation}
+\begin{symlist}
+\Psi(x,t) & 自由粒子的波函數 \\
+\ii\hbar\pdv{\Psi}{t} & 左邊：對應總能量 $E$ \\
+-\frac{\hbar^2}{2m}\pdvsq{\Psi}{x} & 右邊：對應動能 $\frac{p^2}{2m}$ \\
+\end{symlist}
+這就是\kw{自由粒子的薛丁格方程}{free-particle Schrödinger equation}。
+
+\paragraph{(d) 檢查：它是線性的嗎？}方程中 $\Psi$ 只以一次方出現，所以是線性的。因此\textbf{任何}平面波的疊加
+（例如第 3 章的波包 $\sum_j A_j\ee^{\ii(k_jx - \omega_jt)}$，只要每一個都滿足 $\hbar\omega_j = \frac{\hbar^2k_j^2}{2m}$）也都是解。
+這很關鍵：我們是用「單一平面波」湊出方程的，但方程對所有波包都成立。
+
+\subsection{第二步：加上位能}
+
+粒子受力時（例如電子被原子核吸引），總能量變成 $E = \frac{p^2}{2m} + V(x)$。
+最自然的推廣是：在右邊加上「位能 $\times\,\Psi$」這一項。於是得到
+\begin{keyidea}[含時薛丁格方程（一維）]
+\begin{equation}\label{eq:c4-tdse}
+  \ii\hbar\pdv{\Psi(x,t)}{t} = -\frac{\hbar^2}{2m}\pdvsq{\Psi(x,t)}{x} + V(x)\,\Psi(x,t)
+\end{equation}
+\begin{symlist}
+\Psi(x,t) & 粒子的波函數（複數值），$|\Psi|^2$ 是機率密度，單位 $\si{m^{-1}}$（一維） \\
+\ii & 虛數單位，$\ii^2 = -1$ \\
+\hbar & 約化普朗克常數，$\frac{h}{2\pi} \approx \SI{1.055e-34}{J.s} \approx \SI{6.58e-16}{eV.s}$ \\
+m & 粒子的質量（電子 $m_e \approx \SI{9.109e-31}{kg}$） \\
+V(x) & 位能函數：粒子在位置 $x$ 時的位能，單位 J；由問題本身給定（例如庫侖吸引、彈簧、牆壁） \\
+\pdv{}{t},\ \pdvsq{}{x} & 對時間的一階偏導數、對位置的二階偏導數（\S\ref{sec:c4-partial}） \\
+\end{symlist}
+\end{keyidea}
+這就是\kw{含時薛丁格方程}{time-dependent Schrödinger equation}，是非相對論量子力學的基本方程。
+\textbf{「含時」}的意思是方程裡有時間 $t$，它描述波函數如何隨時間演化（之後會遇到不含時的版本）。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  box/.style={draw=qmblue, fill=qmblue!5, rounded corners, align=center, minimum height=1.1cm, text width=3.4cm},
+  res/.style={draw=qmred, fill=qmred!5, rounded corners, align=center, minimum height=1.3cm, text width=6.6cm}]
+  \node[box] (e) at (0,2.6) {$E = \hbar\omega$\\（愛因斯坦）};
+  \node[box] (p) at (4.3,2.6) {$p = \hbar k$\\（德布羅意）};
+  \node[box] (c) at (8.6,2.6) {$E = \dfrac{p^2}{2m} + V$\\（能量守恆）};
+  \node[box] (op1) at (0,0) {$E \;\to\; \ii\hbar\pdv{}{t}$};
+  \node[box] (op2) at (4.3,0) {$p \;\to\; -\ii\hbar\pdv{}{x}$\\$\dfrac{p^2}{2m} \to -\dfrac{\hbar^2}{2m}\pdvsq{}{x}$};
+  \node[res] (se) at (4.3,-2.9) {$\displaystyle\ii\hbar\pdv{\Psi}{t} = -\frac{\hbar^2}{2m}\pdvsq{\Psi}{x} + V\Psi$};
+  \draw[->, thick] (e) -- node[right, font=\scriptsize, align=left] {作用在\\平面波上} (op1);
+  \draw[->, thick] (p) -- node[right, font=\scriptsize, align=left] {作用在\\平面波上} (op2);
+  \draw[->, thick] (op1) |- (se);
+  \draw[->, thick] (op2) -- (se);
+  \draw[->, thick] (c) |- node[pos=0.25, right, font=\scriptsize, align=left] {把能量關係\\翻譯成\\微分運算} (se);
+\end{tikzpicture}
+\caption{「湊出」薛丁格方程的邏輯：把能量與動量「翻譯」成對時間與位置的微分操作，再代入能量守恆。}
+\label{fig:c4-derive-flow}
+\end{figure}
+
+\subsection{這真的是「推導」嗎？}
+
+\begin{keyidea}[小心一個常見的誤解：薛丁格方程不是被「證明」出來的]
+上面的過程\textbf{不是}嚴格的數學推導，而是一個\textbf{有根據的猜測}：
+\begin{itemize}
+  \item 我們只用平面波（自由粒子）湊出方程，然後\textbf{假設}加入位能後同樣的形式仍然成立；
+  \item $E = \hbar\omega$、$p = \hbar k$ 本身就是從實驗歸納出來的假設；
+  \item 我們要求方程是線性的、對時間一階，也是出於「希望它能描述干涉與決定波函數」的考量。
+\end{itemize}
+薛丁格方程的地位和牛頓第二定律 $F = ma$ 一樣：它是理論的\textbf{基本假設（公設）}，不能從更基本的東西推導出來。
+我們相信它，是因為它的預測與\textbf{大量實驗}吻合：氫原子光譜（第 10 章）、化學鍵、半導體的性質、穿隧效應（第 5 章）、
+雷射、原子鐘……到目前為止，在它適用的範圍內（速度遠小於光速、粒子數不變），從來沒有被實驗推翻過。
+\end{keyidea}
+
+\begin{history}[薛丁格的「假期」]
+1925 年秋天，奧地利物理學家\kw{薛丁格}{Erwin Schrödinger}在瑞士蘇黎世任教。
+據當時的同事回憶，在一次討論會上，他報告了德布羅意的物質波想法；主持人德拜\en{Peter Debye}評論說：
+「既然有波，就應該有一個\textbf{波動方程}。」
+幾週後，薛丁格在 1925 年底到 1926 年初的假期中找到了這條方程，並在 1926 年上半年連續發表了一系列論文，
+第一篇就用它算出了氫原子的能階，與玻爾模型、以及光譜實驗完全一致。
+同一時期，海森堡等人已經用完全不同的「矩陣」形式建立了量子力學；不久後大家發現，兩種形式在數學上是等價的（第 7 章）。
+薛丁格因此與狄拉克共同獲得 1933 年諾貝爾物理獎。
+\end{history}
+
+\subsection{為什麼方程裡有 $\ii$？為什麼不是其他形式？（選讀）}
+
+你可能會問：一般的波動方程（例如弦的振動）是 $\pdvsq{y}{t} = v^2\pdvsq{y}{x}$，裡面沒有 $\ii$。為什麼量子力學非要 $\ii$ 不可？
+這一小節說明兩個「看似合理」的替代方案為什麼行不通。跳過不影響後面的閱讀。
+
+\paragraph{替代方案一：去掉 $\ii$。}試試 $\pdv{\Psi}{t} = D\pdvsq{\Psi}{x}$（$D$ 是某個正的實數常數）。
+把平面波代入：左邊得 $-\ii\omega\Psi$，右邊得 $-Dk^2\Psi$，所以 $\omega = -\ii Dk^2$——$\omega$ 變成了\textbf{虛數}！
+代回平面波，時間部分變成 $\ee^{-\ii\omega t} = \ee^{-Dk^2t}$，這是\textbf{指數衰減}而不是振盪。
+事實上，這條方程就是熱傳導方程：它描述溫度差如何「抹平」，而不是波如何傳播。
+沒有 $\ii$，波函數會隨時間消失，總機率不再是 1——這顯然不行。
+
+\paragraph{替代方案二：用對時間的二階導數。}試試像弦一樣的 $\pdvsq{\Psi}{t} = v^2\pdvsq{\Psi}{x}$。代入平面波得 $\omega^2 = v^2k^2$，即 $\omega = vk$。
+但物質波要求 $\hbar\omega = \frac{\hbar^2k^2}{2m}$，也就是 $\omega \propto k^2$，而不是 $\omega \propto k$。兩者不符。
+（而且對時間二階的方程需要兩個初始條件，違反了「$\Psi$ 包含一切資訊」的要求。）
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.72\textwidth, height=6.2cm, axis lines=left,
+  xlabel={波數 $k$（越大 $\Rightarrow$ 波長越短）}, ylabel={角頻率 $\omega$},
+  xmin=0, xmax=3.3, ymin=0, ymax=5.4, xtick=\empty, ytick=\empty,
+  label style={font=\small}, samples=60, clip=false,
+]
+\addplot[qmorange, very thick, domain=0:3.1] {1.2*x};
+\addplot[qmblue, very thick, domain=0:3.1] {0.5*x^2};
+\node[qmorange, font=\small, anchor=west] at (axis cs:3.12,3.72) {光：$\omega = ck$（直線）};
+\node[qmblue, font=\small, anchor=east, align=right] at (axis cs:2.6,4.7) {物質波：$\omega = \dfrac{\hbar k^2}{2m}$（拋物線）};
+\end{axis}
+\end{tikzpicture}
+\caption{兩種\kw{色散關係}{dispersion relation}（$\omega$ 與 $k$ 的關係，示意）。光在真空中 $\omega \propto k$；
+自由粒子的物質波 $\omega \propto k^2$。薛丁格方程「對時間一階、對位置二階」的結構，正是為了產生右邊這條拋物線。}
+\label{fig:c4-dispersion}
+\end{figure}
+
+\paragraph{結論。}「對時間一階、對位置二階」再配上 $\ii$，是同時滿足
+（1）$\omega \propto k^2$、（2）平面波會振盪而不衰減、（3）只需要一個初始條件 的最簡單選擇。
+\textbf{$\ii$ 不是數學裝飾，而是波函數之所以是「波」而不是「擴散的墨水」的原因。}
+這也是第 2 章要花那麼多篇幅介紹複數的原因：量子力學的基本方程本身就是複數的。
+
+\subsection{用真實數字檢查一次}
+
+\begin{example}[1 eV 的自由電子]
+一個動能 \SI{1.00}{eV} 的自由電子，用平面波描述。求它的 $p$、$k$、波長 $\lambda$ 與角頻率 $\omega$，並驗證平面波確實滿足式~\eqref{eq:c4-free-se}。
+
+\begin{solution}
+\textbf{能量換成焦耳：}$E = \SI{1.00}{eV} = \SI{1.602e-19}{J}$。
+
+\textbf{動量：}由 $E = \frac{p^2}{2m}$，$p = \sqrt{2mE} = \sqrt{2 \times \num{9.109e-31} \times \num{1.602e-19}} \approx \SI{5.40e-25}{\kilogram\metre\per\second}$。
+
+\textbf{波數與波長：}$k = \frac{p}{\hbar} = \frac{\num{5.40e-25}}{\num{1.055e-34}} \approx \SI{5.12e9}{m^{-1}}$；
+$\lambda = \frac{2\pi}{k} \approx \SI{1.23e-9}{m} = \SI{1.23}{nm}$（約 10 個原子的寬度）。
+
+\textbf{角頻率：}$\omega = \frac{E}{\hbar} = \frac{\num{1.602e-19}}{\num{1.055e-34}} \approx \SI{1.52e15}{\radian\per\second}$。
+
+\textbf{驗證方程：}把平面波代入式~\eqref{eq:c4-free-se}，左邊 $= \hbar\omega\Psi$，右邊 $= \frac{\hbar^2k^2}{2m}\Psi$。
+兩邊相等的條件是 $\hbar\omega = \frac{\hbar^2k^2}{2m}$。計算右邊：
+\[
+  \frac{\hbar^2k^2}{2m} = \frac{(\num{1.055e-34})^2 \times (\num{5.12e9})^2}{2 \times \num{9.109e-31}}
+  \approx \SI{1.60e-19}{J}
+\]
+\begin{symlist}
+\hbar^2k^2 & $= p^2$，動量的平方 \\
+2m & 電子質量的兩倍 \\
+\end{symlist}
+而左邊 $\hbar\omega = E = \SI{1.602e-19}{J}$。兩者相等（差異來自四捨五入）\checkmark。
+\end{solution}
+\end{example}
+
+\begin{simplebox}[白話版：薛丁格方程是怎麼來的]
+物理學家手上有三條線索：「能量對應振動的快慢」、「動量對應波的疏密」、「總能量 = 動能 + 位能」。
+他們發現：對時間微分可以「讀出」振動快慢（能量），對位置微分可以「讀出」疏密（動量）。
+把「總能量 = 動能 + 位能」這句話，改用「微分」的語言重寫一次，就得到了薛丁格方程。
+它不是被證明出來的定理，而是一個大膽的猜測——一個後來被無數實驗證實的猜測。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{方程每一項的意義}
+\label{sec:c4-terms}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節我們「湊」出了薛丁格方程。但一條方程如果只會背、不知道每一項在說什麼，是用不出來的。
+\textbf{方程的每一項各代表什麼物理？什麼是「哈密頓算符」？位能 $V(x)$ 又怎麼畫、怎麼讀？}
+\end{bridge}
+
+\subsection{把方程拆開看}
+
+把式~\eqref{eq:c4-tdse} 的每一項標上名字：
+\begin{equation}\label{eq:c4-tdse-braces}
+  \underbrace{\ii\hbar\pdv{\Psi}{t}}_{\substack{\text{總能量}\\\text{（決定 $\Psi$ 怎麼隨時間變）}}}
+  = \underbrace{-\frac{\hbar^2}{2m}\pdvsq{\Psi}{x}}_{\substack{\text{動能}\\\text{（由波函數的彎曲決定）}}}
+  + \underbrace{V(x)\Psi}_{\substack{\text{位能}\\\text{（由環境決定）}}}
+\end{equation}
+\begin{symlist}
+\ii\hbar\pdv{\Psi}{t} & 「總能量」項：波函數在每一點隨時間變化的速率，乘上 $\ii\hbar$ \\
+-\frac{\hbar^2}{2m}\pdvsq{\Psi}{x} & 「動能」項：波函數沿 $x$ 方向的曲率，乘上 $-\frac{\hbar^2}{2m}$ \\
+V(x)\Psi & 「位能」項：每一點的位能值乘上該點的波函數值 \\
+\end{symlist}
+它就是「\textbf{總能量 $=$ 動能 $+$ 位能}」這句話的量子版本。下面逐項說明。
+
+\subsection{動能項：波函數彎得越厲害，動能越大}
+
+\paragraph{為什麼是二階導數？}第 3 章的動量算符是 $\op{p} = -\ii\hbar\pdv{}{x}$。動能是 $\frac{p^2}{2m}$，所以「動能算符」應該是 $\op{p}$ 作用\textbf{兩次}再除以 $2m$：
+\begin{equation}\label{eq:c4-K-op}
+  \op{K} = \frac{\op{p}^{\,2}}{2m}
+  = \frac{1}{2m}\left(-\ii\hbar\pdv{}{x}\right)\!\left(-\ii\hbar\pdv{}{x}\right)
+  = \frac{(-\ii\hbar)^2}{2m}\pdvsq{}{x}
+  = -\frac{\hbar^2}{2m}\pdvsq{}{x}.
+\end{equation}
+\begin{symlist}
+\op{K} & 動能算符（「帽子」$\hat{\ }$ 表示它是一個\textbf{算符}，稍後說明） \\
+\op{p}^{\,2} & 動量算符連續作用兩次：先做一次 $-\ii\hbar\pdv{}{x}$，對結果再做一次 \\
+(-\ii\hbar)^2 & $= \ii^2\hbar^2 = -\hbar^2$ \\
+\end{symlist}
+
+\paragraph{曲率與動能。}回想 \S\ref{sec:c4-curvature}：二階導數衡量曲線的彎曲程度。以 $\psi = \sin(kx)$ 為例，
+$-\frac{\hbar^2}{2m}\psi'' = \frac{\hbar^2k^2}{2m}\psi$。$k$ 越大，波越密、彎得越厲害，動能 $\frac{\hbar^2k^2}{2m}$ 就越大。
+\begin{keyidea}[曲率 = 動能]
+\textbf{波函數「扭」得越厲害（波長越短、彎曲越急），粒子的動能就越大。}
+平緩的波函數對應慢吞吞的粒子，劇烈起伏的波函數對應飛快的粒子。
+這和德布羅意關係 $p = \frac{h}{\lambda}$ 是同一件事：波長短 $\Rightarrow$ 動量大 $\Rightarrow$ 動能大。
+\end{keyidea}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=L, width=0.48\textwidth, height=4.0cm, axis lines=middle, xtick=\empty, ytick=\empty,
+  xmin=-4.2, xmax=4.4, ymin=-1.2, ymax=1.3, samples=200, xlabel={$x$}, ylabel={$\psi$},
+  every axis x label/.style={at={(ticklabel* cs:1.0)}, anchor=west},
+  every axis y label/.style={at={(ticklabel* cs:1.0)}, anchor=south},
+]
+\addplot[qmblue, very thick, domain=-4:4] {exp(-x^2/5)*cos(deg(1.5*x))};
+\end{axis}
+\begin{axis}[
+  name=R, at={($(L.east)+(1.4cm,0)$)}, anchor=west,
+  width=0.48\textwidth, height=4.0cm, axis lines=middle, xtick=\empty, ytick=\empty,
+  xmin=-4.2, xmax=4.4, ymin=-1.2, ymax=1.3, samples=300, xlabel={$x$}, ylabel={$\psi$},
+  every axis x label/.style={at={(ticklabel* cs:1.0)}, anchor=west},
+  every axis y label/.style={at={(ticklabel* cs:1.0)}, anchor=south},
+]
+\addplot[qmorange, very thick, domain=-4:4] {exp(-x^2/5)*cos(deg(5*x))};
+\end{axis}
+\node[font=\small, align=center, anchor=north] at ([yshift=-0.2cm]L.south) {(a) 起伏平緩（波長長）\\$\Rightarrow$ 曲率小 $\Rightarrow$ \textbf{動能小}};
+\node[font=\small, align=center, anchor=north] at ([yshift=-0.2cm]R.south) {(b) 起伏劇烈（波長短）\\$\Rightarrow$ 曲率大 $\Rightarrow$ \textbf{動能大}};
+\end{tikzpicture}
+\caption{兩個波函數（示意）。動能項 $-\frac{\hbar^2}{2m}\pdvsq{\Psi}{x}$ 量的是「彎曲程度」，所以右邊的粒子動能大得多。}
+\label{fig:c4-wiggle}
+\end{figure}
+
+\paragraph{用數字感受。}對電子而言，常用的組合常數是
+\begin{equation}\label{eq:c4-hb2m}
+  \frac{\hbar^2}{2m_e} \approx \SI{6.10e-39}{J.m^2} \approx \SI{0.0381}{eV.nm^2}.
+\end{equation}
+\begin{symlist}
+\frac{\hbar^2}{2m_e} & 電子的「動能常數」：乘上 $k^2$ 就得到動能 \\
+m_e & 電子質量 $\approx \SI{9.109e-31}{kg}$ \\
+\si{eV.nm^2} & 「電子伏特 $\times$ 奈米平方」：當 $k$ 用 $\si{nm^{-1}}$ 表示時，乘出來的能量就是 eV \\
+\end{symlist}
+波長 \SI{1}{nm} 的電子：$k = \frac{2\pi}{\SI{1}{nm}} \approx \SI{6.28}{nm^{-1}}$，動能 $\approx 0.0381 \times 6.28^2 \approx \SI{1.50}{eV}$。
+波長減半為 \SI{0.5}{nm}：$k$ 加倍，動能變 4 倍，約 \SI{6.0}{eV}。
+
+\paragraph{質量的角色。}動能項前面有 $\frac{1}{m}$。同樣的彎曲程度，質量越大，動能越小。
+換個角度說：要得到同樣的動能，重的粒子波長短得多。這就是為什麼日常的重物體幾乎看不到波動性（第 3 章），
+也是為什麼\textbf{電子}（很輕）是量子效應最明顯的主角。
+
+\subsection{位能項：只是乘法}
+
+位能項 $V(x)\Psi(x,t)$ 的操作非常簡單：\textbf{在每一個位置 $x$，把該處的位能值乘上該處的波函數值。}
+它不涉及任何微分。位能函數 $V(x)$ 就是你在高中學過的那個位能：
+\begin{itemize}
+  \item 重力位能 $V = mgh$（$h$ 是高度）；
+  \item 彈簧位能 $V = \frac12 k_s x^2$；
+  \item 電位能：電荷 $q_1$、$q_2$ 距離 $r$ 時 $V = \frac{q_1q_2}{4\pi\varepsilon_0 r}$。例如氫原子中電子與質子之間 $V(r) = -\frac{e^2}{4\pi\varepsilon_0 r}$（負號表示互相吸引）。
+\end{itemize}
+$V(x)$ 描述粒子所處的\textbf{環境}：是被原子核吸引、被關在一個小盒子裡、還是面對一道牆。
+\textbf{不同的物理問題，差別只在於 $V(x)$ 不同}，薛丁格方程的其他部分完全一樣。
+第 5 章以後的每一章，幾乎都是「換一個 $V(x)$，再解一次薛丁格方程」。
+
+\subsection{左邊：$\ii\hbar\pdv{}{t}$ 決定下一瞬間}
+
+把方程兩邊同除以 $\ii\hbar$（利用 $\frac{1}{\ii} = -\ii$，因為 $\ii \cdot (-\ii) = 1$）：
+\begin{equation}\label{eq:c4-tdse-rate}
+  \pdv{\Psi}{t} = -\frac{\ii}{\hbar}\left[-\frac{\hbar^2}{2m}\pdvsq{\Psi}{x} + V(x)\Psi\right].
+\end{equation}
+\begin{symlist}
+\pdv{\Psi}{t} & 波函數在每一點隨時間變化的速率 \\
+-\frac{\ii}{\hbar} & $\frac{1}{\ii\hbar}$ 的另一種寫法 \\
+\end{symlist}
+這個形式說明了方程的用法：
+\begin{enumerate}
+  \item 知道\textbf{現在}的波函數 $\Psi(x,t)$，就能算出右邊（只需要對 $x$ 微分和乘上 $V$）；
+  \item 右邊告訴我們 $\Psi$ 在\textbf{每一點}的變化率 $\pdv{\Psi}{t}$；
+  \item 往前走一小段時間 $\Delta t$：$\Psi(x, t + \Delta t) \approx \Psi(x,t) + \pdv{\Psi}{t}\,\Delta t$；
+  \item 重複以上步驟，就能一步步算出所有未來的波函數。
+\end{enumerate}
+這正是電腦模擬量子系統的基本想法（實際使用的方法更精巧，但原理相同）。
+
+\paragraph{$-\ii$ 的幾何意義。}第 2 章學過：乘上 $\ii$ 等於在複數平面上\textbf{旋轉 $90^\circ$}。
+方程說 $\Psi$ 的變化率是「某個東西 $\times(-\ii)$」，也就是變化的方向與 $\Psi$ 本身「轉了 $90^\circ$」。
+一個箭頭如果每一刻都朝著「與自己垂直」的方向改變，它不會變長也不會變短，而是\textbf{繞圈旋轉}——
+就像用繩子甩一顆球，速度永遠垂直於繩子，球就繞圓周運動。這是波函數會「振盪」而不是「衰減」的深層原因（見 \S\ref{sec:c4-stationary} 的圖）。
+
+\subsection{算符與哈密頓算符}
+
+我們已經遇到好幾個「帶帽子」的符號：$\op{p}$、$\op{K}$。它們都是算符。
+
+\begin{definition}[算符]
+一個\kw{算符}{operator}是一個「\textbf{把函數變成另一個函數}」的規則。通常在符號上加一頂「帽子」$\hat{\ }$ 表示。
+\end{definition}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+算符 & 作用規則 & 例子：作用在 $f(x) = x^3$ 上 \\
+\midrule
+$\dv{}{x}$ & 對 $x$ 微分 & $3x^2$ \\
+$\op{x}$（位置算符） & 乘上 $x$ & $x \cdot x^3 = x^4$ \\
+$\op{p} = -\ii\hbar\dv{}{x}$ & 微分再乘 $-\ii\hbar$ & $-3\ii\hbar x^2$ \\
+$V(x)$（位能） & 乘上 $V(x)$ & 若 $V = 5x^2$，得 $5x^5$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+把動能算符與位能加起來，就得到量子力學最重要的算符：
+
+\begin{definition}[哈密頓算符]
+\begin{equation}\label{eq:c4-H}
+  \op{H} = -\frac{\hbar^2}{2m}\pdvsq{}{x} + V(x) = \frac{\op{p}^{\,2}}{2m} + V(x).
+\end{equation}
+\begin{symlist}
+\op{H} & \kw{哈密頓算符}{Hamiltonian operator}，簡稱「哈密頓量」，代表\textbf{總能量} \\
+\frac{\op{p}^{\,2}}{2m} & 動能算符 \\
+V(x) & 位能（作為算符就是「乘上 $V(x)$」） \\
+\end{symlist}
+用它，薛丁格方程可以寫得非常簡潔：
+\begin{equation}\label{eq:c4-tdse-H}
+  \ii\hbar\pdv{\Psi}{t} = \op{H}\Psi .
+\end{equation}
+\begin{symlist}
+\op{H}\Psi & 哈密頓算符「作用」在 $\Psi$ 上的結果：$-\frac{\hbar^2}{2m}\pdvsq{\Psi}{x} + V\Psi$ \\
+\end{symlist}
+\end{definition}
+
+名稱來自愛爾蘭數學家\kw{哈密頓}{William Rowan Hamilton}。他在 1830 年代用一個「總能量函數」$H(x,p) = \frac{p^2}{2m} + V(x)$
+重新改寫了牛頓力學。量子力學的做法，就是把這個古典的能量函數中的 $p$ 換成算符 $\op{p}$。
+
+\begin{example}[讓 $\op{H}$ 作用在兩個函數上]
+設 $V = 0$（自由粒子）。計算 (a) $\op{H}\sin(kx)$；(b) $\op{H}\,\ee^{-x^2}$（$x$ 以某個長度單位計）。比較兩個結果。
+
+\begin{solution}
+$V = 0$ 時 $\op{H} = -\frac{\hbar^2}{2m}\dv{^2}{x^2}$。
+
+(a) $\dv{}{x}\sin kx = k\cos kx$，$\dv{^2}{x^2}\sin kx = -k^2\sin kx$，所以
+\[
+  \op{H}\sin(kx) = -\frac{\hbar^2}{2m}(-k^2\sin kx) = \frac{\hbar^2k^2}{2m}\,\sin(kx).
+\]
+\begin{symlist}
+\frac{\hbar^2k^2}{2m} & 一個\textbf{常數}（不依賴 $x$） \\
+\end{symlist}
+結果是\textbf{原來的函數乘上一個常數}。
+
+(b) 用連鎖律：$\dv{}{x}\ee^{-x^2} = -2x\,\ee^{-x^2}$；再用乘法規則：$\dv{}{x}(-2x\,\ee^{-x^2}) = -2\ee^{-x^2} + 4x^2\ee^{-x^2}$。所以
+\[
+  \op{H}\,\ee^{-x^2} = -\frac{\hbar^2}{2m}(4x^2 - 2)\,\ee^{-x^2}.
+\]
+\begin{symlist}
+(4x^2 - 2) & 一個\textbf{隨 $x$ 改變}的因子 \\
+\end{symlist}
+這次結果\textbf{不是}原函數乘上常數：前面的因子隨 $x$ 改變，形狀變了。
+
+\textbf{比較：}$\sin(kx)$ 被 $\op{H}$ 作用後「形狀不變、只被放大」；$\ee^{-x^2}$ 則被「變形」了。
+第 \ref{sec:c4-separation} 節會看到，像 $\sin(kx)$ 這種特別的函數稱為 $\op{H}$ 的\textbf{本徵函數}，
+它們對應\textbf{能量確定}的狀態；而 $\ee^{-x^2}$ 這種則是許多不同能量的混合。
+\end{solution}
+\end{example}
+
+\begin{keyidea}[小心一個常見的誤解：$\op{H}\Psi$ 不是「$H$ 乘以 $\Psi$」]
+$\op{H}\Psi$ 的意思是「把 $\op{H}$ 這個操作\textbf{施加}在 $\Psi$ 上」，而不是兩個數相乘。
+所以順序很重要：$\op{p}\,(x\psi)$（先乘 $x$ 再微分）與 $x\,(\op{p}\psi)$（先微分再乘 $x$）一般\textbf{不相等}。
+同理，$\op{p}^{\,2}\psi$ 是「微分兩次」，不是把某個數字平方。這種「順序有關」的性質，是第 7 章對易子與不確定性原理的根源。
+\end{keyidea}
+
+\conceptcard{哈密頓算符}{Hamiltonian operator}
+{代表系統\textbf{總能量}的算符：$\op{H} = -\frac{\hbar^2}{2m}\pdvsq{}{x} + V(x)$（動能 $+$ 位能）。它同時決定了波函數如何隨時間演化：$\ii\hbar\pdv{\Psi}{t} = \op{H}\Psi$。}
+{自由電子：$\op{H} = -\frac{\hbar^2}{2m_e}\pdvsq{}{x}$，作用在 $\sin(kx)$ 上得 $\frac{\hbar^2k^2}{2m_e}\sin(kx)$；
+ 波長 \SI{1}{nm} 時這個能量約 \SI{1.5}{eV}。}
+{計算化學軟體的核心工作，就是寫出分子的哈密頓算符（所有電子與原子核的動能 $+$ 彼此間的庫侖位能），再求它的能量；
+ 量子電腦的許多演算法，目標也正是求某個哈密頓量的最低能量。}
+{哈密頓算符像一份「能量帳單的計算規則」：把一個狀態（波函數）交給它，它按照「動能怎麼算、位能怎麼算」的規則處理後交還給你。}
+
+\subsection{位能 $V(x)$：粒子所處的「地形」}
+
+在一維問題中，$V(x)$ 可以畫成一條曲線。把它想成一片\textbf{地形的剖面}，而粒子是一顆在地形上滾動的球，會帶來很好的直覺。
+
+\paragraph{位能的斜率就是力。}在古典物理中，力與位能的關係是
+\begin{equation}\label{eq:c4-force}
+  F(x) = -\dv{V}{x}.
+\end{equation}
+\begin{symlist}
+F(x) & 粒子在位置 $x$ 所受的力，單位 N；正值指向 $+x$ \\
+\dv{V}{x} & 位能曲線的斜率 \\
+- & 負號：力指向位能\textbf{下降}的方向（球往山下滾） \\
+\end{symlist}
+例如彈簧 $V = \frac12 k_s x^2$，$F = -k_s x$，正是虎克定律。平坦的地方（斜率為 0）不受力。
+
+\paragraph{古典允許區與轉折點。}古典粒子的總能量 $E = K + V$ 固定，而動能 $K = \frac12mv^2 \ge 0$，所以粒子只能待在 $V(x) \le E$ 的地方，
+稱為\kw{古典允許區}{classically allowed region}。$V(x) > E$ 的地方稱為\kw{古典禁區}{classically forbidden region}。
+兩者的分界點 $V(x) = E$ 稱為\kw{轉折點}{turning point}：粒子在這裡速度變成 0，然後折返。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth, height=5.8cm, axis lines=left,
+  xlabel={位置 $x$}, ylabel={能量},
+  xmin=-4, xmax=4.3, ymin=0, ymax=5.2, xtick=\empty, ytick=\empty,
+  samples=200, clip=false, label style={font=\small},
+]
+% V(x) = 0.35 x^2 + 0.8 sin... 使用簡單的非對稱位能井
+% 轉折點：解 0.3x^2+0.5 sin(1.3x)+0.6 = 2.6
+\fill[qmgray!18] (axis cs:-4,0) rectangle (axis cs:-2.955,5.0);
+\fill[qmgray!18] (axis cs:2.338,0) rectangle (axis cs:4,5.0);
+\addplot[black, very thick, domain=-3.8:3.8] {0.3*x^2 + 0.5*sin(deg(1.3*x)) + 0.6};
+\addplot[qmred, thick, dashed, domain=-4:4] {2.6};
+\draw[qmteal, thick, dashed] (axis cs:-2.955,0) -- (axis cs:-2.955,2.6);
+\draw[qmteal, thick, dashed] (axis cs:2.338,0) -- (axis cs:2.338,2.6);
+\fill[qmteal] (axis cs:-2.955,2.6) circle (2.2pt);
+\fill[qmteal] (axis cs:2.338,2.6) circle (2.2pt);
+\shade[ball color=qmblue] (axis cs:1.6,1.97) circle (5pt);
+\draw[<->, qmgreen!60!black, thick] (axis cs:-0.6,2.55) -- node[pos=0.3, right, font=\scriptsize, align=left] {動能\\$K = E - V$} (axis cs:-0.6,0.38);
+\node[font=\small, qmred, anchor=north east] at (axis cs:4,2.55) {總能量 $E$};
+\node[font=\small, anchor=west] at (axis cs:3.0,4.35) {$V(x)$};
+\node[font=\small, align=center, anchor=north] at (axis cs:-3.47,1.95) {古典\\禁區};
+\node[font=\small, align=center, anchor=north] at (axis cs:3.17,1.95) {古典\\禁區};
+\node[font=\small, align=center] at (axis cs:-0.3,3.7) {古典允許區 $V(x) \le E$};
+\draw[<->, thick] (axis cs:-2.9,3.35) -- (axis cs:2.28,3.35);
+\node[font=\scriptsize, qmteal, anchor=north, align=center] at (axis cs:-2.955,-0.05) {轉折點};
+\node[font=\scriptsize, qmteal, anchor=north, align=center] at (axis cs:2.338,-0.05) {轉折點};
+\end{axis}
+\end{tikzpicture}
+\caption{把位能 $V(x)$ 想成地形，粒子是一顆球。紅虛線是總能量 $E$。球只能在 $V \le E$ 的區域（白色）活動，
+在轉折點（青色點）停下並折返；灰色區域 $V > E$ 是古典禁區。某處的動能，就是紅線與黑線之間的高度差。}
+\label{fig:c4-landscape}
+\end{figure}
+
+\begin{example}[彈簧振子的轉折點]
+沿用 \S\ref{sec:c4-ode} 的彈簧（$k_s = \SI{200}{\newton\per\metre}$），總能量 $E = \SI{0.09}{J}$。求古典轉折點。
+
+\begin{solution}
+轉折點滿足 $V(x) = E$：$\frac12 k_s x^2 = E \Rightarrow x = \pm\sqrt{\frac{2E}{k_s}} = \pm\sqrt{\frac{2 \times 0.09}{200}} = \pm\sqrt{0.0009} = \pm\SI{0.03}{m}$。
+正好是從 3 cm 放開時的振幅，因為在最遠處速度為 0，能量全是位能：$\frac12 \times 200 \times 0.03^2 = \SI{0.09}{J}$ \checkmark。
+\end{solution}
+\end{example}
+
+\begin{keyidea}[量子粒子會「越界」]
+古典粒子\textbf{絕對不會}進入古典禁區。但 \S\ref{sec:c4-quantization} 會看到，量子粒子的波函數在禁區中不會立刻變成 0，而是指數衰減，
+所以有一定機率在禁區中找到粒子。當禁區夠薄時，粒子甚至能「穿過」它——這就是第 5 章的\kw{量子穿隧}{quantum tunneling}。
+\end{keyidea}
+
+\paragraph{常見的位能圖。}圖~\ref{fig:c4-potentials} 是本講義之後會遇到的主要位能，以及它們在現實中代表什麼。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+\tikzset{pax/.style={->, thick, qmgray}, vcurve/.style={qmblue, very thick}}
+\providecommand{\cFourPanel}[4]{%
+  \begin{scope}[xshift=#1cm, yshift=#2cm]
+    \draw[pax] (-1.9,0) -- (1.9,0) node[right, font=\scriptsize] {$x$};
+    \draw[pax] (0,-0.9) -- (0,1.8) node[above, font=\scriptsize] {$V$};
+    #3
+    \node[anchor=north, align=center, text width=4.4cm, font=\footnotesize] at (0,-0.95) {#4};
+  \end{scope}}
+\cFourPanel{0}{0}{\draw[vcurve] (-1.8,0.02) -- (1.8,0.02);}{(a) 自由粒子 $V = 0$\\太空中的電子、電子束}
+\cFourPanel{5}{0}{\draw[vcurve] (-1.8,1.7) -- (-1.0,1.7) -- (-1.0,0.02) -- (1.0,0.02) -- (1.0,1.7) -- (1.8,1.7); \fill[qmblue!15] (-1.8,0.02) rectangle (-1.0,1.7); \fill[qmblue!15] (1.0,0.02) rectangle (1.8,1.7); \node[font=\scriptsize] at (-1.4,1.2) {$\infty$}; \node[font=\scriptsize] at (1.4,1.2) {$\infty$};}{(b) 無限位能井\\量子點、共軛分子（第 5 章）}
+\cFourPanel{10}{0}{\draw[vcurve] (-1.8,1.0) -- (-0.9,1.0) -- (-0.9,0.02) -- (0.9,0.02) -- (0.9,1.0) -- (1.8,1.0);}{(c) 有限位能井\\半導體量子井雷射（第 5 章）}
+\cFourPanel{0}{-4.2}{\draw[vcurve] (-1.8,0.02) -- (0,0.02) -- (0,1.0) -- (1.8,1.0);}{(d) 階梯位能\\電子通過兩種材料的交界}
+\cFourPanel{5}{-4.2}{\draw[vcurve] (-1.8,0.02) -- (-0.35,0.02) -- (-0.35,1.3) -- (0.35,1.3) -- (0.35,0.02) -- (1.8,0.02);}{(e) 位能障壁\\穿隧：STM、快閃記憶體}
+\cFourPanel{10}{-4.2}{\draw[vcurve, domain=-1.55:1.55, samples=40] plot (\x, {0.7*\x*\x});}{(f) 諧振子 $V = \frac12 k_s x^2$\\分子振動（第 8 章）}
+\cFourPanel{0}{-8.5}{\draw[vcurve, domain=0.15:1.8, samples=50] plot (\x, {-0.13/\x}); \draw[vcurve, domain=-1.8:-0.15, samples=50] plot (\x, {0.13/\x});}{(g) 庫侖位能 $V \propto -\frac{1}{r}$\\氫原子（第 10 章）}
+\cFourPanel{5}{-8.5}{\draw[vcurve, domain=-1.8:1.8, samples=100] plot (\x, {0.3*(\x*\x-1.1)^2 - 0.1});}{(h) 雙位能井\\氨分子（第 7 章）}
+\cFourPanel{10}{-8.5}{\draw[vcurve, domain=-1.8:1.8, samples=150] plot (\x, {0.55 - 0.5*cos(deg(7*\x))});}{(i) 週期位能\\晶體中的電子 $\Rightarrow$ 能帶}
+\end{tikzpicture}
+\caption{常見的一維位能圖（示意）與它們在現實中的例子。不同的物理問題，只差在 $V(x)$ 的形狀不同。}
+\label{fig:c4-potentials}
+\end{figure}
+
+\begin{physmeaning}[物理意義：一條方程，萬種世界]
+薛丁格方程最驚人的地方在於它的\textbf{普適性}：同一條方程，換上不同的 $V(x)$，就能描述原子、分子、固體、半導體元件……
+\begin{itemize}
+  \item \textbf{接近「單一位能」的真實系統：}氫原子（只有一個電子，庫侖位能）幾乎可以精確求解，理論與實驗的吻合度極高；
+        半導體量子井的位能非常接近圖~\ref{fig:c4-potentials}(c)。
+  \item \textbf{「違背」簡單圖像的情況：}多電子原子中，每個電子感受到的位能還依賴其他電子在哪裡——$V$ 本身是未知的一部分，
+        方程變得極難解。這是化學計算需要超級電腦的原因（\S\ref{sec:c4-applications}）。
+  \item \textbf{應用：}設計新材料時，工程師往往是先「設計位能」（選擇材料、層厚、摻雜），再利用薛丁格方程預測電子的行為。
+        藍光 LED、手機裡的雷射、太陽能電池，都是這樣設計出來的。
+\end{itemize}
+\end{physmeaning}
+
+\begin{simplebox}[白話版：方程每一項在說什麼]
+\begin{itemize}
+  \item 右邊第一項（動能）：看波函數「扭」得多厲害——扭得越兇，粒子跑得越快。
+  \item 右邊第二項（位能）：看粒子所在的「地形」有多高。
+  \item 左邊：這兩項加起來（總能量），決定了波函數下一瞬間會怎麼變——而且是以「在複數平面上旋轉」的方式變化。
+\end{itemize}
+整條方程只是在說：\textbf{總能量 = 動能 + 位能}，只不過用的是「波」的語言。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{機率守恆：總機率永遠是 1}
+\label{sec:c4-conservation}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+第 3 章要求波函數歸一化：$\int|\Psi|^2\,\dd x = 1$，意思是「粒子一定在某處」。
+但薛丁格方程會讓 $\Psi$ 隨時間改變。\textbf{如果今天歸一化了，明天還會是 1 嗎？}
+如果薛丁格方程會讓總機率變成 0.8 或 1.3，那玻恩的機率詮釋就崩潰了。這一節要證明：不會。
+\end{bridge}
+
+\subsection{要證明什麼？}
+
+定義「在時刻 $t$，在任何地方找到粒子的總機率」
+\begin{equation}\label{eq:c4-Ptot}
+  P_{\text{總}}(t) = \int_{-\infty}^{\infty} |\Psi(x,t)|^2\,\dd x = \int_{-\infty}^{\infty} \Psi^*\Psi\,\dd x .
+\end{equation}
+\begin{symlist}
+P_{\text{總}}(t) & 時刻 $t$ 的總機率，應該永遠是 1 \\
+\Psi^* & $\Psi$ 的\kw{複數共軛}{complex conjugate}：把所有 $\ii$ 換成 $-\ii$（第 2 章） \\
+|\Psi|^2 = \Psi^*\Psi & 複數絕對值的平方（第 2 章：$|z|^2 = z^*z$），是一個非負實數 \\
+\end{symlist}
+我們要證明 $\dv{P_{\text{總}}}{t} = 0$：總機率不隨時間改變。那麼只要一開始是 1，永遠都是 1。
+
+\begin{mathnote}[證明中會用到的三件工具]
+\textbf{(1) 乘法規則：}$\pdv{}{t}(fg) = \pdv{f}{t}g + f\pdv{g}{t}$。
+
+\textbf{(2) 取共軛與微分可以交換：}$\left(\pdv{\Psi}{t}\right)^* = \pdv{\Psi^*}{t}$。因為 $\Psi = a + \ii b$ 時，$\pdv{\Psi}{t} = \pdv{a}{t} + \ii\pdv{b}{t}$，
+取共軛得 $\pdv{a}{t} - \ii\pdv{b}{t} = \pdv{}{t}(a - \ii b)$。
+
+\textbf{(3) 微積分基本定理：}一個函數「導數的積分」等於「函數在兩端的差」：$\int_a^b \dv{F}{x}\,\dd x = F(b) - F(a)$。
+\end{mathnote}
+
+\subsection{證明（一步一步）}
+
+\paragraph{第一步：把對時間的微分搬進積分裡。}積分是對 $x$ 做的，對 $t$ 微分可以直接移進去（變成偏微分），再用乘法規則：
+\begin{equation}\label{eq:c4-cons1}
+  \dv{P_{\text{總}}}{t} = \int_{-\infty}^{\infty} \pdv{}{t}(\Psi^*\Psi)\,\dd x
+  = \int_{-\infty}^{\infty} \left(\pdv{\Psi^*}{t}\Psi + \Psi^*\pdv{\Psi}{t}\right)\dd x .
+\end{equation}
+\begin{symlist}
+\pdv{}{t}(\Psi^*\Psi) & 機率密度在每一點隨時間的變化率 \\
+\end{symlist}
+
+\paragraph{第二步：用薛丁格方程取代 $\pdv{\Psi}{t}$。}由式~\eqref{eq:c4-tdse-rate}，展開：
+\begin{equation}\label{eq:c4-cons2}
+  \pdv{\Psi}{t} = \frac{\ii\hbar}{2m}\pdvsq{\Psi}{x} - \frac{\ii}{\hbar}V\Psi .
+\end{equation}
+\begin{symlist}
+\frac{\ii\hbar}{2m} & 由 $-\frac{\ii}{\hbar}\times\left(-\frac{\hbar^2}{2m}\right) = \frac{\ii\hbar}{2m}$ 得到 \\
+-\frac{\ii}{\hbar}V & 位能項乘上 $-\frac{\ii}{\hbar}$ \\
+\end{symlist}
+
+\paragraph{第三步：取整條方程的共軛，得到 $\pdv{\Psi^*}{t}$。}把每個 $\ii$ 換成 $-\ii$，$\Psi$ 換成 $\Psi^*$；$\hbar$、$m$ 是實數不變；
+\textbf{位能 $V$ 是實數}（位能是可以測量的能量，一定是實數），所以也不變：
+\begin{equation}\label{eq:c4-cons3}
+  \pdv{\Psi^*}{t} = -\frac{\ii\hbar}{2m}\pdvsq{\Psi^*}{x} + \frac{\ii}{\hbar}V\Psi^* .
+\end{equation}
+\begin{symlist}
+\Psi^* & 波函數的共軛 \\
+V & 實數位能，$V^* = V$ \\
+\end{symlist}
+
+\paragraph{第四步：代回第一步，位能項互相抵消。}
+\[
+  \pdv{\Psi^*}{t}\Psi + \Psi^*\pdv{\Psi}{t}
+  = \left(-\frac{\ii\hbar}{2m}\pdvsq{\Psi^*}{x}\Psi + \frac{\ii}{\hbar}V\Psi^*\Psi\right)
+  + \left(\frac{\ii\hbar}{2m}\Psi^*\pdvsq{\Psi}{x} - \frac{\ii}{\hbar}V\Psi^*\Psi\right).
+\]
+\begin{symlist}
+\pm\frac{\ii}{\hbar}V\Psi^*\Psi & 兩個位能項大小相同、符號相反，互相抵消 \\
+\end{symlist}
+剩下
+\begin{equation}\label{eq:c4-cons4}
+  \pdv{}{t}|\Psi|^2 = \frac{\ii\hbar}{2m}\left(\Psi^*\pdvsq{\Psi}{x} - \pdvsq{\Psi^*}{x}\Psi\right).
+\end{equation}
+\begin{symlist}
+\pdv{}{t}|\Psi|^2 & 機率密度的時間變化率 \\
+\end{symlist}
+
+\paragraph{第五步：看出括號是一個「導數」。}考慮 $G = \Psi^*\pdv{\Psi}{x} - \pdv{\Psi^*}{x}\Psi$，用乘法規則對 $x$ 微分：
+\[
+  \pdv{G}{x} = \underbrace{\pdv{\Psi^*}{x}\pdv{\Psi}{x}}_{\text{①}} + \Psi^*\pdvsq{\Psi}{x}
+             - \pdvsq{\Psi^*}{x}\Psi - \underbrace{\pdv{\Psi^*}{x}\pdv{\Psi}{x}}_{\text{①}}
+  = \Psi^*\pdvsq{\Psi}{x} - \pdvsq{\Psi^*}{x}\Psi .
+\]
+\begin{symlist}
+G & 為了整理而定義的輔助函數 \\
+\text{①} & 兩個相同的項，一正一負，互相抵消 \\
+\end{symlist}
+這正好是式~\eqref{eq:c4-cons4} 的括號！所以
+\begin{equation}\label{eq:c4-cons5}
+  \pdv{}{t}|\Psi|^2 = \pdv{}{x}\left[\frac{\ii\hbar}{2m}\left(\Psi^*\pdv{\Psi}{x} - \pdv{\Psi^*}{x}\Psi\right)\right].
+\end{equation}
+\begin{symlist}
+\pdv{}{x}[\ \cdots\ ] & 某個函數對 $x$ 的導數 \\
+\end{symlist}
+
+\paragraph{第六步：積分，用微積分基本定理。}
+\[
+  \dv{P_{\text{總}}}{t} = \int_{-\infty}^{\infty}\pdv{}{x}\left[\frac{\ii\hbar}{2m}\left(\Psi^*\pdv{\Psi}{x} - \pdv{\Psi^*}{x}\Psi\right)\right]\dd x
+  = \left[\frac{\ii\hbar}{2m}\left(\Psi^*\pdv{\Psi}{x} - \pdv{\Psi^*}{x}\Psi\right)\right]_{x=-\infty}^{x=+\infty}.
+\]
+\begin{symlist}
+[\ \cdots\ ]_{-\infty}^{+\infty} & 方括號內的函數在 $x = +\infty$ 的值減去在 $x = -\infty$ 的值 \\
+\end{symlist}
+
+\paragraph{第七步：邊界上是 0。}一個可以歸一化的波函數，在 $x \to \pm\infty$ 時必須趨近於 0（否則 $\int|\Psi|^2\,\dd x$ 會發散，見 \S\ref{sec:c4-conditions}）。
+所以方括號在兩端都是 0，得到
+\begin{equation}\label{eq:c4-cons-result}
+  \boxed{\ \dv{}{t}\int_{-\infty}^{\infty}|\Psi(x,t)|^2\,\dd x = 0\ }
+\end{equation}
+\begin{symlist}
+\dv{}{t}\int|\Psi|^2\,\dd x & 總機率的時間變化率：永遠為零 \\
+\end{symlist}
+\textbf{證畢。}總機率不隨時間改變，歸一化會一直保持。
+
+\begin{simplebox}[白話版：為什麼機率不會跑掉]
+薛丁格方程有一個內建的「會計規則」：機率可以從一個地方搬到另一個地方，但不能憑空生出來或憑空消失。
+這要歸功於方程中的 $\ii$ 和「位能是實數」。所以我們可以放心：只要一開始把波函數歸一化好，之後就永遠不必再擔心。
+\end{simplebox}
+
+
+\begin{keyidea}[這個證明用到了什麼？]
+\begin{enumerate}
+  \item 方程中的 $\ii$：正是因為 $\ii$ 取共軛會變號，位能項才會抵消。（如果去掉 $\ii$，就變成上一節的熱傳導方程，總「機率」會變。）
+  \item 位能 $V$ 是實數：若 $V$ 帶有虛部，位能項就不會抵消，總機率會增加或減少。
+        核物理中確實會\textbf{刻意}加入帶虛部的位能，用來描述「粒子被原子核吸收、從這個描述中消失」的效應——這正好反過來印證了我們的結論。
+  \item 對時間只有一階：這讓我們能直接用方程取代 $\pdv{\Psi}{t}$。
+\end{enumerate}
+\end{keyidea}
+
+\subsection{機率流（選讀）}
+
+式~\eqref{eq:c4-cons5} 本身就很有意思。定義\kw{機率流}{probability current}
+\begin{equation}\label{eq:c4-J}
+  J(x,t) = \frac{\hbar}{2m\ii}\left(\Psi^*\pdv{\Psi}{x} - \Psi\pdv{\Psi^*}{x}\right),
+\end{equation}
+\begin{symlist}
+J(x,t) & 機率流：每單位時間\textbf{流過}位置 $x$ 的機率（一維時單位為 $\si{s^{-1}}$）；正值表示往 $+x$ 方向流 \\
+\frac{\hbar}{2m\ii} & $= -\frac{\ii\hbar}{2m}$；寫成這樣是慣例。可以證明括號內是純虛數，所以 $J$ 是實數 \\
+\end{symlist}
+則式~\eqref{eq:c4-cons5} 可以寫成
+\begin{equation}\label{eq:c4-continuity}
+  \pdv{\rho}{t} + \pdv{J}{x} = 0, \qquad \rho = |\Psi|^2 .
+\end{equation}
+\begin{symlist}
+\rho & 機率密度（希臘字母 rho），就是 $|\Psi|^2$ \\
+\pdv{J}{x} & 機率流沿 $x$ 的變化：流出去的比流進來的多多少 \\
+\end{symlist}
+這稱為\kw{連續方程}{continuity equation}：\textbf{某區域內機率的減少，一定等於從邊界流出去的機率}——機率像水一樣\textbf{連續地流動}。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.85\textwidth, height=3.4cm, axis lines=left,
+  xlabel={$x$}, ylabel={$\rho = |\Psi|^2$},
+  xmin=-4, xmax=4, ymin=0, ymax=1.35, xtick={-1.2,1.3}, xticklabels={$a$,$b$}, ytick=\empty,
+  samples=150, clip=false, label style={font=\small},
+]
+\addplot[fill=qmblue!20, draw=none, domain=-1.2:1.3] {exp(-(x-0.4)^2/1.6)} \closedcycle;
+\addplot[qmblue, very thick, domain=-4:4] {exp(-(x-0.4)^2/1.6)};
+\draw[qmgray, dashed] (axis cs:-1.2,0) -- (axis cs:-1.2,1.15);
+\draw[qmgray, dashed] (axis cs:1.3,0) -- (axis cs:1.3,1.15);
+\draw[->, qmred, very thick] (axis cs:-2.3,1.1) -- node[above, font=\small] {$J(a)$ 流入} (axis cs:-1.25,1.1);
+\draw[->, qmred, very thick] (axis cs:1.35,1.1) -- node[above, font=\small] {$J(b)$ 流出} (axis cs:2.4,1.1);
+\node[font=\small, align=center] at (axis cs:0.05,0.35) {區間內的機率\\$P_{ab}$};
+\end{axis}
+\end{tikzpicture}
+\caption{連續方程的意義：區間 $[a,b]$ 內的機率（藍色面積）每秒的變化 $= J(a) - J(b)$，即「流進來的 $-$ 流出去的」。}
+\label{fig:c4-current}
+\end{figure}
+
+\begin{example}[平面波的機率流]
+對平面波 $\Psi = A\ee^{\ii(kx - \omega t)}$，計算 $J$，並求 1 eV 電子的「機率流速度」。
+
+\begin{solution}
+$\pdv{\Psi}{x} = \ii k\Psi$，$\pdv{\Psi^*}{x} = -\ii k\Psi^*$。代入式~\eqref{eq:c4-J}：
+\[
+  J = \frac{\hbar}{2m\ii}\left(\Psi^*\cdot\ii k\Psi - \Psi\cdot(-\ii k)\Psi^*\right)
+    = \frac{\hbar}{2m\ii}\cdot 2\ii k|A|^2 = \frac{\hbar k}{m}|A|^2 .
+\]
+\begin{symlist}
+|A|^2 & 機率密度 $\rho$（平面波各處相同） \\
+\frac{\hbar k}{m} & $= \frac{p}{m} = v$，粒子的古典速度 \\
+\end{symlist}
+所以 $J = \rho v$：機率流 $=$ 機率密度 $\times$ 速度，和「車流量 $=$ 車輛密度 $\times$ 車速」一模一樣。
+1 eV 電子（$k \approx \SI{5.12e9}{m^{-1}}$）的 $v = \frac{\hbar k}{m} \approx \SI{5.93e5}{\metre\per\second}$。
+\end{solution}
+\end{example}
+
+\conceptcard{機率守恆}{conservation of probability}
+{薛丁格方程保證 $\int|\Psi|^2\,\dd x$ 不隨時間改變：一開始歸一化，就永遠歸一化。局部上，機率像流體一樣流動，滿足連續方程 $\pdv{\rho}{t} + \pdv{J}{x} = 0$。}
+{平面波的機率流 $J = \rho v$。電子波包移動時，前方的機率增加、後方減少，但總和永遠是 1。}
+{第 5 章的反射率與穿透率就是機率流的比值，是設計穿隧二極體、分析掃描穿隧顯微鏡電流的基礎。}
+{水在相連的容器之間流來流去：形狀一直變，總量不變；哪裡變少，就是從開口流走了。}
+
+
+% ------------------------------------------------------------
+\clearpage
+\section{分離變數法與時間無關薛丁格方程}
+\label{sec:c4-separation}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+我們知道了方程長什麼樣、每一項的意思、而且它不會讓機率跑掉。但還有一個實際的問題：
+薛丁格方程是一個同時含 $x$ 和 $t$ 的\textbf{偏微分方程}，比 \S\ref{sec:c4-ode} 的常微分方程難解得多。
+\textbf{有沒有辦法把它拆成比較簡單的方程？}這一節介紹的\textbf{分離變數法}，是解薛丁格方程最重要的技巧。
+\end{bridge}
+
+\subsection{靈感：駐波是「形狀 $\times$ 時間因子」}
+
+回想第 1 章的吉他弦駐波。一條兩端固定的弦，以基音振動時，弦的高度可以寫成
+\begin{equation}\label{eq:c4-standing}
+  y(x,t) = \underbrace{\sin\!\left(\frac{\pi x}{L}\right)}_{\text{只和位置有關：形狀}} \times \underbrace{\cos(\omega t)}_{\text{只和時間有關：振幅的起伏}} .
+\end{equation}
+\begin{symlist}
+y(x,t) & 弦上位置 $x$、時刻 $t$ 的高度 \\
+L & 弦長 \\
+\sin\left(\frac{\pi x}{L}\right) & 弦的「形狀」：一個半波長的拱形，兩端（$x = 0$、$x = L$）為 0 \\
+\cos(\omega t) & 整條弦一起上下擺動的「節奏」，在 $+1$ 與 $-1$ 之間變化 \\
+\end{symlist}
+兩個變數被\textbf{分開}到了兩個因子裡：一個只管空間，一個只管時間。整條弦保持同一個形狀，只是一起變大、變小、翻面（圖~\ref{fig:c4-product}）。
+第 3 章的平面波 $\ee^{\ii(kx - \omega t)} = \ee^{\ii kx} \cdot \ee^{-\ii\omega t}$ 也是這種「空間 $\times$ 時間」的乘積。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.62\textwidth, height=5.0cm, axis lines=middle,
+  xmin=0, xmax=1.12, ymin=-1.25, ymax=1.35, xtick={1}, xticklabels={$L$}, ytick=\empty,
+  xlabel={$x$}, ylabel={$y$},
+  every axis x label/.style={at={(ticklabel* cs:1.0)}, anchor=west},
+  every axis y label/.style={at={(ticklabel* cs:1.0)}, anchor=south},
+  samples=80, clip=false,
+]
+\foreach \c/\op in {1/100, 0.7071/70, 0/40, -0.7071/70, -1/100} {
+  \edef\tmp{\noexpand\addplot[qmblue!\op, very thick, domain=0:1] {\c*sin(deg(pi*x))};}\tmp
+}
+\node[font=\scriptsize, anchor=west] at (axis cs:1.02,0.95) {$\omega t = 0$};
+\node[font=\scriptsize, anchor=west] at (axis cs:1.02,0.55) {$\omega t = \frac{\pi}{4}$};
+\node[font=\scriptsize, anchor=west] at (axis cs:1.02,0.12) {$\omega t = \frac{\pi}{2}$};
+\node[font=\scriptsize, anchor=west] at (axis cs:1.02,-0.55) {$\omega t = \frac{3\pi}{4}$};
+\node[font=\scriptsize, anchor=west] at (axis cs:1.02,-0.95) {$\omega t = \pi$};
+\end{axis}
+\end{tikzpicture}
+\caption{駐波 $y = \sin\left(\frac{\pi x}{L}\right)\cos(\omega t)$ 在五個時刻的樣子。
+形狀（拱形）永遠不變，只有高度按 $\cos(\omega t)$ 起伏。這種「形狀 $\times$ 時間因子」的解，就是分離變數法要找的解。}
+\label{fig:c4-product}
+\end{figure}
+
+\subsection{分離變數：一步一步來}
+
+\paragraph{第一步：猜一個乘積形式的解。}假設
+\begin{equation}\label{eq:c4-sep-ansatz}
+  \Psi(x,t) = \psi(x)\,\varphi(t).
+\end{equation}
+\begin{symlist}
+\psi(x) & 只依賴位置的函數（小寫 psi），稱為\kw{空間波函數}{spatial wave function} \\
+\varphi(t) & 只依賴時間的函數（希臘字母 phi） \\
+\Psi(x,t) & 完整的波函數（大寫 Psi），這裡假設它是兩者的乘積 \\
+\end{symlist}
+\textbf{注意：}這只是一個猜測。並不是所有的解都長這樣；我們只是在找「特別簡單」的一類解。
+（下一節會看到，這類特別的解其實足以組合出\textbf{所有}的解。）
+
+\paragraph{第二步：計算偏導數。}
+\begin{itemize}
+  \item 對 $t$ 偏微分：$\psi(x)$ 不含 $t$，是常數，所以 $\pdv{\Psi}{t} = \psi(x)\,\dv{\varphi}{t}$；
+  \item 對 $x$ 偏微分兩次：$\varphi(t)$ 不含 $x$，是常數，所以 $\pdvsq{\Psi}{x} = \varphi(t)\,\dv{^2\psi}{x^2}$。
+\end{itemize}
+注意：因為 $\psi$ 和 $\varphi$ 各自只有一個變數，它們的導數用普通的 $\dd$ 就可以了。
+
+\paragraph{第三步：代入薛丁格方程。}
+\begin{equation}\label{eq:c4-sep-sub}
+  \ii\hbar\,\psi\,\dv{\varphi}{t} = -\frac{\hbar^2}{2m}\,\varphi\,\dv{^2\psi}{x^2} + V(x)\,\psi\,\varphi .
+\end{equation}
+\begin{symlist}
+\dv{\varphi}{t} & 時間函數的一階導數 \\
+\dv{^2\psi}{x^2} & 空間函數的二階導數 \\
+\end{symlist}
+
+\paragraph{第四步：兩邊同除以 $\psi\varphi$。}（在 $\psi\varphi \ne 0$ 的地方。）
+\begin{equation}\label{eq:c4-sep-divide}
+  \underbrace{\ii\hbar\,\frac{1}{\varphi}\dv{\varphi}{t}}_{\text{只依賴 } t}
+  = \underbrace{-\frac{\hbar^2}{2m}\,\frac{1}{\psi}\dv{^2\psi}{x^2} + V(x)}_{\text{只依賴 } x} .
+\end{equation}
+\begin{symlist}
+\frac{1}{\varphi}\dv{\varphi}{t} & 左邊只含 $t$：$\varphi$ 和它的導數都只是 $t$ 的函數 \\
+\frac{1}{\psi}\dv{^2\psi}{x^2} & 右邊只含 $x$：$\psi$、它的導數、以及 $V(x)$ 都只是 $x$ 的函數 \\
+\end{symlist}
+
+\paragraph{第五步：關鍵論證——兩邊都必須是常數。}這一步最巧妙，請慢慢想。
+左邊只和 $t$ 有關，右邊只和 $x$ 有關，而等式必須對\textbf{所有}的 $x$ 和 $t$ 都成立。
+\begin{itemize}
+  \item 固定某個時刻 $t_1$，讓 $x$ 任意改變：左邊完全沒變（它不含 $x$），所以右邊也不能隨 $x$ 改變——右邊是一個常數；
+  \item 同理，固定某個位置、讓 $t$ 改變：右邊不變，所以左邊也不隨 $t$ 改變。
+\end{itemize}
+「一個只依賴 $t$ 的東西」永遠等於「一個只依賴 $x$ 的東西」，唯一的可能是\textbf{兩者都等於同一個常數}。我們把這個常數記作 $E$
+（很快就會知道它就是能量）。
+\begin{simplebox}[白話版：為什麼一定是常數？]
+假設甲的身高只和「今天星期幾」有關，乙的體重只和「住在哪個城市」有關，而且\textbf{不論哪一天、在哪個城市}，兩個數字都相等。
+那麼換一個城市，乙的數字不能變（因為甲的數字沒有理由變）；換一天，甲的數字也不能變。兩個數字只能永遠是同一個固定值。
+\end{simplebox}
+於是一條偏微分方程，分裂成了兩條\textbf{常微分方程}：
+\begin{equation}\label{eq:c4-two-odes}
+  \ii\hbar\,\dv{\varphi}{t} = E\,\varphi
+  \qquad\text{和}\qquad
+  -\frac{\hbar^2}{2m}\dv{^2\psi}{x^2} + V(x)\,\psi = E\,\psi .
+\end{equation}
+\begin{symlist}
+E & \kw{分離常數}{separation constant}，單位為能量（J 或 eV）；左右兩邊共同等於它 \\
+\end{symlist}
+（兩式分別是把式~\eqref{eq:c4-sep-divide} 的左邊與右邊設為 $E$，再乘回 $\varphi$ 或 $\psi$。）
+
+\paragraph{第六步：解時間方程。}時間方程可以寫成 $\dv{\varphi}{t} = -\frac{\ii E}{\hbar}\varphi$。
+這和 \S\ref{sec:c4-ode} 的衰變方程 $\dv{N}{t} = -\lambda N$ \textbf{形式完全一樣}，只是 $\lambda$ 換成了 $\frac{\ii E}{\hbar}$。所以解是
+\begin{equation}\label{eq:c4-time-sol}
+  \varphi(t) = \ee^{-\frac{\ii E t}{\hbar}} .
+\end{equation}
+\begin{symlist}
+\ee^{-\frac{\ii Et}{\hbar}} & 時間因子；由歐拉公式 $= \cos\frac{Et}{\hbar} - \ii\sin\frac{Et}{\hbar}$，是一個在複數平面上\textbf{旋轉}的單位箭頭 \\
+\frac{E}{\hbar} & 旋轉的角頻率 $\omega$（與 $E = \hbar\omega$ 一致！） \\
+\end{symlist}
+（前面的任意常數可以併入 $\psi(x)$，所以不必另外寫。）\textbf{檢查：}$\dv{\varphi}{t} = -\frac{\ii E}{\hbar}\ee^{-\frac{\ii Et}{\hbar}}$，
+乘上 $\ii\hbar$ 得 $\ii\hbar \cdot \left(-\frac{\ii E}{\hbar}\right)\varphi = E\varphi$ \checkmark。
+注意：因為指數是\textbf{虛數}，這不是衰減，而是永遠持續的振盪——這又是 $\ii$ 的功勞。
+
+\subsection{時間無關薛丁格方程}
+
+空間方程是本章（以及往後好幾章）最常使用的方程：
+
+\begin{keyidea}[時間無關薛丁格方程]
+\begin{equation}\label{eq:c4-tise}
+  -\frac{\hbar^2}{2m}\dv{^2\psi}{x^2} + V(x)\,\psi(x) = E\,\psi(x)
+  \qquad\Longleftrightarrow\qquad
+  \op{H}\psi = E\psi .
+\end{equation}
+\begin{symlist}
+\psi(x) & 空間波函數（只依賴 $x$） \\
+E & 能量（一個常數，事先未知） \\
+\op{H} & 哈密頓算符，式~\eqref{eq:c4-H} \\
+V(x) & 位能 \\
+\end{symlist}
+解出 $\psi(x)$ 與 $E$ 之後，完整的解是
+\begin{equation}\label{eq:c4-stat-full}
+  \Psi(x,t) = \psi(x)\,\ee^{-\frac{\ii Et}{\hbar}} .
+\end{equation}
+\begin{symlist}
+\Psi(x,t) & 滿足含時薛丁格方程的完整波函數 \\
+\end{symlist}
+\end{keyidea}
+這稱為\kw{時間無關薛丁格方程}{time-independent Schrödinger equation}（也譯作「不含時薛丁格方程」或「定態薛丁格方程」）。
+它是一個只含 $x$ 的\textbf{常微分方程}，比原本的偏微分方程容易得多。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  b/.style={draw=qmblue, fill=qmblue!5, rounded corners, align=center, minimum height=1.0cm},
+  g/.style={draw=qmgreen!70!black, fill=qmgreen!6, rounded corners, align=center, minimum height=1.0cm, text width=4.8cm},
+  r/.style={draw=qmred, fill=qmred!5, rounded corners, align=center, minimum height=1.0cm}]
+  \node[b, text width=9.5cm] (a) at (0,0) {含時薛丁格方程（偏微分方程，$x$ 與 $t$ 糾纏在一起）\\$\ii\hbar\pdv{\Psi}{t} = \op{H}\Psi$};
+  \node[b, text width=9.5cm] (b) at (0,-1.7) {猜 $\Psi = \psi(x)\varphi(t)$，代入後除以 $\psi\varphi$\\左邊只含 $t$ $=$ 右邊只含 $x$ $=$ 常數 $E$};
+  \node[g] (c) at (-3.2,-3.8) {時間方程\\$\ii\hbar\dv{\varphi}{t} = E\varphi$\\$\Rightarrow \varphi = \ee^{-\frac{\ii Et}{\hbar}}$（一律如此）};
+  \node[g] (d) at (3.2,-3.8) {空間方程\\$\op{H}\psi = E\psi$\\（依 $V(x)$ 而不同，需要解）};
+  \node[r, text width=9.5cm] (e) at (0,-5.9) {定態解 $\Psi(x,t) = \psi(x)\,\ee^{-\frac{\ii Et}{\hbar}}$};
+  \draw[->, thick] (a) -- (b);
+  \draw[->, thick] (b) -- (c);
+  \draw[->, thick] (b) -- (d);
+  \draw[->, thick] (c) -- (e);
+  \draw[->, thick] (d) -- (e);
+\end{tikzpicture}
+\caption{分離變數法的流程。時間部分永遠是同一個旋轉因子；真正需要動腦的，只有空間方程 $\op{H}\psi = E\psi$。}
+\label{fig:c4-sep-flow}
+\end{figure}
+
+\subsection{$\op{H}\psi = E\psi$：一個「本徵值問題」}
+
+式~\eqref{eq:c4-tise} 的結構非常特別：\textbf{算符作用在函數上，結果是同一個函數乘上一個常數}。
+你在簡單矩陣中可能見過類似的結構。
+
+\paragraph{矩陣的例子。}考慮矩陣 $A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ 作用在幾個向量上：
+\[
+  A\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 3 \\ 3 \end{pmatrix} = 3\begin{pmatrix} 1 \\ 1 \end{pmatrix},
+  \qquad
+  A\begin{pmatrix} 1 \\ -1 \end{pmatrix} = \begin{pmatrix} 1 \\ -1 \end{pmatrix} = 1\cdot\begin{pmatrix} 1 \\ -1 \end{pmatrix},
+  \qquad
+  A\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 2 \\ 1 \end{pmatrix}.
+\]
+\begin{symlist}
+A & 一個 $2\times2$ 矩陣，代表一種把向量「變形」的操作 \\
+\begin{pmatrix} 1 \\ 1 \end{pmatrix} & 被 $A$ 作用後方向不變、長度變 3 倍的特別向量 \\
+\end{symlist}
+前兩個向量被 $A$ 作用後，\textbf{方向不變}，只被放大（3 倍、1 倍）；第三個向量的方向變了。
+方向不變的向量稱為 $A$ 的\kw{本徵向量}{eigenvector}，放大的倍數稱為\kw{本徵值}{eigenvalue}。
+（eigen 是德文「自己的、特有的」。第 6 章會詳細學習。）
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.85, font=\small]
+  \draw[->, qmgray] (-1.2,0) -- (3.8,0) node[right] {$x$};
+  \draw[->, qmgray] (0,-1.6) -- (0,3.6) node[above] {$y$};
+  \draw[->, thick, qmblue, dashed] (0,0) -- (3,3) node[above left] {$A\mathbf{v}_1 = 3\mathbf{v}_1$};
+  \draw[->, very thick, qmblue] (0,0) -- (1,1) node[left=2pt] {$\mathbf{v}_1$};
+  \draw[->, very thick, qmteal] (0,0) -- (1,-1) node[below right] {$\mathbf{v}_2 = A\mathbf{v}_2$};
+  \draw[->, thick, qmorange, dashed] (0,0) -- (2,1) node[right] {$A\mathbf{w}$};
+  \draw[->, very thick, qmorange] (0,0) -- (1,0) node[below=2pt, pos=0.75] {$\mathbf{w}$};
+  \node[qmorange, font=\scriptsize, anchor=north west] at (2.05,0.8) {（方向變了）};
+  \node[align=left, anchor=west, text width=5.2cm] at (4.6,1.3) {\textbf{本徵向量}：被 $A$ 作用後\\方向不變，只被伸縮。\\伸縮倍數 $=$ \textbf{本徵值}。\\[4pt]
+  \textbf{量子力學版本}：\\$\op{H}\psi = E\psi$，\\$\psi$ 被 $\op{H}$ 作用後「形狀不變」。};
+\end{tikzpicture}
+\caption{矩陣的本徵向量：$\mathbf{v}_1 = (1,1)$ 被放大 3 倍、$\mathbf{v}_2 = (1,-1)$ 不變，方向都沒改；$\mathbf{w} = (1,0)$ 則被轉了方向。}
+\label{fig:c4-eigen}
+\end{figure}
+
+時間無關薛丁格方程正是這種結構，只是「向量」換成了「函數」、「矩陣」換成了「算符 $\op{H}$」：
+\begin{itemize}
+  \item 滿足 $\op{H}\psi = E\psi$ 的 $\psi$ 稱為\kw{本徵函數}{eigenfunction}或\kw{本徵態}{eigenstate}；
+  \item 對應的常數 $E$ 稱為\kw{能量本徵值}{energy eigenvalue}。
+\end{itemize}
+\S\ref{sec:c4-terms} 例題中的 $\sin(kx)$ 就是自由粒子 $\op{H}$ 的本徵函數（本徵值 $\frac{\hbar^2k^2}{2m}$），$\ee^{-x^2}$ 則不是。
+
+\textbf{解本徵值問題的特點：}我們不只不知道 $\psi$，也\textbf{不知道 $E$}。解方程，就是要找出所有「能讓方程有合格解」的 $E$ 與對應的 $\psi$。
+\S\ref{sec:c4-quantization} 會看到，對於被束縛的粒子，只有某些特定的 $E$ 行得通——\textbf{能量量子化就藏在這裡}。
+薛丁格 1926 年第一篇論文的標題，正是《量子化作為本徵值問題》\en{Quantisierung als Eigenwertproblem}。
+
+\begin{example}[諧振子的最低能量狀態]
+彈簧位能 $V(x) = \frac12 m\omega^2 x^2$（這裡 $\omega = \sqrt{\frac{k_s}{m}}$ 是古典振動的角頻率）。
+試證明 $\psi(x) = \ee^{-ax^2}$ 在適當選擇常數 $a > 0$ 時是 $\op{H}$ 的本徵函數，並求 $a$ 與 $E$。
+
+\begin{solution}
+\textbf{第一步：算二階導數。}連鎖律：$\psi' = -2ax\,\ee^{-ax^2}$。乘法規則：
+\[
+  \psi'' = -2a\,\ee^{-ax^2} + (-2ax)(-2ax)\,\ee^{-ax^2} = (4a^2x^2 - 2a)\,\ee^{-ax^2}.
+\]
+\begin{symlist}
+\psi', \psi'' & 對 $x$ 的一階、二階導數 \\
+a & 待定的正常數，決定高斯函數的寬度 \\
+\end{symlist}
+\textbf{第二步：算 $\op{H}\psi$。}
+\[
+  \op{H}\psi = -\frac{\hbar^2}{2m}(4a^2x^2 - 2a)\,\ee^{-ax^2} + \frac12 m\omega^2x^2\,\ee^{-ax^2}
+  = \left[\left(\frac12 m\omega^2 - \frac{2\hbar^2a^2}{m}\right)x^2 + \frac{\hbar^2a}{m}\right]\ee^{-ax^2}.
+\]
+\begin{symlist}
+\frac12 m\omega^2x^2 & 諧振子位能 \\
+\frac{2\hbar^2a^2}{m} & 由 $\frac{\hbar^2}{2m}\times 4a^2$ 得到 \\
+\frac{\hbar^2 a}{m} & 由 $\frac{\hbar^2}{2m}\times 2a$ 得到 \\
+\end{symlist}
+\textbf{第三步：要求它等於「常數 $\times\,\psi$」。}方括號中若含有 $x^2$ 項，就會隨 $x$ 改變，不是常數。所以 $x^2$ 的係數必須為 0：
+\[
+  \frac12 m\omega^2 = \frac{2\hbar^2a^2}{m} \quad\Longrightarrow\quad a^2 = \frac{m^2\omega^2}{4\hbar^2} \quad\Longrightarrow\quad a = \frac{m\omega}{2\hbar}.
+\]
+\begin{symlist}
+a & 高斯函數 $\ee^{-ax^2}$ 的寬度參數；取正根，使函數在遠處衰減 \\
+\end{symlist}
+\textbf{第四步：讀出能量。}剩下的常數就是本徵值：
+\[
+  E = \frac{\hbar^2a}{m} = \frac{\hbar^2}{m}\cdot\frac{m\omega}{2\hbar} = \frac12\hbar\omega .
+\]
+\begin{symlist}
+E & 這個狀態的能量 \\
+\hbar\omega & 諧振子的「能量單位」，第 8 章會看到能階間距正好是它 \\
+\end{symlist}
+\textbf{意義：}$\psi = \ee^{-\frac{m\omega x^2}{2\hbar}}$ 是一個能量確定為 $\frac12\hbar\omega$ 的狀態。第 8 章會證明這是諧振子能量\textbf{最低}的狀態，
+而且這個能量不是 0——即使在絕對零度，分子仍在振動，稱為\kw{零點能}{zero-point energy}。
+\end{solution}
+\end{example}
+
+\begin{keyidea}[為什麼分離常數 $E$ 就是「能量」？]
+三個理由：（1）它的單位是能量（因為它等於 $\op{H}\psi$ 除以 $\psi$）；
+（2）時間因子 $\ee^{-\frac{\ii Et}{\hbar}}$ 以角頻率 $\omega = \frac{E}{\hbar}$ 旋轉，這正是愛因斯坦—德布羅意的 $E = \hbar\omega$；
+（3）下一節會證明，對這種解測量能量，每次都會得到 $E$。
+\end{keyidea}
+
+\begin{simplebox}[白話版：分離變數法]
+薛丁格方程把「空間」和「時間」攪在一起，很難解。分離變數法說：先只找那些「\textbf{形狀固定、只有整體跟著時間轉}」的特殊解。
+這樣一來，時間部分永遠是同一個簡單的旋轉 $\ee^{-\frac{\ii Et}{\hbar}}$，剩下的工作只有解「空間部分」$\op{H}\psi = E\psi$。
+而 $\op{H}\psi = E\psi$ 的意思是：找出那些被「能量算符」作用後\textbf{形狀不變}的特別函數，以及它們各自的能量。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{定態}
+\label{sec:c4-stationary}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+分離變數法給了我們一類特別的解 $\Psi = \psi(x)\ee^{-\frac{\ii Et}{\hbar}}$。
+\textbf{這種解描述的是什麼樣的物理狀態？它有什麼特別的性質？}答案會讓我們回到第 1 章玻爾的「定態」，並第一次真正理解它。
+\end{bridge}
+
+\begin{definition}[定態]
+形如 $\Psi(x,t) = \psi(x)\,\ee^{-\frac{\ii Et}{\hbar}}$（其中 $\op{H}\psi = E\psi$）的解，稱為\kw{定態}{stationary state}。
+\end{definition}
+
+定態有三個重要性質。
+
+\subsection{性質一：機率密度不隨時間改變}
+
+\begin{equation}\label{eq:c4-stat-density}
+  |\Psi(x,t)|^2 = \Psi^*\Psi
+  = \psi^*(x)\,\ee^{+\frac{\ii Et}{\hbar}} \cdot \psi(x)\,\ee^{-\frac{\ii Et}{\hbar}}
+  = |\psi(x)|^2\,\ee^{0} = |\psi(x)|^2 .
+\end{equation}
+\begin{symlist}
+\Psi^* & 共軛：把 $\ee^{-\frac{\ii Et}{\hbar}}$ 中的 $-\ii$ 換成 $+\ii$（$E$、$t$、$\hbar$ 都是實數） \\
+\ee^{+\frac{\ii Et}{\hbar}}\ee^{-\frac{\ii Et}{\hbar}} & 指數相加得 $\ee^0 = 1$：時間因子的絕對值永遠是 1 \\
+|\psi(x)|^2 & 不含 $t$！ \\
+\end{symlist}
+\textbf{時間因子只改變波函數的「相位」（箭頭的方向），不改變「大小」。}所以在任何時刻測量粒子的位置，機率分布都一模一樣。
+這就是「定態」這個名字的由來：\textbf{機率分布是靜止的}，雖然波函數本身一直在變。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 複數平面上的旋轉
+  \begin{scope}
+    \draw[->, qmgray] (-1.9,0) -- (2.3,0) node[right] {實部};
+    \draw[->, qmgray] (0,-1.9) -- (0,2.1) node[above] {虛部};
+    \draw[qmgray!60, dashed] (0,0) circle (1.5);
+    \foreach \ang/\lab/\op in {0/{$t=0$}/100, -45/{$\frac{T}{8}$}/80, -90/{$\frac{T}{4}$}/60, -135/{$\frac{3T}{8}$}/45, -180/{$\frac{T}{2}$}/35} {
+      \draw[->, very thick, qmblue!\op] (0,0) -- (\ang:1.5);
+    }
+    \node[anchor=south] at (1.15,0.05) {$t=0$};
+    \node[anchor=north west] at (-45:1.5) {$\frac{T}{8}$};
+    \node[anchor=north] at (0,-1.55) {$\frac{T}{4}$};
+    \node[anchor=north east] at (-135:1.5) {$\frac{3T}{8}$};
+    \node[anchor=south] at (-1.15,0.05) {$\frac{T}{2}$};
+    \draw[->, qmred, thick] (60:1.8) arc (60:-20:1.8);
+    \node[qmred, anchor=west] at (40:1.95) {順時針旋轉};
+    \node[align=center, anchor=north] at (0,-2.5) {(a) 某一點 $x$ 上 $\Psi$ 的值\\在複數平面上旋轉，長度不變};
+  \end{scope}
+  % 實部隨時間
+  \begin{scope}[xshift=6.2cm, yshift=-0.2cm]
+    \begin{axis}[
+      width=8.2cm, height=5.2cm, axis lines=middle, xtick=\empty, ytick=\empty,
+      xmin=0, xmax=1.1, ymin=-1.5, ymax=1.7, samples=80, clip=false,
+      xlabel={$x$}, every axis x label/.style={at={(ticklabel* cs:1.0)}, anchor=west},
+      legend style={at={(0.5,-0.05)}, anchor=north, font=\scriptsize, draw=none, legend columns=2},
+    ]
+    \addplot[qmred, ultra thick, domain=0:1] {1.4*sin(deg(pi*x))^2}; \addlegendentry{$|\Psi|^2$（永遠不變）}
+    \addplot[qmblue, thick, domain=0:1] {1.18*sin(deg(pi*x))}; \addlegendentry{$\mathrm{Re}\,\Psi$ 在不同時刻}
+    \addplot[qmblue!60, thick, domain=0:1] {0.6*sin(deg(pi*x))};
+    \addplot[qmblue!40, thick, domain=0:1] {-0.6*sin(deg(pi*x))};
+    \addplot[qmblue!60, thick, domain=0:1] {-1.18*sin(deg(pi*x))};
+    \end{axis}
+    \node[align=center, anchor=north] at (3.1,-0.95) {(b) 實部像駐波一樣上下擺動，\\但機率密度（紅）完全靜止};
+  \end{scope}
+\end{tikzpicture}
+\caption{定態的時間演化。(a) 時間因子 $\ee^{-\frac{\ii Et}{\hbar}}$ 讓每一點的波函數值在複數平面上以週期 $T = \frac{h}{E}$ 旋轉。
+(b) 以一個拱形的 $\psi(x)$ 為例：$\Psi$ 的實部隨時間起伏，但 $|\Psi|^2$ 從不改變。}
+\label{fig:c4-stationary}
+\end{figure}
+
+\paragraph{旋轉得多快？}時間因子的角頻率是 $\omega = \frac{E}{\hbar}$，轉一圈的時間是
+\begin{equation}\label{eq:c4-phase-period}
+  T = \frac{2\pi}{\omega} = \frac{2\pi\hbar}{E} = \frac{h}{E} .
+\end{equation}
+\begin{symlist}
+T & 相位旋轉一圈的週期，單位 s \\
+h & 普朗克常數 $= 2\pi\hbar \approx \SI{4.136e-15}{eV.s}$ \\
+\end{symlist}
+例如 $E = \SI{2}{eV}$：$T = \frac{\num{4.136e-15}}{2} \approx \SI{2.07e-15}{s}$，約 2 飛秒（$1\ \text{fs} = 10^{-15}$ s）。
+
+\begin{keyidea}[只有能量「差」是可以觀測的]
+如果把位能整體加上一個常數 $V_0$（例如換一個零點來量位能），每個能量都會變成 $E + V_0$，時間因子多出 $\ee^{-\frac{\ii V_0 t}{\hbar}}$。
+所有的波函數都一起多轉了同樣的角度，但 $|\Psi|^2$ 完全不受影響。所以單一定態的旋轉速度\textbf{本身無法觀測}；
+下一節會看到，真正能觀測的是兩個能量的\textbf{差}，它決定了疊加態「晃動」的頻率與原子發出的光的頻率。
+\end{keyidea}
+
+\subsection{性質二：所有期望值都不隨時間改變}
+
+第 3 章學過，位置的期望值是 $\ev{x} = \int x\,|\Psi|^2\,\dd x$。由性質一，$|\Psi|^2 = |\psi|^2$ 不含 $t$，所以 $\ev{x}$ 是常數。
+
+動量也一樣。$\op{p}$ 只對 $x$ 微分，時間因子對它而言是常數，可以提出來：
+\begin{equation}\label{eq:c4-stat-p}
+  \ev{p} = \int \Psi^*\left(-\ii\hbar\pdv{\Psi}{x}\right)\dd x
+  = \ee^{+\frac{\ii Et}{\hbar}}\ee^{-\frac{\ii Et}{\hbar}}\int \psi^*\left(-\ii\hbar\dv{\psi}{x}\right)\dd x
+  = \int \psi^*\left(-\ii\hbar\dv{\psi}{x}\right)\dd x .
+\end{equation}
+\begin{symlist}
+\ev{p} & 動量的期望值（第 3 章） \\
+\ee^{\pm\frac{\ii Et}{\hbar}} & 兩個時間因子相乘為 1 \\
+\end{symlist}
+同樣的論證適用於任何不顯含時間的量。\textbf{在定態中，沒有任何可觀測的平均值會隨時間改變}——從外面看，什麼都沒有在動。
+
+\subsection{性質三：能量是確定的}
+
+\paragraph{能量的期望值。}量子力學中，能量的期望值是 $\ev{H} = \int \Psi^*\,\op{H}\Psi\,\dd x$（與 $\ev{p}$ 的算法相同，只是把 $\op{p}$ 換成 $\op{H}$）。對定態：
+\begin{equation}\label{eq:c4-stat-H}
+  \ev{H} = \int \psi^*\,(\op{H}\psi)\,\dd x = \int \psi^*\,E\psi\,\dd x = E\int|\psi|^2\,\dd x = E .
+\end{equation}
+\begin{symlist}
+\ev{H} & 能量的期望值 \\
+\op{H}\psi = E\psi & 本徵值方程：把 $\op{H}\psi$ 換成 $E\psi$ \\
+\int|\psi|^2\,\dd x = 1 & 歸一化 \\
+\end{symlist}
+
+\paragraph{能量的不確定度是零。}同理，$\op{H}^2\psi = \op{H}(\op{H}\psi) = \op{H}(E\psi) = E\,\op{H}\psi = E^2\psi$，所以 $\ev{H^2} = E^2$。
+第 3 章學過標準差（不確定度）$\sigma^2 = \ev{H^2} - \ev{H}^2$，於是
+\begin{equation}\label{eq:c4-stat-sigma}
+  \sigma_H^2 = E^2 - E^2 = 0 .
+\end{equation}
+\begin{symlist}
+\sigma_H & 能量的標準差，衡量「測量結果的分散程度」 \\
+\end{symlist}
+標準差為零，代表\textbf{每一次}測量能量都會得到同一個值 $E$，沒有任何分散。定態就是\textbf{能量確定}的狀態。
+
+\subsection{與玻爾「定態」的呼應}
+
+第 1 章中，玻爾在 1913 年\textbf{假設}：電子在某些特定軌道上運動時不會輻射能量，稱為「定態」；只有在兩個定態之間躍遷時，才放出頻率 $\nu = \frac{E_i - E_f}{h}$ 的光子。
+當時這完全是硬性規定——古典電磁學說，繞圈運動（有加速度）的電子一定會輻射，並在極短時間內螺旋墜入原子核。
+
+薛丁格方程給出了自然的解釋：
+\begin{itemize}
+  \item 在量子力學的定態中，電子的電荷分布正比於 $|\psi|^2$，它\textbf{完全不隨時間改變}。一團靜止不動的電荷分布，按照電磁學不會發出電磁波。
+        所以定態不輻射，原子是穩定的。
+  \item 若電子處於兩個定態的\textbf{疊加}，下一節會看到電荷分布會以頻率 $\frac{E_2 - E_1}{h}$ 來回晃動。
+        一個振盪的電荷就像一根天線，會發出\textbf{同樣頻率}的電磁波——這正是玻爾的頻率條件！
+\end{itemize}
+
+\begin{keyidea}[小心一個常見的誤解：「定態」不是「粒子靜止不動」]
+「定」指的是\textbf{機率分布}不變，不是粒子不動。定態的動能一般不為零：例如氫原子的基態是一個定態，但電子的平均動能約 \SI{13.6}{eV}，
+對應的速率約為光速的 $\frac{1}{137}$。只是電子「在哪裡的機率」不隨時間改變而已。
+比喻：一台轉得飛快、塗色完全均勻的電風扇葉片圓盤，看起來是靜止的，但它其實一直在轉。
+\end{keyidea}
+
+\conceptcard{定態}{stationary state}
+{形如 $\psi(x)\ee^{-\frac{\ii Et}{\hbar}}$ 的解：機率密度與所有期望值都不隨時間改變，能量確定為 $E$（$\sigma_H = 0$）。它是 $\op{H}$ 的本徵態。}
+{氫原子的基態（$E = \SI{-13.6}{eV}$）是一個定態，如果不受打擾會永遠保持。
+ 激發態在單純的薛丁格方程中也是定態；但實際上電子會與電磁場交互作用而自發放出光子，例如氫的 2p 態平均約 \SI{1.6}{ns} 就會躍遷回基態。}
+{原子鐘利用銫原子兩個能量極穩定的定態，其能量差對應頻率 9\,192\,631\,770 Hz，這個數字就是國際單位制中「1 秒」的定義；
+ 雷射利用壽命較長的「亞穩態」累積大量處於激發態的原子。}
+{一個均勻塗色、高速旋轉的陀螺：它一直在轉（相位在旋轉），但從外面看起來完全靜止（機率分布不變）。}
+
+\begin{physmeaning}[物理意義：物質為什麼是穩定的？]
+\begin{itemize}
+  \item \textbf{為什麼重要：}如果原子不是處在定態，而是像古典行星那樣繞圈，電子會在約 $10^{-11}$ 秒內輻射掉能量墜入原子核，
+        世界上就不會有穩定的原子、分子、化學，也不會有我們。定態的存在是\textbf{物質穩定}的根源。
+  \item \textbf{接近定態的例子：}處於基態的原子與分子；超冷原子實驗中被困住的原子；原子鐘裡的銫原子。
+  \item \textbf{不是定態的例子：}正在發光的原子（處於疊加態）；被雷射脈衝打過、電子雲正在晃動的分子；一個正在移動的電子波包。
+  \item \textbf{應用：}光譜學的一切——從天文學家分析恆星的成分，到醫院的血氧計——都是在測量定態之間的能量差。
+\end{itemize}
+\end{physmeaning}
+
+\begin{simplebox}[白話版：定態]
+定態就是「能量完全確定」的狀態。它的波函數雖然一直在複數平面上打轉，但「粒子在哪裡的機率」一點都不變，
+所以從外面看，它就像一張靜止的照片。原子在定態時不會發光，這就是原子穩定的原因；只有在「兩個定態混在一起」時，原子才會發光。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{一般解：定態的疊加}
+\label{sec:c4-general}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+定態很簡單，但它們是「特殊」的解：一開始的波函數恰好是 $\op{H}$ 的本徵函數時才成立。
+\textbf{如果一開始的波函數不是本徵函數（例如一個隨便形狀的波包），它會怎麼演化？}
+答案要用到 \S\ref{sec:c4-ode} 的疊加原理。
+\end{bridge}
+
+\subsection{把定態疊加起來}
+
+通常時間無關薛丁格方程有\textbf{很多個}解：$\psi_1, \psi_2, \psi_3, \dots$，對應能量 $E_1, E_2, E_3, \dots$
+（下標 $n = 1, 2, 3, \dots$ 只是編號，通常按能量由低到高排列）。每一個都給出一個定態 $\psi_n\ee^{-\frac{\ii E_nt}{\hbar}}$。
+
+因為薛丁格方程是\textbf{線性}的，它們的任意組合也是解：
+\begin{keyidea}[含時薛丁格方程的一般解]
+\begin{equation}\label{eq:c4-general}
+  \Psi(x,t) = \sum_{n} c_n\,\psi_n(x)\,\ee^{-\frac{\ii E_n t}{\hbar}}
+  = c_1\psi_1\ee^{-\frac{\ii E_1 t}{\hbar}} + c_2\psi_2\ee^{-\frac{\ii E_2 t}{\hbar}} + \cdots
+\end{equation}
+\begin{symlist}
+\sum_n & 對所有的 $n$ 求和 \\
+\psi_n(x) & 第 $n$ 個定態的空間波函數，$\op{H}\psi_n = E_n\psi_n$ \\
+E_n & 第 $n$ 個能量本徵值 \\
+c_n & 常數（一般是複數），決定每個定態「佔多少份量」，由初始條件決定 \\
+\ee^{-\frac{\ii E_nt}{\hbar}} & 第 $n$ 個定態自己的旋轉因子，\textbf{每一項轉的速度都不同} \\
+\end{symlist}
+\end{keyidea}
+
+\paragraph{驗證它是解。}把式~\eqref{eq:c4-general} 代入兩邊。左邊對 $t$ 微分時，每一項各自拉下自己的 $-\frac{\ii E_n}{\hbar}$：
+\[
+  \ii\hbar\pdv{\Psi}{t} = \sum_n c_n\psi_n\cdot\ii\hbar\left(-\frac{\ii E_n}{\hbar}\right)\ee^{-\frac{\ii E_nt}{\hbar}} = \sum_n c_n\,E_n\psi_n\,\ee^{-\frac{\ii E_nt}{\hbar}} .
+\]
+\begin{symlist}
+-\frac{\ii E_n}{\hbar} & 對 $t$ 微分時由第 $n$ 項時間因子拉下的係數 \\
+\ii\hbar\left(-\frac{\ii E_n}{\hbar}\right) & $= E_n$（因為 $\ii \cdot (-\ii) = 1$） \\
+\end{symlist}
+右邊，$\op{H}$ 只作用在 $x$ 上，時間因子是常數可以提出：
+\[
+  \op{H}\Psi = \sum_n c_n\,(\op{H}\psi_n)\,\ee^{-\frac{\ii E_nt}{\hbar}} = \sum_n c_n\,E_n\psi_n\,\ee^{-\frac{\ii E_nt}{\hbar}} .
+\]
+\begin{symlist}
+\op{H}\psi_n = E_n\psi_n & 每個 $\psi_n$ 都是本徵函數 \\
+\end{symlist}
+兩邊相等 \checkmark。
+
+事實上可以證明（第 6、7 章），對物理上常見的位能，\textbf{任何}合理的初始波函數都能寫成定態的組合。
+所以式~\eqref{eq:c4-general} 不只是「一些」解，而是\textbf{所有}的解。
+
+\begin{simplebox}[白話版：一般解]
+任何波函數都可以拆成許多定態的組合，就像任何聲音都可以拆成許多單音。每個定態各自以自己的速度「轉」（能量越高轉越快）。
+單獨一個定態時，轉動看不出來；但兩個以上混在一起時，它們轉速不同，就會一下子同相（加強）、一下子反相（抵消），
+於是粒子的機率分布開始晃動。晃動的頻率，就等於兩個能量差除以 $h$——這也是原子發出的光的頻率。
+\end{simplebox}
+
+
+\subsection{係數 $c_n$ 的意義}
+
+第 7 章會正式說明，這裡先給出結果：
+\begin{itemize}
+  \item 對疊加態測量能量，結果\textbf{只可能}是某一個 $E_n$，不會是「介於中間」的值；
+  \item 得到 $E_n$ 的機率是 $|c_n|^2$；
+  \item 因為總機率為 1，所以 $\sum_n |c_n|^2 = 1$（這正是 $\Psi$ 歸一化的條件）；
+  \item 能量的期望值是
+  \begin{equation}\label{eq:c4-mean-E}
+    \ev{H} = \sum_n |c_n|^2 E_n ,
+  \end{equation}
+\begin{symlist}
+|c_n|^2 & 測量能量得到 $E_n$ 的機率 \\
+\ev{H} & 能量的平均值（許多次測量的平均），\textbf{不隨時間改變} \\
+\end{symlist}
+        與第 2 章離散機率的期望值 $\sum P_i x_i$ 形式完全相同。
+\end{itemize}
+
+\paragraph{怎麼從初始條件求出 $c_n$？}令 $t = 0$，時間因子都等於 1：
+\begin{equation}\label{eq:c4-init}
+  \Psi(x,0) = \sum_n c_n\,\psi_n(x).
+\end{equation}
+\begin{symlist}
+\Psi(x,0) & 已知的初始波函數 \\
+\end{symlist}
+也就是說：把初始波函數\textbf{拆解成各個定態的組合}，拆出來的比例就是 $c_n$。這就像把一個和弦拆解成各個單音。
+第 5 章會利用定態的「正交性」導出具體的公式 $c_n = \int\psi_n^*(x)\,\Psi(x,0)\,\dd x$。
+
+\begin{keyidea}[解任何時間演化問題的四步驟]
+\begin{enumerate}
+  \item \textbf{解時間無關方程} $\op{H}\psi_n = E_n\psi_n$，找出所有定態與能量；
+  \item \textbf{拆解初始波函數}：$\Psi(x,0) = \sum c_n\psi_n$，求出 $c_n$；
+  \item \textbf{給每一項掛上自己的時鐘}：$\psi_n \to \psi_n\ee^{-\frac{\ii E_nt}{\hbar}}$；
+  \item \textbf{加起來}：$\Psi(x,t) = \sum c_n\psi_n\ee^{-\frac{\ii E_nt}{\hbar}}$。
+\end{enumerate}
+\end{keyidea}
+
+\subsection{例子：兩個定態的疊加會「晃動」}
+
+為了看到具體的時間演化，我們借用第 5 章的結果：一個被關在寬度 $L$ 的「盒子」（無限位能井，圖~\ref{fig:c4-potentials}(b)）裡的粒子，其定態為
+\begin{equation}\label{eq:c4-well-states}
+  \psi_n(x) = \sqrt{\frac{2}{L}}\,\sin\!\left(\frac{n\pi x}{L}\right), \qquad
+  E_n = \frac{n^2\pi^2\hbar^2}{2mL^2}, \qquad 0 \le x \le L,\ n = 1, 2, 3, \dots
+\end{equation}
+\begin{symlist}
+L & 盒子的寬度 \\
+n & 量子數（定態編號），正整數；$\psi_n$ 在盒內有 $n$ 個「拱」 \\
+\sqrt{\frac{2}{L}} & 歸一化常數，使 $\int_0^L|\psi_n|^2\,\dd x = 1$ \\
+E_n & 第 $n$ 個能階，正比於 $n^2$ \\
+\end{symlist}
+\textbf{快速檢查它確實是解：}盒內 $V = 0$，$\dv{^2\psi_n}{x^2} = -\left(\frac{n\pi}{L}\right)^2\psi_n$，
+所以 $\op{H}\psi_n = -\frac{\hbar^2}{2m}\cdot\left(-\frac{n^2\pi^2}{L^2}\right)\psi_n = \frac{n^2\pi^2\hbar^2}{2mL^2}\psi_n = E_n\psi_n$ \checkmark。
+（為什麼只有整數 $n$、為什麼兩端必須是 0，留給第 5 章和本章 \S\ref{sec:c4-conditions}、\S\ref{sec:c4-quantization}。）
+
+\paragraph{數字。}電子在 $L = \SI{1}{nm}$ 的盒子中：利用 $\frac{\hbar^2}{2m_e} \approx \SI{0.0381}{eV.nm^2}$，
+\[
+  E_1 = \frac{\pi^2 \times 0.0381}{1^2}\ \text{eV} \approx \SI{0.376}{eV}, \qquad E_2 = 4E_1 \approx \SI{1.504}{eV}.
+\]
+\begin{symlist}
+E_1, E_2 & 最低與第二低的能量 \\
+\end{symlist}
+
+\paragraph{疊加態。}考慮一開始處在兩個最低定態的等量混合：
+\begin{equation}\label{eq:c4-two-state}
+  \Psi(x,t) = \frac{1}{\sqrt{2}}\left[\psi_1(x)\,\ee^{-\frac{\ii E_1t}{\hbar}} + \psi_2(x)\,\ee^{-\frac{\ii E_2t}{\hbar}}\right].
+\end{equation}
+\begin{symlist}
+\frac{1}{\sqrt{2}} & $c_1 = c_2 = \frac{1}{\sqrt2}$，使 $|c_1|^2 + |c_2|^2 = \frac12 + \frac12 = 1$ \\
+\end{symlist}
+
+\paragraph{計算機率密度。}利用第 2 章的公式 $|a + b|^2 = |a|^2 + |b|^2 + 2\,\mathrm{Re}(a^*b)$，
+取 $a = \psi_1\ee^{-\frac{\ii E_1t}{\hbar}}$、$b = \psi_2\ee^{-\frac{\ii E_2t}{\hbar}}$（$\psi_1$、$\psi_2$ 是實函數）：
+\begin{itemize}
+  \item $|a|^2 = \psi_1^2$，$|b|^2 = \psi_2^2$（時間因子的絕對值是 1）；
+  \item $a^*b = \psi_1\psi_2\,\ee^{+\frac{\ii E_1t}{\hbar}}\ee^{-\frac{\ii E_2t}{\hbar}} = \psi_1\psi_2\,\ee^{-\frac{\ii(E_2 - E_1)t}{\hbar}}$，
+        其實部為 $\psi_1\psi_2\cos\left(\frac{(E_2 - E_1)t}{\hbar}\right)$（歐拉公式）。
+\end{itemize}
+所以（別忘了前面的 $\left(\frac{1}{\sqrt2}\right)^2 = \frac12$）：
+\begin{equation}\label{eq:c4-two-density}
+  |\Psi(x,t)|^2 = \frac12\left[\psi_1^2 + \psi_2^2 + 2\,\psi_1\psi_2\cos(\omega_{21}t)\right],
+  \qquad \omega_{21} = \frac{E_2 - E_1}{\hbar} .
+\end{equation}
+\begin{symlist}
+\psi_1^2 + \psi_2^2 & 不隨時間改變的部分 \\
+2\psi_1\psi_2\cos(\omega_{21}t) & \kw{干涉項}{interference term}：隨時間振盪！ \\
+\omega_{21} & 振盪的角頻率，由兩個能量的\textbf{差}決定 \\
+\end{symlist}
+\textbf{機率密度會隨時間改變了！}振盪的頻率只取決於能量差 $E_2 - E_1$——這印證了上一節所說「只有能量差可觀測」。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{c4snap/.style={width=0.3\textwidth, height=3.1cm, axis lines=left,
+  xmin=0, xmax=1, ymin=0, ymax=3.9, xtick={0,0.5,1}, xticklabels={0,$\frac{L}{2}$,$L$}, ytick=\empty,
+  tick label style={font=\scriptsize}, samples=100, domain=0:1}}
+\begin{axis}[c4snap, name=A]
+\addplot[fill=qmblue!20, draw=qmblue, very thick] {sin(deg(pi*x))^2 + sin(deg(2*pi*x))^2 + 2*sin(deg(pi*x))*sin(deg(2*pi*x))*cos(0)} \closedcycle;
+\end{axis}
+\begin{axis}[c4snap, name=B, at={($(A.east)+(0.9cm,0)$)}, anchor=west]
+\addplot[fill=qmblue!20, draw=qmblue, very thick] {sin(deg(pi*x))^2 + sin(deg(2*pi*x))^2 + 2*sin(deg(pi*x))*sin(deg(2*pi*x))*cos(90)} \closedcycle;
+\end{axis}
+\begin{axis}[c4snap, name=C, at={($(B.east)+(0.9cm,0)$)}, anchor=west]
+\addplot[fill=qmblue!20, draw=qmblue, very thick] {sin(deg(pi*x))^2 + sin(deg(2*pi*x))^2 + 2*sin(deg(pi*x))*sin(deg(2*pi*x))*cos(180)} \closedcycle;
+\end{axis}
+\node[font=\small, anchor=north] at ([yshift=-0.55cm]A.south) {(a) $t = 0$：擠在左邊};
+\node[font=\small, anchor=north] at ([yshift=-0.55cm]B.south) {(b) $t = \frac{T_{21}}{4}$：左右對稱};
+\node[font=\small, anchor=north] at ([yshift=-0.55cm]C.south) {(c) $t = \frac{T_{21}}{2}$：擠在右邊};
+\end{tikzpicture}
+\caption{兩個定態等量疊加時，盒中電子的機率密度 $|\Psi|^2$（以 $\frac{1}{L}$ 為單位）在三個時刻的樣子。
+機率「團」在盒中左右來回晃動，週期 $T_{21} = \frac{h}{E_2 - E_1}$；$t = \frac{3T_{21}}{4}$ 時又回到對稱，$t = T_{21}$ 時回到 (a)。}
+\label{fig:c4-slosh}
+\end{figure}
+
+\paragraph{晃動的週期。}$T_{21} = \frac{2\pi}{\omega_{21}} = \frac{h}{E_2 - E_1}$。對 1 nm 盒中的電子，$E_2 - E_1 \approx \SI{1.128}{eV}$：
+\[
+  T_{21} = \frac{\SI{4.136e-15}{eV.s}}{\SI{1.128}{eV}} \approx \SI{3.67e-15}{s} \approx \SI{3.7}{fs}.
+\]
+\begin{symlist}
+T_{21} & 機率團來回晃一次的時間 \\
+\end{symlist}
+
+\paragraph{位置期望值。}把式~\eqref{eq:c4-two-density} 乘上 $x$ 積分（積分計算見習題），得到
+\begin{equation}\label{eq:c4-two-x}
+  \ev{x}(t) = \frac{L}{2} - \frac{16L}{9\pi^2}\cos(\omega_{21}t) \approx L\left[0.5 - 0.180\cos(\omega_{21}t)\right].
+\end{equation}
+\begin{symlist}
+\ev{x}(t) & 位置期望值，隨時間振盪 \\
+\frac{16}{9\pi^2} & 由積分 $\int_0^L x\,\psi_1\psi_2\,\dd x = -\frac{16L}{9\pi^2}$ 得到的數字，約 0.180 \\
+\end{symlist}
+粒子的平均位置在 $0.32L$ 與 $0.68L$ 之間來回擺盪（圖~\ref{fig:c4-xt}）。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.82\textwidth, height=3.2cm, axis lines=left,
+  xlabel={時間 $t$（fs）}, ylabel={$\ev{x}$},
+  xmin=0, xmax=8.2, ymin=0, ymax=1.08, ytick={0,0.32,0.5,0.68,1}, yticklabels={0,$0.32L$,$\frac{L}{2}$,$0.68L$,$L$},
+  xtick={0,1.835,3.67,5.505,7.34}, xticklabels={0,1.83,3.67,5.51,7.34},
+  tick label style={font=\scriptsize}, label style={font=\small}, samples=200, clip=false,
+]
+\fill[qmgray!10] (axis cs:0,0) rectangle (axis cs:8.2,1);
+\addplot[qmgray, dashed, domain=0:8.2] {0.5};
+\addplot[qmblue, very thick, domain=0:8] {0.5 - 0.180*cos(deg(2*pi*x/3.67))};
+\draw[<->, qmred, thick] (axis cs:0,0.88) -- node[above, font=\small] {$T_{21} \approx \SI{3.67}{fs}$} (axis cs:3.67,0.88);
+\node[font=\scriptsize, anchor=south east] at (axis cs:8.2,0.01) {灰色：盒子內部 $0 \le x \le L$};
+\end{axis}
+\end{tikzpicture}
+\caption{1 nm 盒中電子處於 $\frac{1}{\sqrt2}(\psi_1 + \psi_2)$ 疊加態時，位置期望值隨時間的振盪。}
+\label{fig:c4-xt}
+\end{figure}
+
+\paragraph{發光。}電子的平均位置在來回振盪，等於一個以頻率 $f = \frac{E_2 - E_1}{h} \approx \SI{2.73e14}{Hz}$ 振盪的電荷。
+它會像天線一樣輻射出同頻率的電磁波，光子能量 $hf = E_2 - E_1 = \SI{1.128}{eV}$，波長 $\lambda = \frac{hc}{E_2 - E_1} = \frac{1240}{1.128}\ \text{nm} \approx \SI{1100}{nm}$（近紅外線）。
+這正是第 1 章玻爾頻率條件 $h\nu = E_i - E_f$ 的來源。至於能量：每次測量得到 \SI{0.376}{eV} 或 \SI{1.504}{eV}（各 50\%），平均 $\ev{H} = \SI{0.940}{eV}$，不隨時間改變。
+
+
+\begin{example}[不等量的疊加]
+同一個盒子，初始狀態為 $\Psi(x,0) = \sqrt{0.8}\,\psi_1 + \sqrt{0.2}\,\psi_2$。(a) 確認它已歸一化。(b) 測量能量可能得到什麼、機率各多少？
+(c) 能量期望值是多少？(d) $\Psi(x,t)$ 是什麼？機率密度晃動的週期是多少？
+
+\begin{solution}
+(a) $|c_1|^2 + |c_2|^2 = 0.8 + 0.2 = 1$ \checkmark。
+
+(b) 只可能得到 $E_1 = \SI{0.376}{eV}$（機率 80\%）或 $E_2 = \SI{1.504}{eV}$（機率 20\%）。
+
+(c) $\ev{H} = 0.8 \times 0.376 + 0.2 \times 1.504 = 0.301 + 0.301 \approx \SI{0.602}{eV}$。
+
+(d) 給每一項掛上自己的時鐘：$\Psi(x,t) = \sqrt{0.8}\,\psi_1\ee^{-\frac{\ii E_1t}{\hbar}} + \sqrt{0.2}\,\psi_2\ee^{-\frac{\ii E_2t}{\hbar}}$。
+晃動週期只由能量差決定：仍是 $T_{21} \approx \SI{3.67}{fs}$（幅度較小）。
+\end{solution}
+\end{example}
+
+\begin{keyidea}[小心一個常見的誤解：疊加態不是「一半時間在態 1、一半時間在態 2」]
+疊加態 $\frac{1}{\sqrt2}(\psi_1 + \psi_2)$ 不是「粒子輪流待在 $\psi_1$ 與 $\psi_2$」。若是那樣，機率密度會是 $\frac12(\psi_1^2 + \psi_2^2)$，\textbf{沒有}干涉項，也就不會晃動。
+圖~\ref{fig:c4-slosh} 的晃動，正是兩個定態\textbf{同時存在並互相干涉}的證據。
+\end{keyidea}
+
+\begin{physmeaning}[物理意義：量子世界的「拍頻」]
+\begin{itemize}
+  \item \textbf{類比：}\SI{440}{Hz} 與 \SI{442}{Hz} 的音叉同時響，音量會每秒忽大忽小 2 次，稱為\kw{拍}{beat}；量子疊加態的晃動就是兩個定態「相位時鐘」之間的拍。
+  \item \textbf{實驗：}以極短雷射脈衝同時激發兩個能階，可直接看到以能量差為頻率的\kw{量子拍}{quantum beats}；2023 年諾貝爾物理獎表彰的阿秒脈衝技術正能「拍攝」這種晃動。
+  \item \textbf{反例與應用：}單一定態的原子不晃動、不發光；原子鐘、MRI、量子位元則正是利用兩能階疊加的「拍」。
+\end{itemize}
+\end{physmeaning}
+
+
+% ------------------------------------------------------------
+\clearpage
+\section{波函數必須滿足的條件}
+\label{sec:c4-conditions}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+時間無關薛丁格方程 $\op{H}\psi = E\psi$ 是一條二階常微分方程。從 \S\ref{sec:c4-ode} 我們知道，這種方程對\textbf{任何} $E$ 都有一大族解。
+但並不是每一個數學上的解都能代表真實的粒子。\textbf{一個「合格」的波函數必須滿足哪些條件？為什麼？}
+這些條件看似技術細節，下一節卻會看到：正是它們\textbf{挑出了允許的能量}。
+\end{bridge}
+
+\subsection{條件一：必須可以歸一化}
+
+玻恩規則要求 $\int_{-\infty}^{\infty}|\psi|^2\,\dd x = 1$。要做到這點，積分必須是一個\textbf{有限}的數（之後再除以它的平方根即可歸一化）。
+這要求：
+\begin{equation}\label{eq:c4-cond-norm}
+  \int_{-\infty}^{\infty}|\psi(x)|^2\,\dd x < \infty
+  \qquad\Longrightarrow\qquad
+  \psi(x) \to 0 \quad\text{當 } x \to \pm\infty .
+\end{equation}
+\begin{symlist}
+< \infty & 「有限」：積分結果是一個普通的數字，不是無限大 \\
+x \to \pm\infty & 往左或往右走到非常遠的地方 \\
+\end{symlist}
+\textbf{為什麼一定要趨近 0？}如果 $|\psi|^2$ 在遠處一直維持某個固定值（例如 0.01），那麼從 $x = 0$ 積分到 $x = 10^6$ 就已經有 $10^4$，積分到無限遠就是無限大。
+更糟的情況是 $\psi$ 在遠處\textbf{指數增長}（例如 $\ee^{x}$），那積分更是毫無希望。
+
+\textbf{例外：}第 3 章的平面波 $\ee^{\ii kx}$ 的 $|\psi|^2 = 1$ 處處相同，不能歸一化。它是一種理想化——真實的粒子是由許多平面波組成的波包，
+波包是可以歸一化的。平面波可以當作「非常寬的波包」的近似，用來描述散射問題（第 5 章），但它本身不代表一個真實的單一粒子狀態。
+
+\subsection{條件二：$\psi$ 必須連續}
+
+$\psi$ 不能在某一點突然「跳」一下。原因有二：
+\begin{enumerate}
+  \item \textbf{機率密度必須有明確意義。}如果 $\psi$ 在 $x_0$ 從 1 跳到 2，那麼「在 $x_0$ 附近找到粒子的機率密度」是 1 還是 4？沒有定義。
+  \item \textbf{動能會變成無限大。}一個跳躍處的斜率是無限大；而動能項 $-\frac{\hbar^2}{2m}\psi''$ 是「斜率的變化」，在跳躍處更是無限大的無限大。
+        一個有限能量的粒子，不可能有這樣的波函數。
+\end{enumerate}
+
+\subsection{條件三：在位能有限的地方，$\dv{\psi}{x}$ 也必須連續}
+
+這個條件較微妙，而且有例外，請看清楚推理。把時間無關方程改寫成
+\begin{equation}\label{eq:c4-tise-rewrite}
+  \dv{^2\psi}{x^2} = \frac{2m}{\hbar^2}\left[V(x) - E\right]\psi(x).
+\end{equation}
+\begin{symlist}
+\dv{^2\psi}{x^2} & $\psi$ 的曲率 \\
+\frac{2m}{\hbar^2} & 正的常數 \\
+V(x) - E & 位能減去總能量（古典的「負動能」） \\
+\end{symlist}
+（由式~\eqref{eq:c4-tise} 兩邊同乘 $-\frac{2m}{\hbar^2}$、移項得到。）
+假設在某點 $x_0$，斜率 $\psi'$ 從左邊的值突然跳到右邊的另一個值（波函數出現一個「尖角」）。
+把式~\eqref{eq:c4-tise-rewrite} 從 $x_0 - \varepsilon$ 積分到 $x_0 + \varepsilon$（$\varepsilon$ 是很小的正數）：
+\begin{equation}\label{eq:c4-slope-jump}
+  \psi'(x_0 + \varepsilon) - \psi'(x_0 - \varepsilon)
+  = \frac{2m}{\hbar^2}\int_{x_0 - \varepsilon}^{x_0 + \varepsilon}\left[V(x) - E\right]\psi(x)\,\dd x .
+\end{equation}
+\begin{symlist}
+\psi'(x_0 \pm \varepsilon) & $x_0$ 右邊與左邊一點點處的斜率 \\
+\varepsilon & 一個很小的正數，最後令它趨近 0 \\
+\end{symlist}
+（左邊用了微積分基本定理：$\psi''$ 的積分就是 $\psi'$ 的差。）
+如果 $V$、$E$、$\psi$ 都是\textbf{有限}的，右邊的被積函數有上限，而積分區間的寬度 $2\varepsilon \to 0$，所以右邊 $\to 0$。
+因此\textbf{左右兩邊的斜率必須相等}：$\psi'$ 連續，波函數不能有尖角。
+
+\textbf{例外：}如果 $V$ 在某點是\textbf{無限大}（例如無限位能井的牆壁），右邊可以不趨近 0，於是 $\psi'$ 可以跳躍，波函數可以有尖角。
+第 5 章的無限位能井中，波函數在牆壁上就有尖角（圖~\ref{fig:c4-conditions}(e)）。
+
+\subsection{條件四：必須是單值的}
+
+在每一個位置 $x$，$\psi(x)$ 只能有一個值。否則「在 $x$ 找到粒子的機率」會有兩個答案，這沒有意義。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+\tikzset{cax/.style={->, qmgray, thick}}
+\providecommand{\cFourCond}[5]{%
+  \begin{scope}[xshift=#1cm, yshift=#2cm]
+    \draw[cax] (-1.9,0) -- (1.95,0) node[right, font=\scriptsize] {$x$};
+    \draw[cax] (0,-0.5) -- (0,1.6) node[above, font=\scriptsize] {$\psi$};
+    #3
+    \node[font=\Large] at (1.55,1.35) {#4};
+    \node[anchor=north, align=center, text width=4.6cm, font=\footnotesize] at (0,-0.6) {#5};
+  \end{scope}}
+\cFourCond{0}{0}{\draw[qmblue, very thick, domain=-1.85:1.85, samples=60, smooth] plot (\x, {1.2*exp(-1.5*\x*\x)});}{\textcolor{qmgreen}{\checkmark}}{(a) 平滑、兩端趨近 0\\合格}
+\cFourCond{5}{0}{\draw[qmblue, very thick, domain=-1.85:0.3, samples=40, smooth] plot (\x, {0.9*exp(-1.5*\x*\x)}); \draw[qmblue, very thick, domain=0.3:1.85, samples=40, smooth] plot (\x, {0.45*exp(-1.5*(\x-0.3)*(\x-0.3))}); \draw[qmred, dashed] (0.3,0.33) -- (0.3,0.85);}{\textcolor{qmred}{$\times$}}{(b) 有跳躍（不連續）\\動能無限大，不合格}
+\cFourCond{10}{0}{\draw[qmblue, very thick, domain=-1.85:1.85, samples=81] plot (\x, {1.2*exp(-1.8*abs(\x))});}{\textcolor{qmred}{$\times$}}{(c) 有尖角，但該處 $V$ 有限\\斜率不連續，不合格}
+\cFourCond{0}{-3.3}{\draw[qmblue, very thick, domain=-1.85:1.2, samples=60, smooth] plot (\x, {0.25*exp(1.2*\x)+0.4*exp(-1.4*\x*\x)});}{\textcolor{qmred}{$\times$}}{(d) 往右無限增長\\無法歸一化，不合格}
+\cFourCond{5}{-3.3}{\fill[qmgray!25] (-1.9,0) rectangle (-1.2,1.5); \fill[qmgray!25] (1.2,0) rectangle (1.9,1.5); \draw[qmblue, very thick, domain=-1.2:1.2, samples=60, smooth] plot (\x, {1.1*cos(deg(pi*\x/2.4))}); \draw[qmblue, very thick] (-1.85,0.02) -- (-1.2,0.02); \draw[qmblue, very thick] (1.2,0.02) -- (1.85,0.02);}{\textcolor{qmgreen}{\checkmark}}{(e) 在無限高牆（灰）處有尖角\\該處 $V = \infty$，合格}
+\cFourCond{10}{-3.3}{\draw[qmblue, very thick] plot[smooth cycle, tension=0.9] coordinates {(-0.9,0.3) (0.2,1.3) (1.1,0.6) (0.2,0.15)};}{\textcolor{qmred}{$\times$}}{(f) 同一個 $x$ 有兩個值\\不是單值函數，不合格}
+\end{tikzpicture}
+\caption{六個候選波函數。只有 (a) 與 (e) 合格。}
+\label{fig:c4-conditions}
+\end{figure}
+
+\begin{keyidea}[合格波函數的條件（總結）]
+\begin{enumerate}
+  \item 可歸一化：$\int|\psi|^2\,\dd x$ 有限，束縛態在 $x \to \pm\infty$ 時 $\psi \to 0$；
+  \item $\psi$ 處處連續；
+  \item 在位能有限處，$\dv{\psi}{x}$ 也連續（在 $V = \infty$ 的牆上可以有尖角，此時牆內 $\psi = 0$）；
+  \item 單值。
+\end{enumerate}
+第 5 章解各種位能問題時，這些條件就是把不同區域的解「接起來」的規則，稱為\kw{邊界條件}{boundary conditions}（或\kw{連接條件}{matching conditions}）。
+\end{keyidea}
+
+\begin{example}[判斷哪些函數合格]
+設位能處處有限。判斷下列函數能否當作束縛態的波函數：
+(a) $\psi = \ee^{-x^2}$；(b) $\psi = \frac{1}{1 + x^2}$；(c) $\psi = \sin x$；(d) $\psi = \ee^{-|x|}$。
+
+\begin{solution}
+(a) 平滑、兩端迅速趨近 0，$\int\ee^{-2x^2}\,\dd x = \sqrt{\frac{\pi}{2}}$ 有限 $\Rightarrow$ \textbf{合格}。
+
+(b) 平滑、兩端趨近 0。$\int_{-\infty}^{\infty}\frac{\dd x}{(1+x^2)^2} = \frac{\pi}{2}$ 有限 $\Rightarrow$ \textbf{合格}。
+
+(c) $|\sin x|^2$ 在遠處不趨近 0，一直在 0 與 1 之間振盪，積分到無限遠發散 $\Rightarrow$ \textbf{不能歸一化，不是束縛態}（可以是散射態的近似）。
+
+(d) 兩端趨近 0，可歸一化；但在 $x = 0$ 有尖角：左邊斜率 $+1$，右邊斜率 $-1$。位能處處有限時，斜率必須連續 $\Rightarrow$ \textbf{不合格}。
+（有趣的是：如果位能在 $x = 0$ 有一根「無限窄、無限深」的尖刺，也就是第 5 章的 $\delta$ 函數位能，$\ee^{-|x|}$ 恰好就是它的束縛態。）
+\end{solution}
+\end{example}
+
+\begin{simplebox}[白話版：波函數的條件]
+把波函數想成一條繩子的形狀：繩子不能斷（連續）；繩子不能突然折出一個尖角，除非有一根釘子把它釘住（無限高的牆）；
+繩子兩端要慢慢垂到地面上（歸一化）；同一個位置不能有兩段繩子（單值）。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{束縛態與能量量子化的來源}
+\label{sec:c4-quantization}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+第 1 章中，普朗克\textbf{假設}能量一份一份，玻爾\textbf{假設}軌道只能取某些值。這些「量子化」都是被硬塞進理論的。
+現在我們有了薛丁格方程和波函數的條件。\textbf{能量量子化能不能從方程本身「長」出來？}答案是：可以，而且道理出奇地簡單。
+\end{bridge}
+
+\subsection{第一步：兩種區域，兩種彎曲}
+
+回到式~\eqref{eq:c4-tise-rewrite}：$\psi'' = \frac{2m}{\hbar^2}(V - E)\psi$。它說：\textbf{波函數的彎曲方向，取決於 $V - E$ 的正負}。
+這正是 \S\ref{sec:c4-curvature} 的兩種彎曲規則：
+\begin{itemize}
+  \item \textbf{古典允許區}（$E > V$）：$V - E < 0$，方程變成
+        \begin{equation}\label{eq:c4-allowed}
+          \psi'' = -k^2\psi, \qquad k = \frac{\sqrt{2m(E - V)}}{\hbar} .
+        \end{equation}
+\begin{symlist}
+k & 區域內的局部波數：動能 $E - V$ 越大，$k$ 越大、波長越短 \\
+\end{symlist}
+        這是\textbf{情況 A}：$\psi$ 彎向橫軸，\textbf{振盪}。
+  \item \textbf{古典禁區}（$E < V$）：$V - E > 0$，方程變成
+        \begin{equation}\label{eq:c4-forbidden}
+          \psi'' = +\kappa^2\psi, \qquad \kappa = \frac{\sqrt{2m(V - E)}}{\hbar} .
+        \end{equation}
+\begin{symlist}
+\kappa & 衰減常數：能量「不夠」得越多（$V - E$ 越大），$\kappa$ 越大、衰減越快 \\
+\end{symlist}
+        這是\textbf{情況 B}：$\psi$ 彎離橫軸，呈\textbf{指數}增長或衰減。
+\end{itemize}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=5.6cm, axis lines=left,
+  xmin=-3.2, xmax=3.2, ymin=-0.2, ymax=4.9, xtick={-1,1}, xticklabels={$-a$,$a$}, ytick=\empty,
+  xlabel={$x$}, ylabel={能量／波函數}, label style={font=\small}, samples=120, clip=false,
+]
+\fill[qmgray!15] (axis cs:-3.2,0) rectangle (axis cs:-1,4.6);
+\fill[qmgray!15] (axis cs:1,0) rectangle (axis cs:3.2,4.6);
+\draw[black, very thick] (axis cs:-3.2,4) -- (axis cs:-1,4) -- (axis cs:-1,0) -- (axis cs:1,0) -- (axis cs:1,4) -- (axis cs:3.2,4);
+\addplot[qmred, dashed, thick, domain=-3.2:3.2] {1.06};
+\addplot[qmblue, very thick, domain=-1:1] {1.06 + 1.6*cos(deg(1.0299*x))};
+\addplot[qmblue, very thick, domain=1:3.2] {1.06 + 1.6*0.5149*exp(-1.7145*(x-1))};
+\addplot[qmblue, very thick, domain=-3.2:-1] {1.06 + 1.6*0.5149*exp(1.7145*(x+1))};
+\node[font=\small, anchor=north west] at (axis cs:1.05,3.95) {$V_0$};
+\node[font=\small, qmred, anchor=north east] at (axis cs:3.2,1.0) {能量 $E$};
+\node[font=\small, align=center, anchor=north] at (axis cs:0,4.75) {古典允許區 $E > V$\\$\psi'' = -k^2\psi$\\振盪（彎向軸）};
+\node[font=\small, align=center, anchor=north] at (axis cs:-2.1,4.75) {古典禁區\\$E < V$};
+\node[font=\small, align=center, anchor=north] at (axis cs:2.1,4.75) {古典禁區\\$E < V$};
+\node[font=\scriptsize, qmteal!70!black, align=center] (dk) at (axis cs:2.45,2.2) {指數衰減\\（彎離軸）};
+\draw[->, qmteal, thick] (dk.south west) -- (axis cs:1.55,1.45);
+\node[font=\scriptsize, qmteal!70!black, align=center] (dk2) at (axis cs:-2.45,2.2) {指數衰減\\（彎離軸）};
+\draw[->, qmteal, thick] (dk2.south east) -- (axis cs:-1.55,1.45);
+\end{axis}
+\end{tikzpicture}
+\caption{有限位能井（深度 $V_0$、寬度 $2a$）中能量最低的束縛態（藍線，畫在能量 $E$ 的高度上）。井內 $E > V$，波函數像 $\cos$ 一樣向下彎；
+井外 $E < V$，波函數以 $\ee^{-\kappa|x|}$ 衰減。兩段在 $x = \pm a$ 處連續、斜率也連續地接在一起。}
+\label{fig:c4-finite-well}
+\end{figure}
+
+\subsection{第二步：在禁區，只有「衰減」的解合格}
+
+在古典禁區，一般解是兩種指數的組合：$\psi = A\ee^{\kappa x} + B\ee^{-\kappa x}$。
+\begin{itemize}
+  \item 在\textbf{右邊}的禁區（$x \to +\infty$），$\ee^{\kappa x}$ 會暴增，違反可歸一化條件。所以\textbf{必須 $A = 0$}，只剩衰減的 $\ee^{-\kappa x}$。
+  \item 在\textbf{左邊}的禁區（$x \to -\infty$），反過來 $\ee^{-\kappa x}$ 會暴增，所以只能留下 $\ee^{\kappa x}$（往左衰減）。
+\end{itemize}
+問題在於：\textbf{這是兩端各自的要求，而中間的振盪區會把兩端「連起來」。}兩個要求同時滿足，並不是理所當然的。
+
+\subsection{第三步：「打靶」——大多數能量都行不通}
+
+想像我們用電腦一步步解方程（第 \ref{sec:c4-terms} 節提過的「一步步往前算」），這個方法稱為\kw{打靶法}{shooting method}：
+\begin{enumerate}
+  \item 選一個試驗能量 $E$；
+  \item 從最左邊開始，讓 $\psi$ 是一個很小的、往左衰減的函數（這樣左端一定合格）；
+  \item 用方程決定每一點的曲率，一步步往右「畫」出 $\psi$；
+  \item 看最右邊：$\psi$ 是乖乖衰減到 0，還是暴衝到 $+\infty$ 或 $-\infty$？
+\end{enumerate}
+
+圖~\ref{fig:c4-shooting} 是對諧振子位能 $V = \frac12 m\omega^2x^2$ 實際做這個計算的結果（能量以 $\hbar\omega$ 為單位）：
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{c4shoot/.style={width=0.49\textwidth, height=5.4cm, axis lines=middle,
+  xmin=-4.2, xmax=4.6, ymin=-1.8, ymax=1.8, xtick={-4,-2,2,4}, ytick={-1,1},
+  tick label style={font=\scriptsize}, label style={font=\small},
+  xlabel={$x$}, every axis x label/.style={at={(ticklabel* cs:1.0)}, anchor=west},
+  legend style={at={(0.02,0.02)}, anchor=south west, font=\scriptsize, draw=gray!40, fill=white}}}
+\begin{axis}[c4shoot, name=L]
+\addplot[qmorange, very thick] coordinates {(-4.000,0.0003) (-3.950,0.0004) (-3.900,0.0005) (-3.850,0.0006) (-3.800,0.0007) (-3.750,0.0009) (-3.700,0.0011) (-3.650,0.0013) (-3.600,0.0016) (-3.550,0.0019) (-3.500,0.0022) (-3.450,0.0026) (-3.400,0.0031) (-3.350,0.0037) (-3.300,0.0044) (-3.250,0.0052) (-3.200,0.0061) (-3.150,0.0072) (-3.100,0.0084) (-3.050,0.0098) (-3.000,0.0114) (-2.950,0.0132) (-2.900,0.0153) (-2.850,0.0177) (-2.800,0.0204) (-2.750,0.0234) (-2.700,0.0269) (-2.650,0.0308) (-2.600,0.0351) (-2.550,0.0400) (-2.500,0.0454) (-2.450,0.0514) (-2.400,0.0581) (-2.350,0.0655) (-2.300,0.0736) (-2.250,0.0826) (-2.200,0.0924) (-2.150,0.1031) (-2.100,0.1148) (-2.050,0.1275) (-2.000,0.1412) (-1.950,0.1560) (-1.900,0.1720) (-1.850,0.1891) (-1.800,0.2075) (-1.750,0.2270) (-1.700,0.2478) (-1.650,0.2698) (-1.600,0.2930) (-1.550,0.3174) (-1.500,0.3430) (-1.450,0.3698) (-1.400,0.3977) (-1.350,0.4267) (-1.300,0.4566) (-1.250,0.4874) (-1.200,0.5191) (-1.150,0.5514) (-1.100,0.5844) (-1.050,0.6177) (-1.000,0.6514) (-0.950,0.6853) (-0.900,0.7191) (-0.850,0.7528) (-0.800,0.7862) (-0.750,0.8190) (-0.700,0.8511) (-0.650,0.8824) (-0.600,0.9127) (-0.550,0.9416) (-0.500,0.9692) (-0.450,0.9952) (-0.400,1.0195) (-0.350,1.0419) (-0.300,1.0623) (-0.250,1.0805) (-0.200,1.0965) (-0.150,1.1101) (-0.100,1.1212) (-0.050,1.1299) (0.000,1.1361) (0.050,1.1397) (0.100,1.1407) (0.150,1.1392) (0.200,1.1352) (0.250,1.1287) (0.300,1.1199) (0.350,1.1089) (0.400,1.0956) (0.450,1.0804) (0.500,1.0633) (0.550,1.0444) (0.600,1.0240) (0.650,1.0022) (0.700,0.9792) (0.750,0.9552) (0.800,0.9304) (0.850,0.9050) (0.900,0.8792) (0.950,0.8532) (1.000,0.8272) (1.050,0.8014) (1.100,0.7760) (1.150,0.7512) (1.200,0.7272) (1.250,0.7042) (1.300,0.6823) (1.350,0.6618) (1.400,0.6429) (1.450,0.6256) (1.500,0.6102) (1.550,0.5969) (1.600,0.5858) (1.650,0.5771) (1.700,0.5711) (1.750,0.5679) (1.800,0.5678) (1.850,0.5710) (1.900,0.5778) (1.950,0.5886) (2.000,0.6036) (2.050,0.6233) (2.100,0.6481) (2.150,0.6787) (2.200,0.7155) (2.250,0.7594) (2.300,0.8113) (2.350,0.8720) (2.400,0.9429) (2.450,1.0252) (2.500,1.1206) (2.550,1.2311) (2.600,1.3588) (2.650,1.5065) (2.700,1.6773) (2.750,1.7500)}; \addlegendentry{$E = 0.45\,\hbar\omega$}
+\addplot[qmblue, ultra thick] coordinates {(-4.000,0.0003) (-3.950,0.0004) (-3.900,0.0005) (-3.850,0.0006) (-3.800,0.0007) (-3.750,0.0009) (-3.700,0.0011) (-3.650,0.0013) (-3.600,0.0015) (-3.550,0.0018) (-3.500,0.0022) (-3.450,0.0026) (-3.400,0.0031) (-3.350,0.0037) (-3.300,0.0043) (-3.250,0.0051) (-3.200,0.0060) (-3.150,0.0070) (-3.100,0.0082) (-3.050,0.0095) (-3.000,0.0111) (-2.950,0.0129) (-2.900,0.0149) (-2.850,0.0172) (-2.800,0.0198) (-2.750,0.0228) (-2.700,0.0261) (-2.650,0.0299) (-2.600,0.0340) (-2.550,0.0387) (-2.500,0.0439) (-2.450,0.0497) (-2.400,0.0561) (-2.350,0.0632) (-2.300,0.0710) (-2.250,0.0796) (-2.200,0.0889) (-2.150,0.0991) (-2.100,0.1103) (-2.050,0.1223) (-2.000,0.1353) (-1.950,0.1494) (-1.900,0.1645) (-1.850,0.1806) (-1.800,0.1979) (-1.750,0.2163) (-1.700,0.2357) (-1.650,0.2563) (-1.600,0.2780) (-1.550,0.3008) (-1.500,0.3247) (-1.450,0.3495) (-1.400,0.3753) (-1.350,0.4020) (-1.300,0.4296) (-1.250,0.4578) (-1.200,0.4868) (-1.150,0.5162) (-1.100,0.5461) (-1.050,0.5762) (-1.000,0.6065) (-0.950,0.6368) (-0.900,0.6670) (-0.850,0.6968) (-0.800,0.7261) (-0.750,0.7548) (-0.700,0.7827) (-0.650,0.8096) (-0.600,0.8353) (-0.550,0.8596) (-0.500,0.8825) (-0.450,0.9037) (-0.400,0.9231) (-0.350,0.9406) (-0.300,0.9560) (-0.250,0.9692) (-0.200,0.9802) (-0.150,0.9888) (-0.100,0.9950) (-0.050,0.9988) (0.000,1.0000) (0.050,0.9988) (0.100,0.9950) (0.150,0.9888) (0.200,0.9802) (0.250,0.9692) (0.300,0.9560) (0.350,0.9406) (0.400,0.9231) (0.450,0.9037) (0.500,0.8825) (0.550,0.8596) (0.600,0.8353) (0.650,0.8096) (0.700,0.7827) (0.750,0.7548) (0.800,0.7261) (0.850,0.6968) (0.900,0.6670) (0.950,0.6368) (1.000,0.6065) (1.050,0.5762) (1.100,0.5461) (1.150,0.5162) (1.200,0.4868) (1.250,0.4578) (1.300,0.4296) (1.350,0.4020) (1.400,0.3753) (1.450,0.3495) (1.500,0.3247) (1.550,0.3008) (1.600,0.2780) (1.650,0.2563) (1.700,0.2357) (1.750,0.2163) (1.800,0.1979) (1.850,0.1806) (1.900,0.1645) (1.950,0.1494) (2.000,0.1353) (2.050,0.1223) (2.100,0.1103) (2.150,0.0991) (2.200,0.0889) (2.250,0.0796) (2.300,0.0710) (2.350,0.0632) (2.400,0.0561) (2.450,0.0497) (2.500,0.0439) (2.550,0.0387) (2.600,0.0340) (2.650,0.0299) (2.700,0.0261) (2.750,0.0228) (2.800,0.0198) (2.850,0.0172) (2.900,0.0149) (2.950,0.0129) (3.000,0.0111) (3.050,0.0095) (3.100,0.0082) (3.150,0.0070) (3.200,0.0060) (3.250,0.0051) (3.300,0.0043) (3.350,0.0037) (3.400,0.0031) (3.450,0.0026) (3.500,0.0022) (3.550,0.0018) (3.600,0.0015) (3.650,0.0013) (3.700,0.0011) (3.750,0.0009) (3.800,0.0007) (3.850,0.0006) (3.900,0.0005) (3.950,0.0004) (4.000,0.0003) (4.050,0.0003) (4.100,0.0002) (4.150,0.0002) (4.200,0.0001)}; \addlegendentry{$E = 0.50\,\hbar\omega$}
+\addplot[qmteal, very thick, dashed] coordinates {(-4.000,0.0003) (-3.950,0.0004) (-3.900,0.0005) (-3.850,0.0006) (-3.800,0.0007) (-3.750,0.0009) (-3.700,0.0011) (-3.650,0.0013) (-3.600,0.0015) (-3.550,0.0018) (-3.500,0.0022) (-3.450,0.0026) (-3.400,0.0030) (-3.350,0.0036) (-3.300,0.0042) (-3.250,0.0050) (-3.200,0.0059) (-3.150,0.0069) (-3.100,0.0080) (-3.050,0.0093) (-3.000,0.0108) (-2.950,0.0126) (-2.900,0.0145) (-2.850,0.0168) (-2.800,0.0193) (-2.750,0.0222) (-2.700,0.0254) (-2.650,0.0290) (-2.600,0.0330) (-2.550,0.0375) (-2.500,0.0425) (-2.450,0.0481) (-2.400,0.0542) (-2.350,0.0610) (-2.300,0.0685) (-2.250,0.0766) (-2.200,0.0856) (-2.150,0.0953) (-2.100,0.1059) (-2.050,0.1173) (-2.000,0.1297) (-1.950,0.1430) (-1.900,0.1572) (-1.850,0.1725) (-1.800,0.1887) (-1.750,0.2060) (-1.700,0.2243) (-1.650,0.2435) (-1.600,0.2638) (-1.550,0.2850) (-1.500,0.3071) (-1.450,0.3302) (-1.400,0.3540) (-1.350,0.3786) (-1.300,0.4039) (-1.250,0.4298) (-1.200,0.4562) (-1.150,0.4830) (-1.100,0.5100) (-1.050,0.5372) (-1.000,0.5644) (-0.950,0.5914) (-0.900,0.6182) (-0.850,0.6445) (-0.800,0.6702) (-0.750,0.6951) (-0.700,0.7191) (-0.650,0.7420) (-0.600,0.7636) (-0.550,0.7839) (-0.500,0.8025) (-0.450,0.8195) (-0.400,0.8346) (-0.350,0.8478) (-0.300,0.8589) (-0.250,0.8678) (-0.200,0.8744) (-0.150,0.8788) (-0.100,0.8808) (-0.050,0.8804) (0.000,0.8776) (0.050,0.8723) (0.100,0.8647) (0.150,0.8547) (0.200,0.8424) (0.250,0.8279) (0.300,0.8113) (0.350,0.7926) (0.400,0.7719) (0.450,0.7495) (0.500,0.7253) (0.550,0.6996) (0.600,0.6726) (0.650,0.6443) (0.700,0.6149) (0.750,0.5845) (0.800,0.5534) (0.850,0.5216) (0.900,0.4893) (0.950,0.4567) (1.000,0.4239) (1.050,0.3909) (1.100,0.3580) (1.150,0.3251) (1.200,0.2925) (1.250,0.2600) (1.300,0.2279) (1.350,0.1961) (1.400,0.1647) (1.450,0.1336) (1.500,0.1029) (1.550,0.0724) (1.600,0.0422) (1.650,0.0121) (1.700,-0.0179) (1.750,-0.0480) (1.800,-0.0784) (1.850,-0.1091) (1.900,-0.1405) (1.950,-0.1728) (2.000,-0.2063) (2.050,-0.2412) (2.100,-0.2781) (2.150,-0.3172) (2.200,-0.3592) (2.250,-0.4045) (2.300,-0.4538) (2.350,-0.5079) (2.400,-0.5676) (2.450,-0.6339) (2.500,-0.7080) (2.550,-0.7913) (2.600,-0.8853) (2.650,-0.9918) (2.700,-1.1130) (2.750,-1.2515) (2.800,-1.4103) (2.850,-1.5928) (2.900,-1.7500)}; \addlegendentry{$E = 0.55\,\hbar\omega$}
+\end{axis}
+\begin{axis}[c4shoot, name=R, at={($(L.east)+(0.9cm,0)$)}, anchor=west]
+\addplot[qmorange, very thick] coordinates {(-4.000,0.0022) (-3.950,0.0027) (-3.900,0.0032) (-3.850,0.0039) (-3.800,0.0046) (-3.750,0.0055) (-3.700,0.0066) (-3.650,0.0078) (-3.600,0.0092) (-3.550,0.0109) (-3.500,0.0128) (-3.450,0.0151) (-3.400,0.0176) (-3.350,0.0206) (-3.300,0.0240) (-3.250,0.0278) (-3.200,0.0322) (-3.150,0.0372) (-3.100,0.0428) (-3.050,0.0492) (-3.000,0.0564) (-2.950,0.0644) (-2.900,0.0733) (-2.850,0.0832) (-2.800,0.0943) (-2.750,0.1065) (-2.700,0.1199) (-2.650,0.1347) (-2.600,0.1508) (-2.550,0.1684) (-2.500,0.1875) (-2.450,0.2082) (-2.400,0.2305) (-2.350,0.2545) (-2.300,0.2801) (-2.250,0.3074) (-2.200,0.3363) (-2.150,0.3669) (-2.100,0.3990) (-2.050,0.4327) (-2.000,0.4678) (-1.950,0.5041) (-1.900,0.5416) (-1.850,0.5800) (-1.800,0.6192) (-1.750,0.6589) (-1.700,0.6989) (-1.650,0.7389) (-1.600,0.7785) (-1.550,0.8175) (-1.500,0.8555) (-1.450,0.8920) (-1.400,0.9268) (-1.350,0.9594) (-1.300,0.9894) (-1.250,1.0165) (-1.200,1.0401) (-1.150,1.0599) (-1.100,1.0756) (-1.050,1.0867) (-1.000,1.0929) (-0.950,1.0940) (-0.900,1.0896) (-0.850,1.0795) (-0.800,1.0635) (-0.750,1.0415) (-0.700,1.0135) (-0.650,0.9793) (-0.600,0.9391) (-0.550,0.8929) (-0.500,0.8409) (-0.450,0.7834) (-0.400,0.7206) (-0.350,0.6528) (-0.300,0.5805) (-0.250,0.5042) (-0.200,0.4243) (-0.150,0.3413) (-0.100,0.2559) (-0.050,0.1686) (0.000,0.0802) (0.050,-0.0089) (0.100,-0.0979) (0.150,-0.1862) (0.200,-0.2731) (0.250,-0.3581) (0.300,-0.4406) (0.350,-0.5199) (0.400,-0.5957) (0.450,-0.6674) (0.500,-0.7346) (0.550,-0.7969) (0.600,-0.8541) (0.650,-0.9058) (0.700,-0.9519) (0.750,-0.9923) (0.800,-1.0269) (0.850,-1.0558) (0.900,-1.0788) (0.950,-1.0963) (1.000,-1.1082) (1.050,-1.1149) (1.100,-1.1166) (1.150,-1.1136) (1.200,-1.1062) (1.250,-1.0948) (1.300,-1.0797) (1.350,-1.0613) (1.400,-1.0401) (1.450,-1.0164) (1.500,-0.9907) (1.550,-0.9634) (1.600,-0.9349) (1.650,-0.9056) (1.700,-0.8759) (1.750,-0.8462) (1.800,-0.8168) (1.850,-0.7881) (1.900,-0.7605) (1.950,-0.7341) (2.000,-0.7095) (2.050,-0.6868) (2.100,-0.6663) (2.150,-0.6483) (2.200,-0.6332) (2.250,-0.6211) (2.300,-0.6124) (2.350,-0.6073) (2.400,-0.6062) (2.450,-0.6094) (2.500,-0.6174) (2.550,-0.6306) (2.600,-0.6494) (2.650,-0.6745) (2.700,-0.7066) (2.750,-0.7465) (2.800,-0.7950) (2.850,-0.8534) (2.900,-0.9230) (2.950,-1.0053) (3.000,-1.1022) (3.050,-1.2159) (3.100,-1.3492) (3.150,-1.5052) (3.200,-1.6876) (3.250,-1.7500)}; \addlegendentry{$E = 1.45\,\hbar\omega$}
+\addplot[qmblue, ultra thick] coordinates {(-4.000,0.0022) (-3.950,0.0027) (-3.900,0.0032) (-3.850,0.0038) (-3.800,0.0046) (-3.750,0.0055) (-3.700,0.0065) (-3.650,0.0077) (-3.600,0.0091) (-3.550,0.0107) (-3.500,0.0126) (-3.450,0.0148) (-3.400,0.0173) (-3.350,0.0202) (-3.300,0.0235) (-3.250,0.0273) (-3.200,0.0315) (-3.150,0.0364) (-3.100,0.0419) (-3.050,0.0480) (-3.000,0.0549) (-2.950,0.0627) (-2.900,0.0713) (-2.850,0.0809) (-2.800,0.0916) (-2.750,0.1033) (-2.700,0.1163) (-2.650,0.1305) (-2.600,0.1460) (-2.550,0.1628) (-2.500,0.1811) (-2.450,0.2009) (-2.400,0.2221) (-2.350,0.2449) (-2.300,0.2693) (-2.250,0.2951) (-2.200,0.3225) (-2.150,0.3514) (-2.100,0.3817) (-2.050,0.4134) (-2.000,0.4463) (-1.950,0.4803) (-1.900,0.5152) (-1.850,0.5510) (-1.800,0.5873) (-1.750,0.6240) (-1.700,0.6608) (-1.650,0.6973) (-1.600,0.7334) (-1.550,0.7687) (-1.500,0.8029) (-1.450,0.8355) (-1.400,0.8663) (-1.350,0.8948) (-1.300,0.9207) (-1.250,0.9435) (-1.200,0.9630) (-1.150,0.9787) (-1.100,0.9904) (-1.050,0.9975) (-1.000,1.0000) (-0.950,0.9975) (-0.900,0.9897) (-0.850,0.9765) (-0.800,0.9578) (-0.750,0.9334) (-0.700,0.9033) (-0.650,0.8676) (-0.600,0.8263) (-0.550,0.7795) (-0.500,0.7275) (-0.450,0.6705) (-0.400,0.6088) (-0.350,0.5428) (-0.300,0.4729) (-0.250,0.3995) (-0.200,0.3232) (-0.150,0.2445) (-0.100,0.1640) (-0.050,0.0823) (0.000,0.0000) (0.050,-0.0823) (0.100,-0.1640) (0.150,-0.2445) (0.200,-0.3232) (0.250,-0.3995) (0.300,-0.4729) (0.350,-0.5428) (0.400,-0.6088) (0.450,-0.6705) (0.500,-0.7275) (0.550,-0.7795) (0.600,-0.8263) (0.650,-0.8676) (0.700,-0.9033) (0.750,-0.9334) (0.800,-0.9578) (0.850,-0.9765) (0.900,-0.9897) (0.950,-0.9975) (1.000,-1.0000) (1.050,-0.9975) (1.100,-0.9904) (1.150,-0.9787) (1.200,-0.9630) (1.250,-0.9435) (1.300,-0.9207) (1.350,-0.8948) (1.400,-0.8663) (1.450,-0.8355) (1.500,-0.8029) (1.550,-0.7687) (1.600,-0.7334) (1.650,-0.6973) (1.700,-0.6608) (1.750,-0.6240) (1.800,-0.5873) (1.850,-0.5510) (1.900,-0.5152) (1.950,-0.4803) (2.000,-0.4463) (2.050,-0.4134) (2.100,-0.3817) (2.150,-0.3514) (2.200,-0.3225) (2.250,-0.2951) (2.300,-0.2693) (2.350,-0.2449) (2.400,-0.2221) (2.450,-0.2009) (2.500,-0.1811) (2.550,-0.1628) (2.600,-0.1460) (2.650,-0.1305) (2.700,-0.1163) (2.750,-0.1033) (2.800,-0.0916) (2.850,-0.0809) (2.900,-0.0713) (2.950,-0.0627) (3.000,-0.0549) (3.050,-0.0480) (3.100,-0.0419) (3.150,-0.0364) (3.200,-0.0315) (3.250,-0.0273) (3.300,-0.0235) (3.350,-0.0202) (3.400,-0.0173) (3.450,-0.0148) (3.500,-0.0126) (3.550,-0.0107) (3.600,-0.0091) (3.650,-0.0077) (3.700,-0.0065) (3.750,-0.0055) (3.800,-0.0046) (3.850,-0.0038) (3.900,-0.0032) (3.950,-0.0027) (4.000,-0.0022) (4.050,-0.0018) (4.100,-0.0015) (4.150,-0.0012) (4.200,-0.0010)}; \addlegendentry{$E = 1.50\,\hbar\omega$}
+\addplot[qmteal, very thick, dashed] coordinates {(-4.000,0.0022) (-3.950,0.0026) (-3.900,0.0032) (-3.850,0.0038) (-3.800,0.0045) (-3.750,0.0054) (-3.700,0.0064) (-3.650,0.0076) (-3.600,0.0090) (-3.550,0.0106) (-3.500,0.0124) (-3.450,0.0145) (-3.400,0.0170) (-3.350,0.0198) (-3.300,0.0230) (-3.250,0.0267) (-3.200,0.0308) (-3.150,0.0356) (-3.100,0.0409) (-3.050,0.0469) (-3.000,0.0536) (-2.950,0.0611) (-2.900,0.0694) (-2.850,0.0787) (-2.800,0.0890) (-2.750,0.1003) (-2.700,0.1127) (-2.650,0.1264) (-2.600,0.1412) (-2.550,0.1574) (-2.500,0.1749) (-2.450,0.1937) (-2.400,0.2140) (-2.350,0.2357) (-2.300,0.2588) (-2.250,0.2833) (-2.200,0.3093) (-2.150,0.3365) (-2.100,0.3651) (-2.050,0.3948) (-2.000,0.4256) (-1.950,0.4574) (-1.900,0.4900) (-1.850,0.5232) (-1.800,0.5568) (-1.750,0.5907) (-1.700,0.6244) (-1.650,0.6578) (-1.600,0.6907) (-1.550,0.7225) (-1.500,0.7531) (-1.450,0.7822) (-1.400,0.8092) (-1.350,0.8340) (-1.300,0.8561) (-1.250,0.8751) (-1.200,0.8909) (-1.150,0.9029) (-1.100,0.9109) (-1.050,0.9146) (-1.000,0.9137) (-0.950,0.9081) (-0.900,0.8974) (-0.850,0.8817) (-0.800,0.8607) (-0.750,0.8344) (-0.700,0.8028) (-0.650,0.7660) (-0.600,0.7240) (-0.550,0.6771) (-0.500,0.6255) (-0.450,0.5694) (-0.400,0.5092) (-0.350,0.4453) (-0.300,0.3780) (-0.250,0.3079) (-0.200,0.2355) (-0.150,0.1613) (-0.100,0.0858) (-0.050,0.0097) (0.000,-0.0665) (0.050,-0.1422) (0.100,-0.2168) (0.150,-0.2897) (0.200,-0.3604) (0.250,-0.4283) (0.300,-0.4930) (0.350,-0.5540) (0.400,-0.6108) (0.450,-0.6632) (0.500,-0.7108) (0.550,-0.7533) (0.600,-0.7906) (0.650,-0.8224) (0.700,-0.8487) (0.750,-0.8695) (0.800,-0.8848) (0.850,-0.8947) (0.900,-0.8992) (0.950,-0.8986) (1.000,-0.8931) (1.050,-0.8829) (1.100,-0.8682) (1.150,-0.8495) (1.200,-0.8270) (1.250,-0.8011) (1.300,-0.7721) (1.350,-0.7403) (1.400,-0.7062) (1.450,-0.6701) (1.500,-0.6323) (1.550,-0.5932) (1.600,-0.5530) (1.650,-0.5121) (1.700,-0.4707) (1.750,-0.4291) (1.800,-0.3874) (1.850,-0.3458) (1.900,-0.3045) (1.950,-0.2636) (2.000,-0.2232) (2.050,-0.1832) (2.100,-0.1438) (2.150,-0.1048) (2.200,-0.0663) (2.250,-0.0280) (2.300,0.0102) (2.350,0.0484) (2.400,0.0869) (2.450,0.1260) (2.500,0.1660) (2.550,0.2074) (2.600,0.2505) (2.650,0.2958) (2.700,0.3441) (2.750,0.3961) (2.800,0.4524) (2.850,0.5141) (2.900,0.5823) (2.950,0.6583) (3.000,0.7434) (3.050,0.8396) (3.100,0.9488) (3.150,1.0735) (3.200,1.2166) (3.250,1.3814) (3.300,1.5721) (3.350,1.7500)}; \addlegendentry{$E = 1.55\,\hbar\omega$}
+\end{axis}
+\node[font=\small, align=center, anchor=north] at ([yshift=-0.25cm]L.south) {(a) 在 $0.5\,\hbar\omega$ 附近試射};
+\node[font=\small, align=center, anchor=north] at ([yshift=-0.25cm]R.south) {(b) 在 $1.5\,\hbar\omega$ 附近試射};
+\end{tikzpicture}
+\caption{打靶法（電腦數值解，諧振子位能）。每條曲線都從左邊的衰減解出發。能量稍低（橘）或稍高（青虛線）時，曲線在右邊暴衝到 $\pm\infty$（被圖框截斷）；
+只有能量恰好等於 $0.5\,\hbar\omega$、$1.5\,\hbar\omega$ 時（藍），右端才乖乖衰減到 0。}
+\label{fig:c4-shooting}
+\end{figure}
+
+\paragraph{為什麼會暴衝？}進入右邊禁區時，$\psi$ 通常帶著一點點「往上」或「往下」的斜率。
+在禁區中，曲線\textbf{彎離橫軸}（情況 B）：只要 $\psi$ 稍微偏離 0，就會被推得更遠，越推越快——指數增長。
+只有在「剛剛好」的能量下，$\psi$ 進入禁區時的高度與斜率恰好配合，使得它像一顆剛好滾到山頂停住的球，沿著 $\ee^{-\kappa x}$ 慢慢趨近 0。
+
+\paragraph{能量與形狀的關係。}能量稍低一點，允許區中的曲率較小（$k$ 較小），$\psi$ 還沒彎回來就進入禁區，朝一個方向暴衝；
+能量稍高一點，彎得太多，衝過了頭，朝另一個方向暴衝。在兩者之間，恰好有一個「剛剛好」的能量。
+用電腦把這個能量找得更精確（二分法），得到 $0.5000\,\hbar\omega$、$1.5000\,\hbar\omega$、$2.5000\,\hbar\omega$……與第 8 章的精確答案 $\left(n + \frac12\right)\hbar\omega$ 完全一致。
+
+\begin{keyidea}[能量量子化的來源]
+\begin{enumerate}
+  \item 在古典禁區，波函數「彎離橫軸」，一般會指數暴增；
+  \item 可歸一化的要求，逼迫波函數在\textbf{兩端都}只能衰減；
+  \item 要同時滿足兩端的要求，是一個很苛刻的條件，只有某些\textbf{特定的能量} $E_1, E_2, E_3, \dots$ 能做到。
+\end{enumerate}
+\textbf{所以：能量量子化不是額外的假設，而是「波函數必須被關住（可歸一化）」的必然結果。}
+\end{keyidea}
+
+\subsection{節點數：第 $n$ 個能階有 $n - 1$ 個節點}
+
+仔細看圖~\ref{fig:c4-shooting}：$E = 0.5\,\hbar\omega$ 的解沒有穿過橫軸；$E = 1.5\,\hbar\omega$ 的解穿過一次。
+波函數穿過零的點稱為\kw{節點}{node}。一維束縛態有一個普遍規律：
+\begin{center}
+\fbox{\textbf{能量第 $n$ 低的束縛態（$n = 1, 2, 3, \dots$），在允許區中恰好有 $n - 1$ 個節點。}}
+\end{center}
+直覺：能量越高，允許區中的動能越大、彎得越厲害，在同樣的空間裡能「擺」下越多次的振盪。這正是 \S\ref{sec:c4-terms}「曲率 $=$ 動能」的直接結果。
+
+\subsection{類比：吉他弦的泛音}
+
+這一切和第 1 章的吉他弦是同一個故事：
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\small, yscale=0.85]
+  \begin{scope}
+    \foreach \n/\yy in {1/0, 2/1.9, 3/3.8} {
+      \draw[qmgray, line width=2pt] (0,\yy-0.55) -- (0,\yy+0.55);
+      \draw[qmgray, line width=2pt] (4.5,\yy-0.55) -- (4.5,\yy+0.55);
+      \draw[qmorange, very thick, domain=0:4.5, samples=100, smooth] plot (\x, {\yy + 0.5*sin(\n*180*\x/4.5)});
+      \draw[qmorange!40, thick, dashed, domain=0:4.5, samples=100, smooth] plot (\x, {\yy - 0.5*sin(\n*180*\x/4.5)});
+      \node[anchor=west, font=\scriptsize] at (4.65,\yy) {$f_\n = \n f_1$};
+    }
+    \node[align=center, anchor=north] at (2.25,-0.85) {(a) 吉他弦：兩端被\textbf{釘住}\\只有特定頻率（泛音）};
+  \end{scope}
+  \begin{scope}[xshift=7.6cm]
+    \draw[black, very thick] (0,4.4) -- (0,-0.3) -- (4.5,-0.3) -- (4.5,4.4);
+    \foreach \n/\E/\lab in {1/0.4/{$E_1$}, 2/1.6/{$E_2 = 4E_1$}, 3/3.6/{$E_3 = 9E_1$}} {
+      \draw[qmred, dashed] (0,\E) -- (4.5,\E);
+      \draw[qmblue, very thick, domain=0:4.5, samples=100, smooth] plot (\x, {\E + 0.38*sin(\n*180*\x/4.5)});
+      \node[anchor=west, font=\scriptsize] at (4.65,\E) {\lab};
+    }
+    \node[align=center, anchor=north] at (2.25,-0.85) {(b) 盒中粒子：兩端波函數必須\textbf{為 0}\\只有特定能量（能階）};
+  \end{scope}
+\end{tikzpicture}
+\caption{吉他弦與盒中粒子。兩者都是「波被關在有限空間中，邊界條件只允許整數個半波長」，所以只有離散的頻率或能量。
+右圖中每個波函數畫在它自己的能量高度上；能量正比於 $n^2$（第 5 章推導）。}
+\label{fig:c4-guitar}
+\end{figure}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+ & 吉他弦 & 束縛的量子粒子 \\
+\midrule
+什麼在振動 & 弦的位移 $y(x,t)$ & 波函數 $\Psi(x,t)$ \\
+邊界條件 & 兩端被釘住：$y = 0$ & 兩端必須衰減到 0（可歸一化） \\
+結果 & 只有特定頻率 $f_n = nf_1$ & 只有特定能量 $E_n$ \\
+最低的那個 & 基音（不能是 0 頻率） & 基態（能量高於位能最低點：零點能） \\
+沒有邊界時 & 無限長的弦：任何頻率都可以 & 自由粒子：任何能量都可以 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\conceptcard{束縛態與能量量子化}{bound states and energy quantization}
+{當粒子的能量低於兩側遠處的位能（$E < V(\pm\infty)$），它被「關」在位能井中，稱為\kw{束縛態}{bound state}。
+ 束縛態的波函數必須兩端衰減，只有離散的能量 $E_1 < E_2 < \cdots$ 能滿足。}
+{1 nm 盒中的電子：$E_1 \approx \SI{0.38}{eV}$、$E_2 \approx \SI{1.50}{eV}$、$E_3 \approx \SI{3.38}{eV}$，中間的能量都不允許；
+ 氫原子：$E_n = -\frac{\SI{13.6}{eV}}{n^2}$。}
+{原子與分子的線狀光譜（用來鑑定物質成分、測量恆星的化學組成）；量子點的顏色由盒子大小決定（第 5 章）；雷射的波長由能階差決定。}
+{吉他弦：弦被兩端釘住，只能發出基音與泛音，不能發出任意音高。束縛的粒子被「必須歸一化」的要求釘住，只能有特定的能量。}
+
+\subsection{束縛態與散射態}
+
+如果粒子的能量\textbf{高於}某一側遠處的位能，那一側就沒有禁區，波函數在那裡一直振盪而不必衰減，也就沒有「兩端同時衰減」的苛刻要求。
+這時\textbf{任何能量}都可以，能量是連續的。這種狀態稱為\kw{散射態}{scattering state}：粒子從遠處飛來、與位能作用後又飛走。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth, yscale=0.8]
+  \fill[qmteal!12] (-4.6,3.0) rectangle (4.6,4.6);
+  \foreach \y in {3.1,3.2,...,4.5} \draw[qmteal!50] (-2.2,\y) -- (2.2,\y);
+  \draw[black, very thick] (-4.6,3.0) -- (-1.5,3.0) -- (-1.5,0) -- (1.5,0) -- (1.5,3.0) -- (4.6,3.0);
+  \foreach \E in {0.33,1.3,2.55} \draw[qmblue, very thick] (-1.5,\E) -- (1.5,\E);
+  \node[anchor=west, align=left] at (4.7,3.8) {$E > V_0$：散射態\\能量\textbf{連續}};
+  \node[anchor=west, align=left] at (4.7,1.3) {$E < V_0$：束縛態\\能量\textbf{離散}};
+  \draw[<->, thick] (-4.3,0) -- node[left] {$V_0$} (-4.3,3.0);
+  \draw[qmgray, dashed] (-4.6,0) -- (-1.5,0);
+  \node[anchor=north] at (0,-0.1) {位能井};
+\end{tikzpicture}
+\caption{有限位能井的能譜（示意）。井深以下只有幾條離散的能階（藍線）；能量高於井外位能 $V_0$ 時，任何能量都允許（青色連續區）。}
+\label{fig:c4-spectrum}
+\end{figure}
+
+氫原子是最好的例子：能量為負（$E < 0$）時，電子被質子束縛，能量只能是 $-\frac{\SI{13.6}{eV}}{n^2}$；
+能量為正時，電子已經被游離，可以帶著任何動能飛走。所以氫原子的光譜既有離散的譜線，也有一段連續的「游離區」。
+
+\begin{keyidea}[零點能：最低能量不在井底]
+為什麼基態能量 $E_1$ 一定\textbf{高於}位能的最低點？若 $E$ 等於或低於井底，整個空間都是禁區，
+波函數處處「彎離橫軸」，不可能兩端都衰減（一個處處向外彎的曲線無法兩頭都貼近橫軸）。
+所以波函數至少要有一段「彎向橫軸」的區域，也就是需要一些動能。這個多出來的最低能量稱為\textbf{零點能}。
+它與第 3 章的不確定性原理是同一件事：把粒子關在有限範圍內（$\sigma_x$ 有限），動量就不可能確定為 0。
+\end{keyidea}
+
+\begin{physmeaning}[物理意義：為什麼世界是「一格一格」的？]
+\begin{itemize}
+  \item \textbf{為什麼重要：}第 1 章所有的量子化現象——原子的線狀光譜、玻爾能階——在薛丁格方程中都有同一個來源：\textbf{被束縛的波只能以特定的方式存在}。
+        量子化不是自然界的額外規則，而是「波 $+$ 束縛」的必然結果。
+  \item \textbf{接近這個理想的例子：}氣體中的原子（離散能階，譜線非常尖銳）；半導體量子點；被離子阱困住的單一離子。
+  \item \textbf{「違背」離散能階的例子：}金屬中的自由電子幾乎不受單一原子束縛，能階極為密集、實際上連成一片，所以金屬能吸收各種顏色的光並反射回來，呈現金屬光澤；
+        高溫稠密的物體（如太陽內部）發出的是連續光譜，而非線狀光譜。
+  \item \textbf{應用：}鈉燈的黃光（589 nm）、霓虹燈的紅光、雷射的單一波長、原子鐘的精準頻率，全都來自離散能階。
+\end{itemize}
+\end{physmeaning}
+
+\begin{simplebox}[白話版：能量為什麼是一格一格的？]
+波函數在「能量不夠」的地方，會像被推開一樣往外甩；只有在特定的能量下，它才能在左右兩邊都「收得住」。
+就像一條兩端被釘住的吉他弦只能發出特定的音，一個被關在位能井裡的粒子只能擁有特定的能量。
+所以，原子的能階不是誰規定的，而是電子的波被原子核「關住」之後，自然只剩下這幾種存在方式。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{應用與意義}
+\label{sec:c4-applications}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+我們已經從頭建立了薛丁格方程，並理解了它最重要的推論：定態、疊加與量子化。
+\textbf{這條方程在真實世界中有多重要？它在化學、材料、半導體中扮演什麼角色？它又有哪些限制？}
+\end{bridge}
+
+\subsection{化學：化學就是電子的薛丁格方程}
+
+一個分子由原子核與電子組成。原子核很重、動得很慢，通常可以先當作固定不動；電子則在原子核的庫侖吸引下運動。
+把所有電子的動能、電子與原子核之間的吸引、電子與電子之間的排斥寫進哈密頓算符，解 $\op{H}\psi = E\psi$，原則上就能得到：
+\begin{itemize}
+  \item \textbf{分子的形狀}：哪種原子排列的能量最低（例如水分子為什麼是約 $104.5^\circ$ 的彎曲形）；
+  \item \textbf{化學鍵的強度}：拆開分子需要多少能量；
+  \item \textbf{反應會不會發生}、有多快；
+  \item \textbf{分子的顏色與光譜}：由能階差決定。
+\end{itemize}
+1929 年，狄拉克寫道：大部分物理學與整個化學所需的基本定律「已經完全知道了」，困難只在於方程太複雜而解不出來。
+
+\paragraph{為什麼難解？}一個有 $N$ 個電子的分子，波函數依賴 $3N$ 個座標（每個電子三個）。
+即使每個座標只取 10 個格點，也需要 $10^{3N}$ 個數字來記錄波函數：一個苯分子有 42 個電子，就是 $10^{126}$ 個數——比宇宙中的原子總數（約 $10^{80}$）還多得多。
+因此化學家發展出各種近似方法，其中最成功的\kw{密度泛函理論}{density functional theory, DFT}，把問題改寫成只需要電子密度（3 個座標）的形式。
+科恩\en{Walter Kohn}因此與開發計算方法的波普\en{John Pople}共同獲得 1998 年諾貝爾化學獎。
+今天，全世界的超級電腦有很大一部分計算時間，都花在解各種形式的薛丁格方程上。
+
+\subsection{材料：週期位能與能帶}
+
+晶體中，原子排列成整齊的週期結構，電子感受到的位能也是週期性的（圖~\ref{fig:c4-potentials}(i)）。
+解這種位能的薛丁格方程會發現一個驚人的結果：允許的能量不是一條條分開的能階，也不是完全連續，而是一段段的\kw{能帶}{energy band}，
+能帶之間隔著不允許任何電子狀態的\kw{能隙}{band gap}。
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth, yscale=0.85]
+  % 週期位能
+  \begin{scope}
+    \draw[->, qmgray, thick] (-0.2,0) -- (6.4,0) node[right] {$x$};
+    \draw[->, qmgray, thick] (0,-0.2) -- (0,4.6) node[above] {能量};
+    \fill[qmteal!20] (0,1.2) rectangle (6.2,1.8);
+    \fill[qmteal!20] (0,2.7) rectangle (6.2,3.6);
+    \draw[qmblue, very thick, domain=0:6.2, samples=200, smooth] plot (\x, {1.1 - 1.0*cos(deg(2*pi*\x/1.55))^8});
+    \node[anchor=west, font=\scriptsize] at (6.25,1.5) {允許能帶};
+    \node[anchor=west, font=\scriptsize] at (6.25,3.15) {允許能帶};
+    \node[anchor=west, font=\scriptsize, qmred] at (6.25,2.25) {能隙};
+    \node[anchor=north, align=center] at (3.1,-0.35) {(a) 晶體中的週期位能與能帶（示意）};
+  \end{scope}
+  % 金屬、半導體、絕緣體
+  \begin{scope}[xshift=9.0cm]
+    \foreach \xx/\gap/\fill/\lab in {0/0.0/1.0/金屬, 1.9/0.9/0/半導體, 3.8/2.2/0/絕緣體} {
+      \fill[qmblue!45] (\xx,0) rectangle (\xx+1.2,1.6);
+      \draw (\xx,0) rectangle (\xx+1.2,1.6);
+      \fill[qmteal!18] (\xx,1.6+\gap) rectangle (\xx+1.2,2.9+\gap);
+      \draw (\xx,1.6+\gap) rectangle (\xx+1.2,2.9+\gap);
+      \node[anchor=north] at (\xx+0.6,-0.1) {\lab};
+    }
+    \fill[qmblue!45] (0,1.6) rectangle (1.2,2.3);
+    \draw[<->, qmred] (2.5,1.6) -- (2.5,2.5);
+    \draw[<->, qmred] (4.4,1.6) -- (4.4,3.8);
+    \node[align=center, anchor=north] at (2.4,-0.8) {(b) 能隙決定導電性\\（深藍：填滿電子）};
+  \end{scope}
+\end{tikzpicture}
+\caption{週期位能產生能帶與能隙（示意）。電子填滿到哪裡、能隙多大，決定了材料是金屬、半導體還是絕緣體。}
+\label{fig:c4-bands}
+\end{figure}
+
+能隙的大小決定了材料的電學與光學性質：
+\begin{itemize}
+  \item \textbf{金屬}：最上面的能帶只填了一部分，電子很容易移動 $\Rightarrow$ 導電、有金屬光澤；
+  \item \textbf{半導體}：能隙不大，例如矽約 \SI{1.12}{eV}、砷化鎵約 \SI{1.42}{eV}，少量電子可以被熱或光激發跨過能隙 $\Rightarrow$ 導電性可以被控制；
+  \item \textbf{絕緣體}：能隙很大，例如鑽石約 \SI{5.5}{eV}，可見光光子（1.8--3.1 eV）不足以激發電子 $\Rightarrow$ 不導電，而且可見光直接穿透，所以鑽石是透明的。
+\end{itemize}
+
+\subsection{半導體與現代科技}
+
+下表整理了幾項日常科技背後的薛丁格方程物理。
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+科技 & 背後的薛丁格方程物理 & 相關章節 \\
+\midrule
+電晶體、晶片 & 半導體能帶、摻雜控制電子數目；現代晶片上有數百億個電晶體 & 本節、第 11 章（包立原理） \\
+LED 與雷射二極體 & 電子跨過能隙落下，放出能量約等於能隙的光子；藍光 LED 獲 2014 年諾貝爾物理獎 & 第 5 章（量子井） \\
+太陽能電池 & 光子把電子激發過能隙，產生電流 & 第 1 章（光電效應） \\
+量子點顯示器 & 奈米晶體的大小決定能階，因此決定顏色；量子點獲 2023 年諾貝爾化學獎 & 第 5 章（盒中粒子） \\
+快閃記憶體、STM & 電子穿隧過薄薄的絕緣層 & 第 5 章（穿隧） \\
+MRI、原子鐘 & 兩個能階的疊加與拍頻 & \S\ref{sec:c4-general}、第 11 章 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{薛丁格方程的限制}
+
+薛丁格方程非常成功，但它不是終極理論。了解它的適用範圍同樣重要：
+\begin{enumerate}
+  \item \textbf{非相對論性：}它建立在 $E = \frac{p^2}{2m} + V$ 之上，只適用於速度遠小於光速的粒子。
+        對重原子的內層電子，相對論效應很重要——例如金的黃色、汞在室溫下是液體，都與相對論效應有關。
+        相對論性的版本是狄拉克方程（第三冊）。
+  \item \textbf{沒有自旋：}電子有一種內在的角動量「自旋」，本章的方程沒有包含它（第 11 章會加上）。
+  \item \textbf{粒子數固定：}它無法描述粒子的產生與消滅，例如原子放出光子、電子與正電子湮滅。這需要量子場論。
+  \item \textbf{自發輻射：}單純的薛丁格方程中，激發態是永遠不變的定態；真實原子會自發地放出光子掉回基態，這需要把電磁場也量子化才能完整解釋（第 12 章簡介）。
+\end{enumerate}
+
+\begin{physmeaning}[物理意義：一條方程撐起的現代世界]
+\begin{itemize}
+  \item \textbf{為什麼重要：}據估計，現代經濟中相當大的一部分產品——從手機、電腦、網路、醫療影像到新藥與新材料的研發——都依賴建立在量子力學上的技術。
+        薛丁格方程是這一切的理論地基。
+  \item \textbf{接近的例子：}半導體工程師每天都在用簡化版的薛丁格方程設計元件；藥廠用計算化學篩選候選藥物分子。
+  \item \textbf{超出範圍的例子：}粒子加速器中接近光速的粒子、原子核內部的強交互作用、黑洞附近的物理，都需要更進一步的理論。
+\end{itemize}
+\end{physmeaning}
+
+\begin{simplebox}[白話版：薛丁格方程有什麼用？]
+只要知道「電子在什麼樣的位能地形中」，薛丁格方程就能告訴我們電子可以有哪些能量、分布在哪裡。
+化學鍵、材料會不會導電、LED 發什麼顏色的光、太陽能電池吸收什麼光——全都是這個問題的答案。
+它的限制是：粒子不能太快、不能產生或消失，而且電子的自旋要另外加進去。
+\end{simplebox}
+
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c4-summary}
+% ------------------------------------------------------------
+
+\begin{bridge}[回顧本章的故事線]
+從「波函數怎麼隨時間改變？」出發：準備數學 $\to$ 湊出方程 $\to$ 理解各項與機率守恆 $\to$ 定態與疊加 $\to$ 量子化的來源。
+\end{bridge}
+
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+主題 & 核心內容 & 關鍵公式或結論 \\
+\midrule
+偏微分 & 多變數函數固定其他變數、只對一個變數微分 & $\pdv{f}{x}$、$\pdv{f}{t}$、$\pdvsq{f}{x}$ \\
+曲率 & 二階導數 $=$ 彎曲程度與方向；和鄰居平均的差 & $f'' = -k^2 f$ 振盪；$f'' = +\kappa^2 f$ 指數 \\
+微分方程 & 未知的是函數；方程 $+$ 初始條件 $=$ 預測 & $N = N_0\ee^{-\lambda t}$；$x = A\cos\omega t + B\sin\omega t$ \\
+線性與疊加 & 線性方程的解相加仍是解 & $af_1 + bf_2$ \\
+薛丁格方程 & 由 $E = \hbar\omega$、$p = \hbar k$、$E = \frac{p^2}{2m} + V$ 湊出；是公設 & $\ii\hbar\pdv{\Psi}{t} = -\frac{\hbar^2}{2m}\pdvsq{\Psi}{x} + V\Psi$ \\
+每一項的意義 & 總能量 $=$ 動能（曲率）$+$ 位能；$\op{H}$ 是總能量算符 & $\op{H} = -\frac{\hbar^2}{2m}\pdvsq{}{x} + V$ \\
+位能圖 & 地形類比；允許區、禁區、轉折點 & $F = -\dv{V}{x}$；允許區 $V \le E$ \\
+機率守恆 & 靠 $\ii$ 與實數位能；機率像流體流動 & $\dv{}{t}\int|\Psi|^2\,\dd x = 0$；$\pdv{\rho}{t} + \pdv{J}{x} = 0$ \\
+分離變數 & $\Psi = \psi(x)\varphi(t)$，兩邊等於常數 $E$ & $\varphi = \ee^{-\frac{\ii Et}{\hbar}}$；$\op{H}\psi = E\psi$ \\
+定態 & 機率密度與期望值不變；能量確定；不輻射 & $|\Psi|^2 = |\psi|^2$；$\sigma_H = 0$ \\
+一般解 & 定態的疊加；$|c_n|^2$ 是得到 $E_n$ 的機率；干涉項以能量差振盪 & $\Psi = \sum c_n\psi_n\ee^{-\frac{\ii E_nt}{\hbar}}$ \\
+波函數條件 & 可歸一化、連續、$V$ 有限處斜率連續、單值 & $\psi \to 0$（$x \to \pm\infty$） \\
+量子化來源 & 禁區中只能衰減，兩端同時衰減只有特定能量辦得到 & 束縛態 $\Rightarrow$ 離散 $E_n$；第 $n$ 態有 $n-1$ 個節點 \\
+應用 & 化學、能帶、半導體；非相對論、無自旋等限制 & 能隙決定導電性與顏色 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{6.3cm} >{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+名稱 & 公式 & 出處 \\
+\midrule
+含時薛丁格方程 & $\ii\hbar\pdv{\Psi}{t} = -\frac{\hbar^2}{2m}\pdvsq{\Psi}{x} + V(x)\Psi$ & 式~\eqref{eq:c4-tdse} \\
+哈密頓算符 & $\op{H} = -\frac{\hbar^2}{2m}\pdvsq{}{x} + V(x) = \frac{\op{p}^{\,2}}{2m} + V$ & 式~\eqref{eq:c4-H} \\
+時間無關薛丁格方程 & $-\frac{\hbar^2}{2m}\dv{^2\psi}{x^2} + V\psi = E\psi$，即 $\op{H}\psi = E\psi$ & 式~\eqref{eq:c4-tise} \\
+定態 & $\Psi(x,t) = \psi(x)\,\ee^{-\frac{\ii Et}{\hbar}}$ & 式~\eqref{eq:c4-stat-full} \\
+一般解 & $\Psi(x,t) = \sum_n c_n\psi_n(x)\,\ee^{-\frac{\ii E_nt}{\hbar}}$ & 式~\eqref{eq:c4-general} \\
+能量期望值 & $\ev{H} = \sum_n |c_n|^2E_n$，$\sum_n|c_n|^2 = 1$ & 式~\eqref{eq:c4-mean-E} \\
+機率守恆 & $\dv{}{t}\int_{-\infty}^{\infty}|\Psi|^2\,\dd x = 0$ & 式~\eqref{eq:c4-cons-result} \\
+機率流（選讀） & $J = \frac{\hbar}{2m\ii}\left(\Psi^*\pdv{\Psi}{x} - \Psi\pdv{\Psi^*}{x}\right)$ & 式~\eqref{eq:c4-J} \\
+允許區／禁區 & $k = \frac{\sqrt{2m(E-V)}}{\hbar}$；$\kappa = \frac{\sqrt{2m(V-E)}}{\hbar}$ & 式~\eqref{eq:c4-allowed}、\eqref{eq:c4-forbidden} \\
+疊加態振盪頻率 & $\omega_{21} = \frac{E_2 - E_1}{\hbar}$，週期 $T_{21} = \frac{h}{E_2 - E_1}$ & 式~\eqref{eq:c4-two-density} \\
+盒中粒子（預告） & $E_n = \frac{n^2\pi^2\hbar^2}{2mL^2}$ & 式~\eqref{eq:c4-well-states} \\
+電子的動能常數 & $\frac{\hbar^2}{2m_e} \approx \SI{0.0381}{eV.nm^2}$ & 式~\eqref{eq:c4-hb2m} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要常數}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lll@{}}
+\toprule
+名稱 & 符號 & 數值 \\
+\midrule
+約化普朗克常數 \en{reduced Planck constant} & $\hbar$ & \SI{1.055e-34}{J.s} $= \SI{6.582e-16}{eV.s}$ \\
+普朗克常數 \en{Planck constant} & $h$ & \SI{6.626e-34}{J.s} $= \SI{4.136e-15}{eV.s}$ \\
+電子質量 \en{electron mass} & $m_e$ & \SI{9.109e-31}{kg} \\
+組合常數 & $\frac{\hbar^2}{2m_e}$ & \SI{0.0381}{eV.nm^2} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\footnotesize
+\noindent
+多變數函數（function of several variables）・偏導數（partial derivative）・反曲點（inflection point）・有限差分法（finite difference method）・微分方程（differential equation）・
+初始條件（initial condition）・衰變常數（decay constant）・半衰期（half-life）・虎克定律（Hooke's law）・
+常微分方程（ordinary differential equation）・偏微分方程（partial differential equation）・線性（linear）・
+疊加原理（superposition principle）・自由粒子（free particle）・
+含時薛丁格方程（time-dependent Schrödinger equation）・色散關係（dispersion relation）・動量算符（momentum operator）・
+算符（operator）・哈密頓算符（Hamiltonian operator）・古典允許區（classically allowed region）・古典禁區（classically forbidden region）・
+轉折點（turning point）・量子穿隧（quantum tunneling）・複數共軛（complex conjugate）・機率流（probability current）・
+連續方程（continuity equation）・分離變數法（separation of variables）・分離常數（separation constant）・
+空間波函數（spatial wave function）・時間無關薛丁格方程（time-independent Schrödinger equation）・
+本徵值（eigenvalue）・本徵函數（eigenfunction）・本徵態（eigenstate）・零點能（zero-point energy）・
+定態（stationary state）・干涉項（interference term）・量子拍（quantum beats）・邊界條件（boundary conditions）・
+打靶法（shooting method）・節點（node）・束縛態（bound state）・散射態（scattering state）・
+能帶（energy band）・能隙（band gap）・密度泛函理論（density functional theory）
+\par}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c4-problems}
+% ------------------------------------------------------------
+
+\begin{bridge}[怎麼使用這些習題]
+第 4.1--4.5 題練習數學工具與方程本身；4.6--4.12 題練習哈密頓算符、定態與疊加（其中 4.7、4.8、4.12 是證明題）；
+4.13--4.15 題是概念題。每一題在下一節都有完整詳解。
+\end{bridge}
+
+\begin{enumerate}[label=\textbf{4.\arabic*}, leftmargin=2.8em]
+  \item \textbf{（偏微分）}設 $f(x,t) = x^2\ee^{-3t} + 5xt$。求 $\pdv{f}{x}$、$\pdv{f}{t}$、$\pdvsq{f}{x}$，並算出它們在 $(x,t) = (2,0)$ 的值。
+  \item \textbf{（曲率）}設 $f(x) = x^4 - 6x^2$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 找出 $f$ 向上彎與向下彎的區間，以及所有反曲點。
+      \item 用 $h = 0.1$ 的有限差分公式估計 $f''(0)$，並與精確值比較。
+    \end{enumerate}
+  \item \textbf{（衰變方程）}碘-131 是治療甲狀腺疾病常用的放射性同位素，半衰期約 8.02 天。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求衰變常數 $\lambda$（單位：$\si{day^{-1}}$）。
+      \item 30 天後剩下原本的百分之幾？
+      \item 要多久才會降到原本的 1\%？
+    \end{enumerate}
+  \item \textbf{（彈簧方程）}質量 \SI{0.2}{kg} 的物體連在 $k_s = \SI{80}{\newton\per\metre}$ 的彈簧上。在 $t = 0$ 時它位於平衡位置 $x = 0$，速度為 $+\SI{0.6}{\metre\per\second}$。
+        求 $\omega$、週期，以及 $x(t)$ 的完整表達式；振幅是多少？
+  \item \textbf{（平面波與自由粒子方程）}一個德布羅意波長為 \SI{0.50}{nm} 的自由電子。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求 $k$、$p$、動能 $E$（以 eV 表示）與 $\omega$。
+      \item 驗證平面波 $A\ee^{\ii(kx-\omega t)}$ 滿足自由粒子薛丁格方程的條件 $\hbar\omega = \frac{\hbar^2k^2}{2m}$。
+    \end{enumerate}
+  \item \textbf{（哈密頓算符）}設 $V = 0$，$\op{H} = -\frac{\hbar^2}{2m}\dv{^2}{x^2}$。判斷下列函數是否為 $\op{H}$ 的本徵函數；若是，求本徵值：
+        (a) $\cos(3x)$；(b) $\ee^{2x}$；(c) $x^2$；(d) $\ee^{\ii kx} + \ee^{-\ii kx}$。（$x$ 以某個長度單位計。）
+  \item \textbf{（證明題：疊加原理）}證明：若 $\Psi_1$ 與 $\Psi_2$ 都滿足含時薛丁格方程~\eqref{eq:c4-tdse}，則對任意複數常數 $a$、$b$，
+        $\Psi = a\Psi_1 + b\Psi_2$ 也滿足它。指出證明中哪一步用到了「方程是線性的」。
+  \item \textbf{（證明題：諧振子第一激發態）}位能 $V = \frac12 m\omega^2x^2$。證明 $\psi(x) = x\,\ee^{-ax^2}$ 在 $a = \frac{m\omega}{2\hbar}$ 時是 $\op{H}$ 的本徵函數，並求出本徵值 $E$。
+        它有幾個節點？這與 \S\ref{sec:c4-quantization} 的節點規則是否一致？
+  \item \textbf{（定態的相位）}氫原子基態的能量為 $E = \SI{-13.6}{eV}$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 其時間因子 $\ee^{-\frac{\ii Et}{\hbar}}$ 轉一圈需要多久？
+      \item 比較 $t = 0$ 與 $t = \frac{T}{4}$ 時的 $\Psi(x,t)$ 與 $|\Psi(x,t)|^2$。
+      \item 能量是負的，時間因子轉的方向會反過來。這會造成任何可以觀測的差別嗎？
+    \end{enumerate}
+  \item \textbf{（疊加態的振盪與發光）}電子在寬 $L = \SI{0.50}{nm}$ 的無限位能井中，處於疊加態
+        \[ \Psi = \frac{1}{\sqrt2}\left(\psi_1\ee^{-\frac{\ii E_1t}{\hbar}} + \psi_2\ee^{-\frac{\ii E_2t}{\hbar}}\right). \]
+\begin{symlist}
+\psi_1, \psi_2 & 無限位能井的前兩個定態，式~\eqref{eq:c4-well-states} \\
+E_1, E_2 & 對應的能量 \\
+\end{symlist}
+        求 $E_1$、$E_2$、機率密度晃動的週期、對應發出的光的波長，以及能量期望值。
+  \item \textbf{（展開係數與能量機率）}同一個無限位能井（寬 $L = \SI{1.0}{nm}$），初始波函數為
+        $\Psi(x,0) = \frac{1}{\sqrt{14}}\left(\psi_1 + 2\psi_2 + 3\psi_3\right)$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 驗證它已歸一化。
+      \item 測量能量，可能得到哪些值？機率各為多少？
+      \item 求 $\ev{H}$（以 $E_1$ 與 eV 表示）。
+      \item 寫出 $\Psi(x,t)$。
+    \end{enumerate}
+  \item \textbf{（證明題：位置期望值的振盪）}對無限位能井的 $\psi_n = \sqrt{\frac{2}{L}}\sin\frac{n\pi x}{L}$，
+    \begin{enumerate}[label=(\alph*)]
+      \item 證明 $\int_0^L x\,\psi_1\psi_2\,\dd x = -\frac{16L}{9\pi^2}$。
+      \item 已知 $\int_0^L x\,\psi_n^2\,\dd x = \frac{L}{2}$，推導式~\eqref{eq:c4-two-x}：$\ev{x}(t) = \frac{L}{2} - \frac{16L}{9\pi^2}\cos(\omega_{21}t)$。
+    \end{enumerate}
+  \item \textbf{（波函數的條件）}設位能除特別說明外處處有限。判斷下列函數能否作為束縛態的波函數，並說明理由：
+        (a) $x\,\ee^{-x^2}$；(b) $\ee^{x}$（對所有 $x$）；(c) $\frac{1}{x}$；(d) $\ee^{-|x|}$；
+        (e) $|x| \le \frac{\pi}{2}$ 時為 $\cos x$、其他地方為 0，而且在 $x = \pm\frac{\pi}{2}$ 處是無限高的牆。
+  \item \textbf{（概念題）}為什麼被位能井束縛的粒子只能有特定的能量，而自由粒子可以有任何能量？請用「波函數在古典禁區中如何彎曲」來解釋，並給出一個日常生活的類比。
+  \item \textbf{（概念題）}有人說：「薛丁格方程是從牛頓定律推導出來的。」這句話對嗎？薛丁格方程的地位是什麼？方程中的 $\ii$ 又扮演什麼角色？
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c4-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成幾個部分：
+\textbf{思路}（這題在考什麼、該用哪條公式、為什麼）、
+\textbf{步驟}（完整計算，並說明每一步在做什麼）、
+\textbf{答案}、
+\textbf{檢查與意義}（答案合不合理、它告訴我們什麼）、
+\textbf{常見錯誤}。概念題則以\textbf{完整回答}、\textbf{類比}、\textbf{意義}呈現。
+建議先自己做，卡住時只看「思路」，再試一次，最後才看完整步驟。
+
+% ---------- 4.1 ----------
+\begin{solbox}{4.1}{偏微分}
+\sollabel{題目}設 $f(x,t) = x^2\ee^{-3t} + 5xt$。求 $\pdv{f}{x}$、$\pdv{f}{t}$、$\pdvsq{f}{x}$，並算出它們在 $(x,t) = (2,0)$ 的值。
+
+\sollabel{思路}偏微分的口訣：對誰微分，就只把誰當變數，其他一律當常數（\S\ref{sec:c4-partial}）。逐項處理即可。
+
+\sollabel{步驟}
+\textbf{對 $x$（$t$ 當常數）：}第一項 $x^2\ee^{-3t}$ 中 $\ee^{-3t}$ 是常數係數，$x^2 \to 2x$；第二項 $5xt$ 中 $5t$ 是常數係數，$x \to 1$。
+\[
+  \pdv{f}{x} = 2x\,\ee^{-3t} + 5t .
+\]
+\begin{symlist}
+\pdv{f}{x} & $f$ 對 $x$ 的偏導數（$t$ 固定） \\
+\end{symlist}
+\textbf{對 $t$（$x$ 當常數）：}第一項中 $x^2$ 是常數係數，$\ee^{-3t} \to -3\ee^{-3t}$（連鎖律）；第二項 $5x$ 是常數係數，$t \to 1$。
+\[
+  \pdv{f}{t} = -3x^2\ee^{-3t} + 5x .
+\]
+\begin{symlist}
+\pdv{f}{t} & $f$ 對 $t$ 的偏導數（$x$ 固定） \\
+\end{symlist}
+\textbf{再對 $x$ 微分一次：}$2x\,\ee^{-3t} \to 2\ee^{-3t}$；$5t$ 不含 $x$，導數為 0。
+\[
+  \pdvsq{f}{x} = 2\ee^{-3t} .
+\]
+\begin{symlist}
+\pdvsq{f}{x} & $f$ 對 $x$ 的二階偏導數 \\
+\end{symlist}
+\textbf{代入 $(2,0)$}（$\ee^0 = 1$）：$\pdv{f}{x} = 4 + 0 = 4$；$\pdv{f}{t} = -12 + 10 = -2$；$\pdvsq{f}{x} = 2$。
+
+\sollabel{答案}$\pdv{f}{x} = 2x\ee^{-3t} + 5t = 4$；$\pdv{f}{t} = -3x^2\ee^{-3t} + 5x = -2$；$\pdvsq{f}{x} = 2\ee^{-3t} = 2$。
+
+\sollabel{檢查與意義}可以用數字直接檢查 $\pdv{f}{t}$：$f(2,0) = 4$，$f(2,0.001) = 4\ee^{-0.003} + 0.01 \approx 3.98801 + 0.01 = 3.99801$，
+差值除以 0.001 約為 $-1.99$，與 $-2$ 吻合。在這一點，往 $x$ 方向 $f$ 在增加，往時間方向 $f$ 卻在減少——兩個方向的變化可以完全不同。
+
+\sollabel{常見錯誤}對 $x$ 微分時，把 $5xt$ 的導數寫成 $5x$ 或 $5$（忘了 $t$ 是常數係數，要保留）；
+或對 $t$ 微分時漏掉連鎖律的 $-3$。
+\end{solbox}
+
+% ---------- 4.2 ----------
+\begin{solbox}{4.2}{曲率與反曲點}
+\sollabel{題目}設 $f(x) = x^4 - 6x^2$。(a) 找出向上彎與向下彎的區間及反曲點。(b) 用 $h = 0.1$ 的有限差分估計 $f''(0)$。
+
+\sollabel{思路}彎曲方向由 $f''$ 的正負決定（\S\ref{sec:c4-curvature}）：$f'' > 0$ 向上彎，$f'' < 0$ 向下彎，變號處是反曲點。
+(b) 用式~\eqref{eq:c4-fd}：$f''(x) \approx \frac{f(x+h) - 2f(x) + f(x-h)}{h^2}$。
+
+\sollabel{步驟}
+\textbf{(a)}$f'(x) = 4x^3 - 12x$，$f''(x) = 12x^2 - 12 = 12(x^2 - 1)$。
+\begin{itemize}
+  \item $|x| > 1$ 時 $x^2 > 1$，$f'' > 0$：\textbf{向上彎}（$x < -1$ 與 $x > 1$）；
+  \item $|x| < 1$ 時 $f'' < 0$：\textbf{向下彎}（$-1 < x < 1$）；
+  \item $x = \pm 1$ 時 $f'' = 0$ 且左右變號：\textbf{反曲點}在 $(\pm1, f(\pm1)) = (\pm1, -5)$。
+\end{itemize}
+\textbf{(b)}$f(0.1) = 0.0001 - 0.06 = -0.0599$，$f(-0.1) = -0.0599$（$f$ 是偶函數），$f(0) = 0$：
+\[
+  f''(0) \approx \frac{-0.0599 - 0 + (-0.0599)}{0.01} = \frac{-0.1198}{0.01} = -11.98 .
+\]
+\begin{symlist}
+f''(0) & $x = 0$ 處的二階導數（有限差分近似，$h = 0.1$） \\
+\end{symlist}
+精確值 $f''(0) = 12 \times 0 - 12 = -12$。
+
+\sollabel{答案}(a) $x < -1$ 或 $x > 1$ 向上彎，$-1 < x < 1$ 向下彎，反曲點 $x = \pm1$。(b) $f''(0) \approx -11.98$（精確值 $-12$）。
+
+\sollabel{檢查與意義}$x = 0$ 是一個局部最高點（$f(0) = 0$，而鄰居 $f(\pm0.1) < 0$），「鄰居平均比自己低」，二階導數應為負，與結果一致。
+這個函數的形狀像字母 W：兩個谷底（$x = \pm\sqrt3$）附近向上彎，中間的小山丘向下彎。
+
+\sollabel{常見錯誤}把「$f'' = 0$ 的點」都當成反曲點；嚴格來說還要確認 $f''$ 在那裡\textbf{變號}（例如 $x^4$ 在 $x = 0$ 處 $f'' = 0$，但兩側都向上彎，不是反曲點）。
+\end{solbox}
+
+% ---------- 4.3 ----------
+\begin{solbox}{4.3}{碘-131 的衰變}
+\sollabel{題目}碘-131 半衰期 8.02 天。(a) 求 $\lambda$。(b) 30 天後剩多少？(c) 多久降到 1\%？
+
+\sollabel{思路}衰變方程 $\dv{N}{t} = -\lambda N$ 的解是 $N = N_0\ee^{-\lambda t}$（式~\eqref{eq:c4-decay-sol}），半衰期 $t_{\text{半}} = \frac{\ln 2}{\lambda}$（式~\eqref{eq:c4-halflife}）。
+(c) 需要把指數「解開」，也就是取自然對數。
+
+\sollabel{步驟}
+\textbf{(a)}$\lambda = \dfrac{\ln 2}{t_{\text{半}}} = \dfrac{0.6931}{8.02\ \text{天}} \approx \SI{0.0864}{day^{-1}}$。
+
+\textbf{(b)}$\dfrac{N}{N_0} = \ee^{-\lambda t} = \ee^{-0.0864 \times 30} = \ee^{-2.593} \approx 0.0748$。
+（另一種算法：30 天約為 $\frac{30}{8.02} \approx 3.74$ 個半衰期，$\left(\frac12\right)^{3.74} \approx 0.0748$，一致。）
+
+\textbf{(c)}令 $\ee^{-\lambda t} = 0.01$，兩邊取自然對數：$-\lambda t = \ln 0.01 = -\ln 100 \approx -4.605$，所以
+\[
+  t = \frac{4.605}{\SI{0.0864}{day^{-1}}} \approx \SI{53.3}{day}.
+\]
+\begin{symlist}
+t & 剩下 1\% 所需的時間，單位：天 \\
+4.605 & $\ln 100$ \\
+\end{symlist}
+
+\sollabel{答案}(a) $\lambda \approx \SI{0.0864}{day^{-1}}$；(b) 約 7.5\%；(c) 約 53 天。
+
+\sollabel{檢查與意義}1\% 約為 $\frac{1}{128} = \left(\frac12\right)^7 \approx 0.8\%$ 附近，所以大約需要 6.6 個半衰期：$6.6 \times 8.02 \approx 53$ 天，合理。
+這正是醫院規定服用碘-131 的病人需要隔離一段時間、以及廢棄物需要存放數十天後才能處理的原因。
+
+\sollabel{常見錯誤}把 $\lambda$ 當成半衰期的倒數（$\frac{1}{8.02}$），漏了 $\ln 2$；或在 (c) 中用常用對數 $\log_{10}$ 代替自然對數 $\ln$。
+\end{solbox}
+
+% ---------- 4.4 ----------
+\begin{solbox}{4.4}{彈簧方程與初始條件}
+\sollabel{題目}$m = \SI{0.2}{kg}$、$k_s = \SI{80}{\newton\per\metre}$，$t = 0$ 時 $x = 0$、速度 $+\SI{0.6}{\metre\per\second}$。求 $\omega$、週期、$x(t)$ 與振幅。
+
+\sollabel{思路}彈簧方程 $\dv{^2x}{t^2} = -\omega^2x$ 的一般解是 $x = A\cos\omega t + B\sin\omega t$（式~\eqref{eq:c4-spring-sol}）。
+二階方程需要兩個初始條件：位置決定 $A$，速度決定 $B$。
+
+\sollabel{步驟}
+\textbf{角頻率與週期：}$\omega = \sqrt{\frac{k_s}{m}} = \sqrt{\frac{80}{0.2}} = \sqrt{400} = \SI{20}{\radian\per\second}$；$T = \frac{2\pi}{\omega} \approx \SI{0.314}{s}$。
+
+\textbf{用初始位置：}$x(0) = A\cos 0 + B\sin 0 = A = 0$。
+
+\textbf{用初始速度：}$\dv{x}{t} = -A\omega\sin\omega t + B\omega\cos\omega t$，$t = 0$ 時為 $B\omega = 0.6$，所以 $B = \frac{0.6}{20} = \SI{0.03}{m}$。
+
+\sollabel{答案}$\omega = \SI{20}{\radian\per\second}$，$T \approx \SI{0.314}{s}$，$x(t) = 0.03\sin(20t)$（單位 m），振幅 \SI{3}{cm}。
+
+\sollabel{檢查與意義}\textbf{能量檢查：}一開始全是動能 $\frac12 mv^2 = \frac12 \times 0.2 \times 0.36 = \SI{0.036}{J}$；
+在最遠處全是位能 $\frac12 k_sA^2 = \frac12 \times 80 \times 0.03^2 = \SI{0.036}{J}$，完全一致。
+這題與 \S\ref{sec:c4-ode} 例題的週期相同（因為 $\frac{k_s}{m}$ 相同），但起始方式不同，所以曲線是 $\sin$ 而不是 $\cos$——正好示範了「方程決定形狀規則，初始條件選出特定的解」。
+
+\sollabel{常見錯誤}只用一個初始條件，或把初速直接當成振幅（$B = 0.6$），忘了要除以 $\omega$。
+\end{solbox}
+
+% ---------- 4.5 ----------
+\begin{solbox}{4.5}{0.5 nm 的自由電子}
+\sollabel{題目}德布羅意波長 \SI{0.50}{nm} 的自由電子：求 $k$、$p$、$E$、$\omega$，並驗證 $\hbar\omega = \frac{\hbar^2k^2}{2m}$。
+
+\sollabel{思路}依序使用 $k = \frac{2\pi}{\lambda}$、$p = \hbar k$、$E = \frac{p^2}{2m}$、$\omega = \frac{E}{\hbar}$。
+平面波代入自由粒子方程~\eqref{eq:c4-free-se}，左邊得 $\hbar\omega\Psi$，右邊得 $\frac{\hbar^2k^2}{2m}\Psi$。
+
+\sollabel{步驟}
+\[
+  k = \frac{2\pi}{\SI{0.50e-9}{m}} \approx \SI{1.257e10}{m^{-1}},
+\]
+\begin{symlist}
+k & 波數，單位 $\si{m^{-1}}$；$\lambda = \SI{0.50e-9}{m}$ \\
+\end{symlist}
+\[
+  p = \hbar k = \num{1.055e-34} \times \num{1.257e10} \approx \SI{1.325e-24}{\kilogram\metre\per\second}.
+\]
+\begin{symlist}
+p & 動量；$\hbar = \SI{1.055e-34}{J.s}$ \\
+\end{symlist}
+\[
+  E = \frac{p^2}{2m_e} = \frac{(\num{1.325e-24})^2}{2 \times \num{9.109e-31}} \approx \SI{9.64e-19}{J}
+    = \frac{\num{9.64e-19}}{\num{1.602e-19}}\ \text{eV} \approx \SI{6.02}{eV}.
+\]
+\begin{symlist}
+E & 動能；$m_e = \SI{9.109e-31}{kg}$，$\SI{1}{eV} = \SI{1.602e-19}{J}$ \\
+\end{symlist}
+（捷徑：$E = \frac{\hbar^2}{2m_e}k^2 = 0.0381 \times (12.57)^2 \approx \SI{6.02}{eV}$，其中 $k = \SI{12.57}{nm^{-1}}$。）
+\[
+  \omega = \frac{E}{\hbar} = \frac{\num{9.64e-19}}{\num{1.055e-34}} \approx \SI{9.14e15}{\radian\per\second}.
+\]
+\begin{symlist}
+\omega & 角頻率，由 $E = \hbar\omega$ \\
+\end{symlist}
+\textbf{驗證：}$\frac{\hbar k^2}{2m_e} = \frac{\num{1.055e-34} \times (\num{1.257e10})^2}{2 \times \num{9.109e-31}} \approx \SI{9.14e15}{s^{-1}}$，
+正好等於 $\omega$，所以 $\hbar\omega = \frac{\hbar^2k^2}{2m}$ 成立。
+
+\sollabel{答案}$k \approx \SI{1.26e10}{m^{-1}}$，$p \approx \SI{1.33e-24}{\kilogram\metre\per\second}$，$E \approx \SI{6.0}{eV}$，$\omega \approx \SI{9.1e15}{\radian\per\second}$。
+
+\sollabel{檢查與意義}與正文 1 eV 電子（$\lambda \approx \SI{1.23}{nm}$）比較：波長縮短約 2.45 倍，能量增加約 $2.45^2 \approx 6$ 倍，符合 $E \propto \frac{1}{\lambda^2}$。
+0.5 nm 大約是幾個原子的間距，這也說明為什麼原子尺度的電子能量是「幾個 eV」的量級。
+
+\sollabel{常見錯誤}用光子的公式 $E = \frac{hc}{\lambda}$ 算電子的能量（會得到約 2480 eV，錯了幾百倍）。電子有質量，動能是 $\frac{p^2}{2m}$。
+\end{solbox}
+
+% ---------- 4.6 ----------
+\begin{solbox}{4.6}{哪些是 $\op{H}$ 的本徵函數？}
+\sollabel{題目}$V = 0$，判斷 (a) $\cos 3x$；(b) $\ee^{2x}$；(c) $x^2$；(d) $\ee^{\ii kx} + \ee^{-\ii kx}$ 是否為 $\op{H}$ 的本徵函數。
+
+\sollabel{思路}計算 $\op{H}f = -\frac{\hbar^2}{2m}f''$，看結果是不是「同一個函數乘上一個常數」（\S\ref{sec:c4-separation} 的本徵值方程）。
+
+\sollabel{步驟}
+\textbf{(a)}$(\cos 3x)'' = -9\cos 3x$，所以 $\op{H}\cos 3x = \frac{9\hbar^2}{2m}\cos 3x$。是本徵函數，$E = \frac{9\hbar^2}{2m}$。
+
+\textbf{(b)}$(\ee^{2x})'' = 4\ee^{2x}$，所以 $\op{H}\ee^{2x} = -\frac{4\hbar^2}{2m}\ee^{2x} = -\frac{2\hbar^2}{m}\ee^{2x}$。\textbf{數學上}是本徵函數，本徵值是負的。
+
+\textbf{(c)}$(x^2)'' = 2$，所以 $\op{H}x^2 = -\frac{\hbar^2}{m}$，是一個常數，不是「常數 $\times\,x^2$」。\textbf{不是}本徵函數。
+
+\textbf{(d)}由歐拉公式，$\ee^{\ii kx} + \ee^{-\ii kx} = 2\cos kx$，$(2\cos kx)'' = -k^2(2\cos kx)$，所以是本徵函數，$E = \frac{\hbar^2k^2}{2m}$。
+
+\sollabel{答案}(a) 是，$\frac{9\hbar^2}{2m}$；(b) 數學上是，$-\frac{2\hbar^2}{m}$；(c) 不是；(d) 是，$\frac{\hbar^2k^2}{2m}$。
+
+\sollabel{檢查與意義}(b) 很值得玩味：自由粒子的能量（全是動能）怎麼會是負的？因為 $\ee^{2x}$ 在 $x \to +\infty$ 時暴增，\textbf{無法歸一化}（\S\ref{sec:c4-conditions}），
+不能代表真實的粒子。這正是「方程的解 $\ne$ 物理上合格的解」的例子。
+(d) 顯示兩個\textbf{同能量}的本徵函數（$\ee^{\ii kx}$ 與 $\ee^{-\ii kx}$，分別往右與往左跑）相加，仍是同一個能量的本徵函數——駐波 $\cos kx$。
+
+\sollabel{常見錯誤}看到 (c) 的結果是常數，就以為「常數就是本徵值」。本徵值方程要求結果與\textbf{原函數成正比}，$-\frac{\hbar^2}{m}$ 並不正比於 $x^2$。
+\end{solbox}
+
+% ---------- 4.7 ----------
+\begin{solbox}{4.7}{證明題：疊加原理}
+\sollabel{題目}若 $\Psi_1$、$\Psi_2$ 滿足含時薛丁格方程，證明 $\Psi = a\Psi_1 + b\Psi_2$ 也滿足，並指出哪一步用到線性。
+
+\sollabel{思路}把 $\Psi$ 代入方程的左右兩邊，利用「微分的線性」（和的導數 $=$ 導數的和、常數可提出）把它拆開，再使用 $\Psi_1$、$\Psi_2$ 各自滿足的方程。
+
+\sollabel{步驟}
+\textbf{已知：}$\ii\hbar\pdv{\Psi_1}{t} = -\frac{\hbar^2}{2m}\pdvsq{\Psi_1}{x} + V\Psi_1$，$\ii\hbar\pdv{\Psi_2}{t} = -\frac{\hbar^2}{2m}\pdvsq{\Psi_2}{x} + V\Psi_2$。
+
+\textbf{左邊：}
+\[
+  \ii\hbar\pdv{}{t}(a\Psi_1 + b\Psi_2) = a\left(\ii\hbar\pdv{\Psi_1}{t}\right) + b\left(\ii\hbar\pdv{\Psi_2}{t}\right).
+\]
+\begin{symlist}
+a, b & 任意複數常數 \\
+\Psi_1, \Psi_2 & 兩個已知的解 \\
+\end{symlist}
+（用了 $\pdv{}{t}(af + bg) = a\pdv{f}{t} + b\pdv{g}{t}$。）
+
+\textbf{右邊：}
+\[
+  -\frac{\hbar^2}{2m}\pdvsq{}{x}(a\Psi_1 + b\Psi_2) + V(a\Psi_1 + b\Psi_2)
+  = a\left(-\frac{\hbar^2}{2m}\pdvsq{\Psi_1}{x} + V\Psi_1\right) + b\left(-\frac{\hbar^2}{2m}\pdvsq{\Psi_2}{x} + V\Psi_2\right).
+\]
+\begin{symlist}
+V & 位能（實函數），乘法可以分配到 $a\Psi_1 + b\Psi_2$ 的每一項 \\
+\end{symlist}
+（二階導數同樣可以拆開；乘以 $V$ 也可以分配。）
+
+\textbf{比較：}左邊第一個括號等於右邊第一個括號（$\Psi_1$ 的方程），第二個括號也相等（$\Psi_2$ 的方程），所以左邊 $=$ 右邊。證畢。
+
+\sollabel{答案}$a\Psi_1 + b\Psi_2$ 是解。用到線性的地方是：方程中每一項都只含 $\Psi$ 的\textbf{一次方}（$\pdv{\Psi}{t}$、$\pdvsq{\Psi}{x}$、$V\Psi$），
+所以對 $a\Psi_1 + b\Psi_2$ 的每一項都能拆成「$a \times$（$\Psi_1$ 的那一項）$+ b \times$（$\Psi_2$ 的那一項）」。
+
+\sollabel{檢查與意義}若方程中出現 $|\Psi|^2\Psi$ 這樣的項（非線性），拆開時會多出 $\Psi_1$ 與 $\Psi_2$ 的交叉乘積，證明就不成立了。
+（這種非線性方程確實存在，例如描述玻色—愛因斯坦凝聚的格羅斯—皮塔耶夫斯基方程，但它是一種近似描述，不是基本的薛丁格方程。）
+疊加原理是干涉、波包、一般解 $\sum c_n\psi_n\ee^{-\frac{\ii E_nt}{\hbar}}$ 的共同基礎。
+
+\sollabel{常見錯誤}誤以為 $a$、$b$ 必須是實數；事實上 $a$、$b$ 可以是任意複數，因為 $\ii\hbar$、$\frac{\hbar^2}{2m}$、$V$ 與 $a$、$b$ 相乘的順序可以交換。
+另外要注意：$a\Psi_1 + b\Psi_2$ 是解，但\textbf{不一定已歸一化}，需要另外調整 $a$、$b$。
+\end{solbox}
+
+% ---------- 4.8 ----------
+\begin{solbox}{4.8}{證明題：諧振子的第一激發態}
+\sollabel{題目}$V = \frac12 m\omega^2x^2$。證明 $\psi = x\,\ee^{-ax^2}$ 在 $a = \frac{m\omega}{2\hbar}$ 時是 $\op{H}$ 的本徵函數，求 $E$，並數節點。
+
+\sollabel{思路}與 \S\ref{sec:c4-separation} 的例題（$\ee^{-ax^2}$）完全相同的做法：算 $\psi''$、算 $\op{H}\psi$、要求 $x^2$ 項消失，剩下的常數就是 $E$。
+
+\sollabel{步驟}
+\textbf{第一步：一階導數（乘法規則）。}
+\[
+  \psi' = 1 \cdot \ee^{-ax^2} + x \cdot (-2ax)\ee^{-ax^2} = (1 - 2ax^2)\,\ee^{-ax^2}.
+\]
+\begin{symlist}
+\psi' & 一階導數（乘法規則：$x$ 的導數 $\times\,\ee^{-ax^2}$ $+$ $x \times$ $\ee^{-ax^2}$ 的導數） \\
+\end{symlist}
+\textbf{第二步：二階導數。}再用乘法規則：$(1 - 2ax^2)' = -4ax$，$(\ee^{-ax^2})' = -2ax\,\ee^{-ax^2}$，
+\[
+  \psi'' = -4ax\,\ee^{-ax^2} + (1 - 2ax^2)(-2ax)\,\ee^{-ax^2}
+  = (4a^2x^3 - 6ax)\,\ee^{-ax^2} = (4a^2x^2 - 6a)\,\psi .
+\]
+\begin{symlist}
+\psi'' & 二階導數，最後一步把 $x\,\ee^{-ax^2}$ 寫回 $\psi$ \\
+\end{symlist}
+\textbf{第三步：代入 $\op{H}$。}
+\[
+  \op{H}\psi = -\frac{\hbar^2}{2m}(4a^2x^2 - 6a)\psi + \frac12 m\omega^2x^2\psi
+  = \left[\left(\frac12 m\omega^2 - \frac{2\hbar^2a^2}{m}\right)x^2 + \frac{3\hbar^2a}{m}\right]\psi .
+\]
+\begin{symlist}
+\op{H}\psi & 哈密頓算符作用的結果；方括號內若為常數，$\psi$ 就是本徵函數 \\
+\end{symlist}
+\textbf{第四步：消去 $x^2$ 項。}要讓方括號是常數，需要 $\frac12 m\omega^2 = \frac{2\hbar^2a^2}{m}$，即 $a = \frac{m\omega}{2\hbar}$（與基態的 $a$ 相同）。
+
+\textbf{第五步：讀出能量。}
+\[
+  E = \frac{3\hbar^2a}{m} = \frac{3\hbar^2}{m}\cdot\frac{m\omega}{2\hbar} = \frac32\hbar\omega .
+\]
+\begin{symlist}
+E & 本徵值（能量） \\
+a & $= \frac{m\omega}{2\hbar}$，由第四步決定 \\
+\end{symlist}
+\end{solbox}
+\begin{solbox}{4.8}{證明題：諧振子的第一激發態（續）}
+\sollabel{答案}$\psi = x\,\ee^{-\frac{m\omega x^2}{2\hbar}}$ 是本徵函數，$E = \frac32\hbar\omega$；它在 $x = 0$ 有 1 個節點。
+
+\sollabel{檢查與意義}\textbf{與打靶法比較：}圖~\ref{fig:c4-shooting}(b) 用電腦找到的第二個能量正是 $1.5\,\hbar\omega$，而且那條曲線恰好穿過零一次。
+\textbf{節點規則：}這是能量第 2 低的態（$n = 2$），應有 $n - 1 = 1$ 個節點 \checkmark。
+基態 $\frac12\hbar\omega$ 與這個態 $\frac32\hbar\omega$ 相差 $\hbar\omega$——第 8 章會證明諧振子的能階是等間距的 $\left(n + \frac12\right)\hbar\omega$。
+
+\sollabel{常見錯誤}二階導數時漏掉乘法規則的某一項，得到 $(4a^2x^2 - 2a)$（那是基態的結果），能量就會錯算成 $\frac12\hbar\omega$。
+\end{solbox}
+
+% ---------- 4.9 ----------
+\begin{solbox}{4.9}{氫原子基態的相位}
+\sollabel{題目}$E = \SI{-13.6}{eV}$。(a) 相位轉一圈多久？(b) 比較 $t = 0$ 與 $t = \frac{T}{4}$ 的 $\Psi$ 與 $|\Psi|^2$。(c) 能量為負，旋轉方向反轉，可觀測嗎？
+
+\sollabel{思路}定態的時間因子 $\ee^{-\frac{\ii Et}{\hbar}}$ 以角頻率 $\frac{|E|}{\hbar}$ 旋轉，週期 $T = \frac{h}{|E|}$（式~\eqref{eq:c4-phase-period}）；
+機率密度不受時間因子影響（式~\eqref{eq:c4-stat-density}）。
+
+\sollabel{步驟}
+\textbf{(a)}$T = \dfrac{h}{|E|} = \dfrac{\SI{4.136e-15}{eV.s}}{\SI{13.6}{eV}} \approx \SI{3.04e-16}{s}$（約 0.3 飛秒）。
+
+\textbf{(b)}$t = \frac{T}{4}$ 時，相位角 $\frac{Et}{\hbar} = \frac{E}{\hbar}\cdot\frac{2\pi\hbar}{4|E|} = -\frac{\pi}{2}$（因為 $E < 0$），所以
+$\ee^{-\frac{\ii Et}{\hbar}} = \ee^{+\ii\frac{\pi}{2}} = \ii$。於是 $\Psi(x,\frac{T}{4}) = \ii\,\psi(x)$：波函數整體乘上了 $\ii$（在複數平面上逆時針轉了 $90^\circ$）。
+但 $|\Psi|^2 = |\ii|^2|\psi|^2 = |\psi|^2$，與 $t = 0$ 完全相同。
+
+\textbf{(c)}沒有可觀測的差別。能量的零點是人為選的（這裡選「電子在無限遠處靜止」為 0）。若把零點改到基態下方 \SI{20}{eV}，基態能量變成 $+\SI{6.4}{eV}$，旋轉方向就反過來了——
+但所有 $|\Psi|^2$、所有期望值、所有能量\textbf{差}都不變（\S\ref{sec:c4-stationary}「只有能量差可觀測」）。
+
+\sollabel{答案}(a) 約 \SI{3.0e-16}{s}；(b) $\Psi$ 多了一個因子 $\ii$，$|\Psi|^2$ 不變；(c) 不可觀測。
+
+\sollabel{檢查與意義}0.3 飛秒極短，但這不重要，因為單一定態的相位本來就看不到。氫原子的譜線頻率由兩個能階的差決定：例如 $n = 2 \to 1$ 的 \SI{10.2}{eV}，
+對應頻率 $\frac{10.2}{\num{4.136e-15}} \approx \SI{2.47e15}{Hz}$，這才是實驗量到的。
+
+\sollabel{常見錯誤}以為 $\Psi$ 乘上 $\ii$ 之後「粒子變成虛的了」或機率變了。整體的相位因子（絕對值為 1 的複數）不改變任何物理。
+\end{solbox}
+
+% ---------- 4.10 ----------
+\begin{solbox}{4.10}{0.5 nm 盒中的疊加態}
+\sollabel{題目}$L = \SI{0.50}{nm}$，$\Psi = \frac{1}{\sqrt2}(\psi_1\ee^{-\frac{\ii E_1t}{\hbar}} + \psi_2\ee^{-\frac{\ii E_2t}{\hbar}})$。求 $E_1$、$E_2$、晃動週期、發光波長與 $\ev{H}$。
+
+\sollabel{思路}能階 $E_n = \frac{n^2\pi^2\hbar^2}{2mL^2}$（式~\eqref{eq:c4-well-states}）；晃動週期 $T_{21} = \frac{h}{E_2 - E_1}$；
+發出光子的能量等於能量差，波長 $\lambda = \frac{hc}{\Delta E}$；$\ev{H} = \sum|c_n|^2E_n$。
+
+\sollabel{步驟}
+\textbf{能階：}用 $\frac{\hbar^2}{2m_e} = \SI{0.0381}{eV.nm^2}$：
+\[
+  E_1 = \frac{\pi^2 \times 0.0381}{0.5^2}\ \text{eV} = \frac{0.376}{0.25}\ \text{eV} \approx \SI{1.50}{eV}, \qquad E_2 = 4E_1 \approx \SI{6.02}{eV}.
+\]
+\begin{symlist}
+E_1, E_2 & 寬 \SI{0.50}{nm} 盒中電子的前兩個能階 \\
+0.0381 & $\frac{\hbar^2}{2m_e}$，單位 \si{eV.nm^2} \\
+\end{symlist}
+（寬度減半，能量變 4 倍：與 1 nm 盒子的 0.376 eV 相比正好 4 倍。）
+
+\textbf{晃動週期：}$\Delta E = E_2 - E_1 \approx \SI{4.51}{eV}$，
+\[
+  T_{21} = \frac{\SI{4.136e-15}{eV.s}}{\SI{4.51}{eV}} \approx \SI{9.2e-16}{s} \approx \SI{0.92}{fs}.
+\]
+\begin{symlist}
+T_{21} & 機率密度晃動的週期；$h = \SI{4.136e-15}{eV.s}$ \\
+\end{symlist}
+\textbf{發光波長：}$\lambda = \frac{hc}{\Delta E} = \frac{\SI{1240}{eV.nm}}{\SI{4.51}{eV}} \approx \SI{275}{nm}$。
+
+\textbf{能量期望值：}$\ev{H} = \frac12(1.50 + 6.02) \approx \SI{3.76}{eV}$。
+
+\sollabel{答案}$E_1 \approx \SI{1.50}{eV}$，$E_2 \approx \SI{6.02}{eV}$，$T_{21} \approx \SI{0.92}{fs}$，$\lambda \approx \SI{275}{nm}$（紫外線），$\ev{H} \approx \SI{3.76}{eV}$。
+
+\sollabel{檢查與意義}與正文 1 nm 盒子（1100 nm 紅外線）比較：盒子縮小一半，能量差變 4 倍，光的波長變成約 $\frac14$。
+\textbf{盒子越小，發出的光越偏藍}——這正是第 5 章量子點「大小決定顏色」的原理。
+
+\sollabel{常見錯誤}以為測量能量會得到 \SI{3.76}{eV}。實際上每次只會得到 1.50 或 6.02 eV，3.76 eV 只是平均值。
+\end{solbox}
+
+% ---------- 4.11 ----------
+\begin{solbox}{4.11}{展開係數與能量的機率}
+\sollabel{題目}$L = \SI{1.0}{nm}$，$\Psi(x,0) = \frac{1}{\sqrt{14}}(\psi_1 + 2\psi_2 + 3\psi_3)$。(a) 驗證歸一化。(b) 能量的可能值與機率。(c) $\ev{H}$。(d) $\Psi(x,t)$。
+
+\sollabel{思路}與一般解~\eqref{eq:c4-general} 比較，讀出 $c_1 = \frac{1}{\sqrt{14}}$、$c_2 = \frac{2}{\sqrt{14}}$、$c_3 = \frac{3}{\sqrt{14}}$。
+機率是 $|c_n|^2$；歸一化等價於 $\sum|c_n|^2 = 1$；時間演化就是「每一項掛上自己的時鐘」。
+
+\sollabel{步驟}
+\textbf{(a)}$|c_1|^2 + |c_2|^2 + |c_3|^2 = \frac{1}{14} + \frac{4}{14} + \frac{9}{14} = \frac{14}{14} = 1$ \checkmark。
+
+\textbf{(b)}$E_n = n^2E_1$，$E_1 \approx \SI{0.376}{eV}$：
+\begin{itemize}
+  \item $E_1 \approx \SI{0.376}{eV}$，機率 $\frac{1}{14} \approx 7.1\%$；
+  \item $E_2 = 4E_1 \approx \SI{1.50}{eV}$，機率 $\frac{4}{14} \approx 28.6\%$；
+  \item $E_3 = 9E_1 \approx \SI{3.38}{eV}$，機率 $\frac{9}{14} \approx 64.3\%$。
+\end{itemize}
+\textbf{(c)}
+\[
+  \ev{H} = \frac{1}{14}E_1 + \frac{4}{14}(4E_1) + \frac{9}{14}(9E_1) = \frac{1 + 16 + 81}{14}E_1 = \frac{98}{14}E_1 = 7E_1 \approx \SI{2.63}{eV}.
+\]
+\begin{symlist}
+\ev{H} & 能量的期望值 $\sum|c_n|^2E_n$ \\
+E_n = n^2E_1 & 無限位能井的能階 \\
+\end{symlist}
+\textbf{(d)}
+\[
+  \Psi(x,t) = \frac{1}{\sqrt{14}}\left(\psi_1\ee^{-\frac{\ii E_1t}{\hbar}} + 2\psi_2\ee^{-\frac{4\ii E_1t}{\hbar}} + 3\psi_3\ee^{-\frac{9\ii E_1t}{\hbar}}\right).
+\]
+\begin{symlist}
+\ee^{-\frac{\ii n^2E_1t}{\hbar}} & 第 $n$ 項自己的時間因子（$E_n = n^2E_1$） \\
+\end{symlist}
+
+\sollabel{答案}(b) 0.376、1.50、3.38 eV，機率 $\frac{1}{14}$、$\frac{4}{14}$、$\frac{9}{14}$；(c) $\ev{H} = 7E_1 \approx \SI{2.63}{eV}$；(d) 如上。
+
+\sollabel{檢查與意義}$\ev{H} = 2.63$ eV 介於最小值 0.376 與最大值 3.38 之間，而且偏向機率最大的 $E_3$，合理。
+注意 $7E_1$ 本身\textbf{不是}任何一個能階（能階是 $E_1$、$4E_1$、$9E_1$、$16E_1$……），再次說明「期望值不一定是可能的測量結果」（第 3 章）。
+
+\sollabel{常見錯誤}把係數 1、2、3 直接當作機率的比例（得到 $\frac16$、$\frac26$、$\frac36$）。機率是係數的\textbf{平方}。
+\end{solbox}
+
+% ---------- 4.12 ----------
+\begin{solbox}{4.12}{證明題：位置期望值的振盪}
+\sollabel{題目}(a) 證明 $\int_0^L x\,\psi_1\psi_2\,\dd x = -\frac{16L}{9\pi^2}$。(b) 由此推導 $\ev{x}(t) = \frac{L}{2} - \frac{16L}{9\pi^2}\cos(\omega_{21}t)$。
+
+\sollabel{思路}(a) 用積化和差把兩個 $\sin$ 的乘積化成 $\cos$ 的差，再用分部積分算 $\int x\cos(cx)\,\dd x$。
+(b) 把機率密度~\eqref{eq:c4-two-density} 乘上 $x$ 積分。
+\end{solbox}
+\begin{solbox}{4.12}{證明題：位置期望值的振盪（續）}
+\sollabel{步驟}
+\textbf{(a) 第一步：積化和差。}$\sin A\sin B = \frac12[\cos(A - B) - \cos(A + B)]$，取 $A = \frac{2\pi x}{L}$、$B = \frac{\pi x}{L}$：
+\[
+  \psi_1\psi_2 = \frac{2}{L}\sin\frac{\pi x}{L}\sin\frac{2\pi x}{L} = \frac{1}{L}\left[\cos\frac{\pi x}{L} - \cos\frac{3\pi x}{L}\right].
+\]
+\begin{symlist}
+\psi_1\psi_2 & 兩個定態的乘積，化成兩個 $\cos$ 的差 \\
+\end{symlist}
+\textbf{第二步：一個積分公式。}設 $c$ 為常數，由分部積分（令 $u = x$、$\dd v = \cos(cx)\,\dd x$）：
+\[
+  \int x\cos(cx)\,\dd x = \frac{x\sin(cx)}{c} + \frac{\cos(cx)}{c^2} .
+\]
+\begin{symlist}
+c & 任意非零常數 \\
+x\sin(cx), \cos(cx) & 分部積分得到的兩項 \\
+\end{symlist}
+（檢查：對右邊微分得 $\frac{\sin cx}{c} + x\cos cx - \frac{\sin cx}{c} = x\cos cx$ \checkmark。）
+取 $c = \frac{m\pi}{L}$（$m$ 為正整數），從 0 積到 $L$：$\sin(m\pi) = 0$，$\cos(m\pi) = (-1)^m$，所以
+\[
+  \int_0^L x\cos\frac{m\pi x}{L}\,\dd x = \frac{L^2}{m^2\pi^2}\left[(-1)^m - 1\right].
+\]
+\begin{symlist}
+m & 正整數（此處取 1 或 3） \\
+(-1)^m & $\cos(m\pi)$ 的值 \\
+\end{symlist}
+$m = 1$：$-\frac{2L^2}{\pi^2}$；$m = 3$：$-\frac{2L^2}{9\pi^2}$。
+\end{solbox}
+\begin{solbox}{4.12}{證明題：位置期望值的振盪（續）}
+
+\textbf{第三步：組合。}
+\[
+  \int_0^L x\,\psi_1\psi_2\,\dd x = \frac{1}{L}\left[-\frac{2L^2}{\pi^2} + \frac{2L^2}{9\pi^2}\right]
+  = \frac{1}{L}\cdot\left(-\frac{18L^2 - 2L^2}{9\pi^2}\right) = -\frac{16L}{9\pi^2} .
+\]
+\begin{symlist}
+-\frac{16L}{9\pi^2} & 所求的積分，約 $-0.180L$ \\
+\end{symlist}
+\textbf{(b)}由式~\eqref{eq:c4-two-density}：
+\[
+  \ev{x} = \int_0^L x|\Psi|^2\,\dd x
+  = \frac12\left[\int_0^L x\psi_1^2\,\dd x + \int_0^L x\psi_2^2\,\dd x + 2\cos(\omega_{21}t)\int_0^L x\psi_1\psi_2\,\dd x\right].
+\]
+\begin{symlist}
+\ev{x} & 位置期望值 \\
+\cos(\omega_{21}t) & 干涉項的時間因子，式~\eqref{eq:c4-two-density} \\
+\end{symlist}
+代入 $\int x\psi_n^2 = \frac{L}{2}$ 與 (a)：
+\[
+  \ev{x} = \frac12\left[\frac{L}{2} + \frac{L}{2} - \frac{32L}{9\pi^2}\cos(\omega_{21}t)\right] = \frac{L}{2} - \frac{16L}{9\pi^2}\cos(\omega_{21}t).
+\]
+\begin{symlist}
+\frac{16L}{9\pi^2} & 振盪的振幅，約 $0.180L$ \\
+\end{symlist}
+證畢。
+\end{solbox}
+\begin{solbox}{4.12}{證明題：位置期望值的振盪（續）}
+\sollabel{答案}如題所示；振幅 $\frac{16L}{9\pi^2} \approx 0.180L$。
+
+\sollabel{檢查與意義}\textbf{數值檢查：}用電腦數值積分 $\int_0^1 2x\sin(\pi x)\sin(2\pi x)\,\dd x$ 得 $-0.18013$，與 $-\frac{16}{9\pi^2} = -0.18013$ 完全一致。
+\textbf{物理檢查：}$t = 0$ 時 $\ev{x} = 0.32L$，在左半邊，與圖~\ref{fig:c4-slosh}(a) 一致；而且 $\ev{x}$ 永遠在 $0$ 與 $L$ 之間，合理。
+$\int x\psi_n^2 = \frac{L}{2}$ 則是因為每個 $|\psi_n|^2$ 都對盒子中心左右對稱。
+
+\sollabel{常見錯誤}積化和差的符號記反（寫成 $\cos(A + B) - \cos(A - B)$），會使答案差一個負號，$\ev{x}$ 在 $t = 0$ 時會錯誤地出現在右半邊。
+\end{solbox}
+
+% ---------- 4.13 ----------
+\begin{solbox}{4.13}{哪些函數合格？}
+\sollabel{題目}判斷 (a) $x\ee^{-x^2}$；(b) $\ee^{x}$；(c) $\frac{1}{x}$；(d) $\ee^{-|x|}$（$V$ 有限）；(e) 無限高牆之間的 $\cos x$ 是否能作為束縛態波函數。
+
+\sollabel{思路}逐一檢查 \S\ref{sec:c4-conditions} 的四個條件：可歸一化、連續、（$V$ 有限處）斜率連續、單值。
+
+\sollabel{步驟}
+\begin{itemize}
+  \item \textbf{(a)}平滑（連續、斜率連續），兩端因 $\ee^{-x^2}$ 迅速趨近 0，可歸一化 $\Rightarrow$ \textbf{合格}。（它就是 4.8 題諧振子第一激發態的形狀。）
+  \item \textbf{(b)}$x \to +\infty$ 時暴增，$\int\ee^{2x}\,\dd x$ 發散 $\Rightarrow$ \textbf{不合格}（不能歸一化）。
+  \item \textbf{(c)}在 $x = 0$ 處趨近無限大且從 $-\infty$ 跳到 $+\infty$，不連續；而且 $\int\frac{1}{x^2}\,\dd x$ 在 0 附近發散 $\Rightarrow$ \textbf{不合格}。
+  \item \textbf{(d)}可歸一化、連續，但在 $x = 0$ 有尖角（斜率由 $+1$ 跳到 $-1$）。位能有限時斜率必須連續 $\Rightarrow$ \textbf{不合格}。
+  \item \textbf{(e)}在牆內連續；在 $x = \pm\frac{\pi}{2}$ 處 $\cos x = 0$，與牆外的 0 連續接上；斜率在牆上跳躍（從 $\mp1$ 變成 0），但牆上 $V = \infty$，允許尖角 $\Rightarrow$ \textbf{合格}。
+\end{itemize}
+
+\sollabel{答案}(a)、(e) 合格；(b)、(c)、(d) 不合格。
+
+\sollabel{檢查與意義}(e) 其實就是寬度 $\pi$ 的無限位能井的基態（第 5 章）。(d) 若在 $x = 0$ 放一個 $\delta$ 函數位能（無限窄、無限深），就會變成合格——
+條件三的例外正是「位能無限大的地方」。這些條件看似瑣碎，卻是第 5 章把各區域的解「接起來」、並決定能量的關鍵。
+
+\sollabel{常見錯誤}認為 (e) 在牆上有尖角所以不合格。要記得：斜率連續的條件只在\textbf{位能有限}的地方成立。
+\end{solbox}
+
+% ---------- 4.14 ----------
+\begin{solbox}{4.14}{概念題：為什麼束縛態量子化、自由粒子不量子化？}
+\sollabel{題目}為什麼被位能井束縛的粒子只能有特定能量，而自由粒子可以有任何能量？用「波函數在禁區中如何彎曲」解釋，並給一個類比。
+
+\sollabel{思路}使用 \S\ref{sec:c4-quantization} 的論證：禁區中 $\psi'' = +\kappa^2\psi$（彎離橫軸），允許區中 $\psi'' = -k^2\psi$（彎向橫軸），再加上可歸一化的要求。
+
+\sollabel{完整回答}
+\begin{enumerate}
+  \item 時間無關方程可以寫成 $\psi'' = \frac{2m}{\hbar^2}(V - E)\psi$：波函數的彎曲方向由 $V - E$ 的正負決定。
+  \item \textbf{束縛態}：粒子的能量低於兩側遠處的位能，所以\textbf{兩側都有古典禁區}。在禁區中，$\psi$ 彎離橫軸，一般會指數暴增；
+        為了能歸一化，$\psi$ 必須在\textbf{兩側都}只剩下衰減的那一種。
+  \item 從左邊的衰減解出發、穿過中間的振盪區，到達右邊時，$\psi$ 一般會帶著某個高度與斜率進入禁區，然後被「推」向 $\pm\infty$。
+        只有在特定的能量下，進入右側禁區的條件恰好使它衰減。這些特定能量就是能階 $E_1, E_2, \dots$（打靶法，圖~\ref{fig:c4-shooting}）。
+  \item \textbf{自由粒子}（或能量高於兩側位能的散射態）：沒有任何禁區，$\psi$ 在各處都振盪，不需要「在兩端衰減」這個苛刻的條件，
+        所以任何能量都行，能量是連續的。
+  \item 結論：量子化來自「\textbf{波} $+$ \textbf{被關住}（兩端邊界條件）」，不是額外的假設。
+\end{enumerate}
+
+\sollabel{類比}\textbf{吉他弦與長繩：}吉他弦兩端被釘住，只能以基音與泛音振動（特定頻率）；
+一條一端握在手中、另一端延伸到無限遠的長繩，你可以用任何頻率甩它，波都能傳出去。
+被束縛的粒子就像吉他弦，自由粒子就像無限長的繩子。
+
+\sollabel{意義}這解釋了為什麼原子（電子被原子核束縛）有離散的譜線，而被游離的電子能量是連續的；
+也解釋了為什麼金屬中幾乎自由的電子形成連續的能帶，使金屬能吸收並反射各種顏色的光。
+\end{solbox}
+
+% ---------- 4.15 ----------
+\begin{solbox}{4.15}{概念題：薛丁格方程的地位與 $\ii$ 的角色}
+\sollabel{題目}「薛丁格方程是從牛頓定律推導出來的。」這句話對嗎？它的地位是什麼？$\ii$ 扮演什麼角色？
+
+\sollabel{思路}回顧 \S\ref{sec:c4-derive} 的「湊方程」過程，分清楚哪些步驟是推導、哪些是假設；再回顧 \S\ref{sec:c4-derive} 的選讀小節與 \S\ref{sec:c4-conservation} 中 $\ii$ 的作用。
+
+\sollabel{完整回答}
+\begin{enumerate}
+  \item \textbf{不對。}牛頓定律描述粒子的軌跡 $x(t)$，量子力學裡根本沒有確定的軌跡，薛丁格方程不可能從牛頓定律推出。
+  \item 我們在 \S\ref{sec:c4-derive} 做的是\textbf{有根據的猜測}：用 $E = \hbar\omega$、$p = \hbar k$（實驗歸納的假設）與能量關係 $E = \frac{p^2}{2m} + V$，
+        要求平面波是解、方程是線性、對時間一階，湊出一條最簡單的方程；加入位能的一步更是直接假設。
+  \item 所以薛丁格方程是量子力學的\textbf{基本公設}，地位和 $F = ma$ 在牛頓力學中一樣。我們相信它，是因為它的預測與大量實驗吻合（氫原子光譜、化學鍵、半導體、穿隧……）。
+        它與古典力學的關係是：在大尺度、重物體的極限下，波包的平均運動會回到牛頓定律（第 7 章的埃倫費斯特定理）。
+  \item \textbf{$\ii$ 的角色：}
+        \begin{itemize}
+          \item 讓平面波\textbf{振盪}而不是衰減：去掉 $\ii$，方程變成熱傳導方程，波函數會隨時間消失；
+          \item 讓\textbf{機率守恆}：證明總機率不變時，正是 $\ii$ 取共軛變號，使位能項互相抵消；
+          \item 讓時間因子成為複數平面上的\textbf{旋轉} $\ee^{-\frac{\ii Et}{\hbar}}$，進而產生定態與疊加態的干涉（拍）。
+        \end{itemize}
+\end{enumerate}
+
+\sollabel{類比}薛丁格方程像是西洋棋的「規則」：規則本身不是從別的東西推出來的，而是定下來之後，發現用它下出來的棋局（預測）和真實世界的棋局（實驗）完全一致。
+而 $\ii$ 就像規則中「棋子只能轉彎、不能縮小」的那一條：少了它，棋子（波函數）會在棋盤上慢慢消失。
+
+\sollabel{意義}理解這一點，能避免兩個極端的誤解：一是以為量子力學「只是牛頓力學的修正」；二是以為薛丁格方程是「憑空捏造」。
+它是一個由實驗線索引導、再由更多實驗反覆檢驗的理論假設——這正是物理學建立理論的一般方式。
+\end{solbox}
+
+\begin{keyidea}[下一章預告]
+本章建立了工具：時間無關薛丁格方程 $\op{H}\psi = E\psi$、波函數的邊界條件，以及「束縛 $\Rightarrow$ 量子化」的定性圖像。
+第 5 章我們要真正\textbf{動手解}它，換上一個又一個具體的位能 $V(x)$：
+\begin{itemize}
+  \item \textbf{無限位能井}：完整推導本章借用的 $E_n = \frac{n^2\pi^2\hbar^2}{2mL^2}$，並用它解釋量子點與胡蘿蔔素的顏色；
+  \item \textbf{自由粒子}：波包如何隨時間擴散；
+  \item \textbf{有限位能井}：波函數滲入古典禁區，用圖解法找出能階；
+  \item \textbf{階梯與障壁}：反射、穿透與\textbf{量子穿隧}——掃描穿隧顯微鏡、α 衰變、太陽的核融合與快閃記憶體背後的物理。
+\end{itemize}
+本章的圖~\ref{fig:c4-finite-well}、圖~\ref{fig:c4-shooting} 中定性看到的一切，下一章都會變成可以計算的數字。
+\end{keyidea}
+
+% (全書已統一使用 raggedbottom)

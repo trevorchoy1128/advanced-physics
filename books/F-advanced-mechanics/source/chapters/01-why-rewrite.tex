@@ -1,0 +1,3760 @@
+% ============================================================
+%  冊 F  第一章  為什麼要重寫牛頓力學？
+%  由冊B 牛頓方法的困難（未知的約束力）出發，建立座標、自由度、
+%  廣義座標、約束的分類、位形空間；再由虛位移與達朗貝爾原理
+%  推出拉格朗日方程（第一種推導；第 3 章由作用量原理再推一次）。
+% ============================================================
+\chapter{為什麼要重寫牛頓力學？}
+\label{ch:f1}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 用單擺、鐵線上的珠子、可以滑動的斜面等例子，說明牛頓方法（畫力圖、寫 $\vec F = m\vec a$）的主要困難：
+        \kw{約束力}{constraint force}（張力、支持力）事先\textbf{不知道}，必須和運動一起解出來，
+        而且直角座標的方程彼此糾纏；
+  \item 在直角座標、\kw{極座標}{polar coordinates}、\kw{柱座標}{cylindrical coordinates}、\kw{球座標}{spherical coordinates}
+        之間換算，並一步一步用鏈式法則推導各座標中速度的平方 $v^2$ 與動能 $T$；
+  \item 用「先數座標、再減約束」的方法數出系統的\kw{自由度}{degrees of freedom}，
+        並為單擺、雙擺、球面擺、阿特午德機、剛體等選出一組\kw{廣義座標}{generalized coordinates} $q_1, q_2, \dots, q_n$；
+  \item 分辨\kw{完整約束}{holonomic constraint}與\kw{非完整約束}{nonholonomic constraint}、
+        \kw{定常約束}{scleronomic constraint}與\kw{不定常約束}{rheonomic constraint}，
+        並用滾動的硬幣和「泊車」說明為什麼非完整約束不能用來減少座標的數目；
+\end{enumerate}
+\end{keyidea}
+
+\begin{keyidea}[本章目標（續）]
+\begin{enumerate}
+  \setcounter{enumi}{4}
+  \item 說出\kw{廣義速度}{generalized velocity} $\dot q_i$ 的意思（點代表對時間求導），
+        並把系統的一個「位形」看成\kw{位形空間}{configuration space}中的一個點、把運動看成一條曲線
+        （單擺：圓；雙擺：環面）；明白要預言未來，必須同時知道 $q_i$ 和 $\dot q_i$；
+  \item 說明\kw{虛位移}{virtual displacement} $\delta\vec r$ 與真實位移 $\dd\vec r$ 的分別，
+        用\kw{虛功原理}{principle of virtual work}解靜力學問題（槓桿、滑輪組），
+        並理解\kw{達朗貝爾原理}{d'Alembert's principle}：理想約束力不做虛功，所以可以從方程中「消失」；
+  \item 跟着逐步推導（選讀），由達朗貝爾原理得到\kw{拉格朗日方程}{Lagrange's equations}
+        \[ \td{}{t}\left(\pd{L}{\dot q_j}\right) - \pd{L}{q_j} = 0, \qquad L = T - V, \]
+        更重要的是：\textbf{會用它}——選座標、寫 $T$ 和 $V$、求偏導數、得出運動方程，
+        並在至少三個例子中比較「牛頓方法」與「拉格朗日方法」的工作量。
+\end{enumerate}
+本章用到偏導數和鏈式法則（冊A 第 5、9 章），每次用到都會在「數學小提醒」框中重溫。
+\S\ref{sec:f1-virtual} 後半與 \S\ref{sec:f1-lagrange} 的一般推導標為「（選讀）」：跳過推導、只讀結果和例題，不會影響之後各章的閱讀。
+\end{keyidea}
+
+\begin{keyidea}[本章的故事線]
+冊B 用牛頓第二定律 $\vec F = m\vec a$ 解決了大量問題：拋體、斜面、圓周運動、行星。但只要物體被「約束」——
+被一條繩子綁着、被鐵線穿着、被迫在曲面上滑行——牛頓方法就變得笨拙：
+繩子的張力、曲面的支持力都是\textbf{未知數}，它們的大小正好「調整到」令物體留在約束上，
+我們必須先把它們和運動一起解出來，再設法消去（\S\ref{sec:f1-difficulty}）。
+
+本章的想法是：既然約束力的唯一工作就是「令物體留在約束上」，那麼只要我們一開始就選用\textbf{本身已經遵守約束}的座標，
+約束力也許根本不必出現。這就要先問：有哪些座標可以選（\S\ref{sec:f1-coords}）？一個系統最少要多少個數字才能描述（\S\ref{sec:f1-dof}）？
+是不是所有約束都可以這樣「吸收」到座標裏（\S\ref{sec:f1-constraints}）？
+把這些數字放在一起，系統的每一個可能位置都是一個抽象空間裏的點，運動就是這個空間裏的一條曲線（\S\ref{sec:f1-config}）。
+
+最後，我們要證明「約束力真的可以消失」。關鍵是一個看似簡單的觀察：\textbf{理想的約束力不做功}（\S\ref{sec:f1-virtual}）。
+由此出發，經過幾步偏微分，牛頓定律被改寫成一條只含動能 $T$ 和位能 $V$ 的方程——拉格朗日方程（\S\ref{sec:f1-lagrange}）。
+它對任何座標都長得一樣，並且完全不需要約束力。第 2 章學變分法，第 3 章再由一個完全不同的出發點（最小作用量原理）得到同一條方程。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.0cm, align=center, font=\small, minimum height=1.3cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) at (0,0) {\S1.1 牛頓方法的困難\\\textbf{未知的約束力}};
+  \node[sec] (s2) at (5.8,0) {\S1.2 座標的選擇\\\textbf{直角、極、柱、球}};
+  \node[sec] (s3) at (11.6,0) {\S1.3 自由度\\\textbf{廣義座標 $q_i$}};
+  \node[sec] (s4) at (11.6,-3.0) {\S1.4 約束的分類\\\textbf{完整與非完整}};
+  \node[sec] (s5) at (5.8,-3.0) {\S1.5 廣義速度\\\textbf{位形空間}};
+  \node[sec, draw=qmred, fill=qmred!6] (s6) at (0,-3.0) {\S1.6 虛位移\\\textbf{達朗貝爾原理}};
+  \node[sec, draw=qmred, fill=qmred!6] (s7) at (0,-6.0) {\S1.7 拉格朗日方程\\\textbf{$L = T - V$}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s8) at (5.8,-6.0) {第 2 章\\\textbf{變分法入門}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s9) at (11.6,-6.0) {第 3 章\\\textbf{最小作用量原理}};
+  \draw (s1) -- node[above, q] {能不能選\\自動守約束\\的座標？} (s2);
+  \draw (s2) -- node[above, q] {最少要\\幾個數字？} (s3);
+  \draw (s3) -- node[left, q] {所有約束都能\\「吸收」嗎？} (s4);
+  \draw (s4) -- node[above, q] {怎樣描述\\系統的\\狀態？} (s5);
+  \draw (s5) -- node[above, q] {約束力怎樣\\消失？} (s6);
+  \draw (s6) -- node[right, q] {只用 $T$、$V$\\寫出運動方程} (s7);
+  \draw (s7) -- node[above, q] {背後有沒有\\更深的原理？} (s8);
+  \draw (s8) -- node[above, q] {找最好的\\路徑} (s9);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。紅框的 \S1.6、\S1.7 是本章的核心：
+「理想約束力不做功」令約束力從方程中消失，留下拉格朗日方程。綠框是之後兩章：
+第 2 章學「找最好的路徑」的數學（變分法），第 3 章用它由最小作用量原理再推一次拉格朗日方程。}
+\label{fig:f1-map}
+\end{figure}
+
+\begin{think}[本章用到的數學：一張清單]
+本章是全冊的起點，用到的數學都已在冊A 學過，但會一邊用一邊重溫：
+\begin{itemize}
+  \item \textbf{三角函數與向量}（冊A 第 2、3 章）：把位置寫成 $\vec r = x\,\uv{x} + y\,\uv{y}$，極座標的 $x = r\cos\theta$、$y = r\sin\theta$，
+        點積 $\vec a \cdot \vec b$（\S\ref{sec:f1-virtual} 的「功」）。
+  \item \textbf{導數與鏈式法則}（冊A 第 4、5 章）：$\td{}{t}\sin\theta(t) = \cos\theta\,\dot\theta$。\S\ref{sec:f1-coords} 求速度時大量使用，
+        第一次用到時有「數學小提醒」。
+  \item \textbf{偏導數}（冊A 第 9 章）：$\pd{f}{x}$ 表示「只讓 $x$ 變、其他變數固定」時 $f$ 的變化率。
+        \S\ref{sec:f1-config} 起把位置寫成 $\vec r(q_1, q_2, t)$，就需要偏導數；\S\ref{sec:f1-config} 有重溫。
+  \item \textbf{全微分與多變數鏈式法則}（冊A 第 9 章）：$\dd f = \pd{f}{x}\dd x + \pd{f}{y}\dd y$。這是虛位移公式的基礎（\S\ref{sec:f1-virtual}）。
+  \item \textbf{常微分方程}（冊A 第 12 章）：拉格朗日方程最後給出的仍是二階常微分方程，例如 $\ddot\theta + \frac{g}{l}\sin\theta = 0$；
+        本章只需「認得它」以及小角度時的簡諧解，部分曲線是用電腦數值解畫的（會註明）。
+\end{itemize}
+\textbf{（選讀）}部分：\S\ref{sec:f1-virtual} 中「硬桿的約束力不做虛功」的一般證明、極座標加速度的推導（\S\ref{sec:f1-coords}），以及 \S\ref{sec:f1-lagrange} 中由達朗貝爾原理推出拉格朗日方程的四個步驟。
+這些推導很值得讀（它們解釋了拉格朗日方程\textbf{為什麼}成立），但第一次讀可以先跳過，直接看結論框和例題。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{牛頓方法的困難：未知的約束力}
+\label{sec:f1-difficulty}
+% ------------------------------------------------------------
+
+\begin{bridge}
+冊B 的全部力學，都建立在牛頓第二定律 $\vec F = m\vec a$ 之上；冊B2 的振動與波動、冊C 的氣體分子運動論、冊D 的帶電粒子運動，也都是它的應用。
+它從來沒有出錯。那麼本冊為什麼要「重寫」它？答案不是因為它\textbf{錯}，而是因為它在一大類問題中\textbf{很難用}。
+本節先回顧牛頓方法的「食譜」，再用四個典型系統（單擺、鐵線上的珠子、會滑動的斜面、雙擺）看清楚困難在哪裏。
+\end{bridge}
+
+\subsection{冊B 的食譜：畫力圖、寫 $\vec F = m\vec a$}
+
+冊B 第 4、5 章教過一套固定的步驟，我們稱它為\kw{牛頓方法}{Newtonian method}：
+\begin{enumerate}[label=\ding{\numexpr171+\arabic*}]
+  \item 選一個慣性參考系和一組座標（通常是直角座標 $x, y, z$）；
+  \item 把每個物體隔離出來，畫\kw{力圖}{free-body diagram}，標出作用在它身上的\textbf{全部}力；
+  \item 對每個物體、每個方向寫出 $F_x = m a_x$、$F_y = m a_y$、$F_z = m a_z$；
+  \item 解這組方程，得出加速度，再由加速度求速度和位置。
+\end{enumerate}
+對拋體這類「自由」的物體，這個食譜完美無缺。
+
+\begin{example}[自由拋體：牛頓方法的理想情況]
+一個質量 $m = \SI{0.15}{kg}$ 的板球以 \SI{20}{\metre\per\second}、仰角 $\ang{30}$ 擲出，忽略空氣阻力。寫出運動方程並求它在空中的時間。
+\begin{solution}
+取 $x$ 水平向前、$y$ 豎直向上。球只受重力 $-mg\,\uv{y}$（$\uv{y}$ 是 $y$ 方向的單位向量）。牛頓第二定律的兩個分量：
+\[ m\ddot x = 0, \qquad m\ddot y = -mg. \]
+這裏 $\ddot x$ 表示 $x$ 對時間的二階導數，即加速度的 $x$ 分量（本章 \S\ref{sec:f1-config} 會正式介紹這種「點」記號）。
+兩條方程\textbf{互不相干}，各自積分兩次（冊A 第 7 章）：$x = v_0\cos\ang{30}\,t$，$y = v_0\sin\ang{30}\,t - \frac{1}{2}gt^2$。
+令 $y = 0$：$t = \frac{2v_0\sin\ang{30}}{g} = \frac{2 \times 20 \times 0.5}{9.8} \approx \SI{2.04}{s}$。
+
+\textbf{重點：}所有力（只有重力）都是\textbf{事先知道}的，每條方程只含一個未知函數。這就是牛頓方法最擅長的情況。
+\end{solution}
+\end{example}
+
+\begin{symlist}
+  m & 板球的質量（\si{kg}） \\
+  x,\ y & 球的水平、豎直位置（\si{m}），是時間 $t$ 的函數 \\
+  \ddot x,\ \ddot y & 加速度的分量（\si{\metre\per\second\squared}）；兩點表示對時間求兩次導數 \\
+  g & 重力加速度，取 \SI{9.8}{\metre\per\second\squared} \\
+  v_0 & 擲出時的速率，\SI{20}{\metre\per\second}（題目給定）
+\end{symlist}
+
+可是，只要物體被某些東西「限制」住，情況就完全不同了。
+
+\subsection{例一：單擺——張力是多少？}
+
+一個質量 $m$ 的小球掛在長 $l$ 的輕繩末端，繩的另一端固定在 $O$ 點，小球在一個豎直平面內擺動（圖~\ref{fig:f1-pendulum-newton}）。
+這是冊B 第 11 章的\kw{單擺}{simple pendulum}。當時我們只處理小角度，現在嘗試\textbf{誠實地}用牛頓方法處理任意角度。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 左圖：直角座標
+  \begin{scope}
+    \fill[qmgray!30] (-1.6,0) rectangle (1.6,0.2); \draw[thick] (-1.6,0) -- (1.6,0);
+    \coordinate (O) at (0,0);
+    \coordinate (P) at ({3*sin(40)},{-3*cos(40)});
+    \draw[dashed, qmgray] (O) -- (0,-3.6);
+    \draw[thick] (O) -- (P);
+    \fill[qmblue] (P) circle (0.15);
+    \draw[->, qmteal] (0,-1.0) arc[start angle=-90, end angle=-50, radius=1.0];
+    \node[qmteal] at (0.38,-1.25) {$\theta$};
+    \node[above left] at (O) {$O$};
+    \node at (1.25,-1.1) {$l$};
+    % 力
+    \draw[->, very thick, qmred] (P) -- ($(P)+(0,-1.4)$) node[below] {$mg$};
+    \draw[->, very thick, qmorange] (P) -- ($(P)!1.2cm!(O)$) node[right=3pt] {$T$\,?};
+    % 座標軸
+    \draw[->] (-2.2,-4.6) -- (-1.2,-4.6) node[right] {$x$};
+    \draw[->] (-2.2,-4.6) -- (-2.2,-3.6) node[above] {$y$};
+    \node[font=\small\bfseries] at (0,-5.4) {(a) 直角座標：$x$、$y$、$T$ 三個未知};
+  \end{scope}
+  % 右圖：沿切線與法線
+  \begin{scope}[xshift=7.6cm]
+    \fill[qmgray!30] (-1.6,0) rectangle (1.6,0.2); \draw[thick] (-1.6,0) -- (1.6,0);
+    \coordinate (O) at (0,0);
+    \coordinate (P) at ({3*sin(40)},{-3*cos(40)});
+    \draw[dashed, qmgray] (O) -- (0,-3.6);
+    \draw[thick] (O) -- (P);
+    \draw[qmgray, densely dotted] (-2.0,-2.24) arc[start angle=-132, end angle=-48, radius=3];
+    \fill[qmblue] (P) circle (0.15);
+    \node[above left] at (O) {$O$};
+    \draw[->, very thick, qmred] (P) -- ($(P)+(0,-1.4)$) node[below] {$mg$};
+    \draw[->, very thick, qmorange] (P) -- ($(P)!1.2cm!(O)$) node[left=2pt] {$T$};
+    % 切線方向
+    \draw[->, thick, qmteal] (P) -- ($(P)+({-1.3*cos(40)},{-1.3*sin(40)})$) node[below left=-1pt] {切線};
+    \draw[->, thick, qmpurple] (P) -- ($(P)+({0.9*sin(40)},{-0.9*cos(40)})$) node[right] {法線（沿繩向外）};
+    \node[font=\small\bfseries] at (0,-5.4) {(b) 沿切線：張力 $T$ 消失};
+  \end{scope}
+\end{tikzpicture}
+\caption{單擺的力圖。(a) 用直角座標時，張力 $T$ 的大小未知，方向隨小球位置而變，$x$、$y$ 兩條方程都含 $T$；
+另外還要加上「繩長不變」的約束 $x^2 + y^2 = l^2$。(b) 若改沿圓弧的切線方向寫方程，張力與切線垂直，在這個方向上\textbf{沒有分量}，
+於是切線方程只含 $\theta$——這是全章的第一個線索。}
+\label{fig:f1-pendulum-newton}
+\end{figure}
+
+\paragraph{直角座標的寫法。}取 $O$ 為原點，$x$ 水平向右，$y$ 豎直向上。小球位置是 $(x, y)$，它受兩個力：
+重力 $(0, -mg)$；繩的張力，大小 $T$，方向由小球指向 $O$。由小球指向 $O$ 的單位向量是 $\left(-\frac{x}{l}, -\frac{y}{l}\right)$
+（向量 $(-x, -y)$ 除以它的長度 $l$），所以張力是 $\left(-T\frac{x}{l}, -T\frac{y}{l}\right)$。牛頓第二定律的兩個分量是
+\begin{equation}
+  m\ddot x = -T\,\frac{x}{l}, \qquad m\ddot y = -T\,\frac{y}{l} - mg,
+  \label{eq:f1-pend-cart}
+\end{equation}
+\begin{symlist}
+  m & 小球的質量（\si{kg}） \\
+  x,\ y & 小球相對懸點 $O$ 的水平、豎直位置（\si{m}）；$y$ 向上為正，所以擺動時 $y < 0$ \\
+  \ddot x,\ \ddot y & 小球加速度的分量（\si{\metre\per\second\squared}） \\
+  T & 繩的張力的大小（\si{N}）：\textbf{未知}，而且隨時間改變 \\
+  l & 繩長（\si{m}），固定 \\
+  \frac{x}{l},\ \frac{y}{l} & 由 $O$ 指向小球的單位向量的分量，即 $\sin\theta$ 和 $-\cos\theta$
+\end{symlist}
+另外還有繩長固定的條件
+\begin{equation}
+  x^2 + y^2 = l^2 .
+  \label{eq:f1-pend-constraint}
+\end{equation}
+\begin{symlist}
+  x^2 + y^2 & 小球到懸點距離的平方（\si{\square\metre}），由畢氏定理 \\
+  l^2 & 繩長的平方；這條等式就是「小球必須在半徑 $l$ 的圓上」的數學寫法
+\end{symlist}
+
+數一數：未知函數有 $x(t)$、$y(t)$、$T(t)$ \textbf{三個}，方程有式~\eqref{eq:f1-pend-cart} 的兩條加上式~\eqref{eq:f1-pend-constraint} 一條，共\textbf{三條}。
+原則上可以解，但很麻煩：$T$ 出現在兩條方程中，而式~\eqref{eq:f1-pend-constraint} 不是微分方程，要先對時間微分兩次才能和其他兩條配合。
+試試看：式~\eqref{eq:f1-pend-constraint} 對 $t$ 微分一次得 $2x\dot x + 2y\dot y = 0$，再微分一次得 $\dot x^2 + x\ddot x + \dot y^2 + y\ddot y = 0$。
+把式~\eqref{eq:f1-pend-cart} 的 $\ddot x$、$\ddot y$ 代入，再用 $x^2 + y^2 = l^2$ 化簡，可以解出
+\[ T = \frac{m(\dot x^2 + \dot y^2)}{l} - \frac{mgy}{l}. \]
+\begin{symlist}
+  \dot x,\ \dot y & 小球速度的分量（\si{\metre\per\second}）；一點表示對時間求一次導數 \\
+  \dot x^2 + \dot y^2 & 速率的平方 $v^2$ \\
+  -\frac{y}{l} & 等於 $\cos\theta$（因為 $y = -l\cos\theta$）
+\end{symlist}
+換成我們熟悉的符號，就是 $T = \frac{mv^2}{l} + mg\cos\theta$——冊B 第 3 章圓周運動的結果（向心力 $=$ 張力減去重力沿繩的分量）。
+但要得到它，我們繞了一個大圈；而且即使知道了 $T$ 的公式，它仍然含有未知的速度，運動方程本身還沒有解出來。
+
+\paragraph{換一個方向寫方程。}冊B 第 11 章其實用了一個更聰明的方法：不沿 $x$、$y$，而沿圓弧的\textbf{切線}和\textbf{法線}（沿繩的方向）寫方程
+（圖~\ref{fig:f1-pendulum-newton}(b)）。小球沿圓弧走過的弧長是 $s = l\theta$，所以切線方向的加速度是 $l\ddot\theta$。
+張力沿繩，與切線垂直，\textbf{在切線方向沒有分量}；重力沿切線的分量是 $-mg\sin\theta$（負號表示指向 $\theta$ 減小的方向）。於是
+\begin{equation}
+  ml\ddot\theta = -mg\sin\theta \quad\Longrightarrow\quad \ddot\theta + \frac{g}{l}\sin\theta = 0 .
+  \label{eq:f1-pend-eom}
+\end{equation}
+\begin{symlist}
+  \theta & 繩與豎直向下方向的夾角（\si{rad}），逆時針為正 \\
+  \ddot\theta & 角加速度（\si{\radian\per\second\squared}） \\
+  l\ddot\theta & 小球沿圓弧的切向加速度（\si{\metre\per\second\squared}）；弧長 $s = l\theta$，對時間微分兩次 \\
+  -mg\sin\theta & 重力沿切線方向的分量（\si{N}） \\
+  \frac{g}{l} & 單位 \si{\per\second\squared}；小角度時 $\sqrt{\frac{g}{l}}$ 就是冊B 第 11 章的角頻率 $\omega$
+\end{symlist}
+
+這條方程\textbf{不含 $T$}，只含一個未知函數 $\theta(t)$。法線方向的方程
+\begin{equation}
+  T - mg\cos\theta = ml\dot\theta^2
+  \label{eq:f1-pend-tension}
+\end{equation}
+\begin{symlist}
+  T & 繩的張力（\si{N}） \\
+  mg\cos\theta & 重力沿繩向外的分量（\si{N}） \\
+  ml\dot\theta^2 & 質量乘向心加速度 $\frac{v^2}{l}$，因為 $v = l\dot\theta$（\si{N}） \\
+  \dot\theta & 角速度（\si{\radian\per\second}）
+\end{symlist}
+只是用來\textbf{事後}算出張力的；如果我們只關心「小球怎樣擺」，根本不需要它。
+
+\begin{keyidea}[第一個線索]
+同一個單擺，用直角座標要處理三個未知函數 $x, y, T$ 和一條約束；用角度 $\theta$ 只需要一條方程，而且張力自動消失。
+原因是：\textbf{$\theta$ 本身已經「遵守」了繩長不變的約束}（不論 $\theta$ 是多少，小球都在圓上），
+而張力的方向剛好垂直於 $\theta$ 改變時小球移動的方向。本章要把這個「技巧」變成一套對\textbf{任何}系統都適用的方法。
+\end{keyidea}
+
+不過，切線、法線這種方法要靠「看圖找方向」，只對簡單系統有效。下面三個例子會看到，系統稍為複雜，就找不到這樣方便的方向。
+
+\begin{example}[單擺的張力隨角度改變]
+一個 \SI{0.20}{kg} 的擺錘掛在 \SI{1.0}{m} 長的繩上，由 $\theta_0 = \ang{60}$ 靜止放手。求擺錘在最低點和在 $\theta = \ang{30}$ 時繩的張力，並說明張力為什麼不是常數。
+\begin{solution}
+\textbf{第一步：用能量守恆求速度。}由 $\theta_0$ 擺到 $\theta$，擺錘下降的高度是 $l\cos\theta - l\cos\theta_0$（懸點下方的深度由 $l\cos\theta_0$ 增加到 $l\cos\theta$）。
+所以 $\frac{1}{2}mv^2 = mgl(\cos\theta - \cos\theta_0)$，即 $ml\dot\theta^2 = \frac{mv^2}{l} = 2mg(\cos\theta - \cos\theta_0)$。
+
+\textbf{第二步：代入式~\eqref{eq:f1-pend-tension}。}
+\[ T = mg\cos\theta + 2mg(\cos\theta - \cos\theta_0) = mg(3\cos\theta - 2\cos\theta_0). \]
+
+\textbf{第三步：代數字。}$mg = 0.20 \times 9.8 = \SI{1.96}{N}$。
+最低點 $\theta = 0$：$T = 1.96 \times (3 - 2 \times 0.5) = 1.96 \times 2 = \SI{3.92}{N}$；
+$\theta = \ang{30}$：$T = 1.96 \times (3 \times 0.866 - 1) = 1.96 \times 1.598 \approx \SI{3.13}{N}$；
+最高點 $\theta = \ang{60}$：$T = 1.96 \times (1.5 - 1) = \SI{0.98}{N}$。
+
+\textbf{意義：}張力在 \SI{0.98}{N} 與 \SI{3.92}{N} 之間變化，相差四倍。它不是一個「給定的力」，而是繩子\textbf{按需要}調整出來的力：
+擺錘走得越快、越接近最低點，繩子就要拉得越用力，才能令它繼續沿圓弧走。
+\end{solution}
+\end{example}
+
+\begin{symlist}
+  \theta_0 & 放手時的角度（振幅），本題 $\ang{60}$ \\
+  v & 擺錘的速率（\si{\metre\per\second}），$v = l\abs{\dot\theta}$ \\
+  T & 任意角度的張力 $T = mg(3\cos\theta - 2\cos\theta_0)$；在最低點等於 $mg(3 - 2\cos\theta_0)$，總比 $mg$ 大（除非 $\theta_0 = 0$）
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=11cm, height=6.4cm,
+  xlabel={角度 $\theta$（度）}, ylabel={$\dfrac{T}{mg}$},
+  xmin=-95, xmax=95, ymin=0, ymax=3.4,
+  xtick={-90,-60,-30,0,30,60,90},
+  grid=both, grid style={qmgray!20},
+  legend style={at={(0.98,0.97)}, anchor=north east, font=\small, fill=white},
+  every axis plot/.append style={very thick, samples=91, domain=-90:90}]
+  \addplot[qmblue, domain=-90:90] {3*cos(x)};
+  \addlegendentry{$\theta_0 = \ang{90}$}
+  \addplot[qmorange, domain=-60:60] {3*cos(x)-2*cos(60)};
+  \addlegendentry{$\theta_0 = \ang{60}$}
+  \addplot[qmteal, domain=-20:20] {3*cos(x)-2*cos(20)};
+  \addlegendentry{$\theta_0 = \ang{20}$}
+  \addplot[qmgray, dashed, thin, domain=-95:95] {1};
+  \node[font=\small, fill=white, inner sep=1pt] at (axis cs:-62,1.12) {$T = mg$};
+  \node[circle, fill=white, draw, inner sep=1pt, font=\scriptsize] at (axis cs:0,3.2) {1};
+  \node[circle, fill=white, draw, inner sep=1pt, font=\scriptsize] at (axis cs:63,0.75) {2};
+  \node[circle, fill=white, draw, inner sep=1pt, font=\scriptsize] at (axis cs:-27,1.25) {3};
+\end{axis}
+\end{tikzpicture}
+\caption{單擺繩的張力 $T$（以 $mg$ 為單位）隨角度 $\theta$ 的變化，三條曲線對應三個不同的振幅 $\theta_0$，由 $T = mg(3\cos\theta - 2\cos\theta_0)$ 畫出。
+\ding{172} 振幅 $\ang{90}$ 時，最低點的張力是 $3mg$；\ding{173} 振幅 $\ang{60}$ 的擺在最高點張力只有 $0.5mg$；
+\ding{174} 小振幅（$\ang{20}$）時張力幾乎恆等於 $mg$，這就是冊B 第 11 章可以「當它是 $mg$」的原因。}
+\label{fig:f1-tension-plot}
+\end{figure}
+
+讀圖~\ref{fig:f1-tension-plot} 的方法：橫軸是擺的瞬時角度，縱軸是當時的張力除以重量。每條曲線只畫在 $-\theta_0 \le \theta \le \theta_0$ 之內，因為擺不會超過振幅。
+\ding{172} 處藍色曲線的頂點：振幅 $\ang{90}$ 的擺經過最低點時，繩要承受三倍體重——這就是為什麼盪鞦韆時在最低點覺得自己「變重」。
+\ding{173} 處：橙色曲線在兩端只有 $0.5$，繩子在擺的最高點最「鬆」。
+\ding{174} 處：綠色曲線差不多是一條水平線，所以小振幅時把張力當作常數 $mg$ 是很好的近似。
+
+\subsection{例二：鐵線上的珠子}
+
+把一條光滑的鐵線屈成拋物線 $y = kx^2$，固定在豎直平面內，一粒有孔的珠子穿在鐵線上，可以沿鐵線無摩擦地滑動（圖~\ref{fig:f1-bead-wire}）。
+這是分析力學教科書最喜歡的例子，因為它把「約束」表現得非常清楚：珠子\textbf{只能}在鐵線上，不論你怎樣推它。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=1.0]
+  \draw[->] (-3.6,0) -- (3.8,0) node[right] {$x$};
+  \draw[->] (0,-0.4) -- (0,4.3) node[above] {$y$};
+  \draw[very thick, qmgray, domain=-2.75:2.75, samples=60] plot (\x, {0.5*\x*\x});
+  \node[qmgray] at (-2.9,4.2) {$y = kx^2$};
+  % 珠子位置 x=1.6
+  \coordinate (B) at (1.6,1.28);
+  \fill[qmblue] (B) circle (0.13);
+  % 切線方向 slope 2kx = 1.6
+  \draw[dashed, qmteal] ($(B)+(-1.0,-1.6)$) -- ($(B)+(1.0,1.6)$) node[above right=-2pt] {切線};
+  % 重力
+  \draw[->, very thick, qmred] (B) -- ($(B)+(0,-1.3)$) node[below] {$mg$};
+  % 法向力 perpendicular to tangent (1,1.6) -> (-1.6,1) normalised
+  \draw[->, very thick, qmorange] (B) -- ($(B)+(-1.102,0.689)$) node[above left=-1pt] {$N$\,?};
+  \node[right=3pt, align=left, font=\small] at (2.1,0.9) {$N$ 垂直於鐵線，\\大小未知，\\方向隨位置而變};
+\end{tikzpicture}
+\caption{穿在拋物線鐵線上的珠子。它受兩個力：重力 $mg$（已知），以及鐵線對它的\textbf{法向力} $N$（垂直於鐵線）。
+$N$ 的大小未知，方向也隨珠子的位置改變：在 $x = 0$ 時豎直向上，在兩旁則向內傾斜。}
+\label{fig:f1-bead-wire}
+\end{figure}
+
+\paragraph{牛頓方法。}鐵線在 $x$ 處的斜率是 $\td{y}{x} = 2kx$，切線與水平的夾角 $\alpha$ 滿足 $\tan\alpha = 2kx$。
+法向力 $N$ 垂直於切線，它的分量是 $(-N\sin\alpha,\ N\cos\alpha)$。於是
+\begin{equation}
+  m\ddot x = -N\sin\alpha, \qquad m\ddot y = N\cos\alpha - mg, \qquad y = kx^2, \qquad \tan\alpha = 2kx .
+  \label{eq:f1-bead-newton}
+\end{equation}
+\begin{symlist}
+  k & 決定拋物線「開口」大小的常數（單位 \si{\per\metre}，令 $kx^2$ 的單位是 \si{m}） \\
+  \alpha & 鐵線在珠子所在處的切線與水平線的夾角，隨 $x$ 改變 \\
+  N & 鐵線對珠子的法向力的大小（\si{N}）：\textbf{未知} \\
+  -N\sin\alpha,\ N\cos\alpha & 法向力的水平、豎直分量（法向力向「內上方」）
+\end{symlist}
+未知數是 $x$、$y$、$N$（$\alpha$ 由 $x$ 決定）。要得出只含 $x$ 的方程，得把 $y = kx^2$ 微分兩次（$\ddot y = 2k\dot x^2 + 2kx\ddot x$，要用乘法法則），
+再用兩條方程消去 $N$。結果是（讀者可以自己驗證；\S\ref{sec:f1-lagrange} 的例題會用另一個方法輕鬆得到它）
+\begin{equation}
+  (1 + 4k^2x^2)\,\ddot x + 4k^2x\,\dot x^2 + 2gkx = 0 .
+  \label{eq:f1-bead-eom}
+\end{equation}
+\begin{symlist}
+  1 + 4k^2x^2 & 等於 $1 + \tan^2\alpha$；出現它是因為珠子沿斜線走，水平加速度只是總加速度的一部分 \\
+  4k^2x\,\dot x^2 & 鐵線彎曲帶來的項：即使 $\ddot x = 0$，珠子沿彎曲軌道走也需要加速度 \\
+  2gkx & 重力沿鐵線的「推動」（小 $x$ 時令珠子做簡諧振動）
+\end{symlist}
+這已經相當麻煩，而這只是一粒珠子在一條固定鐵線上。如果鐵線本身還在轉動（第 3 章的例題），牛頓方法就更加吃力。
+
+\begin{example}[珠子在最低點對鐵線的壓力]
+上述拋物線 $k = \SI{0.50}{\per\metre}$。一粒 \SI{10}{g} 的珠子以 \SI{2.0}{\metre\per\second} 經過最低點 $x = 0$。求鐵線對珠子的法向力。
+\begin{solution}
+在最低點，鐵線的切線水平，法向力豎直向上；珠子在這一刻沿一條曲線走，有向上的向心加速度 $\frac{v^2}{R}$，$R$ 是鐵線在該點的\kw{曲率半徑}{radius of curvature}。
+對 $y = kx^2$，最低點的曲率半徑是 $R = \frac{1}{2k}$（冊A 第 5 章：$R = \frac{1}{\abs{y''}}$ 在 $y' = 0$ 處；這裏 $y'' = 2k$）。所以 $R = \frac{1}{2 \times 0.50} = \SI{1.0}{m}$。
+豎直方向的牛頓第二定律：$N - mg = \frac{mv^2}{R}$，
+\[ N = mg + \frac{mv^2}{R} = 0.010 \times 9.8 + \frac{0.010 \times 2.0^2}{1.0} = 0.098 + 0.040 = \SI{0.138}{N}. \]
+\textbf{意義：}$N$ 比重量 \SI{0.098}{N} 大了約 40\%。如果珠子走得更快，$N$ 還會更大。同樣，法向力不是「給定」的，它取決於運動本身。
+\end{solution}
+\end{example}
+
+\begin{symlist}
+  R & 鐵線在最低點的曲率半徑（\si{m}），即在該點與鐵線最貼合的圓的半徑 \\
+  y'' & $y$ 對 $x$ 的二階導數 $\frac{\dd^2 y}{\dd x^2}$（\si{\per\metre}） \\
+  \frac{mv^2}{R} & 質量乘向心加速度（\si{N}）
+\end{symlist}
+
+\subsection{例三：會滑動的斜面}
+
+冊B 第 4 章的斜面是固定的。現在把斜面（一塊三角形木塊，質量 $M$，傾角 $\alpha$）放在光滑的水平地面上，再在斜面上放一塊質量 $m$ 的小木塊，
+所有接觸面都光滑（圖~\ref{fig:f1-wedge}）。放手後，小木塊沿斜面滑下，斜面則被推向相反方向。問：斜面的加速度是多少？
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 整體圖
+  \begin{scope}
+    \fill[qmgray!25] (-0.5,-0.25) rectangle (5.0,0); \draw[thick] (-0.5,0) -- (5.0,0);
+    \fill[qmteal!20, draw=qmteal, thick] (0.5,0) -- (4.5,0) -- (4.5,2.6) -- cycle;
+    \node[qmteal!70!black] at (3.6,0.5) {$M$};
+    \draw (1.4,0) arc[start angle=0, end angle=33, radius=0.9]; \node at (1.65,0.27) {$\alpha$};
+    % 小木塊在斜面上
+    \begin{scope}[shift={(2.9,1.56)}, rotate=33]
+      \fill[qmorange!40, draw=qmorange, thick] (-0.4,0) rectangle (0.4,0.55);
+      \node at (0,0.27) {$m$};
+    \end{scope}
+    \draw[->, very thick, qmblue] (4.7,1.3) -- (5.6,1.3) node[right] {$A$\,?};
+    \draw[->, very thick, qmorange] (2.3,2.15) -- ++(-0.85,-0.55) node[left] {沿斜面滑下};
+    \node[font=\small\bfseries] at (2.3,-0.8) {(a) 整個系統};
+  \end{scope}
+  % 力圖：小木塊
+  \begin{scope}[xshift=7.6cm, yshift=1.3cm]
+    \begin{scope}[rotate=33]
+      \fill[qmorange!40, draw=qmorange, thick] (-0.5,0) rectangle (0.5,0.7);
+    \end{scope}
+    \coordinate (C) at ({-0.35*sin(33)},{0.35*cos(33)});
+    \draw[->, very thick, qmred] (C) -- ++(0,-1.4) node[below] {$mg$};
+    \draw[->, very thick, qmpurple] (C) -- ++({-1.4*sin(33)},{1.4*cos(33)}) node[above] {$N$\,?};
+    \node[font=\small\bfseries] at (0,-2.0) {(b) 小木塊};
+  \end{scope}
+  \begin{scope}[xshift=11.3cm, yshift=0.4cm]
+    \fill[qmteal!20, draw=qmteal, thick] (-1.2,0) -- (1.2,0) -- (1.2,1.6) -- cycle;
+    \draw[->, very thick, qmpurple] (0.1,0.85) -- ++({0.9*sin(33)},{-0.9*cos(33)}) node[left=1pt] {$N$};
+    \draw[->, very thick, qmred] (1.0,0.3) -- ++(0,-1.0) node[below right=-2pt] {$Mg$};
+    \draw[->, very thick, qmgray] (-0.5,0) -- ++(0,1.5) node[above] {$N'$\,?};
+    \node[font=\small\bfseries] at (0,-1.1) {(c) 斜面};
+  \end{scope}
+\end{tikzpicture}
+\caption{放在光滑地面上、可以滑動的斜面。(a) 小木塊沿斜面滑下，斜面被推向右。(b) 小木塊的力圖：重力和斜面的支持力 $N$。
+(c) 斜面的力圖：重力、小木塊的反作用力 $N$（牛頓第三定律）和地面的支持力 $N'$。$N$ 和 $N'$ 都是未知的約束力。}
+\label{fig:f1-wedge}
+\end{figure}
+
+\paragraph{牛頓方法要處理的東西。}
+\begin{itemize}
+  \item 未知的運動量：斜面的水平位置 $X$；小木塊的位置 $(x, y)$。
+  \item 未知的約束力：斜面對小木塊的支持力 $N$；地面對斜面的支持力 $N'$。
+  \item 方程：小木塊 $x$、$y$ 方向各一條；斜面 $x$、$y$ 方向各一條（斜面豎直方向不動）；
+        再加上「小木塊留在斜面上」的約束：$y = (X + b - x)\tan\alpha$ 之類的式子（$b$ 是某個常數）。
+\end{itemize}
+最大的陷阱是：\textbf{$N$ 不等於 $mg\cos\alpha$！}因為斜面本身在加速，冊B 那種「垂直斜面方向的力抵消」的推理不再成立。
+小心解出來的結果是
+\begin{equation}
+  A = \frac{mg\sin\alpha\cos\alpha}{M + m\sin^2\alpha}, \qquad N = \frac{Mmg\cos\alpha}{M + m\sin^2\alpha} .
+  \label{eq:f1-wedge-result}
+\end{equation}
+\begin{symlist}
+  A & 斜面向右的加速度的大小（\si{\metre\per\second\squared}） \\
+  N & 斜面對小木塊的支持力（\si{N}） \\
+  M,\ m & 斜面和小木塊的質量（\si{kg}） \\
+  \alpha & 斜面的傾角 \\
+  M + m\sin^2\alpha & 「有效」的分母：斜面越重，$A$ 越小；當 $M \to \infty$ 時 $A \to 0$、$N \to mg\cos\alpha$，回到固定斜面
+\end{symlist}
+這個結果要花一頁紙、而且很容易在正負號上出錯。\S\ref{sec:f1-lagrange} 的例題會用拉格朗日方法，在不提及 $N$ 和 $N'$ 的情況下得到同一個 $A$。
+
+\begin{think}[常見誤解：「斜面的支持力總是 $mg\cos\alpha$」]
+$N = mg\cos\alpha$ 只在斜面\textbf{固定不動}（或勻速運動）時成立。它的推導用了「小木塊在垂直斜面的方向上沒有加速度」——
+斜面加速時，小木塊跟着斜面在這個方向也有加速度，所以 $N - mg\cos\alpha \neq 0$。
+由式~\eqref{eq:f1-wedge-result}，取 $M = m$、$\alpha = \ang{45}$：$N = \frac{mg \times 0.707}{1 + 0.5} \approx 0.47mg$，比 $mg\cos\ang{45} \approx 0.71mg$ 小了三分之一。
+斜面「讓開」了，小木塊壓得沒那麼用力。
+\end{think}
+
+\subsection{例四：雙擺}
+
+把第二個單擺掛在第一個單擺的擺錘下面，就得到\kw{雙擺}{double pendulum}（圖~\ref{fig:f1-double-newton}）。它看起來只比單擺多一點點，
+但運動可以非常複雜（第 13 章會看到它是混沌的典型例子）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}
+    \fill[qmgray!30] (-1.4,0) rectangle (1.4,0.2); \draw[thick] (-1.4,0) -- (1.4,0);
+    \coordinate (O) at (0,0);
+    \coordinate (A) at ({2.2*sin(30)},{-2.2*cos(30)});
+    \coordinate (B) at ($(A)+({2.0*sin(-25)},{-2.0*cos(-25)})$);
+    \draw[dashed, qmgray] (O) -- (0,-2.5);
+    \draw[dashed, qmgray] (A) -- ($(A)+(0,-2.2)$);
+    \draw[thick] (O) -- (A) -- (B);
+    \fill[qmblue] (A) circle (0.14); \fill[qmorange] (B) circle (0.14);
+    \draw[->, qmteal] (0,-0.9) arc[start angle=-90, end angle=-60, radius=0.9]; \node[qmteal] at (0.3,-1.15) {$\theta_1$};
+    \draw[->, qmteal] ($(A)+(0,-0.9)$) arc[start angle=-90, end angle=-115, radius=0.9]; \node[qmteal] at ($(A)+(-0.3,-1.15)$) {$\theta_2$};
+    \node at (0.85,-0.75) {$l_1$}; \node at ($(A)+(-0.15,-0.6)$) [left] {$l_2$};
+    \node[right] at (A) {\ $m_1$}; \node[right] at (B) {\ $m_2$};
+    \node[font=\small\bfseries] at (0,-4.6) {(a) 雙擺};
+  \end{scope}
+  \begin{scope}[xshift=5.2cm]
+    \coordinate (A) at (0,-1.6);
+    \fill[qmblue] (A) circle (0.14);
+    \draw[->, very thick, qmorange] (A) -- ++({-1.2*sin(30)},{1.2*cos(30)}) node[above] {$T_1$\,?};
+    \draw[->, very thick, qmorange!60!black] (A) -- ++({-1.1*sin(-25)},{-1.1*cos(-25)}) node[below right=-2pt] {$T_2$\,?};
+    \draw[->, very thick, qmred] (A) -- ++(0,-1.3) node[below] {$m_1 g$};
+    \node[font=\small\bfseries] at (0,-4.6) {(b) 上擺錘 $m_1$};
+  \end{scope}
+  \begin{scope}[xshift=9.6cm]
+    \coordinate (B) at (0,-1.6);
+    \fill[qmorange] (B) circle (0.14);
+    \draw[->, very thick, qmorange!60!black] (B) -- ++({1.1*sin(-25)},{1.1*cos(-25)}) node[above] {$T_2$\,?};
+    \draw[->, very thick, qmred] (B) -- ++(0,-1.3) node[below] {$m_2 g$};
+    \node[font=\small\bfseries] at (0,-4.6) {(c) 下擺錘 $m_2$};
+  \end{scope}
+\end{tikzpicture}
+\caption{雙擺與兩個擺錘的力圖。上擺錘受三個力：重力、上繩張力 $T_1$（向懸點）、下繩張力 $T_2$（向下擺錘）；下擺錘受重力和 $T_2$（向上擺錘）。
+兩個張力都是未知的，而且 $T_2$ 同時出現在兩個力圖中。}
+\label{fig:f1-double-newton}
+\end{figure}
+
+用牛頓方法：兩個擺錘、每個兩個方向，共 \textbf{4} 條方程；未知數是兩個擺錘的座標 $(x_1, y_1, x_2, y_2)$ 加上兩個張力 $(T_1, T_2)$，共 \textbf{6} 個；
+另外有兩條約束 $x_1^2 + y_1^2 = l_1^2$、$(x_2 - x_1)^2 + (y_2 - y_1)^2 = l_2^2$。總共 6 條方程、6 個未知數。
+這一次已經沒有「聰明的方向」可以讓兩個張力同時消失：沿上繩切線寫方程，$T_2$ 仍然有分量；沿下繩切線寫，下擺錘的加速度又包含上擺錘的加速度。
+最後要經過冗長的代數消去 $T_1$、$T_2$，才得到兩條只含 $\theta_1, \theta_2$ 的運動方程。
+第 3 章會看到，用拉格朗日方法，同樣的兩條方程大約五行就寫出來。
+
+\begin{example}[數一數牛頓方法的未知數]
+對下列系統，數出用直角座標寫牛頓方法時的 (i) 位置座標數目、(ii) 未知約束力的數目、(iii) 約束方程的數目：
+(a) 單擺；(b) 拋物線鐵線上的珠子；(c) 會滑動的斜面（小木塊 + 斜面，平面運動）；(d) 雙擺。
+\begin{solution}
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{lcccc}
+\toprule
+系統 & (i) 座標 & (ii) 約束力 & (iii) 約束 & (i) $-$ (iii) \\
+\midrule
+(a) 單擺 & 2（$x, y$） & 1（$T$） & 1 & 1 \\
+(b) 鐵線上的珠子 & 2（$x, y$） & 1（$N$） & 1 & 1 \\
+(c) 會滑動的斜面 & 4（$x, y, X, Y$） & 2（$N, N'$） & 2 & 2 \\
+(d) 雙擺 & 4（$x_1, y_1, x_2, y_2$） & 2（$T_1, T_2$） & 2 & 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+(c) 中斜面的豎直位置 $Y$ 固定（「斜面貼着地面」是一條約束），小木塊必須在斜面上是另一條。
+
+\textbf{規律：}每一條約束都帶來一個未知的約束力；而最後一欄「座標數減約束數」正是真正需要解的方程數目。
+單擺、珠子只需要 1 條方程，斜面和雙擺需要 2 條。這個數字就是 \S\ref{sec:f1-dof} 的\textbf{自由度}。
+\end{solution}
+\end{example}
+
+\subsection{約束與約束力}
+
+上面四個例子的共通點，可以用兩個詞概括。
+
+\begin{definition}[約束與約束力]
+\textbf{約束}（\textit{constraint}）是系統的位置（有時也包括速度）必須滿足的條件，例如「小球到懸點的距離是 $l$」「珠子在曲線 $y = kx^2$ 上」。
+實現約束的那些力，例如繩的張力、鐵線或斜面的法向力、剛體內部的分子力，稱為\kw{約束力}{constraint force}。
+其餘的力——重力、彈簧力、電力等，可以\textbf{事先}由位置和速度寫出公式的力——稱為\kw{主動力}{applied force}。
+\end{definition}
+
+\conceptcard{約束力}{constraint force}
+{令物體遵守某個幾何條件所需要的力。它沒有自己的「公式」：大小和方向由「物體必須留在約束上」這個要求決定，
+所以通常要和運動一起解出來。}
+{單擺的張力在 $\ang{60}$ 振幅下由 $0.5mg$ 變到 $2mg$；過山車在半徑 \SI{10}{m} 的環形軌道底部以 \SI{20}{\metre\per\second} 經過時，
+軌道對乘客的支持力是 $mg + \frac{mv^2}{R} = mg + 40m \approx 5mg$。}
+{工程設計必須知道約束力：吊橋鋼纜的張力、過山車路軌和車輪承受的力、機械人關節的負荷、人造衛星展開太陽能板時鉸鏈的受力。
+本章先學怎樣\textbf{不理會}約束力求出運動；第 4 章再學怎樣在需要時把它們求出來。}
+{\textbf{保齡球場的球道邊溝。}球在邊溝裏滾，邊溝的牆只在球「想離開」時才推它一下，推多大力剛好由「球不能離開」決定。
+你不必知道牆推了多大力，也能說出球會沿着邊溝走到底。}
+
+\begin{think}[常見誤解：「約束力是一種新的基本力」]
+\textbf{不是。}張力、支持力歸根究柢都是電磁力（原子之間的推拉，冊D）。它們之所以「特別」，是因為在力學問題中我們\textbf{不去追究}原子層面的細節，
+只知道結果：繩子不會伸長，鐵線不會讓珠子穿過。這是一種很好的\textbf{理想化}：真實的繩子會伸長一點點，但伸長量太小，
+不值得把繩子當作一條彈簧來處理。約束力就是這種理想化的「代價」——它的大小只能由運動反推出來。
+\end{think}
+
+\begin{think}[常見誤解：「約束力不重要，所以可以忽略」]
+本章的目標是令約束力從\textbf{運動方程}中消失，但這不等於它們在物理上不重要。
+它們決定繩子會不會斷、過山車的乘客會不會「離座」、珠子會不會壓壞鐵線。
+拉格朗日方法的好處是：先不理約束力，求出運動；有了運動，再用牛頓第二定律（或第 4 章的拉格朗日乘數）\textbf{事後}算出約束力。
+兩件事分開處理，比混在一起容易得多。
+\end{think}
+
+\begin{physmeaning}[物理意義：約束力是「被動」的力]
+\textbf{1. 為什麼重要。}力學中的力分兩種：主動力（重力、彈力……）有自己的公式；約束力只是「回應」，大小剛好令約束得到遵守。
+這個分別是整個分析力學的出發點：如果能找到一種寫法令被動的力自動消失，就只需處理主動力。
+\S\ref{sec:f1-virtual} 會看到，消失的關鍵是約束力（在理想情況下）\textbf{垂直於}系統被允許的運動方向，因此不做功。
+
+\textbf{2. 接近它的例子：}光滑鐵線的法向力、不會伸長的繩的張力、純滾動時地面的靜摩擦力——都只「擋住」不容許的運動。
+\textbf{違反它的例子：}粗糙平面上的滑動摩擦力。它既是「接觸面給的力」，又\textbf{沿着}運動方向，會做功、會把動能變成熱，
+所以不能像理想約束力那樣消失；第 4 章會把它當作一種非保守的主動力另外處理。
+
+\textbf{3. 科技應用：}機械人學中，機械臂的每一個關節都是一個約束；控制軟件用拉格朗日方程（而不是逐個連桿畫力圖）計算每個馬達要出多大力，
+正是因為關節的約束力可以自動消失。
+\end{physmeaning}
+
+\begin{simplebox}
+牛頓方法要你把\textbf{所有}力都列出來。但繩子、鐵線、斜面給的力事先不知道有多大——它們會「看情況」出力，剛好令物體不離開約束。
+於是每多一個約束，就多一個未知數，方程互相糾纏。本章的目標是找一種寫法，令這些「看情況出力」的力根本不出現。
+單擺的切線方程已經示範了這一點：沿着「容許的方向」寫方程，張力就不見了。
+\end{simplebox}
+
+\begin{history}[歷史小故事：一本沒有圖的力學書]
+牛頓的《自然哲學的數學原理》（1687）用幾何圖形證明了行星的運動；書中充滿了圖。
+一百年後，拉格朗日（1736--1813）出版《分析力學》（\textit{Mécanique analytique}，1788），在序言中驕傲地寫道：
+「本書中沒有任何圖。我所介紹的方法既不需要作圖，也不需要幾何或力學的推理，只需要依照統一而規則的步驟進行代數運算。」
+拉格朗日的意思是：不必再為每個問題「看圖找方向」，只要寫出動能和位能，然後機械地套用一條公式。
+他的出發點正是本章 \S\ref{sec:f1-virtual} 的虛功原理和達朗貝爾原理。
+（本講義當然仍然畫了大量的圖——拉格朗日方法省掉的是\textbf{力圖}，不是幫助理解的圖。）
+\end{history}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 牛頓方法對「自由」的物體很好用；但遇到約束時，每條約束都帶來一個\textbf{未知的約束力}，方程互相糾纏。
+  \item 單擺若用 $\theta$ 而不用 $x, y$，沿切線寫方程，張力自動消失——因為 $\theta$ 本身已經遵守約束。
+  \item 約束力（張力、法向力）與主動力（重力、彈力）不同：約束力沒有自己的公式，只能由運動反推。
+  \item 會滑動的斜面中 $N \neq mg\cos\alpha$；雙擺有兩個互相影響的張力——系統一複雜，就找不到令約束力全部消失的「聰明方向」。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{座標的選擇：直角、極、柱、球座標}
+\label{sec:f1-coords}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節的單擺告訴我們：用角度 $\theta$ 代替 $x, y$，張力就從切線方程中消失，因為 $\theta$ 本身已經遵守「繩長不變」的約束。
+要把這個技巧推廣，第一步是熟悉手上有哪些座標可以選。本節複習冊A 第 3、10 章介紹過的四套座標——直角、極、柱、球座標，
+並一步一步推導每一套座標中\textbf{速度的平方} $v^2$。原因是：拉格朗日方法的第一步永遠是「寫出動能 $T = \frac{1}{2}mv^2$」，
+而 $v^2$ 在不同座標中的樣子很不一樣。
+\end{bridge}
+
+\subsection{座標是什麼：給每個位置一個「地址」}
+
+\conceptcard{座標系}{coordinate system}
+{一套規則：用幾個數字指定空間中的一個點，而且每個點都有地址、不同的點（大致上）有不同的地址。
+平面上需要兩個數字，空間中需要三個。用哪幾個數字，是我們的\textbf{選擇}；物理不會因為選擇不同而改變。}
+{同一個點可以寫成直角座標 $(x, y) = (3, 4)$ \si{m}，也可以寫成極座標 $(r, \theta) = (\SI{5}{m}, \ang{53.13})$。
+香港天文台總部位於約北緯 $\ang{22.30}$、東經 $\ang{114.17}$——這是地球表面的一種「球座標」。}
+{GPS 給出經緯度和高度（球座標的變體）；雷達給出距離和方位角（極座標）；電腦屏幕的像素用直角座標；
+CT 掃描和 MRI 常用柱座標重建影像；天文學用赤經、赤緯（天球上的球座標）。}
+{\textbf{同一個地方的不同講法。}「彌敦道 100 號」和「由尖沙咀碼頭向北走 \SI{800}{m}」說的可以是同一個地點。
+問路的人走路時，後一種講法也許更方便；寄信時，前一種更方便。座標的選擇也一樣：選最方便手頭問題的那一套。}
+
+\subsection{直角座標}
+
+直角座標用三條互相垂直的軸 $x, y, z$。位置向量是
+\begin{equation}
+  \vec r = x\,\uv{x} + y\,\uv{y} + z\,\uv{z},
+  \label{eq:f1-cart-r}
+\end{equation}
+\begin{symlist}
+  \vec r & 由原點指向質點的位置向量（\si{m}） \\
+  x,\ y,\ z & 質點的三個直角座標（\si{m}） \\
+  \uv{x},\ \uv{y},\ \uv{z} & 三條軸方向的單位向量（長度 1，無單位）；它們\textbf{不隨時間改變方向}
+\end{symlist}
+因為 $\uv{x}, \uv{y}, \uv{z}$ 固定不動，對時間微分時只需微分係數：$\vec v = \dot x\,\uv{x} + \dot y\,\uv{y} + \dot z\,\uv{z}$。
+三個分量互相垂直，所以由畢氏定理
+\begin{equation}
+  v^2 = \dot x^2 + \dot y^2 + \dot z^2, \qquad T = \frac{1}{2}m\left(\dot x^2 + \dot y^2 + \dot z^2\right).
+  \label{eq:f1-cart-T}
+\end{equation}
+\begin{symlist}
+  \dot x,\ \dot y,\ \dot z & 速度的三個分量（\si{\metre\per\second}）；點表示對時間求導 \\
+  v^2 & 速率的平方（\si{\square\metre\per\second\squared}） \\
+  T & 動能（\si{J}）；本冊用 $T$ 表示動能（冊B 用 $E_k$） \\
+  m & 質點的質量（\si{kg}）
+\end{symlist}
+直角座標的最大優點是\textbf{簡單}：$v^2$ 裏沒有交叉項，也沒有座標本身出現。缺點是：大部分約束在直角座標中都不是「某座標 $=$ 常數」，
+例如單擺的約束是 $x^2 + y^2 = l^2$。
+
+\subsection{平面極座標}
+
+\begin{definition}[平面極座標]
+平面上一點的\kw{極座標}{polar coordinates} $(r, \theta)$ 是：$r$ 為該點到原點的距離（$r \ge 0$），$\theta$ 為由正 $x$ 軸逆時針量到該點的角度。
+與直角座標的關係是
+\begin{equation}
+  x = r\cos\theta, \qquad y = r\sin\theta; \qquad\qquad r = \sqrt{x^2 + y^2}, \qquad \tan\theta = \frac{y}{x}.
+  \label{eq:f1-polar}
+\end{equation}
+\end{definition}
+\begin{symlist}
+  r & 到原點的距離（\si{m}），也叫\textbf{徑向座標} \\
+  \theta & 由正 $x$ 軸逆時針量起的角度（\si{rad}），也叫\textbf{方位角} \\
+  x,\ y & 同一點的直角座標（\si{m}） \\
+  \tan\theta = \frac{y}{x} & 只決定 $\theta$ 到相差 $\pi$ 為止；要看 $x$、$y$ 的正負判斷象限
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 左：直角格
+  \begin{scope}
+    \foreach \i in {-2,-1,...,2} { \draw[qmgray!40] (\i,-2.3) -- (\i,2.3); \draw[qmgray!40] (-2.3,\i) -- (2.3,\i); }
+    \draw[->] (-2.5,0) -- (2.6,0) node[right] {$x$};
+    \draw[->] (0,-2.5) -- (0,2.6) node[above] {$y$};
+    \coordinate (P) at (1.5,1.2);
+    \draw[dashed, qmblue] (P) -- (1.5,0) node[below] {$x$};
+    \draw[dashed, qmblue] (P) -- (0,1.2) node[left] {$y$};
+    \fill[qmred] (P) circle (0.07) node[above right] {$P$};
+    \node[font=\small\bfseries] at (0,-3.1) {(a) 直角座標：兩組直線};
+  \end{scope}
+  % 右：極座標格
+  \begin{scope}[xshift=7.2cm]
+    \foreach \rr in {0.6,1.2,1.8} { \draw[qmgray!40] (0,0) circle (\rr); }
+    \foreach \a in {0,30,...,330} { \draw[qmgray!40] (0,0) -- (\a:2.25); }
+    \draw[->] (-2.5,0) -- (2.6,0) node[right] {$x$};
+    \draw[->] (0,-2.5) -- (0,2.6) node[above] {$y$};
+    \coordinate (P) at ({1.92*cos(38.66)},{1.92*sin(38.66)});
+    \draw[thick, qmblue] (0,0) -- (P) node[midway, above left=-1pt] {$r$};
+    \draw[->, qmteal] (0.7,0) arc[start angle=0, end angle=38.66, radius=0.7];
+    \node[qmteal] at (0.95,0.32) {$\theta$};
+    \fill[qmred] (P) circle (0.07) node[above right] {$P$};
+    % 單位向量
+    \draw[->, very thick, qmorange] (P) -- ++(38.66:0.8) node[right] {$\uv{r}$};
+    \draw[->, very thick, qmpurple] (P) -- ++(128.66:0.8) node[above] {$\uv{\theta}$};
+    \node[font=\small\bfseries] at (0,-3.1) {(b) 極座標：圓與射線};
+  \end{scope}
+\end{tikzpicture}
+\caption{同一點 $P$ 的兩種地址。(a) 直角座標的格線是兩組互相垂直的直線。(b) 極座標的格線是同心圓（$r$ 固定）和射線（$\theta$ 固定）。
+在 $P$ 點畫出極座標的兩個單位向量：$\uv{r}$ 沿射線向外，$\uv{\theta}$ 沿圓周、指向 $\theta$ 增大的方向。注意：$\uv{r}$ 和 $\uv{\theta}$ 的方向\textbf{隨 $P$ 的位置改變}。}
+\label{fig:f1-polar-grid}
+\end{figure}
+
+\begin{example}[直角座標與極座標互換]
+(a) 點 $(x, y) = (-3, 4)$ \si{m} 的極座標是什麼？(b) 點 $(r, \theta) = (\SI{2.0}{m}, \ang{150})$ 的直角座標是什麼？
+\begin{solution}
+(a) $r = \sqrt{(-3)^2 + 4^2} = \sqrt{25} = \SI{5}{m}$。$\tan\theta = \frac{4}{-3} = -1.333$。計算機給出 $\arctan(-1.333) = \ang{-53.13}$，
+但這是第四象限的角；我們的點 $x < 0$、$y > 0$，在\textbf{第二}象限，所以要加 $\ang{180}$：$\theta = \ang{126.87}$。
+
+(b) $x = 2.0\cos\ang{150} = 2.0 \times (-0.866) = \SI{-1.73}{m}$；$y = 2.0\sin\ang{150} = 2.0 \times 0.5 = \SI{1.00}{m}$。
+
+\textbf{重點：}由 $\tan\theta$ 求角度時，一定要檢查象限——這是極座標最常見的錯誤。
+\end{solution}
+\end{example}
+
+\paragraph{極座標中的速度。}現在讓質點運動：$r$ 和 $\theta$ 都是時間的函數 $r(t)$、$\theta(t)$。要求 $v^2$，最穩妥的方法是先求 $\dot x$、$\dot y$，再代入 $v^2 = \dot x^2 + \dot y^2$。
+這要用到鏈式法則和乘法法則。
+
+\begin{mathnote}[數學小提醒：乘法法則與鏈式法則（冊A 第 5 章）]
+\textbf{乘法法則：}兩個隨時間變化的量相乘，$\td{}{t}\left[f(t)g(t)\right] = \dot f\,g + f\,\dot g$。
+例：$\td{}{t}\left[t^2\cdot t^3\right] = 2t\cdot t^3 + t^2\cdot 3t^2 = 5t^4$，與直接微分 $t^5$ 的結果一致。
+
+\textbf{鏈式法則：}若 $\theta$ 隨時間改變，$\cos\theta$ 也隨時間改變，而且
+\[ \td{}{t}\cos\theta(t) = \td{\cos\theta}{\theta}\cdot\td{\theta}{t} = -\sin\theta\,\dot\theta, \qquad
+   \td{}{t}\sin\theta(t) = \cos\theta\,\dot\theta . \]
+直覺：「$\cos\theta$ 對時間的變化率」$=$「$\cos\theta$ 對 $\theta$ 的變化率」$\times$「$\theta$ 對時間的變化率」。
+數值例子：$\theta = \ang{30}$、$\dot\theta = \SI{2}{\radian\per\second}$，則 $\cos\theta$ 每秒減少約 $\sin\ang{30} \times 2 = 1$（瞬時變化率）。
+\end{mathnote}
+
+\textbf{第一步：}對 $x = r\cos\theta$ 用乘法法則（$r$ 和 $\cos\theta$ 都隨時間變），再對 $\cos\theta$ 用鏈式法則：
+\[ \dot x = \dot r\cos\theta + r\,\td{}{t}(\cos\theta) = \dot r\cos\theta - r\sin\theta\,\dot\theta . \]
+\textbf{第二步：}同樣，對 $y = r\sin\theta$：
+\[ \dot y = \dot r\sin\theta + r\cos\theta\,\dot\theta . \]
+\textbf{第三步：}平方。用 $(a - b)^2 = a^2 - 2ab + b^2$：
+\[ \dot x^2 = \dot r^2\cos^2\theta - 2r\dot r\dot\theta\sin\theta\cos\theta + r^2\dot\theta^2\sin^2\theta, \]
+\[ \dot y^2 = \dot r^2\sin^2\theta + 2r\dot r\dot\theta\sin\theta\cos\theta + r^2\dot\theta^2\cos^2\theta . \]
+\textbf{第四步：}相加。中間的交叉項一正一負，互相抵消；其餘的項用 $\sin^2\theta + \cos^2\theta = 1$ 合併：
+\begin{equation}
+  v^2 = \dot x^2 + \dot y^2 = \dot r^2 + r^2\dot\theta^2, \qquad T = \frac{1}{2}m\left(\dot r^2 + r^2\dot\theta^2\right).
+  \label{eq:f1-polar-v2}
+\end{equation}
+\begin{symlist}
+  \dot r & $r$ 的變化率（\si{\metre\per\second}）：質點離開原點有多快，稱為\textbf{徑向速度} \\
+  \dot\theta & $\theta$ 的變化率（\si{\radian\per\second}）：繞原點轉得有多快，稱為\textbf{角速度} \\
+  r\dot\theta & 沿圓周方向的速度（\si{\metre\per\second}），稱為\textbf{橫向速度}；注意要乘 $r$ 才有速度的單位 \\
+  T & 平面上一個質點的動能（\si{J}）
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[->] (-0.3,0) -- (6.2,0) node[right] {$x$};
+  \draw[->] (0,-0.3) -- (0,4.6) node[above] {$y$};
+  \draw[qmgray, dashed] (0,0) circle (3.6);
+  \coordinate (P) at ({3.6*cos(35)},{3.6*sin(35)});
+  \draw[thick, qmblue] (0,0) -- (P) node[midway, above left=-1pt] {$r$};
+  \draw[->, qmteal] (1.0,0) arc[start angle=0, end angle=35, radius=1.0]; \node[qmteal] at (1.3,0.4) {$\theta$};
+  \fill[qmred] (P) circle (0.08);
+  % 位移分量
+  \coordinate (A) at ($(P)+(35:1.4)$);
+  \coordinate (B) at ($(A)+(125:1.6)$);
+  \draw[->, very thick, qmorange] (P) -- (A) node[midway, below right=-1pt] {$\dd r$};
+  \draw[->, very thick, qmpurple] (A) -- (B) node[midway, above right=-1pt] {$r\,\dd\theta$};
+  \draw[->, very thick, qmred] (P) -- (B) node[midway, left=2pt] {$\dd s$};
+  \draw ($(A)+(125:0.25)$) -- ++(215:0.25) -- ++(305:0.25);
+  \node[align=left, anchor=west, font=\small] at (5.0,3.6) {$\dd s^2 = \dd r^2 + (r\,\dd\theta)^2$\\[2pt]除以 $\dd t^2$：\\[2pt]$v^2 = \dot r^2 + r^2\dot\theta^2$};
+\end{tikzpicture}
+\caption{極座標速度公式的幾何意義。在一段很短的時間 $\dd t$ 內，質點沿徑向走了 $\dd r$，沿圓周走了弧長 $r\,\dd\theta$（角度要乘半徑才是長度）。
+這兩段位移互相垂直，所以總位移 $\dd s$ 的平方是兩者的平方和（畢氏定理）。除以 $\dd t^2$ 就得到式~\eqref{eq:f1-polar-v2}，不必做任何三角恆等式的運算。}
+\label{fig:f1-polar-ds}
+\end{figure}
+
+圖~\ref{fig:f1-polar-ds} 給了一個更快的記憶方法：\textbf{把每個座標各自改變一點點時質點走過的距離找出來；如果這些小位移互相垂直，就用畢氏定理加起來}。
+這個「小位移法」會在柱座標、球座標中再用。
+
+\begin{think}[常見誤解：「極座標的速度就是 $\dot r$ 和 $\dot\theta$」]
+$\dot\theta$ 的單位是 \si{\radian\per\second}，\textbf{不是}速度。在離原點 \SI{1}{m} 處以 \SI{1}{\radian\per\second} 轉動，速率是 \SI{1}{\metre\per\second}；
+在離原點 \SI{100}{m} 處以同樣的角速度轉動，速率是 \SI{100}{\metre\per\second}。所以橫向速度是 $r\dot\theta$，動能中出現的是 $r^2\dot\theta^2$ 而不是 $\dot\theta^2$。
+檢查單位就不會錯：$\dot r^2$ 和 $r^2\dot\theta^2$ 的單位都是 \si{\square\metre\per\second\squared}。
+\end{think}
+
+\begin{example}[跑道上的單車]
+一架單車（連人共 \SI{80}{kg}）在半徑 \SI{40}{m} 的圓形跑道上以每圈 \SI{25}{s} 勻速行駛。(a) 用極座標寫出 $r$、$\dot r$、$\dot\theta$，並求動能；
+(b) 如果單車同時以 \SI{0.5}{\metre\per\second} 的速度慢慢向跑道外側移動（$\dot r = \SI{0.5}{\metre\per\second}$），動能增加多少？
+\begin{solution}
+(a) 圓形跑道：$r = \SI{40}{m}$ 固定，所以 $\dot r = 0$。一圈 $2\pi$ 弧度用 \SI{25}{s}：$\dot\theta = \frac{2\pi}{25} = \SI{0.2513}{\radian\per\second}$。
+\[ T = \frac{1}{2}m\left(\dot r^2 + r^2\dot\theta^2\right) = \frac{1}{2} \times 80 \times (0 + 40^2 \times 0.2513^2) = 40 \times 101.1 \approx \SI{4040}{J}. \]
+（驗算：速率 $v = r\dot\theta = 10.05$ \si{\metre\per\second}，$\frac{1}{2} \times 80 \times 10.05^2 \approx \SI{4040}{J}$ $\checkmark$。）
+
+(b) 現在 $\dot r = 0.5$：額外的動能是 $\frac{1}{2} \times 80 \times 0.5^2 = \SI{10}{J}$。因為徑向和橫向速度垂直，兩部分動能直接相加，沒有交叉項。
+\end{solution}
+\end{example}
+
+\paragraph{單位向量會轉動（選讀：極座標中的加速度）。}
+為了之後比較牛頓方法和拉格朗日方法，我們也需要極座標中的\textbf{加速度}。這裏的困難是：$\uv{r}$ 和 $\uv{\theta}$ 會隨 $\theta$ 轉動（圖~\ref{fig:f1-polar-grid}(b)）。
+用直角單位向量寫出來：
+\begin{equation}
+  \uv{r} = \cos\theta\,\uv{x} + \sin\theta\,\uv{y}, \qquad \uv{\theta} = -\sin\theta\,\uv{x} + \cos\theta\,\uv{y}.
+  \label{eq:f1-polar-unit}
+\end{equation}
+\begin{symlist}
+  \uv{r} & 徑向單位向量：沿由原點到質點的方向 \\
+  \uv{\theta} & 橫向單位向量：垂直於 $\uv{r}$，指向 $\theta$ 增大的方向（$\uv{r}$ 逆時針轉 $\ang{90}$）
+\end{symlist}
+對時間微分（$\uv{x}, \uv{y}$ 固定，只有係數隨 $\theta$ 變；用鏈式法則）：
+\[ \td{\uv{r}}{t} = (-\sin\theta\,\uv{x} + \cos\theta\,\uv{y})\dot\theta = \dot\theta\,\uv{\theta}, \qquad
+   \td{\uv{\theta}}{t} = (-\cos\theta\,\uv{x} - \sin\theta\,\uv{y})\dot\theta = -\dot\theta\,\uv{r}. \]
+位置是 $\vec r = r\,\uv{r}$。用乘法法則微分一次：$\vec v = \dot r\,\uv{r} + r\dot\theta\,\uv{\theta}$（與圖~\ref{fig:f1-polar-ds} 一致）。再微分一次，每一項都用乘法法則：
+\[ \vec a = \ddot r\,\uv{r} + \dot r\,(\dot\theta\,\uv{\theta}) + (\dot r\dot\theta + r\ddot\theta)\,\uv{\theta} + r\dot\theta\,(-\dot\theta\,\uv{r}). \]
+把 $\uv{r}$ 和 $\uv{\theta}$ 的項分別合併：
+\begin{equation}
+  \vec a = \left(\ddot r - r\dot\theta^2\right)\uv{r} + \left(r\ddot\theta + 2\dot r\dot\theta\right)\uv{\theta}.
+  \label{eq:f1-polar-acc}
+\end{equation}
+\begin{symlist}
+  \ddot r & $r$ 的二階導數（\si{\metre\per\second\squared}） \\
+  -r\dot\theta^2 & \textbf{向心加速度}：即使 $r$ 不變，轉動也需要指向原點的加速度 $\frac{v^2}{r}$（冊B 第 3 章） \\
+  r\ddot\theta & 角速度改變帶來的切向加速度 \\
+  2\dot r\dot\theta & 一邊向外走、一邊轉動時出現的項（與冊B 第 12 章的科里奧利效應同源）
+\end{symlist}
+檢查：勻速圓周運動 $\dot r = \ddot r = \ddot\theta = 0$，得 $\vec a = -r\dot\theta^2\,\uv{r}$，大小 $r\omega^2$、指向圓心 $\checkmark$。
+
+式~\eqref{eq:f1-polar-acc} 的 $-r\dot\theta^2$ 和 $2\dot r\dot\theta$ 很容易漏掉，這正是牛頓方法在非直角座標中的麻煩：\textbf{你必須自己算出加速度}，
+而加速度的公式比速度的公式複雜得多。\S\ref{sec:f1-lagrange} 會看到，拉格朗日方法只需要 $v^2$（式~\eqref{eq:f1-polar-v2}），這些項會\textbf{自動}出現。
+
+\subsection{柱座標}
+
+\begin{definition}[柱座標]
+空間中一點的\kw{柱座標}{cylindrical coordinates} $(\rho, \phi, z)$ 是：先把該點投影到 $xy$ 平面，$(\rho, \phi)$ 是投影點的平面極座標；$z$ 是該點的高度。
+\begin{equation}
+  x = \rho\cos\phi, \qquad y = \rho\sin\phi, \qquad z = z .
+  \label{eq:f1-cyl}
+\end{equation}
+\end{definition}
+\begin{symlist}
+  \rho & 到 $z$ 軸的距離（\si{m}）；用 $\rho$ 而不用 $r$，以免與「到原點的距離」混淆 \\
+  \phi & 繞 $z$ 軸的方位角（\si{rad}） \\
+  z & 高度（\si{m}），與直角座標的 $z$ 相同
+\end{symlist}
+用小位移法：$\rho$ 改變 $\dd\rho$ 走了 $\dd\rho$（沿徑向）；$\phi$ 改變 $\dd\phi$ 走了 $\rho\,\dd\phi$（沿水平圓周）；$z$ 改變 $\dd z$ 走了 $\dd z$（豎直）。三者互相垂直，所以
+\begin{equation}
+  v^2 = \dot\rho^2 + \rho^2\dot\phi^2 + \dot z^2, \qquad T = \frac{1}{2}m\left(\dot\rho^2 + \rho^2\dot\phi^2 + \dot z^2\right).
+  \label{eq:f1-cyl-v2}
+\end{equation}
+\begin{symlist}
+  \dot\rho & 離開 $z$ 軸的速度（\si{\metre\per\second}） \\
+  \rho\dot\phi & 繞 $z$ 軸的橫向速度（\si{\metre\per\second}） \\
+  \dot z & 豎直速度（\si{\metre\per\second}）
+\end{symlist}
+柱座標適合有一條「對稱軸」的問題：沿螺旋線滑下的珠子、在圓錐面內滾動的小球、帶電粒子在均勻磁場中的螺旋運動（冊D 第 8 章）。
+
+\subsection{球座標}
+
+\begin{definition}[球座標]
+空間中一點的\kw{球座標}{spherical coordinates} $(r, \theta, \phi)$ 是：$r$ 為到原點的距離；$\theta$ 為位置向量與正 $z$ 軸的夾角（$0 \le \theta \le \pi$），稱為\textbf{極角}；
+$\phi$ 為位置向量在 $xy$ 平面上的投影與正 $x$ 軸的夾角，稱為\textbf{方位角}。
+\begin{equation}
+  x = r\sin\theta\cos\phi, \qquad y = r\sin\theta\sin\phi, \qquad z = r\cos\theta .
+  \label{eq:f1-sph}
+\end{equation}
+\end{definition}
+\begin{symlist}
+  r & 到原點的距離（\si{m}） \\
+  \theta & 極角：由北極（正 $z$ 軸）量下來的角度，$0$ 到 $\pi$ \\
+  \phi & 方位角：繞 $z$ 軸量的角度，$0$ 到 $2\pi$ \\
+  r\sin\theta & 該點到 $z$ 軸的距離，即柱座標的 $\rho$
+\end{symlist}
+這是物理學的習慣（冊A 第 10 章用球座標計算球體體積時也是這樣定義）。數學書有時把 $\theta$ 與 $\phi$ 對調，閱讀其他書時要留意。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=1.35, x={(-0.55cm,-0.42cm)}, y={(1cm,0cm)}, z={(0cm,1cm)}]
+  % 座標軸
+  \draw[->] (0,0,0) -- (3.4,0,0) node[below left] {$x$};
+  \draw[->] (0,0,0) -- (0,4.2,0) node[right] {$y$};
+  \draw[->] (0,0,0) -- (0,0,3.5) node[above] {$z$};
+  % 點 P：r=3.2, theta=55, phi=60
+  \coordinate (O) at (0,0,0);
+  \coordinate (P) at ({3.2*sin(55)*cos(60)},{3.2*sin(55)*sin(60)},{3.2*cos(55)});
+  \coordinate (Q) at ({3.2*sin(55)*cos(60)},{3.2*sin(55)*sin(60)},0);
+  \draw[very thick, qmblue] (O) -- (P) node[pos=0.55, above left=-1pt] {$r$};
+  \draw[dashed, qmgray] (P) -- (Q);
+  \draw[dashed, qmgray] (O) -- (Q) node[pos=0.42, below=2pt] {$r\sin\theta$};
+  \fill[qmred] (P) circle (0.05);
+  \node[qmred, left=2pt] at (P) {$P$};
+  % theta 弧
+  \draw[->, qmteal, thick] (0,0,0.9) to[bend left=15] ({0.9*sin(55)*cos(60)},{0.9*sin(55)*sin(60)},{0.9*cos(55)});
+  \node[qmteal] at (0,0.32,1.18) {$\theta$};
+  % phi 弧
+  \draw[->, qmorange, thick] (1.1,0,0) to[bend right=25] ({1.1*cos(60)},{1.1*sin(60)},0);
+  \node[qmorange] at (1.45,0.55,0) {$\phi$};
+  % 小位移
+  \draw[->, very thick, qmred] (P) -- ++({0.8*sin(55)*cos(60)},{0.8*sin(55)*sin(60)},{0.8*cos(55)}) node[above right=-2pt] {$\dd r$};
+  \draw[->, very thick, qmpurple] (P) -- ++({0.8*cos(55)*cos(60)},{0.8*cos(55)*sin(60)},{-0.8*sin(55)}) node[right] {$r\,\dd\theta$};
+  \draw[->, very thick, qmgreen] (P) -- ++({-0.8*sin(60)},{0.8*cos(60)},0) node[right] {$r\sin\theta\,\dd\phi$};
+\end{tikzpicture}
+\caption{球座標 $(r, \theta, \phi)$。$\theta$ 由正 $z$ 軸量下來，$\phi$ 在 $xy$ 平面上由正 $x$ 軸量起。在 $P$ 點畫出三個座標各自改變一點點時的小位移：
+沿半徑 $\dd r$（紅）、沿經線向南 $r\,\dd\theta$（紫）、沿緯線向東 $r\sin\theta\,\dd\phi$（綠）。三者互相垂直。
+注意沿緯線的位移是 $r\sin\theta\,\dd\phi$ 而不是 $r\,\dd\phi$，因為緯線圈的半徑是 $r\sin\theta$（$P$ 到 $z$ 軸的距離）。}
+\label{fig:f1-spherical}
+\end{figure}
+
+用小位移法（圖~\ref{fig:f1-spherical}）：
+\begin{itemize}
+  \item 只改變 $r$：沿半徑走 $\dd r$；
+  \item 只改變 $\theta$：沿一個半徑 $r$ 的大圓（經線）走弧長 $r\,\dd\theta$；
+  \item 只改變 $\phi$：沿一個半徑 $r\sin\theta$ 的小圓（緯線）走弧長 $r\sin\theta\,\dd\phi$。
+\end{itemize}
+三段互相垂直，所以 $\dd s^2 = \dd r^2 + r^2\,\dd\theta^2 + r^2\sin^2\theta\,\dd\phi^2$，除以 $\dd t^2$：
+\begin{equation}
+  v^2 = \dot r^2 + r^2\dot\theta^2 + r^2\sin^2\theta\,\dot\phi^2, \qquad
+  T = \frac{1}{2}m\left(\dot r^2 + r^2\dot\theta^2 + r^2\sin^2\theta\,\dot\phi^2\right).
+  \label{eq:f1-sph-v2}
+\end{equation}
+\begin{symlist}
+  \dot r & 徑向速度（\si{\metre\per\second}） \\
+  r\dot\theta & 沿經線（南北方向）的速度（\si{\metre\per\second}） \\
+  r\sin\theta\,\dot\phi & 沿緯線（東西方向）的速度（\si{\metre\per\second}）；在兩極 $\sin\theta = 0$，繞 $z$ 軸轉動不產生速度 \\
+  T & 動能（\si{J}）
+\end{symlist}
+
+\begin{mathnote}[（選讀）用代數驗證式~\eqref{eq:f1-sph-v2}]
+小位移法很快，但依賴「三段互相垂直」這個幾何事實。也可以像極座標那樣硬算。先寫 $\rho = r\sin\theta$，則 $x = \rho\cos\phi$、$y = \rho\sin\phi$、$z = r\cos\theta$。
+由極座標的結果（把 $r, \theta$ 換成 $\rho, \phi$）：$\dot x^2 + \dot y^2 = \dot\rho^2 + \rho^2\dot\phi^2$。所以
+\[ v^2 = \dot\rho^2 + \rho^2\dot\phi^2 + \dot z^2 . \]
+又 $\rho = r\sin\theta$、$z = r\cos\theta$ 正是 $(z, \rho)$ 平面上以 $(r, \theta)$ 為極座標的關係，所以再用一次極座標的結果：$\dot\rho^2 + \dot z^2 = \dot r^2 + r^2\dot\theta^2$。
+代回：$v^2 = \dot r^2 + r^2\dot\theta^2 + r^2\sin^2\theta\,\dot\phi^2$ $\checkmark$。（兩次套用同一個結果，避開了一大堆三角函數。）
+\end{mathnote}
+
+\begin{example}[香港因地球自轉而有的速度]
+地球半徑 $R = \SI{6.371e6}{m}$，自轉角速度 $\Omega = \SI{7.292e-5}{\radian\per\second}$（每恆星日 \SI{86164}{s} 轉一圈）。
+香港約在北緯 $\ang{22.3}$。以地心為原點、地軸為 $z$ 軸，用球座標求站在香港的人因地球自轉而有的速率（相對於不轉動的參考系），並與赤道和北極比較。
+\begin{solution}
+\textbf{換成極角：}緯度由赤道量起，極角 $\theta$ 由北極量起，所以 $\theta = \ang{90} - \ang{22.3} = \ang{67.7}$。
+
+\textbf{座標隨時間的變化：}人站着不動（相對地面），所以 $r = R$ 不變（$\dot r = 0$），$\theta$ 不變（$\dot\theta = 0$）；只有 $\phi$ 隨地球轉動而增加，$\dot\phi = \Omega$。
+
+\textbf{代入式~\eqref{eq:f1-sph-v2}：}$v^2 = 0 + 0 + R^2\sin^2\theta\,\Omega^2$，所以
+\begin{align*}
+  v &= R\sin\theta\,\Omega = \num{6.371e6} \times \sin\ang{67.7} \times \num{7.292e-5} \\
+    &= \num{6.371e6} \times 0.9252 \times \num{7.292e-5} \approx \SI{430}{\metre\per\second}.
+\end{align*}
+赤道（$\theta = \ang{90}$）：$v = \num{6.371e6} \times \num{7.292e-5} \approx \SI{465}{\metre\per\second}$；北極（$\theta = 0$）：$v = 0$。
+
+\textbf{意義：}香港的人每秒被地球帶着走約 \SI{430}{m}（比聲速還快），但我們完全感覺不到，因為周圍的一切都以同樣速度運動。
+這也是火箭發射場盡量建在低緯度的原因之一：在赤道向東發射，可以「免費」得到約 \SI{465}{\metre\per\second} 的初速。
+\end{solution}
+\end{example}
+
+\subsection{怎樣選座標：讓約束變成「某座標 $=$ 常數」}
+
+四套座標都正確，但對某一個問題，總有一套最方便。判斷的方法很簡單：
+
+\begin{keyidea}[選座標的判斷方法]
+\textbf{把約束寫出來，看看在哪一套座標中，約束會變成「某一個座標 $=$ 常數」（或「某座標是另一個座標的簡單函數」）。}
+那個座標就可以直接刪去（它不再改變），剩下的座標就是真正要解的未知數。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % (a) 單擺：極座標
+  \begin{scope}
+    \fill[qmgray!30] (-1.1,0) rectangle (1.1,0.18); \draw[thick] (-1.1,0) -- (1.1,0);
+    \draw[dashed, qmgray] (0,0) -- (0,-2.4);
+    \draw[qmgray, densely dotted] (-150:2.1) arc[start angle=-150, end angle=-30, radius=2.1];
+    \coordinate (P) at ({2.1*sin(35)},{-2.1*cos(35)});
+    \draw[thick] (0,0) -- (P) node[midway, right] {$r = l$};
+    \fill[qmblue] (P) circle (0.13);
+    \draw[->, qmteal] (0,-0.8) arc[start angle=-90, end angle=-55, radius=0.8]; \node[qmteal] at (0.25,-1.05) {$\theta$};
+    \node[align=center, anchor=north] at (0,-2.9) {(a) 單擺：\textbf{極座標}\\$r = l$（常數）\\剩下 $\theta$};
+  \end{scope}
+  % (b) 球面上的質點：球座標
+  \begin{scope}[xshift=5.2cm, yshift=-1.0cm]
+    \shade[ball color=qmteal!25] (0,0) circle (1.5);
+    \draw[qmteal!70!black] (0,0) circle (1.5);
+    \draw[qmteal!70!black, densely dashed] (-1.5,0) arc[start angle=180, end angle=360, x radius=1.5, y radius=0.4];
+    \draw[qmteal!70!black, densely dotted] (1.5,0) arc[start angle=0, end angle=180, x radius=1.5, y radius=0.4];
+    \fill[qmblue] (0.7,0.95) circle (0.11);
+    \draw[thick, qmblue] (0,0) -- (0.7,0.95) node[midway, left=-1pt] {$R$};
+    \node[align=center, anchor=north] at (0,-1.9) {(b) 球面上滑動的質點：\textbf{球座標}\\$r = R$（常數）\\剩下 $\theta$、$\phi$};
+  \end{scope}
+  % (c) 螺旋線上的珠子：柱座標
+  \begin{scope}[xshift=10.4cm, yshift=-2.6cm]
+    \draw[thick, qmgray, domain=0:1080, samples=200, smooth, variable=\t] plot ({0.9*cos(\t)}, {0.0028*\t+0.12*sin(\t)});
+    \fill[qmblue] ({0.9*cos(500)},{0.0028*500+0.12*sin(500)}) circle (0.11);
+    \draw[->] (0,-0.2) -- (0,3.4) node[above] {$z$};
+    \node[align=center, anchor=north] at (0,-0.3) {(c) 螺旋線上的珠子：\textbf{柱座標}\\$\rho = R$，$z = b\phi$\\剩下 $\phi$};
+  \end{scope}
+\end{tikzpicture}
+\caption{「讓約束變成某座標 $=$ 常數」的三個例子，由淺入深。(a) 單擺：用極座標，繩長約束變成 $r = l$，只剩一個座標 $\theta$。
+(b) 在光滑球面外側滑動的質點：用球座標，約束變成 $r = R$，剩下兩個座標。
+(c) 穿在螺旋形鐵線上的珠子：用柱座標，約束變成 $\rho = R$ 和 $z = b\phi$（每轉一圈上升 $2\pi b$），三個座標中只剩 $\phi$ 一個。}
+\label{fig:f1-choose-coords}
+\end{figure}
+
+圖~\ref{fig:f1-choose-coords} 的三個例子逐一說明：
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{單擺。}直角座標中約束是 $x^2 + y^2 = l^2$（一條曲線方程）；極座標中它變成 $r = l$。於是 $\dot r = 0$，
+        由式~\eqref{eq:f1-polar-v2}，動能簡化為 $T = \frac{1}{2}ml^2\dot\theta^2$。只剩一個未知函數 $\theta(t)$——正是 \S\ref{sec:f1-difficulty} 式~\eqref{eq:f1-pend-eom} 的那個 $\theta$。
+  \item \textbf{球面上的質點。}約束 $x^2 + y^2 + z^2 = R^2$ 在球座標中是 $r = R$。由式~\eqref{eq:f1-sph-v2}，$T = \frac{1}{2}mR^2\left(\dot\theta^2 + \sin^2\theta\,\dot\phi^2\right)$，剩下 $\theta$ 和 $\phi$。
+        同一個式子也描述\kw{球面擺}{spherical pendulum}：繩長 $R$、可以向任何方向擺的擺。
+  \item \textbf{螺旋線上的珠子。}螺旋線半徑 $R$、每轉一圈上升 $2\pi b$。柱座標中約束是 $\rho = R$ 和 $z = b\phi$（兩條）。
+        代入式~\eqref{eq:f1-cyl-v2}：$\dot\rho = 0$、$\dot z = b\dot\phi$，所以 $T = \frac{1}{2}m\left(R^2 + b^2\right)\dot\phi^2$。只剩 $\phi$ 一個座標。
+\end{enumerate}
+三個例子都\textbf{連回}同一條規則：約束變成「座標 $=$ 常數」或「座標之間的簡單關係」，就可以把那些座標刪去，問題中真正獨立的數目就減少了。
+下一節會把「真正獨立的數目」正式稱為自由度。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{6.9cm}@{}}
+\toprule
+座標 & $v^2$ & 適合的問題 \\
+\midrule
+直角 $(x, y, z)$ & $\dot x^2 + \dot y^2 + \dot z^2$ & 拋體、斜面、均勻場、彈簧沿直線 \\
+極 $(r, \theta)$ & $\dot r^2 + r^2\dot\theta^2$ & 單擺、圓周運動、平面上的中心力（行星） \\
+柱 $(\rho, \phi, z)$ & $\dot\rho^2 + \rho^2\dot\phi^2 + \dot z^2$ & 螺旋、圓錐、繞軸轉動、磁場中的帶電粒子 \\
+球 $(r, \theta, \phi)$ & $\dot r^2 + r^2\dot\theta^2 + r^2\sin^2\theta\,\dot\phi^2$ & 球面擺、三維中心力、地球表面的運動 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{example}[圓錐面上的小球]
+一個開口向上的光滑圓錐面，半頂角 $\alpha$（錐面與豎直軸的夾角），頂點在原點。一個小球在錐面\textbf{內側}滑動。選一套座標，寫出約束、剩下的座標和動能 $T$、位能 $V$。
+\begin{solution}
+\textbf{選座標：}錐面繞豎直軸對稱，用柱座標 $(\rho, \phi, z)$ 或球座標都可以。用柱座標：錐面上每一點到軸的距離 $\rho$ 與高度 $z$ 成正比，$\rho = z\tan\alpha$。
+
+\textbf{約束：}$\rho = z\tan\alpha$（一條），三個座標剩下兩個：選 $z$ 和 $\phi$。
+
+\textbf{動能：}$\dot\rho = \dot z\tan\alpha$。代入式~\eqref{eq:f1-cyl-v2}：
+\[ T = \frac{1}{2}m\left(\dot z^2\tan^2\alpha + z^2\tan^2\alpha\,\dot\phi^2 + \dot z^2\right) = \frac{1}{2}m\left(\frac{\dot z^2}{\cos^2\alpha} + z^2\tan^2\alpha\,\dot\phi^2\right), \]
+其中用了 $1 + \tan^2\alpha = \frac{1}{\cos^2\alpha}$。\textbf{位能：}$V = mgz$。
+
+\textbf{檢查：}若 $\alpha \to \ang{90}$，錐面攤平成水平面，但這時 $z \to 0$ 而 $\rho$ 任意，用 $z$ 當座標就不好了——這提醒我們：座標的好壞取決於問題的參數。
+第 3 章會用這個 $T$ 和 $V$ 求出小球的運動，包括它能沿水平圓周運動的條件。
+\end{solution}
+\end{example}
+
+\begin{symlist}
+  \alpha & 圓錐的半頂角（錐面與豎直軸的夾角） \\
+  z & 小球的高度（\si{m}），也決定了它到軸的距離 $\rho = z\tan\alpha$ \\
+  \phi & 小球繞豎直軸的方位角（\si{rad}） \\
+  V & 重力位能（\si{J}）；本冊用 $V$ 表示位能，對應冊B 的 $E_p$
+\end{symlist}
+
+\begin{physmeaning}[物理意義：座標是我們的選擇，物理不是]
+\textbf{1. 為什麼重要。}牛頓第二定律 $\vec F = m\vec a$ 是向量方程，與座標無關；但要真的計算，就要選座標寫成分量。
+選得好，約束自動滿足、方程變少；選得不好，就要和約束力糾纏。拉格朗日方法的一個重要優點是：它的方程\textbf{在任何座標中長得一樣}（\S\ref{sec:f1-lagrange}），
+所以我們可以放心地挑選最方便的座標，而不必每次重新推導加速度的公式（比較式~\eqref{eq:f1-polar-acc}）。
+
+\textbf{2. 接近它的例子：}行星繞太陽運動用極座標，$r$ 和 $\theta$ 正是天文學家量的量（距離和方向）。
+\textbf{違反它的例子：}「好的座標」不一定存在於整個空間：球座標在南北極失效（$\theta = 0$ 時 $\phi$ 沒有意義，就像在北極問「向東是哪邊」）。
+第 10 章描述陀螺時用的歐拉角也有同樣的毛病。
+
+\textbf{3. 科技應用：}導航系統在經緯度（球座標）與直角座標（衛星軌道計算用的地心座標）之間不停轉換；
+機械臂的控制器在「關節角度」（類似極座標）與「工具末端的位置」（直角座標）之間轉換，稱為\textbf{正向運動學}和\textbf{逆向運動學}。
+\end{physmeaning}
+
+\begin{simplebox}
+同一個位置可以用不同的數字描述：直角座標說「向東幾米、向北幾米」，極座標說「多遠、什麼方向」。
+算動能時，每一套座標都有自己的 $v^2$ 公式；記憶方法是「每個座標各動一點點，量出走了多遠，互相垂直的就用畢氏定理加起來」。
+選座標的竅門：讓約束變成「某個座標不變」，那個座標就不用管了。
+\end{simplebox}
+
+\begin{think}[想一想]
+\begin{enumerate}
+  \item 一隻螞蟻沿一個慢慢轉動的唱盤的半徑向外爬。用哪套座標描述最方便？$v^2$ 中哪一項來自螞蟻自己的爬行，哪一項來自唱盤的轉動？
+  \item 為什麼球座標的 $v^2$ 中 $\dot\phi^2$ 前面有 $\sin^2\theta$，而 $\dot\theta^2$ 前面沒有？（提示：經線圈和緯線圈的半徑。）
+  \item 在北極點附近（$\theta$ 很小）向東走 \SI{1}{m}，$\phi$ 要改變多少？這說明了球座標在極點有什麼問題？
+\end{enumerate}
+\end{think}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 四套座標的 $v^2$：直角 $\dot x^2 + \dot y^2 + \dot z^2$；極 $\dot r^2 + r^2\dot\theta^2$；柱 $\dot\rho^2 + \rho^2\dot\phi^2 + \dot z^2$；球 $\dot r^2 + r^2\dot\theta^2 + r^2\sin^2\theta\,\dot\phi^2$。
+  \item 推導方法：鏈式法則逐步計算；或用「小位移法」（各座標各動一點點，互相垂直的位移用畢氏定理相加）。
+  \item 非直角座標的單位向量會轉動，加速度公式（例如式~\eqref{eq:f1-polar-acc}）比速度公式複雜得多——這是牛頓方法在非直角座標中的負擔。
+  \item 選座標的判斷方法：令約束變成「某座標 $=$ 常數」，那個座標就可以刪去。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{自由度與廣義座標}
+\label{sec:f1-dof}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節學會了「讓約束變成某座標 $=$ 常數，再把那個座標刪去」。刪去之後剩下的座標有多少個？
+\S\ref{sec:f1-difficulty} 最後一個例題已經數過：單擺和珠子剩 1 個，會滑動的斜面和雙擺剩 2 個。
+本節把這個數目正式定義為\textbf{自由度}，給出一個對任何系統都適用的數法，
+並把剩下的那些座標——不論它們是長度、角度，還是更抽象的量——統稱為\textbf{廣義座標} $q_1, q_2, \dots, q_n$。
+\end{bridge}
+
+\subsection{自由度：最少要幾個數字}
+
+\begin{definition}[自由度]
+一個系統的\kw{自由度}{degrees of freedom}是：為了完全確定系統中\textbf{每一個}質點的位置，\textbf{最少}需要的、可以\textbf{互相獨立地}任意改變的數字的個數。
+\end{definition}
+
+這個定義有三個關鍵詞。「每一個質點」：我們要的是整個系統的位置，稱為系統的\kw{位形}{configuration}；「最少」：不可以有多餘的數字；「互相獨立」：每個數字都可以單獨改變，而不違反約束。
+把它變成可以操作的步驟：
+
+\begin{keyidea}[數自由度的方法：先數座標，再減約束]
+\begin{enumerate}[label=\ding{\numexpr171+\arabic*}]
+  \item \textbf{數座標：}$N$ 個質點在三維空間中，每個要 3 個數字，共 $3N$ 個（如果全部只在一個平面上運動，每個 2 個，共 $2N$ 個）。
+  \item \textbf{數約束：}寫出所有「位置之間的等式」，例如「距離 $=$ 常數」「在某曲面上」，數一數有多少條\textbf{互相獨立}的等式，記為 $k$。
+  \item \textbf{相減：}自由度
+  \begin{equation}
+    n = 3N - k \qquad\text{（平面問題：} n = 2N - k\text{）}.
+    \label{eq:f1-dof}
+  \end{equation}
+\end{enumerate}
+\end{keyidea}
+\begin{symlist}
+  n & 自由度（無單位的整數） \\
+  N & 質點的數目 \\
+  3N & 不受約束時描述所有質點位置所需的數字個數（每個質點 $x, y, z$） \\
+  k & 互相獨立的約束方程的數目（只計「位置之間的等式」，\S\ref{sec:f1-constraints} 會說明哪些約束可以這樣數）
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % (a) 鐵線上的珠子
+  \begin{scope}
+    \draw[very thick, qmgray, domain=-1.6:1.6, samples=40] plot (\x, {0.55*\x*\x});
+    \fill[qmblue] (0.9,0.4455) circle (0.12);
+    \draw[->] (-1.9,-0.3) -- (1.9,-0.3) node[right] {$x$};
+    \node[align=center, font=\small, anchor=north] at (0,-1.0) {(a) 鐵線上的珠子\\$N = 1$（平面）：$2 \times 1 = 2$\\約束：$y = kx^2$，$k = 1$\\$n = 2 - 1 = \mathbf{1}$};
+  \end{scope}
+  % (b) 雙擺
+  \begin{scope}[xshift=5.0cm, yshift=1.6cm]
+    \fill[qmgray!30] (-1.0,0) rectangle (1.0,0.15); \draw[thick] (-1.0,0) -- (1.0,0);
+    \coordinate (A) at ({1.3*sin(30)},{-1.3*cos(30)});
+    \coordinate (B) at ($(A)+({1.2*sin(-20)},{-1.2*cos(-20)})$);
+    \draw[thick] (0,0) -- (A) -- (B);
+    \fill[qmblue] (A) circle (0.12); \fill[qmorange] (B) circle (0.12);
+    \node[align=center, font=\small, anchor=north] at (0,-2.6) {(b) 雙擺\\$N = 2$（平面）：$2 \times 2 = 4$\\約束：兩條繩長，$k = 2$\\$n = 4 - 2 = \mathbf{2}$};
+  \end{scope}
+  % (c) 啞鈴
+  \begin{scope}[xshift=10.0cm, yshift=0.2cm]
+    \draw[very thick, qmgray] (-0.9,-0.3) -- (0.9,0.6);
+    \shade[ball color=qmblue!60] (-0.9,-0.3) circle (0.2);
+    \shade[ball color=qmorange!60] (0.9,0.6) circle (0.2);
+    \node[align=center, font=\small, anchor=north] at (0,-1.2) {(c) 空間中的硬啞鈴\\$N = 2$（三維）：$3 \times 2 = 6$\\約束：兩球距離固定，$k = 1$\\$n = 6 - 1 = \mathbf{5}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{用「先數座標、再減約束」數自由度的三個例子，由淺入深。(a) 平面鐵線上的珠子：1 個自由度（例如用 $x$ 描述）。
+(b) 平面雙擺：2 個自由度（例如兩個角度）。(c) 空間中由一根輕硬桿連接的兩個小球：5 個自由度（質心的 3 個座標，加上桿的方向的 2 個角度）。}
+\label{fig:f1-dof-three}
+\end{figure}
+
+圖~\ref{fig:f1-dof-three} 的三個例子逐一說明：
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{鐵線上的珠子。}平面中一個質點要 $(x, y)$ 兩個數。它必須在鐵線上，$y = kx^2$ 是一條約束。$n = 2 - 1 = 1$：知道 $x$，$y$ 就自動知道了。
+  \item \textbf{雙擺。}兩個擺錘在平面中，要 $(x_1, y_1, x_2, y_2)$ 四個數。約束：上繩長度固定 $x_1^2 + y_1^2 = l_1^2$；下繩長度固定 $(x_2 - x_1)^2 + (y_2 - y_1)^2 = l_2^2$。$n = 4 - 2 = 2$。
+        這與 \S\ref{sec:f1-difficulty} 例題中「座標數減約束數」那一欄完全一致。
+  \item \textbf{硬啞鈴。}兩個小球在三維空間，要 6 個數。一條約束：兩球距離 $\abs{\vec r_1 - \vec r_2} = d$。$n = 6 - 1 = 5$。
+        直覺上：3 個數決定質心在哪裏，2 個角度決定桿指向哪個方向（像地球上的經緯度）；繞桿本身轉動\textbf{不改變任何質點的位置}（小球當作點），所以不算。
+\end{enumerate}
+
+\begin{think}[常見誤解：「自由度就是質點的數目」]
+\textbf{不是。}一個質點在空間中有 3 個自由度，在鐵線上只有 1 個；兩個質點（雙擺）有 2 個；硬啞鈴有 5 個。
+自由度數的是\textbf{描述位形所需的獨立數字}，與「有幾件東西」不同。一條繃緊的弦由無數個質點組成，自由度是無限多（冊B2 第 4 章的弦振動，第 8 章會由 $N$ 個質點的鏈過渡到它）；
+反過來，一部有幾百個零件的單車鏈條加齒輪，如果只看齒輪轉了多少，可能只有 1 個自由度。
+\end{think}
+
+\subsection{剛體有 6 個自由度}
+
+剛體由大量質點（原子）組成，任何兩個質點之間的距離都固定。$N$ 很大，約束更多，怎樣數？
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}
+    \draw[thick, qmteal!70!black, fill=qmteal!10, rounded corners=8pt] (-1.8,-1.0) -- (1.6,-1.3) -- (2.0,0.9) -- (-0.4,1.6) -- (-2.0,0.6) -- cycle;
+    \coordinate (A) at (-1.1,-0.4); \coordinate (B) at (1.2,-0.6); \coordinate (C) at (0.3,1.0);
+    \draw[thick, qmorange] (A) -- (B) -- (C) -- cycle;
+    \fill[qmblue] (A) circle (0.1) node[below left] {$A$};
+    \fill[qmblue] (B) circle (0.1) node[below right] {$B$};
+    \fill[qmblue] (C) circle (0.1) node[above] {$C$};
+    \node[qmorange, font=\scriptsize] at (0.05,-0.75) {$d_{AB}$};
+    \node[qmorange, font=\scriptsize] at (1.05,0.35) {$d_{BC}$};
+    \node[qmorange, font=\scriptsize] at (-0.65,0.45) {$d_{CA}$};
+    \fill[qmgray] (-1.4,0.6) circle (0.07) node[left, font=\scriptsize] {$P$};
+    \draw[densely dotted, qmgray] (-1.4,0.6) -- (A); \draw[densely dotted, qmgray] (-1.4,0.6) -- (C); \draw[densely dotted, qmgray] (-1.4,0.6) -- (B);
+  \end{scope}
+  \node[align=left, anchor=west, font=\small, text width=7.3cm] at (3.0,0.2) {
+    \ding{172}\ 三點 $A$、$B$、$C$（不在同一直線上）共 $3 \times 3 = 9$ 個座標；\\[3pt]
+    \ding{173}\ 三條距離 $d_{AB}$、$d_{BC}$、$d_{CA}$ 固定：$k = 3$；\\[3pt]
+    \ding{174}\ $A$、$B$、$C$ 的自由度：$9 - 3 = 6$；\\[3pt]
+    \ding{175}\ 其他任何一點 $P$ 到 $A$、$B$、$C$ 的距離都固定，$A$、$B$、$C$ 一旦確定，$P$ 就確定了，\textbf{不增加}自由度。\\[3pt]
+    所以剛體 $n = \mathbf{6}$：3 個平移 $+$ 3 個轉動。};
+\end{tikzpicture}
+\caption{數剛體的自由度。只需看剛體上三個不在同一直線上的點：它們的 9 個座標受 3 條距離約束，剩下 6 個自由度。
+其他點都被這三點「釘死」了（第 9 章會正式用 3 個質心座標和 3 個歐拉角描述這 6 個自由度）。}
+\label{fig:f1-rigid-dof}
+\end{figure}
+
+圖~\ref{fig:f1-rigid-dof} 的論證很漂亮：不必理會剛體有 $10^{23}$ 個原子，只要看三個點。
+6 個自由度的直覺是：3 個數決定剛體\textbf{在哪裏}（例如質心的 $x, y, z$），3 個數決定它\textbf{朝哪個方向}（例如飛機的俯仰、偏航、翻滾三個角度）。
+
+\begin{example}[數一數各種系統的自由度]
+用「先數座標、再減約束」求下列系統的自由度，並為每個系統建議一組描述位形的數字：
+(a) 平面上的單擺；(b) 球面擺（繩長固定、可以向任何方向擺）；(c) 阿特午德機（兩個物體用一條跨過固定滑輪的不可伸長的繩連着，只能上下移動）；
+(d) 一個雙原子分子（例如 $\mathrm{N_2}$），把它當作兩個由彈簧連着的質點；(e) 一架在地面行駛的汽車車身（當作剛體，四個輪子總是貼地）。
+\begin{solution}
+\textbf{(a)} 平面，$N = 1$：2 個座標；約束 $x^2 + y^2 = l^2$；$n = 1$。用擺角 $\theta$。
+
+\textbf{(b)} 三維，$N = 1$：3 個座標；約束 $x^2 + y^2 + z^2 = l^2$；$n = 2$。用球座標的 $\theta$、$\phi$（圖~\ref{fig:f1-choose-coords}(b)）。
+
+\textbf{(c)} 兩個物體只能豎直移動：每個只需 1 個座標（高度 $y_1, y_2$），共 2 個；繩長固定，$y_1 + y_2 = $ 常數（一邊上升多少，另一邊就下降多少），$k = 1$；$n = 1$。
+用一邊物體下降的距離 $x$ 即可。
+
+\textbf{(d)} 兩個質點在三維中：6 個座標；彈簧可以伸縮，所以\textbf{沒有}約束，$n = 6$。可以用：質心 3 個座標、分子軸的方向 2 個角度、兩原子的距離 1 個。
+若把鍵長當作固定（硬啞鈴），就多一條約束，$n = 5$。
+
+\textbf{(e)} 剛體本來有 6 個自由度。車身貼地（四輪着地、假設路面平坦、懸掛不動）：高度固定、不能前後傾、不能左右傾，共 3 條約束；$n = 3$：地面上的 $x$、$y$ 和車頭方向的角度。
+（\S\ref{sec:f1-constraints} 會看到，「輪子只能向前滾、不能側滑」是另一類約束，它\textbf{不}減少這裏的 3。）
+\end{solution}
+\end{example}
+
+\begin{think}[常見誤解：冊C 的「自由度」與本章的「自由度」]
+冊C 第 6 章的能量均分定理說「雙原子分子有 5 個自由度，所以 $\Cv = \frac{5}{2}R$」。那裏的「自由度」數的是\textbf{能量中平方項的數目}
+（3 個平移動能 $+$ 2 個轉動動能），而本章的自由度數的是\textbf{描述位形所需的座標數}。
+兩者常常相同，但不總是：對 (d) 的「彈簧分子」，本章的自由度是 6（多了鍵長），而冊C 的平方項數是 7（鍵長的振動同時有動能 $\frac{1}{2}\mu\dot d^2$ 和位能 $\frac{1}{2}k(d - d_0)^2$ 兩個平方項）。
+所以讀到「自由度」時，要看清楚是哪一種。本冊一律指\textbf{座標的數目}。
+\end{think}
+
+\subsection{廣義座標}
+
+數出了自由度 $n$，下一步是真的選出 $n$ 個數字來描述系統。這些數字不必是直角座標，也不必有長度的單位。
+
+\begin{definition}[廣義座標]
+對一個有 $n$ 個自由度的系統，任何一組 $n$ 個數字 $q_1, q_2, \dots, q_n$，只要滿足
+\begin{enumerate}
+  \item 給定這 $n$ 個數字（和時間 $t$），每一個質點的位置都唯一確定；
+  \item 這 $n$ 個數字可以互相獨立地改變，而不違反任何約束，
+\end{enumerate}
+就稱為一組\kw{廣義座標}{generalized coordinates}。
+\end{definition}
+
+條件 1 的意思是：每個質點的位置可以寫成廣義座標的函數，
+\begin{equation}
+  \vec r_i = \vec r_i(q_1, q_2, \dots, q_n, t), \qquad i = 1, 2, \dots, N .
+  \label{eq:f1-transform}
+\end{equation}
+\begin{symlist}
+  \vec r_i & 第 $i$ 個質點的位置向量（\si{m}） \\
+  q_1, \dots, q_n & 廣義座標；單位視乎選擇（\si{m}、\si{rad}，或其他） \\
+  t & 時間（\si{s}）；只有當約束本身隨時間改變時（\S\ref{sec:f1-constraints}），$\vec r_i$ 才明顯地含 $t$ \\
+  N & 質點的數目；$i$ 是質點的編號
+\end{symlist}
+這組式子稱為\kw{變換方程}{transformation equations}：它們把「抽象」的廣義座標翻譯回「具體」的位置。
+條件 2 保證約束\textbf{已經內建}在變換方程中：不論 $q_j$ 取什麼值，代入式~\eqref{eq:f1-transform} 得到的位置都自動滿足約束。
+
+\begin{example}[雙擺的變換方程]
+平面雙擺（圖~\ref{fig:f1-double-newton}）用兩個角度 $\theta_1$、$\theta_2$（各自由豎直向下量起）作廣義座標。以懸點為原點、$y$ 向上，寫出變換方程，並驗證兩條約束自動滿足。
+\begin{solution}
+\textbf{上擺錘：}它在半徑 $l_1$、圓心是懸點的圓上，角度 $\theta_1$：
+\[ x_1 = l_1\sin\theta_1, \qquad y_1 = -l_1\cos\theta_1 . \]
+\textbf{下擺錘：}它在以上擺錘為圓心、半徑 $l_2$ 的圓上，角度 $\theta_2$。所以先走到上擺錘，再加上相對位移：
+\[ x_2 = l_1\sin\theta_1 + l_2\sin\theta_2, \qquad y_2 = -l_1\cos\theta_1 - l_2\cos\theta_2 . \]
+\textbf{驗證約束：}$x_1^2 + y_1^2 = l_1^2(\sin^2\theta_1 + \cos^2\theta_1) = l_1^2$ $\checkmark$；
+$(x_2 - x_1)^2 + (y_2 - y_1)^2 = l_2^2\sin^2\theta_2 + l_2^2\cos^2\theta_2 = l_2^2$ $\checkmark$。
+不論 $\theta_1$、$\theta_2$ 取什麼值，兩條繩長都自動正確——約束已經「吸收」進座標了。
+\end{solution}
+\end{example}
+
+\begin{symlist}
+  \theta_1,\ \theta_2 & 上、下兩條繩與豎直向下方向的夾角（\si{rad}）；這是兩個廣義座標 \\
+  l_1,\ l_2 & 兩條繩的長度（\si{m}），固定 \\
+  x_1, y_1, x_2, y_2 & 兩個擺錘的直角座標（\si{m}），由變換方程算出
+\end{symlist}
+
+\paragraph{廣義座標不是唯一的。}雙擺也可以用 $\theta_1$ 和 $\psi = \theta_2 - \theta_1$（下繩相對上繩的夾角）作廣義座標，變換方程只要把 $\theta_2$ 換成 $\theta_1 + \psi$。
+兩組都完全合法：每組都有 2 個數字，都能唯一確定位形，都可以獨立改變。哪一組好用，視乎問題：如果下擺是用一個馬達裝在上擺上（機械臂），$\psi$ 就是馬達的讀數，很自然。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \xs/\lab/\second in {0/{(a) $q_1 = \theta_1$，$q_2 = \theta_2$}/1, 6.4/{(b) $q_1 = \theta_1$，$q_2 = \psi = \theta_2 - \theta_1$}/2} {
+  \begin{scope}[xshift=\xs cm]
+    \fill[qmgray!30] (-1.2,0) rectangle (1.2,0.18); \draw[thick] (-1.2,0) -- (1.2,0);
+    \coordinate (A) at ({2.0*sin(35)},{-2.0*cos(35)});
+    \coordinate (B) at ($(A)+({1.8*sin(-15)},{-1.8*cos(-15)})$);
+    \draw[dashed, qmgray] (0,0) -- (0,-2.3);
+    \draw[thick] (0,0) -- (A) -- (B);
+    \fill[qmblue] (A) circle (0.13); \fill[qmorange] (B) circle (0.13);
+    \draw[->, qmteal] (0,-0.8) arc[start angle=-90, end angle=-55, radius=0.8]; \node[qmteal] at (0.25,-1.05) {$\theta_1$};
+    \node[align=center] at (0.4,-4.3) {\lab};
+  \end{scope}}
+  % (a) theta2 from vertical
+  \draw[dashed, qmgray] ({2.0*sin(35)},{-2.0*cos(35)}) -- ++(0,-1.7);
+  \draw[->, qmteal] ($({2.0*sin(35)},{-2.0*cos(35)})+(0,-0.9)$) arc[start angle=-90, end angle=-105, radius=0.9];
+  \node[qmteal] at ($({2.0*sin(35)},{-2.0*cos(35)})+(-0.62,-0.72)$) {$\theta_2$};
+  % (b) psi from extension of upper rod
+  \begin{scope}[xshift=6.4cm]
+    \draw[dashed, qmgray] ({2.0*sin(35)},{-2.0*cos(35)}) -- ++({1.5*sin(35)},{-1.5*cos(35)});
+    \draw[->, qmpurple] ($({2.0*sin(35)},{-2.0*cos(35)})+({0.9*sin(35)},{-0.9*cos(35)})$) arc[start angle=-55, end angle=-105, radius=0.9];
+    \node[qmpurple] at ($({2.0*sin(35)},{-2.0*cos(35)})+(0.15,-1.25)$) {$\psi$};
+    \node[qmpurple, font=\scriptsize] at (2.6,-3.3) {（$\psi < 0$）};
+  \end{scope}
+\end{tikzpicture}
+\caption{同一個雙擺的兩組廣義座標。(a) 兩個角度都由豎直方向量起。(b) 第二個角度 $\psi$ 由上繩的延長線量起，即下繩相對上繩轉了多少。
+兩組都是合法的廣義座標；同一個位形在 (a) 中是 $(\ang{35}, \ang{-15})$，在 (b) 中是 $(\ang{35}, \ang{-50})$。}
+\label{fig:f1-dp-two-sets}
+\end{figure}
+
+\conceptcard{廣義座標}{generalized coordinates}
+{一組數目等於自由度、能唯一確定系統位形、又可以互相獨立改變的數字 $q_1, \dots, q_n$。它們可以是長度、角度、面積，甚至是振動模式的振幅，
+「廣義」就是「不限於直角座標」的意思。}
+{單擺：$q = \theta$（\si{rad}）；阿特午德機：$q = x$（一邊下降的距離，\si{m}）；雙擺：$(\theta_1, \theta_2)$；
+剛體：質心 $(X, Y, Z)$ 加三個歐拉角；一條吉他弦：各個駐波模式的振幅（冊B2 第 5 章），有無限多個。}
+{機械人的每個關節角度就是一個廣義座標，控制器直接以它們為變數；結構工程分析大廈搖晃時，用「各個振動模式的振幅」作廣義座標（第 8 章的簡正座標），
+往往只需要頭幾個模式就足夠準確。}
+{\textbf{遙控器上的按鈕。}一部吊臂車有很多鋼件和鉸鏈，但操作員手上只有三四個控制桿：吊臂轉角、仰角、伸出長度、吊鈎高度。
+每個控制桿可以獨立推動，推到哪個位置，整部吊臂車每一塊鋼的位置就完全確定——這幾個控制桿的讀數，就是吊臂車的廣義座標。}
+
+\begin{example}[阿特午德機與傾斜的梯子]
+(a) 阿特午德機：質量 $m_1$ 和 $m_2$ 用長 $\ell_{\text{繩}}$ 的繩跨過半徑可忽略的固定滑輪。用 $m_1$ 在滑輪下方的距離 $x$ 作廣義座標，寫出兩個物體的位置。
+(b) 一把長 $l$ 的梯子，上端靠在光滑的豎直牆上，下端放在光滑的地面上，梯子在一個豎直平面內滑下。數出自由度，選一個廣義座標，寫出梯子兩端和中點的位置。
+\begin{solution}
+\textbf{(a)} 取滑輪為原點、向下為正。$m_1$ 在 $x$ 處，$m_2$ 在 $\ell_{\text{繩}} - x$ 處（兩段繩長加起來是 $\ell_{\text{繩}}$）。1 個自由度，廣義座標 $q = x$。
+
+\textbf{(b)} 梯子是平面上的剛體，平面剛體有 3 個自由度（質心 $x, y$ 加一個轉角）。約束：下端在地面上（$y_{\text{下}} = 0$）、上端貼牆（$x_{\text{上}} = 0$），共 2 條。$n = 3 - 2 = 1$。
+用梯子與地面的夾角 $\theta$ 作廣義座標：下端 $(l\cos\theta, 0)$，上端 $(0, l\sin\theta)$，中點 $\left(\frac{l}{2}\cos\theta, \frac{l}{2}\sin\theta\right)$。
+\textbf{有趣的結果：}中點到牆角的距離是 $\sqrt{\frac{l^2}{4}\cos^2\theta + \frac{l^2}{4}\sin^2\theta} = \frac{l}{2}$，固定不變——梯子中點沿一個圓弧滑下。
+\end{solution}
+\end{example}
+
+\begin{symlist}
+  x & $m_1$ 在滑輪下方的距離（\si{m}），阿特午德機的廣義座標 \\
+  \ell_{\text{繩}} & 繩的總長（\si{m}）；用 $\ell$ 加下標，以免與之後的拉格朗日量 $L$ 混淆 \\
+  \theta & 梯子與地面的夾角（\si{rad}），梯子的廣義座標
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 阿特午德機
+  \begin{scope}
+    \fill[qmgray!30] (-1.4,0.3) rectangle (1.4,0.5); \draw[thick] (-1.4,0.3) -- (1.4,0.3);
+    \draw[thick] (0,0.3) -- (0,0);
+    \draw[thick, fill=qmgray!20] (0,0) circle (0.45);
+    \fill (0,0) circle (0.05);
+    \draw[thick] (-0.45,0) -- (-0.45,-2.6); \draw[thick] (0.45,0) -- (0.45,-1.5);
+    \draw[fill=qmblue!30, draw=qmblue, thick] (-0.8,-2.6) rectangle (-0.1,-3.3); \node at (-0.45,-2.95) {$m_1$};
+    \draw[fill=qmorange!30, draw=qmorange, thick] (0.1,-1.5) rectangle (0.8,-2.1); \node at (0.45,-1.8) {$m_2$};
+    \draw[<->, qmteal] (-1.2,0) -- (-1.2,-2.6) node[midway, left] {$x$};
+    \draw[<->, qmteal] (1.2,0) -- (1.2,-1.5) node[midway, right] {$\ell_{\text{繩}} - x$};
+    \node[align=center] at (0,-4.0) {(a) 阿特午德機：$n = 1$};
+  \end{scope}
+  % 梯子
+  \begin{scope}[xshift=6.2cm, yshift=-3.3cm]
+    \fill[qmgray!30] (-0.25,0) rectangle (0,3.6); \draw[thick] (0,0) -- (0,3.6);
+    \fill[qmgray!30] (0,-0.25) rectangle (4.0,0); \draw[thick] (0,0) -- (4.0,0);
+    \coordinate (Bot) at ({3.2*cos(50)},0); \coordinate (Top) at (0,{3.2*sin(50)});
+    \draw[line width=3pt, qmorange!80!black] (Bot) -- (Top);
+    \fill[qmblue] ($(Bot)!0.5!(Top)$) circle (0.09);
+    \draw[qmblue, densely dashed] (1.6,0) arc[start angle=0, end angle=90, radius=1.6];
+    \draw[->, qmteal] ($(Bot)+(-0.7,0)$) arc[start angle=180, end angle=130, radius=0.7]; \node[qmteal] at ($(Bot)+(-0.95,0.3)$) {$\theta$};
+    \node[font=\scriptsize, align=left, anchor=west] at (2.2,2.5) {中點沿半徑 $\frac{l}{2}$\\的圓弧（藍虛線）滑下};
+    \node[align=center] at (1.8,-0.7) {(b) 滑下的梯子：$n = 1$};
+  \end{scope}
+\end{tikzpicture}
+\caption{兩個只有一個自由度的系統。(a) 阿特午德機：繩長固定，一邊下降 $x$，另一邊就上升 $x$，只需一個數字。
+(b) 靠牆滑下的梯子：平面剛體的 3 個自由度減去「下端貼地」「上端貼牆」兩條約束，只剩角度 $\theta$。梯子中點（藍點）總是在半徑 $\frac{l}{2}$ 的圓弧上。}
+\label{fig:f1-atwood-ladder}
+\end{figure}
+
+\begin{think}[常見誤解：「廣義座標一定要是長度或角度」]
+\textbf{不一定。}只要滿足定義的兩個條件，什麼都可以。例如描述一條兩端固定、長 $\ell$ 的弦的形狀，可以用
+$y(x, t) = \sum_{m} a_m(t)\sin\frac{m\pi x}{\ell}$ 中的振幅 $a_1, a_2, a_3, \dots$ 作廣義座標（冊B2 第 5 章的駐波，冊A 第 17 章的傅立葉級數）。
+這些 $a_m$ 有長度單位，卻不是任何一點的位置；它們是「整條弦的形狀」的座標。第 8 章的簡正座標也是這一類。
+廣義座標的單位也因此各不相同，這就是為什麼後面的「廣義力」「廣義動量」單位也各不相同。
+\end{think}
+
+\begin{think}[常見誤解：「一定要用最少的座標」]
+用最少的座標（數目等於自由度）通常最省事，因為約束完全被吸收了。但有時我們\textbf{故意}多用一個座標，並保留一條約束方程，
+目的是要求出那條約束對應的約束力（例如單擺繩的張力）。第 4 章的\textbf{拉格朗日乘數法}就是這樣做的。本章只討論「用最少座標」的情況。
+\end{think}
+
+\begin{physmeaning}[物理意義：自由度是系統「真正的大小」]
+\textbf{1. 為什麼重要。}自由度告訴我們，要寫幾條運動方程、要給幾個初始條件（\S\ref{sec:f1-config} 會說明是 $2n$ 個）、
+在熱平衡時能量分給多少個「戶口」（冊C 第 6 章）。牛頓方法的方程數是 $3N$ 加上約束數，拉格朗日方法的方程數正好是 $n$——不多不少。
+
+\textbf{2. 接近它的例子：}剛體（6 個）、單擺（1 個）、轉動的門（1 個：門的開角）——這些系統的原子數以 $10^{23}$ 計，但自由度很少，因為約束極多。
+\textbf{違反它的例子：}「自由度 $=$ 平方項數」在有勢能的系統（例如彈簧分子）中不成立；
+「自由度 $=$ 獨立速度數」在非完整約束下也不成立（下一節的滾動硬幣）。
+
+\textbf{3. 科技應用：}工業機械臂通常有 6 個關節（6 個自由度），因為要把工具放到空間中任意位置（3 個）並指向任意方向（3 個）；
+有些機械臂故意做成 7 個自由度（「多餘自由度」），令它可以在不移動工具的情況下改變手肘的位置，以避開障礙物——人的手臂也是 7 個。
+\end{physmeaning}
+
+\begin{simplebox}
+自由度就是「最少要報幾個數字，別人才能把整個系統準確地擺出來」。先數所有座標，再減去約束的條數。
+單擺報一個角度就夠；雙擺要兩個角度；一件剛體要六個數字（在哪裏三個、朝哪個方向三個）。
+報出來的那幾個數字就叫廣義座標，它們可以是距離、角度或任何方便的量。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 自由度 $n = 3N - k$（平面 $2N - k$）：先數座標，再減互相獨立的約束方程。
+  \item 剛體有 6 個自由度（3 平移 $+$ 3 轉動）；硬啞鈴 5 個；雙擺 2 個；單擺、阿特午德機、靠牆滑下的梯子各 1 個。
+  \item 廣義座標 $q_1, \dots, q_n$：數目等於自由度、能唯一確定位形、可以獨立改變；變換方程 $\vec r_i = \vec r_i(q_1, \dots, q_n, t)$ 把約束內建其中。
+  \item 廣義座標不唯一，也不必是長度；冊C 的「自由度」（平方項數）與本冊的自由度（座標數）不同。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{約束的分類：完整約束與非完整約束}
+\label{sec:f1-constraints}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節數自由度的公式 $n = 3N - k$ 有一個隱藏的假設：每一條約束都是「位置之間的等式」，可以用來把一個座標寫成其他座標的函數，從而刪去它。
+這對繩長、鐵線、剛體都成立。但並不是所有約束都這樣「乖」。本節把約束分類：有些約束隨時間改變（轉動的鐵線），
+有些是不等式（質點可以離開球面），最奇怪的一類只限制\textbf{速度}而不限制位置（滾動的硬幣、泊車）。
+弄清楚哪些約束能被「吸收」進廣義座標，是 \S\ref{sec:f1-lagrange} 推導拉格朗日方程的前提。
+\end{bridge}
+
+\subsection{完整約束}
+
+\begin{definition}[完整約束]
+如果一條約束可以寫成只含各質點位置（和時間）的\textbf{等式}
+\begin{equation}
+  f(\vec r_1, \vec r_2, \dots, \vec r_N, t) = 0,
+  \label{eq:f1-holonomic}
+\end{equation}
+它就稱為\kw{完整約束}{holonomic constraint}。
+\end{definition}
+\begin{symlist}
+  f & 一個由位置（和時間）算出來的函數；約束要求它等於零 \\
+  \vec r_1, \dots, \vec r_N & 各質點的位置向量（\si{m}） \\
+  t & 時間（\si{s}）；若 $f$ 不含 $t$，約束不隨時間改變
+\end{symlist}
+本章到目前為止見過的約束都是完整約束：
+\begin{itemize}
+  \item 單擺：$f = x^2 + y^2 - l^2 = 0$；
+  \item 拋物線鐵線：$f = y - kx^2 = 0$；
+  \item 剛體中兩點：$f = \abs{\vec r_i - \vec r_j}^2 - d_{ij}^2 = 0$；
+  \item 阿特午德機：$f = y_1 + y_2 - \text{常數} = 0$。
+\end{itemize}
+完整約束的好處是：原則上可以由 $f = 0$ 解出一個座標，寫成其餘座標的函數，然後把它刪去。
+每一條互相獨立的完整約束減少一個自由度——這正是式~\eqref{eq:f1-dof} 的根據。
+「完整」（\textit{holonomic}）一詞由希臘文 \textit{holos}（整體）和 \textit{nomos}（規律）組成，由赫茲在 1894 年引入，意思是「約束關係在整個位置空間都成立」。
+
+\subsection{定常約束與不定常約束}
+
+約束方程 $f = 0$ 中如果不出現時間 $t$，約束就叫\kw{定常約束}{scleronomic constraint}（約束本身不動）；
+如果明顯地含有 $t$，就叫\kw{不定常約束}{rheonomic constraint}（約束本身在移動或變形）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % (a) 轉動的直桿上的珠子（俯視）
+  \begin{scope}
+    \draw[->] (-2.2,0) -- (2.4,0) node[right] {$x$};
+    \draw[->] (0,-2.2) -- (0,2.4) node[above] {$y$};
+    \draw[very thick, qmgray] (-1.9,{-1.9*tan(30)}) -- (2.1,{2.1*tan(30)});
+    \fill (0,0) circle (0.06);
+    \fill[qmblue] ({1.4*cos(30)},{1.4*sin(30)}) circle (0.12);
+    \draw[->, qmteal] (0.8,0) arc[start angle=0, end angle=30, radius=0.8]; \node[qmteal] at (1.15,0.3) {$\omega t$};
+    \draw[->, thick, qmorange] (1.6,1.7) arc[start angle=50, end angle=90, radius=1.9];
+    \node[qmorange] at (1.5,2.25) {$\omega$};
+    \node[qmblue] at (0.45,0.62) {$r$};
+    \node[align=center] at (0,-3.0) {(a) 在水平面內勻速轉動的直桿上的珠子\\（俯視）：$\theta = \omega t$};
+  \end{scope}
+  % (b) 懸點上下振動的擺
+  \begin{scope}[xshift=7.2cm, yshift=0.8cm]
+    \draw[<->, thick, qmorange] (-1.0,0.75) -- (-1.0,-0.45) node[midway, left] {$a\cos\Omega t$};
+    \fill[qmgray!40] (-0.6,0) rectangle (0.6,0.25); \draw[thick] (-0.6,0) -- (0.6,0);
+    \fill (0,0) circle (0.05);
+    \coordinate (P) at ({2.3*sin(25)},{-2.3*cos(25)});
+    \draw[dashed, qmgray] (0,0) -- (0,-2.6);
+    \draw[thick] (0,0) -- (P);
+    \fill[qmblue] (P) circle (0.13);
+    \draw[->, qmteal] (0,-0.8) arc[start angle=-90, end angle=-65, radius=0.8]; \node[qmteal] at (0.22,-1.05) {$\theta$};
+    \node[align=center] at (0,-3.8) {(b) 懸點按 $y_s = a\cos\Omega t$ 上下振動的擺};
+  \end{scope}
+\end{tikzpicture}
+\caption{兩個不定常約束。(a) 一條光滑直桿在水平面內以角速度 $\omega$ 繞一端轉動，珠子可以沿桿自由滑動。約束是「珠子在桿上」：$\theta = \omega t$，明顯含時間。
+剩下 1 個自由度：珠子到轉軸的距離 $r$。(b) 懸點被一個馬達帶動上下振動的擺。約束 $x^2 + (y - a\cos\Omega t)^2 = l^2$ 含時間；剩下 1 個自由度 $\theta$。}
+\label{fig:f1-rheonomic}
+\end{figure}
+
+圖~\ref{fig:f1-rheonomic} 的兩個例子都是\textbf{完整}的（等式、只含位置和時間），但\textbf{不定常}。它們的變換方程明顯含 $t$：
+\begin{equation}
+  \text{(a)}\ \ x = r\cos\omega t,\ \ y = r\sin\omega t; \qquad\qquad
+  \text{(b)}\ \ x = l\sin\theta,\ \ y = a\cos\Omega t - l\cos\theta .
+  \label{eq:f1-rheo-transform}
+\end{equation}
+\begin{symlist}
+  r & (a) 珠子到轉軸的距離（\si{m}），是廣義座標 \\
+  \omega & (a) 直桿的角速度（\si{\radian\per\second}），由外界（馬達）規定，\textbf{不是}未知數 \\
+  \theta & (b) 擺繩與豎直的夾角，是廣義座標 \\
+  a,\ \Omega & (b) 懸點振動的振幅（\si{m}）和角頻率（\si{\radian\per\second}），由外界規定 \\
+  a\cos\Omega t & (b) 懸點在時間 $t$ 的高度（\si{m}）
+\end{symlist}
+不定常約束有一個重要的後果：約束本身在動，所以約束力\textbf{可以做功}。例如 (a) 中直桿推着珠子轉，珠子的動能會不斷增加（能量來自馬達）。
+這一點在 \S\ref{sec:f1-virtual} 定義「虛位移」時非常關鍵：我們會把時間「凍結」，令約束暫時不動。
+
+\begin{example}[寫出不定常約束下的動能]
+用式~\eqref{eq:f1-rheo-transform}(a)，求轉動直桿上的珠子（質量 $m$）的動能，並指出哪一項來自珠子沿桿的滑動、哪一項來自直桿的轉動。
+\begin{solution}
+這其實就是極座標 $(r, \theta)$ 加上約束 $\theta = \omega t$。由式~\eqref{eq:f1-polar-v2}，$v^2 = \dot r^2 + r^2\dot\theta^2$，而 $\dot\theta = \omega$：
+\[ T = \frac{1}{2}m\left(\dot r^2 + r^2\omega^2\right). \]
+也可以直接微分驗證：$\dot x = \dot r\cos\omega t - r\omega\sin\omega t$，$\dot y = \dot r\sin\omega t + r\omega\cos\omega t$，平方相加，交叉項抵消，得同一結果。
+
+$\frac{1}{2}m\dot r^2$ 來自沿桿滑動；$\frac{1}{2}mr^2\omega^2$ 來自直桿帶着珠子轉。注意後者含 $r$ 卻不含 $\dot r$——珠子離軸越遠，被帶着轉的速度越快。
+第 3 章會由這個 $T$ 得到運動方程 $\ddot r = \omega^2 r$：珠子被「甩」向外，距離按指數增長。
+\end{solution}
+\end{example}
+
+\subsection{不等式約束}
+
+有些約束不是等式，而是\textbf{不等式}。最常見的例子：
+\begin{itemize}
+  \item 一粒小石子放在一個光滑大圓球的頂部滑下：它必須在球面\textbf{上或外面}，$r \ge R$；
+  \item 氣體分子在一個箱子裏：每個座標都在箱子的範圍內，$0 \le x \le a$；
+  \item 一條繩子可以拉、不可以推：擺錘到懸點的距離 $\le l$（繩子鬆弛時擺錘可以更近）。
+\end{itemize}
+不等式約束不能用來刪去座標。常見的處理方法是：先\textbf{假設}約束是等式（石子貼着球面），算出運動和約束力；
+當約束力算出來變成「不可能」的值（球面要「拉住」石子，即 $N < 0$），就知道約束在那一刻失效，之後改用自由運動處理。
+
+\begin{example}[石子在哪裏離開球面？]
+一粒小石子由半徑 $R$ 的光滑半球頂部以幾乎為零的速度開始滑下。求它離開球面時的角度（由頂部量起）。
+\begin{solution}
+\textbf{第一步：假設貼着球面。}用極座標，原點在球心，$\theta$ 由豎直向上量起。約束（暫時當等式）：$r = R$。
+
+\textbf{第二步：能量守恆求速度。}下降高度 $R - R\cos\theta$：$\frac{1}{2}mv^2 = mgR(1 - \cos\theta)$，即 $v^2 = 2gR(1 - \cos\theta)$。
+
+\textbf{第三步：徑向的牛頓方程求支持力。}向心加速度 $\frac{v^2}{R}$ 指向球心；指向球心的合力是重力分量 $mg\cos\theta$ 減去支持力 $N$：
+\[ mg\cos\theta - N = \frac{mv^2}{R} = 2mg(1 - \cos\theta) \quad\Longrightarrow\quad N = mg(3\cos\theta - 2). \]
+
+\textbf{第四步：約束失效的條件。}球面只能推、不能拉，所以要求 $N \ge 0$。$N = 0$ 時 $\cos\theta = \frac{2}{3}$，$\theta = \arccos\frac{2}{3} \approx \ang{48.2}$。
+此後石子離開球面，做拋體運動。
+
+\textbf{意義：}答案與 $R$、$m$、$g$ 都無關。石子離開時已下降了 $R\left(1 - \frac{2}{3}\right) = \frac{R}{3}$。
+這個例子顯示，即使我們想「不理會」約束力，有時仍要把它算出來，才知道約束還成不成立。
+\end{solution}
+\end{example}
+
+\begin{symlist}
+  R & 半球的半徑（\si{m}） \\
+  \theta & 石子與球心的連線和豎直向上方向的夾角 \\
+  N & 球面對石子的支持力（\si{N}）；$N \ge 0$ 是「只能推、不能拉」的數學寫法 \\
+  \cos\theta = \frac{2}{3} & 離開球面的條件，對任何半徑都一樣
+\end{symlist}
+
+\subsection{非完整約束：滾動的硬幣}
+
+現在來看最奇怪的一類約束。把一個半徑 $R$ 的硬幣豎直立在桌面上，讓它\textbf{只滾不滑}（圖~\ref{fig:f1-coin}）。為了簡單，假設硬幣一直保持豎直（不傾倒）。
+
+\paragraph{描述位形需要幾個數字？}
+\begin{itemize}
+  \item 硬幣與桌面接觸點的位置 $(x, y)$：2 個；
+  \item 硬幣平面的朝向（車頭方向）$\phi$：由 $x$ 軸量起的角度，1 個；
+  \item 硬幣繞自己的軸轉了多少，$\psi$（例如硬幣上「人頭」的位置）：1 個。
+\end{itemize}
+共 4 個：$(x, y, \phi, \psi)$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, x={(1cm,0cm)}, y={(0.55cm,0.4cm)}, z={(0cm,1cm)}]
+  % 桌面
+  \fill[qmgray!12] (-1,-1.5,0) -- (6,-1.5,0) -- (6,4.5,0) -- (-1,4.5,0) -- cycle;
+  \draw[->] (0,0,0) -- (5.6,0,0) node[right] {$x$};
+  \draw[->] (0,0,0) -- (0,3.2,0) node[left] {$y$};
+  % 接觸點
+  \coordinate (C) at (3,1.5,0);
+  % 硬幣：在方向 phi=35 的豎直平面
+  \def\ph{35}
+  \draw[thick, qmorange, fill=qmorange!20, domain=0:360, samples=60, smooth, variable=\t]
+     plot ({3+1.3*sin(\t)*cos(\ph)}, {1.5+1.3*sin(\t)*sin(\ph)}, {1.3-1.3*cos(\t)});
+  \coordinate (Cen) at (3,1.5,1.3);
+  \fill (Cen) circle (0.04);
+  \draw[qmorange!70!black, thick] (Cen) -- ({3+1.3*sin(130)*cos(\ph)}, {1.5+1.3*sin(130)*sin(\ph)}, {1.3-1.3*cos(130)});
+  \node[qmorange!70!black] at ({3+0.75*sin(110)*cos(\ph)}, {1.5+0.75*sin(110)*sin(\ph)}, {1.3-0.75*cos(110)+0.25}) {$\psi$};
+  \fill[qmred] (C) circle (0.06);
+  \node[qmred, below left] at (C) {$(x, y)$};
+  % 前進方向
+  \draw[->, very thick, qmblue] (C) -- ++({1.6*cos(\ph)},{1.6*sin(\ph)},0) node[right] {$\vec v$};
+  \draw[dashed, qmgray] (C) -- ++(2.0,0,0);
+  \draw[->, qmteal] ($(C)+(1.3,0,0)$) arc[start angle=0, end angle=40, radius=1.3];
+  \node[qmteal] at ($(C)+(1.75,0.2,0)$) {$\phi$};
+\end{tikzpicture}
+\caption{豎直滾動的硬幣。位形要 4 個數字：接觸點 $(x, y)$、硬幣平面的朝向 $\phi$、硬幣繞自身軸轉過的角度 $\psi$。
+「只滾不滑」要求接觸點的速度 $\vec v$ 沿硬幣平面的方向（不能側滑），而且大小等於 $R\dot\psi$（不能打滑）。}
+\label{fig:f1-coin}
+\end{figure}
+
+\paragraph{「只滾不滑」的數學。}硬幣每轉過 $\dd\psi$，接觸點就沿硬幣平面的方向前進 $R\,\dd\psi$（像在地上滾一個車輪，冊B 第 8 章的「純滾動」）。
+前進的方向是 $(\cos\phi, \sin\phi)$，所以
+\begin{equation}
+  \dot x = R\dot\psi\cos\phi, \qquad \dot y = R\dot\psi\sin\phi .
+  \label{eq:f1-coin}
+\end{equation}
+\begin{symlist}
+  x,\ y & 接觸點在桌面上的座標（\si{m}） \\
+  \phi & 硬幣平面與 $x$ 軸的夾角，即滾動方向（\si{rad}） \\
+  \psi & 硬幣繞自己的軸轉過的角度（\si{rad}） \\
+  R & 硬幣半徑（\si{m}） \\
+  R\dot\psi & 硬幣邊緣的線速度，等於接觸點前進的速率（\si{\metre\per\second}）
+\end{symlist}
+這是兩條約束。如果它們能像完整約束那樣各刪去一個座標，自由度就是 $4 - 2 = 2$。真的是這樣嗎？
+
+\paragraph{關鍵測試：能不能回到同一位置，但 $\psi$ 不同？}
+如果式~\eqref{eq:f1-coin} 等價於某個完整約束 $f(x, y, \phi, \psi) = 0$，那麼 $\psi$ 就由 $(x, y, \phi)$ 決定：同一個 $(x, y, \phi)$ 只能對應一個（或幾個分立的）$\psi$。
+現在做一個實驗（圖~\ref{fig:f1-coin-paths}）：硬幣由原點出發，朝東（$\phi = 0$），要去到 $(\SI{10}{cm}, 0)$，最後仍然朝東。
+\begin{itemize}
+  \item \textbf{路線 A：}直接向東滾 \SI{10}{cm}。$\psi$ 增加 $\frac{10}{R}$。
+  \item \textbf{路線 B：}原地轉向北（在接觸點上原地打轉，$x, y, \psi$ 都不變，只有 $\phi$ 改變）；向北滾 \SI{5}{cm}；原地轉向東；向東滾 \SI{10}{cm}；原地轉向南；向南滾 \SI{5}{cm}；原地轉向東。
+        共滾了 \SI{20}{cm}，$\psi$ 增加 $\frac{20}{R}$。
+\end{itemize}
+兩條路線到達\textbf{同一個} $(x, y, \phi)$，但 $\psi$ 相差 $\frac{10}{R}$（取 $R = \SI{1}{cm}$，相差 10 弧度，約 1.6 圈）。
+適當調整繞道的長度，可以令 $\psi$ 相差\textbf{任意}值。所以 $\psi$ 與 $(x, y, \phi)$ 之間\textbf{沒有任何}關係式 $f = 0$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=0.8]
+  \draw[step=1, qmgray!25] (-0.5,-1.0) grid (11.5,6.5);
+  \draw[->] (-0.5,0) -- (11.8,0) node[right] {$x$（cm）};
+  \draw[->] (0,-1.0) -- (0,6.8) node[above] {$y$（cm）};
+  \foreach \x in {0,5,10} \node[below, font=\scriptsize] at (\x,-0.05) {\x};
+  \node[left, font=\scriptsize] at (0,5) {5};
+  % A
+  \draw[->, ultra thick, qmblue] (0,0.12) -- (10,0.12);
+  \node[qmblue, above, font=\small] at (5,0.15) {路線 A：滾 \SI{10}{cm}};
+  % B
+  \draw[->, ultra thick, qmorange] (0.15,0) -- (0.15,5) -- (9.85,5) -- (9.85,0.25);
+  \node[qmorange, above, font=\small] at (5,5.05) {路線 B：滾 $5 + 10 + 5 = \SI{20}{cm}$};
+  % turning marks
+  \foreach \p in {(0.15,0),(0.15,5),(9.85,5),(9.85,0.25)} { \draw[qmpurple, thick] \p circle (0.25); }
+  \node[qmpurple, font=\scriptsize, align=left, anchor=west] at (1.2,2.6) {紫圈：原地打轉\\（只改變 $\phi$）};
+  \fill[qmred] (0,0) circle (0.12); \fill[qmred] (10,0) circle (0.12);
+  \node[qmred, font=\scriptsize, align=left, anchor=west] at (10.5,0.9) {終點相同\\朝東};
+\end{tikzpicture}
+\caption{滾動硬幣的「繞道實驗」。兩條路線由同一個 $(x, y, \phi)$ 出發、到達同一個 $(x, y, \phi)$，但硬幣滾過的距離不同（\SI{10}{cm} 對 \SI{20}{cm}），
+所以最後的轉角 $\psi$ 不同。可見 $\psi$ 不是 $(x, y, \phi)$ 的函數：四個座標都要獨立地給出，位形的自由度是 4，不是 2。}
+\label{fig:f1-coin-paths}
+\end{figure}
+
+\begin{definition}[非完整約束]
+不能寫成式~\eqref{eq:f1-holonomic} 那樣只含位置的等式的約束，稱為\kw{非完整約束}{nonholonomic constraint}。
+最重要的一類是限制\textbf{速度}、而又不能積分成位置關係的約束，例如滾動硬幣的式~\eqref{eq:f1-coin}。
+\end{definition}
+
+結論是：滾動硬幣的\textbf{位形}需要 4 個獨立數字（任何 $(x, y, \phi, \psi)$ 都可以到達），但在每一刻，\textbf{速度}只有 2 個可以自由選擇（$\dot\psi$ 和 $\dot\phi$，其餘由式~\eqref{eq:f1-coin} 決定）。
+「位置的自由」和「速度的自由」不一樣多，這是非完整約束的標誌。
+
+\paragraph{對比：沿直線滾動的圓柱。}如果一個圓柱只能沿 $x$ 軸滾（例如在一條直的路軌上），只滾不滑的條件是 $\dot x = R\dot\psi$。
+這一條可以直接對時間積分：$x = R\psi + \text{常數}$。這是一條只含位置的等式，所以是\textbf{完整}約束，可以刪去 $\psi$，圓柱只有 1 個自由度。
+硬幣的式~\eqref{eq:f1-coin} 不能這樣積分，原因是右邊有 $\cos\phi$，而 $\phi$ 本身在變：滾一段距離後 $x$ 改變多少，取決於這段路上 $\phi$ 怎樣變，即取決於\textbf{走哪條路}。
+
+\begin{keyidea}[判斷完整還是非完整：路線測試]
+把約束寫成速度之間的關係。問：\textbf{由同一個起點到同一個終點，沿不同路線走，某個座標的改變量會不會不同？}
+\begin{itemize}
+  \item 不會（改變量只取決於起點和終點）$\Rightarrow$ 約束可以積分成位置的等式 $\Rightarrow$ \textbf{完整}；
+  \item 會 $\Rightarrow$ 不存在這樣的等式 $\Rightarrow$ \textbf{非完整}。
+\end{itemize}
+這與冊A 第 16 章「保守力：功與路徑無關」以及冊C 第 8 章「狀態函數與過程量」是同一個數學概念：完整約束像內能（只看狀態），非完整約束像熱和功（看過程）。
+\end{keyidea}
+
+\subsection{泊車：非完整約束的日常例子}
+
+汽車是非完整約束最熟悉的例子。後輪不能側滑，所以汽車不能直接向旁邊移動。但它的位形 $(x, y, \phi)$（位置和車頭方向）有 3 個自由度，
+而司機只有兩個控制：油門（前進、後退）和方向盤。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 路邊
+  \fill[qmgray!20] (-1,-0.6) rectangle (11,0); \draw[thick] (-1,0) -- (11,0);
+  \node[font=\scriptsize] at (10.2,-0.3) {行人路};
+  % 前後車
+  \draw[fill=qmgray!50, rounded corners=3pt] (-0.8,0.15) rectangle (2.2,1.35); \node at (0.7,0.75) {前車};
+  \draw[fill=qmgray!50, rounded corners=3pt] (7.6,0.15) rectangle (10.6,1.35); \node at (9.1,0.75) {後車};
+  % 起點車
+  \draw[fill=qmblue!25, draw=qmblue, thick, rounded corners=3pt] (2.4,1.9) rectangle (5.2,3.0);
+  \node[qmblue] at (3.8,2.45) {起點};
+  % 終點
+  \draw[fill=qmorange!25, draw=qmorange, thick, rounded corners=3pt, dashed] (3.3,0.2) rectangle (6.1,1.3);
+  \node[qmorange] at (4.7,0.75) {終點};
+  % 路徑：後退 S 形
+  \draw[->, very thick, qmred] (5.1,2.45) .. controls (6.6,2.45) and (6.9,1.6) .. (7.1,1.1);
+  \draw[->, very thick, qmred] (7.1,1.1) .. controls (7.2,0.8) and (6.6,0.75) .. (6.0,0.75);
+  \node[qmred, font=\scriptsize, align=left, anchor=west] at (6.0,3.0) {\ding{172} 倒後並向左扭軚\\\ding{173} 再向右扭軚擺正};
+  % 側移不可
+  \draw[->, very thick, qmgray, dashed] (3.8,1.85) -- (3.8,1.4);
+  \node[qmgray, font=\scriptsize, align=left, anchor=east] at (3.5,1.6) {直接側移：\\不可能};
+\end{tikzpicture}
+\caption{泊車（側泊）。車不能直接向旁邊移動（灰色虛線箭頭），因為輪胎不能側滑——這是速度上的約束。
+但透過「倒後扭軚、再反扭軚」的組合，車仍然可以到達旁邊的位置，而且車頭方向不變。
+可以到達任何 $(x, y, \phi)$，說明這個約束不減少位形的自由度：它是非完整約束。}
+\label{fig:f1-parking}
+\end{figure}
+
+如果「不能側滑」是一條完整約束，它會把 3 個自由度減到 2 個，有些 $(x, y, \phi)$ 就永遠到達不了——例如正旁邊的車位。
+但每個司機都知道，只要願意多來回幾次，正旁邊的車位一定泊得進去。這就是「非完整」的意思：\textbf{約束限制了每一刻可以怎樣動，卻不限制最終可以到達哪裏}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=qmblue, fill=qmblue!6, rounded corners, align=center, font=\small, text width=2.7cm, minimum height=1.0cm},
+  leaf/.style={draw=qmteal, fill=qmteal!6, rounded corners, align=left, font=\scriptsize, text width=3.2cm},
+  ->, >=Stealth, thick]
+  \node[box] (all) at (0,0) {約束};
+  \node[box] (hol) at (-4.2,-1.8) {完整約束\\$f(\vec r_1, \dots, t) = 0$};
+  \node[box, draw=qmred, fill=qmred!6] (non) at (4.2,-1.8) {非完整約束};
+  \node[box] (scl) at (-5.9,-3.9) {定常\\（不含 $t$）};
+  \node[box] (rhe) at (-1.97,-3.9) {不定常\\（含 $t$）};
+  \node[box] (ineq) at (1.97,-3.9) {不等式};
+  \node[box] (vel) at (5.9,-3.9) {不可積分的\\速度關係};
+  \draw (all) -- (hol); \draw (all) -- (non);
+  \draw (hol) -- (scl); \draw (hol) -- (rhe);
+  \draw (non) -- (ineq); \draw (non) -- (vel);
+  \node[leaf] at (-5.9,-5.6) {單擺、鐵線上的珠子、剛體、阿特午德機};
+  \node[leaf] at (-1.97,-5.6) {轉動直桿上的珠子、懸點振動的擺、升降機中的擺};
+  \node[leaf] at (1.97,-5.6) {由球頂滑下的石子 $r \ge R$、箱中的氣體、繩（只能拉）};
+  \node[leaf] at (5.9,-5.6) {滾動的硬幣、汽車輪胎、溜冰鞋的冰刀};
+\end{tikzpicture}
+\caption{約束的分類。左邊的完整約束可以「吸收」進廣義座標，每條減少一個自由度；右邊的非完整約束不能。
+本冊的拉格朗日方程（\S\ref{sec:f1-lagrange}）先處理左邊；不等式約束用「先假設等式、再檢查約束力」處理；不可積分的速度約束在第 4 章 \S4.6（選讀）處理。}
+\label{fig:f1-constraint-tree}
+\end{figure}
+
+\begin{example}[判斷約束的類型]
+判斷下列約束是完整還是非完整、定常還是不定常：
+(a) 一粒珠子在一個半徑隨時間增大的氣球表面上滑動，$r = R_0 + ut$；
+(b) 一個球在水平桌面上只滾不滑（球可以向任何方向滾）；
+(c) 一個圓柱沿一個固定斜面向下只滾不滑（不轉彎）；
+(d) 兩個質點由一條長 $\ell_{\text{繩}}$ 的軟繩連着（繩可以鬆弛）。
+\begin{solution}
+\textbf{(a)} $f = \abs{\vec r} - R_0 - ut = 0$：只含位置和時間的等式 $\Rightarrow$ 完整、\textbf{不定常}。
+
+\textbf{(b)} 和硬幣一樣：接觸點的速度要等於零，給出速度之間的關係，但球可以沿不同路線滾到同一點而轉角不同（試想把球沿一個正方形滾一圈回到原點，球上的標記通常不會回到原位）$\Rightarrow$ \textbf{非完整}、定常。
+
+\textbf{(c)} 只沿一條直線滾：$\dot s = R\dot\psi$，積分得 $s = R\psi + \text{常數}$ $\Rightarrow$ 完整、定常。圓柱只有 1 個自由度。
+
+\textbf{(d)} $\abs{\vec r_1 - \vec r_2} \le \ell_{\text{繩}}$：不等式 $\Rightarrow$ 非完整（不等式類）、定常。繩繃緊時可當作完整約束處理，但要檢查張力是否為正。
+\end{solution}
+\end{example}
+
+\begin{think}[常見誤解：「只要有滾動，約束就是非完整的」]
+\textbf{不對。}沿一條固定路線（直線、圓軌道）的滾動是完整的，因為「滾過的距離 $=$ $R \times$ 轉角」可以積分。
+非完整性來自\textbf{可以轉彎}：轉彎令「走了多遠」與「到了哪裏」脫鉤。火車輪子在路軌上滾（路線固定）是完整的；汽車輪子在停車場上滾（可以轉彎）是非完整的。
+\end{think}
+
+\begin{think}[常見誤解：「非完整約束只是數學上的奇怪例子」]
+\textbf{剛好相反。}所有輪式交通工具、滾珠、溜冰、甚至貓在半空中翻身（貓靠身體的形變，在角動量為零的情況下改變朝向）都涉及非完整約束。
+機械人學中有一整個領域研究非完整系統的路徑規劃：例如怎樣以最少的來回次數把拖着貨櫃的貨車倒入貨倉。
+本冊主要處理完整系統，只是因為它們的數學比較簡單，而且已經涵蓋了大部分基礎物理。
+\end{think}
+
+\begin{physmeaning}[物理意義：約束限制的是「位置」還是「怎樣移動」]
+\textbf{1. 為什麼重要。}完整約束把系統限制在位形空間中一個較小的「曲面」上（\S\ref{sec:f1-config}），可以用較少的廣義座標描述——這是拉格朗日方法最乾淨的情況。
+非完整約束不縮小可以到達的位形，只限制每一刻的移動方向；它們不能用來減少座標，要另外處理（第 4 章的拉格朗日乘數）。
+
+\textbf{2. 接近它的例子：}只滾不滑的硬幣、汽車、溜冰鞋——都是「速度受限、位置不受限」。
+\textbf{違反它的例子（即完整的情況）：}火車在路軌上、齒輪咬合（兩個齒輪的轉角之比固定，$R_1\theta_1 = R_2\theta_2$，可以積分）、鐘錶的齒輪組——
+這些系統的約束直接把位置綁在一起，自由度真的減少了。
+
+\textbf{3. 科技應用：}自動泊車系統、掃地機械人、火星車的路徑規劃都必須考慮非完整約束；
+相反，工業機械臂的關節是完整約束，路徑規劃簡單得多。衛星和太空人在無外力下靠轉動內部的飛輪或擺動手腳改變朝向，也是利用了非完整性。
+\end{physmeaning}
+
+\begin{simplebox}
+有些約束直接限制「東西可以在哪裏」：珠子必須在鐵線上、擺錘必須離懸點 $l$。這叫完整約束，可以用來減少要追蹤的數字。
+有些約束只限制「東西可以怎樣動」：車輪只能向前滾、不能向旁邊滑。可是只要肯多來回幾次，車仍然可以到達任何位置和方向，所以這種約束不能減少要追蹤的數字。
+這叫非完整約束。判斷方法：換一條路線走，結果會不會不同？會，就是非完整。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 完整約束 $f(\vec r_1, \dots, \vec r_N, t) = 0$：每條減少一個自由度；含 $t$ 的叫不定常（約束本身在動，約束力可以做功），不含 $t$ 的叫定常。
+  \item 不等式約束（$r \ge R$）：先當等式處理，再用「約束力的正負」判斷何時失效（例如石子在 $\cos\theta = \frac{2}{3}$ 處離開球面）。
+  \item 不可積分的速度約束（滾動的硬幣、汽車）：位形自由度不減少，但每刻的獨立速度減少；用「路線測試」判斷。
+  \item 本冊的拉格朗日方程主要處理完整約束；非完整約束在第 4 章處理。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{廣義速度與位形空間}
+\label{sec:f1-config}
+% ------------------------------------------------------------
+
+\begin{bridge}
+現在我們有了一組廣義座標 $q_1, \dots, q_n$，它們把約束吸收了進去。系統運動時，這些數字隨時間改變。
+本節先為「$q$ 隨時間改變得多快」引入記號——\textbf{廣義速度} $\dot q_j$；再換一個角度看：把 $n$ 個廣義座標當作一個 $n$ 維空間的座標，
+系統的每一個位形就是這個空間中的\textbf{一個點}，整個運動就是一條\textbf{曲線}。
+最後，我們要把每個質點的真實速度寫成廣義速度的函數，從而寫出動能 $T$——這是 \S\ref{sec:f1-lagrange} 需要的最後一塊材料。
+\end{bridge}
+
+\subsection{點記號與廣義速度}
+
+本冊沿用牛頓的\textbf{點記號}：在一個量上加一點，表示它對時間的導數；加兩點，表示二階導數。
+\begin{equation}
+  \dot q = \td{q}{t}, \qquad \ddot q = \frac{\dd^2 q}{\dd t^2} = \td{\dot q}{t} .
+  \label{eq:f1-dot}
+\end{equation}
+\begin{symlist}
+  q & 某一個廣義座標，是時間的函數 $q(t)$ \\
+  \dot q & $q$ 對時間的一階導數：$q$ 每秒改變多少（單位是「$q$ 的單位」乘 \si{\per\second}） \\
+  \ddot q & $q$ 對時間的二階導數：$\dot q$ 每秒改變多少（單位是「$q$ 的單位」乘 \si{\per\second\squared}）
+\end{symlist}
+這種記號只用於\textbf{對時間}的導數。對其他變數的導數仍然寫成分數形式，例如 $\td{y}{x}$。
+
+\begin{definition}[廣義速度]
+廣義座標對時間的導數 $\dot q_1, \dot q_2, \dots, \dot q_n$ 稱為\kw{廣義速度}{generalized velocities}。
+\end{definition}
+
+\conceptcard{廣義速度}{generalized velocity}
+{廣義座標的變化率 $\dot q_j$。它告訴我們「描述系統的那個數字」每秒改變多少。它的單位隨 $q_j$ 而定：
+$q_j$ 是長度，$\dot q_j$ 是 \si{\metre\per\second}；$q_j$ 是角度，$\dot q_j$ 是 \si{\radian\per\second}（角速度）。}
+{單擺 $q = \theta$：在 $\ang{60}$ 振幅、$l = \SI{1.0}{m}$ 時，經過最低點的 $\dot\theta = \sqrt{\frac{2g(1 - \cos\ang{60})}{l}} \approx \SI{3.13}{\radian\per\second}$；
+阿特午德機 $q = x$：$\dot x$ 是繩子的速率；地球自轉的 $\dot\phi = \SI{7.29e-5}{\radian\per\second}$。}
+{汽車的轉速錶（引擎曲軸轉角的 $\dot q$）、時速錶（車輪轉角的 $\dot q$ 乘輪半徑）、機械臂每個關節的角速度感應器，量的都是廣義速度。
+控制器直接用它們，而不必先換算成每一塊零件的速度。}
+{\textbf{儀錶板。}汽車儀錶板不會告訴你每顆螺絲的速度，只給你幾個讀數（車速、引擎轉速）；
+有了這幾個讀數和車的結構，就可以算出任何一點的速度。廣義速度就是系統的「儀錶板讀數」。}
+
+\begin{think}[常見誤解：「$\dot q$ 一定是速度，單位是 \si{\metre\per\second}」]
+只有當 $q$ 是長度時才是。單擺的 $\dot\theta$ 是角速度（\si{\radian\per\second}）；要得到擺錘的速度，要乘繩長：$v = l\dot\theta$。
+若 $q$ 是第 8 章的某個簡正座標，$\dot q$ 的單位可能是 \si{\kilogram\tothe{0.5}\metre\per\second} 之類的組合。
+所以寫動能時，一定要先把真實的速度寫出來，不要把 $\frac{1}{2}m\dot q^2$ 當作理所當然。
+\end{think}
+
+\subsection{位形空間：系統是一個點}
+
+\begin{definition}[位形空間]
+以 $n$ 個廣義座標 $(q_1, \dots, q_n)$ 為座標的 $n$ 維空間，稱為系統的\kw{位形空間}{configuration space}。
+系統的每一個位形（所有質點的位置）對應位形空間中的一個點；系統的運動對應位形空間中的一條曲線 $\big(q_1(t), \dots, q_n(t)\big)$。
+\end{definition}
+
+位形空間不是我們居住的三維空間。即使系統的所有質點都在一個平面上，位形空間也可以是任何維數，形狀也可以很特別。
+下面用「由淺入深」的四個例子建立直覺（圖~\ref{fig:f1-config-spaces}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % (a) 珠子：直線
+  \begin{scope}
+    \draw[very thick, qmblue, <->] (-1.5,0) -- (1.5,0);
+    \fill[qmred] (0.5,0) circle (0.09);
+    \node[above] at (0.5,0.05) {$x$};
+    \node[align=center] at (0,-1.6) {(a) 鐵線上的珠子\\$n = 1$：一條直線};
+  \end{scope}
+  % (b) 單擺：圓
+  \begin{scope}[xshift=4.0cm]
+    \draw[very thick, qmblue] (0,0) circle (0.9);
+    \fill[qmred] (40:0.9) circle (0.09);
+    \node at (40:1.25) {$\theta$};
+    \node[font=\scriptsize] at (0,0) {$\theta \sim \theta + 2\pi$};
+    \node[align=center] at (0,-1.6) {(b) 單擺\\$n = 1$：一個圓};
+  \end{scope}
+  % (c) 雙擺：環面
+  \begin{scope}[xshift=8.4cm]
+    \draw[very thick, qmblue] (0,0) ellipse (1.6 and 0.8);
+    \draw[thick, qmblue] (-0.75,0.05) .. controls (-0.3,-0.25) and (0.3,-0.25) .. (0.75,0.05);
+    \draw[thick, qmblue] (-0.6,-0.08) .. controls (-0.2,0.15) and (0.2,0.15) .. (0.6,-0.08);
+    \draw[qmteal, thick] (0,-0.21) .. controls (0.25,-0.4) and (0.25,-0.65) .. (0,-0.8);
+    \draw[qmteal, thick, densely dashed] (0,-0.21) .. controls (-0.2,-0.4) and (-0.2,-0.65) .. (0,-0.8);
+    \draw[qmorange, thick] (0,0) ellipse (1.2 and 0.52);
+    \fill[qmred] (1.05,0.25) circle (0.08);
+    \node[qmorange, font=\scriptsize] at (1.45,0.72) {$\theta_1$};
+    \node[qmteal, font=\scriptsize] at (0.42,-0.62) {$\theta_2$};
+    \node[align=center] at (0,-1.6) {(c) 雙擺\\$n = 2$：環面（甜甜圈表面）};
+  \end{scope}
+  % (d) 球面擺：球面
+  \begin{scope}[xshift=12.6cm]
+    \shade[ball color=qmblue!20] (0,0) circle (0.9);
+    \draw[qmblue] (0,0) circle (0.9);
+    \draw[qmblue, densely dashed] (-0.9,0) arc[start angle=180, end angle=360, x radius=0.9, y radius=0.25];
+    \fill[qmred] (0.35,0.5) circle (0.08);
+    \node[align=center] at (0,-1.6) {(d) 球面擺\\$n = 2$：球面};
+  \end{scope}
+\end{tikzpicture}
+\caption{四個系統的位形空間，由淺入深。紅點是系統在某一刻的位形。(a) 珠子的 $x$ 可以是任何實數：一條直線。
+(b) 單擺的 $\theta$ 與 $\theta + 2\pi$ 是同一個位置：直線首尾相接成一個圓。
+(c) 雙擺有兩個角度，每個都「首尾相接」：一個環面，沿橙色圈走是改變 $\theta_1$，沿綠色圈走是改變 $\theta_2$。
+(d) 球面擺的擺錘可以在整個球面上：位形空間就是一個球面。}
+\label{fig:f1-config-spaces}
+\end{figure}
+
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{鐵線上的珠子：}唯一的廣義座標 $x$ 可以取任何值，位形空間是一條直線。珠子來回滑動，就是位形空間中的點在直線上來回移動。
+  \item \textbf{單擺：}$\theta$ 和 $\theta + 2\pi$ 描述\textbf{同一個}位置（擺錘轉了一整圈回到原處）。所以位形空間不是無限長的直線，而是一個\textbf{圓}。
+        如果擺錘有足夠能量一直向同一方向轉圈，位形空間中的點就沿圓一直轉。
+  \item \textbf{雙擺：}兩個角度 $(\theta_1, \theta_2)$，每一個都是一個圓。兩個圓「相乘」得到一個\kw{環面}{torus}——甜甜圈的表面。
+        也可以把它畫成一個正方形 $-\pi \le \theta_1, \theta_2 \le \pi$，並規定\textbf{左右兩邊是同一條邊、上下兩邊是同一條邊}（像舊式電子遊戲中由右邊走出畫面、從左邊走回來）。
+  \item \textbf{球面擺：}擺錘可以在半徑 $l$ 的整個球面上（除了繩子鬆弛的情況），位形空間就是一個二維球面，廣義座標 $(\theta, \phi)$ 是球面上的「經緯度」。
+\end{enumerate}
+四個例子連回 \S\ref{sec:f1-dof}：位形空間的維數 \textbf{就是}自由度。直線和圓是一維的，環面和球面是二維的——雖然我們把它們畫在三維空間中，但在曲面上只需兩個數字就能定位。
+
+\paragraph{運動就是位形空間中的一條曲線。}系統隨時間運動，位形空間中的點就畫出一條曲線。廣義速度 $(\dot q_1, \dots, \dot q_n)$ 就是這條曲線的「切線方向」和「走得多快」。
+圖~\ref{fig:f1-dp-config-traj} 是用電腦數值解出的雙擺運動，畫在 $(\theta_1, \theta_2)$ 平面上。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=left, width=6.9cm, height=7.2cm,
+  xlabel={$\theta_1$（度）}, ylabel={$\theta_2$（度）},
+  xmin=-14, xmax=14, ymin=-18, ymax=18,
+  title={\small (a) 小振幅：$\theta_1(0) = \ang{11.5}$，$\theta_2(0) = 0$},
+  grid=both, grid style={qmgray!20}]
+  \addplot[qmblue, thick, smooth] coordinates {
+  (11.5,0.0) (10.4,1.0) (7.5,3.8) (3.5,7.2) (-0.5,10.0) (-3.4,10.7) (-4.8,8.8) (-4.5,4.5) (-2.8,-1.5) (-0.8,-7.8) (0.6,-12.7) (0.7,-15.2) (-0.6,-14.8) (-3.1,-11.9) (-6.1,-7.2) (-8.7,-2.3) (-9.8,1.4) (-9.0,3.0) (-6.2,2.5) (-2.0,0.3) (2.6,-2.4) (6.4,-4.0) (8.7,-3.7) (9.1,-1.2) (7.6,3.3) (5.0,8.5) (2.2,13.1) (0.3,15.6) (-0.4,15.3) (0.4,12.3) (2.2,7.0) (4.3,0.7) (5.6,-4.8) (5.4,-8.4) (3.5,-9.5) (0.0,-8.2) (-4.2,-5.3) (-8.2,-2.2) (-10.7,-0.2) (-11.3,-0.1) (-9.9,-2.1) (-6.7,-5.5) (-2.8,-9.1) (0.8,-11.5) (3.2,-11.6) (4.0,-9.0) (3.2,-4.1) (1.4,2.3) (-0.5,8.5) (-1.4,12.9) (-0.9,14.8) (1.0,13.8) (4.0,10.5) (7.2,5.9) (9.6,1.5) (10.4,-1.3) (9.0,-2.0) (5.8,-0.7) (1.5,1.8) (-3.0,4.3) (-6.5,5.4) (-8.3,4.3) (-8.2,0.8) (-6.4,-4.3) (-3.8,-9.8) (-1.4,-14.1) (-0.1,-16.1) (-0.1,-15.2) (-1.4,-11.6) (-3.6,-6.1) (-5.6,-0.0) (-6.6,4.9) (-5.9,7.8) (-3.4,8.1) (0.5,6.3) (4.9,3.3) (8.7,0.7) (10.9,-0.5) (11.0,0.4) (9.1,3.2) (5.8,7.2) (2.1,10.8) (-1.0,12.8) (-2.8,12.2) (-3.0,9.0) (-1.8,3.5) (0.1,-3.1) (1.7,-9.0) (2.1,-12.8) (0.9,-14.0) (-1.6,-12.5) (-5.0,-8.9) (-8.3,-4.5) (-10.4,-0.9) (-10.7,1.1) (-8.9,0.9) (-5.3,-1.1) (-0.9,-4.0) (3.4,-6.2) (6.4,-6.5) (7.6,-4.5)};
+  \addplot[only marks, mark=*, mark size=2.2pt, qmred] coordinates {(11.5,0)};
+  \node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize] at (axis cs:12.3,-3.0) {1};
+  \node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize] at (axis cs:-9,13) {2};
+\end{axis}
+\begin{axis}[
+  at={(left.east)}, anchor=west, xshift=1.9cm,
+  width=6.9cm, height=7.2cm,
+  xlabel={$\theta_1$（度）}, ylabel={$\theta_2$（度）},
+  xmin=-180, xmax=180, ymin=-180, ymax=180,
+  xtick={-180,-90,0,90,180}, ytick={-90,0,90,180},
+  title={\small (b) 大振幅：$\theta_1(0) = \ang{120}$，$\theta_2(0) = \ang{-10}$},
+  grid=both, grid style={qmgray!20}]
+  \addplot[qmorange, thick, smooth] coordinates {
+  (120,-10) (118,-11) (116,-12) (113,-13) (109,-14) (104,-16) (98,-17) (92,-17) (84,-17) (76,-16) (67,-13) (57,-8) (45,-0) (31,11) (14,26) (-1,38) (-14,46) (-26,50) (-37,51) (-48,50) (-58,46) (-67,40) (-75,32) (-82,24) (-87,14) (-91,5) (-93,-4) (-93,-14) (-92,-24) (-89,-34) (-84,-45) (-76,-57) (-67,-71) (-57,-84) (-49,-95) (-40,-104) (-32,-111) (-25,-116) (-16,-119) (-8,-120) (1,-119) (11,-115) (21,-109) (31,-101) (40,-90) (49,-79) (56,-66) (62,-53) (65,-40) (66,-27) (65,-14) (61,1) (54,17) (44,37) (32,58) (22,75) (15,89) (9,101) (4,111) (-1,121) (-5,129) (-8,137) (-12,145) (-15,151) (-18,158) (-21,165) (-24,171) (-26,178) (-26.5,180)};
+  \addplot[qmorange, thick, smooth] coordinates {
+  (-26.5,-180) (-27,-178) (-28,-175) (-29,-167) (-31,-159) (-32,-151) (-33,-142) (-34,-132) (-36,-122) (-38,-111) (-41,-99) (-44,-85) (-49,-70) (-56,-52) (-61,-34) (-63,-19) (-63,-5) (-60,7) (-55,19) (-49,29) (-41,37) (-31,43) (-20,47) (-9,47) (4,44) (18,38) (33,28) (47,20) (60,14) (70,11) (79,9) (87,10) (94,11) (100,13) (105,15) (109,18) (112,20) (115,22) (116,24) (117,25) (117,26) (116,27) (114,27) (111,27) (108,27) (103,27) (98,27) (92,28) (85,29) (76,31) (66,36) (54,42) (41,49) (28,56) (15,59) (4,60) (-7,57) (-17,52) (-25,44) (-33,34) (-38,22) (-41,8) (-42,-7) (-40,-25) (-35,-44) (-32,-63) (-30,-79) (-29,-93) (-30,-105) (-32,-116) (-34,-127) (-37,-136) (-40,-145) (-43,-153) (-45,-161) (-48,-168) (-49,-174) (-50,-180)};
+  \addplot[qmorange, thick, smooth] coordinates {(-50,180) (-51,174) (-51,169) (-51,164) (-49,159) (-47,155) (-44,151)};
+  \addplot[only marks, mark=*, mark size=2.2pt, qmred] coordinates {(120,-10)};
+  \node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize] at (axis cs:-12,165) {3};
+  \node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize] at (axis cs:-12,-165) {3};
+\end{axis}
+\end{tikzpicture}
+\caption{雙擺（$m_1 = m_2$，$l_1 = l_2 = \SI{1}{m}$）的運動畫在位形空間 $(\theta_1, \theta_2)$ 中；兩擺錘由靜止放手，紅點是起點。曲線由電腦數值解運動方程得出（第 3 章會推導這些方程）。
+(a) 小振幅，畫出首 \SI{10}{s}：\ding{172} 由紅點出發；\ding{173} 曲線在一個平行四邊形範圍內來回編織，像冊B2 第 3 章的耦合擺。
+(b) 大振幅，畫出首 \SI{6}{s}：\ding{174} 曲線由上邊走出，立即從下邊走回來——因為 $\theta_2 = \ang{180}$ 和 $\ang{-180}$ 是同一個位置（下擺錘向上倒立）。
+正方形上下、左右兩邊「黏起來」就是環面。}
+\label{fig:f1-dp-config-traj}
+\end{figure}
+
+讀圖~\ref{fig:f1-dp-config-traj} 的方法：圖中每一點代表雙擺的一個完整姿勢（兩個角度），而\textbf{不是}任何一個擺錘在空間中的位置。
+(a) 中 \ding{172} 處的紅點是「上擺偏 $\ang{11.5}$、下擺豎直」的姿勢。隨着時間過去，點沿藍色曲線移動，
+\ding{173} 處可見曲線在一個大致平行四邊形的區域內來回穿梭，不會走出去——小振幅時雙擺的運動是兩個簡正模的疊加（第 8 章），軌跡很有規律。
+(b) 中大振幅的橙色曲線則亂得多；\ding{174} 處它在 $\theta_2 = \ang{180}$ 走出正方形，又在 $\theta_2 = \ang{-180}$ 走回來，這正是「位形空間是環面」的直接後果。
+第 13 章會看到，大振幅的雙擺是\textbf{混沌}的：起點只差一點點，曲線很快就完全不同。
+
+\begin{think}[常見誤解：「位形空間就是真實的空間」]
+\textbf{不是。}位形空間的一個點代表\textbf{整個系統}的姿勢，包括所有質點的位置。雙擺的兩個擺錘都在一個平面上，但位形空間是環面；
+一個房間中 $10^{25}$ 個氣體分子的位形空間是 $3 \times 10^{25}$ 維的（冊C 第 5、7 章的統計力學正是在這種高維空間中做「平均」）。
+我們需要位形空間，是因為它把「很多個質點在三維空間中運動」換成「一個點在 $n$ 維空間中運動」——描述簡單得多。
+\end{think}
+
+\subsection{要預言未來，要知道 $q$ 和 $\dot q$}
+
+知道系統此刻的位形（位形空間中的一點），足夠預言它的未來嗎？\textbf{不夠。}兩個在同一位置、但速度不同的單擺，未來完全不同（圖~\ref{fig:f1-same-q}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \xs/\vel/\lab/\fut in {0/0/{(a) $\theta = \ang{30}$，$\dot\theta = 0$}/{之後：向下擺}, 5.0/1/{(b) $\theta = \ang{30}$，$\dot\theta > 0$}/{之後：繼續向上}, 10.0/-1/{(c) $\theta = \ang{30}$，$\dot\theta < 0$}/{之後：快速向下}} {
+  \begin{scope}[xshift=\xs cm]
+    \fill[qmgray!30] (-1.0,0) rectangle (1.0,0.18); \draw[thick] (-1.0,0) -- (1.0,0);
+    \draw[dashed, qmgray] (0,0) -- (0,-2.6);
+    \coordinate (P) at ({2.3*sin(30)},{-2.3*cos(30)});
+    \draw[thick] (0,0) -- (P);
+    \fill[qmblue] (P) circle (0.14);
+    \node[align=center] at (0.3,-3.3) {\lab};
+    \node[qmgray, font=\scriptsize] at (0.3,-3.85) {\fut};
+  \end{scope}}
+  \draw[->, very thick, qmorange] ($(5,0)+({2.3*sin(30)},{-2.3*cos(30)})+(0.2,0.1)$) -- ++(0.85,0.5);
+  \draw[->, very thick, qmorange] ($(10,0)+({2.3*sin(30)},{-2.3*cos(30)})+(-0.2,-0.12)$) -- ++(-1.05,-0.6);
+\end{tikzpicture}
+\caption{三個單擺在同一刻的\textbf{位形}完全相同（$\theta = \ang{30}$），但廣義速度不同（橙色箭頭）。它們的未來各不相同。
+所以只知道 $q$ 不足以預言運動，還要知道 $\dot q$。}
+\label{fig:f1-same-q}
+\end{figure}
+
+原因在冊A 第 12 章已經見過：牛頓第二定律是\textbf{二階}微分方程（含加速度 $\ddot q$），二階方程的解要由兩個初始條件確定（初始位置和初始速度）。
+有 $n$ 個自由度，就要 $2n$ 個初始條件：
+\begin{equation}
+  \text{初始條件：}\quad q_1(0), \dots, q_n(0), \quad \dot q_1(0), \dots, \dot q_n(0) \qquad\text{（共 } 2n \text{ 個）}.
+  \label{eq:f1-initial}
+\end{equation}
+\begin{symlist}
+  q_j(0) & 第 $j$ 個廣義座標在 $t = 0$ 的值 \\
+  \dot q_j(0) & 第 $j$ 個廣義速度在 $t = 0$ 的值 \\
+  2n & 確定一個 $n$ 自由度系統的未來所需的數字個數
+\end{symlist}
+我們把 $(q, \dot q)$ 合起來稱為系統的\kw{狀態}{state}。位形空間中的一點只是「姿勢」，狀態則是「姿勢加上正在怎樣動」。
+第 11 章會把 $(q, \dot q)$ 換成 $(q, p)$（$p$ 是廣義動量），在一個 $2n$ 維的\kw{相空間}{phase space}中，每一點就是一個完整的狀態，
+而且通過每一點\textbf{只有一條}軌跡——這是古典力學決定論的幾何表述。
+
+\begin{example}[數一數初始條件]
+(a) 要預言一個雙擺的運動，需要給出哪些數字？(b) 一顆人造衛星（當作剛體）在太空中運動，需要多少個初始條件？
+(c) 在 (a) 中，如果兩擺錘「由靜止放手」，你實際上給了幾個數字？
+\begin{solution}
+(a) $n = 2$，要 4 個：$\theta_1(0)$、$\theta_2(0)$、$\dot\theta_1(0)$、$\dot\theta_2(0)$。
+
+(b) 剛體 $n = 6$，要 12 個：質心的 3 個位置和 3 個速度分量，加上 3 個描述朝向的角度和 3 個角速度分量。
+
+(c) 仍然是 4 個：「由靜止放手」就是 $\dot\theta_1(0) = \dot\theta_2(0) = 0$，只是這兩個數字剛好是零。圖~\ref{fig:f1-dp-config-traj} 的兩條曲線都是這樣開始的。
+\end{solution}
+\end{example}
+
+\subsection{用廣義速度寫出真實速度}
+
+要寫動能，我們需要每個質點的真實速度 $\vec v_i = \dot{\vec r}_i$。由變換方程 $\vec r_i = \vec r_i(q_1, \dots, q_n, t)$，$\vec r_i$ 透過所有 $q_j$ 和 $t$ 間接地依賴時間。這要用多變數的鏈式法則。
+
+\begin{mathnote}[數學小提醒：偏導數與多變數鏈式法則（冊A 第 9 章）]
+\textbf{偏導數：}若 $f(x, y)$ 依賴兩個變數，$\pd{f}{x}$ 表示「$y$ 固定不變，只讓 $x$ 改變」時 $f$ 的變化率。
+例：$f = x^2 y + \sin y$，則 $\pd{f}{x} = 2xy$（把 $y$ 當常數），$\pd{f}{y} = x^2 + \cos y$（把 $x$ 當常數）。
+
+\textbf{全微分：}$x$ 和 $y$ 同時改變一點點時，$f$ 的改變量是各自貢獻之和：
+\[ \dd f = \pd{f}{x}\,\dd x + \pd{f}{y}\,\dd y . \]
+\textbf{多變數鏈式法則：}若 $x(t)$、$y(t)$ 都隨時間變，上式除以 $\dd t$：
+\[ \td{f}{t} = \pd{f}{x}\,\dot x + \pd{f}{y}\,\dot y . \]
+如果 $f$ 還\textbf{直接}含 $t$（例如 $f(x, y, t)$），再加一項 $\pd{f}{t}$。數值例子：$f = x^2 y$，在 $x = 1$、$y = 2$、$\dot x = 3$、$\dot y = 4$ 時，
+$\td{f}{t} = 2xy\cdot\dot x + x^2\cdot\dot y = 4 \times 3 + 1 \times 4 = 16$。
+\end{mathnote}
+
+把鏈式法則用在 $\vec r_i(q_1, \dots, q_n, t)$ 上（每個 $q_j$ 隨時間變，$t$ 也直接出現）：
+\begin{equation}
+  \vec v_i = \td{\vec r_i}{t} = \pd{\vec r_i}{q_1}\dot q_1 + \pd{\vec r_i}{q_2}\dot q_2 + \cdots + \pd{\vec r_i}{q_n}\dot q_n + \pd{\vec r_i}{t}
+         = \sum_{j=1}^{n}\pd{\vec r_i}{q_j}\,\dot q_j + \pd{\vec r_i}{t}.
+  \label{eq:f1-vi}
+\end{equation}
+\begin{symlist}
+  \vec v_i & 第 $i$ 個質點的速度（\si{\metre\per\second}） \\
+  \pd{\vec r_i}{q_j} & 只讓 $q_j$ 改變時，第 $i$ 個質點的位置改變得多快：一個向量，指向「$q_j$ 增加時質點移動的方向」 \\
+  \dot q_j & 第 $j$ 個廣義速度 \\
+  \pd{\vec r_i}{t} & 所有 $q_j$ 固定時，質點因約束本身移動而有的速度；定常約束時為零 \\
+  \sum_{j=1}^{n} & 對 $j = 1, 2, \dots, n$ 求和（冊A 第 1 章的 $\Sigma$ 記號）
+\end{symlist}
+這條式子的意思很直觀：質點的速度 $=$ 每個廣義座標「推動」它的貢獻之和，再加上約束本身「帶着」它走的貢獻。
+
+式~\eqref{eq:f1-vi} 有一個重要性質，\S\ref{sec:f1-lagrange} 會用到：$\vec v_i$ 是廣義速度的\textbf{一次}函數（線性函數），而係數 $\pd{\vec r_i}{q_j}$ 只依賴 $q$ 和 $t$，不依賴 $\dot q$。
+
+\begin{example}[雙擺的動能]
+用式~\eqref{eq:f1-vi} 求雙擺（擺錘質量 $m_1$、$m_2$，繩長 $l_1$、$l_2$）的動能。
+\begin{solution}
+\textbf{上擺錘：}$x_1 = l_1\sin\theta_1$、$y_1 = -l_1\cos\theta_1$，只依賴 $\theta_1$。$\dot x_1 = l_1\cos\theta_1\,\dot\theta_1$，$\dot y_1 = l_1\sin\theta_1\,\dot\theta_1$，
+所以 $v_1^2 = l_1^2\dot\theta_1^2$（就是單擺的結果）。
+
+\textbf{下擺錘：}$x_2 = l_1\sin\theta_1 + l_2\sin\theta_2$、$y_2 = -l_1\cos\theta_1 - l_2\cos\theta_2$。用式~\eqref{eq:f1-vi}（每個座標各貢獻一項）：
+\[ \dot x_2 = l_1\cos\theta_1\,\dot\theta_1 + l_2\cos\theta_2\,\dot\theta_2, \qquad \dot y_2 = l_1\sin\theta_1\,\dot\theta_1 + l_2\sin\theta_2\,\dot\theta_2 . \]
+平方相加：
+\begin{align*}
+  v_2^2 &= l_1^2\dot\theta_1^2(\cos^2\theta_1 + \sin^2\theta_1) + l_2^2\dot\theta_2^2(\cos^2\theta_2 + \sin^2\theta_2) \\
+        &\quad + 2l_1l_2\dot\theta_1\dot\theta_2(\cos\theta_1\cos\theta_2 + \sin\theta_1\sin\theta_2) \\
+        &= l_1^2\dot\theta_1^2 + l_2^2\dot\theta_2^2 + 2l_1l_2\dot\theta_1\dot\theta_2\cos(\theta_1 - \theta_2),
+\end{align*}
+最後一步用了冊A 第 2 章的 $\cos(A - B) = \cos A\cos B + \sin A\sin B$。
+
+\textbf{動能：}
+\[ T = \frac{1}{2}(m_1 + m_2)l_1^2\dot\theta_1^2 + \frac{1}{2}m_2 l_2^2\dot\theta_2^2 + m_2 l_1 l_2\cos(\theta_1 - \theta_2)\,\dot\theta_1\dot\theta_2 . \]
+\textbf{幾何意義：}下擺錘的速度是兩個向量之和——上擺錘的速度 $l_1\dot\theta_1$（垂直於上繩）加上相對速度 $l_2\dot\theta_2$（垂直於下繩）；
+兩者的夾角是 $\theta_1 - \theta_2$，所以用餘弦定律得到同一個 $v_2^2$。
+\end{solution}
+\end{example}
+
+\begin{symlist}
+  v_2^2 & 下擺錘速率的平方（\si{\square\metre\per\second\squared}） \\
+  \cos(\theta_1 - \theta_2) & 兩條繩之間夾角的餘弦；兩繩平行時為 1，兩速度同向，$v_2 = l_1\dot\theta_1 + l_2\dot\theta_2$ \\
+  T & 雙擺的總動能（\si{J}）；含有 $\dot\theta_1\dot\theta_2$ 的\textbf{交叉項}，表示兩個自由度在動能中耦合
+\end{symlist}
+
+\paragraph{動能的一般形狀。}雙擺的例子顯示了一個普遍規律。把式~\eqref{eq:f1-vi} 代入 $T = \sum_i \frac{1}{2}m_i v_i^2$，並假設約束是定常的（$\pd{\vec r_i}{t} = 0$）：
+\begin{equation}
+  T = \frac{1}{2}\sum_{j=1}^{n}\sum_{k=1}^{n} M_{jk}(q)\,\dot q_j\,\dot q_k, \qquad
+  M_{jk} = \sum_{i=1}^{N} m_i\,\pd{\vec r_i}{q_j}\cdot\pd{\vec r_i}{q_k}.
+  \label{eq:f1-T-general}
+\end{equation}
+\begin{symlist}
+  M_{jk} & 「廣義質量」係數，只依賴位形 $q$；$M_{jk} = M_{kj}$ \\
+  \pd{\vec r_i}{q_j}\cdot\pd{\vec r_i}{q_k} & 兩個向量的點積（冊A 第 3 章） \\
+  \sum_j\sum_k & 對所有 $j$、$k$ 的組合求和，共 $n^2$ 項
+\end{symlist}
+也就是說，\textbf{動能總是廣義速度的二次式}：每一項都是兩個 $\dot q$ 相乘（或一個 $\dot q$ 的平方），係數可以依賴位形。
+對雙擺：$M_{11} = (m_1 + m_2)l_1^2$，$M_{22} = m_2l_2^2$，$M_{12} = M_{21} = m_2l_1l_2\cos(\theta_1 - \theta_2)$（交叉項 $M_{12}\dot\theta_1\dot\theta_2 + M_{21}\dot\theta_2\dot\theta_1$ 合起來正是上面的 $m_2l_1l_2\cos(\theta_1 - \theta_2)\dot\theta_1\dot\theta_2$）。
+
+\begin{mathnote}[數學小提醒：用矩陣寫二次式（冊A 第 13 章）]
+$M_{jk}$ 可以排成一個 $n \times n$ 的方陣 $\mathbf{M}$，稱為\kw{質量矩陣}{mass matrix}。把廣義速度排成一列 $\dot{\mathbf{q}} = \begin{pmatrix}\dot q_1 \\ \dot q_2\end{pmatrix}$，則
+\[ T = \frac{1}{2}\begin{pmatrix}\dot q_1 & \dot q_2\end{pmatrix}\begin{pmatrix} M_{11} & M_{12} \\ M_{21} & M_{22}\end{pmatrix}\begin{pmatrix}\dot q_1 \\ \dot q_2\end{pmatrix}
+     = \frac{1}{2}\left(M_{11}\dot q_1^2 + 2M_{12}\dot q_1\dot q_2 + M_{22}\dot q_2^2\right). \]
+驗證：先算矩陣乘直列，得 $\begin{pmatrix} M_{11}\dot q_1 + M_{12}\dot q_2 \\ M_{21}\dot q_1 + M_{22}\dot q_2\end{pmatrix}$；再用橫列乘它：
+$\dot q_1(M_{11}\dot q_1 + M_{12}\dot q_2) + \dot q_2(M_{21}\dot q_1 + M_{22}\dot q_2)$，用 $M_{12} = M_{21}$ 合併即得。
+第 8 章的小振動和第 9 章的慣性張量都會大量使用這種寫法；本章只需認得它。
+\end{mathnote}
+
+\begin{example}[不定常約束下的動能：轉動直桿上的珠子]
+用式~\eqref{eq:f1-vi} 重新推導轉動直桿上的珠子的速度，並指出 $\pd{\vec r}{t}$ 項的物理意義。
+\begin{solution}
+變換方程（式~\eqref{eq:f1-rheo-transform}(a)）：$\vec r = (r\cos\omega t,\ r\sin\omega t)$，廣義座標 $q = r$。
+\[ \pd{\vec r}{r} = (\cos\omega t,\ \sin\omega t), \qquad \pd{\vec r}{t} = (-r\omega\sin\omega t,\ r\omega\cos\omega t). \]
+由式~\eqref{eq:f1-vi}：$\vec v = \pd{\vec r}{r}\dot r + \pd{\vec r}{t}$。第一項沿桿（長度 $\dot r$），第二項垂直於桿（長度 $r\omega$），兩者垂直，所以 $v^2 = \dot r^2 + r^2\omega^2$，與之前的結果一致。
+
+$\pd{\vec r}{t}$ 是「珠子不沿桿滑動時，單單被直桿帶着轉的速度」。它不為零，正是約束不定常的標誌；它令動能中出現不含 $\dot r$ 的項 $\frac{1}{2}mr^2\omega^2$，
+這時 $T$ 不再是純粹的 $\dot q$ 二次式（式~\eqref{eq:f1-T-general} 只對定常約束成立）。
+\end{solution}
+\end{example}
+
+\begin{physmeaning}[物理意義：把整個系統壓縮成一個點]
+\textbf{1. 為什麼重要。}位形空間把「$N$ 個質點、$k$ 條約束」的複雜系統變成「一個點在 $n$ 維空間中移動」。約束已經被空間的形狀（圓、環面、球面）吸收了，
+點在這個空間中可以自由移動，不必再擔心離開約束。拉格朗日方程描述的就是這個點怎樣移動；第 3 章會把它說成「點選了一條令作用量最小的路徑」。
+動能 $T = \frac{1}{2}\sum M_{jk}\dot q_j\dot q_k$ 的係數 $M_{jk}$ 則像這個空間的「尺」——它告訴我們在不同方向移動同樣的 $\dd q$ 代價有多大（第 9 章、冊I 的時空幾何會再遇到這個想法）。
+
+\textbf{2. 接近它的例子：}單擺（圓）、雙擺（環面）、機械臂（每個轉動關節一個圓，6 關節的位形空間是 6 維環面）。
+\textbf{違反它的例子：}非完整約束（滾動的硬幣）不縮小位形空間，只限制每一點可以朝哪些方向移動；
+「只知道位形就能預言未來」也是錯的——要 $(q, \dot q)$。
+
+\textbf{3. 科技應用：}機械人路徑規劃就是在位形空間中找一條避開「障礙區」（會撞到東西的姿勢）的曲線；
+分子模擬軟件在蛋白質的位形空間（數千維）中尋找能量最低的摺疊方式；動畫軟件中角色的骨架姿勢就是位形空間中的一點。
+\end{physmeaning}
+
+\begin{simplebox}
+把系統所有的廣義座標合起來，看成一個「抽象地圖」上的座標。系統擺出的每一個姿勢，就是地圖上的一點；系統運動，這一點就在地圖上畫出一條路線。
+單擺的地圖是一個圓，雙擺的地圖是一個甜甜圈的表面。廣義速度告訴我們這一點正向哪個方向走、走多快。
+要預言將來，既要知道這一點在哪裏，也要知道它正怎樣走。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 點記號：$\dot q = \td{q}{t}$、$\ddot q = \frac{\dd^2 q}{\dd t^2}$；廣義速度 $\dot q_j$ 的單位隨 $q_j$ 而定。
+  \item 位形空間：以 $q_1, \dots, q_n$ 為座標的 $n$ 維空間；位形是一點，運動是一條曲線。單擺是圓，雙擺是環面，球面擺是球面。
+  \item 預言未來需要 $2n$ 個初始條件 $(q_j(0), \dot q_j(0))$；$(q, \dot q)$ 合稱狀態。
+  \item 真實速度 $\vec v_i = \sum_j \pd{\vec r_i}{q_j}\dot q_j + \pd{\vec r_i}{t}$；定常約束下動能 $T = \frac{1}{2}\sum_{j,k}M_{jk}(q)\dot q_j\dot q_k$ 是廣義速度的二次式。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{虛位移與達朗貝爾原理}
+\label{sec:f1-virtual}
+% ------------------------------------------------------------
+
+\begin{bridge}
+我們已經有了全部「描述」的工具：廣義座標吸收了完整約束，位形空間中的一點代表整個系統，動能可以用廣義速度寫出。
+但還沒有回答本章最核心的問題：\textbf{怎樣寫出運動方程，而又不讓約束力出現？}
+\S\ref{sec:f1-difficulty} 的單擺給了線索：沿切線方向寫方程，張力消失，因為張力垂直於擺錘可以移動的方向。
+本節把這個線索變成一條原理。關鍵是「功」：垂直於位移的力不做功。為了令這句話在約束會移動的情況下也成立，我們要引入一種「想像的位移」——虛位移。
+\end{bridge}
+
+\subsection{約束力不做功？先看真實的位移}
+
+冊B 第 6 章定義了力在一段很小的位移 $\dd\vec r$ 上做的功：$\dd W = \vec F\cdot\dd\vec r = F\,\dd r\cos\varphi$，$\varphi$ 是力與位移的夾角。
+力與位移垂直時（$\varphi = \ang{90}$），功是零。
+
+\begin{itemize}
+  \item \textbf{固定鐵線上的珠子：}珠子只能沿鐵線移動，$\dd\vec r$ 沿切線；光滑鐵線的法向力垂直於切線。所以 $\vec N\cdot\dd\vec r = 0$：法向力不做功。
+  \item \textbf{單擺：}擺錘沿圓弧移動，$\dd\vec r$ 沿切線；張力沿繩，垂直於切線。所以張力不做功——這就是為什麼單擺的機械能守恆，可以只用重力位能計算速度。
+\end{itemize}
+這兩個例子令人很想下一個結論：「約束力不做功」。可惜這個結論\textbf{在約束移動時是錯的}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % (a) 真實位移
+  \begin{scope}
+    \fill (0,0) circle (0.06);
+    \draw[very thick, qmgray] (0,0) -- (25:4.0);
+    \draw[very thick, qmgray!50, dashed] (0,0) -- (40:4.0);
+    \node[qmgray, font=\scriptsize] at (25:4.4) {$t$};
+    \node[qmgray, font=\scriptsize] at (40:4.4) {$t + \dd t$};
+    \coordinate (P) at (25:2.4);
+    \coordinate (Q) at (40:2.9);
+    \fill[qmblue] (P) circle (0.11);
+    \fill[qmblue!40] (Q) circle (0.11);
+    \draw[->, very thick, qmred] (P) -- (Q) node[midway, above left=-1pt] {$\dd\vec r$};
+    \draw[->, very thick, qmorange] (P) -- ++(115:1.1) node[above right=-2pt] {$\vec N$};
+    \node[align=center] at (1.5,-1.0) {(a) 真實位移 $\dd\vec r$：桿也轉了\\$\vec N\cdot\dd\vec r \neq 0$，$\vec N$ 做了功};
+  \end{scope}
+  % (b) 虛位移
+  \begin{scope}[xshift=7.6cm]
+    \fill (0,0) circle (0.06);
+    \draw[very thick, qmgray] (0,0) -- (25:4.0);
+    \node[qmgray, font=\scriptsize] at (25:4.4) {$t$（凍結）};
+    \coordinate (P) at (25:2.4);
+    \fill[qmblue] (P) circle (0.11);
+    \draw[->, very thick, qmteal] (P) -- (25:3.3) node[below right=-2pt] {$\delta\vec r$};
+    \draw[->, very thick, qmorange] (P) -- ++(115:1.1) node[above right=-2pt] {$\vec N$};
+    \draw ($(P)+(25:0.25)$) -- ++(115:0.25) -- ++(205:0.25);
+    \node[align=center] at (1.5,-1.0) {(b) 虛位移 $\delta\vec r$：時間凍結，桿不動\\$\vec N\cdot\delta\vec r = 0$};
+  \end{scope}
+\end{tikzpicture}
+\caption{轉動直桿上的珠子（俯視）。直桿光滑，對珠子的力 $\vec N$ 垂直於桿。(a) 在真實的一小段時間 $\dd t$ 內，珠子沿桿滑動，同時桿也轉了一個角度，
+所以真實位移 $\dd\vec r$ 有一個垂直於桿的分量，$\vec N$ 對珠子做正功（能量來自轉動桿的馬達）。
+(b) 虛位移：把時間「凍結」在 $t$，想像珠子在\textbf{此刻的}桿上移動一點點。這樣的位移沿桿，與 $\vec N$ 垂直，$\vec N$ 做的「虛功」是零。}
+\label{fig:f1-virtual-vs-real}
+\end{figure}
+
+圖~\ref{fig:f1-virtual-vs-real}(a) 的轉動直桿：桿是光滑的，對珠子的力 $\vec N$ 垂直於桿。但在 $\dd t$ 時間內，桿本身轉了 $\omega\,\dd t$，
+珠子被桿推着沿橫向移動，所以 $\dd\vec r$ 不再沿桿，$\vec N\cdot\dd\vec r > 0$。事實上，珠子的動能不斷增加，能量正是由這個約束力傳過去的。
+同樣，在加速上升的升降機中，地板的支持力對你做正功。
+
+問題出在\textbf{約束本身在動}。如果我們能「凍結」約束，只考慮與\textbf{此刻}的約束相容的位移，約束力就會再次與位移垂直。這就是虛位移的想法。
+
+\subsection{虛位移}
+
+\begin{definition}[虛位移]
+系統在時刻 $t$ 的\kw{虛位移}{virtual displacement} $\{\delta\vec r_i\}$ 是一組想像中的、無限小的位置改變，滿足：
+\begin{enumerate}
+  \item 在\textbf{同一時刻} $t$ 進行（時間不改變，$\delta t = 0$）；
+  \item 與該時刻的約束相容（改變後的位形仍然滿足時刻 $t$ 的所有約束）。
+\end{enumerate}
+\end{definition}
+
+符號 $\delta$（希臘字母 delta 的小寫）提醒我們：這不是真實運動中的 $\dd\vec r$，而是一個「如果系統在這一刻被稍稍挪動，可以怎樣挪」的假想改變。
+「虛」（\textit{virtual}）就是「想像中、不一定真的發生」的意思。
+
+用廣義座標寫，虛位移特別簡單。廣義座標已經把約束吸收了，所以「與約束相容」只要求我們改變 $q_j$ 而不改變 $t$。
+由變換方程 $\vec r_i(q_1, \dots, q_n, t)$ 和全微分（但 $\delta t = 0$，所以沒有 $\pd{\vec r_i}{t}$ 項）：
+\begin{equation}
+  \delta\vec r_i = \pd{\vec r_i}{q_1}\delta q_1 + \cdots + \pd{\vec r_i}{q_n}\delta q_n = \sum_{j=1}^{n}\pd{\vec r_i}{q_j}\,\delta q_j .
+  \label{eq:f1-delta-r}
+\end{equation}
+\begin{symlist}
+  \delta\vec r_i & 第 $i$ 個質點的虛位移（\si{m}），一個無限小的向量 \\
+  \delta q_j & 第 $j$ 個廣義座標的虛改變；$n$ 個 $\delta q_j$ 可以\textbf{互相獨立}地任意選擇 \\
+  \pd{\vec r_i}{q_j} & 與式~\eqref{eq:f1-vi} 中相同的係數：$q_j$ 增加時質點 $i$ 移動的方向和快慢
+\end{symlist}
+比較真實位移 $\dd\vec r_i = \sum_j\pd{\vec r_i}{q_j}\dd q_j + \pd{\vec r_i}{t}\dd t$（式~\eqref{eq:f1-vi} 乘以 $\dd t$）：
+虛位移正好少了最後一項——那一項就是「約束本身移動帶來的位移」。對定常約束，兩者形式上一樣。
+
+\conceptcard{虛位移}{virtual displacement}
+{在某一個固定時刻，想像系統在不違反約束的情況下被挪動一點點，每個質點的位置改變 $\delta\vec r_i$。它是假想的，不需要真的發生，也不需要符合運動方程。}
+{單擺：$\delta\vec r = l\,\delta\theta\,\uv{\theta}$（沿圓弧切線，$\delta\theta$ 任意小）；雙擺：兩個獨立的 $\delta\theta_1$、$\delta\theta_2$；
+轉動直桿上的珠子：沿\textbf{此刻}桿的方向挪動，不包括桿的轉動。}
+{工程師用虛位移分析結構和機構的受力（「虛功法」是結構力學的標準工具），例如求一座桁架橋中某一根桿的內力；
+千斤頂、槓桿、滑輪組的機械利益也可以一行算出（見下面的例題）。}
+{\textbf{試推一下家具。}想知道一個衣櫃的哪個方向「可以動」，你會輕輕推它一下試試：推向牆，推不動（約束）；沿牆推，會滑動。
+虛位移就是這種「試推」：在腦中把系統向每個容許的方向推一點點，看看各個力做了多少功。}
+
+\subsection{理想約束：約束力不做虛功}
+
+現在可以把 \S\ref{sec:f1-difficulty} 的觀察準確地寫出來。把作用在第 $i$ 個質點上的力分成兩部分：主動力 $\vec F_i^{(a)}$（重力、彈力等）和約束力 $\vec R_i$。
+
+\begin{definition}[理想約束]
+如果對\textbf{任何}虛位移，約束力所做的總虛功都是零，
+\begin{equation}
+  \sum_{i=1}^{N}\vec R_i\cdot\delta\vec r_i = 0,
+  \label{eq:f1-ideal}
+\end{equation}
+這些約束就稱為\kw{理想約束}{ideal constraints}（也叫無功約束）。
+\end{definition}
+\begin{symlist}
+  \vec R_i & 作用在第 $i$ 個質點上的約束力的合力（\si{N}） \\
+  \delta\vec r_i & 第 $i$ 個質點的虛位移（\si{m}） \\
+  \vec R_i\cdot\delta\vec r_i & 約束力在虛位移上做的「虛功」（\si{J}） \\
+  \sum_{i=1}^{N} & 對系統中所有質點求和：要求的是\textbf{總}虛功為零，個別質點的虛功可以不為零
+\end{symlist}
+
+式~\eqref{eq:f1-ideal} 不是一條可以「證明」的定律，而是對約束性質的一個要求（一個物理假設）。下面三個例子說明，所有常見的「沒有摩擦」的約束都滿足它。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % (a) 光滑曲面
+  \begin{scope}
+    \draw[very thick, qmgray] (-1.8,-0.3) .. controls (-0.6,0.6) and (0.6,0.6) .. (1.8,-0.3);
+    \coordinate (P) at (0,0.38);
+    \fill[qmblue] (P) circle (0.12);
+    \draw[->, very thick, qmorange] (P) -- ++(0,1.2) node[above] {$\vec R$};
+    \draw[->, very thick, qmteal] (P) -- ++(1.1,0) node[right] {$\delta\vec r$};
+    \draw (0.2,0.38) -- (0.2,0.58) -- (0,0.58);
+    \node[align=center] at (0,-1.2) {(a) 光滑曲面\\$\vec R \perp \delta\vec r$};
+  \end{scope}
+  % (b) 硬桿
+  \begin{scope}[xshift=4.9cm]
+    \coordinate (A) at (-1.2,0.0); \coordinate (B) at (1.2,0.7);
+    \draw[very thick, qmgray] (A) -- (B);
+    \fill[qmblue] (A) circle (0.12) node[below left] {1};
+    \fill[qmblue] (B) circle (0.12) node[above right] {2};
+    \draw[->, very thick, qmorange] (A) -- ($(A)!0.55cm!(B)$) node[above left=-1pt] {$\vec R_1$};
+    \draw[->, very thick, qmorange] (B) -- ($(B)!0.55cm!(A)$) node[below right=-1pt] {$\vec R_2$};
+    \node[align=center] at (0,-1.2) {(b) 硬桿連接兩個質點\\$\vec R_1 + \vec R_2 = 0$，沿桿};
+  \end{scope}
+  % (c) 純滾動
+  \begin{scope}[xshift=9.8cm]
+    \fill[qmgray!25] (-1.8,-0.2) rectangle (1.8,0); \draw[thick] (-1.8,0) -- (1.8,0);
+    \draw[thick, qmorange!70!black, fill=qmorange!15] (0,0.8) circle (0.8);
+    \fill (0,0.8) circle (0.04);
+    \fill[qmred] (0,0) circle (0.08);
+    \draw[->, very thick, qmorange] (0,0) -- (0.0,1.0) node[left=1pt, pos=0.6] {$\vec N$};
+    \draw[->, very thick, qmpurple] (0,0) -- (-0.8,0) node[left] {$\vec f_s$};
+    \node[align=center] at (0,-1.2) {(c) 只滾不滑\\接觸點 $\delta\vec r = 0$};
+  \end{scope}
+\end{tikzpicture}
+\caption{三種理想約束。(a) 光滑曲面或鐵線：約束力垂直於曲面，虛位移沿曲面，虛功為零。
+(b) 硬桿（或剛體內部）：兩個質點受的約束力大小相等、方向相反、沿桿；兩質點的虛位移令桿長不變，總虛功為零（見正文）。
+(c) 只滾不滑：地面的支持力和靜摩擦力都作用在接觸點，而接觸點在那一刻不動（虛位移為零），所以兩者都不做虛功。}
+\label{fig:f1-ideal-three}
+\end{figure}
+
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{光滑曲面或鐵線。}約束力沒有沿曲面的分量（「光滑」的定義），虛位移沿曲面，$\vec R\cdot\delta\vec r = 0$。
+  \item \textbf{硬桿或剛體（證明選讀）。}質點 1、2 由一根輕硬桿連接。由牛頓第三定律，$\vec R_2 = -\vec R_1$，而且沿桿的方向，即 $\vec R_1 = \lambda(\vec r_2 - \vec r_1)$（$\lambda$ 是某個數）。
+        總虛功是 $\vec R_1\cdot\delta\vec r_1 + \vec R_2\cdot\delta\vec r_2 = \vec R_1\cdot(\delta\vec r_1 - \delta\vec r_2) = -\lambda(\vec r_2 - \vec r_1)\cdot(\delta\vec r_2 - \delta\vec r_1)$。
+        另一方面，桿長不變：$\abs{\vec r_2 - \vec r_1}^2 = d^2$，取它的虛改變（像微分一樣）：$2(\vec r_2 - \vec r_1)\cdot(\delta\vec r_2 - \delta\vec r_1) = 0$。所以總虛功是零。
+        注意：\textbf{個別}質點的虛功可以不為零（例如整根桿繞質點 1 轉動時，$\vec R_2\cdot\delta\vec r_2 = 0$ 但這只是巧合），要的是總和為零。
+  \item \textbf{只滾不滑。}地面對輪子的力（支持力和靜摩擦力）作用在接觸點；只滾不滑的意思是接觸點在那一刻相對地面不動，所以與約束相容的虛位移中，接觸點的 $\delta\vec r = 0$，虛功為零。
+        這就是為什麼純滾動的車輪「沒有能量損失」（冊B 第 8 章：滾下斜面時機械能守恆），雖然有摩擦力。
+\end{enumerate}
+三個例子連回單擺：張力就是 (b) 的情況（把懸點當作一個不動的「質點」），所以它不做虛功。
+
+\paragraph{反例：滑動摩擦。}木塊在粗糙地面上滑動，摩擦力沿地面、方向與滑動相反；沿地面的虛位移令 $\vec f\cdot\delta\vec r \neq 0$。
+所以\textbf{滑動摩擦不是理想約束}。處理方法是把滑動摩擦力當作一種已知（由 $\mu N$ 給出）的主動力，第 4 章再詳細討論。
+
+\begin{think}[常見誤解：「約束力永遠不做功」]
+要分清\textbf{真實的功}和\textbf{虛功}。理想約束力的\textbf{虛功}總是零；但如果約束本身在移動（不定常約束），約束力可以做\textbf{真實的功}：
+轉動直桿把珠子越甩越快、加速上升的升降機地板把你托上去，都是約束力做了真實的功（能量來自馬達）。
+正確說法：\textbf{理想約束力不做虛功；若約束定常，它們也不做真實的功。}
+\end{think}
+
+\subsection{靜力學：虛功原理}
+
+先看系統靜止平衡的情況。每個質點受力平衡：$\vec F_i^{(a)} + \vec R_i = 0$。用 $\delta\vec r_i$ 點乘每一條，再對所有質點求和：
+\[ \sum_i \vec F_i^{(a)}\cdot\delta\vec r_i + \sum_i \vec R_i\cdot\delta\vec r_i = 0 . \]
+第二個和是約束力的總虛功，對理想約束等於零（式~\eqref{eq:f1-ideal}）。於是只剩下主動力：
+
+\begin{keyidea}[虛功原理]
+一個具有理想約束的系統處於平衡，當且僅當\textbf{主動力}對任何虛位移所做的總虛功為零：
+\begin{equation}
+  \delta W = \sum_{i=1}^{N}\vec F_i^{(a)}\cdot\delta\vec r_i = 0 .
+  \label{eq:f1-virtual-work}
+\end{equation}
+\end{keyidea}
+\begin{symlist}
+  \delta W & 主動力的總虛功（\si{J}） \\
+  \vec F_i^{(a)} & 作用在第 $i$ 個質點上的主動力（\si{N}）：重力、彈簧力、外加的推力等，\textbf{不包括}約束力 \\
+  \delta\vec r_i & 任何與約束相容的虛位移（\si{m}）
+\end{symlist}
+這是\kw{虛功原理}{principle of virtual work}。約束力從方程中\textbf{消失了}：我們不必知道槓桿支點、滑輪軸、鉸鏈受多大的力，就能求出平衡條件。
+（「當且僅當」的另一半——虛功為零則平衡——在理想約束下也成立，這裏不證明。）
+
+\begin{example}[槓桿：一行算出平衡條件]
+一根輕槓桿以支點 $O$ 支撐，左端距 $O$ 為 $a$ 處掛重物 $m_1$，右端距 $O$ 為 $b$ 處掛重物 $m_2$。用虛功原理求平衡條件。
+\begin{solution}
+\textbf{自由度與廣義座標：}槓桿只能繞 $O$ 轉，1 個自由度，用轉角 $\theta$（由水平量起，右端向上為正）。
+
+\textbf{虛位移：}槓桿轉過 $\delta\theta$，右端升高 $b\,\delta\theta$，左端降低 $a\,\delta\theta$（小角度時弧長 $\approx$ 豎直位移）。
+
+\textbf{主動力的虛功：}只有兩個重力（支點的力是約束力，不理）。重力向下，物體升高時重力做負功：
+\[ \delta W = m_1 g\,(a\,\delta\theta) - m_2 g\,(b\,\delta\theta) = (m_1 a - m_2 b)\,g\,\delta\theta . \]
+\textbf{平衡：}對任何 $\delta\theta$，$\delta W = 0$，所以 $m_1 a = m_2 b$——阿基米德的槓桿定律。
+
+\textbf{重點：}我們完全沒有提及支點對槓桿的力（它等於 $(m_1 + m_2)g$，但我們不需要它）。
+\end{solution}
+\end{example}
+
+\begin{example}[滑輪組的機械利益]
+一個滑輪組由一個固定的上滑輪組和一個可以上下移動的下滑輪組組成，下滑輪組由 4 段繩子支撐（圖~\ref{fig:f1-pulley-jack}(a)），下面掛着重 $W$ 的貨物。
+你在自由端用力 $F$ 拉繩。忽略滑輪和繩的質量及摩擦，求平衡時的 $F$。
+\begin{solution}
+\textbf{虛位移：}繩長固定。若貨物上升 $\delta y$，支撐它的 4 段繩每段都縮短 $\delta y$，共縮短 $4\,\delta y$，這段繩必須由自由端拉出來：自由端向下移動 $4\,\delta y$。
+
+\textbf{主動力的虛功：}你的拉力 $F$ 向下、自由端向下移動 $4\,\delta y$：做功 $+F \times 4\,\delta y$；重力向下、貨物上升 $\delta y$：做功 $-W\,\delta y$。
+（繩的張力、滑輪軸的力都是理想約束力，不理。）
+\[ \delta W = 4F\,\delta y - W\,\delta y = 0 \quad\Longrightarrow\quad F = \frac{W}{4}. \]
+\textbf{意義：}「省力四倍，但要拉四倍長的繩」——功不能憑空省下。這正是虛功原理的物理內容：理想機械只能改變力和位移的比例，不能改變兩者的乘積。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % (a) 滑輪組
+  \begin{scope}
+    \fill[qmgray!30] (-1.6,3.2) rectangle (1.6,3.45); \draw[thick] (-1.6,3.2) -- (1.6,3.2);
+    \draw[thick] (0,3.2) -- (0,2.75);
+    \draw[thick, fill=qmgray!15] (-0.35,2.5) circle (0.25); \draw[thick, fill=qmgray!15] (0.35,2.5) circle (0.25);
+    \draw[thick, fill=qmgray!15] (-0.35,0.6) circle (0.25); \draw[thick, fill=qmgray!15] (0.35,0.6) circle (0.25);
+    \foreach \x in {-0.6,-0.1,0.1,0.6} \draw[thick, qmorange!80!black] (\x,2.5) -- (\x,0.6);
+    \draw[thick, qmorange!80!black] (0.6,2.5) arc[start angle=0, end angle=90, radius=0.25] -- ++(0.25,0);
+    \draw[thick, qmorange!80!black] (0.85,2.75) -- (1.1,2.75) -- (1.1,0.0);
+    \draw[->, very thick, qmred] (1.1,0.0) -- (1.1,-0.7) node[below] {$F$};
+    \draw[thick] (0,0.35) -- (0,-0.1);
+    \draw[thick, fill=qmblue!25, draw=qmblue] (-0.55,-0.1) rectangle (0.55,-0.8); \node at (0,-0.45) {$W$};
+    \draw[<->, qmteal] (-1.0,0.6) -- (-1.0,2.5) node[midway, left] {4 段};
+    \node[align=center] at (0,-1.6) {(a) 4 段繩支撐的滑輪組};
+  \end{scope}
+  % (b) 剪式千斤頂
+  \begin{scope}[xshift=7.0cm, yshift=0.6cm]
+    \def\a{1.8} \def\al{30}
+    \coordinate (Bt) at (0,0); \coordinate (Tp) at (0,{2*\a*sin(\al)});
+    \coordinate (Lf) at ({-\a*cos(\al)},{\a*sin(\al)}); \coordinate (Rt) at ({\a*cos(\al)},{\a*sin(\al)});
+    \fill[qmgray!30] (-2.2,-0.25) rectangle (2.2,0); \draw[thick] (-2.2,0) -- (2.2,0);
+    \draw[line width=2pt, qmteal!70!black] (Bt) -- (Lf) -- (Tp) -- (Rt) -- cycle;
+    \foreach \p in {Bt,Tp,Lf,Rt} \fill (\p) circle (0.07);
+    \draw[thick, qmgray, dashed] (Lf) -- (Rt);
+    \draw[->, very thick, qmred] ($(Tp)+(0,1.0)$) -- (Tp) node[pos=0, above] {$W$};
+    \draw[->, very thick, qmpurple] ($(Lf)+(-0.9,0)$) -- (Lf) node[pos=0, left] {$F$};
+    \draw[->, very thick, qmpurple] ($(Rt)+(0.9,0)$) -- (Rt) node[pos=0, right] {$F$};
+    \draw (Bt) ++(0:0.5) arc[start angle=0, end angle=30, radius=0.5]; \node[font=\scriptsize] at (0.75,0.18) {$\alpha$};
+    \node[font=\scriptsize] at (1.05,0.25) [below] {$a$};
+    \draw[<->, qmteal] (2.6,0) -- (2.6,{2*\a*sin(\al)}) node[midway, right] {$y$};
+    \draw[<->, qmteal] (Lf) ++(0,-0.25) -- ($(Rt)+(0,-0.25)$) node[midway, below, fill=white, inner sep=1pt] {$x$};
+    \node[align=center] at (0,-1.0) {(b) 剪式千斤頂：菱形邊長 $a$};
+  \end{scope}
+\end{tikzpicture}
+\caption{兩個用虛功原理分析的機械。(a) 滑輪組：下滑輪組由 4 段繩子支撐，貨物上升 $\delta y$，自由端就要拉出 $4\,\delta y$，所以 $F = \frac{W}{4}$。
+(b) 汽車用的剪式千斤頂：四根長 $a$ 的桿組成菱形，螺桿以力 $F$ 把左右兩個角向內拉，頂部承托重量 $W$。$x$ 是左右兩角的距離，$y$ 是高度。}
+\label{fig:f1-pulley-jack}
+\end{figure}
+
+\begin{example}[剪式千斤頂要多大力？]
+圖~\ref{fig:f1-pulley-jack}(b) 的千斤頂：菱形四邊長 $a$，下邊兩桿與水平的夾角為 $\alpha$。螺桿以大小相等、方向相反的力 $F$ 把左右兩角向內拉，頂部承托重量 $W$（底部固定在地上）。
+(a) 用虛功原理求平衡時 $F$ 與 $W$ 的關係。(b) 若 $W = \SI{4000}{N}$（約一輛私家車重量的四分之一），求 $\alpha = \ang{10}$ 和 $\alpha = \ang{45}$ 時的 $F$。
+\begin{solution}
+\textbf{(a) 廣義座標：}1 個自由度，用 $\alpha$。由幾何：$x = 2a\cos\alpha$，$y = 2a\sin\alpha$。
+
+\textbf{虛位移：}對 $\alpha$ 求虛改變（像微分一樣）：$\delta x = -2a\sin\alpha\,\delta\alpha$，$\delta y = 2a\cos\alpha\,\delta\alpha$。
+
+\textbf{主動力的虛功：}兩個 $F$ 向內，左右兩角各自向內移動 $-\frac{\delta x}{2}$（$x$ 減少時角向內移），所以兩者共做功 $2F \times \left(-\frac{\delta x}{2}\right) = -F\,\delta x$。
+$W$ 向下、頂部上升 $\delta y$（底部不動），做功 $-W\,\delta y$。四根桿和鉸鏈的力都是理想約束力。
+\[ \delta W = -F\,\delta x - W\,\delta y = F \cdot 2a\sin\alpha\,\delta\alpha - W \cdot 2a\cos\alpha\,\delta\alpha = 0 \quad\Longrightarrow\quad F = \frac{W\cos\alpha}{\sin\alpha} = \frac{W}{\tan\alpha}. \]
+
+\textbf{(b)} $\alpha = \ang{10}$：$F = \frac{4000}{0.1763} \approx \SI{22700}{N}$；$\alpha = \ang{45}$：$F = \frac{4000}{1} = \SI{4000}{N}$。
+
+\textbf{意義：}千斤頂剛開始頂起時（$\alpha$ 小）最吃力，螺桿要拉 \SI{22700}{N}——所以千斤頂要用螺桿（另一個「省力但要多轉幾圈」的機械）。
+頂得越高越省力。如果用牛頓方法，要畫四根桿和四個鉸鏈的力圖，解 8 條以上的方程。
+\end{solution}
+\end{example}
+
+\begin{symlist}
+  a & 菱形每邊的長度（\si{m}） \\
+  \alpha & 下邊兩桿與水平的夾角，千斤頂的廣義座標 \\
+  x,\ y & 左右兩角的距離、千斤頂的高度（\si{m}） \\
+  F & 螺桿對每個側角的拉力（\si{N}） \\
+  W & 頂部承托的重量（\si{N}）
+\end{symlist}
+
+\subsection{動力學：達朗貝爾原理}
+
+虛功原理只管平衡。達朗貝爾的妙想是：把牛頓第二定律 $\vec F_i^{(a)} + \vec R_i = m_i\vec a_i$ 改寫成
+\[ \vec F_i^{(a)} + \vec R_i - m_i\vec a_i = 0 . \]
+如果把 $-m_i\vec a_i$ 看成一個額外的「力」（稱為\kw{慣性力}{inertial force}），這條式子就像一條\textbf{平衡}方程：三個「力」加起來等於零。
+於是可以照搬虛功原理的推導：用 $\delta\vec r_i$ 點乘，對所有質點求和，約束力那一項因為理想約束而消失。
+
+\begin{keyidea}[達朗貝爾原理]
+對具有理想約束的系統，在每一時刻，對任何虛位移都有
+\begin{equation}
+  \sum_{i=1}^{N}\left(\vec F_i^{(a)} - m_i\vec a_i\right)\cdot\delta\vec r_i = 0 .
+  \label{eq:f1-dalembert}
+\end{equation}
+\end{keyidea}
+\begin{symlist}
+  \vec F_i^{(a)} & 作用在第 $i$ 個質點上的主動力（\si{N}） \\
+  m_i\vec a_i & 第 $i$ 個質點的質量乘加速度（\si{N}）；$-m_i\vec a_i$ 稱為慣性力 \\
+  \delta\vec r_i & 與時刻 $t$ 的約束相容的任何虛位移（\si{m}） \\
+  \text{約束力} & \textbf{不出現}：它們的總虛功為零（式~\eqref{eq:f1-ideal}）
+\end{symlist}
+
+這就是\kw{達朗貝爾原理}{d'Alembert's principle}。它把動力學問題變成了一個「靜力學」問題，而且約束力已經不見了。
+
+\begin{example}[用達朗貝爾原理重新推導單擺方程]
+用式~\eqref{eq:f1-dalembert} 推導單擺的運動方程，並與式~\eqref{eq:f1-pend-eom} 比較。
+\begin{solution}
+\textbf{虛位移：}廣義座標 $\theta$。擺錘位置 $\vec r = l\,\uv{r}$（極座標，$\uv{r}$ 沿繩向外）。改變 $\delta\theta$：$\delta\vec r = l\,\delta\theta\,\uv{\theta}$（沿切線，由式~\eqref{eq:f1-delta-r}，$\pd{\vec r}{\theta} = l\,\uv{\theta}$）。
+
+\textbf{主動力：}重力 $m\vec g$。它沿切線的分量是 $-mg\sin\theta$，所以 $m\vec g\cdot\delta\vec r = -mg\sin\theta\,l\,\delta\theta$。
+
+\textbf{慣性力：}由極座標的加速度（式~\eqref{eq:f1-polar-acc}），$r = l$ 固定時 $\vec a = -l\dot\theta^2\,\uv{r} + l\ddot\theta\,\uv{\theta}$。只有切向分量與 $\delta\vec r$ 點乘不為零：$m\vec a\cdot\delta\vec r = ml\ddot\theta\,l\,\delta\theta$。
+
+\textbf{代入：}$(-mgl\sin\theta - ml^2\ddot\theta)\,\delta\theta = 0$。$\delta\theta$ 可以任意選（不為零），所以括號必須為零：
+\[ ml^2\ddot\theta = -mgl\sin\theta \quad\Longrightarrow\quad \ddot\theta + \frac{g}{l}\sin\theta = 0, \]
+與式~\eqref{eq:f1-pend-eom} 完全一致，而且張力從頭到尾沒有出現。
+
+\textbf{評語：}這與「沿切線寫牛頓方程」本質上是同一件事：$\delta\vec r$ 正好沿切線。達朗貝爾原理的好處是它不依賴「看圖找方向」——虛位移自動指向容許的方向。
+\end{solution}
+\end{example}
+
+\begin{example}[阿特午德機]
+用達朗貝爾原理求阿特午德機（$m_1 > m_2$，輕繩、輕而光滑的滑輪）的加速度。
+\begin{solution}
+\textbf{廣義座標：}$m_1$ 在滑輪下方的距離 $x$（向下為正）；$m_2$ 在 $\ell_{\text{繩}} - x$ 處。
+
+\textbf{虛位移：}$\delta x$ 任意；$m_1$ 向下移 $\delta x$，$m_2$ 向上移 $\delta x$（即向下移 $-\delta x$）。
+
+\textbf{加速度：}$m_1$ 向下加速 $\ddot x$，$m_2$ 向下加速 $-\ddot x$。
+
+\textbf{主動力（向下為正）：}$m_1 g$、$m_2 g$。代入式~\eqref{eq:f1-dalembert}（全部用「向下」分量）：
+\[ (m_1 g - m_1\ddot x)\,\delta x + \left(m_2 g - m_2(-\ddot x)\right)(-\delta x) = 0 . \]
+整理：$\left[(m_1 - m_2)g - (m_1 + m_2)\ddot x\right]\delta x = 0$，所以
+\[ \ddot x = \frac{m_1 - m_2}{m_1 + m_2}\,g . \]
+取 $m_1 = \SI{3.0}{kg}$、$m_2 = \SI{2.0}{kg}$：$\ddot x = \frac{1}{5} \times 9.8 = \SI{1.96}{\metre\per\second\squared}$。
+
+\textbf{對照：}冊B 第 4 章的方法要分別為兩個物體寫方程，引入繩的張力 $T$，再消去它。這裏 $T$ 從未出現——它是理想約束力（繩對兩端的拉力等大反向，兩端的虛位移等大反向，總虛功為零）。
+\end{solution}
+\end{example}
+
+\paragraph{還差一步。}達朗貝爾原理已經令約束力消失，但它還不是我們想要的「運動方程」。問題是：式~\eqref{eq:f1-dalembert} 中的 $\delta\vec r_i$ \textbf{不是互相獨立的}
+（它們必須與約束相容），所以\textbf{不能}說「每個 $\delta\vec r_i$ 前面的係數都是零」——那會變回 $\vec F_i^{(a)} = m_i\vec a_i$，這是錯的（漏了約束力）。
+上面兩個例題能夠「令係數為零」，是因為我們先把 $\delta\vec r_i$ 換成了\textbf{獨立的} $\delta q$（$\delta\theta$、$\delta x$）。下一節把這個換法對一般系統做一次，結果就是拉格朗日方程。
+
+\begin{think}[常見誤解：「慣性力 $-m\vec a$ 是一種真實的力」]
+\textbf{不是。}在慣性參考系中，$-m\vec a$ 只是把 $m\vec a$ 由方程右邊搬到左邊，取一個「力」的名字，方便借用靜力學的方法。沒有任何物體施加這個力，也沒有反作用力。
+冊B 第 12 章在\textbf{非慣性}參考系中出現的離心力、科里奧利力是另一回事（雖然數學上相關）。第 4 章 \S4.5 會看到，拉格朗日方法在轉動參考系中會自動產生這些「假想力」。
+\end{think}
+
+\begin{history}[歷史小故事：由伯努利到拉格朗日]
+虛功原理的想法可以追溯到古希臘（阿基米德的槓桿）和伽利略（「機械省力不省功」）。1717 年，約翰·伯努利在一封寫給伐里農的信中，第一次把它寫成一般原理：
+平衡時，所有力乘以各自「虛速度」之和為零。1743 年，法國數學家達朗貝爾（1717--1783）在《論動力學》中提出把運動問題化為平衡問題的方法——即今天的達朗貝爾原理；
+他其實是個私生子，被遺棄在巴黎一間教堂的台階上，教堂名叫聖讓勒朗，於是他得名讓·勒朗·達朗貝爾。
+1788 年，拉格朗日把兩者結合，加上廣義座標，寫成《分析力學》，從達朗貝爾原理推出了今天以他命名的方程——那就是下一節的內容。
+\end{history}
+
+\begin{physmeaning}[物理意義：約束力為什麼可以不理]
+\textbf{1. 為什麼重要。}理想約束力只是「擋住」不容許的運動，它們永遠與容許的（虛）位移垂直。只要我們只沿容許的方向「試推」系統，它們就完全不參與。
+達朗貝爾原理把這個直覺變成了精確的數學，是由牛頓力學通往拉格朗日力學的橋樑。
+
+\textbf{2. 接近它的例子：}光滑鐵線、不可伸長的繩、剛體內部的力、只滾不滑的接觸、光滑的鉸鏈。
+\textbf{違反它的例子：}滑動摩擦（沿位移方向，做負功）、空氣阻力、會伸長的繩（繩的彈力要當作主動力，寫進位能）。這些情況要把力當作主動力處理（第 4 章）。
+
+\textbf{3. 科技應用：}結構工程中的「虛功法」計算桁架橋、鋼架的變形和內力；機械設計中計算千斤頂、剪式升降台、挖掘機液壓缸所需的力；
+機械人控制中，「關節力矩 $=$ 末端力的虛功換算」（雅可比矩陣的轉置）是每部工業機械人都在用的公式。
+\end{physmeaning}
+
+\begin{simplebox}
+想像你輕輕地「試推」一下系統，只朝它容許的方向推一點點——這就是虛位移。理想的約束力（光滑表面的支持力、繩的張力）總是垂直於這些方向，所以它們做的功是零。
+於是在計算功的時候，約束力自動消失。靜止時，主動力做的總功必須是零（虛功原理）；運動時，把「$-$質量 $\times$ 加速度」也當作一個力加進去，總功仍然是零（達朗貝爾原理）。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 虛位移 $\delta\vec r_i$：時間凍結、與此刻約束相容的想像位移；$\delta\vec r_i = \sum_j \pd{\vec r_i}{q_j}\delta q_j$，$\delta q_j$ 互相獨立。
+  \item 理想約束：約束力的總虛功 $\sum_i \vec R_i\cdot\delta\vec r_i = 0$（光滑面、硬桿、純滾動）；滑動摩擦不是理想約束。
+  \item 虛功原理（靜力學）：$\sum_i \vec F_i^{(a)}\cdot\delta\vec r_i = 0$；槓桿、滑輪組、千斤頂都可一行求解。
+  \item 達朗貝爾原理（動力學）：$\sum_i (\vec F_i^{(a)} - m_i\vec a_i)\cdot\delta\vec r_i = 0$；約束力消失，但 $\delta\vec r_i$ 不獨立，要換成 $\delta q_j$（下一節）。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{由達朗貝爾原理推出拉格朗日方程}
+\label{sec:f1-lagrange}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節的達朗貝爾原理已經令約束力消失，但方程中的虛位移 $\delta\vec r_i$ 互相牽連，還不能直接讀出運動方程。
+\S\ref{sec:f1-virtual} 的兩個例題示範了解決方法：把 $\delta\vec r_i$ 換成\textbf{獨立的} $\delta q_j$。
+本節對一般系統做這件事。結果出奇地漂亮：所有加速度、所有向量都消失了，只剩下兩個\textbf{純量}——動能 $T$ 和位能 $V$。
+我們\textbf{先看結果和用法}（主線），再一步一步看推導（選讀），最後用六個例題把新方法和牛頓方法並排比較。
+\end{bridge}
+
+\subsection{結果：拉格朗日方程}
+
+\begin{keyidea}[拉格朗日方程（保守力、完整約束）]
+一個有 $n$ 個自由度、只受理想完整約束、主動力都可由位能 $V(q_1, \dots, q_n, t)$ 導出的系統，定義\kw{拉格朗日量}{Lagrangian}
+\begin{equation}
+  L(q_1, \dots, q_n, \dot q_1, \dots, \dot q_n, t) = T - V,
+  \label{eq:f1-L}
+\end{equation}
+則系統的運動滿足 $n$ 條方程
+\begin{equation}
+  \td{}{t}\left(\pd{L}{\dot q_j}\right) - \pd{L}{q_j} = 0, \qquad j = 1, 2, \dots, n .
+  \label{eq:f1-lagrange}
+\end{equation}
+\end{keyidea}
+\begin{symlist}
+  L & 拉格朗日量（\si{J}）：動能減位能，寫成廣義座標、廣義速度和時間的函數 \\
+  T & 系統的總動能（\si{J}），用 $q_j$、$\dot q_j$ 寫出 \\
+  V & 系統的總位能（\si{J}），只依賴 $q_j$（和 $t$），不依賴 $\dot q_j$；對應冊B 的 $E_p$ \\
+  \pd{L}{\dot q_j} & 把 $L$ 中的 $\dot q_j$ 當作變數求偏導數（其他所有 $q$、$\dot q$ 固定）；第 5 章稱它為\textbf{廣義動量} $p_j$ \\
+  \td{}{t}\left(\pd{L}{\dot q_j}\right) & 先求偏導數，得到一個隨時間變的量，再對時間求\textbf{全}導數 \\
+  \pd{L}{q_j} & 把 $L$ 中的 $q_j$ 當作變數求偏導數（其他所有 $q$、$\dot q$ 固定） \\
+  n & 自由度；每個廣義座標一條方程
+\end{symlist}
+
+這就是\kw{拉格朗日方程}{Lagrange's equations}（也稱為第二類拉格朗日方程，或在第 2、3 章的語言中稱為\kw{歐拉—拉格朗日方程}{Euler--Lagrange equations}）。
+注意方程中\textbf{沒有}任何力的向量、沒有加速度的向量、沒有約束力；只要寫出兩個純量 $T$ 和 $V$，其餘全部是機械式的微分。
+
+\paragraph{用法：五個步驟。}第 3 章 \S3.4 會詳細練習；這裏先列出來，下面的例題全部照這五步做：
+\begin{enumerate}[label=\ding{\numexpr171+\arabic*}]
+  \item \textbf{選廣義座標}：數自由度，選 $n$ 個 $q_j$，令約束自動滿足（\S\ref{sec:f1-coords}--\S\ref{sec:f1-dof}）；
+  \item \textbf{寫 $T$ 和 $V$}：先寫各質點的直角座標（變換方程），求速度的平方，得出 $T(q, \dot q)$；再寫 $V(q)$；
+  \item \textbf{寫 $L = T - V$}；
+  \item \textbf{求偏導數}：對每個 $j$，求 $\pd{L}{\dot q_j}$ 和 $\pd{L}{q_j}$，再對前者求時間導數；
+  \item \textbf{代入式~\eqref{eq:f1-lagrange}}，得出 $n$ 條運動方程，然後解它們（解析或數值）。
+\end{enumerate}
+
+\begin{mathnote}[數學小提醒：把 $q$ 和 $\dot q$ 當作獨立變數求偏導數]
+這是初學拉格朗日方程時最令人困惑的一點：$\dot q$ 明明是 $q$ 的導數，怎麼可以「固定 $q$、只改變 $\dot q$」？
+
+答案：$L$ 是一個有 $2n + 1$ 個「輸入格」的函數。例如單擺 $L(\theta, \dot\theta) = \frac{1}{2}ml^2\dot\theta^2 + mgl\cos\theta$，它的第一格填角度，第二格填角速度。
+求 $\pd{L}{\dot\theta}$ 時，我們只是問「第二格的數字改一點點，$L$ 改多少」——這是一個純粹的函數問題，與擺錘實際怎樣運動無關。
+在\textbf{同一刻}，擺錘可以在任何角度、以任何角速度經過（\S\ref{sec:f1-config} 的圖~\ref{fig:f1-same-q}），所以 $\theta$ 和 $\dot\theta$ 作為「格子裏的數字」確實是獨立的。
+\[ \pd{L}{\dot\theta} = ml^2\dot\theta \quad\text{（$\cos\theta$ 項不含 $\dot\theta$，導數是 0）}, \qquad \pd{L}{\theta} = -mgl\sin\theta \quad\text{（$\dot\theta^2$ 項不含 $\theta$）}. \]
+\textbf{只有在求完偏導數之後}，才把真實運動 $\theta(t)$ 代進去，再求 $\td{}{t}$：$\td{}{t}(ml^2\dot\theta) = ml^2\ddot\theta$。
+這兩種導數要分清：$\partial$（偏導數，函數的某一格）和 $\dd$（全導數，沿真實運動隨時間的變化）。
+\end{mathnote}
+
+\paragraph{第一個檢查：它真的等於牛頓定律嗎？}最簡單的情況：一個質點在一維中受力 $F(x) = -\td{V}{x}$（冊B 第 6 章：保守力是位能的負梯度）。
+廣義座標就是 $x$。
+\begin{itemize}
+  \item $T = \frac{1}{2}m\dot x^2$，$V = V(x)$，$L = \frac{1}{2}m\dot x^2 - V(x)$；
+  \item $\pd{L}{\dot x} = m\dot x$（動量！），$\td{}{t}\left(\pd{L}{\dot x}\right) = m\ddot x$；
+  \item $\pd{L}{x} = -\td{V}{x} = F$；
+  \item 代入式~\eqref{eq:f1-lagrange}：$m\ddot x - F = 0$，即 $F = m\ddot x$。
+\end{itemize}
+正是牛頓第二定律。拉格朗日方程的兩項有清楚的意義：$\td{}{t}\left(\pd{L}{\dot q}\right)$ 是「動量的變化率」，$\pd{L}{q}$ 是「力」。
+在直角座標中它就是牛頓定律；它的威力在於\textbf{在任何座標中都保持同一個形狀}。
+
+\conceptcard{拉格朗日量}{Lagrangian}
+{動能減位能 $L = T - V$，寫成廣義座標和廣義速度的函數。它本身不是一種能量（不守恆，也沒有「能量」的意義），而是一個「生成運動方程的函數」：
+把它代入拉格朗日方程，就得到系統的全部運動方程。}
+{自由落體：$L = \frac{1}{2}m\dot y^2 - mgy$；單擺：$L = \frac{1}{2}ml^2\dot\theta^2 + mgl\cos\theta$；
+彈簧振子：$L = \frac{1}{2}m\dot x^2 - \frac{1}{2}kx^2$。\SI{1}{kg} 的物體以 \SI{2}{\metre\per\second} 在 \SI{3}{m} 高處：$T = \SI{2}{J}$，$V = \SI{29.4}{J}$，$L = \SI{-27.4}{J}$——$L$ 可以是負數。}
+{現代物理的基本理論幾乎都以「寫出拉格朗日量」開始：電磁學（第 4 章）、廣義相對論、粒子物理的標準模型（整個理論可以寫在一件 T 恤上，就是一個拉格朗日量）。
+工程上，多體動力學軟件（汽車懸掛、機械人、太空船）也以拉格朗日量為輸入。}
+{\textbf{食譜與菜。}拉格朗日量像一份壓縮了的食譜：它本身不是菜（不是運動），但只要按固定的步驟（拉格朗日方程）處理，就能做出整道菜（全部運動方程）。
+一行 $L$ 就包含了一頁牛頓方程的資訊。}
+
+\begin{think}[常見誤解：「拉格朗日量是總能量」]
+\textbf{不是。}總能量是 $T + V$，拉格朗日量是 $T - V$。只差一個符號，意義卻完全不同：$T + V$ 在保守系統中守恆，$T - V$ 一般\textbf{不}守恆
+（單擺在最低點 $T$ 最大、$V$ 最小，$L$ 最大；在最高點 $L$ 最小）。為什麼是「減」而不是「加」？最直接的回答是：只有用 $T - V$，代入式~\eqref{eq:f1-lagrange} 才得到 $F = m\ddot x$
+（用 $T + V$ 會得到 $m\ddot x = +\td{V}{x}$，力的方向反了）。更深的回答要等第 3 章的最小作用量原理。
+\end{think}
+
+% ------------------------------------------------------------
+\subsection{（選讀）推導：四個步驟}
+
+下面由達朗貝爾原理（式~\eqref{eq:f1-dalembert}）一步一步推出式~\eqref{eq:f1-lagrange}。推導只用到 \S\ref{sec:f1-config} 的速度公式、乘法法則和多變數鏈式法則。
+\textbf{跳過這一小節不影響之後的閱讀}；但讀懂它，你就會明白拉格朗日方程\textbf{為什麼}在任何座標中都成立。圖~\ref{fig:f1-derivation-flow} 是整個推導的路線圖。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=6.4cm, align=left, font=\small, inner sep=5pt},
+  res/.style={draw=qmred, fill=qmred!6, rounded corners, text width=6.4cm, align=center, font=\small, inner sep=5pt},
+  side/.style={font=\scriptsize, text=qmteal!70!black, align=left, text width=5.0cm},
+  ->, >=Stealth, thick]
+  \node[res] (d) at (0,0) {達朗貝爾原理：$\sum_i (\vec F_i^{(a)} - m_i\vec a_i)\cdot\delta\vec r_i = 0$};
+  \node[st] (s1) at (0,-1.6) {\textbf{第一步}：代入 $\delta\vec r_i = \sum_j \pd{\vec r_i}{q_j}\delta q_j$，交換求和次序};
+  \node[st] (s2) at (0,-3.2) {\textbf{第二步}：主動力部分 $=$ 廣義力 $Q_j = \sum_i \vec F_i^{(a)}\cdot\pd{\vec r_i}{q_j}$；保守力時 $Q_j = -\pd{V}{q_j}$};
+  \node[st] (s3) at (0,-4.9) {\textbf{第三步}：慣性部分 $\sum_i m_i\vec a_i\cdot\pd{\vec r_i}{q_j} = \td{}{t}\pd{T}{\dot q_j} - \pd{T}{q_j}$};
+  \node[st] (s4) at (0,-6.6) {\textbf{第四步}：$\delta q_j$ 互相獨立 $\Rightarrow$ 每個係數為零};
+  \node[res] (r) at (0,-8.2) {$\td{}{t}\left(\pd{L}{\dot q_j}\right) - \pd{L}{q_j} = 0$，$L = T - V$};
+  \draw (d) -- (s1); \draw (s1) -- (s2); \draw (s2) -- (s3); \draw (s3) -- (s4); \draw (s4) -- (r);
+  \node[side, anchor=west] at (3.6,-1.6) {用 \S\ref{sec:f1-virtual} 式~\eqref{eq:f1-delta-r}};
+  \node[side, anchor=west] at (3.6,-3.2) {用鏈式法則：$\vec F_i = -\nabla_i V$};
+  \node[side, anchor=west] at (3.6,-4.9) {最長的一步：要用兩條恆等式\\（「消點」和「交換次序」）};
+  \node[side, anchor=west] at (3.6,-6.6) {約束已吸收進 $q_j$，所以 $\delta q_j$ 可任意選};
+\end{tikzpicture}
+\caption{由達朗貝爾原理推出拉格朗日方程的路線圖。第一、二、四步都很短；第三步要把「質量乘加速度」改寫成動能的導數，是整個推導的核心。}
+\label{fig:f1-derivation-flow}
+\end{figure}
+
+\paragraph{第一步：把虛位移換成獨立的 $\delta q_j$。}把式~\eqref{eq:f1-delta-r} 代入式~\eqref{eq:f1-dalembert}：
+\[ \sum_{i=1}^{N}\left(\vec F_i^{(a)} - m_i\vec a_i\right)\cdot\sum_{j=1}^{n}\pd{\vec r_i}{q_j}\delta q_j = 0 . \]
+兩個求和可以交換次序（先對 $i$ 加、或先對 $j$ 加，結果一樣，就像一個表格先按行加或先按列加）：
+\begin{equation}
+  \sum_{j=1}^{n}\left[\sum_{i=1}^{N}\vec F_i^{(a)}\cdot\pd{\vec r_i}{q_j} - \sum_{i=1}^{N}m_i\vec a_i\cdot\pd{\vec r_i}{q_j}\right]\delta q_j = 0 .
+  \label{eq:f1-step1}
+\end{equation}
+\begin{symlist}
+  \delta q_j & 第 $j$ 個廣義座標的虛改變；現在每個都可以獨立選擇 \\
+  {[}\ \cdots\ {]} & 方括號內是 $\delta q_j$ 的係數，下面兩步分別處理它的兩部分
+\end{symlist}
+
+\paragraph{第二步：主動力部分——廣義力。}定義
+\begin{equation}
+  Q_j = \sum_{i=1}^{N}\vec F_i^{(a)}\cdot\pd{\vec r_i}{q_j},
+  \label{eq:f1-Q}
+\end{equation}
+\begin{symlist}
+  Q_j & 對應廣義座標 $q_j$ 的\kw{廣義力}{generalized force}；單位是「\si{J} 除以 $q_j$ 的單位」 \\
+  \vec F_i^{(a)}\cdot\pd{\vec r_i}{q_j} & 主動力在「$q_j$ 增加時質點 $i$ 移動的方向」上的分量，乘上移動的快慢
+\end{symlist}
+它的意義是：只讓 $q_j$ 改變 $\delta q_j$ 時，主動力做的虛功是 $Q_j\,\delta q_j$。$q_j$ 是長度時 $Q_j$ 是力（\si{N}）；$q_j$ 是角度時 $Q_j$ 是力矩（\si{\newton\metre}）。
+例如單擺：$Q_\theta = m\vec g\cdot l\,\uv{\theta} = -mgl\sin\theta$，正是重力對懸點的力矩。
+
+若主動力都是保守力，$\vec F_i^{(a)} = -\left(\pd{V}{x_i}, \pd{V}{y_i}, \pd{V}{z_i}\right)$（冊A 第 16 章的梯度）。代入式~\eqref{eq:f1-Q}，把點積寫成分量：
+\[ Q_j = -\sum_i\left(\pd{V}{x_i}\pd{x_i}{q_j} + \pd{V}{y_i}\pd{y_i}{q_j} + \pd{V}{z_i}\pd{z_i}{q_j}\right) = -\pd{V}{q_j}. \]
+最後一步就是多變數鏈式法則：$V$ 透過所有 $x_i, y_i, z_i$ 依賴 $q_j$，把每條「路徑」的貢獻加起來，就是 $V$ 對 $q_j$ 的偏導數。所以
+\begin{equation}
+  Q_j = -\pd{V}{q_j} \qquad\text{（保守力）}.
+  \label{eq:f1-Q-cons}
+\end{equation}
+\begin{symlist}
+  V & 系統的總位能，寫成廣義座標的函數 $V(q_1, \dots, q_n, t)$（\si{J}） \\
+  -\pd{V}{q_j} & 位能隨 $q_j$ 下降得多快：位能下降的方向就是廣義力推動的方向
+\end{symlist}
+
+\paragraph{第三步：慣性部分——改寫成動能的導數。}這是推導的核心。我們要證明
+\begin{equation}
+  \sum_{i=1}^{N}m_i\vec a_i\cdot\pd{\vec r_i}{q_j} = \td{}{t}\left(\pd{T}{\dot q_j}\right) - \pd{T}{q_j}.
+  \label{eq:f1-inertia}
+\end{equation}
+\begin{symlist}
+  m_i\vec a_i & 第 $i$ 個質點的質量乘加速度（\si{N}） \\
+  T & 總動能 $\sum_i \frac{1}{2}m_i v_i^2$，看成 $q$、$\dot q$、$t$ 的函數（\si{J}）
+\end{symlist}
+需要兩條恆等式。
+
+\begin{mathnote}[恆等式一：「消點」$\displaystyle\pd{\vec v_i}{\dot q_j} = \pd{\vec r_i}{q_j}$]
+由式~\eqref{eq:f1-vi}，$\vec v_i = \pd{\vec r_i}{q_1}\dot q_1 + \cdots + \pd{\vec r_i}{q_n}\dot q_n + \pd{\vec r_i}{t}$。把它看成 $q$、$\dot q$、$t$ 的函數，對 $\dot q_j$ 求偏導數：
+係數 $\pd{\vec r_i}{q_k}$ 只依賴 $q$ 和 $t$（不含 $\dot q$），所以每一項 $\pd{\vec r_i}{q_k}\dot q_k$ 對 $\dot q_j$ 的偏導數，在 $k = j$ 時是 $\pd{\vec r_i}{q_j}$，在 $k \neq j$ 時是 0；最後一項不含 $\dot q$，導數是 0。
+
+\textbf{數值檢查（單擺）：}$x = l\sin\theta$，$\dot x = l\cos\theta\,\dot\theta$。$\pd{\dot x}{\dot\theta} = l\cos\theta$，而 $\pd{x}{\theta} = l\cos\theta$。兩者相等 $\checkmark$。
+記憶法：分子分母同時「消去一點」。
+\end{mathnote}
+
+\begin{mathnote}[恆等式二：「交換次序」$\displaystyle\td{}{t}\left(\pd{\vec r_i}{q_j}\right) = \pd{\vec v_i}{q_j}$]
+左邊：$\pd{\vec r_i}{q_j}$ 是 $q$ 和 $t$ 的函數，對時間的全導數用鏈式法則：$\td{}{t}\left(\pd{\vec r_i}{q_j}\right) = \sum_k \frac{\partial^2\vec r_i}{\partial q_k\,\partial q_j}\dot q_k + \frac{\partial^2\vec r_i}{\partial t\,\partial q_j}$。
+
+右邊：對式~\eqref{eq:f1-vi} 的 $\vec v_i$ 求 $\pd{}{q_j}$（$\dot q_k$ 當作常數）：$\pd{\vec v_i}{q_j} = \sum_k \frac{\partial^2\vec r_i}{\partial q_j\,\partial q_k}\dot q_k + \frac{\partial^2\vec r_i}{\partial q_j\,\partial t}$。
+
+兩者只差在二階偏導數的次序；冊A 第 9 章學過，對光滑函數，$\frac{\partial^2 f}{\partial x\,\partial y} = \frac{\partial^2 f}{\partial y\,\partial x}$（混合偏導數與次序無關）。所以兩邊相等。
+
+\textbf{數值檢查（單擺）：}$\pd{x}{\theta} = l\cos\theta$，對時間求導：$-l\sin\theta\,\dot\theta$。另一邊：$\dot x = l\cos\theta\,\dot\theta$，對 $\theta$ 求偏導（$\dot\theta$ 固定）：$-l\sin\theta\,\dot\theta$。相等 $\checkmark$。
+\end{mathnote}
+
+有了這兩條，證明式~\eqref{eq:f1-inertia}。先看一個質點（略去下標 $i$）。用乘法法則「倒過來」：
+\[ \td{}{t}\left(\vec v\cdot\pd{\vec r}{q_j}\right) = \vec a\cdot\pd{\vec r}{q_j} + \vec v\cdot\td{}{t}\left(\pd{\vec r}{q_j}\right), \]
+所以
+\[ \vec a\cdot\pd{\vec r}{q_j} = \td{}{t}\left(\vec v\cdot\pd{\vec r}{q_j}\right) - \vec v\cdot\td{}{t}\left(\pd{\vec r}{q_j}\right). \]
+右邊第一項用恆等式一（把 $\pd{\vec r}{q_j}$ 換成 $\pd{\vec v}{\dot q_j}$），第二項用恆等式二（把 $\td{}{t}\pd{\vec r}{q_j}$ 換成 $\pd{\vec v}{q_j}$）：
+\[ \vec a\cdot\pd{\vec r}{q_j} = \td{}{t}\left(\vec v\cdot\pd{\vec v}{\dot q_j}\right) - \vec v\cdot\pd{\vec v}{q_j}. \]
+最後注意 $\vec v\cdot\pd{\vec v}{\dot q_j} = \pd{}{\dot q_j}\left(\frac{1}{2}\vec v\cdot\vec v\right) = \pd{}{\dot q_j}\left(\frac{1}{2}v^2\right)$（鏈式法則：$\frac{1}{2}v^2$ 的導數是 $\vec v$ 點乘 $\vec v$ 的導數），同樣 $\vec v\cdot\pd{\vec v}{q_j} = \pd{}{q_j}\left(\frac{1}{2}v^2\right)$。
+乘以 $m_i$ 並對所有質點求和，$\sum_i \frac{1}{2}m_iv_i^2 = T$：
+\[ \sum_i m_i\vec a_i\cdot\pd{\vec r_i}{q_j} = \td{}{t}\left(\pd{T}{\dot q_j}\right) - \pd{T}{q_j}. \]
+這就是式~\eqref{eq:f1-inertia}。所有加速度都變成了動能的導數。
+
+\paragraph{第四步：令每個係數為零。}把第二、三步的結果代回式~\eqref{eq:f1-step1}：
+\[ \sum_{j=1}^{n}\left[Q_j - \td{}{t}\left(\pd{T}{\dot q_j}\right) + \pd{T}{q_j}\right]\delta q_j = 0 . \]
+因為約束已經吸收進廣義座標，$n$ 個 $\delta q_j$ 可以\textbf{互相獨立地任意選擇}。選 $\delta q_1 \neq 0$、其餘為零，就得到第一個方括號為零；如此類推。所以每個方括號都等於零：
+\begin{equation}
+  \td{}{t}\left(\pd{T}{\dot q_j}\right) - \pd{T}{q_j} = Q_j, \qquad j = 1, \dots, n .
+  \label{eq:f1-lagrange-Q}
+\end{equation}
+\begin{symlist}
+  Q_j & 廣義力（式~\eqref{eq:f1-Q}）；可以包括非保守力，第 4 章會用這個形式處理摩擦 \\
+  T & 動能，看成 $q$、$\dot q$、$t$ 的函數
+\end{symlist}
+這是拉格朗日方程最一般的形式。若主動力都是保守的，$Q_j = -\pd{V}{q_j}$；又因為 $V$ 不含 $\dot q_j$，$\pd{V}{\dot q_j} = 0$，所以可以把 $V$ 「塞進」第一項而不改變任何東西：
+\[ \td{}{t}\left(\pd{(T - V)}{\dot q_j}\right) - \pd{(T - V)}{q_j} = 0 . \]
+以 $L = T - V$ 寫出，就是式~\eqref{eq:f1-lagrange}。推導完畢。
+
+\begin{keyidea}[推導的要點]
+\begin{itemize}
+  \item 約束力在第一步之前已經消失（達朗貝爾原理）；第四步能「令係數為零」，是因為完整約束被吸收進廣義座標，$\delta q_j$ 才互相獨立。
+        這就是為什麼本節的形式要求\textbf{完整、理想}約束。
+  \item 第三步把 $m\vec a$ 換成 $T$ 的導數：所有座標相關的麻煩（例如極座標的 $-r\dot\theta^2$、$2\dot r\dot\theta$）都藏在 $T$ 對 $q$ 的依賴中，由偏導數自動算出。
+  \item 結果中只有純量 $T$ 和 $V$。純量不依賴座標的選擇，所以方程在任何廣義座標中都有同一個形狀。
+\end{itemize}
+\end{keyidea}
+\subsection{例題：用拉格朗日方程解題}
+
+下面的例題全部按五個步驟做。請特別留意：沒有一個例題畫了力圖，也沒有一個例題出現約束力。
+
+\begin{example}[單擺（第三次）]
+用拉格朗日方程求單擺的運動方程。
+\begin{solution}
+\ding{172} \textbf{座標：}1 個自由度，$q = \theta$。
+\ding{173} \textbf{$T$、$V$：}擺錘速率 $l\dot\theta$，$T = \frac{1}{2}ml^2\dot\theta^2$；以懸點為位能零點，擺錘高度 $-l\cos\theta$，$V = -mgl\cos\theta$。
+\ding{174} $L = \frac{1}{2}ml^2\dot\theta^2 + mgl\cos\theta$。
+\ding{175} $\pd{L}{\dot\theta} = ml^2\dot\theta$，$\td{}{t}\left(\pd{L}{\dot\theta}\right) = ml^2\ddot\theta$；$\pd{L}{\theta} = -mgl\sin\theta$。
+\ding{176} $ml^2\ddot\theta + mgl\sin\theta = 0$，即 $\ddot\theta + \frac{g}{l}\sin\theta = 0$。
+
+與 \S\ref{sec:f1-difficulty} 的式~\eqref{eq:f1-pend-eom}（牛頓方法沿切線）、\S\ref{sec:f1-virtual} 的達朗貝爾方法完全一致。三種方法得到同一條方程，但這次我們只寫了兩個純量。
+\end{solution}
+\end{example}
+
+方程 $\ddot\theta + \frac{g}{l}\sin\theta = 0$ 在大角度時不能用初等函數解出（因為 $\sin\theta$），但可以用電腦一步一步地數值積分（冊A 第 12 章的歐拉法的改良版）。
+圖~\ref{fig:f1-pend-numeric} 比較了振幅 $\ang{90}$ 的數值解與小角度近似 $\theta = \theta_0\cos\omega t$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=13cm, height=6.6cm,
+  xlabel={時間 $t$（\si{s}）}, ylabel={$\theta$（度）},
+  xmin=0, xmax=4, ymin=-100, ymax=112,
+  ytick={-90,-45,0,45,90},
+  grid=both, grid style={qmgray!20},
+  legend style={at={(0.5,-0.22)}, anchor=north, font=\small, legend columns=2, fill=white}]
+  \addplot[qmblue, very thick, smooth] coordinates {(0.0,90.0) (0.1,87.2) (0.2,78.8) (0.3,64.9) (0.4,46.0) (0.5,23.1) (0.6,-2.0) (0.7,-26.8) (0.8,-49.2) (0.9,-67.4) (1.0,-80.4) (1.1,-88.0) (1.2,-89.9) (1.3,-86.3) (1.4,-77.0) (1.5,-62.3) (1.6,-42.7) (1.7,-19.3) (1.8,5.9) (1.9,30.5) (2.0,52.3) (2.1,69.8) (2.2,82.0) (2.3,88.7) (2.4,89.7) (2.5,85.2) (2.6,75.1) (2.7,59.5) (2.8,39.2) (2.9,15.5) (3.0,-9.8) (3.1,-34.1) (3.2,-55.3) (3.3,-72.0) (3.4,-83.4) (3.5,-89.2) (3.6,-89.4) (3.7,-84.0) (3.8,-73.0) (3.9,-56.7) (4.0,-35.7)};
+  \addlegendentry{數值解：$\ddot\theta + \frac{g}{l}\sin\theta = 0$}
+  \addplot[qmorange, very thick, dashed, samples=200, domain=0:4] {90*cos(deg(sqrt(9.8)*x))};
+  \addlegendentry{小角度近似：$\theta_0\cos\omega t$}
+  \node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize] at (axis cs:1.0,-97) {1};
+  \node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize] at (axis cs:1.2,-80) {2};
+  \node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize] at (axis cs:3.85,10) {3};
+  \draw[qmgray, <->] (axis cs:2.007,96) -- (axis cs:2.369,96);
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (axis cs:2.75,96) {相差 \SI{0.36}{s}};
+\end{axis}
+\end{tikzpicture}
+\caption{振幅 $\ang{90}$ 的單擺（$l = \SI{1.0}{m}$，$g = \SI{9.8}{\metre\per\second\squared}$）。藍色實線是用電腦數值解拉格朗日方程得出的 $\theta(t)$；橙色虛線是小角度近似。
+\ding{172} 小角度近似在 $t = \SI{1.00}{s}$ 到達 $\ang{-90}$；\ding{173} 真實的擺要到 $t \approx \SI{1.18}{s}$ 才到達，因為大角度時恢復力 $\sin\theta$ 比 $\theta$ 小；
+\ding{174} 差距越積越大，到 \SI{4}{s} 時兩條曲線已差不多反相。數值週期 \SI{2.37}{s}，小角度週期 $2\pi\sqrt{\frac{l}{g}} = \SI{2.01}{s}$，長了 18\%。}
+\label{fig:f1-pend-numeric}
+\end{figure}
+
+讀圖~\ref{fig:f1-pend-numeric}：兩條曲線在開始時重疊（都由 $\ang{90}$ 靜止放手），但藍線下降得較慢。
+\ding{172}、\ding{173} 兩處是第一次到達另一邊最高點的時刻，相差約 \SI{0.18}{s}，即半個週期相差 \SI{0.18}{s}，一個週期相差 \SI{0.36}{s}（圖頂的雙箭頭標出了一個週期的差距）。
+\ding{174} 處（$t \approx \SI{4}{s}$）一條在 $\ang{90}$ 附近，另一條在 $\ang{-40}$ 附近，兩者已經差不多反相。這說明了冊B 第 11 章「週期與振幅無關」只是小振幅的近似；第 13 章會再研究大振幅單擺這個\textbf{非線性}振子。
+
+\begin{example}[平面上的中心力：極座標]
+一個質點在平面上受指向原點的力，位能只依賴距離，$V = V(r)$（例如行星受太陽的引力，$V = -\frac{GMm}{r}$）。用極座標 $(r, \theta)$ 寫出運動方程，並與牛頓方法比較。
+\begin{solution}
+\ding{172} 2 個自由度，$q_1 = r$，$q_2 = \theta$。
+\ding{173} 由式~\eqref{eq:f1-polar-v2}，$T = \frac{1}{2}m(\dot r^2 + r^2\dot\theta^2)$；$V = V(r)$。
+\ding{174} $L = \frac{1}{2}m\dot r^2 + \frac{1}{2}mr^2\dot\theta^2 - V(r)$。
+
+\ding{175} \textbf{$r$ 方程：}$\pd{L}{\dot r} = m\dot r$，$\td{}{t}(m\dot r) = m\ddot r$；$\pd{L}{r} = mr\dot\theta^2 - \td{V}{r}$（注意 $\frac{1}{2}mr^2\dot\theta^2$ 含 $r$！）。
+\ding{176} $m\ddot r - mr\dot\theta^2 + \td{V}{r} = 0$，即
+\[ m\left(\ddot r - r\dot\theta^2\right) = -\td{V}{r}. \]
+\ding{175} \textbf{$\theta$ 方程：}$\pd{L}{\dot\theta} = mr^2\dot\theta$；$\pd{L}{\theta} = 0$（$L$ 中根本沒有 $\theta$）。
+\ding{176} $\td{}{t}\left(mr^2\dot\theta\right) = 0$，即
+\[ mr^2\dot\theta = \text{常數}. \]
+
+\textbf{比較：}牛頓方法要先推導極座標的加速度（式~\eqref{eq:f1-polar-acc}），寫出 $m(\ddot r - r\dot\theta^2) = F_r$ 和 $m(r\ddot\theta + 2\dot r\dot\theta) = F_\theta = 0$。
+拉格朗日方法\textbf{完全不需要}加速度公式：向心項 $-r\dot\theta^2$ 由「$T$ 含 $r$」自動產生；第二條方程更直接給出一個守恆量 $mr^2\dot\theta$——這就是\textbf{角動量}，
+克卜勒第二定律（等面積定律）的根源。它出現的原因是 $L$ 不含 $\theta$（轉動對稱），第 5 章會把這個觀察推廣成諾特定理，第 6 章用它解行星軌道。
+\end{solution}
+\end{example}
+
+\begin{symlist}
+  V(r) & 只依賴到原點距離的位能（\si{J}），對應指向（或背離）原點的中心力 $F_r = -\td{V}{r}$ \\
+  mr\dot\theta^2 & 由 $\pd{T}{r}$ 產生的項；搬到左邊就是 $-mr\dot\theta^2$，即向心加速度 \\
+  mr^2\dot\theta & 角動量的大小（\si{\kilogram\square\metre\per\second}）；本冊用 $\ell$ 表示，以免與拉格朗日量 $L$ 混淆
+\end{symlist}
+
+\begin{example}[拋物線鐵線上的珠子]
+用拉格朗日方程求 \S\ref{sec:f1-difficulty} 中拋物線鐵線 $y = kx^2$ 上的珠子的運動方程，並與式~\eqref{eq:f1-bead-eom} 比較。
+\begin{solution}
+\ding{172} 1 個自由度，$q = x$。變換方程：$y = kx^2$。
+\ding{173} $\dot y = 2kx\dot x$（鏈式法則），所以 $v^2 = \dot x^2 + \dot y^2 = (1 + 4k^2x^2)\dot x^2$，$T = \frac{1}{2}m(1 + 4k^2x^2)\dot x^2$；$V = mgy = mgkx^2$。
+\ding{174} $L = \frac{1}{2}m(1 + 4k^2x^2)\dot x^2 - mgkx^2$。
+\ding{175} $\pd{L}{\dot x} = m(1 + 4k^2x^2)\dot x$。對時間求導，用乘法法則（$x$ 和 $\dot x$ 都隨時間變）：
+\[ \td{}{t}\left(\pd{L}{\dot x}\right) = m(1 + 4k^2x^2)\ddot x + m(8k^2x\dot x)\dot x = m(1 + 4k^2x^2)\ddot x + 8mk^2x\dot x^2 . \]
+$\pd{L}{x} = \frac{1}{2}m(8k^2x)\dot x^2 - 2mgkx = 4mk^2x\dot x^2 - 2mgkx$。
+\ding{176} 相減並除以 $m$：
+\[ (1 + 4k^2x^2)\ddot x + 8k^2x\dot x^2 - 4k^2x\dot x^2 + 2gkx = 0 \quad\Longrightarrow\quad (1 + 4k^2x^2)\ddot x + 4k^2x\dot x^2 + 2gkx = 0 . \]
+與式~\eqref{eq:f1-bead-eom} 完全相同。牛頓方法要引入 $N$、寫兩條方程、把約束微分兩次再消去 $N$；這裏五行就完成。
+
+\textbf{小振幅檢查：}$x$ 很小時，略去 $x^2$ 和 $x\dot x^2$ 項：$\ddot x + 2gkx = 0$，簡諧振動，角頻率 $\omega = \sqrt{2gk}$。
+因為最低點曲率半徑是 $R = \frac{1}{2k}$，$\omega = \sqrt{\frac{g}{R}}$——就像一個擺長 $R$ 的單擺，合理。
+\end{solution}
+\end{example}
+
+\begin{example}[會滑動的斜面（牛頓方法 vs 拉格朗日方法）]
+用拉格朗日方程求圖~\ref{fig:f1-wedge} 中斜面的加速度和小木塊相對斜面的加速度。取 $M = \SI{4.0}{kg}$、$m = \SI{1.0}{kg}$、$\alpha = \ang{30}$ 計算數值。
+\begin{solution}
+\ding{172} \textbf{座標：}\S\ref{sec:f1-difficulty} 的例題已數出 2 個自由度。選 $X$：斜面的水平位置（向右為正）；$s$：小木塊沿斜面向下滑過的距離（相對斜面）。
+斜面向右上升，所以小木塊沿斜面向下滑時向\textbf{左}下方移動。
+
+\ding{173} \textbf{變換方程與 $T$：}小木塊的位置（相對某固定原點）：$x = X - s\cos\alpha$，$y = h - s\sin\alpha$（$h$ 是常數）。
+$\dot x = \dot X - \dot s\cos\alpha$，$\dot y = -\dot s\sin\alpha$。
+\[ v_m^2 = (\dot X - \dot s\cos\alpha)^2 + \dot s^2\sin^2\alpha = \dot X^2 - 2\dot X\dot s\cos\alpha + \dot s^2 . \]
+（用了 $\cos^2\alpha + \sin^2\alpha = 1$。）斜面只平移，速率 $\dot X$。所以
+\[ T = \frac{1}{2}M\dot X^2 + \frac{1}{2}m\left(\dot X^2 - 2\dot X\dot s\cos\alpha + \dot s^2\right) = \frac{1}{2}(M + m)\dot X^2 - m\dot X\dot s\cos\alpha + \frac{1}{2}m\dot s^2 . \]
+\textbf{$V$：}斜面高度不變；小木塊高度 $h - s\sin\alpha$：$V = -mgs\sin\alpha + \text{常數}$。
+
+\ding{174} $L = \frac{1}{2}(M + m)\dot X^2 - m\dot X\dot s\cos\alpha + \frac{1}{2}m\dot s^2 + mgs\sin\alpha$。
+
+\ding{175}\ding{176} \textbf{$X$ 方程：}$\pd{L}{\dot X} = (M + m)\dot X - m\dot s\cos\alpha$；$\pd{L}{X} = 0$。所以
+\[ (M + m)\ddot X - m\ddot s\cos\alpha = 0 . \qquad\text{(i)} \]
+\textbf{$s$ 方程：}$\pd{L}{\dot s} = -m\dot X\cos\alpha + m\dot s$；$\pd{L}{s} = mg\sin\alpha$。所以
+\[ -m\ddot X\cos\alpha + m\ddot s - mg\sin\alpha = 0 \quad\Longrightarrow\quad \ddot s = g\sin\alpha + \ddot X\cos\alpha . \qquad\text{(ii)} \]
+\textbf{解：}把 (ii) 代入 (i)：$(M + m)\ddot X - m\cos\alpha\,(g\sin\alpha + \ddot X\cos\alpha) = 0$，
+\[ \ddot X\left(M + m - m\cos^2\alpha\right) = mg\sin\alpha\cos\alpha \quad\Longrightarrow\quad \ddot X = \frac{mg\sin\alpha\cos\alpha}{M + m\sin^2\alpha}, \]
+與式~\eqref{eq:f1-wedge-result} 一致（$M + m - m\cos^2\alpha = M + m\sin^2\alpha$）。再代回 (ii)：$\ddot s = \frac{(M + m)g\sin\alpha}{M + m\sin^2\alpha}$。
+
+\textbf{數值：}$\sin\alpha = 0.5$，$\cos\alpha = 0.866$，$M + m\sin^2\alpha = 4.0 + 0.25 = 4.25$。
+$\ddot X = \frac{1.0 \times 9.8 \times 0.5 \times 0.866}{4.25} \approx \SI{1.00}{\metre\per\second\squared}$；$\ddot s = \frac{5.0 \times 9.8 \times 0.5}{4.25} \approx \SI{5.76}{\metre\per\second\squared}$
+（比固定斜面的 $g\sin\alpha = \SI{4.9}{\metre\per\second\squared}$ 大，因為斜面「讓開」了）。
+
+\textbf{檢查：}(i) 式說 $(M + m)\dot X - m\dot s\cos\alpha$ 守恆——這正是系統的\textbf{水平總動量}（地面光滑，沒有水平外力）。它自動由「$L$ 不含 $X$」得出，第 5 章會解釋這不是巧合。
+\end{solution}
+\end{example}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{5.3cm}@{}}
+\toprule
+會滑動的斜面 & 牛頓方法 & 拉格朗日方法 \\
+\midrule
+未知函數 & $x, y, X$，加上 $N$、$N'$ & $X$、$s$ \\
+需要的方程 & 5 條（兩個物體各兩個方向，加一條約束） & 2 條 \\
+要畫的圖 & 兩個力圖，要小心 $N$ 的方向和反作用力 & 不用畫力圖，只要寫出位置 \\
+最容易犯的錯 & 以為 $N = mg\cos\alpha$；正負號 & 寫 $v_m^2$ 時漏了交叉項 $-2\dot X\dot s\cos\alpha$ \\
+額外收穫 & 直接得到 $N$ & 自動得到水平動量守恆 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{example}[有質量的滑輪：阿特午德機]
+阿特午德機的滑輪半徑 $R$、轉動慣量 $I$（冊B 第 8 章），繩子不在滑輪上打滑。求加速度。取 $m_1 = \SI{3.0}{kg}$、$m_2 = \SI{2.0}{kg}$、滑輪為 \SI{2.0}{kg} 的均勻圓盤。
+\begin{solution}
+\ding{172} 1 個自由度：$x$（$m_1$ 下降的距離）。繩不打滑，滑輪轉角 $\varphi$ 滿足 $R\varphi = x$（完整約束，冊B 第 8 章），所以 $\dot\varphi = \frac{\dot x}{R}$。
+\ding{173} $T = \frac{1}{2}m_1\dot x^2 + \frac{1}{2}m_2\dot x^2 + \frac{1}{2}I\dot\varphi^2 = \frac{1}{2}\left(m_1 + m_2 + \frac{I}{R^2}\right)\dot x^2$。
+$V = -m_1 gx + m_2 gx$（$m_1$ 下降 $x$，$m_2$ 上升 $x$）。
+\ding{174} $L = \frac{1}{2}\left(m_1 + m_2 + \frac{I}{R^2}\right)\dot x^2 + (m_1 - m_2)gx$。
+\ding{175}\ding{176} $\left(m_1 + m_2 + \frac{I}{R^2}\right)\ddot x - (m_1 - m_2)g = 0$：
+\[ \ddot x = \frac{(m_1 - m_2)g}{m_1 + m_2 + \frac{I}{R^2}}. \]
+均勻圓盤 $I = \frac{1}{2}m_{\text{盤}}R^2$，$\frac{I}{R^2} = \SI{1.0}{kg}$：$\ddot x = \frac{1.0 \times 9.8}{3.0 + 2.0 + 1.0} \approx \SI{1.63}{\metre\per\second\squared}$（比無質量滑輪的 \SI{1.96}{\metre\per\second\squared} 小）。
+
+\textbf{比較：}牛頓方法要引入\textbf{兩個}不同的繩張力 $T_1 \neq T_2$（滑輪兩邊），再寫滑輪的轉動方程 $I\ddot\varphi = (T_1 - T_2)R$，共三條方程。
+這裏滑輪只是在動能中多了一項 $\frac{1}{2}I\dot\varphi^2$；它的效果像在分母多了一個「等效質量」$\frac{I}{R^2}$。
+\end{solution}
+\end{example}
+
+\begin{example}[轉動直桿上的珠子]
+光滑直桿在水平面內以恆定角速度 $\omega$ 轉動（圖~\ref{fig:f1-rheonomic}(a)）。珠子在 $t = 0$ 時位於 $r_0 = \SI{0.10}{m}$，相對桿靜止。求 $r(t)$；若 $\omega = \SI{3.0}{\radian\per\second}$，珠子多久後到達 \SI{1.0}{m}？
+\begin{solution}
+\ding{172}\ding{173} 由 \S\ref{sec:f1-constraints} 的例題，$T = \frac{1}{2}m(\dot r^2 + r^2\omega^2)$；桿在水平面內，$V = 0$。
+\ding{174} $L = \frac{1}{2}m\dot r^2 + \frac{1}{2}mr^2\omega^2$。
+\ding{175} $\pd{L}{\dot r} = m\dot r$，$\td{}{t}(m\dot r) = m\ddot r$；$\pd{L}{r} = mr\omega^2$。
+\ding{176} $m\ddot r - mr\omega^2 = 0$，即 $\ddot r = \omega^2 r$。
+
+\textbf{解：}這是冊A 第 12 章的二階常係數方程，特徵方程 $\lambda^2 = \omega^2$，$\lambda = \pm\omega$，通解 $r = A\ee^{\omega t} + B\ee^{-\omega t}$。
+初始條件 $r(0) = r_0$、$\dot r(0) = 0$ 給出 $A = B = \frac{r_0}{2}$：
+\[ r(t) = \frac{r_0}{2}\left(\ee^{\omega t} + \ee^{-\omega t}\right) = r_0\cosh\omega t . \]
+到達 \SI{1.0}{m}：$\cosh(3.0t) = 10$，$3.0t = \ln\left(10 + \sqrt{99}\right) \approx 2.993$，$t \approx \SI{1.00}{s}$。
+
+\textbf{評語：}這是一個\textbf{不定常}約束的例子。拉格朗日方程照樣適用（推導中從未要求約束定常），而推動珠子向外的「離心」效應由 $\pd{T}{r} = mr\omega^2$ 自動出現。
+注意珠子的能量\textbf{不}守恆：桿的力做了真實的功（\S\ref{sec:f1-virtual}）。第 5 章會看到，這裏守恆的是另一個量 $h = \frac{1}{2}m\dot r^2 - \frac{1}{2}mr^2\omega^2$。
+\end{solution}
+\end{example}
+
+\begin{symlist}
+  \omega & 直桿的角速度（\si{\radian\per\second}），由外界維持不變 \\
+  r_0 & 珠子的初始距離（\si{m}） \\
+  \cosh u & 雙曲餘弦 $\frac{1}{2}(\ee^u + \ee^{-u})$；$u$ 大時約等於 $\frac{1}{2}\ee^u$，所以珠子的距離按指數增長
+\end{symlist}
+
+\subsection{為什麼拉格朗日方法更好用}
+
+把本章的例子總結起來：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{5.4cm} >{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+ & 牛頓方法 & 拉格朗日方法 \\
+\midrule
+基本的量 & 力、加速度（向量） & 動能 $T$、位能 $V$（純量） \\
+約束力 & 必須列出，作為未知數 & 不出現（理想約束） \\
+方程數目 & $3N$ 條 $+$ 約束方程 & $n$ 條（自由度） \\
+換座標 & 要重新推導加速度（如式~\eqref{eq:f1-polar-acc}） & 只需重新寫 $v^2$；方程形狀不變 \\
+系統性 & 要「看圖找方向」，靠經驗 & 五個固定步驟，可以交給電腦 \\
+守恆量 & 要另外找 & $L$ 不含某 $q$ 時，自動出現（第 5 章） \\
+求約束力 & 直接 & 要另外計算（第 4 章的乘數法） \\
+摩擦等耗散力 & 直接加入 & 要用廣義力 $Q_j$ 或耗散函數（第 4 章） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+最後兩行提醒我們：拉格朗日方法不是萬能的。如果你要的正是約束力（例如繩會不會斷），或系統有大量摩擦，牛頓方法可能更直接。
+但對大部分「求運動」的問題，尤其是多自由度、有約束、要用非直角座標的問題，拉格朗日方法省下的工夫是巨大的。
+
+\begin{think}[常見誤解：「拉格朗日方程是比牛頓定律更新的物理」]
+\textbf{不是。}本節的推導顯示：對理想約束、保守力的系統，拉格朗日方程與牛頓定律\textbf{完全等價}——它只是同一個物理的另一種寫法。
+它不會給出牛頓定律以外的新預言（在古典力學的範圍內）。它的價值在於：(1) 計算上更方便；(2) 揭示了守恆量與對稱的關係（第 5 章）；
+(3) 可以推廣到牛頓定律難以直接處理的領域（電磁場、相對論、量子力學），因為那些理論中「力」的概念變得模糊，但「拉格朗日量」仍然有意義。
+\end{think}
+
+\begin{think}[常見誤解：「寫 $T$ 時可以直接寫 $\frac{1}{2}m\dot q^2$」]
+\textbf{幾乎總是錯的。}只有當 $q$ 是直角座標時，$T$ 才是 $\frac{1}{2}m\dot q^2$。單擺是 $\frac{1}{2}ml^2\dot\theta^2$，鐵線上的珠子是 $\frac{1}{2}m(1 + 4k^2x^2)\dot x^2$，
+會滑動的斜面中還有交叉項。拉格朗日方法中\textbf{唯一需要動腦筋的步驟}就是寫出正確的 $T$：一定要由變換方程（直角座標）出發，求出 $v^2$，不要憑感覺。
+\end{think}
+
+\subsection{預告：第二條通往拉格朗日方程的路}
+
+本節由牛頓定律出發，經過達朗貝爾原理，得到拉格朗日方程。這條路的每一步都有清楚的物理意義，但它沒有解釋一個問題：\textbf{為什麼偏偏是 $T - V$？}
+
+第 3 章會由一個完全不同的出發點得到同一條方程。定義\kw{作用量}{action}
+\[ S = \int_{t_1}^{t_2} L\,\dd t, \]
+它把一整條由 $t_1$ 到 $t_2$ 的路徑（位形空間中的一條曲線）變成一個數。\textbf{漢密爾頓原理}說：在所有由同一起點、同一終點出發的可能路徑中，真實的運動令 $S$ 取極值（通常是最小值）。
+要由「令 $S$ 最小」得出方程，需要一種新的微積分——在無窮多條路徑中找最好的一條——這就是第 2 章的\textbf{變分法}。
+它的結果（歐拉—拉格朗日方程）正好就是式~\eqref{eq:f1-lagrange}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  bx/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=2.8cm, align=center, font=\small, minimum height=1.2cm},
+  res/.style={draw=qmred, fill=qmred!8, rounded corners, text width=4.0cm, align=center, font=\small, minimum height=1.3cm},
+  ->, >=Stealth, thick]
+  \node[bx] (n) at (-5.9,2.2) {牛頓第二定律\\$\vec F = m\vec a$};
+  \node[bx] (d) at (-1.7,2.2) {達朗貝爾原理\\理想約束不做虛功};
+  \node[bx, draw=qmteal, fill=qmteal!6] (h) at (-5.9,-1.2) {漢密爾頓原理\\$S = \int L\,\dd t$ 取極值};
+  \node[bx, draw=qmteal, fill=qmteal!6] (v) at (-1.7,-1.2) {變分法\\歐拉—拉格朗日方程};
+  \node[res] (L) at (4.3,0.5) {拉格朗日方程\\$\td{}{t}\left(\pd{L}{\dot q_j}\right) - \pd{L}{q_j} = 0$};
+  \draw (n) -- (d); \draw (d.east) -- node[pos=0.45, above right=-1pt, font=\scriptsize, text=qmblue] {本章 \S1.7} (L.north west);
+  \draw (h) -- node[above, font=\scriptsize, text=qmteal!70!black] {第 2 章} (v);
+  \draw (v.east) -- node[pos=0.45, below right=-1pt, font=\scriptsize, text=qmteal!70!black] {第 3 章} (L.south west);
+\end{tikzpicture}
+\caption{通往拉格朗日方程的兩條路。上路（藍）：本章由牛頓定律出發，經達朗貝爾原理，推出拉格朗日方程。
+下路（綠）：第 3 章由漢密爾頓原理（作用量取極值）出發，用第 2 章的變分法得到同一條方程。兩條路殊途同歸，下路更深刻：它能推廣到電磁場、相對論和量子力學。}
+\label{fig:f1-two-roads}
+\end{figure}
+
+\begin{history}[歷史小故事：拉格朗日]
+約瑟夫—路易·拉格朗日 1736 年生於意大利都靈，原名朱塞佩·洛多維科·拉格朗賈。他十幾歲時自學數學，19 歲就寫信給歐拉，提出了解「等周問題」的新方法——
+這正是第 2 章變分法的起源，歐拉看後大為讚賞，甚至把自己的一部分成果壓後發表，讓年輕的拉格朗日先得到榮譽。
+1766 年他接替歐拉，到柏林科學院工作了二十年；1787 年移居巴黎，次年出版《分析力學》。法國大革命期間，他參與制定了公制單位（米、千克）。
+他 1813 年在巴黎去世，葬於先賢祠。今天，月球軌道附近的「拉格朗日點」、數學中的「拉格朗日乘數」（第 2、4 章）、「拉格朗日中值定理」都以他命名。
+\end{history}
+
+\begin{physmeaning}[物理意義：力學可以只用兩個純量寫出]
+\textbf{1. 為什麼重要。}牛頓力學的基本量是向量（力、加速度），而且要列出所有的力。拉格朗日力學的基本量是一個純量 $L = T - V$。
+這帶來三個深遠的後果：(i) 方程在任何座標中形狀不變，所以可以自由選擇最方便的座標；(ii) 約束力自動消失；
+(iii) $L$ 的對稱性直接給出守恆量（第 5 章）。現代物理的每一個基本理論都用拉格朗日量表述，正是因為這些優點。
+
+\textbf{2. 接近它的例子：}所有有理想約束和保守力的機械系統——擺、彈簧、行星、陀螺、分子振動，本冊第 3 到 10 章會一一處理。
+\textbf{違反它的例子：}有滑動摩擦、空氣阻力的系統，或非完整約束（滾動的硬幣），式~\eqref{eq:f1-lagrange} 不能直接用，要用式~\eqref{eq:f1-lagrange-Q} 加上廣義力或乘數（第 4 章）。
+
+\textbf{3. 科技應用：}機械人的動力學模型（每個關節要出多大力矩）幾乎都由拉格朗日方程得出；汽車和飛機的多體模擬軟件、衛星的姿態控制、
+地震工程中大廈的振動分析，都以寫出 $T$ 和 $V$ 為第一步。
+\end{physmeaning}
+
+\begin{simplebox}
+拉格朗日的方法只要你做兩件事：寫出動能 $T$ 和位能 $V$（用最方便的座標），然後按一條固定的公式求導數，運動方程就出來了。
+不用畫力圖，不用理會張力、支持力，不用推導複雜的加速度公式。它和牛頓定律說的是同一件事，只是換了一種更聰明的寫法——
+聰明在於它只沿「系統容許的方向」看問題，所以那些只負責「擋住」的力自然不見了。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 拉格朗日方程：$\td{}{t}\left(\pd{L}{\dot q_j}\right) - \pd{L}{q_j} = 0$，$L = T - V$；適用於理想完整約束、保守力。一般形式：$\td{}{t}\left(\pd{T}{\dot q_j}\right) - \pd{T}{q_j} = Q_j$。
+  \item 五個步驟：選座標 $\to$ 寫 $T$、$V$ $\to$ 寫 $L$ $\to$ 求偏導數 $\to$ 得方程。$q$ 和 $\dot q$ 在求偏導數時當作獨立變數。
+  \item 推導（選讀）：達朗貝爾原理 $+$ $\delta\vec r_i = \sum_j \pd{\vec r_i}{q_j}\delta q_j$ $+$ 「消點」與「交換次序」兩條恆等式 $+$ $\delta q_j$ 獨立。
+  \item 例子：單擺、中心力（角動量守恆自動出現）、鐵線上的珠子、會滑動的斜面（水平動量守恆自動出現）、有質量的滑輪、轉動直桿。
+  \item 第 3 章會由作用量原理 $\delta S = 0$ 再推一次同一條方程。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:f1-summary}
+% ------------------------------------------------------------
+
+本章由「牛頓方法遇到約束就變得笨拙」出發，建立了描述受約束系統的語言（座標、自由度、廣義座標、約束的分類、位形空間），
+再用「理想約束力不做虛功」令約束力消失，推出拉格朗日方程。下表按各節整理：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+節 & 概念 & 關鍵公式／方法 & 要記住的重點 \\
+\midrule
+\S1.1 牛頓方法的困難 & 約束力、主動力 & $ml\ddot\theta = -mg\sin\theta$；$T = mg(3\cos\theta - 2\cos\theta_0)$ & 每條約束帶來一個未知力；沿容許方向寫方程，約束力消失 \\
+\S1.2 座標的選擇 & 直角、極、柱、球座標 & $v^2 = \dot r^2 + r^2\dot\theta^2$ 等；小位移法 & 讓約束變成「某座標 $=$ 常數」 \\
+\S1.3 自由度 & 自由度、廣義座標、變換方程 & $n = 3N - k$；$\vec r_i = \vec r_i(q_1, \dots, q_n, t)$ & 剛體 6、雙擺 2；廣義座標不唯一 \\
+\S1.4 約束的分類 & 完整、非完整；定常、不定常 & $f(\vec r_1, \dots, t) = 0$；路線測試 & 滾動硬幣、泊車：位形自由度不減少 \\
+\S1.5 位形空間 & 廣義速度、位形空間、狀態 & $\vec v_i = \sum_j \pd{\vec r_i}{q_j}\dot q_j + \pd{\vec r_i}{t}$；$T = \frac{1}{2}\sum M_{jk}\dot q_j\dot q_k$ & 單擺是圓、雙擺是環面；要 $2n$ 個初始條件 \\
+\S1.6 虛位移 & 虛位移、理想約束、虛功原理、達朗貝爾原理 & $\sum_i (\vec F_i^{(a)} - m_i\vec a_i)\cdot\delta\vec r_i = 0$ & 時間凍結；理想約束力不做虛功；滑動摩擦不是理想約束 \\
+\S1.7 拉格朗日方程 & 拉格朗日量 $L = T - V$、廣義力 & $\td{}{t}\left(\pd{L}{\dot q_j}\right) - \pd{L}{q_j} = 0$ & 五個步驟；$q$、$\dot q$ 當作獨立變數求偏導 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{7.0cm} >{\raggedright\arraybackslash}p{3.0cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+單擺運動方程 & $\ddot\theta + \frac{g}{l}\sin\theta = 0$ & 式~\eqref{eq:f1-pend-eom} \\
+單擺張力 & $T - mg\cos\theta = ml\dot\theta^2$ & 式~\eqref{eq:f1-pend-tension} \\
+極座標 & $x = r\cos\theta$，$y = r\sin\theta$；$v^2 = \dot r^2 + r^2\dot\theta^2$ & 式~\eqref{eq:f1-polar}、\eqref{eq:f1-polar-v2} \\
+極座標加速度（選讀） & $\vec a = (\ddot r - r\dot\theta^2)\uv{r} + (r\ddot\theta + 2\dot r\dot\theta)\uv{\theta}$ & 式~\eqref{eq:f1-polar-acc} \\
+柱座標 & $v^2 = \dot\rho^2 + \rho^2\dot\phi^2 + \dot z^2$ & 式~\eqref{eq:f1-cyl-v2} \\
+球座標 & $v^2 = \dot r^2 + r^2\dot\theta^2 + r^2\sin^2\theta\,\dot\phi^2$ & 式~\eqref{eq:f1-sph-v2} \\
+自由度 & $n = 3N - k$（平面 $2N - k$） & 式~\eqref{eq:f1-dof} \\
+變換方程 & $\vec r_i = \vec r_i(q_1, \dots, q_n, t)$ & 式~\eqref{eq:f1-transform} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{7.0cm} >{\raggedright\arraybackslash}p{3.0cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+完整約束 & $f(\vec r_1, \dots, \vec r_N, t) = 0$ & 式~\eqref{eq:f1-holonomic} \\
+滾動硬幣（非完整） & $\dot x = R\dot\psi\cos\phi$，$\dot y = R\dot\psi\sin\phi$ & 式~\eqref{eq:f1-coin} \\
+真實速度 & $\vec v_i = \sum_j \pd{\vec r_i}{q_j}\dot q_j + \pd{\vec r_i}{t}$ & 式~\eqref{eq:f1-vi} \\
+動能的一般形式 & $T = \frac{1}{2}\sum_{j,k} M_{jk}(q)\,\dot q_j\dot q_k$（定常約束） & 式~\eqref{eq:f1-T-general} \\
+虛位移 & $\delta\vec r_i = \sum_j \pd{\vec r_i}{q_j}\delta q_j$ & 式~\eqref{eq:f1-delta-r} \\
+理想約束 & $\sum_i \vec R_i\cdot\delta\vec r_i = 0$ & 式~\eqref{eq:f1-ideal} \\
+虛功原理 & $\sum_i \vec F_i^{(a)}\cdot\delta\vec r_i = 0$ & 式~\eqref{eq:f1-virtual-work} \\
+達朗貝爾原理 & $\sum_i \left(\vec F_i^{(a)} - m_i\vec a_i\right)\cdot\delta\vec r_i = 0$ & 式~\eqref{eq:f1-dalembert} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{2.1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{7.0cm} >{\raggedright\arraybackslash}p{3.0cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+廣義力 & $Q_j = \sum_i \vec F_i^{(a)}\cdot\pd{\vec r_i}{q_j}$；保守力 $Q_j = -\pd{V}{q_j}$ & 式~\eqref{eq:f1-Q}、\eqref{eq:f1-Q-cons} \\
+拉格朗日量 & $L = T - V$ & 式~\eqref{eq:f1-L} \\
+拉格朗日方程 & $\td{}{t}\left(\pd{L}{\dot q_j}\right) - \pd{L}{q_j} = 0$ & 式~\eqref{eq:f1-lagrange} \\
+一般形式 & $\td{}{t}\left(\pd{T}{\dot q_j}\right) - \pd{T}{q_j} = Q_j$ & 式~\eqref{eq:f1-lagrange-Q} \\
+會滑動的斜面：加速度 & $A = \frac{mg\sin\alpha\cos\alpha}{M + m\sin^2\alpha}$ & 式~\eqref{eq:f1-wedge-result} \\
+會滑動的斜面：支持力 & $N = \frac{Mmg\cos\alpha}{M + m\sin^2\alpha}$ & 式~\eqref{eq:f1-wedge-result} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要常數與數據}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm} >{\raggedright\arraybackslash}p{8.6cm}@{}}
+\toprule
+名稱 & 數值 \\
+\midrule
+重力加速度 $g$ & 本章取 \SI{9.8}{\metre\per\second\squared} \\
+地球平均半徑 $R$ & \SI{6.371e6}{m} \\
+地球自轉角速度 $\Omega$ & \SI{7.292e-5}{\radian\per\second}（每恆星日 \SI{86164}{s} 一圈） \\
+香港緯度 & 約北緯 $\ang{22.3}$（極角 $\theta = \ang{67.7}$）；自轉帶來的速率約 \SI{430}{\metre\per\second}，赤道約 \SI{465}{\metre\per\second} \\
+大振幅單擺週期 & 振幅 $\ang{90}$ 時約為小振幅週期的 1.18 倍（$l = \SI{1.0}{m}$：\SI{2.37}{s} 對 \SI{2.01}{s}，數值計算） \\
+石子離開光滑球面 & $\cos\theta = \frac{2}{3}$，$\theta \approx \ang{48.2}$（由頂部量起），與半徑無關 \\
+常見系統的自由度 & 單擺、阿特午德機、靠牆的梯子 1；雙擺、球面擺 2；硬啞鈴 5；剛體 6；地面上的汽車（位形）3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+約束力（constraint force）・主動力（applied force）・牛頓方法（Newtonian method）・力圖（free-body diagram）・單擺（simple pendulum）・
+曲率半徑（radius of curvature）・雙擺（double pendulum）・座標系（coordinate system）・極座標（polar coordinates）・
+柱座標（cylindrical coordinates）・球座標（spherical coordinates）・球面擺（spherical pendulum）・自由度（degrees of freedom）・
+位形（configuration）・廣義座標（generalized coordinates）・變換方程（transformation equations）・
+完整約束（holonomic constraint）・非完整約束（nonholonomic constraint）・定常約束（scleronomic constraint）・
+不定常約束（rheonomic constraint）・廣義速度（generalized velocities）・位形空間（configuration space）・環面（torus）・
+狀態（state）・相空間（phase space）・質量矩陣（mass matrix）・虛位移（virtual displacement）・理想約束（ideal constraints）・
+虛功原理（principle of virtual work）・慣性力（inertial force）・達朗貝爾原理（d'Alembert's principle）・
+拉格朗日量（Lagrangian）・拉格朗日方程（Lagrange's equations）・歐拉—拉格朗日方程（Euler--Lagrange equations）・
+廣義力（generalized force）・作用量（action）
+\par}
+
+\begin{keyidea}[通往後續各章與各冊]
+\begin{itemize}
+  \item \textbf{第 2 章：變分法入門。}本章最後預告的「在無窮多條路徑中找最好的一條」需要一種新的微積分；第 2 章用「把路徑切成 $N$ 段」的可數方法建立它，
+        推出歐拉—拉格朗日方程，並解最短路徑、最速降線、懸鏈線等經典問題。
+  \item \textbf{第 3 章：最小作用量原理。}由 $S = \int L\,\dd t$ 取駐值再推一次式~\eqref{eq:f1-lagrange}，並大量練習五個步驟（斜面、阿特午德機、彈簧擺、轉動鐵線上的珠子、雙擺）。
+  \item \textbf{第 4 章：}本章「不理會」的約束力，用拉格朗日乘數求出來；非保守力透過式~\eqref{eq:f1-lagrange-Q} 的 $Q_j$ 進入；非完整約束（滾動圓盤）也在那裏處理。
+  \item \textbf{第 5 章：}中心力例題中的 $mr^2\dot\theta$ 守恆、斜面例題中的水平動量守恆，都來自「$L$ 不含某座標」——這是諾特定理的入門。
+  \item \textbf{第 8、9、11 章：}質量矩陣 $\mathbf{M}$（式~\eqref{eq:f1-T-general}）在小振動中成為主角；剛體的 6 個自由度在第 9、10 章詳細處理；
+        位形空間加上動量就是第 11 章的相空間。
+\end{itemize}
+\end{keyidea}
+
+\begin{keyidea}[下一章預告]
+本章最後提到，拉格朗日方程還有第二條、更深刻的推導：真實的運動令作用量 $S = \int L\,\dd t$ 取極值。但「令一個由整條路徑決定的量取極值」是什麼意思？
+普通微積分教我們怎樣找一個\textbf{函數}的最小值（令導數為零）；現在要找的是一條\textbf{曲線}，令某個積分最小。
+第 2 章《變分法入門》由幾個古老而有趣的問題出發：兩點之間最短的路是不是直線？珠子沿哪一條曲線滑下最快（最速降線）？
+掛起來的鐵鏈是什麼形狀（懸鏈線）？光為什麼「選擇」最快的路徑（費馬原理）？我們會把曲線「切成 $N$ 段」，把找最好曲線變成冊A 第 9 章的多變數求極值，
+再取 $N \to \infty$，得到歐拉—拉格朗日方程——它的形狀，正是本章的式~\eqref{eq:f1-lagrange}。
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:f1-problems}
+% ------------------------------------------------------------
+
+除特別說明外，取 $g = \SI{9.8}{\metre\per\second\squared}$，所有繩子輕而不可伸長，所有表面、滑輪、鉸鏈都光滑。
+標有「證明」的題目要一步一步推導；標有「概念」的題目要用文字完整回答，並附一個類比；標有「估算」的題目只需數量級正確，但要寫出假設。
+A 組是基礎題（直接應用各節的方法），B 組是進階題（需要把幾節的方法合起來），C 組是挑戰題。習題 1.5、1.11、1.15 的系統見圖~\ref{fig:f1-ex-systems}。
+
+\subsection*{A　基礎}
+
+\begin{enumerate}[label=\textbf{1.\arabic*}, leftmargin=3.2em]
+  \item \textbf{（概念：約束力與虛功）}對下列每一種力，判斷 (i) 它是主動力還是約束力；(ii) 它是否做\textbf{虛功}；(iii) 它是否做\textbf{真實的功}。
+    \begin{enumerate}[label=(\alph*)]
+      \item 單擺繩對擺錘的張力；
+      \item 過山車在環形路軌上時，路軌對車的支持力；
+      \item 單車在平路上只滾不滑地前進時，地面對車輪的靜摩擦力；
+      \item 木塊在粗糙地面上滑動時，地面對木塊的摩擦力；
+      \item 升降機加速上升時，地板對乘客的支持力。
+    \end{enumerate}
+  \item \textbf{（極座標）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 把點 $(x, y) = (2, -2)$ \si{m} 換成極座標，注意象限。
+      \item 一隻螞蟻在一張轉動的唱盤上沿半徑向外爬：$r = bt$、$\theta = \omega t$，其中 $b = \SI{0.50}{\centi\metre\per\second}$、$\omega = \SI{3.5}{\radian\per\second}$。
+            用式~\eqref{eq:f1-polar-v2} 求 $t = \SI{4.0}{s}$ 時螞蟻相對地面的速率。
+      \item 在 (b) 中，速率的哪一部分來自螞蟻自己的爬行，哪一部分來自唱盤的轉動？哪一部分大得多？
+    \end{enumerate}
+  \item \textbf{（球座標：沿緯線飛行）}一架飛機在北緯 $\ang{22.3}$、高度 \SI{10}{km} 處，以相對地面 \SI{900}{\kilo\metre\per\hour} 的速率向正東飛行。地球半徑取 \SI{6371}{km}。
+    \begin{enumerate}[label=(\alph*)]
+      \item 用球座標（地心為原點、地軸為 $z$ 軸）求飛機相對地面的 $\dot\phi$。
+      \item 若一直沿這條緯線飛，繞地球一圈要多少小時？
+      \item 相對於不轉動的參考系，飛機的速率是多少？（提示：$\dot\phi$ 要加上地球自轉的 $\Omega$。）
+    \end{enumerate}
+  \item \textbf{（數自由度）}用「先數座標、再減約束」求下列系統的自由度，並各建議一組廣義座標：
+    \begin{enumerate}[label=(\alph*)]
+      \item 三個質點由三根輕硬桿連成三角形，在空間中自由運動；
+      \item 同 (a)，但只能在一個平面上運動；
+      \item 一個小車可以沿水平直軌道滑動，車下掛一個單擺，在豎直平面內擺動；
+      \item 一根硬桿一端裝在固定的球形鉸鏈上，可以向任何方向擺動（不計桿繞自身軸的轉動）；
+      \item 一枚硬幣平放在桌面上滑動（不離開桌面、不翻轉）。
+    \end{enumerate}
+  \item \textbf{（變換方程與動能）}一個質量 $M$ 的小車沿水平直軌道滑動（位置 $X$），車下用長 $l$ 的輕繩掛一個質量 $m$ 的擺錘，擺角為 $\theta$（由豎直向下量起）。
+    \begin{enumerate}[label=(\alph*)]
+      \item 寫出擺錘的變換方程 $x(X, \theta)$、$y(X, \theta)$（以軌道為 $y = 0$，向上為正）。
+      \item 求系統的動能 $T$ 和位能 $V$。指出 $T$ 中的交叉項，並說明它的物理意義。
+      \item 寫出質量矩陣 $\mathbf{M}$。
+    \end{enumerate}
+  \item \textbf{（概念：約束的分類）}判斷下列約束是完整還是非完整、定常還是不定常，並說明理由：
+    \begin{enumerate}[label=(\alph*)]
+      \item 一粒珠子穿在一個以恆定角速度繞豎直直徑轉動的光滑圓環上；
+      \item 溜冰鞋的冰刀只能沿刀口方向滑動、不能側滑；
+      \item 一個齒輪 A（半徑 $R_A$）與齒輪 B（半徑 $R_B$）咬合，兩個齒輪的軸固定；
+      \item 一個氣球內的氣體分子必須留在氣球內，而氣球正在被吹大。
+    \end{enumerate}
+\end{enumerate}
+
+\subsection*{B　進階}
+
+\begin{enumerate}[label=\textbf{1.\arabic*}, leftmargin=3.2em]
+  \setcounter{enumi}{6}
+  \item \textbf{（虛功原理：雙斜面）}一個固定的三角形木塊有兩個斜面，傾角分別為 $\alpha$ 和 $\beta$。質量 $m_1$ 的木塊放在左斜面上，質量 $m_2$ 的木塊放在右斜面上，
+    兩者用一條跨過頂點小滑輪的繩連着。(a) 用虛功原理求平衡條件。(b) 若 $m_1 = \SI{3.0}{kg}$、$\alpha = \ang{30}$、$\beta = \ang{60}$，平衡時 $m_2$ 是多少？
+    (c) 比較用牛頓方法需要處理的未知力。
+  \item \textbf{（虛功原理：梯子）}一把重 $W$、長 $l$ 的均勻梯子，上端靠在光滑的豎直牆上，下端放在光滑地面上，與地面成 $\theta$ 角。梯子下端用一條水平繩拉向牆角，使梯子靜止。
+    (a) 用虛功原理求繩的張力 $F$。(b) 若 $W = \SI{200}{N}$、$\theta = \ang{60}$，求 $F$。(c) $\theta$ 越小，$F$ 越大還是越小？用日常經驗說明。
+  \item \textbf{（斜面上的阿特午德機）}質量 $m_1$ 的木塊放在傾角 $\alpha$ 的固定光滑斜面上，用繩跨過斜面頂端的輕滑輪，連着豎直懸掛的質量 $m_2$。
+    (a) 選一個廣義座標，寫出 $L$；(b) 用拉格朗日方程求加速度；(c) 取 $m_1 = \SI{2.0}{kg}$、$m_2 = \SI{1.5}{kg}$、$\alpha = \ang{30}$ 計算，並判斷 $m_2$ 向上還是向下。
+  \item \textbf{（彈簧擺）}一個質量 $m$ 的小球掛在一條勁度係數 $k$、原長 $l_0$ 的輕彈簧下，彈簧上端固定，小球在豎直平面內運動。
+    (a) 這個系統有幾個自由度？選廣義座標 $(r, \theta)$（$r$ 是彈簧長度，$\theta$ 由豎直向下量起）。
+    (b) 寫出 $T$、$V$ 和 $L$。(c) 推導兩條拉格朗日方程，並逐項解釋它們的物理意義（哪一項是彈力、重力的分量、向心項……）。
+  \item \textbf{（小車上的單擺）}續習題 1.5。(a) 推導兩條拉格朗日方程。(b) 在小角度近似下（$\theta$、$\dot\theta$ 都很小，略去二次以上的小量），證明擺動的角頻率是
+    $\omega = \sqrt{\frac{(M + m)g}{Ml}}$。(c) 取 $M = \SI{2.0}{kg}$、$m = \SI{1.0}{kg}$、$l = \SI{0.50}{m}$，求週期，並與懸點固定時的週期比較。哪一個較短？為什麼？
+  \item \textbf{（證明：球面擺與圓錐擺）}一個長 $l$ 的球面擺，用球座標的 $\theta$（由豎直\textbf{向下}量起）和 $\phi$ 描述。
+    \begin{enumerate}[label=(\alph*)]
+      \item 證明 $L = \frac{1}{2}ml^2\left(\dot\theta^2 + \sin^2\theta\,\dot\phi^2\right) + mgl\cos\theta$。
+      \item 推導兩條拉格朗日方程，並證明 $ml^2\sin^2\theta\,\dot\phi$ 守恆。
+      \item 證明擺錘可以在 $\theta = \theta_0$ 處沿水平圓周勻速運動（圓錐擺），條件是 $\dot\phi^2 = \frac{g}{l\cos\theta_0}$。求 $l = \SI{1.0}{m}$、$\theta_0 = \ang{30}$ 時繞一圈的時間。
+    \end{enumerate}
+  \item \textbf{（證明：直接驗證第三步）}對平面上的一個質點，用極座標 $(r, \theta)$ 作廣義座標。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求 $\pd{\vec r}{r}$ 和 $\pd{\vec r}{\theta}$（用 $\uv{r}$、$\uv{\theta}$ 表示）。
+      \item 用極座標的加速度（式~\eqref{eq:f1-polar-acc}），直接計算 $m\vec a\cdot\pd{\vec r}{r}$ 和 $m\vec a\cdot\pd{\vec r}{\theta}$。
+      \item 用 $T = \frac{1}{2}m(\dot r^2 + r^2\dot\theta^2)$ 計算 $\td{}{t}\left(\pd{T}{\dot r}\right) - \pd{T}{r}$ 和 $\td{}{t}\left(\pd{T}{\dot\theta}\right) - \pd{T}{\theta}$，驗證它們與 (b) 的結果相同（式~\eqref{eq:f1-inertia}）。
+      \item 驗證「消點」恆等式 $\pd{\vec v}{\dot\theta} = \pd{\vec r}{\theta}$。
+    \end{enumerate}
+\end{enumerate}
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 小車上的單擺（習題 1.5、1.11）
+  \begin{scope}
+    \draw[thick, qmgray] (-2.4,0) -- (2.6,0);
+    \fill[qmgray!25] (-2.4,-0.12) rectangle (2.6,0);
+    \draw[thick, fill=qmblue!20, draw=qmblue] (-0.7,0.25) rectangle (0.7,0.85);
+    \node at (0,0.55) {$M$};
+    \fill (-0.45,0.12) circle (0.13); \fill (0.45,0.12) circle (0.13);
+    \coordinate (S) at (0,0.25);
+    \coordinate (B) at ($(S)+({2.0*sin(30)},{-2.0*cos(30)})$);
+    \draw[dashed, qmgray] (S) -- ++(0,-2.2);
+    \draw[thick] (S) -- (B); \fill[qmorange] (B) circle (0.13);
+    \node[right] at (B) {\ $m$};
+    \draw[->, qmteal] ($(S)+(0,-0.8)$) arc[start angle=-90, end angle=-60, radius=0.8]; \node[qmteal] at ($(S)+(0.25,-1.05)$) {$\theta$};
+    \node at ($(S)!0.55!(B)+(0.25,0.1)$) {$l$};
+    \draw[->, qmblue] (-0.7,1.2) -- (0.7,1.2) node[right] {$X$};
+    \node[align=center] at (0,-2.8) {(a) 小車上的單擺（習題 1.5、1.11）};
+  \end{scope}
+  % 轉動圓環（習題 1.15）
+  \begin{scope}[xshift=8.0cm, yshift=-0.6cm]
+    \draw[->, thick] (0,-2.2) -- (0,2.4) node[above] {轉軸};
+    \draw[very thick, qmgray] (0,0) ellipse (0.7 and 1.8);
+    \draw[very thick, qmgray, densely dotted] (0,0) circle (1.8);
+    \fill (0,0) circle (0.04);
+    \coordinate (P) at (0.573,-1.03);
+    \draw[thick, qmblue] (0,0) -- (P);
+    \node[qmblue] at (0.5,-0.3) {$R$};
+    \fill[qmorange] (P) circle (0.11);
+    \draw[->, qmteal] (0,-0.75) arc[start angle=-90, end angle=-61, radius=0.75]; \node[qmteal] at (0.17,-1.12) {$\theta$};
+    \draw[->, thick, qmorange] (-0.8,2.0) arc[start angle=160, end angle=20, x radius=0.85, y radius=0.25];
+    \node[qmorange] at (1.05,2.2) {$\omega$};
+    \node[align=center] at (0,-2.75) {(b) 繞豎直直徑轉動的圓環（習題 1.15）};
+  \end{scope}
+\end{tikzpicture}
+\caption{兩道習題的系統。(a) 小車可沿水平軌道滑動，車下掛單擺；廣義座標 $X$、$\theta$。(b) 圓環以恆定角速度 $\omega$ 繞豎直直徑轉動（點線是圓環轉到正面時的樣子），珠子的位置由 $\theta$ 描述。}
+\label{fig:f1-ex-systems}
+\end{figure}
+
+\subsection*{C　挑戰}
+
+\begin{enumerate}[label=\textbf{1.\arabic*}, leftmargin=3.2em]
+  \setcounter{enumi}{13}
+  \item \textbf{（估算：巴士轉彎）}一部香港雙層巴士以約 \SI{30}{\kilo\metre\per\hour} 駛過一個半徑約 \SI{30}{m} 的彎。
+    (a) 估算一名 \SI{60}{kg} 坐着的乘客需要多大的側向力才能跟着巴士轉彎，這個力是誰提供的？它是主動力還是約束力？
+    (b) 這個力對乘客做功嗎？（考慮巴士勻速轉彎的情況。）
+    (c) 如果座椅太滑，乘客會怎樣？用「約束力只能在一定範圍內調整」的觀點解釋，並與 \S\ref{sec:f1-constraints} 的石子離開球面比較。
+  \item \textbf{（轉動圓環上的珠子）}一個半徑 $R$ 的光滑圓環在豎直平面內，以恆定角速度 $\omega$ 繞它的豎直直徑轉動。一粒珠子穿在圓環上，位置用 $\theta$（由圓環最低點量起的角度）描述。
+    \begin{enumerate}[label=(\alph*)]
+      \item 這是什麼類型的約束？證明 $L = \frac{1}{2}mR^2\left(\dot\theta^2 + \omega^2\sin^2\theta\right) + mgR\cos\theta$。
+      \item 推導運動方程 $\ddot\theta = \sin\theta\left(\omega^2\cos\theta - \frac{g}{R}\right)$。
+      \item 找出所有平衡位置（$\ddot\theta = 0$ 且 $\dot\theta = 0$）。證明當 $\omega^2 > \frac{g}{R}$ 時，除了最低點和最高點，還有一個平衡位置 $\cos\theta_0 = \frac{g}{R\omega^2}$。
+      \item 取 $R = \SI{0.20}{m}$、$\omega = \SI{10}{\radian\per\second}$，求 $\theta_0$。若 $\omega = \SI{5.0}{\radian\per\second}$ 呢？
+    \end{enumerate}
+  \item \textbf{（圓錐面內的小球）}續 \S\ref{sec:f1-coords} 的例題：小球在半頂角 $\alpha$ 的光滑圓錐面內側滑動，$T = \frac{1}{2}m\left(\frac{\dot z^2}{\cos^2\alpha} + z^2\tan^2\alpha\,\dot\phi^2\right)$，$V = mgz$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 推導 $z$ 和 $\phi$ 的拉格朗日方程，並指出一個守恆量。
+      \item 證明小球可以在高度 $z_0$ 處沿水平圓周運動，條件是 $\dot\phi^2 = \frac{g}{z_0\tan^2\alpha}$，並求此時的速率 $v$。
+      \item 取 $\alpha = \ang{30}$、$z_0 = \SI{0.50}{m}$，求 $\dot\phi$ 和 $v$。
+      \item 用牛頓方法（畫力圖，支持力垂直於錐面）重新求 (b) 的速率，驗證兩種方法一致。哪一種方法要知道支持力的方向？
+    \end{enumerate}
+\end{enumerate}
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:f1-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成以下部分：
+\textbf{題目}（重述）、\textbf{思路}（這題在考什麼、該用哪個方法、為什麼）、
+\textbf{步驟}（完整計算，並說明每一步在做什麼）、\textbf{答案}、
+\textbf{檢查與意義}（答案合不合理、它告訴我們什麼）、\textbf{常見錯誤}。概念題另附\textbf{類比}。
+建議先自己做，卡住時只看「思路」，再試一次，最後才看完整步驟。
+用拉格朗日方程的題目，步驟都按 \S\ref{sec:f1-lagrange} 的五步：\ding{172} 選座標、\ding{173} 寫 $T$ 和 $V$、\ding{174} 寫 $L$、\ding{175} 求偏導數、\ding{176} 得方程。
+
+\begingroup
+\renewcommand{\sollabel}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{qmorange!80!black}【#1】}\quad}
+
+% ---------- 1.1 ----------
+\begin{solbox}{1.1}{約束力與虛功（概念）}
+\sollabel{題目}判斷五種力：(a) 單擺張力；(b) 環形路軌的支持力；(c) 滾動車輪受的靜摩擦力；(d) 滑動摩擦力；(e) 加速上升的升降機地板的支持力——
+是主動力還是約束力？做不做虛功？做不做真實的功？
+
+\sollabel{思路}約束力是「按需要出力、令約束成立」的力（\S\ref{sec:f1-difficulty}）。虛功用時間凍結的虛位移計算（\S\ref{sec:f1-virtual}）；理想約束力的虛功為零。
+真實的功用真實位移 $\dd\vec r$ 計算；約束本身移動時，真實的功可以不為零。
+
+\sollabel{步驟}
+\textbf{(a)} 張力令擺錘與懸點的距離固定：\textbf{約束力}。虛位移沿圓弧切線，張力沿繩，垂直：虛功 $= 0$。懸點不動，真實位移也沿切線：真實的功 $= 0$。
+
+\textbf{(b)} 支持力令車留在路軌上：\textbf{約束力}。光滑路軌的支持力垂直於路軌，虛位移沿路軌：虛功 $= 0$。路軌不動，真實位移也沿路軌：真實的功 $= 0$。
+
+\textbf{(c)} 靜摩擦力令輪子只滾不滑：\textbf{約束力}。作用點是接觸點，只滾不滑時接觸點在那一刻不動，$\delta\vec r = 0$：虛功 $= 0$；真實的 $\dd\vec r = 0$：真實的功 $= 0$。
+
+\textbf{(d)} 滑動摩擦力由 $\mu N$ 給出、方向與滑動相反，沿着容許的位移：\textbf{不是理想約束}，要當作（非保守的）\textbf{主動力}。虛功 $\neq 0$；真實的功為負（把動能變成熱）。
+
+\textbf{(e)} 支持力令乘客不穿過地板：\textbf{約束力}。時間凍結時，地板不動，與約束相容的虛位移只能沿地板（水平），與豎直的支持力垂直：虛功 $= 0$。
+但真實的一段時間內地板向上移動，乘客也跟着上升，$\vec N\cdot\dd\vec r > 0$：\textbf{真實的功為正}。
+
+\sollabel{答案}(a)(b)(c)：約束力，虛功 $0$，真實功 $0$。(d)：當作主動力，虛功 $\neq 0$，真實功 $< 0$。(e)：約束力，虛功 $0$，真實功 $> 0$（不定常約束）。
+
+\sollabel{檢查與意義}(e) 正好說明了為什麼 \S\ref{sec:f1-virtual} 要定義「虛」位移：只有把時間凍結，「理想約束力不做功」才在約束移動時仍然成立。
+\textbf{類比：}拿着托盤的侍應——托盤靜止時，托盤上的杯子不會被托盤「做功」；侍應把托盤舉高，托盤就對杯子做了功。但在任何一個凍結的瞬間，托盤只是「擋住」杯子不讓它掉下。
+
+\sollabel{常見錯誤}以為「有摩擦力就一定做功」——(c) 的靜摩擦力不做功；或以為「約束力永遠不做功」——(e) 做了真實的功。
+\end{solbox}
+
+% ---------- 1.2 ----------
+\begin{solbox}{1.2}{極座標}
+\sollabel{題目}(a) $(2, -2)$ \si{m} 換成極座標；(b) 螞蟻 $r = bt$、$\theta = \omega t$，$b = \SI{0.50}{\centi\metre\per\second}$、$\omega = \SI{3.5}{\radian\per\second}$，求 $t = \SI{4.0}{s}$ 的速率；(c) 哪部分來自爬行、哪部分來自轉動。
+
+\sollabel{思路}(a) 用式~\eqref{eq:f1-polar}，小心象限。(b) 用 $v^2 = \dot r^2 + r^2\dot\theta^2$（式~\eqref{eq:f1-polar-v2}），先求 $r$、$\dot r$、$\dot\theta$。
+
+\sollabel{步驟}
+\textbf{(a)} $r = \sqrt{2^2 + (-2)^2} = \sqrt 8 = 2\sqrt 2 \approx \SI{2.83}{m}$。$\tan\theta = \frac{-2}{2} = -1$；$x > 0$、$y < 0$，在第四象限，所以 $\theta = \ang{-45}$（或 $\ang{315}$）。
+
+\textbf{(b)} $t = \SI{4.0}{s}$：$r = 0.50 \times 4.0 = \SI{2.0}{cm}$；$\dot r = b = \SI{0.50}{\centi\metre\per\second}$；$\dot\theta = \omega = \SI{3.5}{\radian\per\second}$。
+\[ v^2 = 0.50^2 + (2.0 \times 3.5)^2 = 0.25 + 49 = 49.25, \qquad v \approx \SI{7.0}{\centi\metre\per\second}. \]
+
+\textbf{(c)} 徑向速度 $\dot r = \SI{0.50}{\centi\metre\per\second}$ 來自螞蟻自己爬；橫向速度 $r\dot\theta = \SI{7.0}{\centi\metre\per\second}$ 來自唱盤帶着它轉。後者大 14 倍。
+
+\sollabel{答案}(a) $(\SI{2.83}{m}, \ang{-45})$；(b) 約 \SI{7.0}{\centi\metre\per\second}；(c) 爬行 \SI{0.50}{\centi\metre\per\second}，轉動 \SI{7.0}{\centi\metre\per\second}。
+
+\sollabel{檢查與意義}兩個分量互相垂直，所以總速率比較大的一個（7.0）只大一點點（7.02）。螞蟻越爬越遠，$r\dot\theta$ 越大，它相對地面越走越快，雖然它自己的爬行速度不變。
+
+\sollabel{常見錯誤}(a) 直接用計算機的 $\arctan$ 而不檢查象限（這題剛好對，但 $(-2, 2)$ 就會錯）；(b) 把 $\dot\theta = 3.5$ 當作速度，寫成 $v^2 = 0.5^2 + 3.5^2$（漏乘 $r$）。
+\end{solbox}
+
+% ---------- 1.3 ----------
+\begin{solbox}{1.3}{球座標：沿緯線飛行}
+\sollabel{題目}飛機在北緯 $\ang{22.3}$、高 \SI{10}{km}，以 \SI{900}{\kilo\metre\per\hour} 向東飛。(a) 相對地面的 $\dot\phi$；(b) 繞地球一圈的時間；(c) 相對不轉動參考系的速率。
+
+\sollabel{思路}向東飛：$r$ 和 $\theta$ 不變，只有 $\phi$ 變。由式~\eqref{eq:f1-sph-v2}，$v = r\sin\theta\,\dot\phi$。極角 $\theta = \ang{90} - \text{緯度}$。
+
+\sollabel{步驟}
+\textbf{換單位：}$v = 900 \times \frac{1000}{3600} = \SI{250}{\metre\per\second}$；$r = 6371 + 10 = \SI{6381}{km} = \SI{6.381e6}{m}$；$\theta = \ang{67.7}$，$\sin\theta = 0.9252$。
+緯線圈半徑 $r\sin\theta = \num{6.381e6} \times 0.9252 = \SI{5.904e6}{m}$。
+
+\textbf{(a)} $\dot\phi = \frac{v}{r\sin\theta} = \frac{250}{\num{5.904e6}} \approx \SI{4.23e-5}{\radian\per\second}$。
+
+\textbf{(b)} 一圈 $2\pi$：$t = \frac{2\pi}{\num{4.235e-5}} \approx \SI{1.48e5}{s} \approx \SI{41.2}{h}$。
+
+\textbf{(c)} 相對不轉動參考系，$\dot\phi_{\text{總}} = \Omega + \dot\phi = \num{7.292e-5} + \num{4.235e-5} = \SI{1.153e-4}{\radian\per\second}$，
+$v_{\text{總}} = \num{5.904e6} \times \num{1.153e-4} \approx \SI{681}{\metre\per\second}$。
+
+\sollabel{答案}(a) $\SI{4.23e-5}{\radian\per\second}$；(b) 約 41 小時；(c) 約 \SI{681}{\metre\per\second}。
+
+\sollabel{檢查與意義}(c) 也可以直接相加：地面在那裏的自轉速率 $\num{5.904e6} \times \num{7.292e-5} \approx \SI{430}{\metre\per\second}$，加上飛機的 \SI{250}{\metre\per\second}，得 \SI{680}{\metre\per\second}——因為兩者同方向（都向東）。
+這與 \S\ref{sec:f1-coords} 例題的 \SI{430}{\metre\per\second} 一致。向西飛就是 $430 - 250 = \SI{180}{\metre\per\second}$。
+
+\sollabel{常見錯誤}用 $r$ 而不是 $r\sin\theta$ 作半徑（以為沿緯線就是沿大圓）；把緯度 $\ang{22.3}$ 直接當作極角。
+\end{solbox}
+
+% ---------- 1.4 ----------
+\begin{solbox}{1.4}{數自由度}
+\sollabel{題目}(a) 空間中的硬三角形；(b) 平面中的硬三角形；(c) 小車下掛單擺；(d) 球形鉸鏈上的硬桿；(e) 平放滑動的硬幣。
+
+\sollabel{思路}「先數座標、再減約束」：$n = 3N - k$（平面 $2N - k$）。剛體的特例：空間 6、平面 3。
+
+\sollabel{步驟}
+\textbf{(a)} $3 \times 3 = 9$ 個座標；三條邊長固定，$k = 3$；$n = 6$。這正是 \S\ref{sec:f1-dof} 數剛體的論證。廣義座標：質心 $(X, Y, Z)$ 加三個描述朝向的角度。
+
+\textbf{(b)} $2 \times 3 = 6$；$k = 3$；$n = 3$。廣義座標：質心 $(X, Y)$ 加三角形的轉角 $\varphi$。
+
+\textbf{(c)} 小車在平面中 2 個座標，但「在軌道上」$Y = 0$ 是一條約束；擺錘 2 個座標，繩長固定一條約束。$n = 4 - 2 = 2$。廣義座標：小車位置 $X$、擺角 $\theta$。
+
+\textbf{(d)} 桿的另一端（一個點）有 3 個座標；到鉸鏈的距離固定，$k = 1$；$n = 2$。廣義座標：球座標的 $(\theta, \phi)$（就像球面擺）。
+
+\textbf{(e)} 平放的硬幣是平面上的剛體：$n = 3$。廣義座標：硬幣中心 $(x, y)$ 加轉角 $\varphi$。
+
+\sollabel{答案}(a) 6；(b) 3；(c) 2；(d) 2；(e) 3。
+
+\sollabel{檢查與意義}(c) 正是習題 1.5、1.11 的系統。(d) 與球面擺的位形空間相同（球面），雖然一個是桿、一個是繩——位形空間只關心「能擺出哪些姿勢」。
+
+\sollabel{常見錯誤}(a) 用 $N$ 個質點、$\frac{N(N-1)}{2}$ 條距離硬算剛體，對大 $N$ 會「減過頭」（約束不互相獨立）；
+(c) 忘記小車只能沿軌道動（$Y = 0$），得出 3。
+\end{solbox}
+
+% ---------- 1.5 ----------
+\begin{solbox}{1.5}{小車下的單擺：變換方程與動能}
+\sollabel{題目}小車 $M$ 在水平軌道上（位置 $X$），下掛長 $l$ 的單擺 $m$（擺角 $\theta$）。(a) 變換方程；(b) $T$、$V$ 及交叉項的意義；(c) 質量矩陣。
+
+\sollabel{思路}由變換方程出發求 $v^2$（\S\ref{sec:f1-config}），不要憑感覺寫 $T$。
+
+\sollabel{步驟}
+\textbf{(a)} 擺錘在小車正下方偏 $\theta$：
+\[ x = X + l\sin\theta, \qquad y = -l\cos\theta . \]
+\textbf{(b)} 微分（$\theta$ 部分用鏈式法則）：$\dot x = \dot X + l\cos\theta\,\dot\theta$，$\dot y = l\sin\theta\,\dot\theta$。平方相加：
+\[ v_m^2 = \dot X^2 + 2l\cos\theta\,\dot X\dot\theta + l^2\cos^2\theta\,\dot\theta^2 + l^2\sin^2\theta\,\dot\theta^2 = \dot X^2 + 2l\cos\theta\,\dot X\dot\theta + l^2\dot\theta^2 . \]
+小車速率 $\dot X$。所以
+\[ T = \frac{1}{2}(M + m)\dot X^2 + ml\cos\theta\,\dot X\dot\theta + \frac{1}{2}ml^2\dot\theta^2, \qquad V = -mgl\cos\theta . \]
+交叉項 $ml\cos\theta\,\dot X\dot\theta$：擺錘的速度是「小車的速度」加上「相對小車的速度 $l\dot\theta$（垂直於繩）」，兩者夾角 $\theta$，用餘弦定律相加時出現 $2\dot X\,l\dot\theta\cos\theta$。
+它表示兩個自由度在動能中\textbf{耦合}：小車動，擺錘也被帶動。
+
+\textbf{(c)} 由 $T = \frac{1}{2}\left(M_{11}\dot X^2 + 2M_{12}\dot X\dot\theta + M_{22}\dot\theta^2\right)$：
+\[ \mathbf{M} = \begin{pmatrix} M + m & ml\cos\theta \\ ml\cos\theta & ml^2 \end{pmatrix}. \]
+
+\sollabel{答案}見上；交叉項係數 $ml\cos\theta$。
+
+\sollabel{檢查與意義}$\theta = \ang{90}$（擺水平）時交叉項消失：此時擺錘相對小車的速度是豎直的，與小車的水平速度垂直，所以不耦合。$\dot\theta = 0$ 時 $T = \frac{1}{2}(M + m)\dot X^2$，整個系統一起平移 $\checkmark$。
+
+\sollabel{常見錯誤}寫成 $T = \frac{1}{2}M\dot X^2 + \frac{1}{2}ml^2\dot\theta^2$，漏了擺錘被小車帶着走的動能 $\frac{1}{2}m\dot X^2$ 和交叉項。
+\end{solbox}
+
+% ---------- 1.6 ----------
+\begin{solbox}{1.6}{約束的分類（概念）}
+\sollabel{題目}判斷：(a) 轉動圓環上的珠子；(b) 溜冰鞋的冰刀；(c) 咬合的齒輪；(d) 正在吹大的氣球中的氣體分子。
+
+\sollabel{思路}完整：能寫成位置（和時間）的等式；非完整：不等式或不可積分的速度關係（路線測試）。定常／不定常：看約束方程是否明顯含 $t$（\S\ref{sec:f1-constraints}）。
+
+\sollabel{步驟}
+\textbf{(a)} 珠子在圓環上：用球座標，$r = R$ 和 $\phi = \omega t$——位置的等式，含 $t$ $\Rightarrow$ \textbf{完整、不定常}。（這是習題 1.15 的系統。）
+
+\textbf{(b)} 冰刀只能沿刀口方向滑：速度方向受限，與汽車輪胎相同。溜冰的人可以沿不同路線（轉彎）到達同一位置和朝向，所以不能積分成位置關係 $\Rightarrow$ \textbf{非完整、定常}。
+
+\textbf{(c)} 齒輪咬合，邊緣走過的弧長相等：$R_A\dot\theta_A = -R_B\dot\theta_B$。積分：$R_A\theta_A + R_B\theta_B = \text{常數}$——位置的等式 $\Rightarrow$ \textbf{完整、定常}。兩個齒輪合起來只有 1 個自由度。
+
+\textbf{(d)} 分子必須在氣球內：不等式；氣球在變大，邊界隨時間改變 $\Rightarrow$ \textbf{非完整（不等式類）、不定常}。
+
+\sollabel{答案}(a) 完整、不定常；(b) 非完整、定常；(c) 完整、定常；(d) 非完整（不等式）、不定常。
+
+\sollabel{檢查與意義}(b) 與 (c) 都是「速度之間的關係」，但 (c) 可以積分（兩個軸固定，沒有「轉彎」），(b) 不可以。這正是路線測試的精神。
+\textbf{類比：}完整約束像火車路軌（決定你能在哪裏），非完整約束像單程路的交通規則（決定你每一刻能怎樣走，但繞路總能到達目的地）。
+
+\sollabel{常見錯誤}以為「凡是速度關係都是非完整」——(c) 是反例；以為不定常約束一定是非完整——(a) 是反例。
+\end{solbox}
+% ---------- 1.7 ----------
+\begin{solbox}{1.7}{虛功原理：雙斜面}
+\sollabel{題目}傾角 $\alpha$、$\beta$ 的雙斜面上各有木塊 $m_1$、$m_2$，以跨過頂點滑輪的繩連着。(a) 平衡條件；(b) $m_1 = \SI{3.0}{kg}$、$\alpha = \ang{30}$、$\beta = \ang{60}$ 時的 $m_2$；(c) 與牛頓方法比較。
+
+\sollabel{思路}1 個自由度（繩長固定）。用虛功原理（式~\eqref{eq:f1-virtual-work}）：只計主動力（兩個重力）的虛功，繩張力、斜面支持力、滑輪的力都是理想約束力。
+
+\sollabel{步驟}
+\textbf{廣義座標：}$s$ $=$ $m_1$ 沿左斜面向下滑過的距離。繩長固定，$m_2$ 就沿右斜面向上移 $s$。
+
+\textbf{虛位移：}$\delta s$：$m_1$ 下降高度 $\delta s\sin\alpha$；$m_2$ 上升高度 $\delta s\sin\beta$。
+
+\textbf{虛功：}重力向下，物體下降時做正功：
+\[ \delta W = m_1 g\sin\alpha\,\delta s - m_2 g\sin\beta\,\delta s = (m_1\sin\alpha - m_2\sin\beta)\,g\,\delta s . \]
+平衡：對任何 $\delta s$ 都為零 $\Rightarrow$ $m_1\sin\alpha = m_2\sin\beta$。
+
+\textbf{(b)} $m_2 = m_1\frac{\sin\alpha}{\sin\beta} = 3.0 \times \frac{0.5}{0.866} \approx \SI{1.73}{kg}$。
+
+\textbf{(c)} 牛頓方法要處理三個未知力：繩張力 $T$、兩個斜面的支持力 $N_1$、$N_2$；要為兩個木塊各寫沿斜面和垂直斜面的方程（4 條），再消去 $T$。虛功原理一行完成，三個力都沒有出現。
+
+\sollabel{答案}(a) $m_1\sin\alpha = m_2\sin\beta$；(b) 約 \SI{1.73}{kg}。
+
+\sollabel{檢查與意義}$\alpha = \beta$ 時 $m_1 = m_2$（對稱）$\checkmark$；$\beta = \ang{90}$（右邊豎直懸掛）時 $m_2 = m_1\sin\alpha$，正是冊B 第 4 章斜面上用懸掛重物拉住木塊的條件。
+意義：每個木塊「想下滑的傾向」是重力沿斜面的分量 $mg\sin(\text{傾角})$，平衡就是兩者相等。
+
+\sollabel{常見錯誤}虛位移的符號：$m_1$ 下降時 $m_2$ 上升，兩者的重力虛功符號相反；把 $\sin$ 寫成 $\cos$（垂直斜面的分量與平衡無關）。
+\end{solbox}
+
+% ---------- 1.8 ----------
+\begin{solbox}{1.8}{虛功原理：梯子}
+\sollabel{題目}重 $W$、長 $l$ 的均勻梯子靠在光滑牆上、放在光滑地面上，與地面成 $\theta$，下端以水平繩拉向牆角。(a) 繩的張力 $F$；(b) $W = \SI{200}{N}$、$\theta = \ang{60}$；(c) $\theta$ 越小，$F$ 越大還是越小？
+
+\sollabel{思路}梯子有 1 個自由度 $\theta$（\S\ref{sec:f1-dof} 例題）。主動力：重力 $W$（作用在中點）和繩的拉力 $F$（作用在下端，水平指向牆）。牆和地面的支持力是理想約束力，不理。
+
+\sollabel{步驟}
+\textbf{位置：}下端 $x = l\cos\theta$（到牆的距離）；中點高度 $y = \frac{l}{2}\sin\theta$。
+
+\textbf{虛位移：}$\delta x = -l\sin\theta\,\delta\theta$；$\delta y = \frac{l}{2}\cos\theta\,\delta\theta$。
+
+\textbf{虛功：}$F$ 指向牆（$-x$ 方向），做功 $-F\,\delta x$；$W$ 向下，做功 $-W\,\delta y$：
+\[ \delta W = -F(-l\sin\theta\,\delta\theta) - W\left(\frac{l}{2}\cos\theta\,\delta\theta\right) = \left(Fl\sin\theta - \frac{Wl}{2}\cos\theta\right)\delta\theta = 0 . \]
+所以 $F = \frac{W\cos\theta}{2\sin\theta} = \frac{W}{2\tan\theta}$。
+
+\textbf{(b)} $F = \frac{200}{2 \times 1.732} \approx \SI{57.7}{N}$。
+
+\textbf{(c)} $\tan\theta$ 隨 $\theta$ 減小而減小，所以 $F$ \textbf{增大}；$\theta \to 0$ 時 $F \to \infty$。
+
+\sollabel{答案}(a) $F = \frac{W}{2\tan\theta}$；(b) 約 \SI{57.7}{N}；(c) 越大。
+
+\sollabel{檢查與意義}日常經驗：梯子放得越斜（越貼地），下端越容易向外滑——需要更大的摩擦力（這裏是繩）才能拉住。$\theta = \ang{90}$（豎直）時 $F = 0$：豎直的梯子不會向外滑。
+用牛頓方法要寫水平、豎直、力矩三條方程，引入牆和地面的支持力兩個未知數。
+
+\sollabel{常見錯誤}把重力作用點放在梯子頂端或下端（應在中點，所以有 $\frac{l}{2}$）；$\delta x$ 的符號（$\theta$ 增大時下端靠近牆，$\delta x < 0$）。
+\end{solbox}
+
+% ---------- 1.9 ----------
+\begin{solbox}{1.9}{斜面上的阿特午德機}
+\sollabel{題目}斜面（傾角 $\alpha$）上的 $m_1$ 以繩跨過頂端滑輪連着懸掛的 $m_2$。(a) 寫 $L$；(b) 求加速度；(c) $m_1 = \SI{2.0}{kg}$、$m_2 = \SI{1.5}{kg}$、$\alpha = \ang{30}$。
+
+\sollabel{思路}1 個自由度，用拉格朗日方程五步。
+
+\sollabel{步驟}
+\ding{172} $x$ $=$ $m_2$ 下降的距離 $=$ $m_1$ 沿斜面上升的距離。
+\ding{173} 兩者速率都是 $\dot x$：$T = \frac{1}{2}(m_1 + m_2)\dot x^2$。$m_2$ 下降 $x$，$m_1$ 上升 $x\sin\alpha$：$V = -m_2 gx + m_1 gx\sin\alpha$（加常數）。
+\ding{174} $L = \frac{1}{2}(m_1 + m_2)\dot x^2 + (m_2 - m_1\sin\alpha)gx$。
+\ding{175} $\pd{L}{\dot x} = (m_1 + m_2)\dot x$，$\td{}{t}\left(\pd{L}{\dot x}\right) = (m_1 + m_2)\ddot x$；$\pd{L}{x} = (m_2 - m_1\sin\alpha)g$。
+\ding{176} $(m_1 + m_2)\ddot x = (m_2 - m_1\sin\alpha)g$：
+\[ \ddot x = \frac{(m_2 - m_1\sin\alpha)\,g}{m_1 + m_2}. \]
+\textbf{(c)} $\ddot x = \frac{(1.5 - 2.0 \times 0.5) \times 9.8}{3.5} = \frac{0.5 \times 9.8}{3.5} = \SI{1.4}{\metre\per\second\squared}$。正值：$m_2$ 向下加速。
+
+\sollabel{答案}(b) $\ddot x = \frac{(m_2 - m_1\sin\alpha)g}{m_1 + m_2}$；(c) \SI{1.4}{\metre\per\second\squared}，$m_2$ 向下。
+
+\sollabel{檢查與意義}$\alpha = \ang{90}$：普通阿特午德機 $\frac{(m_2 - m_1)g}{m_1 + m_2}$ $\checkmark$；$\alpha = 0$：水平桌面上的木塊被懸掛物拉動，$\frac{m_2 g}{m_1 + m_2}$ $\checkmark$。
+分子是「驅動力」（$m_2 g$ 減去 $m_1$ 沿斜面的重力分量），分母是被加速的總質量——拉格朗日方程自動給出這個直觀的結構。
+
+\sollabel{常見錯誤}$V$ 中 $m_1$ 的高度變化寫成 $x$ 而不是 $x\sin\alpha$；把兩個物體的動能寫成不同的速率（繩不可伸長，速率相同）。
+\end{solbox}
+
+% ---------- 1.10 ----------
+\begin{solbox}{1.10}{彈簧擺}
+\sollabel{題目}小球掛在彈簧（$k$、原長 $l_0$）下，在豎直平面內運動。(a) 自由度與廣義座標；(b) $T$、$V$、$L$；(c) 兩條拉格朗日方程及各項的意義。
+
+\sollabel{思路}彈簧可以伸縮，所以繩長\textbf{不是}約束：平面中 2 個座標、0 條約束，$n = 2$。用極座標 $(r, \theta)$，$\theta$ 由豎直向下量起。彈力是保守力，放進 $V$。
+
+\sollabel{步驟}
+\textbf{(a)} $n = 2 - 0 = 2$；廣義座標 $(r, \theta)$。
+
+\textbf{(b)} $T = \frac{1}{2}m(\dot r^2 + r^2\dot\theta^2)$（式~\eqref{eq:f1-polar-v2}）。小球高度 $-r\cos\theta$：重力位能 $-mgr\cos\theta$；彈性位能 $\frac{1}{2}k(r - l_0)^2$（冊B 第 6 章）。
+\[ L = \frac{1}{2}m(\dot r^2 + r^2\dot\theta^2) + mgr\cos\theta - \frac{1}{2}k(r - l_0)^2 . \]
+
+\textbf{(c)} \textbf{$r$ 方程：}$\pd{L}{\dot r} = m\dot r$ $\Rightarrow$ $m\ddot r$；$\pd{L}{r} = mr\dot\theta^2 + mg\cos\theta - k(r - l_0)$。
+\[ m\ddot r = mr\dot\theta^2 + mg\cos\theta - k(r - l_0). \]
+\textbf{$\theta$ 方程：}$\pd{L}{\dot\theta} = mr^2\dot\theta$ $\Rightarrow$ $mr^2\ddot\theta + 2mr\dot r\dot\theta$（乘法法則）；$\pd{L}{\theta} = -mgr\sin\theta$。
+\[ mr^2\ddot\theta + 2mr\dot r\dot\theta = -mgr\sin\theta . \]
+
+\textbf{各項意義：}$r$ 方程中，$mr\dot\theta^2$ 是「向心項」（搬到左邊就是 $m(\ddot r - r\dot\theta^2)$，徑向加速度）；$mg\cos\theta$ 是重力沿彈簧向外的分量；$-k(r - l_0)$ 是彈力（胡克定律）。
+$\theta$ 方程除以 $r$：$m(r\ddot\theta + 2\dot r\dot\theta) = -mg\sin\theta$，左邊是橫向加速度乘質量（式~\eqref{eq:f1-polar-acc}），右邊是重力的橫向分量；$2\dot r\dot\theta$ 是彈簧伸縮與擺動耦合的項。
+
+\sollabel{答案}見上兩條方程。
+
+\sollabel{檢查與意義}$k \to \infty$（彈簧變硬）時 $r \to l_0$，$\dot r = 0$，$\theta$ 方程變成 $ml_0^2\ddot\theta = -mgl_0\sin\theta$，回到單擺 $\checkmark$。$\theta = 0$ 且 $\dot\theta = 0$ 時 $r$ 方程是豎直彈簧振子。
+兩條方程是耦合的非線性方程，一般要數值解；第 3 章會再見到它，第 13 章會看到它在某些參數下出現能量在「擺」和「彈」之間來回轉移的現象。
+
+\sollabel{常見錯誤}把 $\theta$ 方程的 $\td{}{t}(mr^2\dot\theta)$ 寫成 $mr^2\ddot\theta$（$r$ 也隨時間變，漏了 $2mr\dot r\dot\theta$）；重力位能寫成 $+mgr\cos\theta$（高度是 $-r\cos\theta$）。
+\end{solbox}
+
+% ---------- 1.11 ----------
+\begin{solbox}{1.11}{小車上的單擺：運動方程}
+\sollabel{題目}續 1.5。(a) 兩條拉格朗日方程；(b) 小角度時 $\omega = \sqrt{\frac{(M + m)g}{Ml}}$；(c) $M = \SI{2.0}{kg}$、$m = \SI{1.0}{kg}$、$l = \SI{0.50}{m}$ 的週期，與固定懸點比較。
+
+\sollabel{思路}用 1.5 的 $L = \frac{1}{2}(M + m)\dot X^2 + ml\cos\theta\,\dot X\dot\theta + \frac{1}{2}ml^2\dot\theta^2 + mgl\cos\theta$。小角度：$\cos\theta \approx 1$、$\sin\theta \approx \theta$，略去 $\theta\dot\theta^2$ 等二次以上小量。
+
+\sollabel{步驟}
+\textbf{(a) $X$ 方程：}$\pd{L}{\dot X} = (M + m)\dot X + ml\cos\theta\,\dot\theta$；$\pd{L}{X} = 0$。對時間求導（$\cos\theta\,\dot\theta$ 用乘法法則）：
+\[ (M + m)\ddot X + ml\cos\theta\,\ddot\theta - ml\sin\theta\,\dot\theta^2 = 0 . \qquad\text{(i)} \]
+\textbf{$\theta$ 方程：}$\pd{L}{\dot\theta} = ml\cos\theta\,\dot X + ml^2\dot\theta$，$\td{}{t} = ml\cos\theta\,\ddot X - ml\sin\theta\,\dot\theta\dot X + ml^2\ddot\theta$；
+$\pd{L}{\theta} = -ml\sin\theta\,\dot X\dot\theta - mgl\sin\theta$。相減，$\dot X\dot\theta\sin\theta$ 項抵消：
+\[ ml\cos\theta\,\ddot X + ml^2\ddot\theta + mgl\sin\theta = 0 . \qquad\text{(ii)} \]
+
+\textbf{(b)} 小角度：(i) $(M + m)\ddot X + ml\ddot\theta = 0$ $\Rightarrow$ $\ddot X = -\frac{ml}{M + m}\ddot\theta$。(ii) 除以 $ml$：$\ddot X + l\ddot\theta + g\theta = 0$。代入：
+\[ l\ddot\theta\left(1 - \frac{m}{M + m}\right) + g\theta = 0 \quad\Longrightarrow\quad \ddot\theta + \frac{(M + m)g}{Ml}\theta = 0, \qquad \omega = \sqrt{\frac{(M + m)g}{Ml}}. \]
+
+\textbf{(c)} $\omega^2 = \frac{3.0 \times 9.8}{2.0 \times 0.50} = 29.4$，$\omega \approx \SI{5.42}{\radian\per\second}$，週期 $\frac{2\pi}{5.42} \approx \SI{1.16}{s}$。
+固定懸點：$2\pi\sqrt{\frac{0.50}{9.8}} \approx \SI{1.42}{s}$。小車上的擺\textbf{較短}。
+
+\sollabel{答案}(a) 方程 (i)、(ii)；(b) 已證；(c) \SI{1.16}{s}，比固定懸點的 \SI{1.42}{s} 短。
+
+\sollabel{檢查與意義}$M \to \infty$ 時 $\omega \to \sqrt{\frac{g}{l}}$，回到固定懸點 $\checkmark$。週期較短的原因：水平方向沒有外力，系統質心在水平方向不動；擺錘擺向右時小車退向左，
+擺錘實際上是繞質心擺動，等效擺長只有 $\frac{Ml}{M + m} = \SI{0.33}{m}$。(i) 式說 $(M + m)\dot X + ml\cos\theta\,\dot\theta$ 守恆——正是水平總動量，因為 $L$ 不含 $X$。
+
+\sollabel{常見錯誤}求 $\td{}{t}(ml\cos\theta\,\dot X)$ 時漏了 $-ml\sin\theta\,\dot\theta\dot X$ 項（結果它會和 $\pd{L}{\theta}$ 中的同類項抵消，漏了反而令方程多一項）。
+\end{solbox}
+% ---------- 1.12 ----------
+\begin{solbox}{1.12}{證明：球面擺與圓錐擺}
+\sollabel{題目}長 $l$ 的球面擺，$\theta$ 由豎直向下量起。(a) 證明 $L$；(b) 兩條方程與守恆量；(c) 圓錐擺條件 $\dot\phi^2 = \frac{g}{l\cos\theta_0}$，並求 $l = \SI{1.0}{m}$、$\theta_0 = \ang{30}$ 的週期。
+
+\sollabel{思路}約束 $r = l$，用球座標（\S\ref{sec:f1-coords}）。因為 $\theta$ 由\textbf{向下}量起，$z = -l\cos\theta$，但 $v^2$ 的公式不變（只是把北極換成南極）。
+
+\sollabel{步驟}
+\textbf{(a)} 變換方程：$x = l\sin\theta\cos\phi$，$y = l\sin\theta\sin\phi$，$z = -l\cos\theta$。由式~\eqref{eq:f1-sph-v2}（$\dot r = 0$）：$v^2 = l^2\dot\theta^2 + l^2\sin^2\theta\,\dot\phi^2$。
+$V = mgz = -mgl\cos\theta$。所以 $L = \frac{1}{2}ml^2(\dot\theta^2 + \sin^2\theta\,\dot\phi^2) + mgl\cos\theta$ $\checkmark$。
+
+\textbf{(b) $\theta$ 方程：}$\pd{L}{\dot\theta} = ml^2\dot\theta$ $\Rightarrow$ $ml^2\ddot\theta$；$\pd{L}{\theta} = ml^2\sin\theta\cos\theta\,\dot\phi^2 - mgl\sin\theta$（$\sin^2\theta$ 對 $\theta$ 求導得 $2\sin\theta\cos\theta$）。
+\[ ml^2\ddot\theta - ml^2\sin\theta\cos\theta\,\dot\phi^2 + mgl\sin\theta = 0 . \]
+\textbf{$\phi$ 方程：}$\pd{L}{\dot\phi} = ml^2\sin^2\theta\,\dot\phi$；$\pd{L}{\phi} = 0$（$L$ 不含 $\phi$）。所以 $\td{}{t}\left(ml^2\sin^2\theta\,\dot\phi\right) = 0$：$ml^2\sin^2\theta\,\dot\phi$ 守恆。
+
+\textbf{(c)} 圓錐擺：$\theta = \theta_0$ 不變，$\ddot\theta = 0$。代入 $\theta$ 方程並除以 $ml^2\sin\theta_0$（$\theta_0 \neq 0$）：
+$-\cos\theta_0\,\dot\phi^2 + \frac{g}{l} = 0$ $\Rightarrow$ $\dot\phi^2 = \frac{g}{l\cos\theta_0}$ $\checkmark$。（$\phi$ 方程：$\sin\theta_0$ 不變，所以 $\dot\phi$ 不變，確是勻速。）
+數值：$\dot\phi = \sqrt{\frac{9.8}{1.0 \times 0.866}} = \sqrt{11.32} \approx \SI{3.36}{\radian\per\second}$；週期 $\frac{2\pi}{3.364} \approx \SI{1.87}{s}$。
+
+\sollabel{答案}(b) 守恆量 $ml^2\sin^2\theta\,\dot\phi$；(c) 繞一圈約 \SI{1.87}{s}。
+
+\sollabel{檢查與意義}守恆量是擺錘繞豎直軸的角動量：$m\rho^2\dot\phi$，$\rho = l\sin\theta$ 是到軸的距離。它守恆是因為重力和張力對豎直軸沒有力矩——拉格朗日方程由「$L$ 不含 $\phi$」直接給出。
+圓錐擺週期 $2\pi\sqrt{\frac{l\cos\theta_0}{g}}$ 比同長度單擺的小振幅週期 \SI{2.01}{s} 短，因為等效長度是懸點到圓周平面的高度 $l\cos\theta_0$。
+
+\sollabel{常見錯誤}$\sin^2\theta$ 對 $\theta$ 的偏導數寫成 $2\sin\theta$（漏了鏈式法則的 $\cos\theta$）；以為 $\phi$ 方程給出 $\dot\phi$ 守恆（守恆的是 $\sin^2\theta\,\dot\phi$）。
+\end{solbox}
+
+% ---------- 1.13 ----------
+\begin{solbox}{1.13}{證明：直接驗證第三步}
+\sollabel{題目}極座標中，(a) 求 $\pd{\vec r}{r}$、$\pd{\vec r}{\theta}$；(b) 計算 $m\vec a\cdot\pd{\vec r}{r}$、$m\vec a\cdot\pd{\vec r}{\theta}$；(c) 驗證與 $T$ 的導數相同；(d) 驗證消點恆等式。
+
+\sollabel{思路}把 \S\ref{sec:f1-lagrange} 第三步的一般證明，在一個具體座標中逐項算出來。用 $\vec r = r\,\uv{r}$、$\pd{\uv{r}}{\theta} = \uv{\theta}$（\S\ref{sec:f1-coords}）。
+
+\sollabel{步驟}
+\textbf{(a)} $\vec r = r\,\uv{r}(\theta)$。只改變 $r$：$\pd{\vec r}{r} = \uv{r}$。只改變 $\theta$：$\pd{\vec r}{\theta} = r\pd{\uv{r}}{\theta} = r\,\uv{\theta}$。
+
+\textbf{(b)} 由式~\eqref{eq:f1-polar-acc}，$\vec a = (\ddot r - r\dot\theta^2)\uv{r} + (r\ddot\theta + 2\dot r\dot\theta)\uv{\theta}$。$\uv{r}\cdot\uv{r} = 1$、$\uv{r}\cdot\uv{\theta} = 0$：
+\[ m\vec a\cdot\pd{\vec r}{r} = m(\ddot r - r\dot\theta^2), \qquad m\vec a\cdot\pd{\vec r}{\theta} = mr(r\ddot\theta + 2\dot r\dot\theta) = mr^2\ddot\theta + 2mr\dot r\dot\theta . \]
+
+\textbf{(c)} $T = \frac{1}{2}m(\dot r^2 + r^2\dot\theta^2)$。
+$r$：$\pd{T}{\dot r} = m\dot r$，$\td{}{t} = m\ddot r$；$\pd{T}{r} = mr\dot\theta^2$；差 $= m\ddot r - mr\dot\theta^2$ $\checkmark$。
+$\theta$：$\pd{T}{\dot\theta} = mr^2\dot\theta$，$\td{}{t} = 2mr\dot r\dot\theta + mr^2\ddot\theta$；$\pd{T}{\theta} = 0$；差 $= mr^2\ddot\theta + 2mr\dot r\dot\theta$ $\checkmark$。
+
+\textbf{(d)} $\vec v = \dot r\,\uv{r} + r\dot\theta\,\uv{\theta}$。$\uv{r}$、$\uv{\theta}$ 只依賴 $\theta$，不依賴 $\dot\theta$，所以 $\pd{\vec v}{\dot\theta} = r\,\uv{\theta} = \pd{\vec r}{\theta}$ $\checkmark$。
+
+\sollabel{答案}兩邊逐項相同，式~\eqref{eq:f1-inertia} 在極座標中成立。
+
+\sollabel{檢查與意義}左邊（牛頓方法）需要極座標的加速度公式，其中 $-r\dot\theta^2$、$2\dot r\dot\theta$ 要小心推導；右邊（拉格朗日方法）只需要 $v^2$，同樣的項由偏導數自動產生。
+注意 $\pd{\vec r}{\theta} = r\,\uv{\theta}$ 有長度單位，所以 $m\vec a\cdot\pd{\vec r}{\theta}$ 是力矩（\si{\newton\metre}），與 $\theta$ 方程的廣義力 $Q_\theta$ 是力矩一致。
+
+\sollabel{常見錯誤}(a) 寫成 $\pd{\vec r}{\theta} = \uv{\theta}$（漏了 $r$）；(c) $\td{}{t}(mr^2\dot\theta)$ 漏了 $2mr\dot r\dot\theta$。
+\end{solbox}
+
+% ---------- 1.14 ----------
+\begin{solbox}{1.14}{估算：巴士轉彎}
+\sollabel{題目}巴士以約 \SI{30}{\kilo\metre\per\hour} 過半徑約 \SI{30}{m} 的彎。(a) \SI{60}{kg} 乘客需要的側向力、由誰提供、屬於哪類力；(b) 是否做功；(c) 座椅太滑會怎樣。
+
+\sollabel{思路}乘客跟着巴士做圓周運動，需要向心力 $\frac{mv^2}{R}$（冊B 第 3 章）。這個力是「按需要」提供的，所以是約束力；但靜摩擦有上限 $\mu_s N$，約束只能在一定範圍內維持。
+
+\sollabel{步驟}
+\textbf{(a)} $v = 30 \times \frac{1000}{3600} \approx \SI{8.3}{\metre\per\second}$；$a = \frac{v^2}{R} = \frac{69.4}{30} \approx \SI{2.3}{\metre\per\second\squared}$；$F = ma \approx 60 \times 2.3 \approx \SI{140}{N}$，約為體重的 $\frac{2.3}{9.8} \approx 0.24$ 倍。
+由座椅的靜摩擦力（加上椅背、扶手、旁邊乘客的推力）提供。它的大小剛好令乘客「留在座位上」——是\textbf{約束力}。
+
+\textbf{(b)} 勻速轉彎時，這個力指向彎道圓心，乘客的速度沿切線，兩者垂直：$\vec F\cdot\dd\vec r = 0$，\textbf{不做功}（乘客的動能不變，一致）。
+
+\textbf{(c)} 靜摩擦最多只有 $\mu_s mg$。若座椅很滑，$\mu_s < 0.24$，所需的 \SI{140}{N} 超出上限，約束「失效」：乘客相對座椅向彎外滑動（直到撞上扶手或窗）。
+
+\sollabel{答案}(a) 約 \SI{140}{N}（約 $0.24mg$），座椅靜摩擦等提供，約束力；(b) 不做功；(c) 若 $\mu_s$ 小於約 0.24，乘客會向外滑。
+
+\sollabel{檢查與意義}與石子離開球面完全同理：在那裏約束力（支持力）不能是負數，算出 $N < 0$ 就表示約束失效；這裏靜摩擦不能超過 $\mu_s N$。
+所以即使拉格朗日方法讓我們「不理會」約束力，工程上（巴士限速、彎道設計、扶手位置）仍然要把它算出來，第 4 章會學系統的方法。
+\textbf{類比：}約束力像一位盡責但力氣有限的保鏢——你需要多少保護，他就出多少力，但超過他的極限，他就攔不住了。
+
+\sollabel{常見錯誤}以為有一個「離心力」把乘客推出去——在地面（慣性）參考系中，乘客只是「想」沿直線走，是座椅不夠力把他拉回彎道上（冊B 第 12 章）。
+\end{solbox}
+
+% ---------- 1.15 ----------
+\begin{solbox}{1.15}{轉動圓環上的珠子}
+\sollabel{題目}半徑 $R$ 的圓環以 $\omega$ 繞豎直直徑轉動，珠子位置 $\theta$（由最低點量起）。(a) 約束類型、證明 $L$；(b) 運動方程；(c) 平衡位置；(d) $R = \SI{0.20}{m}$，$\omega = \SI{10}{\radian\per\second}$ 和 \SI{5.0}{\radian\per\second}。
+
+\sollabel{思路}用球座標（原點在圓環中心，$\theta$ 由向下量起）：$r = R$、$\phi = \omega t$ 是兩條約束，剩下 $\theta$。與習題 1.12 的球面擺一樣，只是 $\dot\phi = \omega$ 被外界規定了。
+
+\sollabel{步驟}
+\textbf{(a)} $r = R$、$\phi = \omega t$：位置與時間的等式，\textbf{完整、不定常}。由式~\eqref{eq:f1-sph-v2}：$v^2 = R^2\dot\theta^2 + R^2\sin^2\theta\,\omega^2$；高度 $-R\cos\theta$，$V = -mgR\cos\theta$。
+所以 $L = \frac{1}{2}mR^2(\dot\theta^2 + \omega^2\sin^2\theta) + mgR\cos\theta$ $\checkmark$。
+
+\textbf{(b)} $\pd{L}{\dot\theta} = mR^2\dot\theta$ $\Rightarrow$ $mR^2\ddot\theta$；$\pd{L}{\theta} = mR^2\omega^2\sin\theta\cos\theta - mgR\sin\theta$。除以 $mR^2$：
+\[ \ddot\theta = \omega^2\sin\theta\cos\theta - \frac{g}{R}\sin\theta = \sin\theta\left(\omega^2\cos\theta - \frac{g}{R}\right). \]
+
+\textbf{(c)} $\ddot\theta = 0$ 要求 $\sin\theta = 0$（$\theta = 0$ 最低點、$\theta = \pi$ 最高點），或 $\cos\theta_0 = \frac{g}{R\omega^2}$。後者只在 $\frac{g}{R\omega^2} < 1$，即 $\omega^2 > \frac{g}{R}$ 時有解。
+
+\textbf{(d)} $\omega = 10$：$\frac{g}{R\omega^2} = \frac{9.8}{0.20 \times 100} = 0.49$，$\theta_0 = \arccos 0.49 \approx \ang{60.7}$（兩邊各一個）。
+$\omega = 5.0$：$\frac{9.8}{0.20 \times 25} = 1.96 > 1$，無解，只有最低點和最高點。臨界角速度 $\sqrt{\frac{g}{R}} = \sqrt{49} = \SI{7.0}{\radian\per\second}$。
+
+\sollabel{答案}(c) $\theta = 0$、$\pi$，以及（$\omega^2 > \frac{g}{R}$ 時）$\cos\theta_0 = \frac{g}{R\omega^2}$；(d) $\omega = 10$：$\theta_0 \approx \ang{60.7}$；$\omega = 5$：沒有側面的平衡點。
+
+\sollabel{檢查與意義}轉得夠快時，珠子被「甩」離最低點，停在一個側面的位置——那裏重力沿圓環的分量與「離心」效應（$\omega^2\sin\theta\cos\theta$ 項）平衡。
+這種「參數越過臨界值，平衡位置一分為二」的現象叫\textbf{分岔}，第 13 章會再遇到。$\omega \to \infty$ 時 $\theta_0 \to \ang{90}$（珠子被甩到水平位置）$\checkmark$。
+
+\sollabel{常見錯誤}忘記 $\omega^2\sin^2\theta$ 項（以為圓環轉動不影響動能）；把平衡條件寫成 $\cos\theta_0 = \frac{R\omega^2}{g}$（倒轉了）。
+\end{solbox}
+
+% ---------- 1.16 ----------
+\begin{solbox}{1.16}{圓錐面內的小球}
+\sollabel{題目}小球在半頂角 $\alpha$ 的圓錐面內，$T = \frac{1}{2}m\left(\frac{\dot z^2}{\cos^2\alpha} + z^2\tan^2\alpha\,\dot\phi^2\right)$，$V = mgz$。(a) 方程與守恆量；(b) 水平圓周條件與速率；(c) $\alpha = \ang{30}$、$z_0 = \SI{0.50}{m}$；(d) 用牛頓方法驗證。
+
+\sollabel{思路}兩個廣義座標 $z$、$\phi$；$L$ 不含 $\phi$，所以 $\pd{L}{\dot\phi}$ 守恆。水平圓周：$z = z_0$ 不變。
+
+\sollabel{步驟}
+\textbf{(a) $z$ 方程：}$\pd{L}{\dot z} = \frac{m\dot z}{\cos^2\alpha}$ $\Rightarrow$ $\frac{m\ddot z}{\cos^2\alpha}$；$\pd{L}{z} = mz\tan^2\alpha\,\dot\phi^2 - mg$。
+\[ \frac{m\ddot z}{\cos^2\alpha} - mz\tan^2\alpha\,\dot\phi^2 + mg = 0 . \]
+\textbf{$\phi$ 方程：}$\pd{L}{\phi} = 0$ $\Rightarrow$ $\td{}{t}\left(mz^2\tan^2\alpha\,\dot\phi\right) = 0$。守恆量 $mz^2\tan^2\alpha\,\dot\phi = m\rho^2\dot\phi$：繞錐軸的角動量。
+
+\textbf{(b)} $z = z_0$，$\ddot z = 0$：$z_0\tan^2\alpha\,\dot\phi^2 = g$ $\Rightarrow$ $\dot\phi^2 = \frac{g}{z_0\tan^2\alpha}$ $\checkmark$。
+速率 $v = \rho\dot\phi = z_0\tan\alpha\,\dot\phi$，$v^2 = z_0^2\tan^2\alpha \cdot \frac{g}{z_0\tan^2\alpha} = gz_0$，$v = \sqrt{gz_0}$。
+
+\textbf{(c)} $\tan^2\ang{30} = \frac{1}{3}$：$\dot\phi^2 = \frac{9.8}{0.50 \times \frac{1}{3}} = 58.8$，$\dot\phi \approx \SI{7.67}{\radian\per\second}$；$v = \sqrt{9.8 \times 0.50} \approx \SI{2.21}{\metre\per\second}$。
+
+\textbf{(d)} 錐面與豎直軸成 $\alpha$，所以法線與\textbf{水平}成 $\alpha$。支持力 $N$ 的分量：水平（指向軸）$N\cos\alpha$，豎直（向上）$N\sin\alpha$。
+豎直：$N\sin\alpha = mg$；水平：$N\cos\alpha = \frac{mv^2}{\rho}$。相除：$\frac{v^2}{\rho g} = \frac{\cos\alpha}{\sin\alpha}$，$v^2 = \frac{g\rho}{\tan\alpha} = \frac{g z_0\tan\alpha}{\tan\alpha} = gz_0$ $\checkmark$。
+
+\sollabel{答案}(a) 方程如上，守恆量 $mz^2\tan^2\alpha\,\dot\phi$；(b) $\dot\phi^2 = \frac{g}{z_0\tan^2\alpha}$，$v = \sqrt{gz_0}$；(c) \SI{7.67}{\radian\per\second}，\SI{2.21}{\metre\per\second}。
+
+\sollabel{檢查與意義}有趣的是 $v = \sqrt{gz_0}$ 與 $\alpha$ 無關：在任何圓錐中，同一高度的水平圓周運動速率都一樣。
+牛頓方法必須先弄清支持力的方向（垂直於錐面，與水平成 $\alpha$），這一步最易出錯；拉格朗日方法只需寫出 $T$ 和 $V$，支持力從未出現——這正是本章的主題。
+
+\sollabel{常見錯誤}(d) 把法線與\textbf{豎直}的夾角當作 $\alpha$，得出 $v^2 = g\rho\tan\alpha$（錯）；(a) 忘記 $\dot z^2$ 的係數是 $\frac{1}{\cos^2\alpha}$ 而不是 1。
+\end{solbox}
+
+\endgroup

@@ -1,0 +1,4260 @@
+% ============================================================
+%  第五章  一維問題
+% ============================================================
+\chapter{一維問題}
+\label{ch:c5}
+
+% 本章自用巨集（加上 cFive 前綴，避免與其他章衝突）
+\providecommand{\cFiveHBM}{\frac{\hbar^2}{2m}}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 一步一步解出\textbf{無限位能井}的薛丁格方程，得到能階 $E_n = \frac{n^2\pi^2\hbar^2}{2mL^2}$ 與波函數 $\psi_n(x)$，
+        並說出每個符號、每個步驟的意思；
+  \item 畫出並讀懂「位能＋能階＋波函數＋機率密度」疊在一起的圖；
+  \item 理解\textbf{正交性}與\textbf{疊加態的時間演化}，並用它解釋原子、分子為什麼會發出特定顏色的光；
+  \item 用盒子模型估計\textbf{量子點}與\textbf{共軛分子}的顏色，並知道這個模型在哪裡準、在哪裡不準；
+  \item 說明自由粒子的\textbf{波包為什麼會擴散}，以及為什麼棒球不會；
+  \item 解出\textbf{有限位能井}、\textbf{階梯位能}、\textbf{位能障壁}，算出束縛態能量、反射率與穿透率；
+  \item 用 $T \approx \ee^{-2\kappa a}$ 估計\textbf{量子穿隧}的機率，並解釋掃描穿隧顯微鏡、$\alpha$ 衰變、太陽核融合、快閃記憶體與穿隧二極體如何運作。
+\end{enumerate}
+
+\medskip
+\textbf{本章的故事線：}第 4 章給了我們一條方程——時間無關的薛丁格方程 $\hat{H}\psi = E\psi$——
+也告訴我們「束縛在井裡的波，只有特定能量才能存在」。但那只是定性的圖像。
+本章要\textbf{真的把方程解出來}，而且是一個接一個地解：
+從最簡單、可以完全解出的「無限深的盒子」開始，逐步把牆壁變矮（有限井）、把盒子拆掉（自由粒子）、
+把牆變成一道階梯或一堵矮牆（階梯與障壁）。每換一種位能，就會冒出一個古典物理完全沒有的新現象：
+\textbf{能量量子化、零點能、機率密度的振盪、波包擴散、滲入禁區、遇到下坡也會反彈、穿牆而過。}
+閱讀時請一直問自己：（1）古典的球在這個位能中會怎麼動？（2）量子的波函數多做了（或少做了）什麼？
+（3）這個差別在真實世界中哪裡看得到？
+
+本章的粒子都只沿一條直線（$x$ 軸）運動：數學最簡單，而三維問題也常能拆成幾個一維問題。
+\end{keyidea}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+  node distance=0.8cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.5cm, align=center, font=\small, minimum height=1.3cm},
+  opt/.style={sec, draw=qmgray, fill=qmgray!8, dashed},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (a) {\S5.1--5.2 無限位能井\\\textbf{能量量子化}\\$E_n \propto n^2$};
+  \node[sec, right=2.9cm of a] (b) {\S5.3 正交與時間演化\\\textbf{疊加態會振盪}\\$\omega = \frac{E_2-E_1}{\hbar}$};
+  \node[sec, below=1.05cm of b] (c) {\S5.4 應用\\\textbf{量子點、分子的顏色}};
+  \node[sec, below=1.05cm of a] (d) {\S5.5 自由粒子\\\textbf{波包擴散}};
+  \node[sec, below=1.05cm of d] (e) {\S5.6 有限位能井\\\textbf{滲入禁區}\\束縛態數目有限};
+  \node[sec, right=2.9cm of e] (f) {\S5.7 階梯位能\\\textbf{部分反射}\\$R + T = 1$};
+  \node[sec, below=1.05cm of f] (g) {\S5.8--5.9 障壁與穿隧\\\textbf{穿牆而過}\\$T \approx \ee^{-2\kappa a}$};
+  \node[opt, below=1.05cm of e] (h) {\S5.10（選讀）\\$\delta$ 函數位能井};
+  \draw (a) -- node[above, q] {只有定態嗎？} node[below, q] {疊加會怎樣？} (b);
+  \draw (b) -- node[right, q] {能階間距決定顏色，\\真實世界看得到嗎？} (c);
+  \draw (c) -- node[above, q, pos=0.5] {把牆拆掉，\\粒子會怎樣？} (d);
+  \draw (d) -- node[left, q] {牆不是無限高\\又會怎樣？} (e);
+  \draw (e) -- node[above, q] {井外有波，} node[below, q] {那未被束縛的粒子？} (f);
+  \draw (f) -- node[right, q] {牆若很薄，\\滲入的波能穿過去嗎？} (g);
+  \draw[dashed] (e) -- node[left, q] {井縮到無限窄？} (h);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。虛線框為選讀內容。}
+\label{fig:c5-map}
+\end{figure}
+
+\begin{bridge}[承接第 4 章]
+第 4 章我們得到了\kw{時間無關薛丁格方程}{time-independent Schr\"odinger equation}：
+\[
+  -\frac{\hbar^2}{2m}\frac{\dd^2\psi}{\dd x^2} + V(x)\,\psi = E\,\psi .
+\]
+\begin{symlist}
+\psi(x) & 波函數的「空間部分」，只與位置 $x$ 有關（第 4 章分離變數後剩下的部分） \\
+\hbar & 約化普朗克常數 $\hbar = \frac{h}{2\pi} \approx \SI{1.055e-34}{J.s}$ \\
+m & 粒子質量，單位 kg（電子 $m_e \approx \SI{9.109e-31}{kg}$） \\
+V(x) & 位能函數：粒子在位置 $x$ 時的位能，單位 J 或 eV \\
+E & 粒子的總能量（常數），單位 J 或 eV \\
+\frac{\dd^2\psi}{\dd x^2} & $\psi$ 對 $x$ 的二階導數，也就是曲線的「彎曲程度」（曲率） \\
+\end{symlist}
+我們也知道：完整的波函數是 $\Psi(x,t) = \psi(x)\,\ee^{-\frac{\ii E t}{\hbar}}$，
+這種解叫做\kw{定態}{stationary state}，因為它的機率密度 $|\Psi|^2 = |\psi|^2$ 不隨時間改變；
+波函數必須\textbf{連續}、\textbf{可歸一化}（全部機率加起來是 1），
+在位能有限的地方連\textbf{斜率}（一階導數）也必須連續。
+
+本章的工作：\textbf{給定 $V(x)$，把 $\psi(x)$ 與 $E$ 算出來，再問它們告訴了我們什麼。}
+\end{bridge}
+
+% ------------------------------------------------------------
+\clearpage
+\section{無限位能井：把粒子關進盒子}
+\label{sec:c5-infwell}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+第 4 章用「吉他弦」的類比說明：波被關起來時，只有特定的波長（因此特定的能量）才能存在。\\
+本節：\textbf{把這個想法變成精確的數學。}我們選一個最簡單的位能——兩面無限高的牆——
+一步一步解出薛丁格方程，親眼看到「能量量子化」是怎麼從方程和邊界條件裡掉出來的。
+\end{bridge}
+
+\subsection{模型：一個無法逃出的盒子}
+
+想像一個電子被關在一段長度為 $L$ 的直線上，兩端是\textbf{無論如何都穿不過去}的牆。
+在牆與牆之間，電子不受任何力，可以自由地左右跑。這個模型稱為\kw{無限位能井}{infinite square well}，
+也常叫做\kw{盒中粒子}{particle in a box}。用位能函數來描述：
+\begin{equation}\label{eq:c5-inf-V}
+  V(x) =
+  \begin{cases}
+    0, & 0 < x < L \quad\text{（井內）},\\[2pt]
+    \infty, & x \le 0 \ \text{或}\ x \ge L \quad\text{（井外）}.
+  \end{cases}
+\end{equation}
+\begin{symlist}
+V(x) & 粒子在位置 $x$ 時的位能 \\
+x & 粒子的位置，沿一條直線量，單位 m（本章常用 nm $= \SI{e-9}{m}$） \\
+L & 井的寬度，也就是兩面牆之間的距離，單位 m \\
+0 & 井內位能為零：這是我們\textbf{選的}參考點。位能的零點可以任意選，只有位能差才有物理意義 \\
+\infty & 「無限大」：代表把粒子推到牆外需要無限多的能量，所以粒子絕不可能出現在那裡 \\
+\end{symlist}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 左：位能圖
+  \begin{scope}
+    \fill[qmgray!30] (-1.2,0) rectangle (0,4.2);
+    \fill[qmgray!30] (5,0) rectangle (6.2,4.2);
+    \draw[very thick, qmblue] (-1.2,4.2) -- (0,4.2) -- (0,0) -- (5,0) -- (5,4.2) -- (6.2,4.2);
+    \draw[->] (-1.4,0) -- (6.6,0) node[right] {$x$};
+    \draw[->] (-1.2,-0.2) -- (-1.2,4.8) node[above] {$V(x)$};
+    \node[below] at (0,-0.05) {$0$};
+    \node[below] at (5,-0.05) {$L$};
+    \node[align=center, qmgray!70!black] at (-0.6,2.1) {$V$\\$=$\\$\infty$};
+    \node[align=center, qmgray!70!black] at (5.6,2.1) {$V$\\$=$\\$\infty$};
+    \node[align=center] at (2.5,1.1) {井內 $V = 0$\\粒子自由運動};
+    % 小球
+    \shade[ball color=qmorange] (1.6,2.6) circle (0.18);
+    \draw[->, thick, qmorange] (1.85,2.6) -- (3.0,2.6);
+    \draw[->, thick, qmorange, dashed] (3.3,2.2) -- (2.1,2.2);
+    \node[qmorange!80!black, font=\scriptsize] at (2.5,3.1) {來回反彈};
+    \node[align=center] at (2.5,-1.0) {\textbf{(a) 位能圖}};
+  \end{scope}
+  % 右：真實世界的近似
+  \begin{scope}[xshift=8.3cm]
+    \draw[thick, qmgray] (0,0.3) rectangle (5.2,3.9);
+    \foreach \x in {0.6,1.4,2.2,3.0,3.8,4.6} {
+      \draw[thick] (\x,2.1) -- (\x+0.8,2.1);
+      \fill[black] (\x,2.1) circle (1.6pt);
+    }
+    \fill[black] (5.4,2.1) circle (1.6pt);
+    \node[font=\scriptsize, align=center] at (2.9,2.8) {電子可以沿著長鏈分子跑};
+    \node[font=\scriptsize, align=center] at (2.9,1.35) {跑到兩端就「沒有路了」};
+    \node[align=center] at (2.6,-1.0) {\textbf{(b) 真實世界的近似：共軛分子}\\（詳見 \S\ref{sec:c5-apps}）};
+  \end{scope}
+\end{tikzpicture}
+\caption{(a) 無限位能井：兩面無限高的牆之間，位能為零。古典的球會在兩牆之間以固定速率來回反彈。
+(b) 長鏈分子中的某些電子可以沿著整條分子自由移動，但無法離開分子，很接近這個模型。}
+\label{fig:c5-inf-V}
+\end{figure}
+
+\paragraph{為什麼要研究這麼「假」的東西？}世界上當然沒有真正無限高的牆。但這個模型有三個優點：
+\begin{enumerate}
+  \item \textbf{可以完全解出來}，每一步都用高中程度的函數（$\sin$、$\cos$）就夠了；
+  \item 它抓住了「束縛」最核心的特徵：粒子被限制在一個有限的區域裡；
+  \item 很多真實系統\textbf{很接近}它：長鏈分子中的電子、奈米尺度的半導體晶體（量子點）、
+        半導體薄膜中的電子（量子井）。只要牆「夠高」，無限井就是很好的第一步近似。
+\end{enumerate}
+
+\begin{simplebox}[白話版：這一節要做什麼？]
+我們要回答：一顆被關在長度 $L$ 的盒子裡的電子，\textbf{可以有哪些能量？}在盒子裡的\textbf{哪裡}比較容易找到它？\\
+古典物理的答案是：任何能量都可以（球可以跑得任意快或任意慢），而且在盒子裡每個位置找到它的機會都一樣。
+量子力學的答案會完全不同：\textbf{能量只能是一組特定的值，而且找到它的機會隨位置變化。}
+\end{simplebox}
+
+\subsection{第一步：井外的波函數必須是零}
+
+在井外，$V = \infty$。粒子要出現在那裡，必須擁有無限多的能量——這不可能。
+因此在井外找到粒子的機率必須是零。第 3 章的\kw{玻恩規則}{Born rule}告訴我們：
+在 $x$ 附近一小段 $\dd x$ 內找到粒子的機率是 $|\psi(x)|^2\,\dd x$。機率為零，就表示
+\begin{equation}\label{eq:c5-outside-zero}
+  \psi(x) = 0, \qquad x \le 0 \ \text{或}\ x \ge L .
+\end{equation}
+\begin{symlist}
+\psi(x) & 粒子的波函數（空間部分）；$|\psi(x)|^2$ 是\kw{機率密度}{probability density}，單位 \si{m^{-1}} \\
+x \le 0,\ x \ge L & 井外的區域（包括牆本身的位置） \\
+\end{symlist}
+
+\begin{mathnote}[（選讀）為什麼 $V = \infty$ 會逼 $\psi = 0$？用方程來看]
+把薛丁格方程改寫成 $\frac{\dd^2\psi}{\dd x^2} = \frac{2m}{\hbar^2}\,(V - E)\,\psi$。
+如果 $V$ 非常大（先想成一個很大但有限的數 $V_0$），右邊的係數 $\frac{2m}{\hbar^2}(V_0 - E)$ 是一個很大的正數。
+\S\ref{sec:c5-finite} 會詳細證明：這時 $\psi$ 在牆內像 $\ee^{-\kappa x}$ 一樣衰減，其中 $\kappa = \frac{\sqrt{2m(V_0-E)}}{\hbar}$。
+$V_0$ 越大，$\kappa$ 越大，衰減越快；當 $V_0 \to \infty$，衰減長度 $\frac{1}{\kappa} \to 0$，波函數「一碰到牆就立刻變成零」。
+所以無限井可以看成有限井在牆變成無限高時的極限。
+\end{mathnote}
+
+\subsection{第二步：井內的方程}
+
+在井內，$V = 0$，薛丁格方程簡化成
+\begin{equation}\label{eq:c5-inside-SE}
+  -\frac{\hbar^2}{2m}\frac{\dd^2\psi}{\dd x^2} = E\,\psi, \qquad 0 < x < L.
+\end{equation}
+\begin{symlist}
+-\frac{\hbar^2}{2m}\frac{\dd^2\psi}{\dd x^2} & 動能項（第 4 章：動能算符 $\frac{\hat p^2}{2m}$ 作用在 $\psi$ 上） \\
+E & 粒子的能量。井內沒有位能，所以 $E$ 全部都是動能 \\
+m & 粒子質量 \\
+\end{symlist}
+兩邊同乘 $-\frac{2m}{\hbar^2}$，把它整理成「二階導數 $=$ 常數 $\times$ 函數本身」的形式：
+\begin{equation}\label{eq:c5-kdef}
+  \frac{\dd^2\psi}{\dd x^2} = -k^2\,\psi,
+  \qquad\text{其中}\quad
+  k \equiv \frac{\sqrt{2mE}}{\hbar}.
+\end{equation}
+\begin{symlist}
+k & \kw{波數}{wave number}，單位 \si{m^{-1}}。我們把常數 $\frac{2mE}{\hbar^2}$ 取名為 $k^2$，只是為了書寫方便 \\
+\equiv & 「定義為」的意思（不是推導出來的等式，而是我們給它取名字） \\
+\sqrt{2mE} & 由 $E = \frac{p^2}{2m}$ 可知 $p = \sqrt{2mE}$，所以 $k = \frac{p}{\hbar}$，這正是第 3 章的德布羅意關係 $p = \hbar k$ \\
+\end{symlist}
+
+\paragraph{這裡假設了 $E > 0$。}為什麼？井內位能是 0，而粒子的能量不可能比位能的最低點還低
+（第 4 章：$E$ 若低於 $V$ 的最小值，波函數會處處「往外彎」，無法歸一化；本節結尾的「想一想」會再檢查一次）。
+所以 $E > 0$，$k$ 是一個正的實數。
+
+\begin{mathnote}[解微分方程 $\frac{\dd^2\psi}{\dd x^2} = -k^2\psi$：一步一步來]
+\textbf{(1) 方程在問什麼？}「請找出一個函數，把它微分兩次之後，會變回\textbf{它自己}，只是多乘了一個負的常數 $-k^2$。」
+
+\textbf{(2) 先猜。}我們認識的函數裡，哪些「微分兩次會變回自己」？
+\begin{itemize}
+  \item $\ee^{x}$：微分兩次還是 $\ee^{x}$，但前面的常數是 $+1$，不是負的。
+  \item $\sin x$：$\frac{\dd}{\dd x}\sin x = \cos x$，再微一次 $\frac{\dd}{\dd x}\cos x = -\sin x$。\textbf{微兩次變回自己，而且多了一個負號！}
+  \item $\cos x$：$\cos x \to -\sin x \to -\cos x$。同樣有負號。
+\end{itemize}
+負號正是我們要的。
+
+\textbf{(3) 調整常數。}我們要的是 $-k^2$ 而不是 $-1$。試 $\sin(kx)$，用連鎖律（外函數微分 $\times$ 內函數 $kx$ 的導數 $k$）：
+\[
+  \frac{\dd}{\dd x}\sin(kx) = k\cos(kx), \qquad
+  \frac{\dd^2}{\dd x^2}\sin(kx) = \frac{\dd}{\dd x}\big(k\cos(kx)\big) = -k^2\sin(kx). \quad\checkmark
+\]
+\begin{symlist}
+k & 常數（波數），微分時每微一次會「掉出」一個 $k$ \\
+\end{symlist}
+同理 $\frac{\dd^2}{\dd x^2}\cos(kx) = -k^2\cos(kx)$。兩者都是解。
+
+\textbf{(4) 疊加也是解。}若 $f$ 和 $g$ 都是解，那麼 $Af + Bg$（$A$、$B$ 是任意常數）也是解，因為微分可以「分配」：
+$\frac{\dd^2}{\dd x^2}(Af + Bg) = A f'' + B g'' = A(-k^2 f) + B(-k^2 g) = -k^2(Af + Bg)$。
+這就是第 4 章說的\kw{線性}{linear}方程的\kw{疊加原理}{superposition principle}。
+
+\textbf{(5) 會不會漏掉其他解？}微分方程的一個基本定理說：\textbf{二階}線性方程（最多微分兩次）的通解，
+恰好含有\textbf{兩個}可以任意選的常數，由兩個「互相獨立」的解組合而成。$\sin$ 與 $\cos$ 是兩個獨立的解（一個不是另一個的常數倍），
+所以
+\[
+  \psi(x) = A\sin(kx) + B\cos(kx)
+\]
+\begin{symlist}
+A,\ B & 兩個待定常數，稍後由邊界條件和歸一化決定 \\
+\end{symlist}
+已經包含了\textbf{所有}的解，不會漏。直觀理由：二階方程就像牛頓第二定律（加速度 $=$ 二階導數），
+要決定運動，需要兩個初始條件（起始位置與起始速度），因此解裡剛好留下兩個自由常數。
+
+\textbf{(6) 也可以用複數指數。}第 2 章的歐拉公式 $\ee^{\ii kx} = \cos(kx) + \ii\sin(kx)$ 告訴我們，
+$\ee^{\ii kx}$ 和 $\ee^{-\ii kx}$ 也是解（它們就是 $\sin$ 與 $\cos$ 的組合）。
+兩種寫法等價；在盒子問題裡，$\sin$ 與 $\cos$ 比較方便，因為邊界上要求 $\psi = 0$。
+\end{mathnote}
+
+所以在井內，
+\begin{equation}\label{eq:c5-inside-general}
+  \psi(x) = A\sin(kx) + B\cos(kx), \qquad 0 < x < L.
+\end{equation}
+\begin{symlist}
+A,\ B & 待定常數（可以是複數，稍後決定） \\
+k & 波數 $k = \frac{\sqrt{2mE}}{\hbar}$；此時還不知道 $E$ 是多少，所以 $k$ 也還沒定 \\
+\end{symlist}
+
+\paragraph{物理圖像：}井內是一段「正弦波」。它的波長 $\lambda = \frac{2\pi}{k}$（$\sin$ 每走 $2\pi$ 重複一次），
+由粒子的動能決定：能量越大，$k$ 越大，波長越短，波形彎得越厲害。這與第 4 章「二階導數 $=$ 曲率 $\propto$ 動能」的圖像一致。
+
+\subsection{第三步：邊界條件讓能量量子化}
+
+現在要把井內與井外「接起來」。第 4 章說過：\textbf{波函數必須連續}（不能突然跳一下），
+否則機率密度在某一點會有兩個值，而且動能會變成無限大。井外 $\psi = 0$，所以井內的解在兩個邊界上也必須等於零：
+\begin{equation}\label{eq:c5-bc}
+  \psi(0) = 0, \qquad \psi(L) = 0 .
+\end{equation}
+\begin{symlist}
+\psi(0) & 波函數在左牆 $x = 0$ 處的值 \\
+\psi(L) & 波函數在右牆 $x = L$ 處的值 \\
+\end{symlist}
+這種「在區域邊界上規定函數值」的條件，稱為\kw{邊界條件}{boundary condition}。
+
+\begin{keyidea}[小心一個常見的誤解：斜率不必連續？]
+第 4 章說「在位能\textbf{有限}的地方，$\psi$ 的斜率也要連續」。在無限井的牆上，位能是\textbf{無限大}，這條規則不適用：
+井內的波在牆上斜率不為零，井外斜率為零，斜率有一個跳躍。這是「無限高的牆」這個理想化造成的，
+\S\ref{sec:c5-finite} 的有限井中，斜率會在牆附近平滑地轉彎。
+\end{keyidea}
+
+\paragraph{左邊界 $x = 0$：}代入通解，$\sin 0 = 0$、$\cos 0 = 1$：
+\[
+  \psi(0) = A\sin 0 + B\cos 0 = A \cdot 0 + B \cdot 1 = B .
+\]
+\begin{symlist}
+B & 前面的待定常數；這一步算出 $\psi(0)$ 恰好就等於 $B$ \\
+\end{symlist}
+要 $\psi(0) = 0$，就必須 $B = 0$。\textbf{餘弦項被淘汰了}：因為 $\cos$ 在 $x = 0$ 處等於 1，不等於 0，它沒辦法「貼在牆上」。
+於是井內只剩 $\psi(x) = A\sin(kx)$。
+
+\paragraph{右邊界 $x = L$：}
+\[
+  \psi(L) = A\sin(kL) = 0 .
+\]
+\begin{symlist}
+A & 剩下的常數 \\
+kL & 波數乘以井寬，是一個沒有單位的數（弧度） \\
+\end{symlist}
+要讓它等於零，有兩種可能：
+\begin{itemize}
+  \item $A = 0$：那 $\psi$ 處處為零，代表「盒子裡什麼都沒有」，機率總和是 0 而不是 1，不能歸一化。\textbf{這不是我們要的。}
+  \item $\sin(kL) = 0$：$\sin$ 在什麼角度等於零？在 $0, \pi, 2\pi, 3\pi, \dots$，也就是 $\pi$ 的整數倍。所以
+\end{itemize}
+\begin{equation}\label{eq:c5-kn}
+  kL = n\pi
+  \quad\Longrightarrow\quad
+  k_n = \frac{n\pi}{L}, \qquad n = 1, 2, 3, \dots
+\end{equation}
+\begin{symlist}
+n & 一個正整數，稱為\kw{量子數}{quantum number}，用來標記「第幾個」解 \\
+k_n & 第 $n$ 個解的波數，單位 \si{m^{-1}} \\
+\pi & 圓周率 $3.14159\ldots$；$\sin$ 的零點間隔是 $\pi$ \\
+\end{symlist}
+
+\paragraph{為什麼 $n$ 從 1 開始，而且不取負數？}
+\begin{itemize}
+  \item $n = 0$：$k = 0$，$\psi = A\sin 0 = 0$ 處處為零——又是「什麼都沒有」，淘汰。
+  \item $n = -1, -2, \dots$：$\sin(-x) = -\sin x$，所以 $\psi_{-n} = -\psi_n$，只是前面多一個負號。
+        波函數整體乘上一個常數（包括 $-1$）\textbf{不會改變任何物理}（機率密度 $|\psi|^2$ 完全一樣），所以負的 $n$ 不是新的態。
+\end{itemize}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.72\textwidth, height=5.6cm,
+  xlabel={$x$}, ylabel={$\psi(x)$},
+  xmin=-0.05, xmax=1.08, ymin=-1.35, ymax=1.55,
+  xtick=\empty, ytick=\empty,
+  axis lines=middle, samples=200, domain=0:1,
+  every axis x label/.style={at={(current axis.right of origin)}, anchor=west},
+  clip=false,
+]
+\addplot[qmgray, dashed, thick, domain=0:1] {sin(deg(2.5*pi*x))};
+\addplot[qmblue, very thick] {sin(deg(2*pi*x))};
+\draw[qmgray!60, line width=3pt] (axis cs:1,-1.3) -- (axis cs:1,1.3);
+\draw[qmgray!60, line width=3pt] (axis cs:0,-1.3) -- (axis cs:0,1.3);
+\node[font=\small, anchor=north east] at (axis cs:-0.01,-0.02) {$0$};
+\node[font=\small, anchor=north west] at (axis cs:1.01,-1.05) {$L$};
+\fill[qmred] (axis cs:1,1) circle (2.5pt);
+\node[qmred, font=\small, anchor=west, align=left] at (axis cs:1.05,1.0) {\ding{172} $kL = 2.5\pi$：\\在右牆處 $\psi \ne 0$，不行};
+\node[qmblue, font=\small, anchor=west, align=left] at (axis cs:1.05,-0.45) {\ding{173} $kL = 2\pi$：\\剛好在右牆處為零，可以};
+\fill[qmblue] (axis cs:1,0) circle (2.5pt);
+\end{axis}
+\end{tikzpicture}
+\caption{邊界條件的作用。$\sin(kx)$ 在左牆 $x = 0$ 永遠是 0，但只有當 $kL$ 是 $\pi$ 的整數倍時，它在右牆 $x = L$ 才剛好也是 0。
+任意選的 $k$（灰色虛線）無法同時貼住兩面牆，所以不被允許。}
+\label{fig:c5-bc}
+\end{figure}
+
+\paragraph{換成波長來看：}$k_n = \frac{2\pi}{\lambda_n}$，代入 $k_n = \frac{n\pi}{L}$ 得
+\begin{equation}\label{eq:c5-lambda-n}
+  \lambda_n = \frac{2L}{n}, \qquad\text{即}\quad L = n\,\frac{\lambda_n}{2}.
+\end{equation}
+\begin{symlist}
+\lambda_n & 第 $n$ 個態的德布羅意波長，單位 m \\
+\frac{\lambda_n}{2} & 半個波長，也就是駐波的一個「圈」（波腹）的長度 \\
+\end{symlist}
+\textbf{盒子的長度必須剛好裝下整數個「半波長」}——這正是第 1 章吉他弦與空腔駐波的條件，
+也是第 4 章「波被關起來就只能取特定波長」的精確版本。
+
+\subsection{第四步：能量}
+
+有了 $k_n$，由定義 $k = \frac{\sqrt{2mE}}{\hbar}$ 反解能量：兩邊平方得 $k^2 = \frac{2mE}{\hbar^2}$，
+所以 $E = \frac{\hbar^2 k^2}{2m}$。代入 $k_n = \frac{n\pi}{L}$：
+
+\begin{keyidea}[無限位能井的能階]
+\begin{equation}\label{eq:c5-En}
+  E_n = \frac{\hbar^2 k_n^2}{2m} = \frac{n^2\pi^2\hbar^2}{2mL^2}, \qquad n = 1, 2, 3, \dots
+\end{equation}
+\begin{symlist}
+E_n & 第 $n$ 個\kw{能階}{energy level}的能量，單位 J（常換成 eV） \\
+n & 量子數，正整數 \\
+\hbar & 約化普朗克常數 $\approx \SI{1.055e-34}{J.s}$ \\
+m & 粒子質量，單位 kg \\
+L & 井寬，單位 m \\
+\pi^2 & 來自 $k_n = \frac{n\pi}{L}$ 的平方，約 9.87 \\
+\end{symlist}
+也可以用 $h = 2\pi\hbar$ 改寫成 $E_n = \frac{n^2 h^2}{8mL^2}$（把 $\hbar = \frac{h}{2\pi}$ 代入，$\pi^2$ 會和 $4\pi^2$ 約掉，剩下分母的 8）。
+化學課本常用這個形式。
+\end{keyidea}
+
+這是本章第一個重要結果：\textbf{被關起來的粒子，能量只能取一組分立的值}，稱為\kw{能量量子化}{energy quantization}。
+量子化不是額外假設的，而是「方程 $+$ 邊界條件 $+$ 要求 $\psi \ne 0$」自然推出來的。
+
+\paragraph{拆解這個公式：每個因子在說什麼？}
+\begin{itemize}
+  \item $E_n \propto n^2$：能階間距越往上越大。第二能階是第一能階的 4 倍，第三是 9 倍。
+        （對照第 1 章的氫原子 $E_n \propto -\frac{1}{n^2}$，能階越往上越密——不同的位能給出不同的能階「間距規律」。）
+  \item $E_n \propto \frac{1}{m}$：粒子越重，能量越小、能階越密。重的東西量子效應不明顯。
+  \item $E_n \propto \frac{1}{L^2}$：盒子越小，能量越大。\textbf{把粒子關得越緊，它就越「躁動」}。
+        盒子縮小一半，所有能階變成 4 倍——\S\ref{sec:c5-apps} 的量子點就是利用這一點調整顏色。
+\end{itemize}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 無限井能階
+  \fill[qmgray!25] (-0.6,0) rectangle (0,7.4);
+  \fill[qmgray!25] (4,0) rectangle (4.6,7.4);
+  \draw[very thick] (0,7.4) -- (0,0) -- (4,0) -- (4,7.4);
+  \foreach \n in {1,2,3,4} {
+    \pgfmathsetmacro{\E}{0.42*\n*\n}
+    \draw[qmblue, very thick] (0,\E) -- (4,\E);
+    \node[anchor=west] at (4.75,\E) {$n=\n$：$E_{\n} = \pgfmathparse{int(\n*\n)}\pgfmathresult\,E_1$};
+  }
+  \draw[->, qmred, thick] (-1.0,0.42) -- (-1.0,1.68) node[midway, left, align=right] {$3E_1$};
+  \draw[->, qmred, thick] (-1.0,1.68) -- (-1.0,3.78) node[midway, left, align=right] {$5E_1$};
+  \draw[->, qmred, thick] (-1.0,3.78) -- (-1.0,6.72) node[midway, left, align=right] {$7E_1$};
+  \node[align=center] at (2,-0.7) {\textbf{(a) 無限位能井}\\$E_n \propto n^2$，間距越來越大};
+  % 對照：氫原子
+  \begin{scope}[xshift=9.4cm]
+    \draw[->] (0,0) -- (0,7.4) node[above] {能量};
+    \foreach \n in {1,2,3,4,5,6} {
+      \pgfmathsetmacro{\E}{7.0 - 6.6/(\n*\n)}
+      \draw[qmteal, very thick] (0.2,\E) -- (3.2,\E);
+    }
+    \node[anchor=west] at (3.3,0.4) {$n=1$};
+    \node[anchor=west] at (3.3,5.35) {$n=2$};
+    \node[anchor=west] at (3.3,6.27) {$n=3$};
+    \draw[dashed] (0.2,7.0) -- (3.2,7.0) node[right] {$E = 0$};
+    \node[align=center] at (1.7,-0.7) {\textbf{(b) 對照：氫原子（第 1 章）}\\$E_n \propto -\frac{1}{n^2}$，越往上越密};
+  \end{scope}
+\end{tikzpicture}
+\caption{兩種位能給出兩種不同的能階規律。無限井（a）的能階間距 $E_{n+1} - E_n = (2n+1)E_1$ 越往上越大；
+氫原子（b）的能階越往上越擠。能階「長什麼樣子」反映了位能「長什麼樣子」。}
+\label{fig:c5-levels}
+\end{figure}
+
+\begin{example}[電子在 1 nm 的盒子裡]
+一個電子被關在寬 $L = \SI{1.00}{nm}$ 的無限位能井中。
+(a) 求前四個能階（以 eV 表示）。
+(b) 電子從 $n = 2$ 掉到 $n = 1$ 時放出一個光子，光子的波長是多少？落在哪個波段？
+\end{example}
+\addtocounter{tcb@cnt@example}{-1}\begin{example}[電子在 1 nm 的盒子裡（續）]
+
+\begin{solution}
+\textbf{(a)}先把 $\frac{\hbar^2}{2m_e}$ 這個常用組合算出來（以後會反覆使用）：
+\[
+  \frac{\hbar^2}{2m_e} = \frac{(\num{1.0546e-34}\ \mathrm{J\,s})^2}{2 \times \num{9.109e-31}\ \mathrm{kg}}
+  = \SI{6.104e-39}{J.m^2}.
+\]
+\begin{symlist}
+\hbar & $\num{1.0546e-34}$ J$\cdot$s \\
+m_e & 電子質量 $\num{9.109e-31}$ kg \\
+\end{symlist}
+換成 eV 與 nm：除以 $\SI{1.602e-19}{J}$ 得 eV，再把 $\mathrm{m^2}$ 換成 $\mathrm{nm^2}$（$\SI{1}{m^2} = \SI{e18}{nm^2}$）：
+\[
+  \frac{\hbar^2}{2m_e} = \frac{\num{6.104e-39}}{\num{1.602e-19}} \times 10^{18}\ \mathrm{eV\,nm^2} \approx \SI{0.0381}{eV.nm^2}.
+\]
+\begin{symlist}
+\SI{0.0381}{eV.nm^2} & 電子的 $\frac{\hbar^2}{2m_e}$，一個非常好用的數字（請記下來） \\
+\end{symlist}
+於是
+\[
+  E_1 = \frac{\pi^2\hbar^2}{2m_eL^2} = \frac{\pi^2 \times \SI{0.0381}{eV.nm^2}}{(\SI{1.00}{nm})^2} \approx \SI{0.376}{eV},
+\]
+\begin{symlist}
+E_1 & 基態（$n = 1$）能量 \\
+\pi^2 & $\approx 9.870$ \\
+L & 井寬 1.00 nm \\
+\end{symlist}
+$E_2 = 4E_1 \approx \SI{1.50}{eV}$，$E_3 = 9E_1 \approx \SI{3.38}{eV}$，$E_4 = 16E_1 \approx \SI{6.02}{eV}$。
+
+\textbf{(b)}光子能量等於兩能階的差（能量守恆，與第 1 章玻爾模型的躍遷規則相同）：
+\[
+  \Delta E = E_2 - E_1 = 3E_1 \approx \SI{1.13}{eV}, \qquad
+  \lambda = \frac{hc}{\Delta E} = \frac{\SI{1240}{eV.nm}}{\SI{1.13}{eV}} \approx \SI{1100}{nm}.
+\]
+\begin{symlist}
+\Delta E & 兩能階的能量差，也就是放出的光子能量 \\
+hc & 普朗克常數 $\times$ 光速 $\approx \SI{1240}{eV.nm}$（第 1 章） \\
+\lambda & 光子的波長 \\
+\end{symlist}
+1100 nm 屬於\textbf{近紅外線}，比紅光（約 700 nm）稍長。
+\end{solution}
+\end{example}
+
+\paragraph{這些數字合理嗎？}電子在 1 nm 盒子裡的能量是零點幾到幾個 eV——這正是化學鍵、可見光光子的能量範圍。
+這不是巧合：原子與分子的大小正是 0.1--1 nm，所以電子在其中的「盒子能量」就是化學與光學的能量尺度。
+把盒子換成原子核大小（約 $10^{-14}$ m）、粒子換成質子，同一個公式給出約 2 MeV——恰好是核反應的能量尺度（百萬電子伏特）。
+\textbf{一個簡單的盒子模型，就抓住了「化學是 eV、核物理是 MeV」這件事。}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}llll@{}}
+\toprule
+粒子 & 盒子寬度 $L$ & 基態能量 $E_1$ & 對照 \\
+\midrule
+電子 & \SI{10}{nm} & \SI{0.0038}{eV} & 比室溫 $k_BT \approx \SI{0.026}{eV}$ 還小 \\
+電子 & \SI{1}{nm}（小分子） & \SI{0.38}{eV} & 紅外線光子 \\
+電子 & \SI{0.1}{nm}（原子大小） & \SI{38}{eV} & 與氫原子游離能 13.6 eV 同數量級 \\
+質子 & \SI{e-14}{m}（原子核） & $\approx \SI{2}{MeV}$ & 核反應的能量尺度 \\
+棒球（\SI{0.145}{kg}） & \SI{1}{m} & $\approx \SI{4e-67}{J}$ & 完全無法察覺 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+最後一列告訴我們：對棒球而言，能階間距小到難以想像（$10^{-67}$ J），能量看起來就是連續的。
+\textbf{量子化一直都在，只是在巨觀世界裡「階梯」太細，我們感覺不到。}這是\kw{對應原理}{correspondence principle}的一個例子：
+量子力學在巨觀極限下必須回到古典物理。
+
+\begin{think}
+（1）如果把盒子裡的電子換成質量約為它 1836 倍的質子，$E_1$ 變成多少倍？
+（2）如果把盒子寬度加倍，第一與第二能階的間距變成多少倍？
+（答：(1) $\frac{1}{1836}$ 倍；(2) $\frac{1}{4}$ 倍。）
+\end{think}
+
+\begin{think}[想一想：能量可以是負的嗎？]
+假設 $E < 0$。那麼 $\frac{\dd^2\psi}{\dd x^2} = -\frac{2mE}{\hbar^2}\psi = +(\text{正數})\,\psi$，
+解是指數函數 $C\ee^{\kappa x} + D\ee^{-\kappa x}$（\S\ref{sec:c5-finite} 會詳細說明）。
+試著讓它在 $x = 0$ 和 $x = L$ 都等於零，你會發現只能 $C = D = 0$。
+（提示：$\psi(0) = C + D = 0$ 給 $D = -C$；再代入 $x = L$ 得 $C(\ee^{\kappa L} - \ee^{-\kappa L}) = 0$，而括號裡的數不為零。）
+所以無限井裡\textbf{沒有負能量的態}。
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{無限井的波函數：形狀、機率與零點能}
+\label{sec:c5-infwell-wf}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節求出了允許的能量 $E_n$，井內的波函數是 $\psi_n(x) = A\sin\!\left(\frac{n\pi x}{L}\right)$，但常數 $A$ 還沒決定。\\
+本節：\textbf{把 $A$ 定出來（歸一化），然後仔細看這些波函數長什麼樣子、粒子最可能在哪裡、
+為什麼能量最低也不是零。}這是我們第一次能夠「看見」一個完整的量子態。
+\end{bridge}
+
+\subsection{歸一化：決定常數 $A$}
+
+第 3 章說過：粒子「一定在某處」，所以在所有位置找到它的機率加起來必須是 1。
+在無限井中，井外 $\psi = 0$，所以只需要在井內積分：
+\begin{equation}\label{eq:c5-norm-cond}
+  \int_0^L |\psi_n(x)|^2\,\dd x = \int_0^L |A|^2\sin^2\!\left(\frac{n\pi x}{L}\right)\dd x = 1 .
+\end{equation}
+\begin{symlist}
+\int_0^L \cdots\,\dd x & 從 $x = 0$ 積分到 $x = L$，也就是把整個井內每一小段的機率加起來 \\
+|\psi_n(x)|^2 & 第 $n$ 個態在 $x$ 處的機率密度 \\
+|A|^2 & 常數 $A$ 的絕對值平方（$A$ 若是複數，$|A|^2 = AA^*$，第 2 章） \\
+\sin^2(\theta) & $(\sin\theta)^2$ 的簡寫 \\
+\end{symlist}
+
+\begin{mathnote}[計算 $\int_0^L \sin^2\!\left(\frac{n\pi x}{L}\right)\dd x$]
+\textbf{(1) 把平方拿掉。}$\sin^2$ 不好直接積分，先用倍角公式 $\cos 2\theta = 1 - 2\sin^2\theta$ 改寫：
+\[
+  \sin^2\theta = \frac{1 - \cos 2\theta}{2}.
+\]
+\begin{symlist}
+\theta & 任意角度（弧度） \\
+\end{symlist}
+（倍角公式可以從 $\cos 2\theta = \cos^2\theta - \sin^2\theta$ 與 $\cos^2\theta = 1 - \sin^2\theta$ 得到。）
+
+\textbf{(2) 代入 $\theta = \frac{n\pi x}{L}$ 並拆成兩項：}
+\[
+  \int_0^L \sin^2\!\left(\frac{n\pi x}{L}\right)\dd x
+  = \int_0^L \frac{1}{2}\,\dd x \;-\; \int_0^L \frac{1}{2}\cos\!\left(\frac{2n\pi x}{L}\right)\dd x .
+\]
+\begin{symlist}
+\frac{2n\pi x}{L} & $2\theta$，倍角 \\
+\end{symlist}
+
+\textbf{(3) 第一項}是常數的積分：$\int_0^L \frac12\,\dd x = \frac{L}{2}$。
+
+\textbf{(4) 第二項}：$\cos(ax)$ 的反導數是 $\frac{1}{a}\sin(ax)$（微分回去檢查：$\frac{\dd}{\dd x}\frac{1}{a}\sin(ax) = \cos(ax)$）。這裡 $a = \frac{2n\pi}{L}$：
+\[
+  \int_0^L \cos\!\left(\frac{2n\pi x}{L}\right)\dd x
+  = \frac{L}{2n\pi}\Big[\sin\!\left(\frac{2n\pi x}{L}\right)\Big]_0^L
+  = \frac{L}{2n\pi}\big(\sin(2n\pi) - \sin 0\big) = 0 .
+\]
+\begin{symlist}
+\Big[\ \cdot\ \Big]_0^L & 「代入上限減去代入下限」 \\
+\sin(2n\pi) & 對任何整數 $n$ 都是 0 \\
+\end{symlist}
+\textbf{為什麼是零？}從 0 到 $L$ 剛好包含整數個 $\cos$ 的完整週期，正的部分和負的部分剛好抵消。
+
+\textbf{(5) 結果：}
+\[
+  \int_0^L \sin^2\!\left(\frac{n\pi x}{L}\right)\dd x = \frac{L}{2}.
+\]
+\begin{symlist}
+\frac{L}{2} & 積分結果，與 $n$ 無關 \\
+\end{symlist}
+\textbf{直觀記法：}$\sin^2$ 在 0 與 1 之間擺動，在整數個半週期上平均值是 $\frac{1}{2}$，
+所以積分 $=$ 平均值 $\times$ 長度 $= \frac{1}{2} \times L$。
+\end{mathnote}
+
+代回歸一化條件：$|A|^2 \cdot \frac{L}{2} = 1$，所以 $|A|^2 = \frac{2}{L}$。我們選 $A$ 為正實數（整體相位不影響物理，見上一節），得到
+
+\begin{keyidea}[無限位能井的定態波函數]
+\begin{equation}\label{eq:c5-psin}
+  \psi_n(x) =
+  \begin{cases}
+    \sqrt{\dfrac{2}{L}}\,\sin\!\left(\dfrac{n\pi x}{L}\right), & 0 < x < L,\\[8pt]
+    0, & \text{其他地方},
+  \end{cases}
+  \qquad n = 1, 2, 3, \dots
+\end{equation}
+\begin{symlist}
+\psi_n(x) & 第 $n$ 個定態的波函數；單位是 $\mathrm{m}^{-\frac{1}{2}}$，這樣 $|\psi|^2\,\dd x$ 才會沒有單位（是一個機率） \\
+\sqrt{\frac{2}{L}} & 歸一化常數，保證總機率為 1 \\
+\frac{n\pi x}{L} & 正弦函數的「角度」：$x$ 從 0 走到 $L$ 時，它從 0 走到 $n\pi$，剛好走過 $n$ 個半波 \\
+\end{symlist}
+加上時間因子，完整的定態是
+\begin{equation}\label{eq:c5-Psin}
+  \Psi_n(x,t) = \sqrt{\frac{2}{L}}\,\sin\!\left(\frac{n\pi x}{L}\right)\ee^{-\frac{\ii E_n t}{\hbar}} .
+\end{equation}
+\begin{symlist}
+\Psi_n(x,t) & 含時間的完整波函數（大寫 $\Psi$），第 4 章的分離變數解 \\
+\ee^{-\frac{\ii E_n t}{\hbar}} & 時間因子：一個絕對值為 1、以角頻率 $\frac{E_n}{\hbar}$ 在複數平面上旋轉的箭頭（第 2 章的歐拉公式） \\
+E_n & 第 $n$ 能階的能量，式~\eqref{eq:c5-En} \\
+t & 時間，單位 s \\
+\end{symlist}
+\end{keyidea}
+
+\begin{example}[歸一化常數的大小]
+$L = \SI{1.00}{nm}$ 時，歸一化常數是多少？井中央的機率密度是多少？
+\begin{solution}
+$\sqrt{\frac{2}{L}} = \sqrt{\frac{2}{\SI{1.00}{nm}}} \approx 1.41\ \mathrm{nm}^{-\frac{1}{2}}$。
+對 $n = 1$，井中央 $x = \frac{L}{2}$ 處 $\sin\frac{\pi}{2} = 1$，所以
+\[
+  |\psi_1(\tfrac{L}{2})|^2 = \frac{2}{L} = \SI{2.00}{nm^{-1}} .
+\]
+\begin{symlist}
+|\psi_1(\frac{L}{2})|^2 & 基態在井中央的機率密度，單位 \si{nm^{-1}} \\
+\end{symlist}
+意思是：在中央附近 $\dd x = \SI{0.01}{nm}$ 的小範圍內找到電子的機率約為 $2.00 \times 0.01 = 0.02$，也就是 2\%。
+（若機率密度是均勻的 $\frac{1}{L} = \SI{1}{nm^{-1}}$，同樣範圍只有 1\%；基態的電子比較喜歡待在中間。）
+\end{solution}
+\end{example}
+
+\subsection{看見波函數：一張圖讀懂無限井}
+
+圖~\ref{fig:c5-inf-wf} 是本章最重要的一張圖。它把三樣東西畫在一起：
+\textbf{位能}（灰色的牆）、\textbf{能階}（水平虛線，高度代表能量）、\textbf{波函數}或\textbf{機率密度}
+（以每條能階線為「零線」畫上去）。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \xs/\title in {0/{(a) 波函數 $\psi_n(x)$}, 7.6/{(b) 機率密度 $|\psi_n(x)|^2$}} {
+    \begin{scope}[xshift=\xs cm]
+      \fill[qmgray!25] (-0.45,0) rectangle (0,8.6);
+      \fill[qmgray!25] (5,0) rectangle (5.45,8.6);
+      \draw[very thick] (0,8.6) -- (0,0) -- (5,0) -- (5,8.6);
+      \node[below] at (0,-0.05) {$0$};
+      \node[below] at (5,-0.05) {$L$};
+      \node at (2.5,-0.85) {\textbf{\title}};
+    \end{scope}
+  }
+  % 左：波函數
+  \foreach \n in {1,2,3,4} {
+    \pgfmathsetmacro{\E}{0.45*\n*\n}
+    \draw[qmgray, dashed] (0,\E) -- (5,\E);
+    \draw[qmblue, very thick, domain=0:5, samples=120, smooth] plot (\x, {\E + 0.6*sin(\n*180*\x/5)});
+    \node[anchor=west, font=\scriptsize] at (5.5,\E) {$n=\n$};
+  }
+  % 右：機率密度
+  \begin{scope}[xshift=7.6cm]
+  \foreach \n in {1,2,3,4} {
+    \pgfmathsetmacro{\E}{0.45*\n*\n}
+    \draw[qmgray, dashed] (0,\E) -- (5,\E);
+    \fill[qmorange!25, domain=0:5, samples=120, smooth] (0,\E) -- plot (\x, {\E + 0.95*(sin(\n*180*\x/5))^2}) -- (5,\E) -- cycle;
+    \draw[qmorange, very thick, domain=0:5, samples=120, smooth] plot (\x, {\E + 0.95*(sin(\n*180*\x/5))^2});
+    \node[anchor=west, font=\scriptsize] at (5.5,\E) {$E_{\n}=\pgfmathparse{int(\n*\n)}\pgfmathresult E_1$};
+  }
+  \end{scope}
+  % 標註
+  \draw[->, qmred, thick] (3.9,5.6) node[above, align=center, font=\scriptsize] {\ding{172} 波節：$\psi = 0$} -- (3.34,4.1);
+  \draw[->, qmred, thick] (1.0,2.95) node[above, font=\scriptsize] {\ding{173} 正負相反} -- (1.25,2.35);
+  \node[qmred, font=\scriptsize, align=center] at (10.1,5.55) {\ding{174} $|\psi|^2$ 永遠 $\ge 0$};
+\end{tikzpicture}
+\caption{無限位能井的前四個定態。每個態都以它的能量 $E_n$（虛線）為基準線畫出，
+所以「圖中的高度」同時代表能量（虛線位置）與波函數的大小（曲線偏離虛線的程度）。
+波函數與機率密度的\textbf{縱向大小是示意}，與能量的刻度無關。}
+\label{fig:c5-inf-wf}
+\end{figure}
+
+\paragraph{怎麼讀這張圖？}
+\begin{enumerate}
+  \item[\ding{172}] \textbf{波節的數目。}第 $n$ 個態在井內有 $n - 1$ 個\kw{波節}{node}（$\psi = 0$ 的點，不算兩端的牆）：
+        基態沒有波節，第二態有 1 個（在正中央），第三態有 2 個……\textbf{能量越高，波節越多。}
+        為什麼？波節多代表波「彎」得厲害（波長短），第 4 章說過彎曲程度（二階導數）正比於動能。
+  \item[\ding{173}] \textbf{正負號。}波函數有正有負，例如 $\psi_2$ 左半邊為正、右半邊為負。
+        正負號本身不能直接測量，但在疊加時非常重要（\S\ref{sec:c5-ortho-time} 會看到它造成的干涉）。
+  \item[\ding{174}] \textbf{機率密度永遠不為負}，它有 $n$ 個「峰」，峰與峰之間是機率為零的波節。
+  \item[\ding{175}] \textbf{對稱性。}所有的 $|\psi_n|^2$ 都對井中央 $x = \frac{L}{2}$ 左右對稱。
+        $\psi_n$ 本身則是：$n$ 為奇數時左右對稱（\kw{偶函數}{even function}，以中央為原點），
+        $n$ 為偶數時左右反對稱（\kw{奇函數}{odd function}）。這個規律在 \S\ref{sec:c5-finite} 的有限井中會再次出現。
+\end{enumerate}
+
+\begin{simplebox}[白話版：波節就像吉他弦上「不動的點」]
+輕輕碰住吉他弦的正中央再撥，會聽到高八度的泛音：弦的中央不動，兩半各自往相反方向振動。
+這就是 $\psi_2$：中央是波節，左右兩半符號相反。
+量子力學的新東西是解讀方式：吉他弦的振幅代表「弦偏離了多少」，
+而 $|\psi|^2$ 代表「在那裡找到粒子的機率」。在波節處，\textbf{永遠找不到粒子}。
+\end{simplebox}
+
+\begin{keyidea}[小心一個常見的誤解：粒子怎麼「穿過」波節？]
+$\psi_2$ 在正中央是零，左右兩半都有機率。常有人問：「粒子如果在左半邊，要怎麼跑到右半邊？它必須經過中央，但中央的機率是零啊！」
+
+這個問題假設了粒子有一條\textbf{連續的古典軌跡}，每個時刻都「在某處」。量子力學並不這樣描述粒子：
+在測量之前，$\psi_2$ 描述的是一個\textbf{同時}分布在左右兩半的態（像一個駐波），而不是一顆在兩邊之間來回奔跑的球。
+問「它怎麼跑過去」就像問「吉他弦的振動怎麼從左半邊跑到右半邊」——振動本來就同時存在於整條弦上。
+\end{keyidea}
+
+\subsection{在某個區域找到粒子的機率}
+
+\begin{example}[左邊四分之一]
+粒子處於無限井的 (a) 基態 $n = 1$、(b) 第二態 $n = 2$。在左邊四分之一（$0 < x < \frac{L}{4}$）找到它的機率各是多少？
+古典的球（以固定速率來回反彈）的答案又是多少？
+
+\begin{solution}
+機率 $=$ 機率密度在該區間的積分。用上面 mathnote 的同一招（$\sin^2 = \frac{1 - \cos 2\theta}{2}$）：
+\[
+  P\!\left(0 < x < a\right) = \int_0^a \frac{2}{L}\sin^2\!\left(\frac{n\pi x}{L}\right)\dd x
+  = \frac{a}{L} - \frac{1}{2n\pi}\sin\!\left(\frac{2n\pi a}{L}\right).
+\]
+\begin{symlist}
+P(0<x<a) & 在 $0$ 到 $a$ 之間找到粒子的機率（沒有單位，介於 0 與 1） \\
+a & 區間的右端，本題 $a = \frac{L}{4}$ \\
+\frac{a}{L} & 第一項：如果機率均勻分布，答案就是這一項 \\
+\frac{1}{2n\pi}\sin(\cdots) & 第二項：量子態的「不均勻」所造成的修正 \\
+\end{symlist}
+\textbf{(a)} $n = 1$，$a = \frac{L}{4}$：$\sin\!\left(\frac{2\pi}{4}\right) = \sin\frac{\pi}{2} = 1$，
+\[
+  P = \frac{1}{4} - \frac{1}{2\pi} \approx 0.250 - 0.159 = 0.091 .
+\]
+\begin{symlist}
+0.091 & 約 9\% \\
+\end{symlist}
+\textbf{(b)} $n = 2$：$\sin\!\left(\frac{4\pi}{4}\right) = \sin\pi = 0$，所以 $P = \frac14 = 0.25$。
+
+\textbf{古典：}球以固定速率運動，在每一段花的時間與長度成正比，所以在左邊四分之一的機率就是 $\frac14 = 0.25$。
+\end{solution}
+\end{example}
+
+基態只有 9\%，遠少於古典的 25\%：基態的電子「躲」在中央，不喜歡靠近牆。
+第二態剛好是 25\%，因為它的峰正好在 $\frac{L}{4}$ 與 $\frac{3L}{4}$ 處，左邊四分之一恰好是第一個峰的左半邊。
+
+\subsection{古典極限：$n$ 很大時會發生什麼？}
+
+古典的球在井內任何位置出現的機會都一樣，機率密度是常數 $\frac{1}{L}$。
+量子的 $|\psi_n|^2$ 卻高高低低。兩者要怎麼一致？看圖~\ref{fig:c5-classical}。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.36\textwidth, height=4.6cm,
+  name=p1, xmin=0, xmax=1, ymin=0, ymax=2.3,
+  xtick={0,1}, xticklabels={$0$,$L$}, ytick={0,1,2}, yticklabels={$0$,$\frac{1}{L}$,$\frac{2}{L}$},
+  axis lines=left, samples=200, domain=0:1, title={\small $n = 1$},
+]
+\addplot[qmorange, very thick] {2*sin(deg(pi*x))^2};
+\addplot[qmgray, dashed, thick] {1};
+\end{axis}
+\begin{axis}[
+  at={(p1.east)}, anchor=west, xshift=0.8cm,
+  width=0.36\textwidth, height=4.6cm,
+  name=p2, xmin=0, xmax=1, ymin=0, ymax=2.3,
+  xtick={0,1}, xticklabels={$0$,$L$}, ytick={0,1,2}, yticklabels={$0$,$\frac{1}{L}$,$\frac{2}{L}$},
+  axis lines=left, samples=200, domain=0:1, title={\small $n = 4$},
+]
+\addplot[qmorange, very thick] {2*sin(deg(4*pi*x))^2};
+\addplot[qmgray, dashed, thick] {1};
+\end{axis}
+\begin{axis}[
+  at={(p2.east)}, anchor=west, xshift=0.8cm,
+  width=0.36\textwidth, height=4.6cm,
+  name=p3, xmin=0, xmax=1, ymin=0, ymax=2.3,
+  xtick={0,1}, xticklabels={$0$,$L$}, ytick={0,1,2}, yticklabels={$0$,$\frac{1}{L}$,$\frac{2}{L}$},
+  axis lines=left, samples=600, domain=0:1, title={\small $n = 20$},
+]
+\addplot[qmorange, thick] {2*sin(deg(20*pi*x))^2};
+\addplot[qmgray, dashed, very thick] {1};
+\end{axis}
+\node[font=\small, anchor=north] at ($(p2.south)+(0,-0.55)$) {橘色：量子的 $|\psi_n|^2$\qquad 灰色虛線：古典的均勻分布 $\frac{1}{L}$};
+\end{tikzpicture}
+\caption{量子與古典機率密度的比較。$n$ 越大，$|\psi_n|^2$ 的峰越密；只要偵測器的解析度粗於峰的間距，
+量到的就是平均值 $\frac{1}{L}$，與古典結果相同。}
+\label{fig:c5-classical}
+\end{figure}
+
+$n$ 很大時，$|\psi_n|^2$ 的峰多到數不清，而且在任何一小段（包含很多個峰）中的\textbf{平均值}都是 $\frac{1}{L}$
+（因為 $\sin^2$ 的平均值是 $\frac12$，乘上 $\frac{2}{L}$ 就是 $\frac{1}{L}$）。
+真實的偵測器有有限的解析度，看不出那麼細的起伏，只會量到平均值——也就是古典的答案。
+這就是\textbf{對應原理}：\textbf{量子數很大時，量子結果回到古典結果。}
+一顆棒球在房間裡的「量子數」大約是 $10^{34}$ 的數量級，它的機率密度起伏細到遠小於一個原子核，永遠不可能被察覺。
+
+\subsection{期望值：平均位置與平均動量}
+
+第 3 章介紹了\kw{期望值}{expectation value}：對同樣處於某個態的大量粒子做同樣的測量，所得結果的平均值。
+位置的期望值是 $\langle x\rangle = \int x\,|\psi|^2\,\dd x$。
+
+\paragraph{平均位置。}每一個 $|\psi_n|^2$ 都對 $\frac{L}{2}$ 左右對稱，左邊比中心近多少、右邊就遠多少，平均剛好在中間：
+\begin{equation}\label{eq:c5-xavg}
+  \langle x\rangle_n = \int_0^L x\,|\psi_n(x)|^2\,\dd x = \frac{L}{2}.
+\end{equation}
+\begin{symlist}
+\langle x\rangle_n & 第 $n$ 個態的位置期望值（許多次測量的平均位置），單位 m \\
+x\,|\psi_n|^2 & 「位置 $\times$ 該位置的機率密度」，積分就是加權平均 \\
+\end{symlist}
+
+\paragraph{平均動量。}用歐拉公式把正弦拆開（第 2 章：$\sin\theta = \frac{\ee^{\ii\theta} - \ee^{-\ii\theta}}{2\ii}$）：
+\begin{equation}\label{eq:c5-sin-split}
+  \psi_n(x) = \sqrt{\frac{2}{L}}\;\frac{\ee^{\ii k_n x} - \ee^{-\ii k_n x}}{2\ii} .
+\end{equation}
+\begin{symlist}
+\ee^{\ii k_n x} & 向右走的平面波，動量 $+\hbar k_n$（第 3 章） \\
+\ee^{-\ii k_n x} & 向左走的平面波，動量 $-\hbar k_n$ \\
+2\ii & 歐拉公式拆解 $\sin$ 時出現的常數 \\
+\end{symlist}
+所以\textbf{無限井的定態是「向右走」與「向左走」兩個波以相同份量疊加而成的駐波}。
+測量動量，會以相等的機率得到 $+\hbar k_n$ 或 $-\hbar k_n$，平均是 $\langle p\rangle = 0$。
+這和古典的球一樣：它一下往右、一下往左，平均動量為零。
+
+\paragraph{動量的不確定度。}因為 $p$ 不是 $+\hbar k_n$ 就是 $-\hbar k_n$，$p^2$ 永遠是 $\hbar^2k_n^2$，所以
+\begin{equation}\label{eq:c5-sigmap}
+  \sigma_p = \sqrt{\langle p^2\rangle - \langle p\rangle^2} = \sqrt{\hbar^2 k_n^2 - 0} = \hbar k_n = \frac{n\pi\hbar}{L}.
+\end{equation}
+\begin{symlist}
+\sigma_p & 動量的\kw{標準差}{standard deviation}，也就是動量的不確定度（第 3 章） \\
+\langle p^2\rangle & $p^2$ 的期望值；這裡等於 $2mE_n = \hbar^2k_n^2$ \\
+\end{symlist}
+（嚴格來說，因為波函數被牆切斷，動量分布並不是只有兩個尖峰，而是兩個有寬度的峰；但 $\langle p^2\rangle = 2mE_n$ 仍然精確成立，所以上式是正確的。）
+
+\paragraph{位置的不確定度}需要計算 $\langle x^2\rangle$（積分較長，留作習題 5.4），結果是
+\begin{equation}\label{eq:c5-sigmax}
+  \sigma_x = L\sqrt{\frac{1}{12} - \frac{1}{2n^2\pi^2}} .
+\end{equation}
+\begin{symlist}
+\sigma_x & 位置的標準差（不確定度），單位 m \\
+\frac{1}{12} & 均勻分布在長度 $L$ 上時 $\left(\frac{\sigma_x}{L}\right)^2$ 的值；$n \to \infty$ 時回到古典 \\
+\frac{1}{2n^2\pi^2} & 量子修正；$n = 1$ 時最大 \\
+\end{symlist}
+$n = 1$ 時 $\sigma_x \approx 0.181L$。於是基態的不確定度乘積是
+$\sigma_x\sigma_p \approx 0.181L \times \frac{\pi\hbar}{L} \approx 0.568\hbar$，
+的確大於第 3 章不確定性原理要求的下限 $\frac{\hbar}{2} = 0.5\hbar$。
+
+\subsection{零點能：盒子裡的粒子永遠停不下來}
+
+最低能量不是零，而是 $E_1 = \frac{\pi^2\hbar^2}{2mL^2} > 0$。這個「最低也降不下去」的能量稱為\kw{零點能}{zero-point energy}。
+
+\paragraph{古典物理怎麼說？}古典的球可以靜止在盒子裡，能量為零。
+\paragraph{量子力學為什麼不行？}有兩種互相呼應的理由：
+\begin{enumerate}
+  \item \textbf{從波的角度：}$E = 0$ 意味著 $k = 0$、波長無限長，波函數是一條平的直線。
+        平的直線要在兩端都等於零，只能處處是零——粒子就不存在了。
+        要塞進盒子，最少也得彎出「半個波長」，彎曲就代表有動能。
+  \item \textbf{從不確定性原理：}粒子被關在寬度 $L$ 的盒子中，位置的不確定度 $\sigma_x$ 最多是 $L$ 的量級。
+        由 $\sigma_x\sigma_p \ge \frac{\hbar}{2}$，動量的不確定度至少是 $\frac{\hbar}{2L}$ 的量級，
+        動量不可能確定地等於零，所以平均動能 $\frac{\langle p^2\rangle}{2m}$ 不可能是零。粗估：
+\end{enumerate}
+\begin{equation}\label{eq:c5-zpe-estimate}
+  E \gtrsim \frac{\sigma_p^2}{2m} \gtrsim \frac{1}{2m}\left(\frac{\hbar}{2L}\right)^2 = \frac{\hbar^2}{8mL^2}.
+\end{equation}
+\begin{symlist}
+\gtrsim & 「大於或約等於」，表示這是數量級的估計 \\
+\sigma_p & 動量的不確定度；平均動能至少是 $\frac{\sigma_p^2}{2m}$（因為 $\langle p^2\rangle = \sigma_p^2 + \langle p\rangle^2 \ge \sigma_p^2$） \\
+\frac{\hbar^2}{8mL^2} & 估計出的能量下限 \\
+\end{symlist}
+真正的 $E_1 = \frac{\pi^2\hbar^2}{2mL^2}$ 大約是這個粗估的 40 倍（粗估用了最寬鬆的 $\sigma_x = L$），但\textbf{形式完全一樣}：
+正比於 $\frac{\hbar^2}{mL^2}$。越小的盒子、越輕的粒子，零點能越大。
+
+\conceptcard{零點能}{zero-point energy}
+{量子系統所能擁有的最低能量（基態能量）與位能最低點之間的差距。
+ 被束縛的粒子不可能完全靜止，因為那需要同時確定位置（在盒子裡）與動量（為零），違反不確定性原理。}
+{電子在 1 nm 的盒子中，零點能約 0.38 eV，比室溫的熱能 $k_BT \approx 0.026$ eV 大十幾倍；
+ 即使降溫到絕對零度，這個能量也拿不走。}
+{\textbf{液態氦}在常壓下降到絕對零度也不會結冰：氦原子很輕、彼此吸引又很弱，零點振動的能量足以阻止它們排成晶格（第 8 章會再談）。
+ 化學中，分子的鍵長與鍵能都要計入零點振動，同位素（例如氫與氘）化學反應速率的差異有一部分來自零點能的不同。}
+{一個被關在小房間裡、永遠靜不下來的小孩：房間越小，他越焦躁地走來走去。
+ 你不能要求他「既待在這個角落，又完全不動」。}
+
+\begin{physmeaning}[物理意義：量子化與零點能告訴我們什麼？]
+\textbf{1. 束縛 $\Rightarrow$ 量子化。}能量只能取特定值，不是因為有人規定，而是「波 $+$ 邊界」的必然結果。
+這是整本講義最重要的訊息之一：\textbf{原子的能階、分子的顏色、固體的能帶，全都是「被束縛的波」。}
+
+\textbf{2. 束縛 $\Rightarrow$ 動能。}把東西關得越緊，它的能量越高。這解釋了一個深刻的事實：
+原子為什麼不會塌縮？電子被原子核吸引，想靠近原子核以降低位能；但靠得越近，等於被關在越小的盒子裡，零點動能就越大。
+兩者平衡的結果，就是原子有一個確定的大小（第 3 章用不確定性原理估計過氫原子的大小）。
+
+\textbf{3. 現實中接近與遠離這個模型的例子}
+\begin{itemize}
+  \item \textbf{接近：}共軛長鏈分子中的 $\pi$ 電子、半導體量子點與量子井中的電子（\S\ref{sec:c5-apps}）；
+        它們的「牆」雖不是無限高，但比電子能量高很多。
+  \item \textbf{遠離：}金屬中的傳導電子——在宏觀大小（公分）的「盒子」裡，能階間距小到可以當成連續；
+        氫原子的電子——位能是 $\frac{1}{r}$ 形式的斜坡而不是平底加直牆，所以能階是 $-\frac{1}{n^2}$ 而不是 $n^2$。
+\end{itemize}
+
+\textbf{4. 應用：}奈米科技的核心就是「用尺寸控制能階」。量子點電視、半導體雷射、紅外線偵測器，
+都是設計「盒子」的大小來得到想要的能階間距。
+\end{physmeaning}
+
+% ------------------------------------------------------------
+\clearpage
+\section{正交性與疊加態的時間演化}
+\label{sec:c5-ortho-time}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+到目前為止，粒子都處在\textbf{某一個}定態 $\psi_n$ 裡，機率密度永遠不變——整個畫面是靜止的。\\
+本節：\textbf{如果粒子同時處在兩個（或更多）定態的疊加中，會發生什麼？}
+要回答這個問題，先要認識定態之間一個漂亮的性質——\textbf{正交性}，它讓我們能把任何波函數「拆」成定態的組合。
+然後我們會看到：疊加態的機率密度會\textbf{來回晃動}，而晃動的頻率恰好就是原子發光的頻率。
+\end{bridge}
+
+\subsection{正交性：不同定態「互相垂直」}
+
+先做一個看似奇怪的計算：把兩個\textbf{不同}的定態相乘，再從 0 積分到 $L$。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.33\textwidth, height=4.4cm, name=a1,
+  xmin=0, xmax=1, ymin=-1.2, ymax=1.2, axis lines=middle,
+  xtick={1}, xticklabels={$L$}, ytick=\empty, samples=150, domain=0:1,
+  title={\small $\psi_1(x)$},
+]
+\addplot[qmblue, very thick] {sin(deg(pi*x))};
+\end{axis}
+\begin{axis}[
+  at={(a1.east)}, anchor=west, xshift=0.7cm,
+  width=0.33\textwidth, height=4.4cm, name=a2,
+  xmin=0, xmax=1, ymin=-1.2, ymax=1.2, axis lines=middle,
+  xtick={1}, xticklabels={$L$}, ytick=\empty, samples=150, domain=0:1,
+  title={\small $\psi_2(x)$},
+]
+\addplot[qmteal, very thick] {sin(deg(2*pi*x))};
+\end{axis}
+\begin{axis}[
+  at={(a2.east)}, anchor=west, xshift=0.7cm,
+  width=0.33\textwidth, height=4.4cm, name=a3,
+  xmin=0, xmax=1, ymin=-1.2, ymax=1.2, axis lines=middle,
+  xtick={1}, xticklabels={$L$}, ytick=\empty, samples=150, domain=0:1,
+  title={\small 乘積 $\psi_1\psi_2$},
+]
+\addplot[fill=qmblue!30, draw=none, domain=0:0.5] {sin(deg(pi*x))*sin(deg(2*pi*x))} \closedcycle;
+\addplot[fill=qmred!30, draw=none, domain=0.5:1] {sin(deg(pi*x))*sin(deg(2*pi*x))} \closedcycle;
+\addplot[qmpurple, very thick] {sin(deg(pi*x))*sin(deg(2*pi*x))};
+\node[font=\small] at (axis cs:0.27,0.9) {$+$};
+\node[font=\small] at (axis cs:0.73,-0.9) {$-$};
+\end{axis}
+\node[font=\small, anchor=north, align=center] at ($(a3.south)+(0,-0.3)$) {藍色面積（正）與紅色面積（負）\\大小相同，積分 $= 0$};
+\end{tikzpicture}
+\caption{$\psi_1$ 與 $\psi_2$ 的乘積。左半邊兩者同號（乘積為正），右半邊異號（乘積為負），正負面積剛好抵消。}
+\label{fig:c5-ortho}
+\end{figure}
+
+圖~\ref{fig:c5-ortho} 顯示，$\psi_1\psi_2$ 的正、負面積剛好一樣大，積分為零。這不是巧合，對\textbf{任何}兩個不同的 $m \ne n$ 都成立：
+
+\begin{keyidea}[無限井定態的正交歸一性]
+\begin{equation}\label{eq:c5-orthonormal}
+  \int_0^L \psi_m(x)\,\psi_n(x)\,\dd x = \delta_{mn} \equiv
+  \begin{cases} 1, & m = n,\\ 0, & m \ne n. \end{cases}
+\end{equation}
+\begin{symlist}
+\psi_m,\ \psi_n & 第 $m$ 與第 $n$ 個定態（式~\eqref{eq:c5-psin}），這裡都是實函數 \\
+\delta_{mn} & \kw{克羅內克 delta}{Kronecker delta}：兩個下標相同時為 1，不同時為 0。它只是一個方便的記號 \\
+m = n\ \text{的情況} & 就是歸一化條件（上一節已證明） \\
+m \ne n\ \text{的情況} & 稱為\kw{正交性}{orthogonality} \\
+\end{symlist}
+「正交」加上「歸一」，合稱\kw{正交歸一}{orthonormal}。
+（對一般的複數波函數，積分要寫成 $\int \psi_m^*\psi_n\,\dd x$，第 6、7 章會說明為什麼要取共軛。）
+\end{keyidea}
+
+\begin{mathnote}[證明 $m \ne n$ 時積分為零]
+\textbf{(1) 積化和差。}三角公式 $\cos(a - b) - \cos(a + b) = 2\sin a\sin b$（把兩個 $\cos$ 用和角公式展開、相減即可驗證），所以
+\[
+  \sin a\,\sin b = \frac{1}{2}\big[\cos(a-b) - \cos(a+b)\big].
+\]
+\begin{symlist}
+a,\ b & 任意兩個角度 \\
+\end{symlist}
+\textbf{(2) 代入} $a = \frac{m\pi x}{L}$、$b = \frac{n\pi x}{L}$：
+\[
+  \int_0^L \frac{2}{L}\sin\frac{m\pi x}{L}\sin\frac{n\pi x}{L}\,\dd x
+  = \frac{1}{L}\int_0^L \left[\cos\frac{(m-n)\pi x}{L} - \cos\frac{(m+n)\pi x}{L}\right]\dd x .
+\]
+\begin{symlist}
+m - n,\ m + n & 兩個非零整數（因為 $m \ne n$，且兩者都是正整數） \\
+\end{symlist}
+\textbf{(3) 每一項都是零。}對任何非零整數 $j$，
+$\int_0^L \cos\frac{j\pi x}{L}\,\dd x = \frac{L}{j\pi}\Big[\sin\frac{j\pi x}{L}\Big]_0^L = \frac{L}{j\pi}\big(\sin(j\pi) - 0\big) = 0$。
+所以整個積分為零。證畢。（若 $m = n$，第一項變成 $\cos 0 = 1$，積分為 $L$，乘以 $\frac{1}{L}$ 得 1——就是歸一化。）
+\end{mathnote}
+
+\begin{simplebox}[白話版：為什麼叫「正交」（垂直）？]
+兩個箭頭（向量）$\vec{a}$ 與 $\vec{b}$ 互相垂直時，它們的\kw{內積}{dot product} $a_xb_x + a_yb_y = 0$：
+把對應的分量相乘再加起來，結果是零。
+
+把函數想成一個有「無限多個分量」的向量：每一個位置 $x$ 的函數值 $\psi(x)$ 就是一個分量。
+「對應分量相乘再加起來」就變成「兩個函數相乘再積分」。所以 $\int\psi_m\psi_n\,\dd x = 0$
+的意思就是：\textbf{這兩個函數像 $x$ 軸與 $y$ 軸一樣「互相垂直」}。第 6 章會把這個類比發展成完整的數學。
+\end{simplebox}
+
+\subsection{把任何波函數拆成定態：展開係數}
+
+正交性最大的用處是「拆解」。數學上可以證明（第 6 章的\kw{傅立葉級數}{Fourier series}），
+在井內、兩端為零的\textbf{任何}合理函數 $f(x)$，都可以寫成定態的疊加：
+\begin{equation}\label{eq:c5-expansion}
+  f(x) = \sum_{n=1}^{\infty} c_n\,\psi_n(x) = c_1\psi_1(x) + c_2\psi_2(x) + c_3\psi_3(x) + \cdots
+\end{equation}
+\begin{symlist}
+f(x) & 任意一個井內的波函數（兩端為零、已歸一化） \\
+\sum_{n=1}^{\infty} & 從 $n = 1$ 加到無限多項 \\
+c_n & \kw{展開係數}{expansion coefficient}：$f$ 裡面「含有多少」第 $n$ 個定態，可以是複數 \\
+\end{symlist}
+這性質稱為定態的\kw{完備性}{completeness}：定態組成的「積木」夠用，可以拼出任何形狀。
+
+\paragraph{怎麼求 $c_n$？——正交性當「篩子」。}在式~\eqref{eq:c5-expansion} 兩邊乘上 $\psi_m(x)$，再從 0 積分到 $L$：
+\begin{equation}\label{eq:c5-cn}
+  \int_0^L \psi_m f\,\dd x = \sum_n c_n \underbrace{\int_0^L \psi_m\psi_n\,\dd x}_{\delta_{mn}} = c_m
+  \quad\Longrightarrow\quad
+  c_n = \int_0^L \psi_n(x)\,f(x)\,\dd x .
+\end{equation}
+\begin{symlist}
+\int_0^L \psi_m\psi_n\,\dd x & 由正交歸一性，只有 $n = m$ 的那一項是 1，其餘全為 0 \\
+c_n & 第 $n$ 個展開係數（這裡最後把下標 $m$ 改名回 $n$） \\
+\end{symlist}
+正交性就像一個篩子：乘上 $\psi_m$ 再積分，所有「不是第 $m$ 個」的成分都被篩掉，只剩下 $c_m$。
+這和「用內積求向量在 $x$ 軸上的分量」完全一樣：$\vec{a}\cdot\hat{x} = a_x$。
+
+\paragraph{$c_n$ 的物理意義。}第 4 章說過，定態的疊加是薛丁格方程的一般解。量子力學的測量規則（第 7 章會正式列為公設）說：
+\begin{keyidea}[測量能量]
+若粒子的波函數是 $\sum c_n\psi_n$，測量它的能量，
+\textbf{只可能得到某一個 $E_n$}，得到 $E_n$ 的機率是 $|c_n|^2$。所有機率加起來是 1：
+\begin{equation}\label{eq:c5-sumcn}
+  \sum_{n} |c_n|^2 = 1 .
+\end{equation}
+\begin{symlist}
+|c_n|^2 & 測得能量 $E_n$ 的機率 \\
+\sum_n & 對所有定態加總 \\
+\end{symlist}
+（這是歸一化條件用正交性展開後的結果：$\int|f|^2\dd x = \sum_n|c_n|^2$。）
+\end{keyidea}
+
+\begin{example}[一個拋物線形的波函數]
+粒子在 $t = 0$ 時的波函數是拋物線
+$f(x) = \sqrt{\frac{30}{L^5}}\;x(L - x)$（$0 < x < L$），它在兩端為零，而且已歸一化。
+求 $c_n$，以及測得基態能量 $E_1$ 的機率。
+\begin{solution}
+由式~\eqref{eq:c5-cn}，把 $\sqrt{\frac{2}{L}}\sin\frac{n\pi x}{L}$ 與 $f$ 相乘積分（分部積分兩次，細節見習題 5.6），結果是
+\[
+  c_n =
+  \begin{cases}
+    \dfrac{8\sqrt{15}}{n^3\pi^3}, & n\ \text{為奇數},\\[8pt]
+    0, & n\ \text{為偶數}.
+  \end{cases}
+\]
+\begin{symlist}
+c_n & 展開係數（實數，沒有單位） \\
+n^3 & 係數隨 $n$ 快速變小：高能態的成分很少 \\
+\end{symlist}
+偶數的 $c_n$ 為零，是因為拋物線對中央對稱，而偶數 $n$ 的 $\psi_n$ 對中央反對稱，乘積的正負部分互相抵消。
+測得 $E_1$ 的機率：
+\[
+  |c_1|^2 = \frac{64 \times 15}{\pi^6} = \frac{960}{\pi^6} \approx 0.9986 .
+\]
+\begin{symlist}
+|c_1|^2 & 測得基態能量的機率，約 99.86\% \\
+\pi^6 & $\approx 961.39$ \\
+\end{symlist}
+其次是 $|c_3|^2 \approx 0.0014$，其他更小。
+\end{solution}
+\end{example}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.62\textwidth, height=5.2cm,
+  xmin=0, xmax=1, ymin=0, ymax=1.75,
+  xtick={0,0.5,1}, xticklabels={$0$,$\frac{L}{2}$,$L$},
+  ytick=\empty, ylabel={波函數（單位 $\frac{1}{\sqrt{L}}$）},
+  axis lines=left, samples=150, domain=0:1,
+  legend style={at={(1.03,0.5)}, anchor=west, font=\small, draw=none},
+]
+\addplot[qmorange, very thick] {sqrt(30)*x*(1-x)};
+\addlegendentry{拋物線 $f(x)$}
+\addplot[qmblue, thick, dashed] {sqrt(2)*sin(deg(pi*x))};
+\addlegendentry{基態 $\psi_1(x)$}
+\end{axis}
+\end{tikzpicture}
+\caption{拋物線 $f(x)$ 與基態 $\psi_1(x)$ 幾乎重合，所以 $|c_1|^2 \approx 99.86\%$。兩者之間的微小差異，
+由 $\psi_3$、$\psi_5$、……以極小的份量補上。}
+\label{fig:c5-parabola}
+\end{figure}
+
+\subsection{疊加態的時間演化}
+
+每一個定態 $\psi_n$ 隨時間只多乘上一個相位因子 $\ee^{-\frac{\ii E_n t}{\hbar}}$。
+薛丁格方程是\textbf{線性}的，所以若 $t = 0$ 時 $\Psi(x,0) = \sum c_n\psi_n(x)$，那麼之後的任何時刻，
+每一項各自用自己的頻率旋轉：
+\begin{equation}\label{eq:c5-time-evol}
+  \Psi(x,t) = \sum_{n} c_n\,\psi_n(x)\,\ee^{-\frac{\ii E_n t}{\hbar}} .
+\end{equation}
+\begin{symlist}
+\Psi(x,t) & 任意時刻的完整波函數 \\
+c_n & 展開係數，由 $t = 0$ 的波函數決定，之後\textbf{不再改變} \\
+\ee^{-\frac{\ii E_n t}{\hbar}} & 第 $n$ 個成分的「時鐘」：以角頻率 $\omega_n = \frac{E_n}{\hbar}$ 轉動 \\
+\end{symlist}
+\textbf{這是解任何含時問題的萬用配方：}(1) 解出定態 $\psi_n$ 與 $E_n$；(2) 用正交性求出 $c_n$；(3) 每一項乘上自己的相位因子。
+
+\paragraph{最簡單的例子：兩個態各佔一半。}設 $t = 0$ 時
+\begin{equation}\label{eq:c5-two-state}
+  \Psi(x,0) = \frac{1}{\sqrt{2}}\big[\psi_1(x) + \psi_2(x)\big]
+  \quad\Longrightarrow\quad
+  \Psi(x,t) = \frac{1}{\sqrt{2}}\left[\psi_1\,\ee^{-\frac{\ii E_1 t}{\hbar}} + \psi_2\,\ee^{-\frac{\ii E_2 t}{\hbar}}\right].
+\end{equation}
+\begin{symlist}
+\frac{1}{\sqrt{2}} & 讓 $|c_1|^2 + |c_2|^2 = \frac12 + \frac12 = 1$（歸一化） \\
+\psi_1,\ \psi_2 & 無限井的基態與第一激發態 \\
+E_1,\ E_2 & 對應的能量，$E_2 = 4E_1$ \\
+\end{symlist}
+
+\paragraph{計算機率密度（一步一步）。}$|\Psi|^2 = \Psi^*\Psi$（第 2 章：複數的絕對值平方等於它乘以自己的共軛）。
+$\psi_1$、$\psi_2$ 是實函數，取共軛只會把 $\ee^{-\ii\theta}$ 變成 $\ee^{+\ii\theta}$：
+\begin{align}
+  |\Psi|^2
+  &= \frac12\left[\psi_1\ee^{+\frac{\ii E_1 t}{\hbar}} + \psi_2\ee^{+\frac{\ii E_2 t}{\hbar}}\right]
+          \left[\psi_1\ee^{-\frac{\ii E_1 t}{\hbar}} + \psi_2\ee^{-\frac{\ii E_2 t}{\hbar}}\right] \notag\\
+  &= \frac12\left[\psi_1^2 + \psi_2^2 + \psi_1\psi_2\left(\ee^{\frac{\ii(E_2-E_1)t}{\hbar}} + \ee^{-\frac{\ii(E_2-E_1)t}{\hbar}}\right)\right] \notag\\
+  &= \frac12\Big[\psi_1^2 + \psi_2^2 + 2\psi_1\psi_2\cos(\omega t)\Big],
+  \qquad \omega \equiv \frac{E_2 - E_1}{\hbar}. \label{eq:c5-two-state-density}
+\end{align}
+\begin{symlist}
+\Psi^* & $\Psi$ 的複數共軛（把每個 $\ii$ 換成 $-\ii$） \\
+\psi_1^2,\ \psi_2^2 & 兩個態各自的機率密度，不隨時間改變 \\
+\psi_1\psi_2\cos(\omega t) & \kw{干涉項}{interference term}：隨時間振盪 \\
+\ee^{\ii\theta} + \ee^{-\ii\theta} = 2\cos\theta & 由歐拉公式，兩個指數的虛部抵消、實部相加（第 2 章） \\
+\omega & 振盪的角頻率，單位 \si{rad.s^{-1}}；由兩能階的\textbf{能量差}決定 \\
+\end{symlist}
+第二行的兩個「交叉相乘」項：$\psi_1\ee^{+\frac{\ii E_1 t}{\hbar}} \times \psi_2\ee^{-\frac{\ii E_2 t}{\hbar}} = \psi_1\psi_2\ee^{-\frac{\ii(E_2 - E_1)t}{\hbar}}$，
+另一項是它的共軛。同一個態自己相乘時，$\ee^{+\ii\theta}\ee^{-\ii\theta} = 1$，時間因子消失——這正是定態「靜止」的原因。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{snap/.style={
+  width=0.29\textwidth, height=4.3cm, xmin=0, xmax=1, ymin=0, ymax=4.1,
+  xtick={0.5}, xticklabels={$\frac{L}{2}$}, ytick=\empty, axis lines=left,
+  samples=150, domain=0:1}}
+\begin{axis}[snap, name=s1, title={\small $t = 0$}]
+\addplot[fill=qmorange!25, draw=qmorange, very thick] {sin(deg(pi*x))^2 + sin(deg(2*pi*x))^2 + 2*sin(deg(pi*x))*sin(deg(2*pi*x))*cos(0)} \closedcycle;
+\end{axis}
+\begin{axis}[snap, at={(s1.east)}, anchor=west, xshift=0.45cm, name=s2, title={\small $t = \frac{T}{4}$}]
+\addplot[fill=qmorange!25, draw=qmorange, very thick] {sin(deg(pi*x))^2 + sin(deg(2*pi*x))^2 + 2*sin(deg(pi*x))*sin(deg(2*pi*x))*cos(90)} \closedcycle;
+\end{axis}
+\begin{axis}[snap, at={(s2.east)}, anchor=west, xshift=0.45cm, name=s3, title={\small $t = \frac{T}{2}$}]
+\addplot[fill=qmorange!25, draw=qmorange, very thick] {sin(deg(pi*x))^2 + sin(deg(2*pi*x))^2 + 2*sin(deg(pi*x))*sin(deg(2*pi*x))*cos(180)} \closedcycle;
+\end{axis}
+\begin{axis}[snap, at={(s3.east)}, anchor=west, xshift=0.45cm, name=s4, title={\small $t = \frac{3T}{4}$}]
+\addplot[fill=qmorange!25, draw=qmorange, very thick] {sin(deg(pi*x))^2 + sin(deg(2*pi*x))^2 + 2*sin(deg(pi*x))*sin(deg(2*pi*x))*cos(270)} \closedcycle;
+\end{axis}
+\draw[->, qmred, very thick] ($(s1.south)+(0,-0.75)$) -- node[below, font=\small]{機率團往右移} ($(s3.south)+(0,-0.75)$);
+\draw[->, qmred, very thick] ($(s3.south)+(0.3,-0.75)$) -- node[below, font=\small]{再移回左邊} ($(s4.south)+(1.0,-0.75)$);
+\end{tikzpicture}
+\caption{疊加態 $\frac{1}{\sqrt2}(\psi_1 + \psi_2)$ 的機率密度在四個時刻的樣子（$T = \frac{2\pi}{\omega}$ 是週期）。
+$t = 0$ 時偏左（干涉項在左邊加強、右邊抵消），$t = \frac{T}{2}$ 時偏右，$t = T$ 時回到原狀。
+機率團像水在盆子裡左右晃動。}
+\label{fig:c5-slosh}
+\end{figure}
+
+\paragraph{平均位置的振盪。}把 $|\Psi|^2$ 代入 $\langle x\rangle = \int x|\Psi|^2\dd x$，
+前兩項各給出 $\frac{L}{2}$ 的一半，干涉項給出一個餘弦（積分 $\int_0^L x\psi_1\psi_2\,\dd x = -\frac{16L}{9\pi^2}$，習題 5.7）：
+\begin{equation}\label{eq:c5-xt}
+  \langle x\rangle(t) = \frac{L}{2} - \frac{16L}{9\pi^2}\cos(\omega t) \approx \frac{L}{2} - 0.180\,L\cos(\omega t).
+\end{equation}
+\begin{symlist}
+\langle x\rangle(t) & 在時刻 $t$ 的平均位置 \\
+\frac{16L}{9\pi^2} & 振幅，約為井寬的 18\% \\
+\omega & $\frac{E_2 - E_1}{\hbar} = \frac{3E_1}{\hbar}$ \\
+\end{symlist}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\textwidth, height=5cm,
+  xmin=0, xmax=2.1, ymin=0, ymax=1,
+  xtick={0,0.5,1,1.5,2}, xticklabels={$0$,$\frac{T}{2}$,$T$,$\frac{3T}{2}$,$2T$},
+  ytick={0,0.5,1}, yticklabels={$0$,$\frac{L}{2}$,$L$},
+  xlabel={時間 $t$}, ylabel={$\langle x\rangle$},
+  axis lines=left, samples=200, domain=0:2.1, clip=false,
+]
+\addplot[qmgray, dashed] {0.5};
+\addplot[qmblue, very thick] {0.5 - 0.180*cos(deg(2*pi*x))};
+\draw[<->, qmred, thick] (axis cs:1.0,0.32) -- (axis cs:1.0,0.5);
+\node[qmred, font=\small, anchor=north] at (axis cs:1.0,0.29) {振幅 $0.18L$};
+\node[font=\small, anchor=west, qmgray] at (axis cs:2.1,0.5) {井中央};
+\end{axis}
+\end{tikzpicture}
+\caption{疊加態的平均位置以週期 $T = \frac{h}{E_2 - E_1}$ 在井中央兩側來回振盪。定態的 $\langle x\rangle$ 則永遠停在 $\frac{L}{2}$。}
+\label{fig:c5-xt}
+\end{figure}
+
+\begin{example}[1 nm 井中的振盪有多快？]
+電子在 $L = \SI{1.00}{nm}$ 的無限井中處於 $\frac{1}{\sqrt2}(\psi_1 + \psi_2)$。求振盪的週期與頻率。
+\begin{solution}
+$E_2 - E_1 = 3E_1 = 3 \times \SI{0.376}{eV} = \SI{1.13}{eV}$。週期
+\[
+  T = \frac{2\pi}{\omega} = \frac{2\pi\hbar}{E_2 - E_1} = \frac{h}{E_2 - E_1}
+    = \frac{\SI{4.136e-15}{eV.s}}{\SI{1.13}{eV}} \approx \SI{3.67e-15}{s},
+\]
+\begin{symlist}
+T & 振盪週期，約 3.7 飛秒（fs，$\SI{1}{fs} = \SI{e-15}{s}$） \\
+h & 普朗克常數，以 eV 表示為 $\SI{4.136e-15}{eV.s}$ \\
+\end{symlist}
+頻率 $\nu = \frac{1}{T} \approx \SI{2.73e14}{Hz}$。
+\end{solution}
+\end{example}
+
+\subsection{這就是原子發光的原因}
+
+把上面的頻率和例題 5.1 比較：電子從 $n = 2$ 掉到 $n = 1$ 放出的光子，頻率是
+$\nu = \frac{E_2 - E_1}{h} \approx \SI{2.73e14}{Hz}$（波長 1100 nm）。\textbf{兩個數字完全相同！}
+
+\begin{physmeaning}[物理意義：疊加態的晃動 = 發光]
+\textbf{1. 發光頻率的來源。}電子帶電。處在疊加態的電子，其電荷的平均位置以頻率 $\frac{E_2 - E_1}{h}$ 來回振盪，
+就像一根微小的天線中來回流動的電流。古典電磁學告訴我們：振盪的電荷會以\textbf{同樣的頻率}放出電磁波。
+第 1 章玻爾\textbf{假設}「躍遷放出的光子頻率 $\nu = \frac{E_i - E_f}{h}$」，現在我們從薛丁格方程看到了它的來源：
+\textbf{光的頻率 $=$ 疊加態中電荷晃動的頻率 $=$ 能量差除以 $h$。}
+
+\textbf{2. 定態不發光。}處在單一定態的電子，機率密度完全靜止，電荷不晃動，所以不發光。
+這解決了第 1 章「古典原子的死亡螺旋」問題：繞核運動的電子為什麼不會一直輻射、掉進原子核？因為基態是定態，它根本沒有在「動」。
+
+\textbf{3. 選擇定則的影子。}若疊加的是 $\psi_1$ 與 $\psi_3$，兩者都對中央對稱，乘積 $\psi_1\psi_3$ 也對稱，
+$\int x\psi_1\psi_3\,\dd x$ 計算後得到平均位置\textbf{不晃動}（習題 5.7 可以驗證）。所以在這個簡化模型中，
+$3 \to 1$ 的躍遷不會以這種方式發光。哪些躍遷「允許」、哪些「禁止」，稱為\kw{選擇定則}{selection rule}，第 10、12 章會再遇到。
+
+\textbf{4. 應用：}飛秒雷射可以製造這種疊加態並「拍攝」電子或原子核的晃動，稱為\kw{飛秒化學}{femtochemistry}
+（澤維爾\en{Ahmed Zewail}因此獲得 1999 年諾貝爾化學獎）。
+\end{physmeaning}
+
+\begin{keyidea}[小心一個常見的誤解：疊加態是「其實在某一個態，只是我們不知道」嗎？]
+不是。如果粒子「其實」在 $\psi_1$ 或 $\psi_2$ 其中之一（各一半機會，只是我們不知道是哪個），
+那機率密度應該是 $\frac12\psi_1^2 + \frac12\psi_2^2$，\textbf{沒有干涉項}，而且不隨時間改變。
+但式~\eqref{eq:c5-two-state-density} 的干涉項 $\psi_1\psi_2\cos(\omega t)$ 是真實的、可以測量的（它讓原子發光！）。
+疊加態是一個\textbf{全新的態}，同時帶有兩個成分，而不是「兩個態之一」。
+\end{keyidea}
+
+\begin{simplebox}[白話版：兩個音叉的「拍」]
+同時敲兩個頻率稍有不同的音叉，你會聽到聲音「嗡—嗡—嗡」地忽大忽小，這叫做\kw{拍}{beat}，
+拍的頻率等於兩個音叉的\textbf{頻率差}。量子的疊加態也一樣：每個定態像一個以 $\frac{E_n}{h}$ 振動的音叉，
+單獨一個聽不出變化（定態不變），兩個一起就產生以\textbf{頻率差} $\frac{E_2 - E_1}{h}$ 起伏的「拍」。
+原子發出的光，就是這個拍的聲音。
+\end{simplebox}
+
+\begin{think}
+在疊加態 $\frac{1}{\sqrt2}(\psi_1 + \psi_2)$ 中測量能量，會得到什麼值？機率各是多少？平均能量是多少？會隨時間變化嗎？
+（答：$E_1$ 或 $E_2$，各 50\%；平均 $\frac{E_1 + E_2}{2} = 2.5E_1$；不隨時間改變——每個 $|c_n|^2$ 都不隨時間變，這就是能量守恆。）
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{應用：量子點與共軛分子的顏色}
+\label{sec:c5-apps}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節看到：電子在兩個能階之間躍遷時，放出（或吸收）的光子能量等於能階差。
+而無限井的能階差 $\propto \frac{1}{L^2}$，由盒子大小決定。\\
+本節：\textbf{真實世界裡有沒有「盒子」，大小剛好讓能階差落在可見光？}有，而且就在你家客廳的電視裡、
+你盤子上的紅蘿蔔裡。我們用無限井模型估計它們的顏色，並誠實地看看這個模型在哪裡準、在哪裡不準。
+\end{bridge}
+
+\subsection{先弄清楚：物體的「顏色」從哪裡來？}
+
+我們看到的顏色有兩種來源，必須分清楚：
+\begin{enumerate}
+  \item \textbf{發光}：物體自己放出某個波長的光，我們看到的就是那個顏色。例如量子點電視的像素、霓虹燈。
+  \item \textbf{吸收}：白光（包含所有顏色）照到物體上，物體\textbf{吸收}掉某些波長，剩下的被反射或穿透進入我們眼睛。
+        我們看到的是\textbf{被吸收顏色的「互補色」}。例如紅蘿蔔吸收藍光（約 450 nm），剩下的紅、橙、黃光混合起來，看起來是橙色。
+\end{enumerate}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[font=\small]
+  % 色輪
+  \foreach \ang/\col/\name in {90/red/紅, 30/orange/橙, -30/yellow/黃, -90/green!70!black/綠, -150/blue/藍, 150/violet/紫} {
+    \fill[\col!80] (0,0) -- (\ang-30:2) arc (\ang-30:\ang+30:2) -- cycle;
+    \node[font=\small\bfseries, white] at (\ang:1.35) {\name};
+  }
+  \draw[<->, very thick] (-150:0.55) -- (30:0.55);
+  \node[align=left, anchor=west] at (2.6,0.9) {\textbf{互補色}位於色輪的\textbf{對面}：};
+  \node[align=left, anchor=west] at (2.6,0.2) {吸收藍光（約 450 nm）$\Rightarrow$ 看起來是\textbf{橙色}（紅蘿蔔）};
+  \node[align=left, anchor=west] at (2.6,-0.5) {吸收綠光（約 530 nm）$\Rightarrow$ 看起來是\textbf{紫紅色}};
+  \node[align=left, anchor=west] at (2.6,-1.2) {吸收紫外線 $\Rightarrow$ 看起來\textbf{無色}（白或透明）};
+\end{tikzpicture}
+\caption{簡化的色輪。物體吸收某個顏色時，我們看到的是色輪對面的互補色。}
+\label{fig:c5-colorwheel}
+\end{figure}
+
+\subsection{量子點：用大小調顏色}
+
+\paragraph{什麼是量子點？}\kw{量子點}{quantum dot}是直徑約 2--10 nm 的半導體小晶體，
+每一顆只含數百到數萬個原子。常見的材料是硒化鎘（CdSe）、磷化銦（InP）等。
+
+\paragraph{半導體怎麼發光？（最少需要的背景）}在半導體中，電子要從「被原子束縛、不能導電」的狀態跳到「可以在晶體中自由移動」的狀態，
+至少需要一個固定的能量，稱為\kw{能隙}{band gap} $E_g$（和第 1 章金屬的功函數有點像，都是「門檻能量」）。
+電子跳上去後，原來的位置留下一個空缺，這個空缺的行為像一個帶正電的粒子，稱為\kw{電洞}{hole}。
+當電子掉回來填補電洞時，就放出一個能量約為 $E_g$ 的光子。CdSe 的能隙約 \SI{1.74}{eV}，對應波長約 \SI{713}{nm}（深紅色）。
+
+\paragraph{為什麼大小會改變顏色？}在一大塊晶體中，電子與電洞可以到處跑，沒有被關起來。
+但在量子點中，它們被關在一個直徑只有幾奈米的「盒子」裡——這正是無限井！於是除了 $E_g$，
+電子和電洞各自還多了一份\textbf{零點能}（上一節），放出的光子能量變大：
+\begin{equation}\label{eq:c5-qd}
+  E_{\text{光子}} \approx E_g + \frac{\hbar^2\pi^2}{2R^2}\left(\frac{1}{m_e^*} + \frac{1}{m_h^*}\right).
+\end{equation}
+\begin{symlist}
+E_{\text{光子}} & 量子點放出的光子能量，單位 eV \\
+E_g & 材料的能隙（大塊晶體的值），CdSe 約 \SI{1.74}{eV} \\
+R & 量子點的半徑（直徑 $D = 2R$），單位 m \\
+\frac{\hbar^2\pi^2}{2m^*R^2} & 一個粒子被關在半徑 $R$ 的球形盒子裡的零點能。
+  （球形井的最低能量恰好等於寬度為 $R$ 的一維無限井的 $E_1$，第 9、10 章會看到原因。） \\
+m_e^* & 電子的\kw{有效質量}{effective mass}：電子在晶體中運動時，受到周圍原子的影響，表現得\textbf{好像}質量變了。CdSe 中約 $0.13\,m_e$ \\
+m_h^* & 電洞的有效質量，CdSe 中約 $0.45\,m_e$ \\
+\end{symlist}
+
+\begin{simplebox}[白話版：「有效質量」是什麼？]
+在人群中奔跑，你會覺得自己變「重」了（難以加速）；在空曠的操場上則很輕快。
+電子在晶體中也是這樣：晶格中規律排列的原子會影響它對外力的反應。
+把這些影響都「打包」進一個新的質量 $m^*$ 之後，就可以假裝電子是在空無一物的盒子裡運動，照用本章的公式。
+CdSe 中電子的 $m^*$ 只有真實質量的 13\%，所以它的零點能比同大小盒子中的自由電子大很多。
+\end{simplebox}
+
+\begin{example}[估計 CdSe 量子點的顏色]
+用式~\eqref{eq:c5-qd} 估計直徑 $D = \SI{5}{nm}$ 的 CdSe 量子點發出的光的波長。
+\begin{solution}
+半徑 $R = \SI{2.5}{nm}$。沿用 $\frac{\hbar^2}{2m_e} = \SI{0.0381}{eV.nm^2}$：
+\[
+  \frac{\hbar^2\pi^2}{2R^2}\left(\frac{1}{m_e^*} + \frac{1}{m_h^*}\right)
+  = \frac{\pi^2 \times \SI{0.0381}{eV.nm^2}}{(\SI{2.5}{nm})^2}\left(\frac{1}{0.13} + \frac{1}{0.45}\right)
+  \approx \SI{0.0602}{eV} \times 9.91 \approx \SI{0.60}{eV}.
+\]
+\begin{symlist}
+\frac{1}{0.13} + \frac{1}{0.45} & $\approx 7.69 + 2.22 = 9.91$；把有效質量寫成 $m_e$ 的倍數後，$\frac{\hbar^2}{2m^*} = \frac{\hbar^2}{2m_e}\cdot\frac{m_e}{m^*}$ \\
+\SI{0.0602}{eV} & 自由電子在同樣大小盒子中的零點能 \\
+\end{symlist}
+所以 $E_{\text{光子}} \approx 1.74 + 0.60 = \SI{2.34}{eV}$，$\lambda = \frac{1240}{2.34} \approx \SI{530}{nm}$，是\textbf{綠光}。
+\end{solution}
+\end{example}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+直徑 $D$ (nm) & 零點能 (eV) & $E_{\text{光子}}$ (eV) & 估計波長 (nm) & 估計顏色 \\
+\midrule
+3 & 1.66 & 3.40 & 365 & 紫外（實際約為藍綠，見下文） \\
+4 & 0.93 & 2.67 & 464 & 藍 \\
+5 & 0.60 & 2.34 & 531 & 綠 \\
+6 & 0.41 & 2.15 & 576 & 黃 \\
+8 & 0.23 & 1.97 & 628 & 橙紅 \\
+10 & 0.15 & 1.89 & 656 & 紅 \\
+$\infty$（大塊晶體） & 0 & 1.74 & 713 & 深紅 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.62\textwidth, height=5.8cm, name=qd,
+  xlabel={量子點直徑 $D$ (nm)}, ylabel={估計發光波長 (nm)},
+  xmin=3.5, xmax=10.5, ymin=420, ymax=770,
+  axis lines=left, samples=100, domain=3.8:10.5,
+]
+\addplot[black, very thick] {1239.84/(1.74 + 9.8696*0.0381*9.915/(x/2)^2)};
+\addplot[dashed, qmgray, domain=3.5:10.5] {713};
+\node[font=\small, anchor=south east, qmgray] at (axis cs:10.4,715) {大塊 CdSe（713 nm）};
+\end{axis}
+% 右邊：瓶子
+\begin{scope}[shift={($(qd.east)+(1.0,-1.3)$)}]
+  \foreach \i/\col/\d in {0/blue!80!cyan/4, 1/green!70!black/5, 2/yellow!85!orange/6, 3/orange!90!red/8, 4/red!85!black/10} {
+    \fill[\col] (0.9*\i,0) circle ({0.12+0.03*\d});
+    \node[font=\scriptsize, anchor=north] at (0.9*\i,-0.55) {\d\,nm};
+  }
+  \node[font=\small, anchor=south, align=center] at (1.8,0.8) {越大的量子點\\發出越紅的光};
+\end{scope}
+\end{tikzpicture}
+\caption{用無限井模型估計的 CdSe 量子點發光波長與直徑的關係（左），與對應顏色的示意（右，圓的大小代表量子點大小）。
+\textbf{越小越藍、越大越紅}：小盒子的零點能大，光子能量高。}
+\label{fig:c5-qd}
+\end{figure}
+
+\paragraph{這個模型有多準？}趨勢完全正確：實驗上約 2--3 nm 的 CdSe 量子點發藍綠光，約 6--7 nm 的發紅光。
+但對\textbf{很小}的量子點（例如 3 nm），模型高估了能量（預測紫外線，實際是可見光）。原因有二：
+(1) 真實的「牆」不是無限高，波函數會滲出去一點（\S\ref{sec:c5-finite}），等於盒子變大、能量降低；
+(2) 帶負電的電子與帶正電的電洞互相吸引，也會降低能量。這兩點都會讓真實的能量比無限井的估計低。
+無限井是一個\textbf{抓住主要物理的第一步}，更精確的設計需要更完整的計算。
+
+\conceptcard{量子點}{quantum dot}
+{直徑數奈米的半導體晶體，電子與電洞在三個方向都被關住，能階像無限井一樣分立，而且能階差由大小決定。
+ 常被稱為「人造原子」。}
+{CdSe 量子點：直徑約 2 nm 發藍光、約 6 nm 發紅光。同一種材料，只改變大小，就能得到彩虹的每一種顏色。}
+{\textbf{量子點電視（QLED）}：用藍光照射紅、綠兩種大小的量子點，得到非常純的紅光與綠光，顏色比傳統螢幕鮮豔；
+ \textbf{生物醫學影像}：不同大小的量子點接在不同的抗體上，可以同時標記細胞中的多種分子；
+ 另外還用於太陽能電池、單光子光源與量子資訊。2023 年諾貝爾化學獎頒給了量子點的發現與合成
+ （巴溫迪\en{Moungi Bawendi}、布魯斯\en{Louis Brus}、葉基莫夫\en{Alexei Ekimov}）。}
+{同一種金屬做成的鐘，小鐘聲音尖、大鐘聲音低沉。量子點就是「光的鐘」：大小決定「音高」（顏色）。}
+
+\subsection{共軛分子：紅蘿蔔為什麼是橙色的？}
+
+\paragraph{什麼是共軛分子？}很多有顏色的有機分子（染料、色素）都有一條由碳原子組成的長鏈，
+鏈上的\textbf{單鍵與雙鍵交替出現}（C--C=C--C=C--\ldots），稱為\kw{共軛}{conjugation}。
+在這種結構中，每個碳原子貢獻一個特別的電子，稱為\kw{$\pi$ 電子}{pi electron}，
+它不屬於任何一個原子或鍵，而是可以沿著整條共軛鏈自由移動——但不能離開鏈的兩端。
+這正是一維無限井：\textbf{盒子的長度 $L$ 就是共軛鏈的長度}。
+
+\paragraph{電子怎麼「住」進能階？}一個分子裡有好幾個 $\pi$ 電子。量子力學的\kw{包立不相容原理}{Pauli exclusion principle}
+（第 11 章會詳細說明）規定：\textbf{每一個能階最多只能住兩個電子}（一個「自旋向上」、一個「自旋向下」）。
+所以 $N$ 個 $\pi$ 電子會從最低的能階開始，兩個兩個往上填，填滿到 $n = \frac{N}{2}$。
+\begin{itemize}
+  \item 被填滿的最高能階稱為\kw{最高佔據分子軌域}{highest occupied molecular orbital, HOMO}，$n = \frac{N}{2}$；
+  \item 上面第一個空的能階稱為\kw{最低未佔據分子軌域}{lowest unoccupied molecular orbital, LUMO}，$n = \frac{N}{2} + 1$。
+\end{itemize}
+分子吸收光子時，最容易發生的是一個電子從 HOMO 跳到 LUMO。所需的能量是
+\begin{equation}\label{eq:c5-homo-lumo}
+  \Delta E = E_{\frac{N}{2}+1} - E_{\frac{N}{2}}
+  = \frac{h^2}{8mL^2}\left[\left(\frac{N}{2}+1\right)^2 - \left(\frac{N}{2}\right)^2\right]
+  = \frac{h^2}{8mL^2}\,(N + 1).
+\end{equation}
+\begin{symlist}
+\Delta E & HOMO 到 LUMO 的能量差，也就是分子吸收的光子能量 \\
+N & 共軛鏈上 $\pi$ 電子的總數（偶數） \\
+\frac{h^2}{8mL^2} & 無限井的 $E_1$（改寫成 $h$ 的形式，見式~\eqref{eq:c5-En} 的說明） \\
+(\frac{N}{2}+1)^2 - (\frac{N}{2})^2 & 用 $(a+1)^2 - a^2 = 2a + 1$，其中 $a = \frac{N}{2}$，得到 $N + 1$ \\
+L & 共軛鏈的長度（盒子寬度） \\
+m & 電子質量 \\
+\end{symlist}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  % 盒子能階
+  \draw[very thick] (0,6.4) -- (0,0) -- (4,0) -- (4,6.4);
+  \foreach \n in {1,2,3,4} {
+    \pgfmathsetmacro{\E}{0.38*\n*\n}
+    \draw[qmblue, thick] (0.4,\E) -- (3.6,\E);
+    \node[anchor=west] at (4.2,\E) {$n = \n$};
+  }
+  % 電子
+  \foreach \n in {1,2} {
+    \pgfmathsetmacro{\E}{0.38*\n*\n}
+    \draw[->, very thick, qmorange] (1.6,\E-0.25) -- (1.6,\E+0.25);
+    \draw[<-, very thick, qmorange] (2.4,\E-0.25) -- (2.4,\E+0.25);
+  }
+  \node[anchor=east, qmteal] at (-0.2,1.52) {HOMO};
+  \node[anchor=east, qmteal] at (-0.2,3.42) {LUMO};
+  \draw[->, qmred, very thick, decorate, decoration={snake, amplitude=1.5pt, segment length=5pt, post length=2mm}] (6.8,2.4) -- (3.7,2.4);
+  \node[qmred, anchor=west, align=left] at (6.9,2.4) {吸收光子\\$h\nu = \Delta E = E_3 - E_2$};
+  \draw[->, qmred, thick, dashed] (2.0,1.8) -- (2.0,3.2);
+  \node[align=center] at (2,-0.8) {\textbf{丁二烯：4 個 $\pi$ 電子}\\填滿 $n = 1, 2$};
+  % 分子
+  \begin{scope}[xshift=7.4cm, yshift=4.6cm]
+    \foreach \i/\y in {0/0, 1/0.5, 2/0, 3/0.5} { \fill (\i*0.85,\y) circle (2.2pt); }
+    \draw[thick] (0,0) -- (0.85,0.5); \draw[thick] (0.05,0.1) -- (0.8,0.55);
+    \draw[thick] (0.85,0.5) -- (1.7,0);
+    \draw[thick] (1.7,0) -- (2.55,0.5); \draw[thick] (1.75,0.1) -- (2.5,0.55);
+    \node[anchor=west] at (2.8,0.25) {C=C--C=C};
+    \draw[<->, qmgray] (-0.2,-0.4) -- (2.75,-0.4) node[midway, below, font=\scriptsize] {$L \approx 4 \times \SI{0.14}{nm}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{1,3-丁二烯（C$_4$H$_6$）的自由電子模型。4 個 $\pi$ 電子兩兩填入 $n = 1$ 與 $n = 2$（箭頭朝上、朝下代表兩種自旋），
+吸收一個光子後，一個電子從 HOMO（$n=2$）跳到 LUMO（$n=3$）。}
+\label{fig:c5-butadiene}
+\end{figure}
+
+\begin{example}[丁二烯：模型漂亮成功的例子]
+1,3-丁二烯有 4 個碳原子、3 個碳—碳鍵（平均長度約 \SI{0.14}{nm}），4 個 $\pi$ 電子。
+電子可以稍微超出兩端的碳原子，常用的做法是在兩端各多加半個鍵長，所以 $L \approx 4 \times \SI{0.14}{nm} = \SI{0.56}{nm}$。
+估計它吸收光的波長。
+\begin{solution}
+$N = 4$，所以 $\Delta E = 5 \times \frac{h^2}{8m_eL^2}$。注意 $\frac{h^2}{8m_e} = \frac{\pi^2\hbar^2}{2m_e} = \pi^2 \times \SI{0.0381}{eV.nm^2} \approx \SI{0.376}{eV.nm^2}$：
+\[
+  \Delta E = 5 \times \frac{\SI{0.376}{eV.nm^2}}{(\SI{0.56}{nm})^2} \approx \SI{6.0}{eV},
+  \qquad
+  \lambda = \frac{\SI{1240}{eV.nm}}{\SI{6.0}{eV}} \approx \SI{207}{nm}.
+\]
+\begin{symlist}
+5 & $N + 1$，$N = 4$ \\
+\SI{0.376}{eV.nm^2} & $\frac{h^2}{8m_e}$，即寬度 1 nm 的井的 $E_1$ 乘上 $\mathrm{nm^2}$ \\
+\end{symlist}
+實驗測得丁二烯的吸收峰在 \SI{217}{nm}（紫外線）。只差約 5\%！
+它吸收紫外線、不吸收可見光，所以丁二烯是無色的。
+\end{solution}
+\end{example}
+
+\begin{example}[$\beta$-胡蘿蔔素：模型的極限]
+$\beta$-胡蘿蔔素（紅蘿蔔、南瓜的橙色來源）有 11 個共軛雙鍵，即 22 個 $\pi$ 電子，
+共軛鏈約含 22 個碳原子。用同樣的規則，$L \approx 22 \times \SI{0.14}{nm} = \SI{3.08}{nm}$。估計它的吸收波長。
+\begin{solution}
+$N = 22$，$N + 1 = 23$：
+\[
+  \Delta E = 23 \times \frac{\SI{0.376}{eV.nm^2}}{(\SI{3.08}{nm})^2} \approx \SI{0.91}{eV},
+  \qquad
+  \lambda \approx \frac{1240}{0.91} \approx \SI{1360}{nm}.
+\]
+\begin{symlist}
+23 & $N + 1$，$N = 22$ \\
+L & 共軛鏈長度 3.08 nm \\
+\end{symlist}
+實驗值約 \SI{450}{nm}（藍光）。模型預測在紅外線，差了約 3 倍。
+\end{solution}
+\end{example}
+
+\paragraph{為什麼長鏈就不準了？}自由電子模型假設鏈上的位能是\textbf{平的}（盒子底部是平的）。
+但在長的共軛鏈中，單鍵和雙鍵的長度不同（約 \SI{0.146}{nm} 與 \SI{0.134}{nm}），電子感受到的位能其實是\textbf{高低交替的波浪}，
+而不是平底。這種交替會讓 HOMO 與 LUMO 之間多出一個「縫」，使能量差不會隨鏈長無限縮小。
+另外，電子之間的互相排斥也被模型忽略了。有趣的是，有一類叫做\kw{花菁染料}{cyanine dyes}的分子，
+它們的鍵長幾乎相等、位能接近平底，自由電子模型對它們的預測就相當準確。
+
+\paragraph{模型仍然抓住的東西。}即使數字不準，趨勢完全正確：\textbf{共軛鏈越長，盒子越大，能階越密，吸收的光越偏紅。}
+短鏈的丁二烯（4 個碳）吸收紫外線、無色；長鏈的 $\beta$-胡蘿蔔素（22 個碳）吸收進入可見光的藍光，所以看起來是橙色。
+大自然中大部分有顏色的有機分子（葉綠素、視網膜中的視黃醛、番茄的茄紅素、各種染料）都有長的共軛結構——這不是巧合。
+
+\begin{physmeaning}[物理意義：顏色是量子力學的直接證據]
+\textbf{1. 顏色 $=$ 能階差。}你看到的每一種顏料、花朵、食物的顏色，都是分子中電子能階差的「指紋」。
+古典物理無法解釋為什麼特定分子只吸收特定顏色；量子力學用「被束縛的波」一次說清楚。
+
+\textbf{2. 尺寸 $=$ 設計參數。}量子點告訴我們：只要能控制奈米尺度的大小，就能「設計」能階。
+這是奈米科技的核心思想，也是半導體雷射、LED 能夠做出各種顏色的原因之一。
+
+\textbf{3. 模型的價值與極限。}一個好的物理模型不是「完全正確」，而是「用最少的假設抓住最重要的趨勢」，
+並且清楚知道自己在哪裡失效。無限井對丁二烯很準、對 $\beta$-胡蘿蔔素只給出趨勢——知道這一點，和會算一樣重要。
+
+\textbf{4. 生活中的例子：}視覺的第一步，就是視網膜中的視黃醛分子吸收一個可見光光子；
+秋天樹葉變黃變紅，是因為綠色的葉綠素分解後，露出了原本就在葉子裡的類胡蘿蔔素（與 $\beta$-胡蘿蔔素同一家族）。
+\end{physmeaning}
+
+\begin{think}
+番茄中的茄紅素與 $\beta$-胡蘿蔔素的共軛長度相近，也吸收藍綠光。你能從它的顏色（紅色）猜出它吸收的光比 $\beta$-胡蘿蔔素偏藍還是偏綠嗎？
+（提示：看起來越紅，被吸收掉的越偏向色輪上紅色的對面——綠色。）
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{自由粒子與波包擴散}
+\label{sec:c5-free}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+前四節的粒子都被關在盒子裡，量子化、零點能、發光都來自「被關住」。\\
+本節：\textbf{把牆拆掉會怎樣？}沒有任何位能的粒子稱為自由粒子。它的能量不再量子化，
+但會出現一個新的量子現象：\textbf{描述粒子的波包會隨時間越來越寬}。我們要弄清楚為什麼會這樣、擴散得多快，
+以及為什麼一顆棒球永遠不會「糊掉」。
+\end{bridge}
+
+\subsection{沒有牆，就沒有量子化}
+
+自由粒子的位能處處為零：$V(x) = 0$，$-\infty < x < \infty$。薛丁格方程和無限井的井內\textbf{一模一樣}：
+\begin{equation}\label{eq:c5-free-SE}
+  \frac{\dd^2\psi}{\dd x^2} = -k^2\,\psi, \qquad k = \frac{\sqrt{2mE}}{\hbar}.
+\end{equation}
+\begin{symlist}
+k & 波數，單位 \si{m^{-1}} \\
+E & 自由粒子的能量（全部是動能） \\
+\end{symlist}
+解也一樣是 $\sin$、$\cos$，或者等價地，用複數指數寫成（第 2 章的歐拉公式）
+\begin{equation}\label{eq:c5-free-sol}
+  \psi(x) = A\,\ee^{\ii kx} + B\,\ee^{-\ii kx}.
+\end{equation}
+\begin{symlist}
+A\,\ee^{\ii kx} & 往右（$+x$ 方向）走的平面波，動量 $+\hbar k$（第 3 章） \\
+B\,\ee^{-\ii kx} & 往左走的平面波，動量 $-\hbar k$ \\
+A,\ B & 任意常數 \\
+\end{symlist}
+差別在於：\textbf{沒有牆，就沒有邊界條件。}無限井的量子化來自「兩端必須為零」這個限制；
+自由粒子沒有這個限制，所以\textbf{任何} $k$ 都可以，能量 $E = \frac{\hbar^2k^2}{2m}$ 可以是任何正數。
+這種能量可以連續取值的情形稱為\kw{連續譜}{continuous spectrum}；無限井那種分立的能階則稱為\kw{離散譜}{discrete spectrum}。
+
+\begin{keyidea}[量子化從哪裡來？]
+能量量子化\textbf{不是}量子力學對所有粒子的普遍規定，而是\textbf{束縛}的結果。
+自由的電子（例如電子顯微鏡中的電子束）可以有任何動能；被原子、分子、盒子關住的電子，才只能有特定的能量。
+\end{keyidea}
+
+加上時間因子，往右走的平面波是
+\begin{equation}\label{eq:c5-plane-wave}
+  \Psi_k(x,t) = A\,\ee^{\ii(kx - \omega t)}, \qquad \omega = \frac{E}{\hbar} = \frac{\hbar k^2}{2m}.
+\end{equation}
+\begin{symlist}
+\Psi_k & 波數為 $k$ 的平面波 \\
+\omega & 角頻率，單位 \si{rad.s^{-1}}，由 $E = \hbar\omega$（第 3 章）得到 \\
+\frac{\hbar k^2}{2m} & 把 $E = \frac{\hbar^2k^2}{2m}$ 除以 $\hbar$ \\
+\end{symlist}
+$\omega$ 與 $k$ 的關係稱為\kw{色散關係}{dispersion relation}。對光而言 $\omega = ck$（正比於 $k$）；
+對自由的物質粒子而言，$\omega \propto k^2$。這個平方造成了本節的所有新現象。
+
+\paragraph{平面波不是真實的粒子。}第 3 章說過，$|\Psi_k|^2 = |A|^2$ 處處相同，積分到無限遠是無限大，不能歸一化。
+它代表一個動量完全確定、位置完全不確定（遍布整個宇宙）的理想極限。
+真實的粒子總是在某個有限區域內，要用許多不同 $k$ 的平面波疊加成\kw{波包}{wave packet}（第 3 章）：
+\begin{equation}\label{eq:c5-packet}
+  \Psi(x,t) = \int \phi(k)\,\ee^{\ii(kx - \omega(k) t)}\,\dd k .
+\end{equation}
+\begin{symlist}
+\phi(k) & 每一個 $k$ 的平面波的「份量」（振幅），通常集中在某個 $k_0$ 附近 \\
+\int \cdots \dd k & 把所有 $k$ 的平面波加起來（因為 $k$ 是連續的，所以用積分代替 $\sum$） \\
+\omega(k) & 由色散關係決定，$\omega(k) = \frac{\hbar k^2}{2m}$ \\
+\end{symlist}
+這是式~\eqref{eq:c5-time-evol} 的連續版本：每一個平面波成分以自己的頻率 $\omega(k)$ 前進。
+
+\subsection{波包跑多快？相速度與群速度}
+
+一個波包裡有兩種「速度」：
+\begin{itemize}
+  \item \kw{相速度}{phase velocity}：波包裡面\textbf{小波紋}（波峰）前進的速度，$v_{\text{相}} = \frac{\omega}{k}$；
+  \item \kw{群速度}{group velocity}：整個波包的\textbf{包絡}（外形）前進的速度，$v_{\text{群}} = \frac{\dd\omega}{\dd k}$。
+\end{itemize}
+
+\begin{mathnote}[為什麼包絡的速度是 $\frac{\dd\omega}{\dd k}$？用兩個波來看]
+把兩個波數、頻率稍有不同的波加起來：$\cos(k_1x - \omega_1t) + \cos(k_2x - \omega_2t)$。
+用「和差化積」公式 $\cos a + \cos b = 2\cos\frac{a-b}{2}\cos\frac{a+b}{2}$：
+\[
+  \cos(k_1x - \omega_1t) + \cos(k_2x - \omega_2t)
+  = 2\,\underbrace{\cos\!\left(\frac{\Delta k}{2}x - \frac{\Delta\omega}{2}t\right)}_{\text{慢變的包絡}}\;
+    \underbrace{\cos\!\left(\bar{k}x - \bar{\omega}t\right)}_{\text{快速的波紋}} .
+\]
+\begin{symlist}
+\Delta k = k_1 - k_2 & 兩個波數的差（很小） \\
+\Delta\omega = \omega_1 - \omega_2 & 兩個角頻率的差 \\
+\bar{k} = \frac{k_1+k_2}{2} & 平均波數 \\
+\bar{\omega} = \frac{\omega_1+\omega_2}{2} & 平均角頻率 \\
+\end{symlist}
+一個 $\cos(Kx - \Omega t)$ 形式的波，前進速度是 $\frac{\Omega}{K}$（波峰位置滿足 $Kx - \Omega t = $ 常數，即 $x = \frac{\Omega}{K}t + $ 常數）。所以：
+\begin{itemize}
+  \item 快速波紋的速度 $= \frac{\bar\omega}{\bar k}$——相速度；
+  \item 包絡的速度 $= \frac{\frac{\Delta\omega}{2}}{\frac{\Delta k}{2}} = \frac{\Delta\omega}{\Delta k}$，當兩者靠得很近時就是導數 $\frac{\dd\omega}{\dd k}$——群速度。
+\end{itemize}
+這就是聲音的「拍」：包絡（音量的起伏）和波紋（聲音本身）以不同的速度運動。
+\end{mathnote}
+
+對自由粒子，$\omega = \frac{\hbar k^2}{2m}$：
+\begin{equation}\label{eq:c5-vgroup}
+  v_{\text{相}} = \frac{\omega}{k} = \frac{\hbar k}{2m}, \qquad
+  v_{\text{群}} = \frac{\dd\omega}{\dd k} = \frac{\hbar k}{m} = \frac{p}{m}.
+\end{equation}
+\begin{symlist}
+v_{\text{相}} & 相速度，單位 \si{m.s^{-1}} \\
+v_{\text{群}} & 群速度 \\
+\frac{\dd\omega}{\dd k} & 對 $\omega = \frac{\hbar k^2}{2m}$ 微分：$k^2$ 的導數是 $2k$ \\
+p = \hbar k & 德布羅意關係 \\
+\end{symlist}
+\textbf{群速度正好等於古典粒子的速度 $v = \frac{p}{m}$。}所以真正代表「粒子在哪裡、往哪裡跑」的是包絡，
+它的運動和古典粒子一模一樣。相速度只有古典速度的一半，但波紋本身無法被測量，所以這不矛盾。
+
+\subsection{為什麼波包會擴散？}
+
+關鍵在色散：$v_{\text{群}} = \frac{\hbar k}{m}$ 隨 $k$ 而變。波包由一群 $k$ 不同的成分組成，
+$k$ 大的跑得快，$k$ 小的跑得慢。一開始它們疊在一起形成一個窄窄的波包，時間久了，快的跑到前面、慢的落在後面，波包就被拉寬了。
+
+\begin{simplebox}[白話版：馬拉松的起跑線]
+馬拉松開跑時，所有選手擠在起跑線附近，隊伍很短。每個人的速度略有不同，
+跑了一小時後，最快的和最慢的已經相距好幾公里——隊伍「擴散」了。
+而且\textbf{選手的速度差異越大，隊伍拉長得越快}。
+
+量子的波包也是這樣：波包的成分有不同的動量（速度），時間久了自然散開。
+量子力學的特別之處在於：\textbf{你沒辦法讓所有選手速度完全一樣。}
+不確定性原理規定，起跑時隊伍越短（$\sigma_0$ 越小），速度的差異就越大（$\sigma_p \ge \frac{\hbar}{2\sigma_0}$），散開得就越快。
+\end{simplebox}
+
+對最常見的\textbf{高斯波包}（第 3 章：形狀是鐘形曲線，而且一開始就是不確定性最小的波包），可以把式~\eqref{eq:c5-packet} 的積分精確算出來
+（需要用到指數中含有複數的高斯積分，屬於較深的數學，這裡略過推導；跳過它不影響後面的閱讀）。位置的不確定度隨時間變成
+
+\begin{keyidea}[高斯波包的擴散]
+\begin{equation}\label{eq:c5-spread}
+  \sigma(t) = \sigma_0\sqrt{1 + \left(\frac{\hbar t}{2m\sigma_0^2}\right)^2}
+  = \sigma_0\sqrt{1 + \left(\frac{t}{\tau}\right)^2},
+  \qquad \tau \equiv \frac{2m\sigma_0^2}{\hbar}.
+\end{equation}
+\begin{symlist}
+\sigma(t) & 在時刻 $t$ 時位置的標準差（波包的「寬度」），單位 m \\
+\sigma_0 & $t = 0$ 時的寬度（最窄的時候） \\
+\tau & \kw{擴散時間}{spreading time}：波包寬度變成原來 $\sqrt{2} \approx 1.41$ 倍所需的時間，單位 s \\
+m & 粒子質量 \\
+\hbar & 約化普朗克常數 \\
+\frac{t}{\tau} & 無單位的「經過了幾個擴散時間」 \\
+\end{symlist}
+波包的\textbf{中心}以群速度 $v_{\text{群}} = \frac{\hbar k_0}{m}$ 等速前進，完全像一顆古典粒子。
+\end{keyidea}
+
+\paragraph{拆解這個公式：}
+\begin{itemize}
+  \item $t \ll \tau$（時間比擴散時間短很多）：括號裡的第二項很小，$\sigma \approx \sigma_0$，波包幾乎不變。
+  \item $t \gg \tau$（很久以後）：$\sigma \approx \sigma_0\cdot\frac{t}{\tau} = \frac{\hbar}{2m\sigma_0}\,t$，寬度隨時間\textbf{線性}增加。
+        注意 $\frac{\hbar}{2\sigma_0} = \sigma_p$ 正是最小不確定度波包的動量不確定度，所以 $\sigma \approx \frac{\sigma_p}{m}\,t$
+        $=$ 速度的不確定度 $\times$ 時間。這就是馬拉松類比的精確版。
+  \item $\tau \propto m\sigma_0^2$：粒子越重、初始波包越寬，擴散得越慢。
+\end{itemize}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth, height=5.4cm,
+  xmin=-2, xmax=12, ymin=0, ymax=1.15,
+  xlabel={位置 $x$（單位 $\sigma_0$）}, ylabel={$|\Psi|^2$（相對大小）},
+  axis lines=left, samples=200, domain=-2:12, ytick=\empty,
+  clip=false,
+]
+% 中心 x = v t，這裡取 v tau = 3 sigma0；寬度 s = sqrt(1+(t/tau)^2)
+\addplot[qmblue, very thick] {exp(-x^2/2)};
+\addplot[qmteal, very thick] {exp(-(x-3)^2/(2*2))/sqrt(2)};
+\addplot[qmorange, very thick] {exp(-(x-6)^2/(2*5))/sqrt(5)};
+\addplot[qmred, very thick] {exp(-(x-9)^2/(2*10))/sqrt(10)};
+\node[qmblue, font=\small, anchor=south] at (axis cs:0,1.02) {$t = 0$};
+\node[qmteal, font=\small, anchor=south] at (axis cs:3,0.73) {$t = \tau$};
+\node[qmorange, font=\small, anchor=south] at (axis cs:6,0.47) {$t = 2\tau$};
+\node[qmred, font=\small, anchor=south] at (axis cs:9.6,0.34) {$t = 3\tau$};
+\draw[->, thick] (axis cs:1.0,1.07) -- node[above, font=\small] {以群速度前進} (axis cs:4.2,1.07);
+\draw[<->, qmblue] (axis cs:-1,0.607) -- (axis cs:1,0.607);
+\node[qmblue, font=\scriptsize, anchor=south] at (axis cs:0,0.62) {$2\sigma_0$};
+\end{axis}
+\end{tikzpicture}
+\caption{一個高斯波包在四個時刻的機率密度（示意，取群速度 $v_{\text{群}}\tau = 3\sigma_0$）。
+波包一邊前進一邊變寬、變矮；曲線下的面積（總機率）始終為 1。在 $t = \tau, 2\tau, 3\tau$ 時，寬度分別是 $\sqrt2$、$\sqrt5$、$\sqrt{10}$ 倍的 $\sigma_0$。}
+\label{fig:c5-spread}
+\end{figure}
+
+\subsection{數字感：電子擴散得很快，棒球永遠不會}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+物體 & 質量 & 初始寬度 $\sigma_0$ & 擴散時間 $\tau$ & 擴散速率 $\frac{\hbar}{2m\sigma_0}$ \\
+\midrule
+電子（原子大小） & \SI{9.1e-31}{kg} & \SI{0.1}{nm} & \SI{1.7e-16}{s} & \SI{5.8e5}{m.s^{-1}} \\
+電子 & \SI{9.1e-31}{kg} & \SI{1}{\micro m} & \SI{1.7e-8}{s} & \SI{58}{m.s^{-1}} \\
+質子 & \SI{1.67e-27}{kg} & \SI{0.1}{nm} & \SI{3.2e-13}{s} & \SI{320}{m.s^{-1}} \\
+塵埃顆粒 & \SI{e-12}{kg}（1 奈克） & \SI{1}{\micro m} & \SI{1.9e10}{s}（約 600 年） & \SI{5e-17}{m.s^{-1}} \\
+棒球 & \SI{0.145}{kg} & \SI{1}{mm} & \SI{2.7e27}{s} & \SI{4e-31}{m.s^{-1}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{example}[電子波包擴散]
+一個自由電子的波包，初始寬度 $\sigma_0 = \SI{0.1}{nm}$（約原子大小）。
+(a) 求擴散時間 $\tau$。(b) 經過 \SI{1}{ps}（$\SI{e-12}{s}$）後，寬度變成多少？
+\begin{solution}
+\textbf{(a)}
+\[
+  \tau = \frac{2m\sigma_0^2}{\hbar}
+  = \frac{2 \times \num{9.109e-31} \times (\num{1e-10})^2}{\num{1.055e-34}}\ \mathrm{s}
+  \approx \SI{1.73e-16}{s}.
+\]
+\begin{symlist}
+\tau & 擴散時間，約 0.17 飛秒 \\
+\sigma_0 & $\SI{0.1}{nm} = \SI{1e-10}{m}$ \\
+\end{symlist}
+\textbf{(b)}$t = \SI{e-12}{s}$，$\frac{t}{\tau} \approx \num{5.8e3} \gg 1$，所以用長時間近似：
+\[
+  \sigma \approx \sigma_0\,\frac{t}{\tau} = \SI{0.1}{nm} \times \num{5.8e3} \approx \SI{580}{nm} \approx \SI{0.58}{\micro m}.
+\]
+\begin{symlist}
+\sigma & 1 ps 後的寬度 \\
+\frac{t}{\tau} & 經過的擴散時間數 \\
+\end{symlist}
+只過了一兆分之一秒，一個原子大小的波包就擴散到比原子大五千多倍。
+\end{solution}
+\end{example}
+
+\paragraph{那為什麼原子裡的電子不會擴散掉？}因為原子中的電子是\textbf{被束縛的定態}，不是自由波包。
+定態的機率密度不隨時間改變（\S\ref{sec:c5-infwell-wf}），就像無限井中的 $\psi_n$ 一樣，永遠保持相同的形狀。
+擴散只發生在自由（或束縛很弱）的粒子身上。
+
+\paragraph{那為什麼棒球不會擴散？}棒球的擴散時間 $\tau \approx \SI{2.7e27}{s}$，
+而宇宙的年齡只有約 $\SI{4.4e17}{s}$——要等上約六十億個宇宙年齡，棒球的位置不確定度才會增加 41\%。
+而且棒球每一瞬間都在和空氣分子、光子碰撞，這些碰撞不斷「測量」它的位置，根本不給它擴散的機會。
+
+\begin{keyidea}[小心一個常見的誤解：波包擴散 = 粒子變大？]
+不是。擴散的是\textbf{機率分布}，也就是「我們能預測它在哪裡」的範圍，而不是電子本身長胖了。
+在任何時刻測量位置，都會在某一點找到一個完整的電子；只是重複這個實驗時，找到它的位置分布得越來越廣。
+另外注意：\textbf{動量的分布完全不變}（每個平面波成分的 $|\phi(k)|$ 不隨時間改變），
+所以平均能量不變，擴散不需要、也不產生任何能量。
+\end{keyidea}
+
+\begin{physmeaning}[物理意義：擴散告訴我們什麼？]
+\textbf{1. 不確定性原理的動態後果。}把粒子定位得越準（$\sigma_0$ 小），它的動量就越不確定，未來的位置就越難預測。
+這是量子力學中「現在知道得越精確，未來反而越模糊」的一個具體例子。
+
+\textbf{2. 長時間後，量子與古典統計一致。}$\sigma \approx \frac{\sigma_p}{m}t$ 正是一群動量有散布的古典粒子會散開的方式。
+量子力學的新東西不是「會散開」，而是「\textbf{不可能不散開}」：$\sigma_p$ 永遠不能為零。
+
+\textbf{3. 現實中的例子與應用}
+\begin{itemize}
+  \item \textbf{超冷原子的飛行時間成像：}把雷射冷卻到接近絕對零度的原子雲突然放開，讓它自由擴散幾毫秒後拍照，
+        從擴散後的大小就能反推原來的動量分布。2001 年諾貝爾物理獎的玻色—愛因斯坦凝聚實驗就是這樣「看見」的。
+  \item \textbf{電子顯微鏡與電子束微影：}電子束必須持續被電磁透鏡聚焦，部分原因就是對抗擴散。
+  \item \textbf{反例：}光在真空中 $\omega = ck$，$v_{\text{群}} = v_{\text{相}} = c$ 與 $k$ 無關，沒有色散，
+        所以雷射脈衝在真空中不會因為這個機制而變寬。但光在玻璃或光纖中有色散，超短脈衝會被拉寬，光纖通訊必須補償這一點。
+\end{itemize}
+\end{physmeaning}
+
+\begin{think}
+一個初始寬度 $\sigma_0 = \SI{1}{nm}$ 的電子波包，擴散時間是多少？和 $\sigma_0 = \SI{0.1}{nm}$ 的相比是幾倍？
+（答：$\tau \propto \sigma_0^2$，寬度 10 倍 $\Rightarrow$ $\tau$ 變 100 倍，約 $\SI{1.7e-14}{s}$。）
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{有限位能井：滲入古典禁區}
+\label{sec:c5-finite}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+無限井的牆是無限高的，波函數一碰到牆就變成零。但真實世界的牆都有有限的高度：
+量子點外面的材料、分子的邊緣、原子核的束縛，都只能提供有限的位能。\\
+本節：\textbf{如果牆只有有限高 $V_0$，會發生什麼？}我們會看到三件新事情：
+（1）波函數會\textbf{滲進牆裡}，粒子有機會出現在古典物理絕對禁止的地方；
+（2）束縛態的數目變成\textbf{有限的}；
+（3）能量比無限井低。這一節也是下一節「穿隧」的基礎。
+\end{bridge}
+
+\subsection{模型與古典預測}
+
+為了利用對稱性，這次把原點放在井的正中央。井寬 $L = 2a$：
+\begin{equation}\label{eq:c5-finite-V}
+  V(x) =
+  \begin{cases}
+    0, & |x| < a \quad\text{（井內）},\\[2pt]
+    V_0, & |x| > a \quad\text{（井外）}.
+  \end{cases}
+\end{equation}
+\begin{symlist}
+V_0 & 牆的高度（井的深度），一個正的有限值，單位 J 或 eV \\
+a & 井寬的一半，$L = 2a$，單位 m \\
+|x| & $x$ 的絕對值；$|x| < a$ 就是 $-a < x < a$ \\
+\end{symlist}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \fill[qmgray!18] (-5.5,0) rectangle (-2,3.2);
+  \fill[qmgray!18] (2,0) rectangle (5.5,3.2);
+  \draw[very thick, qmblue] (-5.5,3.2) -- (-2,3.2) -- (-2,0) -- (2,0) -- (2,3.2) -- (5.5,3.2);
+  \draw[->] (-5.7,0) -- (5.9,0) node[right] {$x$};
+  \draw[->] (-5.5,-0.2) -- (-5.5,4.3) node[above] {$V(x)$};
+  \draw[qmgray, thin] (0,-0.12) -- (0,0.12);
+  \node[below] at (0,-0.05) {$0$};
+  \node[below] at (-2,-0.05) {$-a$};
+  \node[below] at (2,-0.05) {$a$};
+  \node[qmblue, anchor=south west] at (2.1,3.25) {$V_0$};
+  % 能量線
+  \draw[qmred, thick, dashed] (-5.5,1.5) -- (5.5,1.5);
+  \node[qmred, anchor=south] at (-4.3,1.55) {粒子能量 $E$};
+  % 古典轉折點
+  \fill[qmred] (-2,1.5) circle (2pt);
+  \fill[qmred] (2,1.5) circle (2pt);
+  \node[align=center] at (0,0.7) {\textbf{古典允許區}\\$E > V$，動能 $> 0$};
+  \node[align=center, qmgray!70!black] at (-3.75,0.7) {\textbf{古典禁區}\\$E < V$};
+  \node[align=center, qmgray!70!black] at (3.75,0.7) {\textbf{古典禁區}\\$E < V$};
+  \draw[->, qmred] (2.5,2.3) node[right, align=left] {\ding{172} 古典的球在這裡\\被彈回來} -- (2.05,1.6);
+\end{tikzpicture}
+\caption{有限位能井。能量 $E < V_0$ 的古典粒子只能在 $-a < x < a$ 之間來回，在 $x = \pm a$（紅點，稱為\kw{轉折點}{turning point}）被彈回。
+灰色區域中 $E < V$，古典粒子的動能會是負的，所以完全無法進入，稱為\kw{古典禁區}{classically forbidden region}。}
+\label{fig:c5-finite-V}
+\end{figure}
+
+\paragraph{古典物理怎麼說？}能量守恆：$E = K + V$，其中動能 $K = \frac12 mv^2 \ge 0$。
+在井外 $V = V_0$，如果 $E < V_0$，那 $K = E - V_0 < 0$——動能不可能是負的，所以古典粒子\textbf{絕對不會}出現在井外。
+它在牆邊（轉折點）速度變成零，然後被推回來。
+
+我們先研究 $0 < E < V_0$ 的情況，這時粒子被井束縛，稱為\kw{束縛態}{bound state}。
+（$E > V_0$ 的粒子不被束縛，稱為\kw{散射態}{scattering state}，下一節處理。）
+
+\subsection{井內：和以前一樣}
+
+井內 $V = 0$，方程和無限井完全一樣，解是
+\begin{equation}\label{eq:c5-fin-in}
+  \psi(x) = A\sin(kx) + B\cos(kx), \qquad k = \frac{\sqrt{2mE}}{\hbar}, \qquad |x| < a.
+\end{equation}
+\begin{symlist}
+k & 井內的波數，由粒子的能量（全部是動能）決定 \\
+A,\ B & 待定常數 \\
+\end{symlist}
+
+\subsection{井外：新的方程與指數解}
+
+井外 $V = V_0$，薛丁格方程是 $-\frac{\hbar^2}{2m}\psi'' + V_0\psi = E\psi$。移項整理：
+\begin{equation}\label{eq:c5-fin-out-eq}
+  \frac{\dd^2\psi}{\dd x^2} = \frac{2m(V_0 - E)}{\hbar^2}\,\psi \equiv \kappa^2\,\psi,
+  \qquad
+  \kappa \equiv \frac{\sqrt{2m(V_0 - E)}}{\hbar}.
+\end{equation}
+\begin{symlist}
+\kappa & 希臘字母 kappa，稱為\kw{衰減常數}{decay constant}，單位 \si{m^{-1}}。因為 $V_0 > E$，根號裡是正數，$\kappa$ 是正實數 \\
+V_0 - E & 粒子能量「不足」牆高多少，也就是古典上「還差多少能量才能爬上牆」 \\
+\psi'' & $\frac{\dd^2\psi}{\dd x^2}$ 的簡寫 \\
+\end{symlist}
+注意和井內的差別只在一個\textbf{正負號}：井內是 $\psi'' = -k^2\psi$，井外是 $\psi'' = +\kappa^2\psi$。這個符號改變了一切。
+
+\begin{mathnote}[解微分方程 $\frac{\dd^2\psi}{\dd x^2} = \kappa^2\psi$：一步一步來]
+\textbf{(1) 方程在問什麼？}找一個函數，微分兩次後變回自己，乘上一個\textbf{正}的常數 $\kappa^2$。
+
+\textbf{(2) 猜。}上一次的 $\sin$、$\cos$ 微兩次會多一個\textbf{負號}，不對。指數函數 $\ee^{x}$ 微分後不變號，試試看。
+用連鎖律：
+\[
+  \frac{\dd}{\dd x}\ee^{\kappa x} = \kappa\,\ee^{\kappa x}, \qquad
+  \frac{\dd^2}{\dd x^2}\ee^{\kappa x} = \kappa^2\,\ee^{\kappa x}. \quad\checkmark
+\]
+\begin{symlist}
+\ee^{\kappa x} & 隨 $x$ 增加而\textbf{指數增長}的函數 \\
+\end{symlist}
+同樣地，$\frac{\dd^2}{\dd x^2}\ee^{-\kappa x} = (-\kappa)^2\ee^{-\kappa x} = \kappa^2\ee^{-\kappa x}$ 也是解（負號微兩次變正號）。
+
+\textbf{(3) 通解。}二階線性方程有兩個獨立解，所以
+\[
+  \psi(x) = C\,\ee^{\kappa x} + D\,\ee^{-\kappa x}.
+\]
+\begin{symlist}
+C,\ D & 待定常數 \\
+\ee^{-\kappa x} & 隨 $x$ 增加而\textbf{指數衰減}的函數 \\
+\end{symlist}
+
+\textbf{(4) 和上一次的關係。}若把 $\kappa$ 換成 $\ii k$，$\ee^{\kappa x}$ 就變成 $\ee^{\ii kx}$——井內的振盪解。
+所以「振盪」與「指數增減」其實是同一個數學家族：指數裡是虛數就振盪，是實數就增長或衰減。
+
+\textbf{(5) 用圖像記住。}$\psi'' = \kappa^2\psi$ 說：$\psi > 0$ 的地方 $\psi'' > 0$（曲線向上彎，遠離 $x$ 軸），
+$\psi < 0$ 的地方曲線向下彎（也遠離 $x$ 軸）。\textbf{曲線總是彎離 $x$ 軸}，所以要嘛越來越大，要嘛越來越貼近零，不會振盪。
+相反地，$\psi'' = -k^2\psi$ 的曲線\textbf{總是彎向 $x$ 軸}，所以會一再穿越 $x$ 軸而振盪。
+\end{mathnote}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.45\textwidth, height=5cm, name=g1,
+  xmin=-1.5, xmax=1.5, ymin=-1.3, ymax=1.3, axis lines=middle,
+  xtick=\empty, ytick=\empty, samples=100, domain=-1.5:1.5,
+  title={\small $E > V$：$\psi'' = -k^2\psi$},
+  xlabel={$x$}, every axis x label/.style={at={(current axis.right of origin)}, anchor=west},
+]
+\addplot[qmblue, very thick] {cos(deg(4*x))};
+\draw[->, qmred, thick] (axis cs:0,1.0) -- (axis cs:0,0.55);
+\draw[->, qmred, thick] (axis cs:0.785,-1.0) -- (axis cs:0.785,-0.55);
+\end{axis}
+\begin{axis}[
+  at={(g1.east)}, anchor=west, xshift=1.2cm,
+  width=0.45\textwidth, height=5cm, name=g2,
+  xmin=-1.5, xmax=1.5, ymin=-0.2, ymax=4.6, axis lines=middle,
+  legend style={at={(0.5,0.98)}, anchor=north, font=\scriptsize, fill=white, draw=gray!40},
+  xtick=\empty, ytick=\empty, samples=100, domain=-1.5:1.5,
+  title={\small $E < V$：$\psi'' = +\kappa^2\psi$},
+  xlabel={$x$}, every axis x label/.style={at={(current axis.right of origin)}, anchor=west},
+]
+\addplot[qmorange, very thick] {exp(0.75*x)};
+\addlegendentry{$\ee^{\kappa x}$：增長}
+\addplot[qmteal, very thick] {exp(-0.75*x)};
+\addlegendentry{$\ee^{-\kappa x}$：衰減}
+\end{axis}
+\node[font=\small, anchor=north, align=center] at ($(g1.south)+(0,-0.2)$) {曲線總是彎\textbf{向} $x$ 軸（紅箭頭）\\$\Rightarrow$ 振盪};
+\node[font=\small, anchor=north, align=center] at ($(g2.south)+(0,-0.2)$) {曲線總是彎\textbf{離} $x$ 軸\\$\Rightarrow$ 指數增長或衰減};
+\end{tikzpicture}
+\caption{同一條薛丁格方程，在古典允許區（左）與古典禁區（右）有完全不同的解。
+差別只在 $E - V$ 的正負號。}
+\label{fig:c5-curvature}
+\end{figure}
+
+\paragraph{丟掉會爆炸的那一半。}
+\begin{itemize}
+  \item 在右邊（$x > a$）：當 $x \to +\infty$，$\ee^{\kappa x} \to \infty$。如果 $C \ne 0$，波函數會無限增大，
+        $\int|\psi|^2\dd x$ 是無限大，不能歸一化。所以\textbf{右邊必須 $C = 0$}，只留下 $D\,\ee^{-\kappa x}$。
+  \item 在左邊（$x < -a$）：當 $x \to -\infty$，$\ee^{-\kappa x} = \ee^{\kappa|x|} \to \infty$。所以\textbf{左邊只留 $\ee^{\kappa x}$}。
+\end{itemize}
+\begin{equation}\label{eq:c5-fin-out}
+  \psi(x) =
+  \begin{cases}
+    F\,\ee^{\kappa x}, & x < -a,\\[2pt]
+    G\,\ee^{-\kappa x}, & x > a.
+  \end{cases}
+\end{equation}
+\begin{symlist}
+F,\ G & 左、右兩邊的待定常數 \\
+\ee^{\pm\kappa x} & 在兩邊都是「離開井越遠、越小」的衰減函數 \\
+\end{symlist}
+\textbf{波函數在牆裡不是零，而是指數衰減。}這是無限井沒有的新東西。
+
+\subsection{滲入古典禁區}
+
+\begin{definition}[滲透深度]
+波函數在古典禁區中以 $\ee^{-\kappa|x|}$ 的方式衰減。每深入 $\frac{1}{\kappa}$ 的距離，波函數變成原來的 $\frac{1}{\ee} \approx 0.37$ 倍，
+機率密度變成 $\frac{1}{\ee^2} \approx 0.14$ 倍。這個距離稱為\kw{滲透深度}{penetration depth}：
+\begin{equation}\label{eq:c5-penetration}
+  \delta = \frac{1}{\kappa} = \frac{\hbar}{\sqrt{2m(V_0 - E)}} .
+\end{equation}
+\begin{symlist}
+\delta & 滲透深度，單位 m \\
+\kappa & 衰減常數，式~\eqref{eq:c5-fin-out-eq} \\
+V_0 - E & 「差多少能量才能爬上牆」；差得越多，衰減越快，滲得越淺 \\
+m & 粒子質量；越重的粒子滲得越淺 \\
+\end{symlist}
+\end{definition}
+
+\begin{example}[電子能滲進牆多深？]
+一個電子的能量比牆頂低 \SI{1.0}{eV}（$V_0 - E = \SI{1.0}{eV}$）。求滲透深度。若換成質子呢？
+\begin{solution}
+$\kappa = \sqrt{\frac{2m(V_0-E)}{\hbar^2}}$。把分子分母同除以 $2m$，就能用上常用的組合 $\frac{\hbar^2}{2m_e} = \SI{0.0381}{eV.nm^2}$：
+\[
+  \kappa = \sqrt{\frac{V_0 - E}{\ \frac{\hbar^2}{2m_e}\ }} = \sqrt{\frac{\SI{1.0}{eV}}{\SI{0.0381}{eV.nm^2}}} \approx \SI{5.12}{nm^{-1}},
+  \qquad
+  \delta = \frac{1}{\kappa} \approx \SI{0.195}{nm}.
+\]
+\begin{symlist}
+\kappa & 衰減常數，單位 $\mathrm{nm^{-1}}$（每奈米） \\
+\delta & 約 0.2 nm，大約是兩個原子的間距 \\
+\end{symlist}
+質子質量約為電子的 1836 倍，$\kappa \propto \sqrt{m}$，所以 $\delta$ 變成 $\frac{1}{\sqrt{1836}} \approx \frac{1}{43}$ 倍，只有約 \SI{0.0046}{nm}。
+\end{solution}
+\end{example}
+
+\begin{keyidea}[小心一個常見的誤解：粒子在禁區裡的動能是負的嗎？]
+在古典禁區裡找到粒子的機率確實不為零（$|\psi|^2 > 0$）。這是否表示它的動能 $E - V_0 < 0$？
+量子力學的回答是：\textbf{你無法同時確定「粒子在禁區裡」和「粒子的能量是 $E$」。}
+要確認粒子在禁區中，必須用一個探測器把它定位在寬度約 $\delta = \frac{1}{\kappa}$ 的範圍內；
+由不確定性原理，這會給它一個約 $\frac{\hbar}{\delta}$ 的動量不確定度，對應的動能約 $\frac{\hbar^2}{2m\delta^2} = \frac{\hbar^2\kappa^2}{2m} = V_0 - E$——
+剛好等於它「缺少」的能量！所以你一旦抓到它在禁區裡，它的能量就已經被你的測量改變，不再低於牆高。
+「負的動能」從來不會被真正量到。
+\end{keyidea}
+
+\subsection{利用對稱性：偶解與奇解}
+
+位能左右對稱：$V(-x) = V(x)$。物理上，左右兩邊沒有任何差別，所以機率密度也必須左右對稱：$|\psi(-x)|^2 = |\psi(x)|^2$。
+對一維的束縛態，可以證明這只有兩種可能：
+\begin{itemize}
+  \item \textbf{偶解}：$\psi(-x) = \psi(x)$，左右完全一樣（像 $\cos$）；
+  \item \textbf{奇解}：$\psi(-x) = -\psi(x)$，左右大小一樣、符號相反（像 $\sin$）。
+\end{itemize}
+（無限井中我們已經看過這個規律：以井中央為原點，$n$ 為奇數的態是偶函數，$n$ 為偶數的態是奇函數。）
+這讓問題大大簡化：只需要處理 $x \ge 0$ 的一半，另一半用對稱性補上。
+
+\paragraph{偶解。}井內只留 $\cos$（它是偶函數；$\sin$ 是奇函數，要丟掉），井外用對稱的衰減：
+\begin{equation}\label{eq:c5-even}
+  \psi(x) =
+  \begin{cases}
+    B\cos(kx), & |x| < a,\\[2pt]
+    G\,\ee^{-\kappa|x|}, & |x| > a.
+  \end{cases}
+\end{equation}
+\begin{symlist}
+B,\ G & 待定常數 \\
+\ee^{-\kappa|x|} & 在右邊是 $\ee^{-\kappa x}$、在左邊是 $\ee^{\kappa x}$，自動左右對稱 \\
+\end{symlist}
+
+\subsection{在牆上接起來：量子化條件}
+
+第 4 章說過：在位能\textbf{有限}的地方，$\psi$ 和它的斜率 $\psi'$ 都必須連續。
+（斜率若有跳躍，$\psi''$ 就會在那一點無限大，而方程中的其他項都是有限的，等式不可能成立。）
+在 $x = a$ 處（左邊 $x = -a$ 由對稱自動滿足）：
+
+\paragraph{條件 1：$\psi$ 連續。}
+\begin{equation}\label{eq:c5-match1}
+  B\cos(ka) = G\,\ee^{-\kappa a}.
+\end{equation}
+\begin{symlist}
+B\cos(ka) & 井內解在 $x = a$ 的值 \\
+G\,\ee^{-\kappa a} & 井外解在 $x = a$ 的值 \\
+\end{symlist}
+
+\paragraph{條件 2：$\psi'$ 連續。}分別微分：$\frac{\dd}{\dd x}B\cos(kx) = -kB\sin(kx)$，$\frac{\dd}{\dd x}G\ee^{-\kappa x} = -\kappa G\ee^{-\kappa x}$。在 $x = a$ 相等：
+\begin{equation}\label{eq:c5-match2}
+  -kB\sin(ka) = -\kappa G\,\ee^{-\kappa a}.
+\end{equation}
+\begin{symlist}
+-kB\sin(ka) & 井內解在 $x = a$ 的斜率 \\
+-\kappa G\ee^{-\kappa a} & 井外解在 $x = a$ 的斜率 \\
+\end{symlist}
+
+\paragraph{把兩式相除，消去未知的 $B$ 與 $G$：}
+\begin{equation}\label{eq:c5-even-cond}
+  \frac{-kB\sin(ka)}{B\cos(ka)} = \frac{-\kappa G\ee^{-\kappa a}}{G\ee^{-\kappa a}}
+  \quad\Longrightarrow\quad
+  k\tan(ka) = \kappa \qquad\text{（偶解的條件）}.
+\end{equation}
+\begin{symlist}
+\tan(ka) & $\frac{\sin(ka)}{\cos(ka)}$ \\
+k,\ \kappa & 都由能量 $E$ 決定，所以這是一個\textbf{只含未知數 $E$} 的方程 \\
+\end{symlist}
+$k$ 和 $\kappa$ 都依賴 $E$。這個方程只有特定的 $E$ 才會成立——\textbf{能量量子化又出現了！}
+同樣的推導用在奇解（井內 $A\sin kx$、井外 $\pm G\ee^{-\kappa|x|}$）上，得到（習題 5.9）
+\begin{equation}\label{eq:c5-odd-cond}
+  -k\cot(ka) = \kappa \qquad\text{（奇解的條件）}.
+\end{equation}
+\begin{symlist}
+\cot(ka) & $\frac{\cos(ka)}{\sin(ka)} = \frac{1}{\tan(ka)}$ \\
+\end{symlist}
+
+\subsection{圖解法：把方程變成兩條曲線的交點}
+
+式~\eqref{eq:c5-even-cond} 是一個\kw{超越方程}{transcendental equation}：未知數同時出現在三角函數裡面和外面，
+沒辦法用代數移項解出來。物理學家的做法是\textbf{畫圖}，或者用電腦數值求解。先把它變成沒有單位的形式。
+
+\paragraph{第一步：定義無單位的量。}令
+\begin{equation}\label{eq:c5-z-def}
+  z \equiv ka, \qquad z_0 \equiv \frac{a\sqrt{2mV_0}}{\hbar}.
+\end{equation}
+\begin{symlist}
+z & 井內波數乘以半寬，沒有單位；它隨能量變化，是我們要找的未知數 \\
+z_0 & 只由井的「深度」$V_0$ 與「寬度」$a$（還有粒子質量 $m$）決定的常數，沒有單位。它衡量這口井有多「強」 \\
+\end{symlist}
+因為 $k^2 + \kappa^2 = \frac{2mE}{\hbar^2} + \frac{2m(V_0 - E)}{\hbar^2} = \frac{2mV_0}{\hbar^2}$（$E$ 消掉了！），
+乘上 $a^2$ 得 $(ka)^2 + (\kappa a)^2 = z_0^2$，所以 $\kappa a = \sqrt{z_0^2 - z^2}$。
+
+\paragraph{第二步：改寫條件。}偶解條件 $k\tan(ka) = \kappa$ 兩邊乘以 $a$ 再除以 $ka$：
+\begin{equation}\label{eq:c5-graph}
+  \text{偶解：}\ \tan z = \sqrt{\frac{z_0^2}{z^2} - 1},
+  \qquad
+  \text{奇解：}\ -\cot z = \sqrt{\frac{z_0^2}{z^2} - 1}.
+\end{equation}
+\begin{symlist}
+\tan z & 左邊：已知形狀的函數（每隔 $\pi$ 重複，在 $\frac{\pi}{2}$、$\frac{3\pi}{2}$、…趨向無限大） \\
+\sqrt{\frac{z_0^2}{z^2} - 1} & 右邊：由 $\frac{\kappa a}{ka} = \frac{\sqrt{z_0^2 - z^2}}{z}$ 得到，從 $z = 0$ 的無限大一路下降，在 $z = z_0$ 降到 0 \\
+\end{symlist}
+\textbf{左右兩條曲線的每一個交點，就是一個允許的能量。}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth, height=6.4cm,
+  xmin=0, xmax=6.6, ymin=0, ymax=6.2,
+  xtick={1.5708,3.1416,4.7124,6.2832}, xticklabels={$\frac{\pi}{2}$,$\pi$,$\frac{3\pi}{2}$,$2\pi$},
+  xlabel={$z = ka$}, axis lines=left, clip=true,
+  legend style={at={(0.5,-0.28)}, anchor=north, font=\small, fill=white, draw=gray!40, legend columns=3, /tikz/every even column/.append style={column sep=0.4cm}},
+]
+\addplot[qmblue, very thick, domain=0:1.41, samples=80] {tan(deg(x))};
+\addlegendentry{$\tan z$（偶解）}
+\addplot[qmteal, very thick, dashed, domain=1.5708:2.98, samples=80] {-cos(deg(x))/sin(deg(x))};
+\addlegendentry{$-\cot z$（奇解）}
+\addplot[qmred, very thick, domain=0.9:5.7279, samples=200] {sqrt(5.72787^2/x^2 - 1)};
+\addlegendentry{$\sqrt{\frac{z_0^2}{z^2}-1}$，$z_0 = 5.73$}
+\addplot[qmblue, very thick, domain=3.1416:4.55, samples=80, forget plot] {tan(deg(x))};
+\addplot[qmteal, very thick, dashed, domain=4.7124:6.12, samples=80, forget plot] {-cos(deg(x))/sin(deg(x))};
+\foreach \zz/\yy/\lab in {1.3355/4.1708/1, 2.6589/1.9081/2, 3.9512/1.0495/3, 5.1610/0.4814/4} {
+  \edef\temp{\noexpand\fill[black] (axis cs:\zz,\yy) circle (2.6pt);}
+  \temp
+}
+\node[font=\small, anchor=west] at (axis cs:1.40,4.35) {\ding{172}};
+\node[font=\small, anchor=south west] at (axis cs:2.70,1.95) {\ding{173}};
+\node[font=\small, anchor=south west] at (axis cs:3.98,1.08) {\ding{174}};
+\node[font=\small, anchor=south west] at (axis cs:5.18,0.50) {\ding{175}};
+\draw[qmgray, dotted, thick] (axis cs:5.7279,0) -- (axis cs:5.7279,1.2);
+\node[qmgray, font=\small, anchor=south] at (axis cs:5.7279,1.2) {$z_0$};
+\end{axis}
+\end{tikzpicture}
+\caption{有限井的圖解法（$z_0 = 5.73$，例如寬 1 nm、深 5 eV 的電子井）。實線藍色是 $\tan z$，虛線綠色是 $-\cot z$，
+紅線是右邊的 $\sqrt{\frac{z_0^2}{z^2}-1}$。四個交點 \ding{172}--\ding{175} 就是四個束縛態，偶、奇交替出現。}
+\label{fig:c5-graphical}
+\end{figure}
+
+\paragraph{怎麼讀這張圖？}
+\begin{itemize}
+  \item 每一段 $\tan z$ 從 0 升到 $\infty$，每一段 $-\cot z$ 也從 0 升到 $\infty$；它們輪流佔據 $[0, \frac{\pi}{2}]$、$[\frac{\pi}{2}, \pi]$、……每一段長 $\frac{\pi}{2}$。
+  \item 紅線從左上角一路降到 $z_0$。它在每一段中恰好和上升的藍（或綠）線交一次——\textbf{只要那一段的起點還在 $z_0$ 左邊}。
+  \item 所以交點數目 $=$ 在 $[0, z_0]$ 中開始的段數。
+\end{itemize}
+
+\subsection{束縛態的數目}
+
+\begin{keyidea}[有限井有幾個束縛態？]
+\begin{equation}\label{eq:c5-Nbound}
+  N = \left\lceil \frac{2z_0}{\pi} \right\rceil
+  = \left\lceil \frac{2a\sqrt{2mV_0}}{\pi\hbar} \right\rceil .
+\end{equation}
+\begin{symlist}
+N & 束縛態的個數 \\
+\lceil y \rceil & \kw{上取整}{ceiling}：大於或等於 $y$ 的最小整數，例如 $\lceil 3.65\rceil = 4$，$\lceil 0.2\rceil = 1$ \\
+\frac{2z_0}{\pi} & $z_0$ 裡面包含幾個「$\frac{\pi}{2}$ 長的段」 \\
+\end{symlist}
+\begin{itemize}
+  \item \textbf{束縛態只有有限個。}能量超過 $V_0$ 的粒子就不被束縛了，所以能階不可能無限多。
+  \item \textbf{至少有一個。}不管井多淺、多窄（$z_0$ 多小），第一段 $\tan z$ 總是從 $z = 0$ 開始，一定和紅線相交。
+        在一維中，\textbf{任何}吸引的井都至少束縛一個態。（三維就不一定了：太淺的三維井可能一個束縛態也沒有。）
+\end{itemize}
+\end{keyidea}
+
+\begin{simplebox}[白話版：井越深越寬，能裝的「樓層」越多]
+把束縛態想成一棟建在坑裡的大樓，每個能階是一層樓，最高只能蓋到坑口（$V_0$）。
+坑越深（$V_0$ 大）、越寬（$a$ 大，樓層間距小），能蓋的樓層越多。
+但就算坑很淺，一樓（基態）永遠蓋得起來。
+\end{simplebox}
+
+\subsection{數值例子與比較}
+
+\begin{example}[1 nm 寬、5 eV 深的電子井]
+電子在寬 $L = 2a = \SI{1.00}{nm}$、深 $V_0 = \SI{5.00}{eV}$ 的有限井中。求 $z_0$、束縛態數目與各能量，並與無限井比較。
+\begin{solution}
+\textbf{(1) $z_0$：}$a = \SI{0.50}{nm}$，
+\[
+  z_0 = a\sqrt{\frac{V_0}{\ \frac{\hbar^2}{2m_e}\ }}
+      = \SI{0.50}{nm} \times \sqrt{\frac{\SI{5.00}{eV}}{\SI{0.0381}{eV.nm^2}}}
+      \approx 0.50 \times 11.46 \approx 5.73 .
+\]
+\begin{symlist}
+z_0 & 井的強度參數（無單位） \\
+\frac{\hbar^2}{2m_e} & $\SI{0.0381}{eV.nm^2}$；$\frac{a\sqrt{2mV_0}}{\hbar} = a\sqrt{\frac{2mV_0}{\hbar^2}}$ \\
+\end{symlist}
+\textbf{(2) 數目：}$\frac{2z_0}{\pi} \approx 3.65$，所以 $N = 4$。
+
+\textbf{(3) 能量：}從圖~\ref{fig:c5-graphical} 讀出（或用電腦求）交點 $z_n$，再用 $E_n = \frac{\hbar^2 k_n^2}{2m} = \frac{\hbar^2}{2m}\cdot\frac{z_n^2}{a^2} = V_0\left(\frac{z_n}{z_0}\right)^2$：
+\[
+  E_n = V_0\left(\frac{z_n}{z_0}\right)^2 .
+\]
+\begin{symlist}
+z_n & 第 $n$ 個交點 \\
+E_n & 第 $n$ 個束縛態的能量（從井底算起） \\
+\end{symlist}
+\end{solution}
+\end{example}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$n$ & 對稱性 & $z_n$ & 有限井 $E_n$ (eV) & 無限井 $E_n$ (eV) & 滲透深度 $\frac{1}{\kappa}$ (nm) \\
+\midrule
+1 & 偶 & 1.336 & 0.272 & 0.376 & 0.090 \\
+2 & 奇 & 2.659 & 1.077 & 1.504 & 0.099 \\
+3 & 偶 & 3.951 & 2.379 & 3.384 & 0.121 \\
+4 & 奇 & 5.161 & 4.059 & 6.017（已超過 5 eV） & 0.201 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\textwidth, height=8.6cm,
+  xmin=-2.3, xmax=2.3, ymin=-0.05, ymax=1.12,
+  xtick={-1,1}, xticklabels={$-a$,$a$}, ytick={0,1}, yticklabels={$0$,$V_0$},
+  axis lines=left, samples=240, domain=-2.3:2.3, clip=false, axis on top,
+  ylabel={能量},
+]
+\fill[qmgray!15] (axis cs:-2.3,0) rectangle (axis cs:-1,1);
+\fill[qmgray!15] (axis cs:1,0) rectangle (axis cs:2.3,1);
+\addplot[black, very thick] coordinates {(-2.3,1) (-1,1) (-1,0) (1,0) (1,1) (2.3,1)};
+% 能階
+\foreach \e in {0.0544,0.2155,0.4758,0.8119} {
+  \edef\temp{\noexpand\draw[qmgray, dashed] (axis cs:-2.3,\e) -- (axis cs:2.3,\e);}
+  \temp
+}
+\addplot[qmblue, very thick] {0.0544 + 0.075*((abs(x)<=1)*cos(deg(1.3355*x)) + (abs(x)>1)*cos(deg(1.3355))*exp(-5.5700*(abs(x)-1)))};
+\addplot[qmblue, very thick] {0.2155 + 0.075*((abs(x)<=1)*sin(deg(2.6589*x)) + (abs(x)>1)*sign(x)*sin(deg(2.6589))*exp(-5.0734*(abs(x)-1)))};
+\addplot[qmblue, very thick] {0.4758 + 0.075*((abs(x)<=1)*cos(deg(3.9512*x)) + (abs(x)>1)*cos(deg(3.9512))*exp(-4.1469*(abs(x)-1)))};
+\addplot[qmblue, very thick] {0.8119 + 0.075*((abs(x)<=1)*sin(deg(5.1610*x)) + (abs(x)>1)*sign(x)*sin(deg(5.1610))*exp(-2.4844*(abs(x)-1)))};
+\node[font=\small, anchor=west] at (axis cs:2.35,0.0544) {$n=1$，0.27 eV};
+\node[font=\small, anchor=west] at (axis cs:2.35,0.2155) {$n=2$，1.08 eV};
+\node[font=\small, anchor=west] at (axis cs:2.35,0.4758) {$n=3$，2.38 eV};
+\node[font=\small, anchor=west] at (axis cs:2.35,0.8119) {$n=4$，4.06 eV};
+\node[font=\small, anchor=west] at (axis cs:2.35,1.0) {$V_0 = 5$ eV};
+\node[qmred, font=\small, anchor=center] (c5n1) at (axis cs:-1.65,0.645) {\ding{172} 尾巴滲入禁區};
+\draw[->, qmred, thick] (c5n1.north) -- (axis cs:-1.35,0.785);
+\node[qmred, font=\small, anchor=center, align=center] (c5n2) at (axis cs:1.65,0.645) {\ding{173} 越靠近井口，滲得越遠};
+\draw[->, qmred, thick] (c5n2.north) -- (axis cs:1.35,0.79);
+\end{axis}
+\end{tikzpicture}
+\caption{1 nm 寬、5 eV 深的有限井的四個束縛態（以各自能量為基準線畫出，縱向大小為示意）。
+和無限井的圖~\ref{fig:c5-inf-wf} 比較：形狀幾乎一樣，但每個波函數在牆邊都沒有降到零，而是帶著一條指數衰減的尾巴伸進灰色的禁區。
+能量越接近 $V_0$，尾巴越長。}
+\label{fig:c5-finite-wf}
+\end{figure}
+
+\paragraph{為什麼有限井的能量比較低？}看表中兩欄：每一個有限井的能量都比無限井小。原因是波函數滲入了牆，
+等於「有效的盒子」比 $L$ 寬一點（大約寬了兩個滲透深度）。盒子越寬，零點能越低（$E \propto \frac{1}{L^2}$）。
+以基態為例，把 $L$ 換成 $L + \frac{2}{\kappa} = 1 + 2 \times 0.090 = \SI{1.18}{nm}$，
+無限井公式給 $\frac{0.376}{1.18^2} \approx \SI{0.27}{eV}$，和精確值 0.272 eV 非常接近。
+
+\paragraph{深井極限。}當 $V_0 \to \infty$，$z_0 \to \infty$，紅線變得又高又平，交點越來越靠近每一段 $\tan$、$-\cot$ 的漸近線，
+也就是 $z_n \to \frac{n\pi}{2}$。於是 $k_n = \frac{z_n}{a} \to \frac{n\pi}{2a} = \frac{n\pi}{L}$——正是無限井的結果！
+\textbf{無限井是有限井的極限}，兩個模型完全銜接。
+
+\subsection{「差一點點」就會爆炸：為什麼能量必須剛剛好}
+
+圖解法告訴我們「哪些能量可以」，但沒有直接說明\textbf{為什麼}其他能量不行。
+想像從左邊很遠的地方開始，讓波函數以衰減形式（往右看是增長的 $\ee^{\kappa x}$）進入井，
+在井內振盪，再從右邊出去。出去後，它一般會是 $\ee^{\kappa x}$ 與 $\ee^{-\kappa x}$ 的混合。
+只有在特定的能量下，$\ee^{\kappa x}$ 的份量\textbf{剛好是零}，波函數才會乖乖衰減。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=6.4cm,
+  xmin=-2.6, xmax=2.6, ymin=-2.3, ymax=2.3,
+  xtick={-1,1}, xticklabels={$-a$,$a$}, ytick={0},
+  axis lines=left, clip=true, axis on top, xlabel={$x$}, ylabel={$\psi(x)$},
+  legend style={at={(0.5,-0.22)}, anchor=north, font=\small, fill=white, draw=gray!40},
+]
+\addplot[qmgray, thin, forget plot] {0};
+\fill[qmgray!15] (axis cs:-2.6,-2.3) rectangle (axis cs:-1,2.3);
+\fill[qmgray!15] (axis cs:1,-2.3) rectangle (axis cs:2.6,2.3);
+\addplot[qmorange, thick, dashed] coordinates {(-2.600,0.000) (-2.540,0.000) (-2.480,0.000) (-2.420,0.000) (-2.360,0.000) (-2.300,0.000) (-2.240,0.000) (-2.180,0.000) (-2.120,0.000) (-2.060,0.001) (-2.000,0.001) (-1.940,0.001) (-1.880,0.002) (-1.820,0.002) (-1.760,0.003) (-1.700,0.004) (-1.640,0.006) (-1.580,0.008) (-1.520,0.012) (-1.460,0.016) (-1.400,0.023) (-1.340,0.032) (-1.280,0.045) (-1.220,0.063) (-1.160,0.088) (-1.100,0.123) (-1.040,0.172) (-0.980,0.239) (-0.920,0.310) (-0.860,0.379) (-0.800,0.447) (-0.740,0.511) (-0.680,0.573) (-0.620,0.632) (-0.560,0.688) (-0.500,0.739) (-0.440,0.787) (-0.380,0.831) (-0.320,0.869) (-0.260,0.903) (-0.200,0.933) (-0.140,0.957) (-0.080,0.976) (-0.020,0.989) (0.040,0.997) (0.100,1.000) (0.160,0.997) (0.220,0.989) (0.280,0.975) (0.340,0.957) (0.400,0.932) (0.460,0.903) (0.520,0.869) (0.580,0.830) (0.640,0.787) (0.700,0.739) (0.760,0.687) (0.820,0.632) (0.880,0.573) (0.940,0.511) (1.000,0.446) (1.060,0.404) (1.120,0.408) (1.180,0.458) (1.240,0.561) (1.300,0.727) (1.360,0.976) (1.420,1.336) (1.480,1.848)};
+\addlegendentry{$E$ 稍小於 $E_1$：往上爆炸}
+\addplot[qmblue, very thick] coordinates {(-2.600,0.000) (-2.540,0.000) (-2.480,0.000) (-2.420,0.000) (-2.360,0.000) (-2.300,0.000) (-2.240,0.000) (-2.180,0.000) (-2.120,0.000) (-2.060,0.001) (-2.000,0.001) (-1.940,0.001) (-1.880,0.002) (-1.820,0.002) (-1.760,0.003) (-1.700,0.005) (-1.640,0.007) (-1.580,0.009) (-1.520,0.013) (-1.460,0.018) (-1.400,0.025) (-1.340,0.035) (-1.280,0.049) (-1.220,0.068) (-1.160,0.096) (-1.100,0.134) (-1.040,0.187) (-0.980,0.259) (-0.920,0.336) (-0.860,0.410) (-0.800,0.482) (-0.740,0.550) (-0.680,0.615) (-0.620,0.676) (-0.560,0.733) (-0.500,0.785) (-0.440,0.832) (-0.380,0.874) (-0.320,0.910) (-0.260,0.940) (-0.200,0.965) (-0.140,0.983) (-0.080,0.994) (-0.020,1.000) (0.040,0.999) (0.100,0.991) (0.160,0.977) (0.220,0.957) (0.280,0.931) (0.340,0.899) (0.400,0.861) (0.460,0.817) (0.520,0.768) (0.580,0.715) (0.640,0.656) (0.700,0.594) (0.760,0.528) (0.820,0.458) (0.880,0.385) (0.940,0.310) (1.000,0.233) (1.060,0.167) (1.120,0.119) (1.180,0.086) (1.240,0.061) (1.300,0.044) (1.360,0.031) (1.420,0.022) (1.480,0.016) (1.540,0.012) (1.600,0.008) (1.660,0.006) (1.720,0.004) (1.780,0.003) (1.840,0.002) (1.900,0.002) (1.960,0.001) (2.020,0.001) (2.080,0.001) (2.140,0.000) (2.200,0.000) (2.260,0.000) (2.320,0.000) (2.380,0.000) (2.440,0.000) (2.500,0.000) (2.560,0.000)};
+\addlegendentry{$E = E_1$：兩邊都衰減（允許）}
+\addplot[qmred, thick, dashdotted] coordinates {(-2.600,0.000) (-2.540,0.000) (-2.480,0.000) (-2.420,0.000) (-2.360,0.000) (-2.300,0.000) (-2.240,0.000) (-2.180,0.000) (-2.120,0.001) (-2.060,0.001) (-2.000,0.001) (-1.940,0.001) (-1.880,0.002) (-1.820,0.003) (-1.760,0.004) (-1.700,0.005) (-1.640,0.007) (-1.580,0.010) (-1.520,0.014) (-1.460,0.020) (-1.400,0.027) (-1.340,0.038) (-1.280,0.053) (-1.220,0.074) (-1.160,0.103) (-1.100,0.144) (-1.040,0.200) (-0.980,0.278) (-0.920,0.359) (-0.860,0.438) (-0.800,0.513) (-0.740,0.585) (-0.680,0.653) (-0.620,0.715) (-0.560,0.773) (-0.500,0.824) (-0.440,0.870) (-0.380,0.909) (-0.320,0.941) (-0.260,0.967) (-0.200,0.985) (-0.140,0.996) (-0.080,1.000) (-0.020,0.996) (0.040,0.985) (0.100,0.967) (0.160,0.942) (0.220,0.909) (0.280,0.870) (0.340,0.825) (0.400,0.773) (0.460,0.716) (0.520,0.653) (0.580,0.586) (0.640,0.514) (0.700,0.439) (0.760,0.360) (0.820,0.279) (0.880,0.195) (0.940,0.110) (1.000,0.025) (1.060,-0.062) (1.120,-0.155) (1.180,-0.265) (1.240,-0.405) (1.300,-0.590) (1.360,-0.841) (1.420,-1.186) (1.480,-1.663) (1.540,-2.200)};
+\addlegendentry{$E$ 稍大於 $E_1$：往下爆炸}
+\end{axis}
+\end{tikzpicture}
+\caption{數值計算的結果：從左邊的衰減尾巴出發，以三個不同的能量解薛丁格方程。
+能量太低，井內的曲線彎得不夠，出井時還往上翹，在禁區裡爆炸向 $+\infty$；
+能量太高，彎過頭，爆炸向 $-\infty$；只有剛好等於 $E_1$ 時，才會平穩地衰減到零。}
+\label{fig:c5-shooting}
+\end{figure}
+
+\begin{simplebox}[白話版：像把球投進籃框]
+把波函數想成一條從左邊出發的軌跡，在井內「彎曲」，出井後要剛好平順地停在零（落進籃框）。
+能量就是你出手的力道：太小（彎得不夠）球往上飛走，太大（彎過頭）球往下砸。
+只有少數幾個「剛剛好」的力道能讓球進框——這些力道就是量子化的能階。
+電腦求解束縛態能量的\kw{打靶法}{shooting method}，就是照這個想法一次次調整能量，直到尾巴不再爆炸。
+\end{simplebox}
+
+\subsection{真實世界的有限井：半導體量子井}
+
+\begin{example}[GaAs 量子井]
+把一層厚 \SI{10}{nm} 的砷化鎵（GaAs）夾在兩層砷化鋁鎵（AlGaAs）之間。
+電子在 GaAs 中的位能比在 AlGaAs 中低約 $V_0 = \SI{0.30}{eV}$，所以電子被關在 GaAs 層裡，形成一個有限井。
+電子在 GaAs 中的有效質量是 $m^* = 0.067\,m_e$。求束縛態的數目與能量。
+\begin{solution}
+$a = \SI{5.0}{nm}$。有效質量讓 $\frac{\hbar^2}{2m^*} = \frac{\SI{0.0381}{eV.nm^2}}{0.067} \approx \SI{0.569}{eV.nm^2}$：
+\[
+  z_0 = a\sqrt{\frac{V_0}{\ \frac{\hbar^2}{2m^*}\ }} = 5.0 \times \sqrt{\frac{0.30}{0.569}} \approx 5.0 \times 0.726 \approx 3.63 .
+\]
+\begin{symlist}
+m^* & 有效質量 $0.067\,m_e$（見 \S\ref{sec:c5-apps} 的說明） \\
+z_0 & 約 3.63 \\
+\end{symlist}
+$\frac{2z_0}{\pi} \approx 2.31$，所以有 $N = 3$ 個束縛態。數值求解得到 $z_n \approx 1.226,\ 2.414,\ 3.455$，
+$E_n = V_0\left(\frac{z_n}{z_0}\right)^2 \approx$ \SI{34}{meV}、\SI{133}{meV}、\SI{272}{meV}
+（meV 是千分之一 eV）。對照無限井：56、224、505 meV——後者甚至已經超過井深，完全不對。
+第三個態只比井口低約 28 meV，滲透深度長達約 4.5 nm，幾乎和井寬一樣。
+\end{solution}
+\end{example}
+
+\conceptcard{量子井}{quantum well}
+{把一層只有幾奈米厚的半導體夾在兩層能隙較大的半導體之間，電子（和電洞）在厚度方向被關住，形成一維有限位能井；
+ 另外兩個方向仍可自由移動。}
+{上例的 GaAs/AlGaAs 量子井：10 nm 厚，井深約 0.3 eV，有 3 個束縛態，基態約 34 meV。
+ 改變厚度就能改變能階，進而改變發光或吸收的波長。}
+{\textbf{半導體雷射}（光纖通訊、雷射印表機、藍光光碟、條碼掃描器中的雷射二極體）幾乎都用量子井作為發光層，
+ 效率高、顏色可設計；\textbf{量子井紅外線偵測器}利用井內兩個能階的間距來吸收特定波長的紅外線，用於熱影像；
+ \textbf{高電子遷移率電晶體}（手機、衛星接收器中的高頻放大器）也用類似的結構。}
+{一條山谷中的河道：水（電子）只能沿著河道流動，卻無法翻過兩側的山坡。
+ 但山坡不是垂直的峭壁，水會稍微漫上坡面一點點——這就是滲入禁區的尾巴。}
+
+\begin{physmeaning}[物理意義：有限井教了我們什麼？]
+\textbf{1. 古典禁區不是量子禁區。}波函數可以滲入能量不足的區域，在那裡以指數衰減。
+這是整個量子穿隧現象（\S\ref{sec:c5-barrier}）的根源：如果牆夠薄，尾巴還沒衰減完就到了另一邊。
+
+\textbf{2. 束縛是有限的。}真實的位能井只能束縛有限個態，能量高於井口的粒子會跑掉。
+原子也是這樣：電子的能量高於 0（游離能以上），就不再被原子核束縛——這就是游離。
+
+\textbf{3. 對稱性簡化問題。}左右對稱的位能 $\Rightarrow$ 解分成偶、奇兩類。這種「用對稱性分類解」的思想貫穿整個物理學，
+第 9 章的角動量、第 11 章的全同粒子，都是對稱性的威力。
+
+\textbf{4. 現實中的例子：}氘核（一個質子加一個中子）可以用一個有限井來近似，它只有\textbf{一個}束縛態，
+而且束縛得很弱（約 2.2 MeV）——這是「淺井只有一個束縛態」的真實例子。
+\end{physmeaning}
+
+\begin{think}
+如果把有限井的深度 $V_0$ 固定，只把寬度加倍，$z_0$ 變成幾倍？束縛態數目大約變成幾倍？
+（答：$z_0 \propto a$，變 2 倍；$N \approx \frac{2z_0}{\pi}$ 也大約變 2 倍。）
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{階梯位能：反射與滲入}
+\label{sec:c5-step}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節只研究了被井關住的粒子（$E < V_0$）。那麼\textbf{從遠處飛來、沒有被束縛的粒子}，遇到位能的變化時會怎樣？\\
+本節：先研究最簡單的情形——一個突然升高的「台階」。古典的球只有兩種命運：能量夠就爬上去，能量不夠就彈回來。
+我們會看到量子粒子\textbf{即使能量足夠，也有機會被彈回來}；能量不夠時，雖然一定被彈回，卻會先「伸一隻腳」進去。
+這一節要學會用\textbf{反射率}與\textbf{穿透率}描述這些現象。
+\end{bridge}
+
+\subsection{模型與古典預測}
+
+\begin{equation}\label{eq:c5-step-V}
+  V(x) =
+  \begin{cases}
+    0, & x < 0 \quad\text{（區域 I）},\\[2pt]
+    V_0, & x > 0 \quad\text{（區域 II）}.
+  \end{cases}
+\end{equation}
+\begin{symlist}
+V_0 & 台階的高度，正值 \\
+\text{區域 I、II} & 台階左邊與右邊 \\
+\end{symlist}
+粒子從左邊（$x \to -\infty$）以能量 $E$ 往右飛來。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=0.82]
+  \begin{scope}
+    \fill[qmgray!18] (0,0) rectangle (4,2);
+    \draw[very thick, qmblue] (-4,0) -- (0,0) -- (0,2) -- (4,2);
+    \draw[->] (-4.2,0) -- (4.4,0) node[right] {$x$};
+    \node[qmblue, anchor=south] at (2,2.02) {$V_0$};
+    \draw[qmred, dashed, thick] (-4,3.0) -- (4,3.0) node[right] {$E$};
+    \shade[ball color=qmorange] (-2.6,3.25) circle (0.15);
+    \draw[->, thick, qmorange] (-2.4,3.25) -- (-1.4,3.25);
+    \draw[->, thick, qmorange] (1.2,3.25) -- (1.9,3.25);
+    \node[align=center] at (0,-0.85) {\textbf{(a) $E > V_0$}\\古典：一定爬上去，只是變慢};
+    \node[font=\scriptsize] at (-2,0.5) {區域 I};
+    \node[font=\scriptsize] at (2,0.5) {區域 II};
+  \end{scope}
+  \begin{scope}[xshift=9cm]
+    \fill[qmgray!18] (0,0) rectangle (4,2.6);
+    \draw[very thick, qmblue] (-4,0) -- (0,0) -- (0,2.6) -- (4,2.6);
+    \draw[->] (-4.2,0) -- (4.4,0) node[right] {$x$};
+    \node[qmblue, anchor=south] at (2,2.62) {$V_0$};
+    \draw[qmred, dashed, thick] (-4,1.4) -- (4,1.4) node[right] {$E$};
+    \shade[ball color=qmorange] (-2.6,1.65) circle (0.15);
+    \draw[->, thick, qmorange] (-2.4,1.65) -- (-1.2,1.65);
+    \draw[<-, thick, qmorange, dashed] (-2.4,1.95) -- (-1.2,1.95);
+    \node[align=center] at (0,-0.85) {\textbf{(b) $E < V_0$}\\古典：一定彈回來，完全進不去};
+  \end{scope}
+\end{tikzpicture}
+\caption{階梯位能與古典預測。}
+\label{fig:c5-step-V}
+\end{figure}
+
+\subsection{先認識一個新工具：機率流}
+
+「粒子有多少機會被反射？」要回答這個問題，需要一個描述「每秒有多少機率流過某一點」的量。
+
+\begin{definition}[平面波的機率流]
+對一個往右走的平面波 $A\,\ee^{\ii kx}$，機率密度是 $|A|^2$（每單位長度有多少機率），粒子的速度是 $v = \frac{p}{m} = \frac{\hbar k}{m}$。
+每秒流過某一點的機率，稱為\kw{機率流}{probability current}：
+\begin{equation}\label{eq:c5-current}
+  j = |A|^2 \cdot \frac{\hbar k}{m}
+  = \text{（機率密度）} \times \text{（速度）}.
+\end{equation}
+\begin{symlist}
+j & 機率流，單位 \si{s^{-1}}（每秒流過的機率）；往左走的波 $j$ 為負 \\
+|A|^2 & 平面波的機率密度，單位 \si{m^{-1}} \\
+\frac{\hbar k}{m} & 粒子的速度 $v$，單位 \si{m.s^{-1}} \\
+\end{symlist}
+（第 4 章的選讀內容給出了一般的機率流公式；對平面波，它就化簡成上式。）
+\end{definition}
+
+\begin{simplebox}[白話版：高速公路上的車流]
+一條高速公路上，每秒通過收費站的車輛數 $=$（每公里有幾輛車）$\times$（車速）。
+車子開得慢時會擠在一起（密度大），開得快時會拉開（密度小），但只要沒有車子消失，\textbf{每秒通過的車數}在每一點都一樣。
+量子的「機率流」就是這個「每秒通過的車數」。反射率與穿透率要用它來算，而不是只看密度。
+\end{simplebox}
+
+\begin{definition}[反射率與穿透率]
+\begin{equation}\label{eq:c5-RT-def}
+  R = \frac{|j_{\text{反射}}|}{j_{\text{入射}}}, \qquad
+  T = \frac{j_{\text{穿透}}}{j_{\text{入射}}}.
+\end{equation}
+\begin{symlist}
+R & \kw{反射率}{reflection coefficient}：粒子被彈回來的機率 \\
+T & \kw{穿透率}{transmission coefficient}：粒子穿過去的機率 \\
+j_{\text{入射}},\ j_{\text{反射}},\ j_{\text{穿透}} & 入射波、反射波、穿透波的機率流 \\
+\end{symlist}
+粒子不會憑空消失，所以 $R + T = 1$（機率守恆）。
+\end{definition}
+
+\subsection{情況一：$E > V_0$——能量足夠，仍會反射}
+
+\paragraph{兩個區域的解。}
+\begin{itemize}
+  \item 區域 I（$V = 0$）：波數 $k_1 = \frac{\sqrt{2mE}}{\hbar}$，解是往右的入射波加上往左的反射波。
+  \item 區域 II（$V = V_0 < E$）：仍然是古典允許區，動能 $E - V_0 > 0$，波數 $k_2 = \frac{\sqrt{2m(E - V_0)}}{\hbar}$。
+        只有往右走的穿透波：因為粒子是從左邊來的，右邊很遠處沒有任何東西會把波送回來。
+\end{itemize}
+\begin{equation}\label{eq:c5-step-sol}
+  \psi(x) =
+  \begin{cases}
+    A\,\ee^{\ii k_1 x} + B\,\ee^{-\ii k_1 x}, & x < 0,\\[2pt]
+    C\,\ee^{\ii k_2 x}, & x > 0.
+  \end{cases}
+\end{equation}
+\begin{symlist}
+A & 入射波的振幅（由實驗決定，例如入射電子束的強度） \\
+B & 反射波的振幅（待求） \\
+C & 穿透波的振幅（待求） \\
+k_1 & 區域 I 的波數 \\
+k_2 & 區域 II 的波數；因為動能較小，$k_2 < k_1$，波長較長 \\
+\end{symlist}
+
+\paragraph{在 $x = 0$ 處接起來。}$\psi$ 連續：代入 $x = 0$，所有指數都等於 1：
+\begin{equation}\label{eq:c5-step-m1}
+  A + B = C .
+\end{equation}
+\begin{symlist}
+A + B & 左邊的解在 $x = 0$ 的值 \\
+C & 右邊的解在 $x = 0$ 的值 \\
+\end{symlist}
+$\psi'$ 連續：左邊微分得 $\ii k_1 A\ee^{\ii k_1 x} - \ii k_1 B\ee^{-\ii k_1 x}$，右邊得 $\ii k_2 C\ee^{\ii k_2 x}$，在 $x = 0$ 相等並約去 $\ii$：
+\begin{equation}\label{eq:c5-step-m2}
+  k_1(A - B) = k_2 C .
+\end{equation}
+\begin{symlist}
+k_1(A - B) & 左邊的斜率（除以 $\ii$） \\
+k_2 C & 右邊的斜率（除以 $\ii$） \\
+\end{symlist}
+
+\paragraph{解這兩條方程。}把第一條的 $C = A + B$ 代入第二條：$k_1A - k_1B = k_2A + k_2B$，移項：$(k_1 - k_2)A = (k_1 + k_2)B$。所以
+\begin{equation}\label{eq:c5-step-BC}
+  \frac{B}{A} = \frac{k_1 - k_2}{k_1 + k_2}, \qquad
+  \frac{C}{A} = 1 + \frac{B}{A} = \frac{2k_1}{k_1 + k_2}.
+\end{equation}
+\begin{symlist}
+\frac{B}{A} & 反射振幅與入射振幅的比，一個介於 0 與 1 之間的實數 \\
+\frac{C}{A} & 穿透振幅與入射振幅的比，介於 1 與 2 之間 \\
+\end{symlist}
+
+\paragraph{算出 $R$ 與 $T$。}反射波和入射波在同一區域，速度相同，所以 $R$ 就是振幅比的平方；
+穿透波在區域 II 的速度是 $\frac{\hbar k_2}{m}$，不一樣，要乘上速度比：
+\begin{equation}\label{eq:c5-step-RT}
+  R = \left|\frac{B}{A}\right|^2 = \left(\frac{k_1 - k_2}{k_1 + k_2}\right)^2,
+  \qquad
+  T = \frac{k_2}{k_1}\left|\frac{C}{A}\right|^2 = \frac{4k_1k_2}{(k_1 + k_2)^2}.
+\end{equation}
+\begin{symlist}
+R & 反射率 \\
+T & 穿透率 \\
+\frac{k_2}{k_1} & 穿透波與入射波的速度比 $\frac{v_2}{v_1}$ \\
+\end{symlist}
+\textbf{檢查 $R + T = 1$：}$\frac{(k_1 - k_2)^2 + 4k_1k_2}{(k_1 + k_2)^2} = \frac{k_1^2 - 2k_1k_2 + k_2^2 + 4k_1k_2}{(k_1+k_2)^2} = \frac{(k_1 + k_2)^2}{(k_1 + k_2)^2} = 1$。 $\checkmark$
+
+\begin{keyidea}[小心一個常見的誤解：$|C|^2 > |A|^2$，穿透的比入射的還多？]
+$\frac{C}{A}$ 可以大於 1（例如 1.17），所以穿透區的機率密度比入射波還大。這不代表「粒子變多了」：
+穿透後粒子變慢了，就像高速公路上車子減速時會擠在一起，\textbf{密度}變大，但\textbf{每秒通過的車數}並沒有增加。
+所以必須用機率流（乘上速度比 $\frac{k_2}{k_1}$）來算穿透率，而不是直接比較 $|C|^2$ 與 $|A|^2$。
+\end{keyidea}
+
+\begin{example}[電子遇到 5 eV 的台階]
+能量 $E = \SI{10}{eV}$ 的電子，遇到 $V_0 = \SI{5}{eV}$ 的台階。求反射率。若 $E = \SI{6}{eV}$ 呢？
+\begin{solution}
+$k \propto \sqrt{\text{動能}}$，所以只需要比值：$\frac{k_2}{k_1} = \sqrt{\frac{E - V_0}{E}}$。
+
+$E = \SI{10}{eV}$：$\frac{k_2}{k_1} = \sqrt{\frac{5}{10}} \approx 0.707$，
+\[
+  R = \left(\frac{1 - 0.707}{1 + 0.707}\right)^2 = \left(\frac{0.293}{1.707}\right)^2 \approx 0.029 .
+\]
+\begin{symlist}
+R & 約 2.9\% 的電子被反射 \\
+\end{symlist}
+$E = \SI{6}{eV}$：$\frac{k_2}{k_1} = \sqrt{\frac{1}{6}} \approx 0.408$，$R = \left(\frac{0.592}{1.408}\right)^2 \approx 0.177$，約 18\%。
+\end{solution}
+\end{example}
+古典物理預測兩種情況 $R = 0$。量子力學說：能量越接近台階高度，反射越多。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\textwidth, height=6cm,
+  xmin=0, xmax=5, ymin=0, ymax=1.08,
+  xlabel={$\frac{E}{V_0}$}, ylabel={機率},
+  axis lines=left, samples=300,
+  legend style={at={(0.97,0.55)}, anchor=east, font=\small, fill=white, draw=gray!40},
+]
+\addplot[qmred, very thick, domain=0:1] {1};
+\addlegendentry{反射率 $R$}
+\addplot[qmblue, very thick, domain=0:1] {0};
+\addlegendentry{穿透率 $T$}
+\addplot[qmred, very thick, domain=1.0001:5, forget plot] {((sqrt(x)-sqrt(x-1))/(sqrt(x)+sqrt(x-1)))^2};
+\addplot[qmblue, very thick, domain=1.0001:5, forget plot] {4*sqrt(x)*sqrt(x-1)/(sqrt(x)+sqrt(x-1))^2};
+\addplot[qmgray, dashed, thick, domain=1:5] {1};
+\addlegendentry{古典的穿透率}
+\draw[qmgray, dotted] (axis cs:1,0) -- (axis cs:1,1.05);
+\node[font=\small, anchor=west, align=left] at (axis cs:0.08,0.55) {$E < V_0$：\\全部反射};
+\node[font=\small, qmred, anchor=west] at (axis cs:2.05,0.16) {即使 $E > V_0$，仍有反射};
+\end{axis}
+\end{tikzpicture}
+\caption{階梯位能的反射率與穿透率。$E < V_0$ 時完全反射；$E$ 剛超過 $V_0$ 時反射率從 1 急降，但要到 $E$ 遠大於 $V_0$ 時才趨近於 0。
+古典的球（灰色虛線）在 $E > V_0$ 時穿透率永遠是 1。}
+\label{fig:c5-step-RT}
+\end{figure}
+
+\paragraph{機率密度長什麼樣子？}取 $E = 2V_0$、$A = 1$（此時 $\frac{B}{A} \approx 0.17$，$\frac{C}{A} \approx 1.17$）。左邊入射波與反射波疊加：
+\[
+  |\psi|^2 = |\ee^{\ii k_1x} + B\ee^{-\ii k_1x}|^2 = 1 + B^2 + 2B\cos(2k_1x), \qquad x < 0,
+\]
+\begin{symlist}
+B & 此處為實數 0.17 \\
+2B\cos(2k_1x) & 入射波與反射波的干涉項：讓機率密度在左邊起伏 \\
+\end{symlist}
+右邊只有穿透波，$|\psi|^2 = |C|^2 \approx 1.37$ 是常數。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.47\textwidth, height=5.2cm, name=st1,
+  xmin=-3, xmax=2, ymin=0, ymax=4.3, axis lines=left, axis on top,
+  xtick={0}, ytick=\empty, samples=200, xlabel={$x$}, ylabel={$|\psi|^2$},
+  title={\small (a) $E = 2V_0$},
+]
+\fill[qmgray!18] (axis cs:0,0) rectangle (axis cs:2,4.3);
+\addplot[qmorange, very thick, domain=-3:0] {1 + 0.1716^2 + 2*0.1716*cos(deg(2*2*pi*x))};
+\addplot[qmorange, very thick, domain=0:2] {1.1716^2};
+\addplot[qmgray, dashed, domain=-3:0] {1};
+\node[font=\scriptsize, anchor=south] at (axis cs:-1.5,1.4) {入射＋反射：小幅起伏};
+\node[font=\scriptsize, anchor=south, align=center] at (axis cs:1,1.5) {只有穿透波\\密度均勻};
+\end{axis}
+\begin{axis}[
+  at={(st1.east)}, anchor=west, xshift=1.3cm,
+  width=0.47\textwidth, height=5.2cm, name=st2,
+  xmin=-3, xmax=2, ymin=0, ymax=4.3, axis lines=left, axis on top,
+  xtick={0}, ytick=\empty, samples=200, ylabel={$|\psi|^2$},
+  title={\small (b) $E = \frac{1}{2}V_0$},
+]
+\fill[qmgray!18] (axis cs:0,0) rectangle (axis cs:2,4.3);
+\addplot[qmorange, very thick, domain=-3:0] {2 - 2*sin(deg(2*2*pi*x))};
+\addplot[qmorange, very thick, domain=0:2] {2*exp(-2*2*pi*x)};
+\node[font=\scriptsize, anchor=south, align=center] at (axis cs:1.0,0.9) {指數衰減\\（滲入）};
+\end{axis}
+\node[font=\small, anchor=north, align=center] at ($(st2.south)+(0,-0.75)$) {(b) 完全反射形成駐波（有波節），但仍滲入台階};
+\end{tikzpicture}
+\caption{兩種情況下的機率密度（灰色是台階區域）。(a) 大部分穿透，反射波與入射波的干涉讓左邊有小幅起伏。
+(b) 全部反射，左邊形成機率為零的波節（完全的駐波），右邊有一段指數衰減的尾巴。}
+\label{fig:c5-step-density}
+\end{figure}
+
+\subsection{情況二：$E < V_0$——完全反射，但有滲入}
+
+區域 II 變成古典禁區，解是上一節的衰減指數：$\psi = C\,\ee^{-\kappa x}$，$\kappa = \frac{\sqrt{2m(V_0 - E)}}{\hbar}$。
+接合的計算和情況一完全一樣，只要把 $k_2$ 換成 $\ii\kappa$（因為 $\ee^{\ii(\ii\kappa)x} = \ee^{-\kappa x}$）：
+\begin{equation}\label{eq:c5-step-below}
+  \frac{B}{A} = \frac{k_1 - \ii\kappa}{k_1 + \ii\kappa}
+  \quad\Longrightarrow\quad
+  R = \left|\frac{B}{A}\right|^2 = \frac{k_1^2 + \kappa^2}{k_1^2 + \kappa^2} = 1 .
+\end{equation}
+\begin{symlist}
+\kappa & 衰減常數（上一節） \\
+|k_1 - \ii\kappa|^2 & 複數的絕對值平方 $=$ 實部$^2$ $+$ 虛部$^2$ $= k_1^2 + \kappa^2$（第 2 章）；分母同理 \\
+R = 1 & 完全反射 \\
+\end{symlist}
+分子與分母互為共軛，絕對值相同，所以 $R = 1$：\textbf{粒子一定被彈回來}，這和古典物理一致。
+但波函數在台階內不是零，而是 $C\,\ee^{-\kappa x}$——粒子在被彈回之前，會「伸一隻腳」進入禁區（圖~\ref{fig:c5-step-density}(b)）。
+這個衰減的部分稱為\kw{倏逝波}{evanescent wave}。它不帶走任何機率流（$\ee^{-\kappa x}$ 不是往任何方向「走」的波），
+所以穿透率 $T = 0$。
+
+\subsection{一個令人驚訝的結果：往下的台階也會反射}
+
+如果粒子從\textbf{高}的一邊往\textbf{低}的一邊走（例如從右邊飛向左邊，遇到一個「懸崖」），古典的球當然會掉下去、加速離開，絕不會回頭。
+但反射率公式 $R = \left(\frac{k_1 - k_2}{k_1 + k_2}\right)^2$ 對 $k_1$、$k_2$ 是對稱的——交換兩者，$R$ 不變。
+所以\textbf{量子粒子掉下懸崖時，也會以同樣的機率被「彈回來」！}
+
+\begin{simplebox}[白話版：光在玻璃表面的反射]
+這個現象你其實每天都看得到。光從空氣射入玻璃時，大約有 4\% 被反射（所以你在玻璃窗上看得到自己的倒影）；
+光從玻璃射出到空氣時，同樣有 4\% 被反射回玻璃裡。反射率的公式是
+$R = \left(\frac{n_1 - n_2}{n_1 + n_2}\right)^2$（$n$ 是折射率），和量子階梯的公式\textbf{形式完全一樣}！
+在量子力學中，波數 $k$ 扮演了「折射率」的角色：\textbf{只要波的性質突然改變，就會有部分反射，不管往哪個方向改變。}
+這正是粒子具有波動性的直接後果。
+\end{simplebox}
+
+\paragraph{用時間演化來想像。}如果入射的是一個波包，它打到台階後會分成一個往回走的小波包與一個往前走的大波包，
+兩部分的面積（機率）分別是 $R$ 與 $T$。但如果我們去偵測，\textbf{永遠只會在某一邊找到一個完整的粒子}，不會找到「半個電子」。
+\begin{physmeaning}[物理意義：階梯位能告訴我們什麼？]
+\textbf{1. 反射是波的本性。}古典粒子只要能量夠就一定通過；波在性質突變的地方一定部分反射。
+量子粒子兩者兼具：\textbf{偵測時是一顆顆的粒子，但「走哪條路」的機率由波決定。}
+
+\textbf{2. 機率流才是守恆的量。}$R + T = 1$ 描述的是「每秒進來多少、出去多少」，這是機率守恆的具體形式（第 4 章）。
+
+\textbf{3. 現實中的例子與應用}
+\begin{itemize}
+  \item \textbf{半導體元件中的接面：}電子從一種材料進入另一種材料時，位能會突然改變，產生部分反射，
+        影響元件的電阻。設計高速電晶體時必須考慮這一點。
+  \item \textbf{中子鏡與中子導管：}材料表面對中子而言就是一個位能台階，以很小的角度入射的慢中子會被完全反射。
+        研究用的中子源利用鍍鎳的「中子導管」把中子送到幾十公尺外的實驗站。
+  \item \textbf{光學抗反射鍍膜：}眼鏡與相機鏡頭上的鍍膜，就是用干涉把「台階反射」抵消掉；
+        量子元件中也有類似的設計（\S\ref{sec:c5-barrier} 的共振穿透）。
+\end{itemize}
+\end{physmeaning}
+
+\begin{think}
+一個電子以 $E = \SI{2}{eV}$ 從高 \SI{1}{eV} 的平台\textbf{往下}走到位能為 0 的區域（也就是從 $V = \SI{1}{eV}$ 掉到 $V = 0$）。
+它被反射的機率是多少？（提示：動能分別是 1 eV 與 2 eV。答：$\frac{k_1}{k_2} = \sqrt{\frac{1}{2}}$，$R = \left(\frac{1 - 0.707}{1 + 0.707}\right)^2 \approx 0.029$，約 3\%。）
+\end{think}
+
+% ------------------------------------------------------------
+\clearpage
+\section{位能障壁與量子穿隧}
+\label{sec:c5-barrier}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節看到：能量不足的粒子遇到台階會被完全反射，但波函數會以 $\ee^{-\kappa x}$ 滲進去一小段。
+如果台階無限長，這條尾巴最後衰減到零，粒子只能回頭。\\
+本節：\textbf{如果那堵「牆」只有有限的厚度呢？}尾巴還沒衰減完，牆就結束了——
+牆的另一邊會剩下一個小小的波。這代表粒子有一定的機率\textbf{穿過一堵古典上絕對穿不過的牆}。
+這就是\kw{量子穿隧}{quantum tunneling}，量子力學中最著名、應用最廣的現象之一。
+\end{bridge}
+
+\subsection{模型與古典預測}
+
+一堵高 $V_0$、厚 $a$ 的長方形牆，稱為\kw{位能障壁}{potential barrier}：
+\begin{equation}\label{eq:c5-barrier-V}
+  V(x) =
+  \begin{cases}
+    0, & x < 0 \quad\text{（區域 I）},\\[2pt]
+    V_0, & 0 < x < a \quad\text{（區域 II，障壁內）},\\[2pt]
+    0, & x > a \quad\text{（區域 III）}.
+  \end{cases}
+\end{equation}
+\begin{symlist}
+V_0 & 障壁的高度，單位 eV \\
+a & 障壁的厚度（寬度），單位 m 或 nm \\
+\end{symlist}
+粒子以能量 $E < V_0$ 從左邊飛來。\textbf{古典預測：100\% 被反射。}牆的另一邊永遠不會出現粒子。
+
+\subsection{三個區域的解}
+
+我們已經會解每一個區域了：
+\begin{equation}\label{eq:c5-barrier-sol}
+  \psi(x) =
+  \begin{cases}
+    A\,\ee^{\ii kx} + B\,\ee^{-\ii kx}, & x < 0,\\[2pt]
+    C\,\ee^{\kappa x} + D\,\ee^{-\kappa x}, & 0 < x < a,\\[2pt]
+    F\,\ee^{\ii kx}, & x > a.
+  \end{cases}
+\end{equation}
+\begin{symlist}
+k & 障壁外的波數 $\frac{\sqrt{2mE}}{\hbar}$（兩邊位能都是 0，所以相同） \\
+\kappa & 障壁內的衰減常數 $\frac{\sqrt{2m(V_0 - E)}}{\hbar}$ \\
+A,\ B & 入射波與反射波的振幅 \\
+C,\ D & 障壁內增長與衰減兩部分的係數 \\
+F & 穿透波的振幅；右邊只有往右走的波（沒有東西從右邊送波回來） \\
+\end{symlist}
+\textbf{注意：}障壁內兩個指數\textbf{都要保留}。在有限井的外面，我們丟掉了會爆炸的 $\ee^{\kappa x}$，因為那個區域延伸到無限遠；
+但障壁只有 $a$ 那麼厚，$\ee^{\kappa x}$ 最大只長到 $\ee^{\kappa a}$，不會爆炸，沒有理由丟掉。
+
+\subsection{接合與結果}
+
+在 $x = 0$ 和 $x = a$ 兩個邊界，$\psi$ 與 $\psi'$ 都要連續，共 4 條方程；未知數是 $B, C, D, F$（以 $A$ 為已知），剛好 4 個。
+代數雖然長，但每一步都和上一節一樣。
+
+\begin{mathnote}[（選讀）接合的步驟摘要]
+\textbf{$x = 0$：}$A + B = C + D$，$\ \ii k(A - B) = \kappa(C - D)$。\\
+\textbf{$x = a$：}$C\ee^{\kappa a} + D\ee^{-\kappa a} = F\ee^{\ii ka}$，$\ \kappa(C\ee^{\kappa a} - D\ee^{-\kappa a}) = \ii kF\ee^{\ii ka}$。\\
+由 $x = a$ 的兩條式子相加減，可以用 $F$ 表示 $C$ 與 $D$：
+\[
+  C = \frac{F\ee^{\ii ka}}{2}\left(1 + \frac{\ii k}{\kappa}\right)\ee^{-\kappa a}, \qquad
+  D = \frac{F\ee^{\ii ka}}{2}\left(1 - \frac{\ii k}{\kappa}\right)\ee^{\kappa a}.
+\]
+\begin{symlist}
+C,\ D & 用穿透振幅 $F$ 表示的障壁內係數 \\
+\end{symlist}
+再代入 $x = 0$ 的兩條式子，消去 $B$，得到 $\frac{F}{A}$，取絕對值平方，並用下面定義的 $\sinh$ 整理，就得到式~\eqref{eq:c5-T-exact}。
+（兩邊速度相同，所以 $T = \left|\frac{F}{A}\right|^2$，不需要乘速度比。）完整的代數留作習題 5.12 的選讀部分。
+\end{mathnote}
+
+\begin{mathnote}[新函數：雙曲正弦 $\sinh$]
+定義 $\sinh y \equiv \frac{\ee^{y} - \ee^{-y}}{2}$，讀作「雙曲正弦」\en{hyperbolic sine}。它和 $\sin$ 的名字相似，是因為 $\sin y = \frac{\ee^{\ii y} - \ee^{-\ii y}}{2\ii}$（第 2 章）——
+把虛數指數換成實數指數就得到 $\sinh$。它的性質：
+$\sinh 0 = 0$；$y$ 很小時 $\sinh y \approx y$；$y$ 很大時 $\ee^{-y}$ 可以忽略，$\sinh y \approx \frac{\ee^{y}}{2}$。
+例如 $\sinh 1 \approx 1.175$，$\sinh 5 \approx 74.2$，$\frac{\ee^5}{2} \approx 74.2$。
+\end{mathnote}
+
+\begin{keyidea}[長方形障壁的穿透率（精確結果，$E < V_0$）]
+\begin{equation}\label{eq:c5-T-exact}
+  T = \left[1 + \frac{V_0^2\,\sinh^2(\kappa a)}{4E\,(V_0 - E)}\right]^{-1} .
+\end{equation}
+\begin{symlist}
+T & 穿透率：粒子穿過障壁的機率 \\
+{[\ \cdots\ ]^{-1}} & 取倒數，即 $\frac{1}{1 + \cdots}$ \\
+\sinh^2(\kappa a) & $(\sinh(\kappa a))^2$；$\kappa a$ 是「障壁厚度 $\div$ 滲透深度」 \\
+V_0,\ E & 障壁高度與粒子能量 \\
+\end{symlist}
+反射率是 $R = 1 - T$。
+\end{keyidea}
+
+\subsection{厚障壁近似：$T \approx \ee^{-2\kappa a}$}
+
+在大多數實際問題中，障壁的厚度遠大於滲透深度，即 $\kappa a \gg 1$。這時：
+\begin{enumerate}
+  \item $\sinh(\kappa a) \approx \frac{\ee^{\kappa a}}{2}$，所以 $\sinh^2(\kappa a) \approx \frac{\ee^{2\kappa a}}{4}$，是一個巨大的數；
+  \item 括號中的 1 相對於巨大的第二項可以忽略，取倒數：
+\end{enumerate}
+\begin{equation}\label{eq:c5-T-thick}
+  T \approx \frac{4E(V_0 - E)}{V_0^2}\cdot\frac{4}{\ee^{2\kappa a}}
+  = 16\,\frac{E}{V_0}\left(1 - \frac{E}{V_0}\right)\ee^{-2\kappa a} .
+\end{equation}
+\begin{symlist}
+16\frac{E}{V_0}(1 - \frac{E}{V_0}) & 前置因子：介於 0 與 4 之間的一個「普通大小」的數 \\
+\ee^{-2\kappa a} & 指數因子：決定一切的部分 \\
+\end{symlist}
+前置因子只是一個數量級為 1 的數，而指數因子可以小到 $10^{-10}$、$10^{-40}$。所以作為估計，常常只寫
+
+\begin{keyidea}[穿隧機率的估計]
+\begin{equation}\label{eq:c5-T-approx}
+  T \approx \ee^{-2\kappa a}, \qquad \kappa = \frac{\sqrt{2m(V_0 - E)}}{\hbar} .
+\end{equation}
+\begin{symlist}
+T & 穿隧機率（數量級估計） \\
+\ee^{-2\kappa a} & $\ee$ 的「負 $2\kappa a$ 次方」 \\
+\kappa & 衰減常數，單位 \si{m^{-1}}；$\frac{1}{\kappa}$ 是滲透深度 \\
+a & 障壁厚度 \\
+2 & 來自「機率 $=$ 振幅的平方」：振幅衰減 $\ee^{-\kappa a}$，機率就衰減 $\ee^{-2\kappa a}$ \\
+m & 粒子質量：越重越難穿隧（$\kappa \propto \sqrt{m}$） \\
+V_0 - E & 能量「不足」的量：差得越多越難穿隧 \\
+\end{symlist}
+\end{keyidea}
+
+\paragraph{為什麼是 $\ee^{-2\kappa a}$？一個直觀的圖像。}波函數在障壁內以 $\ee^{-\kappa x}$ 衰減（$C$ 項很小，可忽略），
+走完厚度 $a$ 之後，振幅剩下原來的 $\ee^{-\kappa a}$ 倍。障壁右邊的波就從這個縮小了的振幅開始，所以穿透的機率約為 $(\ee^{-\kappa a})^2 = \ee^{-2\kappa a}$。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth, height=4.4cm,
+  xmin=-2, xmax=2, ymin=-2.2, ymax=2.4,
+  axis lines=left, axis on top, xtick={0,0.25}, xticklabels={$0$,$a$}, ytick={0},
+  xlabel={$x$}, ylabel={$\mathrm{Re}\,\psi(x)$}, clip=false,
+]
+\fill[qmgray!25] (axis cs:0,-2.2) rectangle (axis cs:0.25,2.4);
+\addplot[qmgray, thin] coordinates {(-2,0) (2,0)};
+\addplot[qmblue, very thick] coordinates {(-2.000,1.000) (-1.990,0.940) (-1.980,0.877) (-1.970,0.810) (-1.960,0.740) (-1.950,0.667) (-1.940,0.591) (-1.930,0.513) (-1.920,0.433) (-1.910,0.351) (-1.900,0.268) (-1.890,0.184) (-1.880,0.099) (-1.870,0.013) (-1.860,-0.072) (-1.850,-0.157) (-1.840,-0.242) (-1.830,-0.325) (-1.820,-0.408) (-1.810,-0.488) (-1.799,-0.567) (-1.789,-0.644) (-1.779,-0.718) (-1.769,-0.789) (-1.759,-0.857) (-1.749,-0.921) (-1.739,-0.982) (-1.729,-1.039) (-1.719,-1.092) (-1.709,-1.140) (-1.699,-1.184) (-1.689,-1.224) (-1.679,-1.258) (-1.669,-1.288) (-1.659,-1.312) (-1.649,-1.331) (-1.639,-1.345) (-1.629,-1.354) (-1.619,-1.357) (-1.609,-1.355) (-1.599,-1.347) (-1.589,-1.334) (-1.579,-1.316) (-1.569,-1.293) (-1.559,-1.264) (-1.549,-1.230) (-1.539,-1.192) (-1.529,-1.149) (-1.519,-1.101) (-1.509,-1.049) (-1.499,-0.993) (-1.489,-0.933) (-1.479,-0.869) (-1.469,-0.801) (-1.459,-0.731) (-1.449,-0.657) (-1.439,-0.581) (-1.429,-0.503) (-1.419,-0.423) (-1.409,-0.341) (-1.398,-0.257) (-1.388,-0.173) (-1.378,-0.088) (-1.368,-0.003) (-1.358,0.083) (-1.348,0.168) (-1.338,0.252) (-1.328,0.336) (-1.318,0.418) (-1.308,0.498) (-1.298,0.577) (-1.288,0.653) (-1.278,0.727) (-1.268,0.797) (-1.258,0.865) (-1.248,0.929) (-1.238,0.989) (-1.228,1.046) (-1.218,1.098) (-1.208,1.146) (-1.198,1.190) (-1.188,1.228) (-1.178,1.262) (-1.168,1.291) (-1.158,1.315) (-1.148,1.333) (-1.138,1.346) (-1.128,1.354) (-1.118,1.357) (-1.108,1.354) (-1.098,1.346) (-1.088,1.332) (-1.078,1.313) (-1.068,1.289) (-1.058,1.260) (-1.048,1.226) (-1.038,1.187) (-1.028,1.143) (-1.018,1.095) (-1.008,1.042) (-0.997,0.985) (-0.987,0.925) (-0.977,0.860) (-0.967,0.793) (-0.957,0.722) (-0.947,0.648) (-0.937,0.572) (-0.927,0.493) (-0.917,0.413) (-0.907,0.330) (-0.897,0.247) (-0.887,0.162) (-0.877,0.077) (-0.867,-0.008) (-0.857,-0.094) (-0.847,-0.179) (-0.837,-0.263) (-0.827,-0.346) (-0.817,-0.428) (-0.807,-0.508) (-0.797,-0.586) (-0.787,-0.662) (-0.777,-0.736) (-0.767,-0.806) (-0.757,-0.873) (-0.747,-0.937) (-0.737,-0.997) (-0.727,-1.053) (-0.717,-1.104) (-0.707,-1.152) (-0.697,-1.195) (-0.687,-1.233) (-0.677,-1.266) (-0.667,-1.294) (-0.657,-1.317) (-0.647,-1.335) (-0.637,-1.348) (-0.627,-1.355) (-0.617,-1.357) (-0.607,-1.353) (-0.596,-1.344) (-0.586,-1.330) (-0.576,-1.311) (-0.566,-1.286) (-0.556,-1.256) (-0.546,-1.221) (-0.536,-1.182) (-0.526,-1.137) (-0.516,-1.088) (-0.506,-1.035) (-0.496,-0.978) (-0.486,-0.917) (-0.476,-0.852) (-0.466,-0.784) (-0.456,-0.713) (-0.446,-0.639) (-0.436,-0.562) (-0.426,-0.483) (-0.416,-0.402) (-0.406,-0.320) (-0.396,-0.236) (-0.386,-0.152) (-0.376,-0.067) (-0.366,0.019) (-0.356,0.104) (-0.346,0.189) (-0.336,0.273) (-0.326,0.357) (-0.316,0.438) (-0.306,0.518) (-0.296,0.596) (-0.286,0.672) (-0.276,0.745) (-0.266,0.814) (-0.256,0.881) (-0.246,0.944) (-0.236,1.004) (-0.226,1.059) (-0.216,1.111) (-0.206,1.157) (-0.195,1.200) (-0.185,1.237) (-0.175,1.270) (-0.165,1.297) (-0.155,1.320) (-0.145,1.337) (-0.135,1.349) (-0.125,1.356) (-0.115,1.357) (-0.105,1.352) (-0.095,1.343) (-0.085,1.328) (-0.075,1.308) (-0.065,1.282) (-0.055,1.252) (-0.045,1.217) (-0.035,1.176) (-0.025,1.131) (-0.015,1.082) (-0.005,1.028) (0.005,0.972) (0.015,0.918) (0.025,0.867) (0.035,0.821) (0.045,0.777) (0.055,0.736) (0.065,0.699) (0.075,0.664) (0.085,0.632) (0.095,0.602) (0.105,0.575) (0.115,0.550) (0.125,0.527) (0.135,0.507) (0.145,0.488) (0.155,0.471) (0.165,0.456) (0.175,0.443) (0.185,0.432) (0.195,0.422) (0.206,0.414) (0.216,0.408) (0.226,0.403) (0.236,0.400) (0.246,0.399) (0.256,0.398) (0.266,0.397) (0.276,0.393) (0.286,0.389) (0.296,0.382) (0.306,0.374) (0.316,0.365) (0.326,0.354) (0.336,0.342) (0.346,0.328) (0.356,0.314) (0.366,0.297) (0.376,0.280) (0.386,0.262) (0.396,0.242) (0.406,0.222) (0.416,0.201) (0.426,0.179) (0.436,0.156) (0.446,0.132) (0.456,0.108) (0.466,0.084) (0.476,0.059) (0.486,0.034) (0.496,0.009) (0.506,-0.016) (0.516,-0.041) (0.526,-0.066) (0.536,-0.090) (0.546,-0.114) (0.556,-0.138) (0.566,-0.162) (0.576,-0.184) (0.586,-0.206) (0.596,-0.227) (0.607,-0.247) (0.617,-0.266) (0.627,-0.285) (0.637,-0.302) (0.647,-0.317) (0.657,-0.332) (0.667,-0.345) (0.677,-0.357) (0.687,-0.367) (0.697,-0.376) (0.707,-0.384) (0.717,-0.390) (0.727,-0.394) (0.737,-0.397) (0.747,-0.398) (0.757,-0.398) (0.767,-0.396) (0.777,-0.393) (0.787,-0.388) (0.797,-0.381) (0.807,-0.373) (0.817,-0.364) (0.827,-0.353) (0.837,-0.340) (0.847,-0.327) (0.857,-0.312) (0.867,-0.295) (0.877,-0.278) (0.887,-0.259) (0.897,-0.240) (0.907,-0.219) (0.917,-0.198) (0.927,-0.176) (0.937,-0.153) (0.947,-0.129) (0.957,-0.105) (0.967,-0.081) (0.977,-0.056) (0.987,-0.031) (0.997,-0.006) (1.008,0.019) (1.018,0.044) (1.028,0.069) (1.038,0.093) (1.048,0.117) (1.058,0.141) (1.068,0.164) (1.078,0.187) (1.088,0.209) (1.098,0.230) (1.108,0.250) (1.118,0.269) (1.128,0.287) (1.138,0.304) (1.148,0.319) (1.158,0.334) (1.168,0.347) (1.178,0.358) (1.188,0.369) (1.198,0.377) (1.208,0.385) (1.218,0.391) (1.228,0.395) (1.238,0.397) (1.248,0.399) (1.258,0.398) (1.268,0.396) (1.278,0.392) (1.288,0.387) (1.298,0.380) (1.308,0.372) (1.318,0.362) (1.328,0.351) (1.338,0.339) (1.348,0.325) (1.358,0.310) (1.368,0.293) (1.378,0.276) (1.388,0.257) (1.398,0.237) (1.409,0.217) (1.419,0.195) (1.429,0.173) (1.439,0.150) (1.449,0.126) (1.459,0.102) (1.469,0.078) (1.479,0.053) (1.489,0.028) (1.499,0.003) (1.509,-0.022) (1.519,-0.047) (1.529,-0.072) (1.539,-0.096) (1.549,-0.120) (1.559,-0.144) (1.569,-0.167) (1.579,-0.190) (1.589,-0.211) (1.599,-0.232) (1.609,-0.252) (1.619,-0.271) (1.629,-0.289) (1.639,-0.306) (1.649,-0.321) (1.659,-0.335) (1.669,-0.348) (1.679,-0.360) (1.689,-0.370) (1.699,-0.378) (1.709,-0.386) (1.719,-0.391) (1.729,-0.395) (1.739,-0.398) (1.749,-0.399) (1.759,-0.398) (1.769,-0.396) (1.779,-0.392) (1.789,-0.386) (1.799,-0.379) (1.810,-0.371) (1.820,-0.361) (1.830,-0.350) (1.840,-0.337) (1.850,-0.323) (1.860,-0.308) (1.870,-0.291) (1.880,-0.273) (1.890,-0.255) (1.900,-0.235) (1.910,-0.214) (1.920,-0.192) (1.930,-0.170) (1.940,-0.147) (1.950,-0.123) (1.960,-0.099) (1.970,-0.075) (1.980,-0.050) (1.990,-0.025) (2.000,-0.000)};
+\node[font=\small, anchor=south, align=center] at (axis cs:-1.0,1.95) {\ding{172} 入射波 $+$ 反射波};
+\node[font=\small, anchor=south, align=center] at (axis cs:0.125,2.4) {\ding{173} 障壁內衰減};
+\node[font=\small, anchor=south, align=center] at (axis cs:1.15,0.55) {\ding{174} 穿透波：振幅小，但不是零};
+\end{axis}
+\end{tikzpicture}
+\caption{穿過障壁的波函數實部（精確解；取 $E = \frac{V_0}{2}$、$\kappa a \approx 1.57$，此時 $T \approx 16\%$）。
+左邊入射波與反射波疊加，振幅起伏；障壁內（灰色）波函數以指數衰減；右邊剩下一個振幅較小、但完整的行進波。
+實際的穿隧問題中 $\kappa a$ 通常大得多，右邊的波會小到在圖上看不見。}
+\label{fig:c5-barrier-wf}
+\end{figure}
+
+\subsection{數字感：穿隧對厚度極度敏感}
+
+\begin{example}[電子穿過 0.5 nm 的障壁]
+能量 $E = \SI{1.0}{eV}$ 的電子遇到高 $V_0 = \SI{5.0}{eV}$、厚 $a = \SI{0.50}{nm}$ 的障壁。
+(a) 估計穿隧機率。(b) 厚度增加到 \SI{1.0}{nm} 呢？(c) 換成質子（厚度 0.50 nm）呢？
+\begin{solution}
+\textbf{(a)}先求 $\kappa$：
+\[
+  \kappa = \sqrt{\frac{V_0 - E}{\ \frac{\hbar^2}{2m_e}\ }} = \sqrt{\frac{\SI{4.0}{eV}}{\SI{0.0381}{eV.nm^2}}} \approx \SI{10.25}{nm^{-1}},
+  \qquad 2\kappa a = 2 \times 10.25 \times 0.50 \approx 10.25 .
+\]
+\begin{symlist}
+\kappa & 衰減常數，滲透深度 $\frac{1}{\kappa} \approx \SI{0.098}{nm}$ \\
+2\kappa a & 指數；障壁厚度約是滲透深度的 5 倍 \\
+\end{symlist}
+\[
+  T \approx \ee^{-10.25} \approx \num{3.5e-5};
+  \qquad
+  \text{含前置因子：}\ 16 \times 0.2 \times 0.8 \times \num{3.5e-5} \approx \num{9.1e-5}.
+\]
+\begin{symlist}
+16 \times 0.2 \times 0.8 & 前置因子 $16\frac{E}{V_0}(1 - \frac{E}{V_0})$，$\frac{E}{V_0} = 0.2$，約 2.56 \\
+\end{symlist}
+精確公式~\eqref{eq:c5-T-exact} 給出 $\num{9.08e-5}$，與含前置因子的近似幾乎相同。大約每一萬個電子有一個穿過去。
+
+\textbf{(b)}$a = \SI{1.0}{nm}$：$2\kappa a \approx 20.5$，$T \approx 2.56 \times \ee^{-20.5} \approx \num{3.2e-9}$。
+\textbf{厚度加倍，穿隧機率變成約三萬分之一。}
+
+\textbf{(c)}質子質量是電子的 1836 倍，$\kappa$ 變成 $\sqrt{1836} \approx 42.8$ 倍，約 \SI{439}{nm^{-1}}，
+$2\kappa a \approx 439$，$T \approx \ee^{-439} \approx 10^{-191}$——實際上等於零。
+\end{solution}
+\end{example}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[
+  width=0.78\textwidth, height=4.8cm,
+  xmin=0.05, xmax=1.2, ymin=1e-11, ymax=1.5,
+  xlabel={障壁厚度 $a$ (nm)}, ylabel={穿透率 $T$（對數刻度）},
+  axis lines=left, samples=120, domain=0.05:1.2,
+  legend style={at={(0.97,0.97)}, anchor=north east, font=\small, fill=white, draw=gray!40},
+  ytick={1e-10,1e-8,1e-6,1e-4,1e-2,1},
+]
+\addplot[qmblue, very thick] {1/(1 + 25*(sinh(10.246*x))^2/(4*1*4))};
+\addlegendentry{精確公式}
+\addplot[qmorange, thick, dashed] {exp(-2*10.246*x)};
+\addlegendentry{$\ee^{-2\kappa a}$}
+\addplot[qmred, thick, dotted] {2.56*exp(-2*10.246*x)};
+\addlegendentry{$16\frac{E}{V_0}(1-\frac{E}{V_0})\ee^{-2\kappa a}$}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{電子（$E = \SI{1}{eV}$）穿過高 \SI{5}{eV} 的障壁時，穿透率與厚度的關係。縱軸是\textbf{對數刻度}：每往上一格，機率大 100 倍。
+在對數圖上，指數衰減是一條直線——厚度每增加約 0.11 nm，穿透率就降為十分之一。
+$\ee^{-2\kappa a}$ 與精確值只差一個約 2.6 倍的常數，在對數圖上幾乎看不出差別。}
+\label{fig:c5-T-vs-a}
+\end{figure}
+
+\begin{mathnote}[讀懂對數刻度]
+普通的座標軸上，每一格代表「加上」一個固定的量（例如 +1）；\kw{對數刻度}{logarithmic scale}上，每一格代表「乘上」一個固定的倍數（例如 $\times 10$）。
+當數字橫跨很多個數量級時（例如從 1 到 $10^{-10}$），只有對數刻度才畫得下。
+一個指數函數 $y = \ee^{-cx}$ 取對數後是 $\ln y = -cx$，是一條直線，所以在對數圖上指數衰減看起來是\textbf{直線}，斜率代表衰減得多快。
+\end{mathnote}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+粒子 & $V_0 - E$ & 厚度 $a$ & $2\kappa a$ & 穿透率 $T$（精確） \\
+\midrule
+電子 & 4 eV & 0.2 nm & 4.1 & $\num{4.2e-2}$ \\
+電子 & 4 eV & 0.5 nm & 10.2 & $\num{9.1e-5}$ \\
+電子 & 4 eV & 1.0 nm & 20.5 & $\num{3.2e-9}$ \\
+質子 & 4 eV & 0.5 nm & 439 & $\sim 10^{-191}$ \\
+人（\SI{70}{kg}） & 約 1 J & \SI{10}{cm}（一面牆） & $\sim \num{2e34}$ & $\sim 10^{-10^{34}}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+最後一列告訴我們：人要穿過一面牆，穿隧機率是 $10^{-10^{34}}$——小數點後面要寫 $10^{34}$ 個零才輪到第一個非零數字。
+就算每一秒嘗試一兆次、試到宇宙終結，也完全不可能發生。\textbf{穿隧只在微觀世界裡是「看得見」的。}
+
+\subsection{能量高於障壁時：共振穿透}
+
+如果 $E > V_0$，障壁內也是古典允許區，解是振盪的 $\ee^{\pm\ii k_2x}$，$k_2 = \frac{\sqrt{2m(E - V_0)}}{\hbar}$。
+結果是把 $\sinh(\kappa a)$ 換成 $\sin(k_2 a)$：
+\begin{equation}\label{eq:c5-T-above}
+  T = \left[1 + \frac{V_0^2\,\sin^2(k_2 a)}{4E\,(E - V_0)}\right]^{-1}, \qquad E > V_0 .
+\end{equation}
+\begin{symlist}
+k_2 & 障壁內的波數 \\
+\sin^2(k_2a) & 在 0 與 1 之間振盪 \\
+\end{symlist}
+當 $k_2a = n\pi$（障壁剛好裝下整數個半波長）時，$\sin(k_2a) = 0$，$T = 1$：\textbf{完全穿透，一點都不反射！}
+這稱為\kw{共振穿透}{resonant transmission}。原因是障壁前緣與後緣的兩個反射波剛好互相抵消（相消干涉）——和相機鏡頭的抗反射鍍膜是同一個道理。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.85\textwidth, height=4.6cm,
+  xmin=0, xmax=6, ymin=0, ymax=1.12,
+  xlabel={$\frac{E}{V_0}$}, ylabel={穿透率 $T$},
+  axis lines=left, samples=400,
+  legend style={at={(0.97,0.04)}, anchor=south east, font=\small, fill=white, draw=gray!40},
+]
+% V0 = 5 eV, a = 1 nm, electron: kappa a = sqrt(5(1-x)/0.0381)*1
+\addplot[qmblue, very thick, domain=0.005:0.999] {1/(1 + 1/(4*x*(1-x))*(sinh(sqrt(5*(1-x)/0.0381)))^2)};
+\addlegendentry{量子（$V_0 = 5$ eV，$a = 1$ nm 的電子）}
+\addplot[qmblue, very thick, domain=1.001:6, forget plot] {1/(1 + 1/(4*x*(x-1))*(sin(deg(sqrt(5*(x-1)/0.0381))))^2)};
+\addplot[qmgray, dashed, thick] coordinates {(0,0) (1,0) (1,1) (6,1)};
+\addlegendentry{古典}
+\node[qmred, font=\small, align=center] (c5res) at (axis cs:2.9,0.55) {共振穿透：$T = 1$};
+\draw[->, qmred, thick] (c5res.north west) -- (axis cs:1.30,0.99);
+\draw[->, qmred, thick] (c5res.north) -- (axis cs:1.68,0.99);
+\draw[->, qmred, thick] (c5res.north east) -- (axis cs:2.20,0.99);
+\end{axis}
+\end{tikzpicture}
+\caption{穿透率與能量的關係。$E < V_0$ 時 $T$ 很小（穿隧，這個厚度下幾乎看不到），$E > V_0$ 時 $T$ 在 1 以下振盪，
+並在特定能量達到 1（共振穿透）。古典的預測（灰色虛線）則是簡單的「0 或 1」。}
+\label{fig:c5-T-vs-E}
+\end{figure}
+
+\subsection{穿隧的物理意義}
+
+\conceptcard{量子穿隧}{quantum tunneling}
+{粒子穿過一個能量不足、古典上無法越過的位能障壁的現象。它的機率大約是 $T \approx \ee^{-2\kappa a}$，
+ 對障壁厚度 $a$、高度（經由 $\kappa$）與粒子質量都極度敏感。}
+{1 eV 的電子穿過 5 eV 高、0.5 nm 厚的障壁：機率約 $10^{-4}$；厚度加倍變成約 $10^{-9}$；換成質子變成 $10^{-191}$。}
+{掃描穿隧顯微鏡、快閃記憶體、穿隧二極體、約瑟夫森接面（超導量子位元）；自然界中的 $\alpha$ 衰變、太陽的核融合、
+ 某些酵素中的質子與電子轉移反應。下一節詳細介紹。}
+{想像把一顆球滾向一座小山坡，但球的速度不夠爬上山頂。古典的球一定滾回來。
+ 量子的「球」像是一團霧：大部分霧被山擋回來，但有一小縷會從山的另一邊冒出來——山越薄，冒出來的越多。
+ 不過要記得：偵測時你永遠只會在某一邊找到一整顆球，而不是一縷霧。
+ 光學中也有一模一樣的現象：光在玻璃內全反射時會滲出界面一點點，若另一塊玻璃貼得極近，一部分光就會「跳」過去，稱為受挫全反射。}
+
+\begin{keyidea}[小心兩個常見的誤解]
+\textbf{(1)「粒子借了能量翻過山頂」？}不是。穿過去的粒子能量仍然是 $E$，一點都沒有變，它也從來沒有「在山頂上」。
+穿隧純粹是波動的結果：波函數在障壁內雖然衰減，但從未變成零。
+
+\textbf{(2)「穿隧的粒子在障壁中間被抓到」？}如果你在障壁內放一個偵測器，確實有機會在那裡偵測到粒子，
+但正如 \S\ref{sec:c5-finite} 所說，這個定位會給它足夠的能量，它已經不再是「能量不足」的粒子了。
+\end{keyidea}
+
+
+
+
+
+% ------------------------------------------------------------
+\clearpage
+\section{穿隧的應用：從顯微鏡到太陽}
+\label{sec:c5-tunnel-apps}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+上一節得到了穿隧機率 $T \approx \ee^{-2\kappa a}$，並看到它對厚度、高度、質量極度敏感。\\
+本節：\textbf{這個「極度敏感」在真實世界中有什麼用？}我們會看到，穿隧不只是教科書上的奇特現象：
+它讓我們「看見」單一原子、解釋了放射性元素的半衰期為何從微秒到百億年、讓太陽得以發光、
+讓你的手機記住照片，也造就了一種特別的電子元件。
+先準備一個工具：真實的障壁很少是長方形的。
+\end{bridge}
+
+\subsection{工具：任意形狀的障壁}
+
+長方形障壁的 $\kappa$ 處處相同。如果障壁的高度 $V(x)$ 隨位置改變，$\kappa$ 也會隨位置改變：
+$\kappa(x) = \frac{\sqrt{2m(V(x) - E)}}{\hbar}$。一個簡單的想法是：把障壁切成很多片很薄的長方形，
+每一片的厚度是 $\Delta x$，穿過第 $i$ 片的機率約為 $\ee^{-2\kappa_i\Delta x}$。
+要穿過整個障壁，必須一片接一片地穿過去，機率相乘：
+\begin{equation}\label{eq:c5-wkb}
+  T \approx \ee^{-2\kappa_1\Delta x}\cdot\ee^{-2\kappa_2\Delta x}\cdots
+  = \ee^{-2\sum_i \kappa_i\Delta x}
+  \ \xrightarrow{\ \Delta x \to 0\ }\
+  \exp\!\left(-2\int_{x_1}^{x_2}\kappa(x)\,\dd x\right).
+\end{equation}
+\begin{symlist}
+\kappa(x) & 位置 $x$ 處的衰減常數 \\
+\Delta x & 每一片的厚度 \\
+\sum_i & 把所有片加起來；$\Delta x \to 0$ 時變成積分 \\
+x_1,\ x_2 & 障壁的起點與終點：$V(x) = E$ 的兩個轉折點 \\
+\exp(y) & 就是 $\ee^{y}$，在指數很長時用這種寫法比較清楚 \\
+\end{symlist}
+這是 WKB 近似（第 12 章會再介紹）給出的穿隧公式。它的意思很直觀：\textbf{把「障壁有多難穿」沿著整段路加起來}。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[->] (-0.3,0) -- (9.5,0) node[right] {$x$};
+  \draw[->] (0,-0.2) -- (0,4.2) node[above] {$V(x)$};
+  \foreach \i in {0,...,13} {
+    \pgfmathsetmacro{\xl}{2.2+\i*0.4}
+    \pgfmathsetmacro{\xm}{\xl+0.2}
+    \pgfmathsetmacro{\h}{3.6*exp(-((\xm-5)^2)/3.2)}
+    \fill[qmteal!25, draw=qmteal!60] (\xl,0) rectangle ({\xl+0.4},\h);
+  }
+  \draw[qmblue, very thick, domain=0.3:9.3, samples=120, smooth] plot (\x, {3.6*exp(-((\x-5)^2)/3.2)});
+  \draw[qmred, dashed, thick] (0,1.2) -- (9.3,1.2) node[right] {$E$};
+  \fill[qmred] (3.12,1.2) circle (2pt) node[below left] {$x_1$};
+  \fill[qmred] (6.88,1.2) circle (2pt) node[below right] {$x_2$};
+  \node[align=left, anchor=west] at (6.9,3.4) {把障壁切成許多薄片，\\每片近似為長方形};
+\end{tikzpicture}
+\caption{任意形狀的障壁可以看成許多薄的長方形障壁串在一起。穿過全部的機率是各片穿透率的乘積，
+指數相加後變成積分 $\int_{x_1}^{x_2}\kappa(x)\,\dd x$。只有 $V > E$ 的部分（兩個轉折點之間）才對衰減有貢獻。}
+\label{fig:c5-wkb}
+\end{figure}
+
+\subsection{掃描穿隧顯微鏡：看見單一原子}
+
+\paragraph{原理。}把一根極尖銳的金屬針（理想情況下，針尖只有一個原子）移到導電樣品表面上方約 0.5--1 nm 處，
+在兩者之間加上一個小電壓（約 0.01--1 V）。針尖與樣品之間是真空，對電子而言就是一個障壁，
+高度約等於金屬的功函數（第 1 章，約 4--5 eV），厚度就是針尖到表面的距離 $d$。
+電子以穿隧的方式通過這段真空，形成約 1 nA（十億分之一安培）的\kw{穿隧電流}{tunneling current}。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=0.78]
+  % 樣品原子
+  \foreach \x in {0,1,...,9} { \shade[ball color=qmblue!60] (\x*0.9,0) circle (0.42); }
+  \shade[ball color=qmorange] (4.5,0.78) circle (0.42);
+  % 針尖
+  \fill[qmgray!60] (3.3,4.6) -- (5.7,4.6) -- (4.7,2.4) -- (4.3,2.4) -- cycle;
+  \shade[ball color=qmgray] (4.5,2.1) circle (0.35);
+  \draw[<->, qmred, thick] (5.2,1.25) -- (5.2,1.75) node[midway, right] {$d \approx$ 0.5--1 nm};
+  % 穿隧電子
+  \foreach \y in {1.35,1.55} { \draw[->, qmteal, thick] (4.45,1.75) -- (4.45,\y); }
+  \node[qmteal, anchor=east] at (4.1,1.55) {穿隧電流 $I$};
+  % 電路
+  \draw[thick] (5.7,4.3) -- (8.5,4.3) -- (8.5,2.9);
+  \draw[thick] (8.2,2.9) -- (8.8,2.9);
+  \draw[thick] (8.35,2.7) -- (8.65,2.7);
+  \draw[thick] (8.5,2.7) -- (8.5,-0.8) -- (8.1,-0.8);
+  \node[anchor=west] at (8.9,2.8) {偏壓 $V$};
+  \draw[thick] (8.1,-0.8) -- (-0.2,-0.8) -- (-0.2,-0.42);
+  \node[anchor=west] at (1.0,-1.2) {導電樣品};
+  \node[anchor=east, align=right] at (3.1,4.1) {壓電掃描器\\（控制針尖位置，\\精度優於 0.01 nm）};
+  % 掃描軌跡
+  \draw[->, dashed, qmpurple, thick] (0.2,1.9) .. controls (2.5,1.9) and (3.4,1.9) .. (3.9,2.4) .. controls (4.3,2.85) and (4.7,2.85) .. (5.1,2.4) .. controls (5.6,1.9) and (6.5,1.9) .. (7.8,1.9);
+  \node[qmpurple, anchor=south] at (1.4,1.95) {針尖的掃描軌跡};
+\end{tikzpicture}
+\caption{掃描穿隧顯微鏡的示意圖（比例誇張）。回饋電路持續調整針尖的高度，讓穿隧電流保持固定；
+針尖掃過突起的原子（橘色）時會自動抬高。記錄針尖的高度，就得到表面的「地形圖」。}
+\label{fig:c5-stm}
+\end{figure}
+
+\paragraph{為什麼解析度這麼高？}因為 $I \propto T \approx \ee^{-2\kappa d}$。以功函數 $\phi \approx \SI{4.5}{eV}$ 估計：
+\begin{equation}\label{eq:c5-stm}
+  \kappa = \sqrt{\frac{\phi}{\ \frac{\hbar^2}{2m_e}\ }} = \sqrt{\frac{4.5}{0.0381}}\ \mathrm{nm^{-1}} \approx \SI{10.9}{nm^{-1}},
+  \qquad
+  \frac{I(d)}{I(d + \SI{0.1}{nm})} = \ee^{2\kappa \times \SI{0.1}{nm}} \approx \ee^{2.17} \approx 8.8 .
+\end{equation}
+\begin{symlist}
+\phi & 功函數，這裡就是障壁高度 $V_0 - E$（電子在金屬中的能量比真空低 $\phi$） \\
+\kappa & 真空障壁中的衰減常數 \\
+I(d) & 針尖與表面距離為 $d$ 時的穿隧電流 \\
+\end{symlist}
+\textbf{距離每改變 0.1 nm（大約一個原子直徑的三分之一），電流就改變將近 9 倍！}
+這種極端的敏感度，讓 STM 能分辨 0.01 nm 以下的高度變化。而且電流幾乎全部來自針尖最突出的那\textbf{一個}原子
+（第二近的原子距離遠了約 0.1 nm 以上，貢獻少了近 10 倍），所以橫向解析度也能達到原子等級。
+
+\conceptcard{掃描穿隧顯微鏡}{scanning tunneling microscope, STM}
+{利用針尖與樣品之間的穿隧電流對距離極度敏感（$I \propto \ee^{-2\kappa d}$）的特性，逐點掃描，繪出表面原子排列的顯微鏡。}
+{距離改變 0.1 nm，電流改變約 9 倍；可分辨單一原子，垂直解析度優於 0.01 nm。
+ 1981 年由 IBM 蘇黎世實驗室的賓寧\en{Gerd Binnig}與羅雷爾\en{Heinrich Rohrer}發明，1986 年獲諾貝爾物理獎。}
+{研究半導體與金屬表面、觀察分子吸附與化學反應；它甚至可以\textbf{移動}單一原子：1989 年 IBM 的艾格勒\en{Don Eigler}團隊
+ 用 STM 把 35 個氙原子排成「IBM」三個字母。後來發展出的原子力顯微鏡（AFM）等「掃描探針顯微術」已成為奈米科技的標準工具。}
+{就像在黑暗中用手指在點字書上摸索：手指（針尖）離紙面越近，「感覺」（電流）就越強，而且這個感覺極度靈敏，
+ 連一個凸點（原子）的高低都摸得出來。}
+
+\subsection{$\alpha$ 衰變：蓋莫夫的勝利}
+
+\paragraph{謎題。}許多重原子核會自發地放出一個 \kw{$\alpha$ 粒子}{alpha particle}（氦原子核：2 個質子 $+$ 2 個中子）。
+20 世紀初的實驗發現兩件怪事：
+\begin{enumerate}
+  \item 放出的 $\alpha$ 粒子能量只有約 4--9 MeV，但原子核周圍的電排斥形成一道高約 25--30 MeV 的「庫侖障壁」。
+        $\alpha$ 粒子的能量遠不夠翻過去，古典上根本出不來。
+  \item 半衰期（一半原子核衰變所需的時間）橫跨了\textbf{二十多個數量級}：釙-212 只有 0.3 微秒，鈾-238 長達 45 億年；
+        而它們的 $\alpha$ 粒子能量只差了約兩倍（8.95 MeV 對 4.27 MeV）。
+        1911 年蓋革\en{Hans Geiger}與努塔爾\en{John Nuttall}從實驗數據整理出經驗規律：能量越高，半衰期越短，而且是極度敏感的關係。
+\end{enumerate}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.85\textwidth, height=6.2cm,
+  xmin=0, xmax=75, ymin=-45, ymax=62,
+  xlabel={與原子核中心的距離 $r$ (fm)}, ylabel={$\alpha$ 粒子的位能 $V(r)$ (MeV)},
+  axis lines=left, samples=200, clip=false,
+]
+\fill[qmred!15, domain=9.3:60.7, samples=100] (axis cs:9.3,4.27) -- plot[domain=9.3:60.7] (\x, {259.2/\x}) -- (axis cs:60.7,4.27) -- cycle;
+\addplot[qmblue, very thick, domain=0:9.3] {-40};
+\addplot[qmblue, very thick] coordinates {(9.3,-40) (9.3,27.87)};
+\addplot[qmblue, very thick, domain=9.3:75] {259.2/x};
+\addplot[qmred, dashed, thick, domain=0:75] {4.27};
+\addplot[black, thin, domain=0:75] {0};
+\node[font=\small, anchor=south east, qmred] at (axis cs:74,5) {$E_\alpha = \SI{4.27}{MeV}$};
+\node[font=\small, align=center] at (axis cs:4.65,-30) {核力\\位能井};
+\node[font=\small, anchor=west, align=left] at (axis cs:11,33) {\ding{172} 庫侖障壁頂端約 28 MeV};
+\node[font=\small, anchor=west, align=left, qmred] (c5al) at (axis cs:44,55) {\ding{173} 要穿過的區域（紅色）：\\從 $R \approx 9$ fm 到 $b \approx 61$ fm};
+\draw[->, qmred, thick] (c5al.south west) -- (axis cs:30,6.5);
+\draw[<->] (axis cs:9.3,-6) -- node[below, font=\small] {$b - R$} (axis cs:60.7,-6);
+\node[font=\small, anchor=south west] at (axis cs:9.5,-39) {$R$};
+\node[font=\small, anchor=north] at (axis cs:60.7,-1) {$b$};
+\end{axis}
+\end{tikzpicture}
+\caption{鈾-238 衰變時，$\alpha$ 粒子感受到的位能（示意）。原子核內部是強核力造成的深井；
+原子核外是 $\alpha$ 粒子（$+2e$）與剩下的釷原子核（$+90e$）之間的庫侖排斥 $V = \frac{2 \times 90 \times \SI{1.44}{MeV.fm}}{r}$。
+$\alpha$ 粒子的能量（紅色虛線）遠低於障壁頂端，它必須穿過紅色的區域才能逃出。}
+\label{fig:c5-alpha}
+\end{figure}
+
+\paragraph{蓋莫夫的想法（1928）。}俄裔物理學家\kw{蓋莫夫}{George Gamow}（以及同時獨立提出的格尼\en{Ronald Gurney}與康登\en{Edward Condon}）
+把 $\alpha$ 粒子想成在原子核內來回彈跳的粒子，每撞到一次庫侖障壁，就有 $T$ 的機率穿隧出去。於是
+\begin{equation}\label{eq:c5-gamow}
+  \text{每秒衰變的機率} = f \times T, \qquad
+  T \approx \exp\!\left(-2\int_R^b \frac{\sqrt{2m_\alpha\big(V(r) - E\big)}}{\hbar}\,\dd r\right).
+\end{equation}
+\begin{symlist}
+f & $\alpha$ 粒子每秒撞擊障壁的次數，約為 $\frac{v}{2R} \sim 10^{21}$ 次每秒 \\
+v & $\alpha$ 粒子在核內的速度 \\
+R & 原子核半徑，約 9 fm（1 fm $=$ 飛米 $= \SI{e-15}{m}$） \\
+b & 外側轉折點：$V(b) = E$ 的位置，$b = \frac{2Z \times \SI{1.44}{MeV.fm}}{E}$ \\
+Z & 衰變後剩下的原子核的質子數（鈾-238 衰變成釷，$Z = 90$） \\
+\SI{1.44}{MeV.fm} & $\frac{e^2}{4\pi\varepsilon_0}$ 的值：兩個基本電荷相距 1 fm 時的電位能是 1.44 MeV \\
+m_\alpha & $\alpha$ 粒子質量 \\
+\end{symlist}
+這正是式~\eqref{eq:c5-wkb}：把障壁從 $R$ 到 $b$ 的「難穿程度」加起來。
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+原子核 & $E_\alpha$ (MeV) & 指數 $2\int\kappa\,\dd r$ & 穿隧機率 $T$ & 蓋莫夫模型的半衰期 & 實驗半衰期 \\
+\midrule
+釙-212 & 8.95 & 33 & $\sim 10^{-14}$ & 約 0.1 μs & 0.3 μs \\
+鐳-226 & 4.87 & 73 & $\sim 10^{-32}$ & 約 2000 年 & 1600 年 \\
+鈾-238 & 4.27 & 89 & $\sim 10^{-39}$ & 約 100 億年 & 45 億年 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{讀這張表。}能量只差兩倍，指數卻從 33 變成 89，$\ee^{-33}$ 與 $\ee^{-89}$ 相差 $\ee^{56} \approx 10^{24}$ 倍——
+這就是半衰期橫跨二十多個數量級的原因。一個如此簡單的模型（原子核半徑用粗略的公式估計、撞擊頻率只是數量級），
+就能在二十多個數量級的範圍內，把半衰期算到只差幾倍。\textbf{這是量子力學第一次成功解釋原子核的現象}，
+也讓蓋革—努塔爾經驗規律有了理論基礎。
+
+\begin{physmeaning}[物理意義：為什麼穿隧讓半衰期如此極端？]
+\textbf{1. 指數放大一切。}穿隧機率是 $\ee^{-(\text{某個數})}$，而「某個數」又與能量、距離有關。
+能量的小改變 $\to$ 指數的中等改變 $\to$ 機率的巨大改變。這是所有穿隧現象的共同特徵。
+
+\textbf{2. 放射性是機率性的。}我們無法預測某\textbf{一個}鈾原子核何時衰變，只能說它每秒衰變的機率是多少——
+這正是第 3 章的機率詮釋在原子核中的直接展現。
+
+\textbf{3. 應用：}放射性定年（鈾—鉛定年測出地球年齡約 45 億年）、煙霧偵測器中的鋂-241 $\alpha$ 源、
+太空探測器（如航海家號）使用的放射性同位素熱電發電機（使用鈽-238 的 $\alpha$ 衰變產生熱）。
+\end{physmeaning}
+
+\subsection{太陽的核融合：沒有穿隧，太陽就不會發光}
+
+\paragraph{謎題。}太陽的能量來自\kw{核融合}{nuclear fusion}：四個氫原子核（質子）經過一連串反應融合成一個氦原子核，
+放出能量。第一步是兩個質子靠近到約 1 fm 以內，讓強核力發揮作用。但兩個質子都帶正電，互相排斥：
+在約 2 fm 的距離，庫侖位能約為 $\frac{\SI{1.44}{MeV.fm}}{\SI{2}{fm}} \approx \SI{0.7}{MeV}$。
+
+太陽核心的溫度約 1570 萬 K，對應的熱能 $k_BT \approx \SI{1.35}{keV}$（第 1 章：$k_BT$ 是熱運動的典型能量），
+\textbf{只有障壁高度的約五百分之一}。古典物理下，質子能量要達到 $k_BT$ 的 500 倍，機率約為 $\ee^{-500}$，大約是 $10^{-230}$。
+太陽裡約有 $10^{57}$ 個質子——就算把它們全部加起來，古典物理預測太陽\textbf{一次融合反應都不會發生}。
+
+\paragraph{穿隧解決了問題。}1929 年，阿特金森\en{Robert Atkinson}與豪特曼斯\en{Fritz Houtermans}把蓋莫夫的穿隧理論應用到恆星上。
+能量只有幾 keV 的質子，雖然無法翻過 0.7 MeV 的障壁，卻有機會\textbf{穿過去}。
+用同樣的方法計算，幾 keV 的質子穿過庫侖障壁的機率約為 $10^{-4}$ 到 $10^{-9}$——仍然很小，但比古典的 $10^{-230}$ 大了兩百多個數量級。
+配合巨大的質子數目，這就足以讓太陽以我們觀測到的功率穩定燃燒。
+（兩個質子融合還需要一次「弱交互作用」把一個質子變成中子，這一步非常慢，所以太陽能穩定燃燒約一百億年，而不是一下子燒完。）
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\textwidth, height=4.5cm,
+  xmin=0, xmax=20, ymin=0, ymax=1.15,
+  xlabel={質子能量 $E$ (keV)}, ylabel={相對大小},
+  axis lines=left, samples=200, domain=0.3:20, ytick=\empty,
+  legend style={at={(0.5,-0.38)}, anchor=north, font=\small, fill=white, draw=gray!40},
+]
+\addplot[qmorange, very thick] {exp(-x/1.35)};
+\addlegendentry{熱分布：能量為 $E$ 的質子有多少（$\propto \ee^{-\frac{E}{k_BT}}$）}
+\addplot[qmblue, very thick] {exp(-sqrt(493/x))/exp(-sqrt(493/20))};
+\addlegendentry{穿隧機率（隨能量急速增加，相對值）}
+\addplot[qmred, very thick, fill=qmred!20] {exp(-x/1.35 - sqrt(493/x))/exp(-6.09/1.35 - sqrt(493/6.09))*0.6} \closedcycle;
+\addlegendentry{兩者相乘：實際發生融合的能量}
+\node[qmred, font=\small, anchor=south] at (axis cs:6.1,0.62) {蓋莫夫峰（約 6 keV）};
+\end{axis}
+\end{tikzpicture}
+\caption{太陽核心的核融合發生在哪個能量？能量越高的質子越少（橘色，熱分布），但能量越高越容易穿隧（藍色）。
+兩者的乘積（紅色）在約 6 keV 處形成一個窄峰，稱為\kw{蓋莫夫峰}{Gamow peak}：絕大多數融合反應由能量約為 $k_BT$ 四、五倍的質子透過穿隧完成。
+（三條曲線各自縮放到方便比較的高度。）}
+\label{fig:c5-gamow-peak}
+\end{figure}
+
+\subsection{快閃記憶體：把電子關進籠子，需要時再讓它穿隧}
+
+你的手機、隨身碟、固態硬碟（SSD）裡的資料都存在\kw{快閃記憶體}{flash memory}中，
+它的核心是一種特殊的電晶體，在一般的控制閘極下方，多了一個四面都被絕緣體（二氧化矽，SiO$_2$）包圍的\kw{浮動閘極}{floating gate}。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=0.82]
+  \begin{scope}
+    \fill[qmgray!30] (0,0) rectangle (7,1.2);
+    \node at (3.5,0.45) {矽基板（通道）};
+    \fill[qmblue!15] (0.6,1.2) rectangle (6.4,1.55);
+    \node[font=\scriptsize] at (7.9,1.37) {穿隧氧化層};
+    \draw[->, thin] (7.2,1.37) -- (6.45,1.37);
+    \fill[qmorange!40] (0.6,1.55) rectangle (6.4,2.35);
+    \node at (3.5,2.1) {浮動閘極（儲存電子）};
+    \fill[qmblue!15] (0.6,2.35) rectangle (6.4,2.75);
+    \fill[qmgray!55] (0.6,2.75) rectangle (6.4,3.55);
+    \node at (3.5,3.15) {控制閘極};
+    \foreach \x in {1.6,2.4,3.2,4.0,4.8} { \fill[qmblue] (\x,1.66) circle (2.2pt); }
+    \draw[->, qmred, very thick] (2.0,0.9) -- (2.0,1.55);
+    \draw[->, qmred, very thick] (5.0,0.9) -- (5.0,1.55);
+    \node[qmred, align=center, anchor=north] at (3.5,-0.15) {寫入時：加高電壓，電子穿隧進入浮動閘極};
+    \node[align=center] at (3.5,-1.1) {\textbf{(a) 快閃記憶體單元的結構（示意）}};
+  \end{scope}
+  \begin{scope}[xshift=1.2cm, yshift=-6.6cm]
+    \draw[->] (0,0) -- (0,4) node[above] {電子位能};
+    \draw[->] (0,0) -- (11.2,0) node[below left] {位置};
+    % 無電壓
+    \draw[qmblue, very thick] (0.3,1.0) -- (1.8,1.0) -- (1.8,3.4) -- (3.4,3.4) -- (3.4,1.0) -- (4.6,1.0);
+    \draw[qmred, dashed] (0.3,1.25) -- (4.6,1.25);
+    \draw[<->, qmred] (1.8,0.55) -- (3.4,0.55) node[midway, below, font=\scriptsize] {約 8 nm};
+    \node[anchor=south, align=center, font=\scriptsize] at (2.6,3.45) {平常：長方形障壁，極難穿隧};
+    % 加電壓
+    \draw[qmteal, very thick] (6.0,2.2) -- (7.2,2.2) -- (7.2,3.6) -- (9.4,0.4) -- (10.6,0.4);
+    \draw[qmred, dashed] (6.0,2.45) -- (8.0,2.45);
+    \draw[<->, qmred] (7.22,2.7) -- (8.05,2.7);
+    \node[anchor=west, align=left, font=\scriptsize] at (8.3,2.9) {只需穿過\\這一小段};
+    \node[anchor=south, align=center, font=\scriptsize] at (8.3,3.65) {加高電壓：障壁被壓成三角形};
+    \node[align=center] at (5.5,-1.0) {\textbf{(b) 電壓改變障壁的形狀}（紅色虛線是電子的能量）};
+  \end{scope}
+\end{tikzpicture}
+\caption{(a) 快閃記憶體單元：浮動閘極被絕緣層完全包圍，存進去的電子出不來。
+(b) 平常（左）障壁是厚的長方形，電子幾乎不可能穿隧，資料可保存多年；寫入或抹除時加上高電壓（右），
+障壁被「壓」成三角形，電子只需穿過很薄的一段，穿隧電流急遽增加。這稱為\kw{福勒—諾德海姆穿隧}{Fowler--Nordheim tunneling}。}
+\label{fig:c5-flash}
+\end{figure}
+
+\paragraph{為什麼資料不會跑掉，又寫得進去？}這正是穿隧對厚度「極度敏感」的妙用。粗略估計（二氧化矽障壁高約 3.1 eV，電子在其中的有效質量約 $0.5\,m_e$）：
+\begin{itemize}
+  \item \textbf{平常}：長方形障壁厚約 8 nm，$\kappa \approx \SI{6.4}{nm^{-1}}$，$2\kappa a \approx 102$，$T \approx \ee^{-102} \approx 10^{-44}$。
+        電子被牢牢關住，資料可以保存十年以上。
+  \item \textbf{寫入時}：加上約 10 V 的電壓，障壁變成三角形，電子實際要穿過的厚度只剩約 3 nm，
+        指數降到約 26，$T \approx 10^{-11}$——比平常大了約 $10^{33}$ 倍，電子在微秒之內就能大量穿隧進去。
+\end{itemize}
+浮動閘極裡有沒有電子，會改變電晶體導通的難易，讀取時就能分辨「0」和「1」。
+快閃記憶體在 1980 年代由東芝的舛岡富士雄發明。每次寫入都會輕微損傷氧化層，這也是快閃記憶體有「寫入次數上限」的原因。
+
+\subsection{穿隧二極體：電壓越大，電流反而越小}
+
+1957 年，在東京通信工業（後來的索尼）工作的江崎玲於奈\en{Leo Esaki}研究一種摻雜濃度極高的半導體 p-n 接面。
+在這種接面中，兩側之間的絕緣區（空乏區）只有約 10 nm 厚，電子可以直接穿隧過去。
+他發現了一個奇怪的現象：在某個電壓範圍內，\textbf{電壓增加，電流反而減少}，稱為\kw{負微分電阻}{negative differential resistance}。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.72\textwidth, height=4.4cm,
+  xmin=0, xmax=0.62, ymin=0, ymax=1.2,
+  xlabel={電壓 $V$（相對值）}, ylabel={電流 $I$（相對值）},
+  axis lines=left, samples=200, domain=0:0.6, xtick=\empty, ytick=\empty, clip=false,
+]
+\addplot[qmblue, very thick] {(x/0.08)^2*exp(2-2*x/0.08) + 0.01*(exp(x/0.13)-1)};
+\node[font=\small, anchor=south] at (axis cs:0.08,1.03) {\ding{172} 峰值};
+\node[font=\small, anchor=south, align=center] at (axis cs:0.31,0.24) {\ding{173} 谷值};
+\node[font=\small, qmred, anchor=west, align=left] (c5ndr) at (axis cs:0.2,0.95) {負微分電阻區：電壓 $\uparrow$，電流 $\downarrow$};
+\draw[->, qmred, thick] (axis cs:0.21,0.88) -- (axis cs:0.165,0.6);
+\node[font=\small, anchor=west, align=left] at (axis cs:0.64,0.35) {\ding{174} 一般二極體的\\正向電流};
+\draw[->, thick] (axis cs:0.64,0.35) -- (axis cs:0.5,0.4);
+\end{axis}
+\end{tikzpicture}
+\caption{穿隧二極體的電流—電壓特性（示意）。低電壓時，一側的電子正對著另一側的空位，可以大量穿隧，電流上升（\ding{172}）；
+電壓再加大，兩側的能量錯開，能穿隧的電子變少，電流反而下降（負微分電阻區）；
+到了谷值（\ding{173}）之後，一般二極體的機制接手，電流再次上升（\ding{174}）。}
+\label{fig:c5-esaki}
+\end{figure}
+
+負微分電阻可以用來製作極高頻率的振盪器與放大器；穿隧過程本身極快，所以穿隧二極體曾是最早能在微波頻率工作的半導體元件之一。
+江崎玲於奈因此與賈埃弗\en{Ivar Giaever}（超導體中的穿隧）、約瑟夫森\en{Brian Josephson}（超導電流的穿隧，今天超導量子電腦的核心元件「約瑟夫森接面」就是以他命名）共同獲得 1973 年諾貝爾物理獎。
+
+\begin{keyidea}[本節總結：穿隧的「極度敏感」是一把雙面刃]
+\textbf{STM} 利用對\textbf{距離}的敏感看見原子；\textbf{$\alpha$ 衰變}對\textbf{能量}的敏感造成半衰期橫跨二十多個數量級；
+\textbf{核融合}靠穿隧把古典上的「不可能」變成「很慢但穩定」；\textbf{快閃記憶體}用\textbf{電壓}改變障壁形狀，在「完全不漏」與「大量穿隧」之間切換；
+\textbf{穿隧二極體與約瑟夫森接面}直接把穿隧當成電流的來源。
+反過來，穿隧也是晶片的\textbf{敵人}：絕緣層薄到只剩幾奈米時，電子會穿隧漏過去，造成漏電與發熱，
+工程師必須改用較厚、介電常數較高的新材料來擋住穿隧——這是晶片不能無限縮小的原因之一。
+\end{keyidea}
+
+% ------------------------------------------------------------
+\clearpage
+\section{（選讀）$\delta$ 函數位能井}
+\label{sec:c5-delta}
+% ------------------------------------------------------------
+
+\begin{bridge}[本節要回答的問題]
+有限井的圖解法告訴我們：井越淺越窄，束縛態越少，但至少有一個。\\
+本節（選讀，跳過不影響後面的章節）：\textbf{把井壓縮到「寬度趨近零、深度趨近無限，但兩者的乘積固定」的極限，會得到什麼？}
+答案是一個只有\textbf{一個}束縛態、用一行代數就能解出的簡潔模型，並帶出物理學家愛用的工具：狄拉克 $\delta$ 函數。
+\end{bridge}
+
+\subsection{什麼是 $\delta$ 函數？}
+
+考慮一個寬度為 $\varepsilon$、高度為 $\frac{1}{\varepsilon}$ 的長方形，它的面積永遠是 $\varepsilon \times \frac{1}{\varepsilon} = 1$。
+讓 $\varepsilon$ 越來越小：長方形越來越窄、越來越高，但面積始終是 1。在 $\varepsilon \to 0$ 的極限，得到的「函數」稱為\kw{狄拉克 $\delta$ 函數}{Dirac delta function}，記作 $\delta(x)$。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, yscale=0.62]
+  \draw[->] (-3.2,0) -- (3.4,0) node[right] {$x$};
+  \draw[->] (0,-0.2) -- (0,5.2);
+  \fill[qmblue!20, draw=qmblue, thick] (-1.5,0) rectangle (1.5,0.667);
+  \fill[qmteal!25, draw=qmteal, thick] (-0.5,0) rectangle (0.5,2.0);
+  \fill[qmorange!30, draw=qmorange, thick] (-0.2,0) rectangle (0.2,5.0);
+  \node[qmblue, anchor=west] at (1.55,0.45) {$\varepsilon = 3$，高 $\frac{1}{3}$};
+  \node[qmteal, anchor=west] at (0.55,1.9) {$\varepsilon = 1$，高 1};
+  \node[qmorange, anchor=west] at (0.25,4.7) {$\varepsilon = 0.4$，高 2.5};
+  \node[align=left, anchor=east] at (-0.6,3.6) {每個長方形的面積都是 1\\$\varepsilon \to 0$ 的極限 $= \delta(x)$};
+\end{tikzpicture}
+\caption{$\delta$ 函數：面積固定為 1、寬度趨近零的長方形的極限（示意）。}
+\label{fig:c5-delta-def}
+\end{figure}
+
+\begin{definition}[$\delta$ 函數的性質]
+\begin{equation}\label{eq:c5-delta-prop}
+  \delta(x) = 0\ \ (x \ne 0), \qquad
+  \int_{-\infty}^{\infty}\delta(x)\,\dd x = 1, \qquad
+  \int_{-\infty}^{\infty} f(x)\,\delta(x)\,\dd x = f(0).
+\end{equation}
+\begin{symlist}
+\delta(x) & 狄拉克 $\delta$ 函數，單位是 \si{m^{-1}}（因為它乘以 $\dd x$ 要得到沒有單位的 1） \\
+f(x) & 任意在 $x = 0$ 附近連續的函數 \\
+f(0) & $\delta$ 函數把 $f$ 在 $x = 0$ 的值「挑出來」 \\
+\end{symlist}
+第三條的理由：$\delta(x)$ 只在 $x = 0$ 附近極窄的範圍不為零，那裡 $f(x) \approx f(0)$ 可提出積分外，剩下 $\int\delta\,\dd x = 1$。
+\end{definition}
+
+\subsection{$\delta$ 函數位能井}
+
+一個極窄、極深的吸引位能：
+\begin{equation}\label{eq:c5-delta-V}
+  V(x) = -\alpha\,\delta(x) .
+\end{equation}
+\begin{symlist}
+\alpha & 位能井的「強度」，正的常數，單位 J$\cdot$m（或 eV$\cdot$nm）。它等於有限井的「深度 $\times$ 寬度」 \\
+-\ & 負號表示這是一個吸引的井（位能在 $x = 0$ 處往下凹） \\
+\end{symlist}
+它是有限井在 $V_0 \to \infty$、$2a \to 0$、但 $V_0 \times 2a = \alpha$ 固定時的極限。在這個極限下 $z_0 = a\frac{\sqrt{2mV_0}}{\hbar} \to 0$，
+由 \S\ref{sec:c5-finite} 的結果，束縛態數目 $N = \lceil\frac{2z_0}{\pi}\rceil = 1$。所以我們預期\textbf{恰好一個束縛態}。遠方的位能是 0、井往下凹，所以束縛態的能量 $E < 0$。
+
+\subsection{解法}
+
+\paragraph{第一步：$x \ne 0$ 的地方。}$V = 0$，而 $E < 0$，所以這裡是古典禁區（$E < V$）：
+\begin{equation}\label{eq:c5-delta-out}
+  \frac{\dd^2\psi}{\dd x^2} = \kappa^2\psi, \qquad \kappa = \frac{\sqrt{-2mE}}{\hbar}.
+\end{equation}
+\begin{symlist}
+\kappa & 衰減常數；$-2mE > 0$ 因為 $E < 0$ \\
+\end{symlist}
+兩邊都要在遠方衰減，而且位能左右對稱，基態是偶函數：
+\begin{equation}\label{eq:c5-delta-psi}
+  \psi(x) = B\,\ee^{-\kappa|x|}.
+\end{equation}
+\begin{symlist}
+B & 常數，由歸一化決定 \\
+\ee^{-\kappa|x|} & 在 $x = 0$ 處最大（等於 1），往兩邊衰減；在 $x = 0$ 處是一個尖角 \\
+\end{symlist}
+它在 $x = 0$ 處連續（兩邊都等於 $B$），但\textbf{斜率不連續}：右邊斜率 $-\kappa B$，左邊斜率 $+\kappa B$。
+這是因為 $x = 0$ 處的位能是無限大，第 4 章「斜率連續」的條件不再適用。那斜率要跳多少？
+
+\paragraph{第二步：斜率的跳躍。}把薛丁格方程 $-\frac{\hbar^2}{2m}\psi'' - \alpha\delta(x)\psi = E\psi$ 從 $-\varepsilon$ 積分到 $+\varepsilon$（$\varepsilon$ 是很小的正數）：
+\begin{equation}\label{eq:c5-delta-jump}
+  -\frac{\hbar^2}{2m}\Big[\psi'(\varepsilon) - \psi'(-\varepsilon)\Big] - \alpha\,\psi(0) = E\int_{-\varepsilon}^{\varepsilon}\psi\,\dd x \ \xrightarrow{\ \varepsilon \to 0\ }\ 0 .
+\end{equation}
+\begin{symlist}
+\int_{-\varepsilon}^{\varepsilon}\psi''\,\dd x & $= \psi'(\varepsilon) - \psi'(-\varepsilon)$：二階導數的積分是一階導數的差（微積分基本定理） \\
+\int_{-\varepsilon}^{\varepsilon}\delta(x)\psi\,\dd x & $= \psi(0)$：$\delta$ 函數的「挑選」性質 \\
+E\int_{-\varepsilon}^{\varepsilon}\psi\,\dd x & $\psi$ 是有限的，積分範圍趨近零，所以這一項趨近零 \\
+\end{symlist}
+所以斜率的跳躍是 $\psi'(0^+) - \psi'(0^-) = -\frac{2m\alpha}{\hbar^2}\psi(0)$。代入我們的解：
+左邊 $= -\kappa B - \kappa B = -2\kappa B$，右邊 $= -\frac{2m\alpha}{\hbar^2}B$。消去 $B$：
+\begin{equation}\label{eq:c5-delta-kappa}
+  \kappa = \frac{m\alpha}{\hbar^2}, \qquad
+  E = -\frac{\hbar^2\kappa^2}{2m} = -\frac{m\alpha^2}{2\hbar^2}.
+\end{equation}
+\begin{symlist}
+\kappa & 由井的強度 $\alpha$ 決定，只有\textbf{一個}值 \\
+E & 唯一的束縛態能量 \\
+\end{symlist}
+\textbf{只有一個 $\kappa$ 滿足條件，所以只有一個束縛態}，與有限井的極限一致。
+（奇函數的解在 $x = 0$ 處為零，感受不到 $\delta$ 井，不會被束縛。）
+歸一化：$\int|\psi|^2\dd x = 2B^2\int_0^\infty\ee^{-2\kappa x}\dd x = \frac{B^2}{\kappa} = 1$，所以 $B = \sqrt{\kappa}$。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.75\textwidth, height=3.9cm,
+  xmin=-2, xmax=2, ymin=-1.5, ymax=1.3,
+  axis lines=middle, xtick=\empty, ytick=\empty, samples=201, domain=-2:2,
+  xlabel={$x$}, every axis x label/.style={at={(current axis.right of origin)}, anchor=west},
+  clip=false,
+]
+\addplot[qmblue, very thick] {exp(-2.2*abs(x))};
+\draw[qmgray, very thick, ->] (axis cs:0,0) -- (axis cs:0,-1.45);
+\node[qmgray, font=\small, anchor=west] at (axis cs:0.05,-1.25) {$V = -\alpha\delta(x)$：無限深、無限窄的井};
+\addplot[qmred, dashed, thick] {-0.55};
+\node[qmred, font=\small, anchor=north east] at (axis cs:-0.3,-0.6) {$E = -\frac{m\alpha^2}{2\hbar^2}$};
+\node[qmblue, font=\small, anchor=west] at (axis cs:0.35,0.75) {$\psi = \sqrt{\kappa}\,\ee^{-\kappa|x|}$：在 $x = 0$ 有尖角};
+\end{axis}
+\end{tikzpicture}
+\caption{$\delta$ 函數位能井的唯一束縛態。波函數在 $x = 0$ 處有一個尖角（斜率突然改變），兩邊指數衰減；
+能量（紅色虛線）是負的。整個波函數都在古典禁區中（$E < 0 = V$），只有 $x = 0$ 那一點是「井」。}
+\label{fig:c5-delta-wf}
+\end{figure}
+
+\begin{example}[強度 0.2 eV$\cdot$nm 的 $\delta$ 井中的電子]
+求束縛能與波函數的寬度 $\frac{1}{\kappa}$。
+\begin{solution}
+用 $\frac{\hbar^2}{m_e} = 2 \times \SI{0.0381}{eV.nm^2} = \SI{0.0762}{eV.nm^2}$：
+\[
+  \begin{gathered}
+  \kappa = \frac{m_e\alpha}{\hbar^2} = \frac{\SI{0.2}{eV.nm}}{\SI{0.0762}{eV.nm^2}} \approx \SI{2.62}{nm^{-1}},
+  \\
+  E = -\frac{\hbar^2}{2m_e}\kappa^2 = -0.0381 \times 2.62^2\ \mathrm{eV} \approx \SI{-0.26}{eV}.
+  \end{gathered}
+\]
+\begin{symlist}
+\kappa & 衰減常數 \\
+E & 束縛能：要把電子從井中拉走，至少需要 0.26 eV \\
+\end{symlist}
+波函數寬度 $\frac{1}{\kappa} \approx \SI{0.38}{nm}$。
+\end{solution}
+\end{example}
+
+\begin{physmeaning}[物理意義：$\delta$ 井有什麼用？]
+\textbf{1. 短程力的最簡模型。}力的範圍遠小於波函數時只有總強度 $\alpha$ 重要，例如某些雜質對電子的束縛、超冷原子的碰撞。
+
+\textbf{2. 束縛態完全在「禁區」中。}粒子被束縛，波函數卻幾乎處處都在古典禁區裡——量子的束縛與古典的「關在盒子裡」很不一樣。
+
+\textbf{3. 反例：}長程吸引力（如氫原子的庫侖力 $\propto \frac{1}{r}$）不能這樣近似，它有無限多個束縛態（$E_n \propto -\frac{1}{n^2}$）。
+\end{physmeaning}
+
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c5-summary}
+% ------------------------------------------------------------
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+位能 & 關鍵結果 & 帶來的新觀念 \\
+\midrule
+無限位能井 & $E_n = \frac{n^2\pi^2\hbar^2}{2mL^2}$，$\psi_n = \sqrt{\frac{2}{L}}\sin\frac{n\pi x}{L}$ & 束縛 $\Rightarrow$ 量子化；零點能；波節數 $= n - 1$；大 $n$ 回到古典 \\
+（同上） & $\int\psi_m\psi_n\,\dd x = \delta_{mn}$；$\Psi = \sum c_n\psi_n\ee^{-\frac{\ii E_nt}{\hbar}}$ & 正交性、展開係數 $|c_n|^2$ $=$ 測得 $E_n$ 的機率；疊加態以 $\frac{E_2-E_1}{h}$ 振盪 $=$ 發光頻率 \\
+應用 & 量子點、共軛分子 & 盒子越小越藍；顏色 $=$ 能階差；模型的價值與極限 \\
+自由粒子 & $\sigma(t) = \sigma_0\sqrt{1 + (\frac{t}{\tau})^2}$，$\tau = \frac{2m\sigma_0^2}{\hbar}$ & 沒有束縛就沒有量子化；群速度 $=$ 古典速度；波包擴散 \\
+有限位能井 & $k\tan(ka) = \kappa$（偶），$-k\cot(ka) = \kappa$（奇）；$N = \lceil\frac{2z_0}{\pi}\rceil$ & 滲入古典禁區（$\ee^{-\kappa|x|}$）；束縛態有限但至少一個；能量低於無限井 \\
+階梯位能 & $R = \left(\frac{k_1-k_2}{k_1+k_2}\right)^2$，$R + T = 1$ & 能量足夠也會反射；往下的台階也反射；倏逝波 \\
+位能障壁 & $T \approx \ee^{-2\kappa a}$ & 量子穿隧；對厚度、能量、質量極度敏感 \\
+穿隧的應用 & $T \approx \exp(-2\int\kappa\,\dd x)$ & STM、$\alpha$ 衰變、太陽核融合、快閃記憶體、穿隧二極體 \\
+$\delta$ 井（選讀） & $E = -\frac{m\alpha^2}{2\hbar^2}$ & 只有一個束縛態；斜率跳躍條件 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{keyidea}[本章的三句話]
+\begin{enumerate}
+  \item \textbf{束縛產生量子化}：波被關起來，只有「兩端都貼合」的特定能量才被允許；關得越緊，能量越高。
+  \item \textbf{古典禁區不是禁止，而是衰減}：$E < V$ 的地方波函數以 $\ee^{-\kappa x}$ 衰減，而不是變成零。
+  \item \textbf{衰減加上有限厚度 $=$ 穿隧}：$T \approx \ee^{-2\kappa a}$，這個指數的極端敏感造就了從 STM 到太陽的一切。
+\end{enumerate}
+\end{keyidea}
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+名稱 & 公式 & 備註 \\
+\midrule
+無限井能階 & $E_n = \frac{n^2\pi^2\hbar^2}{2mL^2} = \frac{n^2h^2}{8mL^2}$ & $n = 1, 2, 3, \dots$ \\
+無限井波函數 & $\psi_n = \sqrt{\frac{2}{L}}\sin\frac{n\pi x}{L}$ & $0 < x < L$ \\
+正交歸一 & $\int_0^L\psi_m\psi_n\,\dd x = \delta_{mn}$ & \\
+展開係數 & $c_n = \int\psi_n f\,\dd x$ & $|c_n|^2$ 是測得 $E_n$ 的機率 \\
+時間演化 & $\Psi = \sum_n c_n\psi_n\ee^{-\frac{\ii E_nt}{\hbar}}$ & \\
+疊加態振盪頻率 & $\nu = \frac{E_2 - E_1}{h}$ & 等於發光頻率 \\
+共軛分子吸收 & $\Delta E = \frac{h^2}{8mL^2}(N+1)$ & $N$：$\pi$ 電子數 \\
+群速度 & $v_{\text{群}} = \frac{\dd\omega}{\dd k} = \frac{\hbar k}{m}$ & 等於古典速度 \\
+波包擴散 & $\sigma(t) = \sigma_0\sqrt{1 + \left(\frac{t}{\tau}\right)^2}$，$\tau = \frac{2m\sigma_0^2}{\hbar}$ & 高斯波包 \\
+衰減常數 & $\kappa = \frac{\sqrt{2m(V_0 - E)}}{\hbar}$ & 滲透深度 $\frac{1}{\kappa}$ \\
+有限井條件 & $\tan z = \sqrt{\frac{z_0^2}{z^2} - 1}$（偶），$-\cot z = \sqrt{\frac{z_0^2}{z^2}-1}$（奇） & $z = ka$，$z_0 = \frac{a\sqrt{2mV_0}}{\hbar}$ \\
+束縛態數目 & $N = \lceil\frac{2z_0}{\pi}\rceil$ & 一維至少一個 \\
+階梯反射率 & $R = \left(\frac{k_1 - k_2}{k_1 + k_2}\right)^2$，$T = \frac{4k_1k_2}{(k_1+k_2)^2}$ & $E > V_0$ \\
+障壁穿透率（精確） & $T = \left[1 + \frac{V_0^2\sinh^2(\kappa a)}{4E(V_0 - E)}\right]^{-1}$ & $E < V_0$ \\
+穿隧估計 & $T \approx \ee^{-2\kappa a}$；一般障壁 $T \approx \exp(-2\int\kappa\,\dd x)$ & $\kappa a \gg 1$ \\
+$\delta$ 井 & $E = -\frac{m\alpha^2}{2\hbar^2}$，$\psi = \sqrt{\kappa}\,\ee^{-\kappa|x|}$ & $\kappa = \frac{m\alpha}{\hbar^2}$ \\
+\midrule
+好用的數字 & $\frac{\hbar^2}{2m_e} \approx \SI{0.0381}{eV.nm^2}$，$\frac{h^2}{8m_e} \approx \SI{0.376}{eV.nm^2}$ & $hc \approx \SI{1240}{eV.nm}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+無限位能井（infinite square well）・盒中粒子（particle in a box）・邊界條件（boundary condition）・
+量子數（quantum number）・能階（energy level）・能量量子化（energy quantization）・零點能（zero-point energy）・
+波節（node）・偶函數（even function）・奇函數（odd function）・對應原理（correspondence principle）・
+正交性（orthogonality）・正交歸一（orthonormal）・克羅內克 delta（Kronecker delta）・完備性（completeness）・
+展開係數（expansion coefficient）・干涉項（interference term）・選擇定則（selection rule）・
+量子點（quantum dot）・能隙（band gap）・電洞（hole）・有效質量（effective mass）・共軛（conjugation）・
+HOMO／LUMO・包立不相容原理（Pauli exclusion principle）・自由粒子（free particle）・連續譜（continuous spectrum）・
+離散譜（discrete spectrum）・色散關係（dispersion relation）・相速度（phase velocity）・群速度（group velocity）・
+波包擴散（wave packet spreading）・有限位能井（finite square well）・古典禁區（classically forbidden region）・
+轉折點（turning point）・衰減常數（decay constant）・滲透深度（penetration depth）・束縛態（bound state）・
+散射態（scattering state）・超越方程（transcendental equation）・打靶法（shooting method）・量子井（quantum well）・
+機率流（probability current）・反射率（reflection coefficient）・穿透率（transmission coefficient）・
+倏逝波（evanescent wave）・位能障壁（potential barrier）・量子穿隧（quantum tunneling）・共振穿透（resonant transmission）・
+掃描穿隧顯微鏡（scanning tunneling microscope）・$\alpha$ 衰變（alpha decay）・蓋莫夫峰（Gamow peak）・
+核融合（nuclear fusion）・快閃記憶體（flash memory）・浮動閘極（floating gate）・穿隧二極體（tunnel diode）・
+負微分電阻（negative differential resistance）・狄拉克 $\delta$ 函數（Dirac delta function）
+\par}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c5-problems}
+% ------------------------------------------------------------
+
+常用數據：$\frac{\hbar^2}{2m_e} \approx \SI{0.0381}{eV.nm^2}$，$hc \approx \SI{1240}{eV.nm}$，$h \approx \SI{4.136e-15}{eV.s}$，
+$\hbar \approx \SI{1.055e-34}{J.s}$，$m_e \approx \SI{9.109e-31}{kg}$。
+
+\begin{enumerate}[label=\textbf{5.\arabic*}, leftmargin=2.8em]
+  \item \textbf{（無限井的能階與光譜）}電子在寬 $L = \SI{0.50}{nm}$ 的無限位能井中。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求 $E_1$、$E_2$、$E_3$（eV）。
+      \item 求 $n = 2 \to 1$ 與 $n = 3 \to 1$ 躍遷放出的光子波長，屬於哪個波段？
+    \end{enumerate}
+  \item \textbf{（在中間三分之一找到粒子）}粒子處於無限井的第 $n$ 個定態。求在中間三分之一（$\frac{L}{3} < x < \frac{2L}{3}$）找到它的機率，
+        分別對 $n = 1, 2, 3$ 計算，並與古典的答案比較。
+  \item \textbf{（概念題：零點能）}用自己的話解釋：(a) 為什麼無限井的最低能量不能是零？(b) 為什麼 $n = 0$ 不是一個允許的態？
+        (c) 如果把盒子寬度加倍，基態能量變成幾倍？這說明了什麼？
+  \item \textbf{（證明題：位置的不確定度）}證明無限井第 $n$ 個定態的 $\langle x^2\rangle = L^2\left(\frac{1}{3} - \frac{1}{2n^2\pi^2}\right)$，
+        進而得到式~\eqref{eq:c5-sigmax} 的 $\sigma_x$，並驗證 $n = 1$ 時 $\sigma_x\sigma_p \approx 0.568\hbar$。
+  \item \textbf{（設計一顆紅色量子點）}要讓 CdSe 量子點發出 \SI{620}{nm} 的紅光，用式~\eqref{eq:c5-qd} 估計它的直徑
+        （$E_g = \SI{1.74}{eV}$，$m_e^* = 0.13\,m_e$，$m_h^* = 0.45\,m_e$）。
+  \item \textbf{（證明題：展開係數）}證明例題中拋物線波函數 $f(x) = \sqrt{\frac{30}{L^5}}\,x(L - x)$ 的展開係數為
+        $c_n = \frac{8\sqrt{15}}{n^3\pi^3}$（$n$ 奇數）、$c_n = 0$（$n$ 偶數），並驗證 $|c_1|^2 + |c_3|^2 + |c_5|^2 \approx 1$。
+  \item \textbf{（疊加態的振盪）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 證明 $\int_0^L x\,\psi_1\psi_2\,\dd x = -\frac{16L}{9\pi^2}$，並說明為什麼 $\int_0^L x\,\psi_1\psi_3\,\dd x = 0$。
+      \item 電子在 $L = \SI{2.0}{nm}$ 的井中處於 $\frac{1}{\sqrt2}(\psi_1 + \psi_2)$。求平均位置振盪的週期，以及對應的光波長。
+    \end{enumerate}
+  \item \textbf{（波包擴散）}一個自由電子的高斯波包，初始寬度 $\sigma_0 = \SI{1.0}{nm}$。
+        (a) 求擴散時間 $\tau$。(b) 經過多久寬度變成兩倍？(c) \SI{1}{ps} 後寬度是多少？
+  \item \textbf{（證明題：有限井的奇解）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 對有限井的奇解（井內 $A\sin kx$，井外 $G\ee^{-\kappa x}$，$x > a$），用 $x = a$ 的接合條件推導 $-k\cot(ka) = \kappa$。
+      \item 證明有限井要有第二個束縛態，必須 $z_0 > \frac{\pi}{2}$，也就是 $V_0 > \frac{\pi^2\hbar^2}{2mL^2}$（$L = 2a$）。
+            這個門檻恰好等於什麼？對寬 1 nm 的電子井，門檻是多少 eV？
+    \end{enumerate}
+  \item \textbf{（有限井的數值）}電子在寬 $L = \SI{0.60}{nm}$、深 $V_0 = \SI{2.0}{eV}$ 的有限井中。
+        (a) 求 $z_0$ 與束縛態數目。(b) 用圖解法或逐步試算求基態能量，並與同寬度的無限井比較。(c) 基態的滲透深度是多少？
+  \item \textbf{（階梯位能）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 能量 \SI{3.0}{eV} 的電子遇到高 \SI{2.0}{eV} 的台階，求 $R$ 與 $T$。
+      \item 若電子從台階上方（位能 2.0 eV 處）以總能量 3.0 eV 往下走，反射率是多少？
+      \item 若電子能量改為 \SI{1.5}{eV}，求 $R$ 與滲透深度。
+    \end{enumerate}
+  \item \textbf{（障壁穿隧與 STM）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 能量 \SI{2.0}{eV} 的電子遇到高 \SI{6.0}{eV} 的障壁，厚度分別為 0.30 nm 與 0.40 nm。
+            用 $\ee^{-2\kappa a}$、含前置因子的近似、以及精確公式計算 $T$，並比較。
+      \item 某 STM 的有效障壁高度為 \SI{4.0}{eV}。針尖後退 \SI{0.05}{nm} 時，電流變成原來的幾分之一？針尖靠近 \SI{0.20}{nm} 呢？
+      \item （選讀）完成式~\eqref{eq:c5-T-exact} 的推導。
+    \end{enumerate}
+  \item \textbf{（概念題：$\alpha$ 衰變）}鈾-238 與釙-212 放出的 $\alpha$ 粒子能量只差約兩倍，半衰期卻相差約 $10^{23}$ 倍。
+        (a) 用穿隧的觀點解釋原因。(b) 為什麼我們只能說「半衰期」，而無法預測某一個原子核何時衰變？
+  \item \textbf{（選讀：$\delta$ 井）}電子在強度 $\alpha = \SI{0.20}{eV.nm}$ 的 $\delta$ 井中。
+        (a) 求束縛能與 $\frac{1}{\kappa}$。(b) 求電子位於 $|x| < \frac{1}{\kappa}$ 範圍內的機率。
+        (c) 說明為什麼 $\delta$ 井只有一個束縛態。
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c5-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成：\textbf{思路}（這題在考什麼、該用哪條公式、為什麼）、\textbf{步驟}（完整計算並說明每一步）、
+\textbf{答案}、\textbf{檢查與意義}（答案合不合理、它告訴我們什麼）、\textbf{常見錯誤}。概念題則給出\textbf{完整回答}、\textbf{類比}與\textbf{意義}。
+建議先自己做，卡住時只看「思路」，再試一次，最後才看完整步驟。
+
+% ---------- 5.1 ----------
+\begin{solbox}{5.1}{無限井的能階與光譜}
+\sollabel{題目}電子在寬 $L = \SI{0.50}{nm}$ 的無限位能井中。(a) 求 $E_1$、$E_2$、$E_3$。(b) 求 $2 \to 1$ 與 $3 \to 1$ 躍遷放出的光子波長。
+
+\sollabel{思路}能階公式 $E_n = \frac{n^2\pi^2\hbar^2}{2mL^2}$（式~\eqref{eq:c5-En}）。用好用的組合 $\frac{\hbar^2}{2m_e} = \SI{0.0381}{eV.nm^2}$，
+長度保持 nm，能量直接得到 eV。光子能量等於能階差，波長用 $\lambda = \frac{hc}{\Delta E}$。
+
+\sollabel{步驟}
+\textbf{(a)}
+\[
+  E_1 = \frac{\pi^2 \times \SI{0.0381}{eV.nm^2}}{(\SI{0.50}{nm})^2} = \frac{9.870 \times 0.0381}{0.25}\ \mathrm{eV} \approx \SI{1.50}{eV}.
+\]
+\begin{symlist}
+E_1 & 基態能量 \\
+\pi^2 & $\approx 9.870$ \\
+(\SI{0.50}{nm})^2 & $L^2 = \SI{0.25}{nm^2}$ \\
+\end{symlist}
+$E_2 = 4E_1 \approx \SI{6.02}{eV}$，$E_3 = 9E_1 \approx \SI{13.5}{eV}$。
+
+\textbf{(b)}
+\[
+  \lambda_{2\to1} = \frac{hc}{E_2 - E_1} = \frac{\SI{1240}{eV.nm}}{3 \times \SI{1.50}{eV}} \approx \SI{275}{nm},
+  \qquad
+  \lambda_{3\to1} = \frac{\SI{1240}{eV.nm}}{8 \times \SI{1.50}{eV}} \approx \SI{103}{nm}.
+\]
+\begin{symlist}
+E_2 - E_1 & $= 3E_1$ \\
+E_3 - E_1 & $= 8E_1$ \\
+\lambda & 光子波長 \\
+\end{symlist}
+
+\sollabel{答案}(a) $E_1 \approx \SI{1.50}{eV}$，$E_2 \approx \SI{6.02}{eV}$，$E_3 \approx \SI{13.5}{eV}$。
+(b) 約 \SI{275}{nm}（紫外線）與約 \SI{103}{nm}（遠紫外線）。
+
+\sollabel{檢查與意義}盒子寬度是例題 5.1 的一半，所以能量應是 4 倍：$4 \times 0.376 = 1.50$ eV。$\checkmark$
+盒子越小，能階差越大，光子越「藍」——這就是量子點「越小越藍」的原因。
+
+\sollabel{常見錯誤}把 $E_3 - E_1$ 寫成 $3E_1$（其實是 $9E_1 - E_1 = 8E_1$）；或忘記平方 $L$，得到錯 2 倍的答案。
+\end{solbox}
+
+% ---------- 5.2 ----------
+\begin{solbox}{5.2}{在中間三分之一找到粒子}
+\sollabel{題目}求在 $\frac{L}{3} < x < \frac{2L}{3}$ 找到粒子的機率，$n = 1, 2, 3$，並與古典比較。
+
+\sollabel{思路}機率 $=$ 機率密度 $|\psi_n|^2 = \frac{2}{L}\sin^2\frac{n\pi x}{L}$ 在該區間的積分。
+用 $\sin^2\theta = \frac{1-\cos2\theta}{2}$ 可得反導數（例題 5.3 用過）。
+
+\sollabel{步驟}反導數：
+\[
+  \int \frac{2}{L}\sin^2\!\left(\frac{n\pi x}{L}\right)\dd x = \frac{x}{L} - \frac{1}{2n\pi}\sin\!\left(\frac{2n\pi x}{L}\right) + \text{常數}.
+\]
+\begin{symlist}
+\frac{x}{L} & 來自 $\frac{1}{L}\int\dd x$ \\
+\frac{1}{2n\pi}\sin(\cdots) & 來自 $-\frac{1}{L}\int\cos\frac{2n\pi x}{L}\dd x$ \\
+\end{symlist}
+代入上下限 $\frac{2L}{3}$ 與 $\frac{L}{3}$：
+\[
+  P_n = \frac{1}{3} - \frac{1}{2n\pi}\left[\sin\frac{4n\pi}{3} - \sin\frac{2n\pi}{3}\right].
+\]
+\begin{symlist}
+P_n & 第 $n$ 個態在中間三分之一的機率 \\
+\end{symlist}
+\textbf{$n = 1$：}$\sin\frac{4\pi}{3} = -0.866$，$\sin\frac{2\pi}{3} = 0.866$，括號 $= -1.732$，$P_1 = 0.333 + \frac{1.732}{2\pi} \approx 0.333 + 0.276 = 0.609$。\\
+\textbf{$n = 2$：}$\sin\frac{8\pi}{3} = 0.866$，$\sin\frac{4\pi}{3} = -0.866$，括號 $= 1.732$，$P_2 = 0.333 - \frac{1.732}{4\pi} \approx 0.333 - 0.138 = 0.196$。\\
+\textbf{$n = 3$：}$\sin 4\pi = \sin 2\pi = 0$，$P_3 = \frac{1}{3}$。
+
+\sollabel{答案}$P_1 \approx 0.61$，$P_2 \approx 0.20$，$P_3 = 0.33$；古典答案是 $\frac13 \approx 0.33$。
+
+\sollabel{檢查與意義}基態的峰在正中央，所以中間三分之一的機率遠大於古典值；
+$n = 2$ 的正中央是波節，機率偏少；$n = 3$ 恰好在每個三分之一裡放一個完整的峰，所以剛好是 $\frac13$。
+機率都在 0 與 1 之間，合理。
+
+\sollabel{常見錯誤}忘記機率密度要乘上歸一化常數 $\frac{2}{L}$；或把角度當成度數而不是弧度。
+\end{solbox}
+
+% ---------- 5.3 ----------
+\begin{solbox}{5.3}{概念題：零點能}
+\sollabel{題目}(a) 為什麼無限井的最低能量不能是零？(b) 為什麼 $n = 0$ 不允許？(c) 盒子寬度加倍，基態能量變成幾倍？
+
+\sollabel{思路}從「波」與「不確定性原理」兩個角度看（\S\ref{sec:c5-infwell-wf}）。
+
+\sollabel{完整回答}
+\begin{enumerate}
+  \item[(a)] 能量為零代表動能為零，$k = 0$，波長無限長，波函數是一條平的直線（常數）。
+        但波函數在兩面牆上都必須是零，一條平的直線要兩端為零，只能處處為零——粒子就不存在了。
+        要放進盒子，至少要彎成半個波長，而彎曲就代表動能。
+        從不確定性原理看：粒子被限制在寬 $L$ 的範圍，$\sigma_x \lesssim L$，所以 $\sigma_p \gtrsim \frac{\hbar}{2L}$，動量不可能確定為零，平均動能 $\frac{\langle p^2\rangle}{2m} > 0$。
+  \item[(b)] $n = 0$ 給出 $\psi_0 = A\sin 0 = 0$，處處為零，無法歸一化，不代表任何粒子。這和 (a) 是同一件事。
+  \item[(c)] $E_1 \propto \frac{1}{L^2}$，寬度加倍，$E_1$ 變成 $\frac14$。
+        這說明：\textbf{把粒子關得越緊，它的最低能量越高}；反過來，給它越大的空間，它就能越「安靜」。
+\end{enumerate}
+
+\sollabel{類比}一條兩端固定的跳繩，要讓它「在」兩手之間振動，最少也要甩出一個大圈；完全不動的繩子等於沒有振動。
+繩子越短，甩出一個圈需要的頻率越高。
+
+\sollabel{意義}零點能解釋了原子的穩定（電子不會掉進原子核）、液態氦不結冰等現象，也提醒我們：量子世界裡，「完全靜止」是不可能的。
+\end{solbox}
+
+% ---------- 5.4 ----------
+\begin{solbox}{5.4}{證明題：位置的不確定度}
+\sollabel{題目}證明 $\langle x^2\rangle = L^2\left(\frac13 - \frac{1}{2n^2\pi^2}\right)$，得到 $\sigma_x$，並驗證 $n = 1$ 時 $\sigma_x\sigma_p \approx 0.568\hbar$。
+
+\sollabel{思路}$\langle x^2\rangle = \int_0^L x^2|\psi_n|^2\,\dd x$。用 $\sin^2 = \frac{1 - \cos2\theta}{2}$ 拆成兩個積分，第二個用兩次\kw{分部積分}{integration by parts}：
+$\int u\,\dd v = uv - \int v\,\dd u$（它是乘積微分規則 $(uv)' = u'v + uv'$ 的積分版本）。
+
+\sollabel{步驟}
+\textbf{第一步：拆開。}令 $b = \frac{2n\pi}{L}$：
+\[
+  \langle x^2\rangle = \frac{2}{L}\int_0^L x^2\,\frac{1 - \cos bx}{2}\,\dd x
+  = \frac{1}{L}\int_0^L x^2\,\dd x - \frac{1}{L}\int_0^L x^2\cos(bx)\,\dd x .
+\]
+\begin{symlist}
+b & $\frac{2n\pi}{L}$，所以 $bL = 2n\pi$ \\
+\end{symlist}
+第一項 $= \frac{1}{L}\cdot\frac{L^3}{3} = \frac{L^2}{3}$。
+
+\textbf{第二步：分部積分兩次。}
+\[
+  \begin{aligned}
+  \int_0^L x^2\cos(bx)\,\dd x
+  &= \Big[\frac{x^2\sin bx}{b}\Big]_0^L - \frac{2}{b}\int_0^L x\sin(bx)\,\dd x \\
+  &= 0 - \frac{2}{b}\left(\Big[-\frac{x\cos bx}{b}\Big]_0^L + \frac{1}{b}\int_0^L\cos(bx)\,\dd x\right).
+  \end{aligned}
+\]
+\begin{symlist}
+\sin(bL) & $= \sin(2n\pi) = 0$，所以第一個方括號為零 \\
+\cos(bL) & $= \cos(2n\pi) = 1$ \\
+\int_0^L\cos(bx)\,\dd x & $= \frac{\sin(bL)}{b} = 0$ \\
+\end{symlist}
+所以括號內 $= -\frac{L}{b}$，整個積分 $= -\frac{2}{b}\cdot\left(-\frac{L}{b}\right) = \frac{2L}{b^2} = \frac{2L \cdot L^2}{4n^2\pi^2} = \frac{L^3}{2n^2\pi^2}$。
+
+\textbf{第三步：組合。}
+\[
+  \langle x^2\rangle = \frac{L^2}{3} - \frac{1}{L}\cdot\frac{L^3}{2n^2\pi^2} = L^2\left(\frac{1}{3} - \frac{1}{2n^2\pi^2}\right),
+  \qquad
+  \sigma_x^2 = \langle x^2\rangle - \langle x\rangle^2 = L^2\left(\frac{1}{12} - \frac{1}{2n^2\pi^2}\right).
+\]
+\begin{symlist}
+\langle x\rangle^2 & $= \left(\frac{L}{2}\right)^2 = \frac{L^2}{4}$；$\frac13 - \frac14 = \frac{1}{12}$ \\
+\sigma_x^2 & 位置的變異數（標準差的平方） \\
+\end{symlist}
+
+\textbf{第四步：$n = 1$ 的數值。}$\frac{1}{12} - \frac{1}{2\pi^2} = 0.08333 - 0.05066 = 0.03267$，$\sigma_x = 0.1808L$。
+配合 $\sigma_p = \frac{\pi\hbar}{L}$：$\sigma_x\sigma_p = 0.1808 \times \pi\,\hbar \approx 0.568\hbar$。
+\end{solbox}
+\begin{solbox}{5.4}{證明題：位置的不確定度（續）}
+\sollabel{答案}$\sigma_x = L\sqrt{\frac{1}{12} - \frac{1}{2n^2\pi^2}}$；$n = 1$ 時 $\sigma_x\sigma_p \approx 0.568\hbar > 0.5\hbar$。
+
+\sollabel{檢查與意義}$n \to \infty$ 時 $\sigma_x \to \frac{L}{\sqrt{12}} \approx 0.289L$，正是均勻分布的標準差——古典極限。$\checkmark$
+不確定度乘積大於 $\frac{\hbar}{2}$，符合不確定性原理；它很接近下限，說明基態已經「幾乎是最確定」的態。
+
+\sollabel{常見錯誤}忘記減去 $\langle x\rangle^2$，把 $\langle x^2\rangle$ 當成變異數；分部積分時正負號出錯（$\int\sin = -\cos$）。
+\end{solbox}
+
+% ---------- 5.5 ----------
+\begin{solbox}{5.5}{設計一顆紅色量子點}
+\sollabel{題目}要讓 CdSe 量子點發出 \SI{620}{nm} 的光，估計它的直徑。
+
+\sollabel{思路}反過來用式~\eqref{eq:c5-qd}：由波長得到光子能量，減去能隙得到「零點能」，再解出 $R$。
+
+\sollabel{步驟}
+\textbf{第一步：光子能量。}$E = \frac{1240}{620} = \SI{2.00}{eV}$。
+
+\textbf{第二步：零點能。}$E - E_g = 2.00 - 1.74 = \SI{0.26}{eV}$。
+
+\textbf{第三步：解 $R$。}
+\[
+  \begin{gathered}
+  \frac{\pi^2\times\SI{0.0381}{eV.nm^2}}{R^2}\left(\frac{1}{0.13} + \frac{1}{0.45}\right) = \SI{0.26}{eV}
+  \\
+  \Longrightarrow\
+  R^2 = \frac{9.870 \times 0.0381 \times 9.91}{0.26}\ \mathrm{nm^2} \approx \SI{14.3}{nm^2}.
+  \end{gathered}
+\]
+\begin{symlist}
+R & 量子點半徑 \\
+9.91 & $\frac{1}{0.13} + \frac{1}{0.45}$ \\
+\end{symlist}
+$R \approx \SI{3.8}{nm}$，直徑 $D \approx \SI{7.6}{nm}$。
+
+\sollabel{答案}直徑約 \SI{7.6}{nm}。
+
+\sollabel{檢查與意義}與圖~\ref{fig:c5-qd} 的趨勢一致（8 nm 對應約 630 nm）。實驗上，發 620 nm 左右紅光的 CdSe 量子點直徑約 6--7 nm，
+模型給出的數量級正確。量子點電視的紅色像素就是用這個大小的量子點。
+
+\sollabel{常見錯誤}把 $R$ 當成直徑；或忘記電子和電洞\textbf{兩者}都有零點能（只算電子會得到太小的 $R$）。
+\end{solbox}
+
+% ---------- 5.6 ----------
+\begin{solbox}{5.6}{證明題：展開係數}
+\sollabel{題目}證明拋物線 $f(x) = \sqrt{\frac{30}{L^5}}\,x(L-x)$ 的展開係數 $c_n = \frac{8\sqrt{15}}{n^3\pi^3}$（$n$ 奇數），$0$（$n$ 偶數）。
+
+\sollabel{思路}$c_n = \int_0^L\psi_n f\,\dd x$（式~\eqref{eq:c5-cn}）。核心是積分 $I = \int_0^L x(L-x)\sin(ux)\,\dd x$，$u = \frac{n\pi}{L}$，用兩次分部積分。
+\end{solbox}
+\begin{solbox}{5.6}{證明題：展開係數（續）}
+\sollabel{步驟}
+\textbf{第一步：}令 $g(x) = x(L - x)$，則 $g(0) = g(L) = 0$，$g'(x) = L - 2x$，$g''(x) = -2$。
+
+\textbf{第二步：第一次分部積分}（$\sin(ux)$ 的反導數是 $-\frac{\cos ux}{u}$）：
+\[
+  I = \Big[-\frac{g\cos ux}{u}\Big]_0^L + \frac{1}{u}\int_0^L g'(x)\cos(ux)\,\dd x = \frac{1}{u}\int_0^L g'\cos(ux)\,\dd x .
+\]
+\begin{symlist}
+{[\cdots]_0^L} & 因為 $g(0) = g(L) = 0$，這一項為零 \\
+\end{symlist}
+\textbf{第三步：第二次分部積分}（$\cos ux$ 的反導數是 $\frac{\sin ux}{u}$）：
+\[
+  \begin{aligned}
+  \int_0^L g'\cos(ux)\,\dd x &= \Big[\frac{g'\sin ux}{u}\Big]_0^L - \frac{1}{u}\int_0^L g''\sin(ux)\,\dd x \\
+  &= 0 + \frac{2}{u}\int_0^L\sin(ux)\,\dd x = \frac{2}{u^2}\big(1 - \cos n\pi\big).
+  \end{aligned}
+\]
+\begin{symlist}
+\sin(uL) & $= \sin(n\pi) = 0$ \\
+g'' = -2 & 所以 $-\frac{1}{u}\int g''\sin = +\frac{2}{u}\int\sin$ \\
+\cos(n\pi) & $= (-1)^n$：$n$ 奇數時 $-1$，偶數時 $+1$ \\
+\end{symlist}
+所以 $I = \frac{2}{u^3}\big(1 - (-1)^n\big) = \frac{2L^3}{n^3\pi^3}\big(1 - (-1)^n\big)$。
+
+\textbf{第四步：乘上常數。}
+\[
+  c_n = \sqrt{\frac{2}{L}}\sqrt{\frac{30}{L^5}}\;I = \frac{\sqrt{60}}{L^3}\cdot\frac{2L^3}{n^3\pi^3}\big(1 - (-1)^n\big)
+  = \begin{cases} \frac{4\sqrt{60}}{n^3\pi^3} = \frac{8\sqrt{15}}{n^3\pi^3}, & n\ \text{奇數},\\ 0, & n\ \text{偶數}. \end{cases}
+\]
+\begin{symlist}
+\sqrt{60} & $= 2\sqrt{15}$ \\
+\end{symlist}
+
+\textbf{第五步：驗證。}$|c_1|^2 = \frac{960}{\pi^6} \approx 0.99856$，$|c_3|^2 = \frac{960}{3^6\pi^6} \approx 0.00137$，$|c_5|^2 \approx 0.00006$，總和 $\approx 0.99999$。
+
+\sollabel{答案}如題所示；前三個非零係數的平方和約為 0.99999。
+
+\sollabel{檢查與意義}總和趨近 1，符合 $\sum|c_n|^2 = 1$。係數以 $\frac{1}{n^3}$ 快速減小，因為拋物線是一個「平滑」的函數，
+不需要很多高頻（大 $n$）成分就能拼出來。偶數項為零反映了對稱性。
+
+\sollabel{常見錯誤}忘記邊界項為零的理由（需要 $g(0) = g(L) = 0$ 與 $\sin(n\pi) = 0$）；把 $\cos(n\pi)$ 誤當成 1。
+\end{solbox}
+
+% ---------- 5.7 ----------
+\begin{solbox}{5.7}{疊加態的振盪}
+\sollabel{題目}(a) 證明 $\int_0^L x\psi_1\psi_2\,\dd x = -\frac{16L}{9\pi^2}$，並說明為什麼 $\int_0^L x\psi_1\psi_3\,\dd x = 0$。
+(b) 電子在 $L = \SI{2.0}{nm}$ 的井中處於 $\frac{1}{\sqrt2}(\psi_1 + \psi_2)$，求振盪週期與對應的光波長。
+
+\sollabel{思路}(a) 用積化和差把兩個 $\sin$ 的乘積變成兩個 $\cos$，再用一次分部積分處理 $\int x\cos(bx)\,\dd x$。
+第二部分用對稱性。(b) 週期 $T = \frac{h}{E_2 - E_1}$（\S\ref{sec:c5-ortho-time}）。
+\end{solbox}
+\begin{solbox}{5.7}{疊加態的振盪（續）}
+\sollabel{步驟}
+\textbf{(a) 第一步：積化和差。}$\sin a\sin b = \frac12[\cos(a-b) - \cos(a+b)]$，取 $a = \frac{2\pi x}{L}$、$b = \frac{\pi x}{L}$：
+\[
+  \int_0^L x\,\frac{2}{L}\sin\frac{\pi x}{L}\sin\frac{2\pi x}{L}\,\dd x
+  = \frac{1}{L}\int_0^L x\left[\cos\frac{\pi x}{L} - \cos\frac{3\pi x}{L}\right]\dd x .
+\]
+\begin{symlist}
+\frac{2}{L} & 兩個歸一化常數 $\sqrt{\frac{2}{L}}$ 的乘積 \\
+\end{symlist}
+\textbf{第二步：一個有用的積分。}對 $b = \frac{j\pi}{L}$（$j$ 為奇數），分部積分：
+\[
+  \begin{aligned}
+  \int_0^L x\cos(bx)\,\dd x &= \Big[\frac{x\sin bx}{b}\Big]_0^L - \frac{1}{b}\int_0^L\sin(bx)\,\dd x \\
+  &= 0 + \frac{1}{b^2}\big[\cos bx\big]_0^L = \frac{\cos(j\pi) - 1}{b^2} = -\frac{2L^2}{j^2\pi^2}.
+  \end{aligned}
+\]
+\begin{symlist}
+j & 奇數時 $\cos(j\pi) = -1$ \\
+\sin(bL) & $= \sin(j\pi) = 0$ \\
+\end{symlist}
+\textbf{第三步：代入 $j = 1$ 與 $j = 3$。}
+\[
+  \frac{1}{L}\left[-\frac{2L^2}{\pi^2} + \frac{2L^2}{9\pi^2}\right] = \frac{1}{L}\cdot\left(-\frac{16L^2}{9\pi^2}\right) = -\frac{16L}{9\pi^2}. \quad\checkmark
+\]
+\begin{symlist}
+-\frac{2L^2}{\pi^2} + \frac{2L^2}{9\pi^2} & $= -\frac{18L^2 - 2L^2}{9\pi^2} = -\frac{16L^2}{9\pi^2}$ \\
+\end{symlist}
+\textbf{第四步：$\psi_1\psi_3$。}把 $x$ 寫成 $\left(x - \frac{L}{2}\right) + \frac{L}{2}$。
+$\frac{L}{2}\int\psi_1\psi_3\,\dd x = 0$（正交性）；
+$\psi_1$、$\psi_3$ 都對中央 $\frac{L}{2}$ 對稱，乘積也對稱，而 $\left(x - \frac{L}{2}\right)$ 對中央反對稱，
+「對稱 $\times$ 反對稱」的積分左右抵消，也是 0。所以 $\int x\psi_1\psi_3\,\dd x = 0$。
+\end{solbox}
+\begin{solbox}{5.7}{疊加態的振盪（續）}
+
+\textbf{(b)}$L = \SI{2.0}{nm}$：$E_1 = \frac{9.870 \times 0.0381}{4}\ \mathrm{eV} \approx \SI{0.0940}{eV}$，$E_2 - E_1 = 3E_1 \approx \SI{0.282}{eV}$。
+\[
+  \begin{gathered}
+  T = \frac{h}{E_2 - E_1} = \frac{\SI{4.136e-15}{eV.s}}{\SI{0.282}{eV}} \approx \SI{1.47e-14}{s},
+  \\
+  \lambda = \frac{hc}{E_2 - E_1} = \frac{1240}{0.282}\ \mathrm{nm} \approx \SI{4.4}{\micro m}.
+  \end{gathered}
+\]
+\begin{symlist}
+T & 振盪週期，約 15 fs \\
+\lambda & 對應的光波長（中紅外線） \\
+\end{symlist}
+
+\sollabel{答案}(a) 如上所證；(b) $T \approx \SI{15}{fs}$，$\lambda \approx \SI{4.4}{\micro m}$。
+
+\sollabel{檢查與意義}井寬加倍，能量差變為 $\frac14$，週期變成 4 倍（1 nm 井是 3.7 fs）。$\checkmark$
+$\psi_1$ 與 $\psi_3$ 的疊加不會讓平均位置振盪，所以在這個模型中不會以同樣的方式發光——這是選擇定則的雛形。
+
+\sollabel{常見錯誤}把週期寫成 $\frac{\hbar}{\Delta E}$（少了 $2\pi$）；或以為 $\psi_1$ 與 $\psi_3$ 的干涉項為零（它不為零，只是它對 $\langle x\rangle$ 的貢獻為零）。
+\end{solbox}
+
+% ---------- 5.8 ----------
+\begin{solbox}{5.8}{波包擴散}
+\sollabel{題目}自由電子高斯波包，$\sigma_0 = \SI{1.0}{nm}$。(a) 求 $\tau$。(b) 多久寬度變成兩倍？(c) \SI{1}{ps} 後寬度是多少？
+
+\sollabel{思路}使用式~\eqref{eq:c5-spread}：$\sigma(t) = \sigma_0\sqrt{1 + \left(\frac{t}{\tau}\right)^2}$，$\tau = \frac{2m\sigma_0^2}{\hbar}$。
+
+\sollabel{步驟}
+\textbf{(a)}
+\[
+  \tau = \frac{2 \times \num{9.109e-31} \times (\num{1.0e-9})^2}{\num{1.055e-34}}\ \mathrm{s} \approx \SI{1.7e-14}{s}.
+\]
+\begin{symlist}
+\tau & 擴散時間，約 17 fs \\
+\end{symlist}
+\textbf{(b)}要 $\sigma = 2\sigma_0$：$\sqrt{1 + \left(\frac{t}{\tau}\right)^2} = 2$，平方得 $1 + \left(\frac{t}{\tau}\right)^2 = 4$，所以 $t = \sqrt3\,\tau \approx \SI{3.0e-14}{s}$。
+
+\textbf{(c)}$\frac{t}{\tau} = \frac{\num{1e-12}}{\num{1.7e-14}} \approx 58 \gg 1$，所以 $\sigma \approx 58\sigma_0 \approx \SI{58}{nm}$。
+
+\sollabel{答案}(a) 約 \SI{1.7e-14}{s}；(b) 約 \SI{3.0e-14}{s}；(c) 約 \SI{58}{nm}。
+
+\sollabel{檢查與意義}和例題中 $\sigma_0 = \SI{0.1}{nm}$ 的情況比較：初始寬度大 10 倍，$\tau$ 大 100 倍，擴散速率 $\frac{\hbar}{2m\sigma_0}$ 小 10 倍。
+一開始定位得越不精確，反而越能「維持形狀」——這是不確定性原理的直接後果。
+
+\sollabel{常見錯誤}(b) 直接寫 $t = \tau$（那只會變成 $\sqrt2$ 倍）；忘記把 nm 換成 m。
+\end{solbox}
+
+% ---------- 5.9 ----------
+\begin{solbox}{5.9}{證明題：有限井的奇解}
+\sollabel{題目}(a) 推導奇解條件 $-k\cot(ka) = \kappa$。(b) 證明第二個束縛態存在的條件是 $z_0 > \frac{\pi}{2}$，即 $V_0 > \frac{\pi^2\hbar^2}{2mL^2}$。
+
+\sollabel{思路}(a) 和偶解的推導（\S\ref{sec:c5-finite}）一模一樣，只是井內換成 $\sin$。
+(b) 第二個束縛態是第一個奇解；看圖解法中第一段 $-\cot z$ 從哪裡開始。
+
+\sollabel{步驟}
+\textbf{(a)}在 $x = a$：$\psi$ 連續給 $A\sin(ka) = G\ee^{-\kappa a}$；$\psi'$ 連續給 $kA\cos(ka) = -\kappa G\ee^{-\kappa a}$。第二式除以第一式：
+\[
+  \frac{kA\cos(ka)}{A\sin(ka)} = \frac{-\kappa G\ee^{-\kappa a}}{G\ee^{-\kappa a}}
+  \quad\Longrightarrow\quad
+  k\cot(ka) = -\kappa
+  \quad\Longrightarrow\quad
+  -k\cot(ka) = \kappa. \quad\checkmark
+\]
+\begin{symlist}
+\cot(ka) & $\frac{\cos(ka)}{\sin(ka)}$ \\
+A,\ G & 被相除消去 \\
+\end{symlist}
+\textbf{(b)}改寫為無單位形式 $-\cot z = \sqrt{\frac{z_0^2}{z^2} - 1}$。右邊必須是實數且 $\ge 0$，所以 $z \le z_0$；
+左邊 $-\cot z$ 在 $0 < z < \frac{\pi}{2}$ 時是負的（$\cot z > 0$），不可能等於右邊的非負數。
+第一段可以相交的 $-\cot z$ 從 $z = \frac{\pi}{2}$（值為 0）開始往上升。要和紅線相交，需要紅線在 $z = \frac{\pi}{2}$ 處仍存在，即 $z_0 > \frac{\pi}{2}$。
+代入 $z_0 = \frac{a\sqrt{2mV_0}}{\hbar}$：
+\[
+  \frac{a\sqrt{2mV_0}}{\hbar} > \frac{\pi}{2}
+  \ \Longrightarrow\
+  V_0 > \frac{\pi^2\hbar^2}{8ma^2} = \frac{\pi^2\hbar^2}{2mL^2}.
+\]
+\begin{symlist}
+a & 半寬，$L = 2a$，所以 $8a^2 = 2L^2$ \\
+\end{symlist}
+\textbf{這個門檻恰好等於同寬度無限井的基態能量 $E_1^{\infty}$！}對 $L = \SI{1}{nm}$ 的電子井，門檻是 \SI{0.376}{eV}。
+
+\sollabel{答案}(a) 如上。(b) $V_0 > \frac{\pi^2\hbar^2}{2mL^2}$，等於同寬無限井的 $E_1$；1 nm 電子井約 \SI{0.38}{eV}。
+
+\sollabel{檢查與意義}直觀理解：第二個態有一個波節，至少要在井內「彎出」一個完整的半波，這需要的動能大約就是無限井的 $E_1$；
+井若淺於此，這個態還沒成形就從井口溢出去了。
+
+\sollabel{常見錯誤}忘記 $-\cot z$ 在第一段是負的，誤以為任何井都有兩個束縛態。
+\end{solbox}
+
+% ---------- 5.10 ----------
+\begin{solbox}{5.10}{有限井的數值}
+\sollabel{題目}電子在寬 \SI{0.60}{nm}、深 \SI{2.0}{eV} 的有限井中。(a) 求 $z_0$ 與束縛態數目。(b) 求基態能量並與無限井比較。(c) 求基態滲透深度。
+
+\sollabel{思路}(a) $z_0 = \frac{a\sqrt{2mV_0}}{\hbar} = a\sqrt{\frac{V_0}{\ \frac{\hbar^2}{2m}\ }}$，再用 $N = \lceil\frac{2z_0}{\pi}\rceil$。
+(b) 解 $\tan z = \sqrt{\frac{z_0^2}{z^2} - 1}$，用試算逼近。(c) $\frac{1}{\kappa} = \frac{a}{\sqrt{z_0^2 - z^2}}$。
+\end{solbox}
+\begin{solbox}{5.10}{有限井的數值（續）}
+\sollabel{步驟}
+\textbf{(a)}$a = \SI{0.30}{nm}$：
+\[
+  z_0 = 0.30 \times \sqrt{\frac{2.0}{0.0381}} \approx 0.30 \times 7.245 \approx 2.17,
+  \qquad
+  \frac{2z_0}{\pi} \approx 1.38 \ \Rightarrow\ N = 2 .
+\]
+\begin{symlist}
+z_0 & 約 2.17，介於 $\frac{\pi}{2} \approx 1.57$ 與 $\pi$ 之間 \\
+N & 一個偶態、一個奇態 \\
+\end{symlist}
+\textbf{(b)}逐步試算 $h(z) = \tan z - \sqrt{\frac{z_0^2}{z^2} - 1}$，找它的零點（$0 < z < \frac{\pi}{2}$）：
+\begin{center}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$z$ & $\tan z$ & $\sqrt{\frac{z_0^2}{z^2}-1}$ & 左 $-$ 右 \\
+\midrule
+1.00 & 1.557 & 1.930 & $-0.37$ \\
+1.10 & 1.965 & 1.704 & $+0.26$ \\
+1.06 & 1.784 & 1.790 & $-0.006$ \\
+1.061 & 1.789 & 1.788 & $\approx 0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+所以 $z_1 \approx 1.061$，
+\[
+  E_1 = V_0\left(\frac{z_1}{z_0}\right)^2 = 2.0 \times \left(\frac{1.061}{2.174}\right)^2\ \mathrm{eV} \approx \SI{0.48}{eV}.
+\]
+\begin{symlist}
+z_1 & 基態的交點 \\
+E_1 & 基態能量（從井底算起） \\
+\end{symlist}
+同寬度的無限井：$E_1^{\infty} = \frac{9.870 \times 0.0381}{0.36} \approx \SI{1.04}{eV}$，是有限井的兩倍多。
+
+\textbf{(c)}$\kappa a = \sqrt{z_0^2 - z_1^2} = \sqrt{4.725 - 1.126} \approx 1.90$，$\frac{1}{\kappa} = \frac{0.30}{1.90} \approx \SI{0.16}{nm}$。
+
+\sollabel{答案}(a) $z_0 \approx 2.17$，兩個束縛態；(b) $E_1 \approx \SI{0.48}{eV}$（無限井 1.04 eV）；(c) 約 \SI{0.16}{nm}。
+（第二態用同樣方法可得 $z_2 \approx 1.99$，$E_2 \approx \SI{1.67}{eV}$。）
+
+\sollabel{檢查與意義}這口井很「淺」（$z_0$ 只有 2.17），所以滲透深度（0.16 nm）與半寬（0.30 nm）相當，
+有效盒子寬了不少，能量比無限井低一半以上。無限井模型對淺井完全不適用。
+
+\sollabel{常見錯誤}用全寬 $L$ 代替半寬 $a$ 計算 $z_0$（會把 $z_0$ 算成兩倍，誤判束縛態數目）。
+\end{solbox}
+
+% ---------- 5.11 ----------
+\begin{solbox}{5.11}{階梯位能}
+\sollabel{題目}(a) \SI{3.0}{eV} 的電子遇到 \SI{2.0}{eV} 的台階，求 $R$、$T$。(b) 反方向（從台階上往下走）的反射率？(c) 電子能量改為 \SI{1.5}{eV}，求 $R$ 與滲透深度。
+
+\sollabel{思路}(a)(b) 用式~\eqref{eq:c5-step-RT}，只需要波數比 $\frac{k_2}{k_1} = \sqrt{\frac{\text{右邊動能}}{\text{左邊動能}}}$。
+(c) $E < V_0$，完全反射，滲透深度 $\frac{1}{\kappa}$。
+
+\sollabel{步驟}
+\textbf{(a)}左邊動能 3.0 eV，右邊動能 $3.0 - 2.0 = 1.0$ eV：$\frac{k_2}{k_1} = \sqrt{\frac{1.0}{3.0}} \approx 0.577$。
+\[
+  R = \left(\frac{1 - 0.577}{1 + 0.577}\right)^2 = \left(\frac{0.423}{1.577}\right)^2 \approx 0.072,
+  \qquad T = 1 - R \approx 0.928 .
+\]
+\begin{symlist}
+R & 約 7\% 被反射 \\
+T & 約 93\% 穿透 \\
+\end{symlist}
+（也可直接用 $T = \frac{4k_1k_2}{(k_1 + k_2)^2} = \frac{4 \times 0.577}{1.577^2} \approx 0.928$ 驗算。）
+
+\textbf{(b)}現在左邊（出發處）動能 1.0 eV、右邊 3.0 eV，$k_1$ 與 $k_2$ 交換。$R$ 的公式中 $(k_1 - k_2)^2$ 與 $(k_1 + k_2)^2$ 在交換後不變，所以 $R \approx 0.072$，一樣。
+
+\textbf{(c)}$E < V_0$，$R = 1$，$T = 0$。
+\[
+  \kappa = \sqrt{\frac{V_0 - E}{\ \frac{\hbar^2}{2m_e}\ }} = \sqrt{\frac{0.5}{0.0381}}\ \mathrm{nm^{-1}} \approx \SI{3.62}{nm^{-1}},
+  \qquad \frac{1}{\kappa} \approx \SI{0.28}{nm}.
+\]
+\begin{symlist}
+\kappa & 衰減常數 \\
+\frac{1}{\kappa} & 滲透深度 \\
+\end{symlist}
+
+\sollabel{答案}(a) $R \approx 0.072$，$T \approx 0.928$；(b) 同樣 $R \approx 0.072$；(c) $R = 1$，滲透深度約 \SI{0.28}{nm}。
+
+\sollabel{檢查與意義}$R + T = 1$ $\checkmark$。(b) 的結果是古典物理完全無法想像的：球滾下懸崖不會回頭，但電子會以 7\% 的機率被「懸崖」彈回來。
+
+\sollabel{常見錯誤}算 $T$ 時直接用 $\left|\frac{C}{A}\right|^2 = \left(\frac{2k_1}{k_1+k_2}\right)^2 \approx 1.61$，得到「穿透率大於 1」的荒謬結果——忘了乘上速度比 $\frac{k_2}{k_1}$。
+\end{solbox}
+
+% ---------- 5.12 ----------
+\begin{solbox}{5.12}{障壁穿隧與 STM}
+\sollabel{題目}(a) \SI{2.0}{eV} 的電子遇到高 \SI{6.0}{eV}、厚 0.30 nm 與 0.40 nm 的障壁，用三種方法求 $T$。
+(b) STM 有效障壁 \SI{4.0}{eV}，針尖後退 0.05 nm、靠近 0.20 nm 時電流如何變化？(c)（選讀）推導精確公式。
+
+\sollabel{思路}(a) 先求 $\kappa$，再分別代入 $\ee^{-2\kappa a}$、式~\eqref{eq:c5-T-thick} 與式~\eqref{eq:c5-T-exact}。
+(b) $I \propto \ee^{-2\kappa d}$，距離改變 $\Delta d$，電流乘上 $\ee^{-2\kappa\Delta d}$。
+\end{solbox}
+\begin{solbox}{5.12}{障壁穿隧與 STM（續）}
+\sollabel{步驟}
+\textbf{(a)}$V_0 - E = \SI{4.0}{eV}$：$\kappa = \sqrt{\frac{4.0}{0.0381}} \approx \SI{10.25}{nm^{-1}}$。前置因子 $16 \times \frac{1}{3} \times \frac{2}{3} \approx 3.56$。
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$a$ (nm) & $2\kappa a$ & $\ee^{-2\kappa a}$ & $3.56\,\ee^{-2\kappa a}$ & 精確值 \\
+\midrule
+0.30 & 6.15 & $\num{2.1e-3}$ & $\num{7.6e-3}$ & $\num{7.6e-3}$ \\
+0.40 & 8.20 & $\num{2.8e-4}$ & $\num{9.8e-4}$ & $\num{9.8e-4}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+精確值的計算（以 $a = 0.30$ nm 為例）：$\sinh(3.07) \approx 10.8$，
+\[
+  T = \left[1 + \frac{6.0^2 \times 10.8^2}{4 \times 2.0 \times 4.0}\right]^{-1} = \left[1 + \frac{36 \times 117}{32}\right]^{-1} \approx \frac{1}{133} \approx \num{7.6e-3}.
+\]
+\begin{symlist}
+\sinh(\kappa a) & $\kappa a = 10.25 \times 0.30 \approx 3.07$ \\
+\end{symlist}
+
+\textbf{(b)}$\kappa = \sqrt{\frac{4.0}{0.0381}} \approx \SI{10.25}{nm^{-1}}$。
+\[
+  \begin{gathered}
+  \text{後退 0.05 nm：}\ \frac{I'}{I} = \ee^{-2 \times 10.25 \times 0.05} = \ee^{-1.02} \approx 0.36;
+  \\
+  \text{靠近 0.20 nm：}\ \frac{I'}{I} = \ee^{+2 \times 10.25 \times 0.20} = \ee^{4.1} \approx 60 .
+  \end{gathered}
+\]
+\begin{symlist}
+I,\ I' & 移動前、後的穿隧電流 \\
+\end{symlist}
+\end{solbox}
+\begin{solbox}{5.12}{障壁穿隧與 STM（續）}
+
+\textbf{(c)（選讀）}接續 \S\ref{sec:c5-barrier} 的 mathnote。把 $x = 0$ 的兩式 $A + B = C + D$ 與 $\ii k(A - B) = \kappa(C - D)$ 中，
+第一式乘 $\ii k$ 再與第二式相加，消去 $B$：$2\ii kA = (\ii k + \kappa)C + (\ii k - \kappa)D$。代入 $C$、$D$ 並利用
+$(\ii k + \kappa)(1 + \frac{\ii k}{\kappa}) = \frac{(\kappa + \ii k)^2}{\kappa}$、$(\ii k - \kappa)(1 - \frac{\ii k}{\kappa}) = -\frac{(\kappa - \ii k)^2}{\kappa}$：
+\[
+  \frac{A}{F}\,\ee^{-\ii ka} = \frac{(\kappa+\ii k)^2\ee^{-\kappa a} - (\kappa-\ii k)^2\ee^{\kappa a}}{4\ii k\kappa}
+  = \cosh(\kappa a) + \ii\,\frac{\kappa^2 - k^2}{2k\kappa}\sinh(\kappa a).
+\]
+\begin{symlist}
+\cosh y & 雙曲餘弦 $\frac{\ee^{y} + \ee^{-y}}{2}$，滿足 $\cosh^2 y - \sinh^2 y = 1$ \\
+(\kappa \pm \ii k)^2 & 展開為 $\kappa^2 - k^2 \pm 2\ii k\kappa$ \\
+\end{symlist}
+取絕對值平方，用 $\cosh^2 = 1 + \sinh^2$：
+\[
+  \left|\frac{A}{F}\right|^2 = 1 + \sinh^2(\kappa a)\left[1 + \frac{(\kappa^2 - k^2)^2}{4k^2\kappa^2}\right]
+  = 1 + \frac{(\kappa^2 + k^2)^2}{4k^2\kappa^2}\sinh^2(\kappa a).
+\]
+\begin{symlist}
+\kappa^2 + k^2 & $= \frac{2mV_0}{\hbar^2}$ \\
+k^2\kappa^2 & $= \left(\frac{2m}{\hbar^2}\right)^2E(V_0 - E)$ \\
+\end{symlist}
+所以 $\frac{(\kappa^2+k^2)^2}{4k^2\kappa^2} = \frac{V_0^2}{4E(V_0 - E)}$，而 $T = \left|\frac{F}{A}\right|^2$，正是式~\eqref{eq:c5-T-exact}。
+\end{solbox}
+\begin{solbox}{5.12}{障壁穿隧與 STM（續）}
+\sollabel{答案}(a) 0.30 nm：$T \approx \num{7.6e-3}$；0.40 nm：$T \approx \num{9.8e-4}$（$\ee^{-2\kappa a}$ 低估約 3.6 倍，含前置因子的近似幾乎精確）。
+(b) 後退 0.05 nm，電流變為約 0.36 倍；靠近 0.20 nm，電流變為約 60 倍。(c) 如上。
+
+\sollabel{檢查與意義}厚度只增加 0.1 nm，$T$ 就降為約八分之一——這正是 STM 能「感覺」到單一原子高低的原因。
+$\ee^{-2\kappa a}$ 雖然差了一個常數倍，但在「數量級」的層次上完全夠用。
+
+\sollabel{常見錯誤}用 $V_0$ 而不是 $V_0 - E$ 計算 $\kappa$；把 $\ee^{-2\kappa a}$ 寫成 $\ee^{-\kappa a}$（忘記機率是振幅的平方）。
+\end{solbox}
+
+% ---------- 5.13 ----------
+\begin{solbox}{5.13}{概念題：$\alpha$ 衰變}
+\sollabel{題目}(a) 為什麼 $\alpha$ 粒子能量只差兩倍，半衰期卻差 $10^{23}$ 倍？(b) 為什麼只能說半衰期，而無法預測單一原子核何時衰變？
+
+\sollabel{思路}蓋莫夫模型：衰變率 $=$ 撞牆頻率 $\times$ 穿隧機率，而穿隧機率是指數函數（\S\ref{sec:c5-tunnel-apps}）。
+
+\sollabel{完整回答}
+\begin{enumerate}
+  \item[(a)] $\alpha$ 粒子要穿過庫侖障壁，機率 $T \approx \exp\left(-2\int_R^b\kappa\,\dd r\right)$。能量越高：
+        (1) 障壁中「還差多少能量」$V - E$ 變小，$\kappa$ 變小；(2) 外側轉折點 $b = \frac{2Z \times \SI{1.44}{MeV.fm}}{E}$ 變近，障壁變薄。
+        兩個效應都讓指數變小。鈾-238（4.27 MeV）的指數約 89，釙-212（8.95 MeV）約 33，
+        差 56，$\ee^{56} \approx 10^{24}$。撞牆頻率兩者都在 $10^{21}$ 每秒左右，差別不大。
+        所以半衰期的巨大差異幾乎全部來自穿隧機率的指數。
+  \item[(b)] 每一次撞牆，$\alpha$ 粒子「穿過去」或「被彈回」是機率性的，量子力學只給出機率 $T$，不給出確定的結果。
+        所以單一原子核何時衰變完全無法預測；但大量原子核中，每秒衰變的比例是確定的，因此半衰期是一個精確的數。
+\end{enumerate}
+
+\sollabel{類比}像買樂透：某一張彩券會不會中獎無法預測，但一百萬張彩券中大約有幾張中獎是可以精確估計的。
+而「中獎機率」取決於一個指數：號碼多一個，中獎機率就降低好幾倍，所以不同玩法的中獎率可以差上天文數字。
+
+\sollabel{意義}這是量子力學第一次成功應用於原子核（1928 年），也是「微觀世界本質上是機率性的」最直接的證據之一。
+放射性定年、核醫學、核能的安全計算都建立在這個理解上。
+\end{solbox}
+
+% ---------- 5.14 ----------
+\begin{solbox}{5.14}{（選讀）$\delta$ 井}
+\sollabel{題目}電子在 $\alpha = \SI{0.20}{eV.nm}$ 的 $\delta$ 井中。(a) 求束縛能與 $\frac{1}{\kappa}$。(b) 求 $|x| < \frac{1}{\kappa}$ 的機率。(c) 為什麼只有一個束縛態？
+
+\sollabel{思路}(a) 式~\eqref{eq:c5-delta-kappa}。(b) 對 $|\psi|^2 = \kappa\ee^{-2\kappa|x|}$ 積分。(c) 斜率跳躍條件只允許一個 $\kappa$。
+
+\sollabel{步驟}
+\textbf{(a)}$\frac{\hbar^2}{m_e} = \SI{0.0762}{eV.nm^2}$：$\kappa = \frac{0.20}{0.0762} \approx \SI{2.62}{nm^{-1}}$，
+$E = -0.0381 \times 2.62^2 \approx \SI{-0.26}{eV}$，$\frac{1}{\kappa} \approx \SI{0.38}{nm}$。
+
+\textbf{(b)}利用對稱，算右半邊再乘 2：
+\[
+  P = 2\int_0^{\frac{1}{\kappa}}\kappa\,\ee^{-2\kappa x}\,\dd x = 2\kappa\cdot\frac{1 - \ee^{-2}}{2\kappa} = 1 - \ee^{-2} \approx 0.865 .
+\]
+\begin{symlist}
+\kappa\ee^{-2\kappa|x|} & 機率密度 $|\psi|^2 = (\sqrt\kappa)^2\ee^{-2\kappa|x|}$ \\
+\int_0^{c}\ee^{-2\kappa x}\,\dd x & $= \frac{1 - \ee^{-2\kappa c}}{2\kappa}$ \\
+\end{symlist}
+
+\textbf{(c)}束縛態在 $x \ne 0$ 處必須是衰減的指數；偶函數 $B\ee^{-\kappa|x|}$ 的斜率跳躍 $-2\kappa B$ 必須等於 $-\frac{2m\alpha}{\hbar^2}B$，
+這只允許\textbf{唯一}的 $\kappa = \frac{m\alpha}{\hbar^2}$。奇函數在 $x = 0$ 處為零（$\psi(0) = 0$），斜率不能跳躍，
+而一個兩邊都衰減、在 $x = 0$ 為零、斜率又連續的奇函數只能處處為零，所以沒有奇的束縛態。
+
+\sollabel{答案}(a) $E \approx \SI{-0.26}{eV}$，$\frac{1}{\kappa} \approx \SI{0.38}{nm}$；(b) 約 86.5\%；(c) 見上。
+
+\sollabel{檢查與意義}與有限井的結論一致：$z_0 \to 0$ 時 $N = 1$。這個結果與 $\alpha$ 的大小無關——不管 $\delta$ 井多強，都只有一個束縛態。
+
+\sollabel{常見錯誤}忘記束縛能是負的；或以為斜率在 $x = 0$ 也要連續（那只在位能有限時成立）。
+\end{solbox}
+
+\begin{keyidea}[下一章預告]
+本章反覆用到兩個想法：\textbf{定態彼此「正交」}（$\int\psi_m\psi_n\,\dd x = \delta_{mn}$），
+以及\textbf{任何波函數都能拆成定態的組合}（$\Psi = \sum c_n\psi_n$，係數用「內積」篩出來）。
+我們也發現，時間無關薛丁格方程 $\hat{H}\psi = E\psi$ 的形式是「算符作用在函數上 $=$ 一個數乘以同一個函數」。
+
+這些都是\kw{線性代數}{linear algebra}的語言：「正交」就是「垂直」，「展開」就是「把向量寫成基底的組合」，
+$\hat{H}\psi = E\psi$ 就是\kw{本徵值方程}{eigenvalue equation}。
+第 6 章我們暫停物理，從箭頭與矩陣開始，從頭學習向量、內積、本徵值與本徵向量，最後把「函數也是向量」這個想法說清楚。
+學完之後，第 7 章就能把量子力學寫成一套簡潔而通用的形式體系。
+\end{keyidea}

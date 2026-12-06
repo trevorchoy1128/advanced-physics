@@ -1,0 +1,3567 @@
+% ============================================================
+%  冊 C  第六章  能量均分與比熱
+%  由「不同氣體的莫耳熱容不同」出發：數平方項 → 能量均分定理 →
+%  氣體與固體的比熱 → 古典物理的失敗（凍結、紫外災變）→ 量子解釋一瞥
+% ============================================================
+\chapter{能量均分與比熱}
+\label{ch:c6}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說出\kw{莫耳熱容}{molar heat capacity} $\Cv$ 的定義，並解釋為什麼比較不同物質時，
+        「每莫耳」比「每千克」更能看出微觀的道理（氦與氬的 $\Cv$ 幾乎完全相同，都是 $\frac{3}{2}R$）；
+  \item 用\textbf{數平方項}的判斷方法，數出一個系統有幾種「儲存能量的方式」，即\kw{自由度}{degree of freedom} $f$：
+        氣體分子 3 個、彈簧振子 2 個、啞鈴形分子 5 個（振動解凍時 7 個）、固體中的原子 6 個；
+  \item 陳述\kw{能量均分定理}{equipartition theorem}和它的三個成立條件（熱平衡、古典、平方項），
+        並用 $U = \frac{f}{2}N\kB T$、$\Cv = \frac{f}{2}R$ 預測氣體和固體的莫耳熱容；
+  \item 解釋\kw{杜隆—珀蒂定律}{Dulong--Petit law}：為什麼鉛和鋁的比熱容相差 7 倍，莫耳熱容卻都接近 \SI{25}{\joule\per\mole\per\kelvin}，
+        以及為什麼鑽石是明顯的例外；
+  \item 讀懂氫氣莫耳熱容隨溫度變化的「階梯」圖，用「\textbf{能階間隔與 $\kB T$ 比較}」判斷一個自由度是活躍還是\kw{凍結}{frozen out}；
+  \item 用數模式的方法說明空腔中的光為什麼會令古典物理得出\kw{紫外災變}{ultraviolet catastrophe}，
+        並看出它與「氫氣的振動不見了」其實是\textbf{同一個問題}；
+  \item 認識量子振子的平均能量 $\frac{h\nu}{\ee^{\frac{h\nu}{\kB T}} - 1}$，知道它在高溫時回到古典的 $\kB T$、在低溫時趨向零，
+        並用它（愛因斯坦固體，選讀）算出鑽石在室溫下的莫耳熱容。
+\end{enumerate}
+本章幾乎沒有新的數學：主要工具是平方、分數、平均值和第 5 章的 $\kB T$。
+\S\ref{sec:c6-theorem} 和 \S\ref{sec:c6-quantum} 會用到指數函數 $\ee^x$ 和一條等比級數，
+都會在 \texttt{數學小提醒} 框中從零講起；標「（選讀）」的推導可以跳過，不影響之後的閱讀。
+\end{keyidea}
+
+\begin{keyidea}[本章的故事線]
+第 5 章由分子撞牆推出了一個漂亮的結果：單原子氣體的內能 $U = \frac{3}{2}N\kB T$。可是把同樣的想法用到氮氣、二氧化碳、銅塊上，
+就會發現實驗數字全都「不聽話」——不同物質吸收同樣的熱，升溫各不相同（\S\ref{sec:c6-puzzle}）。
+為了找出規律，我們先學一個可以動手操作的判斷方法：把能量寫出來，\textbf{數平方項}（\S\ref{sec:c6-counting}）。
+每一個平方項平均分到 $\frac{1}{2}\kB T$，這就是能量均分定理；它為什麼「公平」，靠的是分子不停的碰撞（\S\ref{sec:c6-theorem}）。
+拿這把尺去量雙原子氣體（\S\ref{sec:c6-diatomic}）、多原子氣體和固體（\S\ref{sec:c6-solids}），大部分數字都對上了，
+但有幾個地方\textbf{系統地}不對：分子的振動好像不見了，鑽石的比熱小得出奇，氫氣的莫耳熱容還會隨溫度一級級地跳（\S\ref{sec:c6-freezing}）。
+把同一個定理用到空腔中的光，更得出「每杯熱茶都會放出無限多能量」的荒謬結論（\S\ref{sec:c6-uv}）。
+最後我們會看到，這些失敗都指向同一個答案：能量是一級級的，台階太高的「帳戶」存不進錢——這就是量子物理的起點（\S\ref{sec:c6-quantum}）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.3cm, align=center, font=\small, minimum height=1.35cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) at (0,0) {\S6.1 問題\\\textbf{$\Cv$ 為什麼不同？}};
+  \node[sec, draw=qmred, fill=qmred!6] (s2) at (5.8,0) {\S6.2 數平方項\\\textbf{自由度 $f$}};
+  \node[sec] (s3) at (11.6,0) {\S6.3 能量均分定理\\\textbf{每項 $\frac{1}{2}\kB T$}};
+  \node[sec] (s4) at (11.6,-3.5) {\S6.4 單原子與雙原子\\\textbf{$\Cv = \frac{f}{2}R$}};
+  \node[sec] (s5) at (5.8,-3.5) {\S6.5 多原子與固體\\\textbf{杜隆—珀蒂 $3R$}};
+  \node[sec] (s6) at (0,-3.5) {\S6.6 古典的失敗\\\textbf{自由度凍結}};
+  \node[sec] (s7) at (0,-7.0) {\S6.7 光的能量均分\\\textbf{紫外災變}};
+  \node[sec] (s8) at (5.8,-7.0) {\S6.8 量子解釋一瞥\\\textbf{量子振子的平均能量}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s9) at (11.6,-7.0) {第 7 章、冊E、冊G\\\textbf{波茲曼因子、量子}};
+  \draw (s1) -- node[above, q] {怎樣數分子\\的「帳戶」？} (s2);
+  \draw (s2) -- node[above, q] {每個帳戶\\分到多少？} (s3);
+  \draw (s3) -- node[left, q] {用在氣體上\\對不對？} (s4);
+  \draw (s4) -- node[above, q] {更複雜的\\分子和固體？} (s5);
+  \draw (s5) -- node[above, q] {鑽石和振動\\為什麼不合？} (s6);
+  \draw (s6) -- node[right, q] {光也遵守\\均分嗎？} (s7);
+  \draw (s7) -- node[above, q] {台階太高\\怎樣算？} (s8);
+  \draw (s8) -- node[above, q] {機率從\\哪裡來？} (s9);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。紅框的 \S6.2（數平方項）是全章最常用的判斷方法；
+右下角的綠框是本章之後的延伸。}
+\label{fig:c6-map}
+\end{figure}
+
+\begin{think}[本章用到的數學：一張清單]
+本章\textbf{沒有新的微積分}。用到的都是舊工具，需要時會在 \texttt{數學小提醒} 框中重講：
+\begin{itemize}
+  \item \textbf{平方與平方和}：$v^2 = v_x^2 + v_y^2 + v_z^2$（勾股定理的三維版本，第 5 章已用過）。
+  \item \textbf{平均值} $\ev{x}$：把很多次的結果加起來再除以次數；「平方的平均」$\ev{v_x^2}$ 與「平均的平方」$\ev{v_x}^2$ 不同（第 5 章）。
+  \item \textbf{比例與單位換算}：由比熱容 $c$（每千克）換成莫耳熱容（每莫耳），只需乘以莫耳質量 $M$（第 4 章）。
+  \item \textbf{指數函數} $\ee^x$（第 3 章牛頓冷卻定律已用過；冊A 第 6、12 章）：\S\ref{sec:c6-theorem}、\S\ref{sec:c6-freezing} 會用 $\ee^{-x}$ 表示「機會有多小」。
+  \item \textbf{近似} $\ee^x \approx 1 + x$（$x$ 很小時；冊A 第 6 章泰勒展開）：\S\ref{sec:c6-quantum} 用它證明量子公式在高溫時回到古典。
+  \item \textbf{等比級數} $1 + q + q^2 + \cdots = \frac{1}{1 - q}$：\S\ref{sec:c6-quantum} 的選讀推導會從零講。
+  \item \textbf{立方的差} $(\nu + \Delta\nu)^3 - \nu^3 \approx 3\nu^2\Delta\nu$：\S\ref{sec:c6-uv} 數光的模式時用（純代數，不用微分）。
+\end{itemize}
+如果你讀過冊A 的相關章節，可以把這些框當作複習；沒有讀過也沒關係，框中的內容已經足夠應付本章。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{問題：為什麼不同氣體的莫耳熱容不同？}
+\label{sec:c6-puzzle}
+% ------------------------------------------------------------
+
+\begin{bridge}
+第 2 章學過比熱容 $c$：要令 \SI{1}{kg} 物質升溫 \SI{1}{K} 需要多少熱。第 5 章由分子撞牆推出了單原子氣體的內能 $U = \frac{3}{2}N\kB T$。
+本節把兩者接起來：先定義一個「按分子數目計算」的熱容——莫耳熱容 $\Cv$；再用第 5 章的結果\textbf{預測}它；
+最後拿實驗表來對照。你會看到：對氦、氬，預測準確得驚人；對氮、氧、二氧化碳，卻明顯不對。這個不對，就是本章的起點。
+\end{bridge}
+
+\subsection{從比熱容到莫耳熱容}
+
+第 2 章的比熱容 $c$ 是「每千克」的量：水 \SI{4186}{\joule\per\kilogram\per\kelvin}，鋁 \SI{900}{\joule\per\kilogram\per\kelvin}，鉛只有 \SI{128}{\joule\per\kilogram\per\kelvin}。
+這些數字對工程很有用（燒一煲水要多少電），但對「\textbf{為什麼}」幫助不大。原因很簡單：\SI{1}{kg} 鉛和 \SI{1}{kg} 鋁含有的\textbf{原子數目}相差很遠。
+熱能最終是分給一個個原子、分子的；要看出微觀的規律，應該比較「每個粒子」或者「每莫耳粒子」要多少熱。
+
+\begin{definition}[定容莫耳熱容]
+在\textbf{體積不變}的情況下，令 \SI{1}{mol} 物質升溫 \SI{1}{K} 所需的熱，稱為\kw{定容莫耳熱容}{molar heat capacity at constant volume}，記作 $\Cv$：
+\begin{equation}
+  Q = n\Cv\Delta T \qquad\text{（體積不變）}.
+  \label{eq:c6-Q-nCv}
+\end{equation}
+\begin{symlist}
+  Q & 物質吸收的熱（單位：\si{J}），吸熱為正（全冊慣例） \\[3pt]
+  n & 物質的莫耳數（單位：\si{mol}），第 4 章 \\[3pt]
+  \Cv & 定容莫耳熱容（單位：\si{\joule\per\mole\per\kelvin}）；下標 $V$ 提醒「體積保持不變」 \\[3pt]
+  \Delta T & 溫度的改變 $T_{\text{後}} - T_{\text{前}}$（單位：\si{K}；溫差用 K 或 \si{\degreeCelsius} 數值相同，第 1 章）
+\end{symlist}
+\end{definition}
+
+為什麼要特別說明「體積不變」？因為氣體受熱時如果容許膨脹，它會推開周圍的東西、\textbf{對外做功}，
+吸收的熱有一部分用在做功上，不全部變成內能，於是需要更多熱才能升溫同樣多。
+體積不變時氣體不做功，吸收的熱\textbf{全部}變成\kw{內能}{internal energy} $U$ 的增加：
+\begin{equation}
+  \Delta U = Q = n\Cv\Delta T \qquad\Longrightarrow\qquad \Cv = \frac{1}{n}\,\frac{\Delta U}{\Delta T}\quad\text{（體積不變）}.
+  \label{eq:c6-Cv-from-U}
+\end{equation}
+\begin{symlist}
+  \Delta U & 內能的改變（單位：\si{J}）；本冊 $U$ 只表示內能（第 2 章） \\[3pt]
+  \frac{\Delta U}{\Delta T} & 每升溫 \SI{1}{K}，內能增加多少（單位：\si{\joule\per\kelvin}） \\[3pt]
+  \frac{1}{n} & 除以莫耳數，換成「每莫耳」
+\end{symlist}
+這條式子是本章的主角：\textbf{只要知道內能 $U$ 怎樣隨溫度變，就知道 $\Cv$}。
+容許膨脹時的\kw{定壓莫耳熱容}{molar heat capacity at constant pressure} $\Cp$ 牽涉到功，留到第 8 章（那裡會證明理想氣體 $\Cp = \Cv + R$）。
+本章只講 $\Cv$。
+
+比熱容與莫耳熱容的換算很直接：\SI{1}{mol} 的質量是莫耳質量 $M$（第 4 章），所以
+\begin{equation}
+  \Cv = M c_V ,
+  \label{eq:c6-Cv-Mc}
+\end{equation}
+\begin{symlist}
+  c_V & 定容比熱容（單位：\si{\joule\per\kilogram\per\kelvin}）；固體和液體的 $c$ 通常直接當作 $c_V$（它們受熱時體積幾乎不變） \\[3pt]
+  M & 莫耳質量（單位：\si{\kilogram\per\mole}）；代入時一定用 kg，不用 g（第 4 章）
+\end{symlist}
+例如氦：$M = \SI{0.004003}{\kilogram\per\mole}$，實驗測得 $c_V \approx \SI{3116}{\joule\per\kilogram\per\kelvin}$，所以 $\Cv \approx 0.004003 \times 3116 \approx \SI{12.47}{\joule\per\mole\per\kelvin}$。
+
+\conceptcard{莫耳熱容}{molar heat capacity}
+{令 \SI{1}{mol} 物質（$\num{6.022e23}$ 個粒子）升溫 \SI{1}{K} 所需的熱。它把「每千克」換成「每一批同樣數目的粒子」，
+ 讓我們可以公平地比較不同物質的微觀「儲能能力」。}
+{氦氣 \SI{12.47}{\joule\per\mole\per\kelvin}；氮氣 \SI{20.8}{\joule\per\mole\per\kelvin}；銅 \SI{24.5}{\joule\per\mole\per\kelvin}；
+ 液態水 \SI{75.3}{\joule\per\mole\per\kelvin}（$4186 \times 0.018$）。}
+{化學家用它計算反應放熱；材料工程師用它估計新合金、新陶瓷的熱性質；
+ 19 世紀的化學家甚至反過來用「莫耳熱容大約相同」去推算未知元素的原子量（\S\ref{sec:c6-solids}）。}
+{\textbf{按人頭分蛋糕 vs 按體重分蛋糕}：比較兩班學生吃了多少蛋糕，應該看「每人吃多少」而不是「每千克體重吃多少」。
+ 比熱容是「每千克」，莫耳熱容是「每人頭」；後者才看得出每個粒子的胃口。}
+
+\subsection{古典預測：單原子氣體}
+
+第 5 章 §5.3 已經證明，單原子理想氣體的分子只有平動動能，平均每個分子 $\ev{K} = \frac{3}{2}\kB T$，所以
+\begin{equation}
+  U = N \times \frac{3}{2}\kB T = \frac{3}{2}N\kB T = \frac{3}{2}nRT .
+  \label{eq:c6-U-mono}
+\end{equation}
+\begin{symlist}
+  N & 分子總數；$N = n\NA$ \\[3pt]
+  \kB & 波茲曼常數 \SI{1.38e-23}{\joule\per\kelvin} \\[3pt]
+  R & 氣體常數 \SI{8.314}{\joule\per\mole\per\kelvin}；由 $N\kB = n\NA\kB$ 和 $R = \NA\kB$（第 4 章）得 $N\kB = nR$
+\end{symlist}
+溫度由 $T$ 升到 $T + \Delta T$，內能增加
+\[ \Delta U = \frac{3}{2}nR(T + \Delta T) - \frac{3}{2}nRT = \frac{3}{2}nR\,\Delta T . \]
+代入式~\eqref{eq:c6-Cv-from-U}：
+\begin{equation}
+  \Cv = \frac{1}{n}\cdot\frac{\frac{3}{2}nR\,\Delta T}{\Delta T} = \frac{3}{2}R = 1.5 \times 8.314\ \si{\joule\per\mole\per\kelvin} \approx \SI{12.47}{\joule\per\mole\per\kelvin}.
+  \label{eq:c6-Cv-mono}
+\end{equation}
+\begin{symlist}
+  \frac{3}{2}R & 單原子理想氣體的定容莫耳熱容；注意它\textbf{與原子的質量無關}，也與溫度無關 \\[3pt]
+  12.47 & 只由 $R$ 決定的純數字預測，沒有任何可調參數
+\end{symlist}
+這個預測有兩個大膽之處：第一，它說\textbf{所有}單原子氣體的 $\Cv$ 都一樣——輕如氦（\SI{4}{u}）、重如氙（\SI{131}{u}）都是 \SI{12.47}{\joule\per\mole\per\kelvin}；
+第二，它說 $\Cv$ 不隨溫度改變。這兩點都可以拿去和實驗比較。
+
+\begin{example}[加熱密封鋼瓶中的氦氣]
+一個容積固定的鋼瓶裝有 \SI{2.0}{mol} 氦氣，溫度 \SI{20}{\degreeCelsius}。把它放在陽光下，升到 \SI{50}{\degreeCelsius}。
+(a) 氦氣吸收了多少熱？(b) 每個氦原子的平均動能增加了多少（用 J 和 eV 表示）？
+\begin{solution}
+(a) 鋼瓶容積不變，用式~\eqref{eq:c6-Q-nCv}。溫差 $\Delta T = \SI{30}{K}$（溫差用 °C 或 K 數值相同）：
+\[ Q = n\Cv\Delta T = 2.0 \times 12.47 \times 30\ \si{J} \approx \SI{748}{J}. \]
+(b) 每個原子的平均動能 $\frac{3}{2}\kB T$，增加量
+\begin{gather*}
+  \Delta\ev{K} = \frac{3}{2}\kB\Delta T = 1.5 \times \num{1.38e-23} \times 30\ \si{J} \approx \SI{6.21e-22}{J}, \\
+  \Delta\ev{K} = \frac{\num{6.21e-22}}{\num{1.602e-19}}\ \si{eV} \approx \SI{3.9e-3}{eV}.
+\end{gather*}
+\begin{symlist}
+  \Delta T & \SI{30}{K}，由 \SI{20}{\degreeCelsius} 到 \SI{50}{\degreeCelsius} \\[3pt]
+  \Delta\ev{K} & 每個原子平均動能的增加量，只與 $\Delta T$ 有關，與氣體種類無關
+\end{symlist}
+驗算：原子總數 $N = 2.0 \times \num{6.022e23} = \num{1.204e24}$，$N \times \Delta\ev{K} = \num{1.204e24} \times \num{6.21e-22} \approx \SI{748}{J}$，與 (a) 一致。
+\SI{748}{J} 大約是把一杯 \SI{250}{g} 的水加熱 \SI{0.7}{K} 的熱：氣體的熱容比液體小得多。
+\end{solution}
+\end{example}
+
+\subsection{實驗怎樣說}
+
+表~\ref{tab:c6-gas-cv} 列出多種氣體在 \SI{25}{\degreeCelsius}、低壓（接近理想氣體）時的 $\Cv$。最後一欄把 $\Cv$ 除以 $R$，
+得到一個沒有單位的數字——它告訴我們 $\Cv$ 是 $R$ 的多少倍。
+
+\begin{table}[tbp]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+類別 & 氣體 & $\Cv$（\si{\joule\per\mole\per\kelvin}） & $\frac{\Cv}{R}$ & 由 $\frac{2\Cv}{R}$ 讀出的「帳戶數」 \\
+\midrule
+單原子 & 氦 He & 12.47 & 1.50 & 3.0 \\
+       & 氖 Ne & 12.47 & 1.50 & 3.0 \\
+       & 氬 Ar & 12.47 & 1.50 & 3.0 \\
+\midrule
+雙原子 & 氫 H$_2$ & 20.52 & 2.47 & 4.9 \\
+       & 氮 N$_2$ & 20.81 & 2.50 & 5.0 \\
+       & 氧 O$_2$ & 21.06 & 2.53 & 5.1 \\
+       & 一氧化碳 CO & 20.83 & 2.51 & 5.0 \\
+       & 氯 Cl$_2$ & 25.64 & 3.08 & 6.2 \\
+\midrule
+多原子 & 水蒸氣 H$_2$O & 25.28 & 3.04 & 6.1 \\
+       & 氨 NH$_3$ & 27.34 & 3.29 & 6.6 \\
+       & 甲烷 CH$_4$ & 27.38 & 3.29 & 6.6 \\
+       & 二氧化碳 CO$_2$ & 28.82 & 3.47 & 6.9 \\
+\bottomrule
+\end{tabular}
+\caption{多種氣體在 \SI{25}{\degreeCelsius} 時的定容莫耳熱容（理想氣體值；由 NIST-JANAF 熱化學表的 $\Cp$ 減去 $R$ 得到，第 8 章會證明 $\Cp - \Cv = R$）。
+最後一欄「帳戶數」的意思在 \S\ref{sec:c6-counting} 解釋。}
+\label{tab:c6-gas-cv}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=13.5cm, height=7.2cm,
+  ybar, bar width=12pt, bar shift=0pt,
+  ymin=0, ymax=4.2,
+  ylabel={$\frac{\Cv}{R}$}, ylabel style={rotate=-90},
+  symbolic x coords={He,Ne,Ar,H2,N2,O2,CO,Cl2,H2O,NH3,CH4,CO2},
+  xticklabels={He,Ne,Ar,H$_2$,N$_2$,O$_2$,CO,Cl$_2$,H$_2$O,NH$_3$,CH$_4$,CO$_2$},
+  xtick={He,Ne,Ar,H2,N2,O2,CO,Cl2,H2O,NH3,CH4,CO2}, x tick label style={font=\scriptsize},
+  ytick={0,0.5,1,1.5,2,2.5,3,3.5,4},
+  axis lines=left, enlarge x limits=0.06, clip=false]
+  \addplot[fill=qmblue!55, draw=qmblue] coordinates {(He,1.50) (Ne,1.50) (Ar,1.50)};
+  \addplot[fill=qmteal!55, draw=qmteal] coordinates {(H2,2.47) (N2,2.50) (O2,2.53) (CO,2.51) (Cl2,3.08)};
+  \addplot[fill=qmorange!55, draw=qmorange] coordinates {(H2O,3.04) (NH3,3.29) (CH4,3.29) (CO2,3.47)};
+  \draw[qmred, dashed, thick] ([xshift=-12pt]axis cs:He,1.5) -- ([xshift=12pt]axis cs:CO2,1.5);
+  \draw[qmred, dashed, thick] ([xshift=-12pt]axis cs:He,2.5) -- ([xshift=12pt]axis cs:CO2,2.5);
+  \draw[qmred, dashed, thick] ([xshift=-12pt]axis cs:He,3.0) -- ([xshift=12pt]axis cs:CO2,3.0);
+  \node[qmred, anchor=west, font=\scriptsize] at ([xshift=14pt]axis cs:CO2,1.5) {$\frac{3}{2}$};
+  \node[qmred, anchor=west, font=\scriptsize] at ([xshift=14pt]axis cs:CO2,2.5) {$\frac{5}{2}$};
+  \node[qmred, anchor=west, font=\scriptsize] at ([xshift=14pt]axis cs:CO2,3.0) {$3$};
+  \node[font=\small, qmblue] at (axis cs:Ne,2.0) {\ding{172}};
+  \node[font=\small, qmteal!70!black] at (axis cs:O2,3.35) {\ding{173}};
+  \node[font=\small, qmteal!70!black] at (axis cs:Cl2,3.75) {\ding{174}};
+  \node[font=\small, qmorange] at (axis cs:CH4,3.95) {\ding{175}};
+\end{axis}
+\end{tikzpicture}
+\caption{表~\ref{tab:c6-gas-cv} 的數字畫成棒形圖（藍：單原子；綠：雙原子；橙：多原子）。紅色虛線是 $\frac{3}{2}$、$\frac{5}{2}$ 和 $3$。
+\ding{172} 單原子氣體整齊地落在 $\frac{3}{2}$；\ding{173} 大部分雙原子氣體整齊地落在 $\frac{5}{2}$；
+\ding{174} 氯氣卻明顯高出；\ding{175} 多原子氣體大致在 3 附近，但參差不齊。}
+\label{fig:c6-gas-bars}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c6-gas-bars}：
+\begin{itemize}
+  \item \ding{172} \kw{單原子氣體}{monatomic gas}：三條藍棒一樣高，$\frac{\Cv}{R} = 1.50$，與式~\eqref{eq:c6-Cv-mono} 的預測\textbf{完全一致}，準確到小數後兩位。
+        氦比氬輕 10 倍，卻有同樣的 $\Cv$——正如預測所說，質量不重要。
+  \item \ding{173} 大部分\kw{雙原子氣體}{diatomic gas}：H$_2$、N$_2$、O$_2$、CO 都落在 $\frac{5}{2}$ 附近，比單原子多出整整一個 $R$。
+        它們的分子明顯「更能吸熱」：同樣升溫 \SI{1}{K}，每莫耳要多吸 \SI{8.3}{J}。多出來的熱去了哪裡？
+  \item \ding{174} \textbf{氯氣}：同樣是雙原子分子，卻高出 $\frac{5}{2}$ 不少（3.08）。為什麼兩個原子的分子會不一樣？
+  \item \ding{175} \kw{多原子氣體}{polyatomic gas}：都在 3 附近或以上，但參差不齊（3.04 至 3.47），不像前兩組那麼整齊。
+\end{itemize}
+
+\subsection{判斷方法：由 $\frac{\Cv}{R}$ 讀出「帳戶數」}
+
+為了把表中的數字變成可以思考的東西，我們先引入一個簡單的讀數方法（它的道理在 \S\ref{sec:c6-counting}、\S\ref{sec:c6-theorem} 才完全說清楚）：
+
+\begin{keyidea}[判斷方法：由 $\Cv$ 讀出帳戶數]
+\begin{enumerate}
+  \item[\ding{172}] 查出（或量出）氣體的 $\Cv$。
+  \item[\ding{173}] 計算 $\frac{2\Cv}{R}$。
+  \item[\ding{174}] 這個數字就是平均每個分子「存放熱能的帳戶」數目（之後稱為自由度 $f$）。整數表示所有帳戶都在正常運作；
+        非整數表示有帳戶「半開半關」（\S\ref{sec:c6-freezing}）。
+\end{enumerate}
+口訣：\textbf{熱容除以半個 $R$，就是帳戶的數目。}
+\end{keyidea}
+
+為什麼是「除以半個 $R$」？由單原子氣體可以看出來：單原子分子有 3 個方向可以跑（$x$、$y$、$z$），$\Cv = \frac{3}{2}R = 3 \times \frac{R}{2}$。
+如果每一個「可以存能量的方式」都貢獻 $\frac{R}{2}$，那麼 $\Cv \div \frac{R}{2} = \frac{2\Cv}{R}$ 就數出了有幾種方式。
+按表~\ref{tab:c6-gas-cv}：單原子 3，雙原子約 5，多原子約 6 至 7。本章接下來的任務就是回答：
+\begin{itemize}
+  \item 這些「帳戶」究竟是什麼？怎樣從分子的形狀\textbf{預先數出來}？（\S\ref{sec:c6-counting}）
+  \item 為什麼每個帳戶剛好分到 $\frac{R}{2}$（每個分子 $\frac{1}{2}\kB$）？（\S\ref{sec:c6-theorem}）
+  \item 為什麼有時會出現非整數？（\S\ref{sec:c6-freezing}）
+\end{itemize}
+
+\begin{think}[想一想：由比熱容求空氣的莫耳熱容]
+空氣的定容比熱容約 \SI{718}{\joule\per\kilogram\per\kelvin}，莫耳質量 \SI{0.029}{\kilogram\per\mole}。
+(a) 求空氣的 $\Cv$ 和 $\frac{2\Cv}{R}$。(b) 空氣主要由哪一類分子組成？結果合理嗎？
+\textbf{答：}
+(a) 由式~\eqref{eq:c6-Cv-Mc}：$\Cv = Mc_V = 0.029 \times 718\ \si{\joule\per\mole\per\kelvin} \approx \SI{20.8}{\joule\per\mole\per\kelvin}$；
+$\frac{2\Cv}{R} = \frac{2 \times 20.8}{8.314} \approx 5.0$。
+(b) 空氣約 78\% 氮、21\% 氧、1\% 氬（第 4 章），絕大部分是雙原子分子，所以帳戶數接近 5；1\% 的氬（3 個帳戶）只把平均值拉低約 0.02，看不出來。合理。
+\end{think}
+
+\begin{example}[同一個鋼瓶，兩種氣體]
+兩個一樣的密封鋼瓶，一個裝 \SI{1.0}{mol} 氬，一個裝 \SI{1.0}{mol} 氮，都在 \SI{25}{\degreeCelsius}。
+各給它們 \SI{500}{J} 的熱。(a) 哪一個升溫較多？各升多少？(b) 用「帳戶數」解釋。
+\begin{solution}
+(a) 由式~\eqref{eq:c6-Q-nCv}，$\Delta T = \frac{Q}{n\Cv}$：
+\[ \Delta T_{\text{Ar}} = \frac{500}{1.0 \times 12.47}\ \si{K} \approx \SI{40.1}{K}, \qquad
+   \Delta T_{\text{N}_2} = \frac{500}{1.0 \times 20.81}\ \si{K} \approx \SI{24.0}{K}. \]
+\begin{symlist}
+  \Delta T_{\text{Ar}},\ \Delta T_{\text{N}_2} & 兩瓶氣體的升溫（單位：\si{K}） \\[3pt]
+  12.47,\ 20.81 & 表~\ref{tab:c6-gas-cv} 中氬、氮的 $\Cv$（\si{\joule\per\mole\per\kelvin}）
+\end{symlist}
+氬升溫較多。
+(b) 按上面的判斷方法，氬分子有 3 個帳戶、氮分子有 5 個。同樣的 \SI{500}{J} 分到氮氣時，要攤分到更多帳戶，
+每個帳戶（也就是每種平動運動）分到的較少，而溫度量度的正是\textbf{平動}帳戶的平均存款（第 5 章：$\ev{K_{\text{平動}}} = \frac{3}{2}\kB T$）。
+所以氮氣升溫少。比例 $\frac{40.1}{24.0} \approx 1.67 \approx \frac{5}{3}$，正是帳戶數之比。
+\end{solution}
+\end{example}
+
+\begin{keyidea}[本章要回答的問題清單]
+\begin{enumerate}
+  \item[\textbf{Q1}] \textbf{「儲存能量的方式」是什麼？}怎樣由分子的形狀數出 3、5、6？（\S\ref{sec:c6-counting}）
+  \item[\textbf{Q2}] \textbf{為什麼每種方式分到的能量一樣？}輕的氦和重的氙為什麼分得一樣多？（\S\ref{sec:c6-theorem}）
+  \item[\textbf{Q3}] \textbf{雙原子分子的 5 從哪裡來？}兩個原子之間明明有「彈簧」，為什麼振動好像不算數？（\S\ref{sec:c6-diatomic}）
+  \item[\textbf{Q4}] \textbf{固體呢？}為什麼大部分金屬的莫耳熱容都接近 $3R$，鑽石卻只有它的四分之一？（\S\ref{sec:c6-solids}）
+  \item[\textbf{Q5}] \textbf{為什麼會出現非整數，而且隨溫度改變？}（\S\ref{sec:c6-freezing}）
+  \item[\textbf{Q6}] \textbf{光也有熱容嗎？}把能量均分用在空腔中的光會怎樣？（\S\ref{sec:c6-uv}）
+  \item[\textbf{Q7}] \textbf{正確的理論是什麼樣子？}（\S\ref{sec:c6-quantum}）
+\end{enumerate}
+\end{keyidea}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「重的氣體分子較大，所以每莫耳需要較多熱」]
+\textbf{錯。}氬原子比氦原子重 10 倍，兩者的 $\Cv$ 卻完全一樣（表~\ref{tab:c6-gas-cv}）。
+\textbf{為什麼錯：}溫度量度的是分子的平均\textbf{動能} $\frac{3}{2}\kB T$，而不是速度；重的分子跑得慢，但平均動能一樣。
+升溫 \SI{1}{K} 每個分子都要多 $\frac{3}{2}\kB$ 的動能，與質量無關。
+\textbf{正確說法：}決定莫耳熱容的是每個分子有\textbf{幾種}儲存能量的方式，不是分子有多重。
+（但每\textbf{千克}的比熱容就大不相同：氦 \SI{3116}{\joule\per\kilogram\per\kelvin}，氬只有約 \SI{312}{\joule\per\kilogram\per\kelvin}，因為 \SI{1}{kg} 氦的原子數是氬的 10 倍。）
+\end{think}
+
+\begin{think}[常見誤解二：「$\Cv$ 和 $\Cp$ 是同一樣東西，只是寫法不同」]
+\textbf{不是。}$\Cv$ 是體積固定時的莫耳熱容，$\Cp$ 是壓強固定（容許膨脹）時的。
+\textbf{為什麼不同：}容許膨脹時，氣體會推開大氣、對外做功，部分熱「漏」去做功，所以要更多熱才能升溫同樣多：$\Cp > \Cv$。
+\textbf{正確說法：}對理想氣體 $\Cp = \Cv + R$（第 8 章）；固體和液體膨脹很少，$\Cp \approx \Cv$。本章只談 $\Cv$。
+\end{think}
+
+\begin{think}[常見誤解三：「溫度升高 \SI{1}{\degreeCelsius} 和升高 \SI{1}{K} 所需的熱不同」]
+\textbf{相同。}攝氏度和開爾文的「一格」一樣大（第 1 章），溫\textbf{差}的數值相同。所以 $\Cv$ 寫成 \si{\joule\per\mole\per\kelvin} 或 J mol$^{-1}$ \si{\degreeCelsius}$^{-1}$ 數值一樣。
+只有在涉及溫度\textbf{本身}（例如 $U = \frac{3}{2}nRT$）時，才一定要用開爾文。
+\end{think}
+
+\begin{physmeaning}[物理意義：比熱是一扇看進微觀世界的窗]
+\textbf{1. 為什麼重要：}量比熱只需要一個溫度計、一個電熱器和一個天秤，是 19 世紀就能做得很準的實驗。
+可是它的結果（$\frac{3}{2}R$、$\frac{5}{2}R$、…）卻直接告訴我們分子有幾種運動方式——等於\textbf{用溫度計數分子的「關節」}。
+
+\textbf{2. 接近理想的例子：}稀有氣體（氦、氖、氬、氪、氙）的 $\Cv$ 在很闊的溫度範圍內都是 $\frac{3}{2}R$，
+是動力論最漂亮的驗證。
+
+\textbf{3. 不符合的例子：}雙原子、多原子氣體和固體。它們的偏差不是「誤差」，而是\textbf{線索}——本章後半部會看到，正是這些偏差逼出了量子物理。
+
+\textbf{4. 科技應用：}火箭發動機設計要知道燃氣的 $\Cv$ 才能算出噴氣溫度；冷氣機、雪櫃（冰箱）選擇冷媒時，也要看它的熱容。
+\end{physmeaning}
+
+\begin{simplebox}
+同樣的熱，給不同的氣體，升溫各不相同。把「每千克」改成「每莫耳」（即每一批同樣數目的分子）去比較，數字突然變得很整齊：
+單原子氣體全是 12.47，大部分雙原子氣體約 20.8，剛好多了一截。這好像在說：每個分子有若干個「存放能量的帳戶」，帳戶越多，要升溫就要越多熱。
+問題是：帳戶是什麼？怎樣數？為什麼有些氣體的數字又不整齊？這就是本章要回答的。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 定容莫耳熱容 $\Cv = \frac{1}{n}\frac{\Delta U}{\Delta T}$（體積不變），$\Cv = Mc_V$。
+  \item 單原子理想氣體：$U = \frac{3}{2}nRT$，$\Cv = \frac{3}{2}R \approx \SI{12.47}{\joule\per\mole\per\kelvin}$，與實驗完全吻合，而且與質量無關。
+  \item 大部分雙原子氣體 $\Cv \approx \frac{5}{2}R$；氯氣和多原子氣體更高，而且不整齊。
+  \item 判斷方法：$\frac{2\Cv}{R}$ 就是每個分子的「帳戶數」。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{儲存能量方式：數平方項}
+\label{sec:c6-counting}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節由實驗表讀出了一串「帳戶數」：單原子 3，雙原子約 5，多原子約 6 至 7。但「帳戶」只是一個比喻。
+本節把它變成一個\textbf{可以動手操作}的判斷方法：把系統的能量寫出來，數有幾個「平方項」。
+冊E 第 1 章在講黑體輻射時已經用過這個方法；這裡把它完整地、一步一步地示範一次，並用三個由淺入深的例子
+（氣體分子 $\to$ 彈簧 $\to$ 啞鈴形分子）練熟它。以後本章每遇到一個新系統，都用同一套方法處理。
+\end{bridge}
+
+\subsection{「儲存能量的方式」是什麼意思？}
+
+想像一粒在空中亂飛的氣體分子。它的能量藏在它的運動裏：它可以向左右跑（$x$ 方向），可以向前後跑（$y$ 方向），也可以向上下跑（$z$ 方向）。
+這三種運動是\textbf{互相獨立}的——分子可以只向 $x$ 方向跑得很快，同時在 $y$、$z$ 方向幾乎不動；下一次碰撞後，情況又可能倒過來。
+所以分子的動能可以\textbf{分開三份}來存放：一份在 $x$ 方向的運動裏，一份在 $y$，一份在 $z$。這種整體的移動稱為\kw{平動}{translation}。每一份就是一種「儲存能量的方式」。
+
+同樣，一個掛在彈簧上的重物，能量可以存在「它在動」（動能）裏，也可以存在「彈簧被拉長」（彈性位能）裏。
+這是兩種不同的儲存方式：在最低點附近，能量幾乎全是動能；在兩端，能量幾乎全是位能。
+
+一般地說：
+\begin{center}
+\fbox{\parbox{0.86\linewidth}{\centering 系統的總能量若能寫成幾個\textbf{獨立部分}相加，每一部分只由\textbf{一個}可以自由改變的量決定，\\
+那麼每一部分就是一種\textbf{儲存能量的方式}。}}
+\end{center}
+這裏「可以自由改變的量」，是指像 $v_x$（$x$ 方向的速度）、$x$（彈簧的伸長）、$\omega$（轉動的角速度）這些在碰撞中可以隨時改變的數。
+下面的判斷方法，把「儲存能量的方式」變成一件可以\textbf{數}的事。
+
+\subsection{判斷方法：數平方項}
+
+\begin{keyidea}[判斷方法：數平方項]
+給你一個系統（一個分子、一個振子、一塊固體中的一個原子……），依次做四件事：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{寫出總能量}：把動能、位能全部寫出來。
+  \item[\ding{173}] \textbf{拆成獨立的項}：盡量把能量寫成若干項相加，每一項只含\textbf{一個}會變的量（例如 $v_x$、$x$、$\omega_1$）。
+  \item[\ding{174}] \textbf{檢查形狀}：留下形狀是「\textbf{正的常數 $\times$（那個量）$^2$}」的項，例如 $\frac{1}{2}mv_x^2$、$\frac{1}{2}k_{\mathrm s}x^2$、$\frac{1}{2}I\omega^2$。
+        不是這個形狀的（例如 $mgz$、$x^4$、常數）\textbf{不算}。
+  \item[\ding{175}] \textbf{數一數}：平方項的數目，就是\kw{自由度}{degree of freedom}的數目 $f$。
+\end{enumerate}
+口訣：\textbf{寫出能量拆開來，一個平方一個戶口。}
+\end{keyidea}
+
+為什麼偏偏要「平方」？這是因為下一節的能量均分定理說：\textbf{每一個平方項}在熱平衡時平均分到 $\frac{1}{2}\kB T$——
+這個「$\frac{1}{2}$」只對平方項成立（\S\ref{sec:c6-theorem} 的選讀部分會解釋原因）。
+幸運的是，自然界中絕大部分的能量都是平方項：動能永遠是 $\frac{1}{2}m v^2$ 的形狀；而冊B2 第 1 章說過，任何平滑位能井的底部都近似拋物線，
+小振動的位能也是 $\frac{1}{2}k_{\text{eff}}x^2$ 的形狀。所以「數平方項」幾乎可以用在任何東西上。
+
+\subsection{三個由淺入深的例子}
+
+下面把判斷方法套用到三個系統上（圖~\ref{fig:c6-three-examples}）：由最簡單的氣體分子，到有位能的彈簧，再到把兩者結合起來的啞鈴形分子。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.75cm, minimum height=8.1cm},
+  lab/.style={align=center, anchor=north, text width=4.5cm, font=\small}]
+  % ---- 例一：氣體分子 ----
+  \node[panel] at (2.4,0.35) {};
+  \node[font=\small\bfseries] at (2.4,4.05) {例一：單原子氣體分子};
+  \shade[ball color=qmblue] (1.9,1.95) circle (0.26);
+  \draw[->, very thick, qmorange] (2.18,1.95) -- (3.45,1.95) node[right] {$v_x$};
+  \draw[->, very thick, qmgreen] (1.9,2.23) -- (1.9,3.4) node[above] {$v_y$};
+  \draw[->, very thick, qmpurple] (1.7,1.75) -- (1.05,1.1) node[below left, inner sep=1pt] {$v_z$};
+  \node[lab] at (2.4,0.55) {$K = \frac{1}{2}mv_x^2 + \frac{1}{2}mv_y^2 + \frac{1}{2}mv_z^2$\\[4pt]
+     三個平方項\\[2pt] $\Rightarrow$ \textcolor{qmblue}{\textbf{$f = 3$}}\\[2pt]
+     \textcolor{qmgray}{平均能量 $\frac{3}{2}\kB T$}};
+  % ---- 例二：彈簧 ----
+  \begin{scope}[xshift=5.15cm]
+  \node[panel] at (2.4,0.35) {};
+  \node[font=\small\bfseries] at (2.4,4.05) {例二：彈簧振子};
+  \fill[pattern=north east lines, pattern color=qmgray] (0.35,1.45) rectangle (0.55,2.65);
+  \draw[thick] (0.55,1.45) -- (0.55,2.65);
+  \draw[decorate, decoration={coil, aspect=0.5, segment length=2.4mm, amplitude=0.18cm}, thick, qmteal] (0.55,2.05) -- (2.45,2.05);
+  \draw[fill=qmblue!25, draw=qmblue, thick] (2.45,1.7) rectangle (3.15,2.4);
+  \node at (2.8,2.05) {$m$};
+  \draw[qmgray] (0.55,1.45) -- (4.4,1.45);
+  \draw[->, qmorange, very thick] (3.15,2.05) -- (4.05,2.05) node[above, font=\scriptsize] {$v$};
+  \draw[qmgray, dashed] (2.1,1.45) -- (2.1,3.05);
+  \draw[<->, qmred] (2.1,2.9) -- (2.8,2.9) node[midway, above, font=\scriptsize] {$x$};
+  \node[lab] at (2.4,0.55) {$E = \frac{1}{2}mv^2 + \frac{1}{2}k_{\mathrm s}x^2$\\[4pt]
+     一個動能平方 $+$ 一個位能平方\\[2pt] $\Rightarrow$ \textcolor{qmteal}{\textbf{$f = 2$}}\\[2pt]
+     \textcolor{qmgray}{平均能量 $\kB T$}};
+  \end{scope}
+  % ---- 例三：啞鈴 ----
+  \begin{scope}[xshift=10.3cm]
+  \node[panel] at (2.4,0.35) {};
+  \node[font=\small\bfseries] at (2.4,4.05) {例三：雙原子分子（啞鈴）};
+  \draw[decorate, decoration={coil, aspect=0.5, segment length=1.6mm, amplitude=0.1cm}, thick, qmgray] (1.35,2.05) -- (3.35,2.05);
+  \shade[ball color=qmred!80] (1.2,2.05) circle (0.26);
+  \shade[ball color=qmred!80] (3.5,2.05) circle (0.26);
+  \fill (2.35,2.05) circle (1.3pt);
+  \draw[->, very thick, qmorange] (2.35,2.05) -- (2.35,3.05) node[right, font=\scriptsize] {$v_{\text{cm}}$};
+  \draw[->, thick, qmpurple] (0.9,2.75) arc[start angle=150, end angle=210, radius=1.35];
+  \node[qmpurple, font=\scriptsize] at (0.55,2.05) {$\omega_1$};
+  \draw[->, thick, qmgreen] (3.05,3.25) arc[start angle=60, end angle=120, radius=1.35];
+  \node[qmgreen!70!black, font=\scriptsize] at (1.3,3.3) {$\omega_2$};
+  \draw[<->, thick, qmteal] (3.8,1.55) -- (4.3,1.55);
+  \node[qmteal, font=\scriptsize] at (4.05,1.3) {伸縮};
+  \node[lab] at (2.4,0.55) {平動 3 $+$ 轉動 2 $+$ 振動 2\\[2pt]
+     $\frac{1}{2}Mv_{\text{cm},x}^2 + \cdots + \frac{1}{2}I\omega_1^2 + \frac{1}{2}I\omega_2^2$\\ $+\ \frac{1}{2}\mu v_{\text{r}}^2 + \frac{1}{2}k_{\mathrm s}(r - r_0)^2$\\[2pt]
+     $\Rightarrow$ \textcolor{qmred}{\textbf{$f = 7$}}（振動不算時 $5$）};
+  \end{scope}
+\end{tikzpicture}
+\caption{數平方項的三個例子。例一：氣體分子只有平動，三個方向各一個平方項。例二：彈簧振子只沿一個方向動，卻有兩個平方項（動能和位能）。
+例三：雙原子分子的運動拆成「整體平動（3 項）$+$ 繞質心轉動（2 項）$+$ 沿鍵伸縮（動能、位能各 1 項）」，共 7 項。
+表~\ref{tab:c6-gas-cv} 中的氮氣卻只顯示出 5 個——這是 \S\ref{sec:c6-diatomic}、\S\ref{sec:c6-freezing} 要解的謎。}
+\label{fig:c6-three-examples}
+\end{figure}
+
+\paragraph{例一：單原子氣體分子（圖~\ref{fig:c6-three-examples} 左）。}
+\ding{172} 寫出能量：分子只有動能 $K = \frac{1}{2}mv^2$（單原子分子沒有「內部零件」可以轉或振，理由見 \S\ref{sec:c6-diatomic}）。
+\ding{173} 拆開：由勾股定理 $v^2 = v_x^2 + v_y^2 + v_z^2$，所以
+\begin{equation}
+  K = \frac{1}{2}mv_x^2 + \frac{1}{2}mv_y^2 + \frac{1}{2}mv_z^2 .
+  \label{eq:c6-K-split}
+\end{equation}
+\begin{symlist}
+  m & 分子質量（單位：\si{kg}） \\[3pt]
+  v_x,\ v_y,\ v_z & 速度在三個互相垂直方向上的分量（單位：\si{\metre\per\second}），可正可負，各自獨立地隨碰撞改變 \\[3pt]
+  \frac{1}{2}mv_x^2 & 「$x$ 方向運動」這個帳戶的存款（單位：\si{J}）；另外兩項同理
+\end{symlist}
+\ding{174} 檢查形狀：三項都是「正常數 $\frac{1}{2}m$ $\times$ 某個速度分量的平方」。\ding{175} 數一數：$f = 3$。
+
+\textbf{連回前面：}第 5 章由分子撞牆推出 $\ev{K} = \frac{3}{2}\kB T$。現在把它讀成「3 個平方項，每項平均 $\frac{1}{2}\kB T$」：
+$3 \times \frac{1}{2}\kB T = \frac{3}{2}\kB T$。第 5 章其實已經證明了其中一項：推導壓強時用過 $\ev{v_x^2} = \frac{1}{3}\ev{v^2}$，
+也就是 $\ev{\frac{1}{2}mv_x^2} = \frac{1}{3}\ev{K} = \frac{1}{2}\kB T$——$x$ 方向這個帳戶平均存了 $\frac{1}{2}\kB T$，$y$、$z$ 也一樣。
+
+\paragraph{例二：彈簧振子（圖~\ref{fig:c6-three-examples} 中）。}
+\ding{172} 寫出能量：重物只沿一條直線運動，動能 $\frac{1}{2}mv^2$；彈簧伸長 $x$，彈性位能 $\frac{1}{2}k_{\mathrm s}x^2$（冊B 第 6 章）：
+\begin{equation}
+  E = \frac{1}{2}mv^2 + \frac{1}{2}k_{\mathrm s}x^2 .
+  \label{eq:c6-spring-E}
+\end{equation}
+\begin{symlist}
+  v & 重物沿彈簧方向的速度（單位：\si{\metre\per\second}） \\[3pt]
+  x & 彈簧離開平衡長度的伸長（單位：\si{m}），可正（拉長）可負（壓縮） \\[3pt]
+  k_{\mathrm s} & 彈簧常數（單位：\si{\newton\per\metre}）。本章加下標 s（spring），以免與波茲曼常數 $\kB$ 混淆
+\end{symlist}
+\ding{173} 已經拆好了：第一項只含 $v$，第二項只含 $x$。\ding{174} 兩項都是「正常數 $\times$ 平方」。\ding{175} $f = 2$。
+
+請特別注意：彈簧振子只沿\textbf{一個}方向運動，自由度卻是 \textbf{2}。自由度數的是\textbf{平方項}，不是運動方向——
+位能也是一個獨立的帳戶，因為在某一刻，$v$ 和 $x$ 可以是任何組合（例如在中間跑得最快，或在一端靜止）。
+
+\textbf{連回前面：}冊B2 第 1 章 §1.6 證明過，簡諧振子的\textbf{時間平均}動能等於時間平均位能：$\ev{K} = \ev{U} = \frac{E}{2}$。
+那是一個孤立振子的結果。現在把振子放進溫度 $T$ 的環境中，不斷被周圍分子碰撞，能量均分定理說兩個帳戶平均各分到 $\frac{1}{2}\kB T$，
+總平均能量 $\kB T$——仍然是「動能、位能各佔一半」，與冊B2 的結果一致。
+
+\begin{mathnote}[數學小提醒：轉動動能與「啞鈴」的能量怎樣拆開（冊B 第 8 章）]
+\textbf{(1) 轉動動能。}一個繞固定軸\kw{轉動}{rotation}的物體，角速度 $\omega$（每秒轉過多少弧度），\kw{轉動慣量}{moment of inertia} $I$（冊B 第 8 章：$I = \sum m_i r_i^2$，
+$r_i$ 是每一小塊質量到轉軸的距離）。它的\kw{轉動動能}{rotational kinetic energy}是
+\[ K_{\text{轉}} = \frac{1}{2}I\omega^2 , \]
+與平動的 $\frac{1}{2}mv^2$ 形狀完全一樣：$m \to I$，$v \to \omega$。所以轉動動能也是一個「正常數 $\times$ 平方」。
+
+\textbf{(2) 兩個原子的動能可以拆成三部分。}兩個原子各自在動，看上去很亂。但冊B 第 7、8 章告訴我們，任何兩個質點的總動能都可以\textbf{準確地}拆成：
+\[ K_{\text{總}} = \underbrace{\tfrac{1}{2}M v_{\text{cm}}^2}_{\text{整體平動}} + \underbrace{\tfrac{1}{2}I\omega^2}_{\text{繞質心轉動}} + \underbrace{\tfrac{1}{2}\mu v_{\text{r}}^2}_{\text{沿連線伸縮}} , \]
+其中 $M = m_1 + m_2$ 是總質量，$v_{\text{cm}}$ 是\kw{質心}{center of mass}的速度，$v_{\text{r}}$ 是兩原子沿連線互相靠近或遠離的速率，
+$\mu = \frac{m_1m_2}{m_1 + m_2}$ 是冊B2 第 1 章的\kw{約化質量}{reduced mass}。
+意思是：分子的運動 $=$ 整體搬家 $+$ 原地打轉 $+$ 兩端伸縮，三件事互不干擾，能量各自計算。
+\end{mathnote}
+
+\paragraph{例三：雙原子分子（圖~\ref{fig:c6-three-examples} 右）。}
+把兩個原子看成用一條「彈簧」（化學鍵）連起來的兩粒小球，就是一個啞鈴（\kw{啞鈴模型}{dumbbell model}）。
+\ding{172} 寫出能量，\ding{173} 用上面數學小提醒的方法拆開：
+\begin{equation}
+  E = \underbrace{\tfrac{1}{2}Mv_{\text{cm},x}^2 + \tfrac{1}{2}Mv_{\text{cm},y}^2 + \tfrac{1}{2}Mv_{\text{cm},z}^2}_{\text{平動：3 項}}
+    + \underbrace{\tfrac{1}{2}I\omega_1^2 + \tfrac{1}{2}I\omega_2^2}_{\text{轉動：2 項}}
+    + \underbrace{\tfrac{1}{2}\mu v_{\text{r}}^2 + \tfrac{1}{2}k_{\mathrm s}(r - r_0)^2}_{\text{振動：2 項}} .
+  \label{eq:c6-dumbbell-E}
+\end{equation}
+\begin{symlist}
+  M & 分子總質量 $m_1 + m_2$（單位：\si{kg}） \\[3pt]
+  v_{\text{cm},x} & 質心速度的 $x$ 分量（單位：\si{\metre\per\second}）；$y$、$z$ 同理 \\[3pt]
+  I & 繞通過質心、垂直於鍵的軸的轉動慣量（單位：\si{\kilogram\square\metre}）；$I = \mu r^2$ \\[3pt]
+  \omega_1,\ \omega_2 & 繞兩條互相垂直、又都垂直於鍵的軸轉動的角速度（單位：\si{\radian\per\second}） \\[3pt]
+  \mu & 約化質量 $\frac{m_1m_2}{m_1 + m_2}$（單位：\si{kg}） \\[3pt]
+  v_{\text{r}} & 兩原子沿鍵方向互相靠近或遠離的速率（單位：\si{\metre\per\second}） \\[3pt]
+  r,\ r_0 & 兩原子的距離和平衡距離（單位：\si{m}）；$k_{\mathrm s}$ 是化學鍵的等效彈簧常數
+\end{symlist}
+\ding{174} 七項全部是「正常數 $\times$ 平方」。\ding{175} $f = 7$。
+
+為什麼轉動只有 2 項，不是 3 項？三維空間有三條互相垂直的軸，但繞\textbf{鍵本身}那條軸轉，兩個原子都在軸上，$r_i \approx 0$，轉動慣量幾乎為零。
+直覺上「一條線繞自己轉」沒有什麼東西在動。\S\ref{sec:c6-diatomic} 會更仔細地檢查這一點，\S\ref{sec:c6-freezing} 會給出真正的理由。
+
+\textbf{連回前面：}按判斷方法，雙原子分子應有 7 個帳戶，$\Cv$ 應是 $\frac{7}{2}R$。可是表~\ref{tab:c6-gas-cv} 中氮、氧、一氧化碳讀出來都是 5！
+如果把振動的兩項\textbf{拿走}，$3 + 2 = 5$，剛好吻合。所以實驗好像在說：\textbf{在室溫下，分子的振動不參與分能量。}
+這個「振動去了哪裏」的謎，要到 \S\ref{sec:c6-freezing} 才解開；而氯氣的 6.2（介乎 5 和 7 之間）是一條重要的線索。
+
+\subsection{連回前面：這個方法我們早已用過}
+
+「數平方項」並不是本章才發明的。回顧一下，你已經在三個地方見過它：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{5.7cm} >{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{3.9cm}@{}}
+\toprule
+在哪裏 & 系統與能量 & 平方項數目 & 當時的結果 \\
+\midrule
+第 5 章 §5.3 & 氣體分子：$\frac{1}{2}m(v_x^2 + v_y^2 + v_z^2)$ & 3 & $\ev{K} = \frac{3}{2}\kB T$ \\
+冊B2 第 1 章 §1.6 & 簡諧振子：$\frac{1}{2}mv^2 + \frac{1}{2}k_{\mathrm s}x^2$ & 2 & 動能、位能平均各佔一半 \\
+冊E 第 1 章 & 空腔中光的一個模式：電場能量 $+$ 磁場能量 & 2 & 每個模式分到 $\kB T$（瑞利—金斯定律） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+冊E 第 1 章在推導瑞利—金斯定律時，正是用「電磁波的一個模式像一個彈簧振子，能量在電場和磁場之間來回轉換」
+這個理由，判斷每個模式有 2 種儲存能量的方式，平均分到 $2 \times \frac{1}{2}\kB T = \kB T$。
+那裏的「儲存能量方式」，就是本章的「平方項」和「自由度」。\S\ref{sec:c6-uv} 會回到光的問題，看看這個方法怎樣導致災難。
+
+\subsection{判斷方法的邊界：什麼\textbf{不}算平方項}
+
+判斷方法第 \ding{174} 步說：不是「正常數 $\times$ 平方」的項不算。這條規則很重要，因為不是所有能量都長這個樣子。
+圖~\ref{fig:c6-not-square} 畫出三個常見的「不是平方項」的例子。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \begin{axis}[name=q1, width=5.2cm, height=4.6cm, axis lines=middle,
+    xmin=-0.2, xmax=2.3, ymin=-0.2, ymax=2.4, xtick=\empty, ytick=\empty,
+    xlabel={$z$}, ylabel={$E_{\mathrm p}$}, xlabel style={anchor=west}, ylabel style={anchor=south},
+    title={\textbf{(a) 重力位能}}, title style={font=\small, yshift=8pt}]
+    \addplot[qmorange, very thick, domain=0:2.1] {x};
+  \end{axis}
+  \node[align=center, text width=4.4cm, anchor=north, font=\small] at ($(q1.south)+(0,-0.1)$) {
+    $E_{\mathrm p} = mgz$\\ 一次方，不是平方\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{不算}}\\ （平均分到的是 $\kB T$，第 7 章）};
+  \begin{axis}[name=q2, at={($(q1.east)+(0.9cm,0)$)}, anchor=west, width=5.2cm, height=4.6cm, axis lines=middle,
+    xmin=-1.6, xmax=1.6, ymin=-0.2, ymax=2.4, xtick=\empty, ytick=\empty,
+    xlabel={$x$}, ylabel={$E_{\mathrm p}$}, xlabel style={anchor=west}, ylabel style={anchor=south},
+    title={\textbf{(b) 平底的位能井}}, title style={font=\small, yshift=8pt}]
+    \addplot[qmgray, thick, dashed, domain=-1.5:1.5, samples=50, smooth] {x^2};
+    \addplot[qmpurple, very thick, domain=-1.24:1.24, samples=60, smooth] {x^4};
+  \end{axis}
+  \node[align=center, text width=4.4cm, anchor=north, font=\small] at ($(q2.south)+(0,-0.1)$) {
+    $E_{\mathrm p} = ax^4$（紫）vs $x^2$（灰）\\ 四次方，不是平方\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{不算}}\\ （平均分到 $\frac{1}{4}\kB T$）};
+  \begin{axis}[name=q3, at={($(q2.east)+(0.9cm,0)$)}, anchor=west, width=5.2cm, height=4.6cm, axis lines=middle,
+    xmin=-0.2, xmax=2.3, ymin=-2.4, ymax=0.6, xtick=\empty, ytick=\empty,
+    xlabel={}, ylabel={$E$}, ylabel style={anchor=south},
+    title={\textbf{(c) 固定的常數}}, title style={font=\small, yshift=8pt}]
+    \addplot[qmteal, very thick, domain=0:2.1] {-1.8};
+    \node[qmteal, font=\scriptsize, anchor=south] at (axis cs:1.05,-1.8) {鍵能 $-D$};
+  \end{axis}
+  \node[align=center, text width=4.4cm, anchor=north, font=\small] at ($(q3.south)+(0,-0.1)$) {
+    $E = -D$（化學鍵的深度）\\ 沒有會變的量\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{不算}}\\ （不隨溫度變，不影響 $\Cv$）};
+\end{tikzpicture}
+\caption{三種\textbf{不是}平方項的能量。(a) 在重力場中的位能 $mgz$ 是高度的一次方；(b) 平底的位能井 $ax^4$（灰色虛線是拋物線 $x^2$，作比較）；
+(c) 化學鍵的深度 $-D$ 是一個固定的常數，碰撞改變不了它。這些能量都真實存在，但「每項 $\frac{1}{2}\kB T$」的規則不適用於它們。}
+\label{fig:c6-not-square}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{(a) 重力位能 $mgz$。}它是高度 $z$ 的\textbf{一次方}。在一個很高的等溫氣柱中，分子平均的重力位能是 $\kB T$ 而不是 $\frac{1}{2}\kB T$
+        （\S\ref{sec:c6-theorem} 選讀的換尺論證會算出這個結果；背後的波茲曼因子 $\ee^{-\frac{mgz}{\kB T}}$ 正是第 7 章 §7.7 等溫大氣的主角）。所以它不能用「數平方項」處理。幸好在一個普通容器中，分子高度變化很小，$mgz$ 的變化微不足道，
+        對 $\Cv$ 沒有可見的影響。
+  \item \textbf{(b) 平底的位能井 $ax^4$。}冊B2 第 1 章見過「$U'' = 0$ 的平底谷」。這種位能分到的平均能量是 $\frac{1}{4}\kB T$，不是 $\frac{1}{2}\kB T$。
+        所以「平方」這個形狀是真的重要：\textbf{不同的次方分到不同的份額，只有平方剛好是 $\frac{1}{2}$。}
+  \item \textbf{(c) 常數。}化學鍵的深度（把兩原子拆開要多少能量）是一個固定值，不會因為溫度升高而改變——升溫時它不「吸收」任何熱，對 $\Cv$ 沒有貢獻。
+\end{itemize}
+另外，如果一項中\textbf{兩個會變的量纏在一起}（例如 $x_1x_2$），要先像數學小提醒 (2) 那樣換一組變數把它拆開，才能數。
+第 \ding{173} 步「拆成獨立的項」就是做這件事。
+
+\begin{definition}[自由度]
+一個系統的能量寫成若干個「正常數 $\times$（某個會變的量）$^2$」相加時，平方項的數目稱為這個系統的\textbf{自由度}，記作 $f$。
+每一個平方項稱為一個\kw{平方自由度}{quadratic degree of freedom}。
+\end{definition}
+
+\conceptcard{自由度}{degree of freedom}
+{系統存放熱能的獨立「帳戶」數目：總能量中「正常數 $\times$ 平方」的項數。本章的 $f$ 專指這種平方項的數目。}
+{單原子氣體分子 $f = 3$；彈簧振子 $f = 2$；剛性雙原子分子 $f = 5$；會振動的雙原子分子 $f = 7$；固體中的一個原子 $f = 6$（\S\ref{sec:c6-solids}）。}
+{由 $f$ 可以直接預測莫耳熱容 $\Cv = \frac{f}{2}R$（\S\ref{sec:c6-diatomic}）；反過來，量出 $\Cv$ 就可以推測分子的形狀和哪些運動是「活」的。
+ 化學工程師用它估計燃氣和冷媒的熱性質。}
+{\textbf{一個人的銀行帳戶數目}：帳戶越多，同樣的「每戶平均存款」下，總存款越多。}
+
+\begin{think}[小心：「自由度」這個詞的兩種用法]
+力學書（冊B）中的「自由度」通常指描述位置需要幾個座標：一個質點 3 個，啞鈴 5 或 6 個。
+本章（以及大部分熱學書）的 $f$ 數的是\textbf{能量中的平方項}，動能和位能分開數。
+例如一個一維彈簧振子，力學上只有 1 個自由度（位置 $x$），熱學上卻有 $f = 2$（動能 $+$ 位能）。
+遇到「自由度」三個字時，要先看清楚它數的是什麼。本章一律指平方項的數目。
+\end{think}
+
+\subsection{類比：存錢的帳戶}
+
+\begin{simplebox}[白話版：儲存能量方式就像「存錢的帳戶」]
+把每一個分子想成一個人，把熱能想成錢。這個人可以把錢存在幾個不同的帳戶裏：
+\begin{itemize}
+  \item 單原子分子有 \textbf{3 個帳戶}：「往 $x$ 跑」、「往 $y$ 跑」、「往 $z$ 跑」。
+  \item 彈簧振子有 \textbf{2 個帳戶}：「動能戶口」、「位能戶口」。
+  \item 雙原子分子有 \textbf{7 個帳戶}：3 個平動、2 個轉動、振動的動能和位能各 1 個。
+\end{itemize}
+這家「熱平衡銀行」有一條奇怪的規則：\textbf{不論帳戶屬於誰、是什麼類型，每個帳戶的平均存款都一樣}，都是 $\frac{1}{2}\kB T$。
+溫度越高，每個帳戶的平均存款越多。
+
+所以：
+\begin{itemize}
+  \item 一個人的帳戶越多，他總共分到的錢就越多（雙原子分子的平均能量比單原子多）；
+  \item 要令溫度升高 \SI{1}{K}，就要往\textbf{每一個}帳戶都多存 $\frac{1}{2}\kB$——帳戶越多，要付的熱越多，所以\textbf{熱容越大}。
+\end{itemize}
+用這個類比重述判斷方法：\textbf{「數平方項」就是「數帳戶」}。$mgz$、$x^4$ 這些不是平方的項，就像規則不同的特別戶口（例如定期存款），
+銀行的「平均每戶 $\frac{1}{2}\kB T$」規則管不到它們；常數項則像是一筆不能提取、也不能存入的保證金，與日常的存提無關。
+\end{simplebox}
+
+\subsection{更多例子}
+
+\begin{example}[數一數自由度]
+用數平方項的方法，求下列系統的 $f$，並寫出熱平衡時的平均能量：
+(a) 一粒小珠在一條光滑直鐵線上自由滑動；(b) 同一粒小珠，但被一條彈簧拉着，在鐵線上來回振動；
+(c) 一個氬原子被吸附在平滑的晶體表面上，只能在表面上滑動；(d) 一個原子被困在三維的「碗形」位能井中（三個方向都像彈簧）；
+(e) 一個小角度擺動的單擺，只在一個平面內擺。
+\begin{solution}
+逐一寫出能量，數平方項：
+\begin{center}
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{6.6cm} c c@{}}
+\toprule
+系統 & 能量 & $f$ & 平均能量 \\
+\midrule
+(a) 鐵線上的小珠 & $\frac{1}{2}mv^2$ & 1 & $\frac{1}{2}\kB T$ \\
+(b) 加上彈簧 & $\frac{1}{2}mv^2 + \frac{1}{2}k_{\mathrm s}x^2$ & 2 & $\kB T$ \\
+(c) 表面上的原子 & $\frac{1}{2}mv_x^2 + \frac{1}{2}mv_y^2$ & 2 & $\kB T$ \\
+(d) 三維碗形井 & $\frac{1}{2}m(v_x^2 + v_y^2 + v_z^2) + \frac{1}{2}k_{\mathrm s}(x^2 + y^2 + z^2)$ & 6 & $3\kB T$ \\
+(e) 小角度單擺 & $\frac{1}{2}mv^2 + \frac{1}{2}\frac{mg}{L}s^2$ & 2 & $\kB T$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{symlist}
+  s & 單擺擺錘沿弧線離開最低點的距離；小角度時重力位能 $mgL(1 - \cos\frac{s}{L}) \approx \frac{1}{2}\frac{mg}{L}s^2$（冊B2 第 1 章） \\[3pt]
+  \frac{mg}{L} & 單擺的等效彈簧常數 $k_{\text{eff}}$
+\end{symlist}
+(e) 很有啟發性：單擺的重力位能本來是 $mgz$（一次方，不算），但擺錘沿圓弧運動，高度 $z$ 與弧長 $s$ 的關係是 $z \approx \frac{s^2}{2L}$，
+於是位能變成 $s$ 的平方。\textbf{同一種能量，用不同的量去寫，形狀會不同}；要選那個可以自由改變的量（這裏是 $s$）去判斷。
+(d) 正是 \S\ref{sec:c6-solids} 固體中一個原子的模型。
+\end{solution}
+\end{example}
+
+\begin{example}[電路也有自由度：手機相機的 $\kB TC$ 雜訊]
+冊B2 第 1 章的 LC 電路中，電容器儲存電場能量 $\frac{1}{2}CV^2$，電感器儲存磁場能量 $\frac{1}{2}LI^2$。
+(a) 這個電路有幾個自由度？(b) 在 \SI{300}{K} 的熱平衡中，電容器上電壓的方均根值是多少？取 $C = \SI{1.0}{pF}$（\SI{1.0e-12}{F}）。
+(c) 手機相機每個像素的感光電容約 \SI{1.0}{fF}（\SI{1.0e-15}{F}）。熱擾動令電容上的電荷有多大的方均根起伏？相當於幾個電子？
+\begin{solution}
+(a) 能量 $E = \frac{1}{2}CV^2 + \frac{1}{2}LI^2$，兩項都是「正常數 $\times$ 平方」（$V$ 是電壓，$I$ 是電流），所以 $f = 2$。
+它和彈簧振子一模一樣（冊B2 第 1 章的類比：$\frac{1}{C} \leftrightarrow k_{\mathrm s}$，$L \leftrightarrow m$）。
+
+(b) 按能量均分，電場帳戶平均分到 $\frac{1}{2}\kB T$：
+\begin{gather*}
+  \frac{1}{2}C\ev{V^2} = \frac{1}{2}\kB T \quad\Longrightarrow\quad \sqrt{\ev{V^2}} = \sqrt{\frac{\kB T}{C}}, \\
+  \sqrt{\ev{V^2}} = \sqrt{\frac{\num{4.14e-21}}{\num{1.0e-12}}}\ \si{V} \approx \SI{6.4e-5}{V} = \SI{64}{\micro\volt}.
+\end{gather*}
+
+(c) 電荷 $q = CV$，所以 $\sqrt{\ev{q^2}} = C\sqrt{\ev{V^2}} = \sqrt{\kB TC}$：
+\begin{gather*}
+  \sqrt{\ev{q^2}} = \sqrt{\num{4.14e-21} \times \num{1.0e-15}}\ \si{C} \approx \SI{2.0e-18}{C}, \\
+  \frac{\num{2.0e-18}}{\num{1.602e-19}} \approx 13\ \text{個電子}.
+\end{gather*}
+\begin{symlist}
+  C & 電容（單位：\si{F}，法拉），冊D 會詳細介紹 \\[3pt]
+  \ev{V^2} & 電壓平方的平均值（單位：\si{\volt\squared}）；它的平方根叫\kw{方均根}{root mean square}電壓 \\[3pt]
+  \kB T & \SI{300}{K} 時 $= \SI{4.14e-21}{J}$（本冊取值）
+\end{symlist}
+這種雜訊在電子工程中就叫做\kw{$\kB TC$ 雜訊}{kTC noise}，是\kw{熱雜訊}{thermal noise}的一種。暗光拍照時，每個像素可能只收到幾十個光電子，13 個電子的熱雜訊就很明顯——
+這就是晚上用手機拍照畫面會有「雪花」的原因之一。工程師用巧妙的「相關雙取樣」電路把它減去。
+一個看來很抽象的「數平方項」，直接決定了你手機照片的畫質。
+\end{solution}
+\end{example}
+
+\begin{example}[二維氣體的莫耳熱容]
+某些氣體分子吸附在冷的晶體表面上時，只能在表面上自由滑動，不能離開表面（稱為\kw{二維氣體}{two-dimensional gas}）。
+假設分子是單原子的，(a) 求它的自由度和每莫耳的內能；(b) 求 $\Cv$。與三維的單原子氣體比較。
+\begin{solution}
+(a) 能量 $\frac{1}{2}mv_x^2 + \frac{1}{2}mv_y^2$，$f = 2$。每個分子平均 $2 \times \frac{1}{2}\kB T = \kB T$，每莫耳 $U = \NA\kB T = RT$。
+(b) 溫度升高 $\Delta T$，$\Delta U = R\,\Delta T$（每莫耳），所以 $\Cv = R \approx \SI{8.31}{\joule\per\mole\per\kelvin}$，是三維單原子氣體（$\frac{3}{2}R$）的 $\frac{2}{3}$。
+實驗上量到吸附在石墨表面的氦，在適當條件下的熱容確實接近每莫耳 $R$，是「數平方項」的一個漂亮驗證。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「自由度就是可以運動的方向的數目」]
+\textbf{不對。}一維彈簧振子只能沿一個方向動，$f$ 卻是 2。
+\textbf{為什麼錯：}能量均分關心的是能量存在\textbf{哪裏}，而不是物體往哪裏走。位能也是一個獨立的帳戶。
+\textbf{正確說法：}$f$ 是能量中「正常數 $\times$ 平方」的項數；動能項和位能項\textbf{分開數}。有彈簧（化學鍵、晶格）的地方，每個振動方向貢獻 2。
+\end{think}
+
+\begin{think}[常見誤解二：「$\frac{1}{2}mv^2$ 只是一個平方，所以單原子分子 $f = 1$」]
+\textbf{不對。}$v^2$ 本身是三個平方之和 $v_x^2 + v_y^2 + v_z^2$。
+\textbf{為什麼錯：}判斷方法第 \ding{173} 步要求把能量拆到「每項只含一個會變的量」。$v$ 的大小不是一個獨立變化的量，它由三個分量決定，而三個分量才是碰撞中各自獨立改變的。
+\textbf{正確說法：}拆開後有三個平方項，$f = 3$，平均能量 $\frac{3}{2}\kB T$——這正是第 5 章的結果。
+\end{think}
+
+\begin{think}[常見誤解三：「只要是能量就一定分到 $\frac{1}{2}\kB T$」]
+\textbf{不對。}只有平方項才分到 $\frac{1}{2}\kB T$。
+\textbf{為什麼錯：}份額取決於能量對那個變量的「形狀」：一次方（$mgz$）分到 $\kB T$，四次方分到 $\frac{1}{4}\kB T$，常數不隨溫度改變（圖~\ref{fig:c6-not-square}）。
+\textbf{正確說法：}先檢查形狀，再數。而且即使是平方項，也要在「古典」條件下才分到 $\frac{1}{2}\kB T$（\S\ref{sec:c6-freezing} 會看到例外）。
+\end{think}
+
+\begin{physmeaning}[物理意義：把「看不見的運動」變成「可以數的數字」]
+\textbf{1. 為什麼重要：}分子太小，看不見它怎樣轉、怎樣振。「數平方項」讓我們\textbf{不必看見}，只需寫出能量，就能預測熱容。
+反過來，量熱容就等於間接「看見」了分子的運動。
+
+\textbf{2. 接近理想的例子：}稀有氣體（$f = 3$）；室溫下的氮、氧（$f = 5$）；高溫下的金屬（每個原子 $f = 6$）。
+
+\textbf{3. 不符合的例子：}圖~\ref{fig:c6-not-square} 的非平方能量；以及室溫下分子的振動（按平方項應該算，實驗卻說不算——\S\ref{sec:c6-freezing}）。
+
+\textbf{4. 科技應用：}手機相機和天文望遠鏡感光元件的 $\kB TC$ 雜訊；原子力顯微鏡用懸臂的熱振動校準彈簧常數（\S\ref{sec:c6-theorem}）；
+重力波探測器 LIGO 的鏡子要冷卻和隔離，正是為了壓低每個平方自由度那 $\frac{1}{2}\kB T$ 的熱擾動。
+\end{physmeaning}
+
+\begin{simplebox}
+要知道一個東西有幾個「存放熱能的帳戶」，不必看見它，只要把它的能量寫出來，數有幾個「某個量的平方」。
+在空中亂飛的分子：3 個（三個方向的速度）；彈簧上的重物：2 個（速度和伸長）；啞鈴形的分子：7 個（3 個平動、2 個轉動、2 個振動）。
+不是平方的能量（例如重力位能 $mgz$）不算。帳戶數越多，升溫時要付的熱越多。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 判斷方法（數平方項）：寫出能量 $\to$ 拆成獨立項 $\to$ 留下「正常數 $\times$ 平方」的項 $\to$ 數出 $f$。
+  \item 單原子分子 $f = 3$；彈簧振子 $f = 2$；雙原子分子 $3 + 2 + 2 = 7$（振動不算時 5）；三維振子 $f = 6$。
+  \item 動能和位能分開數；$v^2$ 要拆成三個分量；一次方、四次方、常數不算。
+  \item 冊E 第 1 章的「儲存能量方式」、第 5 章的 $\frac{3}{2}\kB T$、冊B2 的「動能位能各半」，都是同一個方法。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{能量均分定理}
+\label{sec:c6-theorem}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節學會了\textbf{數帳戶}：數出一個系統有幾個平方項 $f$。本節回答下一個問題：每個帳戶平均存了多少？
+答案是一條簡單得驚人的定理——\textbf{每個平方項平均 $\frac{1}{2}\kB T$，不論它屬於誰}。
+我們先陳述定理和它的三個成立條件，再用「碰撞不斷交換能量」解釋為什麼分配會這麼公平，
+然後（選讀）用一個只需加減乘除的數值計算，看看「$\frac{1}{2}$」這個數字是怎樣來的，最後看幾個應用。
+\end{bridge}
+
+\subsection{定理的陳述}
+
+\begin{definition}[能量均分定理]
+一個處於溫度 $T$ 的\textbf{熱平衡}中的古典系統，它的能量中每一個\textbf{平方項}，平均都分到
+\begin{equation}
+  \ev{\text{每個平方項}} = \frac{1}{2}\kB T
+  \label{eq:c6-equip}
+\end{equation}
+的能量——不論這一項是動能還是位能、是平動還是轉動、屬於輕的粒子還是重的粒子。
+\begin{symlist}
+  \ev{\ \ } & 平均值：對很多個分子平均，或對同一個分子很長時間平均（兩者在熱平衡中相同） \\[3pt]
+  \kB & 波茲曼常數 \SI{1.38e-23}{\joule\per\kelvin}：溫度與能量之間的「匯率」（第 5 章） \\[3pt]
+  T & 絕對溫度（單位：\si{K}）
+\end{symlist}
+\end{definition}
+
+由此立刻得到一個有 $N$ 個分子、每個分子有 $f$ 個平方項的系統的內能：
+\begin{equation}
+  U = N \times f \times \frac{1}{2}\kB T = \frac{f}{2}N\kB T = \frac{f}{2}nRT .
+  \label{eq:c6-U-general}
+\end{equation}
+\begin{symlist}
+  U & 系統的內能中\textbf{隨溫度改變的部分}（單位：\si{J}）；化學鍵能等常數不計（它們不影響熱容） \\[3pt]
+  f & 每個分子的平方項數目（自由度），由 \S\ref{sec:c6-counting} 的判斷方法數出 \\[3pt]
+  N,\ n & 分子數和莫耳數；$N\kB = nR$
+\end{symlist}
+溫度升高 $\Delta T$，內能增加 $\Delta U = \frac{f}{2}nR\,\Delta T$。代入式~\eqref{eq:c6-Cv-from-U}：
+\begin{equation}
+  \Cv = \frac{1}{n}\,\frac{\Delta U}{\Delta T} = \frac{f}{2}R .
+  \label{eq:c6-Cv-f}
+\end{equation}
+\begin{symlist}
+  \Cv & 定容莫耳熱容（單位：\si{\joule\per\mole\per\kelvin}） \\[3pt]
+  \frac{R}{2} & 每個平方項對莫耳熱容的貢獻：\SI{4.157}{\joule\per\mole\per\kelvin}
+\end{symlist}
+這就是 \S\ref{sec:c6-puzzle}「熱容除以半個 $R$ 就是帳戶數」的來源：$\frac{2\Cv}{R} = f$。
+
+\begin{keyidea}[能量均分定理一句話]
+\textbf{熱平衡中，每個平方項平均 $\frac{1}{2}\kB T$；每莫耳每個平方項貢獻 $\frac{R}{2}$ 的熱容。}
+\[ U = \frac{f}{2}N\kB T = \frac{f}{2}nRT, \qquad \Cv = \frac{f}{2}R . \]
+\end{keyidea}
+
+\subsection{三個成立條件}
+
+能量均分定理很強大，但它不是無條件成立的。它需要三個條件，缺一不可：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{3.8cm}@{}}
+\toprule
+條件 & 意思 & 符合的例子 & 違反的例子 \\
+\midrule
+\ding{172} 熱平衡 & 系統已經和環境（或自身各部分）充分交換能量，溫度處處相同、不再改變 & 放在房間中很久的一瓶氣體 & 剛被加熱的一端；爆炸中的氣體；剛打開的汽水 \\
+\ding{173} 古典 & 能量可以\textbf{連續}地改變，每次改變的最小份量比 $\kB T$ 小得多 & 室溫下分子的平動和（大部分分子的）轉動 & 室溫下分子的振動；低溫下的氫分子轉動；鑽石中的原子振動（\S\ref{sec:c6-freezing}） \\
+\ding{174} 平方項 & 那一部分能量是「正常數 $\times$ 平方」 & 動能；拋物線位能井中的小振動 & 重力位能 $mgz$；$x^4$ 位能；大角度擺動（\S\ref{sec:c6-counting}） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{條件 \ding{172}（熱平衡）}是最容易理解的：「平均分配」需要時間。第 1 章說過，兩個物體接觸後要等一段時間才達到熱平衡；
+        在那之前，熱的部分和冷的部分各自有不同的「每帳戶平均存款」。下面的碰撞模擬（圖~\ref{fig:c6-toy-sim}）會讓你看到這個「等」的過程。
+  \item \textbf{條件 \ding{173}（古典）}是本章後半部的主角。它的意思是：能量可以一點一點地存入帳戶，而不是只能一大筆一大筆地存。
+        19 世紀的物理學家認為這理所當然；\S\ref{sec:c6-freezing} 會看到，正是這個條件在分子振動上失效。
+  \item \textbf{條件 \ding{174}（平方項）}在 \S\ref{sec:c6-counting} 的「判斷方法的邊界」已經討論過。
+\end{itemize}
+
+\subsection{為什麼分配得這麼「公平」？碰撞不斷交換能量}
+
+能量均分定理最令人驚訝的地方是它的\textbf{「不偏心」}：一粒輕的氦原子和一粒重 33 倍的氙原子，平均動能竟然一樣；
+一個分子「向 $x$ 跑」的帳戶和「繞某軸轉」的帳戶，平均存款也一樣。為什麼大自然這麼公平？
+
+答案是\textbf{碰撞}。氣體中的每一個分子，每秒被撞約 $10^{9}$ 至 $10^{10}$ 次（第 5 章 §5.7）。每一次碰撞都會在兩個分子之間、在同一個分子的不同帳戶之間，
+把能量\textbf{重新洗牌}：一個斜斜的撞擊可以把平動能量變成轉動能量，也可以反過來；快的分子撞慢的分子，通常把一部分能量交給對方。
+只要洗牌洗得夠久、夠亂，而洗牌的規則對所有帳戶都一視同仁，最後每個帳戶的\textbf{平均}存款就會相同。
+
+\paragraph{一個玩具模擬。}我們用電腦做一個極簡單的實驗：400 個「分子」，每個有 3 個平動帳戶和 2 個轉動帳戶（像雙原子分子）。
+開始時，每個平動帳戶存 1 單位能量，所有轉動帳戶都是 0——就像剛把一瓶氣體突然加熱，能量只進了平動。
+然後每一步隨機抽兩個帳戶（可以屬於同一個分子，也可以屬於不同分子；可以是平動，也可以是轉動），把它們的存款加起來，再隨機分成兩份。
+圖~\ref{fig:c6-toy-sim} 畫出兩類帳戶的平均存款怎樣隨「每個帳戶平均被抽中的次數」改變。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=6.8cm, axis lines=left,
+  xlabel={每個帳戶平均被抽中的次數（「碰撞次數」）}, ylabel={帳戶平均存款},
+  xmin=0, xmax=6.2, ymin=0, ymax=1.1, xtick={0,1,2,3,4,5,6}, ytick={0,0.2,0.4,0.6,0.8,1.0},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmblue, very thick] coordinates {(0.0,1.0) (0.2,0.931) (0.4,0.87) (0.6,0.828) (0.8,0.784) (1.0,0.742) (1.2,0.707) (1.4,0.696) (1.6,0.687) (1.8,0.67) (2.0,0.657) (2.2,0.64) (2.4,0.635) (2.6,0.643) (2.8,0.638) (3.0,0.632) (3.2,0.622) (3.4,0.619) (3.6,0.614) (3.8,0.62) (4.0,0.611) (4.2,0.606) (4.4,0.606) (4.6,0.608) (4.8,0.61) (5.0,0.606) (5.2,0.611) (5.4,0.599) (5.6,0.59) (5.8,0.591) (6.0,0.587)};
+  \addplot[qmorange, very thick] coordinates {(0.0,0.0) (0.2,0.103) (0.4,0.195) (0.6,0.258) (0.8,0.324) (1.0,0.388) (1.2,0.44) (1.4,0.456) (1.6,0.47) (1.8,0.495) (2.0,0.514) (2.2,0.541) (2.4,0.548) (2.6,0.536) (2.8,0.543) (3.0,0.553) (3.2,0.567) (3.4,0.572) (3.6,0.58) (3.8,0.57) (4.0,0.584) (4.2,0.591) (4.4,0.59) (4.6,0.587) (4.8,0.586) (5.0,0.591) (5.2,0.584) (5.4,0.601) (5.6,0.616) (5.8,0.614) (6.0,0.619)};
+  \addplot[qmred, dashed, thick, domain=0:6.2] {0.6};
+  \node[qmblue, anchor=south west] at (axis cs:0.25,0.95) {平動帳戶};
+  \node[qmorange, anchor=north west] at (axis cs:0.35,0.12) {轉動帳戶};
+  \node[qmred, anchor=south east, font=\scriptsize] at (axis cs:6.2,0.64) {均分值 $\frac{3}{5} = 0.6$};
+  \node[font=\small] at (axis cs:0.45,0.72) {\ding{172}};
+  \node[font=\small] at (axis cs:1.6,0.8) {\ding{173}};
+  \node[font=\small] at (axis cs:4.6,0.44) {\ding{174}};
+\end{axis}
+\end{tikzpicture}
+\caption{碰撞洗牌的玩具模擬（400 個分子，每個 3 個平動帳戶 $+$ 2 個轉動帳戶；每一步隨機抽兩個帳戶，把它們的存款合起來再隨機分開）。
+\ding{172} 開始時能量全在平動帳戶；\ding{173} 洗牌令能量流向轉動帳戶，兩條曲線互相靠近；
+\ding{174} 大約每個帳戶被抽中 3 至 4 次之後，兩類帳戶的平均存款都在 $\frac{3}{5}$ 附近上下跳動——能量均分了。跳動來自分子數目有限，分子越多，跳動越小。}
+\label{fig:c6-toy-sim}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c6-toy-sim}：
+\begin{itemize}
+  \item \ding{172} \textbf{開始}：藍線（平動）在 1，橙線（轉動）在 0。總能量是 $400 \times 3 \times 1 = 1200$ 單位，分在 $400 \times 5 = 2000$ 個帳戶中。
+  \item \ding{173} \textbf{洗牌中}：每次抽到一個平動帳戶和一個轉動帳戶，能量平均就由多的一方流向少的一方。藍線下降、橙線上升，差距越來越小。
+  \item \ding{174} \textbf{平衡}：兩條線都停在 $\frac{1200}{2000} = 0.6$ 附近。洗牌的規則\textbf{不知道}哪個帳戶是平動、哪個是轉動，所以沒有理由偏心——這就是「均分」。
+\end{itemize}
+真實的分子碰撞當然比「加起來再隨機分」複雜得多，但關鍵的性質相同：碰撞\textbf{不斷地、不偏心地}在各帳戶之間搬動能量。
+真實氣體中每個分子每秒被撞十億次，圖中的「3 至 4 次」只需要幾納秒；所以氣體受熱後，轉動幾乎立刻就追上平動。
+
+\begin{simplebox}[白話版：為什麼會公平——茶餐廳的零錢]
+想像一間很擠的茶餐廳，每個客人口袋裏有幾個分開的口袋（帳戶）。每當兩個客人擦身而過，他們就把各自某一個口袋的零錢合起來，
+再隨便分成兩份放回去——不看是誰、不看是哪個口袋。一開始也許只有左邊口袋有錢；過了一會兒，每個人每個口袋的零錢都時多時少，
+但\textbf{平均}起來每個口袋都一樣多。大個子的客人不會因為身形大就分到更多，因為交換規則根本不看身形。
+這就是能量均分：碰撞就是「擦身而過」，平方項就是「口袋」。
+\end{simplebox}
+
+\subsection{證明概要（選讀）：「$\frac{1}{2}$」從哪裏來}
+
+這一小節用一個只需加減乘除的方法，說明為什麼平方項平均剛好是 $\frac{1}{2}\kB T$。它要借用第 7 章 §7.6 才正式介紹的\textbf{波茲曼因子}，
+這裏只當作一個「規則」使用。不讀這一小節，不影響之後的內容。
+
+\begin{mathnote}[數學小提醒：指數函數 $\ee^{-x}$ 與「機會有多小」（冊A 第 6、12 章）]
+第 3 章牛頓冷卻定律已經見過指數函數 $\ee^x$，其中 $\ee \approx 2.718$。本章主要用它的「負指數」版本 $\ee^{-x} = \frac{1}{\ee^x}$：
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+$x$ & 0 & 0.5 & 1 & 2 & 3 & 5 & 10 & 20 \\
+$\ee^{-x}$ & 1 & 0.607 & 0.368 & 0.135 & 0.050 & 0.0067 & $\num{4.5e-5}$ & $\num{2.1e-9}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+三個要記住的性質：
+\begin{itemize}
+  \item $x = 0$ 時 $\ee^{-x} = 1$；$x$ 越大，$\ee^{-x}$ 越小，而且\textbf{小得極快}：$x$ 每加 1，數值大約乘以 0.37。
+  \item $\ee^{-(a + b)} = \ee^{-a} \times \ee^{-b}$（指數相加 $=$ 相乘）。
+  \item 按計算機：先算 $x$，再按 $\ee^x$ 鍵（常寫作 \texttt{exp}），輸入 $-x$。
+\end{itemize}
+第 7 章 §7.6 會證明：溫度 $T$ 的熱平衡中，一個狀態出現的\textbf{相對機會}正比於 $\ee^{-\frac{E}{\kB T}}$（稱為\kw{波茲曼因子}{Boltzmann factor}），
+$E$ 是那個狀態的能量。例如能量是 $\kB T$ 的 3 倍，相對機會就只有 $\ee^{-3} \approx 0.05$。
+\end{mathnote}
+
+\paragraph{第一步：把問題寫成加權平均。}考慮一個平方項 $\varepsilon = ax^2$（$x$ 可以是速度分量，也可以是位移；$a$ 是正常數，例如 $\frac{1}{2}m$ 或 $\frac{1}{2}k_{\mathrm s}$）。
+按波茲曼因子，$x$ 取某個值的機會正比於 $\ee^{-\frac{ax^2}{\kB T}}$。所以平均值是一個\kw{加權平均}{weighted average}：
+\[ \ev{ax^2} = \frac{\sum ax^2 \cdot \ee^{-\frac{ax^2}{\kB T}}}{\sum \ee^{-\frac{ax^2}{\kB T}}} , \]
+其中兩個 $\sum$ 都是對 $x$ 的很多個等距取值加起來（取值越密越準；冊A 第 7 章會把它變成積分）。
+分母的作用是\kw{歸一化}{normalization}：把所有權重加起來，令權重的總和等於 1。
+
+\paragraph{第二步：換一把尺。}令 $u = x\sqrt{\frac{a}{\kB T}}$，即用 $\sqrt{\frac{\kB T}{a}}$ 作為量度 $x$ 的單位。那麼
+\[ ax^2 = \kB T\,u^2, \qquad \ee^{-\frac{ax^2}{\kB T}} = \ee^{-u^2} . \]
+代入上式，$\kB T$ 可以提到外面（等距的 $x$ 取值對應等距的 $u$ 取值，所以求和可以直接改寫成對 $u$）：
+\begin{equation}
+  \ev{ax^2} = \kB T \times \frac{\sum u^2\,\ee^{-u^2}}{\sum \ee^{-u^2}} .
+  \label{eq:c6-scaling}
+\end{equation}
+\begin{symlist}
+  u & 沒有單位的「換尺後」的變量 \\[3pt]
+  \frac{\sum u^2\ee^{-u^2}}{\sum \ee^{-u^2}} & 一個\textbf{純數字}：它裏面沒有 $a$，也沒有 $T$
+\end{symlist}
+這一步是整個證明的關鍵：右邊的分數\textbf{與 $a$ 無關}。不論是輕的分子（$a = \frac{1}{2}m$ 小）還是硬的彈簧（$a = \frac{1}{2}k_{\mathrm s}$ 大），
+換尺之後都是同一個數字。這就是能量均分「不偏心」的數學原因：\textbf{平方項的形狀都一樣，只是尺的大小不同}。
+
+\paragraph{第三步：算出那個純數字。}取 $u = 0, \pm 0.5, \pm 1, \pm 1.5, \pm 2, \pm 2.5, \pm 3$（再遠的權重已小到可以忽略）：
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$|u|$ & 0 & 0.5 & 1 & 1.5 & 2 & 2.5 & 3 \\
+$\ee^{-u^2}$ & 1 & 0.7788 & 0.3679 & 0.1054 & 0.0183 & 0.0019 & 0.0001 \\
+$u^2\ee^{-u^2}$ & 0 & 0.1947 & 0.3679 & 0.2371 & 0.0733 & 0.0121 & 0.0011 \\
+\bottomrule
+\end{tabular}
+\end{center}
+正、負 $u$ 各算一次（$u = 0$ 只算一次）：
+\begin{gather*}
+  \sum \ee^{-u^2} \approx 1 + 2 \times 1.2724 = 3.5448, \qquad \sum u^2\ee^{-u^2} \approx 2 \times 0.8862 = 1.7724, \\
+  \frac{\sum u^2\ee^{-u^2}}{\sum \ee^{-u^2}} \approx \frac{1.7724}{3.5448} \approx 0.500 .
+\end{gather*}
+所以 $\ev{ax^2} = \frac{1}{2}\kB T$。用更密的取值（例如每隔 0.25）計算，結果仍是 0.500（準確值正好是 $\frac{1}{2}$，冊A 第 8 章的積分可以證明）。
+
+\paragraph{第四步：其他形狀呢？}同樣的換尺方法用在 $ax^4$ 上：令 $u = x\left(\frac{a}{\kB T}\right)^{\frac{1}{4}}$，得 $\ev{ax^4} = \kB T \times \frac{\sum u^4\ee^{-u^4}}{\sum \ee^{-u^4}}$，
+數值計算給出 0.250；用在一次方 $az$（$z \geq 0$）上給出 1.00。這正是 \S\ref{sec:c6-counting} 圖~\ref{fig:c6-not-square} 中說的 $\frac{1}{4}\kB T$ 和 $\kB T$。
+\textbf{「$\frac{1}{2}$」是平方這個形狀特有的數字。}
+
+\begin{physmeaning}[物理意義：換尺論證告訴我們什麼]
+\textbf{1.} 平均能量\textbf{正比於 $\kB T$}，比例常數只由能量的\textbf{形狀}（二次、四次、一次）決定，與係數 $a$ 無關。
+所以輕的、重的、軟的、硬的，只要是平方項，一律 $\frac{1}{2}\kB T$。
+
+\textbf{2.} 論證用到一個隱藏的假設：$x$ 可以\textbf{連續地}取任何值，所以「換尺」後的取值也是均勻稠密的。
+如果能量只能一級一級地取（量子化），而每一級的間隔比 $\kB T$ 還大，換尺後就只剩下寥寥幾個取值，論證便失效——這就是條件 \ding{173}「古典」的來源（\S\ref{sec:c6-freezing}）。
+
+\textbf{3.} 接近理想：氣體分子的平動；違反：室溫下分子的振動（能階間隔約 $10\kB T$）。
+\end{physmeaning}
+
+\subsection{輕的和重的分子：平均能量相同，速率不同}
+
+能量均分說每個平方項平均 $\frac{1}{2}\kB T$，所以\textbf{不同質量}的分子在同一溫度下有相同的平均平動能 $\frac{3}{2}\kB T$。
+由 $\frac{1}{2}m\ev{v^2} = \frac{3}{2}\kB T$，重的分子跑得慢：$\vrms = \sqrt{\frac{3\kB T}{m}}$（第 5 章 §5.5）。
+
+\begin{example}[氦與氙的混合氣體]
+一個容器中裝有氦（$M = \SI{0.004003}{\kilogram\per\mole}$）和氙（$M = \SI{0.1313}{\kilogram\per\mole}$）的混合氣體，溫度 \SI{300}{K}。
+(a) 兩種原子的平均動能各是多少？(b) 兩者的方均根速率各是多少？比值是多少？(c) 一粒氦原子撞一粒氙原子時，能量通常怎樣轉移？
+\begin{solution}
+(a) 兩者都是 $\frac{3}{2}\kB T = 1.5 \times \num{1.38e-23} \times 300\ \si{J} = \SI{6.21e-21}{J}$（約 \SI{0.039}{eV}），完全相同。
+
+(b) 用 $\vrms = \sqrt{\frac{3RT}{M}}$（第 5 章）：
+\begin{gather*}
+  \vrms^{\text{He}} = \sqrt{\frac{3 \times 8.314 \times 300}{0.004003}}\ \si{\metre\per\second} \approx \SI{1367}{\metre\per\second}, \\
+  \vrms^{\text{Xe}} = \sqrt{\frac{3 \times 8.314 \times 300}{0.1313}}\ \si{\metre\per\second} \approx \SI{239}{\metre\per\second}.
+\end{gather*}
+比值 $\frac{1367}{239} \approx 5.7 = \sqrt{\frac{0.1313}{0.004003}}$。
+
+(c) 如果某一刻氦原子的動能比平均高、氙原子比平均低，碰撞通常令氦失去一些、氙得到一些；反之亦然。
+長時間平均下來，兩者的動能相同：\textbf{平均動能相同，但速率相差 5.7 倍。}
+\begin{symlist}
+  \vrms & 方均根速率（單位：\si{\metre\per\second}），第 5 章 \\[3pt]
+  M & 莫耳質量（單位：\si{\kilogram\per\mole}）；代入時用 kg
+\end{symlist}
+這就像一個大人和一個小孩玩「碰碰車」：小孩的車輕，被撞後彈得很快；大人的車重，走得慢。但兩人帶着的「動能」平均一樣。
+\end{solution}
+\end{example}
+
+\begin{think}[想一想：一莫耳氮氣的能量存在哪裏]
+\SI{1.0}{mol} 氮氣在 \SI{300}{K}（按實驗，$f = 5$：3 個平動、2 個轉動）。求 (a) 平動能量總和；(b) 轉動能量總和；(c) 內能（隨溫度變的部分）；
+(d) 若同樣是 \SI{1.0}{mol} 的氬氣呢？
+\textbf{答：}
+每莫耳每個平方項 $\frac{1}{2}RT = \frac{1}{2} \times 8.314 \times 300\ \si{J} = \SI{1247}{J}$。
+(a) 平動 $3 \times 1247 \approx \SI{3741}{J}$；(b) 轉動 $2 \times 1247 \approx \SI{2494}{J}$；(c) $U = \frac{5}{2}RT \approx \SI{6236}{J}$。
+(d) 氬只有平動：$U = \frac{3}{2}RT \approx \SI{3741}{J}$——與氮氣的\textbf{平動}部分完全相同。
+這說明溫度只由平動帳戶決定（它們是「溫度計讀的那部分」），轉動帳戶是「額外的」儲能空間。
+\end{think}
+
+\begin{example}[布朗運動的速率]
+一粒直徑 \SI{1.0}{\micro\metre}、密度 \SI{1000}{\kilogram\per\cubic\metre} 的小球懸浮在 \SI{300}{K} 的水中（第 5 章 §5.8 的\kw{布朗運動}{Brownian motion}）。
+(a) 它的質量是多少？(b) 用能量均分求它在 $x$ 方向速度的方均根值。(c) 為什麼在顯微鏡下看到的布朗運動比這個速率慢得多？
+\begin{solution}
+(a) 半徑 $r = \SI{0.50e-6}{m}$，體積 $\frac{4}{3}\pi r^3 \approx \SI{5.24e-19}{\cubic\metre}$，質量 $m \approx \SI{5.24e-16}{kg}$。
+
+(b) 小球雖然比分子大得多，但它和水分子處於熱平衡，它的 $x$ 方向動能也是一個平方項：
+\begin{gather*}
+  \frac{1}{2}m\ev{v_x^2} = \frac{1}{2}\kB T \quad\Longrightarrow\quad \sqrt{\ev{v_x^2}} = \sqrt{\frac{\kB T}{m}}, \\
+  \sqrt{\ev{v_x^2}} = \sqrt{\frac{\num{4.14e-21}}{\num{5.24e-16}}}\ \si{\metre\per\second} \approx \SI{2.8e-3}{\metre\per\second}.
+\end{gather*}
+即約 \SI{2.8}{\milli\metre\per\second}。
+
+(c) 小球每秒被水分子撞 $10^{19}$ 次以上，速度方向不停改變；顯微鏡看到的是無數次來回後的淨位移，遠小於 $\vrms \times$ 時間（第 5 章隨機行走：距離 $\propto \sqrt{\text{步數}}$）。
+\end{solution}
+\end{example}
+
+\begin{example}[原子力顯微鏡：用熱振動量彈簧常數]
+\kw{原子力顯微鏡}{atomic force microscope, AFM}用一條極細的懸臂（像一條小跳水板）去「摸」樣本表面。懸臂的末端上下振動，等效於一個彈簧振子。
+(a) 若懸臂的彈簧常數 $k_{\mathrm s} = \SI{0.10}{\newton\per\metre}$，在 \SI{300}{K} 時，末端的熱振動振幅（方均根位移）是多少？
+(b) 某次實驗量得方均根熱振動 \SI{0.32}{nm}，求 $k_{\mathrm s}$。
+(c) 一條很硬的懸臂（$k_{\mathrm s} = \SI{40}{\newton\per\metre}$）呢？
+\begin{solution}
+懸臂的位能 $\frac{1}{2}k_{\mathrm s}x^2$ 是一個平方項，能量均分給出 $\frac{1}{2}k_{\mathrm s}\ev{x^2} = \frac{1}{2}\kB T$，即
+\[ \sqrt{\ev{x^2}} = \sqrt{\frac{\kB T}{k_{\mathrm s}}} . \]
+\begin{symlist}
+  \sqrt{\ev{x^2}} & 熱振動的方均根位移（單位：\si{m}） \\[3pt]
+  k_{\mathrm s} & 彈簧常數（單位：\si{\newton\per\metre}）；越硬，熱振動越小
+\end{symlist}
+(a) $\sqrt{\frac{\num{4.14e-21}}{0.10}}\ \si{m} \approx \SI{2.0e-10}{m} = \SI{0.20}{nm}$——大約一個原子的直徑！
+
+(b) 反過來 $k_{\mathrm s} = \frac{\kB T}{\ev{x^2}} = \frac{\num{4.14e-21}}{(\num{0.32e-9})^2}\ \si{\newton\per\metre} \approx \SI{0.040}{\newton\per\metre}$。
+
+(c) $\sqrt{\frac{\num{4.14e-21}}{40}}\ \si{m} \approx \SI{1.0e-11}{m}$，只有 \SI{0.01}{nm}。
+
+實驗室真的用 (b) 的方法校準懸臂（稱為\kw{熱調諧法}{thermal tune method}）。(a) 也說明懸臂不能太軟，否則熱振動本身就有一個原子那麼大。
+\end{solution}
+\end{example}
+
+\conceptcard{能量均分定理}{equipartition theorem}
+{熱平衡中，古典系統的每一個平方項（每一個自由度）平均分到 $\frac{1}{2}\kB T$ 的能量，與粒子的質量、彈簧的硬度、能量的種類無關。}
+{\SI{300}{K} 時每個平方項 $\frac{1}{2}\kB T \approx \SI{2.07e-21}{J} \approx \SI{0.013}{eV}$；氦和氙的平均動能都是 \SI{6.21e-21}{J}；
+ AFM 懸臂（$k_{\mathrm s} = \SI{0.1}{\newton\per\metre}$）的熱振動約 \SI{0.2}{nm}；布朗粒子（\SI{1}{\micro\metre}）的瞬時速率約 \SI{3}{\milli\metre\per\second}。}
+{預測氣體與固體的熱容；校準 AFM 懸臂和光鉗；估計電子電路和感光元件的熱雜訊；設計重力波探測器時估計鏡子的熱振動。}
+{\textbf{公平的洗牌}：一副牌不停地隨機洗，每一個位置出現紅心的機會最後都一樣——不是因為有人刻意安排，而是因為洗牌的規則不偏心。}
+
+\begin{history}[歷史小故事：被退稿的能量均分]
+1845 年，蘇格蘭工程師\kw{沃特斯頓}{John James Waterston}寫了一篇氣體動力論的論文投給英國皇家學會，
+其中已經指出：混合氣體中輕重不同的分子，平均動能相同。審稿人批評它是「胡說八道」，論文被塵封在學會的檔案室中。
+十多年後，馬克士威（1860 年）獨立地得出平動與轉動均分的結論；波茲曼在 1868 至 1876 年間把它推廣成一般的定理。
+直到 1891 年，瑞利勳爵在檔案中發現了沃特斯頓的手稿，才讓它在 1892 年正式出版，那時沃特斯頓已經去世。
+瑞利在序言中感嘆：年輕的作者若想提出宏大的理論，最好先以一些範圍較小、價值容易判斷的工作取得學界認可——否則再好的想法也可能被當成胡言亂語。
+\end{history}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「每個分子、每一刻，每個帳戶都剛好有 $\frac{1}{2}\kB T$」]
+\textbf{不對。}$\frac{1}{2}\kB T$ 是\textbf{平均值}。
+\textbf{為什麼錯：}碰撞不停地搬動能量，某一刻某個帳戶可能有 5 倍的平均值，另一個可能接近零（圖~\ref{fig:c6-toy-sim} 的曲線就在平均值附近跳動）。
+第 7 章會算出能量怎樣「分佈」在平均值附近。
+\textbf{正確說法：}對很多分子或很長的時間平均，每個平方項是 $\frac{1}{2}\kB T$。
+\end{think}
+
+\begin{think}[常見誤解二：「重的分子分到的能量較多」]
+\textbf{不對。}均分的意思正是「不論輕重」。
+\textbf{為什麼錯：}把「動量」或「力量」和「能量」混淆了。重分子的動量 $mv$ 平均較大，但動能 $\frac{1}{2}mv^2$ 平均一樣；它用較慢的速率換取較大的質量。
+\textbf{正確說法：}同一溫度下，每個平方項平均 $\frac{1}{2}\kB T$；$\vrms \propto \frac{1}{\sqrt{m}}$。
+\end{think}
+
+\begin{think}[常見誤解三：「能量均分是說所有分子的能量相等」]
+\textbf{不對。}均分的是\textbf{帳戶}（平方項），不是分子。
+\textbf{為什麼錯：}一個雙原子分子有 5 個活躍帳戶，一個單原子分子只有 3 個；混合時，雙原子分子平均能量是 $\frac{5}{2}\kB T$，單原子是 $\frac{3}{2}\kB T$。
+\textbf{正確說法：}每個平方項平均相同；帳戶多的分子平均總能量較大。
+\end{think}
+
+\begin{think}[常見誤解四：「只要是平方項，任何情況下都是 $\frac{1}{2}\kB T$」]
+\textbf{不對。}還要熱平衡和古典兩個條件。
+\textbf{為什麼錯：}剛加熱的氣體還沒有平衡（圖~\ref{fig:c6-toy-sim} 的 \ding{172}\ding{173} 段）；室溫下分子的振動雖然是平方項，卻因為量子效應幾乎分不到能量（\S\ref{sec:c6-freezing}）。
+\textbf{正確說法：}熱平衡 $+$ 古典 $+$ 平方項，三者齊備才有 $\frac{1}{2}\kB T$。
+\end{think}
+
+\begin{simplebox}
+能量均分定理說：在熱平衡中，每一個「平方帳戶」平均都有 $\frac{1}{2}\kB T$ 的能量，不管帳戶屬於誰、是什麼類型。
+原因是分子不停地互相碰撞，每次碰撞都隨機地把能量搬來搬去，而搬的規則對所有帳戶都一視同仁，久了自然平均。
+所以 $N$ 個各有 $f$ 個帳戶的分子，內能是 $\frac{f}{2}N\kB T$，莫耳熱容是 $\frac{f}{2}R$。
+但要記住三個條件：已經平衡、是平方項、而且是「古典」的（能量可以一點點地存）。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 能量均分定理：熱平衡中每個平方項平均 $\frac{1}{2}\kB T$；$U = \frac{f}{2}N\kB T = \frac{f}{2}nRT$；$\Cv = \frac{f}{2}R$。
+  \item 三個條件：熱平衡、古典（能量連續、台階遠小於 $\kB T$）、平方項。
+  \item 公平的原因：碰撞不停地、不偏心地在所有帳戶之間搬動能量。
+  \item 應用：$\sqrt{\ev{x^2}} = \sqrt{\frac{\kB T}{k_{\mathrm s}}}$（AFM、熱雜訊）；布朗粒子；混合氣體中輕重分子平均動能相同。
+  \item （選讀）換尺論證：$\ev{ax^2} = \kB T \times$ 純數字 $= \frac{1}{2}\kB T$；四次方給 $\frac{1}{4}$，一次方給 1。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{單原子與雙原子氣體}
+\label{sec:c6-diatomic}
+% ------------------------------------------------------------
+
+\begin{bridge}
+我們已經有了兩件工具：數平方項（\S\ref{sec:c6-counting}）和每項 $\frac{1}{2}\kB T$（\S\ref{sec:c6-theorem}），合起來就是 $\Cv = \frac{f}{2}R$。
+本節把它們用在最簡單的兩類氣體上。單原子氣體一擊即中；雙原子氣體卻逼我們面對兩個問題：
+轉動為什麼只算 2 個，不是 3 個？振動明明是平方項，為什麼實驗說它「不見了」？
+本節先用一個新的判斷方法處理轉動，再把振動之謎的線索整理出來，留待 \S\ref{sec:c6-freezing} 解答。
+\end{bridge}
+
+\subsection{單原子氣體：$f = 3$}
+
+對氦、氖、氬這些單原子氣體，數平方項只數到平動的 3 項（式~\eqref{eq:c6-K-split}），所以
+\begin{equation}
+  \Cv^{\text{單原子}} = \frac{3}{2}R \approx \SI{12.47}{\joule\per\mole\per\kelvin} .
+  \label{eq:c6-Cv-mono-again}
+\end{equation}
+\begin{symlist}
+  \frac{3}{2}R & 3 個平動平方項，每項 $\frac{R}{2}$；與 \S\ref{sec:c6-puzzle} 由第 5 章推出的式~\eqref{eq:c6-Cv-mono} 相同
+\end{symlist}
+與表~\ref{tab:c6-gas-cv} 完全吻合。但細心想一想，這裏其實藏着一個問題：一粒真實的原子不是數學上的「點」，它有大小（約 \SI{0.1}{nm}），
+裏面有原子核和電子。它為什麼不能像一粒小球那樣\textbf{自轉}？它的電子為什麼不能吸收熱能？這些都是額外的「帳戶」，
+如果它們也分能量，單原子氣體的 $\Cv$ 應該比 $\frac{3}{2}R$ 大。實驗說它們都沒有分到。先把這個疑問記下，下面的判斷方法會給出一半答案，\S\ref{sec:c6-freezing} 給出另一半。
+
+\subsection{雙原子分子：啞鈴模型}
+
+\S\ref{sec:c6-counting} 例三已經把雙原子分子看成一個啞鈴：兩粒原子用一條「彈簧」（化學鍵）連着。
+它的運動拆成三部分：
+\begin{itemize}
+  \item \textbf{平動}：質心在三個方向移動，3 個平方項。
+  \item \textbf{轉動}：整個分子繞質心打轉。三維空間有 3 條互相垂直的軸，但只有 2 條算數（見下面的判斷方法），2 個平方項。
+  \item \textbf{振動}：兩原子沿連線來回伸縮，像彈簧振子，動能 $+$ 位能 $=$ 2 個平方項。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.75cm, minimum height=7.3cm},
+  lab/.style={align=center, anchor=north, text width=4.5cm, font=\small}]
+  % ---- (a) 單原子 ----
+  \node[panel] at (2.4,0.7) {};
+  \node[font=\small\bfseries] at (2.4,4.0) {(a) 單原子};
+  \shade[ball color=qmblue] (2.4,2.1) circle (0.3);
+  \draw[qmgray, dashed] (0.8,2.1) -- (4.0,2.1);
+  \draw[qmgray, dashed] (2.4,0.9) -- (2.4,3.4);
+  \draw[qmgray, dashed] (1.5,1.2) -- (3.3,3.0);
+  \node[qmred, font=\scriptsize] at (3.75,1.75) {$I \approx 0$};
+  \node[qmred, font=\scriptsize] at (2.95,3.35) {$I \approx 0$};
+  \node[qmred, font=\scriptsize] at (1.1,1.0) {$I \approx 0$};
+  \node[lab] at (2.4,0.6) {質量集中在中心極小的原子核\\三條軸的 $I$ 都極小\\[2pt]
+     $\Rightarrow$ \textcolor{qmblue}{\textbf{轉動 0 項}}};
+  % ---- (b) 雙原子 ----
+  \begin{scope}[xshift=5.15cm]
+  \node[panel] at (2.4,0.7) {};
+  \node[font=\small\bfseries] at (2.4,4.0) {(b) 雙原子（直線形）};
+  \draw[thick, qmgray] (1.2,2.1) -- (3.6,2.1);
+  \shade[ball color=qmred!80] (1.2,2.1) circle (0.27);
+  \shade[ball color=qmred!80] (3.6,2.1) circle (0.27);
+  \draw[qmgreen!70!black, thick] (2.4,0.95) -- (2.4,3.3);
+  \draw[->, qmgreen!70!black, thick] (2.1,3.05) arc[start angle=200, end angle=340, x radius=0.32, y radius=0.12];
+  \node[qmgreen!70!black, font=\scriptsize, anchor=west] at (2.55,3.45) {軸 1 \ding{51}};
+  \draw[qmpurple, thick] (1.75,1.35) -- (3.05,2.85);
+  \node[qmpurple, font=\scriptsize, anchor=south west] at (3.0,2.8) {軸 2 \ding{51}};
+  \draw[qmred, thick, dashed] (0.5,2.1) -- (4.3,2.1);
+  \draw[qmred, very thick] (4.05,1.85) -- (4.35,2.15) (4.05,2.15) -- (4.35,1.85);
+  \node[qmred, font=\scriptsize, anchor=north] at (4.0,1.75) {沿鍵的軸 \ding{55}};
+  \node[lab] at (2.4,0.6) {垂直於鍵的兩條軸：$I = \mu r^2$\\沿鍵的軸：原子都在軸上，$I \approx 0$\\[2pt]
+     $\Rightarrow$ \textcolor{qmteal}{\textbf{轉動 2 項}}};
+  \end{scope}
+  % ---- (c) 非直線 ----
+  \begin{scope}[xshift=10.3cm]
+  \node[panel] at (2.4,0.7) {};
+  \node[font=\small\bfseries] at (2.4,4.0) {(c) 非直線形（如 H$_2$O）};
+  \draw[thick, qmgray] (2.4,2.5) -- (1.45,1.75);
+  \draw[thick, qmgray] (2.4,2.5) -- (3.35,1.75);
+  \shade[ball color=qmred!80] (2.4,2.5) circle (0.3);
+  \shade[ball color=white!80!qmblue] (1.45,1.75) circle (0.2);
+  \shade[ball color=white!80!qmblue] (3.35,1.75) circle (0.2);
+  \node[qmgreen!70!black, font=\scriptsize] at (2.4,3.35) {三條軸的 $I$};
+  \node[qmgreen!70!black, font=\scriptsize] at (2.4,3.05) {都不為零 \ding{51}\ding{51}\ding{51}};
+  \node[lab] at (2.4,0.6) {原子不在同一條直線上\\任何一條軸都有原子在軸外\\[2pt]
+     $\Rightarrow$ \textcolor{qmorange}{\textbf{轉動 3 項}}};
+  \end{scope}
+\end{tikzpicture}
+\caption{判斷方法「轉動慣量檢查法」的三個例子。(a) 單原子：質量幾乎全部集中在半徑約 $10^{-15}$ m 的原子核，繞任何軸的轉動慣量都極小，不算；
+(b) 直線形分子（所有雙原子分子，以及 CO$_2$）：只有垂直於鍵的兩條軸算數；(c) 非直線形分子：三條軸都算。
+（\ding{51} 表示這個轉動算一個平方項，\ding{55} 表示不算。）}
+\label{fig:c6-rotation-axes}
+\end{figure}
+
+\subsection{判斷方法：轉動慣量檢查法}
+
+哪些轉動算一個平方項？古典的「數平方項」本身答不了：$\frac{1}{2}I\omega^2$ 不論 $I$ 多小，形狀都是平方。
+我們需要一個附加的判斷方法。它的理由要到 \S\ref{sec:c6-freezing} 才完整，這裏先給出操作方法：
+
+\begin{keyidea}[判斷方法：轉動慣量檢查法]
+對分子的每一條（通過質心的）主軸：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{看原子核在不在軸上}：若所有原子核都在這條軸上，繞它轉時只有電子雲在「轉」。
+  \item[\ding{173}] \textbf{估計轉動慣量}：有原子核在軸外時，$I \sim (\text{原子質量}) \times (\text{鍵長})^2 \sim \SI{e-46}{\kilogram\square\metre}$；
+        只有電子時，$I \sim m_{\mathrm e}a_0^2 \sim \SI{e-51}{\kilogram\square\metre}$，小十萬倍。
+  \item[\ding{174}] \textbf{判斷}：$I$ 由原子核提供的軸，\textbf{算}一個平方項；$I$ 只由電子提供的軸，\textbf{不算}。
+\end{enumerate}
+口訣：\textbf{核在軸外才算轉，核在軸上不算數。}
+\end{keyidea}
+
+套用到圖~\ref{fig:c6-rotation-axes} 的三個例子：
+\begin{itemize}
+  \item \textbf{(a) 單原子}：唯一的原子核就在質心，三條軸都「核在軸上」，轉動 0 項。這解答了上面「原子為什麼不自轉」的一半疑問。
+  \item \textbf{(b) 雙原子}（屬於\kw{直線形分子}{linear molecule}）：垂直於鍵的兩條軸有兩粒原子核在軸外，$I = \mu r^2$，算；沿着鍵的那條軸，兩粒原子核都在軸上，不算。轉動 2 項。
+  \item \textbf{(c)} \kw{非直線形分子}{nonlinear molecule}：三粒以上的原子不在一條直線上，任何一條軸都有原子核在軸外，轉動 3 項（\S\ref{sec:c6-solids}）。
+\end{itemize}
+
+\begin{example}[氮分子的兩種轉動慣量]
+氮分子由兩個氮原子（各 \SI{14.007}{u}）組成，鍵長 $r = \SI{0.1098}{nm}$。
+(a) 求繞垂直於鍵的軸的轉動慣量 $I_\perp$。(b) 繞鍵本身的軸，粗略估計 $I_\parallel \sim m_{\mathrm e}a_0^2$（$m_{\mathrm e} = \SI{9.11e-31}{kg}$ 是電子質量，
+$a_0 = \SI{5.29e-11}{m}$ 是冊E 第 1、10 章的\kw{玻爾半徑}{Bohr radius}）。(c) 兩者相差多少倍？
+\begin{solution}
+(a) 約化質量 $\mu = \frac{m_1m_2}{m_1 + m_2} = \frac{14.007}{2}\ \text{u} = 7.0035 \times \num{1.661e-27}\ \si{kg} \approx \SI{1.163e-26}{kg}$。
+\[ I_\perp = \mu r^2 = \num{1.163e-26} \times (\num{1.098e-10})^2\ \si{\kilogram\square\metre} \approx \SI{1.40e-46}{\kilogram\square\metre}. \]
+(b) $I_\parallel \sim \num{9.11e-31} \times (\num{5.29e-11})^2\ \si{\kilogram\square\metre} \approx \SI{2.5e-51}{\kilogram\square\metre}$。
+(c) $\frac{I_\perp}{I_\parallel} \approx \frac{\num{1.40e-46}}{\num{2.5e-51}} \approx \num{5.5e4}$，相差五萬多倍。
+\begin{symlist}
+  \mu & 約化質量：兩原子相對運動的「等效質量」；兩原子相同時 $\mu = \frac{m}{2}$ \\[3pt]
+  I_\perp,\ I_\parallel & 垂直於鍵、沿着鍵的轉動慣量（單位：\si{\kilogram\square\metre}） \\[3pt]
+  a_0 & 玻爾半徑，氫原子中電子離核的典型距離
+\end{symlist}
+\S\ref{sec:c6-freezing} 會看到，轉動能量的「最小台階」大約是 $\frac{\hbar^2}{I}$：$I$ 小五萬倍，台階就高五萬倍，高到熱運動完全推不動它。
+\end{solution}
+\end{example}
+
+\subsection{雙原子氣體的預測}
+
+數平方項：平動 3 $+$ 轉動 2 $=$ 5；若振動也算，再加 2，共 7。代入 $\Cv = \frac{f}{2}R$：
+\begin{equation}
+  \Cv^{\text{雙原子}} = \begin{cases}
+    \dfrac{5}{2}R \approx \SI{20.8}{\joule\per\mole\per\kelvin}, & \text{振動不參與（剛性啞鈴）}, \\[10pt]
+    \dfrac{7}{2}R \approx \SI{29.1}{\joule\per\mole\per\kelvin}, & \text{振動也參與}.
+  \end{cases}
+  \label{eq:c6-Cv-diatomic}
+\end{equation}
+\begin{symlist}
+  \frac{5}{2}R & 3 平動 $+$ 2 轉動，共 5 個平方項 \\[3pt]
+  \frac{7}{2}R & 再加振動的動能項 $\frac{1}{2}\mu v_{\text{r}}^2$ 和位能項 $\frac{1}{2}k_{\mathrm s}(r - r_0)^2$
+\end{symlist}
+
+古典物理（19 世紀）的答案應該是 $\frac{7}{2}R$：化學鍵顯然有彈性（分子光譜證明分子會振動），振動的兩項都是平方項，沒有理由不算。
+可是表~\ref{tab:c6-gas-cv} 說，室溫下 H$_2$、N$_2$、O$_2$、CO 都是 $\frac{5}{2}R$——\textbf{好像分子是一個完全剛硬的啞鈴}。
+
+\begin{example}[加熱一瓶氮氣]
+一個密封的鋼瓶裝有 \SI{5.0}{mol} 氮氣，由 \SI{300}{K} 加熱到 \SI{400}{K}。
+(a) 按實驗（$\Cv = \frac{5}{2}R$）需要多少熱？(b) 若振動也參與（$\frac{7}{2}R$），需要多少？(c) 如果量熱實驗量到 \SI{10.5}{kJ}，你會支持哪個模型？
+\begin{solution}
+(a) $Q = n\Cv\Delta T = 5.0 \times \frac{5}{2} \times 8.314 \times 100\ \si{J} \approx \SI{1.04e4}{J} = \SI{10.4}{kJ}$。
+(b) $Q = 5.0 \times \frac{7}{2} \times 8.314 \times 100\ \si{J} \approx \SI{1.45e4}{J} = \SI{14.5}{kJ}$。
+\begin{symlist}
+  n & \SI{5.0}{mol}；$\Delta T = \SI{100}{K}$ \\[3pt]
+  \frac{5}{2}R,\ \frac{7}{2}R & 振動凍結與振動活躍兩個模型的 $\Cv$
+\end{symlist}
+(c) \SI{10.5}{kJ} 與 (a) 相差約 1\%，與 (b) 相差約 30\%：數據支持「振動不參與」。
+兩個模型的差別大到任何 19 世紀的量熱計都能分辨——這不是測量誤差，而是一個真正的謎。
+\end{solution}
+\end{example}
+
+\begin{example}[由 $\Cv$ 預測氧氣的比熱容]
+(a) 用 $\Cv = \frac{5}{2}R$ 預測氧氣（$M = \SI{0.032}{\kilogram\per\mole}$）的定容比熱容 $c_V$。
+(b) 實驗值 $\Cv = \SI{21.06}{\joule\per\mole\per\kelvin}$，換算成 $c_V$ 並與 (a) 比較。
+\begin{solution}
+(a) $c_V = \frac{\Cv}{M} = \frac{20.785}{0.032}\ \si{\joule\per\kilogram\per\kelvin} \approx \SI{650}{\joule\per\kilogram\per\kelvin}$。
+(b) $\frac{21.06}{0.032} \approx \SI{658}{\joule\per\kilogram\per\kelvin}$，比預測大約 1.3\%。
+這一點點多出來的部分，正是氧分子的振動「開始醒來」的跡象（\S\ref{sec:c6-quantum} 會算出它應是多少）。
+\end{solution}
+\end{example}
+
+\begin{example}[潛水用的氦氧混合氣]
+深潛時潛水員呼吸\kw{氦氧混合氣}{heliox}（第 4 章：避免氮醉）。設它含 80\% 氦、20\% 氧（按分子數）。
+(a) 求混合氣的 $\Cv$。(b) 混合氣的平均莫耳質量和 $c_V$ 是多少？與空氣（約 \SI{718}{\joule\per\kilogram\per\kelvin}）比較。
+(c) 潛水員在冷水中呼吸氦氧混合氣，會比呼吸空氣更容易還是更難保暖？（提示：想想每呼一口氣帶走的熱。）
+\begin{solution}
+(a) 每莫耳混合氣中有 0.8 mol 氦（$f = 3$）和 0.2 mol 氧（$f = 5$）。內能相加：
+\[ \Cv = 0.8 \times \frac{3}{2}R + 0.2 \times \frac{5}{2}R = 1.7R \approx \SI{14.1}{\joule\per\mole\per\kelvin}. \]
+(b) $M = 0.8 \times 0.004003 + 0.2 \times 0.032 \approx \SI{0.0096}{\kilogram\per\mole}$，$c_V = \frac{14.1}{0.0096} \approx \SI{1470}{\joule\per\kilogram\per\kelvin}$，約是空氣的 2 倍。
+(c) 每一口氣的\textbf{莫耳數}由肺的容量、壓強和溫度決定（$pV = nRT$），與氣體種類無關。每莫耳氦氧氣每升溫 \SI{1}{K} 只要 \SI{14.1}{J}，
+比空氣（約 \SI{20.8}{\joule\per\mole\per\kelvin}）\textbf{少}，所以單從呼吸氣體的熱容看，帶走的熱反而較少。
+但氦氣的\textbf{熱導率}（約 \SI{0.15}{\watt\per\metre\per\kelvin}）約是空氣（\SI{0.026}{\watt\per\metre\per\kelvin}，第 3 章）的 6 倍，在潛水衣內或皮膚附近會加快散熱；實際上潛水員穿乾式潛水衣時會改用氬氣充填，就是這個原因。
+\begin{symlist}
+  0.8,\ 0.2 & 分子數比例，也就是莫耳比例 \\[3pt]
+  c_V & 按千克計的比熱容；輕的氦令 $c_V$ 變大，雖然每莫耳的 $\Cv$ 較小
+\end{symlist}
+這個例子提醒我們：\textbf{每莫耳}和\textbf{每千克}的比較，結論可以相反。
+\end{solution}
+\end{example}
+
+\subsection{振動「不見了」之謎：線索}
+
+如果振動在室溫下完全不參與，那麼所有雙原子氣體都應該是 $\frac{5}{2}R$。可是表~\ref{tab:c6-gas-cv} 的氯氣是 3.08，
+明顯介乎 $\frac{5}{2}$ 和 $\frac{7}{2}$ 之間。再加上溴和碘兩種雙原子氣體，把它們按\kw{振動頻率}{vibrational frequency}排列（表~\ref{tab:c6-vib-clue}）：
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+分子 & 振動頻率 $\nu$（\si{Hz}） & 實測 $\frac{\Cv}{R}$（\SI{25}{\degreeCelsius}） & 超出 $\frac{5}{2}$ 的部分 $=$ 振動「醒來」的比例 \\
+\midrule
+H$_2$ & $\num{1.32e14}$ & 2.47 & $\approx 0$ \\
+N$_2$ & $\num{7.03e13}$ & 2.50 & 0.00 \\
+CO & $\num{6.46e13}$ & 2.51 & 0.01 \\
+O$_2$ & $\num{4.70e13}$ & 2.53 & 0.03 \\
+Cl$_2$ & $\num{1.68e13}$ & 3.08 & 0.58 \\
+Br$_2$ & $\num{9.64e12}$ & 3.34 & 0.84 \\
+I$_2$ & $\num{6.41e12}$ & 3.44 & 0.94 \\
+\bottomrule
+\end{tabular}
+\caption{七種雙原子氣體的振動頻率和莫耳熱容（Br$_2$、I$_2$ 為氣態，理想氣體值）。振動全部參與時，$\frac{\Cv}{R}$ 應比 $\frac{5}{2}$ 多 1（振動的兩個平方項各 $\frac{1}{2}$）。
+振動完全參與時，最後一欄應是 1。H$_2$ 略低於 2.50 的原因見 \S\ref{sec:c6-freezing}。}
+\label{tab:c6-vib-clue}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{semilogxaxis}[
+  width=12cm, height=6.6cm, axis lines=left,
+  xlabel={振動頻率 $\nu$（\si{Hz}，對數刻度）}, ylabel={振動解凍的比例},
+  xmin=3e12, xmax=3e14, ymin=-0.05, ymax=1.15, ytick={0,0.25,0.5,0.75,1},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmgray, dashed, thick, domain=3e12:3e14, samples=80] {(1.6096e-13*x)^2*exp(1.6096e-13*x)/(exp(1.6096e-13*x)-1)^2};
+  \addplot[only marks, mark=*, mark size=2.6pt, qmred] coordinates {(1.32e14,0) (7.03e13,0.0) (6.46e13,0.01) (4.70e13,0.03) (1.68e13,0.58) (9.64e12,0.84) (6.41e12,0.94)};
+  \node[anchor=south, font=\scriptsize] at (axis cs:1.32e14,0.04) {H$_2$};
+  \node[anchor=south, font=\scriptsize] at (axis cs:7.6e13,0.13) {N$_2$};
+  \node[anchor=south west, font=\scriptsize] at (axis cs:6.6e13,0.04) {CO};
+  \node[anchor=south east, font=\scriptsize] at (axis cs:4.6e13,0.04) {O$_2$};
+  \node[anchor=west, font=\scriptsize] at (axis cs:1.75e13,0.60) {Cl$_2$};
+  \node[anchor=west, font=\scriptsize] at (axis cs:1.0e13,0.86) {Br$_2$};
+  \node[anchor=south, font=\scriptsize] at (axis cs:6.41e12,0.97) {I$_2$};
+  \node[font=\small] at (axis cs:5e12,0.5) {\ding{172}};
+  \node[font=\small] at (axis cs:1.2e13,0.3) {\ding{173}};
+  \node[font=\small] at (axis cs:1.5e14,0.3) {\ding{174}};
+  \node[qmgray, anchor=west, font=\scriptsize, align=left] at (axis cs:2.9e13,0.8) {灰色虛線：\S\ref{sec:c6-quantum} 的\\量子理論（\SI{298}{K}）};
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{表~\ref{tab:c6-vib-clue} 的數據（紅點）：振動頻率越低，振動越「活」。\ding{172} 低頻的 I$_2$、Br$_2$ 幾乎完全參與；
+\ding{173} 中間的 Cl$_2$ 參與了一半多；\ding{174} 高頻的 N$_2$、H$_2$ 完全不參與。灰色虛線是 \S\ref{sec:c6-quantum} 將會推出的量子理論曲線，現在先看紅點的趨勢。}
+\label{fig:c6-vib-clue}
+\end{figure}
+
+\begin{keyidea}[振動之謎的三條線索]
+\begin{enumerate}
+  \item \textbf{不是全有或全無}：Cl$_2$、Br$_2$ 的振動「參與了一部分」。古典的能量均分只有「算」（$\frac{1}{2}\kB T$）或「不算」（0），沒有「一半」。
+  \item \textbf{與頻率有關}：振動越慢（頻率越低，例如重的碘原子加上較弱的鍵），越容易參與；振動越快，越不參與。古典能量均分完全不理會頻率——
+        $\frac{1}{2}k_{\mathrm s}x^2$ 不論 $k_{\mathrm s}$ 多大，都分到 $\frac{1}{2}\kB T$（\S\ref{sec:c6-theorem} 的換尺論證）。
+  \item \textbf{與溫度有關}：（下一節會看到）把氮氣加熱到上千開爾文，它的振動就會醒來；把氫氣冷卻，連它的\textbf{轉動}也會睡去。
+\end{enumerate}
+三條線索都指向一件古典物理沒有的東西：一個與頻率成正比、與 $\kB T$ 比較的\textbf{能量尺度}。\S\ref{sec:c6-freezing} 會把它找出來。
+\end{keyidea}
+
+\conceptcard{振動自由度}{vibrational degree of freedom}
+{分子中原子沿化學鍵來回伸縮的運動。每一種獨立的振動方式（一個\kw{振動模式}{vibrational mode}）包含動能和位能兩個平方項，古典上應分到 $\kB T$。}
+{N$_2$ 的伸縮振動頻率 $\num{7.0e13}$ Hz（每秒七十萬億次）；I$_2$ 只有 $\num{6.4e12}$ Hz。室溫下前者幾乎不分能量，後者幾乎分到全份。}
+{紅外光譜儀用分子吸收特定頻率的紅外線（剛好等於振動頻率）來辨認化學物質；二氧化碳、水蒸氣吸收地球放出的紅外線，就是溫室效應的微觀機制（第 3 章）。}
+{\textbf{一條很硬的彈簧}：輕輕碰它，它幾乎不動；只有用力敲，才會振動起來。分子的高頻振動就像很硬的彈簧，室溫下周圍分子的「輕輕碰撞」推不動它。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「雙原子分子有 3 個轉動自由度，所以 $f = 6$」]
+\textbf{不對。}只有 2 個轉動算數。
+\textbf{為什麼錯：}繞鍵本身的軸轉時，兩粒原子核都在軸上，轉動慣量只由電子提供，小五萬倍；這個轉動在任何普通溫度下都不參與（\S\ref{sec:c6-freezing}）。
+\textbf{正確說法：}直線形分子 2 個轉動平方項，非直線形分子 3 個（圖~\ref{fig:c6-rotation-axes}）。
+\end{think}
+
+\begin{think}[常見誤解二：「振動只算 1 個自由度」]
+\textbf{不對。}一個振動模式有 \textbf{2} 個平方項：動能 $\frac{1}{2}\mu v_{\text{r}}^2$ 和位能 $\frac{1}{2}k_{\mathrm s}(r - r_0)^2$。
+\textbf{為什麼錯：}把「力學自由度」（描述位置的座標數，振動只需一個 $r$）和「熱學自由度」（平方項數）混淆了（\S\ref{sec:c6-counting} 的「小心」框）。
+\textbf{正確說法：}振動完全參與時，每個振動模式貢獻 $R$（不是 $\frac{R}{2}$）的莫耳熱容。所以全參與的雙原子氣體是 $\frac{7}{2}R$，不是 $3R$。
+\end{think}
+
+\begin{think}[常見誤解三：「所有雙原子氣體的 $\Cv$ 都是 $\frac{5}{2}R$，這是定律」]
+\textbf{不對。}$\frac{5}{2}R$ 只是\textbf{室溫附近、振動頻率高}的雙原子氣體的經驗結果。
+\textbf{為什麼錯：}Cl$_2$、Br$_2$、I$_2$ 在室溫已經明顯超過 $\frac{5}{2}R$；N$_2$ 在 \SI{2000}{K} 也會超過（\S\ref{sec:c6-freezing}）；H$_2$ 在 \SI{50}{K} 則降到 $\frac{3}{2}R$。
+\textbf{正確說法：}$\Cv$ 由\textbf{活躍}的平方項數目決定，而哪些平方項活躍，取決於溫度與分子自身的能量尺度。
+\end{think}
+
+\begin{physmeaning}[物理意義：熱容是分子形狀的「指紋」]
+\textbf{1. 為什麼重要：}只憑一個量熱實驗，就能分辨一種氣體是單原子（$\frac{3}{2}R$）還是分子（$\frac{5}{2}R$ 或以上）。
+19 世紀末，科學家正是用這個方法（配合聲速量出的\textbf{絕熱指數} $\gamma$，亦稱比熱比，第 8 章）確認了新發現的氬是\textbf{單原子}氣體，從而在週期表中加入了一整族稀有氣體。
+
+\textbf{2. 接近理想的例子：}室溫下的 N$_2$、O$_2$、CO（與 $\frac{5}{2}R$ 相差約 1\% 或更少）。
+\textbf{偏離的例子：}Cl$_2$、Br$_2$、I$_2$（振動部分參與）；低溫的 H$_2$（轉動也不參與）。
+
+\textbf{3. 科技應用：}燃氣渦輪和火箭設計要考慮高溫下 CO$_2$、H$_2$O 振動醒來令熱容增大；
+大氣科學中，空氣的 $c_V \approx \SI{718}{\joule\per\kilogram\per\kelvin}$（$\frac{5}{2}R$ 除以 $M$）是天氣模型的基本常數。
+\end{physmeaning}
+
+\begin{simplebox}
+單原子氣體的分子只會到處跑，3 個帳戶，$\Cv = \frac{3}{2}R$，完全對。雙原子分子像啞鈴：會跑（3 個）、會翻筋斗（2 個，繞鍵本身轉不算，因為原子都在軸上）、
+還會像彈簧一樣伸縮（2 個）。按道理應該是 7 個帳戶，但室溫下實驗只看到 5 個——振動那兩個帳戶好像關了門。
+更奇怪的是，門不是全關或全開：振動越慢的分子（例如碘），門開得越大。這個「門」是什麼？下兩節揭曉。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 單原子氣體 $f = 3$，$\Cv = \frac{3}{2}R$；直線形分子轉動 2 項，非直線形 3 項（轉動慣量檢查法：核在軸外才算轉）。
+  \item 雙原子氣體：振動不參與時 $\frac{5}{2}R \approx \SI{20.8}{\joule\per\mole\per\kelvin}$；全參與時 $\frac{7}{2}R \approx \SI{29.1}{\joule\per\mole\per\kelvin}$。
+  \item 室溫下 N$_2$、O$_2$、CO、H$_2$ 是 $\frac{5}{2}R$；Cl$_2$、Br$_2$、I$_2$ 介乎兩者之間，振動頻率越低越接近 $\frac{7}{2}R$。
+  \item 古典的能量均分無法解釋「部分參與」和「與頻率有關」：這是古典物理的第一道裂縫。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{多原子分子與固體：杜隆—珀蒂定律}
+\label{sec:c6-solids}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節用數平方項處理了單原子和雙原子氣體，並發現了振動之謎的線索。本節把同一個方法推到更複雜的系統：
+三個原子以上的分子，以及由億億萬萬個原子組成的固體。對固體，數平方項給出一條非常簡單而有用的定律——
+大部分固體元素的莫耳熱容都接近 $3R \approx \SI{25}{\joule\per\mole\per\kelvin}$。
+鉛和鋁的比熱容相差 7 倍，這條定律卻說它們每莫耳幾乎一樣。最後，鑽石會再一次提醒我們振動之謎還沒有解開。
+\end{bridge}
+
+\subsection{非直線形多原子分子：$3 + 3 = 6$}
+
+水（H$_2$O）、氨（NH$_3$）、甲烷（CH$_4$）的原子不在一條直線上。按轉動慣量檢查法（圖~\ref{fig:c6-rotation-axes}(c)），三條軸都算，轉動 3 項。
+如果振動都不參與：
+\begin{equation}
+  f = \underbrace{3}_{\text{平動}} + \underbrace{3}_{\text{轉動}} = 6, \qquad \Cv^{\text{非直線}} = \frac{6}{2}R = 3R \approx \SI{24.9}{\joule\per\mole\per\kelvin} .
+  \label{eq:c6-Cv-nonlinear}
+\end{equation}
+\begin{symlist}
+  3R & 非直線形分子在振動不參與時的定容莫耳熱容；與 \S\ref{sec:c6-diatomic} 的 $\frac{5}{2}R$ 相比，多了繞第三條軸的轉動 $\frac{R}{2}$
+\end{symlist}
+實驗（表~\ref{tab:c6-gas-cv}）：水蒸氣 3.04$R$、氨 3.29$R$、甲烷 3.29$R$。水蒸氣很接近 $3R$；氨和甲烷高一些——又是振動「醒來了一部分」。
+
+\subsection{分子有多少種振動？}
+
+一個由 $N_{\text{原子}}$ 個原子組成的分子，要描述所有原子的位置需要 $3N_{\text{原子}}$ 個座標（每個原子 $x$、$y$、$z$）。
+這些座標可以重新組合成：3 個描述質心平動，2 個（直線形）或 3 個（非直線形）描述轉動，\textbf{剩下的全部是振動}：
+\begin{equation}
+  \text{振動模式數} = \begin{cases} 3N_{\text{原子}} - 5, & \text{直線形分子}, \\ 3N_{\text{原子}} - 6, & \text{非直線形分子}. \end{cases}
+  \label{eq:c6-vib-modes}
+\end{equation}
+\begin{symlist}
+  N_{\text{原子}} & 分子中的原子數目 \\[3pt]
+  3N_{\text{原子}} & 描述所有原子位置的座標總數（冊B2 第 3 章：$N$ 個互相牽連的物體有同樣數目的\kw{正則模}{normal mode}） \\[3pt]
+  5,\ 6 & 平動 3 $+$ 轉動 2（直線形）或 3（非直線形）
+\end{symlist}
+每個振動模式有動能、位能兩個平方項。雙原子分子：$3 \times 2 - 5 = 1$ 個振動模式，與 \S\ref{sec:c6-diatomic} 一致。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=3.6cm, minimum height=4.1cm},
+  lab/.style={align=center, anchor=north, text width=3.4cm, font=\scriptsize}]
+  % symmetric stretch
+  \node[panel] at (1.8,0.4) {};
+  \node[font=\small\bfseries] at (1.8,2.1) {對稱伸縮};
+  \draw[thick, qmgray] (0.6,1.0) -- (3.0,1.0);
+  \shade[ball color=qmgray!40] (0.6,1.0) circle (0.2);
+  \shade[ball color=qmgray!80!black] (1.8,1.0) circle (0.22);
+  \shade[ball color=qmgray!40] (3.0,1.0) circle (0.2);
+  \draw[->, qmred, thick] (0.45,1.0) -- (0.05,1.0);
+  \draw[->, qmred, thick] (3.15,1.0) -- (3.55,1.0);
+  \node[lab] at (1.8,0.35) {$\num{4.16e13}$ Hz\\ \SI{1388}{\per\centi\metre}\\ 1 個模式};
+  % bending
+  \begin{scope}[xshift=4.4cm]
+  \node[panel] at (1.8,0.4) {};
+  \node[font=\small\bfseries] at (1.8,2.1) {彎曲};
+  \draw[thick, qmgray] (0.6,1.0) -- (3.0,1.0);
+  \shade[ball color=qmgray!40] (0.6,1.0) circle (0.2);
+  \shade[ball color=qmgray!80!black] (1.8,1.0) circle (0.22);
+  \shade[ball color=qmgray!40] (3.0,1.0) circle (0.2);
+  \draw[->, qmred, thick] (0.6,1.25) -- (0.6,1.65);
+  \draw[->, qmred, thick] (3.0,1.25) -- (3.0,1.65);
+  \draw[->, qmred, thick] (1.8,0.75) -- (1.8,0.35);
+  \node[lab] at (1.8,0.2) {$\num{2.00e13}$ Hz\\ \SI{667}{\per\centi\metre}\\ \textbf{2 個模式}（兩個平面）};
+  \end{scope}
+  % asym stretch
+  \begin{scope}[xshift=8.8cm]
+  \node[panel] at (1.8,0.4) {};
+  \node[font=\small\bfseries] at (1.8,2.1) {不對稱伸縮};
+  \draw[thick, qmgray] (0.6,1.0) -- (3.0,1.0);
+  \shade[ball color=qmgray!40] (0.6,1.0) circle (0.2);
+  \shade[ball color=qmgray!80!black] (1.8,1.0) circle (0.22);
+  \shade[ball color=qmgray!40] (3.0,1.0) circle (0.2);
+  \draw[->, qmred, thick] (0.4,1.4) -- (0.85,1.4);
+  \draw[->, qmred, thick] (2.05,1.4) -- (1.6,1.4);
+  \draw[->, qmred, thick] (2.8,1.4) -- (3.25,1.4);
+  \node[lab] at (1.8,0.35) {$\num{7.05e13}$ Hz\\ \SI{2349}{\per\centi\metre}\\ 1 個模式};
+  \end{scope}
+
+\end{tikzpicture}
+\caption{二氧化碳（O=C=O，直線形）的四個振動模式。紅箭頭表示原子運動的方向（一半週期後全部反向）。
+彎曲模式可以在紙面內，也可以在垂直紙面的平面內，所以算兩個。彎曲的頻率最低，室溫下最容易「醒來」。CO$_2$ 的總帳見下表：古典 $f = 3 + 2 + 8 = 13$。}
+\label{fig:c6-co2-modes}
+\end{figure}
+
+把振動全部算上，古典的預測是：
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+分子 & 形狀 & 振動模式 & 古典 $f$（平動 $+$ 轉動 $+ 2 \times$ 振動） & 古典 $\frac{\Cv}{R}$ & 實測 $\frac{\Cv}{R}$ \\
+\midrule
+CO$_2$ & 直線 & 4 & $3 + 2 + 8 = 13$ & 6.5 & 3.47 \\
+H$_2$O & 非直線 & 3 & $3 + 3 + 6 = 12$ & 6.0 & 3.04 \\
+NH$_3$ & 非直線 & 6 & $3 + 3 + 12 = 18$ & 9.0 & 3.29 \\
+CH$_4$ & 非直線 & 9 & $3 + 3 + 18 = 24$ & 12.0 & 3.29 \\
+\bottomrule
+\end{tabular}
+\end{center}
+古典預測與實驗相差 2 至 4 倍！原子越多，差得越遠。另一方面，\textbf{只數平動和轉動}（CO$_2$：2.5；其餘：3.0）與實驗相當接近，
+多出的一點點都來自頻率最低的幾個振動模式——與上一節的線索完全一致。
+例如 CO$_2$ 的彎曲模式（$\num{2.00e13}$ Hz）只比 Cl$_2$ 的振動（$\num{1.68e13}$ Hz）略快，而且有兩個，所以 CO$_2$ 比 $\frac{5}{2}R$ 多出了將近 $1R$。
+
+\begin{think}[想一想：溫室效應與低頻振動]
+CO$_2$ 的彎曲模式頻率 $\num{2.00e13}$ Hz，對應紅外線波長 $\frac{c}{\nu} = \frac{\num{3.00e8}}{\num{2.00e13}}\ \si{m} = \SI{15}{\micro\metre}$。
+第 3 章說過，地球表面（約 \SI{288}{K}）放出的紅外線，峰值波長 $\frac{b}{T} = \frac{\num{2.898e-3}}{288}\ \si{m} \approx \SI{10}{\micro\metre}$，
+\SI{15}{\micro\metre} 正在這個光譜的強區之內。CO$_2$ 的彎曲振動會吸收這些紅外線——這正是溫室效應的一個主要機制。
+同一個「容易醒來」的低頻振動，既令 CO$_2$ 的熱容偏大，也令它成為溫室氣體。
+\end{think}
+
+\subsection{固體：每個原子是一個三維振子}
+
+現在看固體。一塊銅由整齊排列的銅原子組成（這種排列稱為\kw{晶格}{crystal lattice}），每個原子被鄰居用「彈簧」（原子間的作用力）拉住，只能在平衡位置附近振動（圖~\ref{fig:c6-lattice}）。
+冊B2 第 1 章說過，任何平滑位能井的底部都近似拋物線，所以每個原子在每個方向上都像一個彈簧振子。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % lattice
+  \foreach \i in {0,...,4} {
+    \foreach \j in {0,...,3} {
+      \ifnum\i<4 \draw[decorate, decoration={coil, aspect=0.4, segment length=1.6mm, amplitude=0.08cm}, qmgray] (\i*1.2+0.2,\j*1.2) -- (\i*1.2+1.0,\j*1.2); \fi
+      \ifnum\j<3 \draw[decorate, decoration={coil, aspect=0.4, segment length=1.6mm, amplitude=0.08cm}, qmgray] (\i*1.2,\j*1.2+0.2) -- (\i*1.2,\j*1.2+1.0); \fi
+    }
+  }
+  \foreach \i in {0,...,4} {
+    \foreach \j in {0,...,3} {
+      \shade[ball color=qmblue!70] (\i*1.2,\j*1.2) circle (0.19);
+    }
+  }
+  \shade[ball color=qmred] (2.4,1.2) circle (0.21);
+  \draw[->, qmorange, very thick] (2.62,1.2) -- (3.2,1.2);
+  \draw[->, qmorange, very thick] (2.4,1.42) -- (2.4,1.95);
+  \draw[qmred, thick, dashed, rounded corners] (1.75,0.55) rectangle (3.05,1.85);
+  \node[font=\small] at (2.4,-0.75) {固體：原子排成晶格，鄰居之間像用彈簧連住};
+  % accounts box
+  \node[draw=qmred, fill=qmred!4, rounded corners, align=left, text width=7.0cm, font=\small, anchor=west] at (5.6,1.8) {
+    \textbf{紅色原子的帳戶（數平方項）：}\\[3pt]
+    動能：$\frac{1}{2}mv_x^2,\ \frac{1}{2}mv_y^2,\ \frac{1}{2}mv_z^2$ \hfill 3 項\\[3pt]
+    位能：$\frac{1}{2}k_{\mathrm s}x^2,\ \frac{1}{2}k_{\mathrm s}y^2,\ \frac{1}{2}k_{\mathrm s}z^2$ \hfill 3 項\\[4pt]
+    $\Rightarrow f = 6$，平均能量 $6 \times \frac{1}{2}\kB T = 3\kB T$\\[3pt]
+    每莫耳：$U = 3RT$，\textcolor{qmred}{$\Cv = 3R$}};
+  \draw[->, qmred, thick] (3.1,1.6) -- (5.55,1.75);
+\end{tikzpicture}
+\caption{固體的模型：每個原子（藍球）被鄰居用「彈簧」拉住（圖中只畫出二維）。紅色原子在三個方向上各是一個彈簧振子，
+動能 3 項 $+$ 位能 3 項 $= 6$ 個平方項。這就是 \S\ref{sec:c6-counting} 例題 6.3(d) 的「三維碗形井」。}
+\label{fig:c6-lattice}
+\end{figure}
+
+數平方項：每個原子 3 個動能項 $+$ 3 個位能項 $= 6$。按能量均分：
+\begin{equation}
+  U = N \times 6 \times \frac{1}{2}\kB T = 3N\kB T = 3nRT, \qquad \Cv = 3R \approx \SI{24.9}{\joule\per\mole\per\kelvin} .
+  \label{eq:c6-dulong-petit}
+\end{equation}
+\begin{symlist}
+  N & 固體中的原子總數；$n$ 是原子的莫耳數 \\[3pt]
+  3N\kB T & 振動的總能量（隨溫度改變的部分） \\[3pt]
+  3R & $= 3 \times 8.314 = \SI{24.94}{\joule\per\mole\per\kelvin}$：與原子的質量、彈簧的硬度都\textbf{無關}
+\end{symlist}
+
+\begin{think}[小心：彈簧是兩個原子共用的，會不會數重了？]
+圖~\ref{fig:c6-lattice} 中每條彈簧連着兩個原子，把「每個原子 3 個位能項」加起來，會不會把每條彈簧數了兩次？
+嚴格的做法是冊B2 第 3 章的\textbf{正則模}：$N$ 個互相牽連的原子，在三維中總共有 $3N$ 個獨立的振動模式（整塊固體的平動和轉動只有 6 個，與 $3N \sim 10^{23}$ 比可以忽略），
+每個模式像一個獨立的彈簧振子，有動能、位能各一項。所以總平方項數是 $3N \times 2 = 6N$——與「每個原子 6 項」的粗略數法\textbf{剛好相同}。
+數法不同，答案一樣：平均每個原子 $3\kB T$。
+\end{think}
+
+\begin{definition}[杜隆—珀蒂定律]
+在足夠高的溫度下（對大部分金屬，室溫已經足夠），固體元素的莫耳熱容約為
+\[ \Cv \approx 3R \approx \SI{25}{\joule\per\mole\per\kelvin}, \]
+與元素的種類幾乎無關。這條經驗定律由法國科學家\kw{杜隆}{Pierre Louis Dulong}和\kw{珀蒂}{Alexis Thérèse Petit}在 1819 年發現，
+能量均分定理給出了它的解釋。
+\end{definition}
+
+\subsection{判斷方法：乘以莫耳質量}
+
+比熱容表上的 $c$ 五花八門。要檢查一種固體是否符合杜隆—珀蒂定律，只需一步：
+
+\begin{keyidea}[判斷方法：乘以莫耳質量]
+\begin{enumerate}
+  \item[\ding{172}] 查出比熱容 $c$（\si{\joule\per\kilogram\per\kelvin}）和莫耳質量 $M$（\si{\kilogram\per\mole}）。
+  \item[\ding{173}] 計算 $cM$，這就是每莫耳的熱容。
+  \item[\ding{174}] 與 $3R = \SI{24.9}{\joule\per\mole\per\kelvin}$ 比較：接近 $\Rightarrow$ 所有振動都「活」；明顯偏低 $\Rightarrow$ 振動有部分被凍結（\S\ref{sec:c6-freezing}）。
+\end{enumerate}
+反過來，已知 $c$ 而不知 $M$ 時，$M \approx \frac{3R}{c}$ 可以\textbf{估計原子量}。口訣：\textbf{比熱乘莫耳質量，二十五附近就正常。}
+\end{keyidea}
+
+\begin{table}[!htb]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+元素 & $c$（\si{\joule\per\kilogram\per\kelvin}） & $M$（\si{\kilogram\per\mole}） & $cM$（\si{\joule\per\mole\per\kelvin}） & $\frac{cM}{R}$ \\
+\midrule
+鋁 Al & 900 & 0.02698 & 24.3 & 2.92 \\
+鐵 Fe & 450 & 0.05585 & 25.1 & 3.02 \\
+銅 Cu & 385 & 0.06355 & 24.5 & 2.94 \\
+鋅 Zn & 388 & 0.06538 & 25.4 & 3.05 \\
+銀 Ag & 235 & 0.1079 & 25.4 & 3.05 \\
+錫 Sn & 228 & 0.1187 & 27.1 & 3.26 \\
+金 Au & 129 & 0.1970 & 25.4 & 3.06 \\
+鉛 Pb & 128 & 0.2072 & 26.5 & 3.19 \\
+\midrule
+矽 Si & 705 & 0.02809 & 19.8 & 2.38 \\
+鈹 Be & 1825 & 0.009012 & 16.4 & 1.98 \\
+鑽石 C & 509 & 0.01201 & 6.1 & 0.74 \\
+\bottomrule
+\end{tabular}
+\caption{一些固體元素在 \SI{25}{\degreeCelsius} 附近的比熱容與莫耳熱容（比熱容為定壓值，固體的 $\Cp$ 與 $\Cv$ 相差只有幾個百分點）。
+上半部的金屬都在 $3R$ 附近；下半部的輕而硬的元素明顯偏低，鑽石只有 $3R$ 的四分之一。}
+\label{tab:c6-solids}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  name=b1, width=7.4cm, height=6.2cm, ybar, bar width=9pt, bar shift=0pt,
+  ymin=0, ymax=2000, ylabel={$c$（\si{\joule\per\kilogram\per\kelvin}）},
+  symbolic x coords={Be,Al,Si,C,Fe,Zn,Cu,Ag,Sn,Au,Pb},
+  xtick={Be,Al,Si,C,Fe,Zn,Cu,Ag,Sn,Au,Pb}, x tick label style={font=\scriptsize},
+  axis lines=left, enlarge x limits=0.07,
+  title={\textbf{(a) 每千克：五花八門}}, title style={font=\small}]
+  \addplot[fill=qmorange!55, draw=qmorange] coordinates {(Be,1825) (Al,900) (Si,705) (C,509) (Fe,450) (Zn,388) (Cu,385) (Ag,235) (Sn,228) (Au,129) (Pb,128)};
+\end{axis}
+\begin{axis}[
+  at={($(b1.east)+(1.6cm,0)$)}, anchor=west,
+  width=7.4cm, height=6.2cm, ybar, bar width=9pt, bar shift=0pt,
+  ymin=0, ymax=32, ylabel={$cM$（\si{\joule\per\mole\per\kelvin}）},
+  symbolic x coords={Be,Al,Si,C,Fe,Zn,Cu,Ag,Sn,Au,Pb},
+  xtick={Be,Al,Si,C,Fe,Zn,Cu,Ag,Sn,Au,Pb}, x tick label style={font=\scriptsize},
+  axis lines=left, enlarge x limits=0.07, clip=false,
+  title={\textbf{(b) 每莫耳：大多約 25}}, title style={font=\small}]
+  \addplot[fill=qmteal!55, draw=qmteal] coordinates {(Be,16.4) (Al,24.3) (Si,19.8) (C,6.1) (Fe,25.1) (Zn,25.4) (Cu,24.5) (Ag,25.4) (Sn,27.1) (Au,25.4) (Pb,26.5)};
+  \draw[qmred, dashed, thick] ([xshift=-8pt]axis cs:Be,24.94) -- ([xshift=8pt]axis cs:Pb,24.94);
+  \node[qmred, anchor=south east, font=\scriptsize] at ([xshift=8pt]axis cs:Pb,28.5) {$3R = 24.9$};
+  \node[font=\small] at (axis cs:C,10) {\ding{174}};
+  \node[font=\small] at (axis cs:Be,20) {\ding{173}};
+  \node[font=\small] at (axis cs:Cu,29.5) {\ding{172}};
+\end{axis}
+\end{tikzpicture}
+\caption{同一組元素（按莫耳質量由小到大排列，鑽石 C 按比熱容的大小放在矽之後）。(a) 按千克計的比熱容相差 14 倍；(b) 乘以莫耳質量之後，
+\ding{172} 金屬整齊地排在 $3R$（紅色虛線）附近；\ding{173} 輕而硬的鈹、矽偏低；\ding{174} 鑽石遠遠低於 $3R$。}
+\label{fig:c6-dp-bars}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c6-dp-bars}：
+\begin{itemize}
+  \item \ding{172} \textbf{金屬}：鋁、鐵、鋅、銅、銀、金、鉛的 $cM$ 都在 24 至 27 之間，杜隆—珀蒂定律成立得很好。
+        錫、鉛稍高於 $3R$（約高 5 至 9\%），部分原因是表中是定壓值，部分是振動的非諧性（冊B2 第 1 章）。
+  \item \ding{173} \textbf{鈹和矽}：輕原子、硬化學鍵，偏低 20 至 35\%。
+  \item \ding{174} \textbf{鑽石}：只有 $3R$ 的 $\frac{1}{4}$。碳原子很輕，碳—碳鍵是自然界最硬的鍵之一——\textbf{振動頻率極高}。
+        這與 \S\ref{sec:c6-diatomic} 的線索（頻率越高越不參與）完全吻合。
+\end{itemize}
+
+\begin{example}[鋁和鉛：每千克 vs 每莫耳]
+把 \SI{1.0}{kg} 鋁和 \SI{1.0}{kg} 鉛各加熱 \SI{10}{K}。(a) 各需要多少熱？(b) 各含多少莫耳原子？(c) 每莫耳原子各吸收多少熱？用杜隆—珀蒂定律解釋。
+\begin{solution}
+(a) $Q = mc\Delta T$：鋁 $1.0 \times 900 \times 10 = \SI{9000}{J}$；鉛 $1.0 \times 128 \times 10 = \SI{1280}{J}$。鋁要多 7 倍。
+
+(b) $n = \frac{m}{M}$：鋁 $\frac{1.0}{0.02698} \approx \SI{37.1}{mol}$；鉛 $\frac{1.0}{0.2072} \approx \SI{4.83}{mol}$。\SI{1}{kg} 鋁的原子數是鉛的 7.7 倍。
+
+(c) 每莫耳每 K：鋁 $\frac{9000}{37.1 \times 10} \approx \SI{24.3}{\joule\per\mole\per\kelvin}$；鉛 $\frac{1280}{4.83 \times 10} \approx \SI{26.5}{\joule\per\mole\per\kelvin}$。
+兩者都接近 $3R$。
+\begin{symlist}
+  n & 原子的莫耳數 $= \frac{\text{質量}}{\text{莫耳質量}}$ \\[3pt]
+  \frac{Q}{n\Delta T} & 由實驗數據算出的莫耳熱容
+\end{symlist}
+所以鋁「更耐熱」不是因為每個鋁原子更能儲能，而是因為 \SI{1}{kg} 鋁裏有多得多的原子：每個原子都是一個 6 項帳戶的小振子，平均分到同樣的 $3\kB T$。
+比熱容之比 $\frac{900}{128} \approx 7.0$，莫耳質量之比 $\frac{0.2072}{0.02698} \approx 7.7$，兩者接近——這正是杜隆—珀蒂定律。
+\end{solution}
+\end{example}
+
+\begin{example}[用比熱容估計原子量]
+某種銀白色金屬的比熱容量得 \SI{235}{\joule\per\kilogram\per\kelvin}。(a) 用杜隆—珀蒂定律估計它的莫耳質量。(b) 它可能是哪種元素？誤差多少？
+\begin{solution}
+(a) $M \approx \frac{3R}{c} = \frac{24.94}{235}\ \si{\kilogram\per\mole} \approx \SI{0.106}{\kilogram\per\mole}$，即約 \SI{106}{\gram\per\mole}。
+(b) 銀的莫耳質量是 \SI{107.9}{\gram\per\mole}，相差約 1.6\%。這種金屬很可能是銀。
+\end{solution}
+\end{example}
+
+\begin{history}[歷史小故事：用溫度計稱原子]
+19 世紀初，化學家只能量出元素化合時的\textbf{質量比}，卻不知道一個分子中有幾個原子，所以\kw{原子量}{atomic weight}常常錯了整數倍。
+杜隆和珀蒂在 1819 年發現「比熱容 $\times$ 原子量 $\approx$ 常數」後，這條定律立刻成為校正原子量的工具：
+如果按化學方法算出的原子量令 $cM$ 只有 12 或 50，就知道原子量要乘以 2 或除以 2。
+門捷列夫在 1870 年前後編排週期表時，認為鈾的原子量應由當時公認的約 120 加倍為約 240；
+後來量到鈾的比熱容約 \SI{116}{\joule\per\kilogram\per\kelvin}，$\frac{3R}{c} \approx \SI{215}{\gram\per\mole}$，支持了加倍的做法（今天的值是 238）。
+一支溫度計和一個量熱器，竟然幫忙稱出了看不見的原子。
+\end{history}
+
+\begin{think}[想一想：預測金的比熱容]
+只用杜隆—珀蒂定律和金的莫耳質量 \SI{0.1970}{\kilogram\per\mole}，預測金的比熱容。一條 \SI{20}{g} 的金鏈由 \SI{25}{\degreeCelsius} 戴在身上，升到 \SI{33}{\degreeCelsius}，吸收了多少熱？
+\textbf{答：}
+$c \approx \frac{3R}{M} = \frac{24.94}{0.1970}\ \si{\joule\per\kilogram\per\kelvin} \approx \SI{127}{\joule\per\kilogram\per\kelvin}$（實驗值 129，差 2\%）。
+$Q = mc\Delta T \approx 0.020 \times 127 \times 8\ \si{J} \approx \SI{20}{J}$。金很「容易變暖」：同樣質量的水吸收 \SI{20}{J} 只升溫 $\frac{20}{0.020 \times 4186} \approx \SI{0.24}{K}$。
+\end{think}
+
+\conceptcard{杜隆—珀蒂定律}{Dulong--Petit law}
+{固體元素（在足夠高的溫度下）的莫耳熱容約為 $3R \approx \SI{25}{\joule\per\mole\per\kelvin}$。原因：每個原子是一個三維振子，6 個平方項，平均 $3\kB T$。}
+{鋁 24.3、銅 24.5、銀 25.4、金 25.4、鉛 26.5（\si{\joule\per\mole\per\kelvin}）；例外：鑽石 6.1、鈹 16.4、矽 19.8。}
+{估計新材料的熱容；19 世紀用來校正原子量；材料科學中，偏離 $3R$ 的程度可以用來估計晶格振動的頻率（\S\ref{sec:c6-quantum}）。}
+{\textbf{每人三對鞋}：不論高矮肥瘦，每個人（原子）都有三個方向，每個方向一對「鞋」（動能和位能）；一班人需要的鞋數只看人數，不看體重。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「鋁的比熱容大，所以鋁原子比鉛原子更能儲存熱能」]
+\textbf{不對。}每個鋁原子和每個鉛原子平均儲存的熱能一樣多（$3\kB T$）。
+\textbf{為什麼錯：}比熱容是\textbf{每千克}的量，\SI{1}{kg} 鋁的原子數是鉛的 7.7 倍。
+\textbf{正確說法：}比較每個原子（每莫耳）的熱容，兩者都接近 $3R$；鋁「每千克」較能吸熱，是因為它的原子輕、每千克原子多。
+\end{think}
+
+\begin{think}[常見誤解二：「杜隆—珀蒂定律對所有固體、所有溫度都成立」]
+\textbf{不對。}鑽石、鈹、矽在室溫已明顯偏低；任何固體冷卻到足夠低的溫度，莫耳熱容都會趨向零。
+\textbf{為什麼錯：}能量均分需要「古典」條件；原子振動的能量台階在低溫或高頻時不再遠小於 $\kB T$（\S\ref{sec:c6-freezing}）。
+\textbf{正確說法：}杜隆—珀蒂定律是\textbf{高溫極限}。「高溫」對鉛來說是 \SI{100}{K} 以上，對鑽石卻要上千開爾文。
+\end{think}
+
+\begin{think}[常見誤解三：「液態水 $\Cv \approx 9R$，因為 3 個原子 $\times 3R$」]
+\textbf{是巧合。}液態水的莫耳熱容約 $4186 \times 0.018 \approx \SI{75.3}{\joule\per\mole\per\kelvin} \approx 9.1R$，看起來像「3 個原子各 $3R$」。
+\textbf{為什麼錯：}冰只有 $2100 \times 0.018 \approx \SI{37.8}{\joule\per\mole\per\kelvin} \approx 4.5R$；水蒸氣約 $3R$。液態水的熱容大，
+主要是因為升溫時分子之間的\kw{氫鍵}{hydrogen bond}不斷斷開，要額外吸熱，這不是能量均分的效果。
+\textbf{正確說法：}能量均分只處理平方項。液體中分子間的作用複雜，不能簡單數平方項。
+\end{think}
+
+\begin{physmeaning}[物理意義：固體是「振子的海洋」]
+\textbf{1. 為什麼重要：}杜隆—珀蒂定律把一塊看似靜止的固體，描繪成 $10^{23}$ 個不停振動的小彈簧振子。
+固體的熱能，就是這些振動的能量；加熱固體，就是令它們振得更厲害（振幅約為原子間距的幾個百分點）。
+
+\textbf{2. 接近理想的例子：}室溫下的大部分金屬；高溫下的幾乎所有固體元素。
+\textbf{偏離的例子：}鑽石（$\frac{1}{4}$）、低溫下的一切固體（趨向零）。
+
+\textbf{3. 科技應用：}鍋、焗爐、散熱片的材料選擇都要看每千克的 $c$；而設計新合金、陶瓷時，材料學家先用 $3R$ 估計莫耳熱容，再用 $c \approx \frac{3R}{M}$ 換算。
+\end{physmeaning}
+
+\begin{simplebox}
+固體中的每個原子都被鄰居拉住，只能在原位振動，就像一個能向三個方向彈的小彈簧振子：動能 3 個帳戶、位能 3 個帳戶，共 6 個，
+平均能量 $3\kB T$。所以每莫耳原子的熱容是 $3R \approx 25$，不論是鋁還是鉛——鋁的比熱容「每千克」大 7 倍，只因為 \SI{1}{kg} 鋁裏的原子多 7 倍多。
+多原子氣體和鑽石卻不聽話：數平方項數出來的振動帳戶，大部分在室溫下都沒有開門。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 非直線形分子：平動 3 $+$ 轉動 3 $= 6$，振動不參與時 $\Cv = 3R$；振動模式數 $3N_{\text{原子}} - 6$（直線形 $- 5$）。
+  \item 把所有振動都算上的古典預測（例如 CO$_2$ 的 $6.5R$）比實驗大 2 至 4 倍；只有低頻振動部分參與。
+  \item 固體：每個原子 6 個平方項，$\Cv = 3R \approx \SI{25}{\joule\per\mole\per\kelvin}$（杜隆—珀蒂定律）。
+  \item 判斷方法：$cM$ 與 $3R$ 比較；反過來 $M \approx \frac{3R}{c}$ 可估計原子量。
+  \item 鑽石（$0.74 \times 3R$）、鈹、矽偏低：輕而硬 $\Rightarrow$ 振動頻率高 $\Rightarrow$ 不參與。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{古典物理的失敗：氫氣比熱的「階梯」}
+\label{sec:c6-freezing}
+% ------------------------------------------------------------
+
+\begin{bridge}
+前兩節留下一串「不聽話」的數字：分子的振動在室溫下大多不參與分能量；氯、溴、碘的振動只參與一部分；鑽石的莫耳熱容只有 $3R$ 的四分之一；
+原子不自轉，分子不繞鍵軸轉。本節先看一條把這些問題集中起來的實驗曲線——氫氣的莫耳熱容隨溫度變化的「階梯」。
+然後引入全章第二個核心判斷方法：\textbf{把能階間隔與 $\kB T$ 比較}。有了它，前面所有的謎都可以用同一句話解釋。
+\end{bridge}
+
+\subsection{氫氣的階梯}
+
+如果能量均分定理完全正確，一種氣體的 $\Cv$ 應該是一個與溫度無關的常數。圖~\ref{fig:c6-h2-steps} 是氫氣（H$_2$）的 $\Cv$ 由 \SI{10}{K} 到 \SI{10000}{K} 的變化。
+橫軸用\textbf{對數刻度}（每一大格溫度乘以 10），否則低溫部分會擠成一團。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{semilogxaxis}[
+  width=13.2cm, height=7.8cm, axis lines=left,
+  xlabel={溫度 $T$（\si{K}，對數刻度）}, ylabel={$\frac{\Cv}{R}$}, ylabel style={rotate=-90},
+  xmin=10, xmax=10000, ymin=1.0, ymax=4.0, ytick={1.5,2.5,3.5}, yticklabels={$\frac{3}{2}$,$\frac{5}{2}$,$\frac{7}{2}$},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmgray, dashed, thin, domain=10:10000] {1.5};
+  \addplot[qmgray, dashed, thin, domain=10:10000] {2.5};
+  \addplot[qmgray, dashed, thin, domain=10:10000] {3.5};
+  \addplot[qmblue, very thick] coordinates {(10,1.500) (11.22,1.500) (12.59,1.500) (14.13,1.500) (15.85,1.500) (17.78,1.500) (19.95,1.500) (22.39,1.500) (25.12,1.500) (28.18,1.500) (31.62,1.500) (35.48,1.500) (39.81,1.501) (44.67,1.502) (50.12,1.505) (56.23,1.512) (63.1,1.525) (70.79,1.549) (79.43,1.586) (89.13,1.639) (100,1.710) (112.2,1.796) (125.9,1.892) (141.3,1.993) (158.5,2.092) (177.8,2.185) (199.5,2.269) (223.9,2.341) (251.2,2.399) (281.8,2.442) (316.2,2.470) (354.8,2.487) (398.1,2.495) (446.7,2.499) (501.2,2.501) (562.3,2.502) (631,2.505) (707.9,2.511) (794.3,2.522) (891.3,2.542) (1000,2.572) (1122,2.614) (1259,2.668) (1413,2.732) (1585,2.805) (1778,2.882) (1995,2.959) (2239,3.034) (2512,3.104) (2818,3.168)};
+  \addplot[qmblue, very thick, dashed] coordinates {(2818,3.168) (3162,3.224) (3548,3.272) (3981,3.313) (4467,3.348) (5012,3.377) (5623,3.401) (6310,3.420) (7079,3.436) (7943,3.449) (8913,3.459) (1e+04,3.467)};
+  \addplot[only marks, mark=square*, mark size=2.2pt, qmorange] coordinates {(300,2.47) (500,2.52) (1000,2.63) (1500,2.88) (2000,3.12) (3000,3.46)};
+  \fill[qmteal!12] (axis cs:10,1.03) rectangle (axis cs:20.3,1.2);
+  \node[qmteal!70!black, font=\scriptsize] at (axis cs:14.3,1.115) {液態};
+  \node[font=\small] at (axis cs:28,1.72) {\ding{172}};
+  \node[font=\small] at (axis cs:130,2.3) {\ding{173}};
+  \node[font=\small] at (axis cs:500,2.72) {\ding{174}};
+  \node[font=\small] at (axis cs:2000,3.4) {\ding{175}};
+  \node[anchor=west, font=\scriptsize, align=left] at (axis cs:12,1.35) {只有平動（3 項）};
+  \node[anchor=west, font=\scriptsize, align=left] at (axis cs:12,2.62) {平動 $+$ 轉動（5 項）};
+  \node[anchor=west, font=\scriptsize, align=left] at (axis cs:12,3.62) {平動 $+$ 轉動 $+$ 振動（7 項）};
+  \draw[->, qmred, thick] (axis cs:85.3,1.2) -- (axis cs:85.3,1.55);
+  \node[qmred, anchor=west, font=\scriptsize] at (axis cs:92,1.3) {$\Theta_{\text{轉}} = \SI{85}{K}$};
+  \draw[->, qmred, thick] (axis cs:6332,2.9) -- (axis cs:6332,3.35);
+  \node[qmred, anchor=north, font=\scriptsize] at (axis cs:6332,2.9) {$\Theta_{\text{振}} = \SI{6332}{K}$};
+  \node[qmorange, anchor=west, font=\scriptsize] at (axis cs:3300,2.2) {\textcolor{qmorange}{$\blacksquare$} 實驗值（NIST-JANAF）};
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{氫氣的定容莫耳熱容隨溫度的變化（對數溫度軸）。藍色實線是量子理論的計算（\S\ref{sec:c6-quantum}；計入普通氫氣中兩種核自旋狀態——\kw{正氫}{orthohydrogen}與\kw{仲氫}{parahydrogen}——3 比 1 的混合），
+橙色方塊是實驗值。\ding{172} 低溫：只有平動，$\frac{3}{2}R$；\ding{173} 約 50 至 \SI{250}{K}：轉動逐漸「解凍」；
+\ding{174} 約 300 至 \SI{800}{K}：$\frac{5}{2}R$ 的平台；\ding{175} \SI{1000}{K} 以上：振動逐漸解凍，趨向 $\frac{7}{2}R$。
+約 \SI{3000}{K} 以上氫分子開始大量解離，虛線只是理論延伸。高溫時實驗值略高於理論線，主要來自振動的非諧性（冊B2 第 1 章）。
+左下角淺綠色：在 1 atm 下氫氣於 \SI{20}{K} 液化，更低溫的氣態數據要在低壓下量度。}
+\label{fig:c6-h2-steps}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c6-h2-steps}：
+\begin{itemize}
+  \item \ding{172} \textbf{低溫（約 \SI{50}{K} 以下）}：$\Cv = \frac{3}{2}R$。氫分子雖然是啞鈴形，卻表現得\textbf{像單原子氣體}——它不轉了！
+  \item \ding{173} \textbf{約 50 至 \SI{250}{K}}：曲線慢慢爬升。轉動不是突然「開啟」，而是在大約一個數量級的溫度範圍內逐漸加入。
+  \item \ding{174} \textbf{約 300 至 \SI{800}{K}}：平台在 $\frac{5}{2}R$。這就是表~\ref{tab:c6-gas-cv} 室溫下 H$_2$ 的 2.47（室溫剛好在平台的左邊緣，轉動還差一點點才完全解凍）。
+  \item \ding{175} \textbf{\SI{1000}{K} 以上}：振動開始加入，曲線再爬升，向 $\frac{7}{2}R$ 靠近。
+\end{itemize}
+古典物理預測的是一條\textbf{水平線}（$\frac{7}{2}R$，或者如果你認為振動不算，$\frac{5}{2}R$）。實驗卻給出一道\textbf{階梯}：
+自由度一個一個地「醒來」。更重要的是，每一級階梯出現在一個特定的溫度附近（圖中紅色箭頭的 $\Theta_{\text{轉}}$、$\Theta_{\text{振}}$），而且氫氣這兩個溫度都很高。
+
+\begin{definition}[自由度的凍結]
+在某個溫度範圍內，一個按「數平方項」應該存在的自由度，實際上幾乎分不到能量、對熱容沒有貢獻，稱為該自由度被\textbf{凍結}。
+溫度升高時它逐漸恢復分到 $\frac{1}{2}\kB T$（每個平方項），稱為\kw{解凍}{thawing}或\kw{激發}{excitation}。
+\end{definition}
+
+\subsection{缺少的一塊：能量是一級一級的}
+
+古典物理的能量均分，隱含着 \S\ref{sec:c6-theorem} 的條件 \ding{173}：能量可以\textbf{連續地}、一點一點地存入每個帳戶。
+冊E 第 1 章講過普朗克在 1900 年的發現：一個頻率為 $\nu$ 的振子，能量\textbf{只能}是 $h\nu$ 的整數倍——這叫\kw{量子化}{quantization}，每一個允許的能量值叫一個\kw{能階}{energy level}。
+冊E 第 9 章（角動量）會證明，轉動的能量也是一級一級的：$E_l = \frac{l(l + 1)\hbar^2}{2I}$（$l = 0, 1, 2, \ldots$），所以由 $l = 0$ 到 $l = 1$ 的第一級台階是 $\frac{\hbar^2}{I}$。本章只需要知道每種運動\textbf{第一級台階有多高}：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{6.4cm}@{}}
+\toprule
+運動 & 第一級台階 $\Delta E$ & 說明 \\
+\midrule
+振動 & $\Delta E_{\text{振}} = h\nu$ & $\nu$ 是振動頻率；頻率越高，台階越高（冊E 第 1、8 章） \\
+轉動 & $\Delta E_{\text{轉}} = \frac{\hbar^2}{I}$ & $I$ 是轉動慣量，$\hbar = \frac{h}{2\pi}$；$I$ 越小，台階越高（冊E 第 9 章） \\
+平動 & 容器越大越小；對 \SI{1}{L} 容器約 $10^{-40}$ J & 比 $\kB T$ 小二十個數量級，完全可以當作連續 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{equation}
+  \Delta E_{\text{振}} = h\nu, \qquad \Delta E_{\text{轉}} = \frac{\hbar^2}{I} .
+  \label{eq:c6-steps}
+\end{equation}
+\begin{symlist}
+  h & 普朗克常數 \SI{6.626e-34}{\joule\second}；$\hbar = \frac{h}{2\pi} \approx \SI{1.055e-34}{\joule\second}$ \\[3pt]
+  \nu & 振動頻率（單位：\si{Hz}）。本章頻率一律寫作 $\nu$（希臘字母 nu），以免和自由度 $f$ 混淆 \\[3pt]
+  I & 轉動慣量（單位：\si{\kilogram\square\metre}）；$\frac{\hbar^2}{I}$ 是由最低轉動態（$l = 0$）跳到第一個轉動態（$l = 1$）所需的能量（冊E 第 9 章）
+\end{symlist}
+
+為了方便比較，常常把台階高度換成一個\kw{特徵溫度}{characteristic temperature}：$\Theta = \frac{\Delta E}{\kB}$。例如氫的 $\Theta_{\text{振}} = \frac{h\nu}{\kB} = \SI{6332}{K}$。
+（轉動的特徵溫度習慣上定義為 $\Theta_{\text{轉}} = \frac{\hbar^2}{2I\kB}$，所以第一級台階是 $2\kB\Theta_{\text{轉}}$。）
+
+\subsection{判斷方法：能階間隔與 $\kB T$ 比較}
+
+\begin{keyidea}[判斷方法：能階間隔與 $\kB T$ 比較]
+要判斷某個自由度在溫度 $T$ 時是「活」還是「凍結」：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{找台階}：算出這種運動的第一級能階間隔 $\Delta E$（振動 $h\nu$；轉動 $\frac{\hbar^2}{I}$）。
+  \item[\ding{173}] \textbf{找零錢}：算出 $\kB T$——熱運動的「零錢單位」（第 5 章 §5.4）。
+  \item[\ding{174}] \textbf{相除}：$x = \frac{\Delta E}{\kB T}$。
+  \item[\ding{175}] \textbf{判斷}：
+    \begin{itemize}
+      \item $x \lesssim 1$：\textbf{活躍}，古典能量均分成立（每個平方項 $\frac{1}{2}\kB T$，準確到約 10\% 以內）；
+      \item $1 \lesssim x \lesssim 5$：\textbf{部分解凍}，分到的比 $\frac{1}{2}\kB T$ 少；
+      \item $x \gtrsim 10$：\textbf{凍結}，幾乎分不到能量。
+    \end{itemize}
+\end{enumerate}
+口訣：\textbf{台階比零錢，小就活，大就凍。}
+\end{keyidea}
+
+為什麼是這樣？直覺是：熱運動每次碰撞能交換的能量，典型大小是 $\kB T$。要把一個分子由最低能階（\kw{基態}{ground state}）推上第一級（第一\kw{激發態}{excited state}），碰撞必須一次過給它至少 $\Delta E$。
+第 7 章 §7.6 會證明，一個分子處於比基態高 $\Delta E$ 的狀態，相對機會大約是 $\ee^{-\frac{\Delta E}{\kB T}} = \ee^{-x}$（波茲曼因子，\S\ref{sec:c6-theorem} 數學小提醒）：
+$x = 10$ 時只有 $\num{4.5e-5}$，幾乎沒有分子能被推上去；$x = 1$ 時是 0.37，大部分台階都走得上。
+\S\ref{sec:c6-quantum} 會推出一個更準確的「活躍程度」公式（全活躍 $= 1$），先把結果列在這裏（振動的情況），並與粗略的機會 $\ee^{-x}$ 並列：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+$x = \frac{\Delta E}{\kB T}$ & 0.1 & 0.3 & 0.5 & 1 & 2 & 3 & 5 & 10 & 20 \\
+活躍程度 & 0.999 & 0.993 & 0.98 & 0.92 & 0.72 & 0.50 & 0.17 & 0.0045 & $10^{-6}$ \\
+$\ee^{-x}$ & 0.90 & 0.74 & 0.61 & 0.37 & 0.14 & 0.050 & 0.0067 & $\num{4.5e-5}$ & $\num{2.1e-9}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{三個由淺入深的例子}
+
+圖~\ref{fig:c6-ladders} 把判斷方法用在三種情況上。每個小圖中，橫線是能階（一級一級的台階），右邊的橙色直條是 $\kB T$ 的高度（零錢有多大）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.75cm, minimum height=8.4cm},
+  lab/.style={align=center, anchor=north, text width=4.5cm, font=\small}]
+  % ---- (a) N2 rotation, scale: 3.4cm = 400 K ----
+  \node[panel] at (2.4,0.9) {};
+  \node[font=\small\bfseries] at (2.4,4.75) {(a) N$_2$ 的轉動，\SI{300}{K}};
+  \foreach \e in {0,5.76,17.28,34.56,57.6,86.4,120.96,161.28,207.36,259.2,316.8,380.16} {
+    \draw[qmblue, thick] (0.6,{0.6+\e*3.4/400}) -- (2.6,{0.6+\e*3.4/400});
+  }
+  \fill[qmorange!70] (3.3,0.6) rectangle (3.75,{0.6+300*3.4/400});
+  \node[qmorange, font=\scriptsize, anchor=west] at (3.8,{0.6+300*3.4/400}) {$\kB T$};
+  \node[qmblue, font=\scriptsize, anchor=east] at (0.55,0.6) {0};
+  \node[lab] at (2.4,0.35) {台階 $\Delta E = \SI{5.8}{K} \times \kB$\\$x = \frac{5.8}{300} \approx 0.02$\\[2pt]
+     $\Rightarrow$ \textcolor{qmblue}{\textbf{活躍}}，每項 $\frac{1}{2}\kB T$};
+  % ---- (b) N2 vibration, scale: 3.4cm = 4000 K ----
+  \begin{scope}[xshift=5.15cm]
+  \node[panel] at (2.4,0.9) {};
+  \node[font=\small\bfseries] at (2.4,4.75) {(b) N$_2$ 的振動，\SI{300}{K}};
+  \foreach \e in {0,3374} {
+    \draw[qmred, thick] (0.6,{0.6+\e*3.4/4000}) -- (2.6,{0.6+\e*3.4/4000});
+  }
+  \draw[<->, qmred] (1.6,0.65) -- (1.6,{0.55+3374*3.4/4000}) node[midway, right, font=\scriptsize] {$h\nu$};
+  \fill[qmorange!70] (3.3,0.6) rectangle (3.75,{0.6+300*3.4/4000});
+  \node[qmorange, font=\scriptsize, anchor=west] at (3.8,{0.7+300*3.4/4000}) {$\kB T$};
+  \node[lab] at (2.4,0.35) {台階 $\Delta E = h\nu = \SI{3374}{K} \times \kB$\\$x = \frac{3374}{300} \approx 11$\\[2pt]
+     $\Rightarrow$ \textcolor{qmred}{\textbf{凍結}}，幾乎分不到};
+  \end{scope}
+  % ---- (c) H2 rotation, scale: 3.4cm = 600 K ----
+  \begin{scope}[xshift=10.3cm]
+  \node[panel] at (2.4,0.9) {};
+  \node[font=\small\bfseries] at (2.4,4.75) {(c) H$_2$ 的轉動};
+  \foreach \e in {0,170.6,511.8} {
+    \draw[qmpurple, thick] (0.5,{0.6+\e*3.4/600}) -- (2.2,{0.6+\e*3.4/600});
+  }
+  \fill[qmorange!70] (2.55,0.6) rectangle (2.95,{0.6+50*3.4/600});
+  \fill[qmorange!70] (3.5,0.6) rectangle (3.9,{0.6+300*3.4/600});
+  \node[qmorange, font=\scriptsize, anchor=south] at (2.75,{0.62+50*3.4/600}) {\SI{50}{K}};
+  \node[qmorange, font=\scriptsize, anchor=south] at (3.7,{0.62+300*3.4/600}) {\SI{300}{K}};
+  \node[lab] at (2.4,0.35) {台階 $\Delta E = \SI{171}{K} \times \kB$\\ \SI{50}{K}：$x \approx 3.4$；\SI{300}{K}：$x \approx 0.57$\\[2pt]
+     $\Rightarrow$ \textcolor{qmpurple}{\textbf{低溫凍結，室溫活躍}}};
+  \end{scope}
+\end{tikzpicture}
+\caption{判斷方法「能階間隔與 $\kB T$ 比較」的三個例子（每個小圖的縱向比例不同）。橫線是能階，橙色直條是 $\kB T$。
+(a) 氮分子的轉動能階非常密，$\kB T$ 跨過幾十級：活躍。(b) 氮分子的振動第一級台階比 $\kB T$ 高 11 倍：凍結。
+(c) 氫分子的轉動：同一道台階，\SI{50}{K} 的零錢不夠，\SI{300}{K} 就夠了——這就是圖~\ref{fig:c6-h2-steps} 的第一級階梯。}
+\label{fig:c6-ladders}
+\end{figure}
+
+\paragraph{例 (a)：N$_2$ 的轉動（活躍）。}
+\ding{172} 台階：例題 6.9 已算出 $I_\perp \approx \SI{1.40e-46}{\kilogram\square\metre}$，所以
+\[ \Delta E_{\text{轉}} = \frac{\hbar^2}{I} = \frac{(\num{1.055e-34})^2}{\num{1.40e-46}}\ \si{J} \approx \SI{7.9e-23}{J} \approx \SI{5.8}{K} \times \kB . \]
+\ding{173} 零錢：$\kB T = \SI{4.14e-21}{J}$。\ding{174} $x = \frac{\num{7.9e-23}}{\num{4.14e-21}} \approx 0.019$。\ding{175} $x \ll 1$：活躍。
+轉動台階比零錢小五十倍，就像用零錢買一粒一毫子的糖——隨便都買得起。所以氮的 2 個轉動平方項各分到 $\frac{1}{2}\kB T$，
+轉動的能階也密得可以當作連續，古典物理在這裏完全正確。
+
+\paragraph{例 (b)：N$_2$ 的振動（凍結）。}
+\ding{172} 台階：表~\ref{tab:c6-vib-clue} 中 $\nu = \SI{7.03e13}{Hz}$，
+\[ \Delta E_{\text{振}} = h\nu = \num{6.626e-34} \times \num{7.03e13}\ \si{J} \approx \SI{4.66e-20}{J} \approx \SI{0.29}{eV} \approx \SI{3374}{K} \times \kB . \]
+\ding{173} $\kB T = \SI{4.14e-21}{J}$。\ding{174} $x = \frac{\num{4.66e-20}}{\num{4.14e-21}} \approx 11$。\ding{175} $x > 10$：凍結。
+在 \SI{300}{K} 下，大約只有 $\ee^{-11} \approx$ 十萬分之二的氮分子處於第一振動激發態。振動的平均能量只有古典值 $\kB T$ 的萬分之一點五左右（\S\ref{sec:c6-quantum}），對熱容的貢獻也只有全份的 0.2\%。
+\textbf{這就是 \S\ref{sec:c6-diatomic}「振動不見了」之謎的答案。}
+
+\paragraph{例 (c)：H$_2$ 的轉動（低溫凍結、室溫活躍）。}
+\ding{172} 台階：氫原子只有氮原子的 $\frac{1}{14}$ 重，鍵長也較短（\SI{0.074}{nm}），$I \approx \SI{4.6e-48}{\kilogram\square\metre}$，比氮小約 30 倍。
+台階相應高 30 倍：$\Delta E_{\text{轉}} \approx 2\kB\Theta_{\text{轉}} = \SI{171}{K} \times \kB \approx \SI{2.35e-21}{J}$（\SI{0.015}{eV}）。
+\ding{174}\ding{175} 在 \SI{50}{K}，$x \approx 3.4$，大部分凍結；在 \SI{300}{K}，$x \approx 0.57$，大部分活躍。
+這正是圖~\ref{fig:c6-h2-steps} 中 \ding{172}$\to$\ding{174} 那一級階梯：轉動在大約 50 至 \SI{300}{K} 之間解凍。
+
+\subsection{連回前面：所有的謎，一句話解釋}
+
+有了這個判斷方法，前面各節所有「不聽話」的數字都可以用一句話解釋——\textbf{台階比 $\kB T$ 大得多的帳戶，存不進錢}：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{3.8cm}@{}}
+\toprule
+謎（出自哪一節） & 台階 $\Delta E$ & $x$（\SI{300}{K}） & 解釋 \\
+\midrule
+原子不自轉（\S\ref{sec:c6-diatomic}） & $\frac{\hbar^2}{I}$，$I$ 極小 $\Rightarrow$ 數十 eV & $\sim 1000$ & 凍結 \\
+分子不繞鍵軸轉（\S\ref{sec:c6-diatomic}） & 同上，約 \SI{27}{eV} & $\sim 1000$ & 凍結 \\
+原子的電子不吸熱（\S\ref{sec:c6-diatomic}） & 氦：\SI{19.8}{eV} & 770 & 凍結 \\
+N$_2$、O$_2$ 振動不見了（表~\ref{tab:c6-vib-clue}） & \SI{0.29}{eV}、\SI{0.19}{eV} & 11、7.5 & 凍結 \\
+Cl$_2$ 振動參與一半多 & $\Theta = \SI{805}{K}$ & 2.7 & 部分解凍 \\
+I$_2$ 振動幾乎全參與 & $\Theta = \SI{308}{K}$ & 1.03 & 活躍 \\
+鑽石 $\Cv$ 只有 $\frac{1}{4} \times 3R$（\S\ref{sec:c6-solids}） & 晶格振動 $\Theta \approx \SI{1320}{K}$ & 4.4 & 大部分凍結 \\
+鉛 $\Cv \approx 3R$ & 晶格振動 $\Theta \approx \SI{85}{K}$ & 0.28 & 活躍 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+特別注意最後兩行：鑽石的碳原子輕、鍵硬 $\Rightarrow$ 振動頻率高 $\Rightarrow$ 台階高；鉛原子重、鍵軟 $\Rightarrow$ 台階低。
+圖~\ref{fig:c6-diamond-lead} 用 \S\ref{sec:c6-quantum} 的公式畫出兩者的 $\Cv$ 隨溫度的變化：鉛在 \SI{100}{K} 已接近 $3R$，鑽石要到 \SI{1500}{K} 左右才接近。
+\textbf{「高溫」是相對於每種物質自己的台階而言的。}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=6.8cm, axis lines=left,
+  xlabel={溫度 $T$（\si{K}）}, ylabel={$\Cv$（\si{\joule\per\mole\per\kelvin}）},
+  xmin=0, xmax=1600, ymin=0, ymax=29, xtick={0,300,600,900,1200,1500}, ytick={0,5,10,15,20,24.94},
+  yticklabels={0,5,10,15,20,$3R$},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmred, dashed, thick, domain=0:1600] {24.94};
+  \addplot[qmteal, very thick, domain=4:1600, samples=160, smooth] {24.94*(85/x)^2*exp(85/x)/(exp(85/x)-1)^2};
+  \addplot[qmblue, very thick, domain=40:1600, samples=160, smooth] {24.94*(1320/x)^2*exp(1320/x)/(exp(1320/x)-1)^2};
+  \addplot[only marks, mark=*, mark size=2.4pt, qmteal] coordinates {(298,26.5)};
+  \addplot[only marks, mark=*, mark size=2.4pt, qmblue] coordinates {(298,6.1)};
+  \draw[qmgray, dashed] (axis cs:298,0) -- (axis cs:298,28);
+  \node[qmgray, anchor=south, font=\scriptsize] at (axis cs:298,28) {室溫};
+  \node[qmteal, anchor=west, font=\small] at (axis cs:330,21.5) {鉛（$\Theta \approx \SI{85}{K}$）};
+  \node[qmblue, anchor=west, font=\small] at (axis cs:700,12) {鑽石（$\Theta \approx \SI{1320}{K}$）};
+  \node[font=\small] at (axis cs:120,14) {\ding{172}};
+  \node[font=\small] at (axis cs:250,9) {\ding{173}};
+  \node[font=\small] at (axis cs:1400,19) {\ding{174}};
+\end{axis}
+\end{tikzpicture}
+\caption{鉛（綠）和鑽石（藍）的莫耳熱容隨溫度的變化（\S\ref{sec:c6-quantum} 的愛因斯坦模型；圓點是 \SI{298}{K} 的實驗值）。
+\ding{172} 鉛的台階低，\SI{100}{K} 左右已經幾乎全部解凍；\ding{173} 在室溫，鑽石的晶格振動大部分仍凍結，只有約 $6$ \si{\joule\per\mole\per\kelvin}；
+\ding{174} 鑽石要到 \SI{1500}{K} 左右才接近杜隆—珀蒂的 $3R$。（鉛的實驗值略高於 $3R$，見 \S\ref{sec:c6-solids}。）}
+\label{fig:c6-diamond-lead}
+\end{figure}
+
+\begin{history}[歷史小故事：物理學天空上的第二朵烏雲]
+比熱的困難很早就被察覺。1875 年，馬克士威在一次演講中說：雙原子氣體的比熱是分子理論「至今遇到的最大困難」——
+分子明明有更多運動方式，熱容卻只顯示出 5 個。同年，德國物理學家韋伯發現鑽石的比熱隨溫度強烈變化，完全違反杜隆—珀蒂定律。
+1900 年，開爾文勳爵在著名的演講《熱與光動力理論上空的十九世紀烏雲》中，把「馬克士威—波茲曼的能量均分學說」列為物理學天空上的第二朵烏雲
+（第一朵是以太的問題，後來導致了相對論）。同一年，普朗克為了解釋黑體輻射，提出了能量子——第二朵烏雲，最終化成了量子力學的暴雨。
+1907 年，愛因斯坦把普朗克的想法用在固體上，第一次解釋了鑽石的比熱（\S\ref{sec:c6-quantum}）。
+\end{history}
+
+\subsection{類比：有最低存款額的帳戶}
+
+\begin{simplebox}[白話版：自由度凍結就像「最低存款額」]
+回到 \S\ref{sec:c6-counting} 的銀行類比。現在加一條新規則：\textbf{每種帳戶都有一個「最低存款額」}——每次存入，至少要存那麼多（這就是台階 $\Delta E$）。
+而分子手上的錢，通常只是一些零錢，一般大小約是 $\kB T$。
+\begin{itemize}
+  \item \textbf{平動帳戶}的最低存款額近乎零：有多少存多少，古典規則完全適用。
+  \item \textbf{轉動帳戶}的最低存款額很小（氮：零錢的五十分之一）：幾乎隨時存得進。但氫分子的轉動帳戶門檻較高，天氣冷、零錢少時（\SI{50}{K}）就存不進了。
+  \item \textbf{振動帳戶}的最低存款額很高（氮：零錢的 11 倍）：在室溫下，要在口袋裏剛好湊夠 11 倍零錢的機會微乎其微，所以這個帳戶幾乎是空的——它被「凍結」了。
+  \item 溫度升高，零錢變大，高門檻帳戶一個接一個「開門」，熱容就一級一級地上升——氫氣的階梯。
+\end{itemize}
+用類比重述判斷方法：\textbf{「能階間隔與 $\kB T$ 比較」就是「最低存款額與口袋裏的零錢比較」}。門檻遠低於零錢：正常存錢，每戶平均 $\frac{1}{2}\kB T$；門檻遠高於零錢：帳戶凍結，存款接近零。
+\end{simplebox}
+
+\conceptcard{自由度凍結}{freezing out of degrees of freedom}
+{當一種運動的第一級能階間隔 $\Delta E$ 比 $\kB T$ 大得多時，碰撞幾乎不能把分子推上激發態，這種運動分不到熱能、對熱容沒有貢獻。}
+{\SI{300}{K} 下 N$_2$ 的振動（$x \approx 11$）；\SI{50}{K} 下 H$_2$ 的轉動（$x \approx 3.4$）；室溫下鑽石的大部分晶格振動（$x \approx 4.4$）；原子的電子（$x \sim 800$）。}
+{低溫物理中，材料的熱容在低溫急降（冷卻超導磁鐵、量子電腦晶片的冰箱要處理的熱量因此很小）；
+ 天文學中，星際分子雲只有約 \SI{10}{K}，雲中佔絕大多數的氫分子連轉動都凍結了（習題 6.18）；工程上，高溫燃氣中振動解凍令熱容增大，影響渦輪設計。}
+{\textbf{有最低存款額的帳戶}：門檻比口袋裏的零錢高得多時，這個帳戶就空着。}
+
+\begin{example}[氫的轉動：三個溫度]
+氫分子轉動的第一級台階約 $\SI{171}{K} \times \kB$。用判斷方法估計轉動在 \SI{20}{K}、\SI{85}{K}、\SI{300}{K} 時的狀態，並與圖~\ref{fig:c6-h2-steps} 比較。
+\begin{solution}
+$x = \frac{171}{T}$：
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$T$ & $x$ & 判斷 & 圖~\ref{fig:c6-h2-steps} 中的 $\frac{\Cv}{R}$ \\
+\midrule
+\SI{20}{K} & 8.5 & 凍結 & 1.50 \\
+\SI{85}{K} & 2.0 & 部分解凍 & 約 1.61 \\
+\SI{300}{K} & 0.57 & 大部分活躍 & 約 2.46 \\
+\bottomrule
+\end{tabular}
+\end{center}
+判斷與圖吻合。注意 \SI{85}{K}（$x = 2$）時轉動只貢獻了約 $0.11R$（滿分 $1R$），比振動的表（$x = 2$ 時活躍程度 0.72）更低：
+轉動和振動的能階排列方式不同（轉動的第二級台階比第一級更高），而且普通氫氣中正氫、仲氫兩種核自旋狀態各有自己的階梯。
+判斷方法給出的是\textbf{數量級}上的判斷，細節要靠完整的量子計算（冊G）。
+\end{solution}
+\end{example}
+
+\begin{example}[氮的振動：加熱到多熱才解凍？]
+氮分子振動的 $\Theta_{\text{振}} = \SI{3374}{K}$。(a) 求 \SI{300}{K}、\SI{1000}{K}、\SI{3000}{K} 時的 $x$，並判斷振動的狀態。
+(b) 用上面的「活躍程度」表估計三個溫度下氮的 $\frac{\Cv}{R}$。（汽車引擎燃燒室約 \SI{2500}{K}，噴射引擎燃燒室更熱。）
+\begin{solution}
+(a) $x = \frac{3374}{T}$：\SI{300}{K} 時 11.2（凍結）；\SI{1000}{K} 時 3.37（部分解凍）；\SI{3000}{K} 時 1.12（大部分活躍）。
+
+(b) 振動完全活躍時貢獻 $1R$（兩個平方項）。按表內插：$x = 11.2$ 約 0.002；$x = 3.37$ 約 0.42；$x = 1.12$ 約 0.90。所以
+\[ \frac{\Cv}{R} \approx 2.50,\quad 2.5 + 0.42 = 2.92,\quad 2.5 + 0.90 = 3.40 . \]
+\begin{symlist}
+  2.5 & 平動 3 $+$ 轉動 2 個平方項，各 $\frac{1}{2}$ \\[3pt]
+  0.42,\ 0.90 & 振動的「活躍程度」：振動兩個平方項合共貢獻的 $\frac{\Cv}{R}$（滿分 1）
+\end{symlist}
+（實驗值：\SI{1000}{K} 時約 2.93，\SI{3000}{K} 時約 3.45，吻合得很好。）
+工程師設計燃氣渦輪時必須考慮這一點：燃氣越熱，每 K 所需的熱越多，同樣的燃料令燃氣升溫較少。
+\end{solution}
+\end{example}
+
+\begin{example}[太陽表面的原子會不會吸收電子能量？]
+氦原子由基態跳到第一激發態需要 \SI{19.8}{eV}。(a) 在 \SI{300}{K} 和太陽表面（約 \SI{5800}{K}）時，$x$ 各是多少？(b) 由此解釋為什麼即使在太陽表面，單原子氣體的電子也幾乎不參與分能量。
+\begin{solution}
+(a) $\kB T$：\SI{300}{K} 時 \SI{0.0259}{eV}；\SI{5800}{K} 時 $\num{1.38e-23} \times 5800 \div \num{1.602e-19} \approx \SI{0.50}{eV}$。
+$x = \frac{19.8}{0.0259} \approx 770$；$x = \frac{19.8}{0.50} \approx 40$。
+\begin{symlist}
+  \SI{19.8}{eV} & 氦原子第一激發態的能量：電子帳戶的「最低存款額」 \\[3pt]
+  x & 台階與零錢之比；遠大於 10，凍結
+\end{symlist}
+(b) 即使 $x = 40$，$\ee^{-40} \approx \num{4e-18}$，每 $10^{17}$ 個氦原子才有一個被激發。電子的帳戶門檻太高，即使在太陽表面也近乎完全凍結。
+（對比：鈉原子的第一激發態只需 \SI{2.1}{eV}，在太陽表面 $x \approx 4$，已有少量被激發——這正是太陽光譜中鈉的黃色譜線的來源之一。）
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「凍結的自由度就是完全不動」]
+\textbf{不對。}即使振動被凍結，分子仍然在振動——量子力學說，最低能態也有\kw{零點能}{zero-point energy} $\frac{1}{2}h\nu$（冊B2 第 1 章、冊E 第 8 章）。
+\textbf{為什麼錯：}「凍結」的意思是它\textbf{不再吸收熱能}：溫度升高時，它的能量幾乎不變，所以對熱容沒有貢獻。它停在最低一級台階上，並不是靜止。
+\textbf{正確說法：}凍結 $=$ 停在基態、不參與分能量；不是「不動」。
+\end{think}
+
+\begin{think}[常見誤解二：「自由度在某一個溫度突然開啟」]
+\textbf{不對。}圖~\ref{fig:c6-h2-steps} 的每一級階梯都橫跨大約一個數量級的溫度。
+\textbf{為什麼錯：}碰撞能量有高有低（第 7 章的分佈）。即使 $\kB T$ 比台階小，也有少數碰撞夠力；溫度升高，夠力的比例\textbf{平滑地}增加。
+\textbf{正確說法：}解凍是漸進的；$x \approx 1$ 至 5 是「半開半關」的過渡區，Cl$_2$、Br$_2$ 在室溫正處於這個區間。
+\end{think}
+
+\begin{think}[常見誤解三：「重的分子才會凍結」]
+\textbf{剛好相反（對轉動而言）。}轉動台階 $\frac{\hbar^2}{I}$：\textbf{輕}、細小的分子 $I$ 小、台階高，所以氫最容易凍結轉動。
+對振動，台階 $h\nu$，頻率由質量和鍵的硬度共同決定：輕原子加硬鍵（H$_2$、鑽石）頻率最高、最易凍結；重原子加軟鍵（I$_2$、鉛）最易解凍。
+\textbf{正確說法：}決定凍結的是台階 $\Delta E$ 與 $\kB T$ 之比，不是質量本身。
+\end{think}
+
+\begin{physmeaning}[物理意義：比熱是量子力學的第一個「熱」證據]
+\textbf{1. 為什麼重要：}能量均分定理的推導在古典物理中無懈可擊（\S\ref{sec:c6-theorem} 的換尺論證）。它的失敗說明古典物理的某個基本假設錯了——
+錯的正是「能量可以連續變化」。比熱的階梯，是在黑體輻射之外，第二個獨立地指向量子化的證據。
+
+\textbf{2. 接近古典的例子：}平動（任何溫度）；大部分分子的轉動（室溫）；重金屬的晶格振動（室溫）。
+\textbf{量子效應明顯的例子：}分子振動（室溫）；低溫氫氣的轉動；鑽石；以及任何物質在接近絕對零度時（第 10 章：熱力學第三定律要求 $\Cv \to 0$）。
+
+\textbf{3. 科技應用：}低溫工程（液氦溫度下材料的熱容極小，一點點熱就能令溫度大升，是量子電腦和超導磁鐵設計的關鍵）；
+燃燒工程（高溫振動解凍）；天體化學（冷分子雲中只有少數轉動能階被佔據，射電望遠鏡正是觀測這些轉動躍遷）。
+\end{physmeaning}
+
+\begin{simplebox}
+氫氣的熱容隨溫度一級一級地上升：很冷時它像單原子氣體（只有 3 個帳戶），暖一點轉動加入（5 個），很熱時振動再加入（7 個）。
+原因是能量是一級一級的，每種運動都有一道「門檻」。熱運動的零錢大約是 $\kB T$；門檻比零錢低很多，帳戶照常存錢；門檻比零錢高很多，帳戶就空着——「凍結」。
+振動的門檻高（室溫下是零錢的十倍以上），所以氮、氧的振動「不見了」；鑽石原子輕、鍵硬，門檻高，所以熱容特別小。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 氫氣 $\Cv$ 的階梯：$\frac{3}{2}R$（低於約 \SI{50}{K}）$\to \frac{5}{2}R$（約 300 至 \SI{800}{K}）$\to$ 趨向 $\frac{7}{2}R$（數千 K）。
+  \item 能量是一級一級的：振動台階 $h\nu$，轉動台階 $\frac{\hbar^2}{I}$；特徵溫度 $\Theta = \frac{\Delta E}{\kB}$。
+  \item 判斷方法：$x = \frac{\Delta E}{\kB T}$；$x \lesssim 1$ 活躍，$1$ 至 $5$ 部分解凍，$x \gtrsim 10$ 凍結。
+  \item 同一句話解釋所有的謎：原子不轉、分子不繞鍵軸轉、振動不見、鑽石比熱小、氫氣的階梯。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{光的能量均分與紫外災變}
+\label{sec:c6-uv}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節發現：古典能量均分在分子振動、鑽石這些「台階高」的地方失效，但失效的後果還算溫和——熱容比預測小一些而已。
+本節把同一個定理用在\textbf{空腔中的光}上。冊E 第 1 章講黑體輻射時已經走過這條路，那裏用波長 $\lambda$ 表示；本章改用頻率 $\nu$，
+並把重點放在「數模式」這個判斷方法上。你會看到，同一個能量均分定理，在光身上造成的不是小偏差，而是一場\textbf{災難}：
+任何溫暖的物體都應該擁有無限多的能量。而解決方法，正是上一節的「台階」。
+\end{bridge}
+
+\subsection{空腔中的光：一盒駐波}
+
+第 3 章說過，一個開了小孔的\kw{空腔}{cavity}是理想的\kw{黑體}{blackbody}：從小孔射入的光幾乎不會再出來，而空腔內壁的溫度決定了裏面的光譜。
+要計算空腔中有多少光能，19 世紀末的物理學家這樣想：
+
+\begin{enumerate}
+  \item 空腔中的光不斷被四壁吸收和放出，最後與四壁達到\textbf{熱平衡}（溫度 $T$）。
+  \item 空腔中的電磁波必須在四壁之間形成\kw{駐波}{standing wave}（冊B2 第 5 章：兩端固定的弦只能以某些頻率振動）。每一種允許的駐波叫做一個\kw{模式}{mode}。
+  \item 每一個模式就像一個振子：能量在電場和磁場之間來回轉換（冊E 第 1 章），所以有 2 個平方項（\S\ref{sec:c6-counting} 的表）。
+  \item 按能量均分，每個模式平均分到 $2 \times \frac{1}{2}\kB T = \kB T$。
+\end{enumerate}
+所以只要\textbf{數出有多少個模式}，再乘以 $\kB T$，就得到空腔中的光能。問題變成：怎樣數模式？
+
+\subsection{判斷方法：數模式}
+
+\paragraph{一維：兩面鏡子之間。}先看最簡單的情況：光在兩面相距 $L$ 的鏡子之間來回。駐波的兩端必須是節點（冊B2 第 5 章），所以 $L$ 必須剛好容納整數個半波長：
+\[ L = n\frac{\lambda_n}{2} \quad\Longrightarrow\quad \lambda_n = \frac{2L}{n}, \qquad \nu_n = \frac{c}{\lambda_n} = n\frac{c}{2L}, \qquad n = 1, 2, 3, \ldots \]
+允許的頻率是 $\frac{c}{2L}$ 的整數倍，像梯級一樣等距排列（圖~\ref{fig:c6-modes-1d}）。頻率低於 $\nu$ 的模式數目就是 $n$ 的最大值：
+\begin{equation}
+  N_{1\text{維}}(\nu) = \frac{2L\nu}{c} .
+  \label{eq:c6-modes-1d}
+\end{equation}
+\begin{symlist}
+  L & 兩面鏡子的距離（單位：\si{m}） \\[3pt]
+  c & 光速 \SI{3.00e8}{\metre\per\second} \\[3pt]
+  \nu & 頻率上限（單位：\si{Hz}）；$N_{1\text{維}}$ 與 $\nu$ 成正比
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \foreach \n/\y in {1/0, 2/-1.25, 3/-2.5, 4/-3.75} {
+    \fill[qmgray!40] (-0.15,\y-0.5) rectangle (0,\y+0.5);
+    \fill[qmgray!40] (8,\y-0.5) rectangle (8.15,\y+0.5);
+    \draw[qmblue, very thick, domain=0:8, samples=100, smooth] plot (\x, {\y+0.42*sin(\n*180*\x/8)});
+    \draw[qmblue!40, thick, dashed, domain=0:8, samples=100, smooth] plot (\x, {\y-0.42*sin(\n*180*\x/8)});
+    \node[anchor=west] at (8.4,\y) {$n = \n$：$\lambda = \frac{2L}{\n}$，$\nu = \n\times\frac{c}{2L}$};
+  }
+  \draw[<->] (0,-4.55) -- (8,-4.55) node[midway, below] {$L$};
+\end{tikzpicture}
+\caption{兩面鏡子之間的四個最低模式（實線與虛線表示半個週期前後的形狀）。每多一個半波長就是一個新模式；頻率等距地排成 $\frac{c}{2L}, \frac{2c}{2L}, \frac{3c}{2L}, \ldots$。
+每個模式都是一個「振子」，有電場和磁場兩個平方項。}
+\label{fig:c6-modes-1d}
+\end{figure}
+
+\paragraph{二維：數格點。}在一個邊長 $L$ 的正方形空腔中，駐波要在 $x$ 和 $y$ 兩個方向同時符合條件：每個模式由一對正整數 $(n_x, n_y)$ 標記，頻率是
+\[ \nu = \frac{c}{2L}\sqrt{n_x^2 + n_y^2} . \]
+把每個模式畫成平面上的一個格點 $(n_x, n_y)$（圖~\ref{fig:c6-mode-lattice}），頻率低於 $\nu$ 的模式，就是落在半徑 $R = \frac{2L\nu}{c}$ 的\textbf{四分之一圓}內的格點。
+每個格點佔一個單位面積，所以格點數約等於面積：$N_{2\text{維}} \approx \frac{1}{4}\pi R^2$，與 $\nu^2$ 成正比。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, scale=0.62]
+  \draw[->] (0,0) -- (10.6,0) node[right] {$n_x$};
+  \draw[->] (0,0) -- (0,10.6) node[above] {$n_y$};
+  \foreach \i in {1,...,10} { \foreach \j in {1,...,10} {
+    \pgfmathsetmacro{\r}{sqrt(\i*\i+\j*\j)}
+    \ifdim \r pt < 4.5pt \fill[qmred] (\i,\j) circle (0.12);
+    \else \ifdim \r pt < 9pt \fill[qmblue] (\i,\j) circle (0.12);
+    \else \fill[qmgray!50] (\i,\j) circle (0.09); \fi \fi
+  } }
+  \draw[qmred, very thick] (4.5,0) arc[start angle=0, end angle=90, radius=4.5];
+  \draw[qmblue, very thick] (9,0) arc[start angle=0, end angle=90, radius=9];
+  \node[qmred, anchor=north] at (4.5,0) {$R$};
+  \node[qmblue, anchor=north] at (9,0) {$2R$};
+  \node[anchor=west, align=left, font=\small] at (11.3,7.5) {\textcolor{qmred}{紅點}：頻率低於 $\nu$ 的模式\\（四分之一圓，半徑 $R = \frac{2L\nu}{c}$）};
+  \node[anchor=west, align=left, font=\small] at (11.3,4.8) {\textcolor{qmred}{紅}$+$\textcolor{qmblue}{藍}：頻率低於 $2\nu$ 的模式\\（半徑加倍，面積 $\times 4$）};
+  \node[anchor=west, align=left, font=\small] at (11.3,2.1) {三維時是「八分之一球」，\\半徑加倍，體積 $\times 8$};
+\end{tikzpicture}
+\caption{二維空腔的模式：每一個格點 $(n_x, n_y)$ 是一個模式，離原點的距離正比於頻率。頻率上限加倍，圓的半徑加倍，模式數約變成 4 倍；
+在三維中變成 8 倍。\textbf{頻率越高，模式越多，而且增加得越來越快。}}
+\label{fig:c6-mode-lattice}
+\end{figure}
+
+\paragraph{三維：數格點再乘以 2。}在邊長 $L$、體積 $V = L^3$ 的立方空腔中，模式由三個正整數 $(n_x, n_y, n_z)$ 標記，頻率低於 $\nu$ 的格點落在半徑 $R = \frac{2L\nu}{c}$ 的\textbf{八分之一球}內，
+格點數約 $\frac{1}{8} \times \frac{4}{3}\pi R^3$。光是\kw{橫波}{transverse wave}，每一組 $(n_x, n_y, n_z)$ 有兩個互相垂直的振動方向（兩種\kw{偏振}{polarization}），所以再乘以 2：
+\[ N(\nu) = 2 \times \frac{1}{8} \times \frac{4}{3}\pi\left(\frac{2L\nu}{c}\right)^3 = \frac{\pi}{3} \times \frac{8L^3\nu^3}{c^3} . \]
+即
+\begin{equation}
+  N(\nu) = \frac{8\pi V\nu^3}{3c^3} .
+  \label{eq:c6-mode-count}
+\end{equation}
+\begin{symlist}
+  N(\nu) & 頻率低於 $\nu$ 的模式總數（沒有單位） \\[3pt]
+  V & 空腔的體積（單位：\si{\cubic\metre}）；可以證明結果與空腔的形狀無關 \\[3pt]
+  \frac{8\pi}{3} & 來自「八分之一球的體積 $\times$ 兩種偏振」 \\[3pt]
+  \nu^3 & \textbf{最關鍵的一點}：模式數與頻率的\textbf{立方}成正比
+\end{symlist}
+
+\begin{keyidea}[判斷方法：數模式]
+要知道一個盒子裏頻率低於 $\nu$ 的波有多少個模式：
+\begin{enumerate}
+  \item[\ding{172}] 寫出駐波條件，每個模式對應一個整數格點；
+  \item[\ding{173}] 頻率正比於格點到原點的距離，所以「頻率低於 $\nu$」$=$「格點在某個半徑之內」；
+  \item[\ding{174}] 用幾何體積（線段、四分之一圓、八分之一球）估計格點數，再乘以偏振數。
+\end{enumerate}
+結果：一維 $\propto \nu$，二維 $\propto \nu^2$，三維 $\propto \nu^3$。口訣：\textbf{模式是格點，數格點就是量體積。}
+\end{keyidea}
+
+\begin{mathnote}[數學小提醒：一小段頻率內有多少模式（立方的差）]
+我們常常想知道 $\nu$ 到 $\nu + \Delta\nu$ 這一小段頻率中有幾多個模式。它等於 $N(\nu + \Delta\nu) - N(\nu)$，需要計算 $(\nu + \Delta\nu)^3 - \nu^3$。
+展開（中學代數的乘法公式 $(a + b)^3 = a^3 + 3a^2b + 3ab^2 + b^3$）：
+\[ (\nu + \Delta\nu)^3 = \nu^3 + 3\nu^2\Delta\nu + 3\nu(\Delta\nu)^2 + (\Delta\nu)^3 . \]
+當 $\Delta\nu$ 比 $\nu$ 小得多時，後兩項比 $3\nu^2\Delta\nu$ 小得多（例如 $\nu = 10$、$\Delta\nu = 0.1$：$3\nu^2\Delta\nu = 30$，而 $3\nu(\Delta\nu)^2 = 0.3$，$(\Delta\nu)^3 = 0.001$；
+準確值 $10.1^3 - 10^3 = 30.301$）。所以
+\[ (\nu + \Delta\nu)^3 - \nu^3 \approx 3\nu^2\Delta\nu . \]
+（學過冊A 第 5 章的讀者會認出，$3\nu^2$ 正是 $\nu^3$ 的導數。）
+\end{mathnote}
+
+用這個結果：
+\begin{equation}
+  \Delta N \approx \frac{8\pi V}{3c^3} \times 3\nu^2\Delta\nu = \frac{8\pi V\nu^2}{c^3}\,\Delta\nu .
+  \label{eq:c6-mode-density}
+\end{equation}
+\begin{symlist}
+  \Delta N & 頻率在 $\nu$ 至 $\nu + \Delta\nu$ 之間的模式數 \\[3pt]
+  \frac{8\pi\nu^2}{c^3} & 每單位體積、每單位頻率的模式數，稱為\kw{模式密度}{mode density}（單位：\si{\second\per\cubic\metre}）；正比於 $\nu^2$
+\end{symlist}
+
+\begin{example}[微波爐裏有多少個模式？]
+一個微波爐的爐腔約 \SI{30}{cm} $\times$ \SI{30}{cm} $\times$ \SI{30}{cm}，磁控管產生 \SI{2.45}{GHz} 的微波。
+(a) 頻率低於 \SI{2.45}{GHz} 的電磁模式約有多少個？(b) 這對「微波爐中食物受熱不均勻」有什麼啟示？
+\begin{solution}
+(a) $V = 0.30^3 = \SI{0.027}{\cubic\metre}$：
+\[ N = \frac{8\pi \times 0.027 \times (\num{2.45e9})^3}{3 \times (\num{3.00e8})^3} = \frac{8\pi \times 0.027 \times \num{1.47e28}}{\num{8.1e25}} \approx 120 . \]
+(b) 只有大約一百個模式，在 \SI{2.45}{GHz} 附近的更只有少數幾個。每個模式是一個固定的駐波圖案，有「熱點」和「冷點」（相距約半個波長 $\frac{c}{2\nu} \approx \SI{6}{cm}$）。
+模式太少，熱點冷點不能互相抹平，所以微波爐要用轉盤把食物轉來轉去。
+\begin{symlist}
+  N & 由式~\eqref{eq:c6-mode-count}；公式在模式很多時最準，這裏只是估計
+\end{symlist}
+\end{solution}
+\end{example}
+
+\begin{example}[一立方厘米中的可見光模式]
+在 \SI{1}{\cubic\centi\metre}（\SI{1e-6}{\cubic\metre}）的空腔中，(a) 頻率低於 \SI{750}{THz}（紫光，\SI{7.5e14}{Hz}）的模式有多少？
+(b) 可見光範圍（\SI{400}{THz} 至 \SI{750}{THz}）內有多少？(c) 在 \SI{500}{THz} 附近每 \SI{1}{THz} 的頻率範圍內有多少？
+\begin{solution}
+\begin{gather*}
+  \text{(a)}\quad N = \frac{8\pi \times \num{1e-6} \times (\num{7.5e14})^3}{3 \times (\num{3.00e8})^3} \approx \num{1.31e14}, \\
+  \text{(b)}\quad N_{400} = \frac{8\pi \times \num{1e-6} \times (\num{4.0e14})^3}{3 \times \num{2.7e25}} \approx \num{0.20e14}, \\
+  \num{1.31e14} - \num{0.20e14} \approx \num{1.1e14}, \\
+  \text{(c)}\quad \Delta N \approx \frac{8\pi \times \num{1e-6} \times (\num{5.0e14})^2}{\num{2.7e25}} \times \num{1.0e12} \approx \num{2.3e11}.
+\end{gather*}
+(b) 是把 \SI{750}{THz} 以下的模式數減去 \SI{400}{THz} 以下的；(c) 用式~\eqref{eq:c6-mode-density}。
+\begin{symlist}
+  N_{400} & 頻率低於 \SI{400}{THz}（紅光）的模式數 \\[3pt]
+  \Delta N & 在 \SI{500}{THz} 至 \SI{501}{THz} 之間的模式數；$\Delta\nu = \SI{1.0e12}{Hz}$
+\end{symlist}
+一顆方糖大小的空間中，可見光就有一百萬億個模式——比微波爐的一百個多出十二個數量級。這全是 $\nu^3$ 的威力。
+\end{solution}
+\end{example}
+
+\subsection{瑞利—金斯定律}
+
+把「每單位體積、每單位頻率的模式數」乘以「每個模式的平均能量 $\kB T$」，就得到空腔中光的\kw{光譜能量密度}{spectral energy density}：
+\begin{equation}
+  u_\nu = \underbrace{\frac{8\pi\nu^2}{c^3}}_{\text{模式有多少}} \times \underbrace{\kB T}_{\text{每個模式的能量}} = \frac{8\pi\nu^2\kB T}{c^3} .
+  \label{eq:c6-rj}
+\end{equation}
+\begin{symlist}
+  u_\nu & 每 \SI{1}{\cubic\metre}、每 \SI{1}{Hz} 頻率範圍內的光能（單位：\si{\joule\second\per\cubic\metre}，即 \si{\joule\per\cubic\metre\per\hertz}） \\[3pt]
+  \frac{8\pi\nu^2}{c^3} & 模式密度，式~\eqref{eq:c6-mode-density} \\[3pt]
+  \kB T & 能量均分：每個模式 2 個平方項，各 $\frac{1}{2}\kB T$
+\end{symlist}
+這就是\kw{瑞利—金斯定律}{Rayleigh--Jeans law}（頻率形式）。冊E 第 1 章的式子 $u_\lambda = \frac{8\pi\kB T}{\lambda^4}$ 是它按波長寫的版本：兩者描述同一件事，
+只是把「每單位頻率」換成了「每單位波長」。
+
+\subsection{災難}
+
+式~\eqref{eq:c6-rj} 有兩個特點：它在低頻時與實驗吻合得很好（圖~\ref{fig:c6-rj-planck}），但它隨 $\nu^2$ \textbf{無止境地增大}。
+把所有頻率的能量加起來，模式數無限多，每個都分到 $\kB T$，總能量是\textbf{無限大}。
+
+\begin{example}[一公升空腔裏的「古典」光能]
+一個 \SI{1}{L}（\SI{1e-3}{\cubic\metre}）的空腔，四壁溫度 \SI{300}{K}。按古典能量均分：
+(a) 頻率低於紫光（\SI{7.5e14}{Hz}）的模式共有多少能量？(b) 若把 X 射線（直到 \SI{1e18}{Hz}）的模式也算上呢？
+(c) 實際上，按斯特凡—波茲曼定律（第 3 章），空腔中光的總能量密度是 $aT^4$，$a = \frac{4\sigma}{c} \approx \SI{7.56e-16}{\joule\per\cubic\metre\per\kelvin\tothe{4}}$。求實際的光能，並比較。
+\begin{solution}
+(a) 模式數和古典能量：
+\begin{gather*}
+  N = \frac{8\pi \times \num{1e-3} \times (\num{7.5e14})^3}{3 \times \num{2.7e25}} \approx \num{1.3e17}, \\
+  N\kB T \approx \num{1.3e17} \times \num{4.14e-21}\ \si{J} \approx \SI{5.4e-4}{J}.
+\end{gather*}
+
+(b) 同樣計算：
+\begin{gather*}
+  N = \frac{8\pi \times \num{1e-3} \times (\num{1e18})^3}{3 \times \num{2.7e25}} \approx \num{3.1e26}, \\
+  N\kB T \approx \num{3.1e26} \times \num{4.14e-21}\ \si{J} \approx \SI{1.3e6}{J},
+\end{gather*}
+即——一百多萬焦耳，足夠把約 \SI{0.5}{kg} 室溫的水燒開再全部煮乾！
+而且頻率上限每提高 10 倍，能量就增加 1000 倍，沒有盡頭。
+
+(c) $aT^4V = \num{7.56e-16} \times 300^4 \times \num{1e-3}\ \si{J} \approx \SI{6.1e-9}{J}$。
+古典預測（即使只算到 X 射線）比實際大 $10^{14}$ 倍以上。
+\begin{symlist}
+  a & 輻射常數 $\frac{4\sigma}{c}$；$\sigma$ 是斯特凡—波茲曼常數（第 3 章） \\[3pt]
+  aT^4 & 空腔中光的總能量密度（單位：\si{\joule\per\cubic\metre}），與實驗吻合
+\end{symlist}
+\end{solution}
+\end{example}
+
+這不只是「數字不對」。如果每個模式真的分到 $\kB T$，那麼空腔四壁的原子（每個只有幾個平方項）與無限多個光模式交換能量，
+能量均分會把四壁的熱能\textbf{全部}吸進光模式，而且主要是高頻的紫外線、X 射線——任何溫暖的物體都會在一瞬間冷卻到絕對零度，同時放出致命的輻射。
+一杯熱奶茶會變成一枚 X 光炸彈。這個荒謬的結論，後來被奧地利物理學家\kw{埃倫費斯特}{Paul Ehrenfest}（1911 年）稱為\textbf{紫外災變}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=7cm, axis lines=left,
+  xlabel={$x = \frac{h\nu}{\kB T}$（頻率，以 $\frac{\kB T}{h}$ 為單位）}, ylabel={$u_\nu$（相對值）},
+  xmin=0, xmax=11, ymin=0, ymax=2.6, xtick={0,1,2,3,4,5,6,7,8,9,10}, ytick=\empty,
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmred, very thick, dashed, domain=0:1.61, samples=60] {x^2};
+  \addplot[qmblue, very thick, domain=0.01:11, samples=200, smooth] {x^3/(exp(x)-1)};
+  \node[qmred, anchor=west] at (axis cs:1.7,2.5) {瑞利—金斯（古典）$\propto x^2$};
+  \node[qmblue, anchor=west] at (axis cs:4.2,1.25) {普朗克（實驗）};
+  \node[font=\small] at (axis cs:0.55,0.62) {\ding{172}};
+  \node[font=\small] at (axis cs:2.82,1.62) {\ding{173}};
+  \node[font=\small] at (axis cs:7.5,0.5) {\ding{174}};
+  \draw[->, qmred, thick] (axis cs:1.6,2.56) -- (axis cs:1.62,2.7);
+\end{axis}
+\end{tikzpicture}
+\caption{空腔中光的光譜能量密度（兩條曲線都除以同一個常數 $\frac{8\pi(\kB T)^3}{h^2c^3}$，橫軸是 $x = \frac{h\nu}{\kB T}$，所以任何溫度都是同一張圖）。
+\ding{172} 低頻（$x \ll 1$）：古典與實驗吻合；\ding{173} 實驗曲線在 $x \approx 2.8$ 達到峰值，峰值頻率與 $T$ 成正比（與第 3 章維恩位移定律同一道理）；
+\ding{174} 高頻（$x \gg 1$）：實驗曲線跌向零，古典曲線卻衝出圖外，一直增大下去。}
+\label{fig:c6-rj-planck}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c6-rj-planck}：
+\begin{itemize}
+  \item \ding{172} \textbf{低頻}：兩條曲線重合。這裏每個模式的台階 $h\nu$ 比 $\kB T$ 小（$x < 1$），古典能量均分成立——與 \S\ref{sec:c6-freezing} 的判斷方法一致。
+  \item \ding{173} \textbf{峰值}：實際的光能集中在 $x \approx 2.8$ 附近，即 $\nu \approx 2.8\frac{\kB T}{h}$。溫度加倍，峰值頻率加倍——這與第 3 章的維恩位移定律是同一回事（按波長畫圖時峰值落在 $\frac{hc}{\lambda\kB T} \approx 5.0$，位置略有不同，因為「每單位頻率」和「每單位波長」的分法不同）。
+  \item \ding{174} \textbf{高頻}：模式數仍然隨 $\nu^2$ 增加，但實驗曲線卻急跌。唯一的解釋是：\textbf{高頻模式分到的能量遠少於 $\kB T$}。
+\end{itemize}
+
+\subsection{連回前面：紫外災變就是「凍結」}
+
+問題出在哪裏？瑞利—金斯的計算只用了兩個要素：\textbf{模式有多少}（純幾何，非常可靠）和\textbf{每個模式分多少}（能量均分）。
+錯的只能是後者。現在我們有了 \S\ref{sec:c6-freezing} 的判斷方法，可以直接說出答案：
+
+\begin{keyidea}[紫外災變 $=$ 高頻模式的凍結]
+每個光模式是一個頻率為 $\nu$ 的振子，它的能量台階是 $h\nu$（普朗克，1900）。套用判斷方法 $x = \frac{h\nu}{\kB T}$：
+\begin{itemize}
+  \item \textbf{低頻模式}（$h\nu \ll \kB T$）：活躍，每個分到 $\kB T$，瑞利—金斯正確。
+  \item \textbf{高頻模式}（$h\nu \gg \kB T$）：凍結，幾乎分不到能量。模式雖然無限多，但絕大部分都是「空帳戶」。
+\end{itemize}
+分界線在 $\nu \approx \frac{\kB T}{h}$。\textbf{紫外災變和「氮分子的振動不見了」、「鑽石的比熱太小」是同一個問題}：台階太高的帳戶存不進錢。
+\end{keyidea}
+
+\begin{example}[分界頻率]
+求 $h\nu = \kB T$ 的頻率 $\nu$ 和對應的波長 $\lambda = \frac{c}{\nu}$：(a) \SI{300}{K}；(b) 太陽表面 \SI{5800}{K}。
+高於這個頻率的光模式，大致都是「凍結」的。
+\begin{solution}
+(a) $\nu = \frac{\kB T}{h} = \frac{\num{1.38e-23} \times 300}{\num{6.626e-34}}\ \si{Hz} \approx \SI{6.2e12}{Hz}$，$\lambda = \frac{\num{3.00e8}}{\num{6.2e12}}\ \si{m} \approx \SI{48}{\micro\metre}$（遠紅外線）。
+(b) $\nu \approx \SI{1.2e14}{Hz}$，$\lambda \approx \SI{2.5}{\micro\metre}$（近紅外線）。
+\begin{symlist}
+  \frac{\kB T}{h} & 分界頻率（單位：\si{Hz}）：$h\nu = \kB T$ 即 $x = 1$ \\[3pt]
+  \lambda & 對應的波長 $\frac{c}{\nu}$（單位：\si{m}）
+\end{symlist}
+所以室溫物體的可見光模式（$x \approx 64$ 至 120）凍結得極徹底——這就是室溫物體不會發出可見光的原因；太陽表面的可見光模式 $x \approx 3$ 至 6，部分解凍，所以太陽發出大量可見光。
+\end{solution}
+\end{example}
+
+普朗克的公式是把「每個模式的能量」由 $\kB T$ 改成量子振子的平均能量（\S\ref{sec:c6-quantum} 會推導）：
+\begin{equation}
+  u_\nu = \frac{8\pi\nu^2}{c^3} \times \frac{h\nu}{\ee^{\frac{h\nu}{\kB T}} - 1} = \frac{8\pi h\nu^3}{c^3}\,\frac{1}{\ee^{\frac{h\nu}{\kB T}} - 1} .
+  \label{eq:c6-planck}
+\end{equation}
+\begin{symlist}
+  \frac{8\pi\nu^2}{c^3} & 模式密度，與瑞利—金斯相同（模式數沒有錯） \\[3pt]
+  \frac{h\nu}{\ee^{\frac{h\nu}{\kB T}} - 1} & 一個頻率 $\nu$ 的量子振子在溫度 $T$ 的平均能量，取代古典的 $\kB T$（\S\ref{sec:c6-quantum}）
+\end{symlist}
+這就是冊E 第 1 章的\kw{普朗克定律}{Planck's law}（頻率形式）。它就是圖~\ref{fig:c6-rj-planck} 的藍色曲線。
+
+\conceptcard{紫外災變}{ultraviolet catastrophe}
+{把古典能量均分用在空腔中的光上：模式數隨頻率的立方增加、每個模式都分到 $\kB T$，於是總能量無限大，而且集中在紫外線以上的高頻——一個與事實完全矛盾的預測。}
+{\SI{1}{L}、\SI{300}{K} 的空腔：古典（算到 X 射線）約 \SI{1e6}{J}，實際只有 \SI{6e-9}{J}。}
+{它逼使普朗克在 1900 年提出能量子 $h\nu$，是量子物理的起點；今天的紅外線測溫、宇宙微波背景的量度、白熾燈與 LED 的光譜設計，都建立在取代它的普朗克定律上。}
+{\textbf{無限多個帳戶的銀行}：如果每個帳戶都要存平均 $\kB T$，而帳戶多到無限，銀行就要無限多錢。
+ 普朗克的解決方法是：高頻帳戶的最低存款額 $h\nu$ 極高，實際上都是空戶口。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「紫外災變是一個被觀察到的現象」]
+\textbf{不是。}紫外災變是古典\textbf{理論}的荒謬預測，從來沒有發生過。
+\textbf{為什麼會有這個誤解：}名稱聽起來像一件災難事件。
+\textbf{正確說法：}實驗一直顯示黑體光譜在高頻急跌（圖~\ref{fig:c6-rj-planck} 藍線）；「災變」指的是理論與實驗的矛盾，它是古典物理的災難，不是自然界的。
+\end{think}
+
+\begin{think}[常見誤解二：「問題只出在紫外光」]
+\textbf{不對。}「紫外」只是因為對常見的溫度，古典理論在紫外附近開始錯得離譜。
+\textbf{為什麼錯：}分界在 $\nu \approx \frac{\kB T}{h}$，隨溫度改變：室溫下遠紅外線就已經開始偏離（例題 6.21）。
+\textbf{正確說法：}凡是 $h\nu \gtrsim \kB T$ 的模式都會被凍結；「紫外」只是歷史名稱。
+\end{think}
+
+\begin{think}[常見誤解三：「瑞利—金斯數錯了模式」]
+\textbf{不是。}模式數 $\frac{8\pi\nu^2}{c^3}$ 完全正確，普朗克定律保留了它（式~\eqref{eq:c6-planck}）。
+\textbf{為什麼錯：}以為「無限多模式」本身不合理。其實模式真的無限多，只是高頻的模式幾乎是空的。
+\textbf{正確說法：}錯在「每個模式分到 $\kB T$」這一步，也就是古典能量均分在高頻失效。
+\end{think}
+
+\begin{physmeaning}[物理意義：同一條定理，兩種失敗]
+\textbf{1. 為什麼重要：}對分子和固體，能量均分的失敗只令熱容小了一點；對光，失敗卻是無限大。
+原因在於帳戶的數目：一個分子只有有限個自由度，一個空腔卻有無限多個模式。所以光是量子效應\textbf{最早、最不可迴避}地顯露出來的地方。
+
+\textbf{2. 接近古典的例子：}收音機波段、微波爐（$h\nu \ll \kB T$，每個模式的確分到 $\kB T$；射電天文學中常用「亮度溫度」正是基於這一點）。
+\textbf{完全量子的例子：}室溫下的可見光和 X 射線模式。
+
+\textbf{3. 科技應用：}紅外線溫度計、熱像儀（第 3 章）、宇宙微波背景（\SI{2.7}{K} 的普朗克光譜）的量度，都依賴普朗克定律。
+\end{physmeaning}
+
+\begin{simplebox}
+把能量均分用在一個空盒子裏的光：光在盒中形成一個個駐波（模式），每個模式像一個振子，古典上應分到 $\kB T$。
+但模式的數目隨頻率的立方增加，頻率越高越多，數不完。每個都分 $\kB T$，總能量就變成無限大——任何溫暖的東西都該放出無限多的紫外線和 X 射線，這就是紫外災變。
+解決的方法和上一節一樣：高頻模式的能量台階 $h\nu$ 比 $\kB T$ 高得多，這些帳戶根本存不進錢。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 判斷方法（數模式）：模式 $=$ 格點；三維空腔中 $N(\nu) = \frac{8\pi V\nu^3}{3c^3}$，模式密度 $\frac{8\pi\nu^2}{c^3}$。
+  \item 瑞利—金斯：$u_\nu = \frac{8\pi\nu^2\kB T}{c^3}$，低頻正確，高頻發散（紫外災變）。
+  \item 紫外災變 $=$ 高頻模式的凍結：$h\nu \gg \kB T$ 的模式分不到能量；分界 $\nu \approx \frac{\kB T}{h}$。
+  \item 普朗克：$u_\nu = \frac{8\pi h\nu^3}{c^3}\frac{1}{\ee^{\frac{h\nu}{\kB T}} - 1}$，模式數不變，只改每個模式的平均能量。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{比熱的量子解釋一瞥}
+\label{sec:c6-quantum}
+% ------------------------------------------------------------
+
+\begin{bridge}
+\S\ref{sec:c6-freezing} 用「台階與零錢」的判斷方法，\textbf{定性地}解釋了凍結；\S\ref{sec:c6-uv} 說普朗克的公式把每個模式的平均能量由 $\kB T$ 改成
+$\frac{h\nu}{\ee^{\frac{h\nu}{\kB T}} - 1}$。本節把這條公式的來源（選讀）和意義講清楚：它在高溫時變回古典的 $\kB T$，在低溫時趨向零，
+中間平滑地過渡。然後（選讀）用它建立\textbf{愛因斯坦固體}，算出鑽石在室溫下的莫耳熱容。這只是「一瞥」：完整的量子統計在冊E 第 8、11 章和冊G。
+\end{bridge}
+
+\subsection{量子振子的能階}
+
+冊E 第 1 章（普朗克）和冊B2 第 1 章 §1.6 的預告說：一個頻率 $\nu$ 的振子，能量只能取
+\begin{equation}
+  E_n = nh\nu, \qquad n = 0, 1, 2, 3, \ldots
+  \label{eq:c6-ladder}
+\end{equation}
+\begin{symlist}
+  E_n & 第 $n$ 級的能量（單位：\si{J}），由最低一級起計 \\[3pt]
+  n & 振子裝了多少份能量（量子數），只能是 0 或正整數 \\[3pt]
+  h\nu & 每一級台階的高度（一個\kw{能量子}{quantum of energy}）
+\end{symlist}
+（嚴格來說每一級還要加上一個固定的\kw{零點能}{zero-point energy} $\frac{1}{2}h\nu$，冊E 第 8 章會推導。它是常數，不隨溫度改變，對熱容沒有影響，這裏略去。）
+
+古典振子的能量像斜坡，可以停在任何高度；量子振子的能量像樓梯，只能停在某一級。能量均分的換尺論證（\S\ref{sec:c6-theorem}）需要能量可以連續取值，在樓梯上就不成立了。
+我們需要重新計算平均能量。
+
+\subsection{平均能量（選讀推導）}
+
+\paragraph{第一步：每一級出現的機會。}（以下 $n$ 稱為\kw{量子數}{quantum number}。）按波茲曼因子（\S\ref{sec:c6-theorem} 數學小提醒，第 7 章 §7.6 會證明），第 $n$ 級出現的相對機會正比於
+\[ \ee^{-\frac{E_n}{\kB T}} = \ee^{-nx} = \left(\ee^{-x}\right)^n = q^n, \qquad \text{其中}\ x = \frac{h\nu}{\kB T},\quad q = \ee^{-x} . \]
+$q$ 是一個介乎 0 和 1 之間的數：每往上一級，機會就乘以 $q$。溫度低（$x$ 大）時 $q$ 很小，高的台階幾乎沒有機會；溫度高（$x$ 小）時 $q$ 接近 1，很多級都有機會。
+
+\paragraph{第二步：加權平均。}平均量子數是「每一級的 $n$ 乘以它的權重，加起來，再除以權重的總和」：
+\[ \ev{n} = \frac{0 \cdot q^0 + 1 \cdot q^1 + 2 \cdot q^2 + 3 \cdot q^3 + \cdots}{q^0 + q^1 + q^2 + q^3 + \cdots} . \]
+
+\begin{mathnote}[數學小提醒：等比級數（從零講起）]
+每一項是前一項乘以同一個數 $q$ 的無限長加法，叫做\kw{等比級數}{geometric series}。
+\textbf{(1) 分母：}$S = 1 + q + q^2 + q^3 + \cdots$（無限多項，$0 < q < 1$）。把整條式乘以 $q$：$qS = q + q^2 + q^3 + \cdots$。
+兩式相減，右邊除了 1 之外全部抵消：
+\[ S - qS = 1 \quad\Longrightarrow\quad S = \frac{1}{1 - q} . \]
+檢查：$q = \frac{1}{2}$ 時，$1 + \frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \cdots$ 越加越接近 2，而 $\frac{1}{1 - 0.5} = 2$。\checkmark
+
+\textbf{(2) 分子：}$P = q + 2q^2 + 3q^3 + 4q^4 + \cdots$。同樣乘以 $q$：$qP = q^2 + 2q^3 + 3q^4 + \cdots$。相減，每一項的係數剛好都變成 1：
+\[ P - qP = q + q^2 + q^3 + \cdots = q\,(1 + q + q^2 + \cdots) = \frac{q}{1 - q} \quad\Longrightarrow\quad P = \frac{q}{(1 - q)^2} . \]
+檢查：$q = \frac{1}{2}$ 時 $P = \frac{0.5}{0.25} = 2$；直接加 $0.5 + 0.5 + 0.375 + 0.25 + 0.156 + 0.094 + \cdots$ 也趨向 2。\checkmark
+
+（這個「乘以 $q$ 再相減」的技巧，是處理等比級數的標準方法；它把無限多項變成一條簡單的代數式。）
+\end{mathnote}
+
+\paragraph{第三步：相除。}
+\[ \ev{n} = \frac{P}{S} = \frac{\frac{q}{(1 - q)^2}}{\frac{1}{1 - q}} = \frac{q}{1 - q} = \frac{\ee^{-x}}{1 - \ee^{-x}} . \]
+分子分母同乘以 $\ee^{x}$：$\ev{n} = \frac{1}{\ee^{x} - 1}$。每一份能量是 $h\nu$，所以平均能量是 $h\nu\ev{n}$：
+\begin{equation}
+  \ev{E} = \frac{h\nu}{\ee^{\frac{h\nu}{\kB T}} - 1} .
+  \label{eq:c6-planck-avg}
+\end{equation}
+\begin{symlist}
+  \ev{E} & 一個頻率 $\nu$ 的量子振子在溫度 $T$ 的平均能量（單位：\si{J}；不計零點能） \\[3pt]
+  \ev{n} & 平均量子數 $\frac{1}{\ee^{x} - 1}$：平均裝了幾份能量，可以是小數（因為是平均） \\[3pt]
+  x & $= \frac{h\nu}{\kB T}$：台階與零錢之比，即 \S\ref{sec:c6-freezing} 判斷方法中的 $x$
+\end{symlist}
+這就是普朗克在 1900 年得到的平均能量，也是式~\eqref{eq:c6-planck} 中取代 $\kB T$ 的那一項。
+
+\subsection{兩個極限：古典與凍結}
+
+把式~\eqref{eq:c6-planck-avg} 寫成與古典值的比：$\frac{\ev{E}}{\kB T} = \frac{x}{\ee^x - 1}$。數值表和圖：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$x = \frac{h\nu}{\kB T}$ & 0.1 & 0.5 & 1 & 2 & 3 & 5 & 10 \\
+$\frac{\ev{E}}{\kB T} = \frac{x}{\ee^x - 1}$ & 0.951 & 0.771 & 0.582 & 0.313 & 0.157 & 0.034 & 0.0005 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=7.2cm, axis lines=left,
+  xlabel={$\frac{\kB T}{h\nu}$（溫度，以台階高度為單位）}, ylabel={$\frac{\ev{E}}{h\nu}$},
+  ylabel style={rotate=-90},
+  xmin=0, xmax=3.2, ymin=0, ymax=3.2, xtick={0,0.5,1,1.5,2,2.5,3}, ytick={0,0.5,1,1.5,2,2.5,3},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmred, very thick, dashed, domain=0:3.1] {x};
+  \addplot[qmblue, very thick, domain=0.05:3.1, samples=150, smooth] {1/(exp(1/x)-1)};
+  \addplot[qmgray, thin, dashed, domain=0.5:3.1] {x-0.5};
+  \node[qmred, anchor=south east] at (axis cs:2.4,2.55) {古典：$\ev{E} = \kB T$};
+  \node[qmblue, anchor=north west] at (axis cs:2.05,1.35) {量子：$\frac{h\nu}{\ee^{\frac{h\nu}{\kB T}} - 1}$};
+  \node[qmgray, anchor=west, font=\scriptsize] at (axis cs:2.62,2.0) {$\kB T - \frac{1}{2}h\nu$};
+  \node[font=\small] at (axis cs:0.2,0.3) {\ding{172}};
+  \node[font=\small] at (axis cs:0.75,0.62) {\ding{173}};
+  \node[font=\small] at (axis cs:2.5,1.65) {\ding{174}};
+\end{axis}
+\end{tikzpicture}
+\caption{量子振子的平均能量（藍）與古典的 $\kB T$（紅虛線）。兩軸都以台階高度 $h\nu$ 為單位。
+\ding{172} 低溫（$\kB T \ll h\nu$）：藍線貼着零——凍結；\ding{173} $\kB T \approx h\nu$：開始上升——解凍中；
+\ding{174} 高溫（$\kB T \gg h\nu$）：藍線與紅線平行，只低了一個常數 $\frac{1}{2}h\nu$（灰色虛線），斜率相同，所以熱容相同——回到古典。}
+\label{fig:c6-planck-oscillator}
+\end{figure}
+
+\paragraph{高溫極限（$x \ll 1$）：回到古典。}先要一個近似公式。
+
+\begin{mathnote}[數學小提醒：$x$ 很小時 $\ee^x \approx 1 + x + \frac{x^2}{2}$（冊A 第 6 章）]
+冊A 第 6 章的泰勒展開說，$x$ 很小時
+\[ \ee^x \approx 1 + x + \frac{x^2}{2} . \]
+檢查：$x = 0.1$，左邊 $\ee^{0.1} = 1.10517$，右邊 $1 + 0.1 + 0.005 = 1.105$，只差 0.00017。$x$ 越小越準。
+只保留到 $x$ 的一次方時就是 $\ee^x \approx 1 + x$。
+\end{mathnote}
+
+用這個近似：$\ee^x - 1 \approx x + \frac{x^2}{2} = x\left(1 + \frac{x}{2}\right)$，所以
+\[ \frac{\ev{E}}{\kB T} = \frac{x}{\ee^x - 1} \approx \frac{1}{1 + \frac{x}{2}} \approx 1 - \frac{x}{2}
+   \quad\Longrightarrow\quad \ev{E} \approx \kB T - \frac{1}{2}h\nu . \]
+（最後一步用了 $\frac{1}{1 + u} \approx 1 - u$，$u$ 很小時成立：例如 $\frac{1}{1.05} = 0.952 \approx 0.95$。）
+所以高溫時，量子振子的平均能量就是古典的 $\kB T$，只差一個不隨溫度改變的常數 $\frac{1}{2}h\nu$。\textbf{溫度升高 $\Delta T$ 時，兩者的能量增加一樣多，熱容相同}——
+能量均分定理作為\textbf{高溫極限}完全正確。表中 $x = 0.1$：準確值 0.951，近似值 $1 - 0.05 = 0.95$。
+
+\paragraph{低溫極限（$x \gg 1$）：凍結。}$\ee^x$ 遠大於 1，分母中的 $-1$ 可以忽略：
+\[ \ev{E} \approx h\nu\,\ee^{-\frac{h\nu}{\kB T}} . \]
+能量\textbf{按指數}趨向零——比任何「$\frac{1}{2}$、$\frac{1}{4}$」的份額都小得多。$x = 10$ 時只有古典值的 0.05\%。這就是「凍結」的定量版本：
+平均能量正比於「被推上第一級的機會」$\ee^{-x}$ 乘以台階 $h\nu$。
+
+\subsection{熱容：「活躍程度」的公式}
+
+熱容問的是：溫度升高一點，平均能量增加多少？對一個量子振子，用微分（冊A 第 5 章連鎖律）可以由式~\eqref{eq:c6-planck-avg} 得到
+\begin{equation}
+  \frac{\Delta\ev{E}}{\Delta T} = \kB\,\frac{x^2\ee^x}{(\ee^x - 1)^2}, \qquad x = \frac{h\nu}{\kB T} .
+  \label{eq:c6-einstein-function}
+\end{equation}
+\begin{symlist}
+  \frac{\Delta\ev{E}}{\Delta T} & 一個振子的熱容（單位：\si{\joule\per\kelvin}）；古典值是 $\kB$（兩個平方項，各 $\frac{1}{2}\kB$） \\[3pt]
+  \frac{x^2\ee^x}{(\ee^x - 1)^2} & 「活躍程度」：高溫時趨向 1，低溫時趨向 0；這就是 \S\ref{sec:c6-freezing} 表中的數字
+\end{symlist}
+不懂微分也可以用數值驗證：取 $x = 2$（即 $T = \frac{\Theta}{2}$，其中 $\Theta = \frac{h\nu}{\kB}$），再把溫度升高 1\%（$x = \frac{2}{1.01} = 1.9802$）：
+\[ \frac{\ev{E}}{\kB\Theta} = \frac{1}{\ee^{2} - 1} = 0.15652, \qquad \frac{\ev{E'}}{\kB\Theta} = \frac{1}{\ee^{1.9802} - 1} = 0.16015 . \]
+所以
+\[ \frac{\Delta\ev{E}}{\kB\,\Delta T} = \frac{(0.16015 - 0.15652)\,\Theta}{0.01\,T} = 0.363 \times \frac{\Theta}{T} = 0.363 \times 2 \approx 0.726 , \]
+與公式 $\frac{4\ee^2}{(\ee^2 - 1)^2} = 0.724$ 吻合。
+
+\begin{example}[氮和氧的振動在室溫下分到多少？]
+(a) 用式~\eqref{eq:c6-planck-avg} 求 N$_2$ 振動（$\Theta = \SI{3374}{K}$）在 \SI{300}{K} 的平均能量，與古典的 $\kB T$ 比較。
+(b) 用式~\eqref{eq:c6-einstein-function} 求 O$_2$ 振動（$\Theta = \SI{2256}{K}$）在 \SI{298}{K} 對 $\frac{\Cv}{R}$ 的貢獻，並與表~\ref{tab:c6-vib-clue} 比較。
+\begin{solution}
+(a) $x = \frac{3374}{300} = 11.25$；$\frac{\ev{E}}{\kB T} = \frac{11.25}{\ee^{11.25} - 1} \approx \frac{11.25}{\num{7.7e4}} \approx \num{1.5e-4}$。
+氮的振動只分到古典份額的萬分之一點五。
+(b) $x = \frac{2256}{298} = 7.57$；$\frac{x^2\ee^x}{(\ee^x - 1)^2} \approx 0.030$。每莫耳熱容的貢獻是 $0.030R$，
+所以 $\frac{\Cv}{R} \approx 2.50 + 0.03 = 2.53$，與實驗值 2.53 完全一致——這就是例題 6.11 中氧氣「多出 1.3\%」的來源。
+\end{solution}
+\end{example}
+
+\begin{example}[氯氣的莫耳熱容]
+氯分子振動的 $\Theta = \SI{805}{K}$。(a) 預測 \SI{298}{K} 時 Cl$_2$ 的 $\Cv$。(b) 與實驗值 \SI{25.64}{\joule\per\mole\per\kelvin} 比較。
+\begin{solution}
+(a) $x = \frac{805}{298} = 2.70$；$\ee^{2.70} \approx 14.9$；活躍程度 $\frac{2.70^2 \times 14.9}{13.9^2} \approx \frac{108.6}{193} \approx 0.56$。
+$\Cv = (2.5 + 0.56)R \approx 3.06 \times 8.314 \approx \SI{25.5}{\joule\per\mole\per\kelvin}$。
+(b) 與實驗值相差不到 1\%。圖~\ref{fig:c6-vib-clue} 的灰色虛線就是用同一條公式畫出來的：量子理論解釋了表~\ref{tab:c6-vib-clue} 的整條趨勢。
+\end{solution}
+\end{example}
+
+\subsection{愛因斯坦固體（選讀）}
+
+1907 年，愛因斯坦把普朗克的想法用在固體上，得到所謂\kw{愛因斯坦固體}{Einstein solid}模型：假設固體中每個原子在三個方向上各是一個量子振子，而且所有振子的頻率都相同，是 $\nu_{\mathrm E}$。
+$N$ 個原子共有 $3N$ 個振子，所以
+\begin{equation}
+  U = 3N\,\frac{h\nu_{\mathrm E}}{\ee^{\frac{h\nu_{\mathrm E}}{\kB T}} - 1}, \qquad
+  \Cv = 3R\,\frac{x^2\ee^x}{(\ee^x - 1)^2}, \quad x = \frac{\Theta_{\mathrm E}}{T} .
+  \label{eq:c6-einstein-solid}
+\end{equation}
+\begin{symlist}
+  \nu_{\mathrm E} & 愛因斯坦頻率：模型中所有原子振動的共同頻率（單位：\si{Hz}） \\[3pt]
+  \Theta_{\mathrm E} & \kw{愛因斯坦溫度}{Einstein temperature} $\frac{h\nu_{\mathrm E}}{\kB}$（單位：\si{K}）；由實驗數據擬合得到 \\[3pt]
+  3R & 杜隆—珀蒂值：$T \gg \Theta_{\mathrm E}$ 時的極限
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=6.8cm, axis lines=left,
+  xlabel={$\frac{T}{\Theta_{\mathrm E}}$}, ylabel={$\frac{\Cv}{3R}$}, ylabel style={rotate=-90},
+  xmin=0, xmax=2.5, ymin=0, ymax=1.15, xtick={0,0.25,0.5,0.75,1,1.5,2,2.5}, ytick={0,0.25,0.5,0.75,1},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmred, dashed, thick, domain=0:2.5] {1};
+  \addplot[qmblue, very thick, domain=0.03:2.5, samples=160, smooth] {(1/x)^2*exp(1/x)/(exp(1/x)-1)^2};
+  \addplot[only marks, mark=*, mark size=2.6pt, qmorange] coordinates {(0.2258,0.245)};
+  \node[qmorange, anchor=west, font=\scriptsize, align=left] at (axis cs:0.26,0.2) {鑽石，\SI{298}{K}\\（$\Theta_{\mathrm E} = \SI{1320}{K}$）};
+  \node[qmred, anchor=south east, font=\scriptsize] at (axis cs:2.5,1.0) {杜隆—珀蒂 $3R$};
+  \draw[qmgray, dashed] (axis cs:0.894,0) -- (axis cs:0.894,0.9);
+  \node[qmgray, anchor=north west, font=\scriptsize] at (axis cs:0.9,0.5) {鑽石 \SI{1180}{K}：90\%};
+  \node[font=\small] at (axis cs:0.12,0.12) {\ding{172}};
+  \node[font=\small] at (axis cs:0.45,0.62) {\ding{173}};
+  \node[font=\small] at (axis cs:1.8,0.9) {\ding{174}};
+\end{axis}
+\end{tikzpicture}
+\caption{愛因斯坦固體的莫耳熱容（以 $3R$ 為單位）隨 $\frac{T}{\Theta_{\mathrm E}}$ 的變化。任何固體都落在同一條曲線上，只是 $\Theta_{\mathrm E}$ 不同。
+\ding{172} 低溫：凍結；\ding{173} 解凍區；\ding{174} 高溫：趨向杜隆—珀蒂的 $3R$。橙點是鑽石在室溫的實驗值（\SI{6.1}{\joule\per\mole\per\kelvin}，即 0.245）。}
+\label{fig:c6-einstein}
+\end{figure}
+
+\begin{example}[愛因斯坦的鑽石]
+愛因斯坦用韋伯的鑽石數據，擬合出 $\Theta_{\mathrm E} \approx \SI{1320}{K}$。
+(a) 預測鑽石在 \SI{298}{K} 的 $\Cv$，並與實驗值 \SI{6.1}{\joule\per\mole\per\kelvin} 比較。(b) 鑽石要加熱到多少度，$\Cv$ 才達到 $3R$ 的 90\%？
+\begin{solution}
+(a) $x = \frac{1320}{298} = 4.43$，$\ee^{4.43} \approx 83.9$，活躍程度 $\frac{4.43^2 \times 83.9}{82.9^2} \approx \frac{1647}{6872} \approx 0.240$。
+$\Cv \approx 0.240 \times 24.94 \approx \SI{6.0}{\joule\per\mole\per\kelvin}$，與實驗值 6.1 相差約 2\%。
+(b) 要活躍程度 $= 0.9$。試算：$x = 1.0$ 時 0.921，$x = 1.1$ 時 0.905，$x = 1.12$ 時 0.902，$x = 1.15$ 時 0.897。所以 $x \approx 1.12$，$T \approx \frac{1320}{1.12} \approx \SI{1180}{K}$（圖~\ref{fig:c6-einstein} 中的灰色虛線）。
+\begin{symlist}
+  x & $\frac{\Theta_{\mathrm E}}{T}$；鑽石在室溫 $x = 4.43$，屬「大部分凍結」 \\[3pt]
+  0.9 & 我們定的「接近古典」標準
+\end{symlist}
+一條只有一個參數的公式，就解釋了困擾物理學家三十年的鑽石之謎。這是量子理論第一次走出黑體輻射，解釋了一個完全不同的現象。
+\end{solution}
+\end{example}
+
+\begin{think}[愛因斯坦模型不是故事的結局]
+愛因斯坦假設所有原子以\textbf{同一個}頻率振動，這太簡單了。真實固體的振動是冊B2 第 3、4 章那種\textbf{整體的波}（聲波），頻率由很低一直到某個上限都有。
+低溫時，低頻的長波聲波仍然活躍，所以真實的熱容在極低溫下按 $T^3$ 減小（1912 年的\kw{德拜模型}{Debye model}），而不是愛因斯坦模型預測的指數式急降。
+這個改進要用到 \S\ref{sec:c6-uv} 的「數模式」——把聲波在晶體中的模式數出來，與空腔中的光完全同一個方法！詳細內容留到冊G。
+\end{think}
+
+\subsection{全章總覽：自由度的解凍溫度}
+
+最後，把本章遇到的所有自由度的特徵溫度排在同一條（對數）溫度軸上（圖~\ref{fig:c6-thaw-ladder}）。\textbf{室溫那條線左邊的都活躍，右邊的都凍結}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  % log axis from 10^0 to 10^6 K; 2.2 cm per decade
+  \def\sc{2.2}
+  \draw[->, thick] (0,0) -- (13.6,0) node[right] {$T$（K）};
+  \foreach \p in {0,1,2,3,4,5,6} { \draw (\p*\sc,0.1) -- (\p*\sc,-0.1) node[below] {$10^{\p}$}; }
+  % room temperature
+  \fill[qmorange!15] ({log10(300)*\sc-0.08},-0.1) rectangle ({log10(300)*\sc+0.08},5.5);
+  \node[qmorange, font=\scriptsize, anchor=south] at ({log10(300)*\sc},5.5) {室溫 \SI{300}{K}};
+  % items: value, height, label, color
+  \foreach \v/\h/\t/\c/\a in {0.318/4.60/{O$_2$ 轉動 \SI{2.1}{K}}/qmteal/west, 0.459/4.10/{N$_2$ 轉動 \SI{2.9}{K}}/qmteal/west, 1.93/3.60/{H$_2$ 轉動、鉛晶格 \SI{85}{K}}/qmteal/west, 2.489/3.10/{I$_2$ 振動 \SI{308}{K}}/qmblue/west, 2.906/2.60/{Cl$_2$ 振動 \SI{805}{K}}/qmblue/west, 3.121/2.10/{鑽石晶格 \SI{1320}{K}}/qmgreen/west, 3.353/1.60/{O$_2$ 振動 \SI{2256}{K}}/qmblue/west, 3.528/1.10/{N$_2$ 振動 \SI{3374}{K}}/qmblue/west, 3.802/0.60/{H$_2$ 振動 \SI{6332}{K}}/qmblue/west, 5.362/2.6/{氦的電子 \SI{2.3e5}{K}}/qmpurple/east, 5.477/3.2/{繞鍵軸轉動 $\sim$\SI{3e5}{K}}/qmpurple/east} {
+    \draw[\c, thick] ({\v*\sc},0) -- ({\v*\sc},\h);
+    \fill[\c] ({\v*\sc},\h) circle (1.8pt);
+    \node[\c, anchor=\a, font=\scriptsize] at ({\v*\sc+0.05},\h) {\t};
+  }
+  \node[font=\small, qmteal!70!black, anchor=west] at (0,5.6) {\textbf{左：活躍（古典）}};
+  \node[font=\small, qmred, anchor=east] at (13.4,5.6) {\textbf{右：凍結（量子）}};
+\end{tikzpicture}
+\caption{本章各種自由度的特徵溫度（對數軸；振動、晶格與電子為 $\Theta = \frac{\Delta E}{\kB}$，轉動按慣例為 $\Theta_{\text{轉}} = \frac{\Delta E}{2\kB}$，繞鍵軸轉動則直接用 $\frac{\Delta E}{\kB}$ 估計）。青綠：轉動（\SI{85}{K} 處鉛的晶格振動與氫的轉動重疊）；綠：晶格振動；藍：分子振動；紫：原子內部。
+在某個溫度 $T$，$\Theta$ 遠低於 $T$ 的自由度活躍，遠高於 $T$ 的凍結，接近 $T$ 的部分解凍。在室溫（橙色豎線），
+轉動和重原子的晶格振動活躍，大部分分子振動凍結，Cl$_2$、I$_2$ 正在解凍，原子內部完全凍結。}
+\label{fig:c6-thaw-ladder}
+\end{figure}
+
+\conceptcard{量子振子的平均能量}{mean energy of a quantum oscillator}
+{一個能量只能取 $nh\nu$ 的振子，在溫度 $T$ 的平均能量 $\ev{E} = \frac{h\nu}{\ee^{\frac{h\nu}{\kB T}} - 1}$。高溫時 $\approx \kB T$（古典均分），低溫時 $\approx h\nu\,\ee^{-\frac{h\nu}{\kB T}}$（凍結）。}
+{N$_2$ 振動在 \SI{300}{K}：古典值的 $\num{1.5e-4}$；Cl$_2$ 振動：活躍程度 0.56；鑽石在室溫：0.24；鉛在室溫：0.99。}
+{黑體輻射（普朗克定律）；固體熱容（愛因斯坦、德拜模型）；雷射和原子鐘中估計熱激發的比例；半導體中載子的熱激發（冊D）。}
+{\textbf{樓梯上的皮球}：溫度越高，皮球被踢得越高。樓梯很矮（高溫）時，皮球的平均高度與斜坡上沒有分別；樓梯很高（低溫）時，皮球幾乎總是停在最底一級。}
+
+\begin{keyidea}[通往冊E 第 8 章與冊G]
+\begin{itemize}
+  \item \textbf{冊E 第 8 章（量子諧振子）}會由薛丁格方程推出能階 $E_n = \left(n + \frac{1}{2}\right)h\nu$，本章只用了它「等距的台階」這個性質。
+  \item \textbf{第 7 章}會證明本節借用的波茲曼因子 $\ee^{-\frac{E}{\kB T}}$，並用它計算分子速率分佈。
+  \item \textbf{冊G（統計力學）}會把本節的「加權平均」系統化為\kw{配分函數}{partition function} $Z = \sum \ee^{-\frac{E_i}{\kB T}}$（本節的 $S = \frac{1}{1 - q}$ 就是振子的配分函數），
+        並處理德拜模型、轉動的完整量子計算（包括氫的兩種自旋狀態）、以及電子對金屬熱容的貢獻。
+\end{itemize}
+\end{keyidea}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「量子公式證明了能量均分是錯的」]
+\textbf{不全對。}能量均分是量子公式的\textbf{高溫極限}。
+\textbf{為什麼錯：}當 $\kB T \gg h\nu$ 時，$\ev{E} \approx \kB T - \frac{1}{2}h\nu$，熱容與古典完全相同（圖~\ref{fig:c6-planck-oscillator} \ding{174}）。
+\textbf{正確說法：}能量均分在「台階遠小於零錢」時正確，否則要用量子公式。就像牛頓力學是相對論在低速時的極限一樣，古典物理不是被推翻，而是被劃定了範圍。
+\end{think}
+
+\begin{think}[常見誤解二：「$\ev{n}$ 是小數，表示振子裝了半個能量子」]
+\textbf{不對。}每一刻振子都裝着整數份能量（0、1、2……）。
+\textbf{為什麼錯：}$\ev{n}$ 是\textbf{平均值}：如果 90\% 的時間是 0、10\% 的時間是 1，平均就是 0.1。就像一個家庭平均有 1.3 個小孩。
+\textbf{正確說法：}能量子不可分割；平均量子數可以是任何正數。
+\end{think}
+
+\begin{think}[常見誤解三：「愛因斯坦模型完全準確」]
+\textbf{不對。}它抓住了凍結的主要物理，在中高溫與實驗吻合得很好（例如鑽石室溫差約 2\%），但在極低溫下預測熱容下降得太快。
+\textbf{正確說法：}真實固體有一整個頻率範圍的振動，德拜模型（冊G）在低溫給出正確的 $T^3$ 規律。
+\end{think}
+
+\begin{physmeaning}[物理意義：一條公式，兩個世界]
+\textbf{1. 為什麼重要：}$\frac{h\nu}{\ee^{\frac{h\nu}{\kB T}} - 1}$ 同時解釋了黑體輻射（光）和固體比熱（物質），把古典均分與量子凍結統一在同一條平滑的曲線上。
+它說明：古典與量子不是兩套互不相干的物理，而是同一套物理在 $x \ll 1$ 和 $x \gg 1$ 的兩端。
+
+\textbf{2. 接近古典的例子：}室溫下的鉛、銀、金；收音機波段的電磁模式。
+\textbf{量子效應主導的例子：}室溫下的鑽石、分子振動；任何物質在液氦溫度下；可見光模式。
+
+\textbf{3. 科技應用：}低溫物理和量子電腦的冷卻設計；用熱容量度估計新材料的「硬度」（$\Theta_{\mathrm E}$ 或德拜溫度越高，材料越硬、聲速越快）；
+用黑體譜量度宇宙背景輻射的溫度 \SI{2.725}{K}。
+\end{physmeaning}
+
+\begin{simplebox}
+量子振子的能量像樓梯，一級高 $h\nu$。熱運動像不停踢皮球：天氣熱（零錢多）時皮球常常飛上很多級，平均能量就是古典的 $\kB T$；
+天氣冷（零錢少）時皮球幾乎總是停在最低一級，平均能量接近零。普朗克的公式 $\frac{h\nu}{\ee^{\frac{h\nu}{\kB T}} - 1}$ 把這兩種情況和中間的過渡一次過描述。
+用它算鑽石：碳原子的樓梯很高，室溫下只有四分之一的「活躍程度」——正好是實驗量到的 $\frac{1}{4} \times 3R$。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 量子振子：$E_n = nh\nu$；平均能量 $\ev{E} = \frac{h\nu}{\ee^{\frac{h\nu}{\kB T}} - 1}$（用波茲曼因子和等比級數推出）。
+  \item 高溫極限：$\ev{E} \approx \kB T - \frac{1}{2}h\nu$，熱容回到古典；低溫極限：$\ev{E} \approx h\nu\,\ee^{-\frac{h\nu}{\kB T}}$，凍結。
+  \item 活躍程度 $\frac{x^2\ee^x}{(\ee^x - 1)^2}$，$x = \frac{\Theta}{T}$：解釋了 O$_2$、Cl$_2$ 的熱容和振動之謎的整條趨勢。
+  \item 愛因斯坦固體：$\Cv = 3R\frac{x^2\ee^x}{(\ee^x - 1)^2}$；鑽石（$\Theta_{\mathrm E} \approx \SI{1320}{K}$）室溫約 \SI{6.0}{\joule\per\mole\per\kelvin}。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c6-summary}
+% ------------------------------------------------------------
+
+本章由一張實驗表出發（不同氣體的莫耳熱容不同），學會了兩個判斷方法（數平方項；能階間隔與 $\kB T$ 比較），
+用一條定理（能量均分）解釋了大部分數字，再用它的失敗（凍結、紫外災變）看到了量子物理的入口。下表把全章濃縮成一頁。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{4.9cm} >{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+問題 & 概念 & 關鍵公式／方法 & 要記住的重點 \\
+\midrule
+Q1 帳戶是什麼？怎樣數？ & 自由度、平方項 & 判斷方法：數平方項；氣體分子 3、彈簧 2、啞鈴 $3 + 2 + 2$ & 動能位能分開數；$v^2$ 拆成三項；非平方項不算 \\
+Q2 每個帳戶分多少？ & 能量均分定理 & $\ev{\text{每項}} = \frac{1}{2}\kB T$；$U = \frac{f}{2}N\kB T$；$\Cv = \frac{f}{2}R$ & 三個條件：熱平衡、古典、平方項；碰撞令分配公平 \\
+Q3 雙原子的 5 從哪來？ & 轉動慣量檢查法 & 平動 3 $+$ 轉動 2 $= 5$；$\frac{5}{2}R \approx \SI{20.8}{\joule\per\mole\per\kelvin}$ & 核在軸上不算轉；振動在室溫多數凍結 \\
+Q4 固體呢？ & 杜隆—珀蒂定律 & $\Cv = 3R \approx \SI{25}{\joule\per\mole\per\kelvin}$；判斷方法：$cM$ 與 $3R$ 比較 & 鋁鉛 $c$ 差 7 倍，$cM$ 相近；鑽石例外 \\
+Q5 為什麼隨溫度變？ & 能階、凍結、解凍 & 判斷方法：$x = \frac{\Delta E}{\kB T}$；$\Delta E_{\text{振}} = h\nu$，$\Delta E_{\text{轉}} = \frac{\hbar^2}{I}$ & $x \lesssim 1$ 活躍，$x \gtrsim 10$ 凍結；氫氣的階梯 \\
+Q6 光也均分嗎？ & 模式、紫外災變 & 判斷方法：數模式；$N = \frac{8\pi V\nu^3}{3c^3}$；$u_\nu = \frac{8\pi\nu^2\kB T}{c^3}$ & 模式無限多 $\Rightarrow$ 無限能量；高頻模式凍結 \\
+Q7 正確的理論？ & 量子振子、愛因斯坦固體 & $\ev{E} = \frac{h\nu}{\ee^{\frac{h\nu}{\kB T}} - 1}$；活躍程度 $\frac{x^2\ee^x}{(\ee^x - 1)^2}$ & 高溫回到 $\kB T$；低溫指數式凍結 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\subsection*{本章重要公式}
+
+{\renewcommand{\arraystretch}{1.65}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{6.8cm} >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+\endfirsthead
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+定容莫耳熱容 & $Q = n\Cv\Delta T$；$\Cv = \frac{1}{n}\frac{\Delta U}{\Delta T}$（體積不變） & 式~\eqref{eq:c6-Q-nCv}、\eqref{eq:c6-Cv-from-U} \\
+比熱容與莫耳熱容 & $\Cv = Mc_V$ & 式~\eqref{eq:c6-Cv-Mc} \\
+單原子氣體 & $U = \frac{3}{2}nRT$，$\Cv = \frac{3}{2}R \approx \SI{12.47}{\joule\per\mole\per\kelvin}$ & 式~\eqref{eq:c6-U-mono}、\eqref{eq:c6-Cv-mono} \\
+動能拆成三個平方項 & $K = \frac{1}{2}mv_x^2 + \frac{1}{2}mv_y^2 + \frac{1}{2}mv_z^2$ & 式~\eqref{eq:c6-K-split} \\
+彈簧振子 & $E = \frac{1}{2}mv^2 + \frac{1}{2}k_{\mathrm s}x^2$（$f = 2$） & 式~\eqref{eq:c6-spring-E} \\
+雙原子分子的能量 & 平動 3 $+$ 轉動 2 $+$ 振動 2 & 式~\eqref{eq:c6-dumbbell-E} \\
+能量均分定理 & 每個平方項平均 $\frac{1}{2}\kB T$ & 式~\eqref{eq:c6-equip} \\
+內能與莫耳熱容 & $U = \frac{f}{2}N\kB T = \frac{f}{2}nRT$；$\Cv = \frac{f}{2}R$ & 式~\eqref{eq:c6-U-general}、\eqref{eq:c6-Cv-f} \\
+換尺論證（選讀） & $\ev{ax^2} = \kB T \times \frac{\sum u^2\ee^{-u^2}}{\sum\ee^{-u^2}} = \frac{1}{2}\kB T$ & 式~\eqref{eq:c6-scaling} \\
+雙原子氣體 & $\Cv = \frac{5}{2}R$（振動凍結）或 $\frac{7}{2}R$（振動活躍） & 式~\eqref{eq:c6-Cv-diatomic} \\
+非直線形分子 & $\Cv = 3R$（振動凍結） & 式~\eqref{eq:c6-Cv-nonlinear} \\
+振動模式數 & $3N_{\text{原子}} - 5$（直線）；$3N_{\text{原子}} - 6$（非直線） & 式~\eqref{eq:c6-vib-modes} \\
+杜隆—珀蒂定律 & $U = 3nRT$，$\Cv = 3R \approx \SI{24.9}{\joule\per\mole\per\kelvin}$ & 式~\eqref{eq:c6-dulong-petit} \\
+能階間隔 & $\Delta E_{\text{振}} = h\nu$，$\Delta E_{\text{轉}} = \frac{\hbar^2}{I}$；$x = \frac{\Delta E}{\kB T}$ & 式~\eqref{eq:c6-steps} \\
+空腔的模式數 & $N(\nu) = \frac{8\pi V\nu^3}{3c^3}$；$\Delta N = \frac{8\pi V\nu^2}{c^3}\Delta\nu$ & 式~\eqref{eq:c6-mode-count}、\eqref{eq:c6-mode-density} \\
+瑞利—金斯定律 & $u_\nu = \frac{8\pi\nu^2\kB T}{c^3}$ & 式~\eqref{eq:c6-rj} \\
+普朗克定律 & $u_\nu = \frac{8\pi h\nu^3}{c^3}\frac{1}{\ee^{\frac{h\nu}{\kB T}} - 1}$ & 式~\eqref{eq:c6-planck} \\
+量子振子的平均能量 & $\ev{E} = \frac{h\nu}{\ee^{\frac{h\nu}{\kB T}} - 1}$；高溫 $\approx \kB T - \frac{1}{2}h\nu$ & 式~\eqref{eq:c6-planck-avg} \\
+活躍程度 & $\frac{\Delta\ev{E}}{\Delta T} = \kB\frac{x^2\ee^x}{(\ee^x - 1)^2}$ & 式~\eqref{eq:c6-einstein-function} \\
+愛因斯坦固體 & $\Cv = 3R\frac{x^2\ee^x}{(\ee^x - 1)^2}$，$x = \frac{\Theta_{\mathrm E}}{T}$ & 式~\eqref{eq:c6-einstein-solid} \\
+\end{longtable}}
+
+\subsection*{本章重要常數與數據}
+
+{\renewcommand{\arraystretch}{1.4}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{8.4cm}@{}}
+\toprule
+名稱 & 數值 \\
+\midrule
+\endfirsthead
+\toprule
+名稱 & 數值 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$\kB$、$R$、$h$ & \SI{1.38e-23}{\joule\per\kelvin}；\SI{8.314}{\joule\per\mole\per\kelvin}；\SI{6.626e-34}{\joule\second}（$\hbar = \SI{1.055e-34}{\joule\second}$） \\
+$\frac{1}{2}\kB T$（\SI{300}{K}） & \SI{2.07e-21}{J} $\approx$ \SI{0.013}{eV} \\
+$\frac{3}{2}R$、$\frac{5}{2}R$、$3R$、$\frac{7}{2}R$ & 12.47、20.79、24.94、29.10（\si{\joule\per\mole\per\kelvin}） \\
+氣體 $\frac{\Cv}{R}$（\SI{25}{\degreeCelsius}） & He、Ne、Ar 1.50；H$_2$ 2.47；N$_2$ 2.50；O$_2$ 2.53；CO 2.51；Cl$_2$ 3.08；H$_2$O 3.04；NH$_3$ 3.29；CH$_4$ 3.29；CO$_2$ 3.47 \\
+固體 $cM$（\si{\joule\per\mole\per\kelvin}） & Al 24.3；Fe 25.1；Cu 24.5；Ag 25.4；Au 25.4；Pb 26.5；Si 19.8；Be 16.4；鑽石 6.1 \\
+轉動特徵溫度 $\Theta_{\text{轉}}$ & H$_2$ \SI{85.3}{K}；HCl \SI{15.2}{K}；N$_2$ \SI{2.88}{K}；CO \SI{2.78}{K}；O$_2$ \SI{2.08}{K} \\
+振動特徵溫度 $\Theta_{\text{振}}$ & H$_2$ 6332；HCl 4227；N$_2$ 3374；CO 3103；O$_2$ 2256；Cl$_2$ 805；Br$_2$ 463；I$_2$ \SI{308}{K} \\
+愛因斯坦溫度 $\Theta_{\mathrm E}$（約） & 鑽石 \SI{1320}{K}；鉛約 \SI{85}{K} \\
+N$_2$ 的轉動慣量、振動頻率 & $I_\perp \approx \SI{1.40e-46}{\kilogram\square\metre}$；$\nu \approx \SI{7.0e13}{Hz}$（$h\nu \approx \SI{0.29}{eV}$） \\
+模式分界頻率 $\frac{\kB T}{h}$ & \SI{300}{K}：\SI{6.2e12}{Hz}（\SI{48}{\micro\metre}）；\SI{5800}{K}：\SI{1.2e14}{Hz} \\
+判斷標準 & $x = \frac{\Delta E}{\kB T}$：$\lesssim 1$ 活躍；1 至 5 部分解凍；$\gtrsim 10$ 凍結 \\
+\end{longtable}}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+莫耳熱容（molar heat capacity）・定容莫耳熱容（molar heat capacity at constant volume）・定壓莫耳熱容（molar heat capacity at constant pressure）・
+內能（internal energy）・單原子氣體（monatomic gas）・雙原子氣體（diatomic gas）・多原子氣體（polyatomic gas）・
+自由度（degree of freedom）・平方自由度（quadratic degree of freedom）・平動（translation）・轉動（rotation）・轉動慣量（moment of inertia）・
+轉動動能（rotational kinetic energy）・質心（center of mass）・約化質量（reduced mass）・啞鈴模型（dumbbell model）・
+能量均分定理（equipartition theorem）・熱平衡（thermal equilibrium）・波茲曼因子（Boltzmann factor）・加權平均（weighted average）・歸一化（normalization）・
+方均根（root mean square）・熱雜訊（thermal noise）・$\kB TC$ 雜訊（kTC noise）・二維氣體（two-dimensional gas）・布朗運動（Brownian motion）・
+原子力顯微鏡（atomic force microscope）・熱調諧法（thermal tune method）・直線形分子（linear molecule）・非直線形分子（nonlinear molecule）・
+玻爾半徑（Bohr radius）・振動頻率（vibrational frequency）・振動自由度（vibrational degree of freedom）・振動模式（vibrational mode）・
+氦氧混合氣（heliox）・正則模（normal mode）・晶格（crystal lattice）・杜隆—珀蒂定律（Dulong--Petit law）・原子量（atomic weight）・氫鍵（hydrogen bond）・
+凍結（frozen out）・解凍（thawing）・激發（excitation）・量子化（quantization）・能階（energy level）・基態（ground state）・激發態（excited state）・
+特徵溫度（characteristic temperature）・正氫（orthohydrogen）・仲氫（parahydrogen）・零點能（zero-point energy）・
+空腔（cavity）・黑體（blackbody）・駐波（standing wave）・模式（mode）・橫波（transverse wave）・偏振（polarization）・模式密度（mode density）・
+光譜能量密度（spectral energy density）・瑞利—金斯定律（Rayleigh--Jeans law）・紫外災變（ultraviolet catastrophe）・普朗克定律（Planck's law）・
+能量子（quantum of energy）・量子數（quantum number）・等比級數（geometric series）・愛因斯坦固體（Einstein solid）・愛因斯坦溫度（Einstein temperature）・
+德拜模型（Debye model）・配分函數（partition function）
+\par}
+
+\begin{keyidea}[通往後續各章與各冊]
+\begin{itemize}
+  \item \textbf{第 7 章（分子速率分佈與波茲曼因子）}：本章多次借用的 $\ee^{-\frac{E}{\kB T}}$ 會在那裏正式建立；能量均分的「$\frac{1}{2}\kB T$」會由馬克士威分佈直接算出來；
+        \S\ref{sec:c6-freezing} 的「能量有高有低、解凍是漸進的」會變成定量的分佈尾巴。
+  \item \textbf{第 8 章（熱力學第一定律）}：$\Cv$ 在那裏與功結合：$\Cp = \Cv + R$，$\gamma = \frac{\Cp}{\Cv} = 1 + \frac{2}{f}$（單原子 $\frac{5}{3}$、雙原子 $\frac{7}{5}$），
+        並決定聲速和絕熱過程。本章的 $f$ 是它們的根源。
+  \item \textbf{第 10 章（熵）}：熱力學第三定律要求 $T \to 0$ 時 $\Cv \to 0$——本章的「凍結」正是它的微觀原因。
+  \item \textbf{冊E 第 1 章}（黑體輻射）與\textbf{第 8 章}（量子諧振子）：普朗克的 $h\nu$、能階 $\left(n + \frac{1}{2}\right)h\nu$；\textbf{冊E 第 11 章}：玻色與費米統計。
+  \item \textbf{冊G（統計力學）}：配分函數、德拜模型、轉動能階的完整計算、金屬中電子的熱容。
+\end{itemize}
+\end{keyidea}
+
+\begin{keyidea}[下一章預告]
+本章一直在談「平均」：每個平方項\textbf{平均} $\frac{1}{2}\kB T$。但平均背後藏着一個分佈——有些分子快、有些慢；有些振子被踢上了高能階、大部分留在基態。
+第 7 章《分子速率分佈與波茲曼因子》會把這個分佈畫出來：馬克士威速率分佈告訴我們有多少分子跑得比聲速快、多少快到可以逃離地球；
+波茲曼因子 $\ee^{-\frac{E}{\kB T}}$ 則解釋大氣為什麼越高越稀薄、化學反應為什麼升溫 \SI{10}{\degreeCelsius} 就快一倍，
+也為本章「台階與零錢」的判斷方法提供嚴格的根據。
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c6-problems}
+% ------------------------------------------------------------
+
+除特別說明外，取 $\kB = \SI{1.38e-23}{\joule\per\kelvin}$、$R = \SI{8.314}{\joule\per\mole\per\kelvin}$、$h = \SI{6.626e-34}{\joule\second}$、$\NA = \SI{6.022e23}{\per\mole}$，
+氣體當作理想氣體，「$\Cv$」指定容莫耳熱容。標有「證明」的題目要一步一步推導；標有「概念」的題目要用文字完整回答，並附一個類比。
+
+\begin{enumerate}[label=\textbf{6.\arabic*}, leftmargin=3.2em]
+  \item \textbf{（單原子氣體的熱容）}一個容積固定的鋼瓶裝有 \SI{3.0}{mol} 氖氣，由 \SI{20}{\degreeCelsius} 加熱到 \SI{80}{\degreeCelsius}。
+    \begin{enumerate}[label=(\alph*)]
+      \item 氖氣吸收了多少熱？
+      \item 每個氖原子的平均動能增加了多少（J 和 eV）？
+      \item 若鋼瓶改裝 \SI{3.0}{mol} 氮氣，同樣升溫需要多少熱？為什麼較多？
+    \end{enumerate}
+  \item \textbf{（由比熱容讀帳戶數）}下列氣體在 \SI{25}{\degreeCelsius} 的定容比熱容分別是：氦 \SI{3116}{\joule\per\kilogram\per\kelvin}（$M = \SI{0.004003}{\kilogram\per\mole}$）、
+    一氧化碳 \SI{744}{\joule\per\kilogram\per\kelvin}（$M = \SI{0.02801}{\kilogram\per\mole}$）、甲烷 \SI{1707}{\joule\per\kilogram\per\kelvin}（$M = \SI{0.01604}{\kilogram\per\mole}$）。
+    求每種氣體的 $\Cv$ 和 $\frac{2\Cv}{R}$，並用分子的形狀解釋結果。為什麼甲烷不是整數？
+  \item \textbf{（數平方項）}用數平方項的方法求下列系統的 $f$ 和熱平衡時的平均能量：
+    \begin{enumerate}[label=(\alph*)]
+      \item 一粒小珠套在一個\textbf{水平放置}的光滑圓環上，只能沿圓環滑動；
+      \item 一個剛性雙原子分子被吸附在平滑表面上，只能在表面上平動、只能繞垂直於表面的軸轉動；
+      \item 一個原子被困在三個方向彈簧常數各不相同的碗形位能井中；
+      \item 一個小幅擺動、可以向任何方向擺的單擺（「圓錐擺」）；
+      \item 一粒剛性的非直線形分子（如 H$_2$O，不計振動）。
+    \end{enumerate}
+  \item \textbf{（證明：$x$ 方向的帳戶）}第 5 章用分子撞牆推出 $p = \frac{1}{3}\frac{N}{V}m\ev{v^2}$，並用了各向同性 $\ev{v_x^2} = \ev{v_y^2} = \ev{v_z^2}$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 結合 $pV = N\kB T$，證明 $\ev{\frac{1}{2}mv_x^2} = \frac{1}{2}\kB T$。
+      \item 冊B2 第 1 章證明簡諧振子的時間平均動能等於時間平均位能。說明這與「彈簧振子兩個平方項各分 $\frac{1}{2}\kB T$」一致。
+      \item （概念）若一個容器中的氣體「只在 $x$ 方向來回跑」（例如剛由一個窄縫射入），它處於熱平衡嗎？能量均分會怎樣令它改變？
+    \end{enumerate}
+  \item \textbf{（熱擾動的大小）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 卡文迪許式的扭秤，懸絲的扭轉常數 $\kappa = \SI{1.0e-7}{\newton\metre\per\radian}$（扭轉位能 $\frac{1}{2}\kappa\theta^2$）。求 \SI{300}{K} 時扭轉角的方均根熱擾動。
+      \item 重力波探測器的一面 \SI{40}{kg} 鏡子用 \SI{0.60}{m} 長的懸線吊着，像一個單擺（等效彈簧常數 $\frac{mg}{L}$）。求 \SI{300}{K} 時它水平位置的方均根熱擾動。
+      \item （概念）這些擾動會隨溫度怎樣變化？要把 (b) 的擾動減半，溫度要降到多少？
+    \end{enumerate}
+  \item \textbf{（混合氣體）}一個密封剛性容器中有 \SI{2.0}{mol} 氦和 \SI{3.0}{mol} 氮，溫度 \SI{300}{K}。
+    (a) 求混合氣體的總熱容（\si{\joule\per\kelvin}）和內能（隨溫度變的部分）。(b) 給它 \SI{5.0}{kJ} 的熱，溫度升多少？
+    (c) 熱平衡後，一個氦原子和一個氮分子的平均\textbf{平動}能各是多少？平均\textbf{總}能量呢？
+  \item \textbf{（分子有多快地轉？）}氮分子繞垂直於鍵的軸的轉動慣量 $I = \SI{1.40e-46}{\kilogram\square\metre}$。
+    (a) 用能量均分求 \SI{300}{K} 時繞一條軸的角速度方均根值，以及兩條軸合起來的方均根角速度 $\sqrt{\ev{\omega_1^2 + \omega_2^2}}$。
+    (b) 換算成每秒轉幾圈，與氮的振動頻率 \SI{7.03e13}{Hz} 比較。(c) 為什麼一個「每秒轉一萬億圈」的轉動能被熱運動推動，而較慢的振動卻被凍結？（提示：比較的不是頻率，而是什麼？）
+  \item \textbf{（杜隆—珀蒂定律的應用）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 只用莫耳質量 \SI{0.1951}{\kilogram\per\mole}，預測鉑的比熱容。
+      \item 一塊 \SI{0.50}{kg} 的未知金屬在沸水（\SI{100}{\degreeCelsius}）中加熱後，放進 \SI{0.20}{kg}、\SI{20.0}{\degreeCelsius} 的水中（忽略容器吸熱），最後溫度 \SI{29.6}{\degreeCelsius}。
+            求金屬的比熱容，並用杜隆—珀蒂定律估計它的莫耳質量。
+      \item 候選金屬有銀（\SI{107.9}{\gram\per\mole}，密度 \SI{10.5}{\gram\per\cubic\centi\metre}）和錫（\SI{118.7}{\gram\per\mole}，密度 \SI{7.3}{\gram\per\cubic\centi\metre}）。
+            單憑 (b) 能否分辨？還需要量什麼？
+    \end{enumerate}
+  \item \textbf{（高溫的氮氣）}氮分子振動的 $\Theta_{\text{振}} = \SI{3374}{K}$。
+    (a) 用活躍程度 $\frac{x^2\ee^x}{(\ee^x - 1)^2}$ 求 \SI{2000}{K} 時氮的 $\frac{\Cv}{R}$。
+    (b) 把 \SI{1.0}{mol} 氮氣在定容下由 \SI{1900}{K} 加熱到 \SI{2100}{K}，需要多少熱？若誤用 $\frac{5}{2}R$，會低估多少百分比？
+  \item \textbf{（判斷方法：能階間隔與 $\kB T$）}氯化氫（HCl）的 $\Theta_{\text{轉}} = \SI{15.2}{K}$（第一級轉動台階 $2\kB\Theta_{\text{轉}}$）、$\Theta_{\text{振}} = \SI{4227}{K}$；
+    一氧化碳的 $\Theta_{\text{轉}} = \SI{2.78}{K}$、$\Theta_{\text{振}} = \SI{3103}{K}$。對兩種氣體，在 \SI{20}{K}（設仍是低壓氣體）、\SI{300}{K}、\SI{1500}{K} 三個溫度：
+    求轉動和振動的 $x$，判斷每種自由度的狀態，並估計 $\frac{\Cv}{R}$。
+  \item \textbf{（重氫）}重氫分子 D$_2$ 的兩個原子各重約 2 倍於氫原子，化學鍵（彈簧常數與鍵長）與 H$_2$ 相同。
+    (a) D$_2$ 的轉動慣量是 H$_2$ 的幾倍？轉動特徵溫度約是多少？（H$_2$ 為 \SI{85.3}{K}。）
+    (b) 振動頻率是 H$_2$ 的幾倍（提示：$\nu \propto \sqrt{\frac{k_{\mathrm s}}{\mu}}$，冊B2 第 1 章）？振動特徵溫度約是多少？
+    (c) 在 \SI{60}{K}，H$_2$ 和 D$_2$ 哪一個的 $\Cv$ 較大？為什麼？
+  \item \textbf{（數模式）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 一條結他弦長 \SI{0.65}{m}，弦上波速 \SI{400}{\metre\per\second}。頻率低於 \SI{2000}{Hz} 的振動模式有幾個？
+      \item 一間 \SI{4}{m} $\times$ \SI{5}{m} $\times$ \SI{3}{m} 的房間，聲速 \SI{343}{\metre\per\second}。聲波是縱波（只有一種「偏振」），頻率低於 \SI{100}{Hz} 的聲學模式大約有幾個？
+      \item （概念）為什麼細小房間播低音時常常有某些音特別「轟」，而高音就沒有這個問題？
+    \end{enumerate}
+  \item \textbf{（瑞利—金斯與普朗克）}太陽表面 $T = \SI{5800}{K}$。對頻率 \SI{1.0e13}{Hz}（遠紅外）、\SI{5.0e14}{Hz}（綠光）、\SI{1.5e15}{Hz}（紫外），
+    求 $x = \frac{h\nu}{\kB T}$ 和普朗克值與瑞利—金斯值之比 $\frac{x}{\ee^x - 1}$。說明古典理論在哪個頻率「還可以」、在哪個頻率「錯得離譜」。
+  \item \textbf{（量子振子）}一氧化碳振動的 $\Theta = \SI{3103}{K}$。
+    (a) 求 \SI{300}{K} 和 \SI{3000}{K} 時的平均量子數 $\ev{n} = \frac{1}{\ee^x - 1}$ 和平均振動能量（eV）。
+    (b) 振子處於基態的機率是 $1 - \ee^{-x}$（由等比級數推出，見習題 6.16）。兩個溫度下各是多少？
+    (c) 用 (a)(b) 說明「凍結」的意思。
+  \item \textbf{（愛因斯坦固體）}某金屬的愛因斯坦溫度 $\Theta_{\mathrm E} = \SI{240}{K}$。
+    (a) 求它在 \SI{50}{K}、\SI{100}{K}、\SI{300}{K} 的 $\Cv$。
+    (b) 在什麼溫度 $\Cv$ 等於 $3R$ 的一半？（用試算法。）
+    (c) 若在 \SI{300}{K} 量得的 $cM$ 比 $3R$ 低 5\%，杜隆—珀蒂定律對它還「適用」嗎？
+  \item \textbf{（證明：基態的機率）}用 \S\ref{sec:c6-quantum} 的等比級數：
+    \begin{enumerate}[label=(\alph*)]
+      \item 證明量子振子處於第 $n$ 級的機率是 $P_n = (1 - q)q^n$（$q = \ee^{-x}$），並驗證所有 $P_n$ 加起來等於 1。
+      \item 求 N$_2$（\SI{300}{K}，$x = 11.25$）、Cl$_2$（\SI{300}{K}，$\Theta = \SI{805}{K}$）、I$_2$（\SI{300}{K}，$\Theta = \SI{308}{K}$）的基態機率 $P_0$。
+      \item 用 $\ev{n} = \sum nP_n$ 驗證 $\ev{n} = \frac{q}{1 - q}$。
+    \end{enumerate}
+  \item \textbf{（概念：同樣的熱，不同的壓強）}兩個相同的 \SI{10}{L} 剛性容器各裝 \SI{1.0}{mol} 氦和 \SI{1.0}{mol} 氮，溫度相同。各給 \SI{100}{J} 的熱。
+    (a) 各升溫多少？(b) 壓強各增加多少？(c) 用「帳戶」類比解釋為什麼氦的壓強增加得較多。
+  \item \textbf{（概念：星際分子雲）}星際分子雲的溫度約 \SI{10}{K}，主要成分是 H$_2$，但天文學家幾乎總是觀測 CO 的轉動譜線（\SI{115}{GHz}）來追蹤它。
+    (a) 用判斷方法比較 \SI{10}{K} 時 H$_2$（第一級轉動台階 $\SI{171}{K} \times \kB$）和 CO（$\SI{5.56}{K} \times \kB$）的轉動狀態。
+    (b) 由此解釋為什麼冷的 H$_2$ 幾乎「看不見」。（H$_2$ 沒有電偶極矩也是原因之一，這裏只考慮能階。）
+    (c) 用「最低存款額」的類比向朋友解釋。
+\end{enumerate}
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c6-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成以下部分：
+\textbf{題目}（重述）、\textbf{思路}（這題在考什麼、該用哪個方法、為什麼）、
+\textbf{步驟}（完整計算，並說明每一步在做什麼）、\textbf{答案}、
+\textbf{檢查與意義}（答案合不合理、它告訴我們什麼）、\textbf{常見錯誤}。概念題另附\textbf{類比}。
+建議先自己做，卡住時只看「思路」，再試一次，最後才看完整步驟。
+
+% ---------- 6.1 ----------
+\begin{solbox}{6.1}{單原子氣體的熱容}
+\sollabel{題目}\SI{3.0}{mol} 氖氣定容由 \SI{20}{\degreeCelsius} 加熱到 \SI{80}{\degreeCelsius}。(a) 吸熱；(b) 每個原子平均動能的增加；(c) 改為氮氣時的吸熱。
+
+\sollabel{思路}定容 $\Rightarrow Q = n\Cv\Delta T$（式~\eqref{eq:c6-Q-nCv}）。氖是單原子，$\Cv = \frac{3}{2}R$；氮是雙原子，室溫附近 $\Cv = \frac{5}{2}R$。每個原子的平均動能 $\frac{3}{2}\kB T$。
+
+\sollabel{步驟}
+$\Delta T = \SI{60}{K}$。
+\textbf{(a)} $Q = 3.0 \times 12.47 \times 60\ \si{J} \approx \SI{2245}{J} \approx \SI{2.2}{kJ}$。
+
+\textbf{(b)} $\Delta\ev{K} = \frac{3}{2}\kB\Delta T = 1.5 \times \num{1.38e-23} \times 60\ \si{J} \approx \SI{1.24e-21}{J}$；除以 \SI{1.602e-19}{\joule\per\electronvolt} 得約 \SI{7.8e-3}{eV}。
+
+\textbf{(c)} $Q = 3.0 \times 20.785 \times 60\ \si{J} \approx \SI{3741}{J} \approx \SI{3.7}{kJ}$。
+\begin{symlist}
+  \Delta\ev{K} & 每個原子平動能的增加，與氣體種類無關 \\[3pt]
+  20.785 & $\frac{5}{2}R$（\si{\joule\per\mole\per\kelvin}）：3 平動 $+$ 2 轉動
+\end{symlist}
+
+\sollabel{答案}(a) 約 \SI{2.2}{kJ}；(b) 約 \SI{1.24e-21}{J}，即 \SI{7.8e-3}{eV}；(c) 約 \SI{3.7}{kJ}，是氖的 $\frac{5}{3}$ 倍。
+
+\sollabel{檢查與意義}驗算 (a)：$N\Delta\ev{K} = 3.0 \times \num{6.022e23} \times \num{1.242e-21} \approx \SI{2244}{J}$ \checkmark。
+氮多出的熱全部進了轉動帳戶：每個氮分子升溫時要同時「餵」2 個轉動帳戶。
+
+\sollabel{常見錯誤}把 \si{\degreeCelsius} 直接當作溫度代入 $\frac{3}{2}nRT$（這裏只需溫差，所以沒有問題；但求 $U$ 本身時一定要用 K）；或以為氖比氦重所以 $\Cv$ 較大。
+\end{solbox}
+
+% ---------- 6.2 ----------
+\begin{solbox}{6.2}{由比熱容讀帳戶數}
+\sollabel{題目}氦 $c_V = 3116$、CO 744、CH$_4$ \SI{1707}{\joule\per\kilogram\per\kelvin}，求 $\Cv$ 和 $\frac{2\Cv}{R}$，並解釋。
+
+\sollabel{思路}$\Cv = Mc_V$（式~\eqref{eq:c6-Cv-Mc}），再用 \S\ref{sec:c6-puzzle} 的判斷方法「熱容除以半個 $R$」。
+
+\sollabel{步驟}
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+氣體 & $Mc_V$（\si{\joule\per\mole\per\kelvin}） & $\frac{2\Cv}{R}$ & 形狀 & 解釋 \\
+\midrule
+He & $0.004003 \times 3116 \approx 12.47$ & 3.00 & 單原子 & 只有平動 \\
+CO & $0.02801 \times 744 \approx 20.84$ & 5.01 & 直線 & 平動 3 $+$ 轉動 2 \\
+CH$_4$ & $0.01604 \times 1707 \approx 27.38$ & 6.59 & 非直線 & 平動 3 $+$ 轉動 3 $+$ 部分振動 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sollabel{答案}He：\SI{12.47}{\joule\per\mole\per\kelvin}，3；CO：20.8，5；CH$_4$：27.4，約 6.6。
+
+\sollabel{檢查與意義}甲烷有 $3 \times 5 - 6 = 9$ 個振動模式，其中頻率最低的幾個（約 \SI{3.9e13}{Hz}、\SI{4.6e13}{Hz}，共 5 個模式）在室溫下已部分解凍，
+合起來多出約 0.6 個平方項。非整數正是「半開半關」的標誌（\S\ref{sec:c6-freezing}）。
+注意每千克的 $c_V$：氦最大，CO 最小，與「帳戶數」的次序完全不同——因為每千克的分子數相差很遠。
+
+\sollabel{常見錯誤}把 $M$ 用 g mol$^{-1}$ 代入（得出大一千倍的答案）；或看見甲烷不是整數就以為算錯。
+\end{solbox}
+
+% ---------- 6.3 ----------
+\begin{solbox}{6.3}{數平方項}
+\sollabel{題目}求 (a) 水平圓環上的小珠；(b) 表面上的剛性雙原子分子；(c) 各向不同的三維碗形井；(d) 圓錐擺；(e) 剛性 H$_2$O 的 $f$ 和平均能量。
+
+\sollabel{思路}\S\ref{sec:c6-counting} 的四步：寫出能量、拆開、檢查形狀、數。
+
+\sollabel{步驟}
+\textbf{(a)} 小珠只沿圓環走，速率 $v$；圓環水平，沒有位能變化。$E = \frac{1}{2}mv^2$，$f = 1$，平均 $\frac{1}{2}\kB T$。
+
+\textbf{(b)} 平動只有表面上的兩個方向：$\frac{1}{2}Mv_x^2 + \frac{1}{2}Mv_y^2$；轉動只繞法線（它垂直於鍵，$I = \mu r^2$，算）：$\frac{1}{2}I\omega^2$。$f = 3$，平均 $\frac{3}{2}\kB T$。
+
+\textbf{(c)} $\frac{1}{2}m(v_x^2 + v_y^2 + v_z^2) + \frac{1}{2}k_1x^2 + \frac{1}{2}k_2y^2 + \frac{1}{2}k_3z^2$。三個彈簧常數不同，但每項仍是「正常數 $\times$ 平方」。$f = 6$，平均 $3\kB T$。
+
+\textbf{(d)} 小幅擺動時，擺錘在水平面上的兩個方向各像一個彈簧振子（$k_{\text{eff}} = \frac{mg}{L}$）：$\frac{1}{2}m(v_x^2 + v_y^2) + \frac{1}{2}\frac{mg}{L}(x^2 + y^2)$。$f = 4$，平均 $2\kB T$。
+
+\textbf{(e)} 平動 3 $+$ 轉動 3（非直線，三條軸都有原子核在軸外）。$f = 6$，平均 $3\kB T$。
+
+\sollabel{答案}(a) 1，$\frac{1}{2}\kB T$；(b) 3，$\frac{3}{2}\kB T$；(c) 6，$3\kB T$；(d) 4，$2\kB T$；(e) 6，$3\kB T$。
+
+\sollabel{檢查與意義}(c) 說明能量均分與彈簧的硬度無關：硬的方向振幅小、軟的方向振幅大，但每個方向的平均位能都是 $\frac{1}{2}\kB T$（\S\ref{sec:c6-theorem} 的換尺論證）。
+(d) 的豎直方向沒有獨立的自由度：擺長固定，高度由 $x$、$y$ 決定。
+
+\sollabel{常見錯誤}(b) 數成 3 個轉動（表面限制了轉動方向）；(d) 把重力位能 $mgz$ 當作「不是平方項」而漏掉——小角度時它等於 $\frac{mg}{2L}(x^2 + y^2)$，是平方項。
+\end{solbox}
+
+% ---------- 6.4 ----------
+\begin{solbox}{6.4}{證明：$x$ 方向的帳戶}
+\sollabel{題目}(a) 由 $p = \frac{1}{3}\frac{N}{V}m\ev{v^2}$ 和 $pV = N\kB T$ 證明 $\ev{\frac{1}{2}mv_x^2} = \frac{1}{2}\kB T$；(b) 與冊B2 的「動能位能各半」比較；(c) 只在 $x$ 方向跑的氣體是否平衡。
+
+\sollabel{思路}(a) 兩條式子都有 $pV$，令它們相等；再用各向同性把 $\ev{v^2}$ 分成三份。(c) 熱平衡要求各帳戶平均相同；碰撞會洗牌。
+
+\sollabel{步驟}
+\textbf{(a)} $pV = \frac{1}{3}Nm\ev{v^2} = N\kB T$，所以 $m\ev{v^2} = 3\kB T$。各向同性：$\ev{v_x^2} = \frac{1}{3}\ev{v^2}$，故
+\[ \ev{\tfrac{1}{2}mv_x^2} = \tfrac{1}{2}m \times \tfrac{1}{3}\ev{v^2} = \tfrac{1}{6} \times 3\kB T = \tfrac{1}{2}\kB T . \]
+
+\textbf{(b)} 冊B2：$\ev{K} = \ev{U} = \frac{E}{2}$（一個孤立振子的時間平均）。熱平衡中振子的能量 $E$ 本身不斷被碰撞改變，平均 $\ev{E} = \kB T$；
+而每一段時間內動能、位能仍各佔一半，所以 $\ev{K} = \ev{U} = \frac{1}{2}\kB T$——正是「兩個平方項各 $\frac{1}{2}\kB T$」。
+
+\textbf{(c)} 不是平衡態：$x$ 帳戶滿、$y$、$z$ 帳戶空，不符合「每個帳戶平均相同」。分子之間的斜碰撞會把 $x$ 方向的動能轉給 $y$、$z$，
+像圖~\ref{fig:c6-toy-sim} 一樣，幾次碰撞後三個方向均分，每個方向是原來的 $\frac{1}{3}$。總能量不變，所以最終溫度對應 $\frac{3}{2}\kB T_{\text{後}} = \ev{\frac{1}{2}mv_x^2}_{\text{前}}$。
+
+\sollabel{答案}(a) 見上；(b) 一致；(c) 不平衡，碰撞令能量均分到三個方向。
+
+\sollabel{類比}一個人把所有錢都存在一個戶口，其餘兩個戶口空着；只要他常常在戶口之間隨機轉賬，久了三個戶口的平均存款就會一樣。
+
+\sollabel{檢查與意義}(a) 說明第 5 章其實已經「偷偷」證明了能量均分的平動部分；本章的貢獻是把它推廣到所有平方項。
+
+\sollabel{常見錯誤}(a) 直接寫 $\ev{v_x^2} = \ev{v^2}$（漏了 $\frac{1}{3}$）；(c) 以為「只要總能量對，溫度就定了」而不管分配。
+\end{solbox}
+
+% ---------- 6.5 ----------
+\begin{solbox}{6.5}{熱擾動的大小}
+\sollabel{題目}(a) 扭秤 $\kappa = \SI{1.0e-7}{\newton\metre\per\radian}$ 的方均根扭角；(b) \SI{40}{kg}、\SI{0.60}{m} 懸線的鏡子的方均根位移；(c) 與溫度的關係，擾動減半的溫度。
+
+\sollabel{思路}每個位能平方項平均 $\frac{1}{2}\kB T$：$\frac{1}{2}\kappa\ev{\theta^2} = \frac{1}{2}\kB T$，$\frac{1}{2}k_{\text{eff}}\ev{x^2} = \frac{1}{2}\kB T$。
+
+\sollabel{步驟}
+\textbf{(a)} $\sqrt{\ev{\theta^2}} = \sqrt{\frac{\kB T}{\kappa}} = \sqrt{\frac{\num{4.14e-21}}{\num{1.0e-7}}}\ \si{rad} \approx \SI{2.0e-7}{rad}$。
+
+\textbf{(b)} $k_{\text{eff}} = \frac{mg}{L} = \frac{40 \times 9.8}{0.60} \approx \SI{653}{\newton\per\metre}$；
+$\sqrt{\ev{x^2}} = \sqrt{\frac{\num{4.14e-21}}{653}}\ \si{m} \approx \SI{2.5e-12}{m}$。
+
+\textbf{(c)} 兩者都 $\propto \sqrt{T}$。減半要 $T$ 變成 $\frac{1}{4}$：\SI{75}{K}。
+\begin{symlist}
+  \kappa & 扭轉常數（單位：\si{\newton\metre\per\radian}），扭轉位能 $\frac{1}{2}\kappa\theta^2$ 是一個平方項 \\[3pt]
+  k_{\text{eff}} & 單擺的等效彈簧常數 $\frac{mg}{L}$（冊B2 第 1 章）
+\end{symlist}
+
+\sollabel{答案}(a) 約 \SI{2.0e-7}{rad}；(b) 約 \SI{2.5e-12}{m}；(c) 正比於 $\sqrt{T}$，約 \SI{75}{K}。
+
+\sollabel{類比}熱擾動像一群小朋友不停地輕輕推一扇門：門鉸越緊（$\kappa$ 越大），門晃得越少；天氣越熱（小朋友越興奮），門晃得越多。
+
+\sollabel{檢查與意義}(a) 的角度用 \SI{1}{m} 長的光槓桿放大，也只是 \SI{0.2}{\micro\metre}，但在精密的卡文迪許實驗中已經是要考慮的雜訊。
+(b) 的 \SI{2.5e-12}{m} 比原子小一百倍，卻仍遠大於重力波引起的約 \SI{e-18}{m} 的位移。重力波探測器靠的是：這種熱擾動集中在擺的固有頻率（約 \SI{0.6}{Hz}）附近，
+而重力波信號在數十至數百 Hz，兩者可以分開。
+
+\sollabel{常見錯誤}忘記開方（把 $\ev{x^2}$ 當作 $\sqrt{\ev{x^2}}$）；(c) 以為擾動正比於 $T$，於是答 \SI{150}{K}。
+\end{solbox}
+
+% ---------- 6.6 ----------
+\begin{solbox}{6.6}{混合氣體}
+\sollabel{題目}\SI{2.0}{mol} 氦 $+$ \SI{3.0}{mol} 氮，\SI{300}{K}，剛性容器。(a) 總熱容、內能；(b) 加 \SI{5.0}{kJ} 後的升溫；(c) 一個氦原子和一個氮分子的平均平動能與總能量。
+
+\sollabel{思路}內能可以相加：每種氣體 $U_i = n_i\frac{f_i}{2}RT$。熱平衡時兩種氣體溫度相同，每個平方項都是 $\frac{1}{2}\kB T$。
+
+\sollabel{步驟}
+\textbf{(a)} $C = 2.0 \times \frac{3}{2}R + 3.0 \times \frac{5}{2}R = 3R + 7.5R = 10.5R \approx \SI{87.3}{\joule\per\kelvin}$；$U = CT = 87.3 \times 300\ \si{J} \approx \SI{2.62e4}{J}$。
+
+\textbf{(b)} $\Delta T = \frac{5000}{87.3}\ \si{K} \approx \SI{57}{K}$，終溫約 \SI{357}{K}。
+
+\textbf{(c)} 在 \SI{357}{K}：兩者的平均平動能都是 $\frac{3}{2}\kB T = 1.5 \times \num{1.38e-23} \times 357\ \si{J} \approx \SI{7.4e-21}{J}$。
+總能量：氦 \SI{7.4e-21}{J}；氮 $\frac{5}{2}\kB T \approx \SI{1.23e-20}{J}$。
+
+\sollabel{答案}(a) \SI{87.3}{\joule\per\kelvin}，約 \SI{26}{kJ}；(b) 約 \SI{57}{K}；(c) 平動能相同（\SI{7.4e-21}{J}）；總能量氦 \SI{7.4e-21}{J}、氮 \SI{1.23e-20}{J}。
+
+\sollabel{檢查與意義}氦分得 $\frac{3}{10.5} \approx 29\%$，氮分得 71\%——按帳戶數分配。
+
+\sollabel{常見錯誤}以為兩種氣體平分 \SI{5.0}{kJ}；或以為較重的氮分子平動能較大。
+\end{solbox}
+
+% ---------- 6.7 ----------
+\begin{solbox}{6.7}{分子有多快地轉？}
+\sollabel{題目}N$_2$，$I = \SI{1.40e-46}{\kilogram\square\metre}$，\SI{300}{K}。(a) 方均根角速度；(b) 每秒轉幾圈，與振動頻率比較；(c) 為什麼快的轉動活躍、較慢的振動卻凍結？
+
+\sollabel{思路}每個轉動平方項 $\frac{1}{2}I\ev{\omega_1^2} = \frac{1}{2}\kB T$。(c) 判斷方法比較的是\textbf{能量台階}與 $\kB T$，不是頻率本身。
+
+\sollabel{步驟}
+\textbf{(a)} $\sqrt{\ev{\omega_1^2}} = \sqrt{\frac{\kB T}{I}} = \sqrt{\frac{\num{4.14e-21}}{\num{1.40e-46}}} \approx \SI{5.4e12}{\radian\per\second}$；
+兩軸合起來 $\sqrt{\frac{2\kB T}{I}} \approx \SI{7.7e12}{\radian\per\second}$。
+
+\textbf{(b)} $\frac{\num{7.7e12}}{2\pi} \approx \num{1.2e12}$ 圈每秒；振動頻率約快 57 倍。
+
+\textbf{(c)} 轉動台階 $\frac{\hbar^2}{I} \approx \SI{7.9e-23}{J}$（$x \approx 0.02$），振動台階 $h\nu \approx \SI{4.7e-20}{J}$（$x \approx 11$）。
+轉動的能階極密，任何大小的轉速都「買得起」；振動的第一級就貴。決定凍結的是\textbf{台階高度}：振動台階 $h\nu$ 正比於振動頻率，而振動頻率由很硬的化學鍵決定，所以台階高。
+
+\sollabel{答案}(a) 每軸 \SI{5.4e12}{\radian\per\second}，合 \SI{7.7e12}{\radian\per\second}；(b) 約 \SI{1.2e12}{} 圈每秒，振動快約 57 倍；(c) 比較的是能量台階。
+
+\sollabel{檢查與意義}轉速可快可慢，隨溫度連續地變；振動頻率卻由鍵的硬度固定，不能「振慢一點」來節省能量——要振就至少要付 $h\nu$。
+
+\sollabel{常見錯誤}以為「越快的運動越難被激發」，把轉速與振動頻率直接比較。
+\end{solbox}
+
+% ---------- 6.8 ----------
+\begin{solbox}{6.8}{杜隆—珀蒂定律的應用}
+\sollabel{題目}(a) 預測鉑的 $c$；(b) \SI{0.50}{kg} 金屬由 \SI{100}{\degreeCelsius} 放入 \SI{0.20}{kg}、\SI{20.0}{\degreeCelsius} 水中，終溫 \SI{29.6}{\degreeCelsius}，求 $c$ 與 $M$；(c) 能否分辨銀和錫。
+
+\sollabel{思路}(a) $c \approx \frac{3R}{M}$；(b) 第 2 章的熱量帳本「放出 $=$ 吸收」，再用 $M \approx \frac{3R}{c}$；(c) 考慮杜隆—珀蒂定律本身的誤差。
+
+\sollabel{步驟}
+\textbf{(a)} $c \approx \frac{24.94}{0.1951} \approx \SI{128}{\joule\per\kilogram\per\kelvin}$（實驗值約 133）。
+
+\textbf{(b)} 金屬放熱 $= 0.50 \times c \times (100 - 29.6)$；水吸熱 $= 0.20 \times 4186 \times (29.6 - 20.0) \approx \SI{8037}{J}$。
+$c = \frac{8037}{0.50 \times 70.4} \approx \SI{228}{\joule\per\kilogram\per\kelvin}$，$M \approx \frac{24.94}{228} \approx \SI{0.109}{\kilogram\per\mole}$。
+
+\textbf{(c)} \SI{109}{\gram\per\mole} 與銀相差 1\%、與錫相差 8\%。但杜隆—珀蒂定律本身就有 5 至 10\% 的誤差（錫的 $cM = 3.26R$），所以\textbf{不能}可靠地分辨。
+量密度即可：\SI{0.50}{kg} 銀的體積約 \SI{48}{\cubic\centi\metre}，錫約 \SI{68}{\cubic\centi\metre}（用排水法量）。
+\begin{symlist}
+  c & 由熱量帳本求出的比熱容（單位：\si{\joule\per\kilogram\per\kelvin}） \\[3pt]
+  \frac{3R}{c} & 杜隆—珀蒂定律給出的莫耳質量估計（單位：\si{\kilogram\per\mole}）
+\end{symlist}
+
+\sollabel{答案}(a) 約 \SI{128}{\joule\per\kilogram\per\kelvin}；(b) $c \approx \SI{228}{\joule\per\kilogram\per\kelvin}$，$M \approx \SI{109}{\gram\per\mole}$；(c) 不能，要再量密度（其實 \SI{228}{\joule\per\kilogram\per\kelvin} 正是錫的值）。
+
+\sollabel{檢查與意義}這正是 19 世紀化學家的處境：杜隆—珀蒂定律能分辨「原子量是 60 還是 120」（相差 2 倍），卻分辨不了相差 10\% 的兩種元素。它是校正整數倍錯誤的工具，不是精密的量尺。
+
+\sollabel{常見錯誤}(b) 溫差寫成 $100 - 20$；或把水的質量和金屬的質量對調。
+\end{solbox}
+
+% ---------- 6.9 ----------
+\begin{solbox}{6.9}{高溫的氮氣}
+\sollabel{題目}N$_2$，$\Theta_{\text{振}} = \SI{3374}{K}$。(a) \SI{2000}{K} 的 $\frac{\Cv}{R}$；(b) \SI{1.0}{mol} 由 \SI{1900}{K} 到 \SI{2100}{K} 的吸熱，誤用 $\frac{5}{2}R$ 會低估多少。
+
+\sollabel{思路}振動解凍的部分 $=$ 活躍程度（式~\eqref{eq:c6-einstein-function}），加到 $\frac{5}{2}$ 上。溫度範圍不大，可以用中間溫度的 $\Cv$。
+
+\sollabel{步驟}
+\textbf{(a)} $x = \frac{3374}{2000} = 1.687$，$\ee^{1.687} \approx 5.40$，活躍程度 $\frac{1.687^2 \times 5.40}{4.40^2} \approx \frac{15.4}{19.4} \approx 0.79$。$\frac{\Cv}{R} \approx 3.29$。
+
+\textbf{(b)} （\SI{1900}{K} 時 3.27、\SI{2100}{K} 時 3.31，平均約 3.29。）$Q \approx 3.29 \times 8.314 \times 200\ \si{J} \approx \SI{5.48}{kJ}$。
+用 $\frac{5}{2}R$：$2.5 \times 8.314 \times 200 \approx \SI{4.16}{kJ}$，低估 $\frac{5.48 - 4.16}{5.48} \approx 24\%$。
+
+\begin{symlist}
+  x & $\frac{\Theta_{\text{振}}}{T}$：台階與零錢之比 \\[3pt]
+  0.79 & 振動的活躍程度（兩個振動平方項合共貢獻 $0.79R$）
+\end{symlist}
+
+\sollabel{答案}(a) 約 3.29；(b) 約 \SI{5.5}{kJ}；用 $\frac{5}{2}R$ 會低估約 24\%。
+
+\sollabel{檢查與意義}實驗值（NIST-JANAF）\SI{2000}{K} 時 $\frac{\Cv}{R} \approx 3.33$，吻合。燃燒工程中，高溫燃氣的熱容比室溫大 30\% 左右，火焰溫度因而比「用室溫熱容」估計的低。
+
+\sollabel{常見錯誤}把振動的貢獻當成 $0.79 \times \frac{1}{2}R$（振動有兩個平方項，滿分是 $1R$）。
+\end{solbox}
+
+% ---------- 6.10 ----------
+\begin{solbox}{6.10}{判斷方法：HCl 與 CO}
+\sollabel{題目}HCl（$\Theta_{\text{轉}} = 15.2$、$\Theta_{\text{振}} = \SI{4227}{K}$）和 CO（2.78、\SI{3103}{K}）在 \SI{20}{K}、\SI{300}{K}、\SI{1500}{K} 的狀態與 $\frac{\Cv}{R}$。
+
+\sollabel{思路}轉動 $x = \frac{2\Theta_{\text{轉}}}{T}$，振動 $x = \frac{\Theta_{\text{振}}}{T}$；按判斷標準分類；振動部分用活躍程度。
+
+\sollabel{步驟}
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{HCl} & \multicolumn{3}{c}{CO} \\
+$T$ & 轉動 $x$ & 振動 $x$ & $\frac{\Cv}{R}$ & 轉動 $x$ & 振動 $x$ & $\frac{\Cv}{R}$ \\
+\midrule
+\SI{20}{K} & 1.52 & 211 & 約 2.5 & 0.28 & 155 & 2.50 \\
+\SI{300}{K} & 0.10 & 14.1 & 2.50 & 0.019 & 10.3 & 2.50 \\
+\SI{1500}{K} & 0.020 & 2.82 & $2.5 + 0.54 = 3.04$ & 0.004 & 2.07 & $2.5 + 0.71 = 3.21$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\SI{20}{K} 時 HCl 轉動的 $x = 1.52$ 剛在「活躍」與「部分解凍」的邊界；完整的量子計算給出轉動貢獻約 $1.03R$，即 $\frac{\Cv}{R} \approx 2.53$——轉動其實已經活躍。
+
+\sollabel{答案}\SI{20}{K}：兩者轉動大致活躍、振動凍結，約 2.5；\SI{300}{K}：2.50（實驗 HCl 2.51、CO 2.51）；\SI{1500}{K}：HCl 約 3.04、CO 約 3.21。
+
+\sollabel{檢查與意義}判斷方法給的是數量級的分類，邊界附近（$x \approx 1$ 至 2）要小心：轉動的能階越往上越疏，而且有很多級同時被佔據，所以比振動更早「活」起來。
+CO 的振動台階比 HCl 低（重原子、頻率低），在高溫時解凍得較多。
+
+\sollabel{常見錯誤}轉動用 $\Theta_{\text{轉}}$ 而不是第一級台階 $2\Theta_{\text{轉}}$ 去比較（數量級相同，但要一致）；或以為 \SI{20}{K} 時轉動一定凍結。
+\end{solbox}
+
+% ---------- 6.11 ----------
+\begin{solbox}{6.11}{重氫}
+\sollabel{題目}D$_2$ 與 H$_2$：(a) 轉動慣量和 $\Theta_{\text{轉}}$；(b) 振動頻率和 $\Theta_{\text{振}}$；(c) \SI{60}{K} 時誰的 $\Cv$ 較大。
+
+\sollabel{思路}$I = \mu r^2$，鍵長不變、$\mu$ 加倍；$\Theta_{\text{轉}} \propto \frac{1}{I}$。$\nu \propto \sqrt{\frac{k_{\mathrm s}}{\mu}}$，$k_{\mathrm s}$ 不變。
+
+\sollabel{步驟}
+\textbf{(a)} $\mu_{\mathrm D} = 2\mu_{\mathrm H}$ $\Rightarrow$ $I$ 加倍 $\Rightarrow$ $\Theta_{\text{轉}} \approx \frac{85.3}{2} \approx \SI{43}{K}$。
+
+\textbf{(b)} $\nu_{\mathrm D} = \frac{\nu_{\mathrm H}}{\sqrt{2}}$ $\Rightarrow$ $\Theta_{\text{振}} \approx \frac{6332}{1.414} \approx \SI{4480}{K}$。
+
+\textbf{(c)} \SI{60}{K}：H$_2$ 的第一級轉動台階 \SI{171}{K}，$x \approx 2.8$（大部分凍結）；D$_2$ 的台階約 \SI{85}{K}，$x \approx 1.4$（大致活躍）。D$_2$ 的 $\Cv$ 較大。
+\begin{symlist}
+  \mu & 約化質量；D$_2$ 為 H$_2$ 的 2 倍 \\[3pt]
+  \Theta_{\text{轉}},\ \Theta_{\text{振}} & 轉動、振動特徵溫度（單位：\si{K}）
+\end{symlist}
+
+\sollabel{答案}(a) 2 倍，約 \SI{43}{K}；(b) $\frac{1}{\sqrt{2}}$ 倍，約 \SI{4480}{K}；(c) D$_2$ 較大。
+
+\sollabel{檢查與意義}實測 D$_2$ 的 $\Theta_{\text{轉}} \approx \SI{43}{K}$、$\Theta_{\text{振}} \approx \SI{4390}{K}$（振動的非諧性令它略低）。
+化學性質完全相同的兩種氣體，熱容卻不同——這是同位素效應，也是量子效應的直接證據：古典物理中熱容與質量無關。
+
+\sollabel{常見錯誤}以為較重的分子轉動較難（其實 $I$ 大、台階低，較易）；或以為頻率與質量成反比（應是與 $\sqrt{\mu}$ 成反比）。
+\end{solbox}
+
+% ---------- 6.12 ----------
+\begin{solbox}{6.12}{數模式}
+\sollabel{題目}(a) \SI{0.65}{m} 弦、波速 \SI{400}{\metre\per\second}，低於 \SI{2000}{Hz} 的模式數；(b) \SI{4}{m} $\times$ \SI{5}{m} $\times$ \SI{3}{m} 房間，低於 \SI{100}{Hz} 的聲學模式數；(c) 為什麼低音「轟」。
+
+\sollabel{思路}(a) 一維：$N = \frac{2L\nu}{v}$（式~\eqref{eq:c6-modes-1d}，把 $c$ 換成弦上波速）。(b) 三維，縱波只有一種偏振，所以是式~\eqref{eq:c6-mode-count} 的一半：$N \approx \frac{4\pi V\nu^3}{3v^3}$。
+
+\sollabel{步驟}
+\textbf{(a)} $N = \frac{2 \times 0.65 \times 2000}{400} = 6.5$，即 6 個（\SI{308}{Hz}、615、923、1231、1538、\SI{1846}{Hz}；第 7 個 \SI{2154}{Hz} 已超過）。
+
+\textbf{(b)} $V = \SI{60}{\cubic\metre}$：$N \approx \frac{4\pi \times 60 \times 100^3}{3 \times 343^3} \approx 6$。
+（逐個數格點——聲波在硬牆房間中某些方向的整數可以是 0——實際有 13 個，最低的是 \SI{34}{Hz}。公式在模式很少時只能給數量級。）
+
+\textbf{(c)} 低頻時模式很少、彼此相隔很遠：某個音剛好碰上一個模式就被放大（共振，冊B2 第 2 章），附近的音卻沒有，所以某些低音特別「轟」。
+高頻時模式極多（$\propto \nu^3$），任何音都有大量模式，響應平均，聽起來均勻。
+
+\sollabel{答案}(a) 6 個；(b) 公式估計約 6 個（實數 13 個）；(c) 低頻模式稀疏，個別共振突出。
+
+\sollabel{類比}低頻像一條只有幾個巴士站的路線：你住在站旁就很方便，住在兩站之間就很不便；高頻像地鐵站密密麻麻，住哪裏都差不多。
+
+\sollabel{檢查與意義}錄音室和家庭影院要在房間中加「低音陷阱」（吸收低頻的厚物料）或擺放多個低音喇叭，就是為了對付這些稀疏的房間模式。
+同一個「數模式」的方法，由聲學到黑體輻射到固體的德拜模型都適用。
+
+\sollabel{常見錯誤}(b) 照搬光的公式（有 2 種偏振）而多算一倍；把公式結果當作準確數目。
+\end{solbox}
+
+% ---------- 6.13 ----------
+\begin{solbox}{6.13}{瑞利—金斯與普朗克}
+\sollabel{題目}$T = \SI{5800}{K}$；$\nu = \num{1.0e13}$、$\num{5.0e14}$、\SI{1.5e15}{Hz}；求 $x$ 和 $\frac{x}{\ee^x - 1}$。
+
+\sollabel{思路}式~\eqref{eq:c6-planck} 除以式~\eqref{eq:c6-rj}：模式密度相同，比值只是「每個模式的量子平均能量」除以 $\kB T$，即 $\frac{x}{\ee^x - 1}$。
+
+\sollabel{步驟}
+$\kB T = \num{1.38e-23} \times 5800 = \SI{8.00e-20}{J}$；$x = \frac{h\nu}{\kB T}$：
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$\nu$（\si{Hz}） & $x$ & $\frac{x}{\ee^x - 1}$ & 評語 \\
+\midrule
+$\num{1.0e13}$ & 0.083 & 0.96 & 古典「還可以」（差 4\%） \\
+$\num{5.0e14}$ & 4.14 & 0.067 & 古典大 15 倍 \\
+$\num{1.5e15}$ & 12.4 & $\num{5.0e-5}$ & 古典大 2 萬倍 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{symlist}
+  x & $\frac{h\nu}{\kB T}$：每個模式的台階與零錢之比 \\[3pt]
+  \frac{x}{\ee^x - 1} & 量子平均能量除以古典的 $\kB T$，即普朗克值與瑞利—金斯值之比
+\end{symlist}
+
+\sollabel{答案}遠紅外 0.96；綠光 0.067；紫外 $\num{5.0e-5}$。
+
+\sollabel{檢查與意義}分界頻率 $\frac{\kB T}{h} \approx \SI{1.2e14}{Hz}$：低於它古典尚可，高於它古典迅速失效。綠光已在失效區，紫外更是完全凍結——「紫外災變」名副其實。
+
+\sollabel{常見錯誤}用 $\ee^{-x}$ 代替 $\frac{x}{\ee^x - 1}$（低頻時會錯得很遠：$x = 0.083$ 時 $\ee^{-x} = 0.92$，而正確值 0.96）。
+\end{solbox}
+
+% ---------- 6.14 ----------
+\begin{solbox}{6.14}{量子振子}
+\sollabel{題目}CO 振動 $\Theta = \SI{3103}{K}$。(a) \SI{300}{K}、\SI{3000}{K} 的 $\ev{n}$ 和 $\ev{E}$；(b) 基態機率；(c) 解釋凍結。
+
+\sollabel{思路}式~\eqref{eq:c6-planck-avg}：$\ev{n} = \frac{1}{\ee^x - 1}$，$\ev{E} = \ev{n}\kB\Theta$；基態機率 $1 - \ee^{-x}$。
+
+\sollabel{步驟}
+$h\nu = \kB\Theta = \num{1.38e-23} \times 3103\ \si{J} \approx \SI{4.28e-20}{J} \approx \SI{0.267}{eV}$。
+
+\textbf{(a)} \SI{300}{K}：$x = 10.34$，$\ev{n} = \frac{1}{\ee^{10.34} - 1} \approx \num{3.2e-5}$，$\ev{E} \approx \num{3.2e-5} \times 0.267\ \si{eV} \approx \SI{8.6e-6}{eV}$。
+\SI{3000}{K}：$x = 1.034$，$\ev{n} = \frac{1}{\ee^{1.034} - 1} \approx \frac{1}{1.81} \approx 0.55$，$\ev{E} \approx 0.55 \times 0.267 \approx \SI{0.147}{eV}$。
+
+\textbf{(b)} \SI{300}{K}：$1 - \ee^{-10.34} \approx 0.99997$；\SI{3000}{K}：$1 - \ee^{-1.034} \approx 0.645$。
+\begin{symlist}
+  \ev{n} & 平均量子數：平均裝了幾份 $h\nu$ \\[3pt]
+  1 - \ee^{-x} & 振子處於基態（$n = 0$）的機率（習題 6.16）
+\end{symlist}
+
+\textbf{(c)} 室溫下十萬個 CO 分子中只有約 3 個離開振動基態，升溫時振動能量幾乎不變——這就是凍結。\SI{3000}{K} 時有三分之一以上被激發，振動就「活」了。
+
+\sollabel{答案}(a) \SI{300}{K}：$\num{3.2e-5}$、\SI{8.6e-6}{eV}；\SI{3000}{K}：0.55、\SI{0.147}{eV}；(b) 0.99997、0.645；(c) 見上。
+
+\sollabel{檢查與意義}\SI{3000}{K} 時古典值 $\kB T = \SI{0.259}{eV}$，量子值 0.147 比它小約 $\frac{1}{2}h\nu = 0.13$——與高溫極限 $\kB T - \frac{1}{2}h\nu$ 大致吻合（$x \approx 1$ 還不算很「高溫」）。
+
+\sollabel{常見錯誤}把 $\ev{n} = 0.55$ 理解為「每個分子有半個能量子」（它是平均值）。
+\end{solbox}
+
+% ---------- 6.15 ----------
+\begin{solbox}{6.15}{愛因斯坦固體}
+\sollabel{題目}$\Theta_{\mathrm E} = \SI{240}{K}$。(a) \SI{50}{K}、\SI{100}{K}、\SI{300}{K} 的 $\Cv$；(b) $\Cv = \frac{3}{2}R$ 的溫度；(c) \SI{300}{K} 低 5\% 是否仍算符合杜隆—珀蒂。
+
+\sollabel{思路}式~\eqref{eq:c6-einstein-solid}：$\Cv = 3R\frac{x^2\ee^x}{(\ee^x - 1)^2}$，$x = \frac{240}{T}$。(b) 試算 $x$ 使活躍程度 $= 0.5$。
+
+\sollabel{步驟}
+\textbf{(a)}
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$T$ & $x$ & 活躍程度 & $\Cv$（\si{\joule\per\mole\per\kelvin}） \\
+\midrule
+\SI{50}{K} & 4.8 & 0.19 & 4.8 \\
+\SI{100}{K} & 2.4 & 0.63 & 15.8 \\
+\SI{300}{K} & 0.8 & 0.95 & 23.7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{(b)} 活躍程度：$x = 2.9$ 時 0.518，$x = 3.0$ 時 0.496。所以 $x \approx 2.98$，$T \approx \frac{240}{2.98} \approx \SI{80}{K}$。
+
+\textbf{(c)} \SI{300}{K} 時模型預測 $0.95 \times 3R$，正是「低 5\%」——這種金屬在室溫只是\textbf{接近}杜隆—珀蒂極限。大部分輕金屬在室溫的情況就是這樣：接近而略低於 $3R$（例如鋁約 $0.97 \times 3R$，表~\ref{tab:c6-solids}）。
+
+\sollabel{答案}(a) 約 4.8、15.8、\SI{23.7}{\joule\per\mole\per\kelvin}；(b) 約 \SI{80}{K}；(c) 大致適用，偏差來自少許凍結。
+
+\sollabel{檢查與意義}$\Cv = \frac{3}{2}R$ 大約發生在 $T \approx \frac{\Theta_{\mathrm E}}{3}$：量出「熱容跌到一半」的溫度，就可以估計 $\Theta_{\mathrm E}$，從而估計原子振動的頻率 $\nu_{\mathrm E} = \frac{\kB\Theta_{\mathrm E}}{h} \approx \SI{5e12}{Hz}$。
+
+\sollabel{常見錯誤}把 $x$ 寫成 $\frac{T}{\Theta_{\mathrm E}}$（倒轉了）；或以為 $T = \Theta_{\mathrm E}$ 時熱容是一半（其實已是 $0.92 \times 3R$）。
+\end{solbox}
+
+% ---------- 6.16 ----------
+\begin{solbox}{6.16}{證明：基態的機率}
+\sollabel{題目}(a) 證明 $P_n = (1 - q)q^n$ 並驗證總和為 1；(b) N$_2$、Cl$_2$、I$_2$（\SI{300}{K}）的 $P_0$；(c) 驗證 $\ev{n} = \frac{q}{1 - q}$。
+
+\sollabel{思路}機率 $=$ 權重 $\div$ 權重總和（歸一化）；權重 $q^n$，總和 $S = \frac{1}{1 - q}$（\S\ref{sec:c6-quantum} 數學小提醒）。
+
+\sollabel{步驟}
+\textbf{(a)} $P_n = \frac{q^n}{S} = (1 - q)q^n$。總和 $\sum P_n = (1 - q)(1 + q + q^2 + \cdots) = (1 - q) \times \frac{1}{1 - q} = 1$。\checkmark
+
+\textbf{(b)} $P_0 = 1 - q = 1 - \ee^{-x}$：N$_2$（$x = 11.25$）：$1 - \num{1.3e-5} \approx 0.99999$；Cl$_2$（$x = \frac{805}{300} = 2.68$）：$1 - 0.068 = 0.93$；I$_2$（$x = 1.03$）：$1 - 0.36 = 0.64$。
+
+\textbf{(c)} $\ev{n} = \sum nP_n = (1 - q)(q + 2q^2 + 3q^3 + \cdots) = (1 - q) \times \frac{q}{(1 - q)^2} = \frac{q}{1 - q}$。\checkmark
+
+\sollabel{答案}(a) 見上；(b) 0.99999、0.93、0.64；(c) 見上。
+
+\sollabel{檢查與意義}室溫下 93\% 的氯分子仍在振動基態，只有 7\% 被激發，卻已令熱容多了 $0.56R$（例題 6.23）。熱容量的是「升溫時多了多少分子被推上去」，不是「已經有多少在上面」。
+
+\sollabel{常見錯誤}忘記歸一化，把 $q^n$ 本身當作機率（總和會大於 1）。
+\end{solbox}
+
+% ---------- 6.17 ----------
+\begin{solbox}{6.17}{概念：同樣的熱，不同的壓強}
+\sollabel{題目}\SI{10}{L} 剛性容器，各 \SI{1.0}{mol} 氦和氮，各給 \SI{100}{J}。(a) 升溫；(b) 壓強增加；(c) 用類比解釋。
+
+\sollabel{思路}$\Delta T = \frac{Q}{n\Cv}$；定容時 $\Delta p = \frac{nR\Delta T}{V}$（由 $pV = nRT$）。
+
+\sollabel{步驟}
+\textbf{(a)} 氦 $\frac{100}{12.47} \approx \SI{8.0}{K}$；氮 $\frac{100}{20.79} \approx \SI{4.8}{K}$。
+
+\textbf{(b)} $\Delta p = \frac{8.314 \times 8.02}{0.010} \approx \SI{6.7}{kPa}$（氦）；$\frac{8.314 \times 4.81}{0.010} \approx \SI{4.0}{kPa}$（氮）。
+
+一般地，$\Delta p = \frac{nR}{V}\cdot\frac{Q}{n\frac{f}{2}R} = \frac{2}{f}\cdot\frac{Q}{V}$：氦 $\frac{2}{3} \times \frac{100}{0.010} \approx \SI{6.7}{kPa}$，氮 $\frac{2}{5} \times \num{1e4} = \SI{4.0}{kPa}$。
+\begin{symlist}
+  \Delta p & 壓強的增加（單位：\si{Pa}） \\[3pt]
+  \frac{2}{f} & 熱能中「進入平動」的比例 $\frac{3}{f}$ 再乘以 $\frac{2}{3}$（第 5 章：$p = \frac{2}{3}\times$ 平動能量密度）
+\end{symlist}
+
+\sollabel{答案}(a) 氦約 \SI{8.0}{K}、氮約 \SI{4.8}{K}；(b) 氦約 \SI{6.7}{kPa}、氮約 \SI{4.0}{kPa}。
+
+\sollabel{類比}壓強只由「平動帳戶」決定（只有撞牆的運動才推牆）。給氦的錢全部存進 3 個平動帳戶；給氮的錢要分給 5 個帳戶，其中 2 個轉動帳戶對推牆毫無幫助。
+同樣的錢，氦「推牆」的力氣多了 $\frac{5}{3}$ 倍。
+
+\sollabel{檢查與意義}第 8 章會用同一個 $\frac{2}{f}$ 導出 $\gamma - 1 = \frac{2}{f}$：帳戶越少，氣體越「彈」，聲速越快。
+
+\sollabel{常見錯誤}以為相同的熱令壓強升得一樣多；或忘記把 L 換成 \si{\cubic\metre}。
+\end{solbox}
+
+% ---------- 6.18 ----------
+\begin{solbox}{6.18}{概念：星際分子雲}
+\sollabel{題目}\SI{10}{K} 的分子雲：(a) 比較 H$_2$（台階 \SI{171}{K}）和 CO（\SI{5.56}{K}）的轉動；(b) 為什麼 H$_2$ 幾乎看不見；(c) 類比。
+
+\sollabel{思路}判斷方法 $x = \frac{\Delta E}{\kB T}$；要發出轉動譜線，分子必須先被激發到較高的轉動能階。
+
+\sollabel{步驟}
+\textbf{(a)} H$_2$：$x = \frac{171}{10} \approx 17$，被激發的機會約 $\ee^{-17} \approx \num{4e-8}$，凍結。
+CO：$x = \frac{5.56}{10} \approx 0.56$，大部分活躍，很多分子在 $J = 1$、2 等能階。
+
+\textbf{(b)} 分子由高能階跳回低能階時放出光子，頻率 $= \frac{\Delta E}{h}$。H$_2$ 幾乎全部停在最低能階，沒有可以「往下跳」的分子，也就沒有譜線；
+CO 的 $J = 1 \to 0$ 躍遷不斷發生，放出 \SI{115}{GHz} 的射電波（$\frac{\Delta E}{h} = \frac{\num{1.38e-23} \times 5.56}{\num{6.626e-34}} \approx \SI{1.16e11}{Hz}$ \checkmark）。
+所以天文學家用 CO 作為 H$_2$ 的「示蹤劑」，再按比例推算 H$_2$ 的量。
+\begin{symlist}
+  \Delta E & CO 的第一級轉動台階 $2\kB\Theta_{\text{轉}} = \SI{5.56}{K} \times \kB$ \\[3pt]
+  \frac{\Delta E}{h} & 躍遷放出的光子頻率（單位：\si{Hz}）
+\end{symlist}
+
+\sollabel{答案}(a) H$_2$ 轉動凍結、CO 轉動活躍；(b) H$_2$ 沒有被激發的分子，不發射；CO 不斷發射 \SI{115}{GHz} 譜線。
+
+\sollabel{類比}一間銀行的某種帳戶最低存款額是 171 元，而分子雲中每人口袋只有大約 10 元零錢——沒有人開得了這種帳戶，帳戶記錄一片空白，你查不到任何交易（看不見譜線）。
+另一種帳戶最低存款額只有 5.56 元，人人都存得起，交易頻繁（CO 的譜線）。要知道這家銀行有多少客人，就看那個熱鬧的帳戶。
+
+\sollabel{檢查與意義}\SI{115}{GHz} 由式~\eqref{eq:c6-steps} 的轉動台階直接算出，與射電望遠鏡觀測的頻率吻合。本章的判斷方法因此是觀測天文學的日常工具。
+
+\sollabel{常見錯誤}以為 H$_2$ 看不見只因為「太冷不發光」——CO 在同樣溫度下卻很亮；關鍵是台階與 $\kB T$ 的比較。
+\end{solbox}

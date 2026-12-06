@@ -1,0 +1,3836 @@
+% ============================================================
+%  冊 D  第七章  直流電路
+%  由電池的電動勢與內阻出發，學會串聯、並聯、克希荷夫定律、
+%  多迴路電路、電錶與惠斯登電橋，最後看 RC 電路的充放電與應用。
+%  本章主線只需要中學代數；矩陣解法與微分方程部分標為「（選讀）」。
+% ============================================================
+\chapter{直流電路}
+\label{ch:d7}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說出\kw{電動勢}{electromotive force, emf}的意思（電池把每庫侖電荷「抬高」多少焦耳），分清電動勢與\kw{端電壓}{terminal voltage}，
+        用 $V = \emf - Ir$ 計算有\kw{內阻}{internal resistance}的電池在接上負載時的表現，並由實驗數據的直線圖讀出 $\emf$ 和 $r$；
+  \item 證明電源輸出功率在負載電阻等於內阻時最大（\kw{最大功率傳輸}{maximum power transfer}），並明白為什麼「最大功率」不等於「最高效率」；
+  \item 由「同一電流」與「同一電壓」推導\kw{串聯}{series}和\kw{並聯}{parallel}電阻的公式，熟練地判斷一個電路中哪些元件串聯、哪些並聯，
+        把組合電路一步一步化簡，並使用\kw{分壓器}{voltage divider}和\kw{分流}{current division}公式；
+  \item 陳述\kw{克希荷夫定律}{Kirchhoff's rules}：\kw{節點定律}{junction rule}（電荷守恆）與\kw{迴路定律}{loop rule}（能量守恆），
+        並能沿迴路畫出「電位地圖」，正確處理每一項的正負號；
+  \item 用代入消元法解兩至三個未知電流的\kw{多迴路電路}{multi-loop circuit}，懂得「負的答案代表方向猜反了」；
+        （選讀）把方程寫成矩陣形式，用克拉瑪法則求解；
+  \item 說明\kw{電流計}{galvanometer}怎樣配上\kw{分流電阻}{shunt resistor}變成\kw{安培計}{ammeter}、配上\kw{倍增電阻}{multiplier resistor}變成\kw{伏特計}{voltmeter}，
+        估計電錶的\kw{負載效應}{loading effect}，並用\kw{惠斯登電橋}{Wheatstone bridge}的平衡條件量度未知電阻；
+  \item 用「每一小段時間放走一定比例的電荷」的表格方法，自己算出 RC 電路放電的\textbf{指數衰減}曲線，理解\kw{時間常數}{time constant} $\tau = RC$ 的意義，
+        並能計算充電、放電過程中任何時刻的電荷、電壓和電流；
+  \item 用本章的工具解釋相機閃光燈、心臟除顫器、心臟起搏器、間歇式水撥等裝置，以及香港家居電路為什麼用並聯、保險絲與開關為什麼接在火線、為什麼要接地。
+\end{enumerate}
+\end{keyidea}
+本章主線只需要中學代數。兩段較深的數學標為「（選讀）」：\S\ref{sec:d7-multiloop} 的矩陣解法（冊A 第 13 章）和 \S\ref{sec:d7-rc} 的微分方程寫法（冊A 第 12 章）；
+跳過它們完全不影響後面的閱讀。
+
+
+\begin{keyidea}[本章的故事線]
+第 6 章已經學會一件元件的事：一段導體的電流、電阻、歐姆定律和電功率。可是真實的電器從來不是「一個電阻」：
+手電筒有電池、燈泡、開關；手機裏有數以億計的元件；整座大廈的電線是一張巨大的網。本章要回答的問題是：
+\textbf{很多元件接在一起時，電流怎樣分配？每件元件分到多少電壓、多少功率？}
+
+我們先打開電源本身（\S\ref{sec:d7-emf}）：電池不是一個「固定電壓」的神奇盒子，它有電動勢，也有內阻，
+所以接上越重的負載，端電壓就越低——這解釋了為什麼開動汽車時車頭燈會暗一暗。
+接着看兩種最簡單的接法：一個接一個的串聯、並排的並聯（\S\ref{sec:d7-series-parallel}），學會把組合電路化簡成一個等效電阻。
+但有些電路（例如有兩個電池、或者像「橋」一樣的網絡）怎樣都化簡不了，我們需要更根本的工具：
+克希荷夫的兩條定律，它們其實只是\textbf{電荷守恆}和\textbf{能量守恆}的另一種說法（\S\ref{sec:d7-kirchhoff}）。
+有了定律，就可以把任何電路寫成一組聯立方程，再用中學的代入消元法解出來（\S\ref{sec:d7-multiloop}）。
+
+要知道理論算得對不對，就要量度；而量度電流和電壓的錶本身也是電路的一部分，它們會改變被量的東西。
+\S\ref{sec:d7-meters} 看安培計、伏特計怎樣設計才「打擾最少」，以及惠斯登電橋怎樣用「零讀數」巧妙地避開這個問題。
+
+到此為止，電路中的一切都是「即時」的：一接上，電流立刻就是最終的數值。
+加入第 5 章的電容器之後，情況改變了：電容器要\textbf{慢慢}充電和放電，電流隨時間減弱。
+\S\ref{sec:d7-rc} 用一張簡單的表格——每一小段時間放走一定比例的電荷——把這個過程算出來，得到自然界最常見的曲線之一：指數衰減。
+最後 \S\ref{sec:d7-applications} 把全章的工具用在閃光燈、除顫器、起搏器和家居電路上，結束第二部「電流與電路」。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.3cm, align=center, font=\small, minimum height=1.35cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) at (0,0) {\S7.1 電動勢與內阻\\\textbf{$V = \emf - Ir$}};
+  \node[sec] (s2) at (5.8,0) {\S7.2 串聯與並聯\\\textbf{等效電阻}};
+  \node[sec, draw=qmred, fill=qmred!6] (s3) at (11.6,0) {\S7.3 克希荷夫定律\\\textbf{電荷守恆＋能量守恆}};
+  \node[sec] (s4) at (11.6,-3.6) {\S7.4 多迴路電路\\\textbf{聯立方程}};
+  \node[sec] (s5) at (5.8,-3.6) {\S7.5 電錶與電橋\\\textbf{分流、倍增、平衡}};
+  \node[sec, draw=qmred, fill=qmred!6] (s6) at (0,-3.6) {\S7.6 RC 電路\\\textbf{$\tau = RC$，指數衰減}};
+  \node[sec] (s7) at (0,-7.2) {\S7.7 應用\\\textbf{閃光燈、起搏器、家居電路}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s8) at (5.8,-7.2) {第 8 章\\\textbf{磁場與磁力}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s9) at (11.6,-7.2) {第 10、11 章\\\textbf{RL 電路、交流電}};
+  \draw (s1) -- node[above, q] {電池接上\\很多元件時，\\電流怎樣分？} (s2);
+  \draw (s2) -- node[above, q] {化簡不了的\\電路怎麼辦？} (s3);
+  \draw (s3) -- node[left, q] {方程寫好了，\\怎樣解？} (s4);
+  \draw (s4) -- node[above, q] {算出來的電流\\怎樣量度？} (s5);
+  \draw (s5) -- node[above, q] {加入電容器，\\電流會隨時間\\怎樣改變？} (s6);
+  \draw (s6) -- node[right, q] {這些電路\\在哪裏用？} (s7);
+  \draw (s7) -- node[above, q] {電流令指南針\\轉動，為什麼？} (s8);
+  \draw[dashed] (s4) -- node[right, q] {電感、交流電\\也用同樣的定律} (s9);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。紅框的 \S7.3（克希荷夫定律）是分析一切電路的基礎，
+\S7.6（RC 電路）第一次讓電路「隨時間改變」。綠框是本章之後的延伸：第 8 章開始第三部「磁學」；
+第 10 章的 RL 電路和第 11 章的交流電路，仍然用本章的克希荷夫定律來分析。}
+\label{fig:d7-map}
+\end{figure}
+
+\begin{think}[本章用到的數學：一張清單]
+本章的主線只用中學代數，以及冊A 前兩章的工具：
+\begin{itemize}
+  \item \textbf{直線方程} $y = mx + c$（冊A 第 1、2 章）：\S\ref{sec:d7-emf} 的 $V = \emf - Ir$ 是一條直線，截距是電動勢、斜率是負的內阻。
+  \item \textbf{倒數與分數運算}：並聯電阻 $\frac{1}{R} = \frac{1}{R_1} + \frac{1}{R_2}$ 要用通分；\S\ref{sec:d7-series-parallel} 會一步一步做。
+  \item \textbf{配方法與「平方不會是負數」}：\S\ref{sec:d7-emf} 用 $(R - r)^2 \geq 0$ 證明最大功率傳輸，不用微分。
+  \item \textbf{聯立方程（代入消元法）}：\S\ref{sec:d7-multiloop} 的主線，二元與三元一次方程，全部是中學代數。
+        （選讀）矩陣與行列式的寫法——冊A 第 13 章「矩陣入門」。
+  \item \textbf{百分比的重複相乘}：\S\ref{sec:d7-rc} 的核心。「每一步剩下 90\%」連乘 10 次是 $0.9^{10}$。這跟「每年貶值 10\%」的計算完全相同。
+  \item \textbf{指數函數 $\ee^x$ 與自然對數 $\ln x$}（冊A 第 2 章）：\S\ref{sec:d7-rc} 會在數學小提醒框中重溫 $\ee$ 怎樣由 $\left(1 + \frac{1}{n}\right)^n$ 得來，
+        以及怎樣用 $\ln$ 解「要等多久」的問題。
+  \item （選讀）\textbf{微分方程}：$\frac{\dd Q}{\dd t} = -\frac{Q}{RC}$（冊A 第 4、12 章）。主線用表格方法得出同一個答案，所以這部分可以完全跳過。
+\end{itemize}
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{電動勢與內阻：電池裏面發生什麼}
+\label{sec:d7-emf}
+% ------------------------------------------------------------
+
+\begin{bridge}
+第 6 章一直假設電路中有一個「固定電壓」的電源，例如「把一個 \SI{6}{\ohm} 的電阻接到 \SI{12}{V} 的電池上，電流是 \SI{2}{A}」。
+這個假設在很多情況下都差不多對，但它隱藏了一個問題：\textbf{電池為什麼能令電荷一直流動？它的電壓真的固定嗎？}
+本節打開電池，看看裏面發生什麼；答案會引出兩個新的量——電動勢和內阻——它們是分析一切電路的起點。
+\end{bridge}
+
+\subsection{一個奇怪的現象：電池的電壓會「縮水」}
+
+拿一枚新的 AA 鹼性電池，用數字萬用錶直接量它兩端，讀數約 \SI{1.58}{V}。現在把它接上一個小燈泡，再量一次電池兩端，讀數跌到約 \SI{1.45}{V}；
+如果改接一個小摩打（吸收的電流更大），讀數更跌到 \SI{1.3}{V} 左右。電池還是那枚電池，為什麼接上的東西越「重」，它的電壓就越低？
+
+生活中也有相同的現象：
+\begin{itemize}
+  \item 晚上開着車頭燈開動汽車，扭動車匙的一刻，車頭燈會明顯\textbf{暗一暗}，引擎發動後又回復光亮。
+  \item 舊電池用電壓錶量「好像還有 \SI{1.4}{V}」，放進電視遙控器卻不能用。
+  \item 冬天手機電量還剩 20\% 卻突然關機（低溫令電池的「內阻」大增，詳見下文）。
+\end{itemize}
+這三個現象有同一個原因：\textbf{電池內部本身也有電阻}。要說清楚這件事，先要問一個更基本的問題：電池到底做了什麼？
+
+\subsection{電池做什麼：把電荷「抬高」}
+
+回顧第 4 章：電荷在電場中由高電位走到低電位時，電場對它做正功，電位能減少；
+第 6 章：電流在外電路中由電池的正極流出，經過電阻（電位一路下降），回到負極。電荷在電阻中失去的電位能變成了熱（焦耳熱）。
+
+問題來了：電荷回到負極時，它在電位最低的地方。如果沒有任何東西把它「送回」正極，電流很快就會停止
+——就像一條滑水梯，小朋友滑下來後，如果沒有樓梯讓他們走回頂部，遊戲很快就結束了。
+
+在電池\textbf{內部}，電荷要由負極（低電位）走到正極（高電位），這是「上山」：電場的力是阻礙它的。
+能夠把電荷推上山的，是電池裏的\textbf{化學反應}。以最常見的鹼性電池為例：負極的鋅失去電子（被氧化），正極的二氧化錳得到電子（被還原），
+化學反應不斷把負電荷堆到負極、把正電荷留在正極，等效於把正電荷由負極「搬」到正極。化學能就這樣變成電位能。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 左：水泵類比
+  \begin{scope}
+    \draw[thick, qmgray] (0,0) -- (0,4) -- (4,4);
+    \draw[thick, qmgray] (4,4) -- (4,3.6);
+    
+    \node[draw, fill=qmorange!15, rounded corners, minimum width=1.2cm, minimum height=1.4cm, align=center] (pump) at (0,2) {水泵};
+    \draw[->, very thick, qmred] (-0.9,0.8) -- (-0.9,3.2) node[midway, left, align=center, font=\scriptsize] {把水\\抬高};
+    \draw[thick, qmgray] (0,0) -- (4,0);
+    \draw[decorate, decoration={coil, aspect=0.4, segment length=4pt, amplitude=4pt}, qmteal, thick] (4,3.3) -- (4,0.7);
+    \node[align=left, font=\scriptsize, anchor=west] at (4.3,2.0) {水輪／窄管\\（水流下去，\\能量被用掉）};
+    \node[font=\bfseries] at (2,4.6) {水路類比};
+    \draw[->, qmblue, thick] (1.0,4.2) -- (3.0,4.2);
+    \draw[->, qmblue, thick] (3.0,-0.2) -- (1.0,-0.2);
+  \end{scope}
+  % 右：電路
+  \begin{scope}[xshift=8.6cm]
+    \draw (0,0) to[battery1, invert, l=$\emf$] (0,4) -- (4,4) to[R, l=$R$] (4,0) -- (0,0);
+    \node[font=\bfseries] at (2,4.6) {電路};
+    \draw[->, qmblue, thick] (1.0,4.25) -- (3.0,4.25) node[midway, above, font=\scriptsize] {$I$};
+    \node[align=center, font=\scriptsize, anchor=east] at (-0.6,2.9) {化學反應把\\正電荷由負極\\推到正極};
+    \node[align=center, font=\scriptsize] at (2.0,2.0) {電荷在電阻中\\「下山」：\\電位能 $\to$ 熱};
+    \node[font=\scriptsize] at (0.35,3.3) {$+$};
+    \node[font=\scriptsize] at (0.35,0.8) {$-$};
+  \end{scope}
+\end{tikzpicture}
+\caption{電池像水泵。左：水泵把水抬到高處，水沿水管流下時推動水輪（能量被用掉），回到低處再被抬高。
+右：電池的化學反應把正電荷由負極推上正極（電位升高 $\emf$），電荷經外電路的電阻「下山」，把電位能變成熱，回到負極再被推上去。
+沒有「泵」，水和電荷都只會流一下就停。}
+\label{fig:d7-pump}
+\end{figure}
+
+\subsection{電動勢的定義}
+
+\begin{definition}[電動勢]
+一個電源的\kw{電動勢}{electromotive force, emf}，是電源內部的非靜電作用（化學、磁、光等）把\textbf{每單位正電荷}由負極推到正極時所做的功：
+\begin{equation}
+\emf = \frac{W_{\text{非靜電}}}{q}.
+\label{eq:d7-emf-def}
+\end{equation}
+\begin{symlist}
+  \emf & 電動勢（讀作「電動勢 E」，用花體字母以免與電場 $E$ 混淆），單位 \si{J.C^{-1}}，即伏特（\si{V}） \\
+  W_{\text{非靜電}} & 電源內部的化學（或其他非靜電）作用推動電荷所做的功，單位 J \\
+  q & 被推過電源的電荷量，單位 C
+\end{symlist}
+\end{definition}
+
+例如一枚電動勢 \SI{1.5}{V} 的電池，每推 \SI{1}{C} 電荷由負極走到正極，就把 \SI{1.5}{J} 化學能變成電位能；
+一個 \SI{12}{V} 的汽車電池，每庫侖給 \SI{12}{J}。
+
+\begin{think}[常見誤解：「電動勢是一種力」]
+名字裏有「勢」（英文是 \textit{force}），但\textbf{電動勢不是力}，單位是伏特而不是牛頓。這個名字是十九世紀初留下來的，當時伏打以為電池裏有一種「推動電的力」。
+今天我們知道它是「每單位電荷得到的能量」，與電位差同一單位。很多教科書乾脆只叫它 emf，不展開英文全名。
+\textbf{正確說法：}電動勢是能量 ÷ 電荷，描述電源「抬高」電荷的本領。
+\end{think}
+
+電動勢和第 4 章的\textbf{電位差}單位相同，但意思不同：
+\begin{itemize}
+  \item \textbf{電位差} $V_{ab}$：電場把單位電荷由 $a$ 移到 $b$ 時\textbf{釋放}的能量（電位能 $\to$ 其他形式，例如熱）；
+  \item \textbf{電動勢} $\emf$：電源把單位電荷「抬高」時\textbf{給予}的能量（其他形式 $\to$ 電位能）。
+\end{itemize}
+一個是「花錢」，一個是「賺錢」；兩者用同一種貨幣（伏特 $=$ 焦耳每庫侖）計算。
+
+\conceptcard{電動勢}{electromotive force (emf)}
+{電源把每庫侖正電荷由負極推到正極時所做的功，即電源把其他形式的能量變成電位能的「本領」。單位伏特（\si{V}）。}
+{AA 鹼性電池約 \SI{1.5}{V}；鈕扣鋰電池（CR2032）\SI{3.0}{V}；手機鋰離子電池標稱 \SI{3.7}{V}（充滿時約 \SI{4.2}{V}）；
+ 汽車鉛酸電池 \SI{12}{V}（充滿時約 \SI{12.6}{V}）；一片太陽能電池約 \SI{0.6}{V}；電鰻的發電器官可達約 \SI{600}{V}。}
+{選電池時看的「電壓」，其實就是電動勢；把幾枚電池串起來是為了把電動勢加大（例如四枚 AA 得 \SI{6}{V}）。
+ 不同化學物質組合給出不同電動勢，這是電池研究的核心問題之一。}
+{\textbf{升降機或扶手電梯。}扶手電梯把每位乘客抬高若干米（每公斤得到一定的重力位能），乘客走樓梯落樓時把位能用掉。
+ 電動勢就是「電梯每次把每庫侖電荷抬高多少焦耳」；外電路的電阻就是樓梯。}
+
+\subsection{內阻：電池自己也是一段導體}
+
+電荷在電池\textbf{內部}由負極走到正極時，要穿過電解質、電極材料等等，這些物質並非完美導體。
+所以電荷在電池內部也會像在普通電阻中一樣「碰撞」，損失一部分能量，變成熱。我們用一個串聯在電池內部的電阻 $r$ 來描述這個效應，
+叫做電池的\kw{內阻}{internal resistance}。
+
+一個真實電池的\textbf{模型}因此是：一個「理想電動勢 $\emf$」（沒有任何電阻）串聯一個內阻 $r$，兩者一起包在電池外殼裏面，
+我們只能接觸外面的兩個端點（圖~\ref{fig:d7-battery-model}）。端點之間的電位差叫做\kw{端電壓}{terminal voltage} $V$，就是伏特計接在電池兩端時讀到的數值。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[dashed, qmgray, rounded corners] (-1.3,-0.4) rectangle (1.3,5.0);
+  \node[qmgray, font=\scriptsize, anchor=west] at (1.4,4.6) {電池外殼};
+  \draw (0,0) to[battery1, invert, l=$\emf$] (0,2.4) to[R, l=$r$] (0,4.6) to[short, -o] (0,5.6) node[above] {$A$（正極端點）};
+  \draw (0,0) to[short, -o] (0,-1.0) node[below] {$B$（負極端點）};
+  \draw (0,5.6) -- (4,5.6) to[R, l=$R$\ （負載）] (4,-1.0) -- (0,-1.0);
+  \draw[->, thick, qmblue] (1.6,5.85) -- (3.0,5.85) node[midway, above] {$I$};
+  \draw[<->, thick, qmred] (-2.3,-1.0) -- (-2.3,5.6) node[midway, left, align=center] {端電壓\\$V = V_A - V_B$};
+\end{tikzpicture}
+\caption{真實電池的模型：一個理想電動勢 $\emf$ 串聯一個內阻 $r$，兩者都在電池外殼（虛線框）內。我們只能接觸端點 $A$、$B$。
+外面接上的電阻 $R$ 叫做\kw{負載}{load}。}
+\label{fig:d7-battery-model}
+\end{figure}
+
+\subsection{端電壓 $V = \emf - Ir$}
+
+電流 $I$ 流過整個迴路時，沿着電路走一圈：
+\begin{enumerate}
+  \item 穿過理想電動勢（由負極到正極），每庫侖得到 $\emf$ 焦耳，電位\textbf{升高} $\emf$；
+  \item 穿過內阻 $r$，按歐姆定律電位\textbf{下降} $Ir$；
+  \item 剩下的就是端點 $A$ 比 $B$ 高出的電位，即端電壓：
+\end{enumerate}
+\begin{equation}
+V = \emf - Ir.
+\label{eq:d7-terminal}
+\end{equation}
+\begin{symlist}
+  V & 端電壓：電池正極端點與負極端點之間的電位差，單位 V（伏特計接在電池兩端讀到的數值） \\
+  \emf & 電池的電動勢，單位 V（由式~\eqref{eq:d7-emf-def} 定義，由電池的化學決定） \\
+  I & 流過電池的電流，單位 A \\
+  r & 電池的內阻，單位 \si{\ohm} \\
+  Ir & 內阻上的電位降，即每庫侖電荷在電池內部「白白」損失的能量，單位 V；俗稱「失去的伏特」\en{lost volts}
+\end{symlist}
+
+這條公式立刻解釋了開頭的現象：
+\begin{itemize}
+  \item 電池\textbf{沒有接任何東西}（開路，$I = 0$）時，$V = \emf$。所以用內阻極大的數字萬用錶直接量電池，讀到的差不多就是電動勢。
+  \item 接上負載後 $I > 0$，端電壓比電動勢小 $Ir$。負載越重（電流越大），損失越多，端電壓越低。
+  \item 舊電池的化學物質消耗了，內阻大增（新 AA 電池約 \SI{0.1}{\ohm} 至 \SI{0.3}{\ohm}，用到快沒電時可升到幾歐姆）。
+        沒有電流時量到的電壓還接近 \SI{1.4}{V}，一旦要供電，$Ir$ 很大，端電壓就塌下來了。
+\end{itemize}
+
+外面的負載是電阻 $R$ 時，負載上的電壓 $V = IR$（歐姆定律）。代入式~\eqref{eq:d7-terminal}：
+\[
+IR = \emf - Ir \quad\Longrightarrow\quad IR + Ir = \emf \quad\Longrightarrow\quad I(R + r) = \emf,
+\]
+\begin{equation}
+I = \frac{\emf}{R + r}.
+\label{eq:d7-current}
+\end{equation}
+\begin{symlist}
+  I & 迴路中的電流，單位 A \\
+  \emf & 電動勢，單位 V \\
+  R & 外電路（負載）的電阻，單位 \si{\ohm} \\
+  r & 電池的內阻，單位 \si{\ohm}；$R + r$ 是整個迴路的總電阻
+\end{symlist}
+
+\begin{keyidea}[內阻的兩個極端]
+\begin{itemize}
+  \item \textbf{開路}（$R \to$ 非常大）：$I \to 0$，$V \to \emf$。電動勢就是「沒有電流時的端電壓」。
+  \item \textbf{短路}（$R = 0$，例如用一條銅線直接連接兩極）：$I_{\text{短路}} = \frac{\emf}{r}$，$V = 0$。
+        全部能量都在電池內部變成熱。汽車電池的 $r$ 只有約 \SI{0.02}{\ohm}，短路電流可達 $\frac{12}{0.02} = \SI{600}{A}$，足以把扳手燒紅、令電池爆炸。
+\end{itemize}
+\end{keyidea}
+
+\subsection{實驗：由直線圖讀出電動勢與內阻}
+
+怎樣量度一枚電池的 $\emf$ 和 $r$？$\emf$ 和 $r$ 都藏在外殼裏面，不能直接量，但可以由外面的讀數推算出來。
+圖~\ref{fig:d7-emf-circuit} 是中學實驗室的標準做法：電池接一個\kw{可變電阻}{rheostat}，用安培計量電流 $I$，用伏特計量端電壓 $V$。
+調校可變電阻，得到幾組 $(I, V)$ 數據，例如下表（一枚用過一段時間的 AA 電池）：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+電流 $I$（A） & 0.10 & 0.20 & 0.30 & 0.40 & 0.50 & 0.60 \\
+端電壓 $V$（V） & 1.479 & 1.442 & 1.398 & 1.361 & 1.322 & 1.279 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw (0,0) to[battery1, invert, l_=$\emf$，$r$] (0,3) -- (1,3) to[rmeter, t=A] (3.6,3) to[vR, l=可變電阻 $R$] (3.6,0) -- (0,0);
+  \draw (0,3) -- (0,3.9) -- (-1.6,3.9) to[rmeter, t=V] (-1.6,-0.9) -- (0,-0.9) -- (0,0);
+  \fill (0,3) circle (1.5pt) (0,0) circle (1.5pt);
+\end{tikzpicture}
+\caption{量度電池電動勢與內阻的電路。伏特計直接接在電池兩端，量端電壓 $V$；安培計串聯在迴路中，量電流 $I$。調校可變電阻得到不同的 $(I, V)$。}
+\label{fig:d7-emf-circuit}
+\end{figure}
+
+把數據畫成 $V$ 對 $I$ 的圖（圖~\ref{fig:d7-VI-line}），點子幾乎落在一條直線上。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=11cm, height=7.2cm,
+  xmin=0, xmax=0.8, ymin=1.15, ymax=1.6,
+  xlabel={電流 $I$（A）}, ylabel={端電壓 $V$（V）},
+  grid=both, grid style={qmgray!20},
+  tick label style={font=\small}, label style={font=\small},
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+]
+\addplot[only marks, mark=*, qmblue, mark size=2pt] coordinates {(0.1,1.479)(0.2,1.442)(0.3,1.398)(0.4,1.361)(0.5,1.322)(0.6,1.279)};
+\addplot[qmred, thick, domain=0:0.78] {1.519 - 0.40*x};
+\node[circle, fill=qmorange, inner sep=1.6pt] at (axis cs:0,1.519) {};
+\node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.02,1.555) {\ding{172} 截距 $= \emf \approx \SI{1.52}{V}$};
+\draw[qmteal, thick] (axis cs:0.2,1.439) -- (axis cs:0.6,1.439) -- (axis cs:0.6,1.279);
+\node[font=\small, anchor=south, qmteal] at (axis cs:0.45,1.442) {\ding{173} $\Delta I = \SI{0.40}{A}$};
+\node[font=\small, anchor=west, qmteal, align=left] at (axis cs:0.61,1.36) {$\Delta V$\\$= -\SI{0.16}{V}$};
+\node[font=\small, anchor=west, align=left, fill=white, inner sep=1pt] at (axis cs:0.03,1.21) {\ding{174} 斜率 $= \frac{\Delta V}{\Delta I} = -r$\\\phantom{\ding{174} }$\Rightarrow r \approx \SI{0.40}{\ohm}$};
+\end{axis}
+\end{tikzpicture}
+\caption{端電壓對電流的實驗圖。\ding{172} 直線延伸到 $I = 0$ 的截距就是電動勢；\ding{173} 在直線上取相距較遠的兩點量出 $\Delta I$、$\Delta V$；
+\ding{174} 斜率是 $-r$。直線越「平」，內阻越小，電池越接近理想電源。}
+\label{fig:d7-VI-line}
+\end{figure}
+
+\textbf{怎樣讀這幅圖：}式~\eqref{eq:d7-terminal} 可以寫成 $V = (-r)I + \emf$，和直線方程 $y = mx + c$ 比較：
+\begin{itemize}
+  \item \ding{172} \textbf{縱軸截距} $c = \emf$：把直線延長到 $I = 0$，讀得約 \SI{1.52}{V}。這是「沒有電流時的端電壓」。
+  \item \ding{173} 在直線（不是在個別數據點）上取兩點，相距越遠越好，例如 $I = 0.20$ 和 $0.60$：$\Delta I = \SI{0.40}{A}$，$\Delta V \approx -\SI{0.16}{V}$。
+  \item \ding{174} \textbf{斜率} $m = \frac{\Delta V}{\Delta I} = \frac{-0.16}{0.40} = -\SI{0.40}{\ohm}$，所以 $r \approx \SI{0.40}{\ohm}$。
+\end{itemize}
+另外，直線延長到 $V = 0$ 時與橫軸相交，那一點就是短路電流 $\frac{\emf}{r} \approx \frac{1.52}{0.40} = \SI{3.8}{A}$（在圖的範圍外）。
+實驗時\textbf{不要}真的把電池短路來量它，電池會發熱，數據也不準。
+
+\begin{example}[由兩組讀數求電動勢與內阻]
+一枚電池接上 \SI{2.0}{\ohm} 的電阻時，端電壓是 \SI{1.20}{V}；改接 \SI{4.5}{\ohm} 的電阻時，端電壓是 \SI{1.35}{V}。求電池的電動勢和內阻。
+\begin{solution}
+\textbf{第一步：由歐姆定律求每種情況的電流。}
+\[
+I_1 = \frac{V_1}{R_1} = \frac{1.20}{2.0} = \SI{0.60}{A}, \qquad I_2 = \frac{V_2}{R_2} = \frac{1.35}{4.5} = \SI{0.30}{A}.
+\]
+\textbf{第二步：寫出兩條 $V = \emf - Ir$。}
+\[
+1.20 = \emf - 0.60r \quad\text{(i)}, \qquad 1.35 = \emf - 0.30r \quad\text{(ii)}.
+\]
+\textbf{第三步：消去 $\emf$。}(ii) $-$ (i)：$1.35 - 1.20 = -0.30r + 0.60r$，即 $0.15 = 0.30r$，所以 $r = \SI{0.50}{\ohm}$。
+
+\textbf{第四步：代回求 $\emf$。}由 (ii)：$\emf = 1.35 + 0.30 \times 0.50 = \SI{1.50}{V}$。
+
+\textbf{檢查：}用式~\eqref{eq:d7-current}，$R = \SI{2.0}{\ohm}$ 時 $I = \frac{1.50}{2.0 + 0.50} = \SI{0.60}{A}$ $\checkmark$。
+
+\textbf{意義：}負載電阻由 \SI{4.5}{\ohm} 降到 \SI{2.0}{\ohm}，電流加倍，「失去的伏特」也由 \SI{0.15}{V} 加倍到 \SI{0.30}{V}。
+這就是兩點決定一條直線：圖~\ref{fig:d7-VI-line} 的方法只需要兩點，多取幾點是為了減少量度誤差。
+\end{solution}
+\end{example}
+
+\subsection{能量的去向：功率方程}
+
+把式~\eqref{eq:d7-terminal} 兩邊乘以 $I$：
+\[
+VI = \emf I - I^2 r \quad\Longrightarrow\quad \emf I = VI + I^2 r = I^2 R + I^2 r.
+\]
+\begin{equation}
+\underbrace{\emf I}_{\text{化學能轉成電能的功率}} = \underbrace{I^2 R}_{\text{送到負載的功率}} + \underbrace{I^2 r}_{\text{電池內部變熱的功率}}.
+\label{eq:d7-power-balance}
+\end{equation}
+\begin{symlist}
+  \emf I & 電源把化學能變成電位能的速率（每秒推過 $I$ 庫侖，每庫侖得 $\emf$ 焦耳），單位 W \\
+  I^2 R & 負載吸收的功率（第 6 章的焦耳熱公式），單位 W；這是「有用」的部分 \\
+  I^2 r & 內阻發熱的功率，單位 W；這是電池在用電時自己發熱的原因
+\end{symlist}
+這是\textbf{能量守恆}：電池每秒產生的能量，一部分送到外面，一部分在自己內部變成熱。
+手機快充時電池會發熱，大電流放電（例如玩大型遊戲）時手機也發熱，部分原因就是 $I^2 r$。
+
+\subsection{最大功率傳輸：負載等於內阻}
+
+一個有趣的問題：電池固定（$\emf$、$r$ 固定），負載電阻 $R$ 選多大，負載得到的功率最大？
+
+直覺會給出兩個相反的答案：$R$ 很大時電流很小，$I^2 R$ 小；$R$ 很小時電流雖大，但電壓幾乎全部損失在內阻上，負載上的電壓 $IR$ 很小，功率也小。
+所以應該有一個「剛剛好」的 $R$。把式~\eqref{eq:d7-current} 代入 $P = I^2 R$：
+\begin{equation}
+P = \left(\frac{\emf}{R + r}\right)^2 R = \frac{\emf^2 R}{(R + r)^2}.
+\label{eq:d7-load-power}
+\end{equation}
+\begin{symlist}
+  P & 負載吸收的功率，單位 W \\
+  \emf,\ r & 電池的電動勢（V）和內阻（\si{\ohm}），固定不變 \\
+  R & 負載電阻，單位 \si{\ohm}；這是我們可以選擇的量
+\end{symlist}
+
+要找最大值，一般要用微分（冊A 第 5 章），但這裏有一個純代數的方法。關鍵是一個恆等式：
+\[
+(R + r)^2 = R^2 + 2Rr + r^2 = (R^2 - 2Rr + r^2) + 4Rr = (R - r)^2 + 4Rr.
+\]
+因為任何數的平方都不會是負數，$(R - r)^2 \geq 0$，所以 $(R + r)^2 \geq 4Rr$，而且只有在 $R = r$ 時取等號。分母越大，分數越小，於是
+\[
+P = \frac{\emf^2 R}{(R + r)^2} \leq \frac{\emf^2 R}{4Rr} = \frac{\emf^2}{4r}.
+\]
+\begin{keyidea}[最大功率傳輸定理]
+負載電阻\textbf{等於}電源內阻時，負載得到最大功率：
+\begin{equation}
+R = r \quad\Longrightarrow\quad P_{\max} = \frac{\emf^2}{4r}.
+\label{eq:d7-pmax}
+\end{equation}
+\begin{symlist}
+  P_{\max} & 負載可能得到的最大功率，單位 W \\
+  \emf,\ r & 電源的電動勢（V）與內阻（\si{\ohm}）
+\end{symlist}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=11.5cm, height=7.2cm,
+  xmin=0, xmax=16, ymin=0, ymax=21,
+  xlabel={負載電阻 $R$（\si{\ohm}）}, ylabel={負載功率 $P$（W）},
+  grid=both, grid style={qmgray!20},
+  tick label style={font=\small}, label style={font=\small},
+  axis y line*=left,
+]
+\addplot[qmblue, very thick, domain=0:16, samples=120] {144*x/((x+2)^2)};
+\draw[dashed, qmgray] (axis cs:2,0) -- (axis cs:2,18);
+\node[circle, fill=qmred, inner sep=1.6pt] at (axis cs:2,18) {};
+\node[font=\small, anchor=west, inner sep=1pt] at (axis cs:3.0,19.0) {\ding{172} $R = r = \SI{2}{\ohm}$：$P_{\max} = \SI{18}{W}$};
+\node[font=\small, anchor=west, fill=white, inner sep=1pt, align=left] at (axis cs:1.2,2.8) {\ding{173} $R$ 太小：\\電壓都蝕在內阻上};
+\node[font=\small, anchor=west, fill=white, inner sep=1pt, align=left] at (axis cs:10.5,4.0) {\ding{174} $R$ 太大：\\電流太小};
+\end{axis}
+\begin{axis}[
+  width=11.5cm, height=7.2cm,
+  xmin=0, xmax=16, ymin=0, ymax=105,
+  axis y line*=right, axis x line=none,
+  ylabel={效率 $\eta$（\%）}, ylabel style={qmorange, font=\small},
+  tick label style={font=\small, qmorange},
+]
+\addplot[qmorange, thick, dashed, domain=0:16, samples=80] {100*x/(x+2)};
+\node[font=\small, qmorange, anchor=west, fill=white, inner sep=1pt] at (axis cs:9.3,65) {\ding{175} 效率 $\eta = \frac{R}{R + r}$};
+\end{axis}
+\end{tikzpicture}
+\caption{電動勢 \SI{12}{V}、內阻 \SI{2}{\ohm} 的電源接上不同負載時，負載得到的功率（藍色實線，左軸）和效率（橙色虛線，右軸）。
+\ding{172} 功率在 $R = r$ 時最大；\ding{173}\ding{174} 兩邊都較小；\ding{175} 效率隨 $R$ 增加而一直上升，在最大功率點只有 50\%。}
+\label{fig:d7-maxpower}
+\end{figure}
+
+\textbf{怎樣讀圖~\ref{fig:d7-maxpower}：}藍色曲線由零升起，在 $R = r$ 處到頂（\ding{172}），之後慢慢下降。左邊（\ding{173}）電流大，但幾乎所有電壓都蝕在內阻上；
+右邊（\ding{174}）負載得到幾乎全部電壓，但電流很小。橙色虛線（\ding{175}，右軸）是\kw{效率}{efficiency}：
+\begin{equation}
+\eta = \frac{\text{負載功率}}{\text{電源產生的功率}} = \frac{I^2 R}{\emf I} = \frac{IR}{\emf} = \frac{R}{R + r}.
+\label{eq:d7-efficiency}
+\end{equation}
+\begin{symlist}
+  \eta & 效率：送到負載的功率佔電源產生功率的比例，沒有單位（常寫成百分比） \\
+  R,\ r & 負載電阻與內阻，單位 \si{\ohm}；$IR = \frac{\emf R}{R + r}$ 由式~\eqref{eq:d7-current} 得出
+\end{symlist}
+在最大功率點 $R = r$，$\eta = \frac{r}{2r} = 50\%$：\textbf{一半能量浪費在電源內部}。
+
+\begin{physmeaning}[物理意義：最大功率與最高效率是兩回事]
+\textbf{1. 為什麼重要。}最大功率傳輸告訴我們：在電源和負載之間，存在一個「配合」（\kw{阻抗匹配}{impedance matching}）的問題。
+但「拿到最多功率」與「浪費最少」是不同的目標，工程師要先決定自己要哪一個。
+
+\textbf{2. 接近它的例子：}音響擴音機與喇叭（喇叭阻抗通常 \SI{4}{\ohm} 或 \SI{8}{\ohm}，要與擴音機配合）；天線與收音機的輸入電路
+（訊號本身很弱，要盡量拿到最多功率，效率不重要）；太陽能板的「最大功率點追蹤」控制器。
+\textbf{與它相違背的例子：}發電廠和電網\textbf{絕不}在最大功率點運作——如果發電機的內阻等於負載，一半電力在發電廠內變熱，電廠會熔掉。
+電網設計成負載電阻遠大於電源內阻，效率接近 100\%。手機電池同樣如此：內阻只有約 \SI{0.1}{\ohm}，遠小於手機電路的等效電阻。
+
+\textbf{3. 科技應用：}高頻電路（Wi-Fi、5G 手機）中，電纜、天線和電路的阻抗都統一成 \SI{50}{\ohm}，就是為了匹配，避免訊號反射和損失；
+電子結他的拾音器要接高阻抗的擴音器輸入，則是為了反過來\textbf{不}從弱小的訊號抽走電流（與 \S\ref{sec:d7-meters} 伏特計的道理相同）。
+\end{physmeaning}
+
+\begin{example}[功率與效率]
+一個電源的電動勢是 \SI{12}{V}，內阻是 \SI{2.0}{\ohm}。分別接上 (a) \SI{2.0}{\ohm} 和 (b) \SI{8.0}{\ohm} 的負載，求負載功率、內阻發熱功率和效率。
+\begin{solution}
+\textbf{(a)} $I = \frac{\emf}{R + r} = \frac{12}{2.0 + 2.0} = \SI{3.0}{A}$。
+負載功率 $I^2 R = 3.0^2 \times 2.0 = \SI{18}{W}$；內阻發熱 $I^2 r = 3.0^2 \times 2.0 = \SI{18}{W}$；電源總功率 $\emf I = 12 \times 3.0 = \SI{36}{W}$；
+效率 $\eta = \frac{18}{36} = 50\%$。
+
+\textbf{(b)} $I = \frac{12}{8.0 + 2.0} = \SI{1.2}{A}$。負載功率 $1.2^2 \times 8.0 = \SI{11.52}{W}$；內阻發熱 $1.2^2 \times 2.0 = \SI{2.88}{W}$；
+電源總功率 $12 \times 1.2 = \SI{14.4}{W}$；效率 $\frac{11.52}{14.4} = 80\%$（亦可用 $\frac{R}{R + r} = \frac{8}{10}$ 直接得出）。
+
+\textbf{檢查：}兩種情況都滿足式~\eqref{eq:d7-power-balance}：$18 + 18 = 36$，$11.52 + 2.88 = 14.4$ $\checkmark$。
+
+\textbf{意義：}(b) 負載得到的功率較少（\SI{11.5}{W} 對 \SI{18}{W}），但電源浪費的能量少得多（\SI{2.88}{W} 對 \SI{18}{W}）。
+如果目標是延長電池壽命，(b) 遠比 (a) 好。
+\end{solution}
+\end{example}
+
+\subsection{電池的串聯與並聯}
+
+把電池接在一起有兩種方法（圖~\ref{fig:d7-cells}）：
+\begin{itemize}
+  \item \textbf{串聯}（一枚的正極接下一枚的負極）：電荷依次穿過每一枚電池，每枚都把它「抬高」一次，所以電動勢相加；
+        電荷也依次穿過每一個內阻，所以內阻也相加。$n$ 枚相同的電池串聯：電動勢 $n\emf$，內阻 $nr$。
+        電視遙控器放兩枚 AA（\SI{3}{V}），手電筒放四枚（\SI{6}{V}），都是串聯。
+  \item \textbf{並聯}（正極接正極、負極接負極，只適用於\textbf{相同}的電池）：每個電荷只穿過其中一枚，所以電動勢不變，仍是 $\emf$；
+        但電流有 $n$ 條平行的路走，內阻變成 $\frac{r}{n}$（\S\ref{sec:d7-series-parallel} 的並聯公式）。
+        好處是可以供應更大電流、用得更久。電動車的電池組把數千枚小鋰電池先並聯再串聯，就是同時要高電壓和大電流。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}
+    \draw (0,0) to[battery1, invert] (1.6,0) to[battery1, invert] (3.2,0) to[battery1, invert] (4.8,0);
+    \draw (0,0) to[short, o-] (0,0) (4.8,0) to[short, -o] (5.2,0);
+    \node[left] at (0,0) {$-$};
+    \node[right] at (5.2,0) {$+$};
+    \node[align=center] at (2.6,-1.1) {串聯：電動勢 $3\emf$，內阻 $3r$};
+    \node[font=\bfseries] at (2.6,1.0) {(a) 三枚串聯};
+  \end{scope}
+  \begin{scope}[xshift=8.5cm]
+    \draw (0,1) to[battery1, invert] (2,1);
+    \draw (0,0) to[battery1, invert] (2,0);
+    \draw (0,-1) to[battery1, invert] (2,-1);
+    \draw (0,1) -- (0,-1) (2,1) -- (2,-1);
+    \draw (0,0) to[short, -o] (-0.8,0) node[left] {$-$};
+    \draw (2,0) to[short, -o] (2.8,0) node[right] {$+$};
+    \fill (0,0) circle (1.5pt) (2,0) circle (1.5pt);
+    \node[align=center] at (1,-2.0) {並聯：電動勢 $\emf$，內阻 $\frac{r}{3}$};
+    \node[font=\bfseries] at (1,1.75) {(b) 三枚並聯};
+  \end{scope}
+\end{tikzpicture}
+\caption{電池的串聯與並聯（每枚電動勢 $\emf$、內阻 $r$）。串聯加大電動勢；並聯（只可用於相同電池）降低內阻、延長使用時間。}
+\label{fig:d7-cells}
+\end{figure}
+
+\begin{think}[常見誤解：「新舊電池混用沒有關係」]
+把一枚新電池和一枚舊電池\textbf{並聯}，兩者電動勢不同（例如 1.58 V 和 1.35 V），新電池會把電流「灌」進舊電池，即使外面沒有接任何東西，電流也一直在兩枚之間流，
+白白發熱，甚至令舊電池漏液。即使是\textbf{串聯}，內阻很大的舊電池也會拖低整串電池的端電壓，在大電流時更可能被「反向充電」。
+這就是為什麼說明書都寫「請勿新舊電池混合使用」。
+\end{think}
+
+\subsection{替電池充電：端電壓比電動勢\textbf{高}}
+
+替可充電電池充電時，外面的充電器把電流由電池的正極\textbf{灌進去}，方向與放電時相反。這時電荷在電池內部是被充電器推着「逆着」化學反應走，
+化學反應倒過來進行，電能變回化學能。沿電流方向走過電池：先經過內阻（電位下降 $Ir$），再逆着電動勢（電位下降 $\emf$）。
+所以充電器必須提供的端電壓是
+\begin{equation}
+V_{\text{充電}} = \emf + Ir.
+\label{eq:d7-charging}
+\end{equation}
+\begin{symlist}
+  V_{\text{充電}} & 充電時電池兩端的電壓（充電器必須提供），單位 V \\
+  \emf,\ r & 電池的電動勢和內阻 \\
+  I & 充電電流（由正極流入電池），單位 A
+\end{symlist}
+例如手機鋰電池 $\emf = \SI{3.8}{V}$、$r = \SI{0.10}{\ohm}$，以 \SI{2.0}{A} 充電：充電器要提供 $3.8 + 2.0 \times 0.10 = \SI{4.0}{V}$；
+其中 $\emf I = \SI{7.6}{W}$ 變成化學能儲存，$I^2 r = \SI{0.4}{W}$ 變成熱。快充用更大的電流，$I^2 r$ 以平方增加，這就是快充時手機發熱的原因之一。
+
+\subsection{電池的容量：mAh 與 Wh}
+
+電池上常印着\kw{容量}{capacity}，例如行動電源上的「\SI{10000}{mAh}」。mAh（毫安時）是\textbf{電荷}的單位：
+\[
+\SI{1}{mAh} = \SI{1e-3}{A} \times \SI{3600}{s} = \SI{3.6}{C}.
+\]
+所以 \SI{10000}{mAh} $= \SI{36000}{C}$：這枚電池充滿後，可以推動 \SI{36000}{C} 的電荷走一圈。乘以電動勢，才得到它儲存的\textbf{能量}：
+\begin{equation}
+E_{\text{電池}} = Q\emf.
+\label{eq:d7-battery-energy}
+\end{equation}
+\begin{symlist}
+  E_{\text{電池}} & 電池儲存（可釋放）的能量，單位 J，或常用的 Wh（\SI{1}{Wh} $= \SI{3600}{J}$） \\
+  Q & 電池的容量（可推動的總電荷），單位 C 或 mAh \\
+  \emf & 電池的（平均）電動勢，單位 V；由式~\eqref{eq:d7-emf-def}，每庫侖給 $\emf$ 焦耳
+\end{symlist}
+
+\begin{example}[行動電源能否帶上飛機]
+一個行動電源標示「\SI{20000}{mAh}，\SI{3.7}{V}」。航空公司規定，手提行李中的鋰電池能量不可超過 \SI{100}{Wh}（超過要申請）。
+(a) 它儲存多少能量（Wh 和 J）？(b) 可以帶上機嗎？(c) 如果它可以把一部 \SI{4000}{mAh}、\SI{3.85}{V} 的手機由零充滿，扣除約 30\% 的轉換損失，大約可充滿幾次？
+\begin{solution}
+\textbf{(a)} 能量 $= Q\emf$。用 Ah 和 V 相乘直接得 Wh：$\SI{20}{Ah} \times \SI{3.7}{V} = \SI{74}{Wh}$。
+換成焦耳：$74 \times 3600 = \SI{2.66e5}{J}$。（也可以由電荷算：$Q = 20 \times 3600 = \SI{72000}{C}$，$72000 \times 3.7 = \SI{2.66e5}{J}$，相同。）
+
+\textbf{(b)} \SI{74}{Wh} $<$ \SI{100}{Wh}，可以（但必須放在手提行李，不可寄艙，因為萬一着火在機艙內可以及早發現）。
+
+\textbf{(c)} 手機電池能量 $= 4.0 \times 3.85 = \SI{15.4}{Wh}$。行動電源可用的能量約 $74 \times 0.70 \approx \SI{52}{Wh}$。
+可充 $\frac{52}{15.4} \approx 3.4$ 次，即約 3 次。
+
+\textbf{注意：}不能直接用 $\frac{20000}{4000} = 5$ 次——兩者電壓不同（容量 mAh 是電荷不是能量），而且轉換有損失。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解與小結}
+
+\begin{think}[常見誤解一：「電池儲存電荷，用完電荷就沒電」]
+\textbf{不是。}電池不是一個裝滿電荷的罐。電路中的電荷由頭到尾都在：電流只是令電荷\textbf{流動}，電荷在迴路中循環，數目不增不減（電荷守恆）。
+電池「用完」的是\textbf{化學能}——能夠把電荷推上山的化學反應物消耗光了。mAh 雖然是電荷單位，意思是「這枚電池能推動多少電荷流過一圈」，
+就像說一部水泵「一生可以抽多少噸水」，並不表示水泵裏面裝着那麼多水。
+\end{think}
+
+\begin{think}[常見誤解二：「電池提供固定的電流」]
+\textbf{不是。}電池提供的是（大約）固定的\textbf{電動勢}；電流有多大，由整個迴路的電阻 $R + r$ 決定（式~\eqref{eq:d7-current}）。
+同一枚電池，接手電筒燈泡輸出約 \SI{0.5}{A}，接數碼時鐘只輸出幾微安。類比：水泵提供固定的「揚程」（把水抬高幾米），水流量由水管有多粗決定。
+\end{think}
+
+\begin{think}[常見誤解三：「伏特計接在電池兩端，讀數就是電動勢」]
+\textbf{只有在沒有電流流過電池時才是。}電池在供電時，伏特計讀到的是端電壓 $\emf - Ir$，比電動勢小。
+數字萬用錶的內阻約 \SI{10}{M\ohm}，只從電池抽極小的電流，所以「單獨量電池」的讀數非常接近電動勢；
+但這不代表電池在用電時也有這麼高的電壓。
+\end{think}
+
+\begin{simplebox}
+電池像一部水泵：它把每庫侖電荷「抬高」若干焦耳，這個數字叫電動勢（AA 電池是 1.5 伏）。
+但電池內部本身也有電阻，電荷在裏面走也會損失一點能量。所以電池真正交到外面的電壓（端電壓）是「電動勢減去內部損失」，即 $V = \emf - Ir$：
+用電越多，損失越大。舊電池內阻大，量起來電壓好像還正常，一用電電壓就塌下來。
+要從電池拿最多功率，外面的電阻要等於內阻；但那時有一半能量浪費在電池裏，所以實際上很少這樣做。
+\end{simplebox}
+
+\begin{example}[開車時車頭燈為什麼暗一暗]
+一個汽車電池的電動勢是 \SI{12.6}{V}，內阻是 \SI{0.020}{\ohm}。兩盞車頭燈共吸取約 \SI{9.0}{A}。啟動摩打（\kw{起動機}{starter motor}）運作時另外吸取約 \SI{150}{A}。
+(a) 只開車頭燈時，端電壓是多少？(b) 起動機運作時呢？(c) 假設車頭燈的電阻不變，它的亮度（功率）跌到原來的百分之幾？
+\begin{solution}
+\textbf{(a)} $V = \emf - Ir = 12.6 - 9.0 \times 0.020 = 12.6 - 0.18 = \SI{12.42}{V}$。
+
+\textbf{(b)} 總電流約 $9.0 + 150 = \SI{159}{A}$（車頭燈的電流其實會略為減少，這裏先作近似）：
+$V = 12.6 - 159 \times 0.020 = 12.6 - 3.18 \approx \SI{9.4}{V}$。
+
+\textbf{(c)} 車頭燈電阻不變時，功率 $P = \frac{V^2}{R} \propto V^2$：
+\[
+\frac{P_{\text{(b)}}}{P_{\text{(a)}}} = \left(\frac{9.4}{12.42}\right)^2 \approx 0.757^2 \approx 0.57.
+\]
+亮度（功率）只剩約 57\%，所以明顯暗了一下。
+
+\textbf{意義：}汽車電池的內阻已經非常小（\SI{0.02}{\ohm}），但起動機的電流實在太大，$Ir$ 仍有 \SI{3}{V}。
+冬天電池溫度低，化學反應慢，內阻升高，有時端電壓跌到不夠帶動起動機——這就是寒冷早上「打唔着車」的原因。
+\end{solution}
+\end{example}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 電動勢 $\emf$：電源把每庫侖電荷「抬高」的能量（式~\eqref{eq:d7-emf-def}）；單位伏特，不是力。
+  \item 真實電源 $=$ 理想電動勢 $+$ 串聯內阻 $r$；端電壓 $V = \emf - Ir$（放電），$V = \emf + Ir$（充電）。
+  \item 迴路電流 $I = \frac{\emf}{R + r}$；短路電流 $\frac{\emf}{r}$。
+  \item $V$ 對 $I$ 的直線圖：截距 $= \emf$，斜率 $= -r$。
+  \item 功率方程 $\emf I = I^2 R + I^2 r$；最大功率在 $R = r$，$P_{\max} = \frac{\emf^2}{4r}$，此時效率只有 50\%。
+  \item 容量 mAh 是電荷；能量 $= Q\emf$（Wh）。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{串聯與並聯電阻}
+\label{sec:d7-series-parallel}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節把電源看清楚了：一個電動勢 $\emf$ 加一個內阻 $r$。但外面的負載一直只是「一個電阻 $R$」。
+真實的電路有很多元件：一盞枱燈有燈泡和調光器，一個插蘇拖板上同時插着電腦、顯示屏和手機充電器。
+本節回答：\textbf{幾個電阻接在一起時，整體相當於多大的一個電阻？每個電阻分到多少電壓、多少電流？}
+最簡單的兩種接法——串聯和並聯——只需要兩條守恆定律就能完全推導出來。
+\end{bridge}
+
+\subsection{串聯：一條路走到底}
+
+把幾個電阻\textbf{首尾相接}，中間沒有任何分岔，叫做\kw{串聯}{series connection}（圖~\ref{fig:d7-series}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw (0,0) to[battery1, invert, l=$V$] (0,3) -- (1,3) to[R, l={$R_1$（$V_1$）}] (3.5,3) to[R, l={$R_2$（$V_2$）}] (6,3) to[R, l={$R_3$（$V_3$）}] (8.5,3) -- (8.5,0) -- (0,0);
+  \draw[->, thick, qmblue] (8.8,2.2) -- (8.8,0.8) node[midway, right] {$I$};
+  \node[qmblue, align=center] at (4.25,1.2) {同一個電流 $I$ 依次流過三個電阻\\$V = V_1 + V_2 + V_3$};
+  \begin{scope}[xshift=11.6cm]
+    \draw (0,0) to[battery1, invert, l_=$V$] (0,3) -- (2,3) to[R, l=$R_{\text{串}}$] (2,0) -- (0,0);
+    \node[align=center] at (1,-0.7) {等效電路};
+  \end{scope}
+  \draw[->, very thick, qmgray] (9.7,1.5) -- (10.6,1.5);
+\end{tikzpicture}
+\caption{三個電阻串聯。電流只有一條路，所以三個電阻的電流相同；電源的電壓分給三個電阻。右邊是「等效電路」：一個 $R_{\text{串}} = R_1 + R_2 + R_3$ 的電阻，從電源看來效果完全一樣。}
+\label{fig:d7-series}
+\end{figure}
+
+串聯有兩個性質，各來自一條守恆定律：
+\begin{enumerate}
+  \item \textbf{電流相同（電荷守恆）。}電荷不會在電阻之間的接點堆積起來，也不會憑空消失（穩定狀態下）。
+        每秒流進 $R_1$ 的電荷，必定每秒流出 $R_1$、流進 $R_2$。所以三個電阻的電流都是同一個 $I$。
+  \item \textbf{電壓相加（能量守恆）。}每庫侖電荷穿過整串電阻時失去的總能量，等於它依次穿過每個電阻時失去的能量之和：
+        $V = V_1 + V_2 + V_3$。就像由山頂行落山腳，總落差等於每一段樓梯的落差之和。
+\end{enumerate}
+
+\textbf{推導串聯公式：}對每個電阻用歐姆定律 $V_i = IR_i$，代入第 2 點：
+\[
+V = IR_1 + IR_2 + IR_3 = I(R_1 + R_2 + R_3).
+\]
+如果用一個電阻 $R_{\text{串}}$ 代替整串，要求同樣的 $V$ 產生同樣的 $I$，即 $V = IR_{\text{串}}$。比較兩式：
+\begin{equation}
+R_{\text{串}} = R_1 + R_2 + R_3 + \cdots
+\label{eq:d7-series}
+\end{equation}
+\begin{symlist}
+  R_{\text{串}} & 串聯的\kw{等效電阻}{equivalent resistance}：能夠代替整串而令電源「看不出分別」的單一電阻，單位 \si{\ohm} \\
+  R_1,\ R_2,\ R_3 & 各個串聯電阻，單位 \si{\ohm}
+\end{symlist}
+
+\textbf{物理理由：}串聯就像把幾段水管接長，水要走的「窄路」更長，阻力當然更大。所以\textbf{串聯總電阻一定比其中最大的一個還要大}。
+這也和第 6 章的電阻率公式 $R = \frac{\rho L}{A}$ 一致：長度相加，電阻相加。
+
+\subsection{分壓器：按電阻的比例分電壓}
+
+串聯時電流相同，所以每個電阻分到的電壓與它的電阻成正比：$V_i = IR_i$。兩個電阻串聯時（圖~\ref{fig:d7-divider} 左），
+$I = \frac{V}{R_1 + R_2}$，所以
+\begin{equation}
+V_1 = \frac{R_1}{R_1 + R_2}\,V, \qquad V_2 = \frac{R_2}{R_1 + R_2}\,V.
+\label{eq:d7-divider}
+\end{equation}
+\begin{symlist}
+  V & 加在整個串聯組合兩端的電壓，單位 V \\
+  V_1,\ V_2 & $R_1$、$R_2$ 兩端各自分到的電壓，單位 V \\
+  \frac{R_1}{R_1 + R_2} & $R_1$ 佔總電阻的比例；電壓就按這個比例分配
+\end{symlist}
+這個電路叫\kw{分壓器}{voltage divider}，它是電子學中最常用的電路之一：由一個固定電壓，「切」出一個較小的、可控制的電壓。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=0.9, transform shape]
+  \begin{scope}
+    \draw (0,0) to[battery1, invert, l=$V$] (0,4) -- (2,4) to[R, l=$R_1$] (2,2) to[R, l=$R_2$] (2,0) -- (0,0);
+    \draw (2,2) to[short, *-o] (3.4,2) node[right] {$V_{\text{出}}$};
+    \draw (2,0) to[short, *-o] (3.4,0) node[right] {$0$};
+    \node[align=center] at (1.5,-0.9) {(a) 兩個固定電阻\\$V_{\text{出}} = \frac{R_2}{R_1 + R_2}V$};
+  \end{scope}
+  \begin{scope}[xshift=5.6cm]
+    \draw (0,0) to[battery1, invert, l=$V$] (0,4) -- (2,4) to[pR, n=pot, l_=電位器] (2,0) -- (0,0);
+    \draw (pot.wiper) to[short, -o] (3.4,2) node[right] {$V_{\text{出}}$};
+    \draw (2,0) to[short, *-o] (3.4,0) node[right] {$0$};
+    \node[align=center] at (1.5,-0.9) {(b) 電位器（音量掣）\\滑動觸點連續調節 $V_{\text{出}}$};
+  \end{scope}
+  \begin{scope}[xshift=11.2cm]
+    \draw (0,0) to[battery1, invert, l=$V$] (0,4) -- (2,4) to[R, l=$R$] (2,2) to[thR, l=熱敏電阻] (2,0) -- (0,0);
+    \draw (2,2) to[short, *-o] (3.4,2) node[right] {$V_{\text{出}}$};
+    \draw (2,0) to[short, *-o] (3.4,0) node[right] {$0$};
+    \node[align=center] at (1.5,-0.9) {(c) 感測器電路\\溫度改變 $\Rightarrow$ $V_{\text{出}}$ 改變};
+  \end{scope}
+\end{tikzpicture}
+\caption{三種分壓器。(a) 兩個固定電阻，輸出是電源電壓的固定比例；(b) \kw{電位器}{potentiometer}：一條電阻帶上有一個可以滑動的觸點，
+音響的音量掣、舊式收音機的調諧掣都是這樣；(c) 把其中一個電阻換成\kw{熱敏電阻}{thermistor}（或光敏電阻），溫度（或光暗）改變時電阻改變，
+輸出電壓跟着改變——這就是電子溫度計、自動街燈的感測部分。}
+\label{fig:d7-divider}
+\end{figure}
+
+\begin{example}[熱敏電阻溫度感測器]
+一個分壓器由 \SI{5.0}{V} 電源、一個 \SI{10}{k\ohm} 的固定電阻 $R$ 和一個熱敏電阻串聯而成，輸出電壓取自熱敏電阻兩端（圖~\ref{fig:d7-divider}(c)）。
+這種熱敏電阻在 \SI{25}{\degreeCelsius} 時是 \SI{10}{k\ohm}，在 \SI{60}{\degreeCelsius} 時跌到約 \SI{2.5}{k\ohm}（溫度越高，電阻越小）。
+(a) 求兩個溫度下的輸出電壓。(b) 如果一個電子電路在輸出低於 \SI{1.5}{V} 時啟動散熱風扇，風扇在哪個溫度範圍啟動？
+\begin{solution}
+\textbf{(a)} 用式~\eqref{eq:d7-divider}，輸出取自熱敏電阻 $R_T$：$V_{\text{出}} = \frac{R_T}{R + R_T} \times 5.0$。
+\[
+\SI{25}{\degreeCelsius}:\ V_{\text{出}} = \frac{10}{10 + 10} \times 5.0 = \SI{2.5}{V};\qquad
+\SI{60}{\degreeCelsius}:\ V_{\text{出}} = \frac{2.5}{10 + 2.5} \times 5.0 = \SI{1.0}{V}.
+\]
+\textbf{(b)} 求 $V_{\text{出}} = \SI{1.5}{V}$ 時的 $R_T$：$\frac{R_T}{10 + R_T} \times 5.0 = 1.5$，兩邊乘以 $(10 + R_T)$：
+$5.0R_T = 15 + 1.5R_T$，$3.5R_T = 15$，$R_T \approx \SI{4.3}{k\ohm}$。熱敏電阻在 25 至 \SI{60}{\degreeCelsius} 之間由 10 跌到 \SI{2.5}{k\ohm}，
+\SI{4.3}{k\ohm} 對應大約 45 至 \SI{50}{\degreeCelsius}（要看製造商的表才知道準確數值）。溫度高於這個值，風扇啟動。
+
+\textbf{意義：}分壓器把「電阻的改變」變成「電壓的改變」，而電壓是電子電路最容易處理的訊號。手機、冷氣機、電飯煲裏的溫度感測都是這樣運作的。
+\end{solution}
+\end{example}
+
+\subsection{並聯：多條路一齊走}
+
+把幾個電阻的\textbf{兩端分別接在同一對點上}，叫做\kw{並聯}{parallel connection}（圖~\ref{fig:d7-parallel}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw (0,0) to[battery1, invert, l=$V$] (0,4) -- (2,4) -- (6,4);
+  \draw (0,0) -- (6,0);
+  \draw (2,4) to[R, l=$R_1$, i>^=$I_1$] (2,0);
+  \draw (4,4) to[R, l=$R_2$, i>^=$I_2$] (4,0);
+  \draw (6,4) to[R, l=$R_3$, i>^=$I_3$] (6,0);
+  \fill (2,4) circle (1.5pt) (4,4) circle (1.5pt) (2,0) circle (1.5pt) (4,0) circle (1.5pt);
+  \draw[->, thick, qmblue] (0.5,4.3) -- (1.6,4.3) node[midway, above] {$I$};
+  \node[qmblue, align=center] at (3,-0.8) {三個電阻兩端的電壓都是 $V$；$I = I_1 + I_2 + I_3$};
+  \begin{scope}[xshift=9.0cm]
+    \draw (0,0) to[battery1, invert, l=$V$] (0,4) -- (2,4) to[R, l=$R_{\text{並}}$] (2,0) -- (0,0);
+    \node[align=center] at (1,-0.7) {等效電路};
+  \end{scope}
+\end{tikzpicture}
+\caption{三個電阻並聯。每個電阻的兩端都直接接在電源的兩極，所以電壓相同；電流在接點分成三路，再在下面匯合。}
+\label{fig:d7-parallel}
+\end{figure}
+
+並聯也有兩個性質：
+\begin{enumerate}
+  \item \textbf{電壓相同（能量守恆）。}每個電阻的上端都由一條導線連到同一點，下端也連到同一點。
+        理想導線沒有電阻，所以導線上各點電位相同。三個電阻的兩端電位差都是同一個 $V$。
+  \item \textbf{電流相加（電荷守恆）。}電源送出的電流 $I$ 在上面的接點分成三路，每秒流進接點的電荷等於每秒流出的電荷：$I = I_1 + I_2 + I_3$。
+\end{enumerate}
+
+\textbf{推導並聯公式：}每個電阻 $I_i = \frac{V}{R_i}$，代入第 2 點：
+\[
+I = \frac{V}{R_1} + \frac{V}{R_2} + \frac{V}{R_3} = V\left(\frac{1}{R_1} + \frac{1}{R_2} + \frac{1}{R_3}\right).
+\]
+等效電阻要滿足 $I = \frac{V}{R_{\text{並}}}$，比較兩式：
+\begin{equation}
+\frac{1}{R_{\text{並}}} = \frac{1}{R_1} + \frac{1}{R_2} + \frac{1}{R_3} + \cdots
+\label{eq:d7-parallel}
+\end{equation}
+\begin{symlist}
+  R_{\text{並}} & 並聯的等效電阻，單位 \si{\ohm} \\
+  \frac{1}{R} & 電阻的倒數，叫做\kw{電導}{conductance}（單位 \si{\ohm^{-1}}，又叫西門子 S）：「電流有多容易通過」；並聯時\textbf{電導相加}
+\end{symlist}
+
+\begin{mathnote}[兩個電阻並聯：「積除以和」]
+只有兩個電阻時，把式~\eqref{eq:d7-parallel} 通分：
+\[
+\frac{1}{R_{\text{並}}} = \frac{1}{R_1} + \frac{1}{R_2} = \frac{R_2}{R_1R_2} + \frac{R_1}{R_1R_2} = \frac{R_1 + R_2}{R_1R_2}
+\quad\Longrightarrow\quad R_{\text{並}} = \frac{R_1R_2}{R_1 + R_2}.
+\]
+例如 \SI{6}{\ohm} 與 \SI{3}{\ohm} 並聯：$\frac{6 \times 3}{6 + 3} = \frac{18}{9} = \SI{2}{\ohm}$。
+\textbf{注意：}「積除以和」只適用於\textbf{兩個}電阻。三個或以上，要用倒數相加，或者兩個兩個地合併。
+\textbf{特例：}$n$ 個相同的電阻 $R$ 並聯，等效電阻是 $\frac{R}{n}$（例如兩個 \SI{10}{\ohm} 並聯得 \SI{5}{\ohm}）。
+\end{mathnote}
+
+\textbf{物理理由：}並聯就像在公路上加開行車線，或者超級市場多開幾個收銀櫃位——路多了，通過更容易，所以總電阻\textbf{變小}。
+事實上，\textbf{並聯總電阻一定比其中最小的一個還要小}：因為 $\frac{1}{R_{\text{並}}}$ 比任何一個 $\frac{1}{R_i}$ 都大。
+這也和 $R = \frac{\rho L}{A}$ 一致：並聯相當於把截面積加大。
+
+\textbf{分流公式：}兩個電阻並聯時，電流按\textbf{電阻的反比}分配（電阻小的路，電流大）。由 $I_1R_1 = I_2R_2 = V$ 和 $V = IR_{\text{並}} = I\frac{R_1R_2}{R_1 + R_2}$：
+\begin{equation}
+I_1 = \frac{R_2}{R_1 + R_2}\,I, \qquad I_2 = \frac{R_1}{R_1 + R_2}\,I.
+\label{eq:d7-current-divider}
+\end{equation}
+\begin{symlist}
+  I & 流進並聯組合的總電流，單位 A \\
+  I_1,\ I_2 & 流過 $R_1$、$R_2$ 的電流，單位 A \\
+  \frac{R_2}{R_1 + R_2} & 留意：$I_1$ 的分子是\textbf{另一個}電阻 $R_2$。$R_1$ 越小，$I_1$ 越大
+\end{symlist}
+
+\begin{table}[!htb]
+\centering
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+ & 串聯 & 並聯 \\
+\midrule
+接法 & 首尾相接，一條路 & 兩端分別接同一對點，多條路 \\
+相同的量 & 電流 $I$（電荷守恆） & 電壓 $V$（各點電位） \\
+相加的量 & 電壓 $V = V_1 + V_2 + \cdots$ & 電流 $I = I_1 + I_2 + \cdots$ \\
+等效電阻 & $R = R_1 + R_2 + \cdots$（電阻相加） & $\frac{1}{R} = \frac{1}{R_1} + \frac{1}{R_2} + \cdots$（電導相加） \\
+大小 & 比最大的一個還大 & 比最小的一個還小 \\
+分配 & 電壓與電阻\textbf{成正比} & 電流與電阻\textbf{成反比} \\
+一個元件斷了 & 全部停 & 其餘照常 \\
+例子 & 舊式聖誕燈串、保險絲與電器 & 家居插座、汽車車燈、拖板 \\
+\bottomrule
+\end{tabular}
+\caption{串聯與並聯的比較。兩者的公式剛好「對調」：串聯中電阻相加，並聯中電導（電阻的倒數）相加。}
+\label{tab:d7-series-parallel}
+\end{table}
+
+\conceptcard{等效電阻}{equivalent resistance}
+{能夠代替一整組電阻、而令外面的電源「看不出分別」（同樣電壓產生同樣總電流）的單一電阻。}
+{\SI{6}{\ohm} 與 \SI{3}{\ohm} 串聯等效 \SI{9}{\ohm}，並聯等效 \SI{2}{\ohm}；家中同時開着 \SI{2000}{W} 熱水爐（約 \SI{24}{\ohm}）與 \SI{1000}{W} 電飯煲（約 \SI{48}{\ohm}），
+ 總電路等效約 \SI{16}{\ohm}，總電流約 $\frac{220}{16} \approx \SI{13.6}{A}$。}
+{電工計算整條電路的總電流以選擇保險絲和電線粗幼；電子工程師用串並聯「湊」出手上沒有的電阻值；分析複雜電路時先化簡。}
+{\textbf{車隊過收費亭。}幾個收費亭一個接一個（串聯），每架車都要逐一停下，總延誤相加；
+ 幾個收費亭並排開放（並聯），車流分散，總通過量相加，整體「阻力」變小。等效電阻就是「如果只有一個收費亭，它要多慢才和整組一樣」。}
+
+\subsection{怎樣判斷串聯還是並聯：塗色法}
+
+電路圖畫得整齊時，串聯並聯一目了然；但很多題目（和很多真實電路）畫得歪歪斜斜，元件「看起來並排」不等於並聯。
+這裏給一個\textbf{可以操作的判斷方法}：
+
+\begin{keyidea}[塗色法（等電位點法）]
+\begin{enumerate}
+  \item \textbf{塗色：}由一點出發，沿着導線走，只要中間\textbf{沒有經過任何元件}，所到之處都塗上同一種顏色。
+        （理想導線沒有電阻，所以同一顏色的所有點電位相同，可以看作\textbf{同一個點}，叫做\kw{節點}{node}。）
+  \item \textbf{數兩端的顏色：}每個電阻的兩端各有一種顏色。
+  \item \textbf{判斷：}
+    \begin{itemize}
+      \item 兩個電阻兩端的顏色\textbf{完全相同}（同一對顏色）$\Rightarrow$ \textbf{並聯}；
+      \item 兩個電阻共用一種顏色，而這種顏色\textbf{只接着這兩個電阻}（沒有第三條路）$\Rightarrow$ \textbf{串聯}；
+      \item 一個電阻兩端\textbf{同一種顏色} $\Rightarrow$ 它被\kw{短路}{short circuit}了，沒有電流，可以拿走；
+      \item 以上皆不是 $\Rightarrow$ 既非串聯也非並聯，要用 \S\ref{sec:d7-kirchhoff} 的克希荷夫定律。
+    \end{itemize}
+\end{enumerate}
+\end{keyidea}
+
+圖~\ref{fig:d7-coloring} 用三個由淺入深的例子示範。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % (a)
+  \begin{scope}
+    \draw[qmred, line width=1.6pt] (0,3) -- (1.2,3);
+    \draw[qmblue, line width=1.6pt] (2.8,3) -- (3.4,3) -- (3.4,3.8) -- (4.0,3.8) (3.4,3) -- (3.4,2.2) -- (4.0,2.2);
+    \draw[qmteal, line width=1.6pt] (5.6,3.8) -- (6.2,3.8) -- (6.2,2.2) -- (5.6,2.2);
+    \draw (1.2,3) to[R, l=$R_1$] (2.8,3);
+    \draw (4.0,3.8) to[R, l=$R_2$] (5.6,3.8);
+    \draw (4.0,2.2) to[R, l_=$R_3$] (5.6,2.2);
+    \node[circle, fill=qmred, inner sep=2pt, label=left:{\scriptsize 紅}] at (0,3) {};
+    \node[circle, fill=qmteal, inner sep=2pt, label=right:{\scriptsize 綠}] at (6.2,3) {};
+    \node[align=center, font=\scriptsize] at (3.1,0.5) {$R_2$：藍—綠；$R_3$：藍—綠\\$\Rightarrow$ $R_2$、$R_3$ 並聯\\$R_1$（紅—藍）與並聯組合串聯};
+    \node[font=\bfseries] at (3.1,5.0) {(a) 標準畫法};
+  \end{scope}
+  % (b)
+  \begin{scope}[xshift=7.6cm]
+    \draw[qmred, line width=1.6pt] (0,3) -- (0.6,3) -- (0.6,4.0) -- (1.0,4.0) (0.6,3) -- (0.6,2.0) -- (3.2,2.0);
+    \draw[qmblue, line width=1.6pt] (2.6,4.0) -- (3.0,4.0) -- (5.6,4.0) (5.6,4.0) -- (5.6,3) -- (6.2,3) (4.8,2.0) -- (5.6,2.0) -- (5.6,3);
+    \draw (1.0,4.0) to[R, l=$R_1$] (2.6,4.0);
+    \draw (3.2,2.0) to[R, l=$R_2$] (4.8,2.0);
+    \node[circle, fill=qmred, inner sep=2pt, label=left:{\scriptsize 紅}] at (0,3) {};
+    \node[circle, fill=qmblue, inner sep=2pt, label=right:{\scriptsize 藍}] at (6.2,3) {};
+    \node[align=center, font=\scriptsize] at (3.1,0.9) {$R_1$：紅—藍；$R_2$：紅—藍\\$\Rightarrow$ 並聯（雖然畫得\\一上一下、左右錯開）};
+    \node[font=\bfseries] at (3.1,5.0) {(b) 畫得錯開的並聯};
+  \end{scope}
+\end{tikzpicture}
+
+\vspace{0.8em}
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[qmred, line width=1.6pt] (0,3) -- (1.0,3);
+  \draw[qmblue, line width=1.6pt] (2.6,3) -- (4.0,3) (3.3,3) -- (3.3,2.2) -- (4.6,2.2) (4.6,0.6) -- (3.3,0.6) -- (3.3,2.2);
+  \draw[qmteal, line width=1.6pt] (5.6,3) -- (6.2,3);
+  \draw (1.0,3) to[R, l=$R_1$] (2.6,3);
+  \draw (4.0,3) to[R, l=$R_2$] (5.6,3);
+  \draw (4.6,2.2) to[R, l=$R_3$] (4.6,0.6);
+  \node[circle, fill=qmred, inner sep=2pt, label=left:{\scriptsize 紅}] at (0,3) {};
+  \node[circle, fill=qmteal, inner sep=2pt, label=right:{\scriptsize 綠}] at (6.2,3) {};
+  \node[font=\bfseries] at (3.1,3.9) {(c) 有一條「捷徑」導線};
+  \node[align=left, font=\scriptsize, anchor=west] at (7.4,1.9) {$R_1$：紅—藍；$R_2$：藍—綠。\\
+  $R_3$ 上端經藍線連到藍色節點；下端經另一條藍線\\
+  \textbf{也}連回同一個藍色節點。\\
+  $\Rightarrow$ $R_3$ 兩端同色：被短路，沒有電流，可以拿走。\\
+  藍色節點只剩 $R_1$、$R_2$ $\Rightarrow$ $R_1$、$R_2$ 串聯。};
+\end{tikzpicture}
+\caption{塗色法的三個例子（同一種顏色 $=$ 用導線連通 $=$ 同一個節點）。(a) $R_2$、$R_3$ 兩端顏色相同，是並聯，再與 $R_1$ 串聯。
+(b) 畫得一上一下、左右錯開，但兩個電阻兩端都是「紅—藍」，所以是並聯。(c) $R_3$ 的兩端經導線都連回同一個藍色節點，兩端同色，被短路。}
+\label{fig:d7-coloring}
+\end{figure}
+
+\textbf{逐一說明：}
+\begin{itemize}
+  \item \textbf{例 (a)：}由左邊紅點出發，經過 $R_1$ 前都是紅色；$R_1$ 之後的導線分成兩支，一直到 $R_2$、$R_3$ 的左端都沒有元件，全部塗藍；
+        $R_2$、$R_3$ 的右端由導線連到右邊，塗綠。$R_2$ 和 $R_3$ 都是「藍—綠」，所以並聯；$R_1$ 是「紅—藍」，而藍色節點除了 $R_1$ 還接着 $R_2$、$R_3$，
+        所以 $R_1$ 不是與 $R_2$ 單獨串聯，而是與「$R_2 \parallel R_3$」這個組合串聯。等效電阻 $R_1 + \frac{R_2R_3}{R_2 + R_3}$。
+  \item \textbf{例 (b)：}$R_1$ 在上、$R_2$ 在下而且向右錯開，看起來像「一前一後」。但塗色後，兩者的左端都由紅色導線連通，右端都由藍色導線連通。
+        兩端顏色完全相同 $\Rightarrow$ 並聯。\textbf{元件在紙上的位置並不重要，重要的是它們怎樣用導線連接。}
+  \item \textbf{例 (c)：}這是考試最愛的陷阱。$R_3$ 看起來像「掛在 $R_1$、$R_2$ 下面的另一條路」，但沿導線塗色，它上下兩端都經藍色導線回到同一個節點。
+        兩端電位相同，電位差為零，所以沒有電流流過它（$I = \frac{0}{R_3} = 0$），可以把它拿走。
+        更常見的情況是一條沒有元件的「捷徑」導線直接跨在某個元件兩端：被跨過的元件同樣短路；如果捷徑跨在電源兩端，整個負載都被跳過，電源直接短路。
+        實際做題時，先找出所有「捷徑」導線，把它們連通的顏色合併，再判斷。
+\end{itemize}
+最後用一個生活類比重述規則：\textbf{同一種顏色就像同一層樓。}電阻是連接兩層樓的樓梯。兩條樓梯如果都連接「2 樓和 5 樓」，它們就是並聯（任選一條走）；
+如果一條連「2 樓和 3 樓」，另一條連「3 樓和 4 樓」，而 3 樓沒有其他出口，它們就是串聯（必須連續走兩條）；
+一條樓梯如果兩頭都在 3 樓，根本沒有人會走它（短路）。
+
+\subsection{化簡組合電路：一步一步合併}
+
+有了串聯和並聯兩條公式，很多看來複雜的電路都可以一步一步「縮」成一個電阻。方法是：
+\textbf{先找出最「裏面」的純串聯或純並聯組合，合併成一個電阻，重畫電路，再重複。}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=0.78, transform shape]
+  % 步驟 0
+  \begin{scope}
+    \draw (0,0) to[battery1, invert, l_=\SI{12}{V}] (0,3) -- (0.4,3) to[R, l=\SI{4}{\ohm}] (2.4,3) -- (2.8,3);
+    \draw (2.8,3) -- (2.8,3.6) to[R, l=\SI{6}{\ohm}] (4.8,3.6) -- (4.8,3);
+    \draw (2.8,3) -- (2.8,2.4) to[R, l_=\SI{3}{\ohm}] (4.8,2.4) -- (4.8,3);
+    \draw (4.8,3) -- (5.4,3) to[R, l_=\SI{2}{\ohm}] (5.4,0) -- (0,0);
+    \fill (2.8,3) circle (1.5pt) (4.8,3) circle (1.5pt);
+    \node[font=\bfseries] at (2.7,-0.7) {① 原電路};
+  \end{scope}
+  \draw[->, very thick, qmgray] (6.4,1.5) -- (7.4,1.5);
+  % 步驟 1
+  \begin{scope}[xshift=8.4cm]
+    \draw (0,0) to[battery1, invert, l_=\SI{12}{V}] (0,3) -- (0.4,3) to[R, l=\SI{4}{\ohm}] (2.4,3) to[R, l=\SI{2}{\ohm}, fill=qmorange!25] (4.4,3) to[R, l_=\SI{2}{\ohm}] (4.4,0) -- (0,0);
+    \node[font=\bfseries, align=center] at (2.2,-0.7) {② $6 \parallel 3 = \frac{6 \times 3}{6 + 3} = \SI{2}{\ohm}$};
+  \end{scope}
+  \draw[->, very thick, qmgray] (13.4,1.5) -- (14.4,1.5);
+  % 步驟 2
+  \begin{scope}[xshift=15.6cm]
+    \draw (0,0) to[battery1, invert, l_=\SI{12}{V}] (0,3) -- (2.4,3) to[R, l_=\SI{8}{\ohm}, fill=qmorange!25] (2.4,0) -- (0,0);
+    \node[font=\bfseries, align=center] at (1.2,-0.7) {③ $4 + 2 + 2 = \SI{8}{\ohm}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{化簡組合電路的步驟。① 原電路：\SI{6}{\ohm} 與 \SI{3}{\ohm} 並聯，再與 \SI{4}{\ohm}、\SI{2}{\ohm} 串聯。
+② 先把最裏面的並聯組合換成 \SI{2}{\ohm}（橙色）。③ 剩下三個串聯電阻，相加得 \SI{8}{\ohm}。然後\textbf{倒過來}一步一步「展開」，求每個元件的電流和電壓。}
+\label{fig:d7-reduce}
+\end{figure}
+
+\begin{example}[組合電路：電流與電壓的分配]
+圖~\ref{fig:d7-reduce} ① 中，電源電動勢 \SI{12}{V}、內阻可忽略。求 (a) 總電流；(b) 每個電阻兩端的電壓和流過的電流；(c) 每個電阻消耗的功率，並驗證總和等於電源輸出功率。
+\begin{solution}
+\textbf{(a) 化簡：}$6 \parallel 3 = \SI{2}{\ohm}$；總電阻 $4 + 2 + 2 = \SI{8}{\ohm}$。總電流 $I = \frac{12}{8} = \SI{1.5}{A}$。
+
+\textbf{(b) 展開：}串聯部分電流都是 \SI{1.5}{A}：
+\begin{itemize}
+  \item \SI{4}{\ohm}：$V = 1.5 \times 4 = \SI{6.0}{V}$；\SI{2}{\ohm}（右邊那個）：$V = 1.5 \times 2 = \SI{3.0}{V}$；
+  \item 並聯組合（等效 \SI{2}{\ohm}）：$V = 1.5 \times 2 = \SI{3.0}{V}$，所以 \SI{6}{\ohm} 和 \SI{3}{\ohm} 兩端都是 \SI{3.0}{V}；
+  \item \SI{6}{\ohm} 的電流 $\frac{3.0}{6} = \SI{0.50}{A}$；\SI{3}{\ohm} 的電流 $\frac{3.0}{3} = \SI{1.0}{A}$。
+\end{itemize}
+\textbf{檢查：}電壓 $6.0 + 3.0 + 3.0 = 12$ $\checkmark$（能量守恆）；電流 $0.50 + 1.0 = 1.5$ $\checkmark$（電荷守恆）；
+分流公式：$I_6 = \frac{3}{6 + 3} \times 1.5 = 0.50$ $\checkmark$。
+
+\textbf{(c) 功率 $P = VI$：}\SI{4}{\ohm}：\SI{9.0}{W}；\SI{2}{\ohm}：\SI{4.5}{W}；\SI{6}{\ohm}：$3.0 \times 0.50 = \SI{1.5}{W}$；\SI{3}{\ohm}：$3.0 \times 1.0 = \SI{3.0}{W}$。
+總和 $9.0 + 4.5 + 1.5 + 3.0 = \SI{18}{W}$；電源輸出 $\emf I = 12 \times 1.5 = \SI{18}{W}$ $\checkmark$。
+
+\textbf{意義：}在並聯部分，電阻\textbf{小}的 \SI{3}{\ohm} 反而消耗較多功率（\SI{3.0}{W} 對 \SI{1.5}{W}），因為兩者電壓相同，$P = \frac{V^2}{R}$；
+在串聯部分，電阻\textbf{大}的消耗較多，因為電流相同，$P = I^2R$。「電阻大就比較熱」只在串聯時才對。
+\end{solution}
+\end{example}
+
+\subsection{燈泡有多亮：一個經典的思考題}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}
+    \draw (0,0) to[battery1, invert, l=$\emf$] (0,3) -- (0.5,3) to[lamp, l=$A$] (2.5,3) -- (3,3);
+    \draw (3,3) -- (3,3.6) to[lamp, l=$B$] (5,3.6) -- (5,3);
+    \draw (3,3) -- (3,2.4) to[lamp, l_=$C$] (5,2.4) -- (5,3);
+    \draw (5,3) -- (5.6,3) -- (5.6,0) -- (0,0);
+    \fill (3,3) circle (1.5pt) (5,3) circle (1.5pt);
+    \node[font=\bfseries] at (2.8,-0.7) {(a) 三盞燈都亮};
+  \end{scope}
+  \begin{scope}[xshift=8.0cm]
+    \draw (0,0) to[battery1, invert, l=$\emf$] (0,3) -- (0.5,3) to[lamp, l=$A$] (2.5,3) -- (3,3);
+    \draw (3,3) -- (3,3.6) to[lamp, l=$B$] (5,3.6) -- (5,3);
+    \draw (3,3) -- (3,2.4) -- (3.6,2.4);
+    \draw (4.4,2.4) -- (5,2.4) -- (5,3);
+    \node[qmred, font=\scriptsize] at (4.0,2.4) {（拆走）};
+    \draw (5,3) -- (5.6,3) -- (5.6,0) -- (0,0);
+    \fill (3,3) circle (1.5pt) (5,3) circle (1.5pt);
+    \node[font=\bfseries] at (2.8,-0.7) {(b) 拆走 $C$};
+  \end{scope}
+\end{tikzpicture}
+\caption{三盞相同的燈泡。(a) $B$、$C$ 並聯後與 $A$ 串聯。(b) 把 $C$ 扭鬆拆走之後，$A$ 和 $B$ 的亮度怎樣改變？}
+\label{fig:d7-bulbs}
+\end{figure}
+
+\begin{example}[三盞燈泡的亮度]
+圖~\ref{fig:d7-bulbs}(a) 中三盞燈泡相同，每盞電阻 $R$（假設不隨溫度改變），電池內阻可忽略。
+(a) 哪一盞最亮？$A$ 與 $B$ 的功率之比是多少？(b) 把 $C$ 拆走後，$A$ 和 $B$ 變亮還是變暗？
+\begin{solution}
+\textbf{(a)} $B \parallel C = \frac{R}{2}$，總電阻 $R + \frac{R}{2} = \frac{3R}{2}$，總電流 $I = \frac{\emf}{\frac{3R}{2}} = \frac{2\emf}{3R}$。
+$A$ 得全部電流 $I$；$B$、$C$ 各得一半 $\frac{I}{2}$。功率 $P = I^2R$：
+\[
+P_A = I^2R, \qquad P_B = P_C = \left(\frac{I}{2}\right)^2R = \frac{1}{4}I^2R.
+\]
+$A$ 最亮，$P_A : P_B = 4 : 1$。（用電壓看也一樣：$A$ 分到 $\frac{2}{3}\emf$，$B$、$C$ 只分到 $\frac{1}{3}\emf$；功率與電壓平方成正比，$\left(\frac{2}{1}\right)^2 = 4$。）
+
+\textbf{(b)} 拆走 $C$ 後，$A$、$B$ 簡單串聯，總電阻 $2R$（比之前的 $\frac{3R}{2}$ 大），總電流變小：$I' = \frac{\emf}{2R}$。
+\begin{itemize}
+  \item $A$：電流由 $\frac{2\emf}{3R}$ 降到 $\frac{\emf}{2R}$（即由 $0.667\frac{\emf}{R}$ 降到 $0.5\frac{\emf}{R}$）$\Rightarrow$ \textbf{變暗}；
+  \item $B$：電壓由 $\frac{1}{3}\emf$ 升到 $\frac{1}{2}\emf$ $\Rightarrow$ \textbf{變亮}。
+\end{itemize}
+\textbf{意義：}拆走 $C$，等於關掉一條並聯的路，並聯部分的電阻\textbf{增加}，它分到的電壓增加，所以 $B$ 變亮；
+而整體電阻增加令總電流減少，所以 $A$ 變暗。很多人會以為「拆走一盞燈，其他燈全部變亮（電流有得多）」或「全部變暗」，兩者都錯。
+\end{solution}
+\end{example}
+
+\subsection{家居電器為什麼並聯}
+
+家中所有插座和燈都是\textbf{並聯}接在火線和中性線之間（\S\ref{sec:d7-applications} 會詳細畫出），原因有三：
+\begin{enumerate}
+  \item \textbf{每件電器都得到完整的 \SI{220}{V}。}電器按 \SI{220}{V} 設計，並聯保證不論同時開多少件，電壓都一樣（忽略電線電阻）。
+  \item \textbf{各自獨立開關。}關掉電視不會令雪櫃停機。串聯的話，一件關掉，全部停。
+  \item \textbf{加開電器，總電流增加。}每多開一件電器，就多一條並聯的路，總電阻\textbf{減少}，總電流增加。
+        這就是為什麼同時開太多大功率電器（例如焗爐、電熱水壺、暖爐）會令總電流超過電線所能承受，跳掣或燒保險絲。
+\end{enumerate}
+相反，舊式的聖誕燈串是\textbf{串聯}：50 粒小燈泡各分 \SI{4.4}{V}（$\frac{220}{50}$），燈泡可以造得很便宜；壞處是一粒燒斷，整串熄滅，要逐粒找。
+新式燈串在每粒燈泡內加了一條「燒斷後會自動接通」的分路，或者乾脆分成幾組並聯。
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「電流經過燈泡後被用掉一部分，所以後面的燈泡較暗」]
+\textbf{不是。}串聯電路中，每一點的電流都相同（電荷守恆）：燈泡把電荷的\textbf{能量}用掉，並沒有把\textbf{電荷}用掉。
+兩盞相同的燈泡串聯，亮度完全相同，與誰「離電池近」無關。類比：一列火車經過幾個車站，每個車站卸下一些貨物（能量），但車卡（電荷）數目不變。
+\end{think}
+
+\begin{think}[常見誤解二：「多並聯一個電阻，總電阻增加」]
+\textbf{相反。}多並聯一個電阻，等於多開一條路，總電阻\textbf{減少}。直覺上「多了一個電阻」好像應該更難通過，但那只對串聯成立。
+類比：超級市場多開一個收銀櫃位，排隊的人整體走得更快，不是更慢——即使新開的那個櫃位收銀員動作很慢。
+\end{think}
+
+\begin{think}[常見誤解三：「電池會先把電流送到最近的燈泡」]
+\textbf{不是。}電路一接通，整個電路的電場在極短時間（接近光速傳遍電路，第 6 章 \S6.2）內建立起來，所有元件「同時」有電流。
+電流的分配只取決於電阻，不取決於距離或先後。
+\end{think}
+
+\begin{physmeaning}[物理意義：串聯與並聯只是兩條守恆定律]
+\textbf{1. 為什麼重要。}本節所有公式只用了兩件事：\textbf{電荷守恆}（串聯電流相同、並聯電流相加）和\textbf{能量守恆}（串聯電壓相加、並聯電壓相同），
+再加上每個元件的歐姆定律。這兩條守恆定律在下一節會被寫成最一般的形式——克希荷夫定律，適用於任何電路。
+
+\textbf{2. 接近它的例子：}家居電路（並聯）、手電筒內的電池與燈泡（串聯）、電器內部的電阻網絡。
+\textbf{與它相違背的例子：}一個「橋」形電路（圖~\ref{fig:d7-irreducible}(a)）、或者有兩個電池在不同分支的電路，元件之間既不是串聯也不是並聯，
+上面的公式就無能為力了。
+
+\textbf{3. 科技應用：}電阻的標準值只有固定的幾十種（例如 10、12、15、18、22、27、33、39、47、56、68、82 乘以 10 的乘冪），
+工程師常用兩個標準電阻串聯或並聯，得到需要的特殊數值；分壓器是幾乎所有感測器、音量控制和電子量度的基礎。
+\end{physmeaning}
+
+\begin{simplebox}
+串聯：一條路走到底，電流處處相同，電壓按電阻大小分，總電阻是相加。
+並聯：多條路一齊走，每條路的電壓都一樣，電流按電阻的倒數分（電阻小的路電流大），總電阻比最小的那條還小。
+分不清是串聯還是並聯時，就用「塗色法」：用導線連通的地方塗同一種顏色，兩端顏色完全一樣的就是並聯。
+家中的電器全部是並聯，所以每件都得到 220 伏，而且可以各自開關。
+\end{simplebox}
+
+\subsection{化簡不了的電路}
+
+塗色法的最後一條說：有些電路\textbf{既非串聯也非並聯}。圖~\ref{fig:d7-irreducible} 是兩個例子。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}
+    \coordinate (T) at (2.5,4); \coordinate (Bm) at (2.5,0);
+    \coordinate (L) at (0.8,2); \coordinate (Rr) at (4.2,2);
+    \draw (T) to[R, l_=$R_1$] (L) to[R, l_=$R_3$] (Bm);
+    \draw (T) to[R, l=$R_2$] (Rr) to[R, l=$R_4$] (Bm);
+    \draw (L) to[R, l=$R_5$] (Rr);
+    \draw (T) -- (2.5,4.6) -- (-0.8,4.6) to[battery1, invert, l_=$\emf$] (-0.8,-0.6) -- (2.5,-0.6) -- (Bm);
+    \fill (T) circle (1.5pt) (Bm) circle (1.5pt) (L) circle (1.5pt) (Rr) circle (1.5pt);
+    \node[font=\bfseries] at (1.7,-1.3) {(a) 橋形電路};
+  \end{scope}
+  \begin{scope}[xshift=7cm]
+    \draw (0,0) to[battery1, invert, l=$\emf_1$] (0,3.5) to[R, l=$R_1$] (3,3.5) to[R, l=$R_2$] (6,3.5) to[battery1, invert, l=$\emf_2$, invert] (6,0) -- (0,0);
+    \draw (3,3.5) to[R, l=$R_3$] (3,0);
+    \fill (3,3.5) circle (1.5pt) (3,0) circle (1.5pt);
+    \node[font=\bfseries] at (3,-0.7) {(b) 兩個電源};
+  \end{scope}
+\end{tikzpicture}
+\caption{兩個化簡不了的電路。(a) 橋形：$R_5$ 連接兩條支路的中點，五個電阻之中沒有任何兩個是串聯或並聯。
+(b) 兩個電源分別在左右兩支，$R_3$ 的電流同時受兩個電源影響。這類電路需要下一節的克希荷夫定律。}
+\label{fig:d7-irreducible}
+\end{figure}
+
+在 (a) 中試用塗色法：四個節點（上、下、左、右）各一種顏色，$R_1$ 是「上—左」，$R_2$ 是「上—右」，$R_3$ 是「左—下」，$R_4$ 是「右—下」，$R_5$ 是「左—右」。
+沒有兩個電阻共用同一對顏色（所以沒有並聯）；左節點接着 $R_1$、$R_3$、$R_5$ 三個電阻，右節點也一樣（所以沒有串聯）。
+在 (b) 中，$R_3$ 夾在兩個電源之間，它的電流是兩個電源「合作」或「對抗」的結果，同樣不能化簡。
+要分析它們，需要更根本的工具。
+
+\begin{keyidea}
+\begin{itemize}
+  \item 串聯：電流相同，電壓相加，$R = R_1 + R_2 + \cdots$；分壓 $V_1 = \frac{R_1}{R_1 + R_2}V$。
+  \item 並聯：電壓相同，電流相加，$\frac{1}{R} = \frac{1}{R_1} + \frac{1}{R_2} + \cdots$；兩個時 $R = \frac{R_1R_2}{R_1 + R_2}$；分流 $I_1 = \frac{R_2}{R_1 + R_2}I$。
+  \item 串聯總電阻大於最大者；並聯總電阻小於最小者。
+  \item 塗色法：導線連通的點同色；兩端同色對 $\Rightarrow$ 並聯；共用而不分岔的節點 $\Rightarrow$ 串聯；兩端同色 $\Rightarrow$ 短路。
+  \item 組合電路：由內而外合併，再由外而內展開；用「電壓相加、電流相加、功率相加」檢查。
+  \item 橋形電路和多電源電路不能用串並聯化簡 $\Rightarrow$ 克希荷夫定律。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{克希荷夫定律：電荷守恆＋能量守恆}
+\label{sec:d7-kirchhoff}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節的串聯、並聯公式，背後只是兩條守恆定律。但它們只適用於「整整齊齊」的電路；圖~\ref{fig:d7-irreducible} 的橋形電路和兩個電源的電路就化簡不了。
+1845 年，21 歲的德國學生克希荷夫把這兩條守恆定律寫成了\textbf{適用於任何電路}的形式。本節學習這兩條定律，以及使用時最容易出錯的部分——正負號。
+下一節再用它們解多迴路電路。
+\end{bridge}
+
+\subsection{幾個名詞}
+
+先統一幾個名詞（圖~\ref{fig:d7-terms}）：
+\begin{itemize}
+  \item \kw{節點}{junction, node}：三條或以上導線相接的點（上一節塗色法的「一種顏色」）。
+  \item \kw{支路}{branch}：兩個節點之間的一段電路，中間沒有分岔，所以\textbf{同一支路的電流處處相同}。
+  \item \kw{迴路}{loop}：由電路中任何一點出發，沿着元件和導線走，最後回到起點的封閉路徑。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw (0,0) to[battery1, invert, l=$\emf_1$] (0,4) to[R, l=$R_1$] (4,4) to[R, l=$R_2$] (8,4) to[battery1, invert, l=$\emf_2$, invert] (8,0) -- (4,0) -- (0,0);
+  \draw (4,4) to[R, l=$R_3$] (4,0);
+  \node[circle, fill=qmred, inner sep=2.2pt, label={[qmred]above:節點 $a$}] at (4,4) {};
+  \node[circle, fill=qmred, inner sep=2.2pt, label={[qmred]below:節點 $b$}] at (4,0) {};
+  \draw[qmblue, thick, ->] (1.0,1.0) arc[start angle=220, end angle=-100, radius=0.9];
+  \node[qmblue] at (1.75,1.6) {迴路 1};
+  \draw[qmblue, thick, ->] (5.2,1.0) arc[start angle=220, end angle=-100, radius=0.9];
+  \node[qmblue] at (5.95,1.6) {迴路 2};
+  \draw[qmteal, thick, ->] (-1.0,-0.6) -- (8.9,-0.6) -- (8.9,4.9) -- (-1.0,4.9) -- (-1.0,-0.4);
+  \node[qmteal, anchor=west] at (9.0,2.0) {外圍迴路};
+\end{tikzpicture}
+\caption{節點、支路與迴路。這個電路有兩個節點（$a$、$b$）和三條支路（左：$\emf_1$、$R_1$；中：$R_3$；右：$R_2$、$\emf_2$）。
+可以畫出三個迴路：左迴路、右迴路和外圍迴路，但只有兩個是「獨立」的（\S\ref{sec:d7-multiloop}）。}
+\label{fig:d7-terms}
+\end{figure}
+
+\subsection{第一定律：節點定律（電荷守恆）}
+
+\begin{definition}[克希荷夫節點定律]
+在任何一個節點，\textbf{流進的電流總和等於流出的電流總和}：
+\begin{equation}
+\sum I_{\text{進}} = \sum I_{\text{出}}.
+\label{eq:d7-kcl}
+\end{equation}
+\begin{symlist}
+  \sum & 希臘字母 sigma，讀作「總和」：把後面所有同類的量加起來 \\
+  I_{\text{進}} & 每一條流\textbf{進}節點的支路電流，單位 A \\
+  I_{\text{出}} & 每一條流\textbf{出}節點的支路電流，單位 A
+\end{symlist}
+等價的寫法：若把流進取為正、流出取為負，則節點上所有電流的代數和為零，$\sum I = 0$。
+\end{definition}
+
+\textbf{為什麼成立？}在穩定的直流電路中，電荷不會在節點上越積越多（否則節點的電位會不斷升高，電流也會跟着改變，就不是穩定狀態了），
+也不會憑空產生或消失（電荷守恆，第 1 章）。所以每秒流進節點多少庫侖，就必須每秒流出多少庫侖。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}
+    \node[circle, fill=black, inner sep=2.2pt] (J) at (0,0) {};
+    \draw[->, very thick, qmblue] (-2.2,0.8) -- (-0.15,0.05) node[pos=0.3, above] {\SI{3}{A}};
+    \draw[->, very thick, qmblue] (-1.6,-1.8) -- (-0.1,-0.12) node[pos=0.3, left] {\SI{2}{A}};
+    \draw[->, very thick, qmred] (0.12,0.1) -- (1.8,1.6) node[pos=0.7, above left] {\SI{1}{A}};
+    \draw[->, very thick, qmred] (0.15,0) -- (2.4,0) node[pos=0.7, above] {\SI{2.5}{A}};
+    \draw[->, very thick, qmred] (0.1,-0.12) -- (1.6,-1.8) node[pos=0.7, right] {$I = ?$};
+    \node[align=center] at (0,-2.7) {進：$3 + 2 = 5$；出：$1 + 2.5 + I$\\$\Rightarrow I = \SI{1.5}{A}$};
+    \node[font=\bfseries] at (0,2.4) {(a) 電路中的節點};
+  \end{scope}
+  \begin{scope}[xshift=8cm]
+    \fill[qmblue!15] (-2.4,0.6) -- (-0.4,0.6) -- (-0.4,-0.6) -- (-2.4,-0.6) -- cycle;
+    \fill[qmblue!15] (-0.4,0.6) -- (0.4,0.6) -- (1.6,1.9) -- (2.4,1.4) -- (0.6,0) -- (2.4,-1.4) -- (1.6,-1.9) -- (0.4,-0.6) -- (-0.4,-0.6) -- cycle;
+    \draw[qmgray, thick] (-2.4,0.6) -- (0.4,0.6) -- (1.6,1.9) (2.4,1.4) -- (0.6,0) -- (2.4,-1.4) (1.6,-1.9) -- (0.4,-0.6) -- (-2.4,-0.6);
+    \draw[->, thick, qmblue] (-2.0,0) -- (-0.9,0) node[midway, above, font=\scriptsize] {\SI{5}{L.s^{-1}}};
+    \draw[->, thick, qmblue] (0.9,0.65) -- (1.6,1.35) node[midway, above left, font=\scriptsize] {\SI{2}{L.s^{-1}}};
+    \draw[->, thick, qmblue] (0.9,-0.65) -- (1.6,-1.35) node[midway, below left, font=\scriptsize] {\SI{3}{L.s^{-1}}};
+    \node[align=center] at (0,-2.7) {水管的「三通」：每秒流進 \SI{5}{L}\\就必須每秒流出 \SI{5}{L}};
+    \node[font=\bfseries] at (0,2.4) {(b) 類比：水管分岔};
+  \end{scope}
+\end{tikzpicture}
+\caption{節點定律。(a) 五條導線相接的節點：流進的總電流 \SI{5}{A} 必須等於流出的總電流，所以未知電流 $I = \SI{1.5}{A}$。
+(b) 水管分岔：水不可壓縮，不會在接頭處積聚，所以流進的水量等於流出的水量。}
+\label{fig:d7-kcl}
+\end{figure}
+
+\textbf{推廣：}節點定律不只適用於一個點，也適用於任何\textbf{封閉的區域}。在電路圖上畫一個圈，圈住任意多的元件：流進圈子的總電流等於流出的總電流。
+例如把一部電器整部圈起來，流進火線的電流必須等於流出中性線的電流——如果兩者不等，就表示有電流經其他途徑（例如人體）漏到地下。
+這正是 \S\ref{sec:d7-applications} 中\textbf{漏電斷路器}的原理。
+
+\subsection{第二定律：迴路定律（能量守恆）}
+
+\begin{definition}[克希荷夫迴路定律]
+沿任何一個封閉迴路走一圈，\textbf{所有電位升降的代數和等於零}：
+\begin{equation}
+\sum \Delta V = 0.
+\label{eq:d7-kvl}
+\end{equation}
+\begin{symlist}
+  \Delta V & 沿迴路走過每一個元件（電池、電阻）時電位的改變，升為正、降為負，單位 V \\
+  \sum & 把迴路上所有元件的 $\Delta V$ 加起來
+\end{symlist}
+常用的等價寫法：沿迴路一圈，\textbf{電動勢的總和等於電阻上電位降的總和}，$\sum \emf = \sum IR$（各項的正負號按下面的規則決定）。
+\end{definition}
+
+\textbf{為什麼成立？}第 4 章說過，電位是每單位電荷的電位能，而靜電場是\textbf{保守場}：電荷由一點移到另一點，電位能的改變只取決於起點和終點，與路徑無關。
+沿迴路走一圈回到起點，起點和終點是同一點，電位當然相同，所以一路上的升降必須互相抵消。
+換一個說法：一個 \SI{1}{C} 的電荷在迴路中走一圈，經電池得到的能量，必須剛好等於經電阻失去的能量——這就是能量守恆。
+
+\begin{simplebox}[白話版：行山回到起點]
+你由山腳的停車場出發，上山、落山、再上一個小山、再落……走了一整天，最後回到停車場。不論路線多複雜，你一天之內的\textbf{總上升}一定等於\textbf{總下降}，
+因為起點和終點的高度相同。電位就是「高度」，電池是「上山的升降機」，電阻是「落山的樓梯」。迴路定律說的就是：繞一圈回到原地，總升降為零。
+\end{simplebox}
+
+\begin{think}[附註：迴路定律什麼時候不成立？]
+迴路定律依賴「電場是保守場」。這在本章的直流電路中成立。但第 10 章會看到，當迴路中的\textbf{磁通量隨時間改變}時，會產生一種\textbf{不是保守場}的電場
+（感應電場），沿迴路一圈的電位改變不再是零——發電機就是靠這一點運作。屆時我們會把感應電動勢當作迴路中的一個「電池」，迴路定律就可以照樣使用。
+\end{think}
+
+\subsection{正負號：最容易出錯的地方}
+
+使用迴路定律時，先選定一個\textbf{繞行方向}（順時針或逆時針，隨意），然後逐個元件寫出「走過它時電位升還是降」。只有四種情況（圖~\ref{fig:d7-signs}）：
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 1
+  \begin{scope}
+    \draw (0,0) to[R, l=$R$] (2.6,0);
+    \draw[->, thick, qmblue] (0.3,-0.55) -- (2.3,-0.55) node[midway, below] {電流 $I$};
+    \draw[->, thick, qmred] (0.3,0.9) -- (2.3,0.9) node[midway, above] {繞行方向};
+    \node[align=center] at (1.3,-1.8) {① 順着電流走過電阻\\$\Delta V = -IR$（降）};
+  \end{scope}
+  % 2
+  \begin{scope}[xshift=3.9cm]
+    \draw (0,0) to[R, l=$R$] (2.6,0);
+    \draw[->, thick, qmblue] (2.3,-0.55) -- (0.3,-0.55) node[midway, below] {電流 $I$};
+    \draw[->, thick, qmred] (0.3,0.9) -- (2.3,0.9) node[midway, above] {繞行方向};
+    \node[align=center] at (1.3,-1.8) {② 逆着電流走過電阻\\$\Delta V = +IR$（升）};
+  \end{scope}
+  % 3
+  \begin{scope}[xshift=7.8cm]
+    \draw (0,0) to[battery1, invert, l=$\emf$] (2.6,0);
+    \node at (0.85,-0.4) {$-$}; \node at (1.75,-0.4) {$+$};
+    \draw[->, thick, qmred] (0.3,0.9) -- (2.3,0.9) node[midway, above] {繞行方向};
+    \node[align=center] at (1.3,-1.8) {③ 由 $-$ 極走到 $+$ 極\\$\Delta V = +\emf$（升）};
+  \end{scope}
+  % 4
+  \begin{scope}[xshift=11.7cm]
+    \draw (0,0) to[battery1, invert, l=$\emf$] (2.6,0);
+    \node at (0.85,-0.4) {$-$}; \node at (1.75,-0.4) {$+$};
+    \draw[->, thick, qmred] (2.3,0.9) -- (0.3,0.9) node[midway, above] {繞行方向};
+    \node[align=center] at (1.3,-1.8) {④ 由 $+$ 極走到 $-$ 極\\$\Delta V = -\emf$（降）};
+  \end{scope}
+\end{tikzpicture}
+\caption{迴路定律的四條正負號規則。電阻的正負號看\textbf{繞行方向與電流方向}是否相同；電池的正負號只看\textbf{由哪一極走到哪一極}，與電流方向無關。}
+\label{fig:d7-signs}
+\end{figure}
+
+\begin{keyidea}[正負號規則]
+\begin{enumerate}
+  \item[①] 順着（假設的）電流方向走過電阻：電流由高電位流向低電位，所以電位\textbf{下降}，$\Delta V = -IR$。
+  \item[②] 逆着電流方向走過電阻：反過來，電位\textbf{上升}，$\Delta V = +IR$。
+  \item[③] 由電池的負極走到正極：電位\textbf{上升}，$\Delta V = +\emf$。
+  \item[④] 由電池的正極走到負極：電位\textbf{下降}，$\Delta V = -\emf$。
+\end{enumerate}
+\textbf{電池的正負號與電流方向無關}：電池正極永遠比負極高 $\emf$（不計內阻）。電池有內阻時，把內阻當作一個獨立的電阻，按 ①② 處理。
+\end{keyidea}
+
+\textbf{如果電流方向不知道怎麼辦？}隨便\textbf{假設}一個方向，按假設寫方程。解出來如果是負數，就表示真正的方向與假設相反，數值仍然正確。
+這是克希荷夫方法最方便的地方：你不需要事先「猜對」。
+
+\subsection{電位地圖：沿迴路畫出電位的高低}
+
+把迴路定律畫成圖，會更清楚。考慮圖~\ref{fig:d7-potential-map} 上方的單迴路電路：兩個電池\textbf{對着}接（正極對正極），
+$\emf_1 = \SI{12}{V}$（內阻 \SI{0.5}{\ohm}），$\emf_2 = \SI{4}{V}$（內阻 \SI{0.5}{\ohm}），外面有 $R_1 = \SI{3}{\ohm}$ 和 $R_2 = \SI{4}{\ohm}$。
+
+\textbf{第一步：假設電流方向。}$\emf_1$ 較大，猜電流由 $\emf_1$ 的正極流出，順時針。
+
+\textbf{第二步：由 $a$ 點出發，順時針走一圈：}
+\[
+\underbrace{+12}_{\text{③ 過 } \emf_1} \underbrace{- 0.5I}_{\text{① 過 } r_1} \underbrace{- 3I}_{\text{① 過 } R_1} \underbrace{- 0.5I}_{\text{① 過 } r_2} \underbrace{- 4}_{\text{④ 過 } \emf_2} \underbrace{- 4I}_{\text{① 過 } R_2} = 0.
+\]
+\textbf{第三步：解。}$12 - 4 = (0.5 + 3 + 0.5 + 4)I = 8I$，所以 $I = \SI{1.0}{A}$，正數，假設方向正確。
+
+\textbf{第四步：畫電位地圖。}取 $a$ 點電位為零（電位只有「差」有意義，零點可以任意選），沿迴路逐點計算：
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}[yshift=5.6cm, xshift=1.5cm]
+    \draw (0,0) to[battery1, invert, l=$\emf_1$] (0,1.4) to[R, l=$r_1$] (0,2.8) -- (0.2,2.8) to[R, l=$R_1$] (3.4,2.8) -- (5.4,2.8) to[R, l=$r_2$] (5.4,1.4) to[battery1, l=$\emf_2$] (5.4,0) -- (5.2,0) to[R, l=$R_2$] (2.0,0) -- (0,0);
+    \node[circle, fill=black, inner sep=1.5pt, label=left:$a$] at (0,0) {};
+    \node[circle, fill=black, inner sep=1.5pt, label=left:$b$] at (0,1.4) {};
+    \node[circle, fill=black, inner sep=1.5pt, label=left:$c$] at (0,2.8) {};
+    \node[circle, fill=black, inner sep=1.5pt, label=right:$d$] at (5.4,2.8) {};
+    \node[circle, fill=black, inner sep=1.5pt, label=right:$e$] at (5.4,1.4) {};
+    \node[circle, fill=black, inner sep=1.5pt, label=right:$f$] at (5.4,0) {};
+    \draw[->, qmblue, thick] (1.6,2.2) arc[start angle=150, end angle=-150, radius=0.9];
+    \node[qmblue] at (3.6,1.4) {$I$（順時針）};
+  \end{scope}
+  \begin{axis}[
+    width=12.5cm, height=6cm,
+    xmin=0, xmax=7, ymin=-1, ymax=13.5,
+    xtick={0,1,2,3,4,5,6}, xticklabels={$a$,$b$,$c$,$d$,$e$,$f$,$a$},
+    ylabel={電位 $V$（V）}, xlabel={沿迴路的位置（順時針）},
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\small}, label style={font=\small},
+  ]
+  \addplot[qmblue, very thick, mark=*, mark size=1.8pt] coordinates {(0,0)(1,12)(2,11.5)(3,8.5)(4,8)(5,4)(6,0)};
+  \node[font=\scriptsize, anchor=west] at (axis cs:0.3,7) {③ $+12$};
+  \node[font=\scriptsize, anchor=south] at (axis cs:1.5,12.0) {① $-0.5$};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:2.5,10.2) {① $-3$};
+  \node[font=\scriptsize, anchor=south] at (axis cs:3.5,8.5) {① $-0.5$};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:4.5,6.3) {④ $-4$};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:5.5,2.3) {① $-4$};
+  \end{axis}
+\end{tikzpicture}
+\caption{電位地圖。上：兩個電池對着接的單迴路電路（$\emf_1 = \SI{12}{V}$，$\emf_2 = \SI{4}{V}$，$r_1 = r_2 = \SI{0.5}{\ohm}$，$R_1 = \SI{3}{\ohm}$，$R_2 = \SI{4}{\ohm}$）。
+下：取 $a$ 點為零，順時針沿迴路畫出每一點的電位。電位「爬上」$\emf_1$（③），之後經過每個電阻和 $\emf_2$ 一路下降（① 和 ④），最後回到零——這就是迴路定律。}
+\label{fig:d7-potential-map}
+\end{figure}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}lllr@{}}
+\toprule
+走過的元件 & 規則 & 電位改變 & 到達點的電位 \\
+\midrule
+$a \to b$：$\emf_1$（$-$ 到 $+$） & ③ & $+12$ & $V_b = 12$ \\
+$b \to c$：$r_1$（順電流） & ① & $-0.5 \times 1.0 = -0.5$ & $V_c = 11.5$ \\
+$c \to d$：$R_1$（順電流） & ① & $-3 \times 1.0 = -3$ & $V_d = 8.5$ \\
+$d \to e$：$r_2$（順電流） & ① & $-0.5 \times 1.0 = -0.5$ & $V_e = 8.0$ \\
+$e \to f$：$\emf_2$（$+$ 到 $-$） & ④ & $-4$ & $V_f = 4.0$ \\
+$f \to a$：$R_2$（順電流） & ① & $-4 \times 1.0 = -4$ & $V_a = 0$ $\checkmark$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{怎樣讀電位地圖：}橫軸是沿迴路的位置，縱軸是電位。曲線只在\textbf{元件}上改變，在理想導線上保持水平（圖中把每個元件畫成一段）。
+最重要的一點：曲線\textbf{由零出發，回到零}。如果你算出來回不到零，一定是某個正負號錯了。這幅圖也可以讀出任何兩點之間的電壓，
+例如伏特計接在 $\emf_2$ 兩端（$d$ 到 $f$），讀數是 $V_d - V_f = 8.5 - 4.0 = \SI{4.5}{V}$，比它的電動勢 \SI{4}{V} 還高——因為 $\emf_2$ 正在被\textbf{充電}（式~\eqref{eq:d7-charging}：$\emf + Ir = 4 + 0.5 = 4.5$）。
+這就是用汽車電池「駁火」或用充電器充電的情況：較強的電源把電流逆向灌進較弱的電池。
+
+\subsection{由克希荷夫定律重新推出串聯與並聯公式}
+
+為了確認克希荷夫定律包含了上一節的一切，用它重新推導一次：
+\begin{itemize}
+  \item \textbf{串聯：}$R_1$、$R_2$ 之間的接點只有一進一出，節點定律 $\Rightarrow$ 兩者電流相同。
+        沿迴路（電池 $\emf$ 和兩個電阻）一圈：$+\emf - IR_1 - IR_2 = 0$，所以 $\emf = I(R_1 + R_2)$，等效電阻 $R_1 + R_2$。
+  \item \textbf{並聯：}取「電池—$R_1$」迴路：$+\emf - I_1R_1 = 0$；取「電池—$R_2$」迴路：$+\emf - I_2R_2 = 0$。所以兩個電阻的電壓都是 $\emf$。
+        上方節點：$I = I_1 + I_2 = \frac{\emf}{R_1} + \frac{\emf}{R_2}$，得 $\frac{1}{R} = \frac{1}{R_1} + \frac{1}{R_2}$。
+\end{itemize}
+串聯並聯只是克希荷夫定律的特例。
+
+\conceptcard{克希荷夫定律}{Kirchhoff's circuit laws}
+{兩條適用於任何電路的定律：節點定律——流進任何節點的電流等於流出的電流（電荷守恆）；迴路定律——沿任何封閉迴路，電位升降的代數和為零（能量守恆）。}
+{節點：流進 \SI{3}{A} 和 \SI{2}{A}，流出 \SI{1}{A} 和 \SI{2.5}{A}，第五條必定流出 \SI{1.5}{A}。迴路：\SI{12}{V} 與 \SI{4}{V} 電池對接，總電阻 \SI{8}{\ohm}，電流 $\frac{12 - 4}{8} = \SI{1}{A}$。}
+{分析一切電路（由手電筒到電腦晶片、電網）的基礎；電路模擬軟件（例如 SPICE）就是把電路自動寫成克希荷夫方程組再求解；
+漏電斷路器利用節點定律偵測漏電。}
+{\textbf{節點定律：}港鐵站的入閘人數減出閘人數，等於站內人數的增加；如果站內人數不變（穩定狀態），入閘必定等於出閘。
+\textbf{迴路定律：}行山繞一圈回到停車場，總上升等於總下降。}
+
+\begin{example}[未知的支路電流]
+圖~\ref{fig:d7-terms} 的電路中，已知流過 $R_1$ 的電流是 \SI{2.0}{A}（由左向右），流過 $R_2$ 的電流是 \SI{0.5}{A}（由右向左，即由 $\emf_2$ 流向節點 $a$）。
+(a) 流過 $R_3$ 的電流是多少？向上還是向下？(b) 如果 $R_3 = \SI{4.0}{\ohm}$，節點 $a$ 比節點 $b$ 高多少伏？
+\begin{solution}
+\textbf{(a)} 節點 $a$：流進 $= 2.0 + 0.5 = \SI{2.5}{A}$（由 $R_1$ 和 $R_2$ 兩邊流進來），所以流出（只剩 $R_3$ 一條路）$= \SI{2.5}{A}$，由 $a$ 向下流到 $b$。
+
+\textbf{(b)} 電流由 $a$ 經 $R_3$ 流到 $b$，順着電流電位下降：$V_a - V_b = IR_3 = 2.5 \times 4.0 = \SI{10}{V}$。
+
+\textbf{檢查：}節點 $b$：由 $R_3$ 流進 \SI{2.5}{A}，流出的是回到 $\emf_1$ 的 \SI{2.0}{A} 和回到 $\emf_2$ 的 \SI{0.5}{A}，合共 \SI{2.5}{A} $\checkmark$。
+兩個節點的方程其實是同一條（只差一個負號），這是下一節要用到的重要事實：\textbf{有 $n$ 個節點，只有 $n - 1$ 條獨立的節點方程}。
+\end{solution}
+\end{example}
+
+\begin{example}[用迴路定律求電動勢]
+圖~\ref{fig:d7-terms} 中，若 $R_1 = \SI{2.0}{\ohm}$、$R_2 = \SI{6.0}{\ohm}$、$R_3 = \SI{4.0}{\ohm}$，電池內阻可忽略，而且電流如上例（$R_1$：\SI{2.0}{A} 向右；$R_2$：\SI{0.5}{A} 向左；$R_3$：\SI{2.5}{A} 向下），
+求 $\emf_1$ 和 $\emf_2$。（假設兩個電池的正極都在上方。）
+\begin{solution}
+\textbf{左迴路}（由左下角出發，順時針：向上過 $\emf_1$，向右過 $R_1$，向下過 $R_3$，回到左下角）：
+\[
++\emf_1 - (2.0)(2.0) - (2.5)(4.0) = 0 \quad\Longrightarrow\quad \emf_1 = 4.0 + 10 = \SI{14}{V}.
+\]
+（過 $\emf_1$：由下方負極到上方正極，③，$+\emf_1$；過 $R_1$：順電流，①；過 $R_3$：向下走，順電流，①。）
+
+\textbf{右迴路}（由節點 $b$ 出發，逆時針：向上過 $R_3$，向右過 $R_2$，向下過 $\emf_2$，向左回到 $b$）：
+\begin{itemize}
+  \item 向上過 $R_3$：逆着電流（電流向下），② $+IR_3 = +10$；
+  \item 向右過 $R_2$：電流向左，逆着電流，② $+IR_2 = +0.5 \times 6.0 = +3.0$；
+  \item 向下過 $\emf_2$：由上方正極到下方負極，④ $-\emf_2$。
+\end{itemize}
+\[
++10 + 3.0 - \emf_2 = 0 \quad\Longrightarrow\quad \emf_2 = \SI{13}{V}.
+\]
+\textbf{檢查（外圍迴路）：}由左下角順時針：$+\emf_1 - (2.0)(2.0) + (0.5)(6.0) - \emf_2 = 14 - 4 + 3 - 13 = 0$ $\checkmark$。
+（過 $R_2$ 向右，電流向左，逆電流，$+$。）
+
+\textbf{意義：}$\emf_2 = \SI{13}{V}$，而它的電流由正極流出（向上經 $R_2$ 流向 $a$），所以兩個電池都在放電，一起為 $R_3$ 供電。
+外圍迴路的方程是左右兩條方程相加的結果，不提供新資訊——這也是下一節「獨立迴路」的意思。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「電池的正負號要看電流方向」]
+\textbf{不是。}這是最常見的錯誤。電池正極永遠比負極高 $\emf$，不論電流向哪裏流（甚至沒有電流）。所以過電池的正負號只看\textbf{繞行方向}是「$-$ 到 $+$」還是「$+$ 到 $-$」。
+電流方向只影響\textbf{電阻}（和內阻）的正負號。類比：升降機由 1 樓到 10 樓永遠是「上升 9 層」，不論升降機裏面的人是想上還是想落。
+\end{think}
+
+\begin{think}[常見誤解二：「假設錯了電流方向，整條題都錯」]
+\textbf{不會。}克希荷夫方程是線性的，假設方向錯了，解出來的電流只是多了一個負號，大小完全正確。
+但要\textbf{前後一致}：一旦在圖上畫好箭頭，所有方程都必須按同一個箭頭寫，中途不可更改。
+\end{think}
+
+\begin{think}[常見誤解三：「電流流過電阻後，電位降到零」]
+\textbf{不是。}電流流過電阻，電位只下降 $IR$，不是降到零。「零電位」只是我們隨意選的參考點（例如電池負極或接地點）。
+電位地圖上，電流流過 $R_1$ 後電位由 11.5 降到 8.5，仍然很高。
+\end{think}
+
+\begin{physmeaning}[物理意義：電路理論就是兩條守恆定律]
+\textbf{1. 為什麼重要。}克希荷夫定律把電路問題完全變成了代數問題：不論電路有多複雜，只要寫出足夠的節點方程和迴路方程，就能求出每一條支路的電流。
+它沒有引入任何新的物理，只是把電荷守恆和能量守恆（保守電場）用在電路上——這是物理學「少數原理、廣泛應用」的典型例子。
+
+\textbf{2. 接近它的例子：}所有直流電路、低頻交流電路（第 11 章會在交流電中照樣使用）、電腦晶片內的數十億個電晶體電路。
+\textbf{與它相違背的例子：}(i) 迴路中磁通量迅速改變時（第 10 章），迴路定律要把感應電動勢計入；
+(ii) 極高頻的電路（例如 GHz 級的手機天線），電路的長度與電磁波波長相若，電流在導線上不再處處相同，要用電磁波理論（第 12 章）處理；
+(iii) 電容器正在充電時，電荷會在極板上積聚，「節點」若選在一塊極板上，節點定律要改寫——但把整個電容器當作一個元件，流進一端的電流仍等於流出另一端的電流（\S\ref{sec:d7-rc}）。
+
+\textbf{3. 科技應用：}電路模擬軟件、電網的潮流計算、生物學的神經元模型（神經細胞膜被模擬成電池、電阻和電容組成的電路）。
+\end{physmeaning}
+
+\begin{history}[歷史小故事：克希荷夫]
+古斯塔夫·克希荷夫（Gustav Kirchhoff，1824--1887）在 1845 年還是哥尼斯堡大學的學生時，就在一篇研討課論文中提出了這兩條電路定律，
+把歐姆在 1827 年的工作推廣到任何網絡。後來他與本生（本生燈的發明者）合作發明了光譜分析，發現了銫和銣兩種元素；
+他還提出了熱輻射的克希荷夫定律，並首次使用「黑體」一詞——這個問題半個世紀後由普朗克解決，開啟了量子力學（冊E 第 1 章）。
+一個人的名字同時出現在電路、光譜學和黑體輻射三個領域，在物理學史上並不多見。
+\end{history}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 節點定律（電荷守恆）：$\sum I_{\text{進}} = \sum I_{\text{出}}$；也適用於任何封閉區域。
+  \item 迴路定律（能量守恆）：沿封閉迴路，$\sum \Delta V = 0$，即 $\sum \emf = \sum IR$。
+  \item 正負號：順電流過電阻 $-IR$，逆電流 $+IR$；過電池 $-$ 到 $+$ 為 $+\emf$，$+$ 到 $-$ 為 $-\emf$（與電流無關）。
+  \item 電流方向可以任意假設；負的答案表示方向相反。
+  \item 電位地圖：由零出發、回到零；可讀出任何兩點間的電壓。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{多迴路電路的解法}
+\label{sec:d7-multiloop}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節的兩個例題是「倒過來」做的：已知電流，求電動勢。真實的問題通常相反：已知所有電池和電阻，求每一條支路的電流。
+這時要把克希荷夫定律寫成一組\textbf{聯立方程}，再把它解出來。本節先給出一套不會出錯的步驟，然後用中學的代入消元法解兩個和三個未知數的例子；
+再介紹一個能減少未知數的捷徑（迴路電流法）和一個檢查答案的角度（疊加原理）；最後（選讀）看看同一組方程寫成矩陣的樣子。
+\end{bridge}
+
+\subsection{支路電流法：五個步驟}
+
+\begin{keyidea}[支路電流法]
+\begin{enumerate}
+  \item \textbf{標記：}在每一條支路畫一個電流箭頭，取名 $I_1$、$I_2$、……（方向隨意假設；同一支路只需一個電流）。
+  \item \textbf{節點方程：}電路有 $n$ 個節點，就在其中 $n - 1$ 個寫節點定律（最後一個是多餘的）。
+  \item \textbf{迴路方程：}還欠多少條方程，就選多少個迴路寫迴路定律。最簡單的選法：把電路圖看成一幅有「窗口」的圖，\textbf{每個窗口一個迴路}。
+  \item \textbf{求解：}用代入消元法解聯立方程。
+  \item \textbf{解讀與檢查：}負的電流表示方向與假設相反；用一個\textbf{沒有用過}的迴路（例如外圍迴路）或功率守恆檢查答案。
+\end{enumerate}
+\end{keyidea}
+
+\textbf{為什麼節點方程只要 $n - 1$ 條？}每條支路的電流都會在一個節點「流出」、在另一個節點「流進」。把所有 $n$ 條節點方程加起來，每個電流都出現一次正、一次負，
+總和恆等於零。所以第 $n$ 條方程可以由其餘 $n - 1$ 條推出來，不提供新資訊（例題 7.8 已經見過：節點 $a$ 和 $b$ 的方程是同一條）。
+
+\textbf{為什麼每個窗口一條迴路方程？}窗口的迴路是\kw{獨立迴路}{independent loops}：其他任何迴路（例如外圍迴路）的方程，都可以由窗口迴路的方程相加得到
+（例題 7.9 已經見過）。一個有 $b$ 條支路、$n$ 個節點的電路，窗口數目剛好是 $b - (n - 1)$，加上 $n - 1$ 條節點方程，總共 $b$ 條，剛好等於未知電流的數目。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}
+    \draw (0,0) to[battery1, invert, l=$\emf_1$] (0,3.5) -- (0.4,3.5) to[R, l=$R_1$] (3,3.5) to[R, l=$R_2$] (5.6,3.5) -- (6,3.5) to[battery1, l=$\emf_2$] (6,0) -- (0,0);
+    \draw (3,3.5) to[R, l=$R_3$] (3,0);
+    \fill[qmblue!10] (0.15,0.15) rectangle (2.85,1.0);
+    \fill[qmteal!12] (3.15,0.15) rectangle (5.85,1.0);
+    \node[qmblue] at (1.5,0.55) {窗口 1};
+    \node[qmteal] at (4.5,0.55) {窗口 2};
+    \node[align=center] at (3,-0.9) {$b = 3$ 條支路，$n = 2$ 個節點\\$n - 1 = 1$ 條節點方程，$b - (n - 1) = 2$ 個窗口};
+  \end{scope}
+  \begin{scope}[xshift=8.6cm]
+    \coordinate (T) at (2.6,4.6); \coordinate (Bm) at (2.6,0); \coordinate (L) at (0.6,2.3); \coordinate (Rr) at (4.6,2.3);
+    \fill[qmblue!10] (-0.6,0.2) -- (-0.6,4.0) -- (2.1,4.0) -- (0.4,2.3) -- (2.1,0.2) -- cycle;
+    \fill[qmteal!12] (2.6,4.1) -- (1.2,2.5) -- (4.0,2.5) -- cycle;
+    \fill[qmorange!15] (2.6,0.5) -- (1.2,2.1) -- (4.0,2.1) -- cycle;
+    \draw (T) to[R] (L) to[R] (Bm);
+    \draw (T) to[R] (Rr) to[R] (Bm);
+    \draw (L) to[R] (Rr);
+    \draw (T) -- (2.6,5.0) -- (-0.9,5.0) to[battery1, l_=$\emf$] (-0.9,-0.4) -- (2.6,-0.4) -- (Bm);
+    \node[qmblue, font=\scriptsize] at (-0.1,2.3) {窗口 1};
+    \node[qmteal, font=\scriptsize] at (2.6,3.25) {窗口 2};
+    \node[qmorange, font=\scriptsize] at (2.6,1.3) {窗口 3};
+    \node[align=center] at (1.8,-1.3) {$b = 6$，$n = 4$\\$3$ 條節點方程，$3$ 個窗口};
+  \end{scope}
+\end{tikzpicture}
+\caption{數「窗口」找獨立迴路。左：上一節的兩電源電路，有兩個窗口。右：橋形電路，有三個窗口（電池那條支路與菱形的左邊圍成窗口 1）。
+節點方程數目 $+$ 窗口數目 $=$ 支路數目 $=$ 未知電流數目。}
+\label{fig:d7-windows}
+\end{figure}
+
+\subsection{例題：兩個電源、三條支路}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw (0,0) to[battery1, invert, l=\SI{12}{V}] (0,4) -- (0.4,4) to[R, l=\SI{2}{\ohm}, i>^=$I_1$] (3.6,4) to[R, l=\SI{4}{\ohm}, i<^=$I_2$] (6.8,4) -- (7.2,4) to[battery1, l=\SI{6}{V}] (7.2,0) -- (0,0);
+  \draw (3.6,4) to[R, l=\SI{6}{\ohm}, i>^=$I_3$] (3.6,0);
+  \node[circle, fill=black, inner sep=1.6pt, label=above:$a$] at (3.6,4) {};
+  \node[circle, fill=black, inner sep=1.6pt, label=below:$b$] at (3.6,0) {};
+  \node at (-0.45,3.0) {$+$}; \node at (7.65,3.0) {$+$};
+  \draw[->, qmred, thick] (1.0,1.2) arc[start angle=200, end angle=-120, radius=0.75];
+  \node[qmred, font=\scriptsize] at (1.75,1.6) {迴路 1};
+  \draw[->, qmred, thick] (6.2,1.2) arc[start angle=-20, end angle=300, radius=0.75];
+  \node[qmred, font=\scriptsize] at (5.45,1.6) {迴路 2};
+\end{tikzpicture}
+\caption{兩電源電路（電池內阻可忽略）。兩個電池的正極都在上方。假設 $I_1$ 由左向右流進 $a$，$I_2$ 由右向左流進 $a$，$I_3$ 由 $a$ 向下流到 $b$。
+迴路 1 順時針，迴路 2 逆時針（兩個都由 $b$ 出發向上走過中間的 \SI{6}{\ohm}，以便比較）。}
+\label{fig:d7-two-source}
+\end{figure}
+
+\begin{example}[兩電源電路：支路電流法]
+求圖~\ref{fig:d7-two-source} 中三條支路的電流，並求節點 $a$ 與 $b$ 之間的電位差。
+\begin{solution}
+\textbf{步驟 1（標記）：}已在圖中假設 $I_1$、$I_2$、$I_3$ 的方向。
+
+\textbf{步驟 2（節點 $a$）：}流進 $I_1 + I_2$，流出 $I_3$：
+\[
+I_1 + I_2 = I_3. \qquad \text{(i)}
+\]
+\textbf{步驟 3（迴路）：}
+迴路 1：由左下角出發順時針——向上過 \SI{12}{V}（$-$ 到 $+$，$+12$）、向右過 \SI{2}{\ohm}（順 $I_1$，$-2I_1$）、向下過 \SI{6}{\ohm}（順 $I_3$，$-6I_3$）：
+\[
+12 - 2I_1 - 6I_3 = 0. \qquad \text{(ii)}
+\]
+迴路 2：由右下角出發逆時針——向上過 \SI{6}{V}（$+6$）、向左過 \SI{4}{\ohm}（順 $I_2$，$-4I_2$）、向下過 \SI{6}{\ohm}（順 $I_3$，$-6I_3$）：
+\[
+6 - 4I_2 - 6I_3 = 0. \qquad \text{(iii)}
+\]
+\textbf{步驟 4（代入消元）：}把 (i) 代入 (ii)、(iii)，消去 $I_3$：
+\[
+\text{(ii)}:\ 12 = 2I_1 + 6(I_1 + I_2) = 8I_1 + 6I_2; \qquad
+\text{(iii)}:\ 6 = 4I_2 + 6(I_1 + I_2) = 6I_1 + 10I_2.
+\]
+由第二條：$6I_1 = 6 - 10I_2$，即 $I_1 = 1 - \frac{5}{3}I_2$。代入第一條：
+\[
+12 = 8\left(1 - \frac{5}{3}I_2\right) + 6I_2 = 8 - \frac{40}{3}I_2 + \frac{18}{3}I_2 = 8 - \frac{22}{3}I_2,
+\]
+\[
+\frac{22}{3}I_2 = 8 - 12 = -4 \quad\Longrightarrow\quad I_2 = -\frac{4 \times 3}{22} = -\frac{6}{11} \approx \SI{-0.545}{A}.
+\]
+於是 $I_1 = 1 - \frac{5}{3} \times \left(-\frac{6}{11}\right) = 1 + \frac{10}{11} = \frac{21}{11} \approx \SI{1.91}{A}$，$I_3 = I_1 + I_2 = \frac{21}{11} - \frac{6}{11} = \frac{15}{11} \approx \SI{1.36}{A}$。
+
+\textbf{步驟 5（解讀與檢查）：}
+\begin{itemize}
+  \item $I_2$ 是\textbf{負}的：真正的電流是由 $a$ 向右流，經 \SI{4}{\ohm} \textbf{流進} \SI{6}{V} 電池的正極——\SI{6}{V} 電池正在被\textbf{充電}，約 \SI{0.545}{A}。
+  \item 外圍迴路（由左下角順時針）檢查：$+12 - 2I_1 + 4I_2 - 6 = 12 - \frac{42}{11} - \frac{24}{11} - 6 = 6 - \frac{66}{11} = 0$ $\checkmark$。
+        （向右過 \SI{4}{\ohm}：逆着假設的 $I_2$，$+4I_2$；向下過 \SI{6}{V}：$+$ 到 $-$，$-6$。）
+  \item 功率檢查：\SI{12}{V} 電池輸出 $12 \times \frac{21}{11} = \frac{252}{11}$ W；\SI{6}{V} 電池\textbf{吸收} $6 \times \frac{6}{11} = \frac{36}{11}$ W；
+        電阻共發熱 $2\left(\frac{21}{11}\right)^2 + 4\left(\frac{6}{11}\right)^2 + 6\left(\frac{15}{11}\right)^2 = \frac{882 + 144 + 1350}{121} = \frac{2376}{121} = \frac{216}{11}$ W。
+        $\frac{252}{11} = \frac{36}{11} + \frac{216}{11}$ $\checkmark$（約 \SI{22.9}{W} $=$ \SI{3.3}{W} $+$ \SI{19.6}{W}）。
+\end{itemize}
+\textbf{電位差：}$V_a - V_b = 6I_3 = 6 \times \frac{15}{11} = \frac{90}{11} \approx \SI{8.18}{V}$。
+\end{solution}
+\end{example}
+
+\textbf{這個結果說明了什麼？}\SI{6}{V} 電池的端電壓被\SI{12}{V} 電池「壓」得比它的電動勢還高（$V_a - V_b = \SI{8.18}{V}$，再減去 \SI{4}{\ohm} 上的 $\frac{24}{11} \approx \SI{2.18}{V}$，剛好是 \SI{6}{V}——這是它沒有內阻的結果），
+所以電流倒灌。如果\SI{6}{V} 電池是不可充電的乾電池，這種倒灌會令它發熱甚至漏液。
+
+\begin{example}[兩枚電池並聯供電]
+一枚新電池（$\emf_1 = \SI{6.0}{V}$，$r_1 = \SI{0.50}{\ohm}$）與一枚舊電池（$\emf_2 = \SI{4.5}{V}$，$r_2 = \SI{0.50}{\ohm}$）\textbf{並聯}，一起向一個 \SI{2.0}{\ohm} 的負載供電（圖~\ref{fig:d7-parallel-cells}）。
+求每枚電池的電流和負載的電流。舊電池在幫忙嗎？
+\begin{solution}
+\textbf{標記：}假設兩枚電池的電流 $I_1$、$I_2$ 都由正極流出（向上），負載電流 $I = I_1 + I_2$（節點定律）。
+
+\textbf{迴路 1}（新電池與負載，順時針）：$6.0 - 0.50I_1 - 2.0(I_1 + I_2) = 0$，即 $2.5I_1 + 2.0I_2 = 6.0$。\hfill (i)
+
+\textbf{迴路 2}（舊電池與負載）：$4.5 - 0.50I_2 - 2.0(I_1 + I_2) = 0$，即 $2.0I_1 + 2.5I_2 = 4.5$。\hfill (ii)
+
+\textbf{消元：}(i) $-$ (ii)：$0.5I_1 - 0.5I_2 = 1.5$，所以 $I_1 = I_2 + 3$。代入 (i)：$2.5(I_2 + 3) + 2.0I_2 = 6.0$，$4.5I_2 = -1.5$，
+$I_2 = -\frac{1}{3} \approx \SI{-0.33}{A}$。$I_1 = \frac{8}{3} \approx \SI{2.67}{A}$，$I = \frac{7}{3} \approx \SI{2.33}{A}$。
+
+\textbf{解讀：}$I_2$ 是負的——舊電池非但沒有幫忙，反而\textbf{吸收}了 \SI{0.33}{A}（新電池一部分電流倒灌進它）。
+比較：只用新電池時，$I = \frac{6.0}{2.5} = \SI{2.4}{A}$，比並聯時的 \SI{2.33}{A} 還大！舊電池拖了後腿。
+
+\textbf{檢查：}負載電壓 $2.0 \times \frac{7}{3} = \frac{14}{3} \approx \SI{4.67}{V}$；新電池端電壓 $6.0 - 0.50 \times \frac{8}{3} = \frac{14}{3}$ $\checkmark$；
+舊電池端電壓 $4.5 + 0.50 \times \frac{1}{3} = \frac{14}{3}$ $\checkmark$（被充電，$V = \emf + Ir$）。三者相同，因為它們並聯。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw (0,0) to[battery1, invert, l=$\emf_1$] (0,1.6) to[R, l=$r_1$] (0,3.4) -- (3,3.4);
+  \draw (3,0) to[battery1, invert, l=$\emf_2$] (3,1.6) to[R, l=$r_2$] (3,3.4);
+  \draw (3,3.4) -- (6,3.4) to[R, l=\SI{2.0}{\ohm}, i>^=$I$] (6,0) -- (0,0);
+  \fill (3,3.4) circle (1.5pt) (3,0) circle (1.5pt);
+  \draw[->, thick, qmblue] (0.55,2.0) -- (0.55,3.0) node[midway, right] {$I_1$};
+  \draw[->, thick, qmblue] (3.55,2.0) -- (3.55,3.0) node[midway, right] {$I_2$};
+  \node[font=\scriptsize, align=center] at (0.9,-0.6) {新：\SI{6.0}{V}，\SI{0.50}{\ohm}};
+  \node[font=\scriptsize, align=center] at (3.9,-0.6) {舊：\SI{4.5}{V}，\SI{0.50}{\ohm}};
+\end{tikzpicture}
+\caption{一枚新電池與一枚舊電池並聯供電。舊電池的電動勢較低，結果被新電池倒灌充電。}
+\label{fig:d7-parallel-cells}
+\end{figure}
+
+\subsection{捷徑：迴路電流法}
+
+支路電流法的缺點是未知數多：橋形電路有 6 條支路，就有 6 個未知數。一個常用的捷徑是\kw{迴路電流法}{mesh current method}：
+\begin{itemize}
+  \item 想像每個窗口都有一個「自己的」電流 $J_1$、$J_2$、……沿着窗口的邊緣繞圈（通常全部取順時針）；
+  \item 只屬於一個窗口的支路，電流就是那個窗口的 $J$；
+  \item 兩個窗口共用的支路，電流是兩個窗口電流之\textbf{差}（因為兩者在共用支路上方向相反）。
+\end{itemize}
+這樣節點定律\textbf{自動滿足}（每個迴路電流流進一個節點，必定也流出那個節點），只需要寫迴路方程，未知數由「支路數」減少到「窗口數」。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \coordinate (T) at (3,6); \coordinate (Bm) at (3,0); \coordinate (L) at (0.6,3); \coordinate (Rr) at (5.4,3);
+  \draw (T) to[R, l_={$R_1 = \SI{2}{\ohm}$}] (L) to[R, l_={$R_3 = \SI{4}{\ohm}$}] (Bm);
+  \draw (T) to[R, l={$R_2 = \SI{4}{\ohm}$}] (Rr) to[R, l={$R_4 = \SI{2}{\ohm}$}] (Bm);
+  \draw (L) to[R, l_={$R_5 = \SI{2}{\ohm}$}] (Rr);
+  \draw (T) -- (3,6.6) -- (-2.6,6.6) to[battery1, l_=\SI{10}{V}] (-2.6,-0.6) -- (3,-0.6) -- (Bm);
+  \node at (-2.25,3.45) {$+$};
+  \fill (T) circle (1.6pt) (Bm) circle (1.6pt) (L) circle (1.6pt) (Rr) circle (1.6pt);
+  \node[above right] at (T) {$T$}; \node[below right] at (Bm) {$B$}; \node[left=2pt] at (L) {$L$}; \node[right=2pt] at (Rr) {$R$};
+  \draw[->, qmblue, very thick] (-1.6,3.4) arc[start angle=160, end angle=-160, radius=0.7];
+  \node[qmblue] at (-0.95,3.15) {$J_1$};
+  \draw[->, qmteal, very thick] (2.5,4.4) arc[start angle=170, end angle=-150, radius=0.5];
+  \node[qmteal] at (3.0,4.3) {$J_2$};
+  \draw[->, qmorange, very thick] (2.5,1.6) arc[start angle=170, end angle=-150, radius=0.5];
+  \node[qmorange] at (3.0,1.5) {$J_3$};
+\end{tikzpicture}
+\caption{用迴路電流法解橋形電路。三個窗口各有一個順時針的迴路電流 $J_1$、$J_2$、$J_3$。
+共用支路的電流是兩個迴路電流之差，例如 $R_1$ 上（由 $T$ 向 $L$）的電流是 $J_1 - J_2$，$R_5$ 上（由 $L$ 向 $R$）的電流是 $J_3 - J_2$。}
+\label{fig:d7-mesh-bridge}
+\end{figure}
+
+\begin{example}[橋形電路：迴路電流法]
+圖~\ref{fig:d7-mesh-bridge} 中電池內阻可忽略。求 (a) 電池輸出的總電流和電路的等效電阻；(b) 流過中間 $R_5$ 的電流和方向。
+\begin{solution}
+\textbf{各支路電流以迴路電流表示}（方向如括號）：$R_1$（$T \to L$）：$J_1 - J_2$；$R_3$（$L \to B$）：$J_1 - J_3$；$R_2$（$T \to R$）：$J_2$；
+$R_4$（$R \to B$）：$J_3$；$R_5$（$L \to R$）：$J_3 - J_2$；電池：$J_1$。
+
+\textbf{迴路方程}（每個窗口沿順時針，電動勢 $=$ 電位降的總和；一個電阻上的電位降 $=$ 電阻 $\times$（本迴路電流 $-$ 鄰迴路電流））：
+\begin{align*}
+\text{窗口 1}:&\quad 10 = 2(J_1 - J_2) + 4(J_1 - J_3) \;\Longrightarrow\; 6J_1 - 2J_2 - 4J_3 = 10, \\
+\text{窗口 2}:&\quad 0 = 4J_2 + 2(J_2 - J_3) + 2(J_2 - J_1) \;\Longrightarrow\; -2J_1 + 8J_2 - 2J_3 = 0, \\
+\text{窗口 3}:&\quad 0 = 2(J_3 - J_2) + 2J_3 + 4(J_3 - J_1) \;\Longrightarrow\; -4J_1 - 2J_2 + 8J_3 = 0.
+\end{align*}
+\textbf{代入消元：}窗口 2 除以 2：$J_1 = 4J_2 - J_3$。代入窗口 3（先除以 2：$-2J_1 - J_2 + 4J_3 = 0$）：
+\[
+-2(4J_2 - J_3) - J_2 + 4J_3 = 0 \;\Longrightarrow\; -9J_2 + 6J_3 = 0 \;\Longrightarrow\; J_3 = 1.5J_2.
+\]
+於是 $J_1 = 4J_2 - 1.5J_2 = 2.5J_2$。代入窗口 1：$6(2.5J_2) - 2J_2 - 4(1.5J_2) = 15J_2 - 2J_2 - 6J_2 = 7J_2 = 10$。
+\[
+J_2 = \frac{10}{7} \approx \SI{1.43}{A},\quad J_3 = \frac{15}{7} \approx \SI{2.14}{A},\quad J_1 = \frac{25}{7} \approx \SI{3.57}{A}.
+\]
+\textbf{(a)} 總電流 $J_1 = \frac{25}{7} \approx \SI{3.57}{A}$；等效電阻 $\frac{10}{\frac{25}{7}} = \SI{2.8}{\ohm}$。
+
+\textbf{(b)} $R_5$：$J_3 - J_2 = \frac{5}{7} \approx \SI{0.71}{A}$，正數，由 $L$ 流向 $R$。
+
+\textbf{檢查：}電位（取 $B = 0$，$T = 10$）：$V_L = 10 - 2(J_1 - J_2) = 10 - 2 \times \frac{15}{7} = \frac{40}{7} \approx \SI{5.71}{V}$；
+$V_R = 10 - 4J_2 = 10 - \frac{40}{7} = \frac{30}{7} \approx \SI{4.29}{V}$。$V_L > V_R$，所以電流確實由 $L$ 流向 $R$；
+$\frac{V_L - V_R}{R_5} = \frac{\frac{10}{7}}{2} = \frac{5}{7}$ $\checkmark$。又 $V_L - 0 = 4(J_1 - J_3) = 4 \times \frac{10}{7} = \frac{40}{7}$ $\checkmark$。
+\end{solution}
+\end{example}
+
+\textbf{一個重要的觀察：}如果把 $R_3$ 和 $R_4$ 對調（即 $R_1 = 2$、$R_3 = 2$、$R_2 = 4$、$R_4 = 4$），左右兩邊的比例相同，$V_L$ 和 $V_R$ 都等於 \SI{5}{V}，
+$R_5$ 上就\textbf{沒有}電流。這種「平衡」的橋，就是 \S\ref{sec:d7-meters} 惠斯登電橋的原理。
+
+\subsection{另一個角度：疊加原理}
+
+因為克希荷夫方程全部是\textbf{一次}（線性）方程，它們有一個漂亮的性質：
+\begin{keyidea}[疊加原理]
+一個有幾個電源的線性電路中，任何一條支路的電流，等於\textbf{每個電源單獨作用}時（其他電源換成一條導線，但保留它們的內阻）在該支路產生的電流之\textbf{代數和}。
+\end{keyidea}
+這個\kw{疊加原理}{superposition principle}與冊B2 第 6 章波的疊加是同一個數學事實：線性方程的解可以相加。
+
+\begin{example}[用疊加原理驗算兩電源電路]
+用疊加原理重新求圖~\ref{fig:d7-two-source} 中的 $I_3$。
+\begin{solution}
+\textbf{只有 \SI{12}{V}}（\SI{6}{V} 電池換成導線）：\SI{4}{\ohm} 與 \SI{6}{\ohm} 並聯 $= \frac{4 \times 6}{10} = \SI{2.4}{\ohm}$，總電阻 $2 + 2.4 = \SI{4.4}{\ohm}$，
+總電流 $\frac{12}{4.4} = \frac{30}{11}$ A。分流到 \SI{6}{\ohm}：$I_3' = \frac{4}{4 + 6} \times \frac{30}{11} = \frac{12}{11}$ A（向下）。
+
+\textbf{只有 \SI{6}{V}}（\SI{12}{V} 電池換成導線）：\SI{2}{\ohm} 與 \SI{6}{\ohm} 並聯 $= \frac{12}{8} = \SI{1.5}{\ohm}$，總電阻 $4 + 1.5 = \SI{5.5}{\ohm}$，
+總電流 $\frac{6}{5.5} = \frac{12}{11}$ A。分流到 \SI{6}{\ohm}：$I_3'' = \frac{2}{2 + 6} \times \frac{12}{11} = \frac{3}{11}$ A（向下）。
+
+\textbf{相加：}$I_3 = \frac{12}{11} + \frac{3}{11} = \frac{15}{11} \approx \SI{1.36}{A}$，與支路電流法的結果相同 $\checkmark$。
+
+\textbf{意義：}疊加原理把一個「兩個電源」的難題，拆成兩個「一個電源」的串並聯易題。它也解釋了 $I_2$ 為什麼是負的：
+只有 \SI{12}{V} 時，\SI{4}{\ohm} 上有 $\frac{6}{10} \times \frac{30}{11} = \frac{18}{11}$ A \textbf{向右}；只有 \SI{6}{V} 時，它有 $\frac{12}{11}$ A \textbf{向左}。向右的較大，所以淨電流 $\frac{6}{11}$ A 向右。
+\end{solution}
+\end{example}
+
+\subsection{（選讀）矩陣寫法與克拉瑪法則}
+
+\textbf{本小節是選讀，跳過不影響後面的閱讀。}它需要冊A 第 13 章「矩陣入門」的內容。
+
+\begin{mathnote}[重溫：矩陣方程與行列式（冊A 第 13 章）]
+兩條聯立方程 $a x + b y = e$、$c x + d y = f$ 可以寫成一條\kw{矩陣方程}{matrix equation}：
+\[
+\begin{pmatrix} a & b \\ c & d \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} e \\ f \end{pmatrix}.
+\]
+左邊的方陣叫\textbf{係數矩陣}。它的\kw{行列式}{determinant}是 $\Delta = ad - bc$（「主對角線之積減副對角線之積」）。
+\kw{克拉瑪法則}{Cramer's rule}說：若 $\Delta \neq 0$，
+\[
+x = \frac{\Delta_x}{\Delta},\quad y = \frac{\Delta_y}{\Delta},\qquad
+\Delta_x = \begin{vmatrix} e & b \\ f & d \end{vmatrix} = ed - bf,\quad
+\Delta_y = \begin{vmatrix} a & e \\ c & f \end{vmatrix} = af - ec.
+\]
+即：求哪個未知數，就把係數矩陣中\textbf{它那一列}換成右邊的常數，再求行列式。三個未知數時規則相同，只是 $3 \times 3$ 行列式的計算較長（冊A 第 13 章）。
+\end{mathnote}
+
+例題 7.10 消去 $I_3$ 後得到 $8I_1 + 6I_2 = 12$、$6I_1 + 10I_2 = 6$，寫成矩陣：
+\[
+\begin{pmatrix} 8 & 6 \\ 6 & 10 \end{pmatrix}\begin{pmatrix} I_1 \\ I_2 \end{pmatrix} = \begin{pmatrix} 12 \\ 6 \end{pmatrix},
+\qquad \Delta = 8 \times 10 - 6 \times 6 = 44.
+\]
+\[
+I_1 = \frac{\begin{vmatrix} 12 & 6 \\ 6 & 10 \end{vmatrix}}{44} = \frac{120 - 36}{44} = \frac{84}{44} = \frac{21}{11},\qquad
+I_2 = \frac{\begin{vmatrix} 8 & 12 \\ 6 & 6 \end{vmatrix}}{44} = \frac{48 - 72}{44} = -\frac{6}{11}.
+\]
+與代入消元法完全相同。橋形電路的三條迴路方程寫成矩陣：
+\[
+\begin{pmatrix} 6 & -2 & -4 \\ -2 & 8 & -2 \\ -4 & -2 & 8 \end{pmatrix}\begin{pmatrix} J_1 \\ J_2 \\ J_3 \end{pmatrix} = \begin{pmatrix} 10 \\ 0 \\ 0 \end{pmatrix}.
+\]
+留意兩個規律：(i) 對角線上的數是每個窗口\textbf{所有電阻之和}（$2 + 4$、$4 + 2 + 2$、$2 + 2 + 4$）；(ii) 非對角線上的數是兩個窗口\textbf{共用電阻的負值}，
+而且矩陣\textbf{左右對稱}（第 1 行第 2 列 $=$ 第 2 行第 1 列 $= -R_1$）。這兩條規律令工程師可以「看着電路圖直接寫出矩陣」，不用逐條寫方程。
+這個 $3 \times 3$ 行列式是 $\Delta = 6(64 - 4) - (-2)(-16 - 8) + (-4)(4 + 32) = 360 - 48 - 144 = 168$；把第 2 列換成 $(10, 0, 0)$ 後的行列式是 240，
+所以 $J_2 = \frac{240}{168} = \frac{10}{7}$，與例題 7.12 相同。
+
+\begin{physmeaning}[物理意義：電路就是一組線性方程]
+\textbf{1. 為什麼重要。}本節顯示：任何由電池和電阻組成的電路，都可以\textbf{機械地}寫成一組線性方程，而且方程的數目剛好等於未知數的數目。
+電路分析因此變成了純粹的代數，沒有任何猜測。這也是為什麼「線性」這個性質如此寶貴：疊加原理、矩陣方法都依賴它。
+
+\textbf{2. 接近它的例子：}電阻網絡、直流電源電路、低頻的類比電子電路。
+\textbf{與它相違背的例子：}含有二極管、燈泡（電阻隨溫度大變）等\kw{非線性元件}{nonlinear component}的電路（第 6 章 \S6.3）：方程不再是一次的，疊加原理不成立，
+只能用作圖或電腦逐步逼近求解。
+
+\textbf{3. 科技應用：}晶片設計公司每天用電腦解數以百萬計未知數的電路方程（就是巨大的矩陣方程）；電力公司用同樣的方法計算電網中每條輸電線的電流，
+以安排發電和預防過載。
+\end{physmeaning}
+
+\begin{simplebox}
+解複雜電路的方法：每條支路畫一個電流箭頭（方向亂猜也可以）；節點寫「流進 $=$ 流出」；每個窗口寫一條「繞一圈升降為零」；
+然後解聯立方程。答案是負數就表示箭頭畫反了。想少一點未知數，可以用「每個窗口一個繞圈電流」的迴路電流法；
+想檢查答案，可以一次只開一個電池，最後把結果加起來（疊加原理）。電腦解電路，用的就是同樣的方程，只是寫成矩陣。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 支路電流法：$b$ 個未知電流；$n - 1$ 條節點方程 $+$ $b - (n - 1)$ 條窗口迴路方程。
+  \item 代入消元：先用節點方程消去一些電流，再解剩下的方程。
+  \item 負的電流 $=$ 方向與假設相反；電池可能被「倒灌」充電。
+  \item 迴路電流法：每個窗口一個繞圈電流，共用支路取差；未知數 $=$ 窗口數。
+  \item 疊加原理：線性電路中，各電源單獨作用的結果可以相加。
+  \item （選讀）矩陣：對角線 $=$ 窗口總電阻，非對角線 $= -$ 共用電阻；克拉瑪法則求解。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{電錶：安培計、伏特計與惠斯登電橋}
+\label{sec:d7-meters}
+% ------------------------------------------------------------
+
+\begin{bridge}
+前兩節算出了很多電流和電壓。要知道理論對不對，就要量度。但量度電流和電壓的錶本身也是電路的一部分：
+安培計要讓電流穿過它，伏特計要從電路中「借」一點電流。\textbf{一個好的電錶怎樣才能「打擾最少」？}
+本節由一個靈敏的電流計出發，用上一節的串並聯知識把它改裝成安培計和伏特計，估計它們造成的誤差；
+最後看惠斯登電橋怎樣用「讀數為零」這個巧妙的方法，把電錶的影響完全消除。
+\end{bridge}
+
+\subsection{電流計：一切指針電錶的心臟}
+
+傳統的指針電錶，核心是一個\kw{動圈式電流計}{moving-coil galvanometer}（圖~\ref{fig:d7-galvanometer}）：一個可以轉動的小線圈放在永久磁鐵的兩極之間，
+線圈上連着指針和一條細小的游絲（彈簧）。電流流過線圈時，磁場對線圈施加一個力矩，令它轉動；游絲的反向力矩隨轉角增加，兩者平衡時指針停下。
+\textbf{電流越大，偏轉越大，而且偏轉角與電流成正比}，所以刻度是均勻的。（磁場為什麼會令載流線圈轉動，是第 8 章 \S8.7 的主題；這裏只需要「偏轉 $\propto$ 電流」這個事實。）
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 磁極
+  \fill[qmred!60] (-3.2,-1.2) rectangle (-1.8,1.2);
+  \fill[qmblue!60] (1.8,-1.2) rectangle (3.2,1.2);
+  \node[white, font=\bfseries] at (-2.5,0) {N};
+  \node[white, font=\bfseries] at (2.5,0) {S};
+  \draw[thick] (-1.8,1.2) arc[start angle=140, end angle=220, radius=1.87];
+  \draw[thick] (1.8,1.2) arc[start angle=40, end angle=-40, radius=1.87];
+  % 線圈
+  \draw[very thick, qmorange] (-0.9,-0.9) rectangle (0.9,0.9);
+  \draw[qmorange] (-0.8,-0.8) rectangle (0.8,0.8);
+  \fill[qmgray!40] (0,0) circle (0.35);
+  \node[font=\scriptsize] at (0,0) {鐵芯};
+  % 指針
+  \draw[very thick, black, ->] (0,0.9) -- (1.2,3.4);
+  \draw[thick] (-2.4,3.0) arc[start angle=130, end angle=50, radius=3.7];
+  \foreach \a in {55,65,...,125} { \draw ($(0,0.6)+(\a:3.1)$) -- ($(0,0.6)+(\a:3.3)$); }
+  \node[font=\scriptsize] at (-2.6,3.5) {0};
+  \node[font=\scriptsize] at (2.6,3.5) {滿刻度};
+  % 游絲
+  \draw[qmteal, thick, decorate, decoration={coil, segment length=3pt, amplitude=3pt}] (0,-0.95) -- (0,-1.9);
+  \node[qmteal, font=\scriptsize, anchor=west] at (0.2,-1.6) {游絲（提供反向力矩）};
+  \node[qmorange, font=\scriptsize, anchor=north] at (0,-2.1) {線圈（電阻 $R_{\mathrm g}$）};
+\end{tikzpicture}
+\caption{動圈式電流計的示意圖。線圈在兩個磁極之間，電流令它轉動（原理見第 8 章），游絲提供與轉角成正比的反向力矩，所以指針偏轉與電流成正比。
+令指針偏到滿刻度所需的電流 $I_{\mathrm g}$ 很小（典型值 \SI{50}{\micro A} 至 \SI{1}{mA}），線圈電阻 $R_{\mathrm g}$ 約數十至數千歐姆。}
+\label{fig:d7-galvanometer}
+\end{figure}
+
+一個電流計有兩個重要參數：
+\begin{itemize}
+  \item \kw{滿刻度電流}{full-scale current} $I_{\mathrm g}$：令指針偏到盡頭的電流，例如 \SI{1.0}{mA}；
+  \item 線圈電阻 $R_{\mathrm g}$：例如 \SI{50}{\ohm}。
+\end{itemize}
+滿刻度時線圈兩端的電壓只有 $I_{\mathrm g}R_{\mathrm g} = \SI{1.0e-3}{A} \times \SI{50}{\ohm} = \SI{50}{mV}$。
+所以一個電流計本身\textbf{只能量很小的電流（1 mA）或很小的電壓（50 mV）}。要量較大的電流或電壓，就要替它加上適當的電阻。
+
+\subsection{安培計：並聯一個小電阻分流}
+
+量電流時，電錶必須\textbf{串聯}在電路中，讓被量的電流穿過它。要令一個滿刻度 \SI{1}{mA} 的電流計量度 \SI{1}{A}，
+做法是在它旁邊\textbf{並聯}一個很小的\kw{分流電阻}{shunt resistor} $R_{\mathrm s}$，讓絕大部分電流走分流電阻，只讓一小部分走線圈（圖~\ref{fig:d7-ammeter-voltmeter}(a)）。
+
+\textbf{推導分流電阻：}滿刻度時，總電流 $I$ 中有 $I_{\mathrm g}$ 流過線圈，其餘 $I - I_{\mathrm g}$ 流過分流電阻。兩者並聯，電壓相同：
+\[
+I_{\mathrm g}R_{\mathrm g} = (I - I_{\mathrm g})R_{\mathrm s}
+\]
+\begin{equation}
+R_{\mathrm s} = \frac{I_{\mathrm g}R_{\mathrm g}}{I - I_{\mathrm g}}.
+\label{eq:d7-shunt}
+\end{equation}
+\begin{symlist}
+  R_{\mathrm s} & 分流電阻，單位 \si{\ohm} \\
+  I_{\mathrm g} & 電流計的滿刻度電流，單位 A \\
+  R_{\mathrm g} & 電流計線圈的電阻，單位 \si{\ohm} \\
+  I & 改裝後安培計的滿刻度電流（想量的最大電流），單位 A \\
+  I - I_{\mathrm g} & 滿刻度時流過分流電阻的電流，單位 A
+\end{symlist}
+
+\subsection{伏特計：串聯一個大電阻}
+
+量電壓時，電錶必須\textbf{並聯}在被量的元件兩端。要令電流計量度 \SI{10}{V}，做法是在它前面\textbf{串聯}一個很大的\kw{倍增電阻}{multiplier resistor} $R_{\mathrm m}$，
+令 \SI{10}{V} 加在整個組合兩端時，剛好有 $I_{\mathrm g}$ 流過（圖~\ref{fig:d7-ammeter-voltmeter}(b)）。
+
+\textbf{推導倍增電阻：}滿刻度時 $V = I_{\mathrm g}(R_{\mathrm g} + R_{\mathrm m})$，所以
+\begin{equation}
+R_{\mathrm m} = \frac{V}{I_{\mathrm g}} - R_{\mathrm g}.
+\label{eq:d7-multiplier}
+\end{equation}
+\begin{symlist}
+  R_{\mathrm m} & 倍增電阻，單位 \si{\ohm} \\
+  V & 改裝後伏特計的滿刻度電壓（想量的最大電壓），單位 V \\
+  \frac{V}{I_{\mathrm g}} & 伏特計的總內阻，單位 \si{\ohm}；指針的偏轉 $\propto$ 流過的電流 $\propto$ 加在兩端的電壓，所以刻度可以直接標成伏特
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}
+    \draw (-0.4,1.5) to[short, o-*, i=$I$] (1,1.5) -- (1,2.6) to[short, i=$I_{\mathrm g}$] (1.7,2.6) to[rmeter, t=G, l=$R_{\mathrm g}$] (3.4,2.6) -- (4,2.6) -- (4,1.5);
+    \draw (1,1.5) -- (1,0.4) to[short, i_=$I - I_{\mathrm g}$] (1.7,0.4) to[R, l=$R_{\mathrm s}$（很小）] (3.4,0.4) -- (4,0.4) -- (4,1.5) to[short, *-o] (5,1.5);
+    \draw[dashed, qmgray, rounded corners] (0.6,-0.9) rectangle (4.4,3.6);
+    \node[font=\bfseries] at (2.5,4.1) {(a) 安培計 $=$ 電流計 $\parallel$ 小電阻};
+    \node[align=center] at (2.5,-1.3) {串聯在電路中；總電阻很小};
+  \end{scope}
+  \begin{scope}[xshift=8cm]
+    \draw (0,1.5) to[short, o-] (0.4,1.5) to[R, l=$R_{\mathrm m}$（很大）] (2.6,1.5) to[rmeter, t=G, l=$R_{\mathrm g}$] (4.6,1.5) to[short, -o] (5.0,1.5);
+    \draw[dashed, qmgray, rounded corners] (0.2,0.6) rectangle (4.8,2.6);
+    \node[font=\bfseries] at (2.5,4.1) {(b) 伏特計 $=$ 電流計 $+$ 串聯大電阻};
+    \node[align=center] at (2.5,-1.3) {並聯在被量元件兩端；總電阻很大};
+    \draw[<->, qmred, thick] (0,0.2) -- (5,0.2) node[midway, below] {$V = I_{\mathrm g}(R_{\mathrm m} + R_{\mathrm g})$};
+  \end{scope}
+\end{tikzpicture}
+\caption{把電流計改裝成安培計和伏特計（虛線框內就是整個電錶）。(a) 並聯一個很小的分流電阻，絕大部分電流「繞路」走分流電阻，電錶總電阻很小。
+(b) 串聯一個很大的倍增電阻，令很大的電壓只推動 $I_{\mathrm g}$ 那麼小的電流，電錶總電阻很大。}
+\label{fig:d7-ammeter-voltmeter}
+\end{figure}
+
+\begin{example}[改裝電流計]
+一個電流計的滿刻度電流是 \SI{1.0}{mA}，線圈電阻是 \SI{50}{\ohm}。(a) 怎樣把它改成 0--\SI{1.0}{A} 的安培計？改裝後安培計的總電阻是多少？
+(b) 怎樣把它改成 0--\SI{10}{V} 的伏特計？改裝後伏特計的總電阻是多少？
+\begin{solution}
+\textbf{(a)} 用式~\eqref{eq:d7-shunt}：
+\[
+R_{\mathrm s} = \frac{(1.0 \times 10^{-3})(50)}{1.0 - 1.0 \times 10^{-3}} = \frac{0.050}{0.999} \approx \SI{0.0501}{\ohm}.
+\]
+並聯一個約 \SI{0.050}{\ohm} 的分流電阻（實際上是一小段粗金屬條）。總電阻 $= \frac{50 \times 0.0501}{50 + 0.0501} \approx \SI{0.050}{\ohm}$——幾乎就是分流電阻本身。
+1 A 之中只有千分之一（1 mA）流過線圈。
+
+\textbf{(b)} 用式~\eqref{eq:d7-multiplier}：
+\[
+R_{\mathrm m} = \frac{10}{1.0 \times 10^{-3}} - 50 = 10000 - 50 = \SI{9950}{\ohm}.
+\]
+串聯一個 \SI{9950}{\ohm} 的電阻。總電阻 $= \SI{10000}{\ohm} = \SI{10}{k\ohm}$。
+
+\textbf{意義：}同一個電流計，做安培計時總電阻只有 \SI{0.05}{\ohm}，做伏特計時卻有 \SI{10}{k\ohm}，相差二十萬倍。
+伏特計常用「每伏歐姆數」描述靈敏度：$\frac{1}{I_{\mathrm g}} = \SI{1000}{\ohm.V^{-1}}$。$I_{\mathrm g}$ 越小（電流計越靈敏），伏特計的內阻越大，越好。
+多量程的萬用錶，就是用一個轉盤切換不同的分流電阻和倍增電阻。
+\end{solution}
+\end{example}
+
+\subsection{電錶會改變被量的電路：負載效應}
+
+一個\textbf{理想}的安培計電阻為零（串聯進去不改變電流），一個理想的伏特計電阻無限大（並聯上去不分走電流）。真實的電錶都不是理想的，
+接上去之後，電路已經不是原來的電路了。這叫做\kw{負載效應}{loading effect}。
+
+\begin{example}[伏特計的負載效應]
+兩個 \SI{100}{k\ohm} 的電阻串聯在 \SI{10.0}{V} 電源（內阻可忽略）上。用伏特計量其中一個電阻兩端的電壓。
+(a) 真正的電壓（沒有接伏特計時）是多少？(b) 用上例 \SI{10}{k\ohm} 的指針伏特計量，讀數是多少？(c) 用內阻 \SI{10}{M\ohm} 的數字萬用錶量呢？
+\begin{solution}
+\textbf{(a)} 兩個相同電阻串聯，各分一半：\SI{5.00}{V}。
+
+\textbf{(b)} 伏特計與被量的 \SI{100}{k\ohm} 並聯：$\frac{100 \times 10}{100 + 10} \approx \SI{9.09}{k\ohm}$。這個組合與另一個 \SI{100}{k\ohm} 串聯，按分壓器公式：
+\[
+V = \frac{9.09}{100 + 9.09} \times 10.0 \approx \SI{0.833}{V}.
+\]
+讀數只有 \SI{0.83}{V}，真值是 \SI{5}{V}——錯得離譜！
+
+\textbf{(c)} $\frac{100 \times 10000}{100 + 10000} \approx \SI{99.0}{k\ohm}$；$V = \frac{99.0}{100 + 99.0} \times 10.0 \approx \SI{4.975}{V}$，只低了 0.5\%。
+
+\textbf{意義：}伏特計的內阻必須\textbf{遠大於}被量元件的電阻（最少大 100 倍），讀數才可靠。
+指針伏特計適合量低電阻電路（例如幾歐姆的燈泡），量高電阻的電子電路時就要用數字錶。
+\end{solution}
+\end{example}
+
+安培計也有負載效應：一個 \SI{1.5}{V} 電池接一個 \SI{1.0}{\ohm} 的電阻，電流 \SI{1.5}{A}；串聯一個 \SI{0.50}{\ohm} 的安培計之後，電流變成 $\frac{1.5}{1.5} = \SI{1.0}{A}$，
+足足少了三分之一。安培計的電阻必須\textbf{遠小於}電路的總電阻。
+
+\begin{keyidea}[理想電錶與接法]
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{5.4cm} >{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+ & 安培計 & 伏特計 \\
+\midrule
+接法 & 串聯（電流要穿過它） & 並聯（跨在元件兩端） \\
+理想內阻 & 零 & 無限大 \\
+內部結構 & 電流計 $\parallel$ 小分流電阻 & 電流計 $+$ 串聯大倍增電阻 \\
+接錯的後果 & 並聯 $\Rightarrow$ 近乎短路，大電流燒錶或燒保險絲 & 串聯 $\Rightarrow$ 電路幾乎斷開，讀數約等於電源電壓 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{keyidea}
+
+\begin{think}[常見誤解：「伏特計量的是流過元件的電壓」]
+電壓不會「流過」任何東西。電壓是\textbf{兩點之間}的電位差，所以伏特計要接在兩點之間（並聯）；電流是\textbf{穿過}某一點的電荷流量，所以安培計要串聯在路上。
+類比：量一段樓梯有多高（電壓），要比較樓梯頂和樓梯底；數有多少人走這段樓梯（電流），要站在樓梯中間點人數。
+\end{think}
+
+\subsection{數字萬用錶與歐姆計}
+
+今天實驗室和電工最常用的是\kw{數字萬用錶}{digital multimeter, DMM}。它的核心不是動圈電流計，而是一個電子電路，量度的永遠是\textbf{電壓}：
+\begin{itemize}
+  \item \textbf{量電壓：}輸入端有約 \SI{10}{M\ohm} 的分壓電阻，負載效應很小（例題 7.15 (c)）。
+  \item \textbf{量電流：}電流穿過錶內一個準確已知的小電阻（例如 10 A 檔約 \SI{0.01}{\ohm}），錶量度這個電阻兩端的電壓，再除以電阻。
+  \item \textbf{量電阻（\kw{歐姆計}{ohmmeter}）：}錶內的電池送出一個已知的小電流穿過被量的電阻，錶量度它兩端的電壓，$R = \frac{V}{I}$。
+        所以量電阻時\textbf{必須先關掉電路的電源}，並最好把元件拆出來，否則電路本身的電流和並聯的其他元件都會令讀數錯誤。
+\end{itemize}
+
+\subsection{惠斯登電橋：讀數為零的量度}
+
+無論電錶做得多好，總有負載效應。有沒有一個方法，令電錶\textbf{完全不影響}量度？答案是「零讀數法」\en{null method}：
+設計一個電路，令電錶在量度時\textbf{沒有電流流過}。最著名的例子是\kw{惠斯登電橋}{Wheatstone bridge}（圖~\ref{fig:d7-wheatstone}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \coordinate (T) at (3,5.4); \coordinate (Bm) at (3,0); \coordinate (L) at (0.4,2.7); \coordinate (Rr) at (5.6,2.7);
+  \draw (T) to[R, l_=$P$] (L) to[R, l_=$R$\ （已知、可調）] (Bm);
+  \draw (T) to[R, l=$Q$] (Rr) to[R, l=$X$\ （未知）] (Bm);
+  \draw (L) to[rmeter, t=G, l=電流計] (Rr);
+  \draw (T) -- (3,6.0) -- (-2.4,6.0) to[battery1, l_=$\emf$] (-2.4,-0.6) -- (3,-0.6) -- (Bm);
+  \fill (T) circle (1.6pt) (Bm) circle (1.6pt) (L) circle (1.6pt) (Rr) circle (1.6pt);
+  \node[above right] at (T) {$A$}; \node[below right] at (Bm) {$C$}; \node[left=2pt] at (L) {$B$}; \node[right=2pt] at (Rr) {$D$};
+\end{tikzpicture}
+\caption{惠斯登電橋。四個電阻 $P$、$Q$、$R$、$X$ 組成菱形，電流計接在 $B$、$D$ 兩點之間，電源接在 $A$、$C$ 之間。
+調校已知的可變電阻 $R$，直到電流計讀數為零（電橋\kw{平衡}{balanced}），就可以由 $X = \frac{Q}{P}R$ 求出未知電阻。}
+\label{fig:d7-wheatstone}
+\end{figure}
+
+\textbf{推導平衡條件：}電流計讀數為零，表示 $B$、$D$ 兩點\textbf{電位相同}（沒有電位差就沒有電流）。這時電流計好像不存在，
+左邊 $P$、$R$ 串聯成一個分壓器，右邊 $Q$、$X$ 串聯成另一個分壓器。取 $C$ 點電位為零，由式~\eqref{eq:d7-divider}：
+\[
+V_B = \frac{R}{P + R}\,\emf, \qquad V_D = \frac{X}{Q + X}\,\emf.
+\]
+令兩者相等並消去 $\emf$：
+\[
+\frac{R}{P + R} = \frac{X}{Q + X} \;\Longrightarrow\; R(Q + X) = X(P + R) \;\Longrightarrow\; RQ + RX = XP + XR \;\Longrightarrow\; RQ = XP.
+\]
+\begin{equation}
+\frac{P}{R} = \frac{Q}{X} \qquad\text{即}\qquad X = \frac{Q}{P}\,R.
+\label{eq:d7-wheatstone}
+\end{equation}
+\begin{symlist}
+  P,\ Q & \kw{比率臂}{ratio arms}：兩個已知的固定電阻，它們的比值 $\frac{Q}{P}$ 決定量程（例如 1、10、0.1） \\
+  R & 已知的可變電阻（精密電阻箱），調校到電橋平衡，單位 \si{\ohm} \\
+  X & 被量的未知電阻，單位 \si{\ohm} \\
+  \frac{P}{R} = \frac{Q}{X} & 平衡條件：左右兩邊「上下兩段電阻之比」相同，所以兩邊在同一「高度比例」處的電位相同
+\end{symlist}
+
+\begin{keyidea}[為什麼零讀數法這麼好]
+平衡時電流計沒有電流，所以：
+\begin{enumerate}
+  \item \textbf{電流計的內阻不影響結果}——沒有負載效應；
+  \item \textbf{電源電動勢 $\emf$ 不影響結果}——在推導中被消去，電池舊了也沒關係；
+  \item 電流計只需要\textbf{靈敏}（能分辨「有」和「沒有」電流），不需要\textbf{準確}（刻度不必校準）。
+\end{enumerate}
+結果只取決於三個已知電阻的準確度，而精密電阻可以做得非常準（百萬分之幾）。
+\end{keyidea}
+
+\textbf{類比：}用天平稱重。天平不需要知道「偏了多少度代表多少克」，只要能分辨「平」與「不平」；結果只取決於砝碼的準確度。
+電橋就是電學的天平，電流計是天平的指針。
+
+\subsection{米尺電橋}
+
+中學實驗室常用的\kw{米尺電橋}{metre bridge}是惠斯登電橋的簡化版（圖~\ref{fig:d7-metre-bridge}）：比率臂 $P$、$R$ 換成一條長 \SI{1}{m}、粗幼均勻的電阻線，
+電流計的一端接在一個可以沿電阻線滑動的觸頭上。觸頭把電阻線分成長 $l_1$ 和 $l_2$ 的兩段，因為電阻線均勻，兩段的電阻之比等於長度之比（$R \propto L$，第 6 章）。
+平衡時：
+\begin{equation}
+\frac{X}{S} = \frac{l_1}{l_2}.
+\label{eq:d7-metre-bridge}
+\end{equation}
+\begin{symlist}
+  X & 未知電阻（接在與 $l_1$ 那段相對的位置），單位 \si{\ohm} \\
+  S & 已知的標準電阻，單位 \si{\ohm} \\
+  l_1,\ l_2 & 觸頭兩邊電阻線的長度（$l_1 + l_2 = \SI{100.0}{cm}$），單位 cm；用長度之比代替電阻之比
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[line width=2.2pt, qmgray] (0,0) -- (10,0);
+  \foreach \x in {0,1,...,10} { \draw (\x,-0.15) -- (\x,-0.35); }
+  \node[font=\scriptsize] at (0,-0.6) {0}; \node[font=\scriptsize] at (10,-0.6) {100 cm};
+  \draw (0,0) -- (0,2.4) to[R, l=$X$（未知）] (4.2,2.4) -- (5.0,2.4);
+  \draw (5.0,2.4) -- (5.8,2.4) to[R, l=$S$（已知）] (10,2.4) -- (10,0);
+  \fill (5.0,2.4) circle (1.6pt);
+  \draw (5.0,2.4) to[rmeter, t=G] (5.0,1.2) -- (4.0,1.2);
+  \draw[->, very thick, qmred] (4.0,1.2) -- (4.0,0.12);
+  \node[qmred, anchor=east, font=\scriptsize] at (3.9,0.95) {滑動觸頭};
+  \draw (0,0) -- (0,-1.8) to[battery1, invert, l_=$\emf$] (10,-1.8) -- (10,0);
+  \draw[<->, qmblue, thick] (0,0.45) -- (3.95,0.45) node[midway, above] {$l_1$};
+  \draw[<->, qmblue, thick] (4.05,0.45) -- (10,0.45) node[pos=0.7, above] {$l_2$};
+\end{tikzpicture}
+\caption{米尺電橋。一條 \SI{1}{m} 長的均勻電阻線代替比率臂。移動觸頭直到電流計讀數為零，量出 $l_1$、$l_2$，就有 $X = \frac{l_1}{l_2}S$。
+平衡點最好在線的中間附近（$l_1 \approx l_2$），以減少長度量度的相對誤差。}
+\label{fig:d7-metre-bridge}
+\end{figure}
+
+\begin{example}[米尺電橋量電阻]
+用米尺電橋量一卷電線的電阻，標準電阻 $S = \SI{5.00}{\ohm}$。平衡點在 $l_1 = \SI{38.5}{cm}$ 處。
+(a) 求電線的電阻 $X$。(b) 若長度量度的誤差是 $\pm\SI{0.1}{cm}$，$X$ 的相對誤差大約多少？(c) 為什麼最好選一個令平衡點靠近中間的 $S$？
+\begin{solution}
+\textbf{(a)} $l_2 = 100.0 - 38.5 = \SI{61.5}{cm}$。$X = \frac{38.5}{61.5} \times 5.00 \approx \SI{3.13}{\ohm}$。
+
+\textbf{(b)} $l_1$ 增加 \SI{0.1}{cm} 時 $l_2$ 同時減少 \SI{0.1}{cm}：$X' = \frac{38.6}{61.4} \times 5.00 \approx \SI{3.143}{\ohm}$，比 3.130 大約 0.4\%。
+（粗略估計：相對誤差 $\approx \frac{0.1}{38.5} + \frac{0.1}{61.5} \approx 0.26\% + 0.16\% \approx 0.4\%$。）
+
+\textbf{(c)} 如果平衡點在 $l_1 = \SI{5}{cm}$，同樣 \SI{0.1}{cm} 的誤差佔 $l_1$ 的 2\%，結果就差得多。平衡點在中間時，$\frac{0.1}{l_1} + \frac{0.1}{l_2}$ 最小。
+所以應選 $S$ 與 $X$ 差不多大。
+\end{solution}
+\end{example}
+
+\subsection{應用：應變計與電子磅}
+
+惠斯登電橋在今天最普遍的用途，是量度\textbf{很微小的電阻改變}。超級市場的電子磅、浴室磅、起重機的負重感應器、監測青馬大橋等大型結構受力的感測器，
+都用\kw{應變計}{strain gauge}：一條曲折的薄金屬箔貼在受力的金屬上。金屬被拉長一點點，箔片變長變細，電阻增加一點點（$R = \frac{\rho L}{A}$）。
+
+這個改變非常小：一個 \SI{120}{\ohm} 的應變計，在典型的負重下電阻只改變約 \SI{0.24}{\ohm}（0.2\%）。直接量 \SI{120.24}{\ohm} 和 \SI{120.00}{\ohm} 的分別很困難；
+但把應變計放在一個本來平衡的電橋中，電阻一改變，電橋就失去平衡，$B$、$D$ 之間出現一個小電壓，而這個電壓的「零點」是準確的零。
+
+\begin{example}[應變計電橋的輸出（略為不平衡的電橋）]
+一個電橋的四個電阻都是 \SI{120}{\ohm}，電源 \SI{5.0}{V}。其中 $X$ 是應變計，受力後變成 \SI{120.24}{\ohm}。電流計換成一個內阻極大的電子伏特計（可當作沒有電流）。
+求 $B$、$D$ 之間的電壓。
+\begin{solution}
+沒有電流流過伏特計，兩邊仍是兩個分壓器。取 $C$ 為零：
+\[
+V_B = \frac{120}{120 + 120} \times 5.0 = \SI{2.5000}{V}, \qquad
+V_D = \frac{120.24}{120 + 120.24} \times 5.0 = \frac{120.24}{240.24} \times 5.0 \approx \SI{2.5025}{V}.
+\]
+$V_D - V_B \approx \SI{0.0025}{V} = \SI{2.5}{mV}$。
+
+\textbf{一個近似公式：}當 $X = R_0 + \Delta R$，其餘三個都是 $R_0$，而且 $\Delta R$ 很小時，
+$V_D - V_B \approx \frac{\emf}{4} \cdot \frac{\Delta R}{R_0} = \frac{5.0}{4} \times \frac{0.24}{120} = \SI{2.5}{mV}$ $\checkmark$。
+
+\textbf{意義：}\SI{2.5}{mV} 很小，但它是由準確的零點出發的「純訊號」，可以用放大器放大一千倍成為 \SI{2.5}{V}，再由電腦讀出重量。
+如果直接量 $X$ 兩端的電壓（約 \SI{2.5}{V}），\SI{2.5}{mV} 的改變只佔 0.1\%，很容易被電源電壓的微小波動淹沒。
+\end{solution}
+\end{example}
+
+\begin{physmeaning}[物理意義：量度會擾動被量的東西]
+\textbf{1. 為什麼重要。}本節的核心教訓是：\textbf{量度工具本身是系統的一部分}。安培計和伏特計不可避免地改變電路，好的設計是把這種擾動減到最小（安培計內阻小、伏特計內阻大），
+最好的設計是令它消失（零讀數法）。這個教訓遠遠超出電學：用溫度計量一小滴熱水，溫度計會把水冷卻（冊C 第 1 章）；
+在量子力學中，量度一個電子的位置必定擾動它的動量（冊E）。
+
+\textbf{2. 接近它的例子：}數字萬用錶量一般電路的電壓（\SI{10}{M\ohm} 遠大於電路電阻，擾動可忽略）；惠斯登電橋平衡時（擾動為零）。
+\textbf{與它相違背的例子：}用指針伏特計量高電阻電路（例題 7.15，讀數只有真值的六分之一）；用內阻大的安培計量低電阻電路。
+
+\textbf{3. 科技應用：}電子磅、應變計、鉑電阻溫度計（冊C 第 1 章的 Pt100 常接在電橋中）、汽車的空氣流量感測器（熱線式，也用電橋）。
+\end{physmeaning}
+
+\begin{simplebox}
+指針電錶的心臟是一個很靈敏的電流計，只能量約 1 毫安。想量大電流，就在旁邊並聯一個很小的電阻，讓大部分電流「繞路」——這是安培計，要串聯在電路中。
+想量電壓，就串聯一個很大的電阻，令大電壓只推動很小的電流——這是伏特計，要並聯在元件兩端。兩者都會稍為改變被量的電路。
+惠斯登電橋更聰明：調到電流計讀數為零，電錶就完全不影響電路，結果只看已知電阻的比例，就像用天平稱重。
+\end{simplebox}
+
+\begin{history}[歷史小故事：惠斯登電橋其實不是惠斯登發明的]
+這個電路最早由英國數學家克里斯蒂（Samuel Christie）在 1833 年描述。惠斯登（Charles Wheatstone，1802--1875）在 1843 年的一篇論文中大力推廣它，
+並且清楚註明是克里斯蒂的發明，但名字還是跟了惠斯登。惠斯登本人的發明多得驚人：電報（與庫克合作，1837 年英國第一條商用電報線）、
+六角形的手風琴（concertina）、立體鏡，以及一種軍用密碼（Playfair cipher——又一個以推廣者而非發明者命名的東西）。
+\end{history}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 電流計：滿刻度電流 $I_{\mathrm g}$（約 mA）、線圈電阻 $R_{\mathrm g}$；偏轉 $\propto$ 電流。
+  \item 安培計：並聯分流電阻 $R_{\mathrm s} = \frac{I_{\mathrm g}R_{\mathrm g}}{I - I_{\mathrm g}}$；串聯使用；理想內阻為零。
+  \item 伏特計：串聯倍增電阻 $R_{\mathrm m} = \frac{V}{I_{\mathrm g}} - R_{\mathrm g}$；並聯使用；理想內阻無限大。
+  \item 負載效應：伏特計內阻要遠大於被量電阻；安培計內阻要遠小於電路電阻。
+  \item 惠斯登電橋平衡：$\frac{P}{R} = \frac{Q}{X}$；零讀數法，與電流計內阻和電動勢無關。米尺電橋 $\frac{X}{S} = \frac{l_1}{l_2}$。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{RC 電路：充電與放電}
+\label{sec:d7-rc}
+% ------------------------------------------------------------
+
+\begin{bridge}
+到目前為止，電路中的一切都是「即時」的：開關一合上，每條支路的電流立刻就是最終數值，之後不再改變。
+現在把第 5 章的電容器放進電路。電容器要\textbf{慢慢}積聚或釋放電荷，所以電流會\textbf{隨時間改變}。
+本節回答：\textbf{一個充了電的電容器經電阻放電，電壓怎樣隨時間下降？充電又要多久？}
+答案是一種你在冊A 第 2 章已經見過、在自然界到處出現的曲線——指數衰減。我們會\textbf{不用微積分}，只用一張表格和百分比，把它自己算出來。
+\end{bridge}
+
+\subsection{回顧電容器，以及一個實驗}
+
+第 5 章的結果：一個電容 $C$ 的電容器，兩塊極板帶 $+Q$ 和 $-Q$ 時，兩板之間的電壓是
+\begin{equation}
+V_C = \frac{Q}{C},
+\label{eq:d7-cap}
+\end{equation}
+\begin{symlist}
+  V_C & 電容器兩板之間的電壓，單位 V \\
+  Q & 正極板上的電荷（負極板上有 $-Q$），單位 C \\
+  C & 電容，單位法拉（F）；常用 \si{\micro F}（\SI{e-6}{F}）、nF、pF。由第 5 章，平行板電容器 $C = \frac{\eps A}{d}$
+\end{symlist}
+它儲存的能量是 $\frac{1}{2}CV_C^2 = \frac{Q^2}{2C}$（第 5 章 \S5.4）。
+
+\textbf{實驗：}把一個 \SI{1000}{\micro F} 的電容器充電到 \SI{6.00}{V}，然後拆走電池，改接一個 \SI{10}{k\ohm} 的電阻（圖~\ref{fig:d7-rc-discharge-circuit}），
+同時用數據記錄器每隔 \SI{5}{s} 記錄電容器的電壓：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+時間 $t$（s） & 0 & 5 & 10 & 15 & 20 & 25 & 30 & 40 \\
+電壓 $V_C$（V） & 6.00 & 3.64 & 2.21 & 1.34 & 0.81 & 0.49 & 0.30 & 0.11 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw (0,0) to[battery1, invert, l=$V_0$] (0,3) -- (2.4,3);
+  \node[circle, draw, fill=white, inner sep=1.4pt] (c1) at (2.4,3) {};
+  \node[circle, draw, fill=white, inner sep=1.4pt] (c2) at (3.6,3) {};
+  \node[circle, fill=black, inner sep=1.4pt] (P) at (3,2.2) {};
+  \draw[thick] (P) -- (2.45,2.95);
+  \node[font=\scriptsize, above] at (2.4,3.1) {1（充電）};
+  \node[font=\scriptsize, above] at (3.75,3.1) {2（放電）};
+  \draw (P) to[C, l_=$C$] (3,0);
+  \draw (c2) -- (6,3) to[R, l_=$R$] (6,0);
+  \draw (0,0) -- (6,0);
+  \draw[->, thick, qmblue] (6.6,2.2) -- (6.6,0.8) node[midway, right] {$I$};
+  \node[qmgray, font=\scriptsize, align=center] at (3,-0.6) {撥到 1：電池替電容器充電；撥到 2：電容器經 $R$ 放電};
+\end{tikzpicture}
+\caption{RC 放電實驗。先把開關撥到 1，令電容器充電到電池電壓 $V_0$；然後撥到 2，電池離開電路，電容器經電阻 $R$ 放電。}
+\label{fig:d7-rc-discharge-circuit}
+\end{figure}
+
+把數據畫出來（圖~\ref{fig:d7-discharge-data}），有三點值得留意：
+\begin{enumerate}
+  \item 電壓\textbf{不是}直線下降，而是開始時跌得快，後來越來越慢；
+  \item 曲線似乎\textbf{永遠不會到零}（\SI{40}{s} 時還有 \SI{0.11}{V}）；
+  \item 最有趣的一點：計算每 \SI{5}{s} 前後的\textbf{比值}：$\frac{3.64}{6.00} = 0.607$，$\frac{2.21}{3.64} = 0.607$，$\frac{1.34}{2.21} = 0.606$，$\frac{0.81}{1.34} = 0.60$……
+        \textbf{每隔 \SI{5}{s}，電壓都變成原來的約 60.7\%}，不論當時的電壓是 \SI{6}{V} 還是 \SI{0.8}{V}。
+\end{enumerate}
+第 3 點是破解這條曲線的鑰匙。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12cm, height=7cm,
+  xmin=0, xmax=42, ymin=0, ymax=6.8,
+  xlabel={時間 $t$（s）}, ylabel={電容器電壓 $V_C$（V）},
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\small}, label style={font=\small},
+]
+\addplot[qmblue, thick, domain=0:42, samples=120] {6*exp(-x/10)};
+\addplot[only marks, mark=*, qmred, mark size=2pt] coordinates {(0,6.00)(5,3.64)(10,2.21)(15,1.34)(20,0.81)(25,0.49)(30,0.30)(40,0.11)};
+\draw[dashed, qmgray] (axis cs:0,6) -- (axis cs:5,6) -- (axis cs:5,3.64) -- (axis cs:10,3.64) -- (axis cs:10,2.21) -- (axis cs:15,2.21) -- (axis cs:15,1.34);
+\node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:6,5.6) {\ding{172} 開始時跌得快};
+\node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:27,1.9) [align=left] {\ding{173} 後來越跌越慢，\\永遠不到零};
+\node[font=\small, anchor=west, fill=white, inner sep=1pt, align=left] at (axis cs:16,3.6) {\ding{174} 每 \SI{5}{s} 都乘以 0.607：\\$6.00 \to 3.64 \to 2.21 \to 1.34$};
+\end{axis}
+\end{tikzpicture}
+\caption{RC 放電的實驗數據（紅點）。\ding{172} 開始時電壓下降最快；\ding{173} 越來越慢，似乎永遠不會到零；
+\ding{174} 每隔相同的時間（\SI{5}{s}），電壓都乘以同一個比例（約 0.607），虛線的「樓梯」每一級的高度與當時的電壓成正比。}
+\label{fig:d7-discharge-data}
+\end{figure}
+
+\subsection{定性的圖像：越放越慢}
+
+先不用任何公式，想想放電時發生什麼：
+\begin{itemize}
+  \item 開始時電容器電壓是 $V_0$，這個電壓推動電流穿過電阻，$I = \frac{V_0}{R}$——電流最大，電荷流走得最快；
+  \item 電荷流走了一些，$Q$ 變小，電壓 $V_C = \frac{Q}{C}$ 跟着變小；
+  \item 電壓小了，推動的電流也小了，電荷流走得\textbf{慢了}；
+  \item ……如此類推。越到後面，電壓越小，流得越慢。
+\end{itemize}
+這是一個「自己拖慢自己」的過程：\textbf{流走的速度取決於剩下多少}。就像一個裝滿水的桶，底部開一個小孔：水滿時水壓大，流得急；水少時水壓小，流得慢，
+最後一點點水要流很久。
+
+\subsection{關鍵的一步：每一小段時間放走一定比例}
+
+現在把「流走的速度取決於剩下多少」寫成數字。考慮一段\textbf{很短}的時間 $\Delta t$（短到在這段時間內電流幾乎不變）：
+\begin{enumerate}
+  \item 這時電容器上有電荷 $Q$，電壓 $V_C = \frac{Q}{C}$；
+  \item 電阻兩端的電壓也是 $V_C$（兩者並排接成一個迴路，迴路定律），所以電流 $I = \frac{V_C}{R} = \frac{Q}{RC}$；
+  \item 在 $\Delta t$ 內流走的電荷是 $\Delta Q = I\,\Delta t = \frac{Q}{RC}\,\Delta t$；
+  \item 流走的電荷佔當時電荷的\textbf{比例}是
+\end{enumerate}
+\begin{equation}
+\frac{\Delta Q}{Q} = \frac{\Delta t}{RC}.
+\label{eq:d7-fraction}
+\end{equation}
+\begin{symlist}
+  \Delta Q & 在短時間 $\Delta t$ 內由電容器流走的電荷，單位 C \\
+  Q & 這段時間開始時電容器上的電荷，單位 C \\
+  \Delta t & 一段很短的時間，單位 s \\
+  RC & 電阻與電容的乘積，單位 s（下面會證明），是這個電路的「特徵時間」
+\end{symlist}
+
+\begin{keyidea}[RC 放電的核心事實]
+在任何一段短時間 $\Delta t$ 內，電容器都放走它\textbf{當時}電荷的\textbf{同一個比例} $\frac{\Delta t}{RC}$——這個比例與當時剩下多少電荷\textbf{無關}。
+\end{keyidea}
+
+這正是實驗第 3 點的意思。一個「每一步都乘以同一個比例」的過程，用代數很容易算：
+
+\textbf{表格方法。}取 $RC = \SI{10}{s}$（例如 \SI{10}{k\ohm} 和 \SI{1000}{\micro F}），每一步 $\Delta t = \SI{1}{s}$。式~\eqref{eq:d7-fraction} 說每一步放走 $\frac{1}{10} = 10\%$，剩下 90\%：
+\[
+Q_1 = 0.9Q_0,\quad Q_2 = 0.9Q_1 = 0.9^2Q_0,\quad Q_3 = 0.9^3Q_0,\quad \ldots,\quad Q_n = 0.9^nQ_0.
+\]
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}\setlength{\tabcolsep}{3.5pt}\small
+\begin{tabular}{@{}lccccccccccc@{}}
+\toprule
+步數 $n$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+時間 $t$（s） & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+$\frac{Q}{Q_0} = 0.9^n$ & 1 & 0.900 & 0.810 & 0.729 & 0.656 & 0.590 & 0.531 & 0.478 & 0.430 & 0.387 & 0.349 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+只要會按計算機的「乘 0.9」，就可以把整條曲線算出來。$t = \SI{10}{s}$（即 $t = RC$）時，剩下約 34.9\%。
+
+\textbf{但是這個近似有多準？}我們假設了「每一步之內電流不變」，其實電流在每一步內都在減少。我們用每一步\textbf{開始時}（最大）的電流計算，所以每一步放走的比實際的\textbf{多}一點點，剩下的就被低估了。要更準確，就把步子縮小：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}lllc@{}}
+\toprule
+每步時間 $\Delta t$ & 每步剩下 & 到 $t = RC$ 要走的步數 & 到 $t = RC$ 時剩下的比例 \\
+\midrule
+$\SI{1}{s} = \frac{RC}{10}$ & $0.9$ & 10 & $0.9^{10} = 0.3487$ \\
+$\SI{0.1}{s} = \frac{RC}{100}$ & $0.99$ & 100 & $0.99^{100} = 0.3660$ \\
+$\SI{0.01}{s} = \frac{RC}{1000}$ & $0.999$ & 1000 & $0.999^{1000} = 0.3677$ \\
+$\SI{0.001}{s} = \frac{RC}{10000}$ & $0.9999$ & 10000 & $0.9999^{10000} = 0.36786$ \\
+\midrule
+步子無限小 & & & $0.367879\ldots = \frac{1}{\ee}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+步子越小，答案越穩定，趨向一個固定的數 $0.3679$。這個數就是 $\frac{1}{\ee}$，其中 $\ee = 2.71828\ldots$ 是冊A 第 2 章的自然常數。
+
+\begin{mathnote}[重溫：$\ee$ 是怎樣來的（冊A 第 2 章）]
+冊A 第 2 章用「複利」定義了 $\ee$：本金 1 元，年利率 100\%，如果一年分 $n$ 次計息，每次加 $\frac{1}{n}$，一年後有 $\left(1 + \frac{1}{n}\right)^n$ 元。
+$n$ 越大，答案越接近一個固定的數：
+\[
+\left(1 + \frac{1}{n}\right)^n:\quad n = 10:\ 2.594;\quad n = 100:\ 2.705;\quad n = 1000:\ 2.7169;
+\]
+\[
+\ldots\ n \text{ 越來越大} \;\to\; \ee = 2.71828\ldots
+\]
+RC 放電剛好是「反向的複利」：每次\textbf{減少} $\frac{1}{n}$，$\left(1 - \frac{1}{n}\right)^n \to \frac{1}{\ee} = 0.36788\ldots$（上表的最後一行）。
+
+\textbf{推廣：}如果不是走到 $t = RC$，而是走到任何時間 $t$，等於走了 $\frac{t}{RC}$ 個「$RC$ 那麼長」的段落，每一段都乘以 $\frac{1}{\ee}$，所以剩下的比例是
+$\left(\frac{1}{\ee}\right)^{\frac{t}{RC}} = \ee^{-\frac{t}{RC}}$。（這裏用了指數律 $(a^m)^n = a^{mn}$ 和 $\frac{1}{a^m} = a^{-m}$。）
+\end{mathnote}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12cm, height=7cm,
+  xmin=0, xmax=31, ymin=0, ymax=1.08,
+  xlabel={時間 $t$（s），$RC = \SI{10}{s}$}, ylabel={剩下的比例 $\frac{Q}{Q_0}$},
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\small}, label style={font=\small},
+  legend style={font=\small, at={(0.97,0.97)}, anchor=north east},
+]
+\addplot[const plot, qmorange, thick] coordinates {(0,1)(1,0.9)(2,0.81)(3,0.729)(4,0.6561)(5,0.5905)(6,0.5314)(7,0.4783)(8,0.4305)(9,0.3874)(10,0.3487)(11,0.3138)(12,0.2824)(13,0.2542)(14,0.2288)(15,0.2059)(16,0.1853)(17,0.1668)(18,0.1501)(19,0.1351)(20,0.1216)(21,0.1094)(22,0.0985)(23,0.0886)(24,0.0798)(25,0.0718)(26,0.0646)(27,0.0581)(28,0.0523)(29,0.0471)(30,0.0424)(31,0.0424)};
+\addlegendentry{表格：每 \SI{1}{s} 乘以 0.9}
+\addplot[qmblue, very thick, domain=0:31, samples=150] {exp(-x/10)};
+\addlegendentry{真實曲線 $\ee^{-\frac{t}{RC}}$}
+\draw[dashed, qmgray] (axis cs:10,0) -- (axis cs:10,0.3679) -- (axis cs:0,0.3679);
+\node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:10.5,0.45) {\ding{172} $t = RC$：剩 $\frac{1}{\ee} \approx 0.368$};
+\node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:20,0.23) [align=left] {\ding{173} 樓梯緊貼曲線，\\步子越小越貼};
+\end{axis}
+\end{tikzpicture}
+\caption{表格方法（橙色樓梯：每 \SI{1}{s} 乘以 0.9）與真實的指數衰減曲線（藍色）。\ding{172} 在 $t = RC$ 處真實曲線剩下 $\frac{1}{\ee} \approx 36.8\%$，
+樓梯剩下 34.9\%，略低；\ding{173} 把步子縮小到 \SI{0.1}{s}，樓梯就幾乎與曲線重合。}
+\label{fig:d7-staircase}
+\end{figure}
+
+\subsection{結果：指數衰減}
+
+把上面的推理總結成公式。RC 放電時，電容器上的電荷、電壓和電路中的電流都按同一個規律減少：
+\begin{equation}
+Q(t) = Q_0\,\ee^{-\frac{t}{RC}}, \qquad V_C(t) = V_0\,\ee^{-\frac{t}{RC}}, \qquad I(t) = I_0\,\ee^{-\frac{t}{RC}}.
+\label{eq:d7-discharge}
+\end{equation}
+\begin{symlist}
+  Q(t),\ V_C(t),\ I(t) & 時間 $t$ 時電容器的電荷（C）、電壓（V）和放電電流（A） \\
+  Q_0,\ V_0 & 開始放電（$t = 0$）時的電荷和電壓；$Q_0 = CV_0$ \\
+  I_0 & 開始時的電流 $I_0 = \frac{V_0}{R}$（最大），單位 A \\
+  \ee^{-\frac{t}{RC}} & 「剩下的比例」：$t = 0$ 時是 1，之後越來越小，永不為零；它就是表格中 $0.9^n$ 在步子無限小時的極限 \\
+  RC & 時間常數（下一小節），單位 s
+\end{symlist}
+三者同一形狀，因為 $V_C = \frac{Q}{C}$、$I = \frac{V_C}{R}$，它們之間只差一個常數倍。
+
+\textbf{檢查實驗：}實驗中 $RC = \SI{10e3}{\ohm} \times \SI{1000e-6}{F} = \SI{10}{s}$。每 \SI{5}{s} 的比例應是 $\ee^{-\frac{5}{10}} = \ee^{-0.5} = 0.6065$——正是實驗看到的 0.607 $\checkmark$。
+
+\subsection{時間常數 $\tau = RC$}
+
+\begin{definition}[時間常數]
+RC 電路的\kw{時間常數}{time constant}是
+\begin{equation}
+\tau = RC.
+\label{eq:d7-tau}
+\end{equation}
+\begin{symlist}
+  \tau & 希臘字母 tau，時間常數，單位 s \\
+  R & 電容器放電（或充電）所經過的電阻，單位 \si{\ohm} \\
+  C & 電容，單位 F
+\end{symlist}
+\end{definition}
+
+\textbf{單位檢查：}$\si{\ohm} \times \si{F} = \frac{\si{V}}{\si{A}} \times \frac{\si{C}}{\si{V}} = \frac{\si{C}}{\si{A}} = \frac{\si{C}}{\si{C.s^{-1}}} = \si{s}$。電阻乘電容真的是時間。
+（用了 $R = \frac{V}{I}$、$C = \frac{Q}{V}$ 和 $\SI{1}{A} = \SI{1}{C.s^{-1}}$。）
+
+\textbf{為什麼是 $R$ 乘 $C$？}直覺上：$C$ 越大，同一電壓下要放走的電荷越多（桶越大）；$R$ 越大，同一電壓下電流越小（孔越細）。兩者都令放電變慢，所以時間正比於兩者的乘積。
+
+\textbf{$\tau$ 的三個意義}（圖~\ref{fig:d7-tau-meaning}）：
+\begin{enumerate}
+  \item \textbf{剩下 36.8\%：}經過一個 $\tau$，電荷（電壓、電流）剩下原來的 $\frac{1}{\ee} \approx 36.8\%$，即減少了 63.2\%。之後每再過一個 $\tau$，又乘以 0.368。
+  \item \textbf{「如果不減速」的時間：}開始時的放電速率是 $I_0 = \frac{Q_0}{RC} = \frac{Q_0}{\tau}$（每秒流走 $\frac{Q_0}{\tau}$ 庫侖）。
+        如果一直保持這個速率，剛好 $\tau$ 秒就放完。在圖上，曲線在 $t = 0$ 的切線剛好在 $t = \tau$ 處碰到橫軸。
+  \item \textbf{過程的「尺度」：}$t$ 只以 $\frac{t}{\tau}$ 的形式出現。一個 $\tau = \SI{1}{ms}$ 的電路和一個 $\tau = \SI{1}{hour}$ 的電路，曲線形狀完全相同，只是橫軸的單位不同。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12.5cm, height=7.2cm,
+  xmin=0, xmax=5.3, ymin=0, ymax=1.1,
+  xlabel={$\frac{t}{\tau}$}, ylabel={$\frac{V_C}{V_0}$},
+  xtick={0,0.693,1,2,3,4,5}, xticklabels={0,$t_{\frac{1}{2}}$,1,2,3,4,5},
+  ytick={0,0.135,0.368,0.5,1}, yticklabels={0,0.135,0.368,0.5,1},
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\small}, label style={font=\small},
+]
+\addplot[qmblue, very thick, domain=0:5.3, samples=150] {exp(-x)};
+\addplot[qmred, thick, dashed, domain=0:1] {1-x};
+\draw[qmgray, dashed] (axis cs:1,0) -- (axis cs:1,0.368) -- (axis cs:0,0.368);
+\draw[qmgray, dashed] (axis cs:2,0) -- (axis cs:2,0.135) -- (axis cs:0,0.135);
+\draw[qmteal, dashed] (axis cs:0.693,0) -- (axis cs:0.693,0.5) -- (axis cs:0,0.5);
+\node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:1.1,0.42) {\ding{172} 一個 $\tau$ 後剩 36.8\%};
+\node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:2.1,0.19) {\ding{173} 兩個 $\tau$ 後剩 $0.368^2 = 13.5\%$};
+\node[font=\small, anchor=west, qmred, fill=white, inner sep=1pt, align=left] at (axis cs:0.35,0.88) {\ding{174} 開始時的切線\\在 $t = \tau$ 碰到橫軸};
+\node[font=\small, anchor=west, qmteal, fill=white, inner sep=1pt] at (axis cs:0.8,0.6) {\ding{175} 半衰期 $t_{\frac{1}{2}} = 0.693\tau$};
+\node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:3.9,0.30) {\ding{176} $5\tau$ 後剩不到 1\%};
+\end{axis}
+\end{tikzpicture}
+\caption{時間常數的意義（以 $\frac{t}{\tau}$ 為橫軸，所有 RC 電路都是這同一條曲線）。\ding{172}\ding{173} 每過一個 $\tau$ 乘以 0.368；
+\ding{174} 若一直以開始時的速率放電，$\tau$ 後剛好放完；\ding{175} 電壓減半所需時間是 $0.693\tau$；\ding{176} 工程上常說「$5\tau$ 後放完」。}
+\label{fig:d7-tau-meaning}
+\end{figure}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+經過的時間 $t$ & 0 & $\tau$ & $2\tau$ & $3\tau$ & $4\tau$ & $5\tau$ \\
+\midrule
+放電：剩下 $\ee^{-\frac{t}{\tau}}$ & 100\% & 36.8\% & 13.5\% & 5.0\% & 1.8\% & 0.67\% \\
+充電：已完成 $1 - \ee^{-\frac{t}{\tau}}$ & 0\% & 63.2\% & 86.5\% & 95.0\% & 98.2\% & 99.3\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{mathnote}[重溫：自然對數與「要等多久」（冊A 第 2 章）]
+問題常常倒過來：「要等多久，電壓才跌到某個數值？」這要解 $\ee^{-\frac{t}{\tau}} = x$。\kw{自然對數}{natural logarithm} $\ln$ 是 $\ee^{(\ )}$ 的反函數：
+若 $\ee^y = x$，則 $y = \ln x$。所以
+\[
+-\frac{t}{\tau} = \ln x \quad\Longrightarrow\quad t = -\tau\ln x = \tau\ln\frac{1}{x}.
+\]
+例如電壓減半（$x = \frac{1}{2}$）：$t_{\frac{1}{2}} = \tau\ln 2 = 0.693\tau$。這叫\kw{半衰期}{half-life}，與放射性衰變的半衰期是同一個概念。
+常用數值：$\ln 2 = 0.693$，$\ln 10 = 2.303$，$\ln 20 = 3.00$，$\ln 100 = 4.61$。計算機上的 \texttt{ln} 鍵就是它。
+\end{mathnote}
+
+\begin{example}[放電：電壓、電流與時間]
+一個 \SI{470}{\micro F} 的電容器充電到 \SI{9.0}{V}，然後經一個 \SI{20}{k\ohm} 的電阻放電。
+(a) 求時間常數和開始時的放電電流。(b) \SI{5.0}{s} 後和 \SI{20}{s} 後的電壓是多少？(c) 要多久電壓才跌到 \SI{1.0}{V}？(d) 電壓減半要多久？
+\begin{solution}
+\textbf{(a)} $\tau = RC = (20 \times 10^3)(470 \times 10^{-6}) = \SI{9.4}{s}$。$I_0 = \frac{V_0}{R} = \frac{9.0}{20000} = \SI{4.5e-4}{A} = \SI{0.45}{mA}$。
+
+\textbf{(b)} $V(5.0) = 9.0\,\ee^{-\frac{5.0}{9.4}} = 9.0\,\ee^{-0.532} = 9.0 \times 0.588 \approx \SI{5.3}{V}$。
+$V(20) = 9.0\,\ee^{-\frac{20}{9.4}} = 9.0\,\ee^{-2.13} = 9.0 \times 0.119 \approx \SI{1.07}{V}$。
+
+\textbf{(c)} $\ee^{-\frac{t}{9.4}} = \frac{1.0}{9.0}$，$t = 9.4\ln 9.0 = 9.4 \times 2.197 \approx \SI{20.7}{s}$。（與 (b) 一致：\SI{20}{s} 時還略高於 \SI{1.0}{V}。）
+
+\textbf{(d)} $t_{\frac{1}{2}} = 0.693 \times 9.4 \approx \SI{6.5}{s}$。
+
+\textbf{檢查：}\SI{20.7}{s} 約等於 $2.2\tau$；表中 $2\tau$ 剩 13.5\%，$\frac{1.0}{9.0} = 11\%$，略多於 $2\tau$，合理。用半衰期也可估計：每 \SI{6.5}{s} 減半，
+$9 \to 4.5 \to 2.25 \to 1.13$，三個半衰期（\SI{19.5}{s}）後約 \SI{1.1}{V}，與 (b)(c) 吻合。
+\end{solution}
+\end{example}
+
+\subsection{由實驗數據求時間常數：半對數圖}
+
+怎樣由實驗數據準確地求 $\tau$？圖~\ref{fig:d7-discharge-data} 是曲線，很難直接讀出 $\tau$。一個技巧是取對數，把指數曲線「拉直」：
+\[
+V_C = V_0\,\ee^{-\frac{t}{\tau}} \quad\Longrightarrow\quad \ln V_C = \ln V_0 - \frac{1}{\tau}\,t.
+\]
+這是 $y = c + mx$ 的形式：以 $\ln V_C$ 為縱軸、$t$ 為橫軸作圖，應得一條直線，\textbf{斜率是 $-\frac{1}{\tau}$}，截距是 $\ln V_0$。
+（推導用了 $\ln(ab) = \ln a + \ln b$ 和 $\ln \ee^y = y$。）或者直接用\kw{半對數}{semi-logarithmic}方格紙：縱軸按對數刻度（1、10、100 等距），就可以直接把 $V_C$ 畫上去。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=11.5cm, height=7cm,
+  ymode=log,
+  xmin=0, xmax=42, ymin=0.08, ymax=10,
+  xlabel={時間 $t$（s）}, ylabel={$V_C$（V，對數刻度）},
+  grid=both, grid style={qmgray!20},
+  tick label style={font=\small}, label style={font=\small},
+  yticklabel={\pgfmathparse{exp(\tick)}\pgfmathprintnumber[fixed, precision=1]{\pgfmathresult}},
+]
+\addplot[only marks, mark=*, qmred, mark size=2pt] coordinates {(0,6.00)(5,3.64)(10,2.21)(15,1.34)(20,0.81)(25,0.49)(30,0.30)(40,0.11)};
+\addplot[qmblue, thick, domain=0:42, samples=2] {6*exp(-x/10)};
+\node[font=\small, anchor=west, fill=white, inner sep=1pt, align=left] at (axis cs:17,4.0) {\ding{172} 指數曲線變成直線\\\ding{173} 每 \SI{6.9}{s} 降一半 $\Rightarrow$ $\tau = \frac{6.9}{0.693} \approx \SI{10}{s}$};
+\end{axis}
+\end{tikzpicture}
+\caption{把圖~\ref{fig:d7-discharge-data} 的數據畫在半對數圖上：\ding{172} 數據點排成一條直線，證明是指數衰減；\ding{173} 由直線讀出電壓減半所需的時間（約 \SI{6.9}{s}），
+除以 0.693 得時間常數約 \SI{10}{s}，與 $RC = \SI{10}{k\ohm} \times \SI{1000}{\micro F}$ 吻合。}
+\label{fig:d7-semilog}
+\end{figure}
+
+\textbf{怎樣讀圖~\ref{fig:d7-semilog}：}縱軸每上升一大格，數值乘以 10（不是加 10）。數據點落在直線上（\ding{172}），說明電壓確實按「每段時間乘以固定比例」下降。
+在直線上找電壓由 6 降到 3 的時間，約 \SI{6.9}{s}（\ding{173}），這就是半衰期，所以 $\tau = \frac{t_{\frac{1}{2}}}{\ln 2} \approx \frac{6.9}{0.693} \approx \SI{10}{s}$。
+如果點子在半對數圖上\textbf{不}成直線，就表示電路不是簡單的 RC（例如電容器漏電，或電阻隨溫度改變）。
+
+\subsection{時間常數的大量實例}
+
+$\tau = RC$ 的數值範圍大得驚人：由晶片內的萬億分之一秒，到幾分鐘、甚至幾小時。下表列出一些例子（數值為典型的數量級，實際電路各有不同）：
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.45}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{3.7cm}@{}}
+\toprule
+例子 & $R$ & $C$ & $\tau = RC$ & 說明 \\
+\midrule
+晶片內一條導線驅動一個邏輯閘 & \SI{1}{k\ohm} & \SI{1}{fF} & \SI{1}{ps} & 限制處理器時脈的速度之一 \\
+手機觸控屏一個感應點 & \SI{10}{k\ohm} & \SI{1}{pF} & \SI{10}{ns} & 每秒可掃描數十萬次 \\
+相機閃光燈經氙氣管放電 & 約 \SI{1}{\ohm} & \SI{150}{\micro F} & 約 \SI{0.15}{ms} & 閃光極短，可「凍結」動作 \\
+示範電路 & \SI{1}{k\ohm} & \SI{1}{\micro F} & \SI{1}{ms} & 「千歐乘微法 $=$ 毫秒」，好記 \\
+心臟除顫器經胸腔放電 & 約 \SI{50}{\ohm} & \SI{100}{\micro F} & \SI{5}{ms} & 足夠令心肌同步除極 \\
+神經細胞膜 & （單位面積） & （單位面積） & 約 \SI{10}{ms} & 決定神經訊號在樹突上的傳播與整合 \\
+按鍵「防彈跳」電路 & \SI{10}{k\ohm} & \SI{1}{\micro F} & \SI{10}{ms} & 濾走按鍵觸點的機械彈跳 \\
+心臟起搏器的計時電路 & 約 \SI{1}{M\ohm} & 約 \SI{1}{\micro F} & 約 \SI{1}{s} & 對應每分鐘約 60--70 次心跳（\S\ref{sec:d7-applications}） \\
+汽車車廂燈關門後漸暗 & \SI{100}{k\ohm} & \SI{47}{\micro F} & 約 \SI{5}{s} & 燈光慢慢熄滅 \\
+間歇式水撥的延時 & 可調 0--\SI{470}{k\ohm} & \SI{22}{\micro F} & 0--\SI{10}{s} & 轉動旋鈕即改變 $R$ \\
+實驗室示範（本節實驗） & \SI{10}{k\ohm} & \SI{1000}{\micro F} & \SI{10}{s} & 肉眼可見指針慢慢下降 \\
+超級電容後備電源 & \SI{1}{k\ohm} & \SI{1}{F} & \SI{1000}{s} & 停電時維持時鐘或記憶體 \\
+地球「全球電路」（地面—電離層） & 約 \SI{230}{\ohm} & 約 \SI{2}{F} & 約 8 分鐘 & 雷暴不斷「充電」，晴天大氣不斷「放電」 \\
+\bottomrule
+\end{tabular}
+\caption{各種 RC 電路的時間常數。由皮秒（\SI{e-12}{s}）到數分鐘，跨越約 14 個數量級，但全部遵守同一條曲線 $\ee^{-\frac{t}{\tau}}$。}
+\label{tab:d7-tau-examples}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, xscale=0.84]
+  \draw[thick, ->] (0,0) -- (16.8,0) node[above] {$\tau$（s）};
+  \foreach \e/\lab in {0/{$10^{-12}$},1/{$10^{-10}$},2/{$10^{-8}$},3/{$10^{-6}$},4/{$10^{-4}$},5/{$10^{-2}$},6/{$1$},7/{$10^{2}$},8/{$10^{4}$}} {
+    \draw (\e*2,0.12) -- (\e*2,-0.12) node[below] {\lab};
+  }
+  \foreach \x/\y/\t/\c in {0/1.0/晶片導線/qmblue, 4/1.0/觸控屏/qmblue, 8.18/3.4/閃光燈/qmorange, 9.7/2.2/除顫器/qmred, 10.0/1.0/神經細胞膜/qmgreen, 12.0/3.4/起搏器/qmred, 12.7/2.2/車廂燈/qmorange, 13.0/1.0/本節實驗/qmgray, 14.6/3.4/全球電路/qmteal, 15.0/2.2/超級電容/qmblue} {
+    \draw[\c, thick] (\x,0) -- (\x,\y);
+    \fill[\c] (\x,0) circle (2pt);
+    \node[\c, font=\scriptsize, anchor=west] at (\x+0.03,\y) {\t};
+  }
+\end{tikzpicture}
+\caption{時間常數的對數尺。每一格是 100 倍。不同用途的 RC 電路分佈在 14 個數量級上：電子電路追求快（左邊），計時與延時電路追求慢（右邊）。}
+\label{fig:d7-tau-scale}
+\end{figure}
+
+\textbf{讀這張表的兩個要點：}
+\begin{itemize}
+  \item 想\textbf{快}（例如晶片、觸控屏），就要 $R$ 和 $C$ 都小：晶片設計師千方百計減少導線的電阻和電容，因為 $\tau$ 決定了訊號能多快由 0 變 1。
+  \item 想\textbf{慢}（計時、延時、後備電源），就用大電容、大電阻。調校 $R$ 就能調校時間——這是最簡單、最便宜的電子計時方法。
+\end{itemize}
+
+\conceptcard{時間常數}{time constant}
+{RC 電路中電荷（電壓、電流）變化的特徵時間 $\tau = RC$：放電時每過一個 $\tau$ 剩下 36.8\%；充電時每過一個 $\tau$，未完成的部分剩下 36.8\%。約 $5\tau$ 後過程基本完成。}
+{\SI{10}{k\ohm} 與 \SI{1000}{\micro F}：$\tau = \SI{10}{s}$；除顫器 \SI{50}{\ohm} 與 \SI{100}{\micro F}：\SI{5}{ms}；晶片導線約 \SI{1}{ps}。}
+{設計延時（樓梯燈、車廂燈、間歇水撥）、計時器（起搏器、555 計時晶片）、濾波（電源平滑、按鍵防彈跳）、量度電容（量出 $\tau$ 再除以已知 $R$）。}
+{\textbf{浴缸放水。}缸越大（$C$ 大）、去水孔越細（$R$ 大），放得越慢。水越少水壓越低，流得越慢，所以「放走一半」所需的時間永遠一樣——
+由滿缸放到半缸，與由半缸放到四分一缸，時間相同。$\tau$ 就是這個浴缸的「性格」。}
+
+\subsection{充電：未完成的部分按同一規律縮小}
+
+現在看相反的過程：一個\textbf{未充電}的電容器，經電阻 $R$ 接到電動勢 $\emf$ 的電池（內阻併入 $R$）上（圖~\ref{fig:d7-rc-charge-circuit}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw (0,0) to[battery1, invert, l=$\emf$] (0,3) to[nos, l=開關 S] (2.4,3) to[R, l=$R$, i>^=$I$] (5,3) to[C, l=$C$, v^<=$V_C$] (5,0) -- (0,0);
+\end{tikzpicture}
+\caption{RC 充電電路。$t = 0$ 時合上開關 S，電容器開始時沒有電荷。}
+\label{fig:d7-rc-charge-circuit}
+\end{figure}
+
+\textbf{開始和最後：}
+\begin{itemize}
+  \item $t = 0$：電容器沒有電荷，$V_C = 0$，所以全部電動勢落在電阻上，電流最大：$I_0 = \frac{\emf}{R}$。這一刻電容器「好像一條導線」。
+  \item $t \to$ 很久：電容器充滿，$V_C = \emf$，電阻上沒有電壓，電流為零。這時電容器「好像斷路」。最終電荷 $Q_{\mathrm f} = C\emf$。
+\end{itemize}
+
+\textbf{中間：}沿迴路，迴路定律給 $\emf - IR - \frac{Q}{C} = 0$，所以電流
+\[
+I = \frac{\emf - \frac{Q}{C}}{R} = \frac{C\emf - Q}{RC} = \frac{Q_{\mathrm f} - Q}{RC}.
+\]
+分子 $Q_{\mathrm f} - Q$ 是\textbf{還未充上去的電荷}，叫它「欠數」。在短時間 $\Delta t$ 內充上去的電荷是 $I\Delta t = \frac{Q_{\mathrm f} - Q}{RC}\Delta t$，
+所以欠數減少了它自己的 $\frac{\Delta t}{RC}$——\textbf{這與放電時的式~\eqref{eq:d7-fraction} 一模一樣！}
+
+所以「欠數」按放電的規律縮小：$Q_{\mathrm f} - Q = Q_{\mathrm f}\,\ee^{-\frac{t}{RC}}$，即
+\begin{equation}
+Q(t) = Q_{\mathrm f}\left(1 - \ee^{-\frac{t}{RC}}\right), \qquad V_C(t) = \emf\left(1 - \ee^{-\frac{t}{RC}}\right), \qquad I(t) = \frac{\emf}{R}\,\ee^{-\frac{t}{RC}}.
+\label{eq:d7-charge}
+\end{equation}
+\begin{symlist}
+  Q(t),\ V_C(t) & 時間 $t$ 時電容器的電荷（C）和電壓（V），由零上升 \\
+  Q_{\mathrm f} & 最終電荷 $C\emf$，單位 C \\
+  \emf & 電池電動勢，單位 V；也是電容器的最終電壓 \\
+  1 - \ee^{-\frac{t}{RC}} & 「已完成的比例」：由 0 開始，越來越接近 1 \\
+  I(t) & 充電電流，由 $\frac{\emf}{R}$ 開始按指數衰減到零，單位 A
+\end{symlist}
+
+\textbf{用表格驗證：}$RC = \SI{10}{s}$，每步 \SI{1}{s}，欠數每步乘以 0.9：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}\setlength{\tabcolsep}{4pt}\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$t$（s） & 0 & 1 & 2 & 3 & 5 & 10 & 20 \\
+欠數 $\frac{Q_{\mathrm f} - Q}{Q_{\mathrm f}} = 0.9^n$ & 1 & 0.900 & 0.810 & 0.729 & 0.590 & 0.349 & 0.122 \\
+已充 $\frac{Q}{Q_{\mathrm f}}$ & 0 & 0.100 & 0.190 & 0.271 & 0.410 & 0.651 & 0.878 \\
+真實值 $1 - \ee^{-\frac{t}{10}}$ & 0 & 0.095 & 0.181 & 0.259 & 0.393 & 0.632 & 0.865 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12.5cm, height=7.2cm,
+  xmin=0, xmax=5.2, ymin=0, ymax=1.12,
+  xlabel={$\frac{t}{\tau}$}, ylabel={以 $\emf$ 或 $\frac{\emf}{R}$ 為單位},
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\small}, label style={font=\small},
+  legend style={font=\scriptsize, at={(0.98,0.04)}, anchor=south east},
+]
+\addplot[qmblue, very thick, domain=0:5.2, samples=120] {1-exp(-x)};
+\addlegendentry{電容器電壓 $\frac{V_C}{\emf}$}
+\addplot[qmorange, very thick, dashed, domain=0:5.2, samples=120] {exp(-x)};
+\addlegendentry{電阻電壓 $\frac{V_R}{\emf}$ $=$ 電流 $\frac{IR}{\emf}$}
+\draw[qmgray, dashed] (axis cs:1,0) -- (axis cs:1,0.632) -- (axis cs:0,0.632);
+\node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:1.1,0.70) {\ding{172} $t = \tau$：已充 63.2\%};
+\node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.15,0.08) {\ding{173} 電流開始最大，之後衰減};
+\node[font=\small, anchor=west, fill=white, inner sep=1pt, align=left] at (axis cs:1.5,0.50) {\ding{174} 任何時刻 $V_C + V_R = \emf$\\（兩條曲線上下對稱）};
+\node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:2.9,0.855) {\ding{175} 趨向 $\emf$，但永不完全到達};
+\end{axis}
+\end{tikzpicture}
+\caption{RC 充電。\ding{172} 一個 $\tau$ 後電容器電壓達到 63.2\%；\ding{173} 電流（也就是電阻上的電壓）開始時最大，然後按指數衰減；
+\ding{174} 兩者之和永遠等於電動勢（迴路定律）；\ding{175} 電容器電壓趨向 $\emf$。}
+\label{fig:d7-charging}
+\end{figure}
+
+\textbf{怎樣讀圖~\ref{fig:d7-charging}：}藍色曲線（電容器電壓）是放電曲線「上下倒轉」：開始時升得最快，越接近 $\emf$ 升得越慢。
+橙色虛線（電阻上的電壓，與電流成正比）正是放電曲線。兩條曲線在每一個時刻加起來都等於 1（即 $\emf$），這是迴路定律 $V_C + V_R = \emf$ 的直接結果。
+
+\begin{example}[閃光燈電容器要充多久]
+一部相機的閃光燈電容器是 \SI{120}{\micro F}，充電電路可以看作經 \SI{2.5}{k\ohm} 接到 \SI{330}{V} 的直流電源（這個高電壓由電池經升壓電路產生，第 10 章）。
+(a) 求時間常數。(b) 相機在電容器電壓達到 95\% 時亮起「閃光燈準備好」的指示燈，要等多久？(c) 那時電容器儲存多少能量？充滿時呢？
+(d) 開始充電時的電流是多少？
+\begin{solution}
+\textbf{(a)} $\tau = RC = (2.5 \times 10^3)(120 \times 10^{-6}) = \SI{0.30}{s}$。
+
+\textbf{(b)} $1 - \ee^{-\frac{t}{\tau}} = 0.95$ $\Rightarrow$ $\ee^{-\frac{t}{\tau}} = 0.05$ $\Rightarrow$ $t = \tau\ln\frac{1}{0.05} = \tau\ln 20 = 3.00\tau = \SI{0.90}{s}$。
+
+\textbf{(c)} 95\% 時 $V_C = 0.95 \times 330 = \SI{313.5}{V}$，能量 $\frac{1}{2}CV_C^2 = \frac{1}{2}(120 \times 10^{-6})(313.5)^2 \approx \SI{5.9}{J}$。
+充滿時 $\frac{1}{2}(120 \times 10^{-6})(330)^2 \approx \SI{6.5}{J}$。電壓到了 95\%，能量只到了 $0.95^2 \approx 90\%$。
+
+\textbf{(d)} $I_0 = \frac{330}{2500} = \SI{0.132}{A}$。
+
+\textbf{意義：}「約 1 秒回電」正是一般小型閃光燈的規格。若要更快回電，就要減小 $R$，但開始時的電流 $\frac{\emf}{R}$ 會更大，對電池的負擔更重——設計總是取捨。
+\end{solution}
+\end{example}
+
+\subsection{充電時的能量：一半去了哪裏？}
+
+充電完成後，電池推動了 $Q_{\mathrm f} = C\emf$ 的電荷，每庫侖做功 $\emf$，總共做功
+\[
+W_{\text{電池}} = Q_{\mathrm f}\emf = C\emf^2.
+\]
+電容器儲存的能量只有 $\frac{1}{2}C\emf^2$（第 5 章）。另外\textbf{一半}，$\frac{1}{2}C\emf^2$，在充電過程中於電阻上變成了熱。
+
+最奇妙的是：\textbf{這個「一半」與 $R$ 的大小無關。}$R$ 大，電流小但充得久；$R$ 小，電流大但充得快；兩者剛好抵消，熱能總是 $\frac{1}{2}C\emf^2$。
+
+\textbf{為什麼？一個不用微積分的理由：}電池以\textbf{固定}的電壓 $\emf$ 推動每一庫侖；而電容器在充電期間的電壓由 0 均勻地隨電荷上升到 $\emf$（$V_C = \frac{Q}{C}$ 與 $Q$ 成正比），
+每庫侖存入電容器的能量\textbf{平均}只有 $\frac{\emf}{2}$。每庫侖電荷的「差價」$\emf - V_C$ 在電阻上變成熱，平均也是 $\frac{\emf}{2}$。
+這與 $R$ 無關，因為它只取決於「電池電壓固定、電容器電壓由零升起」這兩件事。
+（嚴格地把每一小段加起來，要用冊A 第 7 章的積分；結果完全相同。）
+
+\begin{example}[充電的能量帳]
+一個 \SI{2200}{\micro F} 的電容器經 \SI{100}{\ohm} 的電阻接到 \SI{12}{V} 電池上，直到充滿。(a) 電池做了多少功？(b) 電容器儲存多少能量？(c) 電阻產生多少熱？
+(d) 如果改用 \SI{10}{\ohm} 的電阻，以上三個答案怎樣改變？充電時間呢？
+\begin{solution}
+\textbf{(a)} $W = C\emf^2 = (2200 \times 10^{-6})(12)^2 = \SI{0.317}{J}$。
+\textbf{(b)} $\frac{1}{2}C\emf^2 = \SI{0.158}{J}$。
+\textbf{(c)} $0.317 - 0.158 = \SI{0.158}{J}$。
+
+\textbf{(d)} 三個答案\textbf{完全不變}。改變的只是時間：$\tau$ 由 $100 \times 2200 \times 10^{-6} = \SI{0.22}{s}$ 縮短到 \SI{0.022}{s}，開始電流由 \SI{0.12}{A} 增到 \SI{1.2}{A}。
+
+\textbf{意義：}用電池直接替電容器充電，效率永遠只有 50\%。要提高效率，就不能用「固定電壓經電阻充電」——例如逐步提高充電電壓，令電池與電容器的電壓差一直很小。
+\end{solution}
+\end{example}
+
+\subsection{（選讀）微分方程的寫法}
+
+\textbf{本小節是選讀，跳過不影響後面的閱讀。}它需要冊A 第 4、5 章的導數和第 12 章的微分方程。
+
+式~\eqref{eq:d7-fraction} 寫成 $\frac{\Delta Q}{\Delta t} = -\frac{Q}{RC}$（負號表示 $Q$ 減少）。當 $\Delta t$ 趨向零，左邊變成導數 $\frac{\dd Q}{\dd t}$（冊A 第 4 章）：
+\begin{equation}
+\frac{\dd Q}{\dd t} = -\frac{1}{RC}\,Q.
+\label{eq:d7-ode}
+\end{equation}
+\begin{symlist}
+  \frac{\dd Q}{\dd t} & 電荷隨時間的瞬時變化率（導數），單位 \si{C.s^{-1}}，即電流（放電時取負號） \\
+  -\frac{1}{RC} & 比例常數：「變化率與當前的量成正比」，單位 \si{s^{-1}}
+\end{symlist}
+這是冊A 第 12 章最基本的一階線性微分方程：「變化率與當前的量成正比」。它的解是 $Q = Q_0\ee^{-\frac{t}{RC}}$。
+\textbf{驗算：}由冊A 第 5 章 $\frac{\dd}{\dd t}\ee^{kt} = k\ee^{kt}$，取 $k = -\frac{1}{RC}$：$\frac{\dd Q}{\dd t} = Q_0 \cdot \left(-\frac{1}{RC}\right)\ee^{-\frac{t}{RC}} = -\frac{1}{RC}Q$ $\checkmark$。
+
+充電時迴路定律 $\emf - R\frac{\dd Q}{\dd t} - \frac{Q}{C} = 0$，即 $R\frac{\dd Q}{\dd t} + \frac{Q}{C} = \emf$。代入 $Q = C\emf\left(1 - \ee^{-\frac{t}{RC}}\right)$：
+$R \cdot C\emf \cdot \frac{1}{RC}\ee^{-\frac{t}{RC}} + \emf - \emf\,\ee^{-\frac{t}{RC}} = \emf$ $\checkmark$。
+
+表格方法其實就是冊A 第 12 章介紹的\kw{歐拉法}{Euler method}：把時間切成小段，每段用「開始時的變化率」向前走一步。它是電腦解微分方程最簡單的方法。
+本節的推理說明：\textbf{指數函數就是「每一小步乘以同一個比例」在步子無限小時的結果}；微分方程只是把這句話寫得更精簡。
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「電容器經過一個 $\tau$ 就放完電」]
+\textbf{不是。}一個 $\tau$ 後還有 36.8\%。理論上指數衰減永遠不會到零；工程上通常取 $5\tau$（剩 0.7\%）作為「放完」。
+這也是為什麼電器的說明書會提醒：關掉電源後，大電容器仍可能儲有危險的電荷，要等一段時間或用電阻放電才可觸摸（例如舊式電視機、微波爐內的高壓電容器）。
+\end{think}
+
+\begin{think}[常見誤解二：「充到一半電壓要 $\frac{\tau}{2}$」]
+\textbf{不是。}充到一半要 $\tau\ln 2 = 0.693\tau$；而且由一半充到四分之三，又要 $0.693\tau$。指數過程沒有「線性」的時間：每一段「完成餘下的一半」都需要同樣的時間。
+類比：每次只吃剩下蛋糕的一半，吃一次剩一半，吃兩次剩四分一……永遠吃不完，而且每一口的時間一樣。
+\end{think}
+
+\begin{think}[常見誤解三：「充電時電流穿過電容器」]
+\textbf{不是。}兩塊極板之間是絕緣體（或真空），電荷不能穿過。充電時電荷由電池推到一塊極板上堆積，同時\textbf{等量}的電荷由另一塊極板被推走。
+在外電路看來，流進電容器一端的電流等於流出另一端的電流，\textbf{好像}穿過了一樣。極板之間「沒有電流卻好像有電流」這件事，正是第 12 章馬克士威提出「位移電流」的出發點。
+\end{think}
+
+\begin{think}[常見誤解四：「電阻越大，電容器最後充到的電壓越低」]
+\textbf{不是。}最終電壓永遠是 $\emf$（充滿時電流為零，電阻上沒有電壓降）。電阻只決定\textbf{要多久}，不決定\textbf{充到多少}。
+\end{think}
+
+\begin{physmeaning}[物理意義：指數衰減無處不在]
+\textbf{1. 為什麼重要。}RC 電路是我們第一次在電路中遇到「隨時間改變」的現象，也是指數衰減最乾淨、最容易做實驗的例子。
+指數衰減的根源是一句話：\textbf{「減少的速度與剩下的量成正比」}。凡是滿足這句話的過程，都給出同一條曲線，都有一個「時間常數」或「半衰期」。
+
+\textbf{2. 接近它的例子：}放射性衰變（每個原子核在每一秒衰變的機會相同，冊E）；牛頓冷卻定律（熱流與溫差成正比，冊C 第 3 章）；
+阻尼振動的振幅（冊B2 第 2 章）；藥物在血液中的濃度（腎臟每小時清除一定比例）；光在海水中的強度隨深度遞減；第 10 章的 RL 電路。
+\textbf{與它相違背的例子：}「減少的速度固定」的過程是\textbf{直線}下降而不是指數（例如沙漏、以固定電流放電的恆流電路、手機以固定功率耗電時的電量）；
+若電阻隨電流改變（例如經燈泡放電，燈絲冷卻時電阻變小），曲線也不再是純指數，在半對數圖上不成直線。
+
+\textbf{3. 科技應用：}延時與計時電路、濾波（電源平滑、音響的高音低音調節）、量度電容（量 $\tau$ 再除以 $R$）、
+觸控屏（手指令電容改變，$\tau$ 跟着改變，電路量時間就知道哪裏被觸摸）、DRAM 記憶體（每個位元是一個微小的電容器，會經漏電慢慢放電，所以每約 \SI{64}{ms} 要「刷新」一次）。
+\end{physmeaning}
+
+\begin{simplebox}
+電容器經電阻放電，就像浴缸經小孔放水：水越少水壓越低，流得越慢。每一小段時間，它都放走「當時剩下的」同一個百分比——
+就像每年貶值 10\% 的汽車，永遠不會貶到零。把這個百分比一步一步乘下去，就得到指數衰減曲線。
+$\tau = RC$ 是這個過程的「時間尺度」：每過一個 $\tau$ 剩下約三分之一（36.8\%），大約 5 個 $\tau$ 後就差不多放完。
+充電也一樣：「未充上去的部分」每過一個 $\tau$ 剩下三分之一。電容大、電阻大，過程就慢；電容小、電阻小，就快。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 核心事實：每段短時間 $\Delta t$，電容器放走當時電荷的 $\frac{\Delta t}{RC}$ $\Rightarrow$ 指數衰減。
+  \item 放電：$Q = Q_0\ee^{-\frac{t}{\tau}}$，$V_C = V_0\ee^{-\frac{t}{\tau}}$，$I = \frac{V_0}{R}\ee^{-\frac{t}{\tau}}$。
+  \item 充電：$Q = C\emf\left(1 - \ee^{-\frac{t}{\tau}}\right)$，$V_C = \emf\left(1 - \ee^{-\frac{t}{\tau}}\right)$，$I = \frac{\emf}{R}\ee^{-\frac{t}{\tau}}$。
+  \item 時間常數 $\tau = RC$（單位 s）：一個 $\tau$ 後剩 36.8\%（或完成 63.2\%）；半衰期 $0.693\tau$；$5\tau$ 後基本完成。
+  \item 「要等多久」：$t = \tau\ln\frac{\text{開始值}}{\text{終值}}$（放電）。
+  \item 經電阻充電：電池做功 $C\emf^2$，一半存入電容器，一半變熱，與 $R$ 無關。
+  \item 半對數圖上成直線 $\Rightarrow$ 指數；斜率 $-\frac{1}{\tau}$。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{應用：閃光燈、除顫器、起搏器與家居電路}
+\label{sec:d7-applications}
+% ------------------------------------------------------------
+
+\begin{bridge}
+本章已經集齊了分析直流電路的全部工具：電動勢與內阻、串並聯、克希荷夫定律、電錶、RC 充放電。
+本節把它們用在四個真實的系統上：前三個（閃光燈、除顫器、起搏器）都是 RC 電路「慢慢儲、快快放」或「定時重複」的應用；
+最後一個（家居電路）回答幾個每天都會遇到的問題：為什麼所有電器並聯？為什麼開關和保險絲一定接在火線？為什麼要接地？漏電斷路器怎樣救命？
+\end{bridge}
+
+\subsection{相機閃光燈：慢慢儲，快快放}
+
+相機（或手機的氙氣閃光燈）需要在約一毫秒內放出幾焦耳的光能，即\textbf{數千瓦}的功率。兩枚 AA 電池只能提供約 \SI{3}{V}、幾安培——最多幾瓦。
+怎樣用幾瓦的電池產生幾千瓦的閃光？答案是用電容器做「能量水塘」：用幾秒時間慢慢把能量儲進去，再在一毫秒內全部放出來。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=0.95, transform shape]
+  \node[draw, fill=qmblue!8, rounded corners, minimum width=1.9cm, minimum height=1.2cm, align=center] (bat) at (0,0) {電池\\\SI{3}{V}};
+  \node[draw, fill=qmorange!10, rounded corners, minimum width=2.5cm, minimum height=1.2cm, align=center] (boost) at (3.9,0) {升壓電路\\（第 10、11 章）};
+  \node[draw, fill=qmteal!10, rounded corners, minimum width=2.3cm, minimum height=1.2cm, align=center] (cap) at (8.2,0) {主電容器\\\SI{120}{\micro F}，\SI{330}{V}};
+  \node[draw, fill=yellow!20, rounded corners, minimum width=2.3cm, minimum height=1.2cm, align=center] (tube) at (12.4,0) {氙氣閃光管\\約 \SI{2}{\ohm}};
+  \node[draw, fill=qmgray!10, rounded corners, minimum width=2.3cm, minimum height=1.0cm, align=center] (trig) at (12.4,2.3) {觸發電路\\約 \SI{4}{kV} 脈衝};
+  \draw[->, thick] (bat) -- (boost);
+  \draw[->, thick] (boost) -- (cap) node[midway, below, font=\scriptsize, align=center] {經電阻\\充電 \SI{1}{s}};
+  \draw[->, very thick, qmred] (cap) -- (tube) node[midway, below, font=\scriptsize, align=center] {放電\\約 \SI{1}{ms}};
+  \draw[->, thick] (trig) -- (tube) node[midway, right, font=\scriptsize, align=left] {按快門：\\電離氣體};
+  \node[font=\scriptsize, align=center, qmblue] at (0,-1.3) {幾瓦};
+  \node[font=\scriptsize, align=center, qmred] at (12.4,-1.3) {數千瓦（峰值數十千瓦）};
+\end{tikzpicture}
+\caption{閃光燈電路的方塊圖。升壓電路把電池的 \SI{3}{V} 升到約 \SI{330}{V}（原理要用到第 10 章的變壓器），經電阻替主電容器充電（例題 7.19：$\tau = \SI{0.3}{s}$）。
+按快門時，觸發電路產生一個高壓脈衝，令閃光管內的氙氣電離變成導體，主電容器隨即經閃光管放電。}
+\label{fig:d7-flash}
+\end{figure}
+
+閃光管平時是絕緣的（氙氣不導電），所以電容器充滿後可以一直「待命」。按下快門的一刻，一個小的觸發電路在管外加上幾千伏的脈衝，把管內的氙氣電離，
+氣體變成導體（電阻只有幾歐姆），主電容器就經它放電。放電的 $\tau$ 只有零點幾毫秒，電流高達一百多安培。
+
+\begin{example}[閃光燈的功率放大]
+例題 7.19 的電容器（\SI{120}{\micro F}，充到 \SI{330}{V}）經一支電阻約 \SI{2.0}{\ohm} 的閃光管放電。
+(a) 求放電的時間常數、開始時的電流和開始時的功率。(b) 若用 $5\tau$ 估計閃光的時間，平均功率是多少？
+(c) 一對 AA 電池能以約 \SI{3}{W} 輸出功率。如果不用電容器，電池要多久才能提供同樣的能量？「功率放大」了多少倍？
+\begin{solution}
+\textbf{(a)} $\tau = RC = 2.0 \times 120 \times 10^{-6} = \SI{2.4e-4}{s} = \SI{0.24}{ms}$。
+開始電流 $I_0 = \frac{330}{2.0} = \SI{165}{A}$；開始功率 $P_0 = \frac{V_0^2}{R} = \frac{330^2}{2.0} \approx \SI{5.4e4}{W} = \SI{54}{kW}$。
+
+\textbf{(b)} 能量 $\frac{1}{2}CV_0^2 = \frac{1}{2}(120 \times 10^{-6})(330)^2 \approx \SI{6.5}{J}$；$5\tau = \SI{1.2}{ms}$；平均功率 $\frac{6.5}{1.2 \times 10^{-3}} \approx \SI{5.4}{kW}$。
+
+\textbf{(c)} $\frac{6.5}{3} \approx \SI{2.2}{s}$。電容器把 \SI{2}{s} 的能量壓縮到約 \SI{1}{ms} 放出，平均功率放大約 $\frac{5400}{3} \approx 1800$ 倍（峰值約兩萬倍）。
+
+\textbf{意義：}電容器不產生能量，它只是改變能量\textbf{釋放的速度}。這種「慢儲快放」的原理也用於雷射脈衝電源、電磁炮、汽車安全氣囊的點火電路，以及下面的除顫器。
+（實際閃光管的電阻會隨電流改變，放電曲線不是純指數，但數量級正確。）
+\end{solution}
+\end{example}
+
+\subsection{心臟除顫器：一次救命的放電}
+
+心臟的跳動由心肌細胞膜上的電脈衝協調。如果發生\kw{心室顫動}{ventricular fibrillation}，心肌各處亂七八糟地各自收縮，心臟只是「顫抖」而泵不到血，幾分鐘內就會致命。
+\kw{除顫器}{defibrillator}的做法是：經胸口的兩塊電極，在幾毫秒內送一股大電流穿過心臟，令\textbf{所有}心肌細胞同時除極，好像把一部「當機」的電腦重新啟動；
+之後心臟本身的天然起搏點（竇房結）有機會重新指揮正常的心跳。
+
+港鐵站、商場、體育館都裝有\kw{自動體外除顫器}{automated external defibrillator, AED}。它的核心就是一個高壓電容器和一個 RC 放電電路。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw (0,0) to[battery1, invert, l=電池（升壓）] (0,3) -- (1,3) to[R, l={$R_{\text{充}}$}] (3,3) -- (3.6,3);
+  \node[circle, draw, fill=white, inner sep=1.3pt] (s1) at (3.6,3) {};
+  \node[circle, fill=black, inner sep=1.3pt] (piv) at (4.4,2.4) {};
+  \node[circle, draw, fill=white, inner sep=1.3pt] (s2) at (5.2,3) {};
+  \draw[thick] (piv) -- (3.65,2.95);
+  \node[font=\scriptsize, above] at (3.6,3.1) {充電};
+  \node[font=\scriptsize, above] at (5.3,3.1) {放電};
+  \draw (piv) to[C, l_=$C$] (4.4,0);
+  \draw (s2) -- (7.4,3) to[R, l_={$R_{\text{胸腔}} \approx \SI{50}{\ohm}$}] (7.4,0) -- (0,0);
+  \draw (7.4,3) -- (10.2,3) -- (10.2,2.1);
+  \node[draw, fill=qmred!10, rounded corners, align=center, font=\scriptsize] at (10.2,1.5) {兩塊電極\\貼在胸口};
+\end{tikzpicture}
+\caption{除顫器的簡化電路。先把開關撥到「充電」，經 $R_{\text{充}}$ 把電容器充到約 \SI{1}{kV} 至 \SI{2}{kV}（需數秒）；
+施救者按下「電擊」鍵，開關撥到「放電」，電容器經病人的胸腔（約 \SI{50}{\ohm} 至 \SI{100}{\ohm}）放電。}
+\label{fig:d7-defib}
+\end{figure}
+
+\begin{example}[除顫器的放電]
+一部除顫器的電容器是 \SI{150}{\micro F}，要儲存 \SI{200}{J} 的能量。病人胸腔的電阻約 \SI{50}{\ohm}。
+(a) 電容器要充到多少伏？(b) 放電的時間常數和開始時的電流是多少？(c) 經過多久，電容器的能量剩下 10\%？
+\begin{solution}
+\textbf{(a)} $\frac{1}{2}CV^2 = 200$ $\Rightarrow$ $V = \sqrt{\frac{2 \times 200}{150 \times 10^{-6}}} = \sqrt{2.67 \times 10^6} \approx \SI{1.6e3}{V}$。
+
+\textbf{(b)} $\tau = 50 \times 150 \times 10^{-6} = \SI{7.5}{ms}$；$I_0 = \frac{1630}{50} \approx \SI{33}{A}$。
+
+\textbf{(c)} 能量 $\propto V^2 \propto \left(\ee^{-\frac{t}{\tau}}\right)^2 = \ee^{-\frac{2t}{\tau}}$。所以能量的「時間常數」是 $\frac{\tau}{2}$：
+$\ee^{-\frac{2t}{\tau}} = 0.10$ $\Rightarrow$ $t = \frac{\tau}{2}\ln 10 = \frac{7.5}{2} \times 2.303 \approx \SI{8.6}{ms}$。
+
+\textbf{意義：}約 \SI{33}{A} 的電流在十毫秒內流過心臟——遠超第 6 章所說的致命電流，但正因為它\textbf{短而強}，能令全部心肌同時除極。
+這也是為什麼除顫器會語音提示「不要觸摸病人」：\SI{1.6}{kV} 足以令旁人受到嚴重電擊。
+（現代除顫器多用「雙相」波形：放電到一半時把電流方向倒轉，用較少的能量達到同樣效果，但基本仍是 RC 放電。）
+\end{solution}
+\end{example}
+
+\subsection{心臟起搏器：一個定時重複的 RC 電路}
+
+有些人的心臟天然起搏點（竇房結）或傳導系統出了問題，心跳太慢或不規則。\kw{心臟起搏器}{pacemaker}是一個植入胸口皮下、約火柴盒大小的裝置，
+由導線連到心臟，按時送出微小的電脈衝（約 \SI{2.5}{V} 至 \SI{5}{V}，每次約 \SI{0.5}{ms}），每分鐘約 60 至 70 次，指揮心臟收縮。
+它用的鋰—碘電池（約 \SI{2.8}{V}）可以用 7 至 10 年以上，所以電路的耗電必須極小。
+
+最早的起搏器用一個 RC 電路計時。它的原理是\kw{弛張振盪器}{relaxation oscillator}（圖~\ref{fig:d7-relaxation}）：
+\begin{enumerate}
+  \item 電容器經電阻 $R$ 由電池（電動勢 $\emf$）慢慢充電；
+  \item 當電容器電壓升到某個\textbf{觸發電壓} $V_{\text{觸}}$，一個電子開關（早期是氖燈或電晶體）突然導通，電容器經心臟迅速放電，送出一個脈衝；
+  \item 電容器電壓跌回接近零，開關斷開，回到第 1 步。
+\end{enumerate}
+電容器電壓因此呈「鋸齒形」：慢慢爬升、突然跌下、再慢慢爬升……每一次爬升所需的時間，就是心跳的週期。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12.5cm, height=6.2cm,
+  xmin=0, xmax=4.3, ymin=0, ymax=10.2,
+  xlabel={時間 $t$（s）}, ylabel={電容器電壓 $V_C$（V）},
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\small}, label style={font=\small},
+]
+\addplot[qmgray, dashed, thick, domain=0:4.3] {9};
+\addplot[qmred, dashed, thick, domain=0:4.3] {6};
+\foreach \k in {0,1,2,3} {
+  \edef\temp{\noexpand\addplot[qmblue, very thick, domain={\k*0.833}:{\k*0.833+0.833}, samples=40] {9*(1-exp(-(x-\k*0.833)/0.758))};}
+  \temp
+  \edef\temp{\noexpand\draw[qmblue, very thick] (axis cs:{\k*0.833+0.833},6) -- (axis cs:{\k*0.833+0.833},0);}
+  \temp
+}
+\node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:2.7,9.5) {\ding{172} 電池電動勢 $\emf = \SI{9}{V}$};
+\node[font=\small, anchor=east, qmred, fill=white, inner sep=1pt] at (axis cs:4.25,6.6) {\ding{173} 觸發電壓 \SI{6}{V}};
+\draw[<->, thick, qmteal] (axis cs:0,7.6) -- (axis cs:0.833,7.6) node[midway, above, font=\small] {\ding{174} 週期 $T$};
+\node[font=\small, anchor=east, fill=white, inner sep=1pt, align=left] at (axis cs:4.25,2.6) {\ding{175} 到達 \SI{6}{V}：\\迅速放電\\（送出脈衝）};
+\end{axis}
+\end{tikzpicture}
+\caption{弛張振盪器的電容器電壓。\ding{172} 電容器向 $\emf$ 充電（RC 充電曲線）；\ding{173} 但每次到達觸發電壓就放電；
+\ding{174} 每一次充電到觸發電壓所需的時間就是週期；\ding{175} 放電非常快（圖中畫成垂直線），每次放電送出一個脈衝刺激心臟。}
+\label{fig:d7-relaxation}
+\end{figure}
+
+\textbf{推導週期：}每次由 $V_C = 0$ 開始充電（式~\eqref{eq:d7-charge}），到 $V_C = V_{\text{觸}}$ 時放電：
+\[
+\emf\left(1 - \ee^{-\frac{T}{RC}}\right) = V_{\text{觸}} \;\Longrightarrow\; \ee^{-\frac{T}{RC}} = 1 - \frac{V_{\text{觸}}}{\emf} = \frac{\emf - V_{\text{觸}}}{\emf} \;\Longrightarrow\; -\frac{T}{RC} = \ln\frac{\emf - V_{\text{觸}}}{\emf},
+\]
+\begin{equation}
+T = RC\,\ln\frac{\emf}{\emf - V_{\text{觸}}}.
+\label{eq:d7-relaxation}
+\end{equation}
+\begin{symlist}
+  T & 振盪週期（兩個脈衝之間的時間），單位 s；脈搏率 $= \frac{60}{T}$ 次每分鐘 \\
+  RC & 充電電路的時間常數，單位 s \\
+  \emf & 充電電池的電動勢，單位 V \\
+  V_{\text{觸}} & 開關導通（觸發）的電壓，單位 V；必須小於 $\emf$，否則永遠到不了 \\
+  \ln\frac{\emf}{\emf - V_{\text{觸}}} & 一個只取決於電壓比例的數；例如 $\frac{V_{\text{觸}}}{\emf} = \frac{2}{3}$ 時是 $\ln 3 = 1.10$
+\end{symlist}
+（取對數時用了 $\ln\frac{1}{x} = -\ln x$。）週期與 $RC$ 成正比：\textbf{改變 $R$ 就能調校心跳的快慢}。
+
+\begin{example}[設計一個 72 次每分鐘的計時電路]
+一個示範用的弛張振盪器：電池 \SI{9.0}{V}，觸發電壓 \SI{6.0}{V}，電容 \SI{1.0}{\micro F}。
+(a) 要每分鐘 72 次脈衝，$R$ 應是多少？(b) 如果電池用舊了，電動勢跌到 \SI{8.0}{V}，脈搏率變成多少？
+\begin{solution}
+\textbf{(a)} $T = \frac{60}{72} = \SI{0.833}{s}$。$\ln\frac{9.0}{9.0 - 6.0} = \ln 3 = 1.099$。
+$RC = \frac{0.833}{1.099} = \SI{0.758}{s}$，$R = \frac{0.758}{1.0 \times 10^{-6}} \approx \SI{7.6e5}{\ohm} = \SI{760}{k\ohm}$。
+
+\textbf{(b)} $\ln\frac{8.0}{8.0 - 6.0} = \ln 4 = 1.386$，$T = 0.758 \times 1.386 \approx \SI{1.05}{s}$，脈搏率 $\frac{60}{1.05} \approx 57$ 次每分鐘。
+
+\textbf{意義：}電池電壓下降，脈搏率就跟着慢下來——這是簡單 RC 計時的弱點，也是早期起搏器醫生定期覆診的原因之一（量脈搏率就知道電池剩多少）。
+現代起搏器用晶片和石英晶體計時，並且能感應病人自己的心跳，只在需要時才發出脈衝，大大延長電池壽命；但「電容器儲電、定時放電送出脈衝」的基本設計沒有改變。
+\end{solution}
+\end{example}
+
+\begin{history}[歷史小故事：第一個植入式起搏器]
+1958 年，瑞典工程師埃爾姆奎斯特（Rune Elmqvist）和外科醫生森寧（Åke Senning）把第一個完全植入體內的起搏器放進病人拉森（Arne Larsson）的胸口。
+它用兩枚可充電的鎳鎘電池、兩粒電晶體和一個 RC 計時電路，外殼是一個鞋油罐大小的環氧樹脂。第一個只用了幾小時就失靈，第二個用了約一星期。
+拉森之後一生更換了二十多個起搏器，活到 86 歲（2001 年），比他的醫生和工程師都長壽。今天全世界每年植入超過一百萬個起搏器。
+\end{history}
+
+\subsection{家居電路：並聯、火線、保險絲與接地}
+
+香港的家居電源是 \SI{220}{V}、\SI{50}{Hz} 的\textbf{交流電}，電流方向每秒改變 100 次。交流電的完整理論要到第 11 章才講；
+但對本節的問題，可以把 \SI{220}{V} 當作直流電壓來計算（它是第 11 章的「有效值」），本章的串並聯和克希荷夫定律照樣適用。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=0.88, transform shape]
+  \draw[very thick, qmorange!70!brown] (0,5.2) -- (13.2,5.2);
+  \draw[very thick, qmblue] (0,1.6) -- (13.2,1.6);
+  \draw[very thick, qmgreen, dashed] (0,0.4) -- (13.2,0.4);
+  \node[anchor=east, qmorange!70!brown, align=right] at (-0.1,5.2) {火線 L\\（啡色）};
+  \node[anchor=east, qmblue, align=right] at (-0.1,1.6) {中性線 N\\（藍色）};
+  \node[anchor=east, qmgreen, align=right] at (-0.1,0.4) {地線 E\\（綠黃色）};
+  \draw (2.0,5.2) to[fuse, *-] (2.0,4.1) to[nos] (2.0,3.1) to[lamp] (2.0,1.6);
+  \fill (2.0,1.6) circle (1.5pt);
+  \node[font=\scriptsize] at (2.0,5.6) {燈};
+  \foreach \x/\t in {6.0/電熱水壺（金屬外殼）, 10.0/雪櫃（金屬外殼）} {
+    \draw (\x,5.2) to[fuse, *-] (\x,4.1) to[nos] (\x,3.1) to[R] (\x,1.6);
+    \fill (\x,1.6) circle (1.5pt);
+    \draw[qmgray, thick, rounded corners] (\x-0.7,1.85) rectangle (\x+0.7,2.95);
+    \draw[qmgreen, dashed, thick] (\x+0.7,2.4) -- (\x+1.1,2.4) -- (\x+1.1,0.4);
+    \fill[qmgreen] (\x+1.1,0.4) circle (1.5pt);
+    \node[font=\scriptsize] at (\x,5.6) {\t};
+  }
+  \node[font=\scriptsize, align=left, anchor=west] at (11.6,3.9) {保險絲、開關\\都在火線一側};
+  \draw[->, qmred] (11.55,4.0) -- (10.35,4.55);
+  \node[font=\scriptsize, anchor=north] at (12.6,0.3) {接到大地};
+\end{tikzpicture}
+\caption{家居電路的簡化圖。所有電器\textbf{並聯}在火線與中性線之間，各自得到 \SI{220}{V}；每件電器的保險絲（或斷路器）和開關都接在\textbf{火線}一側；
+有金屬外殼的電器，外殼經地線（綠黃色）接到大地。}
+\label{fig:d7-house}
+\end{figure}
+
+\textbf{1. 三條線。}
+\begin{itemize}
+  \item \kw{火線}{live wire}（L，啡色）：電位相對大地在 $\pm\SI{311}{V}$ 之間來回變化（第 11 章）；
+  \item \kw{中性線}{neutral wire}（N，藍色）：在變電站接地，電位接近大地（零）；
+  \item \kw{地線}{earth wire}（E，綠黃色）：平時\textbf{沒有}電流，連接電器的金屬外殼和大地，只在故障時發揮作用。
+\end{itemize}
+
+\textbf{2. 為什麼並聯？}\S\ref{sec:d7-series-parallel} 已經說過：每件電器得到完整的 \SI{220}{V}、可以獨立開關。
+\textbf{代價}是每多開一件電器，總電流就增加（並聯電流相加），所以每條電路都要有保護。
+
+\textbf{3. 為什麼保險絲和開關接在火線？}想像把開關錯接在中性線上：關掉開關後，燈不亮了，但燈泡和燈座仍然經火線連着 \SI{220}{V}。
+換燈泡的人以為已經「關了電」，一碰燈座的金屬就觸電。保險絲同理：如果它在中性線，燒斷後電器停了，但內部仍然帶電。
+接在火線上，開關一斷或保險絲一燒，電器就與高電位\textbf{完全隔離}。
+
+\textbf{4. 保護裝置。}香港住宅的配電箱裏有：
+\begin{itemize}
+  \item \kw{微型斷路器}{miniature circuit breaker, MCB}：每條電路一個（例如照明 \SI{6}{A}、插座環形電路 \SI{32}{A}、冷氣機 \SI{20}{A}），電流過大時自動跳掣，代替舊式保險絲；
+  \item \kw{漏電斷路器}{residual current device, RCD}：比較火線和中性線的電流，兩者相差超過約 \SI{30}{mA}，在約 \SI{40}{ms} 內切斷電源（下文）；
+  \item 插頭（英式 BS 1363 三腳插頭）裏還有一條 \SI{3}{A} 或 \SI{13}{A} 的保險絲，保護那條較幼的電線。
+\end{itemize}
+
+\begin{example}[廚房電路會不會跳掣]
+一條廚房插座電路由一個 \SI{20}{A} 的微型斷路器保護。同時使用 \SI{2200}{W} 電熱水壺、\SI{1200}{W} 微波爐和 \SI{700}{W} 電飯煲。
+(a) 總電流是多少？會跳掣嗎？(b) 再開一個 \SI{900}{W} 的多士爐呢？(c) 這時電路的等效電阻是多少？
+\begin{solution}
+\textbf{(a)} 並聯，每件電器電壓 \SI{220}{V}，電流 $I = \frac{P}{V}$：$\frac{2200}{220} = \SI{10.0}{A}$，$\frac{1200}{220} = \SI{5.45}{A}$，$\frac{700}{220} = \SI{3.18}{A}$。
+總和 $\SI{18.6}{A}$（亦可用總功率 $\frac{4100}{220}$）$< \SI{20}{A}$，不會跳掣（但已接近上限）。
+
+\textbf{(b)} 多士爐 $\frac{900}{220} = \SI{4.09}{A}$，總電流 $\SI{22.7}{A} > \SI{20}{A}$，斷路器會跳掣。
+
+\textbf{(c)} $R = \frac{V}{I} = \frac{220}{22.7} \approx \SI{9.7}{\ohm}$。比任何一件電器的電阻都小（電熱水壺是 $\frac{220^2}{2200} = \SI{22}{\ohm}$），符合「並聯總電阻比最小者還小」。
+
+\textbf{意義：}斷路器保護的是\textbf{電線}：電線的電阻雖小，但 $I^2R$ 會令過載的電線發熱，損壞絕緣甚至引致火警。
+\end{solution}
+\end{example}
+
+\subsection{接地：故障時讓電流走另一條路}
+
+最危險的故障是：電器內部的火線鬆脫，碰到金屬外殼。這時外殼變成「帶電」的。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}
+    \draw (0,0) to[sV, l=\SI{220}{V}] (0,3.4) to[R, l={$R_{\text{L}} = \SI{0.5}{\ohm}$}] (3.2,3.4);
+    \fill (3.2,3.4) circle (1.6pt);
+    \node[anchor=west, font=\scriptsize] at (3.3,3.0) {外殼（火線碰殼）};
+    \draw (3.2,3.4) to[R, l_={$R_{\text{人}} \approx \SI{2}{k\ohm}$}] (3.2,0) -- (0,0);
+    \node[font=\bfseries, align=center] at (1.6,-0.8) {(a) 沒有地線};
+    \node[font=\scriptsize, align=center] at (1.6,-1.5) {全部電流經人體入地};
+  \end{scope}
+  \begin{scope}[xshift=7.2cm]
+    \draw (0,0) to[sV, l=\SI{220}{V}] (0,3.4) to[R, l={$R_{\text{L}} = \SI{0.5}{\ohm}$}] (3.2,3.4) -- (5.2,3.4);
+    \fill (3.2,3.4) circle (1.6pt);
+    \node[above, font=\scriptsize] at (3.6,3.55) {外殼};
+    \draw (3.2,3.4) to[R, l_={$R_{\text{人}} \approx \SI{2}{k\ohm}$}] (3.2,0);
+    \draw (5.2,3.4) to[R, l={$R_{\text{E}} = \SI{0.5}{\ohm}$}] (5.2,0) -- (0,0);
+    \fill (3.2,0) circle (1.6pt);
+    \node[font=\bfseries, align=center] at (2.6,-0.8) {(b) 外殼接地};
+    \node[font=\scriptsize, align=center] at (2.6,-1.5) {大電流走地線 $\Rightarrow$ 保險絲／斷路器迅速切斷};
+  \end{scope}
+\end{tikzpicture}
+\caption{火線碰到金屬外殼時的等效電路（用直流近似；$R_{\text{L}}$ 是由電源到故障點的火線電阻，$R_{\text{E}}$ 是地線電阻）。
+(a) 沒有地線：唯一的路是經觸摸外殼的人入地。(b) 外殼接地：地線與人體並聯，電阻極小的地線分走幾乎全部電流。}
+\label{fig:d7-earth-fault}
+\end{figure}
+
+\begin{example}[地線怎樣救命]
+用圖~\ref{fig:d7-earth-fault} 的數值（把 \SI{220}{V} 當作直流）：火線電阻 $R_{\text{L}} = \SI{0.5}{\ohm}$，人體（手到腳，濕手時）約 \SI{2}{k\ohm}，地線 $R_{\text{E}} = \SI{0.5}{\ohm}$。
+(a) 沒有地線時，一個人觸摸外殼，流過人體的電流是多少？(b) 有地線時，故障電流和流過人體的電流各是多少？(c) 為什麼 (b) 中斷路器必須\textbf{很快}切斷？
+\begin{solution}
+\textbf{(a)} 串聯：$I_{\text{人}} = \frac{220}{0.5 + 2000} \approx \SI{0.11}{A} = \SI{110}{mA}$。第 6 章說過，幾十毫安穿過胸腔已足以引起心室顫動——非常危險。
+
+\textbf{(b)} 人體與地線並聯：$\frac{0.5 \times 2000}{0.5 + 2000} \approx \SI{0.4999}{\ohm}$，總電阻約 \SI{1.0}{\ohm}。故障總電流 $\approx \frac{220}{1.0} = \SI{220}{A}$。
+外殼電壓（相對大地）$= 220 \times \frac{0.5}{1.0} \approx \SI{110}{V}$（分壓器）。流過人體 $\frac{110}{2000} = \SI{55}{mA}$，流過地線約 \SI{220}{A}。
+
+\textbf{(c)} 有地線時人體仍有 \SI{55}{mA}！地線的作用不是令外殼「零電壓」，而是製造一個\textbf{巨大}的故障電流（\SI{220}{A}），令保險絲或斷路器在\textbf{零點零幾秒}內熔斷或跳掣，
+把電源切斷。電擊的傷害取決於電流\textbf{和}時間：\SI{55}{mA} 持續幾十毫秒，遠比 \SI{110}{mA} 持續幾秒安全。沒有地線時，\SI{110}{mA} 遠低於任何斷路器的跳掣電流，
+電源永遠不會自動切斷。
+
+\textbf{意義：}這個例子是本章工具的綜合應用：串聯、並聯、分壓、分流。實際的數值因線路而異，但結論相同：接地 $+$ 快速斷路才安全；再加上漏電斷路器就更好。
+\end{solution}
+\end{example}
+
+\textbf{漏電斷路器：節點定律的應用。}正常情況下，流進電器的火線電流必須等於流出的中性線電流（把整部電器圈起來，用 \S\ref{sec:d7-kirchhoff} 推廣的節點定律）。
+如果有電流經人體或地線「漏」到大地，火線電流就會比中性線電流大。漏電斷路器把火線和中性線一起穿過一個磁環，兩者的磁場本來互相抵消；
+一旦不平衡超過約 \SI{30}{mA}，磁環中出現淨磁場，觸發開關（用第 10 章的電磁感應），在約 \SI{40}{ms} 內切斷電源。
+它的跳掣電流（\SI{30}{mA}）低於令心室顫動的電流，而且\textbf{不需要}外殼接地也能動作——即使有人直接碰到火線，只要電流經人體入地，它也會跳掣。
+
+\begin{physmeaning}[物理意義：電路是能量的分配網絡]
+\textbf{1. 為什麼重要。}本節四個例子顯示，直流電路的幾個簡單原理足以解釋大量的醫療和家居技術：RC 時間常數決定了閃光的長短、電擊的長短和心跳的節奏；
+並聯、分流和節點定律決定了家居電路的設計和安全裝置。物理學在這裏不是抽象的方程，而是每天保護生命的工程。
+
+\textbf{2. 接近它的例子：}電動車的電池組（大量電池先並聯後串聯）、樓宇的應急照明（電池＋自動切換）、汽車的電路（\SI{12}{V}，車身作為共同的「負極」）。
+\textbf{與它相違背的例子：}高壓輸電線（第 10、11 章：交流電、變壓器，單用直流電路的思路不足以解釋為什麼用高壓）；雷電（電流路徑由空氣擊穿決定，不是固定的電阻網絡）。
+
+\textbf{3. 科技應用：}自動體外除顫器（AED）、植入式起搏器和除顫器（ICD）、相機閃光燈、配電箱裏的斷路器和漏電斷路器。
+\end{physmeaning}
+
+\begin{simplebox}
+閃光燈和除顫器都是「慢慢儲、快快放」：電容器用一兩秒、甚至幾秒時間儲能，再在千分之幾秒內放出，功率放大上千倍。
+起搏器是「定時重複」：電容器慢慢充電，到某個電壓就放電送出一個脈衝，再重新充電；改變電阻就改變心跳快慢。
+家居電路：所有電器並聯，每件都得到 220 伏；開關和保險絲接火線，關了就真的沒電；金屬外殼接地，萬一漏電，大電流經地線令保險絲即時燒斷；
+漏電斷路器比較「入」和「出」的電流，一有差別就切斷，保護觸電的人。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 閃光燈、除顫器：電容器「慢儲快放」，功率放大；放電時間由 $\tau = RC$ 決定（閃光約 \SI{0.2}{ms}，除顫約 \SI{5}{ms} 至 \SI{10}{ms}）。
+  \item 起搏器（弛張振盪器）：週期 $T = RC\ln\frac{\emf}{\emf - V_{\text{觸}}}$，調 $R$ 即調心跳。
+  \item 家居電路：電器並聯於火線與中性線之間；開關、保險絲在火線；總電流 $=$ 各電器電流之和。
+  \item 接地：故障時地線與人體並聯，產生大故障電流令斷路器迅速跳掣；漏電斷路器偵測火線與中性線電流之差（節點定律）。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:d7-summary}
+% ------------------------------------------------------------
+
+本章由「電池接上負載後電壓會縮水」出發，建立了分析任何直流電路的全套工具，並第一次看到電路中「隨時間改變」的現象——RC 充放電。下表按各節整理：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+問題 & 概念 & 關鍵公式／方法 & 要記住的重點 \\
+\midrule
+電池裏面發生什麼？（\S7.1） & 電動勢、內阻、端電壓 & $V = \emf - Ir$；$I = \frac{\emf}{R + r}$；$P_{\max} = \frac{\emf^2}{4r}$ & 電動勢是每庫侖的能量，不是力；最大功率時效率只有 50\% \\
+很多電阻怎樣合併？（\S7.2） & 串聯、並聯、等效電阻 & $R_{\text{串}} = \sum R_i$；$\frac{1}{R_{\text{並}}} = \sum\frac{1}{R_i}$；分壓、分流；塗色法 & 串聯同電流，並聯同電壓；並聯總電阻比最小者還小 \\
+化簡不了怎麼辦？（\S7.3） & 節點定律、迴路定律、電位地圖 & $\sum I_{\text{進}} = \sum I_{\text{出}}$；$\sum\Delta V = 0$ & 電荷守恆＋能量守恆；電池正負號與電流方向無關 \\
+怎樣解多迴路電路？（\S7.4） & 支路電流法、迴路電流法、疊加 & $n - 1$ 條節點方程＋窗口迴路方程；代入消元；（選讀）矩陣 & 負的答案表示方向相反；電池可能被倒灌 \\
+怎樣量度？（\S7.5） & 安培計、伏特計、負載效應、惠斯登電橋 & $R_{\mathrm s} = \frac{I_{\mathrm g}R_{\mathrm g}}{I - I_{\mathrm g}}$；$R_{\mathrm m} = \frac{V}{I_{\mathrm g}} - R_{\mathrm g}$；$\frac{P}{R} = \frac{Q}{X}$ & 安培計串聯、內阻小；伏特計並聯、內阻大；零讀數法不受電錶影響 \\
+電容器怎樣充放電？（\S7.6） & 指數衰減、時間常數 & 每段 $\Delta t$ 放走 $\frac{\Delta t}{RC}$；$Q = Q_0\ee^{-\frac{t}{\tau}}$；$\tau = RC$ & 一個 $\tau$ 剩 36.8\%；半衰期 $0.693\tau$；$5\tau$ 後基本完成 \\
+這些在哪裏用？（\S7.7） & 慢儲快放、弛張振盪、接地 & $T = RC\ln\frac{\emf}{\emf - V_{\text{觸}}}$；故障電流的分流 & 開關保險絲在火線；地線令斷路器迅速跳掣；漏電斷路器用節點定律 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{6.6cm} >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+電動勢的定義 & $\emf = \frac{W_{\text{非靜電}}}{q}$ & 式~\eqref{eq:d7-emf-def} \\
+端電壓（放電／充電） & $V = \emf - Ir$；$V = \emf + Ir$ & 式~\eqref{eq:d7-terminal}、\eqref{eq:d7-charging} \\
+單迴路電流 & $I = \frac{\emf}{R + r}$ & 式~\eqref{eq:d7-current} \\
+功率方程 & $\emf I = I^2R + I^2r$ & 式~\eqref{eq:d7-power-balance} \\
+負載功率、最大功率 & $P = \frac{\emf^2R}{(R + r)^2}$；$R = r$ 時 $P_{\max} = \frac{\emf^2}{4r}$ & 式~\eqref{eq:d7-load-power}、\eqref{eq:d7-pmax} \\
+效率 & $\eta = \frac{R}{R + r}$ & 式~\eqref{eq:d7-efficiency} \\
+電池能量 & $E = Q\emf$（mAh $\times$ V $\to$ mWh） & 式~\eqref{eq:d7-battery-energy} \\
+串聯、分壓 & $R = R_1 + R_2 + \cdots$；$V_1 = \frac{R_1}{R_1 + R_2}V$ & 式~\eqref{eq:d7-series}、\eqref{eq:d7-divider} \\
+並聯、分流 & $\frac{1}{R} = \frac{1}{R_1} + \frac{1}{R_2} + \cdots$；$I_1 = \frac{R_2}{R_1 + R_2}I$ & 式~\eqref{eq:d7-parallel}、\eqref{eq:d7-current-divider} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{6.6cm} >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+克希荷夫節點定律 & $\sum I_{\text{進}} = \sum I_{\text{出}}$ & 式~\eqref{eq:d7-kcl} \\
+克希荷夫迴路定律 & $\sum\Delta V = 0$，即 $\sum\emf = \sum IR$ & 式~\eqref{eq:d7-kvl} \\
+分流電阻（安培計） & $R_{\mathrm s} = \frac{I_{\mathrm g}R_{\mathrm g}}{I - I_{\mathrm g}}$ & 式~\eqref{eq:d7-shunt} \\
+倍增電阻（伏特計） & $R_{\mathrm m} = \frac{V}{I_{\mathrm g}} - R_{\mathrm g}$ & 式~\eqref{eq:d7-multiplier} \\
+惠斯登電橋、米尺電橋 & $\frac{P}{R} = \frac{Q}{X}$；$\frac{X}{S} = \frac{l_1}{l_2}$ & 式~\eqref{eq:d7-wheatstone}、\eqref{eq:d7-metre-bridge} \\
+放電的核心事實 & $\frac{\Delta Q}{Q} = \frac{\Delta t}{RC}$ & 式~\eqref{eq:d7-fraction} \\
+放電 & $Q = Q_0\ee^{-\frac{t}{RC}}$，$V_C = V_0\ee^{-\frac{t}{RC}}$，$I = \frac{V_0}{R}\ee^{-\frac{t}{RC}}$ & 式~\eqref{eq:d7-discharge} \\
+時間常數 & $\tau = RC$；$t_{\frac{1}{2}} = \tau\ln 2$ & 式~\eqref{eq:d7-tau} \\
+充電 & $Q = C\emf\left(1 - \ee^{-\frac{t}{RC}}\right)$，$I = \frac{\emf}{R}\ee^{-\frac{t}{RC}}$ & 式~\eqref{eq:d7-charge} \\
+（選讀）微分方程 & $\frac{\dd Q}{\dd t} = -\frac{Q}{RC}$ & 式~\eqref{eq:d7-ode} \\
+弛張振盪器週期 & $T = RC\ln\frac{\emf}{\emf - V_{\text{觸}}}$ & 式~\eqref{eq:d7-relaxation} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要數據}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+名稱 & 數值（典型值） \\
+\midrule
+電池電動勢 & AA 鹼性 \SI{1.5}{V}（新約 \SI{1.58}{V}）；鈕扣鋰 \SI{3.0}{V}；鋰離子 \SI{3.7}{V}（充滿 \SI{4.2}{V}）；汽車鉛酸 \SI{12.6}{V}；太陽能電池約 \SI{0.6}{V} \\
+電池內阻 & 新 AA 約 0.1 至 \SI{0.3}{\ohm}（用盡時數歐姆）；汽車電池約 \SI{0.02}{\ohm}；手機鋰電池約 \SI{0.1}{\ohm} \\
+容量與能量 & \SI{1}{mAh} $=$ \SI{3.6}{C}；\SI{1}{Wh} $=$ \SI{3600}{J}；航空手提鋰電池上限 \SI{100}{Wh} \\
+電錶 & 指針電流計 $I_{\mathrm g}$ 約 \SI{50}{\micro A} 至 \SI{1}{mA}，$R_{\mathrm g}$ 數十至數千歐姆；數字萬用錶電壓檔輸入電阻約 \SI{10}{M\ohm} \\
+指數衰減 & $\ee = 2.71828$；$\ee^{-1} = 0.368$；$\ee^{-2} = 0.135$；$\ee^{-3} = 0.050$；$\ee^{-5} = 0.0067$；$\ln 2 = 0.693$；$\ln 10 = 2.303$ \\
+時間常數實例 & 晶片導線約 \SI{1}{ps}；閃光燈放電約 \SI{0.2}{ms}；除顫器約 \SI{5}{ms} 至 \SI{10}{ms}；起搏器計時約 \SI{1}{s}；$\SI{1}{k\ohm} \times \SI{1}{\micro F} = \SI{1}{ms}$ \\
+家居電力（香港） & \SI{220}{V}、\SI{50}{Hz}；插頭保險絲 \SI{3}{A} 或 \SI{13}{A}；漏電斷路器約 \SI{30}{mA}、約 \SI{40}{ms} 內跳掣 \\
+醫療裝置 & 除顫器約 150 至 \SI{360}{J}、1 至 \SI{2}{kV}；起搏器脈衝約 2.5 至 \SI{5}{V}、\SI{0.5}{ms}、每分鐘 60 至 70 次；鋰—碘電池約 \SI{2.8}{V} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+電動勢（electromotive force, emf）・端電壓（terminal voltage）・內阻（internal resistance）・負載（load）・可變電阻（rheostat）・
+最大功率傳輸（maximum power transfer）・效率（efficiency）・阻抗匹配（impedance matching）・容量（capacity）・
+串聯（series connection）・並聯（parallel connection）・等效電阻（equivalent resistance）・分壓器（voltage divider）・分流（current division）・
+電位器（potentiometer）・熱敏電阻（thermistor）・電導（conductance）・節點（junction, node）・短路（short circuit）・
+支路（branch）・迴路（loop）・克希荷夫定律（Kirchhoff's rules）・節點定律（junction rule）・迴路定律（loop rule）・
+多迴路電路（multi-loop circuit）・獨立迴路（independent loops）・迴路電流法（mesh current method）・疊加原理（superposition principle）・
+矩陣方程（matrix equation）・行列式（determinant）・克拉瑪法則（Cramer's rule）・非線性元件（nonlinear component）・
+動圈式電流計（moving-coil galvanometer）・電流計（galvanometer）・滿刻度電流（full-scale current）・分流電阻（shunt resistor）・
+安培計（ammeter）・倍增電阻（multiplier resistor）・伏特計（voltmeter）・負載效應（loading effect）・數字萬用錶（digital multimeter）・
+歐姆計（ohmmeter）・惠斯登電橋（Wheatstone bridge）・平衡（balanced）・比率臂（ratio arms）・米尺電橋（metre bridge）・應變計（strain gauge）・
+時間常數（time constant）・自然對數（natural logarithm）・半衰期（half-life）・半對數（semi-logarithmic）・歐拉法（Euler method）・
+心室顫動（ventricular fibrillation）・除顫器（defibrillator）・自動體外除顫器（automated external defibrillator, AED）・
+心臟起搏器（pacemaker）・弛張振盪器（relaxation oscillator）・火線（live wire）・中性線（neutral wire）・地線（earth wire）・
+微型斷路器（miniature circuit breaker, MCB）・漏電斷路器（residual current device, RCD）
+\par}
+
+\begin{keyidea}[通往後續各章與各冊]
+\begin{itemize}
+  \item \textbf{第 8 章：磁場與磁力。}\S\ref{sec:d7-meters} 的電流計靠「磁場令載流線圈轉動」運作，這在 \S8.6、\S8.7 得到解釋；電動機也是同一原理。
+  \item \textbf{第 10 章：電磁感應。}迴路定律在磁通量改變時要加入感應電動勢；RL 電路的電流增長與衰減，與本章的 RC 電路是同一條指數曲線，時間常數變成 $\frac{L}{R}$。
+        閃光燈和除顫器的升壓電路、漏電斷路器的偵測線圈，都靠電磁感應。
+  \item \textbf{第 11 章：交流電。}家居 \SI{220}{V} 的真正意思（有效值）；電容器在交流電中的「容抗」，是本章 $\tau = RC$ 在頻率世界中的化身；整流電源用電容器把交流變成平穩的直流。
+  \item \textbf{第 12 章：}「充電時電流好像穿過了電容器」引出馬克士威的位移電流。
+  \item \textbf{冊A 第 12、13 章；冊B2 第 2 章；冊C 第 3 章；冊E：}本章的指數衰減與阻尼振動、牛頓冷卻、放射性衰變是同一數學；多迴路電路是線性代數的入門例子。
+\end{itemize}
+\end{keyidea}
+
+\begin{keyidea}[下一章預告：第三部「磁學」開始]
+第二部「電流與電路」到此結束。我們已經知道電荷流動時發生什麼：電流、電阻、電功率、電路。但電流還有一個本章完全沒有提過的效應——
+1820 年，奧斯特在講課時發現，通電的導線會令旁邊的指南針轉向。\textbf{電流會產生磁場，而磁場會對電流施力}。
+第 8 章《磁場與磁力》由磁鐵和地磁場出發，學習磁場對運動電荷的力（勞侖茲力），看帶電粒子怎樣在磁場中繞圈（質譜儀、迴旋加速器、極光），
+再看磁場對載流導線和線圈的力——這就是本章電流計指針轉動的原因，也是每一部電動機的原理。
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:d7-problems}
+% ------------------------------------------------------------
+
+除特別說明外，導線電阻可忽略，電阻不隨溫度改變。標有「證明」的題目要一步一步推導；標有「概念」的題目要用文字完整回答，並附一個類比；
+標有「估算」的題目只要求數量級正確。A 組為基礎題，B 組為進階題，C 組為挑戰題。
+
+\subsection*{A 組：基礎}
+
+\begin{enumerate}[label=\textbf{7.\arabic*}, leftmargin=3.2em]
+  \item \textbf{（電動勢與內阻）}一枚電池的電動勢是 \SI{9.0}{V}，內阻是 \SI{1.5}{\ohm}，接上一個 \SI{16.5}{\ohm} 的電阻。
+    (a) 求電流、端電壓和「失去的伏特」。(b) 求負載功率、內阻發熱功率和效率。(c) 如果不小心把電池短路，電流是多少？
+  \item \textbf{（由實驗數據求 $\emf$ 和 $r$）}用圖~\ref{fig:d7-emf-circuit} 的電路量得以下數據：
+    \begin{center}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    $I$（A） & 0.20 & 0.40 & 0.60 & 0.80 & 1.00 \\
+    $V$（V） & 2.84 & 2.69 & 2.52 & 2.37 & 2.20 \\
+    \bottomrule
+    \end{tabular}
+    \end{center}
+    (a) 由 $V$ 對 $I$ 的直線求電池的電動勢和內阻。(b) 這個電池最多能向外輸出多少功率？那時負載電阻是多少？(c) 為什麼實驗時不應該把可變電阻調到零來直接量短路電流？
+  \item \textbf{（組合電路）}一個 \SI{24}{V}（內阻可忽略）的電池接上以下組合：一個 \SI{6}{\ohm} 電阻與一個並聯組合串聯；並聯組合的一支是 \SI{12}{\ohm}，
+    另一支是 \SI{4}{\ohm} 與 \SI{8}{\ohm} 串聯。(a) 求等效電阻和總電流。(b) 求每個電阻的電流和電壓。(c) 哪個電阻消耗的功率最大？驗證功率總和等於電池輸出。
+  \item \textbf{（概念：兩盞燈泡）}兩盞燈泡分別標示「\SI{220}{V} \SI{60}{W}」和「\SI{220}{V} \SI{100}{W}」。
+    (a) 把它們\textbf{並聯}接到 \SI{220}{V}，哪一盞較亮？(b) 把它們\textbf{串聯}接到 \SI{220}{V}，哪一盞較亮？求各自的功率。
+    (c) 用文字解釋 (a)(b) 答案為什麼相反，並附一個類比。
+  \item \textbf{（電位器與負載）}一個 \SI{10}{k\ohm} 的電位器兩端接到 \SI{9.0}{V}（內阻可忽略），滑動觸頭停在由底端起計 30\% 的位置。輸出電壓取自觸頭與底端之間。
+    (a) 不接任何負載時輸出多少？(b) 輸出端接上一個 \SI{10}{k\ohm} 的負載，輸出變成多少？(c) 負載改為 \SI{1}{M\ohm} 呢？(d) 由此總結使用分壓器時要注意什麼。
+  \item \textbf{（單迴路與迴路定律）}一個電池 A（$\emf_{\mathrm A} = \SI{6.0}{V}$，$r_{\mathrm A} = \SI{0.50}{\ohm}$）與電池 B（$\emf_{\mathrm B} = \SI{3.0}{V}$，$r_{\mathrm B} = \SI{0.50}{\ohm}$）
+    \textbf{正極對正極}串聯，再串聯一個 \SI{2.0}{\ohm} 的電阻，組成單一迴路。
+    (a) 求電流和每個電池的端電壓。哪一枚電池在放電，哪一枚在充電？(b) 驗證功率守恆。(c) 若把 B 反轉（正極接 A 的負極），電流變成多少？
+    (d)（概念）某同學解一個多迴路電路後，用外圍迴路檢查，發現電位升降之和是 \SI{2}{V} 而不是零。這說明什麼？最可能錯在哪裏？
+\end{enumerate}
+
+\subsection*{B 組：進階}
+
+\begin{enumerate}[label=\textbf{7.\arabic*}, leftmargin=3.2em, resume]
+  \item \textbf{（多迴路電路）}一個與圖~\ref{fig:d7-two-source} 相同接法的電路：左邊電池 $\emf_1 = \SI{10}{V}$ 串聯 $R_1 = \SI{2}{\ohm}$；中間支路 $R_3 = \SI{4}{\ohm}$；
+    右邊電池 $\emf_2 = \SI{5}{V}$ 串聯 $R_2 = \SI{1}{\ohm}$；兩個電池的正極都在上方，內阻可忽略。
+    (a) 用支路電流法和代入消元法求三條支路的電流，指出哪一個電池在被充電。(b) 用疊加原理驗算中間支路的電流。(c) 驗證功率守恆。
+  \item \textbf{（改裝電錶）}一個電流計的滿刻度電流是 \SI{200}{\micro A}，線圈電阻是 \SI{500}{\ohm}。
+    (a) 要改成 0--\SI{50}{mA} 的安培計，分流電阻是多少？改裝後的總電阻呢？(b) 要改成 0--\SI{20}{V} 的伏特計，倍增電阻是多少？這個伏特計的「每伏歐姆數」是多少？
+    (c) 用 (b) 的伏特計量一個由兩個 \SI{50}{k\ohm} 電阻串聯接到 \SI{20}{V} 的分壓器中其中一個電阻的電壓，讀數是多少？誤差百分之幾？
+  \item \textbf{（惠斯登電橋）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 一個惠斯登電橋的比率臂 $P = \SI{100}{\ohm}$、$Q = \SI{1000}{\ohm}$，電阻箱 $R$ 調到 \SI{47.3}{\ohm} 時平衡。求未知電阻 $X$。
+      \item （概念）為什麼平衡時的結果與電池的電動勢和電流計的內阻無關？
+      \item 把一支 Pt100 鉑電阻溫度計（冊C 第 1 章：$R = \SI{100}{\ohm}\times(1 + 0.00385\,\theta)$，$\theta$ 以 \si{\degreeCelsius} 計）接在 $X$ 的位置，$P = Q = \SI{100}{\ohm}$，
+            平衡時 $R = \SI{119.40}{\ohm}$。求溫度。
+    \end{enumerate}
+  \item \textbf{（RC 放電）}一個 \SI{2200}{\micro F} 的電容器充電到 \SI{12}{V}，然後經 \SI{4.7}{k\ohm} 的電阻放電。
+    (a) 求時間常數和開始時的電流。(b) \SI{30}{s} 後電壓是多少？(c) 要多久電壓才跌到 \SI{3.0}{V}？(d) 由開始到電壓跌到 \SI{3.0}{V}，電阻共產生多少熱？
+  \item \textbf{（表格方法的準確度）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 用「每步 $\Delta t = 0.2\tau$」的表格方法（每步放走 20\%），估計 $t = \tau$ 和 $t = 2\tau$ 時剩下的比例 $\frac{Q}{Q_0}$。
+      \item 改用 $\Delta t = 0.05\tau$ 重做。
+      \item 與真實值 $\ee^{-1}$、$\ee^{-2}$ 比較，兩種步長的誤差各是百分之幾？
+      \item （概念）為什麼表格方法總是\textbf{低估}剩下的電荷？怎樣才能令它更準？
+    \end{enumerate}
+  \item \textbf{（RC 充電與量度電容）}一個未知電容器經 \SI{100}{k\ohm} 的電阻接到 \SI{5.0}{V} 電源充電。\SI{2.0}{s} 後電容器電壓是 \SI{3.16}{V}。
+    (a) 求時間常數和電容。(b) 要多久電壓才到 \SI{4.5}{V}？(c) $t = \SI{2.0}{s}$ 時充電電流是多少？(d) 如果電阻換成 \SI{200}{k\ohm}，(b) 的答案和最終電壓怎樣改變？
+\end{enumerate}
+
+\subsection*{C 組：挑戰}
+
+\begin{enumerate}[label=\textbf{7.\arabic*}, leftmargin=3.2em, resume]
+  \item \textbf{（證明：並聯與電池組）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 證明幾個電阻並聯時，等效電阻一定小於其中最小的一個。
+      \item 有 $n$ 枚相同的電池（每枚電動勢 $\emf$、內阻 $r$），向一個電阻 $R$ 供電。證明：把它們全部串聯得到的電流，比全部並聯得到的電流大，\textbf{當且僅當} $R > r$。
+      \item 兩枚 AA 電池（每枚 \SI{1.5}{V}、\SI{0.20}{\ohm}）向一個 \SI{3.0}{\ohm} 的手電筒燈泡供電，比較串聯和並聯的電流。
+    \end{enumerate}
+  \item \textbf{（估算：靜電放電）}在乾燥的冬天，一個人走過地氈後身體可以帶上約 \SI{10}{kV} 的電壓。電子業的「人體模型」把人體當作一個 \SI{100}{pF} 的電容器，
+    經 \SI{1.5}{k\ohm} 的電阻（皮膚和手指）放電。(a) 估算人體儲存的電荷和能量。(b) 估算放電的時間常數、開始時的電流和峰值功率。
+    (c) 為什麼這個放電令你只覺得「啪」一下，卻足以損壞手機晶片？
+  \item \textbf{（無限梯形網絡）}圖~\ref{fig:d7-ladder} 是一個無限長的「梯子」，每一級有一個串聯電阻 $R$ 和一個並聯電阻 $R$。
+    (a) 證明 $A$、$B$ 之間的等效電阻 $R_{\text{等}}$ 滿足 $R_{\text{等}} = R + \frac{RR_{\text{等}}}{R + R_{\text{等}}}$（提示：拿走第一級後，剩下的仍然是同一個無限梯子）。
+    (b) 解這條方程，求 $\frac{R_{\text{等}}}{R}$。(c) $R = \SI{10}{\ohm}$ 時，等效電阻是多少？這個數與哪個著名的數有關？
+  \item \textbf{（立方體網絡）}十二個相同的電阻 $R$ 組成一個正立方體的十二條邊（圖~\ref{fig:d7-cube}）。
+    (a) 用對稱性和塗色法（等電位點可以連起來），求體對角線兩端 $A$、$G$ 之間的等效電阻。
+    (b) 若 $R = \SI{6}{\ohm}$，在 $A$、$G$ 之間加 \SI{10}{V}，求總電流和每條邊的電流。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \draw (0,2) to[short, o-] (0.2,2) to[R, l=$R$] (2.2,2) -- (2.6,2) to[R, l=$R$] (4.6,2) -- (5.0,2) to[R, l=$R$] (7.0,2) -- (7.6,2);
+  \draw (0,0) to[short, o-] (7.6,0);
+  \draw (2.4,2) to[R, l=$R$] (2.4,0);
+  \draw (4.8,2) to[R, l=$R$] (4.8,0);
+  \draw (7.2,2) to[R, l=$R$] (7.2,0);
+  \fill (2.4,2) circle (1.5pt) (4.8,2) circle (1.5pt) (7.2,2) circle (1.5pt) (2.4,0) circle (1.5pt) (4.8,0) circle (1.5pt) (7.2,0) circle (1.5pt);
+  \node[left] at (0,2) {$A$}; \node[left] at (0,0) {$B$};
+  \node[anchor=west] at (8.0,1) {$\cdots$（無限延伸）};
+\end{tikzpicture}
+\caption{習題 7.15 的無限梯形網絡。}
+\label{fig:d7-ladder}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, thick]
+  \coordinate (A) at (0,0); \coordinate (B) at (3,0); \coordinate (C) at (3,3); \coordinate (D) at (0,3);
+  \coordinate (E) at (1.3,1.0); \coordinate (F) at (4.3,1.0); \coordinate (G) at (4.3,4.0); \coordinate (H) at (1.3,4.0);
+  \draw[qmblue] (A) -- (B) -- (C) -- (D) -- cycle;
+  \draw[qmblue] (F) -- (G) -- (H);
+  \draw[qmblue, dashed] (A) -- (E) -- (F) (E) -- (H);
+  \draw[qmblue] (B) -- (F) (C) -- (G) (D) -- (H);
+  \foreach \p in {A,B,C,D,E,F,G,H} { \fill (\p) circle (2pt); }
+  \node[below left] at (A) {$A$}; \node[below right] at (B) {$B$}; \node[left] at (D) {$D$}; \node[right] at (C) {$C$};
+  \node[above left] at (E) {$E$}; \node[right] at (F) {$F$}; \node[above right] at (G) {$G$}; \node[above left] at (H) {$H$};
+  \node[align=left, anchor=west] at (5.4,2.0) {每條邊是一個電阻 $R$\\（共 12 個）\\求 $A$ 與 $G$ 之間的等效電阻};
+\end{tikzpicture}
+\caption{習題 7.16 的立方體電阻網絡。$A$ 與 $G$ 是體對角線的兩端。}
+\label{fig:d7-cube}
+\end{figure}
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:d7-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成以下部分：
+\textbf{題目}（重述）、\textbf{思路}（這題在考什麼、該用哪個方法、為什麼）、
+\textbf{步驟}（完整計算，並說明每一步在做什麼）、\textbf{答案}、
+\textbf{檢查與意義}（答案合不合理、它告訴我們什麼）、\textbf{常見錯誤}。概念題另附\textbf{類比}。
+建議先自己做，卡住時只看「思路」，再試一次，最後才看完整步驟。
+
+\begingroup
+\renewcommand{\sollabel}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{qmorange!80!black}【#1】}\quad}
+
+% ---------- 7.1 ----------
+\begin{solbox}{7.1}{電動勢與內阻}
+\sollabel{題目}$\emf = \SI{9.0}{V}$，$r = \SI{1.5}{\ohm}$，$R = \SI{16.5}{\ohm}$。(a) 電流、端電壓、失去的伏特；(b) 負載功率、內阻發熱、效率；(c) 短路電流。
+
+\sollabel{思路}單迴路：總電阻 $R + r$，用式~\eqref{eq:d7-current} 求電流；端電壓用式~\eqref{eq:d7-terminal}；功率用式~\eqref{eq:d7-power-balance} 的三項；效率用式~\eqref{eq:d7-efficiency}。
+
+\sollabel{步驟}
+\textbf{(a)} $I = \frac{\emf}{R + r} = \frac{9.0}{16.5 + 1.5} = \frac{9.0}{18} = \SI{0.50}{A}$。失去的伏特 $Ir = 0.50 \times 1.5 = \SI{0.75}{V}$；端電壓 $V = 9.0 - 0.75 = \SI{8.25}{V}$（亦等於 $IR = 0.50 \times 16.5$）。
+
+\textbf{(b)} $P_R = I^2R = 0.25 \times 16.5 = \SI{4.125}{W}$；$P_r = I^2r = 0.25 \times 1.5 = \SI{0.375}{W}$；電池總功率 $\emf I = \SI{4.5}{W}$；
+$\eta = \frac{16.5}{18} \approx 91.7\%$。
+
+\textbf{(c)} $I_{\text{短路}} = \frac{\emf}{r} = \frac{9.0}{1.5} = \SI{6.0}{A}$。
+\begin{symlist}
+  Ir & 內阻上的電位降（失去的伏特） \\
+  \frac{R}{R + r} & 效率：負載佔總電阻的比例
+\end{symlist}
+
+\sollabel{答案}(a) \SI{0.50}{A}，\SI{8.25}{V}，\SI{0.75}{V}；(b) \SI{4.1}{W}，\SI{0.38}{W}，約 92\%；(c) \SI{6.0}{A}。
+
+\sollabel{檢查與意義}$4.125 + 0.375 = 4.5$ $\checkmark$（能量守恆）。$R$ 遠大於 $r$，所以效率高、端電壓接近電動勢；短路時全部 $\SI{54}{W}$（$\emf \times I_{\text{短路}}$）在電池內部變熱，所以短路會令電池發燙。
+
+\sollabel{常見錯誤}忘記把內阻加入總電阻，算成 $I = \frac{9.0}{16.5}$；把端電壓當作 \SI{9.0}{V}。
+\end{solbox}
+
+% ---------- 7.2 ----------
+\begin{solbox}{7.2}{由實驗數據求電動勢和內阻}
+\sollabel{題目}由五組 $(I, V)$ 數據求 $\emf$、$r$；最大輸出功率；為什麼不應直接短路。
+
+\sollabel{思路}$V = \emf - Ir$ 是直線：截距 $\emf$，斜率 $-r$（\S\ref{sec:d7-emf} 的實驗方法，圖~\ref{fig:d7-VI-line}）。最大功率用式~\eqref{eq:d7-pmax}。
+
+\sollabel{步驟}
+\textbf{(a)} 把五點畫在圖上，畫一條最貼近所有點的直線。取直線上相距最遠的兩點，例如 $(0.20, 2.84)$ 和 $(1.00, 2.20)$：
+斜率 $= \frac{2.20 - 2.84}{1.00 - 0.20} = \frac{-0.64}{0.80} = \SI{-0.80}{\ohm}$，所以 $r = \SI{0.80}{\ohm}$。
+截距：$\emf = V + Ir = 2.84 + 0.20 \times 0.80 = \SI{3.00}{V}$。
+（用全部五點作最佳直線，結果相同：平均 $\bar I = 0.60$、$\bar V = 2.524$，斜率 $-0.80$，截距 $2.524 + 0.80 \times 0.60 = 3.00$。）
+
+\textbf{(b)} $R = r = \SI{0.80}{\ohm}$ 時，$P_{\max} = \frac{\emf^2}{4r} = \frac{9.0}{3.2} \approx \SI{2.8}{W}$。
+
+\textbf{(c)} 短路電流 $\frac{3.0}{0.80} = \SI{3.75}{A}$，全部能量在電池內部變熱，電池會發熱，內阻和電動勢隨溫度改變，數據不再可靠；化學物質也會迅速消耗，甚至損壞電池。
+\begin{symlist}
+  \text{截距} & $I = 0$ 時的 $V$，即電動勢 \\
+  \text{斜率} & $\frac{\Delta V}{\Delta I} = -r$
+\end{symlist}
+
+\sollabel{答案}(a) $\emf \approx \SI{3.0}{V}$，$r \approx \SI{0.80}{\ohm}$；(b) 約 \SI{2.8}{W}，$R = \SI{0.80}{\ohm}$；(c) 見上。
+
+\sollabel{檢查與意義}代回：$I = 0.60$ 時 $3.00 - 0.48 = 2.52$ $\checkmark$。\SI{3}{V} 和 \SI{0.8}{\ohm} 像兩枚串聯的、用過一段時間的 AA 電池。
+
+\sollabel{常見錯誤}用個別數據點而非直線計算斜率；把斜率 $-0.80$ 的負號帶進內阻（內阻是正數）。
+\end{solbox}
+
+% ---------- 7.3 ----------
+\begin{solbox}{7.3}{組合電路}
+\sollabel{題目}\SI{24}{V} 電池；\SI{6}{\ohm} 串聯 $[\SI{12}{\ohm} \parallel (\SI{4}{\ohm} + \SI{8}{\ohm})]$。求等效電阻、各電流、各電壓、功率。
+
+\sollabel{思路}由內而外化簡（\S\ref{sec:d7-series-parallel}），再由外而內展開；用電壓、電流、功率相加檢查。
+
+\sollabel{步驟}
+\textbf{(a)} $4 + 8 = \SI{12}{\ohm}$；$12 \parallel 12 = \SI{6}{\ohm}$（兩個相同電阻並聯，等於一半）；總電阻 $6 + 6 = \SI{12}{\ohm}$；總電流 $\frac{24}{12} = \SI{2.0}{A}$。
+
+\textbf{(b)} \SI{6}{\ohm}：\SI{2.0}{A}，\SI{12}{V}。並聯組合：$2.0 \times 6 = \SI{12}{V}$。
+\SI{12}{\ohm} 支路：$\frac{12}{12} = \SI{1.0}{A}$。\SI{4}{\ohm}＋\SI{8}{\ohm} 支路：\SI{1.0}{A}；$V_4 = \SI{4.0}{V}$，$V_8 = \SI{8.0}{V}$。
+
+\textbf{(c)} $P_6 = 12 \times 2.0 = \SI{24}{W}$；$P_{12} = \SI{12}{W}$；$P_4 = \SI{4.0}{W}$；$P_8 = \SI{8.0}{W}$。總和 \SI{48}{W} $= 24 \times 2.0$ $\checkmark$。\SI{6}{\ohm} 最大。
+\begin{symlist}
+  12 \parallel 12 & 兩個相同電阻並聯 $= \frac{12}{2}$ \\
+  P = VI & 每個電阻的功率
+\end{symlist}
+
+\sollabel{答案}(a) \SI{12}{\ohm}，\SI{2.0}{A}；(b) 見上；(c) \SI{6}{\ohm} 電阻，\SI{24}{W}。
+
+\sollabel{檢查與意義}電壓：$12 + 12 = 24$ $\checkmark$；$4 + 8 = 12$ $\checkmark$。電流：$1.0 + 1.0 = 2.0$ $\checkmark$。電阻最小的 \SI{4}{\ohm} 消耗最少功率，而串聯在主幹上的 \SI{6}{\ohm} 最多——功率大小取決於位置，不只取決於電阻。
+
+\sollabel{常見錯誤}把 \SI{12}{\ohm} 與 \SI{4}{\ohm}、\SI{8}{\ohm} 當作三個並聯；以為最大的電阻（\SI{12}{\ohm}）功率最大。
+\end{solbox}
+
+% ---------- 7.4 ----------
+\begin{solbox}{7.4}{概念：兩盞燈泡}
+\sollabel{題目}「\SI{220}{V} \SI{60}{W}」與「\SI{220}{V} \SI{100}{W}」燈泡：(a) 並聯哪盞亮；(b) 串聯哪盞亮、各自功率；(c) 解釋並類比。
+
+\sollabel{思路}先由額定值求電阻 $R = \frac{V^2}{P}$。並聯時電壓相同，用 $P = \frac{V^2}{R}$；串聯時電流相同，用 $P = I^2R$。
+
+\sollabel{步驟}
+$R_{60} = \frac{220^2}{60} \approx \SI{807}{\ohm}$；$R_{100} = \frac{220^2}{100} = \SI{484}{\ohm}$。
+
+\textbf{(a)} 並聯：兩者都得 \SI{220}{V}，各按額定功率發光，\SI{100}{W} 較亮。
+
+\textbf{(b)} 串聯：$I = \frac{220}{807 + 484} = \frac{220}{1291} \approx \SI{0.170}{A}$。
+$P_{60} = 0.170^2 \times 807 \approx \SI{23.4}{W}$；$P_{100} = 0.170^2 \times 484 \approx \SI{14.1}{W}$。\textbf{\SI{60}{W} 的反而較亮}。
+
+\textbf{(c)} \SI{60}{W} 燈泡的電阻較大。並聯時電壓相同，電阻小的電流大、功率大；串聯時電流相同，電阻大的分到較多電壓、功率較大。
+「額定功率」只在額定電壓下才成立。\textbf{類比：}兩條水管，一條粗一條幼。並排接到同一水壓（並聯），粗的流量大、做功多；
+一條接一條（串聯），水流量相同，幼的那條「阻力大」，水在那裏損失的能量多。
+\begin{symlist}
+  R = \frac{V^2}{P} & 由額定電壓和額定功率求燈絲電阻（假設不隨溫度改變）
+\end{symlist}
+
+\sollabel{答案}(a) \SI{100}{W}；(b) \SI{60}{W} 較亮，約 \SI{23}{W} 對 \SI{14}{W}；(c) 見上。
+
+\sollabel{檢查與意義}串聯總功率只有 \SI{37.5}{W}，比任何一盞的額定功率還小，因為總電阻大了。實際燈絲冷時電阻較小，數值會不同，但「串聯時低瓦數燈較亮」的結論不變。
+
+\sollabel{常見錯誤}以為「\SI{100}{W} 一定比較亮」；用額定電流（$\frac{P}{V}$）計算串聯情況。
+\end{solbox}
+
+% ---------- 7.5 ----------
+\begin{solbox}{7.5}{電位器與負載}
+\sollabel{題目}\SI{10}{k\ohm} 電位器接 \SI{9.0}{V}，觸頭在 30\% 處。(a) 無負載輸出；(b) 接 \SI{10}{k\ohm} 負載；(c) 接 \SI{1}{M\ohm}；(d) 總結。
+
+\sollabel{思路}觸頭把電位器分成下段 \SI{3}{k\ohm} 和上段 \SI{7}{k\ohm}，是一個分壓器（式~\eqref{eq:d7-divider}）。負載與下段並聯，改變了分壓的比例（與 \S\ref{sec:d7-meters} 伏特計的負載效應相同）。
+
+\sollabel{步驟}
+\textbf{(a)} $V = \frac{3}{3 + 7} \times 9.0 = \SI{2.7}{V}$。
+
+\textbf{(b)} 下段 $3 \parallel 10 = \frac{30}{13} \approx \SI{2.31}{k\ohm}$；$V = \frac{2.31}{2.31 + 7} \times 9.0 \approx \SI{2.23}{V}$。
+
+\textbf{(c)} $3 \parallel 1000 \approx \SI{2.991}{k\ohm}$；$V = \frac{2.991}{9.991} \times 9.0 \approx \SI{2.69}{V}$。
+
+\textbf{(d)} 負載電阻必須\textbf{遠大於}分壓器的電阻，輸出才接近無負載的數值；否則輸出會被「拉低」。
+\begin{symlist}
+  3 \parallel R_{\text{負載}} & 下段與負載並聯後的等效電阻
+\end{symlist}
+
+\sollabel{答案}(a) \SI{2.7}{V}；(b) 約 \SI{2.2}{V}；(c) 約 \SI{2.7}{V}（\SI{2.69}{V}）；(d) 見上。
+
+\sollabel{檢查與意義}(b) 跌了約 17\%，(c) 只跌 0.4\%。這解釋了為什麼分壓器通常只用來給「高輸入電阻」的電路（例如擴音器輸入、電子比較器）提供電壓，而不用來直接推動大電流的負載。
+
+\sollabel{常見錯誤}以為接上負載後觸頭位置不變，輸出就不變；把負載與整個電位器並聯。
+\end{solbox}
+
+% ---------- 7.6 ----------
+\begin{solbox}{7.6}{單迴路與迴路定律}
+\sollabel{題目}A（\SI{6.0}{V}，\SI{0.50}{\ohm}）與 B（\SI{3.0}{V}，\SI{0.50}{\ohm}）正極對正極，加 \SI{2.0}{\ohm}。(a) 電流、端電壓、誰充電；(b) 功率守恆；(c) B 反轉；(d) 概念。
+
+\sollabel{思路}單迴路，用迴路定律（\S\ref{sec:d7-kirchhoff}），與圖~\ref{fig:d7-potential-map} 的例子相同；兩個電池對着接，淨電動勢是相減。
+
+\sollabel{步驟}
+\textbf{(a)} 假設電流由 A 的正極流出。沿電流方向一圈：$+6.0 - 0.50I - 3.0 - 0.50I - 2.0I = 0$，$3.0 = 3.0I$，$I = \SI{1.0}{A}$（正數，假設正確）。
+A 放電：$V_{\mathrm A} = 6.0 - 1.0 \times 0.50 = \SI{5.5}{V}$；電流流進 B 的正極，B 被充電：$V_{\mathrm B} = 3.0 + 1.0 \times 0.50 = \SI{3.5}{V}$。
+
+\textbf{(b)} A 產生 $6.0 \times 1.0 = \SI{6.0}{W}$；B 吸收（變成化學能）$3.0 \times 1.0 = \SI{3.0}{W}$；熱：$1.0^2 \times (0.50 + 0.50 + 2.0) = \SI{3.0}{W}$。$6.0 = 3.0 + 3.0$ $\checkmark$。
+
+\textbf{(c)} 兩者同向：$I = \frac{6.0 + 3.0}{3.0} = \SI{3.0}{A}$。
+
+\textbf{(d)} 任何封閉迴路的升降之和必須為零（能量守恆），所以 \SI{2}{V} 表示計算有錯。最常見的錯誤是\textbf{某個電池或電阻的正負號錯了}：例如把電池的正負號跟着電流方向寫，
+或在某條方程中途改變了某個電流的假設方向。應逐項檢查 ①--④ 規則。
+\begin{symlist}
+  \emf_{\mathrm A} - \emf_{\mathrm B} & 對着接時的淨電動勢 \\
+  V = \emf + Ir & 被充電電池的端電壓（式~\eqref{eq:d7-charging}）
+\end{symlist}
+
+\sollabel{答案}(a) \SI{1.0}{A}；A 端電壓 \SI{5.5}{V}（放電），B 端電壓 \SI{3.5}{V}（充電）；(b) 見上；(c) \SI{3.0}{A}；(d) 見上。
+
+\sollabel{檢查與意義}電阻上的電壓 $2.0 \times 1.0 = 2.0$；$V_{\mathrm A} = V_{\mathrm B} + 2.0$，即 $5.5 = 3.5 + 2.0$ $\checkmark$。這是「用強電池替弱電池充電」的最簡模型。
+\textbf{類比}（(d)）：記帳時月尾結餘與銀行月結單不符，一定有一筆數記錯了正負（存入當成支出）。
+
+\sollabel{常見錯誤}把兩個電動勢相加（忽略了「對着接」）；以為兩枚電池都在放電。
+\end{solbox}
+
+% ---------- 7.7 ----------
+\begin{solbox}{7.7}{多迴路電路}
+\sollabel{題目}圖~\ref{fig:d7-two-source} 的接法：$\emf_1 = \SI{10}{V}$、$R_1 = \SI{2}{\ohm}$；$R_3 = \SI{4}{\ohm}$；$\emf_2 = \SI{5}{V}$、$R_2 = \SI{1}{\ohm}$。求三個電流、驗算、功率守恆。
+
+\sollabel{思路}照例題 7.10 的五個步驟（支路電流法）：一條節點方程、兩條窗口迴路方程，代入消元；再用疊加原理（例題 7.13 的方法）驗算。
+
+\sollabel{步驟}
+\textbf{(a)} 假設 $I_1$ 由左流進節點 $a$，$I_2$ 由右流進 $a$，$I_3$ 由 $a$ 向下。
+節點 $a$：$I_1 + I_2 = I_3$。左迴路：$10 - 2I_1 - 4I_3 = 0$。右迴路：$5 - 1I_2 - 4I_3 = 0$。
+代入 $I_3$：$10 = 6I_1 + 4I_2$ (i)；$5 = 4I_1 + 5I_2$ (ii)。由 (i)：$I_1 = \frac{10 - 4I_2}{6}$。代入 (ii)：
+\[
+5 = \frac{4(10 - 4I_2)}{6} + 5I_2 \;\Longrightarrow\; 30 = 40 - 16I_2 + 30I_2,
+\]
+\[
+14I_2 = -10 \;\Longrightarrow\; I_2 = -\frac{5}{7} \approx \SI{-0.714}{A}.
+\]
+$I_1 = \frac{10 + \frac{20}{7}}{6} = \frac{90}{42} = \frac{15}{7} \approx \SI{2.14}{A}$；$I_3 = \frac{15}{7} - \frac{5}{7} = \frac{10}{7} \approx \SI{1.43}{A}$。
+$I_2$ 為負：電流由 $a$ 流向右邊，流進 \SI{5}{V} 電池的正極——\SI{5}{V} 電池被充電。
+
+\textbf{(b)} 只有 $\emf_1$：$R_1 + (R_2 \parallel R_3) = 2 + \frac{4}{5} = \SI{2.8}{\ohm}$，總電流 $\frac{10}{2.8} = \frac{25}{7}$ A；分到 $R_3$：$\frac{1}{1 + 4} \times \frac{25}{7} = \frac{5}{7}$ A。
+只有 $\emf_2$：$R_2 + (R_1 \parallel R_3) = 1 + \frac{8}{6} = \frac{7}{3}$ \si{\ohm}，總電流 $\frac{15}{7}$ A；分到 $R_3$：$\frac{2}{2 + 4} \times \frac{15}{7} = \frac{5}{7}$ A。
+相加 $\frac{10}{7}$ A $\checkmark$。
+
+\textbf{(c)} $\emf_1$ 輸出 $10 \times \frac{15}{7} = \frac{150}{7}$ W；$\emf_2$ 吸收 $5 \times \frac{5}{7} = \frac{25}{7}$ W；
+電阻發熱 $2\left(\frac{15}{7}\right)^2 + 1\left(\frac{5}{7}\right)^2 + 4\left(\frac{10}{7}\right)^2 = \frac{450 + 25 + 400}{49} = \frac{875}{49} = \frac{125}{7}$ W。$\frac{150}{7} = \frac{25}{7} + \frac{125}{7}$ $\checkmark$。
+\begin{symlist}
+  I_1,\ I_2,\ I_3 & 三條支路的電流（假設方向如上） \\
+  R_2 \parallel R_3 & 只有 $\emf_1$ 時，$\emf_2$ 換成導線，$R_2$ 與 $R_3$ 並聯
+\end{symlist}
+
+\sollabel{答案}$I_1 = \frac{15}{7} \approx \SI{2.14}{A}$（向右），$I_2$ 實際 $\frac{5}{7} \approx \SI{0.71}{A}$ 向右流進 \SI{5}{V} 電池（充電），$I_3 = \frac{10}{7} \approx \SI{1.43}{A}$（向下）。
+
+\sollabel{檢查與意義}$V_a - V_b = 4 \times \frac{10}{7} \approx \SI{5.71}{V} > \SI{5}{V}$，所以 \SI{5}{V} 電池被「壓」着倒灌，與 $I_2 < 0$ 一致。
+
+\sollabel{常見錯誤}右迴路中把 $\emf_2$ 的正負號跟着假設的 $I_2$ 方向寫；疊加時忘記把另一個電源換成導線（而不是斷開）。
+\end{solbox}
+
+% ---------- 7.8 ----------
+\begin{solbox}{7.8}{改裝電錶}
+\sollabel{題目}$I_{\mathrm g} = \SI{200}{\micro A}$，$R_{\mathrm g} = \SI{500}{\ohm}$。(a) 0--\SI{50}{mA} 安培計；(b) 0--\SI{20}{V} 伏特計、每伏歐姆數；(c) 量分壓器的讀數與誤差。
+
+\sollabel{思路}式~\eqref{eq:d7-shunt} 和式~\eqref{eq:d7-multiplier}；(c) 是負載效應（例題 7.15）。
+
+\sollabel{步驟}
+\textbf{(a)} $R_{\mathrm s} = \frac{(200 \times 10^{-6})(500)}{0.050 - 0.0002} = \frac{0.10}{0.0498} \approx \SI{2.01}{\ohm}$。總電阻 $\frac{500 \times 2.01}{502.01} \approx \SI{2.0}{\ohm}$。
+
+\textbf{(b)} $R_{\mathrm m} = \frac{20}{200 \times 10^{-6}} - 500 = 100000 - 500 = \SI{99.5}{k\ohm}$；總電阻 \SI{100}{k\ohm}；每伏歐姆數 $\frac{1}{I_{\mathrm g}} = \SI{5000}{\ohm.V^{-1}}$。
+
+\textbf{(c)} 真值 \SI{10}{V}。伏特計與被量的 \SI{50}{k\ohm} 並聯：$\frac{100 \times 50}{150} \approx \SI{33.3}{k\ohm}$；讀數 $\frac{33.3}{33.3 + 50} \times 20 = \SI{8.0}{V}$，偏低 20\%。
+\begin{symlist}
+  I - I_{\mathrm g} & 流過分流電阻的電流 \\
+  \frac{V}{I_{\mathrm g}} & 伏特計的總內阻
+\end{symlist}
+
+\sollabel{答案}(a) 約 \SI{2.01}{\ohm}，總電阻約 \SI{2.0}{\ohm}；(b) \SI{99.5}{k\ohm}，\SI{5000}{\ohm.V^{-1}}；(c) \SI{8.0}{V}，誤差 $-20\%$。
+
+\sollabel{檢查與意義}伏特計內阻（\SI{100}{k\ohm}）只是被量電阻（\SI{50}{k\ohm}）的兩倍，遠未達到「大 100 倍」的要求，所以誤差很大。改用數字萬用錶（\SI{10}{M\ohm}）誤差只有約 0.25\%。
+
+\sollabel{常見錯誤}(a) 分母用 $I$ 而不是 $I - I_{\mathrm g}$（差別很小但概念錯）；(b) 忘記減去 $R_{\mathrm g}$；(c) 忽略負載效應，直接答 \SI{10}{V}。
+\end{solbox}
+
+% ---------- 7.9 ----------
+\begin{solbox}{7.9}{惠斯登電橋}
+\sollabel{題目}(a) $P = 100$、$Q = 1000$、$R = \SI{47.3}{\ohm}$ 平衡，求 $X$；(b) 為什麼與 $\emf$、電流計內阻無關；(c) Pt100 在 $R = \SI{119.40}{\ohm}$ 平衡，求溫度。
+
+\sollabel{思路}平衡條件 $\frac{P}{R} = \frac{Q}{X}$（式~\eqref{eq:d7-wheatstone}）。(c) 先求 $X$，再由 Pt100 的公式反求溫度。
+
+\sollabel{步驟}
+\textbf{(a)} $X = \frac{Q}{P}R = \frac{1000}{100} \times 47.3 = \SI{473}{\ohm}$。
+
+\textbf{(b)} 平衡時電流計沒有電流，它好像不存在，所以它的內阻無關；兩邊各是一個分壓器，$B$、$D$ 的電位都與 $\emf$ 成正比，比較兩者時 $\emf$ 被消去。
+\textbf{類比：}天平平衡時，指針指向零，與指針有多重、天平放在哪個星球（重力大小）都無關，只看兩邊砝碼的比例。
+
+\textbf{(c)} $X = \frac{100}{100} \times 119.40 = \SI{119.40}{\ohm}$。$100(1 + 0.00385\theta) = 119.40$ $\Rightarrow$ $0.00385\theta = 0.1940$ $\Rightarrow$ $\theta \approx \SI{50.4}{\degreeCelsius}$。
+\begin{symlist}
+  \frac{Q}{P} & 比率臂之比，決定量程（這裏 10 倍） \\
+  0.00385 & Pt100 的電阻溫度係數，單位 \si{\per\kelvin}
+\end{symlist}
+
+\sollabel{答案}(a) \SI{473}{\ohm}；(b) 見上；(c) 約 \SI{50.4}{\degreeCelsius}。
+
+\sollabel{檢查與意義}(a) 選 $\frac{Q}{P} = 10$，令電阻箱只需調到幾十歐姆就能量幾百歐姆的電阻。(c) 電阻每度只變 \SI{0.385}{\ohm}，用電橋才量得準——這正是冊C 第 1 章鉑電阻溫度計的實際做法。
+
+\sollabel{常見錯誤}把比例倒轉成 $X = \frac{P}{Q}R = \SI{4.73}{\ohm}$；(c) 忘記先除以 100。
+\end{solbox}
+
+% ---------- 7.10 ----------
+\begin{solbox}{7.10}{RC 放電}
+\sollabel{題目}\SI{2200}{\micro F}、\SI{12}{V}，經 \SI{4.7}{k\ohm} 放電。(a) $\tau$、$I_0$；(b) \SI{30}{s} 後的電壓；(c) 跌到 \SI{3.0}{V} 的時間；(d) 那段時間的熱。
+
+\sollabel{思路}式~\eqref{eq:d7-discharge}、\eqref{eq:d7-tau}；「要等多久」用自然對數；熱 $=$ 電容器能量的減少（能量守恆，電阻是唯一去處）。
+
+\sollabel{步驟}
+\textbf{(a)} $\tau = 4700 \times 2200 \times 10^{-6} = \SI{10.34}{s}$；$I_0 = \frac{12}{4700} \approx \SI{2.55}{mA}$。
+
+\textbf{(b)} $V = 12\,\ee^{-\frac{30}{10.34}} = 12\,\ee^{-2.901} \approx 12 \times 0.0550 \approx \SI{0.66}{V}$。
+
+\textbf{(c)} $t = \tau\ln\frac{12}{3.0} = 10.34 \times \ln 4 = 10.34 \times 1.386 \approx \SI{14.3}{s}$。
+
+\textbf{(d)} 開始能量 $\frac{1}{2}(2200 \times 10^{-6})(12)^2 = \SI{0.1584}{J}$；\SI{3.0}{V} 時 $\frac{1}{2}(2200 \times 10^{-6})(3.0)^2 = \SI{0.0099}{J}$。熱 $= 0.1584 - 0.0099 \approx \SI{0.149}{J}$。
+\begin{symlist}
+  \tau\ln\frac{V_0}{V} & 由 $V_0$ 跌到 $V$ 所需的時間 \\
+  \frac{1}{2}CV^2 & 電容器儲存的能量
+\end{symlist}
+
+\sollabel{答案}(a) \SI{10.3}{s}，\SI{2.55}{mA}；(b) 約 \SI{0.66}{V}；(c) 約 \SI{14.3}{s}；(d) 約 \SI{0.149}{J}。
+
+\sollabel{檢查與意義}(c) 由 12 到 3 是減到四分之一，即兩個半衰期：$2 \times 0.693 \times 10.34 = 14.3$ $\checkmark$。(d) 電壓跌到四分之一，能量跌到十六分之一，所以 94\% 的能量已變熱。
+
+\sollabel{常見錯誤}把 \si{\micro F} 當作 F 或忘記乘 $10^{-6}$；把 $\ee^{-\frac{t}{\tau}}$ 寫成 $\ee^{-t\tau}$；(d) 用 $I^2Rt$ 而電流其實在改變。
+\end{solbox}
+
+% ---------- 7.11 ----------
+\begin{solbox}{7.11}{表格方法的準確度}
+\sollabel{題目}用 $\Delta t = 0.2\tau$ 和 $0.05\tau$ 的表格方法估計 $t = \tau$、$2\tau$ 時的 $\frac{Q}{Q_0}$，與 $\ee^{-1}$、$\ee^{-2}$ 比較；解釋為什麼低估。
+
+\sollabel{思路}每步放走 $\frac{\Delta t}{\tau}$（式~\eqref{eq:d7-fraction}），剩下 $1 - \frac{\Delta t}{\tau}$；走 $n$ 步剩下 $\left(1 - \frac{\Delta t}{\tau}\right)^n$。
+
+\sollabel{步驟}
+\textbf{(a)} 每步剩 0.8。$t = \tau$：5 步，$0.8^5 = 0.3277$；$t = 2\tau$：10 步，$0.8^{10} = 0.1074$。
+
+\textbf{(b)} 每步剩 0.95。$t = \tau$：20 步，$0.95^{20} \approx 0.3585$；$t = 2\tau$：40 步，$0.95^{40} \approx 0.1285$。
+
+\textbf{(c)} 真實值 $\ee^{-1} = 0.3679$、$\ee^{-2} = 0.1353$。誤差：$0.2\tau$ 步長 $-10.9\%$、$-20.6\%$；$0.05\tau$ 步長 $-2.6\%$、$-5.0\%$。步長縮小 4 倍，誤差也縮小約 4 倍。
+
+\textbf{(d)} 每一步都用該步\textbf{開始時}的電流計算放走的電荷；但在這一步之內，電荷減少，電流其實越來越小，所以實際放走的比計算的少——表格\textbf{高估了放電，低估了剩下的電荷}。
+步長越小，「步內電流不變」的假設越準。也可以改用每步「中間」的電流估計（冊A 第 12 章的改良歐拉法），準確得多。
+\begin{symlist}
+  \left(1 - \frac{\Delta t}{\tau}\right)^n & 走 $n$ 步後剩下的比例；$n\Delta t = t$
+\end{symlist}
+
+\sollabel{答案}(a) 0.328、0.107；(b) 0.359、0.129；(c) 見上；(d) 見上。
+
+\sollabel{檢查與意義}誤差隨時間累積（$2\tau$ 時的誤差約是 $\tau$ 時的兩倍），但當步長趨向零時全部消失，這正是 $\ee$ 的定義（\S\ref{sec:d7-rc} 的數學小提醒）。
+\textbf{類比：}用「每天開始時的速率」估計一架減速中的車一天行多遠，總會高估；改用「每小時」就準得多。
+
+\sollabel{常見錯誤}把每步剩下的比例寫成 $\frac{\Delta t}{\tau}$ 而不是 $1 - \frac{\Delta t}{\tau}$；步數算錯（$\frac{\tau}{0.2\tau} = 5$ 步）。
+\end{solbox}
+
+% ---------- 7.12 ----------
+\begin{solbox}{7.12}{RC 充電與量度電容}
+\sollabel{題目}經 \SI{100}{k\ohm} 由 \SI{5.0}{V} 充電，\SI{2.0}{s} 時 \SI{3.16}{V}。(a) $\tau$、$C$；(b) 到 \SI{4.5}{V} 的時間；(c) \SI{2.0}{s} 時電流；(d) 電阻加倍的影響。
+
+\sollabel{思路}$\frac{3.16}{5.0} = 0.632$ 正是 $1 - \ee^{-1}$，所以 \SI{2.0}{s} 就是一個時間常數（式~\eqref{eq:d7-charge}）。
+
+\sollabel{步驟}
+\textbf{(a)} $1 - \ee^{-\frac{2.0}{\tau}} = 0.632$ $\Rightarrow$ $\ee^{-\frac{2.0}{\tau}} = 0.368$ $\Rightarrow$ $\frac{2.0}{\tau} = 1$，$\tau = \SI{2.0}{s}$。$C = \frac{\tau}{R} = \frac{2.0}{100 \times 10^3} = \SI{20}{\micro F}$。
+
+\textbf{(b)} $1 - \ee^{-\frac{t}{2.0}} = \frac{4.5}{5.0} = 0.90$ $\Rightarrow$ $t = 2.0\ln 10 = 2.0 \times 2.303 \approx \SI{4.6}{s}$。
+
+\textbf{(c)} $I = \frac{5.0}{100 \times 10^3}\ee^{-1} = \SI{50}{\micro A} \times 0.368 \approx \SI{18.4}{\micro A}$。
+
+\textbf{(d)} $\tau$ 加倍為 \SI{4.0}{s}，(b) 的時間加倍為約 \SI{9.2}{s}；最終電壓仍是 \SI{5.0}{V}（充滿時電流為零，電阻上沒有電壓）。
+\begin{symlist}
+  C = \frac{\tau}{R} & 由量得的時間常數和已知電阻求電容 \\
+  1 - \ee^{-\frac{t}{\tau}} & 充電已完成的比例
+\end{symlist}
+
+\sollabel{答案}(a) \SI{2.0}{s}，\SI{20}{\micro F}；(b) 約 \SI{4.6}{s}；(c) 約 \SI{18}{\micro A}；(d) 時間加倍，最終電壓不變。
+
+\sollabel{檢查與意義}(c) 也可由 $V_R = 5.0 - 3.16 = 1.84$ V 求：$\frac{1.84}{100000} = \SI{18.4}{\micro A}$ $\checkmark$。這就是很多萬用錶量電容的方法：量時間常數。
+
+\sollabel{常見錯誤}以為 63.2\% 是巧合而不去認出 $1 - \ee^{-1}$；(d) 以為電阻大最終電壓就低。
+\end{solbox}
+
+% ---------- 7.13 ----------
+\begin{solbox}{7.13}{證明：並聯與電池組}
+\sollabel{題目}(a) 並聯等效電阻小於最小者；(b) $n$ 枚電池串聯比並聯電流大 $\Leftrightarrow$ $R > r$；(c) 兩枚 AA 電池接 \SI{3.0}{\ohm} 的比較。
+
+\sollabel{思路}(a) 比較倒數；(b) 分別寫出兩種接法的電流（串聯：電動勢、內阻都乘 $n$；並聯：電動勢不變、內阻除以 $n$），再比較分母。
+
+\sollabel{步驟}
+\textbf{(a)} 設 $R_{\min}$ 是最小的一個。$\frac{1}{R_{\text{並}}} = \frac{1}{R_{\min}} + (\text{其他正數}) > \frac{1}{R_{\min}}$。兩邊都是正數，倒數不等號反轉：$R_{\text{並}} < R_{\min}$。
+
+\textbf{(b)} 串聯：$I_{\text{串}} = \frac{n\emf}{R + nr}$。並聯：$I_{\text{並}} = \frac{\emf}{R + \frac{r}{n}} = \frac{n\emf}{nR + r}$（上下乘以 $n$）。
+兩者分子相同，所以 $I_{\text{串}} > I_{\text{並}}$ $\Leftrightarrow$ $R + nr < nR + r$ $\Leftrightarrow$ $(n - 1)r < (n - 1)R$ $\Leftrightarrow$ $r < R$（因 $n > 1$，可除以正數 $n - 1$）。
+
+\textbf{(c)} 串聯：$\frac{3.0}{3.0 + 0.40} \approx \SI{0.88}{A}$；並聯：$\frac{1.5}{3.0 + 0.10} \approx \SI{0.48}{A}$。$R = 3.0 > r = 0.20$，串聯較大 $\checkmark$。
+\begin{symlist}
+  n\emf,\ nr & 串聯電池組的電動勢和內阻 \\
+  \emf,\ \frac{r}{n} & 並聯電池組的電動勢和內阻
+\end{symlist}
+
+\sollabel{答案}(a)(b) 見上；(c) 串聯約 \SI{0.88}{A}，並聯約 \SI{0.48}{A}。
+
+\sollabel{檢查與意義}直覺：負載電阻大時，瓶頸在外面，提高「推力」（串聯加電動勢）最有效；負載電阻比內阻還小時，瓶頸在電池內部，降低內阻（並聯）最有效。這就是為什麼手電筒串聯電池。
+
+\sollabel{常見錯誤}(a) 忘記倒數會令不等號反轉；(b) 並聯內阻寫成 $nr$。
+\end{solbox}
+
+% ---------- 7.14 ----------
+\begin{solbox}{7.14}{估算：靜電放電}
+\sollabel{題目}人體 \SI{100}{pF}、\SI{10}{kV}，經 \SI{1.5}{k\ohm} 放電。估算電荷、能量、$\tau$、開始電流、峰值功率；解釋為何損壞晶片。
+
+\sollabel{思路}$Q = CV$、$E = \frac{1}{2}CV^2$、$\tau = RC$、$I_0 = \frac{V}{R}$、$P_0 = \frac{V^2}{R}$。
+
+\sollabel{步驟}
+\textbf{(a)} $Q = (100 \times 10^{-12})(10^4) = \SI{1e-6}{C} = \SI{1}{\micro C}$；$E = \frac{1}{2}(10^{-10})(10^4)^2 = \SI{5e-3}{J} = \SI{5}{mJ}$。
+
+\textbf{(b)} $\tau = 1500 \times 10^{-10} = \SI{1.5e-7}{s} = \SI{150}{ns}$；$I_0 = \frac{10^4}{1500} \approx \SI{6.7}{A}$；$P_0 = \frac{(10^4)^2}{1500} \approx \SI{6.7e4}{W}$。
+
+\textbf{(c)} 對人體：\SI{5}{mJ} 分散在身體和手指，電流只持續約十分之一微秒，遠低於令心臟顫動所需的時間，所以只覺「啪」一下。
+對晶片：晶片內電晶體的閘極絕緣層只有幾納米厚，十幾伏就能擊穿；幾安培的電流集中在微米大小的導線上，\SI{5}{mJ} 足以把它局部熔化。所以維修電子產品要戴接地手帶。
+\begin{symlist}
+  \SI{100}{pF},\ \SI{1.5}{k\ohm} & 電子業標準的「人體模型」參數
+\end{symlist}
+
+\sollabel{答案}(a) 約 \SI{1}{\micro C}、\SI{5}{mJ}；(b) 約 \SI{150}{ns}、\SI{7}{A}、\SI{7e4}{W}；(c) 見上。
+
+\sollabel{檢查與意義}峰值功率 \SI{67}{kW} 聽來驚人，但時間極短，能量只有 \SI{5}{mJ}——與相機閃光燈一樣，「功率大」不等於「能量大」。
+
+\sollabel{常見錯誤}pF 換算錯（$1\,\text{pF} = 10^{-12}\,\text{F}$）；把功率和能量混淆。
+\end{solbox}
+
+% ---------- 7.15 ----------
+\begin{solbox}{7.15}{無限梯形網絡}
+\sollabel{題目}無限梯子，每級串聯 $R$ 與並聯 $R$。(a) 證明自相似方程；(b) 解出 $\frac{R_{\text{等}}}{R}$；(c) $R = \SI{10}{\ohm}$ 的數值。
+
+\sollabel{思路}無限梯子拿走第一級，剩下的仍然是一模一樣的無限梯子，等效電阻也是 $R_{\text{等}}$。所以整個網絡 $=$ 第一個串聯 $R$ ＋（第一個並聯 $R$ $\parallel$ 剩下的 $R_{\text{等}}$）。
+
+\sollabel{步驟}
+\textbf{(a)} 由上述思路直接得 $R_{\text{等}} = R + \frac{RR_{\text{等}}}{R + R_{\text{等}}}$。
+
+\textbf{(b)} 移項後兩邊乘 $(R + R_{\text{等}})$：$(R_{\text{等}} - R)(R + R_{\text{等}}) = RR_{\text{等}}$，展開 $R_{\text{等}}^2 - R^2 = RR_{\text{等}}$，即
+\[
+R_{\text{等}}^2 - RR_{\text{等}} - R^2 = 0.
+\]
+令 $x = \frac{R_{\text{等}}}{R}$（兩邊除以 $R^2$）：$x^2 - x - 1 = 0$，二次公式 $x = \frac{1 \pm \sqrt{1 + 4}}{2} = \frac{1 \pm \sqrt{5}}{2}$。電阻必須為正，取 $x = \frac{1 + \sqrt{5}}{2} \approx 1.618$。
+
+\textbf{(c)} $R_{\text{等}} \approx \SI{16.18}{\ohm}$。$1.618\ldots$ 是\textbf{黃金比例}。
+\begin{symlist}
+  x = \frac{R_{\text{等}}}{R} & 等效電阻與單個電阻之比（無單位） \\
+  \frac{1 + \sqrt{5}}{2} & 黃金比例，約 1.618
+\end{symlist}
+
+\sollabel{答案}(a) 見上；(b) $\frac{1 + \sqrt{5}}{2} \approx 1.618$；(c) 約 \SI{16.2}{\ohm}。
+
+\sollabel{檢查與意義}合理範圍：只有第一級（$R$ 串聯 $R$，下面斷開）是 $2R$；第一級下面短路是 $R$。答案 $1.618R$ 在兩者之間 $\checkmark$。只取前三級計算：$R + R\parallel(R + R\parallel 2R) = R + R\parallel\frac{5R}{3} = R + \frac{5R}{8} = 1.625R$，已非常接近。
+
+\sollabel{常見錯誤}取了負根；以為無限多個電阻的總電阻是無限大（並聯令它收斂）。
+\end{solbox}
+
+% ---------- 7.16 ----------
+\begin{solbox}{7.16}{立方體網絡}
+\sollabel{題目}十二個 $R$ 組成立方體，求體對角線 $A$、$G$ 之間的等效電阻；$R = \SI{6}{\ohm}$、\SI{10}{V} 時的電流。
+
+\sollabel{思路}用\textbf{對稱性}：由 $A$ 看，三個鄰點 $B$、$D$、$E$ 的地位完全相同，所以電位相同；同樣 $G$ 的三個鄰點 $C$、$F$、$H$ 電位相同。
+同電位的點可以用導線連起來（塗成同一種顏色，\S\ref{sec:d7-series-parallel} 的塗色法），不改變任何電流。
+
+\sollabel{步驟}
+\textbf{(a)} 把 $B$、$D$、$E$ 塗成藍色（合併成一點），$C$、$F$、$H$ 塗成綠色。於是：
+\begin{itemize}
+  \item $A$ 到藍色：3 條邊（$AB$、$AD$、$AE$）並聯，$\frac{R}{3}$；
+  \item 藍色到綠色：6 條邊（$BC$、$BF$、$DC$、$DH$、$EF$、$EH$）並聯，$\frac{R}{6}$；
+  \item 綠色到 $G$：3 條邊並聯，$\frac{R}{3}$。
+\end{itemize}
+三段串聯：$R_{AG} = \frac{R}{3} + \frac{R}{6} + \frac{R}{3} = \frac{2R + R + 2R}{6} = \frac{5R}{6}$。
+
+\textbf{(b)} $R_{AG} = \frac{5 \times 6}{6} = \SI{5}{\ohm}$；總電流 $\frac{10}{5} = \SI{2.0}{A}$。由 $A$ 出發的 3 條邊各 $\frac{2.0}{3} \approx \SI{0.67}{A}$；
+中間 6 條各 $\frac{2.0}{6} \approx \SI{0.33}{A}$；到 $G$ 的 3 條各 \SI{0.67}{A}。
+\begin{symlist}
+  \frac{R}{3},\ \frac{R}{6} & 3 個或 6 個相同電阻並聯
+\end{symlist}
+
+\sollabel{答案}(a) $\frac{5R}{6}$；(b) \SI{2.0}{A}；兩端的邊各約 \SI{0.67}{A}，中間的邊各約 \SI{0.33}{A}。
+
+\sollabel{檢查與意義}節點 $B$：流進 \SI{0.67}{A}（由 $A$），流出 $BC$、$BF$ 各 \SI{0.33}{A} $\checkmark$。迴路 $A \to B \to C \to G$：$0.67 \times 6 + 0.33 \times 6 + 0.67 \times 6 = 4 + 2 + 4 = \SI{10}{V}$ $\checkmark$。
+這個題目顯示，對稱性加上「等電位點可以合併」，能把一個看似要解 12 個未知數的網絡變成簡單的串並聯。
+
+\sollabel{常見錯誤}數錯中間的邊數（是 6 條，不是 3 條或 12 條）；直接把 12 個電阻當作串聯或並聯。
+\end{solbox}
+
+\endgroup

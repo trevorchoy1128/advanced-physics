@@ -1,0 +1,2915 @@
+% ============================================================
+%  第六章  積分再探
+% ============================================================
+\chapter{積分再探}
+\label{ch:integrals}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 把積分理解為\textbf{「把很多很小的份量加起來」}，用黎曼和計算和估計面積；
+  \item 說明\textbf{微積分基本定理}為什麼成立：累加和變化率是一對互逆的運算；
+  \item 由速度求位移、由加速度求速度，並在 $v$--$t$ 圖上讀出「面積＝位移」；
+  \item 解釋不定積分的\textbf{積分常數}在物理中代表什麼（初始條件），並熟練使用常用積分表；
+  \item 用\textbf{換元積分}和\textbf{分部積分}計算物理中常見的積分；
+  \item 用定積分計算變力做的功（包括彈簧的 $\frac{1}{2}kx^2$）、平均值、總質量和總電荷；
+  \item 判斷「積到無限遠」的\textbf{廣義積分}何時有有限的答案，並算出把物體送離地球需要的能量；
+  \item 用\textbf{梯形法}在電腦或計算機上近似任何積分，並估計誤差。
+\end{enumerate}
+第 4、5 章問的是「變化得多快？」（微分）；第 7 章開始問反過來的問題：
+「知道每一刻變化得多快，\textbf{總共}變了多少？」這是物理中出現次數最多的數學運算之一。
+第 7 章已經用\textbf{面積}（越來越窄的長方形）和\textbf{反導數}（反過來微分）認識了積分，
+並憑直覺看到兩者的連結；本章把這些想法\textbf{正式化}，並推廣成一套可以處理各種物理問題的工具。
+
+\medskip
+\textbf{本章的故事線：}本章想回答一個問題——
+\textbf{「如果一個量每一刻都在變，怎樣求它的總和？」}
+等速行駛時，距離＝速度 × 時間；但如果速度每一刻都在變呢？
+我們先重溫第 7 章的做法，並把它寫成一般的定義：把時間切成很多小段，每段當作等速，再把各段加起來——這就是\textbf{黎曼和}與\textbf{定積分}（\S8.1）。
+這樣做很麻煩，幸好牛頓和萊布尼茲發現：累加就是微分的逆運算（\S8.2），
+於是由速度求位移變成「找一個函數，它的導數是速度」（\S8.3）。
+這種「反導數」有一個自由的常數，它的物理意義是\textbf{起點}（\S8.4）。
+不是所有函數都一眼看出反導數，所以我們學兩個最重要的技巧：換元（\S8.5）和分部（\S8.6）。
+有了工具，就可以計算功、平均值、總質量（\S8.7），甚至積到無限遠（\S8.8）；
+最後，對於沒有公式可用的積分，我們讓電腦用梯形法去算（\S8.9）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=1.0cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=5.4cm, align=center,
+              font=\small, minimum height=1.0cm},
+  q/.style={font=\scriptsize, text=qmred, align=left, right, xshift=2mm, text width=6.8cm},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S8.1 積分＝累加\\\textbf{黎曼和與面積}};
+  \node[sec, below=of s1] (s2) {\S8.2 微積分基本定理\\\textbf{累加與變化率互逆}};
+  \node[sec, below=of s2] (s3) {\S8.3 由速度到位移\\\textbf{$v$--$t$ 圖下的面積}};
+  \node[sec, below=of s3] (s4) {\S8.4 不定積分與積分常數\\\textbf{初始條件、積分表}};
+  \node[sec, below=of s4] (s5) {\S8.5 換元積分\\\textbf{把複雜變簡單}};
+  \node[sec, below=of s5] (s6) {\S8.6 分部積分\\\textbf{乘積的積分}};
+  \node[sec, below=of s6] (s7) {\S8.7 物理應用\\\textbf{功、平均值、總質量}};
+  \node[sec, below=of s7] (s8) {\S8.8 廣義積分\\\textbf{積到無限遠}};
+  \node[sec, below=of s8, draw=qmred, fill=qmred!6] (s9) {\S8.9 數值積分\\\textbf{梯形法}};
+  \draw (s1) -- node[q] {每次都要把無數個小長方形加起來嗎？有沒有捷徑？} (s2);
+  \draw (s2) -- node[q] {這個捷徑怎樣用在最基本的物理問題：由速度求位置？} (s3);
+  \draw (s3) -- node[q] {反導數不是唯一的——多出來的常數有什麼意思？} (s4);
+  \draw (s4) -- node[q] {積分表裡沒有的函數，例如 $\sin(\omega t)$、$x\,\ee^{-x^2}$，怎麼辦？} (s5);
+  \draw (s5) -- node[q] {兩個函數相乘，例如 $t\,\ee^{-t}$，換元也沒用，怎麼辦？} (s6);
+  \draw (s6) -- node[q] {有了工具，積分在物理裡到底用來算什麼？} (s7);
+  \draw (s7) -- node[q] {把火箭送到「無限遠」，所需的功是無限大嗎？} (s8);
+  \draw (s8) -- node[q] {如果根本找不到反導數，或者只有實驗數據，怎麼積？} (s9);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭旁的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:ch6-map}
+\end{figure}
+% ------------------------------------------------------------
+\clearpage
+\section{積分＝累加：黎曼和與面積}
+\label{sec:ch6-riemann}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  第 4、5 章學會了由位置求速度：速度是位置的\textbf{變化率}，$v = \frac{\dd x}{\dd t}$。
+  第 7 章「積分入門」走了反方向：用 $v$--$t$ 圖下的\textbf{面積}（越來越窄的長方形、求和符號 $\sum$、極限）
+  和\textbf{反導數}（反過來微分）認識了積分，並直覺地看到兩者的連結。
+  這一節\textbf{快速重溫}第 7 章的「面積」這條路，並把黎曼和與定積分寫成更一般的正式定義（代表點可以任選）。
+  要回答的問題仍然是：\textbf{如果一個量每一刻都在變，怎樣把它「加起來」？}
+  如果你對第 7 章已經很有把握，可以較快地讀過本節。
+\end{bridge}
+
+\subsection{重溫：速度一直在變，走了多遠？}
+
+先用第 7 章 \S7.1、\S7.2 的例子重溫一次基本想法。如果一輛巴士以 $15\ \si{\metre\per\second}$ 的\textbf{固定}速度行駛 $40\ \mathrm{s}$，
+它走了多遠？小學就會：
+\[
+  \text{距離} = \text{速度} \times \text{時間} = 15\ \si{\metre\per\second} \times 40\ \mathrm{s} = 600\ \mathrm{m}.
+\]
+但真實的巴士不會以固定速度行駛：它由車站開出，先加速，再減速，在紅燈前停下。
+「速度 × 時間」這條公式只在速度\textbf{不變}時成立。速度一直在變的時候，應該用哪一個速度去乘？
+
+第 7 章的想法是：\textbf{把時間切成很多小段}。在每一小段裡，速度變化不大，可以\textbf{當作}不變；
+於是每一小段的距離約等於「那一段的速度 × 那一段的時間」。最後把所有小段的距離加起來。
+小段切得越細，「當作不變」這個近似就越好。這就是積分的全部想法，可以整理成四步：
+
+\begin{keyidea}[積分的核心想法：切碎 \ensuremath{\rightarrow} 近似 \ensuremath{\rightarrow} 加起來 \ensuremath{\rightarrow} 取極限]
+\begin{enumerate}
+  \item \textbf{切碎}：把整段（時間、長度……）切成 $n$ 小段；
+  \item \textbf{近似}：每一小段裡，把變化的量當作常數；
+  \item \textbf{加起來}：把各小段的「常數 × 小段長度」加總；
+  \item \textbf{取極限}：讓小段越來越細（$n \to \infty$），近似變成準確。
+\end{enumerate}
+\end{keyidea}
+
+\subsection{在圖上看：距離就是面積}
+
+第 7 章 \S7.1 已經看到這件事，這裡用圖重溫。先看等速的情形。把速度 $v$ 畫在縱軸、時間 $t$ 畫在橫軸，等速運動是一條水平線（圖 \ref{fig:ch6-area-idea} 左）。
+「速度 × 時間」正好是水平線下方那個\textbf{長方形的面積}：高是速度，寬是時間。
+面積的「單位」也對：$\si{\metre\per\second} \times \mathrm{s} = \mathrm{m}$，是距離。
+
+速度在變的時候（圖 \ref{fig:ch6-area-idea} 右），把時間切成小段，每段畫一個窄長方形，
+高度取那一段開頭的速度。每個窄長方形的面積約等於那一段走的距離，
+所有窄長方形的面積加起來，就約等於總距離。
+長方形越窄，它們合起來就越貼近曲線下方的區域。所以：
+
+\begin{keyidea}
+  \textbf{變速運動走過的距離，等於 $v$--$t$ 圖上曲線下方的面積。}
+  更一般地：\textbf{一個「變化率」對時間的累加，等於它的圖像下方的面積。}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=left, width=6.6cm, height=5.2cm,
+    xmin=0, xmax=50, ymin=0, ymax=22,
+    xlabel={$t$ (s)}, ylabel={$v$ ($\si{\metre\per\second}$)},
+    axis lines=left, tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot[fill=qmblue!15, draw=none] coordinates {(0,0) (0,15) (40,15) (40,0)} -- cycle;
+  \addplot[qmblue, very thick] coordinates {(0,15) (40,15)};
+  \node[font=\small, fill=qmblue!15, inner sep=1pt, align=center] at (axis cs:20,7.5) {① 面積 $= 15 \times 40$\\$= 600\ \mathrm{m}$};
+  \node[font=\scriptsize, anchor=south] at (axis cs:20,15.5) {等速 $15\ \si{\metre\per\second}$};
+\end{axis}
+\begin{axis}[
+    at={(left.east)}, anchor=west, xshift=1.6cm,
+    width=6.6cm, height=5.2cm,
+    xmin=0, xmax=40, ymin=0, ymax=22,
+    xlabel={$t$ (s)}, ylabel={$v$ ($\si{\metre\per\second}$)},
+    axis lines=left, tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot[ybar interval, fill=qmorange!25, draw=qmorange!80!black, samples=9, domain=0:40]
+      {15*sin(deg(pi*x/40))^1.0 + 2};
+  \addplot[qmblue, very thick, domain=0:40, samples=80] {15*sin(deg(pi*x/40)) + 2};
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (axis cs:30,20.5) {② 真實速度曲線};
+  \node[font=\scriptsize, fill=qmorange!25, inner sep=1pt, align=center] at (axis cs:20,5) {③ 窄長方形\\面積之和};
+\end{axis}
+\end{tikzpicture}
+\caption{距離＝$v$--$t$ 圖下的面積。左：① 等速運動，距離是長方形的面積。
+右：② 速度一直在變（藍色曲線），③ 把時間切成 8 段，每段用一個長方形（高度取該段開頭的速度）近似，
+長方形面積之和就是距離的近似值。段數越多，近似越好。}
+\label{fig:ch6-area-idea}
+\end{figure}
+
+\subsection{黎曼和}
+
+第 7 章 \S7.3、\S7.4 已經用求和符號寫出左和、右和，並用它們的極限定義了曲線下的面積。
+這裡把它寫成更一般的形式：每一段的高度可以取該段中\textbf{任何}一點的函數值。設 $f(x)$ 是定義在區間 $[a, b]$ 上的函數（$x$ 可以是時間、位置或任何量）。
+
+\begin{definition}[黎曼和]
+  把 $[a, b]$ 等分成 $n$ 小段，每段寬
+  \begin{equation}
+    \Delta x = \frac{b - a}{n}
+    \label{eq:ch6-dx}
+  \end{equation}
+  \begin{symlist}
+    a,\ b & 區間的起點和終點（例如開始和結束的時間）。 \\
+    n & 小段的數目，一個正整數。由我們自己選擇，越大越精細。 \\
+    \Delta x & 每一小段的寬度。$\Delta$（希臘字母 delta）讀作「變化量」或「一小段」。單位和 $x$ 相同。
+  \end{symlist}
+  分點是 $x_0 = a,\ x_1 = a + \Delta x,\ x_2 = a + 2\Delta x,\ \ldots,\ x_n = b$。
+  在每一小段 $[x_{i-1}, x_i]$ 裡選一點 $x_i^*$，把
+  \begin{equation}
+    S_n = \sum_{i=1}^{n} f(x_i^*)\,\Delta x = f(x_1^*)\,\Delta x + f(x_2^*)\,\Delta x + \cdots + f(x_n^*)\,\Delta x
+    \label{eq:ch6-riemann}
+  \end{equation}
+  稱為 $f$ 在 $[a,b]$ 上的\kw{黎曼和}{Riemann sum}。
+\end{definition}
+
+\begin{symlist}
+  S_n & 用 $n$ 個長方形得到的近似總和。 \\
+  \sum_{i=1}^{n} & 求和符號（希臘大寫字母 sigma）：讓 $i$ 由 1 數到 $n$，把後面的式子逐一加起來。 \\
+  i & 小段的編號（第 1 段、第 2 段……），只是一個「計數器」，最後不會出現在答案中。 \\
+  x_i^* & 第 $i$ 段裡選出來的「代表點」。選左端點、右端點或中點都可以（見下文）。 \\
+  f(x_i^*) & 代表點上的函數值，也就是第 $i$ 個長方形的\textbf{高}。 \\
+  f(x_i^*)\,\Delta x & 第 $i$ 個長方形的面積：高 × 寬。
+\end{symlist}
+
+\begin{mathnote}[重溫：求和符號 $\sum$ 怎樣讀？（第 7 章 \S7.3）]
+  \[
+    \sum_{i=1}^{4} i^2 = 1^2 + 2^2 + 3^2 + 4^2 = 30
+  \]
+  讀作「$i$ 由 1 到 4，把 $i^2$ 加起來」。下面的 $i=1$ 是起點，上面的 4 是終點，右邊是每一項的樣子。
+  它只是「$+$ 號很多時」的簡寫，沒有新的數學。
+\end{mathnote}
+
+代表點 $x_i^*$ 最常見的三種選法（圖 \ref{fig:ch6-riemann-types}）：
+\begin{itemize}
+  \item \textbf{左端點}：$x_i^* = x_{i-1}$，得到\textbf{左和} $L_n$；
+  \item \textbf{右端點}：$x_i^* = x_i$，得到\textbf{右和} $R_n$；
+  \item \textbf{中點}：$x_i^* = \frac{x_{i-1} + x_i}{2}$，得到\textbf{中點和} $M_n$。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{rsum/.style={width=5.4cm, height=5.0cm, xmin=0, xmax=2.2, ymin=0, ymax=4.6,
+    axis lines=left, xtick={0,0.5,1,1.5,2}, xticklabels={0,,1,,2}, ytick={0,1,2,3,4},
+    tick label style={font=\scriptsize}, clip=false}}
+\begin{axis}[rsum, name=A, title={\small ① 左和 $L_4 = 1.75$}]
+  \addplot[ybar interval, fill=qmteal!25, draw=qmteal] coordinates {(0,0) (0.5,0.25) (1,1) (1.5,2.25) (2,2.25)};
+  \addplot[qmblue, very thick, domain=0:2.1, samples=60] {x^2};
+\end{axis}
+\begin{axis}[rsum, name=B, at={(A.east)}, anchor=west, xshift=0.6cm, title={\small ② 右和 $R_4 = 3.75$}]
+  \addplot[ybar interval, fill=qmorange!25, draw=qmorange] coordinates {(0,0.25) (0.5,1) (1,2.25) (1.5,4) (2,4)};
+  \addplot[qmblue, very thick, domain=0:2.1, samples=60] {x^2};
+\end{axis}
+\begin{axis}[rsum, name=C, at={(B.east)}, anchor=west, xshift=0.6cm, title={\small ③ 中點和 $M_4 = 2.625$}]
+  \addplot[ybar interval, fill=qmpurple!20, draw=qmpurple] coordinates {(0,0.0625) (0.5,0.5625) (1,1.5625) (1.5,3.0625) (2,3.0625)};
+  \addplot[qmblue, very thick, domain=0:2.1, samples=60] {x^2};
+\end{axis}
+\end{tikzpicture}
+\caption{用 4 個長方形近似 $y = x^2$ 在 $[0,2]$ 下方的面積（真值 $\frac{8}{3} \approx 2.667$）。
+① 左和：高度取每段左端的函數值；因為 $x^2$ 在遞增，每個長方形都比曲線矮，所以 $L_4$ 偏小。
+② 右和：高度取右端，每個長方形都比曲線高，$R_4$ 偏大。
+③ 中點和：高度取中點，長方形一部分在曲線上方、一部分在下方，誤差互相抵消，最接近真值。}
+\label{fig:ch6-riemann-types}
+\end{figure}
+
+\begin{example}[手算黎曼和]
+  用 $n = 4$ 的左和、右和、中點和，估計 $y = x^2$ 在 $0 \le x \le 2$ 下方的面積。
+\end{example}
+\begin{solution}
+  \textbf{第一步：求寬度。}由式 \eqref{eq:ch6-dx}，$\Delta x = \frac{2 - 0}{4} = 0.5$。
+  分點是 $0,\ 0.5,\ 1,\ 1.5,\ 2$。
+
+  \textbf{第二步：左和。}左端點是 $0,\ 0.5,\ 1,\ 1.5$，函數值 $0,\ 0.25,\ 1,\ 2.25$：
+  \[
+    L_4 = (0 + 0.25 + 1 + 2.25) \times 0.5 = 3.5 \times 0.5 = 1.75 .
+  \]
+  \textbf{第三步：右和。}右端點是 $0.5,\ 1,\ 1.5,\ 2$，函數值 $0.25,\ 1,\ 2.25,\ 4$：
+  \[
+    R_4 = (0.25 + 1 + 2.25 + 4) \times 0.5 = 7.5 \times 0.5 = 3.75 .
+  \]
+  \textbf{第四步：中點和。}中點是 $0.25,\ 0.75,\ 1.25,\ 1.75$，函數值 $0.0625,\ 0.5625,\ 1.5625,\ 3.0625$：
+  \[
+    M_4 = (0.0625 + 0.5625 + 1.5625 + 3.0625) \times 0.5 = 5.25 \times 0.5 = 2.625 .
+  \]
+  真值是 $\frac{8}{3} \approx 2.667$（第 7 章 \S7.5 已用阿基米德的方法算出；下一節會用基本定理一行驗證）。左和太小，右和太大，中點和只差約 $0.04$。
+\end{solution}
+
+\subsection{取極限：定積分}
+
+表 \ref{tab:ch6-riemann-n} 列出 $n$ 越來越大時三種黎曼和的值。它們都在逼近同一個數 $2.6667$。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}r c c c c@{}}
+\toprule
+$n$ & $\Delta x$ & 左和 $L_n$ & 右和 $R_n$ & 中點和 $M_n$ \\
+\midrule
+4 & 0.5 & 1.7500 & 3.7500 & 2.6250 \\
+10 & 0.2 & 2.2800 & 3.0800 & 2.6600 \\
+100 & 0.02 & 2.6268 & 2.7068 & 2.666\,600 \\
+1000 & 0.002 & 2.6627 & 2.6707 & 2.666\,666 \\
+\midrule
+$\infty$ & $\to 0$ & \multicolumn{3}{c}{$\frac{8}{3} = 2.666\,666\ldots$} \\
+\bottomrule
+\end{tabular}
+\caption{$y = x^2$ 在 $[0,2]$ 的黎曼和（用 python 計算）。$n$ 每大 10 倍，左和、右和的誤差約小 10 倍，
+中點和的誤差約小 100 倍（\S8.9 會解釋原因）。}
+\label{tab:ch6-riemann-n}
+\end{table}
+
+第 7 章 \S7.6 已經介紹了積分符號 $\int_a^b f(x)\,\dd x$ 每一部分的意思。下面是正式的定義，和第 7 章唯一的分別是代表點可以任選。
+
+\begin{definition}[定積分]
+  當 $n \to \infty$（每一小段的寬度 $\Delta x \to 0$）時，如果黎曼和趨近一個確定的數（不論代表點怎樣選），
+  這個數就叫做 $f$ 由 $a$ 到 $b$ 的\kw{定積分}{definite integral}：
+  \begin{equation}
+    \int_a^b f(x)\,\dd x = \lim_{n \to \infty} \sum_{i=1}^{n} f(x_i^*)\,\Delta x
+    \label{eq:ch6-defint}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  \int & 積分符號。它是一個拉長的 S，來自拉丁文 \textit{summa}（總和）——提醒我們積分就是\textbf{加總}。 \\
+  a,\ b & \kw{積分下限}{lower limit}與\kw{積分上限}{upper limit}：由哪裡加到哪裡。 \\
+  f(x) & \kw{被積函數}{integrand}：要加起來的量（例如每一刻的速度）。 \\
+  \dd x & 「無限窄的一小段 $x$」，是 $\Delta x$ 在極限下的樣子。它也告訴我們\textbf{對哪一個變數}積分。 \\
+  \lim_{n\to\infty} & 極限：$n$ 無限增大時，式子趨近的值（第 4、5 章導數的定義用過同樣的概念；第 7 章 \S7.4 用它定義曲線下的面積）。
+\end{symlist}
+
+把式 \eqref{eq:ch6-defint} 兩邊逐項對照，符號的來源一目了然：
+\[
+  \underbrace{\sum_{i=1}^{n}}_{\text{有限個相加}} \ \underbrace{f(x_i^*)}_{\text{高}}\ \underbrace{\Delta x}_{\text{寬}}
+  \qquad \xrightarrow{\ n \to \infty\ } \qquad
+  \underbrace{\int_a^b}_{\text{無限個相加}} \ \underbrace{f(x)}_{\text{高}}\ \underbrace{\dd x}_{\text{無限窄的寬}} .
+\]
+萊布尼茲在十七世紀發明這個記號時，正是這樣想的：$\sum$ 變成拉長的 $\int$，$\Delta x$ 變成 $\dd x$。
+
+\conceptcard{定積分}{definite integral}
+{把區間切成無限多個無限窄的小段，每段「函數值 × 寬度」，全部加起來的極限。幾何上是曲線下方的（有正負號的）面積。}
+{$\displaystyle\int_0^2 x^2\,\dd x = \frac{8}{3}$；巴士的速度 $v(t)$ 由 $t = 0$ 積到 $t = 40\ \mathrm{s}$，得到它走過的位移（單位 m）。}
+{由速度求位移、由功率求能量（電費單的「度數」就是功率對時間的積分）、由流量求總水量、由密度求總質量；
+ 天文台由每分鐘的降雨率求一小時的總雨量。}
+{積分像\textbf{數硬幣}：一大堆面值不同的硬幣，你把每一枚的面值加起來。黎曼和是「把每一小段當作一枚硬幣」，
+ 定積分是硬幣切得無限小、數目無限多時的總值。}
+
+\subsection{被積函數的單位：積分的單位＝被積函數的單位 × 自變數的單位}
+
+因為積分是「高 × 寬」的總和，積分的單位是被積函數的單位乘上 $\dd x$ 的單位。這條規則非常有用：
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+被積函數 & 積分變數 & 積分的意義 & 單位 \\
+\midrule
+速度 $v(t)$，$\si{\metre\per\second}$ & 時間 $t$，s & 位移 & $\si{\metre\per\second} \times \mathrm{s} = \mathrm{m}$ \\
+功率 $P(t)$，kW & 時間 $t$，h & 能量（電費的「度」） & $\mathrm{kW} \times \mathrm{h} = \mathrm{kWh}$ \\
+力 $F(x)$，N & 位置 $x$，m & 功（\S8.7） & $\mathrm{N} \times \mathrm{m} = \mathrm{J}$ \\
+線密度 $\lambda(x)$，$\si{\kilogram\per\metre}$ & 位置 $x$，m & 總質量（\S8.7） & $\si{\kilogram\per\metre} \times \mathrm{m} = \mathrm{kg}$ \\
+電流 $I(t)$，A & 時間 $t$，s & 流過的總電荷 & $\mathrm{A} \times \mathrm{s} = \mathrm{C}$ \\
+降雨率 $r(t)$，$\si{\milli\metre\per\hour}$ & 時間 $t$，h & 總雨量 & $\si{\milli\metre\per\hour} \times \mathrm{h} = \mathrm{mm}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+所以「面積」只是一個幾何上的比喻：在物理裡，曲線下方的「面積」可以是距離、能量、質量、電荷……
+它的單位由兩條軸的單位相乘決定。
+
+\subsection{有正負號的面積}
+
+第 7 章 \S7.7 已經看過：如果 $f(x)$ 在某些地方是負的（曲線在橫軸下方），黎曼和裡那些長方形的「高」是負數，面積也就\textbf{算成負}。
+所以定積分算的是\textbf{橫軸上方面積減去橫軸下方面積}（圖 \ref{fig:ch6-signed}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11cm, height=5.6cm,
+    xmin=0, xmax=6.8, ymin=-1.5, ymax=1.6,
+    axis lines=left, xlabel={$t$}, ylabel={$v$},
+    xtick={0,3.14159,6.28318}, xticklabels={0,$\pi$,$2\pi$},
+    ytick={-1,1}, tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \draw[qmgray] (axis cs:0,0) -- (axis cs:6.8,0);
+  \addplot[name path=f, qmblue, very thick, domain=0:6.28318, samples=100] {sin(deg(x))};
+  \path[name path=axisline] (axis cs:0,0) -- (axis cs:6.28318,0);
+  \addplot[qmteal!30] fill between[of=f and axisline, soft clip={domain=0:3.14159}];
+  \addplot[qmorange!30] fill between[of=f and axisline, soft clip={domain=3.14159:6.28318}];
+  \node[font=\small] at (axis cs:1.5708,0.45) {① $+2$};
+  \node[font=\small] at (axis cs:4.7124,-0.45) {② $-2$};
+  \node[font=\scriptsize, anchor=west, align=left, fill=white, inner sep=1pt] at (axis cs:6.4,0.9) {③ 總和\\$= 0$};
+\end{axis}
+\end{tikzpicture}
+\caption{有正負號的面積。$v(t) = \sin t$（例如一個來回擺動的物體的速度）。
+① 在 $0 < t < \pi$，速度為正（向前走），面積 $+2$；
+② 在 $\pi < t < 2\pi$，速度為負（向後走），面積 $-2$；
+③ 定積分 $\int_0^{2\pi} \sin t\,\dd t = 0$：物體回到起點，\textbf{位移}是零，但它其實走了 $4$ 個單位的\textbf{路程}。}
+\label{fig:ch6-signed}
+\end{figure}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}定積分把「每一刻的變化率」轉成「總變化」，是物理學「由局部推到整體」的基本工具。
+牛頓力學告訴我們每一刻的加速度，積分告訴我們整段運動；電磁學告訴我們每一小段電線產生的磁場，積分告訴我們整條電線的磁場（冊D）。
+有正負號這件事也有物理意義：\textbf{位移}有方向，向後走會抵消向前走。
+
+\medskip
+\textbf{接近理想的例子：}速度變化平滑的運動（汽車在高速公路上），只要幾十個小段就能算得很準。
+
+\textbf{不適用的例子：}被積函數有無限大的跳躍（例如 $\frac{1}{x}$ 在 $x = 0$ 附近），簡單的黎曼和不一定收斂——\S8.8 會處理這種情況。
+
+\textbf{科技應用：}GPS 手錶和跑步程式每秒記錄一次速度，把 $v \times 1\ \mathrm{s}$ 累加，得到你跑了多遠——它們在做黎曼和。
+（汽車的里程表則是數車輪轉了多少圈，每圈加上一個輪周長，是另一種「切碎再加起來」。）
+\end{physmeaning}
+
+\begin{simplebox}
+  積分就是「切碎再加起來」。要算一個一直在變的量的總和，就把時間切成很多小段，每段當作不變，
+  算出每段的貢獻，再全部加起來。段數越多越準；無限多段時，就是準確的答案，也是圖上曲線下方的面積。
+\end{simplebox}
+
+\begin{think}[常見誤解：「積分就是求面積。」]
+  「面積」只是積分的一個圖像。積分的本質是\textbf{累加}：它的結果可以是距離、能量、電荷、質量，
+  單位由被積函數和 $\dd x$ 決定，不一定是 $\mathrm{m}^2$。而且積分的「面積」有正負號：
+  曲線在橫軸下方時，貢獻是負的，這和日常的「面積一定是正數」不同。
+\end{think}
+
+\begin{think}[常見誤解：「$\dd x$ 只是裝飾，可以省略。」]
+  不可以。$\dd x$ 是長方形的「寬」，沒有它，積分就只是把無限多個高度加起來（結果會是無限大）。
+  它也告訴你對哪一個變數積分：$\int t\,x\,\dd t$ 和 $\int t\,x\,\dd x$ 是完全不同的兩件事。
+  最後，它帶有單位——積分的單位要乘上 $\dd x$ 的單位。
+\end{think}
+
+\begin{example}[天文台的雨量]
+  某次暴雨中，天文台量得的降雨率（每小時多少毫米）如下，每 10 分鐘記錄一次：
+  \begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}l c c c c c c@{}}
+  \toprule
+  時間（分鐘） & 0 & 10 & 20 & 30 & 40 & 50 \\
+  降雨率（$\si{\milli\metre\per\hour}$） & 20 & 60 & 110 & 90 & 50 & 30 \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  假設每 10 分鐘內降雨率不變（等於該段開頭的讀數），估計這一小時的總雨量。
+  香港天文台在「過去一小時錄得超過 70 毫米」的雨量時會發出黑色暴雨警告信號，這次會嗎？
+\end{example}
+\begin{solution}
+  這是左和。每段寬 $\Delta t = 10\ \text{分鐘} = \frac{1}{6}\ \mathrm{h}$（要換成小時，單位才能約掉）。
+  \[
+    \text{總雨量} \approx (20 + 60 + 110 + 90 + 50 + 30)\ \si{\milli\metre\per\hour} \times \frac{1}{6}\ \mathrm{h}
+    = 360 \times \frac{1}{6}\ \mathrm{mm} = 60\ \mathrm{mm}.
+  \]
+  約 60 mm，未達黑雨的 70 mm（但已超過紅雨的 50 mm）。
+  注意：如果只看最高的降雨率「每小時 110 mm」就以為一小時下了 110 mm，是錯的——降雨率一直在變，要累加。
+\end{solution}
+
+\begin{example}[電費：功率對時間的累加]
+  一部冷氣機開機後的功率（kW）大約是：頭 1 小時 $1.8\ \mathrm{kW}$（室溫高，壓縮機全速），
+  之後 3 小時平均 $0.9\ \mathrm{kW}$。它 4 小時共用了多少度電？若每度電約 1.3 港元，電費約多少？
+\end{example}
+\begin{solution}
+  功率是「每小時用多少度電」的變化率，能量是它對時間的累加：
+  \[
+    E = 1.8\ \mathrm{kW} \times 1\ \mathrm{h} + 0.9\ \mathrm{kW} \times 3\ \mathrm{h} = 1.8 + 2.7 = 4.5\ \mathrm{kWh}.
+  \]
+  4.5 度電，電費約 $4.5 \times 1.3 \approx 5.9$ 港元。這是只有兩個「長方形」的黎曼和；
+  智能電錶每幾分鐘記錄一次功率，長方形窄得多，算得更準。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{微積分基本定理：累加與變化率互逆}
+\label{sec:ch6-ftc}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節把積分定義為黎曼和的極限。可是用定義去算，要先寫出 $n$ 個長方形、加起來、再取極限——
+  第 7 章為了 $\int_0^b x^2\,\dd x$，就需要平方和公式和一整節的推導。
+  第 7 章 \S7.10 已經用直覺看到了捷徑：面積等於反導數在兩端的差。
+  這一節把它\textbf{準確地陳述並證明}，說明它成立的條件，回答：
+  \textbf{為什麼可以不做無限多次加法就算出積分？這條捷徑什麼時候可以用？}答案是微積分最重要的一個定理。
+\end{bridge}
+
+\subsection{問題：水缸裡有多少水？}
+
+想像一個水缸，水龍頭的流量（每秒流進多少公升）隨時間改變，記作 $f(t)$。
+設 $A(t)$ 是由 $0$ 到時刻 $t$ 為止，流進水缸的總水量。
+
+兩個量之間有兩種關係，它們是同一件事的兩面：
+\begin{itemize}
+  \item \textbf{累加}：總水量是流量的累加，$A(t) = \int_0^t f(s)\,\dd s$（上一節）。
+  \item \textbf{變化率}：流量是總水量「增加得多快」，$f(t) = \frac{\dd A}{\dd t}$（第 5 章）。
+\end{itemize}
+如果這兩句話都對，那麼\textbf{積分和微分就是互相抵消的一對運算}——就像乘 2 和除以 2。
+這就是微積分基本定理。下面把它說清楚。
+
+\subsection{累積函數}
+
+\begin{definition}[累積函數]
+  固定下限 $a$，讓上限變成一個變數 $x$，定義
+  \begin{equation}
+    A(x) = \int_a^x f(t)\,\dd t
+    \label{eq:ch6-accum}
+  \end{equation}
+  $A(x)$ 稱為 $f$ 的\kw{累積函數}{accumulation function}：由 $a$ 累加到 $x$ 為止的總量（第 7 章 \S7.10 稱它為面積函數）。
+\end{definition}
+
+\begin{symlist}
+  A(x) & 累積函數：曲線 $y = f(t)$ 下方、由 $t = a$ 到 $t = x$ 的（有正負號的）面積。它是 $x$ 的函數。 \\
+  a & 固定的起點。 \\
+  x & 可以移動的終點；$A$ 會隨 $x$ 改變。 \\
+  t & 積分變數，只在積分「內部」用來掃過 $a$ 到 $x$。叫 $t$、$s$ 或 $u$ 都一樣，所以稱為\kw{啞變數}{dummy variable}。
+\end{symlist}
+
+\begin{think}[容易混淆：$x$ 和 $t$]
+  在式 \eqref{eq:ch6-accum} 裡，$x$ 是「加到哪裡」，$t$ 是「正在加的位置」。
+  好比計算「由一月一日到今天的總開支」：「今天」是 $x$，逐日翻查帳簿時「正在看的那一天」是 $t$。
+  答案只依賴「今天」是哪一天，不依賴你用什麼名字稱呼那個翻查中的日子。
+  所以 $\int_a^x f(t)\,\dd t = \int_a^x f(s)\,\dd s$，但不可以寫成 $\int_a^x f(x)\,\dd x$——那會把兩種角色混在一起。
+\end{think}
+
+\subsection{定理的第一部分：累積函數的導數就是被積函數}
+
+現在問：\textbf{$A(x)$ 增加得多快？}也就是求 $A'(x)$。
+第 7 章 \S7.10 已經用「油漆掃」的直覺回答過；這裡重溫同一個論證，並把它需要的條件說清楚。
+按照第 4、5 章導數的定義，要看 $x$ 增加一點點 $h$ 時，$A$ 增加多少（圖 \ref{fig:ch6-ftc-strip}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11.5cm, height=6.4cm,
+    xmin=0, xmax=5.2, ymin=0, ymax=3.6,
+    axis lines=left, xlabel={$t$}, ylabel={$f(t)$},
+    xtick={0.5,3,3.5}, xticklabels={$a$,$x$,$x+h$},
+    ytick=\empty, label style={font=\small}, clip=false]
+  \addplot[name path=f, qmblue, very thick, domain=0.2:5, samples=100] {1+0.5*x+0.35*sin(deg(2*x))};
+  \path[name path=ax] (axis cs:0,0) -- (axis cs:5.2,0);
+  \addplot[qmteal!25] fill between[of=f and ax, soft clip={domain=0.5:3}];
+  \addplot[qmorange!45] fill between[of=f and ax, soft clip={domain=3:3.5}];
+  \draw[qmgray] (axis cs:0.5,0) -- (axis cs:0.5,{1+0.25+0.35*sin(deg(1))});
+  \draw[dashed, qmred, thick] (axis cs:3,{1+1.5+0.35*sin(deg(6))}) -- (axis cs:3.5,{1+1.5+0.35*sin(deg(6))});
+  \node[font=\small, fill=qmteal!25, inner sep=1pt] at (axis cs:1.75,0.9) {① $A(x)$};
+  \node[font=\small, fill=white, inner sep=1pt, anchor=west] at (axis cs:3.9,0.6) {② 細條面積 $= A(x+h) - A(x)$};
+  \draw[->, qmgray] (axis cs:3.88,0.6) -- (axis cs:3.3,0.9);
+  \node[font=\small, fill=white, inner sep=1pt, anchor=west] at (axis cs:3.9,1.6) {③ 高度 $\approx f(x)$};
+  \draw[->, qmgray] (axis cs:3.88,1.6) -- (axis cs:3.5,2.35);
+  \draw[<->, qmgray] (axis cs:3,-0.75) -- node[below, font=\scriptsize] {④ 寬 $h$} (axis cs:3.5,-0.75);
+\end{axis}
+\end{tikzpicture}
+\caption{微積分基本定理的圖解。① 綠色區域是累積函數 $A(x)$。
+② 把終點由 $x$ 推到 $x + h$，面積多了一條細條（橙色）；
+③ 細條很窄時，它幾乎是一個高 $f(x)$ 的長方形（紅色虛線）；④ 它的寬是 $h$。
+所以 $A(x+h) - A(x) \approx f(x)\,h$，也就是 $\frac{A(x+h) - A(x)}{h} \approx f(x)$。}
+\label{fig:ch6-ftc-strip}
+\end{figure}
+
+一步一步來：
+\begin{enumerate}
+  \item \textbf{多出來的面積。}終點由 $x$ 移到 $x + h$，累積的面積多了一條細條：
+        \[ A(x+h) - A(x) = \int_x^{x+h} f(t)\,\dd t . \]
+  \item \textbf{細條近似長方形。}$h$ 很小時，$f$ 在這段裡幾乎不變（假設 $f$ 是連續函數，即圖像沒有斷開），
+        細條的面積約等於「高 $f(x)$ × 寬 $h$」：
+        \[ A(x+h) - A(x) \approx f(x)\,h . \]
+  \item \textbf{除以 $h$。}這正是第 4、5 章導數定義裡的「差商」：
+        \[ \frac{A(x+h) - A(x)}{h} \approx f(x) . \]
+  \item \textbf{取極限。}$h \to 0$ 時，細條越來越窄，「$\approx$」越來越準，極限時變成等號。左邊的極限正是 $A'(x)$。
+\end{enumerate}
+
+\begin{keyidea}[微積分基本定理（第一部分）]
+  若 $f$ 是連續函數，則
+  \begin{equation}
+    \frac{\dd}{\dd x}\int_a^x f(t)\,\dd t = f(x)
+    \label{eq:ch6-ftc1}
+  \end{equation}
+  \textbf{先積分再微分，回到原來的函數。}
+\end{keyidea}
+
+\begin{symlist}
+  \frac{\dd}{\dd x} & 對 $x$ 求導數（第 5 章）。 \\
+  \int_a^x f(t)\,\dd t & 累積函數 $A(x)$，式 \eqref{eq:ch6-accum}。 \\
+  f(x) & 被積函數在\textbf{終點} $x$ 的值。注意變數由 $t$ 換成了 $x$。
+\end{symlist}
+
+用水缸來說：「總水量增加的速率，就是此刻的流量」——幾乎是廢話。
+但數學上這句話威力巨大，因為它把兩件看似不相關的事（面積和切線斜率）連在一起。
+
+\subsection{反導數}
+
+\begin{definition}[反導數]
+  如果 $F'(x) = f(x)$，就說 $F$ 是 $f$ 的一個\kw{反導數}{antiderivative}（又稱\kw{原函數}{primitive function}）。
+\end{definition}
+
+例如 $\frac{\dd}{\dd x}\left(\frac{x^3}{3}\right) = x^2$，所以 $\frac{x^3}{3}$ 是 $x^2$ 的一個反導數。
+但 $\frac{x^3}{3} + 5$、$\frac{x^3}{3} - 100$ 也是，因為常數的導數是零。
+事實上，$f$ 的\textbf{所有}反導數都只相差一個常數（原因：兩個反導數之差的導數處處為零，而導數處處為零的函數圖像處處水平，只能是常數）。
+
+式 \eqref{eq:ch6-ftc1} 說：累積函數 $A(x)$ 就是 $f$ 的一個反導數。所以任何一個反導數 $F$ 都可以寫成
+$F(x) = A(x) + C$。
+
+\subsection{定理的第二部分：用反導數計算定積分}
+
+現在來找捷徑。設 $F$ 是 $f$ 的任何一個反導數，$F(x) = A(x) + C$。
+\begin{enumerate}
+  \item 在 $x = a$：$A(a) = \int_a^a f(t)\,\dd t = 0$（寬度為零，沒有面積），所以 $F(a) = C$。
+  \item 在 $x = b$：$F(b) = A(b) + C = \int_a^b f(t)\,\dd t + C$。
+  \item 兩式相減，$C$ 消去：$F(b) - F(a) = \int_a^b f(t)\,\dd t$。
+\end{enumerate}
+
+\begin{keyidea}[微積分基本定理（第二部分）]
+  若 $f$ 連續，$F$ 是 $f$ 的任何一個反導數（$F' = f$），則
+  \begin{equation}
+    \int_a^b f(x)\,\dd x = F(b) - F(a) \equiv \Big[\, F(x) \,\Big]_a^b
+    \label{eq:ch6-ftc2}
+  \end{equation}
+  \textbf{要計算定積分，只要找一個反導數，把上限和下限代進去相減。}
+\end{keyidea}
+
+\begin{symlist}
+  F(x) & $f$ 的一個反導數：一個「導數等於 $f$」的函數。選哪一個都可以，常數會在相減時消掉。 \\
+  F(b),\ F(a) & 反導數在上限和下限的值。 \\
+  \Big[\,F(x)\,\Big]_a^b & 「$F(b) - F(a)$」的簡寫，讀作「$F$ 由 $a$ 到 $b$」。也常寫成 $F(x)\big|_a^b$。 \\
+  \equiv & 「定義為」或「就是」。
+\end{symlist}
+
+\conceptcard{微積分基本定理}{fundamental theorem of calculus}
+{積分（累加）和微分（變化率）是互逆的運算：累積函數的導數是被積函數；定積分等於任一反導數在兩端的差。}
+{$\int_0^2 x^2\,\dd x = \left[\frac{x^3}{3}\right]_0^2 = \frac{8}{3}$：不用做任何黎曼和，一行就算完。
+ 總水量 $A(t)$ 的增長率就是流量 $f(t)$。}
+{由速度（GPS 手錶量得）求位移、由加速度（手機加速度計量得）求速度；
+ 由功率求能量；把「變化的規律」（微分方程，第 12 章）變成「整段的結果」。}
+{像\textbf{銀行帳戶}：存款餘額是每日收支的累加（積分）；每日收支是餘額的變化（微分）。
+ 要知道一年間共存了多少，不必逐日翻帳，只要看\textbf{年底餘額減年初餘額}——這就是 $F(b) - F(a)$。}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=top, width=11cm, height=4.6cm,
+    xmin=0, xmax=6.3, ymin=-1.3, ymax=1.5,
+    axis lines=left, xlabel={$x$}, ylabel={$f(x) = \cos x$},
+    xtick={1.5708,3.14159,4.7124,6.28318}, xticklabels={$\frac{\pi}{2}$,$\pi$,$\frac{3\pi}{2}$,$2\pi$},
+    ytick={-1,1}, tick label style={font=\scriptsize}, label style={font=\small},
+    every axis y label/.style={at={(axis cs:0,1.5)}, anchor=south}, every axis x label/.style={at={(axis cs:6.3,-1.3)}, anchor=west}, clip=false]
+  \draw[qmgray] (axis cs:0,0) -- (axis cs:6.3,0);
+  \addplot[name path=g, qmblue, very thick, domain=0:6.28318, samples=100] {cos(deg(x))};
+  \path[name path=ax] (axis cs:0,0) -- (axis cs:6.3,0);
+  \addplot[qmteal!30] fill between[of=g and ax, soft clip={domain=0:1.5708}];
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (axis cs:2.6,1.0) {① 由 0 累加到 $\frac{\pi}{2}$：面積 1};
+\end{axis}
+\begin{axis}[
+    at={(top.south)}, anchor=north, yshift=-1.0cm,
+    width=11cm, height=4.6cm,
+    xmin=0, xmax=6.3, ymin=-1.3, ymax=1.5,
+    axis lines=left, xlabel={$x$}, ylabel={$A(x) = \sin x$},
+    xtick={1.5708,3.14159,4.7124,6.28318}, xticklabels={$\frac{\pi}{2}$,$\pi$,$\frac{3\pi}{2}$,$2\pi$},
+    ytick={-1,1}, tick label style={font=\scriptsize}, label style={font=\small},
+    every axis y label/.style={at={(axis cs:0,1.5)}, anchor=south}, every axis x label/.style={at={(axis cs:6.3,-1.3)}, anchor=west}, clip=false]
+  \draw[qmgray] (axis cs:0,0) -- (axis cs:6.3,0);
+  \addplot[qmorange, very thick, domain=0:6.28318, samples=100] {sin(deg(x))};
+  \addplot[only marks, mark=*, qmred] coordinates {(1.5708,1) (4.7124,-1)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:1.9,1.2) {② $A$ 在 $\frac{\pi}{2}$ 達最大，此時 $f = 0$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:4.95,-0.85) {③ $f$ 由負轉正，$A$ 最小};
+\end{axis}
+\end{tikzpicture}
+\caption{被積函數（上）與累積函數（下）。上圖 $f(x) = \cos x$，下圖 $A(x) = \int_0^x \cos t\,\dd t = \sin x$。
+① 由 0 到 $\frac{\pi}{2}$，$f > 0$，面積不斷增加，$A$ 上升到 1；
+② $f$ 變成 0 的一刻，$A$ 不再增加，達到最大值；之後 $f < 0$，面積「扣減」，$A$ 下降；
+③ $f$ 由負轉正時，$A$ 由下降轉為上升，達到最小值。
+上圖的高度就是下圖的\textbf{斜率}——這正是 $A'(x) = f(x)$。}
+\label{fig:ch6-accum}
+\end{figure}
+
+\subsection{讀圖：被積函數與累積函數}
+
+圖 \ref{fig:ch6-accum} 是理解這個定理的最佳方法。上下兩圖的關係可以歸納成：
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}l l@{}}
+\toprule
+上圖（被積函數 $f$） & 下圖（累積函數 $A$） \\
+\midrule
+$f > 0$（曲線在軸上方） & $A$ 上升 \\
+$f < 0$（曲線在軸下方） & $A$ 下降 \\
+$f = 0$ 並且變號 & $A$ 達到極大或極小 \\
+$|f|$ 大 & $A$ 變化得快（陡） \\
+\bottomrule
+\end{tabular}
+\end{center}
+這和第 5 章「由 $x$--$t$ 圖讀 $v$--$t$ 圖」完全相同，只是方向倒過來：
+第 5 章由上往下看斜率，這裡由下往上看面積。
+
+\begin{history}[牛頓與萊布尼茲]
+  在十七世紀下半葉，英國的\textbf{牛頓}（Isaac Newton）和德國的\textbf{萊布尼茲}（Gottfried Wilhelm Leibniz）
+  各自獨立地發現了這個定理，並由它建立起一整套計算方法——這就是微積分的誕生。
+  在他們之前，阿基米德等人已經會用「切成小片」的方法求一些特殊圖形的面積，但每個問題都要重新想一個巧妙的方法；
+  微積分基本定理把所有這些問題統一成一個機械的步驟：\textbf{找反導數}。
+  兩人後來為了「誰先發明」爆發了長期的爭論。今天我們用的 $\int$ 和 $\dd x$ 記號來自萊布尼茲，
+  物理學家常用的點記號 $\dot{x}$（對時間的導數）則來自牛頓。
+\end{history}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理定律大多是用\textbf{變化率}寫成的：牛頓第二定律說的是速度的變化率（加速度），
+放射性衰變說的是原子數目的變化率。但我們想知道的，往往是\textbf{整段時間之後}的結果。
+微積分基本定理就是由「變化率」走到「結果」的橋樑。沒有它，物理只能描述每一瞬間，不能預測未來。
+
+\medskip
+\textbf{接近的例子：}水缸、銀行帳戶、電錶——任何「總量」和「變化率」同時存在的系統。
+
+\textbf{不成立的情況：}$f$ 不連續時（例如有跳躍），第一部分在跳躍點不成立；$f$ 在區間內變成無限大時，
+第二部分也可能出錯（例如 $\int_{-1}^{1} \frac{1}{x^2}\,\dd x$，見 \S8.8）。
+
+\textbf{科技應用：}慣性導航。飛機、潛艇和手機裡的加速度計量出加速度，電腦把它積分一次得到速度，再積分一次得到位置——即使沒有 GPS 訊號，也知道自己在哪裡（誤差會隨時間累積，所以要定期校正）。
+\end{physmeaning}
+
+\begin{simplebox}
+  「累加」和「變化率」是一對互相抵消的運算，就像「存錢」和「看餘額增加多快」。
+  所以要把一個量加總，不必真的加無限多次，只要找到一個函數，它的導數就是那個量，
+  再看這個函數在終點和起點的值相差多少。
+\end{simplebox}
+
+\begin{think}[常見誤解：「定積分的答案是一個函數。」]
+  定積分 $\int_a^b f(x)\,\dd x$ 的上下限都是\textbf{數字}，答案是一個\textbf{數}（例如 $\frac{8}{3}$），
+  不含 $x$。只有上限是變數時（累積函數 $\int_a^x$），答案才是 $x$ 的函數。
+  下一節的不定積分 $\int f(x)\,\dd x$ 則是一\textbf{族}函數。三者要分清楚。
+\end{think}
+
+\begin{example}[驗證 $\frac{8}{3}$]
+  用微積分基本定理計算 $\int_0^2 x^2\,\dd x$，並和 \S8.1 的黎曼和比較。
+\end{example}
+\begin{solution}
+  \textbf{第一步：找反導數。}哪個函數的導數是 $x^2$？由冪法則 $\frac{\dd}{\dd x} x^3 = 3x^2$，
+  所以 $\frac{\dd}{\dd x}\frac{x^3}{3} = x^2$。取 $F(x) = \frac{x^3}{3}$。
+
+  \textbf{第二步：代上下限相減。}
+  \[
+    \int_0^2 x^2\,\dd x = \left[\frac{x^3}{3}\right]_0^2 = \frac{2^3}{3} - \frac{0^3}{3} = \frac{8}{3} \approx 2.667 .
+  \]
+  和表 \ref{tab:ch6-riemann-n} 中 $n \to \infty$ 的趨勢完全吻合。一行代替了一千個長方形。
+\end{solution}
+
+\begin{example}[正弦曲線下的面積]
+  計算 $\int_0^{\pi} \sin x\,\dd x$ 和 $\int_0^{2\pi} \sin x\,\dd x$，並用圖 \ref{fig:ch6-signed} 解釋。
+\end{example}
+\begin{solution}
+  因為 $\frac{\dd}{\dd x}(-\cos x) = \sin x$，取 $F(x) = -\cos x$。
+  \[
+    \int_0^{\pi} \sin x\,\dd x = \Big[-\cos x\Big]_0^{\pi} = (-\cos\pi) - (-\cos 0) = 1 + 1 = 2 .
+  \]
+  \[
+    \int_0^{2\pi} \sin x\,\dd x = (-\cos 2\pi) - (-\cos 0) = -1 + 1 = 0 .
+  \]
+  第一個是一個「拱」的面積，第二個是正負兩個拱相消，和圖 \ref{fig:ch6-signed} 一致。
+  這裡 $x$ 必須用\textbf{弧度}，因為 $\frac{\dd}{\dd x}\cos x = -\sin x$ 只在弧度下成立（第 5 章）。
+\end{solution}
+
+\begin{example}[對累積函數求導數]
+  設 $G(x) = \int_1^x \sqrt{1 + t^3}\,\dd t$。求 $G'(2)$。
+\end{example}
+\begin{solution}
+  $\sqrt{1+t^3}$ 的反導數沒有簡單的公式，但我們不需要它！由式 \eqref{eq:ch6-ftc1}，
+  $G'(x) = \sqrt{1 + x^3}$，所以 $G'(2) = \sqrt{1 + 8} = 3$。
+  意思是：在 $x = 2$ 附近，把上限推前一點點 $h$，累積的面積約增加 $3h$。
+\end{solution}
+
+\begin{example}[水缸]
+  水龍頭的流量是 $f(t) = 0.2 + 0.01\,t$（單位 $\si{\litre\per\second}$，$t$ 以秒計），開了 60 秒。
+  流進了多少公升？
+\end{example}
+\begin{solution}
+  反導數：$\frac{\dd}{\dd t}\left(0.2\,t + 0.005\,t^2\right) = 0.2 + 0.01\,t$。所以
+  \[
+    \int_0^{60} (0.2 + 0.01\,t)\,\dd t = \Big[0.2\,t + 0.005\,t^2\Big]_0^{60} = 12 + 18 = 30\ \mathrm{L}.
+  \]
+  檢查：流量由 $0.2$ 均勻增加到 $0.8\ \si{\litre\per\second}$，平均 $0.5\ \si{\litre\per\second}$，乘 60 秒正好 30 L。
+  （流量隨時間線性變化時，圖像下方是梯形，「平均 × 時間」就是梯形面積。）
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{由速度求位移，由加速度求速度}
+\label{sec:ch6-kinematics}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節找到了捷徑：定積分＝反導數在兩端的差。現在把它用在物理中最基本的問題上。
+  第 5 章說 $v = \frac{\dd x}{\dd t}$、$a = \frac{\dd v}{\dd t}$——由位置微分得到速度，再微分得到加速度。
+  這一節回答反方向的問題：\textbf{知道加速度，怎樣求速度？知道速度，怎樣求位置？}
+\end{bridge}
+
+\subsection{動機：物理給我們的是加速度}
+
+在力學裡（冊B），牛頓第二定律 $F = ma$ 告訴我們：知道作用在物體上的\textbf{力}，就知道它的\textbf{加速度}。
+但我們真正想知道的是物體\textbf{在哪裡}——子彈會打中哪裡、衛星會飛到哪裡、列車何時到站。
+所以物理學最常做的事，就是\textbf{把加速度積分兩次}：
+\[
+  \text{力} \xrightarrow{\ \div m\ } \text{加速度 } a(t) \xrightarrow{\ \text{積分}\ } \text{速度 } v(t) \xrightarrow{\ \text{積分}\ } \text{位置 } x(t) .
+\]
+
+\subsection{由速度到位移}
+
+因為 $x(t)$ 是 $v(t)$ 的反導數（$x' = v$），由微積分基本定理（式 \ref{eq:ch6-ftc2}）：
+\begin{equation}
+  \Delta x = x(t_2) - x(t_1) = \int_{t_1}^{t_2} v(t)\,\dd t
+  \label{eq:ch6-disp}
+\end{equation}
+
+\begin{symlist}
+  x(t) & 物體在時刻 $t$ 的位置（沿一條直線，以某一點為原點），單位 m。 \\
+  v(t) & 物體在時刻 $t$ 的速度，單位 $\si{\metre\per\second}$。正數表示向正方向走，負數表示向反方向走。 \\
+  t_1,\ t_2 & 開始和結束的時刻，單位 s。 \\
+  \Delta x & \kw{位移}{displacement}：終點位置減起點位置，單位 m。可以是負數。
+\end{symlist}
+
+同樣，因為 $v' = a$：
+\begin{equation}
+  \Delta v = v(t_2) - v(t_1) = \int_{t_1}^{t_2} a(t)\,\dd t
+  \label{eq:ch6-dv}
+\end{equation}
+
+\begin{symlist}
+  a(t) & 加速度：速度每秒改變多少，單位 $\si{\metre\per\second\squared}$。 \\
+  \Delta v & 速度的改變量，單位 $\si{\metre\per\second}$。 \\
+  t_1,\ t_2 & 同上。
+\end{symlist}
+
+\begin{keyidea}[三張圖的關係]
+  \begin{itemize}
+    \item $x$--$t$ 圖的\textbf{斜率}＝ $v$；$v$--$t$ 圖的\textbf{斜率}＝ $a$（第 5 章，微分）。
+    \item $a$--$t$ 圖下的\textbf{面積}＝ $\Delta v$；$v$--$t$ 圖下的\textbf{面積}＝ $\Delta x$（本章，積分）。
+  \end{itemize}
+  往下走（$x \to v \to a$）看斜率，往上走（$a \to v \to x$）看面積。
+\end{keyidea}
+
+\subsection{例子：一段港鐵車程}
+
+一列（假想的）列車由靜止出發，以 $1.0\ \si{\metre\per\second\squared}$ 加速 20 秒，
+再以最高速度行駛 60 秒，最後以 $1.0\ \si{\metre\per\second\squared}$ 減速 20 秒停在下一站。
+圖 \ref{fig:ch6-train} 畫出它的 $a$--$t$、$v$--$t$、$x$--$t$ 三張圖。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{tr/.style={width=12cm, height=4.1cm, xmin=0, xmax=110, axis lines=left,
+    tick label style={font=\scriptsize}, label style={font=\small}, xtick={0,20,40,60,80,100}, clip=false}}
+\begin{axis}[tr, name=a, ymin=-1.5, ymax=1.5, ylabel={$a$ ($\si{\metre\per\second\squared}$)}, ytick={-1,0,1},
+    axis x line=middle, xticklabels={}]
+  \addplot[fill=qmteal!25, draw=none] coordinates {(0,0) (0,1) (20,1) (20,0)} -- cycle;
+  \addplot[fill=qmorange!25, draw=none] coordinates {(80,0) (80,-1) (100,-1) (100,0)} -- cycle;
+  \addplot[qmblue, very thick] coordinates {(0,1) (20,1)};
+  \addplot[qmblue, very thick] coordinates {(20,0) (80,0)};
+  \addplot[qmblue, very thick] coordinates {(80,-1) (100,-1)};
+  \node[font=\scriptsize] at (axis cs:10,0.5) {① $+20$};
+  \node[font=\scriptsize] at (axis cs:90,-0.5) {② $-20$};
+\end{axis}
+\begin{axis}[tr, name=v, at={(a.south)}, anchor=north, yshift=-0.5cm, ymin=0, ymax=26,
+    ylabel={$v$ ($\si{\metre\per\second}$)}, ytick={0,10,20}, xticklabels={}]
+  \addplot[fill=qmblue!12, draw=none] coordinates {(0,0) (20,20) (80,20) (100,0)} -- cycle;
+  \addplot[qmblue, very thick] coordinates {(0,0) (20,20) (80,20) (100,0)};
+  \node[font=\scriptsize] at (axis cs:15,4) {200};
+  \node[font=\scriptsize, fill=qmblue!12, inner sep=1pt] at (axis cs:50,10) {③ 面積 $= 200 + 1200 + 200 = 1600$};
+  \node[font=\scriptsize] at (axis cs:85,4) {200};
+  \draw[qmgray, dashed] (axis cs:20,0) -- (axis cs:20,20);
+  \draw[qmgray, dashed] (axis cs:80,0) -- (axis cs:80,20);
+\end{axis}
+\begin{axis}[tr, name=x, at={(v.south)}, anchor=north, yshift=-0.5cm, ymin=0, ymax=1800,
+    ylabel={$x$ (m)}, ytick={0,400,800,1200,1600}, yticklabel style={/pgf/number format/1000 sep={}}, xlabel={$t$ (s)}]
+  \addplot[qmblue, very thick, domain=0:20, samples=30] {0.5*x^2};
+  \addplot[qmblue, very thick, domain=20:80, samples=2] {200+20*(x-20)};
+  \addplot[qmblue, very thick, domain=80:100, samples=30] {1400+20*(x-80)-0.5*(x-80)^2};
+  \addplot[qmblue, very thick] coordinates {(100,1600) (110,1600)};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:22,120) {④ 拋物線（加速）};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=west] at (axis cs:52,500) {⑤ 直線（等速）};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north west] at (axis cs:81,1320) {⑥ 變平（減速到停）};
+\end{axis}
+\end{tikzpicture}
+\caption{一段列車行程的三張圖。上：加速度。① 頭 20 s 的面積 $+20\ \si{\metre\per\second}$，就是速度的增加量；
+② 最後 20 s 的面積 $-20\ \si{\metre\per\second}$，速度減回零。
+中：速度。③ 梯形下的面積 $= 1600\ \mathrm{m}$，就是兩站之間的距離。
+下：位置。④ 加速時 $x$--$t$ 圖是向上彎的拋物線；⑤ 等速時是直線，斜率 $20$；⑥ 減速時漸漸變平，最後水平（停下）。}
+\label{fig:ch6-train}
+\end{figure}
+
+\textbf{讀圖：}
+\begin{itemize}
+  \item 由上圖到中圖：頭 20 秒 $a = 1$，所以 $v$ 每秒增加 1，20 秒後達到 $20\ \si{\metre\per\second}$（$= 72\ \si{\kilo\metre\per\hour}$）。
+        上圖的面積 ① 就是中圖的高度變化。
+  \item 由中圖到下圖：中圖梯形可以拆成兩個三角形和一個長方形：
+        $\frac{1}{2} \times 20 \times 20 = 200\ \mathrm{m}$、$60 \times 20 = 1200\ \mathrm{m}$、$200\ \mathrm{m}$，共 $1600\ \mathrm{m}$。
+  \item 平均速度 $= \frac{1600\ \mathrm{m}}{100\ \mathrm{s}} = 16\ \si{\metre\per\second} \approx 58\ \si{\kilo\metre\per\hour}$。
+\end{itemize}
+
+\subsection{等加速度運動的公式}
+
+加速度不變（$a$ 是常數）是最重要的特例：自由落體、斜面上的滑動、剎車，都近似屬於這一類。
+我們一步一步把中學物理的「運動公式」由積分推導出來。
+
+\textbf{第一步：由加速度求速度。}用式 \eqref{eq:ch6-dv}，由 $0$ 積到 $t$。$a$ 是常數，反導數是 $a\,s$（這裡用 $s$ 作積分變數，避免和上限 $t$ 混淆）：
+\[
+  v(t) - v_0 = \int_0^t a\,\dd s = \Big[a\,s\Big]_0^t = a\,t .
+\]
+\begin{equation}
+  v(t) = v_0 + a\,t
+  \label{eq:ch6-suvat1}
+\end{equation}
+
+\begin{symlist}
+  v_0 & \kw{初速度}{initial velocity}：$t = 0$ 時的速度，單位 $\si{\metre\per\second}$。它是由問題給定的\textbf{初始條件}。 \\
+  a & 固定的加速度，單位 $\si{\metre\per\second\squared}$。 \\
+  t & 由開始計起經過的時間，單位 s。 \\
+  v(t) & 時刻 $t$ 的速度。
+\end{symlist}
+
+\textbf{第二步：由速度求位置。}把式 \eqref{eq:ch6-suvat1} 代入式 \eqref{eq:ch6-disp}。
+$v_0 + a\,s$ 的反導數是 $v_0\,s + \frac{1}{2}a\,s^2$（驗證：對 $s$ 微分得 $v_0 + a\,s$）：
+\[
+  x(t) - x_0 = \int_0^t (v_0 + a\,s)\,\dd s = \left[v_0\,s + \frac{1}{2}a\,s^2\right]_0^t = v_0\,t + \frac{1}{2}a\,t^2 .
+\]
+\begin{equation}
+  x(t) = x_0 + v_0\,t + \frac{1}{2}a\,t^2
+  \label{eq:ch6-suvat2}
+\end{equation}
+
+\begin{symlist}
+  x_0 & \kw{初位置}{initial position}：$t = 0$ 時的位置，單位 m。另一個初始條件。 \\
+  v_0\,t & 如果沒有加速度，以初速度等速走的距離。 \\
+  \frac{1}{2}a\,t^2 & 加速度額外造成的位移。「$\frac{1}{2}$」來自積分：$v$--$t$ 圖上它是一個三角形（底 $t$、高 $a\,t$），面積是底乘高的一半。 \\
+  x(t) & 時刻 $t$ 的位置。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=9cm, height=6.2cm,
+    xmin=0, xmax=5.8, ymin=0, ymax=12,
+    axis lines=left, xlabel={$t$}, ylabel={$v$},
+    xtick={0,5}, xticklabels={0,$t$}, ytick={0,4,9.5}, yticklabels={0,$v_0$,$v_0 + a t$},
+    tick label style={font=\small}, label style={font=\small}, clip=false]
+  \addplot[fill=qmblue!15, draw=none] coordinates {(0,0) (0,4) (5,4) (5,0)} -- cycle;
+  \addplot[fill=qmorange!25, draw=none] coordinates {(0,4) (5,9.5) (5,4)} -- cycle;
+  \addplot[qmblue, very thick] coordinates {(0,4) (5,9.5)};
+  \draw[dashed, qmgray] (axis cs:0,9.5) -- (axis cs:5,9.5);
+  \draw[qmgray] (axis cs:5,0) -- (axis cs:5,9.5);
+  \node[font=\small, fill=qmblue!15, inner sep=1pt] at (axis cs:2.5,2) {① 長方形 $= v_0\,t$};
+  \node[font=\small, fill=qmorange!25, inner sep=1pt] at (axis cs:3.5,5.6) {② 三角形};
+  \draw[decorate, decoration={brace, amplitude=4pt}, qmred] (axis cs:5.15,9.5) -- (axis cs:5.15,4)
+    node[midway, right=5pt, font=\scriptsize, align=left, text=qmred] {高 $a\,t$};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.2,11.2) {③ 三角形面積 $= \frac{1}{2} \times t \times a t = \frac{1}{2} a t^2$};
+\end{axis}
+\end{tikzpicture}
+\caption{等加速度運動的位移＝$v$--$t$ 圖下的梯形面積。① 長方形部分 $v_0\,t$：若沒有加速度也會走的距離；
+② 三角形部分：加速度帶來的額外位移；③ 三角形的底是 $t$、高是 $a\,t$，面積 $\frac{1}{2}a t^2$。
+式 \eqref{eq:ch6-suvat2} 的每一項都對應圖上的一塊。}
+\label{fig:ch6-suvat}
+\end{figure}
+
+\textbf{第三步（選讀）：消去時間。}由式 \eqref{eq:ch6-suvat1} 得 $t = \frac{v - v_0}{a}$，代入式 \eqref{eq:ch6-suvat2} 並化簡，得到
+\[
+  v^2 = v_0^2 + 2a\,(x - x_0).
+\]
+它在不知道時間、只知道距離時很有用（例如剎車距離）。跳過這一步不影響後文。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}中學物理把運動公式當作要背的「公式」；現在你看到，它們只是\textbf{把常數積分兩次}的結果。
+更重要的是：當加速度\textbf{不是}常數時（空氣阻力、彈簧、火箭燃料減少），公式不再成立，但積分的方法仍然成立。
+
+\medskip
+\textbf{接近等加速度的例子：}在真空或空氣阻力很小時的自由落體（$a = -g \approx -9.8\ \si{\metre\per\second\squared}$）；
+短距離內的剎車。
+
+\textbf{不是等加速度的例子：}跳傘員（空氣阻力隨速度增加，最後加速度變成零，達到終端速度，第 12 章）；
+掛在彈簧上的物體（加速度和位移成正比，冊B 的簡諧運動）。
+
+\textbf{科技應用：}汽車的安全氣囊感測器量度加速度，偵測撞擊時的急劇減速；飛機和潛艇的慣性導航系統則把量得的加速度積分一次得到速度、再積分一次得到位置。
+\end{physmeaning}
+
+\begin{simplebox}
+  加速度告訴你「速度每秒加多少」，把它加起來（積分）就得到速度；速度告訴你「位置每秒移多少」，
+  把它加起來就得到位置。中學的運動公式，只是加速度不變時「加兩次」的結果。
+\end{simplebox}
+
+\begin{think}[常見誤解：「位移就是走過的路程。」]
+  位移是「終點減起點」，可以是負數，來回走會抵消；\kw{路程}{distance travelled}是實際走過的總長，永遠不是負數。
+  積分 $\int v\,\dd t$ 給出的是\textbf{位移}。要求路程，必須積分\textbf{速率} $|v|$：
+  \[
+    \text{路程} = \int_{t_1}^{t_2} |v(t)|\,\dd t .
+  \]
+  實際做法是：找出 $v = 0$ 的時刻，把時間分段，每段各自積分後取絕對值再相加（見下面的例題）。
+\end{think}
+
+\begin{think}[常見誤解：「速度為零，加速度也一定為零。」]
+  把球垂直向上拋，在最高點那一刻速度為零，但加速度仍然是 $-g$——否則球會永遠停在半空中。
+  在 $v$--$t$ 圖上，最高點是直線穿過橫軸的地方，斜率（加速度）一直是 $-g$，並不因為穿過橫軸而改變。
+\end{think}
+
+\begin{example}[從大廈天台放下一個球]
+  從 100 m 高的大廈天台放下一個球（初速度為零），忽略空氣阻力。多久落地？落地速度多少？
+\end{example}
+\begin{solution}
+  取向上為正，地面為 $x = 0$。初始條件：$x_0 = 100\ \mathrm{m}$，$v_0 = 0$，$a = -9.8\ \si{\metre\per\second\squared}$。
+  由式 \eqref{eq:ch6-suvat2}：
+  \[
+    0 = 100 + 0 - \frac{1}{2}(9.8)\,t^2 \quad\Longrightarrow\quad t = \sqrt{\frac{2 \times 100}{9.8}}\ \mathrm{s} \approx 4.52\ \mathrm{s}.
+  \]
+  由式 \eqref{eq:ch6-suvat1}：$v = -9.8 \times 4.52 \approx -44.3\ \si{\metre\per\second}$（負號表示向下），
+  約 $160\ \si{\kilo\metre\per\hour}$。真實情況中空氣阻力會使速度小一些——這正是「加速度不是常數」的例子。
+\end{solution}
+
+\begin{example}[位移與路程]
+  一個物體沿直線運動，速度 $v(t) = 3t^2 - 12t + 9$（單位 $\si{\metre\per\second}$，$t$ 以秒計）。
+  求 $0 \le t \le 4$ 期間的 (a) 位移；(b) 路程。
+\end{example}
+\begin{solution}
+  反導數：$x(t) = t^3 - 6t^2 + 9t$（驗證：$x' = 3t^2 - 12t + 9$）。
+
+  \textbf{(a) 位移。}
+  $\displaystyle \Delta x = \Big[t^3 - 6t^2 + 9t\Big]_0^4 = (64 - 96 + 36) - 0 = 4\ \mathrm{m}$。
+
+  \textbf{(b) 路程。}先找速度何時變號：$3t^2 - 12t + 9 = 3(t-1)(t-3) = 0$，得 $t = 1$ 和 $t = 3$。
+  代入 $x(t)$：$x(0) = 0$，$x(1) = 4$，$x(3) = 0$，$x(4) = 4$。
+  \begin{itemize}
+    \item $0 \to 1$ s：向前走 $4 - 0 = 4\ \mathrm{m}$；
+    \item $1 \to 3$ s：$v < 0$，向後走 $|0 - 4| = 4\ \mathrm{m}$；
+    \item $3 \to 4$ s：向前走 $4 - 0 = 4\ \mathrm{m}$。
+  \end{itemize}
+  路程 $= 4 + 4 + 4 = 12\ \mathrm{m}$，是位移的 3 倍。物體走了「前進、後退、再前進」，位移只記得淨結果。
+\end{solution}
+
+\begin{example}[加速度不是常數：電動車起步]
+  一部電動車由靜止起步，加速度隨時間減小：$a(t) = 4\,\ee^{-\frac{t}{5}}$（單位 $\si{\metre\per\second\squared}$，$t$ 以秒計）。
+  求 10 秒後的速度。
+\end{example}
+\begin{solution}
+  由式 \eqref{eq:ch6-dv}，$v(10) - 0 = \int_0^{10} 4\,\ee^{-\frac{t}{5}}\,\dd t$。
+  反導數：因為 $\frac{\dd}{\dd t}\ee^{-\frac{t}{5}} = -\frac{1}{5}\ee^{-\frac{t}{5}}$（連鎖律），
+  所以 $\frac{\dd}{\dd t}\left(-20\,\ee^{-\frac{t}{5}}\right) = 4\,\ee^{-\frac{t}{5}}$。
+  \[
+    v(10) = \Big[-20\,\ee^{-\frac{t}{5}}\Big]_0^{10} = -20\,\ee^{-2} + 20 = 20\,(1 - \ee^{-2}) \approx 20 \times 0.865 \approx 17.3\ \si{\metre\per\second}.
+  \]
+  約 $62\ \si{\kilo\metre\per\hour}$。注意 $t \to \infty$ 時 $v \to 20\ \si{\metre\per\second}$：加速度越來越小，速度趨近一個上限。
+  這種「找 $\ee^{kt}$ 的反導數」的技巧，在 \S8.5 會系統地介紹。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{不定積分與積分常數}
+\label{sec:ch6-indefinite}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節推導運動公式時，出現了 $x_0$ 和 $v_0$ 這兩個「由問題給定」的數。它們從哪裡來？
+  數學上，原因是反導數\textbf{不唯一}：$\frac{x^3}{3}$ 和 $\frac{x^3}{3} + 5$ 的導數都是 $x^2$（第 7 章 \S7.8 已經見過這一點）。
+  這一節回答：\textbf{多出來的常數在數學上是什麼、在物理上代表什麼？}
+  並整理一張常用的積分表，作為之後所有計算的工具。
+\end{bridge}
+
+\subsection{不定積分的定義}
+
+\begin{definition}[不定積分]
+  $f$ 的\textbf{所有}反導數組成的一族函數，稱為 $f$ 的\kw{不定積分}{indefinite integral}，記作
+  \begin{equation}
+    \int f(x)\,\dd x = F(x) + C
+    \label{eq:ch6-indef}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  \int f(x)\,\dd x & 不定積分：積分號沒有上下限。它不是一個數，而是一族函數。 \\
+  F(x) & $f$ 的任何一個反導數，即 $F'(x) = f(x)$。 \\
+  C & \kw{積分常數}{constant of integration}：任意常數。每一個 $C$ 的值給出這一族中的一個函數。
+\end{symlist}
+
+\begin{think}[三種「積分」要分清楚]
+  \begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.8}
+  \begin{tabular}{@{}l l l@{}}
+  \toprule
+  寫法 & 名稱 & 結果是什麼 \\
+  \midrule
+  $\int_0^2 x^2\,\dd x$ & 定積分 & 一個數：$\frac{8}{3}$ \\
+  $\int_0^x t^2\,\dd t$ & 累積函數 & 一個函數：$\frac{x^3}{3}$ \\
+  $\int x^2\,\dd x$ & 不定積分 & 一族函數：$\frac{x^3}{3} + C$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+\end{think}
+
+\subsection{幾何意義：一族平行的曲線}
+
+$\int 2x\,\dd x = x^2 + C$ 的圖像是一族拋物線，每一條都是 $y = x^2$ 上下平移而成（圖 \ref{fig:ch6-family}）。
+它們在同一個 $x$ 處的\textbf{斜率}完全相同（都是 $2x$）——因為上下平移不改變斜率。
+所以只知道斜率（導數），無法決定曲線的「高度」；要再知道曲線經過哪一點，才能從這一族中選出一條。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=10.5cm, height=7.2cm,
+    xmin=-2.6, xmax=3.4, ymin=-3.2, ymax=8.2,
+    axis lines=left, xlabel={$x$}, ylabel={$y$},
+    xtick={-2,-1,0,1,2}, ytick={-2,0,2,4,6,8},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \draw[qmgray!50] (axis cs:-2.6,0) -- (axis cs:3.4,0);
+  \draw[qmgray!50] (axis cs:0,-3.2) -- (axis cs:0,8.2);
+  \foreach \c in {-2,-1,0,1,2} {
+    \addplot[qmblue!60, thick, domain=-2.4:2.4, samples=60] {x^2+\c};
+  }
+  \addplot[qmred, ultra thick, domain=-2.4:2.4, samples=60] {x^2+1};
+  % 在 x = 1.5 處畫切線段
+  \foreach \c in {-2,-1,0,1,2} {
+    \addplot[qmorange, thick, domain=1.1:1.9, samples=2] {2.25+\c+3*(x-1.5)};
+  }
+  \addplot[only marks, mark=*, mark size=2.2pt, qmred] coordinates {(0,1)};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:-2.5,-2.7) {② 經過 $(0,1)$};
+  \draw[->, qmred] (axis cs:-1.6,-2.5) -- (axis cs:-0.08,0.9);
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt, align=left] at (axis cs:2.55,1.2) {① 在 $x = 1.5$，\\五條切線\\互相平行\\（斜率都是 3）};
+  \node[font=\scriptsize, anchor=west, text=qmred] at (axis cs:2.45,6.76) {$C = 1$};
+  \node[font=\scriptsize, anchor=west, text=qmblue] at (axis cs:2.45,3.76) {$C = -2$};
+\end{axis}
+\end{tikzpicture}
+\caption{$\int 2x\,\dd x = x^2 + C$ 是一族平行的拋物線（$C = -2, -1, 0, 1, 2$）。
+① 在同一個 $x$，所有曲線的切線（橙色）平行——它們有相同的導數 $2x$；
+② 加上「曲線經過 $(0, 1)$」這個條件，就只剩下紅色那一條（$C = 1$）。}
+\label{fig:ch6-family}
+\end{figure}
+
+\subsection{積分常數的物理意義：初始條件}
+
+在物理中，這「多一個條件」就是\kw{初始條件}{initial condition}：某一刻（通常 $t = 0$）的已知值。
+
+\conceptcard{積分常數與初始條件}{constant of integration \& initial condition}
+{不定積分含一個任意常數 $C$；物理問題用「某一刻的已知值」（初始條件）把 $C$ 定下來。}
+{由 $a = -9.8\ \si{\metre\per\second\squared}$ 得 $v(t) = -9.8\,t + C$；知道 $t = 0$ 時球以 $15\ \si{\metre\per\second}$ 向上拋出，就得 $C = 15$。}
+{發射火箭、預測颱風路徑、計算衛星軌道，都要先知道「現在」的位置和速度（初始條件），再由運動定律積分出未來。
+ 天文台的天氣預報模型每次運算前都要先「同化」最新的觀測數據，就是在設定初始條件。}
+{加速度像\textbf{導航的轉彎指示}（「向前走 200 米再左轉」）：同一套指示，由尖沙咀出發和由中環出發，會走到不同的地方。
+ 積分常數就是\textbf{出發點}。}
+
+\begin{keyidea}
+  \begin{itemize}
+    \item 物理定律（例如 $F = ma$）告訴我們\textbf{變化的規律}；
+    \item 初始條件告訴我們\textbf{從哪裡開始}；
+    \item 兩者合起來才能決定整段運動。積分一次需要一個初始條件，積分兩次（由 $a$ 到 $x$）需要兩個（$x_0$ 和 $v_0$）。
+  \end{itemize}
+\end{keyidea}
+
+\begin{example}[向上拋球]
+  在離地 2.0 m 的地方以 $15\ \si{\metre\per\second}$ 把球垂直向上拋出。以不定積分求出 $v(t)$ 和 $x(t)$，
+  並求最高點的高度。
+\end{example}
+\begin{solution}
+  取向上為正，地面為 $x = 0$。
+
+  \textbf{第一步：由 $a$ 積分得 $v$。}$a = -9.8$，$v(t) = \int (-9.8)\,\dd t = -9.8\,t + C_1$。
+  初始條件 $v(0) = 15$：$-9.8 \times 0 + C_1 = 15$，所以 $C_1 = 15$，$v(t) = 15 - 9.8\,t$。
+
+  \textbf{第二步：由 $v$ 積分得 $x$。}$x(t) = \int (15 - 9.8\,t)\,\dd t = 15\,t - 4.9\,t^2 + C_2$。
+  初始條件 $x(0) = 2.0$：$C_2 = 2.0$，所以 $x(t) = 2.0 + 15\,t - 4.9\,t^2$。
+
+  \textbf{第三步：最高點。}最高點時 $v = 0$：$t = \frac{15}{9.8} \approx 1.53\ \mathrm{s}$。代入：
+  \[
+    x_{\max} = 2.0 + 15 \times 1.53 - 4.9 \times 1.53^2 \approx 2.0 + 11.5 = 13.5\ \mathrm{m}.
+  \]
+  （更準確：$x_{\max} = 2.0 + \frac{15^2}{2 \times 9.8} \approx 13.48\ \mathrm{m}$。）
+  注意兩個積分常數 $C_1 = v_0$、$C_2 = x_0$ 正好就是初速度和初位置。
+\end{solution}
+
+\subsection{積分的基本規則}
+
+由微分規則倒過來，立刻得到積分的兩條\kw{線性}{linearity}規則（驗證方法：對右邊微分，看是否得到左邊的被積函數）：
+\begin{align}
+  \int k\,f(x)\,\dd x &= k \int f(x)\,\dd x \label{eq:ch6-lin1}\\
+  \int \big[f(x) + g(x)\big]\,\dd x &= \int f(x)\,\dd x + \int g(x)\,\dd x \label{eq:ch6-lin2}
+\end{align}
+
+\begin{symlist}
+  k & 任何常數（不依賴 $x$），例如 $9.8$ 或 $\frac{1}{2}m$。常數可以搬到積分號外面。 \\
+  f,\ g & 任何兩個（可積分的）函數。和的積分等於積分的和。
+\end{symlist}
+
+定積分還有兩條很直觀的性質（想像面積）：
+\[
+  \int_a^b f\,\dd x = \int_a^c f\,\dd x + \int_c^b f\,\dd x \quad\text{（面積可以分段加）}, \]
+\[
+  \int_b^a f\,\dd x = -\int_a^b f\,\dd x \quad\text{（倒著積，差一個負號）}.
+\]
+
+\begin{think}[常見誤解：「乘積的積分等於積分的乘積。」]
+  $\int f(x)\,g(x)\,\dd x \ne \left(\int f\,\dd x\right)\left(\int g\,\dd x\right)$。
+  例如 $\int x \cdot x\,\dd x = \frac{x^3}{3} + C$，但 $\left(\int x\,\dd x\right)^2 = \frac{x^4}{4} + \cdots$，完全不同。
+  這和微分的乘積法則 $(fg)' \ne f' g'$ 是同一回事。乘積的積分要用 \S8.6 的\textbf{分部積分}。
+\end{think}
+
+\subsection{常用積分表}
+
+像第 7 章 \S7.9 對冪函數所做的一樣，把第 5 章的整張導數表倒過來讀，就得到表 \ref{tab:ch6-table}。每一行都可以用微分驗證。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{2.2}
+\begin{tabular}{@{}c l l >{\raggedright\arraybackslash}p{4.8cm}@{}}
+\toprule
+ & 被積函數 $f(x)$ & 不定積分 $\int f(x)\,\dd x$ & 說明與物理中出現的地方 \\
+\midrule
+① & $x^n$（$n \ne -1$） & $\dfrac{x^{n+1}}{n+1} + C$ & 冪法則：次方加 1，再除以新次方。運動公式、彈簧的功 \\
+② & $\dfrac{1}{x}$ & $\ln|x| + C$ & ① 在 $n = -1$ 時失效（除以 0），由對數補上。氣體等溫膨脹的功 \\
+③ & $\ee^{kx}$ & $\dfrac{1}{k}\ee^{kx} + C$ & 放射性衰變、電容放電、大氣壓隨高度 \\
+④ & $\sin(kx)$ & $-\dfrac{1}{k}\cos(kx) + C$ & 振動、交流電、波 \\
+⑤ & $\cos(kx)$ & $\dfrac{1}{k}\sin(kx) + C$ & 同上 \\
+⑥ & $\dfrac{1}{1 + x^2}$ & $\arctan x + C$ & $\arctan$ 是 $\tan$ 的反函數（第 2 章）\\
+⑦ & $\dfrac{1}{\sqrt{1 - x^2}}$ & $\arcsin x + C$ & 單擺的大振幅週期、圓周運動 \\
+⑧ & $\dfrac{1}{\cos^2 x}$ & $\tan x + C$ & 因為 $\frac{\dd}{\dd x}\tan x = \frac{1}{\cos^2 x}$ \\
+⑨ & $a^x$（$a > 0$） & $\dfrac{a^x}{\ln a} + C$ & 由 $a^x = \ee^{x \ln a}$ 和 ③ 得到 \\
+\bottomrule
+\end{tabular}
+\caption{常用積分表。所有 $\sin$、$\cos$ 的自變數都以弧度為單位；$k$ 是非零常數。}
+\label{tab:ch6-table}
+\end{table}
+
+\begin{mathnote}[為什麼 $\int \frac{1}{x}\,\dd x = \ln|x|$ 要加絕對值？]
+  $\ln x$ 只對 $x > 0$ 有定義，它的導數是 $\frac{1}{x}$。但 $\frac{1}{x}$ 在 $x < 0$ 也有定義。
+  對 $x < 0$，由連鎖律 $\frac{\dd}{\dd x}\ln(-x) = \frac{1}{-x} \cdot (-1) = \frac{1}{x}$。
+  兩種情形合起來寫成 $\ln|x|$。在物理中，$x$ 通常是正的量（體積、距離），絕對值常常可以省略。
+\end{mathnote}
+
+\begin{mathnote}[怎樣「驗算」一個積分？]
+  積分比微分難，但\textbf{驗算}積分很容易：把答案微分，看看是否得到被積函數。
+  例如懷疑 $\int \ee^{3x}\,\dd x = \frac{1}{3}\ee^{3x} + C$ 對不對？
+  $\frac{\dd}{\dd x}\left(\frac{1}{3}\ee^{3x}\right) = \frac{1}{3} \cdot 3\,\ee^{3x} = \ee^{3x}$ \ensuremath{\checkmark}。
+  養成習慣：每算完一個積分，都用微分檢查一次。
+\end{mathnote}
+
+\begin{example}[用積分表]
+  計算 (a) $\int (3x^2 - 4x + 5)\,\dd x$；(b) $\int \left(\sqrt{x} + \frac{2}{x^3}\right)\dd x$；
+  (c) $\int_0^{\pi} (2\sin x + \cos 2x)\,\dd x$；(d) $\int_1^{\ee} \frac{3}{x}\,\dd x$。
+\end{example}
+\begin{solution}
+  (a) 逐項用 ① 和線性規則：$x^3 - 2x^2 + 5x + C$。
+
+  (b) 先把根號和分數寫成次方：$\sqrt{x} = x^{\frac{1}{2}}$，$\frac{2}{x^3} = 2x^{-3}$。用 ①：
+  \[
+    \frac{x^{\frac{3}{2}}}{\frac{3}{2}} + 2\,\frac{x^{-2}}{-2} + C = \frac{2}{3}x^{\frac{3}{2}} - \frac{1}{x^2} + C .
+  \]
+  (c) 用 ④、⑤（$k = 2$）：
+  \[
+    \left[-2\cos x + \frac{1}{2}\sin 2x\right]_0^{\pi} = (2 + 0) - (-2 + 0) = 4 .
+  \]
+  (d) 用 ②：$3\Big[\ln x\Big]_1^{\ee} = 3(\ln\ee - \ln 1) = 3(1 - 0) = 3$。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}積分常數提醒我們一件深刻的事：\textbf{物理定律本身不能預測未來，還需要知道現在}。
+牛頓的運動定律加上初始條件，理論上可以預測整個運動——這就是古典物理的「決定論」。
+（冊E 的量子力學會修改這個圖像：初始條件本身不能被無限精確地知道。）
+
+\medskip
+\textbf{接近的例子：}行星運動——知道今天行星的位置和速度，可以推算千百年後的日食、月食。
+
+\textbf{困難的例子：}天氣。大氣的運動對初始條件極度敏感，初始數據的微小誤差會迅速放大，
+所以天氣預報通常只能準確到幾天（這種現象稱為\kw{混沌}{chaos}，冊F）。
+
+\textbf{科技應用：}太空任務的軌道計算；導彈和炮彈的彈道計算；遊戲引擎每一格畫面都用「上一格的位置和速度」作初始條件，積分出下一格。
+\end{physmeaning}
+
+\begin{simplebox}
+  只知道「每一刻變化多快」，就像只知道路線怎麼走，不知道起點在哪裡。
+  不定積分給出所有可能的答案（一整族曲線），再用「起點在哪裡」（初始條件）挑出真正的那一條。
+\end{simplebox}
+
+\begin{think}[常見誤解：「積分常數 $C$ 不重要，寫不寫都一樣。」]
+  在定積分裡 $C$ 會消去，所以可以省略；但在不定積分和解物理問題時，$C$ 帶著物理資訊（起點、初速）。
+  忘記寫 $C$，就等於假設物體一定由原點、由靜止出發——這通常是錯的。
+\end{think}
+
+\begin{think}[常見誤解：「$\int x^{-1}\,\dd x = \frac{x^0}{0}$。」]
+  冪法則 ① 在 $n = -1$ 時要除以零，不能用。$\frac{1}{x}$ 的積分是 $\ln|x|$，是一個完全不同類型的函數。
+  物理中這個例外很重要：理想氣體等溫膨脹的功是 $\int \frac{nRT}{V}\,\dd V = nRT \ln\frac{V_2}{V_1}$（冊C），對數正是由此而來。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{換元積分：把複雜變簡單}
+\label{sec:ch6-substitution}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的積分表只列出最基本的函數。可是物理中的函數很少那麼「乾淨」：
+  振動是 $\sin(\omega t + \phi)$，衰減是 $\ee^{-\frac{t}{\tau}}$，高斯分布是 $x\,\ee^{-x^2}$。
+  這些函數的反導數，表上沒有直接列出。這一節回答：
+  \textbf{怎樣把一個看起來陌生的積分，換成積分表裡認識的形式？}
+\end{bridge}
+
+\subsection{動機：把連鎖律倒過來}
+
+先看一個微分。由第 5 章的\textbf{連鎖律}：
+\[
+  \frac{\dd}{\dd x}\sin(x^2) = \cos(x^2) \cdot 2x .
+\]
+倒過來讀，就得到一個積分：
+\[
+  \int 2x\cos(x^2)\,\dd x = \sin(x^2) + C .
+\]
+如果沒有先看過微分，這個積分看起來很難。但它有一個明顯的特徵：
+被積函數裡有一個「裡面的函數」$x^2$，\textbf{旁邊還乘著它的導數} $2x$。
+這正是連鎖律留下的「指紋」。換元積分就是認出這個指紋，把「裡面的函數」當作一個新變數。
+
+\subsection{換元公式}
+
+一般地，連鎖律說 $\frac{\dd}{\dd x}F\big(g(x)\big) = F'\big(g(x)\big)\,g'(x) = f\big(g(x)\big)\,g'(x)$（其中 $F' = f$）。倒過來：
+
+\begin{keyidea}[換元積分]
+  設 $u = g(x)$，則 $\dd u = g'(x)\,\dd x$，並且
+  \begin{equation}
+    \int f\big(g(x)\big)\,g'(x)\,\dd x = \int f(u)\,\dd u = F(u) + C = F\big(g(x)\big) + C
+    \label{eq:ch6-subst}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  g(x) & 「裡面的函數」，例如 $x^2$、$\omega t$、$-\frac{t}{\tau}$。 \\
+  u & 新變數，$u = g(x)$。選它的目的是讓積分變簡單。 \\
+  \dd u & $u$ 的「一小段」。由 $\frac{\dd u}{\dd x} = g'(x)$，形式上兩邊乘 $\dd x$ 得 $\dd u = g'(x)\,\dd x$。 \\
+  f,\ F & $f$ 是外層函數，$F$ 是 $f$ 的反導數（由積分表查得）。 \\
+  C & 積分常數。
+\end{symlist}
+
+\begin{mathnote}[$\dd u = g'(x)\,\dd x$ 可以這樣「乘」嗎？]
+  嚴格來說，$\frac{\dd u}{\dd x}$ 是一個整體符號，不是真的分數。但萊布尼茲記號設計得極好：
+  把它\textbf{當作}分數來操作，得到的結果都是正確的（背後的理由就是連鎖律）。
+  直覺上：$x$ 變了一小段 $\dd x$，$u$ 就變了 $\dd u \approx g'(x)\,\dd x$——這正是第 5 章的微分近似 $\Delta y \approx f'(x)\,\Delta x$。
+\end{mathnote}
+
+\begin{keyidea}[換元的四個步驟]
+\begin{enumerate}
+  \item \textbf{選 $u$}：找「裡面的函數」，而且它的導數（差一個常數倍也可以）出現在被積函數中。
+  \item \textbf{求 $\dd u$}：$\dd u = g'(x)\,\dd x$，必要時解出 $\dd x$ 或「$g'(x)\,\dd x$」。
+  \item \textbf{全部換成 $u$}：被積函數裡不可以再有 $x$。如果還剩 $x$，說明 $u$ 選得不好。
+  \item \textbf{積分，再換回 $x$}（不定積分）；或\textbf{連上下限一起換}（定積分，見下文）。
+\end{enumerate}
+\end{keyidea}
+
+\conceptcard{換元積分}{integration by substitution}
+{把積分中的一部分式子當作新變數 $u$，把積分換成對 $u$ 的較簡單積分；它是連鎖律的逆運算。}
+{$\int \cos(\omega t)\,\dd t$：令 $u = \omega t$，得 $\frac{1}{\omega}\sin(\omega t) + C$。
+ $\int x\,\ee^{-x^2}\,\dd x$：令 $u = -x^2$，得 $-\frac{1}{2}\ee^{-x^2} + C$。}
+{計算振動和交流電的電荷（$\sin\omega t$ 的積分）、電容放電的總電荷、放射性物質的總衰變數、
+ 高斯分布（第 19 章的常態分布）的機率、行星軌道的能量積分。}
+{換元像\textbf{換一種貨幣記帳}：一筆以日圓記的帳很難心算，換成港元後就一目了然，算完再換回去。
+ 但要記得\textbf{匯率}——那就是 $\dd u = g'(x)\,\dd x$ 中的 $g'(x)$。}
+
+\subsection{最常用的特例：線性換元}
+
+物理中最常見的「裡面的函數」是 $kx + b$ 這種\textbf{線性}的式子，例如角頻率 $\omega t$、衰減的 $-\frac{t}{\tau}$。
+
+\begin{example}[振動的積分]
+  求 $\int \sin(\omega t + \phi)\,\dd t$，其中 $\omega$、$\phi$ 是常數。
+\end{example}
+\begin{solution}
+  \textbf{選 $u$：}$u = \omega t + \phi$。\textbf{求 $\dd u$：}$\dd u = \omega\,\dd t$，所以 $\dd t = \frac{1}{\omega}\dd u$。
+  \textbf{換元：}
+  \[
+    \int \sin(\omega t + \phi)\,\dd t = \int \sin u \cdot \frac{1}{\omega}\,\dd u = \frac{1}{\omega}(-\cos u) + C
+    = -\frac{1}{\omega}\cos(\omega t + \phi) + C .
+  \]
+  \textbf{驗算：}對答案微分，連鎖律帶出一個 $\omega$，和 $\frac{1}{\omega}$ 抵消，得 $\sin(\omega t + \phi)$ \ensuremath{\checkmark}。
+\end{solution}
+
+\begin{keyidea}[線性換元的規則]
+  若 $\int f(x)\,\dd x = F(x) + C$，則對任何常數 $k \ne 0$、$b$：
+  \begin{equation}
+    \int f(kx + b)\,\dd x = \frac{1}{k}F(kx + b) + C
+    \label{eq:ch6-linsub}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  k & 「裡面的函數」的斜率，例如角頻率 $\omega$（單位 $\si{\radian\per\second}$）或 $-\frac{1}{\tau}$。 \\
+  b & 平移，例如相位 $\phi$。它不影響結果的係數。 \\
+  \frac{1}{k} & 換元的「匯率」：因為 $\dd x = \frac{1}{k}\dd u$。
+\end{symlist}
+
+表 \ref{tab:ch6-table} 中 ③、④、⑤ 的 $\frac{1}{k}$，正是由這條規則來的。
+
+\begin{think}[物理檢查：為什麼要除以 $k$？]
+  $\int_0^{T} \cos(\omega t)\,\dd t$ 的單位應該是「時間」（被積函數無單位，$\dd t$ 的單位是 s）。
+  答案是
+  \[
+    \frac{1}{\omega}\sin(\omega T),
+  \]
+  其中 $\frac{1}{\omega}$ 的單位是 s \ensuremath{\checkmark}。
+  如果忘了除以 $\omega$，答案就沒有單位——量綱分析（第 1 章）立刻抓到錯誤。
+\end{think}
+
+\subsection{定積分的換元：連上下限一起換}
+
+做定積分時，有兩種方法：（一）先求不定積分，換回 $x$，再代原來的上下限；
+（二）\textbf{把上下限也換成 $u$ 的值}，就不必換回 $x$。第二種通常較快：
+\begin{equation}
+  \int_a^b f\big(g(x)\big)\,g'(x)\,\dd x = \int_{g(a)}^{g(b)} f(u)\,\dd u
+  \label{eq:ch6-defsub}
+\end{equation}
+
+\begin{symlist}
+  a,\ b & 原來（$x$ 的）上下限。 \\
+  g(a),\ g(b) & 新的（$u$ 的）上下限：$x = a$ 時 $u = g(a)$，$x = b$ 時 $u = g(b)$。 \\
+  f(u)\,\dd u & 換元後的被積函數，全部以 $u$ 表示。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=L, width=6.8cm, height=5.2cm,
+    xmin=0, xmax=1.6, ymin=0, ymax=2.2,
+    axis lines=left, xlabel={$x$}, ylabel={$2x\cos(x^2)$},
+    xtick={0,0.5,1,1.2533}, xticklabels={0,0.5,1,$\sqrt{\frac{\pi}{2}}$},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[name path=f, qmblue, very thick, domain=0:1.2533, samples=80] {2*x*cos(deg(x^2))};
+  \path[name path=ax] (axis cs:0,0) -- (axis cs:1.6,0);
+  \addplot[qmteal!30] fill between[of=f and ax];
+  \node[font=\small, fill=qmteal!30, inner sep=1pt] at (axis cs:0.75,0.45) {① 面積 1};
+\end{axis}
+\begin{axis}[
+    at={(L.east)}, anchor=west, xshift=1.6cm,
+    width=6.8cm, height=5.2cm,
+    xmin=0, xmax=1.9, ymin=0, ymax=2.2,
+    axis lines=left, xlabel={$u$}, ylabel={$\cos u$},
+    xtick={0,0.5,1,1.5708}, xticklabels={0,0.5,1,$\frac{\pi}{2}$},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[name path=g, qmorange, very thick, domain=0:1.5708, samples=80] {cos(deg(x))};
+  \path[name path=ax2] (axis cs:0,0) -- (axis cs:1.9,0);
+  \addplot[qmorange!25] fill between[of=g and ax2];
+  \node[font=\small, fill=qmorange!25, inner sep=1pt] at (axis cs:0.6,0.45) {② 面積 1};
+\end{axis}
+\draw[->, thick, qmred] (5.3,4.1) to[bend left=20] node[above, font=\scriptsize, text=qmred] {③ $u = x^2$} (7.3,4.1);
+\end{tikzpicture}
+\caption{換元改變了圖形的形狀，但不改變面積。① 左圖：$\int_0^{\sqrt{\frac{\pi}{2}}} 2x\cos(x^2)\,\dd x$；
+② 右圖：$\int_0^{\frac{\pi}{2}} \cos u\,\dd u$；③ 換元 $u = x^2$ 把左圖橫軸「拉伸」成右圖橫軸，
+同時高度乘上的 $2x$ 剛好補償拉伸，所以兩塊面積都等於 1。}
+\label{fig:ch6-subst}
+\end{figure}
+
+圖 \ref{fig:ch6-subst} 顯示換元的幾何意義：它把橫軸重新刻度。
+左圖在 $x$ 大的地方，$u = x^2$ 增加得快（橫軸被拉長），但 $2x$ 這個因子同時把高度加大——
+兩者剛好抵消，面積不變。$g'(x)$ 就是橫軸的「局部拉伸倍數」。
+
+\begin{example}[定積分的換元]
+  計算 $\int_0^1 x\sqrt{1 + x^2}\,\dd x$。
+\end{example}
+\begin{solution}
+  \textbf{選 $u$：}「裡面的函數」是 $1 + x^2$，它的導數 $2x$ 和被積函數裡的 $x$ 只差 2 倍。令 $u = 1 + x^2$。
+
+  \textbf{求 $\dd u$：}$\dd u = 2x\,\dd x$，所以 $x\,\dd x = \frac{1}{2}\dd u$。
+
+  \textbf{換上下限：}$x = 0 \Rightarrow u = 1$；$x = 1 \Rightarrow u = 2$。
+
+  \textbf{積分：}
+  \[
+    \int_0^1 x\sqrt{1 + x^2}\,\dd x = \int_1^2 \sqrt{u}\cdot\frac{1}{2}\,\dd u
+    = \frac{1}{2}\left[\frac{2}{3}u^{\frac{3}{2}}\right]_1^2 = \frac{1}{3}\left(2^{\frac{3}{2}} - 1\right) \approx 0.6095 .
+  \]
+  （python 數值積分得 $0.609\,476$，吻合。）
+\end{solution}
+
+\subsection{物理例子}
+
+\begin{example}[電容放電：總共流過多少電荷？]
+  一個 $C = 100\ \si{\micro\farad}$ 的電容器充電到 $12\ \mathrm{V}$ 後，經 $R = 10\ \si{\kilo\ohm}$ 的電阻放電。
+  放電電流是
+  \[
+    I(t) = I_0\,\ee^{-\frac{t}{\tau}}, \qquad I_0 = \frac{V}{R},\quad \tau = RC .
+  \]
+  求 (a) $I_0$ 和 $\tau$；(b) 頭 $3\tau$ 內流過電阻的電荷。
+\end{example}
+\begin{solution}
+  (a) $I_0 = \frac{12\ \mathrm{V}}{10^4\ \Omega} = 1.2 \times 10^{-3}\ \mathrm{A} = 1.2\ \mathrm{mA}$；
+  $\tau = RC = 10^4\ \Omega \times 10^{-4}\ \mathrm{F} = 1.0\ \mathrm{s}$
+  （歐姆 × 法拉 ＝ 秒，第 1 章的單位運算）。
+
+  (b) 電流是「每秒流過多少庫侖」，所以電荷是電流對時間的積分：$Q = \int_0^{3\tau} I_0\,\ee^{-\frac{t}{\tau}}\,\dd t$。
+  令 $u = -\frac{t}{\tau}$，$\dd u = -\frac{1}{\tau}\dd t$，即 $\dd t = -\tau\,\dd u$；上下限 $t = 0 \Rightarrow u = 0$，$t = 3\tau \Rightarrow u = -3$：
+  \[
+    Q = I_0 \int_0^{-3} \ee^{u}\,(-\tau)\,\dd u = -I_0\tau\Big[\ee^{u}\Big]_0^{-3} = I_0\tau\left(1 - \ee^{-3}\right)
+    \approx 1.2 \times 10^{-3} \times 0.950 \approx 1.14 \times 10^{-3}\ \mathrm{C}.
+  \]
+  電容器原本儲存的電荷是 $Q_0 = CV = 10^{-4} \times 12 = 1.2 \times 10^{-3}\ \mathrm{C}$。
+  所以經過 $3\tau$，約 95\% 的電荷已經放掉。這就是工程上說「約 $3\tau$ 到 $5\tau$ 就算放完」的原因。
+  （放電無限久時 $\ee^{-3}$ 換成 $\ee^{-\infty} = 0$，$Q = I_0\tau = CV$，剛好全部放完——\S8.8 會正式處理這種「積到無限」的情況。）
+\end{solution}
+
+\begin{example}[交流電半個週期流過的電荷]
+  交流電流 $I(t) = I_0\sin(\omega t)$。求由 $t = 0$ 到 $t = \frac{\pi}{\omega}$（半個週期）流過的電荷。
+  香港電網頻率 $f = 50\ \mathrm{Hz}$，若 $I_0 = 10\ \mathrm{A}$，數值是多少？
+\end{example}
+\begin{solution}
+  用式 \eqref{eq:ch6-linsub}（$k = \omega$）：
+  \[
+    Q = \int_0^{\frac{\pi}{\omega}} I_0\sin(\omega t)\,\dd t = I_0\left[-\frac{1}{\omega}\cos(\omega t)\right]_0^{\frac{\pi}{\omega}}
+      = \frac{I_0}{\omega}\left(-\cos\pi + \cos 0\right) = \frac{2 I_0}{\omega}.
+  \]
+  $\omega = 2\pi f = 100\pi\ \si{\radian\per\second} \approx 314\ \si{\per\second}$，所以
+  $Q = \frac{2 \times 10}{314}\ \mathrm{C} \approx 0.064\ \mathrm{C}$。
+  下半個週期電流反向，流回同樣多的電荷，所以一整個週期的淨電荷是零（圖 \ref{fig:ch6-signed} 的情形）。
+\end{solution}
+
+\begin{example}[高斯型的積分]
+  計算 $\int_0^2 x\,\ee^{-x^2}\,\dd x$。
+\end{example}
+\begin{solution}
+  令 $u = -x^2$，$\dd u = -2x\,\dd x$，即 $x\,\dd x = -\frac{1}{2}\dd u$。上下限：$0 \to 0$，$2 \to -4$。
+  \[
+    \int_0^2 x\,\ee^{-x^2}\,\dd x = -\frac{1}{2}\int_0^{-4}\ee^{u}\,\dd u = -\frac{1}{2}\left(\ee^{-4} - 1\right) = \frac{1 - \ee^{-4}}{2} \approx 0.4908 .
+  \]
+  有趣的是：沒有 $x$ 的 $\int \ee^{-x^2}\,\dd x$ \textbf{不能}用換元（缺少 $x$ 這個「指紋」），
+  事實上它沒有初等函數的反導數。但 $\int_{-\infty}^{\infty}\ee^{-x^2}\,\dd x = \sqrt{\pi}$ 可以用一個巧妙的方法算出來——這要等到第 10 章的極座標。
+\end{solution}
+
+\begin{example}[$\tan x$ 的積分]
+  求 $\int \tan x\,\dd x$。
+\end{example}
+\begin{solution}
+  寫成 $\tan x = \frac{\sin x}{\cos x}$。分母 $\cos x$ 的導數是 $-\sin x$，和分子只差一個負號。
+  令 $u = \cos x$，$\dd u = -\sin x\,\dd x$：
+  \[
+    \int \frac{\sin x}{\cos x}\,\dd x = \int \frac{-\dd u}{u} = -\ln|u| + C = -\ln|\cos x| + C .
+  \]
+  這是一個常用的技巧：\textbf{分子是分母的導數（的常數倍）時，積分是對數}：$\int \frac{g'(x)}{g(x)}\,\dd x = \ln|g(x)| + C$。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理中的變數常常以「組合」出現：$\omega t$（相位）、$\frac{t}{\tau}$（以時間常數為單位的時間）、
+$\frac{x}{\lambda}$（以波長為單位的距離）、$\frac{E}{k_B T}$（以熱能為單位的能量，冊C）。
+換元把這些組合當作新的\textbf{無量綱}變數，積分就變成一個「標準」的純數學積分，
+物理常數（$\omega$、$\tau$、$\lambda$）則被提到積分外面。
+這樣做不但計算簡單，還能一眼看出答案怎樣依賴各個物理量（例如電荷 $\propto I_0\tau$）。
+
+\medskip
+\textbf{接近的例子：}所有涉及振動（$\omega t$）、衰減（$\frac{t}{\tau}$）的積分。
+
+\textbf{換元失敗的例子：}$\int \ee^{-x^2}\,\dd x$、$\int \frac{\sin x}{x}\,\dd x$——沒有「導數的指紋」，任何換元都救不了；
+它們需要數值方法（\S8.9）或特殊技巧（第 10 章）。
+
+\textbf{科技應用：}工程師設計 RC 濾波電路、計算電池放電量、分析交流電路，天天用到 $\int \ee^{-\frac{t}{\tau}}\,\dd t$ 和 $\int \sin\omega t\,\dd t$。
+\end{physmeaning}
+
+\begin{simplebox}
+  如果一個積分裡有一個「包在裡面的式子」，而它的導數也剛好出現在旁邊，就把那個式子叫做 $u$。
+  整個積分就會變成一個簡單的、只有 $u$ 的積分。算完再把 $u$ 換回原來的式子。
+  做定積分時，連上下限也換成 $u$ 的值，就不用換回去。
+\end{simplebox}
+
+\begin{think}[常見誤解：「換元時只換被積函數，$\dd x$ 不用管。」]
+  $\dd x$ 必須換成 $\dd u$ 的形式，否則會漏掉「匯率」$g'(x)$。
+  例如 $\int \cos(3x)\,\dd x$，若只把 $3x$ 換成 $u$ 而把 $\dd x$ 直接寫成 $\dd u$，得到 $\sin(3x)$——錯了 3 倍。
+  正確答案是 $\frac{1}{3}\sin(3x) + C$。
+\end{think}
+
+\begin{think}[常見誤解：「定積分換元後，上下限不用改。」]
+  換成 $u$ 之後，積分變數是 $u$，上下限也必須是 $u$ 的值。
+  若保留原來的 $x$ 上下限，就必須先把答案換回 $x$ 再代入。兩種做法擇一，但不可以混用。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{分部積分：乘積的積分}
+\label{sec:ch6-parts}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的換元積分是連鎖律的逆運算，它對付「函數裡面包著函數」的積分。
+  但物理中還有另一類常見的積分：兩個\textbf{不相關}的函數\textbf{相乘}，例如 $t\,\ee^{-t}$（衰減中的平均時間）、
+  $x\sin x$（振動中的功）、$\ln x$。這些積分沒有「導數的指紋」，換元沒有用。
+  這一節回答：\textbf{兩個函數相乘的積分怎麼做？}答案是把\textbf{乘積法則}倒過來。
+\end{bridge}
+
+\subsection{由乘積法則推導}
+
+第 5 章的\textbf{乘積法則}說：
+\[
+  \frac{\dd}{\dd x}\big[u(x)\,v(x)\big] = u'(x)\,v(x) + u(x)\,v'(x) .
+\]
+一步一步推導：
+\begin{enumerate}
+  \item \textbf{兩邊積分。}左邊是 $uv$ 的導數，積分後回到 $uv$（微積分基本定理）：
+        \[ u\,v = \int u'\,v\,\dd x + \int u\,v'\,\dd x . \]
+  \item \textbf{移項。}把我們想求的那一項留在左邊：
+        \[ \int u\,v'\,\dd x = u\,v - \int u'\,v\,\dd x . \]
+  \item \textbf{用微分記號簡寫。}$v'\,\dd x = \dd v$，$u'\,\dd x = \dd u$（上一節的萊布尼茲記號）。
+\end{enumerate}
+
+\begin{keyidea}[分部積分]
+  \begin{equation}
+    \int u\,\dd v = u\,v - \int v\,\dd u
+    \label{eq:ch6-parts}
+  \end{equation}
+  定積分的版本：
+  \begin{equation}
+    \int_a^b u\,\dd v = \Big[u\,v\Big]_a^b - \int_a^b v\,\dd u
+    \label{eq:ch6-parts-def}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  u & 被積函數中\textbf{要微分}的那一部分。選它的原則：微分後變簡單。 \\
+  \dd v & 被積函數中\textbf{要積分}的其餘部分（連同 $\dd x$）。選它的原則：容易積分。 \\
+  v & $\dd v$ 積分後的結果（此處不必加積分常數，它最後會抵消）。 \\
+  \dd u & $u$ 微分後乘上 $\dd x$：$\dd u = u'(x)\,\dd x$。 \\
+  u\,v & 「已經積出來」的部分。 \\
+  \int v\,\dd u & 「剩下要積」的部分。分部積分成功的條件是：它比原來的積分簡單。 \\
+  \Big[u\,v\Big]_a^b & $u(b)\,v(b) - u(a)\,v(a)$，稱為\kw{邊界項}{boundary term}。
+\end{symlist}
+
+\conceptcard{分部積分}{integration by parts}
+{把乘積 $u\,\dd v$ 的積分，換成「$u\,v$ 減去 $\int v\,\dd u$」；它是乘積法則的逆運算。
+ 核心想法是：\textbf{把微分由一個因子「轉移」到另一個因子上}。}
+{$\int x\,\ee^{x}\,\dd x$：令 $u = x$、$\dd v = \ee^{x}\dd x$，得 $x\,\ee^{x} - \ee^{x} + C$。}
+{計算放射性原子的平均壽命 $\int t\,\ee^{-\frac{t}{\tau}}\,\dd t$；傅立葉係數 $\int x\sin(nx)\,\dd x$（第 17 章）；
+ 量子力學中的期望值與「動量算符是厄米的」證明（冊E）；由最小作用量原理推導運動方程（冊F）。}
+{像\textbf{分工搬家}：兩個人（$u$ 和 $v$）一起搬一件重物很吃力；讓擅長「變小」的人（$u$，微分後變簡單）負責拆解，
+ 讓擅長「搬運」的人（$\dd v$，容易積分）負責搬，工作就變輕鬆了。}
+
+\subsection{幾何意義（選讀）}
+
+圖 \ref{fig:ch6-parts-geo} 用面積說明式 \eqref{eq:ch6-parts-def}。這一小節只是幫助直覺，跳過不影響後文。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.1]
+  % 曲線：參數 t \ensuremath{\mapsto} (v(t), u(t))
+  \fill[qmteal!25] (1,0) -- (1,1) .. controls (2.2,1.3) and (3.4,2.2) .. (5,3.3) -- (5,0) -- cycle;
+  \fill[qmorange!25] (0,1) -- (1,1) .. controls (2.2,1.3) and (3.4,2.2) .. (5,3.3) -- (0,3.3) -- cycle;
+  \draw[qmblue, very thick] (1,1) .. controls (2.2,1.3) and (3.4,2.2) .. (5,3.3);
+  \draw[->, thick] (-0.3,0) -- (6.2,0) node[right, font=\small] {$v$};
+  \draw[->, thick] (0,-0.3) -- (0,4.2) node[above, font=\small] {$u$};
+  \draw[dashed, qmgray] (0,1) -- (1,1) -- (1,0);
+  \draw[dashed, qmgray] (0,3.3) -- (5,3.3) -- (5,0);
+  \node[below, font=\scriptsize] at (1,0) {$v(a)$};
+  \node[below, font=\scriptsize] at (5,0) {$v(b)$};
+  \node[left, font=\scriptsize] at (0,1) {$u(a)$};
+  \node[left, font=\scriptsize] at (0,3.3) {$u(b)$};
+  \node[font=\small, fill=qmteal!25, inner sep=1pt] at (3.6,0.8) {① $\int u\,\dd v$};
+  \node[font=\small, fill=qmorange!25, inner sep=1pt] at (1.5,2.5) {② $\int v\,\dd u$};
+  \node[font=\scriptsize, anchor=west, align=left] at (5.3,2.2) {③ 兩塊合起來 $=$\\大長方形 $-$ 小長方形\\$= u(b)v(b) - u(a)v(a)$};
+\end{tikzpicture}
+\caption{分部積分的幾何意義。把 $u$ 和 $v$ 畫成一條曲線（藍色）。
+① 曲線下方（對 $v$ 軸）的面積是 $\int u\,\dd v$；② 曲線左方（對 $u$ 軸）的面積是 $\int v\,\dd u$；
+③ 兩塊合起來，是大長方形 $u(b)\,v(b)$ 減去左下角的小長方形 $u(a)\,v(a)$。
+所以 $\int u\,\dd v + \int v\,\dd u = \big[u\,v\big]_a^b$，移項即得式 \eqref{eq:ch6-parts-def}。}
+\label{fig:ch6-parts-geo}
+\end{figure}
+
+\subsection{怎樣選 $u$？}
+
+分部積分的成敗在於選擇。一個常用的口訣是按下列次序，\textbf{越前面的越適合當 $u$}：
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}c l l l@{}}
+\toprule
+次序 & 類型 & 例子 & 為什麼適合當 $u$ \\
+\midrule
+1 & 對數函數 & $\ln x$ & 微分後變成 $\frac{1}{x}$，簡單得多；而它本身很難積分 \\
+2 & 反三角函數 & $\arctan x$ & 同上 \\
+3 & 多項式 & $x$、$x^2$、$t$ & 微分幾次就變成常數 \\
+4 & 三角函數 & $\sin x$、$\cos x$ & 微分、積分都一樣複雜 \\
+5 & 指數函數 & $\ee^{x}$、$\ee^{-\frac{t}{\tau}}$ & 積分很容易（最適合當 $\dd v$） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+這不是定律，只是經驗。判斷的真正標準只有一條：\textbf{$\int v\,\dd u$ 要比原來的積分簡單}。
+
+\subsection{例題}
+
+\begin{example}[$\int x\,\ee^{x}\,\dd x$]
+  計算 $\int x\,\ee^{x}\,\dd x$ 和 $\int_0^1 x\,\ee^{x}\,\dd x$。
+\end{example}
+\begin{solution}
+  \textbf{選擇：}$u = x$（多項式，微分後變成 1），$\dd v = \ee^{x}\,\dd x$（容易積分）。
+
+  \textbf{求 $\dd u$ 和 $v$：}$\dd u = \dd x$，$v = \ee^{x}$。
+
+  \textbf{代入式 \eqref{eq:ch6-parts}：}
+  \[
+    \int x\,\ee^{x}\,\dd x = x\,\ee^{x} - \int \ee^{x}\,\dd x = x\,\ee^{x} - \ee^{x} + C = (x - 1)\,\ee^{x} + C .
+  \]
+  \textbf{驗算：}$\frac{\dd}{\dd x}\big[(x-1)\ee^{x}\big] = \ee^{x} + (x-1)\ee^{x} = x\,\ee^{x}$ \ensuremath{\checkmark}。
+
+  \textbf{定積分：}$\Big[(x-1)\ee^{x}\Big]_0^1 = 0 - (-1) = 1$。
+
+  \textbf{如果選錯了？}若令 $u = \ee^{x}$、$\dd v = x\,\dd x$，則 $v = \frac{x^2}{2}$，剩下 $\int \frac{x^2}{2}\ee^{x}\,\dd x$——比原來更難！這就是選擇的重要性。
+\end{solution}
+
+\begin{example}[$\int x\sin x\,\dd x$]
+  計算 $\int_0^{\pi} x\sin x\,\dd x$。
+\end{example}
+\begin{solution}
+  $u = x$，$\dd v = \sin x\,\dd x$；$\dd u = \dd x$，$v = -\cos x$。用式 \eqref{eq:ch6-parts-def}：
+  \[
+    \int_0^{\pi} x\sin x\,\dd x = \Big[-x\cos x\Big]_0^{\pi} - \int_0^{\pi}(-\cos x)\,\dd x
+    = (-\pi\cos\pi - 0) + \Big[\sin x\Big]_0^{\pi} = \pi + 0 = \pi .
+  \]
+  python 數值積分同樣得到 $3.14159\ldots$。
+\end{solution}
+
+\begin{example}[$\int \ln x\,\dd x$：「隱藏的」乘積]
+  計算 $\int \ln x\,\dd x$ 和 $\int_1^{\ee}\ln x\,\dd x$。
+\end{example}
+\begin{solution}
+  這裡看起來沒有乘積，但可以寫成 $\ln x \cdot 1$。取 $u = \ln x$（對數，排第一），$\dd v = 1\,\dd x$：
+  $\dd u = \frac{1}{x}\dd x$，$v = x$。
+  \[
+    \int \ln x\,\dd x = x\ln x - \int x \cdot \frac{1}{x}\,\dd x = x\ln x - x + C .
+  \]
+  定積分：$\Big[x\ln x - x\Big]_1^{\ee} = (\ee - \ee) - (0 - 1) = 1$。
+  這個結果在統計物理中很重要：它是\textbf{史特林近似} $\ln N! \approx N\ln N - N$ 的來源（冊C 計算熵時會用到）。
+\end{solution}
+
+\begin{example}[用兩次分部積分]
+  計算 $\int_0^1 x^2\,\ee^{-x}\,\dd x$。
+\end{example}
+\begin{solution}
+  \textbf{第一次：}$u = x^2$，$\dd v = \ee^{-x}\dd x$；$\dd u = 2x\,\dd x$，$v = -\ee^{-x}$。
+  \[
+    \int_0^1 x^2\,\ee^{-x}\,\dd x = \Big[-x^2\ee^{-x}\Big]_0^1 + 2\int_0^1 x\,\ee^{-x}\,\dd x = -\ee^{-1} + 2\int_0^1 x\,\ee^{-x}\,\dd x .
+  \]
+  \textbf{第二次：}剩下的積分次方降了一次。$u = x$，$\dd v = \ee^{-x}\dd x$；$\dd u = \dd x$，$v = -\ee^{-x}$。
+  \[
+    \int_0^1 x\,\ee^{-x}\,\dd x = \Big[-x\,\ee^{-x}\Big]_0^1 + \int_0^1 \ee^{-x}\,\dd x = -\ee^{-1} + \left(1 - \ee^{-1}\right) = 1 - 2\ee^{-1}.
+  \]
+  \textbf{合起來：}$-\ee^{-1} + 2(1 - 2\ee^{-1}) = 2 - 5\ee^{-1} \approx 2 - 1.8394 = 0.1606$。
+
+  規律：$x^n$ 每分部一次降一次，所以 $x^n$ 乘指數或三角函數的積分，做 $n$ 次分部就會完成。
+\end{solution}
+
+\begin{example}[會「繞回來」的積分]
+  計算 $I = \int \ee^{x}\sin x\,\dd x$。
+\end{example}
+\begin{solution}
+  $\ee^{x}$ 和 $\sin x$ 微分、積分都不會變簡單。但做兩次分部，會出現原來的積分：
+
+  \textbf{第一次：}$u = \sin x$，$\dd v = \ee^{x}\dd x$：
+  $I = \ee^{x}\sin x - \int \ee^{x}\cos x\,\dd x$。
+
+  \textbf{第二次：}對 $\int \ee^{x}\cos x\,\dd x$，$u = \cos x$，$\dd v = \ee^{x}\dd x$：
+  \[
+    \int \ee^{x}\cos x\,\dd x = \ee^{x}\cos x + \int \ee^{x}\sin x\,\dd x = \ee^{x}\cos x + I .
+  \]
+
+  \textbf{代回並解方程：}$I = \ee^{x}\sin x - \ee^{x}\cos x - I$，所以 $2I = \ee^{x}(\sin x - \cos x)$：
+  \[
+    \int \ee^{x}\sin x\,\dd x = \frac{1}{2}\ee^{x}(\sin x - \cos x) + C .
+  \]
+  這種積分描述\textbf{阻尼振動}（振幅按指數衰減的振動，第 12 章）。第 11 章學了複數後，會有更漂亮的方法：
+  利用 $\ee^{ix} = \cos x + i\sin x$，把它變成一個簡單的指數積分。
+\end{solution}
+
+\begin{example}[網球拍擊球的衝量]
+  球拍擊球時，球受到的力隨時間先升後降，可以用模型
+  \[
+    F(t) = F_0\,\frac{t}{\tau}\,\ee^{1 - \frac{t}{\tau}}
+  \]
+  描述（它在 $t = \tau$ 時達到最大值 $F_0$）。設 $F_0 = 600\ \mathrm{N}$，$\tau = 1.0\ \mathrm{ms}$。
+  力對時間的積分稱為\kw{衝量}{impulse} $J = \int F\,\dd t$，它等於球的動量改變。
+  求由 $t = 0$ 到 $t = 10\tau$（此時力已接近零）的衝量；若球的質量是 $57\ \mathrm{g}$、原本靜止，擊球後速度多大？
+\end{example}
+\begin{solution}
+  \textbf{換元簡化：}令 $s = \frac{t}{\tau}$（無量綱時間），$\dd t = \tau\,\dd s$，上下限 $0 \to 0$，$10\tau \to 10$：
+  \[
+    J = F_0\,\tau\,\ee\int_0^{10} s\,\ee^{-s}\,\dd s .
+  \]
+  \textbf{分部積分：}$u = s$，$\dd v = \ee^{-s}\dd s$，$v = -\ee^{-s}$：
+  \[
+    \int_0^{10} s\,\ee^{-s}\,\dd s = \Big[-s\,\ee^{-s}\Big]_0^{10} + \int_0^{10}\ee^{-s}\,\dd s = -10\,\ee^{-10} + 1 - \ee^{-10} = 1 - 11\,\ee^{-10} \approx 0.9995 .
+  \]
+  \textbf{代數字：}$J \approx 600 \times 0.001 \times 2.718 \times 0.9995 \approx 1.63\ \mathrm{N\cdot s}$。
+  速度 $v = \frac{J}{m} = \frac{1.63}{0.057} \approx 29\ \si{\metre\per\second}$（約 $100\ \si{\kilo\metre\per\hour}$），和業餘網球的擊球速度相符。
+
+  \textbf{意義：}最大力只有 600 N（約 60 kg 的重量），但作用時間只有幾毫秒；衝量才是決定球速的量。
+  注意這題同時用了換元（抽出物理常數）和分部積分（處理 $s\,\ee^{-s}$）——實際問題常常要組合使用。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}分部積分的本質是「把導數由一個函數搬到另一個函數上」，並付出一個邊界項的代價。
+這個想法在物理中無處不在：
+在第 17 章，計算傅立葉係數；在冊E，證明量子力學的動量算符是「厄米」的（實際上就是說邊界項為零）；
+在冊F，由最小作用量原理推導運動方程——每一次都是分部積分。
+物理學家做分部積分時，常常利用「函數在無限遠處為零」讓邊界項消失。
+
+\medskip
+\textbf{適用的例子：}多項式乘指數、多項式乘三角函數、對數、反三角函數。
+
+\textbf{不適用的例子：}$\int \ee^{-x^2}\,\dd x$、$\int \frac{\ee^{x}}{x}\,\dd x$——分部只會越做越複雜。
+
+\textbf{科技應用：}訊號處理中計算傅立葉係數（第 17 章）；計算電子元件的平均壽命、藥物在體內的平均停留時間。
+\end{physmeaning}
+
+\begin{simplebox}
+  兩個函數相乘很難積分時，讓其中一個「微分」（變簡單），另一個「積分」（要容易積）。
+  代價是多了一項 $uv$，以及一個新的積分——但如果選得好，新的積分會比原來的簡單。
+\end{simplebox}
+
+\begin{think}[常見誤解：「分部積分時 $v$ 要加積分常數 $C$。」]
+  可以加，但會自動消掉：若用 $v + C$ 代替 $v$，邊界項多了 $C\,u$，新積分多了 $-\int C\,\dd u = -C\,u$，兩者抵消。
+  所以為了簡單，求 $v$ 時不加常數，只在最後的答案加一個 $C$。
+\end{think}
+
+\begin{think}[常見誤解：「$\int x\,\ee^{x}\,\dd x = \frac{x^2}{2}\ee^{x} + C$。」]
+  這是把 $x$ 和 $\ee^{x}$ 分開積分再相乘——\S8.4 提過乘積的積分不是積分的乘積。
+  微分驗算：$\frac{\dd}{\dd x}\left(\frac{x^2}{2}\ee^{x}\right) = x\,\ee^{x} + \frac{x^2}{2}\ee^{x} \ne x\,\ee^{x}$。
+  正確答案 $(x - 1)\ee^{x} + C$ 要用分部積分得出。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{定積分的物理應用：功、平均值、總量}
+\label{sec:ch6-applications}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  前三節準備好了計算工具：積分表、換元、分部。這一節回到 \S8.1 的核心想法——\textbf{切碎、近似、加起來}——
+  並用它處理物理中三類最常見的問題：
+  \textbf{變力做了多少功？一個一直在變的量，平均是多少？密度不均勻的物體，總質量（總電荷）是多少？}
+\end{bridge}
+
+\subsection{萬用的方法：「微元法」}
+
+物理學家建立積分時，幾乎都用同一個套路，稱為\kw{微元法}{method of infinitesimal elements}：
+\begin{enumerate}
+  \item 取一小段 $\dd x$（一小段位置、時間、長度……）；
+  \item 在這一小段裡，變化的量可以當作常數，寫出這一小段的貢獻 $\dd Q = (\text{某個量}) \times \dd x$；
+  \item 把所有小段加起來：$Q = \int \dd Q$，並確定上下限。
+\end{enumerate}
+這就是 \S8.1 黎曼和的「物理版」。下面每一個例子都用這三步。
+
+\subsection{變力做的功}
+
+中學物理說：用固定的力 $F$ 把物體沿力的方向推動距離 $d$，力做的\kw{功}{work}是 $W = F\,d$，單位是焦耳（$\mathrm{J} = \mathrm{N}\cdot\mathrm{m}$）。
+（力和位移方向不同時要用點積 $\vec{F}\cdot\vec{d}$，見第 3 章；沿彎曲路徑的情形要用線積分，見第 16 章。）
+可是如果力隨位置改變呢？例如拉彈簧時，拉得越長，要用的力越大。
+
+用微元法：
+\begin{enumerate}
+  \item 取一小段位移 $\dd x$；
+  \item 在這一小段裡，力幾乎不變，等於 $F(x)$，所以做的功是 $\dd W = F(x)\,\dd x$；
+  \item 加起來：
+\end{enumerate}
+\begin{equation}
+  W = \int_{x_1}^{x_2} F(x)\,\dd x
+  \label{eq:ch6-work}
+\end{equation}
+
+\begin{symlist}
+  W & 力 $F$ 在物體由 $x_1$ 移到 $x_2$ 的過程中所做的功，單位 J。 \\
+  F(x) & 物體在位置 $x$ 時所受的力（沿運動方向的分量），單位 N。可以隨位置改變。 \\
+  x_1,\ x_2 & 起點和終點的位置，單位 m。 \\
+  \dd x & 一小段位移。$F(x)\,\dd x$ 是這一小段裡做的功（「力 × 距離」只在一小段內成立）。
+\end{symlist}
+
+\begin{keyidea}
+  \textbf{功＝ $F$--$x$ 圖下的面積}，正如位移＝ $v$--$t$ 圖下的面積。
+\end{keyidea}
+
+\subsection{彈簧：$\frac{1}{2}kx^2$ 的由來}
+
+把彈簧由自然長度拉長 $x$，需要的力和伸長量成正比，這是\kw{胡克定律}{Hooke's law}（台灣多譯作虎克定律）：
+\begin{equation}
+  F = k\,x
+  \label{eq:ch6-hooke}
+\end{equation}
+
+\begin{symlist}
+  F & 拉彈簧的人所用的力（使彈簧伸長 $x$ 所需的力），單位 N。（彈簧拉回人的力大小相同、方向相反，是 $-kx$。） \\
+  k & \kw{彈性常數}{spring constant}：彈簧的「硬度」，單位 $\si{\newton\per\metre}$。實驗量，每條彈簧不同；越大越硬。 \\
+  x & 彈簧相對於自然長度的伸長量，單位 m。
+\end{symlist}
+
+由式 \eqref{eq:ch6-work}，把彈簧由 $0$ 拉長到 $x$ 所做的功是
+\[
+  W = \int_0^{x} k\,s\,\dd s = k\left[\frac{s^2}{2}\right]_0^{x} ,
+\]
+\begin{equation}
+  W = \frac{1}{2}k\,x^2
+  \label{eq:ch6-spring}
+\end{equation}
+
+\begin{symlist}
+  W & 把彈簧由自然長度拉長 $x$ 所做的功，單位 J。這些功儲存在彈簧裡，稱為\kw{彈性位能}{elastic potential energy}。 \\
+  \frac{1}{2} & 來自積分 $\int s\,\dd s = \frac{s^2}{2}$；幾何上是三角形面積的「一半」（圖 \ref{fig:ch6-spring}）。 \\
+  k,\ x & 同式 \eqref{eq:ch6-hooke}。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=10cm, height=6.4cm,
+    xmin=0, xmax=0.25, ymin=0, ymax=50,
+    axis lines=left, xlabel={伸長量 $x$ (m)}, ylabel={拉力 $F$ (N)},
+    xtick={0,0.05,0.1,0.15,0.2}, ytick={0,10,20,30,40},
+    xticklabel style={/pgf/number format/fixed},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[fill=qmteal!25, draw=none] coordinates {(0,0) (0.1,20) (0.1,0)} -- cycle;
+  \addplot[fill=qmorange!25, draw=none] coordinates {(0.1,0) (0.1,20) (0.2,40) (0.2,0)} -- cycle;
+  \addplot[qmblue, very thick, domain=0:0.22] {200*x};
+  \draw[dashed, qmgray] (axis cs:0.1,0) -- (axis cs:0.1,20);
+  \draw[dashed, qmgray] (axis cs:0.2,0) -- (axis cs:0.2,40);
+  \node[font=\small, fill=qmteal!25, inner sep=1pt] at (axis cs:0.072,5) {① 1 J};
+  \node[font=\small, fill=qmorange!25, inner sep=1pt] at (axis cs:0.15,12) {② 3 J};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.02,42) {③ 直線 $F = kx$，斜率 $k = 200\ \si{\newton\per\metre}$};
+\end{axis}
+\end{tikzpicture}
+\caption{拉長彈簧所做的功＝ $F$--$x$ 圖下的面積（$k = 200\ \si{\newton\per\metre}$）。
+① 由 0 拉到 0.1 m：三角形面積 $\frac{1}{2} \times 0.1 \times 20 = 1\ \mathrm{J}$；
+② 再由 0.1 m 拉到 0.2 m：梯形面積 $3\ \mathrm{J}$——同樣多拉 10 cm，功卻是 3 倍，因為力越來越大；
+③ 胡克定律使 $F$--$x$ 圖是直線。}
+\label{fig:ch6-spring}
+\end{figure}
+
+\begin{example}[彈簧的功]
+  一條彈簧的 $k = 200\ \si{\newton\per\metre}$。(a) 由自然長度拉長 10 cm 要做多少功？(b) 由 10 cm 再拉到 20 cm 呢？
+\end{example}
+\begin{solution}
+  (a) $W = \frac{1}{2}(200)(0.10)^2 = 1.0\ \mathrm{J}$。
+
+  (b) $W = \int_{0.1}^{0.2} 200\,x\,\dd x = 100\left(0.2^2 - 0.1^2\right) = 100 \times 0.03 = 3.0\ \mathrm{J}$。
+
+  第二段的功是第一段的 3 倍。注意 (b) \textbf{不能}用「$\frac{1}{2}k(\Delta x)^2 = \frac{1}{2}(200)(0.1)^2 = 1\ \mathrm{J}$」——
+  公式 \eqref{eq:ch6-spring} 只適用於由自然長度開始拉的情況，一般情況要用積分（或兩個 $\frac{1}{2}kx^2$ 相減）。
+\end{solution}
+
+\begin{example}[把懸垂的繩子拉上天台]
+  一條 20 m 長、每公尺質量 $0.50\ \mathrm{kg}$ 的繩子由天台垂下。把整條繩子拉上天台要做多少功？（$g = 9.8\ \si{\metre\per\second\squared}$）
+\end{example}
+\begin{solution}
+  這裡「力隨位置改變」的方式不同：繩子的每一小段要被提升的高度不同。用微元法：
+  \begin{enumerate}
+    \item 取天台下方深度 $y$ 處、長 $\dd y$ 的一小段繩子。它的質量 $\dd m = 0.50\,\dd y$（kg）。
+    \item 把它提升到天台要升高 $y$，所做的功 $\dd W = (\dd m)\,g\,y = 0.50 \times 9.8\,y\,\dd y$。
+    \item 加起來，$y$ 由 0 到 20：
+  \end{enumerate}
+  \[
+    W = \int_0^{20} 4.9\,y\,\dd y = 4.9\left[\frac{y^2}{2}\right]_0^{20} = 4.9 \times 200 = 980\ \mathrm{J}.
+  \]
+  \textbf{檢查：}繩子總重 $10\ \mathrm{kg} \times 9.8 = 98\ \mathrm{N}$，重心在中間（深 10 m），$98 \times 10 = 980\ \mathrm{J}$ \ensuremath{\checkmark}。
+  （「重心」的一般計算要用第 10 章的多重積分。）
+\end{solution}
+
+\conceptcard{變力做的功}{work done by a variable force}
+{力隨位置改變時，把位移切成小段，每段的功 $F(x)\,\dd x$ 加起來：$W = \int F(x)\,\dd x$。}
+{彈簧 $k = 200\ \si{\newton\per\metre}$ 拉長 10 cm 需 1 J；把 20 m、10 kg 的繩子拉上天台需 980 J。}
+{計算彈弓、弓箭、汽車避震器儲存的能量；計算把衛星送上軌道所需的能量（下一節）；
+ 計算氣體被壓縮時做的功（冊C，$W = \int P\,\dd V$）。}
+{像\textbf{爬一條越來越斜的山路}：每一步的吃力程度不同，總消耗的體力是每一步的「吃力程度 × 步長」加起來。}
+
+\subsection{函數的平均值}
+
+一天的氣溫一直在變。「今天的平均氣溫」應該怎樣定義？
+如果每小時量一次，把 24 個讀數加起來除以 24，就是平均。量得越密，越接近真正的平均。
+用 \S8.1 的語言：$n$ 個讀數的平均 $= \frac{1}{n}\sum f(x_i) = \frac{1}{b - a}\sum f(x_i)\,\Delta x$（因為 $\frac{1}{n} = \frac{\Delta x}{b - a}$）。
+取極限 $n \to \infty$，得到：
+
+\begin{definition}[函數的平均值]
+  \begin{equation}
+    \bar{f} = \frac{1}{b - a}\int_a^b f(x)\,\dd x
+    \label{eq:ch6-average}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  \bar{f} & $f$ 在區間 $[a, b]$ 上的\kw{平均值}{average value}，單位與 $f$ 相同。上面的橫線表示「平均」。 \\
+  b - a & 區間的長度。除以它，就是「總量 ÷ 長度」。 \\
+  \int_a^b f(x)\,\dd x & 總量（曲線下的面積）。
+\end{symlist}
+
+幾何意義（圖 \ref{fig:ch6-average}）：$\bar{f}$ 是一個長方形的高，這個長方形和曲線下方的區域\textbf{同底、同面積}。
+曲線高出 $\bar{f}$ 的部分，剛好可以「填平」低於 $\bar{f}$ 的部分——像把起伏的沙堆推平。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11cm, height=6.2cm,
+    xmin=0, xmax=26, ymin=20, ymax=35,
+    axis lines=left, xlabel={時間 $t$（小時，由午夜起計）}, ylabel={氣溫 $T$ (°C)},
+    xtick={0,6,9,12,15,18,21,24}, ytick={24,28,32},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[name path=T, qmblue, very thick, domain=0:24, samples=100] {28+4*sin(deg(2*pi*(x-9)/24))};
+  \addplot[name path=avg, qmred, thick, dashed, domain=0:24] {28};
+  \addplot[qmorange!30] fill between[of=T and avg, soft clip={domain=9:21}];
+  \addplot[qmteal!25] fill between[of=T and avg, soft clip={domain=0:9}];
+  \addplot[qmteal!25] fill between[of=T and avg, soft clip={domain=21:24}];
+  \node[font=\scriptsize, anchor=west, text=qmred, fill=white, inner sep=1pt] at (axis cs:24.3,28) {① $\bar{T} = 28$ °C};
+  \node[font=\scriptsize, fill=qmorange!30, inner sep=1pt] at (axis cs:15,29.7) {② 高於平均};
+  \node[font=\scriptsize, fill=qmteal!25, inner sep=1pt] at (axis cs:4,26.8) {③ 低於平均};
+  \node[font=\scriptsize, anchor=south, fill=white, inner sep=1pt] at (axis cs:15,32.3) {④ 最高 32 °C（下午 3 時）};
+\end{axis}
+\end{tikzpicture}
+\caption{一天氣溫的模型 $T(t) = 28 + 4\sin\left(\frac{2\pi(t - 9)}{24}\right)$ °C。
+① 全日平均是 28 °C（紅色虛線）；② 橙色（高於平均）和 ③ 綠色（低於平均）的面積相等，互相抵消；
+④ 最高溫出現在下午 3 時。平均值就是「把曲線推平」後的高度。}
+\label{fig:ch6-average}
+\end{figure}
+
+\begin{example}[全日和日間的平均氣溫]
+  用圖 \ref{fig:ch6-average} 的模型，求 (a) 全日（0 到 24 時）的平均氣溫；(b) 上午 9 時到晚上 9 時的平均氣溫。
+\end{example}
+\begin{solution}
+  (a) 正弦部分在一個完整週期內的積分是零（圖 \ref{fig:ch6-signed}），所以 $\bar{T} = \frac{1}{24}\int_0^{24} 28\,\dd t = 28$ °C。
+
+  (b) 令 $u = \frac{2\pi(t - 9)}{24}$，$t = 9 \to u = 0$，$t = 21 \to u = \pi$，$\dd t = \frac{24}{2\pi}\dd u$：
+  \[
+    \bar{T} = \frac{1}{12}\int_9^{21}\left[28 + 4\sin\left(\frac{2\pi(t-9)}{24}\right)\right]\dd t
+    = 28 + \frac{4}{12}\cdot\frac{24}{2\pi}\int_0^{\pi}\sin u\,\dd u .
+  \]
+  逐步化簡：常數部分 28 的平均仍是 28；$\frac{4}{12} \cdot \frac{24}{2\pi} = \frac{4}{\pi}$；$\int_0^{\pi}\sin u\,\dd u = 2$。
+  所以 $\bar{T} = 28 + \frac{4}{\pi} \times 2 = 28 + \frac{8}{\pi} \approx 30.5$ °C。
+  （正弦曲線半個拱的平均高度是最高值的 $\frac{2}{\pi} \approx 0.64$ 倍。）
+\end{solution}
+
+\subsection{方均根：為什麼香港的電壓是「220 伏特」}
+
+交流電的電壓 $V(t) = V_0\sin(\omega t)$ 一直在正負之間擺動，平均值是零——但電熱水爐明明會發熱！
+原因是發熱的功率 $P = \frac{V^2}{R}$ 依賴 $V^2$，而 $V^2$ 永遠不是負數。所以我們要的是 $V^2$ 的平均。
+
+\begin{example}[$\sin^2$ 的平均值]
+  求 $\sin^2(\omega t)$ 在一個週期 $T = \frac{2\pi}{\omega}$ 內的平均值。
+\end{example}
+\begin{solution}
+  由第 2 章的倍角公式 $\cos 2\theta = 1 - 2\sin^2\theta$ 移項，得 $\sin^2\theta = \frac{1 - \cos 2\theta}{2}$，把平方「拆開」：
+  \[
+    \overline{\sin^2} = \frac{1}{T}\int_0^T \frac{1 - \cos(2\omega t)}{2}\,\dd t
+    = \frac{1}{T}\left[\frac{t}{2} - \frac{\sin(2\omega t)}{4\omega}\right]_0^T = \frac{1}{T}\cdot\frac{T}{2} = \frac{1}{2} .
+  \]
+  （$\sin(2\omega T) = \sin(4\pi) = 0$。）直覺：$\sin^2$ 和 $\cos^2$ 的圖形只是互相平移，平均值相同；而兩者之和恆為 1，所以各佔一半。
+\end{solution}
+
+所以 $\overline{V^2} = \frac{1}{2}V_0^2$。定義\kw{方均根值}{root-mean-square value}（\textbf{RMS}）：
+\begin{equation}
+  V_{\mathrm{rms}} = \sqrt{\overline{V^2}} = \frac{V_0}{\sqrt{2}}
+  \label{eq:ch6-rms}
+\end{equation}
+
+\begin{symlist}
+  V_{\mathrm{rms}} & 方均根電壓：先平方（square）、再平均（mean）、再開方（root）。單位 V。
+    它是「產生同樣熱效應的直流電壓」。 \\
+  V_0 & 交流電壓的\textbf{峰值}（最大值），單位 V。 \\
+  \overline{V^2} & 電壓平方在一個週期內的平均，用式 \eqref{eq:ch6-average} 計算。 \\
+  \sqrt{2} & 來自 $\overline{\sin^2} = \frac{1}{2}$。
+\end{symlist}
+
+香港住宅電壓標示為 220 V，這是 RMS 值。峰值是 $220\sqrt{2} \approx 311\ \mathrm{V}$。
+一個 $1000\ \Omega$ 的電熱元件平均功率是 $\frac{V_{\mathrm{rms}}^2}{R} = \frac{220^2}{1000} \approx 48\ \mathrm{W}$，和接上 220 V 直流電時一樣。
+
+\subsection{由密度求總量}
+
+最後一類應用：物體的密度不均勻時，怎樣求總質量或總電荷？
+
+\begin{definition}[線密度與總量]
+  一根沿 $x$ 軸放置的細棒，每單位長度的質量稱為\kw{線密度}{linear density} $\lambda(x)$。用微元法：
+  長 $\dd x$ 的一小段質量是 $\dd m = \lambda(x)\,\dd x$，所以
+  \begin{equation}
+    M = \int_0^L \lambda(x)\,\dd x
+    \label{eq:ch6-mass}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  M & 棒的總質量，單位 kg。 \\
+  \lambda(x) & 位置 $x$ 處的線密度（希臘字母 lambda），單位 $\si{\kilogram\per\metre}$：這一點附近「每公尺有多少公斤」。 \\
+  L & 棒的長度，單位 m。 \\
+  \dd x & 棒的一小段長度。
+\end{symlist}
+
+把「質量」換成「電荷」，$\lambda$ 就是\textbf{線電荷密度}（單位 $\si{\coulomb\per\metre}$），同一條公式給出總電荷（冊D）。
+面密度、體密度的情形要用第 10 章的多重積分。
+
+\begin{example}[密度不均勻的棒]
+  一根 2.0 m 長的棒，由一端到另一端逐漸變粗，線密度 $\lambda(x) = 1.0 + 0.5\,x$（單位 $\si{\kilogram\per\metre}$，$x$ 由細端量起，單位 m）。總質量是多少？
+\end{example}
+\begin{solution}
+  $M = \int_0^2 (1.0 + 0.5\,x)\,\dd x = \Big[x + 0.25\,x^2\Big]_0^2 = 2 + 1 = 3.0\ \mathrm{kg}$。
+  檢查：線密度由 1.0 均勻增加到 2.0，平均 1.5，乘長度 2 m 得 3 kg \ensuremath{\checkmark}。
+\end{solution}
+
+\begin{example}[大氣有多重？]
+  地面附近空氣的密度約 $\rho_0 = 1.225\ \si{\kilogram\per\metre\cubed}$，越往上越稀薄，近似為
+  $\rho(h) = \rho_0\,\ee^{-\frac{h}{H}}$，其中 $H \approx 8.5\ \mathrm{km}$（稱為\kw{標高}{scale height}）。
+  求地面上方一根截面 $1\ \mathrm{m}^2$ 的空氣柱，由地面到 100 km 高的質量；它的重量相當於多大的壓力？
+\end{example}
+\begin{solution}
+  截面 $1\ \mathrm{m}^2$、高 $\dd h$ 的一薄層空氣，體積是 $1\ \mathrm{m}^2 \times \dd h$，質量 $\dd m = \rho(h) \times 1\ \mathrm{m}^2 \times \dd h$。
+  \[
+    m = \int_0^{100\ \mathrm{km}} \rho_0\,\ee^{-\frac{h}{H}}\,\dd h \times 1\ \mathrm{m}^2
+      = \rho_0 H\left(1 - \ee^{-\frac{100}{8.5}}\right) \times 1\ \mathrm{m}^2 .
+  \]
+  $\ee^{-\frac{100}{8.5}} \approx 8 \times 10^{-6}$，可以忽略。所以
+  $m \approx 1.225 \times 8500\ \mathrm{kg} \approx 1.04 \times 10^{4}\ \mathrm{kg}$——每平方公尺上方有十噸空氣！
+  它的重量 $mg \approx 1.02 \times 10^{5}\ \mathrm{N}$ 壓在 $1\ \mathrm{m}^2$ 上，壓力約 $1.02 \times 10^{5}\ \mathrm{Pa}$，
+  和實測的標準大氣壓 $1.013 \times 10^{5}\ \mathrm{Pa}$ 非常接近。
+  （這個指數模型是冊C 由理想氣體和波茲曼分布推導出來的；誤差主要來自溫度隨高度改變。）
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}功、平均值、總量這三類積分，幾乎出現在物理的每一章：
+功引出\textbf{能量}的概念（冊B），彈簧的 $\frac{1}{2}kx^2$ 是簡諧運動能量的來源；
+方均根值是交流電（冊D）和統計物理（冊C 的方均根速率）的基本量；
+由密度求總量是電磁學中由電荷分布求電場的第一步。
+
+\medskip
+\textbf{接近的例子：}彈簧在彈性限度內（胡克定律成立）；均勻的電線。
+
+\textbf{不成立的例子：}彈簧拉得太長會永久變形，胡克定律失效，$\frac{1}{2}kx^2$ 不再適用，但 $W = \int F\,\dd x$ 仍然成立——只要知道真實的 $F(x)$。
+
+\textbf{科技應用：}電錶和萬用錶顯示的交流電壓、電流都是 RMS 值；
+汽車避震器、跳床、攀山繩的設計都要計算儲存的彈性位能；
+氣象學由探空氣球量得的密度剖面積分出氣壓。
+\end{physmeaning}
+
+\begin{simplebox}
+  遇到「一直在變」的量，就用同一招：切成小段，每段寫出小貢獻，再全部加起來。
+  力一直在變，就加每一小段的「力 × 距離」得到功；想知道平均，就把總量除以長度；
+  密度一直在變，就加每一小段的「密度 × 長度」得到總質量。
+\end{simplebox}
+
+\begin{think}[常見誤解：「平均值就是最大值和最小值的平均。」]
+  只有函數是直線（線性）時才對。氣溫模型中日間 9 時到 21 時，最高 32 °C、最低 28 °C，
+  「$\frac{32 + 28}{2} = 30$」和真正的平均 $30.5$ °C 不同。一般要用式 \eqref{eq:ch6-average} 積分。
+\end{think}
+
+\begin{think}[常見誤解：「交流電的平均電壓是零，所以不會觸電。」]
+  電壓的\textbf{平均}是零，但每一刻的電壓可以高達 311 V。觸電、發熱取決於 $V^2$（或電流的大小），而不是帶正負號的平均。
+  這就是為什麼交流電要用方均根值描述。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{廣義積分：積到無限遠}
+\label{sec:ch6-improper}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的大氣例子，我們把空氣柱積到 100 km 就停下，並說「再上去可以忽略」；
+  \S8.5 的電容放電也說「放電無限久時剛好全部放完」。這些都是\textbf{積到無限}的積分。
+  但無限多個小段加起來，一定是無限大嗎？這一節回答：
+  \textbf{積分範圍無限長（或被積函數在某處變成無限大）時，積分什麼時候有有限的值？}
+  並用它計算把火箭送離地球需要的能量。
+\end{bridge}
+
+\subsection{問題：一塊無限長的區域，面積可以有限嗎？}
+
+考慮曲線 $y = \frac{1}{x^2}$ 在 $x \ge 1$ 下方的區域（圖 \ref{fig:ch6-improper}）。它向右無限延伸，永遠不會結束。
+直覺可能告訴你它的面積是無限大——但曲線下降得非常快。我們來算算看：
+先積到一個有限的終點 $R$，再讓 $R$ 越來越大。
+\[
+  \int_1^R \frac{1}{x^2}\,\dd x = \left[-\frac{1}{x}\right]_1^R = 1 - \frac{1}{R} .
+\]
+$R = 10$ 時是 $0.9$，$R = 100$ 時是 $0.99$，$R = 10^6$ 時是 $0.999\,999$……永遠不超過 1，並且越來越接近 1。
+所以這塊無限長的區域，面積是 \textbf{1}。
+
+再看 $y = \frac{1}{x}$：
+\[
+  \int_1^R \frac{1}{x}\,\dd x = \ln R .
+\]
+$R = 10$ 時是 $2.30$，$R = 1000$ 時是 $6.91$，$R = 10^6$ 時是 $13.8$——增長極慢，但\textbf{沒有上限}。
+所以這塊區域的面積是無限大。兩條曲線看起來很像，結果卻完全不同。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=6.4cm,
+    xmin=0, xmax=10.5, ymin=0, ymax=1.35,
+    axis lines=left, xlabel={$x$}, ylabel={$y$},
+    xtick={1,2,4,6,8,10}, ytick={0.5,1},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[name path=a, qmorange, very thick, domain=0.75:10, samples=100] {1/x};
+  \addplot[name path=b, qmblue, very thick, domain=0.87:10, samples=100] {1/x^2};
+  \path[name path=ax] (axis cs:0,0) -- (axis cs:10.5,0);
+  \addplot[qmorange!20] fill between[of=a and b, soft clip={domain=1:10}];
+  \addplot[qmblue!25] fill between[of=b and ax, soft clip={domain=1:10}];
+  \draw[dashed, qmgray] (axis cs:1,0) -- (axis cs:1,1);
+  \node[font=\small, anchor=west, text=qmorange!80!black, fill=white, inner sep=1pt] at (axis cs:4.2,0.42) {① $y = \frac{1}{x}$：面積無限大};
+  \draw[->, qmorange!80!black] (axis cs:4.2,0.40) -- (axis cs:3.2,0.32);
+  \node[font=\small, anchor=west, text=qmblue, fill=white, inner sep=1pt] at (axis cs:5.2,0.72) {② $y = \frac{1}{x^2}$：面積 $= 1$};
+  \draw[->, qmblue] (axis cs:5.2,0.70) -- (axis cs:1.8,0.2);
+  \node[font=\scriptsize, anchor=west, align=left] at (axis cs:10.2,0.12) {③ 向右\\無限延伸};
+\end{axis}
+\end{tikzpicture}
+\caption{兩塊向右無限延伸的區域。① $y = \frac{1}{x}$（橙色曲線）下方的面積無限大；
+② $y = \frac{1}{x^2}$（藍色曲線）下方的藍色區域面積是有限的 1。③ 兩者都無限延伸，
+差別在於曲線趨近零的\textbf{速度}：$\frac{1}{x^2}$ 下降得夠快，遠處的貢獻越來越少，總和收斂。}
+\label{fig:ch6-improper}
+\end{figure}
+
+\subsection{定義}
+
+\begin{definition}[廣義積分]
+  \textbf{第一類（積分範圍無限）：}
+  \begin{equation}
+    \int_a^{\infty} f(x)\,\dd x = \lim_{R \to \infty}\int_a^{R} f(x)\,\dd x
+    \label{eq:ch6-improper1}
+  \end{equation}
+  \textbf{第二類（被積函數在端點變成無限大）：}若 $f(x) \to \infty$ 當 $x \to a$，
+  \begin{equation}
+    \int_a^{b} f(x)\,\dd x = \lim_{\varepsilon \to 0^+}\int_{a + \varepsilon}^{b} f(x)\,\dd x
+    \label{eq:ch6-improper2}
+  \end{equation}
+  如果極限存在（是一個有限的數），稱這個\kw{廣義積分}{improper integral}\kw{收斂}{converges}；否則稱它\kw{發散}{diverges}。
+\end{definition}
+
+\begin{symlist}
+  \infty & 無限大。它不是一個數，所以不能直接「代入」；只能用極限處理。 \\
+  R & 一個有限的「臨時終點」，最後讓它趨向無限大。 \\
+  \varepsilon & 一個很小的正數（希臘字母 epsilon），讓我們避開函數爆炸的那一點；最後讓它趨向零。 \\
+  0^+ & 「由正數那一邊趨近 0」。 \\
+  \lim & 極限，意義同式 \eqref{eq:ch6-defint}。
+\end{symlist}
+
+\begin{keyidea}[$p$ 判別法：最重要的比較標準]
+  \begin{equation}
+    \int_1^{\infty}\frac{1}{x^p}\,\dd x \ \text{收斂} \iff p > 1 ;
+    \qquad
+    \int_0^{1}\frac{1}{x^p}\,\dd x \ \text{收斂} \iff p < 1
+    \label{eq:ch6-ptest}
+  \end{equation}
+  收斂時，前者等於 $\frac{1}{p - 1}$，後者等於 $\frac{1}{1 - p}$。
+\end{keyidea}
+
+\begin{symlist}
+  p & 次方，一個正數。它決定函數趨近零（或趨近無限大）有多快。 \\
+  \iff & 「若且唯若」：左右兩邊同時成立或同時不成立。
+\end{symlist}
+
+\textbf{推導（$p \ne 1$）：}$\int_1^R x^{-p}\,\dd x = \left[\frac{x^{1-p}}{1-p}\right]_1^R = \frac{R^{1-p} - 1}{1 - p}$。
+若 $p > 1$，$1 - p < 0$，$R^{1-p} = \frac{1}{R^{p-1}} \to 0$，積分趨近 $\frac{1}{p-1}$；
+若 $p < 1$，$R^{1-p} \to \infty$，發散。$p = 1$ 時是 $\ln R \to \infty$，也發散。第二類的推導相同，只是方向反過來。
+
+\begin{mathnote}[為什麼 $p = 1$ 是分界？]
+  $\frac{1}{x}$ 正好在「剛剛好不夠快」的邊緣。第 6 章的\textbf{調和級數} $1 + \frac{1}{2} + \frac{1}{3} + \cdots$ 發散，
+  是同一件事的「離散版」：黎曼和與積分的行為一致。
+\end{mathnote}
+
+\conceptcard{廣義積分}{improper integral}
+{積分範圍無限長或被積函數在某點變成無限大時，先在有限範圍積分，再取極限。極限存在就「收斂」。}
+{$\int_1^{\infty}\frac{1}{x^2}\,\dd x = 1$（收斂）；$\int_1^{\infty}\frac{1}{x}\,\dd x = \infty$（發散）；
+ $\int_0^{1}\frac{1}{\sqrt{x}}\,\dd x = 2$（收斂，雖然函數在 0 附近爆炸）；$\int_0^{\infty}\ee^{-x}\,\dd x = 1$。}
+{逃逸速度與重力位能；放射性原子的平均壽命；電容完全放電的總電荷；
+ 量子力學中波函數的「歸一化」（$\int_{-\infty}^{\infty}|\psi|^2\,\dd x = 1$，冊E）；機率密度的總和（第 19 章）。}
+{像\textbf{每天存的錢減半}：第一天存 1 元、第二天 0.5 元、第三天 0.25 元……永遠存下去，總數也不會超過 2 元。
+ 但如果每天存「第 $n$ 天存 $\frac{1}{n}$ 元」，減得太慢，最後會變成富翁（只是要等非常久）。}
+
+\subsection{物理應用一：重力與逃逸速度}
+
+地球對質量 $m$ 的物體的引力，隨距離的平方減小（\kw{牛頓萬有引力定律}{Newton's law of universal gravitation}）：
+\begin{equation}
+  F(r) = \frac{G M m}{r^2}
+  \label{eq:ch6-gravity}
+\end{equation}
+
+\begin{symlist}
+  F(r) & 引力的大小，方向指向地心，單位 N。 \\
+  G & \kw{萬有引力常數}{gravitational constant}，$6.674 \times 10^{-11}\ \si{\newton\metre\squared\per\kilogram\squared}$（實驗量）。 \\
+  M & 地球質量，$5.972 \times 10^{24}\ \mathrm{kg}$。 \\
+  m & 物體的質量，單位 kg。 \\
+  r & 物體到地心的距離，單位 m。地面上 $r = R_E = 6.371 \times 10^{6}\ \mathrm{m}$（地球平均半徑）。
+\end{symlist}
+
+地面附近我們用 $F = mg$（常數）；但火箭飛得很遠時，引力越來越弱，必須用式 \eqref{eq:ch6-gravity}。
+把物體由地面移到\textbf{無限遠}，要克服引力做多少功？用式 \eqref{eq:ch6-work}：
+\[
+  W = \int_{R_E}^{\infty}\frac{G M m}{r^2}\,\dd r = G M m\lim_{R\to\infty}\left[-\frac{1}{r}\right]_{R_E}^{R}
+    = G M m\lim_{R\to\infty}\left(\frac{1}{R_E} - \frac{1}{R}\right) ,
+\]
+\begin{equation}
+  W = \frac{G M m}{R_E}
+  \label{eq:ch6-escape-work}
+\end{equation}
+
+\begin{symlist}
+  W & 把質量 $m$ 由地面送到無限遠，克服引力所需的功，單位 J。 \\
+  G,\ M,\ m,\ R_E & 同式 \eqref{eq:ch6-gravity}。 \\
+  \frac{1}{R} \to 0 & 無限遠處引力的貢獻消失——這是 $p = 2 > 1$ 使積分收斂的結果。
+\end{symlist}
+
+它是\textbf{有限的}！這說明火箭只要有足夠的初始動能，就能永遠離開地球，不會被拉回。
+令動能 $\frac{1}{2}m v^2$ 等於這個功（冊B 的能量守恆），得到\kw{逃逸速度}{escape velocity}：
+\[
+  \frac{1}{2}m v_{\mathrm{esc}}^2 = \frac{G M m}{R_E}
+  \quad\Longrightarrow\quad
+  v_{\mathrm{esc}} = \sqrt{\frac{2 G M}{R_E}} ,
+\]
+\[
+  v_{\mathrm{esc}} = \sqrt{\frac{2 \times 6.674 \times 10^{-11} \times 5.972 \times 10^{24}}{6.371 \times 10^{6}}}\ \si{\metre\per\second}
+  \approx 1.12 \times 10^{4}\ \si{\metre\per\second} .
+\]
+約每秒 11.2 公里，約是音速的 33 倍。注意 $m$ 消去了：逃逸速度和物體的質量無關。
+（完整的推導與軌道力學在冊B。）
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11.5cm, height=6.2cm,
+    xmin=0, xmax=8.5, ymin=0, ymax=1.25,
+    axis lines=left, xlabel={到地心的距離 $r$（以地球半徑 $R_E$ 為單位）}, ylabel={$\frac{F}{m g}$},
+    xtick={1,2,3,4,5,6,7,8}, ytick={0.25,0.5,1},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[name path=F, qmblue, very thick, domain=1:8.2, samples=100] {1/x^2};
+  \path[name path=ax] (axis cs:0,0) -- (axis cs:8.5,0);
+  \addplot[qmteal!25] fill between[of=F and ax, soft clip={domain=1:8.2}];
+  \addplot[qmred, thick, dashed, domain=0.4:2.4] {1};
+  \draw[qmgray] (axis cs:0,0) -- (axis cs:1,0);
+  \fill[qmgray!40] (axis cs:0,0) rectangle (axis cs:1,1.0);
+  \node[font=\scriptsize, rotate=90] at (axis cs:0.5,0.5) {地球內部};
+  \node[font=\scriptsize, anchor=south west, text=qmred, fill=white, inner sep=1pt] at (axis cs:1.5,1.02) {① 若 $F = mg$ 不變：一直做功，永遠到不了};
+  \node[font=\scriptsize, fill=qmteal!25, inner sep=1pt] at (axis cs:2.2,0.12) {② 面積 $= mgR_E$};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:3.3,0.35) {③ $F \propto \frac{1}{r^2}$，遠處迅速變弱};
+  \draw[->, qmgray] (axis cs:3.3,0.33) -- (axis cs:2.6,0.16);
+\end{axis}
+\end{tikzpicture}
+\caption{把物體送到無限遠所需的功。縱軸是引力相對於地面重量 $mg$ 的比例。
+① 如果引力像在地面附近一樣不變，功會無限大；③ 真實的引力隨 $\frac{1}{r^2}$ 減弱，
+② 曲線下方無限延伸的綠色區域面積有限，等於 $\frac{G M m}{R_E} = m g R_E$（因為地面的 $g = \frac{G M}{R_E^2}$）——
+相當於在「引力不變」的情況下把物體舉高一個地球半徑。}
+\label{fig:ch6-escape}
+\end{figure}
+
+\begin{example}[把 1 公噸衛星送離地球]
+  把 1000 kg 的探測器由地面送到無限遠，至少要做多少功？和 $mgh$ 比較。
+\end{example}
+\begin{solution}
+  $W = \frac{G M m}{R_E} = \frac{6.674 \times 10^{-11} \times 5.972 \times 10^{24} \times 1000}{6.371 \times 10^{6}}\ \mathrm{J} \approx 6.26 \times 10^{10}\ \mathrm{J}$。
+  由圖 \ref{fig:ch6-escape}，它等於 $m g R_E = 1000 \times 9.8 \times 6.371 \times 10^{6} \approx 6.24 \times 10^{10}\ \mathrm{J}$（差別來自 $g$ 取 9.8 的四捨五入）。
+  約 17\,000 度電。真實的火箭需要多得多的能量，因為大部分燃料用來加速燃料本身，還要克服空氣阻力。
+\end{solution}
+
+\subsection{物理應用二：平均壽命}
+
+放射性原子核在時刻 $t$ 仍未衰變的比例是 $\ee^{-\frac{t}{\tau}}$；在 $t$ 到 $t + \dd t$ 之間衰變的比例是 $\frac{1}{\tau}\ee^{-\frac{t}{\tau}}\,\dd t$。
+每個原子核「活」的時間不同，它們的\textbf{平均壽命}是「壽命 $t$ × 以這個壽命衰變的比例」的總和：
+\[
+  \langle t\rangle = \int_0^{\infty} t\cdot\frac{1}{\tau}\ee^{-\frac{t}{\tau}}\,\dd t .
+\]
+令 $s = \frac{t}{\tau}$，得 $\langle t\rangle = \tau\int_0^{\infty} s\,\ee^{-s}\,\dd s$。用分部積分（上一節）：
+\[
+  \int_0^{R} s\,\ee^{-s}\,\dd s = \Big[-s\,\ee^{-s}\Big]_0^{R} + \int_0^{R}\ee^{-s}\,\dd s = -R\,\ee^{-R} + 1 - \ee^{-R} \xrightarrow{R \to \infty} 1 .
+\]
+（指數下降比 $R$ 上升快得多，$R\,\ee^{-R} \to 0$。）所以 $\langle t\rangle = \tau$：
+參數 $\tau$ 正是\kw{平均壽命}{mean lifetime}。它和半衰期 $t_{\frac{1}{2}}$ 的關係是 $\tau = \frac{t_{\frac{1}{2}}}{\ln 2}$（第 2 章）。
+例如碳-14 的半衰期約 5730 年，平均壽命約 $\frac{5730}{0.693} \approx 8270$ 年。
+這種「用機率加權求平均」的積分，正是第 19 章\textbf{期望值}的連續版本。
+
+\subsection{陷阱：被積函數在區間中間爆炸}
+
+\begin{example}[錯誤的計算]
+  某同學計算 $\int_{-1}^{1}\frac{1}{x^2}\,\dd x = \left[-\frac{1}{x}\right]_{-1}^{1} = -1 - 1 = -2$。錯在哪裡？
+\end{example}
+\begin{solution}
+  被積函數 $\frac{1}{x^2}$ 永遠是正的，積分怎可能是負數？問題在於 $\frac{1}{x^2}$ 在 $x = 0$（區間中間）變成無限大，
+  微積分基本定理要求 $f$ 在整個區間連續，所以不能直接用。正確做法是在 0 處拆開：
+  $\int_0^1\frac{1}{x^2}\,\dd x$ 是 $p = 2 \ge 1$ 的第二類廣義積分，發散。所以整個積分發散（無限大）。
+  \textbf{教訓：}積分前先檢查被積函數在區間內有沒有「爆炸」的點。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理中的「無限」到處都是：無限遠、無限長時間、點電荷處無限大的電場。
+廣義積分告訴我們：\textbf{無限多的貢獻加起來，可以是有限的}，只要遠處（或長時間後）的貢獻減小得夠快。
+重力和電力都是 $\frac{1}{r^2}$，$p = 2 > 1$，所以「位能」可以用「無限遠為零」來定義（冊B、冊D）。
+反過來，發散的積分常常是物理理論出問題的警號——十九世紀末的「紫外災難」（冊E 第 1 章）就是一個發散的積分，它催生了量子力學。
+
+\medskip
+\textbf{收斂的例子：}重力位能、指數衰減、高斯分布。
+
+\textbf{發散的例子：}一條無限長帶電直線的電位（$\frac{1}{r}$ 型的電場，$p = 1$）；古典物理計算的黑體輻射總能量。
+
+\textbf{科技應用：}太空任務的能量預算；核醫學中計算放射性藥物在體內的總輻射劑量（對時間積到無限）。
+\end{physmeaning}
+
+\begin{simplebox}
+  積到無限遠時，先積到一個很遠但有限的地方，再看答案會不會停在某個數附近。
+  如果越遠的地方貢獻越少，而且少得夠快（例如 $\frac{1}{x^2}$），總和就是有限的；
+  如果少得太慢（例如 $\frac{1}{x}$），總和會無限增長。
+\end{simplebox}
+
+\begin{think}[常見誤解：「函數趨近零，積到無限遠的積分就一定有限。」]
+  $\frac{1}{x}$ 也趨近零，但 $\int_1^{\infty}\frac{1}{x}\,\dd x$ 發散。「趨近零」只是必要條件，還要趨近得\textbf{夠快}。
+  判斷標準見式 \eqref{eq:ch6-ptest}：比 $\frac{1}{x}$ 快才收斂。
+\end{think}
+
+\begin{think}[常見誤解：「無限遠處引力是零，所以離開地球不用做功。」]
+  無限遠處引力是零，但途中的每一段引力都不為零，功是整段路程的累加。它有限但不為零：每公斤約 $6.3 \times 10^{7}\ \mathrm{J}$。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{數值積分：梯形法}
+\label{sec:ch6-numerical}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  到目前為止，每個積分都靠「找反導數」。但 \S8.5 提過，$\int \ee^{-x^2}\,\dd x$ 根本沒有初等的反導數；
+  而在實驗室裡，我們手上常常只有一張數據表（每 10 秒記錄一次速度），連公式都沒有。
+  這一節回答：\textbf{找不到反導數、或者只有數據時，怎樣算積分？而且算得有多準？}
+\end{bridge}
+
+\subsection{動機：回到黎曼和，但聰明一點}
+
+積分的定義本身就是一個計算方法：黎曼和。問題是它收斂得慢——表 \ref{tab:ch6-riemann-n} 中，
+左和要用 1000 個長方形才得到兩位準確的小數。原因是長方形的\textbf{平頂}和傾斜的曲線配合得不好：
+曲線上升時，長方形總是偏低（或偏高）一整塊三角形。
+
+改善的想法很自然：\textbf{不用平頂，用斜頂}。把每一段曲線用連接兩端點的\textbf{直線}代替，
+每一小段就變成一個\textbf{梯形}（圖 \ref{fig:ch6-trap}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11cm, height=6.6cm,
+    xmin=0, xmax=1.12, ymin=0, ymax=1.18,
+    axis lines=left, xlabel={$x$}, ylabel={$y$},
+    xtick={0,0.25,0.5,0.75,1}, ytick={0.5,1},
+    xticklabel style={/pgf/number format/fixed},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[fill=qmteal!20, draw=qmteal, thick] coordinates {(0,0) (0,1) (0.25,0.9394) (0.5,0.7788) (0.75,0.5698) (1,0.3679) (1,0)} -- cycle;
+  \foreach \x/\y in {0.25/0.9394, 0.5/0.7788, 0.75/0.5698} {
+    \edef\temp{\noexpand\draw[qmteal] (axis cs:\x,0) -- (axis cs:\x,\y);}
+    \temp
+  }
+  \addplot[qmblue, very thick, domain=0:1.08, samples=100] {exp(-x^2)};
+  \addplot[only marks, mark=*, mark size=1.8pt, qmred] coordinates {(0,1) (0.25,0.9394) (0.5,0.7788) (0.75,0.5698) (1,0.3679)};
+  \node[font=\scriptsize, anchor=south west, fill=white, inner sep=1pt] at (axis cs:0.77,0.62) {① 曲線 $y = \ee^{-x^2}$};
+  \node[font=\scriptsize, fill=qmteal!20, inner sep=1pt, align=center] at (axis cs:0.375,0.35) {② 四個梯形\\面積和 $= 0.7430$};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.02,1.1) {③ 紅點：只需要知道這 5 個函數值};
+  \draw[->, qmgray] (axis cs:0.62,0.83) -- (axis cs:0.62,0.69);
+  \node[font=\scriptsize, anchor=south, fill=white, inner sep=1pt] at (axis cs:0.62,0.83) {④ 誤差：弦在曲線下方的細縫};
+\end{axis}
+\end{tikzpicture}
+\caption{用 4 個梯形近似 $\int_0^1 \ee^{-x^2}\,\dd x$（真值 $0.746\,824$）。
+① 藍色曲線是被積函數；② 四個梯形（綠色）的面積和是 $0.7430$，誤差只有 $0.0038$；
+③ 計算只用到分點上的 5 個函數值（紅點）——正好就是實驗數據的樣子；
+④ 誤差來自每一段「直線（弦）」和「曲線」之間的細縫。曲線向下彎的地方，弦在曲線下方，梯形偏小。}
+\label{fig:ch6-trap}
+\end{figure}
+
+\subsection{梯形法公式}
+
+梯形面積＝（上底 ＋ 下底）× 高 ÷ 2。在第 $i$ 段，兩條「平行邊」是 $f(x_{i-1})$ 和 $f(x_i)$，寬是 $h$，
+面積是 $\frac{h}{2}\big[f(x_{i-1}) + f(x_i)\big]$。把 $n$ 段加起來：
+\[
+  T_n = \frac{h}{2}\big[f(x_0) + f(x_1)\big] + \frac{h}{2}\big[f(x_1) + f(x_2)\big] + \cdots + \frac{h}{2}\big[f(x_{n-1}) + f(x_n)\big].
+\]
+除了兩端點，每個內部分點都出現\textbf{兩次}（它既是左邊梯形的右邊，也是右邊梯形的左邊）。整理後：
+
+\begin{keyidea}[梯形法]
+  \begin{equation}
+    \int_a^b f(x)\,\dd x \approx T_n = h\left[\frac{f(x_0)}{2} + f(x_1) + f(x_2) + \cdots + f(x_{n-1}) + \frac{f(x_n)}{2}\right]
+    \label{eq:ch6-trap}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  T_n & 用 $n$ 個梯形得到的近似值。 \\
+  h & 每段的寬度，$h = \frac{b - a}{n}$（和式 \eqref{eq:ch6-dx} 的 $\Delta x$ 相同，數值計算習慣寫作 $h$）。 \\
+  x_i & 第 $i$ 個分點，$x_i = a + i\,h$，$i = 0, 1, \ldots, n$。 \\
+  \frac{f(x_0)}{2},\ \frac{f(x_n)}{2} & 兩端點只屬於一個梯形，所以權重只有一半。 \\
+  f(x_1), \ldots, f(x_{n-1}) & 內部分點屬於兩個梯形，權重是 1。
+\end{symlist}
+
+注意：$T_n$ 正好是左和與右和的平均，$T_n = \frac{L_n + R_n}{2}$。在表 \ref{tab:ch6-riemann-n} 中，
+$n = 4$ 時 $\frac{1.75 + 3.75}{2} = 2.75$，比左和、右和都好得多。
+
+\conceptcard{梯形法}{trapezoidal rule}
+{把曲線下方的區域切成 $n$ 段，每段用連接兩端函數值的直線代替曲線，把梯形面積加起來。
+ 只需要知道分點上的函數值，不需要公式。}
+{$\int_0^1 \ee^{-x^2}\,\dd x$：$n = 4$ 得 $0.7430$，$n = 32$ 得 $0.746\,764$（真值 $0.746\,824$）。}
+{由 GPS 或測速數據求行駛距離；由電流記錄求電池用了多少電量；由心電圖或藥物濃度曲線求「曲線下面積」（藥理學的 AUC）；
+ 天文台由逐分鐘雨量求總雨量；任何科學計算軟件的積分功能。}
+{梯形法像\textbf{用直尺描山的輪廓}：每隔一段距離在山脊上打一個點，再用直尺把相鄰兩點連起來。
+ 點打得越密，直線描出的輪廓越接近真正的山形。}
+
+\subsection{誤差有多大？}
+
+表 \ref{tab:ch6-trap-error} 列出 $\int_0^1\ee^{-x^2}\,\dd x$ 用不同 $n$ 計算的結果（python 計算）。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}r c c c c@{}}
+\toprule
+$n$ & $h$ & 梯形法 $T_n$ & 誤差 $T_n - I$ & 誤差 $\times\, n^2$ \\
+\midrule
+1 & 1 & 0.683\,940 & $-0.062\,884$ & $-0.0629$ \\
+2 & 0.5 & 0.731\,370 & $-0.015\,454$ & $-0.0618$ \\
+4 & 0.25 & 0.742\,984 & $-0.003\,840$ & $-0.0614$ \\
+8 & 0.125 & 0.745\,866 & $-0.000\,959$ & $-0.0613$ \\
+16 & 0.0625 & 0.746\,585 & $-0.000\,240$ & $-0.0613$ \\
+32 & 0.03125 & 0.746\,764 & $-0.000\,060$ & $-0.0613$ \\
+\bottomrule
+\end{tabular}
+\caption{梯形法計算 $I = \int_0^1\ee^{-x^2}\,\dd x = 0.746\,824\,13\ldots$。
+每次 $n$ 加倍，誤差大約變成四分之一；最後一欄「誤差 $\times\,n^2$」幾乎不變，說明誤差 $\propto \frac{1}{n^2}$。}
+\label{tab:ch6-trap-error}
+\end{table}
+
+\begin{keyidea}[梯形法的誤差]
+  把誤差定義為「真值減近似值」，$E_n = I - T_n$，則
+  \begin{equation}
+    E_n \approx -\frac{(b - a)\,h^2}{12}\,\overline{f''}
+    \label{eq:ch6-trap-err}
+  \end{equation}
+  \textbf{步長減半，誤差變成四分之一}（誤差 $\propto h^2 \propto \frac{1}{n^2}$）。
+\end{keyidea}
+
+\begin{symlist}
+  E_n & 用 $n$ 段時的誤差：真值 $I$ 減去梯形法的結果 $T_n$。 \\
+  h & 步長。誤差和它的\textbf{平方}成正比，所以稱梯形法為「二階」方法。 \\
+  \overline{f''} & 二階導數 $f''$ 在 $[a,b]$ 上的平均值：曲線彎得有多厲害（第 5 章）。
+    直線的 $f'' = 0$，梯形法完全準確。 \\
+  12 & 由分析每一段弦和曲線之間的細縫得出的常數（推導需要第 6 章的泰勒展開，這裡從略）。 \\
+  - & 負號的意思：曲線向上彎（$f'' > 0$）時，弦在曲線上方，梯形偏大，$T_n > I$，所以 $E_n < 0$；向下彎時相反。
+\end{symlist}
+
+\textbf{用表 \ref{tab:ch6-trap-error} 檢查。}$f(x) = \ee^{-x^2}$ 的二階導數是 $f'' = (4x^2 - 2)\ee^{-x^2}$。
+它在 $[0,1]$ 上的平均值，由微積分基本定理可以直接算出：
+$\overline{f''} = \frac{1}{1 - 0}\int_0^1 f''\,\dd x = f'(1) - f'(0) = -2\ee^{-1} \approx -0.736$。
+曲線平均而言向下彎，所以梯形偏小。代入式 \eqref{eq:ch6-trap-err}：
+\[
+  E_n \approx -\frac{1 \times h^2}{12}\times(-0.736) \approx +0.0613\,h^2 ,
+  \qquad\text{即}\qquad T_n - I \approx -0.0613\,h^2 = -\frac{0.0613}{n^2}.
+\]
+和表中最後一欄的 $-0.0613$ 完全吻合。
+
+\begin{think}[小心「誤差」的符號]
+  不同書本對「誤差」的定義不同：有的用「真值減近似」，有的用「近似減真值」，公式的符號因此相反。
+  讀任何誤差公式時，先弄清楚它的定義。表 \ref{tab:ch6-trap-error} 列的是 $T_n - I$，式 \eqref{eq:ch6-trap-err} 用的是 $I - T_n$。
+\end{think}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[
+    width=10cm, height=7cm,
+    xmin=1, xmax=50, ymin=1e-9, ymax=0.2,
+    xlabel={段數 $n$}, ylabel={誤差的大小},
+    xtick={1,2,4,8,16,32}, xticklabels={1,2,4,8,16,32},
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[qmorange, thick, mark=square*] coordinates {(2,0.007774) (4,0.001923) (8,0.0004794) (16,0.0001198) (32,0.00002994)};
+  \addplot[qmblue, thick, mark=*] coordinates {(1,0.062884) (2,0.015454) (4,0.003840) (8,0.000959) (16,0.000240) (32,0.0000599)};
+  \addplot[qmteal, thick, mark=triangle*] coordinates {(2,3.563e-4) (4,3.125e-5) (8,1.988e-6) (16,1.246e-7) (32,7.795e-9)};
+  \node[font=\scriptsize, anchor=west, text=qmblue, fill=white, inner sep=1pt] at (axis cs:34,0.0004) {① 梯形法：斜率 $-2$};
+  \node[font=\scriptsize, anchor=west, text=qmorange!80!black, fill=white, inner sep=1pt] at (axis cs:34,0.000012) {② 中點法：斜率 $-2$};
+  \node[font=\scriptsize, anchor=west, text=qmteal, fill=white, inner sep=1pt] at (axis cs:34,7e-9) {③ 辛普森法：斜率 $-4$};
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{三種數值方法計算 $\int_0^1\ee^{-x^2}\,\dd x$ 的誤差大小（雙對數圖，第 1 章 \S1.7）。
+① 梯形法和 ② 中點法都是斜率 $-2$ 的直線（誤差 $\propto n^{-2}$），中點法的誤差約是梯形法的一半；
+③ 辛普森法（見下文，選讀）斜率 $-4$（誤差 $\propto n^{-4}$）：$n$ 加倍，誤差變成約十六分之一。}
+\label{fig:ch6-error}
+\end{figure}
+
+\subsection{更好的方法：辛普森法（選讀）}
+
+梯形法用直線（一次多項式）近似曲線。如果改用\textbf{拋物線}（二次多項式），每次通過三個相鄰的點，
+就得到\kw{辛普森法}{Simpson's rule}（$n$ 必須是偶數）：
+\[
+  S_n = \frac{h}{3}\Big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \cdots + 2f(x_{n-2}) + 4f(x_{n-1}) + f(x_n)\Big].
+\]
+權重是 $1, 4, 2, 4, 2, \ldots, 4, 1$，全部乘 $\frac{h}{3}$。它的誤差 $\propto h^4$：$n = 4$ 時已準確到 $3 \times 10^{-5}$，
+$n = 32$ 時準確到 $10^{-8}$（圖 \ref{fig:ch6-error} ③）。跳過這一小節不影響後文。
+
+\subsection{處理實驗數據}
+
+\begin{example}[由測速數據求距離]
+  一部汽車由靜止開出，駕駛者每 10 秒記錄一次車速（$\si{\metre\per\second}$）：
+  \begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}l ccccccccc@{}}
+  \toprule
+  $t$ (s) & 0 & 10 & 20 & 30 & 40 & 50 & 60 & 70 & 80 \\
+  $v$ ($\si{\metre\per\second}$) & 0 & 8 & 14 & 18 & 20 & 19 & 15 & 9 & 0 \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  用梯形法估計這 80 秒內行駛的距離。
+\end{example}
+\begin{solution}
+  $h = 10\ \mathrm{s}$，$n = 8$。兩端點的速度都是 0，所以式 \eqref{eq:ch6-trap} 簡化為內部 7 個讀數之和乘 $h$：
+  \[
+    T_8 = 10\left[\frac{0}{2} + 8 + 14 + 18 + 20 + 19 + 15 + 9 + \frac{0}{2}\right] = 10 \times 103 = 1030\ \mathrm{m}.
+  \]
+  約 1.0 km。（用辛普森法得 $1047\ \mathrm{m}$，兩者相差不到 2\%，說明 10 秒的間隔已經足夠。）
+  沒有任何公式，只有數據——這正是數值積分的用武之地。
+\end{solution}
+
+\begin{mathnote}[用 python 做梯形法]
+  下面五行程式碼計算 $\int_0^1\ee^{-x^2}\,\dd x$（把 \texttt{n} 改大就會更準）：
+\begin{verbatim}
+import math
+f = lambda x: math.exp(-x*x)
+a, b, n = 0.0, 1.0, 32
+h = (b - a) / n
+T = h * (f(a)/2 + f(b)/2 + sum(f(a + i*h) for i in range(1, n)))
+\end{verbatim}
+  （程式語言用「\texttt{/}」表示除法，這是程式寫法，不是數學記號。）
+  科學計算套件如 \texttt{scipy} 還提供更精密、會自動調整步長的積分函數。
+\end{mathnote}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}真實世界的積分，大部分\textbf{沒有}公式解：行星在其他行星影響下的軌道、飛機機翼上的升力分布、
+實驗室的每一條數據曲線。數值積分讓電腦能夠處理這一切。第 12 章的\textbf{歐拉法}（數值解微分方程）是同一個想法的延伸：
+把時間切成小步，一步一步向前「積」。
+
+\medskip
+\textbf{效果好的例子：}平滑的函數（二階導數不大），例如本節的 $\ee^{-x^2}$ 和汽車速度。
+
+\textbf{效果差的例子：}函數有尖角、跳躍或劇烈振盪時（例如在一段內振盪很多次的 $\sin(100x)$），
+步長必須比振盪的週期小得多，否則結果完全錯誤。
+
+\textbf{科技應用：}天氣預報、衛星軌道、電路模擬、電腦遊戲的物理引擎，全部依賴數值積分；
+醫學上由血液中藥物濃度的取樣點，用梯形法計算「曲線下面積」，評估藥物的吸收量。
+\end{physmeaning}
+
+\begin{simplebox}
+  找不到公式時，就量幾個點，把相鄰的點用直線連起來，算這些梯形的面積總和。
+  點的間隔減半，誤差就變成四分之一。如果用拋物線代替直線（辛普森法），會準得更快。
+\end{simplebox}
+
+\begin{think}[常見誤解：「數值積分只是近似，比不上公式解。」]
+  很多時候數值解才是\textbf{唯一}的答案；而且我們能控制它的誤差——要 10 位準確，就把 $n$ 加大。
+  反過來，「公式解」最終也要代入數字計算（例如 $\ee^{-2}$、$\pi$），同樣只能得到有限位數。
+  真正重要的是\textbf{知道誤差有多大}，而這正是式 \eqref{eq:ch6-trap-err} 的作用。
+\end{think}
+
+\begin{think}[常見誤解：「$n$ 越大越好，取 $n = 10^{15}$ 最準。」]
+  電腦的每一次計算都有約 $10^{-16}$ 的捨入誤差。$n$ 太大時，加起來的捨入誤差會超過梯形法本身的誤差，
+  而且計算時間太長。實際上，選一個適中的 $n$（或改用辛普森法）才是聰明的做法。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section*{本章小結}
+\addcontentsline{toc}{section}{本章小結}\markright{本章小結}
+% ------------------------------------------------------------
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+節 & 核心概念 & 關鍵式子／規則 \\
+\midrule
+\S8.1 黎曼和 & 積分＝切碎、近似、加起來、取極限；有正負號的面積 & $\int_a^b f\,\dd x = \lim\sum f(x_i^*)\,\Delta x$ \\
+\S8.2 基本定理 & 累加與變化率互逆 & $\frac{\dd}{\dd x}\int_a^x f\,\dd t = f(x)$；$\int_a^b f\,\dd x = F(b) - F(a)$ \\
+\S8.3 運動學 & $v$--$t$ 圖下面積＝位移；位移\ensuremath{\neq}路程 & $\Delta x = \int v\,\dd t$；$x = x_0 + v_0 t + \frac{1}{2}a t^2$ \\
+\S8.4 不定積分 & 積分常數＝初始條件；積分表；用微分驗算 & $\int x^n\,\dd x = \frac{x^{n+1}}{n+1} + C$；$\int\frac{1}{x}\,\dd x = \ln|x| + C$ \\
+\S8.5 換元 & 連鎖律的逆運算；定積分連上下限一起換 & $\int f(g(x))\,g'(x)\,\dd x = \int f(u)\,\dd u$ \\
+\S8.6 分部 & 乘積法則的逆運算；把微分轉移到另一個因子 & $\int u\,\dd v = uv - \int v\,\dd u$ \\
+\S8.7 物理應用 & 微元法；功、平均值、方均根、由密度求總量 & $W = \int F\,\dd x$；$\frac{1}{2}kx^2$；$\bar{f} = \frac{1}{b-a}\int f\,\dd x$；$V_{\mathrm{rms}} = \frac{V_0}{\sqrt{2}}$ \\
+\S8.8 廣義積分 & 積到無限：取極限；$p$ 判別法；逃逸速度 & $\int_1^{\infty}\frac{\dd x}{x^p}$ 收斂 $\iff p > 1$；$v_{\mathrm{esc}} = \sqrt{\frac{2GM}{R}}$ \\
+\S8.9 數值積分 & 梯形法；誤差 $\propto h^2$；辛普森法 $\propto h^4$ & $T_n = h\left[\frac{f_0}{2} + f_1 + \cdots + \frac{f_n}{2}\right]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{重要公式與常數}
+\addcontentsline{toc}{section}{重要公式與常數}\markright{重要公式與常數}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+名稱 & 公式或數值 & 備註 \\
+\midrule
+微積分基本定理 & $\int_a^b f(x)\,\dd x = F(b) - F(a)$ & $F' = f$ \\
+等加速度運動 & $v = v_0 + at$，$x = x_0 + v_0 t + \frac{1}{2}at^2$ & 由積分兩次得到 \\
+線性換元 & $\int f(kx+b)\,\dd x = \frac{1}{k}F(kx+b) + C$ & $\int \ee^{kx}\,\dd x = \frac{1}{k}\ee^{kx} + C$ \\
+分部積分 & $\int u\,\dd v = uv - \int v\,\dd u$ & \\
+變力的功 & $W = \int_{x_1}^{x_2} F(x)\,\dd x$ & 彈簧 $W = \frac{1}{2}kx^2$ \\
+平均值 & $\bar{f} = \frac{1}{b-a}\int_a^b f(x)\,\dd x$ & $\overline{\sin^2} = \frac{1}{2}$ \\
+方均根 & $V_{\mathrm{rms}} = \frac{V_0}{\sqrt{2}}$ & 香港 220 V（峰值約 311 V） \\
+送到無限遠的功 & $W = \frac{GMm}{R}$ & 地球每公斤約 $6.3 \times 10^{7}\ \mathrm{J}$ \\
+地球逃逸速度 & $v_{\mathrm{esc}} = \sqrt{\frac{2GM}{R_E}} \approx 11.2\ \si{\kilo\metre\per\second}$ & \\
+萬有引力常數 $G$ & $6.674 \times 10^{-11}\ \si{\newton\metre\squared\per\kilogram\squared}$ & 實驗量 \\
+地球質量、半徑 & $5.972 \times 10^{24}\ \mathrm{kg}$，$6.371 \times 10^{6}\ \mathrm{m}$ & 平均半徑 \\
+梯形法誤差 & $I - T_n \approx -\frac{(b-a)h^2}{12}\overline{f''}$ & 步長減半，誤差變成四分之一 \\
+常用數值 & $\int_0^1\ee^{-x^2}\,\dd x \approx 0.746\,824$ & 沒有初等反導數 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section*{中英關鍵字}
+\addcontentsline{toc}{section}{中英關鍵字}\markright{中英關鍵字}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l @{\quad} l l@{}}
+\toprule
+中文 & English & 中文 & English \\
+\midrule
+黎曼和 & Riemann sum & 換元積分 & substitution \\
+定積分 & definite integral & 分部積分 & by parts \\
+積分上限、下限 & upper, lower limit & 邊界項 & boundary term \\
+被積函數 & integrand & 微元法 & infinitesimal elements \\
+累積函數 & accumulation function & 功 & work \\
+啞變數 & dummy variable & 胡克定律 & Hooke's law \\
+反導數（原函數） & antiderivative (primitive) & 彈性常數 & spring constant \\
+微積分基本定理 & fundamental theorem (calculus) & 彈性位能 & elastic potential energy \\
+位移 & displacement & 平均值 & average value \\
+路程 & distance travelled & 方均根值 & root-mean-square value \\
+初速度、初位置 & initial velocity, position & 線密度 & linear density \\
+不定積分 & indefinite integral & 廣義積分 & improper integral \\
+積分常數 & integration constant & 收斂、發散 & converge, diverge \\
+初始條件 & initial condition & 逃逸速度 & escape velocity \\
+線性 & linearity & 平均壽命 & mean lifetime \\
+衝量 & impulse & 梯形法 & trapezoidal rule \\
+標高 & scale height & 辛普森法 & Simpson's rule \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題}
+\addcontentsline{toc}{section}{習題}\markright{習題}
+% ------------------------------------------------------------
+
+\textbf{基礎題}
+\begin{enumerate}[label=\textbf{8.\arabic*}]
+  \item 用 $n = 4$ 的左和與右和估計 $\int_0^2 (3x + 1)\,\dd x$，再用微積分基本定理求真值。為什麼左和與右和的平均剛好等於真值？
+  \item 計算：(a) $\int_1^2\left(x^3 - \frac{2}{x}\right)\dd x$；(b) $\int_0^{\frac{\pi}{2}}\cos 2x\,\dd x$；(c) $\int_0^1\ee^{2x}\,\dd x$。
+  \item 設 $G(x) = \int_0^x \cos(t^2)\,\dd t$。求 $G'(\sqrt{\pi})$。
+  \item 汽車以 $25\ \si{\metre\per\second}$ 行駛，司機以 $5.0\ \si{\metre\per\second\squared}$ 的固定減速度剎車。用積分求停車所需的時間和剎車距離。
+  \item 用換元積分計算：(a) $\int x^2(x^3 + 1)^4\,\dd x$；(b) $\int_0^1\frac{x}{1 + x^2}\,\dd x$。
+\end{enumerate}
+
+\textbf{進階題}
+\begin{enumerate}[label=\textbf{8.\arabic*}, resume]
+  \item 用分部積分計算 $\int_0^1 x\,\ee^{-2x}\,\dd x$。
+  \item 求 $\int x\ln x\,\dd x$，並用微分驗算。
+  \item 判斷下列廣義積分收斂或發散，收斂的求其值：
+        (a) $\int_0^{\infty}x\,\ee^{-x^2}\,\dd x$；(b) $\int_1^{\infty}x^{-\frac{3}{2}}\,\dd x$；(c) $\int_0^1\ln x\,\dd x$。
+  \item 求 $f(x) = x^2$ 在 $[0, 3]$ 上的平均值，並找出 $f$ 在哪一點等於這個平均值。
+\end{enumerate}
+
+\textbf{物理應用題}
+\begin{enumerate}[label=\textbf{8.\arabic*}, resume]
+  \item 一條「變硬」的橡皮繩，拉長 $x$ 所需的力是 $F(x) = 50\,x + 400\,x^3$（N，$x$ 以 m 計）。把它由自然長度拉長 0.20 m 要做多少功？只用胡克定律部分（$50\,x$）會低估多少？
+  \item 一個電容放電時電流 $I(t) = 0.50\,\ee^{-\frac{t}{2.0}}$（A，$t$ 以 s 計）。求 (a) 頭 2.0 s 流過的電荷；(b) 放電無限久流過的總電荷。
+  \item 國際太空站在地面上方約 400 km。把 1.0 kg 的物體由地面舉到這個高度，克服引力要做多少功？和用 $mgh$ 計算的結果比較，哪個較大？為什麼？
+  \item 一根 1.0 m 長的棒，線密度 $\lambda(x) = 2 + 3x^2$（$\si{\kilogram\per\metre}$）。求總質量與平均線密度。
+  \item 用梯形法（$n = 4$）估計 $\int_0^{\pi}\sin x\,\dd x$，求誤差。再用式 \eqref{eq:ch6-trap-err} 的規律預測 $n = 8$ 的誤差，並用計算驗證。
+\end{enumerate}
+
+\textbf{思考題}
+\begin{enumerate}[label=\textbf{8.\arabic*}, resume]
+  \item 某同學說：「把速度對時間積分，就得到汽車走過的路程。」這句話什麼時候對、什麼時候錯？舉一個例子。
+  \item 重力永遠不會變成零，為什麼火箭仍然可以「逃逸」？如果引力是 $\frac{1}{r}$ 而不是 $\frac{1}{r^2}$，還有逃逸速度嗎？
+  \item $\int_0^1\ee^{-x^2}\,\dd x$ 沒有初等函數的反導數。這是否表示這個積分「沒有答案」？說明你會怎樣求它的值，並怎樣知道自己算得多準。
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題詳解}
+\addcontentsline{toc}{section}{習題詳解}\markright{習題詳解}
+% ------------------------------------------------------------
+
+\begin{solbox}{8.1}{黎曼和與真值}
+\textbf{題目：}用 $n = 4$ 的左和與右和估計 $\int_0^2 (3x + 1)\,\dd x$，再求真值，並解釋為什麼兩者的平均剛好等於真值。
+\sollabel{思路}考黎曼和的定義（\S8.1）和基本定理（\S8.2）。
+\sollabel{步驟}$\Delta x = 0.5$，分點 $0, 0.5, 1, 1.5, 2$，函數值 $1, 2.5, 4, 5.5, 7$。
+$L_4 = (1 + 2.5 + 4 + 5.5)(0.5) = 6.5$；$R_4 = (2.5 + 4 + 5.5 + 7)(0.5) = 9.5$。
+真值 $\Big[\frac{3}{2}x^2 + x\Big]_0^2 = 6 + 2 = 8$。
+\sollabel{答案}$L_4 = 6.5$，$R_4 = 9.5$，真值 8。
+\sollabel{檢查與意義}$\frac{6.5 + 9.5}{2} = 8$。平均就是梯形法（\S8.9），而被積函數是直線，梯形完全貼合，所以沒有誤差。
+\sollabel{常見錯誤}右和多算了 $x = 0$ 的值，或用了 5 個點而非 4 個長方形。
+\end{solbox}
+
+\begin{solbox}{8.2}{用積分表計算}
+\textbf{題目：}計算 (a) $\int_1^2\left(x^3 - \frac{2}{x}\right)\dd x$；(b) $\int_0^{\frac{\pi}{2}}\cos 2x\,\dd x$；(c) $\int_0^1\ee^{2x}\,\dd x$。
+\sollabel{思路}用表 \ref{tab:ch6-table} 和線性規則，再代上下限。
+\sollabel{步驟}(a) $\Big[\frac{x^4}{4} - 2\ln x\Big]_1^2 = (4 - 2\ln 2) - \frac{1}{4} = 3.75 - 1.386$。
+(b) $\Big[\frac{1}{2}\sin 2x\Big]_0^{\frac{\pi}{2}} = \frac{1}{2}(\sin\pi - 0) = 0$。
+(c) $\Big[\frac{1}{2}\ee^{2x}\Big]_0^1 = \frac{\ee^2 - 1}{2}$。
+\sollabel{答案}(a) $\approx 2.364$；(b) 0；(c) $\approx 3.195$。
+\sollabel{檢查與意義}(b) 為零：$\cos 2x$ 在 $[0, \frac{\pi}{2}]$ 上前半正、後半負，面積相消。
+\sollabel{常見錯誤}(c) 忘記除以 2（線性換元的 $\frac{1}{k}$）；(a) 把 $\int\frac{2}{x}$ 寫成 $-\frac{2}{x^2}$。
+\end{solbox}
+
+\begin{solbox}{8.3}{累積函數的導數}
+\textbf{題目：}$G(x) = \int_0^x \cos(t^2)\,\dd t$，求 $G'(\sqrt{\pi})$。
+\sollabel{思路}用基本定理第一部分，不需要反導數。
+\sollabel{步驟}$G'(x) = \cos(x^2)$，所以 $G'(\sqrt{\pi}) = \cos\pi$。
+\sollabel{答案}$-1$。
+\sollabel{檢查與意義}在 $x = \sqrt{\pi}$ 附近，把上限推前 $h$，累積面積約\textbf{減少} $h$——此處被積函數為負。
+\sollabel{常見錯誤}把 $\cos(t^2)$ 先「積分」成 $\sin(t^2)$ 之類——那是錯的，也是不必要的。
+\end{solbox}
+
+\begin{solbox}{8.4}{剎車距離}
+\textbf{題目：}汽車以 $25\ \si{\metre\per\second}$ 行駛，以 $5.0\ \si{\metre\per\second\squared}$ 的固定減速度剎車，求停車時間和剎車距離。
+\sollabel{思路}由 $a$ 積分得 $v$，再積分得 $x$（\S8.3），停車時 $v = 0$。
+\sollabel{步驟}$v(t) = 25 - 5t$，$v = 0 \Rightarrow t = 5.0\ \mathrm{s}$。
+$x = \int_0^5(25 - 5t)\,\dd t = \Big[25t - 2.5t^2\Big]_0^5 = 125 - 62.5$。
+\sollabel{答案}5.0 s，62.5 m。
+\sollabel{檢查與意義}$v$--$t$ 圖是三角形，面積 $\frac{1}{2}\times 5 \times 25 = 62.5\ \mathrm{m}$ \ensuremath{\checkmark}。車速 $90\ \si{\kilo\metre\per\hour}$ 時剎車距離約 60 m，還未計反應時間。
+\sollabel{常見錯誤}加速度忘記取負號，得到 $t = -5\ \mathrm{s}$。
+\end{solbox}
+
+\begin{solbox}{8.5}{換元積分}
+\textbf{題目：}計算 (a) $\int x^2(x^3 + 1)^4\,\dd x$；(b) $\int_0^1\frac{x}{1 + x^2}\,\dd x$。
+\sollabel{思路}找「裡面的函數」及其導數的指紋（\S8.5）。
+\sollabel{步驟}(a) $u = x^3 + 1$，$\dd u = 3x^2\,\dd x$：$\int u^4\,\frac{\dd u}{3} = \frac{u^5}{15} + C$。
+(b) $u = 1 + x^2$，$\dd u = 2x\,\dd x$，上下限 $1 \to 2$：$\frac{1}{2}\int_1^2\frac{\dd u}{u} = \frac{1}{2}\ln 2$。
+\sollabel{答案}(a) $\frac{(x^3 + 1)^5}{15} + C$；(b) $\frac{\ln 2}{2} \approx 0.347$。
+\sollabel{檢查與意義}(a) 微分：$\frac{5(x^3+1)^4 \cdot 3x^2}{15} = x^2(x^3+1)^4$ \ensuremath{\checkmark}。
+\sollabel{常見錯誤}(b) 沒有換上下限，仍用 0 和 1 代入 $\ln u$。
+\end{solbox}
+
+\begin{solbox}{8.6}{分部積分}
+\textbf{題目：}計算 $\int_0^1 x\,\ee^{-2x}\,\dd x$。
+\sollabel{思路}多項式 × 指數：$u = x$，$\dd v = \ee^{-2x}\,\dd x$。
+\sollabel{步驟}$v = -\frac{1}{2}\ee^{-2x}$。
+$\int_0^1 x\,\ee^{-2x}\,\dd x = \Big[-\frac{x}{2}\ee^{-2x}\Big]_0^1 + \frac{1}{2}\int_0^1\ee^{-2x}\,\dd x = -\frac{1}{2}\ee^{-2} + \frac{1}{4}(1 - \ee^{-2})$。
+\sollabel{答案}$\frac{1}{4} - \frac{3}{4}\ee^{-2} \approx 0.1485$。
+\sollabel{檢查與意義}被積函數在 $[0,1]$ 上介於 0 和最大值 $\frac{1}{2\ee} \approx 0.18$ 之間，答案 0.15 合理。
+\sollabel{常見錯誤}$v$ 的係數寫成 $-2$ 而不是 $-\frac{1}{2}$。
+\end{solbox}
+
+\begin{solbox}{8.7}{$\int x\ln x\,\dd x$}
+\textbf{題目：}求 $\int x\ln x\,\dd x$，並用微分驗算。
+\sollabel{思路}對數排第一，$u = \ln x$，$\dd v = x\,\dd x$。
+\sollabel{步驟}$\dd u = \frac{\dd x}{x}$，$v = \frac{x^2}{2}$：$\frac{x^2}{2}\ln x - \int\frac{x^2}{2}\cdot\frac{1}{x}\,\dd x = \frac{x^2}{2}\ln x - \frac{x^2}{4} + C$。
+\sollabel{答案}$\frac{x^2}{2}\ln x - \frac{x^2}{4} + C$。
+\sollabel{檢查與意義}微分：$x\ln x + \frac{x}{2} - \frac{x}{2} = x\ln x$ \ensuremath{\checkmark}。
+\sollabel{常見錯誤}選 $u = x$，結果要積分 $\ln x$ 再乘……反而更繁。
+\end{solbox}
+
+\begin{solbox}{8.8}{廣義積分}
+\textbf{題目：}判斷 (a) $\int_0^{\infty}x\,\ee^{-x^2}\,\dd x$；(b) $\int_1^{\infty}x^{-\frac{3}{2}}\,\dd x$；(c) $\int_0^1\ln x\,\dd x$ 是否收斂，收斂的求其值。
+\sollabel{思路}先積到有限的 $R$（或由 $\varepsilon$ 開始），再取極限（\S8.8）。
+\sollabel{步驟}(a) $\int_0^R x\,\ee^{-x^2}\,\dd x = \frac{1 - \ee^{-R^2}}{2} \to \frac{1}{2}$。
+(b) $p = \frac{3}{2} > 1$，收斂到 $\frac{1}{p - 1} = 2$。
+(c) $\int_{\varepsilon}^1\ln x\,\dd x = \Big[x\ln x - x\Big]_{\varepsilon}^1 = -1 - \varepsilon\ln\varepsilon + \varepsilon \to -1$（$\varepsilon\ln\varepsilon \to 0$）。
+\sollabel{答案}(a) $\frac{1}{2}$；(b) 2；(c) $-1$。三個都收斂。
+\sollabel{檢查與意義}(c) 為負：$\ln x < 0$ 在 $(0,1)$；$\ln x$ 雖在 0 處趨向 $-\infty$，但「爆炸」得很慢，面積有限。
+\sollabel{常見錯誤}直接把 $\infty$ 或 0 代入 $\ln$。
+\end{solbox}
+
+\begin{solbox}{8.9}{平均值}
+\textbf{題目：}求 $f(x) = x^2$ 在 $[0, 3]$ 上的平均值，以及 $f$ 在哪一點等於這個平均值。
+\sollabel{思路}用式 \eqref{eq:ch6-average}。
+\sollabel{步驟}$\bar{f} = \frac{1}{3}\int_0^3 x^2\,\dd x = \frac{1}{3}\cdot 9 = 3$。令 $x^2 = 3$，$x = \sqrt{3} \approx 1.73$。
+\sollabel{答案}平均值 3，在 $x = \sqrt{3}$ 處取得。
+\sollabel{檢查與意義}$\frac{0 + 9}{2} = 4.5 \ne 3$：曲線向上彎，「端點平均」高估了。連續函數一定在某點等於它的平均值（積分的均值定理）。
+\sollabel{常見錯誤}忘記除以區間長度 3。
+\end{solbox}
+
+\begin{solbox}{8.10}{非線性彈性繩的功}
+\textbf{題目：}$F(x) = 50\,x + 400\,x^3$（N），求由自然長度拉長 0.20 m 所做的功，以及只用胡克定律部分會低估多少。
+\sollabel{思路}力隨位置改變，用 $W = \int F\,\dd x$（\S8.7）。
+\sollabel{步驟}$W = \int_0^{0.2}(50x + 400x^3)\,\dd x = \Big[25x^2 + 100x^4\Big]_0^{0.2} = 25(0.04) + 100(0.0016) = 1.00 + 0.16$。
+\sollabel{答案}1.16 J；只用胡克定律得 1.00 J，低估 0.16 J（約 14\%）。
+\sollabel{檢查與意義}$x^3$ 項在拉得長時才重要：拉 0.4 m 時它貢獻 2.56 J，超過線性部分的 4 J 的一半。
+\sollabel{常見錯誤}用 $F(0.2) \times 0.2$（把終點的力當作全程的力）。
+\end{solbox}
+
+\begin{solbox}{8.11}{放電電荷}
+\textbf{題目：}$I(t) = 0.50\,\ee^{-\frac{t}{2.0}}$（A），求 (a) 頭 2.0 s；(b) 放電無限久流過的電荷。
+\sollabel{思路}$Q = \int I\,\dd t$，用線性換元；(b) 是廣義積分。
+\sollabel{步驟}$\int_0^T 0.5\,\ee^{-\frac{t}{2}}\,\dd t = 0.5 \times 2\left(1 - \ee^{-\frac{T}{2}}\right) = 1 - \ee^{-\frac{T}{2}}$。
+(a) $T = 2$：$1 - \ee^{-1}$。(b) $T \to \infty$：$1$。
+\sollabel{答案}(a) $0.632\ \mathrm{C}$；(b) $1.0\ \mathrm{C}$。
+\sollabel{檢查與意義}一個時間常數後放走約 63\%，符合 \S8.5 的電容例子。總電荷 $= I_0\tau = 0.5 \times 2$。
+\sollabel{常見錯誤}單位：A × s ＝ C；把 $\tau = 2$ 誤作 $\frac{1}{2}$。
+\end{solbox}
+
+\begin{solbox}{8.12}{舉到太空站高度}
+\textbf{題目：}把 1.0 kg 的物體由地面舉到 400 km 高，克服引力要做多少功？和 $mgh$ 比較。
+\sollabel{思路}用萬有引力的積分 $W = GMm\left(\frac{1}{R_E} - \frac{1}{R_E + h}\right)$。
+\sollabel{步驟}$GM = 3.986 \times 10^{14}\ \si{\metre\cubed\per\second\squared}$；$\frac{1}{6.371\times 10^6} - \frac{1}{6.771\times 10^6} \approx 9.27 \times 10^{-9}\ \si{\per\metre}$。
+$W \approx 3.986 \times 10^{14} \times 9.27 \times 10^{-9} \approx 3.70 \times 10^{6}\ \mathrm{J}$。$mgh = 9.8 \times 4\times 10^{5} = 3.92 \times 10^{6}\ \mathrm{J}$。
+\sollabel{答案}約 $3.70 \times 10^{6}\ \mathrm{J}$，比 $mgh$ 小約 6\%。
+\sollabel{檢查與意義}$mgh$ 假設引力全程等於地面的值，但高處引力較弱，所以高估。400 km 只有地球半徑的 6\%，差別也約 6\%。
+\sollabel{常見錯誤}把 $r$ 當作離地高度而不是離地心的距離。
+\end{solbox}
+
+\begin{solbox}{8.13}{不均勻的棒}
+\textbf{題目：}1.0 m 長的棒，$\lambda(x) = 2 + 3x^2$（$\si{\kilogram\per\metre}$），求總質量與平均線密度。
+\sollabel{思路}$M = \int\lambda\,\dd x$；平均 $= \frac{M}{L}$。
+\sollabel{步驟}$M = \Big[2x + x^3\Big]_0^1 = 3$。平均線密度 $\frac{3}{1} = 3$。
+\sollabel{答案}3.0 kg；$3.0\ \si{\kilogram\per\metre}$。
+\sollabel{檢查與意義}$\lambda$ 由 2 增加到 5，平均 3 較接近輕的一端：重的部分集中在末端一小段。
+\sollabel{常見錯誤}用 $\frac{2 + 5}{2} = 3.5$ 當平均。
+\end{solbox}
+
+\begin{solbox}{8.14}{梯形法與誤差}
+\textbf{題目：}用梯形法（$n = 4$）估計 $\int_0^{\pi}\sin x\,\dd x$ 並求誤差；預測 $n = 8$ 的誤差並驗證。
+\sollabel{思路}用式 \eqref{eq:ch6-trap}，誤差 $\propto \frac{1}{n^2}$。
+\sollabel{步驟}$h = \frac{\pi}{4}$：$T_4 = \frac{\pi}{4}\left[0 + 0.7071 + 1 + 0.7071 + 0\right] \approx 1.8961$；誤差 $2 - 1.8961 = 0.104$。
+預測 $n = 8$ 誤差 $\approx \frac{0.104}{4} = 0.026$。實算 $T_8 \approx 1.9742$，誤差 $0.0258$。
+\sollabel{答案}$T_4 \approx 1.896$（誤差 0.104）；$T_8 \approx 1.974$（誤差 0.026），吻合預測。
+\sollabel{檢查與意義}$\sin x$ 向下彎（$f'' < 0$），梯形在曲線下方，所以偏小 \ensuremath{\checkmark}。
+\sollabel{常見錯誤}兩端點的權重忘記取一半（此題兩端為 0，沒有影響，但一般會出錯）。
+\end{solbox}
+
+\begin{solbox}{8.15}{位移與路程}
+\textbf{題目：}「把速度對時間積分，就得到汽車走過的路程。」這句話什麼時候對、什麼時候錯？
+\sollabel{思路}區分 $\int v\,\dd t$（位移）與 $\int|v|\,\dd t$（路程）。
+\sollabel{步驟}若速度在整段時間內不變號（例如一直向前），兩者相同。若中途掉頭，$v$ 變負，積分會把倒退的距離扣掉。
+例如港鐵列車由金鐘開到尖沙咀再開回金鐘：$\int v\,\dd t = 0$，但路程是兩段軌道之和。
+\sollabel{答案}只在速度不改變方向時才對；一般要積分速率 $|v|$。
+\sollabel{檢查與意義}里程表累加的是速率（永遠為正），GPS 的「起點到終點直線距離」則接近位移的大小。
+\sollabel{常見錯誤}看到積分為零就以為物體沒有動。\textbf{類比}：銀行帳戶一天存入 100、提取 100，淨變化零，但錢確實流動了 200。
+\end{solbox}
+
+\begin{solbox}{8.16}{為什麼能逃逸}
+\textbf{題目：}重力永不為零，為什麼火箭仍能逃逸？若引力 $\propto \frac{1}{r}$，還有逃逸速度嗎？
+\sollabel{思路}逃逸所需能量是 $\int_{R}^{\infty}F\,\dd r$，看它是否有限（$p$ 判別法）。
+\sollabel{步驟}$F \propto \frac{1}{r^2}$：$p = 2 > 1$，積分收斂到 $\frac{GMm}{R}$，有限。只要初始動能超過它，物體在任何距離都還有剩餘速度。
+若 $F \propto \frac{1}{r}$：$p = 1$，$\int_R^{\infty}\frac{\dd r}{r} = \infty$，需要無限的能量。
+\sollabel{答案}可以逃逸，因為引力減弱得夠快，總功有限。若引力 $\propto \frac{1}{r}$，就沒有逃逸速度，任何物體最終都會被拉回。
+\sollabel{檢查與意義}這說明「力永不為零」和「總功有限」並不矛盾，正如 $\frac{1}{x^2}$ 永不為零、面積卻有限。
+\sollabel{常見錯誤}以為「逃逸」是指到達引力為零的地方。\textbf{類比}：一個越來越平緩的上坡，坡永遠不會完全變平，但總高度有限——只要起步時跑得夠快就能「翻過去」。
+\end{solbox}
+
+\begin{solbox}{8.17}{沒有公式的積分}
+\textbf{題目：}$\int_0^1\ee^{-x^2}\,\dd x$ 沒有初等反導數，是否表示它「沒有答案」？怎樣求值並知道算得多準？
+\sollabel{思路}「沒有初等反導數」\ensuremath{\neq}「積分沒有值」。
+\sollabel{步驟}定積分是黎曼和的極限，只要被積函數連續就存在。用梯形法：$n = 4$ 得 0.7430，$n = 32$ 得 0.746\,764；
+由誤差 $\propto \frac{1}{n^2}$ 可以估計剩餘誤差（每次 $n$ 加倍，誤差變成四分之一），或改用辛普森法。
+\sollabel{答案}答案是一個確定的數 $0.746\,824\ldots$，可以算到任意精度。
+\sollabel{檢查與意義}$\ee^{-x^2}$ 介於 $\ee^{-1} \approx 0.37$ 和 1 之間，積分必在 0.37 和 1 之間 \ensuremath{\checkmark}。它和常態分布（第 19 章）有關，統計學的「誤差函數」表就是這樣算出來的。
+\sollabel{常見錯誤}以為只有「公式解」才算答案。\textbf{類比}：$\sqrt{2}$ 不能寫成分數，但它當然是一個確定的長度，而且可以算到任意多位小數。
+\end{solbox}
+
+% ------------------------------------------------------------
+\section*{下一章預告}
+\addcontentsline{toc}{section}{下一章預告}\markright{下一章預告}
+% ------------------------------------------------------------
+
+\begin{bridge}[下一章]
+  本章所有的函數都只有\textbf{一個}變數：速度只隨時間變，力只隨位置變。
+  但真實世界的量往往同時依賴好幾個變數：天文台地圖上的氣溫 $T(x, y)$ 隨經度和緯度改變，
+  氣體的壓力 $P(V, T)$ 同時依賴體積和溫度。
+  \textbf{第 9 章「多變數函數與偏微分」}會問：當一個量依賴很多變數時，怎樣描述它「沿某一個方向」變化得多快？
+  我們會認識等高線圖、偏導數、全微分和梯度——它們是熱力學（冊C）、電磁學（冊D）和第 10 章多重積分的基礎。
+\end{bridge}

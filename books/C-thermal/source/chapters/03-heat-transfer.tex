@@ -1,0 +1,3686 @@
+% ============================================================
+%  冊 C  第三章  熱的傳遞
+%  傳導（傅立葉定律、熱阻）、對流、輻射（斯特凡—波茲曼、維恩）、
+%  牛頓冷卻定律與指數衰減、地球的能量平衡與溫室效應。
+% ============================================================
+\chapter{熱的傳遞}
+\label{ch:c3}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 用「要不要物質？物質有沒有流動？」分辨\kw{熱傳導}{thermal conduction}、\kw{對流}{convection}和\kw{熱輻射}{thermal radiation}；
+  \item 用\kw{傅立葉定律}{Fourier's law} $P = \kappa A\frac{\Th - \Tc}{L}$ 計算熱流率，說出\kw{熱導率}{thermal conductivity}的微觀來源，並解釋\textbf{為什麼同溫的金屬摸起來比木頭冷}；
+  \item 用\kw{熱阻}{thermal resistance} $R_{\mathrm{th}} = \frac{L}{\kappa A}$ 處理串聯、並聯的多層牆，算出雙層玻璃、冬衣的保溫效果和 \kw{U 值}{U-value}；
+  \item 用\kw{對流換熱係數}{convective heat transfer coefficient} $h_{\mathrm c}$ 估算對流散熱，解釋風寒、海陸風和季候風；
+  \item 用\kw{斯特凡—波茲曼定律}{Stefan--Boltzmann law} $P = \varepsilon\sigma AT^4$ 計算淨輻射，明白「好的吸收體就是好的發射體」；
+  \item 用\kw{維恩位移定律}{Wien's displacement law} $\lambda_{\max}T = b$ 由顏色讀出溫度，並與冊E 第 1 章的普朗克定律銜接；
+  \item 解出\kw{牛頓冷卻定律}{Newton's law of cooling}的指數衰減 $T = T_{\mathrm{env}} + (T_0 - T_{\mathrm{env}})\ee^{-\frac{t}{\tau}}$，推算咖啡何時可飲、法醫怎樣估計死亡時間；
+  \item 算出地球沒有大氣時的溫度（約 \SI{255}{K}），並解釋\kw{溫室效應}{greenhouse effect}為什麼令地表升到約 \SI{288}{K}。
+\end{enumerate}
+新數學只有「斜率」（冊A 第 4 章）和「指數衰減」（冊A 第 12 章），都會在 \texttt{數學小提醒} 框中從零重講；標「（選讀）」的內容可以跳過。
+\end{keyidea}
+
+\begin{keyidea}[本章的故事線]
+第 2 章我們學會了「熱是轉移中的能量」，並用 $Q = mc\Delta T$ 和 $Q = mL$ 計算\textbf{轉移了多少}熱。
+但那一章從來沒有問：熱\textbf{怎樣}從一處走到另一處？走得\textbf{多快}？
+冬天一杯奶茶十分鐘就涼了，熱水瓶裏的水卻整晚都燙；雪櫃（冰箱）的門只有幾厘米厚，卻能把 \SI{30}{\degreeCelsius} 的熱擋在外面——
+這些都是「速率」的問題，答案藏在本章的三種傳熱方式中。
+我們先總覽三種方式，學會判斷哪一種在起主要作用（\S\ref{sec:c3-overview}）；
+然後定量研究固體中的傳導（\S\ref{sec:c3-conduction}），把它改寫成「熱阻」，像接電阻一樣處理多層牆和窗（\S\ref{sec:c3-resistance}）；
+接着看流體整團搬運熱的對流（\S\ref{sec:c3-convection}），以及不需要任何物質、連真空也能穿過的熱輻射
+（\S\ref{sec:c3-radiation}、\S\ref{sec:c3-blackbody}）。
+把三種散熱方式合起來，就得到熱物體冷卻時的規律——牛頓冷卻定律與指數衰減（\S\ref{sec:c3-newton}）。
+最後，我們把整個地球當作一個會吸收陽光、放出紅外線的物體，用本章的全部工具算出它的溫度，
+並理解溫室效應（\S\ref{sec:c3-earth}）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.3cm, align=center, font=\small, minimum height=1.35cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) at (0,0) {\S3.1 三種傳熱方式\\\textbf{傳導、對流、輻射}};
+  \node[sec] (s2) at (5.8,0) {\S3.2 熱傳導\\\textbf{$P = \kappa A\frac{\Delta T}{L}$}};
+  \node[sec] (s3) at (11.6,0) {\S3.3 熱阻與多層牆\\\textbf{$R_{\mathrm{th}} = \frac{L}{\kappa A}$}};
+  \node[sec] (s4) at (11.6,-3.5) {\S3.4 對流\\\textbf{$P = h_{\mathrm c}A\,\Delta T$}};
+  \node[sec, draw=qmred, fill=qmred!6] (s5) at (5.8,-3.5) {\S3.5 熱輻射\\\textbf{$P = \varepsilon\sigma AT^4$}};
+  \node[sec] (s6) at (0,-3.5) {\S3.6 黑體與維恩定律\\\textbf{$\lambda_{\max}T = b$}};
+  \node[sec, draw=qmred, fill=qmred!6] (s7) at (0,-7.0) {\S3.7 牛頓冷卻定律\\\textbf{$T - T_{\mathrm{env}} \propto \ee^{-\frac{t}{\tau}}$}};
+  \node[sec] (s8) at (5.8,-7.0) {\S3.8 地球的能量平衡\\\textbf{\SI{255}{K} 與 \SI{288}{K}}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s9) at (11.6,-7.0) {第 4 章以後\\\textbf{氣體、分子、熱機}};
+  \draw (s1) -- node[above, q] {傳導有多快？\\由什麼決定？} (s2);
+  \draw (s2) -- node[above, q] {幾層材料\\疊起來呢？} (s3);
+  \draw (s3) -- node[left, q] {牆邊那層空氣\\為什麼重要？} (s4);
+  \draw (s4) -- node[above, q] {真空中\\熱怎樣走？} (s5);
+  \draw (s5) -- node[above, q] {輻射是\\什麼顏色？} (s6);
+  \draw (s6) -- node[right, q] {三種散熱合起來，\\溫度怎樣下降？} (s7);
+  \draw (s7) -- node[above, q] {整個地球\\是幾度？} (s8);
+  \draw (s8) -- node[above, q] {溫度的微觀\\意義是什麼？} (s9);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。紅框的 \S3.5（斯特凡—波茲曼定律）和 \S3.7（牛頓冷卻定律）
+是本章最常用的兩個結果；右下角的綠框是本章之後的延伸。}
+\label{fig:c3-map}
+\end{figure}
+
+\begin{think}[本章用到的數學：一張清單]
+本章的計算大部分是中學代數：乘、除、四次方、開四次方根。下面兩項新工具會在 \texttt{數學小提醒} 框中從零重講：
+\begin{itemize}
+  \item \textbf{斜率與變化率}（冊A 第 4、5 章）：溫度隨位置改變的快慢，叫做\textbf{溫度梯度} $\frac{\Delta T}{\Delta x}$；
+        溫度隨時間改變的快慢，寫成 $\dv{T}{t}$（\S\ref{sec:c3-conduction}、\S\ref{sec:c3-newton}）。
+  \item \textbf{指數衰減與自然對數}（冊A 第 5、12 章）：「每過一段固定的時間，差距就縮小同一個比例」的規律，
+        寫成 $\ee^{-\frac{t}{\tau}}$；要把時間從指數中「解出來」，要用 $\ln$（\S\ref{sec:c3-newton}）。
+\end{itemize}
+另外會用到三件舊工具：第 2 章的 $Q = mc\Delta T$ 和 $Q = mL$；冊B 第 6 章的功率 $P = \frac{Q}{t}$（單位 W $=$ \si{\joule\per\second}）；
+以及冊B2 第 4 章「波長 $\times$ 頻率 $=$ 波速」（\S\ref{sec:c3-blackbody}）。
+\S\ref{sec:c3-radiation} 還會用到一個近似：兩個相近的數，四次方之差約等於「四倍的三次方乘以差」——它也會在框中用數字驗證。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{三種傳熱方式總覽}
+\label{sec:c3-overview}
+% ------------------------------------------------------------
+
+\begin{bridge}
+第 2 章告訴我們：熱是因為\textbf{溫差}而轉移的能量，總是自發地由熱處流向冷處；轉移了多少，可以用 $Q = mc\Delta T$、$Q = mL$ 計算。
+本節問一個新問題：熱是\textbf{怎樣}走過去的？我們會看到，大自然只有三種「運熱」的辦法，
+而且每一種都有自己的規律、自己擅長和不擅長的場合。先把三種方式認清楚，後面各節再逐一定量研究。
+\end{bridge}
+
+\subsection{問題：一堆營火教會我們的事}
+
+冬天在西貢海灘旁圍着營火，你會同時感受到三種不同的「熱」（圖~\ref{fig:c3-campfire}）：
+\begin{itemize}
+  \item \ding{172} 你用一支鐵叉燒棉花糖，過一會兒，\textbf{握着的那一端}也變燙了——雖然你的手從沒碰過火。
+  \item \ding{173} 把手放在火堆\textbf{正上方}一米處，熱得受不了；放在\textbf{旁邊}同樣距離，卻只覺得暖。
+  \item \ding{174} 面向火堆的臉很熱，背脊卻是冷的；有人在你和火之間走過，那一刻臉上的熱\textbf{立即}消失了。
+\end{itemize}
+這三個現象分別對應三種傳熱方式。在讀下去之前，不妨先猜一猜：它們有什麼不同？
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 地面
+  \fill[qmorange!15] (-5.2,-0.3) rectangle (6.2,0);
+  \draw[qmgray] (-5.2,0) -- (6.2,0);
+  % 木柴與火
+  \draw[line width=3pt, brown!70!black] (-0.7,0.05) -- (0.7,0.35);
+  \draw[line width=3pt, brown!70!black] (-0.7,0.35) -- (0.7,0.05);
+  \fill[qmorange!80] (-0.55,0.3) .. controls (-0.5,1.0) and (-0.1,1.2) .. (0,1.9) .. controls (0.15,1.2) and (0.55,1.0) .. (0.55,0.3) -- cycle;
+  \fill[yellow!80!orange] (-0.3,0.3) .. controls (-0.25,0.8) and (0,0.9) .. (0,1.3) .. controls (0.05,0.9) and (0.3,0.8) .. (0.3,0.3) -- cycle;
+  % 對流：上升熱空氣
+  \foreach \x in {-0.35,0,0.35} {
+    \draw[->, qmred, thick, decorate, decoration={snake, amplitude=1.5pt, segment length=8pt, post length=2mm}] (\x,2.0) -- (\x,4.0);
+  }
+  \draw[->, qmblue, thick] (-2.3,0.6) .. controls (-1.3,0.6) .. (-0.8,0.9);
+  \draw[->, qmblue, thick] (2.3,0.6) .. controls (1.3,0.6) .. (0.8,0.9);
+  \node[qmblue, font=\scriptsize, align=center] at (-2.7,1.05) {冷空氣\\補充};
+  \node[qmred, align=center, anchor=south] at (0,4.05) {\ding{173} 對流：熱空氣整團上升};
+  % 輻射：波浪到人臉
+  \foreach \y in {0.8,1.2,1.6} {
+    \draw[->, qmpurple, thick, decorate, decoration={snake, amplitude=1.8pt, segment length=6pt, post length=2mm}] (0.8,\y) -- (3.4,\y+0.3);
+  }
+  \node[qmpurple, align=center] at (2.75,3.25) {\ding{174} 輻射：\\直線射出，被遮就沒有};
+  % 人
+  \draw[thick] (4.1,2.35) circle (0.32);
+  \draw[thick] (4.1,2.03) -- (4.1,0.9);
+  \draw[thick] (4.1,0.9) -- (3.8,0.0);
+  \draw[thick] (4.1,0.9) -- (4.4,0.0);
+  \draw[thick] (4.1,1.8) -- (3.3,1.45);
+  % 鐵叉：傳導
+  \draw[line width=1.6pt, qmgray!80!black] (3.3,1.45) -- (0.5,0.95);
+  \fill[white, draw=qmgray] (0.45,0.94) circle (0.12);
+  \shade[left color=qmred, right color=qmblue!60] (0.9,0.87) rectangle (3.2,0.78);
+  \node[qmred!80!black, align=center, anchor=north] at (2.0,-0.4) {\ding{172} 傳導：沿鐵叉一段一段傳};
+  % 背後冷
+  \node[qmblue, font=\scriptsize, align=center] at (5.35,1.6) {背脊\\冷};
+\end{tikzpicture}
+\caption{營火旁的三種傳熱。\ding{172} 熱沿着鐵叉由火的一端傳到手的一端（傳導），鐵叉本身不移動；
+\ding{173} 火上方的空氣受熱變輕，整團上升，把熱帶到上方（對流），兩旁的冷空氣流進來補位；
+\ding{174} 火發出紅外線（輻射），像光一樣直線射到臉上，擋住就沒有，所以只有面向火的一面覺得熱。}
+\label{fig:c3-campfire}
+\end{figure}
+
+\subsection{古典的直覺：熱是一種會流動的東西？}
+
+第 2 章的熱質說把熱想像成一種看不見的流體，由多處流向少處。這個圖像對\textbf{傳導}其實相當好用：
+鐵叉就像一條水管，熱「流」過去，管越粗、越短，流得越快。傅立葉在 1822 年寫下傳導定律時，用的正是這種「流」的語言，
+而且直到今天，工程師仍然說「熱流」。
+
+但熱質說完全解釋不了\ding{174}：營火的熱穿過了幾米的空氣到達你的臉，\textbf{中間的空氣卻沒有變熱}（否則背脊也會暖）。
+太陽的熱更穿過了 1.5 億公里的\textbf{真空}——那裏根本沒有任何東西可以「流」。
+這說明熱的傳遞至少有兩種性質截然不同的機制：一種需要物質做媒介，一種不需要。
+
+\subsection{三種方式的定義}
+
+\begin{definition}[熱傳遞的三種方式]
+\begin{enumerate}
+  \item \kw{熱傳導}{thermal conduction}：熱在物質內部（或互相接觸的物體之間）由高溫處傳到低溫處，
+        \textbf{物質本身不作整體移動}。微觀上是相鄰粒子之間一個撞一個、一個推一個地把振動能量傳下去。
+  \item \kw{對流}{convection}：流體（液體或氣體）\textbf{整團移動}，把它所帶的內能由一處搬到另一處。
+        由密度差（熱的較輕、上升）自己推動的叫\kw{自然對流}{natural convection}；
+        由風扇、水泵、風推動的叫\kw{強制對流}{forced convection}。
+  \item \kw{熱輻射}{thermal radiation}：任何有溫度的物體都會發出電磁波（主要是紅外線），
+        電磁波以光速直線前進，被另一物體吸收後變成內能。\textbf{不需要任何物質做媒介}，真空中也能進行。
+\end{enumerate}
+\end{definition}
+
+描述傳熱「快慢」的量，是單位時間內傳遞的熱：
+\begin{equation}
+  P = \frac{Q}{t} .
+  \label{eq:c3-power}
+\end{equation}
+\begin{symlist}
+  P & \kw{熱流率}{heat flow rate}（單位：W，即 \si{\joule\per\second}）；本冊用 $P$ 表示，因為它就是冊B 第 6 章的「功率」 \\[3pt]
+  Q & 在時間 $t$ 內傳遞的熱（單位：J）；本章 $Q$ 取正值，方向另外說明 \\[3pt]
+  t & 經過的時間（單位：s）
+\end{symlist}
+一部 \SI{2000}{W} 的電熱水壺，每秒把 \SI{2000}{J} 的熱傳給水；一個靜坐的成年人，每秒向四周散出約 \SI{100}{J}，
+好像一個 \SI{100}{W} 的燈泡。本章的所有公式，都是在回答「$P$ 由什麼決定」。
+
+\conceptcard{熱傳導}{thermal conduction}
+{熱在物質內部由高溫處傳到低溫處，物質本身不移動。靠的是相鄰粒子的碰撞與振動（在金屬中還有自由電子）一站一站地傳遞能量。}
+{把鐵匙放進一碗熱湯，匙柄一兩分鐘就燙手；木匙放同樣長時間，匙柄仍然只是微溫。熱沿着鐵傳得比沿着木快約 400 倍（\S\ref{sec:c3-conduction}）。}
+{鑊和煲用金屬造、手柄用木或膠造；電腦 CPU 上的銅塊把熱迅速導走；冬衣、雪櫃門中的發泡膠則要\textbf{阻止}傳導。}
+{\textbf{傳水桶救火}：一排人站着不動，每人把水桶交給旁邊的人。水（能量）一路傳過去，但人（原子）沒有離開自己的位置。}
+
+\conceptcard{對流}{convection}
+{流體整團移動，把熱由一處搬到另一處。熱的流體密度較小會上升，冷的下沉補位，形成循環。}
+{煮水時，煲底的水受熱上升、上面較冷的水沉下，形成翻滾的循環；冷氣機裝在牆的高處，冷空氣向下沉，房間很快全部變涼。}
+{中央暖氣、汽車散熱水箱、電腦風扇；大氣中的對流形成積雨雲、雷暴和颱風；地球內部地幔的對流推動板塊移動。}
+{\textbf{搬屋}：不是一個傳一個，而是貨車（流體）載着家具（能量）整車開走。}
+
+\conceptcard{熱輻射}{thermal radiation}
+{有溫度的物體不停發出電磁波，把內能變成光（多數是看不見的紅外線）；電磁波被別的物體吸收，又變回內能。不需要媒介。}
+{陽光穿過太空把地球曬暖；站在燒烤爐旁，臉被烤熱；熱像儀在全黑的晚上也能「看見」人，因為人體（約 \SI{306}{K} 的皮膚）一直在發出紅外線。}
+{紅外線額溫槍、夜視熱像儀、太陽能熱水器、保溫瓶的鍍銀內壁、急救用的鋁箔保暖毯、衛星量度海面溫度。}
+{\textbf{投籃}：能量像籃球一樣被直接拋過去，中間的空氣不參與；有人站在中間擋住，球就過不去。}
+
+\subsection{判斷方法：兩個問題分辨三種傳熱}
+
+面對一個實際情況，怎樣判斷熱主要是以哪種方式傳遞？下面是一個可以直接操作的判斷方法——只問兩個問題：
+
+\begin{keyidea}[判斷方法：兩個問題]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{熱的來源和目的地之間，有沒有物質連着？}
+        沒有（真空，或者中間的空氣沒有變熱、被遮擋就立即沒有）$\Rightarrow$ \textbf{輻射}。
+  \item[\ding{173}] \textbf{有物質的話，這些物質有沒有整團流動？}
+        有（液體、氣體在流動，「上熱下冷」或有風扇）$\Rightarrow$ \textbf{對流}；
+        沒有（固體，或靜止的流體）$\Rightarrow$ \textbf{傳導}。
+\end{enumerate}
+實際情況往往三種並存；問題是\textbf{哪一種最大}。所以最後還要加一步：
+\ding{174} 把每種方式的熱流率估算出來比一比（本章之後各節會給出公式）。
+\end{keyidea}
+
+圖~\ref{fig:c3-judge-three} 把這個方法用在三個由淺入深的例子上。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=7.0cm},
+  lab/.style={align=center, anchor=north, text width=4.6cm}]
+  % ---- 例一：湯匙 ----
+  \node[panel] at (2.45,0.3) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {例一：熱湯中的鐵匙};
+  \draw[thick, qmgray] (0.8,2.4) -- (1.0,1.2) -- (3.4,1.2) -- (3.6,2.4);
+  \fill[qmorange!30] (0.87,2.0) -- (1.0,1.25) -- (3.4,1.25) -- (3.53,2.0) -- cycle;
+  \shade[top color=qmblue!50, bottom color=qmred, draw=qmgray!80!black] (2.9,1.5) -- (3.05,1.5) -- (3.9,3.0) -- (3.75,3.0) -- cycle;
+  \node[font=\scriptsize, qmred] at (2.1,1.6) {\SI{80}{\degreeCelsius}};
+  \node[font=\scriptsize, qmblue, anchor=west] at (3.9,3.0) {手};
+  \node[lab] at (2.45,0.85) {\ding{172} 有物質連着（鐵匙）\\\ding{173} 鐵不流動\\[3pt]
+     $\Rightarrow$ \textcolor{qmred}{\textbf{傳導}}\\[2pt]（\S\ref{sec:c3-conduction}）};
+  % ---- 例二：煮水 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,0.3) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {例二：爐上煮水};
+  \draw[thick, qmgray] (1.1,3.0) -- (1.1,1.4) -- (3.8,1.4) -- (3.8,3.0);
+  \fill[qmblue!12] (1.13,2.7) rectangle (3.77,1.43);
+  \draw[->, qmred, thick] (1.9,1.55) -- (1.9,2.55);
+  \draw[->, qmblue, thick] (1.45,2.55) -- (1.45,1.55);
+  \draw[->, qmred, thick] (3.0,1.55) -- (3.0,2.55);
+  \draw[->, qmblue, thick] (3.45,2.55) -- (3.45,1.55);
+  \draw[->, thick, qmgray] (1.9,2.6) to[out=90,in=90] (1.45,2.6);
+  \draw[->, thick, qmgray] (3.0,2.6) to[out=90,in=90] (3.45,2.6);
+  \foreach \x in {1.5,2.1,2.7,3.3} { \fill[qmorange] (\x,1.2) -- (\x+0.1,1.35) -- (\x+0.2,1.2) -- cycle; }
+  \node[lab] at (2.45,0.85) {\ding{172} 有物質（水）\\\ding{173} 熱水上升、冷水下沉\\[3pt]
+     $\Rightarrow$ \textcolor{qmred}{\textbf{對流}}為主\\[2pt]（煲底金屬：傳導）};
+  \end{scope}
+  % ---- 例三：陽光 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,0.3) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {例三：太陽曬暖地球};
+  \fill[yellow!80!orange] (0.9,2.4) circle (0.5);
+  \fill[qmblue!40] (4.0,1.6) circle (0.35);
+  \foreach \y in {1.75,2.1,2.45} {
+    \draw[->, qmorange, thick, decorate, decoration={snake, amplitude=1.2pt, segment length=5pt, post length=2mm}] (1.45,\y+0.1) -- (3.55,\y-0.35);
+  }
+  \node[font=\scriptsize, qmgray, align=center] at (2.5,2.95) {真空};
+  \node[lab] at (2.45,0.85) {\ding{172} 中間是真空，\\沒有物質連着\\[3pt]
+     $\Rightarrow$ \textcolor{qmred}{\textbf{輻射}}\\[2pt]（\S\ref{sec:c3-radiation}）};
+  \end{scope}
+\end{tikzpicture}
+\caption{判斷方法「兩個問題」的三個例子。例一：鐵匙把湯的熱傳到手，鐵原子沒有移動，是傳導；
+例二：煮水時煲底的水受熱上升、上面較冷的水下沉，形成循環，是對流（熱穿過煲底的金屬仍然是傳導）；
+例三：太陽和地球之間是真空，只有輻射能把熱帶過來。}
+\label{fig:c3-judge-three}
+\end{figure}
+
+\paragraph{例一：熱湯中的鐵匙。}\ding{172} 湯和手之間有鐵匙連着。\ding{173} 鐵是固體，不會流動。所以熱沿匙柄上來是\textbf{傳導}。
+符號：這裏只有「溫差」（\SI{80}{\degreeCelsius} 的湯對 \SI{33}{\degreeCelsius} 的手）和「材料」（鐵）兩個因素；\S\ref{sec:c3-conduction} 會把它們寫進公式。
+
+\paragraph{例二：爐上煮水。}\ding{172} 有水。\ding{173} 煲底的水受熱膨脹（第 1 章），密度變小，受到的浮力大於重量而上升；
+上面較冷、較重的水沉下補位——水在流動，所以熱在水中主要靠\textbf{對流}。
+但熱由火穿過煲底那幾毫米金屬時，金屬沒有流動，那一段是\textbf{傳導}。一個情況可以包含幾種方式，要逐段分析。
+
+\paragraph{例三：太陽曬暖地球。}\ding{172} 太陽和地球之間是近乎完美的真空，沒有物質連着，所以只可能是\textbf{輻射}。
+陽光到達地面後，再由地面經傳導和對流加熱近地面的空氣——這是 \S\ref{sec:c3-convection}、\S\ref{sec:c3-earth} 的故事。
+
+\textbf{連回前面：}第 2 章 \S2.8 的出汗和蒸發冷卻，是第四種帶走熱的途徑嗎？嚴格來說，它是「潛熱被流動的水蒸氣帶走」，
+屬於廣義的對流（物質整團移動、把能量帶走）；工程上常把它另列一項「蒸發散熱」。本章的重點是三種基本方式，蒸發只在需要時附帶計算。
+
+\textbf{生活類比：}把熱想像成一個要送到朋友家的包裹。\textbf{傳導}是一排鄰居手遞手地傳過去；
+\textbf{對流}是有人開車把包裹載過去；\textbf{輻射}是直接把包裹拋過去——中間不需要任何人，但被牆擋住就過不去。
+判斷方法的兩個問題，其實就是在問「中間有沒有人？」和「那些人有沒有開車？」。
+
+\subsection{三種方式同時出現：熱水瓶的三道防線}
+
+一個好的保溫容器必須同時對付三種傳熱方式。\kw{保溫瓶}{vacuum flask}（熱水瓶）就是這樣設計的（圖~\ref{fig:c3-flask}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 外殼
+  \draw[very thick, qmgray] (0,0) rectangle (3.4,6.0);
+  % 雙層玻璃瓶（外層、內層）
+  \draw[thick, qmblue!70!black, fill=qmgray!8] (0.35,0.35) -- (0.35,4.9) .. controls (0.35,5.3) and (1.1,5.3) .. (1.1,5.6) -- (2.3,5.6) .. controls (2.3,5.3) and (3.05,5.3) .. (3.05,4.9) -- (3.05,0.35) -- cycle;
+  \draw[thick, qmblue!70!black, fill=qmred!12] (0.65,0.65) -- (0.65,4.8) .. controls (0.65,5.1) and (1.35,5.15) .. (1.35,5.6) -- (2.05,5.6) .. controls (2.05,5.15) and (2.75,5.1) .. (2.75,4.8) -- (2.75,0.65) -- cycle;
+  % 鍍銀（雙線表示）
+  \draw[line width=1.6pt, gray!40] (0.40,0.40) -- (0.40,4.85);
+  \draw[line width=1.6pt, gray!40] (0.60,0.70) -- (0.60,4.75);
+  % 塞子
+  \fill[brown!50] (1.25,5.55) rectangle (2.15,6.25);
+  \node[font=\scriptsize] at (1.7,4.2) {熱水};
+  \node[font=\scriptsize, qmred] at (1.7,3.7) {\SI{95}{\degreeCelsius}};
+  % 標註
+  \draw[->, thick] (4.1,5.9) node[right, align=left] {\ding{172} 塞子：軟木或膠，\\\phantom{\ding{172} }擋住對流和蒸發} -- (2.2,5.95);
+  \draw[->, thick] (4.1,3.9) node[right, align=left] {\ding{173} 兩層玻璃之間抽成真空：\\\phantom{\ding{173} }沒有物質，傳導和對流都停止} -- (0.5,3.3);
+  \draw[->, thick] (4.1,2.3) node[right, align=left] {\ding{174} 玻璃面向真空的一面鍍銀：\\\phantom{\ding{174} }反射紅外線，輻射大減} -- (0.62,1.8);
+  \draw[->, thick] (4.1,0.8) node[right, align=left] {\ding{175} 支撐點很少、用低熱導率材料：\\\phantom{\ding{175} }剩下的傳導只能經過瓶口和支撐} -- (1.6,0.2);
+  \fill[qmgray] (1.5,0.0) rectangle (1.9,0.35);
+\end{tikzpicture}
+\caption{保溫瓶的三道防線。熱要逃出去，必須穿過雙層玻璃之間的夾層：真空令傳導和對流停止，鍍銀表面令輻射大減；
+瓶口的塞子擋住對流和蒸發。剩下的熱主要經瓶口的玻璃和塞子\textbf{傳導}出去——所以保溫瓶最冷的地方通常是瓶口附近。}
+\label{fig:c3-flask}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{真空夾層}：傳導要靠粒子一個撞一個，對流要靠流體流動——兩者都需要物質。抽走夾層中的空氣，兩者同時消失。
+  \item \textbf{鍍銀}：真空擋不住輻射（陽光就是穿過真空來的）。所以要令表面\textbf{反射}紅外線、而不是吸收和發射它。
+        \S\ref{sec:c3-radiation} 會看到，好的反射體同時是差的發射體，鍍銀表面的輻射只有黑色表面的幾十分之一。
+  \item \textbf{塞子和瓶口}：這是無法避免的「漏洞」。瓶口越窄、塞子越厚，漏得越少。
+\end{itemize}
+
+\begin{history}[杜瓦瓶：為了保存液態氣體而發明]
+保溫瓶的發明者是蘇格蘭化學家杜瓦\en{James Dewar}。1892 年，他為了研究液態氧、液態氫這些溫度極低（約 \SI{90}{K}、\SI{20}{K}）的液體，
+需要一個能讓它們不迅速沸騰的容器，於是設計了雙層玻璃、中間抽真空、內壁鍍銀的「杜瓦瓶」。
+他沒有申請專利；1904 年兩位德國玻璃工人把它改良成日用的熱水瓶，還舉辦比賽徵求名字，得出了至今仍用的商標 Thermos（希臘文「熱」）。
+今天實驗室中盛液氮（\SI{77}{K}）的容器、MRI 機器中保持超導磁鐵低溫的容器，仍然叫\kw{杜瓦瓶}{Dewar flask}。
+同一個設計既能保熱，也能保冷：它並不「知道」裏面是熱還是冷，它只是\textbf{減慢熱的流動}。
+\end{history}
+
+\subsection{數量感：三種方式各有多大？}
+
+在學習公式之前，先用第 2 章的工具看兩個例子，對「熱流率」有一些數量感。
+
+\begin{example}[一杯茶涼得多快？]
+一杯 \SI{0.25}{kg} 的熱茶（當作水，$c = \SI{4186}{\joule\per\kilogram\per\kelvin}$）放在茶餐廳的桌上。
+量得它剛開始時經傳導、對流、輻射和蒸發合共以約 \SI{20}{W} 的速率散熱。求它每分鐘降溫多少度。
+\begin{solution}
+散熱率 \SI{20}{W} 表示每秒失去 \SI{20}{J}。由第 2 章的 $Q = mc\Delta T$，每秒的降溫
+\[ \frac{\Delta T}{t} = \frac{P}{mc} = \frac{20}{0.25 \times 4186}\ \si{\kelvin\per\second} \approx \SI{0.0191}{\kelvin\per\second}. \]
+\begin{symlist}
+  P & 散熱率 \SI{20}{W}（題目給出；\S\ref{sec:c3-newton} 會解釋它為什麼隨時間變小） \\[3pt]
+  m & 茶的質量 \SI{0.25}{kg} \\[3pt]
+  c & 水的比熱容 \SI{4186}{\joule\per\kilogram\per\kelvin}（第 2 章） \\[3pt]
+  \frac{\Delta T}{t} & 每秒降溫多少（\si{\kelvin\per\second}）
+\end{symlist}
+每分鐘降溫 $0.0191 \times 60 \approx \SI{1.1}{K}$，即約 \SI{1.1}{\degreeCelsius}。
+開始時每分鐘降一度多，十分鐘就由 \SI{85}{\degreeCelsius} 降到 \SI{75}{\degreeCelsius} 左右。
+（實際上茶越涼，散熱越慢，所以之後會降得越來越慢——這正是 \S\ref{sec:c3-newton} 牛頓冷卻定律的內容。）
+\end{solution}
+\end{example}
+
+\begin{example}[熱水瓶有多好？]
+一個保溫瓶裝了 \SI{1.0}{kg} 的 \SI{95}{\degreeCelsius} 熱水，放了 6 小時後，水溫是 \SI{80}{\degreeCelsius}。
+求這段時間內水的平均散熱率，並與上一題的茶比較。
+\begin{solution}
+6 小時內失去的熱：
+\[ Q = mc\Delta T = 1.0 \times 4186 \times (95 - 80)\ \si{J} = \SI{62790}{J} \approx \SI{6.3e4}{J}. \]
+時間 $t = 6 \times 3600 = \SI{21600}{s}$，平均散熱率
+\[ P = \frac{Q}{t} = \frac{62790}{21600}\ \si{W} \approx \SI{2.9}{W}. \]
+\begin{symlist}
+  Q & 6 小時內水失去的熱（J） \\[3pt]
+  \Delta T & 降溫 \SI{15}{K}（溫差的「度」在攝氏和開爾文中相同，第 1 章） \\[3pt]
+  P & 平均散熱率（W），式~\eqref{eq:c3-power}
+\end{symlist}
+熱水瓶中的水是那杯茶的 4 倍，溫度又更高，但散熱率只有約 \SI{3}{W}，比那杯茶的 \SI{20}{W} 小得多。
+換個說法：若把 \SI{1}{kg} 的熱水放在一個普通的敞口大杯中，散熱率約為 \SI{50}{W} 以上，不到一小時就涼了。
+三道防線令散熱率減少了一個數量級以上。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「冷會從冰塊傳到手上」]
+\textbf{不對。}摸冰時手覺得冷，是因為\textbf{熱由手流到冰}，手失去熱而降溫；並沒有一種叫「冷」的東西流過來。
+第 2 章已經說明熱總是自發地由高溫流向低溫。
+\textbf{正確說法：}「冰從手上吸走熱」。保溫瓶保冷也是同一道理：它阻止外面的熱流\textbf{進去}，而不是阻止「冷」流\textbf{出來}。
+\end{think}
+
+\begin{think}[常見誤解二：「熱總是向上升」]
+\textbf{只對對流而言，而且只對流體而言。}「熱空氣上升」是因為熱空氣密度小、受浮力而上升，是\textbf{物質}在上升。
+傳導和輻射向所有方向進行：鐵匙斜插在湯中，熱照樣沿着匙柄向上、向下、向旁傳；營火的輻射照樣向四周射出，
+躺在地上的人也被烤熱。
+\textbf{正確說法：}「熱的流體會上升，把熱帶上去」。
+\end{think}
+
+\begin{think}[常見誤解三：「真空不能傳熱，所以保溫瓶可以永遠保溫」]
+\textbf{真空只擋住傳導和對流，擋不住輻射。}太陽的熱全靠輻射穿過真空到達地球。保溫瓶靠鍍銀令輻射大減，但仍然有少量輻射，
+再加上瓶口的傳導，所以例題 3.2 中熱水仍以約 \SI{3}{W} 散熱，一天後就變成暖水了。
+\textbf{正確說法：}保溫瓶把三種傳熱都\textbf{減慢}了，但不能完全阻止。
+\end{think}
+
+\begin{physmeaning}[物理意義：傳熱的速率決定了世界的節奏]
+\textbf{1. 熱力學第二定律說「熱由熱流向冷」，但沒有說多快。}第 2 章和之後的第 9、10 章都關心「最終」會怎樣（熱平衡）；
+本章關心的是「多快」到達。日常生活中真正重要的往往是速率：屋子冷氣開着時的耗電、嬰兒在冬天多快失溫、晶片會不會燒壞。
+
+\textbf{2. 三種方式的規律完全不同。}傳導和對流的熱流率大致與\textbf{溫差}成正比；輻射卻與溫度的\textbf{四次方}有關
+（\S\ref{sec:c3-radiation}）。所以低溫時傳導和對流往往較重要，高溫時輻射迅速壓倒一切——煉鋼爐、太陽、燈絲都以輻射為主。
+
+\textbf{接近「只有一種方式」的例子：}太空中的人造衛星只能靠輻射散熱；地底深處的岩石只有傳導；颱風眼牆主要靠對流（和水蒸氣的潛熱）。
+\textbf{三種並存的例子：}人體、房屋、一杯熱飲。
+
+\textbf{科技應用：}建築節能、電子散熱、太空衣、消防衣、食物保鮮的冷鏈，都是在「控制傳熱速率」。
+\end{physmeaning}
+
+\begin{simplebox}
+熱只有三種走法：一個傳一個（\textbf{傳導}）、坐車被載走（\textbf{對流}）、直接飛過去（\textbf{輻射}）。
+要知道是哪一種，先問「中間有沒有東西連着」，再問「那些東西有沒有在流動」。
+保溫瓶用真空擋住前兩種，用鍍銀擋住第三種，所以熱水可以熱一整晚。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 三種傳熱方式：傳導（物質不動，粒子一個傳一個）、對流（流體整團移動）、輻射（電磁波，不需要媒介）。
+  \item 判斷方法：\ding{172} 有沒有物質連着？\ding{173} 物質有沒有流動？\ding{174} 估算比較大小。
+  \item 熱流率 $P = \frac{Q}{t}$，單位 W；本章各節回答「$P$ 由什麼決定」。
+  \item 保溫瓶：真空擋傳導與對流，鍍銀擋輻射，塞子擋對流與蒸發。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{熱傳導：傅立葉定律}
+\label{sec:c3-conduction}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節用「兩個問題」分辨出三種傳熱方式。本節定量研究第一種——\textbf{傳導}：一塊牆、一根棒、一塊玻璃，每秒讓多少熱通過？
+答案是一條非常簡單的公式（傅立葉定律），它只含四個量：面積、厚度、溫差和材料的「導熱本領」。
+學會它之後，我們終於可以回答第 1 章 \S1.1 留下的問題：同溫的金屬和木頭，為什麼摸起來一冷一暖？
+\end{bridge}
+
+\subsection{問題：熱流率由什麼決定？}
+
+想像一塊平板（牆、窗玻璃、鑊底），一面保持高溫 $\Th$，另一面保持低溫 $\Tc$。熱不斷由熱的一面穿過平板流到冷的一面。
+我們想知道每秒流過多少熱，即熱流率 $P$。它可能和哪些量有關？
+
+\begin{itemize}
+  \item \textbf{面積 $A$}：兩塊同樣的窗並排，熱流加倍——就像兩條水管並排，流量加倍。所以猜 $P \propto A$。
+  \item \textbf{溫差 $\Th - \Tc$}：沒有溫差就沒有熱流（第零定律，第 1 章）；溫差越大，熱流越大。最簡單的猜測是 $P \propto (\Th - \Tc)$。
+  \item \textbf{厚度 $L$}：把兩塊同樣的平板疊起來，總溫差要由兩塊分擔，每塊只分到一半的溫差，所以熱流減半。猜 $P \propto \frac{1}{L}$。
+  \item \textbf{材料}：鐵和木頭顯然不同。需要一個描述材料「導熱本領」的常數。
+\end{itemize}
+
+「疊兩塊，熱流減半」這一點值得停一停。圖~\ref{fig:c3-slab} 下半部畫出平板中的溫度分佈：穩定下來後，溫度由 $\Th$ \textbf{直線}下降到 $\Tc$。
+兩塊疊起來，中間接口的溫度剛好在兩端溫度的中間；每一塊只承受一半的溫差，而一塊平板的熱流與它承受的溫差成正比，所以熱流減半。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 平板
+  \fill[qmred!25] (-1.3,2.0) rectangle (0,4.6);
+  \node[align=center] at (-0.65,3.3) {熱庫\\$\Th$};
+  \shade[left color=qmred!45, right color=qmblue!35] (0,2.0) rectangle (4.0,4.6);
+  \draw[thick] (0,2.0) rectangle (4.0,4.6);
+  \fill[qmblue!25] (4.0,2.0) rectangle (5.3,4.6);
+  \node[align=center] at (4.65,3.3) {熱庫\\$\Tc$};
+  \foreach \y in {2.6,3.3,4.0} { \draw[->, very thick, qmorange] (0.5,\y) -- (3.5,\y); }
+  \node[fill=white, inner sep=1.5pt] at (2.0,3.65) {熱流率 $P$};
+  \draw[<->] (0,4.85) -- node[above] {厚度 $L$} (4.0,4.85);
+  \node[anchor=west, align=left] at (5.5,3.3) {截面積 $A$\\（垂直於紙面）};
+  % 溫度圖
+  \draw[->] (0,-0.2) -- (0,1.7) node[above] {$T$};
+  \draw[->] (-0.2,0) -- (4.6,0) node[right] {$x$};
+  \draw[very thick, qmred] (0,1.4) -- (4.0,0.35);
+  \draw[dashed, qmgray] (0,1.4) -- (-0.1,1.4) node[left] {$\Th$};
+  \draw[dashed, qmgray] (4.0,0.35) -- (0,0.35) node[left] {$\Tc$};
+  \draw[dashed, qmgray] (4.0,0.35) -- (4.0,0) node[below] {$L$};
+  \node[below] at (0,0) {0};
+  % 斜率三角形
+  \draw[qmblue, thick] (1.0,1.1375) -- (3.0,1.1375) -- (3.0,0.6125);
+  \node[qmblue, font=\scriptsize, anchor=west] at (3.05,0.87) {$\Delta T$};
+  \node[qmblue, font=\scriptsize, anchor=north] at (2.0,1.12) {$\Delta x$};
+  \node[anchor=west, align=left, qmred] at (5.0,0.85) {穩定態：溫度直線下降\\斜率 $= -\frac{\Th - \Tc}{L}$（溫度梯度）};
+\end{tikzpicture}
+\caption{熱傳導的基本情況。上：平板左面接觸高溫熱庫 $\Th$，右面接觸低溫熱庫 $\Tc$，熱由左向右穿過。
+下：穩定下來後，平板內的溫度隨位置 $x$ \textbf{直線}下降；直線的斜率就是\textbf{溫度梯度}。}
+\label{fig:c3-slab}
+\end{figure}
+
+\subsection{實驗事實：傅立葉定律}
+
+法國數學家傅立葉\en{Joseph Fourier}在 1807--1822 年間總結了大量實驗，發現上面的猜測全部正確。
+對一塊處於\kw{穩定態}{steady state}（各處溫度不再隨時間改變）的平板：
+
+\begin{equation}
+  P = \kappa A\,\frac{\Th - \Tc}{L} .
+  \label{eq:c3-fourier}
+\end{equation}
+\begin{symlist}
+  P & 穿過平板的熱流率（單位：W） \\[3pt]
+  \kappa & 材料的\kw{熱導率}{thermal conductivity}（單位：\si{\watt\per\metre\per\kelvin}），希臘字母 kappa；
+           本冊不用 $k$，因為 $k$ 已留給彈簧常數和 $\kB$ \\[3pt]
+  A & 熱流穿過的截面積（單位：\si{\square\metre}），與熱流方向垂直 \\[3pt]
+  \Th,\ \Tc & 平板熱的一面和冷的一面的溫度（K 或 \si{\degreeCelsius}；只用到差，兩者皆可） \\[3pt]
+  L & 平板的厚度，即熱流走過的距離（單位：m）
+\end{symlist}
+這條公式叫\kw{傅立葉定律}{Fourier's law}（也叫熱傳導定律）。它把上一小節的四個猜測合成一條：
+$P$ 與 $A$、與溫差成正比，與 $L$ 成反比，比例常數 $\kappa$ 由材料決定。
+
+\textbf{單位檢查：}右邊 $\si{\watt\per\metre\per\kelvin} \times \si{\square\metre} \times \frac{\si{K}}{\si{m}} = \si{W}$，與左邊一致。
+反過來看，$\kappa$ 的意義是：一塊\textbf{面積 \SI{1}{\square\metre}、厚 \SI{1}{m}} 的材料，兩面溫差 \SI{1}{K} 時，每秒通過多少焦耳。
+
+\begin{mathnote}[數學小提醒：溫度梯度——斜率的另一個名字]
+在圖~\ref{fig:c3-slab} 的溫度圖中，溫度 $T$ 是位置 $x$ 的函數。一條直線的\textbf{斜率}是「升高多少除以走了多遠」：
+\[ \text{斜率} = \frac{\Delta T}{\Delta x} = \frac{\Tc - \Th}{L - 0} = -\frac{\Th - \Tc}{L} . \]
+\begin{symlist}
+  \Delta T & 溫度的改變（終點減起點）：由 $\Th$ 到 $\Tc$，是負數 \\[3pt]
+  \Delta x & 走過的距離：由 0 到 $L$
+\end{symlist}
+在熱學中，溫度隨位置改變的快慢叫做\kw{溫度梯度}{temperature gradient}，單位 \si{\kelvin\per\metre}。
+例如一塊 \SI{0.20}{m} 厚的磚牆，一面 \SI{30}{\degreeCelsius}、一面 \SI{24}{\degreeCelsius}，溫度梯度是 $\frac{24 - 30}{0.20} = \SI{-30}{\kelvin\per\metre}$：
+每向內走 \SI{1}{cm}，溫度降 \SI{0.3}{K}。負號表示「沿 $x$ 方向走，溫度下降」。
+
+\textbf{如果溫度分佈不是直線呢？}（例如平板剛開始加熱、還未穩定時。）那麼每一點的斜率都不同。
+冊A 第 4 章的做法是：在那一點附近取一段很短的 $\Delta x$，算 $\frac{\Delta T}{\Delta x}$；$\Delta x$ 越短，越接近「那一點的斜率」。
+這個極限寫成 $\dv{T}{x}$，讀作「$T$ 對 $x$ 的導數」——它只是「很短一段的斜率」，符號中的 $\dd$ 表示「很小很小的改變」。
+於是傅立葉定律可以寫成對任何一點都成立的形式：
+\begin{equation}
+  P = -\kappa A\,\dv{T}{x} .
+  \label{eq:c3-fourier-grad}
+\end{equation}
+\begin{symlist}
+  \dv{T}{x} & 溫度梯度，即該點附近溫度對位置的斜率（\si{\kelvin\per\metre}） \\[3pt]
+  - & 負號：熱流向溫度\textbf{下降}的方向。斜率為負（向右降溫）時 $P$ 為正（熱向右流）
+\end{symlist}
+對穩定的平板，斜率處處是 $-\frac{\Th - \Tc}{L}$，代入式~\eqref{eq:c3-fourier-grad} 就回到式~\eqref{eq:c3-fourier}。
+本冊的計算幾乎全部用式~\eqref{eq:c3-fourier}；式~\eqref{eq:c3-fourier-grad} 只是讓你知道「梯度」這個詞的來源，以及負號的意義。
+\end{mathnote}
+
+\begin{simplebox}[白話版：溫度梯度就是「溫度的斜坡」]
+把溫度想像成地勢的高低：高溫處是山頂，低溫處是山腳。熱像水一樣「往低處流」，而斜坡越陡（溫度梯度越大），流得越快。
+傅立葉定律說的就是：熱流 $=$（材料有多「滑」，即 $\kappa$）$\times$（坡有多闊，即 $A$）$\times$（坡有多陡，即 $\frac{\Delta T}{L}$）。
+\end{simplebox}
+
+\subsection{熱導率：材料的導熱本領}
+
+表~\ref{tab:c3-kappa} 列出常見材料的熱導率。注意它們的範圍有多大：由鑽石的約 2000 到空氣的 0.026，相差\textbf{約八萬倍}。
+圖~\ref{fig:c3-kappa-bar} 用對數尺度把它們畫出來。
+
+\begin{table}[htbp]
+\centering
+\caption{常見材料在室溫附近的熱導率 $\kappa$（單位：\si{\watt\per\metre\per\kelvin}）。木、磚、混凝土、人體組織等天然材料的數值隨種類和含水量變化，表中為典型值。}
+\label{tab:c3-kappa}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm} r >{\raggedright\arraybackslash}p{2.9cm} r >{\raggedright\arraybackslash}p{2.8cm} r@{}}
+\toprule
+\multicolumn{2}{c}{\textbf{金屬與鑽石}} & \multicolumn{2}{c}{\textbf{非金屬固體、液體}} & \multicolumn{2}{c}{\textbf{保溫材料、氣體}} \\
+\cmidrule(r){1-2}\cmidrule(lr){3-4}\cmidrule(l){5-6}
+鑽石 & 約 2000 & 冰（\SI{0}{\degreeCelsius}） & 2.2 & 木（松木） & 0.12 \\
+銀 & 429 & 混凝土 & 約 1.0 & 皮下脂肪 & 約 0.2 \\
+銅 & 401 & 玻璃 & 0.8 & 羽絨、發泡膠 & 0.03--0.04 \\
+鋁 & 237 & 磚 & 0.6 & 空氣（\SI{20}{\degreeCelsius}） & 0.026 \\
+鋼（碳鋼） & 50 & 水（\SI{20}{\degreeCelsius}） & 0.6 & 氣凝膠 & 約 0.015 \\
+不銹鋼 & 16 & 肌肉 & 約 0.5 & 真空 & 0（無傳導） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  xbar, xmode=log, width=12.5cm, height=9.2cm,
+  xmin=0.01, xmax=5000, log basis x=10,
+  xlabel={熱導率 $\kappa$（\si{\watt\per\metre\per\kelvin}，對數尺度）},
+  symbolic y coords={氣凝膠,空氣,羽絨,木,磚,玻璃,冰,不銹鋼,鋼,鋁,銅,鑽石},
+  ytick=data, y tick label style={font=\small},
+  bar width=9pt, enlarge y limits=0.06, log origin=infty,
+  nodes near coords, nodes near coords style={font=\scriptsize, anchor=west},
+  point meta=explicit symbolic,
+  grid=major, grid style={qmgray!20}, xmajorgrids=true, ymajorgrids=false,
+  clip=false]
+  \addplot[fill=qmteal!55, draw=qmteal] coordinates {
+    (0.015,氣凝膠) [0.015] (0.026,空氣) [0.026] (0.035,羽絨) [0.035] (0.12,木) [0.12] (0.6,磚) [0.6]
+    (0.8,玻璃) [0.8] (2.2,冰) [2.2] (16,不銹鋼) [16] (50,鋼) [50] (237,鋁) [237] (401,銅) [401] (2000,鑽石) [2000]};
+  \node[qmred, anchor=west, font=\scriptsize, align=left] at (axis cs:3,空氣) {\ding{172} 絕熱材料：\\多數含大量靜止空氣};
+  \node[qmred, anchor=west, font=\scriptsize, align=left] at (axis cs:60,冰) {\ding{173} 好導熱體：\\金屬與鑽石};
+\end{axis}
+\end{tikzpicture}
+\caption{常見材料的熱導率（對數尺度：每一大格相差 10 倍）。\ding{172} 左邊的好\kw{絕熱材料}{thermal insulator}，
+幾乎都是「把空氣困在小格子裏」的材料（羽絨、發泡膠、氣凝膠），所以熱導率接近空氣；
+\ding{173} 右邊的好導熱體是金屬和鑽石。銅與空氣相差約一萬五千倍。}
+\label{fig:c3-kappa-bar}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c3-kappa-bar}：
+\begin{itemize}
+  \item \ding{172} \textbf{左邊一群}：羽絨、發泡膠、氣凝膠的 $\kappa$ 都接近空氣的 0.026。這不是巧合——它們本身的固體部分並不特別絕熱，
+        它們的秘密是把空氣困在無數小格子中，令空氣\textbf{不能流動}（沒有對流），只剩下空氣本身很差的傳導。
+        所以\textbf{好的保溫材料，本質上都是「靜止的空氣」}。羽絨濕了就不保暖，是因為水（0.6）取代了空氣（0.026）。
+  \item \ding{173} \textbf{右邊一群}：金屬。銅、鋁是鑊、散熱片的首選；不銹鋼的 $\kappa$ 只有銅的約 $\frac{1}{25}$，所以不銹鋼鑊容易「一點燶、一點生」，
+        好的不銹鋼鑊會在底部夾一層鋁或銅。鑽石是例外：它不是金屬，卻是已知最好的導熱體之一（下一小節解釋）。
+\end{itemize}
+
+\conceptcard{熱導率}{thermal conductivity}
+{描述材料「讓熱穿過」的本領的常數 $\kappa$：面積 \SI{1}{\square\metre}、厚 \SI{1}{m} 的材料，兩面溫差 \SI{1}{K} 時，每秒通過的焦耳數。單位 \si{\watt\per\metre\per\kelvin}。}
+{銅 401、玻璃 0.8、木 0.12、空氣 0.026。一塊 \SI{1}{cm} 厚、\SI{1}{\square\metre} 的銅板，兩面差 \SI{1}{K}，每秒通過 \SI{40100}{J}；換成木板只有 \SI{12}{J}。}
+{選材料：鑊底用銅或鋁、鍋柄用木或膠木；電子晶片用導熱膏和銅片散熱；建築用發泡膠、玻璃棉保溫；太空穿梭機用陶瓷隔熱瓦（$\kappa$ 約 0.05）承受重返大氣層時超過 \SI{1000}{\degreeCelsius} 的高溫。}
+{\textbf{路面有多暢通}：$\kappa$ 大的材料像寬闊的高速公路，熱「車流」暢通無阻；$\kappa$ 小的材料像擠滿人的街市窄巷，熱要擠很久才能通過。}
+
+\subsection{微觀機制：熱是怎樣「一個傳一個」的？}
+
+第 2 章說過，內能在微觀上是粒子的動能加位能。溫度高的地方，粒子振動得更劇烈。傳導就是劇烈的振動把能量一站一站地交給旁邊較溫和的粒子。
+不同物質「交棒」的方式不同，所以 $\kappa$ 差這麼遠（圖~\ref{fig:c3-micro}）：
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=6.4cm},
+  lab/.style={align=center, anchor=north, text width=4.6cm},
+  atom/.style={circle, fill=qmblue!45, draw=qmblue, minimum size=4.5mm, inner sep=0pt}]
+  % ---- 例一：絕緣固體 ----
+  \node[panel] at (2.45,0.6) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {絕緣固體（玻璃、木）};
+  \foreach \i in {0,...,4} { \foreach \j in {0,1,2} {
+    \node[atom] (a\i\j) at (0.65+0.9*\i, 1.5+0.6*\j) {};
+  } }
+  \foreach \i in {0,...,3} { \foreach \j in {0,1,2} {
+    \pgfmathtruncatemacro{\ii}{\i+1}
+    \draw[decorate, decoration={coil, aspect=0.4, segment length=1.3mm, amplitude=0.7mm}, qmgray] (a\i\j) -- (a\ii\j);
+  } }
+  \node[atom, fill=qmred!60, draw=qmred] at (0.65,2.1) {};
+  \draw[<->, qmred, thick] (0.35,2.45) -- (0.95,2.45);
+  \draw[->, qmorange, very thick] (1.2,1.0) -- (4.0,1.0);
+  \node[lab] at (2.45,0.75) {振動沿「彈簧」一個傳一個\\（晶格振動、聲子）\\[3pt] 走得慢、途中被打亂\\$\Rightarrow$ $\kappa$ 小（0.1 至 1）};
+  % ---- 例二：金屬 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,0.6) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {金屬（銅、鋁）};
+  \foreach \i in {0,...,4} { \foreach \j in {0,1,2} {
+    \node[atom, fill=qmgray!30, draw=qmgray] at (0.65+0.9*\i, 1.5+0.6*\j) {};
+  } }
+  \foreach \x/\y/\a in {0.9/1.8/10, 2.1/2.4/-20, 3.2/1.75/30, 1.6/2.1/180, 3.8/2.45/-160, 2.8/2.05/0} {
+    \fill[qmorange] (\x,\y) circle (0.07);
+    \draw[->, qmorange, thick] (\x,\y) -- ++(\a:0.45);
+  }
+  \node[font=\scriptsize, qmorange] at (2.45,3.05) {自由電子};
+  \draw[->, qmorange, very thick] (1.2,1.0) -- (4.0,1.0);
+  \node[lab] at (2.45,0.75) {自由電子高速穿梭，\\直接把能量帶到遠處\\[3pt] 走得快\\$\Rightarrow$ $\kappa$ 大（數十至數百）};
+  \end{scope}
+  % ---- 例三：氣體 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,0.6) {};
+  \node[font=\small\bfseries] at (2.45,3.5) {氣體（空氣）};
+  \foreach \x/\y/\a in {0.7/2.6/-30, 1.9/1.6/60, 2.9/2.8/200, 3.9/1.9/120, 1.3/2.05/10} {
+    \node[atom, minimum size=3.5mm] at (\x,\y) {};
+    \draw[->, qmblue, thick] (\x,\y) ++(\a:0.2) -- ++(\a:0.4);
+  }
+  \draw[->, qmorange, very thick] (1.2,1.0) -- (4.0,1.0);
+  \node[lab] at (2.45,0.75) {分子稀疏，\\要飛一段才撞到下一個\\[3pt] 每次碰撞帶的能量少\\$\Rightarrow$ $\kappa$ 很小（約 0.026）};
+  \end{scope}
+\end{tikzpicture}
+\caption{熱傳導的三種微觀圖像。左：絕緣固體中，原子像用彈簧連着，熱端原子劇烈振動，振動沿彈簧逐個傳遞；
+中：金屬中除了原子振動，還有大量可以自由移動的電子，它們跑得極快，把熱端的能量迅速帶到冷端；
+右：氣體中分子稀疏，能量只能靠偶然的碰撞傳遞，所以氣體是很差的導熱體。}
+\label{fig:c3-micro}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{絕緣固體}（玻璃、磚、木）：原子被化學鍵連在一起，就像用彈簧連住的小球（冊B2 第 3 章的耦合振子）。
+        熱端的振動沿着「彈簧」一格一格傳過去。這些晶格振動的波包，物理學家叫它\kw{聲子}{phonon}（「聲音的粒子」）。
+        在玻璃、木這些原子排列不規則的材料中，聲子走不遠就被打亂，所以 $\kappa$ 小。
+  \item \textbf{金屬}：除了聲子，金屬中還有大量\kw{自由電子}{free electron}（這正是金屬導電的原因）。電子很輕、跑得極快
+        （室溫下速率約 \SI{1e6}{\metre\per\second}），能把熱端的能量直接「送貨上門」到遠處。所以\textbf{好的導電體通常也是好的導熱體}：
+        銀、銅、金、鋁在兩張排行榜上都名列前茅。這個規律叫\kw{維德曼—夫蘭茲定律}{Wiedemann--Franz law}（冊D 會再提到）。
+  \item \textbf{鑽石}：沒有自由電子（它是絕緣體），但碳原子輕、化學鍵極硬、排列完美，聲子可以走得很遠而不被打亂，
+        所以 $\kappa$ 高達銅的約 5 倍。高功率雷射和晶片有時用人造鑽石薄片散熱。
+  \item \textbf{液體和氣體}：分子間距大、沒有固定的「彈簧」，能量只能靠碰撞傳遞，所以 $\kappa$ 小；氣體尤其小
+        （第 5 章會用「平均自由程」定量描述氣體分子要飛多遠才碰一次）。
+        一個出人意表的事實：在一般的壓強範圍內，氣體的熱導率\textbf{幾乎與壓強無關}——抽走一半空氣，傳熱的分子少了一半，
+        但每個分子飛得遠一倍，兩者抵消（第 5 章 \S5.7）。所以保溫瓶要抽到非常接近真空，傳導才會真正停止。
+\end{itemize}
+
+\subsection{例題：傅立葉定律的直接應用}
+
+\begin{example}[銅棒與鋼棒]
+一根長 \SI{0.50}{m}、截面積 \SI{2.0}{\square\centi\metre} 的棒，一端插在沸水（\SI{100}{\degreeCelsius}）中，另一端插在冰水（\SI{0}{\degreeCelsius}）中，側面包上絕熱材料。
+(a) 若棒是銅做的，穩定後的熱流率是多少？每小時可以融化多少冰？(b) 若換成鋼棒呢？
+\begin{solution}
+先換單位：$A = \SI{2.0}{\square\centi\metre} = \num{2.0e-4}\ \si{\square\metre}$（$\SI{1}{\square\centi\metre} = \SI{1e-4}{\square\metre}$）。溫差 $\Th - \Tc = \SI{100}{K}$。
+
+\textbf{(a) 銅棒}（$\kappa = 401$）：由式~\eqref{eq:c3-fourier}
+\[ P = \kappa A\frac{\Th - \Tc}{L} = 401 \times \num{2.0e-4} \times \frac{100}{0.50}\ \si{W} \approx \SI{16.0}{W}. \]
+一小時傳到冰水的熱 $Q = Pt = 16.0 \times 3600 \approx \SI{5.77e4}{J}$。融冰需要 $L_{\mathrm f} = \SI{3.34e5}{\joule\per\kilogram}$（第 2 章），
+所以融化的冰 $m = \frac{Q}{L_{\mathrm f}} = \frac{5.77\times10^4}{3.34\times10^5}\ \si{kg} \approx \SI{0.17}{kg}$。
+
+\textbf{(b) 鋼棒}（$\kappa = 50$）：$P = 50 \times \num{2.0e-4} \times 200\ \si{W} = \SI{2.0}{W}$，每小時融冰約 \SI{0.022}{kg}。
+\begin{symlist}
+  \kappa & 銅 401、鋼 50（\si{\watt\per\metre\per\kelvin}，表~\ref{tab:c3-kappa}） \\[3pt]
+  \frac{\Th - \Tc}{L} & 溫度梯度的大小 $= \frac{100}{0.50} = \SI{200}{\kelvin\per\metre}$ \\[3pt]
+  L_{\mathrm f} & 冰的熔化潛熱 \SI{3.34e5}{\joule\per\kilogram}；本冊不單寫 $L$，因為這一題的 $L$ 是棒長
+\end{symlist}
+兩者之比就是熱導率之比 $\frac{401}{50} \approx 8$。一根手指粗的銅棒只傳 \SI{16}{W}——比一個小燈泡還小。
+傳導要傳得多，需要大面積、短距離、大溫差。這就是散熱片要做得又薄又闊的原因。
+\end{solution}
+\end{example}
+
+\begin{example}[一塊窗玻璃：一個「不合理」的答案]
+一塊 \SI{1.5}{\square\metre}、厚 \SI{4.0}{mm} 的單層窗玻璃（$\kappa = 0.8$）。冬天室內空氣 \SI{20}{\degreeCelsius}、室外空氣 \SI{10}{\degreeCelsius}。
+(a) 若把玻璃兩面的溫度當作 \SI{20}{\degreeCelsius} 和 \SI{10}{\degreeCelsius}，熱流率是多少？(b) 實際量得玻璃\textbf{兩個表面}只相差約 \SI{0.3}{K}，熱流率是多少？
+\begin{solution}
+\textbf{(a)} $L = \SI{4.0}{mm} = \SI{0.0040}{m}$：
+\[ P = 0.8 \times 1.5 \times \frac{10}{0.0040}\ \si{W} = \SI{3000}{W}. \]
+一塊窗每秒漏走 \SI{3000}{J}——相當於開着一部大功率電暖爐都補不回來！這顯然不合理：香港冬天開着窗簾的房間並不會這麼快變冷。
+
+\textbf{(b)} 兩面只差 \SI{0.3}{K}：$P = 0.8 \times 1.5 \times \frac{0.3}{0.0040}\ \si{W} = \SI{90}{W}$，合理得多。
+\begin{symlist}
+  A & 窗的面積 \SI{1.5}{\square\metre} \\[3pt]
+  L & 玻璃厚度 \SI{0.0040}{m}（先把 mm 換成 m） \\[3pt]
+  \Th - \Tc & 玻璃\textbf{兩個表面}之間的溫差——不是室內與室外空氣的溫差
+\end{symlist}
+\textbf{為什麼 10 度的溫差，只有 0.3 度落在玻璃上？}答案是：玻璃兩面各貼着一層幾乎靜止的薄薄空氣。空氣的 $\kappa$ 只有玻璃的 $\frac{1}{30}$，
+這兩層看不見的「空氣膜」承擔了大部分溫差，真正落在玻璃上的只有一小部分。
+要處理「好幾層材料疊在一起」的情況，我們需要下一節的工具——熱阻。
+\end{solution}
+\end{example}
+
+\subsection{判斷方法：手感量的是熱流，不是溫度}
+
+現在可以回答第 1 章 \S1.1 的問題了。清晨走進課室，同樣在 \SI{20}{\degreeCelsius} 的室溫下放了一整晚的鐵椅腳和木枱面，溫度\textbf{完全相同}（熱平衡，第零定律）。
+但手摸上去，鐵明顯比木冷。為什麼？
+
+\textbf{關鍵：}皮膚中的神經末梢感受的不是物體的溫度，而是\textbf{皮膚本身的溫度}——更準確地說，是皮膚失熱或得熱的快慢。
+手（約 \SI{33}{\degreeCelsius}）碰到較冷的物體時，熱由手流向物體。物體把熱\textbf{帶走得越快}，接觸處的皮膚溫度就降得越低，我們就覺得越冷。
+鐵的熱導率是木的 400 倍，接觸點的熱被迅速導走，皮膚溫度接近鐵的溫度；木頭導熱很慢，接觸點附近的木很快被手暖熱，皮膚溫度幾乎不變。
+
+這可以寫成一個定量的判斷方法。兩個溫度不同的物體剛接觸時，接觸面會很快達到一個介乎兩者之間的\kw{接觸溫度}{contact temperature}：
+\begin{equation}
+  T_{\text{接觸}} = \frac{e_1 T_1 + e_2 T_2}{e_1 + e_2}, \qquad e = \sqrt{\kappa\rho c} .
+  \label{eq:c3-contact}
+\end{equation}
+\begin{symlist}
+  T_{\text{接觸}} & 接觸面的溫度，也就是皮膚「感覺到」的溫度 \\[3pt]
+  T_1,\ T_2 & 兩個物體原來的溫度（例如手 \SI{33}{\degreeCelsius}、物體 \SI{20}{\degreeCelsius}） \\[3pt]
+  e & \kw{熱滲透率}{thermal effusivity}：材料「吸走熱」的本領，由熱導率 $\kappa$、密度 $\rho$、比熱容 $c$ 合成
+      （單位 \si{\joule\per\square\metre\per\kelvin\per\second\tothe{0.5}}，數字本身才重要） \\[3pt]
+  \rho,\ c & 密度（\si{\kilogram\per\cubic\metre}）與比熱容（\si{\joule\per\kilogram\per\kelvin}，第 2 章）
+\end{symlist}
+這條公式的結構和第 2 章的混合公式 $T = \frac{m_1c_1T_1 + m_2c_2T_2}{m_1c_1 + m_2c_2}$ 一模一樣：它是兩個溫度的\textbf{加權平均}，
+權重是 $e$。$e$ 大的一方「話事」，接觸溫度靠近它的溫度。
+
+\begin{keyidea}[判斷方法：接觸溫度法]
+\begin{enumerate}
+  \item[\ding{172}] 查出（或估計）皮膚和物體的熱滲透率 $e = \sqrt{\kappa\rho c}$。皮膚約 1200。
+  \item[\ding{173}] 用加權平均算 $T_{\text{接觸}}$：誰的 $e$ 大，接觸溫度就靠近誰。
+  \item[\ding{174}] 比較 $T_{\text{接觸}}$ 與皮膚原來的 \SI{33}{\degreeCelsius}：低很多 $\Rightarrow$ 覺得冷；高很多 $\Rightarrow$ 覺得燙。
+\end{enumerate}
+口訣：\textbf{手感不問物體幾度，只問物體搶熱搶得多快。}
+\end{keyidea}
+
+圖~\ref{fig:c3-touch} 把這個方法用在三個由淺入深的例子上。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+\begin{axis}[
+  name=ax1, width=5.6cm, height=6.2cm, ybar, bar width=16pt,
+  ymin=0, ymax=100, ylabel={溫度（\si{\degreeCelsius}）},
+  symbolic x coords={木,鋼}, xtick=data, enlarge x limits=0.5,
+  title={\textbf{例一：\SI{20}{\degreeCelsius} 的木與鋼}}, title style={font=\small},
+  nodes near coords, nodes near coords style={font=\scriptsize, anchor=north, yshift=-1pt},
+  axis lines*=left, ymajorgrids, grid style={qmgray!20}]
+  \addplot[fill=qmteal!55, draw=qmteal] coordinates {(木,30.3) (鋼,21.1)};
+  \draw[qmred, dashed, thick] (rel axis cs:0,0.33) -- (rel axis cs:1,0.33);
+  \node[qmred, font=\scriptsize, anchor=south] at (rel axis cs:0.5,0.40) {手 \SI{33}{\degreeCelsius}};
+\end{axis}
+\begin{axis}[
+  name=ax2, at={(ax1.east)}, anchor=west, xshift=1.1cm, width=5.6cm, height=6.2cm, ybar, bar width=16pt,
+  ymin=0, ymax=100,
+  symbolic x coords={木,鋼}, xtick=data, enlarge x limits=0.5,
+  title={\textbf{例二：\SI{90}{\degreeCelsius} 的桑拿}}, title style={font=\small},
+  nodes near coords, nodes near coords style={font=\scriptsize, anchor=north, yshift=-1pt},
+  axis lines*=left, ymajorgrids, grid style={qmgray!20}]
+  \addplot[fill=qmorange!55, draw=qmorange] coordinates {(木,45.0) (鋼,85.2)};
+  \draw[qmred, dashed, thick] (rel axis cs:0,0.33) -- (rel axis cs:1,0.33);
+\end{axis}
+\begin{axis}[
+  name=ax3, at={(ax2.east)}, anchor=west, xshift=1.1cm, width=5.6cm, height=6.2cm, ybar, bar width=16pt,
+  ymin=0, ymax=100,
+  symbolic x coords={發泡膠,冰}, xtick=data, enlarge x limits=0.5,
+  title={\textbf{例三：發泡膠與冰}}, title style={font=\small},
+  nodes near coords, nodes near coords style={font=\scriptsize, anchor=north, yshift=-1pt},
+  axis lines*=left, ymajorgrids, grid style={qmgray!20}]
+  \addplot[fill=qmblue!45, draw=qmblue] coordinates {(發泡膠,32.6) (冰,12.1)};
+  \draw[qmred, dashed, thick] (rel axis cs:0,0.33) -- (rel axis cs:1,0.33);
+\end{axis}
+\end{tikzpicture}
+\caption{接觸溫度法的三個例子（柱高是皮膚與物體接觸面的溫度，虛線是手原來的 \SI{33}{\degreeCelsius}）。
+例一：\SI{20}{\degreeCelsius} 的木接觸溫度約 \SI{30}{\degreeCelsius}（只覺微涼），鋼約 \SI{21}{\degreeCelsius}（覺得很冷）；
+例二：\SI{90}{\degreeCelsius} 的桑拿房中，木凳接觸溫度約 \SI{45}{\degreeCelsius}（可以坐），金屬約 \SI{85}{\degreeCelsius}（皮膚接觸 \SI{45}{\degreeCelsius} 以上一段時間就有燙傷危險）；
+例三：發泡膠（室溫 \SI{20}{\degreeCelsius}）摸起來幾乎是暖的；\SI{0}{\degreeCelsius} 的冰接觸溫度約 \SI{12}{\degreeCelsius}。}
+\label{fig:c3-touch}
+\end{figure}
+
+\paragraph{例一：\SI{20}{\degreeCelsius} 的木與鋼。}\ding{172} 皮膚 $e \approx 1200$；松木 $e = \sqrt{0.12 \times 500 \times 1700} \approx 320$；
+鋼 $e = \sqrt{50 \times 7800 \times 450} \approx 13000$。\ding{173}
+\[ T_{\text{木}} = \frac{1200 \times 33 + 320 \times 20}{1200 + 320} \approx \SI{30.3}{\degreeCelsius}, \qquad
+   T_{\text{鋼}} = \frac{1200 \times 33 + 13000 \times 20}{1200 + 13000} \approx \SI{21.1}{\degreeCelsius}. \]
+\ding{174} 木只令皮膚降 3 度（微涼），鋼令皮膚降 12 度（很冷）。每個符號：33 是手溫、20 是物體溫度，權重 $e$ 的大小決定結果靠近誰。
+
+\paragraph{例二：\SI{90}{\degreeCelsius} 的桑拿房。}同一條公式，只是物體比手熱：
+\[ T_{\text{木凳}} = \frac{1200 \times 33 + 320 \times 90}{1520} \approx \SI{45}{\degreeCelsius}, \qquad
+   T_{\text{金屬}} = \frac{1200 \times 33 + 13000 \times 90}{14200} \approx \SI{85}{\degreeCelsius}. \]
+這就是桑拿房的凳一定用木造、而且絕不能有外露鐵釘的原因——
+同一個房間、同一個溫度，木凳可以坐，鐵釘會燙傷皮膚。
+
+\paragraph{例三：發泡膠與冰。}發泡膠 $e \approx 37$（幾乎全是空氣），接觸溫度 $\approx \SI{32.6}{\degreeCelsius}$，摸起來幾乎是「暖」的；
+冰 $e = \sqrt{2.2 \times 917 \times 2100} \approx 2100$，\SI{0}{\degreeCelsius} 的冰接觸溫度 $\frac{1200 \times 33 + 2100 \times 0}{3300} \approx \SI{12}{\degreeCelsius}$，
+而且冰會融化、吸走潛熱，所以更冷。
+
+\textbf{連回前面的結果：}第 2 章的混合公式是「熱容加權」；這裏是「熱滲透率加權」。多了 $\kappa$，是因為接觸時只有表面附近的一薄層參與，
+導熱越快的材料，參與的那一層越厚。第 1 章 \S1.1 的謎題由此完全解開：\textbf{感覺冷熱的是熱流，而熱流由 $\kappa$（及 $\rho c$）決定}。
+
+\textbf{生活類比：}手和物體像兩個人拔河，繩子中點（接觸溫度）停在哪裏，要看誰力氣大（$e$ 大）。
+木頭力氣小，繩子停在手那邊；鋼力氣大，繩子被拉到鋼那邊。溫度計「中立」，只報告繩子兩端各自的位置，所以它說兩者都是 \SI{20}{\degreeCelsius}。
+
+\begin{mathnote}[為什麼權重是 $\sqrt{\kappa\rho c}$？（選讀）]
+兩個物體剛接觸後的短時間 $t$ 內，熱只「滲入」了表面附近的一層。這一層有多厚？第 5 章 \S5.8 會學到，擴散的距離與時間的\textbf{平方根}成正比；
+對熱來說，滲入深度 $\delta \approx \sqrt{\frac{\kappa t}{\rho c}}$。在這一層中，溫度由表面的 $T_{\text{接觸}}$ 變到深處原來的溫度，所以用傅立葉定律，每單位面積的熱流約為
+\[ \frac{P}{A} \approx \kappa\frac{T_1 - T_{\text{接觸}}}{\delta} = (T_1 - T_{\text{接觸}})\sqrt{\frac{\kappa\rho c}{t}} = \frac{e\,(T_1 - T_{\text{接觸}})}{\sqrt{t}} . \]
+能量守恆要求：物體 1 流出的熱等於物體 2 吸收的熱，即 $e_1(T_1 - T_{\text{接觸}}) = e_2(T_{\text{接觸}} - T_2)$（兩邊的 $\sqrt{t}$ 約去）。
+把 $T_{\text{接觸}}$ 移到一邊：$(e_1 + e_2)T_{\text{接觸}} = e_1T_1 + e_2T_2$，就得到式~\eqref{eq:c3-contact}。
+這裏的「$\approx$」表示忽略了一些 1 左右的數字因子；準確的計算（需要偏微分方程，冊A 第 18 章）給出\textbf{完全相同}的公式。
+\end{mathnote}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「金屬本身比較冷」]
+\textbf{不對。}在同一房間放了一整晚的鐵和木，溫度完全相同，溫度計讀數一樣。鐵摸起來冷，是因為它把手的熱帶走得快（$e$ 大），
+令皮膚降溫較多。在桑拿房中剛好相反：金屬摸起來更\textbf{熱}。
+\textbf{正確說法：}「金屬是較好的導熱體，所以接觸時熱流較大」——它令人覺得的冷或熱都更強烈。
+\end{think}
+
+\begin{think}[常見誤解二：「熱導率大的材料，會把熱『儲存』起來」]
+\textbf{混淆了 $\kappa$ 和 $c$。}熱導率 $\kappa$ 描述熱\textbf{穿過}得多快；比熱容 $c$（第 2 章）描述\textbf{儲存}熱的本領。
+兩者無關：水的 $c$ 很大（4186）但 $\kappa$ 小（0.6）；銅的 $\kappa$ 很大（401）但 $c$ 小（385）。
+\textbf{正確說法：}保溫材料要 $\kappa$ 小；暖水袋要 $c$ 大；鑊底要 $\kappa$ 大。三者是不同的要求。
+\end{think}
+
+\begin{think}[常見誤解三：「厚度加倍，保溫效果也只是『好一點』」]
+\textbf{效果是定量的：}由式~\eqref{eq:c3-fourier}，其他條件不變時 $P \propto \frac{1}{L}$，厚度加倍，傳導熱流\textbf{減半}。
+但要注意例題 3.4 的教訓：牆面的空氣膜和其他層也會分擔溫差，所以整面牆的熱流不一定正好減半——下一節的熱阻會處理這一點。
+\end{think}
+
+\begin{physmeaning}[物理意義：傅立葉定律是一條「流動定律」]
+\textbf{1. 「流量 $\propto$ 推動力」是大自然的共同模式。}傅立葉定律說熱流 $\propto$ 溫度梯度。同一個模式還出現在：
+電流 $\propto$ 電位差（歐姆定律，冊D）、擴散的粒子流 $\propto$ 濃度梯度（菲克定律；擴散的微觀圖像見第 5 章 \S5.8）、水管中的水流 $\propto$ 壓強差。
+下一節會利用這個相似性，把電路的全部技巧搬到熱學中。
+
+\textbf{2. 它是一條近似的經驗定律。}傅立葉定律在溫度梯度不太大、材料接近局部平衡時非常準確；
+在極短的時間、極小的尺度（例如奈米晶片、超短雷射脈衝），它會失效，需要更深入的理論。
+
+\textbf{接近理想的例子：}厚牆、雪櫃門、地殼。\textbf{偏離的例子：}流體中（對流會混進來）、真空中（根本沒有傳導）。
+
+\textbf{科技應用：}晶片散熱設計、建築節能規範、烹飪（厚底鑊令熱分佈均勻）、地熱探測（由地殼的溫度梯度推算地底流出的熱）。
+\end{physmeaning}
+
+\begin{simplebox}
+熱穿過一塊東西的快慢，由四樣決定：面積越大越快、越薄越快、兩面溫差越大越快、材料越「導熱」越快。
+金屬是導熱高手，因為它有到處亂跑的自由電子幫手送熱；羽絨和發泡膠是導熱低手，因為它們其實是困住了不能流動的空氣。
+金屬摸起來冷，不是因為它溫度低，而是它從你手上「搶熱」搶得快。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 傅立葉定律：$P = \kappa A\frac{\Th - \Tc}{L}$；微分形式 $P = -\kappa A\dv{T}{x}$。
+  \item 熱導率 $\kappa$ 相差極大：金屬數百、玻璃約 1、木約 0.1、空氣 0.026。好的保溫材料都靠靜止的空氣。
+  \item 微觀：絕緣體靠晶格振動（聲子），金屬還有自由電子，所以好導電體也是好導熱體。
+  \item 接觸溫度 $T_{\text{接觸}} = \frac{e_1T_1 + e_2T_2}{e_1 + e_2}$，$e = \sqrt{\kappa\rho c}$：手感量的是熱流，不是溫度。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{熱阻與多層牆}
+\label{sec:c3-resistance}
+% ------------------------------------------------------------
+
+\begin{bridge}
+例題 3.4 留下了一個謎：窗內外空氣相差 \SI{10}{K}，玻璃兩面卻只差約 \SI{0.3}{K}。其餘的溫差「去了哪裏」？
+答案是玻璃兩面各有一層看不見的空氣膜。真實的牆、窗、衣服，都是\textbf{好幾層材料疊在一起}，有時還有\textbf{幾條並排的路}讓熱走。
+本節把傅立葉定律改寫成「熱阻」，於是可以像處理電路中的電阻一樣，把各層「串聯」「並聯」起來。
+\end{bridge}
+
+\subsection{問題：好幾層疊在一起，怎樣計算？}
+
+一幅香港住宅的外牆，由外到內可能是：紙皮石、混凝土或磚、一層隔熱材料、批盪、油漆，再加上兩面的空氣膜。
+每一層的 $\kappa$ 和厚度都不同。熱流率是多少？每層之間的接口是什麼溫度？
+如果直接用傅立葉定律，我們需要知道\textbf{每一層}兩面的溫度——但我們只知道最外面（室外空氣）和最裏面（室內空氣）的溫度。
+我們需要一個把各層「合起來」的方法。
+
+\subsection{新想法：熱流像電流，溫差像電壓}
+
+把傅立葉定律 $P = \kappa A\frac{\Delta T}{L}$ 改寫成
+\begin{equation}
+  P = \frac{\Delta T}{R_{\mathrm{th}}}, \qquad R_{\mathrm{th}} = \frac{L}{\kappa A} .
+  \label{eq:c3-Rth}
+\end{equation}
+\begin{symlist}
+  R_{\mathrm{th}} & 一塊材料的\kw{熱阻}{thermal resistance}（單位：\si{\kelvin\per\watt}）：要推 \SI{1}{W} 的熱流穿過它，需要多少度溫差 \\[3pt]
+  \Delta T & 這塊材料兩面的溫差（K） \\[3pt]
+  L,\ \kappa,\ A & 厚度（m）、熱導率（\si{\watt\per\metre\per\kelvin}）、面積（\si{\square\metre}），與式~\eqref{eq:c3-fourier} 相同
+\end{symlist}
+這和電學中的\kw{歐姆定律}{Ohm's law} $I = \frac{V}{R}$ 形式完全相同（冊D 會詳細學習電路）：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+ & \textbf{熱傳導} & \textbf{電路（冊D）} \\
+\midrule
+「流」的東西 & 熱流率 $P$（W） & 電流 $I$（A） \\
+推動力 & 溫差 $\Delta T$（K） & 電位差 $V$（V） \\
+阻礙 & 熱阻 $R_{\mathrm{th}} = \frac{L}{\kappa A}$（\si{\kelvin\per\watt}） & 電阻 $R = \frac{L}{\sigma_{\mathrm e}A}$（\si{\ohm}） \\
+定律 & $P = \frac{\Delta T}{R_{\mathrm{th}}}$ & $I = \frac{V}{R}$ \\
+材料常數 & 熱導率 $\kappa$ & 電導率 $\sigma_{\mathrm e}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+$R_{\mathrm{th}} = \frac{L}{\kappa A}$ 的每一部分都有直觀意義：越\textbf{厚}（$L$ 大）越難穿過；越\textbf{闊}（$A$ 大）越容易；材料越導熱（$\kappa$ 大）越容易。
+
+\conceptcard{熱阻}{thermal resistance}
+{一個物體「阻擋熱流」的本領 $R_{\mathrm{th}} = \frac{\Delta T}{P}$：推 \SI{1}{W} 熱流穿過它需要的溫差。對平板 $R_{\mathrm{th}} = \frac{L}{\kappa A}$。單位 \si{\kelvin\per\watt}。}
+{一面 \SI{12}{\square\metre}、\SI{0.20}{m} 厚的磚牆：$R_{\mathrm{th}} = \frac{0.20}{0.6 \times 12} \approx \SI{0.028}{\kelvin\per\watt}$，兩面差 \SI{8}{K} 時熱流約 \SI{290}{W}。
+ 加一層 \SI{3}{cm} 發泡膠（$R_{\mathrm{th}} \approx \SI{0.071}{\kelvin\per\watt}$），總熱阻約 \SI{0.099}{\kelvin\per\watt}，熱流降到約 \SI{81}{W}。}
+{建築師用熱阻選牆和窗；電子工程師用「晶片 $\to$ 導熱膏 $\to$ 散熱片 $\to$ 空氣」的熱阻鏈計算 CPU 會不會過熱；登山用品標示睡袋和衣服的保暖值。}
+{\textbf{塞車路段}：熱流像車流，熱阻像一段窄路。幾段窄路一段接一段（串聯），塞得更厲害；多開一條並行的路（並聯），車流就多了一條出路。}
+
+\subsection{串聯：熱要一層一層穿過}
+
+熱穿過一幅由兩層組成的牆（圖~\ref{fig:c3-wall-profile}），\textbf{必須先穿過第一層、再穿過第二層}，沒有別的路可走。這叫\kw{串聯}{series}。
+穩定態時，每一層的溫度都不再改變，所以每一層\textbf{流入多少熱就流出多少熱}（能量守恆）——\textbf{通過每一層的熱流率 $P$ 相同}。
+設接口溫度為 $T_{\mathrm i}$，對兩層分別用式~\eqref{eq:c3-Rth}：
+\[ \Th - T_{\mathrm i} = PR_1, \qquad T_{\mathrm i} - \Tc = PR_2 . \]
+兩式相加，接口溫度 $T_{\mathrm i}$ 消去：$\Th - \Tc = P(R_1 + R_2)$。所以
+\begin{equation}
+  R_{\text{串}} = R_1 + R_2 + R_3 + \cdots, \qquad P = \frac{\Th - \Tc}{R_{\text{串}}} .
+  \label{eq:c3-series}
+\end{equation}
+\begin{symlist}
+  R_{\text{串}} & 串聯後的總熱阻（\si{\kelvin\per\watt}）：各層熱阻直接相加 \\[3pt]
+  R_1, R_2, \ldots & 各層的熱阻，每層用 $\frac{L_i}{\kappa_iA}$ 計算 \\[3pt]
+  T_{\mathrm i} & 接口溫度：算出 $P$ 之後，由 $T_{\mathrm i} = \Th - PR_1$ 求得
+\end{symlist}
+每一層分到的溫差是 $PR_i$，\textbf{與它的熱阻成正比}：熱阻大的一層承擔大部分溫差。這就是例題 3.4 的謎底——空氣膜的熱阻比玻璃大得多，大部分溫差落在空氣膜上。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 圖層
+  \fill[qmred!12] (-1.6,0) rectangle (0,4.2);
+  \node[align=center, font=\scriptsize] at (-0.8,3.9) {室外空氣};
+  \fill[qmorange!35] (0,0) rectangle (3.0,4.2);
+  \fill[pattern=bricks, pattern color=qmorange!70!black] (0,0) rectangle (3.0,4.2);
+  \fill[yellow!25] (3.0,0) rectangle (4.5,4.2);
+  \fill[pattern=dots, pattern color=qmgray] (3.0,0) rectangle (4.5,4.2);
+  \fill[qmblue!12] (4.5,0) rectangle (6.1,4.2);
+  \node[align=center, font=\scriptsize] at (5.3,3.9) {室內空氣};
+  \draw[thick] (0,0) -- (0,4.2) (3.0,0) -- (3.0,4.2) (4.5,0) -- (4.5,4.2);
+  \node[fill=white, inner sep=1pt, font=\scriptsize] at (1.5,-0.3) {磚 \SI{0.20}{m}};
+  \node[fill=white, inner sep=1pt, font=\scriptsize] at (3.75,-0.3) {發泡膠 \SI{0.03}{m}};
+  % 溫度折線（33 -> 30.76 -> 25），y = (T-24)*0.4
+  \draw[very thick, qmred] (-1.6,3.6) -- (0,3.6) -- (3.0,2.70) -- (4.5,0.4) -- (6.1,0.4);
+  \fill[qmred] (3.0,2.70) circle (2pt);
+  \node[qmred, anchor=south west, font=\scriptsize, fill=white, inner sep=1pt] at (3.05,2.75) {接口 \SI{30.8}{\degreeCelsius}};
+  \node[qmred, anchor=north, font=\scriptsize] at (-0.8,3.55) {\SI{33}{\degreeCelsius}};
+  \node[qmred, anchor=south, font=\scriptsize] at (5.3,0.45) {\SI{25}{\degreeCelsius}};
+  \node[font=\scriptsize, align=center, fill=white, inner sep=2pt] at (1.5,2.0) {\ding{172} 磚：\\溫度只降 \SI{2.2}{K}};
+  \node[font=\scriptsize, align=center, anchor=south] at (3.75,4.25) {\ding{173} 發泡膠：降 \SI{5.8}{K}};
+  % 熱流箭頭
+  \draw[->, very thick, qmorange] (-1.4,1.2) -- (5.9,1.2);
+  \node[fill=white, inner sep=1pt, font=\scriptsize] at (5.3,1.55) {同一個 $P$};
+  % 熱路圖
+  \begin{scope}[yshift=-1.8cm]
+    \draw[thick] (-1.2,0) node[left] {$\Th$} -- (0.3,0);
+    \draw[thick, fill=qmorange!30] (0.3,-0.22) rectangle (2.7,0.22);
+    \node[font=\scriptsize] at (1.5,0) {$R_1 = \SI{0.028}{\kelvin\per\watt}$};
+    \draw[thick] (2.7,0) -- (3.0,0);
+    \fill (3.0,0) circle (1.5pt) node[above, font=\scriptsize] {$T_{\mathrm i}$};
+    \draw[thick] (3.0,0) -- (3.3,0);
+    \draw[thick, fill=yellow!30] (3.3,-0.22) rectangle (5.7,0.22);
+    \node[font=\scriptsize] at (4.5,0) {$R_2 = \SI{0.071}{\kelvin\per\watt}$};
+    \draw[thick] (5.7,0) -- (6.4,0) node[right] {$\Tc$};
+    \draw[->, qmorange, thick] (-0.9,0.35) -- (-0.1,0.35) node[above, font=\scriptsize] {$P$};
+  \end{scope}
+\end{tikzpicture}
+\caption{兩層牆的溫度分佈與熱路圖（例題 3.7 的數字：香港夏天，室外 \SI{33}{\degreeCelsius}，開冷氣的室內 \SI{25}{\degreeCelsius}，牆面 \SI{12}{\square\metre}）。
+每一層內溫度直線下降，但\textbf{斜率不同}：\ding{172} 磚的熱阻小，溫度只降 \SI{2.2}{K}；\ding{173} 發泡膠雖然薄得多，熱阻卻大，承擔了大部分溫差。
+下方是對應的熱路圖：兩個熱阻串聯，同一個熱流 $P$ 依次穿過。（為了簡單，這裏略去兩面的空氣膜。）}
+\label{fig:c3-wall-profile}
+\end{figure}
+
+\subsection{並聯：熱有幾條路可以走}
+
+一面外牆上開了一扇窗。室內的熱可以\textbf{穿過牆}，也可以\textbf{穿過窗}——兩條路並排，兩端的溫差相同。這叫\kw{並聯}{parallel}。
+總熱流是兩條路的熱流之和：
+\[ P = P_1 + P_2 = \frac{\Delta T}{R_1} + \frac{\Delta T}{R_2} = \Delta T\left(\frac{1}{R_1} + \frac{1}{R_2}\right) . \]
+和 $P = \frac{\Delta T}{R_{\text{並}}}$ 比較：
+\begin{equation}
+  \frac{1}{R_{\text{並}}} = \frac{1}{R_1} + \frac{1}{R_2} + \cdots, \qquad P = P_1 + P_2 + \cdots .
+  \label{eq:c3-parallel}
+\end{equation}
+\begin{symlist}
+  R_{\text{並}} & 並聯後的總熱阻（\si{\kelvin\per\watt}），比其中\textbf{最小}的一個還小 \\[3pt]
+  P_1, P_2 & 各條路的熱流率；每條路承受\textbf{相同}的溫差 $\Delta T$ \\[3pt]
+  \frac{1}{R} & 熱阻的倒數，可以理解為「熱導」（有多容易通過）；並聯時熱導相加
+\end{symlist}
+並聯的要點：熱會「挑容易的路走」。熱阻小的路（例如窗）雖然面積小，也可能帶走大部分的熱——就像水桶上只要有一個小洞，水就會從那裏漏光。
+
+\subsection{判斷方法：畫熱路圖}
+
+\begin{keyidea}[判斷方法：熱路圖法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{找出所有的層和路。}沿着熱流的方向走一次：熱是否\textbf{一定}要依次穿過某幾層？（串聯）還是有\textbf{幾條並排的路}可選？（並聯）
+  \item[\ding{173}] \textbf{畫圖。}每一層畫成一個熱阻方塊；依次穿過的串成一行，並排的路畫成並排的分支；兩端寫上已知溫度。
+  \item[\ding{174}] \textbf{逐個計算}：$R = \frac{L}{\kappa A}$（空氣膜等用查表的數值）。
+  \item[\ding{175}] \textbf{合併}：串聯相加，並聯倒數相加；然後 $P = \frac{\Delta T}{R_{\text{總}}}$。
+  \item[\ding{176}] \textbf{找瓶頸}：串聯中熱阻\textbf{最大}的一層決定大局（改善它最有效）；並聯中熱阻\textbf{最小}的一條路是「漏洞」（堵住它最有效）。
+\end{enumerate}
+\end{keyidea}
+
+圖~\ref{fig:c3-thermal-circuits} 把熱路圖法用在三個由淺入深的例子上。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=7.6cm},
+  lab/.style={align=center, anchor=north, text width=4.6cm},
+  res/.style={draw, thick, minimum width=1.0cm, minimum height=0.36cm, inner sep=1pt, font=\scriptsize}]
+  % ---- 例一：單層 ----
+  \node[panel] at (2.45,0.2) {};
+  \node[font=\small\bfseries] at (2.45,3.65) {例一：一塊平板};
+  \fill[qmblue!20] (1.9,1.7) rectangle (3.0,3.2);
+  \draw[thick] (1.9,1.7) rectangle (3.0,3.2);
+  \draw[->, qmorange, thick] (1.2,2.45) -- (3.7,2.45);
+  \node[font=\scriptsize] at (1.2,3.0) {$\Th$}; \node[font=\scriptsize] at (3.7,3.0) {$\Tc$};
+  \draw[thick] (0.6,1.1) -- (1.95,1.1);
+  \node[res, fill=qmblue!20] at (2.45,1.1) {$R$};
+  \draw[thick] (2.95,1.1) -- (4.3,1.1);
+  \node[lab] at (2.45,0.65) {$R = \frac{L}{\kappa A}$\\[3pt] $P = \frac{\Th - \Tc}{R}$\\[3pt] \textcolor{qmblue}{就是傅立葉定律}};
+  % ---- 例二：串聯 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,0.2) {};
+  \node[font=\small\bfseries] at (2.45,3.65) {例二：玻璃 $+$ 兩層空氣膜};
+  \fill[qmred!12] (1.0,1.7) rectangle (1.9,3.2);
+  \fill[qmblue!25] (1.9,1.7) rectangle (2.3,3.2);
+  \fill[qmblue!8] (2.3,1.7) rectangle (3.4,3.2);
+  \draw[thick] (1.9,1.7) rectangle (2.3,3.2);
+  \draw[dashed] (1.3,1.7) -- (1.3,3.2); \draw[dashed] (2.7,1.7) -- (2.7,3.2);
+  \node[font=\scriptsize] at (1.15,1.9) {室內}; \node[font=\scriptsize] at (3.1,1.9) {室外};
+  \draw[->, qmorange, thick] (0.7,2.45) -- (3.8,2.45);
+  \draw[thick] (0.25,1.1) -- (0.45,1.1);
+  \node[res, minimum width=1.2cm] at (1.05,1.1) {$0.13$};
+  \draw[thick] (1.65,1.1) -- (1.95,1.1);
+  \node[res, minimum width=0.9cm, fill=qmblue!25] at (2.4,1.1) {$0.005$};
+  \draw[thick] (2.85,1.1) -- (3.15,1.1);
+  \node[res, minimum width=0.9cm] at (3.6,1.1) {$0.04$};
+  \draw[thick] (4.05,1.1) -- (4.4,1.1);
+  \node[lab] at (2.45,0.65) {串聯：$0.13 + 0.005 + 0.04$\\$= \SI{0.175}{\square\metre\kelvin\per\watt}$\\[3pt]
+     \textcolor{qmred}{瓶頸是室內空氣膜，}\\\textcolor{qmred}{不是玻璃！}};
+  \end{scope}
+  % ---- 例三：並聯 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,0.2) {};
+  \node[font=\small\bfseries] at (2.45,3.65) {例三：牆 $+$ 窗};
+  \fill[qmorange!30] (1.0,1.6) rectangle (3.9,3.3);
+  \fill[qmblue!20] (2.9,2.1) rectangle (3.6,2.9);
+  \draw[thick] (1.0,1.6) rectangle (3.9,3.3);
+  \draw[thick] (2.9,2.1) rectangle (3.6,2.9);
+  \node[font=\scriptsize] at (1.9,2.45) {牆 \SI{8}{\square\metre}};
+  \node[font=\scriptsize] at (3.25,1.85) {窗 \SI{2}{\square\metre}};
+  \draw[thick] (0.3,1.05) -- (1.2,1.05);
+  \draw[thick] (1.2,0.75) -- (1.2,1.35);
+  \draw[thick] (1.2,1.35) -- (1.9,1.35); \node[res, fill=qmorange!30] at (2.45,1.35) {牆};
+  \draw[thick] (3.0,1.35) -- (3.7,1.35);
+  \draw[thick] (1.2,0.75) -- (1.9,0.75); \node[res, fill=qmblue!20] at (2.45,0.75) {窗};
+  \draw[thick] (3.0,0.75) -- (3.7,0.75);
+  \draw[thick] (3.7,0.75) -- (3.7,1.35);
+  \draw[thick] (3.7,1.05) -- (4.6,1.05);
+  \node[lab] at (2.45,0.35) {並聯：熱導相加\\[3pt] 窗只佔 20\% 面積，\\\textcolor{qmred}{卻漏走約 59\% 的熱}};
+  \end{scope}
+\end{tikzpicture}
+\caption{熱路圖法的三個例子。例一：一塊平板就是一個熱阻，熱路圖只是傅立葉定律的另一種畫法。
+例二：單層玻璃窗，熱依次穿過室內空氣膜、玻璃、室外空氣膜，三者串聯（數字是每 \si{\square\metre} 的熱阻，見下文）；
+玻璃本身的熱阻最小，真正「擋熱」的是兩層空氣膜。例三：牆和窗讓熱有兩條並排的路，窗是漏洞。}
+\label{fig:c3-thermal-circuits}
+\end{figure}
+
+\paragraph{例一：一塊平板。}\ding{172} 只有一層。\ding{173} 一個熱阻 $R = \frac{L}{\kappa A}$。\ding{175} $P = \frac{\Th - \Tc}{R}$。這只是把傅立葉定律畫成電路的樣子——新方法首先要能重現舊結果。
+
+\paragraph{例二：玻璃與空氣膜。}\ding{172} 熱由室內空氣到室外空氣，必須依次穿過\textbf{室內空氣膜 $\to$ 玻璃 $\to$ 室外空氣膜}：串聯。
+\ding{174} 玻璃每 \si{\square\metre} 的熱阻 $\frac{0.004}{0.8} = 0.005$；兩層空氣膜的數值由實驗量得（見下一小節）：室內約 0.13、室外（有風）約 0.04。
+\ding{175} 總和 0.175。\ding{176} 瓶頸是室內空氣膜（佔 74\%），玻璃只佔 3\%——所以把玻璃加厚一倍，幾乎沒有用。
+
+\paragraph{例三：牆和窗。}\ding{172} 熱可以穿牆，也可以穿窗：並聯。\ding{175} 兩條路的熱流相加。\ding{176} 窗的熱阻小得多，是漏洞（例題 3.8 會計算）。
+
+\textbf{連回前面的結果：}例二用串聯公式解開了例題 3.4 的謎：\SI{10}{K} 的溫差按熱阻比例分配，玻璃只分到 $10 \times \frac{0.005}{0.175} \approx \SI{0.29}{K}$。
+\textbf{生活類比：}熱路圖就像\textbf{一條由幾段路組成的上班路線}。一段接一段（串聯），總時間是各段相加，而最塞的那一段決定大部分時間；
+有幾條路可選（並聯），大部分人會走最快的那條——所以要減少車流，就要先封掉最暢通的那條路。
+
+\subsection{每單位面積的熱阻與建築的 U 值}
+
+建築和衣物的計算中，面積往往是另外乘上的。所以工程師慣用\textbf{每單位面積}的熱阻，常叫做 \kw{R 值}{R-value}：
+\begin{equation}
+  R_{\text{值}} = \frac{L}{\kappa}\ \ (\si{\square\metre\kelvin\per\watt}), \qquad
+  U = \frac{1}{R_{\text{值,1}} + R_{\text{值,2}} + \cdots}, \qquad P = UA\,\Delta T .
+  \label{eq:c3-U}
+\end{equation}
+\begin{symlist}
+  R_{\text{值}} & 每 \si{\square\metre} 的熱阻（\si{\square\metre\kelvin\per\watt}）：$R_{\mathrm{th}} = \frac{R_{\text{值}}}{A}$ \\[3pt]
+  U & \kw{U 值}{U-value}，也叫\kw{傳熱係數}{thermal transmittance}（\si{\watt\per\square\metre\per\kelvin}）：每 \si{\square\metre}、每 \SI{1}{K} 溫差，每秒穿過多少焦耳；越小越保溫 \\[3pt]
+  \Delta T & 室內與室外\textbf{空氣}的溫差（K）——包括了空氣膜，所以可以直接用空氣溫度
+\end{symlist}
+兩面的\kw{表面空氣膜}{surface air film}其實是很薄的一層幾乎靜止的空氣，熱要靠傳導、微弱的對流和輻射穿過它（\S\ref{sec:c3-convection}、\S\ref{sec:c3-radiation}）。
+建築規範中通常取：室內表面 $R_{\text{值}} \approx \SI{0.13}{\square\metre\kelvin\per\watt}$，室外表面（有風）$R_{\text{值}} \approx \SI{0.04}{\square\metre\kelvin\per\watt}$。
+室外的較小，因為風把空氣膜吹薄了——這是下一節對流的主題。
+
+\begin{example}[單層玻璃窗的 U 值]
+用例題 3.4 的窗（\SI{1.5}{\square\metre}、\SI{4.0}{mm} 玻璃），計入兩面空氣膜。室內 \SI{20}{\degreeCelsius}、室外 \SI{10}{\degreeCelsius}。
+求 (a) U 值；(b) 熱流率；(c) 玻璃內表面的溫度。
+\begin{solution}
+\textbf{(a)} 串聯的 R 值相加：
+\begin{gather*} R_{\text{總}} = 0.13 + \frac{0.0040}{0.8} + 0.04 = 0.13 + 0.005 + 0.04 = \SI{0.175}{\square\metre\kelvin\per\watt}, \\ U = \frac{1}{0.175} \approx \SI{5.7}{\watt\per\square\metre\per\kelvin}. \end{gather*}
+\textbf{(b)} $P = UA\,\Delta T = 5.7 \times 1.5 \times 10 \approx \SI{86}{W}$。
+\textbf{(c)} 熱由室內空氣先穿過室內空氣膜，那一層的溫降是 $P \times R_{\mathrm{th}} = 86 \times \frac{0.13}{1.5} \approx \SI{7.4}{K}$，所以玻璃內表面約 $20 - 7.4 = \SI{12.6}{\degreeCelsius}$。
+\begin{symlist}
+  0.13,\ 0.04 & 室內、室外空氣膜的 R 值（\si{\square\metre\kelvin\per\watt}） \\[3pt]
+  \frac{0.0040}{0.8} & 玻璃的 R 值 $= \frac{L}{\kappa}$ \\[3pt]
+  \frac{0.13}{1.5} & 室內空氣膜的熱阻 $R_{\mathrm{th}}$（\si{\kelvin\per\watt}）$= \frac{R_{\text{值}}}{A}$
+\end{symlist}
+\SI{86}{W} 與例題 3.4(b) 的約 \SI{90}{W} 一致，謎題完全解開。(c) 的結果還解釋了一個常見現象：
+冬天單層玻璃的內表面只有約 \SI{13}{\degreeCelsius}，若室內空氣較潮濕（露點高於 \SI{13}{\degreeCelsius}），水蒸氣就會在玻璃上凝結成水珠——窗上「倒汗」。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 單層
+  \node[font=\small\bfseries] at (2.0,4.6) {單層玻璃};
+  \fill[qmred!10] (0,0) rectangle (1.8,4.2);
+  \fill[qmblue!30] (1.8,0) rectangle (2.1,4.2);
+  \fill[qmblue!8] (2.1,0) rectangle (4.0,4.2);
+  \draw[thick] (1.8,0) rectangle (2.1,4.2);
+  % y = 0.2*(T-0)  T in C, 20C->4.0, 10C->2.0
+  \draw[very thick, qmred] (0,4.0) -- (1.1,4.0) .. controls (1.6,4.0) and (1.7,2.6) .. (1.8,2.52) -- (2.1,2.46) .. controls (2.2,2.3) and (2.4,2.0) .. (2.8,2.0) -- (4.0,2.0);
+  \node[font=\scriptsize, anchor=south] at (0.6,4.0) {\SI{20}{\degreeCelsius}};
+  \node[font=\scriptsize, anchor=south] at (3.4,2.0) {\SI{10}{\degreeCelsius}};
+  \fill[qmred] (1.8,2.52) circle (1.8pt);
+  \node[font=\scriptsize, anchor=east, fill=white, inner sep=1pt] at (1.7,1.5) {內表面 \SI{12.6}{\degreeCelsius}};
+  \draw[->, thin] (1.2,1.65) -- (1.75,2.45);
+  \node[font=\scriptsize, align=center] at (2.0,-0.5) {$U \approx \SI{5.7}{\watt\per\square\metre\per\kelvin}$};
+  % 雙層
+  \begin{scope}[xshift=6.3cm]
+  \node[font=\small\bfseries] at (2.2,4.6) {雙層玻璃（\SI{12}{mm} 空氣層）};
+  \fill[qmred!10] (0,0) rectangle (1.6,4.2);
+  \fill[qmblue!30] (1.6,0) rectangle (1.9,4.2);
+  \fill[white] (1.9,0) rectangle (2.7,4.2);
+  \fill[qmblue!30] (2.7,0) rectangle (3.0,4.2);
+  \fill[qmblue!8] (3.0,0) rectangle (4.6,4.2);
+  \draw[thick] (1.6,0) rectangle (1.9,4.2);
+  \draw[thick] (2.7,0) rectangle (3.0,4.2);
+  \node[font=\scriptsize, rotate=90] at (2.3,2.1) {空氣層};
+  % inner surface 16.3 -> 3.26 ; gap drop 10*0.17/0.35=4.86 -> outer glass ~ 11.4 -> 2.28 ; outer 10 -> 2.0
+  \draw[very thick, qmred] (0,4.0) -- (1.0,4.0) .. controls (1.4,4.0) and (1.5,3.3) .. (1.6,3.26) -- (1.9,3.25) -- (2.7,2.30) -- (3.0,2.29) .. controls (3.1,2.2) and (3.3,2.0) .. (3.6,2.0) -- (4.6,2.0);
+  \fill[qmred] (1.6,3.26) circle (1.8pt);
+  \node[font=\scriptsize, anchor=east, fill=white, inner sep=1pt] at (1.5,1.5) {內表面 \SI{16.3}{\degreeCelsius}};
+  \draw[->, thin] (1.0,1.65) -- (1.55,3.2);
+  \node[font=\scriptsize, anchor=south] at (0.5,4.0) {\SI{20}{\degreeCelsius}};
+  \node[font=\scriptsize, anchor=south] at (4.0,2.0) {\SI{10}{\degreeCelsius}};
+  \node[font=\scriptsize, align=center] at (2.3,-0.5) {$U \approx \SI{2.9}{\watt\per\square\metre\per\kelvin}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{單層與雙層玻璃窗中的溫度分佈（室內 \SI{20}{\degreeCelsius}、室外 \SI{10}{\degreeCelsius}，紅線是溫度，越高越熱）。
+單層玻璃本身幾乎不承擔溫差，溫度主要在兩面的空氣膜中下降；雙層玻璃多了一層被困住的空氣，它承擔了約一半的溫差，
+內表面溫度因此由約 \SI{12.6}{\degreeCelsius} 升到約 \SI{16.3}{\degreeCelsius}，既減少熱損失，也減少「倒汗」。}
+\label{fig:c3-glazing}
+\end{figure}
+
+\begin{example}[雙層玻璃有多好？]
+雙層玻璃窗由兩塊 \SI{4.0}{mm} 玻璃夾着一層 \SI{12}{mm} 的空氣組成。
+(a) 若空氣層只靠傳導（$\kappa = 0.026$），求 U 值。(b) 實際上空氣層中還有微弱的對流和兩塊玻璃之間的輻射，量得空氣層的等效 R 值約 \SI{0.17}{\square\metre\kelvin\per\watt}。
+求實際的 U 值，並與單層玻璃比較。
+\begin{solution}
+\textbf{(a)} 空氣層 $R_{\text{值}} = \frac{0.012}{0.026} \approx 0.46$。串聯：
+\[ R_{\text{總}} = 0.13 + 0.005 + 0.46 + 0.005 + 0.04 \approx 0.64, \qquad U \approx \frac{1}{0.64} \approx \SI{1.6}{\watt\per\square\metre\per\kelvin}. \]
+\textbf{(b)} $R_{\text{總}} = 0.13 + 0.005 + 0.17 + 0.005 + 0.04 = 0.35$，$U = \frac{1}{0.35} \approx \SI{2.9}{\watt\per\square\metre\per\kelvin}$。
+\begin{symlist}
+  0.46 & 只考慮傳導時空氣層的 R 值 $\frac{L}{\kappa}$（理想上限） \\[3pt]
+  0.17 & 實際量得的空氣層等效 R 值（包括對流和輻射，所以較小） \\[3pt]
+  U & 雙層窗的 U 值，約為單層（5.7）的一半
+\end{symlist}
+實際的雙層玻璃把熱損失\textbf{減半}，但遠遠達不到「只有傳導」的理想值。原因是兩個「漏洞」：
+空氣層中的空氣會慢慢循環（對流），兩塊玻璃之間還有紅外線輻射——這兩條路與傳導\textbf{並聯}，令等效熱阻大減。
+更好的窗在玻璃上鍍一層透明的\kw{低輻射鍍膜}{low-emissivity coating}（堵住輻射那條路，\S\ref{sec:c3-radiation}），
+並用氬氣代替空氣（$\kappa$ 更小），U 值可降到約 1.1 至 1.4。
+\end{solution}
+\end{example}
+
+\begin{example}[香港外牆加隔熱層]
+香港夏天，室外 \SI{33}{\degreeCelsius}，開冷氣的房間 \SI{25}{\degreeCelsius}。一面 \SI{12}{\square\metre} 的外牆由 \SI{0.20}{m} 厚的磚（$\kappa = 0.6$）造成。
+(a) 若在牆內側加一層 \SI{3.0}{cm} 厚的發泡膠（$\kappa = 0.035$），熱流率是多少？（為了簡單，略去空氣膜。）
+(b) 加隔熱層前是多少？(c) 求磚與發泡膠接口的溫度。
+\begin{solution}
+\ding{172} 串聯：磚 $\to$ 發泡膠。\ding{174} 用 $R_{\mathrm{th}} = \frac{L}{\kappa A}$：
+\[ R_{\text{磚}} = \frac{0.20}{0.6 \times 12} \approx \SI{0.0278}{\kelvin\per\watt}, \qquad R_{\text{膠}} = \frac{0.030}{0.035 \times 12} \approx \SI{0.0714}{\kelvin\per\watt}. \]
+\textbf{(a)} $R_{\text{總}} \approx \SI{0.0992}{\kelvin\per\watt}$，$P = \frac{33 - 25}{0.0992} \approx \SI{81}{W}$。
+\textbf{(b)} 只有磚：$P = \frac{8}{0.0278} \approx \SI{288}{W}$。
+\textbf{(c)} 熱由室外流入，先穿過磚：$T_{\mathrm i} = 33 - PR_{\text{磚}} = 33 - 80.6 \times 0.0278 \approx \SI{30.8}{\degreeCelsius}$。
+驗算：$T_{\mathrm i} - 25 = 80.6 \times 0.0714 \approx \SI{5.8}{K}$ $\checkmark$。
+\begin{symlist}
+  R_{\text{磚}},\ R_{\text{膠}} & 整面牆各層的熱阻（\si{\kelvin\per\watt}） \\[3pt]
+  P & 由室外流入室內的熱流率——冷氣機必須把這些熱搬走 \\[3pt]
+  T_{\mathrm i} & 磚與發泡膠之間的溫度（圖~\ref{fig:c3-wall-profile}）
+\end{symlist}
+只有 \SI{3}{cm} 的發泡膠，就令這面牆的熱流減少了約 72\%。若冷氣每天開 8 小時、一年開 120 天，少流入的熱約
+$(288 - 81) \times 8 \times 120 \approx \SI{2.0e5}{Wh}$，即約 200 度電的熱量（第 9 章會看到，冷氣機每用 1 度電約可搬走 3 度電的熱，所以省下約 70 度電）。
+\end{solution}
+\end{example}
+
+\begin{example}[窗是牆上的漏洞]
+一面外牆共 \SI{10}{\square\metre}，其中 \SI{2}{\square\metre} 是單層玻璃窗（$U = 5.7$），其餘 \SI{8}{\square\metre} 的牆 $U = 1.0$（均已包括空氣膜）。
+室內外溫差 \SI{10}{K}。求總熱流率，以及經窗流失的百分比。
+\begin{solution}
+並聯：兩條路承受相同的溫差，熱流相加。
+\[ P_{\text{牆}} = 1.0 \times 8 \times 10 = \SI{80}{W}, \qquad P_{\text{窗}} = 5.7 \times 2 \times 10 = \SI{114}{W}, \qquad P = \SI{194}{W}. \]
+經窗流失的比例 $\frac{114}{194} \approx 59\%$。
+\begin{symlist}
+  UA & 每條路的「熱導」（\si{\watt\per\kelvin}）：牆 8、窗 11.4；並聯時相加得 19.4 \\[3pt]
+  R_{\text{並}} & 總熱阻 $\frac{1}{19.4} \approx \SI{0.052}{\kelvin\per\watt}$
+\end{symlist}
+窗只佔 20\% 的面積，卻漏走約 59\% 的熱。所以要改善一個房間的保溫，第一步通常是換雙層玻璃（或至少拉上厚窗簾，加一層靜止空氣），
+而不是把牆加厚。這正是判斷方法的第 \ding{176} 步：\textbf{並聯中，先堵最大的漏洞}。
+\end{solution}
+\end{example}
+
+\subsection{衣服、羽絨與睡袋：人體的熱阻}
+
+衣服保暖的原理和雙層玻璃相同：\textbf{困住一層靜止的空氣}。纖維本身的 $\kappa$ 並不特別小，但它們把空氣分隔成無數小格，令空氣不能對流。
+所以衣服的保暖程度主要看它困住的空氣層有多厚（羽絨的「蓬鬆度」），而不是布料本身。穿衣界有一個專門的單位：
+\kw{克羅值}{clo}，$\SI{1}{clo} = \SI{0.155}{\square\metre\kelvin\per\watt}$，約是一套西裝的保暖程度。
+
+\begin{example}[寒流中行山要穿多厚？]
+寒流襲港，大帽山頂氣溫 \SI{2}{\degreeCelsius}。一位行山人士休息時，身體產熱約 \SI{80}{W}，皮膚溫度要保持在 \SI{33}{\degreeCelsius}，體表面積 \SI{1.8}{\square\metre}。
+(a) 若熱全部經衣服以傳導散走，衣服加外層空氣膜的總 R 值要多少？(b) 外層空氣膜（有風）約 \SI{0.10}{\square\metre\kelvin\per\watt}，
+衣服用羽絨（$\kappa = 0.035$），要多厚？(c) 相當於多少克羅值？
+\begin{solution}
+\textbf{(a)} 要令 $P = \SI{80}{W}$：$R_{\mathrm{th}} = \frac{\Delta T}{P} = \frac{33 - 2}{80} \approx \SI{0.39}{\kelvin\per\watt}$；每單位面積 $R_{\text{值}} = R_{\mathrm{th}}A = 0.3875 \times 1.8 \approx \SI{0.70}{\square\metre\kelvin\per\watt}$。
+\textbf{(b)} 羽絨要提供 $0.70 - 0.10 = \SI{0.60}{\square\metre\kelvin\per\watt}$，厚度 $L = R_{\text{值}}\kappa = 0.60 \times 0.035 \approx \SI{0.021}{m}$，約 \SI{2}{cm}。
+\textbf{(c)} $\frac{0.60}{0.155} \approx 3.9$ clo。
+\begin{symlist}
+  \Delta T & 皮膚與空氣的溫差 \SI{31}{K} \\[3pt]
+  R_{\text{值}} & 由 $R_{\mathrm{th}} = \frac{R_{\text{值}}}{A}$ 反推 \\[3pt]
+  L & 需要的羽絨厚度（\SI{2}{cm}，指壓縮前蓬鬆的厚度）
+\end{symlist}
+約 \SI{2}{cm} 的蓬鬆羽絨（一件厚羽絨外套），休息時才不會失溫。行走時產熱可以增加到數百瓦，所以行山人士走路時脫外套、停下來立即穿上——
+這是在\textbf{調節熱阻}，令散熱率跟上產熱率。羽絨若被雨打濕，纖維黏在一起，困住的空氣大減，保暖值會崩潰；這就是「濕冷」危險的原因。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「熱穿過每一層後都會減少一些」]
+\textbf{不對。}穩定態時，串聯的每一層\textbf{熱流率相同}（否則某層會不斷積累或流失能量，溫度就不是穩定的）。
+每穿過一層，減少的是\textbf{溫度}，不是熱流。
+\textbf{正確說法：}「串聯時熱流不變，溫差按熱阻比例分配；並聯時溫差相同，熱流按熱導比例分配。」
+\end{think}
+
+\begin{think}[常見誤解二：「雙層玻璃之間的空氣層越厚越好」]
+\textbf{只對到某個厚度。}空氣層太薄，傳導熱阻小；太厚（超過約 \SI{15}{mm} 至 \SI{20}{mm}），空氣開始明顯對流，熱阻不升反降。
+所以市面上的雙層玻璃多用 \SI{12}{mm} 至 \SI{16}{mm} 的間隙。
+\textbf{正確說法：}「靜止」的空氣才保溫；空氣一旦流動，就變成傳熱的幫兇。
+\end{think}
+
+\begin{think}[常見誤解三：「衣服本身會發熱」]
+\textbf{衣服沒有熱源，它只是一個熱阻。}穿厚衣時覺得暖，是因為身體產生的熱散得較慢，皮膚溫度保持得較高。
+把一件羽絨外套包住一塊冰，冰反而融得\textbf{更慢}——同一件外套既保暖也「保冷」。
+\textbf{正確說法：}衣服減少熱流；熱的來源是身體的新陳代謝。
+\end{think}
+
+\begin{physmeaning}[物理意義：用電路的語言思考熱]
+\textbf{1. 一個好的類比，是一整套現成的工具。}把熱流看成電流、溫差看成電壓，電路中所有關於串聯、並聯、分壓的技巧都可以直接使用；
+冊D 學電路時，你會發現自己早已熟悉這些規則。
+
+\textbf{2. 瓶頸原理。}串聯中最大的熱阻主宰一切；並聯中最小的熱阻主宰一切。這個原理適用於所有「流」的問題：交通、水管、生產線。
+改善系統時，先找瓶頸。
+
+\textbf{接近理想的例子：}建築外牆、雪櫃門、保溫水管的多層包覆。
+\textbf{偏離的例子：}當熱阻本身隨溫度改變（輻射的等效熱阻就是這樣，\S\ref{sec:c3-radiation}），或系統未到穩定態時，簡單的相加規則只是近似。
+
+\textbf{科技應用：}建築節能標籤、雙層及三層玻璃、電子晶片的熱阻規格（標示於晶片說明書，單位 \si{\kelvin\per\watt}）、太空衣的多層隔熱毯。
+\end{physmeaning}
+
+\begin{simplebox}
+每一層材料都像一道擋熱的閘，擋熱的本領叫熱阻：越厚越擋、越闊越不擋、越導熱越不擋。
+好幾層疊在一起，熱阻相加；有幾條路並排，熱會挑最容易的路走。
+窗戶和牆面上那層薄薄的靜止空氣，往往比玻璃本身更能擋熱；而一扇小窗，可能漏走大半個房間的熱。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 熱阻 $R_{\mathrm{th}} = \frac{L}{\kappa A}$，$P = \frac{\Delta T}{R_{\mathrm{th}}}$——熱學版的歐姆定律。
+  \item 串聯：$R = R_1 + R_2 + \cdots$（熱流相同，溫差分配）；並聯：$\frac{1}{R} = \frac{1}{R_1} + \frac{1}{R_2} + \cdots$（溫差相同，熱流相加）。
+  \item 建築用 R 值（\si{\square\metre\kelvin\per\watt}）與 U 值（\si{\watt\per\square\metre\per\kelvin}）：$P = UA\,\Delta T$。單層玻璃 $U \approx 5.7$，雙層約 2.9。
+  \item 判斷方法：熱路圖法——畫圖、合併、找瓶頸。保溫的秘訣是「困住靜止的空氣」。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{對流}
+\label{sec:c3-convection}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節發現，窗和牆最重要的「擋熱層」其實是表面那層薄薄的空氣膜；而室外的空氣膜比室內的薄，因為\textbf{風}把它吹薄了。
+風、流動的水、上升的熱空氣——這些都是\textbf{對流}。本節研究流體怎樣整團把熱搬走：它為什麼會自己流動（自然對流）、
+怎樣用一條簡單的公式估算它帶走的熱，以及它怎樣造成風寒、海陸風和季候風。
+\end{bridge}
+
+\subsection{問題：為什麼風會令人覺得冷？}
+
+冬天同樣是 \SI{10}{\degreeCelsius}，無風的日子穿一件毛衣就夠了，颳起強烈的北風時卻冷得發抖。空氣的溫度沒有改變，改變的是什麼？
+同樣，夏天坐在風扇前會覺得涼快，但溫度計放在風扇前，讀數一點也沒有降低。
+第 2 章的 $Q = mc\Delta T$ 和上兩節的傅立葉定律都解釋不了這些現象，因為它們都沒有考慮\textbf{流體在流動}。
+
+\subsection{直覺：熱的流體為什麼會上升？}
+
+第 1 章說過，大部分物質受熱膨脹，體積變大、密度變小。在流體中，一團比周圍熱的流體，就像一個浸在水中的木塊：
+它受到的\textbf{浮力}（冊B 的阿基米德原理：浮力等於排開流體的重量）大於它自己的重量，於是上升。周圍較冷、較重的流體則下沉補位。
+
+例如 \SI{20}{\degreeCelsius} 的空氣密度約 \SI{1.20}{\kilogram\per\cubic\metre}；加熱到 \SI{60}{\degreeCelsius} 後（壓強不變），
+第 4 章會學到氣體密度與絕對溫度成反比，密度變成 $1.20 \times \frac{293}{333} \approx \SI{1.06}{\kilogram\per\cubic\metre}$，輕了約 12\%。
+這就是熱氣球能升空、火堆上方熱空氣向上衝的原因。
+
+\begin{definition}[自然對流與強制對流]
+流體中因為溫度不同造成密度不同，受浮力推動而產生的流動，叫\kw{自然對流}{natural convection}（也叫自由對流）；
+由風扇、水泵、風或物體本身的運動推動流體流過表面，叫\kw{強制對流}{forced convection}。
+兩者都會把熱由溫度高的表面帶走（或帶到溫度低的表面）。
+\end{definition}
+
+\subsection{實驗事實：對流散熱與溫差成正比}
+
+對流的細節非常複雜——流體怎樣流、在哪裏打轉，要解很難的方程。但工程師發現一條非常實用的經驗規律：
+一個溫度為 $T_{\mathrm s}$ 的表面，被溫度為 $T_{\infty}$ 的流體包圍，對流帶走的熱流率大致與溫差成正比：
+\begin{equation}
+  P = h_{\mathrm c}A\,(T_{\mathrm s} - T_{\infty}) .
+  \label{eq:c3-conv}
+\end{equation}
+\begin{symlist}
+  P & 表面經對流散走的熱流率（W） \\[3pt]
+  h_{\mathrm c} & \kw{對流換熱係數}{convective heat transfer coefficient}（單位：\si{\watt\per\square\metre\per\kelvin}）：每 \si{\square\metre}、每 \SI{1}{K} 溫差，每秒帶走多少焦耳；
+                  下標 c 表示「對流」，不用單獨的 $h$，因為 $h$ 留給普朗克常數 \\[3pt]
+  A & 與流體接觸的表面積（\si{\square\metre}） \\[3pt]
+  T_{\mathrm s},\ T_{\infty} & 表面溫度與遠處流體的溫度（K 或 \si{\degreeCelsius}）；$\infty$ 表示「離表面足夠遠、不受表面影響的地方」
+\end{symlist}
+這條公式（有時也叫「牛頓冷卻定律」的原始形式，\S\ref{sec:c3-newton} 會再遇到它）的形式和傅立葉定律一樣簡單，
+所有複雜的流體力學都「藏」進了 $h_{\mathrm c}$ 這個數中。$h_{\mathrm c}$ 不是材料常數，它取決於流體種類、流速、表面形狀和方向，通常由實驗量得。
+表~\ref{tab:c3-hc} 列出典型範圍。
+
+\begin{table}[htbp]
+\centering
+\caption{對流換熱係數 $h_{\mathrm c}$ 的典型範圍（單位：\si{\watt\per\square\metre\per\kelvin}）。數值因形狀、流速而異，只作數量級參考。}
+\label{tab:c3-hc}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm} r >{\raggedright\arraybackslash}p{6.4cm}@{}}
+\toprule
+情況 & $h_{\mathrm c}$ & 例子 \\
+\midrule
+氣體，自然對流 & 2 至 25 & 靜止房間中的人、暖氣片、窗內表面 \\
+氣體，強制對流 & 25 至 250 & 風扇、大風、電腦散熱器、汽車散熱水箱的空氣側 \\
+液體，自然對流 & 50 至 1000 & 浸在靜水中的熱物體 \\
+液體，強制對流 & 100 至 \num{20000} & 汽車冷卻水、水冷電腦、在水中游泳 \\
+沸騰或凝結 & \num{2500} 至 \num{100000} & 煲底的沸水、蒸氣在冷表面凝結（蒸氣燙傷，第 2 章） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{連回上一節：}空氣膜的 R 值其實就是換熱係數的倒數 $\frac{1}{h_{\mathrm c}}$——嚴格來說還要把輻射的貢獻並聯進去（\S\ref{sec:c3-radiation}）。
+室內 $R_{\text{值}} \approx 0.13$ 對應總換熱係數約 \SI{7.7}{\watt\per\square\metre\per\kelvin}（自然對流加輻射）；
+室外有風，$R_{\text{值}} \approx 0.04$ 對應約 \SI{25}{\watt\per\square\metre\per\kelvin}。
+
+\subsection{新想法：邊界層——對流的「最後一公里」靠傳導}
+
+仔細看流體流過一個表面的情形（圖~\ref{fig:c3-boundary}）：緊貼表面的流體被表面「黏住」，速度幾乎是零；
+離表面越遠，速度越大。這一層速度由零漸增的流體叫\kw{邊界層}{boundary layer}。
+邊界層中的流體幾乎不動，熱只能靠\textbf{傳導}穿過它；離開邊界層後，流動的流體把熱迅速帶走。
+
+所以對流散熱的快慢，主要取決於邊界層有多厚：
+\[ h_{\mathrm c} \approx \frac{\kappa_{\text{流體}}}{\delta} . \]
+\begin{symlist}
+  \delta & 邊界層（溫度變化的那一層）的厚度（m） \\[3pt]
+  \kappa_{\text{流體}} & 流體的熱導率：空氣 0.026、水 0.6
+\end{symlist}
+例如 $h_{\mathrm c} = \SI{5}{\watt\per\square\metre\per\kelvin}$ 的靜止空氣，對應 $\delta \approx \frac{0.026}{5} \approx \SI{5}{mm}$；
+大風時 $h_{\mathrm c} \approx \SI{50}{\watt\per\square\metre\per\kelvin}$，邊界層只剩約 \SI{0.5}{mm}。
+\textbf{風越大，邊界層越薄，熱越容易穿過}——這就是風令人覺得冷的原因。水的 $\kappa$ 是空氣的 23 倍，所以同樣情況下水中的 $h_{\mathrm c}$ 大得多：
+\SI{20}{\degreeCelsius} 的水令人覺得冰冷，\SI{20}{\degreeCelsius} 的空氣卻只是清涼。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 熱表面
+  \fill[qmred!35] (0,-0.4) rectangle (9.0,0);
+  \draw[thick] (0,0) -- (9.0,0);
+  \node[font=\scriptsize] at (1.0,-0.2) {熱表面 $T_{\mathrm s}$};
+  % 邊界層
+  \fill[qmorange!12] (0,0) -- (0,0.35) .. controls (3,0.9) and (6,1.25) .. (9.0,1.5) -- (9.0,0) -- cycle;
+  \draw[dashed, qmorange] (0,0.35) .. controls (3,0.9) and (6,1.25) .. (9.0,1.5);
+  \node[qmorange!80!black, font=\scriptsize, anchor=west] at (9.1,1.5) {邊界層外緣};
+  % 速度剖面（兩處）
+  \foreach \x/\d in {1.3/0.6, 6.9/1.35} {
+    \draw[qmgray] (\x,0) -- (\x,2.9);
+    \foreach \y in {0.15,0.4,0.7,1.0,1.5,2.0,2.6} {
+      \pgfmathsetmacro{\r}{min(\y/\d,1)}
+      \pgfmathsetmacro{\len}{1.2*\r*(2-\r)}
+      \draw[->, qmblue] (\x,\y) -- ++(\len,0);
+    }
+  }
+  \node[qmblue, anchor=west, font=\scriptsize] at (0.1,3.15) {遠處的流體：速度 $v_\infty$、溫度 $T_\infty$};
+  % 熱被帶走
+  \draw[->, qmred, thick, decorate, decoration={snake, amplitude=1pt, segment length=5pt, post length=2mm}] (3.0,0.1) -- (3.0,0.8);
+  \node[qmred, font=\scriptsize, align=left, anchor=west] at (3.1,0.45) {\ding{172} 貼近表面：\\流體幾乎不動，靠傳導};
+  \draw[->, qmred, thick] (4.2,2.0) -- (5.6,2.0);
+  \node[qmred, font=\scriptsize, align=center, anchor=south] at (4.9,2.05) {\ding{173} 邊界層外：流動把熱帶走};
+  \draw[->] (-0.4,0) -- (-0.4,3.0) node[left, font=\scriptsize] {離表面的距離};
+\end{tikzpicture}
+\caption{流體流過熱表面時的邊界層（藍色箭頭的長度代表流速）。\ding{172} 緊貼表面的流體幾乎靜止，熱只能以傳導穿過這一薄層；
+\ding{173} 邊界層以外，流體把熱迅速帶走。風速越大，邊界層越薄，$h_{\mathrm c}$ 越大。}
+\label{fig:c3-boundary}
+\end{figure}
+
+\conceptcard{對流換熱係數}{convective heat transfer coefficient}
+{描述流體從表面帶走熱的本領：$h_{\mathrm c} = \frac{P}{A\,\Delta T}$。它把流體的種類、流速、表面形狀全部包在一個數中。單位 \si{\watt\per\square\metre\per\kelvin}。}
+{靜止空氣約 5，大風約 50，流動的水數百至數千，沸騰的水可達數萬。一個人在無風的房間中對流散熱約 \SI{30}{W} 至 \SI{50}{W}；跳進同溫的泳池，散熱率可以增加數十倍。}
+{設計散熱器（加風扇令 $h_{\mathrm c}$ 增大）、計算建築的空氣膜熱阻、判斷冬泳或落水者的失溫速度、設計核電廠和發電廠的冷卻系統。}
+{\textbf{排隊搬貨}：邊界層是門口一條窄窄的通道，只能一件一件傳（傳導）；出了門口有貨車立即運走（流動）。風越大，門口的通道越短。}
+
+\subsection{判斷方法：熱在下、冷在上，才有自然對流}
+
+自然對流靠浮力推動，所以它有一個清楚的方向性。怎樣判斷一個情況會不會出現自然對流？
+
+\begin{keyidea}[判斷方法：上下檢查法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{找熱源和冷源的相對高度。}
+  \item[\ding{173}] \textbf{熱在下、冷在上}：底部的流體受熱變輕、上升，上面的冷流體下沉——\textbf{不穩定}，形成對流循環，傳熱快。
+  \item[\ding{174}] \textbf{熱在上、冷在下}：熱而輕的流體本來就在上面，冷而重的在下面——\textbf{穩定分層}，沒有自然對流，只剩很慢的傳導。
+\end{enumerate}
+口訣：\textbf{輕的在下面，就會翻；輕的在上面，就不動。}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=5.4cm},
+  lab/.style={align=center, anchor=north, text width=4.6cm}]
+  % ---- 例一：煲底加熱 ----
+  \node[panel] at (2.45,1.3) {};
+  \node[font=\small\bfseries] at (2.45,3.7) {例一：由底部加熱};
+  \draw[thick, qmgray] (1.0,3.2) -- (1.0,1.5) -- (3.9,1.5) -- (3.9,3.2);
+  \fill[qmblue!10] (1.03,2.9) rectangle (3.87,1.53);
+  \draw[->, qmred, thick] (1.8,1.7) -- (1.8,2.75);
+  \draw[->, qmblue, thick] (1.3,2.75) -- (1.3,1.7);
+  \draw[->, qmred, thick] (3.1,1.7) -- (3.1,2.75);
+  \draw[->, qmblue, thick] (3.6,2.75) -- (3.6,1.7);
+  \draw[->, thick, qmgray] (1.75,2.8) to[out=90,in=90] (1.35,2.8);
+  \draw[->, thick, qmgray] (3.15,2.8) to[out=90,in=90] (3.55,2.8);
+  \foreach \x in {1.4,2.0,2.6,3.2} { \fill[qmorange] (\x,1.3) -- (\x+0.12,1.46) -- (\x+0.24,1.3) -- cycle; }
+  \node[lab] at (2.45,1.0) {熱在下、冷在上\\[3pt] $\Rightarrow$ \textcolor{qmred}{\textbf{不穩定，對流}}\\[2pt] 整煲水很快一起熱};
+  % ---- 例二：試管上部加熱 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,1.3) {};
+  \node[font=\small\bfseries] at (2.45,3.7) {例二：試管由上部加熱};
+  \draw[thick, qmgray, rotate around={-20:(2.45,2.2)}] (2.2,3.3) -- (2.2,1.35) arc (180:360:0.25) -- (2.7,3.3);
+  \begin{scope}[rotate around={-20:(2.45,2.2)}]
+    \fill[qmblue!12] (2.23,3.0) -- (2.23,1.35) arc (180:360:0.22) -- (2.67,3.0) -- cycle;
+    \fill[qmblue!45] (2.3,1.25) rectangle (2.6,1.55);
+    \node[font=\scriptsize, anchor=west] at (2.75,1.4) {冰};
+    \foreach \y in {2.5,2.7,2.85} { \draw[qmorange] (2.35,\y) circle (0.04); \draw[qmorange] (2.55,\y+0.05) circle (0.035); }
+  \end{scope}
+  \foreach \x in {3.05,3.3} { \fill[qmorange] (\x,2.35) -- (\x+0.1,2.55) -- (\x+0.2,2.35) -- cycle; }
+  \node[font=\scriptsize, qmorange, anchor=west] at (3.3,2.8) {上部沸騰};
+  \node[lab] at (2.45,1.0) {熱在上、冷在下\\[3pt] $\Rightarrow$ \textcolor{qmblue}{\textbf{穩定，無對流}}\\[2pt] 上面沸騰，底部冰不融};
+  \end{scope}
+  % ---- 例三：冷氣與暖氣的位置 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,1.3) {};
+  \node[font=\small\bfseries] at (2.45,3.7) {例三：冷氣機裝在高處};
+  \draw[thick] (0.8,1.4) rectangle (4.1,3.3);
+  \fill[qmblue!40] (1.0,2.95) rectangle (2.0,3.2);
+  \draw[->, qmblue, thick] (1.5,2.9) .. controls (1.5,2.1) .. (2.3,1.6);
+  \draw[->, qmblue, thick] (2.3,1.6) .. controls (3.6,1.6) .. (3.7,2.4);
+  \draw[->, qmred, thick] (3.7,2.5) .. controls (3.7,2.95) .. (2.2,2.95);
+  \node[font=\scriptsize, qmred] at (2.9,2.4) {暖空氣};
+  \node[lab] at (2.45,1.0) {冷源（藍色方塊）在上：\\冷空氣下沉，全房間循環\\[3pt] $\Rightarrow$ \textcolor{qmred}{\textbf{冷氣裝高、暖氣裝低}}};
+  \end{scope}
+\end{tikzpicture}
+\caption{上下檢查法的三個例子。例一：煲底受熱，下面的熱水上升、上面的冷水下沉，形成對流循環；
+例二：經典的課堂實驗——用鐵絲網把冰壓在試管底部，在試管\textbf{上部}加熱，上面的水沸騰了，底部的冰卻不融，
+因為熱水留在上面，不能靠對流把熱帶下去，而水的導熱很差；例三：冷氣機出的冷空氣較重，由高處下沉，帶動全房間循環。}
+\label{fig:c3-convection-judge}
+\end{figure}
+
+\paragraph{例一：煲底加熱。}\ding{172} 熱源（爐火）在下。\ding{173} 熱在下、冷在上，不穩定：底部的水變輕上升，上面的冷水下沉，形成一個個循環的\kw{對流胞}{convection cell}。
+整煲水很快一起變熱。符號：這裏「輕」與「重」的差別來自第 1 章的熱膨脹。
+
+\paragraph{例二：試管上部加熱。}\ding{172} 熱源在上。\ding{174} 熱在上、冷在下，穩定分層：上面的熱水本來就輕，不會下沉；底部的冷水和冰本來就重，不會上升。
+熱只能靠水的傳導往下走，而水的 $\kappa$ 只有 0.6，所以試管上部已經沸騰，底部的冰還在。這個實驗同時證明了兩件事：水是差的導熱體；對流是水中傳熱的主角。
+
+\paragraph{例三：冷氣機裝在高處。}\ding{172} 冷源在上。\ding{173} 對冷源來說，「冷在上、熱在下」與「熱在下、冷在上」是同一回事：不穩定，冷空氣下沉，全房間循環。
+反過來，暖氣片應該裝在\textbf{低處}（窗下），熱空氣才會上升、帶動全房間循環。若把冷氣機裝在地上，冷空氣就會積在地面，腳凍頭熱。
+
+\textbf{連回前面：}第 1 章 \S1.7 的湖泊結冰也是同一個判斷：水在 \SI{4}{\degreeCelsius} 時密度最大，冬天湖面冷卻到 \SI{4}{\degreeCelsius} 以下後，
+表層水反而較輕，停在上面，形成穩定分層——所以湖由表面開始結冰，湖底保持約 \SI{4}{\degreeCelsius}，魚得以過冬。
+
+\textbf{生活類比：}一群人坐在戲院裏。如果後排的人（在下面的熱流體）比前排的人（冷流體）高大，大家就會換位子，全場騷動（對流）；
+如果本來就是矮的坐前、高的坐後，大家都滿意，沒有人移動（穩定分層）。
+
+\subsection{風寒：風令皮膚散熱加快}
+
+回到本節開頭的問題。風不會令空氣變冷，但會令 $h_{\mathrm c}$ 增大，皮膚散熱加快，感覺就像處於更冷的無風環境。
+氣象部門用\kw{風寒指數}{wind chill index}表達這種感覺：「在這個風速下，皮膚的散熱等於無風時多少度」。
+表~\ref{tab:c3-windchill} 用加拿大和美國氣象部門 2001 年起採用的公式計算。
+
+\begin{table}[htbp]
+\centering
+\caption{風寒溫度（\si{\degreeCelsius}）：不同氣溫和風速下，「感覺上」相當於無風時的溫度。由北美氣象部門的經驗公式計算，只作參考。}
+\label{tab:c3-windchill}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}c cccc@{}}
+\toprule
+氣溫 & \multicolumn{4}{c}{風速（\si{\kilo\metre\per\hour}）} \\
+\cmidrule(l){2-5}
+（\si{\degreeCelsius}） & 10 & 20 & 40 & 60 \\
+\midrule
+10 & 8.6 & 7.4 & 6.0 & 5.1 \\
+5 & 2.7 & 1.1 & $-0.7$ & $-1.8$ \\
+0 & $-3.3$ & $-5.2$ & $-7.4$ & $-8.8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+寒流中的香港（氣溫 \SI{5}{\degreeCelsius}），若在山頂遇上 \SI{40}{\kilo\metre\per\hour} 的強風，感覺已經低於冰點。
+這就是為什麼冬天行山的失溫意外多發生在\textbf{有風的山脊}，而不是最冷的山谷。
+
+\begin{example}[風中的臉和手]
+冬天在戶外，一個人外露的臉和雙手共約 \SI{0.10}{\square\metre}，皮膚溫度 \SI{30}{\degreeCelsius}，空氣 \SI{10}{\degreeCelsius}。
+求 (a) 無風時（$h_{\mathrm c} = 5$）與 (b) 強風時（$h_{\mathrm c} = 30$），外露部分的對流散熱率。
+\begin{solution}
+由式~\eqref{eq:c3-conv}：
+\[ P_{\text{無風}} = 5 \times 0.10 \times (30 - 10)\ \si{W} = \SI{10}{W}, \qquad P_{\text{強風}} = 30 \times 0.10 \times 20\ \si{W} = \SI{60}{W}. \]
+\begin{symlist}
+  h_{\mathrm c} & 對流換熱係數（\si{\watt\per\square\metre\per\kelvin}）：無風 5、強風 30（表~\ref{tab:c3-hc}） \\[3pt]
+  A & 外露的皮膚面積 \SI{0.10}{\square\metre} \\[3pt]
+  T_{\mathrm s} - T_\infty & 皮膚與空氣的溫差 \SI{20}{K}
+\end{symlist}
+強風令外露部分的散熱增加 6 倍。一個靜坐的人全身產熱只有約 \SI{100}{W}，單是臉和手就散掉 \SI{60}{W}，難怪會冷得發抖（發抖是肌肉快速收縮來增加產熱）。
+戴上手套、頸巾，面積減少，散熱就大減。
+\end{solution}
+\end{example}
+
+\begin{example}[電腦 CPU 散熱器為什麼有那麼多鰭片？]
+一顆 CPU 要以 \SI{65}{W} 散熱，散熱器表面溫度最多只能比空氣（\SI{25}{\degreeCelsius}）高 \SI{40}{K}。
+(a) 加風扇時 $h_{\mathrm c} \approx 50$，散熱器需要多大的表面積？(b) 沒有風扇（自然對流，$h_{\mathrm c} \approx 10$）呢？
+\begin{solution}
+由式~\eqref{eq:c3-conv} 解出 $A = \frac{P}{h_{\mathrm c}\,\Delta T}$：
+\[ \text{(a)}\ A = \frac{65}{50 \times 40}\ \si{\square\metre} \approx \SI{0.033}{\square\metre} = \SI{325}{\square\centi\metre}; \qquad
+   \text{(b)}\ A = \frac{65}{10 \times 40}\ \si{\square\metre} \approx \SI{0.16}{\square\metre}. \]
+\begin{symlist}
+  P & 需要散走的熱流率 \SI{65}{W} \\[3pt]
+  \Delta T & 容許的表面與空氣溫差 \SI{40}{K} \\[3pt]
+  A & 需要的散熱面積（\si{\square\metre}）；$\SI{1}{\square\metre} = \SI{1e4}{\square\centi\metre}$
+\end{symlist}
+CPU 本身只有約 \SI{4}{\square\centi\metre}。要有 \SI{325}{\square\centi\metre} 的表面，只能把散熱器做成很多薄鰭片——一個 \SI{8}{cm} $\times$ \SI{8}{cm} 的底座上立 30 片高 \SI{3}{cm} 的鰭片，每片兩面共約 $2 \times 8 \times 3 = \SI{48}{\square\centi\metre}$，總面積約 \SI{1400}{\square\centi\metre}，綽綽有餘（鰭片根部和末端的溫度其實不同，實際效果要打折扣）。
+沒有風扇時需要約 \SI{1600}{\square\centi\metre}，散熱器要大 5 倍，這就是被動散熱（無風扇）的電腦通常整個外殼都是散熱片的原因。
+\end{solution}
+\end{example}
+
+\subsection{大自然中的對流：海陸風與季候風}
+
+陸地和海洋在陽光下升溫的速度差別極大，由此產生的溫差推動了大規模的自然對流。
+
+\begin{example}[陸地與海洋的升溫]
+正午的陽光令每 \si{\square\metre} 地面吸收約 \SI{500}{W}。在一小時內：(a) 陸地上，熱只滲入表面約 \SI{0.10}{m} 的泥土（密度 \SI{1600}{\kilogram\per\cubic\metre}，$c = 800$），升溫多少？
+(b) 海洋上，波浪和對流把熱混合到約 \SI{10}{m} 深的海水中，升溫多少？
+\begin{solution}
+一小時每 \si{\square\metre} 吸收 $Q = 500 \times 3600 = \SI{1.8e6}{J}$。
+
+\textbf{(a)} 泥土質量 $m = \rho V = 1600 \times (1 \times 1 \times 0.10) = \SI{160}{kg}$，$\Delta T = \frac{Q}{mc} = \frac{1.8 \times 10^6}{160 \times 800} \approx \SI{14}{K}$。
+
+\textbf{(b)} 海水質量 $m = 1000 \times 10 = \SI{1.0e4}{kg}$，$\Delta T = \frac{1.8 \times 10^6}{10^4 \times 4186} \approx \SI{0.043}{K}$。
+\begin{symlist}
+  Q & 每 \si{\square\metre} 一小時吸收的陽光能量 \\[3pt]
+  m & 參與升溫的物質質量：陸地只有薄薄一層（泥土導熱差、不流動），海洋有厚厚一層（水會流動混合） \\[3pt]
+  c & 泥土約 800、水 4186（\si{\joule\per\kilogram\per\kelvin}，第 2 章）
+\end{symlist}
+陸地升溫是海洋的三百多倍！原因有兩個：水的比熱容大（第 2 章 \S2.4），而更重要的是\textbf{海水會對流混合}，令一大層水共同分擔熱量；
+泥土卻是固體，熱只能靠很慢的傳導滲入表面一薄層。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % ---- 日間：海風 ----
+  \node[font=\small\bfseries] at (3.0,4.1) {日間：海風（由海吹向陸）};
+  \fill[qmblue!30] (0,0) rectangle (3.0,0.5);
+  \fill[qmorange!40] (3.0,0) rectangle (6.0,0.8);
+  \node[font=\scriptsize] at (1.5,0.25) {海（較涼）};
+  \node[font=\scriptsize] at (4.5,0.4) {陸（較熱）};
+  \fill[yellow!80!orange] (5.4,3.5) circle (0.3);
+  \draw[->, very thick, qmblue] (1.0,1.05) -- (4.0,1.05);
+  \draw[->, very thick, qmred] (4.6,1.2) -- (4.6,2.8);
+  \draw[->, very thick, qmgray] (4.0,3.1) -- (1.0,3.1);
+  \draw[->, very thick, qmblue] (0.6,2.8) -- (0.6,1.3);
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (2.5,1.35) {\ding{172} 近地面：涼風吹向陸};
+  \node[font=\scriptsize, anchor=west] at (4.7,2.0) {\ding{173} 熱空氣上升};
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (2.5,3.4) {\ding{174} 高空回流};
+  % ---- 夜間：陸風 ----
+  \begin{scope}[xshift=7.4cm]
+  \node[font=\small\bfseries] at (3.0,4.1) {夜間：陸風（由陸吹向海）};
+  \fill[qmblue!30] (0,0) rectangle (3.0,0.5);
+  \fill[qmorange!25] (3.0,0) rectangle (6.0,0.8);
+  \node[font=\scriptsize] at (1.5,0.25) {海（較暖）};
+  \node[font=\scriptsize] at (4.5,0.4) {陸（較涼）};
+  \fill[qmgray!60] (5.4,3.5) circle (0.25); \fill[white] (5.5,3.57) circle (0.22);
+  \draw[->, very thick, qmblue] (5.0,1.05) -- (2.0,1.05);
+  \draw[->, very thick, qmred] (1.2,1.2) -- (1.2,2.8);
+  \draw[->, very thick, qmgray] (2.0,3.1) -- (5.0,3.1);
+  \draw[->, very thick, qmblue] (5.5,2.8) -- (5.5,1.3);
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (3.5,1.35) {近地面：風吹向海};
+  \node[font=\scriptsize, anchor=west] at (1.3,2.0) {海上空氣上升};
+  \end{scope}
+\end{tikzpicture}
+\caption{海陸風。日間：\ding{172} 陸地升溫快（例題 3.12），陸上空氣變熱、變輕，\ding{173} 上升，海上較涼、較重的空氣在近地面流向陸地補位，形成海風；
+\ding{174} 高空的空氣由陸流回海，完成循環。夜間陸地降溫也快，比海洋涼，循環反轉，形成陸風。}
+\label{fig:c3-seabreeze}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c3-seabreeze}：
+\begin{itemize}
+  \item \ding{172} 日間陸地較熱。陸地上的空氣從地面吸熱（傳導 $+$ 對流），變輕上升，地面附近的氣壓略低；海上較涼、較重的空氣就由海面吹向陸地——這是\kw{海風}{sea breeze}，
+        下午在西貢或長洲海邊常感受到的清涼海風就是它。
+  \item \ding{173}\ding{174} 上升的空氣在高空向海的方向流回，在海上下沉，完成一個對流循環。所以海風只存在於近地面的幾百米。
+  \item 夜間陸地輻射散熱快，降溫也快，變得比海洋涼，整個循環反轉，近地面變成由陸吹向海的\kw{陸風}{land breeze}。漁民傳統上清晨乘陸風出海、下午乘海風回港。
+\end{itemize}
+
+\textbf{季候風}是同一個機制的「放大版」：時間尺度由一日變成一年，空間尺度由幾公里變成整個大陸與大洋。
+夏天亞洲大陸比太平洋、印度洋熱得多，大陸上空氣上升，潮濕的海洋空氣被吸進來，香港吹偏南的夏季\kw{季候風}{monsoon}，帶來大量雨水；
+冬天亞洲大陸（尤其西伯利亞）極冷，冷而重的空氣向南湧出，香港吹乾燥的東北季候風。
+颱風則是另一種更猛烈的對流：溫暖海面上的濕空氣上升，水蒸氣凝結放出的潛熱（第 2 章）令空氣更熱、升得更快，形成自我加強的巨大對流系統。
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「風扇會令空氣變涼」]
+\textbf{不會。}風扇的摩打和扇葉攪動空氣，反而為房間\textbf{加入}少量熱（電能最終變成內能）。風扇令人涼快，是因為它增大了皮膚表面的 $h_{\mathrm c}$，
+並加快汗水蒸發——人被冷卻了，空氣沒有。所以在沒有人的房間開風扇毫無降溫作用。
+\textbf{正確說法：}「風扇加快人體散熱」，而不是「風扇製造冷空氣」。
+\end{think}
+
+\begin{think}[常見誤解二：「對流是一種獨立於傳導的傳熱方式，兩者無關」]
+\textbf{對流離不開傳導。}在固體表面與流體之間，最後那一薄層（邊界層）永遠靠傳導；對流的作用是把邊界層「削薄」，並把熱帶到遠處。
+\textbf{正確說法：}「對流 $=$ 流體流動搬運 $+$ 表面附近的傳導」；$h_{\mathrm c} \approx \frac{\kappa_{\text{流體}}}{\delta}$ 正好把兩者連在一起。
+\end{think}
+
+\begin{think}[常見誤解三：「海風是因為海上的空氣比較冷，冷空氣自然會吹過來」]
+\textbf{只說對了一半。}推動空氣的是\textbf{壓強差}，而壓強差來自陸上空氣受熱上升。沒有陸地的加熱和上升氣流，海上的冷空氣不會自己「跑」過來。
+海風是一個完整循環的下半部，上半部在高空反方向流動。
+\textbf{正確說法：}「陸上熱空氣上升，海上空氣補位」——對流一定是一個循環。
+\end{think}
+
+\begin{physmeaning}[物理意義：對流是地球的「空調系統」]
+\textbf{1. 對流把傳導的慢變成快。}流體本身是很差的導熱體（空氣 0.026、水 0.6），但一旦流動起來，就能在短時間內把熱搬到很遠。
+地球的大氣和海洋就靠對流，把赤道多餘的熱搬到兩極，令高緯度地區不至於過冷。
+
+\textbf{2. 所有細節藏在 $h_{\mathrm c}$ 中。}式~\eqref{eq:c3-conv} 看似簡單，但 $h_{\mathrm c}$ 要由實驗或複雜的流體力學計算得出。
+這是工程物理常見的做法：用一個經驗係數把難題「打包」，令日常計算變得可行。
+
+\textbf{接近「純對流」的例子：}暖氣系統的熱水循環、積雨雲中的上升氣流。
+\textbf{沒有對流的例子：}太空站中沒有重力，熱空氣不會上升——所以太空站必須用風扇不停攪動空氣，否則太空人呼出的二氧化碳會積在頭部周圍。
+
+\textbf{科技應用：}冷氣機和暖氣的位置、汽車散熱水箱、發電廠冷卻塔、電腦風扇、廚房抽油煙機、天氣預報中的對流雨預測。
+\end{physmeaning}
+
+\begin{simplebox}
+對流就是流體「搬運」熱：熱的水或空氣變輕、升上去，冷的沉下來補位，一直循環。
+風和風扇令你覺得冷，不是因為空氣變冷了，而是它們把貼着皮膚那層「保暖的靜止空氣」吹走了。
+記住：輕的在下面就會翻滾（對流），輕的在上面就不動——所以冷氣裝高、暖氣裝低。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 對流：流體整團移動搬運熱。自然對流靠浮力（熱的流體較輕）；強制對流靠風扇、泵或風。
+  \item $P = h_{\mathrm c}A\,(T_{\mathrm s} - T_\infty)$；$h_{\mathrm c}$ 由實驗決定：靜止空氣約 5，大風約 50，流動的水數百至數千。
+  \item 邊界層：表面附近靜止的一薄層靠傳導；風越大，邊界層越薄，散熱越快（風寒）。
+  \item 判斷方法：上下檢查法——熱在下才有自然對流。海陸風、季候風、颱風都是大規模的自然對流。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{熱輻射：斯特凡—波茲曼定律}
+\label{sec:c3-radiation}
+% ------------------------------------------------------------
+
+\begin{bridge}
+傳導和對流都需要物質：傳導要粒子一個撞一個，對流要流體流動。但太陽的熱穿過了 1.5 億公里的真空到達地球。
+本節研究第三種方式——\textbf{熱輻射}。我們會看到，它的規律和前兩種截然不同：輻射功率與溫度的\textbf{四次方}成正比，
+而且\textbf{每一個物體}都在不停地輻射，包括你、我、牆壁和冰塊。真正決定冷熱的，是「放出」和「吸收」之差。
+\end{bridge}
+
+\subsection{問題：熱怎樣穿過真空？}
+
+\S\ref{sec:c3-overview} 的判斷方法已經告訴我們：太陽與地球之間沒有物質，所以熱只能以輻射方式傳遞。冊E 第 1 章說過，
+所有有溫度的物體都會發出電磁波；原子和分子中的帶電粒子不停熱振動，而振動的電荷會發出電磁波（冊D）。
+溫度越高，振動越劇烈，發出的電磁波越強、頻率越高。
+
+這帶出幾個問題：
+\begin{itemize}
+  \item 輻射的功率與溫度有什麼關係？是像傳導那樣與溫差成正比嗎？
+  \item 既然所有物體都在輻射，為什麼室溫下的東西摸起來不會「發熱」？
+  \item 為什麼保溫瓶要鍍銀、急救毯是亮銀色的、而太陽能熱水器的吸熱板是黑色的？
+\end{itemize}
+
+\subsection{古典的猜測與實驗事實}
+
+十九世紀中葉以前，一般人以為輻射功率大致與溫度成正比，就像傳導那樣。1879 年，奧地利物理學家\kw{斯特凡}{Josef Stefan}
+分析了英國物理學家丁鐸爾\en{John Tyndall}的實驗數據：一條燒熱的鉑絲在約 \SI{1473}{K} 時的輻射，約是在 \SI{798}{K} 時的 11.7 倍。
+溫度比只有 $\frac{1473}{798} \approx 1.85$，功率比卻是 11.7——遠大於 1.85。斯特凡注意到 $1.85^4 \approx 11.6$，於是提出：輻射功率與\textbf{絕對溫度的四次方}成正比。
+1884 年，斯特凡的學生\kw{波茲曼}{Ludwig Boltzmann}用熱力學和馬克士威的電磁理論，從理論上證明了黑體輻射必定遵守四次方定律。
+
+\begin{history}[四次方定律：一個近乎幸運的發現]
+斯特凡用的丁鐸爾數據其實不是黑體（鉑絲的發射率會隨溫度改變），誤差不小；他得到正確的四次方，多少有一點幸運。
+但波茲曼 5 年後的理論證明，令這條定律站穩了腳。波茲曼只用了兩樣東西：光（電磁波）會對表面施加壓力（冊D），以及熱力學的普遍規律（第 8--10 章）。
+這是熱力學最漂亮的應用之一：不需要知道物質的細節，只靠普遍原理就推出一條精確的定律。
+比例常數 $\sigma$ 的數值要等到 1900 年普朗克的量子理論（冊E 第 1 章）才能由基本常數算出來。
+\end{history}
+
+\subsection{斯特凡—波茲曼定律}
+
+一個溫度為 $T$、表面積為 $A$ 的物體，每秒以電磁波形式放出的能量是
+\begin{equation}
+  P_{\text{放}} = \varepsilon\sigma AT^4 .
+  \label{eq:c3-SB}
+\end{equation}
+\begin{symlist}
+  P_{\text{放}} & 物體放出的輻射功率（W） \\[3pt]
+  \varepsilon & \kw{發射率}{emissivity}（希臘字母 epsilon，無單位，0 至 1）：物體的輻射與同溫黑體之比；黑體 $\varepsilon = 1$ \\[3pt]
+  \sigma & \kw{斯特凡—波茲曼常數}{Stefan--Boltzmann constant}，$\sigma = \SI{5.67e-8}{\watt\per\square\metre\per\kelvin\tothe{4}}$ \\[3pt]
+  A & 物體的表面積（\si{\square\metre}） \\[3pt]
+  T & 物體表面的\textbf{絕對溫度}（K）——四次方定律中\textbf{一定}要用開爾文，不可用 \si{\degreeCelsius}
+\end{symlist}
+這就是\kw{斯特凡—波茲曼定律}{Stefan--Boltzmann law}。冊E 第 1 章已經以「黑體光譜曲線下的總面積」的形式介紹過它；本章把它當作計算傳熱的工具。
+\kw{黑體}{blackbody}是一個能吸收所有照射到它身上的輻射的理想物體（詳見 \S\ref{sec:c3-blackbody}）；在同一溫度下，它的輻射最強。
+
+\textbf{為什麼一定要用開爾文？}傳導和對流公式只含溫\textbf{差}，差在攝氏和開爾文中相同；但四次方定律含 $T$ \textbf{本身}。
+\SI{0}{\degreeCelsius} 的冰當然有輻射（$T = \SI{273}{K}$，$\sigma T^4 \approx \SI{315}{\watt\per\square\metre}$），代入 0 就會得到錯誤的「零」。
+
+\begin{mathnote}[數學小提醒：四次方增長得有多快？]
+$T^4$ 表示 $T \times T \times T \times T$。溫度加倍，$T^4$ 變成 $2^4 = 16$ 倍；溫度變成 3 倍，$T^4$ 變成 81 倍。下表是黑體每 \si{\square\metre} 的輻射 $\sigma T^4$：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+物體 & $T$（K） & $\sigma T^4$（\si{\watt\per\square\metre}） \\
+\midrule
+冰（\SI{0}{\degreeCelsius}） & 273 & 315 \\
+室溫的牆 & 293 & 418 \\
+人的皮膚 & 306 & 497 \\
+焗爐內壁（約 \SI{230}{\degreeCelsius}） & 500 & \num{3540} \\
+燒紅的鐵 & 1000 & \num{56700} \\
+白熾燈鎢絲 & 2800 & \num{3.49e6} \\
+太陽表面 & 5772 & \num{6.29e7} \\
+\bottomrule
+\end{tabular}
+\end{center}
+由室溫到太陽表面，溫度升了約 20 倍，每 \si{\square\metre} 的輻射卻升了約 15 萬倍（$20^4 = \num{160000}$）。
+\end{mathnote}
+
+\begin{mathnote}[數學小提醒：四次方增長得有多快？（續）]
+\textbf{一個有用的近似。}兩個很接近的溫度 $T_1$、$T_2$，$T_1^4 - T_2^4$ 可以用下面的近似計算：
+\[ T_1^4 - T_2^4 \approx 4\bar{T}^3(T_1 - T_2), \qquad \bar{T} = \frac{T_1 + T_2}{2} . \]
+\begin{symlist}
+  T_1,\ T_2 & 兩個接近的絕對溫度（K） \\[3pt]
+  \bar{T} & 兩者的平均；$4\bar{T}^3$ 是「四次方曲線」在該處的斜率
+\end{symlist}
+\textbf{數字驗證：}$T_1 = 306$、$T_2 = 293$。準確值 $306^4 - 293^4 \approx \num{1.3976e9}$；近似值 $4 \times 299.5^3 \times 13 \approx \num{1.3970e9}$，只差 0.05\%。
+\textbf{為什麼成立？}把 $T_1^4 - T_2^4$ 因式分解：$(T_1 - T_2)(T_1 + T_2)(T_1^2 + T_2^2)$。兩個溫度接近時，$T_1 + T_2 \approx 2\bar{T}$，$T_1^2 + T_2^2 \approx 2\bar{T}^2$，
+相乘得 $4\bar{T}^3(T_1 - T_2)$。（冊A 第 5、6 章會說，這是因為 $T^4$ 的導數是 $4T^3$。）
+\end{mathnote}
+
+圖~\ref{fig:c3-T4} 把四次方的急速增長畫出來。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=7.2cm, axis lines=left,
+  xlabel={絕對溫度 $T$（K）}, ylabel={$\sigma T^4$（\si{\watt\per\square\metre}）},
+  xmin=0, xmax=1100, ymin=0, ymax=85000,
+  scaled y ticks=false, yticklabel style={/pgf/number format/fixed, /pgf/number format/1000 sep={\,}},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmred, very thick, domain=0:1100, samples=100] {5.67e-8*x^4};
+  \addplot[qmblue, thick, dashed, domain=0:1100] {56.7*x};
+  \fill[qmteal] (axis cs:306,497) circle (2.2pt);
+  \node[qmteal, anchor=west, font=\small] (n1) at (axis cs:60,32000) {\ding{172} 人體 \SI{306}{K}};
+  \draw[qmteal, thin] (n1.south) -- (axis cs:306,700);
+  \fill[qmorange] (axis cs:500,3544) circle (2.2pt);
+  \node[qmorange, anchor=west, font=\small] (n2) at (axis cs:60,52000) {\ding{173} 焗爐 \SI{500}{K}};
+  \draw[qmorange, thin] (n2.south east) -- (axis cs:500,3800);
+  \fill[qmred] (axis cs:1000,56700) circle (2.2pt);
+  \node[qmred, anchor=east, font=\small] at (axis cs:980,62000) {\ding{174} 燒紅的鐵 \SI{1000}{K}};
+  \node[qmblue, anchor=north west, font=\small] at (axis cs:30,80000) {虛線：若與 $T$ 成正比};
+\end{axis}
+\end{tikzpicture}
+\caption{黑體每 \si{\square\metre} 的輻射功率 $\sigma T^4$（紅色實線）與溫度的關係。藍色虛線是「與 $T$ 成正比」的直線（在 \SI{1000}{K} 時與紅線相交）。
+\ding{172} 室溫附近，每 \si{\square\metre} 約數百瓦，曲線幾乎貼着橫軸；\ding{173} 焗爐溫度時已增加 7 倍；\ding{174} \SI{1000}{K} 時是人體的 100 多倍。
+高溫時輻射迅速壓倒傳導和對流。}
+\label{fig:c3-T4}
+\end{figure}
+
+\subsection{發射率與吸收：好的吸收體就是好的發射體}
+
+真實物體的輻射比同溫的黑體弱，發射率 $\varepsilon$ 就是那個打折的比例。表~\ref{tab:c3-emissivity} 列出一些典型值（指紅外線波段、室溫附近）。
+
+\begin{table}[htbp]
+\centering
+\caption{常見表面在紅外線波段的發射率（典型值）。注意「顏色」只描述可見光：白色油漆、雪在可見光下是白的，在紅外線中卻接近黑體。}
+\label{tab:c3-emissivity}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm} r @{\hspace{0.8cm}} >{\raggedright\arraybackslash}p{4.3cm} r@{}}
+\toprule
+表面 & $\varepsilon$ & 表面 & $\varepsilon$ \\
+\midrule
+人體皮膚（任何膚色） & 0.98 & 生鏽的鐵 & 約 0.7 \\
+水、雪 & 0.96--0.98 & 鎢絲（\SI{2800}{K}） & 約 0.35 \\
+黑色油漆、煤灰 & 0.95--0.98 & 低輻射鍍膜玻璃 & 約 0.05--0.2 \\
+白色油漆 & 約 0.9 & 拋光的鋁 & 約 0.05 \\
+普通玻璃、磚、木 & 約 0.9 & 拋光的銀、金 & 約 0.02 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+物體不只放出輻射，也會\textbf{吸收}照在它身上的輻射。被吸收的比例記作 $a$（0 至 1），叫做\kw{吸收率}{absorptivity}；其餘被反射或穿過。
+
+1859 年，德國物理學家\kw{克希荷夫}{Gustav Kirchhoff}證明了一條非常重要的規律：
+
+\begin{keyidea}[克希荷夫輻射定律]
+在同一溫度、同一波長下，一個表面的\textbf{吸收率等於它的發射率}：$a = \varepsilon$。
+\textbf{好的吸收體就是好的發射體；好的反射體（吸收差）就是差的發射體。}
+\end{keyidea}
+
+\textbf{為什麼一定如此？}想像一個密封、四壁溫度為 $T$ 的空箱子，裏面掛着兩塊薄板：一塊黑、一塊亮銀，最初也是溫度 $T$（圖~\ref{fig:c3-kirchhoff}）。
+熱力學第二定律（第 9 章）說：同溫的物體之間不可能自發地出現溫差。所以兩塊板必須一直保持溫度 $T$，即每塊板\textbf{吸收多少就要放出多少}。
+黑板吸收了照在它身上的大部分輻射，所以它必須放出同樣多——它的發射率高。銀板把大部分輻射反射掉，只吸收一點，所以它只能放出一點——發射率低。
+若銀板吸收少、卻放出多，它就會自己冷下來，而黑板會熱起來，憑空造出溫差，違反第二定律。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[line width=4pt, qmgray!60] (0,0) rectangle (9.0,4.2);
+  \node[font=\scriptsize, fill=white, inner sep=1pt] at (4.5,4.2) {密封的箱子，四壁溫度 $T$};
+  % 黑板
+  \fill[black!85] (2.2,0.9) rectangle (2.5,3.3);
+  \node[font=\scriptsize, anchor=north] at (2.35,0.85) {黑板};
+  \foreach \y in {1.4,2.1,2.8} {
+    \draw[->, qmorange, thick, decorate, decoration={snake, amplitude=1pt, segment length=5pt, post length=1.5mm}] (0.4,\y) -- (2.1,\y);
+    \draw[->, qmred, thick, decorate, decoration={snake, amplitude=1pt, segment length=5pt, post length=1.5mm}] (2.6,\y) -- (3.9,\y);
+  }
+  \node[font=\scriptsize, qmorange, anchor=south] at (1.2,3.0) {吸收多};
+  \node[font=\scriptsize, qmred, anchor=south] at (3.3,3.0) {放出多};
+  % 銀板
+  \fill[qmgray!25] (6.5,0.9) rectangle (6.8,3.3);
+  \draw[qmgray] (6.5,0.9) rectangle (6.8,3.3);
+  \node[font=\scriptsize, anchor=north] at (6.65,0.85) {銀板};
+  \draw[->, qmorange, thick, decorate, decoration={snake, amplitude=1pt, segment length=5pt, post length=1.5mm}] (4.9,2.6) -- (6.4,2.2);
+  \draw[->, qmorange, thick] (6.4,2.2) -- (5.2,1.5);
+  \node[font=\scriptsize, qmorange, anchor=south] at (5.3,2.7) {大部分反射};
+  \draw[->, qmred, thick, decorate, decoration={snake, amplitude=0.6pt, segment length=5pt, post length=1.5mm}] (6.9,2.0) -- (7.8,2.0);
+  \node[font=\scriptsize, qmred, anchor=south] at (7.9,2.1) {放出少};
+\end{tikzpicture}
+\caption{克希荷夫定律的思想實驗。密封箱內一切同溫 $T$。為了保持溫度不變，每塊板必須「吸收多少、放出多少」：
+黑板吸收多，所以放出多；銀板反射了大部分輻射、吸收少，所以放出也少。否則同溫的兩塊板會自發地出現溫差，違反熱力學第二定律。}
+\label{fig:c3-kirchhoff}
+\end{figure}
+
+\conceptcard{發射率}{emissivity}
+{表面輻射本領的「打折比例」$\varepsilon$：真實表面的輻射 $=$ $\varepsilon$ $\times$ 同溫黑體的輻射。由克希荷夫定律，它同時等於表面的吸收率。無單位，0 至 1。}
+{人體皮膚 0.98（不論膚色，在紅外線中幾乎是黑體）；拋光的鋁 0.05；保溫瓶的鍍銀面約 0.02。同樣 \SI{95}{\degreeCelsius}，鍍銀表面的輻射只有黑色表面的約 $\frac{1}{50}$。}
+{保溫瓶鍍銀、急救毯鍍鋁、太空衣和人造衛星外層的金色或銀色隔熱膜、低輻射鍍膜玻璃、太陽能熱水器的黑色吸熱板、紅外線測溫時要先設定被測物的發射率。}
+{\textbf{健談的人也是好的聆聽者}：一個肯吸收別人說話的人（吸收率高），也是說話最多的人（發射率高）；一個甚麼都「彈走」的人（反射），自己也不大說話。}
+
+\subsection{淨輻射：放出減去吸收}
+
+所有物體都在輻射，所以一個物體同時在\textbf{放出}和\textbf{吸收}。設一個溫度為 $T$ 的物體，被溫度為 $T_{\text{環境}}$ 的牆壁（或環境）包圍。
+環境對它的照射，相當於一個溫度 $T_{\text{環境}}$ 的黑體的輻射；物體吸收其中的 $a = \varepsilon$ 部分。所以：
+\begin{align*}
+  \text{放出：}\quad & P_{\text{放}} = \varepsilon\sigma AT^4, \\
+  \text{吸收：}\quad & P_{\text{吸}} = \varepsilon\sigma AT_{\text{環境}}^4 \quad (\text{用了克希荷夫定律 } a = \varepsilon) .
+\end{align*}
+相減得\kw{淨輻射}{net radiation}功率：
+\begin{equation}
+  P_{\text{淨}} = \varepsilon\sigma A\left(T^4 - T_{\text{環境}}^4\right) .
+  \label{eq:c3-net}
+\end{equation}
+\begin{symlist}
+  P_{\text{淨}} & 物體經輻射\textbf{淨}失去的功率（W）；為負表示淨吸收（物體比環境冷） \\[3pt]
+  T & 物體表面溫度（K） \\[3pt]
+  T_{\text{環境}} & 包圍物體的牆壁、天空等環境的溫度（K） \\[3pt]
+  \varepsilon,\ \sigma,\ A & 與式~\eqref{eq:c3-SB} 相同
+\end{symlist}
+兩個溫度相等時 $P_{\text{淨}} = 0$：物體放出和吸收剛好抵消，這就是\textbf{輻射平衡}——它與第 1 章的熱平衡一致。
+這回答了本節開頭的問題：室溫下的物體不停地放出每 \si{\square\metre} 約 \SI{400}{W} 的輻射，但同時吸收同樣多，所以淨效果是零，我們感覺不到。
+
+當 $T$ 與 $T_{\text{環境}}$ 接近時，用數學小提醒中的近似，式~\eqref{eq:c3-net} 變成「與溫差成正比」的形式：
+\begin{equation}
+  P_{\text{淨}} \approx h_{\mathrm r}A\,(T - T_{\text{環境}}), \qquad h_{\mathrm r} = 4\varepsilon\sigma\bar{T}^3 .
+  \label{eq:c3-hr}
+\end{equation}
+\begin{symlist}
+  h_{\mathrm r} & \kw{輻射換熱係數}{radiative heat transfer coefficient}（\si{\watt\per\square\metre\per\kelvin}）：把輻射「偽裝」成和對流一樣的形式 \\[3pt]
+  \bar{T} & 兩個溫度的平均（K）
+\end{symlist}
+室溫附近（$\bar{T} \approx \SI{300}{K}$、$\varepsilon \approx 1$），$h_{\mathrm r} \approx 4 \times \num{5.67e-8} \times 300^3 \approx \SI{6}{\watt\per\square\metre\per\kelvin}$，
+與靜止空氣的自然對流（約 2 至 5）\textbf{同一數量級}。所以在室內，輻射和對流對人體散熱一樣重要！這也解釋了 \S\ref{sec:c3-resistance} 的室內空氣膜 $R_{\text{值}} \approx 0.13$：
+$\frac{1}{0.13} \approx 7.7 \approx h_{\mathrm c} + h_{\mathrm r}$，輻射和對流\textbf{並聯}。
+
+\subsection{判斷方法：淨輻射三步法}
+
+\begin{keyidea}[判斷方法：淨輻射三步法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{算放出}：$\varepsilon\sigma AT^4$，$T$ 是物體自己的溫度（一定用 K）。
+  \item[\ding{173}] \textbf{算吸收}：$\varepsilon\sigma AT_{\text{環境}}^4$，$T_{\text{環境}}$ 是「它看見的」環境溫度——牆、窗、天空，而不是空氣。
+  \item[\ding{174}] \textbf{相減}：$P_{\text{淨}} = $ 放出 $-$ 吸收。只有兩者之差才決定物體變冷還是變熱。
+\end{enumerate}
+口訣：\textbf{人人都在發光，淨賺淨蝕看兩邊。}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=6.6cm},
+  lab/.style={align=center, anchor=north, text width=4.6cm}]
+  % ---- 例一：室內 ----
+  \node[panel] at (2.45,0.75) {};
+  \node[font=\small\bfseries] at (2.45,3.75) {例一：室內的人};
+  \draw[line width=3pt, qmorange!40] (0.6,1.4) -- (0.6,3.3) -- (4.3,3.3) -- (4.3,1.4);
+  \draw[thick] (2.45,2.75) circle (0.22);
+  \draw[thick] (2.45,2.53) -- (2.45,1.85) (2.45,1.85) -- (2.2,1.4) (2.45,1.85) -- (2.7,1.4) (2.1,2.3) -- (2.8,2.3);
+  \draw[->, qmred, very thick] (2.75,2.5) -- (3.9,2.5);
+  \draw[->, qmblue, thick] (3.9,2.1) -- (2.75,2.1);
+  \node[font=\scriptsize, qmorange] at (3.5,2.95) {牆 \SI{293}{K}};
+  \node[lab] at (2.45,1.25) {放出 $\propto 306^4$\\吸收 $\propto 293^4$\\[3pt] 淨失 \textcolor{qmred}{約 \SI{115}{W}}};
+  % ---- 例二：冷窗 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,0.75) {};
+  \node[font=\small\bfseries] at (2.45,3.75) {例二：站在冷窗旁};
+  \draw[line width=3pt, qmblue!40] (0.6,1.4) -- (0.6,3.3) -- (4.3,3.3) -- (4.3,1.4);
+  \draw[thick] (2.45,2.75) circle (0.22);
+  \draw[thick] (2.45,2.53) -- (2.45,1.85) (2.45,1.85) -- (2.2,1.4) (2.45,1.85) -- (2.7,1.4) (2.1,2.3) -- (2.8,2.3);
+  \draw[->, qmred, very thick] (2.75,2.5) -- (3.9,2.5);
+  \draw[->, qmblue, thin] (3.9,2.1) -- (2.75,2.1);
+  \node[font=\scriptsize, qmblue] at (3.5,2.95) {窗 \SI{283}{K}};
+  \node[lab] at (2.45,1.25) {放出不變\\吸收 $\propto 283^4$（變少）\\[3pt] 淨失 \textcolor{qmred}{約 \SI{190}{W}}};
+  \end{scope}
+  % ---- 例三：晴夜結霜 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,0.75) {};
+  \node[font=\small\bfseries] at (2.45,3.75) {例三：晴朗夜空下的草};
+  \foreach \s in {(1.0,3.1),(1.8,3.3),(3.2,3.05),(3.9,3.25),(2.6,3.35)} { \fill[qmblue!60] \s circle (0.03); }
+  \fill[qmgreen!40] (0.6,1.4) rectangle (4.3,1.6);
+  \foreach \x in {0.8,1.1,...,4.1} { \draw[qmgreen, thick] (\x,1.6) -- (\x+0.05,1.85); }
+  \draw[->, qmred, very thick] (2.2,1.95) -- (2.2,3.0);
+  \draw[->, qmblue, thin] (2.7,3.0) -- (2.7,1.95);
+  \node[font=\scriptsize, qmblue, anchor=west] at (2.85,2.75) {天空約 \SI{230}{K}};
+  \node[lab] at (2.45,1.25) {草放出 $\propto 275^4$\\天空只回送 $\propto 230^4$\\[3pt] 每 \si{\square\metre} 淨失 \textcolor{qmred}{約 \SI{160}{W}}\\\textcolor{qmred}{$\Rightarrow$ 結霜}};
+  \end{scope}
+\end{tikzpicture}
+\caption{淨輻射三步法的三個例子（紅色粗箭頭：放出；藍色箭頭：吸收；箭頭粗細示意大小）。
+例一：赤裸皮膚（\SI{306}{K}）在 \SI{293}{K} 的房間；例二：同一個人被 \SI{283}{K} 的冷窗包圍，放出不變、吸收變少，淨損失大增；
+例三：晴朗無雲的夜晚，天空的等效溫度遠低於地面，草葉不斷以輻射失熱，即使氣溫在冰點以上也可能結霜。}
+\label{fig:c3-net-three}
+\end{figure}
+
+\begin{example}[人體的淨輻射]
+一個不穿衣服的人，皮膚溫度 \SI{33}{\degreeCelsius}，站在牆壁溫度 \SI{20}{\degreeCelsius} 的房間中。有效的輻射表面積約 \SI{1.5}{\square\metre}（手臂內側等互相「看見」的部分不算），$\varepsilon = 0.97$。
+求 (a) 放出、吸收和淨輻射功率；(b) 若四周牆壁（例如大片冷窗）只有 \SI{10}{\degreeCelsius}，淨輻射是多少？
+\begin{solution}
+先換成開爾文（取整數即可，四次方中 0.15 的影響很小）：皮膚 $T = \SI{306}{K}$，牆 $T_{\text{環境}} = \SI{293}{K}$。
+\textbf{(a)} 由三步法：
+\begin{gather*}
+  P_{\text{放}} = 0.97 \times \num{5.67e-8} \times 1.5 \times 306^4\ \si{W} \approx \SI{723}{W}, \\
+  P_{\text{吸}} = 0.97 \times \num{5.67e-8} \times 1.5 \times 293^4\ \si{W} \approx \SI{608}{W}, \\
+  P_{\text{淨}} \approx 723 - 608 = \SI{115}{W} .
+\end{gather*}
+用近似式~\eqref{eq:c3-hr} 驗算：$h_{\mathrm r} = 4 \times 0.97 \times \num{5.67e-8} \times 299.5^3 \approx 5.91$，$P_{\text{淨}} \approx 5.91 \times 1.5 \times 13 \approx \SI{115}{W}$ $\checkmark$。
+
+\textbf{(b)} $T_{\text{環境}} = \SI{283}{K}$：$P_{\text{淨}} = 0.97 \times \num{5.67e-8} \times 1.5 \times (306^4 - 283^4) \approx \SI{194}{W}$。
+\begin{symlist}
+  P_{\text{放}} & 皮膚放出的紅外線功率——相當於七盞 \SI{100}{W} 燈泡！ \\[3pt]
+  P_{\text{吸}} & 由牆壁吸收回來的功率 \\[3pt]
+  P_{\text{淨}} & 兩者之差：真正的熱損失
+\end{symlist}
+一個人放出的輻射多達 \SI{700}{W}，但吸收回來 \SI{600}{W}，淨損失約 \SI{115}{W}——與靜坐時的產熱（約 \SI{100}{W}）相當，所以赤身處於 \SI{20}{\degreeCelsius} 的房間會覺得涼。
+穿衣後，衣服表面溫度只有約 \SI{28}{\degreeCelsius}，淨輻射大減。(b) 說明冬天坐在大玻璃窗旁會覺得冷，即使室內\textbf{空氣}溫度相同：
+冷窗吸收回送的輻射少，人的淨輻射損失增加約 70\%。這種「輻射冷」溫度計量不出來（溫度計量的是空氣）。
+\end{solution}
+\end{example}
+
+\paragraph{例三：晴夜結霜。}草葉只接觸空氣和天空。晴朗無雲時，天空（高空的大氣很冷，而且對部分紅外線近乎透明，可以「看見」太空）的等效溫度約 \SI{230}{K}。
+一片 \SI{275}{K}（\SI{2}{\degreeCelsius}）的草葉，每 \si{\square\metre} 放出 $0.95\sigma \times 275^4 \approx \SI{308}{W}$，天空只回送約 $0.95\sigma \times 230^4 \approx \SI{151}{W}$，
+淨失約 \SI{160}{W}。草葉很薄、熱容小，會降到比空氣還冷，低於 \SI{0}{\degreeCelsius}，空氣中的水蒸氣就在上面結霜。
+有雲的夜晚，雲底溫度接近地面氣溫，回送的輻射多，就不易結霜——農民都知道「晴夜多霜」。
+
+\textbf{連回前面的結果：}例一的 $h_{\mathrm r} \approx 6$ 與上一節自然對流的 $h_{\mathrm c} \approx 3$ 至 5 相若；兩者並聯，構成 \S\ref{sec:c3-resistance} 的室內空氣膜。
+\textbf{生活類比：}淨輻射像兩個人互相擲波子：每人每秒擲出的數目取決於自己的「體溫」（$T^4$）。兩人一樣熱，擲出和收到一樣多，誰也沒有損失；
+對面的人冷一點，他擲過來的就少，你的「波子」就一點點流失。
+
+\subsection{更多例題}
+
+\begin{example}[白熾燈鎢絲有多大？]
+一個 \SI{100}{W} 的白熾燈泡，鎢絲溫度約 \SI{2800}{K}，發射率約 0.35。若電功率全部以輻射放出（忽略環境回送，它與 $2800^4$ 相比微不足道），鎢絲的表面積是多少？
+\begin{solution}
+由式~\eqref{eq:c3-SB} 解出 $A$：
+\[ A = \frac{P}{\varepsilon\sigma T^4} = \frac{100}{0.35 \times \num{5.67e-8} \times 2800^4}\ \si{\square\metre} \approx \SI{8.2e-5}{\square\metre} = \SI{82}{\square\milli\metre}. \]
+\begin{symlist}
+  P & 電功率 \SI{100}{W}，穩定時全部變成輻射（還有少量經燈座傳導和經燈泡內氣體對流散走） \\[3pt]
+  \varepsilon & 鎢在高溫的發射率約 0.35 \\[3pt]
+  A & 鎢絲的表面積，\SI{1}{\square\milli\metre} $=$ \SI{1e-6}{\square\metre}
+\end{symlist}
+\SI{82}{\square\milli\metre} 大約是一條長約 \SI{0.5}{m}、直徑 \SI{0.05}{mm} 的細絲的表面積（$\pi \times 0.05 \times 500 \approx 79$）——所以鎢絲要繞成雙重螺旋才放得進燈泡。
+環境（\SI{300}{K}）回送的輻射與鎢絲放出的之比是 $\left(\frac{300}{2800}\right)^4 \approx 0.00013$，確實可以忽略。
+\end{solution}
+\end{example}
+
+\begin{example}[太陽的總功率與太陽常數]
+太陽可視為黑體，半徑 \SI{6.96e8}{m}，表面溫度 \SI{5772}{K}。地球與太陽的平均距離 \SI{1.496e11}{m}。
+(a) 太陽每秒放出多少能量？(b) 在地球軌道上，每 \si{\square\metre} 垂直於陽光的面積每秒接收多少能量？
+\begin{solution}
+\textbf{(a)} 球面積 $A = 4\pi R_{\odot}^2$：
+\[ P_{\odot} = \sigma \cdot 4\pi R_{\odot}^2 \cdot T^4 = \num{5.67e-8} \times 4\pi \times (\num{6.96e8})^2 \times 5772^4\ \si{W} \approx \SI{3.83e26}{W}. \]
+\textbf{(b)} 這些能量向四面八方射出，到達距離 $d$ 時，平均分佈在半徑 $d$ 的大球面上：
+\[ S = \frac{P_{\odot}}{4\pi d^2} = \frac{\num{3.83e26}}{4\pi \times (\num{1.496e11})^2}\ \si{\watt\per\square\metre} \approx \SI{1360}{\watt\per\square\metre}. \]
+\begin{symlist}
+  P_{\odot} & 太陽的總輻射功率，天文學叫\kw{光度}{luminosity}（W）；$\odot$ 是太陽的符號 \\[3pt]
+  R_{\odot} & 太陽半徑（m） \\[3pt]
+  S & 地球軌道上的\kw{太陽常數}{solar constant}（\si{\watt\per\square\metre}）；實測值約 \SI{1361}{\watt\per\square\metre} \\[3pt]
+  4\pi d^2 & 半徑為日地距離的球面面積：能量越走越「稀」，與距離平方成反比
+\end{symlist}
+計算結果與衛星實測的 \SI{1361}{\watt\per\square\metre} 完全吻合。\SI{3.83e26}{W} 是個難以想像的數字：太陽一秒放出的能量，足夠人類文明用約 60 萬年
+（全球每年用能約 \SI{6e20}{J}）。地球只截取了其中約 20 億分之一。\S\ref{sec:c3-earth} 會用 $S$ 算出地球的溫度。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「只有熱的東西才會發出輻射」]
+\textbf{所有溫度高於絕對零度的物體都在輻射。}冰塊、你的手機、宇宙中的塵埃都在輻射。冰塊每 \si{\square\metre} 放出約 \SI{300}{W}，只是周圍的物體放出更多，
+所以冰塊淨吸收、慢慢融化。熱像儀能在全黑中「看見」冷的物體，正是因為它們也在發出紅外線。
+\textbf{正確說法：}「越熱的物體輻射越強（$T^4$），但所有物體都在輻射；決定冷熱的是淨輻射。」
+\end{think}
+
+\begin{think}[常見誤解二：「黑色衣服一定比白色衣服熱」]
+\textbf{在太陽下是對的，在陰影中不一定。}陽光主要是可見光和近紅外線，黑色吸收較多，所以在太陽下黑衣較熱。
+但人體和衣服自己放出的是\textbf{遠紅外線}，在這個波段，黑色和白色布料的發射率\textbf{都}約 0.9。所以在室內或晚上，黑衣和白衣的輻射散熱幾乎一樣。
+\textbf{正確說法：}「顏色（可見光的反射）只影響吸收陽光；對室溫物體的紅外輻射，顏色幾乎無關。」
+\end{think}
+
+\begin{think}[常見誤解三：「熱輻射就是有危險的核輻射」]
+\textbf{不是同一回事。}中文的「輻射」泛指一切向外射出的東西。熱輻射是電磁波，主要是紅外線，能量很低，不會令原子電離；
+核輻射（冊E）包括 α、β 粒子和高能的 γ 射線，能令原子電離、破壞 DNA。暖爐、人體、太陽的熱輻射都不是核輻射。
+\textbf{正確說法：}「熱輻射是物體因為溫度而發出的電磁波，主要是紅外線。」
+\end{think}
+
+\begin{physmeaning}[物理意義：輻射是宇宙中最普遍的傳熱方式]
+\textbf{1. 宇宙中大部分地方是真空，只有輻射能傳熱。}恆星的能量、行星的溫度、宇宙微波背景（\SI{2.7}{K}），全都由輻射主宰。
+
+\textbf{2. $T^4$ 令輻射在高溫時壓倒一切。}室溫附近，輻射與自然對流相若；到了 \SI{1000}{K}，輻射增加約 100 倍，而傳導和對流只按溫差線性增加。
+所以火爐、燈絲、熔岩、太陽都以輻射為主。
+
+\textbf{3. 克希荷夫定律把「吸收」和「發射」綁在一起。}這是熱力學第二定律的直接結果，也是設計一切熱控制表面的原則：想保溫就要反光（低 $\varepsilon$），想散熱或吸熱就要黑（高 $\varepsilon$）。
+
+\textbf{接近理想的例子：}太陽、宇宙微波背景（近乎完美的黑體）、人的皮膚在紅外線中。\textbf{偏離的例子：}拋光的金屬（$\varepsilon$ 很小）、玻璃對可見光透明。
+
+\textbf{科技應用：}熱像儀、紅外線額溫槍、太陽能熱水器、人造衛星的熱控塗層、低輻射節能玻璃、在屋頂塗上能強烈反射陽光又能有效放出紅外線的「冷屋頂」塗料。
+\end{physmeaning}
+
+\begin{simplebox}
+任何有溫度的東西都在發出看不見的紅外線，越熱發得越多，而且是以溫度的四次方增加：溫度加倍，輻射變 16 倍。
+但每樣東西也在吸收別人發出的紅外線，所以真正決定你變冷還是變熱的，是「發出去的」減去「收回來的」。
+黑色的表面吸得多也發得多；銀色的表面反光，吸得少也發得少——所以保溫瓶鍍銀。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 斯特凡—波茲曼定律：$P = \varepsilon\sigma AT^4$，$\sigma = \SI{5.67e-8}{\watt\per\square\metre\per\kelvin\tothe{4}}$，$T$ 一定用 K。
+  \item 克希荷夫：吸收率 $=$ 發射率。好吸收體 $=$ 好發射體；好反射體 $=$ 差發射體。
+  \item 淨輻射 $P_{\text{淨}} = \varepsilon\sigma A(T^4 - T_{\text{環境}}^4)$；溫差小時 $\approx h_{\mathrm r}A\,\Delta T$，$h_{\mathrm r} = 4\varepsilon\sigma\bar{T}^3 \approx 6$（室溫）。
+  \item 判斷方法：淨輻射三步法。赤身的人在 \SI{20}{\degreeCelsius} 房間淨輻射約 \SI{115}{W}；太陽總功率 \SI{3.83e26}{W}，太陽常數約 \SI{1361}{\watt\per\square\metre}。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{黑體與維恩位移定律}
+\label{sec:c3-blackbody}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節只關心輻射的\textbf{總量} $\varepsilon\sigma AT^4$。但輻射不是單一的東西，它是由各種波長的電磁波混合而成的：燒紅的鐵是紅色的，太陽是白色的，
+人體的輻射完全看不見。本節看輻射在各個波長上怎樣分佈——\textbf{黑體光譜}，並學會用它的峰值「讀出」溫度（維恩位移定律）。
+冊E 第 1 章用這條光譜打開了量子力學的大門；本章不重複普朗克的推導，而是把光譜當作一件\textbf{量度溫度的工具}來使用。
+\end{bridge}
+
+\subsection{問題：顏色和溫度有什麼關係？}
+
+鐵匠看鐵的顏色就知道它有多熱：暗紅約 \SI{900}{K}，橙黃約 \SI{1300}{K}，接近白色約 \SI{1600}{K} 以上。
+天文學家看恆星的顏色，就知道它表面有多熱：紅色的參宿四約 \SI{3500}{K}，藍白色的參宿七超過 \SI{11000}{K}。
+醫院的紅外線額溫槍不接觸皮膚，一秒就讀出體溫。這些方法背後都是同一條規律。要理解它，先要知道「理想的輻射體」長什麼樣子。
+
+\subsection{黑體：理想的輻射體}
+
+\begin{definition}[黑體]
+能夠\textbf{完全吸收}所有波長的入射輻射、不反射任何光的理想物體，叫做\kw{黑體}{blackbody}（$\varepsilon = a = 1$）。
+由克希荷夫定律，它也是同溫度下\textbf{輻射最強}的物體。黑體輻射的光譜（各波長的強度分佈）\textbf{只由溫度決定}，與材料無關。
+\end{definition}
+
+冊E 第 1 章介紹過實現黑體的方法：一個內壁溫度均勻、只開了一個小孔的空腔。光從小孔進去後在內部多次反射，幾乎不可能再跑出來，
+所以小孔是近乎完美的吸收體；把空腔加熱，從小孔漏出的光就是黑體輻射（又叫\kw{空腔輻射}{cavity radiation}）。
+煉鋼爐上的觀察孔、燒紅的木炭、太陽、宇宙微波背景都很接近黑體。
+
+\conceptcard{黑體}{blackbody}
+{完全吸收一切入射輻射的理想物體。它的輻射光譜只由溫度決定，在每一個波長上都是同溫物體中最強的。總輻射 $\sigma AT^4$（$\varepsilon = 1$）。}
+{加熱空腔的小孔；太陽（約 \SI{5772}{K}）；宇宙微波背景（\SI{2.725}{K}，已知最完美的黑體光譜）；在紅外線中，人的皮膚（$\varepsilon \approx 0.98$）。}
+{定義「色溫」（燈泡包裝上的 \SI{2700}{K}、\SI{6500}{K}）；校準紅外線測溫儀和熱像儀的標準黑體爐；天文學由顏色估計恆星溫度；量子力學的起點（冊E 第 1 章）。}
+{\textbf{沒有口音的標準普通話}：真實物體的輻射都帶着各自的「口音」（發射率、特定波長的吸收帶），黑體則是一把標準尺——只由溫度決定、人人一樣的「標準發音」。}
+
+\subsection{實驗事實：黑體光譜}
+
+把空腔加熱到不同溫度，量度小孔輻射在各個波長的強度，得到圖~\ref{fig:c3-bb-spectra} 的曲線。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=13cm, height=8cm, axis lines=left,
+  xlabel={波長 $\lambda$（\si{\micro\metre}）}, ylabel={單位波長的輻射強度（相對值）},
+  xmin=0, xmax=2.5, ymin=0, ymax=1.2, ytick=\empty,
+  samples=200, domain=0.12:2.5, clip=false,
+  legend style={at={(0.98,0.45)}, anchor=north east, font=\small, draw=qmgray!50, fill=white}]
+  \fill[qmpurple!8] (axis cs:0,0) rectangle (axis cs:0.4,1.12);
+  \shade[left color=violet!30, right color=red!30, middle color=green!22] (axis cs:0.4,0) rectangle (axis cs:0.7,1.12);
+  \fill[red!5] (axis cs:0.7,0) rectangle (axis cs:2.5,1.12);
+  \node[font=\scriptsize, qmpurple] at (axis cs:0.2,1.16) {紫外線};
+  \node[font=\scriptsize] at (axis cs:0.55,1.16) {可見光};
+  \node[font=\scriptsize, red!60!black] at (axis cs:1.6,1.16) {紅外線};
+  \addplot[qmred, very thick] {(1/x^5/(exp(14388/(x*5800))-1))/0.22569};
+  \addlegendentry{\SI{5800}{K}（近似太陽）}
+  \addplot[qmorange, very thick] {(1/x^5/(exp(14388/(x*4500))-1))/0.22569};
+  \addlegendentry{\SI{4500}{K}}
+  \addplot[qmblue, very thick] {(1/x^5/(exp(14388/(x*3500))-1))/0.22569};
+  \addlegendentry{\SI{3500}{K}}
+  \addplot[black, dashed, thick, domain=0.5:0.9, forget plot] {(0.4997/x)^5};
+  \fill (axis cs:0.4997,1.0) circle (2pt);
+  \fill (axis cs:0.644,0.2811) circle (2pt);
+  \fill (axis cs:0.828,0.0800) circle (2pt);
+  \node[font=\small, align=left, text=qmgreen!60!black, anchor=west] (a1) at (axis cs:0.95,1.03) {\ding{172} 峰值 $\lambda_{\max}$ 隨溫度升高向短波長移};
+  \draw[->, qmgreen!60!black, thick] (a1.west) -- (axis cs:0.53,1.0);
+  \node[font=\small, align=left, text=qmgreen!60!black, anchor=west] (a2) at (axis cs:1.25,0.66) {\ding{173} 曲線下的面積 $\propto T^4$};
+  \draw[->, qmgreen!60!black, thick] (a2.west) -- (axis cs:0.85,0.45);
+  \node[font=\small, align=center, text=qmgreen!60!black] at (axis cs:1.75,0.86) {\ding{174} 曲線從不相交：較熱的在每個波長都較強};
+\end{axis}
+\end{tikzpicture}
+\caption{三個溫度的黑體光譜（以 \SI{5800}{K} 的峰值為 1）。黑點是峰值，黑色虛線顯示峰值隨溫度移動。
+\ding{172} 溫度越高，峰值越往短波長（藍色）方向移——維恩位移定律；\ding{173} 曲線下的總面積代表總輻射，與 $T^4$ 成正比——斯特凡—波茲曼定律；
+\ding{174} 較熱的黑體在\textbf{每一個}波長上都比較冷的強。背景色帶標出紫外線、可見光和紅外線。}
+\label{fig:c3-bb-spectra}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c3-bb-spectra}：
+\begin{itemize}
+  \item \ding{172} \textbf{峰值會移動。}\SI{5800}{K} 的峰值約在 \SI{0.50}{\micro\metre}（\SI{500}{nm}，藍綠色），\SI{3500}{K} 的峰值約在 \SI{0.83}{\micro\metre}（已在紅外線中）。
+        溫度越高，峰值波長越短。這就是鐵越熱越由紅變白的原因。
+  \item \ding{173} \textbf{面積增長得極快。}\SI{5800}{K} 的曲線遠遠高過 \SI{3500}{K} 的：溫度比 1.66，面積比 $1.66^4 \approx 7.5$。這就是上一節的 $T^4$ 定律。
+  \item \ding{174} \textbf{曲線從不相交。}較熱的黑體在每個波長上都更亮——包括長波長的紅外線。所以「加熱令紅外線變少」是錯的：它令所有波長都增加，只是短波長增加得更多。
+\end{itemize}
+
+\subsection{維恩位移定律}
+
+1893 年，德國物理學家\kw{維恩}{Wilhelm Wien}發現峰值波長與絕對溫度成反比：
+\begin{equation}
+  \lambda_{\max}T = b, \qquad b = \SI{2.898e-3}{\metre\kelvin} .
+  \label{eq:c3-wien}
+\end{equation}
+\begin{symlist}
+  \lambda_{\max} & 黑體光譜（按單位波長計算的強度）最高點所對應的波長（m）；本章 $\lambda$ 一律表示波長 \\[3pt]
+  T & 黑體的絕對溫度（K） \\[3pt]
+  b & \kw{維恩常數}{Wien's constant}，\SI{2.898e-3}{\metre\kelvin}（米開爾文，即 m 乘 K，不是毫開爾文）
+\end{symlist}
+這就是\kw{維恩位移定律}{Wien's displacement law}：溫度加倍，峰值波長減半。
+把它寫成 $\lambda_{\max} = \frac{b}{T}$ 比較容易記：分子是固定的 \SI{2898}{\micro\metre\kelvin}，所以
+\begin{center}
+\SI{2898}{K} $\to$ \SI{1}{\micro\metre}；\qquad \SI{290}{K} $\to$ 約 \SI{10}{\micro\metre}；\qquad \SI{5800}{K} $\to$ 約 \SI{0.5}{\micro\metre}。
+\end{center}
+
+\begin{mathnote}[為什麼 $\lambda_{\max} \propto \frac{1}{T}$？一個不用微積分的理由（選讀）]
+冊E 第 1 章說：光由一顆顆能量為 $E = \frac{hc}{\lambda}$ 的光子組成（$h$ 是普朗克常數，$c$ 是光速）。
+第 5 章 \S5.4 會說：溫度 $T$ 時，熱運動的「典型能量」是 $\kB T$（$\kB$ 是波茲曼常數）。
+所以黑體最常放出的光子，能量應該是 $\kB T$ 的幾倍：
+\[ \frac{hc}{\lambda_{\max}} \approx (\text{某個數}) \times \kB T \quad\Rightarrow\quad \lambda_{\max} \approx \frac{hc}{(\text{某個數})\,\kB}\cdot\frac{1}{T} . \]
+右邊的 $\frac{1}{T}$ 就是維恩定律的形式。那「某個數」要由普朗克定律求最大值得出（需要冊A 第 5 章的導數），結果是 4.965：
+\[ b = \frac{hc}{4.965\,\kB} = \frac{\num{6.626e-34} \times \num{3.00e8}}{4.965 \times \num{1.38e-23}}\ \si{\metre\kelvin} \approx \SI{2.90e-3}{\metre\kelvin}, \]
+\begin{symlist}
+  h & 普朗克常數 \SI{6.626e-34}{\joule\second}（冊E） \\[3pt]
+  c & 光速 \SI{3.00e8}{\metre\per\second} \\[3pt]
+  \kB & 波茲曼常數 \SI{1.38e-23}{\joule\per\kelvin}（第 4、5 章）
+\end{symlist}
+與實驗值一致。例如太陽峰值的光子能量約 \SI{2.5}{eV}，約是太陽表面 $\kB T$（約 \SI{0.50}{eV}）的 5 倍。
+\end{mathnote}
+
+\begin{mathnote}[曲線下的面積與 $T^4$（選讀）]
+冊A 第 7 章說：把一條曲線下的面積「加起來」，就是積分。黑體光譜曲線下的面積，就是各波長輻射的總和，即總輻射 $\sigma T^4$。
+我們可以不用積分，就看出面積為什麼 $\propto T^4$：
+\begin{itemize}
+  \item \textbf{寬度}：由維恩定律，整條曲線的位置按 $\frac{1}{T}$ 縮放，所以它的「寬度」$\propto \frac{1}{T}$。
+  \item \textbf{高度}：由普朗克定律（冊E），峰值的高度 $\propto T^5$。例如 \SI{6000}{K} 的峰值是 \SI{3000}{K} 的 $2^5 = 32$ 倍（用普朗克公式數值驗證，比值正是 32）。
+  \item \textbf{面積} $\approx$ 高度 $\times$ 寬度 $\propto T^5 \times \frac{1}{T} = T^4$。
+\end{itemize}
+所以斯特凡—波茲曼定律和維恩位移定律其實是同一條曲線的兩個側面：一個看面積，一個看位置。
+\end{mathnote}
+
+\begin{keyidea}[預告：普朗克定律（冊E 第 1 章）]
+黑體光譜的完整公式是普朗克在 1900 年得到的：
+\[ u_\lambda \propto \frac{1}{\lambda^5}\cdot\frac{1}{\ee^{\frac{hc}{\lambda\kB T}} - 1} . \]
+\begin{symlist}
+  u_\lambda & 單位波長的輻射能量密度（圖~\ref{fig:c3-bb-spectra} 的縱軸） \\[3pt]
+  h,\ c,\ \kB & 普朗克常數、光速、波茲曼常數 \\[3pt]
+  \frac{hc}{\lambda\kB T} & 光子能量 $\frac{hc}{\lambda}$ 與熱能 $\kB T$ 之比：短波長時很大，指數令曲線急降
+\end{symlist}
+本章\textbf{不推導}它。冊E 第 1 章說明了古典物理（能量均分，本冊第 6 章）怎樣預測短波長處輻射趨向無限大（紫外災變），
+以及普朗克怎樣假設能量「一份一份」地交換，得到這條與實驗完全吻合的曲線。圖~\ref{fig:c3-bb-spectra} 的曲線就是用這條公式畫的；
+維恩定律和斯特凡—波茲曼定律都可以由它推出。本章把這兩條定律當作「實驗事實」使用即可。
+\end{keyidea}
+
+\subsection{判斷方法：由峰值讀溫度}
+
+\begin{keyidea}[判斷方法：峰值讀溫法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{找峰值}：量出（或查出）物體輻射最強的波長 $\lambda_{\max}$。
+  \item[\ding{173}] \textbf{除一除}：$T = \frac{b}{\lambda_{\max}} = \frac{\SI{2898}{\micro\metre\kelvin}}{\lambda_{\max}}$。
+  \item[\ding{174}] \textbf{反過來用}：知道溫度，就知道它主要在哪個波段發光——紫外、可見、紅外還是微波——從而選擇合適的偵測器。
+\end{enumerate}
+口訣：\textbf{兩千九百除峰值，就是溫度。}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=14cm, height=7.2cm, axis lines=left, xmode=log, log basis x=10,
+  xmin=0.08, xmax=12000, ymin=0, ymax=1.35, ytick={0,0.5,1},
+  xlabel={波長 $\lambda$（\si{\micro\metre}，對數尺度）}, ylabel={強度（各自以峰值為 1）},
+  xtick={0.1,1,10,100,1000,10000}, xticklabels={0.1,1,10,100,1000,10000},
+  clip=false, samples=120]
+  \fill[green!12] (axis cs:0.4,0) rectangle (axis cs:0.7,1.25);
+  \addplot[qmred, very thick, domain=-0.7:1.3, variable=t] ({0.502*10^t}, {142.31/((10^t)^5*(exp(4.965/(10^t))-1))});
+  \addplot[qmorange, very thick, domain=-0.7:1.3, variable=t] ({9.35*10^t}, {142.31/((10^t)^5*(exp(4.965/(10^t))-1))});
+  \addplot[qmblue, very thick, domain=-0.7:1.3, variable=t] ({1063*10^t}, {142.31/((10^t)^5*(exp(4.965/(10^t))-1))});
+  \node[qmred, align=center, anchor=south] at (axis cs:0.502,1.02) {\ding{172} 太陽 \SI{5772}{K}\\峰值 \SI{0.50}{\micro\metre}};
+  \node[qmorange, align=center, anchor=south] at (axis cs:9.35,1.02) {\ding{173} 人體 \SI{310}{K}\\峰值 \SI{9.3}{\micro\metre}};
+  \node[qmblue, align=center, anchor=south] at (axis cs:1063,1.02) {\ding{174} 宇宙背景 \SI{2.725}{K}\\峰值 \SI{1.06}{mm}};
+\end{axis}
+\end{tikzpicture}
+\caption{峰值讀溫法的三個例子。橫軸是對數尺度，每條曲線各自以峰值為 1；淺綠色帶是可見光（\SI{0.4}{\micro\metre} 至 \SI{0.7}{\micro\metre}）。在對數尺度下，三條黑體曲線的\textbf{形狀完全相同}，只是左右平移：
+溫度每升高 10 倍，整條曲線向左移一大格。\ding{172} 太陽的峰值在可見光中；\ding{173} 人體的峰值在約 \SI{9.3}{\micro\metre} 的遠紅外線；
+\ding{174} 宇宙微波背景的峰值在約 \SI{1}{mm}，屬於微波。}
+\label{fig:c3-wien-three}
+\end{figure}
+
+\paragraph{例一：太陽。}\ding{172} 陽光光譜的峰值約在 \SI{0.50}{\micro\metre}。\ding{173} $T = \frac{2898}{0.502} \approx \SI{5770}{K}$。
+\ding{174} 峰值落在可見光正中——人類的眼睛演化成對這個波段最敏感，並非巧合。符號：$\lambda_{\max}$ 用 \si{\micro\metre}，$b$ 用 \si{\micro\metre\kelvin}，單位自動一致。
+
+\paragraph{例二：人體。}\ding{174} 反過來用：$T = \SI{310}{K}$，$\lambda_{\max} = \frac{2898}{310} \approx \SI{9.3}{\micro\metre}$，在遠紅外線中，眼睛看不見。
+所以夜視熱像儀和額溫槍都設計成對 \SI{8}{\micro\metre} 至 \SI{14}{\micro\metre} 的波段敏感——剛好包住人體輻射的峰值（例題 3.18）。
+
+\paragraph{例三：宇宙微波背景。}1965 年，彭齊亞斯和威爾遜意外地發現，天空每個方向都有微弱的微波雜訊。後來量得它的光譜是一條完美的黑體曲線，峰值約 \SI{1.06}{mm}：
+$T = \frac{2898}{1063} \approx \SI{2.73}{K}$。這是宇宙大爆炸後約 38 萬年留下的「餘暉」，隨着宇宙膨脹，波長被拉長了約 1100 倍，由當時約 \SI{3000}{K} 的可見光和近紅外線變成今天的微波。
+
+\textbf{連回前面：}三條曲線在對數尺度下形狀一樣，這正是「黑體光譜只由溫度決定」的圖像：溫度只是把同一條曲線左右平移（維恩）和上下放大（斯特凡—波茲曼）。
+\textbf{生活類比：}黑體光譜像一首固定的歌，溫度是「變調」的旋鈕：溫度越高，整首歌升得越高音（波長越短），也唱得越大聲（$T^4$）；但旋律——曲線的形狀——永遠不變。
+
+\subsection{例題}
+
+\begin{example}[三個峰值波長]
+求下列黑體的峰值波長，並指出它落在哪一個波段：(a) 太陽表面 \SI{5772}{K}；(b) 人體皮膚 \SI{310}{K}；(c) 宇宙微波背景 \SI{2.725}{K}；(d) 暗紅色的電爐 \SI{1000}{K}。
+\begin{solution}
+由式~\eqref{eq:c3-wien}，$\lambda_{\max} = \frac{b}{T}$：
+\begin{gather*}
+  \text{(a)}\ \frac{\num{2.898e-3}}{5772}\ \si{m} \approx \SI{5.02e-7}{m} = \SI{502}{nm}\ (\text{可見光，藍綠}); \\
+  \text{(b)}\ \frac{\num{2.898e-3}}{310}\ \si{m} \approx \SI{9.35}{\micro\metre}\ (\text{遠紅外線}); \\
+  \text{(c)}\ \frac{\num{2.898e-3}}{2.725}\ \si{m} \approx \SI{1.06}{mm}\ (\text{微波}); \\
+  \text{(d)}\ \frac{\num{2.898e-3}}{1000}\ \si{m} \approx \SI{2.90}{\micro\metre}\ (\text{紅外線}).
+\end{gather*}
+\begin{symlist}
+  b & 維恩常數 \SI{2.898e-3}{\metre\kelvin} \\[3pt]
+  \lambda_{\max} & 峰值波長；$\SI{1}{nm} = \SI{1e-9}{m}$，$\SI{1}{\micro\metre} = \SI{1e-6}{m}$
+\end{symlist}
+(d) 值得注意：\SI{1000}{K} 的電爐看起來是暗紅色的，但它的峰值在 \SI{2.9}{\micro\metre}，遠在紅外線中。我們看到的紅光只是曲線短波長一側的「尾巴」剛好伸入可見光的紅端。
+它的輻射絕大部分是看不見的紅外線——所以烤爐烤熟食物，靠的主要是紅外線。
+\end{solution}
+\end{example}
+
+\begin{example}[紅超巨星與藍白巨星]
+(a) 一顆紅超巨星（數據接近參宿四）表面溫度約 \SI{3500}{K}，一顆藍白巨星（接近參宿七）約 \SI{12000}{K}。求兩者的峰值波長。
+(b) 若兩顆星半徑相同，總輻射功率之比是多少？
+(c) 天文學家量得那顆紅超巨星的總功率約是太陽的 \num{1.0e5} 倍。它的半徑是太陽的多少倍？（太陽表面 \SI{5772}{K}。）
+\begin{solution}
+\textbf{(a)} $\lambda_{\text{紅}} = \frac{2898}{3500} \approx \SI{0.83}{\micro\metre}$（近紅外線，可見光中偏紅）；$\lambda_{\text{藍}} = \frac{2898}{12000} \approx \SI{0.24}{\micro\metre}$（紫外線，可見光中偏藍）。
+
+\textbf{(b)} 同樣半徑即同樣面積，$P \propto T^4$：$\frac{P_{\text{藍}}}{P_{\text{紅}}} = \left(\frac{12000}{3500}\right)^4 \approx 138$。
+
+\textbf{(c)} $P = \sigma \cdot 4\pi R^2 \cdot T^4$，所以 $R^2 \propto \frac{P}{T^4}$，即
+\[ \frac{R}{R_{\odot}} = \sqrt{\frac{P}{P_{\odot}}}\left(\frac{T_{\odot}}{T}\right)^2 = \sqrt{\num{1.0e5}} \times \left(\frac{5772}{3500}\right)^2 \approx 316 \times 2.72 \approx 860 . \]
+\begin{symlist}
+  P,\ P_{\odot} & 恆星與太陽的總輻射功率（W） \\[3pt]
+  R,\ R_{\odot} & 恆星與太陽的半徑（m） \\[3pt]
+  T,\ T_{\odot} & 表面溫度（K）
+\end{symlist}
+一顆比太陽\textbf{冷}的恆星，功率卻是太陽的十萬倍，唯一的解釋是它極其巨大：半徑約是太陽的 860 倍——若放在太陽的位置，它會吞沒水星、金星、地球和火星的軌道。
+這就是天文學家「量」恆星大小的方法：顏色給出溫度，亮度（及距離）給出功率，斯特凡—波茲曼定律給出半徑。
+\end{solution}
+\end{example}
+
+\begin{example}[額溫槍與發射率設定]
+額溫槍對 \SI{8}{\micro\metre} 至 \SI{14}{\micro\metre} 的紅外線敏感。
+(a) 峰值波長落在這個範圍內的黑體，溫度範圍是多少？(b) 額溫槍量度皮膚放出的輻射功率，再用 $P \propto \varepsilon T^4$ 反推溫度。
+若皮膚的真實發射率是 0.98，但槍內設定為 0.95，體溫 \SI{310.0}{K} 的人會被讀成多少？（忽略環境輻射的反射。）
+\begin{solution}
+\textbf{(a)} $T = \frac{b}{\lambda_{\max}}$：\SI{8}{\micro\metre} 對應 $\frac{2898}{8} \approx \SI{362}{K}$，\SI{14}{\micro\metre} 對應 $\frac{2898}{14} \approx \SI{207}{K}$。
+即約 \SI{207}{K} 至 \SI{362}{K}（\SI{-66}{\degreeCelsius} 至 \SI{89}{\degreeCelsius}），正好包括日常環境和人體溫度。
+
+\textbf{(b)} 槍接收到的功率 $\propto 0.98\,T^4$，它以為發射率是 0.95，所以計算 $0.95\,T'^4 = 0.98\,T^4$：
+\[ T' = T\left(\frac{0.98}{0.95}\right)^{\frac{1}{4}} = 310.0 \times 1.0078\ \si{K} \approx \SI{312.4}{K}. \]
+\begin{symlist}
+  T & 真實溫度 \SI{310.0}{K} \\[3pt]
+  T' & 額溫槍顯示的溫度（K） \\[3pt]
+  \left(\frac{0.98}{0.95}\right)^{\frac{1}{4}} & 發射率之比開四次方根：四次方令誤差被「壓小」4 倍
+\end{symlist}
+讀數高了約 \SI{2.4}{K}——正常體溫被讀成發燒！雖然四次方根把 3\% 的發射率誤差壓縮成不到 1\% 的溫度誤差，但對體溫來說，1\% 已經太大。
+（實際的槍會部分補償環境反射，誤差較小，但原理相同。）所以紅外線測溫儀都要設定被測物的發射率；量度拋光金屬（$\varepsilon \approx 0.05$）時，讀數會錯得離譜。
+\end{solution}
+\end{example}
+
+\subsection{色溫與燈泡的效率}
+
+燈泡包裝上的「色溫」借用了黑體的語言：\SI{2700}{K} 的暖黃光，是指「顏色與 \SI{2700}{K} 的黑體相同」；\SI{6500}{K} 的冷白光接近正午的日光。
+這對白熾燈是真實的溫度（鎢絲的光譜形狀大致接近黑體，只是整體打了折扣 $\varepsilon$），對 LED 則只是描述顏色。
+
+黑體光譜還解釋了為什麼白熾燈效率很低。用普朗克公式計算，黑體輻射落在可見光（\SI{400}{nm} 至 \SI{700}{nm}）的比例如下：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+黑體溫度（K） & 2000 & 2800 & 3500 & 5772（太陽） & \num{10000} \\
+\midrule
+可見光所佔比例 & 0.8\% & 6\% & 14\% & 37\% & 33\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\SI{2800}{K} 的鎢絲只有約 6\% 的輻射是可見光，其餘 90\% 以上是紅外線（熱）。想提高比例就要把鎢絲加熱到更接近太陽的溫度，但鎢在約 \SI{3700}{K} 就會熔化。
+這是白熾燈被 LED（不靠溫度發光）取代的根本原因。另一方面，太陽的溫度令它有 37\% 的輻射落在可見光，比例接近最大值（最大約 39\%，在約 \SI{7000}{K} 時）；
+溫度再高，峰值移入紫外線，可見光的比例反而下降（\SI{10000}{K} 時只有 33\%）。
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「太陽光譜的峰值在綠色，所以太陽是綠色的」]
+\textbf{不是。}我們看到的顏色，是眼睛把\textbf{所有}可見波長混合後的感覺。太陽的光譜在整個可見光範圍都相當強，峰值附近的曲線很平，
+混合起來就是白色（大氣散射掉部分藍光，所以在地面看略偏黃）。「峰值在哪裏」和「看起來是什麼顏色」是兩回事。
+\textbf{正確說法：}峰值波長告訴我們溫度；顏色是整條光譜在可見光部分的混合。
+\end{think}
+
+\begin{think}[常見誤解二：「紅色的星比藍色的星熱」]
+\textbf{剛好相反。}日常生活中紅色代表「熱」（水龍頭的紅色標記），但對黑體，紅色表示峰值在長波長，即溫度\textbf{較低}（約 \SI{3000}{K}）；
+藍白色表示峰值在短波長，溫度\textbf{較高}（超過 \SI{10000}{K}）。煤氣爐的火焰也是藍色部分比黃色部分熱。
+\textbf{正確說法：}黑體越熱，顏色依次是暗紅 $\to$ 橙 $\to$ 黃白 $\to$ 白 $\to$ 藍白。
+\end{think}
+
+\begin{think}[常見誤解三：「物體加熱後，短波長增加，長波長的輻射就減少」]
+\textbf{不對。}圖~\ref{fig:c3-bb-spectra} 的曲線從不相交：較熱的黑體在\textbf{每一個}波長都更強，包括紅外線和無線電波。
+峰值向短波長移，是因為短波長部分增加得\textbf{特別}快，而不是長波長部分減少了。
+\textbf{正確說法：}升溫令整條曲線升高，並把峰值推向短波長。
+\end{think}
+
+\begin{physmeaning}[物理意義：黑體光譜是宇宙的溫度計]
+\textbf{1. 只由溫度決定。}黑體光譜與材料無關，所以它是一把通用的溫度計：只要看得到光，不論多遠、多熱，都可以量出溫度。
+我們就是這樣知道太陽表面約 \SI{5800}{K}、宇宙背景只有 \SI{2.7}{K} 的。
+
+\textbf{2. 它是古典物理與量子物理的交界。}維恩定律和斯特凡—波茲曼定律可以部分由熱力學得出，但曲線的\textbf{形狀}（尤其短波長的急降）
+只能用量子假設解釋。這正是冊E 第 1 章的故事，也是本冊第 6 章「能量均分失敗」的最佳例子。
+
+\textbf{接近理想的例子：}宇宙微波背景、太陽、空腔小孔。\textbf{偏離的例子：}霓虹燈、鈉燈（只在幾條特定波長發光）；地球大氣（在某些紅外線波段強烈吸收，\S\ref{sec:c3-earth}）。
+
+\textbf{科技應用：}紅外線測溫、熱像儀、恆星物理、色溫標準、衛星遙測海面溫度、夜視器材、煉鋼和玻璃工業的光學高溫計。
+\end{physmeaning}
+
+\begin{simplebox}
+熱的東西發出的光有一個「最亮的顏色」，越熱，這個顏色越往藍的方向移。用 2898 除以最亮的波長（以微米計），就得到溫度。
+太陽最亮在綠藍色的可見光，所以我們看得見它；人體最亮在約 10 微米的紅外線，所以要用熱像儀；宇宙背景最亮在約 1 毫米的微波，所以要用射電天線。
+這條光譜的形狀是普朗克用量子概念解釋的，詳細故事在冊E 第 1 章。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 黑體：完全吸收、同溫最強的輻射體；光譜只由溫度決定。
+  \item 維恩位移定律：$\lambda_{\max}T = b = \SI{2.898e-3}{\metre\kelvin}$。太陽約 \SI{0.50}{\micro\metre}、人體約 \SI{9.3}{\micro\metre}、宇宙背景約 \SI{1.06}{mm}。
+  \item 曲線面積 $\propto T^4$（斯特凡—波茲曼），位置 $\propto \frac{1}{T}$（維恩）；對數尺度下形狀不變。
+  \item 判斷方法：峰值讀溫法 $T = \frac{\SI{2898}{\micro\metre\kelvin}}{\lambda_{\max}}$。普朗克定律只作預告（冊E 第 1 章）。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{牛頓冷卻定律與指數衰減}
+\label{sec:c3-newton}
+% ------------------------------------------------------------
+
+\begin{bridge}
+前幾節分別學了三種散熱方式。在室溫附近，它們有一個共同點：對流 $P = h_{\mathrm c}A\,\Delta T$、輻射 $P \approx h_{\mathrm r}A\,\Delta T$、
+經熱阻的傳導 $P = \frac{\Delta T}{R_{\mathrm{th}}}$——\textbf{散熱率都與溫差成正比}。本節把這個共同點和第 2 章的 $Q = mc\Delta T$ 結合，
+得到熱物體怎樣隨時間冷卻的規律：牛頓冷卻定律。它的解是一條\textbf{指數衰減}曲線，也是你人生中第一條「真正解出來」的熱學微分方程。
+\end{bridge}
+
+\subsection{問題：一杯咖啡怎樣變涼？}
+
+例題 3.1 算出一杯熱茶開始時每分鐘降溫約 \SI{1.1}{K}。若它一直以這個速率降溫，一小時後就降了 \SI{66}{K}，由 \SI{85}{\degreeCelsius} 降到 \SI{19}{\degreeCelsius}——
+比室溫還冷！這顯然不對：茶只會降到室溫，然後停下來。
+
+實際量度（圖~\ref{fig:c3-cooling}）顯示：熱飲\textbf{開始時}涼得快，越接近室溫，涼得越慢，最後慢慢「貼近」室溫，而不是一直直線下降。
+我們想知道：這條曲線的形狀是什麼？什麼時候可以飲？
+
+\subsection{古典的想法與牛頓的觀察}
+
+\begin{history}[牛頓量度高溫的方法]
+1701 年，牛頓匿名發表了一篇短文，要解決一個實際問題：當時的溫度計只能量到約 \SI{100}{\degreeCelsius} 左右，怎樣量度燒紅的鐵的溫度？
+他把一塊燒紅的鐵放在穩定的風中冷卻，記錄它依次降到幾個已知溫度（例如錫、鉛的熔點）所需的時間。他發現：
+\textbf{在相等的時間間隔中，鐵與空氣的溫差按相同的比例縮小}——溫差排成一個等比數列。
+反過來，只要知道冷卻到已知溫度的時間，就能往回推算最初的溫度。這就是\kw{牛頓冷卻定律}{Newton's law of cooling}的起源。
+（今天我們知道，燒紅的鐵以輻射為主，四次方定律令牛頓的規律只是近似；但在溫差不大時，它非常準確。）
+\end{history}
+
+「溫差每段時間縮小相同的比例」——這句話就是本節的核心。下面看它從哪裏來。
+
+\subsection{新想法：散熱率與溫差成正比}
+
+把前幾節的結果合起來：一個溫度為 $T$ 的物體放在溫度為 $T_{\mathrm{env}}$ 的環境中，它經對流和（線性化的）輻射散熱：
+\begin{equation}
+  P = hA\,(T - T_{\mathrm{env}}), \qquad h = h_{\mathrm c} + h_{\mathrm r} .
+  \label{eq:c3-newton-P}
+\end{equation}
+\begin{symlist}
+  P & 物體的總散熱率（W） \\[3pt]
+  h & 總換熱係數（\si{\watt\per\square\metre\per\kelvin}）：對流 $h_{\mathrm c}$（\S\ref{sec:c3-convection}）與輻射 $h_{\mathrm r}$（\S\ref{sec:c3-radiation}）並聯相加 \\[3pt]
+  A & 物體的表面積（\si{\square\metre}） \\[3pt]
+  T_{\mathrm{env}} & 環境溫度（下標 env 是 environment 的縮寫），假設不變
+\end{symlist}
+物體失去熱，溫度下降。在一小段時間 $\Delta t$ 內，失去的熱 $P\,\Delta t$ 令溫度改變 $\Delta T$，由第 2 章 $Q = mc\Delta T$：
+\[ mc\,\Delta T = -P\,\Delta t \quad\Longrightarrow\quad \frac{\Delta T}{\Delta t} = -\frac{hA}{mc}(T - T_{\mathrm{env}}) . \]
+（負號：失去熱，溫度下降。）把常數合成一個：
+\begin{equation}
+  \dv{T}{t} = -\frac{T - T_{\mathrm{env}}}{\tau}, \qquad \tau = \frac{mc}{hA} .
+  \label{eq:c3-newton-ode}
+\end{equation}
+\begin{symlist}
+  \dv{T}{t} & 溫度隨時間的變化率（\si{\kelvin\per\second}）：$\frac{\Delta T}{\Delta t}$ 在 $\Delta t$ 很小時的值（見下面的數學小提醒） \\[3pt]
+  \tau & \kw{時間常數}{time constant}（單位：s）：希臘字母 tau。本冊 $T$ 只表示溫度，所以時間常數用 $\tau$ \\[3pt]
+  mc & 物體的熱容 $C$（\si{\joule\per\kelvin}，第 2 章）：「儲熱的本領」 \\[3pt]
+  hA & 物體的「散熱本領」（\si{\watt\per\kelvin}）：每 \SI{1}{K} 溫差每秒散走多少焦耳；它正是熱阻的倒數 $\frac{1}{R_{\mathrm{th}}}$
+\end{symlist}
+這條方程說：\textbf{降溫的速率與「還差多少」成正比}。差得多，降得快；差得少，降得慢；到了室溫，就不再降。這正是圖~\ref{fig:c3-cooling} 的形狀。
+
+$\tau = \frac{mc}{hA}$ 的單位檢查：$\frac{\si{kg} \times \si{\joule\per\kilogram\per\kelvin}}{\si{\watt\per\square\metre\per\kelvin} \times \si{\square\metre}} = \frac{\si{\joule\per\kelvin}}{\si{\watt\per\kelvin}} = \frac{\si{J}}{\si{\joule\per\second}} = \si{s}$ $\checkmark$。
+\textbf{意義：}儲熱本領除以散熱本領。又大又重的物體（$mc$ 大）涼得慢；表面大、有風的（$hA$ 大）涼得快。
+熱路圖的語言中，$\tau = R_{\mathrm{th}}C$——與冊D 電容放電的 $RC$ 時間常數完全相同。
+
+\conceptcard{時間常數}{time constant}
+{描述「指數衰減有多快」的時間 $\tau$：每過一個 $\tau$，溫差縮小到原來的 $\frac{1}{\ee} \approx 37\%$。對冷卻 $\tau = \frac{mc}{hA} = R_{\mathrm{th}}C$。}
+{一杯咖啡約 \SI{25}{min} 至 \SI{30}{min}；探熱針約 \SI{20}{s}；人體（死後）約 4 至 5 小時；一大煲湯數小時；地球的海洋上層數年。}
+{決定探熱針要含多久、食物要多久才能放入雪櫃、法醫推算死亡時間、晶片在突然加負載時溫度上升多快、電路中電容的充放電。}
+{\textbf{沖涼水缸放水}：缸底有個洞，水越深，流得越快；水位越低，流得越慢。水位永遠不會「剛好」流乾，但每過一段固定的時間，剩下的水都減少同一個比例。}
+
+\subsection{數學小提醒：變化率與微分方程}
+
+\begin{mathnote}[數學小提醒：「變化率等於自己乘以常數」的方程]
+\textbf{1. 變化率。}$\dv{T}{t}$ 讀作「$T$ 對 $t$ 的導數」，意思是「在很短的時間內，溫度改變多少除以時間」——即溫度—時間圖上那一點的\textbf{斜率}（冊A 第 4、5 章）。
+咖啡降溫時斜率是負的；斜率越陡，降得越快。
+
+\textbf{2. 微分方程。}式~\eqref{eq:c3-newton-ode} 不是告訴我們 $T$ 等於什麼，而是告訴我們 $T$ \textbf{怎樣改變}：「每一刻的斜率由那一刻的溫度決定」。
+未知數是一整個函數 $T(t)$ 的方程，叫\kw{微分方程}{differential equation}（冊A 第 12 章）。最簡單的解法是\textbf{一步一步推}。
+記溫差 $D = T - T_{\mathrm{env}}$（$T_{\mathrm{env}}$ 不變，所以 $D$ 與 $T$ 的變化率相同），方程變成 $\dv{D}{t} = -\frac{D}{\tau}$。取 $\tau = \SI{27.2}{min}$、$D_0 = \SI{65}{K}$（例題 3.19 的咖啡），每步 $\Delta t = \SI{1}{min}$：
+\[ D_{\text{下一分鐘}} = D - \frac{D}{\tau}\Delta t = D\left(1 - \frac{1}{27.2}\right) = 0.9632\,D . \]
+\begin{symlist}
+  D & 這一分鐘開始時的溫差（K） \\[3pt]
+  \frac{D}{\tau}\Delta t & 一分鐘內降低的溫度：變化率乘以時間
+\end{symlist}
+\textbf{每一步，溫差都乘以同一個數 0.9632。}所以 $D$ 排成等比數列：65、62.6、60.3、58.1、……，10 分鐘後是 $65 \times 0.9632^{10} \approx 44.7$——這正是牛頓觀察到的規律！
+
+\end{mathnote}
+
+\begin{mathnote}[數學小提醒：「變化率等於自己乘以常數」的方程（續）]
+\textbf{3. 指數函數。}把步長切得越來越短，「每步乘以同一個數」的極限就是\kw{指數函數}{exponential function}：
+\[ D(t) = D_0\,\ee^{-\frac{t}{\tau}}, \qquad \ee = 2.71828\ldots \]
+$\ee$ 是\kw{自然對數的底}{Euler's number}，是「連續地按比例增長或縮小」時自然出現的數。$\ee^{-1} \approx 0.368$，$\ee^{-2} \approx 0.135$，$\ee^{-3} \approx 0.050$，$\ee^{-5} \approx 0.0067$。
+用準確公式，10 分鐘後 $D = 65\,\ee^{-\frac{10}{27.2}} \approx 45.0$，與一步一步推的 44.7 非常接近（步長越短，越接近）。
+
+\textbf{4. 驗證它是解。}冊A 第 5 章的一條規則：$\ee^{-\frac{t}{\tau}}$ 的斜率等於 $-\frac{1}{\tau}\ee^{-\frac{t}{\tau}}$（指數函數的斜率與它自己成正比，這正是 $\ee$ 的特別之處）。
+所以 $\dv{D}{t} = D_0 \times \left(-\frac{1}{\tau}\right)\ee^{-\frac{t}{\tau}} = -\frac{D}{\tau}$ $\checkmark$。
+
+\textbf{5. 自然對數。}要從 $\ee^{-\frac{t}{\tau}} = r$ 解出 $t$，要用 $\ee^x$ 的「反操作」\kw{自然對數}{natural logarithm} $\ln$：若 $\ee^x = r$，則 $x = \ln r$。
+例如 $\ln 2 \approx 0.693$（因為 $\ee^{0.693} \approx 2$）。計算機上的 ln 鍵就是它。常用的一條：$\ln\frac{a}{b} = -\ln\frac{b}{a}$。
+\end{mathnote}
+
+\subsection{牛頓冷卻定律的解}
+
+由數學小提醒，溫差隨時間指數衰減。寫回溫度：
+\begin{equation}
+  T(t) = T_{\mathrm{env}} + (T_0 - T_{\mathrm{env}})\,\ee^{-\frac{t}{\tau}} .
+  \label{eq:c3-newton-sol}
+\end{equation}
+\begin{symlist}
+  T(t) & 時刻 $t$ 的溫度 \\[3pt]
+  T_0 & 開始（$t = 0$）時的溫度 \\[3pt]
+  T_0 - T_{\mathrm{env}} & 開始時的溫差 $D_0$；乘以 $\ee^{-\frac{t}{\tau}}$ 就是時刻 $t$ 的溫差 \\[3pt]
+  \ee^{-\frac{t}{\tau}} & 衰減因子：由 1（$t = 0$）逐漸減到 0（$t \to \infty$）
+\end{symlist}
+這條公式同樣適用於\textbf{加熱}：把凍飲放在室溫中，$T_0 < T_{\mathrm{env}}$，溫差是負的，指數衰減令它由下方逐漸升到室溫。
+要由量度結果反求時間，對式~\eqref{eq:c3-newton-sol} 取自然對數：
+\begin{equation}
+  t = \tau\ln\frac{T_0 - T_{\mathrm{env}}}{T - T_{\mathrm{env}}}, \qquad
+  \tau = \frac{t}{\ln\frac{T_0 - T_{\mathrm{env}}}{T - T_{\mathrm{env}}}} .
+  \label{eq:c3-newton-t}
+\end{equation}
+\begin{symlist}
+  \ln & 自然對數；括號內是「原來的溫差 $\div$ 現在的溫差」，一定大於 1，所以 $t > 0$ \\[3pt]
+  t & 由溫度 $T_0$ 冷卻到 $T$ 所需的時間
+\end{symlist}
+推導：由式~\eqref{eq:c3-newton-sol}，$\frac{T - T_{\mathrm{env}}}{T_0 - T_{\mathrm{env}}} = \ee^{-\frac{t}{\tau}}$。兩邊取倒數：$\frac{T_0 - T_{\mathrm{env}}}{T - T_{\mathrm{env}}} = \ee^{\frac{t}{\tau}}$。
+再取 $\ln$：$\ln\frac{T_0 - T_{\mathrm{env}}}{T - T_{\mathrm{env}}} = \frac{t}{\tau}$，移項即得。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=12.5cm, height=7.4cm, axis lines=left,
+  xlabel={時間 $t$（min）}, ylabel={溫度（\si{\degreeCelsius}）},
+  xmin=0, xmax=140, ymin=15, ymax=100,
+  xtick={0,27.2,54.4,81.6,108.8,136}, xticklabels={0,$\tau$,$2\tau$,$3\tau$,$4\tau$,$5\tau$},
+  ytick={25,50,75,90}, grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmred, very thick, domain=0:140, samples=100] {25+65*exp(-x/27.2)};
+  \addplot[qmgray, dashed, thick, domain=0:140] {25};
+  \addplot[qmblue, thick, dashed, domain=0:27.2] {90-65*x/27.2};
+  \fill[qmred] (axis cs:27.2,48.9) circle (2.2pt);
+  \fill[qmred] (axis cs:54.4,33.8) circle (2.2pt);
+  \node[qmblue, anchor=west, align=left] (c1) at (axis cs:62,88) {\ding{172} 開始時的切線（藍虛線）：若一直以初速降溫，\\$\tau$ 後就到室溫};
+  \draw[qmblue, thin, ->] (c1.west) -- (axis cs:12,62);
+  \node[qmred, anchor=west, align=left] (c2) at (axis cs:48,64) {\ding{173} $t = \tau$：溫差剩 37\%（\SI{65}{K} $\to$ \SI{23.9}{K}）};
+  \draw[qmred, thin, ->] (c2.west) -- (axis cs:28.5,49.5);
+  \node[qmred, anchor=south west] at (axis cs:56,35) {$t = 2\tau$：剩 13.5\%};
+  \node[qmgray!70!black, anchor=north east, align=right] at (axis cs:138,24) {\ding{174} 室溫 \SI{25}{\degreeCelsius}：永遠接近、永不越過};
+\end{axis}
+\end{tikzpicture}
+\caption{牛頓冷卻曲線（$T_0 = \SI{90}{\degreeCelsius}$、$T_{\mathrm{env}} = \SI{25}{\degreeCelsius}$、$\tau = \SI{27.2}{min}$，例題 3.19 的咖啡）。
+\ding{172} 藍色虛線是開始時的切線：若一直保持最初的降溫速率 $\frac{D_0}{\tau}$，經過一個 $\tau$ 就到室溫——實際上降溫越來越慢；
+\ding{173} 每過一個 $\tau$，溫差縮小到原來的 37\%；\ding{174} 曲線逐漸貼近室溫，5$\tau$ 後溫差只剩 0.7\%。}
+\label{fig:c3-cooling}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c3-cooling}：
+\begin{itemize}
+  \item \ding{172} 開始時曲線最陡。由式~\eqref{eq:c3-newton-ode}，最初的降溫速率是 $\frac{D_0}{\tau} = \frac{65}{27.2} \approx 2.4$，即每分鐘降約 \SI{2.4}{K}。
+        切線與室溫線相交於 $t = \tau$——這是 $\tau$ 的一個圖像意義。
+  \item \ding{173} 每過一個 $\tau$，溫差乘以 $\ee^{-1} \approx 0.37$：65 $\to$ 23.9 $\to$ 8.8 $\to$ 3.2 K……
+  \item \ding{174} 溫差永遠不會「剛好」變成零，但 $3\tau$ 後剩 5\%、$5\tau$ 後剩不到 1\%。實際上 $5\tau$ 就可以當作已到室溫。
+\end{itemize}
+
+\subsection{判斷方法：時間常數法}
+
+\begin{keyidea}[判斷方法：時間常數法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{找 $\tau$}：由兩個量度 $\tau = \frac{t}{\ln(\text{原溫差} \div \text{新溫差})}$；或由物理估計 $\tau = \frac{mc}{hA}$。
+  \item[\ding{173}] \textbf{數 $\tau$}：每過一個 $\tau$，溫差剩 37\%；每過一個\kw{半衰期}{half-life} $t_{\frac{1}{2}} = \tau\ln 2 \approx 0.69\tau$，溫差剩一半。
+  \item[\ding{174}] \textbf{定答案}：要溫差縮小到原來的 $r$ 倍，需要 $t = \tau\ln\frac{1}{r}$；到 $5\tau$ 可視為完全平衡。
+\end{enumerate}
+口訣：\textbf{溫差每個 $\tau$ 剩三成七，每個半衰期剩一半。}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[name=p1, width=5.2cm, height=5.2cm, axis lines=left,
+  title={\textbf{例一：咖啡}}, title style={font=\small},
+  xlabel={$t$（min）}, ylabel={\si{\degreeCelsius}}, xmin=0, xmax=60, ymin=20, ymax=95, xtick={0,20,40,60}, ytick={25,50,70,90},
+  grid=major, grid style={qmgray!20}]
+  \addplot[qmred, very thick, domain=0:60, samples=60] {25+65*exp(-x/27.2)};
+  \addplot[qmgray, dashed] coordinates {(0,25) (60,25)};
+  \fill[qmred] (axis cs:10,70) circle (2pt);
+  \fill[qmblue] (axis cs:26,50) circle (2pt);
+  \node[qmblue, font=\scriptsize, anchor=south west] at (axis cs:26,51) {\SI{26}{min} 可飲};
+\end{axis}
+\begin{axis}[name=p2, at={(p1.east)}, anchor=west, xshift=0.9cm, width=5.2cm, height=5.2cm, axis lines=left,
+  title={\textbf{例二：法醫}}, title style={font=\small},
+  xlabel={死後時間（h）}, xmin=0, xmax=12, ymin=15, ymax=40, xtick={0,4,8,12}, ytick={20,28,37},
+  grid=major, grid style={qmgray!20}]
+  \addplot[qmorange, very thick, domain=0:12, samples=60] {20+17*exp(-x/4.816)};
+  \addplot[qmgray, dashed] coordinates {(0,20) (12,20)};
+  \fill[qmorange] (axis cs:3.63,28) circle (2pt);
+  \node[qmorange, font=\scriptsize, anchor=south west] at (axis cs:3.8,28.3) {發現時 \SI{3.6}{h}};
+\end{axis}
+\begin{axis}[name=p3, at={(p2.east)}, anchor=west, xshift=0.9cm, width=5.2cm, height=5.2cm, axis lines=left,
+  title={\textbf{例三：探熱針}}, title style={font=\small},
+  xlabel={$t$（s）}, xmin=0, xmax=120, ymin=24, ymax=39, xtick={0,40,80,120}, ytick={25,30,37},
+  grid=major, grid style={qmgray!20}]
+  \addplot[qmteal, very thick, domain=0:120, samples=60] {37-12*exp(-x/20)};
+  \addplot[qmgray, dashed] coordinates {(0,37) (120,37)};
+  \fill[qmteal] (axis cs:96,36.9) circle (2pt);
+  \node[qmteal, font=\scriptsize, anchor=north east] at (axis cs:118,35.5) {約 \SI{96}{s} 差 \SI{0.1}{K}};
+\end{axis}
+\end{tikzpicture}
+\caption{時間常數法的三個例子。例一：咖啡由 \SI{90}{\degreeCelsius} 冷卻，$\tau \approx \SI{27}{min}$，約 \SI{26}{min} 降到可飲的 \SI{50}{\degreeCelsius}；
+例二：屍體在 \SI{20}{\degreeCelsius} 的房間中由 \SI{37}{\degreeCelsius} 冷卻，$\tau \approx \SI{4.8}{h}$；例三：探熱針（$\tau = \SI{20}{s}$）由 \SI{25}{\degreeCelsius} 被體溫\textbf{加熱}，
+約 $5\tau$ 後讀數才與體溫只差 \SI{0.1}{K}。三者形狀相同，只是時間尺度由秒到小時。}
+\label{fig:c3-tau-three}
+\end{figure}
+
+\begin{example}[咖啡何時可以飲？]
+一杯 \SI{90}{\degreeCelsius} 的咖啡放在 \SI{25}{\degreeCelsius} 的房間中，10 分鐘後降到 \SI{70}{\degreeCelsius}。假設遵守牛頓冷卻定律。
+(a) 求時間常數 $\tau$ 和半衰期；(b) 何時降到適合飲用的 \SI{50}{\degreeCelsius}？(c) 30 分鐘後的溫度是多少？
+\begin{solution}
+\ding{172} \textbf{找 $\tau$}：原溫差 $90 - 25 = \SI{65}{K}$，10 分鐘後溫差 $70 - 25 = \SI{45}{K}$。由式~\eqref{eq:c3-newton-t}：
+\[ \tau = \frac{10}{\ln\frac{65}{45}}\ \si{min} = \frac{10}{0.3677}\ \si{min} \approx \SI{27.2}{min}, \qquad t_{\frac{1}{2}} = 27.2 \times 0.693 \approx \SI{18.8}{min}. \]
+\textbf{(b)} 目標溫差 $50 - 25 = \SI{25}{K}$：$t = 27.2 \times \ln\frac{65}{25} = 27.2 \times 0.9555 \approx \SI{26.0}{min}$。
+\textbf{(c)} $T = 25 + 65\,\ee^{-\frac{30}{27.2}} = 25 + 65 \times 0.332 \approx \SI{46.6}{\degreeCelsius}$。
+\begin{symlist}
+  \ln\frac{65}{45} & 「原溫差 $\div$ 新溫差」的自然對數 $\approx 0.3677$ \\[3pt]
+  t_{\frac{1}{2}} & 半衰期：溫差減半所需時間 $= \tau\ln 2$ \\[3pt]
+  \ee^{-\frac{30}{27.2}} & 30 分鐘後剩下的溫差比例 $\approx 0.332$
+\end{symlist}
+\textbf{檢查：}首 10 分鐘降了 \SI{20}{K}；由 10 到 26 分鐘（16 分鐘）只再降 \SI{20}{K}——越來越慢，合理。
+另一個檢查：半衰期 \SI{18.8}{min} 後溫差應為 32.5，即 \SI{57.5}{\degreeCelsius}，介乎 70 與 50 之間 $\checkmark$。
+\end{solution}
+\end{example}
+
+\begin{example}[法醫推算死亡時間]
+晚上 11 時，警方在一個溫度保持 \SI{20}{\degreeCelsius} 的房間中發現一具屍體，量得體溫 \SI{28.0}{\degreeCelsius}；一小時後（午夜）再量，是 \SI{26.5}{\degreeCelsius}。
+假設死亡時體溫是 \SI{37.0}{\degreeCelsius}，並遵守牛頓冷卻定律，估計死亡時間。
+\begin{solution}
+\ding{172} \textbf{找 $\tau$}：一小時內，溫差由 $28.0 - 20 = \SI{8.0}{K}$ 變成 $26.5 - 20 = \SI{6.5}{K}$：
+\[ \tau = \frac{1}{\ln\frac{8.0}{6.5}}\ \si{h} = \frac{1}{0.2076}\ \si{h} \approx \SI{4.82}{h}. \]
+\ding{174} \textbf{反推}：由死亡時的溫差 $37 - 20 = \SI{17}{K}$ 冷卻到發現時的 \SI{8.0}{K}，需時
+\[ t = 4.82 \times \ln\frac{17}{8.0} = 4.82 \times 0.754 \approx \SI{3.6}{h}. \]
+\begin{symlist}
+  \tau & 屍體（連衣服）的冷卻時間常數，由兩次量度求得 \\[3pt]
+  t & 由死亡到發現（晚上 11 時）的時間
+\end{symlist}
+約 3.6 小時，即 3 小時 38 分鐘前：死亡時間約在晚上 7 時 20 分左右。
+\textbf{檢查：}用 $\tau = \frac{mc}{hA}$ 估計：人體 $m \approx \SI{70}{kg}$、$c \approx 3500$、$A \approx \SI{1.8}{\square\metre}$、$h \approx 10$（對流加輻射），$\tau \approx \frac{70 \times 3500}{10 \times 1.8}\ \si{s} \approx \SI{1.4e4}{s} \approx \SI{3.8}{h}$，
+與量得的 \SI{4.8}{h} 同一數量級（衣服令 $h$ 等效地變小）。
+\textbf{限制：}真實的法醫學知道，死後頭一兩小時體溫常有一段「平台期」，身體內部溫度也不均勻，所以實際使用的是經過修正的經驗圖表（例如亨斯格列線圖），
+並給出一個時間範圍而不是單一答案。牛頓冷卻定律是這些方法的物理核心。
+\end{solution}
+\end{example}
+
+\begin{example}[由物理估計 $\tau$：一杯水]
+一個杯裝有 \SI{0.25}{kg} 熱水，與空氣接觸的總表面積（杯身加水面）約 \SI{0.025}{\square\metre}。
+(a) 若只有對流與輻射（$h \approx 10$），$\tau$ 是多少？(b) 水面的蒸發令等效的 $h$ 增加到約 25，$\tau$ 變成多少？與例題 3.19 比較。
+\begin{solution}
+由式~\eqref{eq:c3-newton-ode}，$\tau = \frac{mc}{hA}$：
+\begin{gather*} \text{(a)}\ \tau = \frac{0.25 \times 4186}{10 \times 0.025}\ \si{s} \approx \SI{4190}{s} \approx \SI{70}{min}; \\
+   \text{(b)}\ \tau = \frac{0.25 \times 4186}{25 \times 0.025}\ \si{s} \approx \SI{1670}{s} \approx \SI{28}{min}. \end{gather*}
+\begin{symlist}
+  mc & 熱水的熱容 $\approx \SI{1050}{\joule\per\kelvin}$ \\[3pt]
+  hA & 散熱本領：(a) \SI{0.25}{\watt\per\kelvin}，(b) \SI{0.625}{\watt\per\kelvin}
+\end{symlist}
+(b) 的 \SI{28}{min} 與例題 3.19 由量度得出的 \SI{27}{min} 非常接近。這說明：對一杯敞口的熱飲，\textbf{蒸發}（第 2 章 \S2.8）其實是最大的散熱途徑之一——
+所以加蓋的杯（擋住蒸發和對流）涼得慢得多，而向熱湯吹氣（加強對流和蒸發）可以令它迅速變涼。
+\end{solution}
+\end{example}
+
+\begin{example}[探熱針要含多久？]
+一支電子探熱針的時間常數是 \SI{20}{s}。它原本是室溫 \SI{25}{\degreeCelsius}，放入口中（\SI{37.0}{\degreeCelsius}）。
+讀數要與真實體溫相差不到 \SI{0.1}{K}，最少要等多久？
+\begin{solution}
+這次是\textbf{加熱}：$T_{\mathrm{env}} = \SI{37.0}{\degreeCelsius}$，$T_0 = \SI{25}{\degreeCelsius}$。原溫差大小 \SI{12}{K}，目標溫差 \SI{0.1}{K}：
+\[ t = \tau\ln\frac{12}{0.1} = 20 \times \ln 120 \approx 20 \times 4.79 \approx \SI{96}{s}. \]
+\begin{symlist}
+  \tau & 探熱針的時間常數 \SI{20}{s}（由它的熱容和與口腔的接觸決定） \\[3pt]
+  \ln 120 & 溫差要縮小 120 倍，需要約 4.8 個 $\tau$
+\end{symlist}
+約一分半鐘，接近 $5\tau$。所以傳統水銀探熱針要含 3 至 5 分鐘（它的 $\tau$ 較大）；快速電子探熱針除了 $\tau$ 較小，還會用\textbf{頭幾秒的曲線}按指數規律\textbf{推算}最終讀數，
+不必真的等到平衡——這正是本節的數學在日用品中的應用。
+\end{solution}
+\end{example}
+
+\subsection{什麼時候牛頓冷卻定律不準？}
+
+牛頓冷卻定律靠「散熱率 $\propto$ 溫差」這個假設。以下情況它只是近似：
+\begin{itemize}
+  \item \textbf{溫差很大}：輻射是 $T^4$ 而不是線性（燒紅的鐵）；自然對流的 $h_{\mathrm c}$ 本身也會隨溫差增大（大約與 $\Delta T^{\frac{1}{4}}$ 成正比）。
+  \item \textbf{物體內部溫度不均勻}：一大塊肉、一大煲湯，表面先冷、中心後冷。牛頓定律假設物體「一個溫度」，只適用於又小又導熱好的物體，
+        或內部攪拌均勻的液體（工程上用一個叫 Biot 數的比值判斷）。
+  \item \textbf{有相變或蒸發}：水結冰時溫度停在 \SI{0}{\degreeCelsius}（第 2 章的潛熱），不遵守指數規律；強烈蒸發也會令 $h$ 改變。
+  \item \textbf{環境溫度改變}：小房間中放一大煲熱湯，房間本身也會變暖。
+\end{itemize}
+儘管如此，在日常的溫差（數十度以內）中，它通常準確到幾個百分點，是工程和日常估算的首選工具。
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「物體冷卻時，每分鐘降的溫度是固定的」]
+\textbf{不對。}每分鐘降的是溫差的一個固定\textbf{比例}，而不是固定的度數。咖啡首 10 分鐘降 \SI{20}{K}，第二個 10 分鐘只降約 \SI{14}{K}，第三個 10 分鐘約 \SI{10}{K}。
+\textbf{正確說法：}「降溫的速率與溫差成正比」，所以是指數衰減，不是直線。
+\end{think}
+
+\begin{think}[常見誤解二：「過了 $\tau$ 的時間，物體就到了室溫」]
+\textbf{不對。}$\tau$ 後溫差還剩 37\%。$\tau$ 只是「切線到室溫」的時間（圖~\ref{fig:c3-cooling}）。要接近平衡，需要 $3\tau$ 至 $5\tau$。
+\textbf{正確說法：}「每過一個 $\tau$，溫差縮小到約三分之一強」。
+\end{think}
+
+\begin{think}[常見誤解三：「熱的東西應該放涼才放入雪櫃，否則雪櫃會壞」]
+\textbf{物理上不必。}由牛頓定律，食物在雪櫃中（$T_{\mathrm{env}} \approx \SI{4}{\degreeCelsius}$）冷卻得\textbf{更快}，而細菌在 \SI{5}{\degreeCelsius} 至 \SI{60}{\degreeCelsius} 之間繁殖最快，
+所以食物安全指引通常建議熟食在兩小時內放入雪櫃，而不是放在室溫中慢慢涼。真正要注意的是：一大煲湯的 $\tau$ 很長（$mc$ 大、$A$ 相對小），應該分成小盒（增大 $A$、減小 $m$），才能迅速冷卻。
+\textbf{正確說法：}要令熱食快速冷卻，應增大 $\frac{hA}{mc}$——分小份、攤薄、用冷水浸。
+\end{think}
+
+\begin{physmeaning}[物理意義：指數衰減是大自然最常見的「回到平衡」方式]
+\textbf{1. 「變化率 $\propto$ 離平衡多遠」到處都是。}冷卻、電容放電（冊D）、放射性衰變（冊E）、藥物在血液中被代謝、阻尼振動的振幅（冊B2 第 2 章）、
+大氣壓隨高度下降（本冊第 7 章）——全部是同一條微分方程，同一條指數曲線，只是 $\tau$ 不同。學會一個，就學會了一大類。
+
+\textbf{2. $\tau$ 是系統的「記性」。}$\tau$ 短的系統很快忘記過去（探熱針），$\tau$ 長的系統記得很久（海洋、大型建築）。
+這就是為什麼沿海城市晝夜溫差小（海洋的 $\tau$ 長），沙漠晝夜溫差大。
+
+\textbf{接近理想的例子：}小金屬球在穩定氣流中冷卻、探熱針、攪拌均勻的一杯水。
+\textbf{偏離的例子：}燒紅的鐵（輻射非線性）、結冰中的水（相變）、一大塊冷凍肉（內部溫度不均）。
+
+\textbf{科技應用：}食物冷藏規範、晶片溫度管理、法醫學、快速探熱針、建築的「熱惰性」設計、工業上的淬火與退火控制。
+\end{physmeaning}
+
+\begin{simplebox}
+熱的東西涼得多快，看它和四周差多少度：差得多就涼得快，差得少就涼得慢，所以溫度曲線越來越平，慢慢貼近室溫，永不越過。
+每過一段固定的時間（時間常數 $\tau$），溫差就剩原來的約三成七。$\tau$ 由「能儲多少熱」除以「能散多快」決定：大煲湯要幾個鐘，探熱針只要幾十秒。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 牛頓冷卻定律：$\dv{T}{t} = -\frac{T - T_{\mathrm{env}}}{\tau}$，$\tau = \frac{mc}{hA} = R_{\mathrm{th}}C$。
+  \item 解：$T = T_{\mathrm{env}} + (T_0 - T_{\mathrm{env}})\ee^{-\frac{t}{\tau}}$；反求時間 $t = \tau\ln\frac{T_0 - T_{\mathrm{env}}}{T - T_{\mathrm{env}}}$。
+  \item 判斷方法：時間常數法——每個 $\tau$ 剩 37\%，每個半衰期 $\tau\ln 2$ 剩一半，$5\tau$ 可視為平衡。
+  \item 適用於溫差不太大、物體溫度均勻、沒有相變的情況；是指數衰減家族的一員。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{應用：地球的能量平衡與溫室效應}
+\label{sec:c3-earth}
+% ------------------------------------------------------------
+
+\begin{bridge}
+本章學了傳導、對流、輻射，以及「吸收 $=$ 放出」時的輻射平衡。最後，我們把這些工具用在最大的一個物體上——整個地球。
+地球從太陽吸收可見光，向太空放出紅外線；兩者平衡時的溫度是多少？答案（約 \SI{255}{K}）比實際的地表平均溫度（約 \SI{288}{K}）低了 \SI{33}{K}。
+這 \SI{33}{K} 的差距，就是\textbf{溫室效應}。本節最後還會用本章的工具重看保溫瓶和紅外線熱像儀。
+\end{bridge}
+
+\subsection{問題：是什麼決定了地球的溫度？}
+
+地球表面的平均溫度約 \SI{15}{\degreeCelsius}（\SI{288}{K}）。為什麼是這個數，而不是 \SI{-50}{\degreeCelsius} 或 \SI{100}{\degreeCelsius}？
+地球內部雖然很熱，但 \S\ref{sec:c3-conduction} 的地熱梯度告訴我們，由地底傳導上來的熱只有每 \si{\square\metre} 約 \SI{0.06}{W}（見習題 3.3）——
+與陽光相比微不足道。地球的溫度幾乎完全由\textbf{陽光進來、紅外線出去}的平衡決定。
+
+\subsection{判斷方法：能量收支平衡法}
+
+\begin{keyidea}[判斷方法：能量收支平衡法]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{算吸收}：物體每秒吸收多少能量？（陽光功率 $\times$ 迎光的面積 $\times$ 吸收的比例。）
+  \item[\ding{173}] \textbf{算放出}：物體每秒放出多少？（$\varepsilon\sigma \times$ \textbf{全部}放出輻射的面積 $\times T^4$。）
+  \item[\ding{174}] \textbf{令兩者相等}，解出 $T$：溫度會自動調整，直到收支平衡。太冷則放出少於吸收，會變暖；太熱則相反。
+\end{enumerate}
+口訣：\textbf{收入等於支出，溫度自己會找到平衡點。}要特別小心兩個面積：\textbf{迎光的面積}和\textbf{放出輻射的面積}往往不同。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.9cm, minimum height=6.6cm},
+  lab/.style={align=center, anchor=north, text width=4.6cm}]
+  % ---- 例一：黑色平板 ----
+  \node[panel] at (2.45,0.8) {};
+  \node[font=\small\bfseries] at (2.45,3.8) {例一：面向太陽的黑板};
+  \fill[black!85] (2.9,1.7) rectangle (3.1,3.2);
+  \fill[pattern=north east lines, pattern color=qmgray] (3.1,1.7) rectangle (3.5,3.2);
+  \foreach \y in {1.9,2.45,3.0} { \draw[->, qmorange, thick] (0.6,\y) -- (2.8,\y); }
+  \draw[->, qmred, thick, decorate, decoration={snake, amplitude=1pt, segment length=5pt, post length=1.5mm}] (2.8,2.2) -- (1.6,1.5);
+  \node[font=\scriptsize, anchor=west] at (3.5,3.35) {背面隔熱};
+  \node[lab] at (2.45,1.25) {吸收 $SA$ $=$ 放出 $\sigma AT^4$\\[2pt] $T = \left(\frac{S}{\sigma}\right)^{\frac{1}{4}}$\\[2pt] \textcolor{qmred}{$\approx \SI{394}{K}$}};
+  % ---- 例二：無大氣的地球 ----
+  \begin{scope}[xshift=5.3cm]
+  \node[panel] at (2.45,0.8) {};
+  \node[font=\small\bfseries] at (2.45,3.8) {例二：沒有大氣的地球};
+  \shade[ball color=qmblue!50] (2.9,2.45) circle (0.7);
+  \foreach \y in {1.85,2.25,2.65,3.05} { \draw[->, qmorange, thick] (0.4,\y) -- (2.15,\y); }
+  \foreach \a in {30,90,150,210,270,330} { \draw[->, qmred, thick, decorate, decoration={snake, amplitude=0.8pt, segment length=4pt, post length=1mm}] (2.9,2.45) ++(\a:0.75) -- ++(\a:0.45); }
+  \node[lab] at (2.45,1.25) {吸收 $S(1 - a)\,\pi R^2$\\$=$ 放出 $\sigma\,4\pi R^2\,T^4$\\[2pt] \textcolor{qmred}{$T_{\mathrm e} \approx \SI{255}{K}$}};
+  \end{scope}
+  % ---- 例三：有溫室氣體 ----
+  \begin{scope}[xshift=10.6cm]
+  \node[panel] at (2.45,0.8) {};
+  \node[font=\small\bfseries] at (2.45,3.8) {例三：加一層大氣};
+  \fill[qmgreen!35] (0.5,1.6) rectangle (4.4,1.8);
+  \node[font=\scriptsize, anchor=east] at (4.4,1.45) {地面 $T_{\mathrm s}$};
+  \fill[qmteal!15] (0.5,2.75) rectangle (4.4,3.05);
+  \node[font=\scriptsize, anchor=east] at (3.6,3.3) {大氣層 $T_{\mathrm a}$};
+  \draw[->, qmorange, thick] (1.1,3.5) -- (1.1,1.85);
+  \draw[->, qmred, thick] (2.2,1.85) -- (2.2,2.7);
+  \draw[->, qmred, thick] (3.0,2.7) -- (3.0,1.85);
+  \draw[->, qmred, thick] (3.8,3.1) -- (3.8,3.55);
+  \node[lab] at (2.45,1.25) {大氣吸收紅外線，\\一半向下送回地面\\[2pt] \textcolor{qmred}{$T_{\mathrm s} = 2^{\frac{1}{4}}T_{\mathrm e} \approx \SI{303}{K}$}};
+  \end{scope}
+\end{tikzpicture}
+\caption{能量收支平衡法的三個例子（橙色：陽光；紅色波浪：紅外線）。例一：背面隔熱、正面垂直對着太陽的黑色平板，只由迎光的一面放出輻射；
+例二：沒有大氣的地球，迎光的是一個圓盤（面積 $\pi R^2$），放出輻射的卻是整個球面（$4\pi R^2$），而且反射掉 30\% 的陽光；
+例三：地面上方加一層吸收紅外線的大氣，它把部分紅外線送回地面，地面必須更熱才能平衡。}
+\label{fig:c3-balance-three}
+\end{figure}
+
+\paragraph{例一：面向太陽的黑色平板。}\ding{172} 一塊黑色平板正對陽光，每 \si{\square\metre} 吸收 $S = \SI{1361}{W}$（地球軌道上，大氣之外）。
+\ding{173} 背面隔熱，只由正面放出 $\sigma T^4$（黑體，$\varepsilon = 1$）。\ding{174} $\sigma T^4 = S$，$T = \left(\frac{1361}{\num{5.67e-8}}\right)^{\frac{1}{4}} \approx \SI{394}{K}$（\SI{121}{\degreeCelsius}）。
+這是太空中一塊只靠輻射散熱的黑板所能達到的溫度——所以太空中的人造衛星必須小心控制表面的顏色（\S\ref{sec:c3-radiation} 的發射率）。
+在地面上，大氣吸收了部分陽光，而且對流會帶走熱，所以曬在太陽下的黑色車頂「只有」約 \SI{70}{\degreeCelsius} 至 \SI{80}{\degreeCelsius}。
+
+\paragraph{例二：沒有大氣的地球。}這是本節的主角，詳見下一小節。關鍵是兩個面積：陽光從一個方向照來，地球「擋住」的面積是一個圓盤 $\pi R^2$；
+但地球是一個旋轉的球，整個表面 $4\pi R^2$ 都在放出紅外線。
+
+\paragraph{例三：加一層大氣。}大氣讓陽光通過，卻吸收地面放出的紅外線，再向上、向下各放出一半。地面除了陽光，還收到大氣送回的紅外線，所以要更熱才能平衡。
+詳見 \S\ref{sec:c3-earth} 後半的溫室效應模型。
+
+\textbf{連回前面：}三個例子都是 \S\ref{sec:c3-radiation} 淨輻射三步法的延伸，只是「吸收」來自太陽而不是周圍的牆。
+\textbf{生活類比：}能量收支平衡就像一個水位由入水和出水決定的水池：出水口的流量隨水位（溫度）急升（$T^4$），
+所以不論開始時水位多高多低，最後都會停在「入水 $=$ 出水」的那個水位。
+
+\subsection{沒有大氣的地球：\SI{255}{K}}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % 陽光
+  \foreach \y in {-1.2,-0.6,0,0.6,1.2} { \draw[->, qmorange, thick] (-4.2,\y) -- (-1.55,\y); }
+  \node[qmorange, align=center] at (-3.3,2.45) {陽光 $S = \SI{1361}{\watt\per\square\metre}$\\（平行光）};
+  % 圓盤投影
+  \draw[dashed, qmgray] (-1.5,-1.5) -- (0,-1.5) (-1.5,1.5) -- (0,1.5);
+  \draw[qmorange!70!black, thick] (-1.5,0) ellipse (0.25 and 1.5);
+  \node[font=\scriptsize, align=center, anchor=north] at (-1.5,-1.6) {迎光的「影子」\\圓盤 $\pi R^2$};
+  % 地球
+  \shade[ball color=qmblue!45] (0,0) circle (1.5);
+  \draw[qmgray] (0,1.5) arc (90:270:0.35 and 1.5);
+  \fill[white, opacity=0.35] (-0.02,-1.5) arc (270:90:0.35 and 1.5) arc (90:-90:1.5) -- cycle;
+  \node[font=\scriptsize] at (0.9,-0.3) {夜半球};
+  % 紅外線全方向
+  \foreach \a in {20,60,100,140,180,220,260,300,340} {
+    \draw[->, qmred, thick, decorate, decoration={snake, amplitude=1pt, segment length=5pt, post length=1.5mm}] (0,0) ++(\a:1.6) -- ++(\a:0.8);
+  }
+  \node[qmred, align=left, anchor=west] at (2.6,0.3) {紅外線由整個球面放出\\面積 $4\pi R^2$};
+  % 反射
+  \draw[->, qmgray!70!black, thick] (-1.2,0.9) -- (-2.4,1.35);
+  \node[qmgray!70!black, font=\scriptsize, anchor=south] at (-2.6,1.38) {反射 30\%};
+\end{tikzpicture}
+\caption{地球的能量收支。陽光是平行光，地球「攔截」的陽光等於它的影子——一個半徑 $R$ 的圓盤（面積 $\pi R^2$）；
+但地球自轉，整個球面（面積 $4\pi R^2$）都向太空放出紅外線。雲、冰、沙漠等把約 30\% 的陽光直接反射回太空（反照率 0.30）。}
+\label{fig:c3-earth-disk}
+\end{figure}
+
+\begin{definition}[反照率]
+一個星球（或表面）把入射陽光直接反射回去的比例，叫\kw{反照率}{albedo}，記作 $a$（0 至 1）。（注意：這裏的 $a$ 是\textbf{反照率}，不是 \S\ref{sec:c3-radiation} 的吸收率；地球對陽光的吸收率是 $1 - a$。）地球的平均反照率約 0.30；
+新雪約 0.8 至 0.9，海洋約 0.06，森林約 0.1 至 0.2，雲層 0.4 至 0.8。
+\end{definition}
+
+按能量收支平衡法：
+\begin{align*}
+  \text{吸收：}\quad & P_{\text{吸}} = S(1 - a)\,\pi R^2, \\
+  \text{放出：}\quad & P_{\text{放}} = \sigma\,(4\pi R^2)\,T_{\mathrm e}^4 \quad (\text{在紅外線中把地球當作黑體，}\varepsilon \approx 1) .
+\end{align*}
+令兩者相等，$\pi R^2$ 約去（\textbf{地球的大小不影響答案}）：
+\begin{equation}
+  T_{\mathrm e} = \left[\frac{S(1 - a)}{4\sigma}\right]^{\frac{1}{4}} .
+  \label{eq:c3-Te}
+\end{equation}
+\begin{symlist}
+  T_{\mathrm e} & 地球的\kw{有效溫度}{effective temperature}（K）：與地球放出同樣多紅外線的黑體的溫度 \\[3pt]
+  S & 太陽常數 \SI{1361}{\watt\per\square\metre}（例題 3.15） \\[3pt]
+  a & 反照率 0.30；$1 - a$ 是被吸收的比例 \\[3pt]
+  4 & 來自面積之比 $\frac{4\pi R^2}{\pi R^2}$：平均而言，地球每 \si{\square\metre} 表面只分到 $\frac{S}{4}$ 的陽光（夜半球沒有、兩極斜照） \\[3pt]
+  \sigma & 斯特凡—波茲曼常數
+\end{symlist}
+
+\begin{example}[地球的有效溫度]
+用 $S = \SI{1361}{\watt\per\square\metre}$、$a = 0.30$ 計算地球的有效溫度，並與實際的地表平均溫度（約 \SI{288}{K}）比較。
+若地球完全不反射陽光（$a = 0$），答案是多少？
+\begin{solution}
+每 \si{\square\metre} 地表平均吸收 $\frac{S(1 - a)}{4} = \frac{1361 \times 0.70}{4} \approx \SI{238}{\watt\per\square\metre}$。由式~\eqref{eq:c3-Te}：
+\[ T_{\mathrm e} = \left(\frac{238}{\num{5.67e-8}}\right)^{\frac{1}{4}}\ \si{K} = (\num{4.20e9})^{\frac{1}{4}}\ \si{K} \approx \SI{255}{K}. \]
+（開四次方根：先開平方得 \num{6.48e4}，再開平方得約 255。）若 $a = 0$：$T = \left(\frac{1361}{4 \times \num{5.67e-8}}\right)^{\frac{1}{4}} \approx \SI{278}{K}$。
+\begin{symlist}
+  238 & 地球每 \si{\square\metre} 平均吸收的陽光（\si{\watt\per\square\metre}） \\[3pt]
+  T_{\mathrm e} & 有效溫度約 \SI{255}{K}（\SI{-18}{\degreeCelsius}）
+\end{symlist}
+\SI{255}{K} 比實際的地表平均 \SI{288}{K} 低了 \SI{33}{K}。若地表真的是 \SI{-18}{\degreeCelsius}，海洋會全部結冰（而冰的高反照率會令地球更冷）。
+\textbf{檢查：}由太空量度，地球每 \si{\square\metre} 向外放出的紅外線確實約 \SI{240}{\watt\per\square\metre}，對應 \SI{255}{K}——所以從太空「看」，地球的確像一個 \SI{255}{K} 的黑體。
+問題是：為什麼地面比這個溫度暖 \SI{33}{K}？
+\end{solution}
+\end{example}
+
+\subsection{陽光與地球輻射：兩個不重疊的世界}
+
+答案的關鍵在於\textbf{波長}。由 \S\ref{sec:c3-blackbody} 的維恩定律：
+\begin{itemize}
+  \item 太陽（\SI{5772}{K}）的輻射峰值在 \SI{0.50}{\micro\metre}（可見光），約 99\% 的能量在 \SI{4}{\micro\metre} 以下——叫\kw{短波輻射}{shortwave radiation}。
+  \item 地球（\SI{255}{K} 至 \SI{288}{K}）的輻射峰值在約 \SI{10}{\micro\metre} 至 \SI{11}{\micro\metre}（遠紅外線），約 99\% 的能量在 \SI{4}{\micro\metre} 以上——叫\kw{長波輻射}{longwave radiation}。
+\end{itemize}
+兩條光譜幾乎完全不重疊（圖~\ref{fig:c3-two-spectra}）。而大氣對兩者的「態度」截然不同：
+對可見光，大氣大致透明（所以我們看得見太陽）；對遠紅外線，大氣中的水蒸氣、二氧化碳、甲烷等卻會強烈吸收，只在約 \SI{8}{\micro\metre} 至 \SI{13}{\micro\metre} 留下一個「窗口」。
+這些吸收紅外線的氣體叫\kw{溫室氣體}{greenhouse gas}。空氣中最多的氮氣和氧氣（雙原子分子，對稱，振動時電荷分佈不變）幾乎不吸收紅外線。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=13.5cm, height=6.8cm, axis lines=left, xmode=log, log basis x=10,
+  xmin=0.1, xmax=100, ymin=0, ymax=1.35, ytick=\empty,
+  xlabel={波長 $\lambda$（\si{\micro\metre}，對數尺度）}, ylabel={強度（各以峰值為 1）},
+  xtick={0.1,0.3,1,3,10,30,100}, xticklabels={0.1,0.3,1,3,10,30,100},
+  clip=false, samples=120]
+  \fill[qmgray!15] (axis cs:5.5,0) rectangle (axis cs:7.5,1.2);
+  \fill[qmgray!15] (axis cs:13.5,0) rectangle (axis cs:17,1.2);
+  \fill[qmgray!10] (axis cs:20,0) rectangle (axis cs:100,1.2);
+  \node[font=\scriptsize, align=center, anchor=south] at (axis cs:6.4,1.2) {水蒸氣\\吸收};
+  \node[font=\scriptsize, align=center, anchor=south] at (axis cs:15.2,1.2) {CO$_2$\\吸收};
+  \node[font=\scriptsize, align=center, anchor=south] at (axis cs:45,1.2) {水蒸氣吸收};
+  \node[font=\scriptsize, qmteal, align=center] at (axis cs:10.3,0.18) {大氣\\窗口};
+  \addplot[qmorange, very thick, domain=-0.7:1.1, variable=t] ({0.502*10^t}, {142.31/((10^t)^5*(exp(4.965/(10^t))-1))});
+  \addplot[qmred, very thick, domain=-0.7:1.1, variable=t] ({11.36*10^t}, {142.31/((10^t)^5*(exp(4.965/(10^t))-1))});
+  \node[qmorange, align=center, anchor=south] at (axis cs:0.502,1.02) {\ding{172} 太陽 \SI{5772}{K}\\短波（可見光）};
+  \node[qmred, align=center, anchor=west, fill=white, inner sep=1pt] at (axis cs:28,0.62) {\ding{173} 地球 \SI{255}{K}\\長波（遠紅外線）};
+  \draw[dashed, qmgray!80!black, thick] (axis cs:4,0) -- (axis cs:4,1.05);
+  \node[font=\scriptsize, anchor=north west, align=left] at (axis cs:1.35,0.95) {\ding{174} 約 \SI{4}{\micro\metre}：\\兩者的分界};
+\end{axis}
+\end{tikzpicture}
+\caption{太陽的短波輻射與地球的長波輻射（各以峰值為 1；實際上太陽表面每 \si{\square\metre} 的輻射強得多）。\ding{172} 太陽光譜集中在可見光和近紅外線；
+\ding{173} 地球光譜集中在遠紅外線；\ding{174} 兩者以約 \SI{4}{\micro\metre} 為界，幾乎不重疊。灰色帶示意大氣中溫室氣體強烈吸收的主要波段（位置為大約值）；
+約 \SI{8}{\micro\metre} 至 \SI{13}{\micro\metre} 之間吸收較弱，是「大氣窗口」——熱像儀、額溫槍、衛星正是透過這個窗口量度溫度。}
+\label{fig:c3-two-spectra}
+\end{figure}
+
+\subsection{溫室效應：一層大氣的模型}
+
+把大氣簡化成地面上方的一層，它對陽光完全透明，但吸收地面放出的紅外線中的比例 $f$（$0 \leq f \leq 1$）。
+被吸收的能量令大氣變暖，大氣本身又按自己的溫度 $T_{\mathrm a}$ 放出紅外線——\textbf{向上一半、向下一半}（它有上下兩面）。
+由克希荷夫定律，它的發射率也是 $f$。設每 \si{\square\metre} 平均吸收的陽光為 $F = \frac{S(1 - a)}{4} = \sigma T_{\mathrm e}^4 \approx \SI{238}{\watt\per\square\metre}$。
+
+一步一步寫出兩個平衡（每 \si{\square\metre}）：
+\begin{align*}
+  \text{大氣層：吸收 } f\sigma T_{\mathrm s}^4 & = \text{放出 } 2f\sigma T_{\mathrm a}^4 \quad(\text{上下兩面})
+  \quad\Rightarrow\quad \sigma T_{\mathrm a}^4 = \frac{1}{2}\sigma T_{\mathrm s}^4, \\
+  \text{整個地球（在太空看）：} F & = \underbrace{(1 - f)\sigma T_{\mathrm s}^4}_{\text{地面穿過大氣的}} + \underbrace{f\sigma T_{\mathrm a}^4}_{\text{大氣向上的}} .
+\end{align*}
+把第一式代入第二式：$F = (1 - f)\sigma T_{\mathrm s}^4 + \frac{f}{2}\sigma T_{\mathrm s}^4 = \left(1 - \frac{f}{2}\right)\sigma T_{\mathrm s}^4$。又 $F = \sigma T_{\mathrm e}^4$，所以
+\begin{equation}
+  T_{\mathrm s} = T_{\mathrm e}\left(\frac{2}{2 - f}\right)^{\frac{1}{4}} .
+  \label{eq:c3-greenhouse}
+\end{equation}
+\begin{symlist}
+  T_{\mathrm s} & 地面溫度（K；下標 s 是 surface） \\[3pt]
+  T_{\mathrm a} & 大氣層的溫度（K） \\[3pt]
+  f & 大氣吸收地面紅外線的比例（也等於大氣的紅外發射率）：沒有溫室氣體 $f = 0$，完全吸收 $f = 1$ \\[3pt]
+  T_{\mathrm e} & 有效溫度 \SI{255}{K}（式~\eqref{eq:c3-Te}）
+\end{symlist}
+檢查兩個極端：$f = 0$（沒有溫室氣體）時 $T_{\mathrm s} = T_{\mathrm e}$，回到例二；$f = 1$ 時 $T_{\mathrm s} = 2^{\frac{1}{4}}T_{\mathrm e} \approx 1.19 \times 255 \approx \SI{303}{K}$。
+真實的 \SI{288}{K} 介乎兩者之間。
+
+\begin{example}[地球大氣吸收了多少紅外線？]
+(a) 用單層模型，要令地面溫度為 \SI{288}{K}，$f$ 要多大？(b) 這時大氣層的溫度是多少？(c) 地面每 \si{\square\metre} 放出多少紅外線？與地球吸收的陽光（\SI{238}{\watt\per\square\metre}）比較。
+\begin{solution}
+\textbf{(a)} 由式~\eqref{eq:c3-greenhouse}：$\left(\frac{T_{\mathrm e}}{T_{\mathrm s}}\right)^4 = \frac{2 - f}{2}$，所以
+\[ f = 2 - 2\left(\frac{T_{\mathrm e}}{T_{\mathrm s}}\right)^4 = 2 - 2\left(\frac{254.6}{288}\right)^4 = 2 - 2 \times 0.611 \approx 0.78 . \]
+\textbf{(b)} $T_{\mathrm a}^4 = \frac{1}{2}T_{\mathrm s}^4$，$T_{\mathrm a} = \frac{288}{2^{\frac{1}{4}}} \approx \SI{242}{K}$（約 \SI{-31}{\degreeCelsius}）。
+\textbf{(c)} $\sigma T_{\mathrm s}^4 = \num{5.67e-8} \times 288^4 \approx \SI{390}{\watt\per\square\metre}$。
+\begin{symlist}
+  f & 需要的紅外吸收比例 $\approx 0.78$ \\[3pt]
+  T_{\mathrm a} & 模型中大氣層的溫度，與真實對流層中上部（數公里高空）的溫度相若 \\[3pt]
+  \sigma T_{\mathrm s}^4 & 地面放出的紅外線：比吸收的陽光還多！
+\end{symlist}
+地面每 \si{\square\metre} 放出 \SI{390}{W}，比太陽給的 \SI{238}{W} 還多——這並不違反能量守恆：多出來的來自大氣\textbf{送回}的紅外線（模型中 $f\sigma T_{\mathrm a}^4 \approx \SI{152}{\watt\per\square\metre}$）。
+地面放出的熱只有約 61\%（$\frac{238}{390}$）最終逃到太空，其餘在地面與大氣之間來回。溫室氣體就像一床被子：不產生熱，但減慢熱的流失，令被下更暖。
+（真實大氣還有對流和水蒸氣凝結的潛熱把熱由地面帶上高空；精確的氣候模型要把這些全部計入。）
+\end{solution}
+\end{example}
+
+\conceptcard{溫室效應}{greenhouse effect}
+{大氣對陽光（短波）大致透明，卻吸收地面放出的紅外線（長波），並把部分送回地面，令地面比「沒有大氣」時更暖的現象。}
+{地球：有效溫度 \SI{255}{K}，地表 \SI{288}{K}，溫室效應約 \SI{33}{K}。金星：大氣幾乎全是 CO$_2$，有效溫度約 \SI{227}{K}，地表卻高達約 \SI{737}{K}，比水星還熱。月球：沒有大氣，沒有溫室效應，晝夜溫差達 \SI{300}{K}。}
+{氣候科學與全球暖化的預測；解釋為什麼晴朗的冬夜特別冷（\S\ref{sec:c3-radiation} 的結霜）；行星科學判斷系外行星能否有液態水。}
+{\textbf{蓋被子}：被子本身不發熱，但它擋住身體的熱向外散，被下就暖了。溫室氣體是地球的被子；加厚被子（增加 CO$_2$），被下會更暖。}
+
+\subsection{增加二氧化碳會怎樣？（選讀）}
+
+增加溫室氣體，等於令 $f$ 增大，地面溫度上升。氣候科學家用\kw{輻射強迫}{radiative forcing}描述這種「收支的變化」：
+大氣中 CO$_2$ 濃度加倍，會令地球每 \si{\square\metre} 向太空的淨輻射減少約 \SI{3.7}{W}。若沒有任何回饋，地球要升溫多少才能重新平衡？
+用 \S\ref{sec:c3-radiation} 的線性近似：多放出 $\Delta F$ 需要升溫
+\[ \Delta T \approx \frac{\Delta F}{4\sigma T_{\mathrm e}^3} = \frac{3.7}{4 \times \num{5.67e-8} \times 254.6^3}\ \si{K} \approx \frac{3.7}{3.74}\ \si{K} \approx \SI{1.0}{K}. \]
+\begin{symlist}
+  \Delta F & 輻射強迫：每 \si{\square\metre} 收支的改變（\si{\watt\per\square\metre}） \\[3pt]
+  4\sigma T_{\mathrm e}^3 & 溫度每升 \SI{1}{K}，每 \si{\square\metre} 多放出的輻射（式~\eqref{eq:c3-hr} 的 $h_{\mathrm r}$，取 $\varepsilon = 1$）
+\end{symlist}
+實際上，暖了的大氣含更多水蒸氣（本身是溫室氣體），冰雪融化令反照率下降——這些\kw{回饋}{feedback}把升溫放大到約 \SI{3}{K}（聯合國政府間氣候變化專門委員會 IPCC 的最佳估計，可能範圍約 \SI{2.5}{K} 至 \SI{4}{K}）。
+本章的物理只給出最基本的一塊拼圖，但它清楚說明了：\textbf{溫室效應不是假說，而是能量守恆加上輻射定律的直接結果。}
+
+\subsection{本章工具的綜合應用：保溫瓶與紅外線熱像}
+
+\paragraph{保溫瓶再看。}\S\ref{sec:c3-overview} 的例題 3.2 量得熱水瓶的散熱約 \SI{3}{W}。熱究竟從哪裏漏走？
+兩個互相面對的大平行面之間的輻射，淨功率可以證明（選讀，需要把來回多次的反射加起來）是
+\[ P = \varepsilon_{\text{等效}}\sigma A\left(T_1^4 - T_2^4\right), \qquad \frac{1}{\varepsilon_{\text{等效}}} = \frac{1}{\varepsilon_1} + \frac{1}{\varepsilon_2} - 1 . \]
+\begin{symlist}
+  \varepsilon_{\text{等效}} & 兩面之間的等效發射率：兩面都反光時，它比任何一面的 $\varepsilon$ 還小 \\[3pt]
+  T_1,\ T_2 & 內壁（接觸熱水）與外壁（接近室溫）的溫度（K）
+\end{symlist}
+鍍銀面 $\varepsilon_1 = \varepsilon_2 = 0.02$：$\varepsilon_{\text{等效}} = \frac{1}{50 + 50 - 1} \approx 0.010$。取夾層面積 \SI{0.06}{\square\metre}、\SI{95}{\degreeCelsius} 與 \SI{25}{\degreeCelsius}：
+\[ P = 0.010 \times \num{5.67e-8} \times 0.06 \times (368^4 - 298^4)\ \si{W} \approx \SI{0.36}{W}. \]
+若不鍍銀（玻璃 $\varepsilon \approx 0.9$，$\varepsilon_{\text{等效}} \approx 0.82$），輻射損失約 \SI{29}{W}——鍍銀令它減少約 80 倍。
+所以例題 3.2 的約 \SI{3}{W} 中，只有約 \SI{0.4}{W} 經真空夾層輻射出去，大部分其實是經瓶口和塞子\textbf{傳導}走的。改善保溫瓶，要從瓶口入手（判斷方法「找瓶頸」，\S\ref{sec:c3-resistance}）。
+
+\paragraph{紅外線熱像。}\kw{熱像儀}{thermal imager}的感應器對 \SI{8}{\micro\metre} 至 \SI{14}{\micro\metre} 的紅外線敏感——正是圖~\ref{fig:c3-two-spectra} 的大氣窗口，也正是室溫物體輻射的峰值附近（例題 3.18）。
+每個像素量度那一點放出的輻射功率，用 $\varepsilon\sigma T^4$ 換算成溫度，再以顏色顯示。它綜合了本章的幾乎所有內容：
+\begin{itemize}
+  \item 冬天由屋外拍攝，窗和沒有隔熱的外牆特別「亮」——熱在那裏漏出（\S\ref{sec:c3-resistance} 的並聯漏洞）；
+  \item 2003 年沙士期間起，香港各出入境口岸用熱像儀篩查發燒旅客——人體輻射的峰值約 \SI{9.3}{\micro\metre}（\S\ref{sec:c3-blackbody}）；
+  \item 拋光金屬在熱像中看起來「冷」，因為它的 $\varepsilon$ 很小，而且反射了周圍環境的輻射（\S\ref{sec:c3-radiation}）；
+  \item 電力公司用熱像儀檢查電纜接頭：接觸不良處電阻大、發熱，在熱像中特別亮。
+\end{itemize}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「溫室效應是壞東西」]
+\textbf{不是。}沒有溫室效應，地表平均約 \SI{-18}{\degreeCelsius}，海洋大部分結冰，生命難以存在。天然的溫室效應（主要來自水蒸氣和二氧化碳）令地球宜居。
+問題在於人類燃燒化石燃料，令 CO$_2$ 濃度在約 150 年內由約 280 ppm 升至超過 420 ppm，\textbf{加強}了溫室效應，破壞了原有的平衡。
+\textbf{正確說法：}「溫室效應令地球宜居；人為\textbf{增強}的溫室效應造成全球暖化。」
+\end{think}
+
+\begin{think}[常見誤解二：「溫室氣體像鏡子一樣把熱反射回地面」]
+\textbf{不是反射，是吸收後再放出。}CO$_2$ 分子吸收特定波長的紅外線，振動加劇，再經碰撞把能量交給周圍的空氣（令大氣變暖）；
+大氣按自己的溫度向四面八方（包括向下）放出紅外線。單層模型中的「一半向下」就是這個意思。
+\textbf{正確說法：}「溫室氣體吸收地面的紅外線，並以自己的溫度向上下放出紅外線。」
+\end{think}
+
+\begin{think}[常見誤解三：「溫室效應和玻璃溫室的原理一樣」]
+\textbf{名字相同，原理主要不同。}1909 年，美國物理學家伍德做了實驗：用對紅外線透明的岩鹽板代替玻璃造溫室，溫室照樣變暖。
+玻璃溫室主要是\textbf{擋住對流}——受熱的空氣不能上升離開（\S\ref{sec:c3-convection}）；大氣的溫室效應則是\textbf{輻射}效應。汽車停在太陽下變成焗爐，也主要是因為熱空氣被困住。
+\textbf{正確說法：}「玻璃溫室靠擋住對流；大氣的溫室效應靠吸收紅外線。」
+\end{think}
+
+\begin{physmeaning}[物理意義：一條簡單的能量帳，決定了一個星球的命運]
+\textbf{1. 簡單模型的威力。}只用斯特凡—波茲曼定律和「吸收 $=$ 放出」，我們就算出地球有效溫度 \SI{255}{K}，與衛星量度一致；再加一層大氣，就解釋了 \SI{33}{K} 的溫室效應。
+物理學常常這樣：先用最簡單的模型抓住主要矛盾，再逐步加入細節。
+
+\textbf{2. 波長是關鍵。}太陽熱、地球冷，所以兩者的光譜幾乎不重疊（維恩定律）；大氣對兩個波段的吸收不同，溫室效應才可能出現。本章的每一節都在這裏派上用場。
+
+\textbf{接近這個模型的例子：}地球、火星（大氣稀薄，$T_{\mathrm e} \approx \SI{210}{K}$，實際相差不多）。
+\textbf{遠離的例子：}金星（大氣極厚，一層模型遠遠不夠，需要很多層，地表約 \SI{737}{K}）；月球（沒有大氣、自轉慢、不能儲熱，晝夜溫度相差極大，「平均溫度」意義不大）。
+
+\textbf{科技應用：}氣候模型、系外行星宜居帶的估算、衛星的熱控設計、建築的「冷屋頂」、太陽能發電。
+\end{physmeaning}
+
+\begin{simplebox}
+地球的溫度由一本帳決定：太陽照進來的能量，等於地球以紅外線放出去的能量。只算這本帳，地球應該是零下 18 度。
+但陽光是可見光，大氣讓它通過；地面放出的是紅外線，大氣中的水蒸氣和二氧化碳會吸收它，再把一部分送回地面——像蓋了被子，所以地面平均暖到 15 度。
+被子不能沒有，但也不能越蓋越厚。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 判斷方法：能量收支平衡法——吸收 $=$ 放出，小心「迎光面積」與「放出面積」之分。
+  \item 地球有效溫度 $T_{\mathrm e} = \left[\frac{S(1 - a)}{4\sigma}\right]^{\frac{1}{4}} \approx \SI{255}{K}$；實際地表約 \SI{288}{K}；溫室效應約 \SI{33}{K}。
+  \item 太陽短波（峰值 \SI{0.5}{\micro\metre}）與地球長波（峰值約 \SI{10}{\micro\metre}）不重疊；溫室氣體吸收長波。
+  \item 單層模型：$T_{\mathrm s} = T_{\mathrm e}\left(\frac{2}{2 - f}\right)^{\frac{1}{4}}$；$f \approx 0.78$ 給出 \SI{288}{K}。CO$_2$ 加倍無回饋升溫約 \SI{1}{K}，計入回饋約 \SI{3}{K}。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c3-summary}
+% ------------------------------------------------------------
+
+本章回答了第 2 章沒有問的問題：熱\textbf{怎樣}傳遞、傳得\textbf{多快}。下表按本章地圖的各個問題整理：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{4.9cm} >{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+問題 & 概念 & 關鍵公式／方法 & 要記住的重點 \\
+\midrule
+熱有幾種走法？ & 傳導、對流、輻射 & 判斷方法：兩個問題（有沒有物質？有沒有流動？） & 保溫瓶：真空擋傳導與對流，鍍銀擋輻射 \\
+傳導有多快？ & 熱導率、溫度梯度 & $P = \kappa A\frac{\Th - \Tc}{L}$；接觸溫度法 & 金屬摸起來冷：手感量熱流，不量溫度 \\
+幾層疊起來？ & 熱阻、串聯、並聯、U 值 & $R_{\mathrm{th}} = \frac{L}{\kappa A}$；熱路圖法 & 空氣膜是瓶頸；窗是漏洞；保溫靠靜止空氣 \\
+流體怎樣搬熱？ & 自然／強制對流、邊界層 & $P = h_{\mathrm c}A\,\Delta T$；上下檢查法 & 風寒；冷氣裝高；海陸風、季候風 \\
+真空中怎樣傳熱？ & 輻射、發射率、克希荷夫 & $P = \varepsilon\sigma AT^4$；淨輻射三步法 & 好吸收體 $=$ 好發射體；赤身人體淨輻射約 \SI{115}{W} \\
+輻射是什麼顏色？ & 黑體、維恩定律 & $\lambda_{\max}T = b$；峰值讀溫法 & 太陽 \SI{0.5}{\micro\metre}，人體 \SI{9.3}{\micro\metre}，宇宙背景 \SI{1}{mm} \\
+溫度怎樣下降？ & 時間常數、指數衰減 & $T - T_{\mathrm{env}} \propto \ee^{-\frac{t}{\tau}}$，$\tau = \frac{mc}{hA}$；時間常數法 & 每個 $\tau$ 剩 37\%；咖啡、法醫、探熱針 \\
+地球是幾度？ & 反照率、溫室效應 & $T_{\mathrm e} = \left[\frac{S(1 - a)}{4\sigma}\right]^{\frac{1}{4}}$；收支平衡法 & \SI{255}{K} 與 \SI{288}{K}；短波進、長波出 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{7.0cm} >{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+熱流率 & $P = \frac{Q}{t}$ & 式~\eqref{eq:c3-power} \\
+傅立葉定律 & $P = \kappa A\frac{\Th - \Tc}{L}$；$P = -\kappa A\dv{T}{x}$ & 式~\eqref{eq:c3-fourier}、\eqref{eq:c3-fourier-grad} \\
+接觸溫度 & $T_{\text{接觸}} = \frac{e_1T_1 + e_2T_2}{e_1 + e_2}$，$e = \sqrt{\kappa\rho c}$ & 式~\eqref{eq:c3-contact} \\
+熱阻 & $R_{\mathrm{th}} = \frac{L}{\kappa A}$，$P = \frac{\Delta T}{R_{\mathrm{th}}}$ & 式~\eqref{eq:c3-Rth} \\
+串聯、並聯 & $R_{\text{串}} = R_1 + R_2 + \cdots$；$\frac{1}{R_{\text{並}}} = \frac{1}{R_1} + \frac{1}{R_2} + \cdots$ & 式~\eqref{eq:c3-series}、\eqref{eq:c3-parallel} \\
+R 值與 U 值 & $R_{\text{值}} = \frac{L}{\kappa}$，$U = \frac{1}{\sum R_{\text{值}}}$，$P = UA\,\Delta T$ & 式~\eqref{eq:c3-U} \\
+對流 & $P = h_{\mathrm c}A\,(T_{\mathrm s} - T_\infty)$ & 式~\eqref{eq:c3-conv} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{7.0cm} >{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+斯特凡—波茲曼定律 & $P = \varepsilon\sigma AT^4$ & 式~\eqref{eq:c3-SB} \\
+淨輻射 & $P_{\text{淨}} = \varepsilon\sigma A(T^4 - T_{\text{環境}}^4)$ & 式~\eqref{eq:c3-net} \\
+輻射換熱係數 & $P_{\text{淨}} \approx h_{\mathrm r}A\,\Delta T$，$h_{\mathrm r} = 4\varepsilon\sigma\bar{T}^3$ & 式~\eqref{eq:c3-hr} \\
+維恩位移定律 & $\lambda_{\max}T = b$ & 式~\eqref{eq:c3-wien} \\
+總散熱（線性） & $P = hA\,(T - T_{\mathrm{env}})$，$h = h_{\mathrm c} + h_{\mathrm r}$ & 式~\eqref{eq:c3-newton-P} \\
+牛頓冷卻定律 & $\dv{T}{t} = -\frac{T - T_{\mathrm{env}}}{\tau}$，$\tau = \frac{mc}{hA}$ & 式~\eqref{eq:c3-newton-ode} \\
+指數衰減解 & $T = T_{\mathrm{env}} + (T_0 - T_{\mathrm{env}})\ee^{-\frac{t}{\tau}}$ & 式~\eqref{eq:c3-newton-sol} \\
+反求時間 & $t = \tau\ln\frac{T_0 - T_{\mathrm{env}}}{T - T_{\mathrm{env}}}$；$t_{\frac{1}{2}} = \tau\ln 2$ & 式~\eqref{eq:c3-newton-t} \\
+地球有效溫度 & $T_{\mathrm e} = \left[\frac{S(1 - a)}{4\sigma}\right]^{\frac{1}{4}}$ & 式~\eqref{eq:c3-Te} \\
+單層溫室模型 & $T_{\mathrm s} = T_{\mathrm e}\left(\frac{2}{2 - f}\right)^{\frac{1}{4}}$ & 式~\eqref{eq:c3-greenhouse} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要常數與數據}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{8.6cm}@{}}
+\toprule
+名稱 & 數值 \\
+\midrule
+斯特凡—波茲曼常數 $\sigma$ & \SI{5.67e-8}{\watt\per\square\metre\per\kelvin\tothe{4}} \\
+維恩常數 $b$ & \SI{2.898e-3}{\metre\kelvin}（$= \SI{2898}{\micro\metre\kelvin}$） \\
+熱導率 $\kappa$（\si{\watt\per\metre\per\kelvin}） & 銅 401、鋁 237、鋼 50、冰 2.2、玻璃 0.8、磚 0.6、水 0.6、木 0.12、羽絨／發泡膠 0.03--0.04、空氣 0.026 \\
+對流換熱係數 $h_{\mathrm c}$ & 靜止空氣約 2 至 25；有風約 25 至 250；流動的水 100 以上 \\
+室溫的輻射換熱係數 $h_{\mathrm r}$ & 約 \SI{6}{\watt\per\square\metre\per\kelvin} \\
+表面空氣膜 R 值 & 室內約 \SI{0.13}{\square\metre\kelvin\per\watt}，室外（有風）約 \SI{0.04}{\square\metre\kelvin\per\watt} \\
+窗的 U 值 & 單層約 \SI{5.7}{\watt\per\square\metre\per\kelvin}，雙層約 2.9，低輻射加氬氣約 1.1 至 1.4 \\
+發射率 $\varepsilon$ & 皮膚 0.98、水 0.96、黑漆 0.95 以上、拋光鋁 0.05、拋光銀 0.02 \\
+克羅值 & $\SI{1}{clo} = \SI{0.155}{\square\metre\kelvin\per\watt}$ \\
+太陽 & 表面 \SI{5772}{K}；總功率 \SI{3.83e26}{W}；峰值約 \SI{0.50}{\micro\metre} \\
+地球 & 太陽常數 \SI{1361}{\watt\per\square\metre}；反照率 0.30；有效溫度約 \SI{255}{K}；地表平均約 \SI{288}{K} \\
+峰值波長 & 人體（\SI{310}{K}）約 \SI{9.3}{\micro\metre}；宇宙微波背景（\SI{2.725}{K}）約 \SI{1.06}{mm} \\
+數學 & $\ee \approx 2.718$；$\ee^{-1} \approx 0.368$；$\ln 2 \approx 0.693$；$5\tau$ 後剩 0.7\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+熱傳導（thermal conduction）・對流（convection）・熱輻射（thermal radiation）・熱流率（heat flow rate）・保溫瓶（vacuum flask）・
+杜瓦瓶（Dewar flask）・傅立葉定律（Fourier's law）・熱導率（thermal conductivity）・穩定態（steady state）・溫度梯度（temperature gradient）・
+絕熱材料（thermal insulator）・聲子（phonon）・自由電子（free electron）・維德曼—夫蘭茲定律（Wiedemann--Franz law）・
+接觸溫度（contact temperature）・熱滲透率（thermal effusivity）・熱阻（thermal resistance）・歐姆定律（Ohm's law）・串聯（series）・
+並聯（parallel）・R 值（R-value）・U 值（U-value）・傳熱係數（thermal transmittance）・表面空氣膜（surface air film）・
+低輻射鍍膜（low-emissivity coating）・克羅值（clo）・自然對流（natural convection）・強制對流（forced convection）・
+對流換熱係數（convective heat transfer coefficient）・邊界層（boundary layer）・對流胞（convection cell）・風寒指數（wind chill index）・
+海風（sea breeze）・陸風（land breeze）・季候風（monsoon）・斯特凡—波茲曼定律（Stefan--Boltzmann law）・
+斯特凡—波茲曼常數（Stefan--Boltzmann constant）・發射率（emissivity）・吸收率（absorptivity）・克希荷夫輻射定律（Kirchhoff's law of thermal radiation）・
+淨輻射（net radiation）・輻射換熱係數（radiative heat transfer coefficient）・光度（luminosity）・太陽常數（solar constant）・
+黑體（blackbody）・空腔輻射（cavity radiation）・維恩位移定律（Wien's displacement law）・維恩常數（Wien's constant）・
+牛頓冷卻定律（Newton's law of cooling）・時間常數（time constant）・微分方程（differential equation）・指數函數（exponential function）・
+自然對數（natural logarithm）・半衰期（half-life）・反照率（albedo）・有效溫度（effective temperature）・短波輻射（shortwave radiation）・
+長波輻射（longwave radiation）・溫室效應（greenhouse effect）・溫室氣體（greenhouse gas）・輻射強迫（radiative forcing）・
+回饋（feedback）・熱像儀（thermal imager）
+\par}
+
+\begin{keyidea}[通往後續各章與各冊]
+\begin{itemize}
+  \item \textbf{第 4、5 章：氣體與分子運動論。}本章多次用到「空氣是差的導熱體」「熱空氣較輕」；第 4 章用 $pV = nRT$ 定量說明氣體密度與溫度的關係，
+        第 5 章用平均自由程解釋氣體的熱導率為什麼這麼小，並用隨機行走解釋擴散與「滲入深度 $\propto \sqrt{t}$」（\S\ref{sec:c3-conduction} 的接觸溫度）。
+  \item \textbf{第 6、7 章：能量均分與波茲曼因子。}黑體光譜的形狀（\S\ref{sec:c3-blackbody}）是古典能量均分失敗的最著名例子；第 7 章的指數 $\ee^{-\frac{E}{\kB T}}$ 與本章的指數衰減是同一種數學。
+  \item \textbf{第 9、10 章：熱機與熵。}熱總是由熱流向冷——本章研究了它流得多快；第 10 章會證明這個方向性來自熵增加。地球吸收低熵的陽光、放出高熵的紅外線（\S\ref{sec:c3-earth}），是生命的能源。
+  \item \textbf{冊D：電磁學。}熱阻與電阻、$\tau = R_{\mathrm{th}}C$ 與電容放電 $RC$、維德曼—夫蘭茲定律、電磁波的發射與吸收。
+  \item \textbf{冊E 第 1 章：}普朗克定律、紫外災變與光子——黑體光譜的完整解釋。
+\end{itemize}
+\end{keyidea}
+
+\begin{keyidea}[下一章預告]
+本章多次遇到「空氣受熱會膨脹、變輕」「氣體是差的導熱體」，但都只是定性地使用。第 4 章《理想氣體》正式研究氣體：
+壓強是什麼、為什麼輪胎在夏天會脹、高山上為什麼氣壓低；由波義耳、查理、蓋呂薩克的實驗定律，合成理想氣體狀態方程 $pV = nRT$，
+並第一次見到把「宏觀的 $R$」和「微觀的 $\kB$」連起來的亞佛加厥常數——為第 5 章用分子的運動解釋溫度鋪路。
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c3-problems}
+% ------------------------------------------------------------
+
+除特別說明外，取 $\sigma = \SI{5.67e-8}{\watt\per\square\metre\per\kelvin\tothe{4}}$、$b = \SI{2.898e-3}{\metre\kelvin}$、水的 $c = \SI{4186}{\joule\per\kilogram\per\kelvin}$、
+冰的 $L_{\mathrm f} = \SI{3.34e5}{\joule\per\kilogram}$，熱導率用表~\ref{tab:c3-kappa} 的數值。四次方定律中的溫度一律用開爾文。
+標有「證明」的題目要一步一步推導；標有「概念」的題目要用文字完整回答，並附一個類比。
+
+\begin{enumerate}[label=\textbf{3.\arabic*}, leftmargin=3.2em]
+  \item \textbf{（概念：辨識傳熱方式）}用 \S\ref{sec:c3-overview} 的「兩個問題」，判斷下列情況中熱主要以哪種方式傳遞，並說明理由：
+    \begin{enumerate}[label=(\alph*)]
+      \item 用熨斗熨衫時，熱由熨斗底板進入衣服。
+      \item 冷氣機出風口吹出的冷空氣令整個房間變涼。
+      \item 燒烤時，炭爐\textbf{正上方}的雞翼和放在\textbf{爐邊}的粟米都熟了。兩者分別主要靠什麼？
+      \item 國際太空站怎樣把內部產生的熱排到太空？
+    \end{enumerate}
+  \item \textbf{（冷藏箱）}一個發泡膠冷藏箱，箱壁厚 \SI{3.0}{cm}（$\kappa = 0.033$），總面積 \SI{0.80}{\square\metre}。箱內放了 \SI{3.0}{kg} 的冰（\SI{0}{\degreeCelsius}），箱外 \SI{30}{\degreeCelsius}。
+    \begin{enumerate}[label=(\alph*)]
+      \item 忽略空氣膜，求流入箱內的熱流率。
+      \item 冰全部融化需要多久？
+      \item 若要冰維持 24 小時，箱壁要多厚？
+    \end{enumerate}
+  \item \textbf{（地熱）}在大陸地殼中，每向下 \SI{1}{km}，溫度約升高 \SI{25}{K}；岩石的 $\kappa \approx 2.5$。
+    (a) 求由地底向上傳導、每 \si{\square\metre} 地面的熱流率。(b) 若整個地球表面（\SI{5.1e14}{\square\metre}）都是這個數值，總功率是多少？
+    (c) 與地球每 \si{\square\metre} 平均吸收的陽光（約 \SI{238}{\watt\per\square\metre}）比較，說明為什麼地表溫度幾乎只由陽光決定。
+  \item \textbf{（兩根棒串聯）}一根長 \SI{0.30}{m} 的銅棒與一根長 \SI{0.20}{m} 的鋼棒首尾相接，截面積都是 \SI{1.0}{\square\centi\metre}，側面絕熱。
+    銅棒的自由端在 \SI{100}{\degreeCelsius}，鋼棒的自由端在 \SI{0}{\degreeCelsius}。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求熱流率。
+      \item 求接口的溫度。
+      \item 若把兩根棒對調（鋼棒接 \SI{100}{\degreeCelsius} 一端），熱流率和接口溫度各變成多少？用「溫差按熱阻比例分配」解釋。
+    \end{enumerate}
+  \item \textbf{（證明：串聯與並聯）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 由「穩定時每層熱流相同」證明三層串聯的總熱阻是 $R_1 + R_2 + R_3$。
+      \item 由「並排的路溫差相同」證明兩條並聯路的總熱阻滿足 $\frac{1}{R} = \frac{1}{R_1} + \frac{1}{R_2}$，並證明 $R$ 比 $R_1$、$R_2$ 都小。
+      \item 兩塊相同的平板（每塊熱阻 $R$），一次疊起來（串聯），一次並排（並聯）。在相同溫差下，兩種情況的熱流率之比是多少？
+    \end{enumerate}
+  \item \textbf{（三層玻璃）}三層玻璃窗由三塊 \SI{4.0}{mm} 玻璃和兩層 \SI{12}{mm} 空氣層組成（每層空氣的等效 R 值取 0.17），兩面空氣膜 R 值 0.13 和 0.04。
+    (a) 求 U 值。(b) 一幅 \SI{20}{\square\metre} 的玻璃幕牆，室內外溫差 \SI{15}{K}，分別求單層、雙層、三層玻璃的熱流率。(c) 由單層換雙層、由雙層換三層，各省下多少？為什麼「越加越不划算」？
+  \item \textbf{（睡袋與睡墊）}冬天在大帽山露營，氣溫 \SI{0}{\degreeCelsius}。一個人睡覺時產熱約 \SI{70}{W}，皮膚 \SI{33}{\degreeCelsius}，體表面積 \SI{1.8}{\square\metre}。
+    \begin{enumerate}[label=(\alph*)]
+      \item 若睡袋均勻包住全身（外層空氣膜 R 值 0.10），羽絨（$\kappa = 0.035$）要多厚才能令散熱剛好等於產熱？
+      \item 實際上，身體下半部（佔一半面積）把羽絨壓扁到只剩 \SI{3}{mm}，而且直接貼着 \SI{0}{\degreeCelsius} 的地面（沒有空氣膜）。上半部仍是 (a) 的厚度。總散熱率變成多少？
+      \item 在身下加一張 \SI{1.0}{cm} 厚的發泡膠睡墊（$\kappa = 0.035$），總散熱率變成多少？用熱路圖法說明睡墊為什麼比加厚睡袋更有效。
+    \end{enumerate}
+  \item \textbf{（風扇與泳池）}一個人外露的皮膚面積 \SI{1.8}{\square\metre}，皮膚溫度 \SI{33}{\degreeCelsius}。
+    (a) 在 \SI{28}{\degreeCelsius} 的靜止空氣中（$h_{\mathrm c} \approx 4$）和風扇前（$h_{\mathrm c} \approx 15$），對流散熱率各是多少？
+    (b) 跳進 \SI{28}{\degreeCelsius} 的泳池（$h_{\mathrm c} \approx 500$）呢？(c) 為什麼同樣 \SI{28}{\degreeCelsius}，泳池的水令人覺得冷，空氣卻令人覺得熱？用邊界層的圖像解釋。
+  \item \textbf{（概念：海陸風與季候風）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 用「上下檢查法」和例題 3.12 的結果，解釋日間海風的方向，並畫出完整的對流循環。
+      \item 為什麼海陸風只影響離岸數十公里內的地方，而季候風影響整個東亞？（提示：比較兩者的時間尺度和空間尺度。）
+      \item 香港冬季吹東北季候風，天氣乾燥；夏季吹西南季候風，多雨。用對流和第 2 章的潛熱解釋這個分別。
+    \end{enumerate}
+  \item \textbf{（冬夜臥室的輻射）}冬夜，一個穿着睡衣的人，衣服表面溫度 \SI{28}{\degreeCelsius}，有效輻射面積 \SI{1.8}{\square\metre}，$\varepsilon = 0.95$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 若他「看見」的全是 \SI{20}{\degreeCelsius} 的牆，淨輻射損失是多少？
+      \item 若他看見的一半是單層玻璃窗的內表面（例題 3.5 算出約 \SI{12.6}{\degreeCelsius}），另一半是 \SI{20}{\degreeCelsius} 的牆，淨輻射損失是多少？
+      \item 拉上厚窗簾後，窗簾內表面約 \SI{18}{\degreeCelsius}，淨輻射損失變成多少？為什麼拉窗簾令人覺得暖，即使室內空氣溫度沒有改變？
+    \end{enumerate}
+  \item \textbf{（電爐的發熱線圈）}一個 \SI{1500}{W} 的電爐，發熱線圈表面積 \SI{0.020}{\square\metre}，$\varepsilon = 0.90$。假設穩定時電功率全部以輻射放出（忽略對流和環境回送）。
+    求 (a) 線圈的溫度（K 與 \si{\degreeCelsius}）；(b) 輻射的峰值波長；(c) 線圈看起來是什麼顏色？它放出的能量主要是哪一種輻射？
+  \item \textbf{（由太陽常數量太陽的溫度）}地球軌道上的太陽常數是 \SI{1361}{\watt\per\square\metre}，日地距離 \SI{1.496e11}{m}，太陽半徑 \SI{6.96e8}{m}。
+    (a) 假設太陽是黑體，求它的表面溫度。(b) 證明答案只與「太陽半徑 $\div$ 日地距離」（即太陽在天空中的角半徑）有關，並計算這個比值。
+  \item \textbf{（維恩位移定律）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 夏威夷火山的熔岩約 \SI{1400}{K}，求峰值波長。它主要放出可見光嗎？
+      \item 一顆恆星的輻射峰值在 \SI{290}{nm}，求它的表面溫度，並說明它看起來的顏色。
+      \item 一個「色溫 \SI{2700}{K}」的白熾燈泡，峰值波長是多少？
+      \item （概念）為什麼我們在全黑的房間中看不見室溫的物體，熱像儀卻看得見？
+    \end{enumerate}
+  \item \textbf{（一大煲湯）}一煲 \SI{90}{\degreeCelsius} 的湯放在 \SI{25}{\degreeCelsius} 的廚房中，40 分鐘後降到 \SI{60}{\degreeCelsius}。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求時間常數 $\tau$。
+      \item 要多久才降到 \SI{30}{\degreeCelsius}？
+      \item 若把湯平均分成 4 個形狀相似的小盒（每盒質量是原來的 $\frac{1}{4}$，表面積約是原來的 $\left(\frac{1}{4}\right)^{\frac{2}{3}}$），$\tau$ 變成多少？降到 \SI{30}{\degreeCelsius} 要多久？
+    \end{enumerate}
+  \item \textbf{（證明：指數衰減）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 證明 $T(t) = T_{\mathrm{env}} + (T_0 - T_{\mathrm{env}})\ee^{-\frac{t}{\tau}}$ 滿足 $\dv{T}{t} = -\frac{T - T_{\mathrm{env}}}{\tau}$，並且 $T(0) = T_0$。
+            （可用：$\ee^{-\frac{t}{\tau}}$ 的導數是 $-\frac{1}{\tau}\ee^{-\frac{t}{\tau}}$。）
+      \item 證明溫差減半所需的時間 $t_{\frac{1}{2}} = \tau\ln 2$，而且與起始溫差無關。
+      \item 證明牛頓的觀察：在任何兩段等長的時間 $\Delta t$ 中，溫差都縮小同一個比例。
+      \item 證明若以 $\ln(T - T_{\mathrm{env}})$ 為縱軸、$t$ 為橫軸作圖，會得到一條直線，並求它的斜率。實驗上怎樣利用這一點求 $\tau$？
+    \end{enumerate}
+  \item \textbf{（奶茶：先加奶還是後加奶？）}一杯 \SI{0.20}{kg}、\SI{90}{\degreeCelsius} 的熱茶，要加入 \SI{0.050}{kg}、\SI{5}{\degreeCelsius} 的淡奶（兩者比熱容當作相同），房間 \SI{25}{\degreeCelsius}。
+    假設無論加奶與否，時間常數都是 \SI{20}{min}。你想 10 分鐘後飲。
+    \begin{enumerate}[label=(\alph*)]
+      \item 方案 A：立即加奶，放 10 分鐘。求 10 分鐘後的溫度。
+      \item 方案 B：先放 10 分鐘，飲之前才加奶。求加奶後的溫度。
+      \item 哪個方案較涼？用牛頓冷卻定律解釋，並給一個類比。
+    \end{enumerate}
+  \item \textbf{（其他行星的能量平衡）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 火星的太陽常數約 \SI{586}{\watt\per\square\metre}，反照率約 0.25。求它的有效溫度。（實測平均地表溫度約 \SI{210}{K}。）
+      \item 金星的太陽常數約 \SI{2601}{\watt\per\square\metre}，反照率約 0.77。求它的有效溫度。為什麼金星離太陽較近，有效溫度卻比地球低？
+      \item 金星地表約 \SI{737}{K}。單層溫室模型最多能令地表比有效溫度高多少？這說明金星大氣有什麼特點？
+    \end{enumerate}
+  \item \textbf{（概念：陽光下的車、晴夜的霜、冷屋頂）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 夏天停在太陽下的汽車，車廂內可以超過 \SI{60}{\degreeCelsius}。這主要是「溫室效應」嗎？用伍德的實驗（\S\ref{sec:c3-earth}）和對流的觀點解釋。
+      \item 為什麼晴朗無雲的冬夜容易結霜，有雲的晚上卻不容易？用淨輻射三步法說明。
+      \item 一種特製的白色「輻射冷卻」塗料，即使在正午陽光下，也能令屋頂比氣溫低幾度。用「吸收率與發射率隨波長不同」和圖~\ref{fig:c3-two-spectra} 解釋：這種塗料在可見光和遠紅外線中的吸收率應該各是高還是低？
+    \end{enumerate}
+\end{enumerate}
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c3-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成以下部分：
+\textbf{題目}（重述）、\textbf{思路}（這題在考什麼、該用哪個方法、為什麼）、
+\textbf{步驟}（完整計算，並說明每一步在做什麼）、\textbf{答案}、
+\textbf{檢查與意義}（答案合不合理、它告訴我們什麼）、\textbf{常見錯誤}。概念題另附\textbf{類比}。
+建議先自己做，卡住時只看「思路」，再試一次，最後才看完整步驟。
+
+% ---------- 3.1 ----------
+\begin{solbox}{3.1}{概念：辨識傳熱方式}
+\sollabel{題目}判斷熨衫、冷氣、燒烤（爐上與爐邊）、太空站排熱中的主要傳熱方式。
+
+\sollabel{思路}\S\ref{sec:c3-overview} 的兩個問題：\ding{172} 有沒有物質連着？\ding{173} 物質有沒有整團流動？
+
+\sollabel{步驟}
+\textbf{(a)} 熨斗底板與衣服直接接觸（有物質連着），兩者都是固體、不流動 $\Rightarrow$ \textbf{傳導}。熨斗底板用鋁或不銹鋼，就是要導熱好。
+\textbf{(b)} 冷空氣由高處吹出、下沉，帶動全房間的空氣循環 $\Rightarrow$ \textbf{對流}（風扇推動是強制對流，冷空氣下沉是自然對流，\S\ref{sec:c3-convection} 例三）。
+\textbf{(c)} 爐正上方：炭火加熱的空氣上升，直接吹過雞翼（對流），同時炭火的紅外線由下而上照射（輻射），兩者都重要。
+爐邊的粟米：熱空氣向上走，不會橫向吹過去；粟米主要靠炭火的\textbf{輻射}烤熟（面向炭火的一面先焦）。
+\textbf{(d)} 太空站外是真空，沒有物質連着，只能靠\textbf{輻射}。站內的熱先由液體（氨）循環帶到外面的大型散熱板（對流），散熱板再以紅外線向太空輻射。
+
+\sollabel{答案}(a) 傳導；(b) 對流；(c) 爐上：對流 $+$ 輻射，爐邊：主要輻射；(d) 最後一步只能是輻射。
+
+\sollabel{檢查與意義}(d) 說明太空船的散熱板要做得很大、而且要高發射率：由 $P = \varepsilon\sigma AT^4$，溫度不能太高，只能靠面積。
+
+\sollabel{類比}判斷傳熱方式就像判斷一個包裹怎樣送到：有人手遞手（傳導）、有車載過去（對流）、還是直接拋過去（輻射）。燒烤爐上方的雞翼既被「車」載，也被「拋」，所以熟得最快。
+
+\sollabel{常見錯誤}以為爐邊的粟米靠「熱空氣」烤熟——熱空氣向上升，不向旁邊走；以為太空中「很冷」所以容易散熱——真空中沒有傳導和對流，散熱反而困難。
+\end{solbox}
+
+% ---------- 3.2 ----------
+\begin{solbox}{3.2}{冷藏箱}
+\sollabel{題目}發泡膠箱壁 \SI{3.0}{cm}，$\kappa = 0.033$，面積 \SI{0.80}{\square\metre}，箱內 \SI{3.0}{kg} 冰，箱外 \SI{30}{\degreeCelsius}。求熱流率、融冰時間、維持 24 小時所需厚度。
+
+\sollabel{思路}傅立葉定律（式~\eqref{eq:c3-fourier}）；冰在融化時保持 \SI{0}{\degreeCelsius}，所以溫差不變，熱流率恆定；融冰總熱量 $mL_{\mathrm f}$。
+
+\sollabel{步驟}
+\textbf{(a)} $P = \kappa A\frac{\Delta T}{L} = 0.033 \times 0.80 \times \frac{30}{0.030}\ \si{W} = \SI{26.4}{W}$。
+\textbf{(b)} $Q = mL_{\mathrm f} = 3.0 \times \num{3.34e5} = \SI{1.00e6}{J}$，$t = \frac{Q}{P} = \frac{\num{1.00e6}}{26.4}\ \si{s} \approx \SI{3.8e4}{s} \approx \SI{10.5}{h}$。
+\textbf{(c)} 一日 \SI{86400}{s}，需要 $P = \frac{\num{1.002e6}}{86400} \approx \SI{11.6}{W}$，厚度 $L = \frac{\kappa A\,\Delta T}{P} = \frac{0.033 \times 0.80 \times 30}{11.6}\ \si{m} \approx \SI{0.068}{m}$（這裏 $L$ 是箱壁厚度，潛熱寫作 $L_{\mathrm f}$）。
+
+\sollabel{答案}(a) \SI{26.4}{W}；(b) 約 10.5 小時；(c) 約 \SI{6.8}{cm}。
+
+\sollabel{檢查與意義}$P \propto \frac{1}{L}$，要時間變成 $\frac{24}{10.5} \approx 2.3$ 倍，厚度也要 2.3 倍：$3.0 \times 2.3 \approx 6.8$ $\checkmark$。
+開蓋時的對流是「並聯漏洞」，所以好的冷藏箱蓋子要密封。
+
+\sollabel{常見錯誤}把 \SI{3.0}{cm} 直接代入 3.0；或以為冰融化時溫差會變小（其實冰水混合物保持 \SI{0}{\degreeCelsius}，溫差不變）。
+\end{solbox}
+
+% ---------- 3.3 ----------
+\begin{solbox}{3.3}{地熱}
+\sollabel{題目}地溫梯度 \SI{25}{K} 每 km，$\kappa = 2.5$。求每 \si{\square\metre} 熱流率、全球總功率，並與陽光比較。
+
+\sollabel{思路}溫度梯度 $\frac{\Delta T}{\Delta x}$ 直接代入傅立葉定律（每單位面積）：$\frac{P}{A} = \kappa\frac{\Delta T}{\Delta x}$。
+
+\sollabel{步驟}
+\textbf{(a)} 梯度 $= \frac{25}{1000} = \SI{0.025}{\kelvin\per\metre}$，$\frac{P}{A} = 2.5 \times 0.025 = \SI{0.0625}{\watt\per\square\metre}$。
+\textbf{(b)} $P = 0.0625 \times \num{5.1e14} \approx \SI{3.2e13}{W}$（約 \SI{32}{\tera\watt}）。
+\textbf{(c)} $\frac{238}{0.0625} \approx 3800$：陽光是地熱的約 4000 倍。
+
+\sollabel{答案}(a) 約 \SI{0.06}{\watt\per\square\metre}；(b) 約 \SI{3e13}{W}；(c) 陽光約大 4000 倍，地熱對地表溫度的影響可以忽略。
+
+\sollabel{檢查與意義}實測全球地熱流約 \SI{4.7e13}{W}（海洋地殼較薄，熱流較大），與估計同一數量級。總數雖大，但分散在整個地球表面；地熱發電只在梯度特別大的地方（冰島、新西蘭）才划算。
+
+\sollabel{常見錯誤}把梯度寫成 \SI{25}{\kelvin\per\metre}（忘記 km 換 m），答案大了 1000 倍。
+\end{solbox}
+
+% ---------- 3.4 ----------
+\begin{solbox}{3.4}{兩根棒串聯}
+\sollabel{題目}銅 \SI{0.30}{m}、鋼 \SI{0.20}{m}，截面 \SI{1.0}{\square\centi\metre}，兩端 \SI{100}{\degreeCelsius} 與 \SI{0}{\degreeCelsius}。求熱流率、接口溫度；對調後又如何。
+
+\sollabel{思路}熱路圖法：兩個熱阻串聯，熱流相同，溫差按熱阻比例分配（\S\ref{sec:c3-resistance}）。
+
+\sollabel{步驟}
+$A = \SI{1.0e-4}{\square\metre}$。$R_{\text{銅}} = \frac{0.30}{401 \times 10^{-4}} \approx \SI{7.48}{\kelvin\per\watt}$，$R_{\text{鋼}} = \frac{0.20}{50 \times 10^{-4}} = \SI{40.0}{\kelvin\per\watt}$。
+\textbf{(a)} $P = \frac{100}{7.48 + 40.0} \approx \SI{2.11}{W}$。
+\textbf{(b)} 銅棒上的溫降 $PR_{\text{銅}} = 2.11 \times 7.48 \approx \SI{15.8}{K}$，接口 $\approx \SI{84.2}{\degreeCelsius}$。
+\textbf{(c)} 串聯的總熱阻與次序無關，$P$ 仍是 \SI{2.11}{W}。現在鋼棒在熱端：接口 $= 100 - 2.11 \times 40.0 \approx \SI{15.8}{\degreeCelsius}$。
+
+\sollabel{答案}(a) 約 \SI{2.1}{W}；(b) 約 \SI{84}{\degreeCelsius}；(c) 熱流不變，接口約 \SI{16}{\degreeCelsius}。
+
+\sollabel{檢查與意義}鋼棒熱阻是銅棒的 5 倍多，承擔了 84\% 的溫差（$\frac{40}{47.5}$），所以銅棒幾乎是「等溫」的——就像大小電阻串聯時，電壓大部分落在大電阻上。
+
+\sollabel{常見錯誤}以為較長的銅棒熱阻較大（忘記 $\kappa$ 相差 8 倍）；或以為對調後熱流會改變。
+\end{solbox}
+
+% ---------- 3.5 ----------
+\begin{solbox}{3.5}{證明：串聯與並聯}
+\sollabel{題目}(a) 三層串聯；(b) 並聯公式及 $R$ 小於兩者；(c) 兩塊相同平板串聯與並聯的熱流比。
+
+\sollabel{思路}串聯：熱流相同、溫差相加；並聯：溫差相同、熱流相加（\S\ref{sec:c3-resistance}）。
+
+\sollabel{步驟}
+\textbf{(a)} 設兩個接口溫度 $T_1$、$T_2$。穩定時每層熱流都是 $P$：$\Th - T_1 = PR_1$，$T_1 - T_2 = PR_2$，$T_2 - \Tc = PR_3$。
+三式相加，中間的 $T_1$、$T_2$ 全部抵消：$\Th - \Tc = P(R_1 + R_2 + R_3)$，所以總熱阻是 $R_1 + R_2 + R_3$。
+\textbf{(b)} 兩條路兩端的溫差都是 $\Delta T$：$P = \frac{\Delta T}{R_1} + \frac{\Delta T}{R_2}$。令 $P = \frac{\Delta T}{R}$，約去 $\Delta T$ 得 $\frac{1}{R} = \frac{1}{R_1} + \frac{1}{R_2}$。
+因為 $\frac{1}{R_2} > 0$，$\frac{1}{R} > \frac{1}{R_1}$，所以 $R < R_1$；同理 $R < R_2$。
+\textbf{(c)} 串聯 $R_{\text{串}} = 2R$，並聯 $\frac{1}{R_{\text{並}}} = \frac{2}{R}$，$R_{\text{並}} = \frac{R}{2}$。熱流比 $\frac{P_{\text{並}}}{P_{\text{串}}} = \frac{R_{\text{串}}}{R_{\text{並}}} = \frac{2R}{\frac{R}{2}} = 4$。
+
+\sollabel{答案}(a)(b) 見上；(c) 並排的熱流是疊起來的 4 倍。
+
+\sollabel{檢查與意義}(c) 直接檢查：並排時面積加倍（$P \times 2$），疊起來時厚度加倍（$P \div 2$），相差 4 倍 $\checkmark$。所以冬衣要穿厚，而不是穿大。
+
+\sollabel{常見錯誤}(b) 把並聯寫成 $R = R_1 + R_2$；(c) 以為兩種放法只差 2 倍。
+\end{solbox}
+
+% ---------- 3.6 ----------
+\begin{solbox}{3.6}{三層玻璃}
+\sollabel{題目}三塊 \SI{4.0}{mm} 玻璃、兩層空氣（各 R 值 0.17）、空氣膜 0.13 與 0.04。求 U 值；\SI{20}{\square\metre}、溫差 \SI{15}{K} 時單、雙、三層的熱流率；比較節省。
+
+\sollabel{思路}串聯 R 值相加（式~\eqref{eq:c3-U}）；單層、雙層的 U 值見例題 3.5、3.6。
+
+\sollabel{步驟}
+\textbf{(a)} $R_{\text{總}} = 0.13 + 3 \times 0.005 + 2 \times 0.17 + 0.04 = \SI{0.525}{\square\metre\kelvin\per\watt}$，$U = \frac{1}{0.525} \approx \SI{1.90}{\watt\per\square\metre\per\kelvin}$。
+\textbf{(b)} $P = UA\,\Delta T$，$A\,\Delta T = 20 \times 15 = 300$：
+單層 $5.71 \times 300 \approx \SI{1710}{W}$；雙層 $2.86 \times 300 \approx \SI{857}{W}$；三層 $1.90 \times 300 \approx \SI{571}{W}$。
+\textbf{(c)} 單 $\to$ 雙：省約 \SI{857}{W}；雙 $\to$ 三：只省約 \SI{286}{W}。
+
+\sollabel{答案}(a) $U \approx 1.9$；(b) 約 \SI{1710}{W}、\SI{857}{W}、\SI{571}{W}；(c) 越加越少。
+
+\sollabel{檢查與意義}每加一層空氣，R 值只加約 0.175，但 $P \propto \frac{1}{R}$：R 由 0.175 到 0.35 是加倍，由 0.35 到 0.525 只是乘 1.5——越加越不划算。
+
+\sollabel{常見錯誤}把各層的 U 值相加（應把 R 值相加再取倒數）。
+\end{solbox}
+
+% ---------- 3.7 ----------
+\begin{solbox}{3.7}{睡袋與睡墊}
+\sollabel{題目}產熱 \SI{70}{W}，皮膚 \SI{33}{\degreeCelsius}，環境 \SI{0}{\degreeCelsius}，\SI{1.8}{\square\metre}。求羽絨厚度；身下壓扁後、加睡墊後的散熱。
+
+\sollabel{思路}(a) 串聯：羽絨 $+$ 空氣膜。(b)(c) 上下兩半是\textbf{並聯}的兩條路，各佔 \SI{0.9}{\square\metre}；每條路的熱流 $= \frac{\Delta T \times \text{面積}}{R_{\text{值}}}$。
+
+\sollabel{步驟}
+\textbf{(a)} 需要 $R_{\text{值}} = \frac{\Delta T\,A}{P} = \frac{33 \times 1.8}{70} \approx 0.849$；羽絨部分 $0.849 - 0.10 = 0.749$，厚度 $0.749 \times 0.035 \approx \SI{0.026}{m}$。
+\textbf{(b)} 上半：$R_{\text{值}} = 0.849$，$P_{\text{上}} = \frac{33 \times 0.9}{0.849} \approx \SI{35}{W}$。
+下半：$R_{\text{值}} = \frac{0.003}{0.035} \approx 0.086$，$P_{\text{下}} = \frac{33 \times 0.9}{0.086} \approx \SI{347}{W}$。總共約 \SI{382}{W}。
+\textbf{(c)} 下半加睡墊（串聯）：$R_{\text{值}} = 0.086 + \frac{0.010}{0.035} \approx 0.371$，$P_{\text{下}} = \frac{29.7}{0.371} \approx \SI{80}{W}$。總共約 \SI{115}{W}。
+
+\sollabel{答案}(a) 約 \SI{2.6}{cm}；(b) 約 \SI{380}{W}；(c) 約 \SI{115}{W}（睡墊要約 \SI{2.7}{cm} 才降到 \SI{70}{W}）。
+
+\sollabel{檢查與意義}(b) 是「並聯中找最大漏洞」的活教材：被壓扁的一半漏走了九成的熱；睡墊直接堵住漏洞，所以露營者說「睡墊比睡袋重要」。
+
+\sollabel{常見錯誤}把上下兩半當作串聯；或以為被壓扁的羽絨仍然保暖——保暖靠的是困住的空氣。
+\end{solbox}
+
+% ---------- 3.8 ----------
+\begin{solbox}{3.8}{風扇與泳池}
+\sollabel{題目}皮膚 \SI{1.8}{\square\metre}、\SI{33}{\degreeCelsius}；\SI{28}{\degreeCelsius} 的靜止空氣、風扇前、泳池中的對流散熱；解釋冷熱感。
+
+\sollabel{思路}式~\eqref{eq:c3-conv}，只改 $h_{\mathrm c}$；邊界層 $h_{\mathrm c} \approx \frac{\kappa}{\delta}$。
+
+\sollabel{步驟}
+$A\,\Delta T = 1.8 \times 5 = 9$。
+\textbf{(a)} 靜止空氣 $4 \times 9 = \SI{36}{W}$；風扇 $15 \times 9 = \SI{135}{W}$。
+\textbf{(b)} 泳池 $500 \times 9 = \SI{4500}{W}$。
+\textbf{(c)} 水的 $\kappa$（0.6）是空氣的 23 倍，而且水的比熱容大、密度大，流過皮膚時能帶走大量的熱而自己幾乎不升溫；所以 $h_{\mathrm c}$ 大上百倍。
+
+\sollabel{答案}(a) 約 \SI{36}{W}、\SI{135}{W}；(b) 約 \SI{4500}{W}；(c) 水中的 $h_{\mathrm c}$ 大得多。
+
+\sollabel{檢查與意義}靜坐產熱約 \SI{100}{W}：在 \SI{28}{\degreeCelsius} 空氣中，對流 \SI{36}{W} 加輻射約 \SI{50}{W} 加蒸發，接近平衡；在泳池中散熱是產熱的 45 倍（入水瞬間），所以覺得冷，落水者也失溫得快。
+
+\sollabel{常見錯誤}以為同溫的水和空氣「應該感覺一樣」——手感量的是熱流。
+\end{solbox}
+
+% ---------- 3.9 ----------
+\begin{solbox}{3.9}{概念：海陸風與季候風}
+\sollabel{題目}(a) 日間海風與其循環；(b) 海陸風與季候風的尺度；(c) 香港冬乾夏濕的原因。
+
+\sollabel{思路}上下檢查法（\S\ref{sec:c3-convection}）；例題 3.12：陸地升溫是海洋的數百倍。
+
+\sollabel{步驟}\textbf{(a)} 日間陸地升溫快，陸上近地面的空氣受熱變輕（熱在下，不穩定）而上升；海上較涼的空氣在近地面流向陸地補位（海風）；上升的空氣在高空流向海洋，在海上下沉，完成循環（圖~\ref{fig:c3-seabreeze}）。
+\textbf{(b)} 海陸風由\textbf{一日}的冷熱交替推動，溫差只維持幾小時，範圍約數十公里；季候風由\textbf{一年}的季節交替推動，整個大陸升溫或降溫，溫差維持數月，範圍數千公里。
+\textbf{(c)} 冬季風來自乾冷的亞洲內陸，水蒸氣少；夏季風來自熱帶海洋，水蒸氣多，上升冷卻後凝結成雨，凝結放出的潛熱（第 2 章）令對流更強。
+
+\sollabel{答案}(a) 日間海風由海吹向陸，高空反向回流；(b)(c) 見上。
+
+\sollabel{類比}海陸風像屋內開了一會兒暖爐引起的氣流；季候風像整個城市換季時的人流遷徙。
+
+\sollabel{檢查與意義}夜間方向反轉（陸風），說明推動力是\textbf{溫差}本身。
+
+\sollabel{常見錯誤}以為冷空氣會自己流向熱的地方，而忽略整個循環的上半部。
+\end{solbox}
+
+% ---------- 3.10 ----------
+\begin{solbox}{3.10}{冬夜臥室的輻射}
+\sollabel{題目}衣服表面 \SI{28}{\degreeCelsius}，$A = \SI{1.8}{\square\metre}$，$\varepsilon = 0.95$。環境：(a) 全是 \SI{20}{\degreeCelsius} 的牆；(b) 一半是 \SI{12.6}{\degreeCelsius} 的窗；(c) 一半是 \SI{18}{\degreeCelsius} 的窗簾。
+
+\sollabel{思路}淨輻射三步法（\S\ref{sec:c3-radiation}）。環境由兩部分組成時，吸收的輻射按「看見」的比例相加：$T_{\text{環境}}^4 \to \frac{1}{2}T_1^4 + \frac{1}{2}T_2^4$。
+
+\sollabel{步驟}
+換成 K（加 273.15）：衣服 \SI{301.15}{K}，牆 \SI{293.15}{K}，窗 \SI{285.75}{K}，窗簾 \SI{291.15}{K}。$\varepsilon\sigma A = 0.95 \times \num{5.67e-8} \times 1.8 \approx \num{9.70e-8}$。
+\textbf{(a)} $P = \num{9.70e-8} \times (301.15^4 - 293.15^4) \approx \SI{81}{W}$。
+\textbf{(b)} $P = \num{9.70e-8} \times \left[301.15^4 - \frac{1}{2}(293.15^4 + 285.75^4)\right] \approx \SI{116}{W}$。
+\textbf{(c)} $P = \num{9.70e-8} \times \left[301.15^4 - \frac{1}{2}(293.15^4 + 291.15^4)\right] \approx \SI{91}{W}$。
+
+\sollabel{答案}(a) 約 \SI{81}{W}；(b) 約 \SI{116}{W}；(c) 約 \SI{91}{W}。
+
+\sollabel{檢查與意義}窗令輻射損失增加約 40\%，窗簾把大部分「追回來」。溫度計量的是空氣，三種情況讀數相同，但人感覺到的冷暖完全不同。
+建築學用「平均輻射溫度」描述這種效應。
+
+\sollabel{常見錯誤}(b) 把兩個溫度先平均再四次方（$\left(\frac{293.15 + 285.75}{2}\right)^4$），溫差小時結果相近，但原則上應先四次方再平均；或忘記把 \si{\degreeCelsius} 換成 K。
+\end{solbox}
+
+% ---------- 3.11 ----------
+\begin{solbox}{3.11}{電爐的發熱線圈}
+\sollabel{題目}\SI{1500}{W}，$A = \SI{0.020}{\square\metre}$，$\varepsilon = 0.90$。求溫度、峰值波長、顏色。
+
+\sollabel{思路}穩定時放出 $=$ 輸入的電功率：$\varepsilon\sigma AT^4 = P$，解出 $T$；再用維恩定律。
+
+\sollabel{步驟}
+\textbf{(a)} $T^4 = \frac{P}{\varepsilon\sigma A} = \frac{1500}{0.90 \times \num{5.67e-8} \times 0.020} \approx \num{1.47e12}\ \si{\kelvin\tothe{4}}$。
+開四次方根（開平方兩次：\num{1.21e6}，再得約 1100）：$T \approx \SI{1100}{K}$，即約 \SI{830}{\degreeCelsius}。
+\textbf{(b)} $\lambda_{\max} = \frac{2898}{1100}\ \si{\micro\metre} \approx \SI{2.6}{\micro\metre}$。
+\textbf{(c)} 峰值在紅外線；曲線短波長一側的尾巴剛好伸入可見光的紅端，所以線圈發出暗紅至橙紅色的光。能量絕大部分是紅外線。
+
+\sollabel{答案}(a) 約 \SI{1100}{K}（\SI{830}{\degreeCelsius}）；(b) 約 \SI{2.6}{\micro\metre}；(c) 橙紅色；主要是紅外線。
+
+\sollabel{檢查與意義}與例題 3.16(d) 一致：約 \SI{1000}{K} 的物體「看起來紅」，但主要放出紅外線。（對流也帶走一部分熱，實際溫度略低。）電暖爐正是用這些紅外線直接照暖人體。
+
+\sollabel{常見錯誤}忘記開四次方根，只開平方；或把答案 \SI{1100}{K} 當作 \si{\degreeCelsius}。
+\end{solbox}
+
+% ---------- 3.12 ----------
+\begin{solbox}{3.12}{由太陽常數量太陽的溫度}
+\sollabel{題目}$S = \SI{1361}{\watt\per\square\metre}$，$d = \SI{1.496e11}{m}$，$R_{\odot} = \SI{6.96e8}{m}$。求太陽溫度，並證明只與 $\frac{R_{\odot}}{d}$ 有關。
+
+\sollabel{思路}把例題 3.15 倒過來：$S = \frac{\sigma\,4\pi R_{\odot}^2T^4}{4\pi d^2}$，解出 $T$。
+
+\sollabel{步驟}
+\textbf{(a)(b)} $4\pi$ 約去：$S = \sigma T^4\left(\frac{R_{\odot}}{d}\right)^2$，所以
+\[ T = \left(\frac{S}{\sigma}\right)^{\frac{1}{4}}\left(\frac{d}{R_{\odot}}\right)^{\frac{1}{2}} . \]
+$\frac{R_{\odot}}{d} = \frac{\num{6.96e8}}{\num{1.496e11}} \approx \num{4.65e-3}$。$\left(\frac{1361}{\num{5.67e-8}}\right)^{\frac{1}{4}} \approx \SI{394}{K}$（就是 \S\ref{sec:c3-earth} 例一的黑板溫度！），
+$\left(\frac{1}{\num{4.65e-3}}\right)^{\frac{1}{2}} \approx 14.7$。$T \approx 394 \times 14.7 \approx \SI{5770}{K}$。
+
+\sollabel{答案}(a) 約 \SI{5770}{K}；(b) $T = \left(\frac{S}{\sigma}\right)^{\frac{1}{4}}\sqrt{\frac{d}{R_{\odot}}}$，$\frac{R_{\odot}}{d} \approx \num{4.65e-3}$（太陽角半徑約 0.27°）。
+
+\sollabel{檢查與意義}與 \SI{5772}{K} 吻合：只要量陽光有多強、太陽看起來有多大，就能算出太陽表面的溫度。
+
+\sollabel{常見錯誤}忘記 $4\pi$ 在分子分母都出現；或用太陽直徑代替半徑（答案差 $\sqrt{2}$ 倍）。
+\end{solbox}
+
+% ---------- 3.13 ----------
+\begin{solbox}{3.13}{維恩位移定律}
+\sollabel{題目}熔岩、峰值 \SI{290}{nm} 的恆星、\SI{2700}{K} 燈泡；為什麼黑暗中看不見室溫物體。
+
+\sollabel{思路}峰值讀溫法：$\lambda_{\max}T = \SI{2898}{\micro\metre\kelvin}$。
+
+\sollabel{步驟}\textbf{(a)} $\lambda_{\max} = \frac{2898}{1400} \approx \SI{2.07}{\micro\metre}$，在紅外線中；紅光只是光譜的短波長尾巴。
+\textbf{(b)} $T = \frac{2898}{0.290} \approx \SI{9990}{K}$；峰值在紫外線，可見光中藍色較強，看起來藍白色。
+\textbf{(c)} $\lambda_{\max} = \frac{2898}{2700} \approx \SI{1.07}{\micro\metre}$，在近紅外線。
+\textbf{(d)} 室溫物體的峰值約 \SI{10}{\micro\metre}，可見光部分的輻射小到可以忽略；熱像儀對 \SI{8}{\micro\metre} 至 \SI{14}{\micro\metre} 敏感，正好接住峰值。
+
+\sollabel{答案}(a) 約 \SI{2.1}{\micro\metre}；(b) 約 \SI{10000}{K}，藍白色；(c) 約 \SI{1.1}{\micro\metre}；(d) 見上。
+
+\sollabel{類比}物體都在「唱歌」：室溫物體唱的是眼睛「聽」不到的低音（紅外線），熱像儀是能聽低音的麥克風。
+
+\sollabel{檢查與意義}(c) 暖白光燈泡的峰值在紅外線，所以白熾燈又燙又低效。
+
+\sollabel{常見錯誤}nm 與 \si{\micro\metre} 換錯（$\SI{290}{nm} = \SI{0.290}{\micro\metre}$）。
+\end{solbox}
+
+% ---------- 3.14 ----------
+\begin{solbox}{3.14}{一大煲湯}
+\sollabel{題目}湯由 \SI{90}{\degreeCelsius} 在 40 分鐘降到 \SI{60}{\degreeCelsius}（廚房 \SI{25}{\degreeCelsius}）。求 $\tau$、降到 \SI{30}{\degreeCelsius} 的時間；分成 4 小盒後又如何。
+
+\sollabel{思路}時間常數法（式~\eqref{eq:c3-newton-t}）；分盒後用 $\tau = \frac{mc}{hA}$ 的比例關係。
+
+\sollabel{步驟}
+\textbf{(a)} 溫差 \SI{65}{K} $\to$ \SI{35}{K}：$\tau = \frac{40}{\ln\frac{65}{35}} = \frac{40}{0.619} \approx \SI{64.6}{min}$。
+\textbf{(b)} 目標溫差 \SI{5}{K}：$t = 64.6 \times \ln\frac{65}{5} = 64.6 \times 2.565 \approx \SI{166}{min}$，約 2.8 小時。
+\textbf{(c)} $\tau \propto \frac{m}{A}$（形狀相似時面積 $\propto m^{\frac{2}{3}}$）：$\frac{\tau'}{\tau} = \frac{1}{4} \div \left(\frac{1}{4}\right)^{\frac{2}{3}} = \left(\frac{1}{4}\right)^{\frac{1}{3}} \approx 0.63$，$\tau' \approx \SI{40.7}{min}$，降到 \SI{30}{\degreeCelsius} 需約 $0.63 \times 166 \approx \SI{104}{min}$。
+
+\sollabel{答案}(a) 約 \SI{65}{min}；(b) 約 2.8 小時；(c) 約 \SI{41}{min}，約 1.7 小時。
+
+\sollabel{檢查與意義}分小盒只減少約三分之一；攤薄（$A$ 大增）或用冷水浸（$h$ 大增）更有效。
+
+\sollabel{常見錯誤}以為分成 4 盒，$\tau$ 就變成 $\frac{1}{4}$（忘記面積也變小）。
+\end{solbox}
+
+% ---------- 3.15 ----------
+\begin{solbox}{3.15}{證明：指數衰減}
+\sollabel{題目}(a) 驗證解；(b) $t_{\frac{1}{2}} = \tau\ln 2$；(c) 等長時間溫差縮小同一比例；(d) $\ln(T - T_{\mathrm{env}})$ 對 $t$ 是直線。
+
+\sollabel{思路}直接代入；利用 $\ee^{a + b} = \ee^a\ee^b$ 和 $\ln(\ee^x) = x$（\S\ref{sec:c3-newton} 的數學小提醒）。
+
+\sollabel{步驟}
+\textbf{(a)} $T_{\mathrm{env}}$ 是常數，斜率為零，所以 $\dv{T}{t} = (T_0 - T_{\mathrm{env}}) \times \left(-\frac{1}{\tau}\right)\ee^{-\frac{t}{\tau}} = -\frac{T - T_{\mathrm{env}}}{\tau}$ $\checkmark$。$t = 0$ 時 $\ee^0 = 1$，$T = T_0$ $\checkmark$。
+\textbf{(b)} 溫差 $D = D_0\ee^{-\frac{t}{\tau}}$。令 $D = \frac{D_0}{2}$：$\ee^{-\frac{t}{\tau}} = \frac{1}{2}$，$\frac{t}{\tau} = \ln 2$。$D_0$ 已約去，與起始溫差無關。
+\textbf{(c)} $\frac{D(t + \Delta t)}{D(t)} = \frac{D_0\ee^{-\frac{t + \Delta t}{\tau}}}{D_0\ee^{-\frac{t}{\tau}}} = \ee^{-\frac{\Delta t}{\tau}}$，只與 $\Delta t$ 有關，與 $t$ 無關 $\checkmark$。
+\textbf{(d)} $\ln D = \ln D_0 + \ln\ee^{-\frac{t}{\tau}} = \ln D_0 - \frac{1}{\tau}t$：這是 $y = c + mx$ 的直線，斜率 $m = -\frac{1}{\tau}$。
+
+\sollabel{答案}(d) 斜率 $-\frac{1}{\tau}$。實驗上量幾組 $(t, T)$，畫 $\ln(T - T_{\mathrm{env}})$ 對 $t$ 的圖，用直尺畫最佳直線，$\tau = -\frac{1}{\text{斜率}}$。
+
+\sollabel{檢查與意義}(c) 正是牛頓 1701 年的觀察；(d) 若畫出來\textbf{不是}直線，就說明牛頓冷卻定律不適用。
+
+\sollabel{常見錯誤}(a) 對 $T_{\mathrm{env}}$ 也求出非零導數；(d) 對 $T$ 而不是對溫差取對數——$\ln T$ 對 $t$ 不是直線。
+\end{solbox}
+
+% ---------- 3.16 ----------
+\begin{solbox}{3.16}{奶茶：先加奶還是後加奶？}
+\sollabel{題目}\SI{0.20}{kg}、\SI{90}{\degreeCelsius} 茶加 \SI{0.050}{kg}、\SI{5}{\degreeCelsius} 奶，房間 \SI{25}{\degreeCelsius}，$\tau = \SI{20}{min}$，10 分鐘後飲：先加奶（A）還是後加奶（B）較涼？
+
+\sollabel{思路}混合用第 2 章的熱量帳本（同比熱容時是質量加權平均）；冷卻用式~\eqref{eq:c3-newton-sol}；$\ee^{-\frac{10}{20}} = \ee^{-0.5} \approx 0.607$。
+
+\sollabel{步驟}
+\textbf{(a)} 混合：$T = \frac{0.20 \times 90 + 0.050 \times 5}{0.25} = \SI{73.0}{\degreeCelsius}$。10 分鐘後：$25 + 48 \times 0.607 \approx \SI{54.1}{\degreeCelsius}$。
+\textbf{(b)} 茶先冷卻：$25 + 65 \times 0.607 \approx \SI{64.4}{\degreeCelsius}$。再加奶：$\frac{0.20 \times 64.4 + 0.050 \times 5}{0.25} \approx \SI{52.5}{\degreeCelsius}$。
+\textbf{(c)} 方案 B 較涼，約低 \SI{1.6}{K}。
+
+\sollabel{答案}(a) 約 \SI{54.1}{\degreeCelsius}；(b) 約 \SI{52.5}{\degreeCelsius}；(c) 後加奶較涼。
+
+\sollabel{檢查與意義}原因：散熱率與溫差成正比。不加奶的茶較熱，與室溫的溫差較大，那 10 分鐘內散熱\textbf{較快}；先加奶就等於先把溫差「浪費」掉。
+所以想快點飲，應先讓熱茶自己涼，最後才加奶。
+
+\sollabel{類比}兩個人跑步減肥：一個先節食、再跑步（先加奶，體重減少後跑步消耗較少）；一個先跑步、再節食（後加奶，跑步時身體重、消耗多）。散熱就像「越重跑得消耗越多」，所以趁「重」的時候先跑。
+
+\sollabel{常見錯誤}以為兩個方案結果一樣——忽略了冷卻速率取決於溫差。
+\end{solbox}
+
+% ---------- 3.17 ----------
+\begin{solbox}{3.17}{其他行星的能量平衡}
+\sollabel{題目}火星（$S = 586$，$a = 0.25$）、金星（$S = 2601$，$a = 0.77$）的有效溫度；金星的溫室效應。
+
+\sollabel{思路}式~\eqref{eq:c3-Te}；單層模型最大增溫因子 $2^{\frac{1}{4}}$（式~\eqref{eq:c3-greenhouse}，$f = 1$）。
+
+\sollabel{步驟}
+\textbf{(a)} 火星：$\frac{586 \times 0.75}{4 \times \num{5.67e-8}} \approx \num{1.94e9}$，開四次方根 $\approx \SI{210}{K}$。
+\textbf{(b)} 金星：$\frac{2601 \times 0.23}{4 \times \num{5.67e-8}} \approx \num{2.64e9}$，$T_{\mathrm e} \approx \SI{227}{K}$。金星的濃厚雲層反射了 77\% 的陽光，吸收的比地球（$1361 \times 0.70 = 953$）還少（$2601 \times 0.23 \approx 598$）。
+\textbf{(c)} 單層模型最多 $2^{\frac{1}{4}} \times 227 \approx \SI{270}{K}$，遠低於 \SI{737}{K}。
+
+\sollabel{答案}(a) 約 \SI{210}{K}；(b) 約 \SI{227}{K}，因為反照率很高；(c) 單層模型最多到約 \SI{270}{K}，說明金星大氣極厚，相當於很多層吸收紅外線的「被子」。
+
+\sollabel{檢查與意義}火星大氣稀薄，有效溫度與實測幾乎相同。金星大氣壓約是地球的 90 倍，幾乎全是 CO$_2$；若把大氣看成 $N$ 層完全吸收的層，可以證明 $T_{\mathrm s} = (N + 1)^{\frac{1}{4}}T_{\mathrm e}$（選讀），金星需要 $N \approx 110$。
+
+\sollabel{常見錯誤}以為離太陽越近一定越熱（忘記反照率）；或忘記除以 4。
+\end{solbox}
+
+% ---------- 3.18 ----------
+\begin{solbox}{3.18}{概念：陽光下的車、晴夜的霜、冷屋頂}
+\sollabel{題目}(a) 車廂變熱主要是溫室效應嗎？(b) 為什麼晴夜多霜？(c) 輻射冷卻塗料在可見光和遠紅外線中的吸收率應是高還是低？
+
+\sollabel{思路}(a) 伍德實驗與對流；(b) 淨輻射三步法；(c) 克希荷夫定律在\textbf{各個波長}分別成立，加上太陽與地球光譜不重疊（圖~\ref{fig:c3-two-spectra}）。
+
+\sollabel{步驟}
+\textbf{(a)} 陽光穿過車窗，被座椅、軚盤吸收而變熱；它們把熱傳給車廂空氣。車窗關着，熱空氣不能上升離開、外面的冷空氣也不能進來——\textbf{對流被擋住}是主因。
+伍德的實驗表明，即使換上讓紅外線通過的窗，溫室照樣變熱。玻璃吸收紅外線有一點作用，但不是主要原因。
+\textbf{(b)} 晴夜：地面「看見」的是溫度很低（約 \SI{230}{K}）的晴空，吸收回來的紅外線少，淨輻射損失大，草葉會冷到冰點以下。
+有雲：雲底溫度接近地面氣溫，送回大量紅外線，淨輻射損失小。
+\textbf{(c)} 可見光和近紅外線（陽光的波段）：吸收率要\textbf{低}（強烈反射陽光，所以是白色）。遠紅外線（\SI{8}{\micro\metre} 至 \SI{13}{\micro\metre}，自身輻射的波段）：吸收率 $=$ 發射率要\textbf{高}，
+而且這個波段正是大氣窗口，屋頂的輻射可以直接逃到寒冷的太空。吸收得少、放得多，所以能比氣溫還冷。
+
+\sollabel{答案}(a) 主要是對流被擋住，不是輻射的溫室效應；(b) 晴空回送的紅外線少；(c) 可見光低、遠紅外線高。
+
+\sollabel{類比}輻射冷卻塗料像一個精明的人：對太陽送來的「帳單」（陽光）一概退回，對自己的「支出」（紅外線）卻透過一條直通太空的專線（大氣窗口）大方地付出，所以越來越「瘦」（冷）。
+
+\sollabel{檢查與意義}(c) 說明克希荷夫定律「吸收率 $=$ 發射率」是\textbf{對每一個波長分別}成立的：同一個表面可以在可見光中是「白」的，在紅外線中是「黑」的——就像表~\ref{tab:c3-emissivity} 中的雪和白油漆。
+
+\sollabel{常見錯誤}(c) 以為白色表面的發射率一定低（混淆可見光和紅外線）；(a) 以為汽車變熱與全球暖化的溫室效應原理完全相同。
+\end{solbox}

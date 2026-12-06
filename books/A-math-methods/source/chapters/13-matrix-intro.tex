@@ -1,0 +1,3298 @@
+% ============================================================
+%  第十三章  矩陣入門：數字排成的表格
+% ============================================================
+\chapter{矩陣入門：數字排成的表格}
+\label{ch:matrix-intro}
+% 表格內使用的矩陣：不受表格 \arraystretch 影響
+\providecommand{\tabmat}[1]{{\renewcommand{\arraystretch}{1}\begin{pmatrix}#1\end{pmatrix}}}
+
+\begin{keyidea}[本章目標]
+這一章寫給\textbf{從來沒有見過矩陣}的讀者。讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說出什麼是矩陣，讀出它的\textbf{大小}（幾個橫列、幾個直行），並用 $a_{ij}$ 找出任何一個元素；
+  \item 做矩陣的\textbf{加法、減法}和\textbf{純量乘法}，並知道什麼時候不能相加；
+  \item 把「矩陣乘向量」理解為\textbf{加權求和}（例如：數量 × 單價，再加起來），並能手算；
+  \item 按步驟手算\textbf{矩陣乘法}，先判斷大小能不能配合，並用例子和圖說明為什麼 $AB$ 通常不等於 $BA$；
+  \item 說明\textbf{單位矩陣} $I$ 為什麼像數字 1；
+  \item 把聯立方程寫成 $A\vec{x} = \vec{b}$，並用\textbf{消去法}解兩個或三個未知數的方程組；
+  \item 計算 $2 \times 2$ 矩陣的\textbf{行列式} $ad - bc$，說出它和面積的關係，並用它判斷方程組有沒有唯一解；
+  \item 求 $2 \times 2$ 矩陣的\textbf{反矩陣}，明白「除以一個矩陣」到底是什麼意思；
+  \item 用矩陣把平面上的點\textbf{伸縮、旋轉、鏡射}，並畫出網格的變化；
+  \item 求矩陣的\textbf{轉置}，認出對稱矩陣。
+\end{enumerate}
+本章只用到中學代數（加減乘除、解一元一次方程）、第 2 章的三角函數，以及第 3 章的向量和點積。
+沒有微積分，也沒有任何「高深」的東西——矩陣其實就是一張排得整整齊齊的\textbf{數字表格}，
+再加上幾條「怎樣拿表格來計算」的規則。
+
+\medskip
+\textbf{本章的故事線：}本章想回答一個問題——
+\textbf{「當很多個數字一起出現、互相牽連時，怎樣把它們整齊地寫下來，並且一次過計算？」}
+我們先認識這種數字表格：它叫矩陣，有大小、有「地址」（\S\ref{sec:chmi-what}）；
+兩張同樣格式的表可以相加，也可以整張放大（\S\ref{sec:chmi-add}）；
+購物時「數量 × 單價再加起來」引出矩陣乘向量（\S\ref{sec:chmi-mv}）；
+比較幾間店的價錢，引出矩陣乘矩陣，並發現次序不能隨便交換（\S\ref{sec:chmi-mm}）；
+在矩陣的世界裡，有一個扮演數字「1」的角色（\S\ref{sec:chmi-identity}）；
+中學的聯立方程，可以寫成一條矩陣方程 $A\vec{x} = \vec{b}$（\S\ref{sec:chmi-system}）；
+一個叫行列式的數字能預先告訴我們方程組有沒有唯一解，而且它就是面積（\S\ref{sec:chmi-det}）；
+有了行列式，就能寫出反矩陣，把 $A\vec{x} = \vec{b}$「除」回去（\S\ref{sec:chmi-inverse}）；
+矩陣還可以把平面上的圖形旋轉、拉長、翻轉（\S\ref{sec:chmi-transform}）；
+最後，把表格沿對角線翻過來，就是轉置（\S\ref{sec:chmi-transpose}）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.62cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=5.2cm, align=center,
+              font=\small, minimum height=0.95cm, inner sep=2pt},
+  q/.style={font=\scriptsize, text=qmred, align=left, right, xshift=2mm, text width=7.0cm},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S13.1 矩陣是什麼\\\textbf{大小 $m \times n$、元素 $a_{ij}$}};
+  \node[sec, below=of s1] (s2) {\S13.2 加法與純量乘法\\\textbf{對應位置相加}};
+  \node[sec, below=of s2] (s3) {\S13.3 矩陣乘向量\\\textbf{加權求和}};
+  \node[sec, below=of s3] (s4) {\S13.4 矩陣乘矩陣\\\textbf{橫列乘直行；$AB \neq BA$}};
+  \node[sec, below=of s4] (s5) {\S13.5 單位矩陣\\\textbf{矩陣世界的「1」}};
+  \node[sec, below=of s5] (s6) {\S13.6 聯立方程\\\textbf{$A\vec{x} = \vec{b}$ 與消去法}};
+  \node[sec, below=of s6] (s7) {\S13.7 $2 \times 2$ 行列式\\\textbf{$ad - bc$＝面積}};
+  \node[sec, below=of s7] (s8) {\S13.8 $2 \times 2$ 反矩陣\\\textbf{「除以矩陣」}};
+  \node[sec, below=of s8] (s9) {\S13.9 矩陣移動平面上的點\\\textbf{伸縮、旋轉、鏡射}};
+  \node[sec, below=of s9, draw=qmred, fill=qmred!6] (s10) {\S13.10 轉置\\\textbf{沿對角線翻轉}};
+  \draw (s1) -- node[q] {兩張同樣格式的表，可以合併嗎？可以整張放大嗎？} (s2);
+  \draw (s2) -- node[q] {「數量表」和「價目表」怎樣合起來算出總價？} (s3);
+  \draw (s3) -- node[q] {同時比較好幾間店的價錢，能不能一次過算？} (s4);
+  \draw (s4) -- node[q] {有沒有一個矩陣乘上去「什麼都不變」，像數字 1？} (s5);
+  \draw (s5) -- node[q] {中學的聯立方程，可以寫成矩陣嗎？怎樣有系統地解？} (s6);
+  \draw (s6) -- node[q] {不用真的去解，能不能先知道有沒有唯一解？} (s7);
+  \draw (s7) -- node[q] {$3x = 12$ 可以除以 3；$A\vec{x} = \vec{b}$ 能「除以 $A$」嗎？} (s8);
+  \draw (s8) -- node[q] {矩陣作用在整個平面上，看起來是什麼樣子？} (s9);
+  \draw (s9) -- node[q] {把表格的橫列和直行對調，會得到什麼？} (s10);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭旁的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:chmi-map}
+\end{figure}
+% ------------------------------------------------------------
+\clearpage
+\section{矩陣是什麼：排得整整齊齊的數字}
+\label{sec:chmi-what}
+% ------------------------------------------------------------
+
+\begin{bridge}[動機]
+  到目前為止，本書處理的多半是\textbf{一個}數（一個長度、一個溫度），或者\textbf{幾個}數組成的向量（第 3 章的 $\vec{v} = (v_x, v_y, v_z)$）。
+  但生活和物理裡常常一下子出現\textbf{幾十個、幾百萬個}數字，而且它們天生就排成一張表：
+  全班的成績、便利店的銷售紀錄、一張相片的每一個像素。
+  這一節回答：\textbf{這種「排成表格的數字」在數學上叫什麼？怎樣準確地指出表中某一個數？}
+\end{bridge}
+
+\subsection{問題：一大堆數字怎樣放？}
+
+老師要記錄三位同學四科的考試分數。最自然的方法是畫一張表：
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+ & 中文 & 英文 & 數學 & 物理 \\
+\midrule
+阿明 & 72 & 65 & 88 & 80 \\
+小欣 & 85 & 90 & 76 & 70 \\
+志強 & 60 & 78 & 95 & 91 \\
+\bottomrule
+\end{tabular}
+\caption{三位同學四科的分數。每一橫排是一位同學，每一直排是一科。}
+\label{tab:chmi-grades}
+\end{table}
+
+這張表有兩個「方向」：\textbf{橫著看}，是同一位同學的各科分數；\textbf{直著看}，是同一科中各位同學的分數。
+如果我們都同意「第一橫排是阿明、第三直排是數學」，那麼表頭的文字其實可以拿掉，只剩下數字本身：
+\[
+  \begin{pmatrix}
+    72 & 65 & 88 & 80 \\
+    85 & 90 & 76 & 70 \\
+    60 & 78 & 95 & 91
+  \end{pmatrix}
+\]
+這個被一對高高的圓括號圍起來、排成長方形的數字表，就是本章的主角——\textbf{矩陣}。
+你可以把它想成「只剩數字的 Excel 試算表」。
+
+\subsection{舊方法的不足：一個一個起名字}
+
+當然，我們也可以不用表格，而是給每個數字起一個名字：「阿明的中文 $= 72$，阿明的英文 $= 65$……」。
+三位同學四科，就要 12 個名字；全校 1000 位同學、8 科，就要 8000 個名字。
+更糟的是，這樣做會\textbf{丟失結構}：你一眼看不出哪些數字屬於同一位同學、哪些屬於同一科。
+
+表格的好處是：\textbf{位置本身就帶著資訊}。一個數字放在第幾橫排、第幾直排，已經告訴你它是「誰的」、「哪一科的」。
+矩陣就是把這個「用位置記住意義」的想法，變成一個可以計算的數學對象。
+
+\subsection{新想法：矩陣的定義}
+
+\begin{definition}[矩陣]
+  把一些數排成\textbf{長方形}的表格，外面用一對圓括號圍起來，稱為一個\kw{矩陣}{matrix}（複數 \textit{matrices}）。
+  表中每一個數稱為矩陣的一個\kw{元素}{entry，也稱 element}。
+  有 $m$ 個橫列、$n$ 個直行的矩陣，稱為一個 $m \times n$ 矩陣，一般寫成
+  \begin{equation}
+    A =
+    \begin{pmatrix}
+      a_{11} & a_{12} & \cdots & a_{1n} \\
+      a_{21} & a_{22} & \cdots & a_{2n} \\
+      \vdots & \vdots & \ddots & \vdots \\
+      a_{m1} & a_{m2} & \cdots & a_{mn}
+    \end{pmatrix}
+    \label{eq:chmi-matrix}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  A & 矩陣的名字。慣例用\textbf{大寫}字母（$A$、$B$、$M$……），以便和普通的數（小寫字母）分開。 \\
+  \kw{橫列}{row} & 橫著排的一排數。矩陣 $A$ 有 $m$ 個橫列，由上而下叫第 1、第 2、……、第 $m$ 橫列。 \\
+  \kw{直行}{column} & 直著排的一排數。$A$ 有 $n$ 個直行，由左而右叫第 1、第 2、……、第 $n$ 直行。 \\
+  m \times n & 矩陣的\kw{大小}{size}，讀作「$m$ 乘 $n$」。\textbf{先說橫列數，再說直行數}。這裡的「×」只是記號，不是要你真的相乘（雖然 $m \times n$ 剛好等於元素的總數）。 \\
+  a_{ij} & 位於第 $i$ 橫列、第 $j$ 直行的元素，讀作「$a$ $i$ $j$」。下標的兩個數字是元素的「地址」：\textbf{第一個是橫列號，第二個是直行號}。 \\
+  \cdots,\ \vdots,\ \ddots & 省略號：分別表示「橫向還有很多」「直向還有很多」「斜向還有很多」。 \\
+  (\ \ ) & 圓括號（也叫小括號）把整張表圍起來，表示「這是一個整體」。有些書用方括號 $[\ \ ]$，意思完全一樣。
+\end{symlist}
+
+用這個記法，表 \ref{tab:chmi-grades} 的成績矩陣是一個 $3 \times 4$ 矩陣：3 個橫列（3 位同學）、4 個直行（4 科）。
+
+\begin{mathnote}[「行」和「列」：台灣和香港的叫法剛好相反！]
+  中文裡「行」和「列」哪一個是橫的、哪一個是直的，各地習慣不同：
+  \begin{itemize}
+    \item \textbf{台灣}的教科書：橫的叫「列」（row），直的叫「行」（column）。所以 $m \times n$ 矩陣是「$m$ 列 $n$ 行」。
+    \item \textbf{香港}（以及中國大陸）的習慣：橫的叫「行」，直的叫「列」——剛好倒過來。
+  \end{itemize}
+  同一句「第 2 行」，台灣讀者會找直的一排，香港讀者會找橫的一排，兩個人找到的是不同的數字！
+  為了避免誤會，\textbf{本書一律寫「橫列」和「直行」}，把方向直接寫進名字裡：
+  \textbf{橫列}（row）＝橫著的一排；\textbf{直行}（column）＝直著的一排。第 14 章也沿用同樣的叫法。
+  讀英文書時就更簡單：row 永遠是橫的，column 永遠是直的（column 原意是「柱子」，柱子是直立的）。
+\end{mathnote}
+
+圖 \ref{fig:chmi-anatomy} 把一個矩陣「解剖」開來，標出橫列、直行和元素的地址。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x=1.25cm, y=0.9cm]
+  % 高亮：第 2 橫列、第 3 直行
+  \fill[qmorange!18] (0.5,1.55) rectangle (4.5,2.45);
+  \fill[qmblue!15] (2.55,0.5) rectangle (3.45,3.5);
+  \fill[qmred!25] (2.55,1.55) rectangle (3.45,2.45);
+  % 元素
+  \foreach \r/\row in {3/{72,65,88,80}, 2/{85,90,76,70}, 1/{60,78,95,91}} {
+    \foreach \v [count=\c] in \row { \node[font=\small] at (\c,\r) {\v}; }
+  }
+  % 括號
+  \draw[thick] (0.55,0.45) .. controls (0.3,1.2) and (0.3,2.8) .. (0.55,3.55);
+  \draw[thick] (4.45,0.45) .. controls (4.7,1.2) and (4.7,2.8) .. (4.45,3.55);
+  % 直行編號
+  \foreach \c in {1,2,3,4} \node[font=\small, text=qmblue] at (\c,4.0) {\c};
+  \node[font=\scriptsize, text=qmblue, anchor=east] at (0.2,4.0) {直行編號};
+  % 橫列編號
+  \foreach \r/\k in {3/1,2/2,1/3} \node[font=\small, text=qmorange!80!black] at (0.0,\r) {\k};
+  \node[font=\scriptsize, text=qmorange!80!black, anchor=east] at (-0.25,2) {橫列編號};
+  % 標註
+  \draw[->, qmorange!80!black, thick] (5.0,2) -- (4.6,2);
+  \node[font=\small, anchor=west, text=qmorange!80!black] at (5.05,2) {① 第 2 橫列：小欣的四科};
+  \draw[->, qmblue, thick] (3,-0.25) -- (3,0.4);
+  \node[font=\small, anchor=north, text=qmblue] at (3,-0.25) {② 第 3 直行：三人的數學分數};
+  \node[font=\scriptsize, text=qmred] at (3.33,2.3) {③};
+  \node[font=\small, anchor=west, text=qmred] at (5.05,3.2) {③ 紅格 $a_{23} = 76$：兩者交叉的一格};
+  \node[font=\small] at (2.5,-1.35) {④ 大小：3 個橫列 × 4 個直行 $=$ $3 \times 4$ 矩陣};
+\end{tikzpicture}
+\caption{矩陣的「解剖圖」。① 橙色的一橫排是第 2 橫列；② 藍色的一直排是第 3 直行；
+③ 兩者交叉的格子（紅色）就是元素 $a_{23}$，地址「先橫列、後直行」；④ 這個矩陣有 3 個橫列、4 個直行，所以大小是 $3 \times 4$。}
+\label{fig:chmi-anatomy}
+\end{figure}
+
+\subsection{元素的地址：$a_{ij}$}
+
+為什麼要用兩個下標？因為在表格裡，要確定一個格子，需要\textbf{兩個}資訊——就像在戲院找座位要知道「第幾排、第幾號」，
+在地圖上找一點要知道「經度、緯度」。
+
+把成績矩陣叫做 $A$，那麼：
+\begin{itemize}
+  \item $a_{11} = 72$：第 1 橫列（阿明）、第 1 直行（中文）。
+  \item $a_{23} = 76$：第 2 橫列（小欣）、第 3 直行（數學）。
+  \item $a_{32} = 78$：第 3 橫列（志強）、第 2 直行（英文）。
+  \item $a_{34} = 91$：第 3 橫列（志強）、第 4 直行（物理）。
+\end{itemize}
+注意 $a_{23}$ 和 $a_{32}$ 是\textbf{不同}的元素（76 和 78），因為地址的次序不同。
+而 $a_{43}$ 根本不存在：$A$ 只有 3 個橫列，沒有第 4 橫列。
+
+\begin{keyidea}[讀地址的口訣]
+  \textbf{先橫列、後直行}（英文記法：\textit{row first, column second}，或 RC，像遙控車 \textit{RC car}）。
+  $a_{ij}$ 中，$i$ 告訴你「往下數第幾排」，$j$ 告訴你「往右數第幾個」。
+\end{keyidea}
+
+\begin{think}[下標太長怎麼辦？]
+  如果矩陣很大，例如第 12 橫列、第 3 直行，寫成 $a_{123}$ 就分不清是「12 和 3」還是「1 和 23」。
+  這時會在中間加逗號：$a_{12,3}$ 或 $a_{1,23}$。本章的矩陣都很小，一般不需要逗號。
+\end{think}
+
+\conceptcard{矩陣}{matrix}
+{把數字排成長方形表格，當作\textbf{一個整體}來看待和計算的數學對象。它有 $m$ 個橫列、$n$ 個直行，大小寫作 $m \times n$。}
+{表 \ref{tab:chmi-grades} 的成績表是 $3 \times 4$ 矩陣；一張 $1920 \times 1080$ 的黑白相片，
+ 可看成 1080 個橫列、1920 個直行的矩陣，共約 207 萬個元素，每個元素是一個像素的亮度。}
+{試算表（Excel）、電腦圖像、天氣預報的格點資料、搜尋引擎的網頁連結表、人工智能的「神經網絡」，
+ 本質上都是一個或很多個矩陣；物理中，量子力學的每個可觀測量都用矩陣表示（冊E）。}
+{矩陣像一座大廈的\textbf{信箱牆}：一格一格排成長方形，每格放一個數；要找某一格，只要說「第幾層、第幾個」——這就是 $a_{ij}$ 的兩個下標。}
+
+\conceptcard{元素與它的地址}{entry and its index}
+{矩陣中的每一個數叫元素。$a_{ij}$ 表示第 $i$ 橫列、第 $j$ 直行的元素；$i$ 叫\kw{橫列指標}{row index}，$j$ 叫\kw{直行指標}{column index}。}
+{成績矩陣中 $a_{23} = 76$、$a_{32} = 78$；地址次序一換，就是另一格。}
+{電腦把整張表存在記憶體裡時，就是用這兩個指標找出每一格；Excel 的「C2」這種寫法也是同一個意思（只是它先寫直行字母、後寫橫列數字）。}
+{戲院座位「第 5 排、第 12 號」：少說一個數字就找不到座位；把兩個數字說反，就會坐錯位。}
+
+\subsection{更多的例子}
+
+\textbf{例一：價目表。}兩間便利店的三種飲品價錢（港元）：
+\[
+  P =
+  \begin{pmatrix}
+    8 & 7 & 12 \\
+    9 & 6.5 & 11
+  \end{pmatrix}
+  \qquad
+  \begin{array}{l}
+    \leftarrow \text{甲店：奶茶、檸檬茶、咖啡} \\
+    \leftarrow \text{乙店：奶茶、檸檬茶、咖啡}
+  \end{array}
+\]
+這是 $2 \times 3$ 矩陣。$p_{13} = 12$ 是甲店咖啡的價錢，$p_{22} = 6.5$ 是乙店檸檬茶的價錢。
+
+\textbf{例二：黑白像素圖。}電腦螢幕和相片由很多小方格（\kw{像素}{pixel}）組成。一張最簡單的黑白圖片，
+每個像素只有兩種狀態：黑（記作 1）或白（記作 0）。整張圖就是一個由 0 和 1 組成的矩陣（圖 \ref{fig:chmi-pixel}）。
+真實的灰階相片則用 0（全黑）到 255（全白）之間的整數表示每個像素的亮度；彩色相片用三個這樣的矩陣，分別記錄紅、綠、藍三種顏色的亮度。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.5cm, y=0.5cm]
+  \foreach \row [count=\r from 0] in {{0,0,1,1,1,1,0,0},{0,1,0,0,0,0,1,0},{1,0,1,0,0,1,0,1},{1,0,0,0,0,0,0,1},{1,0,1,0,0,1,0,1},{1,0,0,1,1,0,0,1},{0,1,0,0,0,0,1,0},{0,0,1,1,1,1,0,0}} {
+    \foreach \v [count=\c from 0] in \row {
+      \ifnum\v=1 \fill[black] (\c,-\r) rectangle ++(1,-1); \fi
+      \draw[qmgray!50] (\c,-\r) rectangle ++(1,-1);
+    }
+  }
+  \node[font=\small, anchor=north] at (4,-8.4) {① 螢幕上看到的圖};
+  \draw[->, >=Stealth, thick, qmblue] (9,-4) -- node[above, font=\small, text=qmblue] {② 黑 $\to$ 1} node[below, font=\small, text=qmblue] {白 $\to$ 0} (13,-4);
+  \node[font=\small, anchor=west] at (13.3,-4) {$
+    \begin{pmatrix}
+      0&0&1&1&1&1&0&0\\
+      0&1&0&0&0&0&1&0\\
+      1&0&1&0&0&1&0&1\\
+      1&0&0&0&0&0&0&1\\
+      1&0&1&0&0&1&0&1\\
+      1&0&0&1&1&0&0&1\\
+      0&1&0&0&0&0&1&0\\
+      0&0&1&1&1&1&0&0
+    \end{pmatrix}$};
+  \node[font=\small, anchor=north] at (19.5,-8.4) {③ 電腦儲存的 $8 \times 8$ 矩陣};
+\end{tikzpicture}
+\caption{一張 $8 \times 8$ 的黑白笑臉。① 我們看到的是圖形；② 把每個黑格記作 1、白格記作 0；
+③ 電腦裡儲存的其實是這個 $8 \times 8$ 矩陣。矩陣第 $i$ 橫列、第 $j$ 直行的元素，就是圖中由上數第 $i$ 排、由左數第 $j$ 格的顏色。
+例如 $a_{33} = 1$ 是左眼，$a_{11} = 0$ 是左上角的白格。}
+\label{fig:chmi-pixel}
+\end{figure}
+
+\textbf{例三：物理中的表格。}天文台每小時量一次溫度、濕度、氣壓，一天就得到一個 $24 \times 3$ 矩陣：
+每個橫列是一個鐘頭，三個直行分別是三種量（各有自己的單位：°C、\%、hPa）。
+這提醒我們：矩陣裡的數字可以有\textbf{單位}，而且不同直行的單位可以不同——正如第 1 章說的，數字要配上單位才有意義。
+
+\subsection{幾種特別形狀的矩陣}
+
+矩陣的大小可以是任何 $m \times n$。有幾種形狀特別常見，各有名字（圖 \ref{fig:chmi-shapes}）：
+
+\begin{itemize}
+  \item \kw{方陣}{square matrix}：橫列數等於直行數（$m = n$），外形是正方形。例如 $2 \times 2$、$3 \times 3$ 矩陣。
+        方陣中由左上到右下的一串元素 $a_{11}, a_{22}, a_{33}, \ldots$ 叫\kw{主對角線}{main diagonal}。
+  \item \kw{直行向量}{column vector}：只有一個直行的矩陣（$m \times 1$）。
+        第 3 章的向量 $\vec{v} = (v_x, v_y)$，在矩陣的世界裡通常\textbf{直著寫}：
+        \[
+          \vec{v} = \begin{pmatrix} v_x \\ v_y \end{pmatrix} \qquad (2 \times 1 \text{ 矩陣}).
+        \]
+        台灣的書也把它叫「行向量」（因為台灣「行」是直的），香港的書則叫「列向量」——又是剛好相反，所以本書說「直行向量」。
+  \item \kw{橫列向量}{row vector}：只有一個橫列的矩陣（$1 \times n$），例如 $(3\ \ 5\ \ 2)$（橫著寫時，數與數之間只留空位，不加逗號）。
+  \item \kw{零矩陣}{zero matrix}：所有元素都是 0 的矩陣，記作 $O$ 或 $0$。它在矩陣加法中扮演數字 0 的角色（下一節）。
+\end{itemize}
+
+一個單獨的數，也可以看成 $1 \times 1$ 矩陣。所以\textbf{數、向量、矩陣是一家人}：數是 $1 \times 1$，向量是 $n \times 1$，矩陣是一般的 $m \times n$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.5cm, y=0.5cm, cell/.style={draw=qmblue, fill=qmblue!8}]
+  % 3x4 一般矩陣
+  \foreach \r in {0,1,2} \foreach \c in {0,...,3} \draw[cell] (\c,-\r) rectangle ++(1,-1);
+  \node[font=\small, align=center, anchor=north] at (2,-3.5) {① 一般矩陣\\$3 \times 4$};
+  % 3x3 方陣
+  \begin{scope}[xshift=3.3cm]
+    \foreach \r in {0,1,2} \foreach \c in {0,1,2} \draw[cell] (\c,-\r) rectangle ++(1,-1);
+    \foreach \k in {0,1,2} \fill[qmred!45] (\k,-\k) rectangle ++(1,-1);
+    \foreach \k in {0,1,2} \draw[qmblue] (\k,-\k) rectangle ++(1,-1);
+    \draw[qmred, thick, ->, >=Stealth] (0.2,0.3) -- (3.3,-2.8);
+    \node[font=\small, align=center, anchor=north] at (1.5,-3.5) {② 方陣 $3 \times 3$\\紅格：主對角線};
+  \end{scope}
+  % 直行向量
+  \begin{scope}[xshift=6.4cm]
+    \foreach \r in {0,1,2} \draw[cell, fill=qmteal!15, draw=qmteal] (0,-\r) rectangle ++(1,-1);
+    \node[font=\small, align=center, anchor=north] at (0.5,-3.5) {③ 直行向量\\$3 \times 1$};
+  \end{scope}
+  % 橫列向量
+  \begin{scope}[xshift=8.6cm]
+    \foreach \c in {0,1,2,3} \draw[cell, fill=qmorange!15, draw=qmorange] (\c,-1) rectangle ++(1,-1);
+    \node[font=\small, align=center, anchor=north] at (2,-3.5) {④ 橫列向量\\$1 \times 4$};
+  \end{scope}
+  % 零矩陣
+  \begin{scope}[xshift=11.8cm]
+    \foreach \r in {0,1} \foreach \c in {0,1} {\draw[cell, fill=white, draw=qmgray] (\c,-\r) rectangle ++(1,-1); \node[font=\scriptsize] at (\c+0.5,-\r-0.5) {0};}
+    \node[font=\small, align=center, anchor=north] at (1,-3.5) {⑤ 零矩陣\\$2 \times 2$};
+  \end{scope}
+\end{tikzpicture}
+\caption{幾種常見的矩陣形狀，每個小方格代表一個元素。① 一般的長方形矩陣；② 方陣，紅色格子由左上到右下是主對角線；
+③ 只有一個直行的直行向量（第 3 章的向量就這樣寫）；④ 只有一個橫列的橫列向量；⑤ 所有元素都是 0 的零矩陣。}
+\label{fig:chmi-shapes}
+\end{figure}
+
+\subsection{兩個矩陣什麼時候「相等」？}
+
+\begin{definition}[矩陣相等]
+  兩個矩陣 $A$ 和 $B$ \textbf{相等}（寫作 $A = B$），當且僅當：(1) 它們\textbf{大小相同}；(2) \textbf{每一個}對應位置的元素都相等，即對所有 $i, j$ 都有 $a_{ij} = b_{ij}$。
+\end{definition}
+
+例如
+\[
+  \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix} \neq \begin{pmatrix} 1 & 3 \\ 2 & 4 \end{pmatrix},
+  \qquad
+  \begin{pmatrix} 1 & 2 & 0 \end{pmatrix} \neq \begin{pmatrix} 1 \\ 2 \\ 0 \end{pmatrix}.
+\]
+第一對雖然用了同樣的四個數，但位置不同；第二對連大小都不同（$1 \times 3$ 和 $3 \times 1$）。
+「位置就是意義」：阿明中文 72 分、英文 65 分，和阿明中文 65 分、英文 72 分，是兩份不同的成績單。
+
+一條矩陣等式因此\textbf{一次過}說了很多件事。例如
+\[
+  \begin{pmatrix} x & 2 \\ 3 & y \end{pmatrix} = \begin{pmatrix} 5 & 2 \\ 3 & -1 \end{pmatrix}
+\]
+等於同時說了四條等式：$x = 5$、$2 = 2$、$3 = 3$、$y = -1$。這種「一條式子頂很多條」的能力，後面會一再出現。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理世界裡，很多量天生就要用「兩個指標」來描述：
+在第 $i$ 個位置、第 $j$ 個時刻的溫度；第 $i$ 顆粒子受到第 $j$ 顆粒子的力；
+第 $i$ 條電線和第 $j$ 條電線之間的影響。矩陣就是把這種「雙指標」的資料整齊地放在一起，
+並且（下面幾節會看到）讓我們可以\textbf{一次過}對整張表做計算。
+
+\medskip
+\textbf{接近這個想法的例子：}數碼相機的感光元件真的是一個長方形的像素陣列，讀出來的資料就是矩陣；
+天文望遠鏡拍到的星空圖、醫院的 X 光和磁力共振（MRI）影像，全部以矩陣形式儲存和處理。
+
+\textbf{不適合用矩陣的例子：}一串長短不一的資料（例如每位同學選修的科目數目不同），排不成長方形，就不能直接寫成一個矩陣；
+一條連續的曲線 $y = f(x)$ 有無限多個點，也不是有限大小的矩陣（不過第 14 章會看到，函數在某種意義下可以看成「無限長的向量」）。
+
+\textbf{科技應用：}圖像處理軟件的「調亮」「模糊」「銳化」，都是對像素矩陣做計算；
+手機和電腦裡專門做圖形的晶片（GPU），就是為了極快地處理大量矩陣而設計的。
+\end{physmeaning}
+
+\begin{simplebox}
+  矩陣就是一張\textbf{只剩數字的表格}。表頭拿走了，但我們約好「第幾橫排代表什麼、第幾直排代表什麼」。
+  要說出表中某一格，就講它的「地址」：先說第幾橫列，再說第幾直行，寫成 $a_{ij}$。
+  表格的大小寫成「橫列數 × 直行數」。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解：「$a_{23}$ 和 $a_{32}$ 是同一格。」]
+  不是。$a_{23}$ 是第 2 橫列、第 3 直行；$a_{32}$ 是第 3 橫列、第 2 直行。在成績矩陣中，前者是小欣的數學（76），後者是志強的英文（78）。
+  地址的次序永遠是「先橫列、後直行」。只有在特別的矩陣（第 \ref{sec:chmi-transpose} 節的對稱矩陣）中，這兩格才碰巧相等。
+\end{think}
+
+\begin{think}[常見誤解：「$3 \times 4$ 矩陣和 $4 \times 3$ 矩陣差不多，反正都有 12 個數。」]
+  它們是不同形狀的東西：一個是「矮而闊」（3 個橫列、4 個直行），一個是「高而窄」（4 個橫列、3 個直行）。
+  後面會看到，矩陣能不能相加、相乘，完全取決於形狀；形狀不對，計算根本無法進行。
+\end{think}
+
+\begin{think}[常見誤解：「矩陣就是一個數，可以算出它『等於多少』。」]
+  矩陣不是一個數，而是\textbf{一整張表}；它沒有一個單一的「值」。由 1、2、3、4 排成的 $2 \times 2$ 矩陣，不「等於 10」，也不「等於 $-2$」。
+  （第 \ref{sec:chmi-det} 節會介紹一個由方陣算出來的數，叫\textbf{行列式}，但那只是矩陣的一個「特徵」，不是矩陣本身。）
+\end{think}
+
+\subsection{例題}
+
+\begin{example}[讀出大小和元素]
+  設
+  \[
+    B = \begin{pmatrix} 4 & -1 & 0 \\ 2 & 7 & 5 \end{pmatrix}.
+  \]
+  (a) $B$ 的大小是多少？(b) 寫出 $b_{12}$、$b_{21}$、$b_{23}$。(c) $b_{31}$ 是多少？
+\end{example}
+\begin{solution}
+  (a) 數橫列：有 $(4, -1, 0)$ 和 $(2, 7, 5)$ 兩排，所以 2 個橫列；數直行：3 個。大小是 $2 \times 3$。
+
+  (b) $b_{12}$：第 1 橫列 $(4, -1, 0)$ 的第 2 個數，是 $-1$。
+  $b_{21}$：第 2 橫列 $(2, 7, 5)$ 的第 1 個數，是 $2$。
+  $b_{23}$：第 2 橫列的第 3 個數，是 $5$。
+
+  (c) $B$ 只有 2 個橫列，沒有第 3 橫列，所以 $b_{31}$ \textbf{不存在}。
+\end{solution}
+
+\begin{example}[由規則寫出矩陣]
+  寫出 $3 \times 3$ 矩陣 $C$，它的元素由規則 $c_{ij} = i - j$ 決定。你發現什麼規律？
+\end{example}
+\begin{solution}
+  逐格代入。第 1 橫列（$i = 1$）：$c_{11} = 1 - 1 = 0$，$c_{12} = 1 - 2 = -1$，$c_{13} = 1 - 3 = -2$。
+  第 2 橫列（$i = 2$）：$1, 0, -1$。第 3 橫列（$i = 3$）：$2, 1, 0$。所以
+  \[
+    C = \begin{pmatrix} 0 & -1 & -2 \\ 1 & 0 & -1 \\ 2 & 1 & 0 \end{pmatrix}.
+  \]
+  規律：主對角線（$i = j$）上全是 0；對角線上方（$i < j$）是負數，下方（$i > j$）是正數；
+  而且以主對角線為鏡子，兩邊的數剛好正負相反：$c_{ji} = -c_{ij}$。
+  這種「鏡像關係」在第 \ref{sec:chmi-transpose} 節（轉置）會再出現。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{矩陣的加法與純量乘法}
+\label{sec:chmi-add}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節說：矩陣是一張只剩數字的表格，每個數字的\textbf{位置}就是它的意義。
+  既然矩陣是一個「整體」，我們自然想對整張表做計算。最簡單的兩種計算是：把兩張表\textbf{合併}，以及把整張表\textbf{放大或縮小}。
+  這一節回答：\textbf{兩個矩陣怎樣相加？一個數怎樣乘上一個矩陣？什麼時候不能相加？}
+\end{bridge}
+
+\subsection{問題：兩個星期的銷售量加起來是多少？}
+
+一間連鎖便利店有甲、乙兩間分店，賣奶茶、檸檬茶、咖啡三種飲品。第一週和第二週的銷售量（杯）分別是
+\[
+  W_1 =
+  \begin{pmatrix}
+    120 & 80 & 95 \\
+    150 & 60 & 110
+  \end{pmatrix},
+  \qquad
+  W_2 =
+  \begin{pmatrix}
+    130 & 75 & 100 \\
+    140 & 70 & 120
+  \end{pmatrix}.
+\]
+兩個矩陣格式完全一樣：第 1 橫列是甲店、第 2 橫列是乙店；三個直行依次是奶茶、檸檬茶、咖啡。
+
+兩週合共賣了多少？常識告訴我們：甲店奶茶是 $120 + 130 = 250$ 杯，甲店檸檬茶是 $80 + 75 = 155$ 杯……
+也就是\textbf{同一位置的數字相加}。把結果也排成同樣格式的表：
+\[
+  W_1 + W_2 =
+  \begin{pmatrix}
+    120 + 130 & 80 + 75 & 95 + 100 \\
+    150 + 140 & 60 + 70 & 110 + 120
+  \end{pmatrix}
+  =
+  \begin{pmatrix}
+    250 & 155 & 195 \\
+    290 & 130 & 230
+  \end{pmatrix}.
+\]
+這就是矩陣加法。它沒有任何神秘之處：\textbf{對應位置相加}。
+
+\subsection{矩陣加法的定義}
+
+\begin{definition}[矩陣加法]
+  兩個\textbf{大小相同}的矩陣 $A$、$B$（都是 $m \times n$）的和 $A + B$ 也是 $m \times n$ 矩陣，它的每個元素是 $A$、$B$ 對應元素之和：
+  \begin{equation}
+    (A + B)_{ij} = a_{ij} + b_{ij}
+    \label{eq:chmi-add}
+  \end{equation}
+  大小不同的矩陣\textbf{不能相加}（沒有定義）。
+\end{definition}
+
+\begin{symlist}
+  A,\ B & 兩個要相加的矩陣，大小必須相同（都是 $m$ 個橫列、$n$ 個直行）。 \\
+  (A + B)_{ij} & 和矩陣 $A + B$ 在第 $i$ 橫列、第 $j$ 直行的元素。括號表示「先把 $A + B$ 看成一個新矩陣，再取它的 $(i, j)$ 格」。 \\
+  a_{ij},\ b_{ij} & $A$ 和 $B$ 在\textbf{同一個地址} $(i, j)$ 的元素（上一節定義）。 \\
+  i,\ j & 地址：$i$ 可以是 $1, 2, \ldots, m$，$j$ 可以是 $1, 2, \ldots, n$。式 \eqref{eq:chmi-add} 對\textbf{每一個}地址都成立，所以一條式子其實代表 $m \times n$ 條加法。
+\end{symlist}
+
+對 $2 \times 2$ 矩陣，把式 \eqref{eq:chmi-add} 寫開來就是
+\[
+  \begin{pmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{pmatrix}
+  +
+  \begin{pmatrix} b_{11} & b_{12} \\ b_{21} & b_{22} \end{pmatrix}
+  =
+  \begin{pmatrix} a_{11} + b_{11} & a_{12} + b_{12} \\ a_{21} + b_{21} & a_{22} + b_{22} \end{pmatrix}.
+\]
+\textbf{減法}完全一樣，對應位置相減：$(A - B)_{ij} = a_{ij} - b_{ij}$。例如第二週比第一週多賣了多少：
+\[
+  W_2 - W_1 =
+  \begin{pmatrix}
+    10 & -5 & 5 \\
+    -10 & 10 & 10
+  \end{pmatrix}.
+\]
+負數表示減少了：甲店的檸檬茶少賣了 5 杯，乙店的奶茶少賣了 10 杯。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.95cm, y=0.8cm, >=Stealth]
+  \newcommand{\cellgrid}[4]{% #1 x0, #2 color, #3 values row1, #4 values row2
+    \foreach \v [count=\c] in {#3} {\fill[#2!15] (#1+\c-1,0) rectangle ++(1,1); \draw[#2] (#1+\c-1,0) rectangle ++(1,1); \node[font=\small] at (#1+\c-0.5,0.5) {\v};}
+    \foreach \v [count=\c] in {#4} {\fill[#2!15] (#1+\c-1,-1) rectangle ++(1,1); \draw[#2] (#1+\c-1,-1) rectangle ++(1,1); \node[font=\small] at (#1+\c-0.5,-0.5) {\v};}
+  }
+  \cellgrid{0}{qmblue}{120,80,95}{150,60,110}
+  \node[font=\Large] at (3.5,0) {$+$};
+  \cellgrid{4}{qmteal}{130,75,100}{140,70,120}
+  \node[font=\Large] at (7.5,0) {$=$};
+  \cellgrid{8}{qmorange}{250,155,195}{290,130,230}
+  \node[font=\small, text=qmblue] at (1.5,1.5) {① $W_1$（第一週）};
+  \node[font=\small, text=qmteal] at (5.5,1.5) {② $W_2$（第二週）};
+  \node[font=\small, text=qmorange!80!black] at (9.5,1.5) {③ $W_1 + W_2$};
+  % 追蹤一格
+  \draw[qmred, very thick] (1,-1) rectangle ++(1,1);
+  \draw[qmred, very thick] (5,-1) rectangle ++(1,1);
+  \draw[qmred, very thick] (9,-1) rectangle ++(1,1);
+  \draw[->, qmred, thick] (1.5,-1.1) .. controls (1.5,-1.8) and (9.5,-1.8) .. (9.5,-1.1);
+  \draw[->, qmred, thick] (5.5,-1.1) -- (5.5,-1.45);
+  \node[font=\small, text=qmred, fill=white, inner sep=1pt] at (5.5,-2.15) {④ 同一地址 $(2, 2)$：$60 + 70 = 130$};
+\end{tikzpicture}
+\caption{矩陣加法＝對應位置相加。① 第一週銷售矩陣；② 第二週銷售矩陣（格式相同：橫列是分店、直行是飲品）；
+③ 兩者之和；④ 紅框追蹤地址 $(2, 2)$（乙店的檸檬茶）：兩週分別是 60 和 70 杯，和矩陣中同一格是 130 杯。
+每一格都只和其他矩陣中\textbf{同一個地址}的格子打交道。}
+\label{fig:chmi-add}
+\end{figure}
+
+\subsection{大小不同，就不能相加}
+
+\[
+  \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}
+  +
+  \begin{pmatrix} 5 & 6 & 7 \\ 8 & 9 & 10 \end{pmatrix}
+  = \ ?
+\]
+左邊的矩陣第 3 直行根本不存在，「7 要和誰相加」沒有答案。這不是計算上的困難，而是\textbf{意義上}的問題：
+就像把兩週的銷售表相加時，第二週多了一種新飲品，舊表裡沒有那一欄——硬要加，只會弄出意義不明的東西。
+
+\begin{keyidea}[加法的前提]
+  矩陣加法和減法只對\textbf{大小相同}、而且\textbf{格式相同}（每個位置代表同一種東西）的矩陣有意義。
+  大小相同是數學上的要求；格式相同是物理（和常識）上的要求——把「甲店奶茶」和「乙店咖啡」加起來，數學上可以算，但沒有意義。
+\end{keyidea}
+
+\conceptcard{矩陣加法}{matrix addition}
+{兩個大小相同的矩陣，把每個對應位置的元素相加，得到一個同樣大小的新矩陣。減法同理。}
+{兩週銷售量 $W_1 + W_2$；兩次測量的讀數表相加；第 3 章的向量加法 $(A_x + B_x, A_y + B_y)$ 其實就是兩個 $2 \times 1$ 矩陣相加。}
+{把多個月的帳目合併；把幾張天文照片疊加起來以減少雜訊（天文攝影常用的「疊圖」）；物理中把幾個力的分量表相加。}
+{兩座同樣款式的\textbf{信箱牆}：把第二座每一格的信，放進第一座\textbf{同一格}裡。每格只和對應的格子合併，不會串位。}
+
+\subsection{純量乘法：整張表一起放大}
+
+\textbf{問題一：換單位。}一份身體檢查紀錄以公分記下兩個人的身高（第 1 直行）和腳掌長度（第 2 直行），每個橫列是一個人：
+\[
+  L =
+  \begin{pmatrix} 150 & 23 \\ 172 & 26 \end{pmatrix}\ \mathrm{cm}.
+\]
+想換成公尺，每一個數都要乘上 $0.01$（因為 $1\ \mathrm{cm} = 0.01\ \mathrm{m}$，見第 1 章的換算因子）：
+\[
+  0.01\,L =
+  \begin{pmatrix} 0.01 \times 150 & 0.01 \times 23 \\ 0.01 \times 172 & 0.01 \times 26 \end{pmatrix}\ \mathrm{m}
+  =
+  \begin{pmatrix} 1.50 & 0.23 \\ 1.72 & 0.26 \end{pmatrix}\ \mathrm{m}.
+\]
+
+\textbf{問題二：平均值。}兩週的平均每週銷售量是 $\frac{1}{2}(W_1 + W_2)$：先相加，再把每個數除以 2（即乘 $\frac{1}{2}$）：
+\[
+  \frac{1}{2}(W_1 + W_2) =
+  \begin{pmatrix} 125 & 77.5 & 97.5 \\ 145 & 65 & 115 \end{pmatrix}.
+\]
+
+兩個問題都是「用同一個數乘遍整張表的每一格」。
+
+\begin{definition}[純量乘法]
+  一個數 $k$ 乘上一個矩陣 $A$，得到同樣大小的矩陣 $kA$，它的每個元素是 $A$ 的對應元素乘上 $k$：
+  \begin{equation}
+    (kA)_{ij} = k\,a_{ij}
+    \label{eq:chmi-scalar}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  k & 一個普通的數，在矩陣的語境下稱為\kw{純量}{scalar}（第 3 章已用過這個詞：只有大小、沒有方向或表格結構的量）。它可以是正數、負數、分數或零，也可以帶單位。 \\
+  A & 任何大小的矩陣；純量乘法\textbf{對任何大小都有定義}，沒有大小的限制。 \\
+  (kA)_{ij} & 新矩陣 $kA$ 在地址 $(i, j)$ 的元素。 \\
+  k\,a_{ij} & 普通的數的乘法：$k$ 乘 $a_{ij}$。\textbf{每一格都乘}，不是只乘其中一格或一排。
+\end{symlist}
+
+特別地，$(-1)A$ 簡寫成 $-A$（每個元素變號），而減法可以看成 $A - B = A + (-1)B$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.9cm, y=0.9cm, >=Stealth]
+  \foreach \row [count=\r] in {{200,120,40},{160,240,80},{60,100,220}} {
+    \foreach \v [count=\c] in \row {
+      \pgfmathsetmacro{\blk}{100-\v/2.55}
+      \fill[black!\blk] (\c,-\r) rectangle ++(1,1);
+      \pgfmathsetmacro{\txt}{\v>127 ? 0 : 1}
+      \ifdim\txt pt>0.5pt \node[font=\scriptsize, text=white] at (\c+0.5,-\r+0.5) {\v};
+      \else \node[font=\scriptsize] at (\c+0.5,-\r+0.5) {\v}; \fi
+    }
+  }
+  \draw[qmgray] (1,-3) rectangle (4,0);
+  \node[font=\small] at (2.5,0.5) {① 原圖 $G$};
+  \draw[->, thick, qmblue] (4.5,-1.5) -- node[above, font=\small, text=qmblue] {② $\times\ 0.5$} (6.5,-1.5);
+  \begin{scope}[xshift=6.3cm]
+  \foreach \row [count=\r] in {{100,60,20},{80,120,40},{30,50,110}} {
+    \foreach \v [count=\c] in \row {
+      \pgfmathsetmacro{\blk}{100-\v/2.55}
+      \fill[black!\blk] (\c,-\r) rectangle ++(1,1);
+      \node[font=\scriptsize, text=white] at (\c+0.5,-\r+0.5) {\v};
+    }
+  }
+  \draw[qmgray] (1,-3) rectangle (4,0);
+  \node[font=\small] at (2.5,0.5) {③ 調暗後 $0.5\,G$};
+  \end{scope}
+\end{tikzpicture}
+\caption{純量乘法調暗一張 $3 \times 3$ 灰階圖片。① 每一格的數字是亮度（0 全黑、255 全白）；
+② 整個矩陣乘上 0.5；③ 每一格的亮度都減半，圖片整體變暗，但明暗的\textbf{相對}分佈（哪裡亮、哪裡暗）不變。
+手機修圖軟件的「亮度」滑桿，最簡單的做法就是這樣一次過乘遍所有像素。}
+\label{fig:chmi-scalar}
+\end{figure}
+
+\conceptcard{純量乘法}{scalar multiplication}
+{一個數 $k$ 乘上矩陣 $A$：矩陣的每一個元素都乘上 $k$。結果和 $A$ 大小相同。}
+{單位換算：長度表乘 0.01 由公分換成公尺；兩週平均 $\frac{1}{2}(W_1 + W_2)$；圖片調暗 $0.5\,G$；第 3 章的 $2\vec{v}$ 就是 $2 \times 1$ 矩陣乘上 2。}
+{加價 10\%（價目表乘 1.1）；把整批測量資料由一種單位換成另一種；天文學家把整張星空圖的讀數乘上一個「校準因子」。}
+{影印機的\textbf{放大／縮小}：整張紙上所有東西按同一比例放大，不會只放大其中一個字。}
+
+\subsection{運算規則}
+
+因為矩陣加法和純量乘法都是「每一格各自做普通的加法、乘法」，所以普通數字的規則全部照搬過來：
+
+\begin{keyidea}[加法與純量乘法的規則（$A$、$B$、$C$ 大小相同；$k$、$l$ 是數）]
+  \begin{enumerate}
+    \item $A + B = B + A$（交換律）
+    \item $(A + B) + C = A + (B + C)$（結合律）
+    \item $A + O = A$（零矩陣 $O$ 像數字 0）；$A + (-A) = O$
+    \item $k(A + B) = kA + kB$，\quad $(k + l)A = kA + lA$（分配律）
+    \item $k(lA) = (kl)A$，\quad $1A = A$，\quad $0A = O$
+  \end{enumerate}
+\end{keyidea}
+
+為什麼成立？以第 1 條為例：$(A + B)_{ij} = a_{ij} + b_{ij}$，而 $(B + A)_{ij} = b_{ij} + a_{ij}$。
+普通數的加法可以交換，所以兩者每一格都相等，因此 $A + B = B + A$。其餘各條可以用同樣方法逐格驗證。
+
+\begin{physmeaning}
+\textbf{為什麼重要？}加法和純量乘法是「線性」這個概念的兩塊基石（第 12 章的疊加原理正是說：線性方程的解可以相加、可以乘上常數）。
+矩陣可以相加、可以乘上數，意味著\textbf{一整張表可以像一個數一樣參與計算}。
+物理中，一個系統的狀態常常用一整組數描述；兩個效果疊加，就是兩組數對應相加。
+
+\medskip
+\textbf{接近這個想法的例子：}第 3 章的力的合成：兩個力的分量表 $(F_x, F_y)$ 對應相加，得到合力；
+兩次獨立測量取平均，減少隨機誤差（第 19 章會詳細討論）。
+
+\textbf{違反的例子：}不是所有「合併」都是對應相加。例如兩間店的\textbf{平均價格}不能把價目表直接相加（相加得到的是「兩杯的總價」，不是價格）；
+兩個溫度表（°C）相加通常也沒有物理意義——相加必須是「可累積」的量（杯數、錢、力、位移）。
+
+\textbf{科技應用：}天文攝影和手機的「夜景模式」，會連續拍很多張相片，把像素矩陣相加再除以張數（即取平均），隨機雜訊因此互相抵消，畫面變得乾淨。
+\end{physmeaning}
+
+\begin{simplebox}
+  兩張同樣格式的表，\textbf{同一格對同一格}相加，就是矩陣加法；格式不同，就不能加。
+  一個數乘上一張表，就是\textbf{每一格都乘上這個數}，像影印機把整張紙按比例放大或縮小。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解：「大小不同的矩陣，把缺少的格子補 0 就可以相加。」]
+  不可以。補 0 等於憑空假設「那一格的值是 0」，但那一格根本不存在，也沒有意義（第一週根本沒有賣那種新飲品，不等於「賣了 0 杯」——
+  這一格在表中是「沒有記錄」）。數學上，大小不同的矩陣相加是\textbf{沒有定義}的；在電腦程式裡這樣做，通常會得到錯誤訊息。
+\end{think}
+
+\begin{think}[常見誤解：「$3A$ 只要把第一個橫列乘 3。」]
+  這是把矩陣和第 1 章的「數值 × 單位」混淆了，也可能是受到「一條方程乘上 3」的影響。
+  純量乘法是\textbf{每一個元素}都乘 3：
+  \[
+    3 \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix} = \begin{pmatrix} 3 & 6 \\ 9 & 12 \end{pmatrix}.
+  \]
+  （第 \ref{sec:chmi-system} 節解方程時，我們會把\textbf{一條方程}乘上某個數——那是另一回事，因為一條方程只對應矩陣的一個橫列。）
+\end{think}
+
+\begin{think}[常見誤解：「$A + 5$ 表示每個元素加 5。」]
+  在數學上，一個矩陣加上一個數是\textbf{沒有定義}的（大小不同：$m \times n$ 和 $1 \times 1$）。
+  有些電腦軟件（例如 Python 的 NumPy）允許寫 \texttt{A + 5}，並自動解釋為「每格加 5」，這只是軟件的方便寫法，不是矩陣代數的規則。
+  第 \ref{sec:chmi-identity} 節會看到，數學上和「加 5」最接近的寫法是 $A + 5I$，而它只改變對角線上的元素。
+\end{think}
+
+\subsection{例題}
+
+\begin{example}[混合運算]
+  設
+  \[
+    A = \begin{pmatrix} 2 & -1 \\ 0 & 3 \end{pmatrix}, \qquad B = \begin{pmatrix} 1 & 4 \\ -2 & 5 \end{pmatrix}.
+  \]
+  計算 $2A - 3B$。
+\end{example}
+\begin{solution}
+  第一步，兩個純量乘法（每格乘遍）：
+  \[
+    2A = \begin{pmatrix} 4 & -2 \\ 0 & 6 \end{pmatrix}, \qquad
+    3B = \begin{pmatrix} 3 & 12 \\ -6 & 15 \end{pmatrix}.
+  \]
+  第二步，對應位置相減：
+  \[
+    2A - 3B = \begin{pmatrix} 4 - 3 & -2 - 12 \\ 0 - (-6) & 6 - 15 \end{pmatrix}
+            = \begin{pmatrix} 1 & -14 \\ 6 & -9 \end{pmatrix}.
+  \]
+  最容易錯的是左下角：$0 - (-6) = +6$，負負得正。
+\end{solution}
+
+\begin{example}[解一條矩陣方程]
+  用上題的 $A$、$B$，求矩陣 $X$ 使得 $2X + A = B$。
+\end{example}
+\begin{solution}
+  矩陣加法和純量乘法的規則和普通數一樣，所以可以像解 $2x + a = b$ 一樣移項：
+  兩邊減去 $A$，得 $2X = B - A$；兩邊乘上 $\frac{1}{2}$，得 $X = \frac{1}{2}(B - A)$。
+  \[
+    B - A = \begin{pmatrix} 1 - 2 & 4 - (-1) \\ -2 - 0 & 5 - 3 \end{pmatrix} = \begin{pmatrix} -1 & 5 \\ -2 & 2 \end{pmatrix},
+    \qquad
+    X = \frac{1}{2}\begin{pmatrix} -1 & 5 \\ -2 & 2 \end{pmatrix} = \begin{pmatrix} -0.5 & 2.5 \\ -1 & 1 \end{pmatrix}.
+  \]
+  \textbf{檢查：}把 $X$ 代回去，
+  \[
+    2X + A = \begin{pmatrix} -1 & 5 \\ -2 & 2 \end{pmatrix} + \begin{pmatrix} 2 & -1 \\ 0 & 3 \end{pmatrix} = \begin{pmatrix} 1 & 4 \\ -2 & 5 \end{pmatrix} = B \ \ \checkmark
+  \]
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{矩陣乘向量：加權求和}
+\label{sec:chmi-mv}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的加法和純量乘法都是「每格各自計算」，格子之間沒有互動。
+  但生活中最常見的計算，是把\textbf{不同格子的數}結合起來：買東西時，「數量 × 單價」之後還要\textbf{加起來}才得到總價。
+  這一節回答：\textbf{「數量表」和「價目表」怎樣合起來，一次過算出每個人要付多少錢？}
+  答案就是矩陣最重要的運算——矩陣乘向量。
+\end{bridge}
+
+\subsection{問題：三個人去超級市場}
+
+阿明、小欣、志強去超級市場，買了蘋果、麵包、牛奶，數量如下：
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+ & 蘋果（個） & 麵包（個） & 牛奶（盒） \\
+\midrule
+阿明 & 4 & 2 & 1 \\
+小欣 & 0 & 3 & 2 \\
+志強 & 6 & 1 & 3 \\
+\midrule
+單價（港元） & 5 & 12 & 18 \\
+\bottomrule
+\end{tabular}
+\caption{購物清單和單價。上面三橫列是「誰買了多少」，最下一橫列是每種貨品的單價。}
+\label{tab:chmi-shopping}
+\end{table}
+
+阿明要付多少錢？把每種貨品的「數量 × 單價」算出來，再加起來：
+\[
+  \text{阿明} = 4 \times 5 + 2 \times 12 + 1 \times 18 = 20 + 24 + 18 = 62\ \text{港元}.
+\]
+同樣地，小欣 $= 0 \times 5 + 3 \times 12 + 2 \times 18 = 72$ 港元；志強 $= 6 \times 5 + 1 \times 12 + 3 \times 18 = 96$ 港元。
+
+這種計算有一個名字：\kw{加權求和}{weighted sum}。「求和」是把幾個數加起來；「加權」是加之前，每個數先乘上一個代表「重要程度」或「份量」的\kw{權重}{weight}。
+在這裡，單價 5、12、18 是「要加起來的東西」，而數量 4、2、1 是它們的權重（買得越多，那種貨品對總價的影響越大）。
+你其實早就會做加權求和：學校計算總成績時「考試佔 70\%、功課佔 30\%」，就是加權求和，權重是 0.7 和 0.3。
+
+\subsection{把計算寫成矩陣}
+
+把數量排成矩陣 $Q$（橫列是人、直行是貨品），單價排成直行向量 $\vec{p}$，總價排成直行向量 $\vec{c}$：
+\begin{equation}
+  \underbrace{\begin{pmatrix} 4 & 2 & 1 \\ 0 & 3 & 2 \\ 6 & 1 & 3 \end{pmatrix}}_{Q\ (\text{數量})}
+  \underbrace{\begin{pmatrix} 5 \\ 12 \\ 18 \end{pmatrix}}_{\vec{p}\ (\text{單價})}
+  =
+  \begin{pmatrix} 4 \times 5 + 2 \times 12 + 1 \times 18 \\ 0 \times 5 + 3 \times 12 + 2 \times 18 \\ 6 \times 5 + 1 \times 12 + 3 \times 18 \end{pmatrix}
+  =
+  \underbrace{\begin{pmatrix} 62 \\ 72 \\ 96 \end{pmatrix}}_{\vec{c}\ (\text{總價})}
+  \label{eq:chmi-shopping}
+\end{equation}
+
+\begin{symlist}
+  Q & 數量矩陣，$3 \times 3$。第 $i$ 橫列是第 $i$ 個人的購物清單；第 $j$ 直行是第 $j$ 種貨品。元素的單位是「件」（個、盒）。 \\
+  \vec{p} & 單價向量，$3 \times 1$，沿用第 3 章的向量箭頭記號。第 $j$ 個分量是第 $j$ 種貨品的單價，單位是「港元每件」。 \\
+  Q\vec{p} & 矩陣乘向量。矩陣和向量\textbf{並排寫在一起}（中間不寫乘號），就表示這種運算。 \\
+  \vec{c} & 結果：總價向量，$3 \times 1$。第 $i$ 個分量是第 $i$ 個人的總價，單位是「件 × 港元每件 = 港元」。
+\end{symlist}
+
+仔細看式 \eqref{eq:chmi-shopping} 的中間一步：結果的\textbf{第 1 個分量}，用的是 $Q$ 的\textbf{第 1 橫列} $(4\ \ 2\ \ 1)$ 和整個 $\vec{p}$；
+第 2 個分量用 $Q$ 的第 2 橫列；第 3 個分量用第 3 橫列。每一次都是「橫列的第 1 個數 × 向量的第 1 個數，加上第 2 個 × 第 2 個，加上第 3 個 × 第 3 個」。
+這就是矩陣乘向量的全部規則。
+
+\subsection{矩陣乘向量的定義}
+
+先看最小的情況：$2 \times 2$ 矩陣乘一個有 2 個分量的向量。
+
+\begin{definition}[矩陣乘向量]
+  \begin{equation}
+    \begin{pmatrix} a & b \\ c & d \end{pmatrix}
+    \begin{pmatrix} x \\ y \end{pmatrix}
+    =
+    \begin{pmatrix} a x + b y \\ c x + d y \end{pmatrix}
+    \label{eq:chmi-mv22}
+  \end{equation}
+  一般地，$m \times n$ 矩陣 $A$ 乘上有 $n$ 個分量的向量 $\vec{x}$，得到有 $m$ 個分量的向量 $A\vec{x}$，它的第 $i$ 個分量是
+  \begin{equation}
+    (A\vec{x})_i = a_{i1}x_1 + a_{i2}x_2 + \cdots + a_{in}x_n
+    \label{eq:chmi-mv}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  a,\ b,\ c,\ d & $2 \times 2$ 矩陣的四個元素（用四個字母代替 $a_{11}, a_{12}, a_{21}, a_{22}$，比較好讀）：$a$ 左上、$b$ 右上、$c$ 左下、$d$ 右下。 \\
+  x,\ y & 向量的兩個分量。 \\
+  a x + b y & 結果的第 1 個分量：第 1 橫列 $(a\ \ b)$ 和向量 $(x, y)$ 對應相乘再相加。 \\
+  c x + d y & 結果的第 2 個分量：第 2 橫列 $(c\ \ d)$ 和向量對應相乘再相加。
+\end{symlist}
+
+\begin{symlist}
+  A & $m \times n$ 矩陣。 \\
+  \vec{x} & 直行向量，分量是 $x_1, x_2, \ldots, x_n$。\textbf{分量的數目必須等於 $A$ 的直行數 $n$}。 \\
+  (A\vec{x})_i & 結果向量的第 $i$ 個分量，$i = 1, 2, \ldots, m$。所以結果有 $m$ 個分量（和 $A$ 的橫列數相同）。 \\
+  a_{i1}x_1 + \cdots + a_{in}x_n & $A$ 的第 $i$ 橫列的 $n$ 個數，依次乘上 $\vec{x}$ 的 $n$ 個分量，再全部加起來——一個加權求和。
+\end{symlist}
+
+\begin{mathnote}[用第 7 章的 $\Sigma$ 符號簡寫（選讀）]
+  第 7 章介紹過求和符號 $\Sigma$。用它，式 \eqref{eq:chmi-mv} 可以寫得很短：$(A\vec{x})_i = \sum_{k=1}^{n} a_{ik}x_k$，
+  意思是「讓 $k$ 由 1 走到 $n$，把每一個 $a_{ik}x_k$ 加起來」。本章不需要這個寫法，跳過不影響後文；第 14 章會經常用到它。
+\end{mathnote}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x=0.9cm, y=0.75cm]
+  % 矩陣 Q
+  \fill[qmorange!20, rounded corners=2pt] (0.55,2.6) rectangle (3.45,3.4);
+  \foreach \row [count=\r] in {{4,2,1},{0,3,2},{6,1,3}} {
+    \foreach \v [count=\c] in \row { \node[font=\small] at (\c,4-\r) {\v}; }
+  }
+  \draw[thick] (0.5,0.5) .. controls (0.3,1.5) and (0.3,2.5) .. (0.5,3.5);
+  \draw[thick] (3.5,0.5) .. controls (3.7,1.5) and (3.7,2.5) .. (3.5,3.5);
+  % 向量 p
+  \fill[qmblue!15, rounded corners=2pt] (4.55,0.6) rectangle (5.45,3.4);
+  \foreach \v [count=\r] in {5,12,18} { \node[font=\small] at (5,4-\r) {\v}; }
+  \draw[thick] (4.5,0.5) .. controls (4.3,1.5) and (4.3,2.5) .. (4.5,3.5);
+  \draw[thick] (5.5,0.5) .. controls (5.7,1.5) and (5.7,2.5) .. (5.5,3.5);
+  \node at (6.6,2) {$=$};
+  % 結果
+  \foreach \v [count=\r] in {62,72,96} { \node[font=\small] at (7.6,4-\r) {\v}; }
+  \draw[qmred, thick] (7.6,3) circle (0.38);
+  \draw[thick] (7.1,0.5) .. controls (6.9,1.5) and (6.9,2.5) .. (7.1,3.5);
+  \draw[thick] (8.1,0.5) .. controls (8.3,1.5) and (8.3,2.5) .. (8.1,3.5);
+  % 手勢箭頭
+  \draw[->, very thick, qmorange] (0.7,3.75) -- node[above, font=\small, text=qmorange!80!black] {① 沿橫列向右走} (3.3,3.75);
+  \draw[->, very thick, qmblue] (5.95,3.3) -- (5.95,0.7);
+  \node[font=\small, text=qmblue, anchor=north] at (5.4,0.3) {② 沿直行向下走};
+  % 配對說明
+  \node[font=\small, anchor=west, align=left] at (9.3,3.0) {③ 配對相乘：\\$4 \times 5 = 20$\\$2 \times 12 = 24$\\$1 \times 18 = 18$};
+  \node[font=\small, anchor=west, align=left, text=qmred] at (9.3,0.8) {④ 加起來：\\$20 + 24 + 18 = 62$};
+  \draw[->, qmred, thick] (9.2,0.8) -- (8.0,2.7);
+\end{tikzpicture}
+\caption{矩陣乘向量的「手勢」。① 左手指沿 $Q$ 的第 1 橫列\textbf{向右}走（4、2、1）；② 同時右手指沿 $\vec{p}$ \textbf{向下}走（5、12、18）；
+③ 兩手指同時指著的數相乘；④ 把三個乘積加起來，填進結果的第 1 格（紅圈）。然後左手換到第 2 橫列，右手回到 $\vec{p}$ 頂端，重複一次，得到第 2 格，如此類推。}
+\label{fig:chmi-gesture}
+\end{figure}
+
+\begin{keyidea}[矩陣乘向量的三步]
+  \begin{enumerate}
+    \item \textbf{檢查大小}：矩陣的直行數，必須等於向量的分量數（每個橫列的數字，都要在向量裡找到「舞伴」）。
+    \item \textbf{逐個橫列做加權求和}：矩陣第 $i$ 橫列和向量配對相乘、再相加，得到結果的第 $i$ 個分量。
+    \item \textbf{結果的大小}：$m \times n$ 矩陣乘 $n \times 1$ 向量，得到 $m \times 1$ 向量（矩陣有幾個橫列，結果就有幾個分量）。
+  \end{enumerate}
+\end{keyidea}
+
+\subsection{和第 3 章點積的關係}
+
+第 3 章的點積是：$\vec{A}\cdot\vec{B} = A_xB_x + A_yB_y + A_zB_z$——「對應分量相乘再相加」。
+這和矩陣乘向量的每一步一模一樣！所以：
+\begin{keyidea}
+  $A\vec{x}$ 的第 $i$ 個分量，就是「$A$ 的第 $i$ 橫列」和「$\vec{x}$」的\textbf{點積}。
+  矩陣乘向量，等於一次過做 $m$ 個點積（$A$ 有幾個橫列，就做幾個）。
+\end{keyidea}
+第 3 章說，力 $\vec{F}$ 做的功是 $W = \vec{F}\cdot\vec{d} = F_x d_x + F_y d_y$，也是一個加權求和：位移的各分量以力的各分量為權重加起來。
+
+\subsection{物理例子：一個月用了多少度電？}
+
+電器消耗的能量＝功率 × 使用時間（第 1 章：$1\ \mathrm{kWh}$，即「一度電」，是 $1\ \mathrm{kW}$ 的電器用 1 小時消耗的能量）。
+兩個家庭一個月內使用三種電器的時數如下，電器的功率分別是冷氣機 $1.2\ \mathrm{kW}$、雪櫃（冰箱）$0.15\ \mathrm{kW}$、電視 $0.1\ \mathrm{kW}$：
+\begin{equation}
+  \underbrace{\begin{pmatrix} 200 & 720 & 90 \\ 120 & 720 & 150 \end{pmatrix}}_{H\ (\mathrm{h})}
+  \underbrace{\begin{pmatrix} 1.2 \\ 0.15 \\ 0.1 \end{pmatrix}}_{\vec{P}\ (\mathrm{kW})}
+  =
+  \begin{pmatrix} 200 \times 1.2 + 720 \times 0.15 + 90 \times 0.1 \\ 120 \times 1.2 + 720 \times 0.15 + 150 \times 0.1 \end{pmatrix}
+  =
+  \underbrace{\begin{pmatrix} 357 \\ 267 \end{pmatrix}}_{\vec{E}\ (\mathrm{kWh})}
+  \label{eq:chmi-energy}
+\end{equation}
+
+\begin{symlist}
+  H & 使用時數矩陣，$2 \times 3$，單位小時（h）。第 1 橫列是家庭甲，第 2 橫列是家庭乙；三個直行依次是冷氣機、雪櫃、電視。雪櫃全日開著，一個月 30 天 $\times$ 24 小時 $= 720$ 小時。 \\
+  \vec{P} & 功率向量，$3 \times 1$，單位千瓦（kW）。三個分量依次是三種電器的功率（典型數值）。 \\
+  H\vec{P} & $2 \times 3$ 乘 $3 \times 1$：$H$ 的直行數 3 等於 $\vec{P}$ 的分量數 3，可以相乘；結果是 $2 \times 1$。 \\
+  \vec{E} & 能量向量，單位 $\mathrm{h} \times \mathrm{kW} = \mathrm{kWh}$（度）。家庭甲 357 度、家庭乙 267 度。
+\end{symlist}
+
+注意單位是怎樣「自己算出來」的（第 1 章的單位運算）：每一項都是「小時 × 千瓦」，所以結果是千瓦小時。
+加權求和能成立，前提是\textbf{每一項的單位相同}——你不能把「度電」和「港元」加在一起。
+電力公司的電腦每月為幾百萬個用戶算電費，本質上就是做這種巨大的矩陣乘向量。
+
+\subsection{第二種看法：直行的加權和}
+
+矩陣乘向量還有另一種同樣正確、但角度不同的讀法。把式 \eqref{eq:chmi-mv22} 的結果按 $x$、$y$ 分開：
+\begin{equation}
+  \begin{pmatrix} a & b \\ c & d \end{pmatrix}
+  \begin{pmatrix} x \\ y \end{pmatrix}
+  =
+  \begin{pmatrix} a x + b y \\ c x + d y \end{pmatrix}
+  =
+  x \begin{pmatrix} a \\ c \end{pmatrix} + y \begin{pmatrix} b \\ d \end{pmatrix}
+  \label{eq:chmi-colview}
+\end{equation}
+
+\begin{symlist}
+  \begin{pmatrix} a \\ c \end{pmatrix} & 矩陣的第 1 直行，本身是一個向量。 \\
+  \begin{pmatrix} b \\ d \end{pmatrix} & 矩陣的第 2 直行。 \\
+  x,\ y & 向量的分量，現在變成「份量」：取 $x$ 份第 1 直行，加上 $y$ 份第 2 直行。
+\end{symlist}
+
+所以 $A\vec{x}$ 也是一個加權求和——不過這次被加起來的是 $A$ 的\textbf{各個直行}，權重是 $\vec{x}$ 的分量。
+在購物例子中，這個看法的意思是：$Q\vec{p} = 5 \times (\text{蘋果那一直行}) + 12 \times (\text{麵包那一直行}) + 18 \times (\text{牛奶那一直行})$，
+即「每人在蘋果上花的錢，加上在麵包上花的錢，加上在牛奶上花的錢」。
+
+這個看法在平面上可以畫出來。設
+\[
+  A = \begin{pmatrix} 3 & 1 \\ 1 & 2 \end{pmatrix}, \qquad \vec{x} = \begin{pmatrix} 1 \\ 2 \end{pmatrix},
+  \qquad
+  A\vec{x} = 1 \begin{pmatrix} 3 \\ 1 \end{pmatrix} + 2 \begin{pmatrix} 1 \\ 2 \end{pmatrix} = \begin{pmatrix} 5 \\ 5 \end{pmatrix}.
+\]
+圖 \ref{fig:chmi-colview} 用第 3 章「箭頭接箭頭」的向量加法畫出這個計算。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.8]
+  \draw[qmgray!30] (-0.5,-0.5) grid (6.5,6);
+  \draw[->, qmgray] (-0.5,0) -- (6.8,0) node[right, font=\small] {$x$};
+  \draw[->, qmgray] (0,-0.5) -- (0,6.3) node[above, font=\small] {$y$};
+  \draw[->, very thick, qmblue] (0,0) -- (3,1);
+  \node[font=\small, text=qmblue, anchor=north west] at (1.9,0.55) {① 第 1 直行 $(3, 1)$};
+  \draw[->, very thick, qmteal] (3,1) -- (4,3);
+  \draw[->, very thick, qmteal] (4,3) -- (5,5);
+  \node[font=\small, text=qmteal, anchor=west, fill=white, inner sep=1pt] at (4.6,2.4) {② 第 2 直行 $(1, 2)$ 走兩次};
+  \draw[->, very thick, qmred] (0,0) -- (5,5);
+  \node[font=\small, text=qmred, anchor=south east, fill=white, inner sep=1pt] at (2.3,3.1) {③ $A\vec{x} = (5, 5)$};
+  \fill[qmred] (5,5) circle (0.08);
+  \draw[->, thick, qmteal, dashed] (0,0) -- (1,2);
+  \node[font=\scriptsize, text=qmteal, anchor=east] at (0.9,2.1) {$(1, 2)$};
+\end{tikzpicture}
+\caption{矩陣乘向量＝直行的加權和。① 取 $x = 1$ 份第 1 直行 $(3, 1)$（藍色箭頭）；② 接上 $y = 2$ 份第 2 直行 $(1, 2)$（綠色，兩支首尾相接；虛線是一份第 2 直行，放在原點作比較）；
+③ 從原點到終點的紅色箭頭就是 $A\vec{x} = (5, 5)$。這和逐個橫列計算的結果 $(3 \times 1 + 1 \times 2,\ 1 \times 1 + 2 \times 2) = (5, 5)$ 完全一樣。}
+\label{fig:chmi-colview}
+\end{figure}
+
+一個特別有用的結果：如果 $\vec{x} = (1, 0)$，那麼 $A\vec{x} = 1 \times (\text{第 1 直行}) + 0 \times (\text{第 2 直行}) = $ \textbf{第 1 直行}；
+如果 $\vec{x} = (0, 1)$，$A\vec{x}$ 就是\textbf{第 2 直行}。換句話說：
+\begin{keyidea}[矩陣的直行＝它把 $(1, 0)$、$(0, 1)$ 送到哪裡]
+  \[
+    A\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \text{$A$ 的第 1 直行}, \qquad A\begin{pmatrix} 0 \\ 1 \end{pmatrix} = \text{$A$ 的第 2 直行}.
+  \]
+  $(1, 0)$ 和 $(0, 1)$ 就是第 3 章的單位向量 $\hat{x}$ 和 $\hat{y}$。第 \ref{sec:chmi-transform} 節會用這個事實，一眼讀出矩陣怎樣移動平面上的圖形。
+\end{keyidea}
+
+\conceptcard{矩陣乘向量}{matrix--vector multiplication}
+{$m \times n$ 矩陣 $A$ 乘上 $n$ 個分量的向量 $\vec{x}$：$A$ 的每個橫列和 $\vec{x}$ 對應相乘再相加，得到 $m$ 個分量的新向量 $A\vec{x}$。
+ 等價地，$A\vec{x}$ 是 $A$ 各直行的加權和，權重是 $\vec{x}$ 的分量。}
+{購物總價 $Q\vec{p} = (62, 72, 96)$ 港元；每月用電 $H\vec{P} = (357, 267)$ 度。}
+{收銀機、電費計算、營養標籤（每種食物的份量 × 每份的卡路里）；電腦把三維模型的每一個頂點乘上一個矩陣，就能旋轉整個模型（第 \ref{sec:chmi-transform} 節）。}
+{矩陣像一部\textbf{果汁機的配方表}：每一橫列是一種果汁的配方（要幾份蘋果、幾份橙），向量是每種水果的價錢；
+ 配方表乘價錢向量，就得到每種果汁的成本。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理中有大量「輸出是輸入的加權和」的關係：總能量是各部分能量之和、合力是各個力之和、
+一個電路中某點的電壓是各個電池電壓按某些比例的組合。只要關係是「乘上固定的數再相加」（這叫\textbf{線性}關係），
+就可以寫成一條 $\vec{y} = A\vec{x}$：輸入向量 $\vec{x}$ 經過矩陣 $A$，變成輸出向量 $\vec{y}$。
+
+\medskip
+\textbf{接近這個想法的例子：}彈簧（在不拉得太長時）的力和伸長成正比；第 14 章的透鏡光學，光線的高度和角度經過透鏡後，是原來高度和角度的加權和。
+
+\textbf{違反的例子：}「數量加倍、價錢不止加倍」的情況就不是單純的加權求和，例如「買三送一」的折扣、階梯式電費（用得越多，每度越貴）；
+物理中，單擺擺角很大時，回復力和擺角不成正比（第 6 章的 $\sin\theta \approx \theta$ 只在小角度成立）。
+
+\textbf{科技應用：}手機相機的\textbf{色彩校正}：感光元件量到的紅綠藍讀數，乘上一個 $3 \times 3$ 矩陣，才得到螢幕上顯示的顏色；
+人工智能的神經網絡，每一「層」的核心運算就是一個巨大的矩陣乘向量。
+\end{physmeaning}
+
+\begin{simplebox}
+  矩陣乘向量，就是\textbf{收銀員的計算}：對每一個客人（矩陣的每一橫列），把「買了幾件」乘上「每件幾錢」，再全部加起來。
+  矩陣有幾個橫列（幾個客人），就得到幾個總價。手勢是：左手在矩陣上\textbf{橫著走}，右手在向量上\textbf{直著走}，兩手指到的數相乘，再累加。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解：「矩陣乘向量，就是把對應位置的數相乘，不用加起來。」]
+  不對。只相乘不相加，得到的是「每種貨品各花了多少錢」，而不是「每個人總共要付多少」。
+  矩陣乘向量的關鍵是最後一步\textbf{相加}：每一個橫列最後變成\textbf{一個}數。所以 $3 \times 3$ 矩陣乘向量的結果只有 3 個數，而不是 9 個。
+\end{think}
+
+\begin{think}[常見誤解：「$A\vec{x}$ 和 $\vec{x}A$ 是一樣的。」]
+  對直行向量 $\vec{x}$ 來說，$\vec{x}A$ 通常根本\textbf{沒有定義}：$\vec{x}$ 是 $n \times 1$，要乘上矩陣，它的「直行數」1 必須等於 $A$ 的橫列數，一般不成立。
+  矩陣的乘法\textbf{次序很重要}，這一點在下一節會變得非常明顯。
+\end{think}
+
+\begin{think}[常見誤解：「大小不合的時候，多出來的數當作 0 算就好。」]
+  例如 $2 \times 3$ 矩陣乘上只有 2 個分量的向量。第 3 直行的數找不到「舞伴」——這表示你的資料有問題（例如價目表少了一種貨品），
+  應該回頭檢查，而不是補 0。
+\end{think}
+
+\subsection{例題}
+
+\begin{example}[$2 \times 3$ 矩陣乘向量]
+  計算
+  \[
+    \begin{pmatrix} 2 & 0 & -1 \\ 1 & 3 & 4 \end{pmatrix}
+    \begin{pmatrix} 3 \\ -1 \\ 2 \end{pmatrix}.
+  \]
+\end{example}
+\begin{solution}
+  \textbf{檢查大小：}矩陣 $2 \times 3$，向量有 3 個分量，3 等於 3，可以相乘；結果有 2 個分量。
+
+  \textbf{第 1 橫列} $(2\ \ 0\ \ {-1})$ 配對 $(3, -1, 2)$：$2 \times 3 + 0 \times (-1) + (-1) \times 2 = 6 + 0 - 2 = 4$。
+
+  \textbf{第 2 橫列} $(1\ \ 3\ \ 4)$ 配對 $(3, -1, 2)$：$1 \times 3 + 3 \times (-1) + 4 \times 2 = 3 - 3 + 8 = 8$。
+  \[
+    \text{答案} = \begin{pmatrix} 4 \\ 8 \end{pmatrix}.
+  \]
+  \textbf{用直行看法檢查：}$3 \times (2, 1) + (-1) \times (0, 3) + 2 \times (-1, 4) = (6, 3) + (0, -3) + (-2, 8) = (4, 8)$ \ensuremath{\checkmark}。
+\end{solution}
+
+\begin{example}[營養計算]
+  一碗飯含碳水化合物 $45\ \mathrm{g}$、蛋白質 $4\ \mathrm{g}$；一隻雞蛋含碳水化合物 $0.5\ \mathrm{g}$、蛋白質 $6\ \mathrm{g}$。
+  早餐吃了 1 碗飯、2 隻蛋。用矩陣乘向量計算吃了多少碳水化合物和蛋白質。
+\end{example}
+\begin{solution}
+  把「每份含量」排成矩陣：橫列是營養素，直行是食物；份量排成向量：
+  \[
+    \begin{pmatrix} 45 & 0.5 \\ 4 & 6 \end{pmatrix}
+    \begin{pmatrix} 1 \\ 2 \end{pmatrix}
+    =
+    \begin{pmatrix} 45 \times 1 + 0.5 \times 2 \\ 4 \times 1 + 6 \times 2 \end{pmatrix}
+    =
+    \begin{pmatrix} 46 \\ 16 \end{pmatrix}\ \mathrm{g}.
+  \]
+  碳水化合物 $46\ \mathrm{g}$、蛋白質 $16\ \mathrm{g}$。
+  單位檢查：矩陣元素的單位是「克每份」，向量是「份」，相乘得「克」\ensuremath{\checkmark}。
+  注意排法：矩陣的\textbf{直行}要對應向量的\textbf{分量}（都是「食物」），這樣才配對得上。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{矩陣乘矩陣：一步一步手算}
+\label{sec:chmi-mm}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節用矩陣乘向量，由「數量表」和「一張價目表」算出每個人的總價。
+  但如果有\textbf{兩間}超級市場，各有自己的價目表，我們想比較每個人在哪一間買比較便宜呢？
+  這一節回答：\textbf{能不能把幾張價目表排在一起，一次過算完？}答案引出矩陣乘矩陣——
+  它的規則只是「矩陣乘向量，做很多次」，但它有一個和普通乘法很不同的性質：\textbf{次序不能隨便交換}。
+\end{bridge}
+
+\subsection{問題：兩間超級市場比價}
+
+同樣的購物清單（表 \ref{tab:chmi-shopping}），甲、乙兩間超級市場的單價不同：
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}l c c@{}}
+\toprule
+單價（港元） & 甲超市 & 乙超市 \\
+\midrule
+蘋果 & 5 & 4.5 \\
+麵包 & 12 & 13 \\
+牛奶 & 18 & 16 \\
+\bottomrule
+\end{tabular}
+\caption{兩間超市的價目表。每一直行是一間超市的價目，也就是上一節的一個單價向量。}
+\label{tab:chmi-prices}
+\end{table}
+
+在甲超市的總價，上一節已經算好：$Q\vec{p}_{\text{甲}} = (62, 72, 96)$。在乙超市，用同樣方法：
+\[
+  Q\vec{p}_{\text{乙}} =
+  \begin{pmatrix} 4 & 2 & 1 \\ 0 & 3 & 2 \\ 6 & 1 & 3 \end{pmatrix}
+  \begin{pmatrix} 4.5 \\ 13 \\ 16 \end{pmatrix}
+  =
+  \begin{pmatrix} 18 + 26 + 16 \\ 0 + 39 + 32 \\ 27 + 13 + 48 \end{pmatrix}
+  =
+  \begin{pmatrix} 60 \\ 71 \\ 88 \end{pmatrix}.
+\]
+把兩張價目表並排成一個 $3 \times 2$ 矩陣 $P$，把兩個答案也並排，就得到一條式子：
+\begin{equation}
+  \underbrace{\begin{pmatrix} 4 & 2 & 1 \\ 0 & 3 & 2 \\ 6 & 1 & 3 \end{pmatrix}}_{Q\ (3 \times 3)}
+  \underbrace{\begin{pmatrix} 5 & 4.5 \\ 12 & 13 \\ 18 & 16 \end{pmatrix}}_{P\ (3 \times 2)}
+  =
+  \underbrace{\begin{pmatrix} 62 & 60 \\ 72 & 71 \\ 96 & 88 \end{pmatrix}}_{QP\ (3 \times 2)}
+  \label{eq:chmi-QP}
+\end{equation}
+
+\begin{symlist}
+  Q & 數量矩陣（上一節），橫列是人，直行是貨品。 \\
+  P & 價目矩陣：橫列是貨品，直行是超市。第 $j$ 直行就是第 $j$ 間超市的單價向量。 \\
+  QP & 矩陣乘積。第 $i$ 橫列、第 $j$ 直行的元素＝第 $i$ 個人在第 $j$ 間超市的總價（港元）。 \\
+  3 \times 2 & 結果的大小：3 個人 × 2 間超市。
+\end{symlist}
+
+讀結果：阿明在乙超市買便宜 2 元（60 對 62），小欣便宜 1 元，志強便宜 8 元——三人都應該去乙超市。
+
+\begin{keyidea}[矩陣乘矩陣的第一個理解]
+  $QP$ 的\textbf{第 $j$ 直行}，就是 $Q$ 乘上 $P$ 的\textbf{第 $j$ 直行}。
+  換句話說，矩陣乘矩陣＝把右邊矩陣的每一個直行，當作向量，分別用左邊的矩陣去乘，再把答案並排。
+\end{keyidea}
+
+\subsection{矩陣乘法的定義}
+
+把「每個直行做一次矩陣乘向量」寫成逐格的公式：$QP$ 在地址 $(i, j)$ 的數，來自 $Q$ 的第 $i$ 橫列和 $P$ 的第 $j$ 直行的「配對相乘再相加」。
+
+\begin{definition}[矩陣乘法]
+  設 $A$ 是 $m \times n$ 矩陣，$B$ 是 $n \times p$ 矩陣（\textbf{$A$ 的直行數等於 $B$ 的橫列數}）。
+  它們的乘積 $AB$ 是 $m \times p$ 矩陣，元素為
+  \begin{equation}
+    (AB)_{ij} = a_{i1}b_{1j} + a_{i2}b_{2j} + \cdots + a_{in}b_{nj}
+    \label{eq:chmi-product}
+  \end{equation}
+  也就是：\textbf{$A$ 的第 $i$ 橫列}和\textbf{$B$ 的第 $j$ 直行}對應相乘，再相加。
+\end{definition}
+
+\begin{symlist}
+  A,\ B & 兩個矩陣，寫的次序是 $A$ 在左、$B$ 在右。$AB$ 中間不寫乘號。 \\
+  n & 「中間的數」：$A$ 的直行數，也是 $B$ 的橫列數。兩者必須相等，否則配對時會有數找不到舞伴。 \\
+  (AB)_{ij} & 乘積在第 $i$ 橫列、第 $j$ 直行的元素，$i = 1, \ldots, m$，$j = 1, \ldots, p$。 \\
+  a_{ik}b_{kj} & 配對的一對：$A$ 第 $i$ 橫列的第 $k$ 個數，乘上 $B$ 第 $j$ 直行的第 $k$ 個數。$k$ 由 1 走到 $n$。 \\
+  m \times p & 結果的大小：橫列數跟 $A$，直行數跟 $B$。
+\end{symlist}
+
+對兩個 $2 \times 2$ 矩陣，式 \eqref{eq:chmi-product} 寫開來是
+\begin{equation}
+  \begin{pmatrix} a & b \\ c & d \end{pmatrix}
+  \begin{pmatrix} e & f \\ g & h \end{pmatrix}
+  =
+  \begin{pmatrix} ae + bg & af + bh \\ ce + dg & cf + dh \end{pmatrix}
+  \label{eq:chmi-product22}
+\end{equation}
+
+\begin{symlist}
+  a, b, c, d & 左邊矩陣的元素（左上、右上、左下、右下）。 \\
+  e, f, g, h & 右邊矩陣的元素（左上、右上、左下、右下）。 \\
+  ae + bg & 左上角：左矩陣第 1 橫列 $(a\ \ b)$ 配右矩陣第 1 直行 $(e, g)$。 \\
+  af + bh & 右上角：第 1 橫列 $(a\ \ b)$ 配第 2 直行 $(f, h)$。 \\
+  ce + dg & 左下角：第 2 橫列 $(c\ \ d)$ 配第 1 直行 $(e, g)$。 \\
+  cf + dh & 右下角：第 2 橫列 $(c\ \ d)$ 配第 2 直行 $(f, h)$。
+\end{symlist}
+
+\textbf{不要死記}式 \eqref{eq:chmi-product22}，要記住的是規則：\textbf{橫列配直行}。
+結果的\textbf{地址}告訴你用哪一個橫列、哪一個直行：地址 $(i, j)$ 就用左邊的第 $i$ 橫列、右邊的第 $j$ 直行。
+
+\subsection{手算的格式}
+
+手算時，有一個很好用的排法：把右邊的矩陣 $B$ 寫在\textbf{右上方}，左邊的矩陣 $A$ 寫在\textbf{左下方}，
+答案就填在兩者「交叉」的地方（圖 \ref{fig:chmi-falk}）。這樣每一格答案的左邊正好是要用的橫列，上面正好是要用的直行，不容易配錯。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.0cm, y=0.85cm, >=Stealth]
+  % B 在右上
+  \fill[qmblue!15] (2.55,1.6) rectangle (3.45,3.4);
+  \foreach \row [count=\r] in {{5,6},{7,8}} \foreach \v [count=\c] in \row \node[font=\small] at (2+\c,4-\r*1) {\v};
+  \node[font=\small, text=qmblue] at (5.2,2.5) {$B$};
+  \draw (2.5,1.55) .. controls (2.35,2.2) and (2.35,2.8) .. (2.5,3.45);
+  \draw (4.5,1.55) .. controls (4.65,2.2) and (4.65,2.8) .. (4.5,3.45);
+  % A 在左下
+  \fill[qmorange!20] (0.05,-1.4) rectangle (1.95,-0.6);
+  \foreach \row [count=\r] in {{1,2},{3,4}} \foreach \v [count=\c] in \row \node[font=\small] at (\c-0.5,1-\r*1) {\v};
+  \node[font=\small, text=qmorange!80!black] at (-0.8,-0.5) {$A$};
+  \draw (0.0,-1.45) .. controls (-0.15,-0.8) and (-0.15,-0.2) .. (0.0,0.45);
+  \draw (2.0,-1.45) .. controls (2.15,-0.8) and (2.15,-0.2) .. (2.0,0.45);
+  % 結果格子
+  \foreach \cx in {3,4} \foreach \cy in {0,-1} \draw[qmgray!60] (\cx-0.5,\cy-0.5) rectangle ++(1,1);
+  \node[font=\small] at (3,0) {19};
+  \node[font=\small] at (4,0) {22};
+  \fill[qmred!20] (2.52,-1.48) rectangle (3.48,-0.52);
+  \node[font=\small, text=qmred] at (3,-1) {\textbf{43}};
+  \node[font=\small] at (4,-1) {50};
+  \node[font=\small] at (5.3,-0.5) {$AB$};
+  % 箭頭
+  % 說明
+  \node[font=\small, anchor=west, align=left] at (6.3,2.4) {① 第 1 直行 $(5, 7)$ 在答案格的\textbf{正上方}};
+  \node[font=\small, anchor=west, align=left] at (6.3,1.4) {② 第 2 橫列 $(3\ \ 4)$ 在答案格的\textbf{正左方}};
+  \node[font=\small, anchor=west, align=left, text=qmred] at (6.3,0.2) {③ 地址 $(2, 1)$：$3 \times 5 + 4 \times 7 = 43$};
+  \node[font=\small, anchor=west, align=left] at (6.3,-1.25) {④ 其餘三格同理：\\\quad $1 \times 5 + 2 \times 7 = 19$，$1 \times 6 + 2 \times 8 = 22$，\\\quad $3 \times 6 + 4 \times 8 = 50$};
+\end{tikzpicture}
+\caption{手算矩陣乘法的排法（計算下面例題的 $AB$；$A$ 的兩個橫列是 $(1\ \ 2)$、$(3\ \ 4)$，$B$ 的兩個橫列是 $(5\ \ 6)$、$(7\ \ 8)$）。
+$B$ 放右上、$A$ 放左下，答案填在交叉的方格中。① 每一格答案正上方的直行（藍色）和 ② 正左方的橫列（橙色）就是要配對的兩組數；
+③ 例如紅色格子 $(2, 1)$ 是 $3 \times 5 + 4 \times 7 = 43$；④ 其餘各格同樣「看上面、看左面」。}
+\label{fig:chmi-falk}
+\end{figure}
+
+\begin{keyidea}[手算矩陣乘法的四步]
+  \begin{enumerate}
+    \item \textbf{寫下大小}：$A$ 是 $m \times n$，$B$ 是 $n' \times p$。
+    \item \textbf{檢查中間}：$n$ 必須等於 $n'$。不相等就停：$AB$ 沒有定義。
+    \item \textbf{畫出答案的空格}：$m \times p$ 個格子（外面兩個數）。
+    \item \textbf{逐格填寫}：地址 $(i, j)$ 的格子＝$A$ 的第 $i$ 橫列配 $B$ 的第 $j$ 直行，對應相乘再相加。每填一格，就把用到的橫列和直行用手指按住，避免看錯。
+  \end{enumerate}
+\end{keyidea}
+
+\begin{example}[一步一步計算 $AB$]
+  計算
+  \[
+    AB = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix} \begin{pmatrix} 5 & 6 \\ 7 & 8 \end{pmatrix}.
+  \]
+\end{example}
+\begin{solution}
+  大小：$(2 \times 2)(2 \times 2)$，中間 $2 = 2$，可以相乘，答案是 $2 \times 2$，共 4 格。
+  \begin{itemize}
+    \item 地址 $(1, 1)$：第 1 橫列 $(1\ \ 2)$ 配第 1 直行 $(5, 7)$：$1 \times 5 + 2 \times 7 = 5 + 14 = 19$。
+    \item 地址 $(1, 2)$：第 1 橫列 $(1\ \ 2)$ 配第 2 直行 $(6, 8)$：$1 \times 6 + 2 \times 8 = 6 + 16 = 22$。
+    \item 地址 $(2, 1)$：第 2 橫列 $(3\ \ 4)$ 配第 1 直行 $(5, 7)$：$3 \times 5 + 4 \times 7 = 15 + 28 = 43$。
+    \item 地址 $(2, 2)$：第 2 橫列 $(3\ \ 4)$ 配第 2 直行 $(6, 8)$：$3 \times 6 + 4 \times 8 = 18 + 32 = 50$。
+  \end{itemize}
+  \[
+    AB = \begin{pmatrix} 19 & 22 \\ 43 & 50 \end{pmatrix}.
+  \]
+\end{solution}
+
+\subsection{大小的配合規則}
+
+矩陣乘法能不能做，只看大小。把兩個大小並排寫：
+\begin{equation}
+  \underbrace{(m \times \boxed{n})}_{A}\ \underbrace{(\boxed{n} \times p)}_{B} \ \longrightarrow\ \underbrace{(m \times p)}_{AB}
+  \label{eq:chmi-sizes}
+\end{equation}
+
+\begin{symlist}
+  m & $A$ 的橫列數，成為答案的橫列數。 \\
+  \boxed{n} & 「內側」的兩個數：$A$ 的直行數和 $B$ 的橫列數。\textbf{必須相等}，而且在計算中被「用掉」（每一格答案都是 $n$ 個乘積之和），不出現在答案的大小裡。 \\
+  p & $B$ 的直行數，成為答案的直行數。
+\end{symlist}
+
+這就像\textbf{骨牌}（圖 \ref{fig:chmi-domino}）：兩塊骨牌相接時，接觸的兩端點數必須相同；接好後，整條只剩兩個外端。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,
+  dom/.style={draw=qmblue, fill=qmblue!6, rounded corners=3pt, minimum width=1.0cm, minimum height=0.8cm, font=\small},
+  bad/.style={draw=qmred, fill=qmred!6, rounded corners=3pt, minimum width=1.0cm, minimum height=0.8cm, font=\small}]
+  % 可以
+  \node[dom] (a1) at (0,0) {2}; \node[dom, fill=qmteal!25] (a2) at (1,0) {3};
+  \node[dom, fill=qmteal!25] (b1) at (2.3,0) {3}; \node[dom] (b2) at (3.3,0) {4};
+  \draw[<->, thick, qmteal] (1.4,-0.6) -- node[below, font=\small, text=qmteal] {① 相同，接得上} (1.9,-0.6);
+  \draw[->, thick] (4.1,0) -- (4.9,0);
+  \node[dom] at (5.7,0) {2}; \node[dom] at (6.7,0) {4};
+  \node[font=\small, anchor=west] at (7.4,0) {② $(2 \times 3)(3 \times 4) = 2 \times 4$};
+  % 不可以
+  \begin{scope}[yshift=-2.2cm]
+  \node[bad] at (0,0) {2}; \node[bad, fill=qmred!25] at (1,0) {3};
+  \node[bad, fill=qmred!25] at (2.3,0) {2}; \node[bad] at (3.3,0) {4};
+  \draw[thick, qmred] (1.45,-0.35) -- (1.85,0.35); \draw[thick, qmred] (1.45,0.35) -- (1.85,-0.35);
+  \node[font=\small, text=qmred] at (1.65,-0.75) {③ 不同};
+  \node[font=\small, anchor=west, text=qmred] at (4.3,0) {④ $(2 \times 3)(2 \times 4)$：沒有定義};
+  \end{scope}
+\end{tikzpicture}
+\caption{大小的配合規則像接骨牌。① $2 \times 3$ 和 $3 \times 4$ 的內側都是 3，可以相接；② 接好後只剩外側的 2 和 4，答案是 $2 \times 4$；
+③ $2 \times 3$ 和 $2 \times 4$ 的內側是 3 和 2，不同；④ 接不上，乘積沒有定義。}
+\label{fig:chmi-domino}
+\end{figure}
+
+幾個例子（$A$ 是 $2 \times 3$，$B$ 是 $3 \times 2$，$C$ 是 $2 \times 2$，$\vec{v}$ 是 $3 \times 1$）：
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}c c c l@{}}
+\toprule
+乘積 & 大小並排 & 內側相等？ & 結果 \\
+\midrule
+$AB$ & $(2 \times 3)(3 \times 2)$ & 3 = 3 \ensuremath{\checkmark} & $2 \times 2$ \\
+$BA$ & $(3 \times 2)(2 \times 3)$ & 2 = 2 \ensuremath{\checkmark} & $3 \times 3$ \\
+$AC$ & $(2 \times 3)(2 \times 2)$ & 3 \ensuremath{\neq} 2 & 沒有定義 \\
+$CA$ & $(2 \times 2)(2 \times 3)$ & 2 = 2 \ensuremath{\checkmark} & $2 \times 3$ \\
+$A\vec{v}$ & $(2 \times 3)(3 \times 1)$ & 3 = 3 \ensuremath{\checkmark} & $2 \times 1$（向量） \\
+$\vec{v}A$ & $(3 \times 1)(2 \times 3)$ & 1 \ensuremath{\neq} 2 & 沒有定義 \\
+\bottomrule
+\end{tabular}
+\end{center}
+注意最後兩行：上一節的矩陣乘向量，正是矩陣乘法在 $p = 1$ 時的特例（向量是只有一個直行的矩陣）。
+
+\begin{example}[大小不同的兩個矩陣]
+  設
+  \[
+    A = \begin{pmatrix} 1 & 0 & 2 \\ -1 & 3 & 1 \end{pmatrix}, \qquad
+    B = \begin{pmatrix} 3 & 1 \\ 2 & 1 \\ 1 & 0 \end{pmatrix}.
+  \]
+  計算 $AB$ 和 $BA$。
+\end{example}
+\begin{solution}
+  \textbf{$AB$}：$(2 \times 3)(3 \times 2)$，內側 3 = 3，答案 $2 \times 2$。
+  \begin{itemize}
+    \item $(1, 1)$：$(1\ \ 0\ \ 2)$ 配 $(3, 2, 1)$：$3 + 0 + 2 = 5$。
+    \item $(1, 2)$：$(1\ \ 0\ \ 2)$ 配 $(1, 1, 0)$：$1 + 0 + 0 = 1$。
+    \item $(2, 1)$：$(-1\ \ 3\ \ 1)$ 配 $(3, 2, 1)$：$-3 + 6 + 1 = 4$。
+    \item $(2, 2)$：$(-1\ \ 3\ \ 1)$ 配 $(1, 1, 0)$：$-1 + 3 + 0 = 2$。
+  \end{itemize}
+  \textbf{$BA$}：$(3 \times 2)(2 \times 3)$，內側 2 = 2，答案 $3 \times 3$，共 9 格。例如 $(1, 1)$：$B$ 第 1 橫列 $(3\ \ 1)$ 配 $A$ 第 1 直行 $(1, -1)$：$3 - 1 = 2$；
+  $(1, 3)$：$(3\ \ 1)$ 配 $(2, 1)$：$6 + 1 = 7$。全部算完：
+  \[
+    AB = \begin{pmatrix} 5 & 1 \\ 4 & 2 \end{pmatrix}, \qquad
+    BA = \begin{pmatrix} 2 & 3 & 7 \\ 1 & 3 & 5 \\ 1 & 0 & 2 \end{pmatrix}.
+  \]
+  $AB$ 和 $BA$ 連\textbf{大小}都不一樣！這是「矩陣乘法次序不能交換」最極端的例子。
+\end{solution}
+
+\subsection{次序不能交換：$AB \neq BA$}
+
+即使兩個都是 $2 \times 2$ 矩陣，$AB$ 和 $BA$ 大小相同，它們通常也不相等。用上面例題的 $A$、$B$：
+\[
+  AB = \begin{pmatrix} 19 & 22 \\ 43 & 50 \end{pmatrix}, \qquad
+  BA = \begin{pmatrix} 5 \times 1 + 6 \times 3 & 5 \times 2 + 6 \times 4 \\ 7 \times 1 + 8 \times 3 & 7 \times 2 + 8 \times 4 \end{pmatrix}
+     = \begin{pmatrix} 23 & 34 \\ 31 & 46 \end{pmatrix}.
+\]
+四個元素全部不同。這和普通數字很不一樣：$3 \times 5 = 5 \times 3$ 永遠成立，我們從小學起就習慣了乘法可以交換（\kw{交換律}{commutative law}）。
+矩陣乘法\textbf{一般不滿足交換律}。
+
+\textbf{為什麼？}從計算上看，$AB$ 用的是「$A$ 的橫列配 $B$ 的直行」，$BA$ 用的是「$B$ 的橫列配 $A$ 的直行」——配對的材料根本不同，結果沒有理由相同。
+但更深刻的理由是\textbf{幾何}的，要先弄清楚「矩陣乘積是先做哪一個」。
+
+\subsection{$AB$ 是「先 $B$、後 $A$」}
+
+上一節說，矩陣乘向量 $B\vec{x}$ 把向量 $\vec{x}$ 變成另一個向量。那麼 $A(B\vec{x})$ 就是「先讓 $B$ 作用，再讓 $A$ 作用在結果上」。
+一個重要的事實是：
+\begin{equation}
+  (AB)\vec{x} = A(B\vec{x})
+  \label{eq:chmi-assoc-vec}
+\end{equation}
+
+\begin{symlist}
+  B\vec{x} & 先用 $B$ 乘 $\vec{x}$，得到一個中間向量。 \\
+  A(B\vec{x}) & 再用 $A$ 乘這個中間向量。 \\
+  (AB)\vec{x} & 先把兩個矩陣乘好，得到一個矩陣 $AB$，再用它乘 $\vec{x}$。式子說：兩種做法結果相同。
+\end{symlist}
+
+用數字驗證：取 $\vec{x} = (1, 1)$。先算 $B\vec{x} = (5 + 6,\ 7 + 8) = (11, 15)$，再算 $A(B\vec{x}) = (11 + 30,\ 33 + 60) = (41, 93)$。
+另一方面，$(AB)\vec{x} = (19 + 22,\ 43 + 50) = (41, 93)$。完全相同。
+（為什麼一般都成立？矩陣乘法的定義正是\textbf{為了}讓這條式子成立而設計的，第 14 章會詳細說明。）
+
+\begin{keyidea}[讀乘積的方向：由右至左]
+  $AB\vec{x}$ 中，$B$ 緊貼著 $\vec{x}$，所以 \textbf{$B$ 先作用，$A$ 後作用}。書寫次序（左到右）和作用次序（右到左）相反，
+  就像算 $\sqrt{9 + 16}$：根號寫在外面（左邊），但要先算貼著數字的 $9 + 16 = 25$，最後才開方得 5——越貼近被計算的東西，越先做。
+\end{keyidea}
+
+\subsection{幾何原因：先轉後翻，和先翻後轉，不一樣}
+
+這裡先介紹兩個簡單的矩陣（第 \ref{sec:chmi-transform} 節會詳細講它們）。用式 \eqref{eq:chmi-mv22} 計算它們對一點 $(x, y)$ 的作用：
+\begin{equation}
+  R = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}:\ \begin{pmatrix} x \\ y \end{pmatrix} \mapsto \begin{pmatrix} -y \\ x \end{pmatrix},
+  \qquad
+  F = \begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}:\ \begin{pmatrix} x \\ y \end{pmatrix} \mapsto \begin{pmatrix} -x \\ y \end{pmatrix}
+  \label{eq:chmi-RF}
+\end{equation}
+
+\begin{symlist}
+  R & \textbf{旋轉}矩陣：把每一點繞原點\textbf{逆時針轉 $90^\circ$}。例如 $(1, 0)$（向右）變成 $(0, 1)$（向上），$(0, 1)$ 變成 $(-1, 0)$（向左）。 \\
+  F & \textbf{鏡射}矩陣：以 $y$ 軸為鏡子左右翻轉，$x$ 變號、$y$ 不變。例如 $(2, 1)$ 變成 $(-2, 1)$。 \\
+  \mapsto & 「變成」：左邊的點被矩陣送到右邊的點。
+\end{symlist}
+
+用字母「F」形的圖案做實驗（圖 \ref{fig:chmi-noncommute}）。先翻後轉是 $RF$（$F$ 先作用），先轉後翻是 $FR$：
+\[
+  RF = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix} = \begin{pmatrix} 0 & -1 \\ -1 & 0 \end{pmatrix},
+  \qquad
+  FR = \begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}.
+\]
+兩個結果不同，而且圖中的最終形狀也不同：一個「F」朝左下，另一個朝右上。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.62]
+  % 畫 F：\Fsh{a}{b}{c}{d}{color} 表示先用矩陣 (a b; c d) 變換
+  \newcommand{\Fsh}[5]{%
+    \draw[#5, line width=2.2pt, line cap=round, line join=round]
+      ({#1*1.2+#2*2},{#3*1.2+#4*2}) -- ({#2*2},{#4*2}) -- (0,0);
+    \draw[#5, line width=2.2pt, line cap=round] ({#2*1},{#4*1}) -- ({#1*0.8+#2*1},{#3*0.8+#4*1});
+    \fill[#5] (0,0) circle (0.12);}
+  \newcommand{\axes}{\draw[qmgray!50] (-2.4,0) -- (2.4,0); \draw[qmgray!50] (0,-2.4) -- (0,2.4);}
+  % 上排：先 F 後 R
+  \begin{scope}
+    \axes \Fsh{1}{0}{0}{1}{qmblue}
+    \node[font=\small] at (0,-3.0) {① 原圖};
+  \end{scope}
+  \draw[->, thick] (2.8,0) -- node[above, font=\small] {$F$} (4.2,0);
+  \begin{scope}[xshift=7cm]
+    \axes \Fsh{-1}{0}{0}{1}{qmteal}
+    \node[font=\small] at (0,-3.0) {② 左右翻轉};
+  \end{scope}
+  \draw[->, thick] (9.8,0) -- node[above, font=\small] {$R$} (11.2,0);
+  \begin{scope}[xshift=14cm]
+    \axes \Fsh{0}{-1}{-1}{0}{qmred}
+    \node[font=\small] at (0,-3.0) {③ 再轉 $90^\circ$：$RF$};
+  \end{scope}
+  % 下排：先 R 後 F
+  \begin{scope}[yshift=-6.6cm]
+    \axes \Fsh{1}{0}{0}{1}{qmblue}
+    \node[font=\small] at (0,-3.0) {① 原圖};
+  \end{scope}
+  \draw[->, thick] (2.8,-6.6) -- node[above, font=\small] {$R$} (4.2,-6.6);
+  \begin{scope}[xshift=7cm, yshift=-6.6cm]
+    \axes \Fsh{0}{-1}{1}{0}{qmteal}
+    \node[font=\small] at (0,-3.0) {④ 轉 $90^\circ$};
+  \end{scope}
+  \draw[->, thick] (9.8,-6.6) -- node[above, font=\small] {$F$} (11.2,-6.6);
+  \begin{scope}[xshift=14cm, yshift=-6.6cm]
+    \axes \Fsh{0}{1}{1}{0}{qmorange}
+    \node[font=\small] at (0,-3.0) {⑤ 再左右翻轉：$FR$};
+  \end{scope}
+\end{tikzpicture}
+\caption{次序不同，結果不同。上排：① 原來的「F」（圓點是原點）；② 先用 $F$ 以 $y$ 軸為鏡左右翻轉；③ 再用 $R$ 逆時針轉 $90^\circ$，
+總效果是 $RF$。下排：① 同一個「F」；④ 先轉 $90^\circ$；⑤ 再左右翻轉，總效果是 $FR$。③ 和 ⑤ 的方向完全不同，所以 $RF \neq FR$。
+你可以用一本書親手試：先翻面再轉，和先轉再翻面，書最後的方向不同。}
+\label{fig:chmi-noncommute}
+\end{figure}
+
+\begin{keyidea}[為什麼矩陣乘法不能交換]
+  矩陣代表「對向量做的一個動作」，矩陣乘積代表「一個動作接著另一個動作」。
+  日常生活中，動作的次序常常重要：先穿襪再穿鞋，和先穿鞋再穿襪，結果很不同。
+  所以矩陣乘法不能交換，不是數學家故意定的怪規則，而是因為它描述的是\textbf{有先後次序的動作}。
+\end{keyidea}
+
+\subsection{矩陣乘法仍然滿足的規則}
+
+雖然交換律不成立，其他幾條熟悉的規則仍然成立（$A$、$B$、$C$ 的大小使下面的乘法都有定義，$k$ 是數）：
+
+\begin{keyidea}[矩陣乘法的規則]
+  \begin{enumerate}
+    \item \textbf{結合律}：$(AB)C = A(BC)$。三個矩陣連乘，先乘哪一對都可以（但\textbf{次序}不能變），所以直接寫成 $ABC$。
+    \item \textbf{分配律}：$A(B + C) = AB + AC$，$(A + B)C = AC + BC$。
+    \item \textbf{純量可以自由移動}：$(kA)B = A(kB) = k(AB)$。
+    \item \textbf{交換律一般不成立}：$AB \neq BA$（個別的矩陣可能碰巧可交換，例如習題 13.13）。
+  \end{enumerate}
+\end{keyidea}
+
+驗證結合律的一個例子：再取
+\[
+  C = \begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix},
+\]
+用手算可以得到
+\[
+  (AB)C = \begin{pmatrix} 19 & 22 \\ 43 & 50 \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix} = \begin{pmatrix} 63 & 22 \\ 143 & 50 \end{pmatrix}
+  = A(BC).
+\]
+（請你自己先算 $BC$，再算 $A(BC)$，確認結果相同。）
+
+\conceptcard{矩陣乘法}{matrix multiplication}
+{$A$（$m \times n$）乘 $B$（$n \times p$）得 $AB$（$m \times p$）：地址 $(i, j)$ 的元素是 $A$ 第 $i$ 橫列配 $B$ 第 $j$ 直行，對應相乘再相加。
+ $AB$ 代表「先 $B$ 後 $A$」。}
+{兩間超市比價 $QP$（式 \eqref{eq:chmi-QP}）；例題中 $AB$ 的地址 $(2, 1)$ 是 $3 \times 5 + 4 \times 7 = 43$；先翻後轉的 $RF$（圖 \ref{fig:chmi-noncommute}）。}
+{電腦遊戲把「移動鏡頭、旋轉物件、縮放」幾個動作的矩陣先乘成一個，再一次過作用在幾百萬個頂點上，節省大量計算；
+ 光學儀器設計（第 14 章的透鏡矩陣）；工廠用「產品需要多少零件」表乘「零件需要多少原料」表，得到「產品需要多少原料」。}
+{\textbf{工序的串連}：矩陣像工廠的一道工序，乘積就是兩道工序接起來。工序的次序不能隨便調換——先油漆後切割，和先切割後油漆，得到的產品不同。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理中，「先做這個、再做那個」的次序常常影響結果，而矩陣乘法正好能描述這種次序。
+
+\medskip
+\textbf{接近這個想法的例子：}三維空間的旋轉。拿一本書，先繞前後方向轉 $90^\circ$、再繞左右方向轉 $90^\circ$；
+然後換一個次序再做一次——書最後的方向不同。這在太空船和無人機的姿態控制中非常重要，它們的電腦用 $3 \times 3$ 矩陣乘積追蹤機身方向。
+
+\textbf{次序無關的例子（可交換）：}兩次都是在同一個平面上旋轉（先轉 $30^\circ$ 再轉 $60^\circ$，和先轉 $60^\circ$ 再轉 $30^\circ$，都是轉 $90^\circ$）；
+兩次都是單純的伸縮（第 \ref{sec:chmi-identity} 節的對角矩陣）。這些情況下 $AB = BA$，但它們是特例。
+
+\textbf{更深的物理：}量子力學（冊E）中，「量位置」和「量動量」這兩個動作用矩陣表示，而它們\textbf{不可交換}。
+這個「$AB \neq BA$」正是海森堡不確定性原理的數學根源——大自然最深刻的定律之一，就藏在本節這個看似平凡的性質裡。
+\end{physmeaning}
+
+\begin{simplebox}
+  矩陣乘矩陣，就是「矩陣乘向量」做很多次：右邊矩陣的每一個直行，各被左邊矩陣乘一次，答案並排起來。
+  每一格答案＝左邊的一個\textbf{橫列}配右邊的一個\textbf{直行}。能不能乘，看「內側的兩個數」是否相同；答案的大小是「外側的兩個數」。
+  最重要的警告：\textbf{次序不能交換}，因為矩陣是動作，動作有先後。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解：「矩陣相乘，就是對應位置的元素相乘。」]
+  不是。對應位置相乘會得到
+  \[
+    \begin{pmatrix} 1 \times 5 & 2 \times 6 \\ 3 \times 7 & 4 \times 8 \end{pmatrix} = \begin{pmatrix} 5 & 12 \\ 21 & 32 \end{pmatrix},
+  \]
+  但真正的 $AB$ 左上角是 $1 \times 5 + 2 \times 7 = 19$，不是 5。「對應位置相乘」在數學上也有名字（阿達馬積，\textit{Hadamard product}），
+  但它不代表「一個動作接另一個動作」，在本書中不會用到。記住：矩陣乘法是\textbf{橫列配直行、相乘再相加}。
+\end{think}
+
+\begin{think}[常見誤解：「$AB$ 是先做 $A$，再做 $B$。」]
+  剛好相反。$(AB)\vec{x} = A(B\vec{x})$，$B$ 貼著 $\vec{x}$，所以 $B$ 先作用。讀的時候要\textbf{由右至左}。
+  這和中文「先……後……」的語序相反，初學時很容易弄錯，所以每次寫乘積時，都問自己：「哪一個貼著向量？」
+\end{think}
+
+\begin{think}[常見誤解：「$AB = O$（零矩陣），就一定是 $A = O$ 或 $B = O$。」]
+  對普通數，$ab = 0$ 表示 $a = 0$ 或 $b = 0$。但矩陣不一定：
+  \[
+    \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix} = \begin{pmatrix} 1 - 1 & -1 + 1 \\ 1 - 1 & -1 + 1 \end{pmatrix} = \begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix},
+  \]
+  兩個矩陣都不是零矩陣，乘積卻是零矩陣。所以解矩陣方程時，不能隨便套用「兩數相乘等於零，必有一個是零」。
+  （第 \ref{sec:chmi-det} 節會看到，這和「行列式等於 0」有關。）
+\end{think}
+
+\begin{think}[常見誤解：「$(A + B)^2 = A^2 + 2AB + B^2$。」]
+  $A^2$ 表示 $AA$。展開 $(A + B)^2 = (A + B)(A + B) = A^2 + AB + BA + B^2$。
+  只有當 $AB = BA$ 時，中間兩項才能合併成 $2AB$。中學的公式 $(a + b)^2 = a^2 + 2ab + b^2$ 暗中用了交換律，對矩陣一般不成立（習題 13.10 有具體例子）。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{單位矩陣：矩陣世界的「1」}
+\label{sec:chmi-identity}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節學會了矩陣乘法，也發現它和普通乘法有一個大分別：次序不能交換。
+  普通數字的乘法裡，有一個特別的數 1：任何數乘上 1 都不變（$7 \times 1 = 7$）。
+  這一節回答：\textbf{矩陣的世界裡，有沒有一個「乘上去什麼都不變」的矩陣？}它將會是第 \ref{sec:chmi-inverse} 節「除以矩陣」的出發點。
+\end{bridge}
+
+\subsection{猜一猜：全部是 1 的矩陣？}
+
+第一個直覺是「每一格都是 1 的矩陣」。試試看：
+\[
+  \begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}
+  = \begin{pmatrix} 3 & 3 \\ 7 & 7 \end{pmatrix}
+  \neq \begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix}.
+\]
+不行：每一格答案都把一整個橫列加了起來，原來的數被「混合」了。
+我們需要的是一個\textbf{不混合}的矩陣：答案的第 1 個分量只取原來的第 1 個分量，第 2 個只取第 2 個。
+用式 \eqref{eq:chmi-mv22}，要 $ax + by = x$、$cx + dy = y$ 對所有 $x, y$ 都成立，只能 $a = 1, b = 0, c = 0, d = 1$。
+
+\subsection{單位矩陣的定義}
+
+\begin{definition}[單位矩陣]
+  主對角線上全是 1、其他位置全是 0 的方陣，稱為\kw{單位矩陣}{identity matrix}，記作 $I$（大小要強調時寫 $I_2$、$I_3$……）：
+  \begin{equation}
+    I_2 = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \qquad
+    I_3 = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}, \qquad
+    AI = IA = A
+    \label{eq:chmi-identity}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  I & 單位矩陣，取自英文 \textit{identity}（「恆等」：輸出和輸入相同）。 \\
+  I_2,\ I_3 & 下標是大小：$2 \times 2$、$3 \times 3$。$I_n$ 的元素是：$i = j$（對角線上）時為 1，$i \neq j$ 時為 0。 \\
+  AI = IA = A & 任何方陣 $A$ 乘上同樣大小的 $I$，不論從左邊還是右邊乘，都不變。（$A$ 若不是方陣，左右兩邊要用不同大小的 $I$，例如 $2 \times 3$ 的 $A$ 滿足 $I_2A = AI_3 = A$。）
+\end{symlist}
+
+\textbf{驗證}（用手算格式，每格「橫列配直行」）：
+\[
+  \begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}
+  = \begin{pmatrix} 2 \cdot 1 + 1 \cdot 0 & 2 \cdot 0 + 1 \cdot 1 \\ 4 \cdot 1 + 3 \cdot 0 & 4 \cdot 0 + 3 \cdot 1 \end{pmatrix}
+  = \begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix}.
+\]
+0 的作用是「把不要的項消掉」，1 的作用是「把要的項原封不動地保留」。
+對向量也一樣：$I\vec{x} = \vec{x}$。所以 $I$ 是一台\textbf{什麼都不做}的機器。
+
+注意：$I$ 是少數能和\textbf{所有}方陣交換的矩陣（$AI = IA$）——正如數字 1 和任何數相乘都可以交換。
+
+\subsection{對角矩陣：各方向各自伸縮}
+
+把單位矩陣對角線上的 1 換成別的數，就得到\kw{對角矩陣}{diagonal matrix}：只有主對角線上可以不是 0。例如
+\[
+  D = \begin{pmatrix} 2 & 0 \\ 0 & 3 \end{pmatrix}: \quad
+  D\begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} 2x \\ 3y \end{pmatrix}.
+\]
+它把 $x$ 方向拉長 2 倍、$y$ 方向拉長 3 倍，兩個方向互不干擾（圖 \ref{fig:chmi-diag}）。
+單位矩陣就是「兩個方向都拉長 1 倍」，即不變；$kI$（對角線上都是 $k$）則是各方向都放大 $k$ 倍，和純量乘法 $k\vec{x}$ 效果相同。
+
+兩個對角矩陣相乘，只是對角線上的數各自相乘，所以它們\textbf{可以交換}：
+\[
+  \begin{pmatrix} 2 & 0 \\ 0 & 3 \end{pmatrix}\begin{pmatrix} 5 & 0 \\ 0 & -1 \end{pmatrix}
+  = \begin{pmatrix} 10 & 0 \\ 0 & -3 \end{pmatrix}
+  = \begin{pmatrix} 5 & 0 \\ 0 & -1 \end{pmatrix}\begin{pmatrix} 2 & 0 \\ 0 & 3 \end{pmatrix}.
+\]
+這是上一節「$AB \neq BA$」的一個例外：各方向獨立伸縮，先伸哪一個方向都一樣。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.62]
+  \newcommand{\panel}[3]{% sx sy color
+    \draw[qmgray!25] (-0.5,-0.5) grid (6.5,6.5);
+    \draw[->, qmgray] (-0.5,0) -- (6.8,0); \draw[->, qmgray] (0,-0.5) -- (0,6.8);
+    \foreach \i in {0,1,2} {\draw[#3, thick] ({#1*\i},0) -- ({#1*\i},{#2*2}); \draw[#3, thick] (0,{#2*\i}) -- ({#1*2},{#2*\i});}
+    \fill[#3!25] (0,0) rectangle (#1,#2);
+    \draw[->, very thick, qmred] (0,0) -- ({#1},{#2});
+  }
+  \begin{scope}
+    \panel{1}{1}{qmblue}
+    \node[font=\small, anchor=west, text=qmred] at (1.1,1.3) {$(1, 1)$};
+    \node[font=\small, align=center] at (3,-1.6) {① 原來的網格\\（也是 $I$ 作用後的樣子）};
+  \end{scope}
+  \begin{scope}[xshift=9cm]
+    \panel{2}{3}{qmteal}
+    \node[font=\small, anchor=west, text=qmred, fill=white, inner sep=1pt] at (2.2,3.1) {$D(1, 1) = (2, 3)$};
+    \node[font=\small, align=center] at (3,-1.6) {② 用 $D$ 作用後：\\$x$ 方向 $\times 2$，$y$ 方向 $\times 3$};
+  \end{scope}
+\end{tikzpicture}
+\caption{單位矩陣和對角矩陣。① 原來的 $2 \times 2$ 小方格（藍色），單位矩陣 $I$ 作用後完全不變；
+② 對角矩陣 $D$ 把橫向拉長 2 倍、直向拉長 3 倍：每個小正方形變成 $2 \times 3$ 的長方形（淺色），紅色箭頭 $(1, 1)$ 變成 $(2, 3)$。
+網格線仍然是橫平豎直的——對角矩陣不會把方向「混合」。}
+\label{fig:chmi-diag}
+\end{figure}
+
+\subsection{矩陣的次方}
+
+方陣可以自己乘自己：$A^2 = AA$，$A^3 = AAA$，意思是「同一個動作做兩次、三次」。
+例如上一節的旋轉矩陣 $R$（逆時針轉 $90^\circ$）：
+\[
+  R^2 = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}
+      = \begin{pmatrix} -1 & 0 \\ 0 & -1 \end{pmatrix} = -I,
+  \qquad
+  R^4 = (R^2)^2 = (-I)(-I) = I.
+\]
+幾何上完全合理：轉兩次 $90^\circ$ 是轉 $180^\circ$，每一點 $(x, y)$ 變成 $(-x, -y)$；轉四次是轉一整圈 $360^\circ$，回到原位，等於什麼都沒做。
+規定 $A^0 = I$，正如 $a^0 = 1$。
+（有趣的是，$R^2 = -I$ 說 $R$ 像一個「平方等於 $-1$」的東西——這正是第 11 章虛數 $i$ 的性質：乘上 $i$ 就是在複數平面上轉 $90^\circ$。）
+
+\conceptcard{單位矩陣}{identity matrix}
+{主對角線全是 1、其餘全是 0 的方陣 $I$。它滿足 $AI = IA = A$、$I\vec{x} = \vec{x}$，是矩陣乘法中的「1」。}
+{$I_2$ 作用在 $(3, -5)$ 上得 $(3, -5)$；$R^4 = I$：轉四次 $90^\circ$ 回到原位。}
+{判斷一個「動作」有沒有被完全抵消：若 $BA = I$，$B$ 就把 $A$ 的效果完全還原（第 \ref{sec:chmi-inverse} 節的反矩陣）；
+ 電腦圖形程式裡，每個物件的變換矩陣一開始都設為 $I$（「還沒有移動過」）。}
+{單位矩陣像\textbf{一塊平整的透明玻璃}：光穿過後不變形、不放大、不轉向；對角矩陣則像一塊在橫、直兩個方向放大倍數不同的放大鏡。}
+
+\begin{simplebox}
+  單位矩陣 $I$ 就是「什麼都不做」的矩陣：對角線放 1（每個分量原封不動地保留），其他地方放 0（不同分量不互相混合）。
+  任何矩陣乘上它都不變，就像任何數乘上 1 都不變。
+\end{simplebox}
+
+\begin{think}[常見誤解：「單位矩陣就是每格都是 1 的矩陣。」]
+  不是。本節開頭已經看到，每格都是 1 的矩陣會把分量混在一起。單位矩陣只有\textbf{主對角線}是 1，其餘都是 0。
+  「單位」指的是它扮演數字 1 的角色，不是指它的元素都是 1。
+\end{think}
+
+\begin{think}[常見誤解：「$A + 1$ 就是 $A + I$。」]
+  $A + 1$ 沒有定義（矩陣不能加一個數）；$A + I$ 有定義，但它只把\textbf{對角線}上的數加 1。例如
+  \[
+    \begin{pmatrix} 2 & 1 \\ 4 & 3 \end{pmatrix} + 5I = \begin{pmatrix} 7 & 1 \\ 4 & 8 \end{pmatrix}.
+  \]
+  非對角線的 1 和 4 沒有改變。這種 $A - \lambda I$ 的寫法在第 15 章求特徵值時會大量出現。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{聯立方程寫成 $A\vec{x} = \vec{b}$}
+\label{sec:chmi-system}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  第 \ref{sec:chmi-mv} 節的矩陣乘向量，是由「已知數量和單價，求總價」得來的。
+  但很多時候問題是\textbf{倒過來}的：已知總數，要找出原來的數量。這就是中學學過的\textbf{聯立方程}。
+  這一節回答：\textbf{聯立方程怎樣寫成一條矩陣方程？怎樣有系統地一步一步解出來？}
+\end{bridge}
+
+\subsection{問題：雞兔同籠}
+
+\begin{history}[一千五百多年前的應用題]
+  中國古代的數學書《孫子算經》（大約成書於公元四、五世紀）有一道著名的題目：
+  「今有雉兔同籠，上有三十五頭，下有九十四足，問雉兔各幾何？」
+  意思是：籠裡有雞（雉）和兔，數頭共 35 個，數腳共 94 隻，雞和兔各有多少隻？
+\end{history}
+
+設雞有 $x$ 隻、兔有 $y$ 隻。每隻都有 1 個頭；雞有 2 隻腳、兔有 4 隻腳：
+\[
+  \begin{cases}
+    x + y = 35 & \text{（頭）} \\
+    2x + 4y = 94 & \text{（腳）}
+  \end{cases}
+\]
+回想第 \ref{sec:chmi-mv} 節：左邊每一條都是「係數 × 未知數，再加起來」——正是加權求和！所以可以寫成矩陣乘向量：
+\begin{equation}
+  \underbrace{\begin{pmatrix} 1 & 1 \\ 2 & 4 \end{pmatrix}}_{A}
+  \underbrace{\begin{pmatrix} x \\ y \end{pmatrix}}_{\vec{x}}
+  =
+  \underbrace{\begin{pmatrix} 35 \\ 94 \end{pmatrix}}_{\vec{b}},
+  \qquad\text{簡寫為}\qquad A\vec{x} = \vec{b}
+  \label{eq:chmi-Axb}
+\end{equation}
+
+\begin{symlist}
+  A & \kw{係數矩陣}{coefficient matrix}：把每條方程的係數排成一個橫列。第 1 橫列 $(1\ \ 1)$ 來自「頭」的方程，第 2 橫列 $(2\ \ 4)$ 來自「腳」的方程；第 1 直行是 $x$ 的係數，第 2 直行是 $y$ 的係數。 \\
+  \vec{x} & 未知數向量：要求的 $x$（雞）、$y$（兔）。 \\
+  \vec{b} & 常數向量：方程右邊的已知數（35 個頭、94 隻腳）。 \\
+  A\vec{x} = \vec{b} & 一條矩陣方程，代表\textbf{兩條}普通方程（上一節「一條矩陣等式頂很多條」）。把左邊乘開：$A\vec{x} = (x + y,\ 2x + 4y)$，和 $\vec{b}$ 逐個分量比較，正好還原兩條方程。
+\end{symlist}
+
+$A\vec{x} = \vec{b}$ 看起來就像中學的 $ax = b$。這不是巧合：它是同一個問題的「多個未知數版本」。
+不論有 2 個、3 個還是一百萬個未知數，寫出來都是 $A\vec{x} = \vec{b}$，只是 $A$ 的大小不同。
+
+\subsection{消去法：一步一步消掉未知數}
+
+中學學過兩種方法：代入法和\kw{消去法}{elimination}。消去法比較有系統，容易推廣到更多未知數。它的想法是：
+\textbf{用一條方程去消掉另一條方程裡的某個未知數}，使問題變成未知數更少的問題。
+
+\begin{keyidea}[消去法允許的三種動作（不會改變方程組的解）]
+  \begin{enumerate}
+    \item \textbf{交換}兩條方程的位置。
+    \item 把一條方程兩邊\textbf{乘上一個不是 0 的數}。
+    \item 把一條方程的若干倍\textbf{加到（或減去）}另一條方程上。
+  \end{enumerate}
+  為什麼解不變？每一步都可以「倒回去」（交換回來、除回去、減回去），所以新方程組和舊方程組的解完全相同。
+\end{keyidea}
+
+\textbf{解雞兔同籠：}
+\begin{enumerate}
+  \item 目標：消去第 2 條方程的 $x$。第 1 條的 $x$ 係數是 1，第 2 條是 2，所以把第 2 條\textbf{減去 2 倍}第 1 條：
+        \[
+          (2x + 4y) - 2(x + y) = 94 - 2 \times 35 \quad\Longrightarrow\quad 2y = 24.
+        \]
+  \item 現在第 2 條只剩一個未知數：$y = 12$（兔 12 隻）。
+  \item \kw{回代}{back substitution}：把 $y = 12$ 代回第 1 條，$x = 35 - 12 = 23$（雞 23 隻）。
+  \item \textbf{檢查}：頭 $23 + 12 = 35$ \ensuremath{\checkmark}；腳 $2 \times 23 + 4 \times 12 = 46 + 48 = 94$ \ensuremath{\checkmark}。
+\end{enumerate}
+用矩陣的語言，檢查就是驗證 $A\vec{x} = \vec{b}$：
+\[
+  \begin{pmatrix} 1 & 1 \\ 2 & 4 \end{pmatrix}\begin{pmatrix} 23 \\ 12 \end{pmatrix}
+  = \begin{pmatrix} 23 + 12 \\ 46 + 48 \end{pmatrix} = \begin{pmatrix} 35 \\ 94 \end{pmatrix} \ \ \checkmark
+\]
+
+注意消去法的每一步，其實都是對係數矩陣 $A$ 和 $\vec{b}$ 的\textbf{橫列}做加減：「第 2 條減 2 倍第 1 條」就是 $A$ 的第 2 橫列 $(2\ \ 4)$ 減去 2 倍第 1 橫列 $(1\ \ 1)$，變成 $(0\ \ 2)$——左下角變成 0，$x$ 被消掉了。
+第 14 章會把這個想法整理成一套對任何大小都適用的算法（高斯消去法）。
+
+\subsection{幾何圖像：兩條直線的交點}
+
+兩個未知數的每一條方程，在 $xy$ 平面上都是一條\textbf{直線}（中學的直線方程）。方程組的解就是兩條直線的\textbf{交點}——同時在兩條線上的點。
+兩條直線只有三種關係（圖 \ref{fig:chmi-three-cases}），所以方程組只有三種可能：
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[name=p1, width=5.2cm, height=5.2cm, xmin=-0.5, xmax=5, ymin=-1.5, ymax=5, axis lines=middle,
+  xtick={1,2,3,4}, ytick={1,2,3,4}, tick label style={font=\scriptsize}, clip=false, title={\small ① 相交：唯一解}]
+  \addplot[qmblue, thick, domain=-0.5:5] {4 - x};
+  \addplot[qmred, thick, domain=0.5:5] {x - 2};
+  \fill[black] (axis cs:3,1) circle (2.5pt);
+  \node[font=\scriptsize, anchor=east, fill=white, inner sep=1pt] at (axis cs:2.8,1.05) {$(3, 1)$};
+  \node[font=\scriptsize, text=qmblue, fill=white, inner sep=1pt] at (axis cs:2.4,4.3) {$x + y = 4$};
+  \node[font=\scriptsize, text=qmred, fill=white, inner sep=1pt] at (axis cs:3.9,3.4) {$x - y = 2$};
+\end{axis}
+\begin{axis}[at={(p1.east)}, anchor=west, xshift=0.6cm, name=p2, width=5.2cm, height=5.2cm, xmin=-0.5, xmax=5, ymin=-1.5, ymax=5, axis lines=middle,
+  xtick={1,2,3,4}, ytick={1,2,3,4}, tick label style={font=\scriptsize}, clip=false, title={\small ② 平行：無解}]
+  \addplot[qmblue, thick, domain=-0.5:5] {4 - x};
+  \addplot[qmred, thick, domain=-0.5:4] {2.5 - x};
+  \node[font=\scriptsize, text=qmblue, fill=white, inner sep=1pt] at (axis cs:3.5,3.5) {$x + y = 4$};
+  \node[font=\scriptsize, text=qmred, fill=white, inner sep=1pt, anchor=west] at (axis cs:0.15,-1.0) {$2x + 2y = 5$};
+\end{axis}
+\begin{axis}[at={(p2.east)}, anchor=west, xshift=0.6cm, width=5.2cm, height=5.2cm, xmin=-0.5, xmax=5, ymin=-1.5, ymax=5, axis lines=middle,
+  xtick={1,2,3,4}, ytick={1,2,3,4}, tick label style={font=\scriptsize}, clip=false, title={\small ③ 重合：無限多解}]
+  \addplot[qmred, line width=3pt, domain=-0.5:5, opacity=0.4] {4 - x};
+  \addplot[qmblue, thick, dashed, domain=-0.5:5] {4 - x};
+  \node[font=\scriptsize, align=left, fill=white, inner sep=1pt, anchor=west] at (axis cs:1.6,3.3) {$x + y = 4$\\$2x + 2y = 8$};
+\end{axis}
+\end{tikzpicture}
+\caption{兩個未知數的方程組＝兩條直線。① 兩線相交於一點 $(3, 1)$：唯一解；② 兩線平行（$2x + 2y = 5$ 即 $x + y = 2.5$，與 $x + y = 4$ 矛盾）：沒有任何一點同時在兩線上，無解；
+③ 第二條方程只是第一條乘 2，兩線重合：線上每一點都是解，有無限多解。}
+\label{fig:chmi-three-cases}
+\end{figure}
+
+在消去法中，這三種情況的樣子是：① 消到最後得到像 $2y = 24$ 的式子，解得唯一的 $y$；
+② 消到最後得到 $0 = 3$ 之類的\textbf{矛盾}（例如 $2x + 2y = 5$ 減 2 倍 $x + y = 4$ 得 $0 = -3$）；
+③ 消到最後得到 $0 = 0$，第二條方程「消失」了，只剩一條方程管兩個未知數，所以有無限多解。
+下一節會找到一個數，\textbf{不用真的去解}就能預先分辨是不是情況 ①。
+
+\subsection{物理例子：由兩次測量求出速度}
+
+一輛車做等速直線運動，位置 $x = x_0 + vt$（第 2 章的線性函數），但我們不知道起點 $x_0$ 和速度 $v$。
+測得 $t = 2\ \mathrm{s}$ 時 $x = 11\ \mathrm{m}$，$t = 5\ \mathrm{s}$ 時 $x = 20\ \mathrm{m}$。未知數是 $x_0$ 和 $v$：
+\[
+  \begin{cases} x_0 + 2v = 11 \\ x_0 + 5v = 20 \end{cases}
+  \qquad\Longleftrightarrow\qquad
+  \begin{pmatrix} 1 & 2 \\ 1 & 5 \end{pmatrix}\begin{pmatrix} x_0 \\ v \end{pmatrix} = \begin{pmatrix} 11 \\ 20 \end{pmatrix}.
+\]
+第 2 條減第 1 條：$3v = 9$，$v = 3\ \si{\metre\per\second}$；回代：$x_0 = 11 - 2 \times 3 = 5\ \mathrm{m}$。
+注意係數矩陣第 2 直行的元素是時間（單位 s），而未知數 $v$ 的單位是 $\si{\metre\per\second}$，相乘得 m，和右邊的單位一致。
+
+\subsection{三個未知數}
+
+三個未知數時，方法完全一樣，只是多幾步：先用第 1 條方程消掉其餘方程的第一個未知數，再用新的第 2 條消掉第 3 條的第二個未知數，最後回代。
+
+\begin{example}[$3 \times 3$ 方程組]
+  解
+  \[
+    \begin{cases}
+      x + y + z = 6 & \text{(1)} \\
+      2x - y + z = 3 & \text{(2)} \\
+      x + 2y - z = 2 & \text{(3)}
+    \end{cases}
+    \qquad\text{即}\qquad
+    \begin{pmatrix} 1 & 1 & 1 \\ 2 & -1 & 1 \\ 1 & 2 & -1 \end{pmatrix}
+    \begin{pmatrix} x \\ y \\ z \end{pmatrix}
+    = \begin{pmatrix} 6 \\ 3 \\ 2 \end{pmatrix}.
+  \]
+\end{example}
+\begin{solution}
+  \textbf{第一輪：用 (1) 消掉 (2)、(3) 的 $x$。}
+  \begin{itemize}
+    \item (2) $-$ 2 × (1)：$(2x - y + z) - (2x + 2y + 2z) = 3 - 12$，得 $-3y - z = -9$ \quad (2$'$)
+    \item (3) $-$ (1)：$(x + 2y - z) - (x + y + z) = 2 - 6$，得 $y - 2z = -4$ \quad (3$'$)
+  \end{itemize}
+  現在 (2$'$)、(3$'$) 只有 $y$、$z$ 兩個未知數——問題由 $3 \times 3$ 變成 $2 \times 2$。
+
+  \textbf{第二輪：用 (3$'$) 消掉 (2$'$) 的 $y$。}(2$'$) $+$ 3 × (3$'$)：$(-3y - z) + (3y - 6z) = -9 - 12$，得 $-7z = -21$，所以 $z = 3$。
+
+  \textbf{回代：}由 (3$'$)：$y = -4 + 2z = -4 + 6 = 2$。由 (1)：$x = 6 - y - z = 6 - 2 - 3 = 1$。
+
+  \textbf{檢查：}(1) $1 + 2 + 3 = 6$ \ensuremath{\checkmark}；(2) $2 - 2 + 3 = 3$ \ensuremath{\checkmark}；(3) $1 + 4 - 3 = 2$ \ensuremath{\checkmark}。答案 $(x, y, z) = (1, 2, 3)$。
+\end{solution}
+
+幾何上，三個未知數的每條方程是空間中的一個\textbf{平面}，解是三個平面的公共交點。
+
+\subsection{物理例子：由三張照片找出重力加速度}
+
+把一個球向上拋，它的高度是 $h = h_0 + v_0t + \frac{1}{2}at^2$（等加速運動的位置公式，其中 $a$ 是加速度）。
+假設我們用手機連拍，量得 $t = 1, 2, 3\ \mathrm{s}$ 時的高度分別是 $11.1$、$11.4$、$1.9\ \mathrm{m}$。
+寫 $c = \frac{1}{2}a$，三個未知數 $h_0$、$v_0$、$c$ 滿足：
+\begin{equation}
+  \begin{pmatrix} 1 & 1 & 1 \\ 1 & 2 & 4 \\ 1 & 3 & 9 \end{pmatrix}
+  \begin{pmatrix} h_0 \\ v_0 \\ c \end{pmatrix}
+  = \begin{pmatrix} 11.1 \\ 11.4 \\ 1.9 \end{pmatrix}
+  \label{eq:chmi-ball}
+\end{equation}
+
+\begin{symlist}
+  h_0 & 開始計時（$t = 0$）時的高度，單位 m。 \\
+  v_0 & $t = 0$ 時的速度，單位 $\si{\metre\per\second}$，向上為正。 \\
+  c & 等於 $\frac{1}{2}a$，單位 $\si{\metre\per\second\squared}$；$a$ 是加速度。 \\
+  \text{係數矩陣} & 第 $i$ 橫列是 $(1\ \ t_i\ \ t_i^2)$：把 $t_i = 1, 2, 3$ 代入「$1 \cdot h_0 + t \cdot v_0 + t^2 \cdot c$」得到的係數。 \\
+  \text{右邊} & 三次測得的高度，實驗數據。
+\end{symlist}
+
+\textbf{消去：}第 2 條減第 1 條，$v_0 + 3c = 0.3$；第 3 條減第 2 條，$v_0 + 5c = -9.5$。這兩條再相減，$2c = -9.8$，所以 $c = -4.9$。
+回代：$v_0 = 0.3 - 3c = 0.3 + 14.7 = 15\ \si{\metre\per\second}$；$h_0 = 11.1 - v_0 - c = 11.1 - 15 + 4.9 = 1\ \mathrm{m}$。
+於是加速度 $a = 2c = -9.8\ \si{\metre\per\second\squared}$——負號表示向下，大小正是地面的重力加速度 $g$！
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=6.2cm, xmin=0, xmax=3.6, ymin=0, ymax=14, axis lines=left,
+  xlabel={時間 $t$（s）}, ylabel={高度 $h$（m）}, label style={font=\small}, tick label style={font=\small}, clip=false]
+  \addplot[qmblue, thick, domain=0:3.3, samples=80] {1 + 15*x - 4.9*x^2};
+  \addplot[only marks, mark=*, mark size=2.5pt, qmred] coordinates {(1,11.1) (2,11.4) (3,1.9)};
+  \node[font=\small, text=qmred, anchor=south east, fill=white, inner sep=1pt] at (axis cs:0.95,11.3) {① $(1, 11.1)$};
+  \node[font=\small, text=qmred, anchor=south west, fill=white, inner sep=1pt] at (axis cs:2.05,11.6) {② $(2, 11.4)$};
+  \node[font=\small, text=qmred, anchor=west, fill=white, inner sep=1pt] at (axis cs:3.05,2.3) {③ $(3, 1.9)$};
+  \node[font=\small, text=qmblue, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.15,3.6) {④ $h = 1 + 15t - 4.9t^2$};
+  \draw[->, qmblue] (axis cs:0.5,4.3) -- (axis cs:0.3,5.2);
+\end{axis}
+\end{tikzpicture}
+\caption{由三個數據點找出拋物線。①②③ 三張照片量到的高度（紅點）；④ 解 $3 \times 3$ 方程組 \eqref{eq:chmi-ball} 得到唯一一條通過三點的拋物線，
+由它讀出起始高度 1 m、起始速度 $15\ \si{\metre\per\second}$、加速度 $-9.8\ \si{\metre\per\second\squared}$。三點決定一條拋物線，正如兩點決定一條直線。}
+\label{fig:chmi-ball}
+\end{figure}
+
+真實實驗會有測量誤差，而且通常會量\textbf{多於}三個點；那時方程比未知數多，一般沒有精確解，要用「最小平方法」找最接近的拋物線（第 19 章）。它的核心計算，仍然是矩陣。
+
+\conceptcard{矩陣方程 $A\vec{x} = \vec{b}$}{matrix equation}
+{把聯立方程的係數排成矩陣 $A$、未知數排成向量 $\vec{x}$、右邊的常數排成向量 $\vec{b}$，整個方程組就寫成一條 $A\vec{x} = \vec{b}$。}
+{雞兔同籠（式 \eqref{eq:chmi-Axb}），解是 23 雞 12 兔；拋球的三張照片得出 $g \approx 9.8\ \si{\metre\per\second\squared}$。}
+{工程師分析橋樑受力、電路中的電流、天氣預報的格點計算，最後都變成（有時有幾百萬個未知數的）$A\vec{x} = \vec{b}$，由電腦求解。}
+{$A\vec{x} = \vec{b}$ 像一部\textbf{自動售賣機的帳目}：$A$ 是每種貨品對各項統計（頭、腳）的「貢獻」，$\vec{b}$ 是統計的總數；解方程就是由總數倒推每種貨品賣了幾件。}
+
+\conceptcard{消去法}{elimination}
+{用「交換方程、乘上非零數、把一條的倍數加到另一條」三種動作，逐步消去未知數，最後回代求解。這些動作不改變解。}
+{雞兔同籠：第 2 條減 2 倍第 1 條，得 $2y = 24$；$3 \times 3$ 例題兩輪消去後得 $-7z = -21$。}
+{電腦解大型方程組的標準方法就是有系統的消去法（第 14 章的高斯消去法）；試算表軟件的「規劃求解」功能也用到它。}
+{像\textbf{剝洋蔥}：每一輪剝掉一個未知數，問題就小一層，直到只剩一個未知數；然後由內向外，逐層把答案填回去（回代）。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理定律常常同時給出好幾個關係：一個靜止的物體，水平方向受力平衡、鉛直方向也受力平衡；一個電路中，每個交叉點的電流都要守恆。
+每一個關係是一條方程，而且在很多情況下是\textbf{線性}的，所以整個問題就是 $A\vec{x} = \vec{b}$。
+另外，像上面拋球的例子，\textbf{由實驗數據找出物理常數}，也常常歸結為解一個方程組。
+
+\medskip
+\textbf{接近這個想法的例子：}吊橋的每一條鋼索張力、多個電池的電路（第 14 章）；由幾個地面站的距離定出衛星位置（GPS 定位的核心也是解方程組，不過那組方程需先線性化）。
+
+\textbf{不能直接這樣寫的例子：}方程中有 $x^2$、$xy$、$\sin x$ 等\textbf{非線性}項時，就不能寫成 $A\vec{x} = \vec{b}$。例如單擺的大角度擺動、行星軌道的計算。
+（物理學家常用的辦法是在某點附近把非線性方程「線性化」——正是第 6 章泰勒展開的一階近似。）
+
+\textbf{科技應用：}電腦斷層掃描（CT）由上千個角度的 X 光讀數，反推身體裡每一個小格子的密度——這是一個有幾十萬個未知數的 $A\vec{x} = \vec{b}$。
+\end{physmeaning}
+
+\begin{simplebox}
+  聯立方程的左邊都是「係數 × 未知數再加起來」，所以可以寫成矩陣乘向量：$A\vec{x} = \vec{b}$。
+  解的方法是消去法：用一條方程去消掉另一條的某個未知數，一層一層減少未知數，最後回代。
+  兩個未知數時，每條方程是一條直線，解就是交點；兩線可以相交（唯一解）、平行（無解）或重合（無限多解）。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解：「兩條方程、兩個未知數，一定有唯一解。」]
+  不一定。圖 \ref{fig:chmi-three-cases} ② 和 ③ 都是兩條方程、兩個未知數，一個無解，一個有無限多解。
+  問題在於兩條方程是否提供了\textbf{兩項獨立的資訊}：$2x + 2y = 8$ 只是 $x + y = 4$ 說了兩次，並沒有新資訊。
+\end{think}
+
+\begin{think}[常見誤解：「消去時，可以把一條方程乘上 0，把它消掉。」]
+  不可以。乘上 0 會把整條方程變成 $0 = 0$，資訊就永遠丟失了，而且這一步不能「倒回去」。
+  所以允許的動作是乘上\textbf{不是 0} 的數。
+\end{think}
+
+\begin{think}[常見誤解：「$A\vec{x} = \vec{b}$ 的解是 $\vec{x} = \frac{\vec{b}}{A}$。」]
+  矩陣不能放在分母，「$\frac{\vec{b}}{A}$」沒有意義。第 \ref{sec:chmi-inverse} 節會說明，正確的寫法是 $\vec{x} = A^{-1}\vec{b}$，
+  而且 $A^{-1}$ 必須寫在 $\vec{b}$ 的\textbf{左邊}。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{$2 \times 2$ 行列式：一個數看穿方程組}
+\label{sec:chmi-det}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節看到，方程組可以有唯一解、無解或無限多解；但要知道是哪一種，似乎要先動手去解。
+  這一節回答：\textbf{能不能不用真的去解，只看係數矩陣，就預先知道有沒有唯一解？}
+  答案是一個由四個元素算出來的數——行列式；而且它有一個漂亮的幾何意義：\textbf{面積}。
+\end{bridge}
+
+\subsection{由一般的方程組找出關鍵的數}
+
+用字母代替數字，解一般的 $2 \times 2$ 方程組：
+\[
+  \begin{cases} ax + by = e & (1) \\ cx + dy = f & (2) \end{cases}
+  \qquad\text{即}\qquad
+  \begin{pmatrix} a & b \\ c & d \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} e \\ f \end{pmatrix}.
+\]
+要消去 $y$：把 (1) 乘 $d$、(2) 乘 $b$，兩條的 $y$ 係數都變成 $bd$，再相減：
+\[
+  (adx + bdy) - (bcx + bdy) = ed - bf \quad\Longrightarrow\quad (ad - bc)\,x = ed - bf.
+\]
+同樣，把 (2) 乘 $a$、(1) 乘 $c$ 再相減，消去 $x$：$(ad - bc)\,y = af - ce$。所以
+\begin{equation}
+  x = \frac{ed - bf}{ad - bc}, \qquad y = \frac{af - ce}{ad - bc} \qquad (\text{當 } ad - bc \neq 0)
+  \label{eq:chmi-cramer}
+\end{equation}
+
+\begin{symlist}
+  a, b, c, d & 係數矩陣的四個元素（左上、右上、左下、右下）。 \\
+  e, f & 右邊的常數。 \\
+  ad - bc & 兩個解的\textbf{共同分母}，只由係數矩陣決定，和右邊的 $e$、$f$ 無關。 \\
+  ed - bf,\ af - ce & 分子：把係數矩陣的第 1（或第 2）直行換成 $(e, f)$ 後，同樣做「左上 × 右下 $-$ 右上 × 左下」。
+\end{symlist}
+
+用雞兔同籠檢查（$a = 1, b = 1, c = 2, d = 4, e = 35, f = 94$）：$ad - bc = 4 - 2 = 2$，
+$x = \frac{35 \times 4 - 1 \times 94}{2} = \frac{46}{2} = 23$，$y = \frac{1 \times 94 - 2 \times 35}{2} = \frac{24}{2} = 12$ \ensuremath{\checkmark}。
+
+關鍵在分母 $ad - bc$：\textbf{不是 0，就有唯一解}（上式直接給出）；\textbf{是 0}，式子左邊變成 $0 \cdot x$，
+方程要麼變成矛盾（無解），要麼變成 $0 = 0$（無限多解）。這個數值得有一個名字。
+
+\subsection{行列式的定義}
+
+\begin{definition}[$2 \times 2$ 行列式]
+  $2 \times 2$ 矩陣 $A$ 的\kw{行列式}{determinant}是一個數：
+  \begin{equation}
+    \det A = \det\begin{pmatrix} a & b \\ c & d \end{pmatrix} = \begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc
+    \label{eq:chmi-det}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  \det A & 讀作「$A$ 的行列式」，det 是 \textit{determinant} 的縮寫（「決定者」：它決定方程組有沒有唯一解）。 \\
+  \begin{vmatrix} a & b \\ c & d \end{vmatrix} & 另一種寫法：把矩陣的圓括號換成\textbf{直線}。注意這不是絕對值，行列式可以是負數。 \\
+  ad & 主對角線（左上到右下）兩數之積。 \\
+  bc & 另一條對角線（右上到左下）兩數之積。記法：「主對角線乘積 減 副對角線乘積」，像畫一個交叉 \ensuremath{\times}，順著的減逆著的。
+\end{symlist}
+
+例如：
+\[
+  \begin{vmatrix} 3 & 1 \\ 1 & 2 \end{vmatrix} = 3 \times 2 - 1 \times 1 = 5, \qquad
+  \begin{vmatrix} 1 & 3 \\ 2 & 1 \end{vmatrix} = 1 - 6 = -5, \qquad
+  \begin{vmatrix} 1 & 2 \\ 2 & 4 \end{vmatrix} = 4 - 4 = 0.
+\]
+行列式只對\textbf{方陣}有定義。$3 \times 3$ 和更大的行列式也存在，但計算複雜得多，留到第 14 章。
+
+\begin{keyidea}[行列式判斷唯一解]
+  $A\vec{x} = \vec{b}$（$A$ 是 $2 \times 2$）有唯一解 $\iff$ $\det A \neq 0$。（$\iff$ 讀作「當且僅當」：左邊成立就保證右邊成立，右邊成立也保證左邊成立。）
+  若 $\det A = 0$，則視乎 $\vec{b}$，方程組無解或有無限多解（圖 \ref{fig:chmi-three-cases} 的 ②③）。
+\end{keyidea}
+
+\subsection{幾何意義：平行四邊形的面積}
+
+為什麼 $ad - bc$ 這麼重要？把矩陣的兩個直行 $(a, c)$ 和 $(b, d)$ 畫成平面上的兩支箭頭，它們圍出一個平行四邊形。
+我們來計算它的面積。以上面第一個例子（行列式是 5 的矩陣）為例：它的兩個直行是 $(3, 1)$ 和 $(1, 2)$（圖 \ref{fig:chmi-area}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \draw[qmgray!25] (-0.3,-0.3) grid (4.5,3.5);
+  \draw[thick, qmgray] (0,0) rectangle (4,3);
+  % 角落的小塊
+  \fill[qmorange!25] (0,0) -- (3,0) -- (3,1) -- cycle;
+  \fill[qmorange!25] (1,3) -- (4,3) -- (1,2) -- cycle;
+  \fill[qmteal!25] (0,0) -- (1,2) -- (0,2) -- cycle;
+  \fill[qmteal!25] (4,3) -- (3,1) -- (4,1) -- cycle;
+  \fill[qmpurple!20] (3,0) rectangle (4,1);
+  \fill[qmpurple!20] (0,2) rectangle (1,3);
+  % 平行四邊形
+  \fill[qmblue!20] (0,0) -- (3,1) -- (4,3) -- (1,2) -- cycle;
+  \draw[very thick, qmblue] (0,0) -- (3,1) -- (4,3) -- (1,2) -- cycle;
+  \draw[->, very thick, qmred] (0,0) -- (3,1);
+  \draw[->, very thick, qmred] (0,0) -- (1,2);
+  \node[font=\small, text=qmred, anchor=west, fill=white, inner sep=1pt] at (3.05,1.0) {$(3, 1)$};
+  \node[font=\small, text=qmred, anchor=south, fill=white, inner sep=1pt] at (0.5,2.1) {$(1, 2)$};
+  \node[font=\small, text=qmblue] at (2,1.5) {① 面積 $= 5$};
+  \node[font=\scriptsize] at (2.2,0.25) {②};
+  \node[font=\scriptsize] at (0.3,1.25) {③};
+  \node[font=\scriptsize] at (3.5,0.5) {④};
+  % 右邊的說明
+  \node[font=\small, anchor=west, align=left] at (5.0,2.6) {外框長方形：$4 \times 3 = 12$};
+  \node[font=\small, anchor=west, align=left] at (5.0,1.9) {② 兩個橙色三角形：$2 \times \frac{1}{2}(3 \times 1) = 3$};
+  \node[font=\small, anchor=west, align=left] at (5.0,1.2) {③ 兩個綠色三角形：$2 \times \frac{1}{2}(1 \times 2) = 2$};
+  \node[font=\small, anchor=west, align=left] at (5.0,0.5) {④ 兩個紫色小正方形：$2 \times (1 \times 1) = 2$};
+  \node[font=\small, anchor=west, align=left, text=qmblue] at (5.0,-0.2) {① 平行四邊形：$12 - 3 - 2 - 2 = 5$};
+\end{tikzpicture}
+\caption{用「大長方形減去角落」計算平行四邊形的面積。紅色箭頭是矩陣的兩個直行 $(3, 1)$、$(1, 2)$，它們圍成藍色平行四邊形 ①。
+外框長方形的面積 12，減去 ② 兩個橙色三角形、③ 兩個綠色三角形、④ 兩個紫色小正方形，剩下 5——正好等於 $\det A = 3 \times 2 - 1 \times 1 = 5$。}
+\label{fig:chmi-area}
+\end{figure}
+
+一般情況的推導完全一樣（設 $a, b, c, d$ 都是正數，且 $(a, c)$ 在 $(b, d)$ 的右下方）：
+\begin{itemize}
+  \item 外框長方形：寬 $a + b$，高 $c + d$，面積 $(a + b)(c + d) = ac + ad + bc + bd$。
+  \item 兩個直角邊為 $a$、$c$ 的三角形：共 $2 \times \frac{1}{2}ac = ac$。
+  \item 兩個直角邊為 $b$、$d$ 的三角形：共 $2 \times \frac{1}{2}bd = bd$。
+  \item 兩個 $b \times c$ 的小長方形：共 $2bc$。
+\end{itemize}
+\begin{equation}
+  \text{平行四邊形面積} = (ac + ad + bc + bd) - ac - bd - 2bc = ad - bc
+  \label{eq:chmi-area}
+\end{equation}
+
+\begin{symlist}
+  (a, c) & 矩陣的第 1 直行，當作平面上的一支箭頭（由原點出發）。 \\
+  (b, d) & 矩陣的第 2 直行，第二支箭頭。 \\
+  ad - bc & 兩支箭頭圍成的平行四邊形面積，也就是行列式。若箭頭有單位（例如 m），面積的單位是 $\mathrm{m}^2$。
+\end{symlist}
+
+\begin{keyidea}[行列式＝面積]
+  $|\det A|$ 等於 $A$ 的兩個直行所圍成的平行四邊形的面積。
+  第 \ref{sec:chmi-transform} 節會看到更深一層的意思：矩陣把平面上任何圖形變換後，面積都放大 $|\det A|$ 倍。
+\end{keyidea}
+
+\subsection{正負號與「壓扁」}
+
+面積不會是負數，但 $ad - bc$ 可以是負數。符號代表\textbf{方向}：
+由第 1 直行\textbf{逆時針}轉到第 2 直行（轉角小於 $180^\circ$）時行列式是正的；要\textbf{順時針}轉，行列式就是負的。
+所以交換兩個直行，行列式變號：上面第二個例子正是第一個例子交換兩個直行，行列式由 $5$ 變成 $-5$，面積仍是 5。
+
+當 $\det A = 0$，兩支箭頭圍成的「平行四邊形」面積是 0——它被\textbf{壓扁成一條線}：兩個直行指向同一方向（或相反方向），一個是另一個的倍數。
+例如上面第三個例子，行列式是 0，第 2 直行 $(2, 4)$ 正好是第 1 直行 $(1, 2)$ 的 2 倍（圖 \ref{fig:chmi-sign}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.75]
+  \newcommand{\ax}{\draw[qmgray!25] (-0.3,-0.3) grid (4.3,4.3); \draw[->, qmgray] (-0.3,0) -- (4.5,0); \draw[->, qmgray] (0,-0.3) -- (0,4.5);}
+  \begin{scope}
+    \ax
+    \fill[qmblue!20] (0,0) -- (3,1) -- (4,3) -- (1,2) -- cycle;
+    \draw[->, very thick, qmred] (0,0) -- (3,1) node[right, font=\scriptsize] {第 1};
+    \draw[->, very thick, qmteal] (0,0) -- (1,2) node[above, font=\scriptsize] {第 2};
+    \draw[->, thick, qmgray] (1.2,0.4) arc (18:63:1.25);
+    \node[font=\small, align=center] at (2,-1.3) {① 逆時針：$\det = +5$};
+  \end{scope}
+  \begin{scope}[xshift=6.3cm]
+    \ax
+    \fill[qmorange!20] (0,0) -- (1,2) -- (4,3) -- (3,1) -- cycle;
+    \draw[->, very thick, qmred] (0,0) -- (1,2) node[above, font=\scriptsize] {第 1};
+    \draw[->, very thick, qmteal] (0,0) -- (3,1) node[right, font=\scriptsize] {第 2};
+    \draw[->, thick, qmgray] (0.55,1.1) arc (63:18:1.25);
+    \node[font=\small, align=center] at (2,-1.3) {② 順時針：$\det = -5$};
+  \end{scope}
+  \begin{scope}[xshift=12.6cm]
+    \ax
+    \draw[->, line width=4pt, qmteal!60] (0,0) -- (2,4) node[right, font=\scriptsize, text=qmteal] {第 2：$(2, 4)$};
+    \draw[->, very thick, qmred] (0,0) -- (1,2) node[right, font=\scriptsize, text=qmred] {第 1：$(1, 2)$};
+    \node[font=\small, align=center] at (2,-1.3) {③ 同一直線：$\det = 0$};
+  \end{scope}
+\end{tikzpicture}
+\caption{行列式的正負號與零。① 兩直行為 $(3, 1)$、$(1, 2)$ 的矩陣：由第 1 直行逆時針轉到第 2 直行，行列式 $+5$；
+② 交換兩個直行：要順時針轉，行列式 $-5$，面積仍是 5；③ 兩直行為 $(1, 2)$、$(2, 4)$ 的矩陣：兩直行在同一直線上，平行四邊形被壓扁，面積 0。}
+\label{fig:chmi-sign}
+\end{figure}
+
+這把代數和幾何連了起來：$\det A = 0$ 時兩個直行「同方向」，方程 $x(\text{第 1 直行}) + y(\text{第 2 直行}) = \vec{b}$（第 \ref{sec:chmi-mv} 節的直行看法）
+只能到達那一條直線上的 $\vec{b}$：$\vec{b}$ 不在線上就無解，在線上就有無限多種組合——正是上一節的情況 ② 和 ③。
+
+\subsection{和第 3 章叉積的關係}
+
+第 3 章的叉積：兩個平面向量 $\vec{A} = (A_x, A_y)$、$\vec{B} = (B_x, B_y)$ 的叉積只有 $z$ 分量，
+$(\vec{A}\times\vec{B})_z = A_xB_y - A_yB_x$，它的大小是 $\vec{A}$、$\vec{B}$ 圍成的平行四邊形面積。
+把 $\vec{A}$、$\vec{B}$ 當作矩陣的兩個直行：
+\[
+  \begin{vmatrix} A_x & B_x \\ A_y & B_y \end{vmatrix} = A_xB_y - B_xA_y = (\vec{A}\times\vec{B})_z.
+\]
+兩者是同一個數！叉積的「右手定則」方向（$+z$ 或 $-z$），就對應行列式的正負號（逆時針或順時針）。
+所以力矩 $\tau = r_xF_y - r_yF_x$（第 3 章）也是一個行列式：例如扳手 $\vec{r} = (0.3, 0)\ \mathrm{m}$、力 $\vec{F} = (10, 20)\ \mathrm{N}$，
+$\tau = 0.3 \times 20 - 0 \times 10 = 6\ \mathrm{N\cdot m}$，正號表示令扳手逆時針轉。
+
+\conceptcard{行列式（$2 \times 2$）}{determinant}
+{由 $2 \times 2$ 方陣算出的一個數 $\det A = ad - bc$。它的絕對值是兩個直行圍成的平行四邊形面積，正負號表示方向；等於 0 表示兩直行共線。}
+{雞兔同籠的係數矩陣 $1 \times 4 - 1 \times 2 = 2$（有唯一解）；兩直行為 $(1, 2)$、$(2, 4)$ 的矩陣 $4 - 4 = 0$（沒有唯一解）；扳手的力矩 $6\ \mathrm{N\cdot m}$。}
+{判斷方程組有沒有唯一解、矩陣有沒有反矩陣（下一節）；計算面積和力矩；電腦圖形用行列式的正負號判斷一個三角形是「正面」還是「背面」朝向鏡頭。}
+{行列式像兩根\textbf{撐開的傘骨}之間的布面：傘骨張得越開，布面越大；兩根傘骨合攏在一起（共線），布面就縮成零。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}行列式把兩件看似無關的事連在一起：「方程組有沒有唯一解」和「面積是否為零」。
+物理上，$\det = 0$ 往往代表\textbf{資訊不足}：兩次測量其實量的是同一件事。例如上一節由兩次測量求速度，如果兩次都在 $t = 2\ \mathrm{s}$ 量，
+係數矩陣兩個橫列都是 $(1\ \ 2)$，行列式 $1 \times 2 - 2 \times 1 = 0$——同一時刻量兩次，當然求不出速度。
+
+\medskip
+\textbf{接近「行列式很小」的例子：}兩次測量的時間很接近時，行列式雖不為 0 但很小，式 \eqref{eq:chmi-cramer} 要除以一個很小的數，測量誤差就被放大很多倍——
+所以做實驗時，量度點要分得開（測速度要隔一段時間，定位用的衛星要分佈在天空的不同方向）。
+
+\textbf{科技應用：}GPS 接收器會計算一個叫「精度因子」的量，它和衛星位置組成的矩陣有關；衛星擠在天空同一角落時，定位誤差會變大。
+\end{physmeaning}
+
+\begin{simplebox}
+  $2 \times 2$ 行列式就是「左上 × 右下 $-$ 右上 × 左下」。它是一個數，不是矩陣。
+  它告訴你兩件事：兩個直行撐開的面積有多大；以及方程組有沒有唯一解（不是 0 就有）。
+  等於 0，表示兩個直行擠在同一條線上，平面被壓扁了，資訊不夠。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解：「行列式記號的兩條直線是絕對值，所以行列式一定是正數。」]
+  那兩條直線只是行列式的記號，和絕對值無關。第 1 橫列 $(1\ \ 3)$、第 2 橫列 $(2\ \ 1)$ 的矩陣，行列式是 $1 - 6 = -5$，是負數。要得到面積，要再取絕對值：$|\det A|$。
+\end{think}
+
+\begin{think}[常見誤解：「$\det(2A) = 2\det A$。」]
+  對 $2 \times 2$ 矩陣，$2A$ 的四個元素都乘 2，所以 $\det(2A) = (2a)(2d) - (2b)(2c) = 4(ad - bc) = 4\det A$。
+  幾何上：兩支箭頭都變成 2 倍長，平行四邊形的長和闊都變 2 倍，面積變 $2 \times 2 = 4$ 倍。
+\end{think}
+
+\begin{think}[常見誤解：「元素都不是 0，行列式就不會是 0。」]
+  兩個橫列為 $(1\ \ 2)$、$(2\ \ 4)$ 的矩陣，行列式 $4 - 4 = 0$，但四個元素都不是 0。行列式是否為 0，看的是兩個直行（或兩個橫列）是否成比例，而不是有沒有 0 元素。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{$2 \times 2$ 反矩陣：「除以矩陣」是什麼意思？}
+\label{sec:chmi-inverse}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  中學解 $3x = 12$，兩邊除以 3 就得到 $x = 4$。聯立方程已經寫成了 $A\vec{x} = \vec{b}$，樣子和 $3x = 12$ 一模一樣。
+  這一節回答：\textbf{能不能把 $A\vec{x} = \vec{b}$「除以 $A$」，一步得到 $\vec{x}$？}
+  上一節的行列式會告訴我們什麼時候可以；第 \ref{sec:chmi-identity} 節的單位矩陣會告訴我們怎樣做。
+\end{bridge}
+
+\subsection{重新理解「除以 3」}
+
+「除以 3」其實是「乘上 3 的倒數 $\frac{1}{3}$」。而 $\frac{1}{3}$ 的定義性質是：$\frac{1}{3} \times 3 = 1$。所以解 $3x = 12$ 的完整過程是
+\[
+  3x = 12 \quad\Longrightarrow\quad \tfrac{1}{3} \cdot 3x = \tfrac{1}{3} \cdot 12 \quad\Longrightarrow\quad 1 \cdot x = 4 \quad\Longrightarrow\quad x = 4.
+\]
+數學上常把 $\frac{1}{3}$ 寫成 $3^{-1}$（負一次方，第 2 章）。對矩陣，我們照搬這個想法：
+找一個矩陣 $A^{-1}$，使得 $A^{-1}A = I$（單位矩陣，矩陣世界的 1），然後在方程兩邊的\textbf{左邊}乘上它。
+
+\subsection{反矩陣的定義}
+
+\begin{definition}[反矩陣]
+  對一個方陣 $A$，如果存在同樣大小的方陣 $A^{-1}$，使得
+  \begin{equation}
+    A^{-1}A = AA^{-1} = I
+    \label{eq:chmi-inverse-def}
+  \end{equation}
+  就稱 $A^{-1}$ 為 $A$ 的\kw{反矩陣}{inverse matrix}（也叫逆矩陣），並稱 $A$ 為\kw{可逆}{invertible}。沒有反矩陣的方陣稱為\kw{奇異矩陣}{singular matrix}。
+\end{definition}
+
+\begin{symlist}
+  A^{-1} & 讀作「$A$ 的反矩陣」或「$A$ inverse」。上標 $-1$ 借用 $3^{-1} = \frac{1}{3}$ 的記法，但它\textbf{不是}「每個元素取倒數」。 \\
+  A^{-1}A = I & 先做 $A$，再做 $A^{-1}$，等於什麼都沒做：$A^{-1}$ 完全抵消 $A$ 的效果。 \\
+  AA^{-1} = I & 反過來先做 $A^{-1}$ 再做 $A$，也等於什麼都沒做。（矩陣乘法一般不能交換，所以兩條都要寫；但對方陣來說，其中一條成立，另一條也自動成立。） \\
+  I & 和 $A$ 同樣大小的單位矩陣。
+\end{symlist}
+
+\subsection{$2 \times 2$ 反矩陣的公式}
+
+怎樣找 $A^{-1}$？先做一個小實驗：把 $A$ 的主對角線兩數\textbf{對調}、另外兩數\textbf{變號}，再和 $A$ 相乘：
+\[
+  \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}\begin{pmatrix} a & b \\ c & d \end{pmatrix}
+  = \begin{pmatrix} da - bc & db - bd \\ -ca + ac & -cb + ad \end{pmatrix}
+  = \begin{pmatrix} ad - bc & 0 \\ 0 & ad - bc \end{pmatrix}
+  = (ad - bc)\,I.
+\]
+非對角線的兩格剛好互相抵消成 0，對角線上兩格都是行列式 $ad - bc$！
+只差一個倍數：再除以 $ad - bc$（即乘上 $\frac{1}{ad - bc}$），就得到 $I$。所以：
+
+\begin{keyidea}[$2 \times 2$ 反矩陣公式]
+  \begin{equation}
+    A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}
+    \quad\Longrightarrow\quad
+    A^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}
+    \qquad (ad - bc \neq 0)
+    \label{eq:chmi-inverse22}
+  \end{equation}
+  口訣：\textbf{主對角對調，副對角變號，再除以行列式。}
+\end{keyidea}
+
+\begin{symlist}
+  ad - bc & $A$ 的行列式 $\det A$（上一節）。它在分母，所以\textbf{必須不是 0}。 \\
+  d,\ a & 主對角線的兩個數，位置對調（左上放 $d$、右下放 $a$）。 \\
+  -b,\ -c & 副對角線的兩個數，位置不變，只變號。 \\
+  \frac{1}{ad - bc} & 純量乘法：矩陣的每個元素都乘上這個數。
+\end{symlist}
+
+\begin{keyidea}[什麼時候沒有反矩陣]
+  $\det A = 0$ 時，式 \eqref{eq:chmi-inverse22} 要除以 0，公式失效；可以證明這時反矩陣\textbf{根本不存在}。
+  所以：\textbf{$A$ 可逆 $\iff$ $\det A \neq 0$}。這和上一節「$\det A \neq 0 \iff$ 有唯一解」是同一件事的兩面。
+\end{keyidea}
+
+\subsection{用反矩陣解方程組}
+
+有了 $A^{-1}$，解 $A\vec{x} = \vec{b}$ 就像解 $3x = 12$：
+\begin{equation}
+  A\vec{x} = \vec{b}
+  \ \Longrightarrow\ A^{-1}A\vec{x} = A^{-1}\vec{b}
+  \ \Longrightarrow\ I\vec{x} = A^{-1}\vec{b}
+  \ \Longrightarrow\ \vec{x} = A^{-1}\vec{b}
+  \label{eq:chmi-solve-inverse}
+\end{equation}
+
+\begin{symlist}
+  A^{-1}A\vec{x} & 兩邊都在\textbf{左邊}乘上 $A^{-1}$。左邊的 $A^{-1}A$ 變成 $I$。 \\
+  I\vec{x} = \vec{x} & 單位矩陣什麼都不做（第 \ref{sec:chmi-identity} 節）。 \\
+  A^{-1}\vec{b} & 答案：反矩陣乘上右邊的常數向量。$A^{-1}$ 必須寫在 $\vec{b}$ 的左邊（寫成 $\vec{b}A^{-1}$ 根本沒有定義）。
+\end{symlist}
+
+\begin{example}[用反矩陣解雞兔同籠]
+  用反矩陣解雞兔同籠的方程組 \eqref{eq:chmi-Axb}：$A\vec{x} = \vec{b}$，其中 $A$ 的兩個橫列是 $(1\ \ 1)$、$(2\ \ 4)$，$\vec{b} = (35, 94)$。
+\end{example}
+\begin{solution}
+  \textbf{第一步，行列式：}$\det A = 1 \times 4 - 1 \times 2 = 2 \neq 0$，反矩陣存在。
+
+  \textbf{第二步，公式：}主對角 1 和 4 對調，副對角 1 和 2 變號，再除以 2：
+  \[
+    A^{-1} = \frac{1}{2}\begin{pmatrix} 4 & -1 \\ -2 & 1 \end{pmatrix} = \begin{pmatrix} 2 & -0.5 \\ -1 & 0.5 \end{pmatrix}.
+  \]
+  \textbf{第三步，檢查：}
+  \[
+    A^{-1}A = \begin{pmatrix} 2 & -0.5 \\ -1 & 0.5 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 2 & 4 \end{pmatrix}
+    = \begin{pmatrix} 2 - 1 & 2 - 2 \\ -1 + 1 & -1 + 2 \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} \ \ \checkmark
+  \]
+  \textbf{第四步，求解：}
+  \[
+    \vec{x} = A^{-1}\vec{b} = \begin{pmatrix} 2 & -0.5 \\ -1 & 0.5 \end{pmatrix}\begin{pmatrix} 35 \\ 94 \end{pmatrix}
+    = \begin{pmatrix} 70 - 47 \\ -35 + 47 \end{pmatrix} = \begin{pmatrix} 23 \\ 12 \end{pmatrix}.
+  \]
+  和消去法的答案一樣：23 隻雞、12 隻兔。反矩陣的好處是：如果換一個籠（頭和腳的數目不同），只要把新的 $\vec{b}$ 乘上\textbf{同一個} $A^{-1}$，不必重新消去。
+  例如 $\vec{b} = (50, 140)$：$\vec{x} = (100 - 70,\ -50 + 70) = (30, 20)$。
+\end{solution}
+
+\subsection{幾何直覺：倒回去的機器}
+
+矩陣 $A$ 是一台把向量變成另一個向量的機器；$A^{-1}$ 是把輸出\textbf{還原}成輸入的「倒帶機」（圖 \ref{fig:chmi-undo}）。
+如果 $\det A = 0$，$A$ 把整個平面壓扁成一條直線（上一節）：很多不同的點被壓到同一點上。
+這時看到輸出，無法分辨原來是哪一點——資訊已經丟失，任何機器都不可能倒帶，所以反矩陣不存在。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, thick,
+  box/.style={draw=qmblue, fill=qmblue!8, rounded corners, minimum width=1.4cm, minimum height=0.9cm, font=\small},
+  vec/.style={font=\small, align=center}]
+  \node[vec] (x) at (0,0) {$\vec{x}$\\$(23, 12)$};
+  \node[box] (A) at (2.4,0) {$A$};
+  \node[vec] (b) at (4.9,0) {$A\vec{x}$\\$(35, 94)$};
+  \node[box, draw=qmred, fill=qmred!8] (Ai) at (7.4,0) {$A^{-1}$};
+  \node[vec] (x2) at (9.9,0) {$\vec{x}$\\$(23, 12)$};
+  \draw[->] (x) -- node[above, font=\scriptsize] {①} (A);
+  \draw[->] (A) -- (b);
+  \draw[->] (b) -- node[above, font=\scriptsize] {②} (Ai);
+  \draw[->] (Ai) -- node[above, font=\scriptsize] {③} (x2);
+  \node[font=\small, text=qmgray] at (4.9,-1.2) {（雞兔數目 $\to$ 頭腳數目 $\to$ 雞兔數目）};
+  % 壓扁的情況
+  \begin{scope}[yshift=-3.6cm, scale=0.7]
+    \draw[qmgray!30] (-0.3,-0.3) grid (3.3,3.3);
+    \foreach \p in {(0.5,2.5),(1.5,1.5),(2.5,0.5),(1,1),(2,2)} \fill[qmblue] \p circle (0.09);
+    \node[font=\small, align=center] at (1.5,-1.0) {④ 平面上很多點};
+    \draw[->, thick] (4,1.5) -- node[above, font=\small] {$\det = 0$} (6.4,1.5);
+    \begin{scope}[xshift=7cm]
+      \draw[qmgray!30] (-0.3,-0.3) grid (3.3,3.3);
+      \draw[qmred, very thick] (0,0) -- (3,3);
+      \fill[qmred] (1.5,1.5) circle (0.13);
+      \fill[qmred] (1,1) circle (0.09); \fill[qmred] (2,2) circle (0.09);
+      \node[font=\small, align=center] at (1.5,-1.0) {⑤ 全被壓到一條線上，\\不同的點可落在同一點};
+    \end{scope}
+    \draw[->, thick, qmgray, dashed] (10.6,1.5) -- node[above, font=\small, text=qmred] {$\times$ 無法倒回} (13.0,1.5);
+    \node[font=\small, text=qmred] at (14.2,1.5) {?};
+  \end{scope}
+\end{tikzpicture}
+\caption{反矩陣是「倒帶機」。上排：① 雞兔數目 $\vec{x}$ 經過 $A$ 變成頭腳數目；② 把結果送進 $A^{-1}$；③ 得回原來的 $\vec{x}$。
+下排：若 $\det A = 0$，④ 平面上許多不同的點 ⑤ 被壓到同一條直線上（例如圖中左邊斜排的三點，全部落在同一個大紅點上）；由壓扁後的點無法知道原來是哪一點，所以沒有反矩陣。}
+\label{fig:chmi-undo}
+\end{figure}
+
+\subsection{為什麼不寫「$\frac{\vec{b}}{A}$」？}
+
+對數字，$\frac{b}{a} = a^{-1}b = ba^{-1}$，三種寫法都一樣，因為數字乘法可以交換。
+對矩陣，「$B$ 除以 $A$」可以是 $A^{-1}B$（在左邊乘），也可以是 $BA^{-1}$（在右邊乘），而這兩者一般\textbf{不相等}。例如
+\[
+  A = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix},\quad A^{-1} = \begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix},\quad B = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix};
+\]
+\[
+  A^{-1}B = \begin{pmatrix} 1 & 1 \\ -1 & 0 \end{pmatrix},
+  \quad
+  BA^{-1} = \begin{pmatrix} -1 & 3 \\ -1 & 2 \end{pmatrix}.
+\]
+分數線 $\frac{B}{A}$ 不能表示是哪一種，所以矩陣\textbf{不用分數線}，只寫「乘上反矩陣」，並清楚寫明在哪一邊乘。
+
+\begin{keyidea}[「除以矩陣」的真正意思]
+  「除以 $A$」＝「乘上 $A^{-1}$」，而且要說明在左邊還是右邊乘。解 $A\vec{x} = \vec{b}$ 時，$A$ 在 $\vec{x}$ 的左邊，所以也在左邊乘 $A^{-1}$：$\vec{x} = A^{-1}\vec{b}$。
+  另外，「除以」只對 $\det A \neq 0$ 的方陣可行——就像數字不能除以 0。
+\end{keyidea}
+
+一個有用的推論（像穿脫鞋襪）：若 $A$、$B$ 都可逆，$(AB)^{-1} = B^{-1}A^{-1}$。
+$AB$ 是先 $B$ 後 $A$（先穿襪、後穿鞋）；要倒回去，就要先脫鞋（$A^{-1}$）、後脫襪（$B^{-1}$），寫出來是 $B^{-1}A^{-1}$。
+驗證：$(B^{-1}A^{-1})(AB) = B^{-1}(A^{-1}A)B = B^{-1}IB = B^{-1}B = I$。
+
+\subsection{物理例子：相機感光元件的「串色」校正}
+
+數碼相機的感光元件，理想上紅色像素只感應紅光、綠色像素只感應綠光。實際上會有「串色」：紅色像素也收到一點綠光，綠色像素也收到一點紅光。
+設真實的紅光、綠光強度是 $R$、$G$，兩個像素的讀數 $r_1$、$r_2$ 是
+\begin{equation}
+  \begin{pmatrix} r_1 \\ r_2 \end{pmatrix} = \begin{pmatrix} 0.9 & 0.2 \\ 0.1 & 0.8 \end{pmatrix}\begin{pmatrix} R \\ G \end{pmatrix}
+  \label{eq:chmi-crosstalk}
+\end{equation}
+
+\begin{symlist}
+  R,\ G & 真實的紅光、綠光強度（相對單位，0 到 1），是我們想知道的量。 \\
+  r_1,\ r_2 & 紅色像素、綠色像素的讀數（實驗量）。 \\
+  0.9,\ 0.8 & 對角線：每個像素對「自己的顏色」的靈敏度。 \\
+  0.2,\ 0.1 & 非對角線：串色的比例。例如 0.2 表示紅色像素收到綠光的 20\%。這些數由廠方在實驗室校準得到（此處是示意數字）。
+\end{symlist}
+
+讀數是 $(r_1, r_2) = (0.57, 0.53)$，真實顏色是什麼？行列式 $0.9 \times 0.8 - 0.2 \times 0.1 = 0.70$，
+\[
+  \begin{pmatrix} R \\ G \end{pmatrix}
+  = \frac{1}{0.70}\begin{pmatrix} 0.8 & -0.2 \\ -0.1 & 0.9 \end{pmatrix}\begin{pmatrix} 0.57 \\ 0.53 \end{pmatrix}
+  = \frac{1}{0.70}\begin{pmatrix} 0.456 - 0.106 \\ -0.057 + 0.477 \end{pmatrix}
+  = \frac{1}{0.70}\begin{pmatrix} 0.350 \\ 0.420 \end{pmatrix}
+  = \begin{pmatrix} 0.50 \\ 0.60 \end{pmatrix}.
+\]
+真實的綠光（0.60）其實比紅光（0.50）強，但未校正的讀數卻顯示紅色讀數較高（0.57 對 0.53）——不校正的話，顏色會偏紅。
+相機的處理器對每一個像素都乘上這個反矩陣（真實的相機用 $3 \times 3$ 矩陣處理紅、綠、藍三色），這一步稱為「色彩校正」。
+
+\conceptcard{反矩陣}{inverse matrix}
+{方陣 $A$ 的反矩陣 $A^{-1}$ 滿足 $A^{-1}A = AA^{-1} = I$，它把 $A$ 的效果完全抵消。$2 \times 2$ 時用式 \eqref{eq:chmi-inverse22}（對角對調、副對角變號、除以行列式）；只有 $\det A \neq 0$ 時才存在。}
+{雞兔同籠 $A^{-1}$ 的第 1 橫列 $(2\ \ {-0.5})$、第 2 橫列 $({-1}\ \ 0.5)$，$A^{-1}(35, 94) = (23, 12)$；相機串色校正；轉 $90^\circ$ 的反矩陣是轉 $-90^\circ$（第 \ref{sec:chmi-transform} 節）。}
+{由測量結果反推原因：感測器校正、醫學影像重建、由電路的電壓反推電流；電腦動畫中把物件「還原」到原來的位置。}
+{反矩陣像\textbf{解碼器}：$A$ 把訊息加密（混合），$A^{-1}$ 把它解密（分開）。如果加密時把兩個字母混成同一個符號（$\det = 0$），就沒有解碼器能分辨原來是哪個字母。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理實驗常常量到的是「結果」，想知道的卻是「原因」。如果原因到結果的關係是線性的（$\vec{y} = A\vec{x}$），
+那麼由結果反推原因就是 $\vec{x} = A^{-1}\vec{y}$——這叫\textbf{反問題}（\textit{inverse problem}）。
+
+\medskip
+\textbf{接近這個想法的例子：}相機的色彩校正；由幾個麥克風收到的混合聲音分離出各個講者的聲音（習題 13.16）。
+
+\textbf{反矩陣不存在或很「危險」的例子：}兩個感測器量的是同一件事（$\det = 0$），無法分開兩個來源；
+$\det$ 很接近 0 時，反矩陣裡的數會很大，讀數的小誤差會被放大成答案的大誤差——實驗設計要避免這種情況。
+
+\textbf{科技應用：}電腦斷層掃描（CT）、地震波探測地底結構、天文學由模糊的照片還原清晰影像，都是大型的反問題。
+\end{physmeaning}
+
+\begin{simplebox}
+  矩陣沒有「除法」，只有「乘上反矩陣」。$2 \times 2$ 的反矩陣很好求：對角對調、另外兩個變號、再除以行列式。
+  行列式是 0 就沒有反矩陣，因為那個矩陣把平面壓扁了，資訊丟失，倒不回去。
+  解 $A\vec{x} = \vec{b}$：$\vec{x} = A^{-1}\vec{b}$，反矩陣要乘在左邊。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解：「反矩陣就是把每個元素取倒數。」]
+  不是。雞兔同籠的 $A$ 各元素取倒數，第 1 橫列是 $(1\ \ 1)$、第 2 橫列是 $(0.5\ \ 0.25)$，
+  但它乘上 $A$ 得不到 $I$（請自己驗證第 1 格：$1 \times 1 + 1 \times 2 = 3 \neq 1$）。反矩陣的定義是「乘上 $A$ 得到 $I$」，不是「每格互為倒數」。
+\end{think}
+
+\begin{think}[常見誤解：「每個方陣都有反矩陣，只要元素都不是 0。」]
+  兩個橫列為 $(1\ \ 2)$、$(2\ \ 4)$ 的矩陣，元素都不是 0，但行列式是 0，沒有反矩陣。
+  反過來，第 \ref{sec:chmi-mm} 節的旋轉矩陣 $R$（轉 $90^\circ$）有兩個 0，但行列式是 1，有反矩陣。判斷的標準是行列式，不是有沒有 0。
+\end{think}
+
+\begin{think}[常見誤解：「$\vec{x} = \vec{b}A^{-1}$ 也可以。」]
+  $\vec{b}$ 是 $2 \times 1$，$A^{-1}$ 是 $2 \times 2$，$\vec{b}A^{-1}$ 的內側是 1 和 2，大小不配合，根本沒有定義。
+  由推導 \eqref{eq:chmi-solve-inverse} 可見，$A^{-1}$ 是從左邊乘進去的，答案中也必須在左邊。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{矩陣移動平面上的點：伸縮、旋轉、鏡射}
+\label{sec:chmi-transform}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  前面幾節多次看到矩陣「把一個向量變成另一個向量」：$\vec{x} \mapsto A\vec{x}$。第 \ref{sec:chmi-mm} 節的 $R$ 和 $F$ 還把一個「F」字轉了、翻了。
+  上兩節又發現行列式是面積、反矩陣是「倒帶」。這一節把這些線索收集起來，回答：
+  \textbf{一個 $2 \times 2$ 矩陣作用在\emph{整個平面}上，看起來是什麼樣子？怎樣寫出「旋轉 $30^\circ$」的矩陣？}
+\end{bridge}
+
+\subsection{點就是向量，矩陣把點搬走}
+
+平面上的每一點 $(x, y)$，都可以看成由原點出發的向量（第 3 章的位置向量）。一個 $2 \times 2$ 矩陣 $A$ 把它送到新的位置：
+\begin{equation}
+  \begin{pmatrix} x \\ y \end{pmatrix} \ \longmapsto\ \begin{pmatrix} x' \\ y' \end{pmatrix} = A\begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} a x + b y \\ c x + d y \end{pmatrix}
+  \label{eq:chmi-transform}
+\end{equation}
+
+\begin{symlist}
+  (x, y) & 原來的點（變換前）。 \\
+  (x', y') & 新的點（變換後）。一撇（讀作「x prime」）表示「新的」，不是導數。 \\
+  A & $2 \times 2$ 矩陣，決定每一點怎樣移動。這種由矩陣定義的「搬點規則」稱為\kw{線性變換}{linear transformation}。
+\end{symlist}
+
+對平面上\textbf{每一點}都做一次，整個平面就被「變形」了。要看清楚變形，最好的方法是畫\textbf{網格}：
+把方格紙上的每一條線都變換，看它變成什麼樣子。
+
+\begin{keyidea}[看一個矩陣的秘訣：兩個直行]
+  第 \ref{sec:chmi-mv} 節說過：$A(1, 0) = $ 第 1 直行，$A(0, 1) = $ 第 2 直行。所以
+  \begin{itemize}
+    \item \textbf{讀矩陣}：第 1 直行告訴你 $\hat{x} = (1, 0)$ 去了哪裡，第 2 直行告訴你 $\hat{y} = (0, 1)$ 去了哪裡；
+          原本的單位正方形變成以這兩個直行為邊的平行四邊形，整個網格跟著它變。
+    \item \textbf{寫矩陣}：想要一個變換，只要問「$\hat{x}$ 要去哪裡？$\hat{y}$ 要去哪裡？」，把答案當作兩個直行寫下來即可。
+  \end{itemize}
+  為什麼知道兩點就夠？因為任何點 $(x, y) = x\hat{x} + y\hat{y}$，而 $A(x\hat{x} + y\hat{y}) = x(A\hat{x}) + y(A\hat{y})$（直行的加權和）：
+  知道 $\hat{x}$、$\hat{y}$ 的去向，其他每一點的去向都跟著決定了。
+\end{keyidea}
+
+\subsection{四個基本例子}
+
+\textbf{伸縮。}想把 $x$ 方向拉長 2 倍、$y$ 方向壓扁成一半：$\hat{x} \to (2, 0)$，$\hat{y} \to (0, 0.5)$。
+\textbf{鏡射。}以 $x$ 軸為鏡子上下翻轉：$\hat{x}$ 不動，$\hat{y} \to (0, -1)$。以直線 $y = x$ 為鏡子：$\hat{x}$ 和 $\hat{y}$ 互換位置。
+把去向直著寫成直行，得到
+\[
+  S = \begin{pmatrix} 2 & 0 \\ 0 & 0.5 \end{pmatrix}, \qquad
+  M_x = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \qquad
+  M_{=} = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}.
+\]
+$S$ 正是第 \ref{sec:chmi-identity} 節的對角矩陣；$M_{=}$ 把 $(x, y)$ 變成 $(y, x)$，例如 $(3, 1) \mapsto (1, 3)$。
+
+\textbf{旋轉。}逆時針轉 $90^\circ$：$\hat{x} \to (0, 1)$，$\hat{y} \to (-1, 0)$，得到第 \ref{sec:chmi-mm} 節的 $R$。一般角度見下一小節。
+
+圖 \ref{fig:chmi-grids} 畫出四個例子對網格和一個「F」字的作用。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.62]
+  % \panel{a}{b}{c}{d}{標題}：畫出矩陣 (a b; c d) 作用後的網格、單位正方形和 F
+  \newcommand{\panel}[5]{%
+    \begin{scope}
+      \clip (-2.9,-2.9) rectangle (2.9,2.9);
+      \draw[qmgray!20] (-3,-3) grid (3,3);
+      \foreach \i in {-3,...,3} {
+        \draw[qmblue!45] ({#1*\i+#2*(-3)},{#3*\i+#4*(-3)}) -- ({#1*\i+#2*3},{#3*\i+#4*3});
+        \draw[qmblue!45] ({#1*(-3)+#2*\i},{#3*(-3)+#4*\i}) -- ({#1*3+#2*\i},{#3*3+#4*\i});
+      }
+      \fill[qmorange!35] (0,0) -- ({#1},{#3}) -- ({#1+#2},{#3+#4}) -- ({#2},{#4}) -- cycle;
+      \draw[qmred, line width=2pt, line cap=round, line join=round]
+        ({#1*1.2+#2*2},{#3*1.2+#4*2}) -- ({#2*2},{#4*2}) -- (0,0);
+      \draw[qmred, line width=2pt, line cap=round] ({#2},{#4}) -- ({#1*0.8+#2},{#3*0.8+#4});
+      \draw[->, very thick, qmteal] (0,0) -- ({#1},{#3});
+      \draw[->, very thick, qmpurple] (0,0) -- ({#2},{#4});
+    \end{scope}
+    \draw[qmgray] (-2.9,-2.9) rectangle (2.9,2.9);
+    \node[font=\small, align=center, anchor=north] at (0,-3.1) {#5};
+  }
+  \begin{scope}\panel{1}{0}{0}{1}{① 原來：$I$}\end{scope}
+  \begin{scope}[xshift=6.6cm]\panel{2}{0}{0}{0.5}{② 伸縮 $S$}\end{scope}
+  \begin{scope}[xshift=13.2cm]\panel{0.866}{-0.5}{0.5}{0.866}{③ 旋轉 $30^\circ$}\end{scope}
+  \begin{scope}[yshift=-7.6cm, xshift=3.3cm]\panel{1}{0}{0}{-1}{④ 鏡射（$x$ 軸）$M_x$}\end{scope}
+  \begin{scope}[yshift=-7.6cm, xshift=9.9cm]\panel{0}{1}{1}{0}{⑤ 鏡射（$y = x$）$M_{=}$}\end{scope}
+\end{tikzpicture}
+\caption{矩陣怎樣改變平面。每幅圖中，淺灰是原來的方格，藍線是變換後的網格，綠箭頭是 $\hat{x}$ 的去向（矩陣第 1 直行），紫箭頭是 $\hat{y}$ 的去向（第 2 直行），
+橙色是單位正方形變成的形狀，紅色是「F」字變成的形狀。① 單位矩陣：什麼都不變；② $S$：橫向拉長 2 倍、直向壓成一半，正方形變成 $2 \times 0.5$ 的長方形；
+③ 旋轉 $30^\circ$：整個網格轉了，形狀和大小都不變；④ 以 $x$ 軸為鏡：「F」上下倒轉；⑤ 以 $y = x$ 為鏡：綠、紫箭頭互換，「F」變成鏡像。
+在每幅圖中，網格線仍然是\textbf{直線}、仍然\textbf{平行}、仍然\textbf{等距}，原點不動——這是所有矩陣變換的共同特徵。}
+\label{fig:chmi-grids}
+\end{figure}
+
+\subsection{旋轉任意角度 $\theta$}
+
+要把平面逆時針轉 $\theta$ 角，只要問兩個單位向量去了哪裡（圖 \ref{fig:chmi-rotation}）：
+\begin{itemize}
+  \item $\hat{x} = (1, 0)$ 在單位圓上，轉 $\theta$ 後到達 $(\cos\theta, \sin\theta)$（第 2 章單位圓上 $\cos$、$\sin$ 的定義）。
+  \item $\hat{y} = (0, 1)$ 本身在 $90^\circ$ 的位置，轉 $\theta$ 後到達角度 $90^\circ + \theta$ 的位置：$(\cos(90^\circ + \theta), \sin(90^\circ + \theta)) = (-\sin\theta, \cos\theta)$。
+\end{itemize}
+把兩個去向當作兩個直行：
+\begin{equation}
+  R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}
+  \label{eq:chmi-rotation}
+\end{equation}
+
+\begin{symlist}
+  R(\theta) & 逆時針旋轉 $\theta$ 角的\kw{旋轉矩陣}{rotation matrix}。$\theta$ 可以用度或弧度（第 2 章），只要 $\cos$、$\sin$ 算對即可。$\theta$ 為負表示順時針。 \\
+  (\cos\theta, \sin\theta) & 第 1 直行：$\hat{x}$ 轉 $\theta$ 後的位置。 \\
+  (-\sin\theta, \cos\theta) & 第 2 直行：$\hat{y}$ 轉 $\theta$ 後的位置。它和第 1 直行垂直（點積 $-\cos\theta\sin\theta + \sin\theta\cos\theta = 0$），長度也是 1。
+\end{symlist}
+
+檢查：$\theta = 90^\circ$ 時 $\cos = 0$、$\sin = 1$，$R(90^\circ)$ 正是第 \ref{sec:chmi-mm} 節的 $R$ \ensuremath{\checkmark}；$\theta = 0$ 時得 $I$（不轉）\ensuremath{\checkmark}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=2.4]
+  \draw[->, qmgray] (-1.3,0) -- (1.6,0) node[right, font=\small] {$x$};
+  \draw[->, qmgray] (0,-0.2) -- (0,1.35) node[above, font=\small] {$y$};
+  \draw[qmgray!50] (1,0) arc (0:180:1);
+  \draw[->, thick, qmblue] (0,0) -- (1,0);
+  \node[font=\small, text=qmblue, anchor=north west] at (1.0,-0.02) {① $\hat{x} = (1, 0)$};
+  \draw[->, thick, qmblue] (0,0) -- (0,1);
+  \node[font=\small, text=qmblue, anchor=south west] at (0.02,1.0) {② $\hat{y} = (0, 1)$};
+  \draw[->, very thick, qmteal] (0,0) -- (30:1);
+  \node[font=\small, text=qmteal, anchor=west] at (30:1.03) {③ $(\cos\theta, \sin\theta)$};
+  \draw[->, very thick, qmpurple] (0,0) -- (120:1);
+  \node[font=\small, text=qmpurple, anchor=east] at (120:1.03) {④ $(-\sin\theta, \cos\theta)$};
+  \draw[qmred, thick] (0.3,0) arc (0:30:0.3); \node[font=\small, text=qmred] at (15:0.42) {$\theta$};
+  \draw[qmred, thick] (0,0.3) arc (90:120:0.3); \node[font=\small, text=qmred] at (105:0.42) {$\theta$};
+  \draw[dashed, qmteal] (30:1) -- ({cos(30)},0); \node[font=\scriptsize, text=qmteal, below] at ({cos(30)},-0.12) {$\cos\theta$};
+  \draw[dashed, qmpurple] (120:1) -- ({cos(120)},0); \node[font=\scriptsize, text=qmpurple, below] at ({cos(120)},0) {$-\sin\theta$};
+\end{tikzpicture}
+\caption{推導旋轉矩陣。① $\hat{x}$ 和 ② $\hat{y}$ 都是單位圓上的點；把它們都逆時針轉 $\theta$（圖中 $\theta = 30^\circ$），
+③ $\hat{x}$ 到達 $(\cos\theta, \sin\theta)$；④ $\hat{y}$ 到達 $(-\sin\theta, \cos\theta)$（它在 $y$ 軸的左邊，所以 $x$ 座標是負的 $\sin\theta$）。
+這兩點就是旋轉矩陣的兩個直行。}
+\label{fig:chmi-rotation}
+\end{figure}
+
+\begin{example}[把一點旋轉 $30^\circ$]
+  把點 $(2, 1)$ 繞原點逆時針轉 $30^\circ$，新位置在哪？檢查它離原點的距離有沒有改變。
+\end{example}
+\begin{solution}
+  $\cos 30^\circ = \frac{\sqrt{3}}{2} \approx 0.866$，$\sin 30^\circ = 0.5$。
+  \[
+    R(30^\circ)\begin{pmatrix} 2 \\ 1 \end{pmatrix}
+    = \begin{pmatrix} 0.866 & -0.5 \\ 0.5 & 0.866 \end{pmatrix}\begin{pmatrix} 2 \\ 1 \end{pmatrix}
+    = \begin{pmatrix} 1.732 - 0.5 \\ 1 + 0.866 \end{pmatrix}
+    = \begin{pmatrix} 1.232 \\ 1.866 \end{pmatrix}.
+  \]
+  距離（第 3 章的畢氏定理）：原來 $\sqrt{2^2 + 1^2} = \sqrt{5} \approx 2.236$；
+  新的 $\sqrt{1.232^2 + 1.866^2} = \sqrt{1.518 + 3.482} = \sqrt{5.000} \approx 2.236$。旋轉不改變距離 \ensuremath{\checkmark}。
+\end{solution}
+
+\subsection{連續兩次變換＝矩陣相乘}
+
+先轉 $60^\circ$、再轉 $30^\circ$，應該等於轉 $90^\circ$。用第 \ref{sec:chmi-mm} 節的規則（先做的寫在右邊），這表示 $R(30^\circ)R(60^\circ) = R(90^\circ)$。
+驗證（$\cos 60^\circ = 0.5$，$\sin 60^\circ = \frac{\sqrt{3}}{2}$）：左上角元素是
+\[
+  \cos 30^\circ\cos 60^\circ - \sin 30^\circ\sin 60^\circ = \frac{\sqrt{3}}{2}\cdot\frac{1}{2} - \frac{1}{2}\cdot\frac{\sqrt{3}}{2} = 0 = \cos 90^\circ \ \ \checkmark
+\]
+其餘三格同樣可以驗證。更一般地，$R(\alpha)R(\beta)$ 的左上角是 $\cos\alpha\cos\beta - \sin\alpha\sin\beta$，而它必須等於 $R(\alpha + \beta)$ 的左上角 $\cos(\alpha + \beta)$——
+這正是第 2 章的\textbf{和角公式}！矩陣乘法把「轉兩次＝轉一次總角度」這個顯然的幾何事實，變成了三角恆等式的一個證明。
+同一平面上的旋轉可以交換次序；但旋轉和鏡射一般不能交換（圖 \ref{fig:chmi-noncommute}）。
+
+\subsection{行列式＝面積的放大倍數}
+
+變換後，單位正方形（面積 1）變成以兩個直行為邊的平行四邊形，面積是 $|\det A|$（第 \ref{sec:chmi-det} 節）。
+因為整個網格的每一小格都同樣變形，\textbf{任何}圖形的面積都放大 $|\det A|$ 倍；$\det A$ 為負，表示圖形被「翻面」了（像鏡中倒影）。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}l c c l@{}}
+\toprule
+變換 & 矩陣 & 行列式 & 意義 \\
+\midrule
+伸縮 $S$ & $\tabmat{ 2 & 0 \\ 0 & 0.5 }$ & $2 \times 0.5 = 1$ & 形狀變了，但面積不變 \\
+伸縮 $D$（第 \ref{sec:chmi-identity} 節） & $\tabmat{ 2 & 0 \\ 0 & 3 }$ & $6$ & 面積變 6 倍 \\
+旋轉 $R(\theta)$ & 式 \eqref{eq:chmi-rotation} & $\cos^2\theta + \sin^2\theta = 1$ & 面積不變，不翻面 \\
+鏡射 $M_x$ & $\tabmat{ 1 & 0 \\ 0 & -1 }$ & $-1$ & 面積不變，但翻面 \\
+壓扁 & $\tabmat{ 1 & 2 \\ 2 & 4 }$ & $0$ & 平面壓成一條線，面積變 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+旋轉矩陣的行列式用到第 2 章的恆等式 $\sin^2\theta + \cos^2\theta = 1$——旋轉不改變面積，數學上就是這條恆等式。
+
+反矩陣也有清楚的幾何意義：$R(\theta)^{-1} = R(-\theta)$（轉回去）；$M_x^{-1} = M_x$（照兩次鏡子回到原樣，$M_xM_x = I$）；$S^{-1}$ 把 $x$ 壓回一半、$y$ 拉長 2 倍。
+
+\conceptcard{矩陣變換（線性變換）}{linear transformation}
+{用矩陣 $A$ 把平面上每一點 $\vec{x}$ 搬到 $A\vec{x}$。原點不動，直線仍是直線，平行線仍平行，網格仍等距。矩陣的兩個直行就是 $\hat{x}$、$\hat{y}$ 的去向。}
+{伸縮 $S$、旋轉 $R(30^\circ)$ 把 $(2, 1)$ 送到 $(1.232, 1.866)$、鏡射 $M_x$、交換座標的 $M_{=}$（圖 \ref{fig:chmi-grids}）。}
+{電腦遊戲和動畫用矩陣旋轉、縮放每一個物件；手機把相片轉 $90^\circ$；物理中「轉換座標軸」（例如斜面問題把座標軸轉成沿斜面的方向，第 3 章）。}
+{矩陣變換像把一張\textbf{印了方格的橡皮膜}拉扯：可以拉長、旋轉、翻面，但不能把直線拉彎、不能撕開，原點釘住不動。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}物理定律不應該依賴我們怎樣擺放座標軸：把整個實驗室轉 $30^\circ$，物理不變。
+旋轉矩陣正是描述「換一個方向看同一件事」的工具。第 3 章把斜面上的重力分解成沿斜面和垂直斜面兩個分量，其實就是把座標軸旋轉。
+鏡射則和物理中的\textbf{對稱性}有關：大部分物理定律在鏡中世界同樣成立。
+
+\medskip
+\textbf{接近這個想法的例子：}晶體的原子排列在某些旋轉、鏡射下不變（雪花的六重對稱：轉 $60^\circ$ 看起來一樣）；
+偏振片、光學元件改變光的偏振方向，也可以用 $2 \times 2$ 矩陣描述（冊D）。
+
+\textbf{違反的例子：}平移（把每點都向右移 3 格）不能寫成 $2 \times 2$ 矩陣乘法，因為它會移動原點，而 $A\vec{0}$ 永遠是 $\vec{0}$。
+彎曲的變形（例如哈哈鏡）也不是矩陣變換，因為它把直線變彎。
+有趣的是，自然界有一種基本作用力（弱核力）在鏡射下\textbf{不}對稱，這是二十世紀物理的重大發現之一（冊I）。
+
+\textbf{科技應用：}電腦圖形晶片每秒做數十億次這樣的矩陣乘法；衛星和太空船的姿態控制；機械人手臂由各關節的旋轉矩陣相乘，算出手的位置。
+\end{physmeaning}
+
+\begin{simplebox}
+  矩陣就是一種\textbf{搬點規則}：每一點都乘上矩陣，搬到新位置。要看懂一個矩陣，只看兩個直行——它們是 $(1, 0)$ 和 $(0, 1)$ 的新位置，整張方格紙跟著它們變形。
+  要造一個變換的矩陣，反過來問：「$(1, 0)$ 要去哪？$(0, 1)$ 要去哪？」把答案直著寫。
+  行列式告訴你面積放大幾倍，負號表示翻了面。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解：「矩陣的第 1 \emph{橫列} 是 $\hat{x}$ 的去向。」]
+  是\textbf{直行}，不是橫列。$A(1, 0)$ 取的是每一橫列的第 1 個數，這些數排起來正是第 1 直行。
+  例如 $R(90^\circ)$ 的第 1 直行是 $(0, 1)$：$\hat{x}$（向右）轉到了向上，正確；它的第 1 橫列 $(0\ \ {-1})$ 並不是任何單位向量的去向。
+\end{think}
+
+\begin{think}[常見誤解：「旋轉矩陣裡 $-\sin\theta$ 的負號放在哪裡都可以。」]
+  不可以。負號在右上角時是\textbf{逆時針}轉 $\theta$；若放在左下角，就變成順時針轉 $\theta$，即 $R(-\theta)$（因為 $\sin(-\theta) = -\sin\theta$）。
+  檢查方法：用 $\theta = 90^\circ$ 代入，看 $\hat{x} = (1, 0)$ 是否轉到 $(0, 1)$。
+\end{think}
+
+\begin{think}[常見誤解：「行列式是 1，矩陣就什麼都沒有改變。」]
+  伸縮矩陣 $S$ 的行列式是 $2 \times 0.5 = 1$，但它把正方形拉成扁長方形；旋轉的行列式也是 1，但它把圖形轉了。
+  行列式只記錄\textbf{面積}的變化，不記錄形狀和方向。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{轉置：沿對角線把表格翻過來}
+\label{sec:chmi-transpose}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  回到本章開頭的成績表：我們讓每一橫列是一位同學、每一直行是一科。但老師也可能反過來排：每一橫列是一科、每一直行是一位同學。
+  兩張表的資訊完全相同，只是橫列和直行對調了。這一節回答：\textbf{「對調橫列和直行」這個動作在數學上叫什麼？它和前面的運算怎樣配合？}
+\end{bridge}
+
+\subsection{轉置的定義}
+
+\begin{definition}[轉置]
+  把 $m \times n$ 矩陣 $A$ 的第 1 橫列寫成第 1 直行、第 2 橫列寫成第 2 直行……得到的 $n \times m$ 矩陣稱為 $A$ 的\kw{轉置}{transpose}，記作 $A^{\mathsf{T}}$：
+  \begin{equation}
+    (A^{\mathsf{T}})_{ij} = a_{ji}
+    \label{eq:chmi-transpose}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  A^{\mathsf{T}} & 讀作「$A$ 轉置」。上標 $\mathsf{T}$ 是 \textit{transpose} 的縮寫，\textbf{不是}「$T$ 次方」。有些書寫成 $A^{t}$ 或 $A'$。 \\
+  (A^{\mathsf{T}})_{ij} & 轉置後第 $i$ 橫列、第 $j$ 直行的元素。 \\
+  a_{ji} & 原矩陣中\textbf{下標對調}的元素。所以 $A^{\mathsf{T}}$ 的 $(2, 3)$ 格就是 $A$ 的 $(3, 2)$ 格。 \\
+  n \times m & 大小也對調：$2 \times 3$ 的矩陣轉置後是 $3 \times 2$。
+\end{symlist}
+
+例如成績表（表 \ref{tab:chmi-grades}）：
+\[
+  A = \begin{pmatrix} 72 & 65 & 88 & 80 \\ 85 & 90 & 76 & 70 \\ 60 & 78 & 95 & 91 \end{pmatrix}
+  \quad\Longrightarrow\quad
+  A^{\mathsf{T}} = \begin{pmatrix} 72 & 85 & 60 \\ 65 & 90 & 78 \\ 88 & 76 & 95 \\ 80 & 70 & 91 \end{pmatrix}.
+\]
+$A$ 的第 1 橫列（阿明的四科）變成 $A^{\mathsf{T}}$ 的第 1 直行；$A^{\mathsf{T}}$ 的每一橫列現在是一科。
+小欣的數學 76 在 $A$ 中是 $a_{23}$，在 $A^{\mathsf{T}}$ 中是第 3 橫列、第 2 直行，即 $(A^{\mathsf{T}})_{32}$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, x=0.8cm, y=0.8cm]
+  % A: 2x3
+  \foreach \row [count=\r] in {{1,2,3},{4,5,6}} \foreach \v [count=\c] in \row {
+    \pgfmathsetmacro{\col}{\r==1 ? "qmorange" : "qmteal"}
+    \fill[\col!25] (\c-1,-\r) rectangle ++(1,1); \draw[qmgray] (\c-1,-\r) rectangle ++(1,1);}
+  \draw[qmred, dashed, thick] (-0.3,0.3) -- (2.3,-2.3);
+  \foreach \row [count=\r] in {{1,2,3},{4,5,6}} \foreach \v [count=\c] in \row {
+    \pgfmathsetmacro{\col}{\r==1 ? "qmorange" : "qmteal"}
+    \node[font=\small, fill=\col!25, inner sep=1pt] at (\c-0.5,-\r+0.5) {\v};}
+  \node[font=\small] at (1.5,0.6) {① $A$（$2 \times 3$）};
+  \draw[->, thick] (3.6,-1) -- node[above, font=\small] {② 轉置} (5.4,-1);
+  % A^T: 3x2
+  \begin{scope}[xshift=5.6cm]
+  \foreach \row [count=\r] in {{1,4},{2,5},{3,6}} \foreach \v [count=\c] in \row {
+    \pgfmathsetmacro{\col}{\c==1 ? "qmorange" : "qmteal"}
+    \fill[\col!25] (\c-1,-\r+0.5) rectangle ++(1,1); \draw[qmgray] (\c-1,-\r+0.5) rectangle ++(1,1);}
+  \draw[qmred, dashed, thick] (-0.3,0.8) -- (2.3,-1.8);
+  \foreach \row [count=\r] in {{1,4},{2,5},{3,6}} \foreach \v [count=\c] in \row {
+    \pgfmathsetmacro{\col}{\c==1 ? "qmorange" : "qmteal"}
+    \node[font=\small, fill=\col!25, inner sep=1pt] at (\c-0.5,-\r+1) {\v};}
+  \node[font=\small] at (1,1.1) {③ $A^{\mathsf{T}}$（$3 \times 2$）};
+  \end{scope}
+  \node[font=\small, text=qmred, anchor=west, align=left] at (9.8,-0.6) {④ 紅色虛線：主對角線\\\quad 上的 1、5 位置不變};
+\end{tikzpicture}
+\caption{轉置＝沿主對角線翻過來。① $A$ 的第 1 橫列（橙色 1、2、3）和第 2 橫列（綠色 4、5、6）；② 轉置；
+③ 橙色的一排變成 $A^{\mathsf{T}}$ 的第 1 直行，綠色的一排變成第 2 直行；④ 主對角線上的元素（1 和 5）留在原位，其他元素以對角線為鏡子交換位置。}
+\label{fig:chmi-transpose}
+\end{figure}
+
+\subsection{轉置的用處}
+
+\textbf{一、直行向量和橫列向量互換。}直行向量 $\vec{v}$ 的轉置是橫列向量 $\vec{v}^{\mathsf{T}}$。
+這讓第 3 章的點積可以寫成矩陣乘法：
+\begin{equation}
+  \vec{u}\cdot\vec{v} = \vec{u}^{\mathsf{T}}\vec{v} = \begin{pmatrix} u_1 & u_2 & u_3 \end{pmatrix}\begin{pmatrix} v_1 \\ v_2 \\ v_3 \end{pmatrix} = u_1v_1 + u_2v_2 + u_3v_3
+  \label{eq:chmi-dot}
+\end{equation}
+
+\begin{symlist}
+  \vec{u}^{\mathsf{T}} & $\vec{u}$ 轉置，變成 $1 \times 3$ 的橫列向量。 \\
+  \vec{u}^{\mathsf{T}}\vec{v} & $(1 \times 3)(3 \times 1)$，內側 3 = 3 可以相乘，結果是 $1 \times 1$ 矩陣，也就是一個數——點積。
+\end{symlist}
+
+\textbf{二、對稱矩陣。}若 $A^{\mathsf{T}} = A$，稱 $A$ 為\kw{對稱矩陣}{symmetric matrix}：以主對角線為鏡子，兩邊的數相同（$a_{ij} = a_{ji}$）。
+例子：一條直路上有三個巴士站甲、乙、丙，位置分別在 0、2、5 km。站與站之間的距離表是
+\[
+  D = \begin{pmatrix} 0 & 2 & 5 \\ 2 & 0 & 3 \\ 5 & 3 & 0 \end{pmatrix}\ \mathrm{km}, \qquad D^{\mathsf{T}} = D.
+\]
+甲到乙的距離當然等於乙到甲的距離，所以距離表一定對稱。物理中，「$i$ 對 $j$ 的影響等於 $j$ 對 $i$ 的影響」的情況（例如兩個用彈簧連接的物體互相的拉力，牛頓第三定律）都會產生對稱矩陣。
+第 15 章會證明對稱矩陣有特別好的性質，量子力學的可觀測量也要求是（複數版本的）對稱矩陣。
+
+\textbf{三、乘積的轉置要反轉次序。}
+\begin{equation}
+  (AB)^{\mathsf{T}} = B^{\mathsf{T}}A^{\mathsf{T}}
+  \label{eq:chmi-ABT}
+\end{equation}
+
+\begin{symlist}
+  (AB)^{\mathsf{T}} & 先把 $A$、$B$ 乘好，再轉置。 \\
+  B^{\mathsf{T}}A^{\mathsf{T}} & 先各自轉置，再相乘，但\textbf{次序反過來}（$B^{\mathsf{T}}$ 在左）。和反矩陣的 $(AB)^{-1} = B^{-1}A^{-1}$ 一樣，是「穿脫鞋襪」的規則。
+\end{symlist}
+
+用第 \ref{sec:chmi-mm} 節的例子驗證（$A$ 是 $2 \times 3$，$B$ 是 $3 \times 2$，$AB$ 的兩個橫列是 $(5\ \ 1)$、$(4\ \ 2)$）：
+\[
+  B^{\mathsf{T}}A^{\mathsf{T}}
+  = \begin{pmatrix} 3 & 2 & 1 \\ 1 & 1 & 0 \end{pmatrix}\begin{pmatrix} 1 & -1 \\ 0 & 3 \\ 2 & 1 \end{pmatrix}
+  = \begin{pmatrix} 3 + 0 + 2 & -3 + 6 + 1 \\ 1 + 0 + 0 & -1 + 3 + 0 \end{pmatrix}
+  = \begin{pmatrix} 5 & 4 \\ 1 & 2 \end{pmatrix} = (AB)^{\mathsf{T}} \ \ \checkmark
+\]
+為什麼次序要反？大小就告訴你：$A^{\mathsf{T}}$ 是 $3 \times 2$、$B^{\mathsf{T}}$ 是 $2 \times 3$，$A^{\mathsf{T}}B^{\mathsf{T}}$ 會是 $3 \times 3$，而 $(AB)^{\mathsf{T}}$ 是 $2 \times 2$——只有 $B^{\mathsf{T}}A^{\mathsf{T}}$ 大小對得上。
+
+\textbf{四、旋轉矩陣的轉置就是它的反矩陣。}把式 \eqref{eq:chmi-rotation} 轉置：
+\[
+  R(\theta)^{\mathsf{T}} = \begin{pmatrix} \cos\theta & \sin\theta \\ -\sin\theta & \cos\theta \end{pmatrix} = R(-\theta) = R(\theta)^{-1}.
+\]
+（第二個等號用了 $\cos(-\theta) = \cos\theta$、$\sin(-\theta) = -\sin\theta$。）求一般矩陣的反矩陣要算行列式、要除法，但旋轉矩陣只要「翻一翻」——這是因為它的兩個直行互相垂直、長度都是 1。
+這類矩陣叫\textbf{正交矩陣}，第 14、15 章會再遇到它們。
+
+\conceptcard{轉置}{transpose}
+{把矩陣的橫列和直行對調（沿主對角線翻轉）得到 $A^{\mathsf{T}}$，$(A^{\mathsf{T}})_{ij} = a_{ji}$，大小由 $m \times n$ 變成 $n \times m$。}
+{成績表由「每橫列一位同學」變成「每橫列一科」；直行向量變橫列向量，點積 $\vec{u}^{\mathsf{T}}\vec{v}$；距離表 $D^{\mathsf{T}} = D$；$R(\theta)^{\mathsf{T}} = R(-\theta)$。}
+{資料分析時常要把表格「行列互換」（試算表軟件的「轉置貼上」功能）；最小平方法擬合直線（第 19 章）的核心公式要用到 $A^{\mathsf{T}}A$；判斷一個矩陣是否對稱。}
+{轉置像把一張透明的表格\textbf{沿對角線翻過來看}：左下角的數翻到右上角，對角線上的數留在原地。}
+
+\begin{simplebox}
+  轉置就是「橫的變直的、直的變橫的」：第 1 橫列變成第 1 直行，如此類推。地址 $(i, j)$ 的數搬到 $(j, i)$。
+  轉置後不變的矩陣叫對稱矩陣，像距離表一樣「甲對乙＝乙對甲」。兩個矩陣相乘後轉置，要把次序倒過來。
+\end{simplebox}
+
+\begin{think}[常見誤解：「轉置就是把矩陣轉 $90^\circ$。」]
+  不是。比較下面三個矩陣：
+  \[
+    \underbrace{\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}}_{\text{原來}}, \qquad
+    \underbrace{\begin{pmatrix} 3 & 1 \\ 4 & 2 \end{pmatrix}}_{\text{整張表順時針轉 } 90^\circ}, \qquad
+    \underbrace{\begin{pmatrix} 1 & 3 \\ 2 & 4 \end{pmatrix}}_{\text{轉置}}.
+  \]轉置是沿主對角線\textbf{翻面}（像鏡射），主對角線上的數（1 和 4）不動；轉 $90^\circ$ 則會把它們也搬走。
+\end{think}
+
+\begin{think}[常見誤解：「$(AB)^{\mathsf{T}} = A^{\mathsf{T}}B^{\mathsf{T}}$。」]
+  次序錯了。正確是 $B^{\mathsf{T}}A^{\mathsf{T}}$（式 \eqref{eq:chmi-ABT}）。對非方陣，錯誤的次序連大小都對不上，最容易用來檢查。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section*{本章小結}
+\addcontentsline{toc}{section}{本章小結}\markright{本章小結}
+% ------------------------------------------------------------
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+節 & 核心概念 & 關鍵式子／規則 \\
+\midrule
+\S13.1 矩陣是什麼 & 數字排成長方形表格；大小 $m \times n$（先橫列後直行）；元素的地址 & $a_{ij}$：第 $i$ 橫列、第 $j$ 直行 \\
+\S13.2 加法與純量乘法 & 大小相同才能相加；純量乘遍每一格 & $(A + B)_{ij} = a_{ij} + b_{ij}$；$(kA)_{ij} = k\,a_{ij}$ \\
+\S13.3 矩陣乘向量 & 加權求和；每一橫列和向量做點積；也等於直行的加權和 & $(A\vec{x})_i = a_{i1}x_1 + \cdots + a_{in}x_n$ \\
+\S13.4 矩陣乘矩陣 & 橫列配直行；內側大小相同；$AB$ 是先 $B$ 後 $A$；$AB \neq BA$ & $(m \times n)(n \times p) = m \times p$ \\
+\S13.5 單位矩陣 & 對角線為 1、其餘為 0；什麼都不做；對角矩陣＝各方向伸縮 & $AI = IA = A$ \\
+\S13.6 聯立方程 & 方程組寫成矩陣方程；消去法與回代；唯一解／無解／無限多解 & $A\vec{x} = \vec{b}$ \\
+\S13.7 行列式 & 判斷唯一解；兩直行圍成的平行四邊形面積；正負號＝方向 & $\det A = ad - bc$ \\
+\S13.8 反矩陣 & 「除以矩陣」＝左乘反矩陣；$\det A = 0$ 時不存在 & $A^{-1} = \frac{1}{ad - bc}\tabmat{ d & -b \\ -c & a }$ \\
+\S13.9 平面變換 & 直行＝$\hat{x}$、$\hat{y}$ 的去向；伸縮、旋轉、鏡射；$|\det|$＝面積倍數 & $R(\theta) = \tabmat{ \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta }$ \\
+\S13.10 轉置 & 橫列與直行對調；對稱矩陣；乘積轉置要反序 & $(A^{\mathsf{T}})_{ij} = a_{ji}$；$(AB)^{\mathsf{T}} = B^{\mathsf{T}}A^{\mathsf{T}}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{重要公式}
+\addcontentsline{toc}{section}{重要公式}\markright{重要公式}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.3}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+名稱 & 公式 & 條件／備註 \\
+\midrule
+矩陣乘向量 & $\tabmat{ a & b \\ c & d }\tabmat{ x \\ y } = \tabmat{ ax + by \\ cx + dy }$ & 直行數＝分量數 \\
+矩陣乘法 & $\tabmat{ a & b \\ c & d }\tabmat{ e & f \\ g & h } = \tabmat{ ae + bg & af + bh \\ ce + dg & cf + dh }$ & 一般 $AB \neq BA$ \\
+單位矩陣 & $I = \tabmat{ 1 & 0 \\ 0 & 1 }$ & $AI = IA = A$ \\
+行列式 & $\det A = ad - bc$ & $|\det A|$＝面積倍數 \\
+反矩陣 & $A^{-1} = \frac{1}{ad - bc}\tabmat{ d & -b \\ -c & a }$ & $\det A \neq 0$ \\
+解方程組 & $\vec{x} = A^{-1}\vec{b}$ & $A^{-1}$ 在左邊 \\
+旋轉矩陣 & $R(\theta) = \tabmat{ \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta }$ & 逆時針；$\det = 1$；$R^{\mathsf{T}} = R^{-1}$ \\
+乘積的反矩陣與轉置 & $(AB)^{-1} = B^{-1}A^{-1}$，$(AB)^{\mathsf{T}} = B^{\mathsf{T}}A^{\mathsf{T}}$ & 次序反轉 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{中英關鍵字}
+\addcontentsline{toc}{section}{中英關鍵字}\markright{中英關鍵字}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l @{\qquad} l l@{}}
+\toprule
+中文 & English & 中文 & English \\
+\midrule
+矩陣 & matrix & 單位矩陣 & identity matrix \\
+元素 & entry, element & 對角矩陣 & diagonal matrix \\
+橫列 & row & 係數矩陣 & coefficient matrix \\
+直行 & column & 消去法 & elimination \\
+大小 & size & 回代 & back substitution \\
+方陣 & square matrix & 行列式 & determinant \\
+主對角線 & main diagonal & 反矩陣（逆矩陣） & inverse matrix \\
+直行向量 & column vector & 可逆 & invertible \\
+橫列向量 & row vector & 奇異矩陣 & singular matrix \\
+零矩陣 & zero matrix & 線性變換 & linear transformation \\
+純量 & scalar & 旋轉矩陣 & rotation matrix \\
+加權求和 & weighted sum & 轉置 & transpose \\
+矩陣乘法 & matrix multiplication & 對稱矩陣 & symmetric matrix \\
+交換律 & commutative law & 像素 & pixel \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題}
+\addcontentsline{toc}{section}{習題}\markright{習題}
+% ------------------------------------------------------------
+
+\par\textbf{基礎題}\nopagebreak
+\begin{enumerate}[label=\textbf{13.\arabic*}]
+  \item 設 $A$ 的第 1 橫列是 $(3\ \ {-2}\ \ 0\ \ 5)$，第 2 橫列是 $(1\ \ 4\ \ {-1}\ \ 2)$。
+        (a) $A$ 的大小是多少？(b) 寫出 $a_{14}$、$a_{21}$、$a_{23}$。$a_{32}$ 存在嗎？
+        (c) 寫出 $2 \times 3$ 矩陣 $B$，其中 $b_{ij} = 2i - j$。
+  \item 設 $A = \begin{pmatrix} 1 & -2 \\ 3 & 0 \end{pmatrix}$，$B = \begin{pmatrix} 4 & 1 \\ -1 & 2 \end{pmatrix}$。計算 $A + B$ 和 $3A - 2B$。
+  \item 茶餐廳三張枱分別點了：第 1 枱奶茶 2 杯、多士 1 份、公仔麵 1 碗；第 2 枱奶茶 3 杯、多士 2 份；第 3 枱奶茶 1 杯、公仔麵 2 碗。
+        奶茶每杯 18 元、多士每份 15 元、公仔麵每碗 28 元。把計算寫成矩陣乘向量，求每枱的帳單。
+  \item 設 $A = \begin{pmatrix} 2 & 1 \\ 0 & 3 \end{pmatrix}$，$B = \begin{pmatrix} 1 & -1 \\ 4 & 2 \end{pmatrix}$。用手算格式計算 $AB$ 和 $BA$，並比較。
+  \item $A$ 是 $2 \times 3$，$B$ 是 $3 \times 3$，$C$ 是 $3 \times 1$，$D$ 是 $1 \times 2$。
+        下列乘積哪些有定義？有定義的，結果是什麼大小？$AB$、$BA$、$BC$、$CD$、$DA$、$AC$、$CA$。
+  \item 一家人買了 2 張成人票和 3 張小童票，共 270 元；另一家買了 3 張成人票和 1 張小童票，共 265 元。
+        把問題寫成 $A\vec{x} = \vec{b}$，用消去法求成人票和小童票的價錢。
+  \item (a) 求由向量 $(4, 1)$ 和 $(2, 3)$ 圍成的平行四邊形面積。(b) 向量 $(2, -1)$ 和 $(-4, 2)$ 圍成的面積是多少？說明原因。
+  \item 求 $A = \begin{pmatrix} 4 & 3 \\ 1 & 1 \end{pmatrix}$ 的反矩陣，驗證 $A^{-1}A = I$，並用它解 $A\vec{x} = (10, 3)$。
+\end{enumerate}
+
+\par\vspace{0pt plus 6\baselineskip}\penalty-300\vspace{0pt plus -6\baselineskip}\textbf{進階題}\nopagebreak
+\begin{enumerate}[label=\textbf{13.\arabic*}, resume]
+  \item 用消去法解 $x + 2y + z = 8$，$2x + y - z = 1$，$3x - y + 2z = 7$。
+  \item 設 $A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$，$B = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}$。計算 $(A + B)^2$ 和 $A^2 + 2AB + B^2$，兩者相等嗎？為什麼？
+  \item $k$ 取什麼值時，$\begin{pmatrix} k & 2 \\ 3 & k + 1 \end{pmatrix}$ 沒有反矩陣？這時以它為係數矩陣的方程組會怎樣？
+  \item 設 $A$ 的兩個橫列是 $(1\ \ 2\ \ 0)$、$({-1}\ \ 3\ \ 4)$。求 $A^{\mathsf{T}}$、$AA^{\mathsf{T}}$ 和 $A^{\mathsf{T}}A$，並說明為什麼後兩者都是對稱矩陣。
+  \item 證明任何兩個 $2 \times 2$ 對角矩陣都可以交換；再舉例說明一個對角矩陣和一個旋轉矩陣不一定可以交換。
+\end{enumerate}
+
+\par\vspace{0pt plus 6\baselineskip}\penalty-300\vspace{0pt plus -6\baselineskip}\textbf{物理應用題}\nopagebreak
+\begin{enumerate}[label=\textbf{13.\arabic*}, resume]
+  \item 電飯煲功率 $0.7\ \mathrm{kW}$、熱水爐 $3\ \mathrm{kW}$、電腦 $0.2\ \mathrm{kW}$。家庭甲一個月分別用了 30、20、100 小時，家庭乙用了 45、10、150 小時。
+        求兩個家庭這三種電器的用電量（度），以及假設每度電 1.3 元時的電費。
+  \item 一個球向上拋，$t = 1, 2, 3\ \mathrm{s}$ 時的高度分別是 $20.1$、$25.4$、$20.9\ \mathrm{m}$。設 $h = h_0 + v_0t + ct^2$，
+        求 $h_0$、$v_0$ 和加速度 $a = 2c$。
+  \item 兩個講者的聲音強度是 $s_1$、$s_2$。兩個麥克風的讀數是 $m_1 = s_1 + 0.4s_2$，$m_2 = 0.3s_1 + s_2$。
+        若讀數是 $m_1 = 1.9$、$m_2 = 1.45$，用反矩陣求 $s_1$、$s_2$。
+\end{enumerate}
+
+\par\vspace{0pt plus 6\baselineskip}\penalty-300\vspace{0pt plus -6\baselineskip}\textbf{思考題}\nopagebreak
+\begin{enumerate}[label=\textbf{13.\arabic*}, resume]
+  \item 設 $M_x$ 是以 $x$ 軸為鏡的鏡射、$M_{=}$ 是以 $y = x$ 為鏡的鏡射。(a) 計算 $M_xM_x$，解釋結果。
+        (b) 計算 $M_xM_{=}$ 和 $M_{=}M_x$，它們各是什麼變換？(c) 用行列式解釋為什麼「兩次鏡射」會變成旋轉。
+  \item 某同學說：「解 $A\vec{x} = \vec{b}$ 很簡單，$\vec{x} = \frac{\vec{b}}{A}$。同樣，$XA = B$ 的解是 $X = \frac{B}{A}$，和 $AX = B$ 的解一樣。」
+        指出錯誤，並用 $A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$、$B = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ 說明。
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題詳解}
+\addcontentsline{toc}{section}{習題詳解}\markright{習題詳解}
+% ------------------------------------------------------------
+
+\begin{solbox}{13.1}{大小與元素}
+\textbf{題目：}$A$ 的兩個橫列是 $(3\ \ {-2}\ \ 0\ \ 5)$、$(1\ \ 4\ \ {-1}\ \ 2)$。求大小、$a_{14}$、$a_{21}$、$a_{23}$，$a_{32}$ 是否存在；寫出 $b_{ij} = 2i - j$ 的 $2 \times 3$ 矩陣。
+
+\sollabel{思路}考 \S\ref{sec:chmi-what} 的「先橫列、後直行」：大小是「橫列數 × 直行數」，$a_{ij}$ 是第 $i$ 橫列、第 $j$ 直行。
+
+\sollabel{步驟}(a) 兩個橫列，每個橫列 4 個數（4 個直行）：大小 $2 \times 4$。
+(b) $a_{14}$：第 1 橫列第 4 個數 $= 5$；$a_{21}$：第 2 橫列第 1 個數 $= 1$；$a_{23}$：第 2 橫列第 3 個數 $= -1$。
+$a_{32}$ 要第 3 橫列，但 $A$ 只有 2 個橫列，所以不存在。
+(c) 逐格代入：$i = 1$ 時 $2 - 1, 2 - 2, 2 - 3 = 1, 0, -1$；$i = 2$ 時 $4 - 1, 4 - 2, 4 - 3 = 3, 2, 1$。
+\[
+  B = \begin{pmatrix} 1 & 0 & -1 \\ 3 & 2 & 1 \end{pmatrix}.
+\]
+
+\sollabel{答案}$2 \times 4$；$a_{14} = 5$、$a_{21} = 1$、$a_{23} = -1$；$a_{32}$ 不存在；$B$ 如上。
+
+\sollabel{檢查與意義}$B$ 每向右一格減 1（因為 $-j$），每向下一格加 2（因為 $2i$），規律和公式一致。地址的兩個數字就像「第幾排、第幾號」座位。
+
+\sollabel{常見錯誤}把 $a_{21}$ 讀成「第 2 直行、第 1 橫列」（得到 $-2$）；或把大小寫成 $4 \times 2$。
+\end{solbox}
+
+\begin{solbox}{13.2}{加法與純量乘法}
+\textbf{題目：}$A = \begin{pmatrix} 1 & -2 \\ 3 & 0 \end{pmatrix}$，$B = \begin{pmatrix} 4 & 1 \\ -1 & 2 \end{pmatrix}$，求 $A + B$ 和 $3A - 2B$。
+
+\sollabel{思路}式 \eqref{eq:chmi-add} 和 \eqref{eq:chmi-scalar}：對應位置相加；純量乘遍每一格。兩者都是 $2 \times 2$，可以相加。
+
+\sollabel{步驟}
+\[
+  A + B = \begin{pmatrix} 1 + 4 & -2 + 1 \\ 3 - 1 & 0 + 2 \end{pmatrix} = \begin{pmatrix} 5 & -1 \\ 2 & 2 \end{pmatrix};
+  \quad
+  3A = \begin{pmatrix} 3 & -6 \\ 9 & 0 \end{pmatrix},\ 2B = \begin{pmatrix} 8 & 2 \\ -2 & 4 \end{pmatrix}.
+\]
+\[
+  3A - 2B = \begin{pmatrix} 3 - 8 & -6 - 2 \\ 9 - (-2) & 0 - 4 \end{pmatrix} = \begin{pmatrix} -5 & -8 \\ 11 & -4 \end{pmatrix}.
+\]
+
+\sollabel{答案}$A + B = \begin{pmatrix} 5 & -1 \\ 2 & 2 \end{pmatrix}$，$3A - 2B = \begin{pmatrix} -5 & -8 \\ 11 & -4 \end{pmatrix}$。
+
+\sollabel{檢查與意義}抽查一格：地址 $(2, 1)$，$3 \times 3 - 2 \times (-1) = 9 + 2 = 11$ \ensuremath{\checkmark}。每一格只和同一地址的格子打交道，所以可以一格一格獨立檢查。
+
+\sollabel{常見錯誤}$9 - (-2)$ 算成 7（負負得正漏了）；或只把第一橫列乘 3。
+\end{solbox}
+
+\begin{solbox}{13.3}{茶餐廳帳單}
+\textbf{題目：}三張枱的點菜數量和單價（奶茶 18、多士 15、公仔麵 28 元），求每枱帳單。
+
+\sollabel{思路}每枱帳單＝「數量 × 單價」的加權求和（\S\ref{sec:chmi-mv}）。橫列是枱、直行是食物，直行的次序要和單價向量的次序一致。
+
+\sollabel{步驟}
+\[
+  \begin{pmatrix} 2 & 1 & 1 \\ 3 & 2 & 0 \\ 1 & 0 & 2 \end{pmatrix}\begin{pmatrix} 18 \\ 15 \\ 28 \end{pmatrix}
+  = \begin{pmatrix} 2 \times 18 + 1 \times 15 + 1 \times 28 \\ 3 \times 18 + 2 \times 15 + 0 \times 28 \\ 1 \times 18 + 0 \times 15 + 2 \times 28 \end{pmatrix}
+  = \begin{pmatrix} 36 + 15 + 28 \\ 54 + 30 + 0 \\ 18 + 0 + 56 \end{pmatrix}
+  = \begin{pmatrix} 79 \\ 84 \\ 74 \end{pmatrix}.
+\]
+
+\sollabel{答案}第 1、2、3 枱分別是 79、84、74 元。
+
+\sollabel{檢查與意義}單位：件 × 元每件＝元 \ensuremath{\checkmark}。三枱合共 237 元；也可以先算每種食物的總數（6 杯、3 份、3 碗），$6 \times 18 + 3 \times 15 + 3 \times 28 = 237$ \ensuremath{\checkmark}，兩種算法一致。
+
+\sollabel{常見錯誤}沒有點的食物要填 0，不能把那一格留空或刪掉，否則直行會錯位；或者只相乘不相加。
+\end{solbox}
+
+\begin{solbox}{13.4}{$AB$ 與 $BA$}
+\textbf{題目：}$A = \begin{pmatrix} 2 & 1 \\ 0 & 3 \end{pmatrix}$，$B = \begin{pmatrix} 1 & -1 \\ 4 & 2 \end{pmatrix}$，計算 $AB$、$BA$。
+
+\sollabel{思路}\S\ref{sec:chmi-mm} 的四步：大小 $(2 \times 2)(2 \times 2)$ 可乘，答案 $2 \times 2$；每格＝左邊橫列配右邊直行。
+
+\sollabel{步驟}$AB$：$(1, 1)$：$(2\ \ 1)\cdot(1, 4) = 2 + 4 = 6$；$(1, 2)$：$(2\ \ 1)\cdot(-1, 2) = -2 + 2 = 0$；
+$(2, 1)$：$(0\ \ 3)\cdot(1, 4) = 12$；$(2, 2)$：$(0\ \ 3)\cdot(-1, 2) = 6$。
+
+$BA$：$(1, 1)$：$(1\ \ {-1})\cdot(2, 0) = 2$；$(1, 2)$：$(1\ \ {-1})\cdot(1, 3) = 1 - 3 = -2$；
+$(2, 1)$：$(4\ \ 2)\cdot(2, 0) = 8$；$(2, 2)$：$(4\ \ 2)\cdot(1, 3) = 4 + 6 = 10$。
+
+\sollabel{答案}
+\[
+  AB = \begin{pmatrix} 6 & 0 \\ 12 & 6 \end{pmatrix}, \qquad BA = \begin{pmatrix} 2 & -2 \\ 8 & 10 \end{pmatrix}, \qquad AB \neq BA.
+\]
+
+\sollabel{檢查與意義}用行列式檢查：$\det A = 2 \times 3 - 1 \times 0 = 6$，$\det B = 1 \times 2 - (-1) \times 4 = 6$；
+$\det(AB) = 6 \times 6 - 0 \times 12 = 36$，$\det(BA) = 2 \times 10 - (-2) \times 8 = 36$，都等於 $\det A \times \det B = 36$ \ensuremath{\checkmark}
+（面積先放大 6 倍、再放大 6 倍）。雖然 $AB \neq BA$，兩者的行列式相等——次序影響形狀，但不影響面積倍數。
+
+\sollabel{常見錯誤}把 $BA$ 當成 $AB$ 的另一種寫法而不重算；或計算時用了 $A$ 的直行配 $B$ 的橫列（那是 $BA$ 的算法）。
+\end{solbox}
+
+\begin{solbox}{13.5}{大小的配合}
+\textbf{題目：}$A$ $2 \times 3$、$B$ $3 \times 3$、$C$ $3 \times 1$、$D$ $1 \times 2$。$AB$、$BA$、$BC$、$CD$、$DA$、$AC$、$CA$ 哪些有定義？大小多少？
+
+\sollabel{思路}式 \eqref{eq:chmi-sizes} 的骨牌規則：內側兩數相等才能乘，答案取外側兩數。
+
+\sollabel{步驟}$AB$：$(2 \times 3)(3 \times 3)$，內側 3 = 3，得 $2 \times 3$。
+$BA$：$(3 \times 3)(2 \times 3)$，內側 3 與 2 不等，沒有定義。
+$BC$：$(3 \times 3)(3 \times 1)$，得 $3 \times 1$。
+$CD$：$(3 \times 1)(1 \times 2)$，內側 1 = 1，得 $3 \times 2$。
+$DA$：$(1 \times 2)(2 \times 3)$，得 $1 \times 3$。
+$AC$：$(2 \times 3)(3 \times 1)$，得 $2 \times 1$。
+$CA$：$(3 \times 1)(2 \times 3)$，1 與 2 不等，沒有定義。
+
+\sollabel{答案}$AB$：$2 \times 3$；$BC$：$3 \times 1$；$CD$：$3 \times 2$；$DA$：$1 \times 3$；$AC$：$2 \times 1$；$BA$、$CA$ 沒有定義。
+
+\sollabel{檢查與意義}$CD$ 很有趣：一個直行向量乘一個橫列向量，得到一整個矩陣（每格是一對分量的乘積）。
+這說明大小的規則純粹由「配對」決定，和直覺上「向量比矩陣小」無關。
+
+\sollabel{常見錯誤}比較了外側而不是內側；或以為 $AB$ 有定義，$BA$ 就一定有定義。
+\end{solbox}
+
+\begin{solbox}{13.6}{門票價錢}
+\textbf{題目：}2 張成人票和 3 張小童票共 270 元；3 張成人票和 1 張小童票共 265 元。求票價。
+
+\sollabel{思路}設成人票 $x$ 元、小童票 $y$ 元，寫成 $A\vec{x} = \vec{b}$，用 \S\ref{sec:chmi-system} 的消去法。
+
+\sollabel{步驟}
+\[
+  \begin{pmatrix} 2 & 3 \\ 3 & 1 \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} 270 \\ 265 \end{pmatrix}.
+\]
+消去 $y$：把第 2 條乘 3，得 $9x + 3y = 795$；減去第 1 條：$7x = 525$，$x = 75$。
+回代第 2 條：$y = 265 - 3 \times 75 = 40$。
+
+\sollabel{答案}成人票 75 元，小童票 40 元。
+
+\sollabel{檢查與意義}$2 \times 75 + 3 \times 40 = 150 + 120 = 270$ \ensuremath{\checkmark}；$3 \times 75 + 40 = 265$ \ensuremath{\checkmark}。
+行列式 $2 \times 1 - 3 \times 3 = -7 \neq 0$，所以本來就知道會有唯一解。小童票比成人票便宜，合理。
+
+\sollabel{常見錯誤}把第 1 條寫成 $3x + 2y$（係數次序和未知數次序不一致）；消去時只把左邊乘 3，忘了右邊也要乘。
+\end{solbox}
+
+\begin{solbox}{13.7}{平行四邊形面積}
+\textbf{題目：}(a) $(4, 1)$、$(2, 3)$ 圍成的面積；(b) $(2, -1)$、$(-4, 2)$ 圍成的面積。
+
+\sollabel{思路}把兩個向量當作矩陣的兩個直行，面積＝$|\det|$（式 \eqref{eq:chmi-area}）。
+
+\sollabel{步驟}(a) $\det\begin{pmatrix} 4 & 2 \\ 1 & 3 \end{pmatrix} = 4 \times 3 - 2 \times 1 = 10$。
+(b) $\det\begin{pmatrix} 2 & -4 \\ -1 & 2 \end{pmatrix} = 2 \times 2 - (-4)(-1) = 4 - 4 = 0$。
+
+\sollabel{答案}(a) 面積 10；(b) 面積 0，因為 $(-4, 2) = -2 \times (2, -1)$，兩向量在同一直線上（方向相反），「平行四邊形」被壓扁成線段。
+
+\sollabel{檢查與意義}(a) 可用圖 \ref{fig:chmi-area} 的方法檢查：外框 $6 \times 4 = 24$，減去 $2 \times \frac{1}{2}(4 \times 1) = 4$、$2 \times \frac{1}{2}(2 \times 3) = 6$、$2 \times (2 \times 1) = 4$，得 $24 - 14 = 10$ \ensuremath{\checkmark}。
+正號表示由 $(4, 1)$ 逆時針轉到 $(2, 3)$。(b) 以這兩個向量為直行的方程組不會有唯一解。
+
+\sollabel{常見錯誤}把向量當作橫列寫（其實結果一樣，因為轉置不改變 $2 \times 2$ 行列式，但初學者常因此弄錯交叉相乘的配對）；(b) 中 $(-4)(-1)$ 的符號算錯，得到 8。
+\end{solbox}
+
+\begin{solbox}{13.8}{求反矩陣並解方程組}
+\textbf{題目：}求 $A = \begin{pmatrix} 4 & 3 \\ 1 & 1 \end{pmatrix}$ 的反矩陣，驗證，並解 $A\vec{x} = (10, 3)$。
+
+\sollabel{思路}式 \eqref{eq:chmi-inverse22}：主對角對調、副對角變號、除以行列式；然後 $\vec{x} = A^{-1}\vec{b}$。
+
+\sollabel{步驟}$\det A = 4 \times 1 - 3 \times 1 = 1$。
+\[
+  A^{-1} = \frac{1}{1}\begin{pmatrix} 1 & -3 \\ -1 & 4 \end{pmatrix}, \qquad
+  A^{-1}A = \begin{pmatrix} 4 - 3 & 3 - 3 \\ -4 + 4 & -3 + 4 \end{pmatrix} = I \ \checkmark,
+\]
+\[
+  \vec{x} = \begin{pmatrix} 1 & -3 \\ -1 & 4 \end{pmatrix}\begin{pmatrix} 10 \\ 3 \end{pmatrix} = \begin{pmatrix} 1 \\ 2 \end{pmatrix}.
+\]
+
+\sollabel{答案}$A^{-1} = \begin{pmatrix} 1 & -3 \\ -1 & 4 \end{pmatrix}$；$\vec{x} = (1, 2)$。
+
+\sollabel{檢查與意義}代回：$4 \times 1 + 3 \times 2 = 10$ \ensuremath{\checkmark}，$1 + 2 = 3$ \ensuremath{\checkmark}。行列式是 1，反矩陣的元素都是整數；行列式為 1 表示 $A$ 不改變面積，它的反矩陣也不改變面積。
+
+\sollabel{常見錯誤}把整個矩陣的四個元素都變號；或忘記除以行列式（這題碰巧是 1，所以不影響，但一般會錯）；或把 $A^{-1}$ 乘在 $\vec{b}$ 的右邊。
+\end{solbox}
+
+\begin{solbox}{13.9}{三個未知數}
+\textbf{題目：}解 $x + 2y + z = 8$ (1)，$2x + y - z = 1$ (2)，$3x - y + 2z = 7$ (3)。
+
+\sollabel{思路}\S\ref{sec:chmi-system} 的消去法：先用 (1) 消去 (2)、(3) 的 $x$，再消去 $y$，最後回代。
+
+\sollabel{步驟}(2) $-$ 2(1)：$-3y - 3z = -15$，即 $y + z = 5$ (2$'$)。
+(3) $-$ 3(1)：$-7y - z = -17$ (3$'$)。
+(3$'$) $+$ (2$'$)：$-6y = -12$，$y = 2$。回代 (2$'$)：$z = 3$。回代 (1)：$x = 8 - 4 - 3 = 1$。
+
+\sollabel{答案}$(x, y, z) = (1, 2, 3)$。
+
+\sollabel{檢查與意義}(1) $1 + 4 + 3 = 8$ \ensuremath{\checkmark}；(2) $2 + 2 - 3 = 1$ \ensuremath{\checkmark}；(3) $3 - 2 + 6 = 7$ \ensuremath{\checkmark}。
+三個平面交於一點 $(1, 2, 3)$。第一輪把 $3 \times 3$ 問題縮小成 $2 \times 2$，這就是「剝洋蔥」。
+
+\sollabel{常見錯誤}(3) $-$ 3(1) 時，$-z - 3z$ 算成 $-2z$（應是 $2z - 3z = -z$）；右邊忘記一起減。
+\end{solbox}
+
+\begin{solbox}{13.10}{$(A + B)^2$ 的陷阱}
+\textbf{題目：}$A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$，$B = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}$。比較 $(A + B)^2$ 和 $A^2 + 2AB + B^2$。
+
+\sollabel{思路}$(A + B)^2 = A^2 + AB + BA + B^2$。只有 $AB = BA$ 時才等於 $A^2 + 2AB + B^2$（\S\ref{sec:chmi-mm} 的常見誤解）。
+
+\sollabel{步驟}$A + B = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$，$(A + B)^2 = \begin{pmatrix} 4 + 1 & 2 + 2 \\ 2 + 2 & 1 + 4 \end{pmatrix} = \begin{pmatrix} 5 & 4 \\ 4 & 5 \end{pmatrix}$。
+
+$A^2 = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix}$，$B^2 = \begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix}$，$AB = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$，$BA = \begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix}$。
+
+$A^2 + 2AB + B^2 = \begin{pmatrix} 1 + 4 + 1 & 2 + 2 + 0 \\ 0 + 2 + 2 & 1 + 2 + 1 \end{pmatrix} = \begin{pmatrix} 6 & 4 \\ 4 & 4 \end{pmatrix}$。
+
+\sollabel{答案}不相等：$(A + B)^2 = \begin{pmatrix} 5 & 4 \\ 4 & 5 \end{pmatrix} \neq \begin{pmatrix} 6 & 4 \\ 4 & 4 \end{pmatrix}$。
+
+\sollabel{檢查與意義}差 $= AB - BA = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$，正是兩者的差異來源。又 $A^2 + AB + BA + B^2 = \begin{pmatrix} 5 & 4 \\ 4 & 5 \end{pmatrix}$ \ensuremath{\checkmark}。
+中學代數的很多公式暗中用了交換律，搬到矩陣時要重新檢查。
+
+\sollabel{常見錯誤}直接套用 $(a + b)^2$ 公式；或把 $A^2$ 算成「每格平方」$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$。
+\end{solbox}
+
+\begin{solbox}{13.11}{什麼時候沒有反矩陣}
+\textbf{題目：}$k$ 取什麼值時，$\begin{pmatrix} k & 2 \\ 3 & k + 1 \end{pmatrix}$ 沒有反矩陣？此時方程組會怎樣？
+
+\sollabel{思路}沒有反矩陣 $\iff$ 行列式為 0（\S\ref{sec:chmi-inverse}）。
+
+\sollabel{步驟}$\det = k(k + 1) - 2 \times 3 = k^2 + k - 6 = (k + 3)(k - 2)$。令它為 0：$k = 2$ 或 $k = -3$。
+
+\sollabel{答案}$k = 2$ 或 $k = -3$。此時方程組沒有唯一解：視乎右邊，要麼無解、要麼有無限多解。
+
+\sollabel{檢查與意義}$k = 2$：矩陣兩個橫列是 $(2\ \ 2)$、$(3\ \ 3)$，第 2 橫列是第 1 橫列的 1.5 倍，兩條方程的直線平行或重合 \ensuremath{\checkmark}。
+$k = -3$：橫列 $(-3\ \ 2)$、$(3\ \ {-2})$，第 2 橫列是第 1 橫列的 $-1$ 倍 \ensuremath{\checkmark}。幾何上，矩陣把平面壓扁成一條線，無法倒回。
+
+\sollabel{常見錯誤}解二次方程時只找到一個根；或以為「元素中有 0 才沒有反矩陣」。
+\end{solbox}
+
+\begin{solbox}{13.12}{轉置與對稱矩陣}
+\textbf{題目：}$A$ 的橫列是 $(1\ \ 2\ \ 0)$、$({-1}\ \ 3\ \ 4)$。求 $A^{\mathsf{T}}$、$AA^{\mathsf{T}}$、$A^{\mathsf{T}}A$，並解釋為何後兩者對稱。
+
+\sollabel{思路}轉置：橫列變直行（式 \eqref{eq:chmi-transpose}）。對稱性用 $(AB)^{\mathsf{T}} = B^{\mathsf{T}}A^{\mathsf{T}}$ 證明。
+
+\sollabel{步驟}
+\[
+  A^{\mathsf{T}} = \begin{pmatrix} 1 & -1 \\ 2 & 3 \\ 0 & 4 \end{pmatrix}, \quad
+  AA^{\mathsf{T}} = \begin{pmatrix} 1 + 4 + 0 & -1 + 6 + 0 \\ -1 + 6 + 0 & 1 + 9 + 16 \end{pmatrix} = \begin{pmatrix} 5 & 5 \\ 5 & 26 \end{pmatrix},
+\]
+\[
+  A^{\mathsf{T}}A = \begin{pmatrix} 2 & -1 & -4 \\ -1 & 13 & 12 \\ -4 & 12 & 16 \end{pmatrix}.
+\]
+（例如 $A^{\mathsf{T}}A$ 的 $(2, 3)$ 格：$A^{\mathsf{T}}$ 第 2 橫列 $(2\ \ 3)$ 配 $A$ 第 3 直行 $(0, 4)$，得 12。）
+對稱的原因：$(AA^{\mathsf{T}})^{\mathsf{T}} = (A^{\mathsf{T}})^{\mathsf{T}}A^{\mathsf{T}} = AA^{\mathsf{T}}$（轉置兩次回到原樣）；$A^{\mathsf{T}}A$ 同理。
+
+\sollabel{答案}如上；$AA^{\mathsf{T}}$ 是 $2 \times 2$、$A^{\mathsf{T}}A$ 是 $3 \times 3$，都對稱。
+
+\sollabel{檢查與意義}$AA^{\mathsf{T}}$ 的 $(i, j)$ 格是 $A$ 第 $i$ 橫列和第 $j$ 橫列的點積，而點積 $\vec{u}\cdot\vec{v} = \vec{v}\cdot\vec{u}$，所以必然對稱；
+對角線 5、26 是各橫列長度的平方（$1^2 + 2^2 = 5$）。$A^{\mathsf{T}}A$ 在第 19 章最小平方法中會出現。
+
+\sollabel{常見錯誤}以為 $AA^{\mathsf{T}} = A^{\mathsf{T}}A$（連大小都不同）；轉置時把橫列寫成倒序。
+\end{solbox}
+
+\begin{solbox}{13.13}{對角矩陣可以交換}
+\textbf{題目：}證明兩個 $2 \times 2$ 對角矩陣可以交換；舉例說明對角矩陣和旋轉矩陣不一定可以交換。
+
+\sollabel{思路}直接用式 \eqref{eq:chmi-product22} 計算一般的對角矩陣；反例用 \S\ref{sec:chmi-transform} 的幾何直覺。
+
+\sollabel{步驟}
+\[
+  \begin{pmatrix} p & 0 \\ 0 & q \end{pmatrix}\begin{pmatrix} r & 0 \\ 0 & s \end{pmatrix}
+  = \begin{pmatrix} pr + 0 & 0 + 0 \\ 0 + 0 & 0 + qs \end{pmatrix} = \begin{pmatrix} pr & 0 \\ 0 & qs \end{pmatrix}.
+\]
+交換次序得 $\begin{pmatrix} rp & 0 \\ 0 & sq \end{pmatrix}$。普通數乘法可交換（$pr = rp$，$qs = sq$），所以兩者相等。
+
+反例：$D = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$（橫向拉長 2 倍），$R = R(90^\circ)$。
+$DR = \begin{pmatrix} 0 & -2 \\ 1 & 0 \end{pmatrix}$，$RD = \begin{pmatrix} 0 & -1 \\ 2 & 0 \end{pmatrix}$，不相等。
+
+\sollabel{答案}對角矩陣之間可交換；對角矩陣與旋轉矩陣一般不可交換。
+
+\sollabel{檢查與意義}幾何上：兩次「各方向獨立伸縮」互不干擾；但「先轉再橫向拉長」拉長的是原本直向的東西，「先拉長再轉」拉長的是原本橫向的東西，結果不同。
+例如 $\hat{x}$：$DR\hat{x} = D(0, 1) = (0, 1)$，$RD\hat{x} = R(2, 0) = (0, 2)$。
+
+\sollabel{常見錯誤}只用一對具體數字驗證就說「證明了」——證明要用一般的字母 $p, q, r, s$。
+\end{solbox}
+
+\begin{solbox}{13.14}{用電量與電費}
+\textbf{題目：}電飯煲 0.7 kW、熱水爐 3 kW、電腦 0.2 kW；甲用 30、20、100 小時，乙用 45、10、150 小時。求用電量和電費（每度 1.3 元）。
+
+\sollabel{思路}能量＝功率 × 時間，總量是加權求和：時數矩陣乘功率向量（式 \eqref{eq:chmi-energy}）；電費再乘上純量 1.3。
+
+\sollabel{步驟}
+\[
+  \begin{pmatrix} 30 & 20 & 100 \\ 45 & 10 & 150 \end{pmatrix}\begin{pmatrix} 0.7 \\ 3 \\ 0.2 \end{pmatrix}
+  = \begin{pmatrix} 21 + 60 + 20 \\ 31.5 + 30 + 30 \end{pmatrix} = \begin{pmatrix} 101 \\ 91.5 \end{pmatrix}\ \mathrm{kWh};
+\]
+\[
+  1.3 \times \begin{pmatrix} 101 \\ 91.5 \end{pmatrix} = \begin{pmatrix} 131.3 \\ 118.95 \end{pmatrix}\ \text{元}.
+\]
+
+\sollabel{答案}甲 101 度、約 131.3 元；乙 91.5 度、約 119.0 元。
+
+\sollabel{檢查與意義}單位：h × kW ＝ kWh，kWh × 元每 kWh ＝ 元 \ensuremath{\checkmark}。雖然乙用電腦和電飯煲較多，但甲的熱水爐多用了 10 小時，功率 3 kW 的熱水爐貢獻了 30 度差距——
+加權求和中，權重（功率）大的項影響最大。這提示節能應先從大功率電器入手。
+
+\sollabel{常見錯誤}把時數矩陣的直行次序和功率向量的次序弄錯；忘記 kW 和 W 的換算（若功率以瓦特給出，要先除以 1000）。
+\end{solbox}
+
+\begin{solbox}{13.15}{由三個高度求重力加速度}
+\textbf{題目：}$t = 1, 2, 3\ \mathrm{s}$ 時高度 20.1、25.4、20.9 m，$h = h_0 + v_0t + ct^2$。求 $h_0$、$v_0$、$a$。
+
+\sollabel{思路}和式 \eqref{eq:chmi-ball} 同一形式：係數矩陣的橫列是 $(1\ \ t\ \ t^2)$，用消去法。
+
+\sollabel{步驟}
+\[
+  \begin{pmatrix} 1 & 1 & 1 \\ 1 & 2 & 4 \\ 1 & 3 & 9 \end{pmatrix}\begin{pmatrix} h_0 \\ v_0 \\ c \end{pmatrix} = \begin{pmatrix} 20.1 \\ 25.4 \\ 20.9 \end{pmatrix}.
+\]
+第 2 條減第 1 條：$v_0 + 3c = 5.3$；第 3 條減第 2 條：$v_0 + 5c = -4.5$。相減：$2c = -9.8$，$c = -4.9\ \si{\metre\per\second\squared}$。
+$v_0 = 5.3 + 14.7 = 20\ \si{\metre\per\second}$；$h_0 = 20.1 - 20 + 4.9 = 5\ \mathrm{m}$。
+
+\sollabel{答案}$h_0 = 5\ \mathrm{m}$，$v_0 = 20\ \si{\metre\per\second}$（向上），$a = 2c = -9.8\ \si{\metre\per\second\squared}$（向下，大小為 $g$）。
+
+\sollabel{檢查與意義}代回 $t = 2$：$5 + 40 - 19.6 = 25.4$ \ensuremath{\checkmark}。最高點在速度為零時：$v = v_0 + at = 0$，$t = \frac{20}{9.8} \approx 2.04\ \mathrm{s}$，
+所以 $t = 2\ \mathrm{s}$ 時的高度最大、$t = 1$ 和 $3$ 大致對稱，合理。
+
+\sollabel{常見錯誤}把 $c$ 當成加速度（忘記 $a = 2c$，得到 4.9）；或第二輪相減時符號出錯。
+\end{solbox}
+
+\begin{solbox}{13.16}{分離兩個聲音}
+\textbf{題目：}$m_1 = s_1 + 0.4s_2$，$m_2 = 0.3s_1 + s_2$，$m_1 = 1.9$、$m_2 = 1.45$。用反矩陣求 $s_1$、$s_2$。
+
+\sollabel{思路}這是反問題（\S\ref{sec:chmi-inverse}）：$\vec{m} = A\vec{s}$，所以 $\vec{s} = A^{-1}\vec{m}$。
+
+\sollabel{步驟}$A = \begin{pmatrix} 1 & 0.4 \\ 0.3 & 1 \end{pmatrix}$，$\det A = 1 - 0.12 = 0.88$。
+\[
+  \vec{s} = \frac{1}{0.88}\begin{pmatrix} 1 & -0.4 \\ -0.3 & 1 \end{pmatrix}\begin{pmatrix} 1.9 \\ 1.45 \end{pmatrix}
+  = \frac{1}{0.88}\begin{pmatrix} 1.9 - 0.58 \\ -0.57 + 1.45 \end{pmatrix}
+  = \frac{1}{0.88}\begin{pmatrix} 1.32 \\ 0.88 \end{pmatrix} = \begin{pmatrix} 1.5 \\ 1.0 \end{pmatrix}.
+\]
+
+\sollabel{答案}$s_1 = 1.5$，$s_2 = 1.0$。
+
+\sollabel{檢查與意義}代回：$1.5 + 0.4 = 1.9$ \ensuremath{\checkmark}，$0.45 + 1 = 1.45$ \ensuremath{\checkmark}。
+$\det = 0.88$ 接近 1，表示兩個麥克風的資訊差異大，分離效果好；若兩個麥克風放在同一位置，兩個橫列會幾乎相同，$\det$ 接近 0，就很難分開兩個聲音。
+
+\sollabel{常見錯誤}忘記除以行列式 0.88；或把 $A^{-1}$ 的副對角線元素也對調了位置。
+\end{solbox}
+
+\begin{solbox}{13.17}{兩次鏡射}
+\textbf{題目：}$M_x$、$M_{=}$ 分別以 $x$ 軸、直線 $y = x$ 為鏡。(a) $M_xM_x$；(b) $M_xM_{=}$、$M_{=}M_x$；(c) 用行列式解釋。
+
+\sollabel{思路}用矩陣乘法計算，再用「直行＝$\hat{x}$、$\hat{y}$ 的去向」讀出是什麼變換（\S\ref{sec:chmi-transform}）。
+
+\sollabel{步驟}(a) $M_xM_x = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} = I$。
+(b) $M_xM_{=} = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$：$\hat{x} \to (0, -1)$，$\hat{y} \to (1, 0)$，是\textbf{順時針}轉 $90^\circ$，即 $R(-90^\circ)$。
+$M_{=}M_x = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} = R(90^\circ)$，逆時針轉 $90^\circ$。
+(c) $\det M_x = \det M_{=} = -1$。兩次變換的面積倍數相乘：$(-1)(-1) = +1$，面積不變而且「翻面兩次等於沒有翻面」，所以結果是不翻面、不改面積的變換——旋轉。
+
+\sollabel{答案}(a) $I$；(b) $M_xM_{=} = R(-90^\circ)$，$M_{=}M_x = R(90^\circ)$；(c) 兩個 $-1$ 相乘得 $+1$。
+
+\sollabel{檢查與意義}(a) 照兩次同一面鏡子，回到原樣，所以 $M_x^{-1} = M_x$。(b) 兩個次序給出相反的旋轉，又一次說明矩陣乘法不能交換。
+類比：左右手套翻面一次變成另一隻手，再翻一次又變回原來那隻——兩次翻面只剩「轉了方向」。萬花筒裡兩面鏡子造出旋轉對稱的圖案，原理正是如此。
+
+\sollabel{常見錯誤}把 $M_xM_{=}$ 理解為「先 $M_x$ 後 $M_{=}$」（應是先 $M_{=}$）；把順時針和逆時針弄反。
+\end{solbox}
+
+\begin{solbox}{13.18}{為什麼不能寫 $\frac{B}{A}$}
+\textbf{題目：}指出「$\vec{x} = \frac{\vec{b}}{A}$，$XA = B$ 和 $AX = B$ 的解都是 $\frac{B}{A}$」的錯誤，並用 $A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$、$B = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ 說明。
+
+\sollabel{思路}「除以」要改成「乘上反矩陣」，而矩陣乘法不能交換，所以乘在左邊還是右邊很重要（\S\ref{sec:chmi-inverse}）。
+
+\sollabel{步驟}$AX = B$：兩邊\textbf{左}乘 $A^{-1}$，$X = A^{-1}B$。$XA = B$：兩邊\textbf{右}乘 $A^{-1}$，$X = BA^{-1}$。
+$\det A = 1$，$A^{-1} = \begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix}$。
+\[
+  A^{-1}B = \begin{pmatrix} -1 & 1 \\ 1 & 0 \end{pmatrix}, \qquad BA^{-1} = \begin{pmatrix} 0 & 1 \\ 1 & -1 \end{pmatrix}.
+\]
+
+\sollabel{答案}錯誤有二：(1) 矩陣沒有除法，分數線 $\frac{B}{A}$ 沒有定義；(2) 兩條方程的解不同，$AX = B$ 的解是 $A^{-1}B$，$XA = B$ 的解是 $BA^{-1}$，本例中兩者確實不相等。
+
+\sollabel{檢查與意義}驗證 $A(A^{-1}B) = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} -1 & 1 \\ 1 & 0 \end{pmatrix} = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} = B$ \ensuremath{\checkmark}。
+類比：「把一段影片倒帶」要看那個動作是在影片開頭還是結尾加上去的——在開頭加的要從開頭撤銷，在結尾加的要從結尾撤銷，不能混為一談。
+
+\sollabel{常見錯誤}以為數字的規則 $\frac{b}{a} = a^{-1}b = ba^{-1}$ 對矩陣也成立；或忘記先檢查 $\det A \neq 0$。
+\end{solbox}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{下一章預告}
+\addcontentsline{toc}{section}{下一章預告}\markright{下一章預告}
+% ------------------------------------------------------------
+
+\begin{bridge}[下一章]
+  本章認識了矩陣這種「數字表格」，學會了它的基本運算：加法、乘向量、乘矩陣、單位矩陣、$2 \times 2$ 的行列式和反矩陣、平面上的變換和轉置。
+  但我們大多只處理了兩個或三個未知數，而且留下了幾個「為什麼」：矩陣乘法為什麼偏偏這樣定義？三個以上未知數時，消去法怎樣有系統地進行？
+  $3 \times 3$ 的行列式和反矩陣是什麼？
+  \textbf{第 14 章「線性代數 I：向量空間與矩陣」}會把第 3 章的箭頭和本章的直行向量推廣到任意 $n$ 維，
+  把消去法整理成一般的\textbf{高斯消去法}，說明矩陣乘法就是「變換的合成」，並介紹行列式和反矩陣的一般理論，以及線性獨立、基底、維度等概念——
+  最後還會看到一個驚人的想法：\textbf{函數也可以看成向量}。
+\end{bridge}

@@ -1,0 +1,3787 @@
+% ============================================================
+%  冊 F  第五章  對稱與守恆
+%  循環座標與廣義動量、能量函數 h、平移與旋轉對稱、
+%  諾特定理、h 與 T + V 的分別、對稱在現代物理中的地位。
+% ============================================================
+\chapter{對稱與守恆}
+\label{ch:f5}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 由拉格朗日量 $L$ 定義\kw{廣義動量}{generalized momentum} $p_i = \pd{L}{\qd_i}$，
+        並用「把 $L$ 寫出來，逐個座標檢查它有沒有出現」的方法，判斷哪些座標是\kw{循環座標}{cyclic coordinate}，
+        立即寫出相應的守恆量（不用解任何微分方程）；
+  \item 明白廣義動量\textbf{不一定}是「質量乘速度」：它可以是角動量，也可以包含磁場的貢獻（$m\dot x - qBy$），
+        並明白同一個系統是否有循環座標，取決於\textbf{座標選得好不好}；
+  \item 定義\kw{能量函數}{energy function} $h = \sum_i \qd_i p_i - L$（又叫\kw{雅可比積分}{Jacobi integral}），
+        一步一步證明 $\td{h}{t} = -\pd{L}{t}$，從而得出「$L$ 不顯含時間 $\Rightarrow$ $h$ 守恆」；
+  \item 用\kw{歐拉齊次函數定理}{Euler's theorem on homogeneous functions} 證明：動能是速度的二次式、位能與速度無關時，$h = T + V$；
+  \item 說明\kw{空間平移對稱}{spatial translation symmetry} $\Rightarrow$ 動量守恆、\kw{旋轉對稱}{rotational symmetry} $\Rightarrow$ 角動量守恆，
+        並會判斷「只有部分對稱」（例如重力場中只有水平平移對稱）時，哪一個分量守恆；
+  \item 陳述並證明\kw{諾特定理}{Noether's theorem}：每一個連續對稱對應一個守恆量 $Q = \sum_i p_i K_i - F$；
+        會用它找出不明顯的守恆量（螺旋對稱、伽利略推動與質心定理）；
+  \item 認識艾米·諾特（Emmy Noether）的生平與貢獻；
+  \item 分辨四種情況：$h = T + V$ 且守恆、$h = T + V$ 但不守恆、$h \neq T + V$ 但守恆、兩者皆否，
+        並用\textbf{轉動鐵線上的珠子}和\textbf{轉動圓環上的珠子}具體計算；
+  \item 說出對稱在量子力學（守恆量與哈密頓算符對易、簡併）、粒子物理（電荷守恆與\kw{規範對稱}{gauge symmetry}）和相對論中的地位。
+\end{enumerate}
+\end{keyidea}
+
+\begin{keyidea}[本章目標（續）：本章不需要的東西]
+本章沒有新的數學工具，只反覆用到冊A 的偏導數、全導數、鏈式法則（冊A 第 5、9 章），以及第 3 章的歐拉—拉格朗日方程。
+最深的兩段——諾特定理的一般證明（含全導數項的推廣）和規範對稱的一瞥——標為「（選讀）」，跳過不影響第 6 章以後的閱讀。
+\end{keyidea}
+
+\begin{keyidea}[本章的故事線]
+第 3、4 章教會了我們「寫出 $L$，求偏導，得到運動方程」。可是運動方程往往很難解：雙擺、陀螺、三體問題，連牛頓也解不出來。
+本章換一個問題：\textbf{就算解不出運動，我們能不能先知道「什麼東西永遠不變」？}
+
+答案藏在 $L$ 的形狀裏。如果 $L$ 裏面根本沒有某個座標 $q$，那個座標對應的「廣義動量」就永遠不變（\S\ref{sec:f5-cyclic}）。
+如果 $L$ 裏面沒有時間 $t$，一個叫 $h$ 的量就永遠不變——它通常就是能量（\S\ref{sec:f5-energy}）。
+「$L$ 不含 $x$」的意思是：把整個系統搬到別處，物理不變——這是空間平移對稱，它給出動量守恆（\S\ref{sec:f5-translation}）；
+「$L$ 不含角度 $\varphi$」的意思是：把系統轉一個角度，物理不變——旋轉對稱給出角動量守恆（\S\ref{sec:f5-rotation}）。
+1918 年，艾米·諾特把這些例子統一成一條定理：\textbf{每一個連續對稱，都對應一個守恆量}（\S\ref{sec:f5-noether}）。
+然後我們回頭看一些「不聽話」的例子：轉動鐵線上的珠子，它的 $h$ 守恆，但 $h$ 不是能量；能量反而不守恆（\S\ref{sec:f5-h-not-E}）。
+最後看看對稱這個想法怎樣成為二十世紀物理的主角：量子力學的守恆量、電荷守恆與規範對稱、相對論的時空對稱（\S\ref{sec:f5-modern}）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.3cm, align=center, font=\small, minimum height=1.45cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) at (0,0) {\S5.1 循環座標\\\textbf{$\pd{L}{q} = 0 \Rightarrow p$ 守恆}};
+  \node[sec] (s2) at (5.8,0) {\S5.2 時間平移\\\textbf{能量函數 $h$}};
+  \node[sec] (s3) at (11.6,0) {\S5.3 空間平移\\\textbf{動量守恆}};
+  \node[sec] (s4) at (11.6,-3.7) {\S5.4 旋轉\\\textbf{角動量守恆}};
+  \node[sec, draw=qmred, fill=qmred!6] (s5) at (5.8,-3.7) {\S5.5 諾特定理\\\textbf{對稱 $\Leftrightarrow$ 守恆量}};
+  \node[sec] (s6) at (0,-3.7) {\S5.6 $h \neq T + V$\\\textbf{轉動鐵線、圓環}};
+  \node[sec] (s7) at (0,-7.4) {\S5.7 現代物理\\\textbf{量子、粒子、相對論}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s8) at (5.8,-7.4) {第 6、7 章\\\textbf{中心力：$\ell$ 與 $E$ 守恆}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s9) at (11.6,-7.4) {第 11、12 章\\\textbf{哈密頓、泊松括號}};
+  \draw (s1) -- node[above, q] {$L$ 不含 $t$\\又如何？} (s2);
+  \draw (s2) -- node[above, q] {「不含 $x$」\\的物理意義？} (s3);
+  \draw (s3) -- node[left, q] {搬動換成\\轉動呢？} (s4);
+  \draw (s4) -- node[above, q] {背後是同\\一條定理？} (s5);
+  \draw (s5) -- node[above, q] {$h$ 一定\\是能量嗎？} (s6);
+  \draw (s6) -- node[right, q] {對稱在今天的\\物理有多重要？} (s7);
+  \draw (s7) -- node[above, q] {用守恆量\\解中心力問題} (s8);
+  \draw[dashed] (s5) -- node[above, q, sloped] {守恆量的\\更深結構} (s9);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。紅框的 \S5.5（諾特定理）是本章的核心：
+前四節是它的具體例子，後兩節是它的延伸。綠框是本章結果的主要用途：第 6、7 章用角動量和能量守恆把中心力問題化成一維問題；
+第 11、12 章用泊松括號重新表達「守恆」。}
+\label{fig:f5-map}
+\end{figure}
+
+\begin{think}[本章用到的數學：一張清單]
+本章用到的數學全部在冊A 學過，但會在第一次用到時再用 \texttt{數學小提醒} 框重溫：
+\begin{itemize}
+  \item \textbf{偏導數與全導數}（冊A 第 5、9 章）：$\pd{L}{q}$（只讓 $q$ 變，其他變數不動）和 $\td{L}{t}$（沿着真實運動，所有變數一起隨時間變）的分別，
+        是 \S\ref{sec:f5-energy} 的關鍵。在 \S\ref{sec:f5-energy} 的 \texttt{數學小提醒} 中從零重溫。
+  \item \textbf{多變數的鏈式法則}（冊A 第 9 章）：$\td{}{t}L(q, \qd, t) = \pd{L}{q}\qd + \pd{L}{\qd}\ddot q + \pd{L}{t}$。
+  \item \textbf{乘積法則}（冊A 第 5 章）：$\td{}{t}(pq) = \dot p\,q + p\,\dot q$，用於能量函數和諾特定理的證明。
+  \item \textbf{一階小量近似}（冊A 第 6 章泰勒展開）：$\cos\varepsilon \approx 1$、$\sin\varepsilon \approx \varepsilon$、
+        $f(x + \varepsilon) \approx f(x) + \varepsilon f'(x)$。\S\ref{sec:f5-rotation}、\S\ref{sec:f5-noether} 用它描述「無窮小的轉動或平移」。
+  \item \textbf{齊次函數}：\S\ref{sec:f5-energy} 用到一個簡單事實：若把所有速度都乘以 $\lambda$，動能就乘以 $\lambda^2$。屆時從零證明。
+  \item \textbf{複數的相位}（冊A 第 11 章、冊E 第 2 章）：\S\ref{sec:f5-modern} 談電荷守恆時用到 $\ee^{\ii\alpha}$ 代表「轉一個相位」。
+\end{itemize}
+\textbf{（選讀）}部分：\S\ref{sec:f5-noether} 中諾特定理的推廣（容許 $L$ 改變一個全導數）、伽利略推動的守恆量；
+\S\ref{sec:f5-modern} 中規範對稱的推導。這些部分跳過不影響後面各章。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{循環座標與廣義動量}
+\label{sec:f5-cyclic}
+% ------------------------------------------------------------
+
+\begin{bridge}
+第 4 章結束時，我們已經能處理約束、非保守力、磁場和轉動參考系：幾乎任何力學系統都可以寫出拉格朗日量 $L$，再由歐拉—拉格朗日方程得到運動方程。
+但「寫得出方程」不等於「解得出方程」。本節介紹分析力學中第一個、也是最實用的「偷懶工具」：
+\textbf{只要看一眼 $L$，就能知道有些量永遠不變}，而不用解任何微分方程。
+\end{bridge}
+
+\subsection{動機：解不出運動，但知道什麼不變}
+
+先回想冊B 的兩個經驗。
+
+\textbf{經驗一：冰上溜冰者。}兩個溜冰者在光滑冰面上互相推開。推的過程中力的大小怎樣變化，我們完全不知道；
+但我們知道\textbf{總動量}推開前後都是零，所以兩人的速度之比等於質量的反比（冊B 第 7 章）。
+
+\textbf{經驗二：花式溜冰的轉體。}選手把張開的手臂收回，轉速由每秒約 1 圈增至每秒約 3 圈。肌肉怎樣用力，我們不知道；
+但我們知道\textbf{角動量}不變，所以轉動慣量變小，角速度就變大（冊B 第 9 章）。
+
+兩個經驗的共同點是：\textbf{細節不知道，但有一個量守恆，守恆就足夠回答問題。}
+在牛頓力學中，要知道「什麼守恆」，必須先分析所有的力：動量守恆要求外力為零；角動量守恆要求外力矩為零。
+每一個新系統都要重新分析一次。
+
+拉格朗日力學提供了一個更快的方法：寫出 $L$ 後，\textbf{逐個座標檢查它是否在 $L$ 中出現}。
+不出現的座標，自動給出一個守恆量。本節就是學這個方法。
+
+\subsection{複習：廣義座標、廣義速度與歐拉—拉格朗日方程}
+
+先重溫第 1、3 章的記號。描述一個系統所需的獨立變數 $q_1, q_2, \ldots, q_n$ 叫\textbf{廣義座標}；
+它們可以是長度（$x$、$r$），也可以是角度（$\theta$、$\varphi$）。在字母上加一點表示對時間求導：
+\begin{equation}
+  \qd_i \equiv \td{q_i}{t}, \qquad \ddot q_i \equiv \td{^2 q_i}{t^2},
+  \label{eq:f5-qdot}
+\end{equation}
+\begin{symlist}
+  q_i & 第 $i$ 個廣義座標（長度用 m，角度用 rad）；$i = 1, 2, \ldots, n$，$n$ 是自由度數目（第 1 章） \\
+  \qd_i & 第 $i$ 個\textbf{廣義速度}：$q_i$ 隨時間的變化率（單位是 $q_i$ 的單位乘 \si{\per\second}，例如 \si{\metre\per\second} 或 \si{\radian\per\second}） \\
+  \ddot q_i & $q_i$ 的二階導數（廣義加速度） \\
+  \equiv & 「定義為」
+\end{symlist}
+拉格朗日量 $L(q, \qd, t) = T - V$（動能減位能；本冊位能用 $V$，相當於冊B 的 $E_{\mathrm p}$），運動由\textbf{歐拉—拉格朗日方程}決定（第 3 章）：
+\begin{equation}
+  \td{}{t}\left(\pd{L}{\qd_i}\right) = \pd{L}{q_i}, \qquad i = 1, 2, \ldots, n .
+  \label{eq:f5-EL}
+\end{equation}
+\begin{symlist}
+  L & 拉格朗日量 $T - V$（單位 J），是 $q_i$、$\qd_i$ 和時間 $t$ 的函數 \\[4pt]
+  \pd{L}{\qd_i} & 把 $L$ 對 $\qd_i$ 求偏導數：其他所有 $q$、$\qd$ 和 $t$ 都當作常數 \\[4pt]
+  \pd{L}{q_i} & 把 $L$ 對 $q_i$ 求偏導數 \\[4pt]
+  \td{}{t} & 沿着真實運動對時間求全導數（第 3 章）
+\end{symlist}
+
+\subsection{廣義動量的定義}
+
+方程 \eqref{eq:f5-EL} 左邊括號裏的量出現得太頻繁，值得給它一個名字。
+
+\begin{definition}[廣義動量]
+與廣義座標 $q_i$ 對應的\kw{廣義動量}{generalized momentum}（又叫\kw{正則動量}{canonical momentum}、\kw{共軛動量}{conjugate momentum}）定義為
+\begin{equation}
+  p_i \equiv \pd{L}{\qd_i} .
+  \label{eq:f5-p-def}
+\end{equation}
+\begin{symlist}
+  p_i & 與 $q_i$ \textbf{共軛}的廣義動量；單位 $=$ $L$ 的單位除以 $\qd_i$ 的單位 \\[4pt]
+  \pd{L}{\qd_i} & $L$ 對廣義速度 $\qd_i$ 的偏導數（式 \eqref{eq:f5-EL} 左邊括號內的量）
+\end{symlist}
+用了這個名字，歐拉—拉格朗日方程 \eqref{eq:f5-EL} 可以寫得很短：
+\begin{equation}
+  \dot p_i = \pd{L}{q_i} .
+  \label{eq:f5-pdot}
+\end{equation}
+\begin{symlist}
+  \dot p_i & 廣義動量隨時間的變化率 $\td{p_i}{t}$ \\[4pt]
+  \pd{L}{q_i} & 有時叫\textbf{廣義力}（第 4 章的 $Q_i$ 是非保守部分；這裏是由 $L$ 給出的部分）
+\end{symlist}
+\end{definition}
+
+式 \eqref{eq:f5-pdot} 讀起來就像牛頓第二定律「動量的變化率 $=$ 力」，只是「動量」和「力」都換成了廣義的版本。
+下面三個例子說明廣義動量可以是很不同的東西。
+
+\textbf{例 (i)：直角座標中的自由粒子。}$L = \frac{1}{2}m\dot x^2$。對 $\dot x$ 求偏導數：
+\[
+  p_x = \pd{L}{\dot x} = \pd{}{\dot x}\left(\frac{1}{2}m\dot x^2\right) = \frac{1}{2}m \cdot 2\dot x = m\dot x .
+\]
+就是冊B 的動量（線動量），單位 \si{\kilogram\metre\per\second}。
+
+\textbf{例 (ii)：極座標中的平面粒子。}第 1 章已求得極座標下的動能 $T = \frac{1}{2}m(\dot r^2 + r^2\dot\theta^2)$。若位能 $V(r)$ 只與距離有關，
+\[
+  L = \frac{1}{2}m(\dot r^2 + r^2\dot\theta^2) - V(r).
+\]
+與角度 $\theta$ 共軛的動量：
+\[
+  p_\theta = \pd{L}{\dot\theta} = \frac{1}{2}m r^2 \cdot 2\dot\theta = m r^2\dot\theta .
+\]
+這是\textbf{角動量}（冊B 第 9 章的 $I\omega$，其中 $I = mr^2$、$\omega = \dot\theta$），單位 \si{\kilogram\square\metre\per\second}，與線動量的單位不同。
+所以「廣義動量」不一定是質量乘速度——與角度共軛的動量是角動量。
+
+\textbf{例 (iii)：磁場中的帶電粒子。}第 4 章 \S4.4 寫過：電荷 $q_e$ 在磁場中，$L = \frac{1}{2}m v^2 + q_e\vec v \cdot \vec A$。取均勻磁場 $\vec B = B\hat z$ 和向量位 $\vec A = (-By, 0, 0)$，
+\[
+  L = \frac{1}{2}m(\dot x^2 + \dot y^2 + \dot z^2) - q_e B y \dot x ,
+\]
+\[
+  p_x = \pd{L}{\dot x} = m\dot x - q_e B y .
+\]
+多了一項 $-q_e B y$！廣義動量包含了磁場的貢獻，不再等於 $m\dot x$。我們在例題~5.4 會看到這一項的物理意義。
+（本章用 $q_e$ 表示電荷，避免與廣義座標 $q$ 混淆。）
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % (i)
+  \begin{scope}
+    \draw[thick, qmgray] (-1.6,0) -- (1.6,0);
+    \fill[qmblue] (0,0) circle (0.18);
+    \draw[->, very thick, qmorange] (0.25,0) -- (1.3,0) node[above] {$\dot x$};
+    \draw[->] (-1.6,-0.6) -- (1.7,-0.6) node[right] {$x$};
+    \node[align=center] at (0,-1.6) {(i) 直線上的粒子\\$p_x = m\dot x$\\（線動量，\si{\kilogram\metre\per\second}）};
+  \end{scope}
+  % (ii)
+  \begin{scope}[xshift=5.2cm]
+    \fill (0,0) circle (0.06);
+    \draw[dashed, qmgray] (0,0) circle (1.1);
+    \draw[thick] (0,0) -- (40:1.1);
+    \fill[qmblue] (40:1.1) circle (0.16);
+    \draw[->, very thick, qmorange] (40:1.1) -- ++(130:0.9) node[above] {$r\dot\theta$};
+    \draw[->, qmteal] (0.45,0) arc[start angle=0, end angle=40, radius=0.45];
+    \node[qmteal] at (20:0.72) {$\theta$};
+    \node at (60:0.45) {$r$};
+    \draw[->] (-0.2,0) -- (1.6,0);
+    \node[align=center] at (0,-1.6) {(ii) 極座標\\$p_\theta = mr^2\dot\theta$\\（角動量，\si{\kilogram\square\metre\per\second}）};
+  \end{scope}
+  % (iii)
+  \begin{scope}[xshift=10.4cm]
+    \foreach \x in {-1.2,-0.6,0,0.6,1.2} \foreach \y in {-0.5,0.1,0.7} \node[qmgray, font=\scriptsize] at (\x,\y) {$\odot$};
+    \fill[qmblue] (0,1.25) circle (0.16);
+    \draw[->, very thick, qmorange] (0.2,1.25) -- (1.2,1.25) node[right] {$\dot x$};
+    \node[font=\scriptsize, qmgray] at (1.5,-0.5) {$\vec B$};
+    \node[align=center] at (0,-1.6) {(iii) 均勻磁場中\\$p_x = m\dot x - q_e B y$\\（含磁場貢獻）};
+  \end{scope}
+\end{tikzpicture}
+\caption{同一個定義 $p_i = \pd{L}{\qd_i}$，在三個系統中給出三種很不同的「動量」：(i) 線動量；(ii) 角動量；(iii) 帶有磁場項的正則動量。
+廣義動量的單位由 $L$ 的單位（J）除以 $\qd_i$ 的單位決定，所以與角度共軛的動量單位是 \si{\joule\second}，即 \si{\kilogram\square\metre\per\second}。}
+\label{fig:f5-three-momenta}
+\end{figure}
+
+\subsection{循環座標：$L$ 不含 $q_i$ 時 $p_i$ 守恆}
+
+現在看式 \eqref{eq:f5-pdot}：$\dot p_i = \pd{L}{q_i}$。如果某一個座標 $q_k$ \textbf{根本沒有出現在 $L$ 中}（$L$ 可以含 $\qd_k$，但不含 $q_k$ 本身），
+那麼把 $L$ 對 $q_k$ 求偏導數得零，於是
+\begin{equation}
+  \pd{L}{q_k} = 0 \quad \Longrightarrow \quad \dot p_k = 0 \quad \Longrightarrow \quad p_k = \pd{L}{\qd_k} = \text{常數}.
+  \label{eq:f5-cyclic}
+\end{equation}
+\begin{symlist}
+  q_k & 不在 $L$ 中出現的廣義座標，叫\textbf{循環座標}（也叫\kw{可忽略座標}{ignorable coordinate}） \\
+  p_k & 與 $q_k$ 共軛的廣義動量；它在整個運動過程中保持不變 \\
+  \text{常數} & 由初始條件決定的數值：開始時 $p_k$ 是多少，以後永遠是多少
+\end{symlist}
+
+\begin{definition}[循環座標]
+若拉格朗日量 $L(q_1, \ldots, q_n, \qd_1, \ldots, \qd_n, t)$ 不含某個座標 $q_k$（即 $\pd{L}{q_k} = 0$），則 $q_k$ 叫\kw{循環座標}{cyclic coordinate}。
+與循環座標共軛的廣義動量 $p_k$ 是\kw{運動常數}{constant of motion}（守恆量）。
+\end{definition}
+
+「循環」這個名字來自歷史：最早的例子是天文學中的角度（例如行星的方位角），角度轉一圈回到原處，像一個「循環」。
+今天這個名字只是習慣，循環座標不一定是角度（例如自由粒子的 $x$）。英文的另一個名字 \textit{ignorable}（可忽略）更貼切：
+這個座標在 $L$ 中可以被忽略。
+
+\begin{keyidea}[循環座標的判斷方法（可操作）]
+\begin{enumerate}
+  \item 選好廣義座標，寫出 $L = T - V$；
+  \item \textbf{逐個座標問}：「這個字母（不帶點的）有沒有在 $L$ 中出現？」
+        注意：$\dot q_k$ 出現是允許的，只看 $q_k$ 本身；
+  \item 沒有出現的就是循環座標；把 $L$ 對它的速度求偏導數，得到的 $p_k$ 就是守恆量；
+  \item 把「$p_k = $ 初始值」當作一條已知方程，用來簡化其他方程。
+\end{enumerate}
+\end{keyidea}
+
+\subsection{套用判斷方法：三個由淺入深的例子}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % (a) 拋體
+  \begin{scope}
+    \draw[thick] (-0.2,0) -- (3.2,0);
+    \draw[->] (0,0) -- (0,2.4) node[left] {$y$};
+    \draw[->] (0,0) -- (3.4,0) node[below] {$x$};
+    \draw[qmorange, thick, domain=0:3, samples=40] plot (\x, {2.4*\x/3*(1-\x/3)*2.5});
+    \fill[qmblue] (1.0,1.33) circle (0.12);
+    \draw[->, thick, qmred] (1.0,1.2) -- (1.0,0.55) node[right, font=\scriptsize] {$mg$};
+    \node[align=center, font=\footnotesize] at (1.6,-1.3) {(a) 拋體\\$L = \frac{1}{2}m(\dot x^2 + \dot y^2) - mgy$\\\textcolor{qmteal}{$x$ 循環} \quad \textcolor{qmred}{$y$ 不循環}};
+  \end{scope}
+  % (b) 中心力
+  \begin{scope}[xshift=6.4cm, yshift=1.1cm]
+    \fill[qmorange] (0,0) circle (0.18);
+    \draw[qmblue, thick] (0,0) ellipse (1.6 and 1.0);
+    \fill[qmblue] (50:1.6 and 1.0) circle (0.12);
+    \draw[thick, qmgray] (0,0) -- (50:1.6 and 1.0);
+    \draw[->, qmteal] (0.5,0) arc[start angle=0, end angle=32, radius=0.5];
+    \node[qmteal, font=\scriptsize] at (16:0.78) {$\theta$};
+    \node[font=\scriptsize] at (0.15,0.55) {$r$};
+    \node[align=center, font=\footnotesize] at (0,-2.4) {(b) 中心力（極座標）\\$L = \frac{1}{2}m(\dot r^2 + r^2\dot\theta^2) - V(r)$\\\textcolor{qmteal}{$\theta$ 循環} \quad \textcolor{qmred}{$r$ 不循環}};
+  \end{scope}
+  % (c) 球面擺
+  \begin{scope}[xshift=11.8cm, yshift=2.2cm]
+    \fill[qmgray!40] (-0.8,0) rectangle (0.8,0.12);
+    \draw[thick] (-0.8,0) -- (0.8,0);
+    \draw[dashed, qmgray] (0,0) -- (0,-2.2);
+    \draw[thick] (0,0) -- (0.9,-1.7);
+    \fill[qmblue] (0.9,-1.7) circle (0.13);
+    \draw[dashed, qmteal] (0,-1.7) ellipse (0.9 and 0.25);
+    \draw[->, qmteal] (0,-0.6) arc[start angle=-90, end angle=-62, radius=0.6];
+    \node[qmteal, font=\scriptsize] at (0.2,-0.85) {$\theta$};
+    \draw[->, qmorange] (-0.9,-1.7) arc[start angle=180, end angle=250, x radius=0.9, y radius=0.25];
+    \node[qmorange, font=\scriptsize] at (-0.95,-2.05) {$\varphi$};
+    \node[align=center, font=\footnotesize] at (0,-3.5) {(c) 球面擺\\$L = \frac{1}{2}m l^2(\dot\theta^2 + \sin^2\theta\,\dot\varphi^2) + mgl\cos\theta$\\\textcolor{qmteal}{$\varphi$ 循環} \quad \textcolor{qmred}{$\theta$ 不循環}};
+  \end{scope}
+\end{tikzpicture}
+\caption{套用判斷方法的三個例子。(a) 拋體：$L$ 含 $y$（位能 $mgy$）但不含 $x$ $\Rightarrow$ 水平動量 $m\dot x$ 守恆。
+(b) 中心力：$L$ 含 $r$ 但不含 $\theta$ $\Rightarrow$ 角動量 $mr^2\dot\theta$ 守恆。
+(c) 球面擺：$L$ 含 $\theta$（在 $\sin^2\theta$ 和 $\cos\theta$ 中）但不含 $\varphi$ $\Rightarrow$ 繞豎直軸的角動量 $ml^2\sin^2\theta\,\dot\varphi$ 守恆。}
+\label{fig:f5-three-cyclic}
+\end{figure}
+
+\paragraph{例 (a)：拋體。}直角座標，$x$ 水平、$y$ 豎直向上：
+\begin{equation}
+  L = \frac{1}{2}m(\dot x^2 + \dot y^2) - mgy .
+  \label{eq:f5-L-projectile}
+\end{equation}
+\begin{symlist}
+  m & 拋體質量（kg） \\
+  \dot x,\ \dot y & 水平、豎直速度（\si{\metre\per\second}） \\
+  g & 重力加速度，取 \SI{9.81}{\metre\per\second\squared} \\
+  mgy & 重力位能（以 $y = 0$ 為零點）
+\end{symlist}
+逐個檢查：$x$ 沒有出現（只出現 $\dot x$）$\Rightarrow$ 循環；$y$ 出現在 $mgy$ 中 $\Rightarrow$ 不循環。所以
+\[
+  p_x = \pd{L}{\dot x} = m\dot x = \text{常數}, \qquad \dot p_y = \pd{L}{y} = -mg .
+\]
+這正是冊B 第 3 章的結論：拋體的水平速度不變，豎直速度每秒減少 \SI{9.81}{\metre\per\second}。
+
+\paragraph{例 (b)：中心力。}極座標：
+\begin{equation}
+  L = \frac{1}{2}m(\dot r^2 + r^2\dot\theta^2) - V(r) .
+  \label{eq:f5-L-central}
+\end{equation}
+\begin{symlist}
+  r,\ \theta & 粒子與力心的距離（m）和方位角（rad） \\
+  V(r) & 只與距離有關的位能，例如萬有引力 $-\frac{GMm}{r}$ 或彈簧 $\frac{1}{2}kr^2$ \\
+  r^2\dot\theta^2 & 來自切向速度 $r\dot\theta$ 的平方（第 1 章）
+\end{symlist}
+$r$ 出現了兩次（在 $r^2\dot\theta^2$ 和 $V(r)$ 中）$\Rightarrow$ 不循環；$\theta$ 沒有出現 $\Rightarrow$ 循環。所以
+\begin{equation}
+  p_\theta = mr^2\dot\theta = \text{常數}.
+  \label{eq:f5-ptheta-central}
+\end{equation}
+\begin{symlist}
+  p_\theta & 角動量（\si{\kilogram\square\metre\per\second}），第 6 章記作 $\ell$ \\
+  mr^2\dot\theta & 粒子離力心越近（$r$ 越小），角速度 $\dot\theta$ 必須越大，才能保持乘積不變
+\end{symlist}
+這就是克卜勒第二定律（面積速度定律）背後的原因；第 6 章 \S6.2 會詳細推導。
+
+\paragraph{例 (c)：球面擺。}一個質量 $m$ 的擺錘用長 $l$ 的輕繩懸掛，可以在三維空間中擺動（不限於一個平面）。
+用球座標：$\theta$ 是繩與豎直向下方向的夾角，$\varphi$ 是繩在水平面上投影的方位角。擺錘速度有兩個分量：沿經線 $l\dot\theta$，沿緯線（半徑 $l\sin\theta$ 的水平圓）$l\sin\theta\,\dot\varphi$。所以
+\begin{equation}
+  L = \frac{1}{2}ml^2\left(\dot\theta^2 + \sin^2\theta\,\dot\varphi^2\right) + mgl\cos\theta .
+  \label{eq:f5-L-spherical}
+\end{equation}
+\begin{symlist}
+  l & 繩長（m），是常數（約束） \\
+  \theta & 繩與豎直向下方向的夾角（rad） \\
+  \varphi & 繩在水平面上的方位角（rad） \\
+  l\sin\theta & 擺錘到豎直軸的距離（水平圓的半徑） \\
+  +mgl\cos\theta & $-V$；以懸點為位能零點，擺錘在懸點下方 $l\cos\theta$，故 $V = -mgl\cos\theta$
+\end{symlist}
+$\theta$ 出現在 $\sin^2\theta$ 和 $\cos\theta$ 中 $\Rightarrow$ 不循環；$\varphi$ 沒有出現 $\Rightarrow$ 循環：
+\begin{equation}
+  p_\varphi = \pd{L}{\dot\varphi} = ml^2\sin^2\theta\,\dot\varphi = \text{常數}.
+  \label{eq:f5-pphi-spherical}
+\end{equation}
+\begin{symlist}
+  p_\varphi & 擺錘繞豎直軸（過懸點）的角動量（\si{\kilogram\square\metre\per\second}） \\
+  ml^2\sin^2\theta & $m(l\sin\theta)^2$，即擺錘繞豎直軸的轉動慣量
+\end{symlist}
+物理意義：擺錘擺得越接近豎直（$\theta$ 越小，轉動慣量越小），就繞豎直軸轉得越快——和溜冰者收手轉快是同一個道理。
+
+\textbf{連回前面：}三個例子中，循環座標都對應一個冊B 已知的守恆律（水平動量、角動量）。新的地方是：
+我們不需要畫力圖、不需要問「外力矩是否為零」，只是\textbf{看一眼 $L$}。
+
+\begin{simplebox}
+把 $L$ 想像成一份「購物單」，上面列出了系統的動能和位能怎樣依賴各個座標。
+如果某個座標\textbf{沒有出現在單上}，就表示系統根本「不在乎」這個座標的值——放在 $x = 0$ 或 $x = 100$ 都一樣。
+系統不在乎它，就沒有任何東西會去改變與它配對的動量。所以那個動量永遠不變。
+\end{simplebox}
+
+\begin{think}[常見誤解一：「循環座標的意思是 $q_k$ 不變」]
+\textbf{不是。}守恆的是\textbf{廣義動量} $p_k$，不是座標 $q_k$ 本身，也不一定是速度 $\dot q_k$。
+拋體的 $x$ 一直在增加；中心力問題中 $\theta$ 一直在轉；而且 $\dot\theta$ 也\textbf{不}守恆（行星近日點時轉得快），守恆的是 $mr^2\dot\theta$。
+只有當 $p_k$ 剛好是「常數 $\times\,\dot q_k$」時（例如自由粒子 $p_x = m\dot x$），速度才守恆。
+\end{think}
+
+\begin{think}[常見誤解二：「$L$ 中有 $\dot q_k$，所以 $q_k$ 不是循環座標」]
+\textbf{錯。}判斷只看不帶點的 $q_k$。$\dot q_k$ 一定要出現在 $L$ 中（否則 $p_k = 0$，沒有意義）。
+例如自由粒子 $L = \frac{1}{2}m\dot x^2$：$\dot x$ 出現了，$x$ 沒有出現，所以 $x$ 是循環座標。
+\end{think}
+
+\subsection{同一個系統，座標選得好不好}
+
+循環座標是否存在，取決於\textbf{座標的選擇}。看同一個中心力問題，但改用直角座標：
+\[
+  L = \frac{1}{2}m(\dot x^2 + \dot y^2) - V\!\left(\sqrt{x^2 + y^2}\right).
+\]
+現在 $x$ 和 $y$ \textbf{都}出現在 $V$ 中，沒有一個是循環座標！但物理系統完全一樣，角動量仍然守恆，只是「看不出來」。
+換成極座標後，$\theta$ 變成循環座標，角動量守恆一目了然（圖~\ref{fig:f5-coord-choice}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}
+    \draw[->] (-2,0) -- (2.2,0) node[right] {$x$};
+    \draw[->] (0,-1.8) -- (0,2.0) node[above] {$y$};
+    \foreach \r in {0.6,1.1,1.6} \draw[qmteal!60] (0,0) circle (\r);
+    \fill[qmorange] (0,0) circle (0.1);
+    \fill[qmblue] (1.1,0.9) circle (0.11);
+    \draw[dashed] (1.1,0.9) -- (1.1,0) node[below] {$x$};
+    \draw[dashed] (1.1,0.9) -- (0,0.9) node[left] {$y$};
+    \node[align=center] at (0,-2.7) {直角座標：$V\left(\sqrt{x^2 + y^2}\right)$\\$x$、$y$ 都出現 $\Rightarrow$ \textcolor{qmred}{沒有循環座標}};
+  \end{scope}
+  \begin{scope}[xshift=7cm]
+    \draw[->] (-2,0) -- (2.2,0);
+    \draw[->] (0,-1.8) -- (0,2.0);
+    \foreach \r in {0.6,1.1,1.6} \draw[qmteal!60] (0,0) circle (\r);
+    \fill[qmorange] (0,0) circle (0.1);
+    \fill[qmblue] (39:1.42) circle (0.11);
+    \draw[thick] (0,0) -- (39:1.42) node[midway, above left] {$r$};
+    \draw[->, qmteal] (0.5,0) arc[start angle=0, end angle=39, radius=0.5];
+    \node[qmteal] at (20:0.8) {$\theta$};
+    \node[align=center] at (0,-2.7) {極座標：$V(r)$\\$\theta$ 不出現 $\Rightarrow$ \textcolor{qmteal}{$\theta$ 循環，$p_\theta$ 守恆}};
+  \end{scope}
+\end{tikzpicture}
+\caption{同一個中心力系統（淺綠色圓是等位能線）。左：用直角座標，$x$ 和 $y$ 都出現在 $L$ 中，看不出任何守恆量。
+右：用極座標，位能只依賴 $r$，$\theta$ 成為循環座標，角動量守恆一目了然。等位能線是圓 $\Leftrightarrow$ 沿 $\theta$ 方向走，位能不變 $\Leftrightarrow$ $\theta$ 循環。}
+\label{fig:f5-coord-choice}
+\end{figure}
+
+\begin{keyidea}[選座標的原則]
+\textbf{順着系統的對稱選座標。}如果系統繞某軸轉動後看起來一樣，就用一個繞該軸的角度作座標；
+如果系統沿某方向移動後看起來一樣，就用沿該方向的距離作座標。這樣，對稱就會以「循環座標」的形式出現在 $L$ 中。
+這是第 6 章（中心力用極座標）、第 10 章（陀螺用歐拉角）的共同策略；第 12 章的哈密頓—雅可比理論更進一步：
+\textbf{設法找一組座標，令全部座標都是循環座標}。
+\end{keyidea}
+
+\conceptcard{循環座標}{cyclic coordinate}
+{拉格朗日量 $L$ 中不出現的廣義座標 $q_k$（$L$ 只含它的速度 $\dot q_k$）。它的共軛動量 $p_k = \pd{L}{\dot q_k}$ 在運動中守恆。}
+{拋體的水平座標 $x$（水平動量守恆）；行星繞太陽的方位角 $\theta$（角動量守恆：地球在近日點約 \SI{30.3}{\kilo\metre\per\second}、遠日點約 \SI{29.3}{\kilo\metre\per\second}）；
+ 球面擺的方位角 $\varphi$；均勻磁場中（適當規範下）的 $x$。}
+{天體力學中，用循環座標把多變數問題降維；工程上，旋轉機械的轉角通常是循環座標，令角動量成為設計時的守恆量；
+ 第 12 章的哈密頓—雅可比方法、量子力學的「好量子數」，都源於這個想法。}
+{\textbf{地圖上的等高線。}如果你沿着一條等高線走（例如繞山腰一圈），高度不變；循環座標就是「沿等高線」的方向：
+ 沿着它移動，$L$ 完全不變，所以沒有任何東西推你加速或減速，與它配對的動量就保持原值。}
+
+\subsection{更多例子：大量練習判斷}
+
+判斷循環座標需要大量練習。下表列出十個系統；請先遮住最右兩欄，自己判斷，再對答案。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.75}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+系統 & 拉格朗日量 & 循環座標 & 守恆量 \\
+\midrule
+自由粒子（三維） & $\frac{1}{2}m(\dot x^2 + \dot y^2 + \dot z^2)$ & $x, y, z$ & $m\dot x$、$m\dot y$、$m\dot z$ \\
+拋體 & $\frac{1}{2}m(\dot x^2 + \dot y^2) - mgy$ & $x$ & $m\dot x$ \\
+一維彈簧振子 & $\frac{1}{2}m\dot x^2 - \frac{1}{2}kx^2$ & 無 & 無（但 $h$ 守恆，見 \S5.2） \\
+中心力 & $\frac{1}{2}m(\dot r^2 + r^2\dot\theta^2) - V(r)$ & $\theta$ & $mr^2\dot\theta$ \\
+球面擺 & $\frac{1}{2}ml^2(\dot\theta^2 + \sin^2\theta\,\dot\varphi^2) + mgl\cos\theta$ & $\varphi$ & $ml^2\sin^2\theta\,\dot\varphi$ \\
+平面單擺 & $\frac{1}{2}ml^2\dot\theta^2 + mgl\cos\theta$ & 無 & 無 \\
+兩質點以彈簧相連（一維） & $\frac{1}{2}m_1\dot x_1^2 + \frac{1}{2}m_2\dot x_2^2 - \frac{1}{2}k(x_2 - x_1 - l_0)^2$ & 無（但換座標後有，\S5.3） & 總動量 \\
+圓錐面上的粒子（圓錐軸豎直） & $\frac{1}{2}m\left[(1 + \cot^2\alpha)\dot\rho^2 + \rho^2\dot\varphi^2\right] - mg\rho\cot\alpha$ & $\varphi$ & $m\rho^2\dot\varphi$ \\
+可動斜面上的木塊 & 見例題~5.2 & $X$ & 水平總動量 \\
+均勻磁場中的電荷 & $\frac{1}{2}m(\dot x^2 + \dot y^2 + \dot z^2) - q_eBy\dot x$ & $x, z$ & $m\dot x - q_eBy$、$m\dot z$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+幾點觀察：
+\begin{itemize}
+  \item 一維彈簧振子和平面單擺沒有循環座標——它們只有一個自由度，而那個座標出現在位能中。但它們仍然有一個守恆量（能量），來源不同：$L$ 不含時間 $t$。這是 \S\ref{sec:f5-energy} 的主題。
+  \item 「兩質點以彈簧相連」用 $x_1$、$x_2$ 時沒有循環座標，但物理上總動量守恆。\S\ref{sec:f5-translation} 會換成質心座標，令一個座標變成循環座標——再次說明\textbf{座標的選擇}很重要。
+  \item 圓錐面上的粒子：$\rho$ 是到軸的水平距離，$\alpha$ 是圓錐的半頂角；高度 $z = \rho\cot\alpha$。$\varphi$ 不出現，所以繞軸的角動量守恆。
+\end{itemize}
+
+\begin{example}[判斷循環座標]
+以下每個拉格朗日量中，哪些座標是循環的？寫出相應的守恆量。
+\begin{enumerate}[label=(\alph*)]
+  \item $L = \frac{1}{2}m(\dot x^2 + \dot y^2) - \frac{1}{2}k(x^2 + y^2)$（二維各向同性振子，直角座標）。
+  \item 同一系統用極座標：$L = \frac{1}{2}m(\dot r^2 + r^2\dot\theta^2) - \frac{1}{2}kr^2$。
+  \item $L = \frac{1}{2}m(\dot x^2 + \dot y^2) - \frac{1}{2}k_1 x^2 - \frac{1}{2}k_2 y^2$，$k_1 \neq k_2$（各向異性振子）。
+  \item $L = \frac{1}{2}m(\dot x^2 + \dot y^2) - mgy\cos\beta + mgx\sin\beta$（$\beta$ 是常數）。
+  \item $L = \frac{1}{2}(m_1 + m_2)\dot X^2 + \frac{1}{2}\mu\dot x^2 - V(x)$。
+\end{enumerate}
+\begin{solution}
+逐個座標檢查它（不帶點）是否出現在 $L$ 中。
+
+(a) $x$ 和 $y$ 都在位能中出現 $\Rightarrow$ \textbf{沒有}循環座標。
+
+(b) $r$ 出現（在 $r^2\dot\theta^2$ 和 $\frac{1}{2}kr^2$ 中）；$\theta$ 不出現 $\Rightarrow$ $\theta$ 循環，$p_\theta = mr^2\dot\theta$ 守恆。
+與 (a) 是同一個物理系統：直角座標「藏起」了角動量守恆，極座標把它顯露出來。
+
+(c) $x$、$y$ 都出現。換成極座標：$\frac{1}{2}k_1 r^2\cos^2\theta + \frac{1}{2}k_2 r^2\sin^2\theta$，$\theta$ 也出現了（因為 $k_1 \neq k_2$）。
+所以無論用哪一種座標，都沒有循環座標，角動量\textbf{不守恆}。物理原因：橢圓形的位能井不是旋轉對稱的（\S\ref{sec:f5-rotation} 的圖會畫出來）。
+
+(d) $x$ 和 $y$ 都出現（$mgx\sin\beta$ 與 $mgy\cos\beta$）。但這是斜放的均勻重力場：重力沿某一個斜方向。
+換一組旋轉了的座標 $x' = x\cos\beta + y\sin\beta$、$y' = -x\sin\beta + y\cos\beta$，代入可得
+$x\sin\beta - y\cos\beta = -y'$，所以 $L = \frac{1}{2}m(\dot x'^2 + \dot y'^2) - mgy'$，$x'$ 是循環座標，$m\dot x'$ 守恆——即\textbf{垂直於重力方向}的動量守恆。
+
+(e) $X$ 不出現 $\Rightarrow$ 循環，$p_X = (m_1 + m_2)\dot X$（總動量）守恆；$x$ 出現在 $V(x)$ 中，不循環。這是 \S\ref{sec:f5-translation} 的質心座標。
+
+\textbf{重點：}「有沒有循環座標」不只是系統的性質，也是座標選擇的結果；但「有沒有守恆量」是系統本身的性質——(a) 和 (b) 守恆量相同，(c) 換什麼座標都沒有角動量守恆。
+\end{solution}
+\end{example}
+
+\begin{example}[可動斜面上的木塊]
+一個質量 $M = \SI{4.0}{kg}$、傾角 $\alpha = \ang{30}$ 的三角形斜面放在光滑水平地面上，可以自由左右滑動。
+一個質量 $m = \SI{1.0}{kg}$ 的小木塊由靜止開始沿光滑斜面下滑。
+(a) 選擇廣義座標，寫出 $L$；(b) 找出循環座標和守恆量；(c) 當木塊相對斜面的速率為 \SI{2.0}{\metre\per\second} 時，斜面的速度是多少？
+\begin{solution}
+\textbf{(a)} 系統有兩個自由度。取 $X$ ＝ 斜面的水平位置，$s$ ＝ 木塊沿斜面\textbf{向下}滑過的距離（相對斜面）。
+木塊相對斜面的速度大小為 $\dot s$，方向沿斜面向下（斜面向右下傾，即水平分量 $\dot s\cos\alpha$ 向右，豎直分量 $-\dot s\sin\alpha$）。
+地面參考系中木塊的速度 $=$ 斜面速度 $+$ 相對速度：
+\[
+  v_x = \dot X + \dot s\cos\alpha, \qquad v_y = -\dot s\sin\alpha .
+\]
+動能：
+\[
+  T = \frac{1}{2}M\dot X^2 + \frac{1}{2}m\left[(\dot X + \dot s\cos\alpha)^2 + \dot s^2\sin^2\alpha\right]
+    = \frac{1}{2}(M + m)\dot X^2 + m\dot X\dot s\cos\alpha + \frac{1}{2}m\dot s^2 .
+\]
+（展開時用了 $\cos^2\alpha + \sin^2\alpha = 1$。）位能：木塊下降了 $s\sin\alpha$，$V = -mgs\sin\alpha$（斜面高度不變）。所以
+\[
+  L = \frac{1}{2}(M + m)\dot X^2 + m\dot X\dot s\cos\alpha + \frac{1}{2}m\dot s^2 + mgs\sin\alpha .
+\]
+\textbf{(b)} $s$ 出現在 $mgs\sin\alpha$ 中，不循環；$X$ 不出現 $\Rightarrow$ $X$ 循環：
+\[
+  p_X = \pd{L}{\dot X} = (M + m)\dot X + m\dot s\cos\alpha = \text{常數}.
+\]
+它的意義是：$M\dot X$（斜面的水平動量）$+ m(\dot X + \dot s\cos\alpha)$（木塊的水平動量）＝ \textbf{系統的水平總動量}。
+開始時一切靜止，所以 $p_X = 0$。
+
+\textbf{(c)} 由 $p_X = 0$：
+\[
+  \dot X = -\frac{m\cos\alpha}{M + m}\,\dot s = -\frac{1.0 \times \cos\ang{30}}{4.0 + 1.0} \times 2.0 = -\frac{0.866 \times 2.0}{5.0} \approx \SI{-0.35}{\metre\per\second} .
+\]
+負號表示斜面向\textbf{左}（木塊向右下滑時，斜面向反方向退）。
+
+\textbf{牛頓方法對照：}用牛頓方法，要分別畫木塊和斜面的力圖，引入未知的法向力 $N$，寫四條方程再消去 $N$。
+拉格朗日方法完全不需要 $N$，而且循環座標直接給出動量守恆——一條代數方程就回答了 (c)。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \fill[pattern=north east lines, pattern color=qmgray] (-1,-0.25) rectangle (8,0);
+  \draw[thick] (-1,0) -- (8,0);
+  % 斜面：直角在左下？取斜面左高右低
+  \coordinate (A) at (1,0); \coordinate (B) at (5.5,0); \coordinate (C) at (1,2.6);
+  \draw[thick, fill=qmblue!10] (A) -- (B) -- (C) -- cycle;
+  \node at (2.1,0.7) {$M$};
+  % 角
+  \draw (4.7,0) arc[start angle=180, end angle=150, radius=0.8];
+  \node at (4.35,0.22) {$\alpha$};
+  % 木塊
+  \begin{scope}[shift={($(C)!0.42!(B)$)}, rotate=-30]
+    \draw[thick, fill=qmorange!40] (-0.4,0) rectangle (0.4,0.5);
+    \node at (0,0.25) {$m$};
+    \draw[->, thick, qmorange] (0.5,0.75) -- (1.4,0.75) node[above right] {$\dot s$};
+  \end{scope}
+  % 斜面速度
+  \draw[->, very thick, qmteal] (0.9,1.3) -- (-0.3,1.3) node[above] {$\dot X$};
+  % 座標 X
+  \draw[|->, qmgray] (-0.8,-0.6) -- (1,-0.6) node[midway, below] {$X$};
+  \draw[dashed, qmgray] (1,0) -- (1,-0.7);
+  \node[align=left, anchor=west, font=\small] at (6.1,0.9) {$p_X = (M + m)\dot X + m\dot s\cos\alpha$\\$=$ 水平總動量 $=$ 常數\\光滑地面：沒有水平外力};
+\end{tikzpicture}
+\caption{可動斜面上的木塊（例題~5.2）。廣義座標：斜面的水平位置 $X$ 和木塊沿斜面滑過的距離 $s$。
+$L$ 不含 $X$（地面光滑而且水平，把整個系統左右移動不改變任何東西），所以 $X$ 是循環座標，水平總動量守恆。}
+\label{fig:f5-wedge}
+\end{figure}
+
+\begin{example}[球面擺：最低和最高的擺角]
+一個長 $l = \SI{1.00}{m}$、質量 $m = \SI{0.50}{kg}$ 的球面擺，在 $\theta_0 = \ang{60}$ 時被推動，速度水平（沿緯線方向），大小 $v_0 = \SI{1.5}{\metre\per\second}$。
+(a) 求守恆的 $p_\varphi$；(b) 擺錘的 $\theta$ 會在兩個值之間來回；證明在 $\theta$ 的轉折點，速度完全沿緯線方向，並寫出求轉折點的方程；
+(c) 估算另一個轉折點 $\theta_1$（用數值方法）。
+\par\noindent\textbf{解：}
+\textbf{(a)} 開始時速度沿緯線，$l\sin\theta_0\,\dot\varphi_0 = v_0$，$\dot\theta_0 = 0$。
+\[
+  p_\varphi = ml^2\sin^2\theta_0\,\dot\varphi_0 = m\,(l\sin\theta_0)\,v_0 = 0.50 \times (1.00 \times 0.866) \times 1.5 \approx \SI{0.650}{\kilogram\square\metre\per\second}.
+\]
+\textbf{(b)} 在 $\theta$ 的轉折點（$\theta$ 由增變減或由減變增），$\dot\theta = 0$，只剩下 $\dot\varphi$ 項，所以速度沿緯線。
+要找轉折點，還需要第二個守恆量：$L$ 不含時間，能量守恆（\S\ref{sec:f5-energy} 會證明）：
+\[
+  E = \frac{1}{2}ml^2\dot\theta^2 + \frac{1}{2}ml^2\sin^2\theta\,\dot\varphi^2 - mgl\cos\theta .
+\]
+用 $p_\varphi$ 消去 $\dot\varphi$：$\dot\varphi = \frac{p_\varphi}{ml^2\sin^2\theta}$，所以 $\frac{1}{2}ml^2\sin^2\theta\,\dot\varphi^2 = \frac{p_\varphi^2}{2ml^2\sin^2\theta}$，
+\[
+  E = \frac{1}{2}ml^2\dot\theta^2 + \underbrace{\frac{p_\varphi^2}{2ml^2\sin^2\theta} - mgl\cos\theta}_{V_{\text{eff}}(\theta)} .
+\]
+轉折點滿足 $\dot\theta = 0$，即 $V_{\text{eff}}(\theta) = E$。
+\textbf{只剩一個變數 $\theta$}——循環座標把二維問題化成了一維問題。這個技巧在第 6 章中心力問題中是主角。
+\end{example}
+
+\addtocounter{tcb@cnt@example}{-1}\begin{example}[球面擺：最低和最高的擺角（續）]
+\textbf{(c)} 數值：$E = \frac{1}{2}mv_0^2 - mgl\cos\theta_0 = 0.5625 - 0.50 \times 9.81 \times 0.5 = 0.5625 - 2.4525 = \SI{-1.890}{J}$。
+$\frac{p_\varphi^2}{2ml^2} = \frac{0.6495^2}{2 \times 0.50 \times 1.00} \approx 0.4219$ J，$mgl = 4.905$ J。解 $\frac{0.4219}{\sin^2\theta} - 4.905\cos\theta = -1.890$：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{cccc}
+\toprule
+$\theta$ & $\frac{0.4219}{\sin^2\theta}$ (J) & $-4.905\cos\theta$ (J) & $V_{\text{eff}}$ (J) \\
+\midrule
+\ang{30} & 1.688 & $-4.248$ & $-2.560$ \\
+\ang{40} & 1.021 & $-3.757$ & $-2.736$ \\
+\ang{50} & 0.719 & $-3.153$ & $-2.434$ \\
+\ang{55} & 0.629 & $-2.813$ & $-2.185$ \\
+\ang{58} & 0.587 & $-2.599$ & $-2.013$ \\
+\ang{60} & 0.563 & $-2.453$ & $-1.890$ \\
+\ang{25} & 2.362 & $-4.445$ & $-2.083$ \\
+\ang{23} & 2.763 & $-4.515$ & $-1.752$ \\
+\ang{24} & 2.550 & $-4.481$ & $-1.931$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+$V_{\text{eff}} = -1.890$ 的另一個根在 \ang{23} 與 \ang{24} 之間，內插得 $\theta_1 \approx \ang{23.8}$（更精確的數值解為 \ang{23.76}）。
+所以擺錘在 \ang{23.8} 與 \ang{60} 之間來回，同時繞豎直軸轉動；離軸越近轉得越快（$\dot\varphi \propto \frac{1}{\sin^2\theta}$）。
+\hfill$\square$
+
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=11cm, height=6.4cm,
+  xlabel={$\theta$（度）}, ylabel={$V_{\text{eff}}(\theta)$ (J)},
+  xmin=10, xmax=90, ymin=-3.2, ymax=0.5,
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\small}, label style={font=\small},
+  clip mode=individual]
+  \addplot[very thick, qmblue, domain=12:88, samples=120] {0.421875/(sin(x)^2) - 4.905*cos(x)};
+  \addplot[thick, dashed, qmred, domain=10:90] {-1.890};
+  \node[font=\small, qmred, anchor=north west] at (axis cs:76,-1.95) {$E = -1.890$ J};
+  \fill[qmorange] (axis cs:23.8,-1.890) circle (2.2pt);
+  \fill[qmorange] (axis cs:60,-1.890) circle (2.2pt);
+  \node[font=\small, anchor=north] at (axis cs:23.8,-2.05) {\ding{172} $\theta_1 \approx \ang{23.8}$};
+  \node[font=\small, anchor=north west] at (axis cs:60.5,-1.98) {\ding{173} $\theta_0 = \ang{60}$};
+  \fill[qmteal] (axis cs:37.4,-2.753) circle (2.2pt);
+  \node[font=\small, anchor=north] at (axis cs:37.4,-2.82) {\ding{174} 谷底：圓錐擺};
+  \node[font=\small, anchor=west, align=left] at (axis cs:19,0.22) {\ding{175} $\theta \to 0$：$\frac{p_\varphi^2}{2ml^2\sin^2\theta}$ 很大，「離心位壘」};
+\end{axis}
+\end{tikzpicture}
+\caption{球面擺的等效位能 $V_{\text{eff}}(\theta) = \frac{p_\varphi^2}{2ml^2\sin^2\theta} - mgl\cos\theta$（例題~5.3 的數值）。
+讀圖：\ding{172}\ding{173} 紅色虛線（能量 $E$）與曲線的兩個交點是 $\theta$ 的轉折點，擺錘的 $\theta$ 只能在兩者之間（$V_{\text{eff}} \le E$）；
+\ding{174} 谷底對應 $\theta$ 不變的運動：擺錘沿水平圓轉，即圓錐擺；
+\ding{175} $\theta$ 很小時曲線急升：有了角動量，擺錘不可能經過正下方——這就是「離心位壘」，第 6 章會在行星軌道中再遇到。}
+\label{fig:f5-spherical-veff}
+\end{figure}
+
+\subsection{磁場中的正則動量}
+
+\begin{example}[均勻磁場中的電荷：守恆的 $p_x$ 是什麼？]
+質量 $m$、電荷 $q_e$ 的粒子在均勻磁場 $\vec B = B\hat z$ 中運動。取 $\vec A = (-By, 0, 0)$，則 $L = \frac{1}{2}m(\dot x^2 + \dot y^2 + \dot z^2) - q_eBy\dot x$。
+(a) 驗證 $\nabla \times \vec A = \vec B$；(b) 找出循環座標與守恆量；(c) 說明 $p_x = m\dot x - q_eBy$ 守恆的幾何意義；
+(d) 一個電子（$m = \SI{9.11e-31}{kg}$、$q_e = \SI{-1.60e-19}{C}$）在 $B = \SI{0.010}{T}$ 中以 \SI{1.0e6}{\metre\per\second} 作圓周運動，求圓的半徑。
+\begin{solution}
+\textbf{(a)} $(\nabla \times \vec A)_z = \pd{A_y}{x} - \pd{A_x}{y} = 0 - (-B) = B$；$x$、$y$ 分量含 $\pd{A_x}{z}$、$\pd{A_y}{z}$ 等，都是零（冊A 第 16 章的旋度）。所以 $\vec B = B\hat z$。
+
+\textbf{(b)} $x$ 和 $z$ 不出現在 $L$ 中（$y$ 出現在 $-q_eBy\dot x$ 中）$\Rightarrow$ $x$、$z$ 循環：
+\[
+  p_x = m\dot x - q_eBy = \text{常數}, \qquad p_z = m\dot z = \text{常數}.
+\]
+\textbf{(c)} 粒子在 $xy$ 平面作勻速圓周運動（冊D 第 8 章），設圓心在 $(x_c, y_c)$。
+$x$ 的運動方程是 $\td{}{t}(m\dot x - q_eBy) = 0$，即 $m\ddot x = q_eB\dot y$；把它對時間積分一次得 $m\dot x = q_eB\,y + \text{常數}$。
+在圓上與圓心同高的那一點（$y = y_c$），速度是豎直的，$\dot x = 0$，所以常數 $= -q_eB\,y_c$，即對所有時刻
+$m\dot x = q_eB(y - y_c)$。於是
+\[
+  p_x = m\dot x - q_eBy = -q_eB\,y_c .
+\]
+\textbf{守恆的 $p_x$ 就是圓心的 $y$ 座標（乘以 $-q_eB$）。}粒子不斷轉圈，$m\dot x$ 和 $y$ 都在變，但圓心不動。
+注意 $m\dot x$（我們熟悉的動量）\textbf{不}守恆——它隨粒子轉圈正負交替；守恆的是包含磁場項的正則動量。
+
+\textbf{(d)} 由冊D 第 8 章，$R = \frac{mv}{|q_e|B} = \frac{9.11 \times 10^{-31} \times 1.0 \times 10^6}{1.60 \times 10^{-19} \times 0.010} \approx \SI{5.7e-4}{m} = \SI{0.57}{mm}$。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \x in {-0.5,0.5,...,6.5} \foreach \y in {-0.5,0.5,...,3.5} \node[qmgray!60, font=\tiny] at (\x,\y) {$\odot$};
+  \draw[->] (-0.9,-0.9) -- (7,-0.9) node[right] {$x$};
+  \draw[->] (-0.9,-0.9) -- (-0.9,4) node[above] {$y$};
+  \draw[very thick, qmblue] (3,1.5) circle (1.6);
+  \fill[qmred] (3,1.5) circle (0.08);
+  \draw[dashed, qmred] (3,1.5) -- (-0.9,1.5) node[left] {$y_c$};
+  \foreach \a/\lab in {90/\ding{172}, 0/\ding{173}, 270/\ding{174}} {
+    \fill[qmorange] ($(3,1.5)+(\a:1.6)$) circle (0.1);
+  }
+  \draw[->, very thick, qmorange] ($(3,1.5)+(90:1.6)$) -- ++(-1.0,0);
+  \draw[->, very thick, qmorange] ($(3,1.5)+(270:1.6)$) -- ++(1.0,0);
+  \draw[->, very thick, qmorange] ($(3,1.5)+(0:1.6)$) -- ++(0,1.0);
+  \node[anchor=south] at ($(3,1.5)+(90:1.6)+(0,0.1)$) {\ding{172} $m\dot x < 0$，$y$ 大};
+  \node[anchor=north] at ($(3,1.5)+(270:1.6)+(0,-0.1)$) {\ding{174} $m\dot x > 0$，$y$ 小};
+  \node[anchor=west] at ($(3,1.5)+(0:1.6)+(0.15,0)$) {\ding{173} $m\dot x = 0$，$y = y_c$};
+  \node[align=left, anchor=west, draw=qmteal, fill=qmteal!5, rounded corners] at (8.6,1.6) {三點都有\\$m\dot x - q_eBy$\\$= -q_eB\,y_c$\\（同一數值）};
+\end{tikzpicture}
+\caption{均勻磁場（$\odot$ 表示指出紙面）中的電荷（此圖以負電荷為例，逆時針轉）。在 \ding{172}、\ding{173}、\ding{174} 三點，$m\dot x$ 和 $y$ 都不同，
+但組合 $p_x = m\dot x - q_eBy$ 相同，等於 $-q_eB$ 乘以圓心高度 $y_c$。守恆的正則動量記錄了「圓心在哪裏」。}
+\label{fig:f5-magnetic}
+\end{figure}
+
+\begin{think}[常見誤解三：「正則動量就是 $m\vec v$」]
+\textbf{不一定。}當位能依賴速度（例如磁場的 $q_e\vec v \cdot \vec A$），正則動量 $p = \pd{L}{\dot q}$ 包含額外項，例如 $\vec p = m\vec v + q_e\vec A$。
+$m\vec v$ 有時叫\textbf{機械動量}或\textbf{運動學動量}，以區分。量子力學中，算符 $-\ii\hbar\nabla$ 對應的是\textbf{正則動量}，不是機械動量（冊E 第 7 章；本章 \S\ref{sec:f5-modern} 會再提到）。
+\end{think}
+
+\subsection{循環座標怎樣幫助解題：降低自由度}
+
+循環座標不只給出守恆量，還能\textbf{減少需要解的方程數目}。步驟是：
+\begin{enumerate}
+  \item 由 $p_k = \pd{L}{\dot q_k} = c$（常數）解出 $\dot q_k$，用其他座標和 $c$ 表示；
+  \item 代入其他座標的運動方程（或能量守恆），把 $\dot q_k$ 消去；
+  \item 剩下的問題少了一個自由度。解完後，若需要 $q_k(t)$，把 $\dot q_k$ 積分即可。
+\end{enumerate}
+例題~5.3 的球面擺正是這樣：二維問題（$\theta$、$\varphi$）變成一維問題（只有 $\theta$），再用等效位能圖讀出轉折點。
+
+\begin{think}[小心：不可以把守恆量直接代回 $L$ 再求偏導]
+一個常見陷阱：在中心力問題中，把 $\dot\theta = \frac{p_\theta}{mr^2}$ 代入 $L$，得到 $L' = \frac{1}{2}m\dot r^2 + \frac{p_\theta^2}{2mr^2} - V(r)$，
+然後用 $L'$ 寫 $r$ 的方程——會得到\textbf{錯號}的離心項！
+原因是：$L$ 是 $\dot\theta$ 的函數，求偏導 $\pd{L}{r}$ 時 $\dot\theta$ 要保持不變；代入後 $\dot\theta$ 變成了 $r$ 的函數，求偏導的意義改變了。
+正確做法：先用原來的 $L$ 寫出 $r$ 方程 $m\ddot r = mr\dot\theta^2 - V'(r)$，\textbf{然後}才代入 $\dot\theta = \frac{p_\theta}{mr^2}$，得
+$m\ddot r = \frac{p_\theta^2}{mr^3} - V'(r)$。若想用「代入法」，要用一個修正過的函數（叫\kw{勞斯函數}{Routhian} $R = L - p_\theta\dot\theta$），
+它的符號剛好相反。第 6 章用的「等效位能」$V + \frac{p_\theta^2}{2mr^2}$ 是由\textbf{能量}得來的，符號正確。
+\end{think}
+
+\begin{physmeaning}[物理意義：循環座標與守恆]
+\textbf{1. 為什麼重要。}每找到一個循環座標，就少一個要解的微分方程，多一個由初始條件立即可知的數。
+對 $n$ 個自由度的系統，若有 $n$ 個獨立守恆量（且滿足一定條件），問題就可以完全「積分出來」，這叫\kw{可積系統}{integrable system}（第 12、13 章）。
+混沌系統（第 13 章）則是守恆量不夠的系統。
+
+\textbf{2. 接近它的例子：}冰面上滑行的冰壺（水平動量近似守恆，摩擦很小）；繞太陽的行星（方位角是循環座標）；
+被拋出的扳手（質心水平速度不變，同時繞質心轉動）。
+\textbf{違反它的例子：}單擺（唯一的座標 $\theta$ 出現在 $\cos\theta$ 中）；在有坡度的路上滾動的球（沿坡方向的座標出現在位能中）；
+有空氣阻力的拋體（拉格朗日量不足以描述，第 4 章的廣義力破壞了水平動量守恆）。
+
+\textbf{3. 科技應用：}人造衛星的姿態控制用\textbf{反作用輪}：衛星內的飛輪轉一個方向，衛星本身就轉另一個方向，總角動量（與循環的轉角共軛）守恆；
+粒子加速器和質譜儀設計中，利用磁場中正則動量守恆找出粒子的軌跡中心；天體力學中，用循環座標化簡多體問題。
+\end{physmeaning}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 廣義動量 $p_i = \pd{L}{\qd_i}$；歐拉—拉格朗日方程寫成 $\dot p_i = \pd{L}{q_i}$。
+  \item 若 $L$ 不含 $q_k$（循環座標），則 $p_k$ 守恆。判斷方法：寫出 $L$，逐個座標看有沒有出現。
+  \item 廣義動量可以是線動量、角動量，或含磁場項的正則動量。
+  \item 是否有循環座標取決於座標選擇：順着對稱選座標。
+  \item 循環座標可以把問題的自由度減少一個（例：球面擺 $\to$ 等效位能）。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{時間平移對稱與能量守恆：能量函數 $h$}
+\label{sec:f5-energy}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節的判斷表中，一維彈簧振子和平面單擺都\textbf{沒有}循環座標，但我們都知道它們的能量守恆。
+這個守恆量從哪裏來？答案是：除了 $q_1, \ldots, q_n$ 之外，$L$ 還可能依賴另一個「變數」——時間 $t$。
+本節證明：如果 $L$ 不顯含時間，就有一個叫 $h$ 的量守恆；在大多數情況下，$h$ 就是能量 $T + V$。
+\end{bridge}
+
+\subsection{動機：今天做的實驗，明天再做一次}
+
+假設你今天在實驗室做一個單擺實驗：擺長 \SI{1.00}{m}，由 \ang{10} 放手，量得週期 \SI{2.01}{s}。
+明天在同一地點用同一個擺、同樣的放手方式再做一次，你預期得到什麼？當然是同樣的週期、同樣的運動。
+物理定律本身\textbf{不會隨日子改變}——這是一個對稱：把整個實驗在時間上「平移」一段 $\tau$，結果不變。
+我們叫它\kw{時間平移對稱}{time translation symmetry}，或「時間的均勻性」。
+
+用拉格朗日量的語言說：如果 $L$ 只依賴 $q$ 和 $\qd$，而\textbf{不直接}依賴 $t$（記作 $\pd{L}{t} = 0$），
+那麼 $L$ 在時刻 $t$ 和 $t + \tau$ 的「形狀」完全一樣，運動方程也一樣。
+
+但時間平移對稱並非總是成立。下面的例子中，$L$ \textbf{直接}含有 $t$：
+\begin{itemize}
+  \item 彈簧的勁度隨時間改變，例如被加熱而變軟的彈簧：$L = \frac{1}{2}m\dot x^2 - \frac{1}{2}k(t)x^2$；
+  \item 受到外加週期性驅動力的振子：$L = \frac{1}{2}m\dot x^2 - \frac{1}{2}kx^2 + F_0 x\cos\omega t$（冊B2 第 2 章的受迫振動）；
+  \item 被人慢慢拉短繩子的單擺：擺長 $l(t)$ 隨時間改變。
+\end{itemize}
+在這些情況下，今天和明天做的實驗不一樣（外界在不同時刻做不同的事），我們預期能量不守恆。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \xs/\lab/\tlab in {0/今天/{$t = 0$ 放手}, 6.5/明天/{$t = \tau$ 放手}} {
+    \begin{scope}[xshift=\xs cm]
+      \fill[qmgray!40] (-1,0) rectangle (1,0.15);
+      \draw[thick] (-1,0) -- (1,0);
+      \draw[dashed, qmgray] (0,0) -- (0,-2.4);
+      \draw[thick] (0,0) -- ({2.2*sin(25)},{-2.2*cos(25)});
+      \fill[qmblue] ({2.2*sin(25)},{-2.2*cos(25)}) circle (0.15);
+      \draw[thick, qmgray!60] (0,0) -- ({2.2*sin(-25)},{-2.2*cos(-25)});
+      \fill[qmblue!40] ({2.2*sin(-25)},{-2.2*cos(-25)}) circle (0.15);
+      \draw[<->, qmorange] ({2.5*sin(-25)},{-2.5*cos(-25)}) arc[start angle=-115, end angle=-65, radius=2.5];
+      \node at (0,0.5) {\textbf{\lab}：\tlab};
+      \node[align=center] at (0,-3.4) {週期 \SI{2.01}{s}，\\振幅 \ang{10}};
+    \end{scope}
+  }
+  \draw[->, very thick, qmteal] (2.2,-1.4) -- node[above, align=center] {時間平移 $\tau$\\$\pd{L}{t} = 0$} (4.3,-1.4);
+  \node[draw=qmred, fill=qmred!5, rounded corners, align=center] at (3.25,-4.4) {同樣的運動 $\Rightarrow$ 能量（$h$）守恆};
+\end{tikzpicture}
+\caption{時間平移對稱：同一個實驗今天做和明天做，結果完全一樣。這等價於「$L$ 不直接含時間 $t$」。
+本節證明：這個對稱給出一個守恆量——能量函數 $h$。}
+\label{fig:f5-time-translation}
+\end{figure}
+
+\subsection{數學準備：偏導數與全導數的分別}
+
+\begin{mathnote}[數學小提醒：$\pd{L}{t}$ 與 $\td{L}{t}$ 的分別（冊A 第 5、9 章）]
+拉格朗日量是好幾個變數的函數：$L(q, \qd, t)$。對時間有兩種完全不同的「導數」：
+\begin{itemize}
+  \item \textbf{偏導數} $\pd{L}{t}$：只看 $L$ 的式子中\textbf{明顯寫出來}的 $t$，把 $q$ 和 $\qd$ 當作常數。
+        若式子中根本沒有寫出 $t$，則 $\pd{L}{t} = 0$。
+  \item \textbf{全導數} $\td{L}{t}$：沿着真實的運動，$q(t)$、$\qd(t)$ 和 $t$ \textbf{一起}隨時間改變，$L$ 的數值每秒變多少。
+\end{itemize}
+兩者由\textbf{多變數鏈式法則}聯繫（冊A 第 9 章）：
+\begin{equation}
+  \td{L}{t} = \sum_i \pd{L}{q_i}\,\qd_i + \sum_i \pd{L}{\qd_i}\,\ddot q_i + \pd{L}{t} .
+  \label{eq:f5-chain}
+\end{equation}
+\begin{symlist}
+  \pd{L}{q_i}\,\qd_i & 「$L$ 對 $q_i$ 的敏感度」乘以「$q_i$ 每秒的變化」：$q_i$ 改變帶來的 $L$ 變化率 \\[4pt]
+  \pd{L}{\qd_i}\,\ddot q_i & $\qd_i$ 改變帶來的 $L$ 變化率 \\[4pt]
+  \pd{L}{t} & $L$ 的式子中明顯的 $t$ 帶來的變化率
+\end{symlist}
+\textbf{數值例子。}彈簧振子 $L = \frac{1}{2}m\dot x^2 - \frac{1}{2}kx^2$，$m = \SI{1}{kg}$、$k = \SI{1}{\newton\per\metre}$，運動 $x = \cos t$。
+式子中沒有明顯的 $t$，所以 $\pd{L}{t} = 0$。但沿着運動，$L = \frac{1}{2}\sin^2 t - \frac{1}{2}\cos^2 t = -\frac{1}{2}\cos 2t$，
+$\td{L}{t} = \sin 2t \neq 0$。可見 \textbf{$\pd{L}{t} = 0$ 不表示 $L$ 的數值不變}；$L$ 本身不是守恆量。我們要找的是另一個組合。
+
+驗算式 \eqref{eq:f5-chain}：$\pd{L}{x}\dot x = (-x)(\dot x) = -\cos t\,(-\sin t) = \frac{1}{2}\sin 2t$；
+$\pd{L}{\dot x}\ddot x = \dot x\,\ddot x = (-\sin t)(-\cos t) = \frac{1}{2}\sin 2t$；兩者相加 $= \sin 2t$ \checkmark。
+\end{mathnote}
+
+\subsection{推導：$\td{h}{t} = -\pd{L}{t}$}
+
+我們想找一個量，它的全導數只與 $\pd{L}{t}$ 有關。由鏈式法則 \eqref{eq:f5-chain} 出發，一步一步來。
+
+\textbf{第 1 步：用歐拉—拉格朗日方程換掉 $\pd{L}{q_i}$。}由式 \eqref{eq:f5-EL}，$\pd{L}{q_i} = \td{}{t}\left(\pd{L}{\qd_i}\right) = \dot p_i$。代入式 \eqref{eq:f5-chain} 的第一項：
+\[
+  \td{L}{t} = \sum_i \dot p_i\,\qd_i + \sum_i p_i\,\ddot q_i + \pd{L}{t} .
+\]
+（第二項中用了 $\pd{L}{\qd_i} = p_i$。）
+
+\textbf{第 2 步：認出乘積法則。}前兩項合起來正是 $p_i\qd_i$ 的全導數：
+\[
+  \td{}{t}\left(p_i\qd_i\right) = \dot p_i\,\qd_i + p_i\,\ddot q_i \qquad \text{（乘積法則，冊A 第 5 章）}.
+\]
+所以
+\[
+  \td{L}{t} = \td{}{t}\left(\sum_i p_i\qd_i\right) + \pd{L}{t} .
+\]
+
+\textbf{第 3 步：移項。}把 $\td{L}{t}$ 移到右邊、$\pd{L}{t}$ 移到左邊：
+\[
+  \td{}{t}\left(\sum_i p_i\qd_i - L\right) = -\pd{L}{t} .
+\]
+
+\begin{definition}[能量函數（雅可比積分）]
+\begin{equation}
+  h(q, \qd, t) \equiv \sum_{i=1}^{n} \qd_i\,\pd{L}{\qd_i} - L = \sum_{i=1}^{n} p_i\qd_i - L .
+  \label{eq:f5-h-def}
+\end{equation}
+\begin{symlist}
+  h & \kw{能量函數}{energy function}（又叫雅可比積分），單位 J \\[4pt]
+  \sum_{i=1}^{n} & 對所有 $n$ 個自由度求和 \\[4pt]
+  p_i\qd_i & 廣義動量乘廣義速度；每項的單位都是 J（例如 $m\dot x \cdot \dot x$，或 $mr^2\dot\theta \cdot \dot\theta$） \\
+  L & 拉格朗日量 $T - V$
+\end{symlist}
+它滿足
+\begin{equation}
+  \td{h}{t} = -\pd{L}{t} .
+  \label{eq:f5-dhdt}
+\end{equation}
+\begin{symlist}
+  \td{h}{t} & 沿真實運動，$h$ 每秒的變化（單位 \si{\joule\per\second}，即 W） \\[4pt]
+  \pd{L}{t} & $L$ 中明顯的時間依賴
+\end{symlist}
+所以：\textbf{若 $L$ 不顯含時間（$\pd{L}{t} = 0$），則 $h$ 守恆。}
+\end{definition}
+
+「雅可比積分」這個名字來自德國數學家雅可比（C.\ G.\ J.\ Jacobi，1804--1851），他在研究旋轉參考系中的限制性三體問題時用到這個守恆量（\S\ref{sec:f5-h-not-E}）。
+「積分」在舊的用語中指「運動的第一積分」，即守恆量；不是冊A 第 7 章的「求面積」的積分。
+
+第 11 章會看到，$h$ 用 $(q, p)$ 而不是 $(q, \qd)$ 表示時，就是\textbf{哈密頓量} $H$。本章先用 $h$ 這個名字，強調它是 $q$ 和 $\qd$ 的函數。
+
+\subsection{例子：$h$ 等於能量}
+
+\paragraph{例 (i)：彈簧振子。}$L = \frac{1}{2}m\dot x^2 - \frac{1}{2}kx^2$。
+\[
+  p = \pd{L}{\dot x} = m\dot x, \qquad h = p\dot x - L = m\dot x^2 - \left(\frac{1}{2}m\dot x^2 - \frac{1}{2}kx^2\right) = \frac{1}{2}m\dot x^2 + \frac{1}{2}kx^2 .
+\]
+這正是冊B2 第 1 章的總機械能 $T + V$。$L$ 不含 $t$，所以 $h$ 守恆——能量守恆。
+
+\paragraph{例 (ii)：平面單擺。}$L = \frac{1}{2}ml^2\dot\theta^2 + mgl\cos\theta$。
+\[
+  p_\theta = ml^2\dot\theta, \qquad h = ml^2\dot\theta^2 - \frac{1}{2}ml^2\dot\theta^2 - mgl\cos\theta = \frac{1}{2}ml^2\dot\theta^2 - mgl\cos\theta = T + V .
+\]
+
+\paragraph{例 (iii)：極座標中的中心力。}$L = \frac{1}{2}m(\dot r^2 + r^2\dot\theta^2) - V(r)$。兩個自由度，求和有兩項：
+\[
+  h = \dot r\,(m\dot r) + \dot\theta\,(mr^2\dot\theta) - L = m\dot r^2 + mr^2\dot\theta^2 - \frac{1}{2}m\dot r^2 - \frac{1}{2}mr^2\dot\theta^2 + V(r)
+    = \frac{1}{2}m(\dot r^2 + r^2\dot\theta^2) + V(r) .
+\]
+又是 $T + V$。
+
+三個例子都有同一個模式：$\sum p_i\qd_i$ 剛好等於 $2T$，所以 $h = 2T - (T - V) = T + V$。這不是巧合，下面證明。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12cm, height=6.2cm,
+  xlabel={時間 $t$ (s)}, ylabel={能量 (mJ)},
+  xmin=0, xmax=4.02, ymin=-17, ymax=22,
+  grid=major, grid style={qmgray!20},
+  legend style={font=\small, at={(0.99,0.98)}, anchor=north east, legend columns=4},
+  tick label style={font=\small}, label style={font=\small}, clip=false]
+  % m=0.10 kg, l=1.00 m, theta0 = 10 deg: E = m g l (1-cos10) = 0.10*9.81*0.01519 = 14.9 mJ ; use V relative to lowest point
+  \addplot[very thick, qmorange, domain=0:4.02, samples=200, trig format plots=rad] {14.90*sin(3.1321*x)^2};
+  \addlegendentry{$T$}
+  \addplot[very thick, qmblue, domain=0:4.02, samples=200, trig format plots=rad] {14.90*cos(3.1321*x)^2};
+  \addlegendentry{$V$}
+  \addplot[very thick, qmred, dashed, domain=0:4.02] {14.90};
+  \addlegendentry{$h = T + V$}
+  \addplot[thick, qmteal, domain=0:4.02, samples=200, trig format plots=rad] {14.90*(sin(3.1321*x)^2-cos(3.1321*x)^2)};
+  \addlegendentry{$L = T - V$}
+  \node[font=\small] at (axis cs:1.27,-14.2) {\ding{172}};
+  \node[font=\small] at (axis cs:0.25,16.6) {\ding{173}};
+  \node[font=\small] at (axis cs:2.6,8.2) {\ding{174}};
+\end{axis}
+\end{tikzpicture}
+\caption{單擺（$m = \SI{0.10}{kg}$、$l = \SI{1.00}{m}$、由 \ang{10} 放手，位能以最低點為零）的能量隨時間的變化（小振幅近似）。
+讀圖：\ding{172} 綠線是 $L = T - V$，它在 $\pm\SI{14.9}{mJ}$ 之間振盪，\textbf{不}守恆；
+\ding{173} 紅色虛線是 $h = T + V$，水平不變，守恆；
+\ding{174} 橙線（動能）與藍線（位能）互相交換：一方最大時另一方為零，但兩者之和不變。週期 $\approx \SI{2.01}{s}$，能量的交換週期是它的一半。}
+\label{fig:f5-pendulum-energy}
+\end{figure}
+
+\subsection{歐拉齊次函數定理：為什麼 $\sum p_i\qd_i = 2T$}
+
+\begin{mathnote}[數學小提醒：齊次函數與歐拉定理]
+\textbf{齊次函數。}若把一個函數的所有變數都乘以同一個數 $\lambda$，函數值就乘以 $\lambda^k$，就說它是 $k$ 次\kw{齊次函數}{homogeneous function}：
+\[
+  f(\lambda x_1, \lambda x_2, \ldots) = \lambda^k f(x_1, x_2, \ldots).
+\]
+例子：$f = x^2 + 3xy$ 是二次齊次（$(\lambda x)^2 + 3(\lambda x)(\lambda y) = \lambda^2(x^2 + 3xy)$）；
+$f = 5x - y$ 是一次齊次；$f = x^2 + y$ 不是齊次（兩項的次數不同）。
+
+\textbf{歐拉定理。}若 $f$ 是 $k$ 次齊次，則
+\begin{equation}
+  \sum_i x_i\,\pd{f}{x_i} = k\,f .
+  \label{eq:f5-euler-homog}
+\end{equation}
+\begin{symlist}
+  x_i & 函數的變數 \\
+  k & 齊次的次數 \\[4pt]
+  x_i\pd{f}{x_i} & 「變數乘以對它的偏導數」，對所有變數求和
+\end{symlist}
+\textbf{先驗算：}$f = x^2 + 3xy$，$\pd{f}{x} = 2x + 3y$，$\pd{f}{y} = 3x$。
+$x(2x + 3y) + y(3x) = 2x^2 + 6xy = 2(x^2 + 3xy) = 2f$ \checkmark（$k = 2$）。
+
+\textbf{證明：}把 $f(\lambda x_1, \lambda x_2, \ldots) = \lambda^k f(x_1, x_2, \ldots)$ 兩邊對 $\lambda$ 求導數。
+左邊用鏈式法則：每個變數 $\lambda x_i$ 對 $\lambda$ 的導數是 $x_i$，所以左邊 $= \sum_i x_i\,\frac{\partial f}{\partial(\lambda x_i)}$。
+右邊 $= k\lambda^{k - 1}f$。最後令 $\lambda = 1$：左邊變成 $\sum_i x_i\pd{f}{x_i}$，右邊變成 $kf$。證畢。
+\end{mathnote}
+
+\textbf{應用到動能。}只要廣義座標與直角座標的關係\textbf{不顯含時間}（例如極座標 $x = r\cos\theta$，而不是轉動的座標），
+每個粒子的速度都是 $\qd_i$ 的線性組合，所以動能是 $\qd_i$ 的\textbf{二次齊次函數}：
+\begin{equation}
+  T = \frac{1}{2}\sum_{i,j} a_{ij}(q)\,\qd_i\qd_j .
+  \label{eq:f5-T-quadratic}
+\end{equation}
+\begin{symlist}
+  a_{ij}(q) & 只依賴座標（不依賴速度）的係數，例如極座標中 $a_{rr} = m$、$a_{\theta\theta} = mr^2$、$a_{r\theta} = 0$ \\
+  \qd_i\qd_j & 兩個廣義速度的乘積；每一項都是速度的二次
+\end{symlist}
+把所有速度乘以 $\lambda$，$T$ 就乘以 $\lambda^2$，所以 $k = 2$。由歐拉定理：
+\begin{equation}
+  \sum_i \qd_i\,\pd{T}{\qd_i} = 2T .
+  \label{eq:f5-2T}
+\end{equation}
+\begin{symlist}
+  \qd_i\pd{T}{\qd_i} & 速度乘以 $T$ 對該速度的偏導數，對全部自由度求和 \\[4pt]
+  2T & 兩倍動能
+\end{symlist}
+若位能 $V(q)$ 與速度無關，則 $\pd{L}{\qd_i} = \pd{T}{\qd_i}$，所以
+\[
+  h = \sum_i \qd_i\pd{T}{\qd_i} - (T - V) = 2T - T + V = T + V .
+\]
+
+\begin{keyidea}[$h = T + V$ 的條件]
+若同時滿足：
+\begin{enumerate}[label=(\arabic*)]
+  \item 廣義座標與直角座標的關係不顯含時間（所以 $T$ 是 $\qd$ 的二次齊次函數）；
+  \item 位能 $V$ 只依賴座標，不依賴速度；
+\end{enumerate}
+則能量函數 $h = T + V$，就是總機械能。再加上 (3) $L$ 不顯含時間，則 $h$ 守恆，即機械能守恆。
+\textbf{條件 (1)(2) 管「$h$ 是不是能量」；條件 (3) 管「$h$ 守不守恆」。兩件事互相獨立}——\S\ref{sec:f5-h-not-E} 會看到四種組合都可能出現。
+\end{keyidea}
+
+\textbf{連回前面：}這正是冊B 第 6 章的機械能守恆。新的地方是：
+(a) 我們知道它\textbf{為什麼}成立——時間平移對稱；(b) 我們知道它\textbf{什麼時候}不成立——$L$ 顯含時間，或條件 (1)(2) 不滿足。
+
+\subsection{磁場中的帶電粒子：$h = T$}
+
+條件 (2) 不滿足時會怎樣？磁場中的帶電粒子：$L = \frac{1}{2}mv^2 + q_e\vec v \cdot \vec A - q_e\phi$（第 4 章，$\phi$ 是電位）。
+把 $L$ 分成三部分：$T$（速度的二次）、$q_e\vec v \cdot \vec A$（速度的\textbf{一次}）、$-q_e\phi$（速度的零次）。
+由歐拉定理，對 $k$ 次齊次的部分，$\sum \qd_i\pd{}{\qd_i}$ 給出 $k$ 倍。所以
+\[
+  \sum_i \qd_i\pd{L}{\qd_i} = 2T + 1 \times q_e\vec v \cdot \vec A + 0 ,
+\]
+\[
+  h = 2T + q_e\vec v \cdot \vec A - \left(T + q_e\vec v \cdot \vec A - q_e\phi\right) = T + q_e\phi .
+\]
+速度一次的項\textbf{抵消了}！所以 $h$ 是動能加電位能，磁場不出現。這與冊D 第 8 章的結論一致：\textbf{磁力永遠垂直於速度，不做功}，不改變粒子的動能。
+若只有靜磁場（$\phi = 0$），$h = T$：粒子的速率不變。
+
+\begin{example}[阿特午德機的 $h$]
+一個阿特午德機：輕滑輪兩邊掛着 $m_1 = \SI{3.0}{kg}$ 和 $m_2 = \SI{2.0}{kg}$，繩長固定。以 $m_1$ 向下的距離 $x$ 為廣義座標。
+(a) 寫出 $L$ 和 $h$；(b) 由 $h$ 守恆，求 $m_1$ 由靜止下降 \SI{0.50}{m} 時的速率。
+\begin{solution}
+\textbf{(a)} $m_1$ 向下 $x$ 時，$m_2$ 向上 $x$；兩者速率都是 $\dot x$。以開始位置為位能零點：
+\[
+  T = \frac{1}{2}(m_1 + m_2)\dot x^2, \qquad V = -m_1gx + m_2gx, \qquad L = \frac{1}{2}(m_1 + m_2)\dot x^2 + (m_1 - m_2)gx .
+\]
+$p = (m_1 + m_2)\dot x$，$h = p\dot x - L = \frac{1}{2}(m_1 + m_2)\dot x^2 - (m_1 - m_2)gx = T + V$。$L$ 不含 $t$，所以 $h$ 守恆。
+
+\textbf{(b)} 開始時 $h = 0$（靜止、$x = 0$）。所以 $\frac{1}{2}(m_1 + m_2)\dot x^2 = (m_1 - m_2)gx$：
+\[
+  \dot x = \sqrt{\frac{2(m_1 - m_2)gx}{m_1 + m_2}} = \sqrt{\frac{2 \times 1.0 \times 9.81 \times 0.50}{5.0}} = \sqrt{1.962} \approx \SI{1.40}{\metre\per\second} .
+\]
+\textbf{檢查：}用冊B 的方法，加速度 $a = \frac{m_1 - m_2}{m_1 + m_2}g = \SI{1.962}{\metre\per\second\squared}$，$v^2 = 2as = 1.962$，相同 \checkmark。
+\end{solution}
+\end{example}
+
+\subsection{$L$ 顯含時間：$h$ 不守恆}
+
+現在看條件 (3) 不成立的例子。一個彈簧的勁度隨時間改變（例如一條被逐漸冷卻而變硬的金屬彈簧）：
+\begin{equation}
+  L = \frac{1}{2}m\dot x^2 - \frac{1}{2}k(t)\,x^2 .
+  \label{eq:f5-L-kt}
+\end{equation}
+\begin{symlist}
+  k(t) & 隨時間改變的勁度（\si{\newton\per\metre}），由外界控制 \\
+  x & 物體偏離平衡位置的位移（m）
+\end{symlist}
+$h = \frac{1}{2}m\dot x^2 + \frac{1}{2}k(t)x^2$（仍然是「動能加彈性位能」），但
+\[
+  \td{h}{t} = -\pd{L}{t} = -\pd{}{t}\left(-\frac{1}{2}k(t)x^2\right) = \frac{1}{2}\dot k\,x^2 .
+\]
+勁度增加（$\dot k > 0$）時，$h$ 增加：外界在\textbf{做功}，把能量送入振子。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12.5cm, height=5.2cm,
+  ylabel={$x$ (m)}, xmin=0, xmax=50, ymin=-1.25, ymax=1.5,
+  grid=major, grid style={qmgray!20}, xticklabels={},
+  tick label style={font=\small}, label style={font=\small}, clip=false]
+  \addplot[thick, qmblue] coordinates {(0.0,1.000) (0.2,0.980) (0.4,0.920) (0.6,0.823) (0.8,0.691) (1.0,0.530) (1.2,0.347) (1.4,0.148) (1.6,-0.057) (1.8,-0.260) (2.0,-0.451) (2.2,-0.621) (2.4,-0.762) (2.6,-0.867) (2.8,-0.932) (3.0,-0.951) (3.2,-0.924) (3.4,-0.851) (3.6,-0.736) (3.8,-0.583) (4.0,-0.401) (4.2,-0.198) (4.4,0.016) (4.6,0.228) (4.8,0.429) (5.0,0.606) (5.2,0.750) (5.4,0.852) (5.6,0.907) (5.8,0.910) (6.0,0.862) (6.2,0.763) (6.4,0.621) (6.6,0.441) (6.8,0.236) (7.0,0.016) (7.2,-0.204) (7.4,-0.413) (7.6,-0.595) (7.8,-0.740) (8.0,-0.839) (8.2,-0.884) (8.4,-0.873) (8.6,-0.805) (8.8,-0.684) (9.0,-0.518) (9.2,-0.317) (9.4,-0.096) (9.6,0.133) (9.8,0.352) (10.0,0.547) (10.2,0.703) (10.4,0.811) (10.6,0.861) (10.8,0.849) (11.0,0.777) (11.2,0.648) (11.4,0.472) (11.6,0.261) (11.8,0.030) (12.0,-0.202) (12.2,-0.420) (12.4,-0.605) (12.6,-0.744) (12.8,-0.825) (13.0,-0.842) (13.2,-0.793) (13.4,-0.682) (13.6,-0.516) (13.8,-0.308) (14.0,-0.076) (14.2,0.163) (14.4,0.388) (14.6,0.581) (14.8,0.725) (15.0,0.809) (15.2,0.825) (15.4,0.770) (15.6,0.650) (15.8,0.474) (16.0,0.256) (16.2,0.016) (16.4,-0.225) (16.6,-0.446) (16.8,-0.628) (17.0,-0.753) (17.2,-0.810) (17.4,-0.794) (17.6,-0.704) (17.8,-0.551) (18.0,-0.346) (18.2,-0.108) (18.4,0.139) (18.6,0.373) (18.8,0.572) (19.0,0.716) (19.2,0.791) (19.4,0.789) (19.6,0.711) (19.8,0.563) (20.0,0.360) (20.2,0.120) (20.4,-0.131) (20.6,-0.369) (20.8,-0.569) (21.0,-0.712) (21.2,-0.783) (21.4,-0.772) (21.6,-0.682) (21.8,-0.521) (22.0,-0.306) (22.2,-0.059) (22.4,0.195) (22.6,0.428) (22.8,0.615) (23.0,0.736) (23.2,0.778) (23.4,0.735) (23.6,0.612) (23.8,0.421) (24.0,0.185) (24.2,-0.073) (24.4,-0.322) (24.6,-0.535) (24.8,-0.687) (25.0,-0.762) (25.2,-0.750) (25.4,-0.652) (25.6,-0.479) (25.8,-0.251) (26.0,0.007) (26.2,0.263) (26.4,0.489) (26.6,0.657) (26.8,0.747) (27.0,0.748) (27.2,0.660) (27.4,0.492) (27.6,0.264) (27.8,0.005) (28.0,-0.255) (28.2,-0.484) (28.4,-0.653) (28.6,-0.741) (28.8,-0.737) (29.0,-0.641) (29.2,-0.464) (29.4,-0.228) (29.6,0.036) (29.8,0.296) (30.0,0.517) (30.2,0.673) (30.4,0.741) (30.6,0.713) (30.8,0.592) (31.0,0.394) (31.2,0.144) (31.4,-0.125) (31.6,-0.378) (31.8,-0.580) (32.0,-0.704) (32.2,-0.734) (32.4,-0.665) (32.6,-0.505) (32.8,-0.277) (33.0,-0.011) (33.2,0.257) (33.4,0.489) (33.6,0.654) (33.8,0.727) (34.0,0.699) (34.2,0.573) (34.4,0.366) (34.6,0.107) (34.8,-0.167) (35.0,-0.417) (35.2,-0.607) (35.4,-0.710) (35.6,-0.710) (35.8,-0.608) (36.0,-0.417) (36.2,-0.165) (36.4,0.111) (36.6,0.371) (36.8,0.576) (37.0,0.695) (37.2,0.711) (37.4,0.620) (37.6,0.436) (37.8,0.186) (38.0,-0.092) (38.2,-0.355) (38.4,-0.565) (38.6,-0.688) (38.8,-0.705) (39.0,-0.614) (39.2,-0.427) (39.4,-0.174) (39.6,0.106) (39.8,0.370) (40.0,0.575) (40.2,0.690) (40.4,0.695) (40.6,0.591) (40.8,0.394) (41.0,0.134) (41.2,-0.147) (41.4,-0.404) (41.6,-0.598) (41.8,-0.698) (42.0,-0.687) (42.2,-0.568) (42.4,-0.359) (42.6,-0.093) (42.8,0.187) (43.0,0.438) (43.2,0.619) (43.4,0.703) (43.6,0.676) (43.8,0.542) (44.0,0.323) (44.2,0.052) (44.4,-0.226) (44.6,-0.469) (44.8,-0.638) (45.0,-0.706) (45.2,-0.663) (45.4,-0.515) (45.6,-0.285) (45.8,-0.011) (46.0,0.265) (46.2,0.499) (46.4,0.655) (46.6,0.707) (46.8,0.647) (47.0,0.485) (47.2,0.247) (47.4,-0.030) (47.6,-0.303) (47.8,-0.528) (48.0,-0.669) (48.2,-0.705) (48.4,-0.629) (48.6,-0.455) (48.8,-0.208) (49.0,0.071) (49.2,0.340) (49.4,0.554) (49.6,0.681) (49.8,0.701) (50.0,0.610)};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:1,1.3) {\ding{172} $k$ 由 1 增至 \SI{4}{\newton\per\metre}（$0 \le t \le \SI{40}{s}$）};
+  \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:40.5,1.3) {\ding{173} $k$ 固定};
+  \draw[dashed, qmgray] (axis cs:40,-1.25) -- (axis cs:40,1.18);
+\end{axis}
+\begin{axis}[
+  yshift=-4.6cm,
+  width=12.5cm, height=5.2cm,
+  xlabel={時間 $t$ (s)}, ylabel={$h$ (J)}, xmin=0, xmax=50, ymin=0.3, ymax=1.62,
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\small}, label style={font=\small}, clip=false]
+  \addplot[very thick, qmred] coordinates {(0.0,0.500) (0.2,0.507) (0.4,0.514) (0.6,0.520) (0.8,0.524) (1.0,0.527) (1.2,0.529) (1.4,0.529) (1.6,0.529) (1.8,0.529) (2.0,0.530) (2.2,0.533) (2.4,0.536) (2.6,0.541) (2.8,0.547) (3.0,0.554) (3.2,0.561) (3.4,0.567) (3.6,0.571) (3.8,0.575) (4.0,0.577) (4.2,0.577) (4.4,0.577) (4.6,0.577) (4.8,0.578) (5.0,0.580) (5.2,0.584) (5.4,0.589) (5.6,0.595) (5.8,0.601) (6.0,0.607) (6.2,0.612) (6.4,0.615) (6.6,0.618) (6.8,0.618) (7.0,0.619) (7.2,0.619) (7.4,0.619) (7.6,0.621) (7.8,0.625) (8.0,0.629) (8.2,0.635) (8.4,0.641) (8.6,0.646) (8.8,0.651) (9.0,0.653) (9.2,0.655) (9.4,0.655) (9.6,0.655) (9.8,0.655) (10.0,0.657) (10.2,0.660) (10.4,0.664) (10.6,0.670) (10.8,0.675) (11.0,0.680) (11.2,0.684) (11.4,0.687) (11.6,0.688) (11.8,0.688) (12.0,0.688) (12.2,0.689) (12.4,0.691) (12.6,0.694) (12.8,0.699) (13.0,0.704) (13.2,0.709) (13.4,0.713) (13.6,0.716) (13.8,0.717) (14.0,0.718) (14.2,0.718) (14.4,0.718) (14.6,0.720) (14.8,0.723) (15.0,0.728) (15.2,0.733) (15.4,0.738) (15.6,0.742) (15.8,0.744) (16.0,0.745) (16.2,0.745) (16.4,0.745) (16.6,0.746) (16.8,0.748) (17.0,0.752) (17.2,0.757) (17.4,0.762) (17.6,0.766) (17.8,0.769) (18.0,0.771) (18.2,0.771) (18.4,0.771) (18.6,0.772) (18.8,0.773) (19.0,0.776) (19.2,0.781) (19.4,0.786) (19.6,0.790) (19.8,0.793) (20.0,0.795) (20.2,0.795) (20.4,0.795) (20.6,0.796) (20.8,0.797) (21.0,0.800) (21.2,0.805) (21.4,0.809) (21.6,0.813) (21.8,0.816) (22.0,0.818) (22.2,0.818) (22.4,0.818) (22.6,0.819) (22.8,0.821) (23.0,0.824) (23.2,0.829) (23.4,0.833) (23.6,0.836) (23.8,0.839) (24.0,0.839) (24.2,0.839) (24.4,0.840) (24.6,0.841) (24.8,0.844) (25.0,0.848) (25.2,0.852) (25.4,0.856) (25.6,0.859) (25.8,0.860) (26.0,0.860) (26.2,0.860) (26.4,0.861) (26.6,0.864) (26.8,0.867) (27.0,0.872) (27.2,0.875) (27.4,0.878) (27.6,0.879) (27.8,0.879) (28.0,0.879) (28.2,0.881) (28.4,0.883) (28.6,0.887) (28.8,0.891) (29.0,0.895) (29.2,0.897) (29.4,0.898) (29.6,0.898) (29.8,0.898) (30.0,0.900) (30.2,0.902) (30.4,0.906) (30.6,0.910) (30.8,0.913) (31.0,0.915) (31.2,0.916) (31.4,0.916) (31.6,0.917) (31.8,0.918) (32.0,0.922) (32.2,0.925) (32.4,0.929) (32.6,0.932) (32.8,0.933) (33.0,0.933) (33.2,0.933) (33.4,0.935) (33.6,0.937) (33.8,0.941) (34.0,0.945) (34.2,0.948) (34.4,0.949) (34.6,0.950) (34.8,0.950) (35.0,0.951) (35.2,0.953) (35.4,0.956) (35.6,0.960) (35.8,0.963) (36.0,0.965) (36.2,0.966) (36.4,0.966) (36.6,0.967) (36.8,0.968) (37.0,0.971) (37.2,0.975) (37.4,0.979) (37.6,0.981) (37.8,0.982) (38.0,0.982) (38.2,0.982) (38.4,0.984) (38.6,0.987) (38.8,0.991) (39.0,0.994) (39.2,0.996) (39.4,0.997) (39.6,0.997) (39.8,0.997) (40.0,0.999) (40.2,0.999) (40.4,0.999) (40.6,0.999) (40.8,0.999) (41.0,0.999) (41.2,0.999) (41.4,0.999) (41.6,0.999) (41.8,0.999) (42.0,0.999) (42.2,0.999) (42.4,0.999) (42.6,0.999) (42.8,0.999) (43.0,0.999) (43.2,0.999) (43.4,0.999) (43.6,0.999) (43.8,0.999) (44.0,0.999) (44.2,0.999) (44.4,0.999) (44.6,0.999) (44.8,0.999) (45.0,0.999) (45.2,0.999) (45.4,0.999) (45.6,0.999) (45.8,0.999) (46.0,0.999) (46.2,0.999) (46.4,0.999) (46.6,0.999) (46.8,0.999) (47.0,0.999) (47.2,0.999) (47.4,0.999) (47.6,0.999) (47.8,0.999) (48.0,0.999) (48.2,0.999) (48.4,0.999) (48.6,0.999) (48.8,0.999) (49.0,0.999) (49.2,0.999) (49.4,0.999) (49.6,0.999) (49.8,0.999) (50.0,0.999)};
+  \addplot[thick, dashed, qmteal, domain=0:40, samples=60] {0.5*sqrt(1+3*x/40)};
+  \addplot[thick, dashed, qmteal, domain=40:50] {1.0};
+  \draw[dashed, qmgray] (axis cs:40,0.3) -- (axis cs:40,1.05);
+  \node[font=\small, anchor=west] at (axis cs:2,1.51) {\ding{174} 紅：$h(t)$（數值解），由 0.50 J 增至 1.00 J};
+  \node[font=\small, anchor=west] at (axis cs:2,1.22) {\ding{175} 綠虛線：$0.50 \times \sqrt{\frac{k(t)}{k(0)}}$};
+\end{axis}
+\end{tikzpicture}
+\caption{勁度隨時間增加的振子（$m = \SI{1}{kg}$，$x(0) = \SI{1}{m}$，$\dot x(0) = 0$；用 Python 數值積分運動方程 $m\ddot x = -k(t)x$ 得到的結果）。
+讀圖：\ding{172} 上圖：勁度增加後振動變快、振幅變小；\ding{173} $t > \SI{40}{s}$ 時 $k$ 不再改變；
+\ding{174} 下圖：$h$ 在 $k$ 改變期間增加（$\td{h}{t} = \frac{1}{2}\dot k x^2 > 0$，呈小階梯狀：$x^2$ 大時增得快），$k$ 停止改變後 $h$ 立即保持不變；
+\ding{175} $h$ 幾乎準確地跟着 $\sqrt{k}$ 增長，即 $\frac{h}{\omega}$ 近似不變。這叫\textbf{絕熱不變量}，第 12 章 \S12.6 會解釋。}
+\label{fig:f5-kt}
+\end{figure}
+
+\begin{example}[被慢慢收短的單擺：$h$ 不守恆]
+一個單擺的繩子穿過天花板上的小孔，有人在上面以等速率 $u$ 把繩拉上去，所以擺長 $l(t) = l_0 - ut$。
+(a) 寫出 $L$（廣義座標 $\theta$）；(b) 求 $h$，並說明它是否等於 $T + V$；(c) $h$ 是否守恆？
+\begin{solution}
+\textbf{(a)} 擺錘位置 $x = l\sin\theta$，$y = -l\cos\theta$（$y$ 向上，原點在小孔）。對時間求導（注意 $l$ 也隨時間變，$\dot l = -u$）：
+\[
+  \dot x = \dot l\sin\theta + l\cos\theta\,\dot\theta, \qquad \dot y = -\dot l\cos\theta + l\sin\theta\,\dot\theta .
+\]
+\[
+  \dot x^2 + \dot y^2 = \dot l^2(\sin^2\theta + \cos^2\theta) + l^2\dot\theta^2(\cos^2\theta + \sin^2\theta) + 2\dot l l\dot\theta(\sin\theta\cos\theta - \cos\theta\sin\theta)
+  = \dot l^2 + l^2\dot\theta^2 .
+\]
+所以 $T = \frac{1}{2}m(u^2 + l^2\dot\theta^2)$，$V = -mgl\cos\theta$，
+\[
+  L = \frac{1}{2}m\left(u^2 + (l_0 - ut)^2\dot\theta^2\right) + mg(l_0 - ut)\cos\theta .
+\]
+\textbf{(b)} 只有一個廣義速度 $\dot\theta$：$p_\theta = ml^2\dot\theta$，
+\[
+  h = ml^2\dot\theta^2 - L = \frac{1}{2}ml^2\dot\theta^2 - \frac{1}{2}mu^2 - mgl\cos\theta .
+\]
+而 $T + V = \frac{1}{2}ml^2\dot\theta^2 + \frac{1}{2}mu^2 - mgl\cos\theta$。兩者相差 $mu^2$：$h = T + V - mu^2$，\textbf{$h \neq T + V$}
+（但差的只是一個常數）。原因：座標關係 $x = l(t)\sin\theta$ 顯含時間，$T$ 中有一項 $\frac{1}{2}mu^2$ 與 $\dot\theta$ 無關（零次項），違反條件 (1)。
+
+\textbf{(c)} $L$ 顯含 $t$（通過 $l_0 - ut$），所以 $\td{h}{t} = -\pd{L}{t} \neq 0$，$h$ \textbf{不守恆}。
+計算：$\pd{L}{t} = m(l_0 - ut)(-u)\dot\theta^2 + mg(-u)\cos\theta = -mu(l\dot\theta^2 + g\cos\theta)$，所以
+$\td{h}{t} = mu(l\dot\theta^2 + g\cos\theta)$。括號內乘以 $m$ 正是繩的張力（向心力加重力分量），乘以拉繩速率 $u$ 就是拉繩的人\textbf{做功的功率}。
+物理上很合理：人拉繩做功，擺的能量增加（擺錘擺得更快）。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解與物理意義}
+
+\begin{think}[常見誤解一：「能量永遠守恆，所以 $h$ 永遠守恆」]
+\textbf{不對。}「能量守恆」說的是\textbf{孤立系統}（包括所有參與的物體）的總能量守恆。
+我們寫拉格朗日量時，常常只描述系統的一部分，把其餘部分當作「外界給定的」——例如以 $l(t)$ 收繩的人、令 $k(t)$ 改變的冷卻器、驅動力 $F_0\cos\omega t$。
+外界的影響以「$L$ 顯含時間」的形式出現，被描述的那部分的能量就不守恆（外界在做功）。如果把外界也寫進 $L$（例如把拉繩的人的馬達也當作一個自由度），
+總 $L$ 就不顯含時間，總能量守恆。
+\end{think}
+
+\begin{think}[常見誤解二：「$L$ 不顯含時間，所以 $L$ 的數值不變」]
+\textbf{不對。}數學小提醒中的彈簧振子例子：$\pd{L}{t} = 0$，但 $L = -\frac{1}{2}\cos 2t$ 不斷振盪。
+守恆的是 $h = \sum p_i\qd_i - L$，不是 $L$。$\pd{L}{t} = 0$ 只表示「$L$ 的\textbf{式子}中沒有 $t$」。
+\end{think}
+
+\begin{think}[常見誤解三：「$h$ 就是 $T + V$ 的另一個名字」]
+\textbf{不一定。}只有在條件 (1)(2) 成立時才是。例題~5.6 的收繩單擺中，$h = T + V - mu^2$；\S\ref{sec:f5-h-not-E} 的轉動鐵線上，$h$ 與 $T + V$ 相差一個會變的量。
+$h$ 的定義是 $\sum p_i\qd_i - L$，永遠用這個定義計算，不要直接寫 $T + V$。
+\end{think}
+
+\begin{physmeaning}[物理意義：時間平移對稱與能量守恆]
+\textbf{1. 為什麼重要。}能量守恆是物理學最重要的定律之一。本節顯示，它不是一條獨立的「公理」，而是\textbf{時間均勻性}的結果：
+物理定律今天和明天一樣 $\Rightarrow$ 有一個量守恆。這個觀點在相對論和宇宙學中有驚人的後果：膨脹中的宇宙沒有時間平移對稱，
+所以宇宙學紅移中光子的能量可以「不守恆」（冊I 第 12 章）。
+
+\textbf{2. 接近它的例子：}行星繞太陽（太陽系在幾千年內幾乎不變）；真空中的單擺；超導環中的電流（可維持數年）。
+\textbf{違反它的例子：}盪鞦韆時周期性地蹲下站起（改變有效擺長，$L$ 顯含時間——參數共振，冊B2 第 2 章）；
+被調頻的電路；潮汐使地球自轉逐漸減慢（地月系統內部仍守恆，但只看地球自轉則不守恆）。
+
+\textbf{3. 科技應用：}由能量守恆可以不解方程就求出速率（過山車設計、拋射速度估算）；
+數值模擬中，以「$h$ 是否守恆」檢查程式是否正確——圖~\ref{fig:f5-kt} 中 $t > \SI{40}{s}$ 時 $h$ 保持在 1.00 J，就是一個檢查；
+第 11 章的辛積分法專門設計成長時間保持能量。
+\end{physmeaning}
+
+\begin{simplebox}
+做一個「時間測試」：把 $L$ 的式子拿出來，看有沒有寫着 $t$。沒有，就表示今天和明天的物理一樣，那麼「$\sum p\dot q - L$」這個量（$h$）就永遠不變。
+在大多數普通情況（座標不轉、不動，位能不依賴速度）下，$h$ 就是我們熟悉的「動能 $+$ 位能」。
+如果有人或機器從外面推拉、而且推拉方式隨時間改變，式子裏就會出現 $t$，$h$ 就會改變——那個人或機器在做功。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 能量函數 $h = \sum p_i\qd_i - L$ 滿足 $\td{h}{t} = -\pd{L}{t}$。若 $L$ 不顯含 $t$，$h$ 守恆。
+  \item 若 $T$ 是 $\qd$ 的二次齊次函數、$V$ 不依賴速度，則由歐拉定理 $\sum \qd_i\pd{T}{\qd_i} = 2T$，$h = T + V$。
+  \item 速度一次的項（磁場）在 $h$ 中抵消：磁場不做功。
+  \item 「$h$ 是不是能量」與「$h$ 守不守恆」是兩個獨立問題。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{空間平移對稱與動量守恆}
+\label{sec:f5-translation}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節把「$L$ 不含 $t$」翻譯成「物理不隨時間改變」，得到能量守恆。很自然的下一個問題是：
+\S\ref{sec:f5-cyclic} 中「$L$ 不含 $x$」又有什麼物理意義？本節說明它的意思是\textbf{把系統搬到別處，物理不變}，
+並由此推出動量守恆——甚至推出牛頓第三定律。
+\end{bridge}
+
+\subsection{動機：香港的實驗與倫敦的實驗}
+
+在香港的實驗室裏，兩架滑車在氣墊軌上碰撞；在倫敦的實驗室裏，用同樣的滑車、同樣的速度再做一次。
+結果相同嗎？只要兩地的環境一樣（軌道水平、沒有外來的磁場等），結果完全相同。
+物理定律不在乎實驗\textbf{在哪裏}做——這叫\kw{空間的均勻性}{homogeneity of space}，或\textbf{空間平移對稱}。
+
+注意這句話的準確意思：我們要把\textbf{整個系統}（所有互相作用的物體）一起搬。
+如果只搬一架滑車而不搬另一架，兩者的距離改變了，結果當然不同。
+
+\subsection{整體平移：$L$ 不變意味着什麼}
+
+考慮 $N$ 個粒子在一條直線上，座標 $x_1, x_2, \ldots, x_N$。它們之間有互相作用，但沒有外力。
+互相作用的位能只依賴粒子之間的\textbf{距離}（相對位置），例如
+\[
+  V = V(x_2 - x_1, x_3 - x_1, \ldots) .
+\]
+現在把每個粒子都向右移動同一個距離 $\varepsilon$：
+\begin{equation}
+  x_a \to x_a + \varepsilon, \qquad a = 1, 2, \ldots, N .
+  \label{eq:f5-translate}
+\end{equation}
+\begin{symlist}
+  x_a & 第 $a$ 個粒子的位置（m） \\
+  \varepsilon & 所有粒子共同移動的距離（m），可以任意小 \\
+  a & 粒子的編號（用 $a$ 而不用 $i$，以免與自由度編號混淆）
+\end{symlist}
+\begin{itemize}
+  \item 速度 $\dot x_a$ 不變（$\varepsilon$ 是常數，求導得零），所以動能 $T = \sum \frac{1}{2}m_a\dot x_a^2$ 不變；
+  \item 每個距離 $x_b - x_a$ 不變（兩者都加 $\varepsilon$，相減時抵消），所以 $V$ 不變。
+\end{itemize}
+因此 $L$ 不變。用式子表示：
+\[
+  L(x_1 + \varepsilon, \ldots, x_N + \varepsilon, \dot x_1, \ldots, \dot x_N) = L(x_1, \ldots, x_N, \dot x_1, \ldots, \dot x_N) .
+\]
+左邊對很小的 $\varepsilon$ 作一階泰勒展開（冊A 第 6 章；每個變數各貢獻一項）：
+\[
+  L + \varepsilon\left(\pd{L}{x_1} + \pd{L}{x_2} + \cdots + \pd{L}{x_N}\right) + (\varepsilon^2 \text{ 及更高次}) = L .
+\]
+兩邊消去 $L$，除以 $\varepsilon$，再令 $\varepsilon \to 0$：
+\begin{equation}
+  \sum_{a=1}^{N} \pd{L}{x_a} = 0 .
+  \label{eq:f5-sum-dLdx}
+\end{equation}
+\begin{symlist}
+  \pd{L}{x_a} & $L$ 對第 $a$ 個粒子位置的偏導數；等於 $-\pd{V}{x_a}$，即作用在第 $a$ 個粒子上的力 $F_a$ \\[4pt]
+  \sum_a & 對所有粒子求和
+\end{symlist}
+現在用歐拉—拉格朗日方程 $\pd{L}{x_a} = \dot p_a$（其中 $p_a = m_a\dot x_a$）：
+\begin{equation}
+  \sum_{a=1}^{N} \dot p_a = 0 \quad \Longrightarrow \quad P \equiv \sum_{a=1}^{N} p_a = \sum_{a=1}^{N} m_a\dot x_a = \text{常數}.
+  \label{eq:f5-P-conserved}
+\end{equation}
+\begin{symlist}
+  P & 系統的\textbf{總動量}（\si{\kilogram\metre\per\second}） \\
+  p_a = m_a\dot x_a & 第 $a$ 個粒子的動量
+\end{symlist}
+
+\begin{keyidea}[空間平移對稱 $\Rightarrow$ 動量守恆]
+若把整個系統沿某方向平移任意距離，$L$ 都不變，則系統沿該方向的\textbf{總動量}守恆。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[thick, qmgray] (-0.5,0) -- (11.5,0);
+  \foreach \x in {0,1,...,11} \draw (\x,0.08) -- (\x,-0.08) node[below, font=\scriptsize] {\x};
+  % 原位置
+  \begin{scope}[yshift=1.2cm]
+    \fill[qmblue] (1.5,0) circle (0.25); \node at (1.5,-0.5) {$m_1$};
+    \draw[decorate, decoration={coil, aspect=0.5, segment length=3mm, amplitude=2mm}] (1.75,0) -- (4.25,0);
+    \fill[qmorange] (4.5,0) circle (0.3); \node at (4.5,-0.55) {$m_2$};
+    \node[anchor=west] at (5.2,0) {原來：$x_1 = 1.5$，$x_2 = 4.5$，距離 $3.0$};
+  \end{scope}
+  \begin{scope}[yshift=2.7cm]
+    \fill[qmblue!50] (6.0,0) circle (0.25); \node at (6.0,0.5) {$m_1$};
+    \draw[decorate, decoration={coil, aspect=0.5, segment length=3mm, amplitude=2mm}] (6.25,0) -- (8.75,0);
+    \fill[qmorange!50] (9.0,0) circle (0.3); \node at (9.0,0.55) {$m_2$};
+    \node[anchor=east] at (5.4,0) {整體平移 $\varepsilon = 4.5$：距離仍是 $3.0$};
+  \end{scope}
+  \draw[->, thick, qmteal] (1.5,1.6) to[bend left=20] (6.0,2.35);
+  \draw[->, thick, qmteal] (4.5,1.65) to[bend left=20] (9.0,2.3);
+\end{tikzpicture}
+\caption{整體平移：兩個粒子以彈簧相連，一起向右移 $\varepsilon$。所有速度不變，所有\textbf{距離}不變，所以 $T$ 和 $V$ 都不變，$L$ 不變。
+這個對稱給出總動量守恆。（如果只移動其中一個粒子，彈簧長度改變，$L$ 就改變——那不是對稱。）}
+\label{fig:f5-translate}
+\end{figure}
+
+\subsection{牛頓第三定律是平移對稱的結果}
+
+看最簡單的情況：兩個粒子，$V = V(x_2 - x_1)$。設 $u = x_2 - x_1$，用鏈式法則：
+\[
+  F_1 = -\pd{V}{x_1} = -\td{V}{u}\pd{u}{x_1} = -V'(u) \times (-1) = +V'(u),
+\]
+\[
+  F_2 = -\pd{V}{x_2} = -\td{V}{u}\pd{u}{x_2} = -V'(u) \times (+1) = -V'(u).
+\]
+所以 $F_1 = -F_2$：\textbf{作用力與反作用力大小相等、方向相反}。這正是冊B 第 4 章的牛頓第三定律！
+
+在牛頓力學中，第三定律是一條獨立的公理。在拉格朗日力學中，它是一個\textbf{結果}：只要位能只依賴相對位置（空間均勻），兩個粒子之間的力就自動滿足第三定律。
+反過來，第三定律之所以給出動量守恆（冊B 第 7 章的推導：$F_1 + F_2 = 0 \Rightarrow \dot p_1 + \dot p_2 = 0$），
+歸根究柢是因為空間均勻。
+
+\begin{think}[想一想：牛頓第三定律在磁力中失效？]
+冊D 第 9 章提過：兩個運動中的電荷之間的磁力，\textbf{不一定}滿足牛頓第三定律（力的方向不一定在連線上，也不一定大小相等）。
+那麼動量守恆是否失效？答案：沒有失效——電磁場本身也帶動量（冊D 第 12 章）。把「電荷 $+$ 電磁場」當作整個系統，空間平移對稱仍然成立，
+總動量（粒子動量 $+$ 場動量）守恆。這是「對稱比牛頓第三定律更基本」的一個好例子：第三定律可以失效，平移對稱給出的動量守恆不會。
+\end{think}
+
+\subsection{換成質心座標：令平移對稱變成循環座標}
+
+\S\ref{sec:f5-cyclic} 的判斷表中，「兩質點以彈簧相連」用 $x_1$、$x_2$ 時沒有循環座標。現在換座標，令平移對稱以循環座標的形式出現。
+
+定義\kw{質心座標}{center-of-mass coordinate} $X$ 和\kw{相對座標}{relative coordinate} $x$：
+\begin{equation}
+  X = \frac{m_1x_1 + m_2x_2}{m_1 + m_2}, \qquad x = x_2 - x_1 .
+  \label{eq:f5-cm-coords}
+\end{equation}
+\begin{symlist}
+  X & 質心的位置（m）：以質量為權重的平均位置 \\
+  x & 粒子 2 相對粒子 1 的位置（m），即兩者的距離（帶正負號） \\
+  m_1,\ m_2 & 兩個粒子的質量（kg）
+\end{symlist}
+反過來解出 $x_1$、$x_2$。設 $M = m_1 + m_2$。由第一式 $MX = m_1x_1 + m_2x_2$，代入 $x_2 = x_1 + x$：
+$MX = m_1x_1 + m_2x_1 + m_2x = Mx_1 + m_2x$，所以
+\[
+  x_1 = X - \frac{m_2}{M}x, \qquad x_2 = x_1 + x = X + \frac{m_1}{M}x .
+\]
+求導：$\dot x_1 = \dot X - \frac{m_2}{M}\dot x$，$\dot x_2 = \dot X + \frac{m_1}{M}\dot x$。代入動能：
+\begin{align*}
+  T &= \frac{1}{2}m_1\left(\dot X - \frac{m_2}{M}\dot x\right)^2 + \frac{1}{2}m_2\left(\dot X + \frac{m_1}{M}\dot x\right)^2 \\
+    &= \frac{1}{2}(m_1 + m_2)\dot X^2 + \dot X\dot x\left(-\frac{m_1m_2}{M} + \frac{m_2m_1}{M}\right) + \frac{1}{2}\dot x^2\left(\frac{m_1m_2^2}{M^2} + \frac{m_2m_1^2}{M^2}\right) \\
+    &= \frac{1}{2}M\dot X^2 + 0 + \frac{1}{2}\,\frac{m_1m_2(m_2 + m_1)}{M^2}\,\dot x^2
+     = \frac{1}{2}M\dot X^2 + \frac{1}{2}\mu\dot x^2 .
+\end{align*}
+其中\kw{約化質量}{reduced mass}
+\begin{equation}
+  \mu \equiv \frac{m_1m_2}{m_1 + m_2} .
+  \label{eq:f5-mu}
+\end{equation}
+\begin{symlist}
+  \mu & 約化質量（kg）；比 $m_1$、$m_2$ 都小。若 $m_2 \gg m_1$，$\mu \approx m_1$ \\
+  M & 總質量 $m_1 + m_2$（kg）
+\end{symlist}
+交叉項 $\dot X\dot x$ 剛好抵消，這是選擇質心座標的好處。拉格朗日量變成
+\begin{equation}
+  L = \frac{1}{2}M\dot X^2 + \frac{1}{2}\mu\dot x^2 - V(x) .
+  \label{eq:f5-L-cm}
+\end{equation}
+\begin{symlist}
+  \frac{1}{2}M\dot X^2 & 「整體」運動的動能：總質量以質心速度運動 \\[4pt]
+  \frac{1}{2}\mu\dot x^2 & 「內部」相對運動的動能 \\[4pt]
+  V(x) & 只依賴相對距離的位能
+\end{symlist}
+現在 $X$ 不出現在 $L$ 中——\textbf{$X$ 是循環座標}：
+\[
+  p_X = \pd{L}{\dot X} = M\dot X = m_1\dot x_1 + m_2\dot x_2 = P = \text{常數}.
+\]
+質心以等速運動，總動量守恆。剩下的相對運動就像一個質量 $\mu$ 的粒子在位能 $V(x)$ 中運動——\textbf{二體問題化成了一體問題}。
+第 6 章 \S6.1 會把這個方法推廣到三維的二體問題（例如地球與月球）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[->, thick, qmgray] (-0.5,0) -- (11,0) node[right] {位置};
+  \fill[qmblue] (2,0) circle (0.22); \node[above=4pt] at (2,0) {$m_1 = \SI{1}{kg}$};
+  \fill[qmorange] (8,0) circle (0.32); \node[above=6pt] at (8,0) {$m_2 = \SI{3}{kg}$};
+  \draw[decorate, decoration={coil, aspect=0.5, segment length=3mm, amplitude=2mm}] (2.22,0) -- (7.68,0);
+  \draw[qmred, very thick] (6.5,-0.25) -- (6.5,0.25);
+  \node[qmred, below=3pt] at (6.5,-0.25) {質心 $X$};
+  \draw[<->] (2,-1.1) -- node[below] {$x = x_2 - x_1 = \SI{6}{m}$} (8,-1.1);
+  \draw[<->, qmteal] (2,-1.9) -- node[below] {$\frac{m_2}{M}x = \SI{4.5}{m}$} (6.5,-1.9);
+  \draw[<->, qmteal] (6.5,-1.9) -- node[below] {$\frac{m_1}{M}x = \SI{1.5}{m}$} (8,-1.9);
+  \node[draw=qmteal, fill=qmteal!5, rounded corners, align=left, anchor=west] at (0,-3.6) {$L = \frac{1}{2}M\dot X^2 + \frac{1}{2}\mu\dot x^2 - V(x)$：$X$ 循環 $\Rightarrow$ $M\dot X$ 守恆；$\mu = \frac{1 \times 3}{4} = \SI{0.75}{kg}$};
+\end{tikzpicture}
+\caption{質心座標與相對座標。質心靠近較重的粒子：它把兩者的距離按質量的\textbf{反比}分成兩段（$4.5 : 1.5 = 3 : 1 = m_2 : m_1$）。
+用 $X$ 和 $x$ 作廣義座標，$X$ 成為循環座標，平移對稱一目了然。}
+\label{fig:f5-cm}
+\end{figure}
+
+\begin{example}[兩架以彈簧相連的滑車]
+氣墊軌上，$m_1 = \SI{1.0}{kg}$ 和 $m_2 = \SI{3.0}{kg}$ 兩架滑車以勁度 $k = \SI{12}{\newton\per\metre}$ 的輕彈簧相連。
+開始時彈簧處於自然長度，$m_1$ 靜止，$m_2$ 以 \SI{0.80}{\metre\per\second} 向右運動。
+(a) 求質心速度；(b) 求相對運動的角頻率和振幅；(c) 彈簧的最大壓縮或伸長是多少？
+\begin{solution}
+用式 \eqref{eq:f5-L-cm}，$V(x) = \frac{1}{2}k(x - l_0)^2$。
+
+\textbf{(a)} $X$ 循環：$M\dot X = m_1\dot x_1 + m_2\dot x_2 = 0 + 3.0 \times 0.80 = \SI{2.4}{\kilogram\metre\per\second}$，
+$\dot X = \frac{2.4}{4.0} = \SI{0.60}{\metre\per\second}$，永遠不變。
+
+\textbf{(b)} 相對座標的方程：$\mu\ddot x = -k(x - l_0)$，是簡諧振動，角頻率
+\[
+  \omega = \sqrt{\frac{k}{\mu}} = \sqrt{\frac{12}{0.75}} = \sqrt{16} = \SI{4.0}{\radian\per\second}.
+\]
+開始時 $x = l_0$（平衡），相對速度 $\dot x = \dot x_2 - \dot x_1 = \SI{0.80}{\metre\per\second}$，所以振幅 $A = \frac{\dot x_{\max}}{\omega} = \frac{0.80}{4.0} = \SI{0.20}{m}$。
+
+\textbf{(c)} 彈簧最多伸長（或壓縮）\SI{0.20}{m}。
+
+\textbf{能量檢查：}開始時動能 $\frac{1}{2} \times 3.0 \times 0.80^2 = \SI{0.96}{J}$。質心動能 $\frac{1}{2} \times 4.0 \times 0.60^2 = \SI{0.72}{J}$（永遠鎖在質心運動中）；
+可用於振動的能量 $= 0.96 - 0.72 = \SI{0.24}{J} = \frac{1}{2}\mu\dot x^2 = \frac{1}{2} \times 0.75 \times 0.80^2$ \checkmark；
+最大彈性位能 $\frac{1}{2} \times 12 \times 0.20^2 = \SI{0.24}{J}$ \checkmark。
+
+\textbf{牛頓方法對照：}牛頓方法要解兩條耦合方程 $m_1\ddot x_1 = k(x_2 - x_1 - l_0)$、$m_2\ddot x_2 = -k(x_2 - x_1 - l_0)$，
+要「猜到」把它們相加（得動量守恆）和相減（得相對運動）。拉格朗日方法中，選好座標後，循環座標直接告訴你哪個量守恆，兩條方程自動分開。
+\end{solution}
+\end{example}
+
+\subsection{部分對稱：只有某些方向可以平移}
+
+很多系統只在\textbf{某些}方向上有平移對稱。最常見的是地面附近的均勻重力場：
+\begin{itemize}
+  \item 水平平移（沿 $x$ 或 $z$）：重力位能 $mgy$ 不變 $\Rightarrow$ 水平動量 $p_x$、$p_z$ 守恆；
+  \item 豎直平移（沿 $y$）：$mgy \to mg(y + \varepsilon)$，位能改變 $\Rightarrow$ $p_y$ \textbf{不}守恆（$\dot p_y = -mg$）。
+\end{itemize}
+「均勻重力場」本身是均勻的（每一點的 $g$ 都一樣），為什麼豎直平移不是對稱？
+因為位能 $mgy$ 的\textbf{數值}在不同高度不同；把物體升高，位能增加。地球這個「外界」在豎直方向選定了一個特殊方向。
+如果把地球也包括在系統中，「物體 $+$ 地球」一起平移，總動量（三個方向）都守恆：物體向下加速時，地球以極微小的加速度向上（冊B 第 10 章）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{scope}
+    \fill[qmgreen!15] (-0.2,-0.3) rectangle (5.2,0);
+    \draw[thick] (-0.2,0) -- (5.2,0);
+    \foreach \x in {0.6,2.6} {
+      \draw[thick, fill=qmblue!20] (\x,1.2) rectangle (\x+1,2.0);
+      \draw[->, qmred, thick] (\x+0.5,1.2) -- (\x+0.5,0.5);
+    }
+    \draw[->, very thick, qmteal] (1.7,1.6) -- (2.5,1.6);
+    \node[align=center] at (2.5,2.7) {水平平移：$mgy$ 不變};
+    \node[align=center, qmteal] at (2.5,-0.9) {對稱 $\Rightarrow$ $p_x$ 守恆};
+  \end{scope}
+  \begin{scope}[xshift=7.3cm]
+    \fill[qmgreen!15] (-0.2,-0.3) rectangle (5.2,0);
+    \draw[thick] (-0.2,0) -- (5.2,0);
+    \foreach \y/\t in {0.5/較小, 2.2/較大} {
+      \draw[thick, fill=qmblue!20] (2,\y) rectangle (3,\y+0.8);
+      \node[anchor=west, font=\scriptsize] at (3.1,\y+0.4) {$V = mgy$ \t};
+    }
+    \draw[->, very thick, qmred] (2.5,1.35) -- (2.5,2.15);
+    \node[align=center] at (2.5,3.4) {豎直平移：$mgy$ 改變};
+    \node[align=center, qmred] at (2.5,-0.9) {不對稱 $\Rightarrow$ $p_y$ 不守恆};
+  \end{scope}
+\end{tikzpicture}
+\caption{地面附近的重力場只有部分平移對稱。左：水平移動不改變位能，所以水平動量守恆。
+右：升高改變位能，豎直動量不守恆（$\dot p_y = -mg$）。}
+\label{fig:f5-partial-translation}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=11cm, height=6.2cm,
+  xlabel={時間 $t$ (s)}, ylabel={動量 (\si{\kilogram\metre\per\second})},
+  xmin=0, xmax=2.2, ymin=-1.3, ymax=1.3,
+  grid=major, grid style={qmgray!20},
+  legend style={font=\small, at={(0.02,0.03)}, anchor=south west},
+  tick label style={font=\small}, label style={font=\small}, clip=false]
+  % m=0.10 kg, v0=12 m/s at 60 deg: px = 0.6, py0 = 1.039
+  \addplot[very thick, qmteal, domain=0:2.12] {0.60};
+  \addlegendentry{$p_x = m\dot x$}
+  \addplot[very thick, qmred, domain=0:2.12] {1.039 - 0.981*x};
+  \addlegendentry{$p_y = m\dot y$}
+  \node[font=\small, anchor=south] at (axis cs:1.6,0.62) {\ding{172} 水平線：守恆};
+  \node[font=\small, anchor=west] at (axis cs:1.12,0.15) {\ding{173} 斜率 $-mg = \SI{-0.981}{N}$};
+  \draw[dashed, qmgray] (axis cs:1.06,-1.3) -- (axis cs:1.06,1.3);
+  \node[font=\small, anchor=south west, fill=white, inner sep=1pt] at (axis cs:1.07,-1.0) {\ding{174} 最高點};
+\end{axis}
+\end{tikzpicture}
+\caption{拋體（$m = \SI{0.10}{kg}$，以 \SI{12}{\metre\per\second}、仰角 \ang{60} 拋出）的動量分量。
+讀圖：\ding{172} $x$ 是循環座標，$p_x = \SI{0.60}{\kilogram\metre\per\second}$ 保持不變；
+\ding{173} $y$ 不是循環座標，$\dot p_y = \pd{L}{y} = -mg$，$p_y$ 以固定斜率下降；
+\ding{174} 在 $t \approx \SI{1.06}{s}$ 時 $p_y = 0$，拋體在最高點；之後 $p_y < 0$（下落）。}
+\label{fig:f5-projectile-p}
+\end{figure}
+
+\begin{example}[大砲的後座]
+一門質量 $M = \SI{800}{kg}$ 的大砲放在光滑水平鐵軌上（可前後滑動），以仰角 $\alpha = \ang{30}$ 發射一枚 $m = \SI{10}{kg}$ 的砲彈，砲彈離開砲口時\textbf{相對砲身}的速率是 $u = \SI{300}{\metre\per\second}$。
+用循環座標求大砲的後座速度。
+\begin{solution}
+這和例題~5.2 的可動斜面是同一個結構：大砲的位置 $X$，砲彈在砲管中滑行的距離 $s$。
+地面參考系中砲彈的速度：$(\dot X + \dot s\cos\alpha,\ \dot s\sin\alpha)$。
+\[
+  L = \frac{1}{2}M\dot X^2 + \frac{1}{2}m\left[(\dot X + \dot s\cos\alpha)^2 + \dot s^2\sin^2\alpha\right] - V(s) .
+\]
+（$V(s)$ 包括火藥推力的等效位能和砲彈的重力位能，只依賴 $s$。）$X$ 不出現 $\Rightarrow$ 循環：
+\[
+  p_X = (M + m)\dot X + m\dot s\cos\alpha = 0 \quad \text{（開始時靜止）}.
+\]
+砲彈離開時 $\dot s = u$：
+\[
+  \dot X = -\frac{mu\cos\alpha}{M + m} = -\frac{10 \times 300 \times 0.866}{810} \approx \SI{-3.2}{\metre\per\second} .
+\]
+大砲以約 \SI{3.2}{\metre\per\second} 向後退。
+
+\textbf{注意：}豎直方向\textbf{沒有}動量守恆——鐵軌向上推大砲（約束力），而且有重力。只有水平方向（沿鐵軌）是循環座標。
+這是「部分對稱」的典型例子。實際的大砲有反後座裝置（液壓緩衝器），把這個後座動量在較長時間內傳給地面。
+\end{solution}
+\end{example}
+
+\subsection{離散平移對稱：晶體}
+
+最後看一個有趣的「半對稱」情況。一個粒子在週期性的位能中運動，例如沿晶體的一行原子運動的電子：
+\[
+  V(x + a) = V(x) \qquad \text{（$a$ 是原子間距，約 \SI{0.3}{nm}）}.
+\]
+系統只在平移\textbf{整數個} $a$ 時不變，平移任意小的 $\varepsilon$ 則不行。這叫\kw{離散平移對稱}{discrete translation symmetry}。
+\begin{itemize}
+  \item 古典力學中，離散對稱\textbf{不}給出守恆量：$\pd{L}{x} = -V'(x) \neq 0$，動量 $m\dot x$ 時增時減。
+        守恆量需要\textbf{連續}對稱——上面的推導用了「$\varepsilon$ 可以任意小」，才能作泰勒展開。
+  \item 量子力學中，離散平移對稱給出一個「準守恆」的量，叫\kw{晶體動量}{crystal momentum}（布洛赫定理），它是固體物理中能帶理論的基礎，解釋了導體、絕緣體和半導體的分別。
+\end{itemize}
+\S\ref{sec:f5-noether} 的諾特定理會正式說明：只有\textbf{連續}對稱才對應古典守恆量。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12cm, height=5.2cm, axis lines=left,
+  xlabel={$x$}, ylabel={$V(x)$}, xmin=-0.3, xmax=6.6, ymin=-0.1, ymax=2.2,
+  xtick={1,2,3,4,5,6}, xticklabels={$a$,$2a$,$3a$,$4a$,$5a$,$6a$}, ytick=\empty,
+  tick label style={font=\small}, label style={font=\small}, clip=false]
+  \addplot[very thick, qmblue, domain=0:6.4, samples=200, trig format plots=rad] {0.6*(1-cos(2*pi*x))};
+  \addplot[thick, dashed, qmorange, domain=0:6.4] {1.8};
+  \node[font=\small, anchor=south east, qmorange] at (axis cs:6.4,1.85) {均勻位能：任意平移皆對稱};
+  \draw[->, thick, qmteal] (axis cs:1.5,1.28) to[bend left=30] node[above, font=\small] {平移 $a$：對稱} (axis cs:2.5,1.28);
+\end{axis}
+\end{tikzpicture}
+\caption{週期性位能（藍）只對平移整數個 $a$ 對稱：離散對稱。古典力學中它不給出動量守恆（粒子經過山頂時慢、谷底時快）；
+均勻位能（橙虛線）對任意平移對稱，動量守恆。}
+\label{fig:f5-periodic}
+\end{figure}
+
+\subsection{常見誤解與物理意義}
+
+\begin{think}[常見誤解一：「動量守恆需要系統內沒有力」]
+\textbf{不對。}動量守恆只需要\textbf{整體平移對稱}，即沒有\textbf{外力}（或外力在該方向的分量為零）。
+系統內部可以有很強的力：兩架滑車之間的彈簧、爆炸時的火藥、原子核內的核力。內力只依賴相對位置，整體平移不改變它們，所以總動量仍然守恆。
+例子：一枚在空中爆炸的煙花，碎片四散，但（在忽略重力的短時間內）碎片的總動量等於爆炸前煙花的動量。
+\end{think}
+
+\begin{think}[常見誤解二：「我在系統中找不到循環座標，所以動量不守恆」]
+\textbf{不一定。}可能只是座標沒選好。兩質點以彈簧相連，用 $x_1$、$x_2$ 時沒有循環座標，換成 $X$、$x$ 就有。
+可靠的判斷方法是問：「把整個系統搬一下，$L$ 變不變？」若不變，總動量就守恆，不論用什麼座標。
+\end{think}
+
+\conceptcard{空間平移對稱}{spatial translation symmetry}
+{把整個系統沿某方向平移任意距離，拉格朗日量都不變。等價說法：空間是均勻的，沒有「特殊的位置」。}
+{孤立的兩粒子系統（位能只依賴距離）在所有方向都有；地面附近的拋體只在水平方向有；
+ 太空中兩艘對接的太空船、冰上互推的溜冰者（質量 \SI{60}{kg} 與 \SI{80}{kg}，推開後速率之比 $4 : 3$）。}
+{火箭推進（排出的氣體動量與火箭動量之和守恆）；碰撞分析（交通意外重建、粒子物理實驗中由「消失的動量」推斷看不見的中微子）；
+ 反後座槍砲設計。}
+{\textbf{一張沒有任何記號的無限大桌面。}在桌上推動一組互相連着的玩具，它們在桌上哪個位置都一樣——桌子「不偏心」任何地方，
+ 所以沒有東西能令整組玩具的總動量改變。如果桌子有斜坡（重力）或凹坑（外力），「位置」就變得特殊，對稱和守恆就失去了。}
+
+\begin{physmeaning}[物理意義：空間均勻性與動量守恆]
+\textbf{1. 為什麼重要。}動量守恆是整個物理學中最可靠的定律之一，從碰撞的滑車到粒子加速器中的質子碰撞都成立。
+本節顯示它源於\textbf{空間的均勻性}，連牛頓第三定律也是它的結果。1930 年，泡利為了挽救 $\beta$ 衰變中的能量和動量守恆，
+預言存在一種看不見的粒子——中微子；1956 年中微子被實驗證實。物理學家寧願相信一個看不見的粒子，也不願放棄由對稱而來的守恆律。
+
+\textbf{2. 接近它的例子：}氣墊軌上的碰撞；太空中的太空人拋出工具後向反方向飄；原子核衰變時子核的反衝。
+\textbf{違反它的例子：}在地面上滾動並受摩擦的球（地面施加外力）；在不均勻磁場中運動的電荷；晶體中的電子（只有離散對稱）。
+
+\textbf{3. 科技應用：}火箭方程（冊B 第 7 章）；粒子物理實驗中的「缺失橫向動量」被用來尋找中微子和新粒子；
+交通意外調查中，用碰撞前後的動量守恆反推車速。
+\end{physmeaning}
+
+\begin{simplebox}
+問一個問題：「把整個系統（所有互相推拉的東西）一起搬去別處，會不會有分別？」如果不會，總動量就守恆。
+內部的東西可以互相推得很用力，但它們的推力總是一對一對、大小相等、方向相反，加起來是零——這就是牛頓第三定律，而它本身就是「搬去哪裏都一樣」的結果。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 整體平移 $x_a \to x_a + \varepsilon$ 不改變 $L$ $\Rightarrow$ $\sum \pd{L}{x_a} = 0$ $\Rightarrow$ 總動量守恆。
+  \item 位能只依賴相對位置 $\Rightarrow$ 牛頓第三定律自動成立。
+  \item 質心座標 $X$ 是循環座標，$L = \frac{1}{2}M\dot X^2 + \frac{1}{2}\mu\dot x^2 - V(x)$，二體化成一體。
+  \item 部分對稱只給出部分守恆（重力場中只有水平動量）；離散對稱在古典力學中不給出守恆量。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{旋轉對稱與角動量守恆}
+\label{sec:f5-rotation}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節：把系統\textbf{搬動}，$L$ 不變 $\Rightarrow$ 動量守恆。本節把「搬動」換成「\textbf{轉動}」：
+如果把系統繞某軸轉一個角度，$L$ 不變，會有什麼守恆？答案是繞該軸的角動量。
+我們會先在平面上用直角座標一步一步推導，再用極座標看到同一個結果以「循環座標」的形式出現。
+\end{bridge}
+
+\subsection{動機：空間沒有特殊方向}
+
+在太空中做實驗，實驗桌朝東還是朝北，結果都一樣——空間沒有「特殊的方向」。這叫\kw{空間的各向同性}{isotropy of space}。
+在地面上就不同了：豎直方向很特殊（重力向下），但所有水平方向仍然平等。
+所以我們預期：太空中，繞任何軸的角動量都守恆；地面上，只有繞\textbf{豎直軸}的角動量守恆。下面證明這個預期。
+
+\subsection{無窮小的轉動}
+
+\begin{mathnote}[數學小提醒：平面上的轉動與小角度近似（冊A 第 3、6、13 章）]
+把平面上的點 $(x, y)$ 繞原點逆時針轉角度 $\varepsilon$，新座標是（冊A 第 13 章的轉動矩陣）：
+\[
+  \begin{pmatrix} x' \\ y' \end{pmatrix} = \begin{pmatrix} \cos\varepsilon & -\sin\varepsilon \\ \sin\varepsilon & \cos\varepsilon \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix}
+  = \begin{pmatrix} x\cos\varepsilon - y\sin\varepsilon \\ x\sin\varepsilon + y\cos\varepsilon \end{pmatrix} .
+\]
+\textbf{驗算：}點 $(1, 0)$ 轉 \ang{90}（$\cos = 0$、$\sin = 1$）變成 $(0, 1)$ \checkmark。
+
+當 $\varepsilon$ 很小（以弧度計），由泰勒展開（冊A 第 6 章）$\cos\varepsilon = 1 - \frac{\varepsilon^2}{2} + \cdots \approx 1$，$\sin\varepsilon = \varepsilon - \frac{\varepsilon^3}{6} + \cdots \approx \varepsilon$，只保留 $\varepsilon$ 的一次項：
+\begin{equation}
+  x' \approx x - \varepsilon y, \qquad y' \approx y + \varepsilon x .
+  \label{eq:f5-small-rotation}
+\end{equation}
+\begin{symlist}
+  \varepsilon & 很小的轉角（rad），例如 \num{0.001} \\
+  -\varepsilon y,\ +\varepsilon x & 點的位移 $\delta x$、$\delta y$；它與位置向量 $(x, y)$ 垂直，大小是 $\varepsilon r$
+\end{symlist}
+\textbf{數值檢查：}$\varepsilon = 0.01$，點 $(3, 4)$：準確值 $x' = 3\cos 0.01 - 4\sin 0.01 = 2.99985 - 0.04000 = 2.95985$；近似值 $3 - 0.04 = 2.96$。相差 \num{1.5e-4}，是 $\varepsilon^2$ 的數量級。
+位移 $(\delta x, \delta y) = (-0.04, 0.03)$，與 $(3, 4)$ 的點積 $= -0.12 + 0.12 = 0$，確實垂直 \checkmark。
+\end{mathnote}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=1.1]
+  \draw[->] (-0.5,0) -- (5,0) node[right] {$x$};
+  \draw[->] (0,-0.5) -- (0,4.3) node[above] {$y$};
+  \coordinate (P) at (3,2.2);
+  \coordinate (Q) at ($(0,0)!1!14:(P)$);
+  \draw[thick, qmblue] (0,0) -- (P);
+  \draw[thick, qmblue!50, dashed] (0,0) -- (Q);
+  \fill[qmblue] (P) circle (0.08) node[below right] {$(x, y)$};
+  \fill[qmorange] (Q) circle (0.08) node[above left] {$(x - \varepsilon y,\ y + \varepsilon x)$};
+  \draw[->, very thick, qmred] (P) -- (Q);
+  \node[qmred, left] at ($(P)!0.5!(Q)+(-0.05,0)$) {$\delta\vec r$};
+  \draw[->, qmteal] (1.2,0.88) arc[start angle=36.25, end angle=50.25, radius=1.49];
+  \node[qmteal] at (1.0,1.35) {$\varepsilon$};
+  \draw[dashed, qmgray] (15:3.72) arc[start angle=15, end angle=75, radius=3.72];
+  \node[align=left, anchor=west, draw=qmgray, fill=white, rounded corners] at (4.4,2.6) {$\delta x = -\varepsilon y$\\$\delta y = +\varepsilon x$\\$|\delta\vec r| = \varepsilon r$，$\delta\vec r \perp \vec r$};
+\end{tikzpicture}
+\caption{無窮小轉動（為了看得清楚，圖中把 $\varepsilon$ 畫成 \ang{14}）。點沿以原點為圓心的圓移動一小段，位移 $\delta\vec r$ 與位置向量垂直。
+在三維中，繞單位向量 $\hat n$ 轉 $\varepsilon$ 的位移是 $\delta\vec r = \varepsilon\,\hat n \times \vec r$（冊A 第 3 章的向量積）；平面情況 $\hat n = \hat z$。}
+\label{fig:f5-small-rotation}
+\end{figure}
+
+\subsection{推導：轉動不變 $\Rightarrow$ $\ell_z$ 守恆}
+
+考慮一個在平面上運動的粒子，$L = \frac{1}{2}m(\dot x^2 + \dot y^2) - V(x, y)$。把粒子的位置（以及速度，因為整條軌跡都轉了）轉一個小角度 $\varepsilon$：
+\[
+  \delta x = -\varepsilon y, \quad \delta y = \varepsilon x, \quad \delta\dot x = -\varepsilon\dot y, \quad \delta\dot y = \varepsilon\dot x .
+\]
+（速度的變化是把位置的變化對時間求導；$\varepsilon$ 是常數。）
+
+\textbf{第 1 步：$L$ 的一階變化。}多變數泰勒展開，每個變數貢獻一項：
+\[
+  \delta L = \pd{L}{x}\delta x + \pd{L}{y}\delta y + \pd{L}{\dot x}\delta\dot x + \pd{L}{\dot y}\delta\dot y
+           = \varepsilon\left(-y\pd{L}{x} + x\pd{L}{y} - \dot y\pd{L}{\dot x} + \dot x\pd{L}{\dot y}\right).
+\]
+
+\textbf{第 2 步：用歐拉—拉格朗日方程。}$\pd{L}{x} = \dot p_x$，$\pd{L}{y} = \dot p_y$，$\pd{L}{\dot x} = p_x$，$\pd{L}{\dot y} = p_y$：
+\[
+  \delta L = \varepsilon\left(-y\dot p_x + x\dot p_y - \dot y p_x + \dot x p_y\right).
+\]
+
+\textbf{第 3 步：認出乘積法則。}把四項重新分組：$(x\dot p_y + \dot x p_y) - (y\dot p_x + \dot y p_x)$。第一組是 $\td{}{t}(xp_y)$，第二組是 $\td{}{t}(yp_x)$：
+\[
+  \delta L = \varepsilon\,\td{}{t}\left(xp_y - yp_x\right).
+\]
+
+\textbf{第 4 步：用對稱。}若轉動不改變 $L$（$\delta L = 0$），則
+\begin{equation}
+  \ell_z \equiv xp_y - yp_x = m(x\dot y - y\dot x) = \text{常數}.
+  \label{eq:f5-lz}
+\end{equation}
+\begin{symlist}
+  \ell_z & 繞 $z$ 軸（垂直於平面、過原點）的角動量（\si{\kilogram\square\metre\per\second}）；本冊用 $\ell$ 以免與拉格朗日量 $L$ 混淆 \\
+  xp_y - yp_x & 向量積 $\vec r \times \vec p$ 的 $z$ 分量（冊A 第 3 章、冊B 第 9 章）
+\end{symlist}
+
+什麼時候 $\delta L = 0$？動能 $\frac{1}{2}m(\dot x^2 + \dot y^2) = \frac{1}{2}mv^2$ 只依賴速率，轉動不改變速率，所以 $T$ 永遠不變。
+位能則要看情況：若 $V$ 只依賴 $r = \sqrt{x^2 + y^2}$（中心力），轉動不改變 $r$，$V$ 不變，$\ell_z$ 守恆。
+若 $V$ 依賴方向（例如 $V = \frac{1}{2}k_1x^2 + \frac{1}{2}k_2y^2$，$k_1 \neq k_2$），轉動改變 $V$，$\ell_z$ 不守恆。
+
+\textbf{與極座標比較。}在極座標中，轉動就是 $\theta \to \theta + \varepsilon$。若 $V = V(r)$，$\theta$ 是循環座標（\S\ref{sec:f5-cyclic} 例 (b)），
+$p_\theta = mr^2\dot\theta$ 守恆。兩種方法給出同一個量嗎？用 $x = r\cos\theta$、$y = r\sin\theta$：
+\[
+  \dot x = \dot r\cos\theta - r\sin\theta\,\dot\theta, \qquad \dot y = \dot r\sin\theta + r\cos\theta\,\dot\theta,
+\]
+\[
+  x\dot y - y\dot x = r\cos\theta(\dot r\sin\theta + r\cos\theta\,\dot\theta) - r\sin\theta(\dot r\cos\theta - r\sin\theta\,\dot\theta) = r^2\dot\theta(\cos^2\theta + \sin^2\theta) = r^2\dot\theta .
+\]
+所以 $m(x\dot y - y\dot x) = mr^2\dot\theta = p_\theta$ \checkmark。\textbf{同一個守恆量}：在直角座標中要「推導」，在極座標中「一眼看出」。
+
+\subsection{對稱與不對稱的位能：判斷方法與例子}
+
+\begin{keyidea}[旋轉對稱的判斷方法（可操作）]
+畫出位能的等位能線（像地圖的等高線）。若等位能線是以某點為圓心的\textbf{同心圓}，則繞該點的轉動是對稱，該點的角動量守恆。
+若等位能線是橢圓、方形或任何非圓形，則角動量不守恆。（三維：等位能面是同心球面 $\Rightarrow$ 所有方向的角動量守恆；
+是繞某軸的旋轉面（例如圓柱、圓錐）$\Rightarrow$ 只有繞該軸的分量守恆。）
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \begin{scope}
+    \foreach \r in {0.4,0.8,1.2,1.6} \draw[qmblue] (0,0) circle (\r);
+    \fill[qmorange] (0,0) circle (0.06);
+    \node[align=center] at (0,-2.3) {(a) $V = \frac{1}{2}k(x^2 + y^2)$\\同心圓：$\ell_z$ \textcolor{qmteal}{守恆}};
+  \end{scope}
+  \begin{scope}[xshift=5cm]
+    \foreach \r in {0.4,0.8,1.2,1.6} \draw[qmblue] (0,0) ellipse ({\r} and {0.6*\r});
+    \fill[qmorange] (0,0) circle (0.06);
+    \node[align=center] at (0,-2.3) {(b) $V = \frac{1}{2}k_1x^2 + \frac{1}{2}k_2y^2$\\橢圓：$\ell_z$ \textcolor{qmred}{不守恆}};
+  \end{scope}
+  \begin{scope}[xshift=10cm]
+    \foreach \r in {0.4,0.8,1.2,1.6} \draw[qmblue] (0,0) circle (\r);
+    \fill[qmorange] (0,0) circle (0.06);
+    \fill[qmgray] (0.9,0.0) circle (0.12);
+    \node[align=center] at (0,-2.3) {(c) 中心力 $+$ 一顆「月亮」\\對稱被打破：$\ell_z$ \textcolor{qmred}{不守恆}};
+  \end{scope}
+\end{tikzpicture}
+\caption{用等位能線判斷旋轉對稱。(a) 各向同性振子：同心圓，角動量守恆。(b) 各向異性振子（$k_1 < k_2$）：橢圓，轉動改變位能，角動量不守恆。
+(c) 原本對稱的中心力中，加上一個固定在某處的第二個吸引中心（灰點），就沒有了旋轉對稱（但若讓月亮也一起參與運動，總角動量仍守恆）。}
+\label{fig:f5-contours}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=orb, width=6.3cm, height=6.3cm, axis equal image,
+  xmin=-1.25, xmax=1.25, ymin=-1.25, ymax=1.25,
+  xlabel={$x$ (m)}, ylabel={$y$ (m)}, title={\small 軌道},
+  tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[very thick, qmteal, domain=0:6.3, samples=100, trig format plots=rad] ({cos(x)}, {sin(x)});
+  \addplot[thick, qmred, domain=0:25.2, samples=500, trig format plots=rad] ({cos(x)}, {sin(1.5*x)/1.5});
+\end{axis}
+\begin{axis}[
+  at={(orb.east)}, anchor=west, xshift=1.6cm,
+  width=8.6cm, height=6.3cm,
+  xmin=0, xmax=25, ymin=-1.75, ymax=1.7,
+  xlabel={$t$ (s)}, ylabel={$\ell_z$ (\si{\kilogram\square\metre\per\second})}, title={\small 角動量},
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\scriptsize}, label style={font=\small}, clip=false]
+  \addplot[very thick, qmteal, domain=0:25] {1};
+  \addplot[thick, qmred, domain=0:25, samples=400, trig format plots=rad] {cos(x)*cos(1.5*x) + sin(1.5*x)*sin(x)/1.5};
+  \node[font=\small, anchor=south west, qmteal] at (axis cs:0.5,1.12) {\ding{172} 各向同性：$\ell_z = 1$ 不變};
+  \node[font=\small, anchor=north, qmred, fill=white, inner sep=1pt] at (axis cs:12.5,-1.15) {\ding{173} 各向異性：$\ell_z$ 時正時負};
+\end{axis}
+\end{tikzpicture}
+\caption{兩個二維振子（$m = \SI{1}{kg}$，開始於 $(1, 0)$ m，速度 $(0, 1)$ \si{\metre\per\second}）。
+綠：各向同性 $k_1 = k_2 = \SI{1}{\newton\per\metre}$，軌道是圓，\ding{172} $\ell_z$ 保持不變。
+紅：各向異性 $k_1 = 1$、$k_2 = \SI{2.25}{\newton\per\metre}$（$\omega_y = 1.5\omega_x$），軌道是利薩如圖形，\ding{173} $\ell_z$ 不斷改變，甚至變號（粒子有時逆時針、有時順時針繞原點）。
+兩者都由解析解 $x = \cos\omega_x t$、$y = \frac{\sin\omega_y t}{\omega_y}$ 計算。}
+\label{fig:f5-lz-plot}
+\end{figure}
+
+\subsection{三維的情況：角動量向量}
+
+在三維空間中，繞任意單位向量 $\hat n$ 轉一個小角度 $\varepsilon$，每個粒子的位移是 $\delta\vec r_a = \varepsilon\,\hat n \times \vec r_a$。
+與平面情況完全相同的推導（把 $x$、$y$ 換成向量的分量）給出：若 $L$ 對繞 $\hat n$ 的轉動不變，則
+\begin{equation}
+  \hat n \cdot \vec\ell = \text{常數}, \qquad \vec\ell = \sum_a \vec r_a \times \vec p_a .
+  \label{eq:f5-l-vector}
+\end{equation}
+\begin{symlist}
+  \vec\ell & 系統的總角動量向量（\si{\kilogram\square\metre\per\second}），對原點計算 \\
+  \vec r_a \times \vec p_a & 第 $a$ 個粒子的角動量（向量積，冊A 第 3 章） \\
+  \hat n & 轉動軸的單位向量；$\hat n \cdot \vec\ell$ 是角動量沿該軸的分量
+\end{symlist}
+\begin{itemize}
+  \item \textbf{孤立系統}（太空中）：對所有轉動都對稱 $\Rightarrow$ $\vec\ell$ 三個分量都守恆。例子：太陽系的總角動量。
+  \item \textbf{均勻重力場}：只對繞豎直軸的轉動對稱 $\Rightarrow$ 只有 $\ell_z$ 守恆。例子：球面擺（$p_\varphi$）、陀螺（第 10 章）。
+  \item \textbf{中心力}（單一粒子）：對繞力心的所有轉動都對稱 $\Rightarrow$ $\vec\ell$ 守恆。$\vec\ell$ 方向不變 $\Rightarrow$ 運動在垂直於 $\vec\ell$ 的平面上（第 6 章 \S6.2）。
+\end{itemize}
+
+\subsection{例子：由角動量守恆直接得到答案}
+
+\begin{example}[哈雷彗星的速率]
+哈雷彗星的近日距 $r_{\mathrm p} = \SI{0.586}{AU}$，遠日距 $r_{\mathrm a} = \SI{35.1}{AU}$，在近日點的速率約 $v_{\mathrm p} = \SI{54.6}{\kilo\metre\per\second}$。
+(a) 說明為什麼 $\ell$ 守恆；(b) 求遠日點的速率；(c) 求近日點和遠日點的角速度之比。
+\begin{solution}
+\textbf{(a)} 太陽的引力 $V = -\frac{GM_\odot m}{r}$ 只依賴距離，以太陽為原點的極座標中 $\theta$ 是循環座標，$p_\theta = mr^2\dot\theta = \ell$ 守恆。
+（忽略行星的攝動，它們破壞了完美的旋轉對稱。）
+
+\textbf{(b)} 在近日點和遠日點，速度垂直於向徑（$\dot r = 0$），所以 $\ell = mrv$（$v = r\dot\theta$）：
+\[
+  m r_{\mathrm p}v_{\mathrm p} = m r_{\mathrm a}v_{\mathrm a} \quad \Longrightarrow \quad v_{\mathrm a} = v_{\mathrm p}\frac{r_{\mathrm p}}{r_{\mathrm a}} = 54.6 \times \frac{0.586}{35.1} \approx \SI{0.91}{\kilo\metre\per\second} .
+\]
+\textbf{(c)} $\frac{\dot\theta_{\mathrm p}}{\dot\theta_{\mathrm a}} = \frac{r_{\mathrm a}^2}{r_{\mathrm p}^2} = \left(\frac{35.1}{0.586}\right)^2 \approx 59.9^2 \approx 3590$。
+彗星在近日點附近掃過角度的速度是遠日點的三千多倍——所以它一生中大部分時間（約 76 年的週期中的絕大部分）都在遠處慢慢移動，只有幾個月在太陽附近「一閃而過」。
+
+\textbf{檢查：}遠日點速率比地球的公轉速率（\SI{29.8}{\kilo\metre\per\second}）小得多，合理：在遠處引力弱，速率慢。
+注意我們不需要知道萬有引力常數或太陽質量——只用了對稱。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \def\a{4.2}\def\b{1.9}
+  \pgfmathsetmacro{\c}{sqrt(\a*\a-\b*\b)}
+  \draw[thick, qmblue] (0,0) ellipse ({\a} and {\b});
+  \fill[qmorange] (\c,0) circle (0.16) node[below=4pt] {太陽};
+  % 近日點附近扇形
+  \fill[qmteal!35] (\c,0) -- plot[domain=-59:59, samples=40] ({\a*cos(\x)},{\b*sin(\x)}) -- cycle;
+  % 遠日點附近扇形：同面積，弧短
+  \fill[qmred!35] (\c,0) -- plot[domain=172:188, samples=20] ({\a*cos(\x)},{\b*sin(\x)}) -- cycle;
+  \node[qmteal!60!black, anchor=west] at (4.3,1.5) {\ding{172} 近日：快，弧長};
+  \node[qmred!70!black, anchor=east] at (-4.3,0.7) {\ding{173} 遠日：慢，弧短};
+  \node[align=center] at (0,-2.6) {相同時間掃過相同面積：$\td{A}{t} = \frac{1}{2}r^2\dot\theta = \frac{\ell}{2m} = \text{常數}$};
+\end{tikzpicture}
+\caption{角動量守恆的幾何意義：克卜勒第二定律。兩個陰影扇形面積相同（相同時間內掃過），近日點附近的扇形「矮而闊」、遠日點附近「高而窄」。
+扇形的面積變化率 $\td{A}{t} = \frac{1}{2}r \cdot r\dot\theta$（三角形面積 $= \frac{1}{2}$ 底 $\times$ 高），所以 $\ell$ 守恆 $\Leftrightarrow$ 面積速度不變。第 6 章 \S6.2 詳細推導。}
+\label{fig:f5-kepler2}
+\end{figure}
+
+\begin{example}[捐款漏斗中的硬幣]
+科學館常見的「重力井」捐款漏斗：一個軸豎直的光滑曲面漏斗，硬幣沿邊緣切向滾入，繞圈越轉越快，最後掉進中央的洞。
+（簡化：把硬幣看成在光滑曲面上滑動的質點，忽略滾動與摩擦。）曲面的高度 $z = f(\rho)$ 只依賴到軸的距離 $\rho$。
+(a) 寫出 $L$（柱座標 $\rho$、$\varphi$），找出循環座標；(b) 硬幣在 $\rho_1 = \SI{0.40}{m}$ 處以切向速率 \SI{0.50}{\metre\per\second} 進入，到 $\rho_2 = \SI{0.05}{m}$ 時切向速率是多少？繞圈的週期由多少變成多少？
+\begin{solution}
+\textbf{(a)} 柱座標中速度的三個分量：$\dot\rho$（徑向）、$\rho\dot\varphi$（切向）、$\dot z = f'(\rho)\dot\rho$（豎直，用鏈式法則）。
+\[
+  L = \frac{1}{2}m\left[\left(1 + f'(\rho)^2\right)\dot\rho^2 + \rho^2\dot\varphi^2\right] - mgf(\rho) .
+\]
+$\rho$ 出現（在 $f'(\rho)^2$、$\rho^2\dot\varphi^2$、$f(\rho)$ 中）；$\varphi$ 不出現 $\Rightarrow$ 循環：$p_\varphi = m\rho^2\dot\varphi$ 守恆。
+物理原因：漏斗繞豎直軸旋轉對稱，重力也沿這條軸。
+
+\textbf{(b)} $p_\varphi = m\rho v_\varphi$（$v_\varphi = \rho\dot\varphi$ 是切向速率），守恆給出 $\rho_1v_1 = \rho_2v_2$：
+\[
+  v_2 = v_1\frac{\rho_1}{\rho_2} = 0.50 \times \frac{0.40}{0.05} = \SI{4.0}{\metre\per\second}.
+\]
+繞一圈的週期 $\tau = \frac{2\pi\rho}{v_\varphi}$：開始時 $\frac{2\pi \times 0.40}{0.50} \approx \SI{5.0}{s}$；最後 $\frac{2\pi \times 0.05}{4.0} \approx \SI{0.079}{s}$，
+即每秒約 13 圈——這正是漏斗中硬幣最後「嗡嗡」急轉的原因。週期之比 $= \left(\frac{\rho_1}{\rho_2}\right)^2 = 64$。
+
+\textbf{檢查：}速率增加需要能量：$\frac{1}{2}m(4.0^2 - 0.5^2) \approx 7.9m$ J（每 kg 約 \SI{7.9}{J}），由硬幣下降的重力位能提供，下降至少約 $\frac{7.9}{9.81} \approx \SI{0.80}{m}$（另外還有徑向速度的動能）。
+實際漏斗深度不夠，再加上摩擦，所以硬幣在到達這麼小的半徑之前已經損失了不少角動量；但「越轉越快」的定性結論正確。
+\end{solution}
+\end{example}
+
+\begin{example}[部分旋轉對稱：豎直圓錐面上與傾斜圓錐面上]
+一個質點在光滑的圓錐面內側滑動（\S\ref{sec:f5-cyclic} 判斷表中的「圓錐面上的粒子」），重力向下。
+(a) 若圓錐的軸豎直，哪個角動量分量守恆？(b) 若把圓錐傾斜，令它的軸與豎直方向成 \ang{20}，還有沒有角動量守恆？
+\begin{solution}
+\textbf{(a)} 繞圓錐軸轉動：曲面不變；重力也沿這條軸，轉動不改變重力位能。$L$ 不變 $\Rightarrow$ 繞軸的角動量 $\ell_{\text{軸}} = m\rho^2\dot\varphi$ 守恆。
+其他方向的轉動會令圓錐面移位，不是對稱。
+
+\textbf{(b)} 繞圓錐軸轉動：曲面不變，但重力\textbf{不}沿軸了。轉動後質點的高度改變（例如原本在圓錐「低」的一側，轉到「高」的一側），重力位能改變 $\Rightarrow$ 不對稱。
+繞豎直軸轉動：重力不變，但傾斜的圓錐面被轉到別處 $\Rightarrow$ 不對稱。
+所以\textbf{沒有任何}角動量分量守恆（只剩能量守恆）。兩個「部分對稱」（曲面繞軸對稱、重力繞豎直軸對稱）只有在兩條軸重合時，才組合成一個真正的對稱。
+
+\textbf{教訓：}判斷對稱要問「\textbf{整個} $L$（動能、約束、位能）在這個變換下是否不變」，不能只看一部分。
+\end{solution}
+\end{example}
+
+\subsection{磁場中的正則角動量（選讀）}
+
+均勻磁場 $\vec B = B\hat z$ 對繞 $z$ 軸的轉動是對稱的（磁場方向沿軸）。但 \S\ref{sec:f5-cyclic} 用的向量位 $\vec A = (-By, 0, 0)$ 卻不是旋轉對稱的，
+所以在那個寫法中 $\varphi$ 不是循環座標。改用\textbf{對稱規範} $\vec A = \frac{B}{2}(-y, x, 0)$（它的旋度也是 $B\hat z$，可自行驗證），在柱座標中 $\vec A$ 只有 $\varphi$ 分量 $A_\varphi = \frac{B\rho}{2}$，
+\[
+  L = \frac{1}{2}m(\dot\rho^2 + \rho^2\dot\varphi^2 + \dot z^2) + \frac{1}{2}q_eB\rho^2\dot\varphi .
+\]
+$\varphi$ 循環：
+\[
+  p_\varphi = m\rho^2\dot\varphi + \frac{1}{2}q_eB\rho^2 = \text{常數}.
+\]
+守恆的是\textbf{正則}角動量，不是機械角動量 $m\rho^2\dot\varphi$。
+同一個物理系統，用不同的 $\vec A$（規範）會得到不同的循環座標——這是 \S\ref{sec:f5-modern} 中「規範自由」的第一個跡象。
+
+\subsection{常見誤解與物理意義}
+
+\begin{think}[常見誤解一：「角動量守恆，所以角速度不變」]
+\textbf{不對。}守恆的是 $\ell = I\omega$（或 $mr^2\dot\theta$），不是 $\omega$。轉動慣量改變時，角速度就要反比改變：
+溜冰者收手（$I$ 由約 \SI{3.5}{\kilogram\square\metre} 減至約 \SI{1.2}{\kilogram\square\metre}）轉速增至約 3 倍；
+彗星在近日點的角速度是遠日點的三千多倍。只有轉動慣量不變時，角速度才不變。
+\end{think}
+
+\begin{think}[常見誤解二：「物體不是圓的，所以沒有旋轉對稱，角動量不守恆」]
+\textbf{混淆了兩種對稱。}這裏說的旋轉對稱是\textbf{把整個系統（連同它所在的環境）一起轉動}時 $L$ 是否不變，不是物體本身的形狀是否圓。
+一根在太空中翻滾的扳手形狀很不規則，但太空沒有特殊方向——把扳手連同它的運動一起轉一個角度，物理完全一樣——所以它的總角動量守恆。
+物體本身的形狀影響的是「角動量與角速度的關係」（慣性張量，第 9 章），不影響角動量是否守恆。
+\end{think}
+
+\begin{think}[常見誤解三：「角動量守恆與原點的選擇無關」]
+\textbf{要小心。}角動量 $\vec r \times \vec p$ 依賴原點。中心力問題中，只有以\textbf{力心}為原點的角動量才守恆；
+以其他點為原點，旋轉對稱不成立（轉動會令力心移位），角動量一般不守恆。對孤立系統則任何原點都可以，因為空間處處各向同性（加上總動量守恆）。
+\end{think}
+
+\conceptcard{旋轉對稱}{rotational symmetry}
+{把整個系統繞某軸轉任意角度，拉格朗日量都不變。它給出繞該軸的角動量守恆。等價說法：空間在該軸周圍沒有特殊方向。}
+{中心力場中的行星（繞太陽所有軸）；球面擺和陀螺（只繞豎直軸）；軸豎直的漏斗或圓錐面；
+ 地球的總角動量（自轉週期 \SI{23}{h} \SI{56}{min}；潮汐把角動量由地球自轉轉移到月球公轉，每世紀令一天長約 \SI{2}{ms}，地月系統總角動量守恆）。}
+{人造衛星的反作用輪和陀螺儀；直升機尾槳（抵消主旋翼的反作用角動量）；跳水、體操、貓在空中轉身；脈衝星（坍縮後轉速極高，每秒可達數百轉）。}
+{\textbf{旋轉木馬的轉盤。}一個完全光滑、完全圓的轉盤，你在上面怎樣走動、伸手縮手，轉盤加你的總「轉動量」都不變——因為四周沒有任何東西能夠「抓住」你們轉的方向。
+ 如果轉盤邊上有一根柱子（不對稱），柱子就能推你、令總轉動量改變。}
+
+\begin{physmeaning}[物理意義：空間各向同性與角動量守恆]
+\textbf{1. 為什麼重要。}角動量守恆解釋了太陽系為什麼是扁平的（原始星雲收縮時角動量不變，形成盤狀）、行星軌道為什麼在一個平面上、
+脈衝星為什麼轉得那麼快。在量子力學中，旋轉對稱給出角動量的量子化和原子的能階結構（冊E 第 9、10 章）。
+
+\textbf{2. 接近它的例子：}行星軌道（太陽的引力場幾乎是球對稱的）；在光滑冰面上旋轉的溜冰者；太空中翻滾的衛星。
+\textbf{違反它的例子：}各向異性的位能（晶體中的離子，周圍的原子排列不是球對稱的）；地球的扁球形令人造衛星的軌道平面緩慢進動
+（地球赤道隆起破壞了繞赤道面內軸的對稱，只保留繞自轉軸的對稱）。
+
+\textbf{3. 科技應用：}衛星姿態控制、陀螺儀導航（第 10 章）；花式溜冰、跳水的技巧；
+離心調速器和洗衣機脫水時的振動分析（第 9 章）；核磁共振（自旋角動量的進動）。
+\end{physmeaning}
+
+\begin{simplebox}
+問：「把整個系統繞這條軸轉一下，會不會有分別？」不會，就表示繞這條軸的角動量守恆。
+四周空空如也的太空中，任何軸都沒有分別，所以角動量三個方向都守恆；地面上，豎直方向被重力「標記」了，只有繞豎直軸轉才沒有分別，所以只有豎直方向的角動量守恆。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 無窮小轉動：$\delta x = -\varepsilon y$，$\delta y = \varepsilon x$（三維：$\delta\vec r = \varepsilon\,\hat n \times \vec r$）。
+  \item 轉動不改變 $L$ $\Rightarrow$ $\ell_z = xp_y - yp_x$ 守恆；在極座標中這就是循環座標 $\theta$ 的 $p_\theta = mr^2\dot\theta$。
+  \item 判斷方法：等位能線是同心圓（等位能面是旋轉面）$\Rightarrow$ 繞該軸的角動量守恆。
+  \item 部分對稱只保留部分分量；兩個部分對稱的軸不重合時，可能一個守恆量也沒有。
+  \item 有磁場時，守恆的是正則角動量，它依賴規範的選擇。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{諾特定理：每一個連續對稱對應一個守恆量}
+\label{sec:f5-noether}
+% ------------------------------------------------------------
+
+\begin{bridge}
+前三節得到三個結果：時間平移 $\Rightarrow$ 能量（$h$）守恆；空間平移 $\Rightarrow$ 動量守恆；旋轉 $\Rightarrow$ 角動量守恆。
+三個推導看起來很相似：都是「做一個小變換 $\to$ $L$ 不變 $\to$ 用歐拉—拉格朗日方程 $\to$ 認出乘積法則 $\to$ 得到守恆量」。
+這不是巧合。本節先把兩個空間的例子並排，找出共同的模式；然後把模式寫成一條一般定理——諾特定理，並一步一步證明它；
+最後用它找出一些\textbf{不明顯}的守恆量，並介紹這條定理的作者艾米·諾特。
+\end{bridge}
+
+\subsection{先看具體例子：找出共同的模式}
+
+把 \S\ref{sec:f5-translation} 和 \S\ref{sec:f5-rotation} 的變換寫成同一種形式：每個廣義座標都改變一個「小量 $\varepsilon$ 乘以某個函數」：
+\begin{equation}
+  q_i \to q_i + \varepsilon K_i(q) .
+  \label{eq:f5-transformation}
+\end{equation}
+\begin{symlist}
+  \varepsilon & 一個很小的常數（變換的「大小」），例如平移的距離或轉動的角度 \\
+  K_i(q) & 第 $i$ 個座標改變的「方向和比例」，可以依賴所有座標；它描述變換是什麼 \\
+  \varepsilon K_i & 第 $i$ 個座標的改變量 $\delta q_i$
+\end{symlist}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.75}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+變換 & $\delta q_i = \varepsilon K_i$ & $K_i$ & $\sum_i p_iK_i$ \\
+\midrule
+兩粒子整體平移（一維） & $\delta x_1 = \varepsilon$，$\delta x_2 = \varepsilon$ & $K_1 = 1$，$K_2 = 1$ & $p_1 + p_2$（總動量） \\
+平面上一個粒子繞原點轉動 & $\delta x = -\varepsilon y$，$\delta y = \varepsilon x$ & $K_x = -y$，$K_y = x$ & $-yp_x + xp_y = \ell_z$ \\
+極座標中轉動 & $\delta r = 0$，$\delta\theta = \varepsilon$ & $K_r = 0$，$K_\theta = 1$ & $p_\theta = \ell_z$ \\
+循環座標 $q_k$ 的平移 & $\delta q_k = \varepsilon$，其他 $0$ & $K_k = 1$，其他 $0$ & $p_k$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+最右一欄就是守恆量！四個例子都符合同一條規則：
+\[
+  \text{守恆量} = \sum_i p_iK_i = \sum_i \pd{L}{\qd_i}\,K_i .
+\]
+最後一行特別值得注意：\S\ref{sec:f5-cyclic} 的「循環座標」只是最簡單的特例——變換只移動一個座標。
+諾特定理說的是：\textbf{即使沒有一個座標是循環的}（例如直角座標中的轉動，$x$、$y$ 一起變），只要某個「組合起來的變換」不改變 $L$，就有守恆量。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \begin{axis}[
+    width=10.5cm, height=6cm, axis lines=left,
+    xlabel={$t$}, ylabel={$q$}, xmin=0, xmax=6.3, ymin=-0.2, ymax=3.2,
+    xtick=\empty, ytick=\empty, label style={font=\small}, clip=false]
+    \addplot[very thick, qmblue, domain=0:6, samples=80, trig format plots=rad] {1+0.6*sin(x)+0.1*x};
+    \addplot[thick, qmorange, dashed, domain=0:6, samples=80, trig format plots=rad] {1.55+0.6*sin(x)+0.1*x};
+    \addplot[thick, qmorange!60, dashed, domain=0:6, samples=80, trig format plots=rad] {2.1+0.6*sin(x)+0.1*x};
+    \draw[->, qmred, thick] (axis cs:1.57,1.757) -- (axis cs:1.57,2.29);
+    \draw[->, qmred, thick] (axis cs:4.71,0.871) -- (axis cs:4.71,1.40);
+    \node[qmred, anchor=west] at (axis cs:1.62,2.02) {$\varepsilon K$};
+    \node[qmred, anchor=west] at (axis cs:4.76,1.13) {$\varepsilon K$};
+    \node[qmblue, anchor=west] at (axis cs:6.05,1.43) {真實路徑 $q(t)$};
+    \node[qmorange, anchor=west] at (axis cs:6.05,1.98) {變換後 $q + \varepsilon K$};
+    \node[qmorange!70, anchor=west] at (axis cs:6.05,2.53) {$q + 2\varepsilon K$};
+  \end{axis}
+\end{tikzpicture}
+\caption{對稱變換把整條路徑「推」到另一條路徑（這裏 $K = 1$，即整體平移）。若 $L$ 在變換下不變，變換後的路徑也是一條可能的真實運動，
+而且沿每條路徑 $L$ 的數值都相同。諾特定理說：這樣的一族路徑存在，就有一個守恆量。
+注意這與第 3 章的變分不同：變分的路徑兩端固定，而對稱變換移動整條路徑，包括兩端。}
+\label{fig:f5-paths}
+\end{figure}
+
+\subsection{諾特定理的陳述}
+
+\begin{keyidea}[諾特定理（基本形式）]
+設一個系統的拉格朗日量為 $L(q, \qd, t)$。若在無窮小變換 $q_i \to q_i + \varepsilon K_i(q)$ 之下，$L$ 不變（準確到 $\varepsilon$ 的一次項），即
+\begin{equation}
+  \delta L \equiv \sum_i \left(\pd{L}{q_i}\,\varepsilon K_i + \pd{L}{\qd_i}\,\varepsilon\dot K_i\right) = 0,
+  \label{eq:f5-deltaL}
+\end{equation}
+則沿真實運動，
+\begin{equation}
+  Q \equiv \sum_i p_iK_i = \sum_i \pd{L}{\qd_i}K_i
+  \label{eq:f5-noether-Q}
+\end{equation}
+是守恆量：$\td{Q}{t} = 0$。
+\begin{symlist}
+  \delta L & 變換引起的 $L$ 的一階變化 \\
+  \dot K_i & $K_i(q(t))$ 對時間的全導數；因為 $\delta\qd_i = \td{}{t}(\delta q_i) = \varepsilon\dot K_i$ \\
+  Q & \kw{諾特荷}{Noether charge}：與這個對稱對應的守恆量 \\
+  p_i & 廣義動量 $\pd{L}{\qd_i}$
+\end{symlist}
+\end{keyidea}
+
+\subsection{證明：與前面的推導一模一樣}
+
+證明只有三步，每一步都在 \S\ref{sec:f5-rotation} 做過。
+
+\textbf{第 1 步：寫出 $\delta L$。}由泰勒展開，$L$ 的一階變化是每個變數的偏導數乘以該變數的變化：
+\[
+  \delta L = \sum_i \left(\pd{L}{q_i}\,\delta q_i + \pd{L}{\qd_i}\,\delta\qd_i\right) = \varepsilon\sum_i \left(\pd{L}{q_i}K_i + \pd{L}{\qd_i}\dot K_i\right).
+\]
+
+\textbf{第 2 步：用歐拉—拉格朗日方程。}沿真實運動，$\pd{L}{q_i} = \dot p_i$，而 $\pd{L}{\qd_i} = p_i$：
+\[
+  \delta L = \varepsilon\sum_i \left(\dot p_iK_i + p_i\dot K_i\right).
+\]
+
+\textbf{第 3 步：乘積法則。}括號內正是 $\td{}{t}(p_iK_i)$：
+\[
+  \delta L = \varepsilon\,\td{}{t}\left(\sum_i p_iK_i\right) = \varepsilon\,\td{Q}{t} .
+\]
+若變換是對稱（$\delta L = 0$），且 $\varepsilon \neq 0$，則 $\td{Q}{t} = 0$。證畢。
+
+\begin{simplebox}
+諾特定理的證明其實只有一句話：「$L$ 的變化量，用運動方程改寫後，剛好是某個量的時間導數；所以如果 $L$ 不變，那個量就不變。」
+\end{simplebox}
+
+\textbf{為什麼需要「連續」對稱？}第 1 步的泰勒展開需要 $\varepsilon$ 可以任意小。像「左右鏡像」或「平移一個晶格常數」這類\kw{離散對稱}{discrete symmetry}，
+不能變成無窮小變換，所以諾特定理不適用，古典力學中不給出守恆量（量子力學中它們給出「宇稱」等量子數，\S\ref{sec:f5-modern}）。
+
+\textbf{為什麼需要拉格朗日量？}第 2 步用了歐拉—拉格朗日方程。有摩擦等耗散力時，系統一般不能用一個 $L$ 完整描述（第 4 章），諾特定理就不能直接用。
+
+\subsection{使用諾特定理的五步法}
+
+\begin{keyidea}[諾特定理五步法]
+\begin{enumerate}
+  \item \textbf{猜一個對稱}：系統在什麼移動、轉動或組合移動下「看起來一樣」？
+  \item \textbf{寫成無窮小形式}：$\delta q_i = \varepsilon K_i$，找出每個 $K_i$；
+  \item \textbf{驗證} $\delta L = 0$（必要時用一階近似）；
+  \item \textbf{計算}廣義動量 $p_i = \pd{L}{\qd_i}$；
+  \item \textbf{寫出}守恆量 $Q = \sum_i p_iK_i$，並說明它的物理意義。
+\end{enumerate}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.0cm, align=center, font=\small, minimum height=1.2cm},
+  res/.style={draw=qmteal, fill=qmteal!8, rounded corners, text width=3.0cm, align=center, font=\small, minimum height=1.2cm},
+  ->, >=Stealth, thick]
+  \node[box] (a) at (0,0) {時間平移\\$t \to t + \varepsilon$};
+  \node[box] (b) at (0,-1.7) {空間平移\\$\vec r_a \to \vec r_a + \varepsilon\hat n$};
+  \node[box] (c) at (0,-3.4) {旋轉\\$\vec r_a \to \vec r_a + \varepsilon\hat n \times \vec r_a$};
+  \node[box] (d) at (0,-5.1) {螺旋、伽利略推動、\\其他連續對稱};
+  \node[draw=qmred, fill=qmred!8, rounded corners, text width=3.2cm, align=center, font=\small, minimum height=2.2cm] (N) at (5.2,-2.55) {\textbf{諾特定理}\\$\delta L = \varepsilon\td{F}{t}$\\$\Rightarrow Q = \sum p_iK_i - F$};
+  \node[res] (A) at (10.4,0) {能量（$h$）};
+  \node[res] (B) at (10.4,-1.7) {動量 $\hat n \cdot \vec P$};
+  \node[res] (C) at (10.4,-3.4) {角動量 $\hat n \cdot \vec\ell$};
+  \node[res] (D) at (10.4,-5.1) {螺旋動量、\\質心定理……};
+  \foreach \x in {a,b,c,d} \draw (\x.east) -- (N.west);
+  \foreach \x in {A,B,C,D} \draw (N.east) -- (\x.west);
+\end{tikzpicture}
+\caption{諾特定理是一部「把對稱變成守恆量的機器」：左邊輸入一個連續對稱，右邊輸出一個守恆量。
+本節先處理 $\delta L = 0$ 的情況（$F = 0$）；選讀部分把它推廣到 $\delta L$ 等於一個全導數 $\varepsilon\td{F}{t}$ 的情況，從而包括時間平移和伽利略推動。}
+\label{fig:f5-noether-machine}
+\end{figure}
+
+\subsection{例子：用諾特定理重新得到熟悉的守恆量}
+
+\begin{example}[兩個粒子在平面上互相作用：總角動量]
+兩個粒子在平面上，$L = \frac{1}{2}m_1(\dot x_1^2 + \dot y_1^2) + \frac{1}{2}m_2(\dot x_2^2 + \dot y_2^2) - V(d)$，
+其中 $d = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$ 是兩者的距離。用諾特定理五步法找出與「整體轉動」對應的守恆量。
+\begin{solution}
+\textbf{1. 猜對稱：}把兩個粒子一起繞原點轉同一個角度，兩者的距離不變。
+
+\textbf{2. 無窮小形式：}每個粒子都 $\delta x_a = -\varepsilon y_a$，$\delta y_a = \varepsilon x_a$（$a = 1, 2$）。所以
+$K_{x_1} = -y_1$，$K_{y_1} = x_1$，$K_{x_2} = -y_2$，$K_{y_2} = x_2$。
+
+\textbf{3. 驗證：}動能：每個粒子的速度也一起轉，速率不變，$T$ 不變。位能：
+$\delta(x_2 - x_1) = -\varepsilon(y_2 - y_1)$，$\delta(y_2 - y_1) = \varepsilon(x_2 - x_1)$。記 $u = x_2 - x_1$、$w = y_2 - y_1$，
+$\delta(d^2) = \delta(u^2 + w^2) = 2u\,\delta u + 2w\,\delta w = 2u(-\varepsilon w) + 2w(\varepsilon u) = 0$。所以 $d$ 不變，$V$ 不變，$\delta L = 0$ \checkmark。
+
+\textbf{4. 廣義動量：}$p_{x_a} = m_a\dot x_a$，$p_{y_a} = m_a\dot y_a$。
+
+\textbf{5. 守恆量：}
+\begin{align*}
+  Q = \sum p_iK_i &= m_1\dot x_1(-y_1) + m_1\dot y_1x_1 + m_2\dot x_2(-y_2) + m_2\dot y_2x_2 \\
+                  &= m_1(x_1\dot y_1 - y_1\dot x_1) + m_2(x_2\dot y_2 - y_2\dot x_2) .
+\end{align*}
+這是兩個粒子對原點的角動量之和：\textbf{總角動量 $\ell_z$ 守恆}。
+
+\textbf{注意：}每個粒子各自的角動量\textbf{不}守恆（它們通過 $V$ 互相施加力矩），只有總和守恆。
+只轉動粒子 1 而不轉粒子 2 會改變 $d$，不是對稱。這和 \S\ref{sec:f5-translation} 的「要搬就整個系統一起搬」是同一個道理。
+\end{solution}
+\end{example}
+
+\subsection{例子：用諾特定理找出不明顯的守恆量——螺旋對稱}
+
+諾特定理的真正威力，在於找出\textbf{不明顯}的守恆量。考慮一個在螺旋形位能中運動的粒子。
+例如一顆珠子在一條\textbf{螺旋形的管道}內運動（像扭紋麵包、DNA 雙螺旋、螺絲的螺紋），或一個帶電粒子在螺旋形的導線附近運動。
+用柱座標 $(\rho, \varphi, z)$，位能的形狀是：
+\begin{equation}
+  V = V(\rho, \varphi - kz) .
+  \label{eq:f5-helix-V}
+\end{equation}
+\begin{symlist}
+  \rho,\ \varphi,\ z & 柱座標：到軸的距離（m）、方位角（rad）、沿軸的高度（m） \\
+  k & 螺旋的「扭轉率」（\si{\radian\per\metre}）；螺距 $b = \frac{2\pi}{k}$ 是螺旋轉一圈上升的高度 \\
+  \varphi - kz & 「相對於螺旋的角度」：沿螺旋走時它保持不變
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  % 螺旋（側視投影）
+  \draw[qmgray!60, thick] (-1.2,-0.3) -- (-1.2,6.3);
+  \draw[qmgray!60, thick] (1.2,-0.3) -- (1.2,6.3);
+  \draw[very thick, qmblue, domain=0:1080, samples=200, variable=\t] plot ({1.2*cos(\t)}, {\t/180});
+  \draw[->, qmgray] (0,-0.6) -- (0,6.7) node[above] {$z$（軸）};
+  \fill[qmorange] ({1.2*cos(240)},{240/180}) circle (0.12);
+  \fill[qmorange!50] ({1.2*cos(330)},{330/180+0.5}) circle (0.12);
+  \draw[->, thick, qmred] ({1.2*cos(240)+0.15},{240/180+0.05}) to[bend right=25] ({1.2*cos(330)-0.1},{330/180+0.45});
+  \draw[<->, qmteal] (2.0,0) -- node[right] {螺距 $b = \frac{2\pi}{k}$} (2.0,2);
+  \node[align=left, anchor=west] at (4.2,4.5) {\textbf{單獨轉動} $\varphi \to \varphi + \varepsilon$：螺旋移位 $\Rightarrow$ 不對稱};
+  \node[align=left, anchor=west] at (4.2,3.6) {\textbf{單獨平移} $z \to z + \varepsilon$：螺旋移位 $\Rightarrow$ 不對稱};
+  \node[align=left, anchor=west, text=qmred] at (4.2,2.5) {\textbf{轉 $\varepsilon$ 同時升 $\frac{\varepsilon}{k}$}（像扭螺絲）：\\螺旋與自己重合 $\Rightarrow$ \textbf{對稱}};
+  \node[align=left, anchor=west, draw=qmteal, fill=qmteal!5, rounded corners] at (4.2,1.0) {諾特荷：$Q = p_\varphi + \frac{1}{k}p_z = \ell_z + \frac{b}{2\pi}p_z$};
+\end{tikzpicture}
+\caption{螺旋對稱（側視圖，藍線是螺旋管道）。單獨轉動或單獨平移都不是對稱；但「轉動並同時沿軸前進」的組合（像扭螺絲時螺絲的運動）是對稱。
+所以 $\ell_z$ 和 $p_z$ 各自都不守恆，但它們的一個特定組合守恆。}
+\label{fig:f5-helix}
+\end{figure}
+
+\begin{example}[螺旋管道中的珠子]
+珠子（質量 $m$）在上述螺旋形位能中運動，$L = \frac{1}{2}m(\dot\rho^2 + \rho^2\dot\varphi^2 + \dot z^2) - V(\rho, \varphi - kz)$。
+(a) $\varphi$ 和 $z$ 是循環座標嗎？(b) 用諾特定理找出守恆量；(c) 若螺距 $b = \SI{2.0}{cm}$，珠子開始時 $\ell_z = 0$，$p_z = \SI{3.0e-3}{\kilogram\metre\per\second}$，之後某時刻 $p_z = \SI{1.0e-3}{\kilogram\metre\per\second}$，求那時的 $\ell_z$。
+\begin{solution}
+\textbf{(a)} $\varphi$ 和 $z$ 都出現在 $V$ 中（通過 $\varphi - kz$），所以\textbf{都不是}循環座標。$\ell_z = p_\varphi$ 和 $p_z$ 各自都不守恆。
+
+\textbf{(b)} 五步法。
+\textbf{1.} 對稱：轉 $\varepsilon$ 同時上升 $\frac{\varepsilon}{k}$。
+\textbf{2.} $\delta\rho = 0$，$\delta\varphi = \varepsilon$，$\delta z = \frac{\varepsilon}{k}$，即 $K_\rho = 0$、$K_\varphi = 1$、$K_z = \frac{1}{k}$。
+\textbf{3.} 驗證：$\delta(\varphi - kz) = \varepsilon - k \cdot \frac{\varepsilon}{k} = 0$，$V$ 不變；動能只含速度和 $\rho$，而 $K$ 都是常數，所以速度不變，$\rho$ 不變，$T$ 不變。$\delta L = 0$ \checkmark。
+\textbf{4.} $p_\varphi = m\rho^2\dot\varphi$，$p_z = m\dot z$。
+\textbf{5.}
+\[
+  Q = p_\varphi \cdot 1 + p_z \cdot \frac{1}{k} = m\rho^2\dot\varphi + \frac{m\dot z}{k} = \ell_z + \frac{b}{2\pi}p_z = \text{常數}.
+\]
+\textbf{(c)} $\frac{b}{2\pi} = \frac{0.020}{2\pi} \approx \SI{3.18e-3}{m}$。開始時 $Q = 0 + 3.18 \times 10^{-3} \times 3.0 \times 10^{-3} = \SI{9.55e-6}{\kilogram\square\metre\per\second}$。
+之後 $\ell_z = Q - \frac{b}{2\pi}p_z = 9.55 \times 10^{-6} - 3.18 \times 10^{-3} \times 1.0 \times 10^{-3} \approx \SI{6.4e-6}{\kilogram\square\metre\per\second}$。
+
+\textbf{物理意義：}沿軸的動量減少了，角動量就增加——螺旋管道把「直線運動」轉換成「轉動」，就像螺絲把扭動轉換成前進（或反過來，像兒童的「螺旋陀螺」：把推桿向下推，陀螺就轉起來）。
+\textbf{量綱檢查：}$\frac{b}{2\pi}$ 是長度，乘以動量得角動量的單位 \si{\kilogram\square\metre\per\second} \checkmark。
+\end{solution}
+\end{example}
+
+\begin{think}[想一想：能不能換座標，令螺旋對稱變成循環座標？]
+可以！定義新座標 $\psi = \varphi - kz$（相對於螺旋的角度），保留 $z$ 和 $\rho$。那麼 $V = V(\rho, \psi)$ 不含 $z$。
+但要小心：在新座標 $(\rho, \psi, z)$ 中，「$z$ 改變而 $\psi$ 不變」代表的是\textbf{沿螺旋}移動，即原座標中 $\varphi$ 和 $z$ 一起變。
+所以新座標中 $z$ 是循環座標，它的共軛動量（新座標中的 $p_z$，可以驗證它等於 $p_\varphi k + p_z$，即 $kQ$）守恆。
+這再次說明：\textbf{諾特定理與循環座標是同一件事}——每一個連續對稱，都可以（至少在局部）找到一組座標，令它變成某個座標的平移。
+\end{think}
+
+\subsection{推廣：容許 $L$ 改變一個全導數（選讀）}
+
+\textit{本小節可以跳過，不影響後面的閱讀。}
+
+第 3 章 \S3.7 學過：拉格朗日量加上一個全導數 $\td{F}{t}$，運動方程不變。所以更一般的「對稱」只需要求 $L$ 在變換下改變一個全導數：
+\begin{equation}
+  \delta L = \varepsilon\,\td{F}{t} .
+  \label{eq:f5-deltaL-F}
+\end{equation}
+\begin{symlist}
+  F(q, t) & 某個座標和時間的函數（單位 \si{\joule\second}）；$F = 0$ 時回到基本形式
+\end{symlist}
+證明的第 3 步給出 $\delta L = \varepsilon\td{}{t}\left(\sum p_iK_i\right)$；與式 \eqref{eq:f5-deltaL-F} 比較：
+\[
+  \varepsilon\td{}{t}\left(\sum_i p_iK_i\right) = \varepsilon\td{F}{t} \quad \Longrightarrow \quad \td{}{t}\left(\sum_i p_iK_i - F\right) = 0 .
+\]
+\begin{keyidea}[諾特定理（一般形式）]
+若變換 $q_i \to q_i + \varepsilon K_i$ 令 $\delta L = \varepsilon\td{F}{t}$，則
+\begin{equation}
+  Q = \sum_i p_iK_i - F
+  \label{eq:f5-noether-general}
+\end{equation}
+守恆。（$K_i$ 也可以依賴 $\qd$ 和 $t$，證明完全一樣，因為只用到 $\delta\qd_i = \td{}{t}\delta q_i$。）
+\end{keyidea}
+
+\paragraph{應用一：時間平移給出 $h$。}時間平移 $t \to t + \varepsilon$ 相當於把運動提早 $\varepsilon$：$q_i(t) \to q_i(t + \varepsilon) \approx q_i + \varepsilon\qd_i$，即 $K_i = \qd_i$（依賴速度）。
+若 $\pd{L}{t} = 0$，由鏈式法則
+\[
+  \delta L = \sum_i\left(\pd{L}{q_i}\varepsilon\qd_i + \pd{L}{\qd_i}\varepsilon\ddot q_i\right) = \varepsilon\left(\td{L}{t} - \pd{L}{t}\right) = \varepsilon\td{L}{t} .
+\]
+所以 $F = L$，守恆量 $Q = \sum_i p_i\qd_i - L = h$。\textbf{\S\ref{sec:f5-energy} 的能量函數是諾特定理的特例}。
+
+\paragraph{應用二：均勻力場中的平移。}一個粒子受固定外力 $F_0$（例如電場中的電荷），$L = \frac{1}{2}m\dot x^2 + F_0x$。平移 $x \to x + \varepsilon$：
+$\delta L = F_0\varepsilon = \varepsilon\td{}{t}(F_0t)$，所以 $F = F_0t$，
+\[
+  Q = p_x - F_0t = m\dot x - F_0t = \text{常數} \quad \Longrightarrow \quad m\dot x = m\dot x(0) + F_0t .
+\]
+這是牛頓第二定律在等力下的積分形式（動量 $=$ 初動量 $+$ 衝量）。平移「幾乎」是對稱——$L$ 只改變一個全導數——所以仍然有一個（顯含時間的）守恆量。
+
+\paragraph{應用三：伽利略推動與質心定理。}這是最有名的「隱藏」守恆量。考慮 $N$ 個自由（或只有內力的）粒子，作\kw{伽利略推動}{Galilean boost}：
+換到一個以速度 $\varepsilon$ 運動的參考系，每個粒子 $x_a \to x_a + \varepsilon t$（即 $K_a = t$，顯含時間）。速度 $\dot x_a \to \dot x_a + \varepsilon$；距離不變，$V$ 不變。動能的一階變化：
+\[
+  \delta T = \sum_a m_a\dot x_a\,\varepsilon = \varepsilon\td{}{t}\left(\sum_a m_ax_a\right) .
+\]
+所以 $F = \sum_a m_ax_a = MX$（$X$ 是質心位置），由式 \eqref{eq:f5-noether-general}：
+\[
+  Q = \sum_a p_a t - MX = Pt - MX = \text{常數}.
+\]
+令 $t = 0$ 得常數 $= -MX(0)$，所以
+\begin{equation}
+  X(t) = X(0) + \frac{P}{M}t .
+  \label{eq:f5-cm-theorem}
+\end{equation}
+\begin{symlist}
+  X(t) & 質心位置（m） \\
+  P & 總動量（守恆，\si{\kilogram\metre\per\second}） \\
+  M & 總質量（kg）
+\end{symlist}
+\textbf{質心以等速直線運動}——這就是冊B 第 7 章的質心定理，現在看到它是「伽利略相對性原理」（在任何慣性系中物理定律相同）的諾特守恆量。
+在狹義相對論中，對應的守恆量把「質心」換成「能量中心」（冊I 第 6 章）。
+
+\begin{example}[伽利略推動的守恆量：數值]
+一枚煙花（質量 \SI{2.0}{kg}）在 $t = 0$ 時位於 $x = \SI{0}{m}$，水平速度 \SI{5.0}{\metre\per\second}（只看水平方向）。$t = \SI{1.0}{s}$ 時它爆成兩塊：
+\SI{0.5}{kg} 的一塊在 $t = \SI{3.0}{s}$ 時位於 $x = \SI{25.0}{m}$。求那時另一塊的位置。
+\begin{solution}
+水平方向沒有外力，伽利略推動是對稱，$Q = Pt - MX$ 守恆，即質心以等速運動：$X(t) = 0 + \frac{2.0 \times 5.0}{2.0}t = 5.0t$。
+$t = \SI{3.0}{s}$ 時 $X = \SI{15.0}{m}$。由 $MX = m_1x_1 + m_2x_2$：
+\[
+  2.0 \times 15.0 = 0.5 \times 25.0 + 1.5\,x_2 \quad \Longrightarrow \quad x_2 = \frac{30.0 - 12.5}{1.5} \approx \SI{11.7}{m} .
+\]
+\textbf{要點：}我們完全不需要知道爆炸的細節（何時、多大的力、碎片的速度），只用了一個由對稱得來的守恆量。
+\end{solution}
+\end{example}
+
+\subsection{艾米·諾特：生平}
+
+\begin{history}[歷史小故事：艾米·諾特（Emmy Noether，1882--1935）（一）]
+\textbf{童年與求學。}阿瑪莉·艾米·諾特於 1882 年 3 月 23 日生於德國巴伐利亞的埃爾朗根（Erlangen），父親馬克斯·諾特（Max Noether）是埃爾朗根大學的數學教授。
+她小時候並不特別顯露數學天分，學的是英語和法語，1900 年通過考試，取得在女子學校教授語言的資格。
+但她決定讀數學。當時德國大學不准女性正式註冊，她只能以「旁聽生」身分上課——埃爾朗根大學約一千名學生中只有兩名女性，
+而且每一位教授都可以拒絕她旁聽。1903--04 年她到哥廷根大學旁聽，聽了希爾伯特、克萊因、閔可夫斯基等人的課。
+1904 年巴伐利亞終於准許女性註冊，她回到埃爾朗根，1907 年在哥爾丹（Paul Gordan）指導下以代數不變量的論文取得博士學位。
+
+\textbf{無薪的歲月。}之後七年多（1908--1915），她在埃爾朗根數學研究所工作，\textbf{沒有任何薪水和職位}，有時代替年老的父親講課。
+\end{history}
+
+\begin{history}[歷史小故事：艾米·諾特（二）——哥廷根與 1918 年的定理]
+\textbf{「大學不是澡堂」。}1915 年，愛因斯坦正在完成廣義相對論，哥廷根的希爾伯特和克萊因也在研究同一套理論，遇到一個難題：
+在廣義相對論中，能量守恆的形式很奇怪，似乎與普通力學不同。他們需要一位不變量理論的專家，於是邀請諾特到哥廷根。
+希爾伯特想讓她取得在大學講課的資格（\textit{Habilitation}），遭到部分教授反對：「士兵們從戰場回來，發現自己要拜在一個女人腳下學習，會怎樣想？」
+希爾伯特回答了一句有名的話：「我看不出候選人的性別是反對她成為講師的理由。\textbf{畢竟，我們是一所大學，不是一間澡堂。}」
+但反對者贏了。接下來四年，她的課只能以「希爾伯特教授的課，由諾特博士協助」的名義開出，仍然沒有薪水。
+
+\textbf{1918 年的定理。}1918 年 7 月 26 日，克萊因在哥廷根皇家科學會上代她宣讀論文《不變的變分問題》（\textit{Invariante Variationsprobleme}）——她本人不是會員，不能親自宣讀。
+論文包含兩條定理：第一定理就是本節的「每一個連續對稱對應一個守恆量」；第二定理處理「在每一點都可以不同」的對稱（例如廣義相對論的座標變換、\S\ref{sec:f5-modern} 的規範對稱），
+解釋了為什麼廣義相對論中的能量守恆有特殊的形式，回答了希爾伯特和克萊因的問題。愛因斯坦讀後寫信給希爾伯特，稱讚她的「透徹的數學思維」。
+1919 年，在第一次世界大戰後的新共和國，她終於取得講課資格。
+\end{history}
+
+\begin{history}[歷史小故事：艾米·諾特（三）——抽象代數之母與晚年]
+\textbf{抽象代數。}諾特在物理學上的貢獻雖然深遠，但她本人很快轉向純數學。1920 年代，她以一系列論文（例如 1921 年的《環中的理想理論》）徹底改變了代數學：
+不再計算具體的式子，而是研究「結構」本身——今天大學數學課的「環」「理想」「模」等概念，很大程度上由她奠基；數學中「諾特環」就以她命名。
+她身邊聚集了一群學生，被稱為「諾特的男孩們」（\textit{Noether boys}）。荷蘭數學家范德瓦爾登根據她和阿廷的講課寫成的《近世代數》，影響了此後幾代數學家。
+1932 年她在蘇黎世的國際數學家大會上作全體大會報告，是當時國際數學界最高的榮譽之一。
+
+\textbf{流亡與早逝。}1933 年納粹上台，猶太裔的諾特被哥廷根大學解職。她移居美國，在賓夕法尼亞州的布林莫爾學院（Bryn Mawr College）任教，並在普林斯頓高等研究院講課。
+1935 年 4 月，她接受切除腫瘤的手術，術後數天因併發症於 4 月 14 日去世，終年 53 歲。
+愛因斯坦在《紐約時報》發表悼文，稱她是「自女性開始接受高等教育以來，最有意義的富創造力的數學天才」。
+\end{history}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \draw[->, very thick, qmgray] (0,0) -- (14.8,0);
+  \foreach \yr in {1880,1890,1900,1910,1920,1930} {
+    \pgfmathsetmacro{\xx}{0.2+0.24*(\yr-1880)}
+    \draw (\xx,0.12) -- (\xx,-0.12) node[below, font=\scriptsize] {\yr};
+  }
+  \foreach \yr/\txt/\h/\c/\an in {
+    1882/{出生於埃爾朗根}/1.0/qmblue/south,
+    1900/{取得語言教師資格；\\開始旁聽數學}/1.0/qmblue/south,
+    1907/{博士（哥爾丹指導）}/-1.4/qmblue/north,
+    1915/{應希爾伯特、克萊因\\之邀到哥廷根}/2.2/qmorange/south east,
+    1918/{\textbf{諾特定理}}/3.6/qmred/south,
+    1919/{取得講課資格}/-2.9/qmorange/north east,
+    1921/{環的理想理論：\\抽象代數}/-2.9/qmteal/north west,
+    1932/{國際數學家大會\\全體大會報告}/-1.4/qmteal/north east,
+    1933/{被納粹解職；\\赴美布林莫爾學院}/2.2/qmgray/south east,
+    1935/{4 月 14 日\\逝世}/1.0/qmgray/south west} {
+    \pgfmathsetmacro{\xx}{0.2+0.24*(\yr-1880)}
+    \draw[\c, thick] (\xx,0) -- (\xx,\h);
+    \fill[\c] (\xx,0) circle (0.07);
+    \node[\c, anchor=\an, align=center, font=\scriptsize] at (\xx,\h) {\yr\\\txt};
+  }
+\end{tikzpicture}
+\caption{艾米·諾特生平時間線。紅色是 1918 年發表的諾特定理；橙色是她在哥廷根的經歷；綠色是她在抽象代數方面的工作。
+她的一生跨越了女性被拒於大學門外、到成為國際數學界頂尖人物的轉變，又在事業巔峰時因納粹政權被迫流亡。}
+\label{fig:f5-noether-timeline}
+\end{figure}
+
+\subsection{常見誤解與物理意義}
+
+\begin{think}[常見誤解一：「每一個對稱都給出一個守恆量」]
+\textbf{要加條件：}必須是 (1) \textbf{連續}對稱（可以做無窮小變換）；(2) \textbf{拉格朗日量}的對稱（$\delta L = 0$ 或等於全導數），而不只是運動方程的對稱。
+鏡像（宇稱）是離散對稱，古典上不給出守恆量。另一個例子：把 $L$ 乘以 2，運動方程不變，但這不是 $q$ 的變換，也不給出守恆量。
+\end{think}
+
+\begin{think}[常見誤解二：「守恆量一定來自對稱，那麼我總能看見那個對稱」]
+\textbf{不一定看得見。}有些守恆量對應的對稱很隱蔽：克卜勒問題中的拉普拉斯—龍格—楞次向量（第 7 章 \S7.4）對應一個在四維空間中的「轉動」，
+在普通空間中完全看不出來。第 12 章會用泊松括號說明：在哈密頓力學中，\textbf{每一個}守恆量都「生成」一個對稱變換，反過來也成立。
+\end{think}
+
+\begin{think}[常見誤解三：「諾特定理是一條新的物理定律」]
+\textbf{不是。}它是一條\textbf{數學定理}：從拉格朗日量和歐拉—拉格朗日方程出發，用純粹的數學推導出來，沒有加入任何新的物理假設。
+它的力量在於把兩件看似無關的事情連起來：「系統的對稱」（幾何性質，往往一眼看得出）和「守恆量」（動力學性質，往往很難直接看出）。
+\end{think}
+
+\begin{physmeaning}[物理意義：諾特定理]
+\textbf{1. 為什麼重要。}在諾特之前，能量、動量、角動量守恆是三條各自獨立的經驗定律。諾特定理說明它們都是時空對稱的結果，
+而且提供了一個\textbf{製造守恆量的方法}。二十世紀物理學的策略由此改變：物理學家不再先猜運動方程，而是先決定理論應有什麼對稱，
+再寫出符合這些對稱的拉格朗日量（\S\ref{sec:f5-modern}）。
+
+\textbf{2. 接近它的例子：}所有孤立系統（能量、動量、角動量守恆）；螺旋管道中的珠子；均勻磁場中的電荷（規範選得好時有循環座標）。
+\textbf{違反它的例子：}有摩擦的系統（沒有 $L$，定理不適用）；只有離散對稱的系統（晶體、鏡像對稱的分子）——古典上沒有對應的守恆量。
+
+\textbf{3. 科技應用：}高能物理中由守恆律判斷哪些衰變和反應可以發生；材料科學中晶體對稱決定了哪些振動模式和光學性質可能出現；
+數值模擬中設計保持對稱的算法（例如保持角動量的分子動力學程式），使長時間模擬不會「漂移」。
+\end{physmeaning}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 諾特定理：若 $q_i \to q_i + \varepsilon K_i$ 令 $\delta L = 0$，則 $Q = \sum_i p_iK_i$ 守恆；若 $\delta L = \varepsilon\td{F}{t}$，則 $Q = \sum_i p_iK_i - F$ 守恆。
+  \item 證明三步：泰勒展開 $\to$ 歐拉—拉格朗日方程 $\to$ 乘積法則。
+  \item 平移 $\to$ 動量；轉動 $\to$ 角動量；時間平移 $\to$ $h$；螺旋 $\to$ $\ell_z + \frac{b}{2\pi}p_z$；伽利略推動 $\to$ 質心定理。
+  \item 只適用於連續對稱和可以用拉格朗日量描述的系統。
+  \item 艾米·諾特在 1918 年發表這條定理；她也是抽象代數的奠基人。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{什麼時候 $h \neq T + V$，什麼時候 $h$ 不守恆}
+\label{sec:f5-h-not-E}
+% ------------------------------------------------------------
+
+\begin{bridge}
+\S\ref{sec:f5-energy} 留下了兩個條件：「$h = T + V$」需要座標關係不顯含時間、位能與速度無關；「$h$ 守恆」需要 $L$ 不顯含時間。
+\S\ref{sec:f5-noether} 又說明 $h$ 是時間平移對稱的諾特荷。本節回答一個看似矛盾的問題：
+\textbf{有沒有可能 $h$ 守恆，但能量 $T + V$ 不守恆？}答案是有，而且例子就在身邊——轉動的鐵線上的珠子、轉動的圓環上的珠子、離心調速器。
+\end{bridge}
+
+\subsection{兩個問題，四種組合}
+
+先把 \S\ref{sec:f5-energy} 的結論整理成一張「二乘二」的表（圖~\ref{fig:f5-four-cases}）：
+\begin{itemize}
+  \item 問題一：$h$ 是否等於 $T + V$？取決於座標與時間的關係（以及位能是否依賴速度）。
+  \item 問題二：$h$ 是否守恆？取決於 $L$ 是否顯含時間。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,
+  cell/.style={draw, rounded corners, text width=5.6cm, minimum height=2.6cm, align=flush center}]
+  \node[cell, fill=qmteal!10, draw=qmteal] (A) at (0,0) {\textbf{A：$h = T + V$，守恆}\\彈簧振子、單擺、中心力、\\阿特午德機\\（機械能守恆）};
+  \node[cell, fill=qmorange!10, draw=qmorange] (B) at (6.2,0) {\textbf{B：$h = T + V$，不守恆}\\勁度隨時間改變的彈簧 $k(t)$、\\受迫振子 $F_0x\cos\omega t$\\（外界做功）};
+  \node[cell, fill=qmblue!10, draw=qmblue] (C) at (0,-3.0) {\textbf{C：$h \neq T + V$，守恆}\\以\textbf{等}角速度轉動的鐵線或圓環\\上的珠子；旋轉參考系中的\\雅可比積分};
+  \node[cell, fill=qmred!10, draw=qmred] (D) at (6.2,-3.0) {\textbf{D：$h \neq T + V$，不守恆}\\角速度\textbf{隨時間改變}的轉動鐵線；\\以等速率收繩的單擺\\（例題~5.6）};
+  \node[font=\small, anchor=south] at (0,1.45) {$L$ 不顯含 $t$ \ / \ 座標不顯含 $t$};
+  \node[font=\small, anchor=south] at (6.2,1.45) {$L$ 顯含 $t$ \ / \ 座標不顯含 $t$};
+  \node[font=\small, rotate=90, anchor=south] at (-3.0,0) {$h = T + V$};
+  \node[font=\small, rotate=90, anchor=south] at (-3.0,-3.0) {$h \neq T + V$};
+\end{tikzpicture}
+\caption{能量函數 $h$ 的四種情況。上排：座標與直角座標的關係不顯含時間，$h = T + V$；下排：座標關係顯含時間（例如隨着轉動的座標），$h \neq T + V$。
+左列：$L$ 不顯含時間，$h$ 守恆；右列：$L$ 顯含時間，$h$ 不守恆。本節的主角是 C：$h$ 守恆，但能量不守恆。}
+\label{fig:f5-four-cases}
+\end{figure}
+
+（嚴格說，例題~5.6 的收繩單擺中，$L$ 顯含時間，而座標關係 $x = l(t)\sin\theta$ 也顯含時間，所以屬於 D。）
+
+\subsection{座標顯含時間時，$T$ 的三部分}
+
+設直角座標與廣義座標的關係顯含時間：$\vec r_a = \vec r_a(q, t)$。用鏈式法則求速度：
+\[
+  \dot{\vec r}_a = \sum_i \pd{\vec r_a}{q_i}\qd_i + \pd{\vec r_a}{t} .
+\]
+第一部分是 $\qd$ 的一次式；第二部分（由座標本身的運動而來）與 $\qd$ 無關。動能 $T = \sum_a\frac{1}{2}m_a\dot{\vec r}_a \cdot \dot{\vec r}_a$ 展開後有三種項：
+\begin{equation}
+  T = T_2 + T_1 + T_0 .
+  \label{eq:f5-T210}
+\end{equation}
+\begin{symlist}
+  T_2 & $\qd$ 的二次項（兩個 $\qd$ 相乘）：來自「第一部分」的平方 \\
+  T_1 & $\qd$ 的一次項：來自兩部分的交叉乘積 \\
+  T_0 & 與 $\qd$ 無關的項：來自「第二部分」的平方，即座標本身運動的動能
+\end{symlist}
+由歐拉定理（式 \eqref{eq:f5-euler-homog}），$\sum_i\qd_i\pd{T_k}{\qd_i} = kT_k$（$k = 2, 1, 0$）。若 $V$ 不依賴速度：
+\[
+  h = \sum_i\qd_i\pd{L}{\qd_i} - L = (2T_2 + T_1 + 0) - (T_2 + T_1 + T_0 - V) ,
+\]
+\begin{equation}
+  h = T_2 - T_0 + V .
+  \label{eq:f5-h-T2T0}
+\end{equation}
+\begin{symlist}
+  h & 能量函數 \\
+  T_2 - T_0 & 「二次項減零次項」；而 $T = T_2 + T_1 + T_0$，所以 $h$ 與 $T + V$ 相差 $T_1 + 2T_0$ \\
+  V & 位能
+\end{symlist}
+只有當 $T_1 = T_0 = 0$（座標不顯含時間）時，$h = T + V$。這就是條件 (1) 的準確含義。
+
+\subsection{轉動鐵線上的珠子}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \begin{scope}
+    \draw[dashed, qmgray] (0,0) circle (2.6);
+    \fill (0,0) circle (0.1);
+    \draw[very thick, qmgray] (0,0) -- (35:3.0);
+    \draw[thick, qmgray!50] (0,0) -- (10:3.0);
+    \fill[qmorange] (35:1.7) circle (0.13);
+    \node[anchor=south east] at (35:1.7) {$m$};
+    \draw[->, thick, qmblue] (35:1.86) -- (35:2.6) node[pos=0.6, below right] {$\dot r$};
+    \draw[->, thick, qmteal] (35:1.7) -- ++(125:0.9) node[above] {$\omega r$};
+    \draw[->, qmred, thick] (0.8,0) arc[start angle=0, end angle=35, radius=0.8];
+    \node[qmred] at (17:1.12) {$\omega t$};
+    \draw[->, qmred, very thick] (-0.5,-0.5) arc[start angle=225, end angle=315, radius=0.707];
+    \node[qmred] at (0,-1.05) {$\omega$（馬達）};
+    \node[align=center] at (0,-3.3) {俯視圖：鐵線在水平面上以等角速度 $\omega$ 轉動，\\珠子沿鐵線無摩擦滑動，$r$ 是唯一的廣義座標};
+  \end{scope}
+  \begin{scope}[xshift=7.4cm]
+    \draw[->] (-0.3,0) -- (3.4,0) node[right] {$r$};
+    \fill (0,0) circle (0.08);
+    \draw[very thick, qmgray] (0,0) -- (3.2,0);
+    \fill[qmorange] (1.8,0) circle (0.13);
+    \draw[->, thick, qmblue] (1.8,0.3) -- (2.8,0.3) node[right] {$m\ddot r = m\omega^2r$};
+    \draw[->, thick, qmred] (1.8,-0.2) -- (1.8,-1.2) node[below, align=center] {約束力 $N = 2m\omega\dot r$\\（垂直於鐵線）};
+    \node[align=center] at (1.5,1.6) {沿鐵線：珠子被「甩」出去};
+  \end{scope}
+\end{tikzpicture}
+\caption{轉動鐵線上的珠子。左：俯視圖，鐵線以等角速度 $\omega$ 在水平面上轉動（由馬達維持），珠子速度有兩個分量：沿鐵線 $\dot r$、垂直於鐵線 $\omega r$。
+右：沿鐵線的運動方程與鐵線對珠子的約束力。約束力垂直於鐵線，但\textbf{不}垂直於珠子的速度，所以它做功——這就是能量不守恆的原因。}
+\label{fig:f5-rotating-wire}
+\end{figure}
+
+\paragraph{設定。}一條直鐵線在水平面上繞一端以等角速度 $\omega$ 轉動（由馬達帶動）。一顆質量 $m$ 的珠子穿在鐵線上，可以無摩擦地滑動。
+重力是豎直的，被鐵線的支持力抵消，不影響水平運動。唯一的廣義座標是珠子到轉軸的距離 $r$；鐵線的角度 $\omega t$ 是\textbf{給定}的，不是自由度。
+
+\paragraph{拉格朗日量。}珠子的直角座標 $x = r\cos\omega t$，$y = r\sin\omega t$——\textbf{顯含時間}。求導：
+\[
+  \dot x = \dot r\cos\omega t - r\omega\sin\omega t, \qquad \dot y = \dot r\sin\omega t + r\omega\cos\omega t,
+\]
+\[
+  \dot x^2 + \dot y^2 = \dot r^2(\cos^2 + \sin^2) + r^2\omega^2(\sin^2 + \cos^2) + 2\dot r r\omega(-\cos\omega t\sin\omega t + \sin\omega t\cos\omega t) = \dot r^2 + r^2\omega^2 .
+\]
+水平面上 $V$ 不變（取 $V = 0$），所以
+\begin{equation}
+  L = T = \frac{1}{2}m\left(\dot r^2 + \omega^2r^2\right) .
+  \label{eq:f5-L-wire}
+\end{equation}
+\begin{symlist}
+  r & 珠子到轉軸的距離（m），唯一的廣義座標 \\
+  \omega & 鐵線的角速度（\si{\radian\per\second}），由馬達固定 \\[4pt]
+  \frac{1}{2}m\dot r^2 & $T_2$：沿鐵線運動的動能 \\[4pt]
+  \frac{1}{2}m\omega^2r^2 & $T_0$：跟着鐵線轉動的動能（與 $\dot r$ 無關） \\[4pt]
+  T_1 & $= 0$（這裏交叉項剛好抵消）
+\end{symlist}
+
+\paragraph{運動方程。}$\pd{L}{\dot r} = m\dot r$，$\pd{L}{r} = m\omega^2r$，歐拉—拉格朗日方程：
+\begin{equation}
+  m\ddot r = m\omega^2r \quad \Longrightarrow \quad \ddot r = \omega^2r .
+  \label{eq:f5-wire-eom}
+\end{equation}
+\begin{symlist}
+  m\omega^2r & 在轉動的鐵線上看，像一個向外的「離心力」（第 4 章 \S4.5）
+\end{symlist}
+這與簡諧振動 $\ddot x = -\omega^2x$ 只差一個正負號。解是指數函數（冊A 第 12 章）：$r = A\ee^{\omega t} + B\ee^{-\omega t}$。
+若珠子在 $r_0$ 處由（相對鐵線）靜止開始，$\dot r(0) = 0$，則 $A = B = \frac{r_0}{2}$：
+\begin{equation}
+  r(t) = r_0\cosh\omega t, \qquad \dot r(t) = r_0\omega\sinh\omega t .
+  \label{eq:f5-wire-sol}
+\end{equation}
+\begin{symlist}
+  \cosh u & 雙曲餘弦 $\frac{\ee^u + \ee^{-u}}{2}$；$\sinh u = \frac{\ee^u - \ee^{-u}}{2}$；滿足 $\cosh^2u - \sinh^2u = 1$ \\
+  r_0 & 開始的位置（m）
+\end{symlist}
+珠子被指數式地「甩」向外。
+
+\paragraph{能量函數 $h$。}$L$ 不顯含時間（$\omega$ 是常數，$\omega t$ 已在推導 $T$ 時消失），所以 $h$ 守恆：
+\begin{equation}
+  h = \dot r\,(m\dot r) - L = \frac{1}{2}m\dot r^2 - \frac{1}{2}m\omega^2r^2 = T_2 - T_0 .
+  \label{eq:f5-h-wire}
+\end{equation}
+\begin{symlist}
+  h & 守恆的能量函數；注意 $T_0$ 項帶\textbf{負號}
+\end{symlist}
+\textbf{驗證：}代入式 \eqref{eq:f5-wire-sol}：$h = \frac{1}{2}mr_0^2\omega^2(\sinh^2\omega t - \cosh^2\omega t) = -\frac{1}{2}mr_0^2\omega^2$，確實不隨時間改變 \checkmark。
+
+\paragraph{能量 $T + V$。}
+\[
+  E = T = \frac{1}{2}m(\dot r^2 + \omega^2r^2) = \frac{1}{2}mr_0^2\omega^2(\sinh^2\omega t + \cosh^2\omega t) = \frac{1}{2}mr_0^2\omega^2\cosh 2\omega t .
+\]
+（用了 $\sinh^2u + \cosh^2u = \cosh 2u$。）能量隨時間\textbf{急速增加}——不守恆！
+
+\paragraph{能量從哪裏來？}馬達。珠子向外滑時，它的切向速度 $\omega r$ 增加，需要有一個切向的力推它：那就是鐵線對珠子的約束力 $N$（垂直於鐵線、在水平面上）。
+在第 4 章的語言中，這是科里奧利力的反作用：$N = 2m\omega\dot r$（可由切向的牛頓第二定律 $\frac{1}{r}\td{}{t}(mr^2\omega) = N$ 得到：$\frac{1}{r}\cdot 2mr\dot r\omega = 2m\omega\dot r$）。
+$N$ 的方向與珠子的切向速度 $\omega r$ 同向，所以做功的功率是
+\[
+  P = N \cdot \omega r = 2m\omega^2r\dot r .
+\]
+\textbf{驗證：}$\td{T}{t} = m\dot r\ddot r + m\omega^2r\dot r = m\dot r(\omega^2r) + m\omega^2r\dot r = 2m\omega^2r\dot r = P$ \checkmark。
+能量守恆沒有被違反：馬達做的功剛好等於珠子增加的動能。只是馬達不在我們的 $L$ 中——它是「外界」，以「$x = r\cos\omega t$ 顯含時間」的形式出現。
+
+\begin{keyidea}[為什麼 $h$ 守恆而 $E$ 不守恆？]
+\begin{itemize}
+  \item $E$ 不守恆：約束力做功（「約束力不做功」只對\textbf{不隨時間改變}的約束成立，第 1 章 \S1.6）。轉動的鐵線是隨時間改變的約束。
+  \item $h$ 守恆：$L$ 不顯含時間——在\textbf{隨鐵線轉動}的觀察者看來，情況每一刻都一樣（時間平移對稱）。$h$ 是這個觀察者心目中的「能量」：
+        動能 $\frac{1}{2}m\dot r^2$ 加上「離心位能」$-\frac{1}{2}m\omega^2r^2$。
+\end{itemize}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12cm, height=6.5cm,
+  xlabel={時間 $t$ (s)}, ylabel={能量 (mJ)},
+  xmin=0, xmax=0.38, ymin=-20, ymax=105,
+  grid=major, grid style={qmgray!20},
+  legend style={font=\small, at={(0.02,0.97)}, anchor=north west},
+  xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+  tick label style={font=\small}, label style={font=\small}, clip=false]
+  \addplot[very thick, qmorange, domain=0:0.365, samples=100] {1.974*cosh(4*pi*x)};
+  \addlegendentry{$E = T$（不守恆）}
+  \addplot[very thick, qmblue, dashed, domain=0:0.365] {-1.974};
+  \addlegendentry{$h = T_2 - T_0$（守恆）}
+  \addplot[thick, qmteal, domain=0:0.365, samples=100] {0.5*0.01*0.01*39.478*(sinh(2*pi*x))^2*1000};
+  \addlegendentry{$T_2 = \frac{1}{2}m\dot r^2$}
+  \fill[qmorange] (axis cs:0.365,96.7) circle (2pt);
+  \node[font=\small, anchor=east] at (axis cs:0.358,96.7) {\ding{172} 到達末端：\SI{96.7}{mJ}};
+  \node[font=\small, anchor=north] at (axis cs:0.25,-3.5) {\ding{173} $h = \SI{-1.97}{mJ}$};
+  \node[font=\small, anchor=west] at (axis cs:0.27,30) {\ding{174}};
+\end{axis}
+\end{tikzpicture}
+\caption{轉動鐵線上的珠子（$m = \SI{10}{g}$、$r_0 = \SI{0.10}{m}$、$\omega = 2\pi$ \si{\radian\per\second}，即每秒一轉；鐵線長 \SI{0.50}{m}）。
+讀圖：\ding{172} 能量 $E$（橙）由 \SI{1.97}{mJ} 增至 \SI{96.7}{mJ}，增加的部分全部由馬達提供；
+\ding{173} 能量函數 $h$（藍色虛線）一直保持 \SI{-1.97}{mJ}；
+\ding{174} 沿鐵線的動能 $T_2$（綠）與 $T_0$ 一起增長，但兩者之差 $h$ 不變。}
+\label{fig:f5-wire-energy}
+\end{figure}
+
+\begin{example}[轉動鐵線：數值]
+用圖~\ref{fig:f5-wire-energy} 的數據：$m = \SI{10}{g}$，$r_0 = \SI{0.10}{m}$，$\dot r(0) = 0$，$\omega = 2\pi$ \si{\radian\per\second}，鐵線長 \SI{0.50}{m}。
+(a) 珠子要多久到達鐵線末端？(b) 那時它的速度（大小和方向）是多少？(c) 馬達一共做了多少功？(d) 用 $h$ 守恆直接求末端的 $\dot r$，驗證 (b)。
+\begin{solution}
+\textbf{(a)} $r = r_0\cosh\omega t = 0.50$ $\Rightarrow$ $\cosh\omega t = 5$。$\cosh u = 5$ 的解：$\ee^u + \ee^{-u} = 10$，令 $w = \ee^u$，$w^2 - 10w + 1 = 0$，$w = 5 + \sqrt{24} \approx 9.899$，
+$u = \ln 9.899 \approx 2.292$。所以 $t = \frac{2.292}{2\pi} \approx \SI{0.365}{s}$（約三分之一轉多一點）。
+
+\textbf{(b)} $\sinh u = \sqrt{\cosh^2u - 1} = \sqrt{24} \approx 4.899$。$\dot r = r_0\omega\sinh u = 0.10 \times 6.283 \times 4.899 \approx \SI{3.08}{\metre\per\second}$（沿鐵線向外）；
+切向 $\omega r = 6.283 \times 0.50 \approx \SI{3.14}{\metre\per\second}$。速率 $\sqrt{3.08^2 + 3.14^2} \approx \SI{4.40}{\metre\per\second}$，方向與鐵線約成 $\arctan\frac{3.14}{3.08} \approx \ang{45.6}$。
+
+\textbf{(c)} $W = T_{\text{末}} - T_{\text{初}} = \frac{1}{2} \times 0.010 \times (3.08^2 + 3.14^2) - \frac{1}{2} \times 0.010 \times (0.10 \times 6.283)^2 \approx 0.0967 - 0.0020 = \SI{0.0947}{J}$。
+
+\textbf{(d)} $h = -\frac{1}{2}m\omega^2r_0^2$ 守恆：$\frac{1}{2}m\dot r^2 - \frac{1}{2}m\omega^2r^2 = -\frac{1}{2}m\omega^2r_0^2$ $\Rightarrow$ $\dot r = \omega\sqrt{r^2 - r_0^2} = 6.283 \times \sqrt{0.25 - 0.01} = 6.283 \times 0.4899 \approx \SI{3.08}{\metre\per\second}$ \checkmark。
+
+\textbf{要點：}(d) 完全不用解微分方程——$h$ 守恆就像一條「能量方程」，只是位能換成了離心位能 $-\frac{1}{2}m\omega^2r^2$。
+\end{solution}
+\end{example}
+
+\subsection{轉動圓環上的珠子}
+
+這是分析力學中最經典的例子之一，也出現在第 3 章 \S3.5 的例題中。現在用本章的工具重新看它。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \draw[thick, qmgray, ->] (0,-2.8) -- (0,2.9) node[above] {轉軸};
+  \draw[very thick, qmblue] (0,0) ellipse (0.55 and 2);
+  \draw[very thick, qmblue] (0,0) circle (2);
+  \fill (0,0) circle (0.06);
+  \coordinate (B) at ({2*sin(55)},{-2*cos(55)});
+  \draw[thick] (0,0) -- (B);
+  \fill[qmorange] (B) circle (0.15);
+  \draw[->, qmteal] (0,-0.8) arc[start angle=-90, end angle=-35, radius=0.8];
+  \node[qmteal] at (-62:0.52) {$\theta$};
+  \node at (0.95,-0.45) {$R$};
+  \draw[dashed, qmgray] (B) -- (0,{-2*cos(55)});
+  \node[qmgray, font=\scriptsize, fill=white, inner sep=1pt] at (0.85,-1.52) {$R\sin\theta$};
+  \draw[->, qmred, very thick] (-0.5,2.35) arc[start angle=200, end angle=340, x radius=0.53, y radius=0.2];
+  \node[qmred] at (0.95,2.5) {$\omega$};
+  \draw[->, thick, qmred] (B) -- ++(0,-0.9) node[below] {$mg$};
+  \node[align=left, anchor=west] at (3.2,1.2) {圓環（半徑 $R$）繞豎直直徑以等角速度 $\omega$ 轉動；};
+  \node[align=left, anchor=west] at (3.2,0.6) {珠子沿圓環無摩擦滑動；廣義座標 $\theta$（由最低點量起）。};
+  \node[align=left, anchor=west] at (3.2,-0.2) {速度分量：沿圓環 $R\dot\theta$；繞軸 $\omega R\sin\theta$。};
+  \node[align=left, anchor=west] at (3.2,-1.0) {$L = \frac{1}{2}mR^2\left(\dot\theta^2 + \omega^2\sin^2\theta\right) + mgR\cos\theta$};
+\end{tikzpicture}
+\caption{轉動圓環上的珠子。圓環在豎直平面內，繞豎直的直徑以固定角速度 $\omega$ 轉動。珠子到轉軸的距離是 $R\sin\theta$，所以它繞軸運動的速率是 $\omega R\sin\theta$。}
+\label{fig:f5-hoop}
+\end{figure}
+
+\paragraph{拉格朗日量。}珠子速度的兩個分量互相垂直：沿圓環 $R\dot\theta$、繞軸（水平切向）$\omega R\sin\theta$。位能 $V = -mgR\cos\theta$（以圓心為零點）。
+\begin{equation}
+  L = \frac{1}{2}mR^2\dot\theta^2 + \frac{1}{2}mR^2\omega^2\sin^2\theta + mgR\cos\theta .
+  \label{eq:f5-L-hoop}
+\end{equation}
+\begin{symlist}
+  R & 圓環半徑（m） \\
+  \theta & 珠子與圓環最低點的夾角（從圓心看），rad \\
+  \omega & 圓環繞豎直軸的角速度（\si{\radian\per\second}），固定 \\[4pt]
+  \frac{1}{2}mR^2\dot\theta^2 & $T_2$ \\[4pt]
+  \frac{1}{2}mR^2\omega^2\sin^2\theta & $T_0$：跟着圓環轉的動能
+\end{symlist}
+
+\paragraph{$h$ 與 $E$。}$L$ 不顯含時間 $\Rightarrow$ $h$ 守恆。由式 \eqref{eq:f5-h-T2T0}：
+\begin{equation}
+  h = T_2 - T_0 + V = \frac{1}{2}mR^2\dot\theta^2 \underbrace{- \frac{1}{2}mR^2\omega^2\sin^2\theta - mgR\cos\theta}_{U_{\text{eff}}(\theta)} .
+  \label{eq:f5-h-hoop}
+\end{equation}
+\begin{symlist}
+  U_{\text{eff}}(\theta) & \textbf{等效位能}：重力位能加上離心位能 $-\frac{1}{2}mR^2\omega^2\sin^2\theta$ \\[4pt]
+  \frac{1}{2}mR^2\dot\theta^2 & 「沿圓環」的動能，扮演一維問題中的動能
+\end{symlist}
+而真正的能量 $E = T + V = \frac{1}{2}mR^2\dot\theta^2 + \frac{1}{2}mR^2\omega^2\sin^2\theta - mgR\cos\theta = h + mR^2\omega^2\sin^2\theta$。
+珠子往上爬（$\sin\theta$ 增大）時，$E$ 增加：圓環（馬達）推動它繞軸轉得更快，對它做功。$E$ 不守恆，$h$ 守恆。
+
+\paragraph{平衡點。}一維問題 $h = \frac{1}{2}mR^2\dot\theta^2 + U_{\text{eff}}(\theta)$ 的平衡點在 $U_{\text{eff}}'(\theta) = 0$：
+\[
+  U_{\text{eff}}'(\theta) = -mR^2\omega^2\sin\theta\cos\theta + mgR\sin\theta = mR\sin\theta\left(g - R\omega^2\cos\theta\right) = 0 .
+\]
+所以 (i) $\sin\theta = 0$：$\theta = 0$（最低點）或 $\theta = \pi$（最高點）；
+(ii) $\cos\theta = \frac{g}{R\omega^2}$——只有在 $\frac{g}{R\omega^2} < 1$，即
+\begin{equation}
+  \omega > \omega_{\mathrm c} \equiv \sqrt{\frac{g}{R}}
+  \label{eq:f5-omega-c}
+\end{equation}
+時才有解。
+\begin{symlist}
+  \omega_{\mathrm c} & \textbf{臨界角速度}（\si{\radian\per\second}）；恰好是半徑 $R$ 的單擺的角頻率 \\
+  g & 重力加速度
+\end{symlist}
+
+\paragraph{穩定性。}求二階導數：$U_{\text{eff}}''(\theta) = mR\cos\theta(g - R\omega^2\cos\theta) + mR^2\omega^2\sin^2\theta$。
+\begin{itemize}
+  \item 在 $\theta = 0$：$U_{\text{eff}}''(0) = mR(g - R\omega^2)$。$\omega < \omega_{\mathrm c}$ 時為正（谷底，穩定）；$\omega > \omega_{\mathrm c}$ 時為負（山頂，不穩定）。
+  \item 在 $\cos\theta_0 = \frac{g}{R\omega^2}$（$\omega > \omega_{\mathrm c}$）：第一項為零，$U_{\text{eff}}''(\theta_0) = mR^2\omega^2\sin^2\theta_0 > 0$，穩定。
+\end{itemize}
+小振動的角頻率（第 8 章會系統地講）：$\Omega^2 = \frac{U_{\text{eff}}''}{mR^2}$，所以在最低點 $\Omega^2 = \frac{g}{R} - \omega^2$，在新平衡點 $\Omega = \omega\sin\theta_0$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12cm, height=6.6cm,
+  xlabel={$\theta$（度）}, ylabel={$\frac{U_{\text{eff}}}{mgR}$},
+  xmin=-110, xmax=110, ymin=-2.05, ymax=0.4,
+  xtick={-90,-60,-30,0,30,60,90},
+  grid=major, grid style={qmgray!20},
+  legend style={font=\small, at={(0.5,0.98)}, anchor=north, legend columns=3},
+  tick label style={font=\small}, label style={font=\small}, clip=false]
+  % U/(mgR) = -(w^2/wc^2)/2 sin^2 - cos
+  \addplot[very thick, qmblue, domain=-110:110, samples=150] {-0.5*0.5*sin(x)^2 - cos(x)};
+  \addlegendentry{$\omega = 0.71\omega_{\mathrm c}$}
+  \addplot[very thick, qmteal, domain=-110:110, samples=150] {-0.5*1*sin(x)^2 - cos(x)};
+  \addlegendentry{$\omega = \omega_{\mathrm c}$}
+  \addplot[very thick, qmred, domain=-110:110, samples=150] {-0.5*2.04*sin(x)^2 - cos(x)};
+  \addlegendentry{$\omega = 1.43\omega_{\mathrm c}$}
+  \fill[qmblue] (axis cs:0,-1) circle (2pt);
+  \fill[qmred] (axis cs:60.6,-1.265) circle (2pt);
+  \fill[qmred] (axis cs:-60.6,-1.265) circle (2pt);
+  \node[font=\small, anchor=north] at (axis cs:60.6,-1.32) {\ding{173} \ang{60.6}};
+  \node[font=\small, anchor=north] at (axis cs:-60.6,-1.32) {\ding{173}};
+  \node[font=\small, anchor=south] at (axis cs:0,-0.95) {\ding{172}};
+\end{axis}
+\end{tikzpicture}
+\caption{轉動圓環上珠子的等效位能（以 $mgR$ 為單位；三條曲線的 $\frac{\omega^2}{\omega_{\mathrm c}^2}$ 分別為 0.5、1、2.04）。
+讀圖：\ding{172} 慢轉時（藍），最低點 $\theta = 0$ 是唯一的谷底，珠子停在底部；當 $\omega = \omega_{\mathrm c}$（綠），谷底變得很平；
+\ding{173} 快轉時（紅），$\theta = 0$ 變成小山頂（不穩定），兩側各出現一個新谷底，例如 $R = \SI{0.20}{m}$、$\omega = \SI{10}{\radian\per\second}$ 時在 $\pm\ang{60.6}$。}
+\label{fig:f5-hoop-veff}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=11cm, height=6.2cm,
+  xlabel={$\frac{\omega}{\omega_{\mathrm c}}$}, ylabel={平衡角 $\theta_0$（度）},
+  xmin=0, xmax=3, ymin=-95, ymax=95,
+  ytick={-90,-60,-30,0,30,60,90},
+  grid=major, grid style={qmgray!20},
+  tick label style={font=\small}, label style={font=\small}, clip=false]
+  \addplot[very thick, qmblue] coordinates {(0,0) (1,0)};
+  \addplot[very thick, qmblue, dashed] coordinates {(1,0) (3,0)};
+  \addplot[very thick, qmred, domain=1:3, samples=120] {acos(1/(x^2))};
+  \addplot[very thick, qmred, domain=1:3, samples=120] {-acos(1/(x^2))};
+  \node[font=\small, anchor=south] at (axis cs:0.5,2) {\ding{172} 穩定：最低點};
+  \node[font=\small, anchor=north] at (axis cs:2.1,-3) {\ding{173} 最低點變不穩定（虛線）};
+  \node[font=\small, anchor=west] at (axis cs:1.75,42) {\ding{174} 兩個新的穩定平衡};
+  \fill (axis cs:1,0) circle (2.2pt);
+  \node[font=\small, anchor=north east] at (axis cs:0.98,-4) {分岔點};
+\end{axis}
+\end{tikzpicture}
+\caption{轉動圓環上珠子的平衡位置與轉速的關係（\kw{分岔圖}{bifurcation diagram}）。讀圖：\ding{172} $\omega < \omega_{\mathrm c}$ 時只有最低點一個穩定平衡；
+\ding{173} 越過 $\omega_{\mathrm c}$ 後最低點失去穩定；\ding{174} 兩條紅線是 $\theta_0 = \pm\arccos\frac{\omega_{\mathrm c}^2}{\omega^2}$，轉得越快越接近 \ang{90}（但永遠到不了）。
+系統原本左右對稱的平衡（$\theta = 0$），變成兩個互為鏡像的平衡之一——珠子必須「選邊」。這叫\textbf{自發對稱破缺}，\S\ref{sec:f5-modern} 會再提到。}
+\label{fig:f5-bifurcation}
+\end{figure}
+
+\begin{example}[轉動圓環：數值與離心調速器]
+半徑 $R = \SI{0.20}{m}$ 的圓環。
+(a) 求臨界角速度 $\omega_{\mathrm c}$（以 \si{\radian\per\second} 和每分鐘轉數表示）；
+(b) $\omega = \SI{10}{\radian\per\second}$ 時，珠子的穩定平衡角和在該處小振動的週期；
+(c) $\omega = \SI{10}{\radian\per\second}$ 時珠子停在 $\theta_0 = \ang{60.6}$。要令它越過最低點 $\theta = 0$ 滑到另一邊，在 $\theta_0$ 處至少要給它多大的 $\dot\theta$？
+\begin{solution}
+\textbf{(a)} $\omega_{\mathrm c} = \sqrt{\frac{9.81}{0.20}} = \sqrt{49.05} \approx \SI{7.00}{\radian\per\second}$；每分鐘轉數 $= \frac{7.00}{2\pi} \times 60 \approx 66.9$ 轉。
+
+\textbf{(b)} $\cos\theta_0 = \frac{g}{R\omega^2} = \frac{9.81}{0.20 \times 100} = 0.4905$，$\theta_0 \approx \ang{60.6}$。
+$\sin\theta_0 = \sqrt{1 - 0.4905^2} \approx 0.871$，$\Omega = \omega\sin\theta_0 \approx \SI{8.71}{\radian\per\second}$，週期 $\frac{2\pi}{8.71} \approx \SI{0.72}{s}$。
+
+\textbf{(c)} 由 $h$ 守恆，$\frac{1}{2}mR^2\dot\theta^2 + U_{\text{eff}}(\theta) = $ 常數。要越過 $\theta = 0$，在那裏仍須 $\dot\theta^2 \ge 0$，所以
+\[
+  \frac{1}{2}mR^2\dot\theta_0^2 \ge U_{\text{eff}}(0) - U_{\text{eff}}(\theta_0) .
+\]
+$\frac{U_{\text{eff}}}{m} = -\frac{1}{2}R^2\omega^2\sin^2\theta - gR\cos\theta$。在 $\theta_0$：$-\frac{1}{2} \times 0.04 \times 100 \times 0.759 - 9.81 \times 0.20 \times 0.4905 = -1.518 - 0.962 = \SI{-2.480}{\joule\per\kilogram}$；
+在 $0$：$-9.81 \times 0.20 = \SI{-1.962}{\joule\per\kilogram}$。最低點比平衡點\textbf{高} \SI{0.518}{\joule\per\kilogram}——在等效位能圖上，平衡點是谷底，最低點是兩谷之間的小山頂（圖~\ref{fig:f5-hoop-veff} 紅線）。
+\[
+  \dot\theta_0 \ge \sqrt{\frac{2 \times 0.518}{R^2}} = \sqrt{\frac{1.036}{0.04}} \approx \SI{5.1}{\radian\per\second} .
+\]
+\textbf{要點：}用 $h$ 守恆，一行就判斷出運動是否可能；若用真正的能量 $E$，會因為忘記馬達做功而得出錯誤答案。
+
+\end{solution}
+\end{example}
+
+\textbf{離心調速器：}瓦特的蒸汽機用兩個掛在轉軸上的重球（原理與這顆珠子相同）：轉速增加，球升高（$\theta_0$ 增大），通過連桿關小蒸汽閥；轉速降低，球下降，閥門開大。
+上面的計算說明：轉速必須超過 $\omega_{\mathrm c}$，球才會離開最低點；之後 $\cos\theta_0 = \frac{g}{R\omega^2}$ 把轉速「翻譯」成高度，提供了自動的負回饋。
+
+
+\subsection{雅可比積分與旋轉參考系（簡介）}
+
+轉動鐵線和轉動圓環的 $h$ 有一個共同的解釋：在\textbf{隨系統轉動的參考系}中看，一切都不隨時間改變，$h$ 就是這個參考系中的「能量」——
+相對動能加上真實位能，再加上離心位能 $-\frac{1}{2}m\omega^2\rho^2$（$\rho$ 是到轉軸的距離）。科里奧利力不出現在 $h$ 中，因為它永遠垂直於（相對）速度，不做功。
+
+天文學中最有名的例子是\kw{限制性三體問題}{restricted three-body problem}：一顆小天體（例如太空船）在兩個互相繞轉的大天體（例如地球和月球）的引力下運動。
+在隨兩個大天體轉動的參考系中，引力場不隨時間改變，所以有一個守恆量——\textbf{雅可比常數}（就是本章的 $h$）。這正是雅可比當年發現 $h$ 的情境。
+由它可以畫出「零速度曲線」，判斷小天體可以到達哪些區域；也由它找出五個\kw{拉格朗日點}{Lagrange points}，例如詹姆斯·韋伯太空望遠鏡所在的日地 L2 點（距地球約 150 萬公里）。
+
+\subsection{情況 D：$\omega$ 隨時間改變}
+
+若轉動鐵線的角速度不是常數，而是 $\omega(t)$（例如馬達在加速），那麼 $L = \frac{1}{2}m(\dot r^2 + \omega(t)^2r^2)$ \textbf{顯含時間}：
+\[
+  h = \frac{1}{2}m\dot r^2 - \frac{1}{2}m\omega(t)^2r^2, \qquad \td{h}{t} = -\pd{L}{t} = -m\omega\dot\omega r^2 .
+\]
+$h$ 不是能量（座標顯含時間），而且也不守恆（$L$ 顯含時間）。在這種情況下，$h$ 已經失去了特別的意義；我們只能直接解運動方程 $\ddot r = \omega(t)^2r$。
+
+\begin{think}[常見誤解一：「$h$ 守恆就表示能量守恆」]
+\textbf{不對。}轉動鐵線上，$h$ 守恆，但能量 $T$ 由 \SI{2}{mJ} 增至近 \SI{100}{mJ}。$h$ 守恆表示「$L$ 沒有顯含時間」，即在某個參考系中看，情況不隨時間改變；
+它不保證 $h$ 就是能量。判斷 $h$ 是否等於 $T + V$ 要另外看座標是否顯含時間。
+\end{think}
+
+\begin{think}[常見誤解二：「約束力永遠不做功」]
+\textbf{只對不隨時間改變的約束成立。}第 1 章的達朗貝爾原理說：理想約束力在\textbf{虛位移}上不做功。虛位移是「在固定時刻、沿着約束允許的方向」的位移。
+轉動的鐵線上，虛位移沿鐵線，約束力垂直於鐵線，所以約束力在虛位移上確實不做功；但\textbf{真實位移}還包括鐵線本身的轉動，約束力在真實位移上做功。
+這就是約束力「不做虛功，但做實功」的情況。
+\end{think}
+
+\begin{think}[常見誤解三：「$h$ 守恆和 $E$ 守恆，只能有一個是對的」]
+\textbf{兩者並不矛盾，因為說的是不同的量。}在轉動鐵線的例子中，$E$ 不守恆和 $h$ 守恆\textbf{同時}都是對的。若把馬達（連同它的電源）也寫進系統，
+包括馬達在內的總能量守恆；珠子這部分的 $E$ 不守恆，只是因為馬達在給它能量。
+\end{think}
+
+\begin{physmeaning}[物理意義：$h$ 與 $E$ 的分別]
+\textbf{1. 為什麼重要。}$h$ 是\textbf{時間平移對稱}的諾特荷，$E = T + V$ 是我們熟悉的能量。大部分時候兩者相同；不同時，守恆的是 $h$。
+這提醒我們：守恆量由對稱決定，而不是由我們熟悉的名稱決定。在旋轉參考系中，正確的「能量」包含離心位能。
+
+\textbf{2. 接近它的例子：}轉動的圓環或鐵線上的珠子；旋轉參考系中的天體（地月系統中的太空船、拉格朗日點附近的小行星）；
+旋轉的離心機中的粒子；離心調速器。
+\textbf{違反它的例子（$h$ 不守恆）：}加速中的轉盤上的物體；角速度改變的離心機（啟動和停止期間）。
+
+\textbf{3. 科技應用：}離心調速器（蒸汽機、早期的發電機）；太空任務的軌道設計（利用雅可比常數規劃到拉格朗日點的低能量軌道）；
+離心機的設計；旋轉太空站中的運動分析。
+\end{physmeaning}
+
+\begin{simplebox}
+有兩個不同的「能量」：普通的能量 $E = T + V$，和能量函數 $h$。如果座標不轉不動，兩者相同。
+但如果座標跟着一個馬達轉，那麼馬達會不斷給珠子能量，$E$ 增加；然而跟着轉的人看來，情況每一刻都一樣，所以他心目中的「能量」$h$（包括一個離心位能）不變。
+兩個說法都對，只是說的是不同的東西。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 座標顯含時間時 $T = T_2 + T_1 + T_0$，$h = T_2 - T_0 + V \neq T + V$。
+  \item 轉動鐵線：$h = \frac{1}{2}m\dot r^2 - \frac{1}{2}m\omega^2r^2$ 守恆，$E$ 不守恆（馬達通過約束力做功）。
+  \item 轉動圓環：$h = \frac{1}{2}mR^2\dot\theta^2 + U_{\text{eff}}$；$\omega > \sqrt{\frac{g}{R}}$ 時最低點失穩，出現兩個新平衡 $\cos\theta_0 = \frac{g}{R\omega^2}$（分岔）。
+  \item 四種情況：「$h = T + V$？」看座標；「$h$ 守恆？」看 $L$。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{對稱在現代物理中的地位}
+\label{sec:f5-modern}
+% ------------------------------------------------------------
+
+\begin{bridge}
+到目前為止，我們都在古典力學裏工作：對稱 $\Rightarrow$ 守恆量，用來簡化運動的計算。
+二十世紀物理學把這個想法推到極致：對稱不只用來\textbf{簡化}計算，更用來\textbf{決定}物理定律本身。
+本節是一個導覽，看看對稱怎樣在量子力學（冊E）、粒子物理和相對論（冊I）中成為主角。這裏只求看見大圖景；細節屬於那些冊和將來的課程。
+\end{bridge}
+
+\subsection{一張總表}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.55}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{6.4cm}@{}}
+\toprule
+對稱 & 守恆量 & 出現在哪裏 \\
+\midrule
+時間平移 & 能量 & 本章 \S5.2；量子力學中 $\hat H$ 生成時間演化 \\
+空間平移 & 動量 & 本章 \S5.3；量子力學中 $\hat p$ 生成平移 \\
+旋轉 & 角動量 & 本章 \S5.4；原子能階的簡併、量子數 $l, m$（冊E 第 9、10 章） \\
+伽利略推動／勞倫茲推動 & 質心（能量中心）等速運動 & 本章 \S5.5（選讀）；冊I 第 4、6 章 \\
+波函數的整體相位 $\ee^{\ii\alpha}$ & 機率；電荷 & 冊E 第 3 章的機率守恆；本節 \\
+局部相位（規範對稱） & 電荷，\textbf{並且要求存在電磁場} & 本節（選讀）；將來的冊H \\
+重子數、輕子數的相位 & 重子數、輕子數 & 質子為何（似乎）不衰變 \\
+宇稱（鏡像，離散） & 宇稱量子數（只在量子力學） & 1956 年發現弱作用不守恆宇稱 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{量子力學：守恆量與「生成元」}
+
+\paragraph{守恆 $\Leftrightarrow$ 與哈密頓算符對易。}冊E 第 7 章學過：一個物理量 $\hat Q$ 的期望值隨時間的變化是
+\begin{equation}
+  \td{}{t}\ev{\hat Q} = \frac{\ii}{\hbar}\ev{\comm{\hat H}{\hat Q}} \qquad \text{（$\hat Q$ 不顯含時間）}.
+  \label{eq:f5-ehrenfest}
+\end{equation}
+\begin{symlist}
+  \ev{\hat Q} & 量子態中 $Q$ 的期望值（平均值） \\
+  \comm{\hat H}{\hat Q} & 對易子 $\hat H\hat Q - \hat Q\hat H$（冊E 第 7 章） \\
+  \hbar & 約化普朗克常數，\SI{1.055e-34}{\joule\second}
+\end{symlist}
+所以 $\hat Q$ 守恆 $\Leftrightarrow$ $\comm{\hat H}{\hat Q} = 0$。第 12 章會看到，古典力學中也有完全對應的公式，只是把對易子換成泊松括號：$\td{Q}{t} = \PB{Q}{H}$。
+
+\paragraph{動量「生成」平移。}量子力學中，對稱和守恆量的關係更加直接。把波函數平移一個距離 $a$：$\psi(x) \to \psi(x + a)$。用泰勒展開（冊A 第 6 章）：
+\[
+  \psi(x + a) = \psi(x) + a\psi'(x) + \frac{a^2}{2!}\psi''(x) + \cdots = \left(1 + a\td{}{x} + \frac{a^2}{2!}\td{^2}{x^2} + \cdots\right)\psi(x) .
+\]
+括號正是指數函數 $\ee^u = 1 + u + \frac{u^2}{2!} + \cdots$ 的展開，只是 $u$ 換成了「算符」$a\td{}{x}$。而動量算符 $\hat p = -\ii\hbar\td{}{x}$，即 $\td{}{x} = \frac{\ii\hat p}{\hbar}$。所以
+\begin{equation}
+  \psi(x + a) = \ee^{\frac{\ii a\hat p}{\hbar}}\psi(x) .
+  \label{eq:f5-translation-operator}
+\end{equation}
+\begin{symlist}
+  a & 平移距離（m） \\
+  \hat p & 動量算符 $-\ii\hbar\td{}{x}$（冊E 第 7 章） \\[4pt]
+  \ee^{\frac{\ii a\hat p}{\hbar}} & 平移算符：把波函數移動 $a$
+\end{symlist}
+\textbf{動量是平移的「生成元」}：把動量算符放進指數，就得到平移。同樣，角動量 $\hat L_z$ 生成繞 $z$ 軸的轉動（$\ee^{\frac{\ii\varphi\hat L_z}{\hbar}}$），
+哈密頓算符 $\hat H$ 生成時間演化（$\ee^{-\frac{\ii\hat Ht}{\hbar}}$）。這是諾特定理在量子力學中的樣子：\textbf{守恆量和對稱變換是同一個算符的兩種面貌}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12cm, height=5cm, axis lines=middle,
+  xlabel={$x$}, ylabel={$\psi$}, xmin=-4.5, xmax=5.5, ymin=-0.2, ymax=1.25,
+  xtick=\empty, ytick=\empty, label style={font=\small}, clip=false]
+  \addplot[very thick, qmblue, domain=-4.5:5.5, samples=120] {exp(-(x+1)^2)};
+  \addplot[very thick, qmorange, dashed, domain=-4.5:5.5, samples=120] {exp(-(x-2)^2)};
+  \draw[->, thick, qmred] (axis cs:-1,1.08) -- node[above, font=\small] {$\ee^{-\frac{\ii a\hat p}{\hbar}}$：向右移 $a$} (axis cs:2,1.08);
+  \node[font=\small, qmblue] at (axis cs:-2.9,0.6) {$\psi(x)$};
+  \node[font=\small, qmorange] at (axis cs:3.9,0.6) {$\psi(x - a)$};
+\end{axis}
+\end{tikzpicture}
+\caption{量子力學中，動量算符生成平移：作用 $\ee^{-\frac{\ii a\hat p}{\hbar}}$ 把波包向右移 $a$（式 \eqref{eq:f5-translation-operator} 中把 $a$ 換成 $-a$）。
+若哈密頓算符在平移下不變（$\comm{\hat H}{\hat p} = 0$），動量守恆——與古典的諾特定理對應。}
+\label{fig:f5-qm-translation}
+\end{figure}
+
+\paragraph{旋轉對稱與簡併。}氫原子的位能 $-\frac{ke^2}{r}$ 只依賴距離，有完全的旋轉對稱。量子力學中，這個對稱的後果是：
+同一個 $l$ 的 $2l + 1$ 個態（$m = -l, \ldots, l$）能量完全相同（冊E 第 10 章）——它們只是「同一個態轉了不同方向」。
+對稱 $\Rightarrow$ 簡併。若加上一個外磁場（只有繞磁場軸的對稱），簡併就被打破，能階分裂（塞曼效應）。
+氫原子還有一個「意外」的簡併（不同 $l$ 但同一個 $n$ 的態能量相同），它來自第 7 章的拉普拉斯—龍格—楞次向量所對應的隱藏對稱。
+
+\paragraph{離散對稱：宇稱。}鏡像對稱（$x \to -x$）是離散的，古典上不給出守恆量（\S\ref{sec:f5-noether}）。但量子力學中，它給出\kw{宇稱}{parity}：
+若 $\hat H$ 鏡像對稱，能量本徵態可以分成偶函數（宇稱 $+1$）和奇函數（宇稱 $-1$）——冊E 第 5 章的無限深位阱和第 8 章的諧振子就是例子。
+物理學家曾經相信所有自然定律都有鏡像對稱。1956 年，李政道和楊振寧指出弱相互作用中的宇稱守恆從未被驗證；同年吳健雄用鈷-60 的 $\beta$ 衰變證明：
+電子傾向於朝原子核自旋的\textbf{反方向}射出，而鏡像中的過程（電子朝自旋方向射出）在自然界中較少發生——\textbf{弱相互作用不守恆宇稱}。李、楊因此獲 1957 年諾貝爾物理學獎。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \begin{scope}
+    \shade[ball color=qmblue!60] (0,0) circle (0.5);
+    \draw[->, very thick, qmteal] (0,0.55) -- (0,1.5) node[above] {自旋};
+    \draw[qmteal, thick, ->] (-0.75,0.05) arc[start angle=190, end angle=350, x radius=0.75, y radius=0.25];
+    \draw[->, very thick, qmorange] (0,-0.55) -- (0,-1.7) node[below] {電子（多）};
+    \node at (0,-2.6) {真實世界：鈷-60};
+  \end{scope}
+  \draw[very thick, qmgray, dashed] (2.3,-2.8) -- (2.3,1.9);
+  \node[qmgray] at (2.3,2.15) {鏡};
+  \begin{scope}[xshift=4.6cm]
+    \shade[ball color=qmblue!60] (0,0) circle (0.5);
+    \draw[->, very thick, qmteal] (-0.22,-0.5) -- (-0.22,-1.5) node[below left] {自旋};
+    \draw[qmteal, thick, ->] (0.75,0.05) arc[start angle=-10, end angle=-170, x radius=0.75, y radius=0.25];
+    \draw[->, very thick, qmorange] (0.22,-0.5) -- (0.22,-1.7) node[below right] {電子};
+    \node at (0,-2.6) {鏡像：電子與自旋同向};
+  \end{scope}
+  \node[align=left, anchor=west, draw=qmred, fill=qmred!5, rounded corners] at (6.6,-0.3) {鏡像中的過程在自然界\\中較少出現：\\弱作用\textbf{不}守恆宇稱\\（吳健雄，1956--57）};
+\end{tikzpicture}
+\caption{吳健雄實驗的示意（大為簡化）。左：鈷-60 原子核的自旋向上（以電流的繞行方向表示），電子傾向向下射出。
+右：鏡像中，電流繞行方向反轉，所以自旋變成向下，但電子仍然向下射出——與自旋\textbf{同}向。自然界偏好左邊而不是右邊，鏡像對稱被打破。}
+\label{fig:f5-wu}
+\end{figure}
+
+\subsection{粒子物理：電荷守恆與規範對稱}
+
+\paragraph{整體相位對稱 $\Rightarrow$ 機率（電荷）守恆。}冊E 第 2、3 章強調：波函數乘以一個常數相位 $\ee^{\ii\alpha}$，所有可量度的東西（$|\psi|^2$、期望值）都不變。
+這是一個\textbf{連續}對稱（$\alpha$ 可以任意小），叫\kw{整體相位對稱}{global phase symmetry}（數學上叫 U(1) 對稱）。
+把薛丁格方程寫成拉格朗日量的形式（場論，這裏不推導），諾特定理給出的守恆量正是\textbf{總機率} $\int|\psi|^2\,\dd x$——冊E 第 3 章推導過的機率守恆
+$\pd{\rho}{t} + \pd{J}{x} = 0$（$\rho = |\psi|^2$ 是機率密度，$J$ 是機率流）。對帶電粒子，乘以電荷 $q_e$，就是\textbf{電荷守恆}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \draw[->] (-2.4,0) -- (2.6,0) node[right] {實部};
+  \draw[->] (0,-2.2) -- (0,2.5) node[above] {虛部};
+  \draw[dashed, qmgray] (0,0) circle (1.8);
+  \draw[->, very thick, qmblue] (0,0) -- (25:1.8) node[right] {$\psi$};
+  \draw[->, very thick, qmorange] (0,0) -- (80:1.8) node[above right] {$\ee^{\ii\alpha}\psi$};
+  \draw[->, qmred] (25:0.8) arc[start angle=25, end angle=80, radius=0.8];
+  \node[qmred] at (52:1.1) {$\alpha$};
+  \node[align=left, anchor=west] at (3.6,1.2) {波函數在某點的值是一個複數（冊A 第 11 章）。};
+  \node[align=left, anchor=west] at (3.6,0.5) {乘以 $\ee^{\ii\alpha}$：在複數平面上轉 $\alpha$，長度 $|\psi|$ 不變；};
+  \node[align=left, anchor=west] at (3.6,-0.2) {所以機率 $|\psi|^2$ 不變——這是一個連續對稱。};
+  \node[align=left, anchor=west, text=qmteal] at (3.6,-1.0) {整體（處處同一個 $\alpha$）$\Rightarrow$ 電荷守恆};
+  \node[align=left, anchor=west, text=qmred] at (3.6,-1.7) {局部（$\alpha$ 隨時空改變）$\Rightarrow$ 需要電磁場};
+\end{tikzpicture}
+\caption{相位對稱。這個「轉動」不是在真實空間中轉，而是在波函數的複數平面上轉。就像 \S\ref{sec:f5-rotation} 的旋轉對稱給出角動量守恆，
+這個「內部空間」的旋轉對稱給出電荷守恆。}
+\label{fig:f5-phase}
+\end{figure}
+
+\begin{example}[用守恆律判斷反應能否發生]
+用電荷守恆（以及重子數、輕子數守恆）判斷下列過程是否可能：
+(a) 電子衰變：$\mathrm{e}^- \to \gamma + \nu_{\mathrm e}$；(b) 中子衰變：$\mathrm{n} \to \mathrm{p} + \mathrm{e}^- + \bar\nu_{\mathrm e}$；
+(c) 質子衰變：$\mathrm{p} \to \mathrm{e}^+ + \gamma$；(d) $\gamma \to \mathrm{e}^- + \mathrm{e}^+$（在原子核附近）。
+\begin{solution}
+各粒子的電荷 $Q$（以 $e$ 為單位）、重子數 $B$、電子輕子數 $L_{\mathrm e}$：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lccccccc}
+\toprule
+ & $\mathrm{e}^-$ & $\mathrm{e}^+$ & $\nu_{\mathrm e}$ & $\bar\nu_{\mathrm e}$ & $\gamma$ & $\mathrm{p}$ & $\mathrm{n}$ \\
+\midrule
+$Q$ & $-1$ & $+1$ & 0 & 0 & 0 & $+1$ & 0 \\
+$B$ & 0 & 0 & 0 & 0 & 0 & $+1$ & $+1$ \\
+$L_{\mathrm e}$ & $+1$ & $-1$ & $+1$ & $-1$ & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(a) $Q$：左 $-1$，右 $0 + 0 = 0$。\textbf{電荷不守恆，禁止。}電子是最輕的帶電粒子，沒有更輕的帶電粒子可以讓它衰變成，所以電荷守恆保證電子穩定。
+實驗（意大利的 Borexino 探測器，2015 年）顯示電子的壽命超過 \SI{6.6e28}{\year}——比宇宙年齡（約 \SI{1.4e10}{\year}）長十億億倍以上。
+
+(b) $Q$：$0 = 1 - 1 + 0$ \checkmark；$B$：$1 = 1 + 0 + 0$ \checkmark；$L_{\mathrm e}$：$0 = 0 + 1 - 1$ \checkmark。\textbf{允許}，這就是 $\beta$ 衰變（自由中子半衰期約 10 分鐘）。
+
+(c) $Q$：$+1 = +1 + 0$ \checkmark；$B$：$+1 \neq 0$；$L_{\mathrm e}$：$0 \neq -1$。\textbf{違反重子數和輕子數守恆，在標準模型中禁止}。
+但重子數守恆不像電荷守恆那樣與規範對稱綁在一起，一些「大統一理論」預言質子會極緩慢地衰變。日本超級神岡探測器至今未見任何質子衰變，例如 $\mathrm{p} \to \mathrm{e}^+ + \pi^0$ 這個衰變道的壽命下限已超過 \SI{e34}{\year}。
+
+(d) $Q$：$0 = -1 + 1$ \checkmark；$B$、$L_{\mathrm e}$ 都是 $0 = 0$ \checkmark。\textbf{允許}——這是電子對產生，需要光子能量至少 $2m_{\mathrm e}c^2 \approx \SI{1.02}{MeV}$，
+而且要有原子核在附近吸收動量（真空中單一光子不能同時滿足能量和動量守恆——又是對稱！）。
+\end{solution}
+\end{example}
+
+\subsection{規範對稱：對稱「創造」了力（選讀）}
+
+\textit{本小節是一瞥，可以跳過。}
+
+整體相位對稱要求全宇宙\textbf{同時}轉同一個相位 $\alpha$。這有點奇怪：為什麼香港的電子要和月球上的電子同步？
+如果要求相位可以在每一點、每一刻各自選擇——$\alpha = \alpha(x, t)$，叫\kw{局部相位對稱}{local phase symmetry}——會怎樣？
+
+看一維的動量算符作用在 $\psi' = \ee^{\ii\alpha(x)}\psi$ 上（乘積法則和鏈式法則）：
+\[
+  -\ii\hbar\pd{\psi'}{x} = -\ii\hbar\left(\ii\pd{\alpha}{x}\ee^{\ii\alpha}\psi + \ee^{\ii\alpha}\pd{\psi}{x}\right) = \ee^{\ii\alpha}\left(-\ii\hbar\pd{\psi}{x} + \hbar\pd{\alpha}{x}\psi\right) .
+\]
+多了一項 $\hbar\pd{\alpha}{x}\psi$！薛丁格方程在局部相位變換下\textbf{不}再不變。要挽救這個對稱，需要一個額外的場來「抵消」多出來的項。
+第 4 章 \S4.4 和本章 \S\ref{sec:f5-cyclic} 告訴我們，有電磁場時正則動量是 $\vec p = m\vec v + q_e\vec A$；量子力學中把 $-\ii\hbar\pd{}{x}$ 換成 $-\ii\hbar\pd{}{x} - q_eA$（\textbf{最小耦合}）。
+現在同時令向量位變換 $A \to A + \frac{\hbar}{q_e}\pd{\alpha}{x}$：
+\[
+  \left(-\ii\hbar\pd{}{x} - q_eA'\right)\psi' = \ee^{\ii\alpha}\left(-\ii\hbar\pd{\psi}{x} + \hbar\pd{\alpha}{x}\psi - q_eA\psi - \hbar\pd{\alpha}{x}\psi\right) = \ee^{\ii\alpha}\left(-\ii\hbar\pd{}{x} - q_eA\right)\psi .
+\]
+多出的項剛好抵消！而 $A \to A + \pd{\chi}{x}$（$\chi = \frac{\hbar\alpha}{q_e}$）正是冊D 和將來的冊H 中電磁學的\kw{規範變換}{gauge transformation}：它不改變磁場 $\vec B = \nabla \times \vec A$
+（本章 \S\ref{sec:f5-cyclic} 與 \S\ref{sec:f5-rotation} 用了兩個不同的 $\vec A$ 描述同一個均勻磁場，就是這種自由）。
+
+\begin{keyidea}[規範原理]
+要求「波函數的相位可以在每一點獨立選擇」（局部 U(1) 對稱），就\textbf{必須}引入一個場 $A$（和電位 $\phi$），它以規範變換的方式改變——這個場就是電磁場。
+換句話說：\textbf{電磁力的存在，可以看成是局部相位對稱的要求}。電荷守恆則是對應的諾特荷。
+把同樣的想法用在更複雜的「內部轉動」（數學上叫 SU(2)、SU(3) 群），就得到弱相互作用和強相互作用——粒子物理的\kw{標準模型}{Standard Model}全部建立在規範對稱之上。
+\end{keyidea}
+
+\begin{history}[歷史小故事：由外爾到楊—米爾斯]
+「規範」（\textit{gauge}，原意是「尺度」）一詞來自德國數學家外爾（Hermann Weyl）1918 年的一個想法：他嘗試讓「長度的尺度」在每一點獨立選擇，以統一引力和電磁學。
+這個想法在物理上失敗了，但 1929 年他把它改為「量子相位」的局部對稱，就得到今天的電磁規範理論。
+1954 年，楊振寧和米爾斯把它推廣到非交換的內部對稱（楊—米爾斯理論）。起初這個理論似乎預言了不存在的無質量粒子；直到 1960 年代，
+人們理解了\textbf{自發對稱破缺}和希格斯機制，它才成為弱作用和強作用的正確理論。2012 年，歐洲核子研究中心（CERN）的大型強子對撞機發現了希格斯玻色子，
+恩格勒和希格斯獲 2013 年諾貝爾物理學獎。
+\end{history}
+
+\subsection{自發對稱破缺：轉動圓環的啟示}
+
+\S\ref{sec:f5-h-not-E} 的轉動圓環有一個值得再看的性質：拉格朗日量 \eqref{eq:f5-L-hoop} 對 $\theta \to -\theta$（左右鏡像）是對稱的；
+但當 $\omega > \omega_{\mathrm c}$，珠子的穩定平衡在 $+\theta_0$ 或 $-\theta_0$——它必須「選邊」，選了之後，\textbf{狀態}就不再左右對稱。
+\textbf{定律對稱，但狀態不對稱}，這叫\kw{自發對稱破缺}{spontaneous symmetry breaking}。
+
+生活中的例子：一枝筆豎立在桌上（左右對稱），倒下時必然倒向某一方向；磁鐵冷卻到居里溫度以下時，原本各方向平等的原子磁矩自發地排成某一方向。
+粒子物理中，希格斯場的「平衡位置」也自發地選了一個方向，結果令弱作用的傳遞粒子（W 和 Z 玻色子）得到質量，而光子沒有。
+所以「為什麼弱作用那麼弱、作用距離那麼短」，答案也是一個對稱破缺的故事——與一顆在轉動圓環上選邊的珠子，在數學上是同一回事。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=6.8cm, height=5.2cm, axis lines=middle,
+  xlabel={$\phi$}, ylabel={$U$}, xmin=-2.2, xmax=2.2, ymin=-1.3, ymax=2.3,
+  xtick=\empty, ytick=\empty, title={\small (a) 對稱的狀態}, label style={font=\small}]
+  \addplot[very thick, qmblue, domain=-1.9:1.9, samples=80] {0.5*x^2};
+  \fill[qmorange] (axis cs:0,0.12) circle (3pt);
+\end{axis}
+\begin{axis}[
+  xshift=7.6cm,
+  width=6.8cm, height=5.2cm, axis lines=middle,
+  xlabel={$\phi$}, ylabel={$U$}, xmin=-2.2, xmax=2.2, ymin=-1.3, ymax=2.3,
+  xtick=\empty, ytick=\empty, title={\small (b) 自發對稱破缺}, label style={font=\small}]
+  \addplot[very thick, qmred, domain=-1.95:1.95, samples=100] {0.5*x^4 - 1.5*x^2+0.0};
+  \fill[qmorange] (axis cs:1.225,-1.0) circle (3pt);
+  \draw[qmgray, dashed] (axis cs:-1.225,-1.12) circle (3pt);
+\end{axis}
+\end{tikzpicture}
+\caption{(a) 位能只有一個谷底，平衡狀態與位能一樣左右對稱（轉動圓環中 $\omega < \omega_{\mathrm c}$）。
+(b) 位能仍然左右對稱，但谷底有兩個，系統只能停在其中一個（橙點），狀態不再對稱（$\omega > \omega_{\mathrm c}$）。
+這是希格斯機制、鐵磁性、超導等現象背後共同的數學結構。}
+\label{fig:f5-ssb}
+\end{figure}
+
+\subsection{相對論：時空的對稱}
+
+狹義相對論（冊I）把空間和時間合併成四維時空。時空的對稱包括：
+\begin{itemize}
+  \item 4 個平移（時間 1 個、空間 3 個）$\Rightarrow$ 能量和動量守恆，合成一個\textbf{四維動量}（冊I 第 6 章）；
+  \item 3 個旋轉 $\Rightarrow$ 角動量守恆；
+  \item 3 個\textbf{勞倫茲推動}（換到另一個等速運動的參考系，取代伽利略推動）$\Rightarrow$ 能量中心等速運動（\S\ref{sec:f5-noether} 質心定理的相對論版本）。
+\end{itemize}
+合共 10 個連續對稱（叫\kw{龐加萊對稱}{Poincar\'e symmetry}），對應 10 個守恆量。一個系統的所有基本守恆律，幾乎都可以由「時空長什麼樣」推出來。
+
+廣義相對論（冊I 第 9--12 章）中，時空本身會彎曲和膨脹，一般沒有整體的時間平移對稱，所以「宇宙的總能量守恆」\textbf{一般沒有明確的意義}。
+這正是 1915 年希爾伯特和克萊因困惑的問題，也是諾特寫下她 1918 年論文的原因——她的第二定理說明，廣義相對論的局部對稱只給出一些恆等式，
+而不是普通意義下的守恆律。宇宙學紅移中，遠方星系的光子在宇宙膨脹中失去能量，就是一個例子。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,
+  sym/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.0cm, align=center, minimum height=1.0cm},
+  con/.style={draw=qmteal, fill=qmteal!8, rounded corners, text width=3.3cm, align=center, minimum height=1.0cm},
+  ->, >=Stealth, thick]
+  \node[font=\small\bfseries] at (0,1.0) {時空對稱（10 個）};
+  \node[font=\small\bfseries] at (7,1.0) {守恆量（10 個）};
+  \node[sym] (a) at (0,0) {時間平移（1）};
+  \node[sym] (b) at (0,-1.3) {空間平移（3）};
+  \node[sym] (c) at (0,-2.6) {旋轉（3）};
+  \node[sym] (d) at (0,-3.9) {勞倫茲推動（3）};
+  \node[con] (A) at (7,0) {能量 $E$};
+  \node[con] (B) at (7,-1.3) {動量 $\vec P$};
+  \node[con] (C) at (7,-2.6) {角動量 $\vec\ell$};
+  \node[con] (D) at (7,-3.9) {能量中心的運動};
+  \draw (a) -- node[above, font=\scriptsize] {諾特} (A);
+  \draw (b) -- node[above, font=\scriptsize] {諾特} (B);
+  \draw (c) -- node[above, font=\scriptsize] {諾特} (C);
+  \draw (d) -- node[above, font=\scriptsize] {諾特} (D);
+  \draw[qmred, thick, dashed, rounded corners] (5.0,0.55) rectangle (9.0,-1.85);
+  \node[qmred, anchor=west, align=left] at (9.1,-0.65) {合成四維動量\\$(E, \vec P)$（冊I）};
+\end{tikzpicture}
+\caption{狹義相對論的 10 個時空對稱與 10 個守恆量。前三行是本章 \S5.2--5.4 的內容；第四行在 \S5.5（選讀）中以伽利略推動的形式出現過。
+在相對論中，能量和動量合成一個四維向量，正如時間和空間合成時空。}
+\label{fig:f5-poincare}
+\end{figure}
+
+\subsection{物理學家的新策略}
+
+二十世紀以前，物理學家先找運動方程，再在其中發現守恆律。諾特定理之後，次序倒過來了：
+\begin{enumerate}
+  \item 先決定理論應該有什麼對稱（時空對稱、規範對稱……）；
+  \item 寫出\textbf{最簡單}的、符合這些對稱的拉格朗日量；
+  \item 運動方程和守恆律自動跟着出來。
+\end{enumerate}
+馬克士威方程、狄拉克方程、愛因斯坦的廣義相對論、標準模型，都可以這樣「由對稱推出來」。
+本冊後面各章仍然是古典力學，但這個想法會一再出現：第 6、7 章由旋轉對稱化簡中心力問題；第 10 章陀螺的守恆量；
+第 12 章的泊松括號把「守恆量生成對稱」這句話變成一條公式，並直接通往量子力學的對易子。
+
+\begin{think}[常見誤解：「對稱只是令計算方便的數學技巧」]
+\textbf{不只是。}對稱有\textbf{可檢驗的物理後果}：守恆律（可以量度）、簡併（光譜中可以看見）、選擇定則（哪些躍遷可以發生）、
+以及——規範對稱的情況——力的存在本身。對稱被打破時也有可檢驗的後果：塞曼分裂、吳健雄實驗中電子的方向偏好、W 和 Z 玻色子的質量。
+\end{think}
+
+\begin{physmeaning}[物理意義：對稱在現代物理中的地位]
+\textbf{1. 為什麼重要。}對稱是現代物理學最核心的組織原則。守恆律、量子數、粒子的分類、基本相互作用的形式，都由對稱決定。
+愛因斯坦說過，物理學家首先要問的是理論的對稱性；楊振寧則說「對稱支配相互作用」。
+
+\textbf{2. 接近它的例子：}電荷守恆（至今未發現任何違反）；能量、動量、角動量守恆（所有實驗都驗證）；氫原子能階的簡併。
+\textbf{違反（或破缺）的例子：}弱作用不守恆宇稱（吳健雄實驗）；希格斯機制中的自發對稱破缺；膨脹的宇宙中能量守恆失去普通意義。
+
+\textbf{3. 科技應用：}粒子加速器實驗的設計與分析（用守恆律重建看不見的粒子）；晶體對稱決定材料的光學、電學性質（壓電材料、液晶顯示器）；
+分子對稱決定紅外光譜和拉曼光譜中哪些振動可以被看見（第 8 章）；量子電腦中利用對稱保護量子態免受干擾。
+\end{physmeaning}
+
+\begin{simplebox}
+在古典力學中，對稱給我們守恆量，讓計算更容易。到了現代物理，對稱變成了「造物的藍圖」：
+物理學家先決定世界應該有什麼對稱，然後寫出最簡單的、合乎這些對稱的定律。電荷守恆來自波函數相位的對稱；電磁力本身可以看成「相位在每一點可以自由選擇」的要求；
+就連粒子為什麼有質量，也和一個「對稱但選了邊」的狀態有關——就像轉動圓環上的那顆珠子。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 量子力學：$\hat Q$ 守恆 $\Leftrightarrow$ $\comm{\hat H}{\hat Q} = 0$；動量生成平移（$\ee^{\frac{\ii a\hat p}{\hbar}}$），角動量生成轉動，哈密頓算符生成時間演化。
+  \item 旋轉對稱 $\Rightarrow$ 簡併；離散的鏡像對稱 $\Rightarrow$ 宇稱（弱作用中被打破）。
+  \item 整體相位對稱 $\Rightarrow$ 電荷守恆；局部相位對稱 $\Rightarrow$ 必須有電磁場（規範原理）。
+  \item 自發對稱破缺：定律對稱、狀態不對稱（轉動圓環、磁鐵、希格斯機制）。
+  \item 時空的 10 個對稱 $\Rightarrow$ 能量、動量、角動量、能量中心運動；廣義相對論中整體能量守恆一般無定義。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:f5-summary}
+% ------------------------------------------------------------
+
+本章由一個問題出發：\textbf{解不出運動方程時，能不能先知道什麼東西不變？}答案是：看拉格朗日量的對稱。下表按各節整理：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+節 & 概念 & 關鍵公式／方法 & 要記住的重點 \\
+\midrule
+\S5.1 循環座標 & 廣義動量、循環座標 & $p_i = \pd{L}{\qd_i}$；$\pd{L}{q_k} = 0 \Rightarrow p_k$ 守恆 & 逐個座標看 $L$ 中有沒有它；$p$ 可以是角動量或含磁場項；座標要順着對稱選 \\
+\S5.2 時間平移 & 能量函數 $h$、歐拉齊次定理 & $h = \sum p_i\qd_i - L$，$\td{h}{t} = -\pd{L}{t}$ & $L$ 不含 $t$ $\Rightarrow$ $h$ 守恆；$T$ 二次齊次、$V$ 不含速度 $\Rightarrow$ $h = T + V$ \\
+\S5.3 空間平移 & 動量守恆、質心座標 & $\sum\pd{L}{x_a} = 0 \Rightarrow P$ 守恆；$L = \frac{1}{2}M\dot X^2 + \frac{1}{2}\mu\dot x^2 - V(x)$ & 牛頓第三定律是平移對稱的結果；部分對稱只給部分守恆 \\
+\S5.4 旋轉 & 角動量守恆 & $\delta x = -\varepsilon y$，$\delta y = \varepsilon x$；$\ell_z = xp_y - yp_x$ & 等位能線是同心圓 $\Rightarrow$ 角動量守恆；守恆的是 $\ell$ 不是 $\omega$ \\
+\S5.5 諾特定理 & 連續對稱 $\Leftrightarrow$ 守恆量 & $\delta q_i = \varepsilon K_i$，$\delta L = \varepsilon\td{F}{t} \Rightarrow Q = \sum p_iK_i - F$ & 證明三步；螺旋對稱、質心定理；只適用於連續對稱 \\
+\S5.6 $h \neq T + V$ & $T = T_2 + T_1 + T_0$ & $h = T_2 - T_0 + V$；$\omega_{\mathrm c} = \sqrt{\frac{g}{R}}$ & 轉動鐵線、圓環：$h$ 守恆，$E$ 不守恆（馬達做功）；分岔 \\
+\S5.7 現代物理 & 生成元、規範對稱、自發破缺 & $\comm{\hat H}{\hat Q} = 0$；$\ee^{\frac{\ii a\hat p}{\hbar}}$；$A \to A + \pd{\chi}{x}$ & 相位對稱 $\Rightarrow$ 電荷守恆；局部對稱 $\Rightarrow$ 電磁場；時空 10 個對稱 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{6.8cm} >{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+廣義動量 & $p_i = \pd{L}{\qd_i}$ & 式~\eqref{eq:f5-p-def} \\
+歐拉—拉格朗日方程（動量形式） & $\dot p_i = \pd{L}{q_i}$ & 式~\eqref{eq:f5-pdot} \\
+循環座標 & $\pd{L}{q_k} = 0 \Rightarrow p_k = \text{常數}$ & 式~\eqref{eq:f5-cyclic} \\
+能量函數 & $h = \sum_i p_i\qd_i - L$ & 式~\eqref{eq:f5-h-def} \\
+$h$ 的變化率 & $\td{h}{t} = -\pd{L}{t}$ & 式~\eqref{eq:f5-dhdt} \\
+歐拉齊次函數定理 & $\sum_i x_i\pd{f}{x_i} = kf$；$\sum_i\qd_i\pd{T}{\qd_i} = 2T$ & 式~\eqref{eq:f5-euler-homog}、\eqref{eq:f5-2T} \\
+約化質量 & $\mu = \frac{m_1m_2}{m_1 + m_2}$ & 式~\eqref{eq:f5-mu} \\
+二體拉格朗日量 & $L = \frac{1}{2}M\dot X^2 + \frac{1}{2}\mu\dot x^2 - V(x)$ & 式~\eqref{eq:f5-L-cm} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{6.8cm} >{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+無窮小轉動 & $\delta x = -\varepsilon y$，$\delta y = \varepsilon x$；$\delta\vec r = \varepsilon\,\hat n \times \vec r$ & 式~\eqref{eq:f5-small-rotation} \\
+角動量 & $\ell_z = xp_y - yp_x = mr^2\dot\theta$ & 式~\eqref{eq:f5-lz} \\
+諾特定理 & $\delta L = 0 \Rightarrow Q = \sum_i p_iK_i$ 守恆 & 式~\eqref{eq:f5-noether-Q} \\
+諾特定理（一般） & $\delta L = \varepsilon\td{F}{t} \Rightarrow Q = \sum_i p_iK_i - F$ & 式~\eqref{eq:f5-noether-general} \\
+質心定理 & $X(t) = X(0) + \frac{P}{M}t$ & 式~\eqref{eq:f5-cm-theorem} \\
+座標顯含時間時的 $h$ & $h = T_2 - T_0 + V$ & 式~\eqref{eq:f5-h-T2T0} \\
+轉動圓環的臨界角速度 & $\omega_{\mathrm c} = \sqrt{\frac{g}{R}}$；$\cos\theta_0 = \frac{g}{R\omega^2}$ & 式~\eqref{eq:f5-omega-c} \\
+平移算符（量子） & $\psi(x + a) = \ee^{\frac{\ii a\hat p}{\hbar}}\psi(x)$ & 式~\eqref{eq:f5-translation-operator} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要常數與數據}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{8.4cm}@{}}
+\toprule
+名稱 & 數值 \\
+\midrule
+重力加速度 $g$ & \SI{9.81}{\metre\per\second\squared} \\
+約化普朗克常數 $\hbar$ & \SI{1.055e-34}{\joule\second} \\
+基本電荷 $e$；電子質量 $m_{\mathrm e}$ & \SI{1.602e-19}{C}；\SI{9.11e-31}{kg} \\
+哈雷彗星 & 近日距 \SI{0.586}{AU}，遠日距 \SI{35.1}{AU}，近日點速率約 \SI{54.6}{\kilo\metre\per\second}，週期約 76 年 \\
+地球軌道 & 近日距 \SI{1.471e11}{m}（約 \SI{30.3}{\kilo\metre\per\second}），遠日距 \SI{1.521e11}{m}（約 \SI{29.3}{\kilo\metre\per\second}） \\
+電子壽命下限（Borexino，2015） & $> \SI{6.6e28}{\year}$ \\
+質子壽命下限（$\mathrm{p} \to \mathrm{e}^+\pi^0$，超級神岡） & $> \SI{e34}{\year}$ \\
+日地 L2 點 & 距地球約 \SI{1.5e6}{km}（詹姆斯·韋伯太空望遠鏡所在） \\
+艾米·諾特 & 1882 年 3 月 23 日--1935 年 4 月 14 日；諾特定理於 1918 年 7 月 26 日宣讀 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+廣義動量（generalized momentum）・正則動量（canonical momentum）・共軛動量（conjugate momentum）・
+循環座標（cyclic coordinate）・可忽略座標（ignorable coordinate）・運動常數（constant of motion）・
+勞斯函數（Routhian）・可積系統（integrable system）・時間平移對稱（time translation symmetry）・
+能量函數（energy function）・雅可比積分（Jacobi integral）・齊次函數（homogeneous function）・
+歐拉齊次函數定理（Euler's theorem on homogeneous functions）・空間的均勻性（homogeneity of space）・
+空間平移對稱（spatial translation symmetry）・質心座標（center-of-mass coordinate）・相對座標（relative coordinate）・
+約化質量（reduced mass）・離散平移對稱（discrete translation symmetry）・晶體動量（crystal momentum）・
+空間的各向同性（isotropy of space）・旋轉對稱（rotational symmetry）・諾特定理（Noether's theorem）・
+諾特荷（Noether charge）・離散對稱（discrete symmetry）・伽利略推動（Galilean boost）・
+限制性三體問題（restricted three-body problem）・拉格朗日點（Lagrange points）・分岔圖（bifurcation diagram）・
+宇稱（parity）・整體相位對稱（global phase symmetry）・局部相位對稱（local phase symmetry）・
+規範變換（gauge transformation）・規範對稱（gauge symmetry）・標準模型（Standard Model）・
+自發對稱破缺（spontaneous symmetry breaking）・龐加萊對稱（Poincar\'e symmetry）
+\par}
+
+\begin{keyidea}[通往後續各章與各冊]
+\begin{itemize}
+  \item \textbf{第 6、7 章：中心力。}\S\ref{sec:f5-rotation} 的角動量守恆令運動限制在一個平面上，並給出面積速度定律；
+        \S\ref{sec:f5-energy} 的能量守恆加上例題~5.3 的「用守恆量消去循環座標」技巧，給出等效位能 $V_{\text{eff}} = V + \frac{\ell^2}{2\mu r^2}$；
+        \S\ref{sec:f5-translation} 的質心座標把二體問題化成一體問題。
+  \item \textbf{第 8 章：小振動。}\S\ref{sec:f5-h-not-E} 轉動圓環的小振動頻率 $\Omega = \omega\sin\theta_0$ 是第 8 章方法的預演。
+  \item \textbf{第 10 章：陀螺。}重力下的對稱陀螺有兩個循環座標（兩個角動量守恆）加上 $h$ 守恆，三個守恆量把問題化成一維。
+  \item \textbf{第 11、12 章：}$h$ 用 $(q, p)$ 表示就是哈密頓量 $H$；泊松括號 $\PB{Q}{H} = 0$ 是守恆的判據；哈密頓—雅可比理論尋找「全部座標都循環」的座標。
+  \item \textbf{冊E、冊I、將來的冊H：}對易子與守恆、相位對稱與電荷守恆、四維動量、規範理論。
+\end{itemize}
+\end{keyidea}
+
+\begin{keyidea}[下一章預告]
+本章的工具已經準備好了：循環座標、角動量守恆、能量守恆、質心座標。第 6 章《中心力問題（一）：二體與等效位能》把它們全部用在一個最重要的問題上——
+兩個互相吸引的物體（太陽與行星、地球與月球、質子與電子）怎樣運動？我們會先用質心座標和約化質量把二體問題化成一體問題，
+再用角動量守恆證明運動在一個平面上、推出克卜勒第二定律，然後用能量守恆和等效位能 $V + \frac{\ell^2}{2\mu r^2}$ 的圖，
+不解任何微分方程就判斷軌道是束縛還是逃逸、是圓還是橢圓，並回答一個深刻的問題：為什麼只有平方反比力和彈簧力的軌道才會封閉？
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:f5-problems}
+% ------------------------------------------------------------
+
+除特別說明外，取 $g = \SI{9.81}{\metre\per\second\squared}$。標有「證明」的題目要一步一步推導；標有「概念」的題目要用文字完整回答，並附一個類比。
+題目分為 \textbf{A 基礎}（5.1--5.6）、\textbf{B 進階}（5.7--5.12）、\textbf{C 挑戰}（5.13--5.16）。
+
+\subsection*{A　基礎}
+
+\begin{enumerate}[label=\textbf{5.\arabic*}, leftmargin=3.2em]
+  \item \textbf{（判斷循環座標）}下列每個拉格朗日量中，哪些座標是循環座標？寫出相應的守恆量，並說出它的物理意義。
+    \begin{enumerate}[label=(\alph*)]
+      \item 柱座標中受重力的粒子：$L = \frac{1}{2}m(\dot\rho^2 + \rho^2\dot\varphi^2 + \dot z^2) - mgz$。
+      \item 在半徑 $R$ 的光滑球面上自由滑動（無重力）的粒子：$L = \frac{1}{2}mR^2(\dot\theta^2 + \sin^2\theta\,\dot\varphi^2)$。
+      \item $L = \frac{1}{2}m(\dot x^2 + \dot y^2) - V(x - y)$。
+      \item 雙擺：$L = \frac{1}{2}(m_1 + m_2)l_1^2\dot\theta_1^2 + \frac{1}{2}m_2l_2^2\dot\theta_2^2 + m_2l_1l_2\dot\theta_1\dot\theta_2\cos(\theta_1 - \theta_2) + (m_1 + m_2)gl_1\cos\theta_1 + m_2gl_2\cos\theta_2$。
+    \end{enumerate}
+  \item \textbf{（廣義動量的意義與單位）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 一個轉動慣量 $I$ 的飛輪，轉角 $\phi$，$L = \frac{1}{2}I\dot\phi^2$。求 $p_\phi$ 和它的單位。
+      \item 珠子沿一條形狀為 $y = x^2$（$x$、$y$ 以 m 計）的光滑鐵線滑動，以 $x$ 為廣義座標，$L = \frac{1}{2}m(1 + 4x^2)\dot x^2 - mgx^2$。求 $p_x$。它等於珠子的水平動量 $m\dot x$ 嗎？$x$ 是循環座標嗎？
+      \item 均勻磁場中，取 $\vec A = (0, Bx, 0)$，寫出 $L$，找出循環座標及守恆量，並與例題~5.4 比較。
+    \end{enumerate}
+  \item \textbf{（計算 $h$）}對下列每個 $L$，求能量函數 $h$，判斷 (i) $h$ 是否等於 $T + V$；(ii) $h$ 是否守恆。
+    \begin{enumerate}[label=(\alph*)]
+      \item 受迫振子：$L = \frac{1}{2}m\dot x^2 - \frac{1}{2}kx^2 + F_0x\cos\omega t$。
+      \item 平面上的克卜勒問題：$L = \frac{1}{2}m(\dot r^2 + r^2\dot\theta^2) + \frac{GMm}{r}$。
+      \item 均勻磁場中的電荷：$L = \frac{1}{2}m(\dot x^2 + \dot y^2) - q_eBy\dot x$。
+    \end{enumerate}
+  \item \textbf{（概念：時間平移與盪鞦韆）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 一個沒有人推、也沒有摩擦的鞦韆，為什麼機械能守恆？用本章的語言（$L$、$h$、時間平移對稱）回答。
+      \item 小朋友坐在鞦韆上，周期性地蹲下站起，令鞦韆越盪越高。為什麼這時鞦韆的能量不守恆？能量從哪裏來？
+      \item 用一個生活類比解釋「$L$ 顯含時間 $\Rightarrow$ 能量不守恆」。
+    \end{enumerate}
+  \item \textbf{（木筏上走路）}一個 \SI{50}{kg} 的人站在一隻浮在靜水上、長 \SI{4.0}{m}、質量 \SI{150}{kg} 的木筏的一端。人走到另一端。忽略水的阻力。
+    (a) 用循環座標說明水平總動量守恆；(b) 用質心定理（例如 \S5.5 的伽利略推動守恆量）求木筏移動了多遠；(c) 如果人跑過去而不是走過去，答案會改變嗎？
+  \item \textbf{（地球的軌道）}地球的近日距 \SI{1.471e11}{m}，遠日距 \SI{1.521e11}{m}，近日點速率 \SI{30.29}{\kilo\metre\per\second}。
+    (a) 說明為什麼地球繞太陽的角動量守恆；(b) 求遠日點速率；(c) 地球在近日點時每天繞太陽轉過的角度比在遠日點時大百分之幾？
+\end{enumerate}
+
+\subsection*{B　進階}
+
+\begin{enumerate}[label=\textbf{5.\arabic*}, leftmargin=3.2em, start=7]
+  \item \textbf{（概念：轉動圓環上的 $h$ 與 $E$）}轉動圓環上的珠子（\S5.6）由 $\theta = \ang{10}$ 附近向上滑到 $\theta = \ang{50}$。
+    (a) 珠子的能量 $E = T + V$ 增加還是減少？為什麼？(b) 為什麼 $h$ 不變？(c) 「約束力不做功」在這裏為什麼不成立？(d) 用一個類比說明 $h$ 和 $E$ 的分別。
+  \item \textbf{（轉動鐵線：指數式飛出）}轉動鐵線（\S5.6）上，珠子在 $r_0 = \SI{0.05}{m}$ 處以相對鐵線的速度 $\dot r(0) = \omega r_0$ 向外出發，$\omega = \SI{3.0}{\radian\per\second}$。
+    (a) 求 $h$；(b) 證明 $r(t) = r_0\ee^{\omega t}$；(c) 珠子到達 $r = \SI{0.40}{m}$ 需要多久？(d) 在相對鐵線靜止的觀察者看來，珠子的「軌跡」是直線；在地面上看，它在平面上畫出什麼曲線？
+  \item \textbf{（球面擺與圓錐擺）}球面擺（\S5.1 例 (c)）的等效位能為 $V_{\text{eff}}(\theta) = \frac{p_\varphi^2}{2ml^2\sin^2\theta} - mgl\cos\theta$。
+    (a) 證明 $V_{\text{eff}}$ 的最低點對應圓錐擺，並求圓錐擺的角速度 $\dot\varphi$ 與 $\theta$ 的關係；
+    (b) 擺長 \SI{1.20}{m}，繩與豎直方向成 \ang{30}，求圓錐擺的週期；(c) 與同長度平面單擺的小振幅週期比較。
+  \item \textbf{（證明：歐拉定理與動能）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 對兩個自由度，直接展開 $T = \frac{1}{2}(a_{11}\qd_1^2 + 2a_{12}\qd_1\qd_2 + a_{22}\qd_2^2)$，證明 $\qd_1\pd{T}{\qd_1} + \qd_2\pd{T}{\qd_2} = 2T$。
+      \item 對球座標的自由粒子 $T = \frac{1}{2}m(\dot r^2 + r^2\dot\theta^2 + r^2\sin^2\theta\,\dot\varphi^2)$ 驗證同一結果。
+      \item 若 $T = \frac{1}{2}m\dot x^2 + m\dot x u + \frac{1}{2}mu^2$（$u$ 是常數，例如在等速運動的車中描述），求 $\dot x\pd{T}{\dot x}$，並說明它為什麼不等於 $2T$。
+    \end{enumerate}
+  \item \textbf{（諾特定理：斜方向的對稱）}平面上的粒子，$L = \frac{1}{2}m(\dot x^2 + \dot y^2) - V(x + 2y)$。
+    (a) $x$、$y$ 是循環座標嗎？(b) 找出一個令 $x + 2y$ 不變的平移，用諾特定理求守恆量；(c) 換一組旋轉了的座標，令這個對稱變成一個循環座標，驗證你的答案；
+    (d) 若 $V$ 是重力（$V = mg\,s$，$s$ 是沿某斜方向的高度），這個守恆量的物理意義是什麼？
+  \item \textbf{（圓錐面上的粒子）}質點在軸豎直、半頂角 $\alpha$ 的光滑圓錐面內側滑動（頂點向下），$L = \frac{1}{2}m\left[(1 + \cot^2\alpha)\dot\rho^2 + \rho^2\dot\varphi^2\right] - mg\rho\cot\alpha$。
+    (a) 找出兩個守恆量；(b) 求質點在 $\rho = \rho_0$ 作水平圓周運動所需的 $\dot\varphi$；(c) 若 $\alpha = \ang{30}$、$\rho_0 = \SI{0.20}{m}$，求這個圓周運動的週期。
+\end{enumerate}
+
+\subsection*{C　挑戰}
+
+\begin{enumerate}[label=\textbf{5.\arabic*}, leftmargin=3.2em, start=13]
+  \item \textbf{（證明：均勻重力場中的「隱藏」守恆量）}粒子在均勻重力場中，$L = \frac{1}{2}m(\dot x^2 + \dot y^2) - mgy$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 對豎直平移 $y \to y + \varepsilon$，求 $\delta L$，證明它是一個全導數，並用諾特定理（一般形式）求守恆量 $Q_1$。
+      \item 對水平的伽利略推動 $x \to x + \varepsilon t$，求守恆量 $Q_2$。
+      \item 由 $Q_1$、$Q_2$ 和 $p_x$ 守恆，不解運動方程，寫出 $x(t)$ 和 $\dot y(t)$。
+      \item 再對豎直的伽利略推動 $y \to y + \varepsilon t$ 求守恆量 $Q_3$，由它寫出 $y(t)$。
+    \end{enumerate}
+  \item \textbf{（轉動圓環：數值）}半徑 \SI{0.10}{m} 的圓環繞豎直直徑轉動。
+    (a) 求 $\omega_{\mathrm c}$；(b) $\omega = \SI{8.0}{\radian\per\second}$ 時，珠子在最低點附近小振動的週期；
+    (c) $\omega = \SI{15}{\radian\per\second}$ 時，穩定平衡角及其附近小振動的週期；(d) 在 (c) 中，若轉速再增加，平衡角趨向什麼值？為什麼永遠到不了？
+  \item \textbf{（磁場中的正則角動量）}用對稱規範 $\vec A = \frac{B}{2}(-y, x, 0)$。
+    (a) 驗證 $\nabla \times \vec A = B\hat z$；(b) 寫出柱座標中的 $L$，證明 $p_\varphi = m\rho^2\dot\varphi + \frac{1}{2}q_eB\rho^2$ 守恆；
+    (c) 一個電子在 $B = \SI{0.010}{T}$ 中作以原點為圓心、半徑 \SI{1.0}{mm} 的圓周運動。求它的機械角動量 $m\rho^2\dot\varphi$ 和正則角動量 $p_\varphi$；
+    (d) 若圓心不在原點，$p_\varphi$ 還守恆嗎？它的值有什麼意義？
+  \item \textbf{（概念：對稱與現代物理）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 用守恆律判斷：(i) $\pi^- + \mathrm{p} \to \mathrm{n} + \pi^0$；(ii) $\mathrm{n} \to \mathrm{p} + \mathrm{e}^-$；(iii) $\mathrm{p} + \mathrm{p} \to \mathrm{p} + \mathrm{p} + \pi^0$；(iv) $\mu^- \to \mathrm{e}^- + \gamma$。
+            （$\pi^-$、$\pi^0$ 的重子數和輕子數為 0；$\mu^-$ 的電荷 $-1$、$\mu$ 輕子數 $+1$；只考慮電荷、重子數、電子輕子數和 $\mu$ 輕子數。）
+      \item 為什麼說「電子的穩定性是電荷守恆的結果」？
+      \item 用一個生活類比解釋自發對稱破缺，並說明它和轉動圓環有什麼共同點。
+    \end{enumerate}
+\end{enumerate}
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:f5-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成以下部分：
+\textbf{題目}（重述）、\textbf{思路}（這題在考什麼、該用哪個方法、為什麼）、
+\textbf{步驟}（完整計算，並說明每一步在做什麼）、\textbf{答案}、
+\textbf{檢查與意義}（答案合不合理、它告訴我們什麼）、\textbf{常見錯誤}。概念題另附\textbf{類比}。
+建議先自己做，卡住時只看「思路」，再試一次，最後才看完整步驟。
+
+\begingroup
+\renewcommand{\sollabel}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{qmorange!80!black}【#1】}\quad}
+
+% ---------- 5.1 ----------
+\begin{solbox}{5.1}{判斷循環座標}
+\sollabel{題目}四個拉格朗日量：(a) 柱座標中受重力的粒子；(b) 球面上的自由粒子；(c) $V(x - y)$；(d) 雙擺。找出循環座標與守恆量。
+
+\sollabel{思路}用 \S\ref{sec:f5-cyclic} 的判斷方法：逐個座標（不帶點）看它是否在 $L$ 中出現；不出現的，把 $L$ 對它的速度求偏導數得守恆量。
+若沒有循環座標，再想想有沒有「組合起來」的對稱（諾特定理）。
+
+\sollabel{步驟}
+\textbf{(a)} $\rho$ 出現（$\rho^2\dot\varphi^2$）；$\varphi$ 不出現；$z$ 出現（$mgz$）。
+$\varphi$ 循環：$p_\varphi = m\rho^2\dot\varphi$（繞豎直軸的角動量）守恆。
+\textit{注意：}$\rho$ 也不在位能中，但它在動能的 $\rho^2\dot\varphi^2$ 中出現，所以\textbf{不}是循環座標。
+（若改用直角座標，$x$、$y$ 是循環座標，$p_x$、$p_y$ 守恆——水平動量。兩種寫法都對，只是選擇不同。）
+
+\textbf{(b)} $\theta$ 出現（$\sin^2\theta$）；$\varphi$ 不出現 $\Rightarrow$ $p_\varphi = mR^2\sin^2\theta\,\dot\varphi$ 守恆（繞 $z$ 軸的角動量）。
+物理上，球面上的自由粒子對\textbf{所有}軸的轉動都對稱，所以三個角動量分量都守恆；但在這組座標中只有 $\ell_z$ 以循環座標的形式出現（$\ell_x$、$\ell_y$ 要用諾特定理才找得到）。
+
+\textbf{(c)} $x$ 和 $y$ 都出現（在 $V(x - y)$ 中），沒有循環座標。但 $x \to x + \varepsilon$、$y \to y + \varepsilon$ 一起平移時 $x - y$ 不變：$K_x = K_y = 1$，諾特荷 $Q = p_x + p_y = m(\dot x + \dot y)$ 守恆。
+若換座標 $u = x - y$、$w = x + y$，則 $w$ 是循環座標。
+
+\textbf{(d)} $\theta_1$ 出現（$\cos\theta_1$、$\cos(\theta_1 - \theta_2)$），$\theta_2$ 也出現。\textbf{沒有循環座標}；也沒有旋轉對稱（重力選定了豎直方向，兩擺不能一起轉而 $L$ 不變）。
+唯一的守恆量是 $h = T + V$（$L$ 不顯含時間，座標不顯含時間）。
+
+\sollabel{答案}(a) $\varphi$：$m\rho^2\dot\varphi$；(b) $\varphi$：$mR^2\sin^2\theta\,\dot\varphi$；(c) 無循環座標，但 $m(\dot x + \dot y)$ 守恆；(d) 無循環座標，只有 $h$ 守恆。
+
+\sollabel{檢查與意義}雙擺只有一個守恆量（$h$）卻有兩個自由度——守恆量不夠，所以雙擺是混沌的（第 13 章）。球面上的粒子有三個角動量守恆，運動是大圓。
+
+\sollabel{常見錯誤}(a) 以為 $\rho$ 不在位能中就是循環座標——要看\textbf{整個} $L$。(c) 只看到「沒有循環座標」就斷定沒有守恆量。
+\end{solbox}
+
+% ---------- 5.2 ----------
+\begin{solbox}{5.2}{廣義動量的意義與單位}
+\sollabel{題目}(a) 飛輪 $L = \frac{1}{2}I\dot\phi^2$ 的 $p_\phi$；(b) 拋物線鐵線 $L = \frac{1}{2}m(1 + 4x^2)\dot x^2 - mgx^2$ 的 $p_x$；(c) $\vec A = (0, Bx, 0)$ 時的循環座標。
+
+\sollabel{思路}直接用定義 $p_i = \pd{L}{\qd_i}$；單位 $=$ J 除以 $\qd_i$ 的單位。(c) 先寫 $L = \frac{1}{2}mv^2 + q_e\vec v \cdot \vec A$。
+
+\sollabel{步驟}
+\textbf{(a)} $p_\phi = I\dot\phi$，單位 $\frac{\si{J}}{\si{\radian\per\second}} = \si{\joule\second} = \si{\kilogram\square\metre\per\second}$，是角動量。$\phi$ 不出現 $\Rightarrow$ 循環，$I\dot\phi$ 守恆（沒有外力矩的飛輪轉速不變）。
+
+\textbf{(b)} $p_x = m(1 + 4x^2)\dot x$。珠子的速度有水平分量 $\dot x$ 和豎直分量 $\dot y = 2x\dot x$，所以水平動量是 $m\dot x$，豎直動量是 $2mx\dot x$。
+$p_x = m\dot x + 2x \cdot (2mx\dot x)$ $=$ 水平動量 $+$ 斜率 $\times$ 豎直動量——它\textbf{不}等於 $m\dot x$。$x$ 出現（在 $1 + 4x^2$ 和 $mgx^2$ 中）$\Rightarrow$ 不循環。
+
+\textbf{(c)} $\vec v \cdot \vec A = \dot y\,Bx$，所以 $L = \frac{1}{2}m(\dot x^2 + \dot y^2 + \dot z^2) + q_eBx\dot y$。
+$x$ 出現；$y$、$z$ 不出現 $\Rightarrow$ 循環：$p_y = m\dot y + q_eBx$，$p_z = m\dot z$ 守恆。
+由 $m\dot y = q_eB(x_c - x)$（類似例題~5.4 的推導），$p_y = q_eB\,x_c$：守恆的是圓心的 $x$ 座標。
+
+\sollabel{答案}(a) $I\dot\phi$（\si{\kilogram\square\metre\per\second}）；(b) $m(1 + 4x^2)\dot x$，不等於 $m\dot x$，$x$ 不循環；(c) $y$、$z$ 循環，$p_y = m\dot y + q_eBx = q_eBx_c$。
+
+\sollabel{檢查與意義}(c) 與例題~5.4 比較：那裏 $\vec A = (-By, 0, 0)$，守恆的是 $p_x$（記錄圓心的 $y$ 座標）；這裏守恆的是 $p_y$（記錄圓心的 $x$ 座標）。
+同一個磁場，不同的 $\vec A$（規範）令不同的座標成為循環座標。物理上兩個量都守恆——圓心不動。
+
+\sollabel{常見錯誤}(b) 以為 $p_x$ 一定是 $m\dot x$；(c) 忘記 $q_e\vec v \cdot \vec A$ 項的正負號，或以為磁場中 $m\dot y$ 守恆。
+\end{solbox}
+
+% ---------- 5.3 ----------
+\begin{solbox}{5.3}{計算 $h$}
+\sollabel{題目}求 (a) 受迫振子、(b) 克卜勒問題、(c) 磁場中電荷的 $h$，判斷是否等於 $T + V$、是否守恆。
+
+\sollabel{思路}用定義 $h = \sum p_i\qd_i - L$ 計算（不要直接寫 $T + V$）；「$h = T + V$？」看座標是否顯含時間、位能是否依賴速度；「守恆？」看 $\pd{L}{t}$。
+
+\sollabel{步驟}
+\textbf{(a)} $p = m\dot x$，$h = m\dot x^2 - L = \frac{1}{2}m\dot x^2 + \frac{1}{2}kx^2 - F_0x\cos\omega t$。
+若把 $-F_0x\cos\omega t$ 看作驅動力的位能，則 $h = T + V$（座標不顯含時間，$V$ 不含速度）。
+但 $\pd{L}{t} = -F_0x\omega\sin\omega t \neq 0$，所以 $\td{h}{t} = F_0\omega x\sin\omega t$：\textbf{不守恆}。屬於圖~\ref{fig:f5-four-cases} 的 B。
+
+\textbf{(b)} $h = \dot r(m\dot r) + \dot\theta(mr^2\dot\theta) - L = \frac{1}{2}m(\dot r^2 + r^2\dot\theta^2) - \frac{GMm}{r} = T + V$，$\pd{L}{t} = 0$，守恆。屬於 A。
+
+\textbf{(c)} $p_x = m\dot x - q_eBy$，$p_y = m\dot y$。
+$h = \dot x(m\dot x - q_eBy) + \dot y(m\dot y) - \frac{1}{2}m(\dot x^2 + \dot y^2) + q_eBy\dot x = \frac{1}{2}m(\dot x^2 + \dot y^2) = T$。
+$-q_eBy\dot x$ 這一項在 $h$ 中抵消（它是速度的一次項）。$\pd{L}{t} = 0$，守恆：粒子的速率不變。
+這裏「位能」依賴速度，但 $h$ 仍然等於真正的能量 $T$（磁場不儲存粒子的位能）——可以說屬於 A。
+
+\sollabel{答案}(a) $h = \frac{1}{2}m\dot x^2 + \frac{1}{2}kx^2 - F_0x\cos\omega t$，等於 $T + V$，不守恆；(b) $h = T + V$，守恆；(c) $h = T$，守恆。
+
+\sollabel{檢查與意義}(a) 一個週期內 $\td{h}{t}$ 的平均不一定為零：共振時驅動力持續做功，振幅越來越大（冊B2 第 2 章）。(c) 磁力不做功的另一種證明。
+
+\sollabel{常見錯誤}(c) 把 $-q_eBy\dot x$ 當作位能 $V$，寫 $h = T + V = T - q_eBy\dot x$——錯，必須用定義計算。
+\end{solbox}
+
+% ---------- 5.4 ----------
+\begin{solbox}{5.4}{概念：時間平移與盪鞦韆}
+\sollabel{題目}(a) 無人推的鞦韆為什麼機械能守恆？(b) 小朋友蹲下站起時為什麼能量不守恆？能量從哪裏來？(c) 類比。
+
+\sollabel{思路}把鞦韆當作單擺。(a) $L$ 不顯含時間；(b) 有效擺長隨時間改變，$L$ 顯含時間（\S\ref{sec:f5-energy} 例題~5.6 的收繩單擺是同一類）。
+
+\sollabel{步驟}
+\textbf{(a)} 鞦韆近似為單擺：$L = \frac{1}{2}ml^2\dot\theta^2 + mgl\cos\theta$，$l$ 固定。$L$ 中沒有 $t$——今天盪和明天盪一樣（時間平移對稱）。
+所以 $h$ 守恆；座標關係 $x = l\sin\theta$ 不顯含時間、$V$ 不依賴速度，故 $h = T + V$，機械能守恆。
+
+\textbf{(b)} 小朋友蹲下站起，改變了身體重心到懸點的距離，有效擺長變成 $l(t)$，是由小朋友按時間（配合擺動）控制的。$L$ 中出現 $l(t)$，即顯含時間，$\td{h}{t} = -\pd{L}{t} \neq 0$。
+能量來自小朋友的\textbf{肌肉}：她在最低點附近站起（此時繩的張力最大，她要對抗很大的力把重心升高，做較多的功），在最高點附近蹲下（張力最小，重心下降時釋放的能量較少）。
+每個週期淨做正功，鞦韆越盪越高。這叫\kw{參數共振}{parametric resonance}：改變的是系統的參數（擺長），而不是直接推它。
+
+\textbf{(c)} 類比：一盤棋，規則固定不變時，棋盤上的「子力總和」按規則守恆；如果有人在棋局中途按自己的時間表改規則（例如每隔幾步多給自己一隻棋子），總和就不再守恆——
+改規則的人就是能量的來源。$L$ 就是規則，$L$ 顯含時間就是「規則隨時間被外人改動」。
+
+\sollabel{答案}(a) $L$ 不顯含時間 $\Rightarrow$ $h = T + V$ 守恆；(b) 有效擺長 $l(t)$ 令 $L$ 顯含時間，能量由小朋友的肌肉提供；(c) 見上。
+
+\sollabel{檢查與意義}實際上鞦韆有空氣阻力和摩擦，沒有人推時會逐漸停下；本題的 (a) 是理想化。盪鞦韆的頻率要配合：每個擺動週期站起兩次（一來一回各經過最低點一次）。
+
+\sollabel{常見錯誤}以為小朋友的蹲下站起是「系統內部」的動作，所以能量守恆——擺錘（小朋友）的質量分佈被一個外界的時間表控制，且肌肉的化學能沒有寫在 $L$ 中。
+\end{solbox}
+
+% ---------- 5.5 ----------
+\begin{solbox}{5.5}{木筏上走路}
+\sollabel{題目}\SI{50}{kg} 的人由 \SI{150}{kg}、長 \SI{4.0}{m} 的木筏一端走到另一端。(a) 為什麼水平總動量守恆？(b) 木筏移動多遠？(c) 跑過去答案會變嗎？
+
+\sollabel{思路}廣義座標：木筏位置 $X$、人相對木筏的位置 $s$。$L$ 不含 $X$（水平方向無外力）$\Rightarrow$ 總動量守恆；再用質心定理（伽利略推動的諾特荷）。
+
+\sollabel{步驟}
+\textbf{(a)} 人的地面位置 $X + s$。$L = \frac{1}{2}M\dot X^2 + \frac{1}{2}m(\dot X + \dot s)^2 - V(s)$（$V$ 代表人與木筏之間的作用，只依賴 $s$）。
+$X$ 不出現 $\Rightarrow$ $p_X = (M + m)\dot X + m\dot s = $ 水平總動量 $=$ 常數 $= 0$（開始時靜止）。
+
+\textbf{(b)} 由質心定理 $X_{\text{cm}}(t) = X_{\text{cm}}(0) + \frac{P}{M_{\text{總}}}t$，$P = 0$ $\Rightarrow$ 質心不動：
+$m\,\Delta x_{\text{人}} + M\,\Delta X = 0$，其中 $\Delta x_{\text{人}} = \Delta X + \Delta s = \Delta X + 4.0$。所以
+\[
+  50(\Delta X + 4.0) + 150\,\Delta X = 0 \quad \Longrightarrow \quad 200\,\Delta X = -200 \quad \Longrightarrow \quad \Delta X = \SI{-1.0}{m} .
+\]
+木筏向人行走的反方向移動 \SI{1.0}{m}；人相對地面移動 \SI{3.0}{m}。
+
+\textbf{(c)} 不變。結果只依賴「質心不動」，與走的快慢、過程中的速度變化無關。
+
+\sollabel{答案}(a) $X$ 是循環座標；(b) \SI{1.0}{m}（反方向）；(c) 不變。
+
+\sollabel{檢查與意義}比例：人與木筏的位移之比 $= 3.0 : 1.0 = 150 : 50$，是質量的反比 \checkmark。這正是「伽利略推動」的守恆量的威力：不用知道任何力的細節。
+
+\sollabel{常見錯誤}以為木筏移動 \SI{4.0}{m} 的四分之一（用總長乘 $\frac{m}{M}$ 而不是 $\frac{m}{M + m}$）；或把人的位移當作 \SI{4.0}{m}（那是相對木筏的位移）。
+\end{solbox}
+
+% ---------- 5.6 ----------
+\begin{solbox}{5.6}{地球的軌道}
+\sollabel{題目}近日距 \SI{1.471e11}{m}、遠日距 \SI{1.521e11}{m}、近日點速率 \SI{30.29}{\kilo\metre\per\second}。(a) 為什麼角動量守恆？(b) 遠日點速率；(c) 每天轉過的角度相差百分之幾？
+
+\sollabel{思路}太陽引力只依賴距離 $\Rightarrow$ 極座標中 $\theta$ 循環 $\Rightarrow$ $mr^2\dot\theta$ 守恆。在近日點和遠日點速度垂直於向徑，$\ell = mrv$。
+
+\sollabel{步驟}
+\textbf{(a)} $V = -\frac{GM_\odot m}{r}$ 只依賴 $r$，等位能線是以太陽為中心的圓，$\theta$ 不出現在 $L$ 中（例 (b)，式 \eqref{eq:f5-ptheta-central}）。
+
+\textbf{(b)} $r_{\mathrm p}v_{\mathrm p} = r_{\mathrm a}v_{\mathrm a}$：$v_{\mathrm a} = 30.29 \times \frac{1.471}{1.521} = 30.29 \times 0.96713 \approx \SI{29.29}{\kilo\metre\per\second}$。
+
+\textbf{(c)} $\dot\theta \propto \frac{1}{r^2}$，$\frac{\dot\theta_{\mathrm p}}{\dot\theta_{\mathrm a}} = \left(\frac{1.521}{1.471}\right)^2 = 1.03399^2 \approx 1.0691$。近日點每天轉過的角度大約 6.9\%。
+
+\sollabel{答案}(b) 約 \SI{29.29}{\kilo\metre\per\second}；(c) 約 6.9\%。
+
+\sollabel{檢查與意義}地球每年 1 月初經過近日點、7 月初經過遠日點。因為近日點轉得快，北半球的冬半年（秋分到春分）比夏半年短約 7 天——這是角動量守恆在日曆上留下的痕跡。
+
+\sollabel{常見錯誤}以為角速度之比等於距離之比（應為平方之比）；或以為 $v \propto \frac{1}{r}$ 對軌道上任何一點都成立（只在 $\dot r = 0$ 的兩點成立，其他點速度有徑向分量）。
+\end{solbox}
+% ---------- 5.7 ----------
+\begin{solbox}{5.7}{概念：轉動圓環上的 $h$ 與 $E$}
+\sollabel{題目}轉動圓環上的珠子由 $\theta \approx \ang{10}$ 滑到 \ang{50}。(a) $E$ 增加還是減少？(b) 為什麼 $h$ 不變？(c) 為什麼約束力做功？(d) 類比。
+
+\sollabel{思路}用 $E = h + mR^2\omega^2\sin^2\theta$（\S\ref{sec:f5-h-not-E}）；$h$ 守恆因為 $L$ 不顯含時間；約束隨時間轉動，所以約束力做實功。
+
+\sollabel{步驟}
+\textbf{(a)} $h$ 守恆，而 $E - h = mR^2\omega^2\sin^2\theta$。由 \ang{10} 到 \ang{50}，$\sin^2\theta$ 由 0.030 增至 0.587，所以 $E$ \textbf{增加}了 $mR^2\omega^2(0.587 - 0.030) \approx 0.557\,mR^2\omega^2$。
+物理上：珠子離軸越遠，繞軸的速率 $\omega R\sin\theta$ 越大，需要能量。
+
+\textbf{(b)} $L = \frac{1}{2}mR^2(\dot\theta^2 + \omega^2\sin^2\theta) + mgR\cos\theta$ 不含 $t$（$\omega$ 是常數）。隨圓環轉動的觀察者看來，情況每一刻都一樣——時間平移對稱，$h$ 是它的諾特荷。
+
+\textbf{(c)} 圓環對珠子的約束力有一個分量垂直於圓環平面（推珠子繞軸轉）。珠子的\textbf{真實}位移包括圓環的轉動，這個分量與真實位移不垂直，所以做功。
+達朗貝爾原理只保證約束力在\textbf{虛位移}（固定時刻、沿圓環）上不做功。轉動的圓環是隨時間改變的約束。
+
+\textbf{(d)} 類比：坐在旋轉木馬上的人向外移動。地面上的人說：「他越來越快了，馬達給了他能量（$E$ 增加）。」木馬上的人說：「我只是被『離心力』拉出去，
+我的動能增加，但我的『離心位能』減少了同樣多（$h$ 不變）。」兩人都對，只是用的「能量帳簿」不同。
+
+\sollabel{答案}(a) 增加，由馬達經約束力提供；(b) $L$ 不顯含時間；(c) 約束隨時間改變，約束力做實功；(d) 見上。
+
+\sollabel{檢查與意義}若把馬達也包括在系統中，總能量守恆。$h$ 守恆是比 $E$ 守恆更「局部」的陳述：它只需要被描述的那部分系統有時間平移對稱。
+
+\sollabel{常見錯誤}以為「約束力永遠不做功」，因而認為 $E$ 必然守恆。
+\end{solbox}
+
+% ---------- 5.8 ----------
+\begin{solbox}{5.8}{轉動鐵線：指數式飛出}
+\sollabel{題目}$r_0 = \SI{0.05}{m}$，$\dot r(0) = \omega r_0$，$\omega = \SI{3.0}{\radian\per\second}$。(a) $h$；(b) 證明 $r = r_0\ee^{\omega t}$；(c) 到 $r = \SI{0.40}{m}$ 的時間；(d) 地面上的軌跡。
+
+\sollabel{思路}用 $h = \frac{1}{2}m\dot r^2 - \frac{1}{2}m\omega^2r^2$（式 \eqref{eq:f5-h-wire}）守恆，把二階方程降為一階。
+
+\sollabel{步驟}
+\textbf{(a)} $h = \frac{1}{2}m(\omega r_0)^2 - \frac{1}{2}m\omega^2r_0^2 = 0$。
+
+\textbf{(b)} $h = 0$ $\Rightarrow$ $\dot r^2 = \omega^2r^2$ $\Rightarrow$ $\dot r = \omega r$（取正號，因為開始時向外）。
+這是冊A 第 12 章最簡單的微分方程：$\frac{\dd r}{r} = \omega\,\dd t$，積分 $\ln r = \omega t + C$，$r = r_0\ee^{\omega t}$。
+\textbf{驗算：}$\ddot r = \omega^2r_0\ee^{\omega t} = \omega^2r$，滿足運動方程 \eqref{eq:f5-wire-eom} \checkmark。
+
+\textbf{(c)} $\ee^{\omega t} = \frac{0.40}{0.05} = 8$ $\Rightarrow$ $t = \frac{\ln 8}{3.0} = \frac{2.079}{3.0} \approx \SI{0.69}{s}$。
+
+\textbf{(d)} 地面上的極座標：$r = r_0\ee^{\omega t}$，角度 $\varphi = \omega t$。消去 $t$：$r = r_0\ee^{\varphi}$——\textbf{對數螺線}（等角螺線）。
+到達 \SI{0.40}{m} 時鐵線轉了 $\ln 8 \approx \SI{2.08}{rad} \approx \ang{119}$。
+
+\sollabel{答案}(a) $h = 0$；(c) 約 \SI{0.69}{s}；(d) 對數螺線 $r = r_0\ee^{\varphi}$。
+
+\sollabel{檢查與意義}一般初始條件的解 $r = A\ee^{\omega t} + B\ee^{-\omega t}$ 中，$h = -2m\omega^2AB$；本題 $B = 0$，$h = 0$ \checkmark。
+對數螺線的特點是曲線與向徑的夾角處處相同（這裏是 \ang{45}，因為 $\dot r = \omega r$，徑向速度與切向速度相等）。
+
+\sollabel{常見錯誤}以為 $h = 0$ 表示「沒有能量」——$h$ 不是能量，珠子的 $T$ 一直在增加。
+\end{solbox}
+
+% ---------- 5.9 ----------
+\begin{solbox}{5.9}{球面擺與圓錐擺}
+\sollabel{題目}(a) 證明 $V_{\text{eff}}$ 的最低點對應圓錐擺，求 $\dot\varphi$ 與 $\theta$ 的關係；(b) $l = \SI{1.20}{m}$、$\theta = \ang{30}$ 的週期；(c) 與平面單擺比較。
+
+\sollabel{思路}圓錐擺 $\Leftrightarrow$ $\theta$ 不變 $\Leftrightarrow$ 停在 $V_{\text{eff}}$ 的谷底 $\Leftrightarrow$ $V_{\text{eff}}'(\theta) = 0$。
+
+\sollabel{步驟}
+\textbf{(a)} 對 $\theta$ 求導（$\frac{1}{\sin^2\theta}$ 的導數是 $-\frac{2\cos\theta}{\sin^3\theta}$，用鏈式法則）：
+\[
+  V_{\text{eff}}'(\theta) = -\frac{p_\varphi^2\cos\theta}{ml^2\sin^3\theta} + mgl\sin\theta = 0 \quad \Longrightarrow \quad p_\varphi^2 = \frac{m^2gl^3\sin^4\theta}{\cos\theta} .
+\]
+代入 $p_\varphi = ml^2\sin^2\theta\,\dot\varphi$：$m^2l^4\sin^4\theta\,\dot\varphi^2 = \frac{m^2gl^3\sin^4\theta}{\cos\theta}$，所以
+\[
+  \dot\varphi^2 = \frac{g}{l\cos\theta} .
+\]
+\textbf{(b)} $l\cos\theta = 1.20 \times 0.8660 = \SI{1.039}{m}$，$\dot\varphi = \sqrt{\frac{9.81}{1.039}} \approx \SI{3.07}{\radian\per\second}$，週期 $= \frac{2\pi}{3.07} \approx \SI{2.05}{s}$。
+
+\textbf{(c)} 平面單擺：$2\pi\sqrt{\frac{1.20}{9.81}} \approx \SI{2.20}{s}$。圓錐擺的週期是它的 $\sqrt{\cos\theta} \approx 0.931$ 倍。
+
+\sollabel{答案}(a) $\dot\varphi^2 = \frac{g}{l\cos\theta}$；(b) 約 \SI{2.05}{s}；(c) 平面單擺約 \SI{2.20}{s}。
+
+\sollabel{檢查與意義}牛頓方法驗算：張力豎直分量 $T\cos\theta = mg$，水平分量提供向心力 $T\sin\theta = m(l\sin\theta)\dot\varphi^2$，相除得 $\tan\theta = \frac{l\sin\theta\,\dot\varphi^2}{g}$，即 $\dot\varphi^2 = \frac{g}{l\cos\theta}$ \checkmark。
+有趣的是：週期只依賴擺錘在懸點下方的\textbf{高度} $l\cos\theta$。
+
+\sollabel{常見錯誤}把 $p_\varphi$ 當常數求導後忘記代回；或在 (a) 中把 $p_\varphi$ 代入 $L$ 再求導（\S\ref{sec:f5-cyclic} 的勞斯陷阱），得到錯號。
+\end{solbox}
+
+% ---------- 5.10 ----------
+\begin{solbox}{5.10}{證明：歐拉定理與動能}
+\sollabel{題目}(a) 兩自由度二次式驗證 $\sum\qd_i\pd{T}{\qd_i} = 2T$；(b) 球座標驗證；(c) $T = \frac{1}{2}m\dot x^2 + m\dot xu + \frac{1}{2}mu^2$ 時為何不等於 $2T$。
+
+\sollabel{思路}直接求偏導數再相乘相加；(c) 識別 $T_2$、$T_1$、$T_0$。
+
+\sollabel{步驟}
+\textbf{(a)} $\pd{T}{\qd_1} = a_{11}\qd_1 + a_{12}\qd_2$，$\pd{T}{\qd_2} = a_{12}\qd_1 + a_{22}\qd_2$（係數 $a_{ij}$ 不依賴速度）。
+\[
+  \qd_1(a_{11}\qd_1 + a_{12}\qd_2) + \qd_2(a_{12}\qd_1 + a_{22}\qd_2) = a_{11}\qd_1^2 + 2a_{12}\qd_1\qd_2 + a_{22}\qd_2^2 = 2T . \quad \checkmark
+\]
+\textbf{(b)} $\dot r\,(m\dot r) + \dot\theta\,(mr^2\dot\theta) + \dot\varphi\,(mr^2\sin^2\theta\,\dot\varphi) = m(\dot r^2 + r^2\dot\theta^2 + r^2\sin^2\theta\,\dot\varphi^2) = 2T$ \checkmark。
+
+\textbf{(c)} $\pd{T}{\dot x} = m\dot x + mu$，$\dot x\pd{T}{\dot x} = m\dot x^2 + mu\dot x = 2T_2 + T_1$，其中 $T_2 = \frac{1}{2}m\dot x^2$、$T_1 = mu\dot x$、$T_0 = \frac{1}{2}mu^2$。
+$T$ 不是 $\dot x$ 的齊次函數（三項的次數是 2、1、0），所以歐拉定理不能以 $k = 2$ 套用到整個 $T$。
+
+\sollabel{答案}(a)(b) 證明如上；(c) $\dot x\pd{T}{\dot x} = 2T_2 + T_1 \neq 2T$，因為 $T$ 含一次項和零次項。
+
+\sollabel{檢查與意義}(c) 對應「在等速 $u$ 運動的車中用相對座標 $x$ 描述」：地面速度 $\dot x + u$。座標關係 $X = x + ut$ 顯含時間，所以 $h = T_2 - T_0 + V \neq T + V$。
+但這裏 $T_0$ 是常數，$h$ 與 $T + V$ 只差常數——等速運動的參考系仍是慣性系，物理上沒有分別。
+
+\sollabel{常見錯誤}以為所有動能都是速度的二次齊次函數；忘記係數 $a_{ij}$ 可以依賴座標（例如 $r^2$），但這不影響對速度的齊次性。
+\end{solbox}
+
+% ---------- 5.11 ----------
+\begin{solbox}{5.11}{諾特定理：斜方向的對稱}
+\sollabel{題目}$L = \frac{1}{2}m(\dot x^2 + \dot y^2) - V(x + 2y)$。(a) 循環座標？(b) 諾特荷；(c) 旋轉座標驗證；(d) 物理意義。
+
+\sollabel{思路}找一個令 $x + 2y$ 不變的平移方向 $(K_x, K_y)$：需要 $K_x + 2K_y = 0$。
+
+\sollabel{步驟}
+\textbf{(a)} $x$、$y$ 都在 $V$ 中出現，沒有循環座標。
+
+\textbf{(b)} 取 $K_x = 2$、$K_y = -1$：$\delta(x + 2y) = 2\varepsilon - 2\varepsilon = 0$，$V$ 不變；$K$ 是常數，速度不變，$T$ 不變。$\delta L = 0$。
+\[
+  Q = p_xK_x + p_yK_y = 2m\dot x - m\dot y .
+\]
+\textbf{(c)} 令 $s = \frac{x + 2y}{\sqrt 5}$、$w = \frac{2x - y}{\sqrt 5}$（這是一個轉動：兩個方向 $(1, 2)$ 和 $(2, -1)$ 互相垂直，且都除以長度 $\sqrt 5$）。
+轉動不改變速率：$\dot x^2 + \dot y^2 = \dot s^2 + \dot w^2$（可直接展開驗證：$\frac{(\dot x + 2\dot y)^2 + (2\dot x - \dot y)^2}{5} = \frac{5\dot x^2 + 5\dot y^2}{5}$）。
+所以 $L = \frac{1}{2}m(\dot s^2 + \dot w^2) - V(\sqrt 5\,s)$，$w$ 循環，$p_w = m\dot w = \frac{m(2\dot x - \dot y)}{\sqrt 5} = \frac{Q}{\sqrt 5}$ \checkmark。
+
+\textbf{(d)} $V$ 只沿方向 $(1, 2)$ 改變；沿垂直方向 $(2, -1)$ 移動，$V$ 不變。所以沿 $(2, -1)$ 方向的動量守恆——就像斜放的重力場中「垂直於重力」的動量守恆（例題~5.1(d)）。
+
+\sollabel{答案}(a) 無；(b) $Q = m(2\dot x - \dot y)$；(c) $p_w = \frac{Q}{\sqrt 5}$；(d) 沿等位能線方向 $(2, -1)$ 的動量守恆。
+
+\sollabel{檢查與意義}$Q$ 只確定到一個常數倍（取 $K = (4, -2)$ 得 $2Q$），這沒有問題：守恆量乘以常數仍然守恆。
+
+\sollabel{常見錯誤}取 $K = (1, 2)$（沿 $V$ 改變最快的方向），那恰好是\textbf{不}對稱的方向。
+\end{solbox}
+
+% ---------- 5.12 ----------
+\begin{solbox}{5.12}{圓錐面上的粒子}
+\sollabel{題目}$L = \frac{1}{2}m\left[(1 + \cot^2\alpha)\dot\rho^2 + \rho^2\dot\varphi^2\right] - mg\rho\cot\alpha$。(a) 兩個守恆量；(b) 水平圓周運動的 $\dot\varphi$；(c) $\alpha = \ang{30}$、$\rho_0 = \SI{0.20}{m}$ 的週期。
+
+\sollabel{思路}$\varphi$ 循環；$L$ 不顯含時間且座標不顯含時間 $\Rightarrow$ $h = T + V$ 守恆。圓周運動：$\rho$ 的方程中令 $\dot\rho = \ddot\rho = 0$。
+
+\sollabel{步驟}
+\textbf{(a)} $p_\varphi = m\rho^2\dot\varphi$；$h = \frac{1}{2}m\left[(1 + \cot^2\alpha)\dot\rho^2 + \rho^2\dot\varphi^2\right] + mg\rho\cot\alpha$。
+
+\textbf{(b)} $\rho$ 的歐拉—拉格朗日方程：$\td{}{t}\left[m(1 + \cot^2\alpha)\dot\rho\right] = m\rho\dot\varphi^2 - mg\cot\alpha$。
+圓周運動時左邊為零：$\rho_0\dot\varphi^2 = g\cot\alpha$，$\dot\varphi = \sqrt{\frac{g\cot\alpha}{\rho_0}}$。
+
+\textbf{(c)} $\cot\ang{30} = 1.732$，$\dot\varphi = \sqrt{\frac{9.81 \times 1.732}{0.20}} = \sqrt{84.96} \approx \SI{9.22}{\radian\per\second}$，週期 $\frac{2\pi}{9.22} \approx \SI{0.68}{s}$。
+
+\sollabel{答案}(a) $m\rho^2\dot\varphi$ 和 $h = T + V$；(b) $\dot\varphi = \sqrt{\frac{g\cot\alpha}{\rho_0}}$；(c) 約 \SI{0.68}{s}。
+
+\sollabel{檢查與意義}牛頓方法驗算：法向力 $N$ 垂直於錐面，豎直分量 $N\sin\alpha = mg$，水平分量 $N\cos\alpha = m\rho_0\dot\varphi^2$，相除得 $\rho_0\dot\varphi^2 = g\cot\alpha$ \checkmark。
+半徑越大，所需角速度越小——這與捐款漏斗中硬幣在外圈慢、在內圈快一致（不過漏斗的曲面形狀不同）。
+
+\sollabel{常見錯誤}把 $\alpha$ 當作錐面與水平面的夾角（那會把 $\cot$ 換成 $\tan$）；或把 $\dot\varphi$ 寫成線速度。
+\end{solbox}
+
+% ---------- 5.13 ----------
+\begin{solbox}{5.13}{證明：均勻重力場中的「隱藏」守恆量（一）}
+\sollabel{題目}$L = \frac{1}{2}m(\dot x^2 + \dot y^2) - mgy$。(a) 豎直平移的守恆量 $Q_1$；(b) 水平伽利略推動的 $Q_2$；(c) 寫出 $x(t)$、$\dot y(t)$；(d) 豎直伽利略推動的 $Q_3$ 與 $y(t)$。
+
+\sollabel{思路}用諾特定理的一般形式（式 \eqref{eq:f5-noether-general}）：求 $\delta L$，把它寫成 $\varepsilon\td{F}{t}$，則 $Q = \sum p_iK_i - F$ 守恆。
+
+\sollabel{步驟}
+\textbf{(a)} $y \to y + \varepsilon$（$K_y = 1$，$K_x = 0$）。速度不變，$\delta L = -mg\varepsilon = \varepsilon\td{}{t}(-mgt)$，所以 $F = -mgt$：
+\[
+  Q_1 = p_y \cdot 1 - (-mgt) = m\dot y + mgt .
+\]
+\textbf{(b)} $x \to x + \varepsilon t$（$K_x = t$）。$\dot x \to \dot x + \varepsilon$，
+$\delta L = \frac{1}{2}m\left[(\dot x + \varepsilon)^2 - \dot x^2\right] \approx m\dot x\varepsilon = \varepsilon\td{}{t}(mx)$，所以 $F = mx$：
+\[
+  Q_2 = p_x t - mx = m\dot x\,t - mx .
+\]
+\textbf{(c)} $x$ 循環，$p_x = m\dot x$ 守恆；$Q_2$ 在 $t = 0$ 等於 $-mx_0$：$m\dot x\,t - mx = -mx_0$ $\Rightarrow$ $x(t) = x_0 + \dot x_0 t$。
+$Q_1$ 在 $t = 0$ 等於 $m\dot y_0$：$\dot y(t) = \dot y_0 - gt$。
+\end{solbox}
+
+\begin{solbox}{5.13（續）}{證明：均勻重力場中的「隱藏」守恆量（二）}
+\sollabel{步驟}
+\textbf{(d)} $y \to y + \varepsilon t$（$K_y = t$）。$\dot y \to \dot y + \varepsilon$，
+\[
+  \delta L \approx m\dot y\,\varepsilon - mg\,\varepsilon t = \varepsilon\td{}{t}\left(my - \frac{1}{2}mgt^2\right) .
+\]
+（驗算：$\td{}{t}(my) = m\dot y$，$\td{}{t}\left(\frac{1}{2}mgt^2\right) = mgt$。）所以 $F = my - \frac{1}{2}mgt^2$：
+\[
+  Q_3 = p_y t - my + \frac{1}{2}mgt^2 = m\dot y\,t - my + \frac{1}{2}mgt^2 .
+\]
+在 $t = 0$，$Q_3 = -my_0$。代入 (c) 的 $\dot y = \dot y_0 - gt$：
+\[
+  m(\dot y_0 - gt)t - my + \frac{1}{2}mgt^2 = -my_0 \quad \Longrightarrow \quad y(t) = y_0 + \dot y_0 t - \frac{1}{2}gt^2 .
+\]
+
+\sollabel{答案}$Q_1 = m\dot y + mgt$；$Q_2 = m\dot x\,t - mx$；$Q_3 = m\dot y\,t - my + \frac{1}{2}mgt^2$；$x = x_0 + \dot x_0t$，$y = y_0 + \dot y_0t - \frac{1}{2}gt^2$。
+
+\sollabel{檢查與意義}完全沒有解運動方程，只用對稱就得到了冊B 第 3 章的拋體公式。一個自由度數為 $n$ 的系統，若有足夠多（$2n$ 個）獨立守恆量，運動就完全確定。
+顯含時間的守恆量（如 $Q_1$、$Q_2$、$Q_3$）在相空間中的意義，第 12 章會再討論。
+
+\sollabel{常見錯誤}(b)(d) 忘記伽利略推動令速度改變，以為 $\delta L = 0$；或把 $F$ 的正負號弄錯，得出 $y$ 中 $+\frac{1}{2}gt^2$。
+\end{solbox}
+
+% ---------- 5.14 ----------
+\begin{solbox}{5.14}{轉動圓環：數值}
+\sollabel{題目}$R = \SI{0.10}{m}$。(a) $\omega_{\mathrm c}$；(b) $\omega = \SI{8.0}{\radian\per\second}$ 時最低點小振動週期；(c) $\omega = \SI{15}{\radian\per\second}$ 的平衡角與小振動週期；(d) $\omega \to \infty$ 時平衡角的極限。
+
+\sollabel{思路}\S\ref{sec:f5-h-not-E}：$\omega_{\mathrm c} = \sqrt{\frac{g}{R}}$；最低點 $\Omega^2 = \frac{g}{R} - \omega^2$；新平衡 $\cos\theta_0 = \frac{g}{R\omega^2}$，$\Omega = \omega\sin\theta_0$。
+
+\sollabel{步驟}
+\textbf{(a)} $\omega_{\mathrm c} = \sqrt{\frac{9.81}{0.10}} = \sqrt{98.1} \approx \SI{9.90}{\radian\per\second}$（約每分鐘 95 轉）。
+
+\textbf{(b)} $8.0 < 9.90$，最低點穩定。$\Omega^2 = 98.1 - 64 = 34.1$，$\Omega \approx \SI{5.84}{\radian\per\second}$，週期 $\frac{2\pi}{5.84} \approx \SI{1.08}{s}$。
+（不轉時 $\Omega = 9.90$，週期 \SI{0.63}{s}；轉動令谷底變平，振動變慢。）
+
+\textbf{(c)} $\cos\theta_0 = \frac{9.81}{0.10 \times 225} = 0.436$，$\theta_0 \approx \ang{64.2}$；$\sin\theta_0 = \sqrt{1 - 0.190} \approx 0.900$，$\Omega = 15 \times 0.900 = \SI{13.5}{\radian\per\second}$，週期 $\approx \SI{0.47}{s}$。
+
+\textbf{(d)} $\cos\theta_0 = \frac{g}{R\omega^2} \to 0$，$\theta_0 \to \ang{90}$。永遠到不了，因為在 $\theta = \ang{90}$，圓環的支持力（指向圓心，水平）沒有豎直分量，無法抵消重力；
+珠子必須稍低於 \ang{90}，讓支持力有一點向上的分量。
+
+\sollabel{答案}(a) \SI{9.90}{\radian\per\second}；(b) \SI{1.08}{s}；(c) \ang{64.2}，\SI{0.47}{s}；(d) 趨向 \ang{90}。
+
+\sollabel{檢查與意義}(b)：接近 $\omega_{\mathrm c}$ 時 $\Omega \to 0$，週期趨向無限大——分岔點附近振動「變軟」，這是所有分岔的共同特徵（叫臨界慢化）。
+
+\sollabel{常見錯誤}在 (b) 中用 $\Omega = \omega\sin\theta_0$（那只適用於新平衡點）；或忘記 $\omega > \omega_{\mathrm c}$ 才有新平衡。
+\end{solbox}
+
+% ---------- 5.15 ----------
+\begin{solbox}{5.15}{磁場中的正則角動量}
+\sollabel{題目}對稱規範 $\vec A = \frac{B}{2}(-y, x, 0)$。(a) 驗證旋度；(b) 柱座標 $L$ 與 $p_\varphi$；(c) 電子圓周運動（$B = \SI{0.010}{T}$、半徑 \SI{1.0}{mm}、圓心在原點）的機械與正則角動量；(d) 圓心不在原點時。
+
+\sollabel{思路}$\vec A$ 只有 $\varphi$ 分量 $\frac{B\rho}{2}$，所以 $q_e\vec v \cdot \vec A = \frac{1}{2}q_eB\rho^2\dot\varphi$；$\varphi$ 循環。
+
+\sollabel{步驟}
+\textbf{(a)} $(\nabla \times \vec A)_z = \pd{A_y}{x} - \pd{A_x}{y} = \frac{B}{2} - \left(-\frac{B}{2}\right) = B$；其餘分量涉及對 $z$ 的導數或 $A_z$，皆為零。
+
+\textbf{(b)} $\vec v \cdot \vec A = \frac{B}{2}(-y\dot x + x\dot y) = \frac{B}{2}\rho^2\dot\varphi$（用 \S\ref{sec:f5-rotation} 的 $x\dot y - y\dot x = \rho^2\dot\varphi$）。
+$L = \frac{1}{2}m(\dot\rho^2 + \rho^2\dot\varphi^2 + \dot z^2) + \frac{1}{2}q_eB\rho^2\dot\varphi$，$\varphi$ 循環，$p_\varphi = m\rho^2\dot\varphi + \frac{1}{2}q_eB\rho^2$ 守恆。
+
+\textbf{(c)} 電子 $q_e = -e$。圓心在原點的圓周運動，角速度 $\dot\varphi = \frac{eB}{m} = \frac{1.602 \times 10^{-19} \times 0.010}{9.11 \times 10^{-31}} \approx \SI{1.76e9}{\radian\per\second}$（逆時針）。
+機械角動量：$m\rho^2\dot\varphi = eB\rho^2 = 1.602 \times 10^{-19} \times 0.010 \times 10^{-6} \approx \SI{1.60e-27}{\kilogram\square\metre\per\second}$。
+正則角動量：$p_\varphi = eB\rho^2 - \frac{1}{2}eB\rho^2 = \frac{1}{2}eB\rho^2 \approx \SI{8.0e-28}{\kilogram\square\metre\per\second}$——只有機械角動量的一半。
+
+\textbf{(d)} 仍然守恆：對稱是「繞原點轉動」，與軌道在哪裏無關。設圓心與原點距離 $d$、半徑 $R$，可以證明 $p_\varphi = \frac{1}{2}q_eB(d^2 - R^2)$
+（對電子即 $\frac{1}{2}eB(R^2 - d^2)$；$d = 0$ 時回到 (c)）。$R$ 由速率決定（$R = \frac{mv}{|q_e|B}$），所以守恆的 $p_\varphi$ 記錄了\textbf{圓心到原點的距離}。
+\end{solbox}
+
+\begin{solbox}{5.15（續）}{磁場中的正則角動量：答案與檢查}
+\sollabel{答案}(b) $p_\varphi = m\rho^2\dot\varphi + \frac{1}{2}q_eB\rho^2$；(c) 機械角動量約 \SI{1.6e-27}{\kilogram\square\metre\per\second}，正則角動量約 \SI{8.0e-28}{\kilogram\square\metre\per\second}；(d) 守恆，記錄圓心到原點的距離。
+
+\sollabel{檢查與意義}比較：電子的固有自旋角動量是 $\frac{\hbar}{2} \approx \SI{5.3e-35}{\kilogram\square\metre\per\second}$，(c) 的角動量大約是它的 $10^7$ 倍，所以這是古典的運動。
+在量子力學中，正則角動量量子化（取 $\hbar$ 的整數倍），由此得到\textbf{朗道能階}——強磁場中二維電子的能階，是量子霍爾效應的基礎。
+注意 $p_\varphi$ 依賴規範：用例題~5.4 的 $\vec A = (-By, 0, 0)$，$\varphi$ 不是循環座標，守恆的是 $p_x$；兩種描述的物理內容相同（都是「圓心不動」）。
+
+\sollabel{常見錯誤}忘記電子帶負電，弄錯轉動方向和 $\frac{1}{2}q_eB\rho^2$ 的正負號；以為守恆的是 $m\rho^2\dot\varphi$（只有圓心在原點時它才恰好不變）。
+\end{solbox}
+
+% ---------- 5.16 ----------
+\begin{solbox}{5.16}{概念：對稱與現代物理}
+\sollabel{題目}(a) 判斷四個過程；(b) 電子為何穩定；(c) 自發對稱破缺的類比。
+
+\sollabel{思路}對每個過程逐一數電荷 $Q$、重子數 $B$、電子輕子數 $L_{\mathrm e}$、$\mu$ 輕子數 $L_\mu$；任何一個不守恆就禁止（在標準模型中）。
+
+\sollabel{步驟}
+\textbf{(a)}
+(i) $\pi^- + \mathrm{p} \to \mathrm{n} + \pi^0$：$Q$：$-1 + 1 = 0 + 0$ \checkmark；$B$：$0 + 1 = 1 + 0$ \checkmark；輕子數皆 0 \checkmark。\textbf{允許}（電荷交換反應，由強作用進行）。
+
+(ii) $\mathrm{n} \to \mathrm{p} + \mathrm{e}^-$：$Q$：$0 = 1 - 1$ \checkmark；$B$ \checkmark；$L_{\mathrm e}$：$0 \neq 1$。\textbf{禁止}——必須多一個反中微子 $\bar\nu_{\mathrm e}$（$L_{\mathrm e} = -1$）。
+歷史上，正是 $\beta$ 衰變中電子能量呈連續分佈（若只有兩個粒子，能量和動量守恆會令電子能量固定），促使泡利預言中微子。
+
+(iii) $\mathrm{p} + \mathrm{p} \to \mathrm{p} + \mathrm{p} + \pi^0$：$Q$：$2 = 2$ \checkmark；$B$：$2 = 2$ \checkmark。\textbf{允許}，只要碰撞能量足夠產生 $\pi^0$（質量約 \SI{135}{MeV}）。
+
+(iv) $\mu^- \to \mathrm{e}^- + \gamma$：$Q$ \checkmark；但 $L_\mu$：$1 \neq 0$，$L_{\mathrm e}$：$0 \neq 1$。\textbf{禁止}。實驗（MEG）測得它的分支比小於約 \num{e-12}，至今未見。
+
+\textbf{(b)} 電荷守恆（來自整體相位對稱，而且與電磁場的規範對稱綁在一起，被認為是嚴格的）要求衰變產物的總電荷為 $-1$。
+但比電子輕的粒子只有光子和中微子（都不帶電），所以電子沒有任何可以衰變成的組合——它必然穩定。
+
+\textbf{(c)} 類比：一張圓桌坐滿人，每兩人之間放一隻杯子。左右兩隻杯子與你距離相等（對稱），用哪一隻都可以。
+但只要有一個人先拿了右手的杯子，旁邊的人就只能也拿右手的，結果全桌都用右手杯——規則對稱，狀態卻選了一邊。
+共同點：轉動圓環的拉格朗日量對 $\theta \to -\theta$ 對稱，但 $\omega > \omega_{\mathrm c}$ 時珠子必須停在 $+\theta_0$ 或 $-\theta_0$ 其中一個谷底。兩者都是「定律對稱，狀態不對稱」。
+
+\sollabel{答案}(a) (i) 允許；(ii) 禁止（輕子數）；(iii) 允許；(iv) 禁止（輕子味）；(b)(c) 見上。
+
+\sollabel{檢查與意義}守恆律像「會計規則」，只告訴我們什麼\textbf{不可能}發生；允許的過程會不會發生、多快發生，要由動力學（相互作用的強弱）決定。
+
+\sollabel{常見錯誤}只檢查電荷而忘記重子數和輕子數；把反粒子的量子數符號弄錯（反中微子的輕子數是 $-1$）。
+\end{solbox}
+
+\endgroup

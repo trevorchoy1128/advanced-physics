@@ -1,0 +1,704 @@
+% !TEX program = xelatex
+% ============================================================
+%  2022-23 Semester Two Exam Question B2(a) —— 教學詳解
+%  主題：高斯－約當消去法、齊次方程組、MN = 0 ⇒ N = PQ
+%  編譯：XeLaTeX（單一檔案，不需要 preamble.tex）
+% ============================================================
+\documentclass[a4paper,11pt,fontset=none,zihao=-4]{ctexart}
+
+% ---------- 中文字型 ----------
+\setCJKmainfont{Noto Serif CJK TC}[BoldFont = Noto Serif CJK TC Bold]
+\setCJKsansfont{Noto Sans CJK TC}[BoldFont = Noto Sans CJK TC Bold]
+\setCJKmonofont{Noto Sans Mono CJK TC}
+
+% ---------- 版面 ----------
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.6cm,right=2.6cm,headheight=14pt]{geometry}
+\linespread{1.35}
+\setlength{\parskip}{0.35em}
+
+% ---------- 數學 ----------
+\usepackage{amsmath,amssymb,amsthm,bm}
+\let\origfrac\frac
+\renewcommand{\frac}[2]{\mathchoice
+  {\origfrac{#1}{#2}}{\genfrac{}{}{}{0}{#1}{#2}}
+  {\genfrac{}{}{}{1}{#1}{#2}}{\genfrac{}{}{}{2}{#1}{#2}}}
+
+% ---------- 圖表 ----------
+\usepackage{booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage{enumitem}
+\setlist{itemsep=0.2em, topsep=0.4em}
+
+% ---------- 顏色與框（與筆記 preamble.tex 相同樣式） ----------
+\usepackage{xcolor}
+\definecolor{qmblue}{HTML}{1F4E79}
+\definecolor{qmteal}{HTML}{0E7C7B}
+\definecolor{qmorange}{HTML}{C0561B}
+\definecolor{qmgreen}{HTML}{3A7D32}
+\definecolor{qmgray}{HTML}{5B6770}
+\definecolor{qmpurple}{HTML}{6A3D9A}
+\definecolor{qmred}{HTML}{8E2C2C}
+
+\usepackage[most]{tcolorbox}
+\tcbset{qmbase/.style={enhanced, unbreakable, sharp corners=south, arc=2mm,
+    boxrule=0.6pt, left=3mm, right=3mm, top=2mm, bottom=2mm,
+    fonttitle=\bfseries, before skip=0.9em, after skip=0.9em}}
+\newtcolorbox{definition}[1][]{qmbase, colback=qmblue!4, colframe=qmblue, title={定義\quad #1}}
+\newtcolorbox{keyidea}[1][重點]{qmbase, colback=qmteal!5, colframe=qmteal, title={#1}}
+\newtcolorbox{example}[1][]{qmbase, colback=white, colframe=qmorange, coltitle=white, title={例題\quad #1}}
+\newtcolorbox{mathnote}[1][數學小提醒]{qmbase, colback=qmpurple!4, colframe=qmpurple, title={#1}}
+\newtcolorbox{think}[1][想一想]{qmbase, colback=qmgreen!5, colframe=qmgreen, title={#1}}
+\newtcolorbox{simplebox}[1][白話版]{qmbase, colback=yellow!7, colframe=qmorange!70!yellow, coltitle=black,
+  title={\raisebox{-0.1em}{\tikz\fill[qmorange] (0,0) circle (0.12);}\ #1}}
+\newtcolorbox{physmeaning}[1][意義]{qmbase, colback=qmred!3, colframe=qmred, title={#1}}
+\newtcolorbox{bridge}[1][承上啟下]{enhanced, unbreakable, sharp corners, boxrule=0pt, leftrule=3pt,
+  colback=qmblue!3, colframe=qmblue!60, left=3mm, right=3mm, top=1.5mm, bottom=1.5mm,
+  fonttitle=\bfseries\color{qmblue}, coltitle=qmblue, attach title to upper={\quad},
+  title={#1}, before skip=0.8em, after skip=0.8em}
+\newtcolorbox{answerbox}[1][考試標準答案寫法]{qmbase, colback=qmgreen!3, colframe=qmgreen!70!black, title={#1}}
+\newcommand{\sollabel}[1]{\par\medskip\noindent{\sffamily\bfseries\color{qmorange!80!black}【#1】}\quad}
+\newtcolorbox{solbox}[2]{qmbase, colback=white, colframe=qmorange!80!black, title={#1\quad #2\quad 詳解}}
+
+\newenvironment{symlist}{%
+  \par\smallskip\noindent{\small\color{qmblue}\textbf{式中各符號的意義：}}\par\nopagebreak\noindent\small
+  \renewcommand{\arraystretch}{1.5}%
+  \begin{tabular}{@{\quad}>{$}l<{$} @{\quad} >{\raggedright\arraybackslash}p{\dimexpr\linewidth-3.6cm\relax}@{}}}%
+  {\end{tabular}\par\smallskip}
+
+\newcommand{\cardlabel}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{qmteal!70!black}#1}\quad}
+\newcommand{\conceptcard}[6]{%
+  \begin{tcolorbox}[qmbase, colback=qmteal!3, colframe=qmteal!70!black, title={概念卡：#1\,（\textit{#2}）}]
+  \noindent{\sffamily\bfseries\color{qmteal!70!black}是什麼}\quad #3
+  \cardlabel{例子} #4
+  \cardlabel{實際用途} #5
+  \cardlabel{類比} #6
+  \end{tcolorbox}}
+
+\newcommand{\kw}[2]{\textbf{#1}\,（\textit{#2}）}
+
+% 列運算箭頭
+\newcommand{\rowop}[1]{\xrightarrow{\ #1\ }}
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\bra}[1]{\left\langle#1\right|}
+
+% ---------- 標題樣式 ----------
+\ctexset{
+  section = {format = \Large\bfseries\color{qmblue}, name = {,}, number = \arabic{section}},
+  subsection = {format = \large\bfseries\color{qmteal}},
+}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 2022-23 Sem 2 B2(a)}
+\fancyhead[R]{\small\leftmark}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+
+\usepackage[hidelinks]{hyperref}
+\raggedbottom
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{qmblue} 2022-23 Semester Two Exam Question B2(a)\par}
+  \vspace{0.4em}
+  {\large 教學詳解：高斯－約當消去法與「$MN=O \Rightarrow N=PQ$」\par}
+  \vspace{0.3em}
+  {\small Trevor 的學習筆記\quad 暫存題目（temp question）}
+\end{center}
+
+\tableofcontents
+
+% ============================================================
+\clearpage
+\section{題目與解題地圖}
+
+\begin{tcolorbox}[qmbase, colback=qmgray!5, colframe=qmgray, title={原題}]
+設
+\[
+M=\begin{pmatrix}
+1 & -1 & 0 & 2\\
+0 & 1 & 2 & 0\\
+2 & 0 & 4 & -1\\
+-3 & 1 & -4 & -6
+\end{pmatrix}.
+\]
+\begin{enumerate}[label=(\roman*)]
+  \item Use Gauss--Jordan elimination to solve the homogeneous system $M\vect{x}=\vect{0}$.
+  \item If $N$ is a $4\times 4$ matrix such that $MN$ is the zero matrix, show that $N=PQ$ for some $4\times 1$ matrix $P$ and $1\times 4$ matrix $Q$.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection*{這題在考什麼？}
+
+\begin{itemize}
+  \item 第 (i) 部分考\textbf{計算技巧}：會不會用列運算把矩陣化成「最簡列梯形」，再讀出所有解。
+  \item 第 (ii) 部分考\textbf{理解}：知不知道「矩陣乘法可以一行一行（column by column）地看」，以及能不能把 (i) 的結果拿來用。
+\end{itemize}
+
+\subsection*{解題地圖}
+
+\begin{center}
+\begin{tikzpicture}[
+  box/.style={draw=qmblue, fill=qmblue!5, rounded corners=2pt, align=center,
+              minimum width=3.3cm, minimum height=1.25cm, font=\small},
+  arr/.style={-{Stealth[length=2.5mm]}, thick, qmgray}]
+  \node[box] (a) {寫出增廣矩陣\\$[\,M \mid \vect{0}\,]$};
+  \node[box, right=1.0cm of a] (b) {列運算化成\\最簡列梯形 (RREF)};
+  \node[box, right=1.0cm of b] (c) {讀出主元與\\自由變數};
+  \node[box, below=1.3cm of c] (d) {(i) 答案：\\$\vect{x}=t\,\vect{v}$};
+  \node[box, left=1.0cm of d] (e) {$MN=O$ 拆成\\$M\vect{n}_j=\vect{0}$};
+  \node[box, left=1.0cm of e, draw=qmorange, fill=qmorange!6] (f) {(ii) 答案：\\$N=PQ$};
+  \draw[arr] (a) -- (b);
+  \draw[arr] (b) -- (c);
+  \draw[arr] (c) -- (d);
+  \draw[arr] (d) -- (e);
+  \draw[arr] (e) -- (f);
+\end{tikzpicture}
+\end{center}
+
+% ============================================================
+\clearpage
+\section{先備知識：這題要用到的工具}
+
+\begin{bridge}
+這一節只補做題時一定要懂的東西。如果你已經熟悉矩陣乘法和列運算，可以直接跳到第 3 節。
+\end{bridge}
+
+\subsection{矩陣乘以一個直行向量}
+
+\begin{mathnote}[矩陣 × 向量 = 一組聯立方程]
+$M\vect{x}$ 的第 $i$ 個分量，就是「$M$ 的第 $i$ 列」與 $\vect{x}$ 對應位置相乘再相加。所以
+\[
+M\vect{x}=\vect{0}
+\quad\Longleftrightarrow\quad
+\begin{cases}
+\phantom{-}x_1 - x_2 \phantom{{}+4x_3} + 2x_4 = 0\\
+\phantom{-x_1+{}} x_2 + 2x_3 \phantom{{}-6x_4} = 0\\
+2x_1 \phantom{{}+x_2} + 4x_3 - x_4 = 0\\
+-3x_1 + x_2 - 4x_3 - 6x_4 = 0
+\end{cases}
+\]
+一個矩陣方程，其實就是四條普通的聯立方程。
+\end{mathnote}
+
+\begin{symlist}
+M & 題目給的 $4\times 4$ 係數矩陣（4 列 4 行）\\
+\vect{x} & 未知的 $4\times 1$ 直行向量 $(x_1,x_2,x_3,x_4)^{T}$，要求出它\\
+\vect{0} & 四個分量都是 0 的直行向量（零向量，\textit{zero vector}）\\
+x_1,\dots,x_4 & $\vect{x}$ 的四個分量，是普通的實數未知數\\
+\end{symlist}
+
+\conceptcard{齊次方程組}{homogeneous system}
+{右邊全部是 0 的聯立方程，寫成 $M\vect{x}=\vect{0}$。}
+{$x+y=0,\ 2x+2y=0$。它一定有解 $x=y=0$；而且這裡第二條只是第一條的兩倍，所以還有無限多個解，例如 $(1,-1)$、$(5,-5)$。}
+{找物理系統的「平衡狀態」、「振動模式」、電路中讓淨電流為零的組合，都會變成齊次方程組。}
+{像一個天秤：「怎樣擺砝碼才可以剛好平衡？」什麼都不放（零解）一定平衡；問題是還有沒有別的擺法。}
+
+\begin{keyidea}[齊次方程組的兩個事實]
+\begin{enumerate}
+  \item $\vect{x}=\vect{0}$ 永遠是解，叫\kw{平凡解}{trivial solution}。
+  \item 如果化簡後出現\kw{自由變數}{free variable}，就有無限多個解。所有解合起來叫 $M$ 的\kw{零空間}{null space}。
+\end{enumerate}
+\end{keyidea}
+
+\subsection{三種列運算}
+
+\begin{definition}[初等列運算（\textit{elementary row operations}）]
+\begin{enumerate}
+  \item 交換兩列：$R_i \leftrightarrow R_j$；
+  \item 把一列乘以非零常數：$R_i \leftarrow kR_i$（$k\neq 0$）；
+  \item 把某一列的倍數加到另一列：$R_i \leftarrow R_i + kR_j$。
+\end{enumerate}
+這三種運算\textbf{不會改變方程組的解}，因為它們只是「把方程互換」、「整條方程乘一個數」、「把一條方程加到另一條」——中學解聯立方程時你一直在做同樣的事。
+\end{definition}
+
+\begin{symlist}
+R_i & 第 $i$ 列（第 $i$ 條方程）\\
+\leftarrow & 「用右邊的結果取代左邊那一列」\\
+k & 任意常數；在第 2 種運算中不可以是 0（否則資料被抹掉，不能還原）\\
+\end{symlist}
+
+\subsection{最簡列梯形（RREF）}
+
+\begin{definition}[最簡列梯形（\textit{reduced row echelon form}, RREF）]
+一個矩陣是 RREF，如果：
+\begin{enumerate}
+  \item 每個非零列最左邊的非零數字是 1，叫\kw{主元}{pivot / leading 1}；
+  \item 下面一列的主元一定在上面一列主元的右邊（形成樓梯）；
+  \item 主元所在的那一行，除了主元本身，其他全部是 0；
+  \item 全零的列放在最底。
+\end{enumerate}
+\end{definition}
+
+\begin{simplebox}
+\textbf{高斯消去法}（\textit{Gaussian elimination}）只把主元「下面」清成 0；
+\textbf{高斯－約當消去法}（\textit{Gauss--Jordan elimination}）連主元「上面」也清成 0。
+清完之後，每條方程只剩一個主元變數，答案可以直接「讀」出來，不用再代入。
+\end{simplebox}
+
+% ============================================================
+\clearpage
+\section{第 (i) 部分：用高斯－約當消去法解 \texorpdfstring{$M\vect{x}=\vect{0}$}{Mx=0}}
+
+\begin{bridge}
+現在正式計算。策略：由左至右，一行一行造出主元，每造好一個主元，就把它上下的數字全部清成 0。
+\end{bridge}
+
+\subsection{第 0 步：寫出增廣矩陣}
+
+\[
+[\,M\mid\vect{0}\,]=
+\left(\begin{array}{rrrr|r}
+1 & -1 & 0 & 2 & 0\\
+0 & 1 & 2 & 0 & 0\\
+2 & 0 & 4 & -1 & 0\\
+-3 & 1 & -4 & -6 & 0
+\end{array}\right)
+\]
+
+\begin{think}[為什麼右邊那一行可以不寫？]
+右邊全是 0。任何列運算（互換、乘常數、相加）作用在 0 上，結果仍然是 0。所以齊次方程組很多人直接只化簡 $M$。考試時寫上 $\mid \vect{0}$ 會比較清楚，也不會被扣分。
+\end{think}
+
+\subsection{第 1 步：以第 1 行的主元清走下面的數字}
+
+第 1 列第 1 個數字已經是 1，直接當主元。要清走 $R_3$ 的 2 和 $R_4$ 的 $-3$：
+\[
+\left(\begin{array}{rrrr|r}
+1 & -1 & 0 & 2 & 0\\
+0 & 1 & 2 & 0 & 0\\
+2 & 0 & 4 & -1 & 0\\
+-3 & 1 & -4 & -6 & 0
+\end{array}\right)
+\xrightarrow[\;R_4 \leftarrow R_4 + 3R_1\;]{\;R_3 \leftarrow R_3 - 2R_1\;}
+\left(\begin{array}{rrrr|r}
+1 & -1 & 0 & 2 & 0\\
+0 & 1 & 2 & 0 & 0\\
+0 & 2 & 4 & -5 & 0\\
+0 & -2 & -4 & 0 & 0
+\end{array}\right)
+\]
+
+\begin{example}[逐個數字檢查第 1 步]
+\begin{itemize}
+  \item $R_3 - 2R_1$：$(2,0,4,-1) - 2(1,-1,0,2) = (2-2,\ 0+2,\ 4-0,\ -1-4) = (0,2,4,-5)$。
+  \item $R_4 + 3R_1$：$(-3,1,-4,-6) + 3(1,-1,0,2) = (-3+3,\ 1-3,\ -4+0,\ -6+6) = (0,-2,-4,0)$。
+\end{itemize}
+\end{example}
+
+\subsection{第 2 步：以第 2 行的主元清走上下的數字}
+
+$R_2$ 第 2 個數字已經是 1，當主元。它上面有 $-1$（在 $R_1$），下面有 $2$ 和 $-2$：
+\[
+\xrightarrow[\;R_4 \leftarrow R_4 + 2R_2\;]{\substack{R_1 \leftarrow R_1 + R_2\\[2pt] R_3 \leftarrow R_3 - 2R_2}}
+\left(\begin{array}{rrrr|r}
+1 & 0 & 2 & 2 & 0\\
+0 & 1 & 2 & 0 & 0\\
+0 & 0 & 0 & -5 & 0\\
+0 & 0 & 0 & 0 & 0
+\end{array}\right)
+\]
+
+\begin{example}[逐個數字檢查第 2 步]
+\begin{itemize}
+  \item $R_1 + R_2$：$(1,-1,0,2)+(0,1,2,0)=(1,0,2,2)$。
+  \item $R_3 - 2R_2$：$(0,2,4,-5)-2(0,1,2,0)=(0,0,0,-5)$。
+  \item $R_4 + 2R_2$：$(0,-2,-4,0)+2(0,1,2,0)=(0,0,0,0)$。 \quad ← 整列變 0！
+\end{itemize}
+\end{example}
+
+\begin{think}[第 3 行為什麼沒有主元？]
+現在看第 3 行：$R_3$、$R_4$ 在第 3 行的位置都是 0，找不到非零數字做主元。這時\textbf{不要硬做}，直接跳到第 4 行找主元。第 3 行沒有主元，代表 $x_3$ 會是\textbf{自由變數}。
+\end{think}
+
+\subsection{第 3 步：造第 4 行的主元，並清走上面的數字}
+
+$R_3$ 第 4 個數字是 $-5$，要把它變成 1：
+\[
+\xrightarrow{\;R_3 \leftarrow -\frac{1}{5}R_3\;}
+\left(\begin{array}{rrrr|r}
+1 & 0 & 2 & 2 & 0\\
+0 & 1 & 2 & 0 & 0\\
+0 & 0 & 0 & 1 & 0\\
+0 & 0 & 0 & 0 & 0
+\end{array}\right)
+\xrightarrow{\;R_1 \leftarrow R_1 - 2R_3\;}
+\left(\begin{array}{rrrr|r}
+\boxed{1} & 0 & 2 & 0 & 0\\
+0 & \boxed{1} & 2 & 0 & 0\\
+0 & 0 & 0 & \boxed{1} & 0\\
+0 & 0 & 0 & 0 & 0
+\end{array}\right)
+\]
+方框中的是三個主元。這就是 RREF：每個主元是 1，主元所在的行其他位置都是 0。
+
+% ------------------------------------------------------------
+\clearpage
+\section{第 (i) 部分：從 RREF 讀出答案}
+
+\begin{bridge}
+上一節把矩陣化到最簡。這一節把它「翻譯」回方程，並寫出所有解。
+\end{bridge}
+
+\subsection{把 RREF 翻譯回方程}
+
+\[
+\begin{cases}
+x_1 + 2x_3 = 0\\
+x_2 + 2x_3 = 0\\
+x_4 = 0\\
+0 = 0 \quad(\text{沒有資訊})
+\end{cases}
+\]
+
+\begin{keyidea}[主元變數 vs.\ 自由變數]
+\begin{itemize}
+  \item 主元在第 1、2、4 行 $\Rightarrow$ $x_1, x_2, x_4$ 是\kw{主元變數}{basic / leading variables}，由方程決定。
+  \item 第 3 行沒有主元 $\Rightarrow$ $x_3$ 是\kw{自由變數}{free variable}，可以取任何實數。
+\end{itemize}
+\end{keyidea}
+
+\subsection{設參數，寫出通解}
+
+令 $x_3 = t$（$t$ 是任意實數），則
+\[
+x_1 = -2t,\qquad x_2=-2t,\qquad x_3=t,\qquad x_4=0 .
+\]
+所以
+\[
+\boxed{\;
+\vect{x}=\begin{pmatrix}-2t\\-2t\\t\\0\end{pmatrix}
+= t\begin{pmatrix}-2\\-2\\1\\0\end{pmatrix},\qquad t\in\mathbb{R}.
+\;}
+\]
+
+\begin{symlist}
+t & 參數（\textit{parameter}），代表自由變數 $x_3$ 的值，可以是任何實數\\
+\mathbb{R} & 所有實數組成的集合；$t\in\mathbb{R}$ 讀作「$t$ 屬於實數」\\
+\vect{v} & 固定的向量 $(-2,-2,1,0)^{T}$；所有解都是它的倍數\\
+{}^{T} & 轉置（\textit{transpose}）：把橫寫的向量豎起來，方便排版\\
+\end{symlist}
+
+\subsection{一定要做的檢查}
+
+\begin{example}[把 $\vect{v}=(-2,-2,1,0)^{T}$ 代回原矩陣 $M$]
+\begin{align*}
+\text{第 1 列：}&\ (1)(-2)+(-1)(-2)+(0)(1)+(2)(0) = -2+2 = 0\ \checkmark\\
+\text{第 2 列：}&\ (0)(-2)+(1)(-2)+(2)(1)+(0)(0) = -2+2 = 0\ \checkmark\\
+\text{第 3 列：}&\ (2)(-2)+(0)(-2)+(4)(1)+(-1)(0) = -4+4 = 0\ \checkmark\\
+\text{第 4 列：}&\ (-3)(-2)+(1)(-2)+(-4)(1)+(-6)(0) = 6-2-4 = 0\ \checkmark
+\end{align*}
+四條都等於 0，所以答案正確。這個檢查只需 30 秒，考試時很值得做。
+\end{example}
+
+\begin{physmeaning}[這個結果告訴我們什麼？]
+\begin{itemize}
+  \item RREF 有 3 個主元，所以 $M$ 的\kw{秩}{rank} 是 3；
+  \item 4 個未知數 $-$ 3 個主元 $=$ 1 個自由變數，所以零空間是「一條直線」（一維）。
+  \item \textbf{所有}滿足 $M\vect{x}=\vect{0}$ 的向量，都只是同一個向量 $\vect{v}$ 的不同倍數。
+\end{itemize}
+最後這一點，正是第 (ii) 部分的關鍵。
+\end{physmeaning}
+
+\begin{simplebox}
+四條方程看起來有四條，但其中一條其實是「多餘」的（可以由其餘三條組合出來），所以只真正限制了 3 件事。4 個未知數被限制了 3 次，剩下 1 個自由度。
+\end{simplebox}
+
+% ============================================================
+\clearpage
+\section{第 (ii) 部分的關鍵想法：矩陣乘法可以一行一行看}
+
+\begin{bridge}
+(i) 告訴我們：「被 $M$ 送到零的向量只有 $\vect{v}$ 的倍數」。(ii) 問的是：如果一整個矩陣 $N$ 被 $M$ 乘成零矩陣，$N$ 長什麼樣？橋樑是下面這個性質。
+\end{bridge}
+
+\begin{keyidea}[按行拆開的矩陣乘法（\textit{column-by-column multiplication}）]
+把 $N$ 寫成它的四個直行 $N=\big(\,\vect{n}_1\ \vect{n}_2\ \vect{n}_3\ \vect{n}_4\,\big)$，則
+\[
+MN = \big(\,M\vect{n}_1\ \ M\vect{n}_2\ \ M\vect{n}_3\ \ M\vect{n}_4\,\big).
+\]
+即：$MN$ 的第 $j$ 行 $= M\times(N$ 的第 $j$ 行$)$。
+\end{keyidea}
+
+\begin{symlist}
+N & 題目中的 $4\times 4$ 矩陣，滿足 $MN=O$\\
+\vect{n}_j & $N$ 的第 $j$ 個直行（$j=1,2,3,4$），每個都是 $4\times 1$ 向量\\
+O & $4\times 4$ 零矩陣（\textit{zero matrix}），16 個位置都是 0\\
+\end{symlist}
+
+\subsection{為什麼可以這樣拆？用小例子驗證}
+
+\begin{example}[$2\times 2$ 的例子]
+\[
+\begin{pmatrix}1&2\\3&4\end{pmatrix}
+\begin{pmatrix}5&6\\7&8\end{pmatrix}
+=\begin{pmatrix}19&22\\43&50\end{pmatrix}.
+\]
+分開計算每一行：
+\[
+\begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}5\\7\end{pmatrix}=\begin{pmatrix}5+14\\15+28\end{pmatrix}=\begin{pmatrix}19\\43\end{pmatrix},
+\qquad
+\begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}6\\8\end{pmatrix}=\begin{pmatrix}6+16\\18+32\end{pmatrix}=\begin{pmatrix}22\\50\end{pmatrix}.
+\]
+正好就是答案的第 1 行和第 2 行。原因：計算 $MN$ 的第 $j$ 行時，只會用到 $N$ 的第 $j$ 行。
+\end{example}
+
+\begin{center}
+\begin{tikzpicture}[
+  col/.style={draw=qmblue, fill=qmblue!6, minimum width=0.9cm, minimum height=2.2cm, font=\small},
+  zer/.style={draw=qmteal, fill=qmteal!6, minimum width=0.9cm, minimum height=2.2cm, font=\small},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, qmorange}]
+  \foreach \j in {1,2,3,4}{
+    \node[col] (n\j) at ({1.9*(\j-1)},0) {$\vect{n}_{\j}$};
+    \node[zer] (z\j) at ({1.9*(\j-1)},-3.6) {$\vect{0}$};
+    \draw[arr] (n\j.south) -- node[right, font=\small, text=qmorange] {$M\times$} (z\j.north);
+  }
+  \node[left=0.4cm of n1, font=\small, align=right] {$N=$};
+  \node[left=0.4cm of z1, font=\small, align=right] {$MN=O=$};
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+圖：$MN=O$ 其實就是「$M$ 把 $N$ 的四個直行，各自送到零向量」。
+\end{center}
+
+\begin{simplebox}
+$MN=O$ 看起來是一條「大」方程，其實是四條「小」方程 $M\vect{n}_1=\vect{0}$、……、$M\vect{n}_4=\vect{0}$ 綁在一起。每一條小方程，我們在 (i) 已經解過了！
+\end{simplebox}
+
+\begin{mathnote}[$4\times1$ 乘 $1\times4$：外積（\textit{outer product}）]
+一個直行乘一個橫列，會得到一整個矩陣：
+\[
+\begin{pmatrix}1\\2\end{pmatrix}\begin{pmatrix}3&4\end{pmatrix}
+=\begin{pmatrix}1\cdot3 & 1\cdot4\\ 2\cdot3 & 2\cdot4\end{pmatrix}
+=\begin{pmatrix}3&4\\6&8\end{pmatrix}.
+\]
+留意結果的\textbf{每一行都是 $(1,2)^{T}$ 的倍數}（第 1 行乘 3，第 2 行乘 4）。
+一般地，$PQ$ 的第 $j$ 行 $= q_j\,P$。所以「$N=PQ$」其實就是說「$N$ 的每一行都是同一個向量 $P$ 的倍數」。
+\end{mathnote}
+
+% ============================================================
+\clearpage
+\section{第 (ii) 部分：完整證明}
+
+\begin{bridge}
+把上一節的兩個觀察合起來：(1) $MN=O$ 表示每個直行都是 $M\vect{x}=\vect{0}$ 的解；(2) $N=PQ$ 表示每個直行都是同一個向量的倍數。而 (i) 剛好告訴我們：所有解都是同一個向量 $\vect{v}$ 的倍數。
+\end{bridge}
+
+\subsection{逐步推導}
+
+\textbf{第 1 步：把 $N$ 按直行拆開。}設 $N=\big(\,\vect{n}_1\ \vect{n}_2\ \vect{n}_3\ \vect{n}_4\,\big)$。則
+\[
+O = MN = \big(\,M\vect{n}_1\ \ M\vect{n}_2\ \ M\vect{n}_3\ \ M\vect{n}_4\,\big).
+\]
+
+\textbf{第 2 步：逐行比較。}兩個矩陣相等 $\Leftrightarrow$ 每個對應的行都相等。零矩陣的每一行都是 $\vect{0}$，所以
+\[
+M\vect{n}_1=\vect{0},\quad M\vect{n}_2=\vect{0},\quad M\vect{n}_3=\vect{0},\quad M\vect{n}_4=\vect{0}.
+\]
+
+\textbf{第 3 步：用 (i) 的結果。}每個 $\vect{n}_j$ 都是 $M\vect{x}=\vect{0}$ 的解，而 (i) 說所有解都是 $t\vect{v}$ 的形式。所以存在實數 $t_1,t_2,t_3,t_4$ 使得
+\[
+\vect{n}_1 = t_1\begin{pmatrix}-2\\-2\\1\\0\end{pmatrix},\quad
+\vect{n}_2 = t_2\begin{pmatrix}-2\\-2\\1\\0\end{pmatrix},\quad
+\vect{n}_3 = t_3\begin{pmatrix}-2\\-2\\1\\0\end{pmatrix},\quad
+\vect{n}_4 = t_4\begin{pmatrix}-2\\-2\\1\\0\end{pmatrix}.
+\]
+\textbf{注意}：四個直行各自有自己的參數 $t_1,\dots,t_4$，它們不一定相同。
+
+\textbf{第 4 步：把 $N$ 寫出來，並抽出公因向量。}
+\[
+N=\begin{pmatrix}
+-2t_1 & -2t_2 & -2t_3 & -2t_4\\
+-2t_1 & -2t_2 & -2t_3 & -2t_4\\
+t_1 & t_2 & t_3 & t_4\\
+0 & 0 & 0 & 0
+\end{pmatrix}
+=\begin{pmatrix}-2\\-2\\1\\0\end{pmatrix}
+\begin{pmatrix}t_1 & t_2 & t_3 & t_4\end{pmatrix}.
+\]
+
+\textbf{第 5 步：結論。}取
+\[
+P=\begin{pmatrix}-2\\-2\\1\\0\end{pmatrix}\ (4\times 1),\qquad
+Q=\begin{pmatrix}t_1 & t_2 & t_3 & t_4\end{pmatrix}\ (1\times 4),
+\]
+便有 $N=PQ$。 \hfill $\blacksquare$
+
+\begin{symlist}
+t_j & 第 $j$ 個直行 $\vect{n}_j$ 是 $\vect{v}$ 的多少倍；由 $N$ 決定，可以是任何實數（包括 0）\\
+P & 固定的 $4\times1$ 矩陣，就是 (i) 找到的 $\vect{v}$\\
+Q & $1\times4$ 矩陣，記錄四個倍數 $t_1,\dots,t_4$\\
+\end{symlist}
+
+\subsection{驗證第 4 步的乘法}
+
+\begin{example}[檢查 $PQ$ 的第 1 行]
+$PQ$ 的第 1 行 $= P\times t_1 = t_1(-2,-2,1,0)^{T} = (-2t_1,-2t_1,t_1,0)^{T}$，正好是 $\vect{n}_1$。其他三行同理。
+
+再反過來檢查：$M(PQ) = (MP)Q = \vect{0}\,Q = O$（矩陣乘法有結合律，而 $MP=M\vect{v}=\vect{0}$）。所以任何這種形式的 $N$ 都確實滿足 $MN=O$。
+\end{example}
+
+\begin{think}[$P$ 是唯一的嗎？]
+不是。例如也可取 $P=(2,2,-1,0)^{T}$、$Q=(-t_1,-t_2,-t_3,-t_4)$，乘出來一樣。題目只要求「存在」某個 $P$ 和 $Q$（\textit{show that $N=PQ$ for \textbf{some} $P$ and $Q$}），找到一組就夠。
+\end{think}
+
+% ============================================================
+\clearpage
+\section{考試時可以這樣寫}
+
+\begin{bridge}
+前面寫得很詳細是為了理解。考試時要簡潔但不跳關鍵步驟。以下是可拿滿分的寫法。
+\end{bridge}
+
+\begin{answerbox}[(i) 標準寫法]
+\[
+\left(\begin{array}{rrrr|r}
+1 & -1 & 0 & 2 & 0\\
+0 & 1 & 2 & 0 & 0\\
+2 & 0 & 4 & -1 & 0\\
+-3 & 1 & -4 & -6 & 0
+\end{array}\right)
+\xrightarrow[R_4+3R_1]{R_3-2R_1}
+\left(\begin{array}{rrrr|r}
+1 & -1 & 0 & 2 & 0\\
+0 & 1 & 2 & 0 & 0\\
+0 & 2 & 4 & -5 & 0\\
+0 & -2 & -4 & 0 & 0
+\end{array}\right)
+\]
+\[
+\xrightarrow[R_4+2R_2]{\substack{R_1+R_2\\ R_3-2R_2}}
+\left(\begin{array}{rrrr|r}
+1 & 0 & 2 & 2 & 0\\
+0 & 1 & 2 & 0 & 0\\
+0 & 0 & 0 & -5 & 0\\
+0 & 0 & 0 & 0 & 0
+\end{array}\right)
+\xrightarrow[R_1-2R_3]{-\frac{1}{5}R_3}
+\left(\begin{array}{rrrr|r}
+1 & 0 & 2 & 0 & 0\\
+0 & 1 & 2 & 0 & 0\\
+0 & 0 & 0 & 1 & 0\\
+0 & 0 & 0 & 0 & 0
+\end{array}\right)
+\]
+Let $x_3=t$. Then $x_1=-2t$, $x_2=-2t$, $x_4=0$, i.e.
+\[
+\vect{x}=t\,(-2,-2,1,0)^{T},\qquad t\in\mathbb{R}.
+\]
+\end{answerbox}
+
+\begin{answerbox}[(ii) 標準寫法]
+Let $\vect{n}_1,\vect{n}_2,\vect{n}_3,\vect{n}_4$ be the columns of $N$. Then
+\[
+O = MN = \big(M\vect{n}_1\ \ M\vect{n}_2\ \ M\vect{n}_3\ \ M\vect{n}_4\big),
+\]
+so $M\vect{n}_j=\vect{0}$ for $j=1,2,3,4$. By (i), $\vect{n}_j=t_j(-2,-2,1,0)^{T}$ for some $t_j\in\mathbb{R}$. Hence
+\[
+N=\begin{pmatrix}
+-2t_1 & -2t_2 & -2t_3 & -2t_4\\
+-2t_1 & -2t_2 & -2t_3 & -2t_4\\
+t_1 & t_2 & t_3 & t_4\\
+0 & 0 & 0 & 0
+\end{pmatrix}
+=\begin{pmatrix}-2\\-2\\1\\0\end{pmatrix}\begin{pmatrix}t_1&t_2&t_3&t_4\end{pmatrix}=PQ,
+\]
+where $P=(-2,-2,1,0)^{T}$ is $4\times1$ and $Q=(t_1\ t_2\ t_3\ t_4)$ is $1\times4$.
+\end{answerbox}
+
+\begin{think}[對照你的手寫答案]
+你的手寫解法思路完全正確。兩個小地方可以改善：
+\begin{enumerate}
+  \item 手寫稿寫了「By (ii), $M\vect{x}=\vect{0}$ …」，應該是 \textbf{By (i)}——引用的是第 (i) 部分的結果。
+  \item 建議明確寫出「$MN=(M\vect{n}_1\ \cdots\ M\vect{n}_4)$」這一步，並說明「兩矩陣相等 $\Rightarrow$ 對應行相等」，這是整個證明的核心，閱卷員會看這一步。
+\end{enumerate}
+\end{think}
+
+% ============================================================
+\clearpage
+\section{常見錯誤與延伸}
+
+\subsection{常見錯誤}
+
+\begin{enumerate}
+  \item \textbf{四個直行用同一個 $t$。}寫成 $N$ 的每行都是 $t\vect{v}$，就等於只證明了「四行完全相同」的特殊情況。每一行的倍數要用不同的 $t_1,t_2,t_3,t_4$。
+  \item \textbf{把 $P$、$Q$ 的次序寫反。}$QP$ 是 $(1\times4)(4\times1)=1\times1$，只是一個數字，不是 $4\times4$ 矩陣。一定是 $PQ$：直行在左、橫列在右。
+  \item \textbf{第 3 行找不到主元時硬去造。}第 3 行在 $R_3$、$R_4$ 都是 0，應直接跳到第 4 行。沒有主元的行 = 自由變數。
+  \item \textbf{忘了 $x_4=0$。}RREF 第 3 列 $(0,0,0,1\mid 0)$ 就是 $x_4=0$，很容易看漏。
+  \item \textbf{只寫「$MN=O$ 所以 $N$ 在零空間」。}矩陣不「在」零空間，是它的\textbf{每一個直行}在零空間。要說清楚。
+  \item \textbf{列運算抄錯正負號。}每一步做完都可以用「代回原方程」快速檢查最後答案。
+\end{enumerate}
+
+\subsection{延伸：為什麼答案一定是 $PQ$ 這種形式？}
+
+\begin{physmeaning}[背後的一般規律]
+\begin{itemize}
+  \item 零空間是 1 維（只有 1 個自由變數）$\Rightarrow$ $N$ 的所有直行都是同一個向量的倍數 $\Rightarrow$ $N=PQ$，$P$ 是 $4\times1$。這種矩陣叫\kw{秩一矩陣}{rank-one matrix}（或零矩陣）。
+  \item 如果零空間是 2 維（例如 2 個自由變數，解是 $s\vect{v}+t\vect{w}$），同樣的方法會得到 $N=PQ$，但 $P=(\vect{v}\ \vect{w})$ 是 $4\times2$、$Q$ 是 $2\times4$。
+  \item 一般規律：自由變數有 $k$ 個，就能寫成 $P$ 是 $4\times k$、$Q$ 是 $k\times 4$。
+\end{itemize}
+\end{physmeaning}
+
+\begin{simplebox}[類比：調色盤]
+想像 $M$ 是一部「檢查機」，只有一種顏色 $\vect{v}$（和它的深淺版本）可以通過而不響警報。$N$ 有四格顏料，每格都通過了檢查，所以每格都只能是 $\vect{v}$ 的某個深淺 $t_j$。記錄 $N$ 只需兩樣東西：「是哪種顏色」（$P$）和「四格各有多深」（$Q$）。這就是 $N=PQ$。
+\end{simplebox}
+
+\subsection{這個技巧在物理中的用途}
+
+在量子力學中，會經常把一個矩陣寫成「直行 × 橫列」，例如投影算符 $\ket{\psi}\bra{\psi}$ 就正是一個 $n\times1$ 乘 $1\times n$ 的外積。在力學的振動問題中，求「正則模式」也是解 $(K-\omega^{2}M)\vect{x}=\vect{0}$ 這種齊次方程組。所以本題的兩個技巧，都會在後面的物理筆記中再次出現。
+
+
+% ============================================================
+\clearpage
+\section{練習題（附完整詳解）}
+
+\begin{tcolorbox}[qmbase, colback=qmgray!5, colframe=qmgray, title={練習題}]
+設 $A=\begin{pmatrix}1&1&0\\0&1&1\\1&2&1\end{pmatrix}$。
+\begin{enumerate}[label=(\alph*)]
+  \item 用高斯－約當消去法解 $A\vect{x}=\vect{0}$。
+  \item 若 $B$ 是 $3\times3$ 矩陣且 $AB=O$，證明 $B=PQ$，其中 $P$ 是 $3\times1$、$Q$ 是 $1\times3$。
+\end{enumerate}
+\end{tcolorbox}
+
+\begin{solbox}{練習}{(a)}
+\sollabel{思路}與原題 (i) 完全一樣：化成 RREF，找出沒有主元的行（自由變數），設參數。
+
+\sollabel{步驟}
+\[
+\left(\begin{array}{rrr|r}1&1&0&0\\0&1&1&0\\1&2&1&0\end{array}\right)
+\xrightarrow{R_3-R_1}
+\left(\begin{array}{rrr|r}1&1&0&0\\0&1&1&0\\0&1&1&0\end{array}\right)
+\xrightarrow[R_3-R_2]{R_1-R_2}
+\left(\begin{array}{rrr|r}1&0&-1&0\\0&1&1&0\\0&0&0&0\end{array}\right).
+\]
+主元在第 1、2 行；第 3 行沒有主元，所以 $x_3$ 是自由變數。令 $x_3=t$：$x_1-t=0\Rightarrow x_1=t$；$x_2+t=0\Rightarrow x_2=-t$。
+
+\sollabel{答案}$\vect{x}=t\,(1,-1,1)^{T}$，$t\in\mathbb{R}$。
+
+\sollabel{檢查與意義}代回：第 1 列 $1-1+0=0$；第 2 列 $0-1+1=0$；第 3 列 $1-2+1=0$。全部正確。$A$ 的第 3 列 $=$ 第 1 列 $+$ 第 2 列，所以只有兩條獨立方程，剩 1 個自由度。
+
+\sollabel{常見錯誤}$R_1-R_2$ 時把 $0-1$ 算成 $+1$，令 $x_1=-t$，答案錯一個正負號。
+\end{solbox}
+
+\begin{solbox}{練習}{(b)}
+\sollabel{思路}與原題 (ii) 一樣：把 $AB=O$ 按直行拆開，每一行都是 (a) 的解。
+
+\sollabel{步驟}設 $B=(\vect{b}_1\ \vect{b}_2\ \vect{b}_3)$，則 $O=AB=(A\vect{b}_1\ \ A\vect{b}_2\ \ A\vect{b}_3)$，所以 $A\vect{b}_j=\vect{0}$。由 (a)，$\vect{b}_j=t_j(1,-1,1)^{T}$。於是
+\[
+B=\begin{pmatrix} t_1&t_2&t_3\\ -t_1&-t_2&-t_3\\ t_1&t_2&t_3\end{pmatrix}
+=\begin{pmatrix}1\\-1\\1\end{pmatrix}\begin{pmatrix}t_1&t_2&t_3\end{pmatrix}.
+\]
+
+\sollabel{答案}$P=(1,-1,1)^{T}$（$3\times1$），$Q=(t_1\ t_2\ t_3)$（$1\times3$），$B=PQ$。
+
+\sollabel{檢查與意義}$A(PQ)=(AP)Q=\vect{0}\,Q=O$ $\checkmark$。$B$ 的三行都是同一個向量的倍數，所以 $B$ 的秩最多是 1。
+
+\sollabel{常見錯誤}寫成 $B=QP$（那只是 $1\times1$）；或三行都用同一個 $t$。
+\end{solbox}
+
+\end{document}

@@ -1,0 +1,3816 @@
+% ============================================================
+%  冊 F  第二章  變分法入門
+%  由「找最好的路徑」出發：先把路徑切成 N 段，用多變數求極值；
+%  再推導歐拉—拉格朗日方程；解最短路徑、最速降線、懸鏈線、肥皂膜；
+%  最後加入約束（拉格朗日乘數、等周問題）。
+% ============================================================
+\chapter{變分法入門}
+\label{ch:f2}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說出四個「找最好的路徑」的經典問題——平面上的\kw{最短路徑}{shortest path}、\kw{最速降線}{brachistochrone}、
+        \kw{懸鏈線}{catenary}、光的\kw{費馬原理}{Fermat's principle}——並解釋它們的共同結構：
+        \textbf{每一條可能的路徑都對應一個數，我們要找令這個數最小（或取駐值）的那一條路徑}；
+  \item 分清\kw{函數}{function}與\kw{泛函}{functional}：函數輸入一個數、輸出一個數；泛函輸入\textbf{一整條曲線}、輸出一個數。
+        會把弧長、下滑時間、面積、位能寫成 $J[y] = \int_a^b f(x, y, y')\,\dd x$ 的形式，並逐一說出 $f$ 中每個符號的意思；
+  \item 用\textbf{「把路徑切成 $N$ 段」的可數方法}處理變分問題：每段端點的高度 $y_1, y_2, \dots, y_{N-1}$ 是普通變數，
+        泛函變成一個多變數函數，令所有偏導數等於零即可求極值；會親手做 $N = 2$ 的情況，並讀懂 $N = 4, 8, \dots, 128$ 的數值表與收斂圖；
+  \item 一步一步推導\kw{歐拉—拉格朗日方程}{Euler--Lagrange equation}
+        $\pd{f}{y} - \td{}{x}\left(\pd{f}{y'}\right) = 0$，
+        清楚說明每一步用了冊A 的哪一個工具（偏導數、鏈式法則、\kw{分部積分}{integration by parts}、\kw{變分法基本引理}{fundamental lemma of the calculus of variations}）；
+\end{enumerate}
+\end{keyidea}
+
+\begin{keyidea}[本章目標（續）]
+\begin{enumerate}
+  \setcounter{enumi}{4}
+  \item 用歐拉—拉格朗日方程證明平面上兩點間最短的路徑是直線；用\textbf{光學類比}（約翰·伯努利的方法）和直接計算兩種方法證明最速降線是\kw{擺線}{cycloid}，
+        並用數值比較直線、圓弧、拋物線、折線和擺線的下滑時間；
+  \item 由費馬原理推導折射定律 $n_1\sin\theta_1 = n_2\sin\theta_2$，把它連回冊D 第 13 章，並解釋海市蜃樓；
+  \item 推導\kw{第一積分}{first integral}——\kw{貝爾特拉米恆等式}{Beltrami identity} $f - y'\pd{f}{y'} = C$，
+        明白它為什麼是「能量守恆」的前身，並用它解出肥皂膜（\kw{懸鏈面}{catenoid}）和懸鏈線的形狀 $y = a\cosh\frac{x - x_0}{a}$；
+  \item 用\kw{拉格朗日乘數}{Lagrange multiplier}處理帶約束的變分問題，解出\kw{等周問題}{isoperimetric problem}（狄多女王的圓）和固定長度的懸鏈，
+        並以一條 $N$ 節鏈條的數值結果驗證懸鏈線；
+  \item 至少在一個問題上比較「牛頓方法（力的平衡）」和「變分方法（求極值）」，看見變分方法的好處——這就是下一章「最小作用量原理」的全部動機。
+\end{enumerate}
+本章的微積分全部逐步寫出。較深的段落（變分法基本引理的證明、等時性的證明、二階變分）標為「（選讀）」，跳過不影響後面的閱讀。
+\end{keyidea}
+
+\begin{keyidea}[本章的故事線]
+第 1 章我們學會了用廣義座標 $q_i$ 描述一個系統的位形，並看到「約束力不做功」這個想法可以推出拉格朗日方程。
+可是那條推導依賴力和虛位移，仍然很「牛頓」。從本章開始，我們換一個完全不同的角度看力學：
+\textbf{不問「下一刻怎樣動」，而問「整條路徑之中，哪一條最好」}。
+
+為了做到這一點，需要一套新的數學——\textbf{變分法}。它回答的問題是：在無限多條曲線之中，哪一條令某個積分最小？
+本章先看這類問題在物理和生活中有多普遍（\S\ref{sec:f2-best}）；然後學會用「泛函」這個詞把問題寫清楚（\S\ref{sec:f2-functional}）；
+接着用一個\textbf{可以數的方法}——把路徑切成 $N$ 段——把無限多個變數的問題變成我們已經會做的多變數求極值（\S\ref{sec:f2-discrete}）；
+再讓 $N \to \infty$，得到變分法的核心公式：歐拉—拉格朗日方程（\S\ref{sec:f2-EL}）。
+有了這條方程，最短路徑、最速降線、折射定律都可以「機械地」解出來（\S\ref{sec:f2-examples}）；
+當被積函數不含 $x$ 時，還有一條捷徑——貝爾特拉米恆等式，它解出肥皂膜與懸鏈線（\S\ref{sec:f2-beltrami}）；
+最後加入「繩長固定」這類約束，用拉格朗日乘數解決等周問題（\S\ref{sec:f2-constraint}）。
+
+到本章末，你手上會有一部「找最好路徑的機器」。第 3 章只需要把 $f$ 換成 $L = T - V$、把 $x$ 換成時間 $t$，這部機器就會吐出牛頓第二定律。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.3cm, align=center, font=\small, minimum height=1.35cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) at (0,0) {\S2.1 找最好的路徑\\\textbf{四個經典問題}};
+  \node[sec] (s2) at (5.8,0) {\S2.2 泛函\\\textbf{曲線 $\to$ 一個數}};
+  \node[sec] (s3) at (11.6,0) {\S2.3 切成 $N$ 段\\\textbf{多變數求極值}};
+  \node[sec, draw=qmred, fill=qmred!6] (s4) at (11.6,-3.6) {\S2.4 歐拉—拉格朗日\\\textbf{$\pd{f}{y} - \td{}{x}\pd{f}{y'} = 0$}};
+  \node[sec] (s5) at (5.8,-3.6) {\S2.5 直線、擺線\\\textbf{費馬與折射}};
+  \node[sec] (s6) at (0,-3.6) {\S2.6 第一積分\\\textbf{懸鏈面、懸鏈線}};
+  \node[sec] (s7) at (0,-7.2) {\S2.7 帶約束的變分\\\textbf{拉格朗日乘數}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s8) at (5.8,-7.2) {第 3 章\\\textbf{最小作用量原理}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s9) at (11.6,-7.2) {第 4、5 章\\\textbf{約束力、守恆律}};
+  \draw (s1) -- node[above, q] {「一條曲線\\對應一個數」\\怎樣寫清楚？} (s2);
+  \draw (s2) -- node[above, q] {無限多個變數，\\怎樣求極值？} (s3);
+  \draw (s3) -- node[right, q] {讓 $N \to \infty$，\\得到什麼方程？} (s4);
+  \draw (s4) -- node[above, q] {方程管用嗎？\\解經典問題} (s5);
+  \draw (s5) -- node[above, q] {$f$ 不含 $x$ 時\\有沒有捷徑？} (s6);
+  \draw (s6) -- node[right, q] {繩長固定\\怎麼辦？} (s7);
+  \draw (s7) -- node[above, q] {把 $f$ 換成\\$L = T - V$} (s8);
+  \draw[dashed] (s8) -- node[above, q] {乘數 $=$ 約束力；\\第一積分 $=$ 守恆量} (s9);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。紅框的 \S2.4（歐拉—拉格朗日方程）是全章的核心，也是整本冊F 的地基；
+綠框是之後的延伸：第 3 章把同一條方程用在力學上；第 4 章的約束力就是本章 \S2.7 的拉格朗日乘數；第 5 章的守恆律是 \S2.6 第一積分的推廣。}
+\label{fig:f2-map}
+\end{figure}
+
+\begin{think}[本章用到的數學：一張清單]
+本章是全冊數學最「新」的一章，但用到的工具全部在冊A 學過，只是組合方式是新的：
+\begin{itemize}
+  \item \textbf{導數與積分}（冊A 第 4、5、7 章）：$y' = \td{y}{x}$ 是曲線的斜率；$\int_a^b f\,\dd x$ 是「切成很多小段再加起來」的極限。
+        \S\ref{sec:f2-functional} 用畢氏定理寫出弧長元素 $\dd s = \sqrt{1 + y'^2}\,\dd x$。
+  \item \textbf{偏導數與多變數求極值}（冊A 第 9 章）：\S\ref{sec:f2-discrete} 把泛函變成多變數函數 $J(y_1, \dots, y_{N-1})$，
+        極值條件是「每一個偏導數都等於零」。屆時會在 \texttt{數學小提醒} 框中重溫。
+  \item \textbf{鏈式法則與全導數}（冊A 第 5、9 章）：\S\ref{sec:f2-EL} 要對 $f(x, y + \varepsilon\eta, y' + \varepsilon\eta')$ 求 $\td{}{\varepsilon}$，
+        並把 $\td{}{x}\pd{f}{y'}$ 展開。
+  \item \textbf{分部積分}（冊A 第 8 章）：歐拉—拉格朗日方程推導的關鍵一步，\S\ref{sec:f2-EL} 會逐步重溫。
+\end{itemize}
+\end{think}
+
+\begin{think}[本章用到的數學（續）]
+\begin{itemize}
+  \item \textbf{三角函數與雙曲函數}（冊A 第 2 章）：擺線用 $\sin$、$\cos$ 寫成參數式；懸鏈線用 $\cosh u = \frac{\ee^{u} + \ee^{-u}}{2}$，
+        \S\ref{sec:f2-beltrami} 會從指數函數開始介紹。
+  \item \textbf{分離變數解常微分方程}（冊A 第 12 章）：用來由第一積分求出曲線。
+  \item \textbf{拉格朗日乘數}（冊A 第 9 章的延伸）：\S\ref{sec:f2-constraint} 從「固定周長、面積最大的長方形」從零講起。
+\end{itemize}
+標「（選讀）」的段落：變分法基本引理的證明（\S\ref{sec:f2-EL}）、擺線等時性的證明（\S\ref{sec:f2-examples}）、
+二階變分與「最小還是只是駐值」（\S\ref{sec:f2-functional}、\S\ref{sec:f2-beltrami}）。數值表全部由 Python 計算，計算方法在正文中說明。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{「找最好的路徑」：四個經典問題}
+\label{sec:f2-best}
+% ------------------------------------------------------------
+
+\begin{bridge}
+第 1 章結束時，我們由達朗貝爾原理推出了拉格朗日方程，並預告第 3 章會有「第二種推導」：
+不用力、不用虛位移，只用一句話——\textbf{真實的運動令某個量取極值}。
+要聽懂這句話，先要學會一種新的數學問題：不是找「哪一個數」令函數最小，而是找「哪一條曲線」令某個量最小。
+本節先看這類問題在物理和生活中到處都是，並把它們的共同結構找出來。
+\end{bridge}
+
+\subsection{由「哪一個數」到「哪一條曲線」}
+
+中學和冊A 第 5 章做過很多「求極值」的問題：一塊 \SI{12}{cm} 見方的紙板，四角剪去邊長 $x$ 的正方形，摺成無蓋盒子，$x$ 取多少時容積最大？
+答案是令 $\td{V}{x} = 0$，得 $x = \SI{2}{cm}$。這類問題的共同點是：\textbf{要決定的只是一個數}（或者幾個數）。
+
+現在看另一類問題：
+\begin{itemize}
+  \item 由 A 點走到 B 點，\textbf{哪一條路線}最短？
+  \item 一粒珠子沿一條光滑的鐵線由 A 滑到較低的 B，鐵線要彎成\textbf{什麼形狀}，珠子才最快到達？
+  \item 一條鏈條兩端掛在同一高度的兩根釘上，它會垂成\textbf{什麼形狀}？
+  \item 光由空氣中的 A 點射到水中的 B 點，它走\textbf{哪一條路}？
+\end{itemize}
+這裏要決定的不再是一個數，而是\textbf{一整條曲線}。一條曲線上有無限多個點，每個點的高度都可以自由改變——
+相當於有「無限多個變數」。處理這類問題的數學就叫\kw{變分法}{calculus of variations}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=0.96]
+  % (a) 最短路徑
+  \begin{scope}
+    \fill (0,0) circle (0.06) node[below left] {A};
+    \fill (3,1.8) circle (0.06) node[above right] {B};
+    \draw[very thick, qmblue] (0,0) -- (3,1.8);
+    \draw[thick, qmgray, dashed] (0,0) .. controls (0.5,1.8) and (1.8,2.2) .. (3,1.8);
+    \draw[thick, qmgray, dotted] (0,0) .. controls (1.5,-0.6) and (2.8,0.3) .. (3,1.8);
+    \node[align=center] at (1.5,-1.2) {(a) 最短路徑\\哪一條路線最短？};
+  \end{scope}
+  % (b) 最速降線
+  \begin{scope}[xshift=4.2cm]
+    \fill (0,1.8) circle (0.06) node[above left] {A};
+    \fill (3,0.3) circle (0.06) node[right] {B};
+    \draw[thick, qmgray, dashed] (0,1.8) -- (3,0.3);
+    \draw[very thick, qmorange] plot[smooth] coordinates {(0,1.8) (0.05,1.2) (0.25,0.65) (0.65,0.25) (1.2,0.03) (1.8,-0.02) (2.4,0.1) (3,0.3)};
+    \fill[qmorange] (0.4,0.47) circle (0.09);
+    \draw[->, qmgray] (3.3,1.7) -- (3.3,1.0) node[midway, right] {$g$};
+    \node[align=center] at (1.5,-1.2) {(b) 最速降線\\哪一條鐵線最快？};
+  \end{scope}
+  % (c) 懸鏈線
+  \begin{scope}[xshift=8.4cm]
+    \fill[qmgray] (-0.1,1.8) rectangle (0.1,2.0);
+    \fill[qmgray] (2.9,1.8) rectangle (3.1,2.0);
+    \draw[very thick, qmteal, domain=-1.5:1.5, samples=40] plot ({\x+1.5}, {0.7*cosh(\x/0.7)-0.7*cosh(1.5/0.7)+1.8});
+    \foreach \t in {-1.2,-0.6,0,0.6,1.2} { \fill[qmteal] ({\t+1.5}, {0.7*cosh(\t/0.7)-0.7*cosh(1.5/0.7)+1.8}) circle (0.05); }
+    \node[align=center] at (1.5,-1.2) {(c) 懸鏈線\\鏈條垂成什麼形狀？};
+  \end{scope}
+  % (d) 費馬
+  \begin{scope}[xshift=12.6cm]
+    \fill[qmblue!10] (-0.3,-0.3) rectangle (2.7,0.8);
+    \draw[qmblue] (-0.3,0.8) -- (2.7,0.8);
+    \node[font=\scriptsize, qmblue] at (2.3,0.1) {水};
+    \node[font=\scriptsize] at (2.3,1.6) {空氣};
+    \fill (0,2.0) circle (0.06) node[left] {A};
+    \fill (2.2,-0.1) circle (0.06) node[below] {B};
+    \draw[very thick, qmred] (0,2.0) -- (1.3,0.8) -- (2.2,-0.1);
+    \draw[thick, qmgray, dashed] (0,2.0) -- (2.2,-0.1);
+    \node[align=center] at (1.2,-1.2) {(d) 費馬原理\\光走哪一條路？};
+  \end{scope}
+\end{tikzpicture}
+\caption{四個「找最好的路徑」的經典問題。灰色虛線或點線是其他可能的路徑；彩色實線是答案（本章會逐一證明）。
+(a) 直線；(b) 擺線——注意它先陡峭地下降，甚至比 B 點更低，再爬升到 B；(c) 懸鏈線（雙曲餘弦）；(d) 光在水面\textbf{折射}，走的不是幾何上的直線。}
+\label{fig:f2-four-problems}
+\end{figure}
+
+\subsection{問題一：最短路徑}
+
+平面上兩點之間最短的路徑是直線——這是每個人都「知道」的事實。但「知道」和「證明」是兩回事。
+怎樣證明\textbf{所有}其他曲線都比直線長？其他曲線有無限多條：彎一點的、彎很多的、左右擺動的、繞一個大圈的……
+不可能逐條檢查。我們需要一個方法，能夠一次過比較「所有」曲線。
+
+如果把問題放到曲面上，答案就不再明顯。在地球（球面）上由香港飛到紐約，最短的路線是什麼？
+在平面地圖上畫一條直線，飛機卻不是這樣飛的：實際航線向北彎，經過阿拉斯加附近甚至北極圈。
+球面上的最短路徑是\kw{大圓}{great circle}的一段（以球心為圓心、半徑等於地球半徑的圓）。
+曲面上的最短路徑叫\kw{測地線}{geodesic}；將來冊I（相對論）會看到，在彎曲的時空中，行星和光線走的正是時空的測地線。
+
+\conceptcard{測地線}{geodesic}
+{在一個平面或曲面上，連接兩點、長度取最小值（更準確說：取駐值）的曲線。平面上的測地線是直線，球面上的是大圓的一段，
+ 圓柱面上的是螺旋線（把圓柱面「攤平」就變成直線）。}
+{香港（北緯約 22.3 度）到紐約（北緯約 40.6 度）的大圓距離約 \SI{12970}{km}；如果沿着「在常見的墨卡托地圖上畫的直線」飛，距離會長得多。
+ 實際的直航航班大多取道阿拉斯加或北極圈附近。}
+{航空與航海的航線規劃；GPS 導航計算兩點距離；測量學；將來冊I 中，自由下落的物體和光線在彎曲時空中沿測地線運動。}
+{\textbf{在橙皮上拉一條橡皮筋。}把橡皮筋兩端按在橙皮上的兩點，放手讓它自己收緊，它就會停在「最短」的位置——那就是橙皮上的測地線。
+ 在平坦的桌面上做同一件事，橡皮筋就拉成直線。}
+
+\subsection{問題二：最速降線}
+
+1696 年 6 月，瑞士數學家\kw{約翰·伯努利}{Johann Bernoulli}在當時的學術期刊《教師學報》上向全歐洲的數學家發出一道挑戰題：
+\begin{quote}
+\textbf{給定鉛垂面上高低不同、也不在同一條鉛垂線上的兩點 A、B。一粒只受重力、沿光滑曲線下滑的質點，由 A 靜止出發，要沿哪一條曲線滑到 B，所需時間最短？}
+\end{quote}
+這條曲線後來叫「最速降線」（brachistochrone，希臘文「最短」+「時間」）。
+
+很多人的第一個反應是：直線！因為直線最短。但直線不是答案。想一想：如果路徑一開始陡一點，珠子很快就獲得很大的速度，
+之後即使走的路長一點，也可以用高速「追回」時間。反過來，如果一開始太陡（例如先垂直跌下，再水平滑過去），路又長得太多。
+答案是兩者之間的一個「最好的妥協」。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, x=4cm, y=4cm]
+  \draw[->, qmgray] (-0.05,0) -- (2.2,0) node[right] {$x$ (m)};
+  \draw[->, qmgray] (0,0.1) -- (0,-1.35) node[below] {深度 $y$ (m)};
+  \foreach \x in {0.5,1,1.5,2} { \draw[qmgray] (\x,0.02) -- (\x,-0.02); \node[above, font=\scriptsize] at (\x,0.02) {\x}; }
+  \foreach \y in {0.5,1} { \draw[qmgray] (0.02,-\y) -- (-0.02,-\y); \node[left, font=\scriptsize] at (-0.02,-\y) {\y}; }
+  % straight
+  \draw[thick, qmgray] (0,0) -- (2,-1);
+  % vertical-horizontal
+  \draw[thick, qmgreen, densely dashed] (0,0) -- (0,-1) -- (2,-1);
+  % circle arc centre (1.25,0) radius 1.25
+  \draw[thick, qmpurple, domain=0:126.87, samples=50, dashed] plot ({1.25-1.25*cos(\x)}, {-1.25*sin(\x)});
+  % cycloid
+  \draw[very thick, qmorange] plot coordinates {(0.000,-0.000) (0.000,-0.002) (0.000,-0.008) (0.002,-0.018) (0.004,-0.032) (0.007,-0.049) (0.012,-0.070) (0.020,-0.094) (0.029,-0.122) (0.041,-0.153) (0.056,-0.187) (0.074,-0.223) (0.095,-0.261) (0.120,-0.301) (0.148,-0.343) (0.180,-0.387) (0.216,-0.431) (0.256,-0.476) (0.299,-0.521) (0.347,-0.567) (0.399,-0.612) (0.454,-0.656) (0.514,-0.699) (0.577,-0.741) (0.644,-0.781) (0.714,-0.819) (0.787,-0.854) (0.863,-0.887) (0.943,-0.917) (1.024,-0.945) (1.108,-0.969) (1.194,-0.989) (1.282,-1.006) (1.370,-1.019) (1.460,-1.028) (1.551,-1.033) (1.641,-1.034) (1.732,-1.032) (1.822,-1.025) (1.912,-1.014) (2.000,-1.000)};
+  \fill (0,0) circle (0.012) node[above left] {A};
+  \fill (2,-1) circle (0.012) node[right] {B};
+  % legend
+  \begin{scope}[shift={(2.25,-0.35)}]
+    \draw[thick, qmgray] (0,0) -- (0.15,0) node[right, font=\scriptsize, black] {① 直線 \SI{1.010}{s}};
+    \draw[thick, qmgreen, densely dashed] (0,-0.09) -- (0.15,-0.09) node[right, font=\scriptsize, black] {② 先垂直後水平 \SI{0.904}{s}};
+    \draw[thick, qmpurple, dashed] (0,-0.18) -- (0.15,-0.18) node[right, font=\scriptsize, black] {③ 圓弧 \SI{0.831}{s}};
+    \draw[very thick, qmorange] (0,-0.27) -- (0.15,-0.27) node[right, font=\scriptsize, black] {④ 擺線 \SI{0.806}{s}};
+  \end{scope}
+\end{tikzpicture}
+\caption{由 A$(0, 0)$ 靜止下滑到 B（水平 \SI{2}{m}、低 \SI{1}{m}）的四條光滑路徑與所需時間（$g = \SI{9.8}{\metre\per\second\squared}$，數值計算結果，\S\ref{sec:f2-examples} 會詳細推導）。
+① 直線最短卻最慢；② 先垂直跌 \SI{1}{m} 再水平滑行，路最長卻比直線快；③ 圓弧更快；④ 擺線最快，它甚至先下降到比 B 還低約 \SI{3}{cm} 的地方，再爬升到 B。}
+\label{fig:f2-race}
+\end{figure}
+
+圖~\ref{fig:f2-race} 先把答案「劇透」：在 A、B 相距水平 \SI{2}{m}、高度差 \SI{1}{m} 的情況下，直線要 \SI{1.010}{s}，擺線只要 \SI{0.806}{s}，快了兩成。
+讀圖時留意三點：
+\begin{itemize}
+  \item[①] 灰色直線是\textbf{最短}的路，卻是\textbf{最慢}的：一開始坡度太緩，珠子加速太慢。
+  \item[②] 綠色折線先垂直跌下（加速最快），再水平滑行。它的路程是 \SI{3}{m}，比直線的 \SI{2.24}{m} 長得多，卻仍然比直線快——可見「路短」不等於「時間短」。
+  \item[③④] 圓弧和擺線都是「先陡後緩」的妥協；擺線一開始是\textbf{垂直}的，而且會先沉到比 B 更低的地方，再向上爬。
+\end{itemize}
+
+伯努利給了半年期限。後來應萊布尼茲要求延長到 1697 年復活節。除了他自己的解答，他收到了幾份正確答案：他的哥哥雅各布·伯努利、萊布尼茲、洛必達、奇恩豪斯，以及一份由英國寄來的匿名答案。
+據說伯努利一看那份匿名答案就說：「從爪印認得出獅子」——那是牛頓的手筆。
+牛頓據說是在下班回家後的一個晚上解出來的。這道題後來成為變分法誕生的標誌。
+
+\begin{history}[歷史小故事：伽利略的猜想與伯努利的光學妙解]
+早在 1638 年，伽利略在《兩門新科學》中已經比較過沿直線和沿圓弧下滑的時間，並證明圓弧比直線快（圖~\ref{fig:f2-race} 的 ③ 比 ① 快）。
+他由此猜想圓弧就是最快的路徑——這是錯的，但很接近（只慢 3\%）。
+
+約翰·伯努利自己的解法極之巧妙：他把下滑的珠子想像成一束光！珠子的速率 $v = \sqrt{2gy}$ 隨深度 $y$ 增加，
+就像光進入一層比一層「稀」的介質，越走越快。光在不同介質之間會按折射定律偏折，而且光總是走\textbf{最快}的路（費馬原理）。
+所以最速降線就是光在「速率 $\propto \sqrt{\text{深度}}$」的介質中走的路。我們在 \S\ref{sec:f2-examples} 會完整重做這個推導。
+\end{history}
+
+\subsection{問題三：懸鏈線}
+
+把一條項鏈兩端拈在手指間，讓它自然下垂，它垂成的曲線叫\textbf{懸鏈線}。伽利略曾經認為它是一條拋物線（拋體的軌跡），
+其實不是。1690 年，雅各布·伯努利以挑戰題的形式提出這個問題；翌年（1691 年），萊布尼茲、惠更斯和約翰·伯努利各自發表了答案：
+懸鏈線是\kw{雙曲餘弦}{hyperbolic cosine}函數 $y = a\cosh\frac{x}{a}$ 的圖像（\S\ref{sec:f2-beltrami} 會介紹這個函數）。
+
+懸鏈線為什麼是一個「找最好的路徑」的問題？因為鏈條靜止時，它的\textbf{重力位能最小}（冊B 第 6 章：系統在穩定平衡時位能取最小值）。
+鏈條的總長度固定，所以問題是：在所有\textbf{長度等於 $\ell$} 的曲線中，哪一條的重力位能最小？
+這是一個\textbf{帶約束}的變分問題，\S\ref{sec:f2-constraint} 會用拉格朗日乘數解決它。
+
+懸鏈線不只是一條漂亮的曲線。把它倒過來，就是一個\textbf{只受壓力、不受彎曲}的拱：
+美國聖路易斯的大拱門（高 \SI{192}{m}）是一條倒轉的、略為「加權」的懸鏈線；西班牙建築師高第用掛滿砝碼的繩子做模型，倒過來設計聖家堂的拱。
+
+\subsection{問題四：光的費馬原理}
+
+冊D 第 13 章學過，光由空氣射入水中時會偏折，遵守\kw{折射定律}{law of refraction}（斯涅爾定律）
+\begin{equation}
+  n_1 \sin\theta_1 = n_2 \sin\theta_2 .
+  \label{eq:f2-snell-intro}
+\end{equation}
+\begin{symlist}
+  n_1,\ n_2 & 兩種介質的\kw{折射率}{refractive index}（無單位）；$n = \frac{c}{v}$，$v$ 是光在該介質中的速率。空氣 $n_1 \approx 1.00$，水 $n_2 \approx 1.33$（冊D 第 13 章） \\
+  \theta_1,\ \theta_2 & 入射角與折射角：光線與界面\textbf{法線}（垂直於界面的直線）的夾角（單位：度或弧度）
+\end{symlist}
+冊D 用惠更斯原理（波前上每一點是新的子波源）推導了這條定律。早在 1662 年，法國數學家\kw{費馬}{Pierre de Fermat}已經用另一個角度得到同一結果：
+\begin{keyidea}[費馬原理（初步說法）]
+光由一點傳播到另一點，所走的路徑是\textbf{所需時間最短}的路徑。（更準確的說法是「時間取駐值」，\S\ref{sec:f2-functional} 會解釋。）
+\end{keyidea}
+在同一種介質中，光速不變，「時間最短」就是「路程最短」，所以光走直線。但跨越兩種介質時，光在水中慢（$v = \frac{c}{1.33}$），
+所以光會「寧願」在空氣中多走一點、在水中少走一點——這正是折射。
+
+\subsection{生活中的「最好路徑」：救生員問題}
+
+費馬原理有一個人人都能明白的版本。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, x=0.16cm, y=0.16cm]
+  \fill[yellow!20] (-5,0) rectangle (50,35);
+  \fill[qmblue!12] (-5,0) rectangle (50,-25);
+  \draw[qmblue, thick] (-5,0) -- (50,0);
+  \node[anchor=west, font=\small] at (42,30) {沙灘};
+  \node[anchor=west, font=\small, qmblue] at (-4,-21) {海};
+  \fill (0,30) circle (0.5) node[above left] {救生員 A};
+  \fill[qmred] (40,-20) circle (0.5) node[below right] {泳客 B};
+  % straight
+  \draw[thick, qmgray, dashed] (0,30) -- (40,-20);
+  \fill[qmgray] (24,0) circle (0.35);
+  % best
+  \draw[very thick, qmorange] (0,30) -- (36.08,0) -- (40,-20);
+  \fill[qmorange] (36.08,0) circle (0.45);
+  % run to closest point
+  \draw[thick, qmgreen, densely dotted] (0,30) -- (40,0) -- (40,-20);
+  % dims
+  \draw[<->, qmgray] (-3,0) -- (-3,30) node[midway, left] {\SI{30}{m}};
+  \draw[<->, qmgray] (44,0) -- (44,-20) node[midway, right] {\SI{20}{m}};
+  \draw[<->, qmgray] (0,-23) -- (40,-23) node[midway, below] {\SI{40}{m}};
+  % normal & angles
+  \draw[qmgray, thin] (36.08,10) -- (36.08,-10);
+  \node[font=\scriptsize, qmorange] at (34.3,7.5) {$\theta_1$};
+  \node[font=\scriptsize, qmorange] at (37.6,-6.0) {$\theta_2$};
+  \node[font=\scriptsize, anchor=west] at (1,8) {跑步 \SI{6}{\metre\per\second}};
+  \node[font=\scriptsize, anchor=west] at (2,-10) {游泳 \SI{1.5}{\metre\per\second}};
+  \node[font=\scriptsize, qmgray, anchor=north] at (21,-1) {$x = 24$};
+  \node[font=\scriptsize, qmorange, anchor=north east] at (35.4,-0.8) {$x \approx 36$};
+\end{tikzpicture}
+\caption{救生員問題。灰色虛線是直線路徑（入水點 $x = \SI{24}{m}$），橙色是最快的路徑（入水點 $x \approx \SI{36.1}{m}$），
+綠色點線是「先跑到泳客正前方再游」（$x = \SI{40}{m}$）。最快的路徑在沙灘上多跑、在水中少游，入水處的偏折與光的折射完全一樣。}
+\label{fig:f2-lifeguard}
+\end{figure}
+
+\begin{example}[救生員問題：入水點應該選在哪裏？]
+救生員 A 坐在離水邊 \SI{30}{m} 的沙灘上；泳客 B 在離岸 \SI{20}{m} 的海中，沿岸方向與救生員相距 \SI{40}{m}（圖~\ref{fig:f2-lifeguard}）。
+救生員在沙灘上跑 \SI{6}{\metre\per\second}，在水中游 \SI{1.5}{\metre\per\second}。設入水點離救生員正前方的岸邊 $x$ 米。
+(a) 寫出總時間 $T(x)$；(b) 比較 $x = 24$（直線）、$x = 40$（先跑到泳客正前方）和 $x = 36$ 的時間；(c) 證明最佳入水點滿足 $\frac{\sin\theta_1}{v_1} = \frac{\sin\theta_2}{v_2}$。
+\begin{solution}
+(a) 沙灘上跑的距離由畢氏定理得 $\sqrt{x^2 + 30^2}$，水中游的距離是 $\sqrt{(40 - x)^2 + 20^2}$。時間 $=$ 距離 $\div$ 速率：
+\[
+  T(x) = \frac{\sqrt{x^2 + 900}}{6} + \frac{\sqrt{(40 - x)^2 + 400}}{1.5}\quad(\text{單位：s}) .
+\]
+(b) 逐一代入：
+$T(24) = \frac{\sqrt{576 + 900}}{6} + \frac{\sqrt{256 + 400}}{1.5} = \frac{38.42}{6} + \frac{25.61}{1.5} = 6.40 + 17.08 = \SI{23.48}{s}$；
+$T(40) = \frac{50}{6} + \frac{20}{1.5} = 8.33 + 13.33 = \SI{21.67}{s}$；
+$T(36) = \frac{\sqrt{1296 + 900}}{6} + \frac{\sqrt{16 + 400}}{1.5} = \frac{46.86}{6} + \frac{20.40}{1.5} = 7.81 + 13.60 = \SI{21.41}{s}$。
+直線最慢；$x = 36$ 比「跑到正前方」還快 \SI{0.26}{s}。（數值求最小值得 $x \approx \SI{36.08}{m}$，$T \approx \SI{21.41}{s}$。）
+
+\end{solution}
+\end{example}
+
+\begin{example}[救生員問題（續）：最佳入水點的條件]
+承上題，(c) 證明最佳入水點滿足 $\frac{\sin\theta_1}{v_1} = \frac{\sin\theta_2}{v_2}$。
+\begin{solution}
+(c) 對 $x$ 求導（冊A 第 5 章鏈式法則：$\td{}{x}\sqrt{u} = \frac{1}{2\sqrt{u}}\td{u}{x}$）：
+\[
+  \td{T}{x} = \frac{1}{6}\cdot\frac{2x}{2\sqrt{x^2 + 900}} + \frac{1}{1.5}\cdot\frac{-2(40 - x)}{2\sqrt{(40 - x)^2 + 400}}
+           = \frac{1}{v_1}\cdot\frac{x}{\sqrt{x^2 + 900}} - \frac{1}{v_2}\cdot\frac{40 - x}{\sqrt{(40 - x)^2 + 400}} .
+\]
+由圖~\ref{fig:f2-lifeguard}，$\frac{x}{\sqrt{x^2 + 900}}$ 是沙灘那段與法線夾角的正弦 $\sin\theta_1$（對邊 $\div$ 斜邊），
+$\frac{40 - x}{\sqrt{(40 - x)^2 + 400}} = \sin\theta_2$。令 $\td{T}{x} = 0$：
+\[
+  \frac{\sin\theta_1}{v_1} = \frac{\sin\theta_2}{v_2} .
+\]
+代入 $x = 36.08$：$\frac{\sin\theta_1}{v_1} = \frac{0.769}{6} = 0.128$，$\frac{\sin\theta_2}{v_2} = \frac{0.192}{1.5} = 0.128$ $\checkmark$。
+\end{solution}
+\end{example}
+\begin{symlist}
+  T(x) & 救生員到達泳客的總時間（s），是入水點位置 $x$ 的函數 \\
+  x & 入水點與救生員正前方岸邊的距離（m），是我們要選擇的變數 \\
+  v_1,\ v_2 & 在沙灘上跑和在水中游的速率（\si{\metre\per\second}），已知 \\
+  \theta_1,\ \theta_2 & 兩段路線與岸邊法線（垂直於岸邊的直線）的夾角
+\end{symlist}
+
+把 $v = \frac{c}{n}$ 代入 $\frac{\sin\theta_1}{v_1} = \frac{\sin\theta_2}{v_2}$，就得到 $n_1\sin\theta_1 = n_2\sin\theta_2$，即式~\eqref{eq:f2-snell-intro}。
+救生員和光線解的是\textbf{同一道數學題}。據說有數學家真的測試過他的狗：在沙灘上拋球入水，狗選的入水點相當接近最佳值。
+
+\subsection{四個問題的共同結構}
+
+把四個問題並排，可以看到一個共同的結構：
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{3.8cm}@{}}
+\toprule
+問題 & 可以變的東西 & 每條路徑對應的「一個數」 & 要求 \\
+\midrule
+最短路徑 & 連接 A、B 的曲線 & 長度 & 最小 \\
+最速降線 & 連接 A、B 的鐵線形狀 & 下滑時間 & 最小 \\
+懸鏈線 & 長度為 $\ell$ 的曲線 & 重力位能 & 最小（並且長度固定） \\
+費馬原理 & 光可能走的路徑 & 光的傳播時間 & 最小（駐值） \\
+救生員 & 入水點（只有一個數） & 到達時間 & 最小 \\
+\bottomrule
+\end{tabular}
+\end{center}
+救生員問題只有一個變數（入水點 $x$），所以用冊A 第 5 章的方法就能解決。其餘四個問題的「可以變的東西」是一整條曲線。
+下一節會給這種「一條曲線對應一個數」的關係取一個名字——\textbf{泛函}——並學會把它寫成積分。
+
+\begin{physmeaning}[物理意義：極值原理]
+\textbf{1. 為什麼重要。}牛頓定律是「局部」的：它告訴你此時此地的力怎樣改變此時此地的速度。
+極值原理是「整體」的：它比較\textbf{整條路徑}，挑出最好的一條。兩種描述給出同一結果，但極值原理往往更簡潔、更容易推廣，
+而且不依賴座標的選擇。光的費馬原理、力學的最小作用量原理（第 3 章）、相對論的測地線、量子力學的路徑積分，全部是這種「整體」描述。
+
+\textbf{2. 接近它的例子：}光的折射與反射；肥皂膜收縮成面積最小的形狀；橡皮筋在曲面上收緊成測地線；鏈條垂成位能最小的形狀；
+救生員和狗選擇入水點。\textbf{表面上違反它的例子：}光在凹面鏡內反射時，走的路徑有時是時間\textbf{最長}而不是最短（\S\ref{sec:f2-functional} 會說明「駐值」）；
+有摩擦的系統（能量散失）不能直接寫成簡單的極值原理（第 4 章會處理）。
+
+\textbf{3. 科技應用：}光學設計軟件用費馬原理追蹤光線；GPS 和地圖軟件求最短路線；工程上用「位能最小」設計懸索橋和拱；
+過山車和滑板場的曲道參考了最速降線；機械人與火箭的軌跡最佳化（最省燃料、最快到達）用的是本章方法的推廣，叫\kw{最佳控制}{optimal control}。
+\end{physmeaning}
+
+\begin{simplebox}
+以前求極值，是在一條數線上找「最好的那個數」。現在要在「所有可能的曲線」之中找「最好的那一條曲線」：
+最短的、最快的、位能最低的、光走得最快的。每一條曲線都可以算出一個分數（長度、時間、位能），變分法就是找出分數最低的那條曲線的方法。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「最短的路徑一定最快」]
+\textbf{不一定。}只有當速率處處相同時，最短才等於最快。最速降線問題中，珠子的速率隨深度增加，所以「先陡後緩」雖然路較長，卻能早早取得高速；
+救生員在沙灘上跑得比在水中游快，所以多跑少游。正確說法：\textbf{時間 $=$ 各段路程 $\div$ 各段速率之和}，要同時考慮兩者。
+\end{think}
+
+\begin{think}[常見誤解二：「光『知道』哪條路最快，所以光有智慧」]
+\textbf{不是。}費馬原理是一個\textbf{數學上等價}的描述，不代表光會「事先計算」。冊D 用惠更斯原理得到同一條折射定律：
+每一點都發出子波，只有在「時間取駐值」的路徑附近，各條相鄰路徑的子波才會同相疊加、互相加強；其他路徑的子波互相抵消。
+所以「光走最快的路」是波動疊加的結果。第 3 章和冊E 會看到，量子力學中的粒子也有同樣的解釋（費曼的路徑積分）。
+\end{think}
+
+\begin{think}[常見誤解三：「懸鏈線就是拋物線」]
+\textbf{不是，但很接近。}當鏈條下垂得很少時（垂度遠小於跨度），懸鏈線和拋物線幾乎重合；垂度越大，差別越明顯。
+差別的原因：拋物線對應「每一段\textbf{水平距離}受同樣的重量」（例如懸索橋的橋面），懸鏈線對應「每一段\textbf{鏈長}受同樣的重量」。
+\S\ref{sec:f2-beltrami} 會畫圖比較。
+\end{think}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 變分問題：在所有可能的曲線中，找令某個量（長度、時間、位能）取最小值或駐值的那一條。
+  \item 四個經典例子：最短路徑（直線、測地線）、最速降線（擺線）、懸鏈線（雙曲餘弦）、費馬原理（折射）。
+  \item 救生員問題只有一個變數，是費馬原理的「一維版」，結果 $\frac{\sin\theta_1}{v_1} = \frac{\sin\theta_2}{v_2}$ 就是折射定律。
+  \item 最短不一定最快；懸鏈線不是拋物線；費馬原理是「整體」描述，與局部的波動描述等價。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{泛函：輸入一整條曲線，輸出一個數}
+\label{sec:f2-functional}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節的四個問題都有同一個結構：「每一條可能的路徑，都對應一個數（長度、時間、位能）」。
+要用數學處理它，第一步是把這個「對應」寫成公式。本節引入\textbf{泛函}這個概念，學會把長度、時間、面積、位能寫成積分，
+並用一個簡單的方法——讓曲線「輕輕擺動」——把「最好的曲線」翻譯成我們熟悉的「導數等於零」。
+\end{bridge}
+
+\subsection{函數與泛函}
+
+\textbf{函數}是一部機器：放進一個數，出來一個數。例如 $g(x) = x^2$：放進 3，出來 9。
+
+\textbf{泛函}也是一部機器，但放進去的是\textbf{一整條曲線}（一個函數 $y(x)$），出來的仍然是一個數。
+例如「長度」：放進一條由 A 到 B 的曲線，出來它的長度（一個數，單位是米）。
+為了提醒讀者「放進去的是整個函數」，習慣用方括號寫泛函：$J[y]$，讀作「$J$ of $y$」。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % function machine
+  \node[draw=qmblue, fill=qmblue!8, rounded corners, minimum width=2.6cm, minimum height=1.3cm, align=center] (f) at (0,0) {函數\\$g(x) = x^2$};
+  \node (in1) at (-3.4,0) {\Large $3$};
+  \node (out1) at (3.4,0) {\Large $9$};
+  \draw[->, thick] (in1) -- (f); \draw[->, thick] (f) -- (out1);
+  \node[font=\scriptsize, qmgray] at (-3.4,-0.65) {一個數};
+  \node[font=\scriptsize, qmgray] at (3.4,-0.65) {一個數};
+  % functional machine
+  \begin{scope}[yshift=-3.2cm]
+  \node[draw=qmorange, fill=qmorange!8, rounded corners, minimum width=2.6cm, minimum height=1.3cm, align=center] (J) at (0,0) {泛函\\$J[y] = $ 長度};
+  \begin{scope}[shift={(-5.2,-0.7)}]
+    \draw[qmgray, ->] (0,0) -- (1.8,0); \draw[qmgray, ->] (0,0) -- (0,1.5);
+    \draw[very thick, qmorange, domain=0:1.5, samples=30] plot (\x, {0.6*\x*\x});
+    \fill (0,0) circle (0.04); \fill (1.5,1.35) circle (0.04);
+  \end{scope}
+  \node (out2) at (3.6,0) {\Large $1.479$};
+  \draw[->, thick] (-3.2,0) -- (J); \draw[->, thick] (J) -- (out2);
+  \node[font=\scriptsize, qmgray] at (-4.3,-1.05) {一整條曲線 $y(x)$};
+  \node[font=\scriptsize, qmgray] at (3.6,-0.65) {一個數};
+  \end{scope}
+\end{tikzpicture}
+\caption{函數與泛函。上：函數 $g$ 把一個數 3 變成另一個數 9。下：泛函 $J$ 把\textbf{一整條曲線}（這裏是由 $(0, 0)$ 到 $(1, 1)$ 的拋物線 $y = x^2$）變成一個數——它的長度 1.479。}
+\label{fig:f2-machine}
+\end{figure}
+
+\begin{definition}[泛函]
+\kw{泛函}{functional} $J$ 是一個規則：對每一個（在某個範圍內容許的）函數 $y(x)$，指定一個實數 $J[y]$。
+本章遇到的泛函全部是以下的\textbf{積分形式}：
+\begin{equation}
+  J[y] = \int_a^b f\big(x,\, y(x),\, y'(x)\big)\,\dd x ,
+  \label{eq:f2-functional}
+\end{equation}
+其中容許的函數 $y(x)$ 必須滿足固定的\textbf{端點條件} $y(a) = y_A$、$y(b) = y_B$（曲線一定要由 A 走到 B）。
+\end{definition}
+\begin{symlist}
+  J[y] & 泛函的值：輸入整條曲線 $y(x)$ 後得到的一個數（例如長度，單位 m；時間，單位 s） \\
+  x & 自變數，沿水平方向的位置（第 3 章會換成時間 $t$） \\
+  y(x) & 我們要選擇的曲線；在 $x$ 處的高度（或深度） \\
+  y'(x) & 曲線的斜率 $\td{y}{x}$（冊A 第 4 章）；一撇代表對 $x$ 求導 \\
+  f(x, y, y') & \textbf{被積函數}（本冊有時叫「密度」），一個普通的三變數函數；它告訴我們「每一小段 $\dd x$ 貢獻多少」 \\
+  a,\ b & 起點和終點的 $x$ 座標 \\
+  y_A,\ y_B & 起點和終點的高度，固定不變
+\end{symlist}
+
+這個定義有一個極重要的特點：\textbf{$f$ 只依賴每一點的位置 $x$、高度 $y$ 和斜率 $y'$}。
+也就是說，整條曲線的「分數」是由每一小段的「局部分數」$f\,\dd x$ 加起來的。下一節「切成 $N$ 段」的方法正是建基於這一點。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{5.1cm} >{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+ & 函數 $g(x)$ & 泛函 $J[y]$ \\
+\midrule
+輸入 & 一個數 $x$ & 一整條曲線 $y(x)$（無限多個數） \\
+輸出 & 一個數 & 一個數 \\
+例子 & $g(x) = x^2$，$V(x) = \frac{1}{2}kx^2$ & 長度、下滑時間、面積、位能、作用量 \\
+極值的意思 & 找最好的\textbf{數} $x^*$ & 找最好的\textbf{曲線} $y^*(x)$ \\
+極值條件 & $\td{g}{x} = 0$ & 歐拉—拉格朗日方程（\S\ref{sec:f2-EL}） \\
+「輕輕改變」 & $x^* \to x^* + \varepsilon$ & $y^*(x) \to y^*(x) + \varepsilon\eta(x)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{例子一：長度泛函}
+
+\begin{mathnote}[弧長元素 $\dd s = \sqrt{1 + y'^2}\,\dd x$]
+把曲線放大到極近看，任何光滑曲線都像一條短直線（冊A 第 4 章：曲線在一點附近與切線幾乎重合）。
+在水平方向走 $\dd x$，高度改變 $\dd y$，這一小段的長度由畢氏定理得
+\[
+  \dd s = \sqrt{(\dd x)^2 + (\dd y)^2} = \sqrt{(\dd x)^2\left[1 + \left(\frac{\dd y}{\dd x}\right)^2\right]} = \sqrt{1 + y'^2}\,\dd x .
+\]
+第二步把 $(\dd x)^2$ 抽出根號外；第三步用了 $y' = \frac{\dd y}{\dd x}$（設 $\dd x > 0$）。
+把所有小段加起來（冊A 第 7 章：積分就是「切成小段、加起來、取極限」），整條曲線的長度是
+$\ell = \int_a^b \sqrt{1 + y'^2}\,\dd x$。
+\end{mathnote}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % left: arc element
+  \begin{scope}
+    \draw[very thick, qmorange, domain=0:4, samples=40] plot (\x, {0.15*\x*\x+0.2});
+    \coordinate (P) at (2,0.8); \coordinate (Q) at (3,1.55);
+    \fill (P) circle (0.05); \fill (Q) circle (0.05);
+    \draw[thick, qmblue] (P) -- (3,0.8) node[midway, below] {$\dd x$};
+    \draw[thick, qmblue] (3,0.8) -- (Q) node[midway, right] {$\dd y$};
+    \draw[thick, qmred] (P) -- (Q) node[midway, above left] {$\dd s$};
+    \node[align=center] at (2,-0.6) {放大後，一小段曲線像直線：\\$\dd s = \sqrt{(\dd x)^2 + (\dd y)^2}$};
+  \end{scope}
+  % right: curves from (0,0) to (1,1)
+  \begin{scope}[xshift=7.2cm, x=3.6cm, y=3.6cm]
+    \draw[->, qmgray] (0,0) -- (1.15,0) node[right] {$x$};
+    \draw[->, qmgray] (0,0) -- (0,1.15) node[above] {$y$};
+    \draw[very thick, qmblue] (0,0) -- (1,1);
+    \draw[thick, qmorange, domain=0:1, samples=40] plot (\x, {\x*\x});
+    \draw[thick, qmgreen, densely dashed, domain=0:1, samples=40] plot (\x, {\x*\x*\x});
+    \draw[thick, qmpurple, dashed, domain=0:90, samples=40] plot ({1-cos(\x)}, {sin(\x)});
+    \fill (0,0) circle (0.012) node[below left] {A};
+    \fill (1,1) circle (0.012) node[above right] {B};
+    \node[font=\scriptsize, qmblue, anchor=west] at (1.08,0.75) {① 直線 1.414};
+    \node[font=\scriptsize, qmorange, anchor=west] at (1.08,0.6) {② $y = x^2$：1.479};
+    \node[font=\scriptsize, qmgreen, anchor=west] at (1.08,0.45) {③ $y = x^3$：1.548};
+    \node[font=\scriptsize, qmpurple, anchor=west] at (1.08,0.3) {④ 四分一圓：1.571};
+  \end{scope}
+\end{tikzpicture}
+\caption{左：弧長元素。右：四條由 A$(0, 0)$ 到 B$(1, 1)$ 的曲線和它們的長度（長度泛函的值）。
+① 直線 $\sqrt{2} \approx 1.414$；② 拋物線；③ 三次曲線；④ 以 $(1, 0)$ 為圓心的四分一圓 $\frac{\pi}{2}$。
+曲線越「繞」，泛函的值越大；直線的值最小。}
+\label{fig:f2-curves-length}
+\end{figure}
+
+\begin{equation}
+  \ell[y] = \int_a^b \sqrt{1 + y'^2}\,\dd x , \qquad f(x, y, y') = \sqrt{1 + y'^2} .
+  \label{eq:f2-length}
+\end{equation}
+\begin{symlist}
+  \ell[y] & 曲線 $y(x)$ 由 $x = a$ 到 $x = b$ 的長度（m） \\
+  y' & 曲線的斜率（無單位） \\
+  f & 被積函數：這裏只依賴 $y'$，不依賴 $x$ 和 $y$——「曲線有多長」只取決於它每處有多斜，與它在哪裏、有多高無關
+\end{symlist}
+
+\begin{example}[計算長度泛函的值]
+求以下曲線由 $(0, 0)$ 到 $(1, 1)$ 的長度：(a) 直線 $y = x$；(b) 拋物線 $y = x^2$。
+對 (b)，先用「切成 $N$ 段直線」估算（$N = 1, 2, 4$），再與積分結果 1.4789 比較。
+\begin{solution}
+(a) $y' = 1$，$f = \sqrt{1 + 1} = \sqrt{2}$ 是常數，所以 $\ell = \int_0^1 \sqrt{2}\,\dd x = \sqrt{2} \approx 1.4142$。
+
+(b) $y' = 2x$，$\ell = \int_0^1 \sqrt{1 + 4x^2}\,\dd x$。先用直線段逼近：
+\begin{itemize}
+  \item $N = 1$：一段由 $(0, 0)$ 到 $(1, 1)$，長 $\sqrt{2} = 1.4142$。
+  \item $N = 2$：分點 $(0.5, 0.25)$。兩段長 $\sqrt{0.5^2 + 0.25^2} = 0.5590$ 和 $\sqrt{0.5^2 + 0.75^2} = 0.9014$，合計 1.4604。
+  \item $N = 4$：分點 $x = 0.25, 0.5, 0.75$（$y = 0.0625, 0.25, 0.5625$）。每段水平寬 0.25，高度差依次為 0.0625、0.1875、0.3125、0.4375，
+        四段長 $\sqrt{0.0625 + 0.00390625} = 0.2577$、$\sqrt{0.0625 + 0.03515625} = 0.3125$、$\sqrt{0.0625 + 0.09765625} = 0.4002$、$\sqrt{0.0625 + 0.19140625} = 0.5039$，
+        合計 $0.2577 + 0.3125 + 0.4002 + 0.5039 = 1.4743$。
+\end{itemize}
+用冊A 第 8 章的積分表（$\int\sqrt{1 + u^2}\,\dd u$ 的公式）得精確值 $\frac{\sqrt{5}}{2} + \frac{1}{4}\ln\big(2 + \sqrt{5}\big) \approx 1.4789$。
+$N$ 增加時，折線長度 $1.4142 \to 1.4604 \to 1.4743 \to \cdots$ 由下方逼近 1.4789。
+\end{solution}
+\end{example}
+
+把曲線切成 $N$ 段直線、用畢氏定理逐段計算，是下一節最重要的工具。上面的例題也提示我們：
+折線總是比曲線\textbf{短}一點（每一段都是「兩點之間的直線」），$N$ 越大越接近真值；$N$ 每加倍，誤差大約變成原來的四分之一
+（$0.0647 \to 0.0185 \to 0.0046$）。
+
+\subsection{例子二：下滑時間泛函}
+
+設 A 為原點，$y$ \textbf{向下}量度（深度），珠子由 A 靜止出發，沿光滑曲線 $y(x)$ 下滑。
+機械能守恆（冊B 第 6 章）：在深度 $y$ 處，失去的重力位能 $mgy$ 全部變成動能 $\frac{1}{2}mv^2$，所以
+\begin{equation}
+  v = \sqrt{2gy} .
+  \label{eq:f2-v-depth}
+\end{equation}
+\begin{symlist}
+  v & 珠子在深度 $y$ 處的速率（\si{\metre\per\second}）；只取決於深度，與路徑形狀無關 \\
+  g & 重力加速度，取 \SI{9.8}{\metre\per\second\squared} \\
+  y & 珠子在起點 A 以下的深度（m）；本章最速降線問題中 $y$ 一律向下為正
+\end{symlist}
+走過一小段弧長 $\dd s$ 需時 $\dd t = \frac{\dd s}{v}$。把所有小段的時間加起來：
+\begin{equation}
+  T[y] = \int_0^{x_B} \frac{\sqrt{1 + y'^2}}{\sqrt{2gy}}\,\dd x , \qquad f(x, y, y') = \frac{\sqrt{1 + y'^2}}{\sqrt{2gy}} .
+  \label{eq:f2-time-functional}
+\end{equation}
+\begin{symlist}
+  T[y] & 珠子沿曲線 $y(x)$ 由 A 滑到 B 所需的時間（s） \\
+  \sqrt{1 + y'^2}\,\dd x & 弧長元素 $\dd s$（m），由式~\eqref{eq:f2-length} 的推導 \\
+  \sqrt{2gy} & 該處的速率 $v$，由式~\eqref{eq:f2-v-depth} \\
+  x_B & B 點的水平座標（m） \\
+  f & 被積函數：同時依賴 $y$（決定速率）和 $y'$（決定路有多長），但\textbf{不含} $x$
+\end{symlist}
+和長度泛函比較：長度的 $f$ 只含 $y'$，時間的 $f$ 還含 $y$。$y$ 越大（越深）速率越高，$f$ 越小——「深處的路比較便宜」。
+這正是最速降線要先向下衝的原因。
+
+\subsection{例子三、四：面積與位能}
+
+\textbf{旋轉曲面的面積。}把曲線 $y(x)$（$y > 0$）繞 $x$ 軸旋轉一周，得到一個像花瓶腰的曲面。弧長 $\dd s$ 的一小段繞一圈，
+掃出一條闊 $\dd s$、周長 $2\pi y$ 的窄帶，面積 $2\pi y\,\dd s$。所以
+\begin{equation}
+  A[y] = 2\pi\int_a^b y\sqrt{1 + y'^2}\,\dd x .
+  \label{eq:f2-area-functional}
+\end{equation}
+\begin{symlist}
+  A[y] & 曲線 $y(x)$ 繞 $x$ 軸旋轉所得曲面的面積（\si{\square\metre}） \\
+  2\pi y & 半徑為 $y$ 的圓的周長（m） \\
+  \sqrt{1 + y'^2}\,\dd x & 弧長元素（m）
+\end{symlist}
+肥皂膜總是收縮到面積最小（表面張力的能量 $=$ 表面張力 $\times$ 面積），所以兩個圓環之間的肥皂膜形狀，就是令 $A[y]$ 最小的曲線（\S\ref{sec:f2-beltrami}）。
+
+\textbf{鏈條的重力位能。}一條均勻鏈條，每米質量 $\rho$（\si{\kilogram\per\metre}），形狀 $y(x)$（$y$ 向上為正）。
+一小段 $\dd s$ 的質量是 $\rho\,\dd s$，位能是 $\rho\,\dd s \cdot g y$，所以
+\begin{equation}
+  V[y] = \rho g\int_a^b y\sqrt{1 + y'^2}\,\dd x .
+  \label{eq:f2-chain-functional}
+\end{equation}
+\begin{symlist}
+  V[y] & 鏈條的總重力位能（J）；本冊用 $V$ 表示位能，對應冊B 的 $E_{\mathrm p}$ \\
+  \rho & 鏈條的線密度（每米長度的質量，\si{\kilogram\per\metre}） \\
+  y & 該小段的高度（m），向上為正
+\end{symlist}
+有趣的是：式~\eqref{eq:f2-chain-functional} 與式~\eqref{eq:f2-area-functional} 的被積函數\textbf{完全一樣}（只差常數倍）！
+所以肥皂膜的剖面和懸鏈線會是同一種曲線。分別在於：鏈條的長度固定（約束），肥皂膜沒有這個約束。
+
+\begin{example}[寫出泛函]
+把以下各量寫成 $J[y] = \int_a^b f(x, y, y')\,\dd x$ 的形式，並指出 $f$ 依賴哪些變數：
+(a) 曲線 $y(x)$ 與 $x$ 軸在 $a \le x \le b$ 之間所夾的面積；
+(b) 光在一塊折射率隨高度改變的玻璃 $n(y)$ 中沿曲線 $y(x)$ 傳播所需的時間；
+(c) 一條曲線 $y(x)$ 上各點高度平方的平均值（$a \le x \le b$）。
+\begin{solution}
+(a) 面積 $= \int_a^b y\,\dd x$，所以 $f = y$。只依賴 $y$，不依賴 $y'$。（這個泛函沒有極值：曲線可以無限高。\S\ref{sec:f2-constraint} 會加上「長度固定」的約束。）
+
+(b) 光速 $v = \frac{c}{n(y)}$，$\dd t = \frac{\dd s}{v} = \frac{n(y)\sqrt{1 + y'^2}}{c}\,\dd x$，所以 $T = \frac{1}{c}\int_a^b n(y)\sqrt{1 + y'^2}\,\dd x$，
+$f = \frac{n(y)\sqrt{1 + y'^2}}{c}$。依賴 $y$ 和 $y'$。$\int n\,\dd s$ 叫\kw{光程}{optical path length}。
+
+(c) 平均值 $= \frac{1}{b - a}\int_a^b y^2\,\dd x$，$f = \frac{y^2}{b - a}$。只依賴 $y$。
+\end{solution}
+\end{example}
+
+\subsection{讓曲線「輕輕擺動」：由泛函回到普通函數}
+
+現在面對核心問題：怎樣找令 $J[y]$ 最小的曲線 $y^*(x)$？
+
+回想普通函數：$x^*$ 是 $g(x)$ 的最小值點，意思是 $x^*$ 附近的任何 $x$ 都令 $g$ 更大。
+把 $x = x^* + \varepsilon$，函數 $G(\varepsilon) = g(x^* + \varepsilon)$ 在 $\varepsilon = 0$ 取最小值，所以 $\td{G}{\varepsilon}\big|_{\varepsilon = 0} = 0$。
+
+對泛函做同樣的事。設 $y^*(x)$ 是最好的曲線。取\textbf{任何}一個在兩端等於零的函數 $\eta(x)$（希臘字母 eta），構造一族曲線
+\begin{equation}
+  y(x) = y^*(x) + \varepsilon\,\eta(x), \qquad \eta(a) = \eta(b) = 0 .
+  \label{eq:f2-variation}
+\end{equation}
+\begin{symlist}
+  y^*(x) & 我們要找的最佳曲線（暫時未知） \\
+  \eta(x) & 「擺動的形狀」：任何一個光滑、兩端為零的函數；它決定曲線\textbf{怎樣}被推離最佳曲線 \\
+  \varepsilon & 一個普通的數（可正可負），決定擺動的\textbf{幅度}；$\varepsilon = 0$ 就回到 $y^*$ \\
+  \eta(a) = \eta(b) = 0 & 保證每一條擺動後的曲線仍然通過 A 和 B（端點固定）
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, x=6cm, y=3cm]
+  \draw[->, qmgray] (0,0) -- (1.12,0) node[right] {$x$};
+  \draw[->, qmgray] (0,0) -- (0,1.35) node[above] {$y$};
+  \draw[very thick, qmblue] (0,0) -- (1,1);
+  \foreach \e/\c in {0.1/qmorange!50, 0.2/qmorange!75, 0.3/qmorange, -0.1/qmteal!50, -0.2/qmteal!75, -0.3/qmteal} {
+    \draw[thick, \c, domain=0:1, samples=40] plot (\x, {\x+\e*sin(180*\x)});
+  }
+  \fill (0,0) circle (0.012) node[below left] {A};
+  \fill (1,1) circle (0.012) node[above] {B};
+  \node[qmblue, font=\scriptsize, anchor=west] at (1.03,0.98) {$\varepsilon = 0$：$y^*$};
+  \node[qmorange, font=\scriptsize, anchor=south] at (0.42,0.78) {$\varepsilon = 0.3$};
+  \node[qmteal, font=\scriptsize, anchor=north] at (0.62,0.27) {$\varepsilon = -0.3$};
+  % eta inset
+  \begin{scope}[shift={(1.55,0.25)}, x=2.4cm, y=1.6cm]
+    \draw[->, qmgray] (0,0) -- (1.15,0) node[right] {$x$};
+    \draw[->, qmgray] (0,-0.1) -- (0,1.25) node[above] {$\eta(x)$};
+    \draw[very thick, qmred, domain=0:1, samples=40] plot (\x, {sin(180*\x)});
+    \node[font=\scriptsize] at (0,-0.22) {$a$}; \node[font=\scriptsize] at (1,-0.22) {$b$};
+    \node[font=\scriptsize, align=center] at (0.5,-0.6) {擺動形狀 $\eta(x) = \sin(\pi x)$\\兩端為零};
+  \end{scope}
+\end{tikzpicture}
+\caption{一族「擺動」曲線 $y = x + \varepsilon\sin(\pi x)$。藍色直線是 $\varepsilon = 0$；橙色是 $\varepsilon > 0$（向上拱），綠色是 $\varepsilon < 0$（向下彎）。
+所有曲線都通過 A 和 B，因為擺動形狀 $\eta(x)$ 在兩端為零（右邊小圖）。}
+\label{fig:f2-family}
+\end{figure}
+
+對於\textbf{固定}的 $\eta$，泛函的值只依賴一個數 $\varepsilon$：
+\begin{equation}
+  \Phi(\varepsilon) = J[y^* + \varepsilon\eta] = \int_a^b f\big(x,\ y^* + \varepsilon\eta,\ y^{*\prime} + \varepsilon\eta'\big)\,\dd x .
+  \label{eq:f2-Phi}
+\end{equation}
+\begin{symlist}
+  \Phi(\varepsilon) & 一個\textbf{普通}的一變數函數（希臘字母 phi）：擺動幅度為 $\varepsilon$ 的那條曲線的泛函值 \\
+  y^{*\prime} + \varepsilon\eta' & 擺動後曲線的斜率：$(y^* + \varepsilon\eta)' = y^{*\prime} + \varepsilon\eta'$（$\varepsilon$ 是常數，可以抽出導數外）
+\end{symlist}
+如果 $y^*$ 真是最好的曲線，那麼 $\Phi(\varepsilon)$ 必定在 $\varepsilon = 0$ 取最小值，於是
+\begin{equation}
+  \left.\td{\Phi}{\varepsilon}\right|_{\varepsilon = 0} = 0 \qquad \text{對每一個兩端為零的 } \eta(x) \text{ 都成立。}
+  \label{eq:f2-stationary}
+\end{equation}
+\begin{symlist}
+  \left.\td{\Phi}{\varepsilon}\right|_{\varepsilon = 0} & $\Phi$ 在 $\varepsilon = 0$ 處的導數，叫泛函的\kw{一階變分}{first variation}，常寫成 $\delta J$（讀作「delta J」）
+\end{symlist}
+這一句話把「在無限多條曲線中找最好的一條」，變成了「無數個普通的一變數求極值問題」——每一個 $\eta$ 一個。
+\S\ref{sec:f2-EL} 會把這無數個條件濃縮成一條微分方程。
+
+\subsection{數值實驗：直線附近的擺動}
+
+用長度泛函和圖~\ref{fig:f2-family} 的曲線族 $y = x + \varepsilon\sin(\pi x)$ 做一個數值實驗。
+每一個 $\varepsilon$ 都用電腦計算 $\ell(\varepsilon) = \int_0^1\sqrt{1 + \big(1 + \varepsilon\pi\cos(\pi x)\big)^2}\,\dd x$（數值積分）：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}c|ccccccccc@{}}
+\toprule
+$\varepsilon$ & $-0.4$ & $-0.3$ & $-0.2$ & $-0.1$ & $0$ & $0.1$ & $0.2$ & $0.3$ & $0.4$ \\
+\midrule
+$\ell(\varepsilon)$ & 1.57692 & 1.50127 & 1.45095 & 1.42306 & 1.41421 & 1.42306 & 1.45095 & 1.50127 & 1.57692 \\
+$\ell - \sqrt{2}$ & 0.16271 & 0.08705 & 0.03674 & 0.00884 & 0 & 0.00884 & 0.03674 & 0.08705 & 0.16271 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=6.2cm, xlabel={擺動幅度 $\varepsilon$}, ylabel={長度 $\ell(\varepsilon)$},
+  xmin=-0.45, xmax=0.45, ymin=1.38, ymax=1.62, grid=major, grid style={qmgray!20},
+  tick label style={font=\small}, label style={font=\small}]
+  \addplot[very thick, qmorange, mark=*, mark size=1.8pt] coordinates {(-0.4,1.57692) (-0.3,1.50127) (-0.2,1.45095) (-0.1,1.42306) (0,1.41421) (0.1,1.42306) (0.2,1.45095) (0.3,1.50127) (0.4,1.57692)};
+  \addplot[thick, qmblue, dashed, domain=-0.45:0.45, samples=50] {1.41421+0.8725*x^2};
+  \addplot[thick, qmred, domain=-0.12:0.12] {1.41421};
+  \node[font=\small, qmred] at (axis cs:0,1.398) {①};
+  \node[font=\small, qmorange] at (axis cs:0.32,1.535) {②};
+  \node[font=\small, qmblue, anchor=west] at (axis cs:-0.43,1.6) {③ $\sqrt{2} + 0.87\varepsilon^2$};
+\end{axis}
+\end{tikzpicture}
+\caption{擺動曲線族的長度 $\ell(\varepsilon)$（數值計算）。① 在 $\varepsilon = 0$（直線）處曲線的切線是水平的：$\td{\ell}{\varepsilon} = 0$。
+② 曲線左右對稱，兩邊都向上彎，所以直線是這一族中最短的。③ 在 $\varepsilon = 0$ 附近，$\ell(\varepsilon)$ 幾乎就是一條拋物線 $\sqrt{2} + 0.87\varepsilon^2$——
+長度的增加與 $\varepsilon^2$（不是 $\varepsilon$）成正比。}
+\label{fig:f2-eps-plot}
+\end{figure}
+
+讀圖~\ref{fig:f2-eps-plot} 時留意：
+\begin{itemize}
+  \item[①] 在 $\varepsilon = 0$ 處，切線水平，即 $\left.\td{\ell}{\varepsilon}\right|_{0} = 0$——這就是條件~\eqref{eq:f2-stationary}。
+  \item[②] 曲線兩邊都向上，所以直線在這一族曲線中確實是最短的。但這只是\textbf{一族}；要證明直線比\textbf{所有}曲線都短，需要對\textbf{每一個} $\eta$ 都成立，這正是 \S\ref{sec:f2-EL} 要做的。
+  \item[③] $\varepsilon = 0.1$ 時，長度只增加 0.00884；$\varepsilon = 0.2$ 時增加 0.03674，約為 4 倍。偏離加倍，增加量變 4 倍——典型的「二次」行為。
+        這說明：\textbf{在最佳曲線附近，泛函的值對小擺動極不敏感}（一階的改變是零）。這個性質在光學和量子力學中有深遠的後果。
+\end{itemize}
+
+\subsection{最小值、最大值與駐值}
+
+條件~\eqref{eq:f2-stationary} 只說「一階變分為零」，就像普通函數的 $\td{g}{x} = 0$ 一樣，它不能區分最小值、最大值和\kw{駐點}{stationary point}
+（例如 $g = x^3$ 在 $x = 0$ 處導數為零，但不是極值）。
+所以準確的說法是：滿足 $\delta J = 0$ 的曲線令泛函取\kw{駐值}{stationary value}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \i/\f/\t/\lab in {0/{0.5*\x*\x}/最小值/{如：最短路徑、最速降線}, 1/{-0.5*\x*\x}/最大值/{如：凹面鏡內某些光路}, 2/{0.25*\x*\x*\x}/駐值（非極值）/{如：某些長時間的力學路徑}} {
+    \begin{scope}[xshift=\i*5cm]
+      \draw[->, qmgray] (-1.8,0) -- (1.8,0) node[right] {$\varepsilon$};
+      \draw[->, qmgray] (0,-1.3) -- (0,1.4) node[above] {$\Phi$};
+      \draw[very thick, qmorange, domain=-1.5:1.5, samples=40] plot (\x, \f);
+      \draw[thick, qmred] (-0.5,0) -- (0.5,0);
+      \fill[qmred] (0,0) circle (0.06);
+      \node[font=\small\bfseries] at (0,-1.75) {\t};
+      \node[font=\scriptsize, qmgray] at (0,-2.2) {\lab};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{一階變分為零（紅色水平切線）的三種情況。左：$\Phi$ 兩邊都向上，是最小值；中：兩邊都向下，是最大值；右：一邊上、一邊下，只是駐值。
+本章大部分例子是最小值；第 3 章會看到，力學的「最小」作用量原理其實常常只是駐值。}
+\label{fig:f2-stationary-types}
+\end{figure}
+
+\begin{think}[想一想：只看一族曲線夠嗎？]
+在圖~\ref{fig:f2-eps-plot} 中，我們只試了一種擺動形狀 $\eta = \sin(\pi x)$。如果改用 $\eta = \sin(2\pi x)$（中間一上一下），直線仍然最短嗎？
+這時曲線 $y = x + \varepsilon\sin(2\pi x)$ 的斜率 $1 + 2\pi\varepsilon\cos(2\pi x)$ 在 1 的上下擺動，\textbf{平均值仍然是 1}。
+在斜率小於 1 的地方，$\sqrt{1 + y'^2}$ 其實比 $\sqrt{2}$ \textbf{小}；但函數 $\sqrt{1 + s^2}$ 的圖像向上彎（凸函數），
+斜率增加 $\Delta$ 時多付的，總比斜率減少 $\Delta$ 時省下的多，所以平均起來仍然更長。
+這個「凸函數」論證只對長度泛函管用；要對\textbf{任何}泛函、\textbf{任何} $\eta$ 一次過處理，需要 \S\ref{sec:f2-EL} 的一般方法。
+\end{think}
+
+\conceptcard{泛函與變分}{functional and variation}
+{泛函是「輸入一整條曲線、輸出一個數」的規則，通常寫成 $J[y] = \int_a^b f(x, y, y')\,\dd x$。
+ 變分是把曲線輕輕改變 $y \to y + \varepsilon\eta$，看泛函的值怎樣改變；一階變分 $\delta J = \left.\td{\Phi}{\varepsilon}\right|_0$ 為零的曲線，就是候選的最佳曲線。}
+{由 $(0, 0)$ 到 $(1, 1)$：直線長 1.414，拋物線 $y = x^2$ 長 1.479，四分一圓長 1.571；
+ 把直線擺動 $\varepsilon = 0.1$（$\eta = \sin\pi x$），長度只增加 0.009。}
+{所有「最佳化」問題：路線規劃、天線和光學鏡片的形狀設計、飛機機翼形狀、橋拱設計；物理中的最小作用量原理（第 3 章）、
+ 量子力學的變分法求基態能量（冊E 第 12 章）。}
+{\textbf{考試總分。}一份試卷有很多題（曲線上的很多點），每題的得分（$f\,\dd x$）只取決於那一題怎樣答；總分（泛函）是各題得分之和。
+ 「變分」就像把答案輕輕改一點，看總分升還是跌；如果怎樣小改都不能令總分再升，那份答卷就已經是「最佳答卷」。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「泛函就是函數的函數，例如 $\sin(x^2)$」]
+\textbf{不是。}$\sin(x^2)$ 是\kw{複合函數}{composite function}：輸入一個數 $x$，輸出一個數。泛函的輸入是\textbf{整個函數}，
+例如 $\int_0^1 \big(y(x)\big)^2\,\dd x$：要知道 $y$ 在 0 到 1 之間\textbf{每一點}的值，才能算出答案。
+\end{think}
+
+\begin{think}[常見誤解二：「$y$ 和 $y'$ 互相有關，所以 $f(x, y, y')$ 不能把它們當作三個獨立變數」]
+這是本章最常見的困惑。對\textbf{某一條特定曲線}而言，$y'$ 確實由 $y$ 決定。但 $f$ 本身只是一個普通的三變數函數，例如 $f(u, v, w) = \frac{\sqrt{1 + w^2}}{\sqrt{v}}$；
+「把第二個位置代入 $y(x)$、第三個位置代入 $y'(x)$」是\textbf{之後}才做的事。所以求 $\pd{f}{y}$ 時把 $y'$ 當常數、求 $\pd{f}{y'}$ 時把 $y$ 當常數，是完全合理的。
+類比：計程車車費 $=$ 起錶 $+$ 每公里收費 $\times$ 距離 $+$ 每分鐘收費 $\times$ 時間。對某一次行程，距離和時間互相有關（塞車），
+但「車費公式」本身仍然可以分開問「多一公里貴多少」和「多一分鐘貴多少」。
+\end{think}
+
+\begin{simplebox}
+泛函是一部「評分機」：把整條曲線放進去，它吐出一個分數。為了找出分數最低的曲線，我們把候選曲線輕輕推一推（$y^* + \varepsilon\eta$），
+看分數怎樣變。如果怎樣推，分數一開始都不會下降（一階的改變是零），那條曲線就是候選答案。這和「山谷底部的地面是平的」是同一個道理。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 泛函 $J[y] = \int_a^b f(x, y, y')\,\dd x$：輸入整條曲線，輸出一個數；端點固定。
+  \item 四個重要泛函：長度 $\int\sqrt{1 + y'^2}\,\dd x$；下滑時間 $\int\frac{\sqrt{1 + y'^2}}{\sqrt{2gy}}\,\dd x$；旋轉面積 $2\pi\int y\sqrt{1 + y'^2}\,\dd x$；鏈條位能 $\rho g\int y\sqrt{1 + y'^2}\,\dd x$。
+  \item 擺動法：$y = y^* + \varepsilon\eta$，$\eta(a) = \eta(b) = 0$；最佳曲線滿足 $\left.\td{\Phi}{\varepsilon}\right|_0 = 0$ 對每個 $\eta$ 成立。
+  \item 一階變分為零只保證「駐值」；在最佳曲線附近，泛函的改變與 $\varepsilon^2$ 成正比。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{把路徑切成 $N$ 段：一個可以數的方法}
+\label{sec:f2-discrete}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節把「最好的曲線」翻譯成「對每一個擺動 $\eta$，一階變分都是零」。但「每一個 $\eta$」有無限多個，曲線上的點也有無限多個，感覺很抽象。
+本節用一個完全具體、可以數的方法：把曲線換成一條由 $N$ 段直線組成的折線。折線只有 $N - 1$ 個可以自由移動的轉折點，
+所以泛函變成一個有 $N - 1$ 個變數的普通函數——而多變數求極值，冊A 第 9 章已經學過。
+\end{bridge}
+
+\subsection{工具重溫：偏導數與多變數求極值}
+
+\begin{mathnote}[偏導數與多變數函數的極值（冊A 第 9 章）]
+\textbf{偏導數。}函數 $g(u, v)$ 有兩個變數。\kw{偏導數}{partial derivative} $\pd{g}{u}$ 的意思是：\textbf{把 $v$ 當作常數}，只對 $u$ 求導。
+例如 $g = u^2 v + 3v^2$：
+\[
+  \pd{g}{u} = 2uv \quad(\text{$v$ 當常數，$3v^2$ 的導數是零}),\qquad
+  \pd{g}{v} = u^2 + 6v \quad(\text{$u$ 當常數}).
+\]
+本冊一律用分數線寫偏導數 $\pd{g}{u}$；彎曲的 $\partial$（讀作「partial」）提醒我們「其他變數不動」。
+
+\textbf{多變數求極值。}若 $(u^*, v^*)$ 是 $g$ 的最小值點，那麼只動 $u$ 時 $g$ 不能再減小，只動 $v$ 時也不能，所以
+\[
+  \pd{g}{u} = 0 \quad\text{和}\quad \pd{g}{v} = 0 \quad\text{同時成立。}
+\]
+有 $n$ 個變數，就有 $n$ 條方程：每一個偏導數都等於零。幾何上，這是「山谷底部，向任何方向看地面都是平的」。
+\end{mathnote}
+
+\subsection{基本想法：用折線代替曲線}
+
+把區間 $a \le x \le b$ 平均切成 $N$ 段，每段寬
+\begin{equation}
+  \Delta x = \frac{b - a}{N} ,\qquad x_k = a + k\,\Delta x \quad (k = 0, 1, 2, \dots, N) .
+  \label{eq:f2-grid}
+\end{equation}
+\begin{symlist}
+  N & 把區間切成的段數（正整數）；$N$ 越大，折線越接近光滑曲線 \\
+  \Delta x & 每段的水平寬度（m） \\
+  x_k & 第 $k$ 個分點的水平位置；$x_0 = a$（起點），$x_N = b$（終點）
+\end{symlist}
+在每個分點 $x_k$ 上選一個高度 $y_k$，再用直線把相鄰的點連起來，得到一條折線（圖~\ref{fig:f2-polyline}）。
+兩個端點的高度是固定的：$y_0 = y_A$，$y_N = y_B$。中間的 $N - 1$ 個高度 $y_1, y_2, \dots, y_{N-1}$ 可以自由選擇——
+\textbf{它們就是我們的變數}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, x=1.8cm, y=1.4cm]
+  \draw[->, qmgray] (-0.2,0) -- (6.5,0) node[right] {$x$};
+  \draw[->, qmgray] (0,-0.2) -- (0,3.4) node[above] {$y$};
+  \foreach \k/\y in {0/0.4, 1/1.5, 2/1.9, 3/2.6, 4/2.4, 5/2.9, 6/2.7} {
+    \coordinate (P\k) at (\k,\y);
+    \draw[qmgray!60, densely dotted] (\k,0) -- (\k,\y);
+    \node[below, font=\scriptsize] at (\k,0) {$x_{\k}$};
+  }
+  \draw[very thick, qmorange] (P0) -- (P1) -- (P2) -- (P3) -- (P4) -- (P5) -- (P6);
+  \draw[thick, qmblue, dashed, smooth] plot coordinates {(0,0.4) (0.5,1.05) (1,1.45) (2,2.0) (3,2.45) (4,2.6) (5,2.75) (6,2.7)};
+  \fill (P0) circle (0.06) node[left] {A，$y_0$ 固定};
+  \fill (P6) circle (0.06) node[right] {B，$y_6$ 固定};
+  \foreach \k in {1,...,5} {
+    \fill[qmred] (P\k) circle (0.06);
+    \draw[<->, qmred, thick] ($(P\k)+(0,-0.42)$) -- ($(P\k)+(0,0.42)$);
+    \node[qmred, font=\scriptsize, anchor=west] at ($(P\k)+(0.06,0.32)$) {$y_{\k}$};
+  }
+  \draw[<->, qmgray] (2,-0.6) -- (3,-0.6) node[midway, below, font=\scriptsize] {$\Delta x$};
+\end{tikzpicture}
+\caption{用 $N = 6$ 段折線（橙色）代替一條光滑曲線（藍色虛線）。端點 A、B 的高度固定；紅色的 5 個轉折點可以上下移動（紅色雙箭頭），
+它們的高度 $y_1, \dots, y_5$ 就是 5 個普通變數。泛函 $J[y]$ 因此變成一個 5 變數函數 $J_6(y_1, \dots, y_5)$。}
+\label{fig:f2-polyline}
+\end{figure}
+
+對一條折線，泛函的值可以用簡單的代數算出來（每一段都是直線！）。於是
+\begin{equation}
+  J[y] \;\approx\; J_N(y_1, y_2, \dots, y_{N-1}) ,
+  \label{eq:f2-JN}
+\end{equation}
+\begin{symlist}
+  J_N & 折線版本的泛函：一個有 $N - 1$ 個變數的\textbf{普通函數} \\
+  y_1, \dots, y_{N-1} & 中間各轉折點的高度（m），是可以自由選擇的變數
+\end{symlist}
+最好的折線滿足 $N - 1$ 條方程：
+\begin{equation}
+  \pd{J_N}{y_1} = 0,\quad \pd{J_N}{y_2} = 0,\quad \dots,\quad \pd{J_N}{y_{N-1}} = 0 .
+  \label{eq:f2-JN-cond}
+\end{equation}
+\begin{symlist}
+  \pd{J_N}{y_j} & 只移動第 $j$ 個轉折點（其他點不動）時，泛函值的變化率
+\end{symlist}
+最後讓 $N \to \infty$，最好的折線就趨向最好的曲線。這就是本節的全部想法。它的歷史比歐拉—拉格朗日方程還早：
+歐拉在 1744 年的著作中，正是用這種「折線法」得到他的方程；後來拉格朗日才發明了 \S\ref{sec:f2-EL} 的擺動法。
+
+\subsection{熱身：$N = 2$ 的最短路徑}
+
+取 A$(0, 0)$、B$(2, 1)$，切成兩段，$\Delta x = 1$。中間只有一個轉折點 $(1, y_1)$。兩段的長度由畢氏定理得
+\begin{equation}
+  \ell_2(y_1) = \sqrt{1 + y_1^2} + \sqrt{1 + (1 - y_1)^2} .
+  \label{eq:f2-l2}
+\end{equation}
+\begin{symlist}
+  \ell_2(y_1) & 兩段折線的總長度（m），只有一個變數 $y_1$ \\
+  y_1 & 轉折點的高度（m） \\
+  \sqrt{1 + y_1^2} & 第一段：水平 1、垂直 $y_1$ \\
+  \sqrt{1 + (1 - y_1)^2} & 第二段：水平 1、垂直 $1 - y_1$
+\end{symlist}
+逐點計算：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}c|ccccccc@{}}
+\toprule
+$y_1$ & $-0.5$ & 0 & 0.25 & 0.5 & 0.75 & 1 & 1.5 \\
+\midrule
+$\ell_2$ & 2.9208 & 2.4142 & 2.2808 & \textbf{2.2361} & 2.2808 & 2.4142 & 2.9208 \\
+\bottomrule
+\end{tabular}
+\end{center}
+最小值在 $y_1 = 0.5$，即轉折點正好在 A、B 連線的中點上，折線變成直線，長度 $\sqrt{5} \approx 2.2361$。
+
+用微分驗證。由鏈式法則 $\td{}{y_1}\sqrt{u} = \frac{1}{2\sqrt{u}}\td{u}{y_1}$：
+\[
+  \td{\ell_2}{y_1} = \frac{2y_1}{2\sqrt{1 + y_1^2}} + \frac{2(1 - y_1)\cdot(-1)}{2\sqrt{1 + (1 - y_1)^2}}
+                  = \frac{y_1}{\sqrt{1 + y_1^2}} - \frac{1 - y_1}{\sqrt{1 + (1 - y_1)^2}} .
+\]
+令它等於零：$\frac{y_1}{\sqrt{1 + y_1^2}} = \frac{1 - y_1}{\sqrt{1 + (1 - y_1)^2}}$。
+左邊是第一段的「垂直 $\div$ 斜邊」，即第一段與水平線夾角 $\alpha_1$ 的正弦；右邊是第二段的 $\sin\alpha_2$。
+所以條件是 $\sin\alpha_1 = \sin\alpha_2$：\textbf{兩段的傾角相同}。由於函數 $\frac{u}{\sqrt{1 + u^2}}$ 隨 $u$ 增加而增加，
+這要求 $y_1 = 1 - y_1$，即 $y_1 = 0.5$。
+
+\subsection{一般的 $N$：最短路徑是直線}
+
+現在讓 $N$ 任意。第 $k$ 段由 $(x_{k-1}, y_{k-1})$ 到 $(x_k, y_k)$，長度 $l_k = \sqrt{(\Delta x)^2 + (y_k - y_{k-1})^2}$。總長度
+\begin{equation}
+  \ell_N(y_1, \dots, y_{N-1}) = \sum_{k=1}^{N} \sqrt{(\Delta x)^2 + (y_k - y_{k-1})^2} .
+  \label{eq:f2-lN}
+\end{equation}
+\begin{symlist}
+  \sum_{k=1}^{N} & 把 $k = 1, 2, \dots, N$ 各段加起來（冊A 第 1 章的求和符號） \\
+  l_k & 第 $k$ 段的長度（m） \\
+  y_k - y_{k-1} & 第 $k$ 段的高度差（m）
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, x=2.2cm, y=1.6cm]
+  \coordinate (A) at (0,0.5); \coordinate (B) at (1,1.6); \coordinate (C) at (2,1.9);
+  \coordinate (D) at (3,2.4); \coordinate (E) at (4,2.7);
+  \draw[thick, qmgray] (A) -- (B);
+  \draw[very thick, qmorange] (B) -- (C) node[midway, above left, font=\scriptsize] {第 $j$ 段 $l_j$};
+  \draw[very thick, qmteal] (C) -- (D) node[midway, above left, font=\scriptsize] {第 $j+1$ 段 $l_{j+1}$};
+  \draw[thick, qmgray] (D) -- (E);
+  \fill (A) circle (0.05); \fill (B) circle (0.05); \fill[qmred] (C) circle (0.07); \fill (D) circle (0.05); \fill (E) circle (0.05);
+  \node[below, font=\scriptsize] at (B) {$y_{j-1}$};
+  \node[below right, font=\scriptsize, qmred] at (C) {$y_j$};
+  \node[below, font=\scriptsize] at (D) {$y_{j+1}$};
+  \draw[<->, qmred, thick] (2,1.45) -- (2,2.35);
+  \node[align=left, font=\scriptsize, anchor=west] at (4.2,1.6) {移動 $y_j$ 時，\\只有第 $j$ 段和第 $j+1$ 段\\的長度改變；\\其他各段不受影響。};
+\end{tikzpicture}
+\caption{「只與鄰居有關」：第 $j$ 個轉折點 $y_j$ 只出現在它左邊（第 $j$ 段）和右邊（第 $j+1$ 段）兩段之中。
+所以 $\pd{\ell_N}{y_j}$ 只有兩項。這是「泛函由局部貢獻加起來」的直接後果，也是歐拉—拉格朗日方程是一條\textbf{微分}方程的原因。}
+\label{fig:f2-neighbours}
+\end{figure}
+
+對 $y_j$ 求偏導數（其他 $y$ 全部當常數）。和式中只有 $k = j$ 和 $k = j + 1$ 兩項含 $y_j$（圖~\ref{fig:f2-neighbours}）：
+\begin{align}
+  \pd{\ell_N}{y_j} &= \pd{}{y_j}\sqrt{(\Delta x)^2 + (y_j - y_{j-1})^2} + \pd{}{y_j}\sqrt{(\Delta x)^2 + (y_{j+1} - y_j)^2} \notag\\
+  &= \frac{y_j - y_{j-1}}{l_j} - \frac{y_{j+1} - y_j}{l_{j+1}} .
+  \label{eq:f2-lN-partial}
+\end{align}
+\begin{symlist}
+  \frac{y_j - y_{j-1}}{l_j} & 第 $j$ 段的「垂直 $\div$ 斜邊」，即該段傾角 $\alpha_j$ 的正弦 $\sin\alpha_j$ \\
+  \frac{y_{j+1} - y_j}{l_{j+1}} & 第 $j + 1$ 段的 $\sin\alpha_{j+1}$；第二項的負號來自 $\pd{}{y_j}(y_{j+1} - y_j) = -1$
+\end{symlist}
+令每一個偏導數為零，得 $\sin\alpha_j = \sin\alpha_{j+1}$，對 $j = 1, 2, \dots, N - 1$ 都成立。所以
+\[
+  \sin\alpha_1 = \sin\alpha_2 = \cdots = \sin\alpha_N :
+\]
+\textbf{所有段的傾角都相同}——折線是一條直線。這個結論對\textbf{每一個} $N$ 都成立，所以 $N \to \infty$ 時，最短的曲線也是直線。
+
+這已經是「平面上兩點間直線最短」的一個證明（雖然我們假設了曲線可以寫成 $y(x)$，並用折線逼近）。
+留意證明的結構：每一個轉折點的條件只牽涉它和左右兩個鄰居，條件是「左邊的某個量 $=$ 右邊的同一個量」——這個量沿着整條曲線保持不變。
+
+\begin{example}[$N = 3$ 的最短路徑：解聯立方程]
+A$(0, 0)$、B$(3, 6)$，$N = 3$，$\Delta x = 1$，變數 $y_1$、$y_2$。寫出兩條極值條件，並證明解是 $y_1 = 2$、$y_2 = 4$。
+\begin{solution}
+$\ell_3 = \sqrt{1 + y_1^2} + \sqrt{1 + (y_2 - y_1)^2} + \sqrt{1 + (6 - y_2)^2}$。由式~\eqref{eq:f2-lN-partial}：
+\[
+  \pd{\ell_3}{y_1} = \frac{y_1}{l_1} - \frac{y_2 - y_1}{l_2} = 0 , \qquad
+  \pd{\ell_3}{y_2} = \frac{y_2 - y_1}{l_2} - \frac{6 - y_2}{l_3} = 0 .
+\]
+代入 $y_1 = 2$、$y_2 = 4$：三段的高度差都是 2，長度都是 $l = \sqrt{1 + 4} = \sqrt{5}$，所以 $\frac{2}{\sqrt{5}} - \frac{2}{\sqrt{5}} = 0$，兩條方程都成立。
+由正文的論證，傾角相同只能是高度差相同，所以這是唯一的解。最短長度 $3\sqrt{5} = \sqrt{45} \approx 6.708$，正是 A、B 之間的直線距離 $\sqrt{3^2 + 6^2}$ $\checkmark$。
+\end{solution}
+\end{example}
+
+\subsection{最速降線：一段直線的下滑時間}
+
+現在用同一方法處理真正困難的問題：最速降線。第一步，要能算出珠子沿\textbf{一段直線}下滑所需的時間。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[qmgray, thick] (0,0) -- (7,0) node[right] {A 的高度（$y = 0$）};
+  \coordinate (P) at (1,-1.0); \coordinate (Q) at (5.5,-3.0);
+  \draw[very thick, qmorange] (P) -- (Q) node[midway, above right] {長度 $l$};
+  \fill (P) circle (0.07); \fill (Q) circle (0.07);
+  \draw[dashed, qmgray] (P) -- (1,0); \draw[dashed, qmgray] (Q) -- (5.5,0);
+  \draw[<->, qmblue] (0.6,0) -- (0.6,-1.0) node[midway, left] {$y_1$};
+  \draw[<->, qmblue] (6.0,0) -- (6.0,-3.0) node[midway, right] {$y_2$};
+  \draw[->, thick, qmred] (P) -- ($(P)!0.9cm!(Q)$) node[above, font=\scriptsize] {$v_1$};
+  \draw[->, thick, qmred] (Q) -- ($(Q)!-1.5cm!(P)$) node[above, font=\scriptsize] {$v_2$};
+  \node[align=left, font=\scriptsize, anchor=north west] at (0.2,-3.75) {$v_1 = \sqrt{2gy_1}$，$v_2 = \sqrt{2gy_2}$（能量守恆）；直線上加速度不變，\\所以平均速率 $= \frac{v_1 + v_2}{2}$，時間 $t = \frac{2l}{v_1 + v_2}$};
+\end{tikzpicture}
+\caption{珠子沿一段直線由深度 $y_1$ 滑到深度 $y_2$。在直線上，沿斜面方向的重力分量不變，所以加速度不變（冊B 第 2 章的等加速運動），
+平均速率就是首末速率的平均。}
+\label{fig:f2-segment}
+\end{figure}
+
+設一段直線由深度 $y_1$ 到深度 $y_2$，長度 $l$。由能量守恆（式~\eqref{eq:f2-v-depth}），兩端的速率是 $v_1 = \sqrt{2gy_1}$、$v_2 = \sqrt{2gy_2}$。
+在一段直線上，重力沿斜面的分量 $mg\sin\alpha$ 不變（$\alpha$ 是傾角），所以加速度不變。冊B 第 2 章：等加速運動中，平均速度 $= \frac{\text{初速} + \text{末速}}{2}$。所以
+\begin{equation}
+  t = \frac{l}{\frac{1}{2}(v_1 + v_2)} = \frac{2l}{\sqrt{2gy_1} + \sqrt{2gy_2}} .
+  \label{eq:f2-segment-time}
+\end{equation}
+\begin{symlist}
+  t & 沿這段直線下滑的時間（s） \\
+  l & 這段直線的長度（m），由畢氏定理 $l = \sqrt{(\Delta x)^2 + (y_2 - y_1)^2}$ \\
+  y_1,\ y_2 & 兩端在起點 A 以下的深度（m） \\
+  v_1,\ v_2 & 兩端的速率（\si{\metre\per\second}），由能量守恆
+\end{symlist}
+這條公式即使對水平段（$y_1 = y_2$，$t = \frac{l}{v}$）或略為向上的段（只要 $y_2 > 0$）也成立。它是本節最速降線計算的全部「物理」；其餘都是代數。
+
+\begin{example}[$N = 1$：沿直線滑下]
+A 是原點，B 在水平 \SI{2}{m}、深度 \SI{1}{m} 處（本節一直用這組數據），$g = \SI{9.8}{\metre\per\second\squared}$。求沿直線 AB 的時間。
+\begin{solution}
+$l = \sqrt{2^2 + 1^2} = \sqrt{5} = \SI{2.236}{m}$；$v_A = 0$，$v_B = \sqrt{2 \times 9.8 \times 1} = \SI{4.427}{\metre\per\second}$。
+由式~\eqref{eq:f2-segment-time}：$t = \frac{2 \times 2.236}{0 + 4.427} = \SI{1.010}{s}$。
+（驗算：加速度 $a = g\sin\alpha = 9.8 \times \frac{1}{\sqrt{5}} = \SI{4.383}{\metre\per\second\squared}$，$l = \frac{1}{2}at^2$ 給 $t = \sqrt{\frac{2 \times 2.236}{4.383}} = \SI{1.010}{s}$ $\checkmark$。）
+\end{solution}
+\end{example}
+
+\subsection{最速降線，$N = 2$：親手計算}
+
+把 AB 之間的水平距離切成兩段，轉折點在 $x_1 = \SI{1}{m}$，深度 $y_1$ 待定。總時間是兩段時間之和：
+\begin{equation}
+  T_2(y_1) = \frac{2\sqrt{1 + y_1^2}}{0 + \sqrt{2gy_1}} + \frac{2\sqrt{1 + (1 - y_1)^2}}{\sqrt{2gy_1} + \sqrt{2g \times 1}} .
+  \label{eq:f2-T2}
+\end{equation}
+\begin{symlist}
+  T_2(y_1) & 兩段折線的總下滑時間（s），只有一個變數 $y_1$ \\
+  \sqrt{1 + y_1^2} & 第一段長度：水平 \SI{1}{m}，由深度 0 到 $y_1$ \\
+  \sqrt{1 + (1 - y_1)^2} & 第二段長度：水平 \SI{1}{m}，由深度 $y_1$ 到 B 的深度 \SI{1}{m}（若 $y_1 > 1$，第二段是向上的）
+\end{symlist}
+
+\begin{example}[$N = 2$：轉折點深 \SI{1}{m} 時的下滑時間]
+用式~\eqref{eq:f2-T2} 計算 $y_1 = \SI{1}{m}$ 和 $y_1 = \SI{0.5}{m}$ 時的 $T_2$。
+\begin{solution}
+$y_1 = 1$：第一段 $l = \sqrt{2} = 1.4142$，$v$ 由 0 增至 4.427，$t_1 = \frac{2 \times 1.4142}{4.427} = 0.6389$；
+第二段是水平的，$l = 1$，$v = 4.427$，$t_2 = \frac{1}{4.427} = 0.2259$。合計 $T_2 = \SI{0.8648}{s}$。
+
+$y_1 = 0.5$：轉折點正好在直線 AB 上。第一段 $l = \sqrt{1.25} = 1.1180$，$v_1 = \sqrt{9.8} = 3.130$，$t_1 = \frac{2 \times 1.1180}{3.130} = 0.7143$；
+第二段 $l = 1.1180$，$t_2 = \frac{2 \times 1.1180}{3.130 + 4.427} = 0.2959$。合計 \SI{1.0102}{s}——就是直線的時間（兩段共線）。
+\end{solution}
+\end{example}
+
+把更多 $y_1$ 值代入（用計算機逐一計算）：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}c|cccccccc@{}}
+\toprule
+$y_1$ (m) & 0.50 & 0.75 & 1.00 & \textbf{1.10} & 1.25 & 1.50 & 1.75 & 2.00 \\
+\midrule
+$T_2$ (s) & 1.0102 & 0.9016 & 0.8648 & \textbf{0.8619} & 0.8667 & 0.8920 & 0.9314 & 0.9789 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=6cm, xlabel={轉折點深度 $y_1$ (m)}, ylabel={$T_2$ (s)},
+  xmin=0.4, xmax=2.1, ymin=0.84, ymax=1.03, grid=major, grid style={qmgray!20},
+  tick label style={font=\small}, label style={font=\small}]
+  \addplot[very thick, qmorange, smooth, mark=*, mark size=1.5pt] coordinates {(0.5,1.0102) (0.75,0.9016) (1.0,0.8648) (1.104,0.8619) (1.25,0.8667) (1.5,0.8920) (1.75,0.9314) (2.0,0.9789)};
+  \draw[qmred, thick, dashed] (axis cs:1.104,0.84) -- (axis cs:1.104,0.8619);
+  \node[font=\small, qmred, anchor=south west] at (axis cs:1.12,0.846) {①};
+  \node[font=\small, qmgray, anchor=south] at (axis cs:0.55,1.0102) {②};
+  \draw[qmblue, thick, dashed] (axis cs:1.0,0.84) -- (axis cs:1.0,1.03);
+  \node[font=\small, qmblue, anchor=north east] at (axis cs:0.99,1.025) {③};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth, font=\small, x=1.9cm, y=1.9cm]
+  \draw[->, qmgray] (-0.05,0) -- (2.3,0) node[right] {$x$};
+  \draw[->, qmgray] (0,0.1) -- (0,-1.4) node[below] {$y$};
+  \draw[thick, qmgray] (0,0) -- (2,-1);
+  \draw[very thick, qmorange] (0,0) -- (1,-1.104) -- (2,-1);
+  \draw[qmblue, dashed] (0,-1) -- (2.2,-1);
+  \fill (0,0) circle (0.03) node[above left] {A};
+  \fill (2,-1) circle (0.03) node[above right] {B};
+  \fill[qmred] (1,-1.104) circle (0.035);
+  \node[font=\scriptsize, qmred, anchor=north east] at (0.97,-1.12) {$y_1 = 1.104$};
+  \node[font=\scriptsize, qmblue, anchor=south west] at (0.03,-0.99) {B 的深度};
+  \node[font=\scriptsize, qmgray, anchor=south west] at (0.9,-0.45) {直線 \SI{1.010}{s}};
+  \node[font=\scriptsize, qmorange, anchor=north west] at (1.12,-1.1) {\SI{0.862}{s}};
+\end{tikzpicture}
+\caption{左：兩段折線的下滑時間 $T_2$ 隨轉折點深度 $y_1$ 的變化（數值計算）。① 最小值在 $y_1 \approx \SI{1.104}{m}$，$T_2 \approx \SI{0.862}{s}$；
+② $y_1 = 0.5$ 時折線變成直線，時間 \SI{1.010}{s}；③ 藍色虛線是 B 的深度 \SI{1}{m}——最佳轉折點\textbf{比 B 還深}。
+右：最佳的兩段折線（橙色）與直線（灰色）。}
+\label{fig:f2-T2}
+\end{figure}
+
+讀圖~\ref{fig:f2-T2}：
+\begin{itemize}
+  \item[①] 最小值在 $y_1 \approx \SI{1.104}{m}$。只用兩段直線，時間已由 \SI{1.010}{s} 降到 \SI{0.862}{s}，省了 15\%。
+  \item[②] $y_1 = 0.5$ 對應直線——它在這條曲線上的位置很高，遠離最小值。
+  \item[③] 最佳的轉折點比 B 還低 \SI{10}{cm}！珠子先衝到比終點更低的地方取得高速，再沿第二段略為向上滑到 B。
+        這已經預告了擺線「先沉到 B 以下」的特徵（圖~\ref{fig:f2-race}）。
+\end{itemize}
+
+\subsection{$N = 3, 4, 8, \dots, 128$：讓電腦做}
+
+$N = 2$ 只有一個變數，可以逐點試。$N = 8$ 有 7 個變數，逐點試就不可能了（每個變數試 10 個值，要試 $10^7$ 次）。
+電腦用的方法叫\kw{梯度下降}{gradient descent}，原理很簡單：
+\begin{enumerate}
+  \item 先猜一組高度 $(y_1, \dots, y_{N-1})$；
+  \item 計算全部偏導數 $\pd{T_N}{y_j}$——每一個都告訴我們「把第 $j$ 個點向下移一點，時間增加還是減少」；
+  \item 把每一個點都向「時間減少」的方向移一小步；
+  \item 重複第 2、3 步，直到所有偏導數都（幾乎）等於零。
+\end{enumerate}
+這就像在漆黑的山上找谷底：每一步都向最陡的下坡方向走。本節的數值用 Python 的 \texttt{scipy.optimize.minimize}（梯度下降的一個改良版）計算，
+每一段的時間用式~\eqref{eq:f2-segment-time} 精確計算。結果如下（擺線的時間 \SI{0.80597}{s} 在 \S\ref{sec:f2-examples} 推導）：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}r|r|c|c|c@{}}
+\toprule
+$N$ & 變數個數 & 最佳折線時間 $T_N$ (s) & 與擺線之差 $T_N - T_{\text{擺線}}$ (s) & $N \times (T_N - T_{\text{擺線}})$ \\
+\midrule
+1 & 0 & 1.01015 & 0.20418 & 0.204 \\
+2 & 1 & 0.86192 & 0.05594 & 0.112 \\
+3 & 2 & 0.83881 & 0.03284 & 0.099 \\
+4 & 3 & 0.82907 & 0.02309 & 0.092 \\
+6 & 5 & 0.82036 & 0.01439 & 0.086 \\
+8 & 7 & 0.81637 & 0.01040 & 0.083 \\
+16 & 15 & 0.81086 & 0.00488 & 0.078 \\
+32 & 31 & 0.80832 & 0.00235 & 0.075 \\
+64 & 63 & 0.80712 & 0.00115 & 0.073 \\
+128 & 127 & 0.80654 & 0.00056 & 0.072 \\
+\midrule
+$\infty$ & $\infty$ & 0.80597（擺線） & 0 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=6.2cm, xmode=log, log basis x=2, xlabel={段數 $N$}, ylabel={$T_N$ (s)},
+  xmin=0.8, xmax=160, ymin=0.79, ymax=1.03, grid=major, grid style={qmgray!20},
+  xtick={1,2,4,8,16,32,64,128}, xticklabels={1,2,4,8,16,32,64,128},
+  tick label style={font=\small}, label style={font=\small}]
+  \addplot[very thick, qmorange, mark=*, mark size=1.6pt] coordinates {(1,1.01015) (2,0.86192) (3,0.83881) (4,0.82907) (6,0.82036) (8,0.81637) (16,0.81086) (32,0.80832) (64,0.80712) (128,0.80654)};
+  \addplot[thick, qmblue, dashed, domain=0.8:160] {0.80597};
+  \node[font=\small, qmblue, anchor=south east] at (axis cs:150,0.8065) {② 擺線 0.806};
+  \node[font=\small, qmorange, anchor=west] at (axis cs:1.1,1.0) {① 直線};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm, height=6.2cm, xmode=log, ymode=log, log basis x=2, xlabel={段數 $N$}, ylabel={誤差 $T_N - T_{\text{擺線}}$ (s)},
+  xmin=0.8, xmax=160, ymin=0.0003, ymax=0.4, grid=major, grid style={qmgray!20},
+  xtick={1,2,4,8,16,32,64,128}, xticklabels={1,2,4,8,16,32,64,128},
+  tick label style={font=\small}, label style={font=\small}]
+  \addplot[very thick, qmorange, mark=*, mark size=1.6pt] coordinates {(1,0.20418) (2,0.05594) (3,0.03284) (4,0.02309) (6,0.01439) (8,0.01040) (16,0.00488) (32,0.00235) (64,0.00115) (128,0.00056)};
+  \addplot[thick, qmblue, dashed, domain=1.5:160] {0.072/x};
+  \node[font=\small, qmblue, anchor=south west] at (axis cs:10,0.009) {③ $\frac{0.072}{N}$};
+\end{axis}
+\end{tikzpicture}
+\caption{最佳 $N$ 段折線的下滑時間（數值計算）。左：$T_N$ 隨 $N$ 下降，① 由直線的 \SI{1.010}{s} 開始，② 逼近擺線的 \SI{0.806}{s}（藍色虛線）。
+右：誤差的雙對數圖。各點幾乎落在一條斜率為 $-1$ 的直線上，③ 即誤差 $\approx \frac{0.072}{N}$：段數加倍，誤差減半。}
+\label{fig:f2-convergence}
+\end{figure}
+
+讀圖~\ref{fig:f2-convergence}：
+\begin{itemize}
+  \item[①②] $T_N$ 單調下降，並且永遠高於擺線的時間：折線是曲線的一個「受限制的版本」，不可能比最好的曲線更快。
+        $N = 8$ 時已經只比擺線慢 1.3\%。
+  \item[③] 右圖的縱軸和橫軸都是對數尺（冊A 第 2 章）。直線的斜率 $-1$ 表示誤差 $\propto N^{-1}$。
+        表中最後一欄 $N \times$ 誤差趨向一個常數（約 0.072），就是這個意思。
+\end{itemize}
+為什麼誤差只按 $\frac{1}{N}$ 減少，而不是像弧長例題那樣按 $\frac{1}{N^2}$？原因在起點：擺線在 A 處是\textbf{垂直}的，珠子由靜止開始；
+折線的第一段卻有一定的斜度，無法跟上起點附近極陡的曲線，而起點附近速率很小，每一點偏差都「很貴」。這是一個數值上的細節，不影響結論。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, x=5cm, y=5cm]
+  \draw[->, qmgray] (-0.03,0) -- (2.12,0) node[right] {$x$ (m)};
+  \draw[->, qmgray] (0,0.05) -- (0,-1.18) node[below] {$y$ (m)};
+  \foreach \x in {0.5,1,1.5,2} { \draw[qmgray] (\x,0.015) -- (\x,-0.015); \node[above, font=\scriptsize] at (\x,0.015) {\x}; }
+  \foreach \y in {0.5,1} { \draw[qmgray] (0.015,-\y) -- (-0.015,-\y); \node[left, font=\scriptsize] at (-0.015,-\y) {\y}; }
+  \draw[very thick, qmblue!70] plot coordinates {(0.000,-0.000) (0.000,-0.002) (0.000,-0.008) (0.002,-0.018) (0.004,-0.032) (0.007,-0.049) (0.012,-0.070) (0.020,-0.094) (0.029,-0.122) (0.041,-0.153) (0.056,-0.187) (0.074,-0.223) (0.095,-0.261) (0.120,-0.301) (0.148,-0.343) (0.180,-0.387) (0.216,-0.431) (0.256,-0.476) (0.299,-0.521) (0.347,-0.567) (0.399,-0.612) (0.454,-0.656) (0.514,-0.699) (0.577,-0.741) (0.644,-0.781) (0.714,-0.819) (0.787,-0.854) (0.863,-0.887) (0.943,-0.917) (1.024,-0.945) (1.108,-0.969) (1.194,-0.989) (1.282,-1.006) (1.370,-1.019) (1.460,-1.028) (1.551,-1.033) (1.641,-1.034) (1.732,-1.032) (1.822,-1.025) (1.912,-1.014) (2.000,-1.000)};
+  \draw[thick, qmgreen, mark=square*, mark size=1.4pt] plot coordinates {(0,0) (0.5,-0.7908) (1.0,-0.9944) (1.5,-1.058) (2,-1)};
+  \draw[thick, qmorange, mark=*, mark size=1.2pt] plot coordinates {(0,0) (0.25,-0.5305) (0.5,-0.7312) (0.75,-0.8678) (1.0,-0.9602) (1.25,-1.0168) (1.5,-1.0416) (1.75,-1.0361) (2,-1)};
+  \fill (0,0) circle (0.01) node[above left] {A};
+  \fill (2,-1) circle (0.01) node[above right] {B};
+  \begin{scope}[shift={(1.12,-0.18)}]
+    \draw[thick, qmgreen] (0,0) -- (0.12,0) node[right, black, font=\scriptsize] {$N = 4$：\SI{0.829}{s}};
+    \draw[thick, qmorange] (0,-0.08) -- (0.12,-0.08) node[right, black, font=\scriptsize] {$N = 8$：\SI{0.816}{s}};
+    \draw[very thick, qmblue!70] (0,-0.16) -- (0.12,-0.16) node[right, black, font=\scriptsize] {擺線：\SI{0.806}{s}};
+  \end{scope}
+\end{tikzpicture}
+\caption{最佳的 4 段折線（綠）和 8 段折線（橙）與擺線（藍）的比較（數值計算）。折線在起點附近無法像擺線那樣垂直下降，
+於是把轉折點放得比擺線更深一點來「補償」；$N$ 越大，折線越貼近擺線。}
+\label{fig:f2-polygons}
+\end{figure}
+
+最佳 4 段折線的轉折點深度是 $(0.791, 0.994, 1.058)$\,m，擺線在同樣的 $x = 0.5, 1.0, 1.5$\,m 處的深度是 $(0.689, 0.937, 1.031)$\,m。
+折線比擺線略深，原因如圖~\ref{fig:f2-polygons} 的說明。$N = 8$ 時，兩者的差距已經縮小一半。
+
+\subsection{由折線條件到微分方程（預告 \S\ref{sec:f2-EL}）}
+
+最後，對\textbf{一般}的被積函數 $f(x, y, y')$ 做一次折線計算，看看 $N \to \infty$ 時會得到什麼。
+第 $k$ 段的斜率是 $s_k = \frac{y_k - y_{k-1}}{\Delta x}$，中點高度 $\bar y_k = \frac{y_{k-1} + y_k}{2}$，中點位置 $\bar x_k$。
+把每一段的貢獻近似為「中點的 $f$ $\times$ 寬度」：
+\begin{equation}
+  J_N = \sum_{k=1}^{N} f\big(\bar x_k,\ \bar y_k,\ s_k\big)\,\Delta x .
+  \label{eq:f2-JN-general}
+\end{equation}
+\begin{symlist}
+  s_k & 第 $k$ 段的斜率（相當於 $y'$） \\
+  \bar y_k & 第 $k$ 段中點的高度（相當於 $y$） \\
+  \bar x_k & 第 $k$ 段中點的水平位置 \\
+  f(\bar x_k, \bar y_k, s_k)\,\Delta x & 第 $k$ 段對泛函的貢獻（像積分的一個小長方形）
+\end{symlist}
+$y_j$ 只出現在第 $j$ 段和第 $j + 1$ 段。在第 $j$ 段中，$\bar y_j$ 含 $\frac{1}{2}y_j$，$s_j$ 含 $\frac{y_j}{\Delta x}$；
+在第 $j + 1$ 段中，$\bar y_{j+1}$ 含 $\frac{1}{2}y_j$，$s_{j+1}$ 含 $-\frac{y_j}{\Delta x}$。
+由多變數鏈式法則（冊A 第 9 章：$f$ 透過 $\bar y$ 和 $s$ 兩條「路」依賴 $y_j$，兩條路的貢獻相加）：
+\begin{align*}
+  \pd{J_N}{y_j} &= \left[\frac{1}{2}\pd{f}{y}\bigg|_j + \frac{1}{\Delta x}\pd{f}{y'}\bigg|_j\right]\Delta x
+                 + \left[\frac{1}{2}\pd{f}{y}\bigg|_{j+1} - \frac{1}{\Delta x}\pd{f}{y'}\bigg|_{j+1}\right]\Delta x \\
+                &= \frac{1}{2}\left(\pd{f}{y}\bigg|_j + \pd{f}{y}\bigg|_{j+1}\right)\Delta x - \left(\pd{f}{y'}\bigg|_{j+1} - \pd{f}{y'}\bigg|_j\right) .
+\end{align*}
+這裏 $\pd{f}{y'}$ 的意思是 $f$ 對第三個變數（斜率位置）的偏導數，「$|_j$」表示在第 $j$ 段的中點取值。令它等於零，再除以 $\Delta x$：
+\begin{equation}
+  \underbrace{\frac{1}{2}\left(\pd{f}{y}\bigg|_j + \pd{f}{y}\bigg|_{j+1}\right)}_{\to\ \pd{f}{y}}
+  \;-\; \underbrace{\frac{\pd{f}{y'}\big|_{j+1} - \pd{f}{y'}\big|_j}{\Delta x}}_{\to\ \td{}{x}\pd{f}{y'}} \;=\; 0 .
+  \label{eq:f2-discrete-EL}
+\end{equation}
+\begin{symlist}
+  \text{第一項} & 兩個相鄰段 $\pd{f}{y}$ 的平均；$\Delta x \to 0$ 時趨向在 $x_j$ 處的 $\pd{f}{y}$ \\
+  \text{第二項} & 「$\pd{f}{y'}$ 由一段到下一段的改變 $\div$ 寬度」；$\Delta x \to 0$ 時正是導數的定義（冊A 第 4 章），趨向 $\td{}{x}\pd{f}{y'}$
+\end{symlist}
+讓 $N \to \infty$（$\Delta x \to 0$），就得到
+\[
+  \pd{f}{y} - \td{}{x}\left(\pd{f}{y'}\right) = 0 .
+\]
+這就是\textbf{歐拉—拉格朗日方程}！下一節會用完全不同的方法（擺動法與分部積分）再推導一次，並仔細說明每一步。
+
+\begin{example}[檢查：最短路徑的折線條件]
+對長度泛函 $f = \sqrt{1 + y'^2}$，寫出式~\eqref{eq:f2-discrete-EL}，並與式~\eqref{eq:f2-lN-partial} 比較。
+\begin{solution}
+$f$ 不含 $y$，所以 $\pd{f}{y} = 0$。$\pd{f}{y'} = \frac{y'}{\sqrt{1 + y'^2}}$。在第 $j$ 段，$y' = s_j = \frac{y_j - y_{j-1}}{\Delta x}$，所以
+\[
+  \pd{f}{y'}\bigg|_j = \frac{s_j}{\sqrt{1 + s_j^2}} = \frac{\frac{y_j - y_{j-1}}{\Delta x}}{\frac{\sqrt{(\Delta x)^2 + (y_j - y_{j-1})^2}}{\Delta x}} = \frac{y_j - y_{j-1}}{l_j} = \sin\alpha_j .
+\]
+式~\eqref{eq:f2-discrete-EL} 變成 $0 - \frac{\sin\alpha_{j+1} - \sin\alpha_j}{\Delta x} = 0$，即 $\sin\alpha_j = \sin\alpha_{j+1}$——與式~\eqref{eq:f2-lN-partial} 完全一致 $\checkmark$。
+\end{solution}
+\end{example}
+
+\begin{example}[$N = 3$ 的折線解與精確解比較]
+考慮泛函 $J[y] = \int_0^1 \left(y'^2 + y^2\right)\dd x$，$y(0) = 0$，$y(1) = 1$。取 $N = 3$（$h = \Delta x = \frac{1}{3}$），用以下的折線版本
+\[
+  J_3 = \sum_{k=1}^{3}\left(\frac{y_k - y_{k-1}}{h}\right)^2 h + \left(y_1^2 + y_2^2\right)h
+\]
+（第二項用分點上的高度近似 $\int y^2\,\dd x$）。求最佳的 $y_1$、$y_2$，並與精確解 $y = \frac{\sinh x}{\sinh 1}$（下一節例題會推導）在 $x = \frac{1}{3}$、$\frac{2}{3}$ 處的值 0.2889、0.6102 比較。
+\begin{solution}
+$y_1$ 出現在第 1、2 段的斜率和 $y_1^2$ 中：
+\[
+  \pd{J_3}{y_1} = \frac{2(y_1 - 0)}{h} - \frac{2(y_2 - y_1)}{h} + 2y_1 h = 0 .
+\]
+乘以 $\frac{h}{2}$：$y_1 - (y_2 - y_1) + h^2 y_1 = 0$，即 $(2 + h^2)y_1 - y_2 = 0$。同理
+\[
+  \pd{J_3}{y_2} = \frac{2(y_2 - y_1)}{h} - \frac{2(1 - y_2)}{h} + 2y_2 h = 0 \;\Rightarrow\; -y_1 + (2 + h^2)y_2 = 1 .
+\]
+$h^2 = \frac{1}{9}$，$2 + h^2 = \frac{19}{9}$。由第一式 $y_2 = \frac{19}{9}y_1$，代入第二式：$-y_1 + \frac{361}{81}y_1 = 1$，$\frac{280}{81}y_1 = 1$，
+所以 $y_1 = \frac{81}{280} = 0.2893$，$y_2 = \frac{19}{9} \times 0.2893 = 0.6107$。
+
+與精確值 0.2889、0.6102 比較，誤差只有 0.0004 和 0.0005——只切 3 段，已經準確到千分之一以內！
+（這兩條方程是一個 $2 \times 2$ 的線性方程組，可以寫成矩陣形式 $\begin{pmatrix} \frac{19}{9} & -1 \\ -1 & \frac{19}{9} \end{pmatrix}\begin{pmatrix} y_1 \\ y_2 \end{pmatrix} = \begin{pmatrix} 0 \\ 1 \end{pmatrix}$，冊A 第 13 章。
+$N$ 很大時，電腦就是這樣解大型的線性方程組。）
+\end{solution}
+\end{example}
+
+\begin{physmeaning}[物理意義：無限多個變數的多變數微積分]
+\textbf{1. 為什麼重要。}「切成 $N$ 段」告訴我們，變分法並沒有甚麼神秘：它就是多變數求極值，只不過變數的個數趨向無限。
+曲線上每一點的高度是一個變數，泛函是這無限多個變數的函數，歐拉—拉格朗日方程就是「每一個偏導數都等於零」的連續版本。
+\textbf{「只與鄰居有關」}（圖~\ref{fig:f2-neighbours}）令無限多條方程變成一條\textbf{微分方程}：每一點的條件只牽涉它和無限接近的鄰居。
+
+\textbf{2. 接近它的例子：}由一節節連接的鏈條（每一節的位置就是一個變數）；由很多小彈簧連接的質點（冊B2 第 4 章由此得到波動方程，本冊第 8 章會重做）；
+電腦圖像中由很多小三角形組成的曲面。\textbf{不適用的例子：}如果 $f$ 依賴遠處的點（例如「曲線上任意兩點距離的平均」），
+每個變數就和所有其他變數有關，得到的不是微分方程，而是積分方程。
+
+\textbf{3. 科技應用：}工程上的\kw{有限元素法}{finite element method}把橋樑、飛機機翼、建築物切成大量小塊，每一小塊的位移是一個變數，
+用電腦求「總位能最小」——正是本節方法的大規模版本。天氣預報、汽車撞擊模擬、晶片散熱設計都靠它。
+\end{physmeaning}
+
+\begin{simplebox}
+曲線有無限多個點，太難處理？那就先只看有限多個點：把曲線換成 $N$ 段直線，每個轉折點的高度是一個普通的數。
+泛函變成普通的多變數函數，令每一個偏導數等於零就找到最好的折線。最短路徑的答案是「每段斜度相同」，即直線；
+最速降線的答案隨 $N$ 增加越來越接近擺線（$N = 128$ 時只差 \SI{0.0006}{s}）。讓 $N$ 無限增大，折線的條件就變成歐拉—拉格朗日方程。
+\end{simplebox}
+
+\begin{think}[常見誤解：「折線只是近似，所以這個方法不嚴謹」]
+對\textbf{每一個}有限的 $N$，折線的計算都是嚴格的多變數微積分；不嚴謹的只是「$N \to \infty$ 時極限存在並等於曲線的答案」這一步。
+數學家後來證明了在本章遇到的情況下，這一步是成立的。事實上，所有電腦計算（包括天氣預報和工程模擬）都只能處理有限的 $N$，
+所以這個方法不但不「次等」，反而是實際上最常用的方法。正確說法：\textbf{折線法給出歐拉—拉格朗日方程的直覺和數值答案；擺動法給出乾淨的一般證明}。
+\end{think}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 把 $[a, b]$ 切成 $N$ 段，中間 $N - 1$ 個轉折點的高度是變數，泛函變成 $J_N(y_1, \dots, y_{N-1})$；極值條件：每個 $\pd{J_N}{y_j} = 0$。
+  \item 最短路徑：條件是相鄰兩段 $\sin\alpha_j = \sin\alpha_{j+1}$，所以折線是直線。
+  \item 最速降線：一段直線的時間 $t = \frac{2l}{v_1 + v_2}$；$N = 2$ 時最佳轉折點比 B 還深；$N \to \infty$ 時 $T_N \to \SI{0.806}{s}$（擺線），誤差 $\approx \frac{0.072}{N}$。
+  \item 一般的 $f$：折線條件 $\frac{1}{2}\left(\pd{f}{y}\big|_j + \pd{f}{y}\big|_{j+1}\right) - \frac{\pd{f}{y'}|_{j+1} - \pd{f}{y'}|_j}{\Delta x} = 0$，在 $N \to \infty$ 時變成歐拉—拉格朗日方程。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{歐拉—拉格朗日方程的推導}
+\label{sec:f2-EL}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節用折線法「看見」了歐拉—拉格朗日方程：每一個轉折點的條件 $\pd{J_N}{y_j} = 0$，在 $N \to \infty$ 時變成一條微分方程。
+但那個推導有點粗糙（中點近似、極限的細節）。本節用拉格朗日在 1755 年發明的\textbf{擺動法}再推導一次：
+由 \S\ref{sec:f2-functional} 的 $\Phi(\varepsilon) = J[y^* + \varepsilon\eta]$ 出發，經過鏈式法則、分部積分和一個簡單的引理，
+得到同一條方程。每一步都會用 \texttt{數學小提醒} 重溫冊A 的工具。這一節是全章——也是全冊——最重要的推導，值得慢慢讀兩次。
+\end{bridge}
+
+\subsection{問題的重述}
+
+我們要找一條曲線 $y^*(x)$，滿足端點條件 $y^*(a) = y_A$、$y^*(b) = y_B$，並令泛函
+\[
+  J[y] = \int_a^b f\big(x, y, y'\big)\,\dd x
+\]
+取駐值。由 \S\ref{sec:f2-functional}，條件是：對\textbf{每一個}兩端為零的擺動形狀 $\eta(x)$，
+\begin{equation}
+  \left.\td{\Phi}{\varepsilon}\right|_{\varepsilon = 0} = 0, \qquad
+  \Phi(\varepsilon) = \int_a^b f\big(x,\ y^* + \varepsilon\eta,\ y^{*\prime} + \varepsilon\eta'\big)\,\dd x .
+  \label{eq:f2-EL-start}
+\end{equation}
+\begin{symlist}
+  \Phi(\varepsilon) & 擺動幅度為 $\varepsilon$ 的曲線的泛函值（一變數函數） \\
+  \eta(x) & 擺動形狀，任何光滑函數，只要求 $\eta(a) = \eta(b) = 0$ \\
+  y^{*\prime} & 最佳曲線的斜率 $\td{y^*}{x}$
+\end{symlist}
+推導分四步：
+\begin{center}
+\begin{tikzpicture}[>=Stealth, font=\small,
+  st/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=3.0cm, align=center, minimum height=1.25cm}]
+  \node[st] (a) at (0,0) {\textbf{第一步}\\把 $\td{}{\varepsilon}$ 搬進積分號內};
+  \node[st] (b) at (3.75,0) {\textbf{第二步}\\鏈式法則\\（冊A 第 9 章）};
+  \node[st] (c) at (7.5,0) {\textbf{第三步}\\分部積分\\（冊A 第 8 章）};
+  \node[st, draw=qmred, fill=qmred!6] (d) at (11.25,0) {\textbf{第四步}\\基本引理\\$\Rightarrow$ 歐拉—拉格朗日};
+  \draw[->, thick] (a) -- (b); \draw[->, thick] (b) -- (c); \draw[->, thick] (c) -- (d);
+\end{tikzpicture}
+\end{center}
+
+\subsection{第一步：把對 $\varepsilon$ 的導數搬進積分號內}
+
+$\Phi(\varepsilon)$ 是一個積分。積分是「很多小項之和」的極限：$\int_a^b F\,\dd x \approx \sum_k F(x_k)\Delta x$。
+和的導數等於各項導數之和（冊A 第 5 章），所以對 $\varepsilon$ 求導可以逐項做，即可以搬進積分號內：
+\begin{equation}
+  \td{\Phi}{\varepsilon} = \int_a^b \td{}{\varepsilon} f\big(x,\ y^* + \varepsilon\eta,\ y^{*\prime} + \varepsilon\eta'\big)\,\dd x .
+  \label{eq:f2-step1}
+\end{equation}
+\begin{symlist}
+  \td{}{\varepsilon} f(\cdots) & 在每一個固定的 $x$，被積函數隨 $\varepsilon$ 的變化率；$x$ 不隨 $\varepsilon$ 改變
+\end{symlist}
+留意：積分的上下限 $a$、$b$ 不依賴 $\varepsilon$（端點固定），所以沒有額外的項。
+（嚴格來說，「導數可以搬進積分號」需要 $f$ 足夠光滑；本冊遇到的 $f$ 全部滿足這個條件。）
+
+\subsection{第二步：鏈式法則}
+
+\begin{mathnote}[多變數鏈式法則（冊A 第 5、9 章）]
+如果 $f(u, v, w)$ 是三變數函數，而 $u$、$v$、$w$ 又都依賴同一個變數 $\varepsilon$，那麼
+\[
+  \td{f}{\varepsilon} = \pd{f}{u}\td{u}{\varepsilon} + \pd{f}{v}\td{v}{\varepsilon} + \pd{f}{w}\td{w}{\varepsilon} .
+\]
+意思是：$\varepsilon$ 改變一點，會透過三條「路」影響 $f$；每條路的貢獻 $=$「$f$ 對那個變數有多敏感」$\times$「那個變數隨 $\varepsilon$ 變得多快」；三條路的貢獻相加。
+
+\textbf{具體例子：}$f(u, v, w) = v w^2$，$u = x$，$v = 1 + \varepsilon$，$w = 3 + 2\varepsilon$。用鏈式法則：
+$\td{f}{\varepsilon} = 0 + w^2 \cdot 1 + 2vw \cdot 2 = w^2 + 4vw$。在 $\varepsilon = 0$：$9 + 12 = 21$。
+直接展開驗算：$f = (1 + \varepsilon)(3 + 2\varepsilon)^2 = 9 + 21\varepsilon + \cdots$，導數在 $\varepsilon = 0$ 是 21 $\checkmark$。
+\end{mathnote}
+
+在我們的問題中，$f$ 的三個位置分別是：
+\begin{itemize}
+  \item 第一個位置 $x$：不依賴 $\varepsilon$，$\td{x}{\varepsilon} = 0$；
+  \item 第二個位置 $Y = y^* + \varepsilon\eta$：$\td{Y}{\varepsilon} = \eta$（$y^*$ 和 $\eta$ 都不依賴 $\varepsilon$）；
+  \item 第三個位置 $Y' = y^{*\prime} + \varepsilon\eta'$：$\td{Y'}{\varepsilon} = \eta'$。
+\end{itemize}
+所以
+\begin{equation}
+  \td{}{\varepsilon} f(x, Y, Y') = \pd{f}{y}\,\eta + \pd{f}{y'}\,\eta' .
+  \label{eq:f2-step2}
+\end{equation}
+\begin{symlist}
+  \pd{f}{y} & $f$ 對第二個位置的偏導數（把 $x$ 和第三個位置當常數），在曲線 $Y$ 上取值 \\
+  \pd{f}{y'} & $f$ 對第三個位置的偏導數（把 $x$ 和第二個位置當常數）；寫成「$\partial y'$」只是提醒我們第三個位置將會代入斜率 \\
+  \eta,\ \eta' & 擺動形狀和它的斜率
+\end{symlist}
+令 $\varepsilon = 0$（$Y$ 回到 $y^*$），代入式~\eqref{eq:f2-step1}，一階變分為
+\begin{equation}
+  \delta J = \left.\td{\Phi}{\varepsilon}\right|_{\varepsilon = 0} = \int_a^b \left[\pd{f}{y}\,\eta(x) + \pd{f}{y'}\,\eta'(x)\right]\dd x = 0 .
+  \label{eq:f2-first-var}
+\end{equation}
+\begin{symlist}
+  \delta J & 一階變分：泛函對擺動幅度的變化率（在最佳曲線處） \\
+  \pd{f}{y},\ \pd{f}{y'} & 在最佳曲線 $y^*(x)$ 上取值，所以是 $x$ 的函數
+\end{symlist}
+這條式子已經包含了全部資訊，但它有一個麻煩：同時出現 $\eta$ 和 $\eta'$。$\eta$ 和 $\eta'$ 並不獨立（知道 $\eta$ 就知道 $\eta'$），
+所以不能直接說「$\eta$ 的係數為零、$\eta'$ 的係數也為零」。下一步要把 $\eta'$ 那一項也變成 $\eta$ 的形式。
+
+\subsection{第三步：分部積分}
+
+\begin{mathnote}[分部積分（冊A 第 8 章）]
+由乘積法則 $\td{}{x}(uv) = u'v + uv'$，兩邊由 $a$ 積分到 $b$。左邊是一個導數的積分，等於原函數在兩端的差（微積分基本定理，冊A 第 7 章）：
+\[
+  \Big[uv\Big]_a^b = \int_a^b u'v\,\dd x + \int_a^b uv'\,\dd x .
+\]
+移項，就得到\textbf{分部積分公式}：
+\[
+  \int_a^b u\,v'\,\dd x = \Big[u\,v\Big]_a^b - \int_a^b u'\,v\,\dd x ,
+  \qquad \Big[uv\Big]_a^b = u(b)v(b) - u(a)v(a) .
+\]
+\textbf{它的用途：}把導數由 $v$ 身上「搬」到 $u$ 身上，代價是一個負號和一個邊界項。
+
+\textbf{具體例子：}$\int_0^{\pi} x\cos x\,\dd x$。取 $u = x$，$v' = \cos x$，於是 $u' = 1$，$v = \sin x$：
+\[
+  \int_0^{\pi} x\cos x\,\dd x = \Big[x\sin x\Big]_0^{\pi} - \int_0^{\pi} \sin x\,\dd x = (0 - 0) - \Big[-\cos x\Big]_0^{\pi} = -\big(1 - (-1)\big) = -2 .
+\]
+留意這裏的邊界項 $[x\sin x]_0^{\pi}$ 剛好是零，因為 $\sin 0 = \sin\pi = 0$——下面的推導也會出現同樣的情況。
+\end{mathnote}
+
+在式~\eqref{eq:f2-first-var} 的第二項中，取
+\[
+  u = \pd{f}{y'}\ (\text{沿最佳曲線，是 } x \text{ 的函數}),\qquad v = \eta(x) .
+\]
+於是 $v' = \eta'$，$u' = \td{}{x}\left(\pd{f}{y'}\right)$。分部積分給
+\begin{equation}
+  \int_a^b \pd{f}{y'}\,\eta'\,\dd x = \left[\pd{f}{y'}\,\eta\right]_a^b - \int_a^b \td{}{x}\left(\pd{f}{y'}\right)\eta\,\dd x .
+  \label{eq:f2-ibp}
+\end{equation}
+\begin{symlist}
+  \left[\pd{f}{y'}\,\eta\right]_a^b & 邊界項：$\pd{f}{y'}\Big|_{x=b}\eta(b) - \pd{f}{y'}\Big|_{x=a}\eta(a)$ \\
+  \td{}{x}\left(\pd{f}{y'}\right) & 先求偏導數 $\pd{f}{y'}$，代入曲線 $y^*(x)$ 變成 $x$ 的函數，再對 $x$ 求\textbf{全導數}
+\end{symlist}
+
+\textbf{邊界項等於零。}因為端點固定，$\eta(a) = \eta(b) = 0$，所以邊界項兩部分都乘以零：
+\[
+  \left[\pd{f}{y'}\,\eta\right]_a^b = \pd{f}{y'}\Big|_{b} \times 0 - \pd{f}{y'}\Big|_{a} \times 0 = 0 .
+\]
+這就是為什麼我們一開始就要求擺動在兩端為零（圖~\ref{fig:f2-eta-ends}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, x=1.25cm, y=1.25cm]
+  \begin{scope}
+    \draw[->, qmgray] (-0.2,0) -- (5.4,0) node[right] {$x$};
+    \draw[->, qmgray] (0,-1.2) -- (0,1.5) node[above] {$\eta(x)$};
+    \draw[very thick, qmred, smooth] plot coordinates {(0,0) (0.6,0.7) (1.4,1.1) (2.2,0.4) (3.0,-0.6) (3.8,-0.8) (4.5,-0.3) (5,0)};
+    \fill[qmblue] (0,0) circle (0.07); \fill[qmblue] (5,0) circle (0.07);
+    \node[below left, qmblue] at (0,0) {$a$};
+    \node[below right, qmblue] at (5,0) {$b$};
+    \node[align=center, font=\scriptsize] at (2.5,-1.7) {容許的擺動：$\eta(a) = \eta(b) = 0$\\邊界項 $\left[\pd{f}{y'}\eta\right]_a^b = 0$};
+  \end{scope}
+  \begin{scope}[xshift=7.4cm]
+    \draw[->, qmgray] (-0.2,0) -- (5.4,0) node[right] {$x$};
+    \draw[->, qmgray] (0,-1.2) -- (0,1.5) node[above] {$\eta(x)$};
+    \draw[very thick, qmgray, dashed, smooth] plot coordinates {(0,0) (0.8,0.6) (1.8,0.9) (2.8,0.8) (3.8,1.0) (4.5,1.15) (5,1.2)};
+    \fill[qmblue] (0,0) circle (0.07); \fill[qmred] (5,1.2) circle (0.07);
+    \node[below left, qmblue] at (0,0) {$a$};
+    \node[right, qmred] at (5,1.2) {$\eta(b) \neq 0$};
+    \node[align=center, font=\scriptsize] at (2.5,-1.7) {不容許：終點被移動了\\（曲線不再通過 B）};
+  \end{scope}
+\end{tikzpicture}
+\caption{左：容許的擺動形狀在兩端為零，擺動後的曲線仍然連接 A 和 B，分部積分的邊界項自動消失。
+右：如果 $\eta(b) \neq 0$，終點被移動了，那是另一個問題（「自由端點」問題，邊界項會給出額外的條件，見習題）。}
+\label{fig:f2-eta-ends}
+\end{figure}
+
+把式~\eqref{eq:f2-ibp}（邊界項 $= 0$）代回式~\eqref{eq:f2-first-var}：
+\[
+  \int_a^b \pd{f}{y}\,\eta\,\dd x - \int_a^b \td{}{x}\left(\pd{f}{y'}\right)\eta\,\dd x = 0 ,
+\]
+兩個積分合併，抽出公因子 $\eta$：
+\begin{equation}
+  \delta J = \int_a^b \left[\pd{f}{y} - \td{}{x}\left(\pd{f}{y'}\right)\right]\eta(x)\,\dd x = 0 \qquad \text{對每一個兩端為零的 } \eta .
+  \label{eq:f2-step3}
+\end{equation}
+\begin{symlist}
+  G(x) & 方括號內的量 $\pd{f}{y} - \td{}{x}\left(\pd{f}{y'}\right)$，沿最佳曲線是 $x$ 的一個函數，記作 $G(x)$ \\
+  \eta(x) & 現在只有 $\eta$，沒有 $\eta'$ 了
+\end{symlist}
+
+\subsection{第四步：變分法基本引理}
+
+式~\eqref{eq:f2-step3} 說：$\int_a^b G(x)\eta(x)\,\dd x = 0$ 對\textbf{每一個} $\eta$ 都成立。直覺上，這只可能在 $G(x)$ 處處為零時發生。
+
+\begin{keyidea}[變分法基本引理]
+若一個連續函數 $G(x)$ 對每一個在兩端為零的光滑函數 $\eta(x)$ 都滿足 $\int_a^b G(x)\eta(x)\,\dd x = 0$，則在 $a < x < b$ 上 $G(x) = 0$ 處處成立。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, x=1.3cm, y=1.2cm]
+  \draw[->, qmgray] (-0.2,0) -- (8.4,0) node[right] {$x$};
+  \draw[->, qmgray] (0,-1.3) -- (0,2.0);
+  \draw[very thick, qmblue, smooth] plot coordinates {(0,-0.5) (1,-0.2) (2,0.3) (3,0.9) (4,1.2) (5,0.8) (6,0.1) (7,-0.6) (8,-0.9)};
+  \node[qmblue, anchor=south west] at (6.4,-0.2) {$G(x)$};
+  \fill[qmorange!35] (3.2,0) -- plot[domain=3.2:4.8, samples=40] (\x, {1.3*(1-((\x-4)/0.8)^2)^2}) -- (4.8,0) -- cycle;
+  \draw[very thick, qmorange, domain=3.2:4.8, samples=40] plot (\x, {1.3*(1-((\x-4)/0.8)^2)^2});
+  \draw[very thick, qmorange] (0,0) -- (3.2,0); \draw[very thick, qmorange] (4.8,0) -- (8,0);
+  \node[qmorange, anchor=south] at (4,1.55) {小隆起 $\eta(x)$};
+  \draw[qmgray, dashed] (3.2,-0.15) -- (3.2,1.4); \draw[qmgray, dashed] (4.8,-0.15) -- (4.8,1.4);
+  \fill[qmred] (4,0) circle (0.05) node[below, font=\scriptsize] {$x_0$};
+  \node[font=\scriptsize, align=center] at (4,-0.85) {在這個小區間內 $G > 0$，$\eta \ge 0$\\$\Rightarrow \int G\eta\,\dd x > 0$，矛盾};
+\end{tikzpicture}
+\caption{基本引理的證明想法（選讀）。假如 $G(x_0) > 0$，由於 $G$ 連續，在 $x_0$ 附近一個小區間內 $G$ 都是正的。
+選一個只在這個小區間內「隆起」、其他地方為零的 $\eta$（橙色），積分 $\int G\eta\,\dd x$ 就是正數，不等於零——與假設矛盾。}
+\label{fig:f2-bump}
+\end{figure}
+
+\textbf{證明（選讀）。}用反證法。假設在某一點 $x_0$（$a < x_0 < b$）有 $G(x_0) > 0$。因為 $G$ 連續，在 $x_0$ 附近有一個小區間 $(x_0 - \delta, x_0 + \delta)$，其中 $G(x) > 0$ 處處成立。
+選一個「小隆起」函數 $\eta$：在這個小區間內是正的，在區間外等於零（圖~\ref{fig:f2-bump}；一個具體的選擇是 $\eta = (x - x_0 + \delta)^2(x_0 + \delta - x)^2$ 在區間內、零在區間外）。
+這個 $\eta$ 在兩端為零，所以是容許的。但被積函數 $G\eta$ 在小區間內是正的、在區間外是零，所以 $\int_a^b G\eta\,\dd x > 0$，與假設矛盾。
+$G(x_0) < 0$ 的情況同理。所以 $G$ 處處為零。$\square$
+
+把基本引理用在式~\eqref{eq:f2-step3}，就得到本章的核心結果：
+
+\begin{keyidea}[歐拉—拉格朗日方程]
+令泛函 $J[y] = \int_a^b f(x, y, y')\,\dd x$（端點固定）取駐值的曲線 $y(x)$，必定滿足
+\begin{equation}
+  \boxed{\;\pd{f}{y} - \td{}{x}\left(\pd{f}{y'}\right) = 0\;}
+  \label{eq:f2-EL}
+\end{equation}
+\end{keyidea}
+\begin{symlist}
+  f(x, y, y') & 泛函的被積函數，例如 $\sqrt{1 + y'^2}$（長度）、$\frac{\sqrt{1 + y'^2}}{\sqrt{2gy}}$（下滑時間） \\
+  \pd{f}{y} & 把 $y'$（和 $x$）當常數，$f$ 對 $y$ 的偏導數 \\
+  \pd{f}{y'} & 把 $y$（和 $x$）當常數，$f$ 對 $y'$ 的偏導數 \\
+  \td{}{x}\left(\pd{f}{y'}\right) & 把 $y(x)$、$y'(x)$ 代入 $\pd{f}{y'}$，得到 $x$ 的函數，再對 $x$ 求全導數 \\
+  y(x) & 未知的曲線；方程是它的（通常是二階的）微分方程
+\end{symlist}
+
+這條方程由歐拉在 1744 年用折線法首先得到，拉格朗日在 1755 年寫信給歐拉，提出了本節的擺動法（當時他只有 19 歲）。
+歐拉讀後非常讚賞，放棄了自己的方法，並把這門學問命名為「變分法」（calculus of variations）。
+
+\subsection{理解這條方程}
+
+\textbf{1. 它是一條微分方程。}泛函問題（在無限多條曲線中找一條）變成了一條常微分方程（冊A 第 12 章）。
+方程只牽涉每一點的 $y$、$y'$、$y''$——這正是 \S\ref{sec:f2-discrete} 圖~\ref{fig:f2-neighbours}「只與鄰居有關」的連續版本。
+
+\textbf{2. 它通常是二階的。}
+
+\begin{mathnote}[全導數（冊A 第 9 章）]
+若 $g(x, y, y')$ 是三變數函數，把曲線 $y(x)$ 代入後，它變成只依賴 $x$ 的函數。它對 $x$ 的\kw{全導數}{total derivative}由鏈式法則得到
+（三個位置都隨 $x$ 改變：第一個位置的變化率是 1，第二個是 $y'$，第三個是 $y''$）：
+\[
+  \td{g}{x} = \pd{g}{x} + \pd{g}{y}\,y' + \pd{g}{y'}\,y'' .
+\]
+\textbf{分清：}偏導數 $\pd{g}{x}$ 只看 $g$「明顯地」怎樣依賴第一個位置；全導數 $\td{g}{x}$ 還包括 $y$ 和 $y'$ 隨 $x$ 改變帶來的間接影響。
+例如 $g = x y'^2$，曲線 $y = x^2$（$y' = 2x$，$y'' = 2$）：三個偏導數是 $\pd{g}{x} = y'^2 = 4x^2$、$\pd{g}{y} = 0$、$\pd{g}{y'} = 2xy' = 4x^2$，
+所以全導數 $\td{g}{x} = 4x^2 + 0 \cdot 2x + 4x^2 \cdot 2 = 12x^2$。
+驗算：直接代入得 $g = x(2x)^2 = 4x^3$，$\td{g}{x} = 12x^2$ $\checkmark$。而偏導數 $\pd{g}{x} = 4x^2$ 只是其中一部分。
+\end{mathnote}
+
+把 $g = \pd{f}{y'}$ 代入，歐拉—拉格朗日方程展開為
+\begin{equation}
+  \pd{f}{y} - \frac{\partial^2 f}{\partial x\,\partial y'} - \frac{\partial^2 f}{\partial y\,\partial y'}\,y' - \frac{\partial^2 f}{\partial y'^2}\,y'' = 0 .
+  \label{eq:f2-EL-expanded}
+\end{equation}
+\begin{symlist}
+  \frac{\partial^2 f}{\partial x\,\partial y'} & 先對 $y'$、再對 $x$ 求偏導數（二階偏導數，冊A 第 9 章） \\
+  \frac{\partial^2 f}{\partial y'^2} & 對 $y'$ 求兩次偏導數；它乘以 $y''$，所以只要它不是零，方程就是二階的 \\
+  y'' & 曲線的二階導數（彎曲程度）
+\end{symlist}
+二階微分方程的通解有兩個任意常數（冊A 第 12 章），剛好由兩個端點條件 $y(a) = y_A$、$y(b) = y_B$ 決定。數目恰好吻合。
+
+\textbf{3. 實際上很少需要展開。}式~\eqref{eq:f2-EL-expanded} 只是讓我們看清楚方程的結構；解題時直接用式~\eqref{eq:f2-EL} 通常更簡單。
+
+\begin{keyidea}[使用歐拉—拉格朗日方程的四步法]
+\begin{enumerate}
+  \item \textbf{寫出 $f(x, y, y')$。}把要最小化的量寫成 $\int f\,\dd x$，認清哪個是 $y$、哪個是 $y'$。
+  \item \textbf{求兩個偏導數}：$\pd{f}{y}$（$y'$ 當常數）和 $\pd{f}{y'}$（$y$ 當常數）。
+  \item \textbf{對 $x$ 求全導數} $\td{}{x}\pd{f}{y'}$，代入方程 $\pd{f}{y} - \td{}{x}\pd{f}{y'} = 0$。
+        捷徑：若 $\pd{f}{y} = 0$，方程直接變成 $\pd{f}{y'} = $ 常數（\S\ref{sec:f2-examples}）；若 $f$ 不含 $x$，用貝爾特拉米恆等式（\S\ref{sec:f2-beltrami}）。
+  \item \textbf{解微分方程}，再用兩個端點條件定出兩個常數。
+\end{enumerate}
+\end{keyidea}
+
+\begin{example}[最簡單的例子：$f = y'^2$]
+求令 $J[y] = \int_0^1 y'^2\,\dd x$ 取駐值、且 $y(0) = 0$、$y(1) = 2$ 的曲線。
+\begin{solution}
+第 1 步：$f = y'^2$。第 2 步：$f$ 不含 $y$，$\pd{f}{y} = 0$；$\pd{f}{y'} = 2y'$。
+第 3 步：$\td{}{x}(2y') = 2y''$，方程是 $0 - 2y'' = 0$，即 $y'' = 0$。
+第 4 步：積分兩次（冊A 第 7 章）：$y' = C_1$，$y = C_1 x + C_2$。由 $y(0) = 0$ 得 $C_2 = 0$；由 $y(1) = 2$ 得 $C_1 = 2$。答案 $y = 2x$，一條直線。
+$J = \int_0^1 4\,\dd x = 4$。試試另一條曲線 $y = 2x^2$：$y' = 4x$，$J = \int_0^1 16x^2\,\dd x = \frac{16}{3} \approx 5.33 > 4$ $\checkmark$。
+\end{solution}
+\end{example}
+
+\begin{example}[$f = y'^2 + y^2$：回到 \S\ref{sec:f2-discrete} 的折線例題]
+求令 $J[y] = \int_0^1 \left(y'^2 + y^2\right)\dd x$ 取駐值、且 $y(0) = 0$、$y(1) = 1$ 的曲線，並驗證 \S\ref{sec:f2-discrete} 例題的精確值。
+\begin{solution}
+$\pd{f}{y} = 2y$，$\pd{f}{y'} = 2y'$，$\td{}{x}(2y') = 2y''$。方程：$2y - 2y'' = 0$，即
+\[
+  y'' = y .
+\]
+冊A 第 12 章：試 $y = \ee^{rx}$，得 $r^2 = 1$，$r = \pm 1$，通解 $y = C_1\ee^{x} + C_2\ee^{-x}$。
+由 $y(0) = 0$：$C_1 + C_2 = 0$，$C_2 = -C_1$，所以 $y = C_1(\ee^{x} - \ee^{-x}) = 2C_1\sinh x$（$\sinh x = \frac{\ee^{x} - \ee^{-x}}{2}$，\S\ref{sec:f2-beltrami} 會詳細介紹）。
+由 $y(1) = 1$：$2C_1\sinh 1 = 1$。所以
+\[
+  y = \frac{\sinh x}{\sinh 1} .
+\]
+在 $x = \frac{1}{3}$：$\sinh\frac{1}{3} = \frac{1}{2}\left(\ee^{\frac{1}{3}} - \ee^{-\frac{1}{3}}\right)$——用計算機，$\ee^{0.3333} = 1.3956$，$\ee^{-0.3333} = 0.7165$，$\sinh\frac{1}{3} = 0.3395$；$\sinh 1 = \frac{2.7183 - 0.3679}{2} = 1.1752$；
+$y = \frac{0.3395}{1.1752} = 0.2889$。同樣 $y\big(\frac{2}{3}\big) = \frac{0.7172}{1.1752} = 0.6102$。與 $N = 3$ 折線的 0.2893、0.6107 只差千分之一以內 $\checkmark$。
+\end{solution}
+\end{example}
+
+\subsection{多於一個未知函數}
+
+如果泛函依賴幾條曲線，例如一條空間曲線 $\big(y(x), z(x)\big)$，被積函數是 $f(x, y, z, y', z')$，那麼可以只擺動 $y$（$z$ 不動），也可以只擺動 $z$。
+每一種擺動都給一條歐拉—拉格朗日方程：
+\begin{equation}
+  \pd{f}{y} - \td{}{x}\left(\pd{f}{y'}\right) = 0 , \qquad \pd{f}{z} - \td{}{x}\left(\pd{f}{z'}\right) = 0 .
+  \label{eq:f2-EL-multi}
+\end{equation}
+\begin{symlist}
+  y(x),\ z(x) & 兩條未知函數（例如空間曲線在兩個方向的座標） \\
+  \text{兩條方程} & 每一個未知函數各一條；有 $n$ 個未知函數就有 $n$ 條
+\end{symlist}
+這正是第 1 章廣義座標 $q_1, q_2, \dots, q_n$ 需要的形式：每一個廣義座標都有自己的一條方程。
+
+\subsection{牛頓方法與變分方法的第一次對照}
+
+現在做一個小實驗，預告第 3 章。把自變數 $x$ 改名為時間 $t$，把未知函數 $y(x)$ 改名為位置 $x(t)$，斜率 $y'$ 就變成速度 $\dot x = \td{x}{t}$。
+（本冊用「點」表示對時間求導：$\dot x = \td{x}{t}$，$\ddot x = \frac{\dd^2 x}{\dd t^2}$。）取
+\begin{equation}
+  f(t, x, \dot x) = \frac{1}{2}m\dot x^2 - V(x) ,
+  \label{eq:f2-L-preview}
+\end{equation}
+\begin{symlist}
+  t & 時間（s），取代了 $x$ 的角色 \\
+  x(t) & 質點的位置（m），取代了 $y$ 的角色 \\
+  \dot x & 速度 $\td{x}{t}$（\si{\metre\per\second}），取代了 $y'$ 的角色 \\
+  \frac{1}{2}m\dot x^2 & 動能 $T$（J） \\
+  V(x) & 位能（J），對應冊B 的 $E_{\mathrm p}$；本冊統一用 $V$
+\end{symlist}
+即「動能減位能」（第 3 章會叫它拉格朗日量 $L$）。套用四步法：$\pd{f}{x} = -\td{V}{x}$，$\pd{f}{\dot x} = m\dot x$，$\td{}{t}(m\dot x) = m\ddot x$。方程：
+\[
+  -\td{V}{x} - m\ddot x = 0 \quad\Longrightarrow\quad m\ddot x = -\td{V}{x} = F .
+\]
+這正是\textbf{牛頓第二定律}！（冊B 第 6 章：保守力 $F = -\td{V}{x}$。）
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{5.5cm}@{}}
+\toprule
+ & 牛頓方法 & 變分方法 \\
+\midrule
+基本量 & 力 $F$（向量） & 一個數 $f = \frac{1}{2}m\dot x^2 - V$（純量） \\
+出發點 & $F = ma$：此時此地的力決定此時此地的加速度 & 整條路徑的 $\int f\,\dd t$ 取駐值 \\
+換座標時 & 要重新分解力的分量 & 只要把 $f$ 用新座標寫出（第 3 章） \\
+得到的方程 & $m\ddot x = -\td{V}{x}$ & $m\ddot x = -\td{V}{x}$（相同！） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{example}[彈簧振子]
+用歐拉—拉格朗日方程處理 $f = \frac{1}{2}m\dot x^2 - \frac{1}{2}kx^2$，並解出運動。取 $m = \SI{0.50}{kg}$、$k = \SI{50}{\newton\per\metre}$。
+\begin{solution}
+$\pd{f}{x} = -kx$，$\pd{f}{\dot x} = m\dot x$，$\td{}{t}(m\dot x) = m\ddot x$。方程：$-kx - m\ddot x = 0$，即 $\ddot x = -\frac{k}{m}x$——
+冊B2 第 1 章的簡諧振動方程。通解 $x = A\cos(\omega t + \phi)$，$\omega = \sqrt{\frac{k}{m}} = \sqrt{\frac{50}{0.50}} = \SI{10}{\radian\per\second}$，週期 $\frac{2\pi}{\omega} = \SI{0.628}{s}$。
+留意：整個過程我們沒有畫過一張力圖，只寫了動能和位能。
+\end{solution}
+\end{example}
+
+\begin{example}[驗算：錯誤的曲線不滿足方程]
+對長度泛函 $f = \sqrt{1 + y'^2}$，驗證拋物線 $y = x^2$ 不滿足歐拉—拉格朗日方程，而直線 $y = 3x + 1$ 滿足。
+\begin{solution}
+$\pd{f}{y} = 0$，$\pd{f}{y'} = \frac{y'}{\sqrt{1 + y'^2}}$。方程是 $\td{}{x}\frac{y'}{\sqrt{1 + y'^2}} = 0$，即 $\frac{y'}{\sqrt{1 + y'^2}}$ 是常數。
+
+拋物線：$y' = 2x$，$\frac{2x}{\sqrt{1 + 4x^2}}$ 在 $x = 0$ 是 0，在 $x = 1$ 是 $\frac{2}{\sqrt{5}} = 0.894$——不是常數，不滿足。
+
+直線：$y' = 3$，$\frac{3}{\sqrt{10}} = 0.949$ 處處相同——滿足。（任何直線都滿足；端點條件決定是哪一條。）
+\end{solution}
+\end{example}
+
+\begin{physmeaning}[物理意義：由「整體」到「局部」]
+\textbf{1. 為什麼重要。}變分原理是「整體」的（比較整條路徑），歐拉—拉格朗日方程是「局部」的（每一點的微分方程）。
+這條方程是兩者之間的橋樑：它證明了「整條路徑最好」等價於「每一小段都滿足某個局部條件」。
+分部積分是這座橋的關鍵——它把「斜率的擺動 $\eta'$」轉化為「位置的擺動 $\eta$」，再由基本引理逐點分開。
+\textbf{第 3 章會看到，當 $f = T - V$ 時，這個局部條件就是牛頓定律。}
+
+\textbf{2. 接近它的例子：}一條張緊的繩子靜止時，每一小段都受力平衡（局部），整條繩子的位能最小（整體）；
+光在每一個界面都遵守折射定律（局部），整條光路的時間取駐值（整體）。\textbf{不適用的例子：}端點不固定的問題（邊界項不為零，會給出額外的「邊界條件」）；
+$f$ 依賴 $y''$ 的問題（例如彎曲的鋼樑，方程變成四階，形式不同，見習題）。
+
+\textbf{3. 科技應用：}所有物理的「場方程」（電磁學的馬克士威方程、彈性力學、廣義相對論的愛因斯坦方程）都可以寫成某個泛函的歐拉—拉格朗日方程；
+工程上的結構分析、光學設計、經濟學的最佳增長模型、機器學習中的某些最佳化方法，都使用同一套數學。
+\end{physmeaning}
+
+\begin{simplebox}
+推導分四步：(1) 把曲線推一推，看泛函變多少；(2) 用鏈式法則，泛函的變化 $= \int\left(\pd{f}{y}\eta + \pd{f}{y'}\eta'\right)\dd x$；
+(3) 用分部積分把 $\eta'$ 換成 $\eta$（兩端 $\eta = 0$，邊界項消失）；(4) 「對每一個 $\eta$ 積分都是零」只可能是方括號處處為零。
+結果就是歐拉—拉格朗日方程 $\pd{f}{y} = \td{}{x}\pd{f}{y'}$。白話地說：「高度帶來的好處」和「斜率帶來的好處的變化率」在每一點都要互相平衡。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「$\pd{f}{y'}$ 和 $\td{f}{y'}$ 一樣」]
+\textbf{不一樣，而且這個分別是理解本章的關鍵。}$\pd{f}{y'}$ 是把 $f$ 當作三個獨立變數的函數，只對第三個位置求導；
+$\td{}{x}\pd{f}{y'}$ 則是先得到 $\pd{f}{y'}$，再代入曲線、沿曲線對 $x$ 求全導數。例如 $f = y\,y'^2$：
+$\pd{f}{y'} = 2yy'$（$y$ 當常數），而 $\td{}{x}(2yy') = 2y'^2 + 2yy''$（$y$ 和 $y'$ 都隨 $x$ 改變，用乘積法則）。
+\end{think}
+
+\begin{think}[常見誤解二：「滿足歐拉—拉格朗日方程的曲線一定是最小值」]
+\textbf{不一定。}方程只保證一階變分為零（駐值），就像 $\td{g}{x} = 0$ 不保證最小值一樣。它可以是最小值、最大值，或兩者都不是。
+在本章的例子中，物理或幾何上的理由（例如「曲線可以任意長，所以長度沒有最大值」）通常能告訴我們它是最小值。
+\S\ref{sec:f2-beltrami} 的肥皂膜會出現兩條都滿足方程的曲線，其中只有一條是（局部）最小值。
+\end{think}
+
+\begin{think}[常見誤解三：「分部積分的邊界項可以隨便丟掉」]
+\textbf{只有當 $\eta$ 在兩端為零時才可以。}如果端點可以移動（例如珠子只要求滑到某條直線上，而不是固定的 B 點），$\eta(b) \neq 0$，
+邊界項 $\pd{f}{y'}\big|_b\eta(b)$ 必須另外等於零，這給出一個額外的條件 $\pd{f}{y'}\big|_b = 0$，叫\kw{自然邊界條件}{natural boundary condition}（見習題）。
+\end{think}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 推導四步：$\td{}{\varepsilon}$ 搬入積分 $\to$ 鏈式法則 $\delta J = \int\left(\pd{f}{y}\eta + \pd{f}{y'}\eta'\right)\dd x$ $\to$ 分部積分（邊界項因 $\eta(a) = \eta(b) = 0$ 消失）$\to$ 基本引理。
+  \item 歐拉—拉格朗日方程：$\pd{f}{y} - \td{}{x}\pd{f}{y'} = 0$；通常是二階常微分方程，兩個常數由兩個端點定出。
+  \item 有 $n$ 個未知函數就有 $n$ 條方程；把 $x \to t$、$f \to \frac{1}{2}m\dot x^2 - V$，方程就是牛頓第二定律。
+  \item 偏導數 $\pd{f}{y'}$ 與全導數 $\td{}{x}\pd{f}{y'}$ 要分清；方程只保證駐值。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{例子：最短路徑是直線，最速降線是擺線}
+\label{sec:f2-examples}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節得到了歐拉—拉格朗日方程，並用幾個簡單的 $f$ 試用過它。現在回到 \S\ref{sec:f2-best} 的經典問題，看這部「機器」怎樣把它們一一解決：
+先是最短路徑（直線，以及圓柱面上的螺旋線），然後是最速降線——我們會用兩種方法得到擺線，並用數值比較各種路徑的時間；
+最後回到光：由費馬原理推導折射定律，連回冊D 第 13 章，並解釋海市蜃樓。
+\end{bridge}
+
+\subsection{捷徑：當 $f$ 不含 $y$ 時}
+
+如果 $f$ 只依賴 $x$ 和 $y'$，不依賴 $y$，那麼 $\pd{f}{y} = 0$，歐拉—拉格朗日方程變成 $\td{}{x}\pd{f}{y'} = 0$，即
+\begin{equation}
+  \pd{f}{y'} = C \quad(\text{常數}) .
+  \label{eq:f2-cyclic}
+\end{equation}
+\begin{symlist}
+  C & 一個積分常數，由端點條件決定 \\
+  \pd{f}{y'} & 沿最佳曲線保持不變的量
+\end{symlist}
+這是我們遇到的第一個「守恆量」：某個量沿着整條曲線保持不變。第 5 章會看到，這正是「$L$ 不含某個座標時，對應的動量守恆」的數學原型。
+
+\subsection{例子一：平面上的最短路徑}
+
+長度泛函 $f = \sqrt{1 + y'^2}$ 不含 $y$。由式~\eqref{eq:f2-cyclic}：
+\[
+  \pd{f}{y'} = \frac{y'}{\sqrt{1 + y'^2}} = C .
+\]
+（求導：$\pd{}{y'}(1 + y'^2)^{\frac{1}{2}} = \frac{1}{2}(1 + y'^2)^{-\frac{1}{2}} \cdot 2y'$。）兩邊平方再整理：$y'^2 = C^2(1 + y'^2)$，$y'^2(1 - C^2) = C^2$，
+\[
+  y' = \frac{C}{\sqrt{1 - C^2}} \equiv m \quad(\text{也是常數}).
+\]
+斜率處處相同，所以 $y = mx + c$：\textbf{直線}。兩個常數 $m$、$c$ 由「通過 A 和 B」決定。
+這與 \S\ref{sec:f2-discrete} 折線法的結論 $\sin\alpha_1 = \sin\alpha_2 = \cdots$ 完全一致：$\frac{y'}{\sqrt{1 + y'^2}}$ 正是曲線傾角的正弦 $\sin\alpha$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % cylinder
+  \begin{scope}
+    \draw[thick] (-1,0) -- (-1,3.6); \draw[thick] (1,0) -- (1,3.6);
+    \draw[thick] (0,3.6) ellipse (1 and 0.3);
+    \draw[thick] (-1,0) arc[start angle=180, end angle=360, x radius=1, y radius=0.3];
+    \draw[thick, dashed, qmgray] (1,0) arc[start angle=0, end angle=180, x radius=1, y radius=0.3];
+    \draw[very thick, qmorange, domain=0:180, samples=60] plot ({-cos(\x)}, {-0.3*sin(\x)+0.6+1.4*\x/180});
+    \draw[very thick, qmorange, dashed, domain=180:360, samples=60] plot ({-cos(\x)}, {-0.3*sin(\x)+0.6+1.4*\x/180});
+    \fill (-1,0.6) circle (0.06) node[left] {P};
+    \fill (-1,3.4) circle (0.06) node[left] {Q};
+    \node[align=center] at (0,-0.9) {圓柱面上的螺旋線};
+  \end{scope}
+  \draw[->, thick, qmgray] (1.5,1.8) -- (3.3,1.8) node[midway, above, font=\scriptsize, align=center] {沿一條直線\\剪開、攤平};
+  % unrolled
+  \begin{scope}[xshift=3.9cm]
+    \draw[thick] (0,0) rectangle (6.28,3.6);
+    \draw[very thick, qmorange] (0,0.6) -- (6.28,3.4);
+    \fill (0,0.6) circle (0.06) node[left] {P};
+    \fill (6.28,3.4) circle (0.06) node[right] {Q};
+    \draw[<->, qmgray] (0,-0.3) -- (6.28,-0.3) node[midway, below, font=\scriptsize] {周長 $2\pi R$};
+    \node[align=center] at (3.14,-1.2) {攤平後，螺旋線變成直線};
+  \end{scope}
+\end{tikzpicture}
+\caption{圓柱面可以攤平而不拉伸，所以圓柱面上兩點間的最短路徑，攤平後就是直線；捲回去就是一段\textbf{螺旋線}。
+樓梯扶手、彈簧、DNA 雙螺旋、螺絲的螺紋都是螺旋線。球面不能攤平而不拉伸（地圖一定有變形），所以球面上的測地線（大圓）要用變分法另外計算。}
+\label{fig:f2-cylinder}
+\end{figure}
+
+\begin{example}[圓柱面上的最短路徑]
+一個圓柱形油缸半徑 $R = \SI{1.0}{m}$。一隻螞蟻要由缸壁上的 P 點爬到 Q 點：Q 比 P 高 \SI{2.0}{m}，而且在圓柱的另一邊（繞過半周）。
+(a) 最短路徑多長？(b) 與「先水平繞半周、再垂直向上」比較。
+\begin{solution}
+(a) 攤平圓柱面（圖~\ref{fig:f2-cylinder}）：半周的弧長是 $\pi R = \SI{3.14}{m}$，高度差 \SI{2.0}{m}。攤平後最短路徑是直線，長度
+$\sqrt{3.14^2 + 2.0^2} = \sqrt{9.87 + 4.00} = \SI{3.72}{m}$。
+(b) $3.14 + 2.0 = \SI{5.14}{m}$，長了 38\%。
+用變分法的語言：以角度 $\phi$ 和高度 $z$ 作座標，弧長元素 $\dd s = \sqrt{R^2\,\dd\phi^2 + \dd z^2}$，泛函 $\int\sqrt{R^2 + z'^2}\,\dd\phi$ 的 $f$ 不含 $z$，
+由式~\eqref{eq:f2-cyclic} 得 $z' = $ 常數，即 $z$ 與 $\phi$ 成正比——螺旋線。
+\end{solution}
+\end{example}
+
+\subsection{例子二：最速降線——伯努利的光學解法}
+
+現在處理最速降線。由式~\eqref{eq:f2-time-functional}，要最小化
+\[
+  T[y] = \int_0^{x_B} \frac{\sqrt{1 + y'^2}}{\sqrt{2gy}}\,\dd x ,
+\]
+這次 $f$ 含 $y$，捷徑~\eqref{eq:f2-cyclic} 不能用。在用一般方法之前，先看約翰·伯努利在 1697 年的妙法。
+
+\textbf{第一步：把問題換成光學問題。}光在折射率為 $n$ 的介質中速率是 $v = \frac{c}{n}$。如果有一種介質，令光在深度 $y$ 處的速率剛好是 $\sqrt{2gy}$，
+那麼光在這種介質中由 A 到 B 所需的時間，就和珠子沿同一路徑下滑的時間\textbf{完全相同}。
+由費馬原理，光會走時間最短的路——所以\textbf{最速降線就是光在這種介質中的路徑}。
+
+\textbf{第二步：分層。}把介質想像成很多薄薄的水平層，每層內速率不變，越深的層速率越大（圖~\ref{fig:f2-layers}）。
+光每穿過一個界面就按折射定律偏折。由救生員例題的結果 $\frac{\sin\theta_1}{v_1} = \frac{\sin\theta_2}{v_2}$，逐層應用：
+\begin{equation}
+  \frac{\sin\theta_1}{v_1} = \frac{\sin\theta_2}{v_2} = \frac{\sin\theta_3}{v_3} = \cdots = \text{常數} .
+  \label{eq:f2-snell-layers}
+\end{equation}
+\begin{symlist}
+  \theta_k & 光在第 $k$ 層中與\textbf{鉛垂線}（界面的法線）的夾角 \\
+  v_k & 第 $k$ 層中的速率；對最速降線，$v = \sqrt{2gy}$
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \foreach \i in {0,...,5} {
+    \fill[qmblue!\the\numexpr 4+5*\i\relax] (0,-\i*0.8) rectangle (9,-\i*0.8-0.8);
+    \draw[qmblue!40] (0,-\i*0.8-0.8) -- (9,-\i*0.8-0.8);
+  }
+  \draw[qmgray] (0,0) -- (9,0);
+  \coordinate (P0) at (0.5,0);
+  \coordinate (P1) at (0.85,-0.8);
+  \coordinate (P2) at (1.55,-1.6);
+  \coordinate (P3) at (2.6,-2.4);
+  \coordinate (P4) at (4.05,-3.2);
+  \coordinate (P5) at (5.95,-4.0);
+  \coordinate (P6) at (8.4,-4.8);
+  \draw[very thick, qmorange] (P0) -- (P1) -- (P2) -- (P3) -- (P4) -- (P5) -- (P6);
+  \foreach \k in {1,2,3,4,5} { \draw[qmgray, densely dotted] ($(P\k)+(0,0.55)$) -- ($(P\k)+(0,-0.55)$); }
+  \node[font=\scriptsize, anchor=west] at (9.1,-0.4) {$v_1$ 小};
+  \node[font=\scriptsize, anchor=west] at (9.1,-2.0) {$v$ 增加};
+  \node[font=\scriptsize, anchor=west] at (9.1,-4.4) {$v_6$ 大};
+  \draw[qmred, thick] ($(P3)+(0,0.5)$) -- (P3);
+  \node[font=\scriptsize, qmred] at ($(P3)+(0.3,0.42)$) {$\theta_3$};
+  \fill (P0) circle (0.06) node[above] {A};
+  \node[align=left, font=\scriptsize, anchor=north west] at (0.1,-5.0) {每一層內速率固定，越深越快；光每過一個界面都偏離法線（虛線）一點，\\
+    $\frac{\sin\theta}{v}$ 保持不變。層數無限多時，折線變成光滑曲線——擺線。};
+\end{tikzpicture}
+\caption{伯努利的分層光學模型。顏色越深的層，光速越大（類比珠子越深越快）。光線一開始幾乎垂直向下（$\theta$ 很小），
+越深越向水平方向偏折——正是最速降線「先陡後緩」的形狀。}
+\label{fig:f2-layers}
+\end{figure}
+
+\textbf{第三步：把層變薄。}讓層數趨向無限，光線變成光滑曲線，在每一點，$\theta$ 是曲線切線與鉛垂線的夾角。由圖可知
+$\sin\theta = \frac{\dd x}{\dd s} = \frac{\dd x}{\sqrt{(\dd x)^2 + (\dd y)^2}} = \frac{1}{\sqrt{1 + y'^2}}$。代入 $v = \sqrt{2gy}$，式~\eqref{eq:f2-snell-layers} 變成
+\[
+  \frac{1}{\sqrt{1 + y'^2}\,\sqrt{2gy}} = \text{常數} .
+\]
+兩邊平方取倒數，把常數合併成一個新常數，記作 $2R$（$R$ 的意義下面會看到）：
+\begin{equation}
+  y\left(1 + y'^2\right) = 2R .
+  \label{eq:f2-brach-ode}
+\end{equation}
+\begin{symlist}
+  y & 珠子在 A 以下的深度（m） \\
+  y' & 曲線的斜率 $\td{y}{x}$（向下為正） \\
+  R & 一個常數（m），由 B 的位置決定；稍後會看到它是滾動圓的半徑
+\end{symlist}
+這就是最速降線的微分方程。伯努利只用了折射定律和一點幾何，就把一個看似無從入手的問題化為一條一階微分方程。
+\S\ref{sec:f2-beltrami} 會用貝爾特拉米恆等式由歐拉—拉格朗日方程直接得到同一條方程，作為驗證。
+
+\subsection{解方程：擺線}
+
+式~\eqref{eq:f2-brach-ode} 可以寫成 $y' = \sqrt{\frac{2R - y}{y}}$，再分離變數積分（冊A 第 12 章），但積分需要一個巧妙的代換。
+這裏用一個較直接的方法：\textbf{先給出答案，再驗證它滿足方程}。
+
+\begin{definition}[擺線]
+半徑為 $R$ 的圓沿一條直線滾動（不滑動）時，圓周上一個固定點畫出的曲線叫\kw{擺線}{cycloid}。
+以起點為原點、$y$ 向下為正，它的參數式是
+\begin{equation}
+  x = R(\theta - \sin\theta), \qquad y = R(1 - \cos\theta) .
+  \label{eq:f2-cycloid}
+\end{equation}
+\end{definition}
+\begin{symlist}
+  R & 滾動圓的半徑（m） \\
+  \theta & 圓已經滾過的角度（弧度），由 0 開始增加；它是\textbf{參數}，不是曲線的傾角 \\
+  R\theta & 圓心已經前進的距離（滾動不滑動：前進距離 $=$ 滾過的弧長） \\
+  R\sin\theta,\ R\cos\theta & 圓周上那一點相對於圓心的位置（見圖~\ref{fig:f2-rolling}）
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=1.05]
+  \draw[thick, qmgray] (-0.3,0) -- (10.5,0);
+  \node[font=\scriptsize, qmgray, anchor=south west] at (9.4,0.05) {滾動的直線};
+  % cycloid (downward, y positive downward => draw as negative)
+  \draw[very thick, qmorange, domain=0:6.2832, samples=100] plot ({1.5*(\x - sin(\x r))}, {-1.5*(1 - cos(\x r))});
+  % circle at theta = 2.1
+  \def\th{2.1}
+  \coordinate (C) at ({1.5*\th}, -1.5);
+  \draw[thick, qmblue] (C) circle (1.5);
+  \fill[qmblue] (C) circle (0.05);
+  \coordinate (Pt) at ({1.5*(\th - sin(\th r))}, {-1.5*(1 - cos(\th r))});
+  \fill[qmred] (Pt) circle (0.08);
+  \draw[thick, qmred] (C) -- (Pt) node[midway, below right, font=\scriptsize] {$R$};
+  \draw[thick, qmblue, dashed] (C) -- ({1.5*\th},0);
+  \draw[qmblue, ->] ($(C)+(0,0.5)$) arc[start angle=90, end angle={90+\th*57.2958}, radius=0.5];
+  \node[font=\scriptsize, qmblue] at ($(C)+(0.05,0.75)$) {$\theta$};
+  \fill (0,0) circle (0.06) node[left] {A（$\theta = 0$）};
+  \draw[<->, qmgray] (0,0.45) -- ({1.5*\th},0.45) node[midway, above, font=\scriptsize] {$R\theta$};
+  \fill ({1.5*3.1416},-3) circle (0.06) node[below, font=\scriptsize] {最低點 $\theta = \pi$，深 $2R$};
+  \node[qmred, font=\scriptsize, anchor=north east] at ($(Pt)+(-0.05,-0.05)$) {$(x, y)$};
+  \draw[->, qmgray] (11,-0.2) -- (11,-1.2) node[midway, right] {$y$};
+\end{tikzpicture}
+\caption{擺線的產生：半徑 $R$ 的圓（藍）貼着一條直線滾動。圖中把直線畫在上方，圓在它「下面」滾動，於是紅點畫出的橙色曲線向下彎——這正是最速降線的方向。
+當圓滾過角度 $\theta$，圓心前進 $R\theta$，紅點相對圓心轉到了 $(-R\sin\theta, R\cos\theta)$ 的位置（以向右、向下為正），所以 $x = R\theta - R\sin\theta$，$y = R - R\cos\theta$。}
+\label{fig:f2-rolling}
+\end{figure}
+
+\textbf{驗證擺線滿足式~\eqref{eq:f2-brach-ode}。}由參數式求斜率：$y' = \td{y}{x} = \frac{\td{y}{\theta}}{\td{x}{\theta}}$（冊A 第 5 章，參數式的導數）。逐項計算：
+\[
+  \td{x}{\theta} = R(1 - \cos\theta), \qquad \td{y}{\theta} = R\sin\theta, \qquad
+  y' = \frac{R\sin\theta}{R(1 - \cos\theta)} = \frac{\sin\theta}{1 - \cos\theta} .
+\]
+於是
+\begin{align*}
+  1 + y'^2 &= 1 + \frac{\sin^2\theta}{(1 - \cos\theta)^2} = \frac{(1 - \cos\theta)^2 + \sin^2\theta}{(1 - \cos\theta)^2} \\
+           &= \frac{1 - 2\cos\theta + \cos^2\theta + \sin^2\theta}{(1 - \cos\theta)^2} = \frac{2 - 2\cos\theta}{(1 - \cos\theta)^2} = \frac{2}{1 - \cos\theta} ,
+\end{align*}
+其中用了 $\sin^2\theta + \cos^2\theta = 1$（冊A 第 2 章）。最後
+\[
+  y\left(1 + y'^2\right) = R(1 - \cos\theta) \cdot \frac{2}{1 - \cos\theta} = 2R . \qquad\checkmark
+\]
+所以擺線正是最速降線。常數 $2R$ 原來就是滾動圓的直徑——也是擺線的最大深度（$\theta = \pi$ 時 $y = 2R$）。
+
+\subsection{下滑時間：一條漂亮的公式}
+
+沿擺線下滑的時間可以精確算出。由參數式：
+\[
+  \dd s = \sqrt{\left(\td{x}{\theta}\right)^2 + \left(\td{y}{\theta}\right)^2}\,\dd\theta = R\sqrt{(1 - \cos\theta)^2 + \sin^2\theta}\,\dd\theta = R\sqrt{2(1 - \cos\theta)}\,\dd\theta ,
+\]
+速率 $v = \sqrt{2gy} = \sqrt{2gR(1 - \cos\theta)}$。所以
+\[
+  \dd t = \frac{\dd s}{v} = \frac{R\sqrt{2(1 - \cos\theta)}}{\sqrt{2gR}\sqrt{1 - \cos\theta}}\,\dd\theta = \frac{R}{\sqrt{gR}}\,\dd\theta = \sqrt{\frac{R}{g}}\,\dd\theta .
+\]
+令人驚訝：$\sqrt{1 - \cos\theta}$ 完全約掉了，$\dd t$ 與 $\dd\theta$ 成正比！積分由 $\theta = 0$ 到 $\theta_B$：
+\begin{equation}
+  T_{\text{擺線}} = \theta_B\sqrt{\frac{R}{g}} .
+  \label{eq:f2-cycloid-time}
+\end{equation}
+\begin{symlist}
+  T_{\text{擺線}} & 沿擺線由 A 靜止滑到 B 的時間（s） \\
+  \theta_B & B 點對應的參數值（弧度），由 B 的座標決定 \\
+  R & 擺線的滾動圓半徑（m） \\
+  g & 重力加速度（\si{\metre\per\second\squared}）
+\end{symlist}
+也就是說，參數 $\theta$ 隨時間\textbf{均勻}增加：$\theta = \sqrt{\frac{g}{R}}\,t$。
+
+\subsection{數值比較：本章的標準例子}
+
+\begin{example}[求 A$(0, 0)$ 到 B$(2, 1)$ 的擺線]
+B 在水平 \SI{2}{m}、深度 \SI{1}{m} 處。求擺線的 $R$、$\theta_B$ 和下滑時間（$g = \SI{9.8}{\metre\per\second\squared}$）。
+\begin{solution}
+B 在擺線上，所以 $R(\theta_B - \sin\theta_B) = 2$，$R(1 - \cos\theta_B) = 1$。兩式相除消去 $R$：
+\[
+  h(\theta_B) \equiv \frac{\theta_B - \sin\theta_B}{1 - \cos\theta_B} = 2 .
+\]
+這條方程沒有代數解，用試值法（或電腦）：
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}c|ccccc@{}}
+\toprule
+$\theta_B$（弧度） & 3.0 & 3.4 & 3.5 & 3.51 & 3.6 \\
+\midrule
+$h(\theta_B)$ & 1.44 & 1.86 & 1.99 & 2.00 & 2.13 \\
+\bottomrule
+\end{tabular}
+\end{center}
+所以 $\theta_B \approx 3.508$（精確到三位小數）。代回：$R = \frac{1}{1 - \cos 3.508} = \frac{1}{1 + 0.9335} = \SI{0.5172}{m}$。由式~\eqref{eq:f2-cycloid-time}：
+\[
+  T = 3.508 \times \sqrt{\frac{0.5172}{9.8}} = 3.508 \times 0.2297 = \SI{0.806}{s} .
+\]
+留意 $\theta_B = 3.508 > \pi = 3.1416$：珠子已經越過了擺線的最低點（$\theta = \pi$，深度 $2R = \SI{1.034}{m}$，在 $x = \pi R = \SI{1.625}{m}$ 處），再向上爬升 \SI{3.4}{cm} 到 B。
+\end{solution}
+\end{example}
+
+用同樣的方法（數值積分 $\int\frac{\dd s}{\sqrt{2gy}}$），可以算出其他路徑的時間：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.2cm} c c c@{}}
+\toprule
+路徑（A$(0, 0)$ 到 B$(2, 1)$） & 長度 (m) & 時間 (s) & 比擺線慢 \\
+\midrule
+① 直線 & 2.236 & 1.010 & 25.3\% \\
+② 先垂直跌 \SI{1}{m}，再水平 \SI{2}{m} & 3.000 & 0.904 & 12.1\% \\
+③ 圓弧（在 A 處垂直，圓心 $(1.25, 0)$） & 2.768 & 0.831 & 3.1\% \\
+④ 拋物線 $x = 2y^2$（在 A 處垂直） & 2.323 & 0.825 & 2.4\% \\
+⑤ 最佳 8 段折線（\S\ref{sec:f2-discrete}） & — & 0.816 & 1.3\% \\
+⑥ 擺線 & 2.446 & 0.806 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar, width=11cm, height=6.4cm, xmin=0.75, xmax=1.06, xlabel={下滑時間 (s)},
+  symbolic y coords={擺線,8段折線,拋物線,圓弧,垂直+水平,直線}, ytick=data, y dir=reverse,
+  bar width=10pt, nodes near coords, nodes near coords style={font=\scriptsize, anchor=west},
+  every node near coord/.append style={/pgf/number format/.cd, fixed, precision=3},
+  tick label style={font=\small}, label style={font=\small}, enlarge y limits=0.12]
+  \addplot[fill=qmorange!60, draw=qmorange] coordinates {(1.010,直線) (0.904,垂直+水平) (0.831,圓弧) (0.825,拋物線) (0.816,8段折線) (0.806,擺線)};
+  \draw[qmblue, thick, dashed] (axis cs:0.806,直線) -- (axis cs:0.806,擺線);
+\end{axis}
+\end{tikzpicture}
+\caption{六種路徑的下滑時間（數值計算；橫軸由 \SI{0.75}{s} 開始，以突出差別）。藍色虛線是擺線的時間——所有其他路徑都在它的右邊（較慢）。
+留意長度與時間沒有簡單關係：最短的直線最慢；最長的「垂直 $+$ 水平」排第五；擺線比拋物線長，卻比它快。}
+\label{fig:f2-time-bars}
+\end{figure}
+
+讀表與圖~\ref{fig:f2-time-bars} 時注意三點。第一，擺線最快，與變分法的結論一致，而且所有其他路徑都慢，數值上「驗證」了它是最小值（至少在我們試過的路徑中）。
+第二，圓弧和拋物線只慢 2--3\%：最小值附近泛函的值對路徑的改變不敏感（\S\ref{sec:f2-functional} 的「二次」行為），所以「差不多對」的曲線也「差不多快」。
+第三，擺線比 B 低的那一段：當 $\frac{x_B}{y_B} > \frac{\pi}{2}$（即 B 比較「遠而淺」）時，$\theta_B > \pi$，擺線會先沉到 B 以下；本例 $\frac{x_B}{y_B} = 2 > 1.571$。
+
+\subsection{等時性（選讀）}
+
+擺線還有一個驚人的性質。設珠子在擺線上\textbf{任何一點} $\theta_0$ 由靜止放手，滑到最低點 $\theta = \pi$ 要多久？
+
+速率由能量守恆：珠子由深度 $y_0 = R(1 - \cos\theta_0)$ 下降到 $y$，$v = \sqrt{2g(y - y_0)} = \sqrt{2gR(\cos\theta_0 - \cos\theta)}$。
+弧長元素 $\dd s = R\sqrt{2(1 - \cos\theta)}\,\dd\theta$。用半角公式（冊A 第 2 章）$1 - \cos\theta = 2\sin^2\frac{\theta}{2}$，$\cos\theta = 2\cos^2\frac{\theta}{2} - 1$：
+\[
+  \dd s = 2R\sin\frac{\theta}{2}\,\dd\theta, \qquad v = 2\sqrt{gR}\sqrt{\cos^2\frac{\theta_0}{2} - \cos^2\frac{\theta}{2}} .
+\]
+令 $u = \cos\frac{\theta}{2}$，則 $\dd u = -\frac{1}{2}\sin\frac{\theta}{2}\,\dd\theta$，即 $\sin\frac{\theta}{2}\,\dd\theta = -2\,\dd u$；$\theta$ 由 $\theta_0$ 到 $\pi$ 時，$u$ 由 $u_0 = \cos\frac{\theta_0}{2}$ 到 0。
+\[
+  t = \int\frac{\dd s}{v} = \int_{u_0}^{0}\frac{2R \cdot (-2)\,\dd u}{2\sqrt{gR}\sqrt{u_0^2 - u^2}} = 2\sqrt{\frac{R}{g}}\int_0^{u_0}\frac{\dd u}{\sqrt{u_0^2 - u^2}} = 2\sqrt{\frac{R}{g}}\Big[\arcsin\frac{u}{u_0}\Big]_0^{u_0} = 2\sqrt{\frac{R}{g}} \cdot \frac{\pi}{2} .
+\]
+（用了冊A 第 8 章的積分 $\int\frac{\dd u}{\sqrt{a^2 - u^2}} = \arcsin\frac{u}{a}$。）所以
+\begin{equation}
+  t_{\text{到最低點}} = \pi\sqrt{\frac{R}{g}} \qquad(\text{與起點 } \theta_0 \text{ 無關！})
+  \label{eq:f2-tautochrone}
+\end{equation}
+\begin{symlist}
+  t_{\text{到最低點}} & 由任何一點靜止放手，滑到擺線最低點的時間（s） \\
+  R & 擺線的滾動圓半徑（m）
+\end{symlist}
+無論由高處還是低處放手，到達最低點的時間都一樣。這叫\kw{等時性}{tautochrone property}，由荷蘭物理學家惠更斯在 1659 年發現。
+他據此設計了「擺線擺鐘」：讓擺繩貼着兩片擺線形的夾板擺動，擺錘就沿擺線運動，週期與振幅完全無關（普通單擺只在小振幅時近似等時，冊B2 第 1 章）。
+可惜實際上夾板的摩擦帶來的誤差比它改善的更大，這種擺鐘沒有普及。
+
+\begin{example}[滑板場的擺線坡道]
+一個滑板場的半管做成擺線形，滾動圓半徑 $R = \SI{2.0}{m}$（深 \SI{4.0}{m}）。忽略摩擦。
+(a) 滑板手由邊緣（$\theta_0 = 0$）滑到底部要多久？(b) 由一半深度處放手呢？(c) 與一條同樣由邊緣到底部的直線斜坡比較。
+\begin{solution}
+(a) 由式~\eqref{eq:f2-cycloid-time}，$\theta$ 由 0 到 $\pi$：$t = \pi\sqrt{\frac{2.0}{9.8}} = \pi \times 0.4518 = \SI{1.42}{s}$。
+
+(b) 由等時性（式~\eqref{eq:f2-tautochrone}），同樣是 \SI{1.42}{s}。
+
+(c) 底部在 $x = \pi R = \SI{6.28}{m}$、深 \SI{4.0}{m}。直線長 $\sqrt{6.28^2 + 4.0^2} = \SI{7.45}{m}$，末速 $\sqrt{2 \times 9.8 \times 4.0} = \SI{8.85}{\metre\per\second}$，
+時間 $\frac{2 \times 7.45}{8.85} = \SI{1.68}{s}$，比擺線慢 18\%。
+\end{solution}
+\end{example}
+
+\subsection{例子三：費馬原理與折射定律（連冊D 第 13 章）}
+
+冊D 第 13 章用惠更斯原理推導了折射定律。現在用費馬原理再推導一次，並用數值驗證。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, x=3.2cm, y=2.4cm]
+  \fill[qmblue!12] (-0.3,0) rectangle (1.4,-1.3);
+  \draw[qmblue, thick] (-0.3,0) -- (1.4,0);
+  \node[anchor=west, font=\scriptsize] at (1.42,0.5) {空氣 $n_1 = 1.00$};
+  \node[anchor=west, font=\scriptsize, qmblue] at (1.42,-0.5) {水 $n_2 = 1.33$};
+  \fill (0,1) circle (0.025) node[above left] {A};
+  \fill (1,-1) circle (0.025) node[below right] {B};
+  \draw[very thick, qmred] (0,1) -- (0.588,0) -- (1,-1);
+  \draw[thick, qmgray, dashed] (0,1) -- (0.5,0) -- (1,-1);
+  \draw[qmgray] (0.588,0.6) -- (0.588,-0.6);
+  \draw[qmred] (0.588,0.35) arc[start angle=90, end angle=120.4, radius=0.35*2.4cm];
+  \node[qmred, font=\scriptsize] at (0.50,0.45) {$\theta_1$};
+  \draw[qmred] (0.588,-0.4) arc[start angle=-90, end angle=-67.6, radius=0.4*2.4cm];
+  \node[qmred, font=\scriptsize] at (0.66,-0.5) {$\theta_2$};
+  \draw[<->, qmgray] (-0.12,0) -- (-0.12,1) node[midway, left] {\SI{1}{m}};
+  \draw[<->, qmgray] (1.12,0) -- (1.12,-1) node[midway, right] {\SI{1}{m}};
+  \draw[<->, qmgray] (0,-1.18) -- (1,-1.18) node[midway, below] {\SI{1}{m}};
+  \draw[<->, qmred] (0,0.08) -- (0.588,0.08) node[midway, above, font=\scriptsize] {$x$};
+\end{tikzpicture}
+\caption{光由空氣中的 A 點射到水中的 B 點。灰色虛線是「在界面中點入水」的路徑；紅色是時間最短的路徑，入水點 $x \approx \SI{0.588}{m}$，
+在空氣中走得較斜（$\theta_1$ 大）、在水中走得較陡（$\theta_2$ 小）。}
+\label{fig:f2-fermat-refraction}
+\end{figure}
+
+設 A 在水面上方 $h_1$，B 在水面下方 $h_2$，水平相距 $d$，入水點與 A 的水平距離為 $x$。光在兩種介質中的速率分別是 $\frac{c}{n_1}$、$\frac{c}{n_2}$，所以總時間
+\begin{equation}
+  T(x) = \frac{n_1\sqrt{x^2 + h_1^2}}{c} + \frac{n_2\sqrt{(d - x)^2 + h_2^2}}{c} .
+  \label{eq:f2-fermat-T}
+\end{equation}
+\begin{symlist}
+  T(x) & 光由 A 經入水點到 B 所需的時間（s） \\
+  n_1,\ n_2 & 空氣與水的折射率（無單位） \\
+  c & 真空中的光速，\SI{3.00e8}{\metre\per\second} \\
+  h_1,\ h_2,\ d & A 的高度、B 的深度、兩點的水平距離（m） \\
+  x & 入水點位置（m），唯一的變數
+\end{symlist}
+對 $x$ 求導並令它為零（與救生員例題完全相同）：
+\[
+  \td{T}{x} = \frac{1}{c}\left[\frac{n_1 x}{\sqrt{x^2 + h_1^2}} - \frac{n_2(d - x)}{\sqrt{(d - x)^2 + h_2^2}}\right] = \frac{1}{c}\big[n_1\sin\theta_1 - n_2\sin\theta_2\big] = 0 ,
+\]
+\begin{equation}
+  \Longrightarrow\quad n_1\sin\theta_1 = n_2\sin\theta_2 .
+  \label{eq:f2-snell}
+\end{equation}
+\begin{symlist}
+  \sin\theta_1 & 空氣中光線與法線夾角的正弦（對邊 $\div$ 斜邊）：$\sin\theta_1 = \frac{x}{\sqrt{x^2 + h_1^2}}$ \\
+  \sin\theta_2 & 水中光線與法線夾角的正弦：$\sin\theta_2 = \frac{d - x}{\sqrt{(d - x)^2 + h_2^2}}$
+\end{symlist}
+這正是冊D 第 13 章的折射定律（斯涅爾定律）。
+
+\textbf{數值驗證。}取 $h_1 = h_2 = d = \SI{1}{m}$，$n_1 = 1.00$，$n_2 = 1.33$，用式~\eqref{eq:f2-fermat-T} 計算（單位：ns，即 \SI{e-9}{s}）：
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}c|cccccccc@{}}
+\toprule
+$x$ (m) & 0 & 0.2 & 0.4 & 0.5 & \textbf{0.588} & 0.6 & 0.8 & 1.0 \\
+\midrule
+$T$ (ns) & 9.603 & 9.077 & 8.760 & 8.683 & \textbf{8.662} & 8.662 & 8.790 & 9.147 \\
+\bottomrule
+\end{tabular}
+\end{center}
+最小值在 $x = \SI{0.588}{m}$。此時 $\sin\theta_1 = \frac{0.588}{\sqrt{0.588^2 + 1}} = 0.5068$，$\sin\theta_2 = \frac{0.412}{\sqrt{0.412^2 + 1}} = 0.3810$，
+$n_1\sin\theta_1 = 0.5068$，$n_2\sin\theta_2 = 1.33 \times 0.3810 = 0.5068$ $\checkmark$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=5.8cm, xlabel={入水點 $x$ (m)}, ylabel={$T$ (ns)},
+  xmin=-0.05, xmax=1.05, ymin=8.5, ymax=9.75, grid=major, grid style={qmgray!20},
+  tick label style={font=\small}, label style={font=\small}]
+  \addplot[very thick, qmorange, smooth, mark=*, mark size=1.5pt] coordinates {(0,9.603) (0.2,9.077) (0.4,8.760) (0.5,8.683) (0.588,8.662) (0.6,8.662) (0.8,8.790) (1.0,9.147)};
+  \draw[qmred, dashed, thick] (axis cs:0.588,8.5) -- (axis cs:0.588,8.662);
+  \node[font=\small, qmred, anchor=north west] at (axis cs:0.6,8.64) {① $x = 0.588$};
+  \draw[qmgray, dashed, thick] (axis cs:0.5,8.5) -- (axis cs:0.5,8.683);
+  \node[font=\small, qmgray, anchor=south east] at (axis cs:0.48,8.52) {② 中點};
+  \node[font=\small, qmorange, anchor=west] at (axis cs:0.06,9.62) {③ 在 A 正下方入水};
+\end{axis}
+\end{tikzpicture}
+\caption{光由 A 到 B 的時間隨入水點的變化（數值計算）。① 最小值處折射定律成立；② 在中點入水只慢 0.02 ns（0.25\%）——
+最小值附近曲線很平；③ 遠離最小值時時間增加得快。}
+\label{fig:f2-fermat-plot}
+\end{figure}
+
+\textbf{反射定律。}同樣的方法也給出反射定律：光由 A 經鏡面上的一點反射到 B（同一介質），時間最短的反射點令入射角等於反射角（見習題）。
+這是費馬原理最早被注意到的形式：古希臘的希羅（約公元 60 年）已經指出光的反射遵守「路徑最短」。
+
+\subsection{連續變化的折射率：海市蜃樓}
+
+如果折射率 $n$ 隨高度 $y$ \textbf{連續}地改變，就像伯努利的分層模型一樣，光線會沿一條曲線前進，而且沿途
+\begin{equation}
+  n(y)\sin\theta = \text{常數}
+  \label{eq:f2-n-sin-const}
+\end{equation}
+\begin{symlist}
+  n(y) & 高度 $y$ 處空氣的折射率；空氣越熱、越稀薄，$n$ 越小（越接近 1） \\
+  \theta & 光線與鉛垂線的夾角
+\end{symlist}
+（這是式~\eqref{eq:f2-snell-layers} 的光學寫法：$\frac{\sin\theta}{v} = \frac{n\sin\theta}{c}$。\S\ref{sec:f2-beltrami} 會由光程泛函 $\int n(y)\sqrt{1 + y'^2}\,\dd x$ 直接推導。）
+
+夏天正午，路面把貼地的空氣加熱到 \SI{50}{\degreeCelsius} 以上，上方的空氣較冷。熱空氣密度小、$n$ 較小。由天空射向路面的光線，越接近地面，$n$ 越小，$\sin\theta$ 就要越大——
+光線越來越「平」，最後在貼地處轉彎向上，射進司機的眼睛（圖~\ref{fig:f2-mirage}）。大腦以為光沿直線而來，於是看見路面上有一片「水」（其實是天空的倒影）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \shade[top color=qmblue!5, bottom color=qmorange!25] (0,0) rectangle (12,2.6);
+  \fill[qmgray!60] (0,-0.25) rectangle (12,0);
+  \node[font=\scriptsize, anchor=west] at (4.5,2.35) {較冷的空氣，$n$ 較大};
+  \node[font=\scriptsize, anchor=west] at (0.1,0.25) {貼地熱空氣，$n$ 較小};
+  % eye
+  \fill (11,1.5) circle (0.08) node[right] {眼};
+  % sky source
+  \fill[qmblue] (0.6,2.0) circle (0.1) node[above, font=\scriptsize] {天空的光};
+  % curved ray
+  \draw[very thick, qmorange, ->] plot[smooth] coordinates {(0.6,2.0) (2.5,1.15) (4.5,0.45) (6.0,0.2) (7.5,0.45) (9.3,1.0) (11,1.5)};
+  % apparent straight line
+  \draw[thick, qmgray, dashed] (11,1.5) -- (5.0,-0.6);
+  \fill[qmblue!40] (4.6,-0.15) ellipse (0.9 and 0.08);
+  \node[font=\scriptsize, qmblue, anchor=north] at (4.6,-0.3) {看見的「水」（天空的倒影）};
+  \node[font=\scriptsize, qmgray, anchor=west] at (8.0,0.25) {大腦以為光沿直線而來};
+\end{tikzpicture}
+\caption{路面上的海市蜃樓（下蜃景）。橙色是真實的光路：由天空射向地面，在 $n$ 較小的熱空氣中逐漸偏向水平，最後轉向上射入眼睛。
+灰色虛線是大腦「以為」的直線光路，它指向路面，所以看見路面上有天空的倒影，像一灘水。}
+\label{fig:f2-mirage}
+\end{figure}
+
+\begin{example}[估算：多遠才看到路面的「水」？]
+空氣的 $n - 1$ 大約與空氣密度成正比，在 \SI{0}{\degreeCelsius}、一個大氣壓時是 \num{2.93e-4}。設司機眼睛高 \SI{1.5}{m} 處的空氣是 \SI{30}{\degreeCelsius}，貼地空氣是 \SI{60}{\degreeCelsius}。
+(a) 求兩處的 $n$；(b) 一條在貼地處剛好變成水平（$\theta = \ang{90}$）的光線，在眼睛處與水平線的夾角 $\alpha$ 是多少？(c) 粗略估計「水」出現在多遠處。
+\begin{solution}
+(a) 等壓下密度與絕對溫度成反比（冊C 第 4 章），所以 $n - 1 = \num{2.93e-4} \times \frac{273}{T}$：
+眼睛處 $T = \SI{303}{K}$，$n_{\text{眼}} - 1 = \num{2.64e-4}$；地面 $T = \SI{333}{K}$，$n_{\text{地}} - 1 = \num{2.40e-4}$。
+
+(b) 由式~\eqref{eq:f2-n-sin-const}：$n_{\text{眼}}\sin\theta_{\text{眼}} = n_{\text{地}}\sin\ang{90} = n_{\text{地}}$。光線與水平線夾角 $\alpha = \ang{90} - \theta_{\text{眼}}$，所以 $\cos\alpha = \frac{n_{\text{地}}}{n_{\text{眼}}} = \frac{1.000240}{1.000264} \approx 1 - \num{2.4e-5}$。
+小角度時 $\cos\alpha \approx 1 - \frac{\alpha^2}{2}$（冊A 第 6 章泰勒展開），所以 $\frac{\alpha^2}{2} = \num{2.4e-5}$，$\alpha = \sqrt{\num{4.8e-5}} = \SI{6.9e-3}{rad} \approx \ang{0.40}$。
+
+(c) 只有比水平線低不到 $\alpha$ 的視線才會看到「水」。視線由 \SI{1.5}{m} 高、以 $\alpha$ 向下射到路面，距離約 $\frac{1.5}{\alpha} = \frac{1.5}{0.0069} \approx \SI{220}{m}$。
+所以「水」出現在約兩百米外，而且走近時會一直「後退」——這正是我們在公路上的經驗。（真實光路是曲線，這只是數量級估算。）
+\end{solution}
+\end{example}
+
+\begin{physmeaning}[物理意義：一條方程，三個世界]
+\textbf{1. 為什麼重要。}本節用同一條歐拉—拉格朗日方程（或它的簡化形式）解決了幾何（最短路徑、螺旋線）、力學（最速降線）和光學（折射、海市蜃樓）三類問題。
+伯努利的光學解法更顯示了一個深刻的事實：\textbf{力學問題和光學問題可以有相同的數學結構}——珠子沿最速降線下滑和光在「速率 $\propto \sqrt{\text{深度}}$」的介質中傳播，是同一道題。
+一百多年後，哈密頓把這個類比推廣為整個古典力學的「光學—力學類比」（第 12 章），而薛丁格正是由這個類比出發，寫出了量子力學的波動方程（冊E 第 4 章）。
+
+\textbf{2. 接近它的例子：}光纖中的光線（漸變折射率光纖令光沿正弦形曲線前進）；聲音在海洋和大氣中折射（夜間聲音傳得遠，因為地面附近空氣較冷）；
+地震波在地球內部沿彎曲的路徑傳播。\textbf{不適用的例子：}有摩擦的下滑（能量不守恆，$v \neq \sqrt{2gy}$，最佳曲線不再是擺線）；
+光遇到比波長小的障礙物時的繞射（費馬原理是「光線光學」的近似，冊D 第 16 章）。
+
+\textbf{3. 科技應用：}透鏡和反射鏡的設計（所有光線由物點到像點的光程相等）；漸變折射率光纖；
+過山車和滑水梯的曲道參考擺線令乘客迅速加速；惠更斯的擺線擺鐘；地震學用地震波的走時反推地球內部結構。
+\end{physmeaning}
+
+\begin{simplebox}
+最短路徑：$f$ 只含斜率，所以斜率處處相同——直線。最速降線：把珠子想像成光，越深越快，光每過一層就偏折一點，
+連起來是一條「先陡後緩」的曲線，就是滾動圓上一點畫出的擺線；由 A$(0, 0)$ 到 B$(2, 1)$ 只要 \SI{0.806}{s}，比直線快兩成。
+折射：光在空氣中快、水中慢，所以多走空氣、少走水，結果就是 $n_1\sin\theta_1 = n_2\sin\theta_2$。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「最速降線取決於珠子的質量」]
+\textbf{不會。}速率 $v = \sqrt{2gy}$ 與質量無關（質量在 $mgy = \frac{1}{2}mv^2$ 中約掉），所以時間泛函與質量無關，最佳曲線也一樣。
+但它取決於\textbf{有沒有摩擦}、珠子是否\textbf{滾動}（滾動的球有轉動動能，$v$ 會變成 $\sqrt{\frac{10}{7}gy}$，形狀仍是擺線，但時間變長）。
+\end{think}
+
+\begin{think}[常見誤解二：「擺線沉到 B 以下是浪費，因為之後要爬上去」]
+\textbf{不是浪費。}深處速率高，在深處走的每一米都「便宜」。爬升最後一小段雖然會減速，但之前在深處省下的時間更多。
+只有當 B 在 A 附近而且很陡（$\frac{x_B}{y_B} < \frac{\pi}{2}$）時，擺線才不會沉到 B 以下。
+\end{think}
+
+\begin{think}[常見誤解三：「光由水中射出空氣時，費馬原理給出不同的路徑」]
+\textbf{不會，光路可逆。}時間 $T(x)$ 的表達式對 A、B 交換是對稱的，所以由 B 到 A 的最快路徑和由 A 到 B 的完全相同。
+這就是冊D 第 13 章的\kw{光路可逆原理}{principle of reversibility}。
+\end{think}
+
+\begin{keyidea}
+\begin{itemize}
+  \item $f$ 不含 $y$ 時，$\pd{f}{y'} = $ 常數；長度泛函 $\Rightarrow$ 直線；圓柱面 $\Rightarrow$ 螺旋線。
+  \item 最速降線：伯努利的光學類比 $\frac{\sin\theta}{v} = $ 常數 $\Rightarrow$ $y(1 + y'^2) = 2R$ $\Rightarrow$ 擺線 $x = R(\theta - \sin\theta)$，$y = R(1 - \cos\theta)$；時間 $T = \theta_B\sqrt{\frac{R}{g}}$。
+  \item A$(0, 0)$ 到 B$(2, 1)$：擺線 \SI{0.806}{s}，直線 \SI{1.010}{s}，圓弧 \SI{0.831}{s}；擺線具等時性 $t = \pi\sqrt{\frac{R}{g}}$。
+  \item 費馬原理 $\Rightarrow$ $n_1\sin\theta_1 = n_2\sin\theta_2$（冊D 第 13 章）；連續的 $n(y)$：$n\sin\theta = $ 常數 $\Rightarrow$ 海市蜃樓。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{第一積分：貝爾特拉米恆等式、懸鏈面與懸鏈線}
+\label{sec:f2-beltrami}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節遇到兩種情況：當 $f$ 不含 $y$ 時，有捷徑 $\pd{f}{y'} = C$；最速降線的 $f$ 含 $y$，我們只好借用伯努利的光學類比才得到一階方程 $y(1 + y'^2) = 2R$。
+留意最速降線的 $f = \frac{\sqrt{1 + y'^2}}{\sqrt{2gy}}$ 雖然含 $y$，卻\textbf{不含 $x$}。本節證明：只要 $f$ 不含 $x$，就一定有另一條捷徑——貝爾特拉米恆等式。
+它把二階的歐拉—拉格朗日方程降為一階，並且是「能量守恆」的數學前身。我們用它解出肥皂膜（懸鏈面）的形狀，並用牛頓方法推導懸鏈線作比較。
+\end{bridge}
+
+\subsection{推導貝爾特拉米恆等式}
+
+考慮量 $f - y'\pd{f}{y'}$。沿任何一條曲線，它是 $x$ 的函數。用 \S\ref{sec:f2-EL} 的全導數公式和乘積法則，逐項對 $x$ 求全導數：
+
+\textbf{第一項}：$f$ 的全導數（三個位置都隨 $x$ 改變）：
+\[
+  \td{f}{x} = \pd{f}{x} + \pd{f}{y}\,y' + \pd{f}{y'}\,y'' .
+\]
+\textbf{第二項}：$y'\pd{f}{y'}$ 是兩個 $x$ 的函數的乘積，用乘積法則：
+\[
+  \td{}{x}\left(y'\pd{f}{y'}\right) = y''\pd{f}{y'} + y'\td{}{x}\left(\pd{f}{y'}\right) .
+\]
+\textbf{相減}：
+\begin{align*}
+  \td{}{x}\left(f - y'\pd{f}{y'}\right)
+  &= \pd{f}{x} + \pd{f}{y}\,y' + \cancel{\pd{f}{y'}\,y''} - \cancel{y''\pd{f}{y'}} - y'\td{}{x}\left(\pd{f}{y'}\right) \\
+  &= \pd{f}{x} + y'\left[\pd{f}{y} - \td{}{x}\left(\pd{f}{y'}\right)\right] .
+\end{align*}
+含 $y''$ 的兩項互相抵消（斜線表示）。方括號正是歐拉—拉格朗日方程的左邊；沿最佳曲線它等於零。所以沿最佳曲線
+\begin{equation}
+  \td{}{x}\left(f - y'\pd{f}{y'}\right) = \pd{f}{x} .
+  \label{eq:f2-beltrami-general}
+\end{equation}
+\begin{symlist}
+  f - y'\pd{f}{y'} & 一個由 $f$ 構造出來的量，沿曲線是 $x$ 的函數 \\
+  \pd{f}{x} & $f$「明顯地」依賴 $x$ 的程度（$y$、$y'$ 當常數）
+\end{symlist}
+如果 $f$ 不明顯地含 $x$（即 $f = f(y, y')$），右邊是零，於是：
+
+\begin{keyidea}[貝爾特拉米恆等式（第一積分）]
+若被積函數 $f$ 不明顯地依賴 $x$，則沿令泛函取駐值的曲線，
+\begin{equation}
+  \boxed{\; f - y'\pd{f}{y'} = C \;}\qquad(\text{常數}) .
+  \label{eq:f2-beltrami}
+\end{equation}
+\end{keyidea}
+\begin{symlist}
+  f(y, y') & 不含 $x$ 的被積函數 \\
+  C & 積分常數，由端點條件決定 \\
+  \text{一階方程} & 式中只有 $y$ 和 $y'$，沒有 $y''$：二階方程被「積分了一次」，所以叫\kw{第一積分}{first integral}
+\end{symlist}
+這條恆等式以意大利數學家貝爾特拉米（Eugenio Beltrami，1835--1900）命名。
+
+\subsection{兩個捷徑的對照與「能量守恆」}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}p{5.8cm}@{}}
+\toprule
+條件 & 第一積分 & 力學中的對應（第 5 章） \\
+\midrule
+$f$ 不含 $y$ & $\pd{f}{y'} = C$（式~\eqref{eq:f2-cyclic}） & $L$ 不含 $q$ $\Rightarrow$ 廣義動量 $p = \pd{L}{\qd}$ 守恆 \\
+$f$ 不含 $x$ & $f - y'\pd{f}{y'} = C$（式~\eqref{eq:f2-beltrami}） & $L$ 不含 $t$ $\Rightarrow$ 能量守恆 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{example}[貝爾特拉米恆等式就是能量守恆]
+對 \S\ref{sec:f2-EL} 的 $f = \frac{1}{2}m\dot x^2 - V(x)$（自變數是 $t$，$f$ 不含 $t$），寫出貝爾特拉米恆等式。
+\begin{solution}
+把 $y \to x$、$y' \to \dot x$。$\pd{f}{\dot x} = m\dot x$，所以
+\[
+  f - \dot x\pd{f}{\dot x} = \frac{1}{2}m\dot x^2 - V - m\dot x^2 = -\left(\frac{1}{2}m\dot x^2 + V\right) = C .
+\]
+即 $\frac{1}{2}m\dot x^2 + V = -C = $ 常數：\textbf{動能 $+$ 位能 $=$ 常數}，正是機械能守恆（冊B 第 6 章）！
+「$f$ 不含時間」——物理定律不隨時間改變——導致能量守恆。第 5 章的諾特定理會把這個觀察推廣為「每一個對稱對應一個守恆量」。
+\end{solution}
+\end{example}
+
+\subsection{應用一：再推導最速降線}
+
+最速降線的 $f = \frac{\sqrt{1 + y'^2}}{\sqrt{y}}$（常數 $\frac{1}{\sqrt{2g}}$ 不影響極值，略去）不含 $x$。計算
+\[
+  \pd{f}{y'} = \frac{1}{\sqrt{y}}\cdot\frac{y'}{\sqrt{1 + y'^2}} ,\qquad
+  f - y'\pd{f}{y'} = \frac{\sqrt{1 + y'^2}}{\sqrt{y}} - \frac{y'^2}{\sqrt{y}\sqrt{1 + y'^2}} = \frac{(1 + y'^2) - y'^2}{\sqrt{y}\sqrt{1 + y'^2}} = \frac{1}{\sqrt{y(1 + y'^2)}} .
+\]
+（第三步把兩項通分，分母是 $\sqrt{y}\sqrt{1 + y'^2}$。）由貝爾特拉米恆等式，這等於常數 $C$，所以
+\[
+  y(1 + y'^2) = \frac{1}{C^2} \equiv 2R ,
+\]
+與伯努利的光學方法得到的式~\eqref{eq:f2-brach-ode} 完全相同 $\checkmark$。兩種截然不同的方法給出同一答案，令人信服。
+
+\subsection{應用二：光程與 $n\sin\theta = $ 常數}
+
+光在折射率 $n(y)$ 的介質中的傳播時間是 $\frac{1}{c}\int n(y)\sqrt{1 + y'^2}\,\dd x$（\S\ref{sec:f2-functional} 例題）。$f = n(y)\sqrt{1 + y'^2}$ 不含 $x$：
+\[
+  f - y'\pd{f}{y'} = n\sqrt{1 + y'^2} - \frac{n\,y'^2}{\sqrt{1 + y'^2}} = \frac{n}{\sqrt{1 + y'^2}} = C .
+\]
+而 $\frac{1}{\sqrt{1 + y'^2}} = \sin\theta$（$\theta$ 是光線與鉛垂線的夾角，\S\ref{sec:f2-examples}），所以 $n\sin\theta = C$——正是式~\eqref{eq:f2-n-sin-const}，海市蜃樓的方程 $\checkmark$。
+留意：當 $n$ 只分兩層（兩個常數值）時，這就是普通的折射定律 $n_1\sin\theta_1 = n_2\sin\theta_2$。
+
+\begin{example}[光在 $n \propto \frac{1}{y}$ 的介質中走半圓]
+設某介質的折射率 $n = \frac{k}{y}$（$k$ 是常數，$y > 0$）。證明光線是圓心在 $x$ 軸上的圓弧。
+\begin{solution}
+$f = \frac{k}{y}\sqrt{1 + y'^2}$ 不含 $x$。由上面的計算，第一積分是 $\frac{n}{\sqrt{1 + y'^2}} = \frac{k}{y\sqrt{1 + y'^2}} = C$，即
+\[
+  y\sqrt{1 + y'^2} = \frac{k}{C} \equiv \rho .
+\]
+試圓 $(x - x_0)^2 + y^2 = \rho^2$：對 $x$ 求導，$2(x - x_0) + 2yy' = 0$，$y' = -\frac{x - x_0}{y}$；
+$1 + y'^2 = \frac{y^2 + (x - x_0)^2}{y^2} = \frac{\rho^2}{y^2}$；$y\sqrt{1 + y'^2} = y \cdot \frac{\rho}{y} = \rho$ $\checkmark$。
+所以光線是以 $(x_0, 0)$ 為圓心、半徑 $\rho$ 的半圓。（數學上，這個「介質」就是著名的雙曲幾何——龐加萊上半平面——它的「直線」就是這些半圓。）
+\end{solution}
+\end{example}
+
+\subsection{雙曲函數}
+
+肥皂膜和懸鏈線的答案要用到一種新函數。
+
+\begin{mathnote}[雙曲餘弦與雙曲正弦（連冊A 第 2 章指數函數）]
+定義
+\[
+  \cosh u = \frac{\ee^{u} + \ee^{-u}}{2}, \qquad \sinh u = \frac{\ee^{u} - \ee^{-u}}{2} .
+\]
+讀作「cosh」和「sinh」（或 shine）。它們由指數函數組成，名字來自它們與 $\cos$、$\sin$ 有很多相似的公式：
+\begin{itemize}
+  \item \textbf{數值}：$\cosh 0 = 1$，$\sinh 0 = 0$；$\cosh 1 = \frac{2.7183 + 0.3679}{2} = 1.5431$，$\sinh 1 = 1.1752$；$\cosh 2 = 3.7622$，$\sinh 2 = 3.6269$。
+  \item \textbf{對稱}：$\cosh(-u) = \cosh u$（偶函數，圖像左右對稱，像一個「U」）；$\sinh(-u) = -\sinh u$（奇函數）。
+  \item \textbf{恆等式}：$\cosh^2 u - \sinh^2 u = 1$。證明：$\cosh^2 u = \frac{\ee^{2u} + 2 + \ee^{-2u}}{4}$，$\sinh^2 u = \frac{\ee^{2u} - 2 + \ee^{-2u}}{4}$，相減得 $\frac{4}{4} = 1$。
+        （對比 $\cos^2 + \sin^2 = 1$：只差一個符號。）
+  \item \textbf{導數}：$\td{}{u}\cosh u = \frac{\ee^{u} - \ee^{-u}}{2} = \sinh u$，$\td{}{u}\sinh u = \cosh u$（沒有 $\cos$ 那樣的負號）。
+  \item \textbf{反函數}：$\cosh u = w$（$w \ge 1$）的正根記作 $u = \operatorname{arccosh} w$。
+\end{itemize}
+\end{mathnote}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9cm, height=6.6cm, xmin=-2.5, xmax=2.5, ymin=-3.5, ymax=4.5, axis lines=middle,
+  xlabel={$u$}, tick label style={font=\small}, label style={font=\small}, grid=major, grid style={qmgray!15}]
+  \addplot[very thick, qmblue, domain=-2.2:2.2, samples=60] {cosh(x)};
+  \addplot[very thick, qmorange, domain=-2.1:2.1, samples=60] {sinh(x)};
+  \addplot[thick, qmgray, dashed, domain=-2.5:1.95, samples=60] {exp(x)/2};
+  \node[qmblue, font=\small, anchor=west] at (axis cs:1.1,3.9) {① $\cosh u$};
+  \node[qmorange, font=\small, anchor=west] at (axis cs:1.15,-1.3) {② $\sinh u$};
+  \node[qmgray, font=\small, anchor=west] at (axis cs:-2.4,1.0) {③ $\frac{1}{2}\ee^{u}$};
+\end{axis}
+\end{tikzpicture}
+\caption{雙曲函數。① $\cosh u$ 是一條 U 形曲線，最低點 $(0, 1)$；② $\sinh u$ 通過原點，奇函數；③ 灰色虛線是 $\frac{1}{2}\ee^{u}$。
+$u$ 較大時，$\cosh u$ 和 $\sinh u$ 都貼近 $\frac{1}{2}\ee^{u}$（因為 $\ee^{-u}$ 變得很小）。懸鏈線就是 ① 的形狀。}
+\label{fig:f2-cosh}
+\end{figure}
+
+\subsection{應用三：肥皂膜——懸鏈面}
+
+把兩個半徑為 $R$ 的鐵絲圓環浸入肥皂水，取出後令兩環平行、共軸、相距 $d$，兩環之間會形成一個像「腰鼓」的肥皂膜（圖~\ref{fig:f2-catenoid}）。
+肥皂膜的表面能 $=$ 表面張力 $\times$ 面積，靜止時能量最小，所以\textbf{面積最小}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % catenoid sketch: profile y = a cosh(x/a), a = 0.848, h = 0.5 (units scaled by 2.6)
+  \def\sc{2.6}
+  \fill[qmteal!10] plot[domain=-0.5:0.5, samples=40] ({\sc*\x}, {\sc*0.848*cosh(\x/0.848)}) -- plot[domain=0.5:-0.5, samples=40] ({\sc*\x}, {-\sc*0.848*cosh(\x/0.848)}) -- cycle;
+  \draw[very thick, qmteal, domain=-0.5:0.5, samples=40] plot ({\sc*\x}, {\sc*0.848*cosh(\x/0.848)});
+  \draw[very thick, qmteal, domain=-0.5:0.5, samples=40] plot ({\sc*\x}, {-\sc*0.848*cosh(\x/0.848)});
+  \draw[very thick, qmgray] ({-\sc*0.5},0) ellipse ({0.35} and {\sc});
+  \draw[very thick, qmgray] ({\sc*0.5},0) ellipse ({0.35} and {\sc});
+  \draw[thick, qmteal, dashed] (0,0) ellipse ({0.3} and {\sc*0.848});
+  \draw[->, qmgray] (-2.6,0) -- (2.8,0) node[right] {$x$（軸）};
+  \draw[<->, qmred] (0,0) -- (0,{\sc*0.848}) node[midway, right, font=\scriptsize] {頸半徑 $a$};
+  \draw[<->, qmblue] ({\sc*0.5+0.1},0) -- ({\sc*0.5+0.1},{-\sc}) node[midway, right, font=\scriptsize] {$R$};
+  \draw[<->, qmgray] ({-\sc*0.5},{-\sc-0.35}) -- ({\sc*0.5},{-\sc-0.35}) node[midway, below, font=\scriptsize] {$d$};
+  \node[font=\scriptsize, qmteal, anchor=south] at (0,{\sc*0.848+0.55}) {剖面 $y = a\cosh\frac{x}{a}$};
+  % right: profile
+  \begin{scope}[xshift=6.5cm]
+    \draw[->, qmgray] (-2.0,0) -- (2.4,0) node[right] {$x$};
+    \draw[->, qmgray] (0,-0.2) -- (0,3.2) node[above] {$y$};
+    \draw[very thick, qmteal, domain=-0.5:0.5, samples=40] plot ({\sc*\x}, {\sc*0.848*cosh(\x/0.848)});
+    \draw[qmteal, dashed, domain=-0.72:0.72, samples=40] plot ({\sc*\x}, {\sc*0.848*cosh(\x/0.848)});
+    \draw[thick, qmgray] ({-\sc*0.5},0) -- ({-\sc*0.5},{\sc}); \draw[thick, qmgray] ({\sc*0.5},0) -- ({\sc*0.5},{\sc});
+    \fill ({-\sc*0.5},{\sc}) circle (0.05); \fill ({\sc*0.5},{\sc}) circle (0.05);
+    \node[font=\scriptsize, anchor=north] at ({-\sc*0.5},0) {$-\frac{d}{2}$};
+    \node[font=\scriptsize, anchor=north] at ({\sc*0.5},0) {$\frac{d}{2}$};
+    \node[font=\scriptsize, align=center] at (0.2,-1.0) {剖面曲線 $y(x)$ 繞 $x$ 軸旋轉\\就得到肥皂膜};
+  \end{scope}
+\end{tikzpicture}
+\caption{兩個共軸圓環之間的肥皂膜（左）和它的剖面（右）。膜繞軸旋轉對稱，所以只需要找剖面曲線 $y(x)$。
+本圖是 $d = R$ 的情況：頸半徑 $a \approx 0.848R$。}
+\label{fig:f2-catenoid}
+\end{figure}
+
+膜繞 $x$ 軸旋轉對稱，面積由式~\eqref{eq:f2-area-functional} 給出：$A[y] = 2\pi\int y\sqrt{1 + y'^2}\,\dd x$。被積函數（略去常數 $2\pi$）$f = y\sqrt{1 + y'^2}$ 不含 $x$，用貝爾特拉米恆等式：
+\[
+  \pd{f}{y'} = \frac{y\,y'}{\sqrt{1 + y'^2}} ,\qquad
+  f - y'\pd{f}{y'} = y\sqrt{1 + y'^2} - \frac{y\,y'^2}{\sqrt{1 + y'^2}} = \frac{y(1 + y'^2) - y\,y'^2}{\sqrt{1 + y'^2}} = \frac{y}{\sqrt{1 + y'^2}} .
+\]
+令它等於常數，記作 $a$：
+\begin{equation}
+  \frac{y}{\sqrt{1 + y'^2}} = a .
+  \label{eq:f2-catenoid-first}
+\end{equation}
+\begin{symlist}
+  a & 積分常數（m）；在頸部（最窄處）$y' = 0$，所以 $y = a$：$a$ 就是頸半徑 \\
+  y & 膜在位置 $x$ 處的半徑（m）
+\end{symlist}
+
+\textbf{解方程。}由式~\eqref{eq:f2-catenoid-first}，$1 + y'^2 = \frac{y^2}{a^2}$，所以 $y' = \sqrt{\frac{y^2}{a^2} - 1}$（取 $x > 0$ 的一邊，$y$ 隨 $x$ 增加）。分離變數（冊A 第 12 章）：
+\[
+  \frac{\dd y}{\sqrt{\frac{y^2}{a^2} - 1}} = \dd x .
+\]
+代換 $y = a\cosh u$：$\dd y = a\sinh u\,\dd u$，$\sqrt{\cosh^2 u - 1} = \sinh u$（由 $\cosh^2 - \sinh^2 = 1$），所以左邊 $= \frac{a\sinh u\,\dd u}{\sinh u} = a\,\dd u$。積分：$a u = x - x_0$，即 $u = \frac{x - x_0}{a}$。代回：
+\begin{equation}
+  y = a\cosh\frac{x - x_0}{a} .
+  \label{eq:f2-catenary}
+\end{equation}
+\begin{symlist}
+  a & 頸半徑（m），也是曲線最低（最窄）處的 $y$ 值 \\
+  x_0 & 頸部所在的位置（m）；兩環對稱放置時 $x_0 = 0$ \\
+  \cosh & 雙曲餘弦
+\end{symlist}
+這條曲線叫\textbf{懸鏈線}；它繞軸旋轉得到的曲面叫\textbf{懸鏈面}（catenoid），由歐拉在 1744 年發現，是除了平面之外第一個被找到的\kw{極小曲面}{minimal surface}。
+
+\textbf{驗算。}$y' = \sinh\frac{x - x_0}{a}$（鏈式法則，$\cosh$ 的導數是 $\sinh$，再乘以 $\frac{1}{a}$，再乘以 $a$），
+$\sqrt{1 + y'^2} = \sqrt{1 + \sinh^2} = \cosh\frac{x - x_0}{a}$，所以 $\frac{y}{\sqrt{1 + y'^2}} = \frac{a\cosh}{\cosh} = a$ $\checkmark$。
+
+\subsection{兩個圓環：兩個解、一個解，或者沒有解}
+
+兩環對稱地放在 $x = \pm\frac{d}{2}$，$x_0 = 0$。端點條件是 $y\big(\frac{d}{2}\big) = R$：
+\begin{equation}
+  R = a\cosh\frac{d}{2a} .
+  \label{eq:f2-ring-condition}
+\end{equation}
+\begin{symlist}
+  R & 圓環半徑（m），已知 \\
+  d & 兩環距離（m），已知 \\
+  a & 頸半徑（m），待求
+\end{symlist}
+這條方程沒有代數解。令 $u = \frac{d}{2a}$，則 $a = \frac{d}{2u}$，方程變成
+\[
+  \frac{2R}{d} = \frac{\cosh u}{u} .
+\]
+左邊是已知的數，右邊是 $u$ 的函數。在圖上畫出 $\frac{\cosh u}{u}$，再畫一條高度 $\frac{2R}{d}$ 的水平線，交點就是解（圖~\ref{fig:f2-graphical}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=6.4cm, xmin=0.2, xmax=3.1, ymin=1.0, ymax=3.6, xlabel={$u = \frac{d}{2a}$}, ylabel={$\frac{\cosh u}{u}$},
+  grid=major, grid style={qmgray!20}, tick label style={font=\small}, label style={font=\small}]
+  \addplot[very thick, qmteal, smooth] coordinates {(0.30,3.484) (0.40,2.703) (0.50,2.255) (0.60,1.976) (0.70,1.793) (0.80,1.672) (0.90,1.592) (1.00,1.543) (1.10,1.517) (1.20,1.509) (1.30,1.516) (1.40,1.536) (1.50,1.568) (1.60,1.611) (1.70,1.664) (1.80,1.726) (1.90,1.799) (2.00,1.881) (2.10,1.973) (2.20,2.076) (2.30,2.190) (2.40,2.315) (2.50,2.453) (2.60,2.603) (2.70,2.768) (2.80,2.947) (2.90,3.143) (3.00,3.356)};
+  \addplot[thick, qmorange, domain=0.2:3.1] {2};
+  \addplot[thick, qmred, dashed, domain=0.2:3.1] {1.509};
+  \addplot[thick, qmgray, densely dotted, domain=0.2:3.1] {1.3};
+  \addplot[only marks, mark=*, mark size=2pt, qmorange] coordinates {(0.589,2) (2.127,2)};
+  \node[font=\small, qmorange, anchor=south west] at (axis cs:0.75,2.03) {① $d = R$：兩個解};
+  \node[font=\small, qmred, anchor=south east] at (axis cs:3.05,1.52) {② $d = 1.325R$：剛好一個解};
+  \node[font=\small, qmgray, anchor=north east] at (axis cs:3.05,1.28) {③ $d > 1.325R$：無解};
+  \node[font=\scriptsize, qmorange, anchor=north east] at (axis cs:0.57,1.97) {$u = 0.589$};
+  \node[font=\scriptsize, qmorange, anchor=north west] at (axis cs:2.15,1.97) {$u = 2.127$};
+\end{axis}
+\end{tikzpicture}
+\caption{用作圖法解 $\frac{2R}{d} = \frac{\cosh u}{u}$。綠色曲線的最低點是 $(1.200, 1.509)$。
+① 當 $\frac{2R}{d} = 2$（即 $d = R$）時，水平線與曲線有兩個交點：$u = 0.589$（頸半徑 $a = \frac{d}{2u} = 0.848R$，粗頸）和 $u = 2.127$（$a = 0.235R$，細頸）；
+② 當 $\frac{2R}{d} = 1.509$ 時剛好相切，$d = \frac{2R}{1.509} = 1.325R$；③ 兩環再拉遠，就沒有懸鏈面解。}
+\label{fig:f2-graphical}
+\end{figure}
+
+讀圖~\ref{fig:f2-graphical}：$\frac{\cosh u}{u}$ 有一個最小值 1.509（在 $u = 1.200$ 處，用電腦求得）。所以：
+\begin{itemize}
+  \item[①] $d < 1.325R$：兩個解，一個頸粗、一個頸細；
+  \item[②] $d = 1.325R$：兩個解合而為一；
+  \item[③] $d > 1.325R$：沒有懸鏈面解——肥皂膜一定會破。
+\end{itemize}
+實驗上，慢慢拉開兩環，到 $d \approx 1.33R$ 時，肥皂膜的頸部突然收縮、斷開，變成兩片分別蒙在兩個圓環上的平面圓膜。
+這個「沒有光滑解」的情況說明：變分問題不一定有我們期望形式的解；兩片圓膜（總面積 $2\pi R^2$）是一個「不光滑」的解，叫\kw{戈德施密特解}{Goldschmidt solution}。
+
+\begin{example}[肥皂膜的數字]
+兩個半徑 $R = \SI{10.0}{cm}$ 的圓環相距 $d = \SI{10.0}{cm}$。(a) 求兩個懸鏈面解的頸半徑；(b) 計算兩者的面積，並與兩片圓膜的面積比較。
+懸鏈面由 $-\frac{d}{2}$ 到 $\frac{d}{2}$ 的面積公式是 $A = \pi a\left(d + a\sinh\frac{d}{a}\right)$（見習題）。
+\begin{solution}
+(a) $\frac{2R}{d} = 2$，由圖~\ref{fig:f2-graphical}，$u = 0.589$ 或 $2.127$。$a = \frac{d}{2u}$：$a_1 = \frac{10.0}{1.178} = \SI{8.48}{cm}$，$a_2 = \frac{10.0}{4.254} = \SI{2.35}{cm}$。
+驗算 $a_1$：$8.48\cosh\frac{5.0}{8.48} = 8.48\cosh 0.590 = 8.48 \times 1.179 = 10.0$ $\checkmark$。
+
+(b) 粗頸：$\frac{d}{a_1} = 1.179$，$\sinh 1.179 = 1.472$，$A_1 = \pi \times 8.48 \times (10.0 + 8.48 \times 1.472) = \pi \times 8.48 \times 22.48 = \SI{599}{\square\centi\metre}$。
+細頸：$\frac{d}{a_2} = 4.255$，$\sinh 4.255 = 35.2$，$A_2 = \pi \times 2.35 \times (10.0 + 2.35 \times 35.2) = \pi \times 2.35 \times 92.7 = \SI{685}{\square\centi\metre}$。
+兩片圓膜：$2\pi R^2 = 2\pi \times 100 = \SI{628}{\square\centi\metre}$。
+所以粗頸懸鏈面（\SI{599}{\square\centi\metre}）面積最小，這就是實際看到的肥皂膜；細頸的解面積更大，是不穩定的。
+\end{solution}
+\end{example}
+
+\subsection{哪一個解是最小值？（選讀）}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm, height=6.6cm, xmin=0, xmax=14, ymin=0, ymax=920, xlabel={兩環距離 $d$ (cm)}, ylabel={面積 (\si{\square\centi\metre})},
+  grid=major, grid style={qmgray!20}, tick label style={font=\small}, label style={font=\small}, legend style={font=\scriptsize, at={(0.03,0.97)}, anchor=north west}]
+  \addplot[very thick, qmteal, smooth] coordinates {(1,62.8) (2,125.5) (3,187.8) (4,249.6) (5,310.8) (6,371.1) (7,430.4) (8,488.4) (9,544.8) (10,599.2) (11,651.2) (12,700.0) (13,744.0) (13.2,751.8) (13.25,753.8)};
+  \addlegendentry{粗頸懸鏈面（穩定）}
+  \addplot[very thick, qmred, dashed, smooth] coordinates {(1,628.6) (2,629.6) (3,631.4) (4,634.4) (5,638.5) (6,644.1) (7,651.2) (8,660.1) (9,671.1) (10,684.6) (11,700.9) (12,720.8) (13,745.9) (13.2,752.0) (13.25,753.8)};
+  \addlegendentry{細頸懸鏈面（不穩定）}
+  \addplot[thick, qmgray, densely dotted, domain=0:14] {628.3};
+  \addlegendentry{兩片圓膜 $2\pi R^2$}
+  \draw[qmblue, thick] (axis cs:10.55,0) -- (axis cs:10.55,628.3);
+  \node[font=\small, qmblue, anchor=north west] at (axis cs:10.6,300) {① $d = 1.055R$};
+  \draw[qmorange, thick] (axis cs:13.25,0) -- (axis cs:13.25,753.8);
+  \node[font=\small, qmorange, anchor=north east] at (axis cs:13.2,150) {② $1.325R$};
+\end{axis}
+\end{tikzpicture}
+\caption{$R = \SI{10}{cm}$ 時，兩個懸鏈面解和兩片圓膜的面積隨兩環距離的變化（數值計算）。
+① $d < 1.055R$ 時，粗頸懸鏈面面積最小（全局最小值）；$1.055R < d < 1.325R$ 時，粗頸懸鏈面只是\textbf{局部}最小值，兩片圓膜面積更小，但肥皂膜「不知道」，仍然維持懸鏈面；
+② 到 $d = 1.325R$，兩個懸鏈面解合併後消失，膜破裂。細頸解（紅色虛線）在任何距離都不是最小值。}
+\label{fig:f2-catenoid-area}
+\end{figure}
+
+圖~\ref{fig:f2-catenoid-area} 顯示，同一條歐拉—拉格朗日方程的兩個解，一個是（局部）最小值，另一個不是。
+直覺上：細頸解像一個「山脊上的點」——在某些擺動方向上面積會增加，在另一些方向（例如把頸部收得更細或放得更粗）上面積會\textbf{減少}，所以稍受擾動就會變成粗頸解或破裂。
+判斷一個駐值是否最小值，要看\kw{二階變分}{second variation}，即 $\Phi(\varepsilon)$ 在 $\varepsilon = 0$ 處的二階導數是否對所有 $\eta$ 都是正的（對應 \S\ref{sec:f2-functional} 圖~\ref{fig:f2-stationary-types} 的三種情況）。
+這屬於較深的數學，本冊不再深入；第 3 章討論作用量是否「最小」時會再提到這個問題。
+
+\subsection{應用四：懸鏈線——先用牛頓方法}
+
+現在處理 \S\ref{sec:f2-best} 的懸鏈線問題。它是一個帶約束的變分問題（鏈長固定），變分解法要等到下一節。
+在此之前，先用\textbf{牛頓方法}（力的平衡）解一次，下一節再用變分法解，兩者比較。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \draw[very thick, qmteal, domain=-2.2:2.6, samples=50] plot (\x, {1.4*cosh(\x/1.4)-1.4});
+  \coordinate (P) at (0.6, {1.4*cosh(0.6/1.4)-1.4});
+  \coordinate (Q) at (1.8, {1.4*cosh(1.8/1.4)-1.4});
+  \draw[line width=3pt, qmorange] plot[domain=0.6:1.8, samples=20] (\x, {1.4*cosh(\x/1.4)-1.4});
+  \fill (P) circle (0.06); \fill (Q) circle (0.06);
+  % tensions
+  \draw[->, very thick, qmblue] (P) -- ++(-1.5,-0.33) node[left] {$T(x)$};
+  \draw[->, very thick, qmblue] (Q) -- ++(1.5,1.47) node[above right] {$T(x + \dd x)$};
+  % weight
+  \coordinate (M) at (1.2, {1.4*cosh(1.2/1.4)-1.4});
+  \draw[->, very thick, qmred] (M) -- ++(0,-1.2) node[below] {$\rho g\,\dd s$};
+  % angle
+  \draw[qmgray, dashed] (Q) -- ++(1.2,0);
+  \draw[qmblue] ($(Q)+(0.7,0)$) arc[start angle=0, end angle=44, radius=0.7];
+  \node[qmblue, font=\scriptsize] at ($(Q)+(0.9,0.3)$) {$\varphi$};
+  \node[font=\scriptsize, align=left, anchor=west] at (3.6,0.2) {水平：$T\cos\varphi$ 處處相同 $= T_0$\\垂直：$\dd(T\sin\varphi) = \rho g\,\dd s$\\$\tan\varphi = y'$};
+  \draw[->, qmgray] (-2.6,-0.3) -- (-2.6,0.7) node[above] {$y$};
+\end{tikzpicture}
+\caption{懸鏈中的一小段（橙色，長 $\dd s$）。它受三個力：兩端的張力（沿切線方向，藍色）和重力 $\rho g\,\dd s$（紅色）。
+$\varphi$ 是切線與水平線的夾角，$\tan\varphi = y'$。}
+\label{fig:f2-chain-element}
+\end{figure}
+
+取鏈條上一小段（圖~\ref{fig:f2-chain-element}）。鏈條是柔軟的，張力 $T$ 沿切線方向。這一小段靜止，所以合力為零：
+\begin{itemize}
+  \item \textbf{水平方向}：兩端張力的水平分量大小相等，$T\cos\varphi$ 沿整條鏈都相同，記作 $T_0$（最低點的張力）。
+  \item \textbf{垂直方向}：張力垂直分量的增加，等於這一小段的重量：$\dd(T\sin\varphi) = \rho g\,\dd s$。
+\end{itemize}
+由 $T\cos\varphi = T_0$，$T\sin\varphi = T_0\tan\varphi = T_0\,y'$。垂直方程變成 $T_0\,\dd(y') = \rho g\sqrt{1 + y'^2}\,\dd x$，即
+\begin{equation}
+  y'' = \frac{1}{a}\sqrt{1 + y'^2} , \qquad a = \frac{T_0}{\rho g} .
+  \label{eq:f2-chain-newton}
+\end{equation}
+\begin{symlist}
+  T_0 & 張力的水平分量（N），沿整條鏈不變，也是最低點的張力 \\
+  \rho & 鏈條的線密度（\si{\kilogram\per\metre}） \\
+  a & 一個長度（m）：$a = \frac{T_0}{\rho g}$，即「重量等於 $T_0$ 的一段鏈條的長度」 \\
+  y'' & 曲線的二階導數（彎曲程度）
+\end{symlist}
+\textbf{解方程。}令 $p = y'$，則 $\td{p}{x} = \frac{1}{a}\sqrt{1 + p^2}$。分離變數：$\frac{\dd p}{\sqrt{1 + p^2}} = \frac{\dd x}{a}$。
+代換 $p = \sinh w$（$\dd p = \cosh w\,\dd w$，$\sqrt{1 + \sinh^2 w} = \cosh w$），左邊變成 $\dd w$，積分得 $w = \frac{x - x_0}{a}$，所以 $y' = p = \sinh\frac{x - x_0}{a}$。再積分一次：
+\[
+  y = a\cosh\frac{x - x_0}{a} + C .
+\]
+又是 $\cosh$！懸鏈線與肥皂膜的剖面是同一種曲線（只差一個上下平移 $C$），正如 \S\ref{sec:f2-functional} 從泛函的形式所預料。
+
+\begin{example}[電纜的垂度與張力]
+一條電纜每米質量 $\rho = \SI{1.5}{\kilogram\per\metre}$，掛在相距 \SI{100}{m}、同樣高度的兩座電塔之間，最低點的水平張力 $T_0 = \SI{2940}{N}$。
+(a) 求 $a$；(b) 求垂度（最低點比懸掛點低多少）；(c) 與拋物線近似 $\frac{x^2}{2a}$ 比較；(d) 求電纜長度和懸掛點的張力。
+\begin{solution}
+(a) $a = \frac{T_0}{\rho g} = \frac{2940}{1.5 \times 9.8} = \SI{200}{m}$。
+
+(b) 取最低點為 $x = 0$，$y = a\cosh\frac{x}{a} - a$（令最低點 $y = 0$）。懸掛點在 $x = \SI{50}{m}$：垂度 $= 200\left(\cosh 0.25 - 1\right) = 200 \times 0.031413 = \SI{6.28}{m}$。
+
+(c) 拋物線近似：$\cosh u \approx 1 + \frac{u^2}{2}$（泰勒展開，冊A 第 6 章），所以 $y \approx \frac{x^2}{2a} = \frac{2500}{400} = \SI{6.25}{m}$。只差 \SI{3}{cm}——垂度小時拋物線是極好的近似。
+
+(d) 長度 $= \int\sqrt{1 + y'^2}\,\dd x = \int_{-50}^{50}\cosh\frac{x}{a}\,\dd x = 2a\sinh\frac{50}{a} = 400\sinh 0.25 = \SI{101.04}{m}$，只比跨度長 \SI{1.04}{m}。
+懸掛點的張力：水平分量 $T_0$，垂直分量支撐半條電纜的重量 $\rho g \times 50.52 = 1.5 \times 9.8 \times 50.52 = \SI{743}{N}$，所以 $T = \sqrt{2940^2 + 743^2} = \SI{3032}{N}$。
+\end{solution}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=6.4cm, xmin=-2.2, xmax=2.2, ymin=-0.2, ymax=3.1, xlabel={$x$}, ylabel={$y$},
+  grid=major, grid style={qmgray!20}, tick label style={font=\small}, label style={font=\small}, legend style={font=\scriptsize, at={(1.03,0.5)}, anchor=west}]
+  \addplot[very thick, qmteal, domain=-2:2, samples=60] {cosh(x)-1};
+  \addlegendentry{懸鏈線 $\cosh x - 1$}
+  \addplot[thick, qmorange, dashed, domain=-2:2, samples=60] {2.762*(x/2)^2};
+  \addlegendentry{同樣垂度的拋物線}
+  \addplot[thick, qmgray, densely dotted, domain=-2:2, samples=60] {x^2/2};
+  \addlegendentry{小角近似 $\frac{x^2}{2}$}
+  \node[font=\small, qmteal] at (axis cs:-1.05,0.25) {①};
+  \node[font=\small, qmorange] at (axis cs:-1.05,1.0) {②};
+\end{axis}
+\end{tikzpicture}
+\caption{懸鏈線（綠）與拋物線（橙色虛線，兩端和最低點都與懸鏈線重合）的比較，取 $a = 1$、跨度 4、垂度 2.76（垂度很大的情況）。
+① 懸鏈線在底部較「平」、② 拋物線在中段較高；兩者在兩端和底部重合。灰色點線是 $\frac{x^2}{2}$，在 $|x|$ 小時與懸鏈線幾乎重合。
+垂度越小，三條曲線越接近，這就是伽利略的錯誤難以察覺的原因。}
+\label{fig:f2-catenary-parabola}
+\end{figure}
+
+\begin{physmeaning}[物理意義：第一積分是守恆律的種子]
+\textbf{1. 為什麼重要。}貝爾特拉米恆等式說：只要問題「在 $x$ 方向上處處一樣」（$f$ 不含 $x$），就有一個量沿曲線不變。
+在力學中，$x$ 換成時間 $t$，「處處一樣」變成「物理定律不隨時間改變」，不變的量就是\textbf{能量}。
+這是本冊第一次看到「對稱 $\Rightarrow$ 守恆」的關係；第 5 章的諾特定理會把它變成一個普遍的原理。
+
+\textbf{2. 接近它的例子：}最速降線（$f$ 不含 $x$，$y(1 + y'^2)$ 不變）；分層介質中的光（$n\sin\theta$ 不變）；肥皂膜（$\frac{y}{\sqrt{1 + y'^2}}$ 不變，即頸半徑）；
+懸鏈（張力的水平分量 $T_0$ 不變）。\textbf{違反它的例子：}如果介質的折射率同時隨 $x$ 改變（例如一塊斜放的漸變玻璃），$n\sin\theta$ 不再守恆；
+如果位能明顯隨時間改變（例如被外力推動的鞦韆），能量不守恆。
+
+\textbf{3. 科技應用：}懸鏈線用於電纜、懸索和拱的設計（倒轉的懸鏈線是「只受壓」的理想拱：聖路易斯大拱門、高第的建築、傳統的磚窯和冰屋）；
+極小曲面用於輕質張拉膜結構（德國慕尼黑奧林匹克體育場的屋頂由建築師弗賴·奧托用肥皂膜模型設計）；
+光纖和大氣光學中的 $n\sin\theta = $ 常數。
+\end{physmeaning}
+
+\begin{simplebox}
+當 $f$ 不含 $x$ 時，不用解二階的歐拉—拉格朗日方程，可以直接寫出一階方程 $f - y'\pd{f}{y'} = $ 常數。它在力學中就是能量守恆。
+用它可以一步得到最速降線的方程 $y(1 + y'^2) = 2R$、分層光學的 $n\sin\theta = $ 常數，以及肥皂膜的形狀 $y = a\cosh\frac{x}{a}$。
+懸鏈線也是 $\cosh$，用力的平衡可以推出來；下一節會用變分法更簡潔地推出來。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「貝爾特拉米恆等式是一條新的物理定律」]
+\textbf{不是。}它只是歐拉—拉格朗日方程的一個\textbf{推論}（推導中用了歐拉—拉格朗日方程），不包含任何新資訊；它的好處是把二階方程降為一階，令求解容易得多。
+但要留意一個小陷阱：$y = $ 常數（水平直線）也滿足第一積分，卻不一定滿足歐拉—拉格朗日方程（因為推導時乘了 $y'$，而 $y' = 0$ 時乘了零）。所以解完要回頭驗算。
+\end{think}
+
+\begin{think}[常見誤解二：「肥皂膜的形狀是因為重力向下拉」]
+\textbf{不是。}肥皂膜很輕，重力影響極小。它的形狀由\textbf{表面張力}決定：表面張力令膜盡量收縮，面積最小。懸鏈面的頸部向內收縮，是因為這樣可以減少面積；
+它停在 $y = a\cosh\frac{x}{a}$，是因為再收縮就要增加兩端附近的面積。懸鏈線（重力）和懸鏈面（表面張力）形狀相同，是因為兩者的泛函\textbf{數學形式}相同，不是因為物理原因相同。
+\end{think}
+
+\begin{think}[常見誤解三：「兩環之間一定有肥皂膜」]
+\textbf{不一定。}當 $d > 1.325R$ 時，懸鏈面方程沒有解，膜無法維持連接兩環的形狀，會斷成兩片圓膜。數學上：歐拉—拉格朗日方程加上端點條件，不一定有解。
+\end{think}
+
+\begin{keyidea}
+\begin{itemize}
+  \item $f$ 不含 $x$ $\Rightarrow$ 貝爾特拉米恆等式 $f - y'\pd{f}{y'} = C$；推導中 $y''$ 項抵消，並用了歐拉—拉格朗日方程。在力學中它就是能量守恆。
+  \item 應用：最速降線 $y(1 + y'^2) = 2R$；光學 $n\sin\theta = C$；肥皂膜 $\frac{y}{\sqrt{1 + y'^2}} = a$ $\Rightarrow$ $y = a\cosh\frac{x - x_0}{a}$。
+  \item 兩環肥皂膜：$R = a\cosh\frac{d}{2a}$；$d < 1.325R$ 有兩解（粗頸穩定），$d > 1.325R$ 無解（膜破裂）。
+  \item 懸鏈線：力的平衡 $y'' = \frac{1}{a}\sqrt{1 + y'^2}$，$a = \frac{T_0}{\rho g}$ $\Rightarrow$ $y = a\cosh\frac{x - x_0}{a} + C$；垂度小時近似拋物線。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{帶約束的變分問題：拉格朗日乘數}
+\label{sec:f2-constraint}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節用牛頓方法（力的平衡）得到了懸鏈線，但變分法還未能處理它：鏈條要令位能最小，可是「把鏈條拉直並舉高到天花板」是不容許的——
+鏈條的\textbf{長度固定}。類似地，「用一條固定長度的繩圍出最大的面積」也是一個帶約束的問題。
+本節先用冊A 第 9 章的工具重溫普通函數的\textbf{拉格朗日乘數}，再把它推廣到泛函，解決等周問題和懸鏈線。
+第 4 章會看到，拉格朗日乘數在力學中就是\textbf{約束力}。
+\end{bridge}
+
+\subsection{普通函數的約束極值}
+
+\textbf{問題：}用 \SI{40}{m} 長的圍欄圍一塊長方形的地，長和闊各取多少，面積最大？
+
+設長 $x$、闊 $y$。要最大化 $A = xy$，但 $x$、$y$ 不是獨立的：周長 $2x + 2y = 40$。
+
+\textbf{方法一：代入消元。}由約束得 $y = 20 - x$，$A = x(20 - x) = 20x - x^2$，$\td{A}{x} = 20 - 2x = 0$，$x = 10$，$y = 10$：正方形，面積 \SI{100}{\square\metre}。
+
+這個方法很直接，但當約束很複雜（無法解出 $y$）、或變數很多時就不好用。下面的方法更有系統。
+
+\textbf{方法二：拉格朗日乘數。}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=0.85]
+  \draw[->, qmgray] (0,0) -- (8.5,0) node[right] {$x$ (m)};
+  \draw[->, qmgray] (0,0) -- (0,8.5) node[above] {$y$ (m)};
+  \foreach \c/\col in {36/qmteal!40, 64/qmteal!60, 100/qmteal, 144/qmteal!60, 196/qmteal!40} {
+    \draw[thick, \col, domain={\c/20.5}:20.5, samples=60, smooth] plot ({0.4*\x}, {0.4*\c/\x});
+  }
+  \draw[very thick, qmorange] (0,8) -- (8,0);
+  \fill[qmred] (4,4) circle (0.08);
+  \draw[->, thick, qmred] (4,4) -- (5.1,5.1) node[above right, font=\scriptsize] {$\nabla A$};
+  \draw[->, thick, qmorange] (4,4) -- (4.75,4.75);
+  \node[font=\scriptsize, qmorange, anchor=north west] at (4.6,4.55) {$\nabla g$};
+  \node[font=\scriptsize, qmorange, anchor=south west] at (1.1,7.25) {約束 $x + y = 20$};
+  \node[font=\scriptsize, qmteal, anchor=west] at (8.25,1.25) {$A = 64$};
+  \node[font=\scriptsize, qmteal, anchor=west] at (8.25,1.95) {$A = 100$};
+  \node[font=\scriptsize, qmteal, anchor=west] at (8.25,2.81) {$A = 144$};
+  \foreach \v in {5,10,15,20} { \draw[qmgray] ({0.4*\v},0.08) -- ({0.4*\v},-0.08) node[below, font=\scriptsize] {\v}; \draw[qmgray] (0.08,{0.4*\v}) -- (-0.08,{0.4*\v}) node[left, font=\scriptsize] {\v}; }
+\end{tikzpicture}
+\caption{圍欄問題的幾何圖像。綠色曲線是等面積線 $xy = 36, 64, 100, 144, 196$（越向右上，面積越大）；橙色直線是約束 $x + y = 20$。
+沿着約束線走，面積先增後減；最大值在約束線與某條等面積線\textbf{相切}的地方（紅點，$x = y = 10$）。在切點，兩者的「最陡上升方向」$\nabla A$ 和 $\nabla g$ 互相平行。}
+\label{fig:f2-fence}
+\end{figure}
+
+看圖~\ref{fig:f2-fence}。沿着約束線移動，會穿過一條又一條等面積線；最大值出現在約束線\textbf{剛好與一條等面積線相切}的地方——如果相交而不相切，沿約束線再走一點就能到達更大的等面積線。
+相切意味着兩條曲線在那點的法線方向相同。函數 $A(x, y)$ 的等值線的法線方向是\kw{梯度}{gradient} $\nabla A = \left(\pd{A}{x}, \pd{A}{y}\right)$（冊A 第 16 章；指向 $A$ 增加最快的方向）。
+所以在最大值點，$\nabla A$ 平行於約束函數 $g(x, y) = x + y$ 的梯度 $\nabla g$：
+\begin{equation}
+  \nabla A = \lambda\,\nabla g \quad\Longleftrightarrow\quad \pd{A}{x} = \lambda\pd{g}{x},\quad \pd{A}{y} = \lambda\pd{g}{y} .
+  \label{eq:f2-lagrange-mult}
+\end{equation}
+\begin{symlist}
+  \nabla A & $A$ 的梯度：由兩個偏導數組成的向量，指向 $A$ 增加最快的方向 \\
+  g(x, y) & 約束函數；約束寫成 $g(x, y) = $ 常數（這裏 $g = x + y = 20$） \\
+  \lambda & \kw{拉格朗日乘數}{Lagrange multiplier}：一個未知的比例常數（希臘字母 lambda）
+\end{symlist}
+代入：$\pd{A}{x} = y$，$\pd{A}{y} = x$，$\pd{g}{x} = \pd{g}{y} = 1$，得 $y = \lambda$、$x = \lambda$，所以 $x = y$；再由約束 $x + y = 20$ 得 $x = y = 10$，$\lambda = 10$。答案與方法一相同。
+
+\begin{mathnote}[拉格朗日乘數法（冊A 第 9 章的延伸）]
+要在約束 $g(x_1, \dots, x_n) = c$ 下求 $F(x_1, \dots, x_n)$ 的極值：
+\begin{enumerate}
+  \item 構造新函數 $\Lambda = F - \lambda g$（$\lambda$ 是新的未知數）；
+  \item 令 $\Lambda$ 對每一個 $x_i$ 的偏導數為零：$\pd{F}{x_i} = \lambda\pd{g}{x_i}$（$n$ 條方程）；
+  \item 加上約束 $g = c$，共 $n + 1$ 條方程，解出 $n + 1$ 個未知數 $x_1, \dots, x_n, \lambda$。
+\end{enumerate}
+\textbf{好處：}不用先由約束解出某個變數；所有變數平等對待。\textbf{$\lambda$ 的意義：}$\lambda = \td{F_{\max}}{c}$，即約束放鬆一單位時最佳值增加多少
+（圍欄例子：$\lambda = 10$，周長每加 \SI{1}{m}，即 $x + y$ 加 \SI{0.5}{m}，最大面積增加約 $10 \times 0.5 = \SI{5}{\square\metre}$；驗算：周長 \SI{41}{m} 時最大面積 $10.25^2 = 105.06$，增加 5.06 $\checkmark$）。
+\end{mathnote}
+
+\begin{example}[汽水罐的最佳比例]
+一個圓柱形罐子容積固定為 $V = \SI{330}{\cubic\centi\metre}$。半徑 $r$、高 $h$ 取多少時，用料（表面積）最少？
+\begin{solution}
+要最小化 $S = 2\pi r^2 + 2\pi rh$（上下兩個圓 $+$ 側面），約束 $g = \pi r^2 h = V$。拉格朗日條件：
+\[
+  \pd{S}{r} = \lambda\pd{g}{r}:\ 4\pi r + 2\pi h = \lambda \cdot 2\pi rh ;\qquad
+  \pd{S}{h} = \lambda\pd{g}{h}:\ 2\pi r = \lambda\pi r^2 \;\Rightarrow\; \lambda = \frac{2}{r} .
+\]
+代入第一式：$4\pi r + 2\pi h = \frac{2}{r} \cdot 2\pi rh = 4\pi h$，所以 $4\pi r = 2\pi h$，$h = 2r$：\textbf{高等於直徑}。
+由約束：$\pi r^2 \cdot 2r = 330$，$r^3 = \frac{330}{2\pi} = 52.5$，$r = \SI{3.74}{cm}$，$h = \SI{7.49}{cm}$，表面積 $S = 6\pi r^2 = \SI{264}{\square\centi\metre}$。
+（實際的汽水罐 $r \approx \SI{3.3}{cm}$、$h \approx \SI{11.5}{cm}$，比最佳比例高瘦，因為還要考慮手握、罐頂和罐底較厚、運輸裝箱等因素。）
+\end{solution}
+\end{example}
+
+\subsection{泛函的約束極值}
+
+現在推廣到泛函：在約束
+\[
+  K[y] = \int_a^b g(x, y, y')\,\dd x = \ell \quad(\text{固定})
+\]
+之下，求 $J[y] = \int_a^b f(x, y, y')\,\dd x$ 的駐值。
+
+\textbf{用折線法理解。}把曲線切成 $N$ 段，$J$ 和 $K$ 都變成 $N - 1$ 個變數的普通函數 $J_N(y_1, \dots, y_{N-1})$、$K_N(y_1, \dots, y_{N-1})$。
+這是一個有 $N - 1$ 個變數、一個約束的普通問題，由拉格朗日乘數法：
+\[
+  \pd{J_N}{y_j} = \lambda\pd{K_N}{y_j}, \qquad\text{即}\qquad \pd{}{y_j}\big(J_N - \lambda K_N\big) = 0 \quad(j = 1, \dots, N - 1) .
+\]
+這正是泛函 $J - \lambda K = \int(f - \lambda g)\,\dd x$ 的折線條件。讓 $N \to \infty$，由 \S\ref{sec:f2-discrete} 的結果，就得到 $f - \lambda g$ 的歐拉—拉格朗日方程。
+留意：整條曲線只有\textbf{一個} $\lambda$（因為只有一個約束，不是每一點一個約束）。
+
+\begin{keyidea}[帶約束的變分問題]
+在約束 $\int_a^b g\,\dd x = \ell$ 下令 $\int_a^b f\,\dd x$ 取駐值的曲線，滿足 $F = f - \lambda g$ 的歐拉—拉格朗日方程：
+\begin{equation}
+  \pd{F}{y} - \td{}{x}\left(\pd{F}{y'}\right) = 0 ,\qquad F = f - \lambda g .
+  \label{eq:f2-EL-constraint}
+\end{equation}
+解出的曲線含兩個積分常數和 $\lambda$，共三個未知數，由兩個端點條件和約束 $\int g\,\dd x = \ell$ 決定。
+\end{keyidea}
+\begin{symlist}
+  f & 要取極值的量的被積函數（例如面積、位能） \\
+  g & 約束的被積函數（例如長度 $\sqrt{1 + y'^2}$） \\
+  \lambda & 拉格朗日乘數，一個常數（整條曲線只有一個） \\
+  F & 合併後的被積函數；若 $F$ 不含 $x$，同樣可以用貝爾特拉米恆等式
+\end{symlist}
+
+\subsection{等周問題：狄多女王的土地}
+
+\begin{history}[歷史小故事：狄多與一張牛皮]
+據古羅馬詩人維吉爾的《埃涅阿斯紀》，腓尼基公主狄多逃到北非海岸，向當地國王求一塊土地。國王答應給她「一張牛皮能圍住的地」。
+狄多把牛皮割成極細的皮條，連成一條長繩，然後以海岸為一邊，把繩圍成\textbf{半圓}，圍住了一座小山——這就是後來迦太基城的起源（約公元前 814 年）。
+「固定周長、面積最大」的問題因此叫\textbf{等周問題}或\textbf{狄多問題}。古希臘人已經「知道」答案是圓，但嚴格的證明要等到十九世紀。
+\end{history}
+
+\textbf{問題：}一條長 $\ell$ 的繩，兩端放在一條直的海岸線（$x$ 軸）上，要圍出面積最大的土地。繩子應該擺成什麼形狀？
+
+要最大化 $A[y] = \int y\,\dd x$，約束是繩長 $\int\sqrt{1 + y'^2}\,\dd x = \ell$。取 $F = y - \lambda\sqrt{1 + y'^2}$，它不含 $x$，用貝爾特拉米恆等式：
+\[
+  \pd{F}{y'} = -\frac{\lambda y'}{\sqrt{1 + y'^2}} ,\qquad
+  F - y'\pd{F}{y'} = y - \lambda\sqrt{1 + y'^2} + \frac{\lambda y'^2}{\sqrt{1 + y'^2}} = y - \frac{\lambda}{\sqrt{1 + y'^2}} = C .
+\]
+（中間一步通分：$-\lambda\sqrt{1 + y'^2} + \frac{\lambda y'^2}{\sqrt{1 + y'^2}} = \frac{-\lambda(1 + y'^2) + \lambda y'^2}{\sqrt{1 + y'^2}} = -\frac{\lambda}{\sqrt{1 + y'^2}}$。）整理得
+\begin{equation}
+  (y - C)^2\left(1 + y'^2\right) = \lambda^2 .
+  \label{eq:f2-dido-first}
+\end{equation}
+\begin{symlist}
+  C & 積分常數（m） \\
+  \lambda & 拉格朗日乘數（m）；下面會看到 $|\lambda|$ 是圓的半徑
+\end{symlist}
+\textbf{這是一個圓。}驗算圓 $(x - x_0)^2 + (y - C)^2 = \lambda^2$：求導得 $(x - x_0) + (y - C)y' = 0$，$y' = -\frac{x - x_0}{y - C}$，
+$1 + y'^2 = \frac{(y - C)^2 + (x - x_0)^2}{(y - C)^2} = \frac{\lambda^2}{(y - C)^2}$，所以 $(y - C)^2(1 + y'^2) = \lambda^2$ $\checkmark$。
+
+\textbf{哪一段圓弧？}兩端在海岸上，但兩端之間的距離沒有規定。用一個漂亮的「鏡子論證」：把整個圖形對海岸線作鏡像反射，得到一條長 $2\ell$ 的\textbf{封閉}曲線，圍住的面積是原來的兩倍。
+封閉曲線的最佳形狀是一個完整的圓（剛才的推導），而且這個圓對海岸線是對稱的——所以圓心在海岸線上，原來的形狀是\textbf{半圓}。
+半圓的半徑 $r = \frac{\ell}{\pi}$，面積
+\begin{equation}
+  A_{\max} = \frac{1}{2}\pi r^2 = \frac{\ell^2}{2\pi} .
+  \label{eq:f2-dido-area}
+\end{equation}
+\begin{symlist}
+  \ell & 繩長（m） \\
+  r & 半圓的半徑，由 $\pi r = \ell$ 得 $r = \frac{\ell}{\pi}$（m） \\
+  A_{\max} & 能圍住的最大面積（\si{\square\metre}）
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=0.95]
+  \foreach \i/\name/\area in {0/半圓/{0.159\,\ell^2}, 1/長方形 $\frac{\ell}{4} \times \frac{\ell}{2}$/{0.125\,\ell^2}, 2/等腰直角三角形/{0.125\,\ell^2}, 3/半個正六邊形/{0.144\,\ell^2}} {
+    \begin{scope}[xshift=\i*4.1cm]
+      \fill[qmblue!12] (-1.7,-0.25) rectangle (1.7,0);
+      \draw[qmblue, thick] (-1.75,0) -- (1.75,0);
+      \node[font=\scriptsize, align=center] at (0,-0.75) {\name\\面積 $\approx \area$};
+    \end{scope}
+  }
+  % semicircle r = 1/pi * L, take L = 3.6 -> r = 1.146
+  \fill[qmorange!25] (-1.146,0) arc[start angle=180, end angle=0, radius=1.146] -- cycle;
+  \draw[very thick, qmorange] (-1.146,0) arc[start angle=180, end angle=0, radius=1.146];
+  % rectangle L/4 x L/2: height 0.9, width 1.8
+  \begin{scope}[xshift=4.1cm]
+    \fill[qmteal!20] (-0.9,0) rectangle (0.9,0.9);
+    \draw[very thick, qmteal] (-0.9,0) -- (-0.9,0.9) -- (0.9,0.9) -- (0.9,0);
+  \end{scope}
+  % triangle legs L/2 = 1.8: right angle at apex, base = 1.8*sqrt2 = 2.546, height 1.273
+  \begin{scope}[xshift=8.2cm]
+    \fill[qmpurple!15] (-1.273,0) -- (0,1.273) -- (1.273,0) -- cycle;
+    \draw[very thick, qmpurple] (-1.273,0) -- (0,1.273) -- (1.273,0);
+  \end{scope}
+  % half hexagon: three sides each L/3 = 1.2
+  \begin{scope}[xshift=12.3cm]
+    \fill[qmgreen!15] (-1.2,0) -- (-0.6,1.039) -- (0.6,1.039) -- (1.2,0) -- cycle;
+    \draw[very thick, qmgreen] (-1.2,0) -- (-0.6,1.039) -- (0.6,1.039) -- (1.2,0);
+  \end{scope}
+\end{tikzpicture}
+\caption{同一條長 $\ell$ 的繩，以海岸（藍色直線）為一邊圍出的四種形狀（按比例繪畫）。半圓面積 $\frac{\ell^2}{2\pi} \approx 0.159\ell^2$ 最大，
+比最好的長方形（$0.125\ell^2$）多 27\%。半個正六邊形（$0.144\ell^2$）已經接近半圓——越「圓」越好。}
+\label{fig:f2-dido}
+\end{figure}
+
+\begin{example}[狄多的土地有多大？]
+設狄多的皮條總長 $\ell = \SI{1.0}{km}$。(a) 用半圓能圍住多大面積？(b) 用最好的長方形呢？(c) 如果沒有海岸，要用整條繩圍一個封閉的圓呢？
+\begin{solution}
+(a) $A = \frac{\ell^2}{2\pi} = \frac{(1000)^2}{2\pi} = \SI{1.59e5}{\square\metre}$，約 0.16 平方公里（約 22 個標準足球場）。
+
+(b) 長方形高 $x$、沿海岸闊 $\ell - 2x$，面積 $x(\ell - 2x)$，對 $x$ 求導令其為零得 $x = \frac{\ell}{4}$，面積 $\frac{\ell}{4} \times \frac{\ell}{2} = \frac{\ell^2}{8} = \SI{1.25e5}{\square\metre}$。
+
+(c) 圓周 $2\pi r = \ell$，$r = \SI{159}{m}$，面積 $\pi r^2 = \frac{\ell^2}{4\pi} = \SI{7.96e4}{\square\metre}$——只有 (a) 的一半！利用海岸當作「免費的一邊」，面積加倍。
+這正是鏡子論證：半圓加上它的鏡像，是一個周長 $2\ell$ 的圓。
+\end{solution}
+\end{example}
+
+\textbf{封閉曲線的等周不等式。}同樣的推導說明：在所有周長為 $L$ 的封閉曲線中，圓圍住的面積最大，即任何封閉曲線都滿足
+\begin{equation}
+  A \le \frac{L^2}{4\pi} ,
+  \label{eq:f2-isoperimetric}
+\end{equation}
+\begin{symlist}
+  A & 封閉曲線圍住的面積（\si{\square\metre}） \\
+  L & 封閉曲線的周長（m） \\
+  \text{等號} & 只有圓才取等號
+\end{symlist}
+這叫\kw{等周不等式}{isoperimetric inequality}。例如周長 \SI{4}{m}：正方形面積 \SI{1}{\square\metre}，圓面積 $\frac{16}{4\pi} = \SI{1.27}{\square\metre}$。
+它的三維版本是：體積固定時，球的表面積最小——所以肥皂泡、雨點（小的）、油滴是球形的，細胞和氣泡也傾向球形。
+
+\conceptcard{拉格朗日乘數}{Lagrange multiplier}
+{在有約束的極值問題中引入的一個未知常數 $\lambda$：在約束 $g = c$ 下求 $F$ 的極值，等於求 $F - \lambda g$ 的無約束極值，再用約束定出 $\lambda$。
+ 幾何上，最佳點是約束曲線與等值線相切之處（梯度平行）。$\lambda$ 等於「約束放鬆一單位時，最佳值增加多少」。}
+{\SI{40}{m} 圍欄圍長方形：$\lambda = 10$，答案是 $10 \times 10$ 的正方形；容積 \SI{330}{\cubic\centi\metre} 的罐子：高等於直徑；
+ 長 \SI{1}{km} 的繩沿海岸：半圓，面積 \SI{1.59e5}{\square\metre}。}
+{經濟學（在預算約束下令效用最大，$\lambda$ 是「錢的邊際價值」）；工程設計（在重量約束下令強度最大）；
+ 統計力學（在總能量固定下求最可能的分佈，冊C 第 7 章的波茲曼分佈中 $\lambda$ 就是 $\frac{1}{\kB T}$）；力學中的約束力（第 4 章）。}
+{\textbf{在山坡上沿一條小徑找最高點。}你不能隨意走（約束：必須在小徑上）。最高點在哪裏？在小徑與某條等高線相切之處：
+ 在那裏，小徑剛好「擦過」那條等高線，不再向上。$\lambda$ 是「如果小徑可以稍為移動，你能再升高多少」。}
+
+\subsection{懸鏈線：變分解法}
+
+現在用變分法解懸鏈線。鏈條（線密度 $\rho$）兩端固定，要在長度 $\int\sqrt{1 + y'^2}\,\dd x = \ell$ 固定的條件下，令位能 $V = \rho g\int y\sqrt{1 + y'^2}\,\dd x$ 最小。
+由式~\eqref{eq:f2-EL-constraint}，取（除以常數 $\rho g$，並把乘數記作 $-\lambda$ 以令式子好看）
+\[
+  F = y\sqrt{1 + y'^2} + \lambda\sqrt{1 + y'^2} = (y + \lambda)\sqrt{1 + y'^2} .
+\]
+令 $Y = y + \lambda$。因為 $\lambda$ 是常數，$Y' = y'$，所以 $F = Y\sqrt{1 + Y'^2}$——\textbf{與肥皂膜的被積函數完全相同}！由 \S\ref{sec:f2-beltrami} 的結果，立即得到
+\begin{equation}
+  Y = a\cosh\frac{x - x_0}{a} ,\qquad y = a\cosh\frac{x - x_0}{a} - \lambda .
+  \label{eq:f2-catenary-var}
+\end{equation}
+\begin{symlist}
+  a & 一個長度常數（m）；由 \S\ref{sec:f2-beltrami} 的牛頓方法，$a = \frac{T_0}{\rho g}$ \\
+  x_0 & 最低點的水平位置（m） \\
+  \lambda & 拉格朗日乘數（m），決定曲線的上下位置 \\
+  \text{三個常數} & $a$、$x_0$、$\lambda$ 由兩個懸掛點和鏈長 $\ell$ 決定
+\end{symlist}
+與 \S\ref{sec:f2-beltrami} 的牛頓方法完全一致。
+
+\subsection{牛頓方法與變分方法的對照：懸鏈線}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}p{5.5cm}@{}}
+\toprule
+ & 牛頓方法（\S\ref{sec:f2-beltrami}） & 變分方法（本節） \\
+\midrule
+要知道什麼 & 張力沿切線、鏈條柔軟、每一小段受力平衡 & 位能 $=\rho g\int y\,\dd s$，長度 $=\int\dd s$ \\
+需要的圖 & 一小段的受力圖（三個力、分解成分量） & 不需要 \\
+未知量 & 張力 $T(x)$（處處不同） & 一個常數 $\lambda$ \\
+關鍵步驟 & 水平分量不變 $\Rightarrow$ $T_0$；垂直方程 $\Rightarrow$ 二階方程 & $F = (y + \lambda)\sqrt{1 + y'^2}$ 與肥皂膜同形 \\
+結果 & $y = a\cosh\frac{x - x_0}{a} + C$ & $y = a\cosh\frac{x - x_0}{a} - \lambda$ \\
+額外收穫 & 張力 $T = T_0\cosh\frac{x - x_0}{a}$ & 看出懸鏈線與肥皂膜是同一數學問題 \\
+\bottomrule
+\end{tabular}
+\end{center}
+變分方法不需要畫力圖、不需要知道張力的方向，只需要寫出位能和約束——這正是第 3 章以後拉格朗日力學的精神：\textbf{寫出能量，其餘交給數學}。
+反過來，牛頓方法直接給出張力，而變分方法中張力「藏」在乘數 $\lambda$ 裏（可以證明 $T = \rho g\,(y + \lambda)$，見習題）。第 4 章會系統地說明：\textbf{拉格朗日乘數就是約束力}。
+
+\begin{example}[定出懸鏈線的常數]
+一條長 $\ell = \SI{3.0}{m}$ 的鏈條，兩端掛在 $(-1.0, 0)$ 和 $(1.0, 0)$（單位 m）。求懸鏈線方程和垂度。
+\begin{solution}
+由對稱，$x_0 = 0$，$y = a\cosh\frac{x}{a} - \lambda$。
+\textbf{長度條件}：$\ell = \int_{-1}^{1}\sqrt{1 + y'^2}\,\dd x = \int_{-1}^{1}\cosh\frac{x}{a}\,\dd x = 2a\sinh\frac{1}{a}$（用 $\sqrt{1 + \sinh^2} = \cosh$ 和 $\int\cosh\frac{x}{a}\,\dd x = a\sinh\frac{x}{a}$）。
+所以要解 $2a\sinh\frac{1}{a} = 3.0$。試值：
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}c|ccccc@{}}
+\toprule
+$a$ (m) & 0.5 & 0.6 & 0.6165 & 0.65 & 0.8 \\
+\midrule
+$2a\sinh\frac{1}{a}$ & 3.627 & 3.075 & 3.000 & 2.870 & 2.563 \\
+\bottomrule
+\end{tabular}
+\end{center}
+所以 $a = \SI{0.6165}{m}$。\textbf{端點條件}：$y(1) = 0$，$\lambda = a\cosh\frac{1}{a} = 0.6165\cosh 1.622 = 0.6165 \times 2.630 = \SI{1.622}{m}$。
+\textbf{垂度}：最低點 $y(0) = a - \lambda = 0.6165 - 1.622 = \SI{-1.005}{m}$，即比懸掛點低 \SI{1.005}{m}。
+\end{solution}
+\end{example}
+
+\subsection{數值驗證：$N$ 節的鏈條}
+
+最後用 \S\ref{sec:f2-discrete} 的精神做一個數值實驗：把鏈條換成 $N$ 節等長的硬桿（每節長 $\frac{\ell}{N}$，質量集中在每節中點），
+用電腦求「總位能最小」且「兩端在 $(\pm 1, 0)$」的位形。這是一個有 $N$ 個變數（每節的傾角）、兩個約束（終點的 $x$ 和 $y$ 座標）的普通問題，
+電腦用拉格朗日乘數法的數值版本（Python 的 \texttt{SLSQP} 方法）求解。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}c|cccc@{}}
+\toprule
+節數 $N$ & 4 & 6 & 10 & $\infty$（懸鏈線） \\
+\midrule
+最低點深度 (m) & 1.049 & 1.024 & 1.012 & 1.005 \\
+與懸鏈線之差 (m) & 0.044 & 0.019 & 0.007 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[width=10.5cm, height=7cm, xmin=-1.15, xmax=1.15, ymin=-1.15, ymax=0.12, xlabel={$x$ (m)}, ylabel={$y$ (m)},
+  grid=major, grid style={qmgray!20}, tick label style={font=\small}, label style={font=\small}, axis equal image,
+  legend style={font=\scriptsize, at={(1.03,0.5)}, anchor=west}]
+  \addplot[very thick, qmteal, smooth] coordinates {(-1.00,0.000) (-0.90,-0.223) (-0.80,-0.409) (-0.70,-0.563) (-0.60,-0.689) (-0.50,-0.791) (-0.40,-0.871) (-0.30,-0.931) (-0.20,-0.973) (-0.10,-0.997) (0.00,-1.005) (0.10,-0.997) (0.20,-0.973) (0.30,-0.931) (0.40,-0.871) (0.50,-0.791) (0.60,-0.689) (0.70,-0.563) (0.80,-0.409) (0.90,-0.223) (1.00,0.000)};
+  \addlegendentry{懸鏈線}
+  \addplot[thick, qmred, mark=*, mark size=1.6pt] coordinates {(-1.000,0.000) (-0.640,-0.658) (0.000,-1.049) (0.640,-0.658) (1.000,0.000)};
+  \addlegendentry{$N = 4$}
+  \addplot[thick, qmorange, mark=square*, mark size=1.4pt] coordinates {(-1.000,0.000) (-0.780,-0.449) (-0.463,-0.836) (0.000,-1.024) (0.463,-0.836) (0.780,-0.449) (1.000,0.000)};
+  \addlegendentry{$N = 6$}
+  \addplot[thick, qmblue, mark=triangle*, mark size=1.6pt] coordinates {(-1.000,0.000) (-0.876,-0.273) (-0.724,-0.532) (-0.534,-0.764) (-0.291,-0.941) (0.000,-1.012) (0.291,-0.941) (0.534,-0.764) (0.724,-0.532) (0.876,-0.273) (1.000,0.000)};
+  \addlegendentry{$N = 10$}
+\end{axis}
+\end{tikzpicture}
+\caption{$N$ 節硬桿組成的鏈條（長 \SI{3}{m}，兩端在 $(\pm 1, 0)$）的最低位能位形（數值計算），與懸鏈線（綠）比較。
+$N = 4$ 時已經大致是懸鏈線的形狀；$N = 10$ 時節點幾乎落在懸鏈線上。節數越多，最低點越接近懸鏈線的 \SI{1.005}{m}。}
+\label{fig:f2-discrete-chain}
+\end{figure}
+
+數值結果在 $N$ 增加時趨向懸鏈線，與變分法的答案一致。誤差大約每次減少到原來的 $\left(\frac{N_1}{N_2}\right)^2$（$N$ 由 4 到 10，誤差由 0.044 減至 0.007，約為 $\frac{1}{6}$），
+這個「二次」收斂比最速降線的「一次」收斂快，因為鏈條的兩端沒有像最速降線起點那樣的奇異行為。
+
+\begin{physmeaning}[物理意義：約束與乘數]
+\textbf{1. 為什麼重要。}真實的物理系統幾乎總有約束：鏈條長度固定、珠子在鐵線上、剛體各點距離不變。拉格朗日乘數讓我們不用先「消去」約束，
+而是把約束和目標放在一起，多加一個未知數 $\lambda$ 就能求解。更重要的是，$\lambda$ 本身有物理意義：
+在圍欄問題中，它是「多一米圍欄值多少面積」；在懸鏈中，它與張力有關；在第 4 章，它就是維持約束所需的\textbf{約束力}（例如單擺繩的張力）；
+在冊C 的統計力學中，它是溫度的倒數。
+
+\textbf{2. 接近它的例子：}肥皂泡（體積固定、面積最小 $\Rightarrow$ 球形，乘數是泡內外的壓強差）；雨點（小雨點近似球形）；
+懸索橋的主纜（長度固定、位能最小，但橋面重量按水平距離分佈，所以接近拋物線）。\textbf{與它相違背的例子：}大雨點下落時被空氣阻力壓扁，不再是球形（多了其他力）；
+細胞因為內部骨架而不是球形；有彎曲剛度的鋼纜（位能還包括彎曲能，不再只是 $\rho g\int y\,\dd s$）。
+
+\textbf{3. 科技應用：}拱和穹頂設計（倒轉懸鏈線）；包裝設計（最少用料）；經濟學與運籌學中的資源分配；
+統計力學推導波茲曼分佈；機器學習中的支持向量機（約束最佳化）；第 4 章用拉格朗日乘數求單擺張力和珠子的支持力。
+\end{physmeaning}
+
+\begin{simplebox}
+有約束（例如繩長固定）時，把目標 $f$ 和約束 $g$ 合併成 $f - \lambda g$，當作沒有約束一樣求駐值，最後用約束定出 $\lambda$。
+幾何上，最佳點是約束與等值線相切的地方。用這個方法：固定繩長沿海岸圍地，最好是半圓；固定周長圍封閉曲線，最好是圓；
+固定長度的鏈條，位能最小的形狀是懸鏈線 $y = a\cosh\frac{x}{a} - \lambda$——與肥皂膜同形。乘數 $\lambda$ 不只是一個輔助的數，它常常有物理意義（例如約束力）。
+\end{simplebox}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「每一點都有一個 $\lambda$」]
+\textbf{不是。}約束 $\int g\,\dd x = \ell$ 是\textbf{一個}關於整條曲線的條件，所以只有一個 $\lambda$（一個常數）。
+如果約束是「每一點」都要滿足的（例如「曲線處處在某個曲面上」），那才需要一個隨位置改變的乘數 $\lambda(x)$。第 4 章的約束力屬於後者：每一刻都有約束，所以乘數隨時間改變。
+\end{think}
+
+\begin{think}[常見誤解二：「$\lambda$ 的正負號不重要，所以它沒有意義」]
+$\lambda$ 的正負號取決於我們寫 $f - \lambda g$ 還是 $f + \lambda g$，這是約定。但\textbf{在約定固定之後}，$\lambda$ 的值有明確意義：最佳值對約束的變化率。
+例如圍欄問題中 $\lambda = 10$（每單位 $x + y$ 值 \SI{10}{\square\metre}）；在第 4 章，它的大小就是約束力的大小。
+\end{think}
+
+\begin{think}[常見誤解三：「等周問題的答案是圓，這是顯然的，不需要證明」]
+圓是答案，這在直覺上很合理，但「顯然」的事情有時是錯的（例如「最速降線是直線」）。而且直覺不能告訴我們\textbf{多好}：半圓比長方形多 27\%，比半個正六邊形多 10\%。
+變分法不但證明了答案，還給出了定量的比較，並且同一方法可以處理更複雜的情況（例如曲面上的等周問題、帶重量的鏈條）。
+\end{think}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 普通函數：在 $g = c$ 下求 $F$ 的極值 $\Rightarrow$ $\nabla F = \lambda\nabla g$（等值線與約束相切）；$\lambda = \td{F_{\max}}{c}$。
+  \item 泛函：在 $\int g\,\dd x = \ell$ 下求 $\int f\,\dd x$ 的駐值 $\Rightarrow$ $F = f - \lambda g$ 的歐拉—拉格朗日方程；整條曲線只有一個 $\lambda$。
+  \item 等周問題：繩沿海岸 $\Rightarrow$ 半圓，$A = \frac{\ell^2}{2\pi}$；封閉曲線 $A \le \frac{L^2}{4\pi}$，圓取等號。
+  \item 懸鏈線：$F = (y + \lambda)\sqrt{1 + y'^2}$ 與肥皂膜同形 $\Rightarrow$ $y = a\cosh\frac{x - x_0}{a} - \lambda$；$N$ 節鏈條的數值解趨向它。乘數在第 4 章就是約束力。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:f2-summary}
+% ------------------------------------------------------------
+
+本章由「找最好的路徑」出發，建立了變分法的基本工具：泛函、折線法、歐拉—拉格朗日方程、第一積分和拉格朗日乘數，
+並用它們解決了最短路徑、最速降線、折射、肥皂膜、懸鏈線和等周問題。下表按各節整理：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+節 & 概念 & 關鍵公式／方法 & 要記住的重點 \\
+\midrule
+\S2.1 找最好的路徑 & 變分問題、費馬原理 & 救生員：$\frac{\sin\theta_1}{v_1} = \frac{\sin\theta_2}{v_2}$ & 最短不一定最快；四個經典問題 \\
+\S2.2 泛函 & 泛函、擺動、一階變分 & $J[y] = \int_a^b f(x, y, y')\,\dd x$；$y^* + \varepsilon\eta$，$\eta(a) = \eta(b) = 0$ & 輸入曲線、輸出數；最佳曲線附近改變 $\propto \varepsilon^2$ \\
+\S2.3 切成 $N$ 段 & 折線法、多變數求極值 & $\pd{J_N}{y_j} = 0$；$t = \frac{2l}{v_1 + v_2}$ & 直線：$\sin\alpha_j$ 相同；$T_N \to \SI{0.806}{s}$ \\
+\S2.4 歐拉—拉格朗日 & 鏈式法則、分部積分、基本引理 & $\pd{f}{y} - \td{}{x}\pd{f}{y'} = 0$ & 二階方程，兩個端點定兩常數；$f = T - V$ 給牛頓定律 \\
+\S2.5 例子 & 直線、擺線、折射 & $y(1 + y'^2) = 2R$；$x = R(\theta - \sin\theta)$；$n_1\sin\theta_1 = n_2\sin\theta_2$ & 擺線最快、會沉到 B 以下、等時 \\
+\S2.6 第一積分 & 貝爾特拉米恆等式、懸鏈面 & $f - y'\pd{f}{y'} = C$；$y = a\cosh\frac{x - x_0}{a}$ & $f$ 不含 $x$ $\Leftrightarrow$ 能量守恆；肥皂膜 $d < 1.325R$ \\
+\S2.7 約束 & 拉格朗日乘數、等周問題 & $F = f - \lambda g$；$A \le \frac{L^2}{4\pi}$ & 半圓、圓；懸鏈線；$\lambda$ 是約束力的前身 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{7.0cm} >{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+泛函（積分形式） & $J[y] = \int_a^b f(x, y, y')\,\dd x$ & 式~\eqref{eq:f2-functional} \\
+弧長 & $\ell[y] = \int_a^b \sqrt{1 + y'^2}\,\dd x$ & 式~\eqref{eq:f2-length} \\
+下滑時間 & $T[y] = \int_0^{x_B}\frac{\sqrt{1 + y'^2}}{\sqrt{2gy}}\,\dd x$ & 式~\eqref{eq:f2-time-functional} \\
+旋轉面積、鏈條位能 & $A = 2\pi\int y\sqrt{1 + y'^2}\,\dd x$，$V = \rho g\int y\sqrt{1 + y'^2}\,\dd x$ & 式~\eqref{eq:f2-area-functional}、\eqref{eq:f2-chain-functional} \\
+擺動與一階變分 & $y = y^* + \varepsilon\eta$；$\delta J = \left.\td{\Phi}{\varepsilon}\right|_{0} = 0$ & 式~\eqref{eq:f2-variation}、\eqref{eq:f2-stationary} \\
+直線段下滑時間 & $t = \frac{2l}{\sqrt{2gy_1} + \sqrt{2gy_2}}$ & 式~\eqref{eq:f2-segment-time} \\
+折線條件 & $\overline{\pd{f}{y}} - \frac{\Delta\left(\pd{f}{y'}\right)}{\Delta x} = 0$（相鄰兩段的平均與差） & 式~\eqref{eq:f2-discrete-EL} \\
+歐拉—拉格朗日方程 & $\pd{f}{y} - \td{}{x}\left(\pd{f}{y'}\right) = 0$ & 式~\eqref{eq:f2-EL} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{7.0cm} >{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+名稱 & 公式 & 位置 \\
+\midrule
+$f$ 不含 $y$ & $\pd{f}{y'} = C$ & 式~\eqref{eq:f2-cyclic} \\
+貝爾特拉米恆等式（$f$ 不含 $x$） & $f - y'\pd{f}{y'} = C$ & 式~\eqref{eq:f2-beltrami} \\
+最速降線方程 & $y(1 + y'^2) = 2R$ & 式~\eqref{eq:f2-brach-ode} \\
+擺線 & $x = R(\theta - \sin\theta)$，$y = R(1 - \cos\theta)$ & 式~\eqref{eq:f2-cycloid} \\
+擺線下滑時間；等時性 & $T = \theta_B\sqrt{\frac{R}{g}}$；$t_{\text{到最低點}} = \pi\sqrt{\frac{R}{g}}$ & 式~\eqref{eq:f2-cycloid-time}、\eqref{eq:f2-tautochrone} \\
+折射定律；分層介質 & $n_1\sin\theta_1 = n_2\sin\theta_2$；$n(y)\sin\theta = $ 常數 & 式~\eqref{eq:f2-snell}、\eqref{eq:f2-n-sin-const} \\
+懸鏈線（懸鏈面剖面） & $y = a\cosh\frac{x - x_0}{a}$；鏈條 $a = \frac{T_0}{\rho g}$ & 式~\eqref{eq:f2-catenary}、\eqref{eq:f2-chain-newton} \\
+兩環肥皂膜 & $R = a\cosh\frac{d}{2a}$；有解的條件 $d \le 1.325R$ & 式~\eqref{eq:f2-ring-condition} \\
+帶約束的變分 & $F = f - \lambda g$ 的歐拉—拉格朗日方程 & 式~\eqref{eq:f2-EL-constraint} \\
+等周問題 & 沿海岸 $A_{\max} = \frac{\ell^2}{2\pi}$；封閉曲線 $A \le \frac{L^2}{4\pi}$ & 式~\eqref{eq:f2-dido-area}、\eqref{eq:f2-isoperimetric} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要常數與數據}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.8cm} >{\raggedright\arraybackslash}p{8.2cm}@{}}
+\toprule
+名稱 & 數值 \\
+\midrule
+重力加速度（本章取值） & $g = \SI{9.8}{\metre\per\second\squared}$ \\
+真空光速 & $c = \SI{3.00e8}{\metre\per\second}$ \\
+折射率 & 空氣約 1.0003（\SI{0}{\degreeCelsius}：$n - 1 = \num{2.93e-4}$）；水 1.33 \\
+標準例子 A$(0, 0)$ $\to$ B$(2, 1)$ & 擺線 $R = \SI{0.517}{m}$，$\theta_B = 3.508$，$T = \SI{0.806}{s}$；直線 \SI{1.010}{s}；圓弧 \SI{0.831}{s}；拋物線 \SI{0.825}{s} \\
+最佳 $N$ 段折線 & $N = 2$：\SI{0.862}{s}；$N = 8$：\SI{0.816}{s}；$N = 128$：\SI{0.8065}{s}；誤差 $\approx \frac{0.072}{N}$ \\
+擺線沉到 B 以下的條件 & $\frac{x_B}{y_B} > \frac{\pi}{2} \approx 1.571$ \\
+$\frac{\cosh u}{u}$ 的最小值 & 1.509（在 $u = 1.200$）$\Rightarrow$ 肥皂膜最大距離 $d = 1.325R$ \\
+懸鏈面是全局最小值的條件 & $d < 1.055R$（之後只是局部最小值） \\
+雙曲函數 & $\cosh 1 = 1.543$，$\sinh 1 = 1.175$；$\cosh 2 = 3.762$；$\cosh^2 - \sinh^2 = 1$ \\
+等周比較（繩長 $\ell$ 沿海岸） & 半圓 $0.159\ell^2$；半正六邊形 $0.144\ell^2$；最佳長方形 $0.125\ell^2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+變分法（calculus of variations）・最短路徑（shortest path）・最速降線（brachistochrone）・懸鏈線（catenary）・費馬原理（Fermat's principle）・
+大圓（great circle）・測地線（geodesic）・雙曲餘弦（hyperbolic cosine）・折射定律（law of refraction）・折射率（refractive index）・
+最佳控制（optimal control）・函數（function）・泛函（functional）・光程（optical path length）・一階變分（first variation）・
+駐點（stationary point）・駐值（stationary value）・複合函數（composite function）・偏導數（partial derivative）・梯度下降（gradient descent）・
+有限元素法（finite element method）・歐拉—拉格朗日方程（Euler--Lagrange equation）・分部積分（integration by parts）・
+變分法基本引理（fundamental lemma of the calculus of variations）・全導數（total derivative）・自然邊界條件（natural boundary condition）・
+擺線（cycloid）・等時性（tautochrone property）・光路可逆原理（principle of reversibility）・第一積分（first integral）・
+貝爾特拉米恆等式（Beltrami identity）・懸鏈面（catenoid）・極小曲面（minimal surface）・戈德施密特解（Goldschmidt solution）・
+二階變分（second variation）・拉格朗日乘數（Lagrange multiplier）・梯度（gradient）・等周問題（isoperimetric problem）・
+等周不等式（isoperimetric inequality）
+\par}
+
+\begin{keyidea}[通往後續各章與各冊]
+\begin{itemize}
+  \item \textbf{第 3 章：最小作用量原理。}把 $x$ 換成時間 $t$、$y$ 換成廣義座標 $q$、$f$ 換成拉格朗日量 $L = T - V$，本章的歐拉—拉格朗日方程就是力學的運動方程；
+        \S\ref{sec:f2-EL} 的「牛頓方法 vs 變分方法」對照會在那裏全面展開。
+  \item \textbf{第 4 章：約束與廣義力。}\S\ref{sec:f2-constraint} 的拉格朗日乘數將會變成約束力（單擺的張力、珠子的支持力）；\S\ref{sec:f2-EL} 只處理保守系統，摩擦等非保守力在第 4 章加入。
+  \item \textbf{第 5 章：對稱與守恆。}\S\ref{sec:f2-examples} 的「$f$ 不含 $y$ $\Rightarrow$ $\pd{f}{y'}$ 守恆」和 \S\ref{sec:f2-beltrami} 的貝爾特拉米恆等式（能量守恆），由諾特定理統一。
+  \item \textbf{第 8 章：小振動與連續體。}\S\ref{sec:f2-discrete} 的「切成 $N$ 段」會用在 $N$ 個質點的鏈上，由離散走向波動方程。
+  \item \textbf{第 11、12 章：哈密頓力學。}伯努利的「光學—力學類比」由哈密頓發展為哈密頓—雅可比理論，並通往薛丁格方程（冊E 第 4 章）。
+  \item \textbf{冊D 第 13 章、冊I：}費馬原理與折射；相對論中，自由粒子和光沿時空的測地線運動。
+\end{itemize}
+\end{keyidea}
+
+\begin{keyidea}[下一章預告]
+本章的歐拉—拉格朗日方程只是一部數學機器：它告訴我們「哪一條曲線令某個積分取駐值」。第 3 章《最小作用量原理與拉格朗日方程》會問一個大膽的問題：
+\textbf{自然界的運動本身，是否也令某個積分取駐值？}答案是肯定的：對一個力學系統定義\textbf{作用量} $S = \int L\,\dd t$，其中 $L = T - V$，
+真實的運動路徑令 $S$ 取駐值——這就是漢密爾頓原理。我們會先用數值計算拋體的各種「假想路徑」的作用量，看見真實路徑確實是駐值；
+再證明歐拉—拉格朗日方程就是牛頓第二定律；最後用「解題五步法」處理斜面、阿特午德機、單擺、彈簧擺和雙擺——
+看看當力圖變得複雜時，「寫出能量，其餘交給數學」有多強大。
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:f2-problems}
+% ------------------------------------------------------------
+
+除特別說明外，取 $g = \SI{9.8}{\metre\per\second\squared}$。標有「證明」的題目要一步一步推導；標有「概念」的題目要用文字完整回答，並附一個類比。
+題目分三級：\textbf{A 基礎}（直接應用本章公式）、\textbf{B 進階}（需要組合幾個步驟或數值計算）、\textbf{C 挑戰}（推廣本章的方法）。
+
+\subsection*{A　基礎}
+
+\begin{enumerate}[label=\textbf{2.\arabic*}, leftmargin=3.2em]
+  \item \textbf{（概念：函數與泛函）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 以下哪些是泛函、哪些是函數？(i) $\int_0^1 y(x)\,\dd x$；(ii) $y(0.5)$（給定曲線 $y$ 在 $x = 0.5$ 的值）；(iii) $g(t) = t^3 - t$；(iv) 一條曲線上的最高點的高度。
+      \item 為什麼求 $\pd{f}{y}$ 時可以把 $y'$ 當作常數，即使對某一條曲線而言 $y'$ 由 $y$ 決定？用一個類比說明。
+      \item 「歐拉—拉格朗日方程的解一定令泛函最小。」這句話對嗎？
+    \end{enumerate}
+  \item \textbf{（長度泛函）}求曲線 $y = x^{\frac{3}{2}}$ 由 $(0, 0)$ 到 $(1, 1)$ 的長度：
+    (a) 用 $N = 2$ 段折線（分點 $x = 0.5$）估算；(b) 用積分 $\int_0^1\sqrt{1 + \frac{9}{4}x}\,\dd x$ 精確計算；(c) 與直線長度 $\sqrt{2}$ 比較，並說明為什麼 (a) 的結果介乎直線和精確值之間。
+  \item \textbf{（$N = 2$ 的最速降線）}A 是原點，B 在水平 \SI{1}{m}、深 \SI{1}{m} 處，轉折點在 $x = \SI{0.5}{m}$，深度 $y_1$。
+    (a) 寫出兩段折線的下滑時間 $T_2(y_1)$；(b) 計算 $y_1 = 0.5$、$0.75$、$1.0$ 時的 $T_2$；(c) 哪一個最好？與直線比較快了多少？
+    (d) 已知這情況的擺線 $\theta_B = 2.412$、$R = \SI{0.573}{m}$，求擺線時間，並與 (c) 比較。
+  \item \textbf{（使用歐拉—拉格朗日方程）}對以下泛函寫出歐拉—拉格朗日方程，並解出滿足端點條件的曲線：
+    \begin{enumerate}[label=(\alph*)]
+      \item $J = \int_0^{\frac{\pi}{2}}\left(y'^2 - y^2\right)\dd x$，$y(0) = 0$，$y\big(\frac{\pi}{2}\big) = 1$；
+      \item $J = \int_1^{\ee} x\,y'^2\,\dd x$，$y(1) = 0$，$y(\ee) = 1$；
+      \item $J = \int_0^1\left(y'^2 + 2y\right)\dd x$，$y(0) = 0$，$y(1) = 0$。
+    \end{enumerate}
+  \item \textbf{（費馬原理與反射定律）}平面鏡沿 $x$ 軸放置。光由 A$(0, 1)$ 射到鏡面上的點 $(x, 0)$，再反射到 B$(3, 2)$（單位 m）。
+    (a) 寫出光程 $\ell(x)$；(b) 計算 $x = 0, 0.5, 1, 1.5, 2$ 的 $\ell$；(c) 用微分證明時間最短時入射角等於反射角，並求反射點。
+  \item \textbf{（概念：最速降線）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 解釋為什麼最速降線不是直線，即使直線最短。
+      \item 為什麼在本章的標準例子中，擺線會先沉到 B 以下？在什麼情況下不會？
+      \item 如果把珠子換成一個在軌道上滾動（不滑動）的實心小球，最佳軌道的形狀和時間會怎樣？
+    \end{enumerate}
+\end{enumerate}
+
+\subsection*{B　進階}
+
+\begin{enumerate}[label=\textbf{2.\arabic*}, leftmargin=3.2em, resume]
+  \item \textbf{（證明：第一積分與拋體）}考慮泛函 $J[y] = \int\sqrt{h - y}\,\sqrt{1 + y'^2}\,\dd x$（$h$ 是常數，$y < h$）。
+    (a) 用貝爾特拉米恆等式證明極值曲線是一條\textbf{開口向下的拋物線}。
+    (b) 由能量守恆，以速率 $v_0$ 由原點拋出的物體在高度 $y$ 處的速率是 $v = \sqrt{v_0^2 - 2gy}$。說明 $\int v\,\dd s$ 與 (a) 的泛函有什麼關係，並由此說明為什麼拋體的軌跡是拋物線。
+    （這是「莫佩爾蒂原理」的一個例子，第 3 章會再提到。）
+  \item \textbf{（擺線的數字）}一條擺線形的光滑滑道，滾動圓半徑 $R = \SI{0.50}{m}$，由起點 A 延伸到最低點 B。
+    (a) 求 B 的座標；(b) 求由 A 靜止滑到 B 的時間；(c) 與沿直線 AB 的時間比較；(d) 由擺線上深度 \SI{0.50}{m} 處靜止放手，到 B 要多久？
+  \item \textbf{（圓柱面上的測地線）}一個汽水罐半徑 \SI{3.3}{cm}、高 \SI{11.5}{cm}。一隻螞蟻由罐底邊緣上一點爬到罐頂邊緣上的一點。
+    (a) 若終點在起點的正對面（繞半周），最短路徑多長？(b) 若螞蟻規定要\textbf{繞罐一整周}才到達正上方的點，最短路徑多長？(c) 證明 (a) 的路徑在罐上是一段螺旋線。
+  \item \textbf{（自然邊界條件）}珠子由原點靜止出發，只要求滑到鉛垂線 $x = \SI{2}{m}$ 上的\textbf{任何一點}（終點的深度不固定）。
+    (a) 用分部積分的邊界項說明：最佳曲線在終點必須滿足 $\pd{f}{y'} = 0$，即曲線在終點是水平的；
+    (b) 由此求擺線的 $R$ 和下滑時間；(c) 與滑到固定點 B$(2, 1)$ 的 \SI{0.806}{s} 比較，並解釋為什麼更快。
+  \item \textbf{（肥皂膜）}兩個半徑 \SI{5.0}{cm} 的圓環相距 \SI{4.0}{cm}。
+    (a) 證明懸鏈面 $y = a\cosh\frac{x}{a}$ 由 $x = -\frac{d}{2}$ 到 $\frac{d}{2}$ 的面積是 $A = \pi a\left(d + a\sinh\frac{d}{a}\right)$；
+    (b) 求兩個懸鏈面解的頸半徑（用試值法或作圖）；(c) 比較兩者與兩片圓膜的面積，判斷實際看到哪一個；(d) 兩環最遠可以相距多少？
+  \item \textbf{（電纜）}一條電纜每米質量 \SI{2.0}{kg}，掛在相距 \SI{300}{m}、同高的兩座電塔之間，垂度 \SI{10.0}{m}。
+    (a) 用拋物線近似估計 $a$；(b) 用懸鏈線方程 $a\left(\cosh\frac{150}{a} - 1\right) = 10.0$ 求準確的 $a$（試值法）；
+    (c) 求最低點張力和懸掛點張力；(d) 求電纜長度，並說明為什麼電纜不能拉得「完全水平」。
+\end{enumerate}
+
+\subsection*{C　挑戰}
+
+\begin{enumerate}[label=\textbf{2.\arabic*}, leftmargin=3.2em, resume]
+  \item \textbf{（證明：含二階導數的泛函）}若 $J[y] = \int_a^b f(x, y, y', y'')\,\dd x$，而且端點的 $y$ 和 $y'$ 都固定（$\eta = \eta' = 0$ 在兩端）。
+    (a) 證明極值曲線滿足 $\pd{f}{y} - \td{}{x}\pd{f}{y'} + \frac{\dd^2}{\dd x^2}\pd{f}{y''} = 0$；
+    (b) 一條兩端固定的彈性樑受均勻負載，能量 $V = \int_0^L\left(\frac{1}{2}EI\,y''^2 + w\,y\right)\dd x$（$y$ 向上為正，$w$ 是每米負載）。寫出樑的方程，並說明它是幾階的。
+  \item \textbf{（證明：懸鏈的張力）}
+    (a) 由 \S\ref{sec:f2-beltrami} 的牛頓方法，證明懸鏈上任一點的張力 $T = T_0\cosh\frac{x - x_0}{a}$；
+    (b) 結合式~\eqref{eq:f2-catenary-var}，證明 $T = \rho g\,(y + \lambda)$：張力等於「鏈條在該點以上、高度 $y + \lambda$ 的一段鏈條的重量」。
+    (c) 由此解釋 \S\ref{sec:f2-constraint} 中為什麼說乘數 $\lambda$ 與約束力有關。
+  \item \textbf{（二階變分）}對長度泛函和擺動 $y = x + \varepsilon\sin(\pi x)$（$0 \le x \le 1$）：
+    (a) 用泰勒展開 $\sqrt{1 + (1 + u)^2} \approx \sqrt{2} + \frac{u}{\sqrt{2}} + \frac{u^2}{4\sqrt{2}}$ 證明 $\ell(\varepsilon) \approx \sqrt{2} + \frac{\varepsilon^2}{4\sqrt{2}}\int_0^1\pi^2\cos^2(\pi x)\,\dd x$；
+    (b) 計算係數，並與 \S\ref{sec:f2-functional} 的數值表比較；(c) 解釋為什麼沒有 $\varepsilon$ 的一次項。
+  \item \textbf{（兩端固定的等周問題）}一條長 \SI{2.5}{m} 的繩，兩端固定在海岸上相距 \SI{2.0}{m} 的兩點。
+    (a) 用拉格朗日乘數說明最佳形狀是一段圓弧；(b) 設圓弧對圓心張角 $2\alpha$，證明 $\frac{\sin\alpha}{\alpha} = 0.8$，並求 $\alpha$ 和半徑；
+    (c) 求圍住的面積，並與「等腰三角形」和「三邊的長方形」比較。
+\end{enumerate}
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:f2-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成以下部分：
+\textbf{題目}（重述）、\textbf{思路}（這題在考什麼、該用哪個方法、為什麼）、
+\textbf{步驟}（完整計算，並說明每一步在做什麼）、\textbf{答案}、
+\textbf{檢查與意義}（答案合不合理、它告訴我們什麼）、\textbf{常見錯誤}。概念題另附\textbf{類比}。
+建議先自己做，卡住時只看「思路」，再試一次，最後才看完整步驟。
+
+\begingroup
+\renewcommand{\sollabel}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{qmorange!80!black}【#1】}\quad}
+
+% ---------- 2.1 ----------
+\begin{solbox}{2.1}{函數與泛函（概念）}
+\sollabel{題目}(a) 判斷 (i) $\int_0^1 y\,\dd x$、(ii) $y(0.5)$、(iii) $g(t) = t^3 - t$、(iv) 曲線最高點的高度，哪些是泛函；
+(b) 為什麼求 $\pd{f}{y}$ 時可以把 $y'$ 當常數；(c) 歐拉—拉格朗日方程的解是否一定令泛函最小。
+
+\sollabel{思路}泛函的定義（\S\ref{sec:f2-functional}）：輸入是整個函數（曲線），輸出是一個數。函數的輸入是一個數。
+
+\sollabel{步驟}
+\textbf{(a)} (i) 泛函：要知道 $y$ 在 0 到 1 之間每一點的值才能算出面積。
+(ii) 泛函：輸入是整條曲線 $y$，輸出是一個數 $y(0.5)$（雖然它只「看」一點，但仍然是「曲線 $\to$ 數」的規則；它不是積分形式的泛函）。
+(iii) 函數：輸入一個數 $t$，輸出一個數。
+(iv) 泛函：輸入整條曲線，輸出最高點的高度；它也不是積分形式。
+
+\textbf{(b)} $f(x, y, y')$ 本身是一個普通的三變數函數，例如 $f(u, v, w)$；三個位置的值可以獨立地選。
+偏導數問的是「$f$ 這條公式對第二個位置有多敏感」，與將來代入哪一條曲線無關。
+只有在把曲線代入之後（例如求全導數 $\td{}{x}\pd{f}{y'}$），$y$ 和 $y'$ 才互相聯繫。
+
+\textbf{(c)} 不對。歐拉—拉格朗日方程只表示一階變分為零（駐值），解可以是最小值、最大值或兩者皆非，就像 $\td{g}{x} = 0$ 不保證最小值。
+例子：\S\ref{sec:f2-beltrami} 的肥皂膜有兩個解，細頸的那個不是最小值。
+
+\sollabel{答案}(a) (i)(ii)(iv) 是泛函，(iii) 是函數。(b) $f$ 是三個獨立位置的函數，偏導數在代入曲線之前計算。(c) 錯；只保證駐值。
+
+\sollabel{檢查與意義}\textbf{類比：}(b) 好比餐廳賬單 $=$ 菜價 $\times$ 份數 $+$ 加一服務費。對某一桌客人，份數和服務費互相有關，但「賬單公式」本身仍可分開問「多一份菜貴多少」。
+(c) 好比山上「地面平坦」的地方：可以是谷底、山頂或馬鞍形的山口。
+
+\sollabel{常見錯誤}把 (ii)、(iv) 說成函數（因為它們「只看一點」）；把 $\pd{f}{y}$ 和 $\td{f}{y}$ 混淆；以為方程的解自動是最小值。
+\end{solbox}
+
+% ---------- 2.2 ----------
+\begin{solbox}{2.2}{長度泛函}
+\sollabel{題目}求 $y = x^{\frac{3}{2}}$ 由 $(0, 0)$ 到 $(1, 1)$ 的長度：(a) $N = 2$ 折線；(b) 精確積分；(c) 與 $\sqrt{2}$ 比較。
+
+\sollabel{思路}折線用畢氏定理逐段計算（\S\ref{sec:f2-functional} 例題）；積分用代換（冊A 第 8 章）。
+
+\sollabel{步驟}
+\textbf{(a)} 分點 $y(0.5) = 0.5^{1.5} = 0.3536$。第一段：$\sqrt{0.5^2 + 0.3536^2} = \sqrt{0.25 + 0.125} = 0.6124$；
+第二段：$\sqrt{0.5^2 + 0.6464^2} = \sqrt{0.25 + 0.4178} = 0.8172$。合計 1.4296。
+
+\textbf{(b)} $y' = \frac{3}{2}x^{\frac{1}{2}}$，$1 + y'^2 = 1 + \frac{9}{4}x$。令 $u = 1 + \frac{9}{4}x$，$\dd u = \frac{9}{4}\dd x$，$x = 0 \to 1$ 時 $u = 1 \to \frac{13}{4}$：
+\[
+  \ell = \int_1^{\frac{13}{4}}\sqrt{u}\cdot\frac{4}{9}\,\dd u = \frac{4}{9}\cdot\frac{2}{3}\Big[u^{\frac{3}{2}}\Big]_1^{\frac{13}{4}} = \frac{8}{27}\left(3.25^{\frac{3}{2}} - 1\right) = \frac{8}{27}(5.859 - 1) = 1.4397 .
+\]
+
+\textbf{(c)} $\sqrt{2} = 1.4142 < 1.4296 < 1.4397$。
+\begin{symlist}
+  u & 代換變數 $1 + \frac{9}{4}x$ \\
+  \frac{4}{9}\,\dd u & 由 $\dd u = \frac{9}{4}\dd x$ 得 $\dd x = \frac{4}{9}\dd u$
+\end{symlist}
+
+\sollabel{答案}(a) 1.4296；(b) 1.4397；(c) 直線最短，折線居中，曲線最長。
+
+\sollabel{檢查與意義}折線的每一段都是「兩點之間的直線」，所以比對應的曲線段短；而直線 $N = 1$ 是最粗的折線，所以最短。
+$N$ 增加時，折線長度由下方逼近曲線長度。這也是「直線最短」的一個數值例子。
+
+\sollabel{常見錯誤}(b) 代換時忘記把 $\dd x$ 換成 $\frac{4}{9}\dd u$，或忘記改積分上下限；把 $3.25^{1.5}$ 算成 $3.25 \times 1.5$。
+\end{solbox}
+
+% ---------- 2.3 ----------
+\begin{solbox}{2.3}{$N = 2$ 的最速降線}
+\sollabel{題目}A 原點、B$(1, 1)$（深 \SI{1}{m}），轉折點 $(0.5, y_1)$。(a) 寫出 $T_2(y_1)$；(b) 算 $y_1 = 0.5, 0.75, 1.0$；(c) 哪個最好；(d) 與擺線（$\theta_B = 2.412$，$R = \SI{0.573}{m}$）比較。
+
+\sollabel{思路}每段直線用式~\eqref{eq:f2-segment-time} $t = \frac{2l}{v_1 + v_2}$，$v = \sqrt{2gy}$；擺線用式~\eqref{eq:f2-cycloid-time}。
+
+\sollabel{步驟}
+\textbf{(a)} $T_2(y_1) = \frac{2\sqrt{0.25 + y_1^2}}{\sqrt{2gy_1}} + \frac{2\sqrt{0.25 + (1 - y_1)^2}}{\sqrt{2gy_1} + \sqrt{2g}}$。
+
+\textbf{(b)} $v_B = \sqrt{19.6} = 4.427$。
+$y_1 = 0.5$（直線）：$l = 0.7071$ 兩段，$v_1 = 3.130$；$t_1 = \frac{1.4142}{3.130} = 0.4518$，$t_2 = \frac{1.4142}{7.557} = 0.1871$，合計 \SI{0.6389}{s}。
+$y_1 = 0.75$：$l_1 = 0.9014$，$v_1 = 3.834$，$t_1 = 0.4702$；$l_2 = 0.5590$，$t_2 = \frac{1.1180}{8.261} = 0.1353$，合計 \SI{0.6055}{s}。
+$y_1 = 1.0$：$l_1 = 1.1180$，$t_1 = \frac{2.2361}{4.427} = 0.5051$；第二段水平，$t_2 = \frac{0.5}{4.427} = 0.1129$，合計 \SI{0.6180}{s}。
+
+\textbf{(c)} $y_1 = 0.75$ 最好（三者中），比直線快 $\frac{0.6389 - 0.6055}{0.6389} = 5.2\%$。（數值求最小值得 $y_1 = 0.794$，$T_2 = \SI{0.6049}{s}$。）
+
+\textbf{(d)} $T = 2.412\sqrt{\frac{0.573}{9.8}} = 2.412 \times 0.2418 = \SI{0.583}{s}$，比最佳兩段折線再快 3.6\%。
+
+\sollabel{答案}(b) 0.639、0.606、0.618 s；(c) $y_1 = 0.75$，快約 5\%；(d) 擺線 \SI{0.583}{s}。
+
+\sollabel{檢查與意義}這次 $\frac{x_B}{y_B} = 1 < \frac{\pi}{2}$，所以 $\theta_B = 2.412 < \pi$：擺線\textbf{不會}沉到 B 以下，最佳轉折點 $0.794$ 也比 B 淺——與本章標準例子（$\frac{x_B}{y_B} = 2$）剛好相反。
+
+\sollabel{常見錯誤}第一段的初速是零（不是 $v_1$）；把水平段的時間寫成 $\frac{2l}{v}$（應是 $\frac{2l}{2v} = \frac{l}{v}$）。
+\end{solbox}
+
+% ---------- 2.4 ----------
+\begin{solbox}{2.4}{使用歐拉—拉格朗日方程}
+\sollabel{題目}解 (a) $f = y'^2 - y^2$，$y(0) = 0$，$y\big(\frac{\pi}{2}\big) = 1$；(b) $f = xy'^2$，$y(1) = 0$，$y(\ee) = 1$；(c) $f = y'^2 + 2y$，$y(0) = y(1) = 0$。
+
+\sollabel{思路}四步法（\S\ref{sec:f2-EL}）：求 $\pd{f}{y}$、$\pd{f}{y'}$，代入方程，解常微分方程（冊A 第 12 章），用端點定常數。
+
+\sollabel{步驟}
+\textbf{(a)} $\pd{f}{y} = -2y$，$\pd{f}{y'} = 2y'$，$\td{}{x}(2y') = 2y''$。方程：$-2y - 2y'' = 0$，即 $y'' + y = 0$。通解 $y = A\cos x + B\sin x$。
+$y(0) = A = 0$；$y\big(\frac{\pi}{2}\big) = B = 1$。所以 $y = \sin x$。
+
+\textbf{(b)} $\pd{f}{y} = 0$，所以 $\pd{f}{y'} = 2xy' = $ 常數，記 $2C$：$y' = \frac{C}{x}$，$y = C\ln x + D$（冊A 第 7 章：$\int\frac{\dd x}{x} = \ln x$）。
+$y(1) = D = 0$；$y(\ee) = C = 1$。所以 $y = \ln x$。
+
+\textbf{(c)} $\pd{f}{y} = 2$，$\pd{f}{y'} = 2y'$。方程：$2 - 2y'' = 0$，$y'' = 1$。積分兩次：$y = \frac{1}{2}x^2 + C_1 x + C_2$。
+$y(0) = C_2 = 0$；$y(1) = \frac{1}{2} + C_1 = 0$，$C_1 = -\frac{1}{2}$。所以 $y = \frac{1}{2}(x^2 - x)$。
+
+\sollabel{答案}(a) $y = \sin x$；(b) $y = \ln x$；(c) $y = \frac{1}{2}(x^2 - x)$。
+
+\sollabel{檢查與意義}(c) 驗算它比 $y = 0$ 好：$y = 0$ 時 $J = 0$；代入解，$y' = x - \frac{1}{2}$，
+$J = \int_0^1\left[\left(x - \frac{1}{2}\right)^2 + x^2 - x\right]\dd x = \int_0^1\left(2x^2 - 2x + \frac{1}{4}\right)\dd x = \frac{2}{3} - 1 + \frac{1}{4} = -\frac{1}{12} < 0$ $\checkmark$。
+(a) 是 \S\ref{sec:f2-EL} 彈簧振子例題的「$x$ 版本」：$f = $「動能」$-$「位能」給出簡諧方程。
+
+\sollabel{常見錯誤}(a) 符號錯：$\pd{f}{y} = -2y$ 而不是 $+2y$，否則得 $y'' = y$（指數解）；(b) 以為 $\pd{f}{y'} = 2y'$（漏了 $x$）。
+\end{solbox}
+
+% ---------- 2.5 ----------
+\begin{solbox}{2.5}{費馬原理與反射定律}
+\sollabel{題目}鏡在 $x$ 軸，光由 A$(0, 1)$ 經 $(x, 0)$ 反射到 B$(3, 2)$。(a) 寫 $\ell(x)$；(b) 算 $x = 0, 0.5, 1, 1.5, 2$；(c) 證明入射角 $=$ 反射角並求反射點。
+
+\sollabel{思路}同一介質中光速不變，時間最短 $\Leftrightarrow$ 路程最短（費馬原理）。與救生員例題同一方法，但兩段速率相同。
+
+\sollabel{步驟}
+\textbf{(a)} $\ell(x) = \sqrt{x^2 + 1} + \sqrt{(3 - x)^2 + 4}$。
+
+\textbf{(b)} $\ell(0) = 1 + 3.606 = 4.606$；$\ell(0.5) = 1.118 + 3.202 = 4.320$；$\ell(1) = 1.414 + 2.828 = 4.243$；$\ell(1.5) = 1.803 + 2.500 = 4.303$；$\ell(2) = 2.236 + 2.236 = 4.472$。
+
+\textbf{(c)} $\td{\ell}{x} = \frac{x}{\sqrt{x^2 + 1}} - \frac{3 - x}{\sqrt{(3 - x)^2 + 4}} = \sin i - \sin r = 0$（$i$、$r$ 是兩段與法線的夾角），所以 $i = r$。
+角相等即兩個直角三角形相似：$\frac{x}{1} = \frac{3 - x}{2}$，$2x = 3 - x$，$x = 1$。
+
+\sollabel{答案}(c) 入射角 $=$ 反射角，反射點 $(1, 0)$，最短光程 $\sqrt{18} = \SI{4.24}{m}$。
+
+\sollabel{檢查與意義}鏡像法驗算：B 對鏡的鏡像是 B$'(3, -2)$，A 到 B$'$ 的直線與 $x$ 軸交於 $x = \frac{1}{3} \times 3 = 1$，長度 $\sqrt{3^2 + 3^2} = \sqrt{18}$ $\checkmark$。
+這就是古希臘希羅的「光走最短路」。
+
+\sollabel{常見錯誤}以為反射點在中點 $x = 1.5$（只有 A、B 同高時才對）；把角度量成與鏡面而不是與法線的夾角（結果一樣，但與冊D 的定義不一致）。
+\end{solbox}
+
+% ---------- 2.6 ----------
+\begin{solbox}{2.6}{最速降線（概念）}
+\sollabel{題目}(a) 為什麼最速降線不是直線；(b) 為什麼擺線會沉到 B 以下，何時不會；(c) 換成滾動的實心小球會怎樣。
+
+\sollabel{思路}時間 $= \int\frac{\dd s}{v}$：要同時考慮路程和速率；$v$ 由能量守恆決定。
+
+\sollabel{步驟}
+\textbf{(a)} 珠子的速率 $v = \sqrt{2gy}$ 只取決於已下降的深度。直線一開始坡度緩，珠子長時間在低速區；
+先陡後緩的路徑雖然較長，但很快取得高速，其餘的路以高速走完，總時間較短。最短（路程）$\neq$ 最快（時間）。
+
+\textbf{(b)} 深處速率高，在深處走「便宜」。當 B 又遠又淺（$\frac{x_B}{y_B} > \frac{\pi}{2}$），珠子大部分的路是水平的，
+值得先多下降一點、以更高速度走完水平距離，最後才爬升一小段到 B。當 $\frac{x_B}{y_B} < \frac{\pi}{2}$（如習題 2.3），擺線在到達最低點之前就已到 B，不會沉到 B 以下。
+
+\textbf{(c)} 滾動的實心球有轉動動能：$mgy = \frac{1}{2}mv^2 + \frac{1}{2}\cdot\frac{2}{5}mr^2\omega^2 = \frac{7}{10}mv^2$，所以 $v = \sqrt{\frac{10}{7}gy}$。
+這只是把 $g$ 換成 $\frac{5}{7}g$，時間泛函只差一個常數因子，所以最佳形狀\textbf{仍是同一條擺線}；時間變成 $\sqrt{\frac{7}{5}} = 1.18$ 倍。
+
+\sollabel{答案}(a) 要兼顧速率；(b) 深處快，$\frac{x_B}{y_B} > \frac{\pi}{2}$ 時才沉到 B 以下；(c) 形狀不變，時間乘以 1.18。
+
+\sollabel{檢查與意義}\textbf{類比：}趕時間時，司機寧願繞路上高速公路，也不走最直但塞車的小路——高速公路就是「深處」。
+(c) 說明最佳形狀只取決於泛函的「形狀」，常數因子不影響極值。
+
+\sollabel{常見錯誤}以為更重的珠子會選不同的路線（質量約掉）；以為滾動的球形狀會改變（它只是整體慢了）。
+\end{solbox}
+% ---------- 2.7 ----------
+\begin{solbox}{2.7}{第一積分與拋體（證明）}
+\sollabel{題目}(a) 證明 $J = \int\sqrt{h - y}\sqrt{1 + y'^2}\,\dd x$ 的極值曲線是開口向下的拋物線；(b) 說明它與拋體 $\int v\,\dd s$ 的關係。
+
+\sollabel{思路}$f$ 不含 $x$，用貝爾特拉米恆等式（式~\eqref{eq:f2-beltrami}）降為一階方程，再驗證拋物線滿足它。
+
+\sollabel{步驟}
+\textbf{(a)} $f = \sqrt{h - y}\sqrt{1 + y'^2}$，$\pd{f}{y'} = \frac{\sqrt{h - y}\,y'}{\sqrt{1 + y'^2}}$。
+\[
+  f - y'\pd{f}{y'} = \sqrt{h - y}\left[\sqrt{1 + y'^2} - \frac{y'^2}{\sqrt{1 + y'^2}}\right] = \frac{\sqrt{h - y}}{\sqrt{1 + y'^2}} = C .
+\]
+平方：$h - y = C^2(1 + y'^2)$。試 $y = (h - C^2) - \frac{(x - x_0)^2}{4C^2}$：$y' = -\frac{x - x_0}{2C^2}$，
+$C^2(1 + y'^2) = C^2 + \frac{(x - x_0)^2}{4C^2} = h - y$ $\checkmark$。這是 $x^2$ 係數為負的拋物線，頂點高度 $h - C^2$。
+
+\textbf{(b)} 由能量守恆，$v = \sqrt{v_0^2 - 2gy} = \sqrt{2g}\sqrt{h - y}$，其中 $h = \frac{v_0^2}{2g}$ 是全部動能變成位能時的高度。
+所以 $\int v\,\dd s = \sqrt{2g}\int\sqrt{h - y}\sqrt{1 + y'^2}\,\dd x = \sqrt{2g}\,J$。若真實軌跡令 $\int v\,\dd s$ 取駐值，它就是拋物線——與冊B 第 3 章的拋體軌跡一致。
+\begin{symlist}
+  h & $\frac{v_0^2}{2g}$：物體若垂直上拋可達的最大高度（m） \\
+  C^2 & 積分常數；$h - C^2$ 是軌跡頂點高度
+\end{symlist}
+
+\sollabel{答案}(a) $y = (h - C^2) - \frac{(x - x_0)^2}{4C^2}$；(b) $\int v\,\dd s \propto J$，所以拋體軌跡是拋物線。
+
+\sollabel{檢查與意義}頂點處 $y' = 0$，第一積分給 $\sqrt{h - y_{\text{頂}}} = C$，即 $C \propto$ 頂點的速率 $=$ 水平速度 $v_0\cos\theta$——水平速度守恆，正是拋體的特點。
+光學類比：這相當於光在 $n \propto \sqrt{h - y}$ 的介質中走的路。
+
+\sollabel{常見錯誤}平方前忘記 $\sqrt{h - y}$ 是公因子；把拋物線的開口方向弄錯（$y$ 向上，頂點在最高處）。
+\end{solbox}
+
+% ---------- 2.8 ----------
+\begin{solbox}{2.8}{擺線的數字}
+\sollabel{題目}$R = \SI{0.50}{m}$ 的擺線滑道，由 A 到最低點 B。(a) B 的座標；(b) 時間；(c) 與直線比較；(d) 由深 \SI{0.50}{m} 處放手到 B 的時間。
+
+\sollabel{思路}最低點 $\theta = \pi$；時間用式~\eqref{eq:f2-cycloid-time}；直線用式~\eqref{eq:f2-segment-time}；(d) 用等時性（式~\eqref{eq:f2-tautochrone}）。
+
+\sollabel{步驟}
+\textbf{(a)} $\theta = \pi$：$x = R(\pi - 0) = \SI{1.571}{m}$，$y = R(1 + 1) = \SI{1.000}{m}$。
+
+\textbf{(b)} $T = \pi\sqrt{\frac{0.50}{9.8}} = \pi \times 0.2259 = \SI{0.710}{s}$。
+
+\textbf{(c)} $l = \sqrt{1.571^2 + 1^2} = \SI{1.862}{m}$，$v_B = \SI{4.427}{\metre\per\second}$，$t = \frac{2 \times 1.862}{4.427} = \SI{0.841}{s}$，比擺線慢 18\%。
+
+\textbf{(d)} 由等時性，任何起點到最低點都是 $\pi\sqrt{\frac{R}{g}} = \SI{0.710}{s}$。
+
+\sollabel{答案}(a) $(1.571, 1.000)$\,m；(b) \SI{0.710}{s}；(c) \SI{0.841}{s}；(d) \SI{0.710}{s}。
+
+\sollabel{檢查與意義}(d) 看似違反直覺：由一半深度放手，路短了，但速率也小了，兩者剛好抵消。比較單擺：小振幅時週期近似與振幅無關（冊B2 第 1 章），擺線則\textbf{精確}地與振幅無關。
+
+\sollabel{常見錯誤}把 B 的 $x$ 座標寫成 $2\pi R$（那是一整拱的終點）；(d) 以為時間減半。
+\end{solbox}
+
+% ---------- 2.9 ----------
+\begin{solbox}{2.9}{圓柱面上的測地線}
+\sollabel{題目}罐半徑 \SI{3.3}{cm}、高 \SI{11.5}{cm}。(a) 由罐底一點到罐頂正對面的最短路；(b) 繞一整周到正上方；(c) 證明 (a) 是螺旋線。
+
+\sollabel{思路}圓柱面攤平後不變形（圖~\ref{fig:f2-cylinder}），攤平後的最短路是直線。
+
+\sollabel{步驟}
+\textbf{(a)} 半周弧長 $\pi r = \pi \times 3.3 = \SI{10.37}{cm}$。攤平後直線長 $\sqrt{10.37^2 + 11.5^2} = \sqrt{107.5 + 132.3} = \SI{15.5}{cm}$。
+
+\textbf{(b)} 一整周 $2\pi r = \SI{20.73}{cm}$：$\sqrt{20.73^2 + 11.5^2} = \sqrt{429.9 + 132.3} = \SI{23.7}{cm}$。
+
+\textbf{(c)} 用角度 $\phi$ 和高度 $z$ 作座標，$\dd s^2 = r^2\dd\phi^2 + \dd z^2$，長度 $\int\sqrt{r^2 + z'^2}\,\dd\phi$（$z' = \td{z}{\phi}$）。
+$f$ 不含 $z$，由式~\eqref{eq:f2-cyclic}：$\frac{z'}{\sqrt{r^2 + z'^2}} = $ 常數 $\Rightarrow$ $z' = $ 常數 $\Rightarrow$ $z = k\phi + z_0$：高度與轉角成正比，這就是螺旋線。
+
+\sollabel{答案}(a) \SI{15.5}{cm}；(b) \SI{23.7}{cm}；(c) $z = k\phi + z_0$，螺旋線。
+
+\sollabel{檢查與意義}(a) 比「先繞半周再直上」的 $10.37 + 11.5 = \SI{21.9}{cm}$ 短三成。
+(b) 是一個\textbf{有約束}的路徑（規定繞一周）；它也是測地線，但不是兩點間最短的（最短的是直上 \SI{11.5}{cm}）——曲面上兩點之間可以有多條測地線。
+
+\sollabel{常見錯誤}用直徑而不是半周弧長；以為測地線一定是最短路（它只是駐值）。
+\end{solbox}
+
+% ---------- 2.10 ----------
+\begin{solbox}{2.10}{自然邊界條件}
+\sollabel{題目}珠子由原點出發，只要求到達直線 $x = \SI{2}{m}$（深度不限）。(a) 證明終點處曲線水平；(b) 求 $R$ 和時間；(c) 與 B$(2, 1)$ 的 \SI{0.806}{s} 比較。
+
+\sollabel{思路}重做 \S\ref{sec:f2-EL} 的分部積分，但終點的 $\eta(x_B)$ 不再是零（圖~\ref{fig:f2-eta-ends} 右）。
+
+\sollabel{步驟}
+\textbf{(a)} 由式~\eqref{eq:f2-ibp}，一階變分是
+$\delta J = \pd{f}{y'}\Big|_{x_B}\eta(x_B) + \int_0^{x_B}\left[\pd{f}{y} - \td{}{x}\pd{f}{y'}\right]\eta\,\dd x$（起點 $\eta(0) = 0$）。
+先只考慮 $\eta(x_B) = 0$ 的擺動，得歐拉—拉格朗日方程，積分項為零；再允許 $\eta(x_B) \neq 0$，必須 $\pd{f}{y'}\big|_{x_B} = 0$。
+最速降線 $\pd{f}{y'} = \frac{y'}{\sqrt{2gy}\sqrt{1 + y'^2}} = 0$ $\Rightarrow$ $y'(x_B) = 0$：曲線在終點水平。
+
+\textbf{(b)} 擺線在 $\theta = \pi$（最低點）處水平，所以 $x_B = \pi R = 2$，$R = \frac{2}{\pi} = \SI{0.637}{m}$，終點深 $2R = \SI{1.273}{m}$。
+時間 $T = \pi\sqrt{\frac{0.637}{9.8}} = \pi \times 0.2549 = \SI{0.801}{s}$。
+
+\textbf{(c)} \SI{0.801}{s} $<$ \SI{0.806}{s}。容許的路徑更多（B$(2, 1)$ 只是其中一個終點），最佳值只會更好或相同。
+
+\sollabel{答案}(a) $y'(x_B) = 0$；(b) $R = \SI{0.637}{m}$，$T = \SI{0.801}{s}$；(c) 快 \SI{0.005}{s}。
+
+\sollabel{檢查與意義}邊界項給出的 $\pd{f}{y'} = 0$ 叫自然邊界條件：不是我們強加的，而是最佳化「自然」要求的。
+物理上：如果終點處曲線還在下降，再向下多走一點就能在到達直線前取得更高速度，所以最佳時曲線剛好水平。
+
+\sollabel{常見錯誤}仍然把邊界項丟掉；以為終點「越深越好」（再深就要繞更長的路）。
+\end{solbox}
+
+% ---------- 2.11 ----------
+\begin{solbox}{2.11}{肥皂膜（一）：面積公式與兩個解}
+\sollabel{題目}$R = \SI{5.0}{cm}$，$d = \SI{4.0}{cm}$。(a) 證明 $A = \pi a\left(d + a\sinh\frac{d}{a}\right)$；(b) 求兩個頸半徑；(c) 比較面積；(d) 最大距離。
+
+\sollabel{思路}(a) 代入式~\eqref{eq:f2-area-functional}，用 $\cosh^2 u = \frac{1 + \cosh 2u}{2}$；(b) 解 $\frac{2R}{d} = \frac{\cosh u}{u}$（圖~\ref{fig:f2-graphical}）。
+
+\sollabel{步驟}
+\textbf{(a)} $y = a\cosh\frac{x}{a}$，$\sqrt{1 + y'^2} = \cosh\frac{x}{a}$，所以 $A = 2\pi\int_{-\frac{d}{2}}^{\frac{d}{2}}a\cosh^2\frac{x}{a}\,\dd x$。
+（積分上下限是 $\pm\frac{d}{2}$。）用 $\cosh^2 u = \frac{1 + \cosh 2u}{2}$（由定義展開可證）：
+\[
+  A = \pi a\int_{-\frac{d}{2}}^{\frac{d}{2}}\left(1 + \cosh\frac{2x}{a}\right)\dd x = \pi a\left[x + \frac{a}{2}\sinh\frac{2x}{a}\right]_{-\frac{d}{2}}^{\frac{d}{2}} = \pi a\left(d + a\sinh\frac{d}{a}\right) .
+\]
+
+\textbf{(b)} $\frac{2R}{d} = 2.5 = \frac{\cosh u}{u}$。試值：$u = 0.44$：$\frac{1.0984}{0.44} = 2.496$；$u = 2.53$：$\frac{6.32}{2.53} = 2.497$。
+精確解 $u_1 = 0.439$、$u_2 = 2.532$，$a = \frac{d}{2u}$：$a_1 = \SI{4.55}{cm}$，$a_2 = \SI{0.79}{cm}$。
+
+\sollabel{答案}（續下框）
+\end{solbox}
+
+\begin{solbox}{2.11}{肥皂膜（二）：面積比較}
+\sollabel{步驟}
+\textbf{(c)} 粗頸：$\frac{d}{a_1} = 0.878$，$\sinh 0.878 = 0.996$，$A_1 = \pi \times 4.55 \times (4.0 + 4.55 \times 0.996) = \pi \times 4.55 \times 8.53 = \SI{122}{\square\centi\metre}$。
+細頸：$\frac{d}{a_2} = 5.06$，$\sinh 5.06 = 79$，$A_2 = \pi \times 0.79 \times (4.0 + 0.79 \times 79) = \pi \times 0.79 \times 66.5 = \SI{165}{\square\centi\metre}$。
+兩片圓膜：$2\pi \times 25 = \SI{157}{\square\centi\metre}$。實際看到的是面積最小的粗頸懸鏈面。
+
+\textbf{(d)} $d_{\max} = 1.325R = \SI{6.6}{cm}$。
+
+\sollabel{答案}(b) $a = \SI{4.55}{cm}$ 或 \SI{0.79}{cm}；(c) \SI{122}{\square\centi\metre}（實際）、\SI{165}{\square\centi\metre}、圓膜 \SI{157}{\square\centi\metre}；(d) 約 \SI{6.6}{cm}。
+
+\sollabel{檢查與意義}$\frac{d}{R} = 0.8 < 1.055$，所以粗頸懸鏈面是全局最小（圖~\ref{fig:f2-catenoid-area}）。
+驗算 $a_1$：$4.55\cosh\frac{2.0}{4.55} = 4.55 \times 1.098 = 5.0$ $\checkmark$。粗頸只比環窄一成，膜看起來幾乎是圓柱形。
+
+\sollabel{常見錯誤}忘記積分範圍是 $\pm\frac{d}{2}$（不是 $0$ 到 $d$）；把面積公式中的 $\sinh\frac{d}{a}$ 寫成 $\sinh\frac{d}{2a}$；以為兩個解都可以看到。
+\end{solbox}
+
+% ---------- 2.12 ----------
+\begin{solbox}{2.12}{電纜}
+\sollabel{題目}$\rho = \SI{2.0}{\kilogram\per\metre}$，跨度 \SI{300}{m}，垂度 \SI{10.0}{m}。(a) 拋物線近似的 $a$；(b) 準確的 $a$；(c) 張力；(d) 長度，為什麼不能完全水平。
+
+\sollabel{思路}懸鏈線 $y = a\cosh\frac{x}{a} - a$（最低點為原點），垂度 $= a\left(\cosh\frac{L}{2a} - 1\right)$；$T_0 = \rho g a$（式~\eqref{eq:f2-chain-newton}）；$T = T_0\cosh\frac{x}{a}$（習題 2.14）。
+
+\sollabel{步驟}
+\textbf{(a)} $\cosh u \approx 1 + \frac{u^2}{2}$：垂度 $\approx \frac{150^2}{2a} = 10$，$a \approx \frac{22500}{20} = \SI{1125}{m}$。
+
+\textbf{(b)} 試值：$a = 1125$：$1125(\cosh 0.13333 - 1) = 1125 \times 0.008901 = 10.01$；$a = 1127$：$1127 \times 0.008870 = 9.997$。所以 $a \approx \SI{1127}{m}$。
+
+\textbf{(c)} $T_0 = \rho g a = 2.0 \times 9.8 \times 1127 = \SI{2.21e4}{N}$。懸掛點 $T = T_0\cosh\frac{150}{1127} = 22090 \times 1.00887 = \SI{2.23e4}{N}$。
+
+\textbf{(d)} 長度 $= 2a\sinh\frac{150}{a} = 2254 \times 0.13350 = \SI{300.9}{m}$，只比跨度長 \SI{0.89}{m}。
+要令垂度 $\to 0$，需要 $a \to \infty$，即 $T_0 = \rho g a \to \infty$：任何電纜都會被拉斷。
+
+\sollabel{答案}(a) \SI{1125}{m}；(b) \SI{1127}{m}；(c) 最低點 \SI{2.21e4}{N}，懸掛點 \SI{2.23e4}{N}；(d) \SI{300.9}{m}。
+
+\sollabel{檢查與意義}懸掛點張力比最低點大 $\rho g \times \text{垂度} = 2.0 \times 9.8 \times 10 = \SI{196}{N}$，正是習題 2.14 的 $T = \rho g(y + \lambda)$ 的結果 $\checkmark$。
+張力約為電纜總重（約 \SI{5900}{N}）的 3.7 倍——垂度越小，張力越大。
+
+\sollabel{常見錯誤}把跨度（\SI{300}{m}）而不是半跨度代入 $\cosh\frac{x}{a}$；以為電纜越緊越安全。
+\end{solbox}
+% ---------- 2.13 ----------
+\begin{solbox}{2.13}{含二階導數的泛函（證明）}
+\sollabel{題目}(a) 對 $f(x, y, y', y'')$（兩端 $\eta = \eta' = 0$）證明 $\pd{f}{y} - \td{}{x}\pd{f}{y'} + \frac{\dd^2}{\dd x^2}\pd{f}{y''} = 0$；(b) 寫出彈性樑的方程。
+
+\sollabel{思路}重做 \S\ref{sec:f2-EL} 的四步，但多了一項 $\pd{f}{y''}\eta''$，要分部積分\textbf{兩次}。
+
+\sollabel{步驟}
+\textbf{(a)} 鏈式法則：$\delta J = \int_a^b\left(\pd{f}{y}\eta + \pd{f}{y'}\eta' + \pd{f}{y''}\eta''\right)\dd x$。
+第二項分部積分一次：$\int\pd{f}{y'}\eta'\,\dd x = \left[\pd{f}{y'}\eta\right]_a^b - \int\td{}{x}\pd{f}{y'}\,\eta\,\dd x$，邊界項因 $\eta = 0$ 消失。
+第三項分部積分兩次（記 $P = \pd{f}{y''}$）：
+\[
+  \int P\eta''\,\dd x = \Big[P\eta'\Big]_a^b - \int P'\eta'\,\dd x = 0 - \left(\Big[P'\eta\Big]_a^b - \int P''\eta\,\dd x\right) = \int P''\eta\,\dd x .
+\]
+第一個邊界項因 $\eta' = 0$、第二個因 $\eta = 0$ 消失；兩次負號相乘得正號。合併：
+$\delta J = \int\left[\pd{f}{y} - \td{}{x}\pd{f}{y'} + \frac{\dd^2}{\dd x^2}\pd{f}{y''}\right]\eta\,\dd x = 0$，由基本引理得證。
+
+\textbf{(b)} $f = \frac{1}{2}EIy''^2 + wy$：$\pd{f}{y} = w$，$\pd{f}{y'} = 0$，$\pd{f}{y''} = EIy''$。方程：$w + \frac{\dd^2}{\dd x^2}(EIy'') = 0$，即
+\[
+  EI\,\frac{\dd^4 y}{\dd x^4} = -w .
+\]
+\begin{symlist}
+  E & 楊氏模量（Pa） \\
+  I & 截面的面積慣性矩（\si{\metre\tothe{4}}），由截面形狀決定 \\
+  w & 每米負載（\si{\newton\per\metre}），向下 \\
+  \frac{\dd^4 y}{\dd x^4} & 四階導數
+\end{symlist}
+
+\sollabel{答案}(a) 見步驟；(b) $EIy'''' = -w$，四階方程。
+
+\sollabel{檢查與意義}四階方程有四個常數，恰好由兩端的 $y$ 和 $y'$（共四個條件）決定——與「兩端都要固定 $\eta$ 和 $\eta'$」一致。
+這是工程上的歐拉—伯努利樑方程。負號表示負載向下時樑向下彎。
+
+\sollabel{常見錯誤}第二次分部積分時漏了負號；只要求 $\eta = 0$ 而忘記 $\eta' = 0$，結果邊界項不能消去。
+\end{solbox}
+
+% ---------- 2.14 ----------
+\begin{solbox}{2.14}{懸鏈的張力（證明）}
+\sollabel{題目}(a) 證明 $T = T_0\cosh\frac{x - x_0}{a}$；(b) 證明 $T = \rho g(y + \lambda)$；(c) 說明 $\lambda$ 與約束力的關係。
+
+\sollabel{思路}用 \S\ref{sec:f2-beltrami} 的水平平衡 $T\cos\varphi = T_0$，以及 $\tan\varphi = y'$；再用式~\eqref{eq:f2-catenary-var}。
+
+\sollabel{步驟}
+\textbf{(a)} $\cos\varphi = \frac{1}{\sqrt{1 + \tan^2\varphi}} = \frac{1}{\sqrt{1 + y'^2}}$。懸鏈線上 $y' = \sinh\frac{x - x_0}{a}$，$\sqrt{1 + y'^2} = \cosh\frac{x - x_0}{a}$。
+所以 $T = \frac{T_0}{\cos\varphi} = T_0\cosh\frac{x - x_0}{a}$。
+
+\textbf{(b)} 由式~\eqref{eq:f2-catenary-var}，$y + \lambda = a\cosh\frac{x - x_0}{a}$，所以 $\cosh\frac{x - x_0}{a} = \frac{y + \lambda}{a}$。代入 (a)，並用 $a = \frac{T_0}{\rho g}$：
+\[
+  T = T_0\cdot\frac{y + \lambda}{a} = \rho g\,(y + \lambda) .
+\]
+
+\textbf{(c)} 張力是維持「鏈長不變」這個約束的力。(b) 顯示張力完全由 $\lambda$ 和高度決定：$\lambda$ 定出一條水平線 $y = -\lambda$（叫\textbf{準線}），
+任一點的張力等於「由該點垂到準線那麼長的一段鏈條的重量」。乘數 $\lambda$ 因此直接給出約束力。
+
+\sollabel{答案}(a)(b) 見步驟；(c) $\lambda$ 決定張力的大小：$T = \rho g(y + \lambda)$。
+
+\sollabel{檢查與意義}最低點 $y + \lambda = a$，$T = \rho g a = T_0$ $\checkmark$。習題 2.12 中懸掛點比最低點高 \SI{10}{m}，張力多 $\rho g \times 10 = \SI{196}{N}$ $\checkmark$。
+第 4 章會看到同一現象：拉格朗日乘數就是約束力（例如單擺繩的張力）。
+
+\sollabel{常見錯誤}把 $\cos\varphi$ 寫成 $\frac{1}{\cosh}$ 後又寫成 $\cosh$（倒數弄錯）；混淆 $T_0$（水平分量，處處相同）和 $T$（總張力，處處不同）。
+\end{solbox}
+
+% ---------- 2.15 ----------
+\begin{solbox}{2.15}{二階變分}
+\sollabel{題目}$y = x + \varepsilon\sin(\pi x)$：(a) 證明 $\ell(\varepsilon) \approx \sqrt{2} + \frac{\varepsilon^2}{4\sqrt{2}}\int_0^1\pi^2\cos^2(\pi x)\,\dd x$；(b) 求係數並與數值表比較；(c) 為什麼沒有一次項。
+
+\sollabel{思路}把被積函數對小量 $u = \varepsilon\pi\cos(\pi x)$ 作泰勒展開到二次（冊A 第 6 章），再逐項積分。
+
+\sollabel{步驟}
+\textbf{(a)} $y' = 1 + u$，$u = \varepsilon\pi\cos(\pi x)$。令 $h(u) = \sqrt{1 + (1 + u)^2} = \sqrt{2 + 2u + u^2}$。
+$h(0) = \sqrt{2}$；$h'(u) = \frac{1 + u}{h}$，$h'(0) = \frac{1}{\sqrt{2}}$；$h''(u) = \frac{h^2 - (1 + u)^2}{h^3} = \frac{1}{h^3}$，$h''(0) = \frac{1}{2\sqrt{2}}$。
+所以 $h \approx \sqrt{2} + \frac{u}{\sqrt{2}} + \frac{u^2}{4\sqrt{2}}$。積分：$\int_0^1 u\,\dd x = \varepsilon\pi\int_0^1\cos(\pi x)\,\dd x = \varepsilon\big[\sin(\pi x)\big]_0^1 = 0$，於是
+$\ell \approx \sqrt{2} + \frac{\varepsilon^2}{4\sqrt{2}}\int_0^1\pi^2\cos^2(\pi x)\,\dd x$。
+
+\textbf{(b)} $\int_0^1\cos^2(\pi x)\,\dd x = \frac{1}{2}$，係數 $= \frac{\pi^2}{8\sqrt{2}} = \frac{9.870}{11.31} = 0.872$。
+$\varepsilon = 0.1$：預測增加 0.00872，數值表 0.00884；$\varepsilon = 0.2$：預測 0.0349，表 0.0367。
+
+\textbf{(c)} 一次項 $\propto\int u\,\dd x = \int\eta'\,\dd x \cdot \varepsilon = \varepsilon[\eta]_0^1 = 0$，這正是「直線滿足歐拉—拉格朗日方程，一階變分為零」。
+
+\sollabel{答案}(b) 係數 $\frac{\pi^2}{8\sqrt{2}} \approx 0.872$，與數值吻合（小 $\varepsilon$ 時誤差約 1\%）。
+
+\sollabel{檢查與意義}係數是正的，所以直線在這個方向上確實是最小值。$\varepsilon$ 越大，忽略的高次項越重要，所以 $\varepsilon = 0.2$ 的偏差（5\%）比 $\varepsilon = 0.1$ 的大。
+
+\sollabel{常見錯誤}泰勒展開時漏了 $\frac{1}{2}$（二次項是 $\frac{1}{2}h''(0)u^2$）；以為 $\int\cos(\pi x)\,\dd x$ 不為零。
+\end{solbox}
+
+% ---------- 2.16 ----------
+\begin{solbox}{2.16}{兩端固定的等周問題}
+\sollabel{題目}繩長 \SI{2.5}{m}，兩端固定在相距 \SI{2.0}{m} 的海岸兩點。(a) 證明最佳形狀是圓弧；(b) 求 $\alpha$ 和半徑；(c) 求面積並比較。
+
+\sollabel{思路}與狄多問題相同（\S\ref{sec:f2-constraint}）：$F = y - \lambda\sqrt{1 + y'^2}$ 給出圓；但兩端固定，所以不一定是半圓，用弧長和弦長定出圓弧。
+
+\sollabel{步驟}
+\textbf{(a)} 由式~\eqref{eq:f2-dido-first}，$(y - C)^2(1 + y'^2) = \lambda^2$，已證明這是半徑 $|\lambda|$ 的圓。
+
+\textbf{(b)} 半弦長 $= r\sin\alpha = 1.0$，弧長 $= 2r\alpha = 2.5$。相除消去 $r$：$\frac{\sin\alpha}{\alpha} = \frac{1.0}{1.25} = 0.8$。
+試值：$\alpha = 1.0$：0.841；$\alpha = 1.1$：0.810；$\alpha = 1.13$：0.801；$\alpha = 1.131$：0.800。所以 $\alpha = 1.131$（約 \ang{64.8}），$r = \frac{1.0}{\sin 1.131} = \frac{1.0}{0.905} = \SI{1.105}{m}$。
+
+\textbf{(c)} 弓形面積 $=$ 扇形 $-$ 三角形 $= \frac{1}{2}r^2(2\alpha) - \frac{1}{2}r^2\sin 2\alpha = \frac{1}{2} \times 1.221 \times (2.262 - 0.771) = \SI{0.910}{\square\metre}$。
+等腰三角形（兩腰 1.25）：高 $\sqrt{1.25^2 - 1} = 0.75$，面積 $\frac{1}{2} \times 2 \times 0.75 = \SI{0.75}{\square\metre}$。
+三邊長方形：$2h + 2 = 2.5$，$h = 0.25$，面積 \SI{0.50}{\square\metre}。
+
+\sollabel{答案}(b) $\alpha = 1.131$，$r = \SI{1.105}{m}$；(c) 圓弧 \SI{0.910}{\square\metre} $>$ 三角形 0.75 $>$ 長方形 0.50。
+
+\sollabel{檢查與意義}$\alpha < \frac{\pi}{2}$，所以圓弧小於半圓（繩不夠長圍成半圓：半圓需要 $\pi \times 1.0 = \SI{3.14}{m}$）。
+若繩長剛好 $\pi$ m，$\frac{\sin\alpha}{\alpha} = \frac{2}{\pi}$，$\alpha = \frac{\pi}{2}$，回到狄多的半圓 $\checkmark$。
+
+\sollabel{常見錯誤}直接答「半圓」（兩端固定時不一定）；把 $\alpha$ 當作整個張角（應是半張角）；用度數代入 $\frac{\sin\alpha}{\alpha}$（$\alpha$ 必須用弧度）。
+\end{solbox}
+
+\endgroup

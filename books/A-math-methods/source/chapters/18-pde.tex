@@ -1,0 +1,2600 @@
+% ============================================================
+%  第 18 章  偏微分方程
+% ============================================================
+\chapter{偏微分方程}
+\label{ch:pde}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 說明什麼是偏微分方程（PDE），為什麼描述「隨時間和空間變化」的物理量時一定會用到它；
+  \item 由牛頓第二定律一步一步推導\textbf{弦的波動方程}，並求出波速 $v = \sqrt{\frac{F_T}{\mu}}$；
+  \item 用達朗貝爾解說明波動方程的解是「向右和向左跑的波」；
+  \item 用\textbf{分離變數法}把偏微分方程拆成常微分方程，找出弦的\textbf{駐波模式}和樂器的泛音頻率；
+  \item 用第 17 章的\textbf{傅立葉級數}把模式組合起來，解出任何初始形狀的弦（例如撥弦）的運動；
+  \item 推導\textbf{擴散（熱）方程}，理解「熱的尖角先消失」和「擴散距離 $\propto\sqrt{t}$」；
+  \item 認識\textbf{拉普拉斯方程}，理解穩態溫度和靜電場的「平均值性質」；
+  \item 看到量子力學的\textbf{薛丁格方程}怎樣用同一套方法求出能階，並了解電腦怎樣用有限差分法解偏微分方程。
+\end{enumerate}
+本章會用到第 9 章的偏導數、第 12 章的常微分方程、第 16 章的拉普拉斯算符 $\nabla^2$，以及第 17 章的傅立葉級數。
+
+\medskip
+\textbf{本章的故事線：}本章想回答一個問題——
+\textbf{「當一個物理量同時隨時間和位置改變時，它遵守什麼樣的定律？怎樣把答案求出來？」}
+我們先認識偏微分方程是什麼，以及物理中最重要的三條（\S\ref{sec:ch15-intro}）；
+然後由一條拉緊的弦推導出第一條：波動方程（\S\ref{sec:ch15-wave}），並發現它的解是兩個反向奔跑的波（\S\ref{sec:ch15-dalembert}）；
+弦的兩端被固定後，只有某些「模式」能存在，這就是樂器泛音的來源（\S\ref{sec:ch15-separation}）；
+把模式按傅立葉級數組合起來，就能描述任何撥弦（\S\ref{sec:ch15-fourier}）；
+同樣的方法用在熱傳導——傅立葉當年真正想解的問題——得到會衰減而不會振動的模式（\S\ref{sec:ch15-heat}）；
+不再隨時間變化的穩態，由拉普拉斯方程描述（\S\ref{sec:ch15-laplace}）；
+最後，量子力學的薛丁格方程也是同一家族的成員，而電腦則用離散的網格解這些方程（\S\ref{sec:ch15-schrodinger}）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=1.0cm,
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=5.4cm, align=center,
+              font=\small, minimum height=1.0cm},
+  q/.style={font=\scriptsize, text=qmred, align=left, right, xshift=2mm, text width=6.8cm},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) {\S18.1 什麼是偏微分方程\\\textbf{三大方程、初始與邊界條件}};
+  \node[sec, below=of s1] (s2) {\S18.2 波動方程\\\textbf{由弦推導，$v = \sqrt{\frac{F_T}{\mu}}$}};
+  \node[sec, below=of s2] (s3) {\S18.3 達朗貝爾解\\\textbf{向左、向右跑的行波}};
+  \node[sec, below=of s3] (s4) {\S18.4 分離變數法與駐波\\\textbf{模式、泛音 $f_n = \frac{n v}{2L}$}};
+  \node[sec, below=of s4] (s5) {\S18.5 結合傅立葉級數\\\textbf{撥弦、音色}};
+  \node[sec, below=of s5] (s6) {\S18.6 擴散（熱）方程\\\textbf{衰減模式、$\sqrt{t}$ 擴散}};
+  \node[sec, below=of s6] (s7) {\S18.7 拉普拉斯方程\\\textbf{穩態、平均值性質}};
+  \node[sec, below=of s7, draw=qmred, fill=qmred!6] (s8) {\S18.8 薛丁格方程與數值方法\\\textbf{能階、有限差分}};
+  \draw (s1) -- node[q] {最簡單的例子——一條弦——的方程是怎樣來的？} (s2);
+  \draw (s2) -- node[q] {波動方程的解長什麼樣子？} (s3);
+  \draw (s3) -- node[q] {弦的兩端被綁住時，為什麼只能發出某些音？} (s4);
+  \draw (s4) -- node[q] {真實的撥弦不是單一模式——怎樣處理任意的初始形狀？} (s5);
+  \draw (s5) -- node[q] {同一套方法能不能解熱傳導？結果有什麼不同？} (s6);
+  \draw (s6) -- node[q] {等了很久、不再變化時，溫度分布是什麼？} (s7);
+  \draw (s7) -- node[q] {量子力學的方程也能這樣解嗎？解不出公式時怎麼辦？} (s8);
+\end{tikzpicture}
+\caption{本章地圖。每個箭頭旁的紅字，是推動我們走向下一節的\textbf{問題}。}
+\label{fig:ch15-map}
+\end{figure}
+% ------------------------------------------------------------
+\clearpage
+\section{什麼是偏微分方程}
+\label{sec:ch15-intro}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  第 12 章的常微分方程描述「一個量怎樣隨\textbf{時間}改變」：一個質點的位置 $x(t)$、一個電容的電壓 $V(t)$。
+  但很多物理量不只是一個數，而是散布在空間中的一整個「場」：一條弦上每一點的位移、一根鐵棒上每一點的溫度、
+  房間裡每一點的氣壓。這一節問：\textbf{當未知數同時依賴時間和位置時，物理定律會寫成什麼形式？}
+\end{bridge}
+
+\subsection{動機：一根鐵棒上的溫度}
+
+把一根鐵棒的一端放進火爐。一段時間後，棒上的溫度分布是怎樣的？
+這個問題的答案不是一個數字，也不是一條「溫度對時間」的曲線，而是一個\textbf{兩個變數的函數}：
+\[
+  T(x, t) = \text{在位置 } x、\text{時刻 } t \text{ 的溫度}.
+\]
+固定時刻 $t$，$T(x, t)$ 是一條「溫度沿棒的分布」曲線；固定位置 $x$，它是「那一點的溫度怎樣隨時間變化」。
+第 9 章介紹過這種多變數函數和它的\textbf{偏導數}：
+\begin{itemize}
+  \item $\frac{\partial T}{\partial t}$：位置不動，溫度隨時間變化的快慢（那一點在變熱還是變冷）；
+  \item $\frac{\partial T}{\partial x}$：時間不動，溫度沿棒的變化率（溫度的「坡度」）；
+  \item $\frac{\partial^2 T}{\partial x^2}$：坡度本身沿棒的變化率（溫度曲線的「彎曲程度」）。
+\end{itemize}
+
+\begin{mathnote}[偏導數的簡寫]
+  物理和工程書常用下標表示偏導數：
+  $u_t = \frac{\partial u}{\partial t}$，$u_x = \frac{\partial u}{\partial x}$，$u_{xx} = \frac{\partial^2 u}{\partial x^2}$，$u_{tt} = \frac{\partial^2 u}{\partial t^2}$。
+  本章兩種寫法都會用，下標寫法在式子很長時特別省位置。注意：這裡的下標是「對誰微分」，不是編號——
+  和 $a_n$ 的下標 $n$（第 $n$ 個係數）意思完全不同。
+\end{mathnote}
+
+熱的物理定律（\S\ref{sec:ch15-heat} 會推導）說：某一點變熱的快慢，取決於溫度曲線在那一點有多「彎」。
+寫成式子，就是一條同時含有 $\frac{\partial T}{\partial t}$ 和 $\frac{\partial^2 T}{\partial x^2}$ 的方程。
+
+\begin{definition}[偏微分方程]
+  含有一個多變數未知函數及其\textbf{偏導數}的方程，稱為\kw{偏微分方程}{partial differential equation, PDE}。
+  方程中最高階偏導數的階數，稱為它的\kw{階}{order}。如果未知函數和它的各個偏導數都只以一次方出現、而且沒有互相相乘，
+  就稱為\kw{線性}{linear}偏微分方程。
+\end{definition}
+
+和常微分方程（\kw{ODE}{ordinary differential equation}）比較：ODE 的未知函數只有一個變數（例如 $x(t)$），所以只有普通導數 $\frac{\dd x}{\dd t}$；
+PDE 的未知函數有兩個或以上的變數，所以要用偏導數。
+
+\conceptcard{偏微分方程}{partial differential equation}
+{描述一個「場」（依賴多個變數的量）怎樣在時間和空間中變化的方程，式中出現偏導數。}
+{弦的波動方程 $\frac{\partial^2 y}{\partial t^2} = v^2\frac{\partial^2 y}{\partial x^2}$；熱方程 $\frac{\partial T}{\partial t} = D\frac{\partial^2 T}{\partial x^2}$；
+ 天文台的天氣預報模式，解的是描述大氣的幾百萬個網格點上的偏微分方程組。}
+{幾乎所有連續介質的物理：聲學、熱傳導、流體力學（天氣、飛機設計）、電磁學（馬克士威方程，冊D）、
+ 量子力學（薛丁格方程，冊E）、廣義相對論（冊I），還有金融學的期權定價（布萊克–休斯方程是一條擴散方程）。}
+{常微分方程像追蹤\textbf{一輛巴士}的位置怎樣隨時間變化；偏微分方程像描述\textbf{整條彌敦道的交通}：
+ 每一個位置、每一個時刻都有一個車速，而且一處的擠塞會影響到旁邊的路段。}
+
+\subsection{物理中的三大方程}
+
+物理中絕大多數重要的偏微分方程，都是下面三條的變化或組合。它們都是\textbf{二階、線性}的。
+
+\begin{keyidea}[三大方程（一維形式）]
+\begin{align}
+  \frac{\partial^2 u}{\partial t^2} &= v^2\,\frac{\partial^2 u}{\partial x^2} && \text{波動方程} \label{eq:ch15-wave-intro}\\
+  \frac{\partial u}{\partial t} &= D\,\frac{\partial^2 u}{\partial x^2} && \text{擴散（熱）方程} \label{eq:ch15-heat-intro}\\
+  \frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} &= 0 && \text{拉普拉斯方程（二維）} \label{eq:ch15-laplace-intro}
+\end{align}
+\end{keyidea}
+
+\begin{symlist}
+  u & 未知的場：弦的位移（m）、溫度（K）、電位（V）等，視問題而定。 \\
+  x,\ y & 空間座標，單位 m。 \\
+  t & 時間，單位 s。 \\
+  v & 波速，單位 $\si{\metre\per\second}$，由介質的性質決定（\S\ref{sec:ch15-wave} 推導）。 \\
+  D & 擴散係數（熱傳導時稱為熱擴散率），單位 $\si{\metre\squared\per\second}$，由材料決定（實驗量，\S\ref{sec:ch15-heat}）。 \\
+  \frac{\partial^2 u}{\partial x^2} & 場在空間中的「彎曲程度」。三條方程都有它——它是第 16 章拉普拉斯算符 $\nabla^2$ 在一維的樣子。
+\end{symlist}
+
+三條方程只差在\textbf{時間導數}：
+\begin{itemize}
+  \item 波動方程有 $\frac{\partial^2 u}{\partial t^2}$（加速度）——像牛頓第二定律，所以會\textbf{振動、傳播}；
+  \item 擴散方程只有 $\frac{\partial u}{\partial t}$（速度）——像有很大摩擦的運動，所以只會\textbf{慢慢攤平}；
+  \item 拉普拉斯方程沒有時間導數——描述一切都已經\textbf{靜止下來}的穩定狀態。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{snapax/.style={
+    width=7.4cm, height=5.2cm, xmin=-5, xmax=5, ymin=-0.1, ymax=1.5,
+    xlabel={位置 $x$}, ytick={0,0.5,1},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    title style={font=\small}, clip=false}}
+\begin{axis}[snapax, ylabel={$u(x,t)$}, title={(a) 波動方程：形狀不變地移動}]
+  \addplot[qmblue, very thick, domain=-5:5, samples=150] {exp(-(x+3)^2/0.5)};
+  \addplot[qmblue!65, very thick, domain=-5:5, samples=150] {exp(-(x)^2/0.5)};
+  \addplot[qmblue!35, very thick, domain=-5:5, samples=150] {exp(-(x-3)^2/0.5)};
+  \node[font=\scriptsize, anchor=south, fill=white, inner sep=1pt] at (axis cs:-3,1.05) {① $t = 0$};
+  \node[font=\scriptsize, anchor=south, fill=white, inner sep=1pt] at (axis cs:0,1.05) {$t_1$};
+  \node[font=\scriptsize, anchor=south, fill=white, inner sep=1pt] at (axis cs:3,1.05) {$t_2$};
+  \draw[->, thick, qmgray] (axis cs:-4.6,1.32) -- (axis cs:-3.4,1.32) node[right, font=\scriptsize, text=black] {② 以速度 $v$ 向右移動};
+\end{axis}
+\begin{axis}[snapax, xshift=7.9cm, title={(b) 擴散方程：攤平、變矮}]
+  \addplot[qmorange, very thick, domain=-5:5, samples=150] {exp(-x^2/0.5)};
+  \addplot[qmorange!65, very thick, domain=-5:5, samples=150] {sqrt(0.5/2.5)*exp(-x^2/2.5)};
+  \addplot[qmorange!35, very thick, domain=-5:5, samples=150] {sqrt(0.5/8.5)*exp(-x^2/8.5)};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.5,1.0) {③ $t = 0$};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:1.5,0.5) {$t_1$};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:3.3,0.3) {$t_2$};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:-4.8,1.32) {④ 面積（總熱量）不變};
+\end{axis}
+\end{tikzpicture}
+\caption{同一個初始「隆起」在兩種方程下的命運（顏色由深到淺代表時間由早到遲）。
+(a) 波動方程：① 隆起保持形狀，② 以固定速度 $v$ 移動（這裡只畫向右的一半，\S\ref{sec:ch15-dalembert} 會解釋另一半）。
+(b) 擴散方程：③ 隆起不移動，而是越來越矮、越來越寬；④ 但曲線下的面積（例如總熱量）保持不變。}
+\label{fig:ch15-two-behaviours}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+方程 & 典型行為 & 物理例子 & 本書哪裡用到 \\
+\midrule
+波動方程 & 振動、傳播，形狀保持 & 弦、聲音、水波、光和電磁波、地震波 & 冊B 波動、冊D 電磁波 \\
+擴散方程 & 攤平、衰減，不可逆 & 熱傳導、墨水在水中散開、中子在反應堆中擴散 & 冊C 熱學、第 19 章隨機漫步 \\
+拉普拉斯方程 & 靜止、光滑，沒有極值在內部 & 穩態溫度、靜電位、理想流體的流動、肥皂膜 & 冊D 靜電學 \\
+\bottomrule
+\end{tabular}
+\caption{三大方程的比較。}
+\label{tab:ch15-three}
+\end{table}
+
+\subsection{初始條件與邊界條件}
+
+一條常微分方程 $\frac{\dd^2 x}{\dd t^2} = -\omega^2 x$ 有無限多個解；要確定是哪一個，需要\textbf{初始條件}（起始位置和速度，第 12 章）。
+偏微分方程更是如此：除了「開始時是什麼樣子」，還要知道「邊界上發生什麼事」。
+
+\begin{definition}[初始條件與邊界條件]
+  \kw{初始條件}{initial condition}規定 $t = 0$ 時整個場的狀態，例如整條弦的初始形狀 $u(x, 0)$。
+  \kw{邊界條件}{boundary condition}規定在區域的邊界上，場在所有時刻必須滿足的條件，例如弦的兩端永遠固定：$u(0, t) = u(L, t) = 0$。
+\end{definition}
+
+需要多少個初始條件，由方程對時間的階數決定：
+\begin{itemize}
+  \item \textbf{波動方程}（對 $t$ 二階）：需要初始\textbf{形狀} $u(x, 0)$ 和初始\textbf{速度} $\frac{\partial u}{\partial t}(x, 0)$——
+        就像單擺要知道起始位置和速度；
+  \item \textbf{擴散方程}（對 $t$ 一階）：只需要初始\textbf{形狀}（例如初始溫度分布）；
+  \item \textbf{拉普拉斯方程}（沒有 $t$）：不需要初始條件，只需要邊界條件。
+\end{itemize}
+
+最常見的兩種邊界條件：
+\begin{itemize}
+  \item \textbf{固定值}（又稱狄利克雷條件）：邊界上的值已知。例如弦的端點綁死（位移 = 0）、鐵棒一端插在冰水裡（溫度 = 0 °C）。
+  \item \textbf{固定斜率}（又稱諾伊曼條件）：邊界上的偏導數已知。例如鐵棒一端包上完全隔熱的材料：沒有熱流出，所以 $\frac{\partial T}{\partial x} = 0$。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  % 棒
+  \shade[left color=qmred!70, right color=qmblue!30] (0,0) rectangle (8,0.6);
+  \draw[thick] (0,0) rectangle (8,0.6);
+  % 左：火爐
+  \fill[qmorange!40] (-1.6,-0.5) rectangle (0,1.1);
+  \draw (-1.6,-0.5) rectangle (0,1.1);
+  \node[font=\small, align=center] at (-0.8,0.3) {火爐\\$100\ ^{\circ}\mathrm{C}$};
+  % 右：冰水 / 隔熱
+  \fill[qmblue!20] (8,-0.5) rectangle (9.6,1.1);
+  \draw (8,-0.5) rectangle (9.6,1.1);
+  \node[font=\small, align=center] at (8.8,0.3) {冰水\\$0\ ^{\circ}\mathrm{C}$};
+  \draw[->] (0,-0.9) -- (8.4,-0.9) node[right, font=\small] {$x$};
+  \node[font=\scriptsize, below] at (0,-0.95) {$0$};
+  \node[font=\scriptsize, below] at (8,-0.95) {$L$};
+  \node[font=\scriptsize, align=center, text width=3.4cm] at (-0.8,-1.9) {① 邊界條件：\\$T(0,t) = 100\ ^{\circ}\mathrm{C}$};
+  \node[font=\scriptsize, align=center, text width=3.4cm] at (8.8,-1.9) {② 邊界條件：\\$T(L,t) = 0\ ^{\circ}\mathrm{C}$};
+  \node[font=\scriptsize, align=center, text width=5.4cm] at (4,1.35) {③ 初始條件：開始時整根棒的溫度 $T(x,0)$，例如全部是室溫 $25\ ^{\circ}\mathrm{C}$};
+  \node[font=\scriptsize, align=center, text width=5.4cm] at (4,-1.9) {④ 方程：在 $0 < x < L$ 內部，\\$\frac{\partial T}{\partial t} = D\frac{\partial^2 T}{\partial x^2}$};
+\end{tikzpicture}
+\caption{一個完整的偏微分方程問題需要三樣東西：① ② 兩端的邊界條件（這裡是固定溫度），③ 開始時的初始條件，
+④ 在內部成立的方程。缺少任何一樣，答案都不唯一。}
+\label{fig:ch15-bc}
+\end{figure}
+
+\conceptcard{邊界條件}{boundary condition}
+{在空間區域的邊界上，場在所有時刻都必須滿足的條件（固定的值或固定的斜率）。}
+{結他弦兩端被琴橋和品柱固定：$u = 0$；保溫壺的內壁幾乎不讓熱流過：$\frac{\partial T}{\partial x} \approx 0$；
+ 接地的金屬板電位為 0（冊D）。}
+{工程師設計散熱片、建築師計算牆壁的保溫、樂器製造者決定弦長和管長，都要先寫清楚邊界條件。}
+{邊界條件像\textbf{遊戲的場地規則}：同一種球賽（方程），在不同大小、不同邊線規則的場地上，會打出完全不同的比賽（解）。}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}偏微分方程把「局部」的物理定律（每一小段弦只受鄰近兩段的拉力、每一小段棒只和鄰近兩段交換熱量）
+變成對整個系統的描述。它告訴我們：\textbf{大自然的定律是局部的}——一點的變化只由它附近的情況決定，
+遠處的影響要經過一段一段的傳遞才能到達。邊界條件則說明，同樣的局部定律在不同的「容器」中會產生不同的整體行為。
+
+\medskip
+\textbf{接近的例子：}結他弦、鼓皮、房間中的聲音、天氣系統，都是「局部定律＋邊界」的典型。
+
+\textbf{不符合簡單線性 PDE 的例子：}巨浪破碎、湍流、爆炸的衝擊波，方程是非線性的，本章的方法（疊加、分離變數）不能直接使用。
+
+\textbf{科技應用：}有限元素軟件（汽車碰撞測試、橋樑受力、晶片散熱）、天氣和氣候模型、醫學上的超聲波和 MRI 模擬，本質上都是在電腦上解偏微分方程。
+\end{physmeaning}
+
+\begin{simplebox}
+  偏微分方程就是「一整條（或一整片）東西」的運動定律。它說：每一小段怎樣變，取決於它和隔壁有多大差別。
+  要把答案算出來，還要告訴它：一開始是什麼樣子（初始條件），以及兩端怎樣被處理（邊界條件）。
+\end{simplebox}
+
+\begin{think}[常見誤解：「解偏微分方程就是求出一個數字。」]
+  偏微分方程的解是一個\textbf{函數}——例如 $u(x, t)$，對每一個位置和時刻都給出一個值。
+  就像天氣預報的答案不是「明天 28 度」，而是一張地圖加上一段時間的動畫。
+\end{think}
+
+\begin{think}[常見誤解：「方程對了，答案就確定了。」]
+  同一條方程有無限多個解。例如 $u = 0$、$u = \sin(x - vt)$、$u = (x + vt)^3$ 都滿足波動方程。
+  只有加上初始條件和邊界條件，才能挑出唯一的那一個——物理問題的資訊，有一大半藏在這些條件裡。
+\end{think}
+
+\begin{example}[驗證一個行波解]
+  證明 $u(x, t) = \sin(kx - \omega t)$ 滿足波動方程 \eqref{eq:ch15-wave-intro}，只要 $\omega = kv$（$k$、$\omega$ 是正的常數）。
+\end{example}
+\begin{solution}
+  對 $t$ 微分兩次（把 $x$ 當常數，用連鎖律）：
+  $\frac{\partial u}{\partial t} = -\omega\cos(kx - \omega t)$，$\frac{\partial^2 u}{\partial t^2} = -\omega^2\sin(kx - \omega t)$。
+
+  對 $x$ 微分兩次（把 $t$ 當常數）：
+  $\frac{\partial u}{\partial x} = k\cos(kx - \omega t)$，$\frac{\partial^2 u}{\partial x^2} = -k^2\sin(kx - \omega t)$。
+
+  代入：左邊 $= -\omega^2\sin(\cdots)$，右邊 $= v^2\cdot(-k^2)\sin(\cdots)$。兩邊相等要求 $\omega^2 = v^2 k^2$，即 $\omega = kv$ \ensuremath{\checkmark}。
+  意義：$\frac{\omega}{k} = \frac{2\pi f}{\frac{2\pi}{\lambda}} = f\lambda$，所以 $\omega = kv$ 就是熟悉的「波速 ＝ 頻率 × 波長」。
+\end{solution}
+
+\begin{example}[驗證一個衰減解]
+  證明 $u(x, t) = \ee^{-Dk^2 t}\sin(kx)$ 滿足擴散方程 \eqref{eq:ch15-heat-intro}。它描述什麼？
+\end{example}
+\begin{solution}
+  $\frac{\partial u}{\partial t} = -Dk^2\,\ee^{-Dk^2 t}\sin kx$；$\frac{\partial^2 u}{\partial x^2} = -k^2\,\ee^{-Dk^2 t}\sin kx$，乘上 $D$ 得 $-Dk^2\,\ee^{-Dk^2 t}\sin kx$。兩邊相等 \ensuremath{\checkmark}。
+
+  它描述一個正弦形狀的溫度起伏，形狀不動，但振幅按指數\textbf{衰減}，衰減率 $Dk^2$。
+  $k$ 越大（波長越短、起伏越密），衰減越快——細小的溫度起伏很快就被抹平，大範圍的起伏則要很久。
+  比較上一題：同樣的 $\sin kx$，在波動方程中會振動，在擴散方程中只會衰減。
+\end{solution}
+% ------------------------------------------------------------
+\clearpage
+\section{波動方程：由一條弦推導}
+\label{sec:ch15-wave}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節列出了三大方程，但只是「宣布」了它們的樣子。物理學家不會憑空寫出方程——它們都是由更基本的定律推導出來的。
+  這一節用最具體的例子，回答：\textbf{一條拉緊的弦，為什麼會遵守波動方程？波速 $v$ 由什麼決定？}
+  我們只需要牛頓第二定律 $F = ma$ 和一點點第 6 章的小角度近似。
+\end{bridge}
+
+\subsection{設定與假設}
+
+一條弦（例如結他弦）沿 $x$ 軸拉緊，兩端固定。讓弦上下振動，$u(x, t)$ 表示位置 $x$ 的一小段弦在時刻 $t$ 離開平衡位置的\textbf{垂直位移}。
+我們做以下假設（它們對小幅振動的樂器弦都很好地成立）：
+\begin{enumerate}
+  \item 弦是均勻的：每單位長度的質量 $\mu$（讀作 mu）處處相同，單位 $\si{\kilogram\per\metre}$；
+  \item 弦的張力 $F_T$ 處處相同，而且在振動時幾乎不變（振幅很小，弦幾乎沒有被拉長）；
+  \item 振動幅度很小：弦上每一點的傾斜角 $\theta$ 都很小；
+  \item 每一小段弦只在\textbf{垂直}方向運動；重力和空氣阻力忽略不計（張力比重力大得多）。
+\end{enumerate}
+
+\begin{think}[符號提醒：這裡的 $F_T$ 不是溫度，也不是週期]
+  很多書把張力寫成 $T$。本書已經用 $T$ 表示週期（第 17 章）和溫度（\S\ref{sec:ch15-heat}），為了避免混淆，張力一律寫成 $F_T$（下標 T 代表 tension）。
+  同樣，$\mu$ 是\textbf{線密度}（每公尺的質量），不是一般的體積密度 $\rho$（每立方公尺的質量）。
+\end{think}
+
+\subsection{推導：對一小段弦用牛頓第二定律}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.1]
+  % 弦的形狀
+  \draw[qmgray, dashed] (-0.5,0) -- (10.5,0);
+  \node[font=\scriptsize, qmgray, anchor=west] at (10.5,0) {平衡位置};
+  \draw[qmblue, very thick, domain=-0.5:10.5, samples=100] plot (\x, {1.6*sin(deg(\x*0.32))});
+  % 小段
+  \coordinate (A) at (1.2, {1.6*sin(deg(1.2*0.32))});
+  \coordinate (B) at (4.2, {1.6*sin(deg(4.2*0.32))});
+  \draw[qmorange, line width=2.6pt, domain=1.2:4.2, samples=40] plot (\x, {1.6*sin(deg(\x*0.32))});
+  \fill (A) circle (0.06); \fill (B) circle (0.06);
+  % 張力向量（沿切線）
+  % 在 A 點，切線斜率 = 1.6*0.32*cos(1.2*0.32 rad)
+  \pgfmathsetmacro{\sa}{1.6*0.32*cos(deg(1.2*0.32))}
+  \pgfmathsetmacro{\sb}{1.6*0.32*cos(deg(4.2*0.32))}
+  \pgfmathsetmacro{\na}{sqrt(1+\sa*\sa)}
+  \pgfmathsetmacro{\nb}{sqrt(1+\sb*\sb)}
+  \draw[->, very thick, qmred] (A) -- ++({-1.7/\na},{-1.7*\sa/\na}) node[below left, font=\small] {① $F_T$};
+  \draw[->, very thick, qmred] (B) -- ++({1.7/\nb},{1.7*\sb/\nb}) node[above right, font=\small] {② $F_T$};
+  % 角度
+  \draw[qmgray] (A) -- ++(-1.5,0);
+  \draw[qmgray] (B) -- ++(1.5,0);
+  \node[font=\small, text=qmred] at ($(A)+(-1.15,-0.35)$) {$\theta_1$};
+  \node[font=\small, text=qmred] at ($(B)+(1.25,-0.2)$) {$\theta_2$};
+  % 標示 x, x+dx
+  \draw[qmgray, dotted] (A) -- (1.2,-1.9);
+  \draw[qmgray, dotted] (B) -- (4.2,-1.9);
+  \draw[<->] (1.2,-1.7) -- node[below, font=\small] {③ $\Delta x$} (4.2,-1.7);
+  \node[font=\small, below] at (1.2,-1.95) {$x$};
+  \node[font=\small, below] at (4.2,-1.95) {$x + \Delta x$};
+  \draw[<->, qmteal] (2.7,0) -- node[right, font=\small, text=qmteal] {④ $u(x,t)$} (2.7,{1.6*sin(deg(2.7*0.32))});
+  \node[font=\small, text=qmorange, anchor=south] at (2.7,{1.6*sin(deg(2.7*0.32))+0.15}) {⑤ 質量 $\mu\,\Delta x$};
+\end{tikzpicture}
+\caption{一小段弦（橙色）的受力圖。① 左端受到左邊弦的拉力，沿弦的切線方向指向左下；② 右端受到右邊弦的拉力，沿切線指向右上。這一段弦向下彎（\ensuremath{\cap} 形），右端比左端平坦（$\theta_2 < \theta_1$）。
+兩個力的大小都是 $F_T$，但方向不同（角度 $\theta_1 \ne \theta_2$），所以垂直分量不能完全抵消：向下的分量較大，淨力向下——這個淨力就是令弦加速的原因。
+③ 這一段的水平長度 $\Delta x$；④ 它離開平衡位置的位移 $u$；⑤ 它的質量。}
+\label{fig:ch15-string-element}
+\end{figure}
+
+考慮 $x$ 到 $x + \Delta x$ 之間的一小段弦（圖 \ref{fig:ch15-string-element}）。
+
+\textbf{第一步：質量。}這段弦的長度約為 $\Delta x$（振幅小，傾斜不多），所以質量 $m = \mu\,\Delta x$。
+
+\textbf{第二步：垂直方向的淨力。}右端的拉力向上的分量是 $F_T\sin\theta_2$，左端的拉力向下的分量是 $F_T\sin\theta_1$：
+\[
+  F_{\text{垂直}} = F_T\sin\theta_2 - F_T\sin\theta_1 .
+\]
+\textbf{第三步：小角度近似。}角度很小時，$\sin\theta \approx \tan\theta$（兩者都約等於 $\theta$，第 6 章）。
+而 $\tan\theta$ 正是弦在那一點的\textbf{斜率}，也就是 $\frac{\partial u}{\partial x}$：
+\[
+  F_{\text{垂直}} \approx F_T\left[\frac{\partial u}{\partial x}(x + \Delta x, t) - \frac{\partial u}{\partial x}(x, t)\right].
+\]
+（水平方向：$F_T\cos\theta_2 - F_T\cos\theta_1 \approx F_T - F_T = 0$，因為 $\cos\theta \approx 1$。這和假設 4「只在垂直方向運動」一致。）
+
+\textbf{第四步：牛頓第二定律。}質量 × 加速度 ＝ 淨力，加速度是位移對時間的二階導數 $\frac{\partial^2 u}{\partial t^2}$：
+\[
+  \mu\,\Delta x\,\frac{\partial^2 u}{\partial t^2} = F_T\left[\frac{\partial u}{\partial x}(x + \Delta x, t) - \frac{\partial u}{\partial x}(x, t)\right].
+\]
+\textbf{第五步：除以 $\Delta x$，再令 $\Delta x \to 0$。}右邊變成「斜率的變化 ÷ 距離」，正是斜率對 $x$ 的導數（第 4 章導數的定義）：
+\[
+  \mu\,\frac{\partial^2 u}{\partial t^2}
+  = F_T\lim_{\Delta x\to 0}\frac{\frac{\partial u}{\partial x}(x + \Delta x, t) - \frac{\partial u}{\partial x}(x, t)}{\Delta x}
+  = F_T\,\frac{\partial^2 u}{\partial x^2}.
+\]
+\textbf{第六步：整理。}兩邊除以 $\mu$：
+
+\begin{keyidea}[弦的波動方程]
+  \begin{equation}
+    \frac{\partial^2 u}{\partial t^2} = v^2\,\frac{\partial^2 u}{\partial x^2},
+    \qquad v = \sqrt{\frac{F_T}{\mu}}
+    \label{eq:ch15-wave}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  u(x, t) & 弦上位置 $x$ 在時刻 $t$ 的垂直位移，單位 m。 \\
+  \frac{\partial^2 u}{\partial t^2} & 那一小段弦的垂直\textbf{加速度}，單位 $\si{\metre\per\second\squared}$。 \\
+  \frac{\partial^2 u}{\partial x^2} & 弦在那一點的\textbf{彎曲程度}（曲率的近似），單位 $\si{\per\metre}$。向上彎（像 U 形）為正，向下彎（像 \ensuremath{\cap} 形）為負。 \\
+  F_T & 弦的張力，單位 N。由調音旋鈕決定（實驗量）。 \\
+  \mu & 線密度（每單位長度的質量），單位 $\si{\kilogram\per\metre}$。由弦的材料和粗細決定。 \\
+  v & 波速，單位 $\si{\metre\per\second}$。由 $F_T$ 和 $\mu$ 推導出來，稍後證明它真的是波傳播的速度。
+\end{symlist}
+
+\textbf{量綱檢查（第 1 章）：}張力的單位是 $\mathrm{N} = \mathrm{kg\,m\,s^{-2}}$，線密度的單位是 $\mathrm{kg\,m^{-1}}$，所以
+\[
+  \left[\frac{F_T}{\mu}\right] = \mathrm{(kg\,m\,s^{-2})\,(kg\,m^{-1})^{-1}} = \mathrm{m^{2}\,s^{-2}},
+\]
+開方後是 $\si{\metre\per\second}$，確實是速度 \ensuremath{\checkmark}。方程兩邊：左邊是 $\mathrm{m\,s^{-2}}$，右邊是 $\mathrm{m^{2}\,s^{-2}}\times\mathrm{m^{-1}} = \mathrm{m\,s^{-2}}$ \ensuremath{\checkmark}。
+
+\begin{keyidea}[讀懂波動方程：彎曲產生加速度]
+  式 \eqref{eq:ch15-wave} 說：\textbf{弦在哪裡彎得越厲害，那裡就加速得越厲害；向上彎（U 形）的地方向上加速，向下彎（\ensuremath{\cap} 形）的地方向下加速。}
+  所以隆起的波峰（\ensuremath{\cap} 形）會被往下拉，凹下的波谷（U 形）會被往上推——弦總是被拉回平直，但因為有慣性，它會衝過頭，於是振動和傳播。
+  這和彈簧的 $F = -kx$ 是同一個道理，只是「恢復力」由弦的彎曲提供。
+\end{keyidea}
+
+\conceptcard{波動方程}{wave equation}
+{描述擾動以固定速度 $v$ 傳播的偏微分方程：加速度 ＝ $v^2$ × 彎曲程度。}
+{結他高音 E 弦：$F_T \approx 73\ \mathrm{N}$、$\mu \approx 4.0\times 10^{-4}\ \si{\kilogram\per\metre}$，波速約 $427\ \si{\metre\per\second}$（例題）；
+ 空氣中的聲音也滿足同一條方程，$v \approx 343\ \si{\metre\per\second}$（20 °C）；真空中的電磁波，$v = c \approx 3.00\times 10^{8}\ \si{\metre\per\second}$。}
+{樂器設計（弦長、張力、粗細的選擇）、建築聲學、地震學（由地震波的到達時間推算震源）、光纖和無線通訊、醫學超聲波。}
+{波動方程像一排\textbf{用彈簧連起來的人}：每個人被左右鄰居拉著；當你比兩旁的人都高時，兩邊都把你往下拉。
+ 一個人的動作就這樣一個傳一個地傳下去——這就是波。}
+
+\subsection{波速由什麼決定？}
+
+$v = \sqrt{\frac{F_T}{\mu}}$ 說明：
+\begin{itemize}
+  \item \textbf{張力越大，波越快}：弦拉得越緊，恢復力越強。結他調音時扭緊旋鈕，音就變高（\S\ref{sec:ch15-separation} 會看到頻率 $\propto v$）。
+  \item \textbf{弦越重，波越慢}：慣性越大，反應越慢。結他的低音弦比高音弦粗得多（而且纏上金屬線），就是為了增加 $\mu$。
+\end{itemize}
+這和一般的規律一致：
+\[
+  \text{波速} \sim \sqrt{\frac{\text{恢復力的強度}}{\text{慣性}}}.
+\]
+空氣中的聲速（冊B）由空氣的彈性（和壓力有關）與密度決定；電磁波的 $c = \frac{1}{\sqrt{\varepsilon_0\mu_0}}$（冊D）也有同樣的結構。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+波 & 介質 & 波速（約） \\
+\midrule
+結他高音弦上的橫波 & 鋼弦，$F_T \approx 73\ \mathrm{N}$ & $430\ \si{\metre\per\second}$ \\
+聲音 & 空氣（20 °C） & $343\ \si{\metre\per\second}$ \\
+聲音 & 水 & $1480\ \si{\metre\per\second}$ \\
+聲音（縱波） & 鋼 & $5900\ \si{\metre\per\second}$ \\
+地震 P 波 & 地殼岩石 & $6000\ \si{\metre\per\second}$ 左右 \\
+光 & 真空 & $3.00\times 10^{8}\ \si{\metre\per\second}$ \\
+\bottomrule
+\end{tabular}
+\caption{一些滿足（或近似滿足）波動方程的波。方程的形式完全相同，只是 $v$ 不同。}
+\label{tab:ch15-speeds}
+\end{table}
+
+\begin{example}[結他弦的波速和張力]
+  一條結他高音 E 弦是直徑 $0.254\ \mathrm{mm}$ 的鋼線（密度 $7850\ \si{\kilogram\per\metre\cubed}$），振動部分長 $L = 0.648\ \mathrm{m}$，
+  基音頻率 $329.6\ \mathrm{Hz}$。已知基音的波長是 $2L$（\S\ref{sec:ch15-separation} 會證明）。求 (a) 波速；(b) 線密度；(c) 張力。
+\end{example}
+\begin{solution}
+  (a) $v = f\lambda = 329.6\ \mathrm{Hz}\times 2\times 0.648\ \mathrm{m} \approx 427\ \si{\metre\per\second}$。
+
+  (b) 截面積 $A = \pi r^2 = \pi\times(0.127\times 10^{-3}\ \mathrm{m})^2 \approx 5.07\times 10^{-8}\ \mathrm{m}^2$。
+  線密度 ＝ 體積密度 × 截面積：$\mu = 7850\times 5.07\times 10^{-8}\ \si{\kilogram\per\metre} \approx 3.98\times 10^{-4}\ \si{\kilogram\per\metre}$
+  （每公尺只重約 0.4 克）。
+
+  (c) 由 $v = \sqrt{\frac{F_T}{\mu}}$ 得 $F_T = \mu v^2 = 3.98\times 10^{-4}\times 427^2\ \mathrm{N} \approx 72.6\ \mathrm{N}$。
+  相當於吊起約 7.4 kg 的重物。一把結他六條弦的總張力通常在 $400$--$800\ \mathrm{N}$ 之間，所以琴頸要能承受相當大的力（python 驗算以上各數）。
+\end{solution}
+
+\begin{example}[調音：要把音調高半音，張力要增加多少？]
+  在十二平均律中，高半音的頻率是原來的 $2^{\frac{1}{12}} \approx 1.0595$ 倍。若弦長不變，張力要增加多少？
+\end{example}
+\begin{solution}
+  弦長固定時波長不變，頻率 $f = \frac{v}{\lambda} \propto v \propto\sqrt{F_T}$。所以 $F_T \propto f^2$：
+  \[
+    \frac{F_{T,\text{新}}}{F_{T,\text{舊}}} = \left(2^{\frac{1}{12}}\right)^2 = 2^{\frac{1}{6}} \approx 1.122 .
+  \]
+  張力要增加約 12\%。高一個八度（頻率 2 倍）則要 4 倍張力——這通常會把弦拉斷，所以不同音域要用不同粗細的弦。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}這個推導示範了物理學最典型的一步：把牛頓定律用在一個\textbf{無限小}的部分上，再取極限，
+就得到描述整個系統的偏微分方程。同樣的步驟（小段、受力、取極限）可以推導出聲波、水波、鼓膜振動、甚至地震波的方程。
+
+\medskip
+\textbf{接近的例子：}小提琴、結他、鋼琴的弦，在正常演奏力度下都很接近這個理想方程。
+
+\textbf{違反的例子：}鋼琴低音弦很粗，除了張力，鋼線本身的\textbf{剛性}也提供恢復力，方程要加一個四階導數項，
+結果是高次泛音比整數倍略高（「不和諧性」），調音師要把高音調得略高來配合；振幅很大時，弦被明顯拉長，張力改變，方程變成非線性。
+
+\textbf{科技應用：}吊橋的主纜、電線、橋樑的拉索都會以波的方式振動；工程師用 $v = \sqrt{\frac{F_T}{\mu}}$ 估算它們的共振頻率，避免被風或車流激發。
+\end{physmeaning}
+
+\begin{simplebox}
+  把弦切成很多小段，每一小段被左右兩邊拉著。如果它比兩邊都高（弦在這裡向下彎），兩邊的拉力合起來就把它往下拉。
+  「彎得越厲害，拉得越大」，再加上「越重越難拉動」，就得到波動方程和波速 $\sqrt{\frac{\text{張力}}{\text{線密度}}}$。
+\end{simplebox}
+
+\begin{think}[常見誤解：「波在弦上傳播，所以弦的物質也跟著向前跑。」]
+  弦上每一點只是\textbf{上下}移動（假設 4），並沒有沿 $x$ 方向前進。向前傳播的是\textbf{形狀}（和能量），不是物質。
+  就像球場觀眾的「人浪」：每個人只是站起坐下，但浪卻繞場一周。
+\end{think}
+
+\begin{think}[常見誤解：「用力撥弦，波跑得比較快。」]
+  由 $v = \sqrt{\frac{F_T}{\mu}}$，波速只由張力和線密度決定，與振幅無關（在小振幅的範圍內）。
+  用力撥只會令聲音更大，不會令音調改變。這是線性方程的特徵：振幅加倍，解也只是加倍，其他一切不變。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{達朗貝爾解：向左和向右奔跑的波}
+\label{sec:ch15-dalembert}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節推導出波動方程 $u_{tt} = v^2 u_{xx}$，並說 $v$ 是「波速」。但方程本身並沒有直接告訴我們「波」在哪裡。
+  這一節回答：\textbf{波動方程的解到底長什麼樣子？$v$ 為什麼真的是某個東西移動的速度？}
+  答案出奇地簡單，由法國數學家\textbf{達朗貝爾}（d'Alembert）在 1747 年發現。
+\end{bridge}
+
+\subsection{猜想：形狀不變地移動}
+
+想像你握著一條很長的繩子的一端，快速抖一下，一個「隆起」就沿繩子跑出去，形狀幾乎不變。
+如果隆起的形狀是函數 $f(x)$，以速度 $v$ 向右移動，那麼時刻 $t$ 時它已經移動了 $vt$ 的距離，繩子的形狀是
+\[
+  u(x, t) = f(x - vt).
+\]
+為什麼是「減」？因為原本在 $x = 0$ 的波峰，時刻 $t$ 時要在 $x = vt$ 處才能找到它：$f(vt - vt) = f(0)$。
+「$x - vt$ 保持不變」的點，就是跟著波一起移動的點。
+
+\begin{mathnote}[平移函數的圖像]
+  $f(x - a)$ 的圖像是把 $f(x)$ 的圖像\textbf{向右}平移 $a$（第 2 章）。例如 $(x - 3)^2$ 的頂點在 $x = 3$。
+  所以 $f(x - vt)$ 就是「隨時間不斷向右平移」的圖像，平移的速度是 $v$；$f(x + vt)$ 則不斷向左平移。
+\end{mathnote}
+
+\subsection{達朗貝爾解}
+
+\textbf{驗證 $f(x - vt)$ 滿足波動方程。}令 $s = x - vt$。由連鎖律（第 9 章）：
+\[
+  \frac{\partial u}{\partial t} = f'(s)\,\frac{\partial s}{\partial t} = -v\,f'(s),\qquad
+  \frac{\partial^2 u}{\partial t^2} = (-v)^2 f''(s) = v^2 f''(s);
+\]
+\[
+  \frac{\partial u}{\partial x} = f'(s)\,\frac{\partial s}{\partial x} = f'(s),\qquad
+  \frac{\partial^2 u}{\partial x^2} = f''(s).
+\]
+所以 $u_{tt} = v^2 f'' = v^2 u_{xx}$ \ensuremath{\checkmark}。注意：這對\textbf{任何}（可微分兩次的）函數 $f$ 都成立！同樣，$g(x + vt)$ 也是解（$\frac{\partial s}{\partial t} = +v$，平方後一樣）。
+方程是線性的，所以兩者之和也是解。
+
+\begin{keyidea}[達朗貝爾解]
+  一維波動方程 $u_{tt} = v^2 u_{xx}$ 的\textbf{一般解}是
+  \begin{equation}
+    u(x, t) = f(x - vt) + g(x + vt)
+    \label{eq:ch15-dalembert}
+  \end{equation}
+  其中 $f$、$g$ 是任意函數。
+\end{keyidea}
+
+\begin{symlist}
+  f(x - vt) & 一個形狀為 $f$、以速度 $v$ \textbf{向右}移動的波（稱為\kw{行波}{traveling wave}）。 \\
+  g(x + vt) & 一個形狀為 $g$、以速度 $v$ \textbf{向左}移動的波。 \\
+  f,\ g & 任意函數，形狀由初始條件決定（下面的式 \eqref{eq:ch15-dalembert-ivp}）。 \\
+  v & 波速，由式 \eqref{eq:ch15-wave} 的 $\sqrt{\frac{F_T}{\mu}}$ 給出。現在證實了：它正是形狀移動的速度。
+\end{symlist}
+
+\textbf{為什麼這是「一般解」？（選讀，跳過不影響後文）}換一組變數 $\xi = x - vt$、$\eta = x + vt$（希臘字母 xi 和 eta）。
+用連鎖律可以把波動方程改寫成
+\[
+  \frac{\partial^2 u}{\partial\xi\,\partial\eta} = 0 .
+\]
+意思是：$\frac{\partial u}{\partial\eta}$ 對 $\xi$ 的導數為零，所以 $\frac{\partial u}{\partial\eta}$ 只能是 $\eta$ 的函數；
+再對 $\eta$ 積分，積分「常數」可以是任何 $\xi$ 的函數。所以 $u = g(\eta) + f(\xi)$，沒有其他可能。
+
+\subsection{由初始條件決定 $f$ 和 $g$}
+
+設 $t = 0$ 時弦的形狀是 $u_0(x)$，每一點的初始速度是 $w_0(x)$。代入式 \eqref{eq:ch15-dalembert}：
+$f(x) + g(x) = u_0(x)$，以及 $-v f'(x) + v g'(x) = w_0(x)$。解這兩條方程（第二條先對 $x$ 積分），得到
+
+\begin{keyidea}[達朗貝爾公式]
+  \begin{equation}
+    u(x, t) = \frac{1}{2}\big[u_0(x - vt) + u_0(x + vt)\big] + \frac{1}{2v}\int_{x - vt}^{x + vt} w_0(s)\,\dd s
+    \label{eq:ch15-dalembert-ivp}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  u_0(x) & 初始形狀 $u(x, 0)$，單位 m。 \\
+  w_0(x) & 初始速度 $\frac{\partial u}{\partial t}(x, 0)$，單位 $\si{\metre\per\second}$。 \\
+  \frac{1}{2}\big[\cdots\big] & 初始形狀分成\textbf{兩半}，一半向右跑、一半向左跑。 \\
+  \int_{x-vt}^{x+vt} & 在 $[x - vt, x + vt]$ 這一段上累加初始速度：只有這段範圍內的初始運動，能在時刻 $t$ 之前把影響傳到點 $x$。 \\
+  s & 積分用的「啞變數」，積完就消失，和前面的 $s$ 無關。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=13cm, height=8cm,
+    xmin=-8, xmax=8, ymin=-0.3, ymax=6.2,
+    xlabel={位置 $x$（取 $v = 1$）},
+    ytick=\empty, axis y line=none, axis x line=bottom,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  % t = 0
+  \addplot[qmgray!50, domain=-8:8, samples=2, forget plot] {4.5};
+  \addplot[qmblue, very thick, domain=-8:8, samples=200] {4.5+exp(-x^2)};
+  % t = 1
+  \addplot[qmgray!50, domain=-8:8, samples=2, forget plot] {3};
+  \addplot[qmblue, very thick, domain=-8:8, samples=200] {3+0.5*exp(-(x-1)^2)+0.5*exp(-(x+1)^2)};
+  % t = 2.5
+  \addplot[qmgray!50, domain=-8:8, samples=2, forget plot] {1.5};
+  \addplot[qmblue, very thick, domain=-8:8, samples=200] {1.5+0.5*exp(-(x-2.5)^2)+0.5*exp(-(x+2.5)^2)};
+  % t = 5
+  \addplot[qmgray!50, domain=-8:8, samples=2, forget plot] {0};
+  \addplot[qmblue, very thick, domain=-8:8, samples=200] {0.5*exp(-(x-5)^2)+0.5*exp(-(x+5)^2)};
+  \node[font=\small, anchor=east] at (axis cs:-8.2,4.6) {$t = 0$};
+  \node[font=\small, anchor=east] at (axis cs:-8.2,3.1) {$t = 1$};
+  \node[font=\small, anchor=east] at (axis cs:-8.2,1.6) {$t = 2.5$};
+  \node[font=\small, anchor=east] at (axis cs:-8.2,0.1) {$t = 5$};
+  \node[font=\scriptsize, anchor=west] at (axis cs:1.3,5.4) {① 靜止的隆起（高度 1）};
+  \node[font=\scriptsize, anchor=west] at (axis cs:2.2,3.45) {② 分成兩半，各高 $\frac{1}{2}$};
+  \draw[->, qmorange, thick] (axis cs:3.6,2.1) -- node[above, font=\scriptsize, text=qmorange] {③ 向右 $v$} (axis cs:5.4,2.1);
+  \draw[->, qmorange, thick] (axis cs:-3.6,2.1) -- node[above, font=\scriptsize, text=qmorange] {③ 向左 $v$} (axis cs:-5.4,2.1);
+  \node[font=\scriptsize, anchor=south] at (axis cs:0,0.15) {④ 中間恢復平靜};
+\end{axis}
+\end{tikzpicture}
+\caption{達朗貝爾解的圖像（由上而下是時間的先後）。① 開始時繩子被拉成一個隆起，然後放手（初始速度為 0）；
+② 隆起立即分成兩個一模一樣、高度各為一半的小隆起；③ 它們以相同的速度 $v$ 分別向右和向左跑，形狀保持不變；
+④ 中間部分回到平衡位置，完全靜止。這正是式 \eqref{eq:ch15-dalembert-ivp} 的第一項 $\frac{1}{2}[u_0(x - vt) + u_0(x + vt)]$。}
+\label{fig:ch15-split}
+\end{figure}
+
+\conceptcard{行波}{traveling wave}
+{形狀不變、以固定速度移動的波，數學上寫成 $f(x - vt)$（向右）或 $g(x + vt)$（向左）。}
+{抖動繩子產生的隆起；雷聲（一個聲音脈衝）以約 $343\ \si{\metre\per\second}$ 傳來——看到閃電後 3 秒聽到雷聲，雷擊約在 1 公里外；
+ 地震的 P 波比 S 波快，兩者的到達時間差用來估計震源距離。}
+{雷達和聲納量度回波的往返時間來測距；光纖通訊中光脈衝攜帶位元；醫學超聲波由回波時間重建器官的位置。}
+{行波像\textbf{港鐵站的扶手電梯上的人群圖案}：人群的形狀（誰站在哪裡）跟著電梯以固定速度移動，形狀本身不變。}
+
+\subsection{固定端的反射}
+
+如果弦的一端固定（例如在 $x = 0$ 處綁在牆上），一個跑向牆的波會怎樣？
+邊界條件要求 $u(0, t) = 0$ 對所有 $t$ 成立。一個巧妙的方法是想像牆的另一邊有一個\textbf{倒轉的「鏡像」波}，以同樣的速度迎面而來：
+\[
+  u(x, t) = f(x - vt) - f(-x - vt)\qquad(x \le 0).
+\]
+在 $x = 0$ 處，兩項是 $f(-vt) - f(-vt) = 0$ \ensuremath{\checkmark}，邊界條件自動滿足。而第二項 $-f(-x - vt)$ 本身也是一個（向左跑的）行波，所以整個式子仍然滿足波動方程。
+結果：波撞到固定端後\textbf{反轉}（波峰變波谷），然後往回跑（圖 \ref{fig:ch15-reflect}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=7.2cm,
+    xmin=-9, xmax=0.6, ymin=-1.3, ymax=5.4,
+    xlabel={位置 $x$（牆在 $x = 0$，$v = 1$）},
+    ytick=\empty, axis y line=none, axis x line=bottom,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \fill[pattern=north east lines, pattern color=qmgray] (axis cs:0,-1.1) rectangle (axis cs:0.5,5.2);
+  \draw[thick] (axis cs:0,-1.1) -- (axis cs:0,5.2);
+  % t = -4
+  \addplot[qmgray!50, domain=-9:0, samples=2, forget plot] {4};
+  \addplot[qmblue, very thick, domain=-9:0, samples=200] {4+exp(-(x+4)^2)-exp(-(-x+4)^2)};
+  % t = -1
+  \addplot[qmgray!50, domain=-9:0, samples=2, forget plot] {2};
+  \addplot[qmblue, very thick, domain=-9:0, samples=200] {2+exp(-(x+1)^2)-exp(-(-x+1)^2)};
+  % t = 4
+  \addplot[qmgray!50, domain=-9:0, samples=2, forget plot] {0};
+  \addplot[qmblue, very thick, domain=-9:0, samples=200] {exp(-(x-4)^2)-exp(-(-x-4)^2)};
+  \node[font=\small, anchor=east] at (axis cs:-9.2,4.1) {早};
+  \node[font=\small, anchor=east] at (axis cs:-9.2,2.1) {撞牆時};
+  \node[font=\small, anchor=east] at (axis cs:-9.2,0.1) {遲};
+  \draw[->, qmorange, thick] (axis cs:-2.6,4.6) -- node[above, font=\scriptsize, text=qmorange] {① 向右} (axis cs:-1.2,4.6);
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:-7.5,2.8) {② 入射波與鏡像波重疊，端點永遠不動};
+  \draw[->, qmorange, thick] (axis cs:-5.4,-0.9) -- node[above, font=\scriptsize, text=qmorange] {③ 反轉後向左} (axis cs:-6.8,-0.9);
+\end{axis}
+\end{tikzpicture}
+\caption{波在固定端的反射。① 一個向上的隆起向右跑向牆；② 接近牆時，它和想像中的倒轉鏡像波重疊，令牆邊的位移始終為 0；
+③ 之後真正留在繩子上的，是一個\textbf{倒轉}的隆起，向左跑回去。兩端都固定的弦，波會在兩端之間來回反射——這就是下一節駐波的來源。}
+\label{fig:ch15-reflect}
+\end{figure}
+
+\begin{example}[繩子上的兩個脈衝]
+  一條很長的繩子，波速 $v = 20\ \si{\metre\per\second}$。在 $t = 0$ 時，把中間一小段拉起成高 $6\ \mathrm{cm}$ 的隆起然後放手。
+  $t = 0.5\ \mathrm{s}$ 時，繩子上是什麼情況？
+\end{example}
+\begin{solution}
+  初始速度為零，所以只有式 \eqref{eq:ch15-dalembert-ivp} 的第一項：隆起分成兩個高 $3\ \mathrm{cm}$ 的小隆起。
+  $0.5\ \mathrm{s}$ 內各走了 $20\times 0.5 = 10\ \mathrm{m}$：一個在原位置右方 $10\ \mathrm{m}$，一個在左方 $10\ \mathrm{m}$，相距 $20\ \mathrm{m}$。
+  中間的繩子平靜不動。常見錯誤：以為整個 $6\ \mathrm{cm}$ 的隆起向同一方向跑——那需要特定的初始\textbf{速度}，靜止放手做不到。
+\end{solution}
+
+\begin{example}[影響只能以有限速度傳播]
+  一條弦在 $t = 0$ 時完全靜止平直，只有 $|x| < 1\ \mathrm{m}$ 的一段被敲了一下（有初始速度）。波速 $v = 100\ \si{\metre\per\second}$。
+  位於 $x = 50\ \mathrm{m}$ 的點，最早什麼時候開始動？
+\end{example}
+\begin{solution}
+  由式 \eqref{eq:ch15-dalembert-ivp}，$u(50, t)$ 只和區間 $[50 - vt, 50 + vt]$ 內的初始資料有關。
+  這個區間要碰到被敲的範圍 $|x| < 1$，需要 $50 - 100t < 1$，即 $t > 0.49\ \mathrm{s}$。
+  在此之前，$x = 50\ \mathrm{m}$ 處完全不知道弦的另一端發生了什麼事。
+  影響以有限速度傳播，這個性質稱為\textbf{因果性}；在相對論中，光速就是一切影響傳播的最高速度（冊I）。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}達朗貝爾解揭示了波動方程最本質的兩個性質：(1) \textbf{資訊以有限速度 $v$ 傳播}；
+(2) 在一維理想介質中，\textbf{波的形狀在傳播時不變}，所以遠方的人聽到的說話聲和近處的一樣清楚——這是聲音和光能夠傳遞資訊的原因。
+
+\medskip
+\textbf{接近的例子：}空氣中的聲音在一般距離下幾乎不變形；光在真空中完全不變形。
+
+\textbf{違反的例子：}水面波的速度和波長有關（\kw{色散}{dispersion}，第 1 章深水波的 $v \propto\sqrt{\lambda}$），
+所以一個水面上的隆起會一邊走一邊散開，不再保持形狀；方程不再是簡單的 $u_{tt} = v^2 u_{xx}$。光在玻璃中也有色散，這就是三稜鏡能分出彩虹的原因。
+
+\textbf{科技應用：}光纖通訊的最大難題之一，就是光纖中的輕微色散令光脈衝變寬，限制了傳輸速率和距離。
+\end{physmeaning}
+
+\begin{simplebox}
+  波動方程的所有解，都只是「一個往右跑的形狀」加上「一個往左跑的形狀」，兩者都以速度 $v$ 移動、形狀不變。
+  繩子一端被綁住時，跑過去的波會翻轉過來再跑回來。
+\end{simplebox}
+
+\begin{think}[常見誤解：「兩個迎面而來的脈衝相撞後會彈開。」]
+  由疊加原理，兩個脈衝相遇時只是位移相加，然後\textbf{互相穿過}，各自保持原來的形狀和方向繼續前進，好像對方不存在一樣。
+  如果兩個大小相同、一正一反的脈衝相遇，在某一瞬間繩子會完全平直——但能量沒有消失，它以繩子的\textbf{速度}（動能）的形式存在，下一刻兩個脈衝又會重新出現。
+\end{think}
+
+\begin{think}[常見誤解：「波在固定端反射時會損失一半。」]
+  在理想的固定端，波完全反射（振幅不變，只是反轉）。能量沒有地方可去：牆不動，所以牆不做功。
+  真實的樂器中，琴橋會輕微振動，把一小部分能量傳給琴身再變成聲音——這正是我們能聽到弦樂器的原因。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{分離變數法：駐波與樂器的泛音}
+\label{sec:ch15-separation}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節的弦是「很長」的，波可以一直跑下去。但結他弦兩端都被固定，波在兩端之間不停來回反射。
+  結果不是雜亂無章，而是一種穩定的、原地振動的圖案。這一節問：\textbf{兩端固定的弦可以怎樣振動？
+  為什麼它只能發出某些特定的音？}我們會學到解偏微分方程最重要的方法——分離變數法。
+\end{bridge}
+
+\subsection{問題的完整寫法}
+
+弦長 $L$，兩端固定。要找的是滿足下面三個條件的 $u(x, t)$：
+\begin{equation}
+  u_{tt} = v^2 u_{xx}\quad(0 < x < L),\qquad u(0, t) = 0,\qquad u(L, t) = 0
+  \label{eq:ch15-string-bvp}
+\end{equation}
+
+\begin{symlist}
+  u_{tt} = v^2 u_{xx} & 波動方程 \eqref{eq:ch15-wave}，在弦的內部成立。 \\
+  u(0, t) = 0 & 左端（例如結他的琴枕或按弦的品柱）永遠不動：邊界條件。 \\
+  u(L, t) = 0 & 右端（琴橋）永遠不動：邊界條件。 \\
+  L & 弦的振動部分的長度，單位 m。
+\end{symlist}
+初始條件（弦一開始的形狀和速度）暫時不管，留到下一節。
+
+\subsection{分離變數法：猜一個「形狀 × 時間」的解}
+
+\textbf{想法：}最簡單的一種振動，是整條弦保持\textbf{同一個形狀}，只是整體按比例放大、縮小、翻轉——像一個人不斷地吸氣呼氣，體形不變只是大小變化。
+這種解可以寫成「只和位置有關的形狀」乘上「只和時間有關的大小」：
+\begin{equation}
+  u(x, t) = X(x)\,G(t)
+  \label{eq:ch15-separation-ansatz}
+\end{equation}
+
+\begin{symlist}
+  X(x) & 只和位置有關的函數：振動的\textbf{形狀}。 \\
+  G(t) & 只和時間有關的函數：形狀在每一時刻被放大的\textbf{倍數}（可正可負）。這裡刻意不用 $T(t)$，以免和張力、週期、溫度混淆。
+\end{symlist}
+
+\textbf{第一步：代入方程。}$u_{tt} = X(x)\,G''(t)$，$u_{xx} = X''(x)\,G(t)$（對 $t$ 微分時 $X$ 是常數，反之亦然）：
+\[
+  X\,G'' = v^2\,X''\,G .
+\]
+\textbf{第二步：把變數「分開」。}兩邊除以 $v^2 X G$：
+\[
+  \underbrace{\frac{G''(t)}{v^2\,G(t)}}_{\text{只和 } t \text{ 有關}} = \underbrace{\frac{X''(x)}{X(x)}}_{\text{只和 } x \text{ 有關}} .
+\]
+\textbf{第三步：關鍵的論證。}左邊只和 $t$ 有關，右邊只和 $x$ 有關。固定 $t$、改變 $x$，左邊不變，所以右邊也不能變；
+固定 $x$、改變 $t$，右邊不變，所以左邊也不能變。\textbf{兩邊只能等於同一個常數。}我們把這個常數寫成 $-k^2$（下面會解釋為什麼是負的）：
+\[
+  \frac{G''}{v^2 G} = \frac{X''}{X} = -k^2 .
+\]
+\textbf{一條偏微分方程，變成了兩條常微分方程：}
+\begin{equation}
+  X''(x) = -k^2\,X(x),\qquad G''(t) = -\omega^2\,G(t),\quad \omega = k v
+  \label{eq:ch15-two-odes}
+\end{equation}
+
+\begin{symlist}
+  k & 分離常數，單位 $\si{\per\metre}$。之後會看到它就是波數 $\frac{2\pi}{\lambda}$。 \\
+  \omega & 角頻率，單位 $\si{\radian\per\second}$。由 $G'' = -k^2 v^2 G$ 得 $\omega = kv$。 \\
+  X'' = -k^2 X & 空間部分：和簡諧振子的方程（第 12 章）形式一樣，只是變數是 $x$。 \\
+  G'' = -\omega^2 G & 時間部分：正是簡諧振子方程，每一點做角頻率 $\omega$ 的簡諧運動。
+\end{symlist}
+
+\textbf{為什麼常數是負的？}如果是正數 $+p^2$，$X'' = p^2 X$ 的解是指數函數 $\ee^{px}$ 和 $\ee^{-px}$ 的組合；
+如果是 0，解是直線 $X = a + bx$。這兩種函數都不可能在 $x = 0$ 和 $x = L$ 兩處都等於零，除非整個 $X \equiv 0$（弦完全不動）。
+只有負常數給出會「上下起伏」的正弦函數，才能在兩端都是零。
+
+\subsection{邊界條件選出允許的模式}
+
+\textbf{空間部分。}$X'' = -k^2 X$ 的通解是 $X = A\sin kx + B\cos kx$（第 12 章）。
+\begin{itemize}
+  \item 左端 $X(0) = 0$：$A\sin 0 + B\cos 0 = B = 0$。所以 $X = A\sin kx$。
+  \item 右端 $X(L) = 0$：$A\sin kL = 0$。$A = 0$ 會令弦不動，所以必須 $\sin kL = 0$，即 $kL = n\pi$（$n = 1, 2, 3, \ldots$）。
+\end{itemize}
+（$n = 0$ 給出 $X \equiv 0$；負的 $n$ 只是把 $\sin$ 翻轉，並不是新的形狀。）於是只有一串\textbf{離散}的 $k$ 被允許：
+\begin{equation}
+  k_n = \frac{n\pi}{L},\qquad X_n(x) = \sin\frac{n\pi x}{L},\qquad n = 1, 2, 3, \ldots
+  \label{eq:ch15-modes}
+\end{equation}
+
+\begin{symlist}
+  n & 模式編號，正整數。第 $n$ 個模式在弦上有 $n$ 個「半波」。 \\
+  k_n & 第 $n$ 個模式的波數，單位 $\si{\per\metre}$。 \\
+  X_n(x) & 第 $n$ 個模式的形狀，稱為\kw{正則模式}{normal mode}或\kw{本徵函數}{eigenfunction}。振幅 $A$ 暫時取 1。 \\
+  \lambda_n = \frac{2\pi}{k_n} = \frac{2L}{n} & 第 $n$ 個模式的波長：弦長剛好放得下 $n$ 個半波長。
+\end{symlist}
+
+\textbf{時間部分。}每個 $k_n$ 對應角頻率 $\omega_n = k_n v = \frac{n\pi v}{L}$，$G_n(t) = C_n\cos\omega_n t + D_n\sin\omega_n t$。
+轉換成每秒振動次數 $f_n = \frac{\omega_n}{2\pi}$：
+
+\begin{keyidea}[兩端固定的弦的頻率]
+  \begin{equation}
+    f_n = \frac{n\,v}{2L} = \frac{n}{2L}\sqrt{\frac{F_T}{\mu}},\qquad n = 1, 2, 3, \ldots
+    \label{eq:ch15-harmonics}
+  \end{equation}
+  所有頻率都是基頻 $f_1 = \frac{v}{2L}$ 的\textbf{整數倍}。
+\end{keyidea}
+
+\begin{symlist}
+  f_n & 第 $n$ 個模式的振動頻率，單位 Hz。$f_1$ 是\textbf{基頻}（基音），$f_2, f_3, \ldots$ 是泛音。 \\
+  v & 弦上的波速 $\sqrt{\frac{F_T}{\mu}}$（\S\ref{sec:ch15-wave}）。 \\
+  2L & 基音的波長。 \\
+  n & 整數：這就是第 17 章「週期性聲音只含基頻整數倍」在弦上的物理來源。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12.5cm, height=9.6cm,
+    xmin=0, xmax=1, ymin=-0.8, ymax=10.2,
+    xlabel={位置 $\frac{x}{L}$},
+    ytick=\empty, axis y line=none, axis x line=bottom,
+    xtick={0,0.25,0.5,0.75,1},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \foreach \n/\y in {1/9, 2/6, 3/3, 4/0} {
+    \edef\temp{\noexpand\addplot[qmgray!40, forget plot, domain=0:1, samples=2] {\y};}\temp
+    \edef\temp{\noexpand\addplot[qmblue, very thick, domain=0:1, samples=120, forget plot] {\y+sin(deg(\n*pi*x))};}\temp
+    \edef\temp{\noexpand\addplot[qmblue!45, thick, dashed, domain=0:1, samples=120, forget plot] {\y-sin(deg(\n*pi*x))};}\temp
+  }
+  \node[font=\small, anchor=east, align=right] at (axis cs:-0.03,9) {$n = 1$\\$f_1$};
+  \node[font=\small, anchor=east, align=right] at (axis cs:-0.03,6) {$n = 2$\\$2f_1$};
+  \node[font=\small, anchor=east, align=right] at (axis cs:-0.03,3) {$n = 3$\\$3f_1$};
+  \node[font=\small, anchor=east, align=right] at (axis cs:-0.03,0) {$n = 4$\\$4f_1$};
+  \fill[qmred] (axis cs:0.5,6) circle (2.2pt);
+  \fill[qmred] (axis cs:0.3333,3) circle (2.2pt);
+  \fill[qmred] (axis cs:0.6667,3) circle (2.2pt);
+  \fill[qmred] (axis cs:0.25,0) circle (2.2pt);
+  \fill[qmred] (axis cs:0.5,0) circle (2.2pt);
+  \fill[qmred] (axis cs:0.75,0) circle (2.2pt);
+  \node[font=\scriptsize, anchor=south, text=qmred, fill=white, inner sep=1pt] at (axis cs:0.5,7.15) {① 節點};
+  \draw[qmred, thin] (axis cs:0.5,7.15) -- (axis cs:0.5,6.1);
+  \node[font=\scriptsize, anchor=south] at (axis cs:0.5,10.05) {② 波腹};
+  \node[font=\scriptsize, anchor=west] at (axis cs:1.03,9) {③ 波長 $2L$};
+  \node[font=\scriptsize, anchor=west] at (axis cs:1.03,6) {波長 $L$};
+  \node[font=\scriptsize, anchor=west] at (axis cs:1.03,3) {波長 $\frac{2L}{3}$};
+  \node[font=\scriptsize, anchor=west] at (axis cs:1.03,0) {波長 $\frac{L}{2}$};
+\end{axis}
+\end{tikzpicture}
+\caption{兩端固定的弦的前四個正則模式。實線和虛線是振動中兩個極端的形狀，弦在兩者之間來回擺動。
+① 紅點是\textbf{節點}：永遠不動的點（第 $n$ 個模式在兩端之外還有 $n - 1$ 個節點）；② 振幅最大的點是\textbf{波腹}；
+③ 第 $n$ 個模式的波長是 $\frac{2L}{n}$，頻率是 $n f_1$。}
+\label{fig:ch15-modes}
+\end{figure}
+
+\subsection{駐波：兩個行波的疊加}
+
+每一個模式
+\[
+  u_n(x, t) = \sin\frac{n\pi x}{L}\cos\omega_n t
+\]
+（取 $D_n = 0$）都是原地振動、不向任何方向移動的波，稱為\kw{駐波}{standing wave}。它和上一節的行波有什麼關係？
+由積化和差公式 $\sin A\cos B = \frac{1}{2}[\sin(A - B) + \sin(A + B)]$，
+\[
+  \sin(k_n x)\cos(\omega_n t) = \frac{1}{2}\sin(k_n x - \omega_n t) + \frac{1}{2}\sin(k_n x + \omega_n t),
+\]
+正是一個向右和一個向左的行波（達朗貝爾解！）。兩個反向行波在兩端之間來回反射、互相疊加，在某些位置永遠抵消（節點），在另一些位置互相加強（波腹）。
+只有波長「剛好放得進」弦長的波，反射回來後才能和自己同步，形成穩定的駐波；其他波長的波反射幾次後會互相抵消。
+
+\conceptcard{正則模式（駐波）}{normal mode, standing wave}
+{系統中所有部分以\textbf{同一個頻率}、\textbf{同一個相位}振動的特別振動方式。形狀固定，只有大小隨時間變化。兩端固定的弦，第 $n$ 個模式是 $\sin\frac{n\pi x}{L}$，頻率 $n f_1$。}
+{結他高音 E 弦：$f_1 \approx 330\ \mathrm{Hz}$、$f_2 \approx 659\ \mathrm{Hz}$、$f_3 \approx 989\ \mathrm{Hz}$……；
+ 微波爐內的電磁駐波（所以要有轉盤，否則食物會有冷點）；第 15 章兩個質量三條彈簧的耦合振動，也有兩個正則模式。}
+{樂器設計、建築物和橋樑的抗震（要避開地震或風的頻率落在建築物的正則模式頻率上）、雷射共振腔、量子力學的能階（\S\ref{sec:ch15-schrodinger}）。}
+{正則模式像\textbf{跳繩}：兩個人搖繩，可以搖成一個大弧（$n = 1$），搖快一點可以變成兩個弧、中間一點不動（$n = 2$）。
+ 但你搖不出「一個半弧」——因為兩端的人的手必須是「節點」。}
+
+\begin{mathnote}[和第 15 章特徵向量的關係]
+  式 \eqref{eq:ch15-two-odes} 的 $X'' = -k^2 X$ 可以讀成：「對 $X$ 做『微分兩次』這個運算，結果只是 $X$ 乘上一個數 $-k^2$。」
+  這和第 15 章的特徵向量 $A\vec{v} = \lambda\vec{v}$ 形式完全一樣：$\frac{\dd^2}{\dd x^2}$ 是「矩陣」，$\sin\frac{n\pi x}{L}$ 是「特徵向量」，$-k_n^2$ 是「特徵值」。
+  所以正則模式也叫\textbf{本徵函數}（本徵＝特徵）。邊界條件的作用，就是只讓一串離散的特徵值出現。
+  第 15 章的耦合振子有 2 個質量、2 個模式；弦可以看成無限多個質量連在一起，所以有無限多個模式。
+\end{mathnote}
+
+\begin{example}[結他的泛音與「自然泛音」技巧]
+  結他高音 E 弦 $L = 0.648\ \mathrm{m}$，$v = 427\ \si{\metre\per\second}$。(a) 求前三個模式的頻率。
+  (b) 結他手輕輕碰著弦的正中間（第 12 品）撥弦，得到的音比空弦高八度。用模式解釋。
+\end{example}
+\begin{solution}
+  (a) $f_1 = \frac{427}{2\times 0.648}\ \mathrm{Hz} \approx 329.5\ \mathrm{Hz}$（接近 E4 的 $329.6\ \mathrm{Hz}$）；$f_2 \approx 659\ \mathrm{Hz}$；$f_3 \approx 988\ \mathrm{Hz}$。
+
+  (b) 手指輕碰中點，強迫中點不動，相當於在 $x = \frac{L}{2}$ 加了一個節點。
+  圖 \ref{fig:ch15-modes} 中，$n = 1$、$3$ 等奇數模式在中點是波腹，被手指「殺死」了；$n = 2$、$4$ 等偶數模式在中點本來就是節點，不受影響。
+  剩下的最低模式是 $n = 2$，頻率 $2f_1 \approx 659\ \mathrm{Hz}$——高一個八度。
+  同理，輕碰 $\frac{L}{3}$ 處（第 7 品附近）只留下 $n = 3, 6, 9, \ldots$，得到 $3f_1$（高八度再加五度）。
+\end{solution}
+
+\begin{example}[一端封閉的管：只有奇數泛音]
+  單簧管可以近似為一端封閉、一端開口的管。管中空氣的位移 $u$ 也滿足波動方程（$v \approx 343\ \si{\metre\per\second}$）。
+  封閉端空氣不能動：$u(0, t) = 0$；開口端壓力等於大氣壓，對應 $\frac{\partial u}{\partial x}(L, t) = 0$（固定斜率條件）。
+  求允許的頻率。若 $L = 0.30\ \mathrm{m}$，最低兩個頻率是多少？
+\end{example}
+\begin{solution}
+  分離變數的步驟完全相同，$X = A\sin kx$（左端條件已令 $B = 0$）。右端：$X'(L) = Ak\cos kL = 0$，所以 $\cos kL = 0$，
+  $kL = \frac{\pi}{2}, \frac{3\pi}{2}, \frac{5\pi}{2}, \ldots$，即 $k_n = \frac{(2n - 1)\pi}{2L}$。頻率
+  \[
+    f_n = \frac{k_n v}{2\pi} = \frac{(2n - 1)\,v}{4L},\qquad n = 1, 2, 3, \ldots
+  \]
+  只有基頻的\textbf{奇數倍}！$L = 0.30\ \mathrm{m}$ 時，$f_1 = \frac{343}{1.2}\ \mathrm{Hz} \approx 286\ \mathrm{Hz}$，下一個是 $3f_1 \approx 858\ \mathrm{Hz}$。
+  這解釋了第 17 章圖 17.3 中單簧管「方形」的頻譜只有奇數諧波。兩端開口的長笛則和弦一樣有所有整數倍泛音。
+  \textbf{同一條方程，只因為邊界條件不同，就得到不同的音色。}
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}這一節出現了物理學中最深刻的現象之一：\textbf{邊界條件導致量子化}。
+波動方程本身允許任何頻率，但弦被兩端「困住」之後，只有一串離散的頻率能存在。
+在量子力學中，電子被原子核「困住」，於是能量也只能取一串離散的值——原子的能階和弦的泛音，是同一個數學現象（\S\ref{sec:ch15-schrodinger}）。
+
+\medskip
+\textbf{接近的例子：}結他、小提琴、鋼琴的弦，管風琴的管，都很接近理想的正則模式。
+
+\textbf{違反的例子：}鼓皮是二維的圓形膜，它的模式頻率\textbf{不是}基頻的整數倍（由貝索函數決定，第 20 章），所以鼓聲沒有清晰的音高；
+鐘的泛音也不是整數倍，所以鐘聲聽起來「金屬味」很重。
+
+\textbf{科技應用：}工程師用「模態分析」找出汽車車身、飛機機翼、大廈的正則模式和頻率，確保引擎、風或地震的頻率不會和它們共振（第 12 章的共振）。
+\end{physmeaning}
+
+\begin{simplebox}
+  兩端綁住的弦，只能用「剛好放得下整數個半波」的形狀振動：一個半波、兩個半波、三個半波……
+  每種形狀有自己的頻率，剛好是最低頻率的 1 倍、2 倍、3 倍……。分離變數法的秘訣，是先假設「形狀不變、只有大小在變」，
+  把一條難的方程拆成兩條第 12 章已經會解的簡單方程。
+\end{simplebox}
+
+\begin{think}[常見誤解：「節點上的弦沒有受力，也沒有能量。」]
+  節點的位移永遠是零，但那裡的弦是傾斜的，張力照樣存在，而且兩旁的弦通過節點互相傳遞力。
+  能量方面，節點附近的弦被拉伸得最厲害（斜率最大），儲存了彈性位能。只是那一點本身沒有動能。
+\end{think}
+
+\begin{think}[常見誤解：「分離變數法找到的 $X(x)G(t)$ 就是所有的解。」]
+  $X(x)G(t)$ 只是\textbf{一種特別的解}：形狀固定的振動。一般的振動（例如撥弦後的真實運動）形狀會不斷改變，不能寫成單一個乘積。
+  但因為方程是線性的，許多個乘積解的\textbf{和}仍然是解——下一節會用傅立葉級數把它們加起來，得到一般解。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{結合傅立葉級數：撥弦與音色}
+\label{sec:ch15-fourier}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節找到了弦的正則模式 $\sin\frac{n\pi x}{L}$，但每一個都是「形狀固定」的特別振動。
+  真實的結他手撥弦時，是把弦拉成一個尖角再放手——這個三角形不是任何一個單一模式。
+  這一節問：\textbf{怎樣用模式描述任意的初始形狀？撥弦的位置怎樣影響音色？}
+  答案是第 17 章的傅立葉級數——這正是傅立葉當年發明它的目的。
+\end{bridge}
+
+\subsection{疊加所有模式}
+
+波動方程和邊界條件都是\textbf{線性}的：兩個解相加仍然是解，乘上常數也仍然是解（\S17.1 的疊加原理）。
+所以把所有模式按任意比例加起來，仍然滿足方程和兩端固定的條件：
+\begin{equation}
+  u(x, t) = \sum_{n=1}^{\infty}\sin\frac{n\pi x}{L}\,\big(C_n\cos\omega_n t + D_n\sin\omega_n t\big),\qquad \omega_n = \frac{n\pi v}{L}
+  \label{eq:ch15-general}
+\end{equation}
+
+\begin{symlist}
+  \sin\frac{n\pi x}{L} & 第 $n$ 個模式的形狀（\S\ref{sec:ch15-separation}）。 \\
+  C_n,\ D_n & 每個模式的「份量」（單位 m），由初始條件決定。$C_n$ 對應初始位移，$D_n$ 對應初始速度。 \\
+  \omega_n & 第 $n$ 個模式的角頻率，是 $\omega_1$ 的 $n$ 倍。 \\
+  \sum_{n=1}^{\infty} & 所有模式的疊加：一般的振動是無限多個駐波同時進行。
+\end{symlist}
+
+\subsection{由初始條件求係數}
+
+\textbf{初始位移。}令 $t = 0$：$\cos 0 = 1$、$\sin 0 = 0$，式 \eqref{eq:ch15-general} 變成
+\[
+  u(x, 0) = \sum_{n=1}^{\infty} C_n\sin\frac{n\pi x}{L} = u_0(x).
+\]
+這正是一個\textbf{傅立葉正弦級數}！要把初始形狀 $u_0(x)$ 寫成 $\sin\frac{n\pi x}{L}$ 的組合，係數由正交性決定（第 17 章）：
+$\sin\frac{m\pi x}{L}$ 和 $\sin\frac{n\pi x}{L}$ 在 $[0, L]$ 上正交（$m \ne n$），而 $\int_0^L\sin^2\frac{n\pi x}{L}\,\dd x = \frac{L}{2}$。所以
+
+\begin{keyidea}[由初始條件求模式的份量]
+  \begin{equation}
+    C_n = \frac{2}{L}\int_0^L u_0(x)\sin\frac{n\pi x}{L}\,\dd x,\qquad
+    D_n = \frac{2}{L\,\omega_n}\int_0^L w_0(x)\sin\frac{n\pi x}{L}\,\dd x
+    \label{eq:ch15-coefficients}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  u_0(x) & 初始形狀（例如撥弦時被拉成的三角形），單位 m。 \\
+  w_0(x) & 初始速度（例如鋼琴的琴槌打在弦上時給的速度），單位 $\si{\metre\per\second}$。 \\
+  \frac{2}{L} & 由「內積 ÷ 長度平方」而來：$\int_0^L\sin^2\frac{n\pi x}{L}\,\dd x = \frac{L}{2}$，倒數是 $\frac{2}{L}$。 \\
+  \frac{1}{\omega_n} & 對 $t$ 微分式 \eqref{eq:ch15-general} 時，$D_n\sin\omega_n t$ 產生因子 $\omega_n$，所以要除回去。
+\end{symlist}
+
+\begin{mathnote}[為什麼只用 $\sin$，不需要 $\cos$？]
+  第 17 章的完整傅立葉級數需要 $\cos$ 和 $\sin$，週期是 $2\pi$（或 $2L$）。這裡弦只有 $[0, L]$ 這一段，而且兩端必須是 0。
+  可以想像把 $u_0$ 做「奇延拓」：在 $[-L, 0]$ 上放一個上下左右都翻轉的副本，得到一個週期 $2L$ 的\textbf{奇函數}。
+  奇函數的傅立葉級數只有 $\sin$ 項（\S17.3 的捷徑），而且每個 $\sin\frac{n\pi x}{L}$ 在 $x = 0$ 和 $x = L$ 自動等於 0，正好滿足邊界條件。
+\end{mathnote}
+
+\conceptcard{模式分解}{modal decomposition}
+{把一個線性系統的任意運動寫成各個正則模式的疊加；每個模式按自己的頻率（或衰減率）獨立演化，係數由初始條件的傅立葉展開決定。}
+{中點撥弦 $= 0.81h\sin\frac{\pi x}{L}\cos\omega_1 t - 0.09h\sin\frac{3\pi x}{L}\cos 3\omega_1 t + \cdots$（下面的例題）；
+ 第 15 章兩個耦合振子的運動 ＝ 兩個正則模式之和。}
+{樂器音色的分析與合成、建築和橋樑的結構動力分析、量子力學把狀態展開成能量本徵態（冊E）、分子的振動光譜。}
+{模式分解像\textbf{把一首合奏拆成分譜}：總譜看起來複雜，但每種樂器（模式）只奏自己的旋律（頻率）；知道每種樂器的音量（係數），就能重現整首合奏。}
+
+\subsection{撥弦：三角形的初始形狀}
+
+\begin{example}[在中點撥弦]
+  長 $L$ 的弦，在中點被拉起高度 $h$，成為一個等腰三角形，然後從靜止放手。求各模式的份量 $C_n$ 和 $D_n$。
+\end{example}
+\begin{solution}
+  \textbf{初始條件：}$u_0(x) = \frac{2h}{L}x$（$0 \le x \le \frac{L}{2}$），$u_0(x) = \frac{2h}{L}(L - x)$（$\frac{L}{2} \le x \le L$）；$w_0 = 0$，所以所有 $D_n = 0$。
+
+  \textbf{計算 $C_n$。}三角形對中點對稱；$\sin\frac{n\pi x}{L}$ 在 $n$ 為偶數時對中點\textbf{反}對稱，積分互相抵消，所以偶數 $n$ 的 $C_n = 0$。
+  奇數 $n$ 時，兩半的貢獻相同，只算左半再乘 2：
+  \[
+    C_n = \frac{2}{L}\cdot 2\int_0^{\frac{L}{2}}\frac{2h}{L}x\sin\frac{n\pi x}{L}\,\dd x .
+  \]
+  令 $k = \frac{n\pi}{L}$，分部積分（第 8 章）：$\int_0^{a} x\sin kx\,\dd x = \left[-\frac{x\cos kx}{k}\right]_0^{a} + \frac{1}{k}\int_0^{a}\cos kx\,\dd x = -\frac{a\cos ka}{k} + \frac{\sin ka}{k^2}$。
+  取 $a = \frac{L}{2}$：$ka = \frac{n\pi}{2}$，奇數 $n$ 時 $\cos\frac{n\pi}{2} = 0$，只剩 $\frac{\sin\frac{n\pi}{2}}{k^2} = \frac{L^2}{n^2\pi^2}\sin\frac{n\pi}{2}$。代回：
+  \[
+    C_n = \frac{8h}{L^2}\cdot\frac{L^2}{n^2\pi^2}\sin\frac{n\pi}{2} = \frac{8h}{n^2\pi^2}\sin\frac{n\pi}{2}.
+  \]
+  $\sin\frac{n\pi}{2}$ 在 $n = 1, 3, 5, 7, \ldots$ 時為 $+1, -1, +1, -1, \ldots$，所以
+  \[
+    u(x, t) = \frac{8h}{\pi^2}\left[\sin\frac{\pi x}{L}\cos\omega_1 t - \frac{1}{9}\sin\frac{3\pi x}{L}\cos 3\omega_1 t + \frac{1}{25}\sin\frac{5\pi x}{L}\cos 5\omega_1 t - \cdots\right].
+  \]
+  檢查：$\frac{8}{\pi^2} \approx 0.81$，所以基音的振幅約 $0.81h$，比 $h$ 小——其餘由泛音補上；在 $x = \frac{L}{2}$、$t = 0$：
+  $\frac{8h}{\pi^2}(1 + \frac{1}{9} + \frac{1}{25} + \cdots) = \frac{8h}{\pi^2}\cdot\frac{\pi^2}{8} = h$ \ensuremath{\checkmark}（用了第 17 章習題 17.8 的 $\sum_{\text{奇}}\frac{1}{n^2} = \frac{\pi^2}{8}$）。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12.5cm, height=6.6cm,
+    xmin=0, xmax=1, ymin=-1.2, ymax=1.3,
+    xlabel={位置 $\frac{x}{L}$}, ylabel={$\frac{u}{h}$},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, at={(1.02,0.5)}, anchor=west, draw=none, row sep=4pt},
+    clip=false]
+  \addplot[qmblue, very thick] coordinates {(0.000,0.0000) (0.005,0.0100) (0.010,0.0200) (0.015,0.0300) (0.020,0.0400) (0.025,0.0500) (0.030,0.0600) (0.035,0.0700) (0.040,0.0800) (0.045,0.0900) (0.050,0.1000) (0.055,0.1100) (0.060,0.1200) (0.065,0.1300) (0.070,0.1400) (0.075,0.1500) (0.080,0.1600) (0.085,0.1700) (0.090,0.1800) (0.095,0.1900) (0.100,0.2000) (0.105,0.2100) (0.110,0.2200) (0.115,0.2300) (0.120,0.2400) (0.125,0.2500) (0.130,0.2600) (0.135,0.2700) (0.140,0.2800) (0.145,0.2900) (0.150,0.3000) (0.155,0.3100) (0.160,0.3200) (0.165,0.3300) (0.170,0.3400) (0.175,0.3500) (0.180,0.3600) (0.185,0.3700) (0.190,0.3800) (0.195,0.3900) (0.200,0.4000) (0.205,0.4100) (0.210,0.4200) (0.215,0.4300) (0.220,0.4400) (0.225,0.4500) (0.230,0.4600) (0.235,0.4700) (0.240,0.4800) (0.245,0.4900) (0.250,0.5000) (0.255,0.5100) (0.260,0.5200) (0.265,0.5300) (0.270,0.5400) (0.275,0.5500) (0.280,0.5600) (0.285,0.5700) (0.290,0.5800) (0.295,0.5900) (0.300,0.6000) (0.305,0.6100) (0.310,0.6200) (0.315,0.6300) (0.320,0.6400) (0.325,0.6500) (0.330,0.6600) (0.335,0.6700) (0.340,0.6800) (0.345,0.6900) (0.350,0.7000) (0.355,0.7100) (0.360,0.7200) (0.365,0.7300) (0.370,0.7400) (0.375,0.7500) (0.380,0.7600) (0.385,0.7700) (0.390,0.7800) (0.395,0.7900) (0.400,0.8000) (0.405,0.8100) (0.410,0.8200) (0.415,0.8300) (0.420,0.8400) (0.425,0.8500) (0.430,0.8600) (0.435,0.8700) (0.440,0.8800) (0.445,0.8900) (0.450,0.9000) (0.455,0.9100) (0.460,0.9200) (0.465,0.9300) (0.470,0.9400) (0.475,0.9500) (0.480,0.9600) (0.485,0.9700) (0.490,0.9799) (0.495,0.9902) (0.500,0.9980) (0.505,0.9902) (0.510,0.9799) (0.515,0.9700) (0.520,0.9600) (0.525,0.9500) (0.530,0.9400) (0.535,0.9300) (0.540,0.9200) (0.545,0.9100) (0.550,0.9000) (0.555,0.8900) (0.560,0.8800) (0.565,0.8700) (0.570,0.8600) (0.575,0.8500) (0.580,0.8400) (0.585,0.8300) (0.590,0.8200) (0.595,0.8100) (0.600,0.8000) (0.605,0.7900) (0.610,0.7800) (0.615,0.7700) (0.620,0.7600) (0.625,0.7500) (0.630,0.7400) (0.635,0.7300) (0.640,0.7200) (0.645,0.7100) (0.650,0.7000) (0.655,0.6900) (0.660,0.6800) (0.665,0.6700) (0.670,0.6600) (0.675,0.6500) (0.680,0.6400) (0.685,0.6300) (0.690,0.6200) (0.695,0.6100) (0.700,0.6000) (0.705,0.5900) (0.710,0.5800) (0.715,0.5700) (0.720,0.5600) (0.725,0.5500) (0.730,0.5400) (0.735,0.5300) (0.740,0.5200) (0.745,0.5100) (0.750,0.5000) (0.755,0.4900) (0.760,0.4800) (0.765,0.4700) (0.770,0.4600) (0.775,0.4500) (0.780,0.4400) (0.785,0.4300) (0.790,0.4200) (0.795,0.4100) (0.800,0.4000) (0.805,0.3900) (0.810,0.3800) (0.815,0.3700) (0.820,0.3600) (0.825,0.3500) (0.830,0.3400) (0.835,0.3300) (0.840,0.3200) (0.845,0.3100) (0.850,0.3000) (0.855,0.2900) (0.860,0.2800) (0.865,0.2700) (0.870,0.2600) (0.875,0.2500) (0.880,0.2400) (0.885,0.2300) (0.890,0.2200) (0.895,0.2100) (0.900,0.2000) (0.905,0.1900) (0.910,0.1800) (0.915,0.1700) (0.920,0.1600) (0.925,0.1500) (0.930,0.1400) (0.935,0.1300) (0.940,0.1200) (0.945,0.1100) (0.950,0.1000) (0.955,0.0900) (0.960,0.0800) (0.965,0.0700) (0.970,0.0600) (0.975,0.0500) (0.980,0.0400) (0.985,0.0300) (0.990,0.0200) (0.995,0.0100) (1.000,0.0000)};
+  \addplot[qmteal, very thick] coordinates {(0.000,0.0000) (0.005,0.0100) (0.010,0.0200) (0.015,0.0300) (0.020,0.0400) (0.025,0.0500) (0.030,0.0600) (0.035,0.0700) (0.040,0.0800) (0.045,0.0900) (0.050,0.1000) (0.055,0.1100) (0.060,0.1200) (0.065,0.1300) (0.070,0.1400) (0.075,0.1500) (0.080,0.1600) (0.085,0.1700) (0.090,0.1800) (0.095,0.1900) (0.100,0.2000) (0.105,0.2100) (0.110,0.2200) (0.115,0.2300) (0.120,0.2400) (0.125,0.2500) (0.130,0.2600) (0.135,0.2700) (0.140,0.2800) (0.145,0.2900) (0.150,0.3000) (0.155,0.3100) (0.160,0.3200) (0.165,0.3300) (0.170,0.3400) (0.175,0.3500) (0.180,0.3600) (0.185,0.3700) (0.190,0.3800) (0.195,0.3900) (0.200,0.4000) (0.205,0.4100) (0.210,0.4200) (0.215,0.4300) (0.220,0.4400) (0.225,0.4500) (0.230,0.4600) (0.235,0.4700) (0.240,0.4800) (0.245,0.4901) (0.250,0.4990) (0.255,0.5001) (0.260,0.5000) (0.265,0.5000) (0.270,0.5000) (0.275,0.5000) (0.280,0.5000) (0.285,0.5000) (0.290,0.5000) (0.295,0.5000) (0.300,0.5000) (0.305,0.5000) (0.310,0.5000) (0.315,0.5000) (0.320,0.5000) (0.325,0.5000) (0.330,0.5000) (0.335,0.5000) (0.340,0.5000) (0.345,0.5000) (0.350,0.5000) (0.355,0.5000) (0.360,0.5000) (0.365,0.5000) (0.370,0.5000) (0.375,0.5000) (0.380,0.5000) (0.385,0.5000) (0.390,0.5000) (0.395,0.5000) (0.400,0.5000) (0.405,0.5000) (0.410,0.5000) (0.415,0.5000) (0.420,0.5000) (0.425,0.5000) (0.430,0.5000) (0.435,0.5000) (0.440,0.5000) (0.445,0.5000) (0.450,0.5000) (0.455,0.5000) (0.460,0.5000) (0.465,0.5000) (0.470,0.5000) (0.475,0.5000) (0.480,0.5000) (0.485,0.5000) (0.490,0.5000) (0.495,0.5000) (0.500,0.5000) (0.505,0.5000) (0.510,0.5000) (0.515,0.5000) (0.520,0.5000) (0.525,0.5000) (0.530,0.5000) (0.535,0.5000) (0.540,0.5000) (0.545,0.5000) (0.550,0.5000) (0.555,0.5000) (0.560,0.5000) (0.565,0.5000) (0.570,0.5000) (0.575,0.5000) (0.580,0.5000) (0.585,0.5000) (0.590,0.5000) (0.595,0.5000) (0.600,0.5000) (0.605,0.5000) (0.610,0.5000) (0.615,0.5000) (0.620,0.5000) (0.625,0.5000) (0.630,0.5000) (0.635,0.5000) (0.640,0.5000) (0.645,0.5000) (0.650,0.5000) (0.655,0.5000) (0.660,0.5000) (0.665,0.5000) (0.670,0.5000) (0.675,0.5000) (0.680,0.5000) (0.685,0.5000) (0.690,0.5000) (0.695,0.5000) (0.700,0.5000) (0.705,0.5000) (0.710,0.5000) (0.715,0.5000) (0.720,0.5000) (0.725,0.5000) (0.730,0.5000) (0.735,0.5000) (0.740,0.5000) (0.745,0.5001) (0.750,0.4990) (0.755,0.4901) (0.760,0.4800) (0.765,0.4700) (0.770,0.4600) (0.775,0.4500) (0.780,0.4400) (0.785,0.4300) (0.790,0.4200) (0.795,0.4100) (0.800,0.4000) (0.805,0.3900) (0.810,0.3800) (0.815,0.3700) (0.820,0.3600) (0.825,0.3500) (0.830,0.3400) (0.835,0.3300) (0.840,0.3200) (0.845,0.3100) (0.850,0.3000) (0.855,0.2900) (0.860,0.2800) (0.865,0.2700) (0.870,0.2600) (0.875,0.2500) (0.880,0.2400) (0.885,0.2300) (0.890,0.2200) (0.895,0.2100) (0.900,0.2000) (0.905,0.1900) (0.910,0.1800) (0.915,0.1700) (0.920,0.1600) (0.925,0.1500) (0.930,0.1400) (0.935,0.1300) (0.940,0.1200) (0.945,0.1100) (0.950,0.1000) (0.955,0.0900) (0.960,0.0800) (0.965,0.0700) (0.970,0.0600) (0.975,0.0500) (0.980,0.0400) (0.985,0.0300) (0.990,0.0200) (0.995,0.0100) (1.000,0.0000)};
+  \addplot[qmgreen, very thick] coordinates {(0.000,0.0000) (0.005,-0.0000) (0.010,-0.0000) (0.015,0.0000) (0.020,0.0000) (0.025,0.0000) (0.030,0.0000) (0.035,0.0000) (0.040,0.0000) (0.045,0.0000) (0.050,0.0000) (0.055,0.0000) (0.060,0.0000) (0.065,0.0000) (0.070,0.0000) (0.075,0.0000) (0.080,0.0000) (0.085,0.0000) (0.090,0.0000) (0.095,0.0000) (0.100,0.0000) (0.105,-0.0000) (0.110,-0.0000) (0.115,0.0000) (0.120,0.0000) (0.125,0.0000) (0.130,0.0000) (0.135,0.0000) (0.140,-0.0000) (0.145,-0.0000) (0.150,0.0000) (0.155,0.0000) (0.160,0.0000) (0.165,0.0000) (0.170,0.0000) (0.175,0.0000) (0.180,0.0000) (0.185,0.0000) (0.190,0.0000) (0.195,0.0000) (0.200,0.0000) (0.205,0.0000) (0.210,0.0000) (0.215,0.0000) (0.220,0.0000) (0.225,0.0000) (0.230,-0.0000) (0.235,0.0000) (0.240,0.0000) (0.245,0.0000) (0.250,0.0000) (0.255,0.0000) (0.260,0.0000) (0.265,0.0000) (0.270,0.0000) (0.275,0.0000) (0.280,0.0000) (0.285,0.0000) (0.290,0.0000) (0.295,0.0000) (0.300,0.0000) (0.305,0.0000) (0.310,0.0000) (0.315,0.0000) (0.320,0.0000) (0.325,0.0000) (0.330,0.0000) (0.335,0.0000) (0.340,0.0000) (0.345,0.0000) (0.350,0.0000) (0.355,0.0000) (0.360,0.0000) (0.365,0.0000) (0.370,0.0000) (0.375,0.0000) (0.380,0.0000) (0.385,0.0000) (0.390,0.0000) (0.395,0.0000) (0.400,0.0000) (0.405,0.0000) (0.410,0.0000) (0.415,0.0000) (0.420,0.0000) (0.425,0.0000) (0.430,0.0000) (0.435,0.0000) (0.440,0.0000) (0.445,0.0000) (0.450,0.0000) (0.455,0.0000) (0.460,0.0000) (0.465,0.0000) (0.470,0.0000) (0.475,0.0000) (0.480,0.0000) (0.485,-0.0000) (0.490,-0.0000) (0.495,-0.0000) (0.500,0.0000) (0.505,-0.0000) (0.510,-0.0000) (0.515,0.0000) (0.520,0.0000) (0.525,0.0000) (0.530,0.0000) (0.535,0.0000) (0.540,0.0000) (0.545,0.0000) (0.550,0.0000) (0.555,0.0000) (0.560,0.0000) (0.565,0.0000) (0.570,0.0000) (0.575,0.0000) (0.580,0.0000) (0.585,0.0000) (0.590,0.0000) (0.595,0.0000) (0.600,0.0000) (0.605,0.0000) (0.610,0.0000) (0.615,0.0000) (0.620,0.0000) (0.625,0.0000) (0.630,0.0000) (0.635,0.0000) (0.640,0.0000) (0.645,0.0000) (0.650,0.0000) (0.655,0.0000) (0.660,0.0000) (0.665,0.0000) (0.670,0.0000) (0.675,0.0000) (0.680,0.0000) (0.685,0.0000) (0.690,0.0000) (0.695,0.0000) (0.700,0.0000) (0.705,0.0000) (0.710,0.0000) (0.715,0.0000) (0.720,0.0000) (0.725,0.0000) (0.730,0.0000) (0.735,0.0000) (0.740,0.0000) (0.745,0.0000) (0.750,0.0000) (0.755,0.0000) (0.760,0.0000) (0.765,0.0000) (0.770,0.0000) (0.775,0.0000) (0.780,0.0000) (0.785,0.0000) (0.790,0.0000) (0.795,0.0000) (0.800,0.0000) (0.805,0.0000) (0.810,0.0000) (0.815,0.0000) (0.820,0.0000) (0.825,0.0000) (0.830,0.0000) (0.835,0.0000) (0.840,0.0000) (0.845,0.0000) (0.850,0.0000) (0.855,0.0000) (0.860,0.0000) (0.865,0.0000) (0.870,0.0000) (0.875,0.0000) (0.880,0.0000) (0.885,0.0000) (0.890,0.0000) (0.895,0.0000) (0.900,0.0000) (0.905,0.0000) (0.910,0.0000) (0.915,0.0000) (0.920,0.0000) (0.925,0.0000) (0.930,0.0000) (0.935,0.0000) (0.940,0.0000) (0.945,0.0000) (0.950,0.0000) (0.955,0.0000) (0.960,0.0000) (0.965,0.0000) (0.970,0.0000) (0.975,0.0000) (0.980,0.0000) (0.985,0.0000) (0.990,0.0000) (0.995,0.0000) (1.000,0.0000)};
+  \addplot[qmorange, very thick] coordinates {(0.000,0.0000) (0.005,-0.0100) (0.010,-0.0200) (0.015,-0.0300) (0.020,-0.0400) (0.025,-0.0500) (0.030,-0.0600) (0.035,-0.0700) (0.040,-0.0800) (0.045,-0.0900) (0.050,-0.1000) (0.055,-0.1100) (0.060,-0.1200) (0.065,-0.1300) (0.070,-0.1400) (0.075,-0.1500) (0.080,-0.1600) (0.085,-0.1700) (0.090,-0.1800) (0.095,-0.1900) (0.100,-0.2000) (0.105,-0.2100) (0.110,-0.2200) (0.115,-0.2300) (0.120,-0.2400) (0.125,-0.2500) (0.130,-0.2600) (0.135,-0.2700) (0.140,-0.2800) (0.145,-0.2900) (0.150,-0.3000) (0.155,-0.3100) (0.160,-0.3200) (0.165,-0.3300) (0.170,-0.3400) (0.175,-0.3500) (0.180,-0.3600) (0.185,-0.3700) (0.190,-0.3800) (0.195,-0.3900) (0.200,-0.4000) (0.205,-0.4100) (0.210,-0.4200) (0.215,-0.4300) (0.220,-0.4400) (0.225,-0.4500) (0.230,-0.4600) (0.235,-0.4700) (0.240,-0.4800) (0.245,-0.4901) (0.250,-0.4990) (0.255,-0.5001) (0.260,-0.5000) (0.265,-0.5000) (0.270,-0.5000) (0.275,-0.5000) (0.280,-0.5000) (0.285,-0.5000) (0.290,-0.5000) (0.295,-0.5000) (0.300,-0.5000) (0.305,-0.5000) (0.310,-0.5000) (0.315,-0.5000) (0.320,-0.5000) (0.325,-0.5000) (0.330,-0.5000) (0.335,-0.5000) (0.340,-0.5000) (0.345,-0.5000) (0.350,-0.5000) (0.355,-0.5000) (0.360,-0.5000) (0.365,-0.5000) (0.370,-0.5000) (0.375,-0.5000) (0.380,-0.5000) (0.385,-0.5000) (0.390,-0.5000) (0.395,-0.5000) (0.400,-0.5000) (0.405,-0.5000) (0.410,-0.5000) (0.415,-0.5000) (0.420,-0.5000) (0.425,-0.5000) (0.430,-0.5000) (0.435,-0.5000) (0.440,-0.5000) (0.445,-0.5000) (0.450,-0.5000) (0.455,-0.5000) (0.460,-0.5000) (0.465,-0.5000) (0.470,-0.5000) (0.475,-0.5000) (0.480,-0.5000) (0.485,-0.5000) (0.490,-0.5000) (0.495,-0.5000) (0.500,-0.5000) (0.505,-0.5000) (0.510,-0.5000) (0.515,-0.5000) (0.520,-0.5000) (0.525,-0.5000) (0.530,-0.5000) (0.535,-0.5000) (0.540,-0.5000) (0.545,-0.5000) (0.550,-0.5000) (0.555,-0.5000) (0.560,-0.5000) (0.565,-0.5000) (0.570,-0.5000) (0.575,-0.5000) (0.580,-0.5000) (0.585,-0.5000) (0.590,-0.5000) (0.595,-0.5000) (0.600,-0.5000) (0.605,-0.5000) (0.610,-0.5000) (0.615,-0.5000) (0.620,-0.5000) (0.625,-0.5000) (0.630,-0.5000) (0.635,-0.5000) (0.640,-0.5000) (0.645,-0.5000) (0.650,-0.5000) (0.655,-0.5000) (0.660,-0.5000) (0.665,-0.5000) (0.670,-0.5000) (0.675,-0.5000) (0.680,-0.5000) (0.685,-0.5000) (0.690,-0.5000) (0.695,-0.5000) (0.700,-0.5000) (0.705,-0.5000) (0.710,-0.5000) (0.715,-0.5000) (0.720,-0.5000) (0.725,-0.5000) (0.730,-0.5000) (0.735,-0.5000) (0.740,-0.5000) (0.745,-0.5001) (0.750,-0.4990) (0.755,-0.4901) (0.760,-0.4800) (0.765,-0.4700) (0.770,-0.4600) (0.775,-0.4500) (0.780,-0.4400) (0.785,-0.4300) (0.790,-0.4200) (0.795,-0.4100) (0.800,-0.4000) (0.805,-0.3900) (0.810,-0.3800) (0.815,-0.3700) (0.820,-0.3600) (0.825,-0.3500) (0.830,-0.3400) (0.835,-0.3300) (0.840,-0.3200) (0.845,-0.3100) (0.850,-0.3000) (0.855,-0.2900) (0.860,-0.2800) (0.865,-0.2700) (0.870,-0.2600) (0.875,-0.2500) (0.880,-0.2400) (0.885,-0.2300) (0.890,-0.2200) (0.895,-0.2100) (0.900,-0.2000) (0.905,-0.1900) (0.910,-0.1800) (0.915,-0.1700) (0.920,-0.1600) (0.925,-0.1500) (0.930,-0.1400) (0.935,-0.1300) (0.940,-0.1200) (0.945,-0.1100) (0.950,-0.1000) (0.955,-0.0900) (0.960,-0.0800) (0.965,-0.0700) (0.970,-0.0600) (0.975,-0.0500) (0.980,-0.0400) (0.985,-0.0300) (0.990,-0.0200) (0.995,-0.0100) (1.000,-0.0000)};
+  \addplot[qmred, very thick] coordinates {(0.000,0.0000) (0.005,-0.0100) (0.010,-0.0200) (0.015,-0.0300) (0.020,-0.0400) (0.025,-0.0500) (0.030,-0.0600) (0.035,-0.0700) (0.040,-0.0800) (0.045,-0.0900) (0.050,-0.1000) (0.055,-0.1100) (0.060,-0.1200) (0.065,-0.1300) (0.070,-0.1400) (0.075,-0.1500) (0.080,-0.1600) (0.085,-0.1700) (0.090,-0.1800) (0.095,-0.1900) (0.100,-0.2000) (0.105,-0.2100) (0.110,-0.2200) (0.115,-0.2300) (0.120,-0.2400) (0.125,-0.2500) (0.130,-0.2600) (0.135,-0.2700) (0.140,-0.2800) (0.145,-0.2900) (0.150,-0.3000) (0.155,-0.3100) (0.160,-0.3200) (0.165,-0.3300) (0.170,-0.3400) (0.175,-0.3500) (0.180,-0.3600) (0.185,-0.3700) (0.190,-0.3800) (0.195,-0.3900) (0.200,-0.4000) (0.205,-0.4100) (0.210,-0.4200) (0.215,-0.4300) (0.220,-0.4400) (0.225,-0.4500) (0.230,-0.4600) (0.235,-0.4700) (0.240,-0.4800) (0.245,-0.4900) (0.250,-0.5000) (0.255,-0.5100) (0.260,-0.5200) (0.265,-0.5300) (0.270,-0.5400) (0.275,-0.5500) (0.280,-0.5600) (0.285,-0.5700) (0.290,-0.5800) (0.295,-0.5900) (0.300,-0.6000) (0.305,-0.6100) (0.310,-0.6200) (0.315,-0.6300) (0.320,-0.6400) (0.325,-0.6500) (0.330,-0.6600) (0.335,-0.6700) (0.340,-0.6800) (0.345,-0.6900) (0.350,-0.7000) (0.355,-0.7100) (0.360,-0.7200) (0.365,-0.7300) (0.370,-0.7400) (0.375,-0.7500) (0.380,-0.7600) (0.385,-0.7700) (0.390,-0.7800) (0.395,-0.7900) (0.400,-0.8000) (0.405,-0.8100) (0.410,-0.8200) (0.415,-0.8300) (0.420,-0.8400) (0.425,-0.8500) (0.430,-0.8600) (0.435,-0.8700) (0.440,-0.8800) (0.445,-0.8900) (0.450,-0.9000) (0.455,-0.9100) (0.460,-0.9200) (0.465,-0.9300) (0.470,-0.9400) (0.475,-0.9500) (0.480,-0.9600) (0.485,-0.9700) (0.490,-0.9799) (0.495,-0.9902) (0.500,-0.9980) (0.505,-0.9902) (0.510,-0.9799) (0.515,-0.9700) (0.520,-0.9600) (0.525,-0.9500) (0.530,-0.9400) (0.535,-0.9300) (0.540,-0.9200) (0.545,-0.9100) (0.550,-0.9000) (0.555,-0.8900) (0.560,-0.8800) (0.565,-0.8700) (0.570,-0.8600) (0.575,-0.8500) (0.580,-0.8400) (0.585,-0.8300) (0.590,-0.8200) (0.595,-0.8100) (0.600,-0.8000) (0.605,-0.7900) (0.610,-0.7800) (0.615,-0.7700) (0.620,-0.7600) (0.625,-0.7500) (0.630,-0.7400) (0.635,-0.7300) (0.640,-0.7200) (0.645,-0.7100) (0.650,-0.7000) (0.655,-0.6900) (0.660,-0.6800) (0.665,-0.6700) (0.670,-0.6600) (0.675,-0.6500) (0.680,-0.6400) (0.685,-0.6300) (0.690,-0.6200) (0.695,-0.6100) (0.700,-0.6000) (0.705,-0.5900) (0.710,-0.5800) (0.715,-0.5700) (0.720,-0.5600) (0.725,-0.5500) (0.730,-0.5400) (0.735,-0.5300) (0.740,-0.5200) (0.745,-0.5100) (0.750,-0.5000) (0.755,-0.4900) (0.760,-0.4800) (0.765,-0.4700) (0.770,-0.4600) (0.775,-0.4500) (0.780,-0.4400) (0.785,-0.4300) (0.790,-0.4200) (0.795,-0.4100) (0.800,-0.4000) (0.805,-0.3900) (0.810,-0.3800) (0.815,-0.3700) (0.820,-0.3600) (0.825,-0.3500) (0.830,-0.3400) (0.835,-0.3300) (0.840,-0.3200) (0.845,-0.3100) (0.850,-0.3000) (0.855,-0.2900) (0.860,-0.2800) (0.865,-0.2700) (0.870,-0.2600) (0.875,-0.2500) (0.880,-0.2400) (0.885,-0.2300) (0.890,-0.2200) (0.895,-0.2100) (0.900,-0.2000) (0.905,-0.1900) (0.910,-0.1800) (0.915,-0.1700) (0.920,-0.1600) (0.925,-0.1500) (0.930,-0.1400) (0.935,-0.1300) (0.940,-0.1200) (0.945,-0.1100) (0.950,-0.1000) (0.955,-0.0900) (0.960,-0.0800) (0.965,-0.0700) (0.970,-0.0600) (0.975,-0.0500) (0.980,-0.0400) (0.985,-0.0300) (0.990,-0.0200) (0.995,-0.0100) (1.000,-0.0000)};
+  \legend{$t = 0$, 八分之一週期, 四分之一週期, 八分之三週期, 半週期}
+  \node[font=\scriptsize, anchor=south, fill=white, inner sep=1pt] at (axis cs:0.5,1.02) {① 放手前：三角形};
+  \node[font=\scriptsize, anchor=south, fill=white, inner sep=1pt] at (axis cs:0.5,0.55) {② 梯形};
+  \node[font=\scriptsize, anchor=south west, fill=white, inner sep=1pt] at (axis cs:0.6,0.06) {③ $\frac{P}{4}$：平直};
+  \node[font=\scriptsize, anchor=north, fill=white, inner sep=1pt] at (axis cs:0.5,-1.02) {④ 半週期：倒轉的三角形};
+\end{axis}
+\end{tikzpicture}
+\caption{在中點撥弦後，弦在半個基音週期 $P = \frac{1}{f_1}$ 內的形狀（由 199 項傅立葉級數以 python 計算）。
+① $t = 0$ 是三角形；② 之後弦不是「一起」擺動，而是尖角分成兩個，沿弦向兩端跑去，中間形成平頂的梯形——這正是達朗貝爾解的兩個行波；
+③ 四分之一週期時弦完全平直（但每一點都在高速運動）；④ 半週期時變成倒轉的三角形，之後再按相反的過程回到起點。}
+\label{fig:ch15-pluck}
+\end{figure}
+
+讀圖 \ref{fig:ch15-pluck}：撥弦的運動\textbf{不是}「三角形整體上下擺動」，而是兩個尖角在弦上來回奔跑。
+這個令人意外的結果，由兩種完全不同的方法（達朗貝爾的行波、傅立葉的駐波疊加）給出一模一樣的答案——
+兩種描述是同一件事的兩面，就像第 17 章的「時間世界」和「頻率世界」。
+
+\subsection{撥弦的位置決定音色}
+
+在一般位置 $x = p$ 撥弦（三角形的頂點在 $p$），同樣的計算給出
+\begin{equation}
+  C_n = \frac{2hL^2}{n^2\pi^2\,p\,(L - p)}\sin\frac{n\pi p}{L}
+  \label{eq:ch15-pluck-p}
+\end{equation}
+
+\begin{symlist}
+  p & 撥弦點離一端的距離，$0 < p < L$。 \\
+  h & 撥弦時拉起的高度，單位 m。 \\
+  \frac{1}{n^2} & 泛音的份量按 $\frac{1}{n^2}$ 下降：三角形只有尖角（斜率跳躍），和第 17 章三角波的規律相同。 \\
+  \sin\frac{n\pi p}{L} & 關鍵因子：若撥弦點剛好是第 $n$ 個模式的\textbf{節點}（$\frac{np}{L}$ 為整數），這個模式\textbf{完全不會被激發}。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{pax/.style={
+    width=7.4cm, height=5cm, ymin=0, ymax=1.2, xmin=0.3, xmax=10.7,
+    xtick={1,2,3,4,5,6,7,8,9,10}, ybar, bar width=5pt,
+    xlabel={模式 $n$}, 
+    tick label style={font=\scriptsize}, label style={font=\small},
+    title style={font=\small}, clip=false}}
+\begin{axis}[pax, ylabel={相對振幅 $\frac{|C_n|}{|C_1|}$}, title={(a) 在中點撥（$p = \frac{L}{2}$）}]
+  \addplot[fill=qmblue!60, draw=qmblue] coordinates {(1,1) (2,0) (3,0.1111) (4,0) (5,0.04) (6,0) (7,0.0204) (8,0) (9,0.0123) (10,0)};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:2.5,0.7) {① 偶數模式全部消失};
+\end{axis}
+\begin{axis}[pax, xshift=7.9cm, title={(b) 近琴橋撥（$p = \frac{L}{10}$）}]
+  \addplot[fill=qmorange!60, draw=qmorange] coordinates {(1,1) (2,0.4755) (3,0.2909) (4,0.1924) (5,0.1294) (6,0.0855) (7,0.0534) (8,0.0297) (9,0.0123) (10,0)};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:3.5,0.7) {② 泛音豐富，聲音明亮};
+  \node[font=\scriptsize, anchor=south, fill=white, inner sep=1pt] at (axis cs:10,0.12) {③ $n = 10$};
+\end{axis}
+\end{tikzpicture}
+\caption{撥弦位置決定各模式的份量（由式 \eqref{eq:ch15-pluck-p} 以 python 計算）。(a) 在中點撥：① 所有偶數模式在中點都是節點，完全沒有被激發；泛音很弱，聲音圓潤。
+(b) 在離琴橋十分之一弦長處撥：② 泛音強得多，聲音明亮尖銳；③ 第 10 個模式在 $x = \frac{L}{10}$ 有節點，所以它（和 20、30……）消失。}
+\label{fig:ch15-pluck-spectrum}
+\end{figure}
+
+\begin{example}[功率在泛音間的分配]
+  一個模式的振動能量與 $\omega_n^2 C_n^2 \propto n^2 C_n^2$ 成正比（冊B 會推導：能量正比於「頻率 × 振幅」的平方）。
+  在中點撥弦時，基音佔總能量的多少？在 $\frac{L}{10}$ 處撥呢？
+\end{example}
+\begin{solution}
+  中點撥：$C_n \propto\frac{1}{n^2}$（奇數 $n$），所以 $n^2 C_n^2 \propto\frac{1}{n^2}$。基音的比例
+  \[
+    \frac{1}{1 + \frac{1}{9} + \frac{1}{25} + \cdots} = \frac{1}{\frac{\pi^2}{8}} = \frac{8}{\pi^2} \approx 81\%
+  \]
+  ——和第 17 章方波基音的功率比例一模一樣（因為三角形的斜率就是方波！）。
+
+  $\frac{L}{10}$ 處撥：python 把式 \eqref{eq:ch15-pluck-p} 的前 4000 項加起來，基音只佔約 $22\%$，前三個模式合共約 $57\%$。
+  其餘近一半的能量分散在高次泛音。結他手說「近琴橋彈聲音比較『亮』」，物理原因就在這裡。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}這一節完成了傅立葉的整個計劃：\textbf{(1) 用分離變數找出模式；(2) 用傅立葉級數把初始條件拆成模式；(3) 每個模式獨立地按自己的頻率演化；(4) 加起來得到任何時刻的答案。}
+這套「模式分解」是物理學最通用的方法之一：耦合振子（第 15 章）、弦、鼓、空氣柱、原子中的電子（冊E）、甚至量子場論，都用同一個思路。
+
+\medskip
+\textbf{接近的例子：}結他、豎琴、大鍵琴（用撥子撥弦），它們的音色差異有很大部分來自撥弦位置和撥的方式。
+
+\textbf{違反的例子：}小提琴用弓拉弦，弓和弦之間的摩擦是非線性的「黏滑」過程，弦的運動不是單純的自由振動，而是一個持續被驅動的鋸齒形（第 17 章圖 17.3）。
+
+\textbf{科技應用：}電子合成器用「物理建模」的方法，直接解弦的波動方程來模擬真實樂器的聲音；工程師用同樣的模式分解分析電纜、吊橋拉索被撞擊後的振動。
+\end{physmeaning}
+
+\begin{simplebox}
+  撥出的三角形可以拆成很多個正弦形狀的模式（傅立葉級數），每個模式各自用自己的頻率振動（泛音）。
+  在哪裡撥，決定了每個泛音有多少：在中間撥，偶數泛音全沒有；近琴橋撥，高泛音特別多，聲音就更明亮。
+\end{simplebox}
+
+\begin{think}[常見誤解：「撥弦後，弦像一個三角形那樣整體上下擺動。」]
+  圖 \ref{fig:ch15-pluck} 顯示，三角形的尖角會分開、沿弦奔跑，形狀在三角形、梯形、直線之間變化。
+  這已經被高速攝影證實。原因是各模式的頻率不同，它們的相對相位不斷改變，疊加出的形狀也不斷改變。
+\end{think}
+
+\begin{think}[常見誤解：「弦上有無限多個模式，所以聲音有無限多個頻率，應該是雜音。」]
+  所有模式的頻率都是基頻的\textbf{整數倍}，所以它們的和仍然是週期函數，週期就是基音的週期（第 17 章）。
+  耳朵聽到的是一個清晰的音高，加上由泛音比例決定的音色。只有頻率\textbf{不是}整數倍時（例如鼓、鐘），聲音才會失去清晰的音高。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{擴散（熱）方程：會衰減而不會振動的模式}
+\label{sec:ch15-heat}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  弦的問題示範了完整的方法：推導方程、分離變數、找出模式、用傅立葉級數組合。
+  現在回到傅立葉 1807 年真正想解的問題：熱在金屬中怎樣傳導。這一節問：
+  \textbf{熱方程是怎樣來的？同樣的方法解出來，和弦有什麼根本的不同？}
+\end{bridge}
+
+\subsection{推導：傅立葉定律加上能量守恆}
+
+\textbf{第一個實驗事實：熱由熱的地方流向冷的地方，溫度差越陡，流得越快。}傅立葉把它寫成：
+
+\begin{definition}[傅立葉熱傳導定律]
+  \begin{equation}
+    q = -\kappa\,\frac{\partial T}{\partial x}
+    \label{eq:ch15-fourier-law}
+  \end{equation}
+\end{definition}
+
+\begin{symlist}
+  q & \kw{熱通量}{heat flux}：每秒、每平方公尺截面流過的熱量，單位 $\si{\watt\per\metre\squared}$。$q > 0$ 表示熱向 $+x$ 方向流。 \\
+  \kappa & \kw{熱導率}{thermal conductivity}（讀作 kappa），單位 $\si{\watt\per\metre\per\kelvin}$，材料性質（實驗量）。銅約 400，玻璃約 1，空氣約 0.026。 \\
+  \frac{\partial T}{\partial x} & 溫度的「坡度」，單位 $\si{\kelvin\per\metre}$。 \\
+  - & 負號：熱往「下坡」流。溫度向右升高（坡度為正）時，熱向左流（$q < 0$）。
+\end{symlist}
+
+\conceptcard{熱傳導（傅立葉定律）}{heat conduction, Fourier's law}
+{熱通量與溫度梯度成正比、方向相反：溫度差越陡，熱流越快，而且總是由熱流向冷。}
+{銅的 $\kappa \approx 400\ \si{\watt\per\metre\per\kelvin}$，所以銅鍋受熱均勻；雙層玻璃之間的空氣 $\kappa \approx 0.026$，隔熱效果好；
+ 一塊厚 $1\ \mathrm{cm}$、面積 $1\ \mathrm{m}^2$ 的玻璃（$\kappa \approx 1$），兩面相差 $10$ °C 時每秒約流過 $1000\ \mathrm{J}$ 的熱（$q = 1\times\frac{10}{0.01}$）。}
+{建築物的隔熱與節能、電腦 CPU 的散熱片和導熱膏、保溫壺、太空船的隔熱盾。}
+{熱傳導像\textbf{水由高處流向低處}：溫度就是「水位」，坡度越陡，流得越急；平地上（溫度均勻）就不再流動。}
+
+\textbf{第二個事實：能量守恆。}考慮棒上 $x$ 到 $x + \Delta x$ 的一小段（截面積 $A$，圖 \ref{fig:ch15-heat-slab}）。
+\begin{enumerate}
+  \item 每秒\textbf{流入}的熱：左邊流入 $A\,q(x)$，右邊流出 $A\,q(x + \Delta x)$，淨流入 $A\,[q(x) - q(x + \Delta x)]$。
+  \item 這些熱令這一小段變熱：質量 $\rho A\Delta x$，比熱 $c$（每公斤升高 1 K 需要的熱量），每秒吸收的熱是 $\rho A\Delta x\,c\,\frac{\partial T}{\partial t}$。
+  \item 兩者相等（沒有其他熱源）：$\rho c A\Delta x\,\frac{\partial T}{\partial t} = A\,[q(x) - q(x + \Delta x)]$。
+  \item 除以 $A\Delta x$，令 $\Delta x \to 0$：右邊變成 $-\frac{\partial q}{\partial x}$。代入傅立葉定律 $q = -\kappa\frac{\partial T}{\partial x}$：
+        $\rho c\,\frac{\partial T}{\partial t} = \kappa\,\frac{\partial^2 T}{\partial x^2}$。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+  \shade[left color=qmred!55, right color=qmblue!25] (0,0) rectangle (10,1.2);
+  \draw[thick] (0,0) rectangle (10,1.2);
+  \fill[qmorange!35, opacity=0.8] (4,0) rectangle (6,1.2);
+  \draw[very thick, qmorange] (4,0) rectangle (6,1.2);
+  \draw[->, line width=2.2pt, qmred] (2.4,0.6) -- (3.9,0.6);
+  \node[font=\small, above, text=qmred] at (2.2,1.25) {① 流入 $A\,q(x)$};
+  \draw[->, line width=1.4pt, qmred] (6.1,0.6) -- (7.6,0.6);
+  \node[font=\small, above, text=qmred] at (7.9,1.25) {② 流出 $A\,q(x + \Delta x)$};
+  \node[font=\small, align=center] at (5,-0.55) {③ 質量 $\rho A\,\Delta x$，比熱 $c$};
+  \draw[<->] (4,1.5) -- node[above, font=\small] {$\Delta x$} (6,1.5);
+  \node[font=\small] at (0.6,-0.4) {熱};
+  \node[font=\small] at (9.4,-0.4) {冷};
+  \node[font=\scriptsize] at (5,-1.35) {④ 流入比流出多（箭頭粗細不同），這一小段就變熱};
+\end{tikzpicture}
+\caption{熱方程的推導：棒上一小段（橙色）的熱量收支。① 由左邊流入的熱；② 由右邊流出的熱；③ 這一小段的質量和比熱決定它升溫的難易；
+④ 淨流入的熱全部用來升溫（能量守恆）：$\rho c A\,\Delta x\,\frac{\partial T}{\partial t} = A\,[q(x) - q(x + \Delta x)]$。}
+\label{fig:ch15-heat-slab}
+\end{figure}
+
+\begin{keyidea}[熱（擴散）方程]
+  \begin{equation}
+    \frac{\partial T}{\partial t} = D\,\frac{\partial^2 T}{\partial x^2},\qquad D = \frac{\kappa}{\rho c}
+    \label{eq:ch15-heat}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  T(x, t) & 溫度，單位 K（或 °C，溫度\textbf{差}在兩種單位下數值相同）。 \\
+  \frac{\partial T}{\partial t} & 某一點升溫（正）或降溫（負）的速率，單位 $\si{\kelvin\per\second}$。 \\
+  D & \kw{熱擴散率}{thermal diffusivity}，單位 $\si{\metre\squared\per\second}$。由熱導率 $\kappa$、密度 $\rho$（$\si{\kilogram\per\metre\cubed}$）、比熱 $c$（$\si{\joule\per\kilogram\per\kelvin}$）決定。 \\
+  \frac{\partial^2 T}{\partial x^2} & 溫度曲線的彎曲程度，單位 $\si{\kelvin\per\metre\squared}$。
+\end{symlist}
+
+\textbf{讀懂熱方程：}溫度曲線向上彎（U 形，一個「冷谷」）的地方，兩旁比它熱，熱從兩邊流進來，所以它會升溫；
+向下彎（\ensuremath{\cap} 形，一個「熱點」）的地方會降溫。直線（沒有彎曲）的地方，流入等於流出，溫度不變。
+\textbf{熱方程抹平一切起伏。}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+材料 & 熱擴散率 $D$（$\si{\metre\squared\per\second}$，約） & 熱擴散 $1\ \mathrm{cm}$ 的時間 $\frac{L^2}{D}$（約） \\
+\midrule
+銅 & $1.1\times 10^{-4}$ & $1\ \mathrm{s}$ \\
+鋁 & $9.7\times 10^{-5}$ & $1\ \mathrm{s}$ \\
+鋼 & $1.2\times 10^{-5}$ & $8\ \mathrm{s}$ \\
+空氣（靜止） & $2.2\times 10^{-5}$ & $5\ \mathrm{s}$ \\
+泥土 & $5\times 10^{-7}$ & $3\ \mathrm{min}$ \\
+水 & $1.4\times 10^{-7}$ & $12\ \mathrm{min}$ \\
+木 & $1\times 10^{-7}$ & $17\ \mathrm{min}$ \\
+糖分子在水中（分子擴散） & $5\times 10^{-10}$ & 約 $2\ \text{日}$ \\
+\bottomrule
+\end{tabular}
+\caption{一些熱擴散率和分子擴散係數（常溫附近的典型值，實際隨成分而變）。最右欄是數量級估計（第 1 章），用 python 計算後取整。}
+\label{tab:ch15-diffusivity}
+\end{table}
+
+\conceptcard{擴散}{diffusion}
+{某種量（熱、分子、粒子）由高濃度處自發地流向低濃度處，使分布逐漸變得均勻的過程。它由擴散方程 $u_t = D\,u_{xx}$ 描述。}
+{熱在銅棒中傳導；一滴墨水在靜水中慢慢散開；香水的氣味在不通風的房間中傳開；中子在核反應堆中擴散；
+ 糖在不攪拌的茶中要一兩日才能均勻（表 \ref{tab:ch15-diffusivity}）。}
+{散熱片和隔熱材料的設計、烹飪時間的估算、半導體晶片的「摻雜」（高溫下讓雜質原子擴散進矽晶體）、藥物在身體組織中的傳送、金融的期權定價。}
+{擴散像\textbf{港鐵車廂的乘客}：門一開，擠在門口的人會自然地向車廂較空的地方走，直到整個車廂都差不多一樣擠。沒有人指揮，但整體效果就是由擠的地方流向鬆的地方。}
+
+\subsection{分離變數：衰減的模式}
+
+一根長 $L$ 的鐵棒，兩端插在冰水中：$T(0, t) = T(L, t) = 0$。照弦的做法，令 $T = X(x)\,G(t)$，代入熱方程：
+\[
+  X\,G' = D\,X''\,G \quad\Longrightarrow\quad \frac{G'}{D\,G} = \frac{X''}{X} = -k^2 .
+\]
+\textbf{空間部分}和弦\textbf{完全一樣}：$X'' = -k^2 X$，加上兩端為 0，得 $X_n = \sin\frac{n\pi x}{L}$，$k_n = \frac{n\pi}{L}$。
+
+\textbf{時間部分}不同了：$G' = -Dk^2 G$ 是\textbf{一階}方程（第 12 章的放射性衰變形式），解是指數衰減，\textbf{不是}振動：
+\[
+  G_n(t) = \ee^{-Dk_n^2 t} = \ee^{-\frac{t}{\tau_n}}.
+\]
+疊加所有模式，並用傅立葉正弦級數配合初始溫度 $T_0(x)$：
+
+\begin{keyidea}[兩端固定為 0 度的棒的溫度]
+  \begin{equation}
+    T(x, t) = \sum_{n=1}^{\infty} B_n\,\sin\frac{n\pi x}{L}\;\ee^{-\frac{t}{\tau_n}},\qquad
+    \tau_n = \frac{L^2}{n^2\pi^2 D},\qquad B_n = \frac{2}{L}\int_0^L T_0(x)\sin\frac{n\pi x}{L}\,\dd x
+    \label{eq:ch15-heat-series}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  B_n & 第 $n$ 個模式的初始份量，由初始溫度分布 $T_0(x)$ 的傅立葉正弦係數決定（和式 \eqref{eq:ch15-coefficients} 一樣）。 \\
+  \tau_n & 第 $n$ 個模式的\kw{衰減時間}{decay time}，單位 s：經過 $\tau_n$，這個模式的振幅降到原來的 $\frac{1}{\ee} \approx 37\%$。 \\
+  n^2 & 衰減時間和 $n^2$ 成反比：第 3 個模式比基本模式快 9 倍消失，第 10 個快 100 倍。 \\
+  \frac{L^2}{D} & 整個系統的特徵時間。棒長加倍，冷卻時間變成 4 倍。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=12.5cm, height=6.6cm,
+    xmin=0, xmax=1, ymin=0, ymax=118,
+    xlabel={位置 $\frac{x}{L}$}, ylabel={溫度（°C）},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    legend style={font=\scriptsize, at={(1.02,0.5)}, anchor=west, draw=none},
+    clip=false]
+  \addplot[qmred, very thick] coordinates {(0.000,0.00) (0.005,8.90) (0.010,17.69) (0.015,26.27) (0.020,34.53) (0.025,42.38) (0.030,49.77) (0.035,56.62) (0.040,62.89) (0.045,68.57) (0.050,73.64) (0.055,78.12) (0.060,82.03) (0.065,85.39) (0.070,88.25) (0.075,90.65) (0.080,92.64) (0.085,94.27) (0.090,95.58) (0.095,96.64) (0.100,97.47) (0.105,98.11) (0.110,98.61) (0.115,98.99) (0.120,99.27) (0.125,99.48) (0.130,99.63) (0.135,99.75) (0.140,99.83) (0.145,99.88) (0.150,99.92) (0.155,99.95) (0.160,99.97) (0.165,99.98) (0.170,99.99) (0.175,99.99) (0.180,99.99) (0.185,100.00) (0.190,100.00) (0.195,100.00) (0.200,100.00) (0.205,100.00) (0.210,100.00) (0.215,100.00) (0.220,100.00) (0.225,100.00) (0.230,100.00) (0.235,100.00) (0.240,100.00) (0.245,100.00) (0.250,100.00) (0.255,100.00) (0.260,100.00) (0.265,100.00) (0.270,100.00) (0.275,100.00) (0.280,100.00) (0.285,100.00) (0.290,100.00) (0.295,100.00) (0.300,100.00) (0.305,100.00) (0.310,100.00) (0.315,100.00) (0.320,100.00) (0.325,100.00) (0.330,100.00) (0.335,100.00) (0.340,100.00) (0.345,100.00) (0.350,100.00) (0.355,100.00) (0.360,100.00) (0.365,100.00) (0.370,100.00) (0.375,100.00) (0.380,100.00) (0.385,100.00) (0.390,100.00) (0.395,100.00) (0.400,100.00) (0.405,100.00) (0.410,100.00) (0.415,100.00) (0.420,100.00) (0.425,100.00) (0.430,100.00) (0.435,100.00) (0.440,100.00) (0.445,100.00) (0.450,100.00) (0.455,100.00) (0.460,100.00) (0.465,100.00) (0.470,100.00) (0.475,100.00) (0.480,100.00) (0.485,100.00) (0.490,100.00) (0.495,100.00) (0.500,100.00) (0.505,100.00) (0.510,100.00) (0.515,100.00) (0.520,100.00) (0.525,100.00) (0.530,100.00) (0.535,100.00) (0.540,100.00) (0.545,100.00) (0.550,100.00) (0.555,100.00) (0.560,100.00) (0.565,100.00) (0.570,100.00) (0.575,100.00) (0.580,100.00) (0.585,100.00) (0.590,100.00) (0.595,100.00) (0.600,100.00) (0.605,100.00) (0.610,100.00) (0.615,100.00) (0.620,100.00) (0.625,100.00) (0.630,100.00) (0.635,100.00) (0.640,100.00) (0.645,100.00) (0.650,100.00) (0.655,100.00) (0.660,100.00) (0.665,100.00) (0.670,100.00) (0.675,100.00) (0.680,100.00) (0.685,100.00) (0.690,100.00) (0.695,100.00) (0.700,100.00) (0.705,100.00) (0.710,100.00) (0.715,100.00) (0.720,100.00) (0.725,100.00) (0.730,100.00) (0.735,100.00) (0.740,100.00) (0.745,100.00) (0.750,100.00) (0.755,100.00) (0.760,100.00) (0.765,100.00) (0.770,100.00) (0.775,100.00) (0.780,100.00) (0.785,100.00) (0.790,100.00) (0.795,100.00) (0.800,100.00) (0.805,100.00) (0.810,100.00) (0.815,100.00) (0.820,99.99) (0.825,99.99) (0.830,99.99) (0.835,99.98) (0.840,99.97) (0.845,99.95) (0.850,99.92) (0.855,99.88) (0.860,99.83) (0.865,99.75) (0.870,99.63) (0.875,99.48) (0.880,99.27) (0.885,98.99) (0.890,98.61) (0.895,98.11) (0.900,97.47) (0.905,96.64) (0.910,95.58) (0.915,94.27) (0.920,92.64) (0.925,90.65) (0.930,88.25) (0.935,85.39) (0.940,82.03) (0.945,78.12) (0.950,73.64) (0.955,68.57) (0.960,62.89) (0.965,56.62) (0.970,49.77) (0.975,42.38) (0.980,34.53) (0.985,26.27) (0.990,17.69) (0.995,8.90) (1.000,0.00)};
+  \addplot[qmorange, very thick] coordinates {(0.000,0.00) (0.005,2.82) (0.010,5.64) (0.015,8.45) (0.020,11.25) (0.025,14.03) (0.030,16.80) (0.035,19.55) (0.040,22.27) (0.045,24.97) (0.050,27.63) (0.055,30.27) (0.060,32.86) (0.065,35.42) (0.070,37.94) (0.075,40.41) (0.080,42.84) (0.085,45.22) (0.090,47.55) (0.095,49.83) (0.100,52.05) (0.105,54.22) (0.110,56.33) (0.115,58.39) (0.120,60.39) (0.125,62.32) (0.130,64.20) (0.135,66.02) (0.140,67.78) (0.145,69.48) (0.150,71.12) (0.155,72.69) (0.160,74.21) (0.165,75.67) (0.170,77.07) (0.175,78.41) (0.180,79.69) (0.185,80.92) (0.190,82.09) (0.195,83.21) (0.200,84.27) (0.205,85.28) (0.210,86.24) (0.215,87.16) (0.220,88.02) (0.225,88.84) (0.230,89.61) (0.235,90.34) (0.240,91.03) (0.245,91.68) (0.250,92.29) (0.255,92.86) (0.260,93.40) (0.265,93.90) (0.270,94.38) (0.275,94.82) (0.280,95.23) (0.285,95.61) (0.290,95.97) (0.295,96.30) (0.300,96.61) (0.305,96.90) (0.310,97.16) (0.315,97.41) (0.320,97.63) (0.325,97.84) (0.330,98.04) (0.335,98.22) (0.340,98.38) (0.345,98.53) (0.350,98.67) (0.355,98.79) (0.360,98.91) (0.365,99.01) (0.370,99.11) (0.375,99.20) (0.380,99.28) (0.385,99.35) (0.390,99.42) (0.395,99.48) (0.400,99.53) (0.405,99.58) (0.410,99.62) (0.415,99.66) (0.420,99.70) (0.425,99.73) (0.430,99.76) (0.435,99.78) (0.440,99.81) (0.445,99.83) (0.450,99.84) (0.455,99.86) (0.460,99.87) (0.465,99.88) (0.470,99.89) (0.475,99.90) (0.480,99.91) (0.485,99.91) (0.490,99.92) (0.495,99.92) (0.500,99.92) (0.505,99.92) (0.510,99.92) (0.515,99.91) (0.520,99.91) (0.525,99.90) (0.530,99.89) (0.535,99.88) (0.540,99.87) (0.545,99.86) (0.550,99.84) (0.555,99.83) (0.560,99.81) (0.565,99.78) (0.570,99.76) (0.575,99.73) (0.580,99.70) (0.585,99.66) (0.590,99.62) (0.595,99.58) (0.600,99.53) (0.605,99.48) (0.610,99.42) (0.615,99.35) (0.620,99.28) (0.625,99.20) (0.630,99.11) (0.635,99.01) (0.640,98.91) (0.645,98.79) (0.650,98.67) (0.655,98.53) (0.660,98.38) (0.665,98.22) (0.670,98.04) (0.675,97.84) (0.680,97.63) (0.685,97.41) (0.690,97.16) (0.695,96.90) (0.700,96.61) (0.705,96.30) (0.710,95.97) (0.715,95.61) (0.720,95.23) (0.725,94.82) (0.730,94.38) (0.735,93.90) (0.740,93.40) (0.745,92.86) (0.750,92.29) (0.755,91.68) (0.760,91.03) (0.765,90.34) (0.770,89.61) (0.775,88.84) (0.780,88.02) (0.785,87.16) (0.790,86.24) (0.795,85.28) (0.800,84.27) (0.805,83.21) (0.810,82.09) (0.815,80.92) (0.820,79.69) (0.825,78.41) (0.830,77.07) (0.835,75.67) (0.840,74.21) (0.845,72.69) (0.850,71.12) (0.855,69.48) (0.860,67.78) (0.865,66.02) (0.870,64.20) (0.875,62.32) (0.880,60.39) (0.885,58.39) (0.890,56.33) (0.895,54.22) (0.900,52.05) (0.905,49.83) (0.910,47.55) (0.915,45.22) (0.920,42.84) (0.925,40.41) (0.930,37.94) (0.935,35.42) (0.940,32.86) (0.945,30.27) (0.950,27.63) (0.955,24.97) (0.960,22.27) (0.965,19.55) (0.970,16.80) (0.975,14.03) (0.980,11.25) (0.985,8.45) (0.990,5.64) (0.995,2.82) (1.000,0.00)};
+  \addplot[qmgreen, very thick] coordinates {(0.000,0.00) (0.005,1.63) (0.010,3.25) (0.015,4.88) (0.020,6.50) (0.025,8.13) (0.030,9.74) (0.035,11.36) (0.040,12.97) (0.045,14.57) (0.050,16.17) (0.055,17.76) (0.060,19.34) (0.065,20.91) (0.070,22.48) (0.075,24.04) (0.080,25.59) (0.085,27.12) (0.090,28.65) (0.095,30.17) (0.100,31.67) (0.105,33.16) (0.110,34.63) (0.115,36.10) (0.120,37.55) (0.125,38.98) (0.130,40.40) (0.135,41.80) (0.140,43.19) (0.145,44.56) (0.150,45.92) (0.155,47.26) (0.160,48.58) (0.165,49.88) (0.170,51.16) (0.175,52.43) (0.180,53.68) (0.185,54.90) (0.190,56.11) (0.195,57.30) (0.200,58.47) (0.205,59.62) (0.210,60.75) (0.215,61.86) (0.220,62.94) (0.225,64.01) (0.230,65.06) (0.235,66.08) (0.240,67.09) (0.245,68.07) (0.250,69.04) (0.255,69.98) (0.260,70.90) (0.265,71.80) (0.270,72.68) (0.275,73.53) (0.280,74.37) (0.285,75.19) (0.290,75.98) (0.295,76.75) (0.300,77.51) (0.305,78.24) (0.310,78.95) (0.315,79.64) (0.320,80.31) (0.325,80.96) (0.330,81.59) (0.335,82.19) (0.340,82.78) (0.345,83.35) (0.350,83.90) (0.355,84.43) (0.360,84.94) (0.365,85.43) (0.370,85.90) (0.375,86.35) (0.380,86.78) (0.385,87.19) (0.390,87.59) (0.395,87.96) (0.400,88.32) (0.405,88.66) (0.410,88.98) (0.415,89.28) (0.420,89.57) (0.425,89.84) (0.430,90.09) (0.435,90.32) (0.440,90.53) (0.445,90.73) (0.450,90.91) (0.455,91.07) (0.460,91.21) (0.465,91.34) (0.470,91.45) (0.475,91.54) (0.480,91.62) (0.485,91.68) (0.490,91.72) (0.495,91.75) (0.500,91.75) (0.505,91.75) (0.510,91.72) (0.515,91.68) (0.520,91.62) (0.525,91.54) (0.530,91.45) (0.535,91.34) (0.540,91.21) (0.545,91.07) (0.550,90.91) (0.555,90.73) (0.560,90.53) (0.565,90.32) (0.570,90.09) (0.575,89.84) (0.580,89.57) (0.585,89.28) (0.590,88.98) (0.595,88.66) (0.600,88.32) (0.605,87.96) (0.610,87.59) (0.615,87.19) (0.620,86.78) (0.625,86.35) (0.630,85.90) (0.635,85.43) (0.640,84.94) (0.645,84.43) (0.650,83.90) (0.655,83.35) (0.660,82.78) (0.665,82.19) (0.670,81.59) (0.675,80.96) (0.680,80.31) (0.685,79.64) (0.690,78.95) (0.695,78.24) (0.700,77.51) (0.705,76.75) (0.710,75.98) (0.715,75.19) (0.720,74.37) (0.725,73.53) (0.730,72.68) (0.735,71.80) (0.740,70.90) (0.745,69.98) (0.750,69.04) (0.755,68.07) (0.760,67.09) (0.765,66.08) (0.770,65.06) (0.775,64.01) (0.780,62.94) (0.785,61.86) (0.790,60.75) (0.795,59.62) (0.800,58.47) (0.805,57.30) (0.810,56.11) (0.815,54.90) (0.820,53.68) (0.825,52.43) (0.830,51.16) (0.835,49.88) (0.840,48.58) (0.845,47.26) (0.850,45.92) (0.855,44.56) (0.860,43.19) (0.865,41.80) (0.870,40.40) (0.875,38.98) (0.880,37.55) (0.885,36.10) (0.890,34.63) (0.895,33.16) (0.900,31.67) (0.905,30.17) (0.910,28.65) (0.915,27.12) (0.920,25.59) (0.925,24.04) (0.930,22.48) (0.935,20.91) (0.940,19.34) (0.945,17.76) (0.950,16.17) (0.955,14.57) (0.960,12.97) (0.965,11.36) (0.970,9.74) (0.975,8.13) (0.980,6.50) (0.985,4.88) (0.990,3.25) (0.995,1.63) (1.000,0.00)};
+  \addplot[qmteal, very thick] coordinates {(0.000,0.00) (0.005,0.75) (0.010,1.49) (0.015,2.24) (0.020,2.98) (0.025,3.72) (0.030,4.47) (0.035,5.21) (0.040,5.95) (0.045,6.69) (0.050,7.43) (0.055,8.16) (0.060,8.90) (0.065,9.63) (0.070,10.36) (0.075,11.08) (0.080,11.81) (0.085,12.53) (0.090,13.24) (0.095,13.96) (0.100,14.67) (0.105,15.38) (0.110,16.08) (0.115,16.78) (0.120,17.47) (0.125,18.17) (0.130,18.85) (0.135,19.53) (0.140,20.21) (0.145,20.88) (0.150,21.55) (0.155,22.21) (0.160,22.87) (0.165,23.52) (0.170,24.16) (0.175,24.80) (0.180,25.43) (0.185,26.06) (0.190,26.68) (0.195,27.29) (0.200,27.90) (0.205,28.50) (0.210,29.09) (0.215,29.68) (0.220,30.25) (0.225,30.82) (0.230,31.39) (0.235,31.94) (0.240,32.49) (0.245,33.03) (0.250,33.56) (0.255,34.08) (0.260,34.60) (0.265,35.10) (0.270,35.60) (0.275,36.09) (0.280,36.57) (0.285,37.04) (0.290,37.50) (0.295,37.95) (0.300,38.39) (0.305,38.83) (0.310,39.25) (0.315,39.66) (0.320,40.07) (0.325,40.46) (0.330,40.85) (0.335,41.22) (0.340,41.58) (0.345,41.94) (0.350,42.28) (0.355,42.61) (0.360,42.94) (0.365,43.25) (0.370,43.55) (0.375,43.84) (0.380,44.12) (0.385,44.39) (0.390,44.65) (0.395,44.89) (0.400,45.13) (0.405,45.35) (0.410,45.57) (0.415,45.77) (0.420,45.96) (0.425,46.14) (0.430,46.31) (0.435,46.46) (0.440,46.61) (0.445,46.74) (0.450,46.87) (0.455,46.98) (0.460,47.07) (0.465,47.16) (0.470,47.24) (0.475,47.30) (0.480,47.36) (0.485,47.40) (0.490,47.43) (0.495,47.44) (0.500,47.45) (0.505,47.44) (0.510,47.43) (0.515,47.40) (0.520,47.36) (0.525,47.30) (0.530,47.24) (0.535,47.16) (0.540,47.07) (0.545,46.98) (0.550,46.87) (0.555,46.74) (0.560,46.61) (0.565,46.46) (0.570,46.31) (0.575,46.14) (0.580,45.96) (0.585,45.77) (0.590,45.57) (0.595,45.35) (0.600,45.13) (0.605,44.89) (0.610,44.65) (0.615,44.39) (0.620,44.12) (0.625,43.84) (0.630,43.55) (0.635,43.25) (0.640,42.94) (0.645,42.61) (0.650,42.28) (0.655,41.94) (0.660,41.58) (0.665,41.22) (0.670,40.85) (0.675,40.46) (0.680,40.07) (0.685,39.66) (0.690,39.25) (0.695,38.83) (0.700,38.39) (0.705,37.95) (0.710,37.50) (0.715,37.04) (0.720,36.57) (0.725,36.09) (0.730,35.60) (0.735,35.10) (0.740,34.60) (0.745,34.08) (0.750,33.56) (0.755,33.03) (0.760,32.49) (0.765,31.94) (0.770,31.39) (0.775,30.82) (0.780,30.25) (0.785,29.68) (0.790,29.09) (0.795,28.50) (0.800,27.90) (0.805,27.29) (0.810,26.68) (0.815,26.06) (0.820,25.43) (0.825,24.80) (0.830,24.16) (0.835,23.52) (0.840,22.87) (0.845,22.21) (0.850,21.55) (0.855,20.88) (0.860,20.21) (0.865,19.53) (0.870,18.85) (0.875,18.17) (0.880,17.47) (0.885,16.78) (0.890,16.08) (0.895,15.38) (0.900,14.67) (0.905,13.96) (0.910,13.24) (0.915,12.53) (0.920,11.81) (0.925,11.08) (0.930,10.36) (0.935,9.63) (0.940,8.90) (0.945,8.16) (0.950,7.43) (0.955,6.69) (0.960,5.95) (0.965,5.21) (0.970,4.47) (0.975,3.72) (0.980,2.98) (0.985,2.24) (0.990,1.49) (0.995,0.75) (1.000,0.00)};
+  \addplot[qmblue, very thick] coordinates {(0.000,0.00) (0.005,0.28) (0.010,0.56) (0.015,0.83) (0.020,1.11) (0.025,1.39) (0.030,1.66) (0.035,1.94) (0.040,2.22) (0.045,2.49) (0.050,2.77) (0.055,3.04) (0.060,3.31) (0.065,3.59) (0.070,3.86) (0.075,4.13) (0.080,4.40) (0.085,4.67) (0.090,4.93) (0.095,5.20) (0.100,5.47) (0.105,5.73) (0.110,5.99) (0.115,6.25) (0.120,6.51) (0.125,6.77) (0.130,7.02) (0.135,7.28) (0.140,7.53) (0.145,7.78) (0.150,8.03) (0.155,8.28) (0.160,8.52) (0.165,8.76) (0.170,9.00) (0.175,9.24) (0.180,9.48) (0.185,9.71) (0.190,9.94) (0.195,10.17) (0.200,10.40) (0.205,10.62) (0.210,10.84) (0.215,11.06) (0.220,11.27) (0.225,11.49) (0.230,11.70) (0.235,11.90) (0.240,12.11) (0.245,12.31) (0.250,12.51) (0.255,12.70) (0.260,12.89) (0.265,13.08) (0.270,13.27) (0.275,13.45) (0.280,13.63) (0.285,13.80) (0.290,13.98) (0.295,14.14) (0.300,14.31) (0.305,14.47) (0.310,14.63) (0.315,14.78) (0.320,14.93) (0.325,15.08) (0.330,15.22) (0.335,15.36) (0.340,15.50) (0.345,15.63) (0.350,15.76) (0.355,15.88) (0.360,16.00) (0.365,16.12) (0.370,16.23) (0.375,16.34) (0.380,16.44) (0.385,16.54) (0.390,16.64) (0.395,16.73) (0.400,16.82) (0.405,16.90) (0.410,16.98) (0.415,17.06) (0.420,17.13) (0.425,17.20) (0.430,17.26) (0.435,17.32) (0.440,17.37) (0.445,17.42) (0.450,17.47) (0.455,17.51) (0.460,17.55) (0.465,17.58) (0.470,17.61) (0.475,17.63) (0.480,17.65) (0.485,17.67) (0.490,17.68) (0.495,17.68) (0.500,17.69) (0.505,17.68) (0.510,17.68) (0.515,17.67) (0.520,17.65) (0.525,17.63) (0.530,17.61) (0.535,17.58) (0.540,17.55) (0.545,17.51) (0.550,17.47) (0.555,17.42) (0.560,17.37) (0.565,17.32) (0.570,17.26) (0.575,17.20) (0.580,17.13) (0.585,17.06) (0.590,16.98) (0.595,16.90) (0.600,16.82) (0.605,16.73) (0.610,16.64) (0.615,16.54) (0.620,16.44) (0.625,16.34) (0.630,16.23) (0.635,16.12) (0.640,16.00) (0.645,15.88) (0.650,15.76) (0.655,15.63) (0.660,15.50) (0.665,15.36) (0.670,15.22) (0.675,15.08) (0.680,14.93) (0.685,14.78) (0.690,14.63) (0.695,14.47) (0.700,14.31) (0.705,14.14) (0.710,13.98) (0.715,13.80) (0.720,13.63) (0.725,13.45) (0.730,13.27) (0.735,13.08) (0.740,12.89) (0.745,12.70) (0.750,12.51) (0.755,12.31) (0.760,12.11) (0.765,11.90) (0.770,11.70) (0.775,11.49) (0.780,11.27) (0.785,11.06) (0.790,10.84) (0.795,10.62) (0.800,10.40) (0.805,10.17) (0.810,9.94) (0.815,9.71) (0.820,9.48) (0.825,9.24) (0.830,9.00) (0.835,8.76) (0.840,8.52) (0.845,8.28) (0.850,8.03) (0.855,7.78) (0.860,7.53) (0.865,7.28) (0.870,7.02) (0.875,6.77) (0.880,6.51) (0.885,6.25) (0.890,5.99) (0.895,5.73) (0.900,5.47) (0.905,5.20) (0.910,4.93) (0.915,4.67) (0.920,4.40) (0.925,4.13) (0.930,3.86) (0.935,3.59) (0.940,3.31) (0.945,3.04) (0.950,2.77) (0.955,2.49) (0.960,2.22) (0.965,1.94) (0.970,1.66) (0.975,1.39) (0.980,1.11) (0.985,0.83) (0.990,0.56) (0.995,0.28) (1.000,0.00)};
+  \legend{$\frac{Dt}{L^2} = 0.001$, $0.01$, $0.03$, $0.1$, $0.2$}
+  \node[font=\scriptsize, anchor=south, fill=white, inner sep=1pt] at (axis cs:0.5,102) {① 開始：幾乎整根棒都是 $100$ °C};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.03,60) {② 兩端的尖角先被磨圓};
+  \node[font=\scriptsize, anchor=north, fill=white, inner sep=1pt] at (axis cs:0.5,31) {③ 之後只剩 $\sin\frac{\pi x}{L}$ 形狀，整體衰減};
+\end{axis}
+\end{tikzpicture}
+\caption{一根原本全部是 $100$ °C 的棒，兩端突然接觸 $0$ °C 的冰水後的溫度分布（由式 \eqref{eq:ch15-heat-series} 取 200 項以 python 計算）。
+① 極早期，只有兩端附近降溫；② 溫度曲線的急轉彎（高 $n$ 模式）最先消失；③ 當 $\frac{Dt}{L^2} \gtrsim 0.1$，只剩下衰減最慢的基本模式，
+形狀接近半個正弦波，高度按 $\ee^{-\frac{t}{\tau_1}}$ 下降（$\frac{Dt}{L^2} = 0.1$ 時中點約 $47$ °C，$0.2$ 時約 $18$ °C）。}
+\label{fig:ch15-heat-decay}
+\end{figure}
+
+\begin{keyidea}[弦和熱的根本分別]
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+ & 弦（波動方程） & 熱（擴散方程） \\
+\midrule
+空間模式 & $\sin\frac{n\pi x}{L}$ & $\sin\frac{n\pi x}{L}$（相同！） \\
+時間行為 & $\cos\omega_n t$：永遠振動 & $\ee^{-\frac{t}{\tau_n}}$：單調衰減 \\
+對 $n$ 的依賴 & 頻率 $\propto n$ & 衰減率 $\propto n^2$ \\
+時間倒流 & 仍是合理的運動（可逆） & 不可能（不可逆） \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{keyidea}
+
+\begin{example}[銅棒要多久才冷卻？]
+  一根長 $1\ \mathrm{m}$ 的銅棒（$D = 1.1\times 10^{-4}\ \si{\metre\squared\per\second}$），初始全部 $100$ °C，兩端接觸 $0$ °C。
+  (a) 基本模式的衰減時間 $\tau_1$ 是多少？(b) 中點溫度大約什麼時候降到 $10$ °C？(c) 換成長 $10\ \mathrm{cm}$ 的銅棒呢？
+\end{example}
+\begin{solution}
+  (a) $\tau_1 = \frac{L^2}{\pi^2 D} = \frac{1}{9.87\times 1.1\times 10^{-4}}\ \mathrm{s} \approx 920\ \mathrm{s}$，約 15 分鐘。
+
+  (b) 後期只剩基本模式。初始的 $B_1 = \frac{2}{L}\int_0^L 100\sin\frac{\pi x}{L}\,\dd x = \frac{400}{\pi} \approx 127$ °C（比 100 大，因為其他模式在開始時是負的，互相抵消）。
+  要 $127\,\ee^{-\frac{t}{\tau_1}} = 10$：$t = \tau_1\ln 12.7 \approx 920\times 2.54\ \mathrm{s} \approx 2300\ \mathrm{s}$，約 39 分鐘。
+  （這時 $n = 3$ 模式已衰減到 $\ee^{-9\times 2.54}$，完全可以忽略，所以只保留基本模式是合理的。）
+
+  (c) $\tau_1 \propto L^2$：長度變成 $\frac{1}{10}$，時間變成 $\frac{1}{100}$，約 $9.2\ \mathrm{s}$，約 23 秒後降到 $10$ °C。
+  這就是為什麼切碎的食物熟得快：厚度減半，烹調時間減到約四分之一。
+\end{solution}
+
+\subsection{從一點擴散開去：$\sqrt{t}$ 定律}
+
+如果熱（或墨水）一開始集中在一點，在無限長的介質中，熱方程的解是一個不斷變寬的高斯函數（可以直接代入驗證）：
+\begin{equation}
+  u(x, t) = \frac{Q}{\sqrt{4\pi D t}}\;\ee^{-\frac{x^2}{4Dt}},\qquad \sigma(t) = \sqrt{2Dt}
+  \label{eq:ch15-heat-kernel}
+\end{equation}
+
+\begin{symlist}
+  Q & 一開始集中在 $x = 0$ 的總量（例如總熱量除以 $\rho c A$，單位 K·m；或墨水的總量）。由於能量守恆，$\int u\,\dd x = Q$ 在任何時刻都不變。 \\
+  \frac{1}{\sqrt{4\pi Dt}} & 峰值隨時間按 $\frac{1}{\sqrt{t}}$ 下降：越來越矮。 \\
+  \ee^{-\frac{x^2}{4Dt}} & 高斯形狀（第 17 章、第 19 章）。 \\
+  \sigma(t) & 分布的寬度（標準差），按 $\sqrt{t}$ 增加：越來越寬。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=11.5cm, height=6cm,
+    xmin=0, xmax=10, ymin=0, ymax=5.2,
+    xlabel={時間 $t$（任意單位）}, ylabel={擴散距離 $\sigma$},
+    grid=major, grid style={qmgray!20},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot[qmorange, very thick, domain=0:10, samples=150] {sqrt(2*x)};
+  \addplot[qmblue, thick, dashed, domain=0:10, samples=2] {0.45*x};
+  \addplot[only marks, mark=*, mark size=2pt, qmorange] coordinates {(1,1.414) (4,2.828) (9,4.243)};
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:1.2,1.2) {① $t = 1$：$\sigma \approx 1.4$};
+  \node[font=\scriptsize, anchor=north west, fill=white, inner sep=1pt] at (axis cs:4.2,2.7) {② 時間 4 倍，距離只有 2 倍};
+  \node[font=\scriptsize, anchor=north west, fill=white, inner sep=1pt] at (axis cs:8.0,4.0) {③ 9 倍 \ensuremath{\rightarrow} 3 倍};
+  \node[font=\scriptsize, anchor=south east, fill=white, inner sep=1pt, text=qmblue] at (axis cs:9.8,4.55) {④ 虛線：等速傳播（波）};
+\end{axis}
+\end{tikzpicture}
+\caption{擴散的距離按 $\sqrt{t}$ 增加（橙色，$\sigma = \sqrt{2Dt}$）。① 開始時擴散很快；② 要走兩倍遠，需要四倍時間；③ 要走三倍遠，需要九倍時間。
+④ 相比之下，波（藍色虛線）以固定速度前進，距離和時間成正比。短距離時擴散可以很有效，長距離時擴散極慢。}
+\label{fig:ch15-sqrt-t}
+\end{figure}
+
+這個 $\sqrt{t}$ 定律和第 19 章的\textbf{隨機漫步}有深刻的聯繫：擴散的微觀原因，是每一顆分子隨機地亂撞，淨位移按 $\sqrt{\text{步數}}$ 增加。
+愛因斯坦在 1905 年用這個關係建立了布朗運動（懸浮在水中的微粒不停地亂動）的理論；幾年後法國物理學家佩蘭（Jean Perrin）的實驗據此量出了原子的大小，令物理學家普遍接受原子的存在。
+
+\begin{example}[地下的溫度波（用第 11 章的複數）]
+  地面溫度每日按 $T_{\text{地面}} = \bar{T} + A\cos\omega t$ 變化（$\omega = \frac{2\pi}{1\ \text{日}}$）。泥土的 $D \approx 5\times 10^{-7}\ \si{\metre\squared\per\second}$。
+  證明 $T(x, t) = \bar{T} + A\,\ee^{-\frac{x}{\delta}}\cos\!\left(\omega t - \frac{x}{\delta}\right)$ 滿足熱方程（$x$ 是深度），其中 $\delta = \sqrt{\frac{2D}{\omega}}$，並求 $\delta$。
+\end{example}
+\begin{solution}
+  用複數處理（第 11 章「取實部」的技巧）：考慮 $\tilde{u} = \ee^{i\omega t}\,\ee^{-(1 + i)\frac{x}{\delta}}$，它的實部正是 $\ee^{-\frac{x}{\delta}}\cos(\omega t - \frac{x}{\delta})$。
+  $\tilde{u}_t = i\omega\,\tilde{u}$；$\tilde{u}_{xx} = \left(\frac{1 + i}{\delta}\right)^2\tilde{u} = \frac{2i}{\delta^2}\tilde{u}$（因為 $(1 + i)^2 = 2i$）。
+  熱方程要求 $i\omega = D\cdot\frac{2i}{\delta^2}$，即 $\delta = \sqrt{\frac{2D}{\omega}}$ \ensuremath{\checkmark}。
+
+  數值：$\omega = \frac{2\pi}{86\,400}\ \si{\radian\per\second} \approx 7.27\times 10^{-5}\ \si{\per\second}$，$\delta = \sqrt{\frac{2\times 5\times 10^{-7}}{7.27\times 10^{-5}}}\ \mathrm{m} \approx 0.12\ \mathrm{m}$。
+  意義：每深 $12\ \mathrm{cm}$，日夜溫差縮小到 $\frac{1}{\ee}$；深約半米處幾乎感覺不到日夜變化。對全年的冬夏變化，$\omega$ 小 365 倍，$\delta$ 大 $\sqrt{365} \approx 19$ 倍，約 $2.2\ \mathrm{m}$。
+  所以地窖和地下室冬暖夏涼；而且因子 $\cos(\omega t - \frac{x}{\delta})$ 表示深處的溫度變化有\textbf{延遲}——約 $2\ \mathrm{m}$ 深處的溫度，最熱的時候可能在秋天。
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}熱方程是一條「不可逆」的物理方程：把 $t$ 換成 $-t$，方程就變了（左邊變號，右邊不變）。
+所以熱的擴散只會把起伏抹平，不會自發地把溫度「集中」起來——這是熱力學第二定律（冊C）在方程上的反映，也是我們感受到「時間有方向」的原因之一。
+相反，波動方程含 $\frac{\partial^2}{\partial t^2}$，把 $t$ 換成 $-t$ 不變：倒放一段弦振動的影片，看起來仍然合理。
+
+\medskip
+\textbf{接近的例子：}金屬、岩石、靜止的水和空氣中的熱傳導；不攪拌時溶質在液體中的散開。
+
+\textbf{不符合的例子：}有對流（熱水上升、冷水下沉）或攪拌時，熱和物質的傳送比純擴散快得多——所以沖茶要攪拌。
+另外，擴散方程預測熱的影響「瞬間」傳到無限遠（雖然極微弱），這在極短時間、極小尺度下不準確。
+
+\textbf{科技應用：}晶片散熱設計、建築物外牆的隔熱、食品加工的殺菌時間、鋼鐵的熱處理、地熱能源的評估。
+\end{physmeaning}
+
+\begin{simplebox}
+  熱方程說：比兩旁熱的地方會冷下來，比兩旁冷的地方會熱起來，所以溫度會越來越平均。
+  用和弦一樣的方法解，模式的形狀完全相同，但它們不再來回振動，而是各自「漏氣」一樣衰減下去——越細密的起伏消失得越快。
+  擴散的距離只按時間的平方根增加：走兩倍遠，要四倍時間。
+\end{simplebox}
+
+\begin{think}[常見誤解：「熱以某個固定速度在材料中傳播。」]
+  擴散沒有固定的速度。擴散距離 $\sim\sqrt{Dt}$，所以「速度」$\sim\sqrt{\frac{D}{t}}$ 隨時間越來越慢。
+  說「熱在銅中每秒傳 1 cm」是沒有意義的：第一個 1 cm 約需 1 秒，但 10 cm 約需 100 秒，1 m 則約需 2--3 小時（$\frac{L^2}{D} \approx 9000\ \mathrm{s}$）。
+\end{think}
+
+\begin{think}[常見誤解：「隔熱材料能阻止熱流動。」]
+  隔熱材料（例如發泡膠、羽絨）只是令 $\kappa$ 和 $D$ 很小，熱流變得很慢，但不會停止。
+  由 $\tau \propto\frac{L^2}{D}$，把隔熱層加厚一倍，保溫時間大約變成四倍——這比換一種材料往往更有效。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{拉普拉斯方程：一切靜止之後}
+\label{sec:ch15-laplace}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  上一節看到，熱方程會把溫度的起伏不斷抹平。如果邊界的溫度一直保持不變（例如一邊是火爐、一邊是冰水），
+  等了足夠長的時間，溫度分布就不再改變，達到\textbf{穩態}。這一節問：\textbf{穩態的溫度分布遵守什麼方程？它有什麼特別的性質？}
+  答案是第三條大方程——拉普拉斯方程，它同時也是靜電學的核心方程。
+\end{bridge}
+
+\subsection{由熱方程到拉普拉斯方程}
+
+穩態的意思是溫度不再隨時間變化：$\frac{\partial T}{\partial t} = 0$。代入熱方程，就得到
+\[
+  \frac{\partial^2 T}{\partial x^2} = 0\quad\text{（一維）}.
+\]
+二階導數為零的函數是\textbf{直線}：$T = a + bx$。所以一根兩端分別保持 $100$ °C 和 $0$ °C 的棒，最後的溫度沿棒\textbf{線性}下降——
+圖 \ref{fig:ch15-heat-decay} 的曲線如果兩端溫度不同，最後都會變成一條斜直線。
+
+在二維（例如一塊金屬薄板）或三維中，熱方程是 $\frac{\partial T}{\partial t} = D\nabla^2 T$（第 16 章的拉普拉斯算符 $\nabla^2$），穩態時：
+
+\begin{definition}[拉普拉斯方程]
+  \begin{equation}
+    \nabla^2 u = \frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = 0\quad\text{（二維）},\qquad
+    \nabla^2 u = u_{xx} + u_{yy} + u_{zz} = 0\quad\text{（三維）}
+    \label{eq:ch15-laplace}
+  \end{equation}
+  滿足它的函數稱為\kw{調和函數}{harmonic function}。
+\end{definition}
+
+\begin{symlist}
+  u(x, y) & 穩態溫度、無電荷區域中的電位（冊D）、理想流體的速度勢等，視問題而定。 \\
+  \nabla^2 & 拉普拉斯算符（第 16 章）：各方向二階偏導數之和。$\nabla^2 u$ 量度「$u$ 在一點的值和周圍平均值的差」（下面解釋）。 \\
+  = 0 & 每一點的值都剛好等於周圍的平均：沒有「凸起」也沒有「凹陷」。
+\end{symlist}
+
+\subsection{平均值性質}
+
+$\nabla^2 u = 0$ 有一個非常直觀的意思。在二維網格上，取間距 $h$ 的四個鄰點（上、下、左、右）。
+用第 6 章的泰勒展開可以證明（二階導數的有限差分近似）：
+\[
+  \frac{\partial^2 u}{\partial x^2} \approx \frac{u(x + h, y) - 2u(x, y) + u(x - h, y)}{h^2},
+\]
+$y$ 方向同理。兩者相加令它等於 0，整理後得到：
+\begin{equation}
+  u(x, y) \approx \frac{u(x + h, y) + u(x - h, y) + u(x, y + h) + u(x, y - h)}{4}
+  \label{eq:ch15-mean-value}
+\end{equation}
+
+\begin{symlist}
+  u(x, y) & 中心點的值。 \\
+  u(x \pm h, y),\ u(x, y \pm h) & 左右上下四個鄰點的值，$h$ 是網格間距（單位 m）。 \\
+  \frac{\cdots}{4} & 四個鄰點的平均。拉普拉斯方程說：\textbf{每一點都等於它周圍的平均}。精確的版本是：任何一點的值，等於以它為圓心的任何圓周上的平均值。
+\end{symlist}
+
+\begin{keyidea}[平均值性質的後果：沒有內部的極值]
+  如果每一點都等於周圍的平均，那麼一個內部的點不可能比\textbf{所有}鄰居都高（否則平均會比它低）。
+  所以\textbf{調和函數的最大值和最小值只會出現在邊界上}。
+  物理意義：一塊沒有熱源的金屬板，達到穩態後，最熱和最冷的點一定在邊緣，內部不會有「熱點」。
+\end{keyidea}
+
+\conceptcard{調和函數（拉普拉斯方程的解）}{harmonic function}
+{滿足 $\nabla^2 u = 0$ 的函數：每一點的值等於周圍的平均，所以曲面非常「平滑」，內部沒有峰頂也沒有谷底。}
+{兩端溫度固定的棒的穩態溫度（直線）；無電荷空間中的電位；一個被彎曲的鐵絲框撐起的肥皂膜，在坡度小時近似為調和函數的圖像。}
+{計算電容器、電子透鏡、半導體元件中的電場；計算地下水在土壤中的流動；設計建築物的散熱；影像處理中的「修補」（把缺失區域填成周圍的平均）。}
+{調和函數像一張\textbf{被四邊拉緊的橡皮膜}：你只能靠抬高或壓低邊框來改變它的形狀；膜的中間不會自己隆起或凹陷——每一點都被四周「平均地」拉著。}
+
+\subsection{分離變數：正方形金屬板}
+
+\begin{example}[正方形板的穩態溫度]
+  一塊邊長 $a$ 的正方形金屬板，上邊保持 $100$ °C，其他三邊保持 $0$ °C。求穩態溫度分布，特別是板中心的溫度。
+\end{example}
+\begin{solution}
+  設座標原點在左下角，上邊是 $y = a$。邊界條件：$u(0, y) = u(a, y) = 0$，$u(x, 0) = 0$，$u(x, a) = 100$。
+
+  \textbf{第一步：分離變數。}令 $u = X(x)\,Y(y)$，代入 $u_{xx} + u_{yy} = 0$ 並除以 $XY$：
+  $\frac{X''}{X} = -\frac{Y''}{Y} = -k^2$。
+
+  \textbf{第二步：$x$ 方向。}$X'' = -k^2 X$，$X(0) = X(a) = 0$：和弦一樣，$X_n = \sin\frac{n\pi x}{a}$，$k_n = \frac{n\pi}{a}$。
+
+  \textbf{第三步：$y$ 方向。}$Y'' = +k_n^2\,Y$——注意正號，解是指數函數而不是正弦。滿足 $Y(0) = 0$ 的組合是
+  $Y_n = \sinh(k_n y) = \frac{\ee^{k_n y} - \ee^{-k_n y}}{2}$（\kw{雙曲正弦}{hyperbolic sine}，第 2 章選讀）。
+
+  \textbf{第四步：疊加，配合上邊。}把所有模式加起來：
+  \[
+    u = \sum_{n} b_n\sin\frac{n\pi x}{a}\sinh\frac{n\pi y}{a}.
+  \]
+  在 $y = a$ 時它要等於 100：
+  \[
+    \sum_{n}\big[b_n\sinh(n\pi)\big]\sin\frac{n\pi x}{a} = 100 .
+  \]
+  這是常數 100 在 $[0, a]$ 上的正弦級數，係數就是第 17 章方波的係數（乘上 100）：奇數 $n$ 時 $b_n\sinh(n\pi) = \frac{400}{n\pi}$，偶數 $n$ 時為 0。所以
+  \[
+    u(x, y) = \frac{400}{\pi}\sum_{n\text{ 奇}}\frac{1}{n}\sin\frac{n\pi x}{a}\,\frac{\sinh\frac{n\pi y}{a}}{\sinh(n\pi)} .
+  \]
+  \textbf{第五步：中心溫度——一個漂亮的捷徑。}想像四個問題：分別讓上、下、左、右一邊是 $100$ °C、其他三邊是 $0$ °C。
+  由對稱性，四個問題在中心的溫度都相同，設為 $u_c$。把四個解\textbf{相加}（疊加原理），得到四邊都是 $100$ °C 的問題，
+  它的解顯然是處處 $100$ °C。所以 $4u_c = 100$，$u_c = 25$ °C。
+  用 python 把上面的級數加到 $n = 399$，中心值是 $25.00$ °C \ensuremath{\checkmark}。
+\end{solution}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=9cm, height=9cm,
+    view={0}{90},
+    xmin=0, xmax=1, ymin=0, ymax=1,
+    xlabel={$\frac{x}{a}$}, ylabel={$\frac{y}{a}$},
+    colormap={heat}{color=(qmblue) color=(white) color=(qmred)},
+    colorbar, colorbar style={ylabel={溫度（°C）}, width=0.35cm, tick label style={font=\scriptsize}},
+    point meta min=0, point meta max=100,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \addplot3[surf, shader=interp] coordinates {
+(0.000,0.000,0.0) (0.033,0.000,0.0) (0.067,0.000,0.0) (0.100,0.000,0.0) (0.133,0.000,0.0) (0.167,0.000,0.0) (0.200,0.000,0.0) (0.233,0.000,0.0) (0.267,0.000,0.0) (0.300,0.000,0.0) (0.333,0.000,0.0) (0.367,0.000,0.0) (0.400,0.000,0.0) (0.433,0.000,0.0) (0.467,0.000,0.0) (0.500,0.000,0.0) (0.533,0.000,0.0) (0.567,0.000,0.0) (0.600,0.000,0.0) (0.633,0.000,0.0) (0.667,0.000,0.0) (0.700,0.000,0.0) (0.733,0.000,0.0) (0.767,0.000,0.0) (0.800,0.000,0.0) (0.833,0.000,0.0) (0.867,0.000,0.0) (0.900,0.000,0.0) (0.933,0.000,0.0) (0.967,0.000,0.0) (1.000,0.000,0.0)
+
+(0.000,0.033,0.0) (0.033,0.033,0.1) (0.067,0.033,0.2) (0.100,0.033,0.4) (0.133,0.033,0.5) (0.167,0.033,0.6) (0.200,0.033,0.7) (0.233,0.033,0.8) (0.267,0.033,0.9) (0.300,0.033,0.9) (0.333,0.033,1.0) (0.367,0.033,1.1) (0.400,0.033,1.1) (0.433,0.033,1.1) (0.467,0.033,1.1) (0.500,0.033,1.2) (0.533,0.033,1.1) (0.567,0.033,1.1) (0.600,0.033,1.1) (0.633,0.033,1.1) (0.667,0.033,1.0) (0.700,0.033,0.9) (0.733,0.033,0.9) (0.767,0.033,0.8) (0.800,0.033,0.7) (0.833,0.033,0.6) (0.867,0.033,0.5) (0.900,0.033,0.4) (0.933,0.033,0.2) (0.967,0.033,0.1) (1.000,0.033,0.0)
+
+(0.000,0.067,0.0) (0.033,0.067,0.2) (0.067,0.067,0.5) (0.100,0.067,0.7) (0.133,0.067,1.0) (0.167,0.067,1.2) (0.200,0.067,1.4) (0.233,0.067,1.6) (0.267,0.067,1.7) (0.300,0.067,1.9) (0.333,0.067,2.0) (0.367,0.067,2.1) (0.400,0.067,2.2) (0.433,0.067,2.3) (0.467,0.067,2.3) (0.500,0.067,2.3) (0.533,0.067,2.3) (0.567,0.067,2.3) (0.600,0.067,2.2) (0.633,0.067,2.1) (0.667,0.067,2.0) (0.700,0.067,1.9) (0.733,0.067,1.7) (0.767,0.067,1.6) (0.800,0.067,1.4) (0.833,0.067,1.2) (0.867,0.067,1.0) (0.900,0.067,0.7) (0.933,0.067,0.5) (0.967,0.067,0.2) (1.000,0.067,0.0)
+
+(0.000,0.100,0.0) (0.033,0.100,0.4) (0.067,0.100,0.7) (0.100,0.100,1.1) (0.133,0.100,1.4) (0.167,0.100,1.8) (0.200,0.100,2.1) (0.233,0.100,2.4) (0.267,0.100,2.6) (0.300,0.100,2.9) (0.333,0.100,3.0) (0.367,0.100,3.2) (0.400,0.100,3.3) (0.433,0.100,3.4) (0.467,0.100,3.5) (0.500,0.100,3.5) (0.533,0.100,3.5) (0.567,0.100,3.4) (0.600,0.100,3.3) (0.633,0.100,3.2) (0.667,0.100,3.0) (0.700,0.100,2.9) (0.733,0.100,2.6) (0.767,0.100,2.4) (0.800,0.100,2.1) (0.833,0.100,1.8) (0.867,0.100,1.4) (0.900,0.100,1.1) (0.933,0.100,0.7) (0.967,0.100,0.4) (1.000,0.100,0.0)
+
+(0.000,0.133,0.0) (0.033,0.133,0.5) (0.067,0.133,1.0) (0.100,0.133,1.5) (0.133,0.133,1.9) (0.167,0.133,2.4) (0.200,0.133,2.8) (0.233,0.133,3.2) (0.267,0.133,3.5) (0.300,0.133,3.8) (0.333,0.133,4.1) (0.367,0.133,4.3) (0.400,0.133,4.5) (0.433,0.133,4.6) (0.467,0.133,4.7) (0.500,0.133,4.7) (0.533,0.133,4.7) (0.567,0.133,4.6) (0.600,0.133,4.5) (0.633,0.133,4.3) (0.667,0.133,4.1) (0.700,0.133,3.8) (0.733,0.133,3.5) (0.767,0.133,3.2) (0.800,0.133,2.8) (0.833,0.133,2.4) (0.867,0.133,1.9) (0.900,0.133,1.5) (0.933,0.133,1.0) (0.967,0.133,0.5) (1.000,0.133,0.0)
+
+(0.000,0.167,0.0) (0.033,0.167,0.6) (0.067,0.167,1.3) (0.100,0.167,1.9) (0.133,0.167,2.5) (0.167,0.167,3.0) (0.200,0.167,3.6) (0.233,0.167,4.1) (0.267,0.167,4.5) (0.300,0.167,4.9) (0.333,0.167,5.2) (0.367,0.167,5.5) (0.400,0.167,5.7) (0.433,0.167,5.9) (0.467,0.167,6.0) (0.500,0.167,6.0) (0.533,0.167,6.0) (0.567,0.167,5.9) (0.600,0.167,5.7) (0.633,0.167,5.5) (0.667,0.167,5.2) (0.700,0.167,4.9) (0.733,0.167,4.5) (0.767,0.167,4.1) (0.800,0.167,3.6) (0.833,0.167,3.0) (0.867,0.167,2.5) (0.900,0.167,1.9) (0.933,0.167,1.3) (0.967,0.167,0.6) (1.000,0.167,0.0)
+
+(0.000,0.200,0.0) (0.033,0.200,0.8) (0.067,0.200,1.5) (0.100,0.200,2.3) (0.133,0.200,3.0) (0.167,0.200,3.7) (0.200,0.200,4.4) (0.233,0.200,5.0) (0.267,0.200,5.5) (0.300,0.200,6.0) (0.333,0.200,6.4) (0.367,0.200,6.7) (0.400,0.200,7.0) (0.433,0.200,7.2) (0.467,0.200,7.3) (0.500,0.200,7.4) (0.533,0.200,7.3) (0.567,0.200,7.2) (0.600,0.200,7.0) (0.633,0.200,6.7) (0.667,0.200,6.4) (0.700,0.200,6.0) (0.733,0.200,5.5) (0.767,0.200,5.0) (0.800,0.200,4.4) (0.833,0.200,3.7) (0.867,0.200,3.0) (0.900,0.200,2.3) (0.933,0.200,1.5) (0.967,0.200,0.8) (1.000,0.200,0.0)
+
+(0.000,0.233,0.0) (0.033,0.233,0.9) (0.067,0.233,1.9) (0.100,0.233,2.8) (0.133,0.233,3.6) (0.167,0.233,4.4) (0.200,0.233,5.2) (0.233,0.233,5.9) (0.267,0.233,6.6) (0.300,0.233,7.1) (0.333,0.233,7.6) (0.367,0.233,8.1) (0.400,0.233,8.4) (0.433,0.233,8.6) (0.467,0.233,8.7) (0.500,0.233,8.8) (0.533,0.233,8.7) (0.567,0.233,8.6) (0.600,0.233,8.4) (0.633,0.233,8.1) (0.667,0.233,7.6) (0.700,0.233,7.1) (0.733,0.233,6.6) (0.767,0.233,5.9) (0.800,0.233,5.2) (0.833,0.233,4.4) (0.867,0.233,3.6) (0.900,0.233,2.8) (0.933,0.233,1.9) (0.967,0.233,0.9) (1.000,0.233,0.0)
+
+(0.000,0.267,0.0) (0.033,0.267,1.1) (0.067,0.267,2.2) (0.100,0.267,3.2) (0.133,0.267,4.3) (0.167,0.267,5.2) (0.200,0.267,6.1) (0.233,0.267,7.0) (0.267,0.267,7.7) (0.300,0.267,8.4) (0.333,0.267,9.0) (0.367,0.267,9.4) (0.400,0.267,9.8) (0.433,0.267,10.1) (0.467,0.267,10.3) (0.500,0.267,10.3) (0.533,0.267,10.3) (0.567,0.267,10.1) (0.600,0.267,9.8) (0.633,0.267,9.4) (0.667,0.267,9.0) (0.700,0.267,8.4) (0.733,0.267,7.7) (0.767,0.267,7.0) (0.800,0.267,6.1) (0.833,0.267,5.2) (0.867,0.267,4.3) (0.900,0.267,3.2) (0.933,0.267,2.2) (0.967,0.267,1.1) (1.000,0.267,0.0)
+
+(0.000,0.300,0.0) (0.033,0.300,1.3) (0.067,0.300,2.5) (0.100,0.300,3.8) (0.133,0.300,4.9) (0.167,0.300,6.1) (0.200,0.300,7.1) (0.233,0.300,8.1) (0.267,0.300,9.0) (0.300,0.300,9.7) (0.333,0.300,10.4) (0.367,0.300,10.9) (0.400,0.300,11.4) (0.433,0.300,11.7) (0.467,0.300,11.9) (0.500,0.300,11.9) (0.533,0.300,11.9) (0.567,0.300,11.7) (0.600,0.300,11.4) (0.633,0.300,10.9) (0.667,0.300,10.4) (0.700,0.300,9.7) (0.733,0.300,9.0) (0.767,0.300,8.1) (0.800,0.300,7.1) (0.833,0.300,6.1) (0.867,0.300,4.9) (0.900,0.300,3.8) (0.933,0.300,2.5) (0.967,0.300,1.3) (1.000,0.300,0.0)
+
+(0.000,0.333,0.0) (0.033,0.333,1.5) (0.067,0.333,2.9) (0.100,0.333,4.3) (0.133,0.333,5.7) (0.167,0.333,7.0) (0.200,0.333,8.2) (0.233,0.333,9.3) (0.267,0.333,10.3) (0.300,0.333,11.2) (0.333,0.333,11.9) (0.367,0.333,12.6) (0.400,0.333,13.1) (0.433,0.333,13.4) (0.467,0.333,13.6) (0.500,0.333,13.7) (0.533,0.333,13.6) (0.567,0.333,13.4) (0.600,0.333,13.1) (0.633,0.333,12.6) (0.667,0.333,11.9) (0.700,0.333,11.2) (0.733,0.333,10.3) (0.767,0.333,9.3) (0.800,0.333,8.2) (0.833,0.333,7.0) (0.867,0.333,5.7) (0.900,0.333,4.3) (0.933,0.333,2.9) (0.967,0.333,1.5) (1.000,0.333,0.0)
+
+(0.000,0.367,0.0) (0.033,0.367,1.7) (0.067,0.367,3.3) (0.100,0.367,4.9) (0.133,0.367,6.5) (0.167,0.367,8.0) (0.200,0.367,9.3) (0.233,0.367,10.6) (0.267,0.367,11.7) (0.300,0.367,12.7) (0.333,0.367,13.6) (0.367,0.367,14.3) (0.400,0.367,14.9) (0.433,0.367,15.3) (0.467,0.367,15.5) (0.500,0.367,15.6) (0.533,0.367,15.5) (0.567,0.367,15.3) (0.600,0.367,14.9) (0.633,0.367,14.3) (0.667,0.367,13.6) (0.700,0.367,12.7) (0.733,0.367,11.7) (0.767,0.367,10.6) (0.800,0.367,9.3) (0.833,0.367,8.0) (0.867,0.367,6.5) (0.900,0.367,4.9) (0.933,0.367,3.3) (0.967,0.367,1.7) (1.000,0.367,0.0)
+
+(0.000,0.400,0.0) (0.033,0.400,1.9) (0.067,0.400,3.8) (0.100,0.400,5.6) (0.133,0.400,7.4) (0.167,0.400,9.0) (0.200,0.400,10.6) (0.233,0.400,12.0) (0.267,0.400,13.3) (0.300,0.400,14.4) (0.333,0.400,15.4) (0.367,0.400,16.2) (0.400,0.400,16.8) (0.433,0.400,17.3) (0.467,0.400,17.6) (0.500,0.400,17.7) (0.533,0.400,17.6) (0.567,0.400,17.3) (0.600,0.400,16.8) (0.633,0.400,16.2) (0.667,0.400,15.4) (0.700,0.400,14.4) (0.733,0.400,13.3) (0.767,0.400,12.0) (0.800,0.400,10.6) (0.833,0.400,9.0) (0.867,0.400,7.4) (0.900,0.400,5.6) (0.933,0.400,3.8) (0.967,0.400,1.9) (1.000,0.400,0.0)
+
+(0.000,0.433,0.0) (0.033,0.433,2.2) (0.067,0.433,4.3) (0.100,0.433,6.4) (0.133,0.433,8.4) (0.167,0.433,10.3) (0.200,0.433,12.0) (0.233,0.433,13.6) (0.267,0.433,15.0) (0.300,0.433,16.3) (0.333,0.433,17.4) (0.367,0.433,18.3) (0.400,0.433,19.0) (0.433,0.433,19.5) (0.467,0.433,19.8) (0.500,0.433,19.9) (0.533,0.433,19.8) (0.567,0.433,19.5) (0.600,0.433,19.0) (0.633,0.433,18.3) (0.667,0.433,17.4) (0.700,0.433,16.3) (0.733,0.433,15.0) (0.767,0.433,13.6) (0.800,0.433,12.0) (0.833,0.433,10.3) (0.867,0.433,8.4) (0.900,0.433,6.4) (0.933,0.433,4.3) (0.967,0.433,2.2) (1.000,0.433,0.0)
+
+(0.000,0.467,0.0) (0.033,0.467,2.5) (0.067,0.467,4.9) (0.100,0.467,7.2) (0.133,0.467,9.5) (0.167,0.467,11.6) (0.200,0.467,13.6) (0.233,0.467,15.4) (0.267,0.467,17.0) (0.300,0.467,18.4) (0.333,0.467,19.6) (0.367,0.467,20.6) (0.400,0.467,21.3) (0.433,0.467,21.9) (0.467,0.467,22.2) (0.500,0.467,22.3) (0.533,0.467,22.2) (0.567,0.467,21.9) (0.600,0.467,21.3) (0.633,0.467,20.6) (0.667,0.467,19.6) (0.700,0.467,18.4) (0.733,0.467,17.0) (0.767,0.467,15.4) (0.800,0.467,13.6) (0.833,0.467,11.6) (0.867,0.467,9.5) (0.900,0.467,7.2) (0.933,0.467,4.9) (0.967,0.467,2.5) (1.000,0.467,0.0)
+
+(0.000,0.500,0.0) (0.033,0.500,2.8) (0.067,0.500,5.5) (0.100,0.500,8.2) (0.133,0.500,10.7) (0.167,0.500,13.1) (0.200,0.500,15.3) (0.233,0.500,17.3) (0.267,0.500,19.1) (0.300,0.500,20.6) (0.333,0.500,22.0) (0.367,0.500,23.1) (0.400,0.500,23.9) (0.433,0.500,24.5) (0.467,0.500,24.9) (0.500,0.500,25.0) (0.533,0.500,24.9) (0.567,0.500,24.5) (0.600,0.500,23.9) (0.633,0.500,23.1) (0.667,0.500,22.0) (0.700,0.500,20.6) (0.733,0.500,19.1) (0.767,0.500,17.3) (0.800,0.500,15.3) (0.833,0.500,13.1) (0.867,0.500,10.7) (0.900,0.500,8.2) (0.933,0.500,5.5) (0.967,0.500,2.8) (1.000,0.500,0.0)
+
+(0.000,0.533,0.0) (0.033,0.533,3.1) (0.067,0.533,6.2) (0.100,0.533,9.2) (0.133,0.533,12.1) (0.167,0.533,14.7) (0.200,0.533,17.2) (0.233,0.533,19.4) (0.267,0.533,21.4) (0.300,0.533,23.1) (0.333,0.533,24.6) (0.367,0.533,25.8) (0.400,0.533,26.7) (0.433,0.533,27.4) (0.467,0.533,27.8) (0.500,0.533,27.9) (0.533,0.533,27.8) (0.567,0.533,27.4) (0.600,0.533,26.7) (0.633,0.533,25.8) (0.667,0.533,24.6) (0.700,0.533,23.1) (0.733,0.533,21.4) (0.767,0.533,19.4) (0.800,0.533,17.2) (0.833,0.533,14.7) (0.867,0.533,12.1) (0.900,0.533,9.2) (0.933,0.533,6.2) (0.967,0.533,3.1) (1.000,0.533,0.0)
+
+(0.000,0.567,0.0) (0.033,0.567,3.6) (0.067,0.567,7.1) (0.100,0.567,10.4) (0.133,0.567,13.6) (0.167,0.567,16.6) (0.200,0.567,19.4) (0.233,0.567,21.8) (0.267,0.567,24.0) (0.300,0.567,25.9) (0.333,0.567,27.5) (0.367,0.567,28.8) (0.400,0.567,29.8) (0.433,0.567,30.5) (0.467,0.567,30.9) (0.500,0.567,31.1) (0.533,0.567,30.9) (0.567,0.567,30.5) (0.600,0.567,29.8) (0.633,0.567,28.8) (0.667,0.567,27.5) (0.700,0.567,25.9) (0.733,0.567,24.0) (0.767,0.567,21.8) (0.800,0.567,19.4) (0.833,0.567,16.6) (0.867,0.567,13.6) (0.900,0.567,10.4) (0.933,0.567,7.1) (0.967,0.567,3.6) (1.000,0.567,0.0)
+
+(0.000,0.600,0.0) (0.033,0.600,4.0) (0.067,0.600,8.0) (0.100,0.600,11.8) (0.133,0.600,15.4) (0.167,0.600,18.7) (0.200,0.600,21.8) (0.233,0.600,24.5) (0.267,0.600,26.9) (0.300,0.600,29.0) (0.333,0.600,30.7) (0.367,0.600,32.1) (0.400,0.600,33.2) (0.433,0.600,33.9) (0.467,0.600,34.4) (0.500,0.600,34.5) (0.533,0.600,34.4) (0.567,0.600,33.9) (0.600,0.600,33.2) (0.633,0.600,32.1) (0.667,0.600,30.7) (0.700,0.600,29.0) (0.733,0.600,26.9) (0.767,0.600,24.5) (0.800,0.600,21.8) (0.833,0.600,18.7) (0.867,0.600,15.4) (0.900,0.600,11.8) (0.933,0.600,8.0) (0.967,0.600,4.0) (1.000,0.600,0.0)
+
+(0.000,0.633,0.0) (0.033,0.633,4.6) (0.067,0.633,9.1) (0.100,0.633,13.4) (0.133,0.633,17.4) (0.167,0.633,21.2) (0.200,0.633,24.5) (0.233,0.633,27.5) (0.267,0.633,30.1) (0.300,0.633,32.3) (0.333,0.633,34.2) (0.367,0.633,35.7) (0.400,0.633,36.8) (0.433,0.633,37.7) (0.467,0.633,38.1) (0.500,0.633,38.3) (0.533,0.633,38.1) (0.567,0.633,37.7) (0.600,0.633,36.8) (0.633,0.633,35.7) (0.667,0.633,34.2) (0.700,0.633,32.3) (0.733,0.633,30.1) (0.767,0.633,27.5) (0.800,0.633,24.5) (0.833,0.633,21.2) (0.867,0.633,17.4) (0.900,0.633,13.4) (0.933,0.633,9.1) (0.967,0.633,4.6) (1.000,0.633,0.0)
+
+(0.000,0.667,0.0) (0.033,0.667,5.3) (0.067,0.667,10.4) (0.100,0.667,15.3) (0.133,0.667,19.8) (0.167,0.667,23.9) (0.200,0.667,27.6) (0.233,0.667,30.9) (0.267,0.667,33.7) (0.300,0.667,36.1) (0.333,0.667,38.1) (0.367,0.667,39.7) (0.400,0.667,40.9) (0.433,0.667,41.7) (0.467,0.667,42.2) (0.500,0.667,42.4) (0.533,0.667,42.2) (0.567,0.667,41.7) (0.600,0.667,40.9) (0.633,0.667,39.7) (0.667,0.667,38.1) (0.700,0.667,36.1) (0.733,0.667,33.7) (0.767,0.667,30.9) (0.800,0.667,27.6) (0.833,0.667,23.9) (0.867,0.667,19.8) (0.900,0.667,15.3) (0.933,0.667,10.4) (0.967,0.667,5.3) (1.000,0.667,0.0)
+
+(0.000,0.700,0.0) (0.033,0.700,6.0) (0.067,0.700,11.9) (0.100,0.700,17.5) (0.133,0.700,22.6) (0.167,0.700,27.2) (0.200,0.700,31.2) (0.233,0.700,34.7) (0.267,0.700,37.8) (0.300,0.700,40.3) (0.333,0.700,42.3) (0.367,0.700,44.0) (0.400,0.700,45.2) (0.433,0.700,46.1) (0.467,0.700,46.6) (0.500,0.700,46.8) (0.533,0.700,46.6) (0.567,0.700,46.1) (0.600,0.700,45.2) (0.633,0.700,44.0) (0.667,0.700,42.3) (0.700,0.700,40.3) (0.733,0.700,37.8) (0.767,0.700,34.7) (0.800,0.700,31.2) (0.833,0.700,27.2) (0.867,0.700,22.6) (0.900,0.700,17.5) (0.933,0.700,11.9) (0.967,0.700,6.0) (1.000,0.700,0.0)
+
+(0.000,0.733,0.0) (0.033,0.733,7.0) (0.067,0.733,13.8) (0.100,0.733,20.1) (0.133,0.733,25.8) (0.167,0.733,30.9) (0.200,0.733,35.3) (0.233,0.733,39.1) (0.267,0.733,42.3) (0.300,0.733,44.9) (0.333,0.733,47.0) (0.367,0.733,48.7) (0.400,0.733,50.0) (0.433,0.733,50.9) (0.467,0.733,51.4) (0.500,0.733,51.5) (0.533,0.733,51.4) (0.567,0.733,50.9) (0.600,0.733,50.0) (0.633,0.733,48.7) (0.667,0.733,47.0) (0.700,0.733,44.9) (0.733,0.733,42.3) (0.767,0.733,39.1) (0.800,0.733,35.3) (0.833,0.733,30.9) (0.867,0.733,25.8) (0.900,0.733,20.1) (0.933,0.733,13.8) (0.967,0.733,7.0) (1.000,0.733,0.0)
+
+(0.000,0.767,0.0) (0.033,0.767,8.2) (0.067,0.767,16.1) (0.100,0.767,23.3) (0.133,0.767,29.8) (0.167,0.767,35.4) (0.200,0.767,40.1) (0.233,0.767,44.1) (0.267,0.767,47.4) (0.300,0.767,50.0) (0.333,0.767,52.2) (0.367,0.767,53.8) (0.400,0.767,55.1) (0.433,0.767,56.0) (0.467,0.767,56.5) (0.500,0.767,56.6) (0.533,0.767,56.5) (0.567,0.767,56.0) (0.600,0.767,55.1) (0.633,0.767,53.8) (0.667,0.767,52.2) (0.700,0.767,50.0) (0.733,0.767,47.4) (0.767,0.767,44.1) (0.800,0.767,40.1) (0.833,0.767,35.4) (0.867,0.767,29.8) (0.900,0.767,23.3) (0.933,0.767,16.1) (0.967,0.767,8.2) (1.000,0.767,0.0)
+
+(0.000,0.800,0.0) (0.033,0.800,9.8) (0.067,0.800,19.1) (0.100,0.800,27.4) (0.133,0.800,34.6) (0.167,0.800,40.6) (0.200,0.800,45.6) (0.233,0.800,49.7) (0.267,0.800,53.0) (0.300,0.800,55.7) (0.333,0.800,57.8) (0.367,0.800,59.4) (0.400,0.800,60.6) (0.433,0.800,61.4) (0.467,0.800,61.9) (0.500,0.800,62.1) (0.533,0.800,61.9) (0.567,0.800,61.4) (0.600,0.800,60.6) (0.633,0.800,59.4) (0.667,0.800,57.8) (0.700,0.800,55.7) (0.733,0.800,53.0) (0.767,0.800,49.7) (0.800,0.800,45.6) (0.833,0.800,40.6) (0.867,0.800,34.6) (0.900,0.800,27.4) (0.933,0.800,19.1) (0.967,0.800,9.8) (1.000,0.800,0.0)
+
+(0.000,0.833,0.0) (0.033,0.833,12.0) (0.067,0.833,23.0) (0.100,0.833,32.6) (0.133,0.833,40.6) (0.167,0.833,47.0) (0.200,0.833,52.1) (0.233,0.833,56.1) (0.267,0.833,59.4) (0.300,0.833,61.9) (0.333,0.833,63.9) (0.367,0.833,65.4) (0.400,0.833,66.5) (0.433,0.833,67.2) (0.467,0.833,67.7) (0.500,0.833,67.8) (0.533,0.833,67.7) (0.567,0.833,67.2) (0.600,0.833,66.5) (0.633,0.833,65.4) (0.667,0.833,63.9) (0.700,0.833,61.9) (0.733,0.833,59.4) (0.767,0.833,56.1) (0.800,0.833,52.1) (0.833,0.833,47.0) (0.867,0.833,40.6) (0.900,0.833,32.6) (0.933,0.833,23.0) (0.967,0.833,12.0) (1.000,0.833,0.0)
+
+(0.000,0.867,0.0) (0.033,0.867,15.1) (0.067,0.867,28.6) (0.100,0.867,39.5) (0.133,0.867,48.1) (0.167,0.867,54.6) (0.200,0.867,59.6) (0.233,0.867,63.4) (0.267,0.867,66.4) (0.300,0.867,68.7) (0.333,0.867,70.4) (0.367,0.867,71.7) (0.400,0.867,72.7) (0.433,0.867,73.4) (0.467,0.867,73.7) (0.500,0.867,73.9) (0.533,0.867,73.7) (0.567,0.867,73.4) (0.600,0.867,72.7) (0.633,0.867,71.7) (0.667,0.867,70.4) (0.700,0.867,68.7) (0.733,0.867,66.4) (0.767,0.867,63.4) (0.800,0.867,59.6) (0.833,0.867,54.6) (0.867,0.867,48.1) (0.900,0.867,39.5) (0.933,0.867,28.6) (0.967,0.867,15.1) (1.000,0.867,0.0)
+
+(0.000,0.900,0.0) (0.033,0.900,20.1) (0.067,0.900,36.7) (0.100,0.900,48.9) (0.133,0.900,57.6) (0.167,0.900,63.7) (0.200,0.900,68.2) (0.233,0.900,71.5) (0.267,0.900,74.0) (0.300,0.900,75.9) (0.333,0.900,77.4) (0.367,0.900,78.5) (0.400,0.900,79.2) (0.433,0.900,79.8) (0.467,0.900,80.1) (0.500,0.900,80.2) (0.533,0.900,80.1) (0.567,0.900,79.8) (0.600,0.900,79.2) (0.633,0.900,78.5) (0.667,0.900,77.4) (0.700,0.900,75.9) (0.733,0.900,74.0) (0.767,0.900,71.5) (0.800,0.900,68.2) (0.833,0.900,63.7) (0.867,0.900,57.6) (0.900,0.900,48.9) (0.933,0.900,36.7) (0.967,0.900,20.1) (1.000,0.900,0.0)
+
+(0.000,0.933,0.0) (0.033,0.933,29.3) (0.067,0.933,49.5) (0.100,0.933,61.8) (0.133,0.933,69.5) (0.167,0.933,74.5) (0.200,0.933,78.0) (0.233,0.933,80.5) (0.267,0.933,82.3) (0.300,0.933,83.7) (0.333,0.933,84.7) (0.367,0.933,85.5) (0.400,0.933,86.0) (0.433,0.933,86.4) (0.467,0.933,86.6) (0.500,0.933,86.7) (0.533,0.933,86.6) (0.567,0.933,86.4) (0.600,0.933,86.0) (0.633,0.933,85.5) (0.667,0.933,84.7) (0.700,0.933,83.7) (0.733,0.933,82.3) (0.767,0.933,80.5) (0.800,0.933,78.0) (0.833,0.933,74.5) (0.867,0.933,69.5) (0.900,0.933,61.8) (0.933,0.933,49.5) (0.967,0.933,29.3) (1.000,0.933,0.0)
+
+(0.000,0.967,0.0) (0.033,0.967,49.9) (0.067,0.967,70.2) (0.100,0.967,79.1) (0.133,0.967,83.9) (0.167,0.967,86.8) (0.200,0.967,88.7) (0.233,0.967,90.1) (0.267,0.967,91.0) (0.300,0.967,91.7) (0.333,0.967,92.3) (0.367,0.967,92.7) (0.400,0.967,93.0) (0.433,0.967,93.1) (0.467,0.967,93.3) (0.500,0.967,93.3) (0.533,0.967,93.3) (0.567,0.967,93.1) (0.600,0.967,93.0) (0.633,0.967,92.7) (0.667,0.967,92.3) (0.700,0.967,91.7) (0.733,0.967,91.0) (0.767,0.967,90.1) (0.800,0.967,88.7) (0.833,0.967,86.8) (0.867,0.967,83.9) (0.900,0.967,79.1) (0.933,0.967,70.2) (0.967,0.967,49.9) (1.000,0.967,0.0)
+
+(0.000,1.000,50.0) (0.033,1.000,100.0) (0.067,1.000,100.0) (0.100,1.000,100.0) (0.133,1.000,100.0) (0.167,1.000,100.0) (0.200,1.000,100.0) (0.233,1.000,100.0) (0.267,1.000,100.0) (0.300,1.000,100.0) (0.333,1.000,100.0) (0.367,1.000,100.0) (0.400,1.000,100.0) (0.433,1.000,100.0) (0.467,1.000,100.0) (0.500,1.000,100.0) (0.533,1.000,100.0) (0.567,1.000,100.0) (0.600,1.000,100.0) (0.633,1.000,100.0) (0.667,1.000,100.0) (0.700,1.000,100.0) (0.733,1.000,100.0) (0.767,1.000,100.0) (0.800,1.000,100.0) (0.833,1.000,100.0) (0.867,1.000,100.0) (0.900,1.000,100.0) (0.933,1.000,100.0) (0.967,1.000,100.0) (1.000,1.000,50.0)
+};
+  \node[font=\scriptsize, anchor=south] at (axis cs:0.5,1.02,0) {上邊 $100$ °C（其餘三邊 $0$ °C）};
+  \fill (axis cs:0.5,0.5,110) circle (1.6pt);
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.52,0.5,110) {① 中心 $25$ °C};
+  \fill (axis cs:0.5,0.75,110) circle (1.6pt);
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.52,0.75,110) {② $54$ °C};
+  \fill (axis cs:0.5,0.25,110) circle (1.6pt);
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.52,0.25,110) {③ $9.5$ °C};
+\end{axis}
+\end{tikzpicture}
+\caption{正方形金屬板的穩態溫度（上邊 $100$ °C，其他三邊 $0$ °C），顏色由藍（冷）到紅（熱），由分離變數的級數以 python 計算。
+① 中心剛好是 $25$ °C（對稱性論證）；② 離上邊四分之一處約 $54$ °C；③ 離下邊四分之一處只有約 $9.5$ °C。
+熱由上邊「滲」進板中，越往下越冷；最熱和最冷的點都在邊界上，內部沒有極值。}
+\label{fig:ch15-plate}
+\end{figure}
+
+\subsection{靜電學的預告}
+
+在沒有電荷的空間中，電位 $V$ 滿足拉普拉斯方程 $\nabla^2 V = 0$（冊D）；有電荷時則變成\kw{泊松方程}{Poisson's equation} $\nabla^2 V = -\frac{\rho}{\varepsilon_0}$。
+所以本節的所有結論都能直接搬到靜電學：
+\begin{itemize}
+  \item 兩塊平行金屬板之間的電位是直線（一維拉普拉斯方程），所以電場均勻——這就是電容器；
+  \item 平均值性質說：在沒有電荷的空間中，電位沒有極小值。所以\textbf{不可能只用靜止的電荷把一個帶電粒子穩定地困在空間中某一點}（\textbf{恩肖定理}，1842 年）。
+        要困住離子，物理學家必須用變化的電場（保羅阱）或加上磁場（潘寧阱）——發明保羅阱的保羅（Wolfgang Paul）和發展潘寧阱技術的德默爾特（Hans Dehmelt）因此分享了 1989 年諾貝爾物理學獎的一半。
+\end{itemize}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}拉普拉斯方程描述「一切靜止之後」的狀態：沒有源、沒有匯的地方，場只由邊界決定，而且盡可能地平滑。
+它說明了為什麼穩態的溫度、靜電場都是「光滑」的，以及為什麼它們的極值都在邊界上。
+
+\medskip
+\textbf{接近的例子：}長時間運作的電子元件散熱片、靜電場、地下水的穩定流動、小坡度的肥皂膜。
+
+\textbf{不符合的例子：}內部有熱源（例如通電的電阻、進行核反應的燃料棒）時，方程變成泊松方程，內部可以有溫度最高點——所以燃料棒中心最熱。
+
+\textbf{科技應用：}設計陰極射線管和電子顯微鏡的「電子透鏡」、計算高壓電纜周圍的電場、醫學上的「電阻抗成像」，都要解拉普拉斯或泊松方程。
+\end{physmeaning}
+
+\begin{simplebox}
+  等到溫度完全不再變化時，每一點的溫度剛好等於它周圍的平均。所以溫度分布是最「平滑」的那一個，最熱和最冷的地方只會在邊緣。
+  電位在沒有電荷的地方也一樣。
+\end{simplebox}
+
+\begin{think}[常見誤解：「穩態就是溫度處處相同。」]
+  穩態只表示溫度\textbf{不隨時間}變化，不表示\textbf{不隨位置}變化。圖 \ref{fig:ch15-plate} 的板處於穩態，但各處溫度由 $0$ 到 $100$ °C 都有：
+  熱量一直由上邊流入、由其他三邊流出，只是每一點的流入剛好等於流出。只有當所有邊界溫度相同時，穩態才是處處相同的溫度（熱平衡，冊C）。
+\end{think}
+
+\begin{think}[常見誤解：「拉普拉斯方程沒有時間，所以和時間無關的問題都用它。」]
+  拉普拉斯方程只適用於\textbf{沒有源}的區域。有熱源、有電荷的地方要用泊松方程；
+  而且它描述的是「已經等了足夠長時間」之後的狀態——要知道\textbf{多久}才到達穩態，仍然要回到熱方程，看最慢的模式的衰減時間 $\tau_1$。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section{薛丁格方程的預告與數值方法}
+\label{sec:ch15-schrodinger}
+% ------------------------------------------------------------
+
+\begin{bridge}
+  我們已經用同一套方法（分離變數＋傅立葉級數）解了波動方程、熱方程和拉普拉斯方程。
+  這最後一節問兩個問題：\textbf{(1) 量子力學的基本方程——薛丁格方程——也是這個家族的成員嗎？
+  (2) 真實的問題形狀複雜、係數不均勻，解不出公式時怎麼辦？}
+\end{bridge}
+
+\subsection{薛丁格方程：一條「虛數的擴散方程」}
+
+量子力學（冊E）用一個複數函數 $\psi(x, t)$（讀作 psi）描述一個粒子，稱為\kw{波函數}{wave function}；
+$|\psi|^2$ 給出在各處找到粒子的機率密度（第 19 章）。一個在位能 $V(x)$ 中運動的粒子，它的波函數遵守
+\begin{equation}
+  i\hbar\,\frac{\partial\psi}{\partial t} = -\frac{\hbar^2}{2m}\,\frac{\partial^2\psi}{\partial x^2} + V(x)\,\psi
+  \label{eq:ch15-schrodinger}
+\end{equation}
+
+\begin{symlist}
+  \psi(x, t) & 波函數，一般是複數（第 11 章）。一維時單位是 $\mathrm{m}^{-\frac{1}{2}}$，令 $|\psi|^2\,\dd x$ 是無單位的機率。 \\
+  i & 虛數單位。它是這條方程和熱方程最大的分別。 \\
+  \hbar & 約化普朗克常數，$1.055\times 10^{-34}\ \mathrm{J\,s}$（第 17 章）。 \\
+  m & 粒子的質量，單位 kg。電子是 $9.11\times 10^{-31}\ \mathrm{kg}$。 \\
+  V(x) & 位能（單位 J），描述粒子受到的力（例如原子核的吸引）。 \\
+  -\frac{\hbar^2}{2m}\frac{\partial^2\psi}{\partial x^2} & 和動能有關的項（冊E 解釋），又是我們熟悉的「彎曲程度」。
+\end{symlist}
+
+\textbf{和熱方程比較。}若 $V = 0$，方程可以寫成 $\frac{\partial\psi}{\partial t} = \frac{i\hbar}{2m}\frac{\partial^2\psi}{\partial x^2}$，
+和熱方程 $u_t = D u_{xx}$ 形式一樣，只是「擴散係數」$D = \frac{i\hbar}{2m}$ 是\textbf{虛數}！
+正是這個 $i$，把熱方程的「衰減」$\ee^{-Dk^2 t}$ 變成了「旋轉」$\ee^{-i\frac{\hbar k^2}{2m}t}$（第 11 章：$\ee^{i\theta}$ 是單位圓上的轉動）。
+所以薛丁格方程的解會像波一樣振盪、傳播，而不是單純地攤平。
+
+\subsection{盒中粒子：和弦一模一樣的數學}
+
+最簡單的量子系統：一個電子被困在長 $L$ 的「盒子」中（例如一段很細的導線或一個分子），盒內 $V = 0$，而且電子不可能跑到盒外，
+所以在兩端 $\psi(0, t) = \psi(L, t) = 0$——和兩端固定的弦\textbf{完全相同的邊界條件}。
+
+\textbf{分離變數。}令 $\psi = \varphi(x)\,G(t)$，代入並除以 $\varphi G$：
+\[
+  i\hbar\,\frac{G'}{G} = -\frac{\hbar^2}{2m}\frac{\varphi''}{\varphi} = E\quad(\text{常數}).
+\]
+這個分離常數有物理意義：它就是粒子的\textbf{能量} $E$。時間部分 $G = \ee^{-\frac{iEt}{\hbar}}$；空間部分
+$\varphi'' = -\frac{2mE}{\hbar^2}\varphi$——又是弦的方程 $X'' = -k^2 X$，其中 $k^2 = \frac{2mE}{\hbar^2}$。
+兩端為 0 要求 $k_n = \frac{n\pi}{L}$，所以能量只能取
+
+\begin{keyidea}[盒中粒子的能階]
+  \begin{equation}
+    E_n = \frac{\hbar^2 k_n^2}{2m} = \frac{n^2\pi^2\hbar^2}{2mL^2} = \frac{n^2 h^2}{8mL^2},\qquad \varphi_n(x) = \sin\frac{n\pi x}{L},\qquad n = 1, 2, 3, \ldots
+    \label{eq:ch15-box}
+  \end{equation}
+\end{keyidea}
+
+\begin{symlist}
+  E_n & 第 $n$ 個能階的能量，單位 J（常換算成 eV，$1\ \mathrm{eV} = 1.602\times 10^{-19}\ \mathrm{J}$）。 \\
+  n & 量子數，正整數——就是弦的模式編號。 \\
+  n^2 & 能量和 $n^2$ 成正比（弦的頻率和 $n$ 成正比）。原因：薛丁格方程對時間是一階、對空間是二階，所以「頻率」$\frac{E}{\hbar} \propto k^2$，和熱方程的衰減率 $\propto k^2$ 同理。 \\
+  h & 普朗克常數，$h = 2\pi\hbar \approx 6.626\times 10^{-34}\ \mathrm{J\,s}$。 \\
+  L & 盒子的長度，單位 m。盒子越小，能階間距越大。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+\begin{axis}[
+    width=9.5cm, height=9cm,
+    xmin=-0.15, xmax=1.15, ymin=-0.5, ymax=18.5,
+    xlabel={位置 $\frac{x}{L}$}, ylabel={能量 $\frac{E}{E_1}$},
+    ytick={1,4,9,16}, xtick={0,0.5,1},
+    tick label style={font=\scriptsize}, label style={font=\small},
+    clip=false]
+  \fill[pattern=north east lines, pattern color=qmgray] (axis cs:-0.15,-0.5) rectangle (axis cs:0,18.5);
+  \fill[pattern=north east lines, pattern color=qmgray] (axis cs:1,-0.5) rectangle (axis cs:1.15,18.5);
+  \draw[very thick] (axis cs:0,-0.5) -- (axis cs:0,18.5);
+  \draw[very thick] (axis cs:1,-0.5) -- (axis cs:1,18.5);
+  \addplot[qmgray, dashed, domain=0:1, samples=2] {1};
+  \addplot[qmgray, dashed, domain=0:1, samples=2] {4};
+  \addplot[qmgray, dashed, domain=0:1, samples=2] {9};
+  \addplot[qmgray, dashed, domain=0:1, samples=2] {16};
+  \addplot[qmblue, very thick, domain=0:1, samples=100] {1+1.2*sin(deg(pi*x))};
+  \addplot[qmblue, very thick, domain=0:1, samples=100] {4+1.2*sin(deg(2*pi*x))};
+  \addplot[qmblue, very thick, domain=0:1, samples=100] {9+1.2*sin(deg(3*pi*x))};
+  \addplot[qmblue, very thick, domain=0:1, samples=100] {16+1.2*sin(deg(4*pi*x))};
+  \node[font=\scriptsize, anchor=west] at (axis cs:1.17,1) {$n = 1$};
+  \node[font=\scriptsize, anchor=west] at (axis cs:1.17,4) {$n = 2$};
+  \node[font=\scriptsize, anchor=west] at (axis cs:1.17,9) {$n = 3$};
+  \node[font=\scriptsize, anchor=west] at (axis cs:1.17,16) {$n = 4$};
+  \draw[<->, qmred, thick] (axis cs:0.12,1.05) -- node[right, font=\scriptsize, text=qmred, fill=white, inner sep=1pt] {① 間距 $3E_1$} (axis cs:0.12,3.95);
+  \draw[<->, qmred, thick] (axis cs:0.9,9.05) -- node[left, font=\scriptsize, text=qmred, fill=white, inner sep=1pt] {② 間距 $7E_1$} (axis cs:0.9,15.95);
+  \node[font=\scriptsize, anchor=south, fill=white, inner sep=1pt] at (axis cs:0.5,17.4) {③ 波函數的形狀 = 弦的模式};
+  \node[font=\scriptsize, anchor=south] at (axis cs:-0.075,18.6) {④ 牆};
+\end{axis}
+\end{tikzpicture}
+\caption{盒中粒子的能階與波函數（每條藍線畫在它的能量高度上）。③ 波函數的形狀和圖 \ref{fig:ch15-modes} 弦的模式完全相同；
+但能量按 $n^2$ 增加（1、4、9、16），所以 ① 最低兩個能階相距 $3E_1$，② 較高的能階越隔越遠。④ 兩邊的牆提供邊界條件 $\psi = 0$。
+粒子的能量只能是這些值之一——這就是\textbf{能量量子化}。}
+\label{fig:ch15-box}
+\end{figure}
+
+\begin{example}[1 nm 盒中的電子]
+  一個電子被困在長 $1\ \mathrm{nm}$ 的區域中。(a) 求最低三個能階（以 eV 表示）。
+  (b) 電子由 $n = 2$ 跳到 $n = 1$ 時放出一個光子，光子的能量等於能階之差。求光的波長（$E = \frac{hc}{\lambda}$）。
+\end{example}
+\begin{solution}
+  (a) $E_1 = \frac{h^2}{8mL^2} = \frac{(6.626\times 10^{-34})^2}{8\times 9.11\times 10^{-31}\times(10^{-9})^2}\ \mathrm{J} \approx 6.02\times 10^{-20}\ \mathrm{J} \approx 0.376\ \mathrm{eV}$。
+  $E_2 = 4E_1 \approx 1.50\ \mathrm{eV}$，$E_3 = 9E_1 \approx 3.38\ \mathrm{eV}$。
+
+  (b) $\Delta E = E_2 - E_1 = 3E_1 \approx 1.13\ \mathrm{eV}$。
+  $\lambda = \frac{hc}{\Delta E} = \frac{6.626\times 10^{-34}\times 3.00\times 10^{8}}{1.13\times 1.602\times 10^{-19}}\ \mathrm{m} \approx 1.10\times 10^{-6}\ \mathrm{m} = 1100\ \mathrm{nm}$，在紅外線範圍。
+  盒子再小一點，光就會進入可見光範圍——這就是「量子點」的顏色由大小決定的原因（冊E）：同一種材料，顆粒越小，發出的光越偏藍。
+  （python 驗算以上各數。）
+\end{solution}
+
+\begin{physmeaning}
+\textbf{為什麼重要？}盒中粒子說明：\textbf{量子化不是量子力學特有的神秘現象，而是「波＋邊界條件」的必然結果}——和結他弦只能發出特定泛音完全一樣。
+本書用來解弦的每一個工具（分離變數、正則模式、傅立葉級數、正交性）在冊E 都會原封不動地再次出現：
+能階就是特徵值，波函數就是本徵函數，任何狀態都可以展開成能量本徵態的「傅立葉級數」。
+
+\medskip
+\textbf{接近的例子：}量子點、長鏈的有機染料分子中的電子、奈米導線，都很接近盒中粒子模型。
+
+\textbf{不符合的例子：}真實的原子中，位能不是「盒子」而是原子核的吸引 $V \propto -\frac{1}{r}$，能階按 $-\frac{1}{n^2}$ 排列（氫原子，冊E），不是 $n^2$。
+
+\textbf{科技應用：}量子點電視和顯示器、太陽能電池、生物醫學的螢光標記，都利用「改變尺寸就改變能階」的原理。
+\end{physmeaning}
+
+\subsection{數值方法：把連續變成網格（選讀）}
+
+\textit{這一小節介紹電腦怎樣解偏微分方程，跳過不影響後文。}
+
+真實問題中，邊界形狀複雜（一整部汽車引擎）、材料不均勻、方程可能是非線性的，分離變數法往往行不通。
+這時就把空間和時間切成網格，用第 5 章「差商代替導數」的想法，把偏微分方程變成大量的代數運算，交給電腦。
+
+\textbf{有限差分法解熱方程。}取空間間距 $\Delta x$、時間間距 $\Delta t$，記 $u_j^m$ 為第 $j$ 個格點在第 $m$ 個時間步的溫度
+（上標 $m$ 是時間步的編號，\textbf{不是}次方）。用
+\[
+  \frac{\partial u}{\partial t} \approx \frac{u_j^{m+1} - u_j^m}{\Delta t},\qquad
+  \frac{\partial^2 u}{\partial x^2} \approx \frac{u_{j+1}^m - 2u_j^m + u_{j-1}^m}{(\Delta x)^2}
+\]
+代入 $u_t = D u_{xx}$，整理得到更新規則：
+\begin{equation}
+  u_j^{m+1} = u_j^m + r\,\big(u_{j+1}^m - 2u_j^m + u_{j-1}^m\big),\qquad r = \frac{D\,\Delta t}{(\Delta x)^2}
+  \label{eq:ch15-fd}
+\end{equation}
+
+\begin{symlist}
+  u_j^m & 在位置 $x_j = j\,\Delta x$、時刻 $t_m = m\,\Delta t$ 的近似溫度。 \\
+  u_j^{m+1} & 下一個時間步的溫度：由現在這一點和左右兩個鄰點算出來。 \\
+  r & 無量綱的「網格數」，由 $D$、$\Delta t$、$\Delta x$ 決定。 \\
+  u_{j+1}^m - 2u_j^m + u_{j-1}^m & 二階導數的離散版本：鄰點平均比自己高，就升溫。
+\end{symlist}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+  \foreach \i in {0,...,8} { \draw[qmgray!40] (\i,0) -- (\i,4); }
+  \foreach \m in {0,...,4} { \draw[qmgray!40] (0,\m) -- (8,\m); }
+  \foreach \i in {0,...,8} { \foreach \m in {0,...,4} { \fill[qmgray] (\i,\m) circle (0.05); } }
+  \draw[->, thick] (0,-0.5) -- (8.6,-0.5) node[right, font=\small] {位置 $x$};
+  \draw[->, thick] (-0.5,0) -- (-0.5,4.6) node[above, font=\small] {時間 $t$};
+  \fill[qmblue] (3,2) circle (0.12); \fill[qmblue] (4,2) circle (0.12); \fill[qmblue] (5,2) circle (0.12);
+  \fill[qmred] (4,3) circle (0.14);
+  \draw[->, thick, qmorange] (3,2) -- (3.92,2.9);
+  \draw[->, thick, qmorange] (4,2) -- (4,2.86);
+  \draw[->, thick, qmorange] (5,2) -- (4.08,2.9);
+  \node[font=\scriptsize, below] at (3,1.85) {$u_{j-1}^m$};
+  \node[font=\scriptsize, below] at (4,1.85) {$u_j^m$};
+  \node[font=\scriptsize, below] at (5,1.85) {$u_{j+1}^m$};
+  \node[font=\scriptsize, above, fill=white, inner sep=1pt] at (4,3.15) {$u_j^{m+1}$};
+  \draw[<->] (5,4.35) -- node[above, font=\scriptsize] {① $\Delta x$} (6,4.35);
+  \draw[<->] (8.3,2) -- node[right, font=\scriptsize] {② $\Delta t$} (8.3,3);
+  \node[font=\scriptsize, align=left, anchor=west, text width=4.2cm] at (9.3,1.2) {③ 藍色三點（現在）\\決定紅色一點（下一刻），\\一行一行地向上推進};
+  \node[font=\scriptsize, anchor=north] at (0,-0.6) {邊界};
+  \node[font=\scriptsize, anchor=north] at (8,-0.6) {邊界};
+  \node[font=\scriptsize, anchor=east] at (-0.6,0) {初始};
+\end{tikzpicture}
+\caption{有限差分法的網格。① 空間間距 $\Delta x$，② 時間間距 $\Delta t$。最下一行由初始條件給出，最左、最右兩列由邊界條件給出；
+③ 內部每一點的下一刻值，由它自己和左右鄰點「現在」的值按式 \eqref{eq:ch15-fd} 算出，這樣一行一行地向未來推進。}
+\label{fig:ch15-grid}
+\end{figure}
+
+\begin{example}[手算三步，以及一個警告]
+  七個格點，兩端為 0，初始時只有中間一點是 $100$：$(0, 0, 0, 100, 0, 0, 0)$。
+  (a) 取 $r = \frac{1}{4}$，算三個時間步。(b) 取 $r = 1$ 呢？
+\end{example}
+\begin{solution}
+  (a) 第一步：中間點 $100 + \frac{1}{4}(0 - 200 + 0) = 50$；它的兩個鄰點 $0 + \frac{1}{4}(100 - 0 + 0) = 25$。三步的結果（python 驗算）：
+  \[
+    \begin{aligned}
+      m = 1:&\quad (0,\ 0,\ 25,\ 50,\ 25,\ 0,\ 0)\\
+      m = 2:&\quad (0,\ 6.25,\ 25,\ 37.5,\ 25,\ 6.25,\ 0)\\
+      m = 3:&\quad (0,\ 9.375,\ 23.44,\ 31.25,\ 23.44,\ 9.375,\ 0)
+    \end{aligned}
+  \]
+  熱量平滑地向兩旁散開，峰值不斷降低——和圖 \ref{fig:ch15-two-behaviours}(b) 一樣。
+
+  (b) $r = 1$：
+  \[
+    \begin{aligned}
+      m = 1:&\quad (0,\ 0,\ 100,\ -100,\ 100,\ 0,\ 0)\\
+      m = 2:&\quad (0,\ 100,\ -200,\ 300,\ -200,\ 100,\ 0)\\
+      m = 3:&\quad (0,\ -300,\ 600,\ -700,\ 600,\ -300,\ 0)
+    \end{aligned}
+  \]
+  溫度變成負數，而且正負交替、越來越大——完全沒有物理意義！這稱為\kw{數值不穩定}{numerical instability}。
+  可以證明，這個方法只有在 $r \le \frac{1}{2}$ 時才穩定。所以時間步不能隨便取大：$\Delta t \le \frac{(\Delta x)^2}{2D}$，
+  網格加密一倍，時間步要縮小到四分之一，總計算量增加八倍。
+\end{solution}
+
+同樣的想法可以用在另外兩條方程：
+\begin{itemize}
+  \item \textbf{拉普拉斯方程}：用平均值性質 \eqref{eq:ch15-mean-value}，反覆把每一點換成四個鄰點的平均（稱為\textbf{鬆弛法}），直到數值不再改變。
+        圖 \ref{fig:ch15-plate} 也可以這樣算出來。
+  \item \textbf{波動方程}：也有類似的更新規則，穩定條件是 $v\,\Delta t \le \Delta x$（稱為 CFL 條件）：
+        數值上的資訊每一步最多只能傳一格，所以不能比真實的波傳得慢——又一次是「影響以有限速度傳播」。
+\end{itemize}
+
+\conceptcard{有限差分法}{finite difference method}
+{把連續的空間和時間切成網格，用差商代替偏導數，把偏微分方程變成可以一步一步計算的代數規則。}
+{本節的 7 點熱傳導例子；天文台的數值天氣預報把大氣切成數以百萬計的網格點，每隔幾分鐘推進一步。}
+{天氣和氣候模擬、飛機和汽車的空氣動力學、晶片散熱、地震波傳播、電影特效中的水和煙。}
+{有限差分法像\textbf{用像素畫圖}：把平滑的畫面切成一格一格，每格只記一個顏色；格子夠細，就和原畫幾乎一樣——但格子太粗或規則不當，就會出現奇怪的鋸齒甚至雜訊（不穩定）。}
+
+\begin{simplebox}
+  量子力學的薛丁格方程是這個家族的一員：把粒子關在盒子裡，就像把弦兩端綁住，所以能量只能取一串特定的值。
+  遇到解不出公式的問題，就把空間和時間切成格子，讓電腦一格一格地算；但要小心時間步不能太大，否則答案會「爆炸」。
+\end{simplebox}
+
+\begin{think}[常見誤解：「波函數 $\psi$ 是粒子的物質像水波一樣散開。」]
+  $\psi$ 是一個複數函數，本身不能直接量度；可以量度的是 $|\psi|^2$，它給出「在那裡找到粒子的機率」。
+  一個電子不會「一部分在這裡、一部分在那裡」——每次量度都在某一點找到整個電子，只是多次量度的統計分布由 $|\psi|^2$ 決定（冊E、第 19 章）。
+\end{think}
+
+\begin{think}[常見誤解：「電腦算出來的數值解一定是對的。」]
+  數值解只是近似，它的準確度取決於網格大小；而且如例題所示，不當的參數會產生完全錯誤、甚至「爆炸」的結果。
+  專業的做法是：用不同的網格重算，看答案是否收斂；並用有公式解的簡單問題（例如本章的各個例子）檢驗程式。
+\end{think}
+% ------------------------------------------------------------
+\clearpage
+\section*{本章小結}
+\addcontentsline{toc}{section}{本章小結}\markright{本章小結}
+% ------------------------------------------------------------
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{5.8cm}@{}}
+\toprule
+節 & 核心概念 & 關鍵式子／規則 \\
+\midrule
+\S18.1 什麼是 PDE & 場隨時間和空間變化；三大方程；需要初始條件和邊界條件 & $u_{tt} = v^2 u_{xx}$；$u_t = D u_{xx}$；$u_{xx} + u_{yy} = 0$ \\
+\S18.2 波動方程 & 由牛頓定律推導；彎曲產生加速度 & $v = \sqrt{\frac{F_T}{\mu}}$ \\
+\S18.3 達朗貝爾解 & 一般解是左右兩個行波；固定端反射時反轉；影響以有限速度傳播 & $u = f(x - vt) + g(x + vt)$ \\
+\S18.4 分離變數與駐波 & $u = X(x)G(t)$ 把 PDE 拆成兩條 ODE；邊界條件選出離散模式 & $X_n = \sin\frac{n\pi x}{L}$；$f_n = \frac{nv}{2L}$ \\
+\S18.5 傅立葉級數 & 一般解＝模式的疊加；係數由初始條件的正弦級數決定；撥弦位置決定音色 & $C_n = \frac{2}{L}\int_0^L u_0\sin\frac{n\pi x}{L}\,\dd x$ \\
+\S18.6 擴散方程 & 傅立葉定律＋能量守恆；模式指數衰減，高模式先消失；擴散距離 $\propto\sqrt{t}$；不可逆 & $D = \frac{\kappa}{\rho c}$；$\tau_n = \frac{L^2}{n^2\pi^2 D}$；$\sigma = \sqrt{2Dt}$ \\
+\S18.7 拉普拉斯方程 & 穩態；每點等於周圍平均；極值只在邊界 & $\nabla^2 u = 0$；正方形板中心 $= \frac{1}{4}$ 上邊溫度 \\
+\S18.8 薛丁格方程與數值方法 & 盒中粒子＝弦的數學，能量量子化 $\propto n^2$；有限差分與穩定條件 & $E_n = \frac{n^2 h^2}{8mL^2}$；$r = \frac{D\Delta t}{(\Delta x)^2} \le \frac{1}{2}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{重要公式與常數}
+\addcontentsline{toc}{section}{重要公式與常數}\markright{重要公式與常數}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}l l@{}}
+\toprule
+名稱 & 公式或數值 \\
+\midrule
+弦的波速 & $v = \sqrt{\frac{F_T}{\mu}}$ \\
+兩端固定（或兩端開口）的頻率 & $f_n = \frac{nv}{2L}$，$n = 1, 2, 3, \ldots$ \\
+一端封閉、一端開口的管 & $f_n = \frac{(2n - 1)v}{4L}$（只有奇數倍） \\
+達朗貝爾公式 & $u = \frac{1}{2}[u_0(x - vt) + u_0(x + vt)] + \frac{1}{2v}\int_{x - vt}^{x + vt} w_0\,\dd s$ \\
+中點撥弦的模式份量 & $C_n = \frac{8h}{n^2\pi^2}\sin\frac{n\pi}{2}$ \\
+傅立葉熱傳導定律 & $q = -\kappa\frac{\partial T}{\partial x}$ \\
+熱模式的衰減時間 & $\tau_n = \frac{L^2}{n^2\pi^2 D}$ \\
+點源擴散的寬度 & $\sigma = \sqrt{2Dt}$ \\
+溫度波的穿透深度 & $\delta = \sqrt{\frac{2D}{\omega}}$（泥土：每日約 $12\ \mathrm{cm}$，每年約 $2.2\ \mathrm{m}$） \\
+盒中粒子的能階 & $E_n = \frac{n^2 h^2}{8mL^2}$（電子、$L = 1\ \mathrm{nm}$：$E_1 \approx 0.376\ \mathrm{eV}$） \\
+空氣中聲速（20 °C） & $343\ \si{\metre\per\second}$ \\
+熱擴散率 & 銅 $1.1\times 10^{-4}$，水 $1.4\times 10^{-7}$，泥土約 $5\times 10^{-7}\ \si{\metre\squared\per\second}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{中英關鍵字}
+\addcontentsline{toc}{section}{中英關鍵字}\markright{中英關鍵字}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l @{\quad} l l@{}}
+\toprule
+中文 & English & 中文 & English \\
+\midrule
+偏微分方程 & partial differential equation & 熱通量 & heat flux \\
+常微分方程 & ordinary differential equation & 熱導率 & thermal conductivity \\
+階、線性 & order, linear & 熱擴散率 & thermal diffusivity \\
+波動方程 & wave equation & 擴散 & diffusion \\
+擴散（熱）方程 & diffusion (heat) equation & 衰減時間 & decay time \\
+拉普拉斯方程 & Laplace's equation & 調和函數 & harmonic function \\
+初始條件 & initial condition & 泊松方程 & Poisson's equation \\
+邊界條件 & boundary condition & 雙曲正弦 & hyperbolic sine \\
+行波 & traveling wave & 波函數 & wave function \\
+色散 & dispersion & 薛丁格方程 & Schr\"odinger equation \\
+分離變數法 & separation of variables & 盒中粒子 & particle in a box \\
+正則模式 & normal mode & 有限差分法 & finite difference method \\
+本徵函數 & eigenfunction & 數值不穩定 & numerical instability \\
+駐波 & standing wave & 節點、波腹 & node, antinode \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題}
+\addcontentsline{toc}{section}{習題}\markright{習題}
+% ------------------------------------------------------------
+
+\textbf{基礎題}
+\begin{enumerate}[label=\textbf{18.\arabic*}]
+  \item 寫出下列偏微分方程的階，並判斷是否線性：(a) $u_t = u_{xx} + u$；(b) $u_{tt} = u\,u_x$；(c) $u_{xx} + u_{yy} = \sin x$。
+  \item 證明 $u(x, t) = (x + vt)^3$ 滿足波動方程 $u_{tt} = v^2 u_{xx}$。它描述向哪個方向移動的波？
+  \item 一條小提琴 A 弦振動部分長 $0.33\ \mathrm{m}$，線密度 $5.0\times 10^{-4}\ \si{\kilogram\per\metre}$，基音 $440\ \mathrm{Hz}$。求弦上的波速和張力。
+  \item 對下列問題，各需要哪些初始條件？(a) 鼓皮的振動；(b) 一塊熱鐵板冷卻；(c) 電容器兩板之間的電位。
+  \item (a) 一條弦的基音是 $110\ \mathrm{Hz}$，寫出最低四個模式的頻率。
+        (b) 一條長 $0.6\ \mathrm{m}$、一端封閉的管（$v = 343\ \si{\metre\per\second}$），最低三個頻率是多少？
+  \item 證明 $u = x^2 - y^2$ 和 $u = \ee^{x}\sin y$ 滿足拉普拉斯方程；$u = x^2 + y^2$ 呢？用平均值性質解釋後者的結果。
+\end{enumerate}
+
+\textbf{進階題}
+\begin{enumerate}[label=\textbf{18.\arabic*}, resume]
+  \item 證明駐波 $\sin\frac{\pi x}{L}\sin\frac{\pi v t}{L}$ 可以寫成兩個反向行波之和。
+  \item 一條很長的弦原本靜止平直。在 $t = 0$ 時，$|x| < a$ 的一段被琴槌打了一下，獲得向上的初始速度 $V_0$（其他地方速度為零）。
+        用達朗貝爾公式求 $x = 0$ 處的位移怎樣隨時間變化；很久以後弦的形狀是什麼？
+  \item 在 $p = \frac{L}{4}$ 處撥弦。哪些模式不會被激發？第 2 個模式和第 1 個模式的振幅比 $\left|\frac{C_2}{C_1}\right|$ 是多少？
+  \item 一根兩端保持 $0$ °C 的棒，初始溫度 $T_0(x) = 50\sin\frac{\pi x}{L} + 20\sin\frac{3\pi x}{L}$（°C）。寫出 $T(x, t)$。
+        在 $t = \tau_1$ 時，第 3 個模式剩下原來的多少？
+  \item 證明 $u = \frac{1}{\sqrt{t}}\ee^{-\frac{x^2}{4Dt}}$ 滿足熱方程 $u_t = D u_{xx}$。
+  \item 由式 \eqref{eq:ch15-heat-series} 解釋：為什麼棒冷卻到後期時，溫度分布的\textbf{形狀}總是接近半個正弦波，不論一開始的形狀如何？
+\end{enumerate}
+
+\textbf{物理應用題}
+\begin{enumerate}[label=\textbf{18.\arabic*}, resume]
+  \item 一粒方糖放在一杯不攪拌的茶的杯底。糖分子在水中的擴散係數約 $5\times 10^{-10}\ \si{\metre\squared\per\second}$。
+        用 $t \sim\frac{L^2}{2D}$ 估算糖擴散到 $3\ \mathrm{cm}$ 以上的茶面需要多久。這說明了什麼？
+  \item 一道 $20\ \mathrm{cm}$ 厚的磚牆（$D \approx 5\times 10^{-7}\ \si{\metre\squared\per\second}$）。(a) 估算它的衰減時間 $\tau_1$。
+        (b) 日間的熱力穿透磚牆的深度 $\delta$ 約多少？香港夏天的西斜牆為什麼到晚上屋內還是很熱？
+  \item 一個電子被困在長 $0.5\ \mathrm{nm}$ 的盒中。求 $E_1$，以及由 $n = 2$ 跳到 $n = 1$ 放出的光的波長。和正文 $1\ \mathrm{nm}$ 的例子比較。
+  \item 用有限差分法模擬銅（$D = 1.1\times 10^{-4}\ \si{\metre\squared\per\second}$）的熱傳導，網格間距 $\Delta x = 1\ \mathrm{mm}$。時間步 $\Delta t$ 最大可以取多少？
+        若要模擬 10 分鐘，至少要多少步？
+\end{enumerate}
+
+\textbf{思考題}
+\begin{enumerate}[label=\textbf{18.\arabic*}, resume]
+  \item 結他手用指甲撥弦和用指肚撥弦，聲音有什麼不同？用初始形狀和傅立葉係數解釋。
+  \item 一張模糊的照片可以看成經過了一段「熱擴散」的清晰照片。為什麼把熱方程「倒過來」解（去模糊）特別困難？
+  \item 鼓的聲音為什麼通常沒有清晰的音高，而結他有？
+\end{enumerate}
+
+% ------------------------------------------------------------
+\clearpage
+\section*{習題詳解}
+\addcontentsline{toc}{section}{習題詳解}\markright{習題詳解}
+% ------------------------------------------------------------
+
+\begin{solbox}{18.1}{判斷階與線性}
+\textbf{題目：}寫出下列偏微分方程的階，並判斷是否線性：(a) $u_t = u_{xx} + u$；(b) $u_{tt} = u\,u_x$；(c) $u_{xx} + u_{yy} = \sin x$。
+
+\sollabel{思路}這題考 \S\ref{sec:ch15-intro} 的兩個分類。\textbf{階}＝方程中出現的最高階導數；\textbf{線性}＝未知函數 $u$ 和它的各個導數都只以「一次方」出現，而且彼此不相乘（也不放進 $\sin$、平方根等函數裡）。
+判斷線性時，只看含 $u$ 的項；不含 $u$ 的項（例如只含 $x$ 的函數）不影響線性。
+
+\sollabel{步驟}
+(a) 導數有 $u_t$（一階）和 $u_{xx}$（二階），最高是二階。三個含 $u$ 的項 $u_t$、$u_{xx}$、$u$ 都是一次方，沒有互相相乘，所以是線性。
+它是熱方程加上一項「$+u$」：物理上代表每一點都有與 $u$ 成正比的「產生」（例如核反應堆中中子的增殖）。
+
+(b) 最高階導數是 $u_{tt}$，二階。右邊 $u\,u_x$ 是未知函數 $u$ 乘以它自己的導數 $u_x$，等於 $u$ 的「二次」項，所以是\textbf{非線性}。
+
+(c) 最高階是 $u_{xx}$、$u_{yy}$，二階。左邊兩項都是一次；右邊 $\sin x$ 只含自變數 $x$，不含 $u$，是一個已知的「源」。所以是線性（但非齊次）。
+
+\sollabel{答案}(a) 二階、線性；(b) 二階、非線性；(c) 二階、線性（有源項的泊松方程）。
+
+\sollabel{檢查與意義}用\textbf{疊加原理}檢查：若 $u_1$、$u_2$ 都是 (a) 的解，把 $u_1 + u_2$ 代入，每一項都可以拆成兩份，仍然成立 \ensuremath{\checkmark}。
+對 (b)：$(u_1 + u_2)(u_1 + u_2)_x$ 會多出交叉項 $u_1 u_{2,x} + u_2 u_{1,x}$，所以兩個解相加一般不是解——這正是非線性的後果。
+線性方程可以用「模式疊加」（本章 \S18.4–\S18.6 的全部方法）來解；非線性方程（例如描述海浪破碎、湍流的方程）就難得多。
+
+\sollabel{常見錯誤}
+① 看到 $\sin x$ 就以為 (c) 是非線性——$\sin$ 裡面是自變數 $x$ 而不是未知函數 $u$；若寫成 $\sin u$ 才是非線性。
+② 把「階」理解成方程中導數的個數，或把 $u_{xx}$ 的「兩個下標」誤當作兩個變數。
+\end{solbox}
+
+\begin{solbox}{18.2}{驗證行波解}
+\textbf{題目：}證明 $u(x, t) = (x + vt)^3$ 滿足波動方程 $u_{tt} = v^2 u_{xx}$。它描述向哪個方向移動的波？
+
+\sollabel{思路}直接求偏導數代入即可。對 $t$ 微分時把 $x$ 當常數，對 $x$ 微分時把 $t$ 當常數；內層 $x + vt$ 要用連鎖律（對 $t$ 的內層導數是 $v$，對 $x$ 的內層導數是 $1$）。
+方向則用達朗貝爾解（式 \eqref{eq:ch15-dalembert}）：$f(x - vt)$ 向右，$g(x + vt)$ 向左。
+
+\sollabel{步驟}
+對 $t$：$u_t = 3(x + vt)^2\cdot v = 3v(x + vt)^2$，再微分一次：$u_{tt} = 3v\cdot 2(x + vt)\cdot v = 6v^2(x + vt)$。
+
+對 $x$：$u_x = 3(x + vt)^2\cdot 1$，$u_{xx} = 6(x + vt)$。
+
+代入右邊：$v^2 u_{xx} = 6v^2(x + vt)$，與左邊 $u_{tt}$ 完全相同，所以 $u_{tt} = v^2 u_{xx}$ 成立 \ensuremath{\checkmark}。
+
+方向：$u$ 只透過組合 $s = x + vt$ 依賴 $x$ 和 $t$。形狀上某一個特徵點（例如 $u = 0$ 的點，$s = 0$）的位置是 $x = -vt$，隨時間向 $x$ 的負方向移動，速率 $v$。
+
+\sollabel{答案}滿足波動方程；它是 $g(x + vt)$ 形式的波，以速率 $v$ \textbf{向左}（$-x$ 方向）移動。
+
+\sollabel{檢查與意義}任何可微分兩次的函數 $g(x + vt)$ 都滿足波動方程，因為 $u_{tt} = v^2 g''$、$u_{xx} = g''$，比值永遠是 $v^2$；$(x + vt)^3$ 只是其中一例。
+（它沒有邊界、會無限增大，所以不是真實弦的形狀，但它清楚說明了「形狀不變、整體平移」的行波。）
+
+\sollabel{常見錯誤}
+① 對 $t$ 微分時忘了連鎖律的內層導數 $v$，得到 $u_{tt} = 6(x + vt)$，結果看起來「不成立」。
+② 看到 $+vt$ 就以為向右移動。記法：$x - vt$ 要保持不變，$x$ 必須隨 $t$ 增大 \ensuremath{\rightarrow} 向右；$x + vt$ 保持不變則 $x$ 要減小 \ensuremath{\rightarrow} 向左。
+\end{solbox}
+
+\begin{solbox}{18.3}{小提琴弦的波速與張力}
+\textbf{題目：}一條小提琴 A 弦振動部分長 $\SI{0.33}{\metre}$，線密度 $\SI{5.0e-4}{\kilogram\per\metre}$，基音 $\SI{440}{\hertz}$。求弦上的波速和張力。
+
+\sollabel{思路}兩端固定的弦，基音的波長是弦長的兩倍，$\lambda_1 = 2L$，所以 $f_1 = \frac{v}{2L}$（式 \eqref{eq:ch15-harmonics}）\ensuremath{\rightarrow} $v = 2Lf_1$。
+再用弦的波速公式 $v = \sqrt{\frac{F_T}{\mu}}$ 反求張力：$F_T = \mu v^2$。
+
+\sollabel{步驟}
+波速：$v = 2Lf_1 = 2\times\SI{0.33}{\metre}\times\SI{440}{\per\second} = \SI{290.4}{\metre\per\second} \approx \SI{290}{\metre\per\second}$。
+
+張力：$F_T = \mu v^2 = \SI{5.0e-4}{\kilogram\per\metre}\times(\SI{290.4}{\metre\per\second})^2 = \SI{42.2}{\kilogram\metre\per\second\squared}$。
+
+單位換算：$\si{\kilogram\per\metre}\times\si{\metre\squared\per\second\squared} = \si{\kilogram\metre\per\second\squared} = \si{\newton}$。
+
+\sollabel{答案}$v \approx \SI{290}{\metre\per\second}$，$F_T \approx \SI{42}{\newton}$。
+
+\sollabel{檢查與意義}$\SI{42}{\newton}$ 約等於吊起 $\SI{4.3}{\kilogram}$ 物體的重量——一條細弦要承受這麼大的拉力，所以換弦時要慢慢調緊。
+和結他高音弦（約 $\SI{73}{\newton}$，表 \ref{tab:ch15-speeds}）同一數量級，合理。
+波速 $\SI{290}{\metre\per\second}$ 接近空氣中的聲速，但這是\textbf{弦上}橫波的速度，與聲音在空氣中的速度是兩回事；兩者只共享同一個頻率 $\SI{440}{\hertz}$。
+
+\sollabel{常見錯誤}
+① 用 $v = Lf$（誤以為基音波長等於弦長）\ensuremath{\rightarrow} 波速和張力分別少了 2 倍和 4 倍。
+② 把 $\SI{343}{\metre\per\second}$（空氣聲速）當成弦上的波速。
+③ 線密度單位是 $\si{\kilogram\per\metre}$，若誤當作 $\si{\gram\per\metre}$ 代入，張力會差 1000 倍。
+\end{solbox}
+
+\begin{solbox}{18.4}{需要哪些條件}
+\textbf{題目：}對下列問題，各需要哪些初始條件？(a) 鼓皮的振動；(b) 一塊熱鐵板冷卻；(c) 電容器兩板之間的電位。
+
+\sollabel{思路}初始條件的數目由方程中\textbf{對時間的最高階導數}決定（\S\ref{sec:ch15-intro}）：
+$u_{tt}$（二階）需要兩個——起點的「位置」和「速度」，就像拋球要知道起點和出手速度；
+$u_t$（一階）只需要一個；
+方程中沒有時間（穩態）就不需要初始條件，只需要邊界條件。
+
+\sollabel{步驟}
+(a) 鼓皮服從二維波動方程 $u_{tt} = v^2(u_{xx} + u_{yy})$，對時間二階。需要：初始形狀 $u(x, y, 0)$（鼓皮一開始各點的位移）和初始速度 $u_t(x, y, 0)$（鼓棒敲擊給予各點的速度）。另外邊界條件：鼓框邊緣 $u = 0$。
+
+(b) 冷卻服從熱方程 $u_t = D(u_{xx} + u_{yy})$，對時間一階。只需要初始溫度分布 $T(x, y, 0)$。邊界條件：板邊緣的溫度（或散熱方式）。
+
+(c) 兩板之間的電位服從拉普拉斯方程 $\nabla^2 V = 0$，沒有時間導數。\textbf{不需要}初始條件，只需要邊界條件：兩塊板各自的電位（例如 $0$ 和 $\SI{9}{\volt}$）。
+
+\sollabel{答案}(a) 兩個：初始形狀和初始速度；(b) 一個：初始溫度分布；(c) 不需要初始條件，只需要邊界條件（兩板的電位）。
+
+\sollabel{檢查與意義}物理直覺驗證：熱的物體「沒有慣性」——知道現在各點的溫度，就能決定下一刻怎樣變化；而振動的鼓皮有慣性——同樣的形狀，可以正在上升，也可以正在下降，所以還要知道速度。
+類比：拍照片（只有位置）足以預測一杯熱茶怎樣變涼，卻不足以預測一個鐘擺下一刻向哪邊擺。
+
+\sollabel{常見錯誤}
+① 以為 (c) 也要「初始電位」——拉普拉斯方程描述的是已經穩定的狀態，與過去無關。
+② 把邊界條件（空間邊緣的條件）和初始條件（$t = 0$ 時的條件）混為一談。
+\end{solbox}
+
+\begin{solbox}{18.5}{弦與一端封閉管的頻率}
+\textbf{題目：}(a) 一條弦的基音是 $\SI{110}{\hertz}$，寫出最低四個模式的頻率。
+(b) 一條長 $\SI{0.6}{\metre}$、一端封閉的管（$v = \SI{343}{\metre\per\second}$），最低三個頻率是多少？
+
+\sollabel{思路}(a) 兩端固定的弦：$f_n = nf_1$（式 \eqref{eq:ch15-harmonics}），所有整數倍都有。
+(b) 一端封閉（空氣不能動，是節點）、一端開口（壓力固定，是波腹）：管長必須是四分之一波長的奇數倍，$L = \frac{(2n - 1)\lambda}{4}$，所以 $f_n = \frac{(2n - 1)v}{4L}$，只有基頻的奇數倍。
+
+\sollabel{步驟}
+(a) $f_1 = \SI{110}{\hertz}$，$f_2 = 2\times 110 = \SI{220}{\hertz}$，$f_3 = \SI{330}{\hertz}$，$f_4 = \SI{440}{\hertz}$。
+
+(b) 基頻：$f_1 = \frac{v}{4L} = \frac{\SI{343}{\metre\per\second}}{4\times\SI{0.6}{\metre}} = \frac{343}{2.4}\ \si{\per\second} \approx \SI{142.9}{\hertz}$。
+第二個：$f_2 = 3f_1 = \frac{3\times 343}{2.4}\ \si{\hertz} \approx \SI{428.8}{\hertz}$。
+第三個：$f_3 = 5f_1 = \frac{5\times 343}{2.4}\ \si{\hertz} \approx \SI{714.6}{\hertz}$。
+
+\sollabel{答案}(a) $110$、$220$、$330$、$\SI{440}{\hertz}$；(b) 約 $143$、$429$、$\SI{715}{\hertz}$（比例 $1 : 3 : 5$）。
+
+\sollabel{檢查與意義}(a) 中 $\SI{110}{\hertz}$ 是結他第五弦（A 弦）的音，第 4 個模式正好是標準音 A $\SI{440}{\hertz}$——比基音高兩個八度。
+(b) 一端封閉的管缺少偶數倍泛音，所以音色與弦或兩端開口的管不同（單簧管的低音區就接近這種情況，聲音較「空」）。
+同樣長度，一端封閉的管基頻 $\frac{v}{4L}$ 只有兩端開口 $\frac{v}{2L}$ 的一半，低了一個八度。
+
+\sollabel{常見錯誤}
+① (b) 用了 $\frac{nv}{2L}$，得到 $286$、$572$……（這是兩端開口的管）。
+② (b) 寫出 $143$、$286$、$429$，以為所有整數倍都存在。
+\end{solbox}
+
+\begin{solbox}{18.6}{調和函數的檢驗}
+\textbf{題目：}證明 $u = x^2 - y^2$ 和 $u = \ee^{x}\sin y$ 滿足拉普拉斯方程；$u = x^2 + y^2$ 呢？用平均值性質解釋後者的結果。
+
+\sollabel{思路}計算 $u_{xx} + u_{yy}$，看是否為零（式 \eqref{eq:ch15-laplace}）。
+平均值性質（式 \eqref{eq:ch15-mean-value}）：調和函數在任何一點的值，等於以該點為圓心的任何圓周上的平均值。所以調和函數不能在內部有極大或極小。
+
+\sollabel{步驟}
+$u = x^2 - y^2$：$u_{xx} = 2$，$u_{yy} = -2$，和 $= 0$ \ensuremath{\checkmark}。
+
+$u = \ee^{x}\sin y$：對 $x$ 微分兩次，$\ee^{x}$ 不變，$u_{xx} = \ee^{x}\sin y$；對 $y$ 微分兩次，$\sin y \to \cos y \to -\sin y$，$u_{yy} = -\ee^{x}\sin y$。和 $= 0$ \ensuremath{\checkmark}。
+
+$u = x^2 + y^2$：$u_{xx} = 2$，$u_{yy} = 2$，和 $= 4 \neq 0$，\textbf{不}滿足。
+
+平均值檢驗：在原點 $u(0, 0) = 0$。以原點為圓心、半徑 $r$ 的圓上，每一點都有 $x^2 + y^2 = r^2$，所以圓周平均 $= r^2 > 0$。
+中心值 $0 \neq r^2$，違反平均值性質。
+
+\sollabel{答案}$x^2 - y^2$ 和 $\ee^{x}\sin y$ 是調和函數；$x^2 + y^2$ 不是（$\nabla^2 u = 4$），因為它在原點有嚴格極小值，中心值比四周的平均小。
+
+\sollabel{檢查與意義}$x^2 - y^2$ 的圖像是馬鞍形：沿 $x$ 方向向上彎，沿 $y$ 方向向下彎，兩者剛好抵消——這正是「$\nabla^2 u = 0$」的幾何意思：各方向的彎曲互相抵消，平均來說不彎。
+$x^2 + y^2$ 是碗形，各方向都向上彎，所以「平均彎曲」不為零。物理上，$\nabla^2 u = 4$ 表示那裡有均勻分布的「源」（例如均勻帶電的區域，這是泊松方程）。
+類比：一塊繃緊的保鮮膜只靠邊框撐住，中間不可能自己凹下去形成碗——除非有東西壓着它（源）。
+
+\sollabel{常見錯誤}
+① $\ee^{x}\sin y$ 對 $y$ 微分兩次時漏了負號，得到和為 $2\ee^{x}\sin y$。
+② 只驗證 $u_{xx} = 0$ 或 $u_{yy} = 0$ 其中一個——拉普拉斯方程要求的是\textbf{和}為零，每一項本身不必為零。
+\end{solbox}
+
+\begin{solbox}{18.7}{駐波＝兩個行波}
+\textbf{題目：}證明駐波 $\sin\frac{\pi x}{L}\sin\frac{\pi v t}{L}$ 可以寫成兩個反向行波之和。
+
+\sollabel{思路}用積化和差公式 $\sin A\sin B = \frac{1}{2}\big[\cos(A - B) - \cos(A + B)\big]$，把乘積（駐波，空間與時間分開）變成和（每一項只依賴 $x \pm vt$，就是行波）。
+
+\sollabel{步驟}
+公式的來源：$\cos(A - B) = \cos A\cos B + \sin A\sin B$，$\cos(A + B) = \cos A\cos B - \sin A\sin B$，兩式相減得 $\cos(A - B) - \cos(A + B) = 2\sin A\sin B$。
+
+取 $A = \frac{\pi x}{L}$，$B = \frac{\pi vt}{L}$，則 $A - B = \frac{\pi(x - vt)}{L}$，$A + B = \frac{\pi(x + vt)}{L}$：
+\[
+  \sin\frac{\pi x}{L}\sin\frac{\pi vt}{L} = \frac{1}{2}\cos\frac{\pi(x - vt)}{L} - \frac{1}{2}\cos\frac{\pi(x + vt)}{L}.
+\]
+第一項形如 $f(x - vt)$，$f(s) = \frac{1}{2}\cos\frac{\pi s}{L}$，向右移動；第二項形如 $g(x + vt)$，$g(s) = -\frac{1}{2}\cos\frac{\pi s}{L}$，向左移動。
+
+\sollabel{答案}$\sin\frac{\pi x}{L}\sin\frac{\pi vt}{L} = \frac{1}{2}\cos\frac{\pi(x - vt)}{L} - \frac{1}{2}\cos\frac{\pi(x + vt)}{L}$：一個向右、一個向左，振幅各為 $\frac{1}{2}$、波長 $2L$ 的行波。
+
+\sollabel{檢查與意義}在 $x = 0$：右邊 $= \frac{1}{2}\cos\frac{\pi vt}{L} - \frac{1}{2}\cos\frac{\pi vt}{L} = 0$ \ensuremath{\checkmark}（固定端）。在 $x = L$ 同樣為零 \ensuremath{\checkmark}。在 $t = 0$ 兩邊都是零 \ensuremath{\checkmark}。
+這說明 \S18.3 的「行波」和 \S18.4 的「駐波」不是兩種不同的運動，而是同一個解的兩種寫法：駐波就是在兩個固定端之間來回反射的行波互相疊加。
+類比：兩隊人在一條走廊中相向而行，從高處看，某些位置總是擁擠、某些位置總是空——「擁擠圖案」停在原地，但每個人都在走動。
+
+\sollabel{常見錯誤}積化和差公式記錯符號，寫成 $\cos(A + B) - \cos(A - B)$，結果差一個負號（在 $t$ 很小時可檢驗：左邊與 $t$ 同號，符號要對得上）。
+\end{solbox}
+
+\begin{solbox}{18.8}{琴槌打弦}
+\textbf{題目：}一條很長的弦原本靜止平直。在 $t = 0$ 時，$|x| < a$ 的一段被琴槌打了一下，獲得向上的初始速度 $V_0$（其他地方速度為零）。
+用達朗貝爾公式求 $x = 0$ 處的位移怎樣隨時間變化；很久以後弦的形狀是什麼？
+
+\sollabel{思路}用式 \eqref{eq:ch15-dalembert-ivp}。初始形狀 $u_0 = 0$（平直），所以只剩積分項：
+$u(x, t) = \frac{1}{2v}\int_{x - vt}^{x + vt} w_0(s)\,\dd s$。
+$w_0$ 只在 $[-a, a]$ 上等於 $V_0$，其他地方是 0，所以積分 $= V_0\times$（區間 $[x - vt, x + vt]$ 與 $[-a, a]$ 重疊的長度）。
+
+\sollabel{步驟}
+在 $x = 0$：積分區間是 $[-vt, vt]$，長度 $2vt$。
+
+情況一：$vt < a$（即 $t < \frac{a}{v}$）。整個區間落在 $[-a, a]$ 之內，重疊長度 $= 2vt$。
+
+情況二：$vt \ge a$。區間已包住整個 $[-a, a]$，重疊長度固定為 $2a$。所以
+\[
+  u(0, t) = \frac{1}{2v}\cdot V_0\cdot 2vt = V_0 t\quad(vt < a),\qquad
+  u(0, t) = \frac{1}{2v}\cdot V_0\cdot 2a = \frac{V_0 a}{v}\quad(vt \ge a).
+\]
+很久以後（$vt \gg a$），在任意 $x$：若 $|x| < vt - a$，區間 $[x - vt, x + vt]$ 完全包住 $[-a, a]$，$u = \frac{V_0 a}{v}$；
+若 $|x| > vt + a$，兩區間不重疊，$u = 0$；在 $vt - a < |x| < vt + a$ 之間，重疊長度由 $2a$ 線性減到 0，$u$ 呈斜坡。
+
+\sollabel{答案}$u(0, t) = V_0 t$（$0 \le t < \frac{a}{v}$），之後停在 $u(0, t) = \frac{V_0 a}{v}$。
+很久以後，弦是一個高 $\frac{V_0 a}{v}$ 的「平台」，兩邊各有寬 $2a$ 的斜坡；平台的兩個邊緣分別以速度 $v$ 向左、向右擴展。
+
+\sollabel{檢查與意義}量綱：$\frac{V_0 a}{v}$ 的單位是 $(\si{\metre\per\second}\times\si{\metre})\div\si{\metre\per\second} = \si{\metre}$ \ensuremath{\checkmark}。
+極限：若 $v$ 很大（弦很緊），被打的部分很快「通知」兩邊一起動，所以抬升得很少；$a$ 越大、$V_0$ 越大，平台越高，都合理。
+開始時 $u = V_0 t$：中點在「消息」從 $x = \pm a$ 傳回來之前，完全不知道外面發生了什麼，只能以初速度直線上升——這正是\textbf{有限傳播速度}的表現。
+與撥弦（\S18.3：初始形狀分成兩半向兩邊跑開，原處恢復平直）不同，打弦給了弦淨「動量」，留下永久的抬升。
+（真實的弦兩端固定，平台邊緣到達端點會反射回來；這裡的「很長的弦」忽略了端點。）
+
+\sollabel{常見錯誤}
+① 套用 $\frac{1}{2}[u_0(x - vt) + u_0(x + vt)]$ 而得到 $u = 0$，忘了初始\textbf{速度}也會產生位移。
+② 在 $vt > a$ 之後仍然用 $V_0 t$，以為會無限上升——積分區間超出 $[-a, a]$ 的部分 $w_0 = 0$，不再有貢獻。
+\end{solbox}
+
+\begin{solbox}{18.9}{在四分之一處撥弦}
+\textbf{題目：}在 $p = \frac{L}{4}$ 處撥弦。哪些模式不會被激發？第 2 個模式和第 1 個模式的振幅比 $\left|\frac{C_2}{C_1}\right|$ 是多少？
+
+\sollabel{思路}用式 \eqref{eq:ch15-pluck-p}：$C_n = \frac{2hL^2}{n^2\pi^2 p(L - p)}\sin\frac{n\pi p}{L}$。
+前面的 $\frac{2hL^2}{\pi^2 p(L - p)}$ 對所有 $n$ 都一樣，求比值時會約掉；只需比較 $\frac{1}{n^2}\sin\frac{n\pi p}{L}$。
+
+\sollabel{步驟}
+代入 $p = \frac{L}{4}$：$\frac{n\pi p}{L} = \frac{n\pi}{4}$，所以 $C_n \propto\frac{1}{n^2}\sin\frac{n\pi}{4}$。
+
+$\sin\frac{n\pi}{4} = 0$ 當且僅當 $\frac{n}{4}$ 是整數，即 $n = 4, 8, 12, \ldots$。這些模式在 $x = \frac{L}{4}$ 剛好有一個節點。
+
+振幅比：$C_1 \propto\frac{1}{1}\sin\frac{\pi}{4} = \frac{\sqrt{2}}{2} \approx 0.7071$；$C_2 \propto\frac{1}{4}\sin\frac{\pi}{2} = \frac{1}{4} = 0.25$。
+\[
+  \left|\frac{C_2}{C_1}\right| = \frac{0.25}{0.7071} = \frac{\sqrt{2}}{4} \approx 0.354.
+\]
+
+\sollabel{答案}第 $4, 8, 12, \ldots$ 個模式（4 的倍數）不會被激發；$\left|\frac{C_2}{C_1}\right| = \frac{\sqrt{2}}{4} \approx 0.35$。
+
+\sollabel{檢查與意義}比較中點撥弦（$p = \frac{L}{2}$）：那時 $\sin\frac{n\pi}{2}$ 令所有偶數模式消失，$C_2 = 0$。在 $\frac{L}{4}$ 撥弦則第 2 泛音相當強（約基音的三分之一），聲音更豐富。
+一般規律：撥弦點越靠近琴橋（$p$ 越小），高次模式的份量越大，聲音越明亮；這就是結他手移動右手位置改變音色的原理。
+python 驗算：$n = 1$ 到 $8$ 的相對值依次約為 $0.707, 0.250, 0.079, 0, -0.028, -0.028, -0.014, 0$。
+
+\sollabel{常見錯誤}
+① 以為「偶數模式都消失」——那是中點撥弦的結果，不適用於 $\frac{L}{4}$。
+② 比值中忘了 $\frac{1}{n^2}$，只比較正弦，得到 $1.41$。
+\end{solbox}
+
+\begin{solbox}{18.10}{兩個模式的冷卻}
+\textbf{題目：}一根兩端保持 $\SI{0}{\degreeCelsius}$ 的棒，初始溫度 $T_0(x) = 50\sin\frac{\pi x}{L} + 20\sin\frac{3\pi x}{L}$（$\si{\degreeCelsius}$）。寫出 $T(x, t)$。
+在 $t = \tau_1$ 時，第 3 個模式剩下原來的多少？
+
+\sollabel{思路}熱方程的一般解是式 \eqref{eq:ch15-heat-series}：$T = \sum B_n\sin\frac{n\pi x}{L}\,\ee^{-\frac{t}{\tau_n}}$，$\tau_n = \frac{L^2}{n^2\pi^2 D}$。
+初始溫度本身已經是正弦模式的和，所以不必算積分：直接讀出 $B_1 = 50$、$B_3 = 20$，其他 $B_n = 0$。
+
+\sollabel{步驟}
+衰減時間：$\tau_3 = \frac{L^2}{9\pi^2 D} = \frac{\tau_1}{9}$，所以 $\ee^{-\frac{t}{\tau_3}} = \ee^{-\frac{9t}{\tau_1}}$。
+
+每個模式各自乘上自己的衰減因子：
+\[
+  T(x, t) = 50\sin\frac{\pi x}{L}\,\ee^{-\frac{t}{\tau_1}} + 20\sin\frac{3\pi x}{L}\,\ee^{-\frac{9t}{\tau_1}}\quad(\si{\degreeCelsius}),\qquad \tau_1 = \frac{L^2}{\pi^2 D}.
+\]
+在 $t = \tau_1$：第 3 模式的因子 $\ee^{-9} \approx 1.23\times 10^{-4}$；基本模式的因子 $\ee^{-1} \approx 0.368$。
+
+\sollabel{答案}第 3 模式剩下原來的 $\ee^{-9} \approx 1.2\times 10^{-4}$（約萬分之一），振幅由 $\SI{20}{\degreeCelsius}$ 變成約 $\SI{0.0025}{\degreeCelsius}$；基本模式則剩 $37\%$（約 $\SI{18}{\degreeCelsius}$）。
+
+\sollabel{檢查與意義}檢查初始條件：$t = 0$ 時兩個指數都是 1，還原成 $T_0$ \ensuremath{\checkmark}；檢查邊界：$x = 0$ 和 $x = L$ 時兩個正弦都是 0 \ensuremath{\checkmark}。
+第 3 模式衰減快 9 倍，因為它的「波長」短 3 倍，熱只需要走三分之一的距離，而擴散時間 $\propto$ 距離的平方。
+所以熱方程就像一個\textbf{平滑器}：細小的起伏最先被抹平。
+
+\sollabel{常見錯誤}
+① 以為 $\tau_3 = \frac{\tau_1}{3}$（忘了平方），得到 $\ee^{-3} \approx 0.05$。
+② 以為整個溫度分布一起乘上同一個衰減因子——不同模式的衰減速率不同，所以形狀會改變。
+\end{solbox}
+
+\begin{solbox}{18.11}{驗證熱核}
+\textbf{題目：}證明 $u = \frac{1}{\sqrt{t}}\ee^{-\frac{x^2}{4Dt}}$ 滿足熱方程 $u_t = D u_{xx}$。
+
+\sollabel{思路}逐項求偏導。因為 $u$ 在每次微分後都會重新出現（指數函數的性質），最方便的做法是把每個導數寫成「某個因子 $\times u$」。
+
+\sollabel{步驟}
+\textbf{第一步：$u_t$。}$u = t^{-\frac{1}{2}}\ee^{-\frac{x^2}{4Dt}}$ 是兩個含 $t$ 的因子相乘，用乘積法則：
+$\frac{\partial}{\partial t}t^{-\frac{1}{2}} = -\frac{1}{2}t^{-\frac{3}{2}}$；
+指數的內層 $-\frac{x^2}{4D}t^{-1}$ 對 $t$ 的導數是 $+\frac{x^2}{4D}t^{-2}$。所以
+\[
+  u_t = -\frac{1}{2t}u + \frac{x^2}{4Dt^2}u = \left(-\frac{1}{2t} + \frac{x^2}{4Dt^2}\right)u.
+\]
+\textbf{第二步：$u_x$。}$t$ 當作常數，只有指數含 $x$；內層 $-\frac{x^2}{4Dt}$ 對 $x$ 的導數是 $-\frac{2x}{4Dt} = -\frac{x}{2Dt}$：
+$u_x = -\frac{x}{2Dt}\,u$。
+
+\textbf{第三步：$u_{xx}$。}對 $u_x = -\frac{x}{2Dt}u$ 用乘積法則：
+\[
+  u_{xx} = -\frac{1}{2Dt}u - \frac{x}{2Dt}u_x = -\frac{1}{2Dt}u + \frac{x^2}{4D^2t^2}u.
+\]
+\textbf{第四步：比較。}乘上 $D$：$Du_{xx} = \left(-\frac{1}{2t} + \frac{x^2}{4Dt^2}\right)u$，與第一步的 $u_t$ 完全相同 \ensuremath{\checkmark}。
+
+\sollabel{答案}$u_t = Du_{xx} = \left(-\frac{1}{2t} + \frac{x^2}{4Dt^2}\right)u$，所以 $u$ 是熱方程的解。
+
+\sollabel{檢查與意義}量綱：$Dt$ 的單位是 $\si{\metre\squared}$，所以指數中的 $\frac{x^2}{4Dt}$ 無單位 \ensuremath{\checkmark}。
+這就是式 \eqref{eq:ch15-heat-kernel} 的點源擴散解（只差一個常數 $\frac{Q}{\sqrt{4\pi D}}$，常數倍不影響是否為解，因為方程是線性的）。
+形狀是高斯鐘形，寬度 $\sigma = \sqrt{2Dt}$ 隨 $\sqrt{t}$ 增大；前面的 $\frac{1}{\sqrt{t}}$ 令高度同時下降，使曲線下的總面積（總熱量）保持不變——能量守恆。
+python 以數值微分驗算：任取 $x, t, D$，$u_t - Du_{xx}$ 在誤差範圍內為零。
+
+\sollabel{常見錯誤}
+① 求 $u_t$ 時只微分指數、忘了 $t^{-\frac{1}{2}}$ 也含 $t$（漏了 $-\frac{1}{2t}$ 一項）。
+② 求 $u_{xx}$ 時把 $-\frac{x}{2Dt}$ 當常數，漏了第一項 $-\frac{1}{2Dt}u$。
+\end{solbox}
+
+\begin{solbox}{18.12}{為什麼最後總是半個正弦波}
+\textbf{題目：}由式 \eqref{eq:ch15-heat-series} 解釋：為什麼棒冷卻到後期時，溫度分布的\textbf{形狀}總是接近半個正弦波，不論一開始的形狀如何？
+
+\sollabel{思路}比較各模式的相對大小隨時間怎樣變化。第 $n$ 個模式的衰減因子是 $\ee^{-\frac{t}{\tau_n}} = \ee^{-\frac{n^2 t}{\tau_1}}$。
+
+\sollabel{步驟}
+把第 $n$ 個模式和基本模式相比：
+\[
+  \frac{B_n\,\ee^{-\frac{n^2 t}{\tau_1}}}{B_1\,\ee^{-\frac{t}{\tau_1}}} = \frac{B_n}{B_1}\,\ee^{-\frac{(n^2 - 1)t}{\tau_1}}.
+\]
+對 $n = 2$：因子 $\ee^{-\frac{3t}{\tau_1}}$；$n = 3$：$\ee^{-\frac{8t}{\tau_1}}$；$n$ 越大衰減越快。
+
+取 $t = \tau_1$：$n = 2$ 的相對大小被乘上 $\ee^{-3} \approx 0.05$，$n = 3$ 被乘上 $\ee^{-8} \approx 3\times 10^{-4}$。
+取 $t = 2\tau_1$：$n = 2$ 被乘上 $\ee^{-6} \approx 0.0025$。
+所以只要 $t$ 超過一兩個 $\tau_1$，除非 $\frac{B_n}{B_1}$ 本來就極大，高模式都已經可以忽略，剩下
+$T \approx B_1\sin\frac{\pi x}{L}\,\ee^{-\frac{t}{\tau_1}}$——半個正弦波，高度下降但形狀不變。
+
+\sollabel{答案}高模式按 $n^2$ 倍的速率衰減，比基本模式快得多；經過幾個 $\tau_1$ 後，溫度分布中只剩基本模式 $\sin\frac{\pi x}{L}$，所以形狀總是半個正弦波（只有整體高度繼續下降）。
+例外：若 $B_1 = 0$（例如初始分布對中點反對稱），最後留下的是最低的非零模式。
+
+\sollabel{檢查與意義}這和 \S18.6 的冷卻圖一致：後期的曲線都接近半個正弦波的圓拱形，只是高度越來越低。
+物理上：細小的冷熱起伏只需要走很短的距離就能抹平，大尺度的起伏要走半根棒長，最慢。
+類比：一個房間裡人聲嘈雜，高音的尖叫很快被吸收，最後殘留的只是低沉的嗡嗡聲。
+這個「最慢模式主導後期」的想法在物理中非常普遍：放射性衰變鏈、電路的暫態、量子系統的基態都會用到。
+
+\sollabel{常見錯誤}以為「形狀不變」是因為各模式以同樣速度衰減——事實恰好相反：正因為衰減速度不同，才只剩下最慢的一個。
+\end{solbox}
+
+\begin{solbox}{18.13}{方糖擴散到茶面}
+\textbf{題目：}一粒方糖放在一杯不攪拌的茶的杯底。糖分子在水中的擴散係數約 $\SI{5e-10}{\metre\squared\per\second}$。
+用 $t \sim\frac{L^2}{2D}$ 估算糖擴散到 $\SI{3}{\centi\metre}$ 以上的茶面需要多久。這說明了什麼？
+
+\sollabel{思路}擴散距離 $\sigma = \sqrt{2Dt}$（式 \eqref{eq:ch15-heat-kernel}）反過來寫就是 $t \sim\frac{L^2}{2D}$。這是數量級估計，只求時間的大概尺度。
+要先把 $\si{\centi\metre}$ 換成 $\si{\metre}$。
+
+\sollabel{步驟}
+$L = \SI{3}{\centi\metre} = \SI{0.03}{\metre}$，$L^2 = \SI{9e-4}{\metre\squared}$。
+\[
+  t \sim\frac{\SI{9e-4}{\metre\squared}}{2\times\SI{5e-10}{\metre\squared\per\second}} = \SI{9e5}{\second}.
+\]
+換成日：$\frac{9\times 10^{5}}{86\,400} \approx 10.4$ 日（一日 $= 24\times 3600 = \SI{86400}{\second}$）。
+
+\sollabel{答案}約 $\SI{9e5}{\second}$，即大約 10 日。
+
+\sollabel{檢查與意義}與表 \ref{tab:ch15-diffusivity} 一致：那裡用 $t \sim\frac{L^2}{D}$、$L = \SI{1}{\centi\metre}$，得約 2 日；距離 3 倍 \ensuremath{\rightarrow} 時間 9 倍，再乘這裡的因子 $\frac{1}{2}$，得 $2.3\times 9\times\frac{1}{2} \approx 10$ 日 \ensuremath{\checkmark}。
+這說明分子擴散在日常尺度上\textbf{極慢}。我們飲糖水不必等十日，是因為：① 茶有溫度差，會產生\textbf{對流}，整團液體搬運糖；② 攪拌把糖水拉成很薄的層，擴散只需要跨過約 $\SI{3}{\milli\metre}$，時間 $\propto L^2$ 縮短約 100 倍，變成約 2.5 小時，再加上不停攪拌，幾秒就均勻了。
+擴散時間 $\propto L^2$ 也解釋了為什麼細胞都很小：養分靠擴散在 $\SI{10}{\micro\metre}$ 內移動只需要不到一秒，但要走 $\SI{1}{\centi\metre}$ 就要一日多。
+
+\sollabel{常見錯誤}
+① 把 $\SI{3}{\centi\metre}$ 直接代成 $3$，或代成 $\SI{0.3}{\metre}$，結果差 $10^4$ 或 100 倍。
+② 以為時間與距離成正比（$t \propto L$）——擴散是隨機行走，時間與距離的\textbf{平方}成正比。
+\end{solbox}
+
+\begin{solbox}{18.14}{西斜牆}
+\textbf{題目：}一道 $\SI{20}{\centi\metre}$ 厚的磚牆（$D \approx \SI{5e-7}{\metre\squared\per\second}$）。(a) 估算它的衰減時間 $\tau_1$。
+(b) 日間的熱力穿透磚牆的深度 $\delta$ 約多少？香港夏天的西斜牆為什麼到晚上屋內還是很熱？
+
+\sollabel{思路}(a) 用 $\tau_1 = \frac{L^2}{\pi^2 D}$（式 \eqref{eq:ch15-heat-series}），$L$ 取牆厚。
+(b) 表面溫度每日週期變化時，溫度波的穿透深度 $\delta = \sqrt{\frac{2D}{\omega}}$，$\omega = \frac{2\pi}{\text{一日}}$；溫度波在深度 $x$ 處振幅乘上 $\ee^{-\frac{x}{\delta}}$，相位落後 $\frac{x}{\delta}$ 弧度（\S18.6 的例題）。
+
+\sollabel{步驟}
+(a) 牆的兩面當作「邊界」，$L = \SI{0.2}{\metre}$：
+\[
+  \tau_1 = \frac{(\SI{0.2}{\metre})^2}{\pi^2\times\SI{5e-7}{\metre\squared\per\second}} = \frac{0.04}{4.93\times 10^{-6}}\ \si{\second} \approx \SI{8.1e3}{\second}.
+\]
+換成小時：$\frac{8100}{3600} \approx 2.3$ 小時。
+
+(b) $\omega = \frac{2\pi}{\SI{86400}{\second}} \approx \SI{7.27e-5}{\per\second}$。
+$\delta = \sqrt{\frac{2\times 5\times 10^{-7}}{7.27\times 10^{-5}}}\ \si{\metre} = \sqrt{0.0138}\ \si{\metre} \approx \SI{0.12}{\metre}$。
+
+穿過牆的相位落後：$\frac{x}{\delta} = \frac{0.20}{0.117} \approx 1.71$ 弧度。
+換成時間：一整日（$2\pi$ 弧度）是 24 小時，所以延遲 $= \frac{1.71}{\omega} = \frac{1.71}{7.27\times 10^{-5}}\ \si{\second} \approx \SI{2.3e4}{\second} \approx 6.5$ 小時。
+振幅衰減到 $\ee^{-1.71} \approx 0.18$。
+
+\sollabel{答案}(a) $\tau_1 \approx \SI{8100}{\second}$，約 2.3 小時；(b) $\delta \approx \SI{12}{\centi\metre}$。溫度的高峰穿過 $\SI{20}{\centi\metre}$ 的牆要約 6.5 小時：下午 3 至 4 時最熱的西曬，要到晚上 9 至 10 時左右才傳到室內一側。
+
+\sollabel{檢查與意義}牆厚 $\SI{20}{\centi\metre}$ 比 $\delta$ 大一些，所以每日的溫度起伏穿過牆時已大大減弱（剩約五分之一），但時間延遲了大半天——磚牆像一個「熱的延時器」。
+這正是西斜牆的問題：外面天黑轉涼時，牆的內側才開始最熱，還會整晚向室內散熱。解決方法是在外牆加隔熱層、種植物遮陽，或在熱力到達室內前在晚間通風。
+沙漠民居（很厚的泥磚牆）則反過來利用這個延遲：牆夠厚時，延遲可達約半日，令日間的熱在寒冷的夜晚才進屋。
+（這是把牆當作半無限厚介質的估計，真實情況還要考慮室內空氣和牆表面的傳熱，但數量級可靠。）
+
+\sollabel{常見錯誤}
+① (b) 把 $\omega$ 取成 $\frac{1}{86\,400}$，忘了 $2\pi$，$\delta$ 會大了 $\sqrt{2\pi} \approx 2.5$ 倍。
+② (a) 牆厚用 $\SI{20}{\metre}$ 或 $\SI{0.02}{\metre}$ 代入（單位換算錯），$\tau_1$ 差 $10^4$ 或 100 倍。
+③ 以為熱會「即時」穿過牆——擴散需要時間，且時間 $\propto$ 厚度的平方。
+\end{solbox}
+
+\begin{solbox}{18.15}{更小的盒子}
+\textbf{題目：}一個電子被困在長 $\SI{0.5}{\nano\metre}$ 的盒中。求 $E_1$，以及由 $n = 2$ 跳到 $n = 1$ 放出的光的波長。和正文 $\SI{1}{\nano\metre}$ 的例子比較。
+
+\sollabel{思路}盒中粒子能階 $E_n = \frac{n^2h^2}{8mL^2}$（式 \eqref{eq:ch15-box}）；光子能量等於能階差，$\Delta E = E_2 - E_1 = 3E_1$；波長 $\lambda = \frac{hc}{\Delta E}$。
+可以直接算，也可以用 $E \propto\frac{1}{L^2}$ 從正文的例子按比例推。
+
+\sollabel{步驟}
+常數：$h = \SI{6.626e-34}{\joule\second}$，$m = \SI{9.11e-31}{\kilogram}$，$L = \SI{0.5}{\nano\metre} = \SI{5e-10}{\metre}$。
+\[
+  E_1 = \frac{(6.626\times 10^{-34})^2}{8\times 9.11\times 10^{-31}\times(5\times 10^{-10})^2}\ \si{\joule} \approx \SI{2.41e-19}{\joule}.
+\]
+換成 eV（$\SI{1}{\electronvolt} = \SI{1.602e-19}{\joule}$）：$E_1 = \frac{2.41\times 10^{-19}}{1.602\times 10^{-19}}\ \si{\electronvolt} \approx \SI{1.50}{\electronvolt}$。
+
+比例檢查：$L$ 減半，$L^2$ 變 $\frac{1}{4}$，$E_1$ 變 4 倍：$4\times\SI{0.376}{\electronvolt} = \SI{1.50}{\electronvolt}$ \ensuremath{\checkmark}。
+
+$\Delta E = 3E_1 \approx \SI{4.51}{\electronvolt} = \SI{7.23e-19}{\joule}$。
+\[
+  \lambda = \frac{hc}{\Delta E} = \frac{6.626\times 10^{-34}\times 3.00\times 10^{8}}{7.23\times 10^{-19}}\ \si{\metre} \approx \SI{2.75e-7}{\metre} = \SI{275}{\nano\metre}.
+\]
+
+\sollabel{答案}$E_1 \approx \SI{1.50}{\electronvolt}$；$\lambda \approx \SI{275}{\nano\metre}$（紫外線）。正文 $\SI{1}{\nano\metre}$ 盒子給出 $\SI{1100}{\nano\metre}$（紅外線），盒子縮小一半，波長縮短為 $\frac{1}{4}$。
+
+\sollabel{檢查與意義}$\lambda \propto L^2$：$\SI{1100}{\nano\metre}\times\frac{1}{4} = \SI{275}{\nano\metre}$ \ensuremath{\checkmark}。可見光約 $400$–$\SI{700}{\nano\metre}$，所以 $\SI{1}{\nano\metre}$ 盒子發紅外光、$\SI{0.5}{\nano\metre}$ 盒子發紫外光，中間某個大小的盒子就會發可見光。
+這就是量子點顯示器的原理：用同一種材料，只改變顆粒大小就能調出紅、綠、藍。
+和弦的類比：弦越短，音越高；盒子越小，「能量的音調」越高。
+
+\sollabel{常見錯誤}
+① 以為能量與 $L$ 成反比（$L$ 減半 \ensuremath{\rightarrow} 能量加倍），忘了是 $\frac{1}{L^2}$。
+② 用 $E_2$ 而不是 $E_2 - E_1$ 求光子波長。
+③ 沒有把 eV 換回焦耳就代入 $\lambda = \frac{hc}{\Delta E}$，得到荒謬的數值。
+\end{solbox}
+
+\begin{solbox}{18.16}{有限差分的時間步}
+\textbf{題目：}用有限差分法模擬銅（$D = \SI{1.1e-4}{\metre\squared\per\second}$）的熱傳導，網格間距 $\Delta x = \SI{1}{\milli\metre}$。時間步 $\Delta t$ 最大可以取多少？
+若要模擬 10 分鐘，至少要多少步？
+
+\sollabel{思路}顯式有限差分（式 \eqref{eq:ch15-fd}）穩定的條件是 $r = \frac{D\Delta t}{(\Delta x)^2} \le \frac{1}{2}$，即 $\Delta t \le\frac{(\Delta x)^2}{2D}$。
+步數 $=$ 總時間 $\div$ 每步時間。
+
+\sollabel{步驟}
+$\Delta x = \SI{1}{\milli\metre} = \SI{1e-3}{\metre}$，$(\Delta x)^2 = \SI{1e-6}{\metre\squared}$。
+\[
+  \Delta t_{\max} = \frac{\SI{1e-6}{\metre\squared}}{2\times\SI{1.1e-4}{\metre\squared\per\second}} = \frac{10^{-6}}{2.2\times 10^{-4}}\ \si{\second} \approx \SI{4.5e-3}{\second}.
+\]
+10 分鐘 $= 10\times\SI{60}{\second} = \SI{600}{\second}$。步數 $\ge\frac{600}{4.545\times 10^{-3}} = 1.32\times 10^{5}$。
+
+\sollabel{答案}$\Delta t \le$ 約 $\SI{4.5}{\milli\second}$；至少約 $1.3\times 10^{5}$ 步（十三萬步）。
+
+\sollabel{檢查與意義}單位：$\si{\metre\squared}\div\si{\metre\squared\per\second} = \si{\second}$ \ensuremath{\checkmark}。
+若一根 $\SI{10}{\centi\metre}$ 的棒分成 100 格，總計算量約 $1.3\times 10^{7}$ 次更新，現代電腦不到一秒就完成，可行。
+但要注意：$\Delta t_{\max} \propto (\Delta x)^2$。網格加密 10 倍（$\Delta x = \SI{0.1}{\milli\metre}$），時間步要小 100 倍、格點多 10 倍，計算量增加 1000 倍。這正是顯式方法的弱點，也是實務上改用「隱式方法」（無條件穩定）的原因。
+
+\sollabel{常見錯誤}
+① 忘了把 $\si{\milli\metre}$ 換成 $\si{\metre}$，得到 $\Delta t \approx \SI{4500}{\second}$，完全不合理。
+② 以為時間步越大越省時就取 $r = 1$——模擬會出現越來越大的鋸齒，數值爆炸（\S18.8 例題）。
+\end{solbox}
+
+\begin{solbox}{18.17}{指甲與指肚}
+\textbf{題目：}結他手用指甲撥弦和用指肚撥弦，聲音有什麼不同？用初始形狀和傅立葉係數解釋。
+
+\sollabel{思路}這是概念題。弦的聲音由各模式的份量 $C_n$ 決定（式 \eqref{eq:ch15-coefficients}），而 $C_n$ 由初始形狀的正弦級數決定。
+關鍵規律（第 17 章）：函數越\textbf{光滑}，傅立葉係數隨 $n$ 下降得越快；有尖角或跳躍的函數，高次係數多。
+
+\sollabel{步驟}
+\textbf{指甲：}接觸面很小、硬，把弦拉成一個尖銳的三角形，頂點有一個斜率跳躍的尖角。由式 \eqref{eq:ch15-pluck-p}，這種形狀的 $C_n$ 按 $\frac{1}{n^2}$ 下降——下降得相對慢，第 5、第 10 個泛音仍有可觀份量。
+而且指甲離開弦時很快，初始形狀近乎理想的三角形。
+
+\textbf{指肚：}接觸面寬（約 $\SI{1}{\centi\metre}$）、軟，弦在頂點附近被「包住」成一段圓弧，沒有尖角。
+尖角被磨圓後，高次模式的份量比 $\frac{1}{n^2}$ 下降得更快：當 $n$ 大到模式的半波長 $\frac{L}{n}$ 比接觸寬度還短時，這些模式幾乎不被激發。
+
+\sollabel{答案}指甲撥出的初始形狀有尖角，高次泛音多，聲音\textbf{明亮、清脆、較尖}；指肚撥出的形狀圓滑，高次泛音少，聲音\textbf{溫暖、柔和、圓潤}。兩者的基音（音高）相同，因為基音只由弦長、張力和線密度決定。
+
+\sollabel{檢查與意義}估算：弦長約 $\SI{65}{\centi\metre}$，接觸寬度 $\SI{1}{\centi\metre}$，則 $n \gtrsim\frac{65}{1} \approx 65$ 的模式被明顯壓低，而在此之前的泛音也逐漸減弱；加上指肚柔軟、離開弦時較慢，實際差別比這個粗略估算更明顯。人耳正是由這些高次泛音的多少判斷聲音「亮」或「暗」。
+類比：用鉛筆尖在紙上畫的線條輪廓分明（高頻細節多），用手指抹開的炭筆線條模糊柔和（高頻細節少）。
+同一原理用於鋼琴：琴槌外包毛氈，令敲擊面柔軟，減少刺耳的高次泛音；毛氈變硬的舊鋼琴聲音會變得刺耳。
+
+\sollabel{常見錯誤}
+① 以為指甲撥弦「音比較高」——音高（基頻）不變，改變的是\textbf{音色}（泛音的比例）。
+② 以為聲音不同是因為撥弦「力度」不同——力度改變的是所有 $C_n$ 的整體大小（響度），不改變它們之間的比例。
+\end{solbox}
+
+\begin{solbox}{18.18}{為什麼去模糊很難}
+\textbf{題目：}一張模糊的照片可以看成經過了一段「熱擴散」的清晰照片。為什麼把熱方程「倒過來」解（去模糊）特別困難？
+
+\sollabel{思路}這是概念題。用模式展開看：向前擴散時，第 $n$ 個模式乘上 $\ee^{-\frac{n^2t}{\tau_1}}$；倒過來就要除以它，即乘上 $\ee^{+\frac{n^2t}{\tau_1}}$。問題在於這個因子對大的 $n$ 有多大。
+
+\sollabel{步驟}
+設模糊的程度相當於 $t = \tau_1$。向前時，第 $n$ 模式被乘上 $\ee^{-n^2}$：$n = 1$：$0.37$；$n = 3$：$1.2\times 10^{-4}$；$n = 5$：$1.4\times 10^{-11}$。細節（高 $n$）幾乎全被抹掉。
+
+倒過來時要乘上 $\ee^{+n^2}$：$n = 5$ 要放大約 $7\times 10^{10}$ 倍。
+真實照片總有雜訊（感光元件的隨機誤差、像素的四捨五入），雜訊在所有頻率都有，大小例如 $10^{-3}$。
+放大後，$n = 5$ 的雜訊變成約 $7\times 10^{7}$，遠遠大於照片本身——還原出來的是一片雜亂的假細節，而不是原來的影像。
+
+\sollabel{答案}擴散把高頻細節按 $\ee^{-n^2 t}$ 的速率指數地壓小；倒過來解要把高頻放大同樣的倍數，任何微小的雜訊都會被放大到淹沒一切。
+原來的細節一旦被壓到比雜訊還小，資訊就真正丟失了，無法還原。這就是熱方程\textbf{不可逆}在數學上的表現（這類問題稱為「不適定」問題）。
+實務上的去模糊只還原中低頻（限制放大倍數，或加上「影像應該大致光滑」的假設），所以只能「改善」而不能完美還原。
+
+\sollabel{檢查與意義}對比波動方程：它的模式只是振動（$\cos\omega_n t$），不衰減，倒過來播也一樣成立——波動是可逆的，熱擴散不是。
+類比：把一滴墨水滴進清水，很快就散開；要把散開的墨水「倒回」成一滴，理論上需要知道每個墨水分子的精確位置，任何一點誤差都令結果完全錯誤。
+這也是熱力學第二定律（熵增加，冊C）的一個縮影。電影中「放大再放大就看到車牌」的情節，在資訊已丟失的情況下是做不到的。
+
+\sollabel{常見錯誤}以為去模糊困難只是因為「計算量大」——真正的原因是\textbf{資訊丟失}和\textbf{雜訊放大}，電腦再快也無法把已經被雜訊淹沒的細節找回來。
+\end{solbox}
+
+\begin{solbox}{18.19}{鼓為什麼沒有清晰音高}
+\textbf{題目：}鼓的聲音為什麼通常沒有清晰的音高，而結他有？
+
+\sollabel{思路}這是概念題。耳朵感到「清晰音高」的條件（第 17 章）：聲音是\textbf{週期}訊號，也就是所有頻率成分都是某個基頻的整數倍。所以要比較弦與鼓皮的模式頻率比。
+
+\sollabel{步驟}
+\textbf{結他弦（一維）：}模式頻率 $f_n = nf_1$（式 \eqref{eq:ch15-harmonics}），比例 $1 : 2 : 3 : 4 : \cdots$。
+所有泛音每隔 $\frac{1}{f_1}$ 就一起回到原來的相位，合成的波形以週期 $\frac{1}{f_1}$ 重複 \ensuremath{\rightarrow} 耳朵聽到明確的音高 $f_1$。
+
+\textbf{鼓皮（二維圓膜）：}用分離變數法解圓形邊界的二維波動方程，徑向部分得到\textbf{貝索函數}（第 20 章），模式頻率正比於貝索函數的零點。
+理想圓膜最低幾個模式的頻率比約為 $1 : 1.59 : 2.14 : 2.30 : 2.65 : 2.92 \cdots$（python 由貝索函數零點算出），\textbf{不是}整數比。
+這些頻率疊加起來永遠不會準確地重複，波形不是週期的 \ensuremath{\rightarrow} 耳朵找不到一個統一的基頻。
+
+\sollabel{答案}結他弦是一維的，模式頻率剛好是基頻的整數倍，合成週期訊號，所以有清晰音高；
+鼓皮是二維圓膜，模式頻率由貝索函數的零點決定，彼此不成整數比，合成的聲音不是週期訊號，所以一般沒有清晰音高。
+（定音鼓利用鼓身內的空氣和敲擊位置，令幾個主要泛音接近 $2 : 3 : 4 : 5$ 的比例，所以有可辨的音高；印度塔布拉鼓則用鼓面中央加厚的「黑點」調整頻率。）
+
+\sollabel{檢查與意義}這說明\textbf{邊界的形狀和維度}決定了模式的頻率：同一條波動方程，在線段上給出整數倍，在圓形上給出非整數倍。
+同一概念在冊E 也出現：原子的能階由三維的「邊界」（原子核的吸引）決定，不是簡單的 $n^2$。
+類比：弦像一隊步伐整齊劃一的步操隊，每隔幾步大家一起踏在同一拍；鼓皮像一群各自踏步的人，節奏永遠對不齊，聽起來只是一片「咚」聲。
+
+\sollabel{常見錯誤}
+① 以為鼓沒有音高是因為它「只振動一下」或聲音太短——即使鼓聲持續，頻率不成整數比仍然沒有清晰音高。
+② 以為鼓「沒有泛音」——鼓的泛音很多，只是不和諧（不成整數比）。
+\end{solbox}
+
+% ------------------------------------------------------------
+\section*{下一章預告}
+\addcontentsline{toc}{section}{下一章預告}\markright{下一章預告}
+% ------------------------------------------------------------
+
+\begin{bridge}[下一章]
+  本章多次遇到「隨機」的影子：擴散的 $\sqrt{t}$ 定律來自分子的亂撞；薛丁格方程的 $|\psi|^2$ 是一個機率；
+  數值模擬要問「答案有多可靠」。這些都需要\textbf{機率與統計}的語言。
+  \textbf{第 19 章「機率與統計」}會介紹機率的意義、平均值與標準差、常態分布，以及測量誤差的處理（兌現第 1 章的承諾：誤差傳遞），
+  並用\textbf{隨機漫步}從微觀的角度重新推導本章的擴散方程——看看無數次隨機的小步，怎樣合成一條確定的物理定律。
+\end{bridge}

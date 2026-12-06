@@ -1,0 +1,3736 @@
+% ============================================================
+%  冊B2 第二章  阻尼、受迫振動與共振
+%  檔案：chapters/02-damped-driven.tex（由 parts/c2/p*.tex 合併而成）
+% ============================================================
+\chapter{阻尼、受迫振動與共振}
+\label{ch:c2}
+
+\begin{keyidea}[本章目標]
+讀完本章後，你應該能夠：
+\begin{enumerate}
+  \item 解釋為什麼真實的振動會停下來，並用\kw{黏滯阻力}{viscous drag} $F = -bv$ 寫出\kw{阻尼振動}{damped oscillation}的運動方程
+        $m\ddot{x} = -kx - b\dot{x}$；說出為什麼物理學家常選「線性」的阻力模型；
+  \item 用「代入 $\ee^{st}$ 試試看」的方法得到\kw{特徵方程}{characteristic equation}，並分辨
+        \kw{欠阻尼}{underdamped}、\kw{臨界阻尼}{critically damped}、\kw{過阻尼}{overdamped}三種情況；
+  \item 用\kw{品質因數}{quality factor} $Q = \frac{\omega_0}{\gamma}$ 描述「一個振子有多好」，並用真實數據（汽車避震器、擺鐘、石英晶體、超導微波腔、原子鐘）估算它；
+  \item 用複數一步解出\kw{受迫振動}{forced oscillation}的\kw{穩態}{steady state}振幅和相位，並解釋\kw{暫態}{transient}為什麼會消失；
+  \item 讀懂\kw{共振曲線}{resonance curve}：慢推「跟著走」、共振時「大幅擺動」、快推「反著走」三個區域；
+  \item 計算振子吸收的平均功率，證明共振峰的\kw{半高全寬}{full width at half maximum} $\Delta\omega = \gamma$，因此 $Q = \frac{\omega_0}{\Delta\omega}$；
+  \item 用本章的工具分析擺鐘、汽車避震器、收音機選台、盪鞦韆、橋樑振動、MRI 和原子的吸收譜線，並指出塔科馬海峽大橋等常見誤解。
+\end{enumerate}
+本章要用到的數學：導數（「斜率」）、指數函數 $\ee^{st}$、二次方程公式、複數與歐拉公式。
+每一樣第一次出現時都會在「數學小提醒」框中重新講一次，你不必翻回冊A。
+較深的推導標了「（選讀）」，跳過不影響後文。
+
+\end{keyidea}
+
+\begin{keyidea}[本章的故事線]
+第 1 章的簡諧振子是一個理想化的世界——沒有摩擦，一旦振動就永遠振下去。
+真實世界不是這樣：鞦韆沒有人推會慢慢停下，結他弦撥一下，聲音幾秒後就消失。
+本章分兩步把「真實」加回去。
+\textbf{第一步：加上阻力。}振動怎樣停下來？是慢慢變小，還是根本不振動？停得多快？（\S\ref{sec:c2-drag}–\S\ref{sec:c2-Q}）
+我們會發現，只要一個數字——阻尼率 $\gamma$ 和固有角頻率 $\omega_0$ 的比，即品質因數 $Q$——就能描述一切。
+\textbf{第二步：加上推動。}有人週期性地推它（驅動力 $F_0\cos\omega t$），振子最後以什麼方式振動？（\S\ref{sec:c2-forced}–\S\ref{sec:c2-power}）
+答案是本章的主角——\kw{共振}{resonance}：推的節奏和振子自己的節奏一致時，很小的力也能造成很大的振動。
+最後我們會看到一個美妙的結論：\textbf{同一個 $\gamma$，既決定自由振動停得多快，又決定共振峰有多窄}。
+「響得越久的鐘，越挑剔推它的節奏」——這個「時間與頻率」的對應，一直延伸到收音機、原子鐘、MRI 和量子力學的譜線（\S\ref{sec:c2-apps}）。
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sec/.style={draw=qmblue, fill=qmblue!6, rounded corners, text width=2.9cm, align=center, font=\small, minimum height=1.45cm},
+  q/.style={font=\scriptsize, text=qmred, align=center},
+  ->, >=Stealth, thick]
+  \node[sec] (s1) at (0,0) {\S2.1 真實的振動會停下來\\\textbf{阻力 $-bv$}};
+  \node[sec] (s2) at (6.0,0) {\S2.2 三種阻尼\\\textbf{欠、臨界、過}};
+  \node[sec] (s3) at (12.0,0) {\S2.3 能量衰減\\\textbf{品質因數 $Q$}};
+  \node[sec, draw=qmred, fill=qmred!6] (s4) at (12.0,-3.5) {\S2.4 受迫振動\\\textbf{暫態＋穩態}};
+  \node[sec, draw=qmred, fill=qmred!6] (s5) at (6.0,-3.5) {\S2.5 共振曲線\\\textbf{振幅與相位}};
+  \node[sec, draw=qmred, fill=qmred!6] (s6) at (0,-3.5) {\S2.6 吸收功率\\\textbf{共振寬度 $\Delta\omega = \gamma$}};
+  \node[sec] (s7) at (0,-7.0) {\S2.7 應用與常見誤解\\\textbf{鐘、車、橋、MRI}};
+  \node[sec, draw=qmteal, fill=qmteal!6] (s8) at (6.0,-7.0) {第 3 章\\\textbf{耦合振子與正則模}};
+  \draw (s1) -- node[above, q] {振幅怎樣變小？\\一定會來回嗎？} (s2);
+  \draw (s2) -- node[above, q] {停得多快？\\用一個數字描述？} (s3);
+  \draw (s3) -- node[left, q] {不讓它停：\\週期性地推它呢？} (s4);
+  \draw (s4) -- node[above, q] {振幅怎樣隨\\推的頻率變？} (s5);
+  \draw (s5) -- node[above, q] {共振峰\\有多窄？} (s6);
+  \draw (s6) -- node[right, q] {這些公式在\\真實世界有什麼用？} (s7);
+  \draw (s7) -- node[above, q] {兩個振子\\連在一起呢？} (s8);
+\end{tikzpicture}
+\caption{本章地圖。藍框（\S2.1–\S2.3）處理「沒有推動、只有阻力」的振子；紅框（\S2.4–\S2.6）加入週期性的推動；
+\S2.7 把結果用到真實世界。每個箭頭上的紅字，是推動我們走向下一節的\textbf{問題}。綠框是下一章。}
+\label{fig:c2-map}
+\end{figure}
+
+\begin{keyidea}[本章統一使用的符號（與全冊一致）]
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm} >{\centering\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+量 & 符號 & 單位 \\
+\midrule
+位移（離開平衡位置） & $x$ & \si{\metre} \\
+固有角頻率 & $\omega_0 = \sqrt{\frac{k}{m}}$ & \si{\radian\per\second} \\
+阻力係數 & $b$（阻力 $F = -bv$） & \si{\kilogram\per\second} \\
+阻尼率 & $\gamma = \frac{b}{m}$ & \si{\per\second} \\
+阻尼角頻率 & $\omega_{\mathrm{d}} = \sqrt{\omega_0^2 - \frac{\gamma^2}{4}}$ & \si{\radian\per\second} \\
+品質因數 & $Q = \frac{\omega_0}{\gamma}$ & 無單位 \\
+驅動力 & $F_0\cos(\omega t)$ & \si{\newton} \\
+驅動角頻率 & $\omega$ & \si{\radian\per\second} \\
+穩態相位滯後 & $\delta$ & \si{\radian} \\
+複數表示 & $\tilde{x} = \tilde{A}\,\ee^{\ii\omega t}$ & 實際位移 $x = \mathrm{Re}\,\tilde{x}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+特別注意：$\omega_0$（振子\textbf{自己}的節奏，由 $k$ 和 $m$ 決定）和 $\omega$（\textbf{外力}推它的節奏，由推的人決定）是兩個不同的量，
+本章後半的一切都建基於分清楚它們。
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{真實的振動會停下來：阻力模型}
+\label{sec:c2-drag}
+% ------------------------------------------------------------
+
+\begin{bridge}
+第 1 章（以及冊B 第 11 章）的簡諧振子有一個不真實的地方：它\textbf{永遠}振下去，振幅一點也不變。
+可是你家的鞦韆沒有人推，十幾下後就停了；撥一下結他弦，聲音幾秒後就消失。
+本節回答第一個問題：是什麼令振動停下來？怎樣把它寫進運動方程？
+\end{bridge}
+
+\subsection{動機：同一個振子，三種環境}
+
+做一個簡單的實驗：把同一個重物掛在同一條彈簧下，拉下 \SI{5}{cm} 再放手，分別讓它在三種環境中振動：
+\ding{172} 在空氣中；\ding{173} 把重物浸在一杯水中；\ding{174} 把重物浸在一杯蜂蜜中。
+用手機的慢動作錄影記下重物的位置，畫成 $x$--$t$ 圖，得到圖~\ref{fig:c2-three-media} 的三條曲線。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=13.8cm, height=6.6cm,
+  axis lines=middle,
+  xlabel={$t$（s）}, ylabel={$x$（cm）},
+  xlabel style={anchor=west}, ylabel style={anchor=south},
+  xmin=0, xmax=6.6, ymin=-8.2, ymax=9.2,
+  xtick={1,2,3,4,5,6}, ytick={-5,5},
+  grid=major, grid style={qmgray!20}, clip=false]
+  % (1) air: gamma=0.1, w0=2pi
+  \addplot[qmblue, thick, domain=0:6.3, samples=400, smooth] {5*exp(-0.05*x)*cos(deg(6.283*x))};
+  % (2) water: gamma=1.2
+  \addplot[qmteal, very thick, domain=0:6.3, samples=400, smooth] {5*exp(-0.6*x)*cos(deg(6.254*x))};
+  % (3) honey: overdamped gamma=40
+  \addplot[qmorange, very thick, domain=0:6.3, samples=200, smooth] {5*exp(-1.0*x)};
+  \node[qmblue, anchor=south west, inner sep=1pt] at (axis cs:3.9,6.0) {\ding{172} 空氣中：慢慢變小};
+  \draw[qmblue, ->, >=Stealth] (axis cs:4.3,6.0) -- (axis cs:4.02,4.35);
+  \node[qmteal!80!black, anchor=north west, inner sep=1pt] at (axis cs:1.7,-6.0) {\ding{173} 水中：幾下就停};
+  \draw[qmteal!80!black, ->, >=Stealth] (axis cs:1.95,-6.0) -- (axis cs:1.52,-2.3);
+  \node[qmorange!80!black, anchor=south west, inner sep=1pt] at (axis cs:0.9,7.3) {\ding{174} 蜂蜜中：慢慢爬回來，不越過中間};
+  \draw[qmorange!80!black, ->, >=Stealth] (axis cs:1.05,7.3) -- (axis cs:0.62,2.8);
+\end{axis}
+\end{tikzpicture}
+\caption{同一個彈簧振子在三種環境中的 $x$--$t$ 圖（示意，由 $x = \SI{5}{cm}$ 靜止放手）。
+\ding{172} 空氣中：振幅每一下只減少一點點；\ding{173} 水中：振幅很快變小，幾下就幾乎停止；
+\ding{174} 蜂蜜中：重物根本不振動，只是慢慢爬回平衡位置。}
+\label{fig:c2-three-media}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c2-three-media}：
+\begin{itemize}
+  \item \textbf{\ding{172} 空氣中（藍色）}：曲線仍然像第 1 章的餘弦曲線，週期約 \SI{1}{s}，但波峰一個比一個矮。
+        過了 6 秒，振幅由 \SI{5}{cm} 減到約 \SI{3.7}{cm}。這是\textbf{輕微}的阻尼。
+  \item \textbf{\ding{173} 水中（綠色）}：波峰矮得很快，三、四下之後已經幾乎看不見振動。週期和空氣中差不多。
+  \item \textbf{\ding{174} 蜂蜜中（橙色）}：重物\textbf{完全沒有來回}，只是由 \SI{5}{cm} 處慢慢回到 $x = 0$，而且永遠不越過平衡位置。
+        這已經不能叫「振動」了。
+\end{itemize}
+三條曲線的差別只在於周圍的介質「有多黏」。本章頭三節的任務，就是用一條方程同時描述這三種行為，
+並找出一個數字告訴我們：某個振子會像 \ding{172}、\ding{173} 還是 \ding{174}。
+
+\begin{definition}[阻尼、阻尼振動]
+令振動的能量逐漸減少、振幅逐漸變小的效應叫\kw{阻尼}{damping}。
+受到阻尼作用的振動叫\kw{阻尼振動}{damped oscillation}。
+阻尼把振子的機械能（動能＋位能）轉變成其他形式的能量——通常是熱，有時是聲音或電磁輻射。
+\end{definition}
+
+\subsection{阻力從哪裡來？}
+
+「阻尼」不是一種新的力，而是一個\textbf{角色}（就像冊B 第 11 章說「回復力」是一個角色）：
+任何\textbf{把振子的機械能帶走}的力都可以扮演它。常見的有以下幾種：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+阻力的來源 & 大小與速度的關係 & 例子 & 說明 \\
+\midrule
+乾摩擦（冊B 第 5 章） & 大小不變：$F = \mu_{\mathrm{k}}N$ & 在桌面上滑動的彈簧滑車 & 方向與速度相反，大小與速率無關 \\
+黏滯阻力 & 與速度成正比：$F = -bv$ & 慢慢移動的物體在油、水、蜂蜜中；汽車避震器 & 流體「黏」在物體表面，一層拖一層 \\
+二次阻力（冊B 第 5 章空氣阻力） & 與速度平方成正比：$F \propto v^2$ & 快速移動的球、汽車、跳傘員 & 物體要不斷把前方的流體推開 \\
+渦電流阻尼 & 與速度成正比 & 磁鐵在銅管中下落、電子磅的阻尼 & 電磁感應產生的電流消耗能量（冊D） \\
+電阻 & 與電流成正比（$V = IR$） & LC 振盪電路中的電阻 & 電流相當於「速度」（\S\ref{sec:c2-apps}） \\
+材料內耗 & 近似與速度成正比 & 音叉、結他弦、酒杯 & 材料內部微小的摩擦把振動變成熱 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+其中第二種最重要，我們給它正式的名字：
+
+\begin{definition}[黏滯阻力與阻力係數]
+如果阻力的大小與速度\textbf{成正比}、方向與速度\textbf{相反}，這種阻力叫\kw{黏滯阻力}{viscous drag}，
+也叫\kw{線性阻力}{linear drag}（因為 $F$--$v$ 圖是一條直線）。比例常數 $b$ 叫\kw{阻力係數}{damping coefficient}。
+\end{definition}
+寫成式子：
+\begin{equation}
+  F_{\text{阻}} = -b\,v ,
+  \label{eq:c2-linear-drag}
+\end{equation}
+\begin{symlist}
+  F_{\text{阻}} & 阻力（單位：\si{N}）；正數表示向 $+x$ 方向 \\
+  v & 振子的速度（單位：\si{\metre\per\second}）；正數表示向 $+x$ 方向運動 \\
+  b & 阻力係數（單位：$\si{\newton\second\per\metre} = \si{\kilogram\per\second}$），
+      由流體的黏度和物體的形狀大小決定，是實驗量 \\
+  - & 負號：阻力永遠與運動方向相反，所以永遠在「偷走」能量
+\end{symlist}
+
+$b$ 的單位為什麼是 \si{\kilogram\per\second}？因為 $b = \frac{F}{v}$，單位是
+$\si{N} \times \si{\per\metre}\,\si{s} = \si{\kilogram\metre\per\second\squared} \times \si{\second\per\metre} = \si{\kilogram\per\second}$。
+這不是巧合：下一小節會看到，把 $b$ 除以質量 $m$，就得到一個「每秒」的量——阻尼率 $\gamma$。
+
+\subsection{判斷方法：速度加倍測試}
+
+面對一個阻力，怎樣知道它是不是線性的？下面是一個可以直接操作的方法：
+
+\begin{keyidea}[速度加倍測試]
+\begin{enumerate}
+  \item[\ding{172}] \textbf{量兩次}：讓物體以速度 $v$ 運動，量阻力 $F_1$；再以 $2v$ 運動，量阻力 $F_2$。
+  \item[\ding{173}] \textbf{算比值} $\frac{F_2}{F_1}$：
+        \begin{itemize}
+          \item 比值 $= 2$：阻力與速度成正比 $\Rightarrow$ \textbf{線性阻力}（$F = -bv$）；
+          \item 比值 $= 4$：阻力與速度平方成正比 $\Rightarrow$ \textbf{二次阻力}；
+          \item 比值 $= 1$：阻力大小與速度無關 $\Rightarrow$ \textbf{乾摩擦}。
+        \end{itemize}
+  \item[\ding{174}] \textbf{畫 $F$--$v$ 圖}：線性阻力是一條穿過原點的直線，二次阻力是向上彎的拋物線，乾摩擦是一條水平線。
+\end{enumerate}
+\end{keyidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  panel/.style={draw=qmgray!50, rounded corners, minimum width=4.8cm, minimum height=6.4cm},
+  lab/.style={align=center, anchor=north, text width=4.5cm}]
+  \foreach \i/\ttl/\res/\col/\note in {
+     0/{例一：避震器中的油}/{\textcolor{qmgreen}{\textbf{線性阻力}}}/qmblue/{$F_2 = 2F_1$},
+     1/{例二：快速飛行的網球}/{\textcolor{qmorange}{\textbf{二次阻力}}}/qmpurple/{$F_2 = 4F_1$},
+     2/{例三：桌面上滑動的木塊}/{\textcolor{qmred}{\textbf{乾摩擦}}}/qmteal/{$F_2 = F_1$}} {
+    \begin{scope}[xshift=\i*5.2cm]
+      \node[panel] at (2.4,0.5) {};
+      \node[font=\small\bfseries] at (2.4,3.45) {\ttl};
+      \begin{scope}[shift={(0.7,0.9)}]
+        \draw[->] (0,0) -- (3.5,0) node[right, font=\scriptsize] {$v$};
+        \draw[->] (0,0) -- (0,2.05) node[right, font=\scriptsize] {$|F|$};
+        \draw[qmgray, dashed] (1.3,0) -- (1.3,2.0) (2.6,0) -- (2.6,2.0);
+        \node[font=\scriptsize, below] at (1.3,0) {$v$};
+        \node[font=\scriptsize, below] at (2.6,0) {$2v$};
+        \ifnum\i=0 \draw[\col, very thick] (0,0) -- (3.2,1.97); \fill[\col] (1.3,0.8) circle (2pt) (2.6,1.6) circle (2pt); \fi
+        \ifnum\i=1 \draw[\col, very thick, domain=0:2.85, samples=40, smooth] plot (\x, {0.24*\x*\x}); \fill[\col] (1.3,0.4056) circle (2pt) (2.6,1.6224) circle (2pt); \fi
+        \ifnum\i=2 \draw[\col, very thick] (0.05,1.1) -- (3.2,1.1); \fill[\col] (1.3,1.1) circle (2pt) (2.6,1.1) circle (2pt); \fi
+      \end{scope}
+      \node[lab] at (2.4,0.25) {\note\\[2pt] $F$--$v$ 圖：\ifnum\i=0 穿過原點的直線\fi\ifnum\i=1 向上彎的拋物線\fi\ifnum\i=2 水平線\fi\\[2pt] $\Rightarrow$ \res};
+    \end{scope}}
+\end{tikzpicture}
+\caption{速度加倍測試的三個例子。每個小圖是阻力大小 $|F|$ 對速率 $v$ 的圖，兩點分別是速率 $v$ 和 $2v$ 時的阻力。
+例一的直線表示線性阻力；例二的拋物線表示二次阻力；例三的水平線表示乾摩擦。}
+\label{fig:c2-drag-test}
+\end{figure}
+
+\paragraph{例一：汽車避震器中的油。}
+避震器是一個裝滿油的圓筒，活塞上有小孔。活塞移動時，油被迫穿過小孔。
+\ding{172} 在試驗台上以 \SI{0.1}{\metre\per\second} 推動活塞，量得阻力約 \SI{150}{N}；以 \SI{0.2}{\metre\per\second} 推動，約 \SI{300}{N}。
+\ding{173} 比值 $= 2$。\ding{174} $F$--$v$ 圖是直線（圖~\ref{fig:c2-drag-test} 左）。
+結論：\textbf{線性阻力}，$b = \frac{150}{0.1} = \SI{1500}{\kilogram\per\second}$。
+（真實的避震器在很快的速度下會偏離直線，而且壓縮和伸長時的 $b$ 通常刻意設計成不同；這裡只看低速的行為。）
+
+\paragraph{例二：快速飛行的網球。}
+\ding{172} 網球以 \SI{20}{\metre\per\second} 飛行時空氣阻力約 \SI{0.47}{N}，以 \SI{40}{\metre\per\second} 飛行時約 \SI{1.9}{N}。
+\ding{173} 比值 $= 4$。\ding{174} 拋物線（圖~\ref{fig:c2-drag-test} 中）。
+結論：\textbf{二次阻力}，就是冊B 第 5 章的空氣阻力 $F = \frac{1}{2}C_{\mathrm{D}}\rho A v^2$。
+
+\paragraph{例三：桌面上滑動的木塊。}
+\ding{172} 不論木塊滑得快還是慢，動摩擦力都是 $\mu_{\mathrm{k}}N$。\ding{173} 比值 $= 1$。\ding{174} 水平線（圖~\ref{fig:c2-drag-test} 右）。
+結論：\textbf{乾摩擦}。
+
+\medskip
+\textbf{連回前面的結果：}例二、例三就是冊B 第 5 章的兩種「常見的力」；
+例一則是本章新加入的主角。冊B 第 5 章說「慢速時空氣阻力近似與速度成正比，快速時近似與速度平方成正比」——
+速度加倍測試正是把這句話變成一個可以做的實驗。
+
+\subsection{什麼時候阻力是線性的？}
+
+流體中的阻力是線性還是二次，取決於物體「有多慢、多小」，以及流體「有多黏」。
+物理學家用一個無單位的數字來判斷，叫\kw{雷諾數}{Reynolds number}：
+\begin{equation}
+  Re = \frac{\rho\,v\,D}{\eta} .
+  \label{eq:c2-reynolds}
+\end{equation}
+\begin{symlist}
+  Re & 雷諾數（無單位） \\
+  \rho & 流體的密度（單位：\si{\kilogram\per\cubic\metre}）；空氣約 1.2，水約 1000 \\
+  v & 物體相對流體的速率（單位：\si{\metre\per\second}） \\
+  D & 物體的大小，例如球的直徑（單位：\si{m}） \\
+  \eta & 流體的\kw{黏度}{viscosity}（單位：\si{\pascal\second}）；空氣約 \num{1.8e-5}，水約 \num{1.0e-3}，甘油約 1.4，蜂蜜約 2 至 10
+\end{symlist}
+粗略的規則是：$Re$ 遠小於 1 時，黏性主導，阻力是線性的；$Re$ 遠大於 1000 時，慣性主導，阻力是二次的；中間是過渡區。
+對於半徑為 $r$ 的小球，在 $Re \ll 1$ 時的線性阻力有一條準確的公式，叫\kw{斯托克斯定律}{Stokes' law}：
+\begin{equation}
+  F = -6\pi\eta r\,v, \qquad \text{即} \quad b = 6\pi\eta r .
+  \label{eq:c2-stokes}
+\end{equation}
+\begin{symlist}
+  \eta & 流體的黏度（單位：\si{\pascal\second}，$\SI{1}{\pascal\second} = \SI{1}{\kilogram\per\metre\per\second}$） \\
+  r & 小球的半徑（單位：\si{m}） \\
+  6\pi & 由流體力學計算得到的純數字（斯托克斯，1851 年） \\
+  b & 阻力係數（單位：\si{\kilogram\per\second}）；檢查：$\si{\kilogram\per\metre\per\second} \times \si{m} = \si{\kilogram\per\second}$
+\end{symlist}
+
+\begin{example}[甘油中的小鋼珠：線性阻力]
+半徑 $r = \SI{1.0}{mm}$ 的鋼珠（密度 \SI{7800}{\kilogram\per\cubic\metre}）在甘油（密度 \SI{1260}{\kilogram\per\cubic\metre}，黏度 $\eta = \SI{1.4}{\pascal\second}$）中緩慢下沉，
+速率約 \SI{1.0}{cm\,s^{-1}}。(a) 求它的雷諾數，判斷阻力是否線性；(b) 求阻力係數 $b$；(c) 鋼珠的質量是多少？$\frac{b}{m}$ 是多少？
+\begin{solution}
+(a) 直徑 $D = 2r = \SI{2.0e-3}{m}$，$v = \SI{0.010}{\metre\per\second}$：
+\[ Re = \frac{\rho v D}{\eta} = \frac{1260 \times 0.010 \times 0.0020}{1.4} \approx 0.018 . \]
+遠小於 1，所以阻力是\textbf{線性}的，斯托克斯定律適用。
+
+(b) $b = 6\pi\eta r = 6\pi \times 1.4 \times \num{1.0e-3}\ \si{\kilogram\per\second} \approx \SI{0.026}{\kilogram\per\second}$。
+
+(c) 質量 $m = \rho_{\text{鋼}} \times \frac{4}{3}\pi r^3 = 7800 \times \frac{4}{3}\pi \times (\num{1.0e-3})^3\ \si{kg} \approx \SI{3.3e-5}{kg}$（約 \SI{33}{mg}）。
+所以 $\frac{b}{m} \approx \frac{0.026}{\num{3.3e-5}}\ \si{\per\second} \approx \SI{810}{\per\second}$。
+
+這個 $\frac{b}{m}$ 的單位是「每秒」，而且數值很大：意思是鋼珠的任何速度\textbf{變化}大約在 $\frac{1}{810}\ \si{s} \approx \SI{1.2}{ms}$ 內就被甘油「磨平」，
+所以鋼珠幾乎一放進甘油就以不變的收尾速度下沉——這正是實驗室用「落球黏度計」量度黏度的原理。
+\end{solution}
+\end{example}
+
+\begin{example}[空氣中的小球：線性還是二次？]
+一個半徑 \SI{1.0}{cm} 的小球在空氣中運動（$\rho = \SI{1.2}{\kilogram\per\cubic\metre}$，$\eta = \SI{1.8e-5}{\pascal\second}$）。
+比較兩種阻力的大小：線性部分 $6\pi\eta r v$ 和二次部分 $\frac{1}{2}C_{\mathrm{D}}\rho\,\pi r^2 v^2$（取 $C_{\mathrm{D}} = 0.47$），
+速率分別為 \SI{0.01}{\metre\per\second}、\SI{0.1}{\metre\per\second} 和 \SI{1}{\metre\per\second}。
+\begin{solution}
+線性部分：$6\pi\eta r = 6\pi \times \num{1.8e-5} \times 0.010 \approx \SI{3.39e-6}{\kilogram\per\second}$，所以 $F_{\text{線}} = (\num{3.39e-6})\,v$。
+
+二次部分：$\frac{1}{2}C_{\mathrm{D}}\rho\,\pi r^2 = \frac{1}{2} \times 0.47 \times 1.2 \times \pi \times 0.010^2 \approx \SI{8.86e-5}{\kilogram\per\metre}$，所以 $F_{\text{二}} = (\num{8.86e-5})\,v^2$。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$v$（\si{\metre\per\second}） & $F_{\text{線}}$（N） & $F_{\text{二}}$（N） & $\frac{F_{\text{二}}}{F_{\text{線}}}$ \\
+\midrule
+0.01 & \num{3.4e-8} & \num{8.9e-9} & 0.26 \\
+0.1 & \num{3.4e-7} & \num{8.9e-7} & 2.6 \\
+1 & \num{3.4e-6} & \num{8.9e-5} & 26 \\
+\bottomrule
+\end{tabular}
+\end{center}
+兩者相等的速率是 $v^* = \frac{3.39 \times 10^{-6}}{8.86 \times 10^{-5}}\ \si{\metre\per\second} \approx \SI{0.038}{\metre\per\second}$（約每秒 4 厘米）。
+比這慢，線性阻力為主；比這快，二次阻力為主。
+
+\textbf{意義}：一個在空氣中擺動的普通擺錘（速率約 \SI{1}{\metre\per\second}）受的主要是二次阻力，並不是完美的「$-bv$」。
+但下一小節會解釋，即使如此，用一個「等效」的 $b$ 仍然可以把它描述得很好。
+（這裡的 $C_{\mathrm{D}} = 0.47$ 只在 $Re$ 較大時才準確，所以這個比較只是數量級的估計。）
+\end{solution}
+\end{example}
+
+\subsection{為什麼選線性阻力？}
+
+例題 2.2 顯示，很多真實的阻力並不是嚴格線性的。那麼為什麼物理學家（和本冊）幾乎總是用 $F = -bv$？有三個理由：
+
+\begin{enumerate}
+  \item \textbf{很多重要的阻尼真的是線性的。}汽車避震器、渦電流阻尼、電路中的電阻、材料內耗、慢速的黏滯流體——
+        這些都是線性或非常接近線性的。工程師設計阻尼器時，也刻意讓它接近線性。
+  \item \textbf{數學上可以準確解出來。}下一節會看到，加上 $-bv$ 之後的運動方程仍然是一條\kw{線性微分方程}{linear differential equation}，
+        可以用「代入 $\ee^{st}$」的方法完整解出。二次阻力 $\propto v^2$ 則令方程變成非線性，一般沒有公式解，只能用電腦逐步計算。
+        更重要的是，線性方程滿足\kw{疊加原理}{superposition principle}：兩個解相加仍然是解。\S\ref{sec:c2-forced} 的受迫振動全靠這一點。
+  \item \textbf{阻尼輕微時，細節不重要。}如果阻尼很小（大部分有用的振子都是這樣），每一個週期只損失一點點能量。
+        這時振動的形狀幾乎仍是餘弦曲線，唯一重要的是「每個週期損失多少能量」。
+        不論真正的阻力是什麼形式，我們都可以選一個\textbf{等效}的 $b$，令每週期損失的能量相同。這就像用平均速率代替忽快忽慢的車速：細節不同，結果一樣。
+\end{enumerate}
+
+\begin{think}[想一想：乾摩擦的振子會怎樣停下來？]
+如果阻力是乾摩擦（大小不變），振幅會怎樣變小？
+提示：每走半個週期，摩擦力做的負功是 $\mu_{\mathrm{k}}N \times (\text{路程})$。
+答案是：振幅每半個週期減少一個\textbf{固定的量} $\frac{2\mu_{\mathrm{k}}N}{k}$，所以波峰連成一條\textbf{直線}，
+而且在有限的時間內完全停止（停在平衡位置附近某處，不一定正好在中間）。
+下一節會看到，線性阻力的波峰則連成一條\textbf{指數曲線}，理論上永遠不會完全停止。
+看波峰連成直線還是指數曲線，就可以分辨阻尼的類型。
+\end{think}
+
+\subsection{阻尼振子的運動方程}
+
+現在把阻力加進牛頓第二定律。考慮一個質量 $m$ 的物體，連在彈簧常數 $k$ 的彈簧上，同時受到線性阻力 $-bv$
+（工程師把產生線性阻力的裝置叫\kw{阻尼器}{dashpot}，畫成一個活塞在油筒裡，圖~\ref{fig:c2-model}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % wall
+  \fill[pattern=north east lines, pattern color=qmgray] (-0.35,-0.6) rectangle (0,2.1);
+  \draw[thick] (0,-0.6) -- (0,2.1);
+  \draw[qmgray!70] (0,-0.62) -- (10.5,-0.62);
+  % spring (top)
+  \draw[decorate, decoration={coil, aspect=0.5, segment length=3.2mm, amplitude=2.2mm}, thick, qmteal] (0,1.45) -- (4.0,1.45);
+  \node[qmteal!80!black, above] at (1.4,1.75) {彈簧 $k$（被壓縮）};
+  % dashpot (bottom)
+  \draw[thick] (0,0.15) -- (1.3,0.15);
+  \draw[thick, fill=qmorange!15] (1.3,-0.2) -- (3.0,-0.2) -- (3.0,0.5) -- (1.3,0.5);
+  \draw[thick] (1.3,-0.2) -- (1.3,0.5);
+  \draw[very thick] (2.4,-0.12) -- (2.4,0.42);
+  \draw[thick] (2.4,0.15) -- (4.0,0.15);
+  \node[qmorange!80!black, below] at (2.1,-0.7) {阻尼器 $b$（油筒＋活塞）};
+  % mass
+  \draw[fill=qmblue!25, draw=qmblue, thick] (4.0,-0.6) rectangle (5.6,2.0);
+  \node at (4.8,0.7) {\large $m$};
+  % velocity arrow
+  \draw[->, qmblue, thick] (4.6,2.25) -- (3.6,2.25) node[left, font=\scriptsize] {$v < 0$};
+  % equilibrium line
+  \draw[dashed, qmred] (5.3,-1.0) -- (5.3,2.6);
+  \node[qmred, font=\scriptsize, anchor=west] at (5.35,2.45) {平衡時左邊緣的位置};
+  \draw[<->, qmred] (4.0,-0.9) -- (5.3,-0.9);
+  \node[qmred, font=\scriptsize, below] at (4.65,-0.95) {$x < 0$};
+  % forces
+  \draw[->, qmteal, very thick] (5.6,1.2) -- (7.3,1.2) node[right, font=\small] {回復力 $-kx > 0$};
+  \draw[->, qmorange, very thick] (5.6,0.3) -- (7.0,0.3) node[right, font=\small] {阻力 $-bv > 0$};
+  % x axis
+  \draw[->, qmblue] (7.6,-1.05) -- (8.8,-1.05) node[right, font=\scriptsize] {$+x$ 方向};
+\end{tikzpicture}
+\caption{阻尼振子的標準模型：質量 $m$ 同時連着彈簧（常數 $k$）和阻尼器（係數 $b$）。
+圖中物體在平衡位置左邊（$x < 0$），正在向左運動（$v < 0$）：彈簧把它推回右邊（$-kx > 0$），
+阻力也向右（$-bv > 0$），與運動方向相反。}
+\label{fig:c2-model}
+\end{figure}
+
+在圖~\ref{fig:c2-model} 的情況下，物體所受的合力是回復力與阻力之和。由牛頓第二定律（冊B 第 4 章）：
+\begin{equation}
+  m\,a = -k\,x - b\,v .
+  \label{eq:c2-newton-damped}
+\end{equation}
+\begin{symlist}
+  m & 振子的質量（單位：\si{kg}） \\
+  a & 加速度（單位：\si{\metre\per\second\squared}） \\
+  -kx & 彈簧的回復力（冊B 第 5 章胡克定律；單位：\si{N}） \\
+  -bv & 線性阻力，式~\eqref{eq:c2-linear-drag}（單位：\si{N}）
+\end{symlist}
+
+這條式子看起來簡單，但要從它求出 $x(t)$，必須知道 $a$ 和 $v$ 怎樣由 $x(t)$ 得出。先重溫一下導數的記號：
+
+\begin{mathnote}[數學小提醒：速度、加速度與「點」記號]
+冊A 第 4 章：一個函數 $x(t)$ 的\kw{導數}{derivative} $\dv{x}{t}$ 就是 $x$--$t$ 圖上曲線的\textbf{斜率}——
+「$t$ 增加一點點時，$x$ 增加多少倍」。所以：
+\begin{itemize}
+  \item 速度是位置的變化率：$v = \dv{x}{t}$；
+  \item 加速度是速度的變化率：$a = \dv{v}{t}$，即「$x$ 的斜率的斜率」，寫成 $\frac{\dd^2 x}{\dd t^2}$（\kw{二階導數}{second derivative}）。
+\end{itemize}
+物理學家對「對時間的導數」有一個簡寫：在字母上加一點。
+\[ \dot{x} \equiv \dv{x}{t} = v, \qquad \ddot{x} \equiv \frac{\dd^2 x}{\dd t^2} = a . \]
+\begin{symlist}
+  \dot{x} & 讀作「$x$ 點」，$x$ 對時間的一階導數，即速度（單位：\si{\metre\per\second}） \\
+  \ddot{x} & 讀作「$x$ 雙點」，$x$ 對時間的二階導數，即加速度（單位：\si{\metre\per\second\squared}）
+\end{symlist}
+這個記號是牛頓發明的（他把導數叫做「流數」），今天仍然是力學中最常用的寫法。
+\end{mathnote}
+
+用點記號，式~\eqref{eq:c2-newton-damped} 寫成
+\begin{equation}
+  m\ddot{x} = -kx - b\dot{x} .
+  \label{eq:c2-eom-mkb}
+\end{equation}
+把所有項搬到左邊，再除以 $m$：
+\[
+  \ddot{x} + \frac{b}{m}\,\dot{x} + \frac{k}{m}\,x = 0 .
+\]
+這裡出現了兩個常數組合。$\frac{k}{m}$ 我們已經認識：它是第 1 章固有角頻率的平方 $\omega_0^2$。
+$\frac{b}{m}$ 是新的，我們給它一個名字：
+
+\begin{definition}[阻尼率]
+阻力係數除以質量，叫\kw{阻尼率}{damping rate}，記作 $\gamma$（希臘字母 gamma）。
+它的意思是「阻力每秒能磨掉多少比例的速度」：如果只有阻力（沒有彈簧），速度會按 $v \propto \ee^{-\gamma t}$ 衰減，
+$\frac{1}{\gamma}$ 秒後速度只剩原來的 $\frac{1}{\ee} \approx 37\%$。
+\end{definition}
+\begin{equation}
+  \gamma \equiv \frac{b}{m}
+  \label{eq:c2-gamma-def}
+\end{equation}
+\begin{symlist}
+  \gamma & 阻尼率（單位：\si{\per\second}）；例題 2.1 的 $\frac{b}{m} \approx \SI{810}{\per\second}$ 就是一個 $\gamma$ \\
+  b & 阻力係數（單位：\si{\kilogram\per\second}） \\
+  m & 振子的質量（單位：\si{kg}） \\
+  \equiv & 「定義為」
+\end{symlist}
+
+於是阻尼振子的運動方程寫成本章最重要的第一條式子：
+\begin{equation}
+  \boxed{\ \ddot{x} + \gamma\,\dot{x} + \omega_0^2\,x = 0\ }
+  \label{eq:c2-damped-eq}
+\end{equation}
+\begin{symlist}
+  x(t) & 振子離開平衡位置的位移（單位：\si{m}），是我們要找的\textbf{未知函數} \\
+  \dot{x},\ \ddot{x} & $x$ 的一階、二階導數，即速度和加速度 \\
+  \gamma & 阻尼率 $\frac{b}{m}$（單位：\si{\per\second}），式~\eqref{eq:c2-gamma-def}；描述阻力有多強 \\
+  \omega_0 & 固有角頻率 $\sqrt{\frac{k}{m}}$（單位：\si{\radian\per\second}），第 1 章；描述沒有阻力時振子自己的節奏
+\end{symlist}
+
+\textbf{拆解結構：}這條方程有三項，各自代表一種「角色」：
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\centering\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+項 & 來源 & 角色 \\
+\midrule
+$\ddot{x}$ & 質量乘加速度 $ma$（除以 $m$ 後） & \textbf{慣性}：物體「不想改變速度」 \\
+$\gamma\dot{x}$ & 阻力 $-bv$（搬到左邊並除以 $m$） & \textbf{阻尼}：與速度成正比，偷走能量 \\
+$\omega_0^2 x$ & 彈力 $-kx$（搬到左邊並除以 $m$） & \textbf{回復}：與位移成正比，把物體拉回中間 \\
+\bottomrule
+\end{tabular}
+\end{center}
+$\gamma = 0$ 時，方程變回第 1 章的 $\ddot{x} + \omega_0^2 x = 0$，解是 $x = A\cos(\omega_0 t + \phi)$。
+所以本章的一切都是第 1 章的推廣：\textbf{第 1 章的結果是 $\gamma \to 0$ 的極限}。
+
+方程中只剩下兩個參數：$\gamma$ 和 $\omega_0$，兩者單位都是「每秒」。下一節會看到，
+振子的行為（圖~\ref{fig:c2-three-media} 的 \ding{172}、\ding{173}、\ding{174}）只取決於它們的\textbf{比}——這就是品質因數 $Q = \frac{\omega_0}{\gamma}$ 的由來。
+
+\begin{example}[寫出運動方程]
+一個 \SI{0.50}{kg} 的物體連在 $k = \SI{50}{\newton\per\metre}$ 的彈簧上，在油中振動，阻力係數 $b = \SI{0.20}{\kilogram\per\second}$。
+求 $\omega_0$、$\gamma$，寫出運動方程，並估計阻尼是「輕」還是「重」。
+\begin{solution}
+$\omega_0 = \sqrt{\frac{k}{m}} = \sqrt{\frac{50}{0.50}}\ \si{\radian\per\second} = \sqrt{100}\ \si{\radian\per\second} = \SI{10}{\radian\per\second}$。
+
+$\gamma = \frac{b}{m} = \frac{0.20}{0.50}\ \si{\per\second} = \SI{0.40}{\per\second}$。
+
+運動方程：$\ddot{x} + 0.40\,\dot{x} + 100\,x = 0$（SI 單位）。
+
+比較兩個「每秒」的量：$\omega_0 = \SI{10}{\per\second}$ 比 $\gamma = \SI{0.40}{\per\second}$ 大 25 倍。
+振子每秒來回約 $\frac{10}{2\pi} \approx 1.6$ 次，而阻力要花 $\frac{1}{\gamma} = \SI{2.5}{s}$ 才能明顯削弱運動——
+也就是說，在阻尼明顯起作用之前，振子已經來回好幾次了。所以這是\textbf{輕阻尼}，會像圖~\ref{fig:c2-three-media} 的 \ding{172}。
+（下一節會證明：這個比值 25 就是品質因數 $Q$。）
+\end{solution}
+\end{example}
+
+\conceptcard{阻尼與阻尼率}{damping and damping rate}
+{阻尼是把振子的機械能慢慢帶走的效應。最常用的模型是線性阻力 $F = -bv$；
+ 阻尼率 $\gamma = \frac{b}{m}$（單位 \si{\per\second}）描述「每秒磨掉多少比例的運動」。}
+{例題 2.1 中甘油裡的鋼珠 $\gamma \approx \SI{810}{\per\second}$，運動一瞬間就被磨平；
+ 例題 2.3 中油裡的振子 $\gamma = \SI{0.40}{\per\second}$，要幾秒才明顯減弱；
+ 一座好的擺鐘擺錘 $\gamma$ 只有約 \SI{3e-4}{\per\second}，要約一小時才明顯減弱。}
+{汽車避震器（令車身不會一直彈）、門的自動關門器（令門慢慢關上而不「砰」一聲）、
+ 磅秤和舊式電錶指針的阻尼（令指針很快停在讀數上）、高樓中的阻尼器（減少地震和強風時的搖晃）。}
+{在泳池中走路：水的阻力令你每一步都比在陸地上「慢下來」；你走得越快，水的阻力越大（線性阻力）。
+ $\gamma$ 就像「泳池的水有多稠」：清水 $\gamma$ 小，糖漿 $\gamma$ 大。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「阻尼只令振幅變小，完全不影響振動的快慢」]
+\textbf{不完全對。}阻尼的確主要是令振幅變小；但下一節會證明，阻尼也會令振動稍為\textbf{變慢}：
+有阻尼時的角頻率 $\omega_{\mathrm{d}} = \sqrt{\omega_0^2 - \frac{\gamma^2}{4}}$ 比 $\omega_0$ 小。
+輕阻尼時差別極小（例題 2.3 中只差 0.02\%），所以擺鐘仍然準；但阻尼大到一定程度，振動就完全消失（圖~\ref{fig:c2-three-media} 的 \ding{174}）。
+\end{think}
+
+\begin{think}[常見誤解二：「阻力和摩擦是同一回事」]
+\textbf{不是。}日常說的「摩擦」多數指乾摩擦，大小與速度無關；本章的「阻尼」一般指與速度成正比的線性阻力。
+兩者令振幅衰減的方式不同（見上面的「想一想」：乾摩擦令波峰沿直線下降，線性阻力令波峰按指數下降）。
+「阻尼」是一個更廣的詞：任何令機械能流失的機制都算，包括電阻、材料內耗，甚至向外輻射聲波或電磁波。
+\end{think}
+
+\begin{think}[常見誤解三：「阻力會改變平衡位置」]
+\textbf{不會。}線性阻力 $-bv$ 只在物體\textbf{運動}時才出現；物體靜止在平衡位置時 $v = 0$，阻力為零。
+所以平衡位置仍是彈簧不伸不縮的地方。阻力改變的是物體\textbf{怎樣到達}平衡位置，而不是平衡位置在哪裡。
+\end{think}
+
+\begin{physmeaning}[物理意義：為什麼阻尼重要？]
+\textbf{1. 它是「理想」與「真實」的分界。}
+沒有阻尼的振子是一個永動機；真實的振子一定有阻尼。熱力學第二定律（冊C）告訴我們，機械能最終會變成熱——
+阻尼就是這個過程在振動中的樣子。
+
+\textbf{2. 阻尼有時是敵人，有時是朋友。}
+擺鐘、音叉、石英錶、樂器要的是\textbf{越少越好}的阻尼，讓振動持久而準確；
+汽車、磅秤、高樓、橋樑要的是\textbf{恰到好處}的阻尼，讓不想要的振動盡快消失。
+
+\textbf{接近「沒有阻尼」的例子：}真空中的單擺、超導微波腔中的電磁振盪、原子鐘中原子的振動。
+\textbf{阻尼極大的例子：}泡在蜂蜜中的彈簧、自動關門器、磅秤和舊式電錶的指針。
+
+\textbf{科技應用：}避震器、阻尼器、隔振台、防震建築、揚聲器的阻尼設計、儀表指針。
+\end{physmeaning}
+
+\begin{simplebox}
+振動會停下來，是因為有東西在「偷」它的能量——空氣、水、油、摩擦、電阻。
+最簡單、也最常用的模型是：偷走能量的力與速度成正比，$F = -bv$。
+把這個力加進牛頓定律，就得到阻尼振子的方程 $\ddot{x} + \gamma\dot{x} + \omega_0^2 x = 0$。
+方程裡只有兩個數字：$\omega_0$（它想多快地振動）和 $\gamma$（阻力有多強）。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 真實的振子都有阻尼；最常用的模型是線性阻力 $F = -bv$（速度加倍測試：阻力也加倍）。
+  \item 選線性模型的理由：很多阻尼真的是線性的；方程可以準確解出並滿足疊加原理；輕阻尼時細節不重要。
+  \item 阻尼振子的運動方程：$\ddot{x} + \gamma\dot{x} + \omega_0^2 x = 0$，其中 $\gamma = \frac{b}{m}$、$\omega_0 = \sqrt{\frac{k}{m}}$。
+  \item $\gamma = 0$ 時回到第 1 章的簡諧振動。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{欠阻尼、臨界阻尼、過阻尼}
+\label{sec:c2-regimes}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節把阻力寫進了牛頓定律，得到 $\ddot{x} + \gamma\dot{x} + \omega_0^2 x = 0$。
+但一條方程本身不會告訴我們振子怎樣動——我們要找的是\textbf{解}：一個滿足方程的函數 $x(t)$。
+本節用第 1 章「猜一個函數，代入檢查」的方法解這條方程，並發現它的解剛好有三種樣子，
+正是圖~\ref{fig:c2-three-media} 中空氣、水和蜂蜜的三種行為。
+\end{bridge}
+
+\subsection{動機：第 1 章的猜法為什麼不夠用？}
+
+第 1 章解 $\ddot{x} + \omega_0^2 x = 0$ 時，我們猜 $x = \cos\omega_0 t$，代入後發現可行。
+現在多了一項 $\gamma\dot{x}$。如果再猜 $x = \cos\omega t$ 試試：
+\[
+  \ddot{x} = -\omega^2\cos\omega t, \qquad \gamma\dot{x} = -\gamma\omega\sin\omega t, \qquad \omega_0^2 x = \omega_0^2\cos\omega t .
+\]
+三項相加：$(\omega_0^2 - \omega^2)\cos\omega t - \gamma\omega\sin\omega t$。
+要它在\textbf{每一個時刻}都等於零，$\cos$ 前面的係數和 $\sin$ 前面的係數都必須是零，
+即 $\omega^2 = \omega_0^2$ \textbf{而且} $\gamma\omega = 0$——除非 $\gamma = 0$，否則不可能。
+
+問題出在阻尼項：它把 $\cos$ 變成了 $\sin$（求導數會令 $\cos$ 和 $\sin$ 互換），單靠 $\cos$ 追不上。
+我們需要一種\textbf{求導數後形狀不變}的函數。這種函數正是指數函數。
+
+\begin{mathnote}[數學小提醒：指數函數 $\ee^{st}$ 和它的斜率]
+冊A 第 2 章：$\ee \approx 2.718$ 是自然常數，$\ee^{st}$ 是一個指數函數（$s$ 是常數，$t$ 是時間）。
+\begin{itemize}
+  \item $s > 0$ 時，$\ee^{st}$ 隨時間\textbf{增長}（像複利）；$s < 0$ 時，$\ee^{st}$ 隨時間\textbf{衰減}（像放射性衰變）。
+  \item 每過 $\frac{1}{|s|}$ 秒，$\ee^{st}$ 就乘上（或除以）一個 $\ee$。
+\end{itemize}
+它最重要的性質（冊A 第 5 章）：\textbf{$\ee^{st}$ 的斜率等於 $s$ 乘以它自己}：
+\[
+  \dv{}{t}\ee^{st} = s\,\ee^{st}, \qquad \frac{\dd^2}{\dd t^2}\ee^{st} = s^2\,\ee^{st} .
+\]
+直觀的理由：指數增長的意思就是「增長的速度與目前的大小成正比」——銀行存款越多，每年的利息越多。
+比例常數就是 $s$。再求一次導數，又乘上一個 $s$，所以二階導數是 $s^2\,\ee^{st}$。
+\begin{symlist}
+  \ee & 自然常數，約 2.718 \\
+  s & 常數，單位是 \si{\per\second}（因為指數 $st$ 必須沒有單位） \\
+  \dv{}{t} & 「對 $t$ 求導數」，即求 $x$--$t$ 圖的斜率
+\end{symlist}
+所以對 $\ee^{st}$ 求導數，\textbf{只是乘上一個數}，函數的形狀不變。這正是我們需要的性質。
+\end{mathnote}
+
+\subsection{代入 \texorpdfstring{$\ee^{st}$}{e\^{}(st)} 試試看：特徵方程}
+
+猜 $x = \ee^{st}$，$s$ 是一個待定的常數。由上面的數學小提醒，$\dot{x} = s\,\ee^{st}$，$\ddot{x} = s^2\,\ee^{st}$。代入式~\eqref{eq:c2-damped-eq}：
+\[
+  s^2\,\ee^{st} + \gamma\,s\,\ee^{st} + \omega_0^2\,\ee^{st} = 0 .
+\]
+三項都有一個共同因子 $\ee^{st}$，把它提出來：
+\[
+  \left(s^2 + \gamma s + \omega_0^2\right)\ee^{st} = 0 .
+\]
+$\ee^{st}$ 永遠不會是零（指數函數永遠是正數），所以只能是括號裡的東西等於零：
+\begin{equation}
+  \boxed{\ s^2 + \gamma\,s + \omega_0^2 = 0\ }
+  \label{eq:c2-char}
+\end{equation}
+\begin{symlist}
+  s & 待定的常數（單位：\si{\per\second}），描述 $\ee^{st}$ 增長或衰減得多快 \\
+  \gamma & 阻尼率（單位：\si{\per\second}），式~\eqref{eq:c2-gamma-def} \\
+  \omega_0 & 固有角頻率（單位：\si{\radian\per\second}）
+\end{symlist}
+
+這是一個奇妙的轉變：一條關於\textbf{函數}的方程（微分方程），變成了一條關於\textbf{數字} $s$ 的普通二次方程。
+這條二次方程叫\kw{特徵方程}{characteristic equation}（冊A 第 12 章）。
+「猜一個形式、代入、求出常數」的方法叫\kw{試解法}{trial solution method}，是物理學家解線性微分方程最常用的招數。
+
+用中學的二次方程公式 $s = \frac{-B \pm \sqrt{B^2 - 4AC}}{2A}$（這裡 $A = 1$、$B = \gamma$、$C = \omega_0^2$）：
+\[
+  s = \frac{-\gamma \pm \sqrt{\gamma^2 - 4\omega_0^2}}{2}
+    = -\frac{\gamma}{2} \pm \sqrt{\frac{\gamma^2}{4} - \omega_0^2} .
+\]
+\begin{equation}
+  s_{1,2} = -\frac{\gamma}{2} \pm \sqrt{\frac{\gamma^2}{4} - \omega_0^2}
+  \label{eq:c2-roots}
+\end{equation}
+\begin{symlist}
+  s_1,\ s_2 & 特徵方程的兩個根（取 $+$ 號的叫 $s_1$，取 $-$ 號的叫 $s_2$） \\
+  -\frac{\gamma}{2} & 兩個根共同的部分：一個\textbf{衰減率}，永遠是負數（阻尼令振動變小） \\
+  \frac{\gamma^2}{4} - \omega_0^2 & 根號內的量（\kw{判別式}{discriminant}的四分之一）；它的正負決定一切
+\end{symlist}
+
+根號內的 $\frac{\gamma^2}{4} - \omega_0^2$ 可以是正數、零或負數。這就是三種情況的來源：
+
+\begin{keyidea}[判斷方法：比較 $\gamma$ 與 $2\omega_0$]
+\begin{enumerate}
+  \item[\ding{172}] 算出 $\gamma = \frac{b}{m}$ 和 $\omega_0 = \sqrt{\frac{k}{m}}$。
+  \item[\ding{173}] 比較 $\frac{\gamma}{2}$ 與 $\omega_0$（即比較 $\gamma$ 與 $2\omega_0$）：
+    \begin{itemize}
+      \item $\gamma < 2\omega_0$：根號內是負數，兩個根是\textbf{複數} $\Rightarrow$ \textbf{欠阻尼}：來回振動，振幅逐漸變小；
+      \item $\gamma = 2\omega_0$：根號內是零，兩個根\textbf{相等} $\Rightarrow$ \textbf{臨界阻尼}：不振動，最快回到平衡；
+      \item $\gamma > 2\omega_0$：根號內是正數，兩個根是\textbf{負的實數} $\Rightarrow$ \textbf{過阻尼}：不振動，慢慢爬回平衡。
+    \end{itemize}
+  \item[\ding{174}] 等價的說法：用 $b$ 判斷。臨界的阻力係數是 $b_{\mathrm{c}} = 2m\omega_0 = 2\sqrt{km}$；$b < b_{\mathrm{c}}$ 欠阻尼，$b > b_{\mathrm{c}}$ 過阻尼。
+\end{enumerate}
+\end{keyidea}
+
+工程師常用一個無單位的比值 $\zeta = \frac{\gamma}{2\omega_0} = \frac{b}{b_{\mathrm{c}}}$，叫\kw{阻尼比}{damping ratio}：
+$\zeta < 1$ 欠阻尼，$\zeta = 1$ 臨界，$\zeta > 1$ 過阻尼。
+\S\ref{sec:c2-Q} 會介紹物理學家更常用的品質因數 $Q = \frac{\omega_0}{\gamma}$，兩者的關係是 $\zeta = \frac{1}{2Q}$，所以臨界阻尼對應 $Q = \frac{1}{2}$。
+
+在細看三種情況之前，先重溫一下處理「負數開方」要用的複數。
+
+\begin{mathnote}[數學小提醒：複數與歐拉公式（第 1 章已介紹，這裡重講要用的部分）]
+\textbf{虛數單位}：定義 $\ii$ 為一個平方等於 $-1$ 的數，$\ii^2 = -1$（冊A 第 11 章）。
+於是負數也可以開方：$\sqrt{-9} = \sqrt{9}\,\sqrt{-1} = 3\ii$。
+形如 $a + b\,\ii$（$a$、$b$ 是實數）的數叫\kw{複數}{complex number}；$a$ 叫\kw{實部}{real part}，記作 $\mathrm{Re}$；$b$ 叫\kw{虛部}{imaginary part}，記作 $\mathrm{Im}$。
+
+\textbf{歐拉公式}（冊A 第 11 章）：
+\[ \ee^{\ii\theta} = \cos\theta + \ii\sin\theta . \]
+意思是：$\ee^{\ii\theta}$ 是複數平面上一個長度為 1、與實軸成角 $\theta$ 的箭頭。
+若 $\theta = \omega t$ 隨時間增加，箭頭就以角速度 $\omega$ 逆時針轉動——這正是第 1 章的\textbf{相量}，也是冊B 第 11 章參考圓的升級版。
+它的實部 $\cos\omega t$ 就是參考圓的「影子」。
+
+\textbf{指數相乘}：$\ee^{a + b} = \ee^a\,\ee^b$ 對複數也成立。所以
+\[ \ee^{(-\frac{\gamma}{2} + \ii\omega_{\mathrm{d}})t} = \ee^{-\frac{\gamma t}{2}} \times \ee^{\ii\omega_{\mathrm{d}} t}
+   = \underbrace{\ee^{-\frac{\gamma t}{2}}}_{\text{越來越短}} \times \underbrace{(\cos\omega_{\mathrm{d}} t + \ii\sin\omega_{\mathrm{d}} t)}_{\text{不停轉動}} . \]
+這是一個一邊轉動、一邊\textbf{縮短}的箭頭：它的尖端畫出一條向內捲的螺旋。它的影子（實部）就是一個振幅越來越小的振動。
+\end{mathnote}
+
+\subsection{情況一：欠阻尼（\texorpdfstring{$\gamma < 2\omega_0$}{γ < 2ω₀}）}
+
+$\gamma < 2\omega_0$ 時，$\frac{\gamma^2}{4} - \omega_0^2 < 0$。把根號寫成
+\[
+  \sqrt{\frac{\gamma^2}{4} - \omega_0^2} = \sqrt{-\left(\omega_0^2 - \frac{\gamma^2}{4}\right)} = \ii\,\sqrt{\omega_0^2 - \frac{\gamma^2}{4}} = \ii\,\omega_{\mathrm{d}} ,
+\]
+其中我們定義了一個新的角頻率：
+\begin{equation}
+  \omega_{\mathrm{d}} = \sqrt{\omega_0^2 - \frac{\gamma^2}{4}} .
+  \label{eq:c2-omegad}
+\end{equation}
+\begin{symlist}
+  \omega_{\mathrm{d}} & \kw{阻尼角頻率}{damped angular frequency}（單位：\si{\radian\per\second}），下標 d 表示 damped \\
+  \omega_0 & 沒有阻尼時的固有角頻率 \\
+  \frac{\gamma^2}{4} & 阻尼造成的「減速」；因為 $\gamma < 2\omega_0$，根號內是正數，$\omega_{\mathrm{d}}$ 是實數
+\end{symlist}
+於是兩個根是 $s_{1,2} = -\frac{\gamma}{2} \pm \ii\,\omega_{\mathrm{d}}$，兩個試解是
+\[
+  \ee^{s_1 t} = \ee^{-\frac{\gamma t}{2}}\,\ee^{+\ii\omega_{\mathrm{d}} t}, \qquad
+  \ee^{s_2 t} = \ee^{-\frac{\gamma t}{2}}\,\ee^{-\ii\omega_{\mathrm{d}} t} .
+\]
+這兩個都是複數函數，但真實的位移是實數。怎樣得到實數解？用歐拉公式把兩個解相加、相減：
+\[
+  \frac{\ee^{s_1 t} + \ee^{s_2 t}}{2} = \ee^{-\frac{\gamma t}{2}}\cos\omega_{\mathrm{d}} t, \qquad
+  \frac{\ee^{s_1 t} - \ee^{s_2 t}}{2\ii} = \ee^{-\frac{\gamma t}{2}}\sin\omega_{\mathrm{d}} t .
+\]
+（驗算第一式：$\ee^{\ii\theta} + \ee^{-\ii\theta} = (\cos\theta + \ii\sin\theta) + (\cos\theta - \ii\sin\theta) = 2\cos\theta$。）
+方程是線性的，解的組合也是解（\S\ref{sec:c2-drag} 說的疊加原理），所以最一般的實數解是
+$\ee^{-\frac{\gamma t}{2}}\left(C_1\cos\omega_{\mathrm{d}} t + C_2\sin\omega_{\mathrm{d}} t\right)$。
+用第 1 章把 $C_1\cos + C_2\sin$ 合併成 $A\cos(\,\cdots + \phi)$ 的技巧，就得到欠阻尼振動的標準形式：
+\begin{equation}
+  \boxed{\ x(t) = A_0\,\ee^{-\frac{\gamma t}{2}}\cos(\omega_{\mathrm{d}} t + \phi)\ }
+  \label{eq:c2-underdamped}
+\end{equation}
+\begin{symlist}
+  A_0 & 起始的振幅（單位：\si{m}），由初始條件決定 \\
+  \ee^{-\frac{\gamma t}{2}} & 衰減因子：每過 $\frac{2}{\gamma}$ 秒，振幅乘以 $\frac{1}{\ee} \approx 0.37$ \\
+  \omega_{\mathrm{d}} & 阻尼角頻率，式~\eqref{eq:c2-omegad}；比 $\omega_0$ 略小 \\
+  \phi & 相位常數（單位：\si{rad}），由初始條件決定 \\
+  \frac{\gamma}{2} & \textbf{振幅}的衰減率（注意是 $\gamma$ 的一半；\S\ref{sec:c2-Q} 會看到\textbf{能量}的衰減率才是 $\gamma$）
+\end{symlist}
+
+\textbf{拆解結構：}式~\eqref{eq:c2-underdamped} 是兩個因子相乘：
+\begin{center}
+$x(t) = \underbrace{A_0\,\ee^{-\frac{\gamma t}{2}}}_{\text{慢慢縮小的振幅}} \times \underbrace{\cos(\omega_{\mathrm{d}} t + \phi)}_{\text{在 $+1$ 與 $-1$ 之間來回}}$
+\end{center}
+第二個因子負責「來回」，第一個因子負責「變小」。因為 $\cos$ 永遠在 $-1$ 與 $+1$ 之間，
+曲線永遠夾在兩條曲線 $+A_0\,\ee^{-\frac{\gamma t}{2}}$ 和 $-A_0\,\ee^{-\frac{\gamma t}{2}}$ 之間。
+這兩條曲線叫\kw{包絡線}{envelope}（圖~\ref{fig:c2-envelope}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=13.8cm, height=7.2cm,
+  axis lines=left,
+  ylabel={$x$}, ylabel style={rotate=-90},
+  xmin=0, xmax=10.6, ymin=-1.35, ymax=1.75,
+  xtick={2,4,6,8,10}, xticklabels={$\frac{2}{\gamma}$,$\frac{4}{\gamma}$,$\frac{6}{\gamma}$,$\frac{8}{\gamma}$,$\frac{10}{\gamma}$},
+  ytick={-1,0.3679,1}, yticklabels={$-A_0$,$\frac{A_0}{\ee}$,$A_0$},
+  xticklabel style={font=\scriptsize, yshift=-2pt},
+  yticklabel style={font=\scriptsize},
+  grid=major, grid style={qmgray!20}, clip=false]
+  % gamma = 1 (units), wd = 2.5 -> w0^2 = 6.25+0.25
+  \draw[qmgray] (axis cs:0,0) -- (axis cs:10.4,0) node[right, font=\small, black] {$t$};
+  \addplot[qmorange, thick, dashed, domain=0:10.2, samples=120] {exp(-0.5*x)};
+  \addplot[qmorange, thick, dashed, domain=0:10.2, samples=120] {-exp(-0.5*x)};
+  \addplot[qmblue, very thick, domain=0:10.2, samples=500, smooth] {exp(-0.5*x)*cos(deg(2.5*x))};
+  % (1) envelope label
+  \node[qmorange!80!black, anchor=south west] at (axis cs:3.2,0.62) {\ding{172} 包絡線 $\pm A_0\,\ee^{-\frac{\gamma t}{2}}$};
+  \draw[qmorange!80!black, ->, >=Stealth] (axis cs:3.4,0.62) -- (axis cs:2.5,0.30);
+  % (2) period Td
+  \draw[qmteal, <->, >=Stealth, thick] (axis cs:0,1.2) -- (axis cs:2.513,1.2);
+  \node[qmteal!80!black, anchor=south] at (axis cs:1.26,1.23) {\ding{173} $T_{\mathrm{d}} = \frac{2\pi}{\omega_{\mathrm{d}}}$};
+  % (3) 1/e point
+  \fill[qmred] (axis cs:2,0.3679) circle (1.8pt);
+  \draw[qmred, dotted, thick] (axis cs:2,0) -- (axis cs:2,0.3679);
+  \node[qmred, anchor=north west, align=left, font=\footnotesize] at (axis cs:5.2,-0.52) {\ding{174} 經過 $\frac{2}{\gamma}$，振幅剩下 $\frac{1}{\ee} \approx 37\%$};
+  \draw[qmred, ->, >=Stealth] (axis cs:5.3,-0.58) -- (axis cs:2.12,0.33);
+  % (4) crossing points evenly spaced
+  \node[qmpurple, anchor=north, font=\footnotesize, align=center] at (axis cs:8.6,1.55) {\ding{175} 穿過零點的間隔不變：\\ 每半個週期一次};
+\end{axis}
+\end{tikzpicture}
+\caption{欠阻尼振動 $x = A_0\,\ee^{-\frac{\gamma t}{2}}\cos\omega_{\mathrm{d}} t$（圖中取 $\omega_{\mathrm{d}} = 2.5\gamma$，即 $Q \approx 2.5$）。
+\ding{172} 橙色虛線是包絡線，曲線永遠夾在它們之間，而且在波峰附近與它相切；\ding{173} 相鄰兩個波峰相隔一個阻尼週期 $T_{\mathrm{d}}$；
+\ding{174} 每經過 $\frac{2}{\gamma}$，包絡線降到原來的 $\frac{1}{\ee}$；\ding{175} 曲線穿過 $x = 0$ 的時刻均勻分佈，所以「週期」仍有意義。}
+\label{fig:c2-envelope}
+\end{figure}
+
+逐一說明怎樣讀圖~\ref{fig:c2-envelope}：
+\begin{itemize}
+  \item \textbf{\ding{172} 包絡線}：兩條橙色虛線是 $\pm A_0\,\ee^{-\frac{\gamma t}{2}}$。藍色曲線在它們之間來回，每個波峰都幾乎碰到上面那條虛線。
+        所以「波峰連成的曲線」就是一條指數衰減曲線——這是線性阻尼的「簽名」（比較 \S\ref{sec:c2-drag}「想一想」中乾摩擦的直線）。
+  \item \textbf{\ding{173} 阻尼週期}：相鄰波峰相隔 $T_{\mathrm{d}} = \frac{2\pi}{\omega_{\mathrm{d}}}$，比沒有阻尼時的 $T_0 = \frac{2\pi}{\omega_0}$ 稍長。
+  \item \textbf{\ding{174} $\frac{1}{\ee}$ 時間}：振幅降到 $\frac{A_0}{\ee}$ 需要 $\frac{2}{\gamma}$ 的時間。這個時間越長，振動持續越久。
+  \item \textbf{\ding{175} 等間隔的零點}：雖然振幅不斷變小，曲線穿過 $x = 0$ 的時刻仍然是每 $\frac{T_{\mathrm{d}}}{2}$ 一次。
+        所以阻尼振動雖然不再是嚴格的週期運動（它不完全重複），但它仍然有一個清楚的「節奏」$\omega_{\mathrm{d}}$。
+\end{itemize}
+
+\begin{think}[想一想：為什麼阻尼令振動變慢？]
+$\omega_{\mathrm{d}} = \sqrt{\omega_0^2 - \frac{\gamma^2}{4}}$ 比 $\omega_0$ 小，所以阻尼週期比較長。直觀的理由是：
+阻力一直與運動方向相反，令物體在每一段路上都走得比沒有阻力時慢一點，所以來回一次要多花一點時間。
+但如果阻尼很輕（$\gamma \ll \omega_0$），$\frac{\gamma^2}{4}$ 與 $\omega_0^2$ 相比非常小，$\omega_{\mathrm{d}} \approx \omega_0$。
+例如 $\gamma = 0.1\,\omega_0$ 時，$\omega_{\mathrm{d}} = \omega_0\sqrt{1 - 0.0025} \approx 0.99875\,\omega_0$，只慢了約 0.13\%。
+注意 $\omega_{\mathrm{d}}$ 的改變與 $\gamma$ 的\textbf{平方}成正比，所以輕阻尼的影響特別小——這是擺鐘在有空氣阻力下仍能準確計時的原因之一。
+\end{think}
+
+\subsection{情況二：臨界阻尼（\texorpdfstring{$\gamma = 2\omega_0$}{γ = 2ω₀}）}
+
+$\gamma = 2\omega_0$ 時，根號內剛好是零，兩個根合而為一：$s_1 = s_2 = -\frac{\gamma}{2} = -\omega_0$。
+我們只得到\textbf{一個}試解 $\ee^{-\omega_0 t}$。但一條二階方程（有 $\ddot{x}$）需要\textbf{兩個}獨立的解，
+才能配合兩個初始條件（起始位置和起始速度，第 1 章）。第二個解從哪裡來？
+
+答案（冊A 第 12 章）是：把第一個解乘上 $t$，$t\,\ee^{-\omega_0 t}$ 也是解。所以臨界阻尼的一般解是
+\begin{equation}
+  \boxed{\ x(t) = (C_1 + C_2\,t)\,\ee^{-\omega_0 t}\ }
+  \label{eq:c2-critical}
+\end{equation}
+\begin{symlist}
+  C_1 & 常數（單位：\si{m}），等於起始位置 $x(0)$ \\
+  C_2 & 常數（單位：\si{\metre\per\second}），由起始速度決定：$C_2 = v(0) + \omega_0\,x(0)$ \\
+  \ee^{-\omega_0 t} & 衰減因子；衰減率就是 $\omega_0$（此時 $\frac{\gamma}{2} = \omega_0$）
+\end{symlist}
+由靜止放手（$v(0) = 0$）時，$x = x_0(1 + \omega_0 t)\,\ee^{-\omega_0 t}$：一條由 $x_0$ 平滑地下降到零、\textbf{永不越過零}的曲線。
+這種阻尼叫\kw{臨界阻尼}{critical damping}，「臨界」的意思是：它剛好站在「會振動」與「不會振動」的分界線上。
+
+\begin{mathnote}[（選讀）驗證 $t\,\ee^{-\omega_0 t}$ 是解]
+這個框可以跳過。要用到冊A 第 5 章的\textbf{乘積法則}：兩個函數相乘的導數 $= $（第一個的導數 $\times$ 第二個）$+$（第一個 $\times$ 第二個的導數）。
+設 $x = t\,\ee^{-\omega_0 t}$：
+\[ \dot{x} = 1 \cdot \ee^{-\omega_0 t} + t \cdot (-\omega_0)\ee^{-\omega_0 t} = (1 - \omega_0 t)\,\ee^{-\omega_0 t} , \]
+\[ \ddot{x} = (-\omega_0)\,\ee^{-\omega_0 t} + (1 - \omega_0 t)(-\omega_0)\,\ee^{-\omega_0 t} = (\omega_0^2 t - 2\omega_0)\,\ee^{-\omega_0 t} . \]
+代入 $\ddot{x} + 2\omega_0\dot{x} + \omega_0^2 x$（臨界時 $\gamma = 2\omega_0$），把 $\ee^{-\omega_0 t}$ 提出來：
+\[ \begin{aligned} &\left[(\omega_0^2 t - 2\omega_0) + 2\omega_0(1 - \omega_0 t) + \omega_0^2 t\right]\ee^{-\omega_0 t} \\
+   &= \left[\omega_0^2 t - 2\omega_0 + 2\omega_0 - 2\omega_0^2 t + \omega_0^2 t\right]\ee^{-\omega_0 t} = 0 . \end{aligned} \]
+方括號內的項兩兩抵消，確實是零。注意：這個抵消\textbf{只在} $\gamma = 2\omega_0$ 時發生；其他情況 $t\,\ee^{st}$ 不是解。
+\end{mathnote}
+
+\subsection{情況三：過阻尼（\texorpdfstring{$\gamma > 2\omega_0$}{γ > 2ω₀}）}
+
+$\gamma > 2\omega_0$ 時，根號內是正數，兩個根都是實數：
+\[
+  s_1 = -\frac{\gamma}{2} + \sqrt{\frac{\gamma^2}{4} - \omega_0^2}, \qquad
+  s_2 = -\frac{\gamma}{2} - \sqrt{\frac{\gamma^2}{4} - \omega_0^2} .
+\]
+因為 $\sqrt{\frac{\gamma^2}{4} - \omega_0^2} < \frac{\gamma}{2}$，兩個根\textbf{都是負數}，所以兩個試解都是單純的衰減，沒有任何來回。一般解是
+\begin{equation}
+  \boxed{\ x(t) = C_1\,\ee^{s_1 t} + C_2\,\ee^{s_2 t}\ }\qquad (s_2 < s_1 < 0)
+  \label{eq:c2-overdamped}
+\end{equation}
+\begin{symlist}
+  s_1 & 較「慢」的根（絕對值較小），單位 \si{\per\second}；$\ee^{s_1 t}$ 衰減得慢 \\
+  s_2 & 較「快」的根（絕對值較大）；$\ee^{s_2 t}$ 很快就消失 \\
+  C_1,\ C_2 & 由初始位置和速度決定的常數（單位：\si{m}）
+\end{symlist}
+不久之後，快的那一項已經消失，只剩下慢的那一項 $C_1\,\ee^{s_1 t}$，所以\textbf{過阻尼振子回到平衡的快慢由 $|s_1|$ 決定}。
+這種情況叫\kw{過阻尼}{overdamping}。
+
+\paragraph{阻尼很大時的直觀圖像。}
+$\gamma \gg \omega_0$ 時（例如蜂蜜中的彈簧），可以證明 $s_1 \approx -\frac{\omega_0^2}{\gamma} = -\frac{k}{b}$（本章習題 2.3 會用到）。
+這有一個很清楚的物理意義：阻力太大，物體幾乎沒有加速度，彈簧的推力與阻力時時刻刻幾乎抵消：
+$-kx - b\dot{x} \approx 0$，即 $\dot{x} \approx -\frac{k}{b}x$——速度與位移成正比，所以位移按 $\ee^{-\frac{k}{b}t}$ 衰減。
+$b$ 越大，$\frac{k}{b}$ 越小，爬得越慢。這就是蜂蜜中的彈簧慢慢爬回來的原因：\textbf{阻尼越大，回得越慢}。
+
+\subsection{三種情況並排比較}
+
+依照標準的做法，把三種情況並排畫出來（圖~\ref{fig:c2-three-cases}），每個小圖附一行公式和結論。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \begin{axis}[name=p1, width=5.2cm, height=4.6cm, axis lines=middle,
+    xmin=0, xmax=10, ymin=-0.9, ymax=1.25, xtick=\empty, ytick=\empty,
+    xlabel={$t$}, ylabel={$x$}, xlabel style={anchor=west}, ylabel style={anchor=south},
+    title={\textbf{例一：音叉}}, title style={font=\footnotesize, yshift=6pt}]
+    \addplot[qmorange, dashed, domain=0:9.5, samples=60] {exp(-0.15*x)};
+    \addplot[qmorange, dashed, domain=0:9.5, samples=60] {-exp(-0.15*x)};
+    \addplot[qmblue, very thick, domain=0:9.5, samples=300, smooth] {exp(-0.15*x)*cos(deg(3*x))};
+  \end{axis}
+  \node[align=center, text width=4.1cm, anchor=north, font=\footnotesize] at ($(p1.south)+(0,-0.1)$) {
+    $\gamma < 2\omega_0$\\ 根 $= -\frac{\gamma}{2} \pm \ii\,\omega_{\mathrm{d}}$（複數）\\[2pt] $\Rightarrow$ \textcolor{qmblue}{\textbf{來回振動，逐漸變小}}};
+  \begin{axis}[name=p2, at={($(p1.east)+(0.9cm,0)$)}, anchor=west, width=5.2cm, height=4.6cm, axis lines=middle,
+    xmin=0, xmax=10, ymin=-0.9, ymax=1.25, xtick=\empty, ytick=\empty,
+    xlabel={$t$}, ylabel={$x$}, xlabel style={anchor=west}, ylabel style={anchor=south},
+    title={\textbf{例二：電錶指針}}, title style={font=\footnotesize, yshift=6pt}]
+    \addplot[qmgreen, very thick, domain=0:9.5, samples=150, smooth] {(1+1.2*x)*exp(-1.2*x)};
+  \end{axis}
+  \node[align=center, text width=4.1cm, anchor=north, font=\footnotesize] at ($(p2.south)+(0,-0.1)$) {
+    $\gamma = 2\omega_0$\\ 根 $= -\omega_0$（重根）\\[2pt] $\Rightarrow$ \textcolor{qmgreen}{\textbf{不越過零，最快回到平衡}}};
+  \begin{axis}[name=p3, at={($(p2.east)+(0.9cm,0)$)}, anchor=west, width=5.2cm, height=4.6cm, axis lines=middle,
+    xmin=0, xmax=10, ymin=-0.9, ymax=1.25, xtick=\empty, ytick=\empty,
+    xlabel={$t$}, ylabel={$x$}, xlabel style={anchor=west}, ylabel style={anchor=south},
+    title={\textbf{例三：蜂蜜中的彈簧}}, title style={font=\footnotesize, yshift=6pt}]
+    \addplot[qmorange, very thick, domain=0:9.5, samples=150, smooth] {1.0455*exp(-0.2087*x)-0.0455*exp(-4.7913*x)};
+  \end{axis}
+  \node[align=center, text width=4.1cm, anchor=north, font=\footnotesize] at ($(p3.south)+(0,-0.1)$) {
+    $\gamma > 2\omega_0$\\ 根 $= s_1, s_2$（兩個負實數）\\[2pt] $\Rightarrow$ \textcolor{qmorange}{\textbf{不越過零，慢慢爬回}}};
+\end{tikzpicture}
+\caption{三種阻尼的比較（都是由靜止放手）。左：欠阻尼，曲線在包絡線（虛線）之間來回；
+中：臨界阻尼，曲線平滑地降到零；右：過阻尼，曲線也不越過零，但回得很慢。}
+\label{fig:c2-three-cases}
+\end{figure}
+
+\paragraph{例一：音叉（欠阻尼）。}
+\ding{172} 音叉由鋼製成，材料內耗極小，$\gamma$ 只有約 \SI{1}{\per\second}，而 $\omega_0 = 2\pi \times \SI{440}{Hz} \approx \SI{2760}{\radian\per\second}$。
+\ding{173} $\gamma$ 遠小於 $2\omega_0$，所以是欠阻尼，而且非常「欠」。
+結論：音叉敲一下會以 \SI{440}{Hz} 振動，聲音持續好幾秒——它在停下之前來回了上千次。
+
+\paragraph{例二：舊式電錶的指針（臨界阻尼）。}
+\ding{172} 指針的回復力來自游絲（細小的螺旋彈簧），阻尼通常來自渦電流。
+\ding{173} 設計者刻意調整阻尼，令 $\gamma$ 接近 $2\omega_0$。
+結論：指針在量度時很快移到讀數上，而且不會在讀數附近左右搖擺，令人容易讀數。
+（實際的儀表常取 $\zeta$ 約 0.6 至 0.7，稍為欠阻尼，令指針只有極小的越過，但整體穩定得更快。）
+
+\paragraph{例三：蜂蜜中的彈簧（過阻尼）。}
+\ding{172} 蜂蜜的黏度是水的數千倍，$\gamma$ 很大。
+\ding{173} $\gamma$ 遠大於 $2\omega_0$。
+結論：重物不振動，而且回到平衡的時間很長，約 $\frac{1}{|s_1|} \approx \frac{\gamma}{\omega_0^2}$——阻尼越大越慢。
+
+\medskip
+\textbf{連回前面的結果：}左圖和右圖正是圖~\ref{fig:c2-three-media} 的空氣和蜂蜜；圖~\ref{fig:c2-three-media} 中的水仍屬欠阻尼（振了幾下才停），介於左圖與中圖之間——把阻尼再加大，就會到達中圖的臨界阻尼。
+同一條方程 $\ddot{x} + \gamma\dot{x} + \omega_0^2 x = 0$，只因為 $\gamma$ 與 $2\omega_0$ 的大小關係不同，就給出了三種截然不同的行為；
+而 $\gamma \to 0$ 時，欠阻尼的解 $A_0\,\ee^{-\frac{\gamma t}{2}}\cos(\omega_{\mathrm{d}} t + \phi)$ 變回第 1 章的 $A\cos(\omega_0 t + \phi)$。
+
+\subsection{為什麼臨界阻尼回得最快？}
+
+圖~\ref{fig:c2-return} 把同一個振子（同一個 $\omega_0$）在三種 $\gamma$ 下由靜止放手的運動畫在一起。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=13.8cm, height=7.0cm,
+  axis lines=middle,
+  xlabel={$\omega_0 t$}, ylabel={$\frac{x}{x_0}$},
+  xlabel style={anchor=west}, ylabel style={anchor=south},
+  xmin=0, xmax=15.5, ymin=-0.75, ymax=1.3,
+  xtick={2,4,6,8,10,12,14}, ytick={-0.5,0.5,1},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmblue, very thick, domain=0:15, samples=300, smooth] {exp(-0.25*x)*(cos(deg(0.9682*x))+0.2582*sin(deg(0.9682*x)))};
+  \addplot[qmgreen, very thick, domain=0:15, samples=200, smooth] {(1+x)*exp(-x)};
+  \addplot[qmorange, very thick, domain=0:15, samples=200, smooth] {1.04554*exp(-0.20871*x)-0.045544*exp(-4.79129*x)};
+  \node[qmblue, anchor=north west, font=\small] at (axis cs:3.3,-0.52) {\ding{172} $\gamma = 0.5\,\omega_0$（欠阻尼）：越過零，來回幾次};
+  \node[qmgreen!70!black, anchor=south west, font=\small] at (axis cs:2.6,0.62) {\ding{173} $\gamma = 2\,\omega_0$（臨界）：最快貼近零};
+  \draw[qmgreen!70!black, ->, >=Stealth] (axis cs:2.9,0.62) -- (axis cs:2.2,0.38);
+  \node[qmorange!80!black, anchor=south west, font=\small] at (axis cs:7.2,0.33) {\ding{174} $\gamma = 5\,\omega_0$（過阻尼）：慢慢爬};
+  \draw[qmorange!80!black, ->, >=Stealth] (axis cs:7.5,0.33) -- (axis cs:6.6,0.28);
+\end{axis}
+\end{tikzpicture}
+\caption{同一個振子（相同 $\omega_0$）在三種阻尼下由 $x = x_0$ 靜止放手。橫軸是 $\omega_0 t$（$2\pi$ 相當於沒有阻尼時的一個週期）。
+\ding{172} 欠阻尼：很快到達零，但越過了，要來回幾次才平息；\ding{173} 臨界阻尼：不越過零，而且最快貼近零；
+\ding{174} 過阻尼：阻力太大，爬得很慢。}
+\label{fig:c2-return}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c2-return}：
+\begin{itemize}
+  \item \textbf{\ding{172} 欠阻尼（藍色）}：最早到達 $x = 0$（約 $\omega_0 t = 1.9$），但衝過了頭，擺到另一邊約 $-0.44\,x_0$，要好幾個來回才安靜下來。
+  \item \textbf{\ding{173} 臨界阻尼（綠色）}：不越過零；到 $\omega_0 t = 6$ 時已只剩 $x_0$ 的 1.7\%。
+  \item \textbf{\ding{174} 過阻尼（橙色）}：也不越過零，但在 $\omega_0 t = 6$ 時仍有約 30\%，在 $\omega_0 t = 15$ 時仍有約 5\%。
+\end{itemize}
+為什麼臨界阻尼最快？比較三種情況中「最慢的那一部分」衰減得多快：
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}lll@{}}
+\toprule
+情況 & 最慢的衰減率 & 與 $\omega_0$ 比較 \\
+\midrule
+欠阻尼 & 包絡線的 $\frac{\gamma}{2}$ & 比 $\omega_0$ 小（因為 $\gamma < 2\omega_0$） \\
+臨界阻尼 & $\omega_0$ & 等於 $\omega_0$ \\
+過阻尼 & $|s_1| = \frac{\gamma}{2} - \sqrt{\frac{\gamma^2}{4} - \omega_0^2}$ & 比 $\omega_0$ 小（阻尼越大越小） \\
+\bottomrule
+\end{tabular}
+\end{center}
+所以在所有「不越過零」的情況中，臨界阻尼的衰減率 $\omega_0$ 最大；欠阻尼雖然包絡線也在衰減，但只有 $\frac{\gamma}{2} < \omega_0$，而且還會來回。
+圖~\ref{fig:c2-decay-rate} 把「最慢衰減率」對 $\gamma$ 畫出來：它在 $\gamma = 2\omega_0$ 處達到最高點——這正是「臨界」一詞的意義。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=11.5cm, height=6.2cm,
+  axis lines=left,
+  xlabel={$\frac{\gamma}{\omega_0}$}, ylabel={最慢衰減率 $\div\ \omega_0$},
+  xmin=0, xmax=8.2, ymin=0, ymax=1.3,
+  xtick={0,1,2,3,4,5,6,7,8}, ytick={0,0.5,1},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmblue, very thick, domain=0:2, samples=50] {x/2};
+  \addplot[qmorange, very thick, domain=2:8, samples=120, smooth] {x/2-sqrt(x*x/4-1)};
+  \fill[qmgreen] (axis cs:2,1) circle (2.5pt);
+  \node[qmgreen!70!black, anchor=south, align=center] at (axis cs:2,1.03) {\ding{173} 臨界阻尼：最高點};
+  \node[qmblue, anchor=west, align=left] at (axis cs:0.05,0.9) {\ding{172} 欠阻尼：$\frac{\gamma}{2}$};
+  \draw[qmblue, ->, >=Stealth] (axis cs:0.8,0.78) -- (axis cs:1.2,0.62);
+  \node[qmorange!80!black, anchor=south west, align=left] at (axis cs:4.2,0.42) {\ding{174} 過阻尼：阻尼越大，回得越慢\\ （$\gamma$ 很大時約 $\frac{\omega_0^2}{\gamma}$）};
+\end{axis}
+\end{tikzpicture}
+\caption{回到平衡的「最慢衰減率」對阻尼率 $\gamma$ 的關係（都以 $\omega_0$ 為單位）。
+\ding{172} 欠阻尼區，衰減率隨 $\gamma$ 直線上升；\ding{173} 在 $\gamma = 2\omega_0$ 達到最大值 $\omega_0$；
+\ding{174} 過阻尼區，阻尼再增加反而令振子回得更慢。}
+\label{fig:c2-decay-rate}
+\end{figure}
+
+\subsection{由初始條件求常數}
+
+和第 1 章一樣，兩個常數由起始位置 $x_0 = x(0)$ 和起始速度 $v_0 = \dot{x}(0)$ 決定。
+對欠阻尼的 $x = \ee^{-\frac{\gamma t}{2}}(C_1\cos\omega_{\mathrm{d}} t + C_2\sin\omega_{\mathrm{d}} t)$：
+\begin{itemize}
+  \item 令 $t = 0$：$\ee^0 = 1$、$\cos 0 = 1$、$\sin 0 = 0$，所以 $x_0 = C_1$。
+  \item 用乘積法則求 $\dot{x}$，再令 $t = 0$：$v_0 = -\frac{\gamma}{2}C_1 + \omega_{\mathrm{d}}C_2$，所以 $C_2 = \frac{v_0 + \frac{\gamma}{2}x_0}{\omega_{\mathrm{d}}}$。
+\end{itemize}
+\begin{equation}
+  C_1 = x_0, \qquad C_2 = \frac{v_0 + \frac{\gamma}{2}x_0}{\omega_{\mathrm{d}}}, \qquad
+  A_0 = \sqrt{C_1^2 + C_2^2}, \qquad \tan\phi = -\frac{C_2}{C_1} .
+  \label{eq:c2-ic}
+\end{equation}
+\begin{symlist}
+  x_0,\ v_0 & 起始位置（\si{m}）和起始速度（\si{\metre\per\second}） \\
+  C_1,\ C_2 & $\cos$ 和 $\sin$ 前面的係數（單位：\si{m}） \\
+  A_0,\ \phi & 式~\eqref{eq:c2-underdamped} 中的起始振幅和相位常數，用第 1 章的互換公式由 $C_1$、$C_2$ 得到
+\end{symlist}
+注意：即使 $v_0 = 0$（由靜止放手），$C_2$ 也不是零，而是 $\frac{\gamma x_0}{2\omega_{\mathrm{d}}}$。
+這是因為阻尼項令曲線一開始就比純 $\cos$ 稍為「提早」轉彎；輕阻尼時這個修正很小。
+
+\begin{example}[判斷阻尼的類型]
+一個 \SI{0.50}{kg} 的物體連在 $k = \SI{50}{\newton\per\metre}$ 的彈簧上。分別求出阻力係數 $b$ 為
+(a) \SI{0.20}{\kilogram\per\second}；(b) \SI{10}{\kilogram\per\second}；(c) \SI{30}{\kilogram\per\second} 時振子的類型。
+對於 (c)，求兩個根，並估計回到平衡要多久。
+\begin{solution}
+$\omega_0 = \sqrt{\frac{50}{0.50}} = \SI{10}{\radian\per\second}$，所以 $2\omega_0 = \SI{20}{\per\second}$；
+臨界阻力係數 $b_{\mathrm{c}} = 2\sqrt{km} = 2\sqrt{50 \times 0.50} = \SI{10}{\kilogram\per\second}$。
+
+(a) $\gamma = \frac{0.20}{0.50} = \SI{0.40}{\per\second} < 20$ $\Rightarrow$ \textbf{欠阻尼}（$\zeta = 0.02$）。$\omega_{\mathrm{d}} = \sqrt{100 - 0.04} \approx \SI{9.998}{\radian\per\second}$。
+
+(b) $\gamma = \frac{10}{0.50} = \SI{20}{\per\second} = 2\omega_0$ $\Rightarrow$ \textbf{臨界阻尼}。衰減率 $\omega_0 = \SI{10}{\per\second}$，約 $\frac{1}{10}$ 秒的時間尺度。
+
+(c) $\gamma = \frac{30}{0.50} = \SI{60}{\per\second} > 20$ $\Rightarrow$ \textbf{過阻尼}（$\zeta = 3$）。
+$s_{1,2} = -30 \pm \sqrt{900 - 100} = -30 \pm 28.28$，即 $s_1 \approx \SI{-1.72}{\per\second}$，$s_2 \approx \SI{-58.3}{\per\second}$。
+快的一項在 $\frac{1}{58} \approx \SI{0.017}{s}$ 內消失；慢的一項的時間尺度是 $\frac{1}{1.72} \approx \SI{0.58}{s}$。
+與臨界阻尼的 \SI{0.10}{s} 比較，阻力係數加大三倍，回到平衡反而慢了將近 6 倍。
+（驗算近似公式：$\frac{\omega_0^2}{\gamma} = \frac{100}{60} \approx 1.67$，與準確值 1.72 接近。）
+\end{solution}
+\end{example}
+
+\begin{example}[振幅減半要多久？]
+例題 2.4 (a) 的振子（$\gamma = \SI{0.40}{\per\second}$，$\omega_{\mathrm{d}} \approx \SI{9.998}{\radian\per\second}$）。
+(a) 振幅減到一半要多少時間？(b) 這段時間內它來回了多少次？(c) 阻尼令週期變長了多少？
+\begin{solution}
+(a) 振幅是 $A_0\,\ee^{-\frac{\gamma t}{2}}$。要 $\ee^{-\frac{\gamma t}{2}} = \frac{1}{2}$，兩邊取自然對數（冊A 第 2 章）：
+$-\frac{\gamma t}{2} = \ln\frac{1}{2} = -\ln 2$，所以
+\[ t_{\frac{1}{2}} = \frac{2\ln 2}{\gamma} = \frac{2 \times 0.693}{0.40}\ \si{s} \approx \SI{3.47}{s} . \]
+(b) 阻尼週期 $T_{\mathrm{d}} = \frac{2\pi}{\omega_{\mathrm{d}}} = \frac{2\pi}{9.998}\ \si{s} \approx \SI{0.628}{s}$。
+來回次數 $\frac{3.47}{0.628} \approx 5.5$ 次。
+
+(c) 無阻尼週期 $T_0 = \frac{2\pi}{10} = \SI{0.62832}{s}$；$T_{\mathrm{d}} = \SI{0.62845}{s}$。只長了約 0.02\%（\SI{0.13}{ms}），用秒錶完全量不出來。
+
+\textbf{意義}：振幅明顯變小（5.5 次來回減半），但週期幾乎不變——輕阻尼影響振幅，幾乎不影響節奏。
+\end{solution}
+\end{example}
+
+\begin{example}[汽車懸掛的臨界阻尼]
+一架汽車的四分之一（一個車輪分擔的車身）質量約 $m = \SI{300}{kg}$，該車輪的懸掛彈簧 $k = \SI{3.0e4}{\newton\per\metre}$。
+(a) 求車身彈動的固有頻率；(b) 求臨界阻尼所需的避震器阻力係數；
+(c) 真實的汽車多數取阻尼比 $\zeta \approx 0.3$。車身被壓下再放手後，會越過平衡位置多少？一個週期後振幅剩多少？
+\begin{solution}
+(a) $\omega_0 = \sqrt{\frac{\num{3.0e4}}{300}} = \SI{10}{\radian\per\second}$，$f_0 = \frac{10}{2\pi} \approx \SI{1.6}{Hz}$（接近冊B 第 11 章所說約 \SI{1}{Hz} 至 \SI{1.5}{Hz} 的舒適範圍）。
+
+(b) $b_{\mathrm{c}} = 2\sqrt{km} = 2\sqrt{\num{3.0e4} \times 300}\ \si{\kilogram\per\second} = 2 \times 3000\ \si{\kilogram\per\second} = \SI{6000}{\kilogram\per\second}$。
+
+(c) $\zeta = 0.3$：$\gamma = 2\zeta\omega_0 = \SI{6}{\per\second}$，$b = m\gamma = \SI{1800}{\kilogram\per\second}$。
+$\omega_{\mathrm{d}} = \sqrt{100 - 9} \approx \SI{9.54}{\radian\per\second}$，$T_{\mathrm{d}} \approx \SI{0.659}{s}$。
+由靜止放手後，第一次到達另一邊的最遠點是在半個週期後，那時包絡線已降到 $\ee^{-\frac{\gamma}{2}\cdot\frac{T_{\mathrm{d}}}{2}} = \ee^{-3 \times 0.329} \approx 0.37$，
+即越過平衡約 37\%；一個週期後剩 $\ee^{-3 \times 0.659} \approx 0.14$，即 14\%。
+兩三下之後就幾乎停止——這就是設計良好的懸掛「彈一下就穩」的感覺。
+\end{solution}
+\end{example}
+
+\begin{example}[由初始條件求 $A_0$ 和 $\phi$]
+例題 2.4 (a) 的振子。(a) 由 $x_0 = \SI{0.10}{m}$ 靜止放手；(b) 在平衡位置被錘子一敲，得到 $v_0 = \SI{0.50}{\metre\per\second}$。
+分別求 $A_0$ 和 $\phi$，並寫出 $x(t)$。
+\begin{solution}
+$\frac{\gamma}{2} = \SI{0.20}{\per\second}$，$\omega_{\mathrm{d}} \approx \SI{9.998}{\radian\per\second}$。
+
+(a) $C_1 = x_0 = \SI{0.10}{m}$；$C_2 = \frac{0 + 0.20 \times 0.10}{9.998} \approx \SI{0.0020}{m}$。
+$A_0 = \sqrt{0.10^2 + 0.0020^2} \approx \SI{0.1000}{m}$；$\tan\phi = -\frac{0.0020}{0.10} = -0.020$，$\phi \approx \SI{-0.020}{rad}$（約 $-1.1^\circ$）。
+$x(t) \approx 0.100\,\ee^{-0.20t}\cos(9.998t - 0.020)$。修正極小：幾乎就是 $0.10\,\ee^{-0.20t}\cos 10t$。
+
+(b) $C_1 = 0$；$C_2 = \frac{0.50 + 0}{9.998} \approx \SI{0.050}{m}$。
+所以 $x(t) = 0.050\,\ee^{-0.20t}\sin(9.998t)$，即 $A_0 = \SI{0.050}{m}$，$\phi = -\frac{\pi}{2}$（因為 $\cos(\theta - \frac{\pi}{2}) = \sin\theta$）。
+
+\textbf{檢查}：(b) 中若沒有阻尼，振幅應是 $\frac{v_0}{\omega_0} = \SI{0.050}{m}$（冊B 第 11 章 $v_{\max} = A\omega$），與此一致。
+\end{solution}
+\end{example}
+
+\conceptcard{欠阻尼、臨界阻尼、過阻尼}{underdamping, critical damping, overdamping}
+{阻尼振子依 $\gamma$ 與 $2\omega_0$ 的大小分三類：$\gamma < 2\omega_0$ 來回振動並逐漸變小；$\gamma = 2\omega_0$ 不越過零、最快回到平衡；
+ $\gamma > 2\omega_0$ 不越過零、慢慢爬回。}
+{音叉（$\gamma \approx \SI{1}{\per\second}$，$2\omega_0 \approx \SI{5500}{\per\second}$，極度欠阻尼）；
+ 汽車懸掛（$\zeta \approx 0.3$，欠阻尼但很快平息）；電錶指針（接近臨界）；自動關門器（過阻尼，約數秒才關上）。}
+{工程設計中按用途選擇阻尼：樂器和計時器要欠阻尼；指針、磅秤、相機防震、機械臂要接近臨界；
+ 關門器、安全閘、某些避震座椅要過阻尼，以免「砰」一聲或反彈。}
+{把一扇門推回門框：輕輕一推，門「彈來彈去」（欠阻尼）；推得恰到好處，門剛好停在門框（臨界）；
+ 如果門鉸生鏽得很緊，門要很久才慢慢合上（過阻尼）。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「阻尼越大，振子停得越快」]
+\textbf{只對一半。}在欠阻尼區（$\gamma < 2\omega_0$），阻尼越大，包絡線衰減越快，的確停得越快。
+但越過臨界阻尼之後，阻尼越大反而\textbf{越慢}（圖~\ref{fig:c2-decay-rate}）：阻力把物體「黏住」了，彈簧推不動它。
+所以「最快回到平衡」的是恰好的臨界阻尼，而不是最大的阻尼。
+\end{think}
+
+\begin{think}[常見誤解二：「臨界阻尼永遠是最好的設計」]
+\textbf{不一定。}臨界阻尼令「回到平衡」最快，但汽車的懸掛通常取 $\zeta \approx 0.2$ 至 $0.4$：
+阻尼太大，路面每一個小凸起都會通過避震器「硬」傳到車身，令乘坐不舒服。
+儀表通常取 $\zeta \approx 0.7$：容許極小的越過，換來整體更快穩定在讀數的 2\% 以內。
+最佳的阻尼取決於你想優化什麼。
+\end{think}
+
+\begin{think}[常見誤解三：「欠阻尼振動的週期就是 $2\pi\sqrt{\frac{m}{k}}$」]
+\textbf{近似對。}準確的週期是 $\frac{2\pi}{\omega_{\mathrm{d}}}$，比 $2\pi\sqrt{\frac{m}{k}}$ 稍長。
+輕阻尼時差別極小（例題 2.5 只差 0.02\%），但在 $\zeta = 0.3$ 的汽車懸掛中已差約 5\%（$\frac{10}{9.54} \approx 1.048$）。
+\end{think}
+
+\begin{physmeaning}[物理意義：一條方程，三種世界]
+\textbf{1. 特徵方程把「解微分方程」變成「解二次方程」。}
+這是本冊最重要的數學技巧之一：代入 $\ee^{st}$，導數變成乘以 $s$。之後的受迫振動（\S\ref{sec:c2-forced}）、耦合振子（第 3 章）、波（第 4 章）都用同一招。
+
+\textbf{2. 複數根 = 振動，實數根 = 單純衰減。}
+根的虛部給出振動的角頻率，實部給出衰減率。這個對應在物理和工程中無處不在：
+電路分析、控制系統、建築抗震都用「根在複數平面上的位置」判斷系統是否會振動、是否穩定。
+
+\textbf{接近臨界阻尼的例子：}儀表指針、相機的防震雲台、高級磅秤。
+\textbf{遠離臨界的例子：}音叉、鐘、石英晶體（極度欠阻尼）；關門器、蜂蜜中的彈簧（過阻尼）。
+
+\textbf{科技應用：}避震器、關門器、機械人手臂的控制（要快而不越過）、硬碟讀寫頭的定位、建築物的阻尼器。
+\end{physmeaning}
+
+\begin{simplebox}
+阻尼振子有三種性格，由「阻力 $\gamma$」和「彈力想振動的節奏 $2\omega_0$」誰大誰小決定：
+阻力小，它會來來回回，越擺越小（欠阻尼）；阻力剛好，它最快地平穩回到中間（臨界）；
+阻力太大，它被黏住，慢慢爬回中間（過阻尼）。數學上，就是看二次方程的根是複數、重根還是兩個實數。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 代入 $x = \ee^{st}$ 得特徵方程 $s^2 + \gamma s + \omega_0^2 = 0$，根 $s = -\frac{\gamma}{2} \pm \sqrt{\frac{\gamma^2}{4} - \omega_0^2}$。
+  \item 欠阻尼（$\gamma < 2\omega_0$）：$x = A_0\,\ee^{-\frac{\gamma t}{2}}\cos(\omega_{\mathrm{d}} t + \phi)$，$\omega_{\mathrm{d}} = \sqrt{\omega_0^2 - \frac{\gamma^2}{4}}$；包絡線 $\pm A_0\,\ee^{-\frac{\gamma t}{2}}$。
+  \item 臨界阻尼（$\gamma = 2\omega_0$）：$x = (C_1 + C_2 t)\,\ee^{-\omega_0 t}$，不越過零時最快回到平衡。
+  \item 過阻尼（$\gamma > 2\omega_0$）：$x = C_1\ee^{s_1 t} + C_2\ee^{s_2 t}$，阻尼越大回得越慢（約 $\ee^{-\frac{\omega_0^2}{\gamma}t}$）。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{能量衰減與品質因數 \texorpdfstring{$Q$}{Q}}
+\label{sec:c2-Q}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節知道了欠阻尼振子的振幅按 $\ee^{-\frac{\gamma t}{2}}$ 變小。但「$\gamma = \SI{0.4}{\per\second}$」這樣的數字本身說不出振子「好不好」：
+對一個每秒振動一次的鐘擺，它意味着很快停下；對一個每秒振動一百萬次的晶體，它意味着振動極其持久。
+本節從\textbf{能量}的角度看阻尼，並找出一個不依賴單位、可以直接比較汽車和原子鐘的數字——品質因數 $Q$。
+\end{bridge}
+
+\subsection{動機：怎樣比較一個鐘擺和一粒石英晶體？}
+
+一個鐘擺每 \SI{2}{s} 擺一次，振幅在一小時內減少一半；一粒石英晶體每秒振動 32768 次，振幅在不到 \SI{1}{s} 內就減少一半。
+哪一個振子「比較好」？只看時間，晶體停得快多了；但在振幅減半之前，鐘擺只擺了約 1800 次，晶體卻振動了超過兩萬次——
+以「自己的節奏」來量，晶體比鐘擺持久得多。
+我們需要一個以\textbf{振子自己的週期}為單位來量度阻尼的數字。
+
+\subsection{能量怎樣衰減？}
+
+冊B 第 11 章和第 1 章說過，簡諧振子的總能量是 $E = \frac{1}{2}kA^2$。
+輕阻尼時，在任何一個週期內振子都幾乎是一個簡諧振子，只是振幅 $A$ 在慢慢變小。把 $A = A_0\,\ee^{-\frac{\gamma t}{2}}$ 代入：
+\[
+  E = \frac{1}{2}k\left(A_0\,\ee^{-\frac{\gamma t}{2}}\right)^2 = \frac{1}{2}kA_0^2\,\ee^{-\gamma t} .
+\]
+（這裡用了 $\left(\ee^{a}\right)^2 = \ee^{2a}$，所以 $\ee^{-\frac{\gamma t}{2}}$ 平方後變成 $\ee^{-\gamma t}$。）
+\begin{equation}
+  \boxed{\ E(t) = E_0\,\ee^{-\gamma t}\ }\qquad \left(E_0 = \frac{1}{2}kA_0^2\right)
+  \label{eq:c2-energy-decay}
+\end{equation}
+\begin{symlist}
+  E(t) & 振子在時刻 $t$ 的機械能（一個週期內的平均值；單位：\si{J}） \\
+  E_0 & 起始能量（單位：\si{J}） \\
+  \gamma & 阻尼率（單位：\si{\per\second}）；\textbf{能量}的衰減率正好是 $\gamma$ \\
+  \ee^{-\gamma t} & 每過 $\frac{1}{\gamma}$ 秒，能量乘以 $\frac{1}{\ee} \approx 0.37$
+\end{symlist}
+
+注意兩個衰減率的分別：\textbf{振幅}按 $\ee^{-\frac{\gamma t}{2}}$ 衰減，\textbf{能量}按 $\ee^{-\gamma t}$ 衰減，快一倍——因為能量與振幅的平方成正比。
+能量降到 $\frac{1}{\ee}$ 所需的時間
+\begin{equation}
+  \tau = \frac{1}{\gamma}
+  \label{eq:c2-tau}
+\end{equation}
+叫振子的\kw{能量衰減時間}{energy decay time}（也叫\kw{時間常數}{time constant}或\kw{壽命}{lifetime}）。
+振動「響」多久，大約就是幾個 $\tau$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=13.5cm, height=6.6cm,
+  axis lines=left,
+  xlabel={$\gamma t$}, ylabel={與起始值之比},
+  xmin=0, xmax=5.2, ymin=-0.3, ymax=1.12,
+  xtick={0,1,2,3,4,5}, ytick={0,0.1353,0.3679,0.6065,1}, yticklabels={0,0.14,0.37,0.61,1},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \draw[qmgray] (axis cs:0,0) -- (axis cs:5.1,0);
+  \addplot[qmorange, very thick, domain=0:5, samples=100] {exp(-0.5*x)};
+  \addplot[qmred, very thick, domain=0:5, samples=100] {exp(-x)};
+  \node[qmorange!80!black, anchor=south west] at (axis cs:3.4,0.45) {\ding{172} 振幅 $\frac{A}{A_0} = \ee^{-\frac{\gamma t}{2}}$};
+  \draw[qmorange!80!black, ->, >=Stealth] (axis cs:3.6,0.45) -- (axis cs:3.3,0.21);
+  \node[qmred, anchor=north west] at (axis cs:2.3,-0.05) {\ding{173} 能量 $\frac{E}{E_0} = \ee^{-\gamma t}$};
+  \draw[qmred, ->, >=Stealth] (axis cs:2.45,-0.07) -- (axis cs:1.8,0.155);
+  \draw[qmgray, dashed] (axis cs:1,0) -- (axis cs:1,0.3679) -- (axis cs:0,0.3679);
+  \draw[qmgray, dashed] (axis cs:2,0) -- (axis cs:2,0.3679);
+  \node[qmgray!80!black, anchor=south west, font=\footnotesize] at (axis cs:1.7,0.72) {\ding{174} 能量比振幅早一倍到達 0.37};
+  \draw[qmgray!80!black, ->, >=Stealth] (axis cs:1.8,0.72) -- (axis cs:1.05,0.40);
+\end{axis}
+\end{tikzpicture}
+\caption{輕阻尼振子的振幅（橙）和能量（紅）隨時間的衰減。\ding{172} 振幅在 $\gamma t = 2$ 時降到 $\frac{1}{\ee}$；
+\ding{173} 能量在 $\gamma t = 1$ 時已降到 $\frac{1}{\ee}$；\ding{174} 兩條灰色虛線顯示能量比振幅快一倍到達 $\frac{1}{\ee}$。}
+\label{fig:c2-energy-decay}
+\end{figure}
+
+\subsection{用功率驗證：阻力每秒偷走多少能量？}
+
+式~\eqref{eq:c2-energy-decay} 是從振幅的公式「算」出來的。我們也可以直接從阻力做的功來驗證它——這樣做可以看清楚能量\textbf{去了哪裡}。
+
+冊B 第 6 章：力 $F$ 作用在以速度 $v$ 運動的物體上，每秒做的功（\kw{功率}{power}）是 $P = Fv$。阻力 $-bv$ 的功率是
+\[
+  P_{\text{阻}} = (-bv)\,v = -b\,v^2 .
+\]
+這永遠是負數（$v^2 \geq 0$）：阻力永遠在拿走能量。振子的能量每秒減少 $bv^2$：
+\begin{equation}
+  \dv{E}{t} = -b\,v^2 .
+  \label{eq:c2-dEdt}
+\end{equation}
+\begin{symlist}
+  \dv{E}{t} & 能量的變化率（單位：$\si{\joule\per\second} = \si{W}$）；負數表示能量在減少 \\
+  b & 阻力係數（單位：\si{\kilogram\per\second}） \\
+  v & 振子的速度（單位：\si{\metre\per\second}）；經過平衡位置時最快，所以那時損失最多
+\end{symlist}
+$v$ 在一個週期內不斷改變，所以能量不是均勻地流失：振子經過中間時流失得快，在兩端（$v = 0$）時一點也不流失。
+我們關心的是\textbf{一個週期的平均}。
+
+\begin{mathnote}[數學小提醒：$\sin^2$ 在一個週期的平均值是 $\frac{1}{2}$]
+$\sin^2\theta$ 在 0 和 1 之間起伏。它在一個週期內的平均值是多少？
+用恆等式 $\sin^2\theta + \cos^2\theta = 1$（冊A 第 2 章）：$\sin^2$ 和 $\cos^2$ 的圖形完全一樣，只是左右平移了四分之一週期，
+所以它們在一個完整週期內的平均值相等。兩者的和永遠是 1，所以各自的平均值都是 $\frac{1}{2}$：
+\[ \langle\sin^2\theta\rangle = \langle\cos^2\theta\rangle = \frac{1}{2} . \]
+\begin{symlist}
+  \langle\ \cdots\ \rangle & 「一個週期內的平均值」
+\end{symlist}
+這個結果在本章會用很多次（功率、能量都涉及平方的平均）。
+\end{mathnote}
+
+輕阻尼時，一個週期內 $v \approx -A\omega_0\sin(\omega_0 t + \phi)$（第 1 章），所以
+\[
+  \langle v^2 \rangle = A^2\omega_0^2\,\langle\sin^2\rangle = \frac{1}{2}A^2\omega_0^2 .
+\]
+代入式~\eqref{eq:c2-dEdt}，並用 $E = \frac{1}{2}kA^2 = \frac{1}{2}m\omega_0^2A^2$（因為 $k = m\omega_0^2$）：
+\[
+  \left\langle\dv{E}{t}\right\rangle = -b \times \frac{1}{2}A^2\omega_0^2 = -\frac{b}{m} \times \frac{1}{2}m\omega_0^2A^2 = -\gamma\,E .
+\]
+「能量的變化率與能量本身成正比」——這正是指數衰減的特徵（上一節的數學小提醒：$\ee^{st}$ 的斜率是 $s$ 乘以它自己）。
+比例常數是 $-\gamma$，所以 $E = E_0\,\ee^{-\gamma t}$，\textbf{與式~\eqref{eq:c2-energy-decay} 完全一致}。
+能量去了哪裡？全部通過阻力變成了熱（油變暖、空氣分子動得快了一點）。
+
+\subsection{品質因數 \texorpdfstring{$Q$}{Q}}
+
+現在回到本節開頭的問題：用振子\textbf{自己的節奏}來量度阻尼。兩個「每秒」的量 $\omega_0$ 和 $\gamma$ 相除，就得到一個無單位的數字：
+
+\begin{definition}[品質因數]
+振子的固有角頻率與阻尼率之比，叫\kw{品質因數}{quality factor}，簡稱 $Q$ 值。
+$Q$ 越大，阻尼相對於振動越弱，振子「響」得越久。
+\end{definition}
+\begin{equation}
+  \boxed{\ Q = \frac{\omega_0}{\gamma}\ }
+  \label{eq:c2-Q}
+\end{equation}
+\begin{symlist}
+  Q & 品質因數（無單位） \\
+  \omega_0 & 固有角頻率 $\sqrt{\frac{k}{m}}$（單位：\si{\radian\per\second}）：振子自己的節奏 \\
+  \gamma & 阻尼率 $\frac{b}{m}$（單位：\si{\per\second}）：能量流失的快慢
+\end{symlist}
+用 $m$、$k$、$b$ 表示：$Q = \frac{\sqrt{\frac{k}{m}}}{\frac{b}{m}} = \frac{\sqrt{km}}{b}$。
+與上一節的判斷方法對照：臨界阻尼 $\gamma = 2\omega_0$ 對應 $Q = \frac{1}{2}$；欠阻尼即 $Q > \frac{1}{2}$；過阻尼即 $Q < \frac{1}{2}$。
+
+\subsection{\texorpdfstring{$Q$}{Q} 的三種讀法}
+
+$Q = \frac{\omega_0}{\gamma}$ 本身有點抽象。下面三種讀法把它變成「可以數」的東西。
+
+\paragraph{讀法一：每週期損失的能量。}
+一個週期的時間是 $T \approx \frac{2\pi}{\omega_0}$。在這段時間內能量減少的比例約為
+$\gamma T = \frac{2\pi\gamma}{\omega_0} = \frac{2\pi}{Q}$（能量變化率 $\gamma E$ 乘以時間 $T$，再除以 $E$）。倒過來：
+\begin{equation}
+  Q \approx 2\pi \times \frac{\text{儲存的能量}}{\text{每週期損失的能量}} = 2\pi\,\frac{E}{\Delta E_{\text{週期}}} .
+  \label{eq:c2-Q-energy}
+\end{equation}
+\begin{symlist}
+  E & 振子目前儲存的能量（單位：\si{J}） \\
+  \Delta E_{\text{週期}} & 一個週期內被阻尼拿走的能量（單位：\si{J}） \\
+  2\pi & 來自 $T = \frac{2\pi}{\omega_0}$；也可以說 $Q = \frac{E}{\text{每弧度損失的能量}}$
+\end{symlist}
+例如 $Q = 100$ 的振子，每個週期損失約 $\frac{2\pi}{100} \approx 6.3\%$ 的能量。
+「$\approx$」是因為這個讀法假設阻尼輕微（$Q \gg 1$）；下表比較準確值 $1 - \ee^{-\gamma T_{\mathrm{d}}}$ 與近似值 $\frac{2\pi}{Q}$：
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$Q$ & 1 & 3 & 10 & 100 \\
+\midrule
+準確：每週期損失的能量比例 & 99.9\% & 88\% & 47\% & 6.09\% \\
+近似：$\frac{2\pi}{Q}$ & 628\% & 209\% & 63\% & 6.28\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+$Q = 100$ 時近似已經很好；$Q$ 小時近似完全失效（損失不可能超過 100\%）。所以讀法一只用於 $Q \gtrsim 10$。
+
+\paragraph{讀法二：數來回的次數。}
+振幅每個週期乘以 $\ee^{-\frac{\gamma T}{2}} = \ee^{-\frac{\pi}{Q}}$，所以經過 $n$ 個週期後振幅乘以 $\ee^{-\frac{\pi n}{Q}}$。
+取 $n = Q$：振幅乘以 $\ee^{-\pi} \approx 0.043$。這給出一個非常實用的規則：
+
+\begin{keyidea}[判斷方法：數來回次數法]
+\begin{enumerate}
+  \item[\ding{172}] 讓振子自由振動，記下起始振幅。
+  \item[\ding{173}] 數它來回多少次後，振幅降到起始的約 4\%（大約「看不見了」）。
+  \item[\ding{174}] 這個次數就大約等於 $Q$。
+\end{enumerate}
+一個更準確的變化：量相鄰兩個波峰的高度 $A_n$、$A_{n+1}$，它們的比值的自然對數叫\kw{對數衰減率}{logarithmic decrement}
+$\delta_{\log} = \ln\frac{A_n}{A_{n+1}} = \frac{\gamma T_{\mathrm{d}}}{2} \approx \frac{\pi}{Q}$，所以 $Q \approx \frac{\pi}{\delta_{\log}}$。
+\end{keyidea}
+
+\paragraph{讀法三：能量壽命內的弧度。}
+$Q = \frac{\omega_0}{\gamma} = \omega_0\tau$：振子在一個能量壽命 $\tau$ 內轉過的相位（弧度）。除以 $2\pi$，得到壽命內的振動次數 $\frac{Q}{2\pi}$。
+
+\medskip
+下面用數來回次數法看三個振子（圖~\ref{fig:c2-Q-compare}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \begin{axis}[name=p1, width=5.2cm, height=4.4cm, axis lines=middle,
+    xmin=0, xmax=6.3, ymin=-1.1, ymax=1.25, xtick=\empty, ytick=\empty,
+    xlabel={$t$}, xlabel style={anchor=west},
+    title={\textbf{例一：汽車懸掛}}, title style={font=\footnotesize, yshift=6pt}]
+    \addplot[qmorange, dashed, domain=0:6, samples=60] {exp(-pi*x)};
+    \addplot[qmblue, very thick, domain=0:6, samples=300, smooth] {exp(-pi*x)*cos(deg(2*pi*x*0.866))};
+  \end{axis}
+  \node[align=center, text width=4.1cm, anchor=north, font=\footnotesize] at ($(p1.south)+(0,-0.1)$) {
+    彈一下就幾乎停止\\ 約 1 次來回降到 4\%\\[2pt] $\Rightarrow$ \textbf{$Q \approx 1$}};
+  \begin{axis}[name=p2, at={($(p1.east)+(0.9cm,0)$)}, anchor=west, width=5.2cm, height=4.4cm, axis lines=middle,
+    xmin=0, xmax=6.3, ymin=-1.1, ymax=1.25, xtick=\empty, ytick=\empty,
+    xlabel={$t$}, xlabel style={anchor=west},
+    title={\textbf{例二：鞦韆}}, title style={font=\footnotesize, yshift=6pt}]
+    \addplot[qmorange, dashed, domain=0:6, samples=60] {exp(-pi*x/5)};
+    \addplot[qmblue, very thick, domain=0:6, samples=300, smooth] {exp(-pi*x/5)*cos(deg(2*pi*x))};
+  \end{axis}
+  \node[align=center, text width=4.1cm, anchor=north, font=\footnotesize] at ($(p2.south)+(0,-0.1)$) {
+    沒有人推時\\ 約 5 次來回降到 4\%\\[2pt] $\Rightarrow$ \textbf{$Q \approx 5$}};
+  \begin{axis}[name=p3, at={($(p2.east)+(0.9cm,0)$)}, anchor=west, width=5.2cm, height=4.4cm, axis lines=middle,
+    xmin=0, xmax=6.3, ymin=-1.1, ymax=1.25, xtick=\empty, ytick=\empty,
+    xlabel={$t$}, xlabel style={anchor=west},
+    title={\textbf{例三：結他弦}}, title style={font=\footnotesize, yshift=6pt}]
+    \addplot[qmorange, dashed, domain=0:6, samples=60] {exp(-0.016*x)};
+    \addplot[qmblue, thick, domain=0:6, samples=900] {exp(-0.016*x)*cos(deg(2*pi*x*5))};
+  \end{axis}
+  \node[align=center, text width=4.1cm, anchor=north, font=\footnotesize] at ($(p3.south)+(0,-0.1)$) {
+    幾秒內振動上千次\\ 圖中只畫出開頭一小段\\[2pt] $\Rightarrow$ \textbf{$Q$ 很大}};
+\end{tikzpicture}
+\caption{數來回次數法的三個例子（同一時間軸，示意）。$Q$ 大約等於「振幅降到約 4\% 之前的來回次數」。
+左：$Q \approx 1$，只來回約一次；中：$Q \approx 5$，約五次；右：$Q$ 很大，圖中這一小段時間振幅幾乎不變。}
+\label{fig:c2-Q-compare}
+\end{figure}
+
+\paragraph{例一：汽車懸掛。}
+\ding{172} 把車頭用力壓下再放手。\ding{173} 車身彈起，稍為越過平衡，再回來就停了——約 1 次來回。\ding{174} $Q \approx 1$。
+（這正是汽修技師檢查避震器的方法：如果車身彈了三、四下才停，表示 $Q$ 太大，避震器漏油失效了。）
+
+\paragraph{例二：鞦韆。}
+\ding{172} 把鞦韆拉到某高度放手，不再推。\ding{173} 大約盪五、六次後就只剩很小的擺動。\ding{174} $Q \approx 5$ 至 10（視乎坐的人和鏈條的摩擦）。
+
+\paragraph{例三：結他弦。}
+\ding{172} 撥一下 A 弦（\SI{110}{Hz}）。\ding{173} 聲音持續約 \SI{10}{s} 才聽不到，這段時間內弦振動了約 1000 次。\ding{174} $Q$ 約 $10^3$。
+
+\medskip
+\textbf{連回前面的結果：}例一 $Q \approx 1$ 接近臨界阻尼（$Q = \frac{1}{2}$），所以幾乎不振動——與上一節例題 2.6 的汽車（$\zeta = 0.3$，即 $Q = \frac{1}{2\zeta} \approx 1.7$）一致。
+例三 $Q$ 很大，對應上一節「極度欠阻尼」的音叉。
+
+\subsection{真實世界的 \texorpdfstring{$Q$}{Q} 值}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.7cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+振子 & 頻率 & $Q$（約） & 說明 \\
+\midrule
+汽車懸掛（連避震器） & \SI{1}{Hz} 至 \SI{2}{Hz} & 1 至 2 & 刻意設計成接近臨界 \\
+揚聲器的紙盆 & 數十 Hz & 0.5 至 1 & 要「乾淨」地跟隨訊號 \\
+鞦韆 & \SI{0.3}{Hz} 至 \SI{0.5}{Hz} & 5 至 10 & 空氣阻力與鏈條摩擦 \\
+收音機的 LC 調諧電路 & \SI{1}{MHz} & 50 至 200 & 電阻 $R$ 就是阻尼（\S\ref{sec:c2-apps}） \\
+地球的自由振盪（大地震後） & 約 \SI{0.3}{mHz} 至數 mHz & 數百至數千 & 整個地球像鐘一樣「響」數天至數週 \\
+結他弦、酒杯 & 數百 Hz & $10^3$ & 聲音持續數秒 \\
+音叉 & \SI{440}{Hz} & $10^3$ 至 $10^4$ & 鋼的內耗很小 \\
+精密擺鐘 & \SI{0.5}{Hz} & $10^4$ 至 $10^5$ & 真空中的擺可達 $10^5$ \\
+石英錶的晶體 & \SI{32768}{Hz} & $10^4$ 至 $10^5$ & 真空封裝的音叉形晶體 \\
+精密石英振盪器 & \SI{5}{MHz} 至 \SI{10}{MHz} & $10^5$ 至 $10^6$ & 用於通訊、儀器 \\
+銅製微波共振腔 & 數 GHz & $10^4$ & 電阻令電流生熱 \\
+超導射頻腔（鈮） & \SI{1.3}{GHz} & $10^{10}$ 至 $10^{11}$ & 粒子加速器；電阻幾乎為零 \\
+銫原子鐘的原子躍遷 & \SI{9.19}{GHz} & 約 $10^{10}$ & 原子本身就是極好的振子 \\
+光學原子鐘 & 數百 THz & $10^{15}$ 以上 & 目前最準確的鐘 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+這個表跨越了 15 個數量級。$Q$ 的魅力在於：它讓我們用同一把尺比較完全不同的東西——汽車、鐘擺、電路、原子。
+
+\begin{history}[歷史小故事：「Q」這個字母從哪裡來？]
+1914 年前後，美國西電公司（Western Electric）的工程師 K.~S.~Johnson 在研究電話線路中的線圈時，
+需要一個數字描述線圈「好不好」：損耗越小越好。他把線圈的電抗（交流電中線圈「阻礙」電流變化的程度）與電阻之比記作 $Q$。
+據後人的記述，他選 $Q$ 只是因為其他字母大多已被別的量佔用；後來大家才習慣把它讀成 quality（品質）。後來人們發現這個比值正是 $\frac{\omega_0}{\gamma}$，
+於是 $Q$ 從電話工程走進了力學、光學、天文學和量子物理，成為描述一切振子的通用語言。
+\end{history}
+
+\begin{example}[由衰減量求 $\gamma$ 和 $Q$]
+一個擺的週期是 \SI{1.0}{s}。放手時振幅 \SI{10}{cm}，經過 20 次來回後振幅是 \SI{5.0}{cm}。
+求 (a) 阻尼率 $\gamma$；(b) 品質因數 $Q$；(c) 能量衰減時間 $\tau$；(d) 用對數衰減率驗算 $Q$。
+\begin{solution}
+(a) 20 次來回用了 $t = 20 \times \SI{1.0}{s} = \SI{20}{s}$。振幅比 $\ee^{-\frac{\gamma t}{2}} = \frac{5.0}{10} = \frac{1}{2}$，
+所以 $\frac{\gamma t}{2} = \ln 2$，$\gamma = \frac{2\ln 2}{t} = \frac{2 \times 0.693}{20}\ \si{\per\second} \approx \SI{0.0693}{\per\second}$。
+
+(b) $\omega_0 \approx \frac{2\pi}{T} = \SI{6.28}{\radian\per\second}$（輕阻尼，$\omega_{\mathrm{d}} \approx \omega_0$）。$Q = \frac{6.28}{0.0693} \approx 91$。
+
+(c) $\tau = \frac{1}{\gamma} = \frac{1}{0.0693}\ \si{s} \approx \SI{14.4}{s}$。
+
+(d) 20 個週期振幅減半，每個週期振幅比是 $2^{\frac{1}{20}}$，所以 $\delta_{\log} = \frac{\ln 2}{20} \approx 0.0347$，
+$Q \approx \frac{\pi}{0.0347} \approx 91$。一致。
+
+\textbf{檢查}：數來回次數法說振幅降到 4\% 約需 $Q \approx 91$ 次來回。驗算：$\ee^{-\frac{\pi \times 91}{91}} = \ee^{-\pi} \approx 0.043$。合理。
+\end{solution}
+\end{example}
+
+\begin{example}[音叉的 $Q$]
+一支 \SI{440}{Hz} 的音叉被敲響後，聲音的能量在 \SI{20}{s} 內減少到原來的一百萬分之一（即減少 60 分貝，第 7 章）。
+假設聲音能量與音叉的振動能量成正比，求音叉的 $\gamma$、$\tau$ 和 $Q$。
+\begin{solution}
+$\ee^{-\gamma t} = 10^{-6}$，所以 $\gamma t = \ln 10^6 = 6\ln 10 \approx 13.8$，$\gamma = \frac{13.8}{20}\ \si{\per\second} \approx \SI{0.691}{\per\second}$。
+
+$\tau = \frac{1}{\gamma} \approx \SI{1.45}{s}$。
+
+$\omega_0 = 2\pi \times 440 \approx \SI{2765}{\radian\per\second}$，$Q = \frac{2765}{0.691} \approx 4000$。
+
+\textbf{意義}：每個週期只損失 $\frac{2\pi}{4000} \approx 0.16\%$ 的能量。在能量壽命 $\tau$ 內音叉振動了約 $440 \times 1.45 \approx 640$ 次
+（$= \frac{Q}{2\pi}$）。音叉之所以能發出持久而純淨的音調，正是因為 $Q$ 很大。
+\end{solution}
+\end{example}
+
+\begin{example}[擺鐘需要多少能量補充？]
+一座精密擺鐘的秒擺（週期 \SI{2.0}{s}，擺長 \SI{0.993}{m}，擺錘 \SI{1.0}{kg}）以 $3^\circ$ 的振幅擺動，$Q = 1.0 \times 10^4$。
+(a) 擺儲存的能量是多少？(b) 每個週期損失多少能量？平均功率多少？
+(c) 鐘由一個 \SI{5.0}{kg} 的重錘驅動，每週下降 \SI{1.0}{m}。重錘提供的能量是擺所需的多少倍？
+\begin{solution}
+(a) 擺在最高點時的位能 $E = mgL(1 - \cos\theta_{\max}) = 1.0 \times 9.8 \times 0.993 \times (1 - \cos 3^\circ)\ \si{J}$。
+$\cos 3^\circ \approx 0.99863$，所以 $E \approx 9.73 \times 0.00137\ \si{J} \approx \SI{0.0133}{J}$。
+
+(b) $\Delta E_{\text{週期}} \approx \frac{2\pi E}{Q} = \frac{2\pi \times 0.0133}{\num{1.0e4}}\ \si{J} \approx \SI{8.4e-6}{J}$。
+平均功率 $P = \frac{\Delta E_{\text{週期}}}{T} = \frac{\num{8.4e-6}}{2.0}\ \si{W} \approx \SI{4.2e-6}{W}$（約 4 微瓦）。
+
+(c) 一週 $= 7 \times 86400\ \si{s} = \SI{604800}{s}$。重錘的平均功率 $= \frac{5.0 \times 9.8 \times 1.0}{604800}\ \si{W} \approx \SI{8.1e-5}{W}$。
+比值 $\approx \frac{8.1 \times 10^{-5}}{4.2 \times 10^{-6}} \approx 19$ 倍。
+
+\textbf{意義}：擺本身只需要約 4 微瓦——比一粒 LED 指示燈少一千倍。重錘提供的能量大部分消耗在齒輪、指針和擒縱機構的摩擦上。
+$Q$ 大的擺只需要很輕微的推動，所以推動的方式對它的節奏影響極小，這正是精密擺鐘準確的原因（\S\ref{sec:c2-apps}）。
+\end{solution}
+\end{example}
+
+\begin{example}[石英晶體與超導腔的「餘音」]
+(a) 石英錶晶體：$f_0 = \SI{32768}{Hz}$，$Q = 1.0 \times 10^5$。求能量衰減時間 $\tau$，以及這段時間內晶體振動多少次。
+(b) 粒子加速器的超導射頻腔：$f_0 = \SI{1.3}{GHz}$，$Q = 1.0 \times 10^{10}$。求 $\tau$。
+\begin{solution}
+由 $Q = \omega_0\tau$，$\tau = \frac{Q}{\omega_0} = \frac{Q}{2\pi f_0}$。
+
+(a) $\tau = \frac{\num{1.0e5}}{2\pi \times 32768}\ \si{s} \approx \SI{0.49}{s}$。振動次數 $= f_0\tau = \frac{Q}{2\pi} \approx \num{1.6e4}$ 次。
+
+(b) $\tau = \frac{\num{1.0e10}}{2\pi \times \num{1.3e9}}\ \si{s} \approx \SI{1.2}{s}$。
+
+\textbf{意義}：兩者的 $\tau$ 都在 \SI{1}{s} 左右，但超導腔的頻率高了四萬倍，所以它在這一秒內振盪了約 $\num{1.6e9}$ 次仍然「響着」。
+如果把超導腔換成普通銅腔（$Q \approx 10^4$），$\tau$ 只有約 \SI{1.2}{\micro\second}。這是加速器用昂貴的超導技術的原因之一：
+能量損失少了一百萬倍，電費和冷卻問題大大減少。
+\end{solution}
+\end{example}
+
+\conceptcard{品質因數 $Q$}{quality factor}
+{$Q = \frac{\omega_0}{\gamma}$，振子的固有角頻率與阻尼率之比。它量度「以振子自己的節奏來算，阻尼有多弱」：
+ $Q \approx 2\pi \times \frac{\text{儲存能量}}{\text{每週期損失的能量}}$，也約等於振幅降到 4\% 之前的來回次數。}
+{汽車懸掛 $Q \approx 1$；鞦韆 $Q \approx 5$；音叉 $Q \approx 4000$（例題 2.9）；擺鐘 $Q \approx 10^4$；
+ 石英晶體 $Q \approx 10^5$；超導射頻腔 $Q \approx 10^{10}$。}
+{選擇計時元件（$Q$ 越大越準）、設計樂器（決定聲音持續多久）、設計濾波器和收音機（$Q$ 決定選台的精細程度，\S\ref{sec:c2-power}）、
+ 檢查避震器（$Q$ 太大表示失效）、評估雷射共振腔和光學元件。}
+{一個會漏氣的氣球：$Q$ 就是「氣球裡的氣」除以「每吹一下漏走的氣」（再乘 $2\pi$）。
+ 好氣球（$Q$ 大）吹一口能維持很久；破氣球（$Q$ 小）一放手就癟。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「振幅的衰減率是 $\gamma$」]
+\textbf{錯。}振幅按 $\ee^{-\frac{\gamma t}{2}}$ 衰減，衰減率是 $\frac{\gamma}{2}$；\textbf{能量}才按 $\ee^{-\gamma t}$ 衰減。
+計算「振幅減半要多久」時用 $t = \frac{2\ln 2}{\gamma}$，計算「能量減半要多久」時用 $t = \frac{\ln 2}{\gamma}$。混淆兩者是最常見的錯誤。
+\end{think}
+
+\begin{think}[常見誤解二：「$Q$ 越大越好」]
+\textbf{視乎用途。}計時器、樂器、濾波器要大 $Q$；但汽車懸掛、揚聲器、測量儀表要小 $Q$（約 0.5 至 2），
+否則每一次擾動都會引起長時間的「餘振」。一個 $Q = 1000$ 的汽車會在每一個坑窿後彈上好幾分鐘！
+\end{think}
+
+\begin{think}[常見誤解三：「$Q$ 大的振子振動得比較快」]
+\textbf{不是。}$Q$ 與頻率高低沒有直接關係：\SI{0.5}{Hz} 的擺鐘 $Q$ 可以是 $10^4$，而 \SI{1}{MHz} 的收音機電路 $Q$ 只有約 100。
+$Q$ 描述的是\textbf{阻尼相對於振動}有多弱，是一個比值，不是速度。
+\end{think}
+
+\begin{physmeaning}[物理意義：為什麼 $Q$ 是振動物理中最重要的數字之一？]
+\textbf{1. 它是無單位的，可以比較一切振子。}汽車、原子、電路、星體振盪都可以用同一個 $Q$ 比較。
+\textbf{2. 一個數字決定行為。}$Q < \frac{1}{2}$ 不振動；$Q \approx 1$ 彈一下就停；$Q \gg 1$ 響很久。
+\textbf{3. 它同時決定共振有多尖銳。}\S\ref{sec:c2-power} 會證明：$Q$ 也等於共振峰的中心頻率除以寬度。
+\textbf{「響得久」與「挑剔頻率」是同一件事}，這是本章最深刻的結論。
+
+\textbf{接近「理想振子」（$Q \to \infty$）的例子：}超導腔、原子躍遷、脈衝星的自轉。
+\textbf{遠離理想（$Q \lesssim 1$）的例子：}避震器、揚聲器、泡在水中的彈簧。
+
+\textbf{科技應用：}石英錶與電腦時脈、手機的頻率濾波器（聲表面波元件 $Q \sim 10^3$）、雷射、粒子加速器、原子鐘與 GPS。
+\end{physmeaning}
+
+\begin{simplebox}
+$Q$ 回答一個簡單的問題：「放手之後，它能自己振動多少下？」
+$Q = 1$：彈一下就停；$Q = 100$：振一百下才差不多停；$Q = 10^{10}$：振一百億下仍然響着。
+每振一下損失的能量約是儲存能量的 $\frac{2\pi}{Q}$。$Q$ 越大，振子越「純」、越持久。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 能量按 $E = E_0\,\ee^{-\gamma t}$ 衰減（比振幅快一倍）；能量衰減時間 $\tau = \frac{1}{\gamma}$。
+  \item 阻力的功率 $-bv^2$；一個週期平均 $\langle\dv{E}{t}\rangle = -\gamma E$，驗證了指數衰減。
+  \item 品質因數 $Q = \frac{\omega_0}{\gamma} = \omega_0\tau \approx 2\pi\frac{E}{\Delta E_{\text{週期}}}$；$Q$ 約等於振幅降到 4\% 前的來回次數。
+  \item 臨界阻尼對應 $Q = \frac{1}{2}$。真實 $Q$ 值由汽車的 1 到原子鐘的 $10^{10}$ 以上。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{受迫振動的穩態解}
+\label{sec:c2-forced}
+% ------------------------------------------------------------
+
+\begin{bridge}
+前三節的振子都是「放手之後就不管」：阻尼令它慢慢停下，$Q$ 告訴我們停得多快。
+但很多真實的振子不會停，因為有東西\textbf{一直在推它}：鞦韆上的小孩每次都被推一下，洗衣機的馬達不停轉動，
+收音機的天線不斷收到電台的電波，原子不斷被光波的電場搖動。
+本節回答：一個有阻尼的振子被週期性地推動時，最後會怎樣振動？
+\end{bridge}
+
+\subsection{動機：搖動彈簧的上端}
+
+做一個實驗：手拿着彈簧的上端，下面掛一個重物。手以固定的節奏上下搖動（例如每秒 1 次、2 次、3 次……），觀察重物的反應。
+你會發現三件事：
+\begin{enumerate}
+  \item 剛開始時重物的運動很「亂」，但過一會兒就穩定下來，以\textbf{手的節奏}上下振動；
+  \item 手搖得很慢時，重物幾乎跟着手一起上下，振幅與手的振幅差不多；
+  \item 手的節奏接近重物自己的節奏（$\omega_0$）時，重物的振幅突然變得很大——遠大於手的振幅；
+        手搖得很快時，重物反而幾乎不動，而且和手\textbf{反方向}運動。
+\end{enumerate}
+第 1 點是本節的主題（暫態與穩態）；第 2、3 點是下一節（共振曲線）的主題。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % hand / support
+  \draw[fill=qmgray!30, draw=qmgray] (-0.9,4.3) rectangle (0.9,4.6);
+  \node[anchor=west, font=\small] at (1.0,4.45) {支點（由手或馬達帶動）};
+  \draw[<->, qmred, thick] (-1.3,4.0) -- (-1.3,4.9);
+  \node[qmred, anchor=east, font=\small, align=right] at (-1.4,4.45) {上下移動\\ $a\cos\omega t$};
+  % spring
+  \draw[decorate, decoration={coil, aspect=0.5, segment length=2.6mm, amplitude=2.2mm}, thick, qmteal] (0,4.3) -- (0,2.3);
+  \node[qmteal!80!black, anchor=west] at (0.35,3.3) {彈簧 $k$};
+  % mass
+  \draw[fill=qmblue!25, draw=qmblue, thick] (-0.6,1.3) rectangle (0.6,2.3);
+  \node at (0,1.8) {$m$};
+  % dashpot below
+  \draw[thick] (0,1.3) -- (0,0.8);
+  \draw[very thick] (-0.35,0.8) -- (0.35,0.8);
+  \draw[thick, fill=qmorange!15] (-0.5,1.0) -- (-0.5,0.0) -- (0.5,0.0) -- (0.5,1.0);
+  \node[qmorange!80!black, anchor=west] at (0.6,0.5) {阻尼 $b$};
+  \draw[->, qmblue, thick] (1.9,1.3) -- (1.9,2.3) node[above, font=\small] {$x$};
+  % arrow to equation
+  \node[draw=qmblue, rounded corners, fill=qmblue!5, align=left, anchor=west, font=\small, text width=8.0cm] at (3.0,2.4) {
+    彈簧的伸長 $= a\cos\omega t - x$，對重物的彈力 $= k(a\cos\omega t - x)$\\[2pt]
+    $\Rightarrow\ m\ddot{x} = -kx - b\dot{x} + \underbrace{ka}_{F_0}\cos\omega t$\\[4pt]
+    移動支點 $\equiv$ 在固定支點的振子上加一個驅動力 $F_0\cos\omega t$};
+\end{tikzpicture}
+\caption{受迫振動的一種實現方法：以 $a\cos\omega t$ 上下移動彈簧的支點。彈簧的伸長量是重物位移與支點位移之差，
+所以相當於在普通的阻尼振子上加了一個振幅 $F_0 = ka$ 的週期性驅動力。}
+\label{fig:c2-driven-setup}
+\end{figure}
+
+\subsection{受迫振動的運動方程}
+
+設振子除了彈力 $-kx$ 和阻力 $-b\dot{x}$ 外，還受到一個隨時間作餘弦變化的外力 $F_0\cos\omega t$，叫\kw{驅動力}{driving force}。
+由牛頓第二定律：
+\begin{equation}
+  m\ddot{x} + b\dot{x} + kx = F_0\cos\omega t .
+  \label{eq:c2-driven-mkb}
+\end{equation}
+除以 $m$，用 $\gamma = \frac{b}{m}$、$\omega_0^2 = \frac{k}{m}$：
+\begin{equation}
+  \boxed{\ \ddot{x} + \gamma\dot{x} + \omega_0^2 x = \frac{F_0}{m}\cos\omega t\ }
+  \label{eq:c2-driven}
+\end{equation}
+\begin{symlist}
+  F_0 & 驅動力的振幅（單位：\si{N}），即推力的最大值 \\
+  \omega & \kw{驅動角頻率}{driving angular frequency}（單位：\si{\radian\per\second}），由\textbf{外界}決定，可以任意調整 \\
+  \omega_0 & 振子的固有角頻率（單位：\si{\radian\per\second}），由振子\textbf{自己}的 $k$ 和 $m$ 決定 \\
+  \gamma & 阻尼率（單位：\si{\per\second}） \\
+  \frac{F_0}{m} & 驅動力能給振子的最大加速度（單位：\si{\metre\per\second\squared}）
+\end{symlist}
+左邊與上一節完全相同；右邊多了一項，不再是零。受週期性驅動力作用的振動叫\kw{受迫振動}{forced oscillation}（也叫\kw{強迫振動}{driven oscillation}）。
+
+\textbf{再強調一次：}$\omega$ 和 $\omega_0$ 是兩個不同的量。$\omega_0$ 是振子「想要」的節奏；$\omega$ 是別人「強加」的節奏。
+本節和下一節的一切結果，都是關於「兩個節奏相差多少」。
+
+驅動力在現實中有很多來源：
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+振子 & 驅動力的來源 & $F_0$ 和 $\omega$ \\
+\midrule
+彈簧上的重物 & 上下移動支點（圖~\ref{fig:c2-driven-setup}） & $F_0 = ka$，$\omega$ = 手的節奏 \\
+洗衣機 & 滾筒中衣物分佈不均，轉動時產生離心力 & $\omega$ = 滾筒的角速度 \\
+收音機的 LC 電路 & 天線收到的電台訊號（交流電壓） & $\omega$ = 電台的頻率（\S\ref{sec:c2-apps}） \\
+原子中的電子 & 光波的電場週期性地推它 & $\omega$ = 光的頻率（冊D、冊E） \\
+橋樑 & 步行的人、風中的漩渦 & $\omega$ = 步伐或漩渦的頻率 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{解的結構：暫態＋穩態}
+
+方程~\eqref{eq:c2-driven} 的右邊不是零，但左邊仍然是線性的。這令它的解有一個很漂亮的結構：
+
+\begin{keyidea}[受迫振動的解 $=$ 暫態 $+$ 穩態]
+假設我們已經找到\textbf{某一個}滿足方程~\eqref{eq:c2-driven} 的解 $x_{\text{穩}}(t)$。
+把它加上\textbf{任何一個}沒有驅動力的阻尼振動 $x_{\text{暫}}(t)$（\S\ref{sec:c2-regimes} 的解），和仍然滿足方程~\eqref{eq:c2-driven}：
+\[ x(t) = \underbrace{x_{\text{暫}}(t)}_{\text{左邊代入得 }0} + \underbrace{x_{\text{穩}}(t)}_{\text{左邊代入得 }\frac{F_0}{m}\cos\omega t} . \]
+原因是方程左邊是線性的：把和代入，左邊分成兩部分，一部分給出 $0$，另一部分給出 $\frac{F_0}{m}\cos\omega t$，相加正好是右邊。
+\end{keyidea}
+
+兩部分的性質截然不同：
+\begin{itemize}
+  \item $x_{\text{暫}}$ 叫\kw{暫態}{transient}：它是一個自由的阻尼振動，以 $\omega_{\mathrm{d}}$ 振動，按 $\ee^{-\frac{\gamma t}{2}}$ 衰減。
+        它的振幅和相位由\textbf{初始條件}決定。經過幾個 $\frac{2}{\gamma}$ 之後，它就消失了。
+  \item $x_{\text{穩}}$ 叫\kw{穩態}{steady state}：它以驅動力的角頻率 $\omega$ 振動，振幅永遠不變。
+        它\textbf{與初始條件無關}，只由驅動力和振子本身決定。
+\end{itemize}
+
+所以受迫振子的「一生」是這樣的：一開始，暫態和穩態混在一起，運動看起來很亂（如果 $\omega$ 與 $\omega_{\mathrm{d}}$ 接近，兩者會產生第 1 章的\kw{拍}{beats}）；
+過了幾個 $\frac{2}{\gamma}$，暫態消失，只剩下以驅動頻率 $\omega$ 穩定振動的穩態（圖~\ref{fig:c2-transient}）。
+振子「忘記」了自己是怎樣開始的。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=14cm, height=7.2cm,
+  axis lines=left,
+  xlabel={$\omega_0 t$}, ylabel={$x$（任意單位）},
+  xmin=0, xmax=95, ymin=-5.2, ymax=6.2,
+  xtick={20,40,60,80}, ytick={-4,-2,2,4},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \draw[qmgray!70] (axis cs:0,0) -- (axis cs:92,0);
+  \addplot[qmgray, thick, dashed, domain=0:90, samples=700] {2.7116*cos(deg(0.8*x-0.21867))};
+  \addplot[qmblue, very thick, domain=0:90, samples=900, smooth]
+    {2.7116*cos(deg(0.8*x-0.21867)) + exp(-0.05*x)*(-2.64706*cos(deg(0.99875*x)) - 0.60370*sin(deg(0.99875*x)))};
+  \draw[qmred, thick, <->, >=Stealth] (axis cs:1,5.5) -- (axis cs:40,5.5);
+  \node[qmred, anchor=south, font=\small] at (axis cs:20.5,5.55) {\ding{172} 暫態＋穩態：拍的樣子};
+  \draw[qmteal, thick, <->, >=Stealth] (axis cs:62,5.5) -- (axis cs:90,5.5);
+  \node[qmteal!80!black, anchor=south, font=\small] at (axis cs:76,5.55) {\ding{173} 只剩穩態};
+  \node[qmgray, anchor=north, font=\small, fill=white, inner sep=1pt] at (axis cs:52,-4.0) {\ding{174} 灰色虛線：穩態解 $A\cos(\omega t - \delta)$};
+\end{axis}
+\end{tikzpicture}
+\caption{一個由靜止開始受驅動的振子（$Q = 10$，$\omega = 0.8\,\omega_0$）。藍線是真實運動，灰色虛線是穩態解。
+\ding{172} 開始時暫態（頻率 $\approx \omega_0$）與穩態（頻率 $\omega$）疊加，振幅忽大忽小，像第 1 章的拍；
+\ding{173} 大約 $\omega_0 t > 60$（即幾個 $\frac{2}{\gamma} = 20$ 之後），暫態已衰減到不足 5\%，藍線與灰線重合；
+\ding{174} 穩態的振幅不變，頻率是驅動頻率 $\omega$。}
+\label{fig:c2-transient}
+\end{figure}
+
+\begin{think}[想一想：為什麼穩態「忘記」了初始條件？]
+初始條件（起始的位置和速度）只影響暫態的 $C_1$、$C_2$。暫態按 $\ee^{-\frac{\gamma t}{2}}$ 衰減，所以初始條件的影響也按同樣的速度消失。
+有阻尼的振子就像一個「健忘」的人：阻尼越大，忘得越快。
+如果完全沒有阻尼（$\gamma = 0$），暫態永遠不會消失，振子永遠「記得」它是怎樣開始的——這又一次說明第 1 章的無阻尼振子只是一個理想化的極限。
+\end{think}
+
+所以，只要我們關心的是「推了很久之後」的行為，就只需要找出穩態解 $x_{\text{穩}}$。下面用複數一步把它找出來。
+
+\subsection{用複數一步解出穩態}
+
+\begin{mathnote}[數學小提醒：複數的乘除、模和輻角（第 1 章的相量，這裡重講要用的部分）]
+\textbf{複數平面}：複數 $z = a + b\ii$ 可以畫成平面上的一點 $(a, b)$，或一支由原點指向它的箭頭（相量）。
+\begin{itemize}
+  \item 箭頭的長度叫\kw{模}{modulus}：$|z| = \sqrt{a^2 + b^2}$（畢氏定理）。
+  \item 箭頭與實軸的夾角叫\kw{輻角}{argument}：$\tan\theta = \frac{b}{a}$。
+  \item 由歐拉公式，任何複數都可以寫成 $z = |z|\,\ee^{\ii\theta}$（\kw{極式}{polar form}）。
+\end{itemize}
+\textbf{乘法}：$|z_1 z_2| = |z_1|\,|z_2|$，輻角相加。特別地，乘以 $\ii = \ee^{\ii\frac{\pi}{2}}$ 就是把箭頭逆時針轉 $90^\circ$。
+\textbf{除法}：$\left|\frac{1}{z}\right| = \frac{1}{|z|}$，輻角變成 $-\theta$。所以 $\frac{1}{a + b\ii}$ 的模是 $\frac{1}{\sqrt{a^2 + b^2}}$，輻角是 $-\theta$。
+
+\textbf{複數表示的關鍵性質}（第 1 章）：若 $\tilde{x} = \tilde{A}\,\ee^{\ii\omega t}$（$\tilde{A}$ 是一個複數常數），則
+\[ \dot{\tilde{x}} = \ii\omega\,\tilde{x}, \qquad \ddot{\tilde{x}} = (\ii\omega)^2\,\tilde{x} = -\omega^2\,\tilde{x} . \]
+即\textbf{求導數變成乘以 $\ii\omega$}（這是 $\dv{}{t}\ee^{st} = s\,\ee^{st}$ 取 $s = \ii\omega$ 的特例）。
+\end{mathnote}
+
+\paragraph{第一步：把驅動力換成複數。}
+由歐拉公式，$F_0\cos\omega t = \mathrm{Re}\left(F_0\,\ee^{\ii\omega t}\right)$。我們先解一條「複數版本」的方程：
+\begin{equation}
+  \ddot{\tilde{x}} + \gamma\dot{\tilde{x}} + \omega_0^2\tilde{x} = \frac{F_0}{m}\,\ee^{\ii\omega t} .
+  \label{eq:c2-complex-eq}
+\end{equation}
+為什麼可以這樣做？把複數解寫成 $\tilde{x} = x_{\mathrm{R}} + \ii\,x_{\mathrm{I}}$（實部加 $\ii$ 乘虛部）。
+方程左邊的每一項（二階導數、一階導數乘實數 $\gamma$、乘實數 $\omega_0^2$）都不會把實部和虛部混在一起；
+所以把方程兩邊的實部分開，就得到 $\ddot{x}_{\mathrm{R}} + \gamma\dot{x}_{\mathrm{R}} + \omega_0^2 x_{\mathrm{R}} = \frac{F_0}{m}\cos\omega t$。
+也就是說：\textbf{複數解的實部，正是原來真實方程的解}。這個技巧只對線性方程（而且係數是實數）有效——又一個選擇線性阻力的好處。
+
+\paragraph{第二步：猜 $\tilde{x} = \tilde{A}\,\ee^{\ii\omega t}$。}
+穩態應以驅動頻率 $\omega$ 振動，所以猜 $\tilde{x} = \tilde{A}\,\ee^{\ii\omega t}$，$\tilde{A}$ 是待定的複數常數，叫\kw{複數振幅}{complex amplitude}。
+用「求導數 $=$ 乘以 $\ii\omega$」：
+\[
+  (\ii\omega)^2\tilde{A}\,\ee^{\ii\omega t} + \gamma(\ii\omega)\tilde{A}\,\ee^{\ii\omega t} + \omega_0^2\tilde{A}\,\ee^{\ii\omega t} = \frac{F_0}{m}\,\ee^{\ii\omega t} .
+\]
+\paragraph{第三步：消去 $\ee^{\ii\omega t}$，解出 $\tilde{A}$。}
+每一項都有 $\ee^{\ii\omega t}$，兩邊除掉它（它永遠不是零）；再用 $\ii^2 = -1$：
+\[
+  \left(\omega_0^2 - \omega^2 + \ii\gamma\omega\right)\tilde{A} = \frac{F_0}{m} .
+\]
+一條微分方程，又一次變成了一條普通的代數方程！直接除：
+\begin{equation}
+  \boxed{\ \tilde{A} = \frac{\frac{F_0}{m}}{\omega_0^2 - \omega^2 + \ii\gamma\omega}\ }
+  \label{eq:c2-complex-amp}
+\end{equation}
+\begin{symlist}
+  \tilde{A} & 複數振幅（單位：\si{m}）；它的模是真實振幅，它的輻角是相位 \\
+  \omega_0^2 - \omega^2 & 分母的實部：彈力與慣性的「競爭」；$\omega < \omega_0$ 時是正數，$\omega > \omega_0$ 時是負數 \\
+  \gamma\omega & 分母的虛部：阻尼的貢獻；永遠是正數
+\end{symlist}
+
+\paragraph{第四步：讀出振幅和相位。}
+由數學小提醒，$\frac{1}{a + b\ii}$ 的模是 $\frac{1}{\sqrt{a^2 + b^2}}$，輻角是 $-\theta$（$\tan\theta = \frac{b}{a}$）。這裡 $a = \omega_0^2 - \omega^2$，$b = \gamma\omega$。
+把 $\tilde{A}$ 寫成 $A\,\ee^{-\ii\delta}$，則 $\tilde{x} = A\,\ee^{\ii(\omega t - \delta)}$，實部是
+\begin{equation}
+  \boxed{\ x_{\text{穩}}(t) = A(\omega)\cos(\omega t - \delta)\ }
+  \label{eq:c2-steady}
+\end{equation}
+其中
+\begin{equation}
+  \boxed{\ A(\omega) = \frac{\frac{F_0}{m}}{\sqrt{\left(\omega_0^2 - \omega^2\right)^2 + \gamma^2\omega^2}}\ } ,\qquad
+  \boxed{\ \tan\delta = \frac{\gamma\omega}{\omega_0^2 - \omega^2}\ }\quad (0 \le \delta \le \pi) .
+  \label{eq:c2-A-delta}
+\end{equation}
+\begin{symlist}
+  A(\omega) & 穩態振幅（單位：\si{m}）；寫成 $A(\omega)$ 是強調它隨驅動頻率改變 \\
+  \delta & \kw{相位滯後}{phase lag}（單位：\si{rad}）：位移落後於驅動力的相位；取 0 到 $\pi$ 之間 \\
+  \gamma\omega & 永遠為正，所以 $\sin\delta > 0$，$\delta$ 在上半圓：$\omega < \omega_0$ 時 $0 < \delta < \frac{\pi}{2}$，$\omega > \omega_0$ 時 $\frac{\pi}{2} < \delta < \pi$ \\
+  \frac{F_0}{m} & 驅動力每單位質量（單位：\si{\metre\per\second\squared}）
+\end{symlist}
+
+這就是受迫振動的全部答案：\textbf{穩態是以驅動頻率 $\omega$ 進行的簡諧振動，振幅是 $A(\omega)$，比驅動力落後相位 $\delta$。}
+整個推導沒有用到任何微積分技巧，只是「導數 $=$ 乘以 $\ii\omega$」加上複數的除法。
+
+\subsection{不用複數的看法：力的相量三角形}
+
+式~\eqref{eq:c2-A-delta} 中的平方和開方看起來很像畢氏定理——事實正是如此。
+把 $(\omega_0^2 - \omega^2 + \ii\gamma\omega)\tilde{A} = \frac{F_0}{m}$ 左邊的三項看成三支箭頭（相量），它們加起來等於驅動力的箭頭（圖~\ref{fig:c2-phasor-triangle}）：
+\begin{itemize}
+  \item $\omega_0^2\tilde{A}$：彈力（每單位質量），與位移同方向（彈力向後拉，搬到左邊變成與位移同向）；
+  \item $-\omega^2\tilde{A}$：慣性項，與位移反方向；
+  \item $\ii\gamma\omega\tilde{A}$：阻力項，比位移\textbf{超前} $90^\circ$（乘以 $\ii$ = 轉 $90^\circ$），因為阻力跟速度走，速度比位移超前四分之一週期。
+\end{itemize}
+前兩支沿同一直線，合起來長 $(\omega_0^2 - \omega^2)A$；第三支與它們垂直，長 $\gamma\omega A$。
+三者的向量和必須等於長度為 $\frac{F_0}{m}$ 的驅動力箭頭。這是一個直角三角形：
+\[
+  \left[(\omega_0^2 - \omega^2)A\right]^2 + \left[\gamma\omega A\right]^2 = \left(\frac{F_0}{m}\right)^2
+  \quad\Longrightarrow\quad A = \frac{\frac{F_0}{m}}{\sqrt{(\omega_0^2 - \omega^2)^2 + \gamma^2\omega^2}} ,
+\]
+與式~\eqref{eq:c2-A-delta} 完全一致；三角形中驅動力與位移方向的夾角就是 $\delta$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=1.0]
+  % axes of complex plane rotated so displacement along +x
+  \draw[qmgray!60, ->] (-0.5,0) -- (8.6,0) node[right, font=\scriptsize, qmgray] {位移 $\tilde{A}$ 的方向};
+  % spring-minus-inertia leg
+  \draw[->, qmteal, line width=1.6pt] (0,0) -- (6.0,0);
+  \node[qmteal!80!black, below, align=center] at (3.0,-0.1) {\ding{172} 彈力 $-$ 慣性：$(\omega_0^2 - \omega^2)A$};
+  % damping leg
+  \draw[->, qmorange, line width=1.6pt] (6.0,0) -- (6.0,3.0);
+  \node[qmorange!80!black, right, align=left] at (6.1,1.5) {\ding{173} 阻尼：$\gamma\omega A$\\（比位移超前 $90^\circ$）};
+  % driving force
+  \draw[->, qmred, line width=1.8pt] (0,0) -- (6.0,3.0);
+  \node[qmred, above left, align=center] at (2.9,1.55) {\ding{174} 驅動力 $\frac{F_0}{m}$};
+  % angle delta
+  \draw[qmpurple, thick] (1.4,0) arc (0:26.57:1.4);
+  \node[qmpurple] at (1.85,0.38) {$\delta$};
+  \draw[qmgray] (5.7,0) -- (5.7,0.3) -- (6.0,0.3);
+\end{tikzpicture}
+\caption{受迫振動的力的相量三角形（圖中取 $\omega < \omega_0$）。\ding{172} 彈力與慣性合起來沿位移方向，長 $(\omega_0^2 - \omega^2)A$；
+\ding{173} 阻尼項與位移垂直，長 $\gamma\omega A$；\ding{174} 兩者的和必須等於驅動力。直角三角形的斜邊是 $\frac{F_0}{m}$，
+由畢氏定理即得振幅 $A$；驅動力比位移超前角 $\delta$（即位移落後 $\delta$）。}
+\label{fig:c2-phasor-triangle}
+\end{figure}
+
+這個圖給出一個很清楚的物理圖像：
+\begin{itemize}
+  \item $\omega \ll \omega_0$：\ding{172} 很長（$\approx \omega_0^2 A$），\ding{173} 很短，$\delta \approx 0$——驅動力主要用來對抗\textbf{彈力}。
+  \item $\omega = \omega_0$：\ding{172} 長度為零！彈力與慣性剛好互相抵消，驅動力\textbf{只需要}對抗阻尼，$\delta = \frac{\pi}{2}$。
+        因為阻尼通常很小，一個很小的驅動力就能維持很大的振幅——這就是共振（下一節）。
+  \item $\omega \gg \omega_0$：\ding{172} 變成負數（箭頭指向左），$\delta \to \pi$——驅動力主要用來對抗\textbf{慣性}。
+\end{itemize}
+
+\begin{mathnote}[（選讀）直接代入驗證穩態解]
+這個框可以跳過。設 $x = A\cos(\omega t - \delta)$，則 $\dot{x} = -A\omega\sin(\omega t - \delta)$，$\ddot{x} = -A\omega^2\cos(\omega t - \delta)$。代入方程左邊：
+\[ A(\omega_0^2 - \omega^2)\cos(\omega t - \delta) - A\gamma\omega\sin(\omega t - \delta) . \]
+用 $\cos(\omega t - \delta) = \cos\omega t\cos\delta + \sin\omega t\sin\delta$、$\sin(\omega t - \delta) = \sin\omega t\cos\delta - \cos\omega t\sin\delta$，整理成
+\[ A\left[(\omega_0^2 - \omega^2)\cos\delta + \gamma\omega\sin\delta\right]\cos\omega t + A\left[(\omega_0^2 - \omega^2)\sin\delta - \gamma\omega\cos\delta\right]\sin\omega t . \]
+由三角形，$\cos\delta = \frac{(\omega_0^2 - \omega^2)A}{\frac{F_0}{m}}$，$\sin\delta = \frac{\gamma\omega A}{\frac{F_0}{m}}$。
+於是 $\sin\omega t$ 的係數 $\propto (\omega_0^2 - \omega^2)\gamma\omega - \gamma\omega(\omega_0^2 - \omega^2) = 0$；
+$\cos\omega t$ 的係數 $= \frac{A^2\left[(\omega_0^2 - \omega^2)^2 + \gamma^2\omega^2\right]}{\frac{F_0}{m}} = \frac{F_0}{m}$。
+左邊正好等於 $\frac{F_0}{m}\cos\omega t$。複數方法用三行做完的事，實數方法要用十行。
+\end{mathnote}
+
+\begin{example}[計算穩態振幅與相位（一）]
+一個 $m = \SI{0.20}{kg}$ 的物體連在 $k = \SI{80}{\newton\per\metre}$ 的彈簧上，阻力係數 $b = \SI{0.80}{\kilogram\per\second}$，
+受驅動力 $F_0\cos\omega t$ 作用，$F_0 = \SI{0.40}{N}$，$\omega = \SI{15}{\radian\per\second}$。求穩態振幅 $A$ 和相位滯後 $\delta$。
+\begin{solution}
+先算參數：$\omega_0 = \sqrt{\frac{80}{0.20}} = \SI{20}{\radian\per\second}$；$\gamma = \frac{0.80}{0.20} = \SI{4.0}{\per\second}$（$Q = \frac{20}{4} = 5$）；
+$\frac{F_0}{m} = \frac{0.40}{0.20} = \SI{2.0}{\metre\per\second\squared}$。
+
+分母的兩部分：$\omega_0^2 - \omega^2 = 400 - 225 = \SI{175}{\per\second\squared}$；$\gamma\omega = 4.0 \times 15 = \SI{60}{\per\second\squared}$。
+
+$\sqrt{175^2 + 60^2} = \sqrt{30625 + 3600} = \sqrt{34225} = \SI{185}{\per\second\squared}$（剛好是整數：175、60、185 是畢氏三元數組的 5 倍 35、12、37）。
+
+\[ A = \frac{2.0}{185}\ \si{m} \approx \SI{0.0108}{m} = \SI{1.08}{cm}, \]
+\[ \tan\delta = \frac{60}{175} \approx 0.343,\quad \delta \approx \SI{0.330}{rad} \approx 18.9^\circ . \]
+（分母 175 為正，所以 $\delta$ 在 0 到 $\frac{\pi}{2}$ 之間。）
+
+所以 $x_{\text{穩}} = 0.0108\cos(15t - 0.330)$（SI 單位）：振子以驅動頻率 \SI{15}{\radian\per\second} 振動，振幅約 \SI{1.1}{cm}，稍稍落後於驅動力。
+\end{solution}
+\end{example}
+
+\begin{example}[計算穩態振幅與相位（二）：在共振與遠高於共振]
+同一個振子，求 (a) $\omega = \SI{20}{\radian\per\second}$ 與 (b) $\omega = \SI{30}{\radian\per\second}$ 時的 $A$ 和 $\delta$；
+並與「靜態位移」$\frac{F_0}{k}$（用 \SI{0.40}{N} 的恆力慢慢拉彈簧時的伸長）比較。
+\begin{solution}
+靜態位移 $\frac{F_0}{k} = \frac{0.40}{80}\ \si{m} = \SI{0.0050}{m} = \SI{0.50}{cm}$。
+
+(a) $\omega = \omega_0$：$\omega_0^2 - \omega^2 = 0$，$\gamma\omega = 4.0 \times 20 = 80$。
+\[ A = \frac{2.0}{80}\ \si{m} = \SI{2.5}{cm}, \qquad \frac{A}{\frac{F_0}{k}} = \frac{2.5}{0.50} = 5 . \]
+$\tan\delta = \frac{80}{0} \to \infty$，所以 $\delta = \frac{\pi}{2} = 90^\circ$。
+振幅是靜態位移的 5 倍——正好等於 $Q$！
+
+(b) $\omega = 30$：$\omega_0^2 - \omega^2 = 400 - 900 = -500$，$\gamma\omega = 120$。$\sqrt{500^2 + 120^2} \approx 514.2$。
+\[ A = \frac{2.0}{514.2}\ \si{m} \approx \SI{0.39}{cm}, \qquad \tan\delta = \frac{120}{-500} = -0.24 . \]
+振幅比靜態位移還小。分母為負，$\delta$ 在第二象限：$\delta = \pi - \arctan 0.24 \approx \pi - 0.236 \approx \SI{2.91}{rad} \approx 166.5^\circ$。
+振子幾乎與驅動力\textbf{反相}。
+
+\textbf{意義}：在共振時振幅是靜態位移的 $Q$ 倍（下一節會證明這是一般規律）；在遠高於共振時振子「跟不上」，振幅很小而且反着走。
+\end{solution}
+\end{example}
+
+\begin{example}[暫態要多久才消失？]
+上面的振子（$\gamma = \SI{4.0}{\per\second}$）由靜止開始受驅動。暫態的振幅要多久才降到起始值的 1\%？
+一個 $Q = 1000$、$f_0 = \SI{440}{Hz}$ 的振子呢？
+\begin{solution}
+暫態振幅按 $\ee^{-\frac{\gamma t}{2}}$ 衰減。要 $\ee^{-\frac{\gamma t}{2}} = 0.01$：$\frac{\gamma t}{2} = \ln 100 \approx 4.61$，$t = \frac{9.21}{\gamma}$。
+
+第一個振子：$t = \frac{9.21}{4.0}\ \si{s} \approx \SI{2.3}{s}$。
+
+第二個振子：$\gamma = \frac{\omega_0}{Q} = \frac{2\pi \times 440}{1000} \approx \SI{2.76}{\per\second}$，$t \approx \frac{9.21}{2.76}\ \si{s} \approx \SI{3.3}{s}$。
+
+\textbf{意義}：用 $Q$ 寫，$t = \frac{9.21\,Q}{\omega_0} \approx 1.5\,Q$ 個週期。$Q$ 大的振子「記性好」：要經過很多個週期，暫態才會消失，
+所以它需要很長時間才能「進入狀態」。這也是共振的另一面：$Q$ 大的振子要推很多下才能把振幅累積起來（\S\ref{sec:c2-apps} 的盪鞦韆）。
+\end{solution}
+\end{example}
+
+\conceptcard{受迫振動與穩態}{forced oscillation and steady state}
+{受週期性驅動力 $F_0\cos\omega t$ 作用的振動。解 $=$ 暫態（自由阻尼振動，會消失）$+$ 穩態（以驅動頻率 $\omega$ 振動，振幅 $A(\omega)$ 固定，落後驅動力相位 $\delta$）。}
+{例題 2.12：$m = \SI{0.20}{kg}$、$k = \SI{80}{\newton\per\metre}$、$b = \SI{0.80}{\kilogram\per\second}$，以 \SI{0.40}{N}、\SI{15}{\radian\per\second} 驅動，
+ 穩態振幅 \SI{1.08}{cm}，落後 $18.9^\circ$；約 \SI{2.3}{s} 後暫態已不足 1\%。}
+{收音機接收電台（電路以電台頻率振盪）、揚聲器（紙盆跟隨電流振動）、地震儀（彈簧上的重物被地面驅動）、
+ 原子吸收光（電子被光波驅動，冊D、冊E）、機械的振動分析。}
+{推鞦韆上的小孩：你用自己的節奏推（$\omega$），鞦韆最後會以\textbf{你的}節奏擺動；
+ 一開始鞦韆可能有點「亂」（暫態），推了一陣子就穩定下來（穩態），它原本怎樣晃已經不重要了。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「受迫振子以它的固有頻率 $\omega_0$ 振動」]
+\textbf{錯。}穩態的頻率是\textbf{驅動力}的頻率 $\omega$，不是 $\omega_0$。$\omega_0$ 只出現在振幅和相位的公式中，決定振子「多願意」跟着動。
+只有暫態才以（接近）$\omega_0$ 的頻率振動，而暫態會消失。所以一架以 \SI{3}{Hz} 驅動的振子，不論它的 $f_0$ 是多少，最後都以 \SI{3}{Hz} 振動。
+\end{think}
+
+\begin{think}[常見誤解二：「相位滯後 $\delta$ 是因為驅動力要『傳過去』需要時間」]
+\textbf{不是。}在我們的模型中，力是即時作用的，沒有任何傳播延遲。$\delta$ 來自振子的\textbf{動力學}：
+慣性令物體不能立刻跟上力的變化，阻尼令一部分力「浪費」在與速度同步的方向上。$\delta$ 甚至可以接近 $180^\circ$（例題 2.13 (b)），
+這不表示「延遲了半個週期才收到」，而是表示慣性主導：力向右最大的一刻，物體正好在最左邊——就像快速左右搖動一件重物時，它的位置總是與你的手相反。
+\end{think}
+
+\begin{physmeaning}[物理意義：線性系統對正弦輸入的回應]
+\textbf{1. 正弦進，正弦出。}一個線性系統受正弦驅動時，穩態輸出是\textbf{同頻率}的正弦，只是振幅被乘上一個因子、相位被移動一個角度。
+這兩個數字（合在一起就是複數 $\tilde{A}$）完全描述了系統對這個頻率的反應。
+工程師把 $\frac{\tilde{A}}{F_0}$ 對 $\omega$ 的函數叫\kw{頻率響應}{frequency response}。
+
+\textbf{2. 這是傅立葉分析的基礎。}任何週期性的推動都可以拆成許多正弦的和（第 5 章、冊A 第 17 章）。
+因為方程是線性的，每一個正弦分量各自產生自己的穩態，總反應就是它們的和。
+
+\textbf{接近理想的例子：}小振幅的機械振子、LC 電路、光學中的原子。\textbf{違反的例子：}大振幅的單擺、
+會「打滑」的乾摩擦系統——它們是非線性的，會產生新的頻率（例如倍頻）。
+
+\textbf{科技應用：}音響的頻率響應曲線、地震儀、加速度計（手機中的微型彈簧振子）、主動降噪、結構的振動測試。
+\end{physmeaning}
+
+\begin{simplebox}
+週期性地推一個振子，一開始它會有點亂——它自己的振動和你的推動混在一起。
+但它自己的振動會因為阻尼慢慢消失，最後它乖乖地跟着\textbf{你的節奏}振動。
+振幅有多大、比你的推動落後多少，只由兩件事決定：你的節奏離它的節奏有多遠，以及阻尼有多大。
+用複數計算時，「求導數」變成「乘以 $\ii\omega$」，整個問題就變成一道除法。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 受迫振動方程：$\ddot{x} + \gamma\dot{x} + \omega_0^2 x = \frac{F_0}{m}\cos\omega t$；解 $=$ 暫態（會衰減，記得初始條件）$+$ 穩態（驅動頻率，忘記初始條件）。
+  \item 複數方法：$\tilde{A} = \frac{\frac{F_0}{m}}{\omega_0^2 - \omega^2 + \ii\gamma\omega}$。
+  \item 穩態 $x = A\cos(\omega t - \delta)$，$A = \frac{\frac{F_0}{m}}{\sqrt{(\omega_0^2 - \omega^2)^2 + \gamma^2\omega^2}}$，$\tan\delta = \frac{\gamma\omega}{\omega_0^2 - \omega^2}$。
+  \item 力的相量三角形：直角邊 $(\omega_0^2 - \omega^2)A$ 與 $\gamma\omega A$，斜邊 $\frac{F_0}{m}$。在 $\omega = \omega_0$ 時驅動力只需對抗阻尼。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{共振曲線：振幅與相位怎樣隨驅動頻率改變}
+\label{sec:c2-rescurve}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節得到了穩態振幅 $A(\omega)$ 和相位滯後 $\delta(\omega)$ 的公式，並在例題 2.12、2.13 中算了三個頻率。
+但公式本身不容易「看」出規律。本節把它們畫成曲線——共振曲線——並回答 \S\ref{sec:c2-forced} 開頭實驗中的第 2、3 點：
+為什麼慢推時振子「跟着走」、推對了節奏振幅暴增、快推時振子反而「反着走」？
+\end{bridge}
+
+\subsection{動機：掃描驅動頻率}
+
+想像一部可以調速的馬達帶動彈簧的支點（圖~\ref{fig:c2-driven-setup}）。把馬達的頻率由很慢慢慢調到很快，
+每一個頻率都等到暫態消失，再記下穩態振幅和相位。把振幅對驅動頻率畫圖，得到的曲線叫\kw{共振曲線}{resonance curve}（也叫頻率響應曲線）。
+這正是工程師做\kw{掃頻測試}{frequency sweep}的方法：汽車、飛機、衛星在出廠前都要放在振動台上掃頻，找出它們會在哪些頻率「大幅搖動」。
+
+\subsection{無單位的寫法}
+
+為了讓不同的振子可以放在同一張圖上比較，把式~\eqref{eq:c2-A-delta} 寫成無單位的形式。
+分子分母同除以 $\omega_0^2$，並注意 $\frac{F_0}{m\omega_0^2} = \frac{F_0}{k}$、$\frac{\gamma}{\omega_0} = \frac{1}{Q}$：
+\[
+  A = \frac{\frac{F_0}{m}}{\omega_0^2\sqrt{\left(1 - \frac{\omega^2}{\omega_0^2}\right)^2 + \frac{\gamma^2\omega^2}{\omega_0^4}}}
+    = \frac{\frac{F_0}{k}}{\sqrt{\left(1 - \frac{\omega^2}{\omega_0^2}\right)^2 + \frac{1}{Q^2}\frac{\omega^2}{\omega_0^2}}} .
+\]
+用 $u = \frac{\omega}{\omega_0}$ 表示「驅動頻率是固有頻率的多少倍」：
+\begin{equation}
+  \boxed{\ \frac{A}{\frac{F_0}{k}} = \frac{1}{\sqrt{\left(1 - u^2\right)^2 + \frac{u^2}{Q^2}}}\ } ,\qquad
+  \tan\delta = \frac{\frac{u}{Q}}{1 - u^2} .
+  \label{eq:c2-A-dimless}
+\end{equation}
+\begin{symlist}
+  u & $\frac{\omega}{\omega_0}$，驅動頻率與固有頻率之比（無單位）；$u = 1$ 就是「推對了節奏」 \\
+  \frac{F_0}{k} & \kw{靜態位移}{static displacement}（單位：\si{m}）：用大小 $F_0$ 的\textbf{恆力}慢慢拉彈簧時的伸長 \\
+  \frac{A}{\frac{F_0}{k}} & \kw{放大倍數}{amplification factor}（無單位）：穩態振幅是靜態位移的多少倍 \\
+  Q & 品質因數 $\frac{\omega_0}{\gamma}$，式~\eqref{eq:c2-Q}
+\end{symlist}
+這條式子顯示了一件重要的事：\textbf{放大倍數只取決於兩個無單位的數：$u$ 和 $Q$}。
+不論是汽車、橋樑還是原子，只要 $u$ 和 $Q$ 相同，共振曲線的形狀就完全相同。
+
+\subsection{判斷方法：三區判斷法}
+
+\begin{keyidea}[三區判斷法]
+面對一個受迫振子，先算 $u = \frac{\omega}{\omega_0}$，再判斷它在哪一區：
+\begin{enumerate}
+  \item[\ding{172}] \textbf{慢推區（$u \ll 1$）}：彈力主導。$A \approx \frac{F_0}{k}$（等於靜態位移），$\delta \approx 0$——振子\textbf{跟着}驅動力走。
+  \item[\ding{173}] \textbf{共振區（$u \approx 1$）}：阻尼主導。$A \approx Q\,\frac{F_0}{k}$（放大 $Q$ 倍），$\delta \approx \frac{\pi}{2}$——位移落後四分之一週期，\textbf{速度}與力同步。
+  \item[\ding{174}] \textbf{快推區（$u \gg 1$）}：慣性主導。$A \approx \frac{F_0}{m\omega^2}$（越推越快，振幅越小），$\delta \approx \pi$——振子與驅動力\textbf{反着}走。
+\end{enumerate}
+\end{keyidea}
+
+三個近似式都直接來自式~\eqref{eq:c2-A-dimless}：
+\ding{172} $u \to 0$ 時分母 $\to \sqrt{1} = 1$；
+\ding{173} $u = 1$ 時 $(1 - u^2) = 0$，分母 $= \frac{1}{Q}$，放大倍數 $= Q$；
+\ding{174} $u \gg 1$ 時 $u^2$ 遠大於 1 和 $\frac{u}{Q}$，分母 $\approx u^2$，所以 $A \approx \frac{F_0}{k u^2} = \frac{F_0}{m\omega_0^2}\cdot\frac{\omega_0^2}{\omega^2} = \frac{F_0}{m\omega^2}$。
+
+下面用三個由淺入深的例子套用這個方法（圖~\ref{fig:c2-three-regions}），都用同一個 $Q = 5$ 的振子，只改變推的節奏。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \begin{axis}[name=p1, width=5.2cm, height=4.4cm, axis lines=middle,
+    xmin=0, xmax=13.5, ymin=-1.45, ymax=1.6, xtick=\empty, ytick=\empty,
+    xlabel={$\omega t$}, xlabel style={anchor=west, font=\scriptsize},
+    title={\textbf{例一：慢推 $u = 0.3$}}, title style={font=\footnotesize, yshift=6pt}]
+    \addplot[qmred, thick, dashed, domain=0:12.6, samples=150] {cos(deg(x))};
+    \addplot[qmblue, very thick, domain=0:12.6, samples=150] {1.098*cos(deg(x-0.0658))};
+  \end{axis}
+  \node[align=center, text width=4.1cm, anchor=north, font=\footnotesize] at ($(p1.south)+(0,-0.1)$) {
+    $A \approx 1.10\,\frac{F_0}{k}$，$\delta \approx 4^\circ$\\ 藍線幾乎與紅線重疊\\[2pt] $\Rightarrow$ \textcolor{qmblue}{\textbf{跟着走}}};
+  \begin{axis}[name=p2, at={($(p1.east)+(0.9cm,0)$)}, anchor=west, width=5.2cm, height=4.4cm, axis lines=middle,
+    xmin=0, xmax=13.5, ymin=-5.8, ymax=6.4, xtick=\empty, ytick=\empty,
+    xlabel={$\omega t$}, xlabel style={anchor=west, font=\scriptsize},
+    title={\textbf{例二：共振 $u = 1$}}, title style={font=\footnotesize, yshift=6pt}]
+    \addplot[qmred, thick, dashed, domain=0:12.6, samples=150] {cos(deg(x))};
+    \addplot[qmblue, very thick, domain=0:12.6, samples=150] {5*cos(deg(x-1.5708))};
+  \end{axis}
+  \node[align=center, text width=4.1cm, anchor=north, font=\footnotesize] at ($(p2.south)+(0,-0.1)$) {
+    $A = Q\frac{F_0}{k} = 5\frac{F_0}{k}$，$\delta = 90^\circ$\\ 藍線落後四分之一週期\\[2pt] $\Rightarrow$ \textcolor{qmorange}{\textbf{大幅振動}}};
+  \begin{axis}[name=p3, at={($(p2.east)+(0.9cm,0)$)}, anchor=west, width=5.2cm, height=4.4cm, axis lines=middle,
+    xmin=0, xmax=13.5, ymin=-1.45, ymax=1.6, xtick=\empty, ytick=\empty,
+    xlabel={$\omega t$}, xlabel style={anchor=west, font=\scriptsize},
+    title={\textbf{例三：快推 $u = 3$}}, title style={font=\footnotesize, yshift=6pt}]
+    \addplot[qmred, thick, dashed, domain=0:12.6, samples=150] {cos(deg(x))};
+    \addplot[qmblue, very thick, domain=0:12.6, samples=150] {0.1246*cos(deg(x-3.0667))};
+  \end{axis}
+  \node[align=center, text width=4.1cm, anchor=north, font=\footnotesize] at ($(p3.south)+(0,-0.1)$) {
+    $A \approx 0.12\,\frac{F_0}{k}$，$\delta \approx 176^\circ$\\ 藍線很小，與紅線反向\\[2pt] $\Rightarrow$ \textcolor{qmred}{\textbf{反着走}}};
+\end{tikzpicture}
+\caption{三區判斷法的三個例子（同一個 $Q = 5$ 的振子）。紅色虛線是驅動力（以 $\frac{F_0}{k}$ 為單位畫成位移），藍線是穩態位移。
+注意中間小圖的縱軸比另外兩個大約 4 倍。}
+\label{fig:c2-three-regions}
+\end{figure}
+
+\paragraph{例一：慢推（$u = 0.3$）。}
+\ding{172} 由式~\eqref{eq:c2-A-dimless}：$(1 - 0.09)^2 + \frac{0.09}{25} = 0.8281 + 0.0036 = 0.8317$，放大倍數 $= \frac{1}{\sqrt{0.8317}} \approx 1.10$；
+$\tan\delta = \frac{0.06}{0.91} \approx 0.066$，$\delta \approx 3.8^\circ$。
+結論：推得很慢時，振子有足夠的時間「跟上」驅動力，每一刻都幾乎處於「彈力 $=$ 驅動力」的平衡——
+就像用手慢慢地拉彈簧、再慢慢地放，彈簧的伸長隨時等於 $\frac{F}{k}$。這一區叫\kw{勁度控制區}{stiffness-controlled region}。
+
+\paragraph{例二：共振（$u = 1$）。}
+\ding{173} $1 - u^2 = 0$，放大倍數 $= Q = 5$，$\delta = 90^\circ$。
+結論：彈力和慣性剛好互相抵消（\S\ref{sec:c2-forced} 的相量三角形），驅動力只需對抗阻力。
+因為阻力與速度成正比，驅動力與\textbf{速度}同步——每一刻都在順着運動方向推，所以每一下都在「加油」，振幅累積到阻尼能消耗的極限才停止。
+這一區叫\kw{阻尼控制區}{damping-controlled region}，振幅由 $Q$ 決定。
+
+\paragraph{例三：快推（$u = 3$）。}
+\ding{174} $(1 - 9)^2 + \frac{9}{25} = 64.36$，放大倍數 $= \frac{1}{\sqrt{64.36}} \approx 0.125$；$\delta = 180^\circ - \arctan\frac{0.6}{8} \approx 175.7^\circ$。
+結論：推得太快，物體的慣性令它來不及反應，只能以很小的振幅抖動，而且方向與力相反（物體的加速度與力同向，
+而簡諧運動中加速度與位移反向，所以位移與力反向）。這一區叫\kw{質量控制區}{mass-controlled region}：振幅由 $m$ 決定，與 $k$ 和 $b$ 幾乎無關。
+
+\medskip
+\textbf{連回前面的結果：}例二的「放大 $Q$ 倍」正是例題 2.13 (a) 中「$\frac{2.5}{0.50} = 5$」的一般化；
+例三的「反着走」正是例題 2.13 (b) 的 $\delta \approx 166.5^\circ$（那裡 $u = 1.5$，還未完全進入快推區）。
+
+\subsection{共振曲線}
+
+把式~\eqref{eq:c2-A-dimless} 對 $u$ 畫出來，不同的 $Q$ 畫成不同的曲線，得到圖~\ref{fig:c2-res-amp}。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=14cm, height=9.2cm,
+  axis lines=left,
+  xlabel={$u = \frac{\omega}{\omega_0}$},
+  ylabel={放大倍數 $A \div \frac{F_0}{k}$},
+  xmin=0, xmax=2.55, ymin=0, ymax=11.8,
+  xtick={0,0.5,1,1.5,2,2.5}, ytick={0,1,2,4,6,8,10},
+  grid=major, grid style={qmgray!20},
+  legend style={at={(0.98,0.62)}, anchor=east, font=\small, draw=qmgray!50},
+  legend cell align=left, clip=false]
+  \addplot[qmred, very thick, domain=0:2.5, samples=500, smooth] {1/sqrt((1-x^2)^2+(x/10)^2)};
+  \addplot[qmorange, very thick, domain=0:2.5, samples=300, smooth] {1/sqrt((1-x^2)^2+(x/5)^2)};
+  \addplot[qmgreen, very thick, domain=0:2.5, samples=200, smooth] {1/sqrt((1-x^2)^2+(x/2)^2)};
+  \addplot[qmblue, very thick, domain=0:2.5, samples=200, smooth] {1/sqrt((1-x^2)^2+(x/1)^2)};
+  \addplot[qmpurple, very thick, dashed, domain=0:2.5, samples=200, smooth] {1/sqrt((1-x^2)^2+(x/0.5)^2)};
+  \legend{$Q = 10$, $Q = 5$, $Q = 2$, $Q = 1$, $Q = 0.5$（臨界）}
+  \node[qmgray!70!black, anchor=south, align=center, font=\small] at (axis cs:0.28,4.2) {\ding{172} 慢推區\\ $A \approx \frac{F_0}{k}$\\ $\delta \approx 0$};
+  \node[qmgray!70!black, anchor=west, align=left, font=\small] at (axis cs:1.06,10.6) {\ding{173} 共振區：峰高 $\approx Q$，$\delta \approx 90^\circ$};
+  \node[qmgray!70!black, anchor=south, align=center, font=\small] at (axis cs:2.05,1.3) {\ding{174} 快推區\\ $A \approx \frac{F_0}{m\omega^2}$，$\delta \approx 180^\circ$};
+  \draw[qmgray, dashed] (axis cs:1,0) -- (axis cs:1,10.05);
+\end{axis}
+\end{tikzpicture}
+\caption{受迫振子的共振曲線：穩態振幅（以靜態位移 $\frac{F_0}{k}$ 為單位）對驅動頻率（以 $\omega_0$ 為單位）。
+\ding{172} 所有曲線在 $u \to 0$ 時都趨向 1；\ding{173} 在 $u \approx 1$ 附近出現共振峰，峰高約為 $Q$，$Q$ 越大峰越高越窄；
+\ding{174} 在 $u \gg 1$ 時所有曲線都按 $\frac{1}{u^2}$ 下降並彼此重合。$Q = 0.5$（臨界阻尼）的曲線沒有峰。}
+\label{fig:c2-res-amp}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c2-res-amp}：
+\begin{itemize}
+  \item \textbf{\ding{172} 左端}：所有曲線都由 1 出發。推得很慢時，不論阻尼多大，振子都只是跟着力「靜態地」伸縮。
+  \item \textbf{\ding{173} 中間}：$Q = 10$ 的紅線在 $u = 1$ 處衝到 10，而且峰很窄；$Q = 5$ 的橙線峰高 5；$Q = 2$ 的綠線峰高約 2.07，峰頂稍為偏左；
+        $Q = 1$ 的藍線只微微隆起（峰高約 1.15，在 $u \approx 0.71$）；$Q = 0.5$ 的紫色虛線完全沒有峰，一直向下。
+  \item \textbf{\ding{174} 右端}：所有曲線合而為一，按 $\frac{1}{u^2}$ 下降。在這一區阻尼無關重要，振幅只由質量決定。
+  \item \textbf{一個重要的觀察}：阻尼\textbf{只}在共振區附近起作用。遠離共振時，不同 $Q$ 的曲線幾乎一樣。
+        所以要減少共振的破壞，加大阻尼是有效的；但要減少遠離共振的振動，加阻尼幾乎沒用。
+\end{itemize}
+
+\subsection{相位曲線}
+
+相位滯後 $\delta$ 也可以對 $u$ 畫出來（圖~\ref{fig:c2-res-phase}）。
+為了避免 $1 - u^2 = 0$ 時 $\tan\delta$ 無限大的麻煩，畫圖時可以用等價的式子 $\delta = 90^\circ - \arctan\frac{Q(1 - u^2)}{u}$。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=14cm, height=7.6cm,
+  axis lines=left,
+  xlabel={$u = \frac{\omega}{\omega_0}$}, ylabel={相位滯後 $\delta$},
+  xmin=0, xmax=2.55, ymin=0, ymax=208,
+  xtick={0,0.5,1,1.5,2,2.5}, ytick={0,45,90,135,180}, yticklabels={$0^\circ$,$45^\circ$,$90^\circ$,$135^\circ$,$180^\circ$},
+  grid=major, grid style={qmgray!20}, clip=false,
+  legend style={at={(0.98,0.03)}, anchor=south east, font=\small, draw=qmgray!50},
+  legend cell align=left]
+  \addplot[qmred, very thick, domain=0.005:2.5, samples=400, smooth] {90-atan(10*(1-x^2)/x)};
+  \addplot[qmorange, very thick, domain=0.005:2.5, samples=300, smooth] {90-atan(5*(1-x^2)/x)};
+  \addplot[qmgreen, very thick, domain=0.005:2.5, samples=200, smooth] {90-atan(2*(1-x^2)/x)};
+  \addplot[qmblue, very thick, domain=0.005:2.5, samples=200, smooth] {90-atan(1*(1-x^2)/x)};
+  \addplot[qmpurple, very thick, dashed, domain=0.005:2.5, samples=200, smooth] {90-atan(0.5*(1-x^2)/x)};
+  \legend{$Q = 10$, $Q = 5$, $Q = 2$, $Q = 1$, $Q = 0.5$}
+  \fill[black] (axis cs:1,90) circle (2pt);
+  \node[anchor=north west, font=\small, align=left] at (axis cs:1.04,86) {\ding{173} 所有曲線都在\\ $u = 1$ 經過 $90^\circ$};
+  \node[anchor=west, font=\small] at (axis cs:0.03,128) {\ding{172} 慢推：同相（$\delta \approx 0$）};
+  \draw[->, >=Stealth] (axis cs:0.2,120) -- (axis cs:0.3,6);
+  \node[anchor=west, font=\small] at (axis cs:1.3,197) {\ding{174} 快推：反相（$\delta \approx 180^\circ$）};
+  \draw[->, >=Stealth] (axis cs:2.2,192) -- (axis cs:2.3,180);
+\end{axis}
+\end{tikzpicture}
+\caption{相位滯後 $\delta$ 對驅動頻率的關係。\ding{172} 慢推時位移與力同相；\ding{173} 共振時位移落後 $90^\circ$，
+不論 $Q$ 是多少，所有曲線都經過這一點；\ding{174} 快推時位移與力反相。$Q$ 越大，由 $0$ 跳到 $180^\circ$ 的轉變越陡。}
+\label{fig:c2-res-phase}
+\end{figure}
+
+相位曲線給了一個非常實用的實驗方法：\textbf{要準確找出 $\omega_0$，就找位移比驅動力落後 $90^\circ$ 的頻率}。
+這比找振幅的最高點更準確，因為（下一小節會看到）振幅的最高點會隨阻尼稍為移動，但 $90^\circ$ 的位置永遠在 $\omega_0$。
+$Q$ 越大，相位在 $\omega_0$ 附近變化越陡，這個方法就越靈敏。
+
+\subsection{共振峰在哪裡？}
+
+「共振」是振幅最大的地方。在圖~\ref{fig:c2-res-amp} 中，$Q = 10$ 的峰幾乎正好在 $u = 1$，但 $Q = 2$ 的峰稍為偏左，$Q = 1$ 的峰偏得更多。
+準確的位置可以不用微積分找出：放大倍數最大，就是分母根號內的量最小。設 $w = u^2$，根號內是
+\[
+  (1 - w)^2 + \frac{w}{Q^2} = w^2 - 2w + 1 + \frac{w}{Q^2} = w^2 - \left(2 - \frac{1}{Q^2}\right)w + 1 .
+\]
+這是 $w$ 的二次函數，圖形是一條開口向上的拋物線。用中學的配方法：拋物線 $w^2 - Bw + C$ 的最低點在 $w = \frac{B}{2}$。所以最低點在
+\[
+  w = u^2 = 1 - \frac{1}{2Q^2} .
+\]
+換回 $\omega = u\,\omega_0$，就得到\kw{振幅共振頻率}{amplitude resonance frequency}：
+\begin{equation}
+  \boxed{\ \omega_{\mathrm{r}} = \omega_0\sqrt{1 - \frac{1}{2Q^2}} = \sqrt{\omega_0^2 - \frac{\gamma^2}{2}}\ }
+  \label{eq:c2-omega-r}
+\end{equation}
+\begin{symlist}
+  \omega_{\mathrm{r}} & 穩態振幅最大時的驅動角頻率（單位：\si{\radian\per\second}） \\
+  \omega_0 & 固有角頻率 \\
+  \frac{1}{2Q^2} & 阻尼造成的偏移；$Q = 10$ 時只有 0.005，所以 $\omega_{\mathrm{r}} \approx 0.9975\,\omega_0$（只低了 0.25\%）
+\end{symlist}
+把 $w$ 代回去可以得到峰高：$\frac{A_{\max}}{\frac{F_0}{k}} = \frac{Q}{\sqrt{1 - \frac{1}{4Q^2}}}$（本章習題 2.10 會推導）。$Q$ 大時峰高 $\approx Q$。
+
+注意三個「角頻率」的分別（以 $Q = 2$ 為例）：
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}llll@{}}
+\toprule
+名稱 & 公式 & 意義 & $Q = 2$ 時 \\
+\midrule
+固有角頻率 & $\omega_0$ & 無阻尼自由振動；$\delta = 90^\circ$ 處 & $1.000\,\omega_0$ \\
+阻尼角頻率 & $\omega_{\mathrm{d}} = \omega_0\sqrt{1 - \frac{1}{4Q^2}}$ & 有阻尼時的自由振動 & $0.968\,\omega_0$ \\
+振幅共振頻率 & $\omega_{\mathrm{r}} = \omega_0\sqrt{1 - \frac{1}{2Q^2}}$ & 受迫振幅最大處 & $0.935\,\omega_0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+三者都滿足 $\omega_{\mathrm{r}} \le \omega_{\mathrm{d}} \le \omega_0$，而且 $Q$ 大時三者幾乎相等。
+如果 $1 - \frac{1}{2Q^2} \le 0$，即 $Q \le \frac{1}{\sqrt{2}} \approx 0.707$，最低點跑到 $w \le 0$，振幅曲線就\textbf{沒有峰}，由 $u = 0$ 起一直下降
+（圖~\ref{fig:c2-res-amp} 的 $Q = 0.5$ 紫線）。
+
+\begin{think}[想一想：「速度共振」正好在 $\omega_0$]
+振幅的峰偏離 $\omega_0$，但\textbf{速度}振幅 $v_{\max} = \omega A$ 的峰卻\textbf{永遠}正好在 $\omega_0$。
+把 $\omega A$ 寫出來：$\omega A = \frac{\frac{F_0}{m}}{\sqrt{\left(\frac{\omega_0^2 - \omega^2}{\omega}\right)^2 + \gamma^2}}$。
+根號內第一項是一個平方，最小是零，正好在 $\omega = \omega_0$；那時 $v_{\max} = \frac{F_0}{m\gamma} = \frac{F_0}{b}$——驅動力完全用來對抗阻力。
+下一節的功率只與速度有關，所以功率的峰也正好在 $\omega_0$。
+\end{think}
+
+\begin{history}[歷史小故事：伽利略與「對準時機的輕吹」]
+1638 年，伽利略在《兩門新科學》中寫道：一個很重的擺錘，即使只用口輕輕吹氣，只要每次都在擺錘擺回來、
+開始離開你的一刻吹，吹上許多次，也能令它擺得很大；但如果吹的時機不對，反而會令它停下來。
+他還描述了用手指按節奏拉一口大鐘的繩，可以令鐘大幅擺動。
+這是人類最早對共振的清楚描述之一——伽利略已經看出：\textbf{重要的不是力有多大，而是時機}。
+\end{history}
+
+\begin{example}[共振峰的位置和高度]
+例題 2.12 的振子（$\omega_0 = \SI{20}{\radian\per\second}$，$Q = 5$，$\frac{F_0}{k} = \SI{0.50}{cm}$）。
+(a) 求振幅共振頻率 $\omega_{\mathrm{r}}$ 和最大振幅；(b) 與 $\omega = \omega_0$ 時的振幅比較；
+(c) 另一個振子 $Q = 1$，峰在哪裡？峰高多少？(d) $Q = 0.5$ 呢？
+\begin{solution}
+(a) $\omega_{\mathrm{r}} = 20\sqrt{1 - \frac{1}{2 \times 25}} = 20\sqrt{0.98}\ \si{\radian\per\second} \approx \SI{19.80}{\radian\per\second}$。
+峰高 $\frac{A_{\max}}{\frac{F_0}{k}} = \frac{5}{\sqrt{1 - \frac{1}{100}}} = \frac{5}{0.99499} \approx 5.025$，所以 $A_{\max} \approx 5.025 \times \SI{0.50}{cm} \approx \SI{2.513}{cm}$。
+
+(b) $\omega = \omega_0$ 時 $A = Q\,\frac{F_0}{k} = \SI{2.500}{cm}$（例題 2.13）。兩者只差 0.5\%，而頻率只差 1\%。
+對 $Q = 5$ 的振子，「在 $\omega_0$ 共振」已是很好的近似。
+
+(c) $Q = 1$：$u_{\mathrm{r}} = \sqrt{1 - \frac{1}{2}} \approx 0.707$；峰高 $= \frac{1}{\sqrt{1 - \frac{1}{4}}} \approx 1.155$。
+共振只把振幅放大了約 15\%，而且峰在 $0.71\,\omega_0$，遠離 $\omega_0$。
+
+(d) $Q = 0.5 < 0.707$：沒有峰。振幅由 $\frac{F_0}{k}$ 開始一直下降。臨界阻尼的振子\textbf{不會共振}。
+\end{solution}
+\end{example}
+
+\begin{example}[洗衣機甩乾時為什麼會「跳舞」？]
+一部洗衣機（連滾筒和衣物）質量 $M = \SI{80}{kg}$，由彈簧和阻尼器支撐，等效 $k = \SI{2.0e5}{\newton\per\metre}$，$Q = 5$。
+甩乾時，滾筒中有 \SI{0.50}{kg} 的濕衣服集中在離軸 \SI{0.25}{m} 處，產生一個轉動的「不平衡力」$F_0 = m_{\mathrm{u}} r\omega^2$（冊B 第 3 章的向心力）。
+(a) 滾筒轉速多少時會共振？(b) 共振時機身振幅多大？(c) 全速 1200 轉每分鐘時振幅多大？
+\begin{solution}
+(a) $\omega_0 = \sqrt{\frac{\num{2.0e5}}{80}} = \SI{50}{\radian\per\second}$，$f_0 = \frac{50}{2\pi} \approx \SI{7.96}{Hz}$，即每分鐘約 $7.96 \times 60 \approx 478$ 轉。
+
+(b) 在 $\omega = \omega_0$：$F_0 = 0.50 \times 0.25 \times 50^2 = \SI{312.5}{N}$，靜態位移 $\frac{F_0}{k} = \frac{312.5}{\num{2.0e5}}\ \si{m} \approx \SI{1.56}{mm}$。
+共振時放大 $Q = 5$ 倍：$A \approx \SI{7.8}{mm}$。
+
+(c) 1200 轉每分鐘 $= \SI{20}{Hz}$，$\omega = 2\pi \times 20 \approx \SI{125.7}{\radian\per\second}$，$u = \frac{125.7}{50} \approx 2.51$。
+$F_0 = 0.50 \times 0.25 \times 125.7^2 \approx \SI{1974}{N}$，$\frac{F_0}{k} \approx \SI{9.87}{mm}$。
+放大倍數 $= \frac{1}{\sqrt{(1 - 6.32)^2 + \left(\frac{2.51}{5}\right)^2}} = \frac{1}{\sqrt{28.3 + 0.25}} \approx 0.187$，所以 $A \approx 0.187 \times 9.87 \approx \SI{1.8}{mm}$。
+
+\textbf{意義}：雖然全速時不平衡力大了六倍多，振幅反而只有共振時的四分之一——因為機器處於快推區，由慣性主導。
+這就是為什麼洗衣機在「加速經過」每分鐘約 500 轉時搖得最厲害，到了全速反而平穩。
+（在快推區，$A \approx \frac{F_0}{M\omega^2} = \frac{m_{\mathrm{u}} r}{M} = \frac{0.125}{80}\ \si{m} \approx \SI{1.6}{mm}$，與轉速無關。）
+\end{solution}
+\end{example}
+
+\begin{example}[地震中哪些樓最危險？]
+1985 年墨西哥城大地震中，城市建在古代湖床的軟泥上，地面以約 \SI{2}{s} 的週期劇烈搖晃（軟泥層本身的共振放大了地震波）。
+建築物的第一振動模週期粗略估計為「$\SI{0.1}{s} \times$ 樓層數」，阻尼比約 5\%（$Q \approx 10$）。
+設地面以振幅 $a = \SI{2.0}{cm}$、週期 \SI{2.0}{s} 搖晃，比較 5 層、20 層和 40 層大樓頂部相對地面的振幅。
+（地面以 $a\cos\omega t$ 移動時，大樓相對地面的位移 $y$ 滿足 $\ddot{y} + \gamma\dot{y} + \omega_0^2 y = a\omega^2\cos\omega t$，
+所以 $y$ 的振幅 $= a u^2 \times$ 放大倍數。）
+\begin{solution}
+$u = \frac{\omega}{\omega_0} = \frac{T_0}{T}$（大樓固有週期除以地面搖晃週期）。
+
+\textbf{5 層}：$T_0 \approx \SI{0.5}{s}$，$u = 0.25$。放大倍數 $= \frac{1}{\sqrt{(1 - 0.0625)^2 + (0.025)^2}} \approx 1.07$，
+$y \approx 0.020 \times 0.0625 \times 1.07\ \si{m} \approx \SI{1.3}{mm}$。大樓幾乎跟着地面整體移動，自身幾乎不變形。
+
+\textbf{20 層}：$T_0 \approx \SI{2.0}{s}$，$u = 1$，共振！放大倍數 $= Q = 10$，$y \approx 0.020 \times 1 \times 10\ \si{m} = \SI{0.20}{m}$。
+
+\textbf{40 層}：$T_0 \approx \SI{4.0}{s}$，$u = 2$（大樓比地面「慢」，地面相對它是快推）。放大倍數 $= \frac{1}{\sqrt{(1 - 4)^2 + 0.2^2}} \approx 0.333$，
+$y \approx 0.020 \times 4 \times 0.333\ \si{m} \approx \SI{2.7}{cm}$。
+
+\textbf{意義}：20 層左右的大樓頂部相對地面搖晃達 \SI{20}{cm}，是 5 層的約 150 倍、40 層的約 7 倍。
+墨西哥城的實際災情正是如此：倒塌和嚴重損壞的主要是約 6 至 15 層的中高層建築，許多低矮的舊房子反而倖存。
+這是「共振」在地震工程中最慘痛的一課：建築物的週期要避開當地地面的主要週期。
+（實際的建築有多個振動模，而且嚴重損壞會令週期變長，這裡只是一個簡化的估計。）
+\end{solution}
+\end{example}
+
+\conceptcard{共振}{resonance}
+{當驅動頻率接近振子的固有頻率時，穩態振幅變得很大（約為靜態位移的 $Q$ 倍）的現象。
+ 此時彈力與慣性互相抵消，驅動力與速度同步，每一下都在做正功。}
+{例題 2.15：$Q = 5$ 的振子在 $\omega_0$ 附近振幅放大 5 倍；例題 2.16：洗衣機在每分鐘約 478 轉時振幅 \SI{7.8}{mm}；
+ 例題 2.17：20 層大樓在 \SI{2}{s} 週期的地震中振幅 \SI{20}{cm}。}
+{有用的共振：收音機選台、樂器的共鳴箱、MRI、雷射、微波爐的共振腔、原子鐘；
+ 有害的共振：機器、橋樑和建築的振動，需要避開或加阻尼。}
+{推鞦韆：每一次都在鞦韆剛好往前擺的時候推（時機對），很輕的力也能盪得很高；
+ 如果亂推（時機不對），有時推對了、有時推錯了，鞦韆怎也盪不高。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「共振時振幅會變成無限大」]
+\textbf{只在沒有阻尼時才會。}式~\eqref{eq:c2-A-dimless} 在 $u = 1$ 時等於 $Q$，是有限的。
+只有 $Q \to \infty$（完全沒有阻尼）時，共振振幅才會無限大——而且即使那時，振幅也要無限長的時間才能累積起來（例題 2.14）。
+真實世界的共振災難，是因為 $Q$ 很大而驅動持續很久，令振幅大到超過材料的承受極限，不是因為振幅「無限大」。
+\end{think}
+
+\begin{think}[常見誤解二：「振幅最大的頻率就是固有頻率」]
+\textbf{近似對，但不準確。}振幅的峰在 $\omega_{\mathrm{r}} = \omega_0\sqrt{1 - \frac{1}{2Q^2}}$，比 $\omega_0$ 低；$Q$ 小時差很多（$Q = 1$ 時低了 29\%）。
+正好在 $\omega_0$ 的是：相位滯後 $90^\circ$、速度振幅最大、吸收功率最大（下一節）。
+\end{think}
+
+\begin{think}[常見誤解三：「共振需要很大的力」]
+\textbf{剛好相反。}共振的特點正是\textbf{很小的力}也能造成很大的振動——放大 $Q$ 倍。
+一個 $Q = 1000$ 的酒杯，被一個與它的固有頻率完全一致的聲音「推」上幾秒，就可能振碎。力不需要大，只需要\textbf{節奏對}和\textbf{持久}。
+\end{think}
+
+\begin{physmeaning}[物理意義：共振是「選擇頻率」的機器]
+\textbf{1. 共振令振子對頻率有選擇性。}在眾多頻率的驅動中，振子只對接近 $\omega_0$ 的那些有大的反應，對其他的幾乎不理睬。
+這正是收音機選台、耳蝸分辨音調（第 7 章）、光譜分析的原理。
+
+\textbf{2. 三個區域，三種物理。}慢推時彈性主導，快推時慣性主導，共振時阻尼主導。
+這個「低頻看彈性、高頻看質量」的規律在工程中處處可見：
+地震儀在高於它的 $f_0$ 時測的是位移，加速度計在低於 $f_0$ 時測的是加速度——同一種彈簧振子，用在不同的區域，就成了不同的儀器。
+
+\textbf{科技應用：}收音機與手機的濾波器、樂器的共鳴箱、振動測試、隔振台（把機器放在 $f_0$ 很低的彈簧上，令外界振動處於快推區）、
+地震儀與加速度計、原子力顯微鏡（用探針懸臂的共振偵測極小的力）。
+\end{physmeaning}
+
+\begin{simplebox}
+用不同的節奏推一個振子：推得慢，它乖乖地跟着你；推得快，它來不及反應，只輕輕地反着抖；
+推得剛好是它自己的節奏，它就越擺越大，大到阻尼能消耗的極限——約是「慢推」時的 $Q$ 倍。
+這就是共振。$Q$ 越大，共振峰越高越尖。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 放大倍數 $\frac{A}{\frac{F_0}{k}} = \frac{1}{\sqrt{(1 - u^2)^2 + \frac{u^2}{Q^2}}}$，$u = \frac{\omega}{\omega_0}$；只取決於 $u$ 和 $Q$。
+  \item 三區：慢推 $A \approx \frac{F_0}{k}$、$\delta \approx 0$；共振 $A \approx Q\frac{F_0}{k}$、$\delta = 90^\circ$；快推 $A \approx \frac{F_0}{m\omega^2}$、$\delta \approx 180^\circ$。
+  \item 振幅共振頻率 $\omega_{\mathrm{r}} = \omega_0\sqrt{1 - \frac{1}{2Q^2}}$；$Q \le \frac{1}{\sqrt{2}}$ 時沒有峰。
+  \item 相位 $90^\circ$ 和速度振幅最大都正好在 $\omega_0$。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{吸收功率與共振寬度}
+\label{sec:c2-power}
+% ------------------------------------------------------------
+
+\begin{bridge}
+上一節用振幅描述共振：$Q$ 越大，峰越高越窄。但「窄」到底有多窄？而且在很多應用中，我們關心的不是振幅，
+而是振子從驅動者那裡\textbf{吸收了多少能量}：收音機從電波吸收多少功率？原子從光吸收多少能量？
+本節計算平均吸收功率，並證明一個極其簡潔的結果：功率共振峰的寬度正好是 $\gamma$——
+與 \S\ref{sec:c2-Q} 中能量衰減的速率是同一個數字。
+\end{bridge}
+
+\subsection{動機：能量從哪裡來，到哪裡去？}
+
+在穩態，振子的振幅不變，所以它儲存的能量（一個週期平均）也不變。但阻尼每一刻都在把能量變成熱。
+能量守恆告訴我們：驅動力每週期輸入的能量，必須正好等於阻尼每週期消耗的能量。
+所以「振子吸收多少功率」有兩種算法：算驅動力做功的快慢，或者算阻尼生熱的快慢。兩者必須相同——這是一個很好的檢查。
+
+\subsection{平均吸收功率}
+
+\paragraph{算法一：阻尼消耗的功率。}
+由式~\eqref{eq:c2-dEdt}，阻力每秒拿走的能量是 $bv^2$。穩態時 $x = A\cos(\omega t - \delta)$，速度 $v = -\omega A\sin(\omega t - \delta)$，所以
+\[
+  \langle b v^2 \rangle = b\,\omega^2 A^2\,\langle\sin^2(\omega t - \delta)\rangle = \frac{1}{2}\,b\,\omega^2 A^2
+\]
+（用了 \S\ref{sec:c2-Q} 的 $\langle\sin^2\rangle = \frac{1}{2}$）。
+
+\paragraph{算法二：驅動力做功的功率。}
+驅動力的瞬時功率 $P = F v = F_0\cos\omega t \times \left[-\omega A\sin(\omega t - \delta)\right]$。
+用 $\sin(\omega t - \delta) = \sin\omega t\cos\delta - \cos\omega t\sin\delta$ 展開：
+\[
+  P = -F_0\,\omega A\cos\delta\,\underbrace{\cos\omega t\sin\omega t}_{\text{平均 }= 0} + F_0\,\omega A\sin\delta\,\underbrace{\cos^2\omega t}_{\text{平均 }= \frac{1}{2}} .
+\]
+第一項在一個週期內一正一負，平均是零（$\cos\omega t\sin\omega t = \frac{1}{2}\sin 2\omega t$，一個完整的正弦波平均為零）；
+第二項平均是 $\frac{1}{2}$。所以
+\[
+  \langle P \rangle = \frac{1}{2}F_0\,\omega A\sin\delta .
+\]
+由相量三角形（圖~\ref{fig:c2-phasor-triangle}），$\sin\delta = \frac{\gamma\omega A}{\frac{F_0}{m}} = \frac{b\,\omega A}{F_0}$。代入：
+$\langle P \rangle = \frac{1}{2}F_0\,\omega A \times \frac{b\,\omega A}{F_0} = \frac{1}{2}\,b\,\omega^2 A^2$。\textbf{與算法一完全相同}。能量守恆得到驗證。
+
+\medskip
+把 $A(\omega)$ 的公式~\eqref{eq:c2-A-delta} 代入 $\frac{1}{2}b\omega^2A^2$（並用 $b = m\gamma$）：
+\begin{equation}
+  \boxed{\ \langle P \rangle = \frac{F_0^2}{2m}\cdot\frac{\gamma\,\omega^2}{\left(\omega_0^2 - \omega^2\right)^2 + \gamma^2\omega^2}\ }
+  \label{eq:c2-power}
+\end{equation}
+\begin{symlist}
+  \langle P \rangle & 振子從驅動力吸收的平均功率（單位：\si{W}），也等於阻尼平均消耗的功率 \\
+  F_0 & 驅動力振幅（單位：\si{N}）；功率與 $F_0^2$ 成正比 \\
+  m & 振子質量（單位：\si{kg}） \\
+  \gamma & 阻尼率（單位：\si{\per\second}） \\
+  \omega,\ \omega_0 & 驅動角頻率和固有角頻率（單位：\si{\radian\per\second}）
+\end{symlist}
+
+\textbf{在哪裡最大？}分子分母同除以 $\omega^2$：分母變成 $\left(\frac{\omega_0^2 - \omega^2}{\omega}\right)^2 + \gamma^2$，
+第一項是一個平方，在 $\omega = \omega_0$ 時為零（最小），所以功率在 $\omega = \omega_0$ \textbf{正好}最大（不像振幅那樣偏移）：
+\begin{equation}
+  P_{\max} = \frac{F_0^2}{2m\gamma} = \frac{F_0^2}{2b} .
+  \label{eq:c2-Pmax}
+\end{equation}
+\begin{symlist}
+  P_{\max} & 共振時的平均吸收功率（單位：\si{W}） \\
+  b & 阻力係數 $m\gamma$（單位：\si{\kilogram\per\second}）
+\end{symlist}
+一個意想不到的結果：\textbf{阻尼越小，共振時吸收的功率越大}。這是因為阻尼小時共振振幅大（$\propto \frac{1}{\gamma}$），
+速度大，而功率 $\propto b v^2 \propto \gamma \times \frac{1}{\gamma^2} = \frac{1}{\gamma}$。當然，阻尼小也令吸收只發生在很窄的頻率範圍內——下面就來計算這個範圍。
+
+用 $P_{\max}$ 作單位，功率曲線寫成：
+\begin{equation}
+  \frac{\langle P \rangle}{P_{\max}} = \frac{\gamma^2\omega^2}{\left(\omega_0^2 - \omega^2\right)^2 + \gamma^2\omega^2} .
+  \label{eq:c2-power-norm}
+\end{equation}
+
+\subsection{半高全寬：\texorpdfstring{$\Delta\omega = \gamma$}{Δω = γ}}
+
+功率曲線是一個峰。描述峰有多「胖」，最常用的是\kw{半高全寬}{full width at half maximum}（FWHM）：
+峰兩邊功率降到最大值一半的兩個頻率之間的距離。這兩個頻率叫\kw{半功率點}{half-power points}。
+
+由式~\eqref{eq:c2-power-norm}，$\frac{\langle P \rangle}{P_{\max}} = \frac{1}{2}$ 的條件是分母正好是分子的兩倍：
+\[
+  \left(\omega_0^2 - \omega^2\right)^2 + \gamma^2\omega^2 = 2\gamma^2\omega^2
+  \quad\Longrightarrow\quad
+  \left(\omega_0^2 - \omega^2\right)^2 = \gamma^2\omega^2
+  \quad\Longrightarrow\quad
+  \omega_0^2 - \omega^2 = \pm\gamma\omega .
+\]
+這是兩條二次方程：$\omega^2 \pm \gamma\omega - \omega_0^2 = 0$。用二次方程公式（只取正根）：
+\[
+  \omega_{+} = +\frac{\gamma}{2} + \sqrt{\omega_0^2 + \frac{\gamma^2}{4}}, \qquad
+  \omega_{-} = -\frac{\gamma}{2} + \sqrt{\omega_0^2 + \frac{\gamma^2}{4}} .
+\]
+兩者相減，根號部分完全抵消：
+\begin{equation}
+  \boxed{\ \Delta\omega = \omega_{+} - \omega_{-} = \gamma\ }
+  \label{eq:c2-fwhm}
+\end{equation}
+\begin{symlist}
+  \Delta\omega & 功率共振峰的半高全寬（單位：\si{\radian\per\second}） \\
+  \omega_{\pm} & 兩個半功率點（單位：\si{\radian\per\second}） \\
+  \gamma & 阻尼率——同一個 $\gamma$ 也是自由振動的能量衰減率（\S\ref{sec:c2-Q}）
+\end{symlist}
+這個結果是\textbf{準確}的，不是近似：不論阻尼大小，功率峰的半高全寬永遠正好等於 $\gamma$。
+（如果用普通頻率 $f$ 而不是角頻率，則 $\Delta f = \frac{\gamma}{2\pi}$。）
+
+於是品質因數有了第二個意義：
+\begin{equation}
+  \boxed{\ Q = \frac{\omega_0}{\gamma} = \frac{\omega_0}{\Delta\omega} = \frac{f_0}{\Delta f}\ }
+  \label{eq:c2-Q-width}
+\end{equation}
+\begin{symlist}
+  \frac{\omega_0}{\Delta\omega} & 共振頻率除以共振寬度：共振有多「尖銳」 \\
+  f_0,\ \Delta f & 用赫茲表示的共振頻率和寬度（單位：\si{Hz}）
+\end{symlist}
+\textbf{$Q$ 既是「自由振動響多久」，也是「共振峰有多尖」。}這兩件看似無關的事，由同一個數字決定。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{axis}[
+  width=14cm, height=8.0cm,
+  axis lines=left,
+  xlabel={$u = \frac{\omega}{\omega_0}$}, ylabel={$\langle P \rangle \div P_{\max}$},
+  xmin=0.4, xmax=1.62, ymin=0, ymax=1.22,
+  xtick={0.5,0.6,0.7,0.8,0.9,1,1.1,1.2,1.3,1.4,1.5,1.6}, ytick={0,0.5,1},
+  grid=major, grid style={qmgray!20}, clip=false]
+  \addplot[qmred, very thick, domain=0.4:1.6, samples=400, smooth] {(x/10)^2/((1-x^2)^2+(x/10)^2)};
+  \addplot[qmblue, very thick, domain=0.4:1.6, samples=300, smooth] {(x/3)^2/((1-x^2)^2+(x/3)^2)};
+  % half width markers Q=10: u = -0.05 + sqrt(1+0.0025)
+  \draw[qmred, <->, >=Stealth, thick] (axis cs:0.95125,0.5) -- (axis cs:1.05125,0.5);
+  \node[qmred, anchor=west, font=\small] at (axis cs:1.25,0.88) {\ding{172} $Q = 10$：$\Delta u = 0.1$};
+  \draw[qmred, ->, >=Stealth] (axis cs:1.26,0.86) -- (axis cs:1.045,0.52);
+  % Q=3: u = -1/6 + sqrt(1+1/36)
+  \draw[qmblue, <->, >=Stealth, thick] (axis cs:0.84712,0.5) -- (axis cs:1.18046,0.5);
+  \node[qmblue, anchor=west, font=\small] at (axis cs:1.3,0.66) {\ding{173} $Q = 3$：$\Delta u = \frac{1}{3}$};
+  \draw[qmblue, ->, >=Stealth] (axis cs:1.31,0.63) -- (axis cs:1.18,0.52);
+  \draw[qmgray, dashed] (axis cs:0.4,0.5) -- (axis cs:1.6,0.5);
+  \node[qmgray!80!black, anchor=south west, font=\footnotesize] at (axis cs:0.41,0.51) {半高};
+  \node[anchor=south, font=\small] at (axis cs:1,1.03) {\ding{174} 峰頂正好在 $u = 1$};
+\end{axis}
+\end{tikzpicture}
+\caption{平均吸收功率的共振曲線（以各自的峰值為單位）。\ding{172} $Q = 10$：峰很窄，半高全寬 $\Delta\omega = 0.1\,\omega_0$；
+\ding{173} $Q = 3$：峰較胖，$\Delta\omega = \frac{\omega_0}{3}$；\ding{174} 兩條曲線的峰頂都正好在 $\omega_0$。兩個例子都滿足 $\Delta\omega = \gamma = \frac{\omega_0}{Q}$。}
+\label{fig:c2-power-curve}
+\end{figure}
+
+怎樣讀圖~\ref{fig:c2-power-curve}：
+\begin{itemize}
+  \item \textbf{\ding{172} 紅線（$Q = 10$）}：只在 $0.95\,\omega_0$ 至 $1.05\,\omega_0$ 之間吸收超過一半的最大功率，寬度 $0.1\,\omega_0 = \frac{\omega_0}{10}$。
+  \item \textbf{\ding{173} 藍線（$Q = 3$）}：吸收範圍較闊，由 $0.85\,\omega_0$ 至 $1.18\,\omega_0$，寬度 $\frac{\omega_0}{3}$。
+        注意峰稍為不對稱：右邊比左邊「胖」一點。$Q$ 大時這種不對稱消失。
+  \item \textbf{\ding{174} 峰頂}：功率的峰\textbf{正好}在 $\omega_0$，不像振幅的峰（\S\ref{sec:c2-rescurve}）會偏左。
+  \item 這張圖以各自的峰值為單位；如果用同一個驅動力比較絕對功率，$Q = 10$ 的峰還要高 $\frac{10}{3}$ 倍（$P_{\max} \propto \frac{1}{\gamma}$）。
+\end{itemize}
+
+\begin{keyidea}[判斷方法：半高寬讀 $Q$ 法]
+\begin{enumerate}
+  \item[\ding{172}] 量出（或畫出）功率對頻率的共振曲線，找出峰頂的頻率 $f_0$ 和峰值。
+  \item[\ding{173}] 在峰值一半的高度畫一條水平線，讀出它與曲線的兩個交點 $f_{-}$、$f_{+}$，得到 $\Delta f = f_{+} - f_{-}$。
+  \item[\ding{174}] $Q = \frac{f_0}{\Delta f}$；而阻尼率 $\gamma = 2\pi\Delta f$，能量衰減時間 $\tau = \frac{1}{2\pi\Delta f}$。
+\end{enumerate}
+如果量的是\textbf{振幅}而不是功率：功率 $\propto A^2$ 的一半對應振幅降到峰值的 $\frac{1}{\sqrt{2}} \approx 71\%$（不是 50\%）。
+\end{keyidea}
+
+\subsection{近共振時的形狀：洛倫茲線形}
+
+當 $Q$ 很大時，只有 $\omega$ 很接近 $\omega_0$ 的地方才重要。在那裡可以把式~\eqref{eq:c2-power-norm} 大大簡化。
+把 $\omega_0^2 - \omega^2$ 因式分解：$\omega_0^2 - \omega^2 = (\omega_0 - \omega)(\omega_0 + \omega)$。
+在 $\omega \approx \omega_0$ 附近，$\omega_0 + \omega \approx 2\omega_0$，而 $\gamma\omega \approx \gamma\omega_0$。所以
+\[
+  \frac{\langle P \rangle}{P_{\max}} \approx \frac{\gamma^2\omega_0^2}{4\omega_0^2(\omega - \omega_0)^2 + \gamma^2\omega_0^2}
+  = \frac{\gamma^2}{4(\omega - \omega_0)^2 + \gamma^2} .
+\]
+分子分母同除以 4：
+\begin{equation}
+  \boxed{\ \frac{\langle P \rangle}{P_{\max}} \approx \frac{\left(\frac{\gamma}{2}\right)^2}{(\omega - \omega_0)^2 + \left(\frac{\gamma}{2}\right)^2}\ }
+  \label{eq:c2-lorentz}
+\end{equation}
+\begin{symlist}
+  \omega - \omega_0 & 驅動頻率與固有頻率之差，叫\kw{失諧}{detuning}（單位：\si{\radian\per\second}） \\
+  \frac{\gamma}{2} & 半寬（半高全寬的一半）；失諧等於 $\pm\frac{\gamma}{2}$ 時，功率正好是一半
+\end{symlist}
+這個形狀叫\kw{洛倫茲線形}{Lorentzian lineshape}（荷蘭物理學家洛倫茲在研究原子吸收光時用它）。它有三個特點：
+\begin{enumerate}
+  \item 對 $\omega_0$ 完全對稱；
+  \item 只由兩個數字決定：中心 $\omega_0$ 和寬度 $\gamma$；
+  \item 「尾巴」很長：遠離中心時按 $\frac{1}{(\omega - \omega_0)^2}$ 下降，比鐘形曲線（高斯分佈，冊A 第 19 章）慢得多。
+\end{enumerate}
+下表比較 $Q = 3$ 時的準確值和洛倫茲近似：即使 $Q$ 只有 3，在半寬附近的誤差也只有幾個百分點。
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$u$ & 0.7 & 0.8 & 0.9 & 1.1 & 1.2 & 1.3 \\
+\midrule
+準確（式~\eqref{eq:c2-power-norm}） & 0.173 & 0.354 & 0.714 & 0.753 & 0.452 & 0.283 \\
+洛倫茲近似（式~\eqref{eq:c2-lorentz}） & 0.236 & 0.410 & 0.735 & 0.735 & 0.410 & 0.236 \\
+\bottomrule
+\end{tabular}
+\end{center}
+$Q$ 越大，近似越好。原子的吸收譜線 $Q$ 高達 $10^7$ 以上，洛倫茲線形幾乎是準確的。
+
+\subsection{時間與頻率：同一個 \texorpdfstring{$\gamma$}{γ} 的兩面}
+
+把 \S\ref{sec:c2-Q} 和本節的結果並排放在一起（圖~\ref{fig:c2-time-freq}）：
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+& 時間上（自由振動） & 頻率上（受迫振動） \\
+\midrule
+由什麼決定 & 能量衰減時間 $\tau = \frac{1}{\gamma}$ & 共振寬度 $\Delta\omega = \gamma$ \\
+$Q$ 大時 & 響得久 & 峰很窄，很「挑剔」 \\
+$Q$ 小時 & 很快停 & 峰很闊，「來者不拒」 \\
+兩者的乘積 & \multicolumn{2}{c}{$\tau \times \Delta\omega = 1$} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \begin{axis}[name=t1, width=7.4cm, height=4.4cm, axis lines=middle,
+    xmin=0, xmax=40, ymin=-1.15, ymax=1.3, xtick=\empty, ytick=\empty,
+    xlabel={$t$}, xlabel style={anchor=west},
+    title={\textbf{時間上：自由振動}}, title style={font=\small, yshift=4pt}]
+    \addplot[qmblue, thick, domain=0:39, samples=800] {exp(-x/(2*20)*6.283)*cos(deg(6.283*x))};
+    \addplot[qmorange, dashed, domain=0:39, samples=60] {exp(-x/(2*20)*6.283)};
+    \node[qmblue, anchor=north east, font=\footnotesize, fill=white, inner sep=1pt] at (axis cs:39,1.25) {$Q = 20$：響得久};
+  \end{axis}
+  \begin{axis}[name=f1, at={($(t1.east)+(0.8cm,0)$)}, anchor=west, width=7.4cm, height=4.4cm, axis lines=left,
+    xmin=0.5, xmax=1.5, ymin=0, ymax=1.25, xtick={1}, xticklabels={$\omega_0$}, ytick=\empty,
+    xlabel={$\omega$},
+    title={\textbf{頻率上：吸收功率}}, title style={font=\small, yshift=4pt}]
+    \addplot[qmblue, very thick, domain=0.5:1.5, samples=400, smooth] {(x/20)^2/((1-x^2)^2+(x/20)^2)};
+    \node[qmblue, anchor=west, font=\footnotesize] at (axis cs:1.08,0.95) {$Q = 20$：峰窄};
+  \end{axis}
+  \begin{axis}[name=t2, at={($(t1.south)+(0,-1.0cm)$)}, anchor=north, width=7.4cm, height=4.4cm, axis lines=middle,
+    xmin=0, xmax=40, ymin=-1.15, ymax=1.3, xtick=\empty, ytick=\empty,
+    xlabel={$t$}, xlabel style={anchor=west}]
+    \addplot[qmred, thick, domain=0:39, samples=800] {exp(-x/(2*4)*6.283)*cos(deg(6.283*x))};
+    \addplot[qmorange, dashed, domain=0:39, samples=60] {exp(-x/(2*4)*6.283)};
+    \node[qmred, anchor=north east, font=\footnotesize] at (axis cs:39,1.25) {$Q = 4$：很快停};
+  \end{axis}
+  \begin{axis}[name=f2, at={($(t2.east)+(0.8cm,0)$)}, anchor=west, width=7.4cm, height=4.4cm, axis lines=left,
+    xmin=0.5, xmax=1.5, ymin=0, ymax=1.25, xtick={1}, xticklabels={$\omega_0$}, ytick=\empty,
+    xlabel={$\omega$}]
+    \addplot[qmred, very thick, domain=0.5:1.5, samples=300, smooth] {(x/4)^2/((1-x^2)^2+(x/4)^2)};
+    \node[qmred, anchor=north east, font=\footnotesize] at (axis cs:1.49,1.22) {$Q = 4$：峰闊};
+  \end{axis}
+\end{tikzpicture}
+\caption{同一個 $\gamma$ 的兩面。上排：$Q = 20$ 的振子，自由振動持續很多個週期（左），功率共振峰很窄（右）；
+下排：$Q = 4$ 的振子，自由振動很快停止（左），共振峰很闊（右）。響得越久，峰越窄：$\tau \times \Delta\omega = 1$。}
+\label{fig:c2-time-freq}
+\end{figure}
+
+$\tau\,\Delta\omega = 1$ 是一個深刻的規律的第一次出現：\textbf{一個只持續很短時間的振動，不可能有很準確的頻率；
+一個頻率很準確的振動，必定持續很長時間}。第 8 章會把它推廣為波包的 $\Delta t\,\Delta\omega \gtrsim 1$，
+冊E 會看到它在量子力學中變成能量與時間的不確定關係。
+直觀的理由是：要判斷兩個頻率不同，必須等到它們的相位差累積到大約一個弧度；頻率差越小，要等越久。
+一個只「響」了 $\tau$ 秒的振子，沒有足夠的時間分辨相差少於 $\frac{1}{\tau}$ 的頻率。
+
+\subsection{\texorpdfstring{$Q$}{Q} 的第三種寫法：儲存能量與功率}
+
+穩態時，振子儲存的能量是 $E = \frac{1}{2}m\omega^2A^2$（在共振附近 $\approx \frac{1}{2}kA^2$），消耗的功率是 $\langle P \rangle = \frac{1}{2}b\omega^2A^2$。兩者之比
+$\frac{E}{\langle P \rangle} = \frac{m}{b} = \frac{1}{\gamma} = \tau$，所以
+\begin{equation}
+  Q = \omega_0\,\frac{E_{\text{儲存}}}{P_{\text{消耗}}} .
+  \label{eq:c2-Q-power}
+\end{equation}
+\begin{symlist}
+  E_{\text{儲存}} & 振子儲存的能量（單位：\si{J}） \\
+  P_{\text{消耗}} & 維持穩態所需的平均功率（單位：\si{W}）
+\end{symlist}
+這與 \S\ref{sec:c2-Q} 的「$2\pi \times \frac{\text{儲存能量}}{\text{每週期損失}}$」是同一件事（每週期損失 $= P \times \frac{2\pi}{\omega_0}$）。
+工程師常用這個寫法量度微波腔、雷射腔的 $Q$。
+
+\begin{example}[功率曲線的數值]
+例題 2.12 的振子（$m = \SI{0.20}{kg}$，$\omega_0 = \SI{20}{\radian\per\second}$，$\gamma = \SI{4.0}{\per\second}$，$F_0 = \SI{0.40}{N}$）。
+(a) 求共振時的平均吸收功率；(b) 求兩個半功率點；(c) 求 $\omega = \SI{15}{\radian\per\second}$ 時的功率，用兩種方法；
+(d) 用式~\eqref{eq:c2-Q-power} 驗算 $Q$。
+\begin{solution}
+(a) $P_{\max} = \frac{F_0^2}{2m\gamma} = \frac{0.40^2}{2 \times 0.20 \times 4.0}\ \si{W} = \frac{0.16}{1.6}\ \si{W} = \SI{0.10}{W}$。
+
+(b) $\sqrt{\omega_0^2 + \frac{\gamma^2}{4}} = \sqrt{400 + 4} \approx 20.100$，
+$\omega_{\pm} = 20.100 \pm 2.0$，即 $\omega_{-} \approx \SI{18.10}{\radian\per\second}$，$\omega_{+} \approx \SI{22.10}{\radian\per\second}$。
+$\Delta\omega = \SI{4.0}{\radian\per\second} = \gamma$，符合式~\eqref{eq:c2-fwhm}。（注意兩點並不正好對稱於 20：中點是 20.10。）
+
+(c) 方法一：例題 2.12 求得 $A = \frac{2.0}{185}\ \si{m}$，$b = \SI{0.80}{\kilogram\per\second}$：
+\[ \langle P \rangle = \frac{1}{2}b\,\omega^2A^2 = \frac{1}{2} \times 0.80 \times 225 \times \left(\frac{2.0}{185}\right)^2\ \si{W} \approx \SI{0.0105}{W} . \]
+方法二：式~\eqref{eq:c2-power-norm}：$\frac{\langle P \rangle}{P_{\max}} = \frac{(4 \times 15)^2}{175^2 + 60^2} = \frac{3600}{34225} \approx 0.105$，所以 $\langle P \rangle \approx \SI{0.0105}{W}$。一致。
+
+(d) 共振時 $A = \SI{0.025}{m}$，$E = \frac{1}{2}kA^2 = \frac{1}{2} \times 80 \times 0.025^2 = \SI{0.025}{J}$。
+$Q = \omega_0\frac{E}{P} = 20 \times \frac{0.025}{0.10} = 5$，與 $\frac{\omega_0}{\gamma} = 5$ 一致。
+\end{solution}
+\end{example}
+
+\begin{example}[收音機的調諧電路能分開相鄰的電台嗎？]
+收音機的調諧電路由電感 $L = \SI{250}{\micro\henry}$、可變電容 $C$ 和電阻 $R = \SI{20}{\ohm}$ 串聯組成。
+（\S\ref{sec:c2-apps} 會解釋：這個電路的方程與彈簧振子完全相同，$L \leftrightarrow m$，$R \leftrightarrow b$，$\frac{1}{C} \leftrightarrow k$，
+所以 $\omega_0 = \frac{1}{\sqrt{LC}}$，$\gamma = \frac{R}{L}$。）
+(a) 要收聽 \SI{1.000}{MHz} 的電台，$C$ 應調到多少？(b) 求 $Q$ 和頻寬 $\Delta f$。
+(c) 旁邊 \SI{10}{kHz} 處有另一個電台，它的訊號功率被削弱到多少？
+\begin{solution}
+(a) $C = \frac{1}{\omega_0^2 L} = \frac{1}{(2\pi \times 10^6)^2 \times \num{250e-6}}\ \si{F} \approx \SI{1.01e-10}{F} = \SI{101}{pF}$。
+
+(b) $\gamma = \frac{R}{L} = \frac{20}{\num{250e-6}}\ \si{\per\second} = \SI{8.0e4}{\per\second}$。
+$\Delta f = \frac{\gamma}{2\pi} \approx \SI{12.7}{kHz}$。$Q = \frac{f_0}{\Delta f} = \frac{10^6}{12732} \approx 79$。
+
+(c) 半寬 $\frac{\Delta f}{2} \approx \SI{6.37}{kHz}$。用洛倫茲線形（$Q = 79$ 很大，近似很好）：
+\[ \frac{\langle P \rangle}{P_{\max}} \approx \frac{6.37^2}{10^2 + 6.37^2} = \frac{40.6}{140.6} \approx 0.29 . \]
+\textbf{意義}：相鄰電台的訊號只被削弱到 29\%——單靠一個 LC 電路，選台能力並不好（聽起來會「串台」）。
+如果串聯兩級同樣的調諧電路，削弱因子相乘：$0.29^2 \approx 0.08$。實際的收音機用\kw{超外差}{superheterodyne}電路，
+先把訊號轉到一個固定的中頻，再用多級高 $Q$ 的濾波器，才能乾淨地分開相距 \SI{9}{kHz} 或 \SI{10}{kHz} 的電台。
+\end{solution}
+\end{example}
+
+\begin{example}[鈉黃光譜線的自然寬度]
+街燈的黃光來自鈉原子的一個躍遷，波長 $\lambda = \SI{589}{nm}$。處於激發態的鈉原子平均在 $\tau = \SI{16.2}{ns}$ 後發光（這就是振子的能量衰減時間）。
+把原子看成一個 $\gamma = \frac{1}{\tau}$ 的振子，求 (a) 光的頻率 $f_0$；(b) 譜線的寬度 $\Delta f$；(c) 原子振子的 $Q$。
+\begin{solution}
+(a) $f_0 = \frac{c}{\lambda} = \frac{\num{3.00e8}}{\num{589e-9}}\ \si{Hz} \approx \SI{5.09e14}{Hz}$。
+
+(b) $\gamma = \frac{1}{\tau} = \frac{1}{\num{16.2e-9}}\ \si{\per\second} \approx \SI{6.17e7}{\per\second}$。
+$\Delta f = \frac{\gamma}{2\pi} \approx \SI{9.8e6}{Hz} = \SI{9.8}{MHz}$。
+
+(c) $Q = \frac{f_0}{\Delta f} = \frac{\num{5.09e14}}{\num{9.8e6}} \approx \num{5.2e7}$。
+
+\textbf{意義}：原子是一個 $Q$ 達五千萬的「振子」，它的吸收譜線是一條極窄的洛倫茲峰。
+這個由激發態壽命決定的寬度叫\kw{自然線寬}{natural linewidth}，實驗測得的值（約 \SI{9.8}{MHz}）與此一致。
+為什麼原子會像一個振子？為什麼壽命是 \SI{16}{ns}？這些要到冊E 的量子力學才能回答——但共振曲線的形狀，古典的受迫振子已經給出了。
+\end{solution}
+\end{example}
+
+\conceptcard{共振寬度與洛倫茲線形}{resonance width and Lorentzian lineshape}
+{振子吸收功率對驅動頻率的曲線在 $\omega_0$ 處有一個峰，半高全寬正好是 $\Delta\omega = \gamma$，所以 $Q = \frac{\omega_0}{\Delta\omega}$。
+ 近共振時峰的形狀是洛倫茲線形 $\frac{(\frac{\gamma}{2})^2}{(\omega - \omega_0)^2 + (\frac{\gamma}{2})^2}$。}
+{例題 2.18：$Q = 5$ 的振子寬 \SI{4.0}{\radian\per\second}；例題 2.19：$Q = 79$ 的收音機電路寬 \SI{12.7}{kHz}；
+ 例題 2.20：鈉原子譜線寬 \SI{9.8}{MHz}，$Q \approx 5 \times 10^7$；超導腔（$Q = 10^{10}$，\SI{1.3}{GHz}）寬只有 \SI{0.13}{Hz}。}
+{設計濾波器和收音機的頻寬；由譜線寬度量度原子和原子核激發態的壽命；由共振寬度量度材料的內耗；
+ MRI 和核磁共振用線寬研究分子環境；原子鐘選用極窄的譜線。}
+{一個非常「挑食」的人（$Q$ 大）只吃一種菜，差一點點都不吃；一個「來者不拒」的人（$Q$ 小）甚麼都吃一點。
+ 半高全寬就是「吃得下一半以上的菜的範圍」。}
+
+\subsection{常見誤解}
+
+\begin{think}[常見誤解一：「共振寬度是振幅曲線降到一半的寬度」]
+\textbf{不是。}標準的半高全寬是對\textbf{功率}（或能量、振幅的平方）定義的。振幅曲線降到一半的寬度約是 $\sqrt{3}\,\gamma$，比 $\gamma$ 大。
+在振幅曲線上，半功率點對應振幅降到峰值的 $\frac{1}{\sqrt{2}} \approx 71\%$。讀文獻時要看清楚它用的是哪一種寬度。
+\end{think}
+
+\begin{think}[常見誤解二：「阻尼越大，振子吸收的能量越多」]
+\textbf{在共振時剛好相反。}$P_{\max} = \frac{F_0^2}{2b}$：阻尼越小，共振吸收的功率越大。
+阻尼大的好處是吸收的頻率範圍闊，但峰值低。兩者的乘積（峰高 $\times$ 寬度 $\propto \frac{1}{\gamma} \times \gamma$）與阻尼無關——
+這是一個「總吸收量不變，只是分佈不同」的規律，在光譜學中叫做「譜線的總強度」。
+\end{think}
+
+\begin{physmeaning}[物理意義：寬度就是壽命]
+\textbf{1. 時間與頻率互為倒數。}$\Delta\omega = \gamma = \frac{1}{\tau}$：響得越久的振子，共振越窄。
+這不是彈簧振子的特殊性質，而是一切振動和波的普遍規律，在第 8 章（波包）和冊E（不確定關係）中會再次出現。
+
+\textbf{2. 由線寬可以量度看不見的時間。}原子核的某些激發態壽命只有 $10^{-20}$ 秒，無法用任何時鐘量度；
+但量出它的吸收峰寬度，就能由 $\tau = \frac{1}{\Delta\omega}$ 算出壽命。粒子物理中的「共振態」就是這樣發現的。
+
+\textbf{科技應用：}收音機、手機、Wi-Fi 的頻道濾波器；光譜分析（由譜線的位置和寬度辨認元素和溫度）；原子鐘（線寬越窄越準）；
+雷射（高 $Q$ 的共振腔產生極純的顏色）；MRI（由共振頻率和線寬分辨組織）。
+\end{physmeaning}
+
+\begin{simplebox}
+振子從推動者那裡吸收的能量，在推的節奏正好等於 $\omega_0$ 時最多。離開 $\omega_0$ 越遠，吸收越少。
+吸收量降到一半的兩個頻率相距正好 $\gamma$——就是那個令自由振動慢慢停下的 $\gamma$。
+所以一個能「響」很久的振子，只對非常接近它自己節奏的推動有反應；而一個很快停下的振子，對各種節奏都有一點反應。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 平均吸收功率 $\langle P \rangle = \frac{1}{2}b\omega^2A^2 = \frac{F_0^2}{2m}\frac{\gamma\omega^2}{(\omega_0^2 - \omega^2)^2 + \gamma^2\omega^2}$，正好在 $\omega_0$ 最大，$P_{\max} = \frac{F_0^2}{2b}$。
+  \item 功率峰的半高全寬準確地等於 $\gamma$：$\Delta\omega = \gamma$，所以 $Q = \frac{\omega_0}{\Delta\omega} = \frac{f_0}{\Delta f}$。
+  \item 近共振時是洛倫茲線形 $\frac{(\frac{\gamma}{2})^2}{(\omega - \omega_0)^2 + (\frac{\gamma}{2})^2}$。
+  \item 時間與頻率：$\tau\,\Delta\omega = 1$——響得越久，共振越窄。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{應用與常見誤解}
+\label{sec:c2-apps}
+% ------------------------------------------------------------
+
+\begin{bridge}
+前六節建立了一套完整的工具：阻尼率 $\gamma$、品質因數 $Q$、穩態振幅與相位、共振曲線、共振寬度 $\Delta\omega = \gamma$。
+本節把這套工具帶到真實世界：時鐘、汽車、收音機、鞦韆、酒杯、橋樑、高樓、醫院的 MRI 和原子。
+我們會看到同一條方程 $\ddot{x} + \gamma\dot{x} + \omega_0^2 x = \frac{F_0}{m}\cos\omega t$ 怎樣解釋這些看似毫無關係的現象，
+也會澄清幾個流傳很廣的誤解——其中最著名的是塔科馬海峽大橋。
+\end{bridge}
+
+\subsection{擺鐘與擒縱機構：高 \texorpdfstring{$Q$}{Q} 的計時器}
+
+擺鐘的心臟是一個高 $Q$ 的擺（例題 2.10：$Q \approx 10^4$）。但即使 $Q$ 很大，擺還是會慢慢停下，所以需要一個裝置不斷補充能量。
+這個裝置叫\kw{擒縱機構}{escapement}（荷蘭科學家惠更斯在 1656 年造出第一座擺鐘）：
+由重錘或發條驅動的齒輪，每當擺經過中間附近時，就通過一個錨形的零件給擺一個很輕的推動，同時讓齒輪「放行」一格，帶動指針前進。
+
+用本章的語言：
+\begin{itemize}
+  \item 推動發生在擺\textbf{經過中間}（速度最大）時，所以推力與速度同步——正是 \S\ref{sec:c2-rescurve} 所說「共振時驅動力與速度同步」的最有效推法；
+  \item 每次推動只需補回一個週期損失的能量，即儲存能量的 $\frac{2\pi}{Q} \approx 0.06\%$；
+  \item 推動本身不可能完美，但 $Q$ 越大，推動在總能量中所佔的比例越小，擺的節奏就越由它自己的 $\omega_0$ 決定，而不受推動的影響。
+\end{itemize}
+這就是為什麼\textbf{計時器的準確度隨 $Q$ 提高}：擺鐘（$Q \sim 10^4$）每天誤差約數秒；石英錶（$Q \sim 10^5$）每月數秒；
+最好的銫原子鐘（$Q \sim 10^{10}$）數千萬至數億年才差一秒；光學原子鐘（$Q > 10^{15}$）則比宇宙年齡還長的時間才差一秒。
+從擺鐘到原子鐘，整部計時史就是一部「提高 $Q$」的歷史。
+
+\subsection{汽車避震器：接近臨界阻尼}
+
+汽車的懸掛由彈簧和避震器組成，是一個標準的阻尼振子（例題 2.6）。彈簧支撐車身、吸收路面的衝擊；
+避震器（線性阻尼器）把彈簧的振動能量變成油的熱，令車身彈一兩下就停。設計時要在兩個要求之間取捨：
+\begin{itemize}
+  \item 阻尼太小（$Q$ 大）：過了一個坑窿，車身上下彈個不停，令人暈車；在某些路面甚至會共振。
+  \item 阻尼太大（接近或超過臨界）：路面每個小凸起都「硬」傳到車身。
+\end{itemize}
+所以一般房車取 $\zeta \approx 0.2$ 至 $0.4$（$Q \approx 1.3$ 至 $2.5$），賽車和跑車較硬，豪華房車較軟。
+避震器漏油失效時，$Q$ 會大增——這就是用手按車頭的「彈跳測試」的原理（\S\ref{sec:c2-Q} 例一）。
+
+\subsection{收音機選台：LC 電路的共振}
+
+收音機的天線同時收到幾十個電台的訊號，每個電台用不同的頻率。收音機怎樣只選出一個？答案是一個電感 $L$、電容 $C$、電阻 $R$ 串聯的電路。
+冊D 會詳細推導：電路中的電荷 $q$ 滿足
+\begin{equation}
+  L\ddot{q} + R\dot{q} + \frac{1}{C}q = V_0\cos\omega t .
+  \label{eq:c2-LCR}
+\end{equation}
+\begin{symlist}
+  q & 電容器上的電荷（單位：\si{C}）；$\dot{q}$ 是電流 $I$（單位：\si{A}） \\
+  L & 電感（單位：\si{H}，亨利）：電流不願改變的「慣性」 \\
+  R & 電阻（單位：\si{\ohm}）：把電能變成熱 \\
+  C & 電容（單位：\si{F}，法拉）；$\frac{1}{C}$ 是把電荷「推回去」的「彈簧常數」 \\
+  V_0\cos\omega t & 天線收到的電台訊號電壓（單位：\si{V}）
+\end{symlist}
+這條方程與式~\eqref{eq:c2-driven-mkb} $m\ddot{x} + b\dot{x} + kx = F_0\cos\omega t$ \textbf{一模一樣}，只是換了符號：
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % circuit
+  \begin{scope}[shift={(0,0)}]
+    \draw[thick] (0,0) -- (0,0.6);
+    \draw[thick] (0,1.6) -- (0,2.4) -- (0.6,2.4);
+    \draw[thick, qmblue, decorate, decoration={coil, aspect=0.6, segment length=2.2mm, amplitude=2mm}] (0.6,2.4) -- (2.0,2.4);
+    \node[qmblue, above] at (1.3,2.65) {電感 $L$};
+    \draw[thick] (2.0,2.4) -- (2.6,2.4);
+    \draw[thick, qmorange, decorate, decoration={zigzag, segment length=2mm, amplitude=1.5mm}] (2.6,2.4) -- (3.8,2.4);
+    \node[qmorange!80!black, above] at (3.2,2.65) {電阻 $R$};
+    \draw[thick] (3.8,2.4) -- (4.4,2.4) -- (4.4,1.35);
+    \draw[very thick, qmteal] (4.0,1.35) -- (4.8,1.35) (4.0,1.05) -- (4.8,1.05);
+    \node[qmteal!80!black, right] at (4.85,1.2) {電容 $C$};
+    \draw[thick] (4.4,1.05) -- (4.4,0) -- (0,0);
+    \draw[thick, qmred] (0,1.1) circle (0.5);
+    \draw[thick, qmred, domain=-0.3:0.3, samples=30, smooth] plot (\x, {1.1+0.2*sin(deg(\x*10.5))});
+    \node[qmred, left, align=right] at (-0.55,1.1) {天線訊號\\ $V_0\cos\omega t$};
+  \end{scope}
+  % analogy table
+  \node[anchor=west] at (7.0,1.2) {
+    \renewcommand{\arraystretch}{1.55}
+    \begin{tabular}{@{}lcl@{}}
+    \toprule
+    彈簧振子 & & LC 電路 \\
+    \midrule
+    位移 $x$ & $\leftrightarrow$ & 電荷 $q$ \\
+    速度 $v$ & $\leftrightarrow$ & 電流 $I$ \\
+    質量 $m$ & $\leftrightarrow$ & 電感 $L$ \\
+    阻力係數 $b$ & $\leftrightarrow$ & 電阻 $R$ \\
+    彈簧常數 $k$ & $\leftrightarrow$ & $\frac{1}{C}$ \\
+    驅動力 $F_0$ & $\leftrightarrow$ & 電壓 $V_0$ \\
+    $\omega_0 = \sqrt{\frac{k}{m}}$ & $\leftrightarrow$ & $\omega_0 = \frac{1}{\sqrt{LC}}$ \\
+    $\gamma = \frac{b}{m}$ & $\leftrightarrow$ & $\gamma = \frac{R}{L}$ \\
+    \bottomrule
+    \end{tabular}};
+\end{tikzpicture}
+\caption{收音機的串聯 LCR 調諧電路（左）與彈簧振子的對應（右）。兩者的方程形式完全相同，
+所以本章的一切結果——共振曲線、$Q$、半高全寬——都可以直接搬到電路上。}
+\label{fig:c2-LC}
+\end{figure}
+
+旋動收音機的調台旋鈕，就是改變可變電容 $C$，從而改變 $\omega_0 = \frac{1}{\sqrt{LC}}$。
+當 $\omega_0$ 等於某電台的頻率時，那個電台的訊號在電路中共振，電流最大；其他電台遠離共振，電流很小。
+電路的 $Q = \frac{\omega_0 L}{R}$ 決定選台有多精細（例題 2.19）。
+這個「力學 $\leftrightarrow$ 電學」的對應在工程中極其有用：工程師常用電路模擬機械振動，反之亦然。
+
+\subsection{盪鞦韆：時機比力氣重要}
+
+鞦韆是一個擺，$L \approx \SI{2.5}{m}$ 時週期約 $2\pi\sqrt{\frac{2.5}{9.8}} \approx \SI{3.2}{s}$，$Q$ 約 5 至 10。
+大人在後面推時，每一次都在鞦韆剛擺回到最高點、\textbf{開始向前}的時候推一下——推力與速度同向，每一下都做正功。
+這是以驅動頻率 $\omega = \omega_0$ 推動：一連串短促的推力雖然不是正弦波，但它的主要頻率成分（傅立葉分析，第 5 章）正好是 $\omega_0$。
+例題 2.14 說過 $Q$ 大的振子要推很多下才「進入狀態」：鞦韆大約要推 $Q$ 次左右才達到最大擺幅。
+
+小朋友自己「盪」鞦韆（在最低點站起、在最高點蹲下）則是另一種機制：他們不是從外面推，而是週期性地改變擺長（重心的高低），
+而且改變的頻率是擺動頻率的\textbf{兩倍}（每個週期站起兩次）。這叫\kw{參數共振}{parametric resonance}，它的振幅會按指數增長，
+與本章的受迫共振不同。
+
+\subsection{酒杯共振}
+
+一隻水晶酒杯用手指輕彈，會發出持續一兩秒的清脆聲音：它是一個 $Q \sim 10^3$ 的振子，頻率約數百赫茲。
+如果對着它發出一個與它的固有頻率\textbf{完全相同}的響亮聲音，由式~\eqref{eq:c2-A-dimless}，杯壁的振幅會被放大約 $Q = 1000$ 倍；
+振動大到杯壁的形變超過玻璃能承受的程度，杯就會碎。
+這需要三個條件：頻率要非常準（偏差要小於共振寬度 $\frac{f_0}{Q}$，即不到 1 Hz）、聲音要很響（通常超過 100 分貝）、持續數秒（讓振幅累積起來）。
+歌唱家徒手唱碎酒杯極其困難，但用揚聲器和訊號產生器在課室裡做到並不難。
+
+\subsection{士兵過橋}
+
+1831 年，英國曼徹斯特附近的布勞頓吊橋上，一隊約七十多名士兵齊步操過橋面時，橋突然倒塌。
+普遍的解釋是：士兵整齊的步伐以固定的頻率（每秒約 2 步）推動橋面，而這個頻率接近橋的某個固有頻率，引起共振，
+加上橋本身的結構缺陷（一根螺栓斷裂），最終倒塌。此後英國軍隊規定：士兵過橋時要\textbf{散步走}（break step），不可齊步。
+
+散步走為什麼有用？每個士兵的步伐頻率和相位都略有不同，他們的推力不再同步，大部分互相抵消；
+只有少部分碰巧對上共振頻率。總驅動力的有效振幅大大減小，共振振幅也隨之大減。
+
+\begin{example}[行人天橋的共振]
+一座行人天橋的豎直振動模 $f_0 = \SI{2.0}{Hz}$，$Q = 50$（阻尼比 1\%，對鋼橋很典型）。
+(a) 一隊士兵以每秒 2.0 步齊步過橋，與以每秒 1.8 步齊步相比，穩態振幅相差多少倍？
+(b) 為什麼工程師通常要求行人天橋的豎直頻率避開 \SI{1.6}{Hz} 至 \SI{2.4}{Hz}？
+\begin{solution}
+(a) 每秒 2.0 步：$u = 1$，放大倍數 $= Q = 50$。每秒 1.8 步：$u = 0.9$，
+\[ \frac{1}{\sqrt{(1 - 0.81)^2 + \left(\frac{0.9}{50}\right)^2}} = \frac{1}{\sqrt{0.0361 + 0.000324}} \approx 5.24 . \]
+比值 $\frac{50}{5.24} \approx 9.5$：步頻只差 10\%，振幅就差近 10 倍。這顯示高 $Q$ 的結構對頻率有多「挑剔」。
+
+(b) 人步行的頻率約每秒 1.6 至 2.4 步，每一步給橋面一個豎直的推力，推力的主要頻率就是步頻。
+橋的 $Q$ 通常很高（30 至 100），如果 $f_0$ 落在這個範圍內，總有一些行人的步頻會接近 $f_0$ 而引起明顯的共振。
+所以設計時要令 $f_0$ 避開這個範圍，或者加裝阻尼器降低 $Q$。
+\end{solution}
+\end{example}
+
+\subsection{常見誤解：塔科馬海峽大橋不是「簡單的強迫共振」}
+
+1940 年 11 月 7 日，美國華盛頓州剛通車四個月的塔科馬海峽大橋（主跨 \SI{853}{m}）在約 \SI{64}{km\,h^{-1}}（約 \SI{18}{\metre\per\second}）的風中劇烈扭動，最後倒塌。
+這段被拍下的影片可能是世界上最著名的工程災難片段，常在中學教科書中被當作「共振」的例子：
+「風以橋的固有頻率推動它，引起共振，橋就塌了。」\textbf{這個說法是錯的，或者至少是嚴重的簡化。}
+
+\paragraph{為什麼不是簡單的強迫共振？}
+本章的受迫共振需要一個\textbf{外加的、有固定頻率的}驅動力 $F_0\cos\omega t$，而且頻率要對準 $\omega_0$（誤差小於 $\frac{\omega_0}{Q}$）。
+但當天的風是\textbf{穩定地}吹，並沒有一個「每 5 秒推一下」的節奏。
+風吹過物體時會在後方交替產生漩渦（\kw{卡門渦街}{Kármán vortex street}），它的確會產生週期性的力；
+但粗略估計，當天漩渦脫落的頻率約每秒一次，與橋最後扭動的頻率（約 \SI{0.2}{Hz}，每 5 秒扭一次）相差很遠，
+而且漩渦頻率會隨風速改變，不可能長時間恰好對準。
+
+\paragraph{真正的原因：氣動彈性顫振。}
+工程師後來的分析顯示，大橋倒塌的主要機制是\kw{氣動彈性顫振}{aeroelastic flutter}：
+橋面的扭動\textbf{本身}改變了風吹在橋面上的角度，而這個改變令風的力剛好在每個週期都順着扭動的方向推——
+橋的運動控制了力，力又加強了運動。這是一種\kw{自激振動}{self-excited oscillation}：驅動力不是外加的，而是由運動本身產生的。
+
+用本章的語言：顫振相當於在運動方程中出現了一個\textbf{與速度成正比、但符號相反}的力，即\textbf{負阻尼}：
+\[
+  \ddot{x} + (\gamma - \gamma_{\text{風}})\,\dot{x} + \omega_0^2 x = 0 .
+\]
+當風速超過某個臨界值，$\gamma_{\text{風}} > \gamma$，有效阻尼率變成負數。\S\ref{sec:c2-regimes} 的解
+$\ee^{-\frac{\gamma_{\text{效}}t}{2}}\cos(\omega_{\mathrm{d}} t + \phi)$ 中指數變成\textbf{正}的——振幅按指數\textbf{增長}，直到結構損壞為止（圖~\ref{fig:c2-flutter}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \begin{axis}[name=a1, width=7.5cm, height=5.2cm, axis lines=middle,
+    xmin=0, xmax=31, ymin=-1.3, ymax=1.55, xtick=\empty, ytick=\empty,
+    xlabel={$t$}, xlabel style={anchor=west},
+    title={\textbf{(a) 受迫共振（外加驅動）}}, title style={font=\small, yshift=4pt}, clip=false]
+    \addplot[qmorange, dashed, domain=0:30, samples=80] {1-exp(-0.15*x)};
+    \addplot[qmblue, thick, domain=0:30, samples=700] {(1-exp(-0.15*x))*sin(deg(3*x))};
+    \addplot[qmgray, dashed, domain=0:30] {1};
+    \node[qmgray!80!black, anchor=south, font=\footnotesize] at (axis cs:22,1.1) {上限 $= Q\frac{F_0}{k}$};
+  \end{axis}
+  \node[align=center, text width=6.4cm, anchor=north, font=\footnotesize] at ($(a1.south)+(0,-0.1)$) {
+    振幅增長後\textbf{飽和}：阻尼消耗的能量追上輸入\\ 需要外力的頻率對準 $\omega_0$};
+  \begin{axis}[name=a2, at={($(a1.east)+(0.9cm,0)$)}, anchor=west, width=7.5cm, height=5.2cm, axis lines=middle,
+    xmin=0, xmax=31, ymin=-1.3, ymax=1.55, xtick=\empty, ytick=\empty,
+    xlabel={$t$}, xlabel style={anchor=west},
+    title={\textbf{(b) 顫振（負阻尼）}}, title style={font=\small, yshift=4pt}]
+    \addplot[qmred, dashed, domain=0:25, samples=80] {0.03*exp(0.15*x)};
+    \addplot[qmred, thick, domain=0:25, samples=700] {0.03*exp(0.15*x)*sin(deg(3*x))};
+    \draw[qmred, thick] (axis cs:25,-1.2) -- (axis cs:25,1.3);
+    \node[qmred, anchor=west, align=left, font=\footnotesize] at (axis cs:25.3,0.9) {結構\\損壞};
+  \end{axis}
+  \node[align=center, text width=6.4cm, anchor=north, font=\footnotesize] at ($(a2.south)+(0,-0.1)$) {
+    振幅按 $\ee^{+\frac{|\gamma_{\text{效}}|t}{2}}$ \textbf{無限制地}增長\\ 只要風速超過臨界值，不需要任何「節奏」};
+\end{tikzpicture}
+\caption{兩種「振幅變大」的機制。(a) 受迫共振：由靜止開始以 $\omega_0$ 驅動，振幅增長後停在 $Q\frac{F_0}{k}$；
+(b) 自激的顫振：有效阻尼為負，振幅按指數增長，直到結構損壞。塔科馬海峽大橋屬於 (b)。}
+\label{fig:c2-flutter}
+\end{figure}
+
+兩者的關鍵分別：
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{5.0cm}@{}}
+\toprule
+& 受迫共振 & 顫振（自激振動） \\
+\midrule
+驅動力 & 外加，有自己的頻率 $\omega$ & 由運動本身產生，沒有獨立的頻率 \\
+振動頻率 & 驅動頻率 $\omega$ & 結構自己的 $\omega_0$ \\
+需要對準頻率嗎？ & 需要（誤差 $< \frac{\omega_0}{Q}$） & 不需要，只需風速超過臨界值 \\
+振幅 & 增長後飽和於 $Q\frac{F_0}{k}$ & 按指數增長，直到損壞 \\
+加阻尼的效果 & 降低峰值 & 提高臨界風速 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+塔科馬海峽大橋的教訓改變了橋樑工程：之後所有大跨度吊橋都要做風洞測試，橋面設計成流線型或開放的桁架，令顫振的臨界風速遠高於當地可能出現的風速。
+「自激振動」在日常生活中其實很常見：小提琴的弓拉弦（摩擦力隨速度下降，相當於負阻尼）、風吹電線的「嗚嗚」聲、水喉的嘯叫、
+甚至心跳，都屬於這一類。
+
+\subsection{倫敦千禧橋：人群與橋的「合拍」}
+
+2000 年 6 月 10 日，倫敦泰晤士河上的千禧橋（行人橋）開幕，數以千計的人湧上橋面。
+橋開始\textbf{左右}搖晃，晃得行人要扶着欄杆，兩天後就被迫關閉。原因是一種當時沒有人預料到的共振：
+\begin{itemize}
+  \item 人走路時身體會輕微地左右擺動：每走兩步（左腳、右腳）擺一次，所以側向力的頻率是步頻的一半，約 \SI{1}{Hz}。
+  \item 橋有一個側向振動模，頻率也在 \SI{1}{Hz} 左右。
+  \item 橋一開始輕微晃動時，行人會不自覺地調整步伐，順着橋的晃動走以保持平衡——結果他們的側向推力與橋的運動\textbf{同步}，又加強了晃動。
+\end{itemize}
+這種人群被橋「同步」起來的現象叫\kw{同步側向激振}{synchronous lateral excitation}。它與塔科馬大橋有相似之處：
+驅動力（行人的步伐）受運動本身影響，形成正回饋，相當於負阻尼；而且只有當橋上的人數超過某個臨界值時才會發生。
+工程師最後在橋下加裝了 37 個黏滯阻尼器和約 50 組調諧質量阻尼器（見下一小節），大大提高有效阻尼，
+2002 年重開後再沒有明顯的晃動。
+
+\subsection{調諧質量阻尼器：用共振對付共振}
+
+台北 101 大樓的第 87 至 92 層之間懸掛着一個重 660 公噸的鋼球，它是一個巨大的擺，叫\kw{調諧質量阻尼器}{tuned mass damper}（TMD）。
+它的原理是：把一個小振子的固有頻率\textbf{調到與大樓相同}，並用阻尼器連到大樓上。
+大樓在強風或地震中開始搖動時，小振子被大樓驅動而共振——而共振時小振子落後驅動力 $90^\circ$（\S\ref{sec:c2-rescurve}），
+它施回大樓的力正好與大樓的速度\textbf{相反}，就像一個額外的阻尼器，把大樓的振動能量吸走，再由 TMD 的阻尼器變成熱。
+這種「用一個共振的小振子去消耗大振子能量」的方法，第 3 章的耦合振子會給出更完整的解釋。
+
+\begin{example}[調諧質量阻尼器要多長？]
+某高樓第一振動模的週期約 \SI{6.0}{s}。工程師想用一個簡單擺作調諧質量阻尼器。
+(a) 擺長應為多少？(b) 如果大樓只有約 \SI{40}{m} 高的空間可用，這個設計可行嗎？實際上可以怎樣縮短？
+\begin{solution}
+(a) 要擺的週期等於大樓的週期：$T = 2\pi\sqrt{\frac{L}{g}} = \SI{6.0}{s}$，所以
+\[ L = \frac{gT^2}{4\pi^2} = \frac{9.8 \times 6.0^2}{4\pi^2}\ \si{m} = \frac{352.8}{39.48}\ \si{m} \approx \SI{8.9}{m} . \]
+(b) 約 \SI{9}{m} 長的擺大約佔兩至三層樓，在 \SI{40}{m} 的空間中完全可行。
+如果空間不夠，可以在擺上加彈簧（增加回復力，縮短週期），或者用放在軌道上、連着彈簧的滑塊代替擺（冊B 第 11 章的彈簧振子，$T = 2\pi\sqrt{\frac{m}{k}}$ 與長度無關）。
+
+\textbf{意義}：週期只由 $L$ 和 $g$ 決定，與擺錘的質量無關（冊B 第 11 章），所以 660 公噸的鋼球和一個小擺錘，只要擺長相同，週期就相同。
+TMD 的質量越大（通常是大樓有效質量的 0.5\% 至 2\%），它能吸收的能量就越多。
+\end{solution}
+\end{example}
+
+\subsection{磁共振成像（MRI）}
+
+醫院的 MRI 掃描器把病人放在一個很強的磁場 $B$ 中（通常 \SI{1.5}{T} 或 \SI{3}{T}，約為地球磁場的三萬至六萬倍）。
+人體中大量的氫原子核（質子）像一個個小磁針；在磁場中，它們會像陀螺一樣繞磁場方向\kw{進動}{precession}，
+進動的頻率叫\kw{拉莫爾頻率}{Larmor frequency}，與磁場成正比：對質子，$f_{\mathrm{L}} = (\SI{42.58}{MHz\,T^{-1}}) \times B$。
+
+掃描器發出一個無線電波脈衝，頻率正好等於 $f_{\mathrm{L}}$：質子被\textbf{共振地}驅動，吸收能量，進動角度變大。
+脈衝停止後，質子像 \S\ref{sec:c2-regimes} 的自由阻尼振子一樣「響」一段時間，發出無線電訊號並慢慢衰減；
+衰減的快慢（即本章的 $\gamma$）因組織而異：脂肪、水、腫瘤各不相同。
+量度這些「餘音」的強弱和衰減時間，電腦就能重建出人體內部的影像。
+因為只有頻率對準 $f_{\mathrm{L}}$ 的質子才會共振，而掃描器令磁場在不同位置略有不同，所以每個位置有自己的共振頻率——這就是 MRI 能「定位」的原因。
+
+\begin{example}[MRI 的共振頻率]
+(a) 求 \SI{1.5}{T} 和 \SI{3.0}{T} 的 MRI 中質子的拉莫爾頻率。(b) 這些頻率屬於電磁波譜的哪一部分？
+(c) 掃描器令磁場沿病人身體每 \SI{1}{m} 改變 \SI{0.010}{T}。相距 \SI{1.0}{mm} 的兩點，共振頻率相差多少？
+\begin{solution}
+(a) $f = 42.58 \times 1.5\ \si{MHz} \approx \SI{63.9}{MHz}$；$f = 42.58 \times 3.0\ \si{MHz} \approx \SI{127.7}{MHz}$。
+
+(b) 數十至一百多 MHz，屬於無線電波（與 FM 收音機的 \SI{88}{MHz} 至 \SI{108}{MHz} 相近），所以 MRI 室要用金屬網屏蔽外面的電台訊號。
+
+(c) \SI{1.0}{mm} 內磁場相差 $\SI{0.010}{\tesla\per\metre} \times \SI{0.0010}{m} = \SI{1.0e-5}{T}$，
+頻率相差 $42.58 \times 10^6 \times \num{1.0e-5}\ \si{Hz} \approx \SI{426}{Hz}$。
+只要質子共振的寬度小於幾百赫茲（組織中的 $\Delta f$ 通常只有數赫茲至數十赫茲），就能分辨相距 \SI{1}{mm} 的兩點。
+這又是「共振寬度決定分辨能力」的一個例子。
+\end{solution}
+\end{example}
+
+\subsection{原子的吸收譜線：通往量子力學}
+
+19 世紀末，洛倫茲提出了一個簡單的原子模型：原子中的電子像被一條「彈簧」束縛在原子核附近，有自己的固有頻率 $\omega_0$；
+光是一種電磁波（冊D），它的電場以光的頻率 $\omega$ 週期性地推動電子。這正是本章的受迫振子！
+這個模型解釋了很多現象：
+\begin{itemize}
+  \item \textbf{吸收譜線}：只有頻率接近 $\omega_0$ 的光被強烈吸收（共振），所以氣體的吸收光譜是一條條窄線，形狀是洛倫茲線形（例題 2.20）。
+  \item \textbf{天空為什麼是藍色}：空氣分子的 $\omega_0$ 在紫外線區，可見光處於「慢推區」，電子的振幅 $\approx \frac{F_0}{k}$，與頻率無關；
+        但振動的電子向外輻射的功率與頻率的四次方成正比（冊D），所以藍光被散射得比紅光多得多。
+  \item \textbf{折射率與色散}：玻璃中電子的受迫振動改變了光的速度，而且與頻率有關（第 8 章的色散、冊D）。
+\end{itemize}
+洛倫茲模型在古典物理中非常成功，但它回答不了：為什麼每種原子只有某些特定的 $\omega_0$？為什麼激發態的壽命是那麼多？
+答案要等量子力學（冊E）：原子的能量只能取某些特定的值，$\omega_0$ 對應兩個能階之差 $\hbar\omega_0 = E_2 - E_1$。
+但令人驚訝的是，量子力學算出的吸收曲線，形狀仍然是本章的洛倫茲線形，寬度仍然是「壽命的倒數」。
+
+\begin{think}[常見誤解：「微波爐是用水分子的共振頻率加熱食物」]
+\textbf{錯。}微波爐的頻率是 \SI{2.45}{GHz}，這並不是水分子的任何共振頻率（水分子的轉動共振在更高的頻率，而且液態水中根本沒有尖銳的共振峰）。
+微波爐加熱的原理是：水分子是\textbf{極性分子}（一端帶少許正電、另一端帶少許負電），微波的電場令它們不斷轉向，但在液態水中分子互相碰撞、「推不動」——
+這是一個\textbf{過阻尼}的情況，能量通過類似阻尼的機制變成熱，在很闊的頻率範圍內都有效。
+選 \SI{2.45}{GHz} 主要是因為這個頻段被國際規定留給工業、科學和醫療用途，而且微波在食物中能穿透適當的深度（幾厘米）。
+\end{think}
+
+\subsection{總結：本章工具在各個應用中的角色}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{4.7cm}@{}}
+\toprule
+應用 & $Q$ & 用到的概念 & 要點 \\
+\midrule
+擺鐘、石英錶、原子鐘 & $10^4$ 至 $10^{15}$ & 能量衰減、$Q$ & $Q$ 越大越準 \\
+汽車避震器 & 1 至 2 & 臨界阻尼 & 彈一下就停，但不太硬 \\
+收音機 & 約 100 & 共振寬度 & $\Delta f = \frac{f_0}{Q}$ 決定選台 \\
+鞦韆 & 5 至 10 & 驅動與速度同步 & 時機比力氣重要 \\
+酒杯、士兵過橋 & 數十至 $10^3$ & 放大 $Q$ 倍 & 小力＋準頻率＋持久 \\
+塔科馬大橋、千禧橋 & — & 負阻尼、自激 & 不是簡單的強迫共振 \\
+調諧質量阻尼器 & — & 共振時 $\delta = 90^\circ$ & 用共振吸走能量 \\
+MRI、原子譜線 & $10^6$ 至 $10^8$ & 洛倫茲線形、線寬 & 寬度 $=$ 壽命的倒數 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{physmeaning}[物理意義：為什麼共振無處不在？]
+\textbf{1. 振子無處不在（第 1 章），驅動也無處不在。}任何有穩定平衡的系統都是振子；任何週期性的環境（波、機器、步伐、光）都是驅動。
+兩者相遇，就有共振。
+
+\textbf{2. 共振既是工具，也是危險。}人類用它選擇頻率（收音機、MRI、原子鐘）、放大訊號（樂器、雷射）；
+也要時刻防範它（橋樑、建築、機器）。理解 $Q$ 和共振寬度，就能判斷一個振子會對什麼頻率敏感、敏感到什麼程度。
+
+\textbf{3. 並非一切「振幅變大」都是共振。}自激振動（顫振、弓弦、心跳）的能量來源和機制不同，本質是負阻尼。
+分清兩者，是理解塔科馬大橋的關鍵。
+\end{physmeaning}
+
+\begin{simplebox}
+鐘錶要高 $Q$ 才準；汽車要低 $Q$ 才舒服；收音機靠共振選台；推鞦韆靠時機；酒杯和橋樑怕共振；
+高樓用一個「調好頻率」的大擺去吸走自己的搖晃；MRI 用無線電波令質子共振；原子用共振吸收特定顏色的光。
+一條受迫阻尼振子的方程，解釋了它們全部。只有塔科馬大橋是例外——它是被風「餵」出來的自激振動，不是普通的共振。
+\end{simplebox}
+
+\begin{keyidea}
+\begin{itemize}
+  \item 計時器的準確度隨 $Q$ 提高；擒縱機構在速度最大時推擺。
+  \item LCR 電路與彈簧振子完全對應：$L \leftrightarrow m$，$R \leftrightarrow b$，$\frac{1}{C} \leftrightarrow k$；$\omega_0 = \frac{1}{\sqrt{LC}}$，$Q = \frac{\omega_0 L}{R}$。
+  \item 塔科馬海峽大橋主要是氣動彈性顫振（負阻尼、自激振動），不是簡單的強迫共振；千禧橋是人群的同步側向激振。
+  \item 調諧質量阻尼器、MRI、原子譜線都是共振的應用；原子譜線的洛倫茲線形通往量子力學。
+\end{itemize}
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{本章小結}
+\label{sec:c2-summary}
+% ------------------------------------------------------------
+
+本章把第 1 章的理想振子帶進真實世界：先加上阻力，再加上週期性的推動。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+問題 & 概念 & 關鍵公式／方法 & 要記住的重點 \\
+\midrule
+振動為什麼會停？ & 阻尼、線性阻力 & $F = -bv$；$\ddot{x} + \gamma\dot{x} + \omega_0^2 x = 0$；速度加倍測試 & 線性模型可準確求解、可疊加 \\
+怎樣停下來？ & 欠／臨界／過阻尼 & 代入 $\ee^{st}$：$s^2 + \gamma s + \omega_0^2 = 0$；比較 $\gamma$ 與 $2\omega_0$ & 臨界阻尼回得最快；阻尼過大反而慢 \\
+欠阻尼的樣子 & 包絡線、$\omega_{\mathrm{d}}$ & $x = A_0\ee^{-\frac{\gamma t}{2}}\cos(\omega_{\mathrm{d}} t + \phi)$ & 振幅衰減率是 $\frac{\gamma}{2}$ \\
+停得多快？ & 能量衰減、$Q$ & $E = E_0\ee^{-\gamma t}$；$Q = \frac{\omega_0}{\gamma} \approx 2\pi\frac{E}{\Delta E_{\text{週期}}}$ & $Q \approx$ 振幅降到 4\% 前的來回次數 \\
+被推時怎樣動？ & 暫態＋穩態 & $\tilde{A} = \frac{\frac{F_0}{m}}{\omega_0^2 - \omega^2 + \ii\gamma\omega}$ & 穩態以驅動頻率振動，忘記初始條件 \\
+振幅怎樣隨頻率變？ & 共振曲線 & $\frac{A}{\frac{F_0}{k}} = \frac{1}{\sqrt{(1 - u^2)^2 + \frac{u^2}{Q^2}}}$；三區判斷法 & 慢推跟着走、共振放大 $Q$ 倍、快推反着走 \\
+共振有多窄？ & 功率、半高全寬 & $\langle P \rangle = \frac{1}{2}b\omega^2A^2$；$\Delta\omega = \gamma$；洛倫茲線形 & $Q = \frac{\omega_0}{\Delta\omega}$；$\tau\,\Delta\omega = 1$ \\
+在真實世界？ & 應用與誤解 & LCR 對應；負阻尼 & 塔科馬大橋是顫振，不是簡單共振 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要公式}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{9.6cm}@{}}
+\toprule
+名稱 & 公式 \\
+\midrule
+阻尼振子方程 & $\ddot{x} + \gamma\dot{x} + \omega_0^2 x = 0$，$\gamma = \frac{b}{m}$，$\omega_0 = \sqrt{\frac{k}{m}}$ \\
+特徵方程與根 & $s^2 + \gamma s + \omega_0^2 = 0$，$s = -\frac{\gamma}{2} \pm \sqrt{\frac{\gamma^2}{4} - \omega_0^2}$ \\
+欠阻尼解 & $x = A_0\,\ee^{-\frac{\gamma t}{2}}\cos(\omega_{\mathrm{d}} t + \phi)$，$\omega_{\mathrm{d}} = \sqrt{\omega_0^2 - \frac{\gamma^2}{4}}$ \\
+臨界阻尼解 & $x = (C_1 + C_2 t)\,\ee^{-\omega_0 t}$（$\gamma = 2\omega_0$，$b_{\mathrm{c}} = 2\sqrt{km}$） \\
+過阻尼解 & $x = C_1\ee^{s_1 t} + C_2\ee^{s_2 t}$；$\gamma \gg \omega_0$ 時 $s_1 \approx -\frac{\omega_0^2}{\gamma}$ \\
+能量衰減 & $E = E_0\,\ee^{-\gamma t}$，$\tau = \frac{1}{\gamma}$ \\
+品質因數 & $Q = \frac{\omega_0}{\gamma} = \omega_0\tau \approx 2\pi\frac{E}{\Delta E_{\text{週期}}} = \frac{\omega_0}{\Delta\omega}$；$\delta_{\log} \approx \frac{\pi}{Q}$ \\
+受迫振動方程 & $\ddot{x} + \gamma\dot{x} + \omega_0^2 x = \frac{F_0}{m}\cos\omega t$ \\
+穩態振幅與相位 & $A = \frac{\frac{F_0}{m}}{\sqrt{(\omega_0^2 - \omega^2)^2 + \gamma^2\omega^2}}$，$\tan\delta = \frac{\gamma\omega}{\omega_0^2 - \omega^2}$ \\
+振幅共振頻率 & $\omega_{\mathrm{r}} = \omega_0\sqrt{1 - \frac{1}{2Q^2}}$；峰高 $\frac{Q}{\sqrt{1 - \frac{1}{4Q^2}}}\cdot\frac{F_0}{k}$ \\
+平均吸收功率 & $\langle P \rangle = \frac{F_0^2}{2m}\cdot\frac{\gamma\omega^2}{(\omega_0^2 - \omega^2)^2 + \gamma^2\omega^2}$，$P_{\max} = \frac{F_0^2}{2b}$ \\
+半高全寬 & $\Delta\omega = \gamma$（準確），$\Delta f = \frac{\gamma}{2\pi}$ \\
+洛倫茲線形 & $\frac{\langle P \rangle}{P_{\max}} \approx \frac{(\frac{\gamma}{2})^2}{(\omega - \omega_0)^2 + (\frac{\gamma}{2})^2}$ \\
+LCR 電路 & $L\ddot{q} + R\dot{q} + \frac{q}{C} = V_0\cos\omega t$；$\omega_0 = \frac{1}{\sqrt{LC}}$，$\gamma = \frac{R}{L}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章重要常數與數據}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.4cm} >{\raggedright\arraybackslash}p{7.2cm}@{}}
+\toprule
+名稱 & 數值 \\
+\midrule
+黏度 $\eta$ & 空氣 \SI{1.8e-5}{\pascal\second}；水 \SI{1.0e-3}{\pascal\second}；甘油 \SI{1.4}{\pascal\second} \\
+斯托克斯定律 & $b = 6\pi\eta r$（$Re \ll 1$） \\
+振幅降到 $\frac{1}{\ee}$ 的時間；能量降到 $\frac{1}{\ee}$ 的時間 & $\frac{2}{\gamma}$；$\frac{1}{\gamma}$ \\
+$\ee^{-\pi}$ & $\approx 0.043$（「$Q$ 次來回後剩約 4\%」） \\
+臨界阻尼 & $Q = \frac{1}{2}$，$\zeta = 1$；共振峰消失：$Q \le \frac{1}{\sqrt{2}} \approx 0.707$ \\
+典型 $Q$ 值 & 汽車懸掛 1 至 2；鞦韆 5 至 10；LC 收音機 $\sim 100$；音叉 $10^3$ 至 $10^4$；
+  擺鐘 $10^4$；石英 $10^4$ 至 $10^6$；超導腔 $10^{10}$；原子鐘 $10^{10}$ 至 $10^{15}$ 以上 \\
+汽車懸掛 & $f_0 \approx \SI{1}{Hz}$ 至 \SI{2}{Hz}，$\zeta \approx 0.2$ 至 0.4 \\
+質子拉莫爾頻率 & \SI{42.58}{MHz} 每特斯拉（\SI{1.5}{T}：\SI{63.9}{MHz}） \\
+鈉黃光（\SI{589}{nm}） & 壽命 \SI{16.2}{ns}，自然線寬 \SI{9.8}{MHz}，$Q \approx \num{5e7}$ \\
+塔科馬海峽大橋 & 1940 年倒塌，風速約 \SI{18}{\metre\per\second}，扭動約 \SI{0.2}{Hz} \\
+台北 101 調諧質量阻尼器 & 660 公噸 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{本章關鍵字}
+
+{\small
+\noindent
+阻尼（damping）・阻尼振動（damped oscillation）・黏滯阻力（viscous drag）・線性阻力（linear drag）・
+阻力係數（damping coefficient）・雷諾數（Reynolds number）・黏度（viscosity）・斯托克斯定律（Stokes' law）・
+線性微分方程（linear differential equation）・疊加原理（superposition principle）・阻尼器（dashpot）・
+導數（derivative）・二階導數（second derivative）・阻尼率（damping rate）・特徵方程（characteristic equation）・
+試解法（trial solution method）・判別式（discriminant）・欠阻尼（underdamped）・臨界阻尼（critically damped）・
+過阻尼（overdamped）・阻尼比（damping ratio）・複數（complex number）・實部（real part）・虛部（imaginary part）・
+阻尼角頻率（damped angular frequency）・包絡線（envelope）・能量衰減時間（energy decay time）・時間常數（time constant）・
+壽命（lifetime）・功率（power）・品質因數（quality factor）・對數衰減率（logarithmic decrement）・
+受迫振動（forced oscillation）・強迫振動（driven oscillation）・驅動力（driving force）・驅動角頻率（driving angular frequency）・
+暫態（transient）・穩態（steady state）・拍（beats）・模（modulus）・輻角（argument）・極式（polar form）・
+複數振幅（complex amplitude）・相位滯後（phase lag）・頻率響應（frequency response）・共振（resonance）・
+共振曲線（resonance curve）・掃頻測試（frequency sweep）・靜態位移（static displacement）・放大倍數（amplification factor）・
+勁度控制區（stiffness-controlled region）・阻尼控制區（damping-controlled region）・質量控制區（mass-controlled region）・
+振幅共振頻率（amplitude resonance frequency）・半高全寬（full width at half maximum）・半功率點（half-power points）・
+失諧（detuning）・洛倫茲線形（Lorentzian lineshape）・超外差（superheterodyne）・自然線寬（natural linewidth）・
+擒縱機構（escapement）・參數共振（parametric resonance）・卡門渦街（Kármán vortex street）・
+氣動彈性顫振（aeroelastic flutter）・自激振動（self-excited oscillation）・同步側向激振（synchronous lateral excitation）・
+調諧質量阻尼器（tuned mass damper）・進動（precession）・拉莫爾頻率（Larmor frequency）
+\par}
+
+\begin{keyidea}[下一章預告：第 3 章 耦合振子與正則模]
+本章的振子都是「一個」振子，外面的驅動是給定的。可是如果驅動者本身也是一個振子呢？
+把兩個擺用一條彈簧連起來，推動其中一個，它會慢慢把能量「交」給另一個，然後再拿回來——能量在兩者之間來回流動。
+第 3 章會發現：這種看似複雜的運動，其實是兩個簡單的\textbf{正則模}（同相與反相）的疊加，每個模都有自己的頻率，
+而本章的「拍」、「共振」和調諧質量阻尼器，都會在那裡得到更完整的解釋。把振子的數目增加到無限多，我們就會走到\textbf{波}。
+\end{keyidea}
+% ------------------------------------------------------------
+\clearpage
+\section{習題}
+\label{sec:c2-problems}
+% ------------------------------------------------------------
+
+除特別說明外，取 $g = \SI{9.8}{\metre\per\second\squared}$。「概念題」要用文字完整回答並附類比；「證明題」要一步一步推導。
+
+\begin{enumerate}[label=\textbf{2.\arabic*}, leftmargin=3.2em]
+  \item \textbf{（概念題：線性還是二次阻力）}判斷以下情況中阻力主要是線性（$\propto v$）還是二次（$\propto v^2$），並用雷諾數說明理由：
+    \begin{enumerate}[label=(\alph*)]
+      \item 半徑 \SI{10}{\micro\metre} 的花粉以 \SI{1e-4}{\metre\per\second} 在水中漂移；
+      \item 半徑 \SI{2}{cm} 的擺錘以 \SI{1}{\metre\per\second} 在空氣中擺動；
+      \item 汽車避震器中的油流過活塞小孔；
+      \item 跳傘者以 \SI{50}{\metre\per\second} 下墜。
+    \end{enumerate}
+    再解釋：既然很多真實阻力不是線性的，物理學家為什麼仍然常用 $F = -bv$？
+  \item \textbf{（判斷阻尼類型）}一個 \SI{0.40}{kg} 的物體連在 $k = \SI{160}{\newton\per\metre}$ 的彈簧上。對 $b = \SI{1.6}{\kilogram\per\second}$、\SI{16}{\kilogram\per\second}、\SI{40}{\kilogram\per\second} 三種情況，
+        分別求 $\gamma$、$Q$、阻尼比 $\zeta$，判斷阻尼類型；欠阻尼時求 $\omega_{\mathrm{d}}$，過阻尼時求兩個根。
+  \item \textbf{（電子磅的阻尼）}電子磅的秤盤連同機件質量 \SI{2.0}{kg}，支撐彈簧 $k = \SI{5.0e3}{\newton\per\metre}$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 臨界阻尼需要多大的 $b$？
+      \item 臨界阻尼時，秤盤由靜止放手後要多久才回到離平衡 1\% 以內？
+      \item 如果阻尼器做得太「緊」，$b$ 是臨界值的 10 倍，同樣回到 1\% 以內要多久？用近似式 $s_1 \approx -\frac{\omega_0^2}{\gamma}$ 並與準確值比較。
+    \end{enumerate}
+  \item \textbf{（由波峰求 $Q$）}一個振子的週期是 \SI{0.80}{s}，相鄰兩個波峰的振幅分別是 \SI{5.0}{cm} 和 \SI{4.6}{cm}。
+        求 (a) 對數衰減率；(b) $\gamma$；(c) $Q$；(d) 由 \SI{5.0}{cm} 的波峰起，大約再過多少個週期振幅會降到 \SI{1.0}{cm}？
+  \item \textbf{（證明題：能量衰減與 $Q$）}對於輕阻尼振子（$\gamma \ll \omega_0$）：
+    \begin{enumerate}[label=(\alph*)]
+      \item 用 $\dv{E}{t} = -bv^2$ 和 $\langle\sin^2\rangle = \frac{1}{2}$，證明一個週期平均的 $\dv{E}{t} = -\gamma E$；
+      \item 由此證明每週期損失的能量比例約為 $\frac{2\pi}{Q}$，即 $Q \approx 2\pi\frac{E}{\Delta E_{\text{週期}}}$；
+      \item 證明能量減半所需的時間是振幅減半所需時間的一半。
+    \end{enumerate}
+  \item \textbf{（老爺鐘的擺）}一座老爺鐘的秒擺長 \SI{0.994}{m}，擺錘 \SI{0.50}{kg}。停止上鏈後，擺角由 $4.0^\circ$ 在 25 分鐘內減到 $2.0^\circ$。
+        求 (a) $\gamma$；(b) $Q$；(c) 擺角 $4.0^\circ$ 時擺的能量；(d) 要維持 $4.0^\circ$ 的擺動，擒縱機構平均要提供多少功率？
+  \item \textbf{（石英晶體的餘振）}石英錶的晶體 $f_0 = \SI{32768}{Hz}$，$Q = 5.0 \times 10^4$。求 (a) 能量衰減時間 $\tau$；
+        (b) 振幅降到 $\frac{1}{\ee}$ 所需時間及其間的振動次數；(c) 每個週期損失的能量比例。
+  \item \textbf{（證明題：臨界阻尼最多越過一次）}臨界阻尼振子 $x = (C_1 + C_2 t)\,\ee^{-\omega_0 t}$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 由 $x(0) = x_0$、$\dot{x}(0) = v_0$，求 $C_1$、$C_2$；
+      \item 證明：由靜止放手（$v_0 = 0$）時，振子永遠不會越過平衡位置；
+      \item 證明：振子最多越過平衡位置一次，並求出會越過的條件（用 $x_0$、$v_0$、$\omega_0$ 表示）。
+    \end{enumerate}
+  \item \textbf{（穩態振幅與相位）}$m = \SI{0.50}{kg}$，$k = \SI{450}{\newton\per\metre}$，$b = \SI{1.5}{\kilogram\per\second}$，驅動力振幅 $F_0 = \SI{0.90}{N}$。
+        求 $\omega = \SI{15}{\radian\per\second}$、\SI{30}{\radian\per\second}、\SI{60}{\radian\per\second} 時的穩態振幅 $A$、相位滯後 $\delta$，以及放大倍數 $\frac{A}{\frac{F_0}{k}}$；
+        指出每一個頻率屬於三區中的哪一區。
+  \item \textbf{（證明題：共振峰的位置與高度）}由 $\frac{A}{\frac{F_0}{k}} = \frac{1}{\sqrt{(1 - u^2)^2 + \frac{u^2}{Q^2}}}$，不用微積分，
+        證明 (a) 振幅最大時 $u^2 = 1 - \frac{1}{2Q^2}$；(b) 峰高是 $\frac{Q}{\sqrt{1 - \frac{1}{4Q^2}}}$；(c) $Q \le \frac{1}{\sqrt{2}}$ 時沒有峰。
+  \item \textbf{（概念題：相位）}(a) 為什麼推得很快時，振子的位移與驅動力方向相反？(b) 為什麼共振時位移正好落後驅動力 $90^\circ$？
+        (c) 這個 $90^\circ$ 對「驅動力做功」有什麼意義？每一問都附一個生活類比。
+  \item \textbf{（FM 收音機的調諧電路）}FM 電台的頻道間隔約 \SI{200}{kHz}。一個調諧電路用 $L = \SI{0.10}{\micro\henry}$ 的電感。
+    \begin{enumerate}[label=(\alph*)]
+      \item 要收聽 \SI{100}{MHz} 的電台，$C$ 應是多少？要覆蓋 \SI{88}{MHz} 至 \SI{108}{MHz}，$C$ 的調節範圍是多少？
+      \item 要令頻寬 $\Delta f = \SI{200}{kHz}$，$Q$ 應是多少？電阻 $R$ 應是多少？
+    \end{enumerate}
+  \item \textbf{（證明題：共振寬度）}(a) 由式~\eqref{eq:c2-power-norm} 證明功率曲線的半高全寬\textbf{準確地}等於 $\gamma$；
+        (b) 證明在 $\omega \approx \omega_0$ 附近它近似為洛倫茲線形；
+        (c) 證明當 $Q \gg 1$ 時，\textbf{振幅}曲線降到峰值一半的全寬約為 $\sqrt{3}\,\gamma$。
+  \item \textbf{（超導腔與原子譜線）}
+    \begin{enumerate}[label=(\alph*)]
+      \item 一個 \SI{1.3}{GHz} 的超導射頻腔，量得共振寬度 $\Delta f = \SI{0.20}{Hz}$。求 $Q$ 和 $\tau$。若腔中儲存 \SI{50}{J} 的電磁能量，腔壁消耗的功率是多少？
+      \item 汞燈的紫外線譜線波長 \SI{253.7}{nm}，激發態壽命 \SI{125}{ns}。求自然線寬 $\Delta f$ 和 $Q$。
+    \end{enumerate}
+  \item \textbf{（概念題：塔科馬海峽大橋）}一本教科書寫道：「1940 年塔科馬海峽大橋倒塌，是因為風的頻率與橋的固有頻率相同，引起共振。」
+        指出這個說法的問題，說明真正的機制，並用本章的方程解釋「負阻尼」的意思。附一個類比。
+  \item \textbf{（行人橋的側向晃動）}一座行人橋的側向振動模 $f_0 = \SI{1.0}{Hz}$，有效質量 \SI{1.3e5}{kg}，阻尼比 0.5\%（$Q = 100$）。
+        每個行人的側向推力振幅約 \SI{25}{N}，頻率約 \SI{1.0}{Hz}。
+    \begin{enumerate}[label=(\alph*)]
+      \item 求橋的等效彈簧常數。
+      \item 若 100 個行人的步伐\textbf{完全同步}，穩態側向振幅是多少？
+      \item 若 100 個行人的相位完全隨機，有效推力約為 $\sqrt{100}$ 個人的推力。振幅是多少？
+      \item 加裝阻尼器令 $Q = 5$ 後，(b) 的振幅變成多少？
+    \end{enumerate}
+  \item \textbf{（減速帶與汽車共振）}一條路上每隔 \SI{12}{m} 有一條減速帶，令車輪上下的起伏近似為振幅 $a = \SI{1.5}{cm}$ 的正弦波。
+        汽車懸掛 $f_0 = \SI{1.59}{Hz}$（例題 2.6），$\zeta = 0.3$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 車速多少時會共振？
+      \item 共振時車身相對車輪的振幅是多少？（相對位移 $y$ 滿足 $\ddot{y} + \gamma\dot{y} + \omega_0^2 y = a\omega^2\cos\omega t$。）若避震器失效令 $Q = 10$ 呢？
+      \item 車速 \SI{36}{km\,h^{-1}} 時相對振幅是多少？
+    \end{enumerate}
+  \item \textbf{（概念題：盪鞦韆）}(a) 推鞦韆時，為什麼要在鞦韆剛開始\textbf{向前}擺的時候推？如果在它\textbf{向後}擺回來時推，會怎樣？
+        (b) 一個週期推一下（不是正弦的推力），為什麼也能共振？(c) 小朋友自己「盪」鞦韆和大人在後面推，有什麼不同？附類比。
+\end{enumerate}
+% ------------------------------------------------------------
+\clearpage
+\section{習題詳解}
+\label{sec:c2-solutions}
+% ------------------------------------------------------------
+
+每一題的詳解都分成以下部分：
+\textbf{思路}（這題在考什麼、該用哪個方法、為什麼）、
+\textbf{步驟}（完整計算，並說明每一步在做什麼）、
+\textbf{答案}、
+\textbf{檢查與意義}（答案合不合理、它告訴我們什麼）、
+\textbf{常見錯誤}。概念題則有\textbf{完整回答}和\textbf{類比}。
+建議先自己做，卡住時只看「思路」，再試一次，最後才看完整步驟。
+
+% ---------- 2.1 ----------
+\begin{solbox}{2.1}{線性還是二次阻力（概念題）}
+\sollabel{題目}判斷 (a) 水中花粉、(b) 空氣中的擺錘、(c) 避震器的油、(d) 跳傘者所受的阻力是線性還是二次，並解釋為什麼常用 $F = -bv$。
+
+\sollabel{思路}用 \S\ref{sec:c2-drag} 的雷諾數 $Re = \frac{\rho vD}{\eta}$：$Re \ll 1$ 線性，$Re \gg 1000$ 二次。
+
+\sollabel{步驟}
+\begin{enumerate}[label=(\alph*)]
+  \item 花粉：$D = \SI{2e-5}{m}$，水 $\rho = 1000$、$\eta = \num{1.0e-3}$：
+        $Re = \frac{1000 \times 10^{-4} \times (2 \times 10^{-5})}{10^{-3}} = 0.002 \ll 1$ $\Rightarrow$ \textbf{線性}（斯托克斯定律準確適用）。
+  \item 擺錘：$D = \SI{0.04}{m}$：$Re = \frac{1.2 \times 1 \times 0.04}{1.8 \times 10^{-5}} \approx 2700$ $\Rightarrow$ 主要是\textbf{二次}（與例題 2.2 的結論一致）。
+  \item 避震器：活塞小孔中的油流被刻意設計成黏滯主導，在正常工作速度下阻力近似與速度成正比 $\Rightarrow$ \textbf{線性}（工程設計的結果）。
+  \item 跳傘者：$D \approx \SI{0.5}{m}$，$v = \SI{50}{\metre\per\second}$：$Re \approx \frac{1.2 \times 50 \times 0.5}{1.8 \times 10^{-5}} \approx 1.7 \times 10^6$ $\Rightarrow$ \textbf{二次}。
+\end{enumerate}
+
+\sollabel{答案}(a) 線性；(b) 二次為主；(c) 線性；(d) 二次。常用 $F = -bv$ 的三個理由：
+① 很多重要的阻尼（避震器、渦電流、電阻、材料內耗、慢速流體）本身就是線性的；
+② 線性方程可以用 $\ee^{st}$ 準確解出，而且滿足疊加原理（受迫振動的「暫態＋穩態」全靠它）；
+③ 輕阻尼時每週期只損失一點能量，細節不重要，可以用「每週期損失同樣能量」的等效 $b$ 代替。
+
+\sollabel{檢查與意義}雷諾數跨越了 9 個數量級：小而慢的物體在黏稠流體中受線性阻力，大而快的物體受二次阻力。
+\textbf{類比}：在人潮中走路——人很少、你走得很慢時，阻礙你的是身邊的人輕輕「黏」住你（線性）；
+人很多、你衝得很快時，你要不斷把前面的人推開，衝得越快撞得越多、越用力（二次）。
+
+\sollabel{常見錯誤}以為「空氣中的阻力都是線性的」或「都是二次的」；其實取決於 $Re$。另一個錯誤是把 $D$ 當作半徑而不是直徑，令 $Re$ 小了一半（對結論影響不大，但要注意定義）。
+\end{solbox}
+
+% ---------- 2.2 ----------
+\begin{solbox}{2.2}{判斷阻尼類型}
+\sollabel{題目}$m = \SI{0.40}{kg}$，$k = \SI{160}{\newton\per\metre}$，$b = 1.6$、16、\SI{40}{\kilogram\per\second}。求 $\gamma$、$Q$、$\zeta$，判斷類型，求 $\omega_{\mathrm{d}}$ 或兩個根。
+
+\sollabel{思路}\S\ref{sec:c2-regimes} 的判斷方法：比較 $\gamma$ 與 $2\omega_0$；也可比較 $b$ 與 $b_{\mathrm{c}} = 2\sqrt{km}$。$Q = \frac{\omega_0}{\gamma}$，$\zeta = \frac{1}{2Q} = \frac{b}{b_{\mathrm{c}}}$。
+
+\sollabel{步驟}
+$\omega_0 = \sqrt{\frac{160}{0.40}} = \sqrt{400} = \SI{20}{\radian\per\second}$，$2\omega_0 = \SI{40}{\per\second}$；
+$b_{\mathrm{c}} = 2\sqrt{160 \times 0.40} = 2\sqrt{64} = \SI{16}{\kilogram\per\second}$。
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}cccccl@{}}
+\toprule
+$b$ & $\gamma = \frac{b}{m}$ & $Q = \frac{\omega_0}{\gamma}$ & $\zeta = \frac{b}{b_{\mathrm{c}}}$ & 類型 & 其他 \\
+\midrule
+1.6 & 4.0 & 5.0 & 0.10 & 欠阻尼 & $\omega_{\mathrm{d}} = \sqrt{400 - 4} \approx 19.90$ \\
+16 & 40 & 0.50 & 1.0 & 臨界 & 重根 $s = -\SI{20}{\per\second}$ \\
+40 & 100 & 0.20 & 2.5 & 過阻尼 & $s_{1,2} = -50 \pm \sqrt{2500 - 400}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+（表中 $b$ 的單位是 \si{\kilogram\per\second}，$\gamma$、$s$ 的單位是 \si{\per\second}，$\omega_{\mathrm{d}}$ 的單位是 \si{\radian\per\second}。）
+過阻尼：$\sqrt{2100} \approx 45.83$，所以 $s_1 \approx \SI{-4.17}{\per\second}$，$s_2 \approx \SI{-95.8}{\per\second}$。
+
+\sollabel{答案}(1) 欠阻尼，$\gamma = \SI{4.0}{\per\second}$，$Q = 5$，$\zeta = 0.1$，$\omega_{\mathrm{d}} \approx \SI{19.9}{\radian\per\second}$；
+(2) 臨界，$\gamma = \SI{40}{\per\second}$，$Q = 0.5$，$\zeta = 1$；
+(3) 過阻尼，$\gamma = \SI{100}{\per\second}$，$Q = 0.2$，$\zeta = 2.5$，$s_1 \approx -4.17$，$s_2 \approx \SI{-95.8}{\per\second}$。
+
+\sollabel{檢查與意義}三種方法（比 $\gamma$ 與 $2\omega_0$、比 $b$ 與 $b_{\mathrm{c}}$、比 $Q$ 與 $\frac{1}{2}$）給出同一結論。
+過阻尼的慢根 $|s_1| = 4.17$ 比臨界的 20 小得多：阻尼加大 2.5 倍，回到平衡卻慢了約 5 倍。
+近似式 $\frac{\omega_0^2}{\gamma} = 4.0$ 與 4.17 相近。
+
+\sollabel{常見錯誤}把臨界條件寫成 $\gamma = \omega_0$（漏了 2）；或把 $b$ 直接與 $2\omega_0$ 比較（單位不同，要先除以 $m$）。
+\end{solbox}
+
+% ---------- 2.3 ----------
+\begin{solbox}{2.3}{電子磅的阻尼}
+\sollabel{題目}$m = \SI{2.0}{kg}$，$k = \SI{5.0e3}{\newton\per\metre}$。(a) 臨界 $b$；(b) 臨界時回到 1\% 以內的時間；(c) $b$ 為臨界值 10 倍時的時間。
+
+\sollabel{思路}(a) $b_{\mathrm{c}} = 2\sqrt{km}$。(b) 由靜止放手，$x = x_0(1 + \omega_0 t)\ee^{-\omega_0 t}$，解 $\frac{x}{x_0} = 0.01$。
+(c) 過阻尼時慢的一項主導：$x \approx C_1\ee^{s_1 t}$。
+
+\sollabel{步驟}
+\textbf{(a)} $\omega_0 = \sqrt{\frac{5000}{2.0}} = \SI{50}{\radian\per\second}$。$b_{\mathrm{c}} = 2\sqrt{5000 \times 2.0} = 2 \times 100 = \SI{200}{\kilogram\per\second}$。
+
+\textbf{(b)} 解 $(1 + \theta)\ee^{-\theta} = 0.01$（$\theta = \omega_0 t$）。這條方程沒有簡單的公式解，用試值法：
+$\theta = 6$：$7\ee^{-6} \approx 0.0174$；$\theta = 7$：$8\ee^{-7} \approx 0.0073$；$\theta = 6.6$：$7.6\ee^{-6.6} \approx 0.0104$；$\theta = 6.64$：$\approx 0.0100$。
+所以 $\theta \approx 6.64$，$t = \frac{6.64}{50}\ \si{s} \approx \SI{0.13}{s}$。
+
+\textbf{(c)} $b = \SI{2000}{\kilogram\per\second}$，$\gamma = \frac{2000}{2.0} = \SI{1000}{\per\second}$。
+近似：$s_1 \approx -\frac{\omega_0^2}{\gamma} = -\frac{2500}{1000} = \SI{-2.5}{\per\second}$。
+準確：$s_1 = -500 + \sqrt{500^2 - 50^2} = -500 + \sqrt{247500} \approx -500 + 497.49 = \SI{-2.51}{\per\second}$；$s_2 \approx \SI{-997.5}{\per\second}$。
+快的一項在約 \SI{1}{ms} 內消失，之後 $x \approx x_0\,\ee^{-2.51t}$（$C_1 \approx 1.003\,x_0$，幾乎就是 $x_0$）。
+要 $\ee^{-2.51t} = 0.01$：$t = \frac{\ln 100}{2.51} = \frac{4.61}{2.51}\ \si{s} \approx \SI{1.8}{s}$。
+
+\sollabel{答案}(a) \SI{200}{\kilogram\per\second}；(b) 約 \SI{0.13}{s}；(c) 約 \SI{1.8}{s}（近似 $s_1 = -2.5$ 與準確值 $-2.51$ 相差 0.3\%）。
+
+\sollabel{檢查與意義}阻尼加大 10 倍，讀數穩定所需時間由 \SI{0.13}{s} 變成 \SI{1.8}{s}，慢了約 14 倍——站上磅後要等將近兩秒才出讀數，令人不耐煩。
+這正是圖~\ref{fig:c2-decay-rate} 的右半部：過了臨界之後，阻尼越大，回得越慢。
+
+\sollabel{常見錯誤}以為「阻尼越大，指針越快停」，選了過大的 $b$；或在 (b) 中誤用 $\ee^{-\omega_0 t} = 0.01$（漏了 $(1 + \omega_0 t)$ 因子），得到 \SI{0.092}{s}。
+\end{solbox}
+
+% ---------- 2.4 ----------
+\begin{solbox}{2.4}{由波峰求 $Q$}
+\sollabel{題目}週期 \SI{0.80}{s}，相鄰波峰 \SI{5.0}{cm} 和 \SI{4.6}{cm}。求 (a) 對數衰減率；(b) $\gamma$；(c) $Q$；(d) 降到 \SI{1.0}{cm} 要多少個週期。
+
+\sollabel{思路}\S\ref{sec:c2-Q}：$\delta_{\log} = \ln\frac{A_n}{A_{n+1}} = \frac{\gamma T}{2} \approx \frac{\pi}{Q}$。每過一個週期振幅乘以 $\ee^{-\delta_{\log}}$。
+
+\sollabel{步驟}
+\textbf{(a)} $\delta_{\log} = \ln\frac{5.0}{4.6} = \ln 1.0870 \approx 0.0834$。
+
+\textbf{(b)} $\gamma = \frac{2\delta_{\log}}{T} = \frac{2 \times 0.0834}{0.80}\ \si{\per\second} \approx \SI{0.208}{\per\second}$。
+
+\textbf{(c)} $Q \approx \frac{\pi}{\delta_{\log}} = \frac{3.1416}{0.0834} \approx 37.7$。
+（驗算：$\omega_0 \approx \frac{2\pi}{0.80} = \SI{7.85}{\radian\per\second}$，$\frac{\omega_0}{\gamma} = \frac{7.85}{0.208} \approx 37.7$。）
+
+\textbf{(d)} $n$ 個週期後振幅 $= 5.0\,\ee^{-0.0834n}$。要等於 1.0：$\ee^{-0.0834n} = 0.20$，$n = \frac{\ln 5}{0.0834} = \frac{1.609}{0.0834} \approx 19.3$。
+
+\sollabel{答案}(a) 0.083；(b) \SI{0.21}{\per\second}；(c) 約 38；(d) 約 19 個週期（約 \SI{15}{s}）。
+
+\sollabel{檢查與意義}數來回次數法：約 $Q = 38$ 個週期後振幅應降到 4\%，即 \SI{0.2}{cm}；19 個週期（一半）時降到 $\ee^{-\frac{\pi}{2}} \approx 21\%$，即約 \SI{1.0}{cm}。一致。
+只量兩個相鄰波峰就能得到 $Q$，但量的誤差很敏感（\SI{4.6}{cm} 量成 \SI{4.7}{cm}，$Q$ 就變成約 51）。實際做法是量相隔很多個週期的兩個波峰。
+
+\sollabel{常見錯誤}用 $\gamma = \frac{\delta_{\log}}{T}$（漏了 2，把振幅衰減率當成 $\gamma$）；或用「每週期減少 \SI{0.4}{cm}」做線性外推，得到 10 個週期——那是乾摩擦的規律，不是線性阻尼的。
+\end{solbox}
+
+% ---------- 2.5 ----------
+\begin{solbox}{2.5}{能量衰減與 $Q$（證明題）}
+\sollabel{題目}輕阻尼時證明 (a) $\left\langle\dv{E}{t}\right\rangle = -\gamma E$；(b) $Q \approx 2\pi\frac{E}{\Delta E_{\text{週期}}}$；(c) 能量半衰期是振幅半衰期的一半。
+
+\sollabel{思路}輕阻尼時一個週期內振子幾乎是簡諧振子，$v \approx -A\omega_0\sin(\omega_0 t + \phi)$，$E = \frac{1}{2}m\omega_0^2A^2$。對一個週期取平均。
+
+\sollabel{步驟}
+\textbf{(a)} 阻力的功率 $\dv{E}{t} = (-bv)v = -bv^2$。一個週期平均：
+\[ \left\langle\dv{E}{t}\right\rangle = -b\,A^2\omega_0^2\,\langle\sin^2\rangle = -\frac{1}{2}bA^2\omega_0^2 . \]
+又 $E = \frac{1}{2}kA^2 = \frac{1}{2}m\omega_0^2A^2$，所以 $\frac{1}{2}A^2\omega_0^2 = \frac{E}{m}$，代入：
+$\left\langle\dv{E}{t}\right\rangle = -b\,\frac{E}{m} = -\gamma E$。證畢。
+
+\textbf{(b)} 一個週期 $T = \frac{2\pi}{\omega_0}$ 內，能量減少 $\Delta E_{\text{週期}} \approx \gamma E \times T = \frac{2\pi\gamma}{\omega_0}E = \frac{2\pi}{Q}E$
+（因為 $\gamma \ll \omega_0$，一個週期內 $E$ 幾乎不變，可以把變化率當作常數）。整理得 $Q \approx 2\pi\frac{E}{\Delta E_{\text{週期}}}$。證畢。
+
+\textbf{(c)} 能量 $E_0\ee^{-\gamma t} = \frac{E_0}{2}$ $\Rightarrow$ $t_E = \frac{\ln 2}{\gamma}$；
+振幅 $A_0\ee^{-\frac{\gamma t}{2}} = \frac{A_0}{2}$ $\Rightarrow$ $t_A = \frac{2\ln 2}{\gamma}$。所以 $t_E = \frac{t_A}{2}$。證畢。
+
+\sollabel{答案}三個結論都成立：$\left\langle\dv{E}{t}\right\rangle = -\gamma E$；$\frac{\Delta E_{\text{週期}}}{E} \approx \frac{2\pi}{Q}$；$t_E = \frac{1}{2}t_A$。
+
+\sollabel{檢查與意義}(c) 也可以直接看：振幅減半時，能量（$\propto A^2$）已變成四分之一，所以能量更早——在一半的時間——就已減半。
+(a) 說明能量流失的「速度」與能量本身成正比，這就是指數衰減的本質，與放射性衰變、電容放電是同一種數學。
+
+\sollabel{常見錯誤}(a) 用 $v_{\max}^2$ 代替 $\langle v^2\rangle$，多了一個因子 2；(b) 在 $Q$ 小時仍然用這個近似（見 \S\ref{sec:c2-Q} 的比較表，$Q = 3$ 時完全不準）。
+\end{solbox}
+
+% ---------- 2.6 ----------
+\begin{solbox}{2.6}{老爺鐘的擺}
+\sollabel{題目}秒擺 $L = \SI{0.994}{m}$，擺錘 \SI{0.50}{kg}，擺角在 25 分鐘內由 $4.0^\circ$ 減到 $2.0^\circ$。求 (a) $\gamma$；(b) $Q$；(c) $4.0^\circ$ 時的能量；(d) 維持擺動所需功率。
+
+\sollabel{思路}擺角就是振幅（小角度時與弧長成正比），按 $\ee^{-\frac{\gamma t}{2}}$ 衰減。$Q = \frac{\omega_0}{\gamma}$，$\omega_0 = \sqrt{\frac{g}{L}}$。
+維持擺動所需的功率 $=$ 阻尼消耗的功率 $= \gamma E$（習題 2.5）。
+
+\sollabel{步驟}
+\textbf{(a)} 振幅減半用了 $t = 25 \times 60 = \SI{1500}{s}$：$\frac{\gamma t}{2} = \ln 2$，
+\[ \gamma = \frac{2\ln 2}{1500}\ \si{\per\second} = \frac{1.386}{1500}\ \si{\per\second} \approx \SI{9.24e-4}{\per\second} . \]
+\textbf{(b)} $\omega_0 = \sqrt{\frac{9.8}{0.994}} \approx \SI{3.140}{\radian\per\second}$（週期 $\approx \SI{2.00}{s}$，確是秒擺）。$Q = \frac{3.140}{\num{9.24e-4}} \approx 3400$。
+
+\textbf{(c)} $E = mgL(1 - \cos 4.0^\circ) = 0.50 \times 9.8 \times 0.994 \times (1 - 0.997564)\ \si{J} = 4.871 \times 0.002436\ \si{J} \approx \SI{0.0119}{J}$。
+
+\textbf{(d)} $P = \gamma E = \num{9.24e-4} \times 0.0119\ \si{W} \approx \SI{1.1e-5}{W}$。
+
+\sollabel{答案}(a) $\gamma \approx \SI{9.2e-4}{\per\second}$；(b) $Q \approx 3.4 \times 10^3$；(c) 約 \SI{0.012}{J}；(d) 約 \SI{11}{\micro\watt}。
+
+\sollabel{檢查與意義}每週期損失 $\frac{2\pi}{3400} \approx 0.18\%$ 的能量，每週期補充約 $\num{1.1e-5} \times 2.0 \approx \SI{2.2e-5}{J}$——相當於把兩個萬字夾（共約 \SI{2}{g}）提高約 \SI{1}{mm}。
+與例題 2.10（$Q = 10^4$）同一數量級；家用老爺鐘的 $Q$ 比精密天文鐘低一些，合理。
+
+\sollabel{常見錯誤}(a) 用 $\gamma = \frac{\ln 2}{t}$（把振幅當能量）；(c) 用 $\frac{1}{2}kA^2$ 時不知道 $k$ 是什麼——對擺應用 $k_{\text{效}} = \frac{mg}{L}$，$A = L\theta$：
+$\frac{1}{2}\cdot\frac{mg}{L}(L\theta)^2 = \frac{1}{2}mgL\theta^2 = \frac{1}{2} \times 4.871 \times 0.06981^2 \approx \SI{0.0119}{J}$，結果相同。計算機設在「度」而 $\theta$ 用了弧度（或相反）也是常見錯誤。
+\end{solbox}
+
+% ---------- 2.7 ----------
+\begin{solbox}{2.7}{石英晶體的餘振}
+\sollabel{題目}$f_0 = \SI{32768}{Hz}$，$Q = \num{5.0e4}$。求 (a) $\tau$；(b) 振幅降到 $\frac{1}{\ee}$ 的時間及振動次數；(c) 每週期損失的能量比例。
+
+\sollabel{思路}$Q = \omega_0\tau$，所以 $\tau = \frac{Q}{2\pi f_0}$。振幅的 $\frac{1}{\ee}$ 時間是 $\frac{2}{\gamma} = 2\tau$。每週期損失 $\approx \frac{2\pi}{Q}$。
+
+\sollabel{步驟}
+\textbf{(a)} $\tau = \frac{\num{5.0e4}}{2\pi \times 32768}\ \si{s} = \frac{\num{5.0e4}}{\num{2.059e5}}\ \si{s} \approx \SI{0.243}{s}$。
+
+\textbf{(b)} $2\tau \approx \SI{0.486}{s}$。振動次數 $= f_0 \times 2\tau = 32768 \times 0.486 \approx \num{1.59e4}$（$= \frac{Q}{\pi}$）。
+
+\textbf{(c)} $\frac{2\pi}{Q} = \frac{6.283}{\num{5.0e4}} \approx \num{1.26e-4}$，即每週期約 0.013\%。
+
+\sollabel{答案}(a) 約 \SI{0.24}{s}；(b) 約 \SI{0.49}{s}，約 16000 次；(c) 約 $1.3 \times 10^{-4}$。
+
+\sollabel{檢查與意義}與例題 2.11（$Q = 10^5$，$\tau = \SI{0.49}{s}$）比較：$Q$ 減半，$\tau$ 也減半，合理。
+石英錶的電路每週期只需補充 0.013\% 的能量，所以一粒鈕扣電池可以用幾年；而且補充的方式對頻率的影響極小，這是石英錶準確的原因。
+
+\sollabel{常見錯誤}用 $\tau = \frac{Q}{f_0}$（漏了 $2\pi$），得到 \SI{1.5}{s}；或把振幅的 $\frac{1}{\ee}$ 時間當作 $\tau$。
+\end{solbox}
+
+% ---------- 2.8 ----------
+\begin{solbox}{2.8}{臨界阻尼最多越過一次（證明題）}
+\sollabel{題目}$x = (C_1 + C_2 t)\ee^{-\omega_0 t}$。(a) 用 $x_0$、$v_0$ 求 $C_1$、$C_2$；(b) 證明由靜止放手永不越過零；(c) 證明最多越過一次，並求條件。
+
+\sollabel{思路}$\ee^{-\omega_0 t}$ 永遠是正數，所以 $x$ 的正負號完全由 $(C_1 + C_2 t)$ 決定。這是 $t$ 的一次函數（直線），最多只有一個零點。
+
+\sollabel{步驟}
+\textbf{(a)} $t = 0$：$x(0) = C_1 = x_0$。用乘積法則：
+$\dot{x} = C_2\,\ee^{-\omega_0 t} - \omega_0(C_1 + C_2 t)\ee^{-\omega_0 t}$，所以 $\dot{x}(0) = C_2 - \omega_0 C_1 = v_0$，得 $C_2 = v_0 + \omega_0 x_0$。
+
+\textbf{(b)} $v_0 = 0$：$C_1 + C_2 t = x_0 + \omega_0 x_0 t = x_0(1 + \omega_0 t)$。對 $t > 0$，$1 + \omega_0 t > 1 > 0$，所以 $x$ 的正負號永遠與 $x_0$ 相同，從不等於零。證畢。
+
+\textbf{(c)} $x = 0$ 當且僅當 $C_1 + C_2 t = 0$。一條直線最多與橫軸相交一次，所以最多越過一次。
+交點在 $t^* = -\frac{C_1}{C_2} = -\frac{x_0}{v_0 + \omega_0 x_0}$。要 $t^* > 0$，$x_0$ 與 $(v_0 + \omega_0 x_0)$ 必須\textbf{異號}。
+設 $x_0 > 0$：需要 $v_0 + \omega_0 x_0 < 0$，即 $v_0 < -\omega_0 x_0$。
+
+\sollabel{答案}(a) $C_1 = x_0$，$C_2 = v_0 + \omega_0 x_0$；(b)、(c) 見上。越過的條件：起始速度\textbf{指向平衡位置}，而且大小超過 $\omega_0|x_0|$。
+
+\sollabel{檢查與意義}直觀：如果一開始就被用力推向中間，它會衝過頭一次，然後被臨界阻尼「接住」，從另一邊慢慢回來，不會再越過。
+這正是臨界阻尼成為「不振動」與「振動」分界的原因：欠阻尼時 $\cos$ 因子令它越過無限多次，臨界時最多一次。
+汽車遇到坑窿時車輪被猛力推回，也可能越過平衡一次，這在臨界設計中是容許的。
+
+\sollabel{常見錯誤}在 (a) 求導數時忘記乘積法則，寫成 $\dot{x}(0) = C_2$；或在 (c) 忘記 $\ee^{-\omega_0 t} > 0$，以為指數因子也可能令 $x$ 變號。
+\end{solbox}
+
+% ---------- 2.9 ----------
+\begin{solbox}{2.9}{穩態振幅與相位}
+\sollabel{題目}$m = \SI{0.50}{kg}$，$k = \SI{450}{\newton\per\metre}$，$b = \SI{1.5}{\kilogram\per\second}$，$F_0 = \SI{0.90}{N}$；$\omega = 15$、30、\SI{60}{\radian\per\second}。求 $A$、$\delta$、放大倍數和所屬區域。
+
+\sollabel{思路}式~\eqref{eq:c2-A-delta}：$A = \frac{\frac{F_0}{m}}{\sqrt{(\omega_0^2 - \omega^2)^2 + \gamma^2\omega^2}}$，$\tan\delta = \frac{\gamma\omega}{\omega_0^2 - \omega^2}$；分母為負時 $\delta$ 在第二象限。
+
+\sollabel{步驟}
+$\omega_0 = \sqrt{\frac{450}{0.50}} = \SI{30}{\radian\per\second}$；$\gamma = \frac{1.5}{0.50} = \SI{3.0}{\per\second}$（$Q = 10$）；$\frac{F_0}{m} = \SI{1.8}{\metre\per\second\squared}$；$\frac{F_0}{k} = \SI{2.0}{mm}$。
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$\omega$ & $\omega_0^2 - \omega^2$ & $\gamma\omega$ & 根號 & $A$ & $\delta$ & $\frac{A}{\frac{F_0}{k}}$ \\
+\midrule
+15 & 675 & 45 & 676.5 & \SI{2.66}{mm} & $3.8^\circ$ & 1.33 \\
+30 & 0 & 90 & 90 & \SI{20.0}{mm} & $90^\circ$ & 10.0 \\
+60 & $-2700$ & 180 & 2706 & \SI{0.665}{mm} & $176.2^\circ$ & 0.333 \\
+\bottomrule
+\end{tabular}
+\end{center}
+例如 $\omega = 15$：$A = \frac{1.8}{676.5}\ \si{m} \approx \SI{2.66e-3}{m}$；$\tan\delta = \frac{45}{675} \approx 0.0667$，$\delta \approx 3.8^\circ$。
+$\omega = 60$：$\tan\delta = \frac{180}{-2700} \approx -0.0667$，分母為負，$\delta = 180^\circ - 3.8^\circ = 176.2^\circ$。
+
+\sollabel{答案}$\omega = 15$：$A \approx \SI{2.7}{mm}$，$\delta \approx 4^\circ$，放大 1.33，慢推區（$u = 0.5$）；
+$\omega = 30$：$A = \SI{20}{mm}$，$\delta = 90^\circ$，放大 10，共振區；
+$\omega = 60$：$A \approx \SI{0.67}{mm}$，$\delta \approx 176^\circ$，放大 0.33，快推區（$u = 2$）。
+
+\sollabel{檢查與意義}用三區的近似式驗算：慢推 $\frac{F_0}{k(1 - u^2)} = \frac{2.0}{0.75} = \SI{2.67}{mm}$，一致；共振 $Q\frac{F_0}{k} = \SI{20}{mm}$，一致；
+快推 $\frac{F_0}{m\omega^2}\cdot\frac{1}{1 - \frac{1}{u^2}} = \frac{0.90}{0.50 \times 3600} \times \frac{4}{3} \approx \SI{0.667}{mm}$，一致。
+注意 $\omega = 15$ 和 $60$ 的 $\tan\delta$ 大小相同（$u$ 和 $\frac{1}{u}$ 的對稱），所以兩者的相位對 $90^\circ$ 對稱。
+
+\sollabel{常見錯誤}$\omega = 60$ 時直接用計算機的 $\arctan(-0.0667) = -3.8^\circ$，得到負的相位滯後。$\delta$ 必須在 $0$ 到 $180^\circ$ 之間，分母為負時要加 $180^\circ$。
+\end{solbox}
+
+% ---------- 2.10 ----------
+\begin{solbox}{2.10}{共振峰的位置與高度（證明題）}
+\sollabel{題目}不用微積分，證明 (a) 振幅最大時 $u^2 = 1 - \frac{1}{2Q^2}$；(b) 峰高 $\frac{Q}{\sqrt{1 - \frac{1}{4Q^2}}}$；(c) $Q \le \frac{1}{\sqrt{2}}$ 時沒有峰。
+
+\sollabel{思路}放大倍數最大 $\Leftrightarrow$ 根號內的量 $D = (1 - u^2)^2 + \frac{u^2}{Q^2}$ 最小。令 $w = u^2$，$D$ 是 $w$ 的二次函數，用配方法找最低點。
+
+\sollabel{步驟}
+\textbf{(a)} $D = w^2 - 2w + 1 + \frac{w}{Q^2} = w^2 - Bw + 1$，其中 $B = 2 - \frac{1}{Q^2}$。配方：
+\[ D = \left(w - \frac{B}{2}\right)^2 + 1 - \frac{B^2}{4} . \]
+第一項是平方，最小是零，在 $w = \frac{B}{2} = 1 - \frac{1}{2Q^2}$ 時達到。所以 $u^2 = 1 - \frac{1}{2Q^2}$。證畢。
+
+\textbf{(b)} 最小值 $D_{\min} = 1 - \frac{B^2}{4} = 1 - \left(1 - \frac{1}{2Q^2}\right)^2 = \frac{1}{Q^2} - \frac{1}{4Q^4} = \frac{1}{Q^2}\left(1 - \frac{1}{4Q^2}\right)$。
+峰高 $= \frac{1}{\sqrt{D_{\min}}} = \frac{Q}{\sqrt{1 - \frac{1}{4Q^2}}}$。證畢。
+
+\textbf{(c)} $w = u^2$ 必須 $\geq 0$。若 $\frac{B}{2} = 1 - \frac{1}{2Q^2} \le 0$（即 $Q^2 \le \frac{1}{2}$，$Q \le \frac{1}{\sqrt{2}}$），
+拋物線的最低點在 $w \le 0$ 處；在 $w > 0$ 的範圍內 $D$ 隨 $w$ 一直增加，放大倍數一直減少，最大值在 $u = 0$（等於 1），沒有峰。證畢。
+
+\sollabel{答案}(a) $u_{\mathrm{r}}^2 = 1 - \frac{1}{2Q^2}$；(b) $\frac{Q}{\sqrt{1 - \frac{1}{4Q^2}}}$；(c) 見上。
+
+\sollabel{檢查與意義}數值驗算：$Q = 2$：峰高 $\frac{2}{\sqrt{1 - \frac{1}{16}}} \approx 2.066$，$u_{\mathrm{r}} \approx 0.935$，與圖~\ref{fig:c2-res-amp} 和 \S\ref{sec:c2-rescurve} 的表一致；
+$Q = 1$：1.155；$Q = 5$：5.025（例題 2.15）。$Q$ 大時峰高 $\to Q$、峰位 $\to \omega_0$。
+有趣的是：$\frac{Q}{\sqrt{1 - \frac{1}{4Q^2}}} = \frac{\omega_0}{\omega_{\mathrm{d}}}Q$，峰高與阻尼角頻率 $\omega_{\mathrm{d}}$ 有關，即 $A_{\max} = \frac{F_0}{m\gamma\omega_{\mathrm{d}}}$。
+
+\sollabel{常見錯誤}把 $u$ 而不是 $u^2$ 當變數，得到的函數是四次的，配方法用不上；或忘記 $w \ge 0$ 的限制，在 (c) 中說「最低點在負的 $w$，所以峰在虛數頻率」。
+\end{solbox}
+
+% ---------- 2.11 ----------
+\begin{solbox}{2.11}{相位（概念題）}
+\sollabel{題目}(a) 為什麼快推時位移與力反向？(b) 為什麼共振時位移落後 $90^\circ$？(c) 這個 $90^\circ$ 對做功有什麼意義？各附類比。
+
+\sollabel{思路}用 \S\ref{sec:c2-forced} 的力的相量三角形：驅動力要平衡「彈力 $-$ 慣性」（沿位移方向）和「阻尼」（沿速度方向）。看哪一項主導。
+
+\sollabel{步驟}
+\textbf{(a)} 快推時 $\omega \gg \omega_0$，慣性項 $m\omega^2A$ 遠大於彈力 $kA$ 和阻尼 $b\omega A$。驅動力幾乎全部用來令物體加速：$F \approx ma$。
+所以加速度與力\textbf{同向}。而簡諧運動中加速度永遠與位移\textbf{反向}（$a = -\omega^2 x$），所以位移與力反向（$\delta \approx 180^\circ$）。
+\textbf{類比}：快速地左右甩動手中的一條濕毛巾，毛巾末端總是在你的手的\textbf{反方向}——手向右時毛巾末端正在左邊。
+
+\textbf{(b)} 共振時 $\omega = \omega_0$，彈力與慣性剛好互相抵消（$kA = m\omega_0^2A$），驅動力只需平衡阻力 $-bv$。
+所以驅動力與\textbf{速度}同步。速度比位移超前四分之一週期（位移最大時速度為零，經過中間時速度最大），所以位移比力落後 $90^\circ$。
+\textbf{類比}：推鞦韆——你在鞦韆經過最低點、跑得最快時推力最大，而那時鞦韆的位移是零；鞦韆到最高點時你的手已經不用力。
+
+\textbf{(c)} 功率 $P = Fv$。力與速度同步時，$Fv$ 在每一刻都是正數，力\textbf{全程}做正功，能量輸入最有效率——這就是共振時吸收功率最大的原因（\S\ref{sec:c2-power}）。
+如果 $\delta = 0$ 或 $180^\circ$，力與速度相差 $90^\circ$，半個週期做正功、半個週期做負功，平均為零。
+\textbf{類比}：用槳划船——槳必須在向後划的時候用力，在提起槳向前移時不用力；如果「用力」的時機錯開四分之一，船就原地不動。
+
+\sollabel{答案}(a) 慣性主導，加速度與力同向，而位移與加速度反向；(b) 彈力與慣性抵消，力只對抗與速度成正比的阻力；(c) $\delta = 90^\circ$ 時力與速度同步，平均功率最大。
+
+\sollabel{檢查與意義}三個結論都可以從 $\langle P \rangle = \frac{1}{2}F_0\omega A\sin\delta$ 看出：$\sin\delta$ 在 $\delta = 90^\circ$ 時最大，在 0 和 $180^\circ$ 時為零。
+遠離共振時振子幾乎不吸收能量，不是因為振幅小（慢推時振幅並不小），而是因為相位不對。
+
+\sollabel{常見錯誤}以為相位滯後是「反應時間」或「力傳過去的延遲」（\S\ref{sec:c2-forced} 常見誤解二）；或以為共振時位移與力同相（其實是速度與力同相）。
+\end{solbox}
+
+% ---------- 2.12 ----------
+\begin{solbox}{2.12}{FM 收音機的調諧電路}
+\sollabel{題目}$L = \SI{0.10}{\micro\henry}$。(a) \SI{100}{MHz} 時的 $C$，以及 \SI{88}{MHz} 至 \SI{108}{MHz} 的 $C$ 範圍；(b) 頻寬 \SI{200}{kHz} 所需的 $Q$ 和 $R$。
+
+\sollabel{思路}LCR 電路與彈簧振子對應（\S\ref{sec:c2-apps}）：$\omega_0 = \frac{1}{\sqrt{LC}}$，所以 $C = \frac{1}{\omega_0^2 L}$；$Q = \frac{f_0}{\Delta f}$；$\gamma = \frac{R}{L}$，所以 $Q = \frac{\omega_0 L}{R}$。
+
+\sollabel{步驟}
+\textbf{(a)} $\omega_0 = 2\pi \times 10^8 = \SI{6.283e8}{\radian\per\second}$。
+\[ C = \frac{1}{\omega_0^2 L} = \frac{1}{(6.283 \times 10^8)^2 \times 1.0 \times 10^{-7}}\ \si{F} = \frac{1}{3.948 \times 10^{10}}\ \si{F} , \]
+即 $C \approx \SI{2.53e-11}{F} = \SI{25.3}{pF}$。
+因為 $C \propto \frac{1}{f^2}$：\SI{88}{MHz} 時 $C = 25.3 \times \left(\frac{100}{88}\right)^2 \approx \SI{32.7}{pF}$；\SI{108}{MHz} 時 $C = 25.3 \times \left(\frac{100}{108}\right)^2 \approx \SI{21.7}{pF}$。
+
+\textbf{(b)} $Q = \frac{f_0}{\Delta f} = \frac{\num{100e6}}{\num{200e3}} = 500$。
+$R = \frac{\omega_0 L}{Q} = \frac{6.283 \times 10^8 \times 10^{-7}}{500}\ \si{\ohm} = \frac{62.8}{500}\ \si{\ohm} \approx \SI{0.13}{\ohm}$。
+
+\sollabel{答案}(a) \SI{25}{pF}；範圍約 \SI{21.7}{pF} 至 \SI{32.7}{pF}；(b) $Q = 500$，$R \approx \SI{0.13}{\ohm}$。
+
+\sollabel{檢查與意義}頻率只改變 23\%（88 至 108），電容卻要改變約 51\%（$C \propto \frac{1}{f^2}$，$\left(\frac{108}{88}\right)^2 \approx 1.51$）。
+\SI{0.13}{\ohm} 是很小的電阻，連導線本身的電阻都可能比它大——這說明高 $Q$ 電路需要非常好的元件。
+實際的 FM 收音機和 AM 收音機一樣，用超外差把訊號轉到固定的中頻（\SI{10.7}{MHz}）再濾波，不單靠一個 LC 電路。
+
+\sollabel{常見錯誤}把 \si{\micro\henry} 換成 $10^{-3}$ 而不是 $10^{-6}$；或用 $f_0$ 代替 $\omega_0$ 計算 $C$，漏了 $(2\pi)^2 \approx 39.5$ 的因子。
+\end{solbox}
+
+% ---------- 2.13 ----------
+\begin{solbox}{2.13}{共振寬度（證明題）}
+\sollabel{題目}(a) 證明功率曲線的半高全寬準確地等於 $\gamma$；(b) 證明近共振時為洛倫茲線形；(c) 證明 $Q \gg 1$ 時振幅曲線的半高全寬約為 $\sqrt{3}\,\gamma$。
+
+\sollabel{思路}(a) 解 $\frac{\langle P \rangle}{P_{\max}} = \frac{1}{2}$；(b) 在 $\omega \approx \omega_0$ 附近用 $\omega_0 + \omega \approx 2\omega_0$；(c) 振幅 $\propto \sqrt{\text{功率}}\,\div\,\omega$，近共振時就是洛倫茲線形開方。
+
+\sollabel{步驟}
+\textbf{(a)} 由式~\eqref{eq:c2-power-norm}，半功率條件是 $(\omega_0^2 - \omega^2)^2 = \gamma^2\omega^2$，即 $\omega_0^2 - \omega^2 = \pm\gamma\omega$，
+兩條方程 $\omega^2 \pm \gamma\omega - \omega_0^2 = 0$ 的正根分別是 $\omega_{\mp} = \mp\frac{\gamma}{2} + \sqrt{\omega_0^2 + \frac{\gamma^2}{4}}$。
+相減：$\omega_{+} - \omega_{-} = \frac{\gamma}{2} + \frac{\gamma}{2} = \gamma$（根號部分抵消），沒有用任何近似。證畢。
+
+\textbf{(b)} $\omega_0^2 - \omega^2 = (\omega_0 - \omega)(\omega_0 + \omega) \approx 2\omega_0(\omega_0 - \omega)$，$\gamma^2\omega^2 \approx \gamma^2\omega_0^2$。代入並約去 $4\omega_0^2$：
+$\frac{\langle P \rangle}{P_{\max}} \approx \frac{\frac{\gamma^2}{4}}{(\omega - \omega_0)^2 + \frac{\gamma^2}{4}}$。證畢。
+
+\textbf{(c)} 振幅 $A = \sqrt{\frac{2\langle P \rangle}{b\omega^2}}$。近共振時 $\omega \approx \omega_0$ 幾乎不變，所以
+$\frac{A}{A_{\max}} \approx \sqrt{\frac{\langle P \rangle}{P_{\max}}} = \frac{\frac{\gamma}{2}}{\sqrt{(\omega - \omega_0)^2 + \frac{\gamma^2}{4}}}$。
+令它等於 $\frac{1}{2}$：$(\omega - \omega_0)^2 + \frac{\gamma^2}{4} = 4 \times \frac{\gamma^2}{4} = \gamma^2$，所以 $(\omega - \omega_0)^2 = \frac{3\gamma^2}{4}$，$\omega - \omega_0 = \pm\frac{\sqrt{3}}{2}\gamma$。
+全寬 $= \sqrt{3}\,\gamma \approx 1.73\gamma$。證畢。
+
+\sollabel{答案}(a) $\Delta\omega = \gamma$（準確）；(b) 洛倫茲線形；(c) 振幅半高全寬 $\approx \sqrt{3}\,\gamma$。
+
+\sollabel{檢查與意義}(a) 用例題 2.18 驗算：$\omega_{\pm} = 22.10$、$18.10$，差 4.0 $= \gamma$。
+(c) 說明「寬度」一定要說明是對什麼量定義的：同一個共振峰，功率的半高全寬是 $\gamma$，振幅的是 $1.73\gamma$。
+半功率點上振幅是峰值的 $\frac{1}{\sqrt{2}}$，這就是電子工程中常說的「$\SI{-3}{dB}$ 點」（$10\log_{10}\frac{1}{2} \approx -3$，第 7 章會講分貝）。
+
+\sollabel{常見錯誤}在 (a) 中兩條二次方程都取了兩個根，得到四個「半功率點」——負的頻率沒有物理意義，要捨去；
+在 (c) 中直接套用 $\Delta\omega = \gamma$，忘記振幅與功率是平方關係。
+\end{solbox}
+
+% ---------- 2.14 ----------
+\begin{solbox}{2.14}{超導腔與原子譜線}
+\sollabel{題目}(a) \SI{1.3}{GHz} 超導腔，$\Delta f = \SI{0.20}{Hz}$，求 $Q$、$\tau$；儲存 \SI{50}{J} 時的消耗功率。(b) 汞 \SI{253.7}{nm} 譜線，壽命 \SI{125}{ns}，求 $\Delta f$ 和 $Q$。
+
+\sollabel{思路}$Q = \frac{f_0}{\Delta f}$；$\gamma = 2\pi\Delta f$，$\tau = \frac{1}{\gamma}$；消耗功率 $P = \frac{\omega_0 E}{Q}$（式~\eqref{eq:c2-Q-power}）。原子：$\gamma = \frac{1}{\tau}$，$\Delta f = \frac{\gamma}{2\pi}$。
+
+\sollabel{步驟}
+\textbf{(a)} $Q = \frac{\num{1.3e9}}{0.20} = \num{6.5e9}$。$\tau = \frac{1}{2\pi \times 0.20}\ \si{s} \approx \SI{0.80}{s}$。
+\[ P = \frac{\omega_0 E}{Q} = \frac{2\pi \times \num{1.3e9} \times 50}{\num{6.5e9}}\ \si{W} = \frac{\num{4.08e11}}{\num{6.5e9}}\ \si{W} \approx \SI{63}{W} . \]
+\textbf{(b)} $f_0 = \frac{c}{\lambda} = \frac{\num{3.00e8}}{\num{253.7e-9}}\ \si{Hz} \approx \SI{1.18e15}{Hz}$。
+$\gamma = \frac{1}{\num{125e-9}}\ \si{\per\second} = \SI{8.0e6}{\per\second}$，$\Delta f = \frac{\num{8.0e6}}{2\pi}\ \si{Hz} \approx \SI{1.27}{MHz}$。
+$Q = \frac{\num{1.18e15}}{\num{1.27e6}} \approx \num{9.3e8}$。
+
+\sollabel{答案}(a) $Q = 6.5 \times 10^9$，$\tau \approx \SI{0.80}{s}$，$P \approx \SI{63}{W}$；(b) $\Delta f \approx \SI{1.3}{MHz}$，$Q \approx 9 \times 10^8$。
+
+\sollabel{檢查與意義}(a) 超導腔儲存 \SI{50}{J}，只消耗 \SI{63}{W}；但這 \SI{63}{W} 在 \SI{2}{K} 的液氦溫度下產生，冷凍機要用約數百倍的電力把它抽走，所以 $Q$ 越高越省錢。
+(b) 汞線的壽命比鈉（例題 2.20）長約 8 倍，所以線寬窄約 8 倍（$\frac{9.8}{1.27} \approx 7.7$），驗證了「寬度 $=$ 壽命的倒數」。
+
+\sollabel{常見錯誤}把 $\tau$ 寫成 $\frac{1}{\Delta f}$（漏了 $2\pi$）；或把原子的 $\Delta f$ 寫成 $\frac{1}{\tau}$（那是 $\Delta\omega$，單位是 \si{\per\second}，不是 Hz）。
+\end{solbox}
+
+% ---------- 2.15 ----------
+\begin{solbox}{2.15}{塔科馬海峽大橋（概念題）}
+\sollabel{題目}指出「風的頻率與橋的固有頻率相同，引起共振」這個說法的問題，說明真正的機制，並用方程解釋「負阻尼」。附類比。
+
+\sollabel{思路}對照 \S\ref{sec:c2-apps} 的比較表：受迫共振需要外加的、有固定頻率的驅動；自激振動的驅動由運動本身產生。
+在方程中，前者是右邊的 $\frac{F_0}{m}\cos\omega t$，後者是左邊阻尼項係數變號。
+
+\sollabel{步驟}
+\textbf{說法的問題：}(1) 當天的風是穩定的，本身沒有「頻率」；(2) 風吹過橋面產生的漩渦脫落頻率估計約每秒一次，
+與橋最終扭動的約 \SI{0.2}{Hz} 相差很遠，而且會隨風速改變，不可能長時間對準；
+(3) 受迫共振的振幅會飽和在 $Q\frac{F_0}{k}$，不會無限增長。
+
+\textbf{真正的機制：}氣動彈性顫振。橋面扭動改變了風吹向橋面的角度（工程上叫\textbf{攻角}），風的力隨之改變，而且改變的時機剛好令力在每個週期都順着扭動的方向推。
+力由運動產生，運動又被力加強，形成正回饋。
+
+\textbf{負阻尼的方程：}風產生一個與扭動速度成正比、方向與速度\textbf{相同}的力 $+b_{\text{風}}\dot{x}$。
+運動方程變成 $m\ddot{x} + (b - b_{\text{風}})\dot{x} + kx = 0$，即 $\ddot{x} + \gamma_{\text{效}}\dot{x} + \omega_0^2 x = 0$，$\gamma_{\text{效}} = \gamma - \gamma_{\text{風}}$。
+風速超過臨界值時 $\gamma_{\text{效}} < 0$，欠阻尼解 $A_0\ee^{-\frac{\gamma_{\text{效}}t}{2}}\cos(\omega_{\mathrm{d}}t + \phi)$ 的指數變成正數，振幅按指數\textbf{增長}，
+直到結構損壞（圖~\ref{fig:c2-flutter}(b)）。振動頻率是橋自己的 $\omega_{\mathrm{d}} \approx \omega_0$，不需要任何外界「節奏」。
+
+\sollabel{答案}那個說法混淆了「受迫共振」與「自激振動」。大橋倒塌的主要機制是氣動彈性顫振：一種負阻尼造成的自激振動，
+只要風速超過臨界值就會發生，不需要頻率對準。
+\textbf{類比}：受迫共振像有人按節奏推鞦韆——推的人有自己的節奏；
+顫振像麥克風對着喇叭的「嘯叫」（回授）——沒有人在外面「按節奏」做什麼，是聲音經喇叭放大、再被麥克風收回，自己把自己越放越大，
+頻率由系統本身決定。
+
+\sollabel{檢查與意義}這個區別有實際後果：對付受迫共振，可以令固有頻率避開驅動頻率；但對付顫振，改變頻率沒有用，要改變橋面的\textbf{形狀}（流線型、開孔）和加大阻尼，
+提高臨界風速。塔科馬之後，所有大跨度橋樑都要做風洞測試。
+
+\sollabel{常見錯誤}以為「只要有很大的振動就是共振」；或以為加大驅動就能解釋無限增長（受迫共振的振幅有上限 $Q\frac{F_0}{k}$）。
+\end{solbox}
+
+% ---------- 2.16 ----------
+\begin{solbox}{2.16}{行人橋的側向晃動}
+\sollabel{題目}$f_0 = \SI{1.0}{Hz}$，有效質量 \SI{1.3e5}{kg}，$Q = 100$，每人推力 \SI{25}{N}。(a) $k$；(b) 100 人同步時的振幅；(c) 隨機相位時的振幅；(d) $Q = 5$ 時 (b) 的振幅。
+
+\sollabel{思路}共振驅動（$f = f_0$），穩態振幅 $A = Q\frac{F_0}{k}$。同步時推力直接相加；隨機時約按 $\sqrt{N}$ 相加。
+
+\sollabel{步驟}
+\textbf{(a)} $k = m\omega_0^2 = \num{1.3e5} \times (2\pi \times 1.0)^2\ \si{\newton\per\metre} = \num{1.3e5} \times 39.48\ \si{\newton\per\metre} \approx \SI{5.13e6}{\newton\per\metre}$。
+
+\textbf{(b)} $F_0 = 100 \times 25 = \SI{2500}{N}$。$\frac{F_0}{k} = \frac{2500}{\num{5.13e6}}\ \si{m} \approx \SI{4.87e-4}{m}$。$A = 100 \times \num{4.87e-4}\ \si{m} \approx \SI{4.9}{cm}$。
+
+\textbf{(c)} $F_0 \approx \sqrt{100} \times 25 = \SI{250}{N}$，$A \approx 100 \times \frac{250}{\num{5.13e6}}\ \si{m} \approx \SI{4.9}{mm}$。
+
+\textbf{(d)} $A = 5 \times \num{4.87e-4}\ \si{m} \approx \SI{2.4}{mm}$。
+
+\sollabel{答案}(a) 約 \SI{5.1e6}{\newton\per\metre}；(b) 約 \SI{4.9}{cm}；(c) 約 \SI{4.9}{mm}；(d) 約 \SI{2.4}{mm}。
+
+\sollabel{檢查與意義}(b) 的 \SI{5}{cm} 左右晃動足以令行人站不穩——這正是千禧橋的情況。(b) 與 (c) 相差 10 倍（$\frac{N}{\sqrt{N}} = \sqrt{100}$）：同步是關鍵。
+更糟的是，橋一晃，行人就會不自覺地同步（正回饋），把情況 (c) 推向 (b)。加阻尼器把 $Q$ 由 100 降到 5，即使完全同步，振幅也只有 \SI{2.4}{mm}，比 (c) 還小。
+這就是千禧橋的解決方法。
+
+\sollabel{常見錯誤}(a) 用 $f_0$ 代替 $\omega_0$，得到 $k = \SI{1.3e5}{\newton\per\metre}$；(c) 以為隨機相位時推力完全抵消為零（其實 $N$ 個隨機箭頭相加，長度約 $\sqrt{N}$ 倍，這是「隨機行走」的結果，冊A 第 19 章）。
+\end{solbox}
+
+% ---------- 2.17 ----------
+\begin{solbox}{2.17}{減速帶與汽車共振}
+\sollabel{題目}減速帶間距 \SI{12}{m}，$a = \SI{1.5}{cm}$；$f_0 = \SI{1.59}{Hz}$，$\zeta = 0.3$。(a) 共振車速；(b) 共振時的相對振幅，以及 $Q = 10$ 時；(c) \SI{36}{km\,h^{-1}} 時的相對振幅。
+
+\sollabel{思路}車以速度 $v$ 行駛，每隔 $\frac{d}{v}$ 秒碰到一條減速帶，所以驅動頻率 $f = \frac{v}{d}$。相對位移振幅 $= a u^2 \times \frac{1}{\sqrt{(1 - u^2)^2 + \frac{u^2}{Q^2}}}$，$Q = \frac{1}{2\zeta}$。
+
+\sollabel{步驟}
+\textbf{(a)} 共振：$\frac{v}{d} = f_0$，$v = f_0 d = 1.59 \times 12\ \si{\metre\per\second} \approx \SI{19.1}{\metre\per\second}$。
+換算：$19.1 \times \frac{3600\ \si{s}}{1\ \si{h}} \times \frac{1\ \si{km}}{1000\ \si{m}} \approx \SI{69}{km\,h^{-1}}$。
+
+\textbf{(b)} $Q = \frac{1}{2 \times 0.3} \approx 1.67$。$u = 1$：相對振幅 $= aQ = 1.5 \times 1.67\ \si{cm} = \SI{2.5}{cm}$。
+避震器失效（$Q = 10$）：$1.5 \times 10 = \SI{15}{cm}$。
+
+\textbf{(c)} $\SI{36}{km\,h^{-1}} = \SI{10}{\metre\per\second}$，$f = \frac{10}{12} \approx \SI{0.833}{Hz}$，$u = \frac{0.833}{1.59} \approx 0.524$，$u^2 \approx 0.274$。
+\[ \frac{1}{\sqrt{(1 - 0.274)^2 + \left(\frac{0.524}{1.67}\right)^2}} = \frac{1}{\sqrt{0.527 + 0.099}} \approx 1.26 . \]
+相對振幅 $\approx 1.5 \times 0.274 \times 1.26\ \si{cm} \approx \SI{0.52}{cm}$。
+
+\sollabel{答案}(a) 約 \SI{19}{\metre\per\second}（約 \SI{69}{km\,h^{-1}}）；(b) 約 \SI{2.5}{cm}；$Q = 10$ 時約 \SI{15}{cm}；(c) 約 \SI{0.5}{cm}。
+
+\sollabel{檢查與意義}好的避震器（$Q \approx 1.7$）令共振時的額外起伏只有 \SI{2.5}{cm}；避震器失效時變成 \SI{15}{cm}，懸掛會「撞底」，車輪可能離地，非常危險。
+這也說明為什麼在連續的起伏路面上，某個車速會特別顛簸：那是車速把路面的「空間週期」變成了等於 $f_0$ 的「時間頻率」。
+
+\sollabel{常見錯誤}(a) 把 $f_0$ 與角頻率混淆，用 $v = \omega_0 d = 10 \times 12 = \SI{120}{\metre\per\second}$；(b) 忘記 $u^2$ 因子，或以為共振時振幅是 $a$ 本身。
+\end{solbox}
+
+% ---------- 2.18 ----------
+\begin{solbox}{2.18}{盪鞦韆（概念題）}
+\sollabel{題目}(a) 為什麼在鞦韆剛開始向前擺時推？在它向後擺回時推會怎樣？(b) 每週期推一下為什麼也能共振？(c) 自己盪和被人推有什麼不同？附類比。
+
+\sollabel{思路}能量輸入 $=$ 力 $\times$ 位移，只有力與運動同向時才做正功（\S\ref{sec:c2-power}：共振時驅動力與速度同步）。
+非正弦的週期性推力可以拆成許多正弦（第 5 章的傅立葉分析）。
+
+\sollabel{步驟}
+\textbf{(a)} 鞦韆剛由最高點開始向前擺時，速度方向向前。此時向前推，力與速度同向，推力做\textbf{正功}，鞦韆的能量增加。
+如果在它\textbf{向後}擺回來時向前推，力與速度反向，推力做\textbf{負功}，把鞦韆的能量拿走——這正是「想令鞦韆停下來」時的做法。
+相位錯了 $180^\circ$，加速就變成了減速。
+
+\textbf{(b)} 每個週期推一下，推力是一連串短促的脈衝，雖然不是正弦波，但它以週期 $T_0$ 重複。
+傅立葉分析說：任何以 $T_0$ 重複的力都可以寫成頻率 $f_0$、$2f_0$、$3f_0$……的正弦波之和。其中頻率 $f_0$ 的成分正好對準鞦韆的固有頻率，引起共振；
+其他成分遠離共振（處於快推區），幾乎沒有作用。所以效果和一個 $f_0$ 的正弦推力差不多。
+
+\textbf{(c)} 被人推是\textbf{受迫共振}：外力從外面輸入能量，推的頻率等於 $f_0$。
+自己盪是\textbf{參數共振}：小朋友在最低點站起（重心升高、有效擺長變短）、在最高點蹲下（擺長變長），週期性地改變系統的參數，頻率是擺動頻率的\textbf{兩倍}。
+在最低點站起時要對抗很大的向心力做功，在最高點蹲下時只需很少的功，一進一出淨輸入正功，擺幅按比例（指數）增長。
+
+\sollabel{答案}(a) 推力要與速度同向才做正功；反向推會令鞦韆減速。(b) 週期性的脈衝含有頻率 $f_0$ 的成分，正是它引起共振。
+(c) 被推是受迫共振（外力，頻率 $f_0$）；自己盪是參數共振（改變擺長，頻率 $2f_0$）。
+\textbf{類比}：被人推像別人在你的銀行帳戶按月存錢（固定金額，從外面來）；自己盪像你把錢放進複利帳戶（存款越多，每次增加的越多）。
+
+\sollabel{檢查與意義}鞦韆的 $Q$ 只有 5 至 10，所以推十次左右就接近最大擺幅（例題 2.14 的「約 $1.5Q$ 個週期暫態才消失」）。
+推的時機對了，一個小孩也能把大人推得很高；時機錯了，大人也推不動小孩。這正是伽利略說的「重要的不是力有多大，而是時機」。
+
+\sollabel{常見錯誤}以為「在最高點推」最有效——最高點速度為零，推力即使很大也做不了功（位移為零）。最有效的是在速度最大的地方（最低點附近）順着運動方向推。
+（實際上大人常在最高點後剛開始向前時推，因為手接觸鞦韆需要一段距離，推力持續到最低點附近。）
+\end{solbox}
